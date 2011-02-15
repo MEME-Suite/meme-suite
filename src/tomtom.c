@@ -44,6 +44,8 @@
 #define BINS 100
 #define LOGOHEIGHT 10                // height of an alignment of logos in cm.
 #define MIN_TARGET_DATABASE_SIZE 50
+#define SHIFT_QUANTILE 0.5	// UK: quantile for shifting scores 
+                            // (this could more to an input variable)
 
 /* Define some string limits (these include the EOL).*/
 // FIXME: these are brittle and will cause bugs if motifs are too long
@@ -317,34 +319,39 @@ static char *create_logo(
 *
 **************************************************************************/
 void get_pv_lookup_new(
-  MATRIX_T* pssm_matrix,      // The PSSM.
-  int alen,                   // Length of alphabet.
-  int range,                  // Range of scores.
-  ARRAY_T* background,        // Background model (uniform).
-  MATRIX_T* reference_matrix, // reference_matrix
-  MATRIX_T* pv_lookup_matrix  // pv_lookup_matrix
-) {
+   MATRIX_T* pssm_matrix,        // The PSSM            (UK: scaled scores of each query column)
+   int alen,                // Length of alphabet.    (UK: target_database_length)
+   int range,                // Range of scores.        (UK: BINS)
+   ARRAY_T* background,            // Background model (uniform).
+   MATRIX_T* reference_matrix,         // reference_matrix
+   MATRIX_T* pv_lookup_matrix,         // pv_lookup_matrix
+   MATRIX_T* pmf_matrix                // UK: pmf matrix
+   ) 
+{
 
   int i, j, k;
-  int w = get_num_rows(pssm_matrix);        // Width of PSSM.
+  int w = get_num_rows(pssm_matrix);    // Width of PSSM. (UK: length of query)
   int size = w*range+1;
-  int start;                                // Starting query motif column
-  int address_index = 0;                // next free position in matrix
+  int start;                // Starting query motif column
+  int address_index = 0;        // next free position in matrix
   ARRAY_T* pdf_old = allocate_array(size);
   ARRAY_T* pdf_new = allocate_array(size);
 
   // Compute pv tables for groups of motif columns [start...]
+  // UK: "start" is the first query column in the overlap
   for (start=w-1; start>=0; start--) {
+
     // Compute the pdf recursively.
     init_array(0, pdf_new);
     set_array_item(0, 1, pdf_new);    // Prob(0)
+    // UK: "start + i" is the last query column in the overlap 
+    // (so "i+1" is the overlap size)
     for (i=0; start+i<w; i++) {
       int max = i * range;
       SWAP(ARRAY_T*, pdf_new, pdf_old)
-      for (k=0; k<=max+range; k++) {
-        set_array_item(k, 0, pdf_new);
-      }
-      for (j=0; j<alen; j++) {
+      init_array(0, pdf_new); // UK: this should be safer
+      // UK: "j" runs over the target column indices
+      for (j=0; j<alen; j++) { 
         int s = (int) get_matrix_cell(start+i, j, pssm_matrix);
         for(k=0; k<=max; k++) {
           double old = get_array_item(k, pdf_old);
@@ -368,7 +375,16 @@ void get_pv_lookup_new(
 
       // copy the pv lookup table into the lookup matrix
       set_matrix_row(address_index, pv, pv_lookup_matrix);
+      // printf(
+      //   "start=%d , i=%d , pv[0]=%f , array_total(pdf_new) = %f\n",
+      //   start, 
+      //   i, 
+      //   get_array_item(0, pv), 
+      //   array_total(pdf_new)
+      // );
       free_array(pv);
+      // UK: copy the pmf into the pmf matrix
+      set_matrix_row(address_index, pdf_new, pmf_matrix);
 
       // Store the location of this pv lookup table in the reference array
       set_matrix_cell(
@@ -565,29 +581,32 @@ static double compute_overlap_score(
  * Computes the optimal offset and score corresponding to the smallest
  * pvalue.
  **************************************************************************/
-static void compare_motifs(
-  MATRIX_T* pairwise_column_scores,
-  int*      optimal_offset,
-  MATRIX_T* reference_matrix,
-  MATRIX_T* pv_lookup_matrix,
-  double*   optimal_pvalue,
-  int*      overlapping_bases,
-  BOOLEAN_T internal, // Is shorter motif contained in longer motif?
-  int       min_overlap
-) {
+static void compare_motifs (
+   MATRIX_T* pairwise_column_scores,
+   int*      optimal_offset,
+   MATRIX_T* reference_matrix,
+   MATRIX_T* pv_lookup_matrix,
+   double*   optimal_pvalue,
+   int *     overlapping_bases,
+   BOOLEAN_T internal, // Is shorter motif contained in longer motif?
+   int       min_overlap,
+   BOOLEAN_T shifted_scores, // UK: shifted scores rather than p-values are used to select best alignmnet
+   double    scale, // UK: scores scaling factor
+   double    offset // UK: scores offset
+){
 
   int first_pass = 1;
 
   /*  Slide one profile over another */
   int total_configurations = pairwise_column_scores->num_rows
-      + pairwise_column_scores->num_cols - 1;
+    + pairwise_column_scores->num_cols - 1;
   int current_configuration;
   int overlap = -1;
-  for (current_configuration = 1;
+  for(current_configuration = 1;
       current_configuration <= total_configurations;
       current_configuration++) {
 
-    // If requested, check whether one motif is contained within the other.
+    /* If requested, check whether one motif is contained within the other. */
     BOOLEAN_T process = TRUE;
     if (internal) {
       int max, min;
@@ -600,12 +619,12 @@ static void compare_motifs(
         max = temp;
       }
       if (!((current_configuration <= max)
-            && (current_configuration >= min))) {
+        && (current_configuration >= min))) {
         process = FALSE;
       }
     }
 
-    // Override min-overlap if query/target is smaller than min-overlap
+    /* Override min-overlap if query/target is smaller than min-overlap */
     int mo;
     mo = min_overlap;
     if (pairwise_column_scores->num_rows < mo) {
@@ -615,14 +634,14 @@ static void compare_motifs(
       mo = pairwise_column_scores->num_cols;
     }
 
-    // Check if this configuration should be processed (min_overlap).
+    /* Check if this configuration should be processed (min_overlap). */
     if (mo > 1) {
       int max, min;
       min = mo;
       max = pairwise_column_scores->num_rows
         + pairwise_column_scores->num_cols - mo;
       if (!((current_configuration <= max)
-            && (current_configuration >= min))) {
+    && (current_configuration >= min))) {
         process = FALSE;
       }
     }
@@ -631,7 +650,7 @@ static void compare_motifs(
        contained within the matching portion of each motif. */
     /* FIXME: Stub to be filled in.  WSN 4 Apr 2008
     info_content = MIN(compute_info_content(start1, stop1, motif1),
-                       compute_info_content(start2, stop2, motif2));
+    compute_info_content(start2, stop2, motif2));
     if (info_content < target_info_content) {
       process = FALSE;
     }
@@ -644,53 +663,70 @@ static void compare_motifs(
       int index_start, index_stop;
 
       /* Compute the score for the current configuration */
-      TEMP_SCORE 
-        = compute_overlap_score(
-            pairwise_column_scores,
-            current_configuration,
-            &index_start,
-            &index_stop
-          );
-
-      /* Compute the pvalue of the score */
-      int curr_address_index = (int) get_matrix_cell(
-                   index_start,
-                   index_stop,
-                   reference_matrix);
-      // FIXME: what does this code do?
-      //if (curr_address_index == -1) {
-      //  curr_address_index = address_index - 1;
-      //}
-      pvalue = get_matrix_cell(
-        curr_address_index,
-        (int) TEMP_SCORE,
-        pv_lookup_matrix
+      TEMP_SCORE = compute_overlap_score(
+        pairwise_column_scores,
+        current_configuration,
+        &index_start,
+        &index_stop
       );
 
+      /* Compute the pvalue of the score */
+      int curr_address_index 
+        = (int) get_matrix_cell(index_start, index_stop, reference_matrix);
+      // FIXME: what does this code do?
+      // if (curr_address_index == -1) {
+      //    curr_address_index = address_index - 1;
+       // }
       current_overlap = index_stop - index_start + 1;
+      // UK: undo the offset if (quantile-) shifted scores are used, 
+      // also pvalue is not really probability in this case
+      if (shifted_scores) {
+        pvalue = - rint(TEMP_SCORE  + current_overlap*offset*scale);
+      }
+      else {
+        pvalue = get_matrix_cell(
+          curr_address_index, 
+          (int) TEMP_SCORE, 
+          pv_lookup_matrix 
+        );
+      }
+      /*
+      printf(
+        "pvalue=%f , TEMP_SCORE=%f , index_start=%d , index_stop=%d , "
+        "current_configuration=%d , current_overlap=%d\n", 
+        pvalue, 
+        TEMP_SCORE, 
+        index_start, 
+        index_stop, 
+        current_configuration,  
+        current_overlap
+      );
+      */
       if (current_overlap > 0) {
-        /* Keep the configuration with the lowest pvalue.
-           If pvalue is the same, keep the largest overlap */
+        // Keep the configuration with the lowest pvalue.
+        // If pvalue is the same, keep the largest overlap 
         if (first_pass == 1) {
           *optimal_offset = current_configuration;
           *optimal_pvalue = pvalue;
           overlap = current_overlap;
           first_pass = 0;
-        } else {
+        }
+        else {
           if (pvalue == *optimal_pvalue) {
             if (overlap < current_overlap) {
               *optimal_offset = current_configuration;
               *optimal_pvalue = pvalue;
               overlap = current_overlap;
             }
-          } else {
+          }
+          else {
             if (pvalue < *optimal_pvalue) {
               *optimal_offset = current_configuration;
               *optimal_pvalue = pvalue;
               overlap = current_overlap;
             }
           }
-        }/* For the pvalue minimization condition */
+        } /* For the pvalue minimization condition */
       } /* Overlap > 0 (happens sometimes if min-overlap is overridden by
            target motif length). */
     } /* Process */
@@ -984,7 +1020,7 @@ static ARRAY_T* one_dirichlet_component(
 /**************************************************************************
  * Helper function to get un-logged gamma.
  **************************************************************************/
-static double true_gamma (double x) { return(exp(gamma(x))); }
+static double true_gamma (double x) { return(exp(lgamma(x))); }
 
 /**************************************************************************
  * Likelihood of the data, given a Dirichlet component.
@@ -994,10 +1030,7 @@ static double true_gamma (double x) { return(exp(gamma(x))); }
  * It should probably be implemented in log space, rather than using
  * the true_gamma function above.
  **************************************************************************/
-static double compute_likelihood(
-  int      hypers[],
-  ARRAY_T* counts
-) {
+static double compute_log_likelihood (int hypers[], ARRAY_T* counts) {
 
   // Sum the counts and the hyperparameters.
   double hyper_sum = 0.0;
@@ -1009,17 +1042,22 @@ static double compute_likelihood(
     count_sum += get_array_item(i_alph, counts);
   }
 
-  // Compute the product term.
-  double product = 1.0;
+  // Compute the log of likelihood.
+  double log_likelihood = lgamma(hyper_sum)- lgamma(count_sum+hyper_sum);
   for (i_alph = 0; i_alph < alphabet_size; i_alph++) {
     double hyper = (float)(hypers[i_alph]);
     double count = get_array_item(i_alph, counts);
-    product *= true_gamma(hyper + count) / true_gamma(hyper);
+    log_likelihood += lgamma(hyper + count) - lgamma(hyper);
   }
+  return(log_likelihood);
+}  
 
-  return((true_gamma(hyper_sum) / true_gamma(hyper_sum + count_sum))
-         * product);
-  
+/********************************************
+	log(a+b)=loga+log(1+exp(logb-loga))
+*********************************************/
+static double logsum(double log_a, double log_b) {
+  return (log_a < log_b ?
+      log_b + log(1.0 + exp(log_a - log_b)) : log_a + log(1.0 + exp(log_b - log_a)));
 }
 
 /**************************************************************************
@@ -1032,16 +1070,15 @@ static ARRAY_T* estimate_source
  (int      num_dirichlets,
   ARRAY_T* counts)
 {
-  int dna_hypers[6][4] 
-    = {
+  int dna_hypers[6][4] = {
         {1, 1, 1, 1}, // Single component
-        {5, 1, 1, 1}, // Five components ...
-        {1, 5, 1, 1},
-        {1, 1, 5, 1},
-        {1, 1, 1, 5},
-        {2, 2, 2, 2}
-      };
-  int protein_hypers[20]
+			  {5, 1, 1, 1}, // Five components ...
+			  {1, 5, 1, 1},
+			  {1, 1, 5, 1},
+			  {1, 1, 1, 5},
+			  {2, 2, 2, 2}
+  };
+  int protein_hypers[20] 
     = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
 
   // Single component or 5-component mixture?
@@ -1062,32 +1099,34 @@ static ARRAY_T* estimate_source
   }
 
   // Compute the denominator.
-  double denominator = 0.0;
+
   int i_hyper;
-  int n_hypers = 5;
-  for (i_hyper = 1; i_hyper <= n_hypers; i_hyper++) {
-    denominator 
-      += (1.0 / (float) n_hypers)
-      * compute_likelihood(dna_hypers[i_hyper], counts);
+  double loga=log(1.0/(float) num_dirichlets)+compute_log_likelihood(dna_hypers[1], counts);
+  double logb = 0.0;
+  double log_sum = 0.0;
+  for (i_hyper = 2; i_hyper <= num_dirichlets; i_hyper++) {
+  	logb=log(1.0/(float) num_dirichlets)+compute_log_likelihood(dna_hypers[i_hyper], counts);
+	  log_sum = logsum(loga,logb);
+	  loga = log_sum; 
   }
 
+  double log_denominator=log_sum;
   ARRAY_T* return_value = allocate_array(alph_size);
-  for (i_hyper = 1; i_hyper <= n_hypers; i_hyper++) {
-
-    /* Compute the posterior.
-     *   \Pr(k|n) = \frac{\Pr(k) \Pr(n|k)}{\sum_j \Pr(j) \Pr(n|j)}
-     */
-    double posterior 
-      = ((1.0 / (float) n_hypers) 
-         * compute_likelihood(dna_hypers[i_hyper], counts))
-      / denominator;
+  for (i_hyper = 1; i_hyper <= num_dirichlets; i_hyper++) {
+  
+    /* 
+      Compute the posterior.
+        \Pr(k|n) = \frac{\Pr(k) \Pr(n|k)}{\sum_j \Pr(j) \Pr(n|j)}
+    */
+    double log_posterior = log(1.0 / (float) num_dirichlets) 
+	    + compute_log_likelihood(dna_hypers[i_hyper], counts) - log_denominator;
 
     // Compute the Dirichlet component.
     ARRAY_T* one_component
       = one_dirichlet_component(dna_hypers[i_hyper], counts);
 
     // Multiply them together and add to the return value.
-    scalar_mult(posterior, one_component);
+    scalar_mult(exp(log_posterior), one_component);
     sum_array(one_component, return_value);
 
     free_array(one_component);
@@ -1326,6 +1365,69 @@ static void llr5_scores
 {
   llr_scores(5, query_motif, target_motif, background, scores);
 }
+
+struct pair {int ind; double score;};
+
+static int pairCompare(const struct pair *e1, const struct pair *e2) {
+  // compares the scores of two pairs (used for ascending qsort order)
+  return (e1->score < e2->score) ? -1 : (e1->score == e2->score)? 0 : 1;
+}
+
+static int are_equal_double(double x, double y, double equalThresh) {
+    // are x and y equal up to the threshold?
+    double maxAbs;
+    
+    if ( (maxAbs = (fabs(x)>fabs(y)) ? fabs(x) : fabs(y)) == 0 ) {
+        return 1;
+  }
+    return (fabs(x-y) / maxAbs < equalThresh) ? 1 : 0;
+}
+
+/**************************************************************************
+ * UK: Scores are shifted by shift quantile
+ **************************************************************************/
+static void shift_all_pairwise_scores(
+  MATRIX_T* all_columnwise_scores, // pointer to matrix containing all 
+                                   // pairwise column similarity scores
+  double shift_quant               // how much should the scores be shifted by
+) {
+
+    struct pair *one_col_vs_all_db_scores;
+    int dbCol, queryCol, w, nDBcols;
+    double quantile;
+    
+    w = get_num_rows(all_columnwise_scores);
+    nDBcols = get_num_cols(all_columnwise_scores);
+    one_col_vs_all_db_scores = calloc(nDBcols, sizeof(struct pair));
+
+    for(queryCol = 0; queryCol < w; ++queryCol) {
+
+      for(dbCol = 0; dbCol < nDBcols; ++dbCol) {
+        one_col_vs_all_db_scores[dbCol].score 
+          = get_matrix_cell(queryCol, dbCol, all_columnwise_scores);
+        one_col_vs_all_db_scores[dbCol].ind = dbCol;
+      }
+
+      qsort((void *) one_col_vs_all_db_scores, nDBcols, sizeof(struct pair), (void *) pairCompare);
+      // CONSIDER: There are probably better ways to compute this
+      quantile = (one_col_vs_all_db_scores[(int) floor(shift_quant*nDBcols) - 1].score
+        + one_col_vs_all_db_scores[(int) ceil(shift_quant*nDBcols) - 1].score ) / 2;
+
+      for(dbCol = 0; dbCol < nDBcols; ++dbCol) {
+        set_matrix_cell(
+          queryCol, 
+          one_col_vs_all_db_scores[dbCol].ind, 
+          one_col_vs_all_db_scores[dbCol].score - quantile, 
+          all_columnwise_scores
+        );
+      }
+      // printf("queryCol=%d ; quantile=%f\n", queryCol, quantile);
+
+    } // end loop on queryCol (query columns)
+
+    free(one_col_vs_all_db_scores);
+}
+
 
 /*****************************************************************************
  * prints the header of the html
@@ -1737,14 +1839,272 @@ static char* file_name_from_path(char *path) {
   return result;
 }
 
+void pmf_to_cdf (ARRAY_T* pmf, ARRAY_T* cdf) {
+  // cum sum of pmf is cdf (no checking of dimensions!)
+  ATYPE last=0;
+  int i;
+  for (i = 0; i < get_array_length(pmf); i++) {
+    last += get_array_item(i, pmf);
+    set_array_item(i, last, cdf);
+  }
+}
+
+void pmf_to_pv (ARRAY_T* pmf, ARRAY_T* pv) {
+  // like pmf_to_cdf for pv (so cumsum of reversed pmf)
+  ATYPE last=0;
+  int i;
+  for (i = get_array_length(pmf)-1; i >= 0; i--) {
+    last += get_array_item(i, pmf);
+    set_array_item(i, last, pv);
+  }
+}
+
+/*****************************************************************************
+* Calculates the p-values of the shifted scores by finding the distribution of
+* the maximal shifted alignments score for each possible target motif length UK
+ *****************************************************************************/
+void calc_shifted_scores_pvalues_per_query(
+  MOTIF_T* motif_query,
+  int *target_lengths,          // target lengths
+  int num_motifs_database,    
+  MATRIX_T* reference_matrix, 
+  MATRIX_T* pmf_matrix,         // pmfs of all possible alignments indexed
+                                // through the reference matrix
+  double offset, 
+  double scale,                 // how the scores were scaled
+  OBJECT_LIST_T* *p_output_list // the list of best macth per target motif
+) {
+  
+  // begin with taking stock of the possible target motif lengths
+
+  int *length_lookup, *lengths, motif_index_target, 
+       len, start_col, end_col, j, i, k, pmf_index, offset_correction, iorient;
+  
+
+  assert( length_lookup = calloc((size_t) MAX_MOTIF_LENGTH, sizeof(int)) );
+  for (
+    motif_index_target = 0; 
+    motif_index_target < num_motifs_database; 
+    motif_index_target++
+  ) {
+    length_lookup[target_lengths[motif_index_target]] = 1;
+  }
+  
+  int num_lens = 0;
+  assert( lengths = calloc((size_t) MAX_MOTIF_LENGTH, sizeof(int)) );
+  for (len = 0; len < MAX_MOTIF_LENGTH; len++ ) {
+    if ( length_lookup[len] > 0 ) {
+      lengths[num_lens] = len;
+      length_lookup[len] = num_lens++;
+      // printf("length_lookup[%d] = %d\n", len, num_lens-1);
+    }
+  }
+  
+  int pmf_len = get_num_cols(pmf_matrix);
+  // pmf size if offsets are peeled off, note that for an positive quantile 
+  // shifted scores offset is always >= 0
+  int ext_pmf_len = 
+    (int) ceil(pmf_len - (motif_query->length-1) * offset * scale);
+
+  // printf("pmf_len=%d , ext_pmf_len=%d\n", pmf_len, ext_pmf_len);
+
+  // This can be made smaller if the attained scores are scanned first
+  MATRIX_T *pv_of_max_algn_matrix = allocate_matrix(num_lens, ext_pmf_len);
+  
+  int num_pv_lookup_array = get_num_rows(pmf_matrix);
+
+  // for embeding the pmf with offset peeled
+  MATRIX_T *extended_pmf_matrix
+    = allocate_matrix(num_pv_lookup_array, ext_pmf_len);
+  init_matrix(0, extended_pmf_matrix);
+
+  for (start_col = 0; start_col < motif_query->length; start_col++) {
+
+    // properly embed each alignment pmf in the extended array
+    //
+    for (end_col = start_col; end_col < motif_query->length; end_col++) {
+      pmf_index = get_matrix_cell(start_col, end_col, reference_matrix);
+      offset_correction
+        = (int) rint(offset * (motif_query->length - 1 - (end_col-start_col)) * scale);
+
+      /*
+      printf(
+        "start_col=%d , end_col=%d , offset_correction=%d\n",
+        start_col,
+        end_col,
+        offset_correction
+      );
+      */
+
+      for (j = 0; j < pmf_len; j++) {
+        set_matrix_cell(
+          pmf_index, 
+          j-offset_correction, 
+          get_matrix_cell(pmf_index, j, pmf_matrix), 
+          extended_pmf_matrix
+        );
+      }
+
+      /*
+      printf(
+        "sum(pmf_matrix[pmf_index])=%f , "
+        "sum(extended_pmf_matrix[pmf_index])=%f\n",
+        array_total(get_matrix_row(pmf_index, pmf_matrix)),
+        array_total(get_matrix_row(pmf_index, extended_pmf_matrix))
+      );
+      */
+
+    }
+  }
+  
+  ARRAY_T* pmf_new = allocate_array(ext_pmf_len);
+  ARRAY_T* pmf_old = allocate_array(ext_pmf_len);
+  ARRAY_T* cdf_old = allocate_array(ext_pmf_len);
+  ARRAY_T* cdf_current = allocate_array(ext_pmf_len);
+  ARRAY_T* pmf_current;
+
+  for (j = 0; j < num_lens; j++) {
+
+    // compute the pmf of the best alignment shifted score
+    // for each target motif width
+
+    init_array(0, pmf_new);
+    set_array_item(0, 1.0, pmf_new);
+    len = lengths[j];
+    int nalgns = motif_query->length + len - 1;
+
+    // printf("\nlen = %d , nalgns=%d\n", len, nalgns);
+
+    for (i = 0; i < nalgns; i++) {
+
+      if (i < motif_query->length) {
+        // find the start and end columns of this alignment
+        start_col = motif_query->length - i - 1;
+        end_col = MIN(motif_query->length, start_col+len) - 1;
+      }
+      else {
+        start_col = 0;
+        end_col
+          = MIN(motif_query->length, len + motif_query->length - i - 1) - 1;
+      }
+
+      // printf("start_col=%d , end_col=%d\n", start_col, end_col);
+      
+      pmf_index = get_matrix_cell(start_col, end_col, reference_matrix);
+      pmf_current = get_matrix_row(pmf_index, extended_pmf_matrix);
+      pmf_to_cdf(pmf_current, cdf_current);
+
+      /*
+      printf(
+        "sum(pmf_current)=%f , cdf_current[0]=%f , "
+        "cdf_current[ext_pmf_len-1]=%f\n",
+        array_total(pmf_current),
+        get_array_item(0, cdf_current),
+        get_array_item(ext_pmf_len-1, cdf_current)
+      );
+      */
+
+      for (iorient = 0; iorient < 2; iorient++) {
+        // remember that the target is tested in both orientations
+        SWAP(ARRAY_T*, pmf_new, pmf_old)
+        pmf_to_cdf(pmf_old, cdf_old);
+
+        /*
+        printf(
+          "sum(pmf_old)=%f , cdf_old[0]=%f , cdf_old[ext_pmf_len-1]=%f\n",
+          array_total(pmf_old), 
+          get_array_item(0, cdf_old),
+          get_array_item(ext_pmf_len-1, cdf_old)
+        );
+        */
+
+        // next is the heart of the calculation of the pmf 
+        // (can be made faster if observed scores are scanned first)
+        set_array_item(0, get_array_item(0, pmf_current) * get_array_item(0, pmf_old), pmf_new);
+        for (k = 1; k < ext_pmf_len; k++) {
+          ATYPE new = get_array_item(k, pmf_current)
+            * get_array_item(k-1, cdf_old) 
+            + get_array_item(k, pmf_old) * get_array_item(k-1, cdf_current)
+            + get_array_item(k, pmf_current) * get_array_item(k, pmf_old);
+          set_array_item(k, new, pmf_new);
+        }  // loop on possible values (k)
+
+      }  // loop on two orientations (iorient)
+
+    }  // loop on alignments (i)
+
+    pmf_to_pv(pmf_new, pmf_old);  // pmf_old is just for storage, it's really pv
+
+    /*
+    printf(
+      "\n===sum(pmf_new)=%f , pv[0]=%f , pv[ext_pmf_len-1]=%f\n", 
+      array_total(pmf_new), 
+      get_array_item(0, pmf_old), 
+      get_array_item(ext_pmf_len-1, pmf_old)
+    );
+    */
+
+    set_matrix_row(j, pmf_old, pv_of_max_algn_matrix);
+
+  }  // loop on target lengths (j)
+
+  // Traverse the list of matches anD replace the pvalue which is really 
+  // the shifted score with its pvalue
+
+  OBJECT_LIST_T* temp_final = new_object_list(NULL, NULL, NULL, free);
+  OBJECT_LIST_T* output_list = *p_output_list;  // easier on the eye
+  TOMTOM_MATCH_T* my_match
+    = (TOMTOM_MATCH_T*) retrieve_next_object(output_list);
+
+  while (my_match != NULL) {
+    int score = rint(my_match->pvalue - motif_query->length * offset * scale);
+    len = get_motif_length(my_match->target);
+    my_match->pvalue = get_matrix_cell(length_lookup[len], score, pv_of_max_algn_matrix);
+
+    /*
+    printf(
+      "\ntarget_id=%s , offset=%d , length_lookup[%d]=%d , "
+      "score=%d , pvalue=%g\n", 
+      my_match->target_id,
+      my_match->offset,
+      len,
+      length_lookup[len],
+      score,
+      my_match->pvalue
+    );
+   */
+
+    // unfortunately I have to rebuild this list just to change each item's score property
+    TOMTOM_MATCH_T* match_copy = mm_malloc(sizeof(TOMTOM_MATCH_T));
+    *match_copy = *my_match;
+    store_object((void*)match_copy, NULL, match_copy->pvalue, temp_final);
+    my_match = (TOMTOM_MATCH_T*)retrieve_next_object(output_list);  // Get the next matcH
+
+  } // while my_match != NULL
+
+  SWAP(OBJECT_LIST_T*, temp_final, output_list)
+  *p_output_list = output_list;  // Let the main know about this...
+  free_object_list(temp_final);
+
+  free_matrix(pv_of_max_algn_matrix);
+  free_matrix(extended_pmf_matrix);
+  free_array(pmf_new);
+  free_array(pmf_old);
+  free_array(cdf_old);
+  free_array(cdf_current);
+  free(lengths);
+  free(length_lookup);
+
+}
+
+
 /*****************************************************************************
  * MAIN
  *****************************************************************************/
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 #ifdef MAIN
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char *argv[]) {
   char *default_output_dirname = "tomtom_out"; // where to write HTML
   FILE *text_output;                        // where to write legacy output
   //deprecated - html output is now done with xml stylesheets
@@ -1768,9 +2128,11 @@ int main(int argc, char *argv[])
   RBTREE_T *filter_indexes = rbtree_create(compare_ints, copy_int, free, NULL, NULL);
   ARRAYLST_T *target_dbs = NULL;
   char *output_dirname = default_output_dirname;
-  BOOLEAN_T clobber = TRUE;                    // clobber the default output dir
+  BOOLEAN_T clobber = TRUE; // clobber the default output dir
+  BOOLEAN_T html = TRUE;    // output html from xml 
+                            // (maybe later I'll add an option to turn it off)
+  BOOLEAN_T shifted_scores = FALSE;
   BOOLEAN_T text_only = FALSE;                 // default is HTML
-  BOOLEAN_T html = TRUE;                       // output html from xml (maybe later I'll add an option to turn it off)
   char* distance_measure = "pearson";
   void (*distance_func)(MOTIF_T *, MOTIF_T *, ARRAY_T *, MATRIX_T **) = pearson_scores;
   BOOLEAN_T sig_type_q = TRUE;
@@ -1779,11 +2141,12 @@ int main(int argc, char *argv[])
   float target_pseudocount = DEFAULT_TARGET_PSEUDO; 
   char* columnwise_scores_filename = NULL;
   BOOLEAN_T ssc = TRUE;                        // small sample correction in logos
+  int seed = 1; // Seed for random number generator
 
   /**********************************************
    * Command line parsing.
    **********************************************/
-  int option_count = 17;     // Must be updated if list below is
+  int option_count = 19;     // Must be updated if list below is
   cmdoption const motif_scan_options[] = {
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
@@ -1801,6 +2164,8 @@ int main(int argc, char *argv[])
     {"target-pseudo", REQUIRED_VALUE},
     {"column-scores", REQUIRED_VALUE},//developer only
     {"no-ssc", NO_VALUE},
+    { "seed", REQUIRED_VALUE },
+	  {"shifted-scores", NO_VALUE},
     {"verbosity", REQUIRED_VALUE},
   };
 
@@ -1824,6 +2189,9 @@ int main(int argc, char *argv[])
   "     -internal\t\t\tonly allow internal alignments;\n\t\t\t\tdefault: allow overhangs\n"
   "     -min-overlap <int>\t\tminimum overlap between query and target;\n\t\t\t\tdefault: 1\n"
   "     -query-pseudo <float>\tdefault: %.1f\n"
+  "     -seed <int>\n"
+  "     -shifted-scores\t\traw scores are shifted by the median;"
+  "      \n\t\t\t\tdefault: use raw scores\n"
   "     -target-pseudo <float>\tdefault: %.1f\n"
   "     -text\t\t\toutput in text format (default is HTML)\n"
   "     -no-ssc\t\t\tdon't apply small-sample correction to logos\n\t\t\t\tdefault: use small-sample correction\n"
@@ -1889,6 +2257,8 @@ int main(int argc, char *argv[])
     } else if (strcmp(option_name, "mi") == 0) {
       int num = atoi(option_value);
       rbtree_put(filter_indexes, &num, NULL); 
+    } else if (strcmp(option_name, "shifted-scores") == 0) {
+      shifted_scores = TRUE;
     } else if (strcmp(option_name, "dist") == 0) {
       distance_measure = option_value;
       //determine the selected distance function
@@ -1934,6 +2304,8 @@ int main(int argc, char *argv[])
           "Couldn't interpret value \"%s\" for -target-pseudo argument.\n", 
           "Only partially interpreted value \"%s\" for -target-pseudo argument as it contained uninterpretable text \"%s\".\n", 
           "The value \"%s\" for -target-pseudo is outside of the internally representable range.\n");
+    } else if (strcmp(option_name, "seed") == 1) {
+      seed = atoi(option_value);
     } else if (strcmp(option_name, "verbosity") == 0) {
       verbosity = atoi(option_value);
       if (verbosity < QUIET_VERBOSE || verbosity > DUMP_VERBOSE) {
@@ -1998,6 +2370,9 @@ int main(int argc, char *argv[])
       arraylst_add(db, target_dbs);
     }
   }
+
+  // Initialize the random number generator.
+  my_srand(seed);
 
   if (text_only == TRUE) {
     // Legacy: plain text output to standard out.
@@ -2265,6 +2640,10 @@ int main(int argc, char *argv[])
 
     int col_offset = 0;
 
+    // Array to store lengths of target motifs
+    int *target_lengths = malloc(target_count * sizeof(int));
+    int target_lengths_index = 0;
+
     /**********************************************
      * Apply the distance function to each target
      **********************************************/
@@ -2306,6 +2685,8 @@ int main(int argc, char *argv[])
         }
 
         col_offset += get_num_cols(pairwise_column_scores);
+	      target_lengths[target_lengths_index] = target_motif->length;
+	      target_lengths_index++;
 
         free_matrix(pairwise_column_scores);
 
@@ -2328,6 +2709,11 @@ int main(int argc, char *argv[])
       fclose(columnwise_scores_file);
     }
 
+    if (shifted_scores)	{
+      // UK: shift all column similarity scores
+      shift_all_pairwise_scores(all_columnwise_scores, SHIFT_QUANTILE);
+    }
+
     // Scale the pssm
     // this scales each score to a value in the range 0 to BINS
     PSSM_T* pssm = build_matrix_pssm(
@@ -2338,7 +2724,6 @@ int main(int argc, char *argv[])
     // TODO Bad--exposing internals of PSSM object.
     // Get the scaled pssm matrix and throw away the pssm object.
     SWAP (MATRIX_T *, pssm->matrix, all_columnwise_scores);
-    free_pssm(pssm);
 
     // Compute the pvalue distributions
     int num_pv_lookup_array; // w * (w+1) / 2
@@ -2357,13 +2742,19 @@ int main(int argc, char *argv[])
         num_array_lookups);
     init_matrix(0, pv_lookup_matrix);
 
+    MATRIX_T *pmf_matrix = allocate_matrix(num_pv_lookup_array, num_array_lookups);		// UK
+    init_matrix(0, pmf_matrix);
+
     get_pv_lookup_new(
-        all_columnwise_scores,  // scores of each query column
-        target_database_length, // number of scores 
-        BINS,                   // maximum score in a column
-        bg_freqs_mod,           // Uniform
-        reference_matrix,
-        pv_lookup_matrix);
+      all_columnwise_scores,  // scores of each query column
+      target_database_length, // number of scores 
+      BINS,                   // maximum score in a column
+      bg_freqs_mod,           // Uniform
+      reference_matrix,
+      pv_lookup_matrix,
+	    pmf_matrix	            // The pmf (can get it out of pv_lookup_matrix
+                              // but for numerical stability better not)
+    );
 
     /**********************************************
      * Extract the scaled scores for each target
@@ -2379,12 +2770,13 @@ int main(int argc, char *argv[])
     db_remain = target_db->list_entries;
     for (target_i = 0, col_offset = 0; target_i < target_count; 
         col_offset += target_motif->length, ++target_i, --db_remain) {
+
       while (db_remain <= 0) {
         target_db = arraylst_get(++db_i, target_dbs);
         db_remain = target_db->list_entries;
       }
 
-      target_motif = (MOTIF_T*)arraylst_get(target_i, target_motifs);
+      target_motif = (MOTIF_T *) arraylst_get(target_i, target_motifs);
 
       //use the knowlege that the original motif is before its reverse complment
       //and hence is at all the even positions
@@ -2414,15 +2806,21 @@ int main(int argc, char *argv[])
       double optimal_pvalue = 1;
       int overlapping_bases = -1;
 
+      // printf("\nquery = %s, target=%s\n", query_motif->id, target_motif->id);
+
       compare_motifs(
-          pairwise_subset,
-          &optimal_offset,
-          reference_matrix,    // index into pv_lookup_matrix
-          pv_lookup_matrix,    //   based on start, stop columns
-          &optimal_pvalue,     //   of query motif
-          &overlapping_bases,
-          internal,
-          min_overlap);
+		    pairwise_subset,
+		    &optimal_offset,
+		    reference_matrix,		// index into pv_lookup_matrix
+		    pv_lookup_matrix,		// based on start, stop columns
+		    &optimal_pvalue,		// of query motif
+		    &overlapping_bases,
+		    internal,
+		    min_overlap,
+			  shifted_scores, 
+        pssm->scale, 
+        pssm->offset
+		  );
 
       // Override min-overlap if query is smaller than min-overlap
       int mo;
@@ -2445,7 +2843,14 @@ int main(int argc, char *argv[])
         total_configurations = abs(pairwise_subset->num_rows
                                    - pairwise_subset->num_cols) + 1;
       }
-      double motif_pvalue = EV(optimal_pvalue, total_configurations * 2);
+
+      double motif_pvalue = 0.0;;
+      if (shifted_scores) {
+        motif_pvalue = -optimal_pvalue;	// UK: this is in fact the best shifted score
+      }
+      else {
+        motif_pvalue = EV(optimal_pvalue, total_configurations * 2);
+      }
 
       // Compute E-value.
       double motif_evalue = motif_pvalue * target_count / 2.0;
@@ -2455,15 +2860,16 @@ int main(int argc, char *argv[])
 
       // Store this match.
       TOMTOM_MATCH_T* my_match = new_tomtom_match(
-          query_motif,
-          target_motif,
-          original_motif,
-          target_db,
-          offset_by_length,
-          overlapping_bases,
-          motif_pvalue,
-          motif_evalue,
-          offset_by_length);
+        query_motif,
+        target_motif,
+        original_motif,
+        target_db,
+        offset_by_length,
+        overlapping_bases,
+        motif_pvalue,
+        motif_evalue,
+        offset_by_length
+      );
 
       // Store this match.  Don't bother with the key.
       store_object((void*)my_match, NULL, motif_pvalue, output_list);
@@ -2471,9 +2877,24 @@ int main(int argc, char *argv[])
       free_matrix(pairwise_subset);
     } // Scores computed for all targets.
 
+    if (shifted_scores) {
+      // UK: calculates the p-values of the shifted scores
+      calc_shifted_scores_pvalues_per_query(
+        query_motif,
+        target_lengths, 
+        target_count,
+        reference_matrix, 
+        pmf_matrix,
+        pssm->offset, 
+        pssm->scale,
+        &output_list
+      );
+    }
+
     // Free all the matrices/arrays related to the current query
     free_matrix(reference_matrix);
     free_matrix(pv_lookup_matrix);
+    free_matrix(pmf_matrix);
     free_matrix(all_columnwise_scores);
 
     // Sort the stringlist.
@@ -2553,6 +2974,7 @@ int main(int argc, char *argv[])
     free(query_consensus);
     free_object_list(output_final);
     free_object_list(output_list);
+    free_pssm(pssm);
 
   }/*  The loop across the queries. */
 
