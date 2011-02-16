@@ -16,18 +16,20 @@ USAGE: metatest [options]
 
     -update :   Turns on update mode, replaces expected output files
                 with observed output files when a difference occurs.
+                Use in conjunction with -halt to avoid automatically
+                updating all files.
 
     -complete : Test additional scaffolding programs:
                 clustalw2fasta, fasta-io, log-hmm, meme-io, mhmm-io
 
-    -continue : Allow the tests to continue after a program test fails.
+    -halt : Don't allow the tests to continue after a program test fails.
 
 ";
 
 
 # Set defaults for global variables.
 my $complete = 0;
-my $continue = 0;
+my $continue = 1;
 my $update = 0;
 
 # Parse the command line.
@@ -35,8 +37,8 @@ while (scalar(@ARGV) > 0) {
   $param = shift(@ARGV);
   if ($param eq "-complete") {
     $complete = 1;
-  } elsif ($param eq "-continue") {
-    $continue = 1;
+  } elsif ($param eq "-halt") {
+    $continue = 0;
   } elsif ($param eq "-update") {
     $update = 1;
   } else {
@@ -53,14 +55,15 @@ if (scalar(@ARGV) != 0) {
 # Check if the env tell us
 # where to run (needed by 'make distcheck' in build process)
 my $testbindir = `pwd`;
+my $test_results = 0;
 chomp $testbindir;
 # directory containing scripts that may need to be tested
 $testscriptdir = $testbindir . "/../scripts";
 $testbindir = $testbindir . "/../src";
 $testetcdir = $testbindir . "/../etc";
 if ($ENV{testdir}) {
-	chdir $ENV{testdir};
-	print("testdir = $ENV{testdir}\n");
+  chdir $ENV{testdir};
+  print("testdir = $ENV{testdir}\n");
 }
 
 if ($complete) {
@@ -78,21 +81,21 @@ $ENV{'MEME_BIN_DIR'} = "$testbindir";
 # Test mcast (basic) - disabled due to 
 # problems with calling mhmm and mhmmscan
 # without a path.
-&test_program($update, $continue, "mcast", 
+$test_results += &test_program($update, $continue, "mcast", 
   "--text -verbosity 1 --quiet"
     . " meme/meme.lex0.zoops"
     . " common/lex0.s",
     "mcast/lex0.zoops.mcast");
 
 # Test mhmms with --maxseqs option (r1635)
-&test_program($update, $continue, "mhmms", 
+$test_results += &test_program($update, $continue, "mhmms", 
   "--maxseqs 3 --quiet"
     . " mhmm/crp0.linear.mhmm"
     . " common/crp0.fasta",
     "mhmms/r1635.maxseqs.mhmms");
 
 # Test mhmms with --global option (r1635)
-&test_program($update, $continue, "mhmms", 
+$test_results += &test_program($update, $continue, "mhmms", 
   "--global --quiet"
     . " mhmm/lipo.linear.mhmm"
     . " common/lipo.fasta",
@@ -101,7 +104,7 @@ $ENV{'MEME_BIN_DIR'} = "$testbindir";
 # Test mhmms for bug where runs of 
 # spacer states are scored as matches (r1635).
 # With theses input files mhmms should find no matches.
-&test_program($update, $continue, "mhmms", 
+$test_results += &test_program($update, $continue, "mhmms", 
   "--quiet --motif-scoring"
     . " mhmm/lipo.linear.mhmm"
     . " mhmms/r1635.fasta",
@@ -109,14 +112,14 @@ $ENV{'MEME_BIN_DIR'} = "$testbindir";
 
 # Test mhmms for segmentation fault when --motif-scoring option 
 # is used. (r1584)
-&test_program($update, $continue, "mhmms", 
+$test_results += &test_program($update, $continue, "mhmms", 
   "--motif-scoring --quiet"
     . " mhmms/r1584.hmm"
     . " mhmms/r1584.fasta",
     "mhmms/r1584.mhmms");
 
 # Test psp-gen on DNA
-&test_program($update, $continue, "psp-gen", 
+$test_results += &test_program($update, $continue, "psp-gen", 
   "-revcomp "
     . " -pos psp-gen/one-peak-dna.fasta"
     . " -neg psp-gen/all-A.fasta",
@@ -124,7 +127,7 @@ $ENV{'MEME_BIN_DIR'} = "$testbindir";
     $testscriptdir);
 
 # Test psp-gen on protein
-&test_program($update, $continue, "psp-gen", 
+$test_results += &test_program($update, $continue, "psp-gen", 
   "-alpha prot -maxrange -triples "
     . " -pos psp-gen/one-peak-protein.fasta"
     . " -neg psp-gen/all-A.fasta",
@@ -133,7 +136,7 @@ $ENV{'MEME_BIN_DIR'} = "$testbindir";
 
 # Test fimo
 # The MEME_ETC_DIR contains the needed style sheets.
-&test_program($update, $continue, "fimo", 
+$test_results += &test_program($update, $continue, "fimo", 
   "--text --motif-pseudo 0.01"
     . " fimo/MCM1.meme.html"
     . " fimo/spiked.fasta",
@@ -141,7 +144,7 @@ $ENV{'MEME_BIN_DIR'} = "$testbindir";
 
 # Test fimo with --motif option
 # The MEME_ETC_DIR contains the needed style sheets.
-&test_program($update, $continue, "fimo", 
+$test_results += &test_program($update, $continue, "fimo", 
   "--text --motif 2 --motif 3"
     . " --output-pthresh 0.01"
     . " common/crp0.meme.html"
@@ -150,7 +153,7 @@ $ENV{'MEME_BIN_DIR'} = "$testbindir";
 
 # Test fimo with --psp and --prior-dist options
 # The MEME_ETC_DIR contains the needed style sheets.
-&test_program($update, $continue, "fimo", 
+$test_results += &test_program($update, $continue, "fimo", 
   "--text "
     . " --psp fimo/GCN4_YPD.psp "
     . " --prior-dist fimo/prior.dist.txt "
@@ -159,7 +162,7 @@ $ENV{'MEME_BIN_DIR'} = "$testbindir";
     "fimo/fimo-priors.txt");
 
 # Test ama with maxodds scoring
-&test_program($update, $continue, "ama",
+$test_results += &test_program($update, $continue, "ama",
   " --verbosity 1 --scoring max-odds"
     . " gomo/motif.meme"
     . " gomo/seqs.fasta"
@@ -167,7 +170,7 @@ $ENV{'MEME_BIN_DIR'} = "$testbindir";
     "gomo/ama.withMaxodds.xml");
 
 # Test ama with redundant sequences
-&test_program($update, $continue, "ama",
+$test_results += &test_program($update, $continue, "ama",
 " --pvalues --verbosity 1 --cs" 
 . " gomo/motif.meme"
 . " gomo/seqs_red.fasta"
@@ -175,14 +178,14 @@ $ENV{'MEME_BIN_DIR'} = "$testbindir";
 "gomo/ama.redundant.xml");
 
 # Test gomo on single species
-&test_program($update, $continue, "gomo", 
+$test_results += &test_program($update, $continue, "gomo", 
   " --nostatus --verbosity 1 --text" 
     . " gomo/GO2Gene.map.csv"
     . " gomo/ama.nozscoring.xml",
     "gomo/gomo.smallthreshold.txt");
 
 # Test gomo on multiple species
-&test_program($update, $continue, "gomo", 
+$test_results += test_program($update, $continue, "gomo", 
   " --nostatus --verbosity 1 --text" 
     . " gomo/GO2Gene.map.csv"
     . " gomo/ama.nozscoring.xml"
@@ -190,7 +193,7 @@ $ENV{'MEME_BIN_DIR'} = "$testbindir";
     "gomo/gomo.multipeSpecies.txt");
 
 # Test motiph
-&test_program($update, $continue, "motiph", 
+$test_results += &test_program($update, $continue, "motiph", 
   "--bg 2.0 --pseudocount 0.01 --text "
     . " motiph/spiked.aln"
     . " motiph/yeast.tree"
@@ -198,7 +201,7 @@ $ENV{'MEME_BIN_DIR'} = "$testbindir";
     "motiph/motiph.gff");
 
 # Test motiph with --motif option
-&test_program($update, $continue, "motiph", 
+$test_results += &test_program($update, $continue, "motiph", 
   "--bg 2.0 --pseudocount 0.01 --text  "
     . " --output-pthresh 1.0"
     . " --motif 2 --motif 3"
@@ -208,7 +211,7 @@ $ENV{'MEME_BIN_DIR'} = "$testbindir";
     "motiph/motiph-motif23.gff");
 
 # Test shadow 
-&test_program($update, $continue, "shadow", 
+$test_results += &test_program($update, $continue, "shadow", 
   "--output-pthresh 0.1 --bg 2.0 --text"
     . " motiph/spiked.aln"
     . " motiph/yeast.tree",
@@ -226,7 +229,7 @@ foreach $score (
     "blic1",
     "blic5"
     ) {
-  &test_program($update, $continue, "tomtom", 
+  $test_results += &test_program($update, $continue, "tomtom", 
     " -seed 1 -dist " . $score . " -text "
     . " common/sample.meme common/sample.meme",
     "tomtom/tomtom.out." . $score);
@@ -234,24 +237,24 @@ foreach $score (
 
 # qvalue test is failing on some platforms. Issue with platfrom variation
 # in random number generators? FIXME
-&test_program($update, $continue, "qvalue",
-	      "--header 1 --append --column 2 --seed 7718 qvalue/uniform.txt", 
-	      "qvalue/uniform.out");
+$test_results += &test_program($update, $continue, "qvalue",
+        "--header 1 --append --column 2 --seed 7718 qvalue/uniform.txt", 
+        "qvalue/uniform.out");
 
 if (0) { # TLB; broken test
-&test_program($update, $continue, "qvalue",
-	      "--null qvalue/null.txt qvalue/observed.txt", 
-	      "qvalue/observed.out");
+$test_results += &test_program($update, $continue, "qvalue",
+        "--null qvalue/null.txt qvalue/observed.txt", 
+        "qvalue/observed.out");
 }
 
 # Test fasta-center 
-&test_program($update, $continue, "fasta-center", 
+$test_results += &test_program($update, $continue, "fasta-center", 
   "-len 100 < ../doc/examples/sample-dna-Klf1-200.fa",
     "../doc/examples/sample-dna-Klf1-200-100.fa",
     "../scripts");
 
 # Test dinuc shuffle
-&test_program($update, $continue, "fasta-dinucleotide-shuffle", 
+$test_results += &test_program($update, $continue, "fasta-dinucleotide-shuffle", 
   "-f ../doc/examples/sample-dna-Klf1-200-100.fa -t -dinuc",
     "../doc/examples/sample-dna-Klf1-200-100-shuffled.fa",
     "../scripts");
@@ -261,7 +264,7 @@ if (0) { # TLB; broken test
 `cat ../doc/examples/sample-dna-Klf1-200-100.fa ../doc/examples/sample-dna-Klf1-200-100-shuffled.fa > /var/tmp/sample-dna-Klf1-$$`;
 
 # Test AME
-&test_program($update, $continue, "ame", 
+$test_results += &test_program($update, $continue, "ame", 
   "--silent --verbose 1 --fix-partition 169 --bgformat 0 /var/tmp/sample-dna-Klf1-$$ ".
     "../doc/examples/Jaspar-subset.meme",
     "../doc/examples/sample-dna-Klf1-200-100-ame.txt",
@@ -270,12 +273,12 @@ if (0) { # TLB; broken test
     "/var/tmp/ame.$$.tmp"); # output to a directory
 
 # Test dreme
-&test_program($update, $continue, "dreme", 
+$test_results += &test_program($update, $continue, "dreme", 
   "-v 1  -p ../doc/examples/sample-dna-Klf1-200-100.fa",
     "../doc/examples/sample-dna-Klf1-200-100-dreme.txt",
     "../scripts");
 
-exit(0);
+exit($test_results);
 
 ###########################################################################
 sub test_scaffold {
@@ -304,25 +307,25 @@ sub test_scaffold {
 
   # Run a test on each program in succession.
   &test_program($update, $continue, "meme-io", " --verbosity 1 $meme_file ",
-		"$scaffold_root.meme-io");
+    "$scaffold_root.meme-io");
   &test_program($update, $continue, "fasta-io",
-		" --verbosity 1 $dna_switch $train_file ", $train_file);
+    " --verbosity 1 $dna_switch $train_file ", $train_file);
   &test_program($update, $continue, "fasta-io", 
-		" --verbosity 1  --many $dna_switch $train_file", $train_file);
+    " --verbosity 1  --many $dna_switch $train_file", $train_file);
   &test_program($update, $continue, "fasta-io", 
-		" --verbosity 1 --blocksize 100 $train_file", "$scaffold_root.fasta");
+    " --verbosity 1 --blocksize 100 $train_file", "$scaffold_root.fasta");
 
   # Test model I/O.
   &test_program($update, $continue, "mhmm-io", " --verbosity 1 $linear_model", 
-		"$linear_model");
+    "$linear_model");
   &test_program($update, $continue, "mhmm-io", " --verbosity 1 $complete_model",
-		"$complete_model");
+    "$complete_model");
 
   # Test model log conversion.
   &test_program($update, $continue, "log-hmm", " --verbosity 1 $linear_model", 
-		"$linear_model");
+    "$linear_model");
   &test_program($update, $continue, "log-hmm", " --verbosity 1 $complete_model",
-		"$complete_model");
+    "$complete_model");
 
   # Test clustalw2fasta
   &test_program($update, $continue, "clustalw2fasta", " $test_aln", 
@@ -350,29 +353,29 @@ sub test_core {
 
       # FIXME: There is a bug with star topology plus fims.
       if (($spacer eq "fim") && ($topology eq "star")) {
-				next;
+        next;
       }
 
       $model = "$fileroot.$topology";
       $mhmm_params = " --noheader --noparams --type $topology ";
 
       if ($spacer eq "fim") {
-				$model .= ".fim";
-				$mhmm_params .= "--fim ";
+        $model .= ".fim";
+        $mhmm_params .= "--fim ";
       } elsif ($spacer eq "3") {
-				$model .= ".spacer";
-				$mhmm_params .= "--nspacer 3";
+        $model .= ".spacer";
+        $mhmm_params .= "--nspacer 3";
       }
-			$mhmm_params .= " --verbosity 1 $meme_file";
+      $mhmm_params .= " --verbosity 1 $meme_file";
       
       # Create the model.
       &test_program($update, $continue, "mhmm", $mhmm_params, 
-		    "mhmm/$model.mhmm");
+        "mhmm/$model.mhmm");
 
       # Draw the model.
       &test_program($update, $continue, "draw-mhmm",
-		    " --verbosity 1 --consensus mhmm/$model.mhmm ", 
-		    "draw-mhmm/$model.gvz");
+        " --verbosity 1 --consensus mhmm/$model.mhmm ", 
+        "draw-mhmm/$model.gvz");
 
       # Set parameters for search routines.
       $search_params = "--ethresh 99999 --quiet --width 79 ";
@@ -380,14 +383,14 @@ sub test_core {
       # Use different scoring schemes.
       foreach $paths ("all", "single") {
 
-				# Search with the model.	    
-				$search_file = "$model.$paths";
-				if ($paths ne "all") {
-	  			$search_params .= "--fancy ";
-				}
-				&test_program($update, $continue, "mhmms", 
-		      " --verbosity 1 --paths $paths $search_params mhmm/$model.mhmm $test_file",
-		      "mhmms/$search_file.mhmms");
+        # Search with the model.      
+        $search_file = "$model.$paths";
+        if ($paths ne "all") {
+          $search_params .= "--fancy ";
+        }
+        &test_program($update, $continue, "mhmms", 
+          " --verbosity 1 --paths $paths $search_params mhmm/$model.mhmm $test_file",
+          "mhmms/$search_file.mhmms");
       }
     }
   }
@@ -404,6 +407,7 @@ sub test_core {
 
 sub test_program {
   my($update, $continue, $program, $arguments, $good_file, $bindir, $output, $out_dir) = @_;
+  my $result = 1;
   $output = "/var/tmp/$program.$$.tmp" unless defined($output) || defined ($out_dir);
   $out_dir = "" unless defined($out_dir); # exact same semantics as before changing to argument
   
@@ -452,17 +456,18 @@ sub test_program {
       print("$good_file\n");
       print($diff);
       if ($update) {
-	print(STDERR "Updating $good_file.\n");
-	`cp $output.sed $good_file`;
+        print(STDERR "Updating $good_file.\n");
+        `cp $output.sed $good_file`;
       }
     }
     if (!$continue) {
       exit(1);
     }
+    $result = 1;
   } else {
-
     # Return success.
     printf("SUCCESS\n");
+    $result = 0;
   }
 
   # Delete temporary file(s).
@@ -472,4 +477,6 @@ sub test_program {
     unlink($output);
   }
   unlink("$output.sed");
+
+  return $result;
 }
