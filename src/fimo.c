@@ -1031,7 +1031,6 @@ int main(int argc, char *argv[]) {
   }
   else {
     options.alphabet = DNA_ALPH;
-    options.scan_both_strands = TRUE;
   }
 
   if (options.scan_both_strands == TRUE) {
