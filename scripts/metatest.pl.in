@@ -230,7 +230,7 @@ foreach $score (
     "blic5"
     ) {
   $test_results += &test_program($update, $continue, "tomtom", 
-    " -seed 1 -dist " . $score . " -text "
+    " -seed 1 -dist " . $score . " -text -incomplete-scores"
     . " common/sample.meme common/sample.meme",
     "tomtom/tomtom.out." . $score);
 }

@@ -590,7 +590,7 @@ static void compare_motifs (
    int *     overlapping_bases,
    BOOLEAN_T internal, // Is shorter motif contained in longer motif?
    int       min_overlap,
-   BOOLEAN_T shifted_scores, // UK: shifted scores rather than p-values are used to select best alignmnet
+   BOOLEAN_T complete_scores, // UK: shifted scores rather than p-values are used to select best alignmnet
    double    scale, // UK: scores scaling factor
    double    offset // UK: scores offset
 ){
@@ -680,7 +680,7 @@ static void compare_motifs (
       current_overlap = index_stop - index_start + 1;
       // UK: undo the offset if (quantile-) shifted scores are used, 
       // also pvalue is not really probability in this case
-      if (shifted_scores) {
+      if (complete_scores) {
         pvalue = - rint(TEMP_SCORE  + current_overlap*offset*scale);
       }
       else {
@@ -2049,7 +2049,7 @@ void calc_shifted_scores_pvalues_per_query(
   }  // loop on target lengths (j)
 
   // Traverse the list of matches anD replace the pvalue which is really 
-  // the shifted score with its pvalue
+  // the complete score with its pvalue
 
   OBJECT_LIST_T* temp_final = new_object_list(NULL, NULL, NULL, free);
   OBJECT_LIST_T* output_list = *p_output_list;  // easier on the eye
@@ -2131,7 +2131,7 @@ int main(int argc, char *argv[]) {
   BOOLEAN_T clobber = TRUE; // clobber the default output dir
   BOOLEAN_T html = TRUE;    // output html from xml 
                             // (maybe later I'll add an option to turn it off)
-  BOOLEAN_T shifted_scores = FALSE;
+  BOOLEAN_T complete_scores = TRUE;
   BOOLEAN_T text_only = FALSE;                 // default is HTML
   char* distance_measure = "pearson";
   void (*distance_func)(MOTIF_T *, MOTIF_T *, ARRAY_T *, MATRIX_T **) = pearson_scores;
@@ -2165,7 +2165,7 @@ int main(int argc, char *argv[]) {
     {"column-scores", REQUIRED_VALUE},//developer only
     {"no-ssc", NO_VALUE},
     { "seed", REQUIRED_VALUE },
-	  {"shifted-scores", NO_VALUE},
+	  {"incomplete-scores", NO_VALUE},
     {"verbosity", REQUIRED_VALUE},
   };
 
@@ -2190,8 +2190,8 @@ int main(int argc, char *argv[]) {
   "     -min-overlap <int>\t\tminimum overlap between query and target;\n\t\t\t\tdefault: 1\n"
   "     -query-pseudo <float>\tdefault: %.1f\n"
   "     -seed <int>\n"
-  "     -shifted-scores\t\traw scores are shifted by the median;"
-  "      \n\t\t\t\tdefault: use raw scores\n"
+  "     -incomplete-scores\t\tignore unaligned columns in computing scores"
+  "      \n\t\t\t\tdefault: use complete set of columns\n"
   "     -target-pseudo <float>\tdefault: %.1f\n"
   "     -text\t\t\toutput in text format (default is HTML)\n"
   "     -no-ssc\t\t\tdon't apply small-sample correction to logos\n\t\t\t\tdefault: use small-sample correction\n"
@@ -2257,8 +2257,8 @@ int main(int argc, char *argv[]) {
     } else if (strcmp(option_name, "mi") == 0) {
       int num = atoi(option_value);
       rbtree_put(filter_indexes, &num, NULL); 
-    } else if (strcmp(option_name, "shifted-scores") == 0) {
-      shifted_scores = TRUE;
+    } else if (strcmp(option_name, "incomplete-scores") == 0) {
+      complete_scores = FALSE;
     } else if (strcmp(option_name, "dist") == 0) {
       distance_measure = option_value;
       //determine the selected distance function
@@ -2709,7 +2709,7 @@ int main(int argc, char *argv[]) {
       fclose(columnwise_scores_file);
     }
 
-    if (shifted_scores)	{
+    if (complete_scores)	{
       // UK: shift all column similarity scores
       shift_all_pairwise_scores(all_columnwise_scores, SHIFT_QUANTILE);
     }
@@ -2817,7 +2817,7 @@ int main(int argc, char *argv[]) {
 		    &overlapping_bases,
 		    internal,
 		    min_overlap,
-			  shifted_scores, 
+			  complete_scores, 
         pssm->scale, 
         pssm->offset
 		  );
@@ -2845,7 +2845,7 @@ int main(int argc, char *argv[]) {
       }
 
       double motif_pvalue = 0.0;;
-      if (shifted_scores) {
+      if (complete_scores) {
         motif_pvalue = -optimal_pvalue;	// UK: this is in fact the best shifted score
       }
       else {
@@ -2877,7 +2877,7 @@ int main(int argc, char *argv[]) {
       free_matrix(pairwise_subset);
     } // Scores computed for all targets.
 
-    if (shifted_scores) {
+    if (complete_scores) {
       // UK: calculates the p-values of the shifted scores
       calc_shifted_scores_pvalues_per_query(
         query_motif,
