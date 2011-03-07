@@ -28,12 +28,14 @@ meme-chip [options] <sequences>
  Options:
   -o                <dir>   : output to the specified directory, failing if the directory exists
   -oc               <dir>   : output to the specified directory, overwriting if the directory exists
-  -desc             <text>  : description of the job
-  -fdesc            <file>  : file containing description of the job (helps with the web side of things)
-  -nmeme            <num>   : limit of sequences to pass to MEME
-  -ccut             <num>   : maximum size of a sequence before it is cut down to a centered section
   -db               <path>  : target database for use by TOMTOM and AME, if not present then TOMTOM and AME are not run
   -bfile            <path>  : background file
+  -nmeme            <num>   : limit of sequences to pass to MEME
+  -ccut             <num>   : maximum size of a sequence before it is cut down to a centered section
+  -desc             <text>  : description of the job
+  -fdesc            <file>  : file containing plain text description of the job
+  -noecho                   : don't echo the commands run
+  -help                     : display this help message
 
  MEME Specific Options:
   -meme-mod [oops|zoops|anr]: sites used in a single sequence
@@ -43,8 +45,8 @@ meme-chip [options] <sequences>
   -meme-minsites    <num>   : minimum number of sites per motif
   -meme-maxsites    <num>   : maximum number of sites per motif
   -meme-time        <secs>  : maximum time to run MEME in seconds
-  -meme-norevcomp           : search given strand only (note meme uses -revcomp so it's the opposite)
-  -meme-pal                 : look for palindromes only (requires DNA - but then MEME-ChIP only works with DNA)
+  -meme-norevcomp           : search given strand only
+  -meme-pal                 : look for palindromes only
 
 =cut
 
@@ -773,9 +775,12 @@ sub report_job {
       my $htmlrelpath = abs2rel(abs_path($file), abs_path($outdir));
       # get the display name
       my $disp = fileparse($htmlrelpath);
-      if ($disp =~ /^([\w\-.]+)\.([\w\-]+)$/) {
-        $disp = uc $2;
-        $disp = "plain text" if $disp eq "TXT";
+      if ($disp =~ m/[^\.]+\.html$/i) {
+        $disp = "HTML";
+      } elsif($disp =~ m/[^\.]+\.xml$/i) {
+        $disp = "XML";
+      } elsif($disp =~ m/[^\.]+\.txt$/i) {
+        $disp = "plain text";
       }
       push(@files, {link => $htmlrelpath, disp => $disp});
     } else {
