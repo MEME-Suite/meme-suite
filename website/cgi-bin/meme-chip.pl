@@ -16,15 +16,29 @@ use warnings;
 use lib qw(@PERLLIBDIR@);
 
 use CGI qw(:standard);
+use CGI::Carp qw(fatalsToBrowser);
+use File::Basename qw(fileparse);
 use MIME::Base64;
+use Scalar::Util qw(looks_like_number);
 use SOAP::Lite;
 
 use Globals;
 use OpalServices;
 use OpalTypes;
-use MemeWebUtils;
+use MemeWebUtils qw(get_safe_file_name);
 
-use Scalar::Util qw(looks_like_number);
+
+# Setup logging
+my $logger = undef;
+eval {
+  require Log::Log4perl;
+  Log::Log4perl->import();
+};
+unless ($@) {
+  Log::Log4perl::init('@APPCONFIGDIR@/logging.conf');
+  $logger = Log::Log4perl->get_logger('meme.cgi.memechip');
+}
+$logger->trace("Starting meme-chip CGI") if $logger;
 
 my $DNA_ALPHABET = "ACGTURYKMSWBDHVN"; #includes IUPAC ambiguous characters
 
@@ -44,15 +58,17 @@ my $PROGRAM = "MEME";
 my $utils = new MemeWebUtils($PROGRAM."CHIP", $bin);
 
 #params
-my ($options, $dna_options, $action, $address, $description, $datafile_name, 
+my ($action, $address, $description, $datafile_name, 
   $data, $dist, $nmotifs, $minsites, $maxsites, $minw, $maxw,
-  $evt, $pal, $posonly);
-my @bfile;
-my $upload_bfile_name;
+  $upload_bfile_name, $pal, $posonly);
+
+#my @bfile; # Currently unused, was to be fields of a select list
+# Information about the sequences derived from the fasta file
 my ($fasta_data, $alphabet, $num, $min, $max, $ave, $total);
+# Background frequency file
 my $bfile_data;
+# Constructed arguments
 my $args;
-my ($neg_data, $neg_alphabet, $neg_num, $neg_min, $neg_max, $neg_ave, $neg_total);
 # get the parameters for the query
 get_params();
 
@@ -73,6 +89,7 @@ if (! $action) {
 # print the form
 #
 sub print_form {
+  $logger->trace("call print_form") if $logger;
 
   my $action = "meme-chip.cgi";
   my $logo = "../doc/images/memechip_logo.png";
@@ -120,7 +137,7 @@ href="../doc/meme-chip-tutorial.html">Tutorial</a></span>.
   my @values = (
     "<B>One per sequence</B>\n<BR>,oops", 
     "<B>Zero or one</B> per sequence\n<BR>,zoops",
-    "<B>Any number</B> of repetitions\n<BR>,tcm"
+    "<B>Any number</B> of repetitions\n<BR>,anr"
   );
   my $req_right = $utils->make_radio_field($distr, "dist", $checked, \@values);
   #$req_right .= "<B>Note:</B>The maximum number of occurrences of a motif is limited to $MAXSITES.";
@@ -199,7 +216,7 @@ Enter the name of a file containing a
     $options .= "<BR>\n";
     $doc = "../meme-input.html#pal";
     $text = "Look for <A HREF='$doc'><B>palindromes</B></A> only";
-    $options .= $utils->make_checkbox("pal", "-pal", $text, 0); 
+    $options .= $utils->make_checkbox("pal", "1", $text, 0); 
     $opt_right .= $options;
   } # dna options
 
@@ -227,39 +244,31 @@ Enter the name of a file containing a
 # get parameters from the input
 # 
 sub get_params {   
-
-  # command options
-  $options = "";   
-  $dna_options = "";
-
+  $logger->trace("call get_params") if $logger;
   # retrieve the fields from the form
   $action = param('target_action');
   $address = param('address');
   $description = param('description');
-  $datafile_name = param('datafile');
-  $data = param('data');
-  $dist = param('dist'); $options .= " -mod $dist" if $dist;
-  $nmotifs = param('nmotifs'); $options .= " -nmotifs $nmotifs" if $nmotifs;
-  $minsites = param('minsites'); $options .= " -minsites $minsites" if $minsites;
-  $maxsites = param('maxsites'); $options .= " -maxsites $maxsites" if $maxsites;
-  $minw = param('minw'); $options .=" -minw $minw" if $minw;
-  $maxw = param('maxw'); $options .=" -maxw $maxw" if $maxw;
-  @bfile = (param('bfile') ? split(/,/, param('bfile')) : ());
+  $datafile_name = param('datafile'); # uploaded sequences
+  $data = param('data'); # pasted sequences
+  $dist = param('dist');
+  $nmotifs = param('nmotifs');
+  $minsites = param('minsites');
+  $maxsites = param('maxsites');
+  $minw = param('minw');
+  $maxw = param('maxw');
+  #@bfile = (param('bfile') ? split(/,/, param('bfile')) : ()); # fields of a droplist that doesn't exist yet
   $upload_bfile_name = param('upload_bfile'); 
-  $options .= " -bfile uploaded_bfile" if $upload_bfile_name; 
-  $evt = param('evt'); $options .= " -evt $evt" if $evt;
-  $pal = param('pal'); $dna_options .= " -pal" if $pal;
-  $posonly = param('posonly'); $dna_options .= " -revcomp" unless $posonly;
-
-  # extra options
-  $options .= " -time $MAXTIME";
-
+  #$evt = param('evt'); #what is evt? There is no field called evt in the actual page. I think this is some legacy thing that has hung around!
+  $pal = param('pal');
+  $posonly = param('posonly');
 } # get_params
 
 #
 # Check the parameters on the form.
 #
 sub check_params {
+  $logger->trace("call check_params") if $logger;
 
   # change working directory to LOGS
   chdir($logs) || $utils->whine("Can't cd to $logs");
@@ -299,7 +308,7 @@ sub check_params {
   #   get_db_name($alphabet, $upload_bfile_name, $MAX_UPLOAD_SIZE, 0, $short_dna_only, @bfile);
 
   # check that TCM specified if only one sequence
-  if (($num == 1) && !($dist eq "tcm")) {
+  if (($num == 1) && !($dist eq "anr")) {
     $utils->whine("
       You must specify <I>Any number of repetitions</I> under the 
       <I>distribution</I> option
@@ -325,52 +334,34 @@ sub check_params {
   # check that width is OK
   &check_width;
 
-  # remove spaces, non-ASCII and single quotes from $datafile_name
-  $datafile_name = "pasted sequences" unless($datafile_name); 
-  $datafile_name =~ s/[ \'\x80-\xFF]/\_/g;
 
-  # add dna options if alphabet permits (placeholder: only DNA here)
-  $options .= $dna_options; 
+  # get a file name we should be able to safely use.
+  if ($data) {
+    $datafile_name = "pasted_sequences";
+  } else {
+    $datafile_name = get_safe_file_name($datafile_name, "sequences", 2);
+  }
+  $upload_bfile_name = get_safe_file_name($upload_bfile_name, "bfile", 2) if $upload_bfile_name;
 
-  # finish backend argument list
-  my $psp_args = ""; # placeholder: not doing PSP in this version
   # FIXME: replace array contents below by DB(s) from user interface
   my @databases = ("JASPAR_CORE_2009.meme");
 
-  #################################################
-  # sequences is the name of the file Opal will set up for the back
-  # end script in submit_to_opal
-
-  # Add command lines in the order they should run in the back end here.
-  # General rule: |<name>| rewritten in back end, <name>: a variable whose
-  # value is the rest of the arguments up to another "<..>" or <name>:
-  # must rewrite vars in "||" such as |MEMESEQUENCES|, |AMESEQUENCES|, in the backend
-  # TOMTOM uses the same DB as AME: if this changes, add the DB spec
-  # onto the end of the TOMTOM args and FIX IN meme-chip back end script
-  # FIXME: SpaMo taken out until a good version is available.
-  $args = " <MEME> |MEMESEQUENCES| -sf $datafile_name -$alphabet $options".
-      " <|UP|> ".
-      " <TOMTOMMEME> -min-overlap 5 -dist pearson -evalue -thresh 0.1 -no-ssc ".
-      "|MEMEDIR|/meme.txt |MOTIFDB|".
-      " <MEMEMAST> |MEMEDIR|/meme.txt sequences -ev |NSEQS|".
-      " <AMA> --sdbg 0 |MEMEDIR|/meme.txt sequences".
-      " <|DOWN|>".
-      " <DREME> -p |DREMESEQUENCES|".
-      " <|UP|> ".
-      " <TOMTOMDREME> -min-overlap 5 -dist pearson -evalue -thresh 0.1 -no-ssc ".
-      " |DREMEDIR|/dreme.txt |MOTIFDB|".
-      " <DREMEMAST> |DREMEDIR|/dreme.txt sequences -ev |NSEQS| -mt DMASTTHRESH:0.0005".
-#      " <SPAMO> -png -r 1 sequences |MEMEDIR|/meme.html ||". # same DB as AME FIXME: reinstate
-      " <|DOWN|>".
-      " <AME> --fix-partition |AMESIZE| --bgformat 0 |AMESEQUENCES|".
-      " MOTIFDB:@databases".
-      " <END>";
+  # generate argument list
+  $logger->trace("generate argument list") if $logger;
+  $args =  "-meme-mod $dist -meme-nmotifs $nmotifs -meme-minw $minw -meme-maxw $maxw ";
+  $args .= "-meme-minsites $minsites " if $minsites;
+  $args .= "-meme-maxsites $maxsites " if $maxsites;
+  $args .= '-meme-norevcomp ' if $posonly;
+  $args .= '-meme-pal ' if $pal;
+  $args .= "-bfile $upload_bfile_name " if $upload_bfile_name;
+  $args .= $datafile_name . ' ' . join(' ', @databases);
 } # check_params
 
 #
 # check that number of sites is OK
 #
 sub check_nsites {
+  $logger->trace("call check_nsites") if $logger;
   my (
     $minsites, 			# minimum nsites
     $maxsites, 			# maximum nsites
@@ -404,6 +395,7 @@ sub check_nsites {
 # check that width is OK
 #
 sub check_width {
+  $logger->trace("call check_width") if $logger;
 
   if ($minw < $MINW) {
     $utils->whine("The minimum width you specified ($minw) is too small.<BR>")
@@ -422,6 +414,7 @@ sub check_width {
 # make the verification message in HTML
 #
 sub make_verification {
+  $logger->trace("call make_verification") if $logger;
 
   my $content = "<HR><UL>\n";
 
@@ -470,6 +463,7 @@ sub make_verification {
 #
 sub submit_to_opal
 {
+  $logger->trace("call submit_to_opal") if $logger;
   my $service = OpalServices->new(service_url => $service_url);
 
   #
@@ -483,34 +477,38 @@ sub submit_to_opal
   #
   my @infilelist = ();
   # 1) Sequence file
-  my $inputfile = InputFileType->new("sequences", $fasta_data);
+  my $inputfile = InputFileType->new($datafile_name, $fasta_data);
   push(@infilelist, $inputfile);
   # 2) Background file
   if ($upload_bfile_name) {
-    $inputfile = InputFileType->new("uploaded_bfile", $bfile_data);
+    $inputfile = InputFileType->new($upload_bfile_name, $bfile_data);
     push(@infilelist, $inputfile);
   }
-  # 3) Email address file (for logging purposes only)
-  $inputfile = InputFileType->new("address_file", $address);
-  push(@infilelist, $inputfile);
-  # 4) Submit time file (for logging purposes only)
+  # 3) Description file
+  if ($description) {
+    $inputfile = InputFileType->new("description", $description);
+    push(@infilelist, $inputfile);
+  }
+  # 4) Email address file (for logging purposes only) #FIXME done this way the email is web accessable and could be spammed
+  #$inputfile = InputFileType->new("address_file", $address);
+  #push(@infilelist, $inputfile);
+  # 5) Submit time file (for logging purposes only)
   $inputfile = InputFileType->new("submit_time_file", `date -u '+%d/%m/%y %H:%M:%S'`);
   push(@infilelist, $inputfile);
 
   # Add file objects to request
   $req->setInputFile(@infilelist);
 
-  `echo about to launch > /tmp/verify`;
-
   # Submit the request to OPAL
+  $logger->trace("About to call launchJob") if $logger;
   my $result = $service->launchJob($req);
-
-  `echo about to verify >> /tmp/verify`;
+  $logger->debug("launchJob result: ", $result) if $logger;
 
   # Give user the verification form and email message
   my $verify = make_verification();
 
   print "Content-Type: text/html\n\n";
+  $logger->trace("About to call verify_opal_job") if $logger;
   $utils->verify_opal_job($result, $address, $email_contact, $verify);
 
 } # submit_to_opal

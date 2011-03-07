@@ -25,6 +25,7 @@ SEDSPEC = \
 	-e 's%@MPICMD@%$(MPI_CMD)%' \
 	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
 	-e 's%@MEME_ETC_DIR@%$(top_srcdir)/etc%' \
+	-e 's%@APPCONFIGDIR@%$(sysconfdir)%' \
 	-e 's%@BINDIR@%$(bindir)%' \
 	-e 's%@MEMELOGS@%$(MEME_LOGS)%' \
 	-e 's%@MEMEDB@%$(MEME_DB)%' \
@@ -85,6 +86,7 @@ BUILT_UTILS = \
   hartemink2psp \
   iupac2meme \
   meme \
+  meme-chip \
   meme-get-motif \
   meme2meme \
   mhmm2html \
@@ -115,6 +117,7 @@ DUALUSE_SERVICES = \
   tomtom_webservice
 
 WEBSERVICE_SERVICES = \
+  meme-chip_webservice \
   spamo_webservice
 
 #utilities

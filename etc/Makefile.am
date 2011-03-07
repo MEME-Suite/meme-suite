@@ -13,7 +13,7 @@ GOMO_BINARY = $(sysconfdir)/gomo.sh
 MAST_BINARY = $(sysconfdir)/mast.sh
 MCAST_BINARY = $(sysconfdir)/mcast.sh
 MEME_BINARY = $(sysconfdir)/meme-mast.sh
-MEMECHIP_BINARY = $(sysconfdir)/meme-chip
+MEMECHIP_BINARY = $(bindir)/meme-chip_webservice
 TOMTOM_SERVICE = $(bindir)/tomtom_webservice
 SPAMO_SERVICE = $(bindir)/spamo_webservice
 
@@ -56,7 +56,6 @@ SHELLFILES_IN = \
   mast.sh.in \
   mcast.sh.in \
   meme-mast.sh.in \
-  meme-chip.txt \
   timer.sh
 
 ETCFILES = \
@@ -74,7 +73,9 @@ ETCFILES = \
   gomo-to-html.xsl \
   help.gif \
   hmm-text.xsl \
+	logging.conf \
   mast-to-html.xsl \
+	meme-chip.tmpl \
   meme-to-html.xsl \
   meme.doc \
   prior1.plib \
@@ -120,7 +121,7 @@ if WEBSERVICE
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=SPAMO_${VERSION} -DappConfig=${sysconfdir}/spamo_config.xml
 endif
 
-etc_SCRIPTS = fimo.sh glam2.sh glam2scan.sh gomo.sh mast.sh mcast.sh meme-mast.sh meme-chip timer.sh
+etc_SCRIPTS = fimo.sh glam2.sh glam2scan.sh gomo.sh mast.sh mcast.sh meme-mast.sh timer.sh
 
 etc_DATA = \
   $(DATABASE_FILES) \
@@ -131,12 +132,12 @@ etc_DATA = \
   glam2_config.xml \
   glam2scan_config.xml \
   gomo_config.xml \
-  motif_logo.js.xsl \
   mast_config.xml \
   mcast_config.xml \
   meme_config.xml \
   meme-chip_config.xml \
   meme.css.xsl \
+  motif_logo.js.xsl \
   spamo-to-html.css.xsl \
   spamo-to-html.js.xsl \
   spamo_graph.js.xsl \
@@ -202,9 +203,6 @@ meme-chip_config.xml: meme-chip_config.xml.in
 meme-mast.sh: meme-mast.sh.in
 	$(SED) $(SEDBIN) $? > $@
 
-meme-chip: meme-chip.txt
-	$(SED) $(SEDBIN) $? > $@
-
 spamo_config.xml: spamo_config.xml.in
 	$(SED) $(SED_SPAMO_OPAL) $? > $@
 
@@ -254,13 +252,13 @@ CLEANFILES = constants.xsl delay_draw.js.xsl fimo.sh fimo_config.xml glam2.sh \
              glam2_config.xml glam2scan.sh glam2scan_config.xml gomo.sh \
              gomo_config.xml gomo_db.index mast.sh mast_config.xml mcast.sh \
              mcast_config.xml meme.css.xsl meme_config.xml meme-chip_config.xml \
-             meme-chip  meme-mast.sh motif_logo.js.xsl spamo-to-html.css.xsl \
+             meme-mast.sh motif_logo.js.xsl spamo-to-html.css.xsl \
              spamo-to-html.js.xsl spamo_graph.js.xsl $(DATABASE_INDEXES)
 
 EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) \
              constants.xsl.in db_general.csv db_other_genomes.csv delay_draw.js \
              fimo_config.xml.in glam2_config.xml.in glam2scan_config.xml.in \
-             gomo_config.xml.in motif_logo.js mast_config.xml.in \
+             gomo_config.xml.in logging.conf motif_logo.js mast_config.xml.in \
              mcast_config.xml.in meme_config.xml.in  meme-chip_config.xml.in \
              meme.css spamo-to-html.css spamo-to-html.js spamo_graph.js \
              spamo_config.xml.in tomtom_config.xml.in \

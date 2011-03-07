@@ -486,6 +486,7 @@ sub param_comparison_function {
   return $fun;
 }
 
+# TODO switch to using version in MemeWebUtils
 sub safe_name {
   my $name = shift;
   $name =~ tr/ /_/;

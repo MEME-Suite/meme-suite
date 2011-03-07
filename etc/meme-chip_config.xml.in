@@ -1,9 +1,9 @@
 <appConfig xmlns="http://nbcr.sdsc.edu/opal/types" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <metadata appName="MEMECHIP">
-    <usage><![CDATA[memechip <dataset> [optional arguments ...]]]></usage>
+    <usage><![CDATA[meme-chip_webservice [optional arguments ...] <dataset> <motif dbs>]]></usage>
     <info xsd:type="xsd:string">
     <![CDATA[
-       memechip    <dataset> [optional arguments]
+    meme-chip_webservice [optional arguments] <dataset> <motif dbs>
 
         docs go here
     ]]>

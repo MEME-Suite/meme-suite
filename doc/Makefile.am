@@ -147,6 +147,7 @@ COMMON_DOC = \
 	mast2txt.html \
   meme.dtd \
   meme.html \
+	meme-chip.html \
   meme-format.html \
   meme-install.html \
   meme-suite-logo.js \

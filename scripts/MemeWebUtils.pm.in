@@ -9,9 +9,10 @@ use warnings;
 
 require Exporter;
 our @ISA = qw(Exporter);
-our @EXPORT_OK = qw(getnum is_numeric get_alph valid_address valid_meme_version add_status_msg update_status);
+our @EXPORT_OK = qw(get_safe_name get_safe_file_name getnum is_numeric get_alph valid_address valid_meme_version add_status_msg update_status);
 
 use Fcntl;
+use File::Basename qw(fileparse);
 use HTTP::Request::Common qw(GET);
 use XML::Simple;
 use HTML::PullParser;
@@ -24,6 +25,40 @@ my $template_dir = '@WEB_DIR@/cgi-bin';
 ##############################################################################
 #          Functions
 ##############################################################################
+
+# Removes characters from a string that could cause problems in the shell
+# Note that it is possible that the name is reduced to nothing so you can
+# specify an alternate name and the length that the safe name must
+# exceed to avoid using the alternate name.
+my $SAFE_NAME_CHARACTERS = 'a-zA-Z0-9:_\.\-';
+sub get_safe_name {
+  my ($name, $alt, $len) = shift;
+  return $alt unless $name;
+  $len = 0 unless defined($len);
+  $name =~ tr/ /_/;
+  $name =~ s/[^$SAFE_NAME_CHARACTERS]//g;
+  #remove leading dashes
+  $name =~ s/^-+//g;
+  #this is primarily for satisfying taint mode
+  if ($name =~ /^([$SAFE_NAME_CHARACTERS]*)$/) { 
+    $name = $1;
+  } else { #should never be executed
+    die("Name contains invalid characters");
+  }
+  if (length($name) > $len) {
+    return $name;
+  } else {
+    return $alt;
+  }
+}
+
+# Removes any path and calls get_safe_name
+sub get_safe_file_name {
+  my ($file_name, $alt, $len) = shift;
+  return $alt unless $file_name;
+  $file_name = fileparse($file_name); # remove directory component
+  return get_safe_name($file_name, $alt, $len);
+}
 
 #
 # Use POSIX strtod to convert a variable to a number.
