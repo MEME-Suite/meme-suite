@@ -47,7 +47,12 @@ use File::Basename qw(fileparse);
 use Getopt::Long;
 use Time::HiRes qw(gettimeofday tv_interval);
 
-use MemeWebUtils qw(add_status_msg update_status);
+use MemeWebUtils qw(add_status_msg update_status loggable_args loggable_date write_invocation_log);
+
+# variables for the service invocation log
+my $log_args = loggable_args(@ARGV);
+my $log_date = loggable_date();
+my $log_file = 'tomtom-log';
 
 # letters allowed in names
 my $SAFE_FILENAME = '^[a-zA-Z0-9:_\.][a-zA-Z0-9:_\.-]*$';
@@ -148,8 +153,10 @@ if ($param_error) {
 update_status($status, $program, ($param_error ? 0 : $refresh), $file_list, $msg_list, ($param_error ? "Error" : "Starting"));
 
 # exit if there was an error reading the params
-exit(1) if ($param_error);
-
+if ($param_error) {
+  write_invocation_log($log_file, $log_date, $log_args);
+  exit(1);
+}
 # create a link to tomtom and the databases
 symlink($tomtom, "tomtom");
 symlink($db_dir, "db");
@@ -190,6 +197,7 @@ if ($result != 0) {
 }
 update_status($status, $program, 0, $file_list, $msg_list, ($result ? "Error" : "Done"));
 
+write_invocation_log($log_file, $log_date, $log_args);
 # exit if there was an error running tomtom
 exit(1) if ($error_msg);
 

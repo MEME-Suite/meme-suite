@@ -17,7 +17,7 @@ use List::Util qw(sum);
 
 use CatList qw(open_entries_iterator load_entry DB_ROOT DB_NAME);
 use MotifUtils qw(seq_to_intern matrix_to_intern intern_to_iupac intern_to_meme motif_id motif_width);
-use MemeWebUtils qw(getnum valid_meme_version add_status_msg update_status);
+use MemeWebUtils qw(getnum valid_meme_version add_status_msg update_status loggable_date);
 use OpalServices;
 use OpalTypes;
 
@@ -223,10 +223,10 @@ sub submit_to_opal {
   push(@infilelist, InputFileType->new($primary_name, $primary_motif));
   # 2.5) Uploaded database
   push(@infilelist, InputFileType->new($uploaded_name, $uploaded_database)) if $uploaded_name;
-  # 3) Email address file (for logging purposes only) - Disabled as could be scraped by web crawler.
-  #push(@infilelist, InputFileType->new("address_file", $address));
+  # 3) Email address file (for logging purposes only)
+  push(@infilelist, InputFileType->new("address_file", $address));
   # 4) Submit time file (for logging purposes only)
-  push(@infilelist, InputFileType->new("submit_time_file", `date -u '+%d/%m/%y %H:%M:%S'`));
+  push(@infilelist, InputFileType->new("submit_time_file", loggable_date()));
   # Add file objects to request
   $req->setInputFile(@infilelist);
 

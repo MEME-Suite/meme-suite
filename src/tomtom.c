@@ -2304,7 +2304,7 @@ int main(int argc, char *argv[]) {
           "Couldn't interpret value \"%s\" for -target-pseudo argument.\n", 
           "Only partially interpreted value \"%s\" for -target-pseudo argument as it contained uninterpretable text \"%s\".\n", 
           "The value \"%s\" for -target-pseudo is outside of the internally representable range.\n");
-    } else if (strcmp(option_name, "seed") == 1) {
+    } else if (strcmp(option_name, "seed") == 0) {
       seed = atoi(option_value);
     } else if (strcmp(option_name, "verbosity") == 0) {
       verbosity = atoi(option_value);

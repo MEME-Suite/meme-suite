@@ -9,19 +9,24 @@ use warnings;
 
 require Exporter;
 our @ISA = qw(Exporter);
-our @EXPORT_OK = qw(get_safe_name get_safe_file_name getnum is_numeric get_alph valid_address valid_meme_version add_status_msg update_status);
+our @EXPORT_OK = qw(get_safe_name get_safe_file_name getnum is_numeric get_alph 
+    valid_address valid_meme_version add_status_msg update_status loggable_args loggable_date write_invocation_log);
 
+use Cwd;
 use Fcntl;
 use File::Basename qw(fileparse);
+use File::Spec::Functions qw(catfile splitdir);
 use HTTP::Request::Common qw(GET);
 use XML::Simple;
 use HTML::PullParser;
 use HTML::Template;
+use Sys::Hostname;
 
 use lib qw(@PERLLIBDIR@);
 use CatList qw(load_categories load_entry);
 
 my $template_dir = '@WEB_DIR@/cgi-bin';
+my $service_invocation_log_dir = '@MEMELOGS@';
 ##############################################################################
 #          Functions
 ##############################################################################
@@ -226,6 +231,78 @@ sub update_status {
   $template->param(program => $program, refresh => $refresh, files => \@found_files, msgs => $msg_list, status => $status);
   print $fh $template->output;
   close($fh) or die("Failed to close \"$output_file\".");
+}
+
+#
+# loggable_args
+#
+# Convert an arguments array into a string in a way that should
+# not be ambiguous. Intended for logging. If you are invoking a
+# program you should still use the extended version of system
+# that takes an argument array.
+#
+sub loggable_args {
+  my @dest = ();
+  foreach my $arg (@_) {
+    # ensure we don't overwrite the passed array
+    my $argcpy = $arg; 
+    # escape shell characters (Bourne shell specific)
+    $argcpy =~ s/([;<>\*\|`&\$!#\(\)\[\]\{\}:'"])/\\$1/g;
+    # quote string if it contains spaces
+    $argcpy = "\"$argcpy\"" if $argcpy =~ m/\s/;
+    push(@dest, $argcpy);
+  }
+  return join(' ', @dest);
+}
+
+#
+# loggable_date
+#
+# Creates a date string that is suitable for putting in the service invocation log.
+#
+sub loggable_date {
+  my $timestamp = shift;
+  $timestamp = time() unless defined($timestamp);
+  # old method 
+  # return `date -u '+%d/%m/%y %H:%M:%S'`;
+  # new method that doesn't require forking a new process
+  my ($sec,$min,$hour,$mday,$mon,$year,$wday,$yday,$isdst) = gmtime($timestamp);
+  return sprintf('%02d/%02d/%02d %02d:%02d:%02d', $mday, $mon + 1, $year % 100, $hour, $min, $sec);
+}
+
+#
+#
+# write_invocation_log 
+#
+# Writes the date and time of a service's invocation to a log file
+#
+sub write_invocation_log {
+  my ($file, $start_time, $args) = @_;
+  # the host
+  my $host = hostname();
+  # the current directory without path
+  my $jobid = (splitdir(getcwd()))[-1];
+  # the submission time if it is avaliable but use the start time as a default
+  my $submit_time = $start_time;
+  if (-e 'submit_time_file') {
+    $submit_time = `cat submit_time_file`;
+    unlink 'submit_time_file';
+  }
+  # the end time (now)
+  my $end_time = loggable_date();
+  # the email if it is avaliable but use our support address as a default
+  my $email = 'meme@nbcr.net';
+  if (-e 'address_file') {
+    $email = `cat address_file`;
+    unlink 'address_file';
+  }
+
+  my $logfile = catfile($service_invocation_log_dir, $file);
+  my $logfh;
+  sysopen($logfh, $logfile, O_CREAT | O_APPEND | O_WRONLY) or die("Unable to open invocation log for appending.");
+  print $logfh "$host $jobid submit: $submit_time start: $start_time end: $end_time $args $email\n"; 
+  close($logfh);
+
 }
 
 #

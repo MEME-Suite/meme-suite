@@ -25,7 +25,7 @@ use SOAP::Lite;
 use Globals;
 use OpalServices;
 use OpalTypes;
-use MemeWebUtils qw(get_safe_file_name);
+use MemeWebUtils qw(get_safe_file_name loggable_date);
 
 
 # Setup logging
@@ -489,11 +489,11 @@ sub submit_to_opal
     $inputfile = InputFileType->new("description", $description);
     push(@infilelist, $inputfile);
   }
-  # 4) Email address file (for logging purposes only) #FIXME done this way the email is web accessable and could be spammed
-  #$inputfile = InputFileType->new("address_file", $address);
-  #push(@infilelist, $inputfile);
+  # 4) Email address file (for logging purposes only)
+  $inputfile = InputFileType->new("address_file", $address);
+  push(@infilelist, $inputfile);
   # 5) Submit time file (for logging purposes only)
-  $inputfile = InputFileType->new("submit_time_file", `date -u '+%d/%m/%y %H:%M:%S'`);
+  $inputfile = InputFileType->new("submit_time_file", loggable_date());
   push(@infilelist, $inputfile);
 
   # Add file objects to request
