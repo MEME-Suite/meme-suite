@@ -10,12 +10,14 @@ use warnings;
 require Exporter;
 our @ISA = qw(Exporter);
 our @EXPORT_OK = qw(get_safe_name get_safe_file_name getnum is_numeric get_alph 
-    valid_address valid_meme_version add_status_msg update_status loggable_args loggable_date write_invocation_log);
+    valid_address valid_meme_version add_status_msg update_status loggable_args loggable_date write_invocation_log invoke);
 
 use Cwd;
-use Fcntl;
+use Fcntl qw(O_APPEND O_CREAT O_WRONLY SEEK_SET);
 use File::Basename qw(fileparse);
+use File::Copy qw(copy);
 use File::Spec::Functions qw(catfile splitdir);
+use File::Temp qw(tempfile);
 use HTTP::Request::Common qw(GET);
 use XML::Simple;
 use HTML::PullParser;
@@ -234,6 +236,20 @@ sub update_status {
 }
 
 #
+# loggable_arg
+# 
+# Escapes and quotes an argument
+#
+sub loggable_arg {
+  my ($argcpy) = @_;
+  # escape shell characters (Bourne shell specific)
+  $argcpy =~ s/([;<>\*\|`&\$!#\(\)\[\]\{\}:'"])/\\$1/g;
+  # quote string if it contains spaces
+  $argcpy = "\"$argcpy\"" if $argcpy =~ m/\s/;
+  return $argcpy;
+}
+
+#
 # loggable_args
 #
 # Convert an arguments array into a string in a way that should
@@ -244,13 +260,7 @@ sub update_status {
 sub loggable_args {
   my @dest = ();
   foreach my $arg (@_) {
-    # ensure we don't overwrite the passed array
-    my $argcpy = $arg; 
-    # escape shell characters (Bourne shell specific)
-    $argcpy =~ s/([;<>\*\|`&\$!#\(\)\[\]\{\}:'"])/\\$1/g;
-    # quote string if it contains spaces
-    $argcpy = "\"$argcpy\"" if $argcpy =~ m/\s/;
-    push(@dest, $argcpy);
+    push(@dest, &loggable_arg($arg));
   }
   return join(' ', @dest);
 }
@@ -319,6 +329,136 @@ sub _fix_xml {
   $text =~ s/>/&gt;/g;
   $text =~ s/"/&quot;/g;
   return $text;
+}
+
+#
+# Run a command and optionally save stderr/stdout
+# to a variable/file and optionally read stdin
+# from a variable/file
+#
+# Makes use of temporary files to do the reading/writing
+# from/to variables.
+#
+# PROG => program name
+# BIN => program directory
+# ARGS => reference to array of program arguments
+# IN_FILE => file to set as stdin
+# IN_VAR => variable (or reference to variable) to feed in as stdin
+# OUT_FILE => file to store stdout
+# OUT_VAR => reference to variable to store stdout
+# ERR_FILE => file to store stderr
+# ERR_VAR => reference to variable to store stderr
+# CHECK_STATUS => true to die on bad status codes
+# CMD => reference to store a human readable form of the command run
+# 
+sub invoke {
+  my %opts = @_;
+  # get program
+  my $prog = $opts{PROG};
+  my $exe = (defined($opts{BIN}) ? catfile($opts{BIN}, $prog) : $prog);
+  die("No program passed to _invoke") unless defined($prog);
+  # get args
+  my $args_ref = $opts{ARGS};
+  my @args = ();
+  if (defined($args_ref)) {
+    @args = @{$args_ref};
+  }
+  # make command line for printing
+  my $cmd = loggable_args($prog, @args);
+  # check if we're redirecting stdin
+  my ($in_old, $in_tmp, $in_nam);
+  if (defined($opts{IN_FILE}) || defined($opts{IN_VAR})) {
+    #save stdin
+    open($in_old, "<&STDIN") or die("Can't dup STDIN: $!");
+    if (defined($opts{IN_FILE})) { # read stdin from specified file
+      $in_nam = $opts{IN_FILE};
+      $cmd .= ' < '.loggable_arg($in_nam);
+    } else { # read stdin from a temp file which we preload with the var
+      # make a temporary file
+      ($in_tmp, $in_nam) = tempfile(UNLINK => 1);
+      # write the variable to the file
+      my $var = $opts{IN_VAR};
+      my $var_ref = (ref($var) ? $var : \$var);
+      print $in_tmp ${$var_ref};
+      $cmd .= ' < $input';
+    }
+    open(STDIN, '<', $in_nam) or die("Can't redirect STDIN: $!");
+  }
+  # check if we're redirecting stdout
+  my ($out_old, $out_tmp, $out_nam);
+  if (defined($opts{OUT_FILE}) || defined($opts{OUT_VAR})) {
+    #save stdout
+    open($out_old, ">&STDOUT") or die("Can't dup STDOUT: $!");
+    if (defined($opts{OUT_FILE})) { # send stdout to specified file
+      $out_nam = $opts{OUT_FILE};
+      $cmd .= ' 1> '.loggable_arg($out_nam);
+    } else { # send stdout to a temp file which we can read in to the var
+      # make a temporary file
+      ($out_tmp, $out_nam) = tempfile(UNLINK => 1);
+      $cmd .= ' 1> $output';
+    }
+    open(STDOUT, '>', $out_nam) or die("Can't redirect STDOUT: $!");
+  }
+  # check if we're redirecting stderr
+  my ($err_old, $err_tmp, $err_nam);
+  if (defined($opts{ERR_FILE}) || defined($opts{ERR_VAR})) {
+    #save stderr
+    open($err_old, ">&STDERR") or die("Can't dup STDERR: $!");
+    if (defined($opts{ERR_FILE})) { # send stderr to specified file
+      $err_nam = $opts{ERR_FILE};
+      $cmd .= ' 2> '.loggable_arg($err_nam);
+    } else { # send stderr to a temp file which we can read in to the var
+      # make a temporary file
+      ($err_tmp, $err_nam) = tempfile(UNLINK => 1);
+      $cmd .= ' 2> $error';
+    }
+    open(STDERR, '>', $err_nam) or die("Can't redirect STDERR: $!");
+  }
+  # run the command
+  my $status = system($exe, @args);
+  # reset stdin
+  if (defined($in_old)) {
+    open(STDIN, "<&", $in_old) or die("Can't reset STDIN: $!");
+  }
+  # reset stdout
+  if (defined($out_old)) {
+    open(STDOUT, ">&", $out_old) or die("Can't reset STDOUT: $!");
+  }
+  # reset stderr
+  if (defined($err_old)) {
+    open(STDERR, ">&", $err_old) or die("Can't reset STDERR: $!");
+  }
+  # clean up stdin temp file
+  if (defined($in_tmp)) {
+    close($in_tmp);
+  }
+  # read and close stdout temp file
+  if (defined($out_tmp)) {
+    ${$opts{OUT_VAR}} = do {local $/ = undef; <$out_tmp>};
+    close($out_tmp);
+  }
+  # read and close stderr temp file
+  if (defined($err_tmp)) {
+    ${$opts{ERR_VAR}} = do {local $/ = undef; <$err_tmp>};
+    close($err_tmp);
+  }
+  if ($opts{CHECK_STATUS}) {
+    # check status
+    if ($status == -1) {
+      die("Failed to execute command '". $cmd . "': $!");
+    } elsif ($status & 127) {
+      die(sprintf("Process executing command '%s' died with signal %d, %s coredump.",
+          $cmd, ($status & 127), ($status & 128) ? 'with' : 'without'));
+    } elsif ($status != 0) {
+      die(sprintf("Process executing command '%s' exited with value %d indicating failure.", 
+          $cmd, $? >> 8));
+    }
+  }
+  if (defined($opts{CMD})) {
+    ${$opts{CMD}} = $cmd;
+  }
+
+  return $status;
 }
 
 ##############################################################################
@@ -508,8 +648,8 @@ sub check_description
 # Get data from a textbox or uploaded file and convert
 # it to FASTA format.
 #
-# Returns $sequences_given, $fasta_seqs
-# Uses object global $self->{PROGRAM}.
+# Returns fasta_data, alphabet, nseqs, min, max, ave, total
+# Uses object global $self->{PROGRAM} and $self->{BIN_DIR}.
 #
 # Used by
 # Utils
@@ -523,475 +663,413 @@ sub get_sequence_data {
   my $BIN_DIR = $self->{BIN_DIR};
   my (
     $data,            # data from textbox, if defined
-    $datafile_name,         # open filehandle from CGI.pm, if defined
-    $maxsize,            # maximum total sequence size
-    $shuffle,            # shuffle sequences if true
-    $purge,            # if nonempty options for purge
-    $dust,            # if nonempty options for dust
+    $file,            # open filehandle from CGI.pm, if defined
+    $maxsize,         # maximum total sequence size
+    $shuffle,         # shuffle sequences if true
+    $purge_score,     # if nonempty the score for purge
+    $dust_cutoff,     # if nonempty the cutoff for dust
   ) = @_;
-  my (
-    $fasta_data,        # sequence data in FASTA format
-    $alphabet,            # sequence alphabet DNA/PROTEIN
-    $nseqs,            # number of sequences
-    $min,             # minimum length
-    $max,             # maximum length
-    $ave,             # average length
-    $total,             # total length
-    $raw_seqs,
-    $cooked_seqs,
-    $status,
-    $letters,
-    $fasta_seqs,
-    $getsize_res,
-    $error_msg,
-    $sequences_given,
-    $purgeout
-  );
-  #file names (FIXME why aren't we using the perl temp file functions?)
-  $fasta_seqs = $PROGRAM . "_fasta.seqs.$$"; # $$ is process id
-  $getsize_res = $PROGRAM . "_getsize_res.$$";
-  $error_msg = $PROGRAM . "_error.$$";
-  $sequences_given = 1;
-  #return defaults
-  $fasta_data = "";
-  $alphabet = "UNRECOGNIZED";
-  $nseqs = 0;
-  $min = 0;
-  $max = 0;
-  $ave = 0;
-  $total = 0;
+  # return values
+  my $fasta_data = ""; # sequence data in FASTA format
+  my $alphabet = "UNRECOGNIZED"; # sequence alphabet DNA/PROTEIN
+  my $nseqs = 0; # number of sequences
+  my $min = 0;   # minimum length
+  my $max = 0;   # maximum length
+  my $ave = 0;   # average length
+  my $total = 0; # total length
+  
+  # temporary files
+  my ($raw_tmp, $raw_nam);
+  my ($cooked_tmp, $cooked_nam);
+  my ($shuffled_tmp, $shuffled_nam);
+  my ($purged_tmp, $purged_nam);
+  my ($dusted_tmp, $dusted_nam);
+  # fasta seqs (reference to one of the above)
+  my ($fasta_tmp, $fasta_nam);
+
+  # other vars
+  my ($status, $error);
 
   # check that sequence data was provided
-  if (!$datafile_name && !$data) {
+  if (!$file && !$data) {
     $self->whine(
       "You haven't entered any sequence data. <br />",
       "If you still wish to submit a query, please go back and enter the",
       "name of a sequence file or the actual sequences."
     );
-    $sequences_given = 0;
+    goto DONE;
   }
 
   # don't allow both datafile and data
-  if ($datafile_name && $data) {
+  if ($file && $data) {
     $self->whine(
       "You may not enter <i>both</i> the name of a sequence file and sequences.<br />",
       "If you still wish to submit a query, please go back and erase either",
       "what you have written in the <i>name of a file</i> field or",
       "in the <i>actual sequences</i> field."
     );
-    $sequences_given = 0;
+    goto DONE;
+  }
+
+  # don't allow empty sequence files
+  if ($file && (-s $file) == 0) {
+    $self->whine("Your sequence file is empty.");
+    goto DONE;
   }
 
   #
   # create a file containing the raw sequences
   #
-  if ($sequences_given) {
-    # slurp the uploaded file into a scalar if there was no textbox data
-    $data = do {local $/; <$datafile_name>} unless ($data);
 
-    # convert to UNIX EOL
-    $data =~ s/\r\n/\n/g;        # Windows -> UNIX eol
-    $data =~ s/\r/\n/g;            # MacOS -> UNIX eol
+  # slurp the uploaded file into a scalar if there was no textbox data
+  $data = do {local $/; <$file>} unless ($data);
 
-    # print raw sequences to a file
-    $raw_seqs = $PROGRAM . "_raw_seqs.$$";
-    open(SEQS, ">$raw_seqs") || $self->whine("Can't open file $raw_seqs: $!");
-    print SEQS "$data\n";
-    close (SEQS);
-    chmod 0777, $raw_seqs;
+  # convert to UNIX EOL
+  $data =~ s/\r\n/\n/g;        # Windows -> UNIX eol
+  $data =~ s/\r/\n/g;            # MacOS -> UNIX eol
 
-    # check that sequences were given
-    if ($datafile_name) {
-      $_ = `wc $raw_seqs`;
-      my @tmp = split (' ');
-      if ($tmp[0] == 0) {
-        $self->whine(
-          "$PROGRAM could not read your sequence file or it is empty. <br />",
-          "Make sure the name is correct and that you have read access",
-          "to the file."
-        );
-        $sequences_given = 0;
-      }
-    }
-  } # create raw sequence file
+  # print raw sequences to a file
+  ($raw_tmp, $raw_nam) = tempfile(UNLINK => 1);
+  print $raw_tmp $data;
 
   #
   # convert raw sequences to FASTA format using READSEQ
   #
-  if ($sequences_given) {
-    $cooked_seqs = $PROGRAM . "_cooked_seqs.$$";
-    $status = system
-        ("$BIN_DIR/readseq -a -f=8 $raw_seqs 1>$cooked_seqs 2>$error_msg");
-    my $error = `cat $error_msg`; 
-    unlink "$error_msg";
-    if ($status) {
-      $self->whine(
-        "An error occurred when the READSEQ program attempted to convert".
-        "your dataset to FASTA format.<br />",
-        "READSEQ returned: <pre>$error</pre>"
-      );
-      $sequences_given = 0;
-    }
-  } # convert to FASTA
+  ($cooked_tmp, $cooked_nam) = tempfile(UNLINK => 1);
+  $status = &invoke(BIN => $BIN_DIR, PROG => 'readseq', ARGS => ['-a', '-f=8', $raw_nam], OUT_FILE => $cooked_nam, ERR_VAR => \$error);
+
+  # check for errors
+  if ($status) {
+    $self->whine(
+      "An error occurred when the READSEQ program attempted to convert",
+      "your dataset to FASTA format.<br />",
+      "READSEQ returned: <pre>$error</pre>"
+    );
+    goto DONE;
+  }
 
   #
   # get information on sequences
   #
-  if ($sequences_given) {
-    my($getsize1, $getsize2);
+  my($getsize_seqs, $getsize_cooked);
 
-    # Run the 'getsize' program to get information on the raw sequence data.
-    $getsize_res = $PROGRAM . "_getsize.$$";
-    $status = system
-        ("$BIN_DIR/getsize $raw_seqs 1>$getsize_res 2>/dev/null");
-    chop($getsize1 = `cat $getsize_res`);
-    unlink $getsize_res;
-    ($nseqs, $min, $max, $ave, $total, $letters) = split (' ', "$getsize1");
+  # Run the 'getsize' program to get information on the raw sequence data.
+  &invoke(BIN => $BIN_DIR, PROG => 'getsize', ARGS => [$raw_nam], OUT_VAR => \$getsize_seqs, ERR_FILE => '/dev/null');
 
-    # Run the 'getsize' program to get information on converted data; will
-    # be unchanged if it is FASTA
-    $status = system
-        ("$BIN_DIR/getsize -nd $cooked_seqs 1>$getsize_res 2>$error_msg");
-    my $error = `cat $error_msg`;
-    unlink $error_msg;
-    if ($error || $status) {
-      $self->whine(
-        "After converting to FASTA format using the READSEQ program,",
-        "the following errors in your dataset were detected:<br /><pre>$error</pre>",
-        "<br />Make sure all your sequences are in the same format since READSEQ",
-        "assumes that all sequences are in the same format as the first sequence.",
-      );
-      unlink $getsize_res;
-      $sequences_given = 0;
-    } else {
-      # get final information
-      chop($getsize2 = `cat $getsize_res`);
-      unlink $getsize_res;
-      ($nseqs, $min, $max, $ave, $total, $letters) = split (' ', "$getsize2");
-      # Use original dataset if it is FASTA
-      if ($getsize1 eq $getsize2) {
-        #print "<p>Using original dataset<p>";
-        my $error = `cp $raw_seqs $cooked_seqs`;
-        if ($error ne "") {
-          $self->whine(
-            "An error occurred while trying to copy your data.<br />",
-            "cp returned: <pre>$error</pre>"
-          );
-          $sequences_given = 0;
-        }
-      }
-    }
-  } # get sequence info
+  # Run the 'getsize' program to get information on converted data; will
+  # be unchanged if it is FASTA (note -nd means do not print warnings about duplicate sequences)
+  $status = &invoke(BIN => $BIN_DIR, PROG => 'getsize', ARGS => ['-nd', $cooked_nam], OUT_VAR => \$getsize_cooked, ERR_VAR => \$error);
+  
+  # check for errors
+  if ($error || $status) {
+    $self->whine(
+      "After converting to FASTA format using the READSEQ program,",
+      "the following errors in your dataset were detected:<br /><pre>$error</pre>",
+      "<br />Make sure all your sequences are in the same format since READSEQ",
+      "assumes that all sequences are in the same format as the first sequence.",
+    );
+    goto DONE;
+  }
+
+  # choose between the original and the cooked version
+  if ($getsize_seqs ne $getsize_cooked) {
+    # use cooked dataset
+    $getsize_seqs = $getsize_cooked;
+    ($fasta_tmp, $fasta_nam) = ($cooked_tmp, $cooked_nam);
+    close($raw_tmp);
+  } else {
+    # use original dataset
+    ($fasta_tmp, $fasta_nam) = ($raw_tmp, $raw_nam);
+    close($cooked_tmp);
+  }
+  $raw_tmp = undef;
+  $raw_nam = undef;
+  $cooked_tmp = undef;
+  $cooked_nam = undef;
+
+  # extract out the sequence stats from getsize's response
+  my $letters;
+  ($nseqs, $min, $max, $ave, $total, $letters) = split (' ', $getsize_seqs);
 
   #
   # final checks
   #
-  if ($sequences_given) {
-    # check for problem reading the dataset
-    if ($nseqs <= 0) {
-      $self->whine(
-        "Your dataset appears to be in a format that $PROGRAM does not recognize.",
-        "<br /> Please check to be sure that your data is",
-        "<a href=\"../help_format.html\">formatted</a> properly."
-      );
-      $self->copy_stdout("$raw_seqs");
-      $sequences_given = 0;
-    }
-    # check for bad sequences
-    if ($nseqs > 0 && $min == 0) {
-      $self->whine(
-        "Your dataset appears to contain one or more zero-length sequences.",
-        "<br /> Please check to be sure that your data is",
-        "<a href=\"../help_format.html\"> formatted</a> properly."
-      );
-      $sequences_given = 0;
-    }
-    # Make sure the data was in FASTA format or got converted correctly.
-    if ($self->{NERRORS} == 0 && $nseqs == 0 ) {
-      $self->whine(
-        "$PROGRAM was unable to read your sequence data. <br />",
-        "Please check to be sure that your sequence data is",
-        "<a href=\"../help_format.html\"> formatted</a> properly.  <br />",
-        "If you are still having trouble, you can try to convert",
-        "your data to",
-        "<a href=\"http://dot.imgen.bcm.tmc.edu:9331/seq-util/Help/example_input.html\">",
-        "FASTA format</a> using the",
-        "<a href=\"http://dot.imgen.bcm.tmc.edu:9331/seq-util/readseq.html\">",
-        "ReadSeq</a> program and then resubmit it."
-      );
-      $sequences_given = 0;
-    }
-    # Make sure there isn't too much data.
-    if ($total > $maxsize) {
-      $self->whine(
-        "The data you have entered contains more than $maxsize characters.",
-        "$PROGRAM cannot process it at this time. <br />",
-        "Please submit a smaller dataset."
-      );
-    }
-  } # final checks
+  # check for problem reading the dataset
+  if ($nseqs <= 0) {
+    $self->whine(
+      "Your dataset appears to be in a format that $PROGRAM does not recognize.",
+      "<br /> Please check to be sure that your data is",
+      "<a href=\"../help_format.html\">formatted</a> properly."
+    );
+    goto DONE;
+  }
+  # check for bad sequences
+  if ($nseqs > 0 && $min == 0) {
+    $self->whine(
+      "Your dataset appears to contain one or more zero-length sequences.",
+      "<br /> Please check to be sure that your data is",
+      "<a href=\"../help_format.html\"> formatted</a> properly."
+    );
+    goto DONE;
+  }
+  # Make sure there isn't too much data.
+  if ($total > $maxsize) {
+    $self->whine(
+      "The data you have entered contains more than $maxsize characters.",
+      "$PROGRAM cannot process it at this time. <br />",
+      "Please submit a smaller dataset."
+    );
+    goto DONE;
+  }
 
   #
   # prepare sequences and alphabet and do filtering if requested
   #
-  if ($sequences_given) {
-    # shuffle sequences if requested
-    if ($shuffle) {
-      # $fasta_data = `$BIN_DIR/fasta-shuffle-letters -tod < $cooked_seqs`;
-      $status = system("$BIN_DIR/fasta-shuffle-letters -tod < $cooked_seqs 1>$cooked_seqs.shuffled 2>$error_msg");
-      my $error = `cat $error_msg`;
-      unlink $error_msg;
-      if ($error || $status) {
-        $self->whine(
-          "After shuffling, the following errors resulted:<br /><pre>$error</pre>",
-          "<br />Please check your sequences."
-        );
-      }
-      `mv $cooked_seqs.shuffled $cooked_seqs`;
-    }
-    $alphabet = get_alph($letters);
-    # here alphabet is "DNA" or "PROTEIN" unless error in input
-    my $dust_input = $cooked_seqs; # changes if $purge
-    if ($purge) {
-      my $purge_opts = "";
-      my $purgemethod = "b"; # BLAST default for protein
-      # purge names output as <infile>.e<N> where <N> is score
-      if ($alphabet eq "DNA") {
-        $purge_opts = "-n"; # signal DNA to purge
-        $purgemethod = "e"; # exahustive search for DNA
-      }
-      $purgeout = $cooked_seqs.".$purgemethod".$purge;
-      $status = system("$BIN_DIR/purge $cooked_seqs $purge $purge_opts 2>$error_msg");
-      my $error = `cat $error_msg`; unlink $error_msg;
-      if ($error || $status) {
-        $self->whine("From purge, the following errors resulted:<br /><pre>$error</pre>");
-      }
-      $dust_input = $purgeout;
-    }
-    # now do dust: if $purgeout exists, use it otherwise use $cooked_seqs
-    my $dustout = "";
-    if ($dust) {
-      $self->whine ("dust is only good for DNA") unless ($alphabet eq "DNA");
-      $dustout =  $cooked_seqs.".dust";
-      $status = system("$BIN_DIR/dust $dust_input $dust 1>$dustout 2>$error_msg");
-      my $error = `cat $error_msg`; unlink $error_msg;
-      if ($error || $status) {
-        $self->whine("From dust, the following errors resulted:<br /><pre>$error</pre>");
-      }
-    }
-    if ($dustout) {
-      $fasta_data = `cat $dustout`;
-    } elsif (defined $purgeout) {
-      $fasta_data = `cat $purgeout`;
-    } else {
-      $fasta_data = `cat $cooked_seqs`;
-    }
-    my $bad_symbols;
-    ($alphabet, $bad_symbols) = get_alph($letters);
-    if ($bad_symbols) {
-      my @bad_lines = $self->find_bad_sequence_data($bad_symbols, $fasta_data);
+
+  # calculate the alphabet
+  my $bad_symbols;
+  ($alphabet, $bad_symbols) = get_alph($letters); # here alphabet is "DNA" or "PROTEIN" unless error in input
+
+  # check the alphabet
+  if ($bad_symbols) {
+    # load in the fasta sequences
+    $data = do {local $/; <$fasta_tmp>};
+
+    my @bad_lines = $self->find_bad_sequence_data($bad_symbols, $data);
+    $self->whine(
+      "Your sequences contained the following unrecognized letters: $bad_symbols.<br/>",
+      "The unrecognized letters occurred in the following locations:",
+      @bad_lines,
+      "<br/>",
+      "Please convert your sequences to one of the recognized sequence",
+      "<a href=\"../help_alphabet.html\">alphabets</a>."
+    );
+    goto DONE;
+  }
+
+  # shuffle sequences if requested
+  if ($shuffle) {
+    ($shuffled_tmp, $shuffled_nam) = tempfile(UNLINK => 1);
+
+    $status = &invoke(BIN => $BIN_DIR, PROG => 'fasta-shuffle-letters', ARGS => ['-tod'], 
+        IN_FILE => $fasta_nam, OUT_FILE => $shuffled_nam, ERR_VAR => \$error);
+
+    if ($error || $status) {
       $self->whine(
-        "Your sequences contained the following unrecognized letters: $bad_symbols.<br/>",
-        "The unrecognized letters occurred in the following locations:",
-        @bad_lines,
-        "<br/>",
-        "Please convert your sequences to one of the recognized sequence",
-        "<a href=\"../help_alphabet.html\">alphabets</a>."
+        "After shuffling, the following errors resulted:<br /><pre>$error</pre>",
+        "<br />Please check your sequences."
       );
+      goto DONE;
     }
-  }# sequences given
+    close($fasta_tmp);
+    ($fasta_tmp, $fasta_nam) = ($shuffled_tmp, $shuffled_nam);
+    $shuffled_tmp = undef;
+    $shuffled_nam = undef;
+  }
 
+  # purge: remove overly similar sequences
+  if (defined($purge_score)) {
+    my @purge_args = ($fasta_nam, $purge_score);
+    push(@purge_args, '-n') if ($alphabet eq "DNA");
+
+    # purge is annoying... I can not direct it to write to a temporary file, 
+    # instead it always writes to a file called <input file>.<purge score>
+    my $purge_out = $fasta_nam . '.' . $purge_score;
+    die("Purge output file already exists!") if (-e $purge_out);
+    $status = &invoke(BIN => $BIN_DIR, PROG => 'purge', ARGS => \@purge_args, ERR_VAR => \$error); 
+    # check for errors
+    if ($error || $status) {
+      $self->whine("From purge, the following errors resulted:<br /><pre>$error</pre>");
+      unlink($purge_out) if (-e $purge_out);
+      goto DONE;
+    }
+    # make things neater by copying the file created by purge 
+    # to a temporary file and deleteing the original
+    ($purged_tmp, $purged_nam) = tempfile(UNLINK => 1);
+    copy($purge_out, $purged_tmp);
+    unlink($purge_out);
+
+    close($fasta_tmp);
+    ($fasta_tmp, $fasta_nam) = ($purged_tmp, $purged_nam);
+    $purged_tmp = undef;
+    $purged_nam = undef;
+  }
+
+  # dust: removes low information content regions
+  if ($dust_cutoff) {
+    unless ($alphabet eq "DNA") {
+      $self->whine ("dust is only good for DNA");
+      goto DONE;
+    }
+    # make a temp output file
+    ($dusted_tmp, $dusted_nam) = tempfile(UNLINK => 1);
+    # run dust
+    $status = &invoke(BIN => $BIN_DIR, PROG => 'dust', ARGS => [$fasta_nam, $dust_cutoff], OUT_FILE => $dusted_nam, ERR_VAR => \$error);
+    # check for errors
+    if ($error || $status) {
+      $self->whine("From dust, the following errors resulted:<br /><pre>$error</pre>");
+      goto DONE;
+    }
+
+    close($fasta_tmp);
+    ($fasta_tmp, $fasta_nam) = ($dusted_tmp, $dusted_nam);
+    $dusted_tmp = undef;
+    $dusted_nam = undef;
+  }
+
+  seek($fasta_tmp, SEEK_SET, 0); # I'm not sure if this is needed
+  $fasta_data = do {local $/; <$fasta_tmp>};
+
+DONE:
   # clean up
-  unlink $raw_seqs if $raw_seqs;
-  unlink $cooked_seqs if $cooked_seqs;
-  unlink $purgeout if $purgeout;
-
+  close($raw_tmp) if $raw_tmp;
+  close($cooked_tmp) if $cooked_tmp;
+  close($shuffled_tmp) if $shuffled_tmp;
+  close($purged_tmp) if $purged_tmp;
+  close($dusted_tmp) if $dusted_tmp;
+  close($fasta_tmp) if $fasta_tmp;
   return($fasta_data, $alphabet, $nseqs, $min, $max, $ave, $total);
-} # get_sequence_data
+} # get sequence data
+
+
+
 
 #
-# get sequence data
+# get fasta data
 #
 # Object method.
 #
 # Get data from a textbox or uploaded file in FASTA format
 #
-# Returns $sequences_given, $fasta_seqs
-# Uses object global $self->{PROGRAM}.
+# Returns: data, undef, nseqs, min, max, ave, total
+# Uses object globals $self->{PROGRAM}, $self->{BIN_DIR}.
 #
 # meme-seq.pl
 #
-
 sub get_fasta_data {
   my $self = shift;
   die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my $BIN_DIR = $self->{BIN_DIR};
   my (
-    $data,            # data from textbox, if defined
-    $datafile_name,   # open filehandle from CGI.pm, if defined
+    $data,   # data from textbox, if defined
+    $file,   # open filehandle from CGI.pm, if defined
     $expected_alphabet, # if defined, string of only accepted sequence letters
     $expected_alphabet_name # if defined name of alphabet
   ) = @_;
-  my (
-    $alphabet,            # sequence alphabet DNA/PROTEIN
-    $nseqs,            # number of sequences
-    $min,             # minimum length
-    $max,             # maximum length
-    $ave,             # average length
-    $total,             # total length
-    $raw_seqs,
-    $status,
-    $letters,
-    $fasta_seqs,
-    $getsize_res,
-    $error_msg,
-    $sequences_given
-  );
-  #file names (FIXME why aren't we using the perl temp file functions?)
-  $fasta_seqs = $PROGRAM . "_fasta.seqs.$$"; # $$ is process id
-  $getsize_res = $PROGRAM . "_getsize_res.$$";
-  $error_msg = $PROGRAM . "_error.$$";
-  $sequences_given = 1;
-  #return defaults
-  $alphabet = "UNRECOGNIZED";
-  $nseqs = 0;
-  $min = 0;
-  $max = 0;
-  $ave = 0;
-  $total = 0;
+  # set default
+  $expected_alphabet_name = "expected" unless $expected_alphabet_name;
+  # return values
+  my $nseqs = 0; # number of sequences
+  my $min = 0;   # minimum length
+  my $max = 0;   # maximum length
+  my $ave = 0;   # average length
+  my $total = 0; # total length
 
   # check that sequence data was provided
-  if (!$datafile_name && !$data) {
+  if (!$file && !$data) {
     $self->whine(
-      "You haven't entered any sequence data. <br />",
+      "You haven't entered any sequence data. <br>",
       "If you still wish to submit a query, please go back and enter the",
       "name of a sequence file or the actual sequences."
     );
-    $sequences_given = 0;
+    goto DONE;
   }
 
   # don't allow both datafile and data
-  if ($datafile_name && $data) {
+  if ($file && $data) {
     $self->whine(
-      "You may not enter <i>both</i> the name of a sequence file and sequences.<br />",
+      "You may not enter <i>both</i> the name of a sequence file and sequences.<br>",
       "If you still wish to submit a query, please go back and erase either",
       "what you have written in the <i>name of a file</i> field or",
       "in the <i>actual sequences</i> field."
     );
-    $sequences_given = 0;
+    goto DONE;
   }
 
-  #
-  # create a file containing the raw sequences
-  #
-  if ($sequences_given) {
-    # slurp the uploaded file into a scalar if there was no textbox data
-    $data = do {local $/; <$datafile_name>} unless ($data);
-
-    # convert to UNIX EOL
-    $data =~ s/\r\n/\n/g;        # Windows -> UNIX eol
-    $data =~ s/\r/\n/g;            # MacOS -> UNIX eol
-
-    # print raw sequences to a file
-    $raw_seqs = $PROGRAM . "_raw_seqs.$$";
-    open(SEQS, ">$raw_seqs") || $self->whine("Can't open file $raw_seqs: $!");
-    print SEQS "$data\n";
-    close (SEQS);
-    chmod 0777, $raw_seqs;
-
-    # check that sequences were given
-    if ($datafile_name) {
-      my $filesize = -s "$raw_seqs";
-      if (!$filesize) {
-        $self->whine(
-          "$PROGRAM could not read your sequence file or it is empty. <br />",
-          "Make sure the name is correct and that you have read access",
-          "to the file."
-        );
-        $sequences_given = 0;
-      }
-    }
-  } # create raw sequence file
-
+  if ($file && (-s $file) == 0) {
+    $self->whine("Your sequence file is empty.");
+    goto DONE;
+  }
 
   #
   # get information on sequences
   #
-  if ($sequences_given) {
-    my($getsize1, $getsize2);
+  my($status, $getsize_out, $getsize_err, $letters);
 
-    # Run the 'getsize' program to get information on the raw sequence data.
-    $getsize_res = $PROGRAM . "_getsize.$$";
-    $status = system
-        ("$BIN_DIR/getsize $raw_seqs 1>$getsize_res 2>$error_msg");
-    my $error = `cat $error_msg`;
-    unlink $error_msg;
-    if ($error || $status) {
-      $self->whine(
-        "Check your FASTA sequences. ",
-        "The following errors in your dataset were detected:<br /><pre>$error</pre>",
-      );
-    }
-    chop($getsize1 = `cat $getsize_res`);
-    unlink $getsize_res;
-    ($nseqs, $min, $max, $ave, $total, $letters) = split (' ', "$getsize1");
-    # if we have an expected alphabet, whine if a letter isn't in it
-    # in any sequence (case independent)
-    $expected_alphabet_name = "expected" unless $expected_alphabet_name;
-    $self->whine("Check your FASTA sequences: they contain at least one<br>".
-		 "character not in the $expected_alphabet_name alphabet<br>".
-		 "(allowed characters: `$expected_alphabet')."
-		 )
-	if ($expected_alphabet && $letters !~ m/^[$expected_alphabet]+$/i);
+  # slurp the uploaded file into a scalar if there was no textbox data
+  $data = do {local $/; <$file>} unless ($data);
+
+  # convert to UNIX EOL
+  $data =~ s/\r\n/\n/g;        # Windows -> UNIX eol
+  $data =~ s/\r/\n/g;            # MacOS -> UNIX eol
+
+  # write the data to a temp file
+  my ($seq_tmp, $seq_nam) = tempfile(UNLINK => 1);
+  print $seq_tmp $data;
+
+  # Run the 'getsize' program to get information on the raw sequence data.
+  $status = &invoke(BIN => $BIN_DIR, PROG => 'getsize', ARGS => [$seq_nam], OUT_VAR => \$getsize_out, ERR_VAR => \$getsize_err);
+
+  # close the temp file
+  close($seq_tmp);
+
+  # handle errors
+  if ($getsize_err || $status) {
+    $self->whine(
+      "Check your FASTA sequences. ",
+      "The following errors in your dataset were detected:<br>",
+      '<div style="font-family:monspace;">',
+      map($_ . '<br>', split(/\n/, $getsize_err)),
+      "</div>"
+    );
+    goto DONE;
   }
 
-  #
-  # final checks
-  #
-  if ($sequences_given) {
-    # check for problem reading the dataset
-    if ($nseqs <= 0) {
-      $self->whine(
-        "Your dataset appears to be in a format that $PROGRAM does not recognize.",
-	"<br /> Please check to be sure that your data is in ",
-        "<a href=\"../help_format.html\">FASTA</a> format; here is your input:"
-      );
-      $self->copy_stdout("$raw_seqs");
-      $sequences_given = 0;
-    }
-    # check for bad sequences
-    if ($nseqs > 0 && $min == 0) {
-      $self->whine(
-        "Your dataset appears to contain one or more zero-length sequences.",
-        "<br /> Please check to be sure that your data is",
-        "<a href=\"../help_format.html\"> formatted</a> properly."
-      );
-      $sequences_given = 0;
-    }
-    # Make sure the data was in FASTA format or got converted correctly.
-    if ($self->{NERRORS} == 0 && $nseqs == 0 ) {
-      $self->whine(
-        "$PROGRAM was unable to read your sequence data. <br />",
-        "Please check to be sure that your sequence data is in correct",
-        "<a href=\"../help_format.html\">FASTA</a> format.  <br />",
-        "If you are still having trouble, you can try to convert",
-        "your data to",
-        "<a href=\"http://dot.imgen.bcm.tmc.edu:9331/seq-util/Help/example_input.html\">",
-        "FASTA format</a> using the",
-        "<a href=\"http://dot.imgen.bcm.tmc.edu:9331/seq-util/readseq.html\">",
-        "ReadSeq</a> program and then resubmit it."
-      );
-      $sequences_given = 0;
-    }
-  } # final checks
+  # extract the information returned by getsize
+  ($nseqs, $min, $max, $ave, $total, $letters) = split (' ', $getsize_out);
 
   #
-  # prepare sequences and alphabet and do filtering if requested
+  # check the information we gathered
   #
 
+  # if we have an expected alphabet, whine if a letter isn't in it
+  # in any sequence (case independent)
+  if ($expected_alphabet && $letters !~ m/^[$expected_alphabet]+$/i) {
+    $self->whine(
+      "Check your FASTA sequences: they contain at least one<br>".
+      "character not in the $expected_alphabet_name alphabet<br>".
+      "(allowed characters: `$expected_alphabet')."
+    );
+    goto DONE;
+  }
+  # check for bad sequences
+  if ($nseqs > 0 && $min == 0) {
+    $self->whine(
+      "Your dataset appears to contain one or more zero-length sequences.",
+      "<br /> Please check to be sure that your data is",
+      "<a href=\"../doc/fasta-format.html\">formatted</a> properly."
+    );
+    goto DONE;
+  }
+  # Make sure the data was in FASTA format or got converted correctly.
+  if ($self->{NERRORS} == 0 && $nseqs == 0 ) {
+    $self->whine(
+      "$PROGRAM was unable to read your sequence data.<br />",
+      "Please check to be sure that your sequence data is in correct",
+      '<a href=\"../doc/fasta-format.html\">FASTA</a> format.<br />',
+      "If you are still having trouble, you can try to convert your data to",
+      '<a href=\"../doc/fasta-format.html\">',
+      "FASTA format</a> using the",
+      '<a href=\"../doc/readseq.html\">',
+      "ReadSeq</a> program and then resubmit it."
+    );
+  }
+
+DONE:
+  my $alphabet = undef; # apparently not used!
   return($data, $alphabet, $nseqs, $min, $max, $ave, $total);
-} # get_fasta_data
+} # get fasta data
 
 
 #
