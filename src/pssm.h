@@ -165,4 +165,13 @@ PSSM_T* allocate_pssm(
 void free_pssm(
   PSSM_T* pssm
 );
+
+/**************************************************************************
+ * sum up the largest values for each position in the pssm to generate 
+ * the best possible score for a match. Output is unscaled. 
+ **************************************************************************/
+double pssm_best_match_score(
+  PSSM_T* pssm
+);
+
 #endif

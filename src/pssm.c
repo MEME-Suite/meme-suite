@@ -1305,3 +1305,32 @@ void free_pssm(
 
   myfree(pssm);
 } // free_pssm
+
+
+/**************************************************************************
+ * Sum up the largest values for each position in the pssm to generate 
+ * the best possible score for a match. Output is unscaled. 
+ **************************************************************************/
+double pssm_best_match_score(
+  PSSM_T* pssm
+)
+{
+  double score, position_score, best_score;
+  int motif_offset, motif_length, alphabet_index, alphabet_size;
+  // get the motif length
+  motif_length = get_pssm_w(pssm);
+  //get the alphabet length
+  alphabet_size = get_pssm_alphsize(pssm); 
+  // get the largest score from every position of the motif
+  for (motif_offset = 0; motif_offset < motif_length; ++motif_offset) {
+    best_score = get_matrix_cell(motif_offset, 0, pssm);
+    for (alphabet_index = 1; alphabet_index < alphabet_size; ++alphabet_index) {
+      position_score = get_matrix_cell(motif_offset, alphabet_index, pssm);
+      if (position_score > best_score) best_score = position_score;
+    }
+    score += best_score;
+  }
+  
+  return get_unscaled_pssm_score(score, pssm);
+}
+

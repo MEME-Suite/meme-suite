@@ -3,6 +3,7 @@
 
 #include "cisml-sax.h"
 #include "motif.h"
+#include "pssm.h"
 #include "red-black-tree.h"
 #include "spamo-cisml.h"
 #include "spamo-output.h"
@@ -29,8 +30,8 @@ struct PRIMARY_LOADER {
   int hits_size;
   // the number of hits currently set
   int hit_count;
-  // the minimum score allowed for a hit
-  double score_threshold;
+  // the calculated score threshold
+  double calculated_score_threshold;
 };
 
 // datastructure to keep track of the loading of the secondary cisml file
@@ -78,8 +79,12 @@ struct SECONDARY_LOADER {
   int hits_size;
   // the current count of positions that have the best score
   int hit_count;
-  // the minimum score allowed for a hit
-  double score_threshold;
+  // the minimum score allowed for a hit or (if negative) a multiplier for the maximum score
+  double score_threshold_or_multiplier;
+  // the background used to make PSSMs
+  ARRAY_T *background;
+  // the calculated score threshold
+  double calculated_score_threshold;
 };
 
 //parsing functions for reading the CISML file
@@ -192,7 +197,7 @@ void sequence_end_primary(void *ctx) {
   int match;
   //check we're actually loading data
   if (loader->current_sequence == NULL) return;
-  if (loader->hit_count == 0 || loader->current_score < loader->score_threshold) {
+  if (loader->hit_count == 0 || loader->current_score < loader->calculated_score_threshold) {
     match = 0;
   } else if (loader->hit_count == 1) {
     match = loader->hits[0];
@@ -208,9 +213,11 @@ void sequence_end_primary(void *ctx) {
  * of the sequences and records the best match above the score threshold
  * for each sequence.
  **************************************************************************/
-void load_spamo_primary(const char *file, int margin, double score_threshold, RBTREE_T *sequences, MOTIF_T *motif) {
+void load_spamo_primary(int margin, double score_threshold, ARRAY_T *background, 
+    MOTIF_T *motif, RBTREE_T *sequences, const char *cisml) {
   CISML_CALLBACKS_T callbacks;
   PRIMARY_LOADER_T data;
+  PSSM_T *pssm;
   memset(&callbacks, 0, sizeof(CISML_CALLBACKS_T));
   callbacks.start_pattern = motif_primary;
   callbacks.start_scanned_sequence = sequence_primary;
@@ -224,8 +231,14 @@ void load_spamo_primary(const char *file, int margin, double score_threshold, RB
   data.hits_size = 10;
   data.hits = mm_malloc(sizeof(int) * data.hits_size);
   data.hit_count = 0;
-  data.score_threshold = score_threshold;
-  parse_cisml(&callbacks, &data, file);
+  if (score_threshold < 0 && score_threshold >= -1) {
+    pssm = build_motif_pssm(motif, background, background, NULL, 0, PSSM_RANGE, 0, FALSE);
+    data.calculated_score_threshold = pssm_best_match_score(pssm) * (-score_threshold);
+    free_pssm(pssm);
+  } else {
+    data.calculated_score_threshold = score_threshold;
+  }
+  parse_cisml(&callbacks, &data, cisml);
   free(data.hits);
 }
 
@@ -240,6 +253,7 @@ void motif_secondary(void *ctx, char *accession, char *name, char *db, char *lsI
   SECONDARY_LOADER_T *loader = (SECONDARY_LOADER_T*)ctx;
   SECONDARY_KEY_T key;
   RBNODE_T *node;
+  PSSM_T *pssm;
   int i, seq_count;
   key.db_id = loader->db_id;
   key.motif_id = accession;
@@ -249,6 +263,11 @@ void motif_secondary(void *ctx, char *accession, char *name, char *db, char *lsI
     if (!(loader->secondary_motif->loaded)) {
       seq_count = rbtree_size(loader->sequences);
       for (i = 0; i < seq_count; ++i) loader->secondary_matches[i] = 0;
+      if (loader->score_threshold_or_multiplier < 0 && loader->score_threshold_or_multiplier >= -1) {
+        pssm = build_motif_pssm(loader->secondary_motif->motif, loader->background, loader->background, NULL, 0, PSSM_RANGE, 0, FALSE);
+        loader->calculated_score_threshold = pssm_best_match_score(pssm) * (-loader->score_threshold_or_multiplier);
+        free_pssm(pssm);
+      }
     } else {
       die("Already seen CISML data for this motif!");
     }
@@ -370,7 +389,7 @@ void sequence_end_secondary(void *ctx) {
   int match;
   //check we're actually loading data
   if (loader->current_sequence == NULL) return;
-  if (loader->hit_count == 0 || loader->secondary_score < loader->score_threshold) {
+  if (loader->hit_count == 0 || loader->secondary_score < loader->calculated_score_threshold) {
     match = 0;
   } else if (loader->hit_count == 1) {
     match = loader->hits[0];
@@ -406,9 +425,10 @@ void motif_end_secondary(void *ctx) {
  * motifs.
  **************************************************************************/
 void load_spamo_secondary(
-    const char *file, int margin, double score_threshold, int bin, double sigthresh, 
+    const char *cisml, int margin, double score_threshold, int bin, double sigthresh, 
     int test_max, int total_tests, BOOLEAN_T output_sequences, char *output_directory, 
-    RBTREE_T *sequences, MOTIF_T *primary_motif, RBTREE_T *secondary_motifs, int db_id
+    RBTREE_T *sequences, MOTIF_T *primary_motif, RBTREE_T *secondary_motifs, 
+    ARRAY_T *background, int db_id
   ) {
   CISML_CALLBACKS_T callbacks;
   SECONDARY_LOADER_T data;
@@ -435,9 +455,11 @@ void load_spamo_secondary(
   data.hits_size = 10;
   data.hits = mm_malloc(sizeof(int) * data.hits_size);
   data.hit_count = 0;
-  data.score_threshold = score_threshold;
+  data.score_threshold_or_multiplier = score_threshold;
   data.db_id = db_id;
-  parse_cisml(&callbacks, &data, file);
+  data.background = background;
+  data.calculated_score_threshold = score_threshold; // to be calculated per motif
+  parse_cisml(&callbacks, &data, cisml);
   free(data.secondary_matches);
   free(data.hits);
 }

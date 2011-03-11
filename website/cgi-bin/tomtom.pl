@@ -51,16 +51,16 @@ sub process_request {
     display_form($q, $utils);
   } else {
     my ($is_queue_job, $query_name, $query_motif, $query_filter, $target_databases, 
-      $uploaded_name, $uploaded_database, $dist, $ttype, $threshold, $address, $v_msg) = check_params($q, $utils);
+      $uploaded_name, $uploaded_database, $dist, $ttype, $threshold, $complete_scores, $address, $v_msg) = check_params($q, $utils);
     if ($utils->has_errors()) {
       $utils->print_tailers();
     } else {
       if ($is_queue_job) {
         submit_to_opal($q, $utils, $query_name, $query_motif, $query_filter, $target_databases,
-          $uploaded_name, $uploaded_database, $dist, $ttype, $threshold, $address, $v_msg);
+          $uploaded_name, $uploaded_database, $dist, $ttype, $threshold, $complete_scores, $address, $v_msg);
       } else {
         run_on_wserver($q, $utils, $query_name, $query_motif, $query_filter, $target_databases, 
-          $uploaded_name, $uploaded_database, $dist, $ttype, $threshold);
+          $uploaded_name, $uploaded_database, $dist, $ttype, $threshold, $complete_scores);
       }
     }
   }
@@ -151,7 +151,8 @@ sub check_params {
   $v_msg->param(threshold => $threshold, ethresh => ($ttype eq 'evalue'));
   #check the threshold range based on the type
   $utils->whine("The threshold must be smaller than 1 for the q-value") unless ($ttype eq 'evalue' || $threshold < 1);
-
+  # get the state of the complete scoring checkbox
+  my $complete_scores = $q->param('complete_scoring');
   #read the motif source
   my $motif_src = $q->param('motif_src'); #leave tainted
   die("Need motif_src param.") unless (defined $motif_src);
@@ -269,7 +270,7 @@ sub check_params {
   $v_msg->param(description => $description);
 
   return ($is_queue_job, $query_name, $query_motif, $query_filter, $target_databases, 
-    $uploaded_name, $uploaded_database, $dist, $ttype, $threshold, $address, $v_msg->output());
+    $uploaded_name, $uploaded_database, $dist, $ttype, $threshold, $complete_scores, $address, $v_msg->output());
 }
 
 #
@@ -279,7 +280,7 @@ sub check_params {
 #
 sub submit_to_opal {
   my ($q, $utils, $query_name, $query_motif, $query_filter, $target_databases, 
-    $uploaded_name, $uploaded_database, $dist, $ttype, $thresh, $address, $v_message) = @_;
+    $uploaded_name, $uploaded_database, $dist, $ttype, $thresh, $complete_scores, $address, $v_message) = @_;
 
   # get a handle to the webservice
   my $service = OpalServices->new(service_url => $TOMTOM_SERVICE_URL);
@@ -288,7 +289,8 @@ sub submit_to_opal {
   my $req = JobInputType->new();
   my $filter = tag_filter($query_filter);
   my $upload = ($uploaded_name ? "--uploaded $uploaded_name" : '');
-  $req->setArgs("$filter $upload $dist $ttype $thresh $query_name $target_databases");
+  my $scores = ($complete_scores ? '--completescores' : '');
+  $req->setArgs("$filter $upload $dist $ttype $thresh $scores $query_name $target_databases");
 
   # create list of OPAL file objects
   my @infilelist = ();
@@ -321,7 +323,7 @@ sub submit_to_opal {
 #
 sub run_on_wserver {
   my ($q, $utils, $query_name, $query_motif, $query_filter, $target_databases, 
-    $uploaded_name, $uploaded_database, $dist, $ttype, $thresh) = @_;
+    $uploaded_name, $uploaded_database, $dist, $ttype, $thresh, $complete_scores) = @_;
 
   # create a directory for the results
   my $dir_rel = tempdir('tomtom_XXXXXXXX', DIR => $TOMTOM_OUTPUT_DIR);
@@ -350,6 +352,8 @@ sub run_on_wserver {
   $target_databases =~ s/\?/\\?/g;
   # prepare the filter
   my $filter = tag_filter($query_filter);
+  # get the flag for complete scores
+  my $scores = ($complete_scores ? '--completescores' : '');
   # send redirect
   send_redirect($q, $dir_rel);
   # call the webservice script directly
@@ -362,7 +366,7 @@ sub run_on_wserver {
     close(STDIN);
     close(STDERR);
     # run webservice
-    my $result = system("$BIN_DIR/tomtom_webservice --niced $uploaded $filter $dist $ttype $thresh $query_name $target_databases 1>> $out 2>> $err");
+    my $result = system("$BIN_DIR/tomtom_webservice --niced $uploaded $filter $dist $ttype $thresh $scores $query_name $target_databases 1>> $out 2>> $err");
     # check the result for errors
     if ($result != 0) {
       # make a copy of the index in case it had useful messages

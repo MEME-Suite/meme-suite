@@ -28,6 +28,56 @@
             <h2>MEME Suite System Release Notes </h2>
             <hr>
             <p>
+              <b>MEME version 4.6.1 -- March 15, 2011</b>
+            </p>
+            <ul>
+              <li><b>New Features and Enhancements</b>
+                <ul>
+                  <li>
+                    <code>MEME-ChIP</code> command line tool --<br />
+                    MEME-ChIP was released in 4.6.0 as a web service but it did not
+                    have a command line equalivent. The webservice has been rewritten
+                    as a command line tool.
+                  </li>
+                  <li>
+                    <code>TOMTOM</code> -- <br />
+                    TOMTOM incorporates a new complete scoring mode which aims to
+                    provide better matches by taking unaligned parts of the motifs 
+                    into account.
+                  </li>
+                  </ul>
+              </li>
+              <li><b>Bug fixes</b>
+                <ul>
+                  <li>
+                  <code>MEME-ChIP</code> --<br />
+                  <ul>
+                    <li>
+                    MEME-ChIP has been rewritten to avoid infinite loops that
+                    could occur when the webservice was passed parameters including
+                    colons.
+                    </li>
+                    <li>
+                    The webservice now updates its output with the 
+                    completion of each sub-program so if it is teminated by Opal
+                    for running too long the already completed output is still avaliable.
+                    </li>
+                    <li>
+                    Error reporting has been improved with the result that 
+                    MEME-ChIP should not be able to fail mysteriously as it has 
+                    on occasion been doing.
+                    </li>
+                  </ul>
+                </ul>
+              </li>
+              <li><b>Known issues</b>
+                <ul>
+                  <li>MEME-ChIP when given very large sequence sets will not complete before the Opal webservice time limit.</li>
+                  <li>Uploading extremely large sequence sets to MEME-ChIP can cause a HTTP timeout and/or failure of the CGI script.</li>
+                </ul>
+              </li>
+            </ul>
+            <p>
               <b>MEME version 4.6.0 -- December 24, 2010</b>
             </p>
             <ul>

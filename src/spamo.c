@@ -586,7 +586,7 @@ static void calculate_trimmed_filtered_sequences(
   DEBUG_MSG(NORMAL_VERBOSE, "Determining Best Primary Matches\n");
   // if the primary has already been scanned then use the CISML input, otherwise we scan it ourselves
   if (options->load_cismls) {
-    load_spamo_primary(options->primary_cisml, options->margin, options->score_threshold, seqs, primary_motif);
+    load_spamo_primary(options->margin, options->score_threshold, background, primary_motif, seqs, options->primary_cisml);
   } else {
     scan_spamo_primary(options->margin, options->score_threshold, background, primary_motif, seqs);
   }
@@ -849,7 +849,7 @@ static void load_secondary_matches(
       load_spamo_secondary(db->cisml, options->margin, 
           options->score_threshold, options->bin, options->pvalue_cutoff, 
           test_max, total_tests, options->dump_seqs, options->outdir,
-          sequences, primary_motif, secondary_motifs, db->id);
+          sequences, primary_motif, secondary_motifs, secondary_background, db->id);
     }
     //check everything loaded
     for (node = rbtree_first(secondary_motifs), count = 0; node != NULL; node = rbtree_next(node), count++) {

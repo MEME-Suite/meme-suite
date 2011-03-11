@@ -3,11 +3,12 @@
     <usage><![CDATA[TOMTOM is a program for comparing a supplied motif with a database of motifs.]]></usage>
     <info>
     <![CDATA[
-    tomtom_webservice [--niced] [--uploaded <uploaded database>] [--m <name>] [--mi <index>] (pearson|ed|sandelin) (evalue|qvalue) <threshold> 
-                       <query motif file> <target databases>
+    tomtom_webservice [--niced] [--uploaded <uploaded database>] [--m <name>] [--mi <index>] [--completescores] 
+          (pearson|ed|sandelin) (evalue|qvalue) <threshold> <query motif file> <target databases>
 
     Flags
        niced     - run tomtom niced.
+       completescores - incorporate unaligned columns into match scores.
      
     Tagged Parameters
        uploaded <uploaded database>  - add the uploaded database to the list of target databases
@@ -44,6 +45,12 @@
           <tag>--niced</tag>
           <textDesc>Runs Tomtom niced</textDesc>
           <default>false</default>
+        </flag>
+        <flag>
+          <id>completescores</id>
+          <tag>--completescores</tag>
+          <textDesc>Runs Tomtom in complete column scoring mode.</textDesc>
+          <default>true</default>
         </flag>
       </flags>
       <taggedParams>

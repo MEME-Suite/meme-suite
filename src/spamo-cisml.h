@@ -11,11 +11,12 @@
  * for each sequence.
  **************************************************************************/
 void load_spamo_primary(
-  const char *file,           // CISML file to be read
   int margin,                 // edge area to exclude primary
   double score_threshold,     // minimum score considered a hit
+  ARRAY_T *background,         // background needed for generating motif PSSM
+  MOTIF_T *motif,             // primary motif
   RBTREE_T *sequences,        // sequence names and where matches are stored
-  MOTIF_T *primary_motif      // primary motif
+  const char *cisml          // CISML file to be read
 );
 
 /**************************************************************************
@@ -24,7 +25,7 @@ void load_spamo_primary(
  * motifs.
  **************************************************************************/
 void load_spamo_secondary(
-  const char *file,           // CISML file to be read
+  const char *cisml,           // CISML file to be read
   int margin,                 // area around the primary to find the secondary
   double score_threshold,     // minimum score considered a hit
   int bin,                    // bin size for histogram and pvalue calculations
@@ -36,6 +37,7 @@ void load_spamo_secondary(
   RBTREE_T *sequences,        // sequence names and primary match details
   MOTIF_T *primary_motif,     // primary motif
   RBTREE_T *secondary_motifs, // all secondary motifs and where tally is stored
+  ARRAY_T *background,        // background needed for generating motif PSSMs
   int db_id                   // id of current motif database
 );
 

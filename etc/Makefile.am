@@ -13,7 +13,7 @@ GOMO_BINARY = $(sysconfdir)/gomo.sh
 MAST_BINARY = $(sysconfdir)/mast.sh
 MCAST_BINARY = $(sysconfdir)/mcast.sh
 MEME_BINARY = $(sysconfdir)/meme-mast.sh
-MEMECHIP_BINARY = $(bindir)/meme-chip_webservice
+MEMECHIP_SERVICE = $(bindir)/meme-chip_webservice
 TOMTOM_SERVICE = $(bindir)/tomtom_webservice
 SPAMO_SERVICE = $(bindir)/spamo_webservice
 
@@ -41,7 +41,7 @@ SED_GLAM2_OPAL = -e 's%@BINARYLOCATION@%$(GLAM2_BINARY)%'
 SED_GLAM2SCAN_OPAL = -e 's%@BINARYLOCATION@%$(GLAM2SCAN_BINARY)%'
 SED_GOMO_OPAL = -e 's%@BINARYLOCATION@%$(GOMO_BINARY)%'
 SED_MEME_OPAL = -e 's%@BINARYLOCATION@%$(MEME_BINARY)%'
-SED_MEMECHIP_OPAL = -e 's%@BINARYLOCATION@%$(MEMECHIP_BINARY)%'
+SED_MEMECHIP_OPAL = -e 's%@MEMECHIP_SERVICE@%$(MEMECHIP_SERVICE)%'
 SED_MAST_OPAL = -e 's%@BINARYLOCATION@%$(MAST_BINARY)%'
 SED_MCAST_OPAL = -e 's%@BINARYLOCATION@%$(MCAST_BINARY)%'
 SED_TOMTOM_OPAL = -e 's%@TOMTOM_SERVICE@%$(TOMTOM_SERVICE)%'

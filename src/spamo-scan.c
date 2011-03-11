@@ -143,6 +143,10 @@ void scan_spamo_primary(
   //convert the motif and the reverse complement into PSSMs
   pssm =    build_motif_pssm(motif,    background, background, NULL, 0, PSSM_RANGE, 0, FALSE);
   pssm_rc = build_motif_pssm(motif_rc, background, background, NULL, 0, PSSM_RANGE, 0, FALSE);
+  // if the score threshold is between 0 and -1 then compute a threshold from the pssm
+  if (score_threshold < 0 && score_threshold >= -1) {
+    score_threshold = pssm_best_match_score(pssm) * (-score_threshold);
+  }
   //scan each sequence
   for (node = rbtree_first(sequences); node != NULL; node = rbtree_next(node)) {
     sequence = (SEQUENCE_T*)rbtree_value(node);
@@ -197,6 +201,10 @@ void scan_spamo_secondary(
   // convert the motif and the reverse complement into PSSMs
   pssm =    build_motif_pssm(motif,    background, background, NULL, 0, PSSM_RANGE, 0, FALSE);
   pssm_rc = build_motif_pssm(motif_rc, background, background, NULL, 0, PSSM_RANGE, 0, FALSE);
+  // if the score threshold is between 0 and -1 then compute a threshold from the pssm
+  if (score_threshold < 0 && score_threshold >= -1) {
+    score_threshold = pssm_best_match_score(pssm) * (-score_threshold);
+  }
   // scan all the sequences
   for (node = rbtree_first(sequences); node != NULL; node = rbtree_next(node)) {
     sequence = (SEQUENCE_T*)rbtree_value(node);

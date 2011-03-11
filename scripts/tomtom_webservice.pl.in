@@ -70,9 +70,10 @@ my $other = "stdout.txt";
 # get the parameters
 my $is_niced;
 my $uploaded_db;
+my $complete_scores = 0; # FALSE
 my @motif_names;
 my @motif_ordinals;
-GetOptions('niced' => \$is_niced, 'uploaded=s' => \$uploaded_db, 'm=s' => \@motif_names, 'mi=i' => \@motif_ordinals);
+GetOptions('niced' => \$is_niced, 'uploaded=s' => \$uploaded_db, 'm=s' => \@motif_names, 'mi=i' => \@motif_ordinals, 'completescores' => \$complete_scores);
 my ($dist, $ttype, $thresh, $query, @target_patterns) = @ARGV;
 my $filter = '';
 my $targets = '';
@@ -162,8 +163,9 @@ symlink($tomtom, "tomtom");
 symlink($db_dir, "db");
 
 # work out the exact command to run
-my $ethresh = ($ttype eq 'evalue' ? "-evalue" : "");
-my $cmd = "./tomtom -oc . -verbosity 1 -min-overlap 5 $filter -dist $dist $ethresh -thresh $thresh -no-ssc $query $targets 1>> $other 2>> $err";
+my $ethresh = ($ttype eq 'evalue' ? "-evalue" : ""); # evalue thresholding
+my $scoring = ($complete_scores ? '' : '-incomplete-scores'); # scoring mode, either complete or incomplete
+my $cmd = "./tomtom -oc . -verbosity 1 -min-overlap 5 $filter -dist $dist $ethresh -thresh $thresh $scoring -no-ssc $query $targets 1>> $other 2>> $err";
 if ($is_niced) {
   $cmd = "nice -n +19 " . $cmd;
 }
