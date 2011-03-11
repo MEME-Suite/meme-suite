@@ -2060,6 +2060,7 @@ void calc_shifted_scores_pvalues_per_query(
     int score = rint(my_match->pvalue - motif_query->length * offset * scale);
     len = get_motif_length(my_match->target);
     my_match->pvalue = get_matrix_cell(length_lookup[len], score, pv_of_max_algn_matrix);
+    my_match->evalue = my_match->pvalue * num_motifs_database / 2.0;
 
     /*
     printf(
@@ -2845,15 +2846,15 @@ int main(int argc, char *argv[]) {
       }
 
       double motif_pvalue = 0.0;;
+      double motif_evalue = 0.0;;
       if (complete_scores) {
         motif_pvalue = -optimal_pvalue;	// UK: this is in fact the best shifted score
       }
       else {
+        // Calculates p-values and e-values of unshfited scores.
         motif_pvalue = EV(optimal_pvalue, total_configurations * 2);
+        motif_evalue = motif_pvalue * target_count / 2.0;
       }
-
-      // Compute E-value.
-      double motif_evalue = motif_pvalue * target_count / 2.0;
 
       /* Offset_by_length */
       int offset_by_length = optimal_offset - query_motif->length;
@@ -2878,7 +2879,7 @@ int main(int argc, char *argv[]) {
     } // Scores computed for all targets.
 
     if (complete_scores) {
-      // UK: calculates the p-values of the shifted scores
+      // Calculates the p-values and e-values of the shifted scores
       calc_shifted_scores_pvalues_per_query(
         query_motif,
         target_lengths, 
