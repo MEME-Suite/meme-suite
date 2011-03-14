@@ -32,7 +32,11 @@
       For a given pair of motifs, the program considers all offsets,
       while requiring a minimum number of overlapping positions. For a
       given offset, each overlapping position is scored using one of
-      seven column similarity functions defined below. In order to
+      seven column similarity functions defined below. 
+      Columns in the query motif that don't overlap the target motif
+      are assigned a score equal to the median score of the set of 
+      random matches to that column.
+      In order to
       compute the scores, <code>Tomtom</code> needs to know the
       frequencies of the letters of the sequence alphabet in the
       database being searched (the "background" letter
@@ -138,6 +142,11 @@
       This option may be repeated multple times. If both this option and
       the related <code>-m</code> is unused then all motifs in the query
       file will be used.
+      </li>
+
+      <li>
+      <code>-incomplete-scores</code> - 
+      Compute scores using only aligned columns.
       </li>
 
       <li>
