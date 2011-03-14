@@ -41,9 +41,11 @@
                   </li>
                   <li>
                     <code>TOMTOM</code> -- <br />
-                    TOMTOM incorporates a new complete scoring mode which aims to
-                    provide better matches by taking unaligned parts of the motifs 
-                    into account.
+                    The default TOMTOM scoring algorithm now considers all columns in the
+                    query motif, not just the aligned columns. This reduces the
+                    number of spurious alignments including uninformative columns.
+                    The older scoring system is available via the
+                    <code>-incomplete-scores</code> option.
                   </li>
                   </ul>
               </li>
@@ -68,6 +70,16 @@
                     on occasion been doing.
                     </li>
                   </ul>
+                  </li>
+                  <li>
+                    FIMO
+                    <ul>
+                    <li>
+                    The <code>--norc</code> option was being ignored.
+                    This has been fixed.
+                    </li>
+                    </ul>
+                  </li>
                 </ul>
               </li>
               <li><b>Known issues</b>
