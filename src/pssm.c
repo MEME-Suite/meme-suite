@@ -1315,7 +1315,7 @@ double pssm_best_match_score(
   PSSM_T* pssm
 )
 {
-  double score, position_score, best_score;
+  double score = 0.0L, position_score, best_score;
   int motif_offset, motif_length, alphabet_index, alphabet_size;
   // get the motif length
   motif_length = get_pssm_w(pssm);
