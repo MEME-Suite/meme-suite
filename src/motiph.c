@@ -10,6 +10,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 #include "alignment.h"
 #include "alphabet.h"
 #include "cisml.h"
@@ -102,7 +103,7 @@ int main(int argc, char *argv[]) {
   // Define command line options.
   // FIXME: Note that if you add or remove options you
   // must change n_options.
-  int n_options = 27;
+  int n_options = 28;
   cmdoption const motiph_options[] = {
     {"bg", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
@@ -127,6 +128,7 @@ int main(int argc, char *argv[]) {
     {"print-trimmed-tree", NO_VALUE},
     {"pseudocount", REQUIRED_VALUE},
     {"pur-pyr", REQUIRED_VALUE},
+    {"seed", REQUIRED_VALUE},
     {"text", NO_VALUE},
     {"transition-transversion", REQUIRED_VALUE},
     {"ustar", REQUIRED_VALUE},
@@ -173,6 +175,7 @@ int main(int argc, char *argv[]) {
   "     --pseudocount <float> (default=0.1)\n"
   "     --output-pthresh <float> (default 1e-4)\n"
   "     --output-qthresh <float> (default 1.0)\n"
+  "     --seed <long> (default from time())\n"
   "     --text (default false)\n"
   "     --verbosity [1|2|3|4] (default 2)\n"
   "\n";
@@ -182,6 +185,9 @@ int main(int argc, char *argv[]) {
   if (simple_setopt(argc, argv, n_options, motiph_options) != NO_ERROR) {
     die("Error processing command line options: option name too long.\n");
   }
+
+  // Default seed the random number generator.
+  long seed = time(0);
 
   while (TRUE) {
     int c = 0;
@@ -325,6 +331,9 @@ int main(int argc, char *argv[]) {
     else if (strcmp(option_name, "pur-pyr") == 0){
         purine_pyrimidine = atof(option_value);
     }
+    else if (strcmp(option_name, "seed") == 0){
+        seed = atol(option_value);
+    }
     else if (strcmp(option_name, "text") == 0){
       text_only = TRUE;
     }
@@ -338,6 +347,9 @@ int main(int argc, char *argv[]) {
       verbosity = atoi(option_value);
     }
   }
+
+  // Initialize random number generator
+  my_srand(seed);
 
   // Check that the qvalue options are consistent
   if (compute_qvalues == FALSE && output_qthresh_set == TRUE) {

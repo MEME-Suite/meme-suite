@@ -194,7 +194,7 @@ $test_results += test_program($update, $continue, "gomo",
 
 # Test motiph
 $test_results += &test_program($update, $continue, "motiph", 
-  "--bg 2.0 --pseudocount 0.01 --text "
+  "--seed 0 --bg 2.0 --pseudocount 0.01 --text "
     . " motiph/spiked.aln"
     . " motiph/yeast.tree"
     . " motiph/MCM1.meme.html",
@@ -202,7 +202,7 @@ $test_results += &test_program($update, $continue, "motiph",
 
 # Test motiph with --motif option
 $test_results += &test_program($update, $continue, "motiph", 
-  "--bg 2.0 --pseudocount 0.01 --text  "
+  "--seed 0 --bg 2.0 --pseudocount 0.01 --text  "
     . " --output-pthresh 1.0"
     . " --motif 2 --motif 3"
     . " motiph/spiked.aln"
