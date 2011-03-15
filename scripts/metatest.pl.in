@@ -235,6 +235,12 @@ foreach $score (
     "tomtom/tomtom.out." . $score);
 }
 
+# Test Tomtom using complete scoring
+$test_results += &test_program($update, $continue, "tomtom", 
+  " -seed 1 -dist ed -text "
+  . " common/crp0.meme.html tomtom/dpinteract.meme",
+  "tomtom/tomtom.complete.txt");
+
 # qvalue test is failing on some platforms. Issue with platfrom variation
 # in random number generators? FIXME
 $test_results += &test_program($update, $continue, "qvalue",
