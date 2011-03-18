@@ -18,6 +18,8 @@ AUTOMAKE_OPTIONS = no-dependencies
 
 EXAMPLES = \
   glam2.html \
+  glam2.txt \
+  glam2.meme \
   logo1.png \
   logo_ssc1.png \
   logo2.png \
@@ -35,7 +37,9 @@ EXAMPLES = \
   logo8.png \
   logo_ssc8.png \
   logo9.png \
-  logo_ssc9.png 
+  logo_ssc9.png \
+  logo10.png \
+  logo_ssc10.png 
 
 if WEBSITE
 exdir = $(WEBDIR)/doc/examples/glam2_example_output_files

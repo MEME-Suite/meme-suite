@@ -21,7 +21,7 @@
       <code>miao</code> 
       (<b>m</b>otifs <b>i</b>n <b>a</b>ny <b>o</b>rder) 
       Searches a sequence database for clusters of known motifs.
-      As in <code><a href="beadstring.xml">beadstring</a></code> 
+      As in <code><a href="beadstring.html">beadstring</a></code> 
       motifs are represented using a hidden Markov model,
       but <code>miao</code> uses the complete or star topologies.
       This allows the motifs to appear in any order.

@@ -111,6 +111,7 @@ COMMON_BUILT_DOC = \
 # Files Included in distribution and installed.
 COMMON_DOC = \
   alphabets.html \
+  ama-qvalues.html \
   authors.html \
   bfile-format.html \
   chen2meme.html \
@@ -119,6 +120,7 @@ COMMON_DOC = \
   clustalw-format.html \
   copyright.html \
   fasta-format.html \
+  fasta-subsample.html \
   glam2.css \
   glam2format_man.html \
   glam2mask_man.html \
@@ -152,6 +154,7 @@ COMMON_DOC = \
   meme-install.html \
   meme-suite-logo.js \
   meme-suite.css \
+  meme2meme.html \
   metameme.css \
   meta-meme.gif \
   mhmm-output.html \
@@ -160,6 +163,7 @@ COMMON_DOC = \
   priority2meme.html \
   purge.html \
   release-notes.html \
+  rna2meme.html \
   scpd2meme.html \
   scripting.html \
   sdsc.gif \

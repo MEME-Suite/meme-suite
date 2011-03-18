@@ -33,8 +33,10 @@
     <p>We process your sequences through a series of steps to help you identify motifs in your DNA sequences.</p>
     <p>For more detail, see this <a href="<!-- TMPL_VAR NAME=SITE_URL -->/doc/meme-chip-tutorial.html">Tutorial</a>.
     You may find it helpful to open it in another window while examining your results.</p>
-    <!-- TMPL_IF NAME=refresh --><p>This page will automatically refresh every <!-- TMPL_VAR NAME=refresh --> seconds.</p><!-- /TMPL_IF -->
-
+    <!-- TMPL_IF NAME=refresh --><p>This page will automatically refresh every 
+    <!-- TMPL_VAR NAME=refresh --> seconds.</p><!-- /TMPL_IF -->
+    <!-- TMPL_IF NAME=tar --><p>These results are archived in a tar.gz file 
+    avaliable <a href="<!-- TMPL_VAR NAME=tar -->">here</a>.</p><!-- /TMPL_IF -->
     <!-- TMPL_IF NAME=desc -->
     <h2>Description</h2>
     <div style="padding-left:20px;">

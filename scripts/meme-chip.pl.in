@@ -35,6 +35,7 @@ meme-chip [options] <sequences>
   -desc             <text>  : description of the job
   -fdesc            <file>  : file containing plain text description of the job
   -noecho                   : don't echo the commands run
+  -tar                      : create a tar.gz file of the outputs
   -help                     : display this help message
 
  MEME Specific Options:
@@ -76,6 +77,7 @@ my $sequences;
 # General Options
 my $help = 0; # FALSE
 my $echo = 1; # TRUE
+my $tar = 0; # FALSE
 my $appverbosity = 1; #all the applications write to stderr currently so had to disable this
 my $clobber = 1; # TRUE
 my $outdir = 'memechip_out';
@@ -99,6 +101,7 @@ my $meme_palindromes = 0; # FALSE
 
 # Derived Globals
 my $outfile;
+my $tarfile;
 my $stderr_txt;
 my $stdout_txt;
 my @tomtom_dbnames = ();
@@ -124,6 +127,7 @@ eval {
   $options_success = GetOptions(
     'help|?'          => \$help,
     'noecho'          => sub {$echo = 0},
+    'tar'             => \$tar,
     'o=s'             => sub {$clobber = 0; shift; $outdir = shift},
     'oc=s'            => \$outdir,
     'desc=s'          => \$desc,
@@ -252,6 +256,7 @@ eval {
   }
   # calculate some file names
   $outfile = catfile($outdir, 'index.html');
+  $tarfile = catfile($outdir, 'meme-chip.tar.gz');
   $stdout_txt = catfile($outdir,'stdout.txt');
   $stderr_txt = catfile($outdir, 'stderr.txt');
 };
@@ -264,7 +269,12 @@ if ($@) {
 $logger->debug("Running main") if $logger;
 eval {
   &main();
-  &write_html("", 0);
+  &write_html("", 0); # html to go in tar
+  if ($tar) {
+    &tar_output();
+    my $tarname = fileparse($tarfile);
+    &write_html("", 0, undef, $tarname); # index which links to tar
+  }
 };
 # If errors occured then write out the html meantioning the errors, log and die
 if ($@) {
@@ -285,7 +295,7 @@ if ($@) {
 ################################################################################
 sub write_html {
   my $fh;
-  my ($status_text, $refresh, $error_msg) = @_;
+  my ($status_text, $refresh, $error_msg, $tar) = @_;
   # give defaults for unsupplied parameters
   $refresh = 60 unless defined($refresh);
   $status_text = "Running" unless defined($status_text);
@@ -293,15 +303,55 @@ sub write_html {
   sysopen($fh, $outfile, O_CREAT | O_WRONLY | O_TRUNC) or die("Failed to open \"$outfile\".");
   # create the template
   my $template = HTML::Template->new(filename => $template_file);
-  my $data = {status => $status_text, desc => \@desc_para, error => $error_msg, refresh => $refresh, 
-      groups => $report_groups, commands => \@report_commands, 
-      command_rows => scalar(@report_commands) * 2, site_url => $site_url};
+  my $data = {status => $status_text, desc => \@desc_para, error => $error_msg, 
+      refresh => $refresh, groups => $report_groups, commands => \@report_commands, 
+      command_rows => scalar(@report_commands) * 2, site_url => $site_url, tar => $tar};
 
   $template->param(%{$data});
   # write the template to file
   print $fh $template->output();
   # close the file
   close($fh) or die("Failed to close \"$outfile\".");
+}
+
+################################################################################
+#
+#       tar_output
+#       
+#       tars the output directory
+#
+################################################################################
+sub tar_output {
+  my $seqs = fileparse($sequences);
+  my @outfiles = ($seqs, 'seqs-centered', 'seqs-shuffled', 'seqs-sampled', 
+      'seqs-discarded', 'seqs-centered_w_bg', 'index.html');
+  my @outdirs = ('meme_out', 'meme_tomtom_out', 'meme_mast_out', 
+      'meme_ama_out', 'dreme_out', 'dreme_tomtom_out', 'dreme_mast_out', 
+      'dreme_ama_out', 'ame_out');
+  foreach my $dir (@outdirs) {
+    push(@outfiles, $dir, $dir . '_stderr.txt');
+  }
+  # check all the files exist (otherwise tar will fail)
+  my $i;
+  for ($i = 0; $i < scalar(@outfiles); $i++) {
+    unless (-e catfile($outdir, $outfiles[$i])) {
+      # delete the missing file
+      splice @outfiles, $i, 1;
+      $i--;
+    }
+  }
+  # run tar
+  system('tar', '-czf', $tarfile, '-C', $outdir, @outfiles);
+  my $errmsg = '';
+  if ($? == -1) {
+    $errmsg = "Failed to execute tar: $!";
+  } elsif ($? & 127) {
+    $errmsg = sprintf("tar died with signal %d, %s coredump.",
+        ($? & 127), ($? & 128) ? 'with' : 'without');
+  } elsif ($? != 0) {
+    $errmsg = sprintf("tar exited with value %d indicating failure.", $? >> 8);
+  }
+  die($errmsg) if $errmsg;
 }
 
 ################################################################################

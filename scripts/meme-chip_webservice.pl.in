@@ -121,7 +121,7 @@ symlink($db_dir, "db");
 
 my $exe = catfile($bin_dir, 'meme-chip');
 # prepare meme-chip arguments
-my @args = ('-noecho', '-oc', '.', '-meme-time', $MAXTIME);
+my @args = ('-noecho', '-tar', '-oc', '.', '-meme-time', $MAXTIME);
 push(@args, '-fdesc', 'description') if (-e 'description');
 push(@args, '-bfile', $bfile) if $bfile;
 foreach my $db (@motif_dbs) {
