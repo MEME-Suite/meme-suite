@@ -530,7 +530,7 @@ foreach $_ (@lines) {
   my $message;
 
   # protein
-  if (uc $is_protein eq "YES") {
+  if (uc $is_protein eq "1") {
     my $outfile = "$db_root.aa";
     ($error_status, $message) = update_file($protein_url, $outfile, "p", $check_only);
     if ($error_status) {
@@ -541,7 +541,7 @@ foreach $_ (@lines) {
   }
 
   # nucleotide
-  if (uc $is_nucleotide eq "YES") {
+  if (uc $is_nucleotide eq "1") {
     my $outfile = "$db_root.na";
     # upstream sequence database?
     if ($db_root =~ /^\s*(\S+)_upstream\s*$/) {		
