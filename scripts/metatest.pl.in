@@ -236,10 +236,21 @@ foreach $score (
 }
 
 # Test Tomtom using complete scoring
-$test_results += &test_program($update, $continue, "tomtom", 
-  " -seed 1 -dist ed -text "
-  . " common/crp0.meme.html tomtom/dpinteract.meme",
-  "tomtom/tomtom.complete.txt");
+# (7 distance measures)
+foreach $score (
+    "allr",
+    "ed",
+    "kullback",
+    "pearson", 
+    "sandelin",
+    "blic1",
+    "blic5"
+    ) {
+  $test_results += &test_program($update, $continue, "tomtom", 
+    " -seed 1 -dist " . $score . " -text "
+    . " common/sample.meme common/sample.meme",
+    "tomtom/tomtom.complete.out." . $score);
+}
 
 # qvalue test is failing on some platforms. Issue with platfrom variation
 # in random number generators? FIXME
