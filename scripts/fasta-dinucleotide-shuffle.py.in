@@ -147,6 +147,7 @@ def main():
 	#
 	file_name = None
 	seed = 1
+	copies = 1
 
 	#
 	# get command line arguments
@@ -156,9 +157,10 @@ def main():
 
         -f <filename>   file name (required)
         -t <tag>        added to shuffled sequence names
-        -s <seed>		random seed; default: %d
+        -s <seed>	random seed; default: %d
+	-c <n>		make <n> shuffled copies of each sequence; default: %d
         -h              print this usage message
-	""" % (sys.argv[0], seed)
+	""" % (sys.argv[0], seed, copies)
 
         # no arguments: print usage
 	if len(sys.argv) == 1:
@@ -181,6 +183,10 @@ def main():
                 elif (arg == "-s"):
                         i += 1
                         try: seed = string.atoi(sys.argv[i])
+                        except: print >> sys.stderr, usage; sys.exit(1)
+                elif (arg == "-c"):
+                        i += 1
+                        try: copies = string.atoi(sys.argv[i])
                         except: print >> sys.stderr, usage; sys.exit(1)
                 elif (arg == "-h"):
                         print >> sys.stderr, usage; sys.exit(1)
@@ -205,8 +211,13 @@ def main():
 
 		#print >> sys.stderr, ">%s" % name
 
-		shuffledSeq = dinuclShuffle(str)
+		for i in range(copies):
 
-		print >> sys.stdout, ">%s\n%s" % (name+tag, shuffledSeq)
+			shuffledSeq = dinuclShuffle(str)
+
+			if (copies == 1):
+				print >> sys.stdout, ">%s\n%s" % (name+tag, shuffledSeq)
+			else:
+				print >> sys.stdout, ">%s_%d\n%s" % (name+tag, i, shuffledSeq)
 	
 if __name__ == '__main__': main()
