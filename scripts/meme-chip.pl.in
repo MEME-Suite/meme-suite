@@ -766,7 +766,7 @@ sub run_job {
   # get rid of clutter
   unlink $stderr if ($stderr && -e $stderr && -s $stderr == 0);
 
-  $logger->debug("FINISH");
+  $logger->debug("FINISH") if ($logger);
   return {command => $commandline};
 }
 
