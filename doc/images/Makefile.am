@@ -5,6 +5,7 @@ AUTOMAKE_OPTIONS = no-dependencies
 
 MEME_IMAGES = \
   cbrc_logo.png \
+  dreme_logo.png \
   fimo_logo.png \
   glam2_logo.png \
   glam2scan_logo.png \
