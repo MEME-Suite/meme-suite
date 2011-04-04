@@ -425,6 +425,9 @@ sub intern_to_iupac {
   my @iupac = ($bg{dna} ? @dna_iupac : @protein_iupac);
   my %bits = ($bg{dna} ? %dna_bits : %protein_bits);
   my $alpha_ic = ($bg{dna} ? $dna_ic : $protein_ic);
+  # for protein allowing ambiguous characters tends to result
+  # in a IUPAC motif of all Xs which is not very informative.
+  my $disable_ambiguous = not $bg{dna};
 
   
   #calculate iupac code ic's assuming same sites and background as motif
@@ -435,6 +438,7 @@ sub intern_to_iupac {
     my $ic = $alpha_ic;
     my %probs;
     my %fractions;
+    next if $disable_ambiguous and &bits_set($set) > 1;
     for (my $r = 0; $r < scalar(@residues); $r++) {
       my $residue = $residues[$r];
       my $p = (($set & 1<<$r ? $counts : 0) + $bg{$residue} * $pseudo) / ($sites + $pseudo);

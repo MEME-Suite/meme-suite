@@ -490,18 +490,30 @@ sub parse_meme_text {
       while ($line = <$fp>) {
         if ($line =~ m/Background letter frequencies \(from(\s+[^\)]*)?/) {
           my $source = $1;
+          my $alphindex = 0;
+          my @freqs = ();
           $source =~ s/^\s*//; #trim left
           # read the background frequencies
-          do {
+          while ($alphindex < scalar(@alphabet)) {
             $line = <$fp>;
-          } while (defined($line) && $line =~ m/^\s*$/);# skip empty lines
-          die("Expected background frequencies on line following landmark \"Background letter frequencies (\" but got EOF.") unless defined($line);
-          my @freqs = split(/\s+/, $line);
-          for (my $i = 0; $i < scalar(@alphabet); $i++) {
-            die("Failed parsing background from \"$line\" in \"$file\", letter " . uc($freqs[$i*2]). " doesn't match expected " . $alphabet[$i] . ".\n") 
-              if (uc($freqs[$i*2]) ne $alphabet[$i]);
-            my $freq = parse_double($freqs[$i*2 + 1]);
-            $bg{$alphabet[$i]} = $freq;
+            die("Encountered EOF while reading background frequencies.") 
+              unless defined $line;
+            chomp($line); # remove EOL
+            $line =~ s/^\s*//; # trim left
+            $line =~ s/\s*$//; # trim right
+            my @line_freqs = split(/\s+/, $line);
+            push(@freqs, @line_freqs);
+            while(scalar(@freqs) > 2 and $alphindex < scalar(@alphabet)) {
+              my $letter = uc(shift(@freqs));
+              if ($letter ne $alphabet[$alphindex]) {
+                die("Failed parsing background from \"$line\" in \"$file\", " .
+                    "letter \"" . $letter. "\" doesn't match expected " . 
+                    $alphabet[$alphindex] . ".\n");
+              }
+              my $freq = parse_double(shift(@freqs));
+              $bg{$alphabet[$alphindex]} = $freq;
+              $alphindex++;
+            }
           }
           $bg{source} = $source;
           $bg{dna} = $is_dna;
