@@ -51,7 +51,8 @@ EXAMPLES = \
   sample-protein-motif.mast-io
 
 EXAMPLES_TAR = \
-  memechip_example_output_files.tgz
+  memechip_example_output_files.tgz \
+  spamo_example_output_files.tgz
 
 if WEBSITE
 exdir = $(WEBDIR)/examples
@@ -65,6 +66,7 @@ ex_DATA = $(EXAMPLES)
 
 install-data-hook:
 	tar xzvf memechip_example_output_files.tgz -C $(other_exdir)
+	tar xzvf spamo_example_output_files.tgz -C $(other_exdir)
 
 # If .svnignore file doesn't exist
 # create an empty one
