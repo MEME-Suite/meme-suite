@@ -1700,7 +1700,7 @@ void start_ele_database(PARSER_STATE_T *ps, const xmlChar **attrs) {
   MULTI_T multi_type = {.count = 2, .options = opts_type, .outputs = outs_type, .target = &(db->is_dna)};
 
   char *names[8] = {"id", "last_mod_date", "name", "num", "residue_count", "seq_count", "source", "type"};
-  int (*parsers[8])(char*, void*) = {ld_str, ld_str, ld_str, ld_int, ld_int, ld_int, ld_str, ld_multi};
+  int (*parsers[8])(char*, void*) = {ld_str, ld_str, ld_str, ld_int, ld_long, ld_int, ld_str, ld_multi};
   void *data[8] = {&(db->id), &(db->last_mod_date), &(db->name), &(db->num), &(db->residue_count), &(db->seq_count), &(db->source), &multi_type};
   BOOLEAN_T required[8] = {TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE};
   parse_attributes(ps, "database", attrs, 8, names, parsers, data, required);
