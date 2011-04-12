@@ -313,6 +313,8 @@ void read_many_fastas
   }
 }
 
+
+
 /****************************************************************************
  * Print a single sequence in FASTA format.
  ****************************************************************************/
@@ -368,6 +370,36 @@ SEQ_T* read_sequence_from_file(char* filename) {
   }
 
   return seq;
+}
+
+/****************************************************************************
+ *  Create a zero order background from the sequences in a FASTA file.
+ *  Note that the alphabet must be set in alphabet.h.
+ ****************************************************************************/
+ARRAY_T* calc_bg_from_file(char* filename, BOOLEAN_T allow_stdin)
+{
+    SEQ_T *seq;
+    BGCALC_T *calc;
+    FILE *fasta_fp;
+    int status;
+
+    status = open_file(filename, "r", allow_stdin, "FASTA sequences", 
+        "sequences", &fasta_fp);
+    if (!status) exit(EXIT_FAILURE);
+
+    seq = NULL;
+    calc = NULL;
+    while (read_one_fasta_segment(fasta_fp, MAX_SEQ, &seq)) {
+      calculate_background(seq, &calc);
+      if (!is_complete(seq)) {
+        shift_sequence(get_seq_length(seq), seq);
+      } else {
+        free_seq(seq);
+        seq = NULL;
+      }
+    }
+    fclose(fasta_fp);
+    return calculate_background(NULL, &calc);
 }
 
 #ifdef MAIN

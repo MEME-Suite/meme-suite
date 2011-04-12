@@ -2406,7 +2406,7 @@ void CL_load_motifs(LP_PARAMS_T* params, char* mode, char *filename, float pseud
   int            num_motifs;
   BOOLEAN_T      has_reverse_strand;
   ARRAYLST_T    *motifs;
-  ARRAY_T*       background;
+  ARRAY_T*       background = NULL;
 
 
   motifs = arraylst_create();

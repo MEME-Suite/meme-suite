@@ -1826,6 +1826,8 @@ extern int main (int argc, char *argv[])
     }
 #endif
 
+    background = NULL;
+
     read_meme_file(mo_source,
        bfile, // bg file name
        0, //pseudocounts

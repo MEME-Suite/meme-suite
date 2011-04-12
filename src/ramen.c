@@ -364,6 +364,9 @@ void ramen_load_motifs() {
 	int i;
 	int j;
 
+
+    memset(&motifs, 0, sizeof(ramen_motifs_t));
+    motifs.bg_freqs = NULL;
 	read_meme_file2(
 			args.motif_filename,
 			args.bg_filename,

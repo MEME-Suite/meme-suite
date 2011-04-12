@@ -66,6 +66,7 @@ void generate_ceq_logos(char *meme_path, char *output_dir) {
   strncpy(path+dir_len, LOGO_PREFIX, path_len - dir_len);
 
   // Read all motifs into an array.
+  background = NULL;
   read_meme_file2(meme_path,
 		 NULL, // bg file name
 		 DEFAULT_PSEUDOCOUNTS,

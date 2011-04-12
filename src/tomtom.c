@@ -2403,8 +2403,7 @@ int main(int argc, char *argv[]) {
 
   // General variables for reading the meme file
   BOOLEAN_T has_reverse_strand_query = FALSE;
-  STRING_LIST_T* motif_occurrences = NULL;
-  ARRAY_T* bg_freqs_query;
+  ARRAY_T* bg_freqs_query = NULL;
 
   //load all the query motifs
   ARRAYLST_T *query_motifs = arraylst_create();
@@ -2471,7 +2470,7 @@ int main(int argc, char *argv[]) {
       background = NULL;
       has_reverse_strand = FALSE;
       printed_warning = FALSE;
-
+      
       read_meme_file2(
           db->source,
           bg_file, // background freq. filename

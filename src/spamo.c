@@ -11,6 +11,7 @@
 #include <unistd.h>
 
 #include "matrix.h" // includes array.h with special defines set so must be first
+#include "alphabet.h"
 #include "array-list.h"
 #include "config.h"
 #include "dir.h"
@@ -75,7 +76,7 @@ typedef struct SPAMO_OPTIONS {
   BOOLEAN_T load_cismls;
   // pseudocount added to motifs loaded
   double pseudocount;
-  // motif background for distributing pseudocounts
+  // motif background for distributing pseudocounts and creating pssms
   char *bg_filename;
   // maximum distance from primary motif to secondary motif and minimum 
   // distance to edge for primary motif.
@@ -163,6 +164,8 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "    -margin <size>   edge margin excluded for primary motif matches and\n"
     "                     the maximum distance from the primary motif to the\n"
     "                     secondary motif; default: 150\n"
+    "    -minscore <valu> the minimum score to accept as a motif match;\n"
+    "                     default: 7\n"
     "    -bin <size>      size of bins used for output; default: 1\n"
     "    -range <size>    the range from the primary to include in significance\n"
     "                     tests; default: 20\n"
@@ -181,7 +184,8 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "    -pseudo <count>  pseudocount added to loaded motifs;\n"
     "                     default: 0.1\n"
     "    -bgfile <file>   file containing background frequency information\n"
-    "                     used in applying pseudocounts\n"
+    "                     used to apply pseudocounts to motifs and create the\n"
+    "                     scoring matricies; default: calculate from sequences\n"
     "    -trim <bits>     trim the edges of motifs based on the information\n"
     "                     content; positions on the edges with information\n"
     "                     content less than bits will not be used in\n"
@@ -230,6 +234,7 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
 #define PSEUDOCOUNT 505
 #define BACKGROUND 506
 #define DEV_PEAKS 507
+#define MINSCORE 508
 
 /**************************************************************************
  * Checks the consistency of arguments and loads them into the options 
@@ -249,6 +254,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     {"dumpseqs", no_argument, NULL, 'd'},
     {"numgen", required_argument, NULL, 'n'},
     {"margin", required_argument, NULL, 'm'},
+    {"minscore", required_argument, NULL, MINSCORE},
     {"bin", required_argument, NULL, 'b'},
     {"range", required_argument, NULL, 'r'},
     {"shared", required_argument, NULL, 's'},     //sequence similarity threshold
@@ -395,7 +401,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
           usage(options, "Verbosity must be between 1 and 5 inclusive. Got \"%s\".", optarg);
         }
         break;
-      case DEV_PEAKS:
+      case DEV_PEAKS:     //-zpeaks
         options->output_peak_sets = TRUE;
         break;
       case '?':           //unrecognised or ambiguous argument
@@ -451,6 +457,29 @@ static void create_spamo_output_directory(SPAMO_OPTIONS_T *options) {
 }
 
 /**************************************************************************
+ * Create the output directory.
+ **************************************************************************/
+static ARRAY_T* load_or_calculate_background(SPAMO_OPTIONS_T *options) {
+  ARRAY_T *bg;
+  // SpaMo is DNA only
+  set_alphabet(verbosity, "ACGT");
+  //calculate the background from the sequences
+  if (options->bg_filename) {
+    bg = read_background_file(options->bg_filename);
+    DEBUG_FMT(NORMAL_VERBOSE, "Using supplied background: "
+        "A %.5f C %.5f G %.5f T %.5f\n", get_array_item(0, bg),
+        get_array_item(1, bg), get_array_item(2, bg), get_array_item(3, bg));
+  } else {
+    bg = calc_bg_from_file(options->sequences_file, FALSE);
+    DEBUG_FMT(NORMAL_VERBOSE, "Using calculated background: "
+        "A %.5f C %.5f G %.5f T %.5f\n", get_array_item(0, bg),
+        get_array_item(1, bg), get_array_item(2, bg), get_array_item(3, bg));
+  }
+  return bg;
+}
+
+
+/**************************************************************************
  * Loads the primary motif using the information specified in the options.
  **************************************************************************/
 static void load_primary_motif(SPAMO_OPTIONS_T *options, MOTIF_DB_T **primary_db, MOTIF_T **primary_motif, ARRAY_T **background) {
@@ -471,7 +500,7 @@ static void load_primary_motif(SPAMO_OPTIONS_T *options, MOTIF_DB_T **primary_db
       motifs,
       NULL, //motif occurrances (not used)
       &has_reverse_strand,
-      background
+      background //input
   );
   
   (*primary_db)->loaded = arraylst_size(motifs);
@@ -534,7 +563,8 @@ static void calculate_trimmed_filtered_sequences(
   RBNODE_T *node, *node2, *next;
   SEQUENCE_T *sequence, *sequence2;
   SEQ_T **all_sequences, *current;
-  int count, i, trim_len, match, match2, similarity, max_similarity, name_len, tooshort_count, nomatch_count, duplicate_count;
+  int count, i, trim_len, match, match2, similarity, max_similarity, name_len, 
+      tooshort_count, nomatch_count, duplicate_count;
   char *seq_dest, *p1, *p2, *name;
   FILE *fasta_fp;
   BOOLEAN_T created;
@@ -547,7 +577,8 @@ static void calculate_trimmed_filtered_sequences(
 
   DEBUG_MSG(NORMAL_VERBOSE, "Loading All Sequences\n");
   // read the entire fasta file into memory...
-  if (!open_file(options->sequences_file, "r", FALSE, "FASTA sequences", "sequences", &fasta_fp)) exit(EXIT_FAILURE);
+  if (!open_file(options->sequences_file, "r", FALSE, "FASTA sequences", 
+        "sequences", &fasta_fp)) exit(EXIT_FAILURE);
   read_many_fastas(fasta_fp, MAX_SEQ, &count, &all_sequences);
   fclose(fasta_fp);
   DEBUG_FMT(NORMAL_VERBOSE, "Loaded %d Sequences\n", count);
@@ -586,9 +617,11 @@ static void calculate_trimmed_filtered_sequences(
   DEBUG_MSG(NORMAL_VERBOSE, "Determining Best Primary Matches\n");
   // if the primary has already been scanned then use the CISML input, otherwise we scan it ourselves
   if (options->load_cismls) {
-    load_spamo_primary(options->margin, options->score_threshold, background, primary_motif, seqs, options->primary_cisml);
+    load_spamo_primary(options->margin, options->score_threshold, background, 
+        primary_motif, seqs, options->primary_cisml);
   } else {
-    scan_spamo_primary(options->margin, options->score_threshold, background, primary_motif, seqs);
+    scan_spamo_primary(options->margin, options->score_threshold, background, 
+        primary_motif, seqs);
   }
   DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Sequences Without Primary Matches\n");
   //remove sequences that don't have a match
@@ -705,7 +738,9 @@ static inline void clump_warning(int *current, int type, char *msg, char *file, 
 #define NO_WARNING 0
 #define DUPLICATE_WARNING 1
 #define MARGIN_WARNING 2
-static void load_secondary_motifs(SPAMO_OPTIONS_T *options, ARRAYLST_T **secondary_dbs, RBTREE_T **secondary_motifs, ARRAY_T **secondary_background) {
+static void load_secondary_motifs(SPAMO_OPTIONS_T *options, 
+    ARRAYLST_T **secondary_dbs, RBTREE_T **secondary_motifs, 
+    ARRAY_T **background) {
   BOOLEAN_T has_reverse_strand, check_primary, keep, created;
   RBNODE_T *node;
   int i, j, k, warn_type; 
@@ -721,11 +756,11 @@ static void load_secondary_motifs(SPAMO_OPTIONS_T *options, ARRAYLST_T **seconda
   motif_list = arraylst_create();
   *secondary_dbs = arraylst_create_sized(arraylst_size(options->secondary_files));
   *secondary_motifs = rbtree_create(secondary_key_compare, secondary_key_copy, free, NULL, destroy_secondary_motif);
-  *secondary_background = NULL;
+  *background = NULL;
   for (i = 0; i < arraylst_size(options->secondary_files); ++i) {//loop over the motif db files
     //deallocate memory for any existing background
-    if (*secondary_background) {
-      free_array(*secondary_background);
+    if (*background) {
+      free_array(*background);
     }
     //reset the warning type for the warning clumping
     warn_type = NO_WARNING;
@@ -748,7 +783,7 @@ static void load_secondary_motifs(SPAMO_OPTIONS_T *options, ARRAYLST_T **seconda
         motif_list,
         NULL, //motif occurrances (not used)
         &has_reverse_strand,
-        secondary_background
+        background
     );
     //update the number of loaded motifs
     db->loaded = arraylst_size(motif_list);
@@ -829,7 +864,7 @@ static void load_secondary_matches(
   MOTIF_T *primary_motif, 
   ARRAYLST_T *secondary_dbs,
   RBTREE_T *secondary_motifs, 
-  ARRAY_T *secondary_background
+  ARRAY_T *background
 ) {
   RBNODE_T *node;
   MOTIF_DB_T *db;
@@ -849,7 +884,7 @@ static void load_secondary_matches(
       load_spamo_secondary(db->cisml, options->margin, 
           options->score_threshold, options->bin, options->pvalue_cutoff, 
           test_max, total_tests, options->dump_seqs, options->outdir,
-          sequences, primary_motif, secondary_motifs, secondary_background, db->id);
+          sequences, primary_motif, secondary_motifs, background, db->id);
     }
     //check everything loaded
     for (node = rbtree_first(secondary_motifs), count = 0; node != NULL; node = rbtree_next(node), count++) {
@@ -871,7 +906,7 @@ static void load_secondary_matches(
       smotif = (SECONDARY_MOTIF_T*)rbtree_value(node);
       if (!(smotif->loaded)) {
         //scan
-        scan_spamo_secondary(options->margin, options->score_threshold, secondary_background,
+        scan_spamo_secondary(options->margin, options->score_threshold, background,
             smotif->motif, sequences, matches, hits, hits_size);
         //process
         process_matches(options->margin, options->bin, options->pvalue_cutoff, 
@@ -1248,10 +1283,9 @@ int main(int argc, char **argv) {
   RBTREE_T *sequences;
   MOTIF_DB_T *primary_db;
   MOTIF_T *primary_motif;
-  ARRAY_T *primary_background;
+  ARRAY_T *background;
   ARRAYLST_T *secondary_dbs;
   RBTREE_T *secondary_motifs;
-  ARRAY_T *secondary_background;
   LINKLST_T *sorted_secondary_motifs;
   int bin_max;
   time_t start_time;
@@ -1266,13 +1300,15 @@ int main(int argc, char **argv) {
 
   create_spamo_output_directory(&options);
 
-  load_primary_motif(&options, &primary_db, &primary_motif, &primary_background);
+  background = load_or_calculate_background(&options);
 
-  calculate_trimmed_filtered_sequences(&options, primary_motif, primary_background, &trimmed_sequence_data, &sequence_db, &sequences);
+  load_primary_motif(&options, &primary_db, &primary_motif, &background);
 
-  load_secondary_motifs(&options, &secondary_dbs, &secondary_motifs, &secondary_background);
+  calculate_trimmed_filtered_sequences(&options, primary_motif, background, &trimmed_sequence_data, &sequence_db, &sequences);
 
-  load_secondary_matches(&options, sequences, primary_motif, secondary_dbs, secondary_motifs, secondary_background);
+  load_secondary_motifs(&options, &secondary_dbs, &secondary_motifs, &background);
+
+  load_secondary_matches(&options, sequences, primary_motif, secondary_dbs, secondary_motifs, background);
 
   sorted_secondary_motifs = sort_secondary_motifs(secondary_motifs);
 
@@ -1292,7 +1328,6 @@ int main(int argc, char **argv) {
   linklst_destroy_all(sorted_secondary_motifs, destroy_grouped_motif);
   //free secondary motifs
   rbtree_destroy(secondary_motifs);
-  free_array(secondary_background);
   arraylst_destroy(destroy_motif_db, secondary_dbs);
   //free sequences information (not including the actual trimmed sequences)
   rbtree_destroy(sequences);
@@ -1302,7 +1337,7 @@ int main(int argc, char **argv) {
   //free primary motif
   free_motif(primary_motif);
   free(primary_motif);
-  free_array(primary_background);
+  free_array(background);
   destroy_motif_db(primary_db);
 
   //create the html

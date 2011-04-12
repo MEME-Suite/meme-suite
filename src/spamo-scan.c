@@ -35,7 +35,7 @@ static inline int best_in_region(
   assert(regions != NULL);
   //get the alphabet
   //oh how detest having to use globals... see alphabet.h if this comment doesn't make any sense
-  alphabet = get_alphabet(FALSE);
+  alphabet = get_alphabet(TRUE);
   alphabet_size = get_alph_size(ALPH_SIZE);
   //initilize the best position: 0 means no match; +ve is match on 5` strand; -ve is match on 3` strand
   // to make this work an origin of 1 is used.

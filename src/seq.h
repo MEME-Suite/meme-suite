@@ -15,6 +15,9 @@
 // A sequence object.
 typedef struct seq SEQ_T;
 
+// A background calculation object.
+typedef struct bgcalc BGCALC_T;
+
 /****************************************************************************
  * Allocate one sequence object.
  ****************************************************************************/
@@ -143,6 +146,28 @@ void set_sequence_weights
  ****************************************************************************/
 ARRAY_T* get_sequence_freqs
   (SEQ_T* seq);
+
+/****************************************************************************
+ *  Return an array containing the frequencies in the sequences for each
+ *  character of the alphabet. Characters not in the alphabet are not
+ *  counted.
+ *
+ *  When seq is provided it returns null, otherwise it converts the accumulated 
+ *  result in bgcalc into a background.
+ *
+ *  Note that the alphabet must be set in alphabet.h as this function relies
+ *  on it to know what is a base and what is an ambiguous letter.
+ *
+ *  Pseudocode example:
+ *    BGCALC_T *bgcalc = NULL;
+ *    for each seq:
+ *      calculate_background(seq, &bgcalc);
+ *    ARRAY_T *bg = calculate_background(NULL, &bgcalc);
+ ****************************************************************************/
+ARRAY_T* calculate_background(
+  SEQ_T* seq,
+  BGCALC_T** bgcalc
+);
 
 /**********************************************************************
   shuffle_sequence()

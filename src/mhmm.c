@@ -663,7 +663,7 @@ int main(int argc, char *argv[])
   STRING_LIST_T* motif_occurrences = NULL; /* Strings describing occurrences of
                                               motifs */
   BOOLEAN_T has_reverse_strand = FALSE;    /* MEME file contained both strands */
-  ARRAY_T*  background;         /* Background probs for alphabet. */
+  ARRAY_T*  background = NULL;  /* Background probs for alphabet. */
   ORDER_T*  order_spacing;      /* Linear HMM order and spacing. */
   MATRIX_T* transp_freq = NULL; /* Matrix of inter-motif transitions freqs. */
   MATRIX_T* spacer_ave = NULL;  /* Matrix of average spacer lengths. */

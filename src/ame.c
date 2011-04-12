@@ -762,6 +762,9 @@ void rsc_load_motifs() {
 	int i;
 	int j;
 
+    // clear the motifs structure
+    memset(&motifs, 0, sizeof(rsc_motifs_t));
+    motifs.bg_freqs = NULL;
 	if (args.motif_format == MEME_FORMAT){
         for (i = 0; i < args.number_motif_files; i++) {
 			read_meme_file2(

@@ -183,13 +183,15 @@ int alphabet_index
   (const char   letter,    /* The letter we want to find an index for. */
    const char * alphabet)  /* Alphabet in which we're looking for an index. */ 
 {
-  static BOOLEAN_T first_time = TRUE; /* Is this the first call? */
+  static void * last_alphabet = NULL; /* Is this the first call? */
   static int alph_indices[27];        /* Inverse alphabet array. */
   int        return_value;
 
-  // The first time the function is called, compute an inverse array.
-  if (first_time) {
-    first_time = FALSE;
+  // The first time the function is called with this alphabet, 
+  // compute an inverse array. Assumes that the alphabet pointer 
+  // is sufficient to tell the difference between them.
+  if (last_alphabet != alphabet) {
+    last_alphabet = (void*)alphabet;
 
     // First fill the array with -1s.
     int i_alph;

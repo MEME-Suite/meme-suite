@@ -61,4 +61,11 @@ void print_fasta
 SEQ_T* read_sequence_from_file
 (char* filename);
 
+/****************************************************************************
+ *  Create a zero order background from the sequences in a FASTA file.
+ ****************************************************************************/
+ARRAY_T* calc_bg_from_file
+  (char* filename, 
+   BOOLEAN_T allow_stdin);
+
 #endif

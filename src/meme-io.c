@@ -493,6 +493,11 @@ static int read_background(
   const char *meme_filename, 
   ARRAY_T** background) 
 {
+  //See if we've got a background already
+  if (*background != NULL) {
+    // keep it
+    return 1;
+  }
   // Establish the background frequencies.
   if (bg_filename == NULL) {
     // Default is to use pre-calculated bg freq. from NR database.
@@ -2000,42 +2005,10 @@ BOOLEAN_T read_meme_xml_file(
   } else {
     *has_reverse_strand = FALSE;
   }
-
-  // Establish the background frequencies.
-  if (bg_filename == NULL) {
-    // Default is to use pre-calculated bg freq. from NR database.
-    if (verbosity >= HIGH_VERBOSE) {
-      fprintf(
-        stderr,
-        "Using background frequencies from NR sequence database.\n"
-      );
-    }
-    *background = allocate_array(get_alph_size(ALL_SIZE));
-    get_nrdb_frequencies(*background);
-  }
-  else {
-    if (strcmp(bg_filename, "motif-file") == 0) {
-      // If bg_filename matches "motif-file" read bg freq. from motif file.
-      if (verbosity >= NORMAL_VERBOSE) {
-        fprintf(
-          stderr,
-          "Using background frequencies from file %s.\n",
-          meme_filename
-        );
-      }
-      *background = read_bg_freqs_from_xml(xpath_ctxt);
-    }
-    else {
-      // Otherwise read bg freqs. from external bg file.
-      if (verbosity >= NORMAL_VERBOSE) {
-        fprintf(
-          stderr,
-          "Using background frequencies from file %s.\n",
-          bg_filename
-        );
-      }
-      *background = read_background_file(bg_filename);;
-    }
+  
+  // Read the background
+  if (!read_background(bg_filename, meme_filename, background)) {
+    *background = read_bg_freqs_from_xml(xpath_ctxt);
   }
 
   // Read the motifs
