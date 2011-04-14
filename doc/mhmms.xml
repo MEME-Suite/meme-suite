@@ -9,7 +9,7 @@
   <body>
     <div id="main">
       <script src="./meme-suite-logo.js" type="text/javascript">></script>
-      <h1>mhmms</h1>
+      <h1>mhmms -- not currently supported</h1>
       <p><b>Usage:</b> mhmms [options] &lt;<i>HMM file</i>&gt;
       &lt;<i>FASTA file</i>&gt;</p>
       <p><b>Description:</b></p>

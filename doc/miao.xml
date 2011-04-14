@@ -9,7 +9,7 @@
   <body>
     <div id="main">
       <script src="./meme-suite-logo.js" type="text/javascript">></script>
-      <h1>MIAO</h1>
+      <h1>MIAO -- not currently supported</h1>
       <p><b>Usage:</b> </p>
       <p>
       <code>miao [options] &lt;motifs&gt; &lt;database&gt;</code>
