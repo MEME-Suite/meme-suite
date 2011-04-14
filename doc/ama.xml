@@ -47,6 +47,14 @@
         If the input file contains more than one motif, the motifs
         will be processed consecutively.
       </p>
+      <p>
+      Full details are given in the supplement to the GOMO paper:
+      </p>
+      <p>
+      Fabian A. Buske, Mikael Bóden, Denis C. Bauer and Timothy L. Bailey, 
+      "Assigning roles to DNA regulatory motifs using comparative genomics",
+      <em>Bioinformatics</em>, 26(7):860-866, 2010.
+      </p>
 
       <p><b>Input:</b></p> 
       <ul> 
