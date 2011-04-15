@@ -21,7 +21,7 @@
       The name <code>FIMO</code> stands for "Find Individual Motif Occurences."  
       The program searches a sequence database for occurrences of known motifs,
       treating each motif independently.  
-      The program uses a dynamic programming algorithm to convert log-odds scores into p-values,
+      The program uses a dynamic programming algorithm to convert log-odds scores (in bits) into p-values,
       assuming a zero-order background model.
       The program reports all motif occurrences that have p-values smaller than 
       the output p-value threshold.  
