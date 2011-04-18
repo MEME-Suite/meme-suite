@@ -44,12 +44,25 @@
       span.C {font-size:20px; color:blue}
       span.G {font-size:20px; color:orange}
       span.T {font-size:20px; color:green}
-      .pt {padding: 0 10px}
+      table.targets td {padding: 0 10px;}
+      table.preview td {padding: 0 10px;}
+      table.preview tbody td {padding-bottom: 10px;}
       .ac {text-align: center;}
       .downloadTd {padding-left:20px;}
       div.logo_container {position:relative; width:99%; height:285px; padding:0px; margin:0px;}
       img.logo {position:absolute; z-index:2; max-width:100%;}
       tr.tspace th, tr.tspace td {padding-top: 20px;}
+      /* motif list link, first style */
+      a.ml1 {
+       background-color: #CCC; 
+      }
+      a.ml2 {
+        background-color: #EEE;
+      }
+      td.ml {
+        text-align:justify; 
+        line-height: 1.8em;
+      }
     </style>
   </xsl:template>
 
@@ -335,40 +348,40 @@
   </xsl:template>
 
   <xsl:template name="preview">
-    <xsl:variable name="nmatch" select="20"/>
+    <xsl:variable name="nmatch" select="10"/>
     <xsl:call-template name="header">
       <xsl:with-param name="title" select="'Query Motifs'"/>
       <xsl:with-param name="self" select="'query_motifs'"/>
       <xsl:with-param name="next" select="'target_dbs'"/>
     </xsl:call-template>
     <div class="box">
-      <table>
+      <table class="preview">
         <thead>
           <tr>
-            <td class="pt" style="min-width:5em;"><h4>Name&nbsp;<a href="#qm_name_doc" class="help"><div class="help"/></a></h4></td>
+            <td  style="min-width:5em;"><h4>Name&nbsp;<a href="#qm_name_doc" class="help"><div class="help"/></a></h4></td>
             <xsl:if test="/tomtom/queries/query_file/query/motif/@alt">
-              <td class="pt" style="min-width:8em;"><h4>Alt. Name&nbsp;<a href="#qm_alt_doc" class="help"><div class="help"/></a></h4></td>
+              <td  style="min-width:8em;"><h4>Alt. Name&nbsp;<a href="#qm_alt_doc" class="help"><div class="help"/></a></h4></td>
             </xsl:if>
             <xsl:if test="/tomtom/queries/query_file/query/motif/@url">
-              <td class="pt" style="min-width:8em;"><h4>Website&nbsp;<a href="#qm_website_doc" class="help"><div class="help"/></a></h4></td>
+              <td  style="min-width:8em;"><h4>Website&nbsp;<a href="#qm_website_doc" class="help"><div class="help"/></a></h4></td>
             </xsl:if>
-            <td class="pt" style="min-width:9em;"><h4>Preview&nbsp;<a href="#qm_preview_doc" class="help"><div class="help"/></a></h4></td>
-            <td class="pt" style="min-width:9em;"><h4>Matches&nbsp;<a href="#qm_matches_doc" class="help"><div class="help"/></a></h4></td>
-            <td class="pt" style="min-width:6em;"><h4>List&nbsp;<a href="#qm_list_doc" class="help"><div class="help"/></a></h4></td>
+            <td  style="min-width:9em;"><h4>Preview&nbsp;<a href="#qm_preview_doc" class="help"><div class="help"/></a></h4></td>
+            <td  style="min-width:9em;"><h4>Matches&nbsp;<a href="#qm_matches_doc" class="help"><div class="help"/></a></h4></td>
+            <td  style="min-width:6em;"><h4>List&nbsp;<a href="#qm_list_doc" class="help"><div class="help"/></a></h4></td>
           </tr>
         </thead>
         <tbody>
           <xsl:for-each select="/tomtom/queries/query_file/query">
             <xsl:variable name="query" select="motif"/>
             <tr>
-              <td class="pt"><a href="#query_{motif/@id}"><xsl:value-of select="motif/@name"/></a></td>
+              <td ><a href="#query_{motif/@id}"><xsl:value-of select="motif/@name"/></a></td>
               <xsl:if test="/tomtom/queries/query_file/query/motif/@alt">
-                <td class="pt"><a href="#query_{motif/@id}"><xsl:value-of select="motif/@alt"/></a></td>
+                <td ><a href="#query_{motif/@id}"><xsl:value-of select="motif/@alt"/></a></td>
               </xsl:if>
               <xsl:if test="motif/@url">
-                <td class="pt"><a href="{motif/@url}">link</a></td>
+                <td ><a href="{motif/@url}">link</a></td>
               </xsl:if>
-              <td class="pt"><a href="#query_{motif/@id}" style="color: inherit; text-decoration:none;"><span><div id="preview_{position()}">
+              <td ><a href="#query_{motif/@id}" style="color: inherit; text-decoration:none;"><span><div id="preview_{position()}">
                     <script type="text/javascript">
                       <xsl:text>push_task(new LoadQueryTask("preview_" + </xsl:text>
                       <xsl:value-of select="position()"/>
@@ -378,12 +391,22 @@
                     </script>
                   <xsl:for-each select="motif/pos"><xsl:call-template name="pos-consensus"/></xsl:for-each>
               </div></span></a></td>
-              <td class="pt ac"><a href="#query_{motif/@id}"><xsl:value-of select="count(match)"/></a></td>
-              <td class="pt">
+              <td class="ac"><a href="#query_{motif/@id}"><xsl:value-of select="count(match)"/></a></td>
+              <td class="ml" >
                 <xsl:for-each select="match">
+                  <xsl:variable name="link_class" >
+                    <xsl:choose>
+                      <xsl:when test="position() mod 2 = 1">
+                        <xsl:text>ml1</xsl:text>
+                      </xsl:when>
+                      <xsl:otherwise>
+                        <xsl:text>ml2</xsl:text>
+                      </xsl:otherwise>
+                    </xsl:choose>
+                  </xsl:variable>
                   <xsl:if test="position() -1 &lt; $nmatch">
                     <xsl:variable name="target" select="id(@target)"/>
-                    <a href="#match_{$query/@id}_{$target/@id}">
+                    <a href="#match_{$query/@id}_{$target/@id}" class="{$link_class}">
                       <xsl:choose>
                         <xsl:when test="$target/@name">
                           <xsl:value-of select="$target/@name"/>
@@ -393,7 +416,9 @@
                         </xsl:otherwise>
                       </xsl:choose>
                       <xsl:if test="$target/@alt">
-                        (<xsl:value-of select="$target/@alt"/>)
+                        <xsl:text>&nbsp;(</xsl:text>
+                        <xsl:value-of select="$target/@alt"/>
+                        <xsl:text>)</xsl:text>
                       </xsl:if>
                     </a>
                     <xsl:if test="position() != last() and position() != $nmatch">
@@ -434,20 +459,20 @@
       <xsl:with-param name="next" select="concat('query_',/tomtom/queries/query_file[1]/query[1]/motif/@id)"/>
     </xsl:call-template>
     <div class="box">
-      <table>
+      <table class="targets">
         <thead>
           <tr>
-            <td class="pt" style="min-width:8em;"><h4>Database&nbsp;<a href="#tdb_database_doc" class="help"><div class="help"/></a></h4></td>
-            <td class="pt" style="min-width:8em;"><h4>Number of Motifs&nbsp;<a href="#tdb_contains_doc" class="help"><div class="help"/></a></h4></td>
-            <td class="pt" style="min-width:8em;"><h4>Motifs Matched&nbsp;<a href="#tdb_matched_doc" class="help"><div class="help"/></a></h4></td>
+            <td style="min-width:8em;"><h4>Database&nbsp;<a href="#tdb_database_doc" class="help"><div class="help"/></a></h4></td>
+            <td style="min-width:8em;"><h4>Number of Motifs&nbsp;<a href="#tdb_contains_doc" class="help"><div class="help"/></a></h4></td>
+            <td style="min-width:8em;"><h4>Motifs Matched&nbsp;<a href="#tdb_matched_doc" class="help"><div class="help"/></a></h4></td>
           </tr>
         </thead>
         <tbody>
           <xsl:for-each select="/tomtom/targets/target_file">
             <tr>
-              <td class="pt"><xsl:value-of select="@name"/></td>
-              <td class="pt ac"><xsl:value-of select="@loaded - @excluded"/></td>
-              <td class="pt ac"><xsl:value-of select="count(motif)"/></td>
+              <td ><xsl:value-of select="@name"/></td>
+              <td class="ac"><xsl:value-of select="@loaded - @excluded"/></td>
+              <td class="ac"><xsl:value-of select="count(motif)"/></td>
             </tr>
           </xsl:for-each>
         </tbody>
