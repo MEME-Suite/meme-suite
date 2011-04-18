@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
 <!DOCTYPE xsl:stylesheet [
 <!ENTITY nbsp "&#160;">
+<!ENTITY emsp "&#8195;">
 <!ENTITY space " ">
 <!ENTITY newline "&#10;">
 <!ENTITY tab "&#9;">
@@ -54,13 +55,12 @@
       tr.tspace th, tr.tspace td {padding-top: 20px;}
       /* motif list link, first style */
       a.ml1 {
-       background-color: #CCC; 
+       background-color: #FFF; 
       }
       a.ml2 {
-        background-color: #EEE;
+        background-color: #FFF;
       }
       td.ml {
-        text-align:justify; 
         line-height: 1.8em;
       }
     </style>
@@ -422,7 +422,7 @@
                       </xsl:if>
                     </a>
                     <xsl:if test="position() != last() and position() != $nmatch">
-                      <xsl:text>, </xsl:text>
+                      <xsl:text>,&emsp; </xsl:text>
                     </xsl:if>
                   </xsl:if>
                 </xsl:for-each>
