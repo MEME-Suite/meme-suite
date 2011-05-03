@@ -35,7 +35,7 @@
      and the width of the item. The second line contain
      the starting position and the score.
    -->
-   <xsl:text>variablestep </xsl:text>
+   <xsl:text>variableStep </xsl:text>
    <xsl:text>chrom=</xsl:text>
    <xsl:value-of select="../@name"/>
    <xsl:text> span=</xsl:text>
