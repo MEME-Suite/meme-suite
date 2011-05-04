@@ -51,7 +51,7 @@ double score_sequence(
   }
 
   // Get alphabet;
-  char* alphabet = get_alphabet(FALSE);
+  char* alphabet = get_alphabet(TRUE);
   int alph_size = get_alph_size(ALPH_SIZE);
 
   // Dependent on the "last" parameter, change the starting point

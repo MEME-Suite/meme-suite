@@ -2204,7 +2204,7 @@ long ame_score_sequence(
     int seq_length = get_seq_length(seq);
             
     int n_sites = seq_length - motif->length + 1;
-    char* alphabet = get_alphabet(FALSE);
+    char* alphabet = get_alphabet(TRUE);
     int alph_size = get_alph_size(ALPH_SIZE);
     
     // For each site in the sequence

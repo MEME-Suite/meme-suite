@@ -399,7 +399,7 @@ static inline BOOLEAN_T score_motif_site(
 
   ARRAY_T* pv_lookup = pssm->pv;
   MATRIX_T* pssm_matrix = pssm->matrix;
-  char* alphabet = get_alphabet(FALSE);
+  char* alphabet = get_alphabet(TRUE);
   int alph_size = get_alph_size(ALPH_SIZE);
   BOOLEAN_T scorable_site = TRUE;
   double scaled_log_odds = 0.0;
