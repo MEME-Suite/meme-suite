@@ -217,9 +217,11 @@ Enter the name of a file containing a
     $doc = "../meme-input.html#pal";
     $text = "Look for <A HREF='$doc'><B>palindromes</B></A> only";
     $options .= $utils->make_checkbox("pal", "1", $text, 0); 
+    $options .= "<br>\n";
     $doc = "../mast-intro.html";
     $text = "Run <a href='$doc'><b>MAST</b></a>";
     $options .= $utils->make_checkbox("run_mast", "1", $text, 0); 
+    $options .= "<br>\n";
     $doc = "../doc/ama.html";
     $text = "Run <a href='$doc'><b>AMA</b></a>";
     $options .= $utils->make_checkbox("run_ama", "1", $text, 0); 
