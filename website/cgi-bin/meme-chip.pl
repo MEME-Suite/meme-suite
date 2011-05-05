@@ -60,7 +60,7 @@ my $utils = new MemeWebUtils($PROGRAM."CHIP", $bin);
 #params
 my ($action, $address, $description, $datafile_name, 
   $data, $dist, $nmotifs, $minsites, $maxsites, $minw, $maxw,
-  $upload_bfile_name, $pal, $posonly);
+  $upload_bfile_name, $pal, $posonly, $run_mast, $run_ama);
 
 #my @bfile; # Currently unused, was to be fields of a select list
 # Information about the sequences derived from the fasta file
@@ -217,6 +217,12 @@ Enter the name of a file containing a
     $doc = "../meme-input.html#pal";
     $text = "Look for <A HREF='$doc'><B>palindromes</B></A> only";
     $options .= $utils->make_checkbox("pal", "1", $text, 0); 
+    $doc = "../mast-intro.html";
+    $text = "Run <a href='$doc'><b>MAST</b></a>";
+    $options .= $utils->make_checkbox("run_mast", "1", $text, 0); 
+    $doc = "../doc/ama.html";
+    $text = "Run <a href='$doc'><b>AMA</b></a>";
+    $options .= $utils->make_checkbox("run_ama", "1", $text, 0); 
     $opt_right .= $options;
   } # dna options
 
@@ -262,6 +268,8 @@ sub get_params {
   #$evt = param('evt'); #what is evt? There is no field called evt in the actual page. I think this is some legacy thing that has hung around!
   $pal = param('pal');
   $posonly = param('posonly');
+  $run_mast = param('run_mast');
+  $run_ama = param('run_ama');
 } # get_params
 
 #
@@ -354,6 +362,8 @@ sub check_params {
   $args .= '-meme-norevcomp ' if $posonly;
   $args .= '-meme-pal ' if $pal;
   $args .= "-bfile $upload_bfile_name " if $upload_bfile_name;
+  $args .= '-run-mast ' if $run_mast;
+  $args .= '-run-ama ' if $run_ama;
   $args .= $datafile_name . ' ' . join(' ', @databases);
 } # check_params
 

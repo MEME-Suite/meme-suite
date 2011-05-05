@@ -23,6 +23,8 @@ meme-chip_webservice - Does an automated analysis of a ChIPseq DNA sequence data
 meme-chip_webservice [options] <sequences> <motif db patterns>
 
  Options:
+  -run-mast                 : run MAST - motif alignment & search tool
+  -run-ama                  : run AMA - average motif affinity
   -bfile            <bf>    : background file
 
  MEME Specific Options:
@@ -45,6 +47,8 @@ my $log_date = loggable_date();
 my $log_file = 'memechip-log';
 
 # Options
+my $run_mast = 0; # FALSE
+my $run_ama = 0; #FALSE
 my $bfile = undef;
 my $meme_mod = undef;
 my $meme_minw = undef;
@@ -73,6 +77,8 @@ my $msg_list = [];
 
 eval {
   GetOptions(
+    'run-mast'        => \$run_mast,
+    'run-ama'         => \$run_ama,
     'bfile=s'         => \$bfile,
     'meme-mod=s'      => \$meme_mod,
     'meme-minw=i'     => \$meme_minw,
@@ -122,6 +128,8 @@ symlink($db_dir, "db");
 my $exe = catfile($bin_dir, 'meme-chip');
 # prepare meme-chip arguments
 my @args = ('-noecho', '-tar', '-oc', '.', '-meme-time', $MAXTIME);
+push(@args, '-run-mast') if $run_mast;
+push(@args, '-run-ama') if $run_ama;
 push(@args, '-fdesc', 'description') if (-e 'description');
 push(@args, '-bfile', $bfile) if $bfile;
 foreach my $db (@motif_dbs) {

@@ -9,7 +9,7 @@ use Cwd qw(abs_path);
 use Fcntl qw(O_CREAT O_WRONLY O_TRUNC SEEK_SET);
 use File::Basename qw(fileparse);
 use File::Temp qw(tempfile);
-use File::Spec::Functions qw(abs2rel catfile catdir);
+use File::Spec::Functions qw(abs2rel catfile catdir splitdir);
 use Getopt::Long;
 use HTML::Template;
 use List::Util qw(min max);
@@ -34,6 +34,8 @@ meme-chip [options] <sequences>
   -ccut             <num>   : maximum size of a sequence before it is cut down to a centered section
   -desc             <text>  : description of the job
   -fdesc            <file>  : file containing plain text description of the job
+  -run-mast                 : run MAST - motif alignment & search tool
+  -run-ama                  : run AMA - Average motif affinity. 
   -noecho                   : don't echo the commands run
   -tar                      : create a tar.gz file of the outputs
   -help                     : display this help message
@@ -78,6 +80,8 @@ my $sequences;
 my $help = 0; # FALSE
 my $echo = 1; # TRUE
 my $tar = 0; # FALSE
+my $run_mast = 0; # FALSE
+my $run_ama = 0; # FALSE
 my $appverbosity = 1; #all the applications write to stderr currently so had to disable this
 my $clobber = 1; # TRUE
 my $outdir = 'memechip_out';
@@ -101,7 +105,6 @@ my $meme_palindromes = 0; # FALSE
 
 # Derived Globals
 my $outfile;
-my $tarfile;
 my $stderr_txt;
 my $stdout_txt;
 my @tomtom_dbnames = ();
@@ -128,6 +131,8 @@ eval {
     'help|?'          => \$help,
     'noecho'          => sub {$echo = 0},
     'tar'             => \$tar,
+    'run-mast'        => \$run_mast,
+    'run-ama'         => \$run_ama,
     'o=s'             => sub {$clobber = 0; shift; $outdir = shift},
     'oc=s'            => \$outdir,
     'desc=s'          => \$desc,
@@ -256,7 +261,6 @@ eval {
   }
   # calculate some file names
   $outfile = catfile($outdir, 'index.html');
-  $tarfile = catfile($outdir, 'meme-chip.tar.gz');
   $stdout_txt = catfile($outdir,'stdout.txt');
   $stderr_txt = catfile($outdir, 'stderr.txt');
 };
@@ -271,8 +275,7 @@ eval {
   &main();
   &write_html("", 0); # html to go in tar
   if ($tar) {
-    &tar_output();
-    my $tarname = fileparse($tarfile);
+    my $tarname = &tar_output();
     &write_html("", 0, undef, $tarname); # index which links to tar
   }
 };
@@ -340,8 +343,18 @@ sub tar_output {
       $i--;
     }
   }
+  # we want to tar including the outdir to avoid a tarbomb
+  # find the real name of the outdir (user could have passed '.')
+  my $folder = (splitdir(abs_path($outdir)))[-1];
+  my $folder_dir = abs_path(catdir($outdir, '..'));
+  # append the folder to the outfiles
+  for (my $i = 0; $i < scalar(@outfiles); $i++) {
+    $outfiles[$i] = catfile($folder, $outfiles[$i]);
+  }
+  my $tarname = $folder . ".tar.gz";
+  my $tarfile = catfile($outdir, $tarname);
   # run tar
-  system('tar', '-czf', $tarfile, '-C', $outdir, @outfiles);
+  system('tar', '-czf', $tarfile, '-C', $folder_dir, @outfiles);
   my $errmsg = '';
   if ($? == -1) {
     $errmsg = "Failed to execute tar: $!";
@@ -352,6 +365,7 @@ sub tar_output {
     $errmsg = sprintf("tar exited with value %d indicating failure.", $? >> 8);
   }
   die($errmsg) if $errmsg;
+  return $tarname;
 }
 
 ################################################################################
@@ -470,28 +484,32 @@ sub main {
     ##################################################################
     # Run MAST on MEME motifs
     ##################################################################
-    my $mast_prog = "mast";
-    my $mast_outdir = "meme_mast_out";
-    my @mast_args = ('-oc', catdir($outdir, $mast_outdir), $meme_motifs, $sequences, '-ev', $num_centered_sequences);
-    push(@mast_args, '-bfile', $bfile) if defined($bfile);
-    push(@mast_args,'-nostatus') unless $appverbosity >= 2;
-    my $mast_outputs = ["mast.html", "mast.txt", "mast.xml"];
-    my $mast_comment = 'Predicted locations of all MEME motifs (<i>p</i> &lt; 0.0001) in the input sequences.';
-    &report_and_run(\@report_commands, \@report_outputs,
-        $level, $bindir, $mast_prog, \@mast_args, $mast_outputs, $mast_outdir, $mast_comment);
+    if ($run_mast) {
+      my $mast_prog = "mast";
+      my $mast_outdir = "meme_mast_out";
+      my @mast_args = ('-oc', catdir($outdir, $mast_outdir), $meme_motifs, $sequences, '-ev', $num_centered_sequences);
+      push(@mast_args, '-bfile', $bfile) if defined($bfile);
+      push(@mast_args,'-nostatus') unless $appverbosity >= 2;
+      my $mast_outputs = ["mast.html", "mast.txt", "mast.xml"];
+      my $mast_comment = 'Predicted locations of all MEME motifs (<i>p</i> &lt; 0.0001) in the input sequences.';
+      &report_and_run(\@report_commands, \@report_outputs,
+          $level, $bindir, $mast_prog, \@mast_args, $mast_outputs, $mast_outdir, $mast_comment);
+    }
     ##################################################################
     # Run AMA on MEME motifs
     ##################################################################
-    my $ama_prog = "ama";
-    my $ama_outdir = "meme_ama_out";
-    my @ama_args = ('--verbosity', $appverbosity, '--oc', catdir($outdir, $ama_outdir));
-    push(@ama_args, '--sdbg', 0) unless defined($bfile);
-    push(@ama_args, $meme_motifs, $sequences);
-    push(@ama_args, $bfile) if defined($bfile);
-    my $ama_outputs = ["", "ama.txt", "ama.xml"];
-    my $ama_comment = 'Estimated binding affinity of each MEME motif to each input sequence.';
-    &report_and_run(\@report_commands, \@report_outputs,
-        $level, $bindir, $ama_prog, \@ama_args, $ama_outputs, $ama_outdir, $ama_comment);
+    if ($run_ama) {
+      my $ama_prog = "ama";
+      my $ama_outdir = "meme_ama_out";
+      my @ama_args = ('--verbosity', $appverbosity, '--oc', catdir($outdir, $ama_outdir));
+      push(@ama_args, '--sdbg', 0) unless defined($bfile);
+      push(@ama_args, $meme_motifs, $sequences);
+      push(@ama_args, $bfile) if defined($bfile);
+      my $ama_outputs = ["", "ama.txt", "ama.xml"];
+      my $ama_comment = 'Estimated binding affinity of each MEME motif to each input sequence.';
+      &report_and_run(\@report_commands, \@report_outputs,
+          $level, $bindir, $ama_prog, \@ama_args, $ama_outputs, $ama_outdir, $ama_comment);
+    }
 
     $level--;
   }
@@ -532,28 +550,32 @@ sub main {
     ##################################################################
     # Run MAST on DREME motifs
     ##################################################################
-    my $mast_prog = "mast";
-    my $mast_outdir = "dreme_mast_out";
-    my @mast_args = ('-oc', catdir($outdir, $mast_outdir), $dreme_motifs, $sequences, '-ev', $num_centered_sequences);
-    push(@mast_args, '-bfile', $bfile) if defined($bfile);
-    push(@mast_args, '-nostatus') unless $appverbosity >= 2;
-    my $mast_outputs = ["mast.html", "mast.txt", "mast.xml"];
-    my $mast_comment = 'Predicted locations of all DREME motifs (<i>p</i> &lt; 0.0001) in the input sequences.';
-    &report_and_run(\@report_commands, \@report_outputs,
-        $level, $bindir, $mast_prog, \@mast_args, $mast_outputs, $mast_outdir, $mast_comment);
+    if ($run_mast) {
+      my $mast_prog = "mast";
+      my $mast_outdir = "dreme_mast_out";
+      my @mast_args = ('-oc', catdir($outdir, $mast_outdir), $dreme_motifs, $sequences, '-ev', $num_centered_sequences);
+      push(@mast_args, '-bfile', $bfile) if defined($bfile);
+      push(@mast_args, '-nostatus') unless $appverbosity >= 2;
+      my $mast_outputs = ["mast.html", "mast.txt", "mast.xml"];
+      my $mast_comment = 'Predicted locations of all DREME motifs (<i>p</i> &lt; 0.0001) in the input sequences.';
+      &report_and_run(\@report_commands, \@report_outputs,
+          $level, $bindir, $mast_prog, \@mast_args, $mast_outputs, $mast_outdir, $mast_comment);
+    }
     ##################################################################
     # Run AMA on DREME motifs
     ##################################################################
-    my $ama_prog = "ama";
-    my $ama_outdir = "dreme_ama_out";
-    my @ama_args = ('--verbosity', $appverbosity, '--oc', catdir($outdir, $ama_outdir));
-    push(@ama_args, '--sdbg', 0) unless defined($bfile);
-    push(@ama_args, $dreme_motifs, $sequences);
-    push(@ama_args, $bfile) if defined($bfile);
-    my $ama_outputs = ["", "ama.txt", "ama.xml"];
-    my $ama_comment = 'Estimated binding affinity of each DREME motif to each input sequence.';
-    &report_and_run(\@report_commands, \@report_outputs,
-        $level, $bindir, $ama_prog, \@ama_args, $ama_outputs, $ama_outdir, $ama_comment);
+    if ($run_ama) {
+      my $ama_prog = "ama";
+      my $ama_outdir = "dreme_ama_out";
+      my @ama_args = ('--verbosity', $appverbosity, '--oc', catdir($outdir, $ama_outdir));
+      push(@ama_args, '--sdbg', 0) unless defined($bfile);
+      push(@ama_args, $dreme_motifs, $sequences);
+      push(@ama_args, $bfile) if defined($bfile);
+      my $ama_outputs = ["", "ama.txt", "ama.xml"];
+      my $ama_comment = 'Estimated binding affinity of each DREME motif to each input sequence.';
+      &report_and_run(\@report_commands, \@report_outputs,
+          $level, $bindir, $ama_prog, \@ama_args, $ama_outputs, $ama_outdir, $ama_comment);
+    }
 
     $level--;
   }
