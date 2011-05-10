@@ -18,7 +18,7 @@
 #define MAX_SEQ_COMMENT 128 // Longest comment.
 
 // maximum count to keep track of when calculating a background
-const static int BG_CALC_CHUNK = LONG_MAX;
+const static long BG_CALC_CHUNK = LONG_MAX;
 
 // Instantiate the SEQ_T type.
 struct seq {
