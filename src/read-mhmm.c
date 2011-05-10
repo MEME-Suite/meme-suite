@@ -7,7 +7,6 @@
  * DESCRIPTION: Functions for reading HMMs in MHMM format.
  *************************************************************************/
 #include <assert.h>
-#include <err.h>
 #include <errno.h>
 #include <libxml/parser.h>
 #include <libxml/tree.h>

@@ -18,7 +18,6 @@
 #include <unistd.h>
 #include <math.h>
 #include <assert.h>
-#include <err.h>
 #include <errno.h>
 #include <ctype.h>
 #include "dir.h"
