@@ -117,6 +117,10 @@ case $host in
    *cygwin*)
       AC_DEFINE(Cygwin, [], [Using cygwin])
       MACHID="cygwin"
+      # Increase the stack size on cygwin
+      # The default stack on cygwin is only 2MB
+      # which is not enough.
+      CFLAGS="$CFLAGS -Wl,--stack,9000000 "
       ;;
    *darwin*)
       AC_DEFINE(MACOSX, [], [Using MacOS X])
