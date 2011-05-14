@@ -1039,7 +1039,6 @@ void set_pattern_is_complete(PATTERN_T *pattern) {
     pattern->elements[i_element] = element;
   }
 
-
   // Now that the pattern is complete, update the scanned sequeences
   // with the matched elements
   add_pattern_elements_to_scanned_seq(pattern);
@@ -1415,6 +1414,36 @@ BOOLEAN_T add_pattern_matched_element(
     // least sig. matched element retained.
     return FALSE;
   }
+}
+
+/**********************************************************************
+  add_pattern_matched_element_no_heap
+
+  Adds a pointer to a matched element the array of
+  matched_elements in a cisml pattern object.
+  This is used when reading matches from an existing CisML file
+  and there is no need to filter matches through the heap.
+
+  Returns TRUE if the element was added, FALSE otherwise
+**********************************************************************/
+void add_pattern_matched_element_no_heap(
+  PATTERN_T *pattern,
+  MATCHED_ELEMENT_T *element
+) {
+
+  assert(element != NULL);
+  assert(pattern != NULL);
+  assert(pattern->num_stored_matches <= pattern->num_allocated_elements);
+
+  if (pattern->num_stored_matches == pattern->num_allocated_elements) {
+    pattern->num_allocated_elements += ELEMENT_INCREMENT;
+    pattern->elements = mm_realloc(
+      pattern->elements,
+      pattern->num_allocated_elements * sizeof(MATCHED_ELEMENT_T *)
+    );
+  }
+  pattern->elements[pattern->num_stored_matches] = element;
+  pattern->num_stored_matches++;
 }
 
 /**********************************************************************
@@ -1932,11 +1961,11 @@ void add_scanned_sequence_matched_element(
 }
 
 /**********************************************************************
-  add_scanned_sequence_scanned_element
+  add_scanned_sequence_scanned_position
 
-  Increments the count of scanned elements in a scanned_sequence.
+  Increments the count of scanned positions in a scanned_sequence.
 **********************************************************************/
-void add_scanned_sequence_scanned_element( SCANNED_SEQUENCE_T *sequence) {
+void add_scanned_sequence_scanned_position(SCANNED_SEQUENCE_T *sequence) {
   assert(sequence != NULL);
   sequence->num_scanned_positions++;
   sequence->parent_pattern->num_scanned_positions++;
@@ -2278,7 +2307,8 @@ char *get_matched_element_clusterid(MATCHED_ELEMENT_T* element) {
   get_matched_element_sequence
 
   Gets the sequence member from a cisml matched_element object.
-  Caller is responsible for freeing the returned string.
+  Caller should not free the string.
+  May return NULL.
 **********************************************************************/
 const char *get_matched_element_sequence(MATCHED_ELEMENT_T* element) {
 
@@ -2767,8 +2797,8 @@ int register_namespaces(xmlXPathContextPtr xpathCtx, const xmlChar* nsList) {
   			 lines is given
 **********************************************************************/
 CISML_T* read_cisml(
-	char* 		cisml_filename // name of the cisml file
-){
+	const char* 		cisml_filename // name of the cisml file
+) {
   xmlParserCtxtPtr ctxt = NULL;         // The parser context
   xmlDocPtr cisml_doc = NULL;            // The resulting document tree
   xmlXPathContextPtr xpath_ctxt = NULL; // XPath context.
@@ -2961,12 +2991,13 @@ void read_patterns_from_cisml(
   xmlNodePtr currPatternNode = NULL;
   int i_pattern = 0;
   for (i_pattern = 0; i_pattern < *num_patterns; i_pattern++) {
+
 	  // get the pattern node
 	  currPatternNode = xpath_obj->nodesetval->nodeTab[i_pattern];
+
 	  // retrieve the pattern
 	  PATTERN_T* pattern = get_pattern_from_xmlnode(currPatternNode);
-	  // add pattern
-	  add_cisml_pattern(cisml, pattern);
+
 	  // get scanned sequences
 	  read_scanned_sequences_from_cisml(cisml, pattern, currPatternNode->children);
 
@@ -2976,6 +3007,12 @@ void read_patterns_from_cisml(
 	  if (num_seq == 0){
 		  die("CisML file not valid! At least one sequence needs to be assigned to each pattern.");
 	  }
+
+    // Mark pattern as complete, since no more matches can be added.
+    pattern->is_complete = TRUE;
+
+	  // add pattern to cisml
+	  add_cisml_pattern(cisml, pattern);
   }
 
   if (verbosity >= HIGH_VERBOSE) {
@@ -3055,7 +3092,12 @@ void read_scanned_sequences_from_cisml(
 		  continue;
 	  }
 
-//	  printf("node type: Element, name: %s %s \n", cur_node->name,read_xml_node_property(cur_node, "accession"));
+    //	printf(
+    //	  "node type: Element, name: %s %s \n", 
+    //	  cur_node->name,
+    //	  read_xml_node_property(cur_node, "accession")
+    //	);
+
 	  property = read_xml_node_property(cur_node, "accession");
 	  property2 = read_xml_node_property(cur_node, "name");
 	  SCANNED_SEQUENCE_T *scanned_seq =
@@ -3064,35 +3106,35 @@ void read_scanned_sequences_from_cisml(
 	  xmlFree(property);
 	  xmlFree(property2);
 
-	  // Get the pattern length
+	  // Set the sequence length
 	  if (check_xml_node_property(cur_node, "length")){
 		  property = read_xml_node_property(cur_node, "length");
 		  set_scanned_sequence_length(scanned_seq, atoi((char *) property));
 		  xmlFree(property);
 	  }
 
-	  // Get the pattern pvalue
+	  // Set the sequence pvalue
 	  if (check_xml_node_property(cur_node, "pvalue")){
 	  	  property = read_xml_node_property(cur_node, "pvalue");
 	  	  set_scanned_sequence_pvalue(scanned_seq, atof((char *) property));
 	  	  xmlFree(property);
 	  }
 
-  	  // Get the pattern score
+  	  // Set the sequence score
 	  if (check_xml_node_property(cur_node, "score")){
 	  	  property = read_xml_node_property(cur_node, "score");
 	  	  set_scanned_sequence_score(scanned_seq, atof((char *) property));
 	  	  xmlFree(property);
 	  }
 
-  	  // Get the pattern db
+  	  // Set the sequence db
   	  if (check_xml_node_property(cur_node, "db")){
   		  property = read_xml_node_property(cur_node, "db");
   		  set_scanned_sequence_db(scanned_seq, (char *) property);
   		  xmlFree(property);
   	  }
 
-  	  // Get the pattern lsid
+  	  // Set the sequence lsid
   	  if (check_xml_node_property(cur_node, "lsid")){
   		  property = read_xml_node_property(cur_node, "lsid");
   		  set_scanned_sequence_lsid(scanned_seq, (char *) property);
@@ -3107,7 +3149,7 @@ void read_scanned_sequences_from_cisml(
 /**********************************************************************
   read_matched_elements_from_cisml
 
-  Reads in sequences matches from a cisml file
+  Reads matches in a scanned_sequence from a cisml file
 **********************************************************************/
 void   read_matched_elements_from_cisml(
   CISML_T* 				cisml,			// the retrieved cisml struct
@@ -3115,7 +3157,9 @@ void   read_matched_elements_from_cisml(
   xmlNode*				firstmatch		// first child of the pattern node
 ) {
 
-  // add all sequences to the pattern
+  PATTERN_T *pattern = get_scanned_sequence_parent(scanned_seq);
+
+  // Read all matches from the scanned sequence
   xmlNode *cur_node = NULL;
   for (cur_node = firstmatch; cur_node; cur_node = cur_node->next) {
 	  if (cur_node->type != XML_ELEMENT_NODE) {
@@ -3129,7 +3173,7 @@ void   read_matched_elements_from_cisml(
 	  int stop  = atoi((const char *) read_xml_node_property(cur_node, "stop"));
 
 	  xmlNode *child_node = cur_node->children;
-	  while (child_node != NULL){
+	  while (child_node != NULL) {
 		  if (strcmp((const char *) child_node->name, (const char *) "sequence")==0){
 			  if (child_node->children->type == XML_TEXT_NODE){
 				  window_seq = child_node->children->content;
@@ -3141,30 +3185,37 @@ void   read_matched_elements_from_cisml(
 			  child_node = child_node->next;
 		  }
 	  }
+
 	  MATCHED_ELEMENT_T *element =
 		  allocate_matched_element(start, stop, scanned_seq);
     set_matched_element_sequence(element, (char *) window_seq);
 
-	  // Get the match pvalue
+	  // Set the match pvalue
 	  if (check_xml_node_property(cur_node, "pvalue")){
 	  	  property = read_xml_node_property(cur_node, "pvalue");
 	  	  set_matched_element_pvalue(element, atof((char *) property));
 	  	  xmlFree(property);
 	  }
 
-  	  // Get the match score
+  	  // Set the match score
 	  if (check_xml_node_property(cur_node, "score")){
 	  	  property = read_xml_node_property(cur_node, "score");
 	  	  set_matched_element_score(element, atof((char *) property));
 	  	  xmlFree(property);
 	  }
 
-    // Get the match clusterid
+    // Set the match clusterid
     if (check_xml_node_property(cur_node, "clusterid")){
       property = read_xml_node_property(cur_node, "clusterid");
       set_matched_element_clusterid(element, (char *) property);
       xmlFree(property);
     }
+
+    // Add match to sequence
+    add_scanned_sequence_matched_element(scanned_seq, element);
+    
+    // Add match to pattern
+    add_pattern_matched_element_no_heap(pattern, element);
 
   }
 }

@@ -814,11 +814,11 @@ void add_scanned_sequence_matched_element(
 );
 
 /**********************************************************************
-  add_scanned_sequence_scanned_element
+  add_scanned_sequence_scanned_position
 
   Increments the count of scanned elements in a scanned_sequence.
 **********************************************************************/
-void add_scanned_sequence_scanned_element( SCANNED_SEQUENCE_T *sequence);
+void add_scanned_sequence_scanned_position(SCANNED_SEQUENCE_T *sequence);
 
 /**********************************************************************
   get_scanned_sequence_num_matched_elements
@@ -1022,6 +1022,7 @@ char *get_matched_element_clusterid(MATCHED_ELEMENT_T* element);
   get_matched_element_sequence
 
   Gets the sequence member from a cisml matched_element object.
+  Caller should not free the string.
   May return NULL.
 **********************************************************************/
 const char *get_matched_element_sequence(MATCHED_ELEMENT_T* element);
@@ -1200,7 +1201,7 @@ void print_cisml_as_text(CISML_T *cisml);
   Reads in a CisML XML file and create the cisml_t data structure
 **********************************************************************/
 CISML_T* read_cisml(
-	char* 		cisml_filename // name of the cisml file
+	const char* 		cisml_filename // name of the cisml file
 );
 
 /**********************************************************************

@@ -188,10 +188,10 @@ void ama_sequence_scan(
 		  get_total_gc_sequence(sequence), pssm_pair);
 		set_scanned_sequence_pvalue(scanned_seq, pvalue);
 	  }
-	  // scanned_element is used to keep track how often a sequence has been scored
+	  // scanned_position is used to keep track how often a sequence has been scored
 	  // this feature is used in downstream gomo where a one2many homolog relationship
 	  // is encoded through the same sequence identifier
-	  add_scanned_sequence_scanned_element(scanned_seq); 
+	  add_scanned_sequence_scanned_position(scanned_seq); 
   } else {
 	  // sequence has been scored before
 	  if(!has_scanned_sequence_score(scanned_seq))
@@ -225,7 +225,7 @@ void ama_sequence_scan(
 			  set_scanned_sequence_pvalue(scanned_seq, min(pvalue, get_scanned_sequence_pvalue(scanned_seq)));
 		  }
 	  }
-	  add_scanned_sequence_scanned_element(scanned_seq); 
+	  add_scanned_sequence_scanned_position(scanned_seq); 
 	  *need_postprocessing = TRUE;
   }
 

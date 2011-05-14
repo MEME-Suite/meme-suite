@@ -522,7 +522,7 @@ static long fimo_score_sequence(
 
     if (scoreable_site == TRUE) {
       if (options->text_only != TRUE) {
-        add_scanned_sequence_scanned_element(scanned_seq);
+        add_scanned_sequence_scanned_position(scanned_seq);
       }
       if (reservoir != NULL) {
         reservoir_sample(reservoir, pvalue);
@@ -573,7 +573,7 @@ static long fimo_score_sequence(
 
       if (scoreable_site == TRUE) {
         if (options->text_only != TRUE) {
-          add_scanned_sequence_scanned_element(scanned_seq);
+          add_scanned_sequence_scanned_position(scanned_seq);
         }
         if (reservoir != NULL) {
           reservoir_sample(reservoir, pvalue);

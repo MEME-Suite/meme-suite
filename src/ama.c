@@ -539,7 +539,7 @@ int main(int argc, char *argv[]) {
 			if(pvalues && !has_scanned_sequence_pvalue(scanned_seq)){
 				set_scanned_sequence_pvalue(scanned_seq, 1.0);
 			} 
-			add_scanned_sequence_scanned_element(scanned_seq); 
+			add_scanned_sequence_scanned_position(scanned_seq); 
 			if (get_scanned_sequence_num_scanned_positions(scanned_seq) > 0L) need_postprocessing = TRUE;
 			if (verbosity >= HIGH_VERBOSE) fprintf(stderr, "%s too short for motif %s. Score set to 0!\n", seq_name, motif_id);
 		} else {  

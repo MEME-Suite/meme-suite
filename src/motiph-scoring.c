@@ -752,7 +752,7 @@ int score_sequence_in_alignment(
       }
       MATCHED_ELEMENT_T *element = 
         allocate_matched_element_with_score(start, stop, log_odds, pvalue, scanned_seq);
-      add_scanned_sequence_scanned_element(scanned_seq);
+      add_scanned_sequence_scanned_position(scanned_seq);
       PATTERN_T* pattern = get_scanned_sequence_parent(scanned_seq);
       BOOLEAN_T added = add_pattern_matched_element(pattern, element);
       if (added == TRUE) {
