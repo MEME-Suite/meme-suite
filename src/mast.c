@@ -599,7 +599,7 @@ static void get_scores(
   int i, j, imotif, sample_index;
   int est_seq; // estimated number of sequences
   long sample_len; // length of sample
-  int file_pos;
+  long file_pos; // needs to be long for files larger than 4Gb
   char *sample_name, *sample_seq, *sample_comment;
   
   double *best_score = NULL;            /* best score per motif for positive strand */
