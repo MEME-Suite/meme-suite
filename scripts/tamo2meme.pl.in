@@ -69,14 +69,20 @@ my $num_bad = 0;
 my $num_skipped = 0;
 my $line_number = 0;
 my $id;
+my %non_unique_ids = ();
 my $line;
 my %motifs;
 while ($line = <$tamo_fp>) {
   chomp($line);
   $line_number++;
   next if ($line =~ /^#/ || $line =~ /^\s*$/);# skip comment, blank lines
-  if ($line =~ m/^Source:\s+(\S+)\b$/) {
+  if ($line =~ m/^Source:\s+(\S+)\b/) {
     $id = $1;
+    if (defined $non_unique_ids{$id}) {
+      $id .= "_" . ++$non_unique_ids{$id};
+    } else {
+      $non_unique_ids{$id} = 0;
+    }
   } elsif ($line =~ /^Motif\b/) {
     # read the motif sites
     my $sites = '';
