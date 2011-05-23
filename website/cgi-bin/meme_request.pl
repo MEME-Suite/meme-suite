@@ -2,138 +2,323 @@
 
 use strict;
 use lib qw(@PERLLIBDIR@);
-use CGI qw/:standard/;
+use CGI qw(:standard);
+use CGI::Carp qw(fatalsToBrowser);
+use Data::Dumper;
+use Fcntl qw(SEEK_SET);
+use File::Spec::Functions qw(catfile tmpdir);
+use File::Temp qw(tempfile);
 use HTTP::Request::Common qw(POST);
 use LWP::UserAgent;
-use File::Temp qw/ tempfile /;
 
-my ($blocks_url) = '@BLOCKS_URL@';
-my ($fimo_url) = '@SITE_URL@/cgi-bin/fimo.cgi';
-my ($gomo_url) = '@SITE_URL@/cgi-bin/gomo.cgi';
-my ($mast_url) = '@SITE_URL@/cgi-bin/mast.cgi';
-my ($tomtom_url) = '@SITE_URL@/cgi-bin/tomtom.cgi';
+use MotifUtils qw(intern_to_meme parse_double);
 
-
-my $query = CGI->new();
-
-# discover what the user wants to do
-my ($param_name, $program, $motif);
-foreach $param_name ($query->param()) {
-  if ($param_name =~ m/^do_(MAST|FIMO|GOMO|BLOCKS|TOMTOM|LOGO)_(all|\d+)$/) {
-    $program = $1;
-    $motif = $2;
-    last;
-  }
+# Setup logging
+my $logger = undef;
+eval {
+  require Log::Log4perl;
+  Log::Log4perl->import();
+};
+unless ($@) {
+  Log::Log4perl::init('@APPCONFIGDIR@/logging.conf');
+  $logger = Log::Log4perl->get_logger('meme.cgi.meme_request');
 }
+$logger->trace("Starting meme_request CGI") if $logger;
 
-# get the range of motifs
-my ($nmotifs, $start, $end);
-$nmotifs = int($query->param("nmotifs"));
-if ($motif eq "all") {
-  $start = 1;
-  $end = $nmotifs;
-} elsif ($motif) {
-  $start = int($motif);
-  $end = $start;
-}
+# globals
+my $tmpdir = '@TMP_DIR@';
+$tmpdir = &tmpdir() if ($tmpdir eq '' || $tmpdir =~ m/^\@TMP[_]DIR\@$/);
 
-# generate content
-my ($content, $content_len);
-if ($nmotifs > 0) {
-  if ($motif && $program) {
-    if ($program eq "MAST") {
-      $content = search($mast_url, $start, $end);
-    } elsif ($program eq "FIMO") {
-      $content = search($fimo_url, $start, $end);
-    } elsif ($program eq "GOMO") {
-      $content = search($gomo_url, $start, $end);
-    } elsif ($program eq "BLOCKS") {
-      $content = submit_block($blocks_url, $start, $end);
-    } elsif ($program eq "TOMTOM") {
-      $content = search($tomtom_url, $start, $end);
-    } elsif ($program eq "LOGO") {
-      #this produces an image which requires different headers so it calls exit and does not return
-      generate_logo($start);
-    } elsif ($program) {
-      $content = error_page("Unknown program", "The program \"$program\" can't be handled by this script.");
-    }
-  } else {
-    $content = error_page("No action?", "The script couldn't find a parameter of the form \"do_[Program]_[Motif#|all]\" and so can't perform an action."); 
-  }
-} else {
-  $content = error_page("No motifs?", "The number of motifs parameter resolved to a non-positive number. Maybe it wasn't specified?");
-}
-$content_len = length($content);
-
-# output content
-print "Content-type: text/html", "\n";
-print "Content-length: $content_len", "\n\n";
-print $content;
+&process_request();
 exit(0);
 
-sub get_motif {
-  my ($start, $stop) = @_;
-  my ($motif, $i);
+sub process_request {
+  my $blocks_url = '@BLOCKS_URL@';
+  my $fimo_url = '@SITE_URL@/cgi-bin/fimo.cgi';
+  my $gomo_url = '@SITE_URL@/cgi-bin/gomo.cgi';
+  my $mast_url = '@SITE_URL@/cgi-bin/mast.cgi';
+  my $tomtom_url = '@SITE_URL@/cgi-bin/tomtom.cgi';
+  my $spamo_url = '@SITE_URL@/cgi-bin/spamo.cgi';
 
-  $motif = $query->param('version') . "\n\nALPHABET= " . $query->param('alphabet') . 
-      "\n\nstrands: + - \n\nBackground letter frequencies (from dataset with add-one prior applied):\n" . 
-      $query->param('bgfreq') . "\n";
-  for ($i = $start; $i <= $stop; $i++) { 
-    $motif .= "\nMOTIF ".$i." m" . $i . "\n";
-    $motif .= $query->param('motifblock'.$i);
-    $motif .= $query->param('pssm'.$i); 
-    $motif .= "\n"; 
-    $motif .= $query->param('pspm'.$i);
+
+  my $q = CGI->new();
+
+  # discover what the user wants to do
+  my ($program, $motif);
+
+  # optionally get the program and motif from the parameters with those names
+  $program = $q->param('program');
+  $motif = $q->param('motif');
+
+  # otherwise look for the name of the submit button used (for MEME form)
+  foreach my $param_name ($q->param()) {
+    if ($param_name =~ m/^do_(MAST|FIMO|GOMO|BLOCKS|TOMTOM|LOGO)_(all|\d+)$/) {
+      $program = $1;
+      $motif = $2;
+      last;
+    }
   }
-  $motif;
+
+  # generate content
+  my ($content, $content_len);
+  if (&nmotifs($q) > 0) {
+    if ($motif && $program) {
+      if ($program eq "MAST") {
+        $content = search($q, $mast_url, $motif, 0);
+      } elsif ($program eq "FIMO") {
+        $content = search($q, $fimo_url, $motif, 0);
+      } elsif ($program eq "GOMO") {
+        $content = search($q, $gomo_url, $motif, 0);
+      } elsif ($program eq "TOMTOM") {
+        $content = search($q, $tomtom_url, $motif, 0);
+      } elsif ($program eq "SPAMO") {
+        $content = search($q, $spamo_url, $motif, 1);
+      } elsif ($program eq "BLOCKS") {
+        $content = submit_block($q, $blocks_url, $motif);
+      } elsif ($program eq "LOGO") {
+        # this produces an image which requires different headers
+        # it does not return unless it need to display an error page
+        $content = generate_logo($q, $motif);
+      } elsif ($program) {
+        $content = error_page($q, "Unknown program", "The program \"$program\" can't be handled by this script.");
+      }
+    } else {
+      $content = error_page($q, "No action?", "The script couldn't find a parameter of the form \"do_[Program]_[Motif#|all]\" and so can't perform an action."); 
+    }
+  } else {
+    $content = error_page($q, "No motifs?", "The number of motifs parameter resolved to a non-positive number. Maybe it wasn't specified?");
+  }
+  $content_len = length($content);
+
+  # output content
+  print "Content-type: text/html", "\n";
+  print "Content-length: $content_len", "\n\n";
+  print $content;
+
+}
+
+sub nmotifs {
+  my ($q) = @_;
+  return int($q->param('nmotifs'));
+}
+
+sub parse_bg {
+  $logger->trace("call parse_bg") if $logger;
+  my ($alphabet, $bgsrc, $bgfreq) = @_;
+  
+  my %bg = ();
+
+  $bg{dna} = $alphabet eq "ACGT";
+  
+  $bg{source} = (defined $bgsrc ? $bgsrc : "unknown source");
+
+  my @bglines = split(/\n/, $bgfreq);
+  my @bgleft = ();
+  my $totalbg = 0;
+  foreach my $bgline (@bglines) {
+    next if $bgline =~ m/^\s*$/;
+    $bgline =~ s/^\s+//;
+    $bgline =~ s/\s+$//;
+    my @bgparts = split(/\s+/, $bgline);
+    push(@bgleft, @bgparts);
+    while (scalar(@bgleft) >= 2) {
+      my $a = shift(@bgleft);
+      my $f = 0 + shift(@bgleft);
+      $bg{$a} = $f;
+      $totalbg += $f;
+    }
+  }
+  $logger->debug("parse_bg returns " . Dumper(\%bg)) if $logger;
+  return \%bg;
+}
+
+sub parse_strands {
+  my ($strands_txt, $dna) = @_;
+  my $strands = 0;
+  if ($dna) {
+    if ($strands_txt =~ m/\+\s*-/ or $strands_txt =~ m/-\s*\+/) {
+      $strands = 2;
+    } else {
+      $strands = 1;
+    }
+  }  
+  return $strands;
+}
+
+sub parse_pspm {
+  $logger->trace("call parse_pspm") if $logger;
+  my ($motif, $alphabet, $pspm) = @_;
+  my @letters = split(//, $alphabet);
+  my %pspm_matrix = ();
+  foreach my $letter (@letters) {
+    $pspm_matrix{$letter} = [];
+  }
+  $motif->{pspm} = \%pspm_matrix;
+  
+  my @pspm_lines = split(/\n/, $pspm);
+
+  for (my $linei = 0; $linei < scalar(@pspm_lines); $linei++) {
+    my $line = $pspm_lines[$linei];
+    if ($line =~ m/^letter-probability matrix:\s+(.*)$/) {
+      $line = $1;
+      $line =~ s/\s+$//; #trim right
+      my %motif_params = split(/\s+/, $line);
+      #check that we have the parameters we require
+      die("Pspm is missing required parameter(s).\n") unless (
+        defined($motif_params{'alength='}) && defined($motif_params{'w='}) && 
+        defined($motif_params{'nsites='}) &&  defined($motif_params{'E='})
+      );
+      $motif->{width} = $motif_params{'w='}; 
+      $motif->{sites} = $motif_params{'nsites='};
+      $motif->{evalue} = $motif_params{'E='};
+      if (scalar(@pspm_lines) < ($linei + $motif->{width})) {
+        die("Pspm is missing required rows\n");
+      }
+      for (my $row = 0; $row < $motif->{width}; $row++) {
+        $line = $pspm_lines[$linei + $row + 1];
+        $line =~ s/^\s+//; # trim left
+        $line =~ s/\s+$//; # trim right
+        my @probs = split(/\s+/, $line);
+        die("Pspm has incorrect row $row.\n") unless (
+          scalar(@probs) == scalar(@letters)
+        );
+        for (my $i = 0; $i < scalar(@probs); $i++) {
+          $motif->{pspm}->{$letters[$i]}->[$row] = parse_double($probs[$i]);
+        }
+      }
+      last;
+    }
+  }
+}
+
+sub parse_pssm {
+  $logger->trace("call parse_pssm") if $logger;
+  my ($motif, $alphabet, $pssm) = @_;
+  my @letters = split(//, $alphabet);
+  return unless defined $pssm;
+  my %pssm_matrix = ();
+  foreach my $letter (@letters) {
+    $pssm_matrix{$letter} = [];
+  }
+  $motif->{pssm} = \%pssm_matrix;
+
+  my @pssm_lines = split(/\n/, $pssm);
+
+  for (my $linei = 0; $linei < scalar(@pssm_lines); $linei++) {
+    my $line = $pssm_lines[$linei];
+    if ($line =~ m/log-odds matrix:/) {
+      for (my $row = 0; $row < $motif->{width}; $row++) {
+        $line = $pssm_lines[$linei + $row + 1];
+        $line =~ s/^\s+//; # trim left
+        $line =~ s/\s+$//; # trim right
+        my @scores = split(/\s+/, $line);
+        die("Pssm has incorrect row $row.\n") unless (
+          scalar(@scores) == scalar(@letters)
+        );
+        for (my $i = 0; $i < scalar(@scores); $i++) {
+          $motif->{pssm}->{$letters[$i]}->[$row] = parse_double($scores[$i]);
+        }
+      }
+    }
+  }
+}
+
+sub motif_name {
+  my ($q, $i) = @_;
+  # first see if the motif name is avaliable (it won't be for MEME)
+  my $name = $q->param('motifname'.$i);
+  unless (defined $name) {
+    # try to extract the motif name from the block parameter
+    my $block = $q->param('motifblock'.$i);
+    if (defined $block) {
+      if ($block =~ m/\bMOTIF\s+([^\s]+)\b/) {
+        $name = $1;
+      }
+    }
+  }
+  # if all else fails use a number for the motif name
+  $name = "m" . $i unless defined $name;
+  return $name;
+}
+
+sub motifs {
+  $logger->trace("call motifs") if $logger;
+  my ($q, @nums) = @_;
+
+  my $alphabet = $q->param('alphabet');
+  my $bg = parse_bg($alphabet, $q->param('bgsrc'), $q->param('bgfreq'));
+  my $strands = parse_strands($q->param('strands'), $bg->{dna});
+  my $output = "";
+  my $is_first = 1;
+  foreach my $i (@nums) { 
+    my $motif = {
+      bg => $bg, 
+      strands => $strands, 
+      pseudo => 0, 
+      id => &motif_name($q, $i)
+    };
+    parse_pspm($motif, $alphabet, $q->param('pspm'.$i));
+    # note pssm is optional, this line will do nothing if it is missing
+    parse_pssm($motif, $alphabet, $q->param('pssm'.$i));
+  
+    $logger->trace("motif $i: " . Dumper($motif)) if $logger;
+
+    $output .= intern_to_meme($motif, 1, 1, $is_first);
+    $is_first = 0;
+  }
+  return $output;
 }
 
 #
 # Test if all parameters required for a search are avaliable
 #
 sub can_search {
-  my ($start, $stop) = @_;
-  my ($all_params) = $query->param('version') && $query->param('alphabet') 
-      && $query->param('bgfreq') && $query->param('name') && $query->param('bgfreq');
-  if ($all_params) {
-    my ($i);
-    for ($i = $start; $i <= $stop; $i++) {
-      $all_params = $query->param('motifblock'.$i) && $query->param('pssm'.$i) && $query->param('pspm'.$i);
-      last unless $all_params;
-    }
+  $logger->trace("call can_search") if $logger;
+  my ($q, @nums) = @_;
+  return 0 unless $q->param('version') && $q->param('alphabet') 
+      && $q->param('bgfreq') && $q->param('name');
+  foreach my $i (@nums) {
+    return 0 unless $q->param('pspm'.$i);
   }
-  $all_params;
+  return 1;
 }
 
 #
-# Submit a search query
+# Submit a search q
 #
 sub search {
-  my($url, $start, $stop) = @_;
+  $logger->trace("call search") if $logger;
+  my($q, $url, $selected, $all) = @_;
   my(%params, $content, $i);
 
-  if (can_search($start, $stop)) {
+  my @nums = ($selected);
+  @nums = (1 .. &nmotifs($q)) if ($selected eq 'all' || $all);
+
+
+  if (can_search($q, @nums)) {
     # set up the parameters to pass
-    $params{'version'} = $query->param('version');
-    $params{'alphabet'} = $query->param('alphabet');
-    $params{'bgfreq'} = $query->param('bgfreq');
-    $params{'inline_name'} = $query->param('name');
-    $params{'inline_motifs'} = get_motif($start, $stop);
+    $params{'version'} = $q->param('version');
+    $params{'alphabet'} = $q->param('alphabet');
+    $params{'bgfreq'} = $q->param('bgfreq');
+    $params{'inline_name'} = $q->param('name');
+    $params{'inline_motifs'} = &motifs($q, @nums);
+    $params{'inline_selected'} = $selected if ($selected ne 'all' && $all);
     
     # post the query
-    my($ua) = LWP::UserAgent->new();
-    my($req) = POST "$url", [%params];
-    my($request) = $ua->request($req);
+    my $ua  = LWP::UserAgent->new();
+    my $req  = POST $url, [%params];
+    my $request  = $ua->request($req);
     $content = $request->content;
   } else {
-    $content = error_page("Missing required variable","");
+    $content = error_page($q, "Missing required variable","");
   }
-  $content;
+  return $content;
 } # search 
 
 sub error_page {
-  my($title, $message) = @_;
-  my($content) = 
+  $logger->trace("call error_page") if $logger;
+  my($q, $title, $message) = @_;
+  my $content = 
       "<html>\n".
       "\t<head>\n".
       "\t\t<title>$title</title>\n".
@@ -147,8 +332,8 @@ sub error_page {
       "\t\t\t\t<th>Parameter Value</th>\n".
       "\t\t\t</tr>\n";
   my ($param_name, $param_value);
-  foreach $param_name ($query->param()) {
-    $param_value = $query->param($param_name);
+  foreach $param_name ($q->param()) {
+    $param_value = $q->param($param_name);
     $content .=
         "\t\t\t<tr>\n".
         "\t\t\t\t<td>$param_name</td>\n".
@@ -159,20 +344,44 @@ sub error_page {
       "\t\t</table>\n".
       "\t</body>\n".
       "</html>";
-  $content;
+  return $content;
+}
+
+sub program_error {
+  my ($q, $program, $status) = @_;
+  # check status
+  if ($status == -1) {
+    return error_page($q, "$program error", "$program failed to run.");
+  } elsif ($status & 127) {
+    return error_page($q, "$program error", 
+      sprintf("%s died with signal %d, %s coredump.",
+        $program, ($status & 127), ($status & 128) ? 'with' : 'without'
+      )
+    );
+  } elsif ($status != 0) {
+    return error_page($q, "$program error", 
+      sprintf("%s exited with value %d indicating failure.", $program, $? >> 8)
+    );
+  }
 }
 
 #
 # Submit a block to the blocks processor
 #
 sub submit_block {
-  my($blocks_url, $start, $end) = @_;
+  $logger->trace("call submit_block") if $logger;
+  my($q, $blocks_url, $motif) = @_;
   my($content, $blocks, $i);
 
   # get the BLOCK(S)
-  $blocks = "";
-  for ($i = $start; $i <= $end; $i++) {
-    $blocks .= param('BLOCKS'.$i);
+  if ($motif eq 'all') {
+    $blocks = "";
+    my $end = &nmotifs($q);
+    for ($i = 1; $i <= $end; $i++) {
+      $blocks .= $q->param('BLOCKS'.$i);
+    }
+  } else {
+    $blocks = $q->param('BLOCKS'.$motif);
   }
 
   my $ua = LWP::UserAgent->new();
@@ -195,172 +404,153 @@ sub submit_block {
   $content;
 } # submit_block
 
-#
-# Compare a PSPM to the TOMTOM motif database search tool
-#
-sub submit_pspm_to_tomtom {
-  my($tomtom_url, $number) = @_;
-  my(@fields, $nsites, $i, $n, $w, $pspm, $row, $col);
+sub get_param_with_default {
+  $logger->trace("call get_param_with_default") if $logger;
+  my ($q, $name, $num, $default) = @_;
+  my $param;
+  $param = $q->param($name .'_' . $num) if defined($num);
+  $param = $q->param($name) unless defined $param;
+  $param = $default unless defined $param;
+  return $param;
+}
 
-  # get the motif PSPM 
-  $_ = param('pspm'.$number);
-  @fields = split;
+sub get_pos_num {
+  my ($txt) = @_;
 
-  # ignore 1st 10 entries
-  $nsites = $fields[7];# save number of sites
-  for ($i = 0; $i <= $#fields - 10; $i++) { 
-    $fields[$i] = $fields[$i+10] * $nsites; 
-  }
-  $#fields = $#fields - 10;
-
-  # rotate PSPM 90 degrees (natural format) as a string with newlines
-  $n = $#fields + 1;		# number of entries in motif
-  $w = $n/4;			# motif width
-  $pspm = "";
-  for ($row=0; $row<4; $row++) {
-    for ($col=0; $col<$w; $col++) {
-      $pspm .= " " . $fields[($col*4) + $row];
-    }
-    $pspm .= "\n";		# terminate row with newline
-  }
-
-  # create the request
-  my $ua = LWP::UserAgent->new();
-  my $req = POST "$tomtom_url",
-    Content_Type => 'multipart/form-data',
-    Content => [ 'query' => $pspm, 'query_name' => "Motif_$number" ];
-  my $request = $ua->request($req);
-
-  my $content = $request->content;
-
-  # return the page
-  $content;
-} # submit_pspm_to_tomtom
-
-sub generate_logo {
-  my ($number) = @_;
-  my ($bin) = "@MEME_DIR@/bin";
-
-  binmode STDOUT;
-
-  #print "Content-type: text/plain", "\n\n";
-  #print "Hello World";
-  #exit(0);
-  my ($content) = "";
-
-
-  my ($motifs) = get_motif($number, $number);
-
-  #print "Content-type: text/plain", "\n\n";
-  #print $motifs;
-  #exit(0);
-
-  # write the motifs to a temporary file that will be deleted when perl exits
-  my ($fh, $tmpname);
-  ($fh, $tmpname) = tempfile(UNLINK => 1);
-  print($fh $motifs);
-  close($fh);
-
-  #print "Content-type: text/plain", "\n\n";
-  #print "cat $tmpname", "\n";
-  #print `cat $tmpname`;
-  #exit(0);
-
-  # get parameters
-  my ($ssc, $png, $rc, $width, $height, $outname);
-  $ssc = ($query->param('logossc_' . $number) eq "true");
-  $png = ($query->param('logoformat_' . $number) eq "png");
-  $rc  = ($query->param('logorc_' . $number) eq "true");
-  $width = ($query->param('logowidth_'.$number));
-  $height = ($query->param('logoheight_'.$number));
-
-  if ($width =~ m/^\s*(\d+(.\d+)?)\s*$/) {
-    $width = "-w $1";
+  if ($txt =~ m/^\s*(\d+(.\d+)?)\s*$/) {
+    return $1;
   } else {
-    $width = "";
+    return undef;
   }
+}
 
-  if ($height =~ m/^\s*(\d+(.\d+)?)\s*$/) {
-    $height = "-h $1";
-  } else {
-    $height = "";
-  }
-
+sub logo_name {
+  my ($rc, $ssc, $png, $number) = @_;
   # generate the name that should be specified for downloading
-  $outname = "logo";
+  my $name = "logo";
   if ($rc) {
-    $outname .= "_rc";
+    $name .= "_rc";
   }
   if ($ssc) {
-    $outname .= "_ssc";
+    $name .= "_ssc";
   }
-  $outname .= $number;
-  $outname .= ".";
+  $name .= $number;
+  $name .= ".";
   if ($png) {
-    $outname .= "png";
+    $name .= "png";
   } else {
-    $outname .= "eps";
+    $name .= "eps";
   }
+  return $name;
+}
 
-  #print "Content-type: text/plain", "\n\n";
-  #print "ceqlogo -k AA -i $tmpname", "\n";
-  #print `@MEME_DIR@/bin/ceqlogo -k AA -i $tmpname`;
-  #print "cat $tmpname", "\n";
-  #print `cat $tmpname`;
-  #exit(0);
-
-  # find out the format
-  my ($alphabet_size) = length($query->param('alphabet'));
-  my ($kind);
-  if ($alphabet_size < 20) {
-    $kind = "NA";
-  } else {
-    $kind = "AA";
-  }
-
-  # setup ssc toggle
-  my ($ssc_toggle) = "";
+sub logo_desc {
+  my ($program, $ssc) = @_;
+  my $fineprint = $program . ' ';
   if ($ssc) {
-    $ssc_toggle = "-E -S";
-  }
-
-
-  # setup reverse complement flag as required
-  # note that only nucleic acid can be reverse complemented
-  my ($rc_flag) = "";
-  if ($rc and $alphabet_size < 20) {
-    $rc_flag = "-r";
-  }
-
-  my $fineprint = "MEME ";
-  if ($ssc) {
-    $fineprint = $fineprint."(with SSC)";
+    $fineprint = $fineprint.'(with SSC)';
   } else {
-    $fineprint = $fineprint."(no SSC)";
+    $fineprint = $fineprint.'(no SSC)';
   }
   my (undef,$min,$hour,$day,$month,$year,undef,undef,undef) = localtime(time);
   $year += 1900; # year contains years since 1900
   $month += 1; # month counted from zero.
   $fineprint .= sprintf("%d.%d.%d %02d:%02d", $day, $month, $year, $hour, $min);
+  return $fineprint;
+}
 
-  # generate the image content
-  if ($png) {
-    $content = `$bin/ceqlogo -Y -N $ssc_toggle -k $kind $rc_flag -d \"$fineprint\" -t \"\" -x \"\" $width $height -i $tmpname | $bin/convert - png:-`;
-  } else {
-    $content = `$bin/ceqlogo -Y -N $ssc_toggle -k $kind $rc_flag -d \"$fineprint\" -t \"\" -x \"\" $width $height -i $tmpname`;
-  }
-  #print "Content-type: text/plain\n\n";
-  #print $content;
-  #exit(0);
+sub unlink1 {
+  my ($fh, $filename) = @_;
+  close($fh);
+  unlink($filename);
+}
 
-  # this header tells the browser to download the file
-  print "Content-Disposition: attachment; filename=$outname", "\n"; 
+sub generate_logo {
+  $logger->trace("call generate_logo") if $logger;
+  my ($q, $number) = @_;
+  my $bin = '@MEME_DIR@/bin';
+  my $gs = '@WHICHGHOSTSCRIPT@';
+  $gs = 'gs' if $gs =~ m/\@WHICH[G]HOSTSCRIPT\@/; # The makefile needs to be updated but I can't do that in a patch
+
+  # mime type
+  my $mime_type = "application/postscript";
+
+  # get logo settings
+  my ($program, $dna, $ssc, $png, $rc, $width, $height);
+  $program = $q->param('program');
+  $program = 'MEME' unless defined $program;
+  $dna = (length(get_param_with_default($q, 'alphabet', undef, '')) < 20);
+  $ssc = (get_param_with_default($q, 'logossc', $number, 'false') eq 'true');
+  $png = (get_param_with_default($q, 'logoformat', $number, 'png') eq 'png');
+  $rc = (get_param_with_default($q, 'logorc', $number, 'false') eq 'true');
+  $width = get_pos_num(get_param_with_default($q, 'logowidth', $number, ''));
+  $height = get_pos_num(get_param_with_default($q, 'logoheight', $number, ''));
+
+  # write the motif to a temporary file
+  my ($motif_fh, $motif_nam) = &tempfile('motif_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
+  print($motif_fh &motifs($q, $number));
+
+  # create a temporary file as destination of ceqlogo
+  my ($img_fh, $img_nam) = &tempfile('eps_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
+
+  # create arguments to ceqlogo
+  my @ceqlogo_args = ('-Y', '-N'); # enable Y axis, number X axis
+  push(@ceqlogo_args, '-t', '', '-x', ''); # remove title, remove X axis label
+  push(@ceqlogo_args, '-k', ($dna ? 'NA' : 'AA')); # set alphabet type
+  push(@ceqlogo_args, '-d', &logo_desc($program, $ssc)); # set descriptive fine print
+  push(@ceqlogo_args, '-E', '-S') if $ssc; # if ssc: enable error bars, enable SSC
+  push(@ceqlogo_args, '-r') if ($rc && $dna); # if rc: enable reverse complement mode
+  push(@ceqlogo_args, '-w', $width) if $width; # set the width
+  push(@ceqlogo_args, '-h', $height) if $height; # set the height
+  push(@ceqlogo_args, '-i', $motif_nam); # set the input file
+  push(@ceqlogo_args, '-o', $img_nam);
+
+  # run ceqlogo
+  my $status = system(&catfile($bin, 'ceqlogo'), @ceqlogo_args);
+  
+  # remove motif temporary file
+  &unlink1($motif_fh, $motif_nam);
+
+  # check status
+  return &program_error($q, 'ceqlogo', $status) if $status;
+
   if ($png) {
-    print "Content-type: image/png", "\n";
-  } else {
-    print "Content-type: application/postscript", "\n";
+    # create a temporary file as destination of ghostscript
+    my ($png_fh, $png_nam) = &tempfile('png_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
+
+    # create arguments to ghostscript
+    my @gs_args = (
+      '-q', '-r100', '-dSAFER', '-dBATCH', '-dNOPAUSE', '-dDOINTERPOLATE', 
+      '-sDEVICE=pngalpha', '-dBackgroundColor=16#FFFFFF', '-dTextAlphaBits=4', 
+      '-dGraphicsAlphaBits=4', '-dEPSCrop'
+    );
+    push(@gs_args, '-sOutputFile='.$png_nam, $img_nam);
+
+    # run ghostscript
+    $status = system($gs, @gs_args);
+
+    # check status
+    return &program_error($q, 'ghostscript', $status) if $status;
+    
+    # remove eps temporary file
+    &unlink1($img_fh, $img_nam);
+
+    # update the image to be the png
+    ($img_fh, $img_nam) = ($png_fh, $png_nam);
+    $mime_type = "image/png";
   }
-  print "\n";
+
+  # slurp in content
+  seek($img_fh, 0, SEEK_SET);
+  my $content = do { local( $/ ); <$img_fh>};
+
+  # remove image file
+  &unlink1($img_fh, $img_nam);
+
+  # output the image
+  my $outname = &logo_name($rc, $ssc, $png, $number);
+  binmode STDOUT;
+  print $q->header(-type=>$mime_type, -Content_Disposition=>"attachment; filename=$outname");
   print $content;
   exit(0);
 }

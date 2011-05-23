@@ -461,7 +461,7 @@ boolean   chooseall = false, quietly = false, gotinputfile = false,
           manyout = false, dolower = false, doupper = false, doreverse= false,
           askout  = true, dopipe= false, interleaved = false;
 short     nfile = 0, iwhichlist=0, nwhichlist = 0;
-short     whichlist[kMaxwhichlist+1];
+long      whichlist[kMaxwhichlist+1]; /* changed short to long - James J */
 long      whichSeq = 0, outform = kNoformat;
 char      onamestore[128], *oname = onamestore;
 FILE      *foo = NULL;
@@ -489,7 +489,7 @@ between calls to local main() */
 int readopt( char *sopt)
 {
   char    sparamstore[256], *sparam= sparamstore;
-  short   n=0;
+  long    n=0; /* changed from short to long - James J (UQ) */
 
   /* fprintf(stderr,"readopt( %s) == ", sopt); */
 
@@ -576,7 +576,7 @@ int readopt( char *sopt)
       do {
         while (*cp!=0 && !isdigit((int) *cp)) cp++;
         if (*cp!=0) {
-          n = atoi( cp);
+          n = atol( cp); /* changed from atoi to atol - James J (UQ) */
           whichlist[nwhichlist++]= n;
           while (*cp!=0 && isdigit((int) *cp)) cp++;
           }
@@ -718,9 +718,9 @@ extern int main( int argc, char *argv[])
 #endif
 {
 boolean   closein = false;
-short     ifile, nseq, atseq, format, err = 0, seqtype = kDNA,
+short     ifile, format, err = 0, seqtype = kDNA,
           nlines=0, seqout = 0, phylvers = 2;
-long      i, skiplines, seqlen, seqlen0=0;
+long      atseq, nseq, i, skiplines, seqlen, seqlen0=0; /* changed atseq and nseq from short to long - James J (UQ) */
 unsigned long  checksum= 0, checkall= 0;
 char      *seq=NULL, *cp=NULL, *firstseq = NULL, *seqlist=NULL,
 	    *progname;

@@ -13,22 +13,37 @@ our @EXPORT_OK = qw(get_safe_name get_safe_file_name getnum is_numeric get_alph
     valid_address valid_meme_version add_status_msg update_status loggable_args loggable_date write_invocation_log invoke);
 
 use Cwd;
-use Fcntl qw(O_APPEND O_CREAT O_WRONLY SEEK_SET);
+use Fcntl qw(O_APPEND O_CREAT O_WRONLY O_TRUNC SEEK_SET);
 use File::Basename qw(fileparse);
 use File::Copy qw(copy);
-use File::Spec::Functions qw(catfile splitdir);
+use File::Spec::Functions qw(catfile splitdir tmpdir);
 use File::Temp qw(tempfile);
 use HTTP::Request::Common qw(GET);
 use XML::Simple;
 use HTML::PullParser;
 use HTML::Template;
 use Sys::Hostname;
+use Time::HiRes qw(gettimeofday tv_interval);
 
 use lib qw(@PERLLIBDIR@);
 use CatList qw(load_categories load_entry);
 
+# Setup logging
+my $logger = undef;
+eval {
+  require Log::Log4perl;
+  Log::Log4perl->import();
+};
+unless ($@) {
+  Log::Log4perl::init('@APPCONFIGDIR@/logging.conf');
+  $logger = Log::Log4perl->get_logger('meme.cgi.utils');
+}
+
 my $template_dir = '@WEB_DIR@/cgi-bin';
 my $service_invocation_log_dir = '@MEMELOGS@';
+my $tmpdir = '@TMP_DIR@';
+# use the perl default if none is supplied or the replace fails
+$tmpdir = &tmpdir() if ($tmpdir eq '' || $tmpdir =~ m/^\@TMP[_]DIR\@$/);
 ##############################################################################
 #          Functions
 ##############################################################################
@@ -96,6 +111,17 @@ sub getnum {
 # Utils
 #
 sub is_numeric { defined &getnum($_[0]) } 
+
+#
+# Output large integers with commas
+#
+#
+sub commify {
+  my $input = shift;
+  $input = reverse $input;
+  $input =~ s/(\d\d\d)(?=\d)(?!\d*\.)/$1,/g;
+  return reverse $input;
+} 
 
 #
 # get the alphabet of a string: DNA or PROTEIN
@@ -227,8 +253,8 @@ sub update_status {
     push(@found_files, $entry) if (defined($file) && -e $file && -s $file);
   }
 
-  my $fh; # I'm suspicious that the 0777 may be too permissive (but that's what we had before)
-  sysopen($fh, $output_file, O_CREAT | O_WRONLY, 0777) or die("Failed to open \"$output_file\".");
+  my $fh;
+  sysopen($fh, $output_file, O_CREAT | O_WRONLY | O_TRUNC) or die("Failed to open \"$output_file\".");
   my $template = HTML::Template->new(filename => "$template_dir/job_status.tmpl");
   $template->param(program => $program, refresh => $refresh, files => \@found_files, msgs => $msg_list, status => $status);
   print $fh $template->output;
@@ -342,21 +368,36 @@ sub _fix_xml {
 # PROG => program name
 # BIN => program directory
 # ARGS => reference to array of program arguments
-# IN_FILE => file to set as stdin
+# IN_FILE => file name or handle to set as stdin
 # IN_VAR => variable (or reference to variable) to feed in as stdin
-# OUT_FILE => file to store stdout
+# IN_NAME => the displayed name for the source of stdin
+# ALL_FILE => file name or handle to store stdout and stderr
+# ALL_VAR => reference to variable to store stdout and stderr
+# ALL_NAME => the displayed name for the destination of output
+# OUT_FILE => file name or handle to store stdout
 # OUT_VAR => reference to variable to store stdout
-# ERR_FILE => file to store stderr
+# OUT_NAME => the displayed name for the destination of stdout
+# ERR_FILE => file name or handle to store stderr
 # ERR_VAR => reference to variable to store stderr
+# ERR_NAME => the displayed name for the destination of stderr
 # CHECK_STATUS => true to die on bad status codes
+# TRUNCATE => true to truncate output files if they exist
 # CMD => reference to store a human readable form of the command run
+# TIME => reference to store the running time in seconds (floating point)
+# TMPDIR => directory to create temporary files
 # 
 sub invoke {
   my %opts = @_;
+  my $logger = $opts{LOGGER};
+  $logger->trace("sub invoke") if $logger;
+  # output truncates?
+  my $dir = ($opts{TRUNCATE} ? '>' : '>>'); #direction
+  # temp file directory
+  my $tmpdir = ($opts{TMPDIR} ? $opts{TMPDIR} : &tmpdir());
   # get program
   my $prog = $opts{PROG};
-  my $exe = (defined($opts{BIN}) ? catfile($opts{BIN}, $prog) : $prog);
-  die("No program passed to _invoke") unless defined($prog);
+  die("No program passed to invoke") unless defined($prog);
+  my $exe = (defined($opts{BIN}) ? &catfile($opts{BIN}, $prog) : $prog);
   # get args
   my $args_ref = $opts{ARGS};
   my @args = ();
@@ -364,85 +405,161 @@ sub invoke {
     @args = @{$args_ref};
   }
   # make command line for printing
-  my $cmd = loggable_args($prog, @args);
+  my $cmd = &loggable_args($prog, @args);
+  # do redirection
+  my $display_name;
   # check if we're redirecting stdin
   my ($in_old, $in_tmp, $in_nam);
   if (defined($opts{IN_FILE}) || defined($opts{IN_VAR})) {
-    #save stdin
+    $logger->trace("invoke - redirecing stdin") if $logger;
+    # save stdin
     open($in_old, "<&STDIN") or die("Can't dup STDIN: $!");
+    # redirect stdin
     if (defined($opts{IN_FILE})) { # read stdin from specified file
-      $in_nam = $opts{IN_FILE};
-      $cmd .= ' < '.loggable_arg($in_nam);
+      if (ref($opts{IN_FILE})) { # file handle (we hope)
+        my $handle = $opts{IN_FILE};
+        open(STDIN, '<&', $handle) or die("Can't redirect STDIN: $!");
+        $display_name = 'input_file';
+      } else { # file name (we hope)
+        my $name = $opts{IN_FILE};
+        open(STDIN, '<', $name) or die("Can't redirect STDIN: $!");
+        $display_name = &loggable_arg($name);
+      }
     } else { # read stdin from a temp file which we preload with the var
-      # make a temporary file
-      ($in_tmp, $in_nam) = tempfile(UNLINK => 1);
-      # write the variable to the file
-      my $var = $opts{IN_VAR};
+      $in_tmp = &tempfile('stdin_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1); # make a temporary file
+      my $var = $opts{IN_VAR}; # variable could be passed as a ref or scalar
       my $var_ref = (ref($var) ? $var : \$var);
-      print $in_tmp ${$var_ref};
-      $cmd .= ' < $input';
+      print $in_tmp ${$var_ref}; # write variable to file
+      seek($in_tmp, 0, SEEK_SET); # rewind file
+      open(STDIN, '<&', $in_tmp) or die("Can't redirect STDIN: $!");
+      $display_name = '$input';
     }
-    open(STDIN, '<', $in_nam) or die("Can't redirect STDIN: $!");
+    $display_name = $opts{IN_NAME} if defined($opts{IN_NAME});
+    $cmd .= ' < ' . $display_name;
   }
-  # check if we're redirecting stdout
-  my ($out_old, $out_tmp, $out_nam);
-  if (defined($opts{OUT_FILE}) || defined($opts{OUT_VAR})) {
-    #save stdout
+  # check for output redirection
+  my ($out_old, $err_old);
+  my ($all_tmp, $out_tmp, $err_tmp);
+  if (defined($opts{ALL_FILE}) || defined($opts{ALL_VAR})) {
+    $logger->trace("invoke - redirecing output") if $logger;
+    # save stdout and stderr
     open($out_old, ">&STDOUT") or die("Can't dup STDOUT: $!");
-    if (defined($opts{OUT_FILE})) { # send stdout to specified file
-      $out_nam = $opts{OUT_FILE};
-      $cmd .= ' 1> '.loggable_arg($out_nam);
-    } else { # send stdout to a temp file which we can read in to the var
-      # make a temporary file
-      ($out_tmp, $out_nam) = tempfile(UNLINK => 1);
-      $cmd .= ' 1> $output';
-    }
-    open(STDOUT, '>', $out_nam) or die("Can't redirect STDOUT: $!");
-  }
-  # check if we're redirecting stderr
-  my ($err_old, $err_tmp, $err_nam);
-  if (defined($opts{ERR_FILE}) || defined($opts{ERR_VAR})) {
-    #save stderr
     open($err_old, ">&STDERR") or die("Can't dup STDERR: $!");
-    if (defined($opts{ERR_FILE})) { # send stderr to specified file
-      $err_nam = $opts{ERR_FILE};
-      $cmd .= ' 2> '.loggable_arg($err_nam);
-    } else { # send stderr to a temp file which we can read in to the var
-      # make a temporary file
-      ($err_tmp, $err_nam) = tempfile(UNLINK => 1);
-      $cmd .= ' 2> $error';
+    # redirect stdout and stderr
+    if (defined($opts{ALL_FILE})) { # send output to specified file
+      truncate($opts{ALL_FILE}, 0) if ($opts{TRUNCATE});
+      if (ref($opts{ALL_FILE})) { # file handle (we hope)
+        my $handle = $opts{ALL_FILE};
+        open(STDOUT, '>>&', $handle) or die("Can't redirect STDOUT: $!");
+        open(STDERR, '>>&', $handle) or die("Can't redirect STDERR: $!");
+        $display_name = 'output_file';
+      } else { # file name (we hope)
+        my $name = $opts{ALL_FILE};
+        open(STDOUT, '>>', $name) or die("Can't redirect STDOUT: $!");
+        open(STDERR, '>>', $name) or die("Can't redirect STDERR: $!");
+        $display_name = &loggable_arg($name);
+      }
+    } else {
+      $all_tmp = &tempfile('allout_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1); # make a temporary file
+      open(STDOUT, '>>&', $all_tmp) or die("Can't redirect STDOUT: $!");
+      open(STDERR, '>>&', $all_tmp) or die("Can't redirect STDERR: $!");
+      $display_name = '$all_messages';
     }
-    open(STDERR, '>', $err_nam) or die("Can't redirect STDERR: $!");
+    # turn off buffering so output order is maintained
+    my $oldfh;
+    $oldfh = select(STDOUT);
+    $| = 1;
+    select(STDERR);
+    $| = 1;
+    select($oldfh);
+    # update command
+    $display_name = $opts{ALL_NAME} if defined($opts{ALL_NAME});
+    $cmd .= ' &'. $dir . ' ' . $display_name;
+  } else {
+    # check if we're redirecting stdout
+    if (defined($opts{OUT_FILE}) || defined($opts{OUT_VAR})) {
+    $logger->trace("invoke - redirecing stdout") if $logger;
+      # save stdout
+      open($out_old, ">&STDOUT") or die("Can't dup STDOUT: $!");
+      # redirect stdout
+      if (defined($opts{OUT_FILE})) { # send stdout to specified file
+        if (ref($opts{OUT_FILE})) { # file handle (we hope)
+          my $handle = $opts{OUT_FILE};
+          open(STDOUT, $dir.'&', $handle) or die("Can't redirect STDOUT: $!");
+          $display_name = 'output_file';
+        } else { # file name (we hope)
+          my $name = $opts{OUT_FILE};
+          open(STDOUT, $dir, $name) or die("Can't redirect STDOUT: $!");
+          $display_name = &loggable_arg($name);
+        }
+      } else { # send stdout to a temp file which we can read in to the var
+        $out_tmp = &tempfile('stdout_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1); # make a temporary file
+        open(STDOUT, '>&', $out_tmp) or die("Can't redirect STDOUT: $!");
+        $display_name = '$output_messages';
+      }
+      $display_name = $opts{OUT_NAME} if defined($opts{OUT_NAME});
+      $cmd .= ' 1'. $dir . ' ' . $display_name;
+    }
+    # check if we're redirecting stderr
+    if (defined($opts{ERR_FILE}) || defined($opts{ERR_VAR})) {
+    $logger->trace("invoke - redirecing stderr") if $logger;
+      # save stderr
+      open($err_old, ">&STDERR") or die("Can't dup STDERR: $!");
+      # redirect stderr
+      if (defined($opts{ERR_FILE})) { # send stderr to specified file
+        if (ref($opts{ERR_FILE})) { # file handle (we hope)
+          my $handle = $opts{ERR_FILE};
+          open(STDERR, $dir.'&', $handle) or die("Can't redirect STDERR: $!");
+          $display_name = 'error_file';
+        } else { # file name (we hope)
+          my $name = $opts{ERR_FILE};
+          open(STDERR, $dir, $name) or die("Can't redirect STDERR: $!");
+          $display_name = &loggable_arg($name);
+        }
+      } else { # send stderr to a temp file which we can read in to the var
+        $err_tmp = &tempfile('stderr_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1); # make a temporary file
+        open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
+        $display_name = '$error_messages';
+      }
+      $display_name = $opts{ERR_NAME} if defined($opts{ERR_NAME});
+      $cmd .= ' 2' . $dir . ' ' . $display_name;
+    }
   }
+  # record the time before starting the program
+  $logger->trace("invoke - recording start time") if $logger;
+  my $t0 = [&gettimeofday()];
   # run the command
+  $logger->trace("invoke - running") if $logger;
   my $status = system($exe, @args);
-  # reset stdin
+  # record the time after completing the program
+  $logger->trace("invoke - recording end time") if $logger;
+  my $t1 = [&gettimeofday()];
+  # check if the caller wants the elapsed time
+  if (defined($opts{TIME})) {
+    ${$opts{TIME}} = &tv_interval($t0, $t1);
+  }
+  # reset file descriptors
   if (defined($in_old)) {
+    $logger->trace("invoke - reseting stdin") if $logger;
     open(STDIN, "<&", $in_old) or die("Can't reset STDIN: $!");
   }
-  # reset stdout
   if (defined($out_old)) {
+    $logger->trace("invoke - reseting stdout") if $logger;
     open(STDOUT, ">&", $out_old) or die("Can't reset STDOUT: $!");
   }
-  # reset stderr
   if (defined($err_old)) {
+    $logger->trace("invoke - reseting stderr") if $logger;
     open(STDERR, ">&", $err_old) or die("Can't reset STDERR: $!");
   }
-  # clean up stdin temp file
-  if (defined($in_tmp)) {
-    close($in_tmp);
-  }
-  # read and close stdout temp file
-  if (defined($out_tmp)) {
-    ${$opts{OUT_VAR}} = do {local $/ = undef; <$out_tmp>};
-    close($out_tmp);
-  }
-  # read and close stderr temp file
-  if (defined($err_tmp)) {
-    ${$opts{ERR_VAR}} = do {local $/ = undef; <$err_tmp>};
-    close($err_tmp);
-  }
+  # close stdin temporary file
+  close($in_tmp) if (defined($in_tmp));
+  # rewind, slurp and close temporary files
+  ${$opts{ALL_VAR}} = &rewind_slurp_close($all_tmp) if (defined($all_tmp));
+  ${$opts{OUT_VAR}} = &rewind_slurp_close($out_tmp) if (defined($out_tmp));
+  ${$opts{ERR_VAR}} = &rewind_slurp_close($err_tmp) if (defined($err_tmp));
+
   if ($opts{CHECK_STATUS}) {
+    $logger->trace("invoke - checking status") if $logger;
     # check status
     if ($status == -1) {
       die("Failed to execute command '". $cmd . "': $!");
@@ -458,6 +575,7 @@ sub invoke {
     ${$opts{CMD}} = $cmd;
   }
 
+  $logger->trace("invoke - returning") if $logger;
   return $status;
 }
 
@@ -639,6 +757,20 @@ sub check_description
   }
 } # check_description
 
+#
+# I wanted to use the unlink1 used by File::Temp
+# but for some reason they don't allow it to be
+# exported. It shouldn't matter that I don't
+# get the stat compare before the delete though
+# as there shouldn't be any doubt that they
+# refer to the same file.
+#
+sub unlink1 {
+  $logger->trace("sub unlink1") if $logger;
+  my ($fh, $filename) = @_;
+  close($fh);
+  unlink($filename);
+}
 
 #
 # get sequence data
@@ -657,6 +789,7 @@ sub check_description
 # glam2.pl
 #
 sub get_sequence_data {
+  $logger->trace("sub get_sequence_data") if $logger;
   my $self = shift;
   die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
@@ -668,7 +801,11 @@ sub get_sequence_data {
     $shuffle,         # shuffle sequences if true
     $purge_score,     # if nonempty the score for purge
     $dust_cutoff,     # if nonempty the cutoff for dust
+    $dataset_name     # if nonempty the name of the dataset used in messages
   ) = @_;
+  $logger->debug('get_sequence_data - file: "' . $file . '" file size: ' . (-s $file)) if $logger;
+
+  $dataset_name = 'input dataset' unless defined($dataset_name);
   # return values
   my $fasta_data = ""; # sequence data in FASTA format
   my $alphabet = "UNRECOGNIZED"; # sequence alphabet DNA/PROTEIN
@@ -688,14 +825,16 @@ sub get_sequence_data {
   my ($fasta_tmp, $fasta_nam);
 
   # other vars
-  my ($status, $error);
+  my ($status, $errors, $size, $has_problems);
 
   # check that sequence data was provided
   if (!$file && !$data) {
     $self->whine(
-      "You haven't entered any sequence data. <br />",
-      "If you still wish to submit a query, please go back and enter the",
-      "name of a sequence file or the actual sequences."
+      "No data was entered for the $dataset_name but $PROGRAM requires the ",
+      "$dataset_name to run.<br />",
+      "If you still wish to submit a query, please go back and either select ",
+      "a sequence file to upload or paste the actual sequences for the ",
+      "$dataset_name."
     );
     goto DONE;
   }
@@ -703,128 +842,135 @@ sub get_sequence_data {
   # don't allow both datafile and data
   if ($file && $data) {
     $self->whine(
-      "You may not enter <i>both</i> the name of a sequence file and sequences.<br />",
-      "If you still wish to submit a query, please go back and erase either",
-      "what you have written in the <i>name of a file</i> field or",
-      "in the <i>actual sequences</i> field."
+      "Both the sequence file and actual sequences were entered for the ",
+      "$dataset_name.<br />",
+      "If you still wish to submit a query, please go back and either clear",
+      "the file selection or erase the content of the actual sequences field."
     );
     goto DONE;
   }
 
   # don't allow empty sequence files
   if ($file && (-s $file) == 0) {
-    $self->whine("Your sequence file is empty.");
+    $self->whine(
+      "The sequence file entered for the $dataset_name is empty ",
+      "but $PROGRAM requires at least 1 sequence to run.<br />",
+      "If you still wish to submit a query, please go back and select ",
+      "a non-empty sequence file to upload or paste actual sequences for ",
+      "the $dataset_name."
+    );
     goto DONE;
   }
-
-  #
-  # create a file containing the raw sequences
-  #
-
-  # slurp the uploaded file into a scalar if there was no textbox data
-  $data = do {local $/; <$file>} unless ($data);
-
-  # convert to UNIX EOL
-  $data =~ s/\r\n/\n/g;        # Windows -> UNIX eol
-  $data =~ s/\r/\n/g;            # MacOS -> UNIX eol
 
   # print raw sequences to a file
-  ($raw_tmp, $raw_nam) = tempfile(UNLINK => 1);
-  print $raw_tmp $data;
-
-  #
-  # convert raw sequences to FASTA format using READSEQ
-  #
-  ($cooked_tmp, $cooked_nam) = tempfile(UNLINK => 1);
-  $status = &invoke(BIN => $BIN_DIR, PROG => 'readseq', ARGS => ['-a', '-f=8', $raw_nam], OUT_FILE => $cooked_nam, ERR_VAR => \$error);
-
-  # check for errors
-  if ($status) {
-    $self->whine(
-      "An error occurred when the READSEQ program attempted to convert",
-      "your dataset to FASTA format.<br />",
-      "READSEQ returned: <pre>$error</pre>"
-    );
-    goto DONE;
+  ($raw_tmp, $raw_nam) = tempfile('raw_seqs_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
+  $logger->debug('get_sequence_data - $raw_tmp: ' . $raw_nam) if $logger;
+  if ($data) {
+    # convert to UNIX EOL
+    $data =~ s/\r\n/\n/g;        # Windows -> UNIX eol
+    $data =~ s/\r/\n/g;            # MacOS -> UNIX eol
+    # print to file
+    print $raw_tmp $data;
+  } else {
+    # copy the file changing to UNIX EOL
+    my $line;
+    while ($line = <$file>) {
+      chomp($line);
+      print $raw_tmp $line, "\n";
+    }
   }
 
-  #
-  # get information on sequences
-  #
-  my($getsize_seqs, $getsize_cooked);
+  # run GETSIZE on the raw sequences and see if it reports any errors
+  $status = &invoke(BIN => $BIN_DIR, PROG => 'getsize', ARGS => [$raw_nam], 
+    OUT_VAR => \$size, ERR_VAR => \$errors, LOGGER => $logger);
+  $logger->debug('get_sequence_data - GETSIZE on raw seqs: ' . $size) if $logger;
 
-  # Run the 'getsize' program to get information on the raw sequence data.
-  &invoke(BIN => $BIN_DIR, PROG => 'getsize', ARGS => [$raw_nam], OUT_VAR => \$getsize_seqs, ERR_FILE => '/dev/null');
+  if ($errors || $status) {
+    # maybe the file is not FASTA format? Attempt to convert it using READSEQ
+    ($cooked_tmp, $cooked_nam) = tempfile('cooked_seqs_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
+    $status = &invoke(BIN => $BIN_DIR, PROG => 'readseq', ARGS => 
+      ['-a', '-f=8', $raw_nam], OUT_FILE => $cooked_nam, ERR_VAR => \$errors);
 
-  # Run the 'getsize' program to get information on converted data; will
-  # be unchanged if it is FASTA (note -nd means do not print warnings about duplicate sequences)
-  $status = &invoke(BIN => $BIN_DIR, PROG => 'getsize', ARGS => ['-nd', $cooked_nam], OUT_VAR => \$getsize_cooked, ERR_VAR => \$error);
+    # check for errors
+    if ($status) {
+      $self->whine(
+        "The sequences submitted for the $dataset_name could not be read as ",
+        "FASTA format and automatic conversion using the READSEQ program ",
+        "failed.<br />",
+        "READSEQ returned: <pre>$errors</pre><br />",
+        "If you still wish to submit a query, please go back and select ",
+        "a FASTA formatted sequence file to upload or paste actual ",
+        "sequences in FASTA format for the $dataset_name."
+      );
+      goto DONE;
+    }
+
+    #run GETSIZE on the converted sequences
+    #(note -nd means do not print warnings about duplicate sequences)
+    $status = &invoke(BIN => $BIN_DIR, PROG => 'getsize', ARGS => 
+        ['-nd', $cooked_nam], OUT_VAR => \$size, 
+        ERR_VAR => \$errors);
+    $logger->debug('get_sequence_data - GETSIZE on cooked seqs: ' . $size) if $logger;
   
-  # check for errors
-  if ($error || $status) {
-    $self->whine(
-      "After converting to FASTA format using the READSEQ program,",
-      "the following errors in your dataset were detected:<br /><pre>$error</pre>",
-      "<br />Make sure all your sequences are in the same format since READSEQ",
-      "assumes that all sequences are in the same format as the first sequence.",
-    );
-    goto DONE;
-  }
-
-  # choose between the original and the cooked version
-  if ($getsize_seqs ne $getsize_cooked) {
-    # use cooked dataset
-    $getsize_seqs = $getsize_cooked;
+    # check for errors
+    if ($errors || $status) {
+      $self->whine(
+        "The sequences submitted for the $dataset_name were converted to ",
+        "FASTA format but in the process of detecting the alphabet and size ",
+        "the following errors in your dataset were detected:<br /><pre>$errors</pre>",
+        "<br />Make sure all your sequences are in the same format since READSEQ",
+        "assumes that all sequences are in the same format as the first sequence."
+      );
+      goto DONE;
+    }
+    # use converted dataset
     ($fasta_tmp, $fasta_nam) = ($cooked_tmp, $cooked_nam);
-    close($raw_tmp);
+    &unlink1($raw_tmp, $raw_nam); # this should be done when perl exits as well
   } else {
     # use original dataset
     ($fasta_tmp, $fasta_nam) = ($raw_tmp, $raw_nam);
-    close($cooked_tmp);
   }
-  $raw_tmp = undef;
-  $raw_nam = undef;
-  $cooked_tmp = undef;
-  $cooked_nam = undef;
+  # just so we don't close a file twice later
+  $raw_tmp = undef; $raw_nam = undef; $cooked_tmp = undef; $cooked_nam = undef;
 
   # extract out the sequence stats from getsize's response
   my $letters;
-  ($nseqs, $min, $max, $ave, $total, $letters) = split (' ', $getsize_seqs);
+  ($nseqs, $min, $max, $ave, $total, $letters) = split (' ', $size);
 
-  #
-  # final checks
-  #
+  $has_problems = 0;
+
   # check for problem reading the dataset
   if ($nseqs <= 0) {
     $self->whine(
-      "Your dataset appears to be in a format that $PROGRAM does not recognize.",
-      "<br /> Please check to be sure that your data is",
+      "The sequences submitted for the $dataset_name appear to be ",
+      "in a format that $PROGRAM does not recognize.<br /> ",
+      "Please check to be sure that your data is ",
       "<a href=\"../help_format.html\">formatted</a> properly."
     );
-    goto DONE;
+    $has_problems = 1;
   }
   # check for bad sequences
   if ($nseqs > 0 && $min == 0) {
     $self->whine(
-      "Your dataset appears to contain one or more zero-length sequences.",
-      "<br /> Please check to be sure that your data is",
+      "The sequences submitted for the $dataset_name appear to ",
+      "contain one or more zero-length sequences.<br /> ",
+      "Please check to be sure that your data is ",
       "<a href=\"../help_format.html\"> formatted</a> properly."
     );
-    goto DONE;
+    $has_problems = 1;
   }
   # Make sure there isn't too much data.
   if ($total > $maxsize) {
     $self->whine(
-      "The data you have entered contains more than $maxsize characters.",
-      "$PROGRAM cannot process it at this time. <br />",
+      "The sequences submitted for the $dataset_name contain ",
+      &commify($total) . " characters but $PROGRAM can only accept ",
+      &commify($maxsize) . " characters.<br/>",
       "Please submit a smaller dataset."
     );
-    goto DONE;
+    $has_problems = 1;
   }
 
-  #
   # prepare sequences and alphabet and do filtering if requested
-  #
 
   # calculate the alphabet
   my $bad_symbols;
@@ -837,31 +983,35 @@ sub get_sequence_data {
 
     my @bad_lines = $self->find_bad_sequence_data($bad_symbols, $data);
     $self->whine(
-      "Your sequences contained the following unrecognized letters: $bad_symbols.<br/>",
+      "The sequences submitted for the $dataset_name contained the ",
+      "following unrecognized letters: $bad_symbols.<br/>",
       "The unrecognized letters occurred in the following locations:",
       @bad_lines,
       "<br/>",
       "Please convert your sequences to one of the recognized sequence",
       "<a href=\"../help_alphabet.html\">alphabets</a>."
     );
-    goto DONE;
+    $has_problems = 1;
   }
+
+  goto DONE if $has_problems;
 
   # shuffle sequences if requested
   if ($shuffle) {
-    ($shuffled_tmp, $shuffled_nam) = tempfile(UNLINK => 1);
+    ($shuffled_tmp, $shuffled_nam) = tempfile('shuffled_seqs_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
 
     $status = &invoke(BIN => $BIN_DIR, PROG => 'fasta-shuffle-letters', ARGS => ['-tod'], 
-        IN_FILE => $fasta_nam, OUT_FILE => $shuffled_nam, ERR_VAR => \$error);
+        IN_FILE => $fasta_nam, OUT_FILE => $shuffled_nam, ERR_VAR => \$errors);
 
-    if ($error || $status) {
+    if ($errors || $status) {
       $self->whine(
-        "After shuffling, the following errors resulted:<br /><pre>$error</pre>",
+        "When shuffling the $dataset_name, the following errors ",
+        "resulted:<br /><pre>$errors</pre>",
         "<br />Please check your sequences."
       );
       goto DONE;
     }
-    close($fasta_tmp);
+    &unlink1($fasta_tmp, $fasta_nam); # this should be done when perl exits as well
     ($fasta_tmp, $fasta_nam) = ($shuffled_tmp, $shuffled_nam);
     $shuffled_tmp = undef;
     $shuffled_nam = undef;
@@ -876,20 +1026,21 @@ sub get_sequence_data {
     # instead it always writes to a file called <input file>.<purge score>
     my $purge_out = $fasta_nam . '.' . $purge_score;
     die("Purge output file already exists!") if (-e $purge_out);
-    $status = &invoke(BIN => $BIN_DIR, PROG => 'purge', ARGS => \@purge_args, ERR_VAR => \$error); 
+    $status = &invoke(BIN => $BIN_DIR, PROG => 'purge', ARGS => \@purge_args, ERR_VAR => \$errors); 
     # check for errors
-    if ($error || $status) {
-      $self->whine("From purge, the following errors resulted:<br /><pre>$error</pre>");
+    if ($errors || $status) {
+      $self->whine("When calling purge on the $dataset_name, the following ",
+        "errors resulted:<br /><pre>$errors</pre>");
       unlink($purge_out) if (-e $purge_out);
       goto DONE;
     }
     # make things neater by copying the file created by purge 
     # to a temporary file and deleteing the original
-    ($purged_tmp, $purged_nam) = tempfile(UNLINK => 1);
-    copy($purge_out, $purged_tmp);
+    ($purged_tmp, $purged_nam) = tempfile('purged_seqs_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
+    &copy($purge_out, $purged_tmp);
     unlink($purge_out);
 
-    close($fasta_tmp);
+    &unlink1($fasta_tmp, $fasta_nam); # this should be done when perl exits as well
     ($fasta_tmp, $fasta_nam) = ($purged_tmp, $purged_nam);
     $purged_tmp = undef;
     $purged_nam = undef;
@@ -898,20 +1049,23 @@ sub get_sequence_data {
   # dust: removes low information content regions
   if ($dust_cutoff) {
     unless ($alphabet eq "DNA") {
-      $self->whine ("dust is only good for DNA");
+      $self->whine ("Could not call dust on the $dataset_name, ",
+        "dust is only good for DNA");
       goto DONE;
     }
     # make a temp output file
-    ($dusted_tmp, $dusted_nam) = tempfile(UNLINK => 1);
+    ($dusted_tmp, $dusted_nam) = tempfile('dusted_seqs_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
     # run dust
-    $status = &invoke(BIN => $BIN_DIR, PROG => 'dust', ARGS => [$fasta_nam, $dust_cutoff], OUT_FILE => $dusted_nam, ERR_VAR => \$error);
+    $status = &invoke(BIN => $BIN_DIR, PROG => 'dust', ARGS => 
+      [$fasta_nam, $dust_cutoff], OUT_FILE => $dusted_nam, ERR_VAR => \$errors);
     # check for errors
-    if ($error || $status) {
-      $self->whine("From dust, the following errors resulted:<br /><pre>$error</pre>");
+    if ($errors || $status) {
+      $self->whine("When calling dust on the $dataset_name, the following ",
+        "errors resulted:<br /><pre>$errors</pre>");
       goto DONE;
     }
 
-    close($fasta_tmp);
+    &unlink1($fasta_tmp, $fasta_nam); # this should be done when perl exits as well
     ($fasta_tmp, $fasta_nam) = ($dusted_tmp, $dusted_nam);
     $dusted_tmp = undef;
     $dusted_nam = undef;
@@ -922,17 +1076,15 @@ sub get_sequence_data {
 
 DONE:
   # clean up
-  close($raw_tmp) if $raw_tmp;
-  close($cooked_tmp) if $cooked_tmp;
-  close($shuffled_tmp) if $shuffled_tmp;
-  close($purged_tmp) if $purged_tmp;
-  close($dusted_tmp) if $dusted_tmp;
-  close($fasta_tmp) if $fasta_tmp;
+  &unlink1($raw_tmp, $raw_nam) if $raw_tmp;
+  &unlink1($cooked_tmp, $cooked_nam) if $cooked_tmp;
+  &unlink1($shuffled_tmp, $shuffled_nam) if $shuffled_tmp;
+  &unlink1($purged_tmp, $purged_nam) if $purged_tmp;
+  &unlink1($dusted_tmp, $dusted_nam) if $dusted_tmp;
+  &unlink1($fasta_tmp, $fasta_nam) if $fasta_tmp;
+  # return sequences and attributes
   return($fasta_data, $alphabet, $nseqs, $min, $max, $ave, $total);
 } # get sequence data
-
-
-
 
 #
 # get fasta data
@@ -1005,14 +1157,15 @@ sub get_fasta_data {
   $data =~ s/\r/\n/g;            # MacOS -> UNIX eol
 
   # write the data to a temp file
-  my ($seq_tmp, $seq_nam) = tempfile(UNLINK => 1);
+  my ($seq_tmp, $seq_nam) = tempfile('raw_seqs_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
   print $seq_tmp $data;
 
   # Run the 'getsize' program to get information on the raw sequence data.
-  $status = &invoke(BIN => $BIN_DIR, PROG => 'getsize', ARGS => [$seq_nam], OUT_VAR => \$getsize_out, ERR_VAR => \$getsize_err);
+  $status = &invoke(BIN => $BIN_DIR, PROG => 'getsize', ARGS => [$seq_nam], 
+    OUT_VAR => \$getsize_out, ERR_VAR => \$getsize_err);
 
-  # close the temp file
-  close($seq_tmp);
+  # close and remove the temp file
+  &unlink1($seq_tmp, $seq_nam);
 
   # handle errors
   if ($getsize_err || $status) {

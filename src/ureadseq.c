@@ -112,9 +112,9 @@ const char nonummask[11] = "~!@#$%^&*(";
 
                           /* Local variables for readSeq: */
 struct ReadSeqVars {
-  short choice, err, nseq;
+  short err;
+  long choice, nseq, topnseq; /* changed from short to long - James J (UQ) */
   long  seqlen, maxseq, seqlencount;
-  short topnseq;
   long  topseqlen;
   const char *fname;
   char *seq, *seqid, matchchar;
@@ -210,7 +210,7 @@ Local void addinfo(char *s, struct ReadSeqVars *V)
   boolean saveadd;
 
   while (*s == ' ') s++;
-  sprintf(si, " %d)  %s\n", V->nseq, s);
+  sprintf(si, " %ld)  %s\n", V->nseq, s);
 
   saveadd = V->addit;
   V->addit = true;
@@ -867,7 +867,7 @@ Local void readPhylipInterleaved(struct ReadSeqVars *V)
   /* sscanf( V->s, "%d%d", &V->topnseq, &V->topseqlen); << topnseq == 0 !!! bad scan !! */
   si= V->s;
   skipwhitespace(si);
-  V->topnseq= atoi(si);
+  V->topnseq= atol(si); /* changed from atoi to atol - James J (UQ) */
   while (isdigit((int)*si)) si++;
   skipwhitespace(si);
   V->topseqlen= atol(si);
@@ -923,7 +923,7 @@ Local void readPhylipSequential(struct ReadSeqVars *V)
   /* sscanf( V->s, "%d%d", &V->topnseq, &V->topseqlen); < ? bad sscan ? */
   si= V->s;
   skipwhitespace(si);
-  V->topnseq= atoi(si);
+  V->topnseq= atol(si); /* changed from atoi to atol - James J (UQ) */
   while (isdigit((int)*si)) si++;
   skipwhitespace(si);
   V->topseqlen= atol(si);
@@ -989,7 +989,7 @@ Local void readSeqMain(
           tolowerstr( V->s);
           if (strstr( V->s, "matrix")) done= true;
           if (strstr( V->s, "interleav")) interleaved= true;
-          if (NULL != (cp=strstr( V->s, "ntax=")) )  V->topnseq= atoi(cp+5);
+          if (NULL != (cp=strstr( V->s, "ntax=")) )  V->topnseq= atol(cp+5); /* changed from atoi to atol - James J (UQ) */
           if (NULL != (cp=strstr( V->s, "nchar=")) )  V->topseqlen= atoi(cp+6);
           if (NULL != (cp=strstr( V->s, "matchchar=")) )  {
             cp += 10;
@@ -1037,12 +1037,12 @@ Local void readSeqMain(
 
 
 char *readSeqFp(
-      const short whichEntry_,  /* index to sequence in file */
+      const long whichEntry_,  /* index to sequence in file, changed from short to long - James J (UQ) */
       FILE  *fp_,   /* pointer to open seq file */
       const long  skiplines_,
       const short format_,      /* sequence file format */
       long  *seqlen_,     /* return seq size */
-      short *nseq_,       /* number of seqs in file, for listSeqs() */
+      long *nseq_,       /* number of seqs in file, for listSeqs(), changed from short to long - James J (UQ) */
       short *error_,      /* return error */
       char  *seqid_)      /* return seq name/info */
 {
@@ -1085,12 +1085,12 @@ char *readSeqFp(
 }
 
 char *readSeq(
-      const short whichEntry_,  /* index to sequence in file */
+      const long whichEntry_,  /* index to sequence in file, changed from short to long - James J (UQ) */
       const char  *filename_,   /* file name */
       const long  skiplines_,
       const short format_,      /* sequence file format */
       long  *seqlen_,     /* return seq size */
-      short *nseq_,       /* number of seqs in file, for listSeqs() */
+      long *nseq_,       /* number of seqs in file, for listSeqs(), changed from short to long - James J (UQ) */
       short *error_,      /* return error */
       char  *seqid_)      /* return seq name/info */
 {
@@ -1139,7 +1139,7 @@ char *listSeqs(
       const char  *filename_,   /* file name */
       const long skiplines_,
       const short format_,      /* sequence file format */
-      short *nseq_,       /* number of seqs in file, for listSeqs() */
+      long *nseq_,       /* number of seqs in file, for listSeqs(), changed from short to long - James J (UQ) */
       short *error_)      /* return error */
 {
   char  seqid[MAXLINE];

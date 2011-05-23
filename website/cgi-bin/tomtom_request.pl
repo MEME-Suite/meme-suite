@@ -3,10 +3,18 @@
 use strict;
 use CGI;
 use CGI::Carp qw(fatalsToBrowser);
-use List::Util qw(sum);
+use Fcntl qw(SEEK_SET);
+use File::Spec::Functions qw(catfile tmpdir);
 use File::Temp qw(tempfile);
+use List::Util qw(sum);
 
+
+# globals
+my $tmpdir = '@TMP_DIR@';
+$tmpdir = &tmpdir() if ($tmpdir eq '' || $tmpdir =~ m/^\@TMP[_]DIR\@$/);
 my $bin = "@MEME_DIR@/bin";
+my $gs = '@WHICHGHOSTSCRIPT@';
+$gs = 'gs' if $gs =~ m/\@WHICH[G]HOSTSCRIPT\@/; # The makefile needs to be updated but I can't do that in a patch
 my $q = CGI->new;
 dispatch();
 
@@ -43,79 +51,162 @@ sub unknown_request {
   print $q->end_html;
 }
 
+sub get_param_with_default {
+  my ($q, $name, $default) = @_;
+  my $param = $q->param($name);
+  if (defined $param) {
+    return $param;
+  } else {
+    return $default;
+  }
+}
+
+sub validate_param {
+  my ($q, $name, $match) = @_;
+  my $param = $q->param($name);
+  die("Missing required parameter $name.\n") unless defined $param;
+  die("Parameter $name failed validation.\n") unless $param =~ m/$match/;
+  return $param;
+}
+
+sub program_error {
+  my ($q, $program, $status) = @_;
+  # check status
+  if ($status == -1) {
+    die("$program failed to run.");
+  } elsif ($status & 127) {
+    die( 
+      sprintf("%s died with signal %d, %s coredump.",
+        $program, ($status & 127), ($status & 128) ? 'with' : 'without'
+      )
+    );
+  } elsif ($status != 0) {
+    die( 
+      sprintf("%s exited with value %d indicating failure.", $program, $? >> 8)
+    );
+  }
+}
+
+sub get_pos_num {
+  my ($txt) = @_;
+  if ($txt =~ m/^\s*(\d+(.\d+)?)\s*$/) {
+    return $1;
+  } else {
+    return 0;
+  }
+}
+
+sub unlink1 {
+  my ($fh, $filename) = @_;
+  close($fh);
+  unlink($filename);
+}
+
 sub tomtom_logo {
-  my $version = $q->param('version');
-  die("Input version must be up to three dot separated numbers.") unless ($version =~ m/^\d+(\.\d+(\.\d+)?)?$/);
-  my $bgline = parse_background($q->param('background')); 
-  my $target_id = $q->param('target_id');
-  die("Input target_id must not contain spaces.") unless ($target_id =~ m/^\S+$/);
-  my $target_length = $q->param('target_length');
-  die("Input target_length must be a positive integer.") unless ($target_length =~ m/^\d+$/);
-  my $target_pspm = $q->param('target_pspm');
-  die("Input target_pspm must be defined.") unless defined $target_pspm;
-  my $target_rc_str = $q->param('target_rc');
-  die("Input target_rc must be either 1 or 0.") unless ($target_rc_str =~ m/^[01]$/);
-  my $target_rc = int($target_rc_str);
+  # version and background parameters
+  my $version = &validate_param($q, 'version', qr/^\d+(\.\d+(\.\d+)?)?$/);
+  my $bgline = &parse_background($q->param('background')); 
+
+  # target motif parameters
+  my $target_id = &validate_param($q, 'target_id', qr/^\S+$/);
+  my $target_length = &validate_param($q, 'target_length', qr/^\d+$/);
+  my $target_pspm = &validate_param($q, 'target_pspm', qr/.+/);
+  my $target_rc = &validate_param($q, 'target_rc', qr/^[01]$/);
   
-  my $query_id = $q->param('query_id');
-  die("Input query_id must not contain spaces.") unless ($query_id =~ m/^\S+$/);
-  my $query_length = $q->param('query_length');
-  die("Input query_length must be a positive integer.") unless ($query_length =~ m/^\d+$/);
-  my $query_pspm = $q->param('query_pspm');
-  die("Input query_pspm must be defined.") unless defined $query_pspm;
-  my $query_offset_str = $q->param('query_offset');
-  die("Input query_offset must be a number.") unless ($query_offset_str =~ m/^[-]?\d+$/);
-  my $query_offset = int($query_offset_str);
+  # query motif parameters
+  my $query_id = &validate_param($q, 'query_id', qr/^\S+$/);
+  my $query_length = &validate_param($q, 'query_length', qr/^\d+$/);
+  my $query_pspm = &validate_param($q, 'query_pspm', qr/.+/);
+  my $query_offset = &validate_param($q, 'query_offset', qr/^[-]?\d+$/);
 
-  my $error_bars = $q->param('error_bars');
-  die("Input error_bars but be 0 or 1.") unless ($error_bars =~ m/^[01]$/);
-  my $small_sample_correction = $q->param('small_sample_correction');
-  die("Input small_sample_correction must be 0 or 1.") unless ($small_sample_correction =~ m/^[01]$/);
-  my $flip = $q->param('flip');
-  die("Input flip must be 0 or 1.") unless ($flip =~ m/^[01]$/);
+  # user selected parameters
+  my $image_type = &validate_param($q, 'image_type', qr/^(png|eps)$/);
+  my $error_bars = &validate_param($q, 'error_bars', qr/^[01]$/);
+  my $ssc = &validate_param($q, 'small_sample_correction', qr/^[01]$/);
+  my $flip = &validate_param($q, 'flip', qr/^[01]$/);
+  my $image_width = &get_pos_num(&get_param_with_default($q, 'image_width', 0));
+  my $image_height = &get_pos_num(&get_param_with_default($q, 'image_height', 0));
 
-
-  my $img_w = "";
-  my $image_width = $q->param('image_width');
-  if (defined $image_width && $image_width =~ m/^\d+$/) {
-    $img_w = "-w $image_width ";
-  }
-  my $img_h = "";
-  my $image_height = $q->param('image_height');
-  if (defined $image_height && $image_height =~ m/^\d+$/) {
-    $img_h = "-h $image_height ";
-  }
-  my $image_type = $q->param('image_type');
-  die("Input image_type must be either png or eps.") unless ($image_type =~ m/^(png|eps)$/);
-
-  my $q_file = meme_nucleotide_file($version, $bgline, $query_id, $query_pspm);
-  my $t_file = meme_nucleotide_file($version, $bgline, $target_id, $target_pspm);
-  
-  my $eb = ($error_bars ? "-E " : "");
-  my $ssc = ($small_sample_correction ? "-S " : "");
-  my $t_rc = (($flip ? !($target_rc) : $target_rc) ? "-r " : "");
-  my $q_rc = ($flip ? "-r " : "");
+  # query offset
   my $q_off = ($flip ? $target_length - ($query_length + $query_offset) : $query_offset);
-  my $t_shift = ($q_off < 0 ? "-s ".(-$q_off)." " : "");
-  my $q_shift = ($q_off > 0 ? "-s ".($q_off)." " : "");
+  # fine descriptive text
+  my $fine_text = "Tomtom " . &date_time_string();
+  # mime type
+  my $mime_type = "application/postscript";
 
-  my $fine_text = "Tomtom " . date_time_string();
+  # write the query and target motifs to temporary files
+  my ($q_fh, $q_nam) = &tempfile('motif_query_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
+  print $q_fh &meme_nucleotide_motif($version, $bgline, $query_id, $query_pspm);
+  my ($t_fh, $t_nam) = &tempfile('motif_target_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
+  print $t_fh &meme_nucleotide_motif($version, $bgline, $target_id, $target_pspm);
   
-  my $ceqlogo_cmd = "$bin/ceqlogo -Y -N $eb $ssc -k NA $img_w $img_h -d \"$fine_text\" -t \"$target_id\" -x \"$query_id\" $t_rc -i $t_file $t_shift $q_rc -i $q_file $q_shift";
+  # temporary file for output
+  my ($img_fh, $img_nam) = &tempfile('eps_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
 
-  my $image;
-  my $mime_type;
-  if ($image_type =~ m/^eps$/) {
-    $image = `$ceqlogo_cmd`;
-    $mime_type = "application/postscript";
-  } elsif ($image_type =~ m/^png$/) {
-    $image = `$ceqlogo_cmd | $bin/convert - png:-`;
+  # create arguments to ceqlogo
+  my @ceqlogo_args = ('-Y', '-N'); # enable Y axis, number X axis
+  push(@ceqlogo_args, '-E') if $error_bars;
+  push(@ceqlogo_args, '-S') if $ssc;
+  push(@ceqlogo_args, '-k', 'NA'); # nucleic acid alphabet
+  push(@ceqlogo_args, '-w', $image_width) if $image_width;
+  push(@ceqlogo_args, '-h', $image_height) if $image_height;
+  push(@ceqlogo_args, '-d', $fine_text); 
+  push(@ceqlogo_args, '-t', $target_id); # set title label
+  push(@ceqlogo_args, '-x', $query_id); # set x axis label
+  push(@ceqlogo_args, '-r') if $target_rc xor $flip; # rc target
+  push(@ceqlogo_args, '-i', $t_nam); # target motif
+  push(@ceqlogo_args, '-s', -$q_off) if ($q_off < 0); # shift target
+  push(@ceqlogo_args, '-r') if $flip; # rc query
+  push(@ceqlogo_args, '-i', $q_nam); # query motif
+  push(@ceqlogo_args, '-s', $q_off) if ($q_off > 0); # shift query
+  push(@ceqlogo_args, '-o', $img_nam);
+
+  # run ceqlogo
+  my $status = system(&catfile($bin, 'ceqlogo'), @ceqlogo_args);
+  
+  # remove temporary motif files
+  &unlink1($q_fh, $q_nam);
+  &unlink1($t_fh, $t_nam);
+
+  # check status 
+  return &program_error($q, 'ceqlogo', $status) if $status;
+
+  if ($image_type eq 'png') {
+    # create a temporary file as destination of ghostscript
+    my ($png_fh, $png_nam) = &tempfile('png_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
+
+    # create arguments to ghostscript
+    my @gs_args = (
+      '-q', '-r100', '-dSAFER', '-dBATCH', '-dNOPAUSE', '-dDOINTERPOLATE', 
+      '-sDEVICE=pngalpha', '-dBackgroundColor=16#FFFFFF', '-dTextAlphaBits=4', 
+      '-dGraphicsAlphaBits=4', '-dEPSCrop'
+    );
+    push(@gs_args, '-sOutputFile='.$png_nam, $img_nam);
+
+    # run ghostscript
+    $status = system($gs, @gs_args);
+
+    # check status
+    return &program_error($q, 'ghostscript', $status) if $status;
+    
+    # remove eps temporary file
+    &unlink1($img_fh, $img_nam);
+
+    # update the image to be the png
+    ($img_fh, $img_nam) = ($png_fh, $png_nam);
     $mime_type = "image/png";
   }
 
+  # slurp the image
+  seek($img_fh, 0, SEEK_SET);
+  my $image = do { local( $/ ); <$img_fh>};
+
+  # remove the image temporary file
+  &unlink1($img_fh, $img_nam);
+
+  # output the image
   my $outname = "logo_" . $query_id . "_" . $target_id . "." . $image_type;
   binmode STDOUT;
-  
   print $q->header(-type=>$mime_type, -Content_Disposition=>"attachment; filename=$outname");
   print $image;
 }
@@ -129,16 +220,6 @@ sub parse_background {
   my $probsum = sum(@bgprobs);
   die("parse_background: expected probabilities to sum to one (or close).") unless abs($probsum - 1) < 0.1;
   return "A $bgprobs[0] C $bgprobs[1] G $bgprobs[2] T $bgprobs[3]";
-}
-
-sub meme_nucleotide_file {
-  my $motif = meme_nucleotide_motif(@_);
-  # write the motifs to a temporary file that will be deleted when perl exits
-  my ($fh, $tmpname);
-  ($fh, $tmpname) = tempfile(UNLINK => 1);
-  print $fh $motif;
-  close $fh;
-  return $tmpname;
 }
 
 sub meme_nucleotide_motif {

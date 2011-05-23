@@ -9,7 +9,7 @@ use Cwd qw(abs_path);
 use Fcntl qw(O_CREAT O_WRONLY O_TRUNC SEEK_SET);
 use File::Basename qw(fileparse);
 use File::Temp qw(tempfile);
-use File::Spec::Functions qw(abs2rel catfile catdir splitdir);
+use File::Spec::Functions qw(abs2rel catfile catdir splitdir tmpdir);
 use Getopt::Long;
 use HTML::Template;
 use List::Util qw(min max);
@@ -72,6 +72,9 @@ if ($logger && $logger->is_debug()) {
 my $bindir = '@BINDIR@';
 my $site_url = '@SITE_URL@';
 my $template_file = '@APPCONFIGDIR@/meme-chip.tmpl';
+my $tmpdir = '@TMP_DIR@';
+# use the perl default if none is supplied or the replace fails
+$tmpdir = &tmpdir() if ($tmpdir eq '' || $tmpdir =~ m/^\@TMP[_]DIR\@$/);
 
 # Required Argument
 my $sequences;
@@ -123,9 +126,9 @@ my $options_err = undef;
 eval {
   # redirect stderr to a temp file as we want to log it
   my $olderr;
-  my ($tmperr, $tnmerr) = tempfile(UNLINK => 1);
-  open $olderr, ">&STDERR" or die("Can't dup STDERR: $!");
-  open STDERR, '>', $tnmerr or die("Can't dredirect STDERR to temp file: $!");
+  my $tmperr = tempfile('GetOptions_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
+  open($olderr, ">&STDERR") or die("Can't dup STDERR: $!");
+  open(STDERR, '>&', $tmperr) or die("Can't redirect STDERR to temp file: $!");
   # parse options
   $options_success = GetOptions(
     'help|?'          => \$help,
@@ -158,7 +161,7 @@ eval {
     'meme-pal'          => \$meme_palindromes,
   );
   # reset STDERR
-  open STDERR, ">&", $olderr, or die("Can't reset STDERR: $!");
+  open(STDERR, ">&", $olderr) or die("Can't reset STDERR: $!");
   # slurp errors
   seek($tmperr, SEEK_SET, 0);
   chomp($options_err = do {local ($/); <$tmperr>});
@@ -611,40 +614,37 @@ sub getsize {
   my ($filename) = @_;
   # redirect stdout to a temp file
   my $oldout;
-  my ($tmpout, $tnmout) = tempfile(UNLINK => 1);
-  open $oldout, ">&STDOUT"  or die("Can't dup STDOUT: $!");
-  open STDOUT, '>', $tnmout or die("Can't redirect STDOUT to temp file: $!");
+  my $tmpout = tempfile('getsize_stdout_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
+  open($oldout, ">&STDOUT")  or die("Can't dup STDOUT: $!");
+  open(STDOUT, '>&', $tmpout) or die("Can't redirect STDOUT to temp file: $!");
   # redirect stderr to a temp file
   my $olderr;
-  my ($tmperr, $tnmerr) = tempfile(UNLINK => 1);
-  open $olderr, ">&STDERR" or die("Can't dup STDERR: $!");
-  open STDERR, '>', $tnmerr or die("Can't dredirect STDERR to temp file: $!");
+  my $tmperr = tempfile('getsize_stderr_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
+  open($olderr, ">&STDERR") or die("Can't dup STDERR: $!");
+  open(STDERR, '>&', $tmperr) or die("Can't dredirect STDERR to temp file: $!");
   
   # run command
   system($bindir.'/getsize', $filename);
   # copy status
   my $status = $?;
   # reset stderr
-  open STDERR, ">&", $olderr, or die("Can't reset STDERR: $!");
+  open(STDERR, ">&", $olderr) or die("Can't reset STDERR: $!");
   # reset stdout
-  open STDOUT, ">&", $oldout or die("Can't reset STDOUT: $!");
+  open(STDOUT, ">&", $oldout) or die("Can't reset STDOUT: $!");
 
   # slurp output and errors
-  my $lineterm = $/;
-  undef $/;
-  seek($tmpout, SEEK_SET, 0);
-  my $output = <$tmpout>;
+  seek($tmpout, 0, SEEK_SET);
+  my $output = do {local $/ = undef; <$tmpout>};
   close($tmpout);
-  seek($tmperr, SEEK_SET, 0);
-  my $errors = <$tmperr>;
+  seek($tmperr, 0, SEEK_SET);
+  my $errors = do {local $/ = undef; <$tmperr>};
   close($tmperr);
-  $/ = $lineterm;
   
   #log errors
   if ($errors) {
-    my $msg = "'getsize $filename': ".$errors;
+    my $msg = "'getsize $filename': " . $errors;
     $logger->error($msg) if ($logger);
-    print STDERR $msg, "\n";
+    print(STDERR $msg, "\n");
   }
 
   # check status

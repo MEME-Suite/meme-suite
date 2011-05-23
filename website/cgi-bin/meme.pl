@@ -15,6 +15,8 @@ use warnings;
 use lib qw(@PERLLIBDIR@);
 
 use CGI qw(:standard);
+use CGI::Carp qw(fatalsToBrowser);
+use Data::Dumper;
 use MIME::Base64;
 use SOAP::Lite;
 
@@ -22,6 +24,18 @@ use Globals;
 use OpalServices;
 use OpalTypes;
 use MemeWebUtils;
+
+# Setup logging
+my $logger = undef;
+eval {
+  require Log::Log4perl;
+  Log::Log4perl->import();
+};
+unless ($@) {
+  Log::Log4perl::init('@APPCONFIGDIR@/logging.conf');
+  $logger = Log::Log4perl->get_logger('meme.cgi.meme');
+}
+$logger->trace("Starting MEME CGI") if $logger;
 
 our $upload_negfile_name; #why is this decared as 'our'?
 
@@ -71,6 +85,7 @@ if (! $action) {
 # print the form
 #
 sub print_form {
+  $logger->trace("sub print_form") if $logger;
 
   my $action = "meme.cgi";
   my $logo = "../images/meme.png";
@@ -266,6 +281,7 @@ to filter low complexity regions from your sequences set the cut-off
 # get parameters from the input
 # 
 sub get_params {   
+  $logger->trace("sub get_params") if $logger;
 
   # command options
   $options = "";   
@@ -310,6 +326,7 @@ sub get_params {
 # Check the parameters on the form.
 #
 sub check_params {
+  $logger->trace("sub check_params") if $logger;
 
   # change working directory to LOGS
   chdir($logs) || $utils->whine("Can't cd to $logs");
@@ -348,7 +365,12 @@ sub check_params {
     $utils->whine("Any number of repetitions not allowed ".
 	      "for discriminative motif discovery") if($dist eq "tcm");
     ($neg_data, $neg_alphabet, $neg_num, $neg_min, $neg_max, $neg_ave, $neg_total)
-	      =  $utils->get_sequence_data(undef, $upload_negfile_name, $MAXDATASET*4);
+        = $utils->get_sequence_data(undef, $upload_negfile_name, 
+                  $MAXDATASET*4, 0, undef, undef, "negative dataset");
+    $logger->trace("neg_num: " . $neg_num . 
+      " neg_min: " . $neg_min . " neg_max: " . $neg_max . 
+      " neg_ave: " . $neg_ave . " neg_total: " . $neg_total) if $logger;
+
     $utils->whine ("negative sequence alphabet ($neg_alphabet) should be same".
 	      " as postive sequence alphabet ($alphabet)")
 	      unless lc($neg_alphabet) eq lc($alphabet);
@@ -422,6 +444,7 @@ sub check_params {
 # check that number of sites is OK
 #
 sub check_nsites {
+  $logger->trace("sub check_nsites") if $logger;
   my (
     $minsites, 			# minimum nsites
     $maxsites, 			# maximum nsites
@@ -455,6 +478,7 @@ sub check_nsites {
 # check that width is OK
 #
 sub check_width {
+  $logger->trace("sub check_width") if $logger;
 
   if ($minw < $MINW) {
     $utils->whine("The minimum width you specified ($minw) is too small.<BR>")
@@ -473,6 +497,7 @@ sub check_width {
 # make the verification message in HTML
 #
 sub make_verification {
+  $logger->trace("sub make_verification") if $logger;
 
   my $content = "<HR><UL>\n";
 
@@ -538,6 +563,7 @@ sub make_verification {
 #
 sub submit_to_opal
 {
+  $logger->trace("sub submit_to_opal") if $logger;
   my $service = OpalServices->new(service_url => $service_url);
 
   #
