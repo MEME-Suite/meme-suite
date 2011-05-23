@@ -41,6 +41,12 @@
             this.freqs[pos] = (+freq);
           }
         }
+      } else {
+        //assume uniform background
+        var freq = 1.0 / this.letter_count;
+        for (var pos = 0; pos < this.letter_count; pos++) {
+          this.freqs[pos] = freq;
+        }
       }
     }
 
@@ -210,16 +216,18 @@
     //======================================================================
     // start Pspm object
     //======================================================================
-    function Pspm(pssm, name, ltrim, rtrim) {
+    function Pspm(pspm, name, ltrim, rtrim, nsites, evalue) {
       if (ltrim === undefined) ltrim = 0;
       if (rtrim === undefined) rtrim = 0;
+      if (nsites === undefined) nsites = 0;
+      if (evalue === undefined) evalue = 0;
       //variable prototype
       this.alph_length = 0;
       this.motif_length = 0;
-      this.pspm = new Array();
+      this.pspm = null;
       this.name = (typeof name == "string" ? name : "");
-      this.nsites = 0;
-      this.evalue = 0;
+      this.nsites = nsites;
+      this.evalue = evalue;
       this.ltrim = ltrim;
       this.rtrim = rtrim;
       //function prototype
@@ -231,62 +239,86 @@
       this.get_alph_length = Pspm_get_alph_length;
       this.get_left_trim = Pspm_get_left_trim;
       this.get_right_trim = Pspm_get_right_trim;
+      this.as_pspm = Pspm_as_pspm;
+      this.as_pssm = Pspm_as_pssm;
       this.toString = Pspm_to_string;
       //construct
-      var pspm_header = /letter-probability matrix:\s+alength=\s+(\d+)\s+w=\s+(\d+)(\s+nsites=\s+(\S+))?(\s+E=\s+(\S+))?\s*/;
-      var is_empty = /^\s*$/;
-      var lines = pssm.split(/\s*\n\s*/);
-      var read_pssm = false;
-      var line_num = 0;
-      var col_num = 0;
-      for (line_index in lines) {
-        //exclude inherited properties and undefined properties
-        if (!lines.hasOwnProperty(line_index) || lines[line_index] === undefined) continue;
-
-        var line = lines[line_index];
-        if (is_empty.test(line)) {
-          continue;
-        }
-        if (!read_pssm) {
-          var header_match = pspm_header.exec(line);
-          if (header_match != null) {
-            read_pssm = true;
-            this.alph_length = (+header_match[1]);
-            this.motif_length = (+header_match[2]);
-            if (header_match[4]) this.nsites = parseFloat(header_match[4]);//not always an integer
-            if (header_match[6]) this.evalue = parseFloat(header_match[6]);
-            this.pspm = new Array(this.motif_length);
-          }
-          continue;
-        }
-        if (line_num >= this.motif_length) {
-          throw "TOO_MANY_ROWS";
-        }
-        this.pspm[line_num] = new Array(this.alph_length);
-        col_num = 0;
-        var parts = line.split(/\s+/);
-        for (part_index in parts) {
+      if (typeof pspm == "string") {
+        var pspm_header = /letter-probability matrix:\s+alength=\s+(\d+)\s+w=\s+(\d+)(\s+nsites=\s+(\S+))?(\s+E=\s+(\S+))?\s*/;
+        var lines = pspm.split(/\n/);
+        var read_pspm = false;
+        var line_num = 0;
+        var col_num = 0;
+        this.pspm = new Array();
+        for (line_index in lines) {
           //exclude inherited properties and undefined properties
-          if (!parts.hasOwnProperty(part_index) || parts[part_index] === undefined) continue;
-          
-          var prob = parts[part_index];
-          if (col_num >= this.alph_length) {
-            throw "TOO_MANY_COLS";
+          if (!lines.hasOwnProperty(line_index) || lines[line_index] === undefined) continue;
+
+          var line = trim(lines[line_index]);
+          if (line == '') {
+            continue;
           }
-          this.pspm[line_num][col_num] = (+prob);
-          //check the probability is within bounds
-          if (this.pspm[line_num][col_num] > 1 || this.pspm[line_num][col_num] < 0) {
-            throw "NUM_NOT_PROB";
+          if (!read_pspm) {
+            var header_match = pspm_header.exec(line);
+            if (header_match != null) {
+              read_pspm = true;
+              this.alph_length = (+header_match[1]);
+              this.motif_length = (+header_match[2]);
+              if (header_match[4]) this.nsites = parseFloat(header_match[4]);//not always an integer
+              if (header_match[6]) this.evalue = parseFloat(header_match[6]);
+              this.pspm = new Array(this.motif_length);
+            }
+            continue;
           }
-          col_num++;
+          if (line_num >= this.motif_length) {
+            throw "TOO_MANY_ROWS";
+          }
+          this.pspm[line_num] = new Array(this.alph_length);
+          col_num = 0;
+          var parts = line.split(/\s+/);
+          for (part_index in parts) {
+            //exclude inherited properties and undefined properties
+            if (!parts.hasOwnProperty(part_index) || parts[part_index] === undefined) continue;
+            
+            var prob = parts[part_index];
+            if (col_num >= this.alph_length) {
+              throw "TOO_MANY_COLS";
+            }
+            this.pspm[line_num][col_num] = (+prob);
+            //check the probability is within bounds
+            if (this.pspm[line_num][col_num] > 1 || this.pspm[line_num][col_num] < 0) {
+              throw "NUM_NOT_PROB";
+            }
+            col_num++;
+          }
+          if (col_num != this.alph_length) {
+            throw "TOO_FEW_COLS";
+          }
+        line_num++;
         }
-        if (col_num != this.alph_length) {
-          throw "TOO_FEW_COLS";
+        if (line_num != this.motif_length) {
+          throw "TOO_FEW_ROWS";
         }
-      line_num++;
-      }
-      if (line_num != this.motif_length) {
-        throw "TOO_FEW_ROWS";
+      } else { 
+        // assume pspm is a nested array
+        this.motif_length = pspm.length;
+        this.alpha_length = (pspm.length > 0 ? pspm[0].length : 0);
+        this.pspm = new Array(this.motif_length);
+        // copy pspm and check
+        for (var row = 0; row < this.motif_length; row++) {
+          if (this.alpha_length != pspm[row].length) throw "COLUMN_MISMATCH";
+          this.pspm[row] = new Array(this.alpha_length);
+          var row_sum = 0;
+          for (var col = 0; col < this.alpha_length; col++) {
+            row_sum += this.pspm[row][col];
+            this.pspm[row][col] = 0 + pspm[row][col];
+          }
+          var delta = 0.1
+          if ((row_sum > 1 && (row_sum - 1) > delta) || 
+              (row_sum < 1 && (1 - row_sum) > delta)) {
+            throw "INVALID_SUM";
+          }
+        }
       }
     }
 
@@ -411,6 +443,46 @@
 
     function Pspm_get_right_trim() {
       return this.rtrim;
+    }
+
+    function Pspm_as_pspm() {
+      var out = "letter-probability matrix: alength= " + this.alph_length + 
+          " w= " + this.motif_length + " nsites= " + this.nsites + 
+          " E= " + this.evalue.toExponential() + "\n";
+      for (var row = 0; row < this.motif_length; row++) {
+        for (var col = 0; col < this.alph_length; col++) {
+          if (col != 0) out += " ";
+          out += this.pspm[row][col].toFixed(6);
+        }
+        out += "\n";
+      }
+      return out;
+    }
+
+    function Pspm_as_pssm(alphabet, pseudo) {
+      if (typeof pseudo != "number") pseudo = 0.1;
+      var out = "log-odds matrix: alength= " + this.alph_length + 
+          " w= " + this.motif_length + 
+          " E= " + this.evalue.toExponential() + "\n";
+      var log2 = Math.log(2);
+      var total = this.nsites + pseudo;
+      for (var row = 0; row < this.motif_length; row++) {
+        for (var col = 0; col < this.alph_length; col++) {
+          if (col != 0) out += " ";
+          var p = this.pspm[row][col];
+          // to avoid log of zero we add a pseudo count
+          var bg = alphabet.get_bg_freq(col);
+          var p2 = (p * this.nsites + bg * pseudo) / total;
+          // now calculate the score
+          var score = -10000;
+          if (p2 > 0) {
+            score = Math.round((Math.log(p2 / bg) / log2) * 100)
+          }
+          out += score;
+        }
+        out += "\n";
+      }
+      return out;
     }
 
     function Pspm_to_string() {
@@ -1007,10 +1079,17 @@
         cwidth = metrics.summed_width * scale;
         cheight = metrics.summed_height * scale;
       } else {
-        if (cwidth == 0 || cheight == 0 || scale == 0) {
+        if (cwidth == 0 && cheight == 0) {
           throw "CANVAS_MUST_HAVE_DIMENSIONS";
+        } else if (cwidth == 0) {
+          scale = cheight / metrics.summed_height;
+          cwidth = metrics.summed_width * scale;
+        } else if (cheight == 0) {
+          scale = cwidth / metrics.summed_width;
+          cheight = metrics.summed_height * scale;
+        } else {
+          scale = Math.min(cwidth / metrics.summed_width, cheight / metrics.summed_height);
         }
-        scale = Math.min(cwidth / metrics.summed_width, cheight / metrics.summed_height);
       }
       var raster = new RasterizedAlphabet(logo.alphabet, metrics.stack_font, metrics.stack_width * scale * 2);
       if (cwidth != canvas.width || cheight != canvas.height) {
@@ -1169,3 +1248,17 @@
       element.parentNode.replaceChild(canvas, element);
     }
 
+    /*
+     * Fast string trimming implementation found at
+     * http://blog.stevenlevithan.com/archives/faster-trim-javascript
+     *
+     * Note that regex is good at removing leading space but
+     * bad at removing trailing space as it has to first go through
+     * the whole string.
+     */
+    function trim (str) {
+      str = str.replace(/^\s\s*/, '');
+      var ws = /\s/, i = str.length;
+      while (ws.test(str.charAt(--i)));
+      return str.slice(0, i + 1);
+    }
