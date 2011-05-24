@@ -342,6 +342,13 @@ AC_ARG_WITH(
     [MEME_LOGS=$withval],
     [MEME_LOGS="\${prefix}/LOGS"])
 
+# set tempfile location
+AC_ARG_WITH(
+    temp,
+    [  --with-temp=TEMPDIR     Set path to create temporary files.],
+    [MEME_TEMP=$withval],
+    [MEME_TEMP=""])
+
 # set path to Perl
 AC_ARG_WITH(
     perl,
@@ -422,6 +429,7 @@ AC_SUBST(WEBSERVICE)
 AC_SUBST(WEBDIR)
 AC_SUBST(MEME_DB)
 AC_SUBST(MEME_LOGS)
+AC_SUBST(MEME_TEMP)
 AC_SUBST(MAXTIME)
 AC_SUBST(LIBXML2_CFLAGS)
 AC_SUBST(LIBXML2_LIBS)
@@ -518,12 +526,12 @@ echo \
   MEME URL:                   ${URL}
   MEME WEB DIRECTORY:         ${WEBDIR}
   MEME CONTACT:               ${CONTACT}
-  MEME_LOGS:                  ${MEME_LOGS}
   BLOCKMAKER URL:             ${BLOCKS_URL}
   GO-SERVER URL:              ${GOSERVER_URL}
   PERL:                       ${PERL}
   PYTHON:                     ${PYTHON}
   CONVERT:                    ${CONVERT}
+  GHOSTSCRIPT:                ${GHOSTSCRIPT}
   DOT:                        ${DOT}
   BUILD LIBXML2:              ${build_libxml2}
   LIBXML2 compiler flags:     ${LIBXML2_CFLAGS}
@@ -531,8 +539,9 @@ echo \
   BUILD LIBXSLT:              ${build_libxslt}
   LIBXSLT compiler flags:     ${LIBXSLT_CFLAGS}
   LIBXSLT libs:               ${LIBXSLT_LIBS}
-  MEME_DB:                    ${MEME_DB}
-  MEME_LOGS:                  ${MEME_LOGS}
+  MEME DB:                    ${MEME_DB}
+  MEME LOGS:                  ${MEME_LOGS}
+  MEME TEMP FILES:            ${MEME_TEMP}
   OPAL URL:                   ${OPAL_URL}
   OPAL XML:                   ${OPAL_XML}
 

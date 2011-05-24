@@ -13,14 +13,16 @@ endif
 
 SEDSPEC = \
 	-e 's%@WEB_DIR@%$(WEBDIR)%' \
+	-e 's%@TMP_DIR@%$(MEME_TEMP)%' \
 	-e 's%@WHICHPERL@%$(PERL)%' \
+	-e 's%@WHICHGHOSTSCRIPT@%$(GHOSTSCRIPT)%' \
 	-e 's%@PERLMODDIR@%$(perlmoddir)%' \
 	-e 's%@PERLLIBDIR@%$(libdir)/perl%' \
 	-e 's%@WHICHPYTHON@%$(PYTHON)%' \
 	-e 's%@MACH_ID@%$(MACHID)%' \
 	-e 's%@sendmail@%$(SENDMAIL)%' \
 	-e 's%@mail@%$(MAIL)%' \
-	-e 's%@CONTACT@%$(CONTACT)%' \
+	-e 's%\@CONTACT\@%$(CONTACT)%' \
 	-e 's%@LAM_BIN@%$(LAMBIN)%' \
 	-e 's%@MPICMD@%$(MPI_CMD)%' \
 	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
