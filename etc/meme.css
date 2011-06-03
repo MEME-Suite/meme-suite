@@ -14,6 +14,8 @@
         
         p.spaced { line-height: 1.8em;}
         
+        span.citation { font-family: "Book Antiqua", "Palatino Linotype", serif; color: #004a4d;}
+
         p.pad { padding-left: 30px; padding-top: 5px; padding-bottom: 10px;}
 
         td.jump { font-size: 13px; color: #ffffff; background-color: #00666a;

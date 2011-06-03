@@ -24,6 +24,10 @@
         border-color: gray;
         -moz-border-radius: 0px 0px 0px 0px;
       }
+      span.citation {
+        font-family: "Book Antiqua", "Palatino Linotype", serif; 
+        color: #004a4d;
+      }
     </style>
     <!-- TMPL_IF NAME=refresh --><meta http-equiv="Refresh" content="<!-- TMPL_VAR NAME=refresh -->"><!-- /TMPL_IF -->
   </head>
@@ -31,6 +35,13 @@
     <h1><img src="<!-- TMPL_VAR NAME=SITE_URL -->/doc/images/memechip_logo.png" alt="MEME ChIP">
     <!-- TMPL_IF NAME=status --> - <!-- TMPL_VAR NAME=status --><!-- /TMPL_IF --></h1>
     <p>We process your sequences through a series of steps to help you identify motifs in your DNA sequences.</p>
+    <p>
+      If you use MEME-ChIP in your research, please cite the following paper:<br />
+      <span class="citation">
+        Philip Machanick and Timothy L. Bailey, "MEME-ChIP: motif analysis of large DNA datasets",<br>
+        Bioinformatics, Bioinformatics, April, 2011.
+      </span>
+    </p>
     <p>For more detail, see this <a href="<!-- TMPL_VAR NAME=SITE_URL -->/doc/meme-chip-tutorial.html">Tutorial</a>.
     You may find it helpful to open it in another window while examining your results.</p>
     <!-- TMPL_IF NAME=refresh --><p>This page will automatically refresh every 

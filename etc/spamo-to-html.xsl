@@ -84,10 +84,18 @@
     <a name="top"/>
     <div class="pad1"><!-- FIXME url currently local for testing -->
       <h1><img src="{$site_url}/doc/images/spamo_logo.png" alt="Spaced Motif analysis tool (SpaMo)" /></h1>
-      <p class="spaced">
+      <p>
         For further information on how to interpret these results or to get a 
         copy of the MEME software please access 
         <a href="http://meme.nbcr.net/">http://meme.nbcr.net</a>. 
+      </p>
+      <p>
+        If you use SpaMo in your research please cite the following paper:<br />
+        <span class="citation">
+          Tom Whitington, Martin C. Frith, James Johnson and Timothy L. Bailey,<br />
+          "Inferring transcription factor complexes from ChIP-seq data",<br />
+          Nucleic Acids Research, May, 2011.
+        </span>
       </p>
     </div>
     <!-- navigation -->
@@ -747,8 +755,11 @@ consensus.
       <div class="subsection">
         <a name="reference"/>
         <h5>Reference</h5>
-        "Inferring transcription factor complexes from ChIP-seq data", Tom Whitington, Martin C. Frith, James Johnson, and Timothy L. Bailey,
-        submitted for publication.        
+        <span class="citation">
+          Tom Whitington, Martin C. Frith, James Johnson and Timothy L. Bailey,<br />
+          "Inferring transcription factor complexes from ChIP-seq data",<br />
+          Nucleic Acids Research, May, 2011.
+        </span>
       </div>
       <div class="subsection">
         <a name="command" />
