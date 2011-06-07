@@ -1,0 +1,51 @@
+track type=wiggle_0 name="motif 1" description="fimo scan of motif 1"
+variableStep chrom=ara span=17
+59	17.4133
+variableStep chrom=lac span=17
+9	17.4133
+variableStep chrom=malt span=17
+41	17.2214
+variableStep chrom=ilv span=17
+43	16.0695
+variableStep chrom=deop2 span=17
+60	15.9735
+variableStep chrom=pbr322 span=17
+57	15.3016
+variableStep chrom=uxu1 span=17
+17	14.8216
+variableStep chrom=ce1cg span=17
+65	14.6297
+variableStep chrom=trn9cat span=17
+84	14.3417
+variableStep chrom=gale span=17
+46	13.8617
+variableStep chrom=tnaa span=17
+75	13.5738
+variableStep chrom=crp span=17
+67	13.4778
+variableStep chrom=cya span=17
+50	13.2858
+variableStep chrom=male span=17
+14	13.2858
+variableStep chrom=ompa span=17
+48	12.9978
+variableStep chrom=malk span=17
+61	12.5179
+variableStep chrom=tdc span=17
+82	12.4219
+variableStep chrom=tnaa span=17
+71	12.2299
+variableStep chrom=tdc span=17
+78	10.7901
+variableStep chrom=bglr1 span=17
+76	10.1182
+track type=wiggle_0 name="motif 2" description="fimo scan of motif 2"
+variableStep chrom=ilv span=7
+5	15.7824
+variableStep chrom=male span=7
+41	15.5214
+track type=wiggle_0 name="motif 3" description="fimo scan of motif 3"
+variableStep chrom=lac span=10
+33	20.5669
+variableStep chrom=trn9cat span=10
+36	20.3059
