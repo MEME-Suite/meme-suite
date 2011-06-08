@@ -60,7 +60,6 @@ MEME_FILES = \
 	motif_input.css \
   motif_input.js \
   motif_search.html \
-  papers.html \
   sample.database \
   sample.query \
   search.js \
