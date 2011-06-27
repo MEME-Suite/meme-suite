@@ -36,11 +36,12 @@ PROGS = \
         ame \
 	beadstring \
 	ceqlogo \
+        centrimo \
 	clustalw-io \
 	clustalw2fasta \
 	clustalw2phylip \
-  compute-prior-dist \
-  compute-uniform-priors \
+	compute-prior-dist \
+	compute-uniform-priors \
 	draw-mhmm \
 	fasta-io \
 	fimo \
@@ -53,6 +54,7 @@ PROGS = \
 	glam2scan \
 	gomo \
 	gomo_highlight \
+	llr \
 	log-hmm \
 	mast \
 	mast2txt \
@@ -177,6 +179,10 @@ ame_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm
 beadstring_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 beadstring_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 beadstring_SOURCES = beadstring.c
+
+centrimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+centrimo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+centrimo_SOURCES = centrimo.c
 
 ceqlogo_CFLAGS = -DCL_MAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 ceqlogo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
@@ -397,6 +403,9 @@ shadow_CFLAGS = -DSHADOW $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 shadow_LDADD = libcommon.la 
 shadow_SOURCES = shadow.c
 
+llr_CFLAGS = -DMAIN $(AM_CFLAGS)
+llr_LDADD = libcommon.la 
+llr_SOURCES = llr.c logs.c
 
 spamo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 spamo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
