@@ -56,12 +56,17 @@
       <p><b>Input:</b></p> 
       <ul> 
       <li>
-      <code>&lt;motifs&gt;</code> is a list of motifs, in 
+      <code>&lt;motifs&gt;</code> is the name of a file containing 
+      a list of motifs, in 
       <a href="meme-format.html">MEME format</a>.
       </li>
       <li>
-      <code>&lt;database&gt;</code> is a collection of sequences in
+      <code>&lt;database&gt;</code> is the name of a file containing
+      a collection of sequences in
       <a href="fasta-format.html">FASTA</a> format. 
+      The character <code>-</code> can be used to indicate that the sequence data
+      should be read from standard input.
+      This can only be used if the motif file contains a single motif.
       </li>
       </ul>
       <p><b>Output:</b></p>
