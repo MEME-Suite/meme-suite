@@ -10,6 +10,7 @@ alphtype
 ama
 ame
 beadstring
+centrimo
 ceqlogo
 clustalw2fasta
 clustalw2phylip
@@ -30,6 +31,7 @@ glam2
 glam2format
 glam2mask
 glam2scan
+llr
 log-hmm
 mast
 mast2txt
