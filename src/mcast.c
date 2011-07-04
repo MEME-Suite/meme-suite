@@ -1,5 +1,7 @@
 #include <errno.h>
 #include <libgen.h>
+// signal.h is required because free bsd does not include it in sys/wait.h
+#include <signal.h>
 #include <stdarg.h>
 #include <stdlib.h>
 #include <stdio.h>
