@@ -58,7 +58,7 @@
 */
 /***********************************************************************/
 
-#ifdef SO
+#ifdef MAIN
 #define DEFINE_GLOBALS
 #endif
 #include "llr.h"
@@ -606,7 +606,7 @@ extern double get_llr_mean(
 } /* get_llr_mean */
 
 
-#ifdef SO
+#ifdef MAIN
 /************************************************************************/
 /*
 	llr <alength> <freq_file> <N>
@@ -713,7 +713,8 @@ extern int main(
     printf("# desired range %d\n", range);
 
     /* get the distribution set */
-    get_llr_pv(0, (double) n, w, range, frac, A, d);
+    get_llr_pv(0, (double) n, w, range, frac, A, dd);
+    double alpha = distrs[n].alpha;
     printf("# alpha %f\n", alpha);
 
     /* get the check distribution */
@@ -723,7 +724,7 @@ extern int main(
     }
 
     /* print results */
-    printf("# N    I    llr         p     1-cdf\n");
+    printf("# N    I    llr         p     1-cdf      log(1-cdf)\n");
     for (I=0; I<=distrs[n].range[w]; I++) {		/* LLR */
       double m1, e1, m2, e2;
       if (distrs[n].d[w][I] == LOGZERO) {
@@ -736,11 +737,11 @@ extern int main(
       } else {
         exp10_logx(distrs[n].cdf[w][I]/log(10.0), m2, e2, 1);
       }
-      printf("%3d %3d %5.1f %3.1fe%+05.0f %3.1fe%+05.0f\n",
-        n, I, (distrs[n].offset[w]+I)/distrs[n].alpha, m1, e1, m2, e2);
+      printf("%3d %3d %5.1f %3.1fe%+05.0f %3.1fe%+05.0f %16.2f\n",
+        n, I, (distrs[n].offset[w]+I)/distrs[n].alpha, m1, e1, m2, e2, distrs[n].cdf[w][I]);
     } /* LLR */
   } /* n */
 
   return 0;
 }
-#endif /* SO */
+#endif /* MAIN */
