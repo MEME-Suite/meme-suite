@@ -31,6 +31,11 @@ AC_PATH_PROG(XML2_CONFIG, xml2-config)
 AC_PATH_PROG(XSLT_CONFIG, xslt-config)
 AC_PATH_PROG(ANT, ant)
 
+AC_CHECK_PROG(HAVE_ELINKS, elinks, yes, no)
+if test "x$HAVE_ELINKS" = "xno"; then
+	AC_MSG_ERROR([Error: elinks is required to build meme]);
+fi
+
 AC_DEFINE_UNQUOTED(HOSTNAME, "`hostname`", [Build host name])
 
 # Checks for libraries.
