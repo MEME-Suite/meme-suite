@@ -45,6 +45,8 @@ PROGS = \
 	draw-mhmm \
 	fasta-io \
 	fimo \
+	fimoplus \
+	fimoplusprior \
 	fitevd \
 	gendb \
 	getsize \
@@ -221,6 +223,13 @@ fasta_io_SOURCES = fasta-io.c
 fimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 fimo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 fimo_SOURCES = fimo.c
+
+fimoplus_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+fimoplus_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+fimoplus_SOURCES = fimoplus.c
+fimoplusprior_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+fimoplusprior_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+fimoplusprior_SOURCES = fimoplusprior.c
 
 fitevd_CFLAGS = -DMAIN $(AM_CFLAGS)
 fitevd_LDADD = libcommon.la
