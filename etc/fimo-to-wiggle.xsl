@@ -21,7 +21,7 @@
     <xsl:value-of select="../cis:program-name"/>
     <xsl:text> scan of motif </xsl:text>
     <xsl:value-of select="@name"/>
-    <xsl:text>&#34;</xsl:text>
+    <xsl:text>&#34; windowingFunction=maximum alwaysZero=on</xsl:text>
     <xsl:text>&#10;</xsl:text>
     <xsl:apply-templates select="*/cis:matched-element">
       <xsl:sort order="descending" data-type="number" select="@score"/>
@@ -47,14 +47,14 @@
      -->
      <xsl:when test="@start &lt; @stop">
        <!-- Calculate the width of the item -->
-       <xsl:value-of select="@stop - @start"/>
+       <xsl:value-of select="@stop - @start + 1"/>
        <xsl:text>&#10;</xsl:text>
        <xsl:value-of select="@start"/>
        <xsl:text>&#9;</xsl:text>
      </xsl:when>
      <xsl:otherwise>
        <!-- Calculate the width of the item -->
-       <xsl:value-of select="@start - @stop"/>
+       <xsl:value-of select="@start - @stop + 1"/>
        <xsl:text>&#10;</xsl:text>
        <xsl:value-of select="@stop"/>
        <xsl:text>&#9;</xsl:text>

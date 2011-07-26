@@ -735,6 +735,7 @@ void store_sequence
   length = get_match_seq_length(this_match);
   span = get_end_match(this_match) - get_start_match(this_match) + 1;
   nhits = get_nhits(this_match);
+  char *seq_name = get_seq_name(sequence);
 
   //
   // Save the score and sequence length.  Keep track of maximum length
@@ -746,6 +747,16 @@ void store_sequence
       mm_resize(score_set->scores, score_set->n + ALLOCATE_BLOCK, SCORE);
       //fprintf(stderr, "Resized score_set to %d \n", score_set->n + ALLOCATE_BLOCK);
     }
+    fprintf(
+      stderr,
+      "name %s start=%d stop=%d span=%d nmotifs=%d score=%f\n", 
+      seq_name, 
+      get_start_match(this_match), 
+      get_end_match(this_match), 
+      span,
+      nhits,
+      viterbi_score
+    );
     score_set->scores[score_set->n].s = viterbi_score;	/* unscaled score */
 			 get_alph_size(ALL_SIZE), 
     score_set->scores[score_set->n].t = length;

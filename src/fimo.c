@@ -836,58 +836,6 @@ static void print_fimo_xml_file(
 }
 
 /**********************************************************************
- * This function saves the sequences containing a hit to a motif
- * which is greater than the output p/q-value threshold. If the sequence
- * is less then 10k in length, a copy of the complete sequence will be
- * saved.
- *********************************************************************/
-void print_matched_sequences(FILE *out, FIMO_OPTIONS_T *options, CISML_T *cisml) {
-
-  SEQ_T* sequence = NULL;
-  const int max_size_recorded = 10000;
-
-  fputs("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n", out);
-  fputs("<matched-sequences>\n", out);
-
-  // Open the FASTA file for reading.
-  FILE* fasta_file = NULL;
-  if (open_file(options->seq_filename, "r", TRUE, "FASTA", "sequences", &fasta_file) == 0) {
-    die("Couldn't open the file %s.\n", options->seq_filename);
-  }
-
-  // Read the FASTA file one sequence at a time.
-  while (read_one_fasta(fasta_file, options->max_seq_length, &sequence)) {
-    char *seq_name = get_seq_name(sequence);
-    int seq_length = get_seq_length(sequence);
-    // FIXME Only print those sequences that contain a matched element
-    if (seq_length <= max_size_recorded) {
-      // If sequence is less then limit record raw sequence
-      char *raw_sequence = get_raw_sequence(sequence);
-      fprintf(
-        out,
-        "<sequence name=\"%s\" length=\"%d\">\n%s\n",
-        seq_name,
-        seq_length,
-        raw_sequence
-      );
-      fprintf(out, "</sequence>\n");
-    }
-    else {
-      // Just record name and length
-      fprintf(
-        out,
-        "<sequence name=\"%s\" length=\"%d\"\\>\n",
-        seq_name,
-        seq_length
-      );
-    }
-  }
-
-  fputs("</matched-sequences>\n", out);
-  fclose(fasta_file);
-}
-
-/**********************************************************************
  * This function saves CisML results as a set of files in a
  * directory. The file names are provided by the input parameters:
  *   cisml is a pointer to the ciml structure to be printed.
