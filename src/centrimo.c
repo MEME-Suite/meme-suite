@@ -54,6 +54,8 @@ typedef struct options {
   char* seq_filename;           // Name of file containg sequences.
   char* seq_name;               // Use this sequence name in the output.
 
+  double min_lr;		// Minimum value of likelihood ratio to allow.
+
   int max_seq_length;    // Maximum allowed sequence length.
   int max_stored_scores; // Maximum number of matches to store per pattern.
 
@@ -93,6 +95,7 @@ typedef struct stats {
   CENTRIMO_SCORES_SITES_T *stats_data;
   long site_max;
   long motif_max_site;
+  double site_lr;	// LR score of best site
 }  CENTRIMO_STATS_T;
 
 // useful for initialising
@@ -141,11 +144,13 @@ static void process_command_line(
 ) {
 
   // Define command line options.
-  const int num_options = 5;
+  const int num_options = 7;
   cmdoption const centrimo_options[] = {
     {"bgfile", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
+    {"minlr", REQUIRED_VALUE},
+    {"motif-pseudo", REQUIRED_VALUE},
     {"text", NO_VALUE},
     {"verbosity", REQUIRED_VALUE},
   };
@@ -159,10 +164,12 @@ static void process_command_line(
     "   Options:\n"
     "     --bgfile <background> (default from input sequences)\n"
     //    "     --motif <id> (default=all)\n"  // FIXME: Do we want any of these?
-    //    "     --motif-pseudo <float> (default=0.1)\n"
+    "     --motif-pseudo <float> (default=0.1)\n"
     //    "     --norc\n"
     "     --o <output dir>\n"
     "     --oc <output dir> (default=centrimo_out)\n"
+    "     --minlr <minlr> (default=0)\n"
+    "                    ignore sequences without a site with LR >= minlr;\n"
     "     --text (simple output)\n"
     "     --verbosity [1|2|3|4] (default 2)\n"
     "\n"
@@ -184,6 +191,8 @@ static void process_command_line(
   options->motif_name = "motif";
   options->output_dirname = "centrimo_out";
   options->seq_filename = NULL;
+
+  options->min_lr = 0;
 
   options->max_seq_length = MAX_SEQ;
   options->pseudocount = 0.1;
@@ -239,6 +248,9 @@ static void process_command_line(
     }
     else if (strcmp(option_name, "text") == 0){
       options->text_only = TRUE;
+    }
+    else if (strcmp(option_name, "minlr") == 0){
+      options->min_lr = atof(option_value);
     }
     else if (strcmp(option_name, "verbosity") == 0){
       verbosity = atoi(option_value);
@@ -363,7 +375,7 @@ static inline BOOLEAN_T score_motif_site(
  * Calculate and record the log-odds score and p-value for each 
  * possible motif site in the sequence.
  *
- * Returns the length of the sequence.
+ * Returns 1 if found a site >= options->min_lr, 0 otherwise.
  *************************************************************************/
 static long centrimo_score_sequence(
   CENTRIMO_OPTIONS_T *options,
@@ -481,7 +493,7 @@ static long centrimo_score_sequence(
   }
 
   // Record the position of best LR, randomly choosing to break ties
-  if (best_lr > -1 && lr_scores != NULL) {
+  if (best_lr >= options->min_lr && lr_scores != NULL) {
     int *ties = NULL;
     mm_resize(ties, n_lr_scores, int);
     int n_ties = 0;
@@ -492,8 +504,8 @@ static long centrimo_score_sequence(
     }
     int pick = n_ties * my_drand();
     int pos = ties[pick];
-//if (pos == 0) printf("n_scores %d n_ties %d pick %d pos %d best_lr %g\n", n_lr_scores, n_ties, pick, pos, best_lr);
-    output_stats->stats_data[pos].mean += 1;		// mark position of best site
+    output_stats->stats_data[pos].mean += 1;	// increment count at best position
+    output_stats->site_lr = best_lr;		// record the lr value of best site
     myfree(ties);
   }
   myfree(lr_scores);
@@ -503,7 +515,7 @@ static long centrimo_score_sequence(
   num_positions += r - 1;
   if (num_positions != L) fprintf (stderr, "counted positions %ld != %ld seq length\n", num_positions, L);
 
-  return  num_positions;
+  return(best_lr >= options->min_lr ? 1 : 0);
 
 }
 
@@ -718,8 +730,6 @@ int main(int argc, char *argv[]) {
    * Score each of the sites for each of the selected motifs.
    **************************************************************/
   int motif_index = 0;
-  int num_scanned_sequences = 0;
-  long num_scanned_positions = 0;
   long max_sequence_length = 0;
 
   // Count of all motifs including rev. comp. motifs
@@ -788,14 +798,10 @@ int main(int argc, char *argv[]) {
       char strand = (which_alphabet() == PROTEIN_ALPH ? '.' : '+');
 
       // Read the FASTA file one sequence at a time.
-      num_scanned_positions = 0L;
-      num_scanned_sequences = 0L;
-      
+      int num_sequences_with_site = 0;
       for (i = 0; i < seqN; i++) {
 
-	long num_scanned_positions_here;
-
-        num_scanned_positions_here = centrimo_score_sequence(
+        num_sequences_with_site += centrimo_score_sequence(
           &options,
           sequences[i],
           strand,
@@ -806,13 +812,11 @@ int main(int argc, char *argv[]) {
           rev_pssm,
 	  &output_stats
         );
-	if (num_scanned_positions_here > max_sequence_length) max_sequence_length = num_scanned_positions_here;
-	num_scanned_positions += num_scanned_positions_here;
-        ++num_scanned_sequences;
 
       }  // All sequences parsed
+      fprintf(stderr, "number of sequences with site: %d\n", num_sequences_with_site);
 
-      { // output for each a motif's stats starts here
+      { // output for each motif's stats starts here
 	long j;
 	char * primary = get_bare_motif_id(motif);
 	char * secondary = null_string(get_motif_id2(motif)); // single test for empty string
@@ -832,12 +836,10 @@ int main(int argc, char *argv[]) {
 	for (j=0; j <= output_stats.motif_max_site; j++) {
           double n = output_stats.stats_data[j].sites;
           int count = output_stats.stats_data[j].mean;
-	  // Print position, mean, standard error, number of samples
-	  //fprintf(options.text_file"%ld\t%G\t%2G\t%G\n", j+1, mean, sqrt(var)/sqrt(n), n);
-	  // Print position, mean, number of samples, standard error
 	  fprintf(options.text_file, "%ld\t%d\t%2G\t%d\n", j+1, count, n, 0);
-	  if (options.html_file)
+	  if (options.html_file) {
 	    fprintf(options.html_file, "%ld\t%d\t%2G\t%d<br>\n", j+1, count, n, 0);
+          }
 	}
 	// now zero out the data structures
 	for (j = 0; j < output_stats.positions_allocated; j++) {
