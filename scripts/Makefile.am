@@ -66,6 +66,7 @@ BUILT_UTILS = \
   ama-qvalues \
   cat_max \
   compare_dates \
+  centrimo-plots \
   dreme \
   fasta-center \
   fasta-dinucleotide-shuffle \

@@ -1,0 +1,506 @@
+#!@WHICHPERL@ -w
+# AUTHOR: Philip Machanick & Timothy L. Bailey
+# CREATE DATE: 14 April 2011
+
+use strict;
+use Statistics::Descriptive;
+use Scalar::Util qw(looks_like_number);
+use File::Path qw(make_path);
+#warn File::Path->VERSION;
+use Data::Dumper;
+
+# requires
+push(@INC, split(":", $ENV{'PATH'}));   # look in entire path
+require "beta.pl";
+require "ev.pl";
+
+# requires an output from fimo4 run with --scorestats, 
+# which should result in the following output format:
+# MOTIF <motif_name>
+# [<position> <score> <number of sequences scored for site> 0]+
+# where <score> is the number of sequences with their best site at <position>
+
+#
+# output is files:
+#
+# combined.eps 
+#	density plots of best_site_position and CT values for top <m> motifs
+#  	where <CT> is (1 - reduction_in_variance_relative_to_uniform)
+#
+# <motif_name>.eps 
+#	best_site density plot for <motif_name>
+#
+# all.txt 
+#	[<motif_name> <p-value> <width_of_best_bin> <total_width> <sites_in_best_bin> <total_sites> <prob_success>]+
+# 	sorted by <p-value> 
+
+my $MINUSINF = -1E9;
+
+my ($motif, $start, $score, $numsites) = ("", -1,$MINUSINF, 0);
+my ($prevmotif, $prevstart, $prevscore, $prevnumsites);
+my $i = 0;
+# rely on the fact that empty locations in arrays are undefined in case any positions aren't scored
+my $printed = 0;
+my $PGM = $0;      # name of program
+
+$PGM =~ s#.*/##;                # remove part up to last slash
+
+my $pgm_noextension = $PGM;
+$pgm_noextension =~ s/\.[^.]*$//;
+
+my @args = ();
+
+my $outdir = $pgm_noextension."_out";
+
+my $binsize = 10;
+my $rescale;
+my $max_combined_motifs = 5;
+
+my $usage = <<USAGE;    # usage message
+USAGE: $PGM @args [options]
+    options:
+        [-o|-oc] directory send output to the named directory; use oc
+                           to use an existing directory
+                           default: -o $outdir
+        -bin size          size of bins for smoothing data
+                           default: $binsize
+                           if bin size is 1, displays error bars
+        -rescale           put all plots on the same Y axis
+                           default: don't rescale
+        -max <m>	   put only this number of motif plots in combined plot;
+			   default: $max_combined_motifs
+        -h                 print this help message and exit
+
+    Reads FIMO stats text output, and creates files for each motif in the output
+    directory, detailed below; assumes both strands and all positions are
+    scored (FIMO options --scorestats --output-pthresh 1 must be used and specifying
+    a background file using --bgfile is strongly recommended).
+
+    Reads from standard input.
+    Writes to output directory, one file per motif for each of the following,
+    each file named the motif name followed by the given suffix:
+    1. one file per motif, suffix ".txt" (if fimo analyses standard MEME text
+       output, this results in names 1.txt, 2.txt, ...)
+    2. one file per motif of gnuplot commands, suffix ".plot"
+    3. one file per motif of EPS output from the gunplot commands, suffix ".eps"
+USAGE
+
+my $N;
+
+my $clobber; # set if happy to reuse existing directory
+
+while ($#ARGV >= 0) {
+  $_ = shift;
+  if ($_ eq "-h") {        # help
+    &print_usage("", 1);
+  } elsif ($_ eq "-o") {        # don't clobber output
+     $outdir = shift;     
+  } elsif ($_ eq "-oc") { 
+     $outdir = shift;
+     $clobber = 1;
+  } elsif ($_ eq "-bin") {
+     $binsize = shift;
+     &print_usage("bad bin size: `$binsize'", 1) unless looks_like_number($binsize) && $binsize > 0 && int($binsize) == $binsize;
+  } elsif ($_ eq "-rescale") {
+    $rescale = 1;
+  } elsif ($_ eq "-max") {
+    $max_combined_motifs = shift;
+  } else {
+    &print_usage("bad arg: `$_'", 1);
+  }
+}
+
+&print_usage("bad output directory", 1) unless $outdir;
+&print_usage("output directory name already used for a file: `$outdir'", 1) if (-e $outdir && !-d $outdir);
+&print_usage("output directory exists, use -oc to overwrite: `$outdir'", 1) if (!$clobber && -d $outdir);
+
+#http://perldoc.perl.org/File/Path.html
+make_path( $outdir, {error => \my $err} );
+if (@$err) {
+    for my $diag (@$err) {
+        my ($file, $message) = %$diag;
+        print "error creating output directory `$outdir: $message\n";
+    }
+    exit(1);
+}
+
+my @motifscores = ();		# [<start> <score> <numsites]+ read from fimo output
+my %motifplotstring = (); 	# record plot string for motif to patch in y scale before printing
+my @motifs = ();     		# record motif names in order encountered to generate output
+my %enrichment_pvalue= (); 	# p-value of most enriched central bin and other stuff as array_ptr
+my ($miny, $maxy) = (1, 0);
+
+#
+# Read FIMOSTATS output file
+#
+while (<>) {
+    next if m/^\s*#/; # skip comment lines
+    $prevmotif = $motif;
+    $prevstart = $start;
+    $prevscore = $score;
+    $prevnumsites = $numsites;
+    chomp; # for error reporting
+    if (m/^\s*MOTIF\s+(\S+)\s*/) { 		# a new motif if the line starts with MOTIF
+        $motif = $1;
+        if (defined($motifplotstring{$motif})) {
+            print STDERR "ERROR: Motif `$motif' defined twice, giving up.\n";
+            exit(1);
+        }
+        push (@motifs, $motif); 		# record the original order of motifs
+        if ($prevmotif) { 			# seen a motif before, bin its stats and generate its graph
+            ($miny, $maxy) = &printscores_stats($outdir, $prevmotif, \@motifscores, $binsize, $miny, $maxy);
+           $enrichment_pvalue{$prevmotif} = &compute_central_enrichment(\@motifscores);
+           my $log_p_adj = $enrichment_pvalue{$prevmotif}->[0];
+           my ($m, $e) = &exp10_logx($log_p_adj/log(10.0), 1);
+           my $title = sprintf("$prevmotif p=%3.1fe%+04.0f", $m, $e);
+           $motifplotstring{$prevmotif} = &makeplotstring($prevmotif, $binsize, $rescale, $title, 1);
+           $printed = 1;
+           @motifscores = ();
+        }
+    } else {
+        ($start, $score, $numsites) = split;
+        die "bad line in data : `$_'" unless looks_like_number($start) && looks_like_number($score) && looks_like_number($numsites);
+        $printed = 0;
+        my $j = $start - 1; # convert to 0-based coords
+        die "site $start has > 1 score" if defined($motifscores[$j]);
+        $motifscores[$j] = [$start, $score, $numsites];
+    }
+}
+
+if (!$printed) {
+    ($miny, $maxy) = &printscores_stats($outdir, $prevmotif, \@motifscores, $binsize, $miny, $maxy);
+    $enrichment_pvalue{$prevmotif} = &compute_central_enrichment(\@motifscores);
+    my $log_p_adj = $enrichment_pvalue{$prevmotif}->[0];
+    my ($m, $e) = &exp10_logx($log_p_adj/log(10.0), 1);
+    my $title = sprintf("$prevmotif p=%3.1fe%+04.0f", $m, $e);
+    #my $title = sprintf("$prevmotif log_E=%.2e", @{$enrichment_pvalue{$prevmotif}}->[0]);
+    $motifplotstring{$prevmotif} = &makeplotstring($prevmotif, $binsize, $rescale, $title, 1);
+}
+
+#
+# print the results in file all.txt
+#
+&print_results(\%enrichment_pvalue);
+
+#
+# Create the commands for a file with density plots for top <m> motifs,
+# sorted by p-value in increasing order.
+#
+$motifplotstring{"combined"} = "";
+my $motif_number = 0;
+foreach my $motif (sort {@{$enrichment_pvalue{$a}}->[0] <=> @{$enrichment_pvalue{$b}}->[0]} keys %enrichment_pvalue) {
+  $motif_number++;
+  last if ($motif_number > $max_combined_motifs);
+  #my $title = sprintf("$motif log_E=%.2e", @{$enrichment_pvalue{$motif}}->[0]);
+  my $log_p_adj = $enrichment_pvalue{$motif}->[0];
+  my ($m, $e) = &exp10_logx($log_p_adj/log(10.0), 1);
+  my $title = sprintf("$motif p=%3.1fe%+04.0f", $m, $e);
+  $motifplotstring{"combined"} .= &makeplotstring($motif, $binsize, $rescale, $title, ($motif_number==1));
+}
+
+#
+# adjust the Y scale of the previously stored plot strings
+# create the plot files per motif
+# then run them through gnuplot
+#
+push @motifs, "combined";			# add the combined plot to the list of plots to generate
+$miny = 0;					# force miny = 0
+foreach my $motif (@motifs) {
+    # print "create files for motif `$motif', min, max Y = $miny, $maxy\n";
+    my $motif_plot = $motifplotstring{$motif};
+    # these replaces have no effect if we aren't in rescale mode
+    $motif_plot =~ s/--YMIN--/$miny/;
+    $motif_plot =~ s/--YMAX--/$maxy/;
+    &printplot($outdir, $motif_plot, $motif);
+    &doplot($outdir, $motif);
+}
+
+
+################################################################################
+#			subroutines 					       # 
+################################################################################
+use POSIX qw/floor/;
+
+################################################################################
+#	exp10_logx
+#
+#   	Get the exponent and mantissa of large numbers expressed as log10(x)
+#	for printing with prec digits after the decimal point in mantissa.
+################################################################################
+sub exp10_logx {
+  my ($logx, $prec) = @_;
+
+  my $e = floor($logx);
+  my $m = 10**($logx - $e);
+  if ($m + (.5*(10**(-$prec))) >= 10) { 
+    $m = 1; 
+    $e += 1;
+  }
+  return($m, $e);
+}
+   
+
+
+################################################################################
+#	get the adjusted p-value of the most enriched central window
+#
+#	returns ($best_p_adj, $bin_width, $total_width, $n_successes, $n_trials,
+#		$p_success)
+#
+#	where $best_p_adj is adjusted for multiple testing.
+################################################################################
+sub compute_central_enrichment {
+  my ($motif_counts) = @_;
+#   	$motifs_counts	array reference: each element j is an array reference
+#     			to an array containing site, count, number
+#     			where number is the number of sequences contributing 
+#			to the count
+  my $length = @$motif_counts;		# length of sequence
+  my $j;
+  my $tot = 0;
+  for ($j = 0; $j < $length; $j++) { $tot += @$motif_counts->[$j]->[1]; }
+  my $even = $length % 2 ? 0 : 1;	# =1 if length is even, 0 if odd
+  my $center = int($length / 2.0);	# center of sequence
+
+  #
+  # count the number of best-sites in each central bin
+  #
+  my @bin_count;			# count of bin [$center-$i, $center+$i]
+  $bin_count[0] = $even ? 0 : @$motif_counts->[$center]->[1];
+  my $i;
+  for ($i = 1; $i <= $length/2; $i++) {
+    my $left_count = @$motif_counts->[$center-$i]->[1];
+    my $right_count = @$motif_counts->[$center+$i-$even]->[1];
+    $bin_count[$i] = $bin_count[$i-1] + $left_count + $right_count;
+  }
+  my $n_bins = $i-1;
+  my $total_count = $bin_count[$n_bins];
+  my $total_width = 2*$n_bins + (1-$even);
+
+  #
+  # compute enrichment in all central windows
+  #
+  my $best_log_p_adj = 1.0;
+  my $best_log_p = 1.0;
+  my $best_bin = 0;
+  my $n_trials = $total_count;
+  for ($i = 1; $i <= $n_bins; $i++) {
+    my $n_successes = $bin_count[$i];
+    my $current_width = 2*$i + (1-$even);
+    #my $p_success = (2*$i + (1-$even))/(2*$n_bins + (1-$even));
+    my $p_success = $current_width/$total_width;
+    # compute prob. of n success in t trials with p of success
+    my $log_p_value = $n_successes == 0? 0 : &log_betai($n_successes, $n_trials-$n_successes+1, $p_success);
+    # adjusted p-value is: 1 - (1-pv)**n_bins
+    my $log_p_adj = &logev(log($n_bins), $log_p_value);
+    if ($log_p_adj < $best_log_p_adj) {
+      $best_log_p_adj = $log_p_adj;
+      $best_log_p = $log_p_value;
+      $best_bin = $i;
+    }
+  }
+
+  my $p_success = (2*$best_bin)/(2*$n_bins);
+  my $n_successes = $bin_count[$best_bin];
+
+  # return a pointer to the results
+  my @newdata;
+  
+  my $best_width = 2*$best_bin + (1-$even);
+  $p_success = $best_width/$total_width;
+  push(@newdata, $best_log_p_adj, $best_width, $total_width, $n_successes, $n_trials, $p_success, $best_log_p, $n_bins);
+  return(\@newdata);
+
+} # compute_central_enrichment 
+
+################################################################################
+# printscores_stats ($outdir, $motif, $motifscores, $binsize, $miny, $maxy)
+#
+#   writes scores to a file named as $motif.txt in the
+#   directory given by $outdir (already created before a call to printscores)
+#
+#   $motifscores: array reference: each element j is an array reference
+#     to an array containing site, score, number
+#     where number is the number of sequences contributing to the score
+#   $binsize: if > 1, bin scores 0..$binsize-1, $binsize..2$binsize-1, ..
+#   $miny, $maxy: minimum and maximum Y seen so far; 
+#
+#   return:
+#   miny and maxy
+#
+################################################################################
+sub printscores_stats {
+    my ($outdir, $motif, $motif_scores, $binsize, $miny, $maxy) = @_;
+
+    open (OUT, ">$outdir/$motif.txt");
+    my ($bin_total_score, $bin_sites) = (0, 0);
+    my $n_scores = @$motif_scores;		# number of scores in array
+    my ($bin_start, $bin_end, $bin_next);
+    my $bin_size;
+    my $bin_count = 0;				# number of sequence positions in bin
+    my ($start, $score, $numsites); 		# each data input line
+
+    my $num_seqs_with_site = 0;
+    foreach my $scoredata (@$motif_scores) {
+	# get score for the current position in alignment
+        ($start, $score, $numsites) = @$scoredata;
+        $num_seqs_with_site += $score; 
+    }
+
+    foreach my $scoredata (@$motif_scores) {
+
+	# get score for the current position in alignment
+        ($start, $score, $numsites) = @$scoredata;
+
+	# compute the probability of the best site being at current position
+	#my $prob = $score/$numsites;
+	my $prob = $score/($num_seqs_with_site+0.001);	# avoid divide by 0
+
+        if (!defined ($bin_start)) { 			# first time around
+            $bin_start = $start;
+            $bin_next = $start + $binsize;
+            $bin_size = 1;
+        }
+
+        if ($start >= $bin_next) { 			# overshot the end of the bin
+
+	    # save x, y and scored_positions/bin_width
+            my $x = ($bin_count>1) ? ($bin_start+$bin_end)/2 : $bin_start;
+            my $y = $bin_total_score / $bin_count;	# average prob in bin
+
+            # tlb: shift X so 0 is center of sequences in plot
+            print OUT ($x-$n_scores/2.0)."\t".$y."\t".$bin_sites/$bin_count."\n";
+
+	    # update min and max probs
+            if (! defined($miny) || $y < $miny) { $miny = $y; }
+            if (! defined($maxy) || $y > $maxy) { $maxy = $y; }
+
+            $bin_start = $bin_next;
+            $bin_next = $bin_start + $binsize;
+            $bin_total_score = $prob;
+            $bin_sites = $numsites;
+            $bin_count = 1;
+
+        } else {
+            $bin_end = $start;
+            $bin_total_score += $prob;
+            $bin_size = $start - $bin_start;
+            $bin_sites += $numsites;
+            $bin_count++;
+        }
+    }
+
+    # finish off if the last bin didn't empty
+    my $last_binsize = $bin_count;
+    if ($last_binsize) {
+        my $x = $last_binsize>1 ? ($bin_start+$bin_end)/2 : $bin_start;
+        my $y = $bin_total_score / $bin_count;		# average prob in bin
+
+        # tlb: shift X so 0 is center of sequences
+        print OUT ($x-$n_scores/2.0)."\t".$y."\t".$bin_sites/$last_binsize."\n";
+        if ($y < $miny) { $miny = $y; }
+        if ($y > $maxy) { $maxy = $y; }
+    }
+
+    close (OUT);
+    return ($miny, $maxy);
+}
+
+################################################################################
+#	print_results
+#
+#	Create the file "all.txt" containing one line for each motif
+#	with the enrichment p-value and other stuff.
+#
+################################################################################
+sub print_results {
+    my ($datavalues) = @_;
+
+    open (OUTALL, ">$outdir/all.txt");
+    printf(OUTALL "%-20s\tadj_p-value\tlog_adj_p-value\tbin_width\ttotal_width\tsites_in_bin\ttotal_sites\tp_success\tp-value\tmult_tests\n", "# motif");
+
+    # print motifs sorted by decreasing CT
+    my @sorted_keys = sort {@{$datavalues->{$a}}->[0] <=> @{$datavalues->{$b}}->[0]} keys %$datavalues;
+    foreach my $motif (@sorted_keys) {
+      my($log_p_adj, $bw, $tw, $succ, $trials, $psucc, $log_p, $ntests) = @{$datavalues->{$motif}};
+      my ($m, $e) = &exp10_logx($log_p_adj/log(10.0), 3);
+      my ($m2, $e2) = &exp10_logx($log_p/log(10.0), 3);
+      printf(OUTALL "%-20s\t%3.1fe%+04.0f\t%.4g\t%.0f\t%.0f\t%.0f\t%.0f\t%.5g\t%3.1fe%+04.0f\t%d\n", 
+        $motif, $m, $e, $log_p_adj, $bw, $tw, $succ, $trials, $psucc, $m2, $e2, $ntests);
+    }
+
+    close(OUT);
+}
+
+################################################################################
+# makeplotstring($motif, $binsize, $rescale, $title)
+#   creates a gunplot string to be written to a file and input to gnuplot
+#   if bin size > 1, don't plot error bars
+#      $motif:     name of motif to use in title and input file name
+#      $binsize:   if > 1 suppress error bars and draw grap as line, not points
+#      $rescale:   if defined, rescale all plots (here, put in markers to replace)
+#      $title: 	   score to put in title of curve
+#      $first_motif: if false add to growing plot command
+#   returns:
+#      string containing plot commands, with --YMIN-- and --YMAX-- to be replaced
+#      by actual values (if $rescale is undefined, these markers left out)
+################################################################################
+sub makeplotstring{
+    my ($motif, $binsize, $rescale, $title, $first_motif) = @_;
+    
+    my $key = ""; 		# set as "unset key" if not wanted
+
+    my $command = "";
+    if ($first_motif) {
+      $command = 
+      #"set key top left\n".
+      "set key bottom center\n".
+      "set term postscript eps color 'Helvetic' 20 dashed\n".
+      "set ylabel 'probability'\n".
+      "set xlabel 'position of best site in sequence'\n".
+      (defined($rescale) ? "set yrange [ --YMIN-- : --YMAX-- ]\n" : "").
+      "plot '$outdir/$motif.txt' using 1:2 with lines title '$title'"; 
+    } else {
+      $command = ", '$outdir/$motif.txt' using 1:2 with lines title '$title'"; 
+    }
+    return $command
+}
+
+################################################################################
+# printplot ($motif)
+#   creates a gunplot file $motif.plot in the current directory
+#   using a previously prepared string containing the plot commands
+################################################################################
+sub printplot {
+    my ($outdir, $motif_plot, $motif) = @_;
+    open (OUT, ">$outdir/$motif.plot");
+    print OUT "$motif_plot\n";
+    close (OUT);
+}
+
+#####################################################################################################################
+# doplot ($motif)
+#   runs gunplot using a file created by printplot, creating $motif.eps in the current directory
+#####################################################################################################################
+sub doplot {
+    my ($outdir, $motif) = @_;
+
+    my $plot = `gnuplot "$outdir/$motif.plot"`;
+    open (OUT, ">$outdir/$motif.eps");
+    print OUT $plot;
+    close (OUT);
+    system("convert $outdir/$motif.eps $outdir/$motif.png");
+}
+
+
+#####################################################################################################################
+# print_usage ($message,$quit)
+#  print the $message if given then the global $usage message and if $quit is defined us its value
+#  as the exit argument
+#####################################################################################################################
+sub print_usage {
+    my ($message,$quit) = @_;
+    print STDERR $message,"\n" if defined($message);
+    print STDERR $usage;
+    exit ($quit) if defined($quit);
+}
