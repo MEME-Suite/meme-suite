@@ -292,7 +292,7 @@ sub compute_central_enrichment {
   # count the number of best-sites in each central bin
   #
   my @bin_count;			# count of bin [$center-$i, $center+$i]
-  $bin_count[0] = $even ? 0 : {@$motif_counts}->[$center]->[1];
+  $bin_count[0] = $even ? 0 : $motif_counts->[$center]->[1];
   my $i;
   for ($i = 1; $i <= $length/2; $i++) {
     my $left_count = $motif_counts->[$center-$i]->[1];
