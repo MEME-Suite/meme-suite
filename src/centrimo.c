@@ -42,7 +42,7 @@ typedef struct options {
 
   BOOLEAN_T allow_clobber;      // Allow overwritting of files in output directory.
   BOOLEAN_T output_qthresh_set; // q-value threshold has been set from command line.
-  BOOLEAN_T text_only;          // Generate only plain text output
+  //BOOLEAN_T text_only;          // Generate only plain text output
   BOOLEAN_T scan_both_strands;  // Scan forward and reverse strands
 
   char* bg_filename;            // Name of file file containg background freq.
@@ -55,6 +55,7 @@ typedef struct options {
   char* seq_name;               // Use this sequence name in the output.
 
   double min_lr;		// Minimum value of likelihood ratio to allow.
+  int max_plots;		// Maximum number of plots on combined plot
 
   int max_seq_length;    // Maximum allowed sequence length.
   int max_stored_scores; // Maximum number of matches to store per pattern.
@@ -122,16 +123,15 @@ static void cleanup_options(CENTRIMO_OPTIONS_T *options) {
   if (options->created_bg) {
     unlink(options->bg_filename);
   }
-  if (!options->text_only) {
+  //if (!options->text_only) {
     if (fclose (options->text_file) != 0)
       fprintf(stderr,"failed to close text output file\n");
-    fprintf(options->html_file, "<hr></body>\n</html>\n");
-    if (fclose (options->html_file) != 0)
-      fprintf(stderr,"failed to close html output file\n");
-  }
-  myfree(options->command_line);
-  myfree(options->html_path);
-  myfree(options->text_path);
+    if (options->html_file) {
+      fprintf(options->html_file, "<hr></body>\n</html>\n");
+      if (fclose (options->html_file) != 0)
+        fprintf(stderr,"failed to close html output file\n");
+    }
+  //}
 }
 
 /***********************************************************************
@@ -144,12 +144,13 @@ static void process_command_line(
 ) {
 
   // Define command line options.
-  const int num_options = 7;
+  const int num_options = 8;
   cmdoption const centrimo_options[] = {
     {"bgfile", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
     {"minlr", REQUIRED_VALUE},
+    {"maxplots", REQUIRED_VALUE},
     {"motif-pseudo", REQUIRED_VALUE},
     {"text", NO_VALUE},
     {"verbosity", REQUIRED_VALUE},
@@ -169,19 +170,19 @@ static void process_command_line(
     "     --o <output dir>\n"
     "     --oc <output dir> (default=centrimo_out)\n"
     "     --minlr <minlr> (default=0)\n"
-    "                    ignore sequences without a site with LR >= minlr;\n"
-    "     --text (simple output)\n"
+    "          ignore sequences without a site with LR >= minlr;\n"
+    "     --maxplots <maxplots> (default=5)\n"
+    "          number of motifs on combined plot\n"
     "     --verbosity [1|2|3|4] (default 2)\n"
     "\n"
     "   Use \'--bgfile motif-file\' to read the background from the motif file.\n"
-    "   With \'--text\' output is to standard out (--o|oc ignored).\n"
     "\n";
 
   int option_index = 0;
 
   /* Make sure various options are set to NULL or defaults. */
   options->allow_clobber = TRUE;
-  options->text_only = FALSE;
+  // options->text_only = FALSE;
   options->scan_both_strands = TRUE;
   options->created_bg = TRUE;
 
@@ -193,6 +194,7 @@ static void process_command_line(
   options->seq_filename = NULL;
 
   options->min_lr = 0;
+  options->max_plots = 5;
 
   options->max_seq_length = MAX_SEQ;
   options->pseudocount = 0.1;
@@ -246,11 +248,14 @@ static void process_command_line(
       options->allow_clobber = TRUE;
       set_output_dir = TRUE;
     }
-    else if (strcmp(option_name, "text") == 0){
-      options->text_only = TRUE;
-    }
+    //else if (strcmp(option_name, "text") == 0){
+     // options->text_only = TRUE;
+    //}
     else if (strcmp(option_name, "minlr") == 0){
       options->min_lr = atof(option_value);
+    }
+    else if (strcmp(option_name, "maxplots") == 0){
+      options->max_plots = atoi(option_value);
     }
     else if (strcmp(option_name, "verbosity") == 0){
       verbosity = atoi(option_value);
@@ -272,25 +277,25 @@ static void process_command_line(
   option_index++;
 
   // open the output files only after the output directory's created
-  // (and make the text file stdout in text only mode)
   options->text_file = NULL;
   options->html_file = NULL;
+  options->html_path = options->text_path = NULL;
 
+  //if (options->text_only) {
+  //  if (set_output_dir) {
+  //    fprintf(stderr, "Warning: set output directory `%s' in text only mode; ignored.\n",
+  //	      options->output_dirname);
+  //  }
+  //  options->html_path = options->text_path = NULL;
 
-  if (options->text_only) {
-    if (set_output_dir) {
-      fprintf(stderr, "Warning: set output directory `%s' in text only mode; ignored.\n",
-	      options->output_dirname);
-    }
-    options->html_path = options->text_path = NULL;
-  } else {
-    options->HTML_FILENAME = "centrimo.html";
-    options->TEXT_FILENAME = "centrimo.txt";
+  //} else {
+  //options->HTML_FILENAME = "centrimo.html";
+  options->TEXT_FILENAME = "site_counts.txt";
 
-    // Set up path values for needed stylesheets and output files.
-    options->html_path = make_path_to_file(options->output_dirname, options->HTML_FILENAME);
-    options->text_path = make_path_to_file(options->output_dirname, options->TEXT_FILENAME);
-  }
+  // Set up path values for needed stylesheets and output files.
+  //options->html_path = make_path_to_file(options->output_dirname, options->HTML_FILENAME);
+  options->text_path = make_path_to_file(options->output_dirname, options->TEXT_FILENAME);
+  //}
 
   // from ame.c:
   {
@@ -314,7 +319,6 @@ static void process_command_line(
     }
 
   }
-
 
 }
 
@@ -587,7 +591,7 @@ static void make_zero_order(char *bg_filename, SEQ_T **sequences, int N, char *a
       }
     }
   }
-  // ulgly ungeneral hack to handle both strands FIXME
+  // ugly ungeneral hack to handle both strands FIXME
   if (both_strands) {
     counts [index['A']] = counts [index['T']] = (counts [index['A']] + counts [index['T']])/2.0;
     counts [index['C']] = counts [index['G']] = (counts [index['C']] + counts [index['G']])/2.0;
@@ -709,9 +713,9 @@ int main(int argc, char *argv[]) {
   }
 
   // Create output directory unless in text only mode
-  if (options.text_only) {
-      options.text_file = stdout;
-  } else {
+  //if (options.text_only) {
+  //    options.text_file = stdout;
+  //} else {
     if (create_output_directory(
          options.output_dirname,
          options.allow_clobber,
@@ -721,10 +725,12 @@ int main(int argc, char *argv[]) {
       // Failed to create output directory.
       die("Couldn't create output directory %s.\n", options.output_dirname);
     }
-    options.html_file = fopen(options.html_path, "w");
-    fprintf(options.html_file, "%s\n%s<br><hr>", HTMLHEADER, options.commandline);
+    // FIXME: What should really be in the HTML file?  Not the plot data.
+    //options.html_file = fopen(options.html_path, "w");
+    //fprintf(options.html_file, "%s\n%s<br><hr>", HTMLHEADER, options.commandline);
+
     options.text_file = fopen(options.text_path, "w");
-  }
+  //}
 
   /**************************************************************
    * Score each of the sites for each of the selected motifs.
@@ -820,7 +826,7 @@ int main(int argc, char *argv[]) {
 	long j;
 	char * primary = get_bare_motif_id(motif);
 	char * secondary = null_string(get_motif_id2(motif)); // single test for empty string
-	fprintf(options.text_file, "MOTIF\t%s",primary);
+	fprintf(options.text_file, "MOTIF\t%s", primary);
 	if (secondary) fprintf(options.text_file, "\t%s", secondary);
 	fprintf(options.text_file, "\n");
 	if (options.html_file) {
@@ -836,9 +842,9 @@ int main(int argc, char *argv[]) {
 	for (j=0; j <= output_stats.motif_max_site; j++) {
           double n = output_stats.stats_data[j].sites;
           int count = output_stats.stats_data[j].mean;
-	  fprintf(options.text_file, "%ld\t%d\t%2G\t%d\n", j+1, count, n, 0);
+	  fprintf(options.text_file, "%ld\t%d\t%2G\n", j+1, count, n);
 	  if (options.html_file) {
-	    fprintf(options.html_file, "%ld\t%d\t%2G\t%d<br>\n", j+1, count, n, 0);
+	    fprintf(options.html_file, "%ld\t%d\t%2G<br>\n", j+1, count, n);
           }
 	}
 	// now zero out the data structures
@@ -872,6 +878,17 @@ int main(int argc, char *argv[]) {
   free_string_list(options.selected_motifs);
   free(output_stats.stats_data);
   cleanup_options(&options);
+
+  // Create the plots using a system call
+  char *script_name = "centrimo-plots";
+  int command_length = strlen(BIN_DIR) + strlen(options.output_dirname) + 
+    strlen(options.text_path) + strlen(script_name);
+  char *command = mymalloc(command_length + 100);
+  sprintf(command, "%s/%s -oc %s -max %d -title 'LR>=%.2f' < %s/%s\n", 
+    BIN_DIR, script_name, options.output_dirname, options.max_plots,
+      options.min_lr, options.output_dirname, options.TEXT_FILENAME);
+  fprintf(stderr, "command: %s\n", command);
+  system(command);
 
   return 0;
 
