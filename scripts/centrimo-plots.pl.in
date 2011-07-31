@@ -445,12 +445,12 @@ sub print_results {
     open (OUTALL, ">$outdir/centrimo.txt");
     printf(OUTALL "%-20s\tadj_p-value\tlog_adj_p-value\tbin_width\ttotal_width\tsites_in_bin\ttotal_sites\tp_success\tp-value\tmult_tests\n", "# motif");
 
-    # print motifs sorted by decreasing CT
+    # print motifs sorted by increasing log adjusted p-value
     my @sorted_keys = sort {$datavalues->{$a}->[0] <=> $datavalues->{$b}->[0]} keys %$datavalues;
     foreach my $motif (@sorted_keys) {
       my($log_p_adj, $bw, $tw, $succ, $trials, $psucc, $log_p, $ntests) = @{$datavalues->{$motif}};
-      my ($m, $e) = &exp10_logx($log_p_adj/log(10.0), 3);
-      my ($m2, $e2) = &exp10_logx($log_p/log(10.0), 3);
+      my ($m, $e) = &exp10_logx($log_p_adj/log(10.0), 1);
+      my ($m2, $e2) = &exp10_logx($log_p/log(10.0), 1);
       printf(OUTALL "%-20s\t%3.1fe%+04.0f\t%.4g\t%.0f\t%.0f\t%.0f\t%.0f\t%.5g\t%3.1fe%+04.0f\t%d\n", 
         $motif, $m, $e, $log_p_adj, $bw, $tw, $succ, $trials, $psucc, $m2, $e2, $ntests);
     }
