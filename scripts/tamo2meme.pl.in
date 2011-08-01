@@ -66,7 +66,6 @@ my $tamo_fp;
 sysopen($tamo_fp, $tamo_file, O_RDONLY) || die("Can't open $tamo_file.\n");
 
 # Read the input file.
-my $id;
 my %non_unique_ids = ();
 my $line;
 my %motifs;
@@ -77,12 +76,15 @@ while ($line = <$tamo_fp>) {
   chomp($line);
   $line_number++;
 
-  if ($line =~ m/^Log-odds matrix/) {
+  if ($line =~ m/^Log-odds matrix.*\((\d+)\)/) {
+    my $sites = $1;
     die("Expected motif source before next motif! Line $line_number\n") if $motif;
     $motif = &read_tamo_matrix($tamo_fp);
+    $sites = 20 if $sites == 0;
+    $motif->{sites} = $sites;
   } elsif ($line =~ m/^Source:\s+(\S+)\b/) {
+    my $id = $1;
     die("Expected motif log-odds matrix before motif source! Line $line_number\n") unless $motif;
-    $id = $1;
     if ($skips{$id}) {
       $motif = undef;
       next;
