@@ -1,4 +1,5 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+
                       "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"
 >
 <html>
@@ -69,6 +70,17 @@
       This can only be used if the motif file contains a single motif.
       </li>
       </ul>
+      <p>
+      The FASTA header lines are used as the source of sequence names.
+      The sequence name is the string following the initial '&gt;' up
+      to the first white space character.
+      If the sequence name is of the form: <code>text:number-number</code>,
+      the text portion will be used as the sequence name.
+      The numbers will be used as genomic coordinates,
+      and the first number will be used as the coordinate of the first position of the sequence.
+      In all other cases the coordinate of the first postion of the sequence is
+      take as 1.
+      </p>
       <p><b>Output:</b></p>
       <p>
       FIMO will create a directory, named <code>fimo_out</code> by default.
@@ -108,8 +120,8 @@
       <ul>
         <li>The motif identifier</li>
         <li>The sequence identiifer</li>
-        <li>The start position of the motif occurence</li>
-        <li>The end position of the motif occurence. 
+        <li>The start position of the motif occurence (closed, 1-based coordinates)</li>
+        <li>The end position of the motif occurence (closed, 1-based coordinates). 
         If the start position is larger then the end position,
         the motif occurrence is on the reverse strand.
         </li>
@@ -132,6 +144,26 @@
         </li>
       </ul>
       <p>The HTML and plain text output is sorted by increasing p-value.</p>
+      <p>The wiggle track output contains the following entries:</p>
+      <ul>
+        <li>A track line containing:</li>
+          <ul>
+            <li>The track type</li>
+            <li>The motif name</li>
+            <li>The source of the track (FIMO)</li>
+          </ul>
+        <li>A step size line containing:</li>
+          <ul>
+            <li>The sequence name</li>
+            <li>The width of the motif</li>
+          </ul>
+        <li>A data line containing:</li>
+          <ul>
+            <li>The start position of the motif occurence (closed, 1-based coordinates)</li>
+            <li>The motif occurrence score which is -log(<i>p</i>-value)</li>
+          </ul>
+      </ul>
+      <p>The wiggle track output is sorted by motif, sequence name, and position.</p>
       <p>
       <b>Options:</b> 
       </p>
