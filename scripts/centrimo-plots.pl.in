@@ -65,9 +65,10 @@ $pgm_noextension =~ s/\.[^.]*$//;
 
 my $def_outdir = $pgm_noextension."_out";
 my $outdir;
+my $ethresh = 10;
 
 my $binsize = 10;
-my $rescale;
+my $rescale = 0;
 my $max_combined_motifs = 5;
 my $main_title = 0;
 
@@ -77,6 +78,8 @@ USAGE: $PGM [options]
         [-o|-oc] 	   directory send output to the named directory; 
 			   use oc to use an existing directory
                            default: -oc $def_outdir
+	[-ethresh <e>]	   only output results with E-value <= <e>; 
+			   default: $ethresh
         [-bin size]        size of bins for smoothing data
                            default: $binsize
                            if bin size is 1, displays error bars
@@ -94,13 +97,14 @@ USAGE: $PGM [options]
     scored by CENTRIMO.
 
     Reads from standard input.
-    Writes to output directory, one file per motif for each of the following,
-    each file named the motif name followed by the given suffix:
-    1. one file per motif of gnuplot commands, suffix ".plot"
-    2. one file per motif of EPS output from the gunplot commands, suffix ".eps"
-    3. one file per motif of PNG output from the gunplot commands, suffix ".png"
-    4. combined.eps, combined.png, combined.plot
-    5. centrimo.txt containing p-values for each motif
+
+    Writes to output directory:
+      centrimo.txt, p-values for each motif
+      For each significant motif:
+	1. gnuplot commands, <motif>.plot
+	2. EPS output from the gunplot commands, <motif>.eps
+	3. PNG output from the gunplot commands, <motif>.png
+      And for top 5 motifs: combined.plot, combined.eps, combined.png
 USAGE
 
 my $N;
@@ -116,6 +120,8 @@ while ($#ARGV >= 0) {
   } elsif ($_ eq "-oc") { 
      $outdir = shift;
      $clobber = 1;
+  } elsif ($_ eq "-ethresh") {
+     $ethresh = shift;
   } elsif ($_ eq "-bin") {
      $binsize = shift;
      &print_usage("bad bin size: `$binsize'", 1) unless looks_like_number($binsize) && $binsize > 0 && int($binsize) == $binsize;
@@ -150,7 +156,8 @@ if (@$err) {
 
 my @motifscores = ();		# [<start> <score> <numsites]+ read from fimo output
 my %motifplotstring = (); 	# record plot string for motif to patch in y scale before printing
-my @motifs = ();     		# record motif names in order encountered to generate output
+#my @motifs = ();     		# record motif names in order encountered to generate output
+my @print_motifs = ();		# motifs to print (satisfy E-value constraint)
 my %enrichment_pvalue= (); 	# p-value of most enriched central bin and other stuff as array_ptr
 my ($miny, $maxy) = (1, 0);
 
@@ -170,43 +177,36 @@ while (<>) {
             print STDERR "ERROR: Motif `$motif' defined twice, giving up.\n";
             exit(1);
         }
-        push (@motifs, $motif); 		# record the original order of motifs
-        if ($prevmotif) { 			# seen a motif before, bin its stats and generate its graph
-            ($miny, $maxy) = &printscores_stats($outdir, $prevmotif, \@motifscores, $binsize, $miny, $maxy);
-           $enrichment_pvalue{$prevmotif} = &compute_central_enrichment(\@motifscores);
-           my $log_p_adj = $enrichment_pvalue{$prevmotif}->[0];
-           my ($m, $e) = &exp10_logx($log_p_adj/log(10.0), 1);
-	   my $nseqs = $enrichment_pvalue{$prevmotif}->[4];
-           my $title = sprintf("$prevmotif p=%3.1fe%+04.0f,n=%d", $m, $e, $nseqs);
-           $motifplotstring{$prevmotif} = &makeplotstring($prevmotif, $binsize, $rescale, $title, 1, $main_title);
-           $printed = 1;
-           @motifscores = ();
+        #push (@motifs, $motif); 		
+        # if seen a motif before
+	#   1) compute the density of position of best site and create file <s,p(s)>
+	#   2) compute the enrichment p-value
+	#   3) create plot string
+        if ($prevmotif) { 			
+          &process_motif($prevmotif, $outdir, $binsize, \$miny, \$maxy, \@motifscores);
+          $printed = 1;
+          @motifscores = ();
         }
     } else {
-        ($start, $score, $numsites) = split;
-        die "bad line in data : `$_'" unless looks_like_number($start) && looks_like_number($score) && looks_like_number($numsites);
-        $printed = 0;
-        my $j = $start - 1; # convert to 0-based coords
-        die "site $start has > 1 score" if defined($motifscores[$j]);
-        $motifscores[$j] = [$start, $score, $numsites];
+      # record score in current line
+      ($start, $score, $numsites) = split;
+      die "bad line in data : `$_'" unless looks_like_number($start) && looks_like_number($score) && looks_like_number($numsites);
+      my $j = $start - 1; 	# convert to 0-based coords
+      die "site $start has > 1 score" if defined($motifscores[$j]);
+      $motifscores[$j] = [$start, $score, $numsites];
+      $printed = 0;
     }
-}
+} # while
 
-if (!$printed) {
-    ($miny, $maxy) = &printscores_stats($outdir, $prevmotif, \@motifscores, $binsize, $miny, $maxy);
-    $enrichment_pvalue{$prevmotif} = &compute_central_enrichment(\@motifscores);
-    my $log_p_adj = $enrichment_pvalue{$prevmotif}->[0];
-    my ($m, $e) = &exp10_logx($log_p_adj/log(10.0), 1);
-    my $nseqs = $enrichment_pvalue{$prevmotif}->[4];
-    my $title = sprintf("$prevmotif p=%3.1fe%+04.0f,n=%d", $m, $e, $nseqs);
-    #my $title = sprintf("$prevmotif log_E=%.2e", @{$enrichment_pvalue{$prevmotif}}->[0]);
-    $motifplotstring{$prevmotif} = &makeplotstring($prevmotif, $binsize, $rescale, $title, 1, $main_title);
-}
+# Process last motif
+&process_motif($prevmotif, $outdir, $binsize, \$miny, \$maxy, \@motifscores) unless $printed;
 
 #
-# print the results in file centrimo.txt
+# Print the results in file centrimo.txt and create a plotstring
+# for each motif to be output.
 #
-&print_results(\%enrichment_pvalue);
+#
+&print_results($outdir, log($ethresh), \%enrichment_pvalue);
 
 #
 # Create the commands for a file with density plots for top <m> motifs,
@@ -217,12 +217,7 @@ my $motif_number = 0;
 foreach my $motif (sort {$enrichment_pvalue{$a}->[0] <=> $enrichment_pvalue{$b}->[0]} keys %enrichment_pvalue) {
   $motif_number++;
   last if ($motif_number > $max_combined_motifs);
-  #my $title = sprintf("$motif log_E=%.2e", @{$enrichment_pvalue{$motif}}->[0]);
-  my $log_p_adj = $enrichment_pvalue{$motif}->[0];
-  my ($m, $e) = &exp10_logx($log_p_adj/log(10.0), 1);
-  my $nseqs = $enrichment_pvalue{$motif}->[4];
-  my $title = sprintf("$motif p=%3.1fe%+04.0f,n=%d", $m, $e, $nseqs);
-  $motifplotstring{"combined"} .= &makeplotstring($motif, $binsize, $rescale, $title, ($motif_number==1), $main_title);
+  $motifplotstring{"combined"} .= &makeplotstring($motif, $rescale, ($motif_number==1), $main_title);
 }
 
 #
@@ -230,16 +225,17 @@ foreach my $motif (sort {$enrichment_pvalue{$a}->[0] <=> $enrichment_pvalue{$b}-
 # create the plot files per motif
 # then run them through gnuplot
 #
-push @motifs, "combined";			# add the combined plot to the list of plots to generate
+
 $miny = 0;					# force miny = 0
-foreach my $motif (@motifs) {
-    # print "create files for motif `$motif', min, max Y = $miny, $maxy\n";
+foreach my $motif (keys %motifplotstring) {
+  if ($motifplotstring{$motif}) {		# skip if string empty
     my $motif_plot = $motifplotstring{$motif};
     # these replaces have no effect if we aren't in rescale mode
     $motif_plot =~ s/--YMIN--/$miny/;
     $motif_plot =~ s/--YMAX--/$maxy/;
     &printplot($outdir, $motif_plot, $motif);
     &doplot($outdir, $motif);
+  }
 }
 
 
@@ -266,6 +262,27 @@ sub exp10_logx {
   return($m, $e);
 }
 
+
+################################################################################
+#
+#	process_motif
+#
+#	Compute the best-site vs. position density plot and output to file.
+#	Compute the enrichment p-value.
+#	Create the plotstring.
+#
+#	Globals:
+#		%enrichment_pvalue
+#		%motifplotstring
+#
+################################################################################
+sub process_motif {
+  my ($motif, $outdir, $binsize, $miny_ptr, $maxy_ptr, $motifscores_ptr) = @_;
+
+  &make_density_file($outdir, $motif, $motifscores_ptr, $binsize, $miny_ptr, $maxy_ptr);
+  $enrichment_pvalue{$motif} = &compute_central_enrichment($motifscores_ptr);
+  #$motifplotstring{$motif} = &makeplotstring($motif, $rescale, 1, $main_title);
+} # process_motif
 
 ################################################################################
 #	get the adjusted p-value of the most enriched central window
@@ -340,10 +357,11 @@ sub compute_central_enrichment {
 } # compute_central_enrichment 
 
 ################################################################################
-# printscores_stats ($outdir, $motif, $motifscores, $binsize, $miny, $maxy)
 #
-#   writes scores to a file named as $motif.txt in the
-#   directory given by $outdir (already created before a call to printscores)
+#   make_density_file($outdir, $motif, $motifscores, $binsize, $miny_ptr, $maxy_ptr)
+#
+#   writes density vs. position to a file named as $motif.txt in the
+#   directory given by $outdir
 #
 #   $motifscores: array reference: each element j is an array reference
 #     to an array containing site, score, number
@@ -351,12 +369,9 @@ sub compute_central_enrichment {
 #   $binsize: if > 1, bin scores 0..$binsize-1, $binsize..2$binsize-1, ..
 #   $miny, $maxy: minimum and maximum Y seen so far; 
 #
-#   return:
-#   miny and maxy
-#
 ################################################################################
-sub printscores_stats {
-    my ($outdir, $motif, $motif_scores, $binsize, $miny, $maxy) = @_;
+sub make_density_file {
+    my ($outdir, $motif, $motif_scores, $binsize, $miny_ptr, $maxy_ptr) = @_;
 
     open (OUT, ">$outdir/$motif.txt");
     my ($bin_total_score, $bin_sites) = (0, 0);
@@ -398,8 +413,8 @@ sub printscores_stats {
             print OUT ($x-$n_scores/2.0)."\t".$y."\t".$bin_sites/$bin_count."\n";
 
 	    # update min and max probs
-            if (! defined($miny) || $y < $miny) { $miny = $y; }
-            if (! defined($maxy) || $y > $maxy) { $maxy = $y; }
+            if (! defined($$miny_ptr) || $y < $$miny_ptr) { $$miny_ptr = $y; }
+            if (! defined($$maxy_ptr) || $y > $$maxy_ptr) { $$maxy_ptr = $y; }
 
             $bin_start = $bin_next;
             $bin_next = $bin_start + $binsize;
@@ -424,13 +439,12 @@ sub printscores_stats {
 
         # tlb: shift X so 0 is center of sequences
         print OUT ($x-$n_scores/2.0)."\t".$y."\t".$bin_sites/$last_binsize."\n";
-        if ($y < $miny) { $miny = $y; }
-        if ($y > $maxy) { $maxy = $y; }
+        if (! defined($$miny_ptr) || $y < $$miny_ptr) { $$miny_ptr = $y; }
+        if (! defined($$maxy_ptr) || $y > $$maxy_ptr) { $$maxy_ptr = $y; }
     }
 
     close (OUT);
-    return ($miny, $maxy);
-}
+} # make_density_file
 
 ################################################################################
 #	print_results
@@ -438,43 +452,81 @@ sub printscores_stats {
 #	Create the file "centrimo.txt" containing one line for each motif
 #	with the enrichment p-value and other stuff.
 #
+#	Globals:
+#		%motifplotstring
+#
 ################################################################################
 sub print_results {
-    my ($datavalues) = @_;
+  my ($outdir, $log_ethresh, $datavalues) = @_;
 
-    open (OUTALL, ">$outdir/centrimo.txt");
-    printf(OUTALL "%-20s\tadj_p-value\tlog_adj_p-value\tbin_width\ttotal_width\tsites_in_bin\ttotal_sites\tp_success\tp-value\tmult_tests\n", "# motif");
+  open (OUTALL, ">$outdir/centrimo.txt");
+  printf(OUTALL "%-20s\tE-value\tadj_p-value\tlog_adj_p-value\tbin_width\ttotal_width\tsites_in_bin\ttotal_sites\tp_success\tp-value\tmult_tests\n", "# motif");
 
-    # print motifs sorted by increasing log adjusted p-value
-    my @sorted_keys = sort {$datavalues->{$a}->[0] <=> $datavalues->{$b}->[0]} keys %$datavalues;
-    foreach my $motif (@sorted_keys) {
-      my($log_p_adj, $bw, $tw, $succ, $trials, $psucc, $log_p, $ntests) = @{$datavalues->{$motif}};
-      my ($m, $e) = &exp10_logx($log_p_adj/log(10.0), 1);
-      my ($m2, $e2) = &exp10_logx($log_p/log(10.0), 1);
-      printf(OUTALL "%-20s\t%3.1fe%+04.0f\t%.4g\t%.0f\t%.0f\t%.0f\t%.0f\t%.5g\t%3.1fe%+04.0f\t%d\n", 
-        $motif, $m, $e, $log_p_adj, $bw, $tw, $succ, $trials, $psucc, $m2, $e2, $ntests);
+  # get the motifs
+  my @motifs = keys %$datavalues;
+  my $log_nmotifs = log(@motifs);
+
+  # count signficant motifs and remove non-significant ones
+  my $n_sig_motifs = 0;
+  foreach my $motif (@motifs) {
+    my($log_p_adj, $bw, $tw, $succ, $trials, $psucc, $log_p, $ntests) = @{$datavalues->{$motif}};
+    my $log_evalue = $log_nmotifs + $log_p_adj;
+    if ($log_evalue <= $log_ethresh) {
+      $n_sig_motifs++;
+    } else {
+      # delete insignificant entry in enrichment table
+      delete $datavalues->{$motif};
     }
+  }
+  printf(OUTALL "# Found %d motifs with E-values <= %g\n", $n_sig_motifs, exp($log_ethresh));
 
-    close(OUT);
-}
+  # print motifs sorted by increasing p-value
+  my @sorted_motifs = sort {$datavalues->{$a}->[0] <=> $datavalues->{$b}->[0]} keys %$datavalues;
+
+  foreach my $motif (@sorted_motifs) {
+    my($log_p_adj, $bw, $tw, $succ, $trials, $psucc, $log_p, $ntests) = @{$datavalues->{$motif}};
+    my $log_evalue = $log_nmotifs + $log_p_adj;
+    # print result if satisfies E-value threshold
+    if ($log_evalue <= $log_ethresh) {
+      $n_sig_motifs++;
+      my ($m0, $e0) = &exp10_logx($log_evalue/log(10.0), 1);
+      my ($m1, $e1) = &exp10_logx($log_p_adj/log(10.0), 1);
+      my ($m2, $e2) = &exp10_logx($log_p/log(10.0), 1);
+      printf(OUTALL "%-20s\t%3.1fe%+04.0f\t%3.1fe%+04.0f\t%.4g\t%.0f\t%.0f\t%.0f\t%.0f\t%.5g\t%3.1fe%+04.0f\t%d\n", 
+	$motif, $m0, $e0, $m1, $e1, $log_p_adj, $bw, $tw, $succ, $trials, $psucc, $m2, $e2, $ntests);
+      $motifplotstring{$motif} = &makeplotstring($motif, $rescale, 1, $main_title);
+    } else {
+      # remove text file
+      unlink "$outdir/$motif.txt";
+    }
+  }
+
+  close(OUT);
+} # print_results
 
 ################################################################################
-# makeplotstring($motif, $binsize, $rescale, $title, $first_motif, $main_title)
+#
+# 	makeplotstring
+#
 #   creates a gunplot string to be written to a file and input to gnuplot
-#   if bin size > 1, don't plot error bars
 #      $motif:     name of motif to use in title and input file name
-#      $binsize:   if > 1 suppress error bars and draw grap as line, not points
 #      $rescale:   if defined, rescale all plots (here, put in markers to replace)
-#      $title: 	   score to put in title of curve
 #      $first_motif: if false add to growing plot command
 #   returns:
 #      string containing plot commands, with --YMIN-- and --YMAX-- to be replaced
 #      by actual values (if $rescale is undefined, these markers left out)
+#
+#	Globals: 
+#		%enrichment_pvalue
+#
 ################################################################################
 sub makeplotstring{
-    my ($motif, $binsize, $rescale, $title, $first_motif, $main_title) = @_;
+    my ($motif, $rescale, $first_motif, $main_title) = @_;
     
-    my $key = ""; 		# set as "unset key" if not wanted
+    my $log_p_adj = $enrichment_pvalue{$motif}->[0];
+    my ($m, $e) = &exp10_logx($log_p_adj/log(10.0), 1);
+    my $nseqs = $enrichment_pvalue{$motif}->[4];
+    my $title = sprintf("$motif p=%3.1fe%+04.0f,n=%d", $m, $e, $nseqs);
 
     my $command = "";
     if ($first_motif) {
@@ -494,9 +546,12 @@ sub makeplotstring{
 }
 
 ################################################################################
-# printplot ($motif)
+#
+# 	printplot
+#
 #   creates a gunplot file $motif.plot in the current directory
 #   using a previously prepared string containing the plot commands
+#
 ################################################################################
 sub printplot {
     my ($outdir, $motif_plot, $motif) = @_;
