@@ -43,6 +43,18 @@ AC_CHECK_LIB([m],
              [isnan, sqrt, log, exp, fabs, pow, floor, ceil], 
              [], 
              [AC_MSG_WARN([Math library not found])])
+AC_CHECK_LIB([xml2], 
+             [xmlParseFile], 
+             [], 
+             [AC_MSG_WARN([XML2 library not found])])
+AC_CHECK_LIB([xslt], 
+             [xsltParseStylesheetFile], 
+             [], 
+             [AC_MSG_WARN([XSLT library not found])])
+AC_CHECK_LIB([exslt], 
+             [exsltRegisterAll], 
+             [], 
+             [AC_MSG_WARN([EXSLT library not found])])
 
 # Checks for header files.
 AC_HEADER_STDC
@@ -105,12 +117,14 @@ fi
 build_libxslt="yes"
 if test -n "$XSLT_CONFIG"; then
   build_libxslt="no"
-  LIBXSLT_LIBS="`$XSLT_CONFIG --libs`"
+  LIBXSLT_LIBS="`$XSLT_CONFIG --libs` -lexslt"
   LIBXSLT_CFLAGS="`$XSLT_CONFIG --cflags`"
 fi
 if test -z "$LIBXSLT_LIBS"; then
   AC_MSG_WARN([libxslt library not found])
+  LIBEXSLT_LIBS="\${top_builddir}/src/libexslt/libexslt.la"
   LIBXSLT_LIBS="\${top_builddir}/src/libxslt/libxslt.la"
+  LIBEXSLT_CFLAGS="-I\${top_srcdir}/src/libexslt"
   LIBXSLT_CFLAGS="-I\${top_srcdir}/src/"
 fi
 
@@ -294,7 +308,9 @@ AC_ARG_ENABLE(
     build_libxslt,
     [  --enable-build-libxslt   Build included version of libxslt. Default is to use localy insstalled copy.],
     build_libxslt=$enableval; \
+    LIBEXSLT_LIBS="\${top_builddir}/src/libexslt/libexslt.la"; \
     LIBXSLT_LIBS="\${top_builddir}/src/libxslt/libxslt.la"; \
+    LIBEXSLT_CFLAGS="-I\${top_srcdir}/src/libexslt"; \
     LIBXSLT_CFLAGS="-I\${top_srcdir}/src/" , )
 AM_CONDITIONAL(BUILD_LIBXSLT, test ["$build_libxslt" = yes])
 
@@ -439,7 +455,9 @@ AC_SUBST(MAXTIME)
 AC_SUBST(LIBXML2_CFLAGS)
 AC_SUBST(LIBXML2_LIBS)
 AC_SUBST(LIBXSLT_CFLAGS)
+AC_SUBST(LIBEXSLT_CFLAGS)
 AC_SUBST(LIBXSLT_LIBS)
+AC_SUBST(LIBEXSLT_LIBS)
 AC_SUBST(OPAL_URL)
 AC_SUBST(ANT)
 AC_SUBST(OPAL_XML)
@@ -467,6 +485,7 @@ AC_CONFIG_FILES([Makefile \
     src/libxml2/include/Makefile \
     src/libxml2/include/libxml/Makefile \
     src/libxslt/Makefile \
+    src/libexslt/Makefile \
     src/parallel/Makefile \
     tests/Makefile \
     tests/common/Makefile \

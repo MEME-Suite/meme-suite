@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <libxslt/xslt.h>
 #include <libxslt/xsltInternals.h>
+#include <libexslt/exslt.h>
 #include <libxslt/transform.h>
 #include <libxslt/xsltutils.h>
 
@@ -32,6 +33,7 @@ int main(int argc, char* argv[]) {
   const int PERFORM_ENTITY_SUBST = 1;
   xmlSubstituteEntitiesDefault(PERFORM_ENTITY_SUBST);
   xmlLoadExtDtdDefaultValue = 0;
+  exsltRegisterAll();
   stylesheet = xsltParseStylesheetFile((xmlChar *) stylesheet_file_path);
   if (! stylesheet) {
     fprintf(stderr, "Couldn't parse stylesheet file %s\n", stylesheet_file_path);

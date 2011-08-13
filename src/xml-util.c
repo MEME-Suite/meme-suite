@@ -8,6 +8,7 @@
  **************************************************************************/
 
 #include <assert.h>
+#include <libexslt/exslt.h>
 #include "alphabet.h"
 #include "utils.h"
 #include "xml-util.h"
@@ -195,6 +196,7 @@ BOOLEAN_T print_xml_filename_to_file_using_stylesheet(
     fprintf(stderr, "Unable to parse input file %s.\n", input_file_path);
     return FALSE;
   }
+  exsltRegisterAll();
   stylesheet = xsltParseStylesheetFile((const xmlChar *) stylesheet_file_path);
   if (!stylesheet) {
     fprintf(stderr, "Unable to parse stylesheet %s.\n", stylesheet_file_path);
@@ -243,6 +245,7 @@ BOOLEAN_T print_xml_filename_to_filename_using_stylesheet(
 
   xmlSubstituteEntitiesDefault(PERFORM_ENTITY_SUBST);
   xmlLoadExtDtdDefaultValue = 0;
+  exsltRegisterAll();
 
   stylesheet = xsltParseStylesheetFile((const xmlChar *) stylesheet_file_path);
   if (!stylesheet) {

@@ -11,6 +11,7 @@
 *                                                                      *
 ***********************************************************************/
 
+#include <libexslt/exslt.h>
 #include <libxslt/xslt.h>
 #include <libxslt/xsltInternals.h>
 #include <libxslt/transform.h>
@@ -34,6 +35,7 @@ extern void print_meme_file_html(
   const int PERFORM_ENTITY_SUBST = 1;
   xmlSubstituteEntitiesDefault(PERFORM_ENTITY_SUBST);
   xmlLoadExtDtdDefaultValue = 0;
+  exsltRegisterAll();
   stylesheet = xsltParseStylesheetFile((const xmlChar *) stylesheet_file_path);
   input_doc = xmlParseFile(input_file_path);
   output_doc = xsltApplyStylesheet(stylesheet, input_doc, NULL);

@@ -21,7 +21,7 @@ else
 PARALLEL_DIR =
 endif
 
-SUBDIRS = filters libxml2 libxslt . $(PARALLEL_DIR)
+SUBDIRS = filters libxml2 libxslt libexslt . $(PARALLEL_DIR)
 
 BUILT_SOURCES = dir.h
 
@@ -86,8 +86,19 @@ bin_PROGRAMS = $(PROGS)
 noinst_LTLIBRARIES = libcommon.la
 
 # Build the source common to all the binaries into a library
-libcommon_la_CFLAGS = -fno-strict-aliasing $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-libcommon_la_LIBADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm
+libcommon_la_CFLAGS = \
+	-fno-strict-aliasing \
+	$(AM_CFLAGS) \
+	$(LIBXML2_CFLAGS) \
+	$(LIBXSLT_CFLAGS) \
+	$(LIBEXSLT_CFLAGS)
+
+libcommon_la_LIBADD = \
+	$(LIBXML2_LIBS) \
+	$(LIBXSLT_LIBS) \
+	$(LIBEXSLT_LIBS) \
+	-lm
+
 libcommon_la_SOURCES = \
   alignment.c \
   alphabet.c \
@@ -317,8 +328,18 @@ mcast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 mcast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 mcast_SOURCES = mcast.c
 
-meme_bin_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-meme_bin_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+meme_bin_CFLAGS = \
+	$(AM_CFLAGS) \
+	$(LIBXML2_CFLAGS) \
+	$(LIBXSLT_CFLAGS) \
+	$(LIBEXSLT_CFLAGS)
+
+meme_bin_LDADD = \
+	libcommon.la \
+	$(LIBXML2_LIBS) \
+	$(LIBXSLT_LIBS) \
+	$(LIBEXSLT_LIBS)
+
 meme_bin_SOURCES = \
   banner.c \
   branching_search.c \
@@ -357,7 +378,7 @@ meme_io_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 meme_io_SOURCES = meme-io.c
 
 meme_xml_html_CFLAGS = ${meme_bin_CFLAGS}
-meme_xml_html_LDADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm
+meme_xml_html_LDADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS) $(LIBEXSLT_LIBS) -lm
 meme_xml_html_SOURCES = \
   meme-xml-html.c \
   meme-print-html.c
@@ -446,8 +467,8 @@ remove_alignment_gaps_CFLAGS = -DMAIN $(AM_CFLAGS)
 remove_alignment_gaps_LDADD = libcommon.la -lm
 remove_alignment_gaps_SOURCES = remove-alignment-gaps.c
 
-xsltproc_lite_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-xsltproc_lite_LDADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm
+xsltproc_lite_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBEXSLT_CFLAGS) $(LIBXSLT_CFLAGS)
+xsltproc_lite_LDADD = $(LIBXML2_LIBS) $(LIBEXSLT_LIBS) $(LIBXSLT_LIBS) -lm
 xsltproc_lite_SOURCES = xsltproc_lite.c
 
 # If .svnignore file doesn't exist
