@@ -4,6 +4,7 @@ Makefile
 Makefile.in
 ama-qvalues
 cat_max
+centrimo-plots
 chen2meme
 compare_dates
 convert2html.pl

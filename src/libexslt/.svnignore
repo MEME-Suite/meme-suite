@@ -1,0 +1,4 @@
+.deps
+.svnignore.old
+Makefile
+Makefile.in
