@@ -89,12 +89,15 @@ while ($line = <$tamo_fp>) {
       $motif = undef;
       next;
     }
+    my $url = $url_pattern;
+    $url =~ s/MOTIF_NAME/$id/g; #use the original id in the url
     if (defined $non_unique_ids{$id}) {
       $id .= "_" . ++$non_unique_ids{$id};
     } else {
       $non_unique_ids{$id} = 0;
     }
     $motif->{id} = $id;
+    $motif->{url} = $url;
     $motifs{$id} = $motif;
     $motif = undef;
   }
@@ -242,6 +245,8 @@ sub read_tamo_matrix {
     for (my $i = 0; $i < 4; $i++) {
       my $offset = $j*4 + $i;
       $pm[$offset] = (2 ** ($llm[$offset] + $log_bg[$i]));
+      # clip to bounds
+      if ($pm[$offset] < 0) { $pm[$offset] = 0;}
     }
   }
 
@@ -270,12 +275,22 @@ sub read_tamo_matrix {
       T => []
     }
   };
+  # normalise and assign to matrix
   for (my $j = 0; $j < $length; $j++) {
     my $offset = $j*4;
-    $motif->{pspm}->{A}->[$j] = $pm[$offset + 0];
-    $motif->{pspm}->{C}->[$j] = $pm[$offset + 1];
-    $motif->{pspm}->{G}->[$j] = $pm[$offset + 2];
-    $motif->{pspm}->{T}->[$j] = $pm[$offset + 3];
+    my $row_sum = $pm[$offset + 0] + $pm[$offset + 1] + $pm[$offset + 2] + $pm[$offset + 3];
+    # avoid division by zero
+    if ($row_sum == 0) {
+      $pm[$offset + 0] = 0.25;
+      $pm[$offset + 1] = 0.25;
+      $pm[$offset + 2] = 0.25;
+      $pm[$offset + 3] = 0.25;
+      $row_sum = 1;
+    }
+    $motif->{pspm}->{A}->[$j] = $pm[$offset + 0] / $row_sum;
+    $motif->{pspm}->{C}->[$j] = $pm[$offset + 1] / $row_sum;
+    $motif->{pspm}->{G}->[$j] = $pm[$offset + 2] / $row_sum;
+    $motif->{pspm}->{T}->[$j] = $pm[$offset + 3] / $row_sum;
   }
   return $motif;
 }
