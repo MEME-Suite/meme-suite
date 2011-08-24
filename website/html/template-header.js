@@ -15,7 +15,7 @@ document.write("<tr>");
 document.write("<td class=menubase>");
 document.write("<div id=menu>");
 
-document.write("<script src='../meme-suite-menu.js' type='text/javascript'></script>");
+document.write("<script src='../meme-suite-menu.js' type='text/javascript'>make_menu();</script>");
 
 document.write("</div>");
 document.write("</td>");

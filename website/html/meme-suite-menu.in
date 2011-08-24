@@ -8,60 +8,49 @@
    The may be set by the user prior to calling this script.
 */
 
-var html_path = '@URL@/'
-var meme_contact = '@CONTACT@'
-var glam2_web = 'http://bioinformatics.org.au/glam2'
-var glam2_contact = '@CONTACT@'
+var meme_contact = '@CONTACT@';
+var glam2_web = 'http://bioinformatics.org.au/glam2';
+var glam2_contact = '@CONTACT@';
 
-var TREE_ITEMS = [
-        ['<b>MEME Suite Menu</b>', html_path+'intro.html',
-          ['Submit A Job', html_path+'intro.html',
-             ['Discover New Motifs Using MEME', html_path+'cgi-bin/meme.cgi'],
-             ['Discover Motifs in Large Data Sets Using MEME-ChIP', html_path+'cgi-bin/meme-chip.cgi'],
-             ['Discover New Gapped Motifs Using GLAM2', html_path+'cgi-bin/glam2.cgi'],
-             ['Search Using Motifs', html_path+'search.html'],
-             ['Compare Motifs Using Tomtom', html_path+'cgi-bin/tomtom.cgi'],
-             ['Associate Motifs with GO-terms Using GOMO', html_path+'cgi-bin/gomo.cgi']
-          ],
-          ['Documentation', html_path+'documentation.html',
-             ['Detailed Documentation', html_path+'documentation.html'],
-             ['Release Notes', html_path+'doc/release-notes.html'],
-             ['Installation Guide', html_path+'doc/meme-install.html'],
-             ['Command Line Documentation', html_path+'doc/overview.html'],
-             ['FAQ', html_path+'general-faq.html'],
-             ['Publications', html_path+'/doc/cite.html'],
-          ],
-         ['Downloads', html_path+'downloads.html',
-           ['Download MEME Suite Software', html_path+'meme-download.html'],
-           ['Copyright', html_path+'COPYRIGHT.html'],
-           ['Commercial Licenses', 'http://invent.ucsd.edu/technology/cases/2010/SD2010-808.shtml'],
-           //['Download GLAM2/GLAM2SCAN software separately', glam2_web.concat('/archive')]
-         ],
-         ['User Support', html_path+'resources.html',
-           ['User Forum', 'https://www.nbcr.net/forum/viewforum.php?f=5'],
-           ['MEME Suite E-mail Support', 'mailto:'.concat(meme_contact)],
-           ['GLAM/GLAM2SCAN E-mail Support', 'mailto:'.concat(glam2_contact)],
-         ],
-         ['Alternate Servers',html_path+'alternates.html',
-           ['NBCR', 'http://meme.nbcr.net'],
-           ['QFAB (Australia)', 'http://meme.qfab.org/index.html'],
-           ['GenOuest', 'http://tools.genouest.org/tools/meme/intro.html']
-         ],
-
-         ['Authors', html_path+'/doc/authors.html',, ],
-         ['Citing', html_path+'/doc/cite.html',, ]
-         
-         /*,
-                ['</a><font class=menufont>Other Tools</font>', ,
-                        ['Block Maker', 'http://blocks.fhcrc.org/blockmkr'],
-                        ['Meta-MEME', 'http://metameme.sdsc.edu']
-                ]
-        */
-
-
-      ]
-    ];
-
+function make_items(html_path) {
+  return [
+    ['<b>MEME Suite Menu</b>', html_path+'intro.html',
+      ['Submit A Job', html_path+'intro.html',
+        ['Discover New Motifs Using MEME', html_path+'cgi-bin/meme.cgi'],
+        ['Discover Motifs in Large Data Sets Using MEME-ChIP', html_path+'cgi-bin/meme-chip.cgi'],
+        ['Discover New Gapped Motifs Using GLAM2', html_path+'cgi-bin/glam2.cgi'],
+        ['Search Using Motifs', html_path+'search.html'],
+        ['Compare Motifs Using Tomtom', html_path+'cgi-bin/tomtom.cgi'],
+        ['Associate Motifs with GO-terms Using GOMO', html_path+'cgi-bin/gomo.cgi']
+      ],
+      ['Documentation', html_path+'documentation.html',
+        ['Detailed Documentation', html_path+'documentation.html'],
+        ['Release Notes', html_path+'doc/release-notes.html'],
+        ['Installation Guide', html_path+'doc/meme-install.html'],
+        ['Command Line Documentation', html_path+'doc/overview.html'],
+        ['FAQ', html_path+'general-faq.html'],
+        ['Publications', html_path+'/doc/cite.html']
+      ],
+      ['Downloads', html_path+'downloads.html',
+        ['Download MEME Suite Software', html_path+'meme-download.html'],
+        ['Copyright', html_path+'COPYRIGHT.html'],
+        ['Commercial Licenses', 'http://invent.ucsd.edu/technology/cases/2010/SD2010-808.shtml']
+      ],
+      ['User Support', html_path+'resources.html',
+        ['User Forum', 'https://www.nbcr.net/forum/viewforum.php?f=5'],
+        ['MEME Suite E-mail Support', 'mailto:' + meme_contact],
+        ['GLAM/GLAM2SCAN E-mail Support', 'mailto:' + glam2_contact]
+      ],
+      ['Alternate Servers',html_path+'alternates.html',
+        ['NBCR', 'http://meme.nbcr.net'],
+        ['QFAB (Australia)', 'http://meme.qfab.org/index.html'],
+        ['GenOuest', 'http://tools.genouest.org/tools/meme/intro.html']
+      ],
+      ['Authors', html_path+'/doc/authors.html'],
+      ['Citing', html_path+'/doc/cite.html']
+    ]
+  ];
+}
 /*
         Feel free to use your custom icons for the tree. Make sure they are all of the same size.
         User icons collections are welcome, we'll publish them giving all regards.
@@ -232,6 +221,9 @@ get_element = document.all ?
   function (s_id) { return document.all[s_id] } :
   function (s_id) { return document.getElementById(s_id) };
 
+function make_menu(html_path) {
+  if (!html_path) html_path = '@URL@/';
+  new tree(make_items(html_path), TREE_TPL);
+}
 
-new tree (TREE_ITEMS, TREE_TPL);
 
