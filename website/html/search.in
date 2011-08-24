@@ -5,6 +5,8 @@
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <title>Motif Search</title>
+    <script src="meme-suite-menu.js" type="text/javascript"></script>
+    <script src="template-footer.js" type="text/javascript"></script>
     <script src="selectdb.js" type="text/javascript"></script>
     <script src="search.js" type="text/javascript"></script>
     <link href="doc/meme-suite.css" rel="stylesheet" type="text/css" />
@@ -14,7 +16,7 @@
       <tr>
         <td class='menubase'>
           <div id='menu'>
-            <script src="meme-suite-menu.js" type="text/javascript">make_menu('');</script>
+            <script type="text/javascript">make_menu('');</script>
           </div>
         </td>
         <td class="maintablewidth">
@@ -350,7 +352,7 @@
 
               </fieldset>
             </form>
-            <script src="template-footer.js" type="text/javascript">make_footer('');</script>
+            <script type="text/javascript">make_footer('');</script>
           </div>
         </td>
       </tr>

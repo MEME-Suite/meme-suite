@@ -1685,8 +1685,9 @@ sub make_submission_form_tailer {
   my $indent = $tab x $indent_lvl;
   my $content = 
       $indent.$tab.$tab.$tab.$tab.$tab.$tab.
-      "<script src=\"../template-footer.js\" ".
-      "type=\"text/javascript\" >make_footer('../');</script>\n".
+      "<script src=\"../template-footer.js\" type=\"text/javascript\" ></script>\n".
+      $indent.$tab.$tab.$tab.$tab.$tab.$tab.
+      "<script type=\"text/javascript\" >make_footer('../');</script>\n".
       $indent.$tab.$tab.$tab.$tab.$tab."</div>\n".
       $indent.$tab.$tab.$tab.$tab."</td>\n".
       $indent.$tab.$tab.$tab."</tr>\n".
@@ -1726,8 +1727,10 @@ sub make_submission_form_top {
       $indent.$tab."<tr>\n".
       $indent.$tab.$tab."<td class=\"menubase\">\n".
       $indent.$tab.$tab.$tab."<div id=\"menu\">\n".
-      $indent.$tab.$tab.$tab.$tab."<script src=\"../meme-suite-menu.js\" ".
-      "type=\"text/javascript\">make_menu('../');</script>\n".
+      $indent.$tab.$tab.$tab.$tab.
+      "<script src=\"../meme-suite-menu.js\" type=\"text/javascript\"></script>\n".
+      $indent.$tab.$tab.$tab.$tab.
+      "<script  type=\"text/javascript\">make_menu('../');</script>\n".
       $indent.$tab.$tab.$tab."</div>\n".
       $indent.$tab.$tab."</td>\n".
       $indent.$tab.$tab."<td class=\"maintablewidth\">\n".

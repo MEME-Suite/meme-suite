@@ -16,7 +16,7 @@
    prior to calling that script.
 */
 function make_footer(path) {
-  if (!path) {
+  if (arguments.length == 0) {
     if (document.html_path) {
       path = document.html_path;
     } else {
