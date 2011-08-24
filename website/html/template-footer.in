@@ -15,7 +15,15 @@
    The global html_path is defined in template-css.js, or by the user
    prior to calling that script.
 */
-document.write('\
+function make_footer(path) {
+  if (!path) {
+    if (document.html_path) {
+      path = document.html_path;
+    } else {
+      path = '@URL@/';
+    }
+  }
+  document.write('\
   <table style="text-align: center;" width="100%"> \
     <tr> \
       <td style="text-align: left;"><b>Version @VERSION@</b></td> \
@@ -31,20 +39,21 @@ document.write('\
    <hr/> \
    <table align="center"> \
      <tr style="text-align: center;"> \
-       <td><a href="' + html_path + 'intro.html">Home</a></td> \
-       <td><a href="' + html_path + 'intro.html">Submit a Job</a></td> \
-       <td><a href="' + html_path + 'documentation.html">Documentation</a></td> \
-       <td><a href="' + html_path + 'downloads.html">Downloads</a></td> \
-       <td><a href="' + html_path + 'resources.html">User Support</a></td> \
-       <td><a href="' + html_path + 'alternates.html">Alternate Servers</a></td> \
-       <td><a href="' + html_path + 'doc/authors.html">Authors</a></td> \
-       <td><a href="' + html_path + 'doc/cite.html">Citing</a></td> \
+       <td><a href="' + path + 'intro.html">Home</a></td> \
+       <td><a href="' + path + 'intro.html">Submit a Job</a></td> \
+       <td><a href="' + path + 'documentation.html">Documentation</a></td> \
+       <td><a href="' + path + 'downloads.html">Downloads</a></td> \
+       <td><a href="' + path + 'resources.html">User Support</a></td> \
+       <td><a href="' + path + 'alternates.html">Alternate Servers</a></td> \
+       <td><a href="' + path + 'doc/authors.html">Authors</a></td> \
+       <td><a href="' + path + 'doc/cite.html">Citing</a></td> \
       </tr> \
     </table> \
-');
+  ');
 
-document.write("</div>");
-document.write("</td>");
-document.write("</tr>");
-document.write("</table>");
-document.write("</div>");
+  document.write("</div>");
+  document.write("</td>");
+  document.write("</tr>");
+  document.write("</table>");
+  document.write("</div>");
+}

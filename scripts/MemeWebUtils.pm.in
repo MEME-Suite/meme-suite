@@ -1684,7 +1684,9 @@ sub make_submission_form_tailer {
   $tab = "\t" unless $tab;
   my $indent = $tab x $indent_lvl;
   my $content = 
-      $indent.$tab.$tab.$tab.$tab.$tab.$tab."<script src=\"../template-footer.js\" type=\"text/javascript\" ></script>\n".
+      $indent.$tab.$tab.$tab.$tab.$tab.$tab.
+      "<script src=\"../template-footer.js\" ".
+      "type=\"text/javascript\" >make_footer('../');</script>\n".
       $indent.$tab.$tab.$tab.$tab.$tab."</div>\n".
       $indent.$tab.$tab.$tab.$tab."</td>\n".
       $indent.$tab.$tab.$tab."</tr>\n".
