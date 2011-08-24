@@ -46,8 +46,8 @@ function make_items(html_path) {
         ['QFAB (Australia)', 'http://meme.qfab.org/index.html'],
         ['GenOuest', 'http://tools.genouest.org/tools/meme/intro.html']
       ],
-      ['Authors', html_path+'/doc/authors.html'],
-      ['Citing', html_path+'/doc/cite.html']
+      ['Authors', html_path+'doc/authors.html'],
+      ['Citing', html_path+'doc/cite.html']
     ]
   ];
 }
