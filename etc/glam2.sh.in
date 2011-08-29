@@ -21,6 +21,7 @@ if -e $bkg cp $bkg .
 set embed = ""
 set address = ""
 set description = ""
+set dcmd = ""
 set dtext = ""
 if (-e embed_seqs) then
   set embed = "-M"
@@ -32,6 +33,7 @@ if (-e description && ! -z description) then
   set description = "`cat description`"
 endif
 if ("$description" != "") then
+  set dcmd = "-X '$description'"
   set dtext = "<li><B>Description:</B> $description </li>"
 endif
 
@@ -48,7 +50,7 @@ cat > index.html << HERE
 <hr>
 <h2>GLAM2 Job $jobid</h2>
 <ul>
-<li>glam2 -Q -O . $embed -A '$address' -X '$description' $*</li>
+<li>glam2 -Q -O . $embed -A '$address' $dcmd $*</li>
 $dtext
 </ul>
 <hr>
@@ -58,7 +60,7 @@ HERE
 set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
  
 # Run GLAM2
-sh -c "bin/glam2 -Q -O . $embed -A '$address' -X '$description' $* 1>> stdout.txt 2>> stderr.txt"
+sh -c "bin/glam2 -Q -O . $embed -A '$address' $dcmd $* 1>> stdout.txt 2>> stderr.txt"
 
 # Get finish time for log
 set t2 = `date -u '+%d/%m/%y %H:%M:%S'`
