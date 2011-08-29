@@ -60,7 +60,7 @@ set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
 #
 echo "<ul><li>fimo $bfile $* $motifs $db </li></ul><hr>" >> index.html
 #
-eval "bin/fimo $bfile $* $motifs $db "
+sh -c "bin/fimo $bfile $* $motifs $db 1>> stdout.txt 2>> stderr.txt"
 
 # Get finish time for log
 set t2 = `date -u '+%d/%m/%y %H:%M:%S'`

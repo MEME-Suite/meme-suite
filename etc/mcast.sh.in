@@ -55,7 +55,7 @@ set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
 #
 echo "<ul><li>@BINARYDIR@/mcast $bfile $* $motifs $db </li></ul><hr>" >> index.html
 #
-eval "@BINARYDIR@/mcast $bfile $* $motifs $db >mcast.html"
+sh -c "@BINARYDIR@/mcast $bfile $* $motifs $db 1> mcast.html 2>> stderr.txt"
 
 # Get finish time for log
 set t2 = `date -u '+%d/%m/%y %H:%M:%S'`

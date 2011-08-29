@@ -91,7 +91,7 @@ foreach db ($dbs)
   set ama_file = $db.cisml
   set ama_files = ($ama_files $ama_file)
   echo "<li>ama --pvalues --verbosity 1 $motifs $db $bfile > $ama_file</li>" >> index.html
-  bin/ama --pvalues --verbosity 1 $motifs $db_path/$db $db_path/$bfile > $ama_file
+  sh -c "bin/ama --pvalues --verbosity 1 $motifs $db_path/$db $db_path/$bfile 1> $ama_file 2>> stderr.txt"
   set exe_status = $status
   if ($exe_status != 0) then
     rm -f $ama_file
@@ -110,7 +110,7 @@ if ($exe_status != 0) goto cleanup
 set start_time = `@MEMEDIR@/etc/timer.sh`
 echo "<p>Creating motif logos using meme2images </p>" >> index.html
 echo "<ul><li>meme2images $motifs logos</li></ul>" >> index.html
-bin/meme2images $motifs logos
+sh -c "bin/meme2images $motifs logos 1>> stdout.txt 2>> stderr.txt"
 set exe_status = $status
 echo "<p>(done in " >> index.html
 set time_msg = `@MEMEDIR@/etc/timer.sh $start_time`
@@ -122,7 +122,7 @@ if ($exe_status != 0) goto cleanup
 set start_time = `@MEMEDIR@/etc/timer.sh`
 echo "<p>Associating GO-terms using GOMO <br>" >> index.html
 echo "<ul><li>gomo $* --nostatus --verbosity 1 --oc . --dag go.dag $gomap $ama_files</li></ul>" >> index.html
-bin/gomo $* --nostatus --verbosity 1 --oc . --dag $db_path/go.dag --images logos $db_path/$gomap $ama_files
+sh -c "bin/gomo $* --nostatus --verbosity 1 --oc . --dag $db_path/go.dag --images logos $db_path/$gomap $ama_files 1>> stdout.txt 2>> stderr.txt"
 set exe_status = $status
 echo "<p>(done in " >> index.html
 set time_msg = `@MEMEDIR@/etc/timer.sh $start_time`

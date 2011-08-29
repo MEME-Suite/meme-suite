@@ -47,7 +47,7 @@ shift
 if ("${pspargs}" != "") then
     echo "<ul><li>psp-gen " \
 	"${pspargs} &gt; priors.psp</li></ul>" >> index.html
-    bin/psp-gen ${pspargs} > priors.psp
+    sh -c "bin/psp-gen ${pspargs} 1> priors.psp 2>> stderr.txt"
     set exe_status = $status
 else
     set exe_status = 0
@@ -56,14 +56,14 @@ endif
 # Run MEME
 if ($exe_status == 0) then
     echo "<ul><li>meme $* </li></ul><hr>" >> index.html
-    bin/meme $* -oc . -nostatus
+    sh -c "bin/meme $* -oc . -nostatus 1>> stdout.txt 2>> stderr.txt"
     set exe_status = $status
 endif
 
 # Run MAST on output of MEME and the input sequences
 set bfile = ""
 if (-s uploaded_bfile) set bfile = " -bfile uploaded_bfile"
-if ($exe_status == 0) bin/mast ./meme.html $1 $bfile -oc . -nostatus
+if ($exe_status == 0) sh -c "bin/mast ./meme.html $1 $bfile -oc . -nostatus 1>> stdout.txt 2>> stderr.txt"
 
 # Get finish time for log
 set t2 = `date -u '+%d/%m/%y %H:%M:%S'`

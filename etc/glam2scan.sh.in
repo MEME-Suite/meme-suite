@@ -53,7 +53,7 @@ set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
 #
 echo "<ul><li>glam2scan $argv[-$i] $alph $aln $db > glam2scan.txt</li></ul><hr>" >> index.html
 #
-bin/glam2scan $argv[-$i] $alph $aln $db > glam2scan.txt
+sh -c "bin/glam2scan $argv[-$i] $alph $aln $db 1> glam2scan.txt 2>> stderr.txt"
 # Create html output
 if ($status == 0) bin/glam2scan2html < glam2scan.txt > glam2scan.html
 

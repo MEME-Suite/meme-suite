@@ -173,6 +173,9 @@ if ($is_niced) {
 # tell the user in case something goes wrong
 update_status($status, $program, $refresh, $file_list, add_status_msg("Running \"$cmd\"", $msg_list), "Running");
 
+# add the redirect to the command
+$cmd .= " 1>> stdout.txt 2>> stderr.txt";
+
 # run the command
 my $before = [gettimeofday()];
 my $result = system($cmd);

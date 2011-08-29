@@ -122,10 +122,14 @@ symlink($db_dir, "db");
 
 
 #build the command that needs to run
-my $cmd = "./spamo -v 1 -oc . -png -numgen 1 " . ($margin ? "-margin $margin " : "") ."$sequences $primary_motif $secondaries";
+my $cmd = "./spamo -v 1 -oc . -png -numgen 1 " . 
+($margin ? "-margin $margin " : "") . "$sequences $primary_motif $secondaries";
 
 # tell the user in case something goes wrong
 update_status($status, $program, $refresh, $file_list, add_status_msg("Running \"$cmd\"", $msg_list), "Running");
+
+# add the redirects to the command
+$cmd .= " 1>> stdout.txt 2>> stderr.txt";
 
 # run the command
 my $before = [gettimeofday()];

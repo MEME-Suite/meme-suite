@@ -58,7 +58,7 @@ HERE
 set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
  
 # Run GLAM2
-bin/glam2 -Q -O . $embed -A "'$address'" -X "'$description'" $*
+sh -c "bin/glam2 -Q -O . $embed -A '$address' -X '$description' $* 1>> stdout.txt 2>> stderr.txt"
 
 # Get finish time for log
 set t2 = `date -u '+%d/%m/%y %H:%M:%S'`
