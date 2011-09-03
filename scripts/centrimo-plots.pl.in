@@ -71,6 +71,7 @@ my $binsize = 10;
 my $rescale = 0;
 my $max_combined_motifs = 5;
 my $main_title = "";
+my $plot_individual_motifs = 0;
 
 my $usage = <<USAGE;    # usage message
 USAGE: $PGM [options]
@@ -89,6 +90,8 @@ USAGE: $PGM [options]
 			   default: $max_combined_motifs
         [-title <title>]   print <title> as title of plots
 			   default: no title
+	[-indiv]	   separate plot for each motif;
+			   default: combined plot only
         [-h]               print this help message and exit
 
     Reads CENTRIMO text output (site_counts.txt)
@@ -100,11 +103,11 @@ USAGE: $PGM [options]
 
     Writes to output directory:
       centrimo.txt, p-values for each motif
-      For each significant motif:
+      For top 5 motifs: combined.plot, combined.eps, combined.png
+      For each significant motif (if -indiv given):
 	1. gnuplot commands, <motif>.plot
 	2. EPS output from the gunplot commands, <motif>.eps
 	3. PNG output from the gunplot commands, <motif>.png
-      And for top 5 motifs: combined.plot, combined.eps, combined.png
 USAGE
 
 my $N;
@@ -131,6 +134,8 @@ while ($#ARGV >= 0) {
     $max_combined_motifs = shift;
   } elsif ($_ eq "-title") {
     $main_title = shift;
+  } elsif ($_ eq "-indiv") {
+    $plot_individual_motifs = 1;
   } else {
     &print_usage("bad arg: `$_'", 1);
   }
@@ -212,12 +217,13 @@ while (<>) {
 # Create the commands for a file with density plots for top <m> motifs,
 # sorted by p-value in increasing order.
 #
+%motifplotstring = () unless ($plot_individual_motifs);
 $motifplotstring{"combined"} = "";
 my $motif_number = 0;
 foreach my $motif (sort {$enrichment_pvalue{$a}->[0] <=> $enrichment_pvalue{$b}->[0]} keys %enrichment_pvalue) {
   $motif_number++;
   last if ($motif_number > $max_combined_motifs);
-  $motifplotstring{"combined"} .= &makeplotstring($motif, $rescale, ($motif_number==1), $main_title);
+  $motifplotstring{"combined"} .= &makeplotstring($motif, 0, ($motif_number==1), $main_title);
 }
 
 #
@@ -538,7 +544,7 @@ sub makeplotstring{
       "set term postscript eps color 'Helvetic' 20 dashed\n".
       "set ylabel 'probability'\n".
       "set xlabel 'position of best site in sequence'\n".
-      (defined($rescale) ? "set yrange [ --YMIN-- : --YMAX-- ]\n" : "set yrange [0:]\n").
+      ($rescale==1 ? "set yrange [ --YMIN-- : --YMAX-- ]\n" : "set yrange [0:]\n").
       "plot '$outdir/$motif.txt' using 1:2 with lines lw 3 title '$title'"; 
     } else {
       $command = ", '$outdir/$motif.txt' using 1:2 with lines title '$title'"; 
