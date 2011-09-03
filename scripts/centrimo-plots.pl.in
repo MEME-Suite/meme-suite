@@ -70,7 +70,7 @@ my $ethresh = 10;
 my $binsize = 10;
 my $rescale = 0;
 my $max_combined_motifs = 5;
-my $main_title = 0;
+my $main_title = "";
 
 my $usage = <<USAGE;    # usage message
 USAGE: $PGM [options]
@@ -533,12 +533,13 @@ sub makeplotstring{
       $command .= "set title \'$main_title\'\n" if ($main_title ne "");
       $command .= 
       #"set key top left\n".
-      "set key bottom center\n".
+      #"set key bottom center\n".
+      "set key bottom\n".
       "set term postscript eps color 'Helvetic' 20 dashed\n".
       "set ylabel 'probability'\n".
       "set xlabel 'position of best site in sequence'\n".
       (defined($rescale) ? "set yrange [ --YMIN-- : --YMAX-- ]\n" : "set yrange [0:]\n").
-      "plot '$outdir/$motif.txt' using 1:2 with lines title '$title'"; 
+      "plot '$outdir/$motif.txt' using 1:2 with lines lw 3 title '$title'"; 
     } else {
       $command = ", '$outdir/$motif.txt' using 1:2 with lines title '$title'"; 
     }

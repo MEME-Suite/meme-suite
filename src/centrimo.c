@@ -164,16 +164,14 @@ static void process_command_line(
     "\n"
     "   Options:\n"
     "     --bgfile <background> (default from input sequences)\n"
-    //    "     --motif <id> (default=all)\n"  // FIXME: Do we want any of these?
-    "     --motif-pseudo <float> (default=0.1)\n"
-    //    "     --norc\n"
+    "     --motif-pseudo <float> (default=%.3g)\n"
     "     --o <output dir>\n"
     "     --oc <output dir> (default=centrimo_out)\n"
-    "     --minlr <minlr> (default=0)\n"
+    "     --minlr <minlr> (default=%.1g)\n"
     "          ignore sequences without a site with LR >= minlr;\n"
-    "     --maxplots <maxplots> (default=5)\n"
+    "     --maxplots <maxplots> (default=%d)\n"
     "          number of motifs on combined plot\n"
-    "     --verbosity [1|2|3|4] (default 2)\n"
+    "     --verbosity [1|2|3|4] (default=%d)\n"
     "\n"
     "   Use \'--bgfile motif-file\' to read the background from the motif file.\n"
     "\n";
@@ -193,7 +191,7 @@ static void process_command_line(
   options->output_dirname = "centrimo_out";
   options->seq_filename = NULL;
 
-  options->min_lr = 0;
+  options->min_lr = 32;
   options->max_plots = 5;
 
   options->max_seq_length = MAX_SEQ;
@@ -263,7 +261,8 @@ static void process_command_line(
   }
   // Must have sequence and motif file names
   if (argc != option_index + 2) {
-    fprintf(stderr, "%s", options->usage);
+    fprintf(stderr, options->usage, options->min_lr,
+      options->pseudocount, options->max_plots, verbosity);
   //  fprintf(stderr, "too few args %s", options->usage);
     exit(EXIT_FAILURE);
   }
