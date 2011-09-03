@@ -541,7 +541,7 @@ sub makeplotstring{
       #"set key top left\n".
       #"set key bottom center\n".
       "set key bottom\n".
-      "set term postscript eps color 'Helvetic' 20 dashed\n".
+      "set term postscript eps color 20 dashed\n".
       "set ylabel 'probability'\n".
       "set xlabel 'position of best site in sequence'\n".
       ($rescale==1 ? "set yrange [ --YMIN-- : --YMAX-- ]\n" : "set yrange [0:]\n").
