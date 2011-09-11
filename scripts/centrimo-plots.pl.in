@@ -11,8 +11,6 @@ use Data::Dumper;
 
 # requires
 push(@INC, split(":", $ENV{'PATH'}));   # look in entire path
-#require "beta.pl";
-#require "ev.pl";
 my $MAXIT = 100;
 my $EPS = 3.0e-7;
 my $FPMIN = 1.0e-300;
@@ -549,6 +547,7 @@ sub makeplotstring{
       $command .= "set title \'$main_title\'\n" if ($main_title ne "");
       $command .= 
       #"set key top left\n".
+      #"set key bottom \n".
       "set key bottom center\n".
       "set term postscript eps color 20\n".
       "set ylabel 'probability'\n".
