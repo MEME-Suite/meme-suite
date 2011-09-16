@@ -56,6 +56,7 @@ typedef struct options {
 
   double score_thresh;		// Minimum value of site score (bits).
   int max_plots;		// Maximum number of plots on combined plot
+  int seed;			// Seed for random numbers.
 
   double alpha;       		// Non-motif specific scale factor.
   double pseudocount; 		// Pseudocount added to Motif PSFM.
@@ -136,7 +137,7 @@ static void process_command_line(
 ) {
 
   // Define command line options.
-  const int num_options = 8;
+  const int num_options = 9;
   cmdoption const centrimo_options[] = {
     {"bgfile", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
@@ -145,6 +146,7 @@ static void process_command_line(
     {"maxplots", REQUIRED_VALUE},
     {"motif-pseudo", REQUIRED_VALUE},
     {"text", NO_VALUE},
+    {"seed", REQUIRED_VALUE},
     {"verbosity", REQUIRED_VALUE},
   };
 
@@ -173,6 +175,7 @@ static void process_command_line(
     "                                'centrimo-plots' to remake plots and/or to make\n"
     "                                make separate plots for every motif.\n"
     "                                Type 'centrimo-plots -h' for more information.\n"
+    "     --seed <seed>            seed for random number generator; default: %d\n"
     "     --verbosity [1|2|3|4]    verbosity of output: 1 (quiet) - 4 (dump);\n"
     "                              default: %d\n"
     "\n";
@@ -199,6 +202,8 @@ static void process_command_line(
   options->alpha = 1.0;
 
   options->selected_motifs = new_string_list();
+
+  options->seed = 0;
   verbosity = 2;
 
   simple_setopt(argc, argv, num_options, centrimo_options);
@@ -256,6 +261,9 @@ static void process_command_line(
     else if (strcmp(option_name, "maxplots") == 0){
       options->max_plots = atoi(option_value);
     }
+    else if (strcmp(option_name, "seed") == 0){
+      options->seed = atoi(option_value);
+    } 
     else if (strcmp(option_name, "verbosity") == 0){
       verbosity = atoi(option_value);
     }
@@ -263,8 +271,7 @@ static void process_command_line(
   // Must have sequence and motif file names
   if (argc != option_index + 2) {
     fprintf(stderr, options->usage, options->pseudocount, options->score_thresh,
-      options->max_plots, verbosity);
-  //  fprintf(stderr, "too few args %s", options->usage);
+      options->max_plots, options->seed, verbosity);
     exit(EXIT_FAILURE);
   }
   // Record the command line
@@ -775,6 +782,11 @@ int main(int argc, char *argv[]) {
       }
 
       char strand = (which_alphabet() == PROTEIN_ALPH ? '.' : '+');
+
+      // Set the random number seed so that this motif will always
+      // get the same score (as long as the sequences are in the same
+      // order!)
+      my_srand(options.seed);
 
       // Read the FASTA file one sequence at a time.
       int num_sequences_with_site = 0;
