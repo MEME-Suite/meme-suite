@@ -78,37 +78,37 @@ USAGE: $PGM [options]
         [-o|-oc] 	   directory send output to the named directory; 
 			   use oc to use an existing directory
                            default: -oc $def_outdir
+	[-indiv]	   output a site-probability plot for each motif;
+			   default: output combined plot only
+        [-max <m>]	   maximum number of best motifs in combined
+			   site-probability plot; default: $max_combined_motifs
 	[-ethresh <e>]	   only output results with E-value <= <e>; 
 			   default: $ethresh
-        [-bin size]        size of bins for smoothing data
+        [-bin size]        size of bins for smoothing plotted data,
+                           if bin size is 1, displays error bars;
                            default: $binsize
-                           if bin size is 1, displays error bars
-        [-rescale]         put all plots on the same Y axis
-                           default: don't rescale
-        [-max <m>]	   put only this number of motif plots in combined plot;
-			   default: $max_combined_motifs
         [-title <title>]   print <title> as title of plots
 			   default: no title
-	[-indiv]	   separate plot for each motif;
-			   default: combined plot only
+        [-rescale]         put all plots on the same Y axis
+                           default: don't rescale
 	[-miny <miny>]	   use this value of minimum y scale;
 			   default: $force_miny
         [-h]               print this help message and exit
 
-    Reads CENTRIMO text output (site_counts.txt)
-    and creates files for each motif in the output
-    directory, detailed below; assumes both strands and all positions are
-    scored by CENTRIMO.
+    Reads 'centrimo' text output (site_counts.txt) and creates
+    a plot with the site-probability curves for the motifs
+    with the lowest central enrichment p-values: 'combined.png'.
+    Creates a text file listing the central enrichment
+    statistics for all significantly enriched motifs: 'centrimo.txt'.
 
     Reads from standard input.
-
     Writes to output directory:
-      centrimo.txt, p-values for each motif
-      For top 5 motifs: combined.plot, combined.eps, combined.png
-      For each significant motif (if -indiv given):
-	1. gnuplot commands, <motif>.plot
-	2. EPS output from the gunplot commands, <motif>.eps
-	3. PNG output from the gunplot commands, <motif>.png
+
+      centrimo.txt: central enrichment p-values for each motif, sorted.
+      For top motifs: combined.eps, combined.png
+      If -indiv give, for each significant motif:
+	1. EPS output from the gunplot commands, <motif>.eps
+	2. PNG output from the gunplot commands, <motif>.png
 USAGE
 
 my $N;
@@ -583,6 +583,7 @@ sub doplot {
     my ($outdir, $motif) = @_;
 
     my $plot = `gnuplot "$outdir/$motif.plot"`;
+    unlink "$outdir/$motif.plot"; 		# delete plot file after use
     open (OUT, ">$outdir/$motif.eps");
     print OUT $plot;
     close (OUT);
