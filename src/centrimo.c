@@ -173,7 +173,8 @@ static void process_command_line(
     "                                'centrimo-plots' to remake plots and/or to make\n"
     "                                make separate plots for every motif.\n"
     "                                Type 'centrimo-plots -h' for more information.\n"
-    "     --verbosity [1|2|3|4]    level of run-time information output; default: %d\n"
+    "     --verbosity [1|2|3|4]    verbosity of output: 1 (quiet) - 4 (dump);\n"
+    "                              default: %d\n"
     "\n";
 
   int option_index = 0;

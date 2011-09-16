@@ -39,7 +39,7 @@ static inline int best_in_region(
   alphabet_size = get_alph_size(ALPH_SIZE);
   //initilize the best position: 0 means no match; +ve is match on 5` strand; -ve is match on 3` strand
   // to make this work an origin of 1 is used.
-  best_lo = 0;
+  best_lo = -BIG;
   hit_count = 0;
   // get the motif length
   motif_length = get_pssm_w(pssm);

@@ -164,8 +164,10 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "    -margin <size>   edge margin excluded for primary motif matches and\n"
     "                     the maximum distance from the primary motif to the\n"
     "                     secondary motif; default: 150\n"
-    "    -minscore <valu> the minimum score to accept as a motif match;\n"
+    "    -minscore <valu> the minimum score (bits) to accept as a motif match;\n"
     "                     default: 7\n"
+    "                     Note: if <valu> is between 0 and -1, then the\n"
+    "                     minimum score is set to: -<valu>*pwm_maximum_score\n"
     "    -bin <size>      size of bins used for output; default: 1\n"
     "    -range <size>    the range from the primary to include in significance\n"
     "                     tests; default: 20\n"
@@ -206,8 +208,8 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "    -verbosity <v>   set the verbosity of the output: 1 (quiet) - 5 (dump);\n"
     "                     default: 2 (normal)\n"
     "Description:\n"
-    "    SpaMo looks for significant spacings between a primary motif and a\n"
-    "    library of secondary motifs.\n";
+    "    SpaMo looks for significant spacings between a primary motif and\n"
+    "    each motif in a library of secondary motifs.\n";
 
   if (format) {
     va_start(argp, format);
@@ -329,6 +331,9 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
         break;
       case CREATE_PNG:    //-png
         options->create_png = TRUE;
+        break;
+      case MINSCORE:    //-minscore
+        options->score_threshold = strtod(optarg, NULL);
         break;
       case 'd':           //-dumpseqs
         options->dump_seqs = TRUE;
