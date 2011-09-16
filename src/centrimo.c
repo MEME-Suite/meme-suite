@@ -1,11 +1,9 @@
-// Version that outputs the counts of the number of times a given position j
-// contains the site in the sequence with the largest value of LR, based on fimo.c
 /********************************************************************
  * FILE: centrimo.c
- * AUTHOR: William Stafford Noble, Charles E. Grant, Timothy Bailey, Philip Machanick
+ * AUTHOR: Timothy Bailey, Philip Machanick
  * CREATE DATE: 06/06/2011
  * PROJECT: MEME suite
- * COPYRIGHT: 2004-2011, UW
+ * COPYRIGHT: 2011, UQ
  ********************************************************************/
 
 #define DEFINE_GLOBALS
@@ -34,6 +32,8 @@
 #include <sys/resource.h>
 #include <unistd.h>
 
+#define BLOCK_SIZE 1000000
+
 char* program_name = "centrimo";
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
@@ -54,15 +54,11 @@ typedef struct options {
   char* seq_filename;           // Name of file containg sequences.
   char* seq_name;               // Use this sequence name in the output.
 
-  double min_lr;		// Minimum value of likelihood ratio to allow.
+  double score_thresh;		// Minimum value of site score (bits).
   int max_plots;		// Maximum number of plots on combined plot
 
-  int max_seq_length;    // Maximum allowed sequence length.
-  int max_stored_scores; // Maximum number of matches to store per pattern.
-
-  double alpha;       // Non-motif specific scale factor.
-  double beta;        // Expected number of sites
-  double pseudocount; // Pseudocount added to Motif PSFM.
+  double alpha;       		// Non-motif specific scale factor.
+  double pseudocount; 		// Pseudocount added to Motif PSFM.
 
   ALPH_T alphabet;    // Alphabet specified by MEME file.
   STRING_LIST_T* selected_motifs; // Indices of requested motifs.
@@ -85,8 +81,7 @@ typedef struct options {
 // Structure for generating stats in --scorestats mode.
 // store scores and sites together for more efficient memory access.
 typedef struct scores_sites {
-  double mean;		// mean score at current position
-  double sd;		// standard deviation
+  double count;		// count of sites at current position
   double sites;		// number of scores at current position
 } CENTRIMO_SCORES_SITES_T;
 
@@ -96,11 +91,10 @@ typedef struct stats {
   CENTRIMO_SCORES_SITES_T *stats_data;
   long site_max;
   long motif_max_site;
-  double site_lr;	// LR score of best site
 }  CENTRIMO_STATS_T;
 
 // useful for initialising
-const CENTRIMO_SCORES_SITES_T ZEROS = {0.0, 0.0, 0.0};
+const CENTRIMO_SCORES_SITES_T ZEROS = {0.0, 0.0};
 
 /***********************************************************************
   Print plain text record for motif site to standard output.
@@ -123,15 +117,13 @@ static void cleanup_options(CENTRIMO_OPTIONS_T *options) {
   if (options->created_bg) {
     unlink(options->bg_filename);
   }
-  //if (!options->text_only) {
-    if (fclose (options->text_file) != 0)
-      fprintf(stderr,"failed to close text output file\n");
-    if (options->html_file) {
-      fprintf(options->html_file, "<hr></body>\n</html>\n");
-      if (fclose (options->html_file) != 0)
-        fprintf(stderr,"failed to close html output file\n");
-    }
-  //}
+  if (fclose (options->text_file) != 0)
+    fprintf(stderr,"failed to close text output file\n");
+  if (options->html_file) {
+    fprintf(options->html_file, "<hr></body>\n</html>\n");
+    if (fclose (options->html_file) != 0)
+      fprintf(stderr,"failed to close html output file\n");
+  }
 }
 
 /***********************************************************************
@@ -149,7 +141,7 @@ static void process_command_line(
     {"bgfile", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
-    {"minlr", REQUIRED_VALUE},
+    {"score", REQUIRED_VALUE},
     {"maxplots", REQUIRED_VALUE},
     {"motif-pseudo", REQUIRED_VALUE},
     {"text", NO_VALUE},
@@ -163,17 +155,25 @@ static void process_command_line(
     "USAGE: centrimo [options] <motif file> <sequence file>\n"
     "\n"
     "   Options:\n"
-    "     --bgfile <background> (default from input sequences)\n"
-    "     --motif-pseudo <float> (default=%.3g)\n"
-    "     --o <output dir>\n"
-    "     --oc <output dir> (default=centrimo_out)\n"
-    "     --minlr <minlr> (default=%.1g)\n"
-    "          ignore sequences without a site with LR >= minlr;\n"
-    "     --maxplots <maxplots> (default=%d)\n"
-    "          number of motifs on combined plot\n"
-    "     --verbosity [1|2|3|4] (default=%d)\n"
-    "\n"
-    "   Use \'--bgfile motif-file\' to read the background from the motif file.\n"
+    "     --o <output dir>         output directory; default: 'centrimo_out'\n"
+    "     --oc <output dir>        allow overwriting; default: 'centrimo_out'\n"
+    "     --bgfile <background>    background frequency model for PWMs;\n"
+    "                              default: base frequencies in input sequences\n"
+    "                                Note: Use \'--bgfile motif-file\' to use the\n"
+    "                                background frequencies given in the motif file.\n"
+    "     --motif-pseudo <pseudo>  pseudo-count to use creating PWMs;\n"
+    "                              default: %.3g\n"
+    "     --score <S>              score threshold for PWMs, in bits; default=%.1g\n"
+    "                              sequences without a site with score >= <S>\n"
+    "                              are ignored\n"
+    "     --maxplots <N>           output site-probability curves for the <N> motifs\n"
+    "                              with the lowest central enrichment p-values\n"
+    "                              on a single plot; default: %d\n"
+    "                                Note: After running 'centrimo', you can use\n"
+    "                                'centrimo-plots' to remake plots and/or to make\n"
+    "                                make separate plots for every motif.\n"
+    "                                Type 'centrimo-plots -h' for more information.\n"
+    "     --verbosity [1|2|3|4]    level of run-time information output; default: %d\n"
     "\n";
 
   int option_index = 0;
@@ -191,11 +191,11 @@ static void process_command_line(
   options->output_dirname = "centrimo_out";
   options->seq_filename = NULL;
 
-  options->min_lr = 32;
+  options->score_thresh = 5;
   options->max_plots = 5;
 
-  options->max_seq_length = MAX_SEQ;
   options->pseudocount = 0.1;
+  options->alpha = 1.0;
 
   options->selected_motifs = new_string_list();
   verbosity = 2;
@@ -249,8 +249,8 @@ static void process_command_line(
     //else if (strcmp(option_name, "text") == 0){
      // options->text_only = TRUE;
     //}
-    else if (strcmp(option_name, "minlr") == 0){
-      options->min_lr = atof(option_value);
+    else if (strcmp(option_name, "score") == 0){
+      options->score_thresh = atof(option_value);
     }
     else if (strcmp(option_name, "maxplots") == 0){
       options->max_plots = atoi(option_value);
@@ -261,8 +261,8 @@ static void process_command_line(
   }
   // Must have sequence and motif file names
   if (argc != option_index + 2) {
-    fprintf(stderr, options->usage, options->min_lr,
-      options->pseudocount, options->max_plots, verbosity);
+    fprintf(stderr, options->usage, options->pseudocount, options->score_thresh,
+      options->max_plots, verbosity);
   //  fprintf(stderr, "too few args %s", options->usage);
     exit(EXIT_FAILURE);
   }
@@ -378,7 +378,7 @@ static inline BOOLEAN_T score_motif_site(
  * Calculate and record the log-odds score and p-value for each 
  * possible motif site in the sequence.
  *
- * Returns 1 if found a site >= options->min_lr, 0 otherwise.
+ * Returns 1 if found a site >= options->score_thresh, 0 otherwise.
  *************************************************************************/
 static long centrimo_score_sequence(
   CENTRIMO_OPTIONS_T *options,
@@ -398,41 +398,20 @@ static long centrimo_score_sequence(
 
   long num_positions = 0L;
 
-// FIXME: make this a function
-  double max_lr = 0;	// divide each likelihood ratio score by this to get RLR \in [0,1].
-  MATRIX_T* matrix = pssm->matrix;
-  int r = pssm->w;
-  int c = pssm->alphsize;
-  double large = -BIG;
-  double max_llr = 0;
-  // Get the largest and smallest scores in the PSSM.
-  int i;
-  for (i=0; i<r; i++) {
-    double large = -BIG;
-    int j;
-    for (j=0; j<c; j++) {
-      double x = get_matrix_cell(i, j, matrix);
-      x = scaled_to_raw(x,1,pssm->scale,pssm->offset);
-      large = MAX(large, x);
-    }
-    max_llr += large;
-  }
-  max_lr = pow(2.0, max_llr);
-  //printf("max_llr = %g\n", max_llr);
-  //
-
   // Score and record each possible motif site in the sequence
   char *raw_seq = get_raw_sequence(sequence);
   long L = strlen(raw_seq);
+  int r = pssm->w;
+  int c = pssm->alphsize;
 
   // This stuff is for compute the max-scoring site
-  double best_lr = -1;			// best LR so far
-  double *lr_scores = NULL;		// scores
-  int *lr_starts = NULL;		// starting positions
-  int n_lr_scores = 0;
-  int j;
+  double best_llr = -BIG;		// best LLR so far
+  double *llr_scores = NULL;		// scores
+  int *llr_starts = NULL;		// starting positions
+  int n_llr_scores = 0;
 
   // Read and score each position in the sequence.
+  int j;
   for (j = 0; j < L - r + 1; j++) {
 
     double pvalue = 0.0;
@@ -446,17 +425,14 @@ static long centrimo_score_sequence(
 
     // Score and record forward strand
     BOOLEAN_T scoreable_site = score_motif_site(options, raw_seq_seg, pssm, &pvalue, &score);
-    double score_max = 0.0;
+    double score_max = -BIG;
     BOOLEAN_T valid_score = scoreable_site;
-
     valid_score = scoreable_site;
     if (valid_score) score_max = score;
 
     // Score and record reverse strand if appropriate.
     if (rev_pssm != NULL) {
-
       scoreable_site = score_motif_site(options, raw_seq_seg, rev_pssm, &pvalue, &score);
-
       if (scoreable_site == TRUE) {
 	if (! valid_score) {
 	  valid_score = TRUE;
@@ -465,6 +441,7 @@ static long centrimo_score_sequence(
 	  score_max = score;
       }
     }
+
     if (valid_score) {
       // allocate memory for score sums
       if (output_stats->positions_allocated <= j) { // make sure we have enough memory for new data
@@ -478,16 +455,14 @@ static long centrimo_score_sequence(
 	}
       }
 
-      // Save the best LR so far and all scores
-      double lr = pow(2.0, score_max);
-      if (lr > best_lr) best_lr = lr;
-#define BLOCK_SIZE 1000000
-      if (n_lr_scores % BLOCK_SIZE == 0) {
-        mm_resize(lr_scores, n_lr_scores+BLOCK_SIZE, double);
-        mm_resize(lr_starts, n_lr_scores+BLOCK_SIZE, int);
+      // Save the best score so far and all scores
+      if (score_max > best_llr) best_llr = score_max;
+      if (n_llr_scores % BLOCK_SIZE == 0) {
+        mm_resize(llr_scores, n_llr_scores+BLOCK_SIZE, double);
+        mm_resize(llr_starts, n_llr_scores+BLOCK_SIZE, int);
       }
-      lr_scores[n_lr_scores] = lr;
-      lr_starts[n_lr_scores++] = j;
+      llr_scores[n_llr_scores] = score_max;
+      llr_starts[n_llr_scores++] = j;
       output_stats->stats_data[j].sites++;	// sites numbered from 1
       if (j > output_stats->site_max) output_stats->site_max = j;
       // need following check because reverse comp could reset the maximum
@@ -495,30 +470,29 @@ static long centrimo_score_sequence(
     }
   }
 
-  // Record the position of best LR, randomly choosing to break ties
-  if (best_lr >= options->min_lr && lr_scores != NULL) {
+  // Record the position of best site, randomly choosing to break ties
+  if (best_llr >= options->score_thresh && llr_scores != NULL) {
     int *ties = NULL;
-    mm_resize(ties, n_lr_scores, int);
+    mm_resize(ties, n_llr_scores, int);
     int n_ties = 0;
     // get all the ties
     int i;
-    for (i=0; i<n_lr_scores; i++) {
-      if (lr_scores[i] == best_lr) ties[n_ties++] = lr_starts[i];
+    for (i=0; i<n_llr_scores; i++) {
+      if (llr_scores[i] == best_llr) ties[n_ties++] = llr_starts[i];
     }
     int pick = n_ties * my_drand();
     int pos = ties[pick];
-    output_stats->stats_data[pos].mean += 1;	// increment count at best position
-    output_stats->site_lr = best_lr;		// record the lr value of best site
+    output_stats->stats_data[pos].count += 1;	// increment count at best position
     myfree(ties);
   }
-  myfree(lr_scores);
-  myfree(lr_starts);
+  myfree(llr_scores);
+  myfree(llr_starts);
 
   // Count reminaing positions in the sequence.
   num_positions += r - 1;
   if (num_positions != L) fprintf (stderr, "counted positions %ld != %ld seq length\n", num_positions, L);
 
-  return(best_lr >= options->min_lr ? 1 : 0);
+  return(best_llr >= options->score_thresh ? 1 : 0);
 
 }
 
@@ -609,7 +583,6 @@ static void make_zero_order(char *bg_filename, SEQ_T **sequences, int N, char *a
  * return NULL if a string is empty, otherwise the string:
  * to simplify testing for empty strings down to one case
  *************************************************************************/
-
 char * null_string (char * str) {
   if (str != NULL) if (str[0] == '\0') return NULL;
   return str;
@@ -840,7 +813,7 @@ int main(int argc, char *argv[]) {
 	}
 	for (j=0; j <= output_stats.motif_max_site; j++) {
           double n = output_stats.stats_data[j].sites;
-          int count = output_stats.stats_data[j].mean;
+          int count = output_stats.stats_data[j].count;
 	  fprintf(options.text_file, "%ld\t%d\t%2G\n", j+1, count, n);
 	  if (options.html_file) {
 	    fprintf(options.html_file, "%ld\t%d\t%2G<br>\n", j+1, count, n);
@@ -883,9 +856,9 @@ int main(int argc, char *argv[]) {
   int command_length = strlen(BIN_DIR) + strlen(options.output_dirname) + 
     strlen(options.text_path) + strlen(script_name);
   char *command = mymalloc(command_length + 100);
-  sprintf(command, "%s/%s -oc %s -max %d -title 'LR>=%.2f' < %s/%s\n", 
+  sprintf(command, "%s/%s -oc %s -max %d -title 'score>=%.2f (bits)' < %s/%s\n", 
     BIN_DIR, script_name, options.output_dirname, options.max_plots,
-      options.min_lr, options.output_dirname, options.TEXT_FILENAME);
+      options.score_thresh, options.output_dirname, options.TEXT_FILENAME);
   fprintf(stderr, "command: %s\n", command);
   system(command);
 
