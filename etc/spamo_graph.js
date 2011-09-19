@@ -543,10 +543,14 @@
         ctx.moveTo(metrics.left_quad - 0.5, metrics.height - start_y);
         ctx.lineTo(metrics.left_quad - 0.5, metrics.height - (start_y + height));
         ctx.stroke();
-        y_inc = -(height / spamo.y_axis_max * 5);
+        //y_inc = -(height / spamo.y_axis_max * 5);
+	n_y_tics = 10
+	i_inc = Math.floor(spamo.y_axis_max/n_y_tics)
+        y_inc = -(height / spamo.y_axis_max * i_inc);
         ctx.save();
         ctx.translate(metrics.left_quad, metrics.height - start_y);
-        for (i = 0; i <= spamo.y_axis_max; i += 5) {
+        //for (i = 0; i <= spamo.y_axis_max; i += 5) {
+        for (i = 0; i <= spamo.y_axis_max; i += i_inc) {
           var lbl = "" + i;
           var lbl_width = ctx.measureText(lbl).width;
           var lbl_heightbox = string_height(lbl, SpamoConstants.font_label, SpamoConstants.size_label);

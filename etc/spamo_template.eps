@@ -455,7 +455,7 @@
       -0.5 0 moveto
       -0.5 quad_height y_inc 0 lt {neg} if lineto
     stroke
-    0 5 y_axis_max {
+    0 i_inc y_axis_max {
       % draw count label
       4 string cvs
       dup
@@ -477,7 +477,8 @@
 /draw-y-axis {
   /x left_quad def
   /y top_quad def
-  /y_inc quad_height y_axis_max div 5 mul def
+  /i_inc y_axis_max 10 idiv def
+  /y_inc quad_height y_axis_max div i_inc mul def
   font_label setfont
   draw-y-axis-part
   /y y spacer_base 2 mul sub spacing_width sub def
