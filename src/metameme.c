@@ -56,17 +56,22 @@ void write_header
   fprintf(outfile, "# of the MEME Suite software, ");
   fprintf(outfile, "please access http://meme.sdsc.edu.\n");
   fprintf(outfile, "# \n");
-  fprintf(outfile, "# If you use this program in your research, please cite\n");
+  fprintf(outfile, "# If you use MCAST in your research, please cite\n");
   fprintf(outfile, "# \n");
-  fprintf(outfile, "#  William N. Grundy, Timothy L. Bailey, Charles P. ");
-  fprintf(outfile, "Elkan and Michael E.\n");
-  fprintf(outfile, "#   Baker.  \"Meta-MEME: Motif-based hidden ");
-  fprintf(outfile, "Markov models of protein\n");
-  fprintf(outfile, "#   families.\" Computer Applications ");
-  fprintf(outfile, "in the Biosciences.  13(4):397-406, 1997.\n");
+  fprintf(
+    outfile, 
+    "#  Timothy Bailey and William Stafford Noble,\n"
+    "#  \"Searching for statistically significant regulatory modules\",\n"
+    "#  Bioinformatics (Proceedings of the European Conference on "
+    "Computational Biology),\n"
+    "#  19(Suppl. 2):ii16-ii25, 2003.\n"
+  );
   fprintf(outfile, "# \n");
-
-  fprintf(outfile, "# *****************************************************************************\n");
+  fprintf(
+    outfile, 
+    "# ******************************************"
+    "***********************************\n"
+  );
 }
 
 

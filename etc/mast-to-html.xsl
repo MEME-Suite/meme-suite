@@ -1321,6 +1321,13 @@
         copy of the MEME software please access 
         <a href="http://meme.nbcr.net/">http://meme.nbcr.net</a>. 
       </p>
+      <p>If you use MAST in your research, please cite the following paper:<br />
+        <span class="citation">
+          Timothy L. Bailey and Michael Gribskov,<br />
+          &quot;Combining evidence using p-values: application to sequence homology searches&quot;,<br />
+          <i>Bioinformatics</i>, 14(1):48-54, 1998.
+        </span>
+      </p>
     </div>
   </xsl:template>
 

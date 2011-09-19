@@ -327,10 +327,17 @@
     <a name="top"/>
     <div class="pad1"><!-- TODO find out true acronym for TOMTOM -->
       <h1><img src="http://meme.nbcr.net/meme/doc/images/tomtom_logo.png" alt="TOol for Motif TO Motif comparison (TOMTOM)" /></h1>
-      <p class="spaced">
+      <p>
         For further information on how to interpret these results or to get a 
         copy of the MEME software please access 
         <a href="http://meme.nbcr.net/">http://meme.nbcr.net</a>. 
+      </p>
+      <p>If you use TOMTOM in your research, please cite the following paper:<br />
+        <span class="citation">
+          Shobhit Gupta, JA Stamatoyannopolous, Timothy Bailey and William Stafford Noble,<br />
+          &quot;Quantifying similarity between motifs&quot;,<br />
+          <i>Genome Biology</i>, 8(2):R24, 2007.
+        </span>
       </p>
     </div>
     <!-- navigation -->

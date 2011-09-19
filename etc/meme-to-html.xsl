@@ -395,10 +395,18 @@
     <a name="top_buttons"/>
     <div class="pad1">
       <h1><img src="http://meme.nbcr.net/meme/images/meme.png" alt="MEME" /></h1>
-      <p class="spaced">
+      <p>
         For further information on how to interpret these results or to get a 
         copy of the MEME software please access 
         <a href="http://meme.nbcr.net/">http://meme.nbcr.net</a>. 
+      </p>
+      <p>If you use MEME in your research, please cite the following paper:<br />
+        <span class="citation">
+          Timothy L. Bailey and Charles Elkan,<br />
+          &quot;Fitting a mixture model by expectation maximization to discover motifs in biopolymers&quot;,<br />
+          <em>Proceedings of the Second International Conference on Intelligent Systems
+          for Molecular Biology</em>, pp. 28-36, AAAI Press, Menlo Park, California, 1994.
+        </span>
       </p>
     </div>
     <!-- navigation -->

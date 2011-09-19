@@ -109,6 +109,36 @@ sub print_form {
   my $optional = $utils->make_input_table("Optional", $opt_left, '<td style="width: 60%;">' .
       $opt_right . '</br></td>');
 
+  my $custom_track_links = qq {
+    <h2>FIMO Custom Tracks For the UCSC Genome Browser</h2>
+    <p>
+    The links below display custom tracks for FIMO in the UCSC Genome Browser.
+    The tracks display statistically significant matches between the human
+    genome and motifs from the <a href="http://jaspar.genereg.net">JASPAR CORE 2009</a>
+    and <a href="http://biobase-international.com/index.php?id=transfac">TRANSFAC
+    10.2</a> motif databases.
+    The quality of each match is summarized as
+    a q-value, defined as the minimal false discovery rate threshold at
+    which the match would be deemed significant.  Only matches with a
+    q-value &le; 0.1 are shown.
+    <p/>
+    <ul>
+    <li>JASPAR <a
+    href="http://genome.ucsc.edu/cgi-bin/hgTracks?db=hg18&position=chr21:33,040,950-3,041,655&hgct_customText=track%20type=bigBed%20name=FIMO-JASPAR_CORE%20description=%22FIMO%20matches%20to%20JASPAR%20CORE%202009%20motifs%20with%20q-value%20%3c%3d%200.1%22%20visibility=full%20bigDataUrl=http://noble.gs.washington.edu/custom-tracks/fimo.hg18.jaspar_core-0.1.bb%20htmlUrl=http://noble.gs.washington.edu/custom-tracks/fimo.jaspar_core.description.html%20useScore=1">
+    hg18</a>,
+    <a
+    href="http://genome.ucsc.edu/cgi-bin/hgTracks?db=hg19&position=chr21:34,119,079-34,119,784&hgct_customText=track%20type=bigBed%20name=FIMO-JASPAR_CORE%20description=%22FIMO%20matches%20to%20JASPAR%20CORE%202009%20motifs%20with%20q-value%20%3c%3d%200.1%22%20visibility=full%20bigDataUrl=http://noble.gs.washington.edu/custom-tracks/fimo.hg19.jaspar_core-0.1.bb%20htmlUrl=http://noble.gs.washington.edu/custom-tracks/fimo.jaspar_core.description.html%20useScore=1">
+    hg19</a></li>
+    <li>TRANSFAC <a
+    href="http://genome.ucsc.edu/cgi-bin/hgTracks?db=hg18&position=chr21:33,040,950-33,041,655&hgct_customText=track%20type=bigBed%20name=FIMO-TRANSFAC%20description=%22FIMO%20matches%20to%20TRANSFAC%20motifs%20with%20q-value%20%3c%3d%200.1%22%20visibility=full%20bigDataUrl=http://noble.gs.washington.edu/custom-tracks/fimo.hg18.transfac-0.1.bb%20htmlUrl=http://noble.gs.washington.edu/custom-tracks/fimo.transfac.description.html%20useScore=1">
+    hg18</a>,
+    <a
+    href="http://genome.ucsc.edu/cgi-bin/hgTracks?db=hg19&position=chr21:34,119,079-34,119,784&hgct_customText=track%20type=bigBed%20name=FIMO-TRANSFAC%20description=%22FIMO%20matches%20to%20TRANSFAC%20motifs%20with%20q-value%20%3c%3d%200.1%22%20visibility=full%20bigDataUrl=http://noble.gs.washington.edu/custom-tracks/fimo.hg19.transfac-0.1.bb%20htmlUrl=http://noble.gs.washington.edu/custom-tracks/fimo.transfac.description.html%20useScore=1">
+    hg19</a></li>
+    </li>
+    </ul>
+  };
+
   #
   # print final form
   #
@@ -118,7 +148,7 @@ sub print_form {
     $required,
     $optional, 
     $utils->make_submit_button("Start search", $email_contact),
-    $utils->make_submission_form_bottom(),
+    $utils->make_submission_form_bottom() . $custom_track_links,
     $utils->make_submission_form_tailer()
   );
   print "Content-Type: text/html \n\n$form";

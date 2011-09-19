@@ -111,6 +111,13 @@
         copy of the MEME software please access<a href="http://meme.sdsc.edu">
         http://meme.sdsc.edu</a>.<br />
       </p>
+      <p>If you use GOMO in your research, please cite the following paper:<br />
+        <span class="citation">
+          Fabian A. Buske, Mikael Boden, Denis C. Bauer and Timothy L. Bailey,<br />
+          &quot;Assigning roles to DNA regulatory motifs using comparative genomics&quot;,<br />
+          <i>Bioinformatics</i>, 26(7), 860-866, 2010.
+        </span>
+      </p>
     </div>
 
     <a name="top_buttons"/>

@@ -94,7 +94,7 @@
         <span class="citation">
           Tom Whitington, Martin C. Frith, James Johnson and Timothy L. Bailey,<br />
           "Inferring transcription factor complexes from ChIP-seq data",<br />
-          Nucleic Acids Research, May, 2011.
+          <i>Nucl. Acids Res.</i> 39(15):e98, 2011.
         </span>
       </p>
     </div>
