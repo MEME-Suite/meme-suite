@@ -33,7 +33,7 @@ AC_PATH_PROG(ANT, ant)
 
 AC_CHECK_PROG(HAVE_ELINKS, elinks, yes, no)
 if test "x$HAVE_ELINKS" = "xno"; then
-	AC_MSG_ERROR([Error: elinks is required to build meme]);
+	AC_MSG_WARN([Developers only: elinks is required to build meme docs.]);
 fi
 
 AC_DEFINE_UNQUOTED(HOSTNAME, "`hostname`", [Build host name])
