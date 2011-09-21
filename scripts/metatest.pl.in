@@ -161,6 +161,17 @@ $test_results += &test_program($update, $continue, "fimo",
     . " fimo/GCN4_YPD.fasta",
     "fimo/fimo-priors.txt");
 
+# Test fimo with --psp and --prior-dist options
+# with genomic coordinates provied in PSP and fasta files.
+# The MEME_ETC_DIR contains the needed style sheets.
+$test_results += &test_program($update, $continue, "fimo", 
+  "--text "
+    . " --psp fimo/GCN4_YPD-genomic.psp "
+    . " --prior-dist fimo/prior.dist.txt "
+    . " fimo/GCN4.meme "
+    . " fimo/GCN4_YPD-genomic.fasta",
+    "fimo/fimo-priors-genomic.txt");
+
 # Test ama with maxodds scoring
 $test_results += &test_program($update, $continue, "ama",
   " --verbosity 1 --scoring max-odds"

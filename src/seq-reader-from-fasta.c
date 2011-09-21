@@ -6,6 +6,8 @@
  * 
  * This file contains the concrete implementation for a 
  * data-block-reader UDT for reading sequence segments from a FASTA file.
+ * CONSIDER: This and the PSP_DATA_BLOCK_READER_T data structure are almost 
+ * identical. Can they be refactored to share more of the implementation?
  *****************************************************************************/
 
 #include <assert.h>
@@ -20,7 +22,7 @@
 
 typedef struct seq_reader_from_fasta {
   BOOLEAN_T at_start_of_line;
-  size_t current_position;
+  int current_position;
   char* filename;
   size_t filename_len; // Includes trailing '\0'
   size_t filename_buffer_len;
@@ -66,6 +68,7 @@ DATA_BLOCK_READER_T *new_seq_reader_from_fasta(const char *filename) {
   fasta_reader->filename = mm_malloc(sizeof(char)* filename_len);
   fasta_reader->filename_len = filename_len;
   strncpy(fasta_reader->filename, filename, filename_len);
+  fasta_reader->current_position = 0;
   fasta_reader->sequence_header = NULL;
   fasta_reader->sequence_header_len = 0;
   fasta_reader->sequence_name = NULL;
@@ -83,7 +86,6 @@ DATA_BLOCK_READER_T *new_seq_reader_from_fasta(const char *filename) {
     )) == FALSE) {
     die("Couldn't open the file %s.\n", filename);
   }
-  fasta_reader->current_position = 0;
 
   DATA_BLOCK_READER_T *reader = new_data_block_reader(
     (void *) fasta_reader,
@@ -109,6 +111,8 @@ void free_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader) {
   myfree(fasta_reader->sequence_header);
   fasta_reader->sequence_header_len = 0;
   fasta_reader->sequence_buffer_len = 0;
+  myfree(fasta_reader->sequence_name);
+  fasta_reader->sequence_name_len = 0;
   myfree(fasta_reader);
 }
 
@@ -159,7 +163,7 @@ BOOLEAN_T reset_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader) {
  *
  * Returns TRUE if it was able to find genomic coordinates, FALSE otherwise.
  *****************************************************************************/
-BOOLEAN_T parse_genomic_coordinates(
+static BOOLEAN_T parse_genomic_coordinates(
   SEQ_READER_FROM_FASTA_T *fasta_reader
 ) {
 
@@ -222,12 +226,6 @@ BOOLEAN_T parse_genomic_coordinates(
     strncpy(buffer, header + matches[2].rm_so, pos_len);
     buffer[pos_len] = 0;
     fasta_reader->current_position = atol(buffer) - 1;
-    fprintf(
-      stderr, 
-      "%s %ld\n", 
-      fasta_reader->sequence_name, 
-      fasta_reader->current_position 
-    );
   }
   else if(status != REG_NOMATCH ){
     regerror(status, &fasta_header_regex, error_message, 100);
@@ -255,7 +253,7 @@ BOOLEAN_T parse_genomic_coordinates(
  *
  * Returns TRUE if it was able to genomic coordinates, FALSE otherwise.
  *****************************************************************************/
-BOOLEAN_T parse_seq_name(
+static BOOLEAN_T parse_seq_name(
   SEQ_READER_FROM_FASTA_T *fasta_reader
 ) {
 

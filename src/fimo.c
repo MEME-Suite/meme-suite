@@ -498,6 +498,10 @@ static long fimo_score_sequence(
 
     // Track number of positions in sequence
     ++num_positions;
+    char *raw_seq = get_sequence_from_data_block(seq_block);
+    int start = get_start_pos_for_data_block(seq_block);
+    int stop = start + motif->length - 1;
+
 
     // Get corresponding prior.
     if (psp_block != NULL) { 
@@ -510,12 +514,17 @@ static long fimo_score_sequence(
           options->seq_filename
         );
       }
+      int psp_start = get_start_pos_for_data_block(psp_block);
+      if (start != psp_start) {
+        die(
+          "Mismatch betwen sequence position and priors position at "
+          "sequence coordinate %d and priors coordinate %d. \n",
+          start,
+          psp_start
+        );
+      }
       prior = get_prior_from_data_block(psp_block);
     }
-
-    char *raw_seq = get_sequence_from_data_block(seq_block);
-    int start = get_start_pos_for_data_block(seq_block);
-    int stop = start + motif->length - 1;
 
     // Score and record forward strand
     BOOLEAN_T scoreable_site = score_motif_site(options, raw_seq, prior, pssm, &pvalue, &score);
