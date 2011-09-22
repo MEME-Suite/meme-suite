@@ -6,6 +6,7 @@
  */
 
 #include "motif_regexp.h"
+#include "motif-spec.h"
 
 /********************************************************************
   The nucleic acid codes supported are:
@@ -33,132 +34,141 @@
     K  lysine                          Z  glutamate or glutamine
     L  leucine                         X  any
     M  methionine
-    N  asparagine						(From alphabet.h)
+    N  asparagine            (From alphabet.h)
  ********************************************************************/
 
 #define MAX_MOTIF_WIDTH 100
 
-void read_regexp_file(
-   char*      filename,          // Name of MEME file  IN
-   int*       num_motifs,             // Number of motifs retrieved  OUT
-   MOTIF_T*   motifs                 // The retrieved motifs - NOT ALLOCATED!
-) {
-	FILE*      motif_file;         // MEME file containing the motifs.
-	char motif_name[MAX_MOTIF_ID_LENGTH+1];
-	char motif_regexp[MAX_MOTIF_WIDTH];
-	ARRAY_T* these_freqs;
-	MOTIF_T* m;
-	int i;
+#define xstr(s) str(s)
+#define str(s) #s
 
-	//Set things to the defaults.
-	*num_motifs = 0;
+ARRAYLST_T* read_regexp_file(
+   char *filename, // IN Name of file containing regular expressions
+   ARRAYLST_T *motifs // IN/OUT The retrieved motifs, allocated and returned if NULL
+) 
+{
+  FILE*      motif_file; // file containing the motifs.
+  const char * pattern = "%" xstr(MAX_MOTIF_ID_LENGTH) "s\t%" xstr(MAX_MOTIF_WIDTH) "s";
+  char motif_name[MAX_MOTIF_ID_LENGTH + 1];
+  char motif_regexp[MAX_MOTIF_WIDTH + 1];
+  ARRAY_T* these_freqs;
+  MOTIF_T* m;
+  int i;
+  ALPH_T alph;
 
-	// Open the given MEME file.
-	if (open_file(filename, "r", TRUE, "motif", "motifs", &motif_file) == 0)
-		exit(1);
+  //Set things to the defaults.
+  if (motifs == NULL) {
+    motifs = arraylst_create();
+  }
 
-	//Set alphabet - ONLY supports dna.
-	set_alphabet(verbosity, "ACGT");
+  // Open the given MEME file.
+  if (open_file(filename, "r", TRUE, "motif", "motifs", &motif_file) == 0)
+    exit(1);
 
-	while (fscanf(motif_file, "%s\t%s", motif_name, motif_regexp) == 2) {
-		/*
-		 * Now we:
-		 * 1. Fill in new motif (preallocated)
-		 * 2. Assign name
-		 * 3. Convert regexp into frequency table.
-		 */
+  //Set alphabet - ONLY supports dna.
+  alph = DNA_ALPH;
 
-		m = &(motifs[*num_motifs]);
-		set_motif_id(motif_name, m);
-		m->length = strlen(motif_regexp);
-		/* Store the alphabet size in the motif. */
-		m->alph_size = get_alph_size(ALPH_SIZE);
-		m->ambigs = get_alph_size(AMBIG_SIZE);
-		/* Allocate memory for the matrix. */
-		m->freqs = allocate_matrix(m->length, get_alph_size(ALL_SIZE));
+  while (fscanf(motif_file, pattern, motif_name, motif_regexp) == 2) {
+    /*
+     * Now we:
+     * 1. Allocate new motif
+     * 2. Assign name
+     * 3. Convert regexp into frequency table.
+     */
+    m = mm_malloc(sizeof(MOTIF_T*));
+    memset(m, 0, sizeof(MOTIF_T));
+    set_motif_id(motif_name, strlen(motif_name), m);
+    set_motif_strand('+', m);
+    m->length = strlen(motif_regexp);
+    /* Store the alphabet size in the motif. */
+    m->alph = alph;
+    m->flags = MOTIF_HAS_AMBIGS | MOTIF_BOTH_STRANDS;
+    /* Allocate memory for the matrix. */
+    m->freqs = allocate_matrix(m->length, alph_size(alph, ALL_SIZE));
+    init_matrix(0, m->freqs);
+    m->url = strdup("");
+    //Set motif frequencies here.
+    for (i=0;i<strlen(motif_regexp);i++) {
+      switch(toupper(motif_regexp[i])) {
+      case 'A':
+        set_matrix_cell(i,alph_index(alph, 'A'),1,m->freqs);
+        break;
+      case 'C':
+        set_matrix_cell(i,alph_index(alph, 'C'),1,m->freqs);
+        break;
+      case 'G':
+        set_matrix_cell(i,alph_index(alph, 'G'),1,m->freqs);
+        break;
+      case 'T':
+        set_matrix_cell(i,alph_index(alph, 'T'),1,m->freqs);
+        break;
+      case 'U':
+        set_matrix_cell(i,alph_index(alph, 'U'),1,m->freqs);
+        break;
+      case 'R': //purines
+        set_matrix_cell(i,alph_index(alph, 'G'),1,m->freqs);
+        set_matrix_cell(i,alph_index(alph, 'A'),1,m->freqs);
+        break;
+      case 'Y': //pyramidines
+        set_matrix_cell(i,alph_index(alph, 'T'),1,m->freqs);
+        set_matrix_cell(i,alph_index(alph, 'C'),1,m->freqs);
+        break;
+      case 'K': //keto
+        set_matrix_cell(i,alph_index(alph, 'G'),1,m->freqs);
+        set_matrix_cell(i,alph_index(alph, 'T'),1,m->freqs);
+        break;
+      case 'M': //amino
+        set_matrix_cell(i,alph_index(alph, 'A'),1,m->freqs);
+        set_matrix_cell(i,alph_index(alph, 'C'),1,m->freqs);
+        break;
+      case 'S': //strong
+        set_matrix_cell(i,alph_index(alph, 'G'),1,m->freqs);
+        set_matrix_cell(i,alph_index(alph, 'C'),1,m->freqs);
+        break;
+      case 'W': //weak
+        set_matrix_cell(i,alph_index(alph, 'A'),1,m->freqs);
+        set_matrix_cell(i,alph_index(alph, 'T'),1,m->freqs);
+        break;
+      case 'B':
+        set_matrix_cell(i,alph_index(alph, 'G'),1,m->freqs);
+        set_matrix_cell(i,alph_index(alph, 'T'),1,m->freqs);
+        set_matrix_cell(i,alph_index(alph, 'C'),1,m->freqs);
+        break;
+      case 'D':
+        set_matrix_cell(i,alph_index(alph, 'G'),1,m->freqs);
+        set_matrix_cell(i,alph_index(alph, 'A'),1,m->freqs);
+        set_matrix_cell(i,alph_index(alph, 'T'),1,m->freqs);
+        break;
+      case 'H':
+        set_matrix_cell(i,alph_index(alph, 'A'),1,m->freqs);
+        set_matrix_cell(i,alph_index(alph, 'C'),1,m->freqs);
+        set_matrix_cell(i,alph_index(alph, 'T'),1,m->freqs);
+        break;
+      case 'V':
+        set_matrix_cell(i,alph_index(alph, 'G'),1,m->freqs);
+        set_matrix_cell(i,alph_index(alph, 'C'),1,m->freqs);
+        set_matrix_cell(i,alph_index(alph, 'A'),1,m->freqs);
+        break;
+      case 'N':
+        set_matrix_cell(i,alph_index(alph, 'A'),1,m->freqs);
+        set_matrix_cell(i,alph_index(alph, 'C'),1,m->freqs);
+        set_matrix_cell(i,alph_index(alph, 'G'),1,m->freqs);
+        set_matrix_cell(i,alph_index(alph, 'T'),1,m->freqs);
+        break;
+      }
+      // spread out the 1s for the ambigs
+      normalize_subarray(0, alph_size(alph, ALPH_SIZE), 0.1, 
+          get_matrix_row(i, m->freqs));
+      calc_ambigs(alph, FALSE, get_matrix_row(i, m->freqs));
+    }
 
-		//Set motif frequencies here.
-		for (i=0;i<strlen(motif_regexp);i++) {
-			switch(toupper(motif_regexp[i])) {
-			case 'A':
-				set_matrix_cell(i,alphabet_index('A',get_alphabet(TRUE)),1,m->freqs);
-				break;
-			case 'C':
-				set_matrix_cell(i,alphabet_index('C',get_alphabet(TRUE)),1,m->freqs);
-				break;
-			case 'G':
-				set_matrix_cell(i,alphabet_index('G',get_alphabet(TRUE)),1,m->freqs);
-				break;
-			case 'T':
-				set_matrix_cell(i,alphabet_index('T',get_alphabet(TRUE)),1,m->freqs);
-				break;
-			case 'U':
-				set_matrix_cell(i,alphabet_index('U',get_alphabet(TRUE)),1,m->freqs);
-				break;
-			case 'R': //purines
-				set_matrix_cell(i,alphabet_index('G',get_alphabet(TRUE)),1,m->freqs);
-				set_matrix_cell(i,alphabet_index('A',get_alphabet(TRUE)),1,m->freqs);
-				break;
-			case 'Y': //pyramidines
-				set_matrix_cell(i,alphabet_index('T',get_alphabet(TRUE)),1,m->freqs);
-				set_matrix_cell(i,alphabet_index('C',get_alphabet(TRUE)),1,m->freqs);
-				break;
-			case 'K': //keto
-				set_matrix_cell(i,alphabet_index('G',get_alphabet(TRUE)),1,m->freqs);
-				set_matrix_cell(i,alphabet_index('T',get_alphabet(TRUE)),1,m->freqs);
-				break;
-			case 'M': //amino
-				set_matrix_cell(i,alphabet_index('A',get_alphabet(TRUE)),1,m->freqs);
-				set_matrix_cell(i,alphabet_index('C',get_alphabet(TRUE)),1,m->freqs);
-				break;
-			case 'S': //strong
-				set_matrix_cell(i,alphabet_index('G',get_alphabet(TRUE)),1,m->freqs);
-				set_matrix_cell(i,alphabet_index('C',get_alphabet(TRUE)),1,m->freqs);
-				break;
-			case 'W': //weak
-				set_matrix_cell(i,alphabet_index('A',get_alphabet(TRUE)),1,m->freqs);
-				set_matrix_cell(i,alphabet_index('T',get_alphabet(TRUE)),1,m->freqs);
-				break;
-			case 'B':
-				set_matrix_cell(i,alphabet_index('G',get_alphabet(TRUE)),1,m->freqs);
-				set_matrix_cell(i,alphabet_index('T',get_alphabet(TRUE)),1,m->freqs);
-				set_matrix_cell(i,alphabet_index('C',get_alphabet(TRUE)),1,m->freqs);
-				break;
-			case 'D':
-				set_matrix_cell(i,alphabet_index('G',get_alphabet(TRUE)),1,m->freqs);
-				set_matrix_cell(i,alphabet_index('A',get_alphabet(TRUE)),1,m->freqs);
-				set_matrix_cell(i,alphabet_index('T',get_alphabet(TRUE)),1,m->freqs);
-				break;
-			case 'H':
-				set_matrix_cell(i,alphabet_index('A',get_alphabet(TRUE)),1,m->freqs);
-				set_matrix_cell(i,alphabet_index('C',get_alphabet(TRUE)),1,m->freqs);
-				set_matrix_cell(i,alphabet_index('T',get_alphabet(TRUE)),1,m->freqs);
-				break;
-			case 'V':
-				set_matrix_cell(i,alphabet_index('G',get_alphabet(TRUE)),1,m->freqs);
-				set_matrix_cell(i,alphabet_index('C',get_alphabet(TRUE)),1,m->freqs);
-				set_matrix_cell(i,alphabet_index('A',get_alphabet(TRUE)),1,m->freqs);
-				break;
-			case 'N':
-				set_matrix_cell(i,alphabet_index('A',get_alphabet(TRUE)),1,m->freqs);
-				set_matrix_cell(i,alphabet_index('C',get_alphabet(TRUE)),1,m->freqs);
-				set_matrix_cell(i,alphabet_index('G',get_alphabet(TRUE)),1,m->freqs);
-				set_matrix_cell(i,alphabet_index('T',get_alphabet(TRUE)),1,m->freqs);
-				break;
-			}
-		}
+    /* Compute and store the motif complexity. */
+    m->complexity = compute_motif_complexity(m);
 
-	    /* Compute values for ambiguous characters. */
-		for (i = 0; i < m->length; i++) {
-		    these_freqs = get_matrix_row(i, m->freqs);
-		    fill_in_ambiguous_chars(FALSE, these_freqs);
-		}
-
-		/* Compute and store the motif complexity. */
-		m->complexity = compute_motif_complexity(m);
-
-		//Move our pointer along to do the next motif.
-		(*num_motifs)++;
-	}
+    // add the new motif to the list
+    arraylst_add(m, motifs);
+  }
+  fclose(motif_file);
+  return motifs;
 }
 

@@ -6,7 +6,7 @@ td.menu_col {
   text-decoration: none;
   color: #02656A;
   padding-left: 0px;
-  background: #FFFFFF;
+  background-color: #FFFFFF;
   font-size: 13px;
   font-family: Arial;
 }
@@ -14,13 +14,13 @@ td.menu_col {
   text-decoration: none;
   color: #02656A;
   padding-left: 0px;
-  background: #FFFFFF;
+  background-color: #FFFFFF;
   font-size: 13px;
   font-family: Arial;
 }
 #menu a:hover {
   color: #FFFFFF;
-  background: #02656A;
+  background-color: #02656A;
 }
 #js_footer table {
   border-collapse: collapse;
@@ -48,6 +48,25 @@ img {
 td.content_col {
   padding:8px;
   width:654px;
+}
+
+div.help {
+  color: #999;
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #999;
+  font-size: 13px;
+  line-height:12px;
+  font-family: Helvetica, sans-serif;
+  font-weight: bold;
+  font-style: normal;
+  cursor: pointer;
+}
+
+div.help:hover {
+  color: #000;
+  border-color: #000;
 }
 
 div.header {
@@ -119,7 +138,7 @@ div.pop_content {
   z-index:1;
   width:300px;
   padding: 5px;
-  background: #E4ECEC;
+  background-color: #E4ECEC;
   font-size: 12px;
   font-family: Arial;
   border-style: double;
@@ -155,7 +174,7 @@ label {
   font-size: 0.9em;
 }
 select {
-  background: #E4ECEC;
+  background-color: #E4ECEC;
   font-size: 12px;
   color: #000000;
   border: #000000 solid 1px
@@ -171,7 +190,12 @@ input.meme, textarea.meme {
   font-size: 12px;
   color: #000000;
   border: #000000 solid 1px;
-  background: #E4ECEC;
+  background-color: #E4ECEC;
+}
+
+input.meme:disabled, textarea.meme:disabled {
+  color:lightgray;
+  background-color: gray;
 }
 
 div.tabs {

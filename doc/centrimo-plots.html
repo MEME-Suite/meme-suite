@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>CentriMo Plots</title>
+    <link href="meme-suite-new.css" rel="stylesheet" type="text/css">
+    <link rel="icon" type="image/png" href="../images/memesuite_icon.png">
+  </head>
+  <body>
+    <div class="memesuitelogo">
+      <h1>The MEME Suite</h1>
+      <h2>Motif-based sequence analysis tools</h2>
+    </div>
+    <h2>CentriMo Plots</h2>
+    <h3>Usage</h3>
+    <div class="indent">
+      <code>centrimo-plots [options]</code>
+    </div>
+    <h3>Description</h3>
+    <div class="indent">
+      <p>Reads 'centrimo' text output (site_counts.txt) and creates a plot 
+      with the site-probability curves for the motifs with the lowest central 
+      enrichment p-values: 'combined.png'. Creates a text file listing the 
+      central enrichment statistics for all significantly enriched 
+      motifs: 'centrimo.txt'.
+      </p>
+    </div>
+
+    <h3>Inputs</h3>
+    <div class="indent">
+      <p>Reads centrimo text output (site_counts.txt) from standard input.</p>
+    </div>
+    <h3>Outputs</h3>
+    <div class="indent">
+      <p>CentriMo Plots outputs a text file called centrimo.txt which gives 
+      information on which motifs are most centrally enriched. If you have 
+      gnuplot installed it also creates a combined plot showing the output site 
+      probability curves for the top motifs (PNG and EPS format). If -indiv is
+      specified then it will create individual plots for each significant 
+      motif.</p>
+    </div>
+    <h3>Options</h3>
+    <div class="indent">
+    <table class="options">
+      <tr>
+        <th>Option</th>
+        <th>Parameter</th>
+        <th>Description</th>
+        <th>Default Behaviour</th>
+      </tr>
+      <tr>
+        <th colspan="4">Input/Output</th>
+      </tr>
+      <tr>
+        <td>-o</td>
+        <td>&lt;directory&gt;</td>
+        <td>Create the directory and write output files in it. This option is 
+          not compatible with -oc as only one output directory is allowed.</td>
+        <td>The program behaves as if <code>-oc&nbsp;centrimo-plots_out</code> 
+          had been specified.</td>
+      </tr>
+      <tr>
+        <td>-oc</td>
+        <td>&lt;directory&gt;</td>
+        <td>Create the directory but if it already exists allow overwriting the contents. 
+          This option is not compatible with -o as only one output directory is allowed.</td>
+        <td>The program behaves as if <code>-oc&nbsp;centrimo-plots_out</code> had been specified.</td>
+      </tr>
+      <tr>
+        <th colspan="4">Plots</th>
+      </tr>
+      <tr>
+        <td>-indiv</td>
+        <td>&nbsp;</td>
+        <td>Output a site-probability plot for each motif.</td>
+        <td>Only combined plot is created.</td>
+      </tr>
+      <tr>
+        <td>-max</td>
+        <td>&lt;N&gt;</td>
+        <td>Output site-probability curves for the &lt;N&gt; motifs with the 
+          lowest central enrichment p-values on a single plot.</td>
+        <td>Up to 5 plots are combined.</td>
+      </tr>
+      <tr>
+        <td>-ethresh</td>
+        <td>&lt;e&gt;</td>
+        <td>only output results with E-value &lt;= &lt;e&gt;</td>
+        <td>A theshold of 10 is used.</td>
+      </tr>
+      <tr>
+        <td>-bin</td>
+        <td>&lt;size&gt;</td>
+        <td>The size of bins for smoothing plotted data. 
+          If the bin size is 1 then it displays error bars.</td>
+        <td>A bin size of 10 is used.</td>
+      </tr>
+      <tr>
+        <td>-title</td>
+        <td>&lt;title&gt;</td>
+        <td>Print &lt;title&gt; as part  of plots.</td>
+        <td>No title.</td>
+      </tr>
+      <tr>
+        <td>-rescale</td>
+        <td>&nbsp;</td>
+        <td>Put all plots on the same Y axis.</td>
+        <td>Don't rescale plots.</td>
+      </tr>
+      <tr>
+        <td>-miny</td>
+        <td>&lt;miny&gt;</td>
+        <td></td>
+        <td>A minimum y scale of 0 is used.</td>
+      </tr>
+      <tr>
+        <th colspan="4">Miscellaneous</th>
+      </tr>
+      <tr>
+        <td>-h</td><td>&nbsp;</td>
+        <td>Print a help message and exit.</td>
+        <td>Continue as normal.</td>
+      </tr>
+    </table>
+    </div>
+  </body>
+</html>

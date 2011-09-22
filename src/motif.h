@@ -9,85 +9,54 @@
 #ifndef MOTIF_H
 #define MOTIF_H
 
-#include "matrix.h"
+#include "matrix.h" // include before array.h
+
+#include "alphabet.h"
+#include "array-list.h"
+#include "red-black-tree.h"
 #include "utils.h"
 
 // For reading and writing, store null ID chars as this.
 #define NON_MOTIF_ID_CHAR '.'
 
-// Maximum number of motifs.
-#define MAX_MOTIFS 400
-
 // Maximum number of characters in a motif ID.
 #define MAX_MOTIF_ID_LENGTH 100
 #define MAX_MOTIF_URL_LENGTH 500
 
-typedef struct motif_t {
-  char id[MAX_MOTIF_ID_LENGTH+1]; // The motif ID.
-  char id2[MAX_MOTIF_ID_LENGTH+1]; // The motif secondary ID (for Tomtom).
-  int length;         // The length of the motif.
-  int alph_size;      // The number of letters in the alphabet.
-  int ambigs;         // The number of ambiguous characters.
-  double evalue;      // E-value associated with this motif.
-  double num_sites;   // Number of sites associated with this motif.
-  double complexity;  // Complexity of this motif.
-  MATRIX_T* freqs;    // The frequency matrix. [length by alph_size 
-                      //are you sure? meme-io makes this 
-                      //length by (alph_size + ambigs) ]
-  MATRIX_T* scores;   // Position specific scoring matrix
-                      // added so MAST could use meme-io
-  char *url;          // Optional url, empty string if not set.
-  int trim_left;      // count of columns trimmed on left, 0 = untrimmed
-  int trim_right;     // count of columns trimmed on right, 0 = untrimmed
-} MOTIF_T;
-
+typedef struct motif_t MOTIF_T;
 /***********************************************************************
- * Get or set the index number of a motif.
+ * Get the motif id.
  ***********************************************************************/
 char* get_motif_id
   (MOTIF_T* motif);
 
-void set_motif_id
-  (char* id,
-   MOTIF_T* motif);
-
 char* get_motif_id2
   (MOTIF_T* motif);
 
-void set_motif_id2
-  (char* id,
-   MOTIF_T* motif);
-
+/***********************************************************************
+ * Get the strand of a motif.
+ ***********************************************************************/
+char get_motif_strand
+  (MOTIF_T *motif);
 
 /***********************************************************************
- * Get motif id without leading +/- indicating strand.
+ * Get motif id with leading +/- indicating strand.
+ * For protein motifs this acts like get_motif_id.
  ***********************************************************************/
-char *get_bare_motif_id
- (MOTIF_T* motif);
+char* get_motif_st_id
+  (MOTIF_T *motif);
 
 /***********************************************************************
- * allocate memmory for a motif
+ * Get the frequencies
  ***********************************************************************/
-MOTIF_T* allocate_motif(
-  char *id,
-  MATRIX_T* freqs);
-
-/***********************************************************************
- * Get or set the frequencies
- ***********************************************************************/
-
 MATRIX_T* get_motif_freqs
   (MOTIF_T* motif);
-
-void set_motif_freqs
-  (MATRIX_T* freqs,
-   MOTIF_T* motif);
 
 /***********************************************************************
  * Get the motif length
  ***********************************************************************/
-double get_motif_length
-  (MOTIF_T* motif);
+int get_motif_length
+  (const MOTIF_T* motif);
 
 /***********************************************************************
  * Get the motif length after trimming
@@ -96,15 +65,28 @@ int get_motif_trimmed_length
   (MOTIF_T* motif);
 
 /***********************************************************************
+ * Get the motif alphabet
+ ***********************************************************************/
+int get_motif_alph
+  (MOTIF_T* motif);
+
+/***********************************************************************
+ * Get the motif strands
+ * TRUE if the motif was created looking at both strands
+ ***********************************************************************/
+BOOLEAN_T get_motif_strands
+  (MOTIF_T *motif);
+
+/***********************************************************************
  * Get the motif alphabet size (non-ambiguous letters)
  ***********************************************************************/
-double get_motif_alph_size
+int get_motif_alph_size
   (MOTIF_T* motif);
 
 /***********************************************************************
  * Get the motif ambiguous alphabet size (only ambiguous letters)
  ***********************************************************************/
-double get_motif_ambiguous_size
+int get_motif_ambiguous_size
   (MOTIF_T* motif);
 
 /***********************************************************************
@@ -112,6 +94,12 @@ double get_motif_ambiguous_size
  ***********************************************************************/
 double get_motif_evalue
   (MOTIF_T* motif);
+
+/***********************************************************************
+ * Get the complexity of a motif.
+ ***********************************************************************/
+double get_motif_complexity
+  (MOTIF_T *motif);
 
 /***********************************************************************
  * Get the number of sites of a motif.
@@ -137,13 +125,6 @@ ARRAY_T* get_motif_counts
  ***********************************************************************/
 char* get_motif_url
   (MOTIF_T* motif);
-
-/***********************************************************************
- * Set the url of a motif
- ***********************************************************************/
-void set_motif_url
-  (char    *url,
-   MOTIF_T *motif);
 
 /***********************************************************************
  * Get the number of positions to trim from the left of the motif
@@ -179,15 +160,6 @@ void copy_motif
    MOTIF_T* dest);
 
 /***********************************************************************
- * Say that the motif ID is printed centered above a given motif.
- * This function returns the character that appears in the nth
- * position of that motif ID string.
- ***********************************************************************/
-char get_motif_id_char
-  (int      position,
-   MOTIF_T* a_motif);
-
-/***********************************************************************
  * Compute the reverse complement of one DNA frequency distribution.
  *
  * Assumes DNA alphabet in order ACGT.
@@ -206,10 +178,59 @@ void balance_complementary_dna_freqs
   (ARRAY_T* source);
 
 /***********************************************************************
+ * Takes a matrix of letter probabilities and converts them into meme
+ * score. This adds the supplied pseudo count to avoid log of zero.
+ *
+ * Assuming the probability is nonzero the score is just: 
+ * s = log2(p / bg) * 100
+ *
+ ***********************************************************************/
+MATRIX_T* convert_freqs_into_scores
+  (ALPH_T alph,
+   MATRIX_T *freqs,
+   ARRAY_T *bg,
+   int site_count,
+   double pseudo_count);
+
+/***********************************************************************
+ * Takes a matrix of meme scores and converts them into letter 
+ * probabilities. This assumes that the scores had pseudo counts applied
+ * when they were originally created and attempts to reverse that.
+ *
+ * The probablility can be got by:
+ * p = (2 ^ (s / 100)) * bg
+ *
+ ***********************************************************************/
+MATRIX_T* convert_scores_into_freqs
+  (ALPH_T alph,
+   MATRIX_T *scores,
+   ARRAY_T *bg,
+   int site_count,
+   double pseudo_count);
+
+/***********************************************************************
  * Turn a given motif into its own reverse complement.
  ***********************************************************************/
 void reverse_complement_motif
   (MOTIF_T* a_motif);
+
+/***********************************************************************
+ * Apply a pseudocount to the motif pspm.
+ ***********************************************************************/
+void apply_pseudocount_to_motif
+  (MOTIF_T* motif, ARRAY_T *background, double pseudocount);
+
+/***********************************************************************
+ * Calculate the ambiguous letters from the concrete ones.
+ ***********************************************************************/
+void calc_motif_ambigs
+  (MOTIF_T *motif);
+
+/***********************************************************************
+ * Normalize the motif's pspm
+ ***********************************************************************/
+void normalize_motif
+  (MOTIF_T *motif, double tolerance);
 
 /***********************************************************************
  * Set the trimming bounds on the motif.
@@ -251,10 +272,59 @@ int get_info_content_position
 char *get_best_possible_match(MOTIF_T *motif);
 
 /***********************************************************************
- * Free dynamic memory used by a given motif.
+ * Duplicates and reverse complements the motif
+ ***********************************************************************/
+MOTIF_T* dup_rc_motif
+  (MOTIF_T *motif);
+
+/***********************************************************************
+ * Free dynamic memory used by a given motif assuming that the
+ * structure itself does not need to be freed.
  ***********************************************************************/
 void free_motif
   (MOTIF_T * a_motif);
+
+/***********************************************************************
+ * Free dynamic memory used by a given motif and free the structure.
+ * To be useable by collections it takes a void * but expects
+ * a MOTIF_T *.
+ ***********************************************************************/
+void destroy_motif
+  (void * a_motif);
+
+/***********************************************************************
+ * Convert a list of motifs into an array of motifs with a count.
+ ***********************************************************************/
+void motif_list_to_array(ARRAYLST_T *motif_list, MOTIF_T **motif_array, int *num);
+
+/***********************************************************************
+ * Convert a tree of motifs into an array of motifs with a count.
+ ***********************************************************************/
+void motif_tree_to_array(RBTREE_T *motif_tree, MOTIF_T **motif_array, int *num);
+
+/***********************************************************************
+ * Get the motif at the selected index in the array 
+ ***********************************************************************/
+MOTIF_T* motif_at(MOTIF_T *array_of_motifs, int index);
+
+/***********************************************************************
+ * Free an array of motifs
+ ***********************************************************************/
+void free_motif_array(MOTIF_T *motif_array, int num);
+
+/***********************************************************************
+ * Free an array list and the contained motifs
+ ***********************************************************************/
+void free_motifs(ARRAYLST_T *motif_list);
+
+/***********************************************************************
+ * Create two copies of each motif.  The new IDs are preceded by "+"
+ * and "-", and the "-" version is the reverse complement of the "+"
+ * version.
+ *
+ * The reverse complement is always listed directly after the original.
+ ***********************************************************************/
+void add_reverse_complements(ARRAYLST_T* motifs);
 
 #endif
 

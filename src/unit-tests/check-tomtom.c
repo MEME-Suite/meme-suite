@@ -14,53 +14,51 @@
 #include "../alphabet.h"    // The alphabet.
 #include "../fasta-io.h"
 #include "../motif.h"       // Needed for complement_dna_freqs.
-#include "../meme-io.h"
+#include "../motif-spec.h"
 #include "../simple-getopt.h"
 #include "../pssm.h"
 #include "../tomtom.h"
 #include "../fitevd.h"
 
 int unit_motif(double n, MOTIF_T* a_motif, int dist) {
-  set_motif_id("test", a_motif);
+  int asize;
+  asize = 4;
+  set_motif_id("test", 4, a_motif);
+  set_motif_strand('+', a_motif);
   a_motif->length = 1;
-  a_motif->alph_size = 4;
-  if (dist >= a_motif->alph_size){
-    a_motif->num_sites = n * a_motif->alph_size;    
+  a_motif->alph = DNA_ALPH;
+  if (dist >= asize){
+    a_motif->num_sites = n * asize;    
   } else {
     a_motif->num_sites = n; 
   }
   
   a_motif->evalue = 0;
   double PSEUDOCOUNT;
-  PSEUDOCOUNT = 1 / (float) a_motif->alph_size;
+  PSEUDOCOUNT = 1 / (float) asize;
   
   int i, j;
   for (i = 0; i < a_motif->length; i++) {
-    for (j = 0; j < a_motif->alph_size; j++) {
-      if (dist >= a_motif->alph_size) {
-	set_matrix_cell(i, j, 
-			(((float) (n + PSEUDOCOUNT)) / 
-			 ((float) ((a_motif->alph_size * n) + 1))), 
-			a_motif->freqs);
+    for (j = 0; j < asize; j++) {
+      if (dist >= asize) {
+        set_matrix_cell(i, j, (((float) (n + PSEUDOCOUNT)) / ((float) ((asize * n) + 1))), a_motif->freqs);
       } else if (dist == j){
-	set_matrix_cell(i, j, 
-			(n + PSEUDOCOUNT) / (n+1), 
-			a_motif->freqs);
+        set_matrix_cell(i, j, (n + PSEUDOCOUNT) / (n+1), a_motif->freqs);
       } else {
-	set_matrix_cell(i, j, PSEUDOCOUNT / (n+1), a_motif->freqs);
+        set_matrix_cell(i, j, PSEUDOCOUNT / (n+1), a_motif->freqs);
       }
     }
   }
   return 0;
 }
 
-int new_tomtom_motif(MOTIF_T* a_motif, char * id, int length,
-	      int alph_size, double num_sites, double evalue, 
-	      double a_freq, double c_freq, double g_freq, 
-	      double t_freq) {
-  set_motif_id(id, a_motif);
-  a_motif->length = length;
-  a_motif->alph_size = alph_size;
+int new_tomtom_motif(MOTIF_T* a_motif, char * id, double num_sites, 
+    double evalue, double a_freq, double c_freq, double g_freq, 
+    double t_freq) {
+  set_motif_id(id, strlen(id), a_motif);
+  set_motif_strand('+', a_motif);
+  a_motif->alph = DNA_ALPH;
+  a_motif->length = 1;
   a_motif->num_sites = num_sites; 
   a_motif->evalue = evalue;
   // Free any existing freq. matrix.
@@ -204,54 +202,54 @@ START_TEST(test_scores_distance_measures) {
   int index = 0;
   for (index = 0; index < 10; index++) {
     if (index == 0) {
-      new_tomtom_motif(a_motif, "test_1a", 1, 4,
+      new_tomtom_motif(a_motif, "test_1a",
 		5, 0, 0.25, 0.25, 0.25, 0.25);
-      new_tomtom_motif(b_motif, "test_1b", 1, 4,
+      new_tomtom_motif(b_motif, "test_1b",
 		5, 0, 0.25, 0.25, 0.25, 0.25);
     } else if (index == 1) {
-      new_tomtom_motif(a_motif, "test_2a", 1, 4,
+      new_tomtom_motif(a_motif, "test_2a",
 		100, 0, 0.25, 0.25, 0.25, 0.25);
-      new_tomtom_motif(b_motif, "test_2b", 1, 4,
+      new_tomtom_motif(b_motif, "test_2b",
 		100, 0, 0.25, 0.25, 0.25, 0.25);
     } else if (index == 2) {
-      new_tomtom_motif(a_motif, "test_3a", 1, 4,
+      new_tomtom_motif(a_motif, "test_3a",
 		5, 0, 0.25, 0.25, 0.25, 0.25);
-      new_tomtom_motif(b_motif, "test_3b", 1, 4,
+      new_tomtom_motif(b_motif, "test_3b",
 		100, 0, 0.25, 0.25, 0.25, 0.25);
     } else if (index == 3) {
-      new_tomtom_motif(a_motif, "test_4a", 1, 4,
+      new_tomtom_motif(a_motif, "test_4a",
 		100, 0, 0.329, 0.151, 0.507, 0.012);
-      new_tomtom_motif(b_motif, "test_4b", 1, 4,
+      new_tomtom_motif(b_motif, "test_4b",
 		23, 0, 0.250, 0.410, 0.170, 0.170);
     } else if (index == 4) {
-      new_tomtom_motif(a_motif, "test_5a", 1, 4,
+      new_tomtom_motif(a_motif, "test_5a",
 		100, 0, 0.002, 0.062, 0.002, 0.933);
-      new_tomtom_motif(b_motif, "test_5b", 1, 4,
+      new_tomtom_motif(b_motif, "test_5b",
 		100, 0, 0.329, 0.151, 0.507, 0.012);
     } else if (index == 5) {
-      new_tomtom_motif(a_motif, "test_6a", 1, 4,
+      new_tomtom_motif(a_motif, "test_6a",
 		23, 0, 0.250, 0.410, 0.170, 0.170);
-      new_tomtom_motif(b_motif, "test_6b", 1, 4,
+      new_tomtom_motif(b_motif, "test_6b",
 		50, 0, 0.613, 0.279, 0.083, 0.025);
     } else if (index == 6) {
-      new_tomtom_motif(a_motif, "test_7a", 1, 4,
+      new_tomtom_motif(a_motif, "test_7a",
 		23, 0, 0.050, 0.930, 0.010, 0.010);
-      new_tomtom_motif(b_motif, "test_7b", 1, 4,
+      new_tomtom_motif(b_motif, "test_7b",
 		23, 0, 0.250, 0.410, 0.170, 0.170);
     } else if (index == 7) {
-      new_tomtom_motif(a_motif, "test_8a", 1, 4,
+      new_tomtom_motif(a_motif, "test_8a",
 		50, 0, 0.613, 0.279, 0.083, 0.025);
-      new_tomtom_motif(b_motif, "test_8b", 1, 4,
+      new_tomtom_motif(b_motif, "test_8b",
 		100, 0, 0.002, 0.062, 0.002, 0.933);
     } else if (index == 8) {
-      new_tomtom_motif(a_motif, "test_9a", 1, 4,
+      new_tomtom_motif(a_motif, "test_9a",
 		50, 0, 0.005, 0.005, 0.985, 0.005);
-      new_tomtom_motif(b_motif, "test_9b", 1, 4,
+      new_tomtom_motif(b_motif, "test_9b",
 		100, 0, 0.993, 0.002, 0.002, 0.002);
     } else {
-      new_tomtom_motif(a_motif, "test_10a", 1, 4,
+      new_tomtom_motif(a_motif, "test_10a",
 		100, 0, 0.993, 0.002, 0.002, 0.002);
-      new_tomtom_motif(b_motif, "test_10b", 1, 4,
+      new_tomtom_motif(b_motif, "test_10b",
 		23, 0, 0.250, 0.410, 0.170, 0.170);
     }
 

@@ -19,6 +19,7 @@ typedef struct pssm PSSM_T;
 #define raw_to_scaled(x,w,scale,offset) (nint(((x) - ((w)*offset)) * (scale)))
 
 #define get_pssm_w(pssm) ((pssm)->w)
+#define get_pssm_alph(pssm) ((pssm)->alph)
 #define get_pssm_alphsize(pssm) ((pssm)->alphsize)
 #define get_pssm_scale(pssm) ((pssm)->scale)
 #define get_pssm_offset(pssm) ((pssm)->offset)
@@ -37,8 +38,9 @@ typedef struct pssm PSSM_T;
 //
 struct pssm {
   MATRIX_T *matrix;	// The PSSM score matrix.
+  ALPH_T alph;          // The alphabet of the pssm
+  int alphsize;         // The size of the alphabet after hashing
   int w;		// Width of PSSM.
-  int alphsize;		// Size of PSSM alphabet.
   BOOLEAN_T matrix_is_log;	// True if matrix is log likelihood ratio.
   BOOLEAN_T matrix_is_scaled;	// True if matrix is scaled.
   double scale;		// Scale factor for scores.
@@ -135,6 +137,7 @@ PSSM_T* build_motif_pssm(
 );
 
 PSSM_T* build_matrix_pssm(
+  ALPH_T alph,          // alphabet (IN)
   MATRIX_T* matrix,     // pssm matrix (IN)
   ARRAY_T* bg_freqs,    // background frequencies b_a (IN)
   int range             // range of scaled scores is [0..w*range] (IN)
@@ -157,8 +160,9 @@ void free_pssm_pair(
 );
 
 PSSM_T* allocate_pssm(
+  ALPH_T alph,
   int w, 
-  int alphsize,
+  int alphsize, // may be different from alph_size(alph, ALPH_SIZE) if PSSM is hashed
   int num_gc_bins
 );
 

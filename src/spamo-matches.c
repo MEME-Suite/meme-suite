@@ -11,8 +11,8 @@
  * First compares based on the motif database and second compares
  * based on the name of the motif.
  **************************************************************************/
-int secondary_key_compare(void *p1, void *p2) {
-  SECONDARY_KEY_T *k1, *k2;
+int secondary_key_compare(const void *p1, const void *p2) {
+  const SECONDARY_KEY_T *k1, *k2;
   k1 = (SECONDARY_KEY_T*)p1;
   k2 = (SECONDARY_KEY_T*)p2;
   if (k1->db_id == k2->db_id) {

@@ -1796,8 +1796,11 @@
       <div class="subsection">
         <a name="reference"/>
         <h5>Reference</h5>
-        Timothy L. Bailey and Michael Gribskov,<br />
-        "Combining evidence using p-values: application to sequence homology searches", Bioinformatics, 14(48-54), 1998.<br />
+        <span class="citation">
+          Timothy L. Bailey and Michael Gribskov,<br />
+          &quot;Combining evidence using p-values: application to sequence homology searches&quot;,<br />
+          <i>Bioinformatics</i>, 14(1):48-54, 1998.
+        </span>
       </div>
       <div class="subsection">
         <a name="command" />

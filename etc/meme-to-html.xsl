@@ -31,7 +31,7 @@
         <form 
           enctype="application/x-www-form-urlencoded"
           method = "post"
-          target = "_new"
+          target = "_blank"
           action = "{$site_url}/cgi-bin/meme_request.cgi"
         >
         <!-- Create the various sub-sections of the document -->
@@ -618,7 +618,7 @@
                 alt="PNG LOGOS require CONVERT from ImageMagick; see MEME installation guide" />
             </xsl:if>
           </div>
-          <div class="tabArea">
+          <div class="tabArea base">
             <a id="logo_tab_std_{position()}" href="javascript:clickLogoTab(false,{position()})" class="tab activeTab">Standard</a>
             <xsl:if test="/MEME/training_set/alphabet/@id='nucleotide'">
               <a id="logo_tab_rc_{position()}" href="javascript:clickLogoTab(true,{position()})" class="tab">Reverse Complement</a>
@@ -1028,11 +1028,12 @@
       <div class="subsection">
         <a name="reference"/>
         <h5>Reference</h5>
-        Timothy L. Bailey and Charles Elkan,
-        "Fitting a mixture model by expectation maximization to discover
-        motifs in biopolymers", Proceedings of the Second International
-        Conference on Intelligent Systems for Molecular Biology, pp. 28-36,
-        AAAI Press, Menlo Park, California, 1994.
+        <span class="citation">
+          Timothy L. Bailey and Charles Elkan,<br />
+          &quot;Fitting a mixture model by expectation maximization to discover motifs in biopolymers&quot;,<br />
+          <em>Proceedings of the Second International Conference on Intelligent Systems
+          for Molecular Biology</em>, pp. 28-36, AAAI Press, Menlo Park, California, 1994.
+        </span>
       </div>
       <a name="sequences" />
       <a href="javascript:showHidden('trainingseq')" id="trainingseq_activator">show training set...</a>

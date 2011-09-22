@@ -46,7 +46,7 @@ typedef struct mhmm_state {
    * as determined by MEME.  It is arbitrary. */
   int      i_motif;      // Which motif is this state in? (-1=spacer) 
   int      w_motif;	 // Motif width.
-  char     motif_id[MAX_MOTIF_ID_LENGTH + 1]; /* Motif ID.  If
+  char     motif_id[MAX_MOTIF_ID_LENGTH + 2]; /* Motif ID.  If
 				       signed, then sign determines strand. */
   int      i_position;   // What position in that motif is this state? 
   char     id_char;      // Character above this state when printing
@@ -77,6 +77,7 @@ struct mhmm {
   int            spacer_states; // Number of states per spacer. 
   int            alph_size;     // Number of symbols in the alphabet. 
   int            ambigs;        // Number of ambiguous symbols. 
+  ALPH_T         alph;          // The alphabet type
   char*          alphabet;      // The alphabet without ambigs.
   ARRAY_T*       background;    // Background probability distribution.
   char*          description;   // Descriptive text.
@@ -96,7 +97,8 @@ struct mhmm {
  * Dynamically allocate memory for one motif-based HMM.
  ************************************************************************/
 void allocate_mhmm
-  (int      num_states,
+  (ALPH_T   alph,
+   int      num_states,
    MHMM_T** an_mhmm);
 
 /************************************************************************
@@ -157,7 +159,8 @@ void compute_ins_and_outs
  *         emission distribution.
  *************************************************************************/
 char choose_consensus
-  (BOOLEAN_T      log_space, /* Choose based on log-odds probs. */
+  (ALPH_T         alph,
+   BOOLEAN_T      log_space, /* Choose based on log-odds probs. */
    MHMM_STATE_T * a_state);  /* State to be analyzed. */
 
 /*************************************************************************

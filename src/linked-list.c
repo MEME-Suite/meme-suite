@@ -205,6 +205,7 @@ void *linklst_pop(LINKLST_T *linklst) {
   LINK_T *link = linklst->first;
   LINK_T *new_first = link->after;
   if (new_first != NULL) new_first->before = NULL;
+  else linklst->last = NULL;
   linklst->first = new_first;
   linklst->size -= 1;
   void *item = link->item;

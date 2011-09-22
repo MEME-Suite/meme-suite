@@ -18,7 +18,7 @@
 #include "fasta-io.h"
 #include "hash_alph.h"
 #include "io.h"
-#include "meme-io.h"
+#include "motif-in.h"
 #include "projrel.h"
 #include "pssm.h"
 #include "prior-reader-from-psp.h"
@@ -399,8 +399,7 @@ static inline BOOLEAN_T score_motif_site(
 
   ARRAY_T* pv_lookup = pssm->pv;
   MATRIX_T* pssm_matrix = pssm->matrix;
-  char* alphabet = get_alphabet(TRUE);
-  int alph_size = get_alph_size(ALPH_SIZE);
+  int asize = alph_size(options->alphabet, ALPH_SIZE);
   BOOLEAN_T scorable_site = TRUE;
   double scaled_log_odds = 0.0;
 
@@ -409,15 +408,15 @@ static inline BOOLEAN_T score_motif_site(
   for (motif_position = 0; motif_position < pssm->w; motif_position++) {
 
     char c = seq[motif_position];
-    int alph_index = alphabet_index(c, alphabet);
+    int aindex = alph_index(options->alphabet, c);
 
     // Check for gaps and ambiguity codes at this site
-    if(c == '-' || c == '.' || alph_index >= alph_size) {
+    if(aindex == -1 || aindex >= asize) {
         scorable_site = FALSE;
         break;
     }
 
-    scaled_log_odds += get_matrix_cell(motif_position, alph_index, pssm_matrix);
+    scaled_log_odds += get_matrix_cell(motif_position, aindex, pssm_matrix);
   }
 
   if (scorable_site == TRUE) {
@@ -500,7 +499,7 @@ static long fimo_score_sequence(
     ++num_positions;
     char *raw_seq = get_sequence_from_data_block(seq_block);
     int start = get_start_pos_for_data_block(seq_block);
-    int stop = start + motif->length - 1;
+    int stop = start + get_motif_length(motif) - 1;
 
 
     // Get corresponding prior.
@@ -544,7 +543,7 @@ static long fimo_score_sequence(
       else {
         if (options->text_only == TRUE) {
             print_site_as_text(
-              get_bare_motif_id(motif),
+              get_motif_id(motif),
               seq_name, 
               raw_seq,
               start,
@@ -599,10 +598,10 @@ static long fimo_score_sequence(
           if (invcomp_seq == NULL) {
             die("Unable to allocate memory for RC sequence string while printing\n");
           }
-          invcomp_dna(invcomp_seq, motif->length);
+          invcomp_dna(invcomp_seq, get_motif_length(motif));
           if (options->text_only) {
               print_site_as_text(
-                get_bare_motif_id(rev_motif),
+                get_motif_id(rev_motif),
                 seq_name,
                 invcomp_seq,
                 start,
@@ -814,13 +813,13 @@ static void print_fimo_xml_file(
   int num_motifs = arraylst_size(motifs);
   for (i = 0; i < num_motifs; i++) {
     MOTIF_T *motif = arraylst_get(i, motifs);
-    char *bare_motif_id = get_bare_motif_id(motif);
+    char *bare_motif_id = get_motif_id(motif);
     char *best_possible_match = get_best_possible_match(motif);
     fprintf(
       out,
       "<motif name=\"\%s\" width=\"%d\" best-possible-match=\"%s\"/>\n",
       bare_motif_id,
-      motif->length,
+      get_motif_length(motif),
       best_possible_match
     );
     myfree(best_possible_match);
@@ -830,12 +829,12 @@ static void print_fimo_xml_file(
     "<background source=\"%s\">\n",
     options->bg_filename ? options->bg_filename : "non-redundant database"
   );
-  int alph_size = get_alph_size(ALPH_SIZE);
-  for (i = 0; i < alph_size; i++) {
+  int asize = alph_size(options->alphabet, ALPH_SIZE);
+  for (i = 0; i < asize; i++) {
     fprintf(
       out,
       "<value letter=\"%c\">%1.3f</value>\n",
-      get_alph_char(i),
+      alph_char(options->alphabet, i),
       get_array_item(i, bgfreq)
     );
   }
@@ -948,27 +947,27 @@ int main(int argc, char *argv[]) {
   /**********************************************
    * Read the motifs.
    **********************************************/
-  BOOLEAN_T has_reverse_strand;
-  ARRAY_T* bg_freqs = NULL;
   FILE *cisml_file = NULL;
+  ARRAY_T *bg_freqs;
+  ARRAYLST_T *motifs;
+  MREAD_T *mread;
 
-  ARRAYLST_T *motifs = arraylst_create();
-  read_meme_file2(
-    options.meme_filename,
-    options.bg_filename,
-    options.pseudocount,
-    REQUIRE_PSPM,  //need PSPMs
-    motifs,
-    NULL, //motif occurrences, not used
-    &has_reverse_strand,
-    &bg_freqs
-  );
+  mread = mread_create(options.meme_filename, OPEN_MFILE);
+  mread_set_bg_source(mread, options.bg_filename);
+  mread_set_pseudocount(mread, options.pseudocount);
+
+  motifs = mread_load(mread, NULL);
+  options.alphabet = mread_get_alphabet(mread);
+  bg_freqs = mread_get_background(mread);
 
   // Doesn't include rev comp motifs
   int num_motif_names = arraylst_size(motifs);
+  if (num_motif_names == 0) {
+    die("No motifs could be read.\n");
+  }
 
   DATA_BLOCK_READER_T *fasta_reader 
-    = new_seq_reader_from_fasta(options.seq_filename);
+    = new_seq_reader_from_fasta(options.alphabet, options.seq_filename);
 
   DATA_BLOCK_READER_T *psp_reader = NULL;
   if (options.psp_filename != NULL) {
@@ -981,13 +980,8 @@ int main(int argc, char *argv[]) {
   }
 
   // If motifs use protein alphabet we will not scan both strands
-  ALPH_T alphabet_type = which_alphabet();
-  if (alphabet_type == PROTEIN_ALPH) {
-    options.alphabet = PROTEIN_ALPH;
+  if (options.alphabet == PROTEIN_ALPH) {
     options.scan_both_strands = FALSE;
-  }
-  else {
-    options.alphabet = DNA_ALPH;
   }
 
   if (options.scan_both_strands == TRUE) {
@@ -995,12 +989,12 @@ int main(int argc, char *argv[]) {
     setup_hash_alph(DNAB);
     setalph(0);
     // Correct background by averaging on freq. for both strands.
-    average_freq_with_complement(bg_freqs);
-    int alph_size = get_alph_size(ALPH_SIZE);
-    normalize_subarray(0, alph_size, 0.0, bg_freqs);
-    fill_in_ambiguous_chars(FALSE, bg_freqs);
+    average_freq_with_complement(DNA_ALPH, bg_freqs);
+    int asize = alph_size(options.alphabet, ALPH_SIZE);
+    normalize_subarray(0, asize, 0.0, bg_freqs);
+    calc_ambigs(options.alphabet, FALSE, bg_freqs);
     // Make reverse complement motifs.
-    add_reverse_complements2(motifs);
+    add_reverse_complements(motifs);
   }
 
   // Print the text-only header line.
@@ -1061,8 +1055,8 @@ int main(int argc, char *argv[]) {
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
 
     MOTIF_T* motif = (MOTIF_T *) arraylst_get(motif_index, motifs);
-    char* motif_id = get_motif_id(motif);
-    char* bare_motif_id = get_bare_motif_id(motif);
+    char* motif_id = get_motif_st_id(motif);
+    char* bare_motif_id = get_motif_id(motif);
 
     if ((get_num_strings(options.selected_motifs) == 0)
       || (have_string(bare_motif_id, options.selected_motifs) == TRUE)) {
@@ -1072,7 +1066,7 @@ int main(int argc, char *argv[]) {
           stderr,
           "Using motif %s of width %d.\n",
           motif_id,
-          motif->length
+          get_motif_length(motif)
         );
       }
 
@@ -1108,7 +1102,7 @@ int main(int argc, char *argv[]) {
       if (options.scan_both_strands) {
         ++motif_index;
         rev_motif = (MOTIF_T *) arraylst_get(motif_index, motifs);
-        motif_id = get_motif_id(rev_motif);
+        motif_id = get_motif_st_id(rev_motif);
         // FIXME: the non-averaged freqs should be used for p-values
         rev_pssm 
           = build_motif_pssm(
@@ -1126,12 +1120,12 @@ int main(int argc, char *argv[]) {
             stderr,
             "Using motif %s of width %d.\n",
             motif_id,
-            motif->length
+            get_motif_length(motif)
           );
         }
       }
 
-      char strand = (which_alphabet() == PROTEIN_ALPH ? '.' : '+');
+      char strand = (options.alphabet == PROTEIN_ALPH ? '.' : '+');
 
       // Create cisml pattern for this motif.
       PATTERN_T* pattern = NULL;

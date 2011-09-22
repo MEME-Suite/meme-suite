@@ -7,22 +7,18 @@ use lib qw(@PERLLIBDIR@);
 
 use CGI;
 use CGI::Carp qw(fatalsToBrowser);
-use Cwd qw(getcwd abs_path);
 use Fcntl;
 use File::Basename qw(fileparse);
-use File::Copy qw(cp);
-use File::Temp qw(tempdir);
 use HTML::Template;
-use List::Util qw(sum);
 
 use CatList qw(open_entries_iterator load_entry DB_ROOT DB_NAME);
 use MotifUtils qw(seq_to_intern matrix_to_intern intern_to_iupac intern_to_meme motif_id motif_width);
-use MemeWebUtils qw(getnum valid_meme_version add_status_msg update_status loggable_date);
+use MemeWebUtils qw(getnum get_safe_name get_safe_file_name loggable_date);
 use OpalServices;
 use OpalTypes;
 
 
-$CGI::POST_MAX = 1024 * 50000; # 50Mb upload limit
+$CGI::POST_MAX = 1024 * 20000; # 20Mb upload limit
 
 #defaults
 my $SAFE_NAME_CHARACTERS = 'a-zA-Z0-9:_\.-';
@@ -50,16 +46,11 @@ sub process_request {
   if (not defined $search) {
     display_form($q, $utils);
   } else {
-    #debug
-    my ($v_msg, $address, $sequences_name, $sequences_fasta, $primary_name, $primary_motif, 
-      $secondary_name, $secondary_databases, $uploaded_name, $uploaded_database, $margin) 
-        = check_params($q, $utils);
+    my $data = check_params($q, $utils);
     if ($utils->has_errors()) {
       $utils->print_tailers();
     } else {
-      submit_to_opal($q, $utils, $v_msg, $address, $sequences_name, $sequences_fasta, 
-        $primary_name, $primary_motif, $secondary_name, 
-        $secondary_databases, $uploaded_name, $uploaded_database, $margin);
+      submit_to_opal($q, $utils, $data);
     }
   }
 }
@@ -92,6 +83,17 @@ sub display_form {
   }
   $template->param(dbs => \@dbs_param);
   
+  if ($q->param('inline_motifs')) {
+    my $data = $q->param('inline_motifs');
+    my $name = $q->param('inline_name');
+    my $selected = $q->param('inline_selected');
+    my (undef, undef, $count, undef) =
+    $utils->check_meme_motifs($data, NAME => 'inline motifs', ALPHA => 'DNA');
+    $template->param(inline_name => $name);
+    $template->param(inline_motifs => $data);
+    $template->param(inline_count => $count);
+  }
+
   if ($utils->has_errors()) {
     #finish off the errors
     $utils->print_tailers();
@@ -108,83 +110,70 @@ sub display_form {
 # Reads and checks the parameters in preperation for calling spamo
 #
 sub check_params {
-  my $q = shift;
-  die("Expected CGI object") unless ref($q) eq 'CGI';
-  my $utils = shift;
-  die("Expected MemeWebUtils object") unless ref($utils) eq 'MemeWebUtils';
+  my ($q, $utils) = @_;
+  my %d = ();
+  # get the input sequences
+  my $seqsfh = $q->upload('sequences');
+  my $pasted = bool_field($q, 'use_pasted');
+  ($d{SEQ_DATA}, undef, $d{SEQ_COUNT}, $d{SEQ_MIN}, $d{SEQ_MAX}, $d{SEQ_AVG}, 
+    $d{SEQ_TOTAL}) = 
+  $utils->get_sequence_data($q->param('pasted_sequences'), $seqsfh, PASTE => $pasted);
+  # get the input sequences name
+  $d{SEQ_FILE} = ($pasted 
+    ? 'sequences' 
+    : get_safe_file_name($q->param('sequences'), 'sequences', 2));
+  # get the primary motif
+  my $motfh = $q->upload('primary_motif');
+  my $use_inline = bool_field($q, 'use_inline');
+  $d{PRI_DATA} =
+  $utils->upload_motif_file($motfh, $q->param('inline_motifs'), $use_inline);
+  $utils->check_meme_motifs($d{PRI_DATA}, NAME => 'primary motif', ALPHA => 'DNA');
+  # get the primary motif name
+  $d{PRI_FILE} = ($use_inline 
+    ? get_safe_name($q->param('inline_name'), 'primary_motif.meme', 2) 
+    : get_safe_file_name($q->param('primary_motif'), 'primary_motif.meme', 2));
+  # get the secondary motifs
+  ($d{SEC_DB}, $d{SEC_PATTERN}, $d{SEC_FILE}, $d{SEC_DATA}, $d{SEC_COUNT}, $d{SEC_COLS}) = 
+  param_secondaries($q, $utils);
+  # get the dump seqs option
+  $d{DUMP_SEQS} = bool_field($q, 'dumpseqs');
+  # get the email address
+  my $email = $q->param('email');
+  $email = '' unless defined $email;
+  my $email_confirm = $q->param('email_confirm');
+  $email_confirm = '' unless defined $email_confirm;
+  if ($email ne $email_confirm) {
+    $utils->whine("Your email address does not match the confirmation email address.");
+  } else {
+    $utils->check_address($email, $HELP_EMAIL);
+  }
+  $d{EMAIL} = $email;
   
-  #get the template for the verification message
-  my $v_msg = HTML::Template->new(filename => 'spamo_verify.tmpl');
-  # get the address
-  my $address = $q->param('email');
-  $utils->whine("An email address must be specified.") unless $address;
-  my $address_confirm = $q->param('email_confirm');
-  $utils->whine("An email confirmation address must be specified.") unless $address_confirm;
-  if ($address && $address_confirm && $address ne $address_confirm) {
-    $utils->whine("The email address does not match the confirmation address");
-  }
-  # get the sequence file
-  my ($sequences_name, $sequences_fasta) = param_file($q, $utils, 'sequences', 'sequences.fasta'); 
-  # get the primary motif file
-  my ($primary_name, $primary_motif) = param_file($q, $utils, 'primary_motif', 'primary_motif.meme');
-  # get the secondary motif file
-  my ($secondary_name, $secondary_databases, $uploaded_name, $uploaded_database) = param_secondaries($q, $utils);
-  # get the margin
-
-  #my $margin = $q->param('margin');
-  #if ($margin < 0) {
-  #  $margin = 0;
-  #  $utils->whine("Margin must be positive.");
-  #}
-  my $margin = 150;
-
-  return ($v_msg->output(), $address, $sequences_name, $sequences_fasta, $primary_name, $primary_motif, 
-    $secondary_name, $secondary_databases, $uploaded_name, $uploaded_database, $margin);
+  return \%d;
 }
 
-sub safe_name {
-  my $name = shift;
-  $name =~ tr/ /_/;
-  $name =~ s/[^$SAFE_NAME_CHARACTERS]//g;
-  #remove leading dashes
-  $name =~ s/^-+//g;
-  #this is primarily for satisfying taint mode
-  if ($name =~ /^([$SAFE_NAME_CHARACTERS]+)$/) { 
-    $name = $1;
-  } else { #should never be executed
-    die("Name contains invalid characters");
-  }
-  return $name;
-}
-
-sub param_filename {
-  my ($q, $param_name) = @_;
-  die("Expected CGI object") unless ref($q) eq 'CGI';
-
-  my $upload_path = $q->param($param_name);
-  my ($filename, $path) = fileparse($upload_path);
-  return safe_name($filename);
-}
-
-sub param_file {
-  my ($q, $utils, $param_name, $substitute_file_name) = @_;
-  my ($data, $name) = ('', '');
-
-  my $file = $q->upload($param_name);
-  $data = do { local $/;  <$file> };
-  close($file);
-  $name = param_filename($q, $param_name);
-  $name = $substitute_file_name unless length($name) > 0;
-  return ($name, $data);
+sub bool_field {
+  my ($q, $name) = @_;
+  my $data = $q->param($name);
+  return 0 if (not defined $data);
+  return $data eq '1';
 }
 
 sub param_secondaries {
   my ($q, $utils) = @_;
-  my ($secondary_name, $secondary_databases, $uploaded_name, $uploaded_database) = ('','','','');
+  my ($secondary_name, $secondary_databases, $uploaded_name, $uploaded_database,
+    $uploaded_count, $uploaded_cols) = ('','','','', 0, 0);
   my $db = $q->param('secondary_db');
   die("Need secondary_db param.") unless defined $db;
   if ($db eq 'upload') {
-    ($uploaded_name, $uploaded_database) = param_file($q, $utils, 'secondary_file', 'uploaded_secondaries.meme');
+    my $file = $q->upload('secondary_file');
+    $uploaded_database = do { local $/;  <$file> };
+    close($file);
+    $uploaded_name = get_safe_filename($q->param('secondary_file'), 
+      'uploaded_secondaries.meme', 0);
+    (undef, undef, $uploaded_count, $uploaded_cols) =
+    $utils->check_meme_motifs($uploaded_database, 
+      NAME => 'secondary motifs', ALPHA => 'DNA');
   } else {
     my $index = getnum($db);
     if (defined $index) {
@@ -195,7 +184,34 @@ sub param_secondaries {
       $utils->whine("You must select a database to search.");
     }
   }
-  return ($secondary_name, $secondary_databases, $uploaded_name, $uploaded_database);
+  return ($secondary_name, $secondary_databases, $uploaded_name, 
+    $uploaded_database, $uploaded_count, $uploaded_cols);
+}
+
+sub make_verification {
+  my ($data) = @_;
+
+  #open the template
+  my $template = HTML::Template->new(filename => 'spamo_verify.tmpl');
+
+  #fill in parameters
+  $template->param(seq_file => $data->{SEQ_FILE});
+  $template->param(seq_count => $data->{SEQ_COUNT});
+  $template->param(seq_min => $data->{SEQ_MIN});
+  $template->param(seq_max => $data->{SEQ_MAX});
+  $template->param(seq_avg => $data->{SEQ_AVG});
+  $template->param(seq_total => $data->{SEQ_TOTAL});
+  $template->param(pri_file => $data->{PRI_FILE});
+  if ($data->{SEC_FILE}) {
+    $template->param(sec_file => $data->{SEC_FILE});
+    $template->param(sec_count => $data->{SEC_COUNT});
+    $template->param(sec_columns => $data->{SEC_COLS});
+  } else {
+    $template->param(sec_db => $data->{SEC_DB});
+  }
+  $template->param(dumpseqs => $data->{DUMP_SEQS});
+
+  return $template->output;
 }
 
 #
@@ -204,27 +220,31 @@ sub param_secondaries {
 # Submits the job to a queue which will probably run on a cluster.
 #
 sub submit_to_opal {
-  my ($q, $utils, $v_message, $address, $sequences_name, $sequences_fasta, $primary_name, 
-        $primary_motif, $secondary_name, $secondary_databases, 
-        $uploaded_name, $uploaded_database, $margin) = @_;
+  my ($q, $utils, $data) = @_;
 
   # get a handle to the webservice
   my $service = OpalServices->new(service_url => $SPAMO_SERVICE_URL);
 
   # create OPAL requst
   my $req = JobInputType->new();
-  $req->setArgs(($margin ? "--margin $margin " : "").($uploaded_name ? "--uploaded $uploaded_name " : "")."$sequences_name $primary_name $secondary_databases");
+  my $margin = undef;
+  $req->setArgs(
+    ($data->{MARGIN} ? '--margin ' . $data->{MARGIN} . ' ' : '').
+    ($data->{DUMP_SEQS} ? '--dumpseqs ' : '').
+    ($data->{SEC_FILE} ? '--uploaded ' . $data->{SEC_FILE}. ' ' : '').
+    $data->{SEQ_FILE} . ' ' . $data->{PRI_FILE} . ' ' . $data->{SEC_PATTERN}
+  );
 
   # create list of OPAL file objects
   my @infilelist = ();
   # 1) Sequences file
-  push(@infilelist, InputFileType->new($sequences_name, $sequences_fasta));
+  push(@infilelist, InputFileType->new($data->{SEQ_FILE}, $data->{SEQ_DATA}));
   # 2) primary motif file
-  push(@infilelist, InputFileType->new($primary_name, $primary_motif));
+  push(@infilelist, InputFileType->new($data->{PRI_FILE}, $data->{PRI_DATA}));
   # 2.5) Uploaded database
-  push(@infilelist, InputFileType->new($uploaded_name, $uploaded_database)) if $uploaded_name;
+  push(@infilelist, InputFileType->new($data->{SEC_FILE}, $data->{SEC_DATA})) if $data->{SEC_FILE};
   # 3) Email address file (for logging purposes only)
-  push(@infilelist, InputFileType->new("address_file", $address));
+  push(@infilelist, InputFileType->new("address_file", $data->{EMAIL}));
   # 4) Submit time file (for logging purposes only)
   push(@infilelist, InputFileType->new("submit_time_file", loggable_date()));
   # Add file objects to request
@@ -237,6 +257,8 @@ sub submit_to_opal {
   my $result = $service->launchJob($req);
 
   # Give user the verification form and email message
-  $utils->verify_opal_job($result, $address, $HELP_EMAIL, $v_message);
+  my $verify = &make_verification($data);
+
+  $utils->verify_opal_job($result, $data->{EMAIL}, $HELP_EMAIL, $verify);
   $utils->print_tailers();
 }

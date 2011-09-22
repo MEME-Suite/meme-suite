@@ -234,7 +234,7 @@ sub check_params {
 
   # check motifs and get the alphabet
   ($motifs_found, $motif_alphabet, $nmotifs, $total_cols) = 
-    $utils->check_meme_motifs("meme-io", $motif_data) if ($motif_data);
+    $utils->check_meme_motifs($motif_data) if ($motif_data);
 
   # uploads are not a possibility on gomo due to the complexity of setting up a promoter to gene map
   # this used to be a get_params global but it was disabled and seemed to be working without a declaration

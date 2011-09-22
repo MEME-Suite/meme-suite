@@ -444,6 +444,26 @@
     If the directory already exists, the contents will be overwritten.
   </xsl:template>
 
+  <xsl:template match="command-option[@name='desc']">
+    <code>--desc <i>&lt;description&gt;</i></code>
+    - Specifies a description to be stored in the output.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='dfile']">
+    <code>--dfile <i>&lt;description file&gt;</i></code>
+    - Specifies a file containing a description to be stored in the output.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='png']">
+    <code>--png</code>
+    - Output images in PNG format.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='eps']">
+    <code>--eps</code>
+    - Output images in EPS format.
+  </xsl:template>
+
   <xsl:template match="command-option[@name='order']">
     <code>--order <i>&lt;string&gt;</i></code>
     - The given string specifies the order and spacing of the motifs within the

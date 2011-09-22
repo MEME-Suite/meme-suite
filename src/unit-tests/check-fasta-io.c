@@ -23,12 +23,12 @@ START_TEST(test_read_one_fasta) {
   FILE *fasta_file = NULL;
   SEQ_T *seq = NULL;
   int max_seq = 2000;
+  ALPH_T alph = DNA_ALPH;
 
-  set_alphabet(2, "ACGT");
   fasta_file = fopen(fasta_filename, "r");
   fail_if(fasta_file == NULL);
   // Read first sequence, valid name and description
-  result = read_one_fasta(fasta_file, max_seq, &seq);
+  result = read_one_fasta(alph, fasta_file, max_seq, &seq);
   fail_if(result != TRUE);
   char *name = get_seq_name(seq);
   char *description = get_seq_description(seq);
@@ -37,7 +37,7 @@ START_TEST(test_read_one_fasta) {
   free_seq(seq);
   seq = NULL;
   // Read second sequence - valid name and description, long description
-  result = read_one_fasta(fasta_file, max_seq, &seq);
+  result = read_one_fasta(alph, fasta_file, max_seq, &seq);
   fail_if(result != TRUE);
   name = get_seq_name(seq);
   description = get_seq_description(seq);
@@ -46,7 +46,7 @@ START_TEST(test_read_one_fasta) {
   free_seq(seq);
   seq = NULL;
   // Read third sequence - no description
-  result = read_one_fasta(fasta_file, max_seq, &seq);
+  result = read_one_fasta(alph, fasta_file, max_seq, &seq);
   fail_if(result != TRUE);
   name = get_seq_name(seq);
   description = get_seq_description(seq);

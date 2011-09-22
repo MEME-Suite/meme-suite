@@ -13,6 +13,7 @@
 
 #include "binary-search.h"
 #include "cisml-sax.h"
+#include "sax-parser-utils.h"
 #include "utils.h"
 
 /*debugging macros {{{*/
@@ -82,15 +83,7 @@ char const * const state_names[] = {
 // and provides storage for callbacks
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-typedef struct CHARBUF CHARBUF_T;
 typedef struct CISML_PARSER CISML_PARSER_T;
-
-struct CHARBUF {
-  int (*accept) (char);
-  char *buffer;
-  int pos;
-  int size;
-};
 
 struct CISML_PARSER {
   CISML_CALLBACKS_T *callbacks;
@@ -101,144 +94,22 @@ struct CISML_PARSER {
   CHARBUF_T characters;
 };
 
-
-/*}}}*/
-
-/* parsing helper functions {{{*/
-
-typedef struct multi MULTI_T;
-struct multi {
-  int count;
-  char **options;
-  int *outputs;
-  int *target;
-};
-
-int compare_pstrings(const void *v1, const void *v2) {
-  char *str1, *str2;
-  str1 = *((char**)v1);
-  str2 = *((char**)v2);
-  return strcmp(str1, str2);
-}
-
-int ld_str(char *value, void *data) {
-  *((char**)data) = value;
-  return 0;
-}
-
-int ld_char(char *value, void *data) {
-  int i;
-  char c;
-  for (i = 0; value[i] != '\0'; ++i) {
-    if (!isspace(value[i])) break;
-  }
-  //check that we found something
-  if (value[i] == '\0') {
-    return -1;
-  }
-  c = value[i];
-  //check that it was the only thing to be found
-  for (++i; value[i] != '\0'; ++i) {
-    if (!isspace(value[i])) return -2;
-  }
-  //set the value
-  *((char*)data) = c;
-  return 0;
-}
-
-int ld_int(char *value, void *data) {
-  long parsed_value;
-  char *end_ptr;
-  errno = 0;
-  parsed_value = strtol(value, &end_ptr, 10);
-  if (end_ptr == value) return -1;
-  if (errno) return errno;
-  if (parsed_value > INT_MAX || parsed_value < INT_MIN) return ERANGE;
-  *((int*)data) = (int)parsed_value;
-  return 0;
-}
-
-int ld_long(char *value, void *data) {
-  long parsed_value;
-  char *end_ptr;
-  errno = 0;
-  parsed_value = strtol(value, &end_ptr, 10);
-  if (end_ptr == value) return -1;
-  if (errno) return errno;
-  *((long*)data) = parsed_value;
-  return 0;
-}
-
-int ld_double(char *value, void *data) {
-  double parsed_value;
-  char *end_ptr;
-  errno = 0;
-  parsed_value = strtod(value, &end_ptr);
-  if (end_ptr == value) return -1;
-  if (errno) return errno;
-  *((double*)data) = parsed_value;
-  return 0;
-}
-
-int ld_pvalue(char *value, void *data) {
-  double parsed_value;
-  char *end_ptr;
-  errno = 0;
-  parsed_value = strtod(value, &end_ptr);
-  if (end_ptr == value) return -1;
-  if (errno) return errno;
-  if (parsed_value < 0 || parsed_value > 1) return -1;
-  *((double*)data) = parsed_value;
-  return 0;
-}
-
-int ld_multi(char *value, void *data) {
-  int found;
-  MULTI_T *attr;
-  attr = (MULTI_T*)data;
-  found = binary_search(&value, attr->options, attr->count, sizeof(char*), compare_pstrings);
-  if (found >= 0) {
-    *(attr->target) = attr->outputs[found];
-    return 0;
-  } else {
-    return -1;
+/*****************************************************************************
+ * Report an attribute parse error to the user.
+ ****************************************************************************/
+void cisml_attr_parse_error(void *state, int errcode, char *tag, char *attr, char *value) {
+  CISML_PARSER_T *ps = (CISML_PARSER_T*)state;
+  ps->state = PS_ERROR;
+  if (errcode == PARSE_ATTR_DUPLICATE) {
+    DEBUG_FMT(HIGH_VERBOSE, "CISML parser error: Duplicate attribute %s::%s.\n", tag, attr);
+  } else if (errcode == PARSE_ATTR_BAD_VALUE) {
+    DEBUG_FMT(HIGH_VERBOSE, "CISML parser error: Bad value \"%s\" for attribute %s::%s.\n", value, tag, attr);
+  } else if (errcode == PARSE_ATTR_MISSING) {
+    DEBUG_FMT(HIGH_VERBOSE, "CISML parser error: Missing required attribute %s::%s.\n", tag, attr);
   }
 }
 
-void parse_attributes(CISML_PARSER_T *ps, char *tag, const xmlChar **attrs, 
-    int count, char **names, int (**parsers)(char*, void*), void **parser_data, 
-    BOOLEAN_T *required, BOOLEAN_T *done) {
-  int i, found;
-  BOOLEAN_T done_data[count];
-  if (done == NULL) done = done_data;
-  for (i = 0; i < count; ++i) done[i] = FALSE;
-  for (i = 0; attrs[i] != NULL; i += 2) {
-    found = binary_search(attrs+i, names, count, sizeof(char*), compare_pstrings);
-    if (found >= 0) {
-      int (*parser)(char*, void*);
-      void* data;
-      if (done[found]) {
-        ps->state = PS_ERROR;
-        DEBUG_FMT(HIGH_VERBOSE, "CISML parser error: Duplicate attribute %s::%s.\n", tag, names[found]);
-        continue;
-      }
-      done[found] = TRUE;
-      parser = parsers[found];
-      data = parser_data[found];
-      if (parser((char*)attrs[i+1], data)) {
-        ps->state = PS_ERROR;
-        DEBUG_FMT(HIGH_VERBOSE, "CISML parser error: Bad value \"%s\" for attribute %s::%s.\n", (char*)attrs[i+1], tag, names[found]);
-        continue;
-      }
-    }
-  }
-  for (i = 0; i < count; ++i) {
-    if (required[i] && !done[i]) {
-      ps->state = PS_ERROR;
-      DEBUG_FMT(HIGH_VERBOSE, "CISML parser error: Missing required attribute %s::%s.\n", tag, names[i]);
-    }
-  }
-}
+
 /*}}}*/
 
 void start_ele_cis_element_search(CISML_PARSER_T *ps, const xmlChar **attrs) {
@@ -333,7 +204,7 @@ void start_ele_sequence_filtering(CISML_PARSER_T *ps, const xmlChar **attrs) {
   void *data[2] = {&filter_multi, &program};
   BOOLEAN_T required[2] = {TRUE, FALSE};
 
-  parse_attributes(ps, "sequence-filtering", attrs, 2, names, parsers, data, required, NULL);
+  parse_attributes(cisml_attr_parse_error, ps, "sequence-filtering", attrs, 2, names, parsers, data, required, NULL);
 
   if (ps->callbacks->handle_sequence_filtering) {
     ps->callbacks->handle_sequence_filtering(ps->invoker_state, is_filtered, program);
@@ -362,7 +233,7 @@ void start_ele_multi_pattern_scan(CISML_PARSER_T *ps, const xmlChar **attrs) {
   BOOLEAN_T required[2] = {FALSE, FALSE};
   BOOLEAN_T done[2] = {FALSE, FALSE};
 
-  parse_attributes(ps, "multi-pattern-scan", attrs, 2, names, parsers, data, required, done);
+  parse_attributes(cisml_attr_parse_error, ps, "multi-pattern-scan", attrs, 2, names, parsers, data, required, done);
 
   if (ps->callbacks->start_multi_pattern_scan) {
     ps->callbacks->start_multi_pattern_scan(ps->invoker_state, (done[0] ? &pvalue : NULL), (done[1] ? &score : NULL));
@@ -389,7 +260,7 @@ void start_ele_pattern(CISML_PARSER_T *ps, const xmlChar **attrs) {
   BOOLEAN_T required[6] = {TRUE, FALSE, FALSE, TRUE, FALSE, FALSE};
   BOOLEAN_T done[6] = {FALSE, FALSE, FALSE, FALSE, FALSE, FALSE};
 
-  parse_attributes(ps, "pattern", attrs, 6, names, parsers, data, required, done);
+  parse_attributes(cisml_attr_parse_error, ps, "pattern", attrs, 6, names, parsers, data, required, done);
 
   if (ps->callbacks->start_pattern) {
     ps->callbacks->start_pattern(ps->invoker_state, accession, name, db, lsId, 
@@ -412,7 +283,7 @@ void start_ele_scanned_sequence(CISML_PARSER_T *ps, const xmlChar **attrs) {
   BOOLEAN_T required[7] = {TRUE, FALSE, FALSE, FALSE, TRUE, FALSE, FALSE};
   BOOLEAN_T done[7] = {FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE};
 
-  parse_attributes(ps, "scanned-sequence", attrs, 7, names, parsers, data, required, done);
+  parse_attributes(cisml_attr_parse_error, ps, "scanned-sequence", attrs, 7, names, parsers, data, required, done);
 
   if (ps->callbacks->start_scanned_sequence) {
     ps->callbacks->start_scanned_sequence(ps->invoker_state, accession, name, db, lsId, 
@@ -433,7 +304,7 @@ void start_ele_matched_element(CISML_PARSER_T *ps, const xmlChar **attrs) {
   BOOLEAN_T required[5] = {FALSE, FALSE, FALSE, TRUE, TRUE};
   BOOLEAN_T done[5] = {FALSE, FALSE, FALSE, FALSE, FALSE};
 
-  parse_attributes(ps, "matched-element", attrs, 5, names, parsers, data, required, done);
+  parse_attributes(cisml_attr_parse_error, ps, "matched-element", attrs, 5, names, parsers, data, required, done);
 
   if (ps->callbacks->start_matched_element) {
     ps->callbacks->start_matched_element(ps->invoker_state, start, stop, (done[2] ? &score : NULL), (done[1] ? &pvalue : NULL), clusterId);
@@ -477,7 +348,7 @@ void end_ele_cis_element_search(CISML_PARSER_T *ps) {
 }
 
 /*handle_start_doc {{{*/
-void handle_start_doc(void *ctx) {
+void handle_cisml_start_doc(void *ctx) {
   CISML_PARSER_T *ps = (CISML_PARSER_T*)ctx;
   DEBUG_MSG(DUMP_VERBOSE, "CISML parser - start of CISML document\n");
   if (ps->callbacks->start_cisml) {
@@ -487,7 +358,7 @@ void handle_start_doc(void *ctx) {
 /*}}}*/
 
 /*handle_end_doc {{{*/
-void handle_end_doc(void *ctx) {
+void handle_cisml_end_doc(void *ctx) {
   CISML_PARSER_T *ps = (CISML_PARSER_T*)ctx;
   DEBUG_MSG(DUMP_VERBOSE, "CISML parser - end of CISML document\n");
   if (ps->callbacks->end_cisml) {
@@ -497,15 +368,8 @@ void handle_end_doc(void *ctx) {
 /*}}}*/
 
 /*handle_characters {{{*/
-int accept_all(char ch) {
-  return 1;
-}
 
-int accept_not_isspace(char ch) {
-  return !isspace(ch);
-}
-
-void handle_characters(void *ctx, const xmlChar *ch, int len) {
+void handle_cisml_characters(void *ctx, const xmlChar *ch, int len) {
   CISML_PARSER_T *ps = (CISML_PARSER_T*)ctx;
   if (ps->state == PS_ERROR) return;
   if (ps->udepth) {//we don't know where we are!
@@ -513,32 +377,7 @@ void handle_characters(void *ctx, const xmlChar *ch, int len) {
       ps->callbacks->characters_unknown(ps->invoker_state, ch, len);
     }
   } else {
-    CHARBUF_T *buf = &(ps->characters);
-    int (*accept) (char) = ps->characters.accept;
-    int i, start, end, accepted;
-    if (accept) {
-      i = 0;
-      while (i < len) {
-        //find how many to skip
-        for (; i < len; ++i) if (accept((char)ch[i])) break;
-        if (i >= len) return; //nothing left
-        start = i;
-        //find how many to accept
-        for (++i; i < len; ++i) if (!(accept((char)ch[i]))) break;
-        end = i;
-        accepted = end - start;
-        //increase buffer size if needed
-        if ((buf->pos + accepted) >= buf->size) {
-          buf->size = buf->pos + accepted + 1;
-          buf->buffer = mm_realloc(buf->buffer, buf->size * sizeof(char));
-        }
-        //copy over the characters to the buffer
-        for (i = start; i < end; ++i) {
-          buf->buffer[(buf->pos)++] = (char)ch[i];
-        }
-        buf->buffer[buf->pos] = '\0';
-      }
-    }
+    store_xml_characters(&(ps->characters), (const char*)ch, len);
   }
 }
 /*}}}*/
@@ -560,10 +399,10 @@ void handle_characters(void *ctx, const xmlChar *ch, int len) {
   }
 
 #define IGNORE NULL
-#define ALL_CHARS accept_all
-#define ALL_BUT_SPACE accept_not_isspace
+#define ALL_CHARS accept_all_chars
+#define ALL_BUT_SPACE accept_all_chars_but_isspace
 
-void handle_start_ele(void *ctx, const xmlChar *name, const xmlChar **attrs) {
+void handle_cisml_start_ele(void *ctx, const xmlChar *name, const xmlChar **attrs) {
   CISML_PARSER_T *ps = (CISML_PARSER_T*)ctx;
   int known, allow_unknown;
   if (ps->state == PS_ERROR) return;
@@ -652,7 +491,7 @@ void handle_start_ele(void *ctx, const xmlChar *name, const xmlChar **attrs) {
     } \
     break
 
-void handle_end_ele(void *ctx, const xmlChar *name) {
+void handle_cisml_end_ele(void *ctx, const xmlChar *name) {
   CISML_PARSER_T *ps = (CISML_PARSER_T*)ctx;
   int known = 0;
   if (ps->state == PS_ERROR) return;
@@ -722,11 +561,11 @@ int parse_cisml(CISML_CALLBACKS_T *callbacks, void *state, const char *file_name
 
   //set up handler
   memset(&handler, 0, sizeof(xmlSAXHandler));
-  handler.startDocument = handle_start_doc;
-  handler.endDocument = handle_end_doc;
-  handler.characters = handle_characters;
-  handler.startElement = handle_start_ele;
-  handler.endElement = handle_end_ele;
+  handler.startDocument = handle_cisml_start_doc;
+  handler.endDocument = handle_cisml_end_doc;
+  handler.characters = handle_cisml_characters;
+  handler.startElement = handle_cisml_start_ele;
+  handler.endElement = handle_cisml_end_ele;
 
   //parse
   result = xmlSAXUserParseFile(&handler, &cisml_parser, file_name);

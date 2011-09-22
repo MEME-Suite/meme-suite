@@ -35,13 +35,17 @@
 #ifndef __CEQLOGO
 #define __CEQLOGO
 
+
+#include "motif.h"
+#include "utils.h"
+
 /* ----------------------- Global Types -------------------------------- */
 
 /** Set of logo line specific parameters */
 typedef struct
 {
   MATRIX_T* mat;      /* PWM of the logo */
-  char*     alphabet; /* Alphabet used by the PWM */
+  ALPH_T    alphabet; /* Alphabet used by the PWM */
   int       snum;     /* Number of samples the PWM is derived from. Can be 0 */
   int       ltrim;    /* Number of positions from the left to display trimmed */
   int       rtrim;   /* Number of positions from the right to display trimmed */
@@ -90,8 +94,7 @@ void CL_init(LP_PARAMS_T* params, char* type, char* format);
 
 /*.......................................................................*/
 
-void CL_add_motif(LP_PARAMS_T* params, MOTIF_T *motif, char* alphabet,
-                         int shift, char* label);
+void CL_add_motif(LP_PARAMS_T* params, MOTIF_T *motif, int shift, char* label);
 /*
   Description   : Adds a motif and therefore an additional line to the logo.
                   CL_init() must have been called before.
@@ -102,8 +105,6 @@ void CL_add_motif(LP_PARAMS_T* params, MOTIF_T *motif, char* alphabet,
     params      : Parameter set.
     motif       : Motif to add. The number of matrix columns of the contained
                   PWM must be greater than or equal to the size of the alphabet.
-    alphabet    : Alphabet used by the PWM/motif.
-                  Must match with the type of the logo (see CL_init()).
     shift       : Shifting of the logo. Can be negative.
     label       : label for the logo line. Can be NULL.
 
@@ -178,10 +179,11 @@ void CL_create2(
   BOOLEAN_T ssc,                        // use small sample correction
   double height,
   double width,
-  char* alphabet,
   int shift,
+  char* program,
   char* path,
-  char* program
+  BOOLEAN_T make_eps,
+  BOOLEAN_T make_png
 );
 
 /*
@@ -193,22 +195,56 @@ void CL_create2(
     label1      : Label of the first motif (= logo title). Can be NULL.
     motif2      : Second motif. Can be NULL.
     label2      : Label of the second motif (= label for x-axis). Can be NULL.
-    errbars	: print error bars if true
-    ssc		: use small sample correction if true
-    height	: height of logo in cm.; use default if 0
-    width	: width of logo in cm.; use default if 0
-    alphabet    : The alphabet used by the motifs. Must no contain ambiguity
-                  symbols.
+    errbars     : print error bars if true
+    ssc         : use small sample correction if true
+    height      : height of logo in cm.; use default if 0
+    width       : width of logo in cm.; use default if 0
     shift       : Shift of the first logo relative to the second logo. Can be 0.
+    program     : name of program to print in fineprint in lower left 
     path        : Path for the output file WITHOUT an extension.
                   Since an EPS and a PNG file are created, the path should
                   contain only the output folder and the logo name but no
                   file extension. See example.
-    program	: name of program to print in fineprint in lower left 
-  Global Var.   : Uses CONVERT_PATH
+    make_eps    : make a EPS logo
+    make_png    : make a PNG logo
+  Global Var.   : Uses GS_PATH 
 
   Example       :
-    CL_create2(motif1, "Motif", NULL, NULL, "ACTG", 0, "myfolder/logo");
+    CL_create2(motif1, "Motif", NULL, NULL, FALSE, FALSE, 0, "MEME (no SSC)", 
+        "myfolder/logo", TRUE, TRUE);
+*/
+
+/*.......................................................................*/
+
+void CL_create1(
+  MOTIF_T *motif, 
+  BOOLEAN_T errbars,
+  BOOLEAN_T ssc,
+  char* program,
+  char* path,
+  BOOLEAN_T make_eps,
+  BOOLEAN_T make_png
+); 
+
+/*
+  Description   : A convenience function that creates an EPS and a PNG output
+                  file with one logo.
+                  The function performs a system call to "gs" (ghostscript)!
+  Parameter     :
+    motif       : Motif
+    errbars     : print error bars if true
+    ssc         : use small sample correction if true
+    program     : name of program to print in fineprint in lower left 
+    path        : Path for the output file WITHOUT an extension.
+                  Since an EPS and a PNG file can be created, the path should
+                  contain only the output folder and the logo name but no
+                  file extension. See example.
+    make_eps    : Make a EPS file.
+    make_png    : Make a PNG file (will make a temporary EPS).
+  Global Var.   : Uses GS_PATH
+
+  Example       :
+    CL_create2(motif, FALSE, FALSE, "MEME (no ssc)", "myfolder/logo", TRUE, TRUE);
 */
 
 /*.......................................................................*/
@@ -297,7 +333,7 @@ void LP_free(LP_PARAMS_T* params);
 /*.......................................................................*/
 
 void LP_add_line(LP_PARAMS_T* params, MATRIX_T* mat, int snum, int ltrim, 
-             int rtrim, char* alphabet, int shift, char* label);
+             int rtrim, ALPH_T alphabet, int shift, char* label);
 /*
   Description   : Adds an additional line to the logo.
 
@@ -1079,7 +1115,7 @@ void LS_free(LSTACK_T* lstack);
 
 /*.......................................................................*/
 
-void LS_calc(int row, size_t n, MATRIX_T* mat, char* alphabet, 
+void LS_calc(int row, size_t n, MATRIX_T* mat, ALPH_T alphabet, 
   LSTACK_T* lstack, BOOLEAN_T ssc);
 /*
   Description   : Fills the letter stack (= calculates the height of
@@ -1175,7 +1211,7 @@ void SVG_init(LP_PARAMS_T* params, char* type);
 /*.......................................................................*/
 
 void SVG_add(LP_PARAMS_T* params, MATRIX_T* mat, int snum, int ltrim, 
-             int rtrim, char* alphabet, int shift, char* label);
+             int rtrim, ALPH_T alphabet, int shift, char* label);
 /*
   Description   : Adds a PWM and therefore an additional line to the logo.
                   SVG_init() must have been called at some stage.
@@ -1343,7 +1379,7 @@ void EPS_init(LP_PARAMS_T* params, char* type);
 /*.......................................................................*/
 
 void EPS_add(LP_PARAMS_T* params, MATRIX_T* mat, int snum, int ltrim, 
-             int rtrim, char* alphabet, int shift, char* label);
+             int rtrim, ALPH_T alphabet, int shift, char* label);
 /*
   Description   : Adds a PWM and therefore an additional line to the logo.
                   EPS_init() must have been called at some stage.
@@ -1376,7 +1412,8 @@ void EPS_add(LP_PARAMS_T* params, MATRIX_T* mat, int snum, int ltrim,
 
 /*.......................................................................*/
 
-void EPS_add_motifs(LP_PARAMS_T* params, MOTIF_T* motifs, int num_motifs, char* alphabet);
+void EPS_add_motifs(LP_PARAMS_T* params, MOTIF_T* motifs, int num_motifs, 
+    ALPH_T alphabet);
 /*
   Description   : Adds a set of motifs to the logo.
                   EPS_init() must have been called at some stage.
@@ -1393,18 +1430,6 @@ void EPS_add_motifs(LP_PARAMS_T* params, MOTIF_T* motifs, int num_motifs, char* 
   Return Values :
     params      : Some parameters of the set will be modified.
 
-  Example       :
-    int num_motifs = 0;
-    BOOLEAN_T has_reverse_strand = FALSE;
-    MOTIF_T motifs[10];
-    STRING_LIST_T* motif_occurrences = NULL;
-    ARRAY_T* background;
-    read_meme_file("output.meme", &num_motifs, motifs, &motif_occurrences,
-                   &has_reverse_strand, &background);
-
-     EPS_init(params, "NA");
-       EPS_add_motifs(params, motifs, num_motifs, get_alphabet(FALSE));
-     EPS_exit(params, fout);
 */
 
 

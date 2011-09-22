@@ -28,10 +28,13 @@ meme-chip [options] <sequences>
  Options:
   -o                <dir>   : output to the specified directory, failing if the directory exists
   -oc               <dir>   : output to the specified directory, overwriting if the directory exists
+  -index-name       <name>  : name of html index file; default: index.html
   -db               <path>  : target database for use by TOMTOM and AME, if not present then TOMTOM and AME are not run
   -bfile            <path>  : background file
   -nmeme            <num>   : limit of sequences to pass to MEME
-  -ccut             <num>   : maximum size of a sequence before it is cut down to a centered section
+  -ccut             <num>   : maximum size of a sequence before it is cut down 
+                              to a centered section; a value of 0 indicates the
+                              sequences should not be cut down; default: 100
   -desc             <text>  : description of the job
   -fdesc            <file>  : file containing plain text description of the job
   -run-mast                 : run MAST - motif alignment & search tool
@@ -48,6 +51,7 @@ meme-chip [options] <sequences>
   -meme-minsites    <num>   : minimum number of sites per motif
   -meme-maxsites    <num>   : maximum number of sites per motif
   -meme-time        <secs>  : maximum time to run MEME in seconds
+  -meme-p           <np>    : use parallel version with <np> processors
   -meme-norevcomp           : search given strand only
   -meme-pal                 : look for palindromes only
 
@@ -88,6 +92,7 @@ my $run_ama = 0; # FALSE
 my $appverbosity = 1; #all the applications write to stderr currently so had to disable this
 my $clobber = 1; # TRUE
 my $outdir = 'memechip_out';
+my $index_name = 'index.html';
 my $desc = undef;
 my $nmeme = $MAXMEMESEQS;
 my $ccut = $CMAX;
@@ -103,6 +108,7 @@ my $meme_nmotifs = 3;
 my $meme_minsites = undef;
 my $meme_maxsites = undef;
 my $meme_time = undef;
+my $meme_p = undef;
 my $meme_norevcomp = 0; # FALSE
 my $meme_palindromes = 0; # FALSE
 
@@ -138,6 +144,7 @@ eval {
     'run-ama'         => \$run_ama,
     'o=s'             => sub {$clobber = 0; shift; $outdir = shift},
     'oc=s'            => \$outdir,
+    'index-name=s'    => \$index_name,
     'desc=s'          => \$desc,
     'fdesc=s'         => # slurp the description into a scalar
     sub {
@@ -157,6 +164,7 @@ eval {
     'meme-minsites=i'   => \$meme_minsites,
     'meme-maxsites=i'   => \$meme_maxsites,
     'meme-time=i'       => \$meme_time,
+    'meme-p=i'          => \$meme_p,
     'meme-norevcomp'    => \$meme_norevcomp,
     'meme-pal'          => \$meme_palindromes,
   );
@@ -191,7 +199,7 @@ eval {
   # validate nmeme
   die("Option nmeme must be at least 1. Got $nmeme.") if ($nmeme < 1);
   # validate ccut
-  die("Option ccut must be larger or equal to $MINMEMESEQW. Got $ccut.") if ($ccut < $MINMEMESEQW);
+  die("Option ccut must be larger or equal to $MINMEMESEQW. Got $ccut.") if ($ccut < $MINMEMESEQW && $ccut != 0);
   # validate meme-mod
   if ($meme_mod =~ m/^(oops|zoops|anr)$/) {
     $meme_mod = $1;
@@ -218,6 +226,8 @@ eval {
   }
   # validate meme-time
   die("Option meme-time must be at least 1. Got $meme_time.") if (defined($meme_time) && $meme_time < 1);
+  # validate meme-p
+  die("Option meme-p must be at least 1. Got $meme_p.") if (defined($meme_p) && $meme_p < 1);
   # validate Tomtom (and AME) databases
   foreach my $db (@dbs) {
     die("Missing Tomtom database \"".$db."\"") unless (-e $db);
@@ -263,7 +273,7 @@ eval {
     push(@report_commands, {command => 'mkdir ' . &quote_spaces($outdir)});
   }
   # calculate some file names
-  $outfile = catfile($outdir, 'index.html');
+  $outfile = catfile($outdir, $index_name);
   $stdout_txt = catfile($outdir,'stdout.txt');
   $stderr_txt = catfile($outdir, 'stderr.txt');
 };
@@ -384,7 +394,6 @@ sub main {
   my $seqs_sampled = catfile($outdir, "seqs-sampled");
   my $seqs_discarded = catfile($outdir, "seqs-discarded");
   my $seqs_final;
-  my $ame_sequences;
   my $num_ame_sequences;
   my $ame_input;
 
@@ -396,28 +405,33 @@ sub main {
   push(@report_inputs, &report_job ("Input Sequences:", [$sequences,"",""], "Your original untrimmed sequences."));
   &write_html();
 
-  push(@report_commands, &run_job ($bindir, "fasta-center", ["-len", $ccut], $sequences, $seqs_centered));
-  push(@report_inputs, &report_job ("fasta-center output:", [$seqs_centered,"",""], "Your sequences centered and trimed to width $ccut."));
-  &write_html();
+  if ($ccut > 0) {
+    push(@report_commands, &run_job 
+      ($bindir, "fasta-center", ["-len", $ccut], $sequences, $seqs_centered));
+    push(@report_inputs, &report_job ("fasta-center output:", [$seqs_centered,"",""], 
+        "Your sequences centered and trimed to width $ccut."));
+    &write_html();
+  } else { # centering disabled
+    $seqs_centered = $sequences;
+  }
 
   my $num_centered_sequences = &getsize($seqs_centered);
+
+  my $dinucargs = ["-f", $seqs_centered, "-t", "-dinuc"];
+  push(@report_commands, &run_job ($bindir, "fasta-dinucleotide-shuffle", $dinucargs, undef, $seqs_shuffled));
+  push(@report_inputs, &report_job ("fasta-dinucleotide-shuffle output:", [$seqs_shuffled,"",""],
+    "The centered sequences randomly shuffled maintaining their dinucleotide frequency, used as a background for DREME and AME."));
+  &write_html();
 
   ####################################################################
   # set up inputs for AME
   ####################################################################
   $logger->debug("Setting up the AME inputs") if $logger;
 
-  $ame_sequences = $seqs_centered;
+
   $num_ame_sequences = $num_centered_sequences;
-
-  my $dinucargs = ["-f", $ame_sequences, "-t", "-dinuc"];
-  push(@report_commands, &run_job ($bindir, "fasta-dinucleotide-shuffle", $dinucargs, undef, $seqs_shuffled));
-  push(@report_inputs, &report_job ("fasta-dinucleotide-shuffle output:", [$seqs_shuffled,"",""],
-    "The centered sequences randomly shuffled maintaining their dinucleotide frequency, used as a background for AME."));
-  &write_html();
-
-  $ame_input = $ame_sequences."_w_bg";
-  push(@report_commands, &run_job (undef, "cat", [$ame_sequences, $seqs_shuffled], undef, $ame_input));
+  $ame_input = $seqs_centered."_w_bg";
+  push(@report_commands, &run_job (undef, "cat", [$seqs_centered, $seqs_shuffled], undef, $ame_input));
   push(@report_inputs, &report_job ("AME input:", [$ame_input,"",""], "The centered sequences followed by the same ".
     "sequences after dinucleotide shuffling."));
   &write_html();
@@ -457,6 +471,7 @@ sub main {
   push(@meme_args, '-minsites', $meme_minsites) if defined($meme_minsites);
   push(@meme_args, '-maxsites', $meme_maxsites) if defined($meme_maxsites);
   push(@meme_args, '-time', $meme_time) if defined($meme_time);
+  push(@meme_args, '-p', $meme_p) if defined($meme_p);
   push(@meme_args, '-revcomp') unless $meme_norevcomp;
   push(@meme_args,'-nostatus') unless $appverbosity >= 2;
   my $meme_outputs = ["meme.html", "meme.txt", "meme.xml"];
@@ -521,15 +536,13 @@ sub main {
   ##################################################################
   my $dreme_prog = "dreme";
   my $dreme_outdir = "dreme_out";
-  my @dreme_args = ('-v', $appverbosity, '-p', $seqs_centered);
-  my $dreme_outputs = ["", "dreme.txt", ""];
+  my @dreme_args = ('-v', $appverbosity, '-oc', $dreme_outdir, '-p', $seqs_centered, '-n', $seqs_shuffled, '-png');
+  my $dreme_outputs = ["dreme.html", "dreme.txt", "dreme.xml"];
   my $dreme_comment = 'Motifs discovered in the trimmed (central '.$ccut.'bp) input sequences.';
-  # DREME does not make an output directory, it writes to stdout
-  mkdir catdir($outdir, $dreme_outdir);
-  push(@report_commands, {command => 'mkdir ' . &quote_spaces(catdir($outdir, $dreme_outdir))});
   my $dreme_motifs = catfile($outdir, $dreme_outdir, 'dreme.txt');
   my $dreme_status = &report_and_run(\@report_commands, \@report_outputs, 
-      $level, $bindir, $dreme_prog, \@dreme_args, $dreme_outputs, $dreme_outdir, $dreme_comment, undef, $dreme_motifs);
+      $level, $bindir, $dreme_prog, \@dreme_args, $dreme_outputs, 
+      $dreme_outdir, $dreme_comment);
   ##################################################################
   # Run programs dependant on DREME
   ##################################################################

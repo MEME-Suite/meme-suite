@@ -105,12 +105,12 @@ static BOOLEAN_T read_title_line
  * Return: Was the sequence read completely?
  ****************************************************************************/
 static BOOLEAN_T read_raw_sequence
-  (FILE* fasta_file,   // Input Fasta file.
+  (ALPH_T alph,
+   FILE* fasta_file,   // Input Fasta file.
    char* name,         // Sequence ID (used in error messages).
    int   max_chars,    // Maximum number of allowed characters.
    char* raw_sequence) // Pre-allocated sequence.
 {
-  // char a_char;
   // tlb; change a_char to integer so it will compile on SGI
   int a_char;
   int i_seq;
@@ -119,16 +119,6 @@ static BOOLEAN_T read_raw_sequence
   // Start at the end of the given sequence.
   i_seq = strlen(raw_sequence);
   assert((int)strlen(raw_sequence) < max_chars);
-
-  // Get the basic alphabet
-  char *alphabet = get_alphabet(FALSE);
-
-  // Set the character to replace unknowns with
-  char any_char = ANY_AMINO;
-  if (strlen(alphabet) == NUM_BASES) any_char = ANY_BASE;
-
-  // Get the full alphabet (with ambigs)
-  alphabet = get_alphabet(TRUE);
 
   // Read character by character.
   while ((a_char = getc(fasta_file)) != EOF) {
@@ -141,23 +131,22 @@ static BOOLEAN_T read_raw_sequence
     }
 
     // Skip non-alphabetic characters.
-    if (!isalpha((int)a_char)) {
+    if (!isalpha(a_char)) {
       if ((a_char != ' ') && (a_char != '\t') && (a_char != '\n')) {
-	fprintf(stderr, "Warning: Skipping character %c in sequence %s.\n",
-		a_char, name);
+        fprintf(stderr, "Warning: Skipping character %c in sequence %s.\n",
+                a_char, name);
       }
-
     } else {
-
       // Convert invalid characters to any_char.
-      a_char = toupper((int)a_char);
-      if (!char_in_string(alphabet, a_char)) {
-	fprintf(stderr, "Warning: Converting illegal character %c to %c ",
-		a_char, any_char);
-	fprintf(stderr, "in sequence %s.\n", name);
-	a_char = any_char;
+      a_char = toupper(a_char);
+      // skip check if invalid alph
+      if (alph != INVALID_ALPH && !alph_is_known(alph, (char)a_char)) {
+        fprintf(stderr, "Warning: Converting illegal character %c to %c ",
+                a_char, alph_wildcard(alph));
+        fprintf(stderr, "in sequence %s.\n", name);
+        a_char = alph_wildcard(alph);
       }
-      raw_sequence[i_seq] = a_char;
+      raw_sequence[i_seq] = (char)a_char;
       i_seq++;
     }
     if (i_seq >= max_chars) {
@@ -176,7 +165,8 @@ static BOOLEAN_T read_raw_sequence
  * Return: Was a sequence successfully read?
  ****************************************************************************/
 BOOLEAN_T read_one_fasta
-  (FILE*     fasta_file,
+  (ALPH_T    alph,
+   FILE*     fasta_file,
    int       max_seq_length,
    SEQ_T**   sequence)
 {
@@ -196,7 +186,7 @@ BOOLEAN_T read_one_fasta
 
   // Read the sequence.
   buffer[0] = '\0';
-  if (!read_raw_sequence(fasta_file, name, max_seq_length, buffer)) {
+  if (!read_raw_sequence(alph, fasta_file, name, max_seq_length, buffer)) {
     die("Sequence %s is too long (maximum=%d).\n", name, max_seq_length);
   }
     
@@ -223,7 +213,8 @@ BOOLEAN_T read_one_fasta
  * Return: Was a sequence segment successfully read?
  ****************************************************************************/
 BOOLEAN_T read_one_fasta_segment
-  (FILE*     fasta_file,
+  (ALPH_T    alph,
+   FILE*     fasta_file,
    int       max_chars,
    SEQ_T**   sequence)
 {
@@ -261,7 +252,7 @@ BOOLEAN_T read_one_fasta_segment
   }
 
   // Read until we run out of space.
-  is_complete = read_raw_sequence(fasta_file, name, max_chars,
+  is_complete = read_raw_sequence(alph, fasta_file, name, max_chars,
 				  new_sequence);
 
   // Store the new sequence.
@@ -279,7 +270,8 @@ BOOLEAN_T read_one_fasta_segment
  ****************************************************************************/
 #define NUM_ALLOC 1000 /* Allocate how many sequences at once? */
 void read_many_fastas
-  (FILE*      fasta_file,
+  (ALPH_T     alph,
+   FILE*      fasta_file,
    int        max_seq, // Maximum sequence length.
    int*       num_seqs,
    SEQ_T***   sequences)
@@ -293,7 +285,7 @@ void read_many_fastas
 
   /* Read the sequences one by one. */
   i_seq = 0;
-  while (read_one_fasta(fasta_file, max_seq, &((*sequences)[i_seq]))) {
+  while (read_one_fasta(alph, fasta_file, max_seq, &((*sequences)[i_seq]))) {
     i_seq++;
 
     /* Allocate more space, if need be. */
@@ -343,13 +335,11 @@ void print_fasta
 /****************************************************************************
  *  Create a sequence object from the first sequence in a FASTA file.
  ****************************************************************************/
-SEQ_T* read_sequence_from_file(char* filename) {
+SEQ_T* read_sequence_from_file(ALPH_T alph, char* filename) {
   
   BOOLEAN_T result = FALSE;
   FILE* seq_file = NULL;
   SEQ_T* seq = NULL;
-
-  set_alphabet(verbosity, "ACGT");
 
   result = open_file(
     filename, 
@@ -362,7 +352,7 @@ SEQ_T* read_sequence_from_file(char* filename) {
   if (result != TRUE) {
     die("Couldn't open the file %s.\n", filename);
   }
-  if (read_one_fasta(seq_file, MAX_SEQ, &seq) == FALSE) {
+  if (read_one_fasta(alph, seq_file, MAX_SEQ, &seq) == FALSE) {
     die("Error while reading %s as a FASTA file.\n", filename);
   } 
   if (seq_file != NULL) {
@@ -376,7 +366,7 @@ SEQ_T* read_sequence_from_file(char* filename) {
  *  Create a zero order background from the sequences in a FASTA file.
  *  Note that the alphabet must be set in alphabet.h.
  ****************************************************************************/
-ARRAY_T* calc_bg_from_file(char* filename, BOOLEAN_T allow_stdin)
+ARRAY_T* calc_bg_from_file(ALPH_T alph, char* filename, BOOLEAN_T allow_stdin)
 {
     SEQ_T *seq;
     BGCALC_T *calc;
@@ -389,8 +379,8 @@ ARRAY_T* calc_bg_from_file(char* filename, BOOLEAN_T allow_stdin)
 
     seq = NULL;
     calc = NULL;
-    while (read_one_fasta_segment(fasta_fp, MAX_SEQ, &seq)) {
-      calculate_background(seq, &calc);
+    while (read_one_fasta_segment(alph, fasta_fp, MAX_SEQ, &seq)) {
+      calculate_background(alph, seq, &calc);
       if (!is_complete(seq)) {
         shift_sequence(get_seq_length(seq), seq);
       } else {
@@ -399,7 +389,7 @@ ARRAY_T* calc_bg_from_file(char* filename, BOOLEAN_T allow_stdin)
       }
     }
     fclose(fasta_fp);
-    return calculate_background(NULL, &calc);
+    return calculate_background(alph, NULL, &calc);
 }
 
 #ifdef MAIN
@@ -421,6 +411,7 @@ int main(int argc, char *argv[])
   BOOLEAN_T many = FALSE;
   BOOLEAN_T dna = FALSE;
   int       max_chars = -1;
+  ALPH_T    alph;
 
   // Define command line options.
   cmdoption const options[] = {
@@ -480,9 +471,9 @@ int main(int argc, char *argv[])
   fasta_filename = argv[option_index];
 
   if (dna) {
-    set_alphabet(verbosity, "ACGT");
+    alph = DNA_ALPH;
   } else {
-    set_alphabet(verbosity, "ACDEFGHIKLMNPQRSTVWY");
+    alph = PROTEIN_ALPH;
   }
 
   // Open the file for reading.
@@ -494,7 +485,7 @@ int main(int argc, char *argv[])
   if (many) {
 
     // Read all the sequences into memory.
-    read_many_fastas(fasta_file, MAX_SEQ, &num_seqs, &sequences);
+    read_many_fastas(alph, fasta_file, MAX_SEQ, &num_seqs, &sequences);
 
     // Print each one and then free it.
     for (i_seq = 0; i_seq < num_seqs; i_seq++) {
@@ -507,14 +498,14 @@ int main(int argc, char *argv[])
   } else if (max_chars == -1) {
 
     // Read each sequence one at a time, print and free it.
-    while (read_one_fasta(fasta_file, MAX_SEQ, &sequence)) {
+    while (read_one_fasta(alph, fasta_file, MAX_SEQ, &sequence)) {
       print_fasta(sequence, stdout);
       free_seq(sequence);
     }
   } else {
 
     // Read each sequence one block at a time, print and free it.
-    while (read_one_fasta_segment(fasta_file, max_chars, &sequence)) {
+    while (read_one_fasta_segment(alph, fasta_file, max_chars, &sequence)) {
       print_fasta(sequence, stdout);
       if (is_complete(sequence)) {
 	free_seq(sequence);

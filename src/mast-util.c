@@ -782,13 +782,14 @@ extern double qfast(
 /**********************************************************************/
 extern double *init_mast_background(
   char *bfile,                          /* name of background file */
-  char *alphabet,                       /* motif alphabet */
+  const char *alphabet,                 /* motif alphabet */
   STYPE stype,                          /* handling of DNA strands */
   BOOLEAN translate_dna,                /* DNA sequences and protein motifs */
   char **blast_alphabet,                /* corresponding BLAST alphabet */
   int *p[MAXASCII]                      /* permutation/substitution matrix */
 )
 {
+  char *alphabet_copy;
   int i;
   int alen, alen0;
   double *back=NULL, *tmp=NULL, *blast_freqs=NULL, *simple_freqs=NULL;
@@ -811,7 +812,9 @@ extern double *init_mast_background(
     Make a permutation/substitution mapping from that alphabet to one
     of the BLAST alphabets.
   */
-  *blast_alphabet = get_blast_alphabet(alphabet, p);
+  alphabet_copy = strdup(alphabet);
+  *blast_alphabet = get_blast_alphabet(alphabet_copy, p);
+  free(alphabet_copy);
   alen = strlen(*blast_alphabet);
 
   /*

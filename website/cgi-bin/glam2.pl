@@ -259,7 +259,7 @@ sub check_params
 
   # get FASTA sequences and information about them
   ($fasta_data, $alphabet, $nseqs, $min, $max, $ave, $total)
-    = $utils->get_sequence_data($data, $datafile_name, $MAXDATASET, $shuffle);
+    = $utils->get_sequence_data($data, $datafile_name, MAX => $MAXDATASET, SHUFFLE => $shuffle);
 
   # check min_seqs
   if ($nseqs > 0 && ($min_seqs < $MINSEQS || $min_seqs > $nseqs)) {

@@ -124,8 +124,8 @@ struct databases {
   int total_hit_count;
 };
 
-typedef struct motif MOTIF_T;
-struct motif {
+typedef struct mast_motif MAST_MOTIF_T;
+struct mast_motif {
   char *id;
   int num;
   char *name;
@@ -137,13 +137,13 @@ struct motif {
   double *correlations; //correlations with those of num less than our num, array of length num, correlation with motif num x is at position x-1.
 };
 
-typedef struct motifs MOTIFS_T;
-struct motifs {
+typedef struct mast_motifs MAST_MOTIFS_T;
+struct mast_motifs {
   char *source;
   char *name;
   char *last_mod_date;
   int count;
-  MOTIF_T **all_motifs; //in file order
+  MAST_MOTIF_T **all_motifs; //in file order
   RBTREE_T *lookup; //by id
   char *diagram; //norminal order and spacing diagram
   int diagram_motifs;
@@ -166,7 +166,7 @@ struct hit {
   long pos;
   long gap;
   int strand;
-  MOTIF_T *motif;
+  MAST_MOTIF_T *motif;
   double pvalue;
   char *match;
   char *translated;
@@ -236,7 +236,7 @@ struct parser_state {
   double runtime;
   ALPHABET_T alphabet;
   DATABASES_T databases;
-  MOTIFS_T motifs;
+  MAST_MOTIFS_T motifs;
   SEQUENCE_T current_seq;
   CHARBUF_T characters;
   RBTREE_T *postponed_scores;
@@ -347,7 +347,7 @@ void output_mast_txt(PARSER_STATE_T * ps) {
   fprintf(mast_out,"\t----- ----- -------------------\n");
   bad_motif_count = 0;
   for (i = 0; i < ps->motifs.count; i++) {
-    MOTIF_T *motif = ps->motifs.all_motifs[i];
+    MAST_MOTIF_T *motif = ps->motifs.all_motifs[i];
     if (motif->bad) {
       bad_motif_count++;
       if (ps->remove_correlated) continue;
@@ -365,24 +365,24 @@ void output_mast_txt(PARSER_STATE_T * ps) {
     fprintf(mast_out,"\n\tPAIRWISE MOTIF CORRELATIONS:\n");
     fprintf(mast_out,"\tMOTIF");
     for (i = 0; i < ps->motifs.count - 1; i++) {
-      MOTIF_T *motif = ps->motifs.all_motifs[i];
+      MAST_MOTIF_T *motif = ps->motifs.all_motifs[i];
       if (ps->remove_correlated && motif->bad) continue;
       fprintf(mast_out," %5d", motif->num);
     }
     fprintf(mast_out,"\n");
     fprintf(mast_out,"\t-----");
     for (i = 0; i < ps->motifs.count - 1; i++) {
-      MOTIF_T *motif = ps->motifs.all_motifs[i];
+      MAST_MOTIF_T *motif = ps->motifs.all_motifs[i];
       if (ps->remove_correlated && motif->bad) continue;
       fprintf(mast_out," -----");
     }
     fprintf(mast_out,"\n");
     for (i = 1; i < ps->motifs.count; i++) {                 /* from motif */
-      MOTIF_T *from = ps->motifs.all_motifs[i];
+      MAST_MOTIF_T *from = ps->motifs.all_motifs[i];
       if (ps->remove_correlated && from->bad) continue;
       fprintf(mast_out,"\t  %2d ", from->num);
       for (j=0; j<i; j++) {                     /* to motif */
-        MOTIF_T * to = ps->motifs.all_motifs[j];
+        MAST_MOTIF_T * to = ps->motifs.all_motifs[j];
         if (ps->remove_correlated && to->bad) continue;
         fprintf(mast_out," %5.2f", from->correlations[j]);
       } /* to motif */
@@ -400,7 +400,7 @@ void output_mast_txt(PARSER_STATE_T * ps) {
       }
       if (bad_motif_count > 1) fprintf(mast_out,"s "); else fprintf(mast_out," ");
       for (i = 0, j = 0; i < ps->motifs.count; i++) {
-        MOTIF_T *motif = ps->motifs.all_motifs[i];
+        MAST_MOTIF_T *motif = ps->motifs.all_motifs[i];
         if (motif->bad) {
           if (++j == bad_motif_count) {
             if (j > 1) fprintf(mast_out," and ");
@@ -737,7 +737,7 @@ char* make_diagram(int strand_handling, int translate_dna, double max_hit_pvalue
   do {
     if (i == count && last_hit != NULL) {
       HIT_T *h = last_hit;
-      MOTIF_T *m = h->motif;
+      MAST_MOTIF_T *m = h->motif;
       int ws = (translate_dna ? 3 * m->width : m->width);
       //the plus 1 is needed because pos counts from 1
       printed = snprintf(tmp+pos, remaining, "_%ld", length - h->pos - ws + 1);
@@ -751,7 +751,7 @@ char* make_diagram(int strand_handling, int translate_dna, double max_hit_pvalue
     }
     for (; i < count; i += (mode == 1 ? 1 : 0), mode *= -1) {
       HIT_T *h = hits[i];
-      MOTIF_T *m;
+      MAST_MOTIF_T *m;
       //skip hits on the wrong strand
       while (h->strand * strand < 0) {
         if (++i >= count) break;
@@ -907,7 +907,7 @@ void append_to_tables(PARSER_STATE_T *ps, SEQUENCE_T *seq, SCORE_T *score) {
 
       for (j = 0; j < seg->count; ++j) {
         HIT_T *h = seg->hits[j];
-        MOTIF_T *m = h->motif;
+        MAST_MOTIF_T *m = h->motif;
         int offset = h->pos - seg->start;
         int remaining = line_len - offset + 1;
         int printed;
@@ -1191,13 +1191,6 @@ void destroy_sequence(SEQUENCE_T *seq) {
 /* }}} */
 
 /* parsing helper functions {{{*/
-int compare_strings(void *v1, void *v2) {
-  char *str1, *str2;
-  str1 = (char*)v1;
-  str2 = (char*)v2;
-  return strcmp(str1, str2);
-}
-
 int compare_pstrings(const void *v1, const void *v2) {
   char *str1, *str2;
   str1 = *((char**)v1);
@@ -1205,14 +1198,14 @@ int compare_pstrings(const void *v1, const void *v2) {
   return strcmp(str1, str2);
 }
 
-int compare_scores(void *v1, void *v2) {
-  SCORE_T *sc1, *sc2;
+int compare_scores(const void *v1, const void *v2) {
+  const SCORE_T *sc1, *sc2;
   double diff;
   int db_diff, seq_diff;
   long fp_diff;
 
-  sc1 = (SCORE_T*)v1;
-  sc2 = (SCORE_T*)v2;
+  sc1 = (const SCORE_T*)v1;
+  sc2 = (const SCORE_T*)v2;
   //order by score
   diff = sc1->combined_pvalue - sc2->combined_pvalue;
   if (diff < 0) {
@@ -1506,14 +1499,14 @@ void start_ele_motifs(PARSER_STATE_T *ps, const xmlChar **attrs) {
 }
 
 void start_ele_motif(PARSER_STATE_T *ps, const xmlChar **attrs) {
-  MOTIFS_T *motifs = &(ps->motifs);
-  MOTIF_T *motif;
+  MAST_MOTIFS_T *motifs = &(ps->motifs);
+  MAST_MOTIF_T *motif;
   int len;
   
-  motif = (MOTIF_T*)mm_malloc(sizeof(MOTIF_T));
-  memset(motif, 0, sizeof(MOTIF_T)); 
+  motif = (MAST_MOTIF_T*)mm_malloc(sizeof(MAST_MOTIF_T));
+  memset(motif, 0, sizeof(MAST_MOTIF_T)); 
   motifs->count += 1;
-  motifs->all_motifs = mm_realloc(motifs->all_motifs, sizeof(MOTIF_T*) * motifs->count);
+  motifs->all_motifs = mm_realloc(motifs->all_motifs, sizeof(MAST_MOTIF_T*) * motifs->count);
   motifs->all_motifs[motifs->count - 1] = motif;
 
   char* opts_bad[2] = {"n", "y"};
@@ -1570,7 +1563,7 @@ void start_ele_motif(PARSER_STATE_T *ps, const xmlChar **attrs) {
 void start_ele_correlation(PARSER_STATE_T *ps, const xmlChar **attrs) {
   char *id_a, *id_b;
   double correlation;
-  MOTIF_T *motif_a, *motif_b;
+  MAST_MOTIF_T *motif_a, *motif_b;
   id_a = NULL;
   id_b = NULL;
   char* names[3] = {"motif_a", "motif_b", "value"};
@@ -1615,7 +1608,7 @@ void start_ele_nos(PARSER_STATE_T *ps, const xmlChar **attrs) {
 void start_ele_expect(PARSER_STATE_T *ps, const xmlChar **attrs) {
   int pos, gap;
   char *motif_id = NULL;
-  MOTIF_T *motif;
+  MAST_MOTIF_T *motif;
   char *names[3] = {"gap", "motif", "pos"};
   int (*parsers[3])(char*, void*) = {ld_int, ld_str, ld_int};
   void *data[3] = {&gap, &motif_id, &pos};
@@ -1994,9 +1987,9 @@ void handle_start_doc(void *ctx) {
   //set up alphabet
   ps->alphabet.symbols = NULL;
   //set up motifs
-  ps->motifs.lookup = rbtree_create(compare_strings, NULL, NULL, NULL, NULL);
+  ps->motifs.lookup = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL);
   //set up dbs
-  ps->databases.lookup = rbtree_create(compare_strings, NULL, NULL, NULL, NULL);
+  ps->databases.lookup = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL);
   //set up postponed scores
   ps->postponed_scores = rbtree_create(compare_scores, NULL, NULL, NULL, NULL);
 }

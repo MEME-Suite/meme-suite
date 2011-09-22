@@ -1,9 +1,9 @@
 #ifndef BEADSTRING_H
 #define BEADSTRING_H
 
-#include "string-list.h"    // List of strings (for motif IDs).
 #include "utils.h"          // Generic utilities. 
 #include "alphabet.h"
+#include "red-black-tree.h"
 
 // Structure for tracking beadstring command line parameters.
 typedef struct options {
@@ -43,7 +43,8 @@ typedef struct options {
   double  progress;      /* interval between progress reports */
 
   ALPH_T alphabet;    // Alphabet specified by MEME file.
-  STRING_LIST_T* requested_motifs; /* Indices of requested motifs. */
+  RBTREE_T *request_nums; // Indices of requested motifs.
+  RBTREE_T *request_ids; // IDs of requested motifs
 } OPTIONS_T;
 
 

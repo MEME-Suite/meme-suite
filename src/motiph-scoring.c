@@ -21,6 +21,32 @@
 
 extern char* program_name;
 
+
+/*************************************************************************
+ * Get the (index of) the base in the sequence in the alignment column
+ * corresponding to the given tree node.
+ *************************************************************************/
+static int get_base_from_node(
+  TREE_T* node,
+  STRING_LIST_T* seq_names,
+  char* alignment_col, 
+  ALPH_T alph
+)
+{
+  char* name = get_label(node);
+  int i = get_index_in_string_list(name, seq_names);
+  if (i == -1) {
+    // No sequence matches the leaf label
+    die("No sequence in the alignment matches the tree "
+          "node labeled %s.\n", name);
+  }
+  char new_char = alignment_col[i];
+  int base = alph_index(alph, new_char);
+  assert(base != -1 && base < alph_size(alph, ALPH_SIZE));
+
+  return(base);
+} // get_sequence_index_from_node
+
 /*************************************************************************
  *  Build a Position Specific Scoring Matrix (PSSM) for alignment columns
  *  given a phylogenetic tree and an array of evolutionary models. 
@@ -34,6 +60,7 @@ extern char* program_name;
  *  The caller is responsible for freeing the returned PSSM.
  *************************************************************************/
 MATRIX_T* build_alignment_pssm_matrix(
+  ALPH_T alph,
   STRING_LIST_T* seq_names, 
   int num_models,
   EVOMODEL_T** models, 
@@ -50,9 +77,9 @@ MATRIX_T* build_alignment_pssm_matrix(
   SUBSTMATRIX_ARRAY_T* bg_substmatrices = NULL;
   SUBSTMATRIX_ARRAY_T* fg_substmatrices = NULL;
 
-  // The number of possible alignment columns is (alph_size^column_height)
+  // The number of possible alignment columns is (asize^column_height)
   // The column height is given by the number of labels in the tree.
-  int alph_size = get_alph_size(ALPH_SIZE);
+  int asize = alph_size(alph, ALPH_SIZE);
   // Use the first column, not the background column (0) because
   // AVERAGE_MODEL has JC_MODEL in background column.
   MODEL_TYPE_T model_type = get_model_type(models[1]);
@@ -69,6 +96,7 @@ MATRIX_T* build_alignment_pssm_matrix(
     // One model is needed for the background to compute column frequencies
     // for the AVERAGE_MODEL.
     substmatrix_table = make_substmatrix_table(
+      alph,
       tree, 
       (model_type == AVERAGE_MODEL) ? 1 : num_models, 
       models
@@ -78,7 +106,7 @@ MATRIX_T* build_alignment_pssm_matrix(
     bg_substmatrices = get_substmatrix_array_from_table(substmatrix_table, 0);
   }
 
-  int num_alignment_cols = (int) pow((double) alph_size, (double) num_labels);
+  int num_alignment_cols = (int) pow((double) asize, (double) num_labels);
   char* alignment_col = mm_malloc((num_labels + 1) * sizeof(char));
   MATRIX_T* pssm_matrix = allocate_matrix(num_models, num_alignment_cols);
   EVOMODEL_T* bg_model = models[0];
@@ -91,6 +119,7 @@ MATRIX_T* build_alignment_pssm_matrix(
     // Translate the column number into a string giving the
     // bases for that column.
     unhash_alignment_col(
+      alph,
       col_index, 
       alignment_col, 
       num_labels
@@ -98,6 +127,7 @@ MATRIX_T* build_alignment_pssm_matrix(
 
     // Calculate the likelihood for this column using the background model.
     double bg_likelihood = site_likelihood(
+      alph,
       alignment_col, 
       seq_names, 
       tree,
@@ -115,6 +145,7 @@ MATRIX_T* build_alignment_pssm_matrix(
     // denominator of the log-odds
     if (model_type == AVERAGE_MODEL) {
       bg_likelihood = site_likelihood(
+        alph,
 	alignment_col, 
 	seq_names, 
 	tree,
@@ -137,6 +168,7 @@ MATRIX_T* build_alignment_pssm_matrix(
       // Calculate the log-odds for this column using the
       // foreground and background models.
       double fg_likelihood = site_likelihood(
+        alph,
         alignment_col, 
         seq_names, 
         tree, 
@@ -173,9 +205,10 @@ MATRIX_T* build_alignment_pssm_matrix(
  *  assigned to the root of t.
  ****************************************************************************/
 static double pruning_algorithm(
+  ALPH_T alph,
   char* alignment_col,
   STRING_LIST_T* seq_names,
-  int root_base,			// base at "root" of current subtree
+  int root_base,                        // base at "root" of current subtree
   TREE_T* tree,
   SUBSTMATRIX_ARRAY_T* substmatrix_array,
   GAP_SUPPORT_T gap_support
@@ -186,9 +219,8 @@ static double pruning_algorithm(
   assert(tree != NULL);
   assert(substmatrix_array != NULL);
 
-  char* alphabet = get_alphabet(FALSE);
-  int alph_size = get_alph_size(ALPH_SIZE);
-  assert(root_base < alph_size);
+  int asize = alph_size(alph, ALPH_SIZE);
+  assert(root_base < asize);
 
   int new_root_base = 0;
   double sum = 0.0; // Sum for normal case.
@@ -200,8 +232,7 @@ static double pruning_algorithm(
       tree, 
       seq_names, 
       alignment_col, 
-      alphabet, 
-      alph_size
+      alph
     );
 
     if (root_base == new_root_base) {
@@ -234,10 +265,11 @@ static double pruning_algorithm(
       // TLB
       // Pr(child | r(t) = root_base) = 
       //   \sum_{x \in \alphabet} Pr(r(t)->x | time=d) Pr(child | r(child)=x)
-      for (new_root_base = 0; new_root_base < alph_size; new_root_base++) {
+      for (new_root_base = 0; new_root_base < asize; new_root_base++) {
 
         double prior = get_matrix_cell(root_base, new_root_base, prob_matrix);
         double prob = pruning_algorithm(
+          alph,
           alignment_col, 
           seq_names, 
           new_root_base, 
@@ -297,7 +329,8 @@ static double pruning_algorithm(
  *  base doesn't match the appropriate sequence site are "pruned" 
  *  by returning a value of 0.0.
  ****************************************************************************/
-static double old_pruning_algorithm(char* alignment_col,
+static double old_pruning_algorithm(ALPH_T alph, 
+                                char* alignment_col,
                                 STRING_LIST_T* seq_names,
                                 char old_base,
                                 TREE_T* tree,
@@ -308,7 +341,7 @@ static double old_pruning_algorithm(char* alignment_col,
   int a, b; // Indices for old base and new base 
   int c; // Index for child nodes
   int i;
-  int alph_size = 0;
+  int asize = 0;
   int num_children = 0;
   double prior = 0.0;
   double prob = 0.0;
@@ -339,22 +372,24 @@ static double old_pruning_algorithm(char* alignment_col,
   else {
     result = 1.0;
     num_children = get_num_children(tree);
-    alph_size = get_alph_size(ALPH_SIZE);
+    asize = alph_size(alph, ALPH_SIZE);
     for (c = 0; c < num_children; c++) {
 
       min = HUGE_VAL;
       sum = 0.0;
       child = get_nth_child(c, tree);
       t = get_length(child);
-      prob_matrix = old_get_model_prob_matrix(model, t);
-      a = alphabet_index(old_base, get_alphabet(FALSE));
+      prob_matrix = old_get_model_prob_matrix(alph, model, t);
+      a = alph_index(alph, old_base);
+      assert(a != -1 && a < asize);
 
       // Call recursively for each child
-      for (b = 0; b < alph_size; b++) {
+      for (b = 0; b < asize; b++) {
 
-        new_base = get_alph_char(b);
+        new_base = alph_char(alph, b);
         prior = get_matrix_cell(a, b, prob_matrix);
         prob = old_pruning_algorithm(
+          alph,
           alignment_col, 
           seq_names, 
           new_base, 
@@ -383,6 +418,7 @@ static double old_pruning_algorithm(char* alignment_col,
  *  at one site in the alignment.
  ****************************************************************************/
 double site_likelihood(
+  ALPH_T alph,
   char* alignment_col,
   STRING_LIST_T* seq_names,
   TREE_T* tree,
@@ -395,14 +431,13 @@ double site_likelihood(
   assert(seq_names != NULL);
   assert(tree != NULL);
 
-  char* alphabet = get_alphabet(FALSE);
-  int alpha_size = get_alph_size(ALPH_SIZE);
+  int alpha_size = alph_size(alph, ALPH_SIZE);
   int i = 0;
   double likelihood = 0.0;
 
   if (model_type == SINGLE_MODEL) {
     // Calculate likelihood directly from PSFM
-    i = alphabet_index(*alignment_col, alphabet);
+    i = alph_index(alph, *alignment_col);
     likelihood = get_array_item(i, priors);
 
   } else if (model_type == AVERAGE_MODEL) {
@@ -411,7 +446,7 @@ double site_likelihood(
     // the log-likelihoods.
     likelihood = 1.0;
     while (*alignment_col != '\0') {
-      i = alphabet_index(*alignment_col, alphabet);
+      i = alph_index(alph, *alignment_col);
       likelihood *= get_array_item(i, priors);
       alignment_col++;
     }
@@ -425,24 +460,24 @@ double site_likelihood(
     // TLB; Check if the root is labeled with a sequence.
     // If it is, this is the target genome.
     // Use the observed base only as the ancestor base.
-    if (has_label(tree)) {			// target genome at root
+    if (has_label(tree)) {                        // target genome at root
       // TLB; Only compute conditional probability given target at root
       start_base = end_base = get_base_from_node(
         tree, 
         seq_names, 
         alignment_col, 
-        alphabet, 
-        alpha_size);
+        alph);
     } 
 
     for (root_base = start_base; root_base <= end_base; root_base++) {
       double prob = pruning_algorithm(
-	alignment_col, 
-	seq_names, 
-	root_base, 
-	tree, 
-	substmatrix_array, 
-	gap_support
+        alph,
+        alignment_col, 
+        seq_names, 
+        root_base, 
+        tree, 
+        substmatrix_array, 
+        gap_support
       );
       double prior = get_array_item(root_base, priors);
       likelihood += (prob * prior);
@@ -459,14 +494,15 @@ double site_likelihood(
  *  Calculate the log likelihood of a phylogenetic tree
  *  at one site in the alignment.
  ****************************************************************************/
-static double old_site_likelihood(char* alignment_col,
+static double old_site_likelihood(
+  ALPH_T alph, 
+  char* alignment_col,
   STRING_LIST_T* seq_names,
   TREE_T* tree,
   ARRAY_T* priors,
   EVOMODEL_T* model,
   GAP_SUPPORT_T gap_support) {
 
-  char* a = NULL;
   int alpha_size = 0;
   int i, num_seq;
   double prob = 0.0;
@@ -476,18 +512,17 @@ static double old_site_likelihood(char* alignment_col,
 
   assert(model != NULL);
 
-  a = get_alphabet(FALSE);
   model_type = get_model_type(model);
   if (model_type == SINGLE_MODEL) {
     // Calculate likelihood directly from PSFM
-    i = alphabet_index(*alignment_col, a);
+    i = alph_index(alph, *alignment_col);
     likelihood = get_array_item(i, priors);
   } else if (model_type == AVERAGE_MODEL) {
     // Calculate likelihood directly from PSFM averaged over 
     // bases in alignment column.
     num_seq = 0;
     while (*alignment_col != '\0') {
-      i = alphabet_index(*alignment_col, a);
+      i = alph_index(alph, *alignment_col);
       likelihood += get_array_item(i, priors);
       alignment_col++;
       num_seq++;
@@ -495,9 +530,9 @@ static double old_site_likelihood(char* alignment_col,
     likelihood = likelihood / num_seq;
   } else {
     // Calculate likelihood using Felsenstein pruning algorithm
-    alpha_size = get_alph_size(ALPH_SIZE);
+    alpha_size = alph_size(alph, ALPH_SIZE);
     for (i = 0; i < alpha_size; i++) {
-      prob = old_pruning_algorithm(alignment_col, seq_names, get_alph_char(i), 
+      prob = old_pruning_algorithm(alph, alignment_col, seq_names, alph_char(alph, i), 
                                tree, model, gap_support);
       prior = get_array_item(i, priors);
       likelihood += (prob * prior);
@@ -510,7 +545,8 @@ static double old_site_likelihood(char* alignment_col,
 /*************************************************************************
  * Calculate the log odds score score at a single position.
  *************************************************************************/
-double slowly_compute_logodds(
+static double slowly_compute_logodds(
+  ALPH_T         alph,
   int            i,
   char*          alignment_col,
   ALIGNMENT_T*   alignment,
@@ -524,9 +560,9 @@ double slowly_compute_logodds(
 {
   // Compute the foreground and background scores.
   get_alignment_col(i, alignment_col, alignment);
-  double fg_result = old_site_likelihood(alignment_col, seq_names, tree,
+  double fg_result = old_site_likelihood(alph, alignment_col, seq_names, tree,
 					 bg_freqs, fg_model, gap_support);
-  double bg_result = old_site_likelihood(alignment_col, seq_names, tree,
+  double bg_result = old_site_likelihood(alph, alignment_col, seq_names, tree,
 					 bg_freqs, bg_model, gap_support);
 
   // Compute the log-odds score.
@@ -542,6 +578,7 @@ double slowly_compute_logodds(
  * Returns number of sites scored (not skipped).
  *************************************************************************/
 int score_sequence_in_alignment(
+  ALPH_T          alph,
   int             ref_seq_index,
   ALIGNMENT_T*    alignment,
   char*           motif_id,
@@ -656,7 +693,7 @@ int score_sequence_in_alignment(
         }
         break;
       }
-      if (alignment_site_ambiguous(i + j, alignment) == TRUE) {
+      if (alignment_site_ambiguous(alph, i + j, alignment) == TRUE) {
         skip_window = TRUE;
         if (verbosity >= DUMP_VERBOSE) {
           fprintf(
@@ -698,12 +735,12 @@ int score_sequence_in_alignment(
         int alignment_col_index;
         if (get_model_type(models[0]) == SINGLE_MODEL) {
 	  //fprintf(stderr, "HERE 2.2.1\n");
-          alignment_col_index = alphabet_index(window_seq[j], get_alphabet(FALSE));
+          alignment_col_index = alph_index(alph, window_seq[j]);
         } else {
 	  
 	  //fprintf(stderr, "HERE 2.2.2\n");
           get_alignment_col(i + j, alignment_col, alignment);
-          alignment_col_index = hash_alignment_col(alignment_col, num_sequences);
+          alignment_col_index = hash_alignment_col(alph, alignment_col, num_sequences);
         }
         //log_odds += get_matrix_cell(j, alignment_col_index, pssm);
         log_odds += get_pssm_score(j, alignment_col_index, pssm);
@@ -713,6 +750,7 @@ int score_sequence_in_alignment(
       else {
 	//fprintf(stderr, "HERE 2.3\n");
         log_odds += slowly_compute_logodds(
+          alph,
           i, alignment_col, alignment,
           get_species_names( alignment), 
           tree, bg_freqs,
@@ -790,6 +828,7 @@ int score_sequence_in_alignment(
  * Returns number of sites scored (not skipped).
  *************************************************************************/
 int bls_score_sequence_in_alignment(
+  ALPH_T          alph,
   int             ref_seq_index,
   ALIGNMENT_T*    alignment,
   char*           motif_id,
@@ -858,6 +897,7 @@ int bls_score_sequence_in_alignment(
 		new_threshold = pthresh;
 
 	temp_scored = score_sequence_in_alignment( 
+                alph,
 		i, 
 		alignment, 
 		motif_id, 
@@ -892,6 +932,7 @@ int bls_score_sequence_in_alignment(
 		
 		//fprintf(stderr, "About to run Negative motif...\n");
 		temp_scored = score_sequence_in_alignment( 
+                        alph,
 			i, 
 			alignment, 
 			inverse_motif_id, 
@@ -1107,29 +1148,3 @@ int bls_score_sequence_in_alignment(
 
   return(n_scored);
 } // bls_score_sequence_in_alignment
-
-/*************************************************************************
- * Get the (index of) the base in the sequence in the alignment column
- * corresponding to the given tree node.
- *************************************************************************/
-int get_base_from_node(
-  TREE_T* node,
-  STRING_LIST_T* seq_names,
-  char* alignment_col, 
-  char* alphabet, 
-  int alph_size
-)
-{
-  char* name = get_label(node);
-  int i = get_index_in_string_list(name, seq_names);
-  if (i == -1) {
-    // No sequence matches the leaf label
-    die("No sequence in the alignment matches the tree "
-          "node labeled %s.\n", name);
-  }
-  char new_char = alignment_col[i];
-  int base = alphabet_index(new_char, alphabet);
-  assert(base < alph_size);
-
-  return(base);
-} // get_sequence_index_from_node

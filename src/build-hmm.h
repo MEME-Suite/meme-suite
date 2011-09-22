@@ -30,8 +30,7 @@ void build_linear_hmm
   (ARRAY_T*  spacer_dist,
    ORDER_T*  order_spacing,
    int       spacer_length, 
-   MOTIF_T*  motifs,
-   int       nmotifs,
+   RBTREE_T* motifs,
    BOOLEAN_T fim,
    MHMM_T**  the_hmm);
 

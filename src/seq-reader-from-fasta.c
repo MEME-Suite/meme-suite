@@ -32,13 +32,12 @@ typedef struct seq_reader_from_fasta {
   char* sequence_name;
   size_t sequence_name_len;
   FILE *fasta_file;
-  char *alphabet;
+  ALPH_T alphabet;
 } SEQ_READER_FROM_FASTA_T;
-
 
 // Forward declarations
 
-DATA_BLOCK_READER_T *new_seq_reader_from_fasta(const char *filename);
+DATA_BLOCK_READER_T *new_seq_reader_from_fasta(ALPH_T alph, const char *filename);
 void free_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader);
 BOOLEAN_T close_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader);
 BOOLEAN_T reset_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader);
@@ -61,7 +60,7 @@ BOOLEAN_T get_next_data_block_from_seq_reader_from_fasta(
  * This function creates an instance of a data block reader UDT for reading
  * sequence segments from a FASTA file.
  *****************************************************************************/
-DATA_BLOCK_READER_T *new_seq_reader_from_fasta(const char *filename) {
+DATA_BLOCK_READER_T *new_seq_reader_from_fasta(ALPH_T alph, const char *filename) {
   SEQ_READER_FROM_FASTA_T *fasta_reader = mm_malloc(sizeof(SEQ_READER_FROM_FASTA_T) * 1);
   fasta_reader->at_start_of_line = TRUE;
   int filename_len = strlen(filename) + 1;
@@ -73,8 +72,7 @@ DATA_BLOCK_READER_T *new_seq_reader_from_fasta(const char *filename) {
   fasta_reader->sequence_header_len = 0;
   fasta_reader->sequence_name = NULL;
   fasta_reader->sequence_name_len = 0;
-
-  fasta_reader->alphabet = get_alphabet(TRUE /* include ambiguity codes */);
+  fasta_reader->alphabet = alph;
   if (
     open_file(
       filename, 
@@ -557,17 +555,15 @@ BOOLEAN_T get_next_data_block_from_seq_reader_from_fasta(
       raw_seq[num_read] = toupper(c);
       // Check that character is legal in alphabet. 
       // If not, replace with wild card character.
-      if (!char_in_string(fasta_reader->alphabet, raw_seq[num_read])) {
-        ALPH_T alphabet_type = which_alphabet();
-        char wild_card = (alphabet_type ==  PROTEIN_ALPH ? ANY_AMINO : ANY_BASE);
-        raw_seq[num_read] = wild_card;
-	      fprintf(
+      if (!alph_is_known(fasta_reader->alphabet, raw_seq[num_read])) {
+        raw_seq[num_read] = alph_wildcard(fasta_reader->alphabet);
+        fprintf(
           stderr, 
-          "Warning: %c is not a valid character in alphabet %s.\n"
+          "Warning: %c is not a valid character in %s alphabet.\n"
           "         Converting %c to %c.\n",
-		      c,
-          fasta_reader->alphabet,
-		      c,
+          c,
+          alph_name(fasta_reader->alphabet),
+          c,
           raw_seq[num_read]
         );
       }

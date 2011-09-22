@@ -21,27 +21,24 @@
 #include "../array.h"       // Routines for floating point arrays.
 #include "../alphabet.h"
 #include "../motif.h"
+#include "../motif-spec.h"
 
 /*****************************************************************************
  * Allocate a new motif with the given contents.
  *****************************************************************************/
 MOTIF_T* new_motif
-  (MATRIX_T* frequencies)
+  (ALPH_T alph, MATRIX_T* frequencies)
 {
   MOTIF_T* a_motif;
   a_motif = mymalloc(sizeof(MOTIF_T));
 
   // Free any existing freq. matrix.
-  if (a_motif->freqs == NULL) {
-    free_matrix(a_motif->freqs);
-  }
+  memset(a_motif, 0, sizeof(MOTIF_T));
 
   // Store the given matrix.
+  a_motif->alph = alph;
   a_motif->length = get_num_rows(frequencies);
-  a_motif->alph_size = get_num_cols(frequencies);
   a_motif->freqs = duplicate_matrix(frequencies);
-  a_motif->scores = NULL;
-  a_motif->url = NULL;
 
   return(a_motif);
 }
@@ -79,8 +76,6 @@ int test_get_info_content_position
  ****************************************************************************/
 START_TEST(test_motif_functions) {
 
-  set_alphabet(QUIET_VERBOSE, "ACGT");
-
   MATRIX_T* pssm = allocate_matrix(3, 4);
   set_matrix_cell(0, 0, 0.1, pssm);
   set_matrix_cell(0, 1, 0.7, pssm);
@@ -102,7 +97,7 @@ START_TEST(test_motif_functions) {
   set_array_item(3, 0.25, background);
   
   // Define a new motif of width 3.
-  MOTIF_T* my_motif = new_motif(pssm);
+  MOTIF_T* my_motif = new_motif(DNA_ALPH, pssm);
 
   // Test a variety of thresholds.
   test_get_info_content_position(TRUE, 10, background, my_motif, 0);

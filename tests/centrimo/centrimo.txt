@@ -1,0 +1,4 @@
+# motif             	E-value	adj_p-value	log_adj_p-value	bin_width	total_width	sites_in_bin	total_sites	p_success	p-value	mult_tests
+# Found 2 motifs with E-values <= 10
+ACRCCC              	4.4e-055	2.2e-055	-125.9	129	495	299	496	0.26061	8.9e-058	247
+TTATCW              	3.5e-042	1.7e-042	-96.16	175	495	330	497	0.35354	7.0e-045	247

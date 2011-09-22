@@ -1,4 +1,6 @@
 .gdb_history
+ARCHIVE_REVISION
+ARCHIVE_DATE
 Makefile
 Makefile.in
 aclocal.m4

@@ -339,8 +339,8 @@ sub check_params {
 
   # get FASTA sequences and information about them
   ($fasta_data, $alphabet, $num, $min, $max, $ave, $total)
-    = $utils->get_sequence_data($data, $datafile_name, $MAXDATASET, $shuffle, $purgeoptions,
-       $dustoptions);
+    = $utils->get_sequence_data($data, $datafile_name, MAX => $MAXDATASET, 
+        SHUFFLE => $shuffle, PURGE => $purgeoptions, DUST => $dustoptions);
   $alphabet = lc($alphabet);
 
   # get the background model file
@@ -366,7 +366,7 @@ sub check_params {
 	      "for discriminative motif discovery") if($dist eq "tcm");
     ($neg_data, $neg_alphabet, $neg_num, $neg_min, $neg_max, $neg_ave, $neg_total)
         = $utils->get_sequence_data(undef, $upload_negfile_name, 
-                  $MAXDATASET*4, 0, undef, undef, "negative dataset");
+                  MAX => $MAXDATASET*4, NAME => "negative dataset");
     $logger->trace("neg_num: " . $neg_num . 
       " neg_min: " . $neg_min . " neg_max: " . $neg_max . 
       " neg_ave: " . $neg_ave . " neg_total: " . $neg_total) if $logger;

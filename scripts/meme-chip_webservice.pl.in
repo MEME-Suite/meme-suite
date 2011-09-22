@@ -12,7 +12,8 @@ use Getopt::Long;
 use Pod::Usage;
 
 use Globals;
-use MemeWebUtils qw(add_status_msg update_status loggable_args loggable_date write_invocation_log);
+use ExecUtils qw(stringify_args);
+use MemeWebUtils qw(add_status_msg update_status loggable_date write_invocation_log);
 
 =head1 NAME
 
@@ -42,7 +43,7 @@ meme-chip_webservice [options] <sequences> <motif db patterns>
 =cut
 
 # variables for the service invocation log
-my $log_args = loggable_args(@ARGV);
+my $log_args = stringify_args(@ARGV);
 my $log_date = loggable_date();
 my $log_file = 'memechip-log';
 

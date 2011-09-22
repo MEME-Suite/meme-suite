@@ -49,8 +49,8 @@ extern int p2i(
 );
 
 extern double *get_markov_from_sequence(
-  char *seq,                    // the raw ASCII sequence
-  char *alpha,                  // alphabet expected; should contain "X"
+  char *seq,                    // the raw ASCII sequence (call may modify)
+  const char *alpha,            // alphabet expected; should contain "X"
   BOOLEAN rc,                   // average reverse complements if TRUE
   int order,                    // order of Markov model to create
   double pseudocount            // the pseudocount

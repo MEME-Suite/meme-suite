@@ -11,7 +11,13 @@ else
 MEME_DOC_DIR = $(prefix)/doc
 endif
 
+ARCHIVE_REVISION = $(shell cat ../ARCHIVE_REVISION)
+ARCHIVE_DATE = $(shell cat ../ARCHIVE_DATE)
+
 SEDSPEC = \
+	-e 's%@ARCHIVE_REVISION@%$(ARCHIVE_REVISION)%' \
+	-e 's%@ARCHIVE_DATE@%$(ARCHIVE_DATE)%' \
+	-e 's%@ARCHIVE_VERSION@%$(VERSION)%' \
 	-e 's%@WEB_DIR@%$(WEBDIR)%' \
 	-e 's%@TMP_DIR@%$(MEME_TEMP)%' \
 	-e 's%@WHICHPERL@%$(PERL)%' \
@@ -19,6 +25,7 @@ SEDSPEC = \
 	-e 's%@PERLMODDIR@%$(perlmoddir)%' \
 	-e 's%@PERLLIBDIR@%$(libdir)/perl%' \
 	-e 's%@WHICHPYTHON@%$(PYTHON)%' \
+	-e 's%@WHICHGHOSTSCRIPT@%$(GHOSTSCRIPT)%' \
 	-e 's%@MACH_ID@%$(MACHID)%' \
 	-e 's%@sendmail@%$(SENDMAIL)%' \
 	-e 's%@mail@%$(MAIL)%' \
@@ -42,7 +49,7 @@ SEDSPEC = \
 BUILT_PERL_MOD = MemeWebUtils.pm convert2html.pl
 
 perlmoddir=$(libdir)/perl
-perlmod_SCRIPTS = $(BUILT_PERL_MOD) MotifUtils.pm CatList.pm
+perlmod_SCRIPTS = $(BUILT_PERL_MOD) ExecUtils.pm MotifUtils.pm CatList.pm
 
 MEME_TESTS = runcheck metatest
 
@@ -120,6 +127,7 @@ DUALUSE_SERVICES = \
   tomtom_webservice
 
 WEBSERVICE_SERVICES = \
+  dreme_webservice \
   meme-chip_webservice \
   spamo_webservice
 
@@ -184,7 +192,7 @@ fasta-dinucleotide-shuffle.py: fasta-dinucleotide-shuffle
   chmod +x $@
 
 # python input files
-%: %.py.in sequence.py hypergeometric.py
+%: %.py.in sequence.py hypergeometric.py ../ARCHIVE_DATE ../ARCHIVE_REVISION
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
 
@@ -224,7 +232,9 @@ CLEANFILES = \
 EXTRA_DIST = \
   CatList.pm \
   comb-dynamicprog.pl \
+  DiffXML.pm \
   download \
+  ExecUtils.pm \
   hypergeometric.py \
   hypergeometric-dynamicprog.pl \
   MotifUtils.pm \

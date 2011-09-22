@@ -70,6 +70,7 @@
 */
 /**********************************************************************/
 
+#include <assert.h>
 #include <errno.h>
 #include <stdarg.h>
 #include <string.h>
@@ -81,7 +82,7 @@
 #include "buffer.h"
 #include "dir.h"
 #include "io.h"
-#include "meme-io.h"
+#include "motif-in.h"
 #include "alphabet.h"
 #include "diagram.h"
 #include "projrel.h"
@@ -785,10 +786,10 @@ static void get_scores(
 */
 /**********************************************************************/
 static int get_motifs(
-  BOOLEAN translate_dna,            /* database is DNA and motifs protein */
-  MOTIF_T *meme_io_motifs,      /* array of motifs loaded by meme-io */
+  BOOLEAN translate_dna,        /* database is DNA and motifs protein */
+  ARRAYLST_T *meme_io_motifs,   /* array of motifs loaded by meme-io */
   int meme_io_motif_num,        /* number of motifs loaded by meme-io */
-  char *alphabet,               /* alphabet of logodds matrices */
+  const char *alphabet,         /* alphabet of logodds matrices */
   char *blast_alphabet,         /* corresponding BLAST alphabet */
   int *p[MAXASCII],             /* alphabet permutation/substitution matrix */
   BOOLEAN shuffle,              /* shuffle the motif columns */
@@ -1300,7 +1301,7 @@ static inline void output_mast_xml_hit(
  */
 /**********************************************************************/
 void output_mast_xml(FILE *out, BOOLEAN translate_dna, 
-    char *alphabet, BOOLEAN use_seq_comp, char *bg_file, double *back,
+    const char *alphabet, BOOLEAN use_seq_comp, char *bg_file, double *back,
     BOOLEAN removed_correlated, double max_correlation, 
     int nmotifs, int nbad, LO **good_motifs, LO **all_motifs, 
     char *motifs_source, char *motifs_name, time_t motifs_last_mod,
@@ -1309,7 +1310,8 @@ void output_mast_xml(FILE *out, BOOLEAN translate_dna,
     int argc, char **argv, STYPE strand_handling, double max_seq_evalue, 
     BOOLEAN adj_hit_pvalue, double max_hit_pvalue, double max_weak_pvalue) {
   int i, j, last_gap_start1, last_gap_start2, seg_start, seg_width, total_motifs, lpos, longest_motif_len;
-  char *strand_handling_str, *bg_source_str, *letter, *matches, *translation;
+  char *strand_handling_str, *bg_source_str, *matches, *translation;
+  const char *letter;
   char xml_convert_buffer[500];
   time_t now;
   double cycles;
@@ -1608,7 +1610,7 @@ extern int main (int argc, char *argv[])
   char *out_dir = default_out_dir;      /* the output directory */
   BOOLEAN clobber = TRUE;               /* should output directory be overwritten */
   char *xml_path = NULL;                /* the xml output path  */
-  char *alphabet = "";                  /* alphabet as loaded from motifs file */
+  const char *alphabet;                 /* alphabet as loaded from motifs file */
   char *mo_source = "";                 /* the file path or "-" indicating
                                            stdin. The file will be in a meme
                                            motif format as supported by 
@@ -1807,14 +1809,14 @@ extern int main (int argc, char *argv[])
     w_thresh = m_thresh;                        /* no weak threshold */
   }
 
-  /* load motifs using meme-io, this is a bit of a hack since 
+  /* load motifs using motif-in, this is a bit of a hack since 
    * I don't want to break anything and so I'm making a minimum
    * of changes...*/
   {
-    MOTIF_T meme_io_motifs[MAX_MOTIFS]; 
+    ARRAYLST_T *motif_in_motifs; 
     int num_motifs;
-    ARRAY_T *background;
-    BOOLEAN_T has_reverse_strand;
+    MREAD_T *mread;
+    ALPH_T alph;
 
     mo_last_mod = time(NULL);
 #ifdef UNIX
@@ -1826,25 +1828,21 @@ extern int main (int argc, char *argv[])
     }
 #endif
 
-    background = NULL;
+    mread = mread_create(mo_source, OPEN_MFILE);
+    motif_in_motifs = mread_load(mread, NULL);
+    alph = mread_get_alphabet(mread);
+    mread_destroy(mread);
 
-    read_meme_file(mo_source,
-       bfile, // bg file name
-       0, //pseudocounts
-       REQUIRE_PSSM,
-       &num_motifs,
-       meme_io_motifs, 
-       NULL,//motif occurrences
-       &has_reverse_strand,
-       &background);
+    if (arraylst_size(motif_in_motifs) == 0) die("No motifs.\n");
 
-    free_array(background);
-
-    // note that set_alphabet is called by read_meme_file
-    alphabet = get_alphabet(FALSE); 
+    // convert the alphabet into a string
+    if (alph != DNA_ALPH && alph != PROTEIN_ALPH) die("Unsupported alphabet.\n");
+    alphabet = alph_string(alph);
+    
 
     //limit the number of motifs
-    if (first_motifs > 0 && first_motifs < num_motifs) {
+    num_motifs = arraylst_size(motif_in_motifs);
+    if (first_motifs > 0 && first_motifs < arraylst_size(motif_in_motifs)) {
       num_motifs = first_motifs;
     }
     // initialize the background frequencies and alphabets 
@@ -1852,9 +1850,12 @@ extern int main (int argc, char *argv[])
       &blast_alphabet, perm);
 
     // get the motifs and parse the ordering and spacing diagram
-    nmotifs = get_motifs(translate_dna, meme_io_motifs, num_motifs, alphabet, 
+    nmotifs = get_motifs(translate_dna, motif_in_motifs, num_motifs, alphabet, 
         blast_alphabet, perm, shuffle, min_ev, umotifs, mlist, motifs, 
         good_motif_los, back, MAST_RANGE);
+
+    // destroy the motif-in motifs
+    arraylst_destroy(destroy_motif, motif_in_motifs);
   }
   /* get list of motifs that should be removed */
   nbad = get_bad_motifs(MAXCORR, nmotifs, good_motif_los, bad_list);

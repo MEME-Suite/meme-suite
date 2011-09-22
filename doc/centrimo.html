@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>CentriMo</title>
+    <link href="meme-suite-new.css" rel="stylesheet" type="text/css">
+    <link rel="icon" type="image/png" href="../images/memesuite_icon.png">
+  </head>
+  <body>
+    <div class="memesuitelogo">
+      <h1>The MEME Suite</h1>
+      <h2>Motif-based sequence analysis tools</h2>
+    </div>
+    <h2>CentriMo</h2>
+    <h3>Usage</h3>
+    <div class="indent">
+      <code>centrimo [options] &lt;motif file&gt; &lt;sequence file&gt;</code>
+    </div>
+    <h3>Description</h3>
+    <div class="indent">
+      <p>CentriMo evaluates if motifs are centerally enriched in a set of 
+      sequences.</p>
+    </div>
+
+    <h3>Inputs</h3>
+    <div class="indent">
+      <h4>Motif File</h4>
+      <div class="indent">
+        <p>A file containing motifs. Outputs from MEME and DREME are supported 
+        along with minimal MEME format for which there are conversion scripts 
+        avaliable to support other formats. Input motifs that are likely to
+        appear in the sequences.</p>
+      </div>
+
+      <h4>Sequence File</h4>
+      <div class="indent">
+        <p>A file containing FASTA formatted sequences which are expected to 
+        have the most interesing motifs appearing frequently in center. 
+        Typically this will be sequences centered on ChIP-seq peaks.</p>
+      </div>
+
+    <h3>Outputs</h3>
+    <div class="indent">
+      <p>CentriMo outputs a text file called centrimo.txt which gives information
+      on which motifs are most centrally enriched. If you have gnuplot installed
+      it also creates a plot showing the output site probability curves for the
+      top motifs. Additionally it creates the file site_counts.txt which can be
+      used with centrimo-plots to regenerate the plots.</p>
+    </div>
+    <h3>Options</h3>
+    <div class="indent">
+    <table class="options">
+      <tr>
+        <th>Option</th>
+        <th>Parameter</th>
+        <th>Description</th>
+        <th>Default Behaviour</th>
+      </tr>
+      <tr>
+        <th colspan="4">Input/Output</th>
+      </tr>
+      <tr>
+        <td>--o</td>
+        <td>&lt;directory&gt;</td>
+        <td>Create the directory and write output files in it. This option is not compatible with -oc as only one output directory is allowed.</td>
+        <td>The program behaves as if <code>--oc&nbsp;centrimo_out</code> had been specified.</td>
+      </tr>
+      <tr>
+        <td>--oc</td>
+        <td>&lt;directory&gt;</td>
+        <td>Create the directory but if it already exists allow overwriting the contents. 
+          This option is not compatible with --o as only one output directory is allowed.</td>
+        <td>The program behaves as if <code>--oc&nbsp;centrimo_out</code> had been specified.</td>
+      </tr>
+      <tr>
+        <td>--bgfile</td>
+        <td>&lt;bg file&gt;</td>
+        <td>Read a zero order background from the specified file. If motif-file 
+        is specified then read the background from the motif file.</td>
+        <td>The program uses the base frequencies in the input sequences.</td>
+      </tr>
+      <tr>
+        <th colspan="4">Scanning</th>
+      </tr>
+      <tr>
+        <td>--seed</td>
+        <td>&lt;seed&gt;</td>
+        <td>Specify a number as the seed for initializing the pseudo-random number generator.</td>
+        <td>A seed of 0 is used.</td>
+      </tr>
+      <tr>
+        <td>--score</td> 
+        <td>&lt;S&gt;</td>   
+        <td>The score threshold for PWMs, in bits. Sequences without a site 
+          with score &gt;= &lt;S&gt; are ignored.</td> 
+        <td>A score of 5 is used.</td>
+      </tr>
+      <tr>
+        <th colspan="4">Summarizing</th>
+      </tr>
+      <tr>
+        <td>--maxplots</td>
+        <td>&lt;N&gt;</td>
+        <td>Output site-probability curves for the &lt;N&gt; motifs with the 
+          lowest central enrichment p-values on a single plot.<br> 
+          Note: After running 'centrimo', you can use 'centrimo-plots' to 
+          remake plots and/or to make make separate plots for every motif. 
+          Type 'centrimo-plots -h' for more information.</td>
+        <td>Up to 5 plots are combined.</td>
+      </tr>
+      <tr>
+        <th colspan="4">Miscellaneous</th>
+      </tr>
+      <tr>
+        <td>-verbosity</td><td>&lt;level&gt;</td>
+        <td>A number that regulates the verbosity level of the output 
+          information messages. If set to 1 (quiet) then it will only 
+          output error messages whereas the other extreme 5 (dump) 
+          outputs lots of mostly useless information.</td>
+        <td>The verbosity level is set to 2 (normal).</td>
+      </tr>
+    </table>
+    </div>
+  </body>
+</html>

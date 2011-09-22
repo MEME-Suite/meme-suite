@@ -72,7 +72,8 @@ xmlChar* read_xml_node_property(
 /***********************************************************************
  * Read and set the alphabet from a parsed XML document.
  ***********************************************************************/
-void read_alphabet_from_xml(xmlXPathContextPtr xpath_ctxt) {
+ALPH_T read_alphabet_from_xml(xmlXPathContextPtr xpath_ctxt) {
+  ALPH_T alph;
 
   xmlXPathObjectPtr xpathObj = NULL;
   xmlChar* property = NULL;
@@ -104,24 +105,25 @@ void read_alphabet_from_xml(xmlXPathContextPtr xpath_ctxt) {
     xmlFree(property);
   }
   buffer[i] = 0;
-  set_alphabet(verbosity, buffer);
+  alph = alph_type(buffer, alph_size+1);
 
   myfree(buffer);
   xmlXPathFreeObject(xpathObj);
 
+  return alph;
 }
 
 /***********************************************************************
  * Read the background letter frequencies from XML.
  * Caller is responsible for freeing the returned array.
  ***********************************************************************/
-ARRAY_T* read_bg_freqs_from_xml(xmlXPathContextPtr xpath_ctxt) {
+ARRAY_T* read_bg_freqs_from_xml(xmlXPathContextPtr xpath_ctxt, ALPH_T alph) {
 
   xmlXPathObjectPtr xpathObj = NULL;
   ATYPE    value;
   ARRAY_T* bg_freqs;
 
-  int alph_size = get_alph_size(ALPH_SIZE);
+  int a_size = alph_size(alph, ALPH_SIZE);
 
   // Use XPATH to get the background frequencies from XML
   xpathObj = xpath_query(
@@ -132,10 +134,10 @@ ARRAY_T* read_bg_freqs_from_xml(xmlXPathContextPtr xpath_ctxt) {
   xmlXPathFreeObject(xpathObj);
 
   // The number of background frequences should match the alphabet size.
-  assert(num_values == alph_size);
+  assert(num_values == a_size);
 
   // Allocate the array.
-  bg_freqs= allocate_array(get_alph_size(ALL_SIZE));
+  bg_freqs= allocate_array(alph_size(alph, ALL_SIZE));
 
   // XML doesn't enforce any order on the emission probability values,
   // so force reading bg frequency values in alphabet order.
@@ -143,14 +145,14 @@ ARRAY_T* read_bg_freqs_from_xml(xmlXPathContextPtr xpath_ctxt) {
   char xpath_expression[MAX_XPATH_EXPRESSION];
   xmlNodePtr currValueNode = NULL;
   int i_node = 0;
-  for (i_node = 0; i_node < alph_size; i_node++) {
+  for (i_node = 0; i_node < a_size; i_node++) {
     // Build the XPATH expression to get bg freq for a character.
     snprintf(
       xpath_expression,
       MAX_XPATH_EXPRESSION,
       "//*/background_frequencies/"
       "alphabet_array/value[@letter_id='letter_%c']",
-      get_alph_char(i_node)
+      alph_char(alph, i_node)
     );
     // Read the selected bg frequency.
     xpathObj = xpath_query(xpath_ctxt, xpath_expression);
@@ -164,10 +166,10 @@ ARRAY_T* read_bg_freqs_from_xml(xmlXPathContextPtr xpath_ctxt) {
   }
 
   // Make sure the frequencies add up to 1.0. 
-  normalize_subarray(0, alph_size, 0.0, bg_freqs);
+  normalize_subarray(0, a_size, 0.0, bg_freqs);
 
   // Fill in ambiguous characters. 
-  fill_in_ambiguous_chars(FALSE, bg_freqs);
+  calc_ambigs(alph, FALSE, bg_freqs);
 
   return bg_freqs;
 

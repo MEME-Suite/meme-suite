@@ -14,7 +14,6 @@
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
-#include "array.h"
 #include "cisml.h"
 #include "dir.h"
 #include "hash_alph.h"
@@ -25,6 +24,7 @@
 #include "xml-util.h"
 #include "cisml-dtd.h"
 
+#include "array.h"
 const int PATTERN_INCREMENT = 5;
 const int SEQUENCE_INCREMENT = 50;
 const int ELEMENT_INCREMENT = 500;

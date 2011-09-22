@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include "../config.h"
+#include "alphabet.h"
 #include "io.h"
-#include "meme-io.h"
 #include "string-list.h"
 #include "simple-getopt.h"
 #include "utils.h"
@@ -201,7 +201,8 @@ int main(int argc, char* argv[]) {
   // TODO check default behavior
   ARRAY_T *background = NULL;
   if (options.bg_filename != NULL) {
-    background = read_background_file(options.bg_filename); // read the background file
+    ALPH_T alph = INVALID_ALPH;
+    background = get_file_frequencies(&alph, options.bg_filename, NULL);
   }
 
   // Open the matrix file for reading.

@@ -191,6 +191,7 @@ MATRIX_T* get_substmatrix_for_time(
   added to the substmatrix_array structure.
  *************************************************************************/
 static int populate_substmatrix_array(
+  ALPH_T alph, // IN
   EVOMODEL_T* model, // IN
   TREE_T* tree, // IN
   int current_position, // IN
@@ -204,10 +205,11 @@ static int populate_substmatrix_array(
       TREE_T* child = get_nth_child(c, tree);
       double t = get_length(child);
       set_substmatrix_time(array, current_position, t);
-      MATRIX_T* prob_matrix = get_model_prob_matrix(t, model);
+      MATRIX_T* prob_matrix = get_model_prob_matrix(alph, t, model);
       set_substmatrix_matrix(array, current_position, prob_matrix);
       free_matrix(prob_matrix);
       current_position = populate_substmatrix_array(
+        alph,
         model, 
         child, 
         current_position + 1,
@@ -259,6 +261,7 @@ SUBSTMATRIX_TABLE_T* allocate_substmatrix_table(int length) {
   The table is indexed by the edge number of the tree and the evo model.
  *************************************************************************/
 SUBSTMATRIX_TABLE_T* make_substmatrix_table(
+  ALPH_T alph,
   TREE_T* tree, 
   int num_models, 
   EVOMODEL_T** models
@@ -269,7 +272,7 @@ SUBSTMATRIX_TABLE_T* make_substmatrix_table(
   int i;
   for (i = 0; i < num_models; i++) {
     array = allocate_substmatrix_array(num_edges);
-    populate_substmatrix_array(models[i], tree, 0, array);
+    populate_substmatrix_array(alph, models[i], tree, 0, array);
     table->substmatrix_array[i] = array;
   }
 

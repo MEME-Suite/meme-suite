@@ -54,9 +54,9 @@
 /**********************************************************************/
 extern int convert_2_log_odds(
   BOOLEAN translate_dna,// DNA sequences and protein motifs 
-  MOTIF_T *meme_io_motifs, // meme-io motifs 
+  ARRAYLST_T *meme_io_motifs, // meme-io motifs 
   int meme_io_num_motifs, // meme-io num motifs 
-  char *alphabet,	// alphabet of log-odds matrices 
+  const char *alphabet,	// alphabet of log-odds matrices 
   char *blast_alphabet,	// corresponding BLAST alphabet 
   int *p[MAXASCII],	// alphabet permutation/substitution matrix 
   int range, 		// scale entries in logodds matrices to [0..range] 
@@ -84,7 +84,7 @@ extern int convert_2_log_odds(
   //read in all the log-odds matrices
   
   for (nmotifs=0; nmotifs < meme_io_num_motifs; nmotifs++) {	// number of logodds matrix 
-    mo = meme_io_motifs+nmotifs;
+    mo = (MOTIF_T*)arraylst_get(nmotifs, meme_io_motifs);
 
     lo = NULL; Resize(lo, 1, LO);	// create a log odds structure 
     los[nmotifs] = lo;			// put pointer to it in the array 
@@ -145,7 +145,7 @@ extern int convert_2_log_odds(
     lo->alen = alen; 		// set length of alphabet to new alphabet's 
     lo->dna = !strcmp(blast_alphabet, DNAB);	// TRUE if DNA motif 
     lo->imotif = nmotifs+1;	// loading order of motif 
-    copy_string(&(lo->meme_name), mo->id);
+    copy_string(&(lo->meme_name), get_motif_id(mo));
     if (lo->pair) lo->w /= 2;	// double matrix-- divide width in half 
     lo->ws = lo->w * (translate_dna ? 3 : 1);	// motif width in sequence 
 

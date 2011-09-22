@@ -32,7 +32,7 @@
 #include "alphabet.h"
 #include "cisml.h"
 #include "fasta-io.h"
-#include "meme-io.h"
+#include "motif-in.h"
 #include "io.h"
 #include "string-list.h"
 #include "simple-getopt.h"
@@ -71,23 +71,6 @@ void print_score(char* program_name, CISML_T* cisml, FILE* gff_file);
 
 void post_process(CISML_T* cisml, PSSM_PAIR_T** pssm_pairs, BOOLEAN_T normalize_scores);
 
-/*
- * Compare two strings
- */
-int str_casecompar(void *v1, void *v2) {
-	return strcasecmp((const char*)v1, (const char *)v2);
-}
-
-/*
- * Copy an integer
- */
-void* int_copy(void *v1) {
-	int *out;
-	out = mm_malloc(sizeof(int));
-	*out = *((int*)v1);
-	return (void*)out;
-}
-
 /*************************************************************************
  * Entry point for ama
  *************************************************************************/
@@ -112,6 +95,7 @@ int main(int argc, char *argv[]) {
   BOOLEAN_T clobber = FALSE;
   int i;
   int last = 0;
+  ALPH_T alph = INVALID_ALPH;
 
   /**********************************************
    * COMMAND LINE PROCESSING
@@ -338,18 +322,25 @@ int main(int argc, char *argv[]) {
    * Read the motifs and background model.
    **********************************************/
   int num_motifs = 0;
-  int num_motifs_all = 0;
-  MOTIF_T motifs[2 * MAX_MOTIFS];
-  PSSM_PAIR_T* pssm_pairs[MAX_MOTIFS];	// note pssm_pairs is an array of pointers
-
-  BOOLEAN_T has_reverse_strand;
-  BOOLEAN_T read_file = FALSE;
+  MREAD_T *mread;
+  ARRAYLST_T *motifs;
+  PSSM_PAIR_T** pssm_pairs;	// note pssm_pairs is an array of pointers
 
   //this reads any meme file, xml, txt and html
-  read_meme_file(motif_filename, bg_filename, pseudocount,
-    REQUIRE_PSPM, //read pspm, not pssm
-    &num_motifs, motifs, NULL,//motif occurrences
-    &has_reverse_strand, &pos_bg_freqs);
+  mread = mread_create(motif_filename, OPEN_MFILE);
+  mread_set_bg_source(mread, bg_filename);
+  mread_set_pseudocount(mread, pseudocount);
+
+  motifs = mread_load(mread, NULL);
+  alph = mread_get_alphabet(mread);
+  pos_bg_freqs = mread_get_background(mread);
+
+  mread_destroy(mread);
+
+  num_motifs = arraylst_size(motifs);
+
+  // allocate memory for PSSM pairs
+  pssm_pairs = (PSSM_PAIR_T**)mm_malloc(sizeof(PSSM_PAIR_T*) * num_motifs);
 
   if (verbosity >= NORMAL_VERBOSE) 
     fprintf(stderr, "Number of motifs in file %d.\n", num_motifs);
@@ -359,19 +350,15 @@ int main(int argc, char *argv[]) {
   Resize(patterns, num_motifs, PATTERN_T*);
   int motif_index;
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
-    MOTIF_T* motif = &(motifs[motif_index]);
-    char* motif_id = get_motif_id(motif);
-    // Drop the strand indicator from the motif id if doing both strands
-    if (scan_both_strands && (*motif_id == '+' || *motif_id == '-')) motif_id++;
-    patterns[motif_index] = allocate_pattern(motif_id, "");
+    MOTIF_T* motif = (MOTIF_T*)arraylst_get(motif_index, motifs);
+    patterns[motif_index] = allocate_pattern(get_motif_id(motif), "");
     add_cisml_pattern(cisml, patterns[motif_index]);
   }
 
   // make reverse complement motifs and background frequencies.
-  num_motifs_all = num_motifs;
   if (scan_both_strands == TRUE) {
-    add_reverse_complements(&num_motifs_all, motifs);
-    assert(num_motifs_all == (2 * num_motifs));
+    add_reverse_complements(motifs);
+    assert(arraylst_size(motifs) == (2 * num_motifs));
     rev_bg_freqs = allocate_array(get_array_length(pos_bg_freqs));
     complement_dna_freqs(pos_bg_freqs, rev_bg_freqs);
   }
@@ -383,6 +370,12 @@ int main(int argc, char *argv[]) {
    **************************************************************/
   int ns = scan_both_strands ? 2 : 1;	// number of strands
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
+    MOTIF_T *motif, *motif_rc;
+    motif = (MOTIF_T*)arraylst_get(motif_index*ns, motifs);
+    if (scan_both_strands)
+      motif_rc = (MOTIF_T*)arraylst_get(motif_index*ns + 1, motifs);
+    else
+      motif_rc = NULL;
     /*
      *  Note: If scanning both strands, we complement the motif frequencies
      *  but not the background frequencies so the motif looks the same.
@@ -395,7 +388,7 @@ int main(int argc, char *argv[]) {
     double range = 300;		// 100 is not very good; 1000 is great but too slow
     PSSM_T* pos_pssm =
       build_motif_pssm(
-        &(motifs[ns*motif_index]), 
+        motif, 
         pos_bg_freqs, 
         pos_bg_freqs, 
         NULL, // Priors not used
@@ -406,7 +399,7 @@ int main(int argc, char *argv[]) {
       );
     PSSM_T* neg_pssm = (scan_both_strands ?
       build_motif_pssm(
-        &(motifs[ns*motif_index+1]), 
+        motif_rc, 
         rev_bg_freqs, 
         pos_bg_freqs, 
         NULL, // Priors not used
@@ -441,10 +434,10 @@ int main(int argc, char *argv[]) {
   int unique_seqs = 0;      // keeps track on the number of unique sequences
   BOOLEAN_T need_postprocessing = FALSE;
   SEQ_T* sequence = NULL;
-  RBTREE_T* seq_ids = rbtree_create(str_casecompar,NULL,free,int_copy,free);
+  RBTREE_T* seq_ids = rbtree_create(rbtree_strcasecmp,NULL,free,rbtree_intcpy,free);
   RBNODE_T* seq_node;
   BOOLEAN_T created;
-  while (read_one_fasta(fasta_file, max_seq_length, &sequence)) {
+  while (read_one_fasta(alph, fasta_file, max_seq_length, &sequence)) {
     ++seq_loading_num;
 	created = FALSE;
     char* seq_name = get_seq_name(sequence);
@@ -479,9 +472,8 @@ int main(int argc, char *argv[]) {
     if (sdbg_order >= 0) {
       Resize(logcumback, seq_len+1, double);
       char* raw_seq = get_raw_sequence(sequence);
-      char* alpha = get_alphabet(FALSE);
       BOOLEAN rc = FALSE;
-      double *a_cp = get_markov_from_sequence(raw_seq, alpha, rc, sdbg_order, 0);
+      double *a_cp = get_markov_from_sequence(raw_seq, alph_string(alph), rc, sdbg_order, 0);
       log_cum_back(raw_seq, a_cp, sdbg_order, logcumback);
       myfree(a_cp);
     }
@@ -489,7 +481,7 @@ int main(int argc, char *argv[]) {
     // Get the GC content of the sequence if binning p-values by GC
     // and store it in the sequence object.
     if (num_gc_bins > 1) {
-      ARRAY_T *freqs = get_sequence_freqs(sequence);
+      ARRAY_T *freqs = get_sequence_freqs(sequence, alph);
       set_total_gc_sequence(sequence,
         get_array_item(1,freqs) + get_array_item(2,freqs));	// f(C) + f(G)
       free_array(freqs);			// clean up
@@ -503,19 +495,16 @@ int main(int argc, char *argv[]) {
     int ns = scan_both_strands ? 2 : 1;
     for (motif_index = 0; motif_index < num_motifs; motif_index++) {
       PATTERN_T *pattern = patterns[motif_index];
-      MOTIF_T* motif = &(motifs[ns*motif_index]);
-      char* motif_id = get_motif_id(motif);
-      char* bare_motif_id = motif_id;
-      // Drop the strand indicator from the motif id
-      if (*bare_motif_id == '+' || *bare_motif_id == '-') bare_motif_id++;
+      MOTIF_T* motif = (MOTIF_T*)arraylst_get(ns*motif_index, motifs);
+      char* motif_id = (scan_both_strands ? get_motif_st_id(motif) : get_motif_id(motif));
       if (verbosity >= HIGH_VERBOSE) {
-        fprintf(stderr, "Using motif %s of width %d.\n", motif_id, motif->length);
+        fprintf(stderr, "Using motif %s of width %d.\n", motif_id, get_motif_length(motif));
       }
-      if ((selected_motifs == NULL) || (have_string(bare_motif_id, selected_motifs) == TRUE)) {
+      if ((selected_motifs == NULL) || (have_string(get_motif_id(motif), selected_motifs) == TRUE)) {
         if (verbosity >= HIGHER_VERBOSE) {
           fprintf(stderr, "Scanning %s sequence with length %d "
               "abbreviated to %d with motif %s with length %d.\n",
-              seq_name, seq_len, scan_len, motif_id, motif->length);
+              seq_name, seq_len, scan_len, motif_id, get_motif_length(motif));
         }
 		SCANNED_SEQUENCE_T* scanned_seq = NULL;
 
@@ -531,7 +520,7 @@ int main(int argc, char *argv[]) {
 		}
 		
 		// check if scanned component of sequence has sufficient length for the motif
-		if (scan_len < motif->length) {
+		if (scan_len < get_motif_length(motif)) {
 			// set score to zero and p-value to 1 if not set yet
 			if(!has_scanned_sequence_score(scanned_seq)){
 				set_scanned_sequence_score(scanned_seq, 0.0);
@@ -544,7 +533,7 @@ int main(int argc, char *argv[]) {
 			if (verbosity >= HIGH_VERBOSE) fprintf(stderr, "%s too short for motif %s. Score set to 0!\n", seq_name, motif_id);
 		} else {  
 			// scan the sequence using average/maximum motif affinity
-			ama_sequence_scan(sequence, logcumback, pssm_pairs[motif_index], scoring, 
+			ama_sequence_scan(alph, sequence, logcumback, pssm_pairs[motif_index], scoring, 
 							  pvalues, last, scanned_seq, &need_postprocessing);
 		}
 
@@ -599,9 +588,8 @@ int main(int argc, char *argv[]) {
   /**************************************
    * Clean up.
    **************************************/
+  free_motifs(motifs);
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
-    free_motif(&motifs[motif_index]);
-    if (scan_both_strands) free_motif(&motifs[num_motifs + motif_index]);
     free_pssm_pair(pssm_pairs[motif_index]);
   }
   free_array(pos_bg_freqs);
@@ -675,52 +663,59 @@ void print_score(char* program_name, CISML_T* cisml, FILE* gff_file) {
  adjust/normalize scores and p-values
  **********************************************************************/
 void post_process(CISML_T* cisml, PSSM_PAIR_T** pssm_pairs, BOOLEAN_T normalize_scores){
-	int m_index, seq_index;
-	for (m_index=0; m_index<get_cisml_num_patterns(cisml);++m_index){
-		PATTERN_T* pattern = get_cisml_patterns(cisml)[m_index];
-		double maxscore = 1;
-		
-		// FIXME: This should be done to the PSSM, not the individual scores!!!
-		// Normalize the scores to RMA format if necessary.
-		if (normalize_scores) {
-			int k;
-			PSSM_T* pssm = pssm_pairs[m_index]->pos_pssm;
-			for (k=0;k<pssm->w;k++) {
-				double maxprob = -BIG;		// These are scores, not probabilities!!!
-				char *letters = "ACGT";		// DNA hard-coded.
-				char c;
-				while ((c = *(letters++))) {
-					double prob = get_matrix_cell(k, alphabet_index(c, alphabet), pssm->matrix);
-					if (maxprob < prob) maxprob = prob;
-				}
-				maxscore *= maxprob;
-			}
-		}
-		
-		// adjust each scanned sequence
-		for (seq_index=0; seq_index<get_pattern_num_scanned_sequences(pattern);++seq_index){
-			SCANNED_SEQUENCE_T* scanned_seq = get_pattern_scanned_sequences(pattern)[seq_index];
-			// only adjust scores and p-values if more than one copy was scored
-			// num_scanned_positions is (mis-)used in ama to indicate the number of times 
-			// a sequence identifier 0occured in the set
-			if (get_scanned_sequence_num_scanned_positions(scanned_seq) > 1L){
-				// take average score
-				if(has_scanned_sequence_score(scanned_seq)){
-					double avg_odds = get_scanned_sequence_score(scanned_seq)/get_scanned_sequence_num_scanned_positions(scanned_seq);
-					set_scanned_sequence_score(scanned_seq, avg_odds);
-				}
-				// adjust the minimum p-value for multiple hypothesis testing
-				if(has_scanned_sequence_pvalue(scanned_seq)){
-					double corr_pvalue = 1.0-pow(1.0-get_scanned_sequence_pvalue(scanned_seq),get_scanned_sequence_num_scanned_positions(scanned_seq));
-					set_scanned_sequence_pvalue(scanned_seq, corr_pvalue);
-				}
-			}
-			
-			// normalize if requested
-			if (normalize_scores) {
-				set_scanned_sequence_score(scanned_seq, get_scanned_sequence_score(scanned_seq)/maxscore);
-			}
-		}
-	}
+  int m_index, seq_index;
+  for (m_index=0; m_index<get_cisml_num_patterns(cisml);++m_index){
+    PATTERN_T* pattern = get_cisml_patterns(cisml)[m_index];
+    double maxscore = 1;
+    
+    // FIXME: This should be done to the PSSM, not the individual scores!!!
+    // Normalize the scores to RMA format if necessary.
+    if (normalize_scores) {
+      int k;
+      PSSM_T* pssm = pssm_pairs[m_index]->pos_pssm;
+      for (k = 0; k < pssm->w; k++) {
+        double maxprob = -BIG;    // These are scores, not probabilities!!!
+        int a;
+        for (a = 0; a < alph_size(pssm->alph, ALPH_SIZE); a++) {
+          double prob = get_matrix_cell(k, a, pssm->matrix);
+          if (maxprob < prob) maxprob = prob;
+        }
+        maxscore *= maxprob;
+      }
+    }
+    
+    // adjust each scanned sequence
+    for (seq_index = 0; seq_index < get_pattern_num_scanned_sequences(pattern); 
+        ++seq_index) {
+      SCANNED_SEQUENCE_T* scanned_seq = 
+        get_pattern_scanned_sequences(pattern)[seq_index];
+      // only adjust scores and p-values if more than one copy was scored
+      // num_scanned_positions is (mis-)used in ama to indicate the number of times 
+      // a sequence identifier 0occured in the set
+      if (get_scanned_sequence_num_scanned_positions(scanned_seq) > 1L){
+        // take average score
+        if(has_scanned_sequence_score(scanned_seq)){
+          double avg_odds = get_scanned_sequence_score(scanned_seq) / 
+            get_scanned_sequence_num_scanned_positions(scanned_seq);
+          set_scanned_sequence_score(scanned_seq, avg_odds);
+        }
+        // adjust the minimum p-value for multiple hypothesis testing
+        if(has_scanned_sequence_pvalue(scanned_seq)){
+          double corr_pvalue = 1.0 - pow(
+              1.0 - get_scanned_sequence_pvalue(scanned_seq),
+              get_scanned_sequence_num_scanned_positions(scanned_seq)
+              );
+          set_scanned_sequence_pvalue(scanned_seq, corr_pvalue);
+        }
+      }
+      
+      // normalize if requested
+      if (normalize_scores) {
+        set_scanned_sequence_score(scanned_seq, 
+            get_scanned_sequence_score(scanned_seq) / maxscore
+            );
+      }
+    }
+  }
 }
 

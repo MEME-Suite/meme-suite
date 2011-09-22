@@ -29,7 +29,7 @@ SRC = \
   check-motiph-scoring.c \
   check-substmatrix.c \
   check-tomtom.c \
-  check-meme-io.c \
+  check-motif-in.c \
   check-motif.c \
   check-object-list.c \
   check-qvalue.c \

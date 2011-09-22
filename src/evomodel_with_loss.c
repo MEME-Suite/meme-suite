@@ -42,13 +42,13 @@ MATRIX_T* get_lossmodel_prob_matrix(double t, const EVOMODEL_T* motif, const EVO
   // if (model->use_halpern_bruno == TRUE) {
   //  prob_matrix = matrix_exponential(t, model->rate_matrix);
 
-  int alph_size = get_alph_size(ALPH_SIZE);
+  int asize = alph_size(DNA_ALPH, ALPH_SIZE);
   prob_matrix = allocate_matrix(4, 4);
   int i;
-  for (i = 0; i < alph_size; i++) {
+  for (i = 0; i < asize; i++) {
     char old_base = alphabet[i];
     int j;
-    for (j = 0; j < alph_size; j++) {
+    for (j = 0; j < asize; j++) {
       char new_base = alphabet[j];
       // Calculate the probability of the old_base mutating
       // to the new_base in time t.

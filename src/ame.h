@@ -102,7 +102,6 @@ typedef struct {
 	ARRAY_T** pv_lookup;
 	int num;
 	ARRAY_T* bg_freqs;
-	BOOLEAN_T has_reverse_strand;
 } rsc_motifs_t;
 
 typedef struct {

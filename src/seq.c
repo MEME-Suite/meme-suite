@@ -11,7 +11,6 @@
 #include <limits.h>
 #include <string.h>
 #include "utils.h"
-#include "alphabet.h"
 #include "seq.h"
 
 #define MAX_SEQ_NAME 100     // Longest sequence ID.
@@ -29,8 +28,8 @@ struct seq {
   float weight;                 // Sequence weight.
   char* sequence;               // The actual sequence.
   int*  intseq;                 // The sequence in integer format.
-  int*  gc;			// Cumulative GC counts; note: 2Gb size limit.
-  double total_gc;		// Total frequency of G and C in sequence; DNA only
+  int*  gc;                     // Cumulative GC counts; note: 2Gb size limit.
+  double total_gc;              // Total frequency of G and C in sequence; DNA only
   BOOLEAN_T is_complete;        // Is this the end of the sequence?
 };
 
@@ -42,6 +41,8 @@ struct seq {
 // have been normalized into the
 // final result
 struct bgcalc {
+  // the alphabet
+  ALPH_T alph;
   // the number of bases seen so far
   // in this chunk
   long chunk_seen;
@@ -76,7 +77,7 @@ SEQ_T* allocate_seq
   new_sequence->name[MAX_SEQ_NAME] = '\0';
   if (strlen(new_sequence->name) != strlen(name)) {
     fprintf(stderr, "Warning: truncating sequence ID %s to %s.\n",
-	    name, new_sequence->name);
+        name, new_sequence->name);
   }
 
   // Store the description, truncating if necessary.
@@ -294,15 +295,15 @@ BOOLEAN_T is_complete
  * Add or remove Xs from either side of the sequence.
  ***************************************************************************/
 static void add_flanking_xs
-  (SEQ_T* sequence)
+  (SEQ_T* sequence, ALPH_T alph)
 {
   char*  new_seq = NULL;         // Pointer to copy of the sequence.
 
   new_seq = (char*)mm_calloc(sequence->length + 3, sizeof(char));
   strcpy(&(new_seq[1]), sequence->sequence);
 
-  new_seq[0] = get_any_char();
-  new_seq[sequence->length + 1] = get_any_char();
+  new_seq[0] = alph_wildcard(alph);
+  new_seq[sequence->length + 1] = alph_wildcard(alph);
   new_seq[sequence->length + 2] = '\0';
 
   myfree(sequence->sequence);
@@ -344,11 +345,14 @@ void allocate_int_sequence
  * sequence will be represented by the index 2.
  **************************************************************************/
 void prepare_sequence
-  (SEQ_T* sequence)
+  (SEQ_T* sequence, ALPH_T alph)
 {
-  int    i_seq;           // Index in the sequence.
-  int    badchar = 0;     // Number of characters converted.
-  char*  alphabet = get_alphabet(TRUE);
+  int i_seq;        // Index in the sequence.
+  int badchar;      // Number of characters converted.
+  char wildcard;    // Wildcard character
+
+  wildcard = alph_wildcard(alph);
+  badchar = 0;
 
   for (i_seq = 0; i_seq < get_seq_length(sequence); i_seq++) {
     // Make sure the sequence is uppercase.
@@ -357,10 +361,9 @@ void prepare_sequence
     }
 
     // Convert non-alphabetic characters to ambiguous.
-    if (strchr(alphabet, (sequence->sequence)[i_seq]) == NULL) {
-      fprintf(stderr, "%c -> %c\n", (sequence->sequence)[i_seq],
-	      get_any_char());
-      (sequence->sequence)[i_seq] = get_any_char();
+    if (alph_index(alph, (sequence->sequence)[i_seq]) == -1) {
+      fprintf(stderr, "%c -> %c\n", (sequence->sequence)[i_seq], wildcard);
+      (sequence->sequence)[i_seq] = wildcard;
       badchar++;
     }
   }
@@ -368,24 +371,24 @@ void prepare_sequence
   // Tell the user about the conversions.
   if (badchar) {
     fprintf(stderr, "Warning: converted %d non-alphabetic ", badchar);
-    fprintf(stderr, "characters to %c in sequence %s.\n", get_any_char(),
-	    get_seq_name(sequence));
+    fprintf(stderr, "characters to %c in sequence %s.\n", wildcard, 
+        get_seq_name(sequence));
   }
 
   // Add flanking X's.
-  add_flanking_xs(sequence);
+  add_flanking_xs(sequence, alph);
 
   // Make the integer sequence.
   sequence->intseq = (int *)mm_malloc(sizeof(int) * get_seq_length(sequence));
   for (i_seq = 0; i_seq < get_seq_length(sequence); i_seq++) {
     (sequence->intseq)[i_seq]
-      = alphabet_index((sequence->sequence)[i_seq], alphabet);
+      = alph_index(alph, (sequence->sequence)[i_seq]);
   }
 
   //
   // Get cumulative GC counts.
   //
-  if (which_alphabet() == DNA_ALPH) {
+  if (alph == DNA_ALPH) {
     int len = get_seq_length(sequence);
     char c = (sequence->sequence)[0];		// first character
 
@@ -528,38 +531,35 @@ void set_sequence_weights
  *  counted.
  ****************************************************************************/
 ARRAY_T* get_sequence_freqs
-  (SEQ_T* seq)
+  (SEQ_T* seq, ALPH_T alph)
 {
   char c = 0;
-  int alph_index = 0;
-  int alph_size = 0;
+  int a_index = 0;
+  int a_size = 0;
   int i = 0;
   int total_bases = 0;
   int* num_bases = NULL;
   ARRAY_T* freqs = NULL;
 
   // Initialize counts for each character in the alphabet
-  alph_size = get_alph_size(ALPH_SIZE);
-  num_bases = mm_malloc(alph_size * sizeof(int));
-  for (i = 0; i < alph_size; i++) {
+  a_size = alph_size(alph, ALPH_SIZE);
+  num_bases = mm_malloc(a_size * sizeof(int));
+  for (i = 0; i < a_size; i++) {
     num_bases[i] = 0;
   }
 
   for (i = 0; i < seq->length; i++) {
     c = get_seq_char(i, seq);
     if (c != '-' && c != '-') {
-      // get the index, note that the passed alphabet must
-      // include ambiguous characters because alphabet_index()
-      // dies when it gets a character it doesn't recognise
-      alph_index = alphabet_index(c, get_alphabet(TRUE));
-      if (alph_index >= alph_size) continue;
-      num_bases[alph_index]++;
+      a_index = alph_index(alph, c);
+      if (a_index == -1 || a_index >= a_size) continue;
+      num_bases[a_index]++;
       total_bases++;
     }
   }
 
-  freqs = allocate_array(alph_size);
-  for (i = 0; i < alph_size; i++) {
+  freqs = allocate_array(a_size);
+  for (i = 0; i < a_size; i++) {
     set_array_item(i, (double) num_bases[i] / (double) total_bases, freqs);
   }
 
@@ -577,60 +577,63 @@ ARRAY_T* get_sequence_freqs
  *  When seq is provided it returns null, otherwise it converts the accumulated 
  *  result in bgcalc into a background.
  *
- *  Note that the alphabet must be set in alphabet.h as this function relies
- *  on it to know what is a base and what is an ambiguous letter.
  *
  *  Pseudocode example:
+ *    ALPH_T alph = ...
  *    BGCALC_T *bgcalc = NULL;
  *    for each seq:
- *      calculate_background(seq, &bgcalc);
+ *      calculate_background(alph, seq, &bgcalc);
  *    ARRAY_T *bg = calculate_background(NULL, &bgcalc);
  ****************************************************************************/
 ARRAY_T* calculate_background(
+  ALPH_T alph,
   SEQ_T* seq,
   BGCALC_T** bgcalc
 ){
   BGCALC_T *calc;
-  int alph_size, i, alph_index;
+  int a_size, i, a_index;
   char c;
   double freq, chunk_part, chunk_freq;
   ARRAY_T *background;
   assert(bgcalc != NULL);
   assert(seq != NULL || *bgcalc != NULL);
+  // get the alphabet
   // get the alphabet size
-  alph_size = get_alph_size(ALPH_SIZE);
+  a_size = alph_size(alph, ALPH_SIZE);
   if (*bgcalc == NULL) {
     //allocate and initialize calc
     calc = mm_malloc(sizeof(BGCALC_T));
+    calc->alph = alph;
     calc->chunk_seen = 0;
     calc->weight = 0;
-    calc->chunk_counts = mm_malloc(alph_size * sizeof(long));
-    calc->bg = mm_malloc(alph_size * sizeof(double));
-    for (i = 0; i < alph_size; ++i) {
+    calc->chunk_counts = mm_malloc(a_size * sizeof(long));
+    calc->bg = mm_malloc(a_size * sizeof(double));
+    for (i = 0; i < a_size; ++i) {
       calc->chunk_counts[i] = 0;
       calc->bg[i] = 0;
     }
     *bgcalc = calc;
   } else {
     calc = *bgcalc;
+    assert(alph == calc->alph);
     if (calc->weight == LONG_MAX) return NULL;
   }
   if (seq == NULL) {
     // no sequence so calculate the final result
-    background = allocate_array(get_alph_size(ALL_SIZE));
+    background = allocate_array(alph_size(alph, ALL_SIZE));
     if (calc->weight == 0) {
       if (calc->chunk_seen > 0) {
         // when we haven't had to approximate yet
         // just do a normal background calculation
-        for (i = 0; i < alph_size; i++) {
+        for (i = 0; i < a_size; i++) {
           freq = (double) calc->chunk_counts[i] / (double) calc->chunk_seen;
           set_array_item(i, freq, background);
         }
       } else {
         fputs("Uniform\n", stdout);
         // when there are no counts then return uniform
-        freq = (double) 1 / (double) alph_size;
-        for (i = 0; i < alph_size; i++) {
+        freq = (double) 1 / (double) a_size;
+        for (i = 0; i < a_size; i++) {
           set_array_item(i, freq, background);
         }
       }
@@ -639,7 +642,7 @@ ARRAY_T* calculate_background(
         // combine the frequencies for the existing chunks with the counts
         // for the partially completed chunk
         chunk_part = (double) calc->chunk_seen / (double) BG_CALC_CHUNK;
-        for (i = 0; i < alph_size; i++) {
+        for (i = 0; i < a_size; i++) {
           chunk_freq = (double) calc->chunk_counts[i] / 
               (double) calc->chunk_seen;
           freq = ((calc->bg[i] * calc->weight) + (chunk_freq * chunk_part)) / 
@@ -648,12 +651,12 @@ ARRAY_T* calculate_background(
         }
       } else {
         // in the odd case we get to an integer number of chunks
-        for (i = 0; i < alph_size; i++) {
+        for (i = 0; i < a_size; i++) {
           set_array_item(i, calc->bg[i], background);
         }
       }
     }
-    fill_in_ambiguous_chars(FALSE, background);
+    calc_ambigs(alph, FALSE, background);
     // free bgcalc structure
     free(calc->bg);
     free(calc->chunk_counts);
@@ -664,21 +667,17 @@ ARRAY_T* calculate_background(
   // we have a sequence to add to the background calculation
   for (i = 0; i < seq->length; i++) {
     c = get_seq_char(i, seq);
-    if (c == '-') continue;
-    // get the index, note that the passed alphabet must
-    // include ambiguous characters because this function
-    // dies when it gets a character it doesn't recognise
-    alph_index = alphabet_index(c, get_alphabet(TRUE));
-    if (alph_index >= alph_size) continue;
-    calc->chunk_counts[alph_index]++;
+    a_index = alph_index(alph, c);
+    if (a_index == -1 || a_index >= a_size) continue;
+    calc->chunk_counts[a_index]++;
     calc->chunk_seen++;
     if (calc->chunk_seen == BG_CALC_CHUNK) {
       if (calc->weight == 0) {
-        for (i = 0; i < alph_size; i++) {
+        for (i = 0; i < a_size; i++) {
           calc->bg[i] = (double) calc->chunk_counts[i] / (double) BG_CALC_CHUNK;
         }
       } else {
-        for (i = 0; i < alph_size; i++) {
+        for (i = 0; i < a_size; i++) {
           chunk_freq = (double) calc->chunk_counts[i] / (double) BG_CALC_CHUNK;
           calc->bg[i] = (calc->bg[i] * calc->weight + chunk_freq) / 
               (calc->weight + 1);
@@ -686,7 +685,7 @@ ARRAY_T* calculate_background(
       }
       calc->weight++;
       // reset the counts for the next chunk
-      for (i = 0; i < alph_size; i++) {
+      for (i = 0; i < a_size; i++) {
         calc->chunk_counts[i] = 0;
       }
       calc->chunk_seen = 0;

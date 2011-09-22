@@ -47,10 +47,11 @@ use File::Basename qw(fileparse);
 use Getopt::Long;
 use Time::HiRes qw(gettimeofday tv_interval);
 
-use MemeWebUtils qw(add_status_msg update_status loggable_args loggable_date write_invocation_log);
+use MemeWebUtils qw(add_status_msg update_status loggable_date write_invocation_log);
+use ExecUtils qw(stringify_args);
 
 # variables for the service invocation log
-my $log_args = loggable_args(@ARGV);
+my $log_args = stringify_args(@ARGV);
 my $log_date = loggable_date();
 my $log_file = 'tomtom-log';
 

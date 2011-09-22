@@ -3,10 +3,8 @@
 # CREATE DATE: 14 April 2011
 
 use strict;
-use Statistics::Descriptive;
 use Scalar::Util qw(looks_like_number);
 use File::Path qw(make_path);
-#warn File::Path->VERSION;
 use Data::Dumper;
 
 # requires
@@ -84,7 +82,7 @@ USAGE: $PGM [options]
 			   site-probability plot; default: $max_combined_motifs
 	[-ethresh <e>]	   only output results with E-value <= <e>; 
 			   default: $ethresh
-        [-bin size]        size of bins for smoothing plotted data,
+        [-bin <size>]      size of bins for smoothing plotted data,
                            if bin size is 1, displays error bars;
                            default: $binsize
         [-title <title>]   print <title> as title of plots
@@ -229,21 +227,26 @@ foreach my $motif (sort {$enrichment_pvalue{$a}->[0] <=> $enrichment_pvalue{$b}-
   $motifplotstring{"combined"} .= &makeplotstring($motif, 0, ($motif_number==1), $main_title, $force_miny);
 }
 
-#
-# adjust the Y scale of the previously stored plot strings
-# create the plot files per motif
-# then run them through gnuplot
-#
-$miny = 0;					# force miny = 0
-foreach my $motif (keys %motifplotstring) {
-  if ($motifplotstring{$motif}) {		# skip if string empty
-    my $motif_plot = $motifplotstring{$motif};
-    # these replaces have no effect if we aren't in rescale mode
-    $motif_plot =~ s/--YMIN--/$miny/;
-    $motif_plot =~ s/--YMAX--/$maxy/;
-    &printplot($outdir, $motif_plot, $motif);
-    &doplot($outdir, $motif);
+# check if gnuplot is avaliable
+if (`which gnuplot`) {
+  #
+  # adjust the Y scale of the previously stored plot strings
+  # create the plot files per motif
+  # then run them through gnuplot
+  #
+  $miny = 0;					# force miny = 0
+  foreach my $motif (keys %motifplotstring) {
+    if ($motifplotstring{$motif}) {		# skip if string empty
+      my $motif_plot = $motifplotstring{$motif};
+      # these replaces have no effect if we aren't in rescale mode
+      $motif_plot =~ s/--YMIN--/$miny/;
+      $motif_plot =~ s/--YMAX--/$maxy/;
+      &printplot($outdir, $motif_plot, $motif);
+      &doplot($outdir, $motif);
+    }
   }
+} else {
+  print(STDERR "Not making plots because gnuplot was not found.\n");
 }
 
 # Remove all motif.txt files
@@ -580,14 +583,13 @@ sub printplot {
 #   runs gunplot using a file created by printplot, creating $motif.eps in the current directory
 #####################################################################################################################
 sub doplot {
-    my ($outdir, $motif) = @_;
-
-    my $plot = `gnuplot "$outdir/$motif.plot"`;
-    unlink "$outdir/$motif.plot"; 		# delete plot file after use
-    open (OUT, ">$outdir/$motif.eps");
-    print OUT $plot;
-    close (OUT);
-    system("convert $outdir/$motif.eps $outdir/$motif.png");
+  my ($outdir, $motif) = @_;
+  my $plot = `gnuplot "$outdir/$motif.plot"`;
+  unlink "$outdir/$motif.plot"; 		# delete plot file after use
+  open (OUT, ">$outdir/$motif.eps");
+  print OUT $plot;
+  close (OUT);
+  system("convert $outdir/$motif.eps $outdir/$motif.png");
 }
 
 

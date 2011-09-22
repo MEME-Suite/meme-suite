@@ -667,8 +667,11 @@
       <div class="subsection">
         <a name="reference"/>
         <h5>Reference</h5>
-        Shobhit Gupta, John A. Stamatoyannopoulos, Timothy L. Bailey and William Stafford Noble, "Quantifying similarity between motifs", <br />
-        Genome Biology, 8:R24, 2007
+        <span class="citation">
+          Shobhit Gupta, JA Stamatoyannopolous, Timothy Bailey and William Stafford Noble,<br />
+          &quot;Quantifying similarity between motifs&quot;,<br />
+          <i>Genome Biology</i>, 8(2):R24, 2007.
+        </span>
       </div>
       <div class="subsection">
         <a name="command" />

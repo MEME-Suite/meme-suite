@@ -51,6 +51,7 @@ mhmmscan
 motif-scan
 motiph
 pmp_bf
+projrel.h
 qvalue
 ranksum_test
 readseq

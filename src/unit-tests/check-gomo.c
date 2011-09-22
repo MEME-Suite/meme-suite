@@ -140,7 +140,7 @@ START_TEST(ranksum_test) {
   /* allocate memory for result */
   RSR_T *rst3 = run_ranksum_test_on_ordered_dataset(ranksum_dataset);
   fprintf(stdout,"u-value %g\n",RSR_get_u(rst2));
-  fail_unless(fabs(RSR_get_u(rst2) - 30.5) < epsilon, "Failure in u value");
+  fail_unless(fabs(RSR_get_u(rst2) - 79.5) < epsilon, "Failure in u value");
   fprintf(stdout,"one tail %g\n",RSR_get_p_onetailed(rst3));
   fail_unless(fabs(RSR_get_p_onetailed(rst3) - 0.0455112) < epsilon, "Failure in one tail test");
   fprintf(stdout,"two tail %g\n",RSR_get_p_twotailed(rst3));

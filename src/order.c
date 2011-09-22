@@ -6,12 +6,14 @@
  * DESCRIPTION: Data structure for representing the order and spacing
  *              of motifs in a linear model.
  ***********************************************************************/
-#include <string.h>
 #include <assert.h>
-#include "order.h"
-#include "string-list.h"
+#include <limits.h>
+#include <string.h>
 
-char* END_TRANSITION = "*";
+#include "order.h"
+#include "regex-utils.h"
+
+int END_TRANSITION = INT_MAX;
 
 /*
  * The motifs are indexed from 1 to n.  In motif_spacers, the value at
@@ -20,102 +22,81 @@ char* END_TRANSITION = "*";
  * motif.
  * */
 struct order {
-  double         pvalue;         /* p-value of sequence from which this order
-                  and spacing was derived. */
-  int            num_occurs;     // Total number of motif occurrences. 
-  int            num_alloc;      // Number of motif occurrence slots.
-  int            num_distinct;   // Number of distinct motifs. 
-  STRING_LIST_T* motif_occurs;   // Order of motif occurrences. 
-  int*           motif_spacers;  // Distance between motif occurrences. 
+  double pvalue;      // p-value of sequence from which this order and spacing was derived.
+  int num_occurs;     // Total number of motif occurrences. 
+  int num_alloc;      // Number of motif occurrence slots.
+  RBTREE_T *distinct; // Set of motif indexes
+  int *motif_occurs;  // Order of motif occurrences. Negative for rc.
+  int *motif_spacers; // Distance between motif occurrences. 
 };
 
 /***********************************************************************
- * Does this order object have any space left in it?
- ***********************************************************************/
-BOOLEAN_T is_full
-  (ORDER_T* order)
-{
-  return(order->num_alloc == order->num_occurs);
-}
-
-/***********************************************************************
  * Create an order-and-spacing object from a user-specified string.
+ * <spacer>=<strand><motif #>=<spacer>=<strand><motif #>=<spacer>
+ * eg
+ * 5=+1=12=-1=15
  ***********************************************************************/
 ORDER_T* create_order
-  (char* order_string)
+  (const char* order_string)
 {
-  ORDER_T* order;     // The object being created. 
-  int num_equals;     // Number of equals in the given string. 
-  int i_string;       // Index into the given string. 
-  int string_length;  // The length of the given string. 
-  int i_spacer;       // Index of the current spacer. 
-  int i_motif;        // Index of the current motif. 
-  int start_position; // Index in the given string of start of this entry. 
+  ORDER_T* order;
+  int num_equals, i, i_spacer, i_motif, motif;
+  regex_t regex_sp_eq, regex_mn_eq, regex_sp;
+  regmatch_t matches[2];
+  const char *str;
+
 
   // Don't do anything if no string was given. 
   if (order_string == NULL) {
     return NULL;
   }
 
+  regcomp_or_die("<spacer>=", &regex_sp_eq, 
+      "^[[:space:]]*([0-9]+)[[:space:]]*=", REG_EXTENDED);
+  regcomp_or_die("<motif #>=", &regex_mn_eq, 
+      "^[[:space:]]*([+-]?[0-9]+)[[:space:]]*=", REG_EXTENDED);
+  regcomp_or_die("<spacer>", &regex_sp, 
+      " ^[[:space:]]*([0-9]+)[[:space:]]*$", REG_EXTENDED);
+
+
+  for (str = order_string, num_equals = 0; *str != '\0'; ++str) {
+    if (*str == '=') ++num_equals;
+  }
   // Allocate the data structure. 
-  order = (ORDER_T*)mm_malloc(sizeof(ORDER_T));
+  if (num_equals % 2 != 0) die("Error reading order and spacing. "
+      "The spacing string must have an even number of seperators (=).");
+  order = create_empty_order(num_equals / 2, 0.0);
 
-  // Count the number of equals signs in the string. 
-  string_length = strlen(order_string);
-  num_equals = 0;
-  for (i_string = 0; i_string < string_length; i_string++) {
-    if (order_string[i_string] == '=') {
-      num_equals++;
-    }
-  }
-  order->num_alloc = (int)(num_equals / 2);
-  order->num_occurs = 0;
-
-  // Allocate the arrays.
-  order->motif_occurs = new_string_list();
-  order->motif_spacers = (int*)mm_calloc((order->num_alloc)+2, sizeof(int));
-
-  // Step through the string, looking for equals signs. 
-  start_position = 0;
+  str = order_string;
   i_spacer = 0;
-  i_motif = 1;
-  for (i_string = 0; i_string < string_length; i_string++) {
-    if (order_string[i_string] == '=') {
-      order_string[i_string] = '\0';
-      if (i_spacer < i_motif) {
-        if (sscanf(&(order_string[start_position]), "%d", 
-            &(order->motif_spacers[i_spacer])) != 1) {
-              die("Error reading order and spacing at spacer %d.\n", i_spacer);
-  }
-  if (order->motif_spacers[i_spacer] == 0) {
-    die("Sorry, Meta-MEME cannot represent spacers of length 0.");
-  }
-  i_spacer++;
+  i_motif = 0;
+  for (i = 0; i < num_equals; i++) {
+    if ((i % 2) == 0) { // spacer
+      if (regexec_or_die("spacer", &regex_sp_eq, str, 2, matches, 0)) {
+        order->motif_spacers[i_spacer++] = regex_int(matches+1, str, 0);
       } else {
-  char motif_id[MAX_MOTIF_ID_LENGTH + 1];
-
-  if (sscanf(&(order_string[start_position]), "%s", motif_id) != 1) {
-    die("Error reading order and spacing at motif %d.\n", i_motif);
-  }
-
-  // Find out if this is a new motif.
-  if (!order_contains(motif_id, order)) {
-    order->num_distinct++;
-  }
-
-  // Add the motif ID to the list.
-  add_string(motif_id, order->motif_occurs);
-  order->num_occurs++;
-  i_motif++;
+        die("Error reading order and spacing at spacer %d.\n", i_spacer + 1);
       }
-      start_position = i_string + 1;
+    } else { // motif
+      if (regexec_or_die("motif num", &regex_mn_eq, str, 2, matches, 0)) {
+        motif = regex_int(matches+1, str, 0);
+        if (motif == 0 || motif == END_TRANSITION) 
+          die("Error reading order and spacing at motif %d.\n", i_motif + 1);
+        order->motif_occurs[i_motif++] = motif;
+        order->num_occurs += 1;
+        rbtree_make(order->distinct, &motif, NULL);
+      } else {
+        die("Error reading order and spacing at motif %d.\n", i_motif + 1);
+      }
     }
+    str += matches[0].rm_eo;
   }
-  if (sscanf(&(order_string[start_position]), "%d", 
-       &(order->motif_spacers[i_spacer])) != 1) {
-    die("Error reading order and spacing at spacer %d.\n", i_spacer);
+  if (regexec_or_die("spacer", &regex_sp, str, 2, matches, 0)) {
+    order->motif_spacers[i_spacer++] = regex_int(matches+1, str, 0);
+  } else {
+    die("Error reading order and spacing at spacer %d.\n", i_spacer + 1);
   }
-  assert(is_full(order));
+  assert((order->num_alloc == order->num_occurs));
 
   // Tell the user. 
   if (verbosity >= NORMAL_VERBOSE) {
@@ -124,6 +105,99 @@ ORDER_T* create_order
   }
 
   return(order);
+}
+
+/***********************************************************************
+ * Create an order-and-spacing object from a user-specified string.
+ * <spacer>=<strand><motif ID>=<spacer>=<strand><motif ID>=<spacer>
+ * eg
+ * 5=+m1=12=-m1=15
+ ***********************************************************************/
+ORDER_T* create_order_from_ids
+  (const char* order_string, RBTREE_T *ids2nums)
+{
+  ORDER_T* order;
+  RBNODE_T *node;
+  int num_equals, i, i_spacer, i_motif, motif;
+  regex_t regex_sp_eq, regex_mn_eq, regex_sp;
+  regmatch_t matches[2];
+  const char *str;
+  char motif_id_buf[MAX_MOTIF_ID_LENGTH + 2];
+  char *motif_id, strand;
+
+  // Don't do anything if no string was given. 
+  if (order_string == NULL) {
+    return NULL;
+  }
+
+  regcomp_or_die("<spacer>=", &regex_sp_eq, 
+      "^[[:space:]]*([0-9]+)[[:space:]]*=", REG_EXTENDED);
+  regcomp_or_die("<motif id>=", &regex_mn_eq, 
+      "^[[:space:]]*([+-]?[^=[:space:]]+)[[:space:]]*=", REG_EXTENDED);
+  regcomp_or_die("<spacer>", &regex_sp, 
+      " ^[[:space:]]*([0-9]+)[[:space:]]*$", REG_EXTENDED);
+
+
+  for (str = order_string, num_equals = 0; *str != '\0'; ++str) {
+    if (*str == '=') ++num_equals;
+  }
+  // Allocate the data structure. 
+  if (num_equals % 2 != 0) die("Error reading order and spacing. "
+      "The spacing string must have an even number of seperators (=).");
+  order = create_empty_order(num_equals / 2, 0.0);
+
+  str = order_string;
+  i_spacer = 0;
+  i_motif = 0;
+  for (i = 0; i < num_equals; i++) {
+    if ((i % 2) == 0) { // spacer
+      if (regexec_or_die("spacer", &regex_sp_eq, str, 2, matches, 0)) {
+        order->motif_spacers[i_spacer++] = regex_int(matches+1, str, 0);
+      } else {
+        die("Error reading order and spacing at spacer %d.\n", i_spacer + 1);
+      }
+    } else { // motif
+      if (regexec_or_die("motif", &regex_mn_eq, str, 2, matches, 0)) {
+        // copy the motif id and strand
+        regex_strncpy(matches+1, str, motif_id_buf, MAX_MOTIF_ID_LENGTH + 2);
+        // get the strand
+        if (motif_id_buf[0] == '+' || motif_id_buf[0] == '-') {
+          strand = motif_id[0];
+          motif_id = motif_id_buf+1;
+        } else {
+          strand = '+';
+          motif_id = motif_id_buf;
+        }
+        // find the number (if it exists)
+        node = rbtree_find(ids2nums, motif_id);
+        if (node == NULL)
+          die("Error reading order and spacing at motif %d: "
+              "Motif ID \"%s\" unknown.\n", i_motif + 1, motif_id);
+        motif = *((int*)rbtree_value(node));
+        order->motif_occurs[i_motif++] = motif;
+        order->num_occurs += 1;
+        rbtree_make(order->distinct, &motif, NULL);
+      } else {
+        die("Error reading order and spacing at motif %d.\n", i_motif + 1);
+      }
+    }
+    str += matches[0].rm_eo;
+  }
+  if (regexec_or_die("spacer", &regex_sp, str, 2, matches, 0)) {
+    order->motif_spacers[i_spacer++] = regex_int(matches+1, str, 0);
+  } else {
+    die("Error reading order and spacing at spacer %d.\n", i_spacer + 1);
+  }
+  assert((order->num_alloc == order->num_occurs));
+
+  // Tell the user. 
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Using order: ");
+    print_order_and_spacing(stderr, order);
+  }
+
+  return(order);
+  
 }
 
 /***********************************************************************
@@ -141,12 +215,16 @@ ORDER_T* create_empty_order
   new_order->num_alloc = num_alloc;
   new_order->num_occurs = 0;
   new_order->pvalue = sequence_p;
-  new_order->num_distinct = 0;
+
+  // Allocate the set. 
+  new_order->distinct = rbtree_create(rbtree_intcmp, rbtree_intcpy, free, NULL, NULL);
 
   // Allocate the arrays. 
-  new_order->motif_occurs = new_string_list();
+  new_order->motif_occurs = (int*)mm_malloc(sizeof(int) * (num_alloc));
+  memset(new_order->motif_occurs, 0, sizeof(int) * (num_alloc));
   // Add 1 for end transition.
-  new_order->motif_spacers = (int*)mm_calloc(num_alloc + 1, sizeof(int));
+  new_order->motif_spacers = (int*)mm_malloc(sizeof(int) * (num_alloc + 1));
+  memset(new_order->motif_spacers, 0, sizeof(int) * (num_alloc + 1));
 
   return new_order;
 }
@@ -157,47 +235,52 @@ ORDER_T* create_empty_order
  * Does nothing if the order parameter is NULL.
  ***********************************************************************/
 void add_occurrence
-  (char*    motif_id,
-   int      spacer_length,
+  (int motif_i,
+   int spacer_length,
    ORDER_T* order)
 {
-  extern char* END_TRANSITION;
 
   if (order == NULL) {
     return;
   }
 
+  assert(order->num_alloc >= order->num_occurs);
+
   // Count distinct motifs.
-  if (!order_contains(motif_id, order)) {
-    order->num_distinct++;
+  if (!order_contains(motif_i, order)) {
+    rbtree_make(order->distinct, &motif_i, NULL);
   }
 
   // Record the spacer before this occurrence.
   order->motif_spacers[order->num_occurs] = spacer_length;
 
   // Don't include the end transition as a motif occurence
-  if (strncmp(motif_id, END_TRANSITION, MAX_MOTIF_ID_LENGTH) != 0) {
+  if (motif_i != END_TRANSITION) {
+    assert(order->num_alloc > order->num_occurs);
+    order->motif_occurs[order->num_occurs] = motif_i;
     (order->num_occurs)++;
-    add_string(motif_id, order->motif_occurs);
   }
 }
 
 /***********************************************************************
  * Determine whether a given motif order-and-spacing object contains a
- * given motif ID.
+ * given motif index (where index counts from 1). Note reverse complement
+ * motifs are given negative numbers.
  ***********************************************************************/
 BOOLEAN_T order_contains
-  (char*    motif_id,
-   ORDER_T* order)
+  (int motif_i, ORDER_T* order)
 {
-  int i_order;
+  return rbtree_find(order->distinct, &motif_i) != NULL;
+}
 
-  for (i_order = 0; i_order < order->num_occurs; i_order++) {
-    if (strcmp(get_nth_string(i_order, order->motif_occurs), motif_id) == 0) {
-      return(TRUE);
-    }
-  }
-  return(FALSE);
+
+/***********************************************************************
+ * Get the number of motif occurences 
+ ***********************************************************************/
+int get_order_occurs
+  (ORDER_T* order) 
+{
+  return order->num_occurs;
 }
 
 /***********************************************************************
@@ -206,9 +289,21 @@ BOOLEAN_T order_contains
  ***********************************************************************/
 int get_spacer_length
   (ORDER_T* order,
-   int      motif_index)
+   int      index)
 {
-  return(order->motif_spacers[motif_index]);
+  assert(index <= order->num_occurs);
+  return(order->motif_spacers[index]);
+}
+
+/***********************************************************************
+ * Get the motif number at a position.
+ ***********************************************************************/
+int get_order_motif
+  (ORDER_T* order,
+   int      index)
+{
+  assert(index < order->num_occurs);
+  return(order->motif_occurs[index]);
 }
 
 /***********************************************************************
@@ -234,7 +329,8 @@ double get_pvalue
 }
 
 /***********************************************************************
- * Get the number of distinct motif occurrences.
+ * Get the number of distinct motif occurrences. Reverse complement 
+ * motifs are counted as distinct.
  ***********************************************************************/
 int get_num_distinct
   (ORDER_T* order)
@@ -242,43 +338,45 @@ int get_num_distinct
   if (order == NULL) {
     return(0);
   }
-  return order->num_distinct;
+  return rbtree_size(order->distinct);
 }
 
 
 /***********************************************************************
  * Re-order the motifs in the order in which they will appear in the model.
  ***********************************************************************/
+/*
 void reorder_motifs
   (ORDER_T*  order,
-   int*      num_motifs,
-   MOTIF_T*  motifs)
+   ARRAYLST_T *motifs)
 {
-  MOTIF_T* temp_motifs; /* Pointer to a copying buffer. */
-  int      i_motif;     /* Index of the desired motif. */
-  int      i_order;     /* Index into the order object. */
+  MOTIF_T* temp_motifs; // Pointer to a copying buffer.
+  MOTIF_T *motif;
+  int      i_motif;     // Index of the desired motif.
+  int      i_order;     // Index into the order object.
 
   assert(order != NULL);
   
-  /* Allocate memory for a temporary copy of the motif array. */
+  // Allocate memory for a temporary copy of the motif array.
   temp_motifs = (MOTIF_T *)mm_malloc(sizeof(MOTIF_T) * order->num_alloc);
 
-  /* Print the original list. */
+  // Print the original list.
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(stderr, "Motifs:");
-    for (i_motif = 0; i_motif < *num_motifs; i_motif++) {
-      fprintf(stderr, " %s", motifs[i_motif].id);
+    for (i_motif = 0; i_motif < arraylst_size(motifs); i_motif++) {
+      motif = (MOTIF_T*)arraylst_get(i_motif, motifs);
+      fprintf(stderr, " %s", get_motif_id(motif));
     }
     fprintf(stderr, ".\n");
     fprintf(stderr, "Motif order: ");
     print_order_and_spacing(stderr, order);
   }
 
-  /* Copy the original motifs into the temporary space in the right order. */
+  // Copy the original motifs into the temporary space in the right order.
   for (i_order = 0; i_order < order->num_occurs; i_order++) {
     BOOLEAN_T found_motif_token = FALSE;
     char *order_motif_token = get_nth_string(i_order, order->motif_occurs);
-    for (i_motif = 0; i_motif < *num_motifs; i_motif++) {
+    for (i_motif = 0; i_motif < arraylst_size(motifs); i_motif++) {
       if (strcmp(motifs[i_motif].id, order_motif_token) == 0) {
         found_motif_token = TRUE;
         copy_motif(&(motifs[i_motif]), &(temp_motifs[i_order]));
@@ -300,14 +398,14 @@ void reorder_motifs
     free_motif(&(motifs[i_motif])); 
   }
 
-  /* Copy back into the original place. */
+  // Copy back into the original place.
   for (i_order = 0; i_order < order->num_occurs; i_order++) {
     copy_motif(&(temp_motifs[i_order]), &(motifs[i_order]));
     free_motif(&(temp_motifs[i_order]));
   }
   *num_motifs = order->num_occurs;
 
-  /* Print the re-ordered list. */
+  // Print the re-ordered list.
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(stderr, "Re-ordered motifs: ");
     for (i_motif = 0; i_motif < *num_motifs; i_motif++) {
@@ -316,9 +414,10 @@ void reorder_motifs
     fprintf(stderr, "\n");
   }
 
-  /* Free the temporary space. */
+  // Free the temporary space.
   myfree(temp_motifs);
 }
+*/
 
 /***********************************************************************
  * Print the order and spacing with equal signs between.
@@ -331,8 +430,8 @@ void print_order_and_spacing
 
   fprintf(outfile, "%d", order->motif_spacers[0]);
   for (i_order = 0; i_order < order->num_occurs; i_order++) {
-    fprintf(outfile, "=%s=%d", get_nth_string(i_order, order->motif_occurs),
-      order->motif_spacers[i_order + 1]);
+    fprintf(outfile, "=%d=%d", order->motif_occurs[i_order], 
+        order->motif_spacers[i_order + 1]);
   }
   fprintf(outfile, "\n");
 }
@@ -348,7 +447,8 @@ void free_order
     return;
   }
 
-  free_string_list(order->motif_occurs);
+  rbtree_destroy(order->distinct);
+  myfree(order->motif_occurs);
   myfree(order->motif_spacers);
   myfree(order);
 }

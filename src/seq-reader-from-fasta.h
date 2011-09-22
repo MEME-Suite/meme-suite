@@ -11,12 +11,13 @@
 #ifndef SEQ_READER_FROM_FASTA_H
 #define SEQ_READER_FROM_FASTA_H
 
+#include "alphabet.h"
 #include "data-block-reader.h"
 
 /******************************************************************************
  * This function creates an instance of a data block reader UDT for reading
  * sequence segments from a FASTA file.
  *****************************************************************************/
-DATA_BLOCK_READER_T *new_seq_reader_from_fasta(const char *filenae);
+DATA_BLOCK_READER_T *new_seq_reader_from_fasta(ALPH_T alph, const char *filename);
 
 #endif

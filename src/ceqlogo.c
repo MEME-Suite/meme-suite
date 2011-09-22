@@ -20,6 +20,9 @@
 
 
 /* ---------------------------- Includes ------------------------------- */
+#include <ctype.h>
+#include <errno.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -27,19 +30,19 @@
 #include <stdarg.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
-#include <math.h>
-#include <ctype.h>
-#include <sys/wait.h>
 
 #include "macros.h"
 #include "matrix.h"
 #include "alphabet.h"
+#include "string-builder.h"
 #include "string-list.h"
 #include "motif.h"
+#include "user.h"
 #include "utils.h"
-#include "meme-io.h"
+#include "motif-in.h"
 #include "config.h"
 #include "dir.h"
 
@@ -48,14 +51,12 @@
 
 
 /* ----------------------- Global Constants ---------------------------- */
-/* Max. number of motifs in a MEME file */
-#define CL_MAX_MOTIFS 5000		// Fragile!!!
 /* Path to the template file */
 #define TEMPLATE_SVG ETC_DIR"/template.svg"
 /* Path to the template file */
 #define TEMPLATE_EPS ETC_DIR"/template.eps"
-
-
+/* Flags to pass to Ghostscript */
+#define GHOSTSCRIPT_FLAGS " -q -dSAFER -dBATCH -dNOPAUSE -dDOINTERPOLATE -sDEVICE=pngalpha -dBackgroundColor=16#FFFFFF -dTextAlphaBits=4 -dGraphicsAlphaBits=4 -dEPSCrop -sOutputFile="
 /* -------------------------- Local Prototypes ------------------------- */
 
 static void CL_usage();
@@ -97,17 +98,18 @@ void CL_init(LP_PARAMS_T* params, char* type, char* format) {
 
 /*.......................................................................*/
 
-void CL_add_motif(LP_PARAMS_T* params, MOTIF_T *motif, char* alphabet,
-                         int shift, char* label) {
+void CL_add_motif(LP_PARAMS_T* params, MOTIF_T *motif, int shift, char* label) {
   char* format = LP_get_value(params, "$FORMAT");
   assert(params->is_nucleotide || !(params->is_reversecomp));
   if (params->is_reversecomp) reverse_complement_motif(motif);
   if(!strcmp(format, "EPS")) {
-    EPS_add(params, motif->freqs, motif->num_sites, motif->trim_left, 
-        motif->trim_right, alphabet, shift, label);
+    EPS_add(params, get_motif_freqs(motif), get_motif_nsites(motif), 
+        get_motif_trim_left(motif), get_motif_trim_right(motif), 
+        get_motif_alph(motif), shift, label);
   } else if(!strcmp(format, "SVG")) {
-    SVG_add(params, motif->freqs, motif->num_sites,motif->trim_left, 
-        motif->trim_right, alphabet, shift, label);
+    SVG_add(params, get_motif_freqs(motif), get_motif_nsites(motif), 
+        get_motif_trim_left(motif), get_motif_trim_right(motif), 
+        get_motif_alph(motif), shift, label);
   } else {
     E_system("Invalid output format: %s\n", format);
   }
@@ -137,21 +139,23 @@ void CL_create2(
   char* label1, 
   MOTIF_T *motif2, 
   char* label2,
-  BOOLEAN_T errbars, 			// use errorbars
-  BOOLEAN_T ssc,			// use small sample correction
+  BOOLEAN_T errbars,
+  BOOLEAN_T ssc,
   double height, 
   double width, 
-  char* alphabet, 
   int shift, 
+  char* program,
   char* path, 
-  char* program
+  BOOLEAN_T make_eps,
+  BOOLEAN_T make_png
 ) 
 {
-  int   asize    = strlen(alphabet);           
-  char* epspath = (char*)mymalloc(sizeof(char)*(strlen(path)+10));
-  sprintf(epspath, "%s.eps", path);
-  char* svgpath = (char*)mymalloc(sizeof(char)*(strlen(path)+10));
-  sprintf(svgpath, "%s.svg", path);
+  assert(motif1 != NULL);
+
+  if (!(make_eps || make_png)) return; // nothing to do
+
+  STR_T *eps_path = str_create(0);
+  str_appendf(eps_path, "%s.eps", path);
 
   LP_PARAMS_T* params = LP_create();
   /* see LP_init_all() for more parameters */
@@ -170,41 +174,54 @@ void CL_create2(
   myfree(fineprint);
     
   // Make the EPS format LOGO
-  CL_init(params, asize < 20 ? "NA" : "AA", "EPS");
+  CL_init(params, (get_motif_alph(motif1) == DNA_ALPH ? "NA" : "AA"), "EPS");
   if (motif1 != NULL) {
-    CL_add_motif(params, motif1, alphabet, shift, label1);
+    CL_add_motif(params, motif1, shift, label1);
   }
   if (motif2 != NULL) {
-    CL_add_motif(params, motif2, alphabet, 0,     label2);
+    CL_add_motif(params, motif2, 0, label2);
   }
-  CL_exit(params, epspath);
+  CL_exit(params, str_internal(eps_path));
   LP_free(params);
 
-  // Create PNG format of LOGO if possible
-  if (CONVERT_PATH != NULL) {
+  // Create PNG format of LOGO if possible and requested
+  if (GHOSTSCRIPT_PATH != NULL && make_png) {
     struct stat file_status;
-    int result = stat(CONVERT_PATH, &file_status);
+    int result = stat(GHOSTSCRIPT_PATH, &file_status);
     if (result == 0 
         && S_ISREG (file_status.st_mode) 
-        && access(CONVERT_PATH, X_OK) == 0) {
+        && access(GHOSTSCRIPT_PATH, X_OK) == 0) {
+      STR_T *cmd;
       int ret;
-      int cmd_len = strlen(CONVERT_PATH) + 1 + 2*strlen(epspath) + 2;
-      char *cmd = (char*)mymalloc(sizeof(char)*cmd_len);
-      sprintf(cmd, "%s %s %s.png", CONVERT_PATH, epspath, path);
-      ret = system(cmd);
+      cmd = str_create(0);
+      str_appendf(cmd, "%s%s%s.png %s.eps", GHOSTSCRIPT_PATH, GHOSTSCRIPT_FLAGS,
+          path, path);
+
+      ret = system(str_internal(cmd));
 
       if (!(WIFEXITED(ret) && WEXITSTATUS(ret) == 0)) {
-        fprintf(stderr, "Warning: conversion to png format failed. Please check that Imagemagick is installed.\n");
+        fprintf(stderr, "Warning: conversion to png format failed. Please check that Ghostscript is installed.\n");
       }
-      myfree(cmd);
+      str_destroy(cmd, FALSE);
     }
   }
-  myfree(epspath);
+
+  // Delete the EPS logo if requested
+  if (!make_eps) { 
+    if (unlink(str_internal(eps_path))) {
+      fprintf(stderr, "Warning: failed to delete EPS file after "
+          "creating PNG: %s\n", strerror(errno));
+    }
+
+  }
 
   // FIXME: Make the SVG format LOGO
+  /*
   if (0) {
+    char* svgpath = (char*)mymalloc(sizeof(char)*(strlen(path)+10));
+    sprintf(svgpath, "%s.svg", path);
     LP_PARAMS_T* params = LP_create();
-    /* see LP_init_all() for more parameters */
+    // see LP_init_all() for more parameters 
 
     if (label1 != NULL) LP_set_value(params, "$TITLE", label1);
     if (label2 != NULL) LP_set_value(params, "$XAXISLABEL", label2);
@@ -212,18 +229,40 @@ void CL_create2(
     if (height) LP_set_doublevalue(params, "$LOGOHEIGHT", height);
     if (width) LP_set_doublevalue(params, "$LOGOWIDTH", width);
 
-    CL_init(params, asize < 20 ? "NA" : "AA", "SVG");
+    CL_init(params, (motif1->alph == DNA_ALPH ? "NA" : "AA"), "SVG");
     if (motif1 != NULL) {
-      CL_add_motif(params, motif1, alphabet, shift, label1);
+      CL_add_motif(params, motif1, shift, label1);
     }
     if (motif2 != NULL) {
-      CL_add_motif(params, motif2, alphabet, 0,     label2);
+      CL_add_motif(params, motif2, 0,     label2);
     }
     CL_exit(params, svgpath);
     LP_free(params);
+    myfree(svgpath);
   }
-  myfree(svgpath);
+  */
 
+  str_destroy(eps_path, FALSE);
+}
+
+/*.......................................................................*/
+
+void CL_create1(
+  MOTIF_T *motif, 
+  BOOLEAN_T errbars,
+  BOOLEAN_T ssc,
+  char* program,
+  char* path, 
+  BOOLEAN_T make_eps,
+  BOOLEAN_T make_png
+) 
+{
+  double width, height;
+  height = LOGOHEIGHT;
+  width = get_motif_length(motif) + 2;
+  if (width > MAXLOGOWIDTH) width = MAXLOGOWIDTH;
+  CL_create2(motif, "", NULL, "", errbars, ssc, height, width, 0, program, path,
+      make_eps, make_png);
 }
 
 /*.......................................................................*/
@@ -547,7 +586,6 @@ void LP_free(LP_PARAMS_T* params) {
   for(i=0; i<params->l_num; i++) {
     LP_LINE_T line = params->lines[i];
     free_matrix(line.mat);
-    myfree(line.alphabet);
     myfree(line.label);
   }
   params->l_num = 0;
@@ -561,13 +599,13 @@ void LP_free(LP_PARAMS_T* params) {
 /*.......................................................................*/
 
 void LP_add_line(LP_PARAMS_T* params, MATRIX_T* mat, int snum, int ltrim, 
-        int rtrim, char* alphabet, int shift, char* label) {
+        int rtrim, ALPH_T alphabet, int shift, char* label) {
   if(!params->initialized)
     E_system("Parameter set is not initialized!\n");
-  if((strlen(alphabet) >= 20 && params->is_nucleotide) ||
-     (strlen(alphabet) < 20 && !params->is_nucleotide))
+  if((alphabet == PROTEIN_ALPH && params->is_nucleotide) ||
+     (alphabet == DNA_ALPH && !params->is_nucleotide))
     E_system("Alphabet and logo type (DNA,RNA,AA) do not match!\n");
-  if(strlen(alphabet) > mat->num_cols)
+  if(alph_size(alphabet, ALPH_SIZE) > mat->num_cols)
     E_system("Alphabet size and matrix dimensions do not match!\n");
 
   /* add an empty line */
@@ -583,7 +621,7 @@ void LP_add_line(LP_PARAMS_T* params, MATRIX_T* mat, int snum, int ltrim,
   line->ltrim     = ltrim;
   line->rtrim     = rtrim;
   line->shift     = shift;
-  line->alphabet  = STR_copy(alphabet);
+  line->alphabet  = alphabet;
   line->label     = label==NULL ? NULL : STR_copy(label);
 }
 
@@ -1702,18 +1740,19 @@ void LS_free(LSTACK_T* lstack) {
 
 /*.......................................................................*/
 
-void LS_calc(int row, size_t n, MATRIX_T* mat, char* alphabet, 
+void LS_calc(int row, size_t n, MATRIX_T* mat, ALPH_T alphabet, 
   LSTACK_T* lstack, BOOLEAN_T ssc) 
 {
   int    col;
-  size_t asize = strlen(alphabet);
+  size_t asize = alph_size(alphabet, ALPH_SIZE);
 
   if(asize > mat->num_cols)
-    E_system("Too few matrix columns! Columns=%d, Alphabet=%s\n",mat->num_cols, alphabet);
+    E_system("Too few matrix columns! Columns=%d, Alphabet=%s\n",mat->num_cols, 
+        alph_name(alphabet));
 
   /* Over all letters of the alphabet */
   for(col=0; col<asize; col++) {
-    lstack[col].letter = alphabet[col];
+    lstack[col].letter = alph_char(alphabet, col);
     lstack[col].height = LS_calc_height(row,col,n,mat,asize,ssc);
   }
 
@@ -1789,28 +1828,29 @@ static int LS_comp(const void *lstack1, const void *lstack2) {
 
 void LS_test() {
   T_start();
-  char* alphabet = "ACTG";
+  ALPH_T alphabet = DNA_ALPH;
   {
-    MATRIX_T* mat = allocate_matrix(2, strlen(alphabet));
+    int asize = alph_size(alphabet, ALPH_SIZE);
+    MATRIX_T* mat = allocate_matrix(2, asize);
     set_matrix_cell(0,0, 0.1, mat);
     set_matrix_cell(0,1, 0.7, mat);
     set_matrix_cell(0,2, 0.1, mat);
     set_matrix_cell(0,3, 0.1, mat);
     {
-      T_double(2.00, LS_calc_Hmax(strlen(alphabet)), 0.01);
+      T_double(2.00, LS_calc_Hmax(asize), 0.01);
     }
     {
-      T_double(1.35, LS_calc_H(0,mat,strlen(alphabet)), 0.01);
+      T_double(1.35, LS_calc_H(0,mat,asize), 0.01);
     }
     {
-      T_double(0.00, LS_calc_e(0,strlen(alphabet)), 0.01);
-      T_double(0.21, LS_calc_e(10,strlen(alphabet)), 0.01);
+      T_double(0.00, LS_calc_e(0,asize), 0.01);
+      T_double(0.21, LS_calc_e(10,asize), 0.01);
     }
     {
-      T_double(0.64, LS_calc_R(0,0,mat,strlen(alphabet), TRUE), 0.01);
+      T_double(0.64, LS_calc_R(0,0,mat,asize, TRUE), 0.01);
     }
     {
-      T_double(0.064, LS_calc_height(0,0,0,mat,strlen(alphabet), TRUE), 0.001);
+      T_double(0.064, LS_calc_height(0,0,0,mat,asize, TRUE), 0.001);
     }
     free_matrix(mat);
   }
@@ -1916,7 +1956,7 @@ void SVG_init(LP_PARAMS_T* params, char* type) {
 /*.......................................................................*/
 
 void SVG_add(LP_PARAMS_T* params, MATRIX_T* mat, int snum, 
-    int ltrim, int rtrim, char* alphabet, int shift, char* label) {
+    int ltrim, int rtrim, ALPH_T alphabet, int shift, char* label) {
   LP_add_line(params, mat, snum, ltrim, rtrim, alphabet, shift, label);
 }
 
@@ -1928,8 +1968,8 @@ static void SVG_write_line(char**data, LP_PARAMS_T* params, int lnr, double ow, 
   LP_LINE_T* line     = LP_get_line(params, lnr);
   MATRIX_T*  mat      = line->mat;
   int        shift    = line->shift;
-  char*      alphabet = line->alphabet;
-  int        asize    = strlen(alphabet);
+  ALPH_T     alphabet = line->alphabet;
+  int        asize    = alph_size(alphabet, ALPH_SIZE);
   int        fs       = LP_get_doublevalue(params, "$FONTSIZE");
   int        num      = !strcmp("true", LP_get_value(params, "$NUMBERING"));
   int        otl      = !strcmp("true", LP_get_value(params, "$OUTLINE"));
@@ -2146,19 +2186,20 @@ void EPS_init(LP_PARAMS_T* params, char* type) {
 /*.......................................................................*/
 
 void EPS_add(LP_PARAMS_T* params, MATRIX_T* mat, int snum, int ltrim, 
-             int rtrim, char* alphabet, int shift, char* label) {
+             int rtrim, ALPH_T alphabet, int shift, char* label) {
   LP_add_line(params, mat, snum, ltrim, rtrim, alphabet, shift, label);
 }
 
 /*.......................................................................*/
 
-void EPS_add_motifs(LP_PARAMS_T* params, MOTIF_T* motifs, int num_motifs, char* alphabet) {
+void EPS_add_motifs(LP_PARAMS_T* params, MOTIF_T* motifs, int num_motifs, ALPH_T alphabet) {
   int i;
   MOTIF_T *motif;
   for(i = 0; i < num_motifs; i++) {
-    motif = motifs+i;
-    EPS_add(params, motifs->freqs, get_motif_nsites(motif), get_motif_trim_left(motif), 
-        get_motif_trim_right(motif), alphabet, 0, motifs[i].id);
+    motif = motif_at(motifs, i);
+    EPS_add(params, get_motif_freqs(motif), get_motif_nsites(motif), 
+        get_motif_trim_left(motif), get_motif_trim_right(motif), 
+        alphabet, 0, get_motif_id(motif));
   }
 }
 
@@ -2181,7 +2222,7 @@ void EPS_exit(LP_PARAMS_T* params, FILE *fout) {
     int row, col;
     LP_LINE_T* line  = LP_get_line(params, lnr);
     MATRIX_T*  mat   = line->mat;
-    int        asize = strlen(line->alphabet);
+    int        asize = alph_size(line->alphabet, ALPH_SIZE);
 
     LSTACK_T* lstack = LS_create(mat->num_cols);
       STR_append(&data, "\nStartLine\n");
@@ -2401,44 +2442,25 @@ void CL_parse(int argc, char* argv[]) {
 /*.......................................................................*/
 
 void CL_load_motifs(LP_PARAMS_T* params, char* mode, char *filename, float pseudocounts) {
-  int            i;
-  int            index;
-  int            num_motifs;
-  BOOLEAN_T      has_reverse_strand;
-  ARRAYLST_T    *motifs;
-  ARRAY_T*       background = NULL;
+  int i, index;
+  MOTIF_T *motif;
+  MREAD_T *mread;
 
-
-  motifs = arraylst_create();
-  // Read all motifs into an array.
-  read_meme_file2(filename,
-		 NULL, // bg file name
-		 pseudocounts,
-     REQUIRE_PSPM, //need PSPMs
-		 motifs, 
-		 NULL,//motif occurrences, not used
-		 &has_reverse_strand,
-		 &background);
-
-  num_motifs = arraylst_size(motifs);
-
-  /* global alphabet is set by read_meme_file */
-  char *alphabet = get_alphabet(FALSE);
+  mread = mread_create(filename, OPEN_MFILE);
+  mread_set_pseudocount(mread, pseudocounts);
 
   /* load all motifs (-1), or load a specific one */
   index = atoi(mode+2)-1;
 
-  if(index >= num_motifs)                       /* invalid motif index */
-    CL_error("Invalid motif index: %d\n", index+1);
-  else if(index >= 0)                           /* load specified motif */
-     CL_add_motif(params, (MOTIF_T*)arraylst_get(index, motifs), alphabet, 0, NULL);
-  else
-    for(i=0; i < num_motifs; i++)                 /* load all motifs */
-      CL_add_motif(params, (MOTIF_T*)arraylst_get(i, motifs), alphabet, 0, NULL);
-
-  /* free all loaded motifs */
-  free_motifs(motifs);
-  free_array(background);                       /* not used, destroy! */
+  i = 0;
+  while (mread_has_motif(mread)) {
+    motif = mread_next_motif(mread);
+    if (index < 0 || index == i) CL_add_motif(params, motif, 0, NULL);
+    destroy_motif(motif);
+    ++i;
+  }
+  if (i <= index) CL_error("Invalid motif index: %d\n", index+1);
+  mread_destroy(mread);
 }
 
 #endif

@@ -20,7 +20,7 @@
 ## Purpose: to generate GNU configure script. 
 ## execute this file IFF:
 ##
-## (1) there is no configure scirpt in the top most directory
+## (1) there is no configure script in the top most directory
 ##
 ## (2) you have edited one of 
 ##         configure.ac 
@@ -31,6 +31,10 @@
 ##     those used to create this distribution. In this case, the autoconf
 ##     and automake-related files may not work and will need to be recreated
 ##     This distribution was created with GNU autoconf 2.59 and automake 1.9.2
+##
+## (4) the files ARCHIVE_DATE and ARCHIVE_RELEASE are missing
+##
+##
 
 /bin/rm -rf config.cache autom4te.cache
 
@@ -79,3 +83,12 @@ autoheader
 automake -a -c 
 autoconf
 
+# Output a default ARCHIVE_DATE and ARCHIVE_RELEASE if they're missing
+if [ ! -e ARCHIVE_DATE ]
+then
+  date > ARCHIVE_DATE
+fi
+if [ ! -e ARCHIVE_REVISION ]
+then
+  svnversion > ARCHIVE_REVISION
+fi

@@ -18,7 +18,8 @@
  * Return: Was a sequence successfully read?
  ****************************************************************************/
 BOOLEAN_T read_one_fasta
-  (FILE*     fasta_file,
+  (ALPH_T    alph,
+   FILE*     fasta_file,
    int       max_seq,
    SEQ_T**   sequence);
 
@@ -34,7 +35,8 @@ BOOLEAN_T read_one_fasta
  * Return: Was a sequence segment successfully read?
  ****************************************************************************/
 BOOLEAN_T read_one_fasta_segment
-  (FILE*     fasta_file,
+  (ALPH_T    alph,
+   FILE*     fasta_file,
    int       max_chars,
    SEQ_T**   sequence);
 
@@ -43,7 +45,8 @@ BOOLEAN_T read_one_fasta_segment
  * Read all the sequences from a file in Fasta format.
  ****************************************************************************/
 void read_many_fastas
-  (FILE*      fasta_file,
+  (ALPH_T     alph,
+   FILE*      fasta_file,
    int        max_seq, // Maximum sequence length.
    int*       num_seqs,
    SEQ_T***   sequences);
@@ -59,13 +62,15 @@ void print_fasta
  *  Create a sequence object from the first sequence in a FASTA file.
  ****************************************************************************/
 SEQ_T* read_sequence_from_file
-(char* filename);
+(ALPH_T alph,
+ char* filename);
 
 /****************************************************************************
  *  Create a zero order background from the sequences in a FASTA file.
  ****************************************************************************/
 ARRAY_T* calc_bg_from_file
-  (char* filename, 
+  (ALPH_T alph, 
+   char* filename, 
    BOOLEAN_T allow_stdin);
 
 #endif

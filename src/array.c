@@ -53,7 +53,7 @@ ARRAY_T* resize_array
  * dump when attempting to access a null pointer.
  **************************************************************************/
 static void check_null_array
-  (ARRAY_T* array)
+  (const ARRAY_T* array)
 {
 #ifdef BOUNDS_CHECK
   if (array == NULL) {
@@ -92,8 +92,8 @@ static void array_bounds_check
  ***********************************************************************/
 static BOOLEAN_T check_array_dimensions
   (BOOLEAN_T die_on_mismatch,
-   ARRAY_T*  array1,
-   ARRAY_T*  array2)
+   const ARRAY_T*  array1,
+   const ARRAY_T*  array2)
 {
   /* Check to see that the two arrays are of the same length. */
   if (get_array_length(array1) != get_array_length(array2)) {
@@ -111,7 +111,7 @@ static BOOLEAN_T check_array_dimensions
  * Basic access routines.
  ***********************************************************************/
 int get_array_length
-  (ARRAY_T* array)
+  (const ARRAY_T* array)
 {
   check_null_array(array);
   return(array->num_items);
@@ -266,7 +266,7 @@ void fill_array
  * Copy an array into another array of the same length.
  ***********************************************************************/
 void copy_array
-  (ARRAY_T* source,
+  (const ARRAY_T* source,
    ARRAY_T* dest)
 {
   int num_items;

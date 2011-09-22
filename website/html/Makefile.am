@@ -25,6 +25,7 @@ MEME_FILES = \
   check-submission-form.js \
   cisml.css \
   cisml.pattern.html.xsl \
+  dreme.js \
   documentation.html \
   downloads.html \
   fimo-intro.html \

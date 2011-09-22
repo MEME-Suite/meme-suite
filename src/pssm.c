@@ -35,10 +35,11 @@ static int hash_n = 1;	// The number of characters to hash into 1 for efficiency
 /***********************************************************************
  * allocate memory for a pssm
  ***********************************************************************/
-PSSM_T* allocate_pssm(int w, int alphsize, int num_gc_bins){
+PSSM_T* allocate_pssm(ALPH_T alph, int w, int alphsize, int num_gc_bins){
   PSSM_T* pssm = mm_malloc(sizeof(PSSM_T));
 
   pssm->matrix = allocate_matrix(w, alphsize);
+  pssm->alph = alph;
   pssm->w = w;
   pssm->alphsize = alphsize;
   pssm->matrix_is_log = FALSE;
@@ -205,13 +206,14 @@ void hash_pssm(
 *
  *************************************************************************/
 static int* hash_sequence(
+  ALPH_T alph,
   int *int_sequence,				// Sequence in integer format.
   int seq_length,				// Length of sequence.
   int hash_n					// Number of letters to compress to 1.
 )
 {
   int i, j;
-  int base = get_alph_size(ALL_SIZE) + 1;	// Base to hash to.
+  int base = alph_size(alph, ALL_SIZE) + 1;	// Base to hash to.
   int* hashed_sequence = NULL;
 
   // Allocate the hashed sequence.
@@ -243,7 +245,8 @@ static int* hash_sequence(
 *	Turn a pssm matrix into its own reverse complement.
 *
  *************************************************************************/
-void reverse_complement_pssm (
+static void reverse_complement_pssm (
+  ALPH_T alph,
   MATRIX_T* pssm_matrix
 )
 {
@@ -254,7 +257,7 @@ void reverse_complement_pssm (
   int length = get_num_rows(pssm_matrix);
 
   // Allocate space.
-  temp_scores = allocate_array(get_alph_size(ALL_SIZE));
+  temp_scores = allocate_array(alph_size(alph, ALL_SIZE));
 
   // Consider each row (position) in the motif.
   for (i = 0; i < (int)((length+1) / 2); i++) {
@@ -448,10 +451,10 @@ static ARRAY_T* get_pdf_table(
 )
 {
   int i, j, k;
-  MATRIX_T* matrix = pssm->matrix;	// The PSSM matrix.
-  int w = pssm->w;		// PSSM width.
-  int alen = pssm->alphsize;	// Alphabet size.
-  if (alen == get_alph_size(ALL_SIZE)) {
+  MATRIX_T* matrix = pssm->matrix;// The PSSM matrix.
+  int w = pssm->w;// PSSM width.
+  int alen = pssm->alphsize;
+  if (alen == alph_size(pssm->alph, ALL_SIZE)) { 
     // CONSIDER We need to review how ambiguity characters are used 
     // in probability calculation throughout the code.
     // We don't want to include the background probabilities for ambiguity 
@@ -459,9 +462,9 @@ static ARRAY_T* get_pdf_table(
     // However, Motiph the motiph 'alphabet' actually includes all possible
     // columns of the mutiple alignment, so we skip this clause if 
     // pssm->alphsize > get_alph_size(ALL_SIZE)
-    alen = get_alph_size(ALPH_SIZE);
+    alen = alph_size(pssm->alph, ALPH_SIZE);
   }
-  int range = pssm->range;	// Maximum score in PSSM.
+  int range = pssm->range;// Maximum score in PSSM.
   int size = w*range+1;
   if (scaled_lo_prior_dist != NULL) {
     // Having priors expands the range of possible scores
@@ -616,7 +619,7 @@ static void set_up_pssm_and_pvalue(
   int i;
   int i_motif = the_hmm->states[i_state].i_motif;	// Name of motif.
   MHMM_STATE_T *start_state = the_hmm->states + i_state;// Starting state of motif.
-
+  ALPH_T alph = the_hmm->alph;
   //
   // Create the PSSM for the motif, storing it in the first state.
   //
@@ -624,7 +627,7 @@ static void set_up_pssm_and_pvalue(
   for (i=0; i<the_hmm->num_states; i++) { 	// state
     MHMM_STATE_T* state = the_hmm->states + i;	// Current state.
     if (state->type == START_MOTIF_STATE && state->i_motif == i_motif) {
-      pssm_matrix = allocate_matrix(state->w_motif, get_alph_size(ALL_SIZE));
+      pssm_matrix = allocate_matrix(state->w_motif, alph_size(alph, ALL_SIZE));
       set_matrix_row(state->i_position, state->emit_odds, pssm_matrix);
     } else if (state->type == MID_MOTIF_STATE && state->i_motif == i_motif) {
       set_matrix_row(state->i_position, state->emit_odds, pssm_matrix);
@@ -633,7 +636,7 @@ static void set_up_pssm_and_pvalue(
     }
   } // state
   // Created unscaled pssm with no p-valuve table.
-  start_state->pssm = build_matrix_pssm(pssm_matrix, NULL, 0);
+  start_state->pssm = build_matrix_pssm(alph, pssm_matrix, NULL, 0);
 
   //
   // Scale PSSM and get p-value lookup table.
@@ -679,8 +682,8 @@ static void set_up_pssm_and_pvalue(
   // Create PSSM for negative strand.
   //
   if (use_both_strands) {
-    reverse_complement_pssm(pssm_matrix);
-    start_state->npssm = build_matrix_pssm(pssm_matrix, NULL, 0);
+    reverse_complement_pssm(alph, pssm_matrix);
+    start_state->npssm = build_matrix_pssm(alph, pssm_matrix, NULL, 0);
   }
   free_matrix(pssm_matrix);
 
@@ -849,7 +852,7 @@ void compute_motif_score_matrix(
 
   // Hash the sequence to compressed format.
   hashed_sequence = hash_n>1 ?
-    hash_sequence(int_sequence, seq_length, hash_n) :
+    hash_sequence(the_hmm->alph, int_sequence, seq_length, hash_n) :
     int_sequence;
 
   // Look through the model for start motif states.
@@ -905,12 +908,13 @@ PSSM_T* build_motif_pssm(
   assert(pv_bg_freqs != NULL);
   assert (range > 0);
 
-  const int alph_size = get_alph_size(ALPH_SIZE);
+  ALPH_T alph = get_motif_alph(motif);
+  const int a_size = alph_size(alph, ALPH_SIZE);
   const int trim_left = get_motif_trim_left(motif);
   const int trim_right = get_motif_trim_right(motif);
   const int w = get_motif_length(motif) - trim_left - trim_right;
 
-  PSSM_T* pssm = allocate_pssm(w, alph_size, num_gc_bins);
+  PSSM_T* pssm = allocate_pssm(alph, w, a_size, num_gc_bins);
   pssm->matrix_is_log = TRUE;
   pssm->matrix_is_scaled = TRUE;
 
@@ -923,7 +927,7 @@ PSSM_T* build_motif_pssm(
   double total_bg_likelihood = 0.0;
   double total_fg_likelihood = 0.0;
   int alph_index;
-  for (alph_index = 0; alph_index < alph_size; alph_index++) {
+  for (alph_index = 0; alph_index < a_size; alph_index++) {
     double bg_likelihood = get_array_item(alph_index, bg_freqs);
     total_bg_likelihood += bg_likelihood;
     int motif_position_index, pssm_position_index;
@@ -931,7 +935,7 @@ PSSM_T* build_motif_pssm(
       pssm_position_index < w;
       motif_position_index++, pssm_position_index++) {
       double fg_likelihood =
-        get_matrix_cell(motif_position_index, alph_index, motif->freqs);
+        get_matrix_cell(motif_position_index, alph_index, get_motif_freqs(motif));
       total_fg_likelihood += fg_likelihood;
       double odds = fg_likelihood / bg_likelihood;
       // Caution: we're avoiding the overhead of a function call here
@@ -962,7 +966,7 @@ PSSM_T* build_motif_pssm(
     assert(pssm->alphsize == 4);
     int i_gc_bin;
     // Allocate the background array big enough to include ambigs.
-    ARRAY_T *bg = allocate_array(get_alph_size(ALL_SIZE));
+    ARRAY_T *bg = allocate_array(alph_size(alph, ALL_SIZE));
     for (i_gc_bin=0; i_gc_bin<num_gc_bins; i_gc_bin++) {	// GC bin
       // Create background model with given GC content
       double gc = get_gc_bin_value(num_gc_bins, i_gc_bin);
@@ -971,7 +975,7 @@ PSSM_T* build_motif_pssm(
       set_array_item(2, gc/2.0, bg);	 	// f(G)  
       set_array_item(3, (1-gc)/2.0, bg); 	// f(T)  
       // Extend the distribution to account for ambiguous characters.
-      fill_in_ambiguous_chars(FALSE, bg);
+      calc_ambigs(alph, FALSE, bg);
       int min_score = i_gc_bin==0 ? 0 : pssm->min_score;
       get_pv_lookup(pssm, bg, scaled_lo_prior_dist);
       pssm->gc_pv[i_gc_bin] = pssm->pv;
@@ -1001,6 +1005,7 @@ PSSM_T* build_motif_pssm(
  *
  ***********************************************************************/
 PSSM_T* build_matrix_pssm(
+  ALPH_T alph,          // alphabet (IN)
   MATRIX_T* matrix,	// pssm matrix (IN)
   ARRAY_T* bg_freqs,	// background frequencies b_a (IN)
   int range 		// range of scaled scores is [0..w*range] (IN)
@@ -1009,12 +1014,12 @@ PSSM_T* build_matrix_pssm(
   assert(matrix != NULL);
 
   int w = get_num_rows(matrix);
-  int alph_size = get_num_cols(matrix);
+  int asize = get_num_cols(matrix);// could be hashed so no guarentee that it's the same size as alph_size(alph, ALPH_SIZE)
 
   // create the pssm
-  PSSM_T* pssm = allocate_pssm(w, alph_size, 0);
+  PSSM_T* pssm = allocate_pssm(alph, w, asize, 0);
   pssm->matrix_is_log = TRUE;
-  copy_matrix(matrix, pssm->matrix);
+  copy_matrix(matrix, pssm->matrix); //FIXME what if the matrix is too large because of ambiguous characters?!
 
   // Scale the pssm and set the scale and offset in the PSSM object.
   if (range > 0) {

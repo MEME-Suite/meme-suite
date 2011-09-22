@@ -24,6 +24,7 @@
  * See .h file for description.
  **************************************************************************/
 static void convert_to_from_log_state(
+  ALPH_T alph,
   BOOLEAN_T to_log, 
   BOOLEAN_T zero_spacer_emit_lo, // Set spacer emission log-odds = 0?
   ARRAY_T*  background,          // Background emission distribution.
@@ -49,9 +50,9 @@ static void convert_to_from_log_state(
     ARRAY_T *g;      // Pseudocount frequencies.
 
     // Get the pseudocount frequencies for modifying observed frequencies.
-    g = get_pseudocount_freqs(source_state->emit, background, target_freq);
+    g = get_pseudocount_freqs(alph, source_state->emit, background, target_freq);
 
-    for (i_emit = 0; i_emit < get_alph_size(ALPH_SIZE); i_emit++) {
+    for (i_emit = 0; i_emit < alph_size(alph, ALPH_SIZE); i_emit++) {
 
       // Start and end states have unity odds; spacers, too, if requested.
       if ((source_state->type == START_STATE) ||
@@ -75,8 +76,8 @@ static void convert_to_from_log_state(
 
   // Allocate dynamic space in the new state.
   if (to_log) {
-    target_state->emit = allocate_array(get_alph_size(ALL_SIZE));
-    target_state->emit_odds = allocate_array(get_alph_size(ALL_SIZE));
+    target_state->emit = allocate_array(alph_size(alph, ALL_SIZE));
+    target_state->emit_odds = allocate_array(alph_size(alph, ALL_SIZE));
     target_state->itrans_out = 
       (int *)mm_malloc(sizeof(int) * source_state->ntrans_out);
     target_state->trans_out = allocate_array(source_state->ntrans_out);
@@ -129,7 +130,7 @@ static void convert_to_from_log_state(
   // Set the odds for the ambiguous characters as the (unweighted) average
   // of the odds for the characters they match.
   //FIXME: should be weighted average for statistics to really be kosher.
-  fill_in_ambiguous_chars(FALSE, target_state->emit_odds);
+  calc_ambigs(alph, FALSE, target_state->emit_odds);
 
   // Copy the remaining stuff.
   target_state->i_motif = source_state->i_motif;
@@ -139,7 +140,7 @@ static void convert_to_from_log_state(
   target_state->id_char = source_state->id_char;
 
   if (LOG_DEBUG) {
-    for (i_emit = 0; i_emit < get_alph_size(ALL_SIZE); i_emit++) {
+    for (i_emit = 0; i_emit < alph_size(alph, ALL_SIZE); i_emit++) {
       printf("%5.3f ", get_array_item(i_emit, target_state->emit_odds));
     }
     printf("\n");
@@ -220,10 +221,13 @@ void convert_to_from_log_hmm
 {
   int i_state; /* Index of the current state. */
   MATRIX_T *target_freq = NULL; /* The target frequency matrix */
+  ALPH_T alph;
+  
+  alph = source_hmm->alph;
 
   /* Allocate space for the new HMM. */
   if (to_log) {
-    allocate_mhmm(source_hmm->num_states, target_hmm);
+    allocate_mhmm(source_hmm->alph, source_hmm->num_states, target_hmm);
   }
 
   // Copy the header information.
@@ -240,12 +244,11 @@ void convert_to_from_log_hmm
   // Create the substitution target frequency matrix if background given.
   if (background != NULL) {
     int asize = source_hmm->alph_size;
-    BOOLEAN_T dna = (which_alphabet() == DNA_ALPH);
     char *alphabet = source_hmm->alphabet;
     char save_char = alphabet[asize];
     alphabet[asize] = '\0';			// remove ambigs 
-    target_freq = get_subst_target_matrix(sc_filename, dna, pam_dist, 
-      source_hmm->alphabet, background);
+    target_freq = get_subst_target_matrix(sc_filename, alph, pam_dist, 
+        background);
     alphabet[asize] = save_char;		// replace ambigs
   } // target frequency matrix 
 
@@ -257,7 +260,7 @@ void convert_to_from_log_hmm
       printf("i_motif: %d i_position: %d\n", (source_hmm)->states[i_state].i_motif,
 	(source_hmm)->states[i_state].i_position);
     }
-    convert_to_from_log_state(to_log, zero_spacer_emit_lo,
+    convert_to_from_log_state(alph, to_log, zero_spacer_emit_lo,
 			      background, target_freq, beta,
 			      &(source_hmm->states[i_state]),
 			      &((*target_hmm)->states[i_state]));

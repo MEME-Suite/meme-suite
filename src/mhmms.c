@@ -20,7 +20,6 @@
 #include "metameme.h"    // Global metameme functions. 
 #include "alphabet.h"    // The amino acid / nucleotide alphabet. 
 #include "fasta-io.h"    // Read FASTA format sequences. 
-#include "meme-io.h"     // Read background freq. file.
 #include "mhmm-state.h"  // HMM data structure. 
 #include "read-mhmm.h"   // HMM input/output. 
 #include "log-hmm.h"     // HMM log/log-odds conversion. 
@@ -145,6 +144,7 @@ void print_parameters(
   char* const argv[],				// command line
   int argc,				// number of fields in command line
   char* name,				// program name
+  ALPH_T alph,                          // alphabet
   char* hmm_filename,			// hmm input file name
   char* seq_filename,			// sequence file name
   BOOLEAN_T viterbi,			// Viterbi search?
@@ -205,7 +205,7 @@ void print_parameters(
   if (use_pvalues)
     fprintf(out_stream, "  P-value threshold for motif hits: %g\n",
 	    p_threshold);
-  if (which_alphabet() == DNA_ALPH) {
+  if (alph == DNA_ALPH) {
     // FIXME: Add this if we ever implement scoring both strands.
     //fprintf(out_stream, "  Matches can be on: %s\n", 
     //	   both_strands ? "either strand" : "given strand only");
@@ -369,7 +369,7 @@ void generate_match_sequence
 	assert(the_state->id_char != '\0');
 
 	// Find the consensus letter at this position.
-	model_sequence[i_trace] = choose_consensus(TRUE, the_state);
+	model_sequence[i_trace] = choose_consensus(the_log_hmm->alph, TRUE, the_state);
 
 	// Label exact matches with letters.
 	if (model_sequence[i_trace] == get_seq_char(i_trace, sequence)) {
@@ -705,7 +705,8 @@ static void print_gff_entry
  * Also stores the score and length in score_set.
  *************************************************************************/
 void store_sequence
-  (BOOLEAN_T motif_scoring,  // Motif-scoring being used.
+  (ALPH_T    alph,           // Alphabet
+   BOOLEAN_T motif_scoring,  // Motif-scoring being used.
    BOOLEAN_T mhmmscan,       // Print mhmmscan output (else mhmms output)?
    int       output_width,   // Width in chars of the output.
    SEQ_T*    sequence,       // Info about the sequence. 
@@ -748,14 +749,13 @@ void store_sequence
       //fprintf(stderr, "Resized score_set to %d \n", score_set->n + ALLOCATE_BLOCK);
     }
     score_set->scores[score_set->n].s = viterbi_score;	/* unscaled score */
-			 get_alph_size(ALL_SIZE), 
     score_set->scores[score_set->n].t = length;
     score_set->scores[score_set->n].nhits = nhits;
     score_set->scores[score_set->n].span = span;
     if (length > score_set->max_t) score_set->max_t = length;
 // FIXME:  Bill: do I need to worry about the sequence offset if
 // the match doesn't contain the whole sequence?
-    if (which_alphabet() == DNA_ALPH) {		// save GC content
+    if (alph == DNA_ALPH) {		// save GC content
       // the GC count is (gc[match_end] - gc[match_start-1])
       int start = MAX(0, get_start_match(this_match)-GC_WIN_SIZE);
       int end = MIN(get_seq_length(sequence)-1, get_end_match(this_match)+GC_WIN_SIZE);
@@ -1306,6 +1306,7 @@ int main (int argc, char *argv[])
   SCORE_SET *score_set = NULL;// Set of scores/lengths for computing EVD.
 
   // Local variables. 
+  ALPH_T    alph;
   double    start_time;    // Time at start of sequence processing. 
   double    end_time;      // Time at end of sequence processing. 
   int       num_seqs;      // Number of sequences processed. 
@@ -1536,16 +1537,20 @@ int main (int argc, char *argv[])
   // Read the model. 
   read_mhmm(hmm_filename, &the_hmm);
 
+  alph = the_hmm->alph;
+
+  if (!(alph == DNA_ALPH || alph == PROTEIN_ALPH)) 
+    die("%s alphabet not allowed.\n", alph_name(alph));
+
   // Set the PAM distance.
   if (pam_distance == -1) {
-    pam_distance = (which_alphabet() == PROTEIN_ALPH) ? DEFAULT_PROTEIN_PAM
-      : DEFAULT_DNA_PAM;
+    pam_distance = (alph == DNA_ALPH ? DEFAULT_DNA_PAM : DEFAULT_PROTEIN_PAM);
   }
-  if (beta < 0) beta = (which_alphabet() == PROTEIN_ALPH) ? 10 : 1;
+  if (beta < 0) beta = (alph == PROTEIN_ALPH) ? 10 : 1;
 
   // Read the background distribution.
   free_array(the_hmm->background);
-  the_hmm->background = get_background(bg_filename);
+  the_hmm->background = get_background(alph, bg_filename);
 
   // Convert the model to log space.
   convert_to_from_log_hmm(TRUE, // Convert to logs.
@@ -1589,7 +1594,7 @@ int main (int argc, char *argv[])
   start_time = myclock();
 
   num_seqs = 0;
-  while (read_one_fasta(seq_file, MAX_SEQ, &sequence)) {
+  while (read_one_fasta(alph, seq_file, MAX_SEQ, &sequence)) {
 
     num_seqs++;
 
@@ -1603,7 +1608,7 @@ int main (int argc, char *argv[])
     }
 
     // Convert the sequence to alphabet-specific indices. 
-    prepare_sequence(sequence);
+    prepare_sequence(sequence, alph);
     assert(get_seq_char(get_seq_length(sequence), sequence) == '\0');
 
     /* Allocate the dynamic programming matrix. Rows correspond to
@@ -1664,7 +1669,8 @@ int main (int argc, char *argv[])
     // Store the score, ID, length and comment for later printing. 
     //assert(get_match_seq_length(this_match) == get_seq_length(sequence));
     //assert(get_match_seq_length(this_match) == get_seq_length(sequence));
-    store_sequence(motif_scoring,
+    store_sequence(alph,
+                   motif_scoring,
 		   FALSE, // Don't print in mhmmscan format.
 		   output_width, 
 		   sequence, 
@@ -1770,6 +1776,7 @@ int main (int argc, char *argv[])
      argv,
      argc,
      "mhmms",
+     alph,
      hmm_filename,
      seq_filename,
      viterbi,

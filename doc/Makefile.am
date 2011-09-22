@@ -114,11 +114,14 @@ COMMON_DOC = \
   ama-qvalues.html \
   authors.html \
   bfile-format.html \
+  centrimo.html \
+  centrimo-plots.html \
   chen2meme.html \
   cite.html \
   clustalw2fasta.html \
   clustalw-format.html \
   copyright.html \
+  dreme-tutorial.html \
   fasta-format.html \
   fasta-subsample.html \
   glam2.css \
@@ -146,14 +149,15 @@ COMMON_DOC = \
   lipo.meme.html \
   lipo.meme.stripped.txt \
   mast.html \
-	mast2txt.html \
+  mast2txt.html \
   meme.dtd \
   meme.html \
-	meme-chip.html \
+  meme-chip.html \
   meme-format.html \
   meme-install.html \
   meme-suite-logo.js \
   meme-suite.css \
+  meme-suite-new.css \
   meme2meme.html \
   metameme.css \
   meta-meme.gif \
@@ -168,6 +172,7 @@ COMMON_DOC = \
   scripting.html \
   sdsc.gif \
   select-star-species.html \
+  spamo.html \
   standards.html \
   tamo2meme.html \
   tomtom.html \
@@ -201,7 +206,7 @@ MEME_DOC_DIR = $(prefix)/doc
 endif
 
 memedocdir = $(MEME_DOC_DIR)
-memedoc_DATA =  $(COMMON_DOC) $(COMMON_BUILT_DOC) $(MEME_DOC) $(MEME_BUILT_DOC)
+memedoc_DATA =  $(COMMON_DOC) $(COMMON_BUILT_DOC)
 
 CLEANFILES = $(COMMON_BUILT_DOC) 
 EXTRA_DIST = $(COMMON_XML) $(COMMON_IN_FILES) $(COMMON_DOC)

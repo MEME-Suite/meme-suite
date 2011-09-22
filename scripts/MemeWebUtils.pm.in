@@ -10,7 +10,7 @@ use warnings;
 require Exporter;
 our @ISA = qw(Exporter);
 our @EXPORT_OK = qw(get_safe_name get_safe_file_name getnum is_numeric get_alph 
-    valid_address valid_meme_version add_status_msg update_status loggable_args loggable_date write_invocation_log invoke);
+    valid_address valid_meme_version add_status_msg update_status loggable_date write_invocation_log);
 
 use Cwd;
 use Fcntl qw(O_APPEND O_CREAT O_WRONLY O_TRUNC SEEK_SET);
@@ -22,11 +22,12 @@ use HTTP::Request::Common qw(GET);
 use XML::Simple;
 use HTML::PullParser;
 use HTML::Template;
+use Scalar::Util qw(openhandle);
 use Sys::Hostname;
-use Time::HiRes qw(gettimeofday tv_interval);
 
 use lib qw(@PERLLIBDIR@);
 use CatList qw(load_categories load_entry);
+use ExecUtils qw(invoke);
 
 # Setup logging
 my $logger = undef;
@@ -262,36 +263,6 @@ sub update_status {
 }
 
 #
-# loggable_arg
-# 
-# Escapes and quotes an argument
-#
-sub loggable_arg {
-  my ($argcpy) = @_;
-  # escape shell characters (Bourne shell specific)
-  $argcpy =~ s/([;<>\*\|`&\$!#\(\)\[\]\{\}:'"])/\\$1/g;
-  # quote string if it contains spaces
-  $argcpy = "\"$argcpy\"" if $argcpy =~ m/\s/;
-  return $argcpy;
-}
-
-#
-# loggable_args
-#
-# Convert an arguments array into a string in a way that should
-# not be ambiguous. Intended for logging. If you are invoking a
-# program you should still use the extended version of system
-# that takes an argument array.
-#
-sub loggable_args {
-  my @dest = ();
-  foreach my $arg (@_) {
-    push(@dest, &loggable_arg($arg));
-  }
-  return join(' ', @dest);
-}
-
-#
 # loggable_date
 #
 # Creates a date string that is suitable for putting in the service invocation log.
@@ -357,236 +328,6 @@ sub _fix_xml {
   return $text;
 }
 
-#
-# Run a command and optionally save stderr/stdout
-# to a variable/file and optionally read stdin
-# from a variable/file
-#
-# Makes use of temporary files to do the reading/writing
-# from/to variables.
-#
-# PROG => program name
-# BIN => program directory
-# ARGS => reference to array of program arguments
-# IN_FILE => file name or handle to set as stdin
-# IN_VAR => variable (or reference to variable) to feed in as stdin
-# IN_NAME => the displayed name for the source of stdin
-# ALL_FILE => file name or handle to store stdout and stderr
-# ALL_VAR => reference to variable to store stdout and stderr
-# ALL_NAME => the displayed name for the destination of output
-# OUT_FILE => file name or handle to store stdout
-# OUT_VAR => reference to variable to store stdout
-# OUT_NAME => the displayed name for the destination of stdout
-# ERR_FILE => file name or handle to store stderr
-# ERR_VAR => reference to variable to store stderr
-# ERR_NAME => the displayed name for the destination of stderr
-# CHECK_STATUS => true to die on bad status codes
-# TRUNCATE => true to truncate output files if they exist
-# CMD => reference to store a human readable form of the command run
-# TIME => reference to store the running time in seconds (floating point)
-# TMPDIR => directory to create temporary files
-# 
-sub invoke {
-  my %opts = @_;
-  my $logger = $opts{LOGGER};
-  $logger->trace("sub invoke") if $logger;
-  # output truncates?
-  my $dir = ($opts{TRUNCATE} ? '>' : '>>'); #direction
-  # temp file directory
-  my $tmpdir = ($opts{TMPDIR} ? $opts{TMPDIR} : &tmpdir());
-  # get program
-  my $prog = $opts{PROG};
-  die("No program passed to invoke") unless defined($prog);
-  my $exe = (defined($opts{BIN}) ? &catfile($opts{BIN}, $prog) : $prog);
-  # get args
-  my $args_ref = $opts{ARGS};
-  my @args = ();
-  if (defined($args_ref)) {
-    @args = @{$args_ref};
-  }
-  # make command line for printing
-  my $cmd = &loggable_args($prog, @args);
-  # do redirection
-  my $display_name;
-  # check if we're redirecting stdin
-  my ($in_old, $in_tmp, $in_nam);
-  if (defined($opts{IN_FILE}) || defined($opts{IN_VAR})) {
-    $logger->trace("invoke - redirecing stdin") if $logger;
-    # save stdin
-    open($in_old, "<&STDIN") or die("Can't dup STDIN: $!");
-    # redirect stdin
-    if (defined($opts{IN_FILE})) { # read stdin from specified file
-      if (ref($opts{IN_FILE})) { # file handle (we hope)
-        my $handle = $opts{IN_FILE};
-        open(STDIN, '<&', $handle) or die("Can't redirect STDIN: $!");
-        $display_name = 'input_file';
-      } else { # file name (we hope)
-        my $name = $opts{IN_FILE};
-        open(STDIN, '<', $name) or die("Can't redirect STDIN: $!");
-        $display_name = &loggable_arg($name);
-      }
-    } else { # read stdin from a temp file which we preload with the var
-      $in_tmp = &tempfile('stdin_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1); # make a temporary file
-      my $var = $opts{IN_VAR}; # variable could be passed as a ref or scalar
-      my $var_ref = (ref($var) ? $var : \$var);
-      print $in_tmp ${$var_ref}; # write variable to file
-      seek($in_tmp, 0, SEEK_SET); # rewind file
-      open(STDIN, '<&', $in_tmp) or die("Can't redirect STDIN: $!");
-      $display_name = '$input';
-    }
-    $display_name = $opts{IN_NAME} if defined($opts{IN_NAME});
-    $cmd .= ' < ' . $display_name;
-  }
-  # check for output redirection
-  my ($out_old, $err_old);
-  my ($all_tmp, $out_tmp, $err_tmp);
-  if (defined($opts{ALL_FILE}) || defined($opts{ALL_VAR})) {
-    $logger->trace("invoke - redirecing output") if $logger;
-    # save stdout and stderr
-    open($out_old, ">&STDOUT") or die("Can't dup STDOUT: $!");
-    open($err_old, ">&STDERR") or die("Can't dup STDERR: $!");
-    # redirect stdout and stderr
-    if (defined($opts{ALL_FILE})) { # send output to specified file
-      truncate($opts{ALL_FILE}, 0) if ($opts{TRUNCATE});
-      if (ref($opts{ALL_FILE})) { # file handle (we hope)
-        my $handle = $opts{ALL_FILE};
-        open(STDOUT, '>>&', $handle) or die("Can't redirect STDOUT: $!");
-        open(STDERR, '>>&', $handle) or die("Can't redirect STDERR: $!");
-        $display_name = 'output_file';
-      } else { # file name (we hope)
-        my $name = $opts{ALL_FILE};
-        open(STDOUT, '>>', $name) or die("Can't redirect STDOUT: $!");
-        open(STDERR, '>>', $name) or die("Can't redirect STDERR: $!");
-        $display_name = &loggable_arg($name);
-      }
-    } else {
-      $all_tmp = &tempfile('allout_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1); # make a temporary file
-      open(STDOUT, '>>&', $all_tmp) or die("Can't redirect STDOUT: $!");
-      open(STDERR, '>>&', $all_tmp) or die("Can't redirect STDERR: $!");
-      $display_name = '$all_messages';
-    }
-    # turn off buffering so output order is maintained
-    my $oldfh;
-    $oldfh = select(STDOUT);
-    $| = 1;
-    select(STDERR);
-    $| = 1;
-    select($oldfh);
-    # update command
-    $display_name = $opts{ALL_NAME} if defined($opts{ALL_NAME});
-    $cmd .= ' &'. $dir . ' ' . $display_name;
-  } else {
-    # check if we're redirecting stdout
-    if (defined($opts{OUT_FILE}) || defined($opts{OUT_VAR})) {
-    $logger->trace("invoke - redirecing stdout") if $logger;
-      # save stdout
-      open($out_old, ">&STDOUT") or die("Can't dup STDOUT: $!");
-      # redirect stdout
-      if (defined($opts{OUT_FILE})) { # send stdout to specified file
-        if (ref($opts{OUT_FILE})) { # file handle (we hope)
-          my $handle = $opts{OUT_FILE};
-          open(STDOUT, $dir.'&', $handle) or die("Can't redirect STDOUT: $!");
-          $display_name = 'output_file';
-        } else { # file name (we hope)
-          my $name = $opts{OUT_FILE};
-          open(STDOUT, $dir, $name) or die("Can't redirect STDOUT: $!");
-          $display_name = &loggable_arg($name);
-        }
-      } else { # send stdout to a temp file which we can read in to the var
-        $out_tmp = &tempfile('stdout_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1); # make a temporary file
-        open(STDOUT, '>&', $out_tmp) or die("Can't redirect STDOUT: $!");
-        $display_name = '$output_messages';
-      }
-      $display_name = $opts{OUT_NAME} if defined($opts{OUT_NAME});
-      $cmd .= ' 1'. $dir . ' ' . $display_name;
-    }
-    # check if we're redirecting stderr
-    if (defined($opts{ERR_FILE}) || defined($opts{ERR_VAR})) {
-    $logger->trace("invoke - redirecing stderr") if $logger;
-      # save stderr
-      open($err_old, ">&STDERR") or die("Can't dup STDERR: $!");
-      # redirect stderr
-      if (defined($opts{ERR_FILE})) { # send stderr to specified file
-        if (ref($opts{ERR_FILE})) { # file handle (we hope)
-          my $handle = $opts{ERR_FILE};
-          open(STDERR, $dir.'&', $handle) or die("Can't redirect STDERR: $!");
-          $display_name = 'error_file';
-        } else { # file name (we hope)
-          my $name = $opts{ERR_FILE};
-          open(STDERR, $dir, $name) or die("Can't redirect STDERR: $!");
-          $display_name = &loggable_arg($name);
-        }
-      } else { # send stderr to a temp file which we can read in to the var
-        $err_tmp = &tempfile('stderr_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1); # make a temporary file
-        open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
-        $display_name = '$error_messages';
-      }
-      $display_name = $opts{ERR_NAME} if defined($opts{ERR_NAME});
-      $cmd .= ' 2' . $dir . ' ' . $display_name;
-    }
-  }
-  # record the time before starting the program
-  $logger->trace("invoke - recording start time") if $logger;
-  my $t0 = [&gettimeofday()];
-  # run the command
-  $logger->trace("invoke - running") if $logger;
-  my $status = system($exe, @args);
-  # record the time after completing the program
-  $logger->trace("invoke - recording end time") if $logger;
-  my $t1 = [&gettimeofday()];
-  # check if the caller wants the elapsed time
-  if (defined($opts{TIME})) {
-    ${$opts{TIME}} = &tv_interval($t0, $t1);
-  }
-  # reset file descriptors
-  if (defined($in_old)) {
-    $logger->trace("invoke - reseting stdin") if $logger;
-    open(STDIN, "<&", $in_old) or die("Can't reset STDIN: $!");
-  }
-  if (defined($out_old)) {
-    $logger->trace("invoke - reseting stdout") if $logger;
-    open(STDOUT, ">&", $out_old) or die("Can't reset STDOUT: $!");
-  }
-  if (defined($err_old)) {
-    $logger->trace("invoke - reseting stderr") if $logger;
-    open(STDERR, ">&", $err_old) or die("Can't reset STDERR: $!");
-  }
-  # close stdin temporary file
-  close($in_tmp) if (defined($in_tmp));
-  # rewind, slurp and close temporary files
-  ${$opts{ALL_VAR}} = &rewind_slurp_close($all_tmp) if (defined($all_tmp));
-  ${$opts{OUT_VAR}} = &rewind_slurp_close($out_tmp) if (defined($out_tmp));
-  ${$opts{ERR_VAR}} = &rewind_slurp_close($err_tmp) if (defined($err_tmp));
-
-  if ($opts{CHECK_STATUS}) {
-    $logger->trace("invoke - checking status") if $logger;
-    # check status
-    if ($status == -1) {
-      die("Failed to execute command '". $cmd . "': $!");
-    } elsif ($status & 127) {
-      die(sprintf("Process executing command '%s' died with signal %d, %s coredump.",
-          $cmd, ($status & 127), ($status & 128) ? 'with' : 'without'));
-    } elsif ($status != 0) {
-      die(sprintf("Process executing command '%s' exited with value %d indicating failure.", 
-          $cmd, $? >> 8));
-    }
-  }
-  if (defined($opts{CMD})) {
-    ${$opts{CMD}} = $cmd;
-  }
-
-  $logger->trace("invoke - returning") if $logger;
-  return $status;
-}
-
-# utility used by invoke
-sub rewind_slurp_close {
-  my ($fh) = @_;
-  seek($fh, 0, SEEK_SET);
-  my $content = do {local $/ = undef; <$fh>};
-  close($fh);
-  return $content;
-}
 
 ##############################################################################
 #                      Object Methods
@@ -789,6 +530,15 @@ sub unlink1 {
 # Get data from a textbox or uploaded file and convert
 # it to FASTA format.
 #
+# Accepts optional parameters:
+# MAX         integer     the maximum count of characters in the sequences
+# SHUFFLE     boolean     should the sequences be shuffled
+# PURGE       number      when set run purge with this score
+# DUST        number      when set run dust with this cutoff
+# NAME        string      the name of the dataset to be reported in messages
+# ALPHA       DNA|PROTEIN test the alphabet of the dataset
+# PASTE       boolean     when set select the pasted if true
+#
 # Returns fasta_data, alphabet, nseqs, min, max, ave, total
 # Uses object global $self->{PROGRAM} and $self->{BIN_DIR}.
 #
@@ -796,6 +546,7 @@ sub unlink1 {
 # Utils
 # meme.pl
 # glam2.pl
+# dreme.pl
 #
 sub get_sequence_data {
   $logger->trace("sub get_sequence_data") if $logger;
@@ -806,15 +557,12 @@ sub get_sequence_data {
   my (
     $data,            # data from textbox, if defined
     $file,            # open filehandle from CGI.pm, if defined
-    $maxsize,         # maximum total sequence size
-    $shuffle,         # shuffle sequences if true
-    $purge_score,     # if nonempty the score for purge
-    $dust_cutoff,     # if nonempty the cutoff for dust
-    $dataset_name     # if nonempty the name of the dataset used in messages
+    %options
   ) = @_;
-  $logger->debug('get_sequence_data - file: "' . $file . '" file size: ' . (-s $file)) if $logger;
 
-  $dataset_name = 'input dataset' unless defined($dataset_name);
+  my $dataset_name = (defined($options{NAME}) ? $options{NAME} : 'input dataset');
+  my $use_pasted = $options{PASTE};
+  my $is_actual_seqs = 0;
   # return values
   my $fasta_data = ""; # sequence data in FASTA format
   my $alphabet = "UNRECOGNIZED"; # sequence alphabet DNA/PROTEIN
@@ -836,45 +584,83 @@ sub get_sequence_data {
   # other vars
   my ($status, $errors, $size, $has_problems);
 
-  # check that sequence data was provided
-  if (!$file && !$data) {
-    $self->whine(
-      "No data was entered for the $dataset_name but $PROGRAM requires the ",
-      "$dataset_name to run.<br />",
-      "If you still wish to submit a query, please go back and either select ",
-      "a sequence file to upload or paste the actual sequences for the ",
-      "$dataset_name."
-    );
-    goto DONE;
-  }
+  if (defined($use_pasted)) {
+    if ($use_pasted) {
+      if (!$data) {
+        $self->whine(
+          "No actual sequences were entered for the $dataset_name but $PROGRAM ",
+          "requires the $dataset_name to run.<br />",
+          "If you still wish to submit a query, please go back and either select ",
+          "a sequence file to upload or paste the actual sequences for the ",
+          "$dataset_name."
+        );
+        goto DONE;
+      }
+    } else {
+      if (!$file) {
+        $self->whine(
+          "No sequence file was entered for the $dataset_name but $PROGRAM ",
+          "requires the $dataset_name to run.<br />",
+          "If you still wish to submit a query, please go back and either select ",
+          "a sequence file to upload or paste the actual sequences for the ",
+          "$dataset_name."
+        );
+        goto DONE;
+      }
+      if ($file && (-s $file) == 0) {
+        $self->whine(
+          "The sequence file entered for the $dataset_name is empty ",
+          "but $PROGRAM requires at least 1 sequence to run.<br />",
+          "If you still wish to submit a query, please go back and select ",
+          "a non-empty sequence file to upload or paste actual sequences for ",
+          "the $dataset_name."
+        );
+        goto DONE;
+      }
+    }
+    $is_actual_seqs = $use_pasted;
+  } else {
+    # check that sequence data was provided
+    if (!$file && !$data) {
+      $self->whine(
+        "No data was entered for the $dataset_name but $PROGRAM requires the ",
+        "$dataset_name to run.<br />",
+        "If you still wish to submit a query, please go back and either select ",
+        "a sequence file to upload or paste the actual sequences for the ",
+        "$dataset_name."
+      );
+      goto DONE;
+    }
 
-  # don't allow both datafile and data
-  if ($file && $data) {
-    $self->whine(
-      "Both the sequence file and actual sequences were entered for the ",
-      "$dataset_name.<br />",
-      "If you still wish to submit a query, please go back and either clear",
-      "the file selection or erase the content of the actual sequences field."
-    );
-    goto DONE;
-  }
+    # don't allow both datafile and data
+    if ($file && $data) {
+      $self->whine(
+        "Both the sequence file and actual sequences were entered for the ",
+        "$dataset_name.<br />",
+        "If you still wish to submit a query, please go back and either clear",
+        "the file selection or erase the content of the actual sequences field."
+      );
+      goto DONE;
+    }
 
-  # don't allow empty sequence files
-  if ($file && (-s $file) == 0) {
-    $self->whine(
-      "The sequence file entered for the $dataset_name is empty ",
-      "but $PROGRAM requires at least 1 sequence to run.<br />",
-      "If you still wish to submit a query, please go back and select ",
-      "a non-empty sequence file to upload or paste actual sequences for ",
-      "the $dataset_name."
-    );
-    goto DONE;
+    # don't allow empty sequence files
+    if ($file && (-s $file) == 0) {
+      $self->whine(
+        "The sequence file entered for the $dataset_name is empty ",
+        "but $PROGRAM requires at least 1 sequence to run.<br />",
+        "If you still wish to submit a query, please go back and select ",
+        "a non-empty sequence file to upload or paste actual sequences for ",
+        "the $dataset_name."
+      );
+      goto DONE;
+    }
+    $is_actual_seqs = !$file;
   }
 
   # print raw sequences to a file
   ($raw_tmp, $raw_nam) = tempfile('raw_seqs_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
   $logger->debug('get_sequence_data - $raw_tmp: ' . $raw_nam) if $logger;
-  if ($data) {
+  if ($is_actual_seqs) {
     # convert to UNIX EOL
     $data =~ s/\r\n/\n/g;        # Windows -> UNIX eol
     $data =~ s/\r/\n/g;            # MacOS -> UNIX eol
@@ -969,11 +755,11 @@ sub get_sequence_data {
     $has_problems = 1;
   }
   # Make sure there isn't too much data.
-  if ($total > $maxsize) {
+  if (defined($options{MAX}) && $total > $options{MAX}) {
     $self->whine(
       "The sequences submitted for the $dataset_name contain ",
       &commify($total) . " characters but $PROGRAM can only accept ",
-      &commify($maxsize) . " characters.<br/>",
+      &commify($options{MAX}) . " characters.<br/>",
       "Please submit a smaller dataset."
     );
     $has_problems = 1;
@@ -1003,10 +789,18 @@ sub get_sequence_data {
     $has_problems = 1;
   }
 
+  if (defined($options{ALPHA}) && $alphabet ne $options{ALPHA}) {
+    $self->whine(
+      "The sequences submitted for the $dataset_name used the $alphabet ",
+      "alphabet but $PROGRAM expected the " . $options{ALPHA} . " alphabet."
+    );
+    $has_problems = 1;
+  }
+
   goto DONE if $has_problems;
 
   # shuffle sequences if requested
-  if ($shuffle) {
+  if ($options{SHUFFLE}) {
     ($shuffled_tmp, $shuffled_nam) = tempfile('shuffled_seqs_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
 
     $status = &invoke(BIN => $BIN_DIR, PROG => 'fasta-shuffle-letters', ARGS => ['-tod'], 
@@ -1027,13 +821,13 @@ sub get_sequence_data {
   }
 
   # purge: remove overly similar sequences
-  if (defined($purge_score)) {
-    my @purge_args = ($fasta_nam, $purge_score);
+  if (defined($options{PURGE})) {
+    my @purge_args = ($fasta_nam, $options{PURGE});
     push(@purge_args, '-n') if ($alphabet eq "DNA");
 
     # purge is annoying... I can not direct it to write to a temporary file, 
     # instead it always writes to a file called <input file>.<purge score>
-    my $purge_out = $fasta_nam . '.' . $purge_score;
+    my $purge_out = $fasta_nam . '.' . $options{PURGE};
     die("Purge output file already exists!") if (-e $purge_out);
     $status = &invoke(BIN => $BIN_DIR, PROG => 'purge', ARGS => \@purge_args, ERR_VAR => \$errors); 
     # check for errors
@@ -1056,7 +850,7 @@ sub get_sequence_data {
   }
 
   # dust: removes low information content regions
-  if ($dust_cutoff) {
+  if (defined($options{DUST})) {
     unless ($alphabet eq "DNA") {
       $self->whine ("Could not call dust on the $dataset_name, ",
         "dust is only good for DNA");
@@ -1066,7 +860,7 @@ sub get_sequence_data {
     ($dusted_tmp, $dusted_nam) = tempfile('dusted_seqs_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
     # run dust
     $status = &invoke(BIN => $BIN_DIR, PROG => 'dust', ARGS => 
-      [$fasta_nam, $dust_cutoff], OUT_FILE => $dusted_nam, ERR_VAR => \$errors);
+      [$fasta_nam, $options{DUST}], OUT_FILE => $dusted_nam, ERR_VAR => \$errors);
     # check for errors
     if ($errors || $status) {
       $self->whine("When calling dust on the $dataset_name, the following ",
@@ -1362,20 +1156,31 @@ sub get_db_name {
 sub upload_motif_file {
   my $self = shift;
   die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
-  my $PROGRAM = $self->{PROGRAM};
   my (
-    $motif_file_name,        # (raw) uploaded motif file
-    $inline_motifs          # contains inline motifs if defined (input)
+    $motif_dualval_file,    # (raw) uploaded motif file and filename in a dualval
+    $inline_motifs,         # contains inline motifs if defined (input)
+    $choose_inline          # force choice of one if other is avaliable
   ) = @_;
+  my $motif_file = openhandle($motif_dualval_file);
   my $motif_data = $inline_motifs;
 
-  # check that name doesn't contain quotes
-  if ($motif_file_name =~ /['`"]/) {
-    $self->whine("Uploaded motif file name may not contain quote characters.");
+  if (defined $choose_inline) {
+      if ($choose_inline) {
+        unless ($inline_motifs) {
+          $self->whine("The inline motifs/alignment were not provided so you ".
+            "can not choose them. This shouldn't happen when the form is ".
+            "designed properly so unless you're using a non-standard form ".
+            "this is probably a bug.");
+        }
+      } else {
+        unless ($motif_file) {
+          $self->whine("No motif/alignment file was uploaded.");
+        }
+        $motif_data = "";
+      }
   }
-
   # slurp the uploaded file into a scalar if there was no inline data
-  $motif_data = do {local $/; <$motif_file_name>} unless ($motif_data);
+  $motif_data = do {local $/; <$motif_file>} unless ($motif_data);
 
   # convert to UNIX EOL
   $motif_data =~ s/\r\n/\n/g;        # Windows -> UNIX eol
@@ -1384,8 +1189,9 @@ sub upload_motif_file {
   #
   # check that motif file was found and not empty
   #
-  unless ($motif_data =~ /\W+/) {
-    $self->whine("Your motif/alignment file $motif_file_name was not found or was empty.  Please check its name and retry.");
+  unless (defined $motif_data && $motif_data =~ /\W+/) {
+    $self->whine("Your motif/alignment file ".
+      "was empty.  Please check it and retry.");
     $motif_data = "";
   }
 
@@ -1396,65 +1202,78 @@ sub upload_motif_file {
 # Check the validity of a MEME file.
 #
 # Returns $motifs_found, $motif_alphabet, $nmatrices and $total_cols
+#
+# Accepts options:
+# ALPHA   DNA|PROTEIN   Alphabet required by motifs.
+# NAME    string        Name of the dataset for error messages.
 # 
 # Used by
 # fimo.pl
 # gomo.pl
 # mast.pl
 # mcast.pl
+# tomtom.pl
 #
 sub check_meme_motifs {
   my $self = shift;
   die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  my $PROGRAM = $self->{PROGRAM};
   my $BIN_DIR = $self->{BIN_DIR};
   my (
-    $type,            # "mast" or "meme-io"
-    $motif_data          # string containing motifs
+    $motif_data,          # string containing motifs
+    %options
   ) = @_;
   my ($motifs_found, $motif_alphabet, $total_cols, $nmatrices, $version);
   my ($alphabet);
   my $version_hdr_re = 'MEME\s+version\s+(\S+)';
   my $alph_hdr_re = 'ALPHABET=\s*(\S+)';
   my $strand_hdr_re = 'strands:';
-  my $motif_hdr_re = 'letter-probability matrix:\s+alength=\s+\d+\s+w=\s+(\d+)';
+  my $motif_hdr_re = 'letter-probability\s+matrix:\s.*\sw\s*=\s+(\d+)';
+  my $dataset_name = (defined($options{NAME}) ? $options{NAME} : 'input motifs');
 
   # process meme-io type file
-  if ($type eq "meme-io") {
-    # first try parsing as XML
+  # first try parsing as XML
+  ($motifs_found, $motif_alphabet, $nmatrices, $total_cols) =
+      $self->check_meme_motifs_as_xml($motif_data);
+
+  if (!$motifs_found) {
+    # second try parsing as HTML
     ($motifs_found, $motif_alphabet, $nmatrices, $total_cols) =
-        $self->check_meme_motifs_as_xml($motif_data);
+        $self->check_meme_motifs_as_html($motif_data);
+  }
 
-    if (!$motifs_found) {
-      # second try parsing as HTML
-      ($motifs_found, $motif_alphabet, $nmatrices, $total_cols) =
-          $self->check_meme_motifs_as_html($motif_data);
+  # otherwise, try parsing as HTML or text
+  if (!$motifs_found) {
+    my @widths;
+    # check that MEME version given
+    ($version) = ($motif_data =~ /$version_hdr_re/);
+    $self->whine("Can't find MEME version in $dataset_name file.") unless ($version);
+    # get the alphabet
+    ($alphabet) = ($motif_data =~ /$alph_hdr_re/);
+    chop($_ = `$BIN_DIR/alphtype $alphabet 2>&1`);
+    $motif_alphabet = $_;                     # DNA/PROTEIN
+    # check if strands given for DNA
+    if ($motif_alphabet eq 'DNA') {
+      my ($strands) = ($motif_data =~ /$strand_hdr_re/);
+      $self->whine("Can't find 'strands:' in $dataset_name file.") unless ($strands);
     }
+    # get the number of motifs, total columns
+    $nmatrices = @widths = ($motif_data =~ /$motif_hdr_re/g);
+    $total_cols = eval(join "+", @widths);
+    $motifs_found = ($nmatrices > 0);
+  }
 
-    # otherwise, try parsing as HTML or text
-    if (!$motifs_found) {
-      my @widths;
-      # check that MEME version given
-      ($version) = ($motif_data =~ /$version_hdr_re/);
-      $self->whine("Can't find MEME version in motif file.<br />") unless ($version);
-      # get the alphabet
-      ($alphabet) = ($motif_data =~ /$alph_hdr_re/);
-      chop($_ = `$BIN_DIR/alphtype $alphabet 2>&1`);
-      $motif_alphabet = $_;                     # DNA/PROTEIN
-      # check if strands given for DNA
-      if ($motif_alphabet eq 'ACGT') { #what is strands actually used for?! AFAIK nothing actually uses it.
-        my ($strands) = ($motif_data =~ /$strand_hdr_re/);
-        $self->whine("Can't find 'strands:' in motif file.<br />") unless ($strands);
-      }
-      # get the number of motifs, total columns
-      $nmatrices = @widths = ($motif_data =~ /$motif_hdr_re/g);
-      $total_cols = eval(join "+", @widths);
-      $motifs_found = ($nmatrices > 0);
-    }
-
-  } 
-
-  if ($motif_alphabet ne "PROTEIN" and $motif_alphabet ne "DNA") {
-    $self->whine("Illegal alphabet: $motif_alphabet");
+  if (defined($options{ALPHA}) && $motif_alphabet ne $options{ALPHA}) {
+    $self->whine(
+      "The motifs submitted for the $dataset_name used the $motif_alphabet ",
+      "alphabet but $PROGRAM expected the " . $options{ALPHA} . " alphabet."
+    );
+    $motifs_found = 0;
+  } elsif ($motif_alphabet ne "PROTEIN" and $motif_alphabet ne "DNA") {
+    $self->whine(
+      "The motifs submitted for the $dataset_name used the $motif_alphabet ",
+      "alphabet but that is not a legal alphabet."
+    );
     $motifs_found = 0;
   }
 
@@ -1487,10 +1306,9 @@ sub check_meme_motifs_as_xml {
   }
   else {
     # Parsing as XML succeded.
-    # Check that this is a MEME XML file.
-    my $alphabet = $ref->{'MEME'}->{'training_set'}->{'alphabet'}; 
-    if ($alphabet) {
-      # Is a MEME XML file
+    if ($ref->{MEME}->{training_set}->{alphabet}) {
+      # Probably a MEME XML file
+      my $alphabet = $ref->{'MEME'}->{'training_set'}->{'alphabet'}; 
       $motifs_found = 1;
       my $letters = $alphabet->{'letter'};
       my @letters;
@@ -1512,9 +1330,23 @@ sub check_meme_motifs_as_xml {
       while (my ($key, $motif) = each %$motifs) {
         $total_motif_columns += $motif->{'width'};
       }
-    }
-    else {
-      # Is not a MEME XML file
+    } elsif ($ref->{dreme}->{motifs}) {
+      # Probably a DREME XML file
+      $motifs_found = 1;
+      my $type = $ref->{dreme}->{model}->{background}->{type};
+      if ($type ne 'dna') {
+        $self->whine("Unhandled alphabet type in DREME XML: $type");
+      }
+      $motif_alphabet = 'DNA';
+      my $motifs = $ref->{dreme}->{motifs}->{motif};
+      $total_motif_columns = 0;
+      $num_motifs = 0;
+      while (my ($key, $motif) = each %$motifs) {
+        $total_motif_columns += $motif->{length};
+        $num_motifs++;
+      }
+    } else {
+      # Unknown XML file
       $motifs_found = 0;
     }
   }
@@ -1553,10 +1385,10 @@ sub check_meme_motifs_as_html {
           $self->whine("The number of motifs was smaller than expected: $value");
         }
       } elsif ($name =~ m/^alphabet$/i) {
-    chop($motif_alphabet = `$BIN_DIR/alphtype $value 2>&1`);
-    if ($motif_alphabet ne "PROTEIN" and $motif_alphabet ne "DNA") {
-      $self->whine("Untranslatable alphabet string in HTML: $value");
-    }
+        chop($motif_alphabet = `$BIN_DIR/alphtype $value 2>&1`);
+        if ($motif_alphabet ne "PROTEIN" and $motif_alphabet ne "DNA") {
+          $self->whine("Untranslatable alphabet string in HTML: $value");
+        }
       } elsif ($name =~ m/^pspm\d+$/i) {
         my $width = int($value =~ m/letter-probability matrix:\s+alength=\s+\d+\s+w=\s+(\d+)/i);
         if (defined $total_motif_columns) {

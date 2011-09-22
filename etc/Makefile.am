@@ -5,17 +5,18 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-MEME_BINARY_DIR = $(prefix)/bin
+DREME_SERVICE = $(bindir)/dreme_webservice
 FIMO_BINARY = $(sysconfdir)/fimo.sh
 GLAM2_BINARY = $(sysconfdir)/glam2.sh
 GLAM2SCAN_BINARY = $(sysconfdir)/glam2scan.sh
 GOMO_BINARY = $(sysconfdir)/gomo.sh
 MAST_BINARY = $(sysconfdir)/mast.sh
 MCAST_BINARY = $(sysconfdir)/mcast.sh
+MEME_BINARY_DIR = $(prefix)/bin
 MEME_BINARY = $(sysconfdir)/meme-mast.sh
 MEMECHIP_SERVICE = $(bindir)/meme-chip_webservice
-TOMTOM_SERVICE = $(bindir)/tomtom_webservice
 SPAMO_SERVICE = $(bindir)/spamo_webservice
+TOMTOM_SERVICE = $(bindir)/tomtom_webservice
 
 SEDSPEC = \
 	-e 's%@MEMEDIR@%$(prefix)%' \
@@ -36,16 +37,17 @@ SEDBIN = \
 	-e 's%@APPCONFIGDIR@%$(sysconfdir)%' \
 	-e 's%@SITE_URL@%$(URL)%'
 
+SED_DREME_OPAL = -e 's%@DREME_SERVICE@%$(DREME_SERVICE)%'
 SED_FIMO_OPAL = -e 's%@BINARYLOCATION@%$(FIMO_BINARY)%'
 SED_GLAM2_OPAL = -e 's%@BINARYLOCATION@%$(GLAM2_BINARY)%'
 SED_GLAM2SCAN_OPAL = -e 's%@BINARYLOCATION@%$(GLAM2SCAN_BINARY)%'
 SED_GOMO_OPAL = -e 's%@BINARYLOCATION@%$(GOMO_BINARY)%'
-SED_MEME_OPAL = -e 's%@BINARYLOCATION@%$(MEME_BINARY)%'
-SED_MEMECHIP_OPAL = -e 's%@MEMECHIP_SERVICE@%$(MEMECHIP_SERVICE)%'
 SED_MAST_OPAL = -e 's%@BINARYLOCATION@%$(MAST_BINARY)%'
 SED_MCAST_OPAL = -e 's%@BINARYLOCATION@%$(MCAST_BINARY)%'
-SED_TOMTOM_OPAL = -e 's%@TOMTOM_SERVICE@%$(TOMTOM_SERVICE)%'
+SED_MEME_OPAL = -e 's%@BINARYLOCATION@%$(MEME_BINARY)%'
+SED_MEMECHIP_OPAL = -e 's%@MEMECHIP_SERVICE@%$(MEMECHIP_SERVICE)%'
 SED_SPAMO_OPAL = -e 's%@SPAMO_SERVICE@%$(SPAMO_SERVICE)%'
+SED_TOMTOM_OPAL = -e 's%@TOMTOM_SERVICE@%$(TOMTOM_SERVICE)%'
 
 
 SHELLFILES_IN = \
@@ -66,6 +68,8 @@ ETCFILES = \
   cisml-to-gff3.xsl \
   cisml-to-html.xsl \
   cisml-to-text.xsl \
+  dreme-to-html.xsl \
+  dreme-to-text.xsl \
   fimo-to-wiggle.xsl \
   fimo-to-gff3.xsl \
   fimo-to-html.xsl \
@@ -73,9 +77,9 @@ ETCFILES = \
   gomo-to-html.xsl \
   help.gif \
   hmm-text.xsl \
-	logging.conf \
+  logging.conf \
   mast-to-html.xsl \
-	meme-chip.tmpl \
+  meme-chip.tmpl \
   meme-to-html.xsl \
   meme.doc \
   prior1.plib \
@@ -95,6 +99,7 @@ mast.doc: ../doc/mast.html
 etcdir=$(sysconfdir)
 install-data-hook:
 if WEBSERVICE
+	$(ANT) -f $(OPAL_XML) deploy -DserviceName=DREME_${VERSION} -DappConfig=${sysconfdir}/dreme_config.xml
 	$(ANT) -f $(OPAL_XML) deploy -DserviceName=FIMO_${VERSION} -DappConfig=${sysconfdir}/fimo_config.xml
 	$(ANT) -f $(OPAL_XML) deploy -DserviceName=GOMO_${VERSION} -DappConfig=${sysconfdir}/gomo_config.xml
 	$(ANT) -f $(OPAL_XML) deploy -DserviceName=MAST_${VERSION} -DappConfig=${sysconfdir}/mast_config.xml
@@ -109,6 +114,7 @@ endif
 
 uninstall-hook:
 if WEBSERVICE
+	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=DREME_${VERSION} -DappConfig=${sysconfdir}/dreme_config.xml
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=FIMO_${VERSION} -DappConfig=${sysconfdir}/fimo_config.xml
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=GOMO_${VERSION} -DappConfig=${sysconfdir}/gomo_config.xml
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=MAST_${VERSION} -DappConfig=${sysconfdir}/mast_config.xml
@@ -128,9 +134,12 @@ etc_DATA = \
   $(ETCFILES) \
   constants.xsl \
   delay_draw.js.xsl \
+  dreme-to-html.css.xsl \
+  dreme-to-html.js.xsl \
   fimo_config.xml \
   glam2_config.xml \
   glam2scan_config.xml \
+  dreme_config.xml \
   gomo_config.xml \
   mast_config.xml \
   mcast_config.xml \
@@ -160,6 +169,9 @@ constants.xsl: constants.xsl.in
 
 fimo.sh: fimo.sh.in
 	$(SED) $(SEDBIN) $? > $@
+
+dreme_config.xml: dreme_config.xml.in
+	$(SED) $(SED_DREME_OPAL) $? > $@
 
 fimo_config.xml: fimo_config.xml.in
 	$(SED) $(SED_FIMO_OPAL) $? > $@
@@ -248,7 +260,8 @@ DATABASE_FILES = \
     fi \
   fi
 
-CLEANFILES = constants.xsl delay_draw.js.xsl fimo.sh fimo_config.xml glam2.sh \
+CLEANFILES = constants.xsl delay_draw.js.xsl dreme-to-html.css.xsl \
+	     dreme-to-html.js.xsl fimo.sh fimo_config.xml glam2.sh \
              glam2_config.xml glam2scan.sh glam2scan_config.xml gomo.sh \
              gomo_config.xml gomo_db.index mast.sh mast_config.xml mcast.sh \
              mcast_config.xml meme.css.xsl meme_config.xml meme-chip_config.xml \
@@ -257,6 +270,7 @@ CLEANFILES = constants.xsl delay_draw.js.xsl fimo.sh fimo_config.xml glam2.sh \
 
 EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) \
              constants.xsl.in db_general.csv db_other_genomes.csv delay_draw.js \
+             dreme_config.xml.in dreme-to-html.css dreme-to-html.js \
              fimo_config.xml.in glam2_config.xml.in glam2scan_config.xml.in \
              gomo_config.xml.in logging.conf motif_logo.js mast_config.xml.in \
              mcast_config.xml.in meme_config.xml.in  meme-chip_config.xml.in \

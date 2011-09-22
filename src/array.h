@@ -73,7 +73,7 @@ ARRAY_T* resize_array
  * Basic access routines.
  ***********************************************************************/
 int get_array_length
-  (ARRAY_T* array);
+  (const ARRAY_T* array);
 
 #ifdef BOUNDS_CHECK
 #define get_array_item(index,array) get_array_item_defcheck(index,array)
@@ -142,7 +142,7 @@ void fill_array
  * Copy an array into another array of the same length.
  ***********************************************************************/
 void copy_array
-  (ARRAY_T* source_array,
+  (const ARRAY_T* source_array,
    ARRAY_T* target_array);
 
 /***********************************************************************

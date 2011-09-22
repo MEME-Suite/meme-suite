@@ -252,7 +252,7 @@ sub check_params {
 
   # check motifs and get the alphabet
   ($motifs_found, $motif_alphabet, $nmotifs, $total_cols) = 
-    $utils->check_meme_motifs("meme-io", $motif_data) if ($motif_data);
+    $utils->check_meme_motifs($motif_data) if ($motif_data);
 
   # choose the appropriate database
   if ($motif_alphabet) {

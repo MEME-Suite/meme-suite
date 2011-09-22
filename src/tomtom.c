@@ -23,7 +23,7 @@
 #include "matrix.h"      // Routines for floating point matrices.
 #include "array.h"       // Routines for floating point arrays.
 #include "alphabet.h"    // The alphabet.
-#include "meme-io.h"
+#include "motif-in.h"
 #include "simple-getopt.h"
 #include "projrel.h"
 #include "pssm.h"
@@ -167,32 +167,6 @@ TOMTOM_MATCH_T* new_tomtom_match (
 }
 
 /**************************************************************************
- * Compare two strings.
- * Used by the red-black tree
- **************************************************************************/
-static int compare_strings(void *v1, void *v2) {
-  return strcmp((char*)v1, (char*)v2);
-}
-
-/**************************************************************************
- * Compare two ints.
- * Used by the red-black tree
- **************************************************************************/
-static int compare_ints(void *v1, void *v2) {
-  int i1 = *((int*)v1);
-  int i2 = *((int*)v2);
-  if (i1 < i2) return -1;
-  else if (i1 == i2) return 0;
-  else return 1;
-}
-
-void* copy_int(void *v) {
-  int *i_data = (int*)mm_malloc(sizeof(int));
-  *i_data = *((int*)v);
-  return i_data;
-}
-
-/**************************************************************************
  * Create a new motif database entry.
  * Makes a copy of the strings so there is no confusion on what can be
  * freed later.
@@ -224,7 +198,7 @@ static MOTIF_DB_T* create_motif_db(int id, char *source, char *name, time_t now)
   // the strings that I will be using are fixed size buffers of the MOTIF_T object
   // and they won't be deallocated in the life of the database entry so I don't need
   // a key copy or key free function.
-  db->matched_motifs = rbtree_create(compare_strings, NULL, NULL, NULL, NULL);
+  db->matched_motifs = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL);
 
   return db;
 }
@@ -264,8 +238,8 @@ static char *create_logo(
   double logo_height = LOGOHEIGHT;
   double logo_width
     = offset <= 0
-      ? MAX(query->length, (target->length - offset))
-      : MAX((query->length + offset), target->length);
+      ? MAX(get_motif_length(query), (get_motif_length(target) - offset))
+      : MAX((get_motif_length(query) + offset), get_motif_length(target));
 
   // calculate the length of the id even though technically it should be 1 in a large number of cases
   num_len = 1;
@@ -282,26 +256,27 @@ static char *create_logo(
   // create name of logo file
   logo_filename
     = (char*) malloc(
-        sizeof(char) * (6 + strlen(query->id) + 1 + num_len + 1 + strlen(target->id) + 1)
+        sizeof(char) * (6 + strlen(get_motif_id(query)) + 1 + num_len + 1 + strlen(get_motif_st_id(target)) + 1)
       );
-  sprintf(logo_filename, "align_%s_%d_%s", query->id, target_db->id, target->id);
+  sprintf(logo_filename, "align_%s_%d_%s", get_motif_id(query), target_db->id, get_motif_st_id(target));
 
   // create output file path
   logo_path = make_path_to_file(output_dirname, logo_filename);
 
   CL_create2(
     target,             // first motif
-    target->id+1,       // title (skip +/- character)
+    get_motif_id(target),// title (skip +/- character)
     query,              // second motif
-    query->id,          // title
+    get_motif_id(query),// title
     TRUE,               // error bars
     ssc,                // small sample correction
     logo_height,        // logo height (cm)
     logo_width,         // logo width (cm)
-    get_alphabet(FALSE),// alphabet
     -offset,            // offset of second motif
+    "Tomtom",           // program name
     logo_path,          // output file path
-    "Tomtom"            // program name
+    TRUE,               // output eps
+    TRUE                // output png
   );
   myfree(logo_path);
 
@@ -457,7 +432,7 @@ static void select_strand(
   RBTREE_T *completed_ids;
   BOOLEAN_T is_new;
 
-  completed_ids = rbtree_create(compare_strings, NULL, NULL, NULL, NULL);
+  completed_ids = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL);
 
   // Traverse the list of matches.
   my_match = (TOMTOM_MATCH_T*)retrieve_next_object(output_list);
@@ -465,12 +440,12 @@ static void select_strand(
 
     // Get the orientation of the target motif.
     my_match->orientation = '-';
-    if (get_motif_id(my_match->target)[0] == '+') {
+    if (get_motif_strand(my_match->target) == '+') {
       my_match->orientation = '+';
     }
 
-    // Have we already seen a better scoring match? (note: skipping over +/- at the start)
-    rbtree_lookup(completed_ids, get_motif_id(my_match->target)+1, TRUE, &is_new);
+    // Have we already seen a better scoring match?
+    rbtree_lookup(completed_ids, get_motif_id(my_match->target), TRUE, &is_new);
 
     if (is_new) {
       // Make a copy on the heap.
@@ -747,40 +722,40 @@ void allr_scores(
   /*   Recurse pairwise over the columns */
   int index_query;
   int index_target;
-  for (index_query = 0; index_query < query_motif->length; index_query++) {
-    for (index_target = 0; index_target < target_motif->length; index_target++) {
+  for (index_query = 0; index_query < get_motif_length(query_motif); index_query++) {
+    for (index_target = 0; index_target < get_motif_length(target_motif); index_target++) {
 
       double SCORE_F = 0;
       double SCORE_NUMERATOR = 0;
       double SCORE_DENOMINATOR = 0;
       int index; /* Index corresponds to the alphabets. */
 
-      for (index = 0; index < query_motif->alph_size; index++) {
+      for (index = 0; index < get_motif_alph_size(query_motif); index++) {
         /* The numerator of the ALLR */
         double nr_part1, nr_part2;
         /*  Part 1 of the numerator  */
         nr_part1
           = (
-              target_motif->num_sites
+              get_motif_nsites(target_motif)
                 * (
-                    get_matrix_cell( index_target, index, target_motif->freqs)
+                    get_matrix_cell(index_target, index, get_motif_freqs(target_motif))
                     /* nb for target */
                   )
                 * log(
-                    get_matrix_cell(index_query, index, query_motif->freqs)
+                    get_matrix_cell(index_query, index, get_motif_freqs(query_motif))
                     / get_array_item(index, background)
                   )
           ); /* Likelihood for query */
         /*  Part 2 of the numerator */
         nr_part2 
           = (
-              query_motif->num_sites
+              get_motif_nsites(query_motif)
                 * (
-                    get_matrix_cell(index_query, index, query_motif->freqs)
+                    get_matrix_cell(index_query, index, get_motif_freqs(query_motif))
                     /* nb for query */
                   )
                 * log(
-                    get_matrix_cell(index_target, index, target_motif->freqs)
+                    get_matrix_cell(index_target, index, get_motif_freqs(target_motif))
                     / get_array_item(index, background)
                   )
           ); /* Likelihood for target */
@@ -792,17 +767,17 @@ void allr_scores(
         SCORE_DENOMINATOR
           += (
                (
-                 query_motif->num_sites
+                 get_motif_nsites(query_motif)
                    *  get_matrix_cell(
                         index_query, 
                         index, 
-                        query_motif->freqs
+                        get_motif_freqs(query_motif)
                        )
                   // nb for query
                 )
             + (
-                target_motif->num_sites
-                * get_matrix_cell(index_target, index, target_motif->freqs)
+                get_motif_nsites(target_motif)
+                * get_matrix_cell(index_target, index, get_motif_freqs(target_motif))
               ) // nb for target
            ); /* Sum of nb for query and nb for target */
 
@@ -829,16 +804,16 @@ void ed_scores(
   /*   Recurse pairwise over the columns */
   int index_query;
   int index_target;
-  for (index_query = 0; index_query < query_motif->length; index_query++) {
-    for (index_target = 0; index_target < target_motif->length; index_target++) {
+  for (index_query = 0; index_query < get_motif_length(query_motif); index_query++) {
+    for (index_target = 0; index_target < get_motif_length(target_motif); index_target++) {
 
       double SCORE_T = 0;
 
       int index; /* Index corresponds to the alphabets. */
-      for (index = 0; index < query_motif->alph_size; index++) {
+      for (index = 0; index < get_motif_alph_size(query_motif); index++) {
 
-        double query_freq = get_matrix_cell(index_query, index, query_motif->freqs);
-        double target_freq = get_matrix_cell(index_target, index, target_motif->freqs);
+        double query_freq = get_matrix_cell(index_query, index, get_motif_freqs(query_motif));
+        double target_freq = get_matrix_cell(index_target, index, get_motif_freqs(target_motif));
         /* Euclidean distance */
         double sq;
         sq = pow((query_freq - target_freq), 2);
@@ -866,18 +841,18 @@ void sandelin_scores(
   /*   Recurse pairwise over the columns */
   int index_query;
   int index_target;
-  for (index_query = 0; index_query < query_motif->length; index_query++) {
-    for (index_target = 0; index_target < target_motif->length; index_target++) {
+  for (index_query = 0; index_query < get_motif_length(query_motif); index_query++) {
+    for (index_target = 0; index_target < get_motif_length(target_motif); index_target++) {
 
       double SCORE_T = 0;
 
       int index; /* Index corresponds to the alphabets. */
-      for (index = 0; index < query_motif->alph_size; index++) {
+      for (index = 0; index < get_motif_alph_size(query_motif); index++) {
 
         double query_freq
-          = get_matrix_cell(index_query, index, query_motif->freqs);
+          = get_matrix_cell(index_query, index, get_motif_freqs(query_motif));
         double target_freq 
-          = get_matrix_cell(index_target, index, target_motif->freqs);
+          = get_matrix_cell(index_target, index, get_motif_freqs(target_motif));
         /* Euclidean distance */
         double sq;
         sq = pow((query_freq - target_freq), 2);
@@ -906,15 +881,15 @@ void kullback_scores(
   /*   Recurse pairwise over the columns */
   int index_query;
   int index_target;
-  for (index_query = 0; index_query < query_motif->length; index_query++) {
-    for (index_target = 0; index_target < target_motif->length; index_target++) {
+  for (index_query = 0; index_query < get_motif_length(query_motif); index_query++) {
+    for (index_target = 0; index_target < get_motif_length(target_motif); index_target++) {
       double SCORE_F = 0;
       int index; /* Index corresponds to the alphabets. */
-      for (index = 0; index < query_motif->alph_size; index++) {
+      for (index = 0; index < get_motif_alph_size(query_motif); index++) {
         double query_freq
-          = get_matrix_cell(index_query, index, query_motif->freqs);
+          = get_matrix_cell(index_query, index, get_motif_freqs(query_motif));
         double target_freq
-          = get_matrix_cell(index_target, index, target_motif->freqs);
+          = get_matrix_cell(index_target, index, get_motif_freqs(target_motif));
         /* Average Kullback */
         double avg_kull;
         avg_kull = ((query_freq * log10(query_freq/target_freq))
@@ -940,14 +915,14 @@ void pearson_scores(
 ) {
 
   /*   Define the average values */
-  double x_bar = 1 / query_motif->alph_size;
-  double y_bar = 1 / target_motif->alph_size;
+  double x_bar = 1 / get_motif_alph_size(query_motif);
+  double y_bar = 1 / get_motif_alph_size(target_motif);
 
   /*   Recurse pairwise over the columns */
   int index_query;
   int index_target;
-  for (index_query = 0; index_query < query_motif->length; index_query++) {
-    for (index_target = 0; index_target < target_motif->length; index_target++) {
+  for (index_query = 0; index_query < get_motif_length(query_motif); index_query++) {
+    for (index_target = 0; index_target < get_motif_length(target_motif); index_target++) {
 
       double SCORE_F = 0;
       double SCORE_NUMERATOR = 0;
@@ -955,22 +930,22 @@ void pearson_scores(
       double SCORE_SQ_DENOMINATOR_2 = 0;
 
       int index; /* Index corresponds to the alphabets. */
-      for (index = 0; index < query_motif->alph_size; index++) {
+      for (index = 0; index < get_motif_alph_size(query_motif); index++) {
         /* The numerator of the Pearson */
         SCORE_NUMERATOR
-          += (get_matrix_cell(index_query, index, query_motif->freqs) - x_bar)
-          * (get_matrix_cell(index_target, index, target_motif->freqs) - y_bar);
+          += (get_matrix_cell(index_query, index, get_motif_freqs(query_motif)) - x_bar)
+          * (get_matrix_cell(index_target, index, get_motif_freqs(target_motif)) - y_bar);
 
         /*  The denominoator of the Pearson */
         SCORE_SQ_DENOMINATOR_1
           += pow(
-                (get_matrix_cell(index_query, index, query_motif->freqs)
+                (get_matrix_cell(index_query, index, get_motif_freqs(query_motif))
                   - x_bar),
                 2
              );
         SCORE_SQ_DENOMINATOR_2
           += pow(
-                (get_matrix_cell(index_target, index, target_motif->freqs)
+                (get_matrix_cell(index_target, index, get_motif_freqs(target_motif))
                   - y_bar),
                  2
              );
@@ -1206,11 +1181,11 @@ static void blic_scores(
 {
   // Traverse the query and target motifs
   int query_i;
-  for (query_i = 0; query_i < query_motif->length; query_i++) {
+  for (query_i = 0; query_i < get_motif_length(query_motif); query_i++) {
     ARRAY_T* query_counts = get_motif_counts(query_i, query_motif);
 
     int target_i;
-    for (target_i = 0; target_i < target_motif->length; target_i++) {
+    for (target_i = 0; target_i < get_motif_length(target_motif); target_i++) {
       ARRAY_T* target_counts = get_motif_counts(target_i, target_motif);
 
       // Compute the BLiC score according to Equation (2).
@@ -1316,11 +1291,11 @@ static void llr_scores(
 ) {
   // Traverse the query and target motifs
   int index_query;
-  for (index_query = 0; index_query < query_motif->length; index_query++) {
+  for (index_query = 0; index_query < get_motif_length(query_motif); index_query++) {
     ARRAY_T* query_counts = get_motif_counts(index_query, query_motif);
 
     int index_target;
-    for (index_target = 0; index_target < target_motif->length; index_target++) {
+    for (index_target = 0; index_target < get_motif_length(target_motif); index_target++) {
       ARRAY_T* target_counts = get_motif_counts(index_target, target_motif);
 
 
@@ -1428,168 +1403,6 @@ static void shift_all_pairwise_scores(
     free(one_col_vs_all_db_scores);
 }
 
-
-/*****************************************************************************
- * prints the header of the html
- * 
- * DEPRECATED - the html is now generated by a stylesheet from the xml.
- *****************************************************************************/
-void print_tomtom_html_header(
-  FILE *output_path,
-  char *query_filename,
-  ARRAYLST_T *target_dbs,
-  char *distance_measure,
-  BOOLEAN_T sig_type_q,
-  float sig_thresh
-)
-{
-  int i;
-  char *target_filename;
-  fprintf(output_path,
-    "<html>\n"
-    "<head>\n"
-    "  <title> Tomtom output</title>\n"
-    "</head> <body>\n" 
-    "<table border=1>\n"
-    "  <tr> <th align=center colspan=2><h2>TOMTOM OUTPUT</h2></th></tr>\n"
-    "  <tr> <td align=left colspan=2><b>Query File:</b> %s</td></tr>\n",
-    query_filename);
-  fprintf(output_path, "  <tr> <td align=left colspan=2><b>Target File:</b>");
-  for (i = 0; i < arraylst_size(target_dbs); ++i) {
-    target_filename = ((MOTIF_DB_T*)arraylst_get(i, target_dbs))->name;
-    fprintf(output_path, " %s", target_filename);
-  }
-  fprintf(output_path, "</td></tr>\n");
-
-  fprintf(output_path,
-    "  <tr> <td align=left colspan=2><b>Distance Measure:</b> %s</td></tr>\n"
-    "  <tr> <td align=left colspan=2><b>All Motif Matches with <i>%s</i>-value at most:</b> %.2g.",
-    distance_measure,
-    (sig_type_q ? "q" : "E"),
-    sig_thresh
-  );
-  if (sig_type_q) {
-    fprintf(output_path,
-      " The <i>q</i>-value is the estimated false discovery rate if the occurrence"
-      " is accepted as significant."
-      " See Storey JD, Tibshirani R. \"Statistical significance for genome-wide studies\"."
-      " <i>Proc. Natl Acad. Sci. USA (2003) 100:9440--9445</i>"
-    );
-  }
-  fprintf(output_path, "</td></tr>\n");
-} // print_tomtom_html_header
-
-/*****************************************************************************
- * prints the html for a tomtom match
- * 
- * DEPRECATED - the html is now generated by a stylesheet from the xml.
- *****************************************************************************/
-void print_tomtom_html_line(
-  FILE *output_fp,              // path to output XML file
-  TOMTOM_MATCH_T* match,        // stored results line
-  char *logo_filename           // name of logo
-  )
-{
-  MOTIF_T *target_motif, *query_motif;
-  int query, target, offset, overlap;
-  char query_id[MAX_MOTIF_ID_LENGTH+1], target_id[MAX_MOTIF_ID_LENGTH+1];
-  double evalue, uncorrected_pvalue;
-  char orientation;
-
-  query_motif = match->query;
-  target_motif = match->target;
-
-
-  fprintf(output_fp,
-    "  <tr>\n"
-    "    <td>\n"
-    "      <table>\n"
-    "        <tr><th align=left nowrap>Target Motif:</th><td align=right>");
-  // target id
-  // skip over +/- at start of id
-  if (target_motif->url && target_motif->url[0] != '\0') {
-    fprintf(output_fp, "<a href=\"%s\">%s</a>", target_motif->url, get_motif_id(target_motif)+1);
-  } else {
-    fprintf(output_fp, "%s", get_motif_id(target_motif)+1);
-  }
-  fprintf(output_fp,
-    "</td></tr>\n"
-    "        <tr><th align=left nowrap>Target Description:</th><td align=right>%s</td></tr>\n"        // target description
-    "        <tr><th align=left nowrap>Query Motif:</th><td align=right>",
-    target_motif->id2);        // target description
-    
-  // query id
-  if (query_motif->url && query_motif->url[0] != '\0') {
-    fprintf(output_fp, "<a href=\"%s\">%s</a>", query_motif->url, get_motif_id(query_motif));
-  } else {
-    fprintf(output_fp, "%s", get_motif_id(query_motif));
-  }
-  fprintf(output_fp,
-    "</td></tr>\n"
-    "        <tr><th align=left nowrap>Query Description:</th><td align=right>%s</td></tr>\n"        // query description
-    "        <tr><th align=left nowrap><i>p</i>-value:</th><td align=right><b>%.2g<b></td></tr>\n"        // p-value
-    "        <tr><th align=left nowrap><i>E</i>-value:</th><td align=right><b>%.2g<b></td></tr>\n"        // E-value
-    "        <tr><th align=left nowrap><i>q</i>-value:</th><td align=right><b>%.2g<b></td></tr>\n"        // q-value
-    "        <tr><th align=left nowrap>Overlap:</th><td align=right>%d</td></tr>\n"                // overlap
-    "        <tr><th align=left nowrap>Query Offset:</th><td align=right>%d</td></tr>\n"        // offset
-    "        <tr><th align=left nowrap>Orientation:</th><td align=right>%c</td></tr>\n"                // orientation
-    "        <tr><th align=left nowrap>Figures:</th>"                                                // links
-    "<td align=right><a href='%s.eps'>[EPS]</a><a href='%s.png'>[PNG]</a></td></tr>\n"
-    "      </table>\n"
-    "    </td>\n"
-    "    <td><img src='%s.png'></td>\n"                                                        // logo
-    "  </tr>\n",
-    query_motif->id2,        // query description
-    match->pvalue,
-    match->evalue,
-    match->qvalue,
-    match->overlap,
-    match->offset,
-    match->orientation,
-    logo_filename, logo_filename,                // links
-    logo_filename                                 // image
-  );
-
-} // print_tomtom_html_line
-
-
-/*****************************************************************************
- * prints the summary for the tomtom html output
- * 
- * DEPRECATED - the html is now generated by a stylesheet from the xml.
- *****************************************************************************/
-void print_tomtom_html_tailer(
-  FILE *output_path,
-  int argc,
-  char **argv,
-  int total_matches,
-  BOOLEAN_T sig_type_q,
-  float sig_thresh
-) 
-{
-  int i;
-
-  fprintf(output_path, 
-    "  <tr>\n"
-    "    <td> <b>Total matches with <i>%s</i>-value &le; %g:</b> %d\n"
-    "    </td>\n"
-    "  </tr>\n", 
-    (sig_type_q ? "q" : "E"),
-    sig_thresh,
-    total_matches);
-  fprintf(output_path, "<tr><th>Command line:</th><td>\n");
-  for (i=0; i<argc; i++) {
-    fprintf(output_path, "%s\n", argv[i]);
-  }
-  fprintf(output_path, "</td></tr>\n");
-  fprintf(output_path,
-    "</table>\n\n"
-    "</body>\n"
-    "</html>\n"
-  );
-} // print_tomtom_html_tailer
-
-
 /*****************************************************************************
  * outputs the xml for a motif.
  *
@@ -1606,7 +1419,8 @@ void print_tomtom_html_tailer(
  * to reflect the currently allocated size or zero if the buffer is unallocated
  * and set to null.
  *****************************************************************************/
-static void print_xml_motif(FILE *file, char *prefix, char *name, MOTIF_T *motif, char *indent, char *tab, char **buffer, int *buffer_len) {
+static void print_xml_motif(FILE *file, char *prefix, MOTIF_T *motif, 
+    char *indent, char *tab, char **buffer, int *buffer_len) {
   int i, len;
   char *alt, *url;
   MATRIX_T *freqs;
@@ -1618,7 +1432,7 @@ static void print_xml_motif(FILE *file, char *prefix, char *name, MOTIF_T *motif
   freqs = get_motif_freqs(motif);
 
   //put the name in the buffer (as we're about to use it twice)
-  replace_xml_chars2(name, buffer, buffer_len, 0, TRUE);
+  replace_xml_chars2(get_motif_id(motif), buffer, buffer_len, 0, TRUE);
   fprintf(file, "%s<motif ", indent);
   fprintf(file, "id=\"%s%s\" name=\"%s\" ", prefix, *buffer, *buffer);
   if (alt && alt[0] != '\0') fprintf(file, "alt=\"%s\" ", replace_xml_chars2(alt, buffer, buffer_len, 0,  TRUE));
@@ -1646,7 +1460,7 @@ static void print_xml_motif(FILE *file, char *prefix, char *name, MOTIF_T *motif
  *****************************************************************************/
 static void print_xml_query_start(FILE *file, MOTIF_T *motif, char **buffer, int *buffer_len) {
   fprintf(file, "\t\t\t<query>\n");
-  print_xml_motif(file, "q_", get_motif_id(motif), motif, "\t\t\t\t", "\t", buffer, buffer_len);
+  print_xml_motif(file, "q_", motif, "\t\t\t\t", "\t", buffer, buffer_len);
 }
 
 /*****************************************************************************
@@ -1660,7 +1474,7 @@ static void print_xml_query_match(FILE *file, TOMTOM_MATCH_T *match, char **buff
   char *target_id;
   int db_id;
 
-  target_id = get_motif_id(match->target)+1;
+  target_id = get_motif_id(match->target);
   db_id = match->db->id;
   fprintf(file, "\t\t\t\t<match target=\"t_%d_%s\" orientation=\"%s\" offset=\"%d\" pvalue=\"%g\" evalue=\"%g\" qvalue=\"%g\"/>\n", 
       db_id, replace_xml_chars2(target_id, buffer, buffer_len, 0,  TRUE), (match->orientation == '+' ? "forward" : "reverse"), 
@@ -1771,7 +1585,7 @@ static void print_xml_results(FILE *xml_output,
       for (node = rbtree_first(db->matched_motifs); node != NULL; node = rbtree_next(node)) {
         MOTIF_T *target;
         target = (MOTIF_T*)rbtree_value(node);
-        print_xml_motif(xml_output, prefix, get_motif_id(target)+1, target, "\t\t\t", "\t", buffer, buffer_len);
+        print_xml_motif(xml_output, prefix, target, "\t\t\t", "\t", buffer, buffer_len);
       }
       fprintf(xml_output, "\t\t</target_file>\n");
     }
@@ -1904,7 +1718,7 @@ void calc_shifted_scores_pvalues_per_query(
   // pmf size if offsets are peeled off, note that for an positive quantile 
   // shifted scores offset is always >= 0
   int ext_pmf_len = 
-    (int) ceil(pmf_len - (motif_query->length-1) * offset * scale);
+    (int) ceil(pmf_len - (get_motif_length(motif_query)-1) * offset * scale);
 
   // printf("pmf_len=%d , ext_pmf_len=%d\n", pmf_len, ext_pmf_len);
 
@@ -1918,14 +1732,14 @@ void calc_shifted_scores_pvalues_per_query(
     = allocate_matrix(num_pv_lookup_array, ext_pmf_len);
   init_matrix(0, extended_pmf_matrix);
 
-  for (start_col = 0; start_col < motif_query->length; start_col++) {
+  for (start_col = 0; start_col < get_motif_length(motif_query); start_col++) {
 
     // properly embed each alignment pmf in the extended array
     //
-    for (end_col = start_col; end_col < motif_query->length; end_col++) {
+    for (end_col = start_col; end_col < get_motif_length(motif_query); end_col++) {
       pmf_index = get_matrix_cell(start_col, end_col, reference_matrix);
       offset_correction
-        = (int) rint(offset * (motif_query->length - 1 - (end_col-start_col)) * scale);
+        = (int) rint(offset * (get_motif_length(motif_query) - 1 - (end_col-start_col)) * scale);
 
       /*
       printf(
@@ -1971,21 +1785,21 @@ void calc_shifted_scores_pvalues_per_query(
     init_array(0, pmf_new);
     set_array_item(0, 1.0, pmf_new);
     len = lengths[j];
-    int nalgns = motif_query->length + len - 1;
+    int nalgns = get_motif_length(motif_query) + len - 1;
 
     // printf("\nlen = %d , nalgns=%d\n", len, nalgns);
 
     for (i = 0; i < nalgns; i++) {
 
-      if (i < motif_query->length) {
+      if (i < get_motif_length(motif_query)) {
         // find the start and end columns of this alignment
-        start_col = motif_query->length - i - 1;
-        end_col = MIN(motif_query->length, start_col+len) - 1;
+        start_col = get_motif_length(motif_query) - i - 1;
+        end_col = MIN(get_motif_length(motif_query), start_col+len) - 1;
       }
       else {
         start_col = 0;
         end_col
-          = MIN(motif_query->length, len + motif_query->length - i - 1) - 1;
+          = MIN(get_motif_length(motif_query), len + get_motif_length(motif_query) - i - 1) - 1;
       }
 
       // printf("start_col=%d , end_col=%d\n", start_col, end_col);
@@ -2057,7 +1871,7 @@ void calc_shifted_scores_pvalues_per_query(
     = (TOMTOM_MATCH_T*) retrieve_next_object(output_list);
 
   while (my_match != NULL) {
-    int score = rint(my_match->pvalue - motif_query->length * offset * scale);
+    int score = rint(my_match->pvalue - get_motif_length(motif_query) * offset * scale);
     len = get_motif_length(my_match->target);
     my_match->pvalue = get_matrix_cell(length_lookup[len], score, pv_of_max_algn_matrix);
     my_match->evalue = my_match->pvalue * num_motifs_database / 2.0;
@@ -2125,8 +1939,8 @@ int main(int argc, char *argv[]) {
   char* query_outname = NULL;
   time_t query_last_mod;
 
-  RBTREE_T *filter_ids = rbtree_create(compare_strings, NULL, NULL, NULL, NULL);
-  RBTREE_T *filter_indexes = rbtree_create(compare_ints, copy_int, free, NULL, NULL);
+  RBTREE_T *filter_ids = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL);
+  RBTREE_T *filter_indexes = rbtree_create(rbtree_intcmp, rbtree_intcpy, free, NULL, NULL);
   ARRAYLST_T *target_dbs = NULL;
   char *output_dirname = default_output_dirname;
   BOOLEAN_T clobber = TRUE; // clobber the default output dir
@@ -2143,6 +1957,7 @@ int main(int argc, char *argv[]) {
   char* columnwise_scores_filename = NULL;
   BOOLEAN_T ssc = TRUE;                        // small sample correction in logos
   int seed = 1; // Seed for random number generator
+  ALPH_T alph;
 
   /**********************************************
    * Command line parsing.
@@ -2400,23 +2215,25 @@ int main(int argc, char *argv[]) {
   /**********************************************
    * Read the motifs.
    **********************************************/
-
   // General variables for reading the meme file
-  BOOLEAN_T has_reverse_strand_query = FALSE;
-  ARRAY_T* bg_freqs_query = NULL;
+  MREAD_T *mread;
+  ARRAYLST_T *query_motifs;
 
   //load all the query motifs
-  ARRAYLST_T *query_motifs = arraylst_create();
-  read_meme_file2(
-      query_filename,
-      bg_file,
-      query_pseudocount,
-      REQUIRE_PSPM,
-      query_motifs,
-      NULL, //motif occurrances (not used)
-      &has_reverse_strand_query,
-      &bg_freqs_query
-      );
+  mread = mread_create(query_filename, OPEN_MFILE);
+  mread_set_bg_source(mread, bg_file);
+  mread_set_pseudocount(mread, query_pseudocount);
+
+  query_motifs = mread_load(mread, NULL);
+  alph = mread_get_alphabet(mread);
+
+  mread_destroy(mread);
+
+  if (arraylst_size(query_motifs) == 0) die("No query motifs were supplied.\n");
+  if (alph != DNA_ALPH) die("Currently Tomtom only supports DNA motifs. "
+      "The query motifs have the %s alphabet.\n", alph_name(alph));
+
+
   //filter the query motifs
   if (rbtree_size(filter_indexes) > 0 || rbtree_size(filter_ids) > 0) {
     int last_index, SNUM = 0;//allows removing range down to first
@@ -2436,7 +2253,7 @@ int main(int argc, char *argv[]) {
         if (rbtree_lookup(filter_ids, get_motif_id(motif), FALSE, NULL) == NULL && 
             rbtree_lookup(filter_ids, get_motif_id2(motif), FALSE, NULL) == NULL) {
           arraylst_remove(i, query_motifs);
-          free_motif(motif);
+          destroy_motif(motif);
         }
       }
       last_index = i;
@@ -2450,97 +2267,63 @@ int main(int argc, char *argv[]) {
   BOOLEAN_T has_reverse_strand_target = FALSE;
 
   //load all the target motifs
-  int i, j;
+  int i;
   ARRAYLST_T *target_motifs = arraylst_create();
   {
-    BOOLEAN_T created, printed_warning;
-    MOTIF_T *motif;
-    ARRAY_T *background;
-    BOOLEAN_T has_reverse_strand;
     //for each target database
-    for (i = 0, j = 0; i < arraylst_size(target_dbs); ++i) {
+    for (i = 0; i < arraylst_size(target_dbs); ++i) {
+      BOOLEAN_T printed_warning = FALSE;
+      MOTIF_T *motif;
       RBTREE_T *ids;
       MOTIF_DB_T *db;
-      //for duplicate checking within the database (other databases may share the same identifiers)
-      ids = rbtree_create(compare_strings, NULL, NULL, NULL, NULL);
+      MREAD_T *mread;
       
       db = (MOTIF_DB_T*)arraylst_get(i, target_dbs);
       //record the starting index of the motifs for this database
-      db->list_index = j;
-      background = NULL;
-      has_reverse_strand = FALSE;
-      printed_warning = FALSE;
+      db->list_index = arraylst_size(target_motifs);
       
-      read_meme_file2(
-          db->source,
-          bg_file, // background freq. filename
-          target_pseudocount,
-          REQUIRE_PSPM,
-          target_motifs,
-          NULL, //motif occurrances (not used)
-          &has_reverse_strand,
-          &background
-          );
+      mread = mread_create(db->source, OPEN_MFILE);
+      mread_set_bg_source(mread, bg_file);
+      mread_set_pseudocount(mread, target_pseudocount);
 
-      //record the number of motifs in this database
-      db->loaded = arraylst_size(target_motifs) - db->list_index;
+      //for duplicate checking within the database
+      ids = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL);
 
-      //check that the background is the same
-      if (bg_freqs_target) {
-        //compare the background with the reference to ensure they are not different types, the bound is fairly lax
-        if (has_reverse_strand != has_reverse_strand_target || !equal_arrays(0.25, bg_freqs_target, background)) {
-          int k;
-          //everything has been excluded from this database
-          db->excluded = db->loaded;
-          //remove the added motifs
-          for (k = arraylst_size(target_motifs)-1; k >= j; --k) {
-            MOTIF_T *a_motif = (MOTIF_T*)arraylst_remove(k, target_motifs);
-            free_motif(a_motif);
-            free(a_motif);
-          }
-          if (has_reverse_strand != has_reverse_strand_target) {
-            if (has_reverse_strand) {
-              fprintf(stderr, "Warning, the target file \"%s\" had a reverse strand unlike the reference and so was removed.\n", 
-                  db->name);
-            } else {
-              fprintf(stderr, "Warning, the target file \"%s\" doesn't have a reverse strand unlike the reference and so was removed.\n", 
-                  db->name);
+      while (mread_has_motif(mread)) {
+        motif = mread_next_motif(mread);
+        if (!rbtree_make(ids, get_motif_id(motif), NULL)) {
+          if (verbosity >= NORMAL_VERBOSE) {
+            if (!printed_warning) {
+                fprintf(stderr, "Warning, the following duplicate target "
+                    "motif ids in \"%s\" were removed:", db->name);
+              printed_warning = TRUE;
             }
-          } else {
-            fprintf(stderr, "Warning, the target file \"%s\" had a different background and so was removed.\n", 
-                db->name);
+            fprintf(stderr, " %s", get_motif_id(motif));
           }
-        }
-        free_array(background); 
-      } else {
-        bg_freqs_target = background;
-        has_reverse_strand_target = has_reverse_strand;
-      }
-      //check for duplicate identifiers in the same file
-      for (; j < arraylst_size(target_motifs); ++j) {
-        motif = (MOTIF_T*)arraylst_get(j, target_motifs);
-        rbtree_lookup(ids, get_motif_id(motif), TRUE, &created);
-        if (!created) {
-          MOTIF_T *a_motif = (MOTIF_T*)arraylst_remove(j--, target_motifs);
-          if (!printed_warning) {
-            if (verbosity >= NORMAL_VERBOSE) fprintf(stderr, "Warning, the following duplicate target motif ids in \"%s\" were removed:", 
-                db->name);
-            printed_warning = TRUE;
-          }
-          if (verbosity >= NORMAL_VERBOSE) fprintf(stderr, " %s", get_motif_id(motif));
-          free_motif(a_motif);
-          free(a_motif);
+          destroy_motif(motif);
           db->excluded += 1;
+        } else{
+          arraylst_add(motif, target_motifs);
         }
+        db->loaded += 1;
       }
+      //destroy the set of ids for this database
+      rbtree_destroy(ids);
+
+      if (!bg_freqs_target) bg_freqs_target = mread_get_background(mread);
+
+      mread_destroy(mread);
+
       if (verbosity >= NORMAL_VERBOSE) {
         if (printed_warning) fprintf(stderr, "\n");
       } else if (verbosity <= QUIET_VERBOSE) {
-        if (db->excluded) fprintf(stderr, "Warning, %d target motif(s) with duplicate ids in \"%s\" were removed.\n", db->excluded, db->name);
+        if (db->excluded) {
+          fprintf(stderr, "Warning, %d target motif(s) "
+              "with duplicate ids in \"%s\" were removed.\n", 
+              db->excluded, db->name);
+        }
       }
-      db->list_entries = j - db->list_index;
-      //destroy the set of ids for this database
-      rbtree_destroy(ids);
+      db->list_entries = db->loaded - db->excluded;
     }//for each target db
   }//end loading motifs
 
@@ -2550,10 +2333,10 @@ int main(int argc, char *argv[]) {
 
   //put the existing motifs at the even indexes
   //and the reverse complement motifs at the odd indexes after the source motif
-  add_reverse_complements2(target_motifs);
+  add_reverse_complements(target_motifs);
 
   //now we have double the motifs all the sizes in the motif dbs have to be doubled
-  for (i = 0, j = 0; i < arraylst_size(target_dbs); ++i) {
+  for (i = 0; i < arraylst_size(target_dbs); ++i) {
     MOTIF_DB_T *db = (MOTIF_DB_T*)arraylst_get(i, target_dbs);
     db->list_index *= 2;
     db->list_entries *= 2;
@@ -2576,28 +2359,15 @@ int main(int argc, char *argv[]) {
 
 
   /**********************************************
-   * Strip ambiguous letters from motifs
+   * Calculate the end to end length of the targets.
    **********************************************/
 
-  int query_i;
   int target_i;
   int total_target_length = 0;
 
   for(target_i = 0; target_i < target_count; ++target_i) {
     MOTIF_T* target = arraylst_get(target_i, target_motifs);
-    total_target_length += target->length;
-    // Remove the ambiguous letter columns
-    while(get_num_cols(target->freqs) > target->alph_size) {
-      remove_matrix_col(target->alph_size, target->freqs);
-    }
-  }
-
-  // Remove the ambiguous letter columns for query
-  for (query_i = 0; query_i < query_count; ++query_i) {
-    MOTIF_T* query = arraylst_get(query_i, query_motifs);
-    while (get_num_cols(query->freqs) > query->alph_size) {
-      remove_matrix_col(query->alph_size, query->freqs);
-    }
+    total_target_length += get_motif_length(target);
   }
 
   // Uniform background distribution array for the infinite alphabet
@@ -2611,16 +2381,13 @@ int main(int argc, char *argv[]) {
   fprintf(text_output, "#Query ID\tTarget ID\tOptimal offset");
   fprintf(text_output, "\tp-value\tE-value\tq-value\tOverlap\t");
   fprintf(text_output, "Query consensus\tTarget consensus\tOrientation\n");
-  //deprecated - html output is now done with xml stylesheets
-  //if (! text_only) { 
-  //  print_tomtom_html_header(old_html_output, query_filename, target_dbs, distance_measure, sig_type_q, sig_thresh); 
-  //}
 
   /**********************************************
    * The main loop
    **********************************************/
 
   // Recurse over the set of queries. 
+  int query_i;
   for (query_i = 0; query_i < query_count; query_i++) {
     OBJECT_LIST_T* output_list = new_object_list(NULL, NULL, NULL, free);
 
@@ -2634,7 +2401,7 @@ int main(int argc, char *argv[]) {
     MATRIX_T* all_columnwise_scores;
     all_columnwise_scores = 
       allocate_matrix(
-        query_motif->length,
+        get_motif_length(query_motif),
         target_database_length
         );
 
@@ -2657,8 +2424,8 @@ int main(int argc, char *argv[]) {
         MATRIX_T* pairwise_column_scores;
         pairwise_column_scores = 
             allocate_matrix(
-                query_motif->length,
-                target_motif->length
+                get_motif_length(query_motif),
+                get_motif_length(target_motif)
                 );
 
         // Compute score matrix based on the user choosen distance measure
@@ -2685,7 +2452,7 @@ int main(int argc, char *argv[]) {
         }
 
         col_offset += get_num_cols(pairwise_column_scores);
-	      target_lengths[target_lengths_index] = target_motif->length;
+	      target_lengths[target_lengths_index] = get_motif_length(target_motif);
 	      target_lengths_index++;
 
         free_matrix(pairwise_column_scores);
@@ -2717,6 +2484,7 @@ int main(int argc, char *argv[]) {
     // Scale the pssm
     // this scales each score to a value in the range 0 to BINS
     PSSM_T* pssm = build_matrix_pssm(
+        alph,
         all_columnwise_scores,  // matrix
         NULL,                   // don't compute pv lookup table
         BINS);                  // range
@@ -2736,7 +2504,7 @@ int main(int argc, char *argv[]) {
         all_columnwise_scores->num_rows);
     init_matrix(-1, reference_matrix);
 
-    int num_array_lookups = (BINS * query_motif->length) + 1;
+    int num_array_lookups = (BINS * get_motif_length(query_motif)) + 1;
     MATRIX_T *pv_lookup_matrix = allocate_matrix(
         num_pv_lookup_array,
         num_array_lookups);
@@ -2769,7 +2537,7 @@ int main(int argc, char *argv[]) {
     target_db = arraylst_get(db_i, target_dbs);
     db_remain = target_db->list_entries;
     for (target_i = 0, col_offset = 0; target_i < target_count; 
-        col_offset += target_motif->length, ++target_i, --db_remain) {
+        col_offset += get_motif_length(target_motif), ++target_i, --db_remain) {
 
       while (db_remain <= 0) {
         target_db = arraylst_get(++db_i, target_dbs);
@@ -2788,12 +2556,12 @@ int main(int argc, char *argv[]) {
 
       MATRIX_T* pairwise_subset;
       pairwise_subset = allocate_matrix(
-          query_motif->length,
-          target_motif->length);
+          get_motif_length(query_motif),
+          get_motif_length(target_motif));
 
       // Get a query-target pair from the overall score matrix.
       int col_i;
-      for (col_i = 0; col_i < target_motif->length; col_i++) {
+      for (col_i = 0; col_i < get_motif_length(target_motif); col_i++) {
         ARRAY_T* temp_array = NULL;
         temp_array = get_matrix_column(col_i + col_offset,
                                        all_columnwise_scores);
@@ -2806,7 +2574,7 @@ int main(int argc, char *argv[]) {
       double optimal_pvalue = 1;
       int overlapping_bases = -1;
 
-      // printf("\nquery = %s, target=%s\n", query_motif->id, target_motif->id);
+      // printf("\nquery = %s, target=%s\n", get_motif_id(query_motif), get_motif_st_id(target_motif));
 
       compare_motifs(
 		    pairwise_subset,
@@ -2856,7 +2624,7 @@ int main(int argc, char *argv[]) {
       }
 
       /* Offset_by_length */
-      int offset_by_length = optimal_offset - query_motif->length;
+      int offset_by_length = optimal_offset - get_motif_length(query_motif);
 
       // Store this match.
       TOMTOM_MATCH_T* my_match = new_tomtom_match(
@@ -2928,7 +2696,7 @@ int main(int argc, char *argv[]) {
         total_matches++;
 
         //put the motif into the tree so it can be printed later
-        rbtree_put(target_db->matched_motifs, get_motif_id(original_motif)+1, original_motif);
+        rbtree_put(target_db->matched_motifs, get_motif_id(original_motif), original_motif);
 
         target_consensus = get_cons(get_motif_freqs(target_motif));
 
@@ -2936,7 +2704,7 @@ int main(int argc, char *argv[]) {
         fprintf(text_output,
             "%s\t%s\t%d\t%g\t%g\t%g\t%d\t%s\t%s\t%c\n",
             get_motif_id(query_motif),
-            get_motif_id(target_motif)+1,//skip over the + or -
+            get_motif_id(target_motif),
             my_match->offset,
             my_match->pvalue,
             my_match->evalue,
@@ -2957,9 +2725,6 @@ int main(int argc, char *argv[]) {
             = create_logo(target_db, target_motif, query_motif, my_match->offset, ssc, output_dirname);
 
           print_xml_query_match(match_output, my_match, &xml_convert_buffer, &xml_convert_buffer_len);
-
-          //deprecated - html output is now done with xml stylesheets
-          //print_tomtom_html_line(old_html_output, my_match, logo_filename);
 
           myfree(logo_filename);
         }
@@ -3021,16 +2786,12 @@ int main(int argc, char *argv[]) {
       myfree(html_path);
     }
     myfree(xml_path);
-    //deprecated - html output is now done with xmlstylesheets
-    //print_tomtom_html_tailer(old_html_output, argc, argv, total_matches, sig_type_q, sig_thresh);
-    //fclose(old_html_output);
   }
   // clean up motif dbs
   arraylst_destroy(destroy_motif_db, target_dbs);
   // clean up query and target motifs
   free_motifs(query_motifs);
   free_motifs(target_motifs);
-  free_array(bg_freqs_query);
   free_array(bg_freqs_target);
   free_array(bg_freqs_mod);
   return (0);

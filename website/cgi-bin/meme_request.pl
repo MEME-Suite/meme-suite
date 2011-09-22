@@ -72,7 +72,7 @@ sub process_request {
       } elsif ($program eq "TOMTOM") {
         $content = search($q, $tomtom_url, $motif, 0);
       } elsif ($program eq "SPAMO") {
-        $content = search($q, $spamo_url, $motif, 1);
+        $content = search($q, $spamo_url, $motif, 0);
       } elsif ($program eq "BLOCKS") {
         $content = submit_block($q, $blocks_url, $motif);
       } elsif ($program eq "LOGO") {

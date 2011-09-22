@@ -47,7 +47,6 @@
 #include "hash_table.h"
 #include "io.h"
 #include "linked-list.h"
-#include "meme-io.h"
 #include "merger.h"
 #include "projrel.h"
 #include "qvalue.h"
@@ -935,30 +934,6 @@ BOOLEAN_T skip_seperators(BUF_T *buffer, FILE *fp) {
   }
 }
 
-/*
- * Compare two strings
- */
-int str_compar(void *v1, void *v2) {
-  return strcmp((const char*)v1, (const char *)v2);
-}
-
-/*
- * Compare two strings
- */
-int str_casecompar(void *v1, void *v2) {
-  return strcasecmp((const char*)v1, (const char *)v2);
-}
-
-/*
- * Copy an integer
- */
-void* int_copy(void *v1) {
-  int *out;
-  out = mm_malloc(sizeof(int));
-  *out = *((int*)v1);
-  return (void*)out;
-}
-
 /******************************************************************************
  * load_map()
  *
@@ -986,8 +961,8 @@ SEQ_LIST_T* load_map(
   SEQ_LIST_T *map;
   RBNODE_T *term_node, *seq_node;
 
-  *go_ids = rbtree_create(str_compar,NULL,free,int_copy,free);
-  *seq_ids = rbtree_create(str_casecompar,NULL,free,int_copy,free);
+  *go_ids = rbtree_create(rbtree_strcmp,NULL,free,rbtree_intcpy,free);
+  *seq_ids = rbtree_create(rbtree_strcasecmp,NULL,free,rbtree_intcpy,free);
   term_seq_load_nums = arraylst_create();
 
   fp = fopen(go_map, "r");
@@ -1077,20 +1052,6 @@ SEQ_LIST_T* load_map(
   return map;
 }
 
-/*
- * str_copy
- * Copies the string.
- */
-void* str_copy(void *v1) {
-  char *source, *target;
-  size_t len;
-  source = (char*)v1;
-  len = strlen(source)+1;
-  target = (char*)mm_malloc(sizeof(char)*len);
-  strncpy(target, source, len);
-  return target;
-}
-
 
 /******************************************************************************
  * load_ama_scores
@@ -1122,7 +1083,7 @@ void load_ama_scores(
   BOOLEAN_T created;
   CISML_T *file;
   // load shared motifs 
-  *motifs = rbtree_create(str_compar, str_copy, free, NULL, destroy_ama_score_group);
+  *motifs = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, destroy_ama_score_group);
   for (i = 0; i < arraylst_size(ama_paths); ++i) {
     ama_file = (char*)arraylst_get(i, ama_paths);
     DISPLAY_STATUS("Loading scores from \"%s\".\n", ama_file);
@@ -1957,8 +1918,6 @@ int main(int argc, char *argv[])
     );
 
   DISPLAY_STATUS("Starting %s\n", program_name);
-
-  set_alphabet(verbosity, "ACGT");
 
   // measure time
   c0 = clock();

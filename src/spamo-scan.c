@@ -23,9 +23,11 @@ static inline int best_in_region(
   int *hits,                // the pre-allocated hits cache should be large enough to store a hit for every position
   int hits_size             // the size of the pre-allocatted hits cache.
 ) {
-  int region_index, position_index, motif_offset, motif_length, region_end, alphabet_size, alph_index, success, hit_count;
-  char c, *alphabet;
+  int region_index, position_index, motif_offset, motif_length, region_end;
+  int aindex, success, hit_count;
+  char c;
   double lo, lo_rc, best_lo;
+  ALPH_T alph;
   MATRIX_T *pssm_matrix, *pssm_rc_matrix;
   //basic checks on parameters
   assert(pssm != NULL);
@@ -34,9 +36,7 @@ static inline int best_in_region(
   assert(seq != NULL);
   assert(regions != NULL);
   //get the alphabet
-  //oh how detest having to use globals... see alphabet.h if this comment doesn't make any sense
-  alphabet = get_alphabet(TRUE);
-  alphabet_size = get_alph_size(ALPH_SIZE);
+  alph = pssm->alph;
   //initilize the best position: 0 means no match; +ve is match on 5` strand; -ve is match on 3` strand
   // to make this work an origin of 1 is used.
   best_lo = -BIG;
@@ -60,16 +60,16 @@ static inline int best_in_region(
       lo_rc = 0;
       for (motif_offset = 0; motif_offset < motif_length; ++motif_offset) {
         c = seq[position_index+motif_offset];
-        alph_index = alphabet_index(c, alphabet);
 
         // Check for gaps and ambiguity codes at this site
-        if(c == '-' || c == '.' || alph_index >= alphabet_size) {
+        if(!alph_is_concrete(alph, c)) {
           success = FALSE;
           break;
         }
         //note these scores are scaled
-        lo += get_matrix_cell(motif_offset, alph_index, pssm_matrix);
-        lo_rc += get_matrix_cell(motif_offset, alph_index, pssm_rc_matrix); 
+        aindex = alph_index(alph, c);
+        lo += get_matrix_cell(motif_offset, aindex, pssm_matrix);
+        lo_rc += get_matrix_cell(motif_offset, aindex, pssm_rc_matrix); 
       }
       if (success) {
         //now revert the scaled lo scores to unscaled
@@ -137,9 +137,7 @@ void scan_spamo_primary(
   regions[0] = margin; // first valid index to scan
   regions[2] = -1; //terminate list with negative 1
   //prepare a reverse complement of the motif
-  motif_rc = mm_malloc(sizeof(MOTIF_T));
-  copy_motif(motif, motif_rc);
-  reverse_complement_motif(motif_rc);
+  motif_rc = dup_rc_motif(motif);
   //convert the motif and the reverse complement into PSSMs
   pssm =    build_motif_pssm(motif,    background, background, NULL, 0, PSSM_RANGE, 0, FALSE);
   pssm_rc = build_motif_pssm(motif_rc, background, background, NULL, 0, PSSM_RANGE, 0, FALSE);
@@ -195,9 +193,7 @@ void scan_spamo_secondary(
   regions[3] = sequence->length - 1;
   regions[4] = -1; // terminate list with negative 1
   // prepare a reverse complement of the motif
-  motif_rc = mm_malloc(sizeof(MOTIF_T));
-  copy_motif(motif, motif_rc);
-  reverse_complement_motif(motif_rc);
+  motif_rc = dup_rc_motif(motif);
   // convert the motif and the reverse complement into PSSMs
   pssm =    build_motif_pssm(motif,    background, background, NULL, 0, PSSM_RANGE, 0, FALSE);
   pssm_rc = build_motif_pssm(motif_rc, background, background, NULL, 0, PSSM_RANGE, 0, FALSE);

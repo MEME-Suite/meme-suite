@@ -6,65 +6,90 @@
 # COPYRIGHT: 2008, University of Washington
 # DESCRIPTION: Run a complete set of tests on the Meta-MEME software.
 
-my $usage = "
-USAGE: metatest [options]
+use strict;
+use warnings;
 
-  This script tests the programs ama, dreme, fasta-dinucleotide-shuffle, fasta-center,
-  fimo, gomo, mhmms, motiph, psp-gen, qvalue, rha, shadow, tomtom.
+use Cwd qw(abs_path);
+use Fcntl qw(SEEK_SET O_RDONLY);
+use File::Basename qw(fileparse);
+use File::Copy qw(copy);
+use File::Path qw(rmtree);
+use File::Spec::Functions qw(catfile catdir tmpdir);
+use Getopt::Long;
+use Pod::Usage;
+
+
+=head1 NAME
+
+metatest - Tests some MEME suite programs.
+
+=head1 SYNOPSIS
+
+metatest [options]
 
   Options:
+    -update             update expected program output
+    -complete           test additional programs
+    -halt               stop after any failed tests
 
-    -update :   Turns on update mode, replaces expected output files
-                with observed output files when a difference occurs.
-                Use in conjunction with -halt to avoid automatically
-                updating all files.
+=head1 OPTIONS
 
-    -complete : Test additional scaffolding programs:
-                clustalw2fasta, fasta-io, log-hmm, meme-io, mhmm-io
+=over 8
 
-    -halt : Don't allow the tests to continue after a program test fails.
+=item B<-update>
 
-";
+Turns on update mode, replaces expected output files
+with observed output files when a difference occurs.
+Use in conjunction with -halt to avoid automatically
+updating all files.
 
+=item B<-complete>
+
+Test additional scaffolding programs:
+clustalw2fasta, fasta-io, log-hmm, meme-io, mhmm-io
+
+=back
+
+=head1 DESCRIPTION
+
+This script tests the programs ama, dreme, fasta-dinucleotide-shuffle, 
+fasta-center, fimo, gomo, mhmms, motiph, psp-gen, qvalue, rha, shadow, tomtom.
+
+=cut
 
 # Set defaults for global variables.
 my $complete = 0;
 my $continue = 1;
 my $update = 0;
+my $tmpdir = '@TMP_DIR@';
+$tmpdir = &tmpdir() if ($tmpdir eq '' || $tmpdir =~ m/^\@TMP[_]DIR\@$/);
 
-# Parse the command line.
-while (scalar(@ARGV) > 0) {
-  $param = shift(@ARGV);
-  if ($param eq "-complete") {
-    $complete = 1;
-  } elsif ($param eq "-halt") {
-    $continue = 0;
-  } elsif ($param eq "-update") {
-    $update = 1;
-  } else {
-    print(STDERR "Unrecognized option ($param).\n");
-    print(STDERR $usage);
-    exit(1);
-  }
-}
-if (scalar(@ARGV) != 0) {
-  print(STDERR $usage);
-  exit(1);
-}
+GetOptions(
+  "update" => \$update, "complete" => \$complete, 
+  "halt" => sub {$continue = 0}
+) or pod2usage(2);
 
-# Check if the env tell us
-# where to run (needed by 'make distcheck' in build process)
-my $testbindir = `pwd`;
+# find the location of the script
+my ($script_name, $script_dir) = fileparse(__FILE__);
+$script_dir = abs_path($script_dir);
+
+# add script location to search path
+unshift(@INC, $script_dir);
+
+require ExecUtils; # invoke, stringify_args
+require DiffXML; # diff_xml
+
+# now assuming the script is in the scripts subdirectory
+# the distribution directory should be just above it
+my $dist_dir = abs_path(catdir($script_dir, '..'));
+
+# change the current directory to the tests directory
+chdir(catdir($dist_dir, 'tests'));
+
+my $etc_dir = catdir($dist_dir, 'etc');
+my $src_dir = catdir($dist_dir, 'src');
+
 my $test_results = 0;
-chomp $testbindir;
-# directory containing scripts that may need to be tested
-$testscriptdir = $testbindir . "/../scripts";
-$testbindir = $testbindir . "/../src";
-$testetcdir = $testbindir . "/../etc";
-if ($ENV{testdir}) {
-  chdir $ENV{testdir};
-  print("testdir = $ENV{testdir}\n");
-}
 
 if ($complete) {
   &test_scaffold("crp0", 1);
@@ -74,13 +99,19 @@ if ($complete) {
 #&test_core("lipo", 0);
 
 # Set the location of the stylesheets
-$ENV{'MEME_ETC_DIR'} = "$testetcdir";
-$ENV{'MEME_BIN_DIR'} = "$testbindir";
+$ENV{'MEME_ETC_DIR'} = $etc_dir;
+$ENV{'MEME_BIN_DIR'} = $src_dir;
 
+# Test SpaMo
+$test_results += &test_spamo();
+
+# Test DREME
+$test_results += &test_dreme();
+
+# Test CentriMo
+$test_results += &test_centrimo();
     
-# Test mcast (basic) - disabled due to 
-# problems with calling mhmm and mhmmscan
-# without a path.
+# Test mcast (basic)
 $test_results += &test_program($update, $continue, "mcast", 
   "--text -verbosity 1 --quiet"
     . " meme/meme.lex0.zoops"
@@ -124,7 +155,7 @@ $test_results += &test_program($update, $continue, "psp-gen",
     . " -pos psp-gen/one-peak-dna.fasta"
     . " -neg psp-gen/all-A.fasta",
     "psp-gen/one-peak-dna-revcomp.psp",
-    $testscriptdir);
+    $script_dir);
 
 # Test psp-gen on protein
 $test_results += &test_program($update, $continue, "psp-gen", 
@@ -132,7 +163,7 @@ $test_results += &test_program($update, $continue, "psp-gen",
     . " -pos psp-gen/one-peak-protein.fasta"
     . " -neg psp-gen/all-A.fasta",
     "psp-gen/one-peak-protein.psp",
-    $testscriptdir);
+    $script_dir);
 
 # Test fimo
 # The MEME_ETC_DIR contains the needed style sheets.
@@ -196,7 +227,7 @@ $test_results += &test_program($update, $continue, "gomo",
     "gomo/gomo.smallthreshold.txt");
 
 # Test gomo on multiple species
-$test_results += test_program($update, $continue, "gomo", 
+$test_results += &test_program($update, $continue, "gomo", 
   " --nostatus --verbosity 1 --text" 
     . " gomo/GO2Gene.map.csv"
     . " gomo/ama.nozscoring.xml"
@@ -231,7 +262,7 @@ $test_results += &test_program($update, $continue, "shadow",
 # tomtom test is failing on some platforms. Issue with platfrom variation
 # in random number generators? FIXME
 # Test tomtom (7 distance measures)
-foreach $score (
+foreach my $score (
     "allr",
     "ed",
     "kullback",
@@ -241,14 +272,14 @@ foreach $score (
     "blic5"
     ) {
   $test_results += &test_program($update, $continue, "tomtom", 
-    " -seed 1 -dist " . $score . " -text -incomplete-scores"
+    "-verbosity 1 -seed 1 -dist " . $score . " -text -incomplete-scores"
     . " common/sample.meme common/sample.meme",
     "tomtom/tomtom.out." . $score);
 }
 
 # Test Tomtom using complete scoring
 # (7 distance measures)
-foreach $score (
+foreach my $score (
     "allr",
     "ed",
     "kullback",
@@ -258,7 +289,7 @@ foreach $score (
     "blic5"
     ) {
   $test_results += &test_program($update, $continue, "tomtom", 
-    " -seed 1 -dist " . $score . " -text "
+    "-verbosity 1 -seed 1 -dist " . $score . " -text "
     . " common/sample.meme common/sample.meme",
     "tomtom/tomtom.complete.out." . $score);
 }
@@ -300,11 +331,6 @@ $test_results += &test_program($update, $continue, "ame",
     undef,    # no named output file
     "/var/tmp/ame.$$.tmp"); # output to a directory
 
-# Test dreme
-$test_results += &test_program($update, $continue, "dreme", 
-  "-v 1  -p ../doc/examples/sample-dna-Klf1-200-100.fa",
-    "../doc/examples/sample-dna-Klf1-200-100-dreme.txt",
-    "../scripts");
 
 exit($test_results);
 
@@ -374,18 +400,18 @@ sub test_core {
   my $test_file = "common/$fileroot-test.fasta";
 
   # Check different topologies.
-  foreach $topology ("linear", "complete", "star") {
+  foreach my $topology ("linear", "complete", "star") {
 
     # Create various types of spacer models.
-    foreach $spacer ("1", "3", "fim") {
+    foreach my $spacer ("1", "3", "fim") {
 
       # FIXME: There is a bug with star topology plus fims.
       if (($spacer eq "fim") && ($topology eq "star")) {
         next;
       }
 
-      $model = "$fileroot.$topology";
-      $mhmm_params = " --noheader --noparams --type $topology ";
+      my $model = "$fileroot.$topology";
+      my $mhmm_params = " --noheader --noparams --type $topology ";
 
       if ($spacer eq "fim") {
         $model .= ".fim";
@@ -406,13 +432,13 @@ sub test_core {
         "draw-mhmm/$model.gvz");
 
       # Set parameters for search routines.
-      $search_params = "--ethresh 99999 --quiet --width 79 ";
+      my $search_params = "--ethresh 99999 --quiet --width 79 ";
 
       # Use different scoring schemes.
-      foreach $paths ("all", "single") {
+      foreach my $paths ("all", "single") {
 
         # Search with the model.      
-        $search_file = "$model.$paths";
+        my $search_file = "$model.$paths";
         if ($paths ne "all") {
           $search_params .= "--fancy ";
         }
@@ -427,21 +453,22 @@ sub test_core {
 ############################################################################
 #
 # programs that are run from src/ need not specify $bindir
-# $stdin and $out_dir if undefined default respectively to
-# the input file being on the command line, and no output directory
-# if $output is defined, this name is used to redirect stdin
+# and $out_dir if undefined default respectively to
+# the src folder and no output directory
+# if $output is defined, this name is used to redirect stdout
 #
 ############################################################################
 
 sub test_program {
-  my($update, $continue, $program, $arguments, $good_file, $bindir, $output, $out_dir) = @_;
+  my($update, $continue, $program, $arguments, $good_file, $bindir, $output, $out_dir, $dir_param) = @_;
   my $result = 1;
   $output = "/var/tmp/$program.$$.tmp" unless defined($output) || defined ($out_dir);
   $out_dir = "" unless defined($out_dir); # exact same semantics as before changing to argument
+  $dir_param = '--oc' unless defined($dir_param);
   
-  $bindir = $testbindir unless $bindir;
+  $bindir = $src_dir unless $bindir;
   # Tell the user what's happening.
-  printf("************************************************************\n");
+  printf('*' x 79 . "\n");
   printf("Testing $program . . . \n");
 
   # Some programs only write to a file in a directory.
@@ -454,14 +481,14 @@ sub test_program {
       $output = $out_dir."/".$output;
   }
 
-  if (defined($stdin)) {
-      $arguments .= " < $stdin";
-  }
+  #if (defined($stdin)) {
+  #    $arguments .= " < $stdin";
+  #}
 
   # Run the program and collect the error level.
   if ($out_dir) {
-    printf("$bindir/$program --oc $out_dir $arguments \n");
-    system("$bindir/$program --oc $out_dir $arguments");
+    printf("$bindir/$program $dir_param $out_dir $arguments \n");
+    system("$bindir/$program $dir_param $out_dir $arguments");
     $result = $? >> 8;
   } else {
     printf("$bindir/$program $out_dir $arguments \n");
@@ -507,4 +534,284 @@ sub test_program {
   unlink("$output.sed");
 
   return $result;
+}
+
+#
+# Test a program's stdout output.
+#
+#
+#
+sub test_stdout {
+  my (
+    $update, $continue, 
+    $program, $arguments, 
+    $reference_file, 
+    $filter,
+    $clean_dir, $program_dir
+  ) = @_;
+
+  my $failed = 1;
+  my $sep = '-' x 79 . "\n";
+  # 
+
+  $program_dir = $src_dir unless $program_dir;
+
+  # Tell the user what's happening.
+  printf('*' x 79 . "\n");
+  printf("Testing $program . . . \n");
+
+  # Print out the command
+  my $cmd = &ExecUtils::stringify_args(catfile($program_dir, $program), @{$arguments}) . 
+      ' > output';
+  print $cmd, "\n";
+  
+  # Create a temporary file to store the output
+  my $test_fh = tempfile('test_output_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
+
+  # run the program, storing the stdout to file
+  # and the stderr to a variable
+  my ($status, $error_messages);
+  $status = &ExecUtils::invoke(PROG => $program, BIN => $program_dir, ARGS => $arguments,
+      OUT_FILE => $test_fh, ERR_VAR => \$error_messages);
+
+  # check status
+  print $error_messages, $sep if $status; # print the output in case it has clues
+  if ($status == -1) {
+    printf("Failed to run %s: %s", $program, $!);
+  } elsif ($status & 127) {
+    printf(
+      "%s died with signal %d, %s coredump.", 
+      $program, ($status & 127), ($status & 128) ? 'with' : 'without'
+    );
+  } elsif ($status != 0) {
+    printf("%s exited with value %d indicating failure.", $program, $? >> 8);
+  }
+  goto CLEANUP if $status;
+
+  # rewind output
+  seek($test_fh, 0, SEEK_SET);
+
+  # test for existance of the reference file
+  unless(-e $reference_file) {
+    printf("Could not find the reference file \"%s\"\n", $reference_file);
+    goto UPDATE;
+  }
+
+  # open reference file
+  my $reference_fh;
+  sysopen($reference_fh, $reference_file, O_RDONLY) or die("Can't open the reference file");
+
+  # read both files line by line, apply a filter and compare
+  my ($rtext, $rline, $ttext, $tline);
+  $rline = 0;
+  $tline = 0;
+  while (!(eof($test_fh) && eof($reference_fh))) {
+    $ttext = undef;
+    while (!eof($test_fh) && !defined($ttext)) {
+      chomp($ttext = <$test_fh>);
+      $ttext = $filter->($ttext) if defined($filter);
+      $tline++;
+    }
+    $rtext = undef;
+    while (!eof($reference_fh) && !defined($rtext)) {
+      chomp($rtext = <$reference_fh>);
+      $rtext = $filter->($rtext) if defined($filter);
+      $rline++;
+    }
+    if (defined($ttext) && defined($rtext)) {
+      if ($ttext ne $rtext) {
+        # mismatch!
+        print $error_messages, $sep;
+        printf("Line %d of the reference file does not match line %d ".
+            "of the test output.\nReference File:\n%s\nTest Output:\n%s\n", 
+            $rline, $tline, $rtext, $ttext);
+        goto UPDATE;
+      }
+    } elsif (defined($ttext) || defined($rtext)) {
+      # one file is longer
+      print $error_messages, $sep;
+      if (defined($ttext)) {
+        print("The test output is longer than the reference file.\n");
+      } else {
+        print("The reference file is longer than the test output.\n");
+      }
+      goto UPDATE;
+    }
+  }
+  $failed = 0;
+
+UPDATE:
+  if ($failed && $update) {
+    print("Updating reference file.\n");
+    binmode($test_fh);
+    seek($test_fh, 0, SEEK_SET);
+    copy($test_fh, $reference_file);
+  }
+CLEANUP:
+  close($test_fh);
+  # remove the result folder
+  if (defined($clean_dir) && -e $clean_dir) {
+    rmtree($clean_dir);
+  }
+  # print the test result
+  if ($failed) {
+    printf("FAIL\n");
+    exit(1) unless $continue;
+  } else {
+    printf("SUCCESS\n");
+  }
+  return $failed;
+}
+
+#
+# Test a program's xml output.
+# This assumes that the xml will
+# be written to a file in a directory
+# that can be deleted to cleanup.
+#
+#
+sub test_xml {
+  my (
+    $update, $continue, 
+    $program, $arguments,
+    $reference_xml, $test_xml, 
+    $ignore_keys,
+    $clean_dir, $program_dir
+  ) = @_;
+
+  my $failed = 1;
+  my $sep = '-' x 79 . "\n";
+
+  $program_dir = $src_dir unless $program_dir;
+
+  # Tell the user what's happening.
+  printf('*' x 79 . "\n");
+  printf("Testing $program . . . \n");
+
+  # Print out the command
+  my $cmd = &ExecUtils::stringify_args(catfile($program_dir, $program), @{$arguments});
+  print $cmd, "\n";
+
+  # run the program, storing the output
+  my ($status, $output);
+  $status = &ExecUtils::invoke(PROG => $program, BIN => $program_dir, ARGS => $arguments, 
+      ALL_VAR => \$output);
+
+  # check status
+  print $output, $sep if $status; # print the output in case it has clues
+  if ($status == -1) {
+    printf("Failed to run %s: %s\n", $program, $!);
+  } elsif ($status & 127) {
+    printf(
+      "%s died with signal %d, %s coredump.\n", 
+      $program, ($status & 127), ($status & 128) ? 'with' : 'without'
+    );
+  } elsif ($status != 0) {
+    printf("%s exited with value %d indicating failure.\n", $program, $? >> 8);
+  }
+  goto CLEANUP if $status;
+
+  # check that the output we're expecting actually exists
+  unless (-e $test_xml) {
+    print $output, $sep; # print the output in case it has clues
+    printf("%s did not create the xml output \"%s\"\n", $program, $test_xml);
+    goto CLEANUP;
+  }
+
+  # check that the reference xml exists
+  unless (-e $reference_xml) {
+    printf("Could not find the reference xml \"%s\"\n", $reference_xml);
+    goto UPDATE;
+  }
+
+  # diff the xml files
+  my $diff = &DiffXML::diff_xml($reference_xml, $test_xml, @{$ignore_keys});
+  if ($diff) {
+    print $output, $sep; # print the output in case it has clues
+    print $diff;
+  } else {
+    $failed = 0;
+  }
+
+UPDATE:
+  if ($failed && $update) {
+    print("Updating reference xml.\n");
+    copy($test_xml, $reference_xml);
+  }
+CLEANUP:
+  # remove the result folder
+  if (-e $clean_dir) {
+    rmtree($clean_dir);
+  }
+  # print the test result
+  if ($failed) {
+    printf("FAIL\n");
+    exit(1) unless $continue;
+  } else {
+    printf("SUCCESS\n");
+  }
+  return $failed;
+}
+
+##############################################################################
+#                      TEST PROGRAMS
+##############################################################################
+
+sub test_dreme {
+  my $test_results = 0;
+  # xml parts to ignore in DREME output
+  my $dreme_xml_ignore = [
+      '^dreme@(release|version)$', '^dreme:model:command_line#value$', 
+      '^dreme:model:(positives|negatives)@(file|last_mod_date)$',
+      '^dreme:model:host#value$', '^dreme:model:when#value$',
+      '^dreme:run_time@.*$'
+    ];
+  $test_results += &test_xml($update, $continue, 
+    'dreme', ['-oc', 'results/dreme', '-v', 1, '-noxslt', 
+    '-p', '../doc/examples/sample-dna-Klf1-200-100.fa'],
+    'dreme/basic.xml', 'results/dreme/dreme.xml',
+    $dreme_xml_ignore, 'results/dreme', '../scripts');
+
+  return $test_results;
+}
+
+sub test_spamo {
+  my $test_results = 0;
+  # xml parts to ignore in SpaMo output
+  my $spamo_xml_ignore = [
+      '^spamo@(release|version)$', '^spamo:model:command_line#value$', 
+      '^spamo:model:host#value$', '^spamo:model:when#value$',
+      '^spamo:files:(sequence_db|motif_db)@(source|last_modified)$',
+      '^spamo:run_time@.*$'
+    ];
+  $test_results += &test_xml($update, $continue, 
+    'spamo', ['-oc', 'results/spamo', '-v', 1, '-znoxslt',
+    '-margin', 20, '-shared', 1, 'spamo/limits.fasta',
+    'spamo/primary.meme', 'spamo/secondary.meme'],
+    'spamo/limits.xml', 'results/spamo/spamo.xml',
+    $spamo_xml_ignore, 'results/spamo');
+
+  $test_results += &test_xml($update, $continue, 
+    'spamo', ['-oc', 'results/spamo', '-v', 1, '-znoxslt',
+    '-margin', 20, '-shared', 1, 'spamo/random.fasta',
+    'spamo/primary.meme', 'spamo/secondary.meme'],
+    'spamo/random.xml', 'results/spamo/spamo.xml',
+    $spamo_xml_ignore, 'results/spamo');
+
+  return $test_results;
+}
+
+sub test_centrimo {
+  my $test_results = 0;
+  $test_results += &test_program($update, $continue, "centrimo", 
+      "--noinvoke --verbosity 1"
+      . " ../doc/examples/sample-dna-Klf1-200-100-dreme.txt"
+      . " ../doc/examples/sample-dna-Klf1.fa",
+      "centrimo/site_counts.txt", $src_dir, "site_counts.txt", 
+      "results/centrimo");
+  $test_results += &test_program($update, $continue, "centrimo-plots", 
+      "-max 5 -title 'score>=5.00 (bits)' < centrimo/site_counts.txt",
+      "centrimo/centrimo.txt", $script_dir, "centrimo.txt", 
+      "results/centrimo", "-oc");
+  return $test_results;
 }

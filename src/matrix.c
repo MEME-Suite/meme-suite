@@ -10,6 +10,7 @@
 #include "matrix.h"
 #include "array.h"
 #include "utils.h"
+#include <assert.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -25,16 +26,11 @@ MATRIX_T* allocate_matrix
   MATRIX_T* new_matrix;
   int i;
 
-  if ((new_matrix = (MATRIX_T *)mm_malloc(sizeof(MATRIX_T))) == NULL) {
-    die("Error allocating matrix.\n");
-  }
-
-  if ((new_matrix->rows = (ARRAY_T**)mm_malloc(sizeof(ARRAY_T*) * num_rows))
-      == NULL) {
-    die("Error allocating matrix rows.\n");
-  }
+  new_matrix = (MATRIX_T *)mm_malloc(sizeof(MATRIX_T));
+  new_matrix->rows = (ARRAY_T**)mm_malloc(sizeof(ARRAY_T*) * num_rows);
   for (i = 0; i < num_rows; i++) {
     new_matrix->rows[i] = allocate_array(num_cols);
+    assert(get_array_length(new_matrix->rows[i]) == num_cols);
   }
 
   /* Store the number of rows and columns. */
@@ -171,6 +167,52 @@ void remove_matrix_col
   (matrix->num_cols)--;
 }
 
+/**************************************************************************
+ * Resize the matrix filling in all new positions with the passed
+ * value.
+ **************************************************************************/
+void resize_matrix
+  (int row_count, int col_count, MTYPE value, MATRIX_T *matrix)
+{
+  int orig_rows, orig_cols, i_row, i_col, row_min;
+
+  orig_rows = get_num_rows(matrix);
+  orig_cols = get_num_cols(matrix);
+
+  // nothing to do
+  if (orig_rows == row_count && orig_cols == col_count) return;
+
+  if (orig_cols != col_count) {
+    row_min = (orig_rows < row_count ? orig_rows : row_count);
+    // resize existing columns
+    for (i_row = 0; i_row < row_min; ++i_row) {
+      resize_array(matrix->rows[i_row], col_count);
+      // fill in the new columns in the existing rows with the passed default
+      for (i_col = orig_cols; i_col < col_count; ++i_col) {
+        set_array_item(i_col, value, matrix->rows[i_row]);
+      }
+    }
+  }
+  if (orig_rows != row_count) {
+    if (row_count > orig_rows) {
+      // add the new rows
+      matrix->rows = mm_realloc(matrix->rows, sizeof(ARRAY_T*) * row_count);
+      // fill in the new rows with the passed default
+      for (i_row = orig_rows; i_row < row_count; ++i_row) {
+        matrix->rows[i_row] = allocate_array(col_count);
+        init_array(value, matrix->rows[i_row]);
+      }
+    } else {
+      for (i_row = row_count; i_row < orig_rows; ++i_row) {
+        free_array(matrix->rows[i_row]);
+        matrix->rows[i_row] = NULL;
+      }
+      matrix->rows = mm_realloc(matrix->rows, sizeof(ARRAY_T*) * row_count);
+    }
+  }
+  matrix->num_rows = row_count;
+  matrix->num_cols = col_count;
+}
 
 
 /**************************************************************************

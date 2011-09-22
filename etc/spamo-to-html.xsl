@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
 <!DOCTYPE xsl:stylesheet [
 <!ENTITY nbsp "&#160;">
+<!ENTITY emsp "&#8195;">
 <!ENTITY space " ">
 <!ENTITY newline "&#10;">
 <!ENTITY tab "&#9;">
@@ -67,7 +68,7 @@
 
   <xsl:template name="html-body">
     <body onscroll="delayed_process_draw_tasks()" onresize="delayed_process_draw_tasks()">
-      <!--<xsl:call-template name="help-popups"/>-->
+      <xsl:call-template name="help-popups"/>
       <xsl:call-template name="top"/>
       <xsl:call-template name="primary-summary"/>
       <xsl:call-template name="sequence-summary"/>
@@ -125,13 +126,20 @@
     <div class="box" >
       <table class="preview">
         <tr>
-          <th>Name</th>
-          <th>Last Modified</th>
-          <th>Loaded</th>
-          <th>Too Short</th>
-          <th>No Primary</th>
-          <th>Too Similar</th>
-          <th>Used</th>
+          <th>Name&nbsp;<div class="help" 
+              onclick="help_popup(this, 'pop_seqs_name')"/></th>
+          <th>Last Modified&nbsp;<div class="help" 
+              onclick="help_popup(this, 'pop_seqs_last_modified')"/></th>
+          <th>Loaded&nbsp;<div class="help" 
+              onclick="help_popup(this, 'pop_seqs_loaded')"/></th>
+          <th>Too Short&nbsp;<div class="help" 
+              onclick="help_popup(this, 'pop_seqs_too_short')"/></th>
+          <th>No Primary&nbsp;<div class="help" 
+              onclick="help_popup(this, 'pop_seqs_no_primary')"/></th>
+          <th>Too Similar&nbsp;<div class="help" 
+              onclick="help_popup(this, 'pop_seqs_too_similar')"/></th>
+          <th>Used&nbsp;<div class="help" 
+              onclick="help_popup(this, 'pop_seqs_used')"/></th>
         </tr>
         <tr>
           <td><xsl:value-of select="$seq/@name"/></td>
@@ -156,10 +164,14 @@
     <div class="box" >
       <table class="preview">
         <tr>
-          <th>Name<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_primary_motif_name')"/>--></th>
-          <th>Preview<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_primary_motif_preview')"/>--></th>
-          <th>Significant Secondaries<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_primary_motif_sig_motifs')"/>--></th>
-          <th>List</th>
+          <th>Name&nbsp;<div class="help" 
+              onclick="help_popup(this, 'pop_primary_motif_name')"/></th>
+          <th>Preview&nbsp;<div class="help" 
+              onclick="help_popup(this, 'pop_primary_motif_preview')"/></th>
+          <th>Significant Secondaries&nbsp;<div class="help" 
+              onclick="help_popup(this, 'pop_primary_motif_sig_motifs')"/></th>
+          <th>List&nbsp;<div class="help" 
+              onclick="help_popup(this, 'pop_primary_motif_sig_list')"/></th>
         </tr>
         <xsl:for-each select="spamo/primary_motif">
           <xsl:variable name="primary_pos" select="position()"/>
@@ -174,14 +186,14 @@
               </xsl:call-template>
             </td>
             <td><xsl:value-of select="count(secondary_motif)"/></td>
-            <td>
+            <td class="summarylist">
               <xsl:for-each select="secondary_motif[position() &lt;= $top-list]">
                 <xsl:variable name="link" select="concat('s_', $primary_pos, '_', position())"/>
                 <a href="#{$link}">
                   <xsl:call-template name="motif-name"/>
                 </a>
                 <xsl:if test="position() != last() and position() &lt; $top-list">
-                  <xsl:text>, </xsl:text>
+                  <xsl:text>,&emsp; </xsl:text>
                 </xsl:if>
               </xsl:for-each>
             </td>
@@ -201,11 +213,11 @@
     <div class="box">
       <table class="preview">
         <tr>
-          <th>Name<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_secondary_databases_name')"/>--></th>
-          <th>Last Modified<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_secondary_databases_last_modified')"/>--></th>
-          <th>Number of Motifs<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_secondary_databases_num_motifs')"/>--></th>
-          <th>Motifs Significant<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_secondary_databases_sig_motifs')"/>--></th>
-          <th>Motifs Redundant<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_secondary_databases_redundant_motifs')"/>--></th>
+          <th>Name&nbsp;<div class="help" onclick="help_popup(this, 'pop_secondary_databases_name')"/></th>
+          <th>Last Modified&nbsp;<div class="help" onclick="help_popup(this, 'pop_secondary_databases_last_modified')"/></th>
+          <th>Number of Motifs&nbsp;<div class="help" onclick="help_popup(this, 'pop_secondary_databases_num_motifs')"/></th>
+          <th>Motifs Significant&nbsp;<div class="help" onclick="help_popup(this, 'pop_secondary_databases_sig_motifs')"/></th>
+          <th>Motifs Redundant&nbsp;<div class="help" onclick="help_popup(this, 'pop_secondary_databases_redundant_motifs')"/></th>
         </tr>
         <xsl:for-each select="/spamo/files/motif_db[@id != 'primary_file']">
           <xsl:variable name="db_id" select="@id"/>
@@ -294,9 +306,9 @@
         <tr>
           <th>Primary: <xsl:call-template name="linked-motif-name">
               <xsl:with-param name="motif" select="../motif"/>
-            </xsl:call-template><!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_primary')"/>-->
+            </xsl:call-template>&nbsp;<div class="help" onclick="help_popup(this, 'pop_primary')"/>
           </th>
-          <th>Secondary: <xsl:call-template name="linked-motif-name"/><!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_secondary')"/>--></th>
+          <th>Secondary: <xsl:call-template name="linked-motif-name"/>&nbsp;<div class="help" onclick="help_popup(this, 'pop_secondary')"/></th>
         </tr>
         <tr>
           <td>
@@ -319,8 +331,8 @@
       </table>
       <table>
         <tr>
-          <th colspan="2">Motif Spacing Histogram<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_histogram')"/>--></th>
-          <th>&nbsp;</th><th colspan="2">Significant Motif Spacings<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_spacings')"/>--></th><th>&nbsp;</th>
+          <th colspan="2">Motif Spacing Histogram&nbsp;<div class="help" onclick="help_popup(this, 'pop_histogram')"/></th>
+          <th>&nbsp;</th><th colspan="2">Significant Motif Spacings&nbsp;<div class="help" onclick="help_popup(this, 'pop_spacings')"/></th><th>&nbsp;</th>
         </tr>
         <tr>
           <th style="width:175px">Upstream</th><th style="width:175px">Downstream</th>
@@ -341,13 +353,13 @@
             <xsl:call-template name="secondary-motif-spacings"/>
           </td>
           <td class="details" style="vertical-align:top">
-            <h4>Total sequences with primary and secondary motif<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_seqtotal')"/>--></h4>
+            <h4>Total sequences with primary and secondary motif&nbsp;<div class="help" onclick="help_popup(this, 'pop_seqtotal')"/></h4>
             <xsl:value-of select="histogram/@total"/><br/>
-            <h4>Motif Database<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_motifdb')"/>--></h4><!-- TODO add popup -->
+            <h4>Motif Database&nbsp;<div class="help" onclick="help_popup(this, 'pop_motifdb')"/></h4>
             <xsl:value-of select="id(motif/@db)/@name"/><br/>
           <xsl:if test="redundant">
           <fieldset class="sm_group">
-            <h4>Secondary motifs with similar spacings<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_redundant')"/>--></h4>
+            <h4>Secondary motifs with similar spacings&nbsp;<div class="help" onclick="help_popup(this, 'pop_redundant')"/></h4>
             <xsl:variable name="ck_scroll">
               <xsl:choose>
                 <xsl:when test="count(redundant/secondary_motif) &gt; 6">ck_scroll</xsl:when>
@@ -388,18 +400,18 @@
               <xsl:call-template name="secondary-motif-spacings"/>
             </td>
             <td class="details" style="vertical-align:top">
-              <h4>Total sequences with primary and secondary motif<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_seqtotal')"/>--></h4>
+              <h4>Total sequences with primary and secondary motif&nbsp;<div class="help" onclick="help_popup(this, 'pop_seqtotal')"/></h4>
             <xsl:value-of select="histogram/@total"/>
             <xsl:choose>
               <xsl:when test="/spamo/model/bin_size = 1">
-                <h4>Alignment by most significant spacings<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_alignment')"/>--></h4>
+                <h4>Alignment by most significant spacings&nbsp;<div class="help" onclick="help_popup(this, 'pop_alignment')"/></h4>
                   <xsl:call-template name="secondary-motif-alignment">
                     <xsl:with-param name="s1_id" select="$id"/>
                     <xsl:with-param name="s2_id" select="$sid"/>
                   </xsl:call-template>
               </xsl:when>
               <xsl:otherwise>
-                <h4>Secondary Motif<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_secondary')"/>--></h4>
+                <h4>Secondary Motif&nbsp;<div class="help" onclick="help_popup(this, 'pop_secondary')"/></h4>
                 <xsl:call-template name="motif-logo">
                   <xsl:with-param name="motif_id" select="$sid"/>
                   <xsl:with-param name="replace_id" select="concat($sid, '_ssm')"/>
@@ -758,7 +770,7 @@ consensus.
         <span class="citation">
           Tom Whitington, Martin C. Frith, James Johnson and Timothy L. Bailey,<br />
           "Inferring transcription factor complexes from ChIP-seq data",<br />
-          Nucleic Acids Research, May, 2011.
+          <i>Nucl. Acids Res.</i> 39(15):e98, 2011.
         </span>
       </div>
       <div class="subsection">
@@ -829,88 +841,178 @@ consensus.
   <xsl:template name="help-popups">
     <div class="pop_content" id="pop_primary_motif_name">
       <p>The name of the primary motif.</p>
-      <div style="float:right; bottom:0px;">[ <a href="#">more</a> | <a href="javascript:help_popup()">close</a> ]</div>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_primary_motif_preview">
       <p>The logo of the primary motif.</p>
-      <p>Sections of the motif with a gray background have been trimmed and were not used for scanning.</p>
-      <div style="float:right; bottom:0px;">[ <a href="#">more</a> | <a href="javascript:help_popup()">close</a> ]</div>
+      <p>Sections of the motif with a gray background have been trimmed and 
+        were not used for scanning.</p>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_primary_motif_sig_motifs">
-      <p>The number of secondary motifs found that had significant spacings in the tested region.</p>
-      <div style="float:right; bottom:0px;">[ <a href="#">more</a> | <a href="javascript:help_popup()">close</a> ]</div>
+      <p>The number of secondary motifs found that had significant spacings in 
+        the tested region.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_primary_motif_sig_list">
+      <p>The list of secondary motifs found that had significant spacings in 
+        the tested region.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_seqs_name">
+      <p>The name of the sequence database.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_seqs_last_modified">
+      <p>The last modified date of the sequence database.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_seqs_loaded">
+      <p>The number of sequences in the sequence database.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_seqs_too_short">
+      <p>The number of sequences in the sequence database which were excluded 
+        because they were shorter than twice the margin plus the primary motif 
+        length.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_seqs_no_primary">
+      <p>The number of sequences in the sequence database which were excluded 
+        because no match to the primary motif could be found at a distance to 
+        the edges larger than the margin.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_seqs_too_similar">
+      <p>The number of sequences in the sequence database which were excluded 
+        because they were largly identical to other sequences when aligned on
+        the primary motif site.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_seqs_used">
+      <p>The number of sequences which were scanned with the secondary 
+        motifs.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_secondary_databases_name">
       <p>The name of the motif database derived from the file name.</p>
-      <div style="float:right; bottom:0px;">[ <a href="#">more</a> | <a href="javascript:help_popup()">close</a> ]</div>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_secondary_databases_last_modified">
       <p>The date that the motif database was last modified.</p>
-      <div style="float:right; bottom:0px;">[ <a href="#">more</a> | <a href="javascript:help_popup()">close</a> ]</div>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_secondary_databases_num_motifs">
-      <p>The number of motifs loaded from the motif database. Some motifs may have been excluded.</p>
-      <div style="float:right; bottom:0px;">[ <a href="#">more</a> | <a href="javascript:help_popup()">close</a> ]</div>
+      <p>The number of motifs loaded from the motif database. Some motifs may 
+        have been excluded.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_secondary_databases_sig_motifs">
-      <p>The number of motifs with significant spacings that were not considered too similar to another motif.</p>
-      <div style="float:right; bottom:0px;">[ <a href="#">more</a> | <a href="javascript:help_popup()">close</a> ]</div>
+      <p>The number of motifs with significant spacings that were not 
+        considered too similar to another motif.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_secondary_databases_redundant_motifs">
-      <p>The count of motifs that while having significant spacings were less signficant than another motif that matched
+      <p>The count of motifs that while having significant spacings were less 
+        signficant than another motif that matched
       most of the same sites.</p>
-      <div style="float:right; bottom:0px;">[ <a href="#">more</a> | <a href="javascript:help_popup()">close</a> ]</div>
+    <div style="float:right; bottom:0px;">[ 
+      <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_primary">
-      <p>The primary motif is used as the reference point for all spacing calculation.</p>
-      <p>Sections of the motif with a gray background have been trimmed and were not used for scanning.</p>
-      <div style="float:right; bottom:0px;">[ <a href="#doc_primary">more</a> | <a href="javascript:help_popup()">close</a> ]</div>
+      <p>The primary motif is used as the reference point for all spacing 
+        calculation.</p>
+      <p>Sections of the motif with a gray background have been trimmed and 
+        were not used for scanning.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_secondary">
-      <p>The secondary motif occurs at the spacings relative to the primary shown in the histogram below.</p>
-      <p>Sections of the motif with a gray background have been trimmed and were not used for scanning.</p>
-      <div style="float:right; bottom:0px;">[ <a href="#doc_secondary">more</a> | <a href="javascript:help_popup()">close</a> ]</div>
+      <p>The secondary motif occurs at the spacings relative to the primary 
+        shown in the histogram below.</p>
+      <p>Sections of the motif with a gray background have been trimmed and 
+        were not used for scanning.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_histogram">
-      <p>The histogram below shows the frequency of spacings from the primary motif to the secondary motif. Red bars
-      indicate that a spacing has occured a statistically significant number of times.</p>
+      <p>The histogram below shows the frequency of spacings from the primary 
+        motif to the secondary motif. Red bars
+        indicate that a spacing has occured a statistically significant number 
+        of times.</p>
       <dl>
       <dt><b>Upstream</b></dt>
-      <dd>These are sequences where the secondary motif occurs before the primary motif.</dd>
+      <dd>These are sequences where the secondary motif occurs before the 
+        primary motif.</dd>
       <dt><b>Downstream</b></dt>
-      <dd>These are sequences where the secondary motif occurs after the primary motif.</dd>
+      <dd>These are sequences where the secondary motif occurs after the 
+        primary motif.</dd>
       <dt><b>Same Strand</b></dt>
-      <dd>These are sequences where the secondary motif is on the same strand as the primary motif.</dd>
+      <dd>These are sequences where the secondary motif is on the same strand 
+        as the primary motif.</dd>
       <dt><b>Opposite Strand</b></dt>
-      <dd>These are sequences where the secondary motif is on the opposite strand to the primary motif.</dd>
+      <dd>These are sequences where the secondary motif is on the opposite 
+        strand to the primary motif.</dd>
       </dl>
-      <div style="float:right; bottom:0px;">[ <a href="#doc_histogram">more</a> | <a href="javascript:help_popup()">close</a> ]</div>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_spacings">
-      <p>The details of the significant spacings are shown in the four quadrants as they relate to the quadrants of the graph.</p>
+      <p>The details of the significant spacings are shown in the four 
+        quadrants as they relate to the quadrants of the graph.</p>
       <dl>
       <dt><b>P-value</b></dt> 
       <dd>is the probability that the spacing happened by chance.</dd> 
       <dt><b>Gap</b></dt> 
-      <dd>is the space between the primary and secondary motifs where a value of zero means there is no space between them.</dd> 
+      <dd>is the space between the primary and secondary motifs where a value 
+        of zero means there is no space between them.</dd> 
       <dt><b>#</b></dt> 
       <dd>is the count of sequences where that spacing was observed.</dd>
       </dl>
-      <div style="float:right; bottom:0px;">[ <a href="#doc_spacings">more</a> | <a href="javascript:help_popup()">close</a> ]</div>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_seqtotal">
-      <p>The total count of sequences that have a match for both the primary motif and this secondary motif.</p>
-      <div style="float:right; bottom:0px;">[ <a href="#doc_seqtotal">more</a> | <a href="javascript:help_popup()">close</a> ]</div>
+      <p>The total count of sequences that have a match for both the primary 
+        motif and this secondary motif.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_motifdb">
+      <p>The motif database which this secondary motif came from.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_redundant">
-      <p>The list of secondary motifs which have been identified as possibly similar to this motif because their most significant spacings 
-      overlaped with the most significant spacing of this motif. Check the boxes to show the possibly similar secondary motifs.</p>
-      <div style="float:right; bottom:0px;">[ <a href="#doc_redundant">more</a> | <a href="javascript:help_popup()">close</a> ]</div>
+      <p>The list of secondary motifs which have been identified as possibly 
+        similar to this motif because their most significant spacings 
+        overlaped with the most significant spacing of this motif. Check the 
+        boxes to show the possibly similar secondary motifs.</p>
+      <div style="float:right; bottom:0px;">[ 
+      <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_alignment">
-      <p>This shows the first secondary motif aligned with the current secondary motif by the most significant spacing.</p>
-      <p>Sections of the motif with a gray background have been trimmed and were not used for scanning.</p>
-      <div style="float:right; bottom:0px;">[ <a href="#doc_alignment">more</a> | <a href="javascript:help_popup()">close</a> ]</div>
+      <p>This shows the first secondary motif aligned with the current 
+        secondary motif by the most significant spacing.</p>
+      <p>Sections of the motif with a gray background have been trimmed and 
+        were not used for scanning.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
   </xsl:template>

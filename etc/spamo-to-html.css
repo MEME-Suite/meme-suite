@@ -98,4 +98,8 @@
         border-bottom: 1px solid #CCCCCC; 
       }
 
+      table.preview tr td.summarylist {
+        line-height: 1.8em;
+      }
+
       /* ++++++++++++++++++++++++++++++ end spamo.css ++++++++++++++++++++++++++++++++++++ */

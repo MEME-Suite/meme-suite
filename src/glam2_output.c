@@ -3,6 +3,7 @@
 #include "glam2_util.h"
 #include "glam2_output.h"
 #include "motif.h"
+#include "motif-spec.h"
 #include "user.h"		// for LOGOS
 #include "ceqlogo.h"
 #include "hash_alph.h"		// for DNA0
@@ -150,26 +151,27 @@ void print_logo(glam2_aln *aln, data *d, int imotif) {
   char* logodir = d->a.out_dir;
   int num_sites = aln->seq_num;
   int width = aln->width;
-  int alph_size = aln->cols[0].alph_size;
-  char *alphabet = alph_size == 4 ? DNA0 : PROTEIN0;
-  double logo_height = LOGOHEIGHT;
-  double logo_width =  width <= MAXLOGOWIDTH ? width : MAXLOGOWIDTH;
+  int asize = aln->cols[0].alph_size;
+  ALPH_T alphabet = asize == 4 ? DNA_ALPH : PROTEIN_ALPH;
+  int both_strands = (alphabet == DNA_ALPH && d->a.two_strands);
 
   /* convert alignment to motif struct */
   MOTIF_T motif;
-  strcpy(motif.id, "0");
+  memset(&motif, 0, sizeof(MOTIF_T));
+  set_motif_id("0", 1, &motif);
+  set_motif_strand('+', &motif);
+  motif.alph       = alphabet;
   motif.num_sites  = num_sites;
   motif.length     = width;
-  motif.alph_size  = alph_size;
-  motif.ambigs     = 0;
+  motif.flags      = (both_strands ? MOTIF_BOTH_STRANDS : 0);
   motif.evalue     = 0.0;
   motif.complexity = 0.0;
   motif.trim_left = 0;
   motif.trim_right = 0;
   // convert counts to frequencies
-  motif.freqs = allocate_matrix(width, alph_size);
+  motif.freqs = allocate_matrix(width, asize);
   for (i = 0; i < width; ++i) {
-    for (j = 0; j < alph_size; ++j) {
+    for (j = 0; j < asize; ++j) {
       set_matrix_cell(i, j, 
 	// should give a different "n" for each row when making logo
         aln->cols[i].emission_counts[j]/((double) aln->cols[i].match_count),
@@ -184,38 +186,29 @@ void print_logo(glam2_aln *aln, data *d, int imotif) {
 
   // create logo without small sample correction
   sprintf(path, "%s/logo%d", logodir, imotif);
-  CL_create2(
+  CL_create1(
     &motif,                   // first motif
-    "",                       // no title 
-    NULL,                     // no second motif
-    "",                       // no x-axis label
     FALSE,                    // no error bars
     FALSE,                    // ssc
-    logo_height,              // logo height (cm)
-    logo_width,               // logo width (cm)
-    alphabet,		      // alphabet
-    0,                        // no offset to second motif
+    "GLAM2 (no SSC)",         // program name
     path,                     // output file path
-    "GLAM2 (no SSC)"          // program name
+    TRUE,                     // output eps
+    TRUE                      // output png
   );
 
   // create logo with small sample correction and error bars
   sprintf(path, "%s/logo_ssc%d", logodir, imotif);
-  CL_create2(
+  CL_create1(
     &motif,                   // first motif
-    "",                       // no title 
-    NULL,                     // no second motif
-    "",                       // no x-axis label
     TRUE,                     // error bars
     TRUE,                     // ssc
-    logo_height,              // logo height (cm)
-    logo_width,               // logo width (cm)
-    alphabet,		      // alphabet
-    0,                        // no offset to second motif
+    "GLAM2 (with SSC)",       // program name
     path,                     // output file path
-    "GLAM2 (with SSC)"        // program name
+    TRUE,                     // output eps
+    TRUE                      // output png
   );
 
+  free_matrix(motif.freqs);
   myfree(path);
 } // print_logo
 

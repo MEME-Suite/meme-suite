@@ -24,7 +24,7 @@ static int index_alen;				/* length of alphabet */
 #define i2a(i) i2a_index[(int)(i)]
 
 static int setup_index(
-  char *alpha					/* the alphabet */
+  const char *alpha					/* the alphabet */
 );
 
 static char *check_prob(
@@ -42,7 +42,7 @@ static void average_rc(
   int n,					/* widest tuple */
   char *tuple,					/* call with "" */
   int tuplew,					/* tuple width; call with 0 */
-  char *alpha 					/* alphabet */
+  const char *alpha 					/* alphabet */
 );
 
 static void add_x_tuples(
@@ -225,14 +225,16 @@ extern double *read_markov_model(
         where "a" is a character and "w" is a string.
         The 0-order probabilities are in positions 0..alength-1 of the
         array.
+
+        Warning this function modifies the seq parameter.
 */
 /***************************************************************************/
 extern double *get_markov_from_sequence(
-  char *seq,			// the raw ASCII sequence
-  char *alpha,                 	// alphabet expected
-  BOOLEAN rc,			// average reverse complements if TRUE
-  int order,			// order of Markov model to create
-  double epsilon		// pseudocount
+  char *seq,            // the raw ASCII sequence
+  const char *alpha,    // alphabet expected
+  BOOLEAN rc,           // average reverse complements if TRUE
+  int order,            // order of Markov model to create
+  double epsilon        // pseudocount
 )
 {
   int i, w;
@@ -360,7 +362,7 @@ static void average_rc(
   int n,					/* widest tuple */
   char *tuple,					/* call with "" */
   int tuplew,					/* tuple width; call with 0 */
-  char *alpha 					/* alphabet */
+  const char *alpha 					/* alphabet */
 )
 {
   int i, j;
@@ -574,7 +576,7 @@ extern double log_cum_back(
 */
 /***************************************************************************/
 static int setup_index(
-  char *alpha					/* the alphabet */
+  const char *alpha					/* the alphabet */
 )
 {
   int i, a;

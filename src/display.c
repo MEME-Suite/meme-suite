@@ -54,6 +54,7 @@
 #include "mast.h"
 #include "projrel.h"
 #include "motif.h"
+#include "motif-spec.h"
 #include "config.h"
 #include "ceqlogo.h"
 #include "dir.h"
@@ -910,18 +911,20 @@ static void print_logo(
 )
 {
   char* logodir = dataset->output_directory;
-  double logo_height = LOGOHEIGHT;
-  double logo_width =  model->w <= MAXLOGOWIDTH ? model->w : MAXLOGOWIDTH;
+  ALPH_T alph = (dataset->alength == 4 ? DNA_ALPH : PROTEIN_ALPH);
+  int both_strands = (alph == DNA_ALPH && model->invcomp);
 
   if(logodir != NULL) {
     /* convert theta to motif */
     MOTIF_T motif;
-    strcpy(motif.id, "0");
+    memset(&motif, 0, sizeof(MOTIF_T));
+    set_motif_id("0", 1, &motif);
+    set_motif_strand('+', &motif);
     motif.num_sites  = model->nsites_obs;
     motif.freqs      = convert_matrix(model->obs, model->w, dataset->alength); 
     motif.length     = model->w;
-    motif.alph_size  = dataset->alength;
-    motif.ambigs     = 0; //meme does not use ambigous characters it seems
+    motif.alph       = alph; 
+    motif.flags      = (both_strands ? MOTIF_BOTH_STRANDS : 0);
     motif.evalue     = 0.0;
     motif.complexity = 0.0;
     motif.trim_left = 0;
@@ -929,61 +932,33 @@ static void print_logo(
 
     // create the output path
     char *path = NULL;
-    Resize(path, strlen(logodir)+29, char);	// room for "/logo_ssc<16digts>\0"
+    Resize(path, strlen(logodir)+29, char);// room for "/logo_ssc<16digts>\0"
 
     // create logo without small sample correction
     sprintf(path, "%s/logo%d", logodir, model->imotif);
-    CL_create2(
-      &motif, 			// first motif
-      "", 			// no title 
-      NULL, 			// no second motif
-      "", 			// no x-axis label
-      FALSE, 			// no error bars
-      FALSE,			// ssc
-      logo_height,		// logo height (cm)
-      logo_width,		// logo width (cm)
-      dataset->alphabet, 	// alphabet
-      0, 			// no offset to second motif
-      path,			// output file path
-      "MEME (no SSC)"		// program name
+    CL_create1(
+      &motif,         // first motif
+      FALSE,          // no error bars
+      FALSE,          // ssc
+      "MEME (no SSC)",// program name
+      path,           // output file path
+      TRUE,           // output eps
+      TRUE            // output png
     );
 
     if (dataset->dna) {
       reverse_complement_motif(&motif);
       sprintf(path, "%s/logo_rc%d", logodir, model->imotif);
-      CL_create2(
-        &motif, 			// first motif
-        "", 			// no title 
-        NULL, 			// no second motif
-        "", 			// no x-axis label
-        FALSE, 			// no error bars
-        FALSE,			// ssc
-        logo_height,		// logo height (cm)
-        logo_width,		// logo width (cm)
-        dataset->alphabet, 	// alphabet
-        0, 			// no offset to second motif
-        path,			// output file path
-        "MEME (no SSC)"		// program name
+      CL_create1(
+        &motif,         // first motif
+        FALSE,          // no error bars
+        FALSE,          // ssc
+        "MEME (no SSC)",// program name
+        path,           // output file path
+        TRUE,           // output eps
+        TRUE            // output png
       );
     }
-    /*
-    // create logo with small sample correction and error bars
-    sprintf(path, "%s/logo_ssc%d", logodir, model->imotif);
-    CL_create2(
-      &motif, 			// first motif
-      "", 			// no title 
-      NULL, 			// no second motif
-      "", 			// no x-axis label
-      TRUE, 			// error bars
-      TRUE,			// ssc
-      logo_height,		// logo height (cm)
-      logo_width,		// logo width (cm)
-      dataset->alphabet, 	// alphabet
-      0, 			// no offset to second motif
-      path,			// output file path
-      "MEME (with SSC)"		// program name
-    );
-    */
 
     myfree(path);
     free_matrix(motif.freqs);

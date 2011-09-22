@@ -111,7 +111,7 @@ extern double qfast(
 
 extern double *init_mast_background(
   char *bfile,				/* name of background file */
-  char *alphabet,			/* motif alphabet */
+  const char *alphabet,			/* motif alphabet */
   STYPE stype,				/* handling of DNA strands */
   BOOLEAN translate_dna,		/* DNA sequences and protein motifs */
   char **blast_alphabet,		/* corresponding BLAST alphabet */

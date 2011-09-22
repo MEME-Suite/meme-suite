@@ -16,7 +16,7 @@
 #include <libxslt/xsltInternals.h>
 #include <libxslt/transform.h>
 #include <libxslt/xsltutils.h>
-#include "array.h"
+#include "alphabet.h"
 
 /***********************************************************************
  * Look up a node set using an XPath string.
@@ -46,15 +46,15 @@ xmlChar* read_xml_node_property(
 );
 
 /***********************************************************************
- * Read and set the alphabet from a parsed XML document.
+ * Read the alphabet from a parsed XML document.
  ***********************************************************************/
-void read_alphabet_from_xml(xmlXPathContextPtr xpath_ctx);
+ALPH_T read_alphabet_from_xml(xmlXPathContextPtr xpath_ctx);
 
 /***********************************************************************
  * Read the background letter frequencies from XML.
  * Caller is responsible for freeing the returned array.
  ***********************************************************************/
-ARRAY_T *read_bg_freqs_from_xml (xmlXPathContextPtr xpath_ctx);
+ARRAY_T *read_bg_freqs_from_xml (xmlXPathContextPtr xpath_ctx, ALPH_T alph);
 
 /**********************************************************************
 print_xml_to_file_using_stylesheet

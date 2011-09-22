@@ -29,14 +29,57 @@
             <h2>MEME Suite System Release Notes </h2>
             <hr>
             <p>
-              <b>MEME version 4.x -- ???</b>
+              <b>MEME version 4.7.0 -- September 22</b>
             </p>
             <ul>
-              <li>Output fromm all tools nows lists prefered citation.</li>
-              <li>Updated and re-formated list of publications.  </li>
-              <li>Corrections to documentation.</li>
-              <li>Added compiler/linker directives to set stack size for Cygwin to 9MB.
-              Cygwin defaults to a 2MB stack, which is too small.
+              <li><b>New Features and Enhancements</b>
+              <ul>
+                <li>DREME can be accessed as a webservice directly which
+                allows use of the discriminative motif discovery.</li>
+                <li>DREME now produces XML and HTML outputs as well as text. 
+                These new outputs are accepted where MEME motifs are 
+                accepted.</li>
+                <li>New command-line program 
+                <a href="centrimo.html">CentriMo</a> and the associated 
+                <a href="centrimo-plots.html">CentriMo Plots</a> for 
+                determining which motifs are centrally enriched in ChIP-seq 
+                output.</li>
+                <li>Completely rewrote motif loading code. The main user
+                visible difference is that the minimal MEME format is a 
+                lot more forgiving of spacing and MAST can now accept the
+                minimal MEME format without any PSSM section.</li>
+                <li>Output fromm all tools nows lists prefered citation.</li>
+                <li>Updated and re-formated list of publications.</li>
+              </ul>
+              </li>
+              <li><b>Bug fixes</b>
+              <ul>
+                <li>Occasionally MEME would produce HTML files which could not 
+                be used as a motif input to other programs. The new motif
+                parser should be able to read these files and hence fix this
+                problem.</li>
+                <li>SpaMo background is now calculated from the sequences as
+                stated in the paper.</li>
+                <li>The website menu used to use the full URL which 
+                unfortunately resulted in people bookmarking specific versions
+                of the MEME suite rather than the URL for the latest version.
+                The website menu has been corrected to use only relative 
+                URLs.</li>
+                <li>Links should now be created to the error messages when
+                a webservice fails. This used to work but some setting changed
+                the way redirects are buffered.</li>
+                <li>Added compiler/linker directives to set stack size for 
+                Cygwin to 9MB. Cygwin defaults to a 2MB stack, which is too 
+                small.</li>
+              </ul>
+              </li>
+              <li><b>Known issues</b>
+              <ul>
+                <li>DREME does not yet support single strand scanning. It is 
+                planned but wasn't ready for this release.</li>
+                <li>Uploading extremely large sequence sets to MEME-ChIP can 
+                cause a HTTP timeout and/or failure of the CGI script.</li>
+              </ul>
               </li>
             </ul>
             <hr>
@@ -111,6 +154,7 @@
                 </ul>
               </li>
             </ul>
+            <hr>
             <p>
               <b>MEME version 4.6.0 -- December 24, 2010</b>
             </p>

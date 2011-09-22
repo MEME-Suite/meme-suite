@@ -5,7 +5,7 @@
 ##
 
 AC_PREREQ(2.53)
-AC_INIT([meme], [4.6.1])
+AC_INIT([meme], [4.7.0])
 AM_CONFIG_HEADER([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
@@ -488,22 +488,25 @@ AC_CONFIG_FILES([Makefile \
     src/libexslt/Makefile \
     src/parallel/Makefile \
     tests/Makefile \
+    tests/centrimo/Makefile \
+    tests/clustalw2fasta/Makefile \
     tests/common/Makefile \
+    tests/draw-mhmm/Makefile \
+    tests/dreme/Makefile \
+    tests/fasta-center/Makefile \
+    tests/fimo/Makefile \
+    tests/gomo/Makefile \
     tests/mast/Makefile \
     tests/mcast/Makefile \
     tests/meme/Makefile \
-    tests/clustalw2fasta/Makefile \
-    tests/draw-mhmm/Makefile \
-    tests/fasta-center/Makefile \
-    tests/fimo/Makefile \
     tests/mhmm/Makefile \
     tests/mhmms/Makefile \
     tests/motiph/Makefile \
     tests/psp-gen/Makefile \
-    tests/gomo/Makefile \
-    tests/tomtom/Makefile \
-    tests/scaffold/Makefile \
     tests/qvalue/Makefile \
+    tests/scaffold/Makefile \
+    tests/spamo/Makefile \
+    tests/tomtom/Makefile \
     tests/web/Makefile \
     website/Makefile \
     website/cgi-bin/Makefile \

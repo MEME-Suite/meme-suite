@@ -28,7 +28,6 @@
 #include "gendb.h"       // Synthetic sequence generation.
 #include "hash_alph.h"
 #include "log-hmm.h"     // HMM log/log-odds conversion. 
-#include "meme-io.h"     // Read background freq file.
 #include "metameme.h"    // Global metameme functions. 
 #include "mhmm-state.h"  // HMM data structure. 
 #include "mhmms.h"       // Framework for database search.
@@ -119,6 +118,7 @@ static void user_update(
  *
  **************************************************************************/
 static SCORE_SET *read_and_score(
+  ALPH_T    alph,           // Alphabet
   SCORE_SET *score_set,     // Set of scores.
   FILE*     seq_file,       // Open stream to read from.
   SEQ_T     *sequence,      // Used if seq_file is NULL.
@@ -161,7 +161,7 @@ static SCORE_SET *read_and_score(
   *num_seqs = 0;
 
   while (
-    (seq_file && read_one_fasta_segment(seq_file, max_chars, &sequence)) 
+    (seq_file && read_one_fasta_segment(alph, seq_file, max_chars, &sequence)) 
     || (sequence != NULL)
   ) {
     // Number of motifs x sequence length.
@@ -178,7 +178,7 @@ static SCORE_SET *read_and_score(
     }
 
     // Convert the sequence to alphabet-specific indices. 
-    prepare_sequence(sequence);
+    prepare_sequence(sequence, alph);
 
     /* Allocate the dynamic programming matrix. Rows correspond to
        states in the model, columns to positions in the sequence. */
@@ -258,6 +258,7 @@ static SCORE_SET *read_and_score(
 
       // Store the score, ID, length and comment for later printing. 
       store_sequence(
+        alph,
         motif_scoring, 
         TRUE, // mhmmscan format 
         output_width,
@@ -416,6 +417,7 @@ int main (int argc, char * const argv[]) {
   SCORE_SET *synth_score_set = NULL; // Synthetic sequence scores.
 
   // Local variables. 
+  ALPH_T    alph;        // Alphabet
   double    start_time;  // Time at start of sequence processing. 
   double    end_time;    // Time at end of sequence processing. 
   int       num_seqs;    // Number of sequences processed. 
@@ -712,6 +714,10 @@ int main (int argc, char * const argv[]) {
   // Read the model. 
   read_mhmm(hmm_filename, &the_hmm);
 
+  alph = the_hmm->alph;
+  if (!(alph == DNA_ALPH || alph == PROTEIN_ALPH)) 
+    die("%s alphabet is unsupported.\n", alph_name(alph));
+
   //
   // Check gap switches and set dp_threshold.
   //
@@ -758,15 +764,15 @@ int main (int argc, char * const argv[]) {
   // Prepare the model for recognition.
   //
   if (pam_distance == -1) {
-    pam_distance = (which_alphabet() == PROTEIN_ALPH) 
+    pam_distance = (alph == PROTEIN_ALPH) 
       ? DEFAULT_PROTEIN_PAM : DEFAULT_DNA_PAM;
   }
   if (beta < 0)  {
-    beta = (which_alphabet() == PROTEIN_ALPH)
+    beta = (alph == PROTEIN_ALPH)
       ? DEFAULT_PROTEIN_BETA : DEFAULT_DNA_BETA;
   }
   free_array(the_hmm->background);
-  the_hmm->background = get_background(bg_filename);
+  the_hmm->background = get_background(alph, bg_filename);
   convert_to_from_log_hmm(
     TRUE, // Convert to logs.
     zero_spacer_emit_lo,
@@ -809,6 +815,7 @@ int main (int argc, char * const argv[]) {
   // Read and score the real sequences.
   //
   score_set = read_and_score(
+    alph,
     NULL,      // No score set yet.
     seq_file,
     NULL,      // No sequence.
@@ -881,7 +888,7 @@ int main (int argc, char * const argv[]) {
       }
       seq = gendb(
         synth_seq_file, // output
-        (which_alphabet() == DNA_ALPH) ? 3 : 4,  // type
+        (alph == DNA_ALPH) ? 3 : 4,  // type
         (gc_stratify) ? NULL : bg_filename,  // Markov model or f?
         -1, // use order in bg_file
         f, // 0-order model.
@@ -903,6 +910,7 @@ int main (int argc, char * const argv[]) {
       // Read and score synthetic sequences.
       //
       synth_score_set = read_and_score(
+        alph,
         synth_score_set,
         synth_seq_file,
         seq,
@@ -1065,6 +1073,7 @@ int main (int argc, char * const argv[]) {
       argv, 
       argc,
       "mhmmscan",
+      alph,
       hmm_filename,
       seq_filename,
       TRUE, // Viterbi search.

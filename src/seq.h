@@ -9,6 +9,7 @@
 #ifndef SEQ_H
 #define SEQ_H
 
+#include "alphabet.h"
 #include "array.h"
 #include "utils.h"
 
@@ -105,7 +106,7 @@ void remove_flanking_xs
  * sequence will be represented by the index 2.
  **************************************************************************/
 void prepare_sequence
-  (SEQ_T* sequence);
+  (SEQ_T* sequence, ALPH_T alph);
 
 /***************************************************************************
  * Remove the first N bases of a given sequence.
@@ -145,7 +146,7 @@ void set_sequence_weights
  *  counted.
  ****************************************************************************/
 ARRAY_T* get_sequence_freqs
-  (SEQ_T* seq);
+  (SEQ_T* seq, ALPH_T alph);
 
 /****************************************************************************
  *  Return an array containing the frequencies in the sequences for each
@@ -155,16 +156,15 @@ ARRAY_T* get_sequence_freqs
  *  When seq is provided it returns null, otherwise it converts the accumulated 
  *  result in bgcalc into a background.
  *
- *  Note that the alphabet must be set in alphabet.h as this function relies
- *  on it to know what is a base and what is an ambiguous letter.
- *
  *  Pseudocode example:
+ *    ALPH_T alph = ...
  *    BGCALC_T *bgcalc = NULL;
  *    for each seq:
  *      calculate_background(seq, &bgcalc);
  *    ARRAY_T *bg = calculate_background(NULL, &bgcalc);
  ****************************************************************************/
 ARRAY_T* calculate_background(
+  ALPH_T alph,
   SEQ_T* seq,
   BGCALC_T** bgcalc
 );

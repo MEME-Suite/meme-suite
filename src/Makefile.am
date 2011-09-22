@@ -23,64 +23,67 @@ endif
 
 SUBDIRS = filters libxml2 libxslt libexslt . $(PARALLEL_DIR)
 
-BUILT_SOURCES = dir.h
+BUILT_SOURCES = dir.h projrel.h
 
 dir.h: Makefile
-	echo '#define MEME_DIR "$(prefix)"' >$@; \
-  echo '#define ETC_DIR "$(sysconfdir)" ' >> $@  
+	echo '#define MEME_DIR "$(prefix)"' >$@
+	echo '#define ETC_DIR "$(sysconfdir)" ' >> $@  
 	echo '#define BIN_DIR "$(bindir)" ' >> $@
 
+projrel.h: ../ARCHIVE_REVISION ../ARCHIVE_DATE
+	echo "#define REVISION \"`cat ../ARCHIVE_REVISION`\"" > projrel.h
+	echo "#define ARCHIVE_DATE \"`cat ../ARCHIVE_DATE`\"" >> projrel.h
+
 PROGS = \
-	alphtype \
-	ama \
-        ame \
-	beadstring \
-	ceqlogo \
-        centrimo \
-	clustalw-io \
-	clustalw2fasta \
-	clustalw2phylip \
-	compute-prior-dist \
-	compute-uniform-priors \
-	draw-mhmm \
-	fasta-io \
-	fimo \
-	fitevd \
-	gendb \
-	getsize \
-	glam2 \
-	glam2format \
-	glam2mask \
-	glam2scan \
-	gomo \
-	gomo_highlight \
-	llr \
-	log-hmm \
-	mast \
-	mast2txt \
-	mcast \
-	meme.bin \
-	meme-io \
-	meme-xml-html \
-	meme2images \
-	mhmm \
-	mhmm-io \
-	mhmme \
-	mhmms \
-	mhmmscan \
-	motiph \
-	pmp_bf \
-	readseq \
-	shadow \
-	spamo \
-	tomtom \
-	tree \
-	qvalue \
-	ranksum_test \
-	reconcile-tree-alignment \
-	reduce-alignment \
-	remove-alignment-gaps \
-	xsltproc_lite
+  alphtype \
+  ama \
+  ame \
+  beadstring \
+  ceqlogo \
+  centrimo \
+  clustalw-io \
+  clustalw2fasta \
+  clustalw2phylip \
+  compute-prior-dist \
+  compute-uniform-priors \
+  draw-mhmm \
+  fasta-io \
+  fimo \
+  fitevd \
+  gendb \
+  getsize \
+  glam2 \
+  glam2format \
+  glam2mask \
+  glam2scan \
+  gomo \
+  gomo_highlight \
+  llr \
+  log-hmm \
+  mast \
+  mast2txt \
+  mcast \
+  meme.bin \
+  meme-xml-html \
+  meme2images \
+  mhmm \
+  mhmm-io \
+  mhmme \
+  mhmms \
+  mhmmscan \
+  motiph \
+  pmp_bf \
+  readseq \
+  shadow \
+  spamo \
+  tomtom \
+  tree \
+  qvalue \
+  ranksum_test \
+  reconcile-tree-alignment \
+  reduce-alignment \
+  remove-alignment-gaps \
+  xsltproc_lite
 
 bin_PROGRAMS = $(PROGS)
 noinst_LTLIBRARIES = libcommon.la
@@ -112,6 +115,7 @@ libcommon_la_SOURCES = \
   cisml.c \
   clustalw-io.c \
   dp.c \
+  dreme-sax.c \
   empirical-qvalue.c \
   evomodel.c \
   evomodel_with_loss.c \
@@ -123,18 +127,26 @@ libcommon_la_SOURCES = \
   hash_alph.c \
   hash_table.c \
   heap.c \
+  html-data.c \
   io.c \
   karlin.c \
+  linked-list.c \
   log-hmm.c \
   logodds.c \
   mast-util.c \
   match.c \
   matrix.c \
-  meme-io.c \
+  meme-sax.c \
   metameme.c \
   mhmm.c \
   mhmms.c \
   mhmm-state.c \
+  motif-in.c \
+  motif-in-common.c \
+  motif-in-dreme-xml.c \
+  motif-in-meme-html.c \
+  motif-in-meme-text.c \
+  motif-in-meme-xml.c \
   motif.c \
   motif_regexp.c \
   motifs.c \
@@ -154,14 +166,18 @@ libcommon_la_SOURCES = \
   read-mhmm.c \
   read_sequence.c \
   red-black-tree.c \
+  regex-utils.c \
   regress.c \
   reservoir.c \
+  sax-parser-utils.c \
+  scanned-sequence.c \
   scored-sites.c \
   seq.c \
   seq-reader-from-fasta.c \
   simple-getopt.c \
   spearman-rank-correlation.c \
   spearman-rank-correlation.h \
+  string-builder.c \
   string-list.c \
   string-match.c \
   subst-matrix.c \
@@ -169,7 +185,7 @@ libcommon_la_SOURCES = \
   tree.c \
   utils.c \
   write-mhmm.c \
-	xml-out.c \
+  xml-out.c \
   xml-util.c
 
 alphtype_CFLAGS = $(AM_CFLAGS)
@@ -197,7 +213,7 @@ centrimo_SOURCES = centrimo.c
 
 ceqlogo_CFLAGS = -DCL_MAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 ceqlogo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
-ceqlogo_SOURCES = ceqlogo.c 
+ceqlogo_SOURCES = ceqlogo.c
 
 clustalw_io_CFLAGS = -DMAIN $(AM_CFLAGS)
 clustalw_io_LDADD = libcommon.la
@@ -269,7 +285,7 @@ glam2scan_SOURCES = \
   glam2_alphabet.c \
   glam2_dna_prior.c \
   glam2_fasta.c \
-	glam2_dirichlet.c \
+  glam2_dirichlet.c \
   glam2_heap.c \
   glam2_motif.c \
   glam2_scan.c \
@@ -300,7 +316,6 @@ gomo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 gomo_SOURCES = \
   gomo.c \
   gomo_highlight.c \
-  linked-list.c \
   merger.c \
   ranksum_test.c \
   read_csv.c
@@ -351,7 +366,6 @@ meme_bin_SOURCES = \
   init.c  \
   justlike.c \
   likelihood.c \
-  linked-list.c \
   llr.c \
   logs.c \
   meme.c \
@@ -372,10 +386,6 @@ meme_bin_SOURCES = \
   subseq7.c \
   tcm.c \
   verbosity.c
-
-meme_io_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-meme_io_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
-meme_io_SOURCES = meme-io.c
 
 meme_xml_html_CFLAGS = ${meme_bin_CFLAGS}
 meme_xml_html_LDADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS) $(LIBEXSLT_LIBS) -lm
@@ -404,7 +414,7 @@ mhmms_LDADD = libcommon.la
 mhmms_SOURCES = mhmms.c
 
 mhmmscan_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-mhmmscan_LDADD = libcommon.la libcommon.la 
+mhmmscan_LDADD = libcommon.la
 mhmmscan_SOURCES = mhmmscan.c
 
 motiph_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
@@ -432,12 +442,11 @@ spamo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 spamo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 spamo_SOURCES = \
   cisml-sax.c \
-  linked-list.c \
   spamo.c \
   spamo-cisml.c \
-	spamo-matches.c \
-	spamo-output.c \
-	spamo-scan.c
+  spamo-matches.c \
+  spamo-output.c \
+  spamo-scan.c
 
 tomtom_CFLAGS =  -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 tomtom_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
@@ -449,19 +458,19 @@ tree_SOURCES = tree.c
 
 qvalue_CFLAGS = -DMAIN $(AM_CFLAGS)
 qvalue_LDADD = libcommon.la -lm
-qvalue_SOURCES = qvalue.c 
+qvalue_SOURCES = qvalue.c
 
 ranksum_test_CFLAGS = -DMAIN $(AM_CFLAGS)
 ranksum_test_LDADD = libcommon.la -lm
-ranksum_test_SOURCES = ranksum_test.c 
+ranksum_test_SOURCES = ranksum_test.c
 
 reconcile_tree_alignment_CFLAGS = -DMAIN $(AM_CFLAGS)
 reconcile_tree_alignment_LDADD = libcommon.la -lm
-reconcile_tree_alignment_SOURCES = reconcile-tree-alignment.c 
+reconcile_tree_alignment_SOURCES = reconcile-tree-alignment.c
 
 reduce_alignment_CFLAGS = -DMAIN $(AM_CFLAGS)
 reduce_alignment_LDADD = libcommon.la -lm
-reduce_alignment_SOURCES = reduce-alignment.c 
+reduce_alignment_SOURCES = reduce-alignment.c
 
 remove_alignment_gaps_CFLAGS = -DMAIN $(AM_CFLAGS)
 remove_alignment_gaps_LDADD = libcommon.la -lm
@@ -488,161 +497,170 @@ xsltproc_lite_SOURCES = xsltproc_lite.c
     fi \
   fi
 
-CLEANFILES = dir.h
-DISTCLEANFILES = dir.h
+CLEANFILES = dir.h projrel.h
+DISTCLEANFILES = dir.h projrel.h
 
 #all the header files
 EXTRA_DIST = \
-	aa.h \
-	align.h \
-	alignment.h \
-	alphabet.h \
-	ame.h \
-	ama_scan.h \
-	array.h \
-	array-list.h \
-	background.h \
-	banner.h \
-	beadstring.h \
-	beadstring-xml.h \
-	binary-search.h \
-	buffer.h \
-	build-hmm.h \
-	calculate_p_y.h \
-	ceqlogo.h \
-	cisml-dtd.h \
-	cisml.h \
-	cisml-sax.h \
-	clustalw-io.h \
-	curves.h \
-	diagram.h \
-	dir.h \
-	display_globals.h \
-	display.h \
-	dpalign.h \
-	dp.h \
-	em.h \
-	empirical-qvalue.h \
-	evomodel.h \
-	evomodel_with_loss.h \
-	fasta-io.h \
-	fcodon.h \
-	fitevd.h \
-	gendb.h \
-	general.h \
-	glam2_alignment.h \
-	glam2_alphabet.h \
-	glam2_args.h \
-	glam2_column_sample.h \
-	glam2_convolve.h \
-	glam2_dirichlet.h \
-	glam2_dna_prior.h \
-	glam2_fasta.h \
-	glam2_glam2_aln.h \
-	glam2_glam2.h \
-	glam2_heap.h \
-	glam2_init.h \
-	glam2_motif.h \
-	glam2_output.h \
-	glam2_recode3_20comp.h \
-	glam2_scan_args.h \
-	glam2_scan.h \
-	glam2_scan_init.h \
-	glam2_scan_output.h \
-	glam2_site_sample.h \
-	glam2_util.h \
-	glam2_version.h \
-	gomo_highlight.h \
-	hash_alph.h \
-	hash.h \
-	hash_table.h \
-	hash_table_string.h \
-	hashu.h \
-	heap.h \
-	histogram.h \
-	ic.h \
-	io.h \
-	karlin.h \
-	linked-list.h \
-	llr.h \
-	log-hmm.h \
-	logodds.h \
-	logs.h \
-	macros.h \
-	mast.h \
-	match.h \
-	matrix.h \
-	meme-dtd.h \
-	meme.h \
-	meme-io.h \
-	meme-print-html.h \
-	merger.h \
-	message.h \
-	metameme.h \
-	meta-pssm-distr.h \
-	mhmm-dtd.h \
-	mhmm.h \
-	mhmms.h \
-	mhmm-state.h \
-	motif.h \
-        motif_regexp.h \
-	motifs.h \
-	motiph-scoring.h \
-	mp.h \
-	mtype.h \
-	nrutil.h \
-	object-list.h \
-	order.h \
-	params.h \
-	partition.h \
-	prior.h \
-	projrel.h \
+  aa.h \
+  align.h \
+  alignment.h \
+  alphabet.h \
+  ame.h \
+  ama_scan.h \
+  array.h \
+  array-list.h \
+  background.h \
+  banner.h \
+  beadstring.h \
+  beadstring-xml.h \
+  binary-search.h \
+  buffer.h \
+  build-hmm.h \
+  calculate_p_y.h \
+  ceqlogo.h \
+  cisml-dtd.h \
+  cisml.h \
+  cisml-sax.h \
+  clustalw-io.h \
+  curves.h \
+  diagram.h \
+  dir.h \
+  display_globals.h \
+  display.h \
+  dpalign.h \
+  dp.h \
+  dreme-sax.h \
+  em.h \
+  empirical-qvalue.h \
+  evomodel.h \
+  evomodel_with_loss.h \
+  fasta-io.h \
+  fcodon.h \
+  fitevd.h \
+  gendb.h \
+  general.h \
+  glam2_alignment.h \
+  glam2_alphabet.h \
+  glam2_args.h \
+  glam2_column_sample.h \
+  glam2_convolve.h \
+  glam2_dirichlet.h \
+  glam2_dna_prior.h \
+  glam2_fasta.h \
+  glam2_glam2_aln.h \
+  glam2_glam2.h \
+  glam2_heap.h \
+  glam2_init.h \
+  glam2_motif.h \
+  glam2_output.h \
+  glam2_recode3_20comp.h \
+  glam2_scan_args.h \
+  glam2_scan.h \
+  glam2_scan_init.h \
+  glam2_scan_output.h \
+  glam2_site_sample.h \
+  glam2_util.h \
+  glam2_version.h \
+  gomo_highlight.h \
+  hash_alph.h \
+  hash.h \
+  hash_table.h \
+  hash_table_string.h \
+  hashu.h \
+  heap.h \
+  histogram.h \
+  html-data.h \
+  ic.h \
+  io.h \
+  karlin.h \
+  linked-list.h \
+  llr.h \
+  log-hmm.h \
+  logodds.h \
+  logs.h \
+  macros.h \
+  mast.h \
+  match.h \
+  matrix.h \
+  meme-dtd.h \
+  meme.h \
+  meme-print-html.h \
+  meme-sax.h \
+  merger.h \
+  message.h \
+  metameme.h \
+  meta-pssm-distr.h \
+  mhmm-dtd.h \
+  mhmm.h \
+  mhmms.h \
+  mhmm-state.h \
+  motif.h \
+  motif-in.h \
+  motif-in-common.h \
+  motif-in-dreme-xml.h \
+  motif-in-flags.h \
+  motif-in-meme-html.h \
+  motif-in-meme-text.h \
+  motif-in-meme-xml.h \
+  motif-spec.h \
+  motif_regexp.h \
+  motifs.h \
+  motiph-scoring.h \
+  mp.h \
+  mtype.h \
+  nrutil.h \
+  object-list.h \
+  order.h \
+  params.h \
+  partition.h \
+  prior.h \
   prior-dist.h \
   data-block.h \
   data-block-reader.h \
   prior-reader-from-psp.h \
-	psp.h \
-	pssm-distr.h \
-	pssm.h \
-	qvalue.h \
-	ranksum_test.h \
+  psp.h \
+  pssm-distr.h \
+  pssm.h \
+  qvalue.h \
+  ranksum_test.h \
   reservoir.h \
-	rdb-matrix.h \
-	read_csv.h \
-	read-mhmm.h \
-	read_seq_file.h \
-	read_sequence.h \
-	red-black-tree.h \
-	regress.h \
-	scored-sites.h \
-	seed_diffs.h \
-	seed.h \
-	seq.h \
+  rdb-matrix.h \
+  read_csv.h \
+  read-mhmm.h \
+  read_seq_file.h \
+  read_sequence.h \
+  red-black-tree.h \
+  regex-utils.h \
+  regress.h \
+  sax-parser-utils.h \
+  scanned-sequence.h \
+  scored-sites.h \
+  seed_diffs.h \
+  seed.h \
+  seq.h \
   seq-reader-from-fasta.h \
-	shuffle_int.h \
-	simple-getopt.h \
-	spamo-cisml.h \
-	spamo-matches.h \
-	spamo-output.h \
-	spamo-scan.h \
-	split.h \
-	sp_matrix.h \
-	star.h \
-	string-list.h \
-	string-match.h \
-	strlcpy.h \
-	subst-matrix.h \
-	substmatrix-table.h \
-	tomtom.h \
-	tree.h \
-	ureadseq.h \
-	user.h \
-	utest.h \
-	utils.h \
-	write-mhmm.h \
-	xml-out.h \
-	xml-util.h
-
-dist-hook:
-	echo "#define REVISION \"`svnversion`\"" > projrel.h
-	echo "#define ARCHIVE_DATE \"`date`\"" >> projrel.h
+  shuffle_int.h \
+  simple-getopt.h \
+  spamo-cisml.h \
+  spamo-matches.h \
+  spamo-output.h \
+  spamo-scan.h \
+  split.h \
+  sp_matrix.h \
+  star.h \
+  string-builder.h \
+  string-list.h \
+  string-match.h \
+  strlcpy.h \
+  subst-matrix.h \
+  substmatrix-table.h \
+  tomtom.h \
+  tree.h \
+  ureadseq.h \
+  user.h \
+  utest.h \
+  utils.h \
+  write-mhmm.h \
+  xml-out.h \
+  xml-util.h

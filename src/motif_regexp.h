@@ -8,15 +8,12 @@
 #ifndef MOTIF_REGEXP_H_
 #define MOTIF_REGEXP_H_
 
-#include "matrix.h"
 #include "motif.h"
-#include "utils.h"
-#include "alphabet.h"
+#include "array-list.h"
 
-void read_regexp_file(
-   char*      filename,          // Name of MEME file  IN
-   int*       num_motifs,             // Number of motifs retrieved  OUT
-   MOTIF_T*   motifs                 // The retrieved motifs - NOT ALLOCATED!
-);
+ARRAYLST_T* read_regexp_file(
+   char *filename, // IN Name of file containing regular expressions
+   ARRAYLST_T *motifs // IN/OUT The retrieved motifs, allocated and returned if NULL
+); 
 
 #endif /* MOTIF_REGEXP_H_ */

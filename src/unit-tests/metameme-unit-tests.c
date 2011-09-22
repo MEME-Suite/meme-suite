@@ -8,7 +8,7 @@
 #include "check-empirical-qvalue.h"
 #include "check-evomodels.h"
 #include "check-fasta-io.h"
-#include "check-meme-io.h"
+#include "check-motif-in.h"
 #include "check-motiph-scoring.h"
 #include "check-psp-prior-block-reader.h"
 #include "check-fasta-block-reader.h"

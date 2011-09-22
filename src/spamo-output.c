@@ -11,7 +11,7 @@
 
 
 #define SPAMO_EPS_TEMPLATE_FILE "spamo_template.eps"
-#define GHOSTSCRIPT_FLAGS " -q -dSAFER -dBATCH -dNOPAUSE -dDOINTERPOLATE -sDEVICE=png16m -dTextAlphaBits=4 -dGraphicsAlphaBits=4 -dEPSCrop -sOutputFile="
+#define GHOSTSCRIPT_FLAGS " -q -dSAFER -dBATCH -dNOPAUSE -dDOINTERPOLATE -sDEVICE=pngalpha -dBackgroundColor=16#FFFFFF -dTextAlphaBits=4 -dGraphicsAlphaBits=4 -dEPSCrop -sOutputFile="
 
 const char* xml_indicator = "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n";
 

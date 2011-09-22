@@ -83,7 +83,7 @@ sub display_form {
   my $inline_count = 0;
 
   if ($inline_motifs) {
-    my ($found, $alpha, $matricies, $columns) = $utils->check_meme_motifs('meme-io', $inline_motifs);
+    my ($found, $alpha, $matricies, $columns) = $utils->check_meme_motifs($inline_motifs);
     $inline_count = $matricies;
   }
 
@@ -207,7 +207,7 @@ sub check_params {
     $query_motif = do { local $/;  <$file> };
     close($file);
     # parse the motif
-    my ($found, $alpha, $matricies, $columns) = $utils->check_meme_motifs('meme-io', $query_motif);
+    my ($found, $alpha, $matricies, $columns) = $utils->check_meme_motifs($query_motif);
     $v_msg->param(count => $matricies, columns => $columns);
     # check the motif
     $utils->whine("Tomtom could not find motifs in query file.") unless $found;
@@ -245,7 +245,7 @@ sub check_params {
     # motif is from an inline variable
     $query_motif = $q->param('inline_motifs');
     # parse the motif
-    my ($found, $alpha, $matricies, $columns) = $utils->check_meme_motifs('meme-io', $query_motif);
+    my ($found, $alpha, $matricies, $columns) = $utils->check_meme_motifs($query_motif);
     $v_msg->param(count => $matricies, columns => $columns);
     # check the motif
     $utils->whine("Tomtom could not find motifs in inline motifs.") unless $found;

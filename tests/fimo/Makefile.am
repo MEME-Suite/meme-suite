@@ -15,11 +15,16 @@ CLEANFILES =
 
 # These files should be included with the distribution.
 DATAFILES = \
-  fimo.txt \
   fimo-motif23.txt \
+  fimo-motif23.xml \
+  fimo-priors-genomic.txt \
   fimo-priors.txt \
+  fimo.txt \
+  fimo.xml \
   GCN4.meme \
   GCN4_YPD.fasta \
+  GCN4_YPD-genomic.fasta \
+  GCN4_YPD-genomic.psp \
   GCN4_YPD.psp \
   MCM1.meme.html \
   prior.dist.txt \

@@ -29,7 +29,8 @@ void rbtree_check(RBTREE_T *tree);
  * takes a key comparator and optional key/value copy/free functions
  */
 RBTREE_T *rbtree_create(
-    int (*key_compare) (void*, void*),  // key comparison function, works just like the comparison function to qsort 
+    int (*key_compare) (const void*, const void*),  // key comparison function, 
+                            //works just like the comparison function to qsort 
     void* (*key_copy)(void*),           // OPTIONAL key copying function, or NULL 
     void (*key_free) (void*),           // OPTIONAL key freeing function, or NULL
     void* (*value_copy) (void*),        // OPTIONAL value copying function or NULL
@@ -43,6 +44,14 @@ RBTREE_T *rbtree_create(
  * them on the keys and values.
  */
 void rbtree_destroy(RBTREE_T *tree);
+
+/*
+ * rbtree_clear
+ * removes all nodes from a red-black tree.
+ * If any key or value free functions have been set then it will run 
+ * them on the keys and values.
+ */
+void rbtree_clear(RBTREE_T *tree);
 
 /*
  * rbtree_alter_key_copy
@@ -91,6 +100,12 @@ int rbtree_size(RBTREE_T *tree);
 RBNODE_T* rbtree_lookup(RBTREE_T *tree, void *key, BOOLEAN_T create, BOOLEAN_T *created);
 
 /*
+ * rbtree_find
+ * find and return a node in the tree but return NULL if it does not exist.
+ */
+RBNODE_T* rbtree_find(RBTREE_T *tree, const void *key);
+
+/*
  * rbtree_get
  * Gets the value for a key. If the key doesn't exist then NULL is returned.
  */
@@ -114,10 +129,18 @@ void rbtree_set(RBTREE_T *tree, RBNODE_T *node, void *value);
 /*
  * rbtree_put
  * Puts a key, value combination into the tree. If the key already exists the value is set to
- * the passed value as described in rbtree_set. Returns the node in the tree that represents
- * the key, value combination.
+ * the passed value as described in rbtree_set. If the key already exists, no key-copy function
+ * is set and a key-free is set then the key will be freed using the key-free function.  
+ * Returns the node in the tree that represents the key, value combination.
  */
 RBNODE_T* rbtree_put(RBTREE_T *tree, void *key, void *value);
+
+/*
+ * rbtree_make
+ * Makes a new entry in the tree.
+ * Returns true on succes, false otherwise.
+ */
+BOOLEAN_T rbtree_make(RBTREE_T *tree, void *key, void *value);
 
 /*
  * rbtree_delete
@@ -179,7 +202,14 @@ void *rbtree_value(RBNODE_T *node);
  * Utility function for using the red-black tree with normal strings.
  * Returns the result of comparing two strings using the strcmp function.
  */
-int rbtree_strcmp(void *p1, void *p2);
+int rbtree_strcmp(const void *p1, const void *p2);
+
+/*
+ * rbtree_strcasecmp
+ * Utility function for using the red-black tree with normal strings.
+ * Returns the result of comparing two strings using the strcasecmp function.
+ */
+int rbtree_strcasecmp(const void *p1, const void *p2);
 
 /*
  * rbtree_strcpy
@@ -194,7 +224,7 @@ void* rbtree_strcpy(void *p);
  * Utility function for using the red-black tree with pointers to integers.
  * Returns -1, 0 or 1 respectively if ints p1 < p2, p1 == p2 or p1 > p2.
  */
-int rbtree_intcmp(void *p1, void *p2);
+int rbtree_intcmp(const void *p1, const void *p2);
 
 /*
  * rbtree_intcpy
@@ -204,6 +234,13 @@ int rbtree_intcmp(void *p1, void *p2);
  */
 void* rbtree_intcpy(void *p);
 
+/*
+ * rbtree_dblcpy
+ * Utility function for using the red-black tree with pointers to doubles.
+ * Note that the free function can be used as the counterpart.
+ * Returns a malloc'ed copy of the passed double.
+ */
+void* rbtree_dblcpy(void *p);
 
 #endif
 

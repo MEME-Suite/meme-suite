@@ -13,6 +13,7 @@
 #include "user.h"
 #include "hash_alph.h"
 #include "motif.h"
+#include "array-list.h"
 
 /*
   LOGODDS matrices
@@ -89,9 +90,9 @@ typedef struct lo {
 
 extern int convert_2_log_odds(
   BOOLEAN translate_dna,// DNA sequences and protein motifs
-  MOTIF_T *meme_io_motifs, // motifs loaded by meme io
+  ARRAYLST_T *meme_io_motifs, // motifs loaded by meme io
   int meme_io_num_motifs, // number of motifs loaded by meme io
-  char *alphabet,	// alphabet of log-odds matrices
+  const char *alphabet,	// alphabet of log-odds matrices
   char *blast_alphabet,	// corresponding BLAST alphabet
   int *p[MAXASCII],	// alphabet permutation/substitution matrix
   int range, 		// scale entries in logodds matrices to [0..range]

@@ -12,21 +12,22 @@
 #define AMA_SCAN_H_
 
 #include <assert.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
 #include <float.h>
 #include <math.h>
-#include "meme-io.h"
-#include "string-list.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "matrix.h" // avoid problems with including array.h
+
+#include "alphabet.h"
+#include "array.h"
+#include "cisml.h"
 #include "macros.h"
 #include "motif.h"
-#include "matrix.h"
-#include "array.h"
 #include "pssm.h"
 #include "seq.h"
-#include "alphabet.h"
-#include "cisml.h"
+#include "string-list.h"
 
 extern char* motif_name; // Use this motif name in the output.
 
@@ -43,6 +44,7 @@ extern VERBOSE_T verbosity;
   ama_sequence_scan(
  **********************************************************************/
 void ama_sequence_scan(
+  ALPH_T alph,                  // alphabet (IN)
   SEQ_T* sequence,              // the sequence to scan (IN)  
   double *logcumback,           // cumulative bkg probability of sequence (IN)
   PSSM_PAIR_T* pssm_pair,       // the pos/neg pssms (IN)  

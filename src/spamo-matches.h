@@ -96,7 +96,7 @@ struct GROUPED_MOTIF {
  * First compares based on the motif database and second compares
  * based on the name of the motif.
  **************************************************************************/
-int secondary_key_compare(void *p1, void *p2);
+int secondary_key_compare(const void *p1, const void *p2);
 
 /**************************************************************************
  * Copies a key of a secondary motif

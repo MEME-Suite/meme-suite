@@ -18,8 +18,8 @@ START_TEST(test_seq_reader) {
   char *filename = "../../tests/common/crp0.fasta";
   int status = 0;
   BOOLEAN_T result = FALSE;
-  set_alphabet(2, "ACGT");
-  DATA_BLOCK_READER_T *reader = new_seq_reader_from_fasta(filename);
+  ALPH_T alph = DNA_ALPH;
+  DATA_BLOCK_READER_T *reader = new_seq_reader_from_fasta(alph, filename);
   DATA_BLOCK_T *data_block = new_sequence_block(5);
   char *seq_name = NULL;
   fail_if((result = go_to_next_sequence_in_data_block_reader(reader)) != TRUE);

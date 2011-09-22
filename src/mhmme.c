@@ -79,7 +79,7 @@ static void emit_sequence
      * different runs with the same random seed but with and without
      * print_motifs turned on would not yield the same results.
      */
-    char this_char = get_alph_char(choose(current_state->emit));
+    char this_char = alph_char(the_hmm->alph, choose(current_state->emit));
 
     // Emit the motif index, rather than the characters.
     if (print_motifs) {
