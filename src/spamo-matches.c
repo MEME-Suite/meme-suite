@@ -366,7 +366,19 @@ int compare_sigs(const void *p1, const void *p2) {
   if (s1->pvalue < s2->pvalue) {
     return -1;
   } else if (s1->pvalue == s2->pvalue) {
-    return 0;
+    if (s1->quad < s2->quad) {
+      return -1;
+    } else if (s1->quad == s2->quad) {
+      if (s1->bin < s2->bin) {
+        return -1;
+      } else if (s1->bin == s2->bin) {
+        return 0; // shouldn't happen as they should be unique
+      } else {
+        return 1;
+      }
+    } else {
+      return 1;
+    }
   } else {
     return 1;
   }

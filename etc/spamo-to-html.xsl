@@ -724,6 +724,8 @@ consensus.
         </thead>
         <tbody>
           <xsl:for-each select="$spacing_set">
+            <xsl:sort select="@bin" data-type="number" order="ascending"/>
+            <xsl:sort select="@pvalue" data-type="number" order="ascending"/>
             <xsl:call-template name="secondary-motif-spacing"/>
           </xsl:for-each>
         </tbody>
