@@ -42,6 +42,9 @@ _log10 = log(10)
 _gs_args = ['@WHICHGHOSTSCRIPT@', '-q', '-r100', '-dSAFER', '-dBATCH', '-dNOPAUSE', 
         '-dDOINTERPOLATE', '-sDEVICE=pngalpha', '-dBackgroundColor=16#FFFFFF', 
         '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4', '-dEPSCrop']
+_gs_safe_args = ['@WHICHGHOSTSCRIPT@', '-q', '-r100', '-dSAFER', '-dBATCH', 
+        '-dNOPAUSE', '-dDOINTERPOLATE', '-sDEVICE=png16m',
+        '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4', '-dEPSCrop']
 
 # Template for EPS motif logo
 _template_file = os.path.join('@APPCONFIGDIR@', 'template.eps')
@@ -171,7 +174,7 @@ class PNGLogoWriter(LogoWriter):
         rc_str = ("nc", "rc")[rc == True]
         png_file = os.path.join(self.outdir, 'm{0:02d}{1:s}_{2:s}.png'.format(
                         num, rc_str, re))
-        args = _gs_args[:];
+        args = gs_args();
         args.append('-sOutputFile=' + png_file)
         args.append('-')
         gs = subprocess.Popen(args, stdin=subprocess.PIPE)
@@ -193,13 +196,44 @@ class BothLogoWriter(LogoWriter):
                         num, rc_str, re))
         with open(eps_file, 'w') as eps_fh:
             pwm.writeEPS("DREME", _template_file, eps_fh)
-            args = _gs_args[:];
+        args = gs_args();
         args.append('-sOutputFile=' + png_file)
         args.append(eps_file)
         gs = subprocess.Popen(args)
         if (gs.wait() != 0):
             print >> sys.stderr, ("Failed to create PNG file. "
                     "Have you got ghostscript installed?")
+
+# gets the version of the ghostscript version
+_gs_version = 0
+def gs_version():
+    global _gs_version
+    if _gs_version != 0:
+        return _gs_version;
+    gs_path = '@WHICHGHOSTSCRIPT@'
+    if not os.path.exists(gs_path) or not os.access(gs_path, os.X_OK):
+        _gs_version = -1
+    else:
+        args = [gs_path, '--version']
+        gs = subprocess.Popen(args, stdout=subprocess.PIPE)
+        line = gs.stdout.readline()
+        gs.stdout.close()
+        gs.wait()
+        _gs_version = float(line)
+    return _gs_version
+
+# gets arguments which should work with the installed version of ghostscript
+def gs_args():
+    ver = gs_version()
+    if ver > 0:
+        if ver > 9:
+            return _gs_args[:]
+        else:
+            return _gs_safe_args[:]
+    else:
+        return None
+        
+
 
 # get array of int zeros (numpy is not standard)
 def int_zeros(size):
@@ -1744,6 +1778,10 @@ def main():
     # get background frequencies of *negative* sequences for use in MAST output
     global neg_freqs
     neg_freqs = get_probs(neg_seqs, _dna_alphabet)
+
+    if (png_out and gs_version() <= 0):
+        print >> sys.stderr, ("Ghostscript not avaliable. PNG output disabled.")
+        png_out = False
 
     if (png_out and eps_out):
         logo_out = BothLogoWriter(outdir)

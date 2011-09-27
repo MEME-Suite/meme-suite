@@ -56,7 +56,15 @@
 /* Path to the template file */
 #define TEMPLATE_EPS ETC_DIR"/template.eps"
 /* Flags to pass to Ghostscript */
-#define GHOSTSCRIPT_FLAGS " -q -dSAFER -dBATCH -dNOPAUSE -dDOINTERPOLATE -sDEVICE=pngalpha -dBackgroundColor=16#FFFFFF -dTextAlphaBits=4 -dGraphicsAlphaBits=4 -dEPSCrop -sOutputFile="
+#define GHOSTSCRIPT_FLAGS " -q -r100 -dSAFER -dBATCH -dNOPAUSE " \
+  "-dDOINTERPOLATE -sDEVICE=pngalpha -dBackgroundColor=16#FFFFFF " \
+  "-dTextAlphaBits=4 -dGraphicsAlphaBits=4 -dEPSCrop -sOutputFile="
+
+/* Flags to pass to an old version of Ghostscript */
+#define SAFE_GHOSTSCRIPT_FLAGS " -q -r100 -dSAFER -dBATCH -dNOPAUSE " \
+  "-dDOINTERPOLATE -sDEVICE=png16m " \
+  "-dTextAlphaBits=4 -dGraphicsAlphaBits=4 -dEPSCrop -sOutputFile="
+
 /* -------------------------- Local Prototypes ------------------------- */
 
 static void CL_usage();
@@ -82,6 +90,17 @@ static void CL_error(char* format, ...);
 */
 
 /*.......................................................................*/
+
+static float CL_ghostscript_version();
+/*
+  Description   : Determines and then caches the version of the
+                  ghostscript executable.
+  Parameter     :
+
+  Example       :
+    float gs_version;
+    gs_version = CL_ghostscript_version();
+*/
 
 
 /* ------------------------- Global Functions -------------------------- */
@@ -185,22 +204,22 @@ void CL_create2(
   LP_free(params);
 
   // Create PNG format of LOGO if possible and requested
-  if (GHOSTSCRIPT_PATH != NULL && make_png) {
-    struct stat file_status;
-    int result = stat(GHOSTSCRIPT_PATH, &file_status);
-    if (result == 0 
-        && S_ISREG (file_status.st_mode) 
-        && access(GHOSTSCRIPT_PATH, X_OK) == 0) {
+  if (make_png) {
+    float gsversion = CL_ghostscript_version();
+    if (gsversion > 0) {
+      char *flags;
       STR_T *cmd;
       int ret;
+      flags = (gsversion >= 9 ? GHOSTSCRIPT_FLAGS : SAFE_GHOSTSCRIPT_FLAGS);
       cmd = str_create(0);
-      str_appendf(cmd, "%s%s%s.png %s.eps", GHOSTSCRIPT_PATH, GHOSTSCRIPT_FLAGS,
+      str_appendf(cmd, "%s%s%s.png %s.eps", GHOSTSCRIPT_PATH, flags,
           path, path);
 
       ret = system(str_internal(cmd));
 
       if (!(WIFEXITED(ret) && WEXITSTATUS(ret) == 0)) {
-        fprintf(stderr, "Warning: conversion to png format failed. Please check that Ghostscript is installed.\n");
+        fprintf(stderr, "Warning: conversion to png format using Ghostscript "
+            "failed.\n");
       }
       str_destroy(cmd, FALSE);
     }
@@ -348,6 +367,38 @@ static void CL_error(char* format, ...) {
   exit(-1);
 }
 
+/*.......................................................................*/
+
+static float CL_ghostscript_version() {
+  static float version = 0;
+  if (version != 0.0f) return version;
+  struct stat file_status;
+  int result;
+  STR_T *cmd;
+  FILE *pipe;
+  if (GHOSTSCRIPT_PATH == NULL) {
+    fputs("No path to ghostscript given.\n", stderr); 
+    version = -1;
+  } else if (stat(GHOSTSCRIPT_PATH, &file_status) != 0 
+      || !(S_ISREG (file_status.st_mode))
+      || access(GHOSTSCRIPT_PATH, X_OK) != 0) {
+    fprintf(stderr, "The given ghostscript \"%s\" is not an executable file.\n",
+        GHOSTSCRIPT_PATH);
+    version = -1;
+  } else {
+    cmd = str_create(0);
+    str_appendf(cmd, "%s --version", GHOSTSCRIPT_PATH);
+    pipe = popen(str_internal(cmd), "r");
+    str_destroy(cmd, FALSE);
+    if (fscanf(pipe, "%f", &version) != 1) {
+      fputs("Ghostscript did not return a number when the version was "
+          "queried.\n", stderr);
+      version = -1;
+    }
+    pclose(pipe);
+  }
+  return version;
+}
 
 /*.......................................................................*/
 // TLB: Combine all modules used by ceqlogo in this area.
