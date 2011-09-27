@@ -60,10 +60,8 @@
   "-dDOINTERPOLATE -sDEVICE=pngalpha -dBackgroundColor=16#FFFFFF " \
   "-dTextAlphaBits=4 -dGraphicsAlphaBits=4 -dEPSCrop -sOutputFile="
 
-/* Flags to pass to an old version of Ghostscript */
-#define SAFE_GHOSTSCRIPT_FLAGS " -q -r100 -dSAFER -dBATCH -dNOPAUSE " \
-  "-dDOINTERPOLATE -sDEVICE=png16m " \
-  "-dTextAlphaBits=4 -dGraphicsAlphaBits=4 -dEPSCrop -sOutputFile="
+/* Flags to pass to convert when a modern version of Ghostscript is unavaliable */
+#define CONVERT_FLAGS ""
 
 /* -------------------------- Local Prototypes ------------------------- */
 
@@ -205,14 +203,11 @@ void CL_create2(
 
   // Create PNG format of LOGO if possible and requested
   if (make_png) {
-    float gsversion = CL_ghostscript_version();
-    if (gsversion > 0) {
-      char *flags;
-      STR_T *cmd;
-      int ret;
-      flags = (gsversion >= 9 ? GHOSTSCRIPT_FLAGS : SAFE_GHOSTSCRIPT_FLAGS);
-      cmd = str_create(0);
-      str_appendf(cmd, "%s%s%s.png %s.eps", GHOSTSCRIPT_PATH, flags,
+    STR_T *cmd;
+    int ret;
+    cmd = str_create(0);
+    if (CL_ghostscript_version() > 9) {
+      str_appendf(cmd, "%s%s%s.png %s.eps", GHOSTSCRIPT_PATH, GHOSTSCRIPT_FLAGS,
           path, path);
 
       ret = system(str_internal(cmd));
@@ -221,8 +216,21 @@ void CL_create2(
         fprintf(stderr, "Warning: conversion to png format using Ghostscript "
             "failed.\n");
       }
-      str_destroy(cmd, FALSE);
+    } else if (CONVERT_PATH != NULL) {
+      str_appendf(cmd, "%s%s %s.eps %s.png", CONVERT_PATH, CONVERT_FLAGS,
+          path, path);
+
+      ret = system(str_internal(cmd));
+
+      if (!(WIFEXITED(ret) && WEXITSTATUS(ret) == 0)) {
+        fprintf(stderr, "Warning: conversion to png format using Image "
+            "Magick's convert failed.\n");
+      }
+    } else {
+      fprintf(stderr, "Warning: Can not convert EPS file to PNG as no install "
+          "of Image Magick or Ghostscript is avaliable.\n");
     }
+    str_destroy(cmd, FALSE);
   }
 
   // Delete the EPS logo if requested

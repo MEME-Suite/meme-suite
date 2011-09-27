@@ -21,6 +21,7 @@ SEDSPEC = \
 	-e 's%@WEB_DIR@%$(WEBDIR)%' \
 	-e 's%@TMP_DIR@%$(MEME_TEMP)%' \
 	-e 's%@WHICHPERL@%$(PERL)%' \
+	-e 's%@WHICHCONVERT@%$(CONVERT)%' \
 	-e 's%@WHICHGHOSTSCRIPT@%$(GHOSTSCRIPT)%' \
 	-e 's%@PERLMODDIR@%$(perlmoddir)%' \
 	-e 's%@PERLLIBDIR@%$(libdir)/perl%' \

@@ -39,12 +39,11 @@ _pv_format = "%3.1fe%+04.0f"
 _log10 = log(10)
 
 # Arguments to ghostscript minus the -sOutputFile=<png file> <eps file>
-_gs_args = ['@WHICHGHOSTSCRIPT@', '-q', '-r100', '-dSAFER', '-dBATCH', '-dNOPAUSE', 
-        '-dDOINTERPOLATE', '-sDEVICE=pngalpha', '-dBackgroundColor=16#FFFFFF', 
-        '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4', '-dEPSCrop']
-_gs_safe_args = ['@WHICHGHOSTSCRIPT@', '-q', '-r100', '-dSAFER', '-dBATCH', 
-        '-dNOPAUSE', '-dDOINTERPOLATE', '-sDEVICE=png16m',
-        '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4', '-dEPSCrop']
+_gs_args = ['@WHICHGHOSTSCRIPT@', '-q', '-r100', '-dSAFER', '-dBATCH', 
+        '-dNOPAUSE', '-dDOINTERPOLATE', '-sDEVICE=pngalpha', 
+        '-dBackgroundColor=16#FFFFFF', '-dTextAlphaBits=4', 
+        '-dGraphicsAlphaBits=4', '-dEPSCrop']
+_convert_args = ['@WHICHCONVERT@']
 
 # Template for EPS motif logo
 _template_file = os.path.join('@APPCONFIGDIR@', 'template.eps')
@@ -172,17 +171,26 @@ class PNGLogoWriter(LogoWriter):
 
     def output_logo(self, pwm, num, re, rc):
         rc_str = ("nc", "rc")[rc == True]
+        eps_file = os.path.join(self.outdir, 'm{0:02d}{1:s}_{2:s}.eps'.format(
+                        num, rc_str, re))
         png_file = os.path.join(self.outdir, 'm{0:02d}{1:s}_{2:s}.png'.format(
                         num, rc_str, re))
-        args = gs_args();
-        args.append('-sOutputFile=' + png_file)
-        args.append('-')
-        gs = subprocess.Popen(args, stdin=subprocess.PIPE)
-        pwm.writeEPS("DREME", _template_file, gs.stdin)
-        gs.stdin.close()
-        if (gs.wait() != 0):
+        with open(eps_file, 'w') as eps_fh:
+            pwm.writeEPS("DREME", _template_file, eps_fh)
+        args = []
+        if gs_version() > 9:
+            args = _gs_args[:]
+            args.append('-sOutputFile=' + png_file)
+            args.append(eps_file)
+        else:
+            args = _convert_args[:]
+            args.append(eps_file)
+            args.append(png_file)
+        png_maker = subprocess.Popen(args)
+        if (png_maker.wait() != 0):
             print >> sys.stderr, ("Failed to create PNG file. "
                     "Have you got ghostscript installed?")
+        os.remove(eps_file)
 
 
 class BothLogoWriter(LogoWriter):
@@ -196,11 +204,17 @@ class BothLogoWriter(LogoWriter):
                         num, rc_str, re))
         with open(eps_file, 'w') as eps_fh:
             pwm.writeEPS("DREME", _template_file, eps_fh)
-        args = gs_args();
-        args.append('-sOutputFile=' + png_file)
-        args.append(eps_file)
-        gs = subprocess.Popen(args)
-        if (gs.wait() != 0):
+        args = []
+        if gs_version() > 9:
+            args = _gs_args[:]
+            args.append('-sOutputFile=' + png_file)
+            args.append(eps_file)
+        else:
+            args = _convert_args[:]
+            args.append(eps_file)
+            args.append(png_file)
+        png_maker = subprocess.Popen(args)
+        if (png_maker.wait() != 0):
             print >> sys.stderr, ("Failed to create PNG file. "
                     "Have you got ghostscript installed?")
 
@@ -221,19 +235,6 @@ def gs_version():
         gs.wait()
         _gs_version = float(line)
     return _gs_version
-
-# gets arguments which should work with the installed version of ghostscript
-def gs_args():
-    ver = gs_version()
-    if ver > 0:
-        if ver > 9:
-            return _gs_args[:]
-        else:
-            return _gs_safe_args[:]
-    else:
-        return None
-        
-
 
 # get array of int zeros (numpy is not standard)
 def int_zeros(size):
