@@ -1323,9 +1323,9 @@
       </p>
       <p>If you use MAST in your research, please cite the following paper:<br />
         <span class="citation">
-          Timothy L. Bailey and Michael Gribskov,<br />
-          &quot;Combining evidence using p-values: application to sequence homology searches&quot;,<br />
-          <i>Bioinformatics</i>, 14(1):48-54, 1998.
+          Timothy L. Bailey and Michael Gribskov,
+          &quot;Combining evidence using p-values: application to sequence homology searches&quot;,
+          <i>Bioinformatics</i>, <b>14</b>(1):48-54, 1998.
         </span>
       </p>
     </div>
@@ -1797,9 +1797,9 @@
         <a name="reference"/>
         <h5>Reference</h5>
         <span class="citation">
-          Timothy L. Bailey and Michael Gribskov,<br />
-          &quot;Combining evidence using p-values: application to sequence homology searches&quot;,<br />
-          <i>Bioinformatics</i>, 14(1):48-54, 1998.
+          Timothy L. Bailey and Michael Gribskov,
+          &quot;Combining evidence using p-values: application to sequence homology searches&quot;,
+          <i>Bioinformatics</i>, <b>14</b>(1):48-54, 1998.
         </span>
       </div>
       <div class="subsection">

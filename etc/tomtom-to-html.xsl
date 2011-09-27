@@ -334,9 +334,9 @@
       </p>
       <p>If you use TOMTOM in your research, please cite the following paper:<br />
         <span class="citation">
-          Shobhit Gupta, JA Stamatoyannopolous, Timothy Bailey and William Stafford Noble,<br />
-          &quot;Quantifying similarity between motifs&quot;,<br />
-          <i>Genome Biology</i>, 8(2):R24, 2007.
+          Shobhit Gupta, JA Stamatoyannopolous, Timothy Bailey and William Stafford Noble,
+          &quot;Quantifying similarity between motifs&quot;,
+          <i>Genome Biology</i>, <b>8</b>(2):R24, 2007.
         </span>
       </p>
     </div>
@@ -668,9 +668,9 @@
         <a name="reference"/>
         <h5>Reference</h5>
         <span class="citation">
-          Shobhit Gupta, JA Stamatoyannopolous, Timothy Bailey and William Stafford Noble,<br />
-          &quot;Quantifying similarity between motifs&quot;,<br />
-          <i>Genome Biology</i>, 8(2):R24, 2007.
+          Shobhit Gupta, JA Stamatoyannopolous, Timothy Bailey and William Stafford Noble,
+          &quot;Quantifying similarity between motifs&quot;,
+          <i>Genome Biology</i>, <b>8</b>(2):R24, 2007.
         </span>
       </div>
       <div class="subsection">

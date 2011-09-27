@@ -83,9 +83,9 @@
       <a href="http://meme.nbcr.net">http://meme.nbcr.net</a>
     </p>
     <p>If you use FIMO in your research, please cite the following paper:<br />
-      Charles E. Grant, Timothy L. Bailey, and William Stafford Noble,<br />
-      &quot;FIMO: Scanning for occurrences of a given motif&quot;,<br />
-      <i>Bioinformatics</i> 27(7):1017&#45;1018, 2011.
+      Charles E. Grant, Timothy L. Bailey, and William Stafford Noble,
+      &quot;FIMO: Scanning for occurrences of a given motif&quot;,
+      <i>Bioinformatics</i>, <b>27</b>(7):1017&#45;1018, 2011.
     </p>
   </xsl:template>
 

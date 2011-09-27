@@ -113,9 +113,9 @@
       </p>
       <p>If you use GOMO in your research, please cite the following paper:<br />
         <span class="citation">
-          Fabian A. Buske, Mikael Boden, Denis C. Bauer and Timothy L. Bailey,<br />
-          &quot;Assigning roles to DNA regulatory motifs using comparative genomics&quot;,<br />
-          <i>Bioinformatics</i>, 26(7), 860-866, 2010.
+          Fabian A. Buske, Mikael Boden, Denis C. Bauer and Timothy L. Bailey,
+          &quot;Assigning roles to DNA regulatory motifs using comparative genomics&quot;,
+          <i>Bioinformatics</i>, <b>26</b>(7), 860-866, 2010.
         </span>
       </p>
     </div>
@@ -368,14 +368,14 @@
       <div class="cite">
         Mikael Boden and Timothy L. Bailey,
         &quot;Associating transcription factor binding site motifs with target Go terms and target genes&quot;, 
-        <i>Nucl. Acids Res</i>, 36, 4108-4117, 2008. 
+        <i>Nucleic Acids Research</i>, <b>36</b>, 4108-4117, 2008. 
         <a href="http://nar.oxfordjournals.org/cgi/content/abstract/gkn374v1">[full text]</a> 
       </div>
       <br />
       <div class="cite">
         Fabian A. Buske, Mikael Boden, Denis C. Bauer and Timothy L. Bailey,
         &quot;Assigning roles to DNA regulatory motifs using comparative genomics&quot;,
-        <i>Bioinformatics</i>, 26, 860-866, 2010.
+        <i>Bioinformatics</i>, <b>26</b>, 860-866, 2010.
         <a href="http://bioinformatics.oxfordjournals.org/cgi/content/full/26/7/860">[full text]</a>
       </div>      
       <br />

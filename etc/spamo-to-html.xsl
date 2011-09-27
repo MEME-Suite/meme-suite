@@ -93,9 +93,9 @@
       <p>
         If you use SpaMo in your research please cite the following paper:<br />
         <span class="citation">
-          Tom Whitington, Martin C. Frith, James Johnson and Timothy L. Bailey,<br />
-          "Inferring transcription factor complexes from ChIP-seq data",<br />
-          <i>Nucl. Acids Res.</i> 39(15):e98, 2011.
+          Tom Whitington, Martin C. Frith, James Johnson and Timothy L. Bailey,
+          "Inferring transcription factor complexes from ChIP-seq data",
+          <i>Nucleic Acids Research</i>, <b>39</b>(15):e98, 2011.
         </span>
       </p>
     </div>
@@ -770,9 +770,9 @@ consensus.
         <a name="reference"/>
         <h5>Reference</h5>
         <span class="citation">
-          Tom Whitington, Martin C. Frith, James Johnson and Timothy L. Bailey,<br />
-          "Inferring transcription factor complexes from ChIP-seq data",<br />
-          <i>Nucl. Acids Res.</i> 39(15):e98, 2011.
+          Tom Whitington, Martin C. Frith, James Johnson and Timothy L. Bailey,
+          "Inferring transcription factor complexes from ChIP-seq data",
+          <i>Nucleic Acids Research</i>, <b>39</b>(15):e98, 2011.
         </span>
       </div>
       <div class="subsection">

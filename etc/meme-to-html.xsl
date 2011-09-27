@@ -402,8 +402,8 @@
       </p>
       <p>If you use MEME in your research, please cite the following paper:<br />
         <span class="citation">
-          Timothy L. Bailey and Charles Elkan,<br />
-          &quot;Fitting a mixture model by expectation maximization to discover motifs in biopolymers&quot;,<br />
+          Timothy L. Bailey and Charles Elkan,
+          &quot;Fitting a mixture model by expectation maximization to discover motifs in biopolymers&quot;,
           <em>Proceedings of the Second International Conference on Intelligent Systems
           for Molecular Biology</em>, pp. 28-36, AAAI Press, Menlo Park, California, 1994.
         </span>
@@ -1029,8 +1029,8 @@
         <a name="reference"/>
         <h5>Reference</h5>
         <span class="citation">
-          Timothy L. Bailey and Charles Elkan,<br />
-          &quot;Fitting a mixture model by expectation maximization to discover motifs in biopolymers&quot;,<br />
+          Timothy L. Bailey and Charles Elkan,
+          &quot;Fitting a mixture model by expectation maximization to discover motifs in biopolymers&quot;,
           <em>Proceedings of the Second International Conference on Intelligent Systems
           for Molecular Biology</em>, pp. 28-36, AAAI Press, Menlo Park, California, 1994.
         </span>
