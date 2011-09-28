@@ -1533,9 +1533,9 @@ void output_mast_xml(FILE *out, BOOLEAN translate_dna,
       {
         int chunk, chunks, primary, secondary, start;
         for (chunk = 0, chunks = 0, start = seg_start; chunk == 0 || chunk < chunks; ++chunk, start += SEG_CHUNK) {
-          primary = check_chunk(sample_length, score_tiling.hits, all_motifs, start, SEG_CHUNK);
+          primary = check_chunk(sample_length, score_tiling.hits, good_motifs, start, SEG_CHUNK);
           if (strand_handling == Separate) {
-            secondary = check_chunk(sample_length, other_tiling.hits, all_motifs, start, SEG_CHUNK);
+            secondary = check_chunk(sample_length, other_tiling.hits, good_motifs, start, SEG_CHUNK);
             chunks = MAX(chunks, chunk + MAX(primary, secondary));
           } else {
             chunks = MAX(chunks, chunk + primary);
@@ -1558,10 +1558,10 @@ void output_mast_xml(FILE *out, BOOLEAN translate_dna,
         pos = seg_start;
         seg_end = seg_start + seg_width;
         for (pos = seg_start; pos < seg_end; ++pos) {
-          output_mast_xml_hit(out, sample_sequence, pos, score_tiling, all_motifs, 
+          output_mast_xml_hit(out, sample_sequence, pos, score_tiling, good_motifs, 
               matches, translation, longest_motif_len + 1, translate_dna, strand_handling, &last_gap_start1);
           if (strand_handling == Separate)
-            output_mast_xml_hit(out, sample_sequence, pos, other_tiling, all_motifs, 
+            output_mast_xml_hit(out, sample_sequence, pos, other_tiling, good_motifs, 
                 matches, translation, longest_motif_len + 1, translate_dna, strand_handling, &last_gap_start2);
         }
         fprintf(out, "\t\t\t</seg>\n");

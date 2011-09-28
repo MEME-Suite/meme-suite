@@ -71,6 +71,9 @@
                 <li>Added compiler/linker directives to set stack size for 
                 Cygwin to 9MB. Cygwin defaults to a 2MB stack, which is too 
                 small.</li>
+                <li>MAST was not handling the <code>-remcorr</code> switch.
+		When a motif was removed because it was too correlated, the
+		indices of the other motifs could be incorrect.  Fixed.</li>
               </ul>
               </li>
               <li><b>Known issues</b>
