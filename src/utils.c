@@ -863,7 +863,6 @@ BOOLEAN_T file_exists(char* file_path) {
 BOOLEAN_T file_executable(char* file_path) {
 
   struct stat file_status;
-  BOOLEAN_T result = FALSE;
 
   // Is there a path at all?
   if (file_path == NULL) {

@@ -45,6 +45,7 @@
 #include "motif-in.h"
 #include "config.h"
 #include "dir.h"
+#include "eps2png.h"
 
 #include "ceqlogo.h"
 
@@ -202,36 +203,7 @@ void CL_create2(
   LP_free(params);
 
   // Create PNG format of LOGO if possible and requested
-  if (make_png) {
-    STR_T *cmd;
-    int ret;
-    cmd = str_create(0);
-    if (CL_ghostscript_version() > 9) {
-      str_appendf(cmd, "%s%s%s.png %s.eps", GHOSTSCRIPT_PATH, GHOSTSCRIPT_FLAGS,
-          path, path);
-
-      ret = system(str_internal(cmd));
-
-      if (!(WIFEXITED(ret) && WEXITSTATUS(ret) == 0)) {
-        fprintf(stderr, "Warning: conversion to png format using Ghostscript "
-            "failed.\n");
-      }
-    } else if (CONVERT_PATH != NULL) {
-      str_appendf(cmd, "%s%s %s.eps %s.png", CONVERT_PATH, CONVERT_FLAGS,
-          path, path);
-
-      ret = system(str_internal(cmd));
-
-      if (!(WIFEXITED(ret) && WEXITSTATUS(ret) == 0)) {
-        fprintf(stderr, "Warning: conversion to png format using Image "
-            "Magick's convert failed.\n");
-      }
-    } else {
-      fprintf(stderr, "Warning: Can not convert EPS file to PNG as no install "
-          "of Image Magick or Ghostscript is avaliable.\n");
-    }
-    str_destroy(cmd, FALSE);
-  }
+  if (make_png) eps_to_png(path);
 
   // Delete the EPS logo if requested
   if (!make_eps) { 

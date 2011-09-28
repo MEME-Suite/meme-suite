@@ -116,6 +116,7 @@ libcommon_la_SOURCES = \
   clustalw-io.c \
   dp.c \
   dreme-sax.c \
+  eps2png.c \
   empirical-qvalue.c \
   evomodel.c \
   evomodel_with_loss.c \
@@ -531,6 +532,7 @@ EXTRA_DIST = \
   dpalign.h \
   dp.h \
   dreme-sax.h \
+  eps2png.h \
   em.h \
   empirical-qvalue.h \
   evomodel.h \

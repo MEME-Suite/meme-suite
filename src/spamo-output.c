@@ -6,12 +6,13 @@
 
 #include "config.h"
 #include "dir.h"
+#include "eps2png.h"
 #include "spamo-output.h"
+#include "string-builder.h"
 #include "xml-out.h"
 
 
 #define SPAMO_EPS_TEMPLATE_FILE "spamo_template.eps"
-#define GHOSTSCRIPT_FLAGS " -q -dSAFER -dBATCH -dNOPAUSE -dDOINTERPOLATE -sDEVICE=pngalpha -dBackgroundColor=16#FFFFFF -dTextAlphaBits=4 -dGraphicsAlphaBits=4 -dEPSCrop -sOutputFile="
 
 const char* xml_indicator = "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n";
 
@@ -81,6 +82,7 @@ const char* spamo_dtd =
 "]>\n";
 
 #define INT_MAX_WIDTH 15
+
 
 /**************************************************************************
  * Outputs indent multiples of tab
@@ -341,97 +343,44 @@ static char* make_pattern_file_name(char *prefix, char *ext, MOTIF_T* primary, S
   return ret;
 }
 
-/**************************************************************************
- * Makes the Ghostscript command to convert the passed eps file into
- * the passed png file.
- * Caller is responsible for freeing memory
- **************************************************************************/
-static char* make_gs_command(char *eps_file, char *png_file) {
-  const char *fmt = GHOSTSCRIPT_PATH GHOSTSCRIPT_FLAGS "%s %s"; //GHOSTSCRIPT_PATH is defined in config.h
-  char dummy[1];
-  char *ret;
-  int len;
-  len = snprintf(dummy, 1, fmt, png_file, eps_file);
-  ret = mm_malloc(sizeof(char) * (len+1));
-  snprintf(ret, (len+1), fmt, png_file, eps_file);
-  return ret;
-}
 
 /**************************************************************************
- * Creates a Portable Network Graphic histogram
- * Warning, does not check for existance of ghostscript, 
- * call file_executable(GHOSTSCRIPT_PATH) before attempting.
+ * Creates a histogram
  **************************************************************************/
-static void create_png
-(int margin, int binsize, int binmax, double sigthresh, char *dir, FILE *template, MOTIF_T* primary, SECONDARY_MOTIF_T *secondary) 
+static void create_histogram
+(int margin, int binsize, int binmax, double sigthresh, char *dir, 
+ FILE *template, MOTIF_T* primary, SECONDARY_MOTIF_T *secondary, 
+ BOOLEAN_T make_eps, BOOLEAN_T make_png)
 {
-  char *command, *png_name, *png_path;
-  FILE *pipe;
-  png_name = make_pattern_file_name("hist", "png", primary, secondary);
-  png_path = make_path_to_file(dir, png_name);
-  command = make_gs_command("-", png_path);
-  pipe = popen(command, "w");
-  if (pipe) {
-    output_eps(pipe, margin, binsize, binmax, sigthresh, template, secondary);
-    (void)pclose(pipe); //ignore problems...
-  }
-  free(command);
-  free(png_path);
-  free(png_name);
-}
-
-/**************************************************************************
- * Creates a Encapsulated Postscript histogram
- **************************************************************************/
-static void create_eps
-(int margin, int binsize, int binmax, double sigthresh, char *dir, FILE *template, MOTIF_T* primary, SECONDARY_MOTIF_T *secondary) 
-{
-  char *eps_name, *eps_path;
+  STR_T *path;
   FILE *file;
-  eps_name = make_pattern_file_name("hist", "eps", primary, secondary);
-  eps_path = make_path_to_file(dir, eps_name);
-  file = fopen(eps_path, "w");
+  path = str_create(0);
+  // check that it's not the current directory
+  if (strcmp(dir, "") != 0 && strcmp(dir, ".") != 0) { 
+    str_append(path, dir, strlen(dir));
+    if (str_char(path, -1) != '/') str_append(path, "/", 1);
+  }
+  str_appendf(path, "hist_%s_db%d_%s", get_motif_id(primary), 
+      secondary->db->id, get_motif_id(secondary->motif));
+  
+  // make the eps
+  str_append(path, ".eps", 4);
+  file = fopen(str_internal(path), "w");
   output_eps(file, margin, binsize, binmax, sigthresh, template, secondary);
   fclose(file);
-  free(eps_path);
-  free(eps_name);
-}
+  str_truncate(path, -4);
 
+  // make the png
+  if (make_png) eps_to_png(str_internal(path));
 
-/**************************************************************************
- * Creates both EPS and PNG histograms
- * Warning, does not check for existance of ghostscript, 
- * call file_executable(GHOSTSCRIPT_PATH) before attempting.
- **************************************************************************/
-static void create_eps_and_png
-(int margin, int binsize, int binmax, double sigthresh, char *dir, FILE *template, MOTIF_T* primary, SECONDARY_MOTIF_T *secondary)
-{
-  char *command, *eps_name, *eps_path, *png_name, *png_path;
-  FILE *file;
-  int ret;
-  eps_name = make_pattern_file_name("hist", "eps", primary, secondary);
-  eps_path = make_path_to_file(dir, eps_name);
-  file = fopen(eps_path, "w");
-  output_eps(file, margin, binsize, binmax, sigthresh, template, secondary);
-  fclose(file);
-  png_name = make_pattern_file_name("hist", "png", primary, secondary);
-  png_path = make_path_to_file(dir, png_name);
-  command = make_gs_command(eps_path, png_path);
-  ret = system(command);
-  if (ret != 0) {
-    if (ret == -1) {
-      fprintf(stderr, "Warning: Invoking ghostscript failed with error \"%s\"\n", strerror(errno));
-    } else if (WIFSIGNALED(ret)) {
-      fprintf(stderr, "Warning: Ghostscript terminated by signal %s\n", strsignal(WTERMSIG(ret)));
-    } else if (WIFEXITED(ret)) {
-      fprintf(stderr, "Warning: Ghostscript exited with non-zero status %d\n", WEXITSTATUS(ret));
-    }
+  // possibly remove the eps
+  if (!make_eps) {
+    str_append(path, ".eps", 4);
+    unlink(str_internal(path));
   }
-  free(command);
-  free(png_path);
-  free(png_name);
-  free(eps_path);
-  free(eps_name);
+
+  // cleanup
+  str_destroy(path, FALSE);
 }
 
 /**************************************************************************
@@ -442,16 +391,14 @@ void create_histograms
  MOTIF_T *primary_motif, LINKLST_T *secondary_motifs, 
  BOOLEAN_T make_eps, BOOLEAN_T make_png, BOOLEAN_T make_for_redundant) 
 {
-  void (*create_histogram)(int, int, int, double, char*, FILE*, MOTIF_T*, SECONDARY_MOTIF_T*);
   char *template_path;
   FILE *template;
   LINK_T *node;
   GROUPED_MOTIF_T *gmotif;
   //check that we can convert eps to png (if png wanted)
-  if (make_png && !file_executable(GHOSTSCRIPT_PATH)) {
-    fprintf(stderr, "Warning: Can not find configured Ghostscript install \"%s\". Skiping creation of png histograms.\n", 
-        (GHOSTSCRIPT_PATH ? GHOSTSCRIPT_PATH : ""));
-    make_png = FALSE; //can't create a png without the ghostscript program
+  if (make_png && !eps_to_png_possible()) {
+    fprintf(stderr, "Warning: No usable eps conversion programs. Skiping creation of png histograms.\n");
+    make_png = FALSE; //can't create a png without ghostscript or convert
   }
   //check that histograms are actually wanted
   if (!(make_eps || make_png)) return;
@@ -462,30 +409,22 @@ void create_histograms
     free(template_path);
     return;
   }
-  //choose the function for making the histogram
-  if (make_eps && make_png) {
-    create_histogram = create_eps_and_png;
-  } else if (make_eps) {
-    create_histogram = create_eps;
-  } else if (make_png) {
-    create_histogram = create_png;
-  } else {
-    //make gcc compiler happy
-    die("Impossible state\n");
-    return;
-  }
 
   //open the template
   template = fopen(template_path, "r");
   //loop over the non-redundant significant motifs and make histograms
   for (node = linklst_first(secondary_motifs); node != NULL; node = linklst_next(node)) {
     gmotif = (GROUPED_MOTIF_T*)linklst_get(node);
-    create_histogram(margin, binsize, binmax, sigthresh, dir, template, primary_motif, gmotif->best);
+    create_histogram(margin, binsize, binmax, sigthresh, dir, template, 
+        primary_motif, gmotif->best, make_eps, make_png);
     //optionally make the histograms for the redundant motifs as well
     if (make_for_redundant) {
       LINK_T *other;
-      for (other = linklst_first(gmotif->others); other != NULL; other = linklst_next(other)) {
-        create_histogram(margin, binsize, binmax, sigthresh, dir, template, primary_motif, (SECONDARY_MOTIF_T*)linklst_get(other));
+      for (other = linklst_first(gmotif->others); other != NULL; 
+          other = linklst_next(other)) {
+        create_histogram(margin, binsize, binmax, sigthresh, dir, template, 
+            primary_motif, (SECONDARY_MOTIF_T*)linklst_get(other), 
+            make_eps, make_png);
       }
     }
   }

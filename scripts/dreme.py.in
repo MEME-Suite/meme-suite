@@ -1780,10 +1780,6 @@ def main():
     global neg_freqs
     neg_freqs = get_probs(neg_seqs, _dna_alphabet)
 
-    if (png_out and gs_version() <= 0):
-        print >> sys.stderr, ("Ghostscript not avaliable. PNG output disabled.")
-        png_out = False
-
     if (png_out and eps_out):
         logo_out = BothLogoWriter(outdir)
     elif (png_out):
