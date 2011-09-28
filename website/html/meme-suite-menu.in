@@ -222,9 +222,15 @@ get_element = document.all ?
   function (s_id) { return document.all[s_id] } :
   function (s_id) { return document.getElementById(s_id) };
 
-function make_menu(html_path) {
-  if (!html_path) html_path = '@URL@/';
-  new tree(make_items(html_path), make_template(html_path));
+function make_menu(path) {
+  if (arguments.length == 0) {
+    if (document.html_path) {
+      path = document.html_path;
+    } else {
+      path = '@URL@/';
+    }
+  }
+  new tree(make_items(path), make_template(path));
 }
 
 
