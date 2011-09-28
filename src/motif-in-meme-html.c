@@ -449,9 +449,17 @@ static void set_motif_sites_from_params(CTX_T *parser, RBTREE_T *kv_pairs,
     value = (char*)rbtree_value(node);
     errno = 0;
     sites = strtod(value, &end);
-    if (errno != 0 || *end != '\0') {
+    if (*end != '\0') {
       html_error(parser, "The %s of motif %s has a number of sites value \"%s\" "
           "which is not a number.\n", type, name, value);
+    } else if (errno == ERANGE) {
+      if (sites == 0) {
+        error(parser, "The %s of motif %s has a number of sites value \"%s\" "
+            "which is too small to represent.\n", type, name, value);
+      } else {
+        error(parser, "The %s of motif %s has a number of sites value \"%s\" "
+            "which is too large to represent.\n", type, name, value);
+      }
     } else {
       if (parser->mscope.has_sites) {
         if (sites != get_motif_nsites(parser->mscope.motif)) {
@@ -485,7 +493,8 @@ static void set_motif_evalue_from_params(CTX_T *parser, RBTREE_T *kv_pairs,
     value = (char*)rbtree_value(node);
     errno = 0;
     evalue = strtod(value, &end);
-    if (errno != 0 || *end != '\0') {
+    // Note ERANGE is acceptable
+    if (*end != '\0') {
       html_error(parser, "The %s of motif %s has an evalue value \"%s\" "
           "which is not a number.\n", type, name, value);
     } else {
@@ -498,7 +507,7 @@ static void set_motif_evalue_from_params(CTX_T *parser, RBTREE_T *kv_pairs,
       } else {
         if (evalue < 0) {
           html_error(parser, "The %s of motif %s has an evalue value %g "
-              "which is invalud as it is smaller than zero.\n", type,
+              "which is invalid as it is smaller than zero.\n", type,
               name, evalue);
         } else {
           parser->mscope.has_evalue = TRUE;

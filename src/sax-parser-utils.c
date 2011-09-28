@@ -97,7 +97,9 @@ int ld_double(char *value, void *data) {
   errno = 0;
   parsed_value = strtod(value, &end_ptr);
   if (end_ptr == value) return -1;
-  if (errno) return errno;
+  // allow out of range values, mainly because evalues can be
+  // stupendously small or large
+  if (errno && errno != ERANGE) return errno;
   *((double*)data) = parsed_value;
   return 0;
 }
@@ -113,7 +115,8 @@ int ld_pvalue(char *value, void *data) {
   errno = 0;
   parsed_value = strtod(value, &end_ptr);
   if (end_ptr == value) return -1;
-  if (errno) return errno;
+  // allow out of range values because pvalues can be really small
+  if (errno && errno != ERANGE) return errno;
   if (parsed_value < 0 || parsed_value > 1) return -1;
   *((double*)data) = parsed_value;
   return 0;

@@ -1267,6 +1267,7 @@ int ld_char(char *value, void *data) {
 int ld_int(char *value, void *data) {
   long parsed_value;
   char *end_ptr;
+  errno = 0;
   parsed_value = strtol(value, &end_ptr, 10);
   if (end_ptr == value) return -1;
   if (errno) return errno;
@@ -1278,6 +1279,7 @@ int ld_int(char *value, void *data) {
 int ld_long(char *value, void *data) {
   long parsed_value;
   char *end_ptr;
+  errno = 0;
   parsed_value = strtol(value, &end_ptr, 10);
   if (end_ptr == value) return -1;
   if (errno) return errno;
@@ -1288,9 +1290,10 @@ int ld_long(char *value, void *data) {
 int ld_double(char *value, void *data) {
   double parsed_value;
   char *end_ptr;
+  errno = 0;
   parsed_value = strtod(value, &end_ptr);
   if (end_ptr == value) return -1;
-  if (errno) return errno;
+  if (errno && errno != ERANGE) return errno;
   *((double*)data) = parsed_value;
   return 0;
 }
