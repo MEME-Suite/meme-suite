@@ -1764,11 +1764,11 @@ def main():
     #
     if _verbosity >= NORMAL_VERBOSE:
         print "Reading positive sequences", pos_seq_file_name, "..."
-    pos_seqs = get_strings_from_seqs(sequence.readFASTA(pos_seq_file_name))
+    pos_seqs = sequence.convert_ambigs(sequence.readFASTA(pos_seq_file_name, None, True))
     if neg_seq_file_name:
         if _verbosity >= NORMAL_VERBOSE:
             print "Reading negative sequences", neg_seq_file_name, "..."
-        neg_seqs = get_strings_from_seqs(sequence.readFASTA(neg_seq_file_name,))
+        neg_seqs = sequence.convert_ambigs(sequence.readFASTA(neg_seq_file_name, None, True))
     else:
         # use dinucleotide-shuffled positive sequences
         if _verbosity >= NORMAL_VERBOSE:

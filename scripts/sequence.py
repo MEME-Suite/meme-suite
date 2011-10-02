@@ -1,5 +1,6 @@
 #!@WHICHPYTHON@
 
+from __future__ import with_statement
 import copy, string, sys
 
 #------------------ Alphabet -------------------
@@ -221,7 +222,7 @@ def readStrings(filename):
         txtlist.extend(line.split())
     return txtlist
 
-def readFASTA(filename, alpha = None):
+def readFASTA(filename, alpha = None, string_only = False):
     """ Read one or more sequences from a file in FASTA format.
     filename: name of file to load sequences from
     alpha: alphabet that is used (if left unspecified, an attempt is made to identify the alphabet for each individual sequence)
@@ -236,7 +237,10 @@ def readFASTA(filename, alpha = None):
         if (thisline[0] == '>'): # new sequence
             if (seqname):        # take care of the data that is already in the buffer before processing the new sequence
                 try:
-                    seqnew = Sequence(seqdata, alpha, seqname, seqinfo)
+                    if (string_only):
+                        seqnew = ''.join(seqdata)
+                    else:
+                        seqnew = Sequence(seqdata, alpha, seqname, seqinfo)
                     seqlist.append(seqnew)
                 except RuntimeError, e:
                     print >> sys.stderr, "Warning: "+seqname+" is invalid (ignored): ", e
@@ -251,7 +255,10 @@ def readFASTA(filename, alpha = None):
 
     if (seqname):
         try:
-            seqnew = Sequence(seqdata, alpha, seqname, seqinfo)
+            if (string_only):
+                seqnew = ''.join(seqdata)
+            else:
+                seqnew = Sequence(seqdata, alpha, seqname, seqinfo)
             seqlist.append(seqnew)
         except RuntimeError, e:
             print >> sys.stderr, "Warning: " + seqname + " is invalid (ignored): ", e
@@ -696,6 +703,18 @@ class PWM(Motif):
                     match = m_var.search(line, last)
                 if (last < len(line)):
                     eps_fh.write(line[last:])
+
+def convert_ambigs(strings):
+    """Convert U->T and DNA IUPAC-->N
+       in each of a list of strings.  Changes are made in place.
+    """
+    ms = string.maketrans("URYKMBVDHSW", "TNNNNNNNNNN")
+    for i in range(len(strings)):
+	# make upper case and replace all DNA IUPAC characters with N
+	# replace U with T
+	strings[i] = strings[i].upper()
+	strings[i] = strings[i].translate(ms)
+    return(strings)
 
 
 #------------------ Main method -------------------
