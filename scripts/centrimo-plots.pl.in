@@ -543,7 +543,7 @@ sub makeplotstring{
     my ($m, $e) = &exp10_logx($log_p_adj/log(10.0), 1);
     my $nseqs = $enrichment_pvalue{$motif}->[4];
     my $title = sprintf("$motif p=%3.1fe%+04.0f,w=%d,n=%d", $m, $e, $width, $nseqs);
-    my $lw = 5;
+    my $lw = 10;
 
     my $command = "";
     if ($first_motif) {
