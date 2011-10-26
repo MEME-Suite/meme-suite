@@ -29,7 +29,7 @@ function make_items(html_path) {
         ['Installation Guide', html_path+'doc/meme-install.html'],
         ['Command Line Documentation', html_path+'doc/overview.html'],
         ['FAQ', html_path+'general-faq.html'],
-        ['Publications', html_path+'/doc/cite.html']
+        ['Publications', html_path+'doc/cite.html']
       ],
       ['Downloads', html_path+'downloads.html',
         ['Download MEME Suite Software', html_path+'meme-download.html'],

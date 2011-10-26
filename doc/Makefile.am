@@ -113,6 +113,7 @@ COMMON_DOC = \
   alphabets.html \
   ama-qvalues.html \
   authors.html \
+  beeml2meme.html \
   bfile-format.html \
   centrimo.html \
   centrimo-plots.html \

@@ -72,6 +72,7 @@ INPUT_FILES = $(wildcard *.in)
 
 BUILT_UTILS = \
   ama-qvalues \
+  beeml2meme \
   cat_max \
   compare_dates \
   centrimo-plots \
