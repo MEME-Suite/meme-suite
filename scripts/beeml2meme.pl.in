@@ -4,7 +4,7 @@
 # AUTHOR: Timothy L. Bailey
 # CREATE DATE: Oct-23-2011
 # DESCRIPTION: Convert a file containing list of TFBS motif matrices from BEEML
-# to MEME output format.
+# to MEME output format.  BEEML format has the BEEML ID followed by the UNIPROBE ID.
 
 use warnings;
 use strict;
@@ -28,7 +28,7 @@ beeml2meme [options] <matrix file>
                                 background to each frequency; default: 0
   -logodds                      print log-odds matrix, too;
                                 default: print frequency matrix only
-  -url <website>                website for the motif; The BEEML ID is
+  -url <website>                website for the motif; The UNIPROBE ID is
                                 substituted for MOTIF_NAME; default: no url
 =cut
 
@@ -65,8 +65,18 @@ while ($line = <$matrix_fp>) {
   $line_number++;
   #check the line is an id line
   my $id;
-  if ($line =~ m/^# (\S+)\b/) {
+  my $alt;
+  my $uniprobe;
+  if ($line =~ m/^# (\S+)\b(\S+){0,1}/) {
     $id = $1;
+    $alt = $2;
+    if (! defined $alt) { 
+      $alt = '';
+      $uniprobe = '';
+    } else {
+      $uniprobe = $alt;
+      $uniprobe =~ s/^UP0+//;
+    }
   } else {
     die ("No matrix id found at line $line_number in file $matrix_file.\n");
   }
@@ -91,10 +101,9 @@ while ($line = <$matrix_fp>) {
   my $matrix = $rows{A} . "\n" . $rows{C} . "\n" . $rows{G} . "\n" . $rows{T};
   # make a url
   my $url = $url_pattern;
-  $url =~ s/MOTIF_NAME/$id/g;
+  $url =~ s/MOTIF_NAME/$uniprobe/g;
   # set the names
   my $motif_name = $id;
-  my $alt = '';
   # try to convert the motif
   my ($motif, $errors) = matrix_to_intern(\%bg, $matrix, 'col', undef, 
     $pseudo_total, id => $motif_name, alt => $alt, url => $url);
