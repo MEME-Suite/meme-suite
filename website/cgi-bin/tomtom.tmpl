@@ -296,7 +296,7 @@
               <!-- motif database -->
               <h2 class="meme">Choose the motif database to search</h2>
               <div class="subcontent">
-                <select name="target_db" id="target_db" onchange="show_db_upload()">
+                <select name="motif_db" id="target_db" onchange="show_db_upload()">
                   <option value="upload" style="font-style:italic;">Upload Your Own Database</option>
                   <!-- TMPL_LOOP NAME=dbs -->
                   <option value="<!-- TMPL_VAR ESCAPE=HTML NAME=db_id -->" <!-- TMPL_IF NAME=db_selected -->selected<!-- /TMPL_IF -->><!-- TMPL_VAR NAME=db_name --></option>
@@ -316,7 +316,7 @@
                 <div class="subcontent">
                   <h4 class="meme">Select a <a href="../doc/meme-format.html">MEME</a> motif database file.
                       <a href="javascript:show_toggle('pop_db_file')"><img src="../images/help.png"/></a></h4>
-                  <input type="file" name="db_file" id="db_upload" class="meme"><br>
+                  <input type="file" name="motif_db_upload" id="db_upload" class="meme"><br>
                   <span class="pop_reference">
                     <div class="pop_content" style="display:none" id="pop_db_file">
                     An uploaded database is a normal <a href="../doc/meme-format.html">MEME</a> 

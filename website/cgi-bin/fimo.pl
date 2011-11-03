@@ -194,49 +194,6 @@ sub make_form {
 } # make_form
 
 #
-# Get a required parameter and die if it's not submitted
-#
-sub require_field {
-  $logger->trace("call require_field") if $logger;
-  my ($q, $name) = @_;
-  my $data = $q->param($name);
-  unless (defined $data) {
-    $logger->error("Required field '$name' was not passed to the CGI script.") if $logger;
-    die("Required field '$name' was not passed to the CGI script.\n");
-  }
-  return $data;
-}
-
-#
-# Get a boolean parameter, undefined counts as false
-#
-sub bool_field {
-  $logger->trace("call bool_field") if $logger;
-  my ($q, $name) = @_;
-  my $data = $q->param($name);
-  return 0 if (not defined $data);
-  return $data eq '1';
-}
-
-#
-# Get a required field and check it matches the allowed
-# number pattern
-#
-sub num_field {
-  $logger->trace("call num_field") if $logger;
-  my ($q, $name) = @_;
-  my $data = &require_field($q, $name);
-  if ($data =~ m/^(1|0\.0*[1-9]|1e-[1-9]0*)$/) {
-    return $1;
-  } elsif ($data eq '') {
-    return undef;
-  } else {
-    $logger->error("Number field '$name' was not a number as required.") if $logger;
-    die("Number field '$name' was not a number as required.\n");
-  }
-}
-
-#
 # check the parameters and whine if any are bad
 #
 sub check_parameters {
@@ -264,7 +221,7 @@ sub check_parameters {
     $d{UPSEQS_ORIG_NAME} = fileparse($q->param('upload_db'));
     $d{UPSEQS_NAME} = get_safe_file_name($d{UPSEQS_ORIG_NAME}, 'uploaded', 2);
   } else {
-    my $dbid = &require_field($q, 'database');
+    my $dbid = $utils->param_require($q, 'database');
     if ($dbid =~ m/^\d+$/) {
       $logger->trace("call load_entry") if $logger;
       my @entry = load_entry($INDEX_PATH, $dbid);
@@ -282,11 +239,11 @@ sub check_parameters {
     }
   }
 
-  $d{NORC} = &bool_field($q, 'norc');
-  $d{PV} = &num_field($q, 'output_pthresh');
+  $d{NORC} = $utils->param_bool($q, 'norc');
+  $d{PV} = $utils->param_num($q, 'output_pthresh', 'p-value output threshold', 0, 1);
 
   # get the description
-  $d{DESCRIPTION} = &require_field($q, 'description');
+  $d{DESCRIPTION} = $utils->param_require($q, 'description');
 
   # get the email
   $d{EMAIL} = $utils->param_email($q);

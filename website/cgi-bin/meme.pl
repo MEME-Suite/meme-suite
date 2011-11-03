@@ -386,21 +386,15 @@ sub make_verification {
   $logger->trace("call make_verification") if $logger;
   my ($data) = @_;
 
-  my $motif_occur;
-  if ($data->{MODE} eq 'zoops') {
-    $motif_occur = 'Zero or one per sequence';
-  } elsif ($data->{MODE} eq 'oops') {
-    $motif_occur = 'One per sequence';
-  } else { #anr
-    $motif_occur = 'Any number of repetitions';
-  }
+  my %motif_occur = (zoops => 'Zero or one per sequence', 
+    oops => 'One per sequence', anr => 'Any number of repetitions');
 
   #open the template
   my $template = HTML::Template->new(filename => 'meme_verify.tmpl');
 
   #fill in parameters
   $template->param(description => $data->{DESCRIPTION});
-  $template->param(motif_occur => $motif_occur);
+  $template->param(motif_occur => $motif_occur{$data->{MODE}});
   $template->param(nmotifs => $data->{NMOTIFS});
   $template->param(minsites => $data->{MINSITES});
   $template->param(maxsites => $data->{MAXSITES});

@@ -76,10 +76,14 @@ sub display_form {
 
   #create the parameter for the database selection
   my $iter = open_entries_iterator($MOTIFS_DB_INDEX, 0); #load the first category
+  my $first = 1; #TRUE;
   my @dbs_param = ();
   while ($iter->load_next()) { #auto closes
-    my %row_data = (db_id => $iter->get_index(), db_name => ($iter->get_entry())[DB_NAME]);
+    my %row_data = (db_id => $iter->get_index(), 
+      db_name => ($iter->get_entry())[DB_NAME],
+      selected => $first);
     push(@dbs_param, \%row_data);
+    $first = 0; #FALSE;
   }
   $template->param(dbs => \@dbs_param);
   
@@ -103,7 +107,6 @@ sub display_form {
   }
 }
 
-
 #
 # check_params
 #
@@ -114,7 +117,7 @@ sub check_params {
   my %d = ();
   # get the input sequences
   my $seqsfh = $q->upload('sequences');
-  my $pasted = bool_field($q, 'use_pasted');
+  my $pasted = $utils->param_bool($q, 'use_pasted');
   ($d{SEQ_DATA}, undef, $d{SEQ_COUNT}, $d{SEQ_MIN}, $d{SEQ_MAX}, $d{SEQ_AVG}, 
     $d{SEQ_TOTAL}) = 
   $utils->get_sequence_data($q->param('pasted_sequences'), $seqsfh, PASTE => $pasted);
@@ -124,7 +127,7 @@ sub check_params {
     : get_safe_file_name($q->param('sequences'), 'sequences', 2));
   # get the primary motif
   my $motfh = $q->upload('primary_motif');
-  my $use_inline = bool_field($q, 'use_inline');
+  my $use_inline = $utils->param_bool($q, 'use_inline');
   $d{PRI_DATA} =
   $utils->upload_motif_file($motfh, $q->param('inline_motifs'), $use_inline);
   $utils->check_meme_motifs($d{PRI_DATA}, NAME => 'primary motif', ALPHA => 'DNA');
@@ -133,50 +136,15 @@ sub check_params {
     ? get_safe_name($q->param('inline_name'), 'primary_motif.meme', 2) 
     : get_safe_file_name($q->param('primary_motif'), 'primary_motif.meme', 2));
   # get the secondary motifs
-  ($d{SEC_DB}, $d{SEC_PATTERN}, $d{SEC_FILE}, $d{SEC_DATA}, $d{SEC_COUNT}, $d{SEC_COLS}) = 
-  param_secondaries($q, $utils);
+  ($d{DBSEC_NAME}, $d{DBSEC_DBS}, $d{UPSEC_ORIG_NAME}, $d{UPSEC_NAME}, 
+    $d{UPSEC_DATA}, $d{UPSEC_ALPHA}, $d{UPSEC_COUNT}, $d{UPSEC_COLS}) = 
+  $utils->param_motif_db($q);
   # get the dump seqs option
-  $d{DUMP_SEQS} = bool_field($q, 'dumpseqs');
+  $d{DUMP_SEQS} = $utils->param_bool($q, 'dumpseqs');
   # get the email address
   $d{EMAIL} = $utils->param_email($q);
   
   return \%d;
-}
-
-sub bool_field {
-  my ($q, $name) = @_;
-  my $data = $q->param($name);
-  return 0 if (not defined $data);
-  return $data eq '1';
-}
-
-sub param_secondaries {
-  my ($q, $utils) = @_;
-  my ($secondary_name, $secondary_databases, $uploaded_name, $uploaded_database,
-    $uploaded_count, $uploaded_cols) = ('','','','', 0, 0);
-  my $db = $q->param('secondary_db');
-  die("Need secondary_db param.") unless defined $db;
-  if ($db eq 'upload') {
-    my $file = $q->upload('secondary_file');
-    $uploaded_database = do { local $/;  <$file> };
-    close($file);
-    $uploaded_name = get_safe_file_name($q->param('secondary_file'), 
-      'uploaded_secondaries.meme', 0);
-    (undef, undef, $uploaded_count, $uploaded_cols) =
-    $utils->check_meme_motifs($uploaded_database, 
-      NAME => 'secondary motifs', ALPHA => 'DNA');
-  } else {
-    my $index = getnum($db);
-    if (defined $index) {
-      my @entry = load_entry($MOTIFS_DB_INDEX, $index);
-      $secondary_name = $entry[DB_NAME];
-      $secondary_databases = $entry[DB_ROOT];
-    } else {
-      $utils->whine("You must select a database to search.");
-    }
-  }
-  return ($secondary_name, $secondary_databases, $uploaded_name, 
-    $uploaded_database, $uploaded_count, $uploaded_cols);
 }
 
 #
@@ -188,8 +156,8 @@ sub make_arguments {
   my @args = ();
   push(@args, '--margin', $data->{MARGIN}) if (defined($data->{MARGIN}));
   push(@args, '--dumpseqs') if ($data->{DUMP_SEQS});
-  push(@args, '--uploaded', $data->{SEC_FILE}) if (defined($data->{SEC_FILE}));
-  push(@args, $data->{SEQ_FILE}, $data->{PRI_FILE}, $data->{SEC_PATTERN});
+  push(@args, '--uploaded', $data->{UPSEC_NAME}) if (defined($data->{UPSEC_NAME}));
+  push(@args, $data->{SEQ_FILE}, $data->{PRI_FILE}, $data->{DBSEC_DBS});
 
   $logger->info(join(' ', @args)) if $logger;
   return @args;
@@ -210,12 +178,12 @@ sub make_verification {
   $template->param(seq_avg => $data->{SEQ_AVG});
   $template->param(seq_total => $data->{SEQ_TOTAL});
   $template->param(pri_file => $data->{PRI_FILE});
-  if ($data->{SEC_FILE}) {
-    $template->param(sec_file => $data->{SEC_FILE});
-    $template->param(sec_count => $data->{SEC_COUNT});
-    $template->param(sec_columns => $data->{SEC_COLS});
+  if ($data->{UPSEC_NAME}) {
+    $template->param(sec_file => $data->{UPSEC_NAME});
+    $template->param(sec_count => $data->{UPSEC_COUNT});
+    $template->param(sec_columns => $data->{UPSEC_COLS});
   } else {
-    $template->param(sec_db => $data->{SEC_DB});
+    $template->param(sec_db => $data->{DBSEC_NAME});
   }
   $template->param(dumpseqs => $data->{DUMP_SEQS});
 
@@ -244,7 +212,7 @@ sub submit_to_opal {
   # 2) primary motif file
   push(@infilelist, InputFileType->new($data->{PRI_FILE}, $data->{PRI_DATA}));
   # 2.5) Uploaded database
-  push(@infilelist, InputFileType->new($data->{SEC_FILE}, $data->{SEC_DATA})) if $data->{SEC_FILE};
+  push(@infilelist, InputFileType->new($data->{UPSEC_NAME}, $data->{UPSEC_DATA})) if $data->{UPSEC_NAME};
   # 3) Email address file (for logging purposes only)
   push(@infilelist, InputFileType->new("address_file", $data->{EMAIL}));
   # 4) Submit time file (for logging purposes only)

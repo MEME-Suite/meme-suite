@@ -180,54 +180,6 @@ sub make_form
 } # make_form
 
 #
-# Get a required parameter and die if it's not submitted
-#
-sub require_field {
-  $logger->trace("call require_field") if $logger;
-  my ($q, $name) = @_;
-  my $data = $q->param($name);
-  unless (defined $data) {
-    $logger->error("Required field '$name' was not passed to the CGI script.") if $logger;
-    die("Required field '$name' was not passed to the CGI script.\n");
-  }
-  return $data;
-}
-
-#
-# Get a boolean parameter, undefined counts as false
-#
-sub bool_field {
-  $logger->trace("call bool_field") if $logger;
-  my ($q, $name) = @_;
-  my $data = $q->param($name);
-  return 0 if (not defined $data);
-  return $data eq '1';
-}
-
-#
-# Get a integer parameter; whine when bounds exceeded
-# or contains visible non-numeric chars; returns
-# undef when integer not avaliable
-#
-sub bounded_int_field {
-  my ($utils, $q, $name, $desc, $min, $max) = @_;
-  my $data = &require_field($q, $name);
-  if ($data =~ m/^\s*(\d+)\s*$/) {
-    my $num = $1;
-    if (defined($min) && $num < $min) {
-      $utils->whine("The $desc must be &ge; $min.");
-    } elsif (defined($max) && $num > $max) {
-      $utils->whine("The $desc must be &le; $max.");
-    } else {
-      return $num;
-    }
-  } elsif ($data !~ m/^\s*$/) {
-    $utils->whine("The $desc must be a number.");
-  }
-  return undef;
-}
-
-#
 # check the parameters and whine if any are bad
 #
 sub check_parameters {
@@ -235,7 +187,8 @@ sub check_parameters {
   my ($utils, $q) = @_;
   my %d = ();
   # get the alphabet
-  $d{ALPHA} = &require_field($q, 'alphabet');
+  $d{ALPHA} = $utils->param_choice($q, 'alphabet', '', 'DNA', 'PROTEIN');
+  $utils->whine("You have not specified the alphabet of the motifs.") unless ($d{ALPHA});
 
   # get the glam2 alignment
   $d{ALN_DATA} = $utils->upload_motif_file($q->param('aln'), $q->param('inline_aln'));
@@ -254,7 +207,7 @@ sub check_parameters {
     $d{UPSEQS_ORIG_NAME} = fileparse($q->param('upload_db'));
     $d{UPSEQS_NAME} = get_safe_file_name($d{UPSEQS_ORIG_NAME}, 'uploaded', 2);
   } else {
-    my $dbid = &require_field($q, 'database');
+    my $dbid = $utils->param_require($q, 'database');
     if ($dbid =~ m/^\d+$/) {
       $logger->trace("call load_entry") if $logger;
       my @entry = load_entry($INDEX_PATH, $dbid);
@@ -273,10 +226,10 @@ sub check_parameters {
   }
 
   # get the number of alignments to report
-  $d{ALIGNS} = &bounded_int_field($utils, $q, '-n', 'number of alignments to report', 1, $MAX_ALIGNMENTS);
+  $d{ALIGNS} = $utils->param_int($q, '-n', 'number of alignments to report', 1, $MAX_ALIGNMENTS);
 
   #check if both strands should be examined
-  $d{REVCOMP} = &bool_field($q, '-2');
+  $d{REVCOMP} = $utils->param_bool($q, '-2');
 
   # get the description
   $d{DESCRIPTION} = &require_field($q, 'description');

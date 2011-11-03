@@ -71,95 +71,46 @@ sub display_form {
   }
 }
 
-sub require_field {
-  $logger->trace("call require_field") if $logger;
-  my ($q, $name) = @_;
-  my $data = $q->param($name);
-  unless (defined $data) {
-    die("Required field '$name' was not passed to the CGI script.");
-  }
-  return $data;
-}
-
-sub bool_field {
-  $logger->trace("call bool_field") if $logger;
-  my ($q, $name) = @_;
-  my $data = $q->param($name);
-  return 0 if (not defined $data);
-  return $data eq '1';
-}
-
 sub check_parameters {
   $logger->trace("call check_parameters") if $logger;
   my ($utils, $q) = @_;
-  my %data = ();
+  my %d = ();
 
-  my ($file, $pasted, $use_pasted);
-  my ($fasta, $alphabet, $nseqs, $min, $max, $ave, $total);
-  
-  $file = $q->param('pos_file');
-  $pasted = $q->param('pos_pasted');
-  $use_pasted = &bool_field($q, 'pos_use_pasted');
+  my ($use_pasted, $name);
+  $use_pasted = $utils->param_bool($q, 'pos_use_pasted');
+  ($d{POS_FASTA}, undef, $d{POS_NUM}, $d{POS_MIN}, $d{POS_MAX}, 
+    $d{POS_AVE}, $d{POS_TOTAL}) = 
+  $utils->get_sequence_data($q->param('pos_pasted'), $q->param('pos_file'), 
+    PASTE => $use_pasted, ALPHA => 'DNA');
 
-  ($fasta, $alphabet, $nseqs, $min, $max, $ave, $total) = 
-      $utils->get_sequence_data($pasted, $file, 
-        PASTE => $use_pasted, ALPHA => 'DNA');
+  $name = 'sequences';
+  $d{POS_ORIG_NAME} = ($use_pasted ? $name : fileparse($q->param('pos_file')));
+  $d{POS_NAME} = &get_safe_name($d{POS_ORIG_NAME}, $name, 2);
 
-  $data{POS_FASTA} = $fasta;
-  $data{POS_NUM} = $nseqs;
-  $data{POS_MIN} = $min;
-  $data{POS_MAX} = $max;
-  $data{POS_AVE} = $ave;
-  $data{POS_TOTAL} = $total;
+  if ($utils->param_bool($q, 'has_negs')) {
+    $use_pasted = $utils->param_bool($q, 'neg_use_pasted');
 
-  $data{POS_NAME} = "sequences";
-  if (!$use_pasted) {
-    $data{POS_NAME} = &get_safe_file_name($file, $data{POS_NAME}, 2);
+    ($d{NEG_FASTA}, undef, $d{NEG_NUM}, $d{NEG_MIN}, $d{NEG_MAX}, 
+      $d{NEG_AVE}, $d{NEG_TOTAL}) = 
+    $utils->get_sequence_data($q->param('neg_pasted'), $q->param('neg_file'), 
+      NAME => 'comparative sequences', PASTE => $use_pasted, ALPHA => 'DNA');
+
+    $name = 'comparative_sequences';
+    $d{NEG_ORIG_NAME} = ($use_pasted ? $name : fileparse($q->param('neg_file')));
+    $d{NEG_NAME} = &get_safe_name($d{NEG_ORIG_NAME}, $name, 2);
   }
 
-  my $has_negs = require_field($q, 'has_negs');
-  if ($has_negs eq '1') {
-    $file = $q->param('neg_file');
-    $pasted = $q->param('neg_pasted');
-    $use_pasted = &bool_field($q, 'neg_use_pasted');
+  $d{EMAIL} = $utils->param_email($q);
 
-    ($fasta, $alphabet, $nseqs, $min, $max, $ave, $total) = 
-        $utils->get_sequence_data($pasted, $file,
-          NAME => 'comparative sequences', PASTE => $use_pasted, 
-          ALPHA => 'DNA');
+  $d{DESCRIPTION} = $utils->param_require($q, 'description');
 
-    $data{NEG_FASTA} = $fasta;
-    $data{NEG_NUM} = $nseqs;
-    $data{NEG_MIN} = $min;
-    $data{NEG_MAX} = $max;
-    $data{NEG_AVE} = $ave;
-    $data{NEG_TOTAL} = $total;
+  $d{LIMIT_EVALUE} = $utils->param_num($q, 'limit_evalue', 'evalue limit', 0);
 
-    $data{NEG_NAME} = 'comparative_sequences';
-    if (!$use_pasted) {
-      $data{NEG_NAME} = &get_safe_file_name($file, $data{NEG_NAME}, 2);
-    }
+  if ($utils->param_bool($q, 'limit_count_enabled')) {
+    $d{LIMIT_COUNT} = $utils->param_int($q, 'limit_count', 'maximum motif count', 1);
   }
 
-  $data{EMAIL} = $utils->param_email($q);
-
-  $data{DESCRIPTION} = &require_field($q, 'description');
-
-  my $limit_evalue = &getnum(&require_field($q, 'limit_evalue'));
-  if (not defined($limit_evalue)) {
-    $utils->whine("The evalue limit must be a number.");
-  }
-  $data{LIMIT_EVALUE} = $limit_evalue;
-
-  if ($q->param('limit_count_enabled')) {
-    my $limit_count_txt = require_field($q, 'limit_count');
-    if ($limit_count_txt !~ m/^\d+$/) {
-      $utils->whine("The motif count limit must be an integer.");
-    }
-    $data{LIMIT_COUNT} = &getnum($limit_count_txt);
-  }
-
-  return \%data;
+  return \%d;
 }
 
 sub make_arguments {

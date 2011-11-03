@@ -1682,10 +1682,10 @@ sub param_motif_db {
   my ($db_name, $db_databases, $up_origname, $up_name, $up_data);
   my ($up_alphabet, $up_count, $up_cols) = ('UNKNOWN', 0, 0);
 
-  my $param_db = (defined($opts{DB}) ? $opts{DB} : 'target_db');
-  my $param_file = (defined($opts{UP}) ? $opts{UP} : 'db_file');
-  my $alt = (defined($opts{ALT}) ? $opts{ALT} : 'targets.meme');
-  my $name = (defined($opts{NAME}) ? $opts{NAME} : 'target motif database');
+  my $param_db = (defined($opts{DB}) ? $opts{DB} : 'motif_db');
+  my $param_file = (defined($opts{UP}) ? $opts{UP} : 'motif_db_upload');
+  my $alt = (defined($opts{ALT}) ? $opts{ALT} : 'motif_db.meme');
+  my $name = (defined($opts{NAME}) ? $opts{NAME} : 'motif database');
   my $db_index = (defined($opts{DB_INDEX}) ? $opts{DB_INDEX} : $MOTIF_DB_INDEX);
 
   my $db = $self->param_require($q, $param_db);

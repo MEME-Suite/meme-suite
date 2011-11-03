@@ -203,68 +203,6 @@ sub make_form {
 } # make_form
 
 #
-# Get a required parameter and die if it's not submitted
-#
-sub require_field {
-  $logger->trace("call require_field") if $logger;
-  my ($q, $name) = @_;
-  my $data = $q->param($name);
-  unless (defined $data) {
-    $logger->error("Required field '$name' was not passed to the CGI script.") if $logger;
-    die("Required field '$name' was not passed to the CGI script.\n");
-  }
-  return $data;
-}
-
-#
-# Get a integer parameter; whine when bounds exceeded
-# or contains visible non-numeric chars; returns
-# undef when integer not avaliable
-#
-sub bounded_int_field {
-  my ($utils, $q, $name, $desc, $min, $max) = @_;
-  my $data = &require_field($q, $name);
-  if ($data =~ m/^\s*(\d+)\s*$/) {
-    my $num = $1;
-    if (defined($min) && $num < $min) {
-      $utils->whine("The $desc must be &ge; $min.");
-    } elsif (defined($max) && $num > $max) {
-      $utils->whine("The $desc must be &le; $max.");
-    } else {
-      return $num;
-    }
-  } elsif ($data !~ m/^\s*$/) {
-    $utils->whine("The $desc must be a number.");
-  }
-  return undef;
-}
-
-#
-# Get a float parameter; whine when bounds exceeded
-# or contains visible non-numeric chars; returns
-# undef when float not avaliable
-#
-sub pos_float_field {
-  my ($utils, $q, $name, $desc, $max) = @_;
-  my $data = &require_field($q, $name);
-  if ($data !~ m/^\s*$/) {
-    my $num = getnum($data);
-    if (defined($num)) {
-      if ($num <= 0) {
-        $utils->whine("The $desc must be &gt; 0.");
-      } elsif (defined($max) && $num > $max) {
-        $utils->whine("The $desc must be &le; $max.");
-      } else {
-        return $num;
-      }
-    } else {
-      $utils->whine("The $desc must be a number.");
-    }
-  }
-  return undef;
-}
-
-#
 # check the parameters and whine if any are bad
 #
 sub check_parameters {
@@ -292,7 +230,7 @@ sub check_parameters {
     $d{UPSEQS_ORIG_NAME} = fileparse($q->param('upload_db'));
     $d{UPSEQS_NAME} = get_safe_file_name($d{UPSEQS_ORIG_NAME}, 'uploaded', 2);
   } else {
-    my $dbid = &require_field($q, 'database');
+    my $dbid = $utils->param_require($q, 'database');
     if ($dbid =~ m/^\d+$/) {
       $logger->trace("call load_entry") if $logger;
       my @entry = load_entry($INDEX_PATH, $dbid);
@@ -310,13 +248,13 @@ sub check_parameters {
     }
   }
 
-  $d{BGWEIGHT} = &pos_float_field($utils, $q, 'pseudocount_weight', 'pseudocount weight');
-  $d{P_THRESH} = &pos_float_field($utils, $q, 'motif_hit_pthresh', 'motif hit pvalue threshold', 1);
-  $d{MAX_GAP} = &bounded_int_field($utils, $q, 'max_gap', 'maximum distance between adjacent hits', 0); 
-  $d{E_THRESH} = &pos_float_field($utils, $q, 'evalue_output_thresh', 'evalue maximum');
+  $d{BGWEIGHT} = $utils->param_num($q, 'pseudocount_weight', 'pseudocount weight', 0);
+  $d{P_THRESH} = $utils->param_num($q, 'motif_hit_pthresh', 'motif hit pvalue threshold', 0, 1);
+  $d{MAX_GAP} = $utils->param_int($q, 'max_gap', 'maximum distance between adjacent hits', 0); 
+  $d{E_THRESH} = $utils->param_num($q, 'evalue_output_thresh', 'evalue maximum', 0);
 
   # get the description
-  $d{DESCRIPTION} = &require_field($q, 'description');
+  $d{DESCRIPTION} = $utils->param_require($q, 'description');
 
   # get the email
   $d{EMAIL} = $utils->param_email($q);

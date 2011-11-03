@@ -106,13 +106,13 @@
               <!-- secondary motifs -->
               <h2 class="meme">Input the secondary motifs</h2>
               <div class="subcontent">
-                <select name="secondary_db" id="secondary_db" onchange="on_ch_db()">
+                <select name="motif_db" id="secondary_db" onchange="on_ch_db()">
+                  <option value="upload" style="font-style:italic;">Upload Your Own Database</option>
                   <!-- TMPL_LOOP NAME=dbs -->
                   <option value="<!-- TMPL_VAR ESCAPE=HTML NAME=db_id -->" 
-                  <!-- TMPL_IF NAME=checked -->checked="checked"<!-- /TMPL_IF -->
+                  <!-- TMPL_IF NAME=selected -->selected<!-- /TMPL_IF -->
                   ><!-- TMPL_VAR NAME=db_name --></option>
                   <!-- /TMPL_LOOP -->
-                  <option value="upload" style="font-style:italic;">Upload Your Own Database</option>
                 </select> 
                 <div class="help" onclick="show_toggle('pop_secondaries')">?</div><br>
                 <span class="pop_reference">
@@ -133,7 +133,7 @@
                 <div class="subcontent">
                   <h4 class="meme">Select a <a href="../doc/meme-format.html">MEME</a> motif database file.
                      <div class="help" onclick="show_toggle('pop_secondaries_file')">?</div></h4>
-                  <input type="file" name="secondary_file" id="db_upload" class="meme"><br>
+                  <input type="file" name="motif_db_upload" id="db_upload" class="meme"><br>
                   <span class="pop_reference">
                     <div class="pop_content" style="display:none" id="pop_secondaries_file">
                     <p>An uploaded database is a normal <a 
