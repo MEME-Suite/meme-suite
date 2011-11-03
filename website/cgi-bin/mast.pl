@@ -17,6 +17,7 @@ use MIME::Base64;
 use SOAP::Lite;
 
 use CatList qw(load_entry);
+use ExecUtils qw(stringify_arg);
 use Globals;
 use MemeWebUtils qw(loggable_date get_safe_file_name);
 use OpalServices;
@@ -360,6 +361,7 @@ sub make_arguments {
   $args .= ' -ev ' . $data->{EV};
   $args .= ' -mev ' . $data->{MEV} if (defined($data->{MEV}));
   $args .= ' -upload_db ' . $data->{SEQS_NAME} if (defined($data->{SEQS_NAME}));
+  $args .= ' -df ' . stringify_arg($data->{DB_NAME}) unless (defined($data->{SEQS_NAME}));
   $args .= ' ' . $data->{MOTIFS_NAME};
   $args .= ' ' . $data->{DB} unless (defined($data->{SEQS_NAME}));
 
@@ -439,6 +441,8 @@ sub submit_to_opal
     $inputfile = InputFileType->new($data->{SEQS_NAME}, $data->{SEQS_DATA});
     push(@infilelist, $inputfile);
   }
+  # Description
+  $inputfile = InputFileType->new("description", $data->{DESCRIPTION});
   # Email address file (for logging purposes only)
   $inputfile = InputFileType->new("address_file", $data->{EMAIL});
   push(@infilelist, $inputfile);

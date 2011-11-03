@@ -16,6 +16,7 @@ mast_webservice [options] <motifs file> [<sequence database>]
     -ev <thresh>      display sequences with evalue below this threshold
     -mev <thresh>     Ignore motifs with evalue above this threshold
     -upload_db <file> uploaded sequence database
+    -df <name>        Name to show for sequence database
     -help             brief help message
 
 =cut
@@ -73,6 +74,7 @@ my $norc = 0; #FALSE
 my $ev = undef;
 my $mev = undef;
 my $upload_db = undef;
+my $df = undef;
 # derived defaults
 my $db;
 my $bfile = undef;
@@ -95,6 +97,7 @@ $opts_ok = GetOptions(
   'ev=f' => \$ev,
   'mev=f' => \$mev,
   'upload_db=s' => \$upload_db,
+  'df=s' => \$df,
   'help|?' => \$help
 );
 ($motifs, $db_pattern) = @ARGV;
@@ -208,6 +211,10 @@ unless ($opts_ok) {
 
 # Run MAST
 my @mast_args = ($motifs, $db, '-oc', '.', '-nostatus', '-remcorr');
+#if (-e 'description') {
+  #TODO make mast accept a description file
+  #push(@mast_args, '-fdesc', 'description');
+#}
 push(@mast_args, '-bfile', $bfile) if (defined($bfile) && not $translate);
 push(@mast_args, '-minseqs', $nseqs) if defined($nseqs);
 push(@mast_args, '-dna') if $translate;
@@ -217,6 +224,7 @@ push(@mast_args, '-sep') if $sep;
 push(@mast_args, '-norc') if $norc;
 push(@mast_args, '-ev', $ev) if defined($ev);
 push(@mast_args, '-mev', $mev) if defined($mev);
+push(@mast_args, '-df', $df) if defined($df);
 
 add_status_msg('Starting mast<br><code>' . stringify_args('mast', @mast_args) . '</code>', $msg_list);
 
