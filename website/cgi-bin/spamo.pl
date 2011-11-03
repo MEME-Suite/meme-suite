@@ -244,5 +244,4 @@ sub submit_to_opal {
   my $verify = &make_verification($data);
 
   $utils->verify_opal_job($result, $data->{EMAIL}, $HELP_EMAIL, $verify);
-  $utils->print_tailers();
 }
