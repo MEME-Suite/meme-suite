@@ -7,14 +7,17 @@ use warnings;
 
 use lib qw(@PERLLIBDIR@);
 
-use CGI qw/:standard/;          # use the CGI package
+use CGI qw(:standard);
+use CGI::Carp qw(fatalsToBrowser);
+use File::Basename qw(fileparse);
 use MIME::Base64;
 use SOAP::Lite;
 
+use CatList qw(load_entry);
 use Globals;
+use MemeWebUtils qw(loggable_date get_safe_file_name is_numeric);
 use OpalServices;
 use OpalTypes;
-use MemeWebUtils qw(loggable_date get_safe_file_name);
 
 # Setup logging
 my $logger = undef;
@@ -138,7 +141,7 @@ sub make_form {
   my $motif_example = "../examples/sample-dna-motif.meme-io";
   my $example_type = "DNA minimal motif format file";
   my $inline_descr = "MEME motifs from sequences in file <tt>'".(defined $inline_name ? $inline_name : "")."'</tt>.";
-  my $req_left = $utils->make_address_field($address, $address_verify, 11, $tab);
+  my $req_left = $utils->make_address_field('', '', 11, $tab);
   #we could determine the alphabet from the inline_motifs (check_params does this) 
   #but this worked fine before when this variable wasn't even decared so for now I won't change it...
   my $alphabet = undef; 
@@ -149,7 +152,7 @@ sub make_form {
   my $req_right = $utils->make_supported_databases_field("database", "Sequence", $INDEX_PATH, $QUERY_URL, $DOC_URL);
   
   my $multi_species = "<a href=\"../help_multiple_genomes.html\"><b>Use multiple genomes:</b></A>";
-  my $checked = "yes";
+  my $checked = "1";
   my @values = ("Whenever avaliable,1", "Single genome only<br />,0");
   $req_right .= $utils->make_radio_field($multi_species, "multispecies", $checked, \@values, 12, $tab);
  
@@ -163,7 +166,7 @@ sub make_form {
 
   # optional left: description
   my $descr = "motifs";
-  my $opt_left = $utils->make_description_field($descr, $description);
+  my $opt_left = $utils->make_description_field($descr, '');
 
   #
   # finally print form
@@ -234,25 +237,46 @@ sub check_parameters {
   # get motifs
   $logger->trace("call upload_motif_file") if $logger;
   $d{MOTIFS_DATA} = $utils->upload_motif_file($q->param('motifs'), $q->param('inline_motifs'));
-  $d{MOTIFS_ORIG_NAME} = ($q->param('inline_motifs') ? $q->param('inline_name') : $q->param('motifs'));
+  $d{MOTIFS_ORIG_NAME} = fileparse($q->param('inline_motifs') ? $q->param('inline_name') : $q->param('motifs'));
   $d{MOTIFS_NAME} = get_safe_file_name($d{MOTIFS_ORIG_NAME}, 'motifs.meme', 2);
+  
+  # check motifs
+  (undef, $d{MOTIFS_ALPHA}, $d{MOTIFS_COUNT}, $d{MOTIFS_COLS}) = 
+  $utils->check_meme_motifs($d{MOTIFS_DATA}, ALPHA => 'DNA') if ($d{MOTIFS_DATA});
 
   # check if the search is multispecies
   $d{DB_MULTI} = &bool_field($q, 'multispecies');
 
   # get the database
-  my @entry = load_entry($INDEX_PATH, &int_field($q, 'database'));
-  $d{DB_NAME} = $entry[CatList::DB_NAME];
-  my @dbs = ($entry[CatList::DB_ROOT]);
-  my @cdb_names = ();
-  if ($d{DB_MULTI}) {
-    for (my $i = CatList::G_COMP_ROOT; $i < scalar(@entry); $i += 2) {
-      push(@dbs, $entry[$i]);
-      push(@comparative_names, $entry[$i+1]);
+  my $dbid = &require_field($q, 'database');
+  if ($dbid =~ m/^\d+$/) {
+    my @entry = load_entry($INDEX_PATH, $dbid);
+    $d{DB_NAME} = $entry[CatList::DB_NAME];
+    my @dbs = ($entry[CatList::DB_ROOT] . '.na');
+    my @cdb_names = ();
+    if ($d{DB_MULTI}) {
+      for (my $i = CatList::G_COMP_ROOT; $i < scalar(@entry); $i += 2) {
+        push(@dbs, $entry[$i] . '.na');
+        push(@cdb_names, $entry[$i+1]);
+      }
     }
+    $d{CDB_NAMES} = \@cdb_names;
+    $d{DBS} = \@dbs;
+  } else {
+    $utils->whine("You have not selected a database.");
   }
-  $d{CDB_NAMES} = \@cdb_names;
-  $d{DBS} = \@dbs;
+
+  # get the q-value significance threshold
+  my $qv_sig_threshold = &require_field($q, 'threshold');
+  unless (is_numeric($qv_sig_threshold)) {
+    $utils->whine("You have not entered a number for the " . 
+        "significance threshold.");
+  } elsif ($qv_sig_threshold < 0 || $qv_sig_threshold > $THRESHOLD_MAX) {
+    $utils->whine("You have not entered a valid significance threshold. " . 
+        "It must be &gt; 0 and &le; $THRESHOLD_MAX");
+  } else {
+    $d{QV_SIG_THRESHOLD} = $qv_sig_threshold;
+  }
 
   # get the email
   my $email = &require_field($q, 'address');
@@ -276,7 +300,8 @@ sub make_arguments {
   my $args = "";
 
   $args .= ' -t ' . $data->{QV_SIG_THRESHOLD} if (defined($data->{QV_SIG_THRESHOLD}));
-  $args .= ' ' $data->{MOTIFS_NAME} . ' ' . join(' ', @{$data->{DBS}});
+  $args .= ' ' . $data->{MOTIFS_NAME} . ' ' . join(' ', @{$data->{DBS}});
+  $logger->info($args) if $logger;
   return $args;
 }
 
@@ -302,7 +327,7 @@ sub make_verification {
 
   $template->param(motifs_name => $data->{MOTIFS_NAME});
   $template->param(motifs_orig_name => $data->{MOTIFS_ORIG_NAME});
-  $template->param(motifs_safe_name => $data->{MOTIFS_NAME} eq $data->{MOTIFS_ORIG_NAME});
+  $template->param(motifs_safe_name => $data->{MOTIFS_NAME} ne $data->{MOTIFS_ORIG_NAME});
   $template->param(motifs_alpha => $data->{MOTIFS_ALPHA});
   $template->param(motifs_count => $data->{MOTIFS_COUNT});
   $template->param(motifs_cols => $data->{MOTIFS_COLS});

@@ -9,7 +9,7 @@ DREME_SERVICE = $(bindir)/dreme_webservice
 FIMO_BINARY = $(sysconfdir)/fimo.sh
 GLAM2_BINARY = $(sysconfdir)/glam2.sh
 GLAM2SCAN_BINARY = $(sysconfdir)/glam2scan.sh
-GOMO_BINARY = $(sysconfdir)/gomo.sh
+GOMO_BINARY = $(bindir)/gomo_webservice
 MAST_BINARY = $(bindir)/mast_webservice
 MCAST_BINARY = $(sysconfdir)/mcast.sh
 MEME_BINARY = $(bindir)/meme-mast_webservice
@@ -53,7 +53,6 @@ SHELLFILES_IN = \
   fimo.sh.in \
   glam2.sh.in \
   glam2scan.sh.in \
-  gomo.sh.in \
   mcast.sh.in \
   timer.sh
 
@@ -124,7 +123,7 @@ if WEBSERVICE
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=SPAMO_${VERSION} -DappConfig=${sysconfdir}/spamo_config.xml
 endif
 
-etc_SCRIPTS = fimo.sh glam2.sh glam2scan.sh gomo.sh mcast.sh timer.sh
+etc_SCRIPTS = fimo.sh glam2.sh glam2scan.sh mcast.sh timer.sh
 
 etc_DATA = \
   $(DATABASE_FILES) \
@@ -183,9 +182,6 @@ glam2scan_config.xml: glam2scan_config.xml.in
 	$(SED) $(SED_GLAM2SCAN_OPAL) $? > $@
 
 glam2scan.sh: glam2scan.sh.in
-	$(SED) $(SEDBIN) $? > $@
-
-gomo.sh: gomo.sh.in
 	$(SED) $(SEDBIN) $? > $@
 
 gomo_config.xml: gomo_config.xml.in
@@ -253,7 +249,7 @@ DATABASE_FILES = \
 
 CLEANFILES = constants.xsl delay_draw.js.xsl dreme-to-html.css.xsl \
 	     dreme-to-html.js.xsl fimo.sh fimo_config.xml glam2.sh \
-             glam2_config.xml glam2scan.sh glam2scan_config.xml gomo.sh \
+             glam2_config.xml glam2scan.sh glam2scan_config.xml \
              gomo_config.xml gomo_db.index mast_config.xml mcast.sh \
              mcast_config.xml meme.css.xsl meme_config.xml meme-chip_config.xml \
              motif_logo.js.xsl spamo-to-html.css.xsl \

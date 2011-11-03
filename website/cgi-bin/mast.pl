@@ -13,6 +13,7 @@ use lib qw(@PERLLIBDIR@);
 
 use CGI qw(:standard);
 use CGI::Carp qw(fatalsToBrowser);
+use File::Basename qw(fileparse);
 use MIME::Base64;
 use SOAP::Lite;
 
@@ -277,7 +278,7 @@ sub check_parameters {
   # get motifs
   $logger->trace("call upload_motif_file") if $logger;
   $d{MOTIFS_DATA} = $utils->upload_motif_file($q->param('motifs'), $q->param('inline_motifs'));
-  $d{MOTIFS_ORIG_NAME} = ($q->param('inline_motifs') ? $q->param('inline_name') : $q->param('motifs'));
+  $d{MOTIFS_ORIG_NAME} = fileparse($q->param('inline_motifs') ? $q->param('inline_name') : $q->param('motifs'));
   $d{MOTIFS_NAME} = get_safe_file_name($d{MOTIFS_ORIG_NAME}, 'motifs.meme', 2);
   
   # check motifs
@@ -400,14 +401,14 @@ sub make_verification {
 
   $template->param(motifs_name => $data->{MOTIFS_NAME});
   $template->param(motifs_orig_name => $data->{MOTIFS_ORIG_NAME});
-  $template->param(motifs_safe_name => $data->{MOTIFS_NAME} eq $data->{MOTIFS_ORIG_NAME});
+  $template->param(motifs_safe_name => $data->{MOTIFS_NAME} ne $data->{MOTIFS_ORIG_NAME});
   $template->param(motifs_alpha => $data->{MOTIFS_ALPHA});
   $template->param(motifs_count => $data->{MOTIFS_COUNT});
   $template->param(motifs_cols => $data->{MOTIFS_COLS});
 
   $template->param(seqs_name => $data->{SEQS_NAME});
   $template->param(seqs_orig_name => $data->{SEQS_ORIG_NAME});
-  $template->param(seqs_safe_name => $data->{SEQS_NAME} eq $data->{SEQS_ORIG_NAME});
+  $template->param(seqs_safe_name => $data->{SEQS_NAME} ne $data->{SEQS_ORIG_NAME});
   $template->param(seqs_alpha => $data->{SEQS_ALPHA});
   $template->param(seqs_count => $data->{SEQS_COUNT});
   $template->param(seqs_min => $data->{SEQS_MIN});

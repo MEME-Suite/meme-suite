@@ -2,6 +2,7 @@
 <style type="text/css">
   td.table_label {
     width:20em;
+    vertical-align:top;
   }
   h5.section_label {
     margin-top:5px;
@@ -20,18 +21,18 @@
 <table class="info">
   <tr><td class="table_label">Motifs File</td>
   <td><!-- TMPL_VAR ESCAPE=HTML NAME=motifs_orig_name --></td></tr>
-  <tr><td class="table_label">Sequence Database</td>
+  <tr><td class="table_label">Primary Database</td>
+  <td><!-- TMPL_VAR NAME=db_name --></td></tr>
+  <!-- TMPL_IF NAME=db_multi -->
+  <tr><td class="table_label">Comparative Databases</td>
   <td>
-  <!-- TMPL_VAR NAME=db_name -->
-  <!-- TMPL_IF NAME=cdb_names -->
   <ul>
-  <!-- TMPL_LOOP NAME=cdb_names -->
-  <li><!-- TMPL_VAR NAME=cdb_name --></li>
-  <!-- /TMPL_LOOP -->
+    <!-- TMPL_LOOP NAME=cdb_names -->
+    <li><!-- TMPL_VAR NAME=cdb_name --></li>
+    <!-- /TMPL_LOOP -->
   </ul>
-  <!-- /TMPL_IF -->
   </td>
-  </tr>
+  <!-- /TMPL_IF -->
   <tr><td class="table_label">Significance threshold</td>
   <td>&lt; <!-- TMPL_VAR ESCAPE=HTML NAME=qv_sig_threshold --></td></tr>
 </table>
