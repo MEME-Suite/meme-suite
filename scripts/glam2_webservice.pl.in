@@ -1,0 +1,50 @@
+#!@WHICHPERL@
+=head1 NAME
+
+glam2_webservice - Run glam2 in a restricted mode and create an index webpage.
+
+=head1 SYNOPSIS
+
+glam2_webservice [options]
+
+  Options:
+    -help             brief help message
+
+=cut
+
+use strict;
+use warnings;
+
+use Fcntl qw(SEEK_SET);
+use File::Spec::Functions qw(tmpdir);
+use File::Temp qw(tempfile);
+use Getopt::Long;
+use Pod::Usage;
+
+use lib qw(@PERLLIBDIR@);
+
+use ExecUtils qw(stringify_args invoke);
+use MemeWebUtils qw(add_status_msg update_status loggable_date write_invocation_log);
+use Globals;
+
+# constants
+my $tmpdir = '@TMP_DIR@';
+# use the perl default if none is supplied or the replace fails
+$tmpdir = &tmpdir() if ($tmpdir eq '' || $tmpdir =~ m/^\@TMP[_]DIR\@$/);
+
+# variables for the service invocation log
+my $log_args = stringify_args(@ARGV);
+my $log_date = loggable_date();
+my $log_file = 'glam2-log';
+
+# error files
+my $messages = "messages.txt";
+
+#status page
+my $file_list;
+my @arg_errors = ();
+my $msg_list = [];
+my $program = 'GLAM2';
+my $page = 'index.html';
+my $refresh = 10;
+

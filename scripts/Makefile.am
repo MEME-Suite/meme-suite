@@ -1,4 +1,4 @@
-## $Id$
+## $Id: Makefile.am 6037 2011-09-27 05:46:03Z james_johnson $
 ##
 ## Process this file with automake to produce Makefile.in
 ##
@@ -130,7 +130,14 @@ DUALUSE_SERVICES = \
 
 WEBSERVICE_SERVICES = \
   dreme_webservice \
+  fimo_webservice \
+  glam2scan_webservice \
+  glam2_webservice \
+  gomo_webservice \
+  mast_webservice \
+  mcast_webservice \
   meme-chip_webservice \
+  meme-mast_webservice \
   spamo_webservice
 
 #utilities
