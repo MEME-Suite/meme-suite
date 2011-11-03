@@ -16,7 +16,6 @@ use lib qw(@PERLLIBDIR@);
 
 use CGI qw(:standard);
 use CGI::Carp qw(fatalsToBrowser);
-use Data::Dumper;
 use MIME::Base64;
 use SOAP::Lite;
 
@@ -38,10 +37,10 @@ unless ($@) {
 $logger->trace("Starting MEME CGI") if $logger;
 
 # setup constants
+my $PROGRAM = "MEME";
 my $BIN_DIR = "@MEME_DIR@/bin"; # directory for executables 
 my $MEME_SERVICE_URL = "@OPAL@/MEME_@S_VERSION@";
 my $HELP_EMAIL = '@contact@';
-my $PROGRAM = "MEME";
 
 &process_request();
 exit(0);
@@ -63,10 +62,10 @@ sub process_request {
   }
 }
 
-###############################################################################
-####            SUBROUTINES:
-###############################################################################
 
+#
+# display the form
+#
 sub display_form {
   $logger->trace("call display_form") if $logger;
   my ($utils, $q) = @_;
@@ -219,11 +218,11 @@ Enter the name of a file containing a
     my ($doc, $text, $options);
     $doc = "../meme-input.html#posonly";
     $text = "Search given <A HREF='$doc' <B>strand</B></A> only";
-    $options = $utils->make_checkbox("posonly", "1", $text, 0); 
+    $options = $utils->make_checkbox("posonly", 1, $text, 0); 
     $options .= "<BR>\n";
     $doc = "../meme-input.html#pal";
     $text = "Look for <A HREF='$doc'><B>palindromes</B></A> only";
-    $options .= $utils->make_checkbox("pal", "-pal", $text, 0); 
+    $options .= $utils->make_checkbox("pal", 1, $text, 0); 
     $opt_right .= $utils->make_dna_only($options);
   } # dna options
 
