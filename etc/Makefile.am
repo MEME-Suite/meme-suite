@@ -6,7 +6,7 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 DREME_SERVICE = $(bindir)/dreme_webservice
-FIMO_BINARY = $(sysconfdir)/fimo.sh
+FIMO_BINARY = $(bindir)/fimo_webservice
 GLAM2_BINARY = $(bindir)/glam2_webservice
 GLAM2SCAN_BINARY = $(bindir)/glam2scan_webservice
 GOMO_BINARY = $(bindir)/gomo_webservice
@@ -50,7 +50,6 @@ SED_TOMTOM_OPAL = -e 's%@TOMTOM_SERVICE@%$(TOMTOM_SERVICE)%'
 
 
 SHELLFILES_IN = \
-  fimo.sh.in \
   mcast.sh.in \
   timer.sh
 
@@ -121,7 +120,7 @@ if WEBSERVICE
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=SPAMO_${VERSION} -DappConfig=${sysconfdir}/spamo_config.xml
 endif
 
-etc_SCRIPTS = fimo.sh mcast.sh timer.sh
+etc_SCRIPTS = mcast.sh timer.sh
 
 etc_DATA = \
   $(DATABASE_FILES) \
@@ -160,9 +159,6 @@ constants.xsl: constants.xsl.in
 
 %.xsl: %
 	$(SED) 's/tname/$?/' xsl-wrapper.in | $(SED) '5r $?' > $@
-
-fimo.sh: fimo.sh.in
-	$(SED) $(SEDBIN) $? > $@
 
 dreme_config.xml: dreme_config.xml.in
 	$(SED) $(SED_DREME_OPAL) $? > $@
@@ -240,7 +236,7 @@ DATABASE_FILES = \
   fi
 
 CLEANFILES = constants.xsl delay_draw.js.xsl dreme-to-html.css.xsl \
-	     dreme-to-html.js.xsl fimo.sh fimo_config.xml \
+	     dreme-to-html.js.xsl fimo_config.xml \
              glam2_config.xml glam2scan_config.xml \
              gomo_config.xml gomo_db.index mast_config.xml mcast.sh \
              mcast_config.xml meme.css.xsl meme_config.xml meme-chip_config.xml \

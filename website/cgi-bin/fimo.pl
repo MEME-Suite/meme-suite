@@ -8,6 +8,8 @@ use warnings;
 use lib qw(@PERLLIBDIR@);
 
 use CGI qw(:standard);
+use CGI::Carp qw(fatalsToBrowser);
+use File::Basename qw(fileparse);
 use XML::Simple;
 
 use Globals;
@@ -15,48 +17,74 @@ use OpalServices;
 use OpalTypes;
 use MemeWebUtils;
 
+# Setup logging
+my $logger = undef;
+eval {
+  require Log::Log4perl;
+  Log::Log4perl->import();
+};
+unless ($@) {
+  Log::Log4perl::init('@APPCONFIGDIR@/logging.conf');
+  $logger = Log::Log4perl->get_logger('meme.cgi.mast');
+}
+$logger->trace("Starting MAST CGI") if $logger;
 
-# get the directories using the new installation scheme
-my $logs = "@MEME_DIR@/LOGS";	# directory for logs
-my $bin = "@MEME_DIR@/bin";	# binary directory
-my $index_path = "@MEME_DIR@/etc/fasta_db.index";
-my $query_url = "get_db_list.cgi?db_names=fasta_db.csv&mode=xml&catid=~category~";
-my $doc_url =   "get_db_list.cgi?db_names=fasta_db.csv&mode=doc";
-my $service_url = "@OPAL@/FIMO_@S_VERSION@";
-my $email_contact = '@contact@';
-
-# default globals
+# setup constants
 my $PROGRAM = "FIMO";
+my $BIN_DIR = "@MEME_DIR@/bin";	# binary directory
+my $SERVICE_URL = "@OPAL@/FIMO_@S_VERSION@";
+my $HELP_EMAIL = '@contact@';
+my $INDEX_PATH = "@MEME_DIR@/etc/fasta_db.index";
+my $QUERY_URL = "get_db_list.cgi?db_names=fasta_db.csv&mode=xml&catid=~category~";
+my $DOC_URL =   "get_db_list.cgi?db_names=fasta_db.csv&mode=doc";
 my $MAX_UPLOAD_SIZE = 1000000;
-my $utils = new MemeWebUtils($PROGRAM, $bin);
-# globals from get_params
-my ($options, $action, $address, $address_verify, $description, $inline_motifs, $inline_name, $output_pthresh, $norc, $upload_db_name, $motif_file_name);
-my $database_id;
-# globals from check_params
-my $motif_data;
-my ($motifs_found, $motif_alphabet, $nmotifs, $total_cols);
-my ($db, $uploaded_data, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $db_menu_name, $db_long_name, $db_descr);
 
-# get the parameters for the query
-get_params();
 
-# if there is no action specified, print an input form
-if (! $action) {
-  print_form() unless $utils->has_errors();
-} else {
-  check_params();
-  submit_opal() unless $utils->has_errors();
-  $utils->print_tailers();
+&process_request();
+exit(0);
+
+sub process_request {
+  $logger->trace("call process_request") if $logger;
+  my $q = CGI->new;
+  my $utils = new MemeWebUtils($PROGRAM, $BIN_DIR);
+  
+  unless (defined $q->param('target_action')) { # display the form
+    &display_form($utils, $q);
+  } else { # try to submit to the webservice
+    my $data = &check_parameters($utils, $q);
+    if (!$utils->has_errors()) {
+      &submit_to_opal($utils, $q, $data);
+    } else {
+      $utils->print_tailers();
+    }
+  }
 }
 
-##############################
-# SUBROUTINES 		     #
-##############################
+#
+# display the form
+#
+sub display_form {
+  $logger->trace("call display_form") if $logger;
+  my ($utils, $q) = @_;
+
+  #open the template
+  #my $template = HTML::Template->new(filename => 'dreme.tmpl');
+
+  #fill in parameters
+  #$template->param(version => $VERSION);
+  #$template->param(help_email => $HELP_EMAIL);
+
+  if (!$utils->has_errors()) { # output the html
+    print $q->header, &make_form($utils, $q);
+  } else { # finish off the errors
+    $utils->print_tailers();
+  }
+}
 
 #
-# print the input form
+# make the input form
 #
-sub print_form {
+sub make_form {
   my $action = "fimo.cgi";
   my $logo = "../doc/images/fimo_logo.png";
   my $alt = "$PROGRAM logo";
@@ -80,7 +108,7 @@ sub print_form {
   # required right side: database
   my $fasta_doc = "../doc/fasta-format.html";
   my $sample_db = "../examples/sample-kabat.seq";
-  my $req_right = $utils->make_supported_databases_field("database", "Sequence", $index_path, $query_url, $doc_url);
+  my $req_right = $utils->make_supported_databases_field("database", "Sequence", $INDEX_PATH, $QUERY_URL, $DOC_URL);
   $req_right .= "<BR>\n<B>or</B>\n<BR>\n";
   $req_right .= $utils->make_upload_fasta_field("upload_db", $MAX_UPLOAD_SIZE, $fasta_doc, $sample_db);
 
@@ -103,7 +131,7 @@ sub print_form {
   $opt_right .= "<BR><BR>\n";
   #my $text = "Scan given <A HREF='$doc' <B>strand</B></A> only (DNA motifs only)";
   my $text = "Scan given strand only";
-  $opt_right .= $utils->make_checkbox("norc", "1", $text, 0);
+  $opt_right .= $utils->make_checkbox("norc", 1, $text, 0);
   $opt_right .= "<BR>\n";
 
   my $optional = $utils->make_input_table("Optional", $opt_left, '<td style="width: 60%;">' .
@@ -140,158 +168,224 @@ sub print_form {
   };
 
   #
-  # print final form
+  # make final form
   #
   my $form = $utils->make_submission_form(
     $utils->make_form_header($PROGRAM, "Submission form"),
     $utils->make_submission_form_top($action, $logo, $alt, $form_description),
     $required,
     $optional, 
-    $utils->make_submit_button("Start search", $email_contact),
+    $utils->make_submit_button("Start search", $HELP_EMAIL),
     $utils->make_submission_form_bottom() . $custom_track_links,
     $utils->make_submission_form_tailer()
   );
-  print "Content-Type: text/html \n\n$form";
+  return $form;
 
 
-} # print_form
-
-#
-# Make verification message in HTML
-#
-sub make_verification {
-
-  my $content = "<HR>\n<UL>\n";
-
-  $content .= "<LI> Description: <B>$description</B>\n" if $description;
-  $content .= "<LI> Motif file name: <B>$motif_file_name</B>\n" if $motif_file_name;
-  $content .= "<LI> Number of motifs: <B>$nmotifs</B>\n" if $nmotifs;
-  $content .= "<LI> Total motif columns: <B>$total_cols</B>\n" if $total_cols;
-  $content .= "<LI> Motif alphabet: <B>$motif_alphabet</B>\n" if $motif_alphabet;
-  $content .= "<LI> Database to search: <B>$db_menu_name ($db)</B>\n" if $db_menu_name;
-  $content .= "$db_descr\n" if $db_descr;
-  $content .= "<LI> Motif match display threshold: <B><I>p</I>-value $output_pthresh</B>\n"; 
-  $content .= "<LI> Scan given strand only</B>\n" if $norc; 
-  $content .= "</UL>\n";
-
-  return($content);
-
-} # make_verification
+} # make_form
 
 #
-# get parameters from the input
+# Get a required parameter and die if it's not submitted
 #
-sub get_params {
+sub require_field {
+  $logger->trace("call require_field") if $logger;
+  my ($q, $name) = @_;
+  my $data = $q->param($name);
+  unless (defined $data) {
+    $logger->error("Required field '$name' was not passed to the CGI script.") if $logger;
+    die("Required field '$name' was not passed to the CGI script.\n");
+  }
+  return $data;
+}
 
-  # command options
-  $options = "--verbosity 0";
+#
+# Get a boolean parameter, undefined counts as false
+#
+sub bool_field {
+  $logger->trace("call bool_field") if $logger;
+  my ($q, $name) = @_;
+  my $data = $q->param($name);
+  return 0 if (not defined $data);
+  return $data eq '1';
+}
 
-  # retrieve the fields from the form
-  $action = param('target_action');
-  $address = param('address');
-  $address_verify = param('address_verify');
-  $description = param('description');
-  $inline_motifs = param('inline_motifs');
-  $inline_name = param('inline_name');
-  $output_pthresh = param('output_pthresh'); 
-  $options .= " --output-pthresh $output_pthresh" if $output_pthresh;
-  $norc = param('norc');  
-  $options .= ' --norc ' if $norc;
-  $database_id = param('database');
-  $upload_db_name = param('upload_db');
-  #$motif_file_name = param('motifs'); 
-  $motif_file_name = $inline_motifs ? $inline_name : param('motifs');
+#
+# Get a required field and check it matches the allowed
+# number pattern
+#
+sub num_field {
+  $logger->trace("call num_field") if $logger;
+  my ($q, $name) = @_;
+  my $data = &require_field($q, $name);
+  if ($data =~ m/^(1|0\.0*[1-9]|1e-[1-9]0*)$/) {
+    return $1;
+  } elsif ($data eq '') {
+    return undef;
+  } else {
+    $logger->error("Number field '$name' was not a number as required.") if $logger;
+    die("Number field '$name' was not a number as required.\n");
+  }
+}
+
+#
+# check the parameters and whine if any are bad
+#
+sub check_parameters {
+  $logger->trace("call check_parameters") if $logger;
+  my ($utils, $q) = @_;
+  my %d = ();
+
+  # get motifs
+  $d{MOTIFS_DATA} = $utils->upload_motif_file($q->param('motifs'), $q->param('inline_motifs'));
+  $d{MOTIFS_ORIG_NAME} = fileparse($q->param('inline_motifs') ? $q->param('inline_name') : $q->param('motifs'));
+  $d{MOTIFS_NAME} = get_safe_file_name($d{MOTIFS_ORIG_NAME}, 'motifs.meme', 2);
   
-  # check list of DBs
-  #open(DB_NAMES, "<$dbnames") || $utils->whine("Cannot open list of databases.");
-  #close(DB_NAMES);
+  # check motifs
+  (undef, $d{MOTIFS_ALPHA}, $d{MOTIFS_COUNT}, $d{MOTIFS_COLS}) = 
+  $utils->check_meme_motifs($d{MOTIFS_DATA}, %motif_options) if ($d{MOTIFS_DATA});
 
-} # get_params
-
-#
-# check the user input
-#
-sub check_params {
-
-  # set working directory to LOGS directory
-  chdir($logs) || $utils->whine("Can't cd to $logs");
-
-  # check that valid email address was provided
-  $utils->check_address($address);
-
-  # check description field
-  $utils->check_description($description);
-
-  #check pvalue threshold
-  $utils->check_pvalue($output_pthresh);
-
-  # create file containing motifs
-  $motif_data = $utils->upload_motif_file($motif_file_name, $inline_motifs);
-
-  # check motifs and get the alphabet
-  ($motifs_found, $motif_alphabet, $nmotifs, $total_cols) = 
-    $utils->check_meme_motifs($motif_data) if ($motif_data);
-
-  # check norc option
-  $utils->check_dna_only($motif_alphabet, "Scan given strand only", "with DNA motifs") if ($norc && defined $motif_alphabet);
-
-  # choose the appropriate database
-  if ($motif_alphabet) {
-    my $translate_dna = 0; # I'm uncertain if this should have a value, it was previous undefined so I guess false is the same thing...
-    my $short_dna_only = 0; #fimo has no problems with long sequences
-    ($db, $uploaded_data, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $db_menu_name, $db_long_name, $db_descr) =
-      $utils->get_db_name($motif_alphabet, $upload_db_name, $MAX_UPLOAD_SIZE, $translate_dna, $short_dna_only, $index_path, $database_id);
+  # get the sequences
+  if ($q->param('upload_db')) {
+    $logger->trace("call get_sequence_data") if $logger;
+    ($d{UPSEQS_DATA}, $d{UPSEQS_ALPHA}, $d{UPSEQS_COUNT}, $d{UPSEQS_MIN}, 
+      $d{UPSEQS_MAX}, $d{UPSEQS_AVG}, $d{UPSEQS_TOTAL}) = 
+    $utils->get_sequence_data('', $q->upload('upload_db'), 
+      NAME => 'uploaded dataset', ALPHA => $seqs_alpha);
+    # get the sequences name
+    $d{UPSEQS_ORIG_NAME} = fileparse($q->param('upload_db'));
+    $d{UPSEQS_NAME} = get_safe_file_name($d{UPSEQS_ORIG_NAME}, 'uploaded', 2);
+  } else {
+    my $dbid = &require_field($q, 'database');
+    if ($dbid =~ m/^\d+$/) {
+      $logger->trace("call load_entry") if $logger;
+      my @entry = load_entry($INDEX_PATH, $dbid);
+      my $db_name = $entry[CatList::DB_NAME];
+      # check the alphabet and length of the database
+      unless (($entry[CatList::DB_NUCL] && $d{MOTIFS_ALPHA} eq 'DNA') || 
+        ($entry[CatList::DB_PROT] && $d{MOTIFS_ALPHA} eq 'PROTEIN')) {
+        $utils->whine("There is no ".$d{MOTIFS_ALPHA}." version of database '$db_name'.");
+      } else {
+        $d{DBSEQS_NAME} = $db_name;
+        $d{DBSEQS_DB} = $entry[CatList::DB_ROOT] . ($seqs_dna ? '.na' : '.aa');
+      }
+    } else {
+      $utils->whine("You have not selected a database.");
+    }
   }
 
-} # check_params
+  $d{NORC} = &bool_field($q, 'norc');
+  $d{PV} = &num_field($q, 'output_pthresh');
+
+  # get the description
+  $d{DESCRIPTION} = &require_field($q, 'description');
+
+  # get the email
+  my $email = &require_field($q, 'address');
+  my $email_confirm = &require_field($q, 'address_verify');
+  if ($email ne $email_confirm) {
+    $utils->whine("Your email address does not match the confirmation email address.");
+  } else {
+    $logger->trace("call check_address") if $logger;
+    $utils->check_address($email, $HELP_EMAIL);
+  }
+  $d{EMAIL} = $email;
+
+  return \%d;
+}
+
+#
+# make the arguments list
+#
+sub make_arguments {
+  $logger->trace("call make_arguments") if $logger;
+  my ($data) = @_;
+  my $args = "";
+  
+  $args .= ' -upseqs ' . $data->{UPSEQS} if (defined($data->{UPSEQS}));
+  $args .= ' -pvthresh ' . $data->{PV} if (defined($data->{PV}));
+  $args .= ' -norc' if ($data->{NORC});
+
+  $logger->info($args) if $logger;
+  return $args;
+}
+
+#
+# make the verification message in HTML
+#
+sub make_verification {
+  $logger->trace("call make_verification") if $logger;
+  my ($data) = @_;
+
+  #open the template
+  my $template = HTML::Template->new(filename => 'fimo_verify.tmpl');
+  $template->param(description => $data->{DESCRIPTION});
+
+  $template->param(pv => $data->{PV});
+  $template->param(norc => $data->{NORC});
+
+  $template->param(motifs_name => $data->{MOTIFS_NAME});
+  $template->param(motifs_orig_name => $data->{MOTIFS_ORIG_NAME});
+  $template->param(motifs_safe_name => $data->{MOTIFS_NAME} ne $data->{MOTIFS_ORIG_NAME});
+  $template->param(motifs_alpha => $data->{MOTIFS_ALPHA});
+  $template->param(motifs_count => $data->{MOTIFS_COUNT});
+  $template->param(motifs_cols => $data->{MOTIFS_COLS});
+
+  $template->param(dbseqs_name => $data->{DBSEQS_NAME});
+
+  $template->param(upseqs_name => $data->{UPSEQS_NAME});
+  $template->param(upseqs_orig_name => $data->{UPSEQS_ORIG_NAME});
+  $template->param(upseqs_safe_name => $data->{UPSEQS_NAME} ne $data->{UPSEQS_ORIG_NAME});
+  $template->param(upseqs_alpha => $data->{UPSEQS_ALPHA});
+  $template->param(upseqs_count => $data->{UPSEQS_COUNT});
+  $template->param(upseqs_min => $data->{UPSEQS_MIN});
+  $template->param(upseqs_max => $data->{UPSEQS_MAX});
+  $template->param(upseqs_avg => $data->{UPSEQS_AVG});
+  $template->param(upseqs_total => $data->{UPSEQS_TOTAL});
+
+  return $template->output;
+}
 
 #
 # Submit job to OPAL
 #
 sub submit_opal
 {
-  my $fimo = OpalServices->new(service_url => $service_url);
+  my ($utils, $q, $data) = @_;
 
-  #
-  # create the command
-  #
-  my $args = "motifs $db $options";
+  my $verify = &make_verification($data);
 
-  #
+  my $fimo = OpalServices->new(service_url => $SERVICE_URL);
+
   # start OPAL request
-  #
   my $req = JobInputType->new();
-  $req->setArgs($args);
-  #
+  $req->setArgs(&make_arguments($data));
   # create list of OPAL file objects
-  #
   my @infilelist = ();
-  # 1) Motif File
-  my $inputfile = InputFileType->new("motifs", $motif_data);
-  push(@infilelist, $inputfile);
-  # 2) Uploaded sequence file
-  if ($db_alphabet ne "local") {
-    $inputfile = InputFileType->new($db, $uploaded_data);
-    push(@infilelist, $inputfile);
+  # Motif File
+  push(@infilelist, InputFileType->new($data->{MOTIFS_NAME}, $data->{MOTIFS_DATA}));
+  # Uploaded sequence file
+  if ($data->{UPSEQS_NAME}) {
+    push(@infilelist, InputFileType->new($data->{UPSEQS_NAME}, $data->{UPSEQS_DATA}));
+  }
+  # Description file
+  if ($data->{DESCRIPTION}) {
+    push(@infilelist, InputFileType->new("description", $data->{DESCRIPTION}));
   }
   # Email address file (for logging purposes only)
-  $inputfile = InputFileType->new("address_file", $address);
-  push(@infilelist, $inputfile);
+  push(@infilelist, InputFileType->new("address_file", $data->{EMAIL}));
   # Submit time file (for logging purposes only)
-  $inputfile = InputFileType->new("submit_time_file", `date -u '+%d/%m/%y %H:%M:%S'`);
-  push(@infilelist, $inputfile);
+  push(@infilelist, InputFileType->new("submit_time_file", loggable_date()));
 
   # Add file objects to request
   $req->setInputFile(@infilelist);
 
   # output HTTP header
-  print "Content-type: text/html\n\n";
+  print $q->header;
 
   # Submit the request to OPAL
   my $result = $fimo->launchJob($req);
 
   # Give user the verification form and email message
-  my $verify = make_verification();
-  $utils->verify_opal_job($result, $address, $email_contact, $verify);
+  $utils->verify_opal_job($result, $data->{EMAIL}, $HELP_EMAIL, $verify);
 
 } # submit
