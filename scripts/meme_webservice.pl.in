@@ -1,11 +1,11 @@
 #!@WHICHPERL@
 =head1 NAME
 
-meme-mast_webservice - Run meme and mast in a restricted mode and create an index webpage.
+meme_webservice - Run meme and mast in a restricted mode and create an index webpage.
 
 =head1 SYNOPSIS
 
-meme-mast_webservice [options] <sequences>
+meme_webservice [options] <sequences>
 
   Options: 
     -alpha [dna|protein]      The alphabet of the sequences. Default: dna

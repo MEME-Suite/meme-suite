@@ -1,30 +1,69 @@
 <appConfig xmlns="http://nbcr.sdsc.edu/opal/types" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
-  <metadata>
-    <usage><![CDATA[mcast [optional arguments] <mfile> <sequence file>]]></usage>
+  <metadata appName="MCAST">
+    <usage>Find clusters of motifs</usage>
     <info xsd:type="xsd:string">
     <![CDATA[
-        mcast [options] <motif file> <sequence file>
+    mcast_webservice [options] <motifs> <sequence db>
 
-        Options:
-
-          [-p-thresh <value>]      p-value threshold for motif hits 
-                                   (default=0.0005).
-          [-max-gap <value>]       Maximum allowed distance between adjacent hits 
-                                   (default=200).
-          [-e-thresh <value>]      Print matches with E-values less than E 
-                                   (default=100).
-          [-bg-weight <b>]         Add b * background frequency to each count in query. 
-                                   (default: b = 4 )
-          [-bg-file <file>]        File containing n-order Markov background model.
-          [-lowcomp <threshold>]   Remove low complexity motifs from query 
-                                   (default = include all motifs in query).
-          [-synth]                 Use synthetic scores for distribution
-          [-text]                  Output plain text rather than HTML.
-          [-scratch <dir>]         Directory for temporary files (default=current).
-          [-transfac]              is in TRANSFAC format (default: MEME format)
+      Options:
+        -upseqs <file>    Uploaded sequences
+        -bgweight <b>     Add b * background frequency to each count in query
+        -p_thresh <pv>    p-value threshold for motif hits
+        -max_gap  <gap>   Maximum allowed distance between adjacent hits
+        -e_thresh <ev>    Print matches with E-values less than E
+        -help             brief help message
     ]]>
     </info>
+    <types>
+      <taggedParams>
+        <param>
+          <id>upseqs</id>
+          <tag>-upseqs</tag>
+          <paramType>FILE</paramType>
+          <ioType>INPUT</ioType>
+          <textDesc>Uploaded sequences</textDesc>
+        </param>
+        <param>
+          <id>bgweight</id>
+          <tag>-bgweight</tag>
+          <paramType>FLOAT</paramType>
+          <textDesc>Background weight</textDesc>
+        </param>
+        <param>
+          <id>p_thresh</id>
+          <tag>-p_thresh</tag>
+          <paramType>FLOAT</paramType>
+          <textDesc>Motif hit p-value threshold</textDesc>
+        </param>
+        <param>
+          <id>max_gap</id>
+          <tag>-max_gap</tag>
+          <paramType>INT</paramType>
+          <textDesc>Maximum Gap</textDesc>
+        </param>
+        <param>
+          <id>e_thresh</id>
+          <tag>-e_thresh</tag>
+          <paramType>FLOAT</paramType>
+          <textDesc>Print E-value threshold</textDesc>
+      </taggedParams>
+      <untaggedParams>
+        <param>
+          <id>motifs</id>
+          <paramType>FILE</paramType>
+          <ioType>INPUT</ioType>
+          <required>true</required>
+          <textDesc>Motifs</textDesc>
+        </param>
+        <param>
+          <id>database</id>
+          <paramType>STRING</paramType>
+          <required>true</required>
+          <textDesc>Database Name</textDesc>
+        </param>
+      </untaggedParams>
+    </types>
   </metadata>
-  <binaryLocation>@BINARYLOCATION@</binaryLocation>
+  <binaryLocation>@MCAST_SERVICE@</binaryLocation>
   <parallel>false</parallel>
 </appConfig>

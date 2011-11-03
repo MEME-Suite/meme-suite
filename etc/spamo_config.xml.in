@@ -1,43 +1,39 @@
 <appConfig xmlns="http://nbcr.sdsc.edu/opal/types" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
-  <metadata>
-    <usage><![CDATA[spamo]]></usage>
+  <metadata appName="SPAMO">
+    <usage>Find co-factor motifs by looking for motifs which appear at significant spacings to a primary motif</usage>
     <info>
     <![CDATA[
-    spamo_webservice [--uploaded <uploaded secondary motifs>] [--margin <size>] <sequences file> <primary motif file> <secondary motif databases>
+    spamo_webservice [options] <sequences file> <primary motif> <secondary db patterns>
 
-    Flags
-     
-    Tagged Parameters
-      uploaded <uploaded database>  - add the uploaded database to the list of secondary motif databases
-      margin <size> - size of the margin
-
-    Parameters
-
-      Sequences File
-        The sequences to be used to calculate spacings of the primary and secondary motifs. Paths not allowed and will be dropped.
-
-      Primary Motif File
-        Name of the primary motif file. Paths not allowed and will dropped.
-
-      Secondary Motif Databases
-        A pattern or a list of motif databases for which spacings will be calculated.
+      Options:
+        -uploaded <file>  file containing uploaded secondary motif database
+        -margin <margin>  margin parameter passed to spamo
+        -dumpseqs         dump the sequence matches to a file for each significant primary/secondary
+        -help             brief help message
     ]]>
     </info>
     <!-- information about command-line arguments -->
     <types>
+      <flags>
+        <flag>
+          <id>dumpseqs</id>
+          <tag>-dumpseqs</tag>
+          <textDesc>Dump sequence matches</textDesc>
+        </flag>
+      </flags>
       <taggedParams>
         <separator> </separator>
         <param>
           <id>uploaded_secondary_motifs</id>
-          <tag>--uploaded</tag>
+          <tag>-uploaded</tag>
           <paramType>FILE</paramType>
           <ioType>INPUT</ioType>
           <required>false</required>
-          <textDesc>Additional Secondary Motifs</textDesc>
+          <textDesc>Alternate Secondary Motifs</textDesc>
         </param>
         <param>
           <id>margin</id>
-          <tag>--margin</tag>
+          <tag>-margin</tag>
           <paramType>INT</paramType>
           <required>false</required>
           <textDesc>Margin</textDesc>

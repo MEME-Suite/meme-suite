@@ -24,19 +24,19 @@ meme-chip_webservice - Does an automated analysis of a ChIPseq DNA sequence data
 meme-chip_webservice [options] <sequences> <motif db patterns>
 
  Options:
-  -run-mast                 : run MAST - motif alignment & search tool
-  -run-ama                  : run AMA - average motif affinity
-  -bfile            <bf>    : background file
+  -run-mast                   run MAST - motif alignment & search tool
+  -run-ama                    run AMA - average motif affinity
+  -bfile            <bf>      background file
 
  MEME Specific Options:
-  -meme-mod [oops|zoops|anr]: sites used in a single sequence
-  -meme-minw        <num>   : minimum motif width
-  -meme-maxw        <num>   : maximum motif width
-  -meme-nmotifs     <num>   : maximum number of motifs to find
-  -meme-minsites    <num>   : minimum number of sites per motif
-  -meme-maxsites    <num>   : maximum number of sites per motif
-  -meme-norevcomp           : search given strand only (note meme uses -revcomp so it's the opposite)
-  -meme-pal                 : look for palindromes only (requires DNA - but then MEME-ChIP only works with DNA)
+  -meme-mod [oops|zoops|anr]  sites used in a single sequence
+  -meme-minw        <num>     minimum motif width
+  -meme-maxw        <num>     maximum motif width
+  -meme-nmotifs     <num>     maximum number of motifs to find
+  -meme-minsites    <num>     minimum number of sites per motif
+  -meme-maxsites    <num>     maximum number of sites per motif
+  -meme-norevcomp             search given strand only (note meme uses -revcomp so it's the opposite)
+  -meme-pal                   look for palindromes only (requires DNA - but then MEME-ChIP only works with DNA)
 
  Outputs to the directory that it is run in.
 

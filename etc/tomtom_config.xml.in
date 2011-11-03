@@ -1,39 +1,28 @@
 <appConfig xmlns="http://nbcr.sdsc.edu/opal/types" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <metadata appName="TOMTOM">
-    <usage><![CDATA[TOMTOM is a program for comparing a supplied motif with a database of motifs.]]></usage>
+    <usage>Search for similar motifs in motif databases</usage>
     <info>
     <![CDATA[
-    tomtom_webservice [--niced] [--uploaded <uploaded database>] [--m <name>] [--mi <index>] [--completescores] 
-          (pearson|ed|sandelin) (evalue|qvalue) <threshold> <query motif file> <target databases>
+    tomtom_webservice [options] <query motifs> <motif databases>
 
-    Flags
-       niced     - run tomtom niced.
-       completescores - incorporate unaligned columns into match scores.
-     
-    Tagged Parameters
-       uploaded <uploaded database>  - add the uploaded database to the list of target databases
-       m <name> - filter query motifs by name (id); repeatable
-       mi <index> - filter query motifs by file order; repeatable
-
-    Parameters
+      Options:
+        -dist (pearson|ed|sandelin)   distance function to use; default pearson
+        -ev <evalue>                  evalue threshold; default 10; not usable with -qv
+        -qv <qvalue>                  qvalue threshold; not usable with -ev
+        -m <name>                     filter query motifs by name (id); repeatable
+        -mi <index>                   filter query motifs by file order; repeatable
+        -uptargets <file>             uploaded target motifs
+        -incomplete_scores            don't included unaligned parts of the motif in scoring
+        -niced                        run tomtom niced
+        -help                         brief help message
 
       Distance Functions
         pearson - Pearson correlation coefficient
         ed - Euclidean distance
         sandelin - Sandelin-Wasserman similarity function
 
-      Threshold Type
-        evalue - Threshold is a E-value
-        qvalue - Threshold is a q-value
-
-      Threshold
-        The threshold value. A q-value of larger than or equal to 1 will cause an error.
-
-      Query Motif File
-        Name of the motif file. Paths not allowed and will dropped
-
-      Target Databases
-        A pattern or a list of target databases to be searched.
+      Motif Databases
+        The motif databases may be specified as a pattern using * as a wildcard.
     ]]>
     </info>
 
@@ -41,87 +30,74 @@
     <types>
       <flags>
         <flag>
-          <id>niced</id>
-          <tag>--niced</tag>
-          <textDesc>Runs Tomtom niced</textDesc>
+          <id>incomplete_scores</id>
+          <tag>-incomplete_scores</tag>
           <default>false</default>
-        </flag>
+          <textDesc>Score only aligned portions</textDesc>
         <flag>
-          <id>completescores</id>
-          <tag>--completescores</tag>
-          <textDesc>Runs Tomtom in complete column scoring mode.</textDesc>
-          <default>true</default>
+          <id>niced</id>
+          <tag>-niced</tag>
+          <default>false</default>
+          <textDesc>Run tomtom niced.</textDesc>
         </flag>
       </flags>
       <taggedParams>
         <separator> </separator>
         <param>
-          <id>uploaded</id>
-          <tag>--uploaded</tag>
-          <paramType>FILE</paramType>
-          <ioType>INPUT</ioType>
-          <required>false</required>
-          <textDesc>Target Motif Database</textDesc>
+          <id>dist</id>
+          <tag>-dist</tag>
+          <paramType>STRING</paramType>
+          <required>true</required>
+          <value>pearson</value>
+          <value>ed</value>
+          <value>sandelin</value>
+        </param>
+        <param>
+          <id>ev</id>
+          <tag>-ev</tag>
+          <paramType>FLOAT</paramType>
+        </param>
+        <param>
+          <id>qv</id>
+          <tag>-qv</tag>
+          <paramType>FLOAT</paramType>
+        </param>
+        <!-- these 2 parameters are repeatable but I'm not sure how to indicate that -->
+        <param>
+          <id>mi</id>
+          <tag>-mi</tag>
+          <paramType>INT</paramType>
         </param>
         <param>
           <id>m</id>
-          <tag>--m</tag>
+          <tag>-m</tag>
           <paramType>STRING</paramType>
-          <required>false</required>
-          <textDesc>Filter by Motif Name</textDesc>
         </param>
         <param>
-          <id>mi</id>
-          <tag>--mi</tag>
-          <paramType>INT</paramType>
-          <required>false</required>
-          <textDesc>Filter by Motif Order</textDesc>
+          <id>uptargets</id>
+          <tag>-uptargets</tag>
+          <paramType>FILE</paramType>
+          <ioType>INPUT</ioType>
+          <textDesc>Uploaded Motif Database</textDesc>
         </param>
       </taggedParams>
       <untaggedParams>
         <param>
-          <id>dist</id>
-          <paramType>STRING</paramType>
-          <value>pearson</value>
-          <value>ed</value>
-          <value>sandelin</value>
-          <required>true</required>
-          <default>pearson</default>
-          <textDesc>Distance Function</textDesc>
-        </param>
-        <param>
-          <id>ttype</id>
-          <paramType>STRING</paramType>
-          <value>evalue</value>
-          <value>qvalue</value>
-          <required>true</required>
-          <default>evalue</default>
-          <textDesc>Threshold Type</textDesc>
-        </param>
-        <param>
-          <id>thresh</id>
-          <paramType>FLOAT</paramType>
-          <required>true</required>
-          <default>0.5</default>
-          <textDesc>Threshold</textDesc>
-        </param>
-        <param>
-          <id>motif</id>
+          <id>queries</id>
           <paramType>FILE</paramType>
           <ioType>INPUT</ioType>
           <required>true</required>
-          <textDesc>Query Motif</textDesc>
+          <textDesc>Query Motifs</textDesc>
         </param>
         <param>
-          <id>dbs</id>
-          <paramType>STRING</paramType>
-          <required>true</required>
-          <textDesc>Target Databases Pattern</textDesc>
+          <id>dbtargets</id>
+          <paramType>FILE</paramType>
+          <ioType>INPUT</ioType>
+          <textDesc>Motif Database Name</textdesc>
         </param>
       </untaggedParams>
     </types>
   </metadata>
   <binaryLocation>@TOMTOM_SERVICE@</binaryLocation>
-  <validateArgs>false</validateArgs>
   <parallel>false</parallel>
 </appConfig>
