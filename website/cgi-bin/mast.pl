@@ -354,6 +354,13 @@ sub make_arguments {
   my @st_opts = ('', ' -sep', ' -norc');
   my $args = "";
 
+  # Opal is stupid and splits on any space.
+  # to pass a string with spaces the spaces
+  # must be encoded or they will end up at
+  # the other end as seperate arguments
+  my $db_name_no_space = $data->{DB_NAME};
+  $db_name_no_space =~ s/ /_/g;
+
   $args .= ' -dna' if ($data->{TRANSLATE});
   $args .= ' -seqp' if ($data->{SEQP});
   $args .= ' -comp' if ($data->{COMP});
@@ -361,7 +368,7 @@ sub make_arguments {
   $args .= ' -ev ' . $data->{EV};
   $args .= ' -mev ' . $data->{MEV} if (defined($data->{MEV}));
   $args .= ' -upload_db ' . $data->{SEQS_NAME} if (defined($data->{SEQS_NAME}));
-  $args .= ' -df ' . stringify_arg($data->{DB_NAME}) unless (defined($data->{SEQS_NAME}));
+  $args .= ' -df ' . $db_name_no_space unless (defined($data->{SEQS_NAME}));
   $args .= ' ' . $data->{MOTIFS_NAME};
   $args .= ' ' . $data->{DB} unless (defined($data->{SEQS_NAME}));
 

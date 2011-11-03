@@ -16,7 +16,7 @@ mast_webservice [options] <motifs file> [<sequence database>]
     -ev <thresh>      display sequences with evalue below this threshold
     -mev <thresh>     Ignore motifs with evalue above this threshold
     -upload_db <file> uploaded sequence database
-    -df <name>        Name to show for sequence database
+    -df <name>        Name to show for sequence database; underscores are converted to spaces
     -help             brief help message
 
 =cut
@@ -111,6 +111,9 @@ while ($opts_msg = <$err_tmp>) {
   push(@arg_errors, $opts_msg);
 }
 close($err_tmp);
+
+# convert underscores to spaces (this was to bypass opals stupid argument parsing which can't handle quoted strings)
+$df =~ s/_/ /g if (defined($df));
 
 # remove any path from the files to ensure they are in this directory
 if (defined($motifs)) {
