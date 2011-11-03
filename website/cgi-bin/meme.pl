@@ -15,7 +15,6 @@ use warnings;
 use lib qw(@PERLLIBDIR@);
 
 use CGI qw(:standard);
-use CGI::Carp qw(fatalsToBrowser);
 use MIME::Base64;
 use SOAP::Lite;
 
@@ -33,6 +32,11 @@ eval {
 unless ($@) {
   Log::Log4perl::init('@APPCONFIGDIR@/logging.conf');
   $logger = Log::Log4perl->get_logger('meme.cgi.meme');
+  $SIG{__DIE__} = sub {
+    return if ($^S);
+    $logger->fatal(@_);
+    die @_;
+  };
 }
 $logger->trace("Starting MEME CGI") if $logger;
 
@@ -300,15 +304,15 @@ sub check_parameters {
   $d{MODE} = $utils->param_choice($q, 'dist', 'oops', 'zoops', 'anr');
 
   # get the motif width bounds
-  $d{MINW} = $utils->param_int($q, 'minw', 'minimum width' $MINW, $MAXW, 6);
-  $d{MAXW} = $utils->param_int($q, 'maxw', 'maximum width', $dMINW, $MAXW, 50);
+  $d{MINW} = $utils->param_int($q, 'minw', 'minimum width', $MINW, $MAXW, 6);
+  $d{MAXW} = $utils->param_int($q, 'maxw', 'maximum width', $MINW, $MAXW, 50);
   if ($d{MINW} > $d{MAXW}) {
     $utils->whine("The minimum width (" . $d{MINW} . ") must be less than ".
       "or equal to the maximum width (" . $d{MAXW} . ").");
   }
 
   # get the motif count bound
-  $d{NMOTIFS} = $utils->param_int($q, 'nmotifs', 'maximum motifs', 1, undef 3);
+  $d{NMOTIFS} = $utils->param_int($q, 'nmotifs', 'maximum motifs', 1, undef, 3);
 
   # get the optional description
   $d{DESCRIPTION} = $utils->param_require($q, 'description');

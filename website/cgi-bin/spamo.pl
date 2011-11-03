@@ -6,23 +6,37 @@ use warnings;
 use lib qw(@PERLLIBDIR@);
 
 use CGI;
-use CGI::Carp qw(fatalsToBrowser);
 use Fcntl;
 use File::Basename qw(fileparse);
 use HTML::Template;
 
 use CatList qw(open_entries_iterator load_entry DB_ROOT DB_NAME);
-use MotifUtils qw(seq_to_intern matrix_to_intern intern_to_iupac intern_to_meme motif_id motif_width);
 use MemeWebUtils qw(getnum get_safe_name get_safe_file_name loggable_date);
+use MotifUtils qw(seq_to_intern matrix_to_intern intern_to_iupac intern_to_meme motif_id motif_width);
 use OpalServices;
 use OpalTypes;
+
+# Setup logging
+my $logger = undef;
+eval {
+  require Log::Log4perl;
+  Log::Log4perl->import();
+};
+unless ($@) {
+  Log::Log4perl::init('@APPCONFIGDIR@/logging.conf');
+  $logger = Log::Log4perl->get_logger('meme.cgi.spamo');
+  $SIG{__DIE__} = sub {
+    return if ($^S);
+    $logger->fatal(@_);
+    die @_;
+  };
+}
+$logger->trace("Starting SpaMo CGI") if $logger;
 
 
 $CGI::POST_MAX = 1024 * 20000; # 20Mb upload limit
 
 #defaults
-my $SAFE_NAME_CHARACTERS = 'a-zA-Z0-9:_\.-';
-my $SAFE_NAME = '^[a-zA-Z0-9:_\.][a-zA-Z0-9:_\.-]*$';
 my $MOTIFS_DB_INDEX = '@MEME_DIR@/etc/motif_db.index';
 my $VERSION = '@S_VERSION@';
 my $PROGRAM = 'SPAMO';
@@ -30,7 +44,7 @@ my $HELP_EMAIL = '@contact@';
 my $BIN_DIR = '@MEME_DIR@/bin';
 my $SPAMO_SERVICE_URL = "@OPAL@/SPAMO_@S_VERSION@";
 
-process_request();
+&process_request();
 exit(0);
 
 #

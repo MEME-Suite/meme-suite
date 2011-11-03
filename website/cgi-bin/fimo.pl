@@ -8,7 +8,6 @@ use warnings;
 use lib qw(@PERLLIBDIR@);
 
 use CGI qw(:standard);
-use CGI::Carp qw(fatalsToBrowser);
 use File::Basename qw(fileparse);
 use XML::Simple;
 
@@ -27,6 +26,11 @@ eval {
 unless ($@) {
   Log::Log4perl::init('@APPCONFIGDIR@/logging.conf');
   $logger = Log::Log4perl->get_logger('meme.cgi.fimo');
+  $SIG{__DIE__} = sub {
+    return if ($^S);
+    $logger->fatal(@_);
+    die @_;
+  };
 }
 $logger->trace("Starting FIMO CGI") if $logger;
 
@@ -259,11 +263,11 @@ sub make_arguments {
   my ($data) = @_;
   my @args = ();
   
-  push($args, '-upseqs', $data->{UPSEQS_NAME}) if (defined($data->{UPSEQS_NAME}));
-  push($args, '-pvthresh', $data->{PV}) if (defined($data->{PV}));
-  push($args, '-norc') if ($data->{NORC});
-  push($args, $data->{MOTIFS_NAME});
-  push($args, $data->{DBSEQS_DB});
+  push(@args, '-upseqs', $data->{UPSEQS_NAME}) if (defined($data->{UPSEQS_NAME}));
+  push(@args, '-pvthresh', $data->{PV}) if (defined($data->{PV}));
+  push(@args, '-norc') if ($data->{NORC});
+  push(@args, $data->{MOTIFS_NAME});
+  push(@args, $data->{DBSEQS_DB});
 
   $logger->info(join(' ', @args)) if $logger;
   return @args;

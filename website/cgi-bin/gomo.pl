@@ -8,14 +8,13 @@ use warnings;
 use lib qw(@PERLLIBDIR@);
 
 use CGI qw(:standard);
-use CGI::Carp qw(fatalsToBrowser);
 use File::Basename qw(fileparse);
 use MIME::Base64;
 use SOAP::Lite;
 
 use CatList qw(load_entry);
 use Globals;
-use MemeWebUtils qw(loggable_date get_safe_file_name is_numeric);
+use MemeWebUtils qw(loggable_date get_safe_name is_numeric);
 use OpalServices;
 use OpalTypes;
 
@@ -28,6 +27,11 @@ eval {
 unless ($@) {
   Log::Log4perl::init('@APPCONFIGDIR@/logging.conf');
   $logger = Log::Log4perl->get_logger('meme.cgi.gomo');
+  $SIG{__DIE__} = sub {
+    return if ($^S);
+    $logger->fatal(@_);
+    die @_;
+  };
 }
 $logger->trace("Starting GOMO CGI") if $logger;
 
@@ -198,7 +202,7 @@ sub check_parameters {
   $logger->trace("call upload_motif_file") if $logger;
   $d{MOTIFS_DATA} = $utils->upload_motif_file($q->param('motifs'), $q->param('inline_motifs'));
   $d{MOTIFS_ORIG_NAME} = fileparse($q->param('inline_motifs') ? $q->param('inline_name') : $q->param('motifs'));
-  $d{MOTIFS_NAME} = get_safe_file_name($d{MOTIFS_ORIG_NAME}, 'motifs.meme', 2);
+  $d{MOTIFS_NAME} = get_safe_name($d{MOTIFS_ORIG_NAME}, 'motifs.meme', 2);
   
   # check motifs
   (undef, $d{MOTIFS_ALPHA}, $d{MOTIFS_COUNT}, $d{MOTIFS_COLS}) = 

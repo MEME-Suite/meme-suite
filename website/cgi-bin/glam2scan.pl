@@ -8,7 +8,6 @@ use warnings;
 use lib qw(@PERLLIBDIR@);
 
 use CGI qw(:standard);
-use CGI::Carp qw(fatalsToBrowser);
 use File::Basename qw(fileparse);
 use MIME::Base64;
 use SOAP::Lite;
@@ -28,6 +27,11 @@ eval {
 unless ($@) {
   Log::Log4perl::init('@APPCONFIGDIR@/logging.conf');
   $logger = Log::Log4perl->get_logger('meme.cgi.glam2scan');
+  $SIG{__DIE__} = sub {
+    return if ($^S);
+    $logger->fatal(@_);
+    die @_;
+  };
 }
 $logger->trace("Starting GLAM2Scan CGI") if $logger;
 

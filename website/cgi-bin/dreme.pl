@@ -5,8 +5,7 @@ use warnings;
 
 use lib qw(@PERLLIBDIR@);
 
-use CGI;
-use CGI::Carp qw(fatalsToBrowser);
+use CGI qw(:standard);
 use HTML::Template;
 
 use MemeWebUtils qw(getnum get_safe_file_name loggable_date);
@@ -22,8 +21,13 @@ eval {
 unless ($@) {
   Log::Log4perl::init('@APPCONFIGDIR@/logging.conf');
   $logger = Log::Log4perl->get_logger('meme.cgi.dreme');
+  $SIG{__DIE__} = sub {
+    return if ($^S);
+    $logger->fatal(@_);
+    die @_;
+  };
 }
-$logger->trace("Starting dreme CGI") if $logger;
+$logger->trace("Starting DREME CGI") if $logger;
 
 # constants
 my $VERSION = '@S_VERSION@';

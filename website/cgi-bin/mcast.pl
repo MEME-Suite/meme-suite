@@ -8,7 +8,6 @@ use warnings;
 use lib qw(@PERLLIBDIR@);
 
 use CGI qw(:standard);
-use CGI::Carp qw(fatalsToBrowser);
 use File::Basename qw(fileparse);
 use XML::Simple;
 
@@ -27,6 +26,11 @@ eval {
 unless ($@) {
   Log::Log4perl::init('@APPCONFIGDIR@/logging.conf');
   $logger = Log::Log4perl->get_logger('meme.cgi.mcast');
+  $SIG{__DIE__} = sub {
+    return if ($^S);
+    $logger->fatal(@_);
+    die @_;
+  };
 }
 $logger->trace("Starting MCAST CGI") if $logger;
 
@@ -268,7 +272,7 @@ sub check_parameters {
 sub make_arguments {
   $logger->trace("call make_arguments") if $logger;
   my ($data) = @_;
-  my $args = ();
+  my @args = ();
   push(@args, '-upseqs', $data->{UPSEQS_NAME}) if (defined($data->{UPSEQS_NAME}));
   push(@args, '-bgweight', $data->{BGWEIGHT}) if (defined($data->{BGWEIGHT}));
   push(@args, '-p_thresh', $data->{P_THRESH}) if (defined($data->{P_THRESH}));
