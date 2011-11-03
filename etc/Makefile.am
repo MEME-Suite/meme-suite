@@ -12,7 +12,7 @@ GLAM2SCAN_BINARY = $(bindir)/glam2scan_webservice
 GOMO_BINARY = $(bindir)/gomo_webservice
 MAST_BINARY = $(bindir)/mast_webservice
 MCAST_BINARY = $(bindir)/mcast_webservice
-MEME_BINARY = $(bindir)/meme-mast_webservice
+MEME_BINARY = $(bindir)/meme_webservice
 MEMECHIP_SERVICE = $(bindir)/meme-chip_webservice
 SPAMO_SERVICE = $(bindir)/spamo_webservice
 TOMTOM_SERVICE = $(bindir)/tomtom_webservice
@@ -227,12 +227,14 @@ DATABASE_FILES = \
   fi
 
 CLEANFILES = constants.xsl delay_draw.js.xsl dreme-to-html.css.xsl \
-	     dreme-to-html.js.xsl fimo_config.xml \
+             dreme-to-html.js.xsl dreme_config.xml fimo_config.xml \
              glam2_config.xml glam2scan_config.xml \
              gomo_config.xml gomo_db.index mast_config.xml \
              mcast_config.xml meme.css.xsl meme_config.xml meme-chip_config.xml \
              motif_logo.js.xsl spamo-to-html.css.xsl \
-             spamo-to-html.js.xsl spamo_graph.js.xsl $(DATABASE_INDEXES)
+             spamo-to-html.js.xsl spamo_config.xml spamo_graph.js.xsl \
+             tomtom_config.xml \
+             $(DATABASE_INDEXES)
 
 EXTRA_DIST = $(ETCFILES) \
              constants.xsl.in db_general.csv db_other_genomes.csv delay_draw.js \
