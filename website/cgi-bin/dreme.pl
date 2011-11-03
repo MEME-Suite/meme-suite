@@ -6,9 +6,10 @@ use warnings;
 use lib qw(@PERLLIBDIR@);
 
 use CGI qw(:standard);
+use File::Basename qw(fileparse);
 use HTML::Template;
 
-use MemeWebUtils qw(getnum get_safe_file_name loggable_date);
+use MemeWebUtils qw(getnum get_safe_name loggable_date);
 use OpalServices;
 use OpalTypes;
 

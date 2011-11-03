@@ -15,13 +15,14 @@ use warnings;
 use lib qw(@PERLLIBDIR@);
 
 use CGI qw(:standard);
+use File::Basename qw(fileparse);
 use MIME::Base64;
 use SOAP::Lite;
 
 use Globals;
 use OpalServices;
 use OpalTypes;
-use MemeWebUtils qw(loggable_date);
+use MemeWebUtils qw(get_safe_name get_safe_file_name loggable_date);
 
 # Setup logging
 my $logger = undef;

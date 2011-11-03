@@ -236,7 +236,7 @@ sub check_parameters {
   $d{REVCOMP} = $utils->param_bool($q, '-2');
 
   # get the description
-  $d{DESCRIPTION} = &require_field($q, 'description');
+  $d{DESCRIPTION} = $utils->param_require($q, 'description');
 
   # get the email
   $d{EMAIL} = $utils->param_email($q);

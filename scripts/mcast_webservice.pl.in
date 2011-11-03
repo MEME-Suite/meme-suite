@@ -22,7 +22,7 @@ use warnings;
 
 use Fcntl qw(SEEK_SET);
 use File::Basename qw(fileparse);
-use File::Spec::Functions qw(tmpdir);
+use File::Spec::Functions qw(catfile tmpdir);
 use File::Temp qw(tempfile);
 use Getopt::Long;
 use Pod::Usage;
