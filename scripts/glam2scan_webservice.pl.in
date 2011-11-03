@@ -169,49 +169,71 @@ my @glam2scan_args = ('-o', 'glam2scan.txt');
 push(@glam2scan_args, '-n', $aligns) if (defined($aligns));
 push(@glam2scan_args, '-2') if ($revcomp);
 push(@glam2scan_args, ($alpha eq 'DNA' ? 'n' : 'p'), $motifs, $sequences);
-
-add_status_msg('Starting glam2scan<br><code>' . stringify_args('glam2scan', @glam2scan_args) . '</code>', $msg_list);
-
-update_status($page, $program, $refresh, $file_list, $msg_list, "Starting");
-
-my ($time, $status_code);
 # create the symlink
 symlink($dbdir, 'db') unless $up_seqs;
-# run the program
-$status_code = invoke(
+run_prog(
   PROG => 'glam2scan', 
-  ARGS => \@glam2scan_args, 
+  ARGS => \@glam2scan_args,
   BIN => '@BINDIR@', 
-  ALL_FILE => $messages, 
-  TIME => \$time);
+  ALL_FILE => $messages
+);
 # remove the simlink
 unlink('db') unless $up_seqs;
 
-my $status_msg;
-if ($status_code != 0) {
-  if ($status_code == -1) {
-    $status_msg = "glam2scan failed to run";
-  } elsif ($status_code & 127) {
-    $status_msg = "glam2scan process died with signal " . 
-        ($status_code & 127) . ", " . 
-        (($status_code & 128) ? 'with' : 'without') . " coredump";
-  } else {
-    $status_msg = "glam2scan exited with error code " . ($status_code >> 8);
-  }
-  print STDERR $status_msg;
-  push(@{$file_list}, {file => $messages, desc => 'Error Messages'});
-} else {
-  $status_msg = 'glam2scan ran successfully in ' . 
-      (int($time * 100 + 0.5) / 100) . ' seconds';
-  push(@{$file_list}, {file => $messages, desc => 'Warning Messages'});
-}
-add_status_msg($status_msg, $msg_list);
+run_prog(
+  PROG => 'glam2scan2html', 
+  ARGS => [],
+  BIN => '@BINDIR@', 
+  IN_FILE => 'glam2scan.txt',
+  OUT_FILE => 'glam2scan.html',
+  ERR_FILE => $messages
+);
 
-update_status($page, $program, 0, $file_list, $msg_list, 
-    ($status_code ? "Error" : "Done"));
-
-
+update_status($page, $program, 0, $file_list, $msg_list, "Done");
 write_invocation_log($log_file, $log_date, $log_args);
-exit(1) if $status_code;
+exit(0);
+
+# Run the program and record if it succeeded to the status messages
+sub run_prog {
+  my (%options) = @_;
+
+  my $prog = $options{PROG};
+  my @args = @{$options{ARGS}};
+
+  add_status_msg('Starting '.$prog.'<br><code>' . stringify_args($prog, @args) . '</code>', $msg_list);
+
+  update_status($page, $program, $refresh, $file_list, $msg_list, "Starting");
+
+  my ($time, $status_code);
+  # run the program
+  $status_code = invoke(@_, TIME => \$time);
+  my $status_msg;
+  if ($status_code != 0) {
+    if ($status_code == -1) {
+      $status_msg = $prog . " failed to run";
+    } elsif ($status_code & 127) {
+      $status_msg = $prog . " process died with signal " . 
+          ($status_code & 127) . ", " . 
+          (($status_code & 128) ? 'with' : 'without') . " coredump";
+    } else {
+      $status_msg = $prog . " exited with error code " . ($status_code >> 8);
+    }
+    print STDERR $status_msg;
+    push(@{$file_list}, {file => $messages, desc => 'Error Messages'});
+  } else {
+    $status_msg = $prog . ' ran successfully in ' . 
+        (int($time * 100 + 0.5) / 100) . ' seconds';
+  }
+  add_status_msg($status_msg, $msg_list);
+
+  update_status($page, $program, ($status_code ? 0 : $refresh), 
+    $file_list, $msg_list, ($status_code ? "Error" : ""));
+
+  if ($status_code) {
+    write_invocation_log($log_file, $log_date, $log_args);
+    exit(1);
+  }
+}
+
 1;
 
