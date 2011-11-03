@@ -132,7 +132,7 @@ static BOOLEAN_T read_raw_sequence
 
     // Skip non-alphabetic characters.
     if (!isalpha(a_char)) {
-      if ((a_char != ' ') && (a_char != '\t') && (a_char != '\n')) {
+      if ((a_char != ' ') && (a_char != '\t') && (a_char != '\n') && (a_char != '\r')) {
         fprintf(stderr, "Warning: Skipping character %c in sequence %s.\n",
                 a_char, name);
       }
