@@ -115,7 +115,6 @@ foreach my $arg_error (@arg_errors) {
   print STDERR $arg_error, "\n";
   add_status_msg($arg_error, $msg_list);
 }
-pod2usage(2) unless $opts_ok;
 
 # setup status page
 $file_list = [{file => 'dreme.html', desc => 'DREME html output'},
@@ -138,7 +137,7 @@ update_status($page, $program, ($opts_ok ? $refresh : 0), $file_list,
 # exit if there was an error reading the arguments
 unless ($opts_ok) {
   write_invocation_log($log_file, $log_date, $log_args);
-  exit(1);
+  pod2usage(2);
 }
 
 # construct the arguments to dreme
