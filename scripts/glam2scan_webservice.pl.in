@@ -144,9 +144,10 @@ foreach my $arg_error (@arg_errors) {
 
 # setup status page
 $file_list = [
-    {file => 'glam2scan.html', desc => 'GLAM2 html output'},
-    {file => 'glam2scan.xml', desc => 'GLAM2 xml output'}, 
-    {file => 'glam2scan.txt', desc => 'GLAM2 txt output'}
+    {file => 'glam2scan.html', desc => 'GLAM2SCAN html output'},
+    {file => 'glam2scan.txt', desc => 'GLAM2SCAN txt output'},
+    {file => $motifs, desc => 'GLAM2 Input Alignment'}, 
+    {file => $up_seqs, desc => 'Uploaded Sequence Database'}
 ];
 
 if ($opts_ok) {

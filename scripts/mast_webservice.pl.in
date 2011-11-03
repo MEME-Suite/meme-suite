@@ -194,7 +194,9 @@ foreach my $arg_error (@arg_errors) {
 $file_list = [
     {file => 'mast.html', desc => 'MAST html output'},
     {file => 'mast.xml', desc => 'MAST xml output'}, 
-    {file => 'mast.txt', desc => 'MAST txt output'}
+    {file => 'mast.txt', desc => 'MAST txt output'},
+    {file => $motifs, desc => 'Input Motifs'},
+    {file => $upload_db, desc => 'Uploaded Input Sequences'},
 ];
 
 if ($opts_ok) {

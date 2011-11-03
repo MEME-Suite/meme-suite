@@ -149,7 +149,8 @@ foreach my $arg_error (@arg_errors) {
 $file_list = [
     {file => 'gomo.html', desc => 'GOMO html output'},
     {file => 'gomo.xml', desc => 'GOMO xml output'}, 
-    {file => 'gomo.txt', desc => 'GOMO txt output'}
+    {file => 'gomo.txt', desc => 'GOMO txt output'},
+    {file => $motifs, desc => 'Input Motifs'}
 ];
 
 if ($opts_ok) {
