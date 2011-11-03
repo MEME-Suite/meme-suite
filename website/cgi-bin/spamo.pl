@@ -169,7 +169,7 @@ sub param_secondaries {
     my $file = $q->upload('secondary_file');
     $uploaded_database = do { local $/;  <$file> };
     close($file);
-    $uploaded_name = get_safe_filename($q->param('secondary_file'), 
+    $uploaded_name = get_safe_file_name($q->param('secondary_file'), 
       'uploaded_secondaries.meme', 0);
     (undef, undef, $uploaded_count, $uploaded_cols) =
     $utils->check_meme_motifs($uploaded_database, 
