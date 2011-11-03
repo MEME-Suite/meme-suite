@@ -26,9 +26,9 @@ eval {
 };
 unless ($@) {
   Log::Log4perl::init('@APPCONFIGDIR@/logging.conf');
-  $logger = Log::Log4perl->get_logger('meme.cgi.mast');
+  $logger = Log::Log4perl->get_logger('meme.cgi.fimo');
 }
-$logger->trace("Starting MAST CGI") if $logger;
+$logger->trace("Starting FIMO CGI") if $logger;
 
 # setup constants
 my $PROGRAM = "FIMO";
