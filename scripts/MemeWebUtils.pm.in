@@ -1311,17 +1311,16 @@ sub check_meme_motifs {
     $total_cols = eval(join "+", @widths);
     $motifs_found = ($nmatrices > 0);
   }
-
-  if (defined($options{ALPHA}) && $motif_alphabet ne $options{ALPHA}) {
+  if ($motif_alphabet ne "PROTEIN" and $motif_alphabet ne "DNA") {
+    $self->whine(
+      "The motifs submitted for the $dataset_name used an unknown alphabet."
+    );
+    $motifs_found = 0;
+    $motif_alphabet = 'UNKNOWN';
+  } elsif (defined($options{ALPHA}) && $motif_alphabet ne $options{ALPHA}) {
     $self->whine(
       "The motifs submitted for the $dataset_name used the $motif_alphabet ",
       "alphabet but $PROGRAM expected the " . $options{ALPHA} . " alphabet."
-    );
-    $motifs_found = 0;
-  } elsif ($motif_alphabet ne "PROTEIN" and $motif_alphabet ne "DNA") {
-    $self->whine(
-      "The motifs submitted for the $dataset_name used the $motif_alphabet ",
-      "alphabet but that is not a legal alphabet."
     );
     $motifs_found = 0;
   }
@@ -1371,6 +1370,7 @@ sub check_meme_motifs_as_xml {
       
       if ($motif_alphabet ne "PROTEIN" and $motif_alphabet ne "DNA") {
         $self->whine("Untranslatable alphabet string in XML: $alphabet_string");
+        $motif_alphabet = 'UNKNOWN';
       }
 
       my $model = $ref->{'MEME'}->{'model'};
@@ -1439,6 +1439,7 @@ sub check_meme_motifs_as_html {
         chop($motif_alphabet = `$BIN_DIR/alphtype $value 2>&1`);
         if ($motif_alphabet ne "PROTEIN" and $motif_alphabet ne "DNA") {
           $self->whine("Untranslatable alphabet string in HTML: $value");
+          $motif_alphabet = 'UNKNOWN';
         }
       } elsif ($name =~ m/^pspm\d+$/i) {
         my $width = int($value =~ m/letter-probability matrix:\s+alength=\s+\d+\s+w=\s+(\d+)/i);
