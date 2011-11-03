@@ -202,12 +202,12 @@ sub make_verification {
   $template->param(pos_total => $data->{POS_TOTAL});
 
   if ($data->{NEG_NAME}) {
-    $template->param(neg_file => $data->{POS_NAME});
-    $template->param(neg_count => $data->{POS_NUM});
-    $template->param(neg_min => $data->{POS_MIN});
-    $template->param(neg_max => $data->{POS_MAX});
-    $template->param(neg_avg => $data->{POS_AVE});
-    $template->param(neg_total => $data->{POS_TOTAL});
+    $template->param(neg_file => $data->{NEG_NAME});
+    $template->param(neg_count => $data->{NEG_NUM});
+    $template->param(neg_min => $data->{NEG_MIN});
+    $template->param(neg_max => $data->{NEG_MAX});
+    $template->param(neg_avg => $data->{NEG_AVE});
+    $template->param(neg_total => $data->{NEG_TOTAL});
   }
 
   $template->param(evalue => $data->{LIMIT_EVALUE});

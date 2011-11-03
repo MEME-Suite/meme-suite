@@ -37,55 +37,59 @@ unless ($@) {
 }
 $logger->trace("Starting MEME CGI") if $logger;
 
-our $upload_negfile_name; #why is this decared as 'our'?
-
-# get the directories using the new installation scheme
-my $dir = "@MEME_DIR@";		# installed directory
-my $logs = "$dir/LOGS";		# directory for temp files
-my $bin = "$dir/bin";		# directory for executables 
-my $service_url = "@OPAL@/MEME_@S_VERSION@";
-my $email_contact = '@contact@';
-my $short_dna_only = 1;            # only short sequence bfiles
-my $names_file = 'fasta_db.csv';
-my $dbnames_url = "@SITE_URL@/cgi-bin/get_db_list.cgi?db_names=$names_file&short_only=$short_dna_only";
-my $db_doc_url = $dbnames_url . "&doc=1";
-
-# defaults
+# setup constants
+my $BIN_DIR = "@MEME_DIR@/bin"; # directory for executables 
+my $MEME_SERVICE_URL = "@OPAL@/MEME_@S_VERSION@";
+my $HELP_EMAIL = '@contact@';
 my $PROGRAM = "MEME";
-my $utils = new MemeWebUtils($PROGRAM, $bin);
 
-#params
-my ($options, $dna_options, $action, $address, $description, $datafile_name, 
-  $data, $dist, $nmotifs, $minsites, $maxsites, $minw, $maxw, 
-  $update_bfile_name, $evt, $shuffle, $pal, $posonly, $purgeoptions, 
-  $dustoptions, $psp_type);
-my @bfile;
-my $upload_bfile_name;
-my ($fasta_data, $alphabet, $num, $min, $max, $ave, $total);
-my $bfile_data;
-my $args;
-my ($neg_data, $neg_alphabet, $neg_num, $neg_min, $neg_max, $neg_ave, $neg_total);
-# get the parameters for the query
-get_params();
+&process_request();
+exit(0);
 
-# if there is no action specified, print an input form
-if (! $action) {
-  print_form() unless $utils->has_errors();
-} else {
-  check_params();
-  submit_to_opal() unless $utils->has_errors();
-  $utils->print_tailers();
+sub process_request {
+  $logger->trace("call process_request") if $logger;
+  my $q = CGI->new;
+  my $utils = new MemeWebUtils($PROGRAM, $BIN_DIR);
+  
+  unless (defined $q->param('search')) { # display the form
+    &display_form($utils, $q);
+  } else { # try to submit to the webservice
+    my $data = &check_parameters($utils, $q);
+    if (!$utils->has_errors()) {
+      &submit_to_opal($utils, $q, $data);
+    } else {
+      $utils->print_tailers();
+    }
+  }
 }
 
 ###############################################################################
-####		SUBROUTINES:
+####            SUBROUTINES:
 ###############################################################################
+
+sub display_form {
+  $logger->trace("call display_form") if $logger;
+  my ($utils, $q) = @_;
+
+  #open the template
+  #my $template = HTML::Template->new(filename => 'dreme.tmpl');
+
+  #fill in parameters
+  #$template->param(version => $VERSION);
+  #$template->param(help_email => $HELP_EMAIL);
+
+  if (!$utils->has_errors()) { # output the html
+    print $q->header, &make_form;
+  } else { # finish off the errors
+    $utils->print_tailers();
+  }
+}
 
 #
 # print the form
 #
-sub print_form {
-  $logger->trace("sub print_form") if $logger;
+sub make_form {
+  $logger->trace("sub make_form") if $logger;
 
   my $action = "meme.cgi";
   my $logo = "../images/meme.png";
@@ -107,9 +111,8 @@ for each pattern it discovers.
   my $paste_doc = "../help_sequences.html#actual-sequences";
   my $sample_file = "../examples/At.fa";
   my $sample_alphabet = "Protein";
-  my $address_verify = undef; #TODO why isn't this set anywhere?
   my $target = undef; #TODO investigate what this is for and why it isn't declared!!!!
-  my $req_left = $utils->make_address_field($address, $address_verify);
+  my $req_left = $utils->make_address_field();
   $req_left .= $utils->make_upload_sequences_field("datafile", "data", $MAXDATASET,
     $seq_doc, $alpha_doc, $format_doc, $filename_doc, $paste_doc, $sample_file,
     $sample_alphabet, $target);
@@ -184,11 +187,6 @@ for each motif within the limits you specify here:
   $opt_left .= $utils->make_checkbox("shuffle", 1, $text, 0);
 
   # optional right fields: bfile, shuffle, dna-only: strand, pal, PSP
-
-# FIXME: started to implement background model list
-  #my $opt_right = "Background model for sequences--select <B>one</B> of the following:<BR>\n";
-  #%my $opt_right .= make_supported_databases_field("bfile", $dbnames_url, $db_doc_url);
-# add the options for creating a PSP including uploading a negative set file
 
   my $opt_right .= qq {
 <font style="background-color: yellow">NEW</font>
@@ -269,345 +267,313 @@ to filter low complexity regions from your sequences set the cut-off
     $required, 
     #$optional.$filters, 
     $optional, 
-    $utils->make_submit_button("Start search", $email_contact),
+    $utils->make_submit_button("Start search", $HELP_EMAIL),
     $utils->make_submission_form_bottom(),
     $utils->make_submission_form_tailer()
   );
-  print "Content-Type: text/html\n\n$form";
+
+  return $form;
   
 } # print_form
 
-# 
-# get parameters from the input
-# 
-sub get_params {   
-  $logger->trace("sub get_params") if $logger;
-
-  # command options
-  $options = "";   
-  $dna_options = "";
-
-  # retrieve the fields from the form
-  $action = param('target_action');
-  $address = param('address');
-  $description = param('description');
-  $datafile_name = param('datafile');
-  $data = param('data');
-  $dist = param('dist'); $options .= " -mod $dist" if $dist;
-  $nmotifs = param('nmotifs'); $options .= " -nmotifs $nmotifs" if $nmotifs;
-  $minsites = param('minsites'); $options .= " -minsites $minsites" if $minsites;
-  $maxsites = param('maxsites'); $options .= " -maxsites $maxsites" if $maxsites;
-  $minw = param('minw'); $options .=" -minw $minw" if $minw;
-  $maxw = param('maxw'); $options .=" -maxw $maxw" if $maxw;
-  @bfile = (param('bfile') ? split(/,/, param('bfile')) : ());
-  $upload_bfile_name = param('upload_bfile'); 
-  $options .= " -bfile uploaded_bfile" if $upload_bfile_name; 
-  $evt = param('evt'); $options .= " -evt $evt" if $evt;
-  $shuffle = param('shuffle'); $shuffle = 0 unless ($shuffle);
-  $pal = param('pal'); $dna_options .= " -pal" if $pal;
-  $posonly = param('posonly'); $dna_options .= " -revcomp" unless $posonly;
-
-  # extra options
-  $options .= " -time $MAXTIME -maxsize $MAXDATASET";
-
-  # filter options
-  $purgeoptions = param('purgescore');
-  $dustoptions = param('dustcutoff');
-
-  # PSP options
-  $upload_negfile_name = param('upload_negfile');
-  if ($upload_negfile_name) {
-      $psp_type = param('psp');
+#
+# Get a required parameter and die if it's not submitted
+#
+sub require_field {
+  $logger->trace("call require_field") if $logger;
+  my ($q, $name) = @_;
+  my $data = $q->param($name);
+  unless (defined $data) {
+    $logger->error("Required field '$name' was not passed to the CGI script.") if $logger;
+    die("Required field '$name' was not passed to the CGI script.");
   }
-
-} # get_params
+  return $data;
+}
 
 #
-# Check the parameters on the form.
+# Get a boolean parameter, undefined counts as false
 #
-sub check_params {
-  $logger->trace("sub check_params") if $logger;
+sub bool_field {
+  my ($q, $name) = @_;
+  my $data = $q->param($name);
+  return 0 if (not defined $data);
+  return $data eq '1';
+}
 
-  # change working directory to LOGS
-  chdir($logs) || $utils->whine("Can't cd to $logs");
+#
+# Get a integer parameter. Must be defined.
+#
+sub int_field {
+  my ($utils, $q, $name, $default, $failmsg) = @_;
+  my $value = &require_field($q, $name);
+  if ($value =~ m/^\s*(\d+)\s*$/) {
+    return $1;
+  } else {
+    $utils->whine($failmsg) if $failmsg;
+    return $default;
+  }
+}
 
-  # check that valid email address was provided
-  $utils->check_address($address, $email_contact);
+#
+# check the parameters and whine if any are bad
+#
+sub check_parameters {
+  $logger->trace("sub check_parameters") if $logger;
+  my ($utils, $q) = @_;
+  my %d = ();
 
-  # check description field
-  $utils->check_description($description);
+  # get the input sequences
+  ($d{SEQS_DATA}, $d{ALPHA}, $d{SEQS_COUNT}, $d{SEQS_MIN}, 
+    $d{SEQS_MAX}, $d{SEQS_AVG}, $d{SEQS_TOTAL}) = 
+  $utils->get_sequence_data(
+    $q->param('data'), $q->upload('datafile'), 
+    MAX => $MAXDATASET, SHUFFLE => &bool_field($q, 'shuffle'));
+  # get the input sequences name
+  $d{SEQS_FILE} = ($q->param('data')
+    ? 'sequences' 
+    : get_safe_file_name($q->param('datafile'), 'sequences', 2));
 
-  # get FASTA sequences and information about them
-  ($fasta_data, $alphabet, $num, $min, $max, $ave, $total)
-    = $utils->get_sequence_data($data, $datafile_name, MAX => $MAXDATASET, 
-        SHUFFLE => $shuffle, PURGE => $purgeoptions, DUST => $dustoptions);
-  $alphabet = lc($alphabet);
-
-  # get the background model file
-  if ($upload_bfile_name) {
-    $bfile_data = "";
-    while (<$upload_bfile_name>) {
-      s/\r\n/\n/g;                                # Windows -> UNIX eol
-      s/\r/\n/g;                                  # MacOS -> UNIX eol
-      $bfile_data .= $_;
-    }
-    if (! $bfile_data) { 
-      $utils->whine("The background file '$upload_bfile_name' is empty or non-existent."); 
-    }
+  # get the motif distribution mode
+  $d{MODE} = &require_field($q, 'dist');
+  if ($d{MODE} ne 'oops' && $d{MODE} ne 'zoops' && $d{MODE} ne 'tcm') {
+    my $msg = "Illegal option '" . $d{MODE} . "' for parameter dist.";
+    $logger->error($msg) if $logger;
+    die($msg . "\n");
   }
 
-  # get the negative sequences file if specified; since there is no text box
-  # for negative files, the first argument to get_sequence_data is undefined
-  # options that don't apply left as undefined
-  my $psp_args = ""; # want this empty if no negative sequences supplied
-  my $psp_meme_options = "";
-  if ($upload_negfile_name) {
+  # get the motif width bounds
+  $d{MINW} = &int_field($utils, $q, 'minw', 6, 
+    "The minimum width field must only contain a postive whole number.");
+  if ($d{MINW} < $MINW) {
+    $utils->whine("The minimum width (" . $d{MINW} . ") you specifed was "
+      "too small. It must be greater than or equal to $MINW.");
+  }
+  $d{MAXW} = &int_field($utils, $q, 'maxw', 50, 
+    "The maximum width field must only contain a postive whole number.");
+  if ($d{MAXW} > $MAXW) {
+    $utils->whine("The maximum width (" . $d{MAXW} . ") you specified was "
+      "too large. It must be smaller than or equal to $MAXW.");
+  }
+  if ($d{MINW} > $d{MAXW}) {
+    $utils->whine("The minimum width (" . $d{MINW} . ") must be less than "
+      "or equal to the maximum width (" . $d{MAXW} . ").");
+  }
+
+  # get the motif count bound
+  $d{NMOTIFS} = &int_field($utils, $q, 'nmotifs', 3,
+    "The maximum motifs field must only contain a positive whole number.");
+
+  # get the optional description
+  $d{DESCRIPTION} = &require_field($q, 'description');
+
+  # check for optional site bounds
+  $d{MINSITES} = &int_field($utils, $q, 'minsites', undef,
+    "The minimum sites field must only contain a positive whole number.");
+  if (defined($d{MINSITES})) {
+    if ($d{MINSITES} < $MINSITES) {
+      $utils->whine("The minimum sites (" . $d{MINSITES} . ") you specified was "
+        "too small. It must be greater than or equal to $MINSITES.");
+    } elsif ($d{MINSITES} > $MAXSITES) {
+      $utils->whine("The minimum sites (" . $d{MINSITES} . ") you specified was "
+        "too large. It must be smaller than or equal to $MAXSITES.");
+    }
+  }
+  $d{MAXSITES} = &int_field($utils, $q, 'maxsites', undef,
+    "The maximum sites field must only contain a positive whole number.");
+  if (defined($d{MAXSITES})) {
+    if ($d{MAXSITES} < $MINSITES) {
+      $utils->whine("The maximum sites (" . $d{MAXSITES} . ") you specified was "
+        "too small. It must be greater than or equal to $MINSITES.");
+    } elsif ($d{MAXSITES} > $MAXSITES) {
+      $utils->whine("The maximum sites (" . $d{MAXSITES} . ") you specified was "
+        "too large. It must be smaller than or equal to $MAXSITES.");
+    }
+  }
+  if (defined($d{MINSITES}) && defined($d{MAXSITES}) && $d{MINSITES} > $d{MAXSITES}) {
+    $utils->whine("The minimum sites (" . $d{MINSITES} . ") must be less than "
+      "or equal to the maximum sites (" . $d{MAXSITES} . ").");
+  }
+
+  # check for optional negative sequences
+  if ($q->param('upload_negfile')) {
     $utils->whine("Any number of repetitions not allowed ".
-	      "for discriminative motif discovery") if($dist eq "tcm");
-    ($neg_data, $neg_alphabet, $neg_num, $neg_min, $neg_max, $neg_ave, $neg_total)
-        = $utils->get_sequence_data(undef, $upload_negfile_name, 
-                  MAX => $MAXDATASET*4, NAME => "negative dataset");
-    $logger->trace("neg_num: " . $neg_num . 
-      " neg_min: " . $neg_min . " neg_max: " . $neg_max . 
-      " neg_ave: " . $neg_ave . " neg_total: " . $neg_total) if $logger;
-
-    $utils->whine ("negative sequence alphabet ($neg_alphabet) should be same".
-	      " as postive sequence alphabet ($alphabet)")
-	      unless lc($neg_alphabet) eq lc($alphabet);
-    $neg_alphabet = "prot" if lc($neg_alphabet) eq "protein";
-    # use the minw and maxw settings for MEME for finding the PSP but
-    # trim to the allowed range for PSPs
-    # the actual width set by the PSP finder is that with the highest
-    # score before normalizing; allow X or N or other nonspecific residue/base
-    # codes (but score any sites containing them as zero)
-    my $psp_minw = $minw < $MINPSPW ? $MINPSPW : $minw;
-    my $psp_maxw = $maxw > $MAXPSPW ? $MAXPSPW : $maxw;
-    $utils->whine(
-       "min width ($psp_minw) must be <= max width ($psp_maxw) for PSPs"
-    ) unless ($psp_minw <= $psp_maxw);
-    $psp_args = "-neg negfile -alpha $neg_alphabet -minw $psp_minw -maxw $psp_maxw -arbitraryOK";
-    $psp_args .= ' -maxrange' if ($neg_alphabet eq "prot");
-    $psp_args .= ' -triples' if ($neg_alphabet eq "prot");
-    $psp_meme_options = " -psp priors.psp";
+              "for discriminative motif discovery") if($dist eq "tcm");
+    # get the negative sequences
+    ($d{NEGS_DATA}, undef, $d{NEGS_COUNT}, $d{NEGS_MIN}, 
+      $d{NEGS_MAX}, $d{NEGS_AVG}, $d{NEGS_TOTAL}) = 
+    $utils->get_sequence_data(undef, $q->upload('upload_negfile'), 
+      ALPHA => $d{ALPHA}, MAX => $MAXDATASET*4, NAME => "negative dataset");
+    # get the negative sequences name
+    $d{NEGS_NAME} = get_safe_file_name(
+      $q->param('upload_negfile'), 'negative_sequences', 2);
   }
 
-  #FIXME tlb; started to implement bfile menu
-  # get the chosen background model name (from menu)
-  # my $short_dna_only = 1;     #  short sequence dbs only
-  # ($db, $bfile_data, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $bfile_menu_name, $bfile_long_name, $bfile_descr) =
-  #   get_db_name($alphabet, $upload_bfile_name, $MAX_UPLOAD_SIZE, 0, $short_dna_only, @bfile);
-
-  # check that TCM specified if only one sequence
-  if (($num == 1) && !($dist eq "tcm")) {
-    $utils->whine("
-      You must specify <I>Any number of repetitions</I> under the 
-      <I>distribution</I> option
-      since your dataset contains only one sequence.  Alternatively, you might 
-      wish to break your sequence into several sequences.
-    ");
+  # check for optional background Markov model
+  if ($q->param('upload_bfile')) {
+    my $file = $q->upload('upload_bfile');
+    $d{BFILE_DATA} = do {local $/; <$file>};
+    $d{BFILE_NAME} = get_safe_file_name(
+      $q->param('upload_bfile'), 'uploaded_bfile', 2);
   }
 
-  # check that number of motifs is OK
-  if (not defined $nmotifs) {
-    $utils->whine(
-      "You must define the <i>number of motifs</i>."
-    );
-  } elsif ($nmotifs < 1 || $nmotifs > $MAXMOTIFS) {
-    $utils->whine(
-      "You must specify <I> number of motifs</I> between 1 and $MAXMOTIFS, inclusive."
-    );
+  # check for DNA options
+  $d{POSONLY} = &bool_field($q, 'posonly');
+  $d{PAL} = &bool_field($q, 'pal');
+
+  # get the email
+  my $email = &require_field($q, 'address');
+  my $email_confirm = &require_field($q, 'address_verify');
+  if ($email ne $email_confirm) {
+    $utils->whine("Your email address does not match the confirmation email address.");
+  } else {
+    $utils->check_address($email, $HELP_EMAIL);
   }
-
-  # check that number of sites is OK
-  &check_nsites($minsites, $maxsites, $dist, $num);
-
-  # check that width is OK
-  &check_width;
-
-  # remove spaces, non-ASCII and single quotes from $datafile_name
-  $datafile_name = "pasted sequences" unless($datafile_name); 
-  $datafile_name =~ s/[ \'\x80-\xFF]/\_/g;
-
-  # add dna options if alphabet permits
-  $options .= $dna_options if ($alphabet eq "dna");
-
-  # add PSP options if negative file specified
-  $options .= $psp_meme_options if ($upload_negfile_name);
-
-  # finish MEME argument list
-  $psp_args .= " -pos sequences" if ($psp_args);
-  $args = $psp_args ." meme sequences -sf $datafile_name -$alphabet $options";
- 
-} # check_params
+  $d{EMAIL} = $email;
+  return \%data;
+}
 
 #
-# check that number of sites is OK
+# make the arguments list
 #
-sub check_nsites {
-  $logger->trace("sub check_nsites") if $logger;
-  my (
-    $minsites, 			# minimum nsites
-    $maxsites, 			# maximum nsites
-    $dist, 			# type of distribution
-    $num			# number of sequences
-  ) = @_;
+sub make_arguments {
+  $logger->trace("sub make_form") if $logger;
+  my ($data) = @_;
+  my $args = "";
+  $args .= ' -alpha ' . $data->{ALPHA};
+  $args .= ' -mod ' . $data->{MODE};
+  $args .= ' -nmotifs ' . $data->{NMOTIFS};
+  $args .= ' -minw ' . $data->{MINW};
+  $args .= ' -maxw ' . $data->{MAXW};
+  if (defined($data->{MINSITES})) {
+    $args .= ' -minsites ' . $data->{MINSITES};
+  }
+  if (defined($data->{MAXSITES})) {
+    $args .= ' -maxsites ' . $data->{MAXSITES};
+  }
+  if (defined($data->{BFILE_NAME})) {
+    $args .= ' -bfile ' . $data->{BFILE_NAME};
+  }
+  if (defined($data->{NEGS_NAME})) {
+    $args .= ' -neg ' . $data->{NEGS_NAME};
+  }
+  if ($data->{POSONLY}) {
+    $args .= ' -norevcomp'
+  }
+  if ($data->{PAL}) {
+    $args .= ' -pal';
+  }
 
-  if ($minsites && $minsites < $MINSITES) {
-    $utils->whine("You must specify a minimum number of sites >= $MINSITES");
-  }
-  if ($maxsites && $maxsites > $MAXSITES) {
-    $utils->whine("You must specify a maximum number of sites <= $MAXSITES");
-  }
-  if (($minsites && $maxsites) && $minsites > $maxsites) {
-    $utils->whine(
-     "The minimum number of sites is larger than the maximum number of sites");
-  }
-  # Make sure there aren't too many sequences in OOPS mode 
-  # Note: MAXSITES and other globals are in lib/perl/Globals.pm
-  if ($dist eq "oops" && $num > $MAXSITES) {
-    $utils->whine(
-      "Your dataset must contain no more than $MAXSITES sequences when you specify",
-      "that the motif is <I>distributed</I> one per sequence.",
-      "Please input a dataset with no more than $MAXSITES sequences or chose a",
-      "different motif distribution."
-    );
-  }
-} # check_nsites
-
-#
-# check that width is OK
-#
-sub check_width {
-  $logger->trace("sub check_width") if $logger;
-
-  if ($minw < $MINW) {
-    $utils->whine("The minimum width you specified ($minw) is too small.<BR>")
-  }
-  if ($maxw > $MAXW) {
-    $utils->whine("The maximum width you specified ($maxw) is too large.<BR>")
-  }
-  if ($minw > $maxw) {
-    $utils->whine("The minimum width you specified ($minw) is larger than the
-	maximum width you specified ($maxw).<BR>")
-  }
-} # check_width
-
+  $args .= $data->{SEQS_NAME};
+}
 
 #
 # make the verification message in HTML
 #
 sub make_verification {
   $logger->trace("sub make_verification") if $logger;
+  my ($data) = @_;
 
-  my $content = "<HR><UL>\n";
-
-  $content .= "<LI> Description:<B> $description </B>\n" if $description;
-  $content .= "<LI> Sequence file:<B> $datafile_name </B>\n";
-
-  $content .= "<LI> Distribution of motif occurrences: <B>";
-  if ($dist eq "oops") {
-    $content .= "One per sequence</B>\n";
-  } elsif ($dist eq "zoops") {
-    $content .= "Zero or one per sequence</B>\n";
-  } else {
-    $content .= "Any number of repetitions</B>\n";
+  my $motif_occur;
+  if ($data->{MODE} eq 'zoops') {
+    $motif_occur = 'Zero or one per sequence';
+  } elsif ($data->{MODE} eq 'oops') {
+    $motif_occur = 'One per sequence';
+  } else { #tcm
+    $motif_occur = 'Any number of repetitions';
   }
 
-  $content .= "<LI> Number of different motifs:<B> $nmotifs </B>\n" if $nmotifs;
-  $content .= "<LI> Minimum number of sites:<B> $minsites </B>\n" if $minsites;
-  $content .= "<LI> Maximum number of sites:<B> $maxsites </B>\n" if $maxsites;
-  $content .= "<LI> Minimum motif width:<B> $minw </B>\n" if $minw;
-  $content .= "<LI> Maximum motif width:<B> $maxw </B>\n" if $maxw;
-  $content .= "<LI> Searching: <B>given strand only</B>\n" if $posonly;
-  $content .= "<LI> Looking for: <B>palindromes only</B>\n" if $pal;
-  $content .= "<LI> <B>Shuffling</B> letters in input sequences\n" if $shuffle;
-  #$content .= "<LI> Background model file: <B>$bfile_menu_name</B>\n" if $bfile_menu_name; #TODO not implemented
-  $content .= "<LI> Background model file: <B>$upload_bfile_name</B>\n" if $upload_bfile_name;
+  #open the template
+  my $template = HTML::Template->new(filename => 'meme_verify.tmpl');
 
-  if ($upload_negfile_name) {
-    $content .= "<LI> Negative sequence file: <B>$upload_negfile_name</B><BR>";
-    $content .= " PSP options: <B>";
-    $content .= "spaced triples, " if ($neg_alphabet eq "prot");
-    $content .= "discriminative";
-    $content .= " prior</B>";
+  #fill in parameters
+  $template->param(description => $data->{DESCRIPTION});
+  $template->param(motif_occur => $motif_occur);
+  $template->param(nmotifs => $data->{NMOTIFS});
+  $template->param(minsites => $data->{MINSITES});
+  $template->param(maxsites => $data->{MAXSITES});
+  $template->param(minw => $data->{MINW});
+  $template->param(maxw => $data->{MAXW});
+  $template->param(alpha => $data->{ALPHA});
+  $template->param(posonly => $data->{POSONLY});
+  $template->param(pal => $data->{PAL});
+  $template->param(shuffle => $data->{SHUFFLE});
+  $template->param(bfile_name => $data->{BFILE_NAME});
+
+  $template->param(seqs_file => $data->{SEQS_NAME});
+  $template->param(seqs_count => $data->{SEQS_NUM});
+  $template->param(seqs_min => $data->{SEQS_MIN});
+  $template->param(seqs_max => $data->{SEQS_MAX});
+  $template->param(seqs_avg => $data->{SEQS_AVE});
+  $template->param(seqs_total => $data->{SEQS_TOTAL});
+
+  if ($data->{NEGS_NAME}) {
+    $template->param(negs_file => $data->{NEGS_NAME});
+    $template->param(negs_count => $data->{NEGS_NUM});
+    $template->param(negs_min => $data->{NEGS_MIN});
+    $template->param(negs_max => $data->{NEGS_MAX});
+    $template->param(negs_avg => $data->{NEGS_AVE});
+    $template->param(negs_total => $data->{NEGS_TOTAL});
   }
-
-  $content .= "
-    <LI> Statistics on your dataset:
-      <TABLE BORDER>
-	<TR> <TD> type of sequence <TH ALIGN=RIGHT> $alphabet
-	<TR> <TD> number of sequences <TH ALIGN=RIGHT> $num
-	<TR> <TD> shortest sequence (residues) <TH ALIGN=RIGHT> $min
-	<TR> <TD> longest sequence (residues) <TH ALIGN=RIGHT> $max
-	<TR> <TD> average sequence length (residues) <TH ALIGN=RIGHT> $ave
-	<TR> <TD> total dataset size (residues) <TH ALIGN=RIGHT> $total";
-  if ($upload_negfile_name) {
-      $content .= "
-        <TR> <TD> number of <I>negative</I> sequences <TH ALIGN=RIGHT> $neg_num
-	<TR> <TD> shortest <I>negative</I> sequence (residues) <TH ALIGN=RIGHT> $neg_min
-	<TR> <TD> longest <I>negative</I> sequence (residues) <TH ALIGN=RIGHT> $neg_max
-	<TR> <TD> average <I>negative</I> sequence length (residues) <TH ALIGN=RIGHT> $neg_ave
-	<TR> <TD> total <I>negative</I> dataset size (residues) <TH ALIGN=RIGHT> $neg_total";
-  }
-  $content .= "
-      </TABLE>
-    </UL>
-  ";
-
-  return($content);
-
-} # make_verification
+  return $template->output;
+}
 
 #
 # Submit job to webservice via OPAL
 #
-sub submit_to_opal
-{
+sub submit_to_opal {
   $logger->trace("sub submit_to_opal") if $logger;
-  my $service = OpalServices->new(service_url => $service_url);
+  my ($utils, $q, $data) = @_;
+
+  my $service = OpalServices->new(service_url => $MEME_SERVICE_URL);
 
   #
   # start OPAL requst
   #
   my $req = JobInputType->new();
-  $req->setArgs($args);
+  $req->setArgs(&make_arguments($data));
 
   #
   # create list of OPAL file objects
   #
   my @infilelist = ();
+  my $inputfile;
   # 1) Sequence file
-  my $inputfile = InputFileType->new("sequences", $fasta_data);
+  $inputfile = InputFileType->new($data->{SEQS_NAME}, $data->{SEQS_DATA});
   push(@infilelist, $inputfile);
   # 2) Background file
-  if ($upload_bfile_name) {
-    $inputfile = InputFileType->new("uploaded_bfile", $bfile_data);
+  if ($data->{BFILE_NAME}) {
+    $inputfile = InputFileType->new($data->{BFILE_NAME}, $data->{BFILE_DATA});
     push(@infilelist, $inputfile);
   }
-  # 2.1) PSP negative set file
-  if ($upload_negfile_name) {
-    $inputfile = InputFileType->new("negfile", $neg_data);
+  # 3) PSP negative set file
+  if ($data->{NEGS_NAME}) {
+    $inputfile = InputFileType->new($data->{NEGS_NAME}, $data->{NEGS_DATA});
     push(@infilelist, $inputfile);
   }
-  # 3) Email address file (for logging purposes only)
-  $inputfile = InputFileType->new("address_file", $address);
+  # 4) Description file
+  if ($data->{DESCRIPTION} && $data->{DESCRIPTION} =~ m/\S/) {
+    $inputfile = InputFileType->new("description", $data->{DESCRIPTION});
+    push(@infilelist, $inputfile);
+  }
+  # 5) Email address file
+  $inputfile = InputFileType->new("address_file", $data->{EMAIL});
   push(@infilelist, $inputfile);
-  # 4) Submit time file (for logging purposes only)
-  $inputfile = InputFileType->new("submit_time_file", `date -u '+%d/%m/%y %H:%M:%S'`);
+  # 6) Submit time file
+  $inputfile = InputFileType->new("submit_time_file", loggable_date());
   push(@infilelist, $inputfile);
 
   # Add file objects to request
   $req->setInputFile(@infilelist);
 
   # output HTTP header
-  print "Content-type: text/html\n\n";
+  print $q->header;
 
   # Submit the request to OPAL
   my $result = $service->launchJob($req);
 
   # Give user the verification form and email message
-  my $verify = make_verification();
+  my $verify = &make_verification();
 
-  $utils->verify_opal_job($result, $address, $email_contact, $verify);
+  $utils->verify_opal_job($result, $data->{EMAIL}, $HELP_EMAIL, $verify);
 
-} # submit_to_opal
+}

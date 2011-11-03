@@ -407,6 +407,7 @@ sub has_errors {
 # Check to see whether the email address is valid.
 #
 # Used in
+# dreme.pl
 # meme.pl
 # fimo.pl
 # glam2.pl
