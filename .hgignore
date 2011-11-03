@@ -4,6 +4,8 @@ Makefile
 .gdb_history
 *.swp
 *.log
+*.pyc
+*.sed
 
 syntax: regexp
 # dir: .
@@ -11,12 +13,14 @@ syntax: regexp
 ^ARCHIVE_REVISION$
 ^aclocal\.m4$
 ^autom4te\.cache$
+^BUILD$
 ^config$
 ^config\.h$
 ^config\.h\.in$
 ^config\.status$
 ^configure$
 ^libtool$
+^meme_\d+\.\d+\.\d+\.tar\.gz$
 ^stamp-h1$
 
 # dir: doc
@@ -112,6 +116,7 @@ syntax: regexp
 ^scripts/meme-chip$
 ^scripts/meme-get-motif$
 ^scripts/meme2meme$
+^scripts/metatest$
 ^scripts/mhmm2html$
 ^scripts/nmica2meme$
 ^scripts/priority2meme$
@@ -189,8 +194,14 @@ syntax: regexp
 ^src/tree$
 ^src/xsltproc_lite$
 
+# dir: tests
+^tests/results$
+
 # dir: website
-website/cgi-bin/*\.cgi$
+^website/cgi-bin/*\.cgi$
+^website/html/cisml\.pattern\.html\.xsl$
+^website/html/metameme-help-format\.html$
+^website/html/metameme-intro\.html$
 ^website/scripts/Globals\.pm$
 ^website/scripts/changetoweb$
 ^website/scripts/metameme$
