@@ -29,7 +29,7 @@
   <!-- /TMPL_IF -->
   <!-- TMPL_IF NAME=aligns -->
   <tr><td class="table_label">Alignments to Report</td>
-  <td>&gt; <!-- TMPL_VAR ESCAPE=HTML NAME=aligns --></td></tr>
+  <td><!-- TMPL_VAR ESCAPE=HTML NAME=aligns --></td></tr>
   <!-- /TMPL_IF -->
   <!-- TMPL_IF NAME=is_dna -->
   <tr><td class="table_label">Examine Both Strands</td>
@@ -37,13 +37,13 @@
   <!-- /TMPL_IF -->
 </table>
 
+<!-- TMPL_IF NAME=aln_safe_name -->
 <h5 class="section_label">GLAM2 File Details</h5>
 <table class="info">
-  <!-- TMPL_IF NAME=aln_safe_name -->
   <tr><td class="table_label">Command-line Safe Name</td>
   <td><!-- TMPL_VAR NAME=aln_name --></td></tr>
-  <!-- /TMPL_IF -->
 </table>
+<!-- /TMPL_IF -->
 
 <!-- TMPL_IF NAME=upseqs_name -->
 <h5 class="section_label">Uploaded Sequences Details</h5>
