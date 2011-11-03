@@ -250,84 +250,13 @@ substantially if your sequence data is large!
 } # make_form
 
 #
-# Get a required parameter and die if it's not submitted
-#
-sub require_field {
-  $logger->trace("call require_field") if $logger;
-  my ($q, $name) = @_;
-  my $data = $q->param($name);
-  unless (defined $data) {
-    $logger->error("Required field '$name' was not passed to the CGI script.") if $logger;
-    die("Required field '$name' was not passed to the CGI script.");
-  }
-  return $data;
-}
-
-#
-# Get a boolean parameter, undefined counts as false
-#
-sub bool_field {
-  $logger->trace("call bool_field") if $logger;
-  my ($q, $name) = @_;
-  my $data = $q->param($name);
-  return 0 if (not defined $data);
-  return $data eq '1';
-}
-
-#
-# Get a integer parameter; whine when bounds exceeded
-# or contains visible non-numeric chars; returns
-# undef when integer not avaliable
-#
-sub bounded_int_field {
-  my ($utils, $q, $name, $desc, $min, $max) = @_;
-  my $data = &require_field($q, $name);
-  if ($data =~ m/^\s*(\d+)\s*$/) {
-    my $num = $1;
-    if (defined($min) && $num < $min) {
-      $utils->whine("The $desc must be &ge; $min.");
-    } elsif (defined($max) && $num > $max) {
-      $utils->whine("The $desc must be &le; $max.");
-    } else {
-      return $num;
-    }
-  } elsif ($data !~ m/^\s*$/) {
-    $utils->whine("The $desc must be a number.");
-  }
-  return undef;
-}
-
-#
-# Get a float parameter; whine when bounds exceeded
-# or contains visible non-numeric chars; returns
-# undef when float not avaliable
-#
-sub pos_float_field {
-  my ($utils, $q, $name, $desc) = @_;
-  my $data = &require_field($q, $name);
-  if ($data !~ m/^\s*$/) {
-    my $num = getnum($data);
-    if (defined($num)) {
-      if ($num > 0) {
-        return $num;
-      } else {
-        $utils->whine("The $desc must be &gt; 0.");
-      }
-    } else {
-      $utils->whine("The $desc must be a number.");
-    }
-  }
-  return undef;
-}
-
-#
 # check the parameters and whine if any are bad
 #
 sub check_parameters {
   $logger->trace("call check_parameters") if $logger;
   my ($utils, $q) = @_;
   my %d = ();
-  $d{SHUFFLE} = &bool_field($q, 'shuffle');
+  $d{SHUFFLE} = $utils->param_bool($q, 'shuffle');
   # get the input sequences
   ($d{SEQS_DATA}, $d{SEQS_ALPHA}, $d{SEQS_COUNT}, $d{SEQS_MIN}, 
     $d{SEQS_MAX}, $d{SEQS_AVG}, $d{SEQS_TOTAL}) = 
@@ -339,34 +268,28 @@ sub check_parameters {
     $q->param('data') ? 'sequences' : $q->param('datafile'));
   $d{SEQS_NAME} = get_safe_name($d{SEQS_ORIG_NAME}, 'sequences', 2);
   # get settings
-  $d{MIN_SEQS} = &bounded_int_field($utils, $q, '-z', 
-    'minimum number of sequences', 2);
-  $d{MIN_COLS} = &bounded_int_field($utils, $q, '-a', 
-    'minimum number of aligned columns', 2, 300);
-  $d{MAX_COLS} = &bounded_int_field($utils, $q, '-b', 
-    'maximum number of aligned columns', 2, 300);
+  $d{MIN_SEQS} = $utils->param_int($q, '-z', 'minimum number of sequences', 2);
+  $d{MIN_COLS} = $utils->param_int($q, '-a', 'minimum number of aligned columns', 2, 300);
+  $d{MAX_COLS} = $utils->param_int($q, '-b', 'maximum number of aligned columns', 2, 300);
   if (defined($d{MIN_COLS}) && defined($d{MAX_COLS}) && $d{MIN_COLS} > $d{MAX_COLS}) {
     $utils->whine('The minimum number of aligned columns (' . $d{MIN_COLS} .
       ') must be &le; to the maximum number of aligned columns (' . 
       $d{MAX_COLS} .').');
   }
-  $d{INITIAL_COLS} = &bounded_int_field($utils, $q, '-b', 
-    'initial number of aligned columns', 
+  $d{INITIAL_COLS} = $utils->param_int($q, '-b', 'initial number of aligned columns', 
     (defined($d{MIN_COLS}) ? $d{MIN_COLS} : 2), 
     (defined($d{MAX_COLS}) ? $d{MAX_COLS} : 300));
-  $d{RUNS} = &bounded_int_field($utils, $q, '-r',
-    'number of alignment replicates', 1, 100);
-  $d{RUN_NO_IMPR} = &bounded_int_field($utils, $q, '-n',
-    'maximum iterations without improvement', 1, 1000000);
-  $d{DEL_PSEUDO} = &pos_float_field($utils, $q, '-D', 'deletion pseudocount');
-  $d{NO_DEL_PSEUDO} = &pos_float_field($utils, $q, '-E', 'no-deletion pseudocount');
-  $d{INS_PSEUDO} = &pos_float_field($utils, $q, '-I', 'insertion pseudocount');
-  $d{NO_INS_PSEUDO} = &pos_float_field($utils, $q, '-J', 'no-insertion pseudocount');
-  $d{REV_COMP} = &bool_field($q, '-2'); 
-  $d{EMBED} = &bool_field($q, 'embed_seqs');
+  $d{RUNS} = $utils->param_int($q, '-r', 'number of alignment replicates', 1, 100);
+  $d{RUN_NO_IMPR} = $utils->param_int($q, '-n', 'maximum iterations without improvement', 1, 1000000);
+  $d{DEL_PSEUDO} = $utils->param_num($q, '-D', 'deletion pseudocount', 0);
+  $d{NO_DEL_PSEUDO} = $utils->param_num($q, '-E', 'no-deletion pseudocount', 0);
+  $d{INS_PSEUDO} = $utils->param_num($q, '-I', 'insertion pseudocount', 0);
+  $d{NO_INS_PSEUDO} = $utils->param_num($q, '-J', 'no-insertion pseudocount', 0);
+  $d{REV_COMP} = $utils->param_bool($q, '-2'); 
+  $d{EMBED} = $utils->param_bool($q, 'embed_seqs');
 
   # get the description
-  $d{DESCRIPTION} = &require_field($q, 'description');
+  $d{DESCRIPTION} = $utils->param_require($q, 'description');
 
   # get the email
   $d{EMAIL} = $utils->param_email($q);
@@ -380,23 +303,23 @@ sub check_parameters {
 sub make_arguments {
   $logger->trace("call make_arguments") if $logger;
   my ($data) = @_;
-  my $args = "";
-  $args .= ' -alpha ' . $data->{SEQS_ALPHA};
-  $args .= ' -min_seqs ' . $data->{MIN_SEQS} if (defined($data->{MIN_SEQS}));
-  $args .= ' -min_cols ' . $data->{MIN_COLS} if (defined($data->{MIN_COLS}));
-  $args .= ' -max_cols ' . $data->{MAX_COLS} if (defined($data->{MAX_COLS}));
-  $args .= ' -initial_cols ' . $data->{INITIAL_COLS} if (defined($data->{INITIAL_COLS}));
-  $args .= ' -runs ' . $data->{RUNS} if (defined($data->{RUNS}));
-  $args .= ' -run_no_impr ' . $data->{RUN_NO_IMPR} if (defined($data->{RUN_NO_IMPR}));
-  $args .= ' -del_pseudo ' . $data->{DEL_PSEUDO} if (defined($data->{DEL_PSEUDO}));
-  $args .= ' -no_del_pseudo ' . $data->{NO_DEL_PSEUDO} if (defined($data->{NO_DEL_PSEUDO}));
-  $args .= ' -ins_pseudo ' . $data->{INS_PSEUDO} if (defined($data->{INS_PSEUDO}));
-  $args .= ' -no_ins_pseudo ' . $data->{NO_INS_PSEUDO} if (defined($data->{NO_INS_PSEUDO}));
-  $args .= ' -rev_comp' if ($data->{REV_COMP} && $data->{SEQS_ALPHA} eq 'DNA');
-  $args .= ' -embed' if ($data->{EMBED});
-  $args .= ' ' . $data->{SEQS_NAME};
-  $logger->info($args) if $logger;
-  return $args;
+  my @args = ();
+  push(@args, '-alpha', $data->{SEQS_ALPHA});
+  push(@args, '-min_seqs', $data->{MIN_SEQS}) if (defined($data->{MIN_SEQS}));
+  push(@args, '-min_cols', $data->{MIN_COLS}) if (defined($data->{MIN_COLS}));
+  push(@args, '-max_cols', $data->{MAX_COLS}) if (defined($data->{MAX_COLS}));
+  push(@args, '-initial_cols', $data->{INITIAL_COLS}) if (defined($data->{INITIAL_COLS}));
+  push(@args, '-runs', $data->{RUNS}) if (defined($data->{RUNS}));
+  push(@args, '-run_no_impr', $data->{RUN_NO_IMPR}) if (defined($data->{RUN_NO_IMPR}));
+  push(@args, '-del_pseudo', $data->{DEL_PSEUDO}) if (defined($data->{DEL_PSEUDO}));
+  push(@args, '-no_del_pseudo', $data->{NO_DEL_PSEUDO}) if (defined($data->{NO_DEL_PSEUDO}));
+  push(@args, '-ins_pseudo', $data->{INS_PSEUDO}) if (defined($data->{INS_PSEUDO}));
+  push(@args, '-no_ins_pseudo', $data->{NO_INS_PSEUDO}) if (defined($data->{NO_INS_PSEUDO}));
+  push(@args, '-rev_comp') if ($data->{REV_COMP} && $data->{SEQS_ALPHA} eq 'DNA');
+  push(@args, '-embed') if ($data->{EMBED});
+  push(@args, $data->{SEQS_NAME});
+  $logger->info(join(' ', @args)) if $logger;
+  return @args;
 }
 
 #
@@ -448,27 +371,20 @@ sub submit_to_opal
 
   my $service = OpalServices->new(service_url => $SERVICE_URL);
 
-  #
   # start OPAL requst
-  #
   my $req = JobInputType->new();
-  $req->setArgs(&make_arguments($data));
+  $req->setArgs(join(' ', &make_arguments($data)));
 
-  #
   # create list of OPAL file objects
-  #
   my @infilelist = ();
-  # 1) Sequence file
-  my $inputfile = InputFileType->new($data->{SEQS_NAME}, $data->{SEQS_DATA});
-  push(@infilelist, $inputfile);
-  $inputfile = InputFileType->new("description", $data->{DESCRIPTION});
-  push(@infilelist, $inputfile);
+  # Sequence file
+  push(@infilelist, InputFileType->new($data->{SEQS_NAME}, $data->{SEQS_DATA}));
+  # Description
+  push(@infilelist, InputFileType->new("description", $data->{DESCRIPTION}));
   # Email address file (for logging purposes only)
-  $inputfile = InputFileType->new("address_file", $data->{EMAIL});
-  push(@infilelist, $inputfile);
+  push(@infilelist, InputFileType->new("address_file", $data->{EMAIL}));
   # Submit time file (for logging purposes only)
-  $inputfile = InputFileType->new("submit_time_file", loggable_date());
-  push(@infilelist, $inputfile);
+  push(@infilelist, InputFileType->new("submit_time_file", loggable_date()));
 
   # Add file objects to request
   $req->setInputFile(@infilelist);

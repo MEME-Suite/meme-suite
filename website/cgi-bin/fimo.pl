@@ -300,16 +300,16 @@ sub check_parameters {
 sub make_arguments {
   $logger->trace("call make_arguments") if $logger;
   my ($data) = @_;
-  my $args = "";
+  my @args = ();
   
-  $args .= ' -upseqs ' . $data->{UPSEQS_NAME} if (defined($data->{UPSEQS_NAME}));
-  $args .= ' -pvthresh ' . $data->{PV} if (defined($data->{PV}));
-  $args .= ' -norc' if ($data->{NORC});
-  $args .= ' ' . $data->{MOTIFS_NAME};
-  $args .= ' ' . $data->{DBSEQS_DB};
+  push($args, '-upseqs', $data->{UPSEQS_NAME}) if (defined($data->{UPSEQS_NAME}));
+  push($args, '-pvthresh', $data->{PV}) if (defined($data->{PV}));
+  push($args, '-norc') if ($data->{NORC});
+  push($args, $data->{MOTIFS_NAME});
+  push($args, $data->{DBSEQS_DB});
 
-  $logger->info($args) if $logger;
-  return $args;
+  $logger->info(join(' ', @args)) if $logger;
+  return @args;
 }
 
 #
@@ -361,7 +361,7 @@ sub submit_to_opal
 
   # start OPAL request
   my $req = JobInputType->new();
-  $req->setArgs(&make_arguments($data));
+  $req->setArgs(join(' ', &make_arguments($data)));
   # create list of OPAL file objects
   my @infilelist = ();
   # Motif File

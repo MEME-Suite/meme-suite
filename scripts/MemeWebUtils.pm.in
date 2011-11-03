@@ -1553,7 +1553,7 @@ sub param_bool {
 }
 
 #
-# Get a num parameter, empty or whitespace counts as undefined
+# Get a num parameter, empty or whitespace returns the default
 #
 sub param_num {
   $logger->trace('call MemeWebUtils->param_num') if $logger;
@@ -1566,9 +1566,36 @@ sub param_num {
     my $num = getnum($data);
     if (defined($num)) {
       if (defined($min) && $num <= $min) {
-        $self->whine("The $desc must be &gt; $min.");
+        $self->whine("The $desc ($num) must be &gt; $min.");
       } elsif (defined($max) && $num > $max) {
-        $self->whine("The $desc must be &le; $max.");
+        $self->whine("The $desc ($num) must be &le; $max.");
+      } else {
+        return $num;
+      }
+    } else {
+      $self->whine("The $desc must be a number.");
+    }
+  }
+  return $default;
+}
+
+#
+# Get a int parameter, empty or whitespace returns the default
+#
+sub param_int {
+  $logger->trace('call MemeWebUtils->param_int') if $logger;
+  my $self = shift;
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  my ($q, $name, $desc, $min, $max, $default) = @_;
+  log_and_die("Expected CGI object") unless ref($q) eq 'CGI';
+  my $data = $self->param_require($q, $name);
+  if ($data !~ m/^\s*$/) {
+    if ($data =~ m/^\s*([+-]?\d+)\s*$/) {
+      my $num = $1;
+      if (defined($min) && $num < $min) {
+        $self->whine("The $desc ($num) must be &ge; $min.");
+      } elsif (defined($max) && $num > $max) {
+        $self->whine("The $desc ($num) must be &le; $max.");
       } else {
         return $num;
       }

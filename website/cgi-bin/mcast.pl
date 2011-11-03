@@ -330,17 +330,17 @@ sub check_parameters {
 sub make_arguments {
   $logger->trace("call make_arguments") if $logger;
   my ($data) = @_;
-  my $args = "";
-  $args .= ' -upseqs ' . $data->{UPSEQS_NAME} if (defined($data->{UPSEQS_NAME}));
-  $args .= ' -bgweight ' . $data->{BGWEIGHT} if (defined($data->{BGWEIGHT}));
-  $args .= ' -p_thresh ' . $data->{P_THRESH} if (defined($data->{P_THRESH}));
-  $args .= ' -max_gap ' . $data->{MAX_GAP} if (defined($data->{MAX_GAP}));
-  $args .= ' -e_thresh ' . $data->{E_THRESH} if (defined($data->{E_THRESH}));
-  $args .= ' ' . $data->{MOTIFS_NAME};
-  $args .= ' ' . $data->{DBSEQS_DB} unless (defined($data->{UPSEQS_NAME}));
+  my $args = ();
+  push(@args, '-upseqs', $data->{UPSEQS_NAME}) if (defined($data->{UPSEQS_NAME}));
+  push(@args, '-bgweight', $data->{BGWEIGHT}) if (defined($data->{BGWEIGHT}));
+  push(@args, '-p_thresh', $data->{P_THRESH}) if (defined($data->{P_THRESH}));
+  push(@args, '-max_gap', $data->{MAX_GAP}) if (defined($data->{MAX_GAP}));
+  push(@args, '-e_thresh', $data->{E_THRESH}) if (defined($data->{E_THRESH}));
+  push(@args, $data->{MOTIFS_NAME});
+  push(@args, $data->{DBSEQS_DB}) unless (defined($data->{UPSEQS_NAME}));
 
-  $logger->info($args) if $logger;
-  return $args;
+  $logger->info(join(' ', @args)) if $logger;
+  return @args;
 }
 
 #
@@ -394,7 +394,7 @@ sub submit_to_opal
   # start OPAL request
   #
   my $req = JobInputType->new();
-  $req->setArgs(&make_arguments($data));
+  $req->setArgs(join(' ', &make_arguments($data)));
   #
   # create list of OPAL file objects
   #

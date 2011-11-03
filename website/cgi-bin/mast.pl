@@ -38,7 +38,7 @@ $logger->trace("Starting MAST CGI") if $logger;
 # setup constants
 my $PROGRAM = "MAST";
 my $BIN_DIR = "@MEME_DIR@/bin"; # directory for executables 
-my $SERVICE_URL = "@OPAL@/MAST_@S_VERSION@";
+my $MAST_SERVICE_URL = "@OPAL@/MAST_@S_VERSION@";
 my $HELP_EMAIL = '@contact@';
 my $INDEX_PATH = "@MEME_DIR@/etc/fasta_db.index";
 my $QUERY_URL = "get_db_list.cgi?db_names=fasta_db.csv&mode=xml&catid=~category~&short_only=1";
@@ -206,60 +206,6 @@ sub make_form {
 }
 
 #
-# Get a required parameter and die if it's not submitted
-#
-sub require_field {
-  $logger->trace("call require_field") if $logger;
-  my ($q, $name) = @_;
-  my $data = $q->param($name);
-  unless (defined $data) {
-    $logger->error("Required field '$name' was not passed to the CGI script.") if $logger;
-    die("Required field '$name' was not passed to the CGI script.\n");
-  }
-  return $data;
-}
-
-#
-# Get a boolean parameter, undefined counts as false
-#
-sub bool_field {
-  $logger->trace("call bool_field") if $logger;
-  my ($q, $name) = @_;
-  my $data = $q->param($name);
-  return 0 if (not defined $data);
-  return $data eq '1';
-}
-
-#
-# Get a integer parameter
-#
-sub int_field {
-  $logger->trace("call int_field") if $logger;
-  my ($q, $name) = @_;
-  my $data = &require_field($q, $name);
-  if ($data =~ m/^(\d+)$/) {
-    return $1;
-  } else {
-    $logger->error("Integer field '$name' was not an integer as required.") if $logger;
-    die("Integer field '$name' was not an integer as required.\n");
-  }
-}
-
-sub num_field {
-  $logger->trace("call num_field") if $logger;
-  my ($q, $name) = @_;
-  my $data = &require_field($q, $name);
-  if ($data =~ m/^([1-9]0*|0\.0*[1-9]|1e-[1-9]0*)$/) {
-    return $1;
-  } elsif ($data eq '') {
-    return undef;
-  } else {
-    $logger->error("Number field '$name' was not a number as required.") if $logger;
-    die("Number field '$name' was not a number as required.\n");
-  }
-}
-
-#
 # check the parameters and whine if any are bad
 #
 sub check_parameters {
@@ -268,7 +214,7 @@ sub check_parameters {
   my %d = ();
   my %motif_options = ();
   
-  $d{TRANSLATE} = &bool_field($q, 'dna');
+  $d{TRANSLATE} = $utils->param_bool($q, 'dna');
   # translate constrains the motifs to PROTEIN and the sequences to DNA
   if ($d{TRANSLATE}) {
     $motif_options{ALPHA} = 'PROTEIN';
@@ -299,7 +245,7 @@ sub check_parameters {
     $d{SEQS_ORIG_NAME} = fileparse($q->param('upload_db'));
     $d{SEQS_NAME} = get_safe_file_name($d{SEQS_ORIG_NAME}, 'uploaded', 2);
   } else {
-    my $dbid = &require_field($q, 'database');
+    my $dbid = $utils->param_require($q, 'database');
     if ($dbid =~ m/^\d+$/) {
       $logger->trace("call load_entry") if $logger;
       my @entry = load_entry($INDEX_PATH, $dbid);
@@ -320,21 +266,15 @@ sub check_parameters {
     }
   }
 
-  $d{SEQP} = &bool_field($q, 'use_seq_p');
-  $d{COMP} = &bool_field($q, 'use_seq_comp');
+  $d{SEQP} = $utils->param_bool($q, 'use_seq_p');
+  $d{COMP} = $utils->param_bool($q, 'use_seq_comp');
 
-  $d{EV} = &num_field($q, 'ev');
-  $d{MEV} = &num_field($q, 'mev');
-  $d{STRANDS} = $q->param('strands');
-  if (defined($d{STRANDS})) {
-    if($d{STRANDS} !~ m/^[0-2]$/) {
-      $logger->error("Strands field did not return an allowed option.") if $logger;
-      die("Strands field did not return an allowed option.\n");
-    }
-  }
+  $d{EV} = $utils->param_num($q, 'ev', 'sequence display evalue threshold', 0);
+  $d{MEV} = $utils->param_num($q, 'mev', 'motif-ignore evalue threshold', 0);
+  $d{STRANDS} = $utils->param_choice($q, 'strands', 0, 1, 2);
 
   # get the description
-  $d{DESCRIPTION} = &require_field($q, 'description');
+  $d{DESCRIPTION} = $utils->param_require($q, 'description');
 
   # get the email
   $d{EMAIL} = $utils->param_email($q);
@@ -348,9 +288,7 @@ sub check_parameters {
 sub make_arguments {
   $logger->trace("call make_arguments") if $logger;
   my ($data) = @_;
-  my @st_opts = ('', ' -sep', ' -norc');
-  my $args = "";
-
+  my @st_opts = (undef, ' -sep', ' -norc');
   # Opal is stupid and splits on any space.
   # to pass a string with spaces the spaces
   # must be encoded or they will end up at
@@ -358,18 +296,19 @@ sub make_arguments {
   my $db_name_no_space = $data->{DB_NAME};
   $db_name_no_space =~ s/ /_/g;
 
-  $args .= ' -dna' if ($data->{TRANSLATE});
-  $args .= ' -seqp' if ($data->{SEQP});
-  $args .= ' -comp' if ($data->{COMP});
-  $args .= $st_opts[$data->{STRANDS}];
-  $args .= ' -ev ' . $data->{EV};
-  $args .= ' -mev ' . $data->{MEV} if (defined($data->{MEV}));
-  $args .= ' -upload_db ' . $data->{SEQS_NAME} if (defined($data->{SEQS_NAME}));
-  $args .= ' -df ' . $db_name_no_space unless (defined($data->{SEQS_NAME}));
-  $args .= ' ' . $data->{MOTIFS_NAME};
-  $args .= ' ' . $data->{DB} unless (defined($data->{SEQS_NAME}));
+  my @args = ();
+  push(@args, '-dna') if ($data->{TRANSLATE});
+  push(@args, '-seqp') if ($data->{SEQP});
+  push(@args, '-comp') if ($data->{COMP});
+  push(@args, $st_opts[$data->{STRANDS}]) if (defined($st_opts[$data->{STRANDS}]));
+  push(@args, '-ev', $data->{EV});
+  push(@args, '-mev', $data->{MEV}) if (defined($data->{MEV}));
+  push(@args, '-upload_db', $data->{SEQS_NAME}) if (defined($data->{SEQS_NAME}));
+  push(@args, '-df', $db_name_no_space) unless (defined($data->{SEQS_NAME}));
+  push(@args, $data->{MOTIFS_NAME});
+  push(@args, $data->{DB}) unless (defined($data->{SEQS_NAME}));
 
-  $logger->info($args) if $logger;
+  $logger->info(join(' ', @args)) if $logger;
   return $args;
 }
 
@@ -425,34 +364,26 @@ sub submit_to_opal
 
   my $verify = &make_verification($data);
 
-  my $mast = OpalServices->new(service_url => $SERVICE_URL);
+  my $mast = OpalServices->new(service_url => $MAST_SERVICE_URL);
 
-  #
   # start OPAL request
-  #
   my $req = JobInputType->new();
-  $req->setArgs(&make_arguments($data));
+  $req->setArgs(join(' ', &make_arguments($data)));
 
-  #
   # create list of OPAL file objects
-  #
   my @infilelist = ();
   # Motif File
-  my $inputfile = InputFileType->new($data->{MOTIFS_NAME}, $data->{MOTIFS_DATA});
-  push(@infilelist, $inputfile);
+  push(@infilelist, InputFileType->new($data->{MOTIFS_NAME}, $data->{MOTIFS_DATA}));
   # Uploaded sequence file
   if ($data->{SEQS_NAME}) {
-    $inputfile = InputFileType->new($data->{SEQS_NAME}, $data->{SEQS_DATA});
-    push(@infilelist, $inputfile);
+    push(@infilelist, InputFileType->new($data->{SEQS_NAME}, $data->{SEQS_DATA}));
   }
   # Description
-  $inputfile = InputFileType->new("description", $data->{DESCRIPTION});
+  push(@infilelist, InputFileType->new("description", $data->{DESCRIPTION}));
   # Email address file (for logging purposes only)
-  $inputfile = InputFileType->new("address_file", $data->{EMAIL});
-  push(@infilelist, $inputfile);
+  push(@infilelist, InputFileType->new("address_file", $data->{EMAIL}));
   # Submit time file (for logging purposes only)
-  $inputfile = InputFileType->new("submit_time_file", loggable_date());
-  push(@infilelist, $inputfile);
+  push(@infilelist, InputFileType->new("submit_time_file", loggable_date()));
 
   # Add file objects to request
   $req->setInputFile(@infilelist);

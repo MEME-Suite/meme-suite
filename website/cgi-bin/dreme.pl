@@ -165,16 +165,14 @@ sub check_parameters {
 sub make_arguments {
   $logger->trace("call make_arguments") if $logger;
   my ($data) = @_;
-  my $args;
-  $args = '-e ' . $data->{LIMIT_EVALUE};
-  if (defined($data->{LIMIT_COUNT})) {
-    $args .= ' -m '. $data->{LIMIT_COUNT};
-  }
-  if (defined($data->{NEG_NAME})) {
-    $args .= ' -n ' . $data->{NEG_NAME};
-  }
-  $args .= ' ' . $data->{POS_NAME};
-  return $args;
+  my @args = ();
+  push(@args, '-e', $data->{LIMIT_EVALUE});
+  push(@args, '-m', $data->{LIMIT_COUNT}) if (defined($data->{LIMIT_COUNT}));
+  push(@args, '-n', $data->{NEG_NAME}) if (defined($data->{NEG_NAME}));
+  push(@args, $data->{POS_NAME});
+
+  $logger->info(join(' ', @args)) if $logger;
+  return @args;
 }
 
 sub make_verification {
@@ -214,50 +212,40 @@ sub submit_to_opal {
   $logger->trace("call submit_to_opal") if $logger;
   my ($utils, $q, $data) = @_;
 
-  my $service = OpalServices->new(service_url => $DREME_SERVICE_URL);
+  my $verify = &make_verification($data);
 
-  my $args = &make_arguments($data);
+  my $service = OpalServices->new(service_url => $DREME_SERVICE_URL);
 
   # start OPAL request
   my $req = JobInputType->new();
-  $req->setArgs($args);
+  $req->setArgs(join(' ', &make_arguments($data)));
 
   # create list of OPAL file objects
   my @infilelist = ();
-  # 1) positives
-  my $inputfile = InputFileType->new($data->{POS_NAME}, $data->{POS_FASTA});
-  push(@infilelist, $inputfile);
-  # 2) optional negatives
+  # positives
+  push(@infilelist, InputFileType->new($data->{POS_NAME}, $data->{POS_FASTA}));
+  # optional negatives
   if ($data->{NEG_NAME}) {
-    $inputfile = InputFileType->new($data->{NEG_NAME}, $data->{NEG_FASTA});
-    push(@infilelist, $inputfile);
+    push(@infilelist, InputFileType->new($data->{NEG_NAME}, $data->{NEG_FASTA}));
   }
-  # 3) Description file
+  # Description file
   if ($data->{DESCRIPTION} && $data->{DESCRIPTION} =~ m/\S/) {
-    $inputfile = InputFileType->new("description", $data->{DESCRIPTION});
-    push(@infilelist, $inputfile);
+    push(@infilelist, InputFileType->new("description", $data->{DESCRIPTION}));
   }
-  # 4) Email address file (for logging)
-  $inputfile = InputFileType->new("address_file", $data->{EMAIL});
-  push(@infilelist, $inputfile);
-  # 5) Submit time file (for logging)
-  $inputfile = InputFileType->new("submit_time_file", loggable_date());
-  push(@infilelist, $inputfile);
+  # Email address file (for logging)
+  push(@infilelist, InputFileType->new("address_file", $data->{EMAIL}));
+  # Submit time file (for logging)
+  push(@infilelist, InputFileType->new("submit_time_file", loggable_date()));
 
   # Add file objects to request
   $req->setInputFile(@infilelist);
 
   # output HTTP header
-  print "Content-type: text/html\n\n";
+  print $q->header;
 
   # Submit the request to OPAL
-  $logger->trace("about to call launchJob") if $logger;
   my $result = $service->launchJob($req);
-  $logger->debug("launchJob result: $result") if $logger;
 
   # Give user the verification form and email message
-  my $verify = &make_verification($data);
-
-  $logger->trace("about to call verify_opal_job") if $logger;
   $utils->verify_opal_job($result, $data->{EMAIL}, $HELP_EMAIL, $verify);
 }

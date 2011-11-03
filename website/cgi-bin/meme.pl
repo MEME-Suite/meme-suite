@@ -277,46 +277,6 @@ to filter low complexity regions from your sequences set the cut-off
 } # print_form
 
 #
-# Get a required parameter and die if it's not submitted
-#
-sub require_field {
-  $logger->trace("call require_field") if $logger;
-  my ($q, $name) = @_;
-  my $data = $q->param($name);
-  unless (defined $data) {
-    $logger->error("Required field '$name' was not passed to the CGI script.") if $logger;
-    die("Required field '$name' was not passed to the CGI script.");
-  }
-  return $data;
-}
-
-#
-# Get a boolean parameter, undefined counts as false
-#
-sub bool_field {
-  $logger->trace("call bool_field") if $logger;
-  my ($q, $name) = @_;
-  my $data = $q->param($name);
-  return 0 if (not defined $data);
-  return $data eq '1';
-}
-
-#
-# Get a integer parameter. Must be defined.
-#
-sub int_field {
-  $logger->trace("call int_field") if $logger;
-  my ($utils, $q, $name, $default, $failmsg) = @_;
-  my $value = &require_field($q, $name);
-  if ($value =~ m/^\s*(\d+)\s*$/) {
-    return $1;
-  } else {
-    $utils->whine($failmsg) if $failmsg;
-    return $default;
-  }
-}
-
-#
 # check the parameters and whine if any are bad
 #
 sub check_parameters {
@@ -330,66 +290,32 @@ sub check_parameters {
     $d{SEQS_MAX}, $d{SEQS_AVG}, $d{SEQS_TOTAL}) = 
   $utils->get_sequence_data(
     $q->param('data'), $q->param('datafile'),
-    MAX => $MAXDATASET, SHUFFLE => &bool_field($q, 'shuffle'));
+    MAX => $MAXDATASET, SHUFFLE => $utils->param_bool($q, 'shuffle'));
   # get the input sequences name
   $d{SEQS_NAME} = ($q->param('data')
     ? 'sequences' 
     : get_safe_file_name($q->param('datafile'), 'sequences', 2));
 
   # get the motif distribution mode
-  $d{MODE} = &require_field($q, 'dist');
-  if ($d{MODE} ne 'oops' && $d{MODE} ne 'zoops' && $d{MODE} ne 'anr') {
-    my $msg = "Illegal option '" . $d{MODE} . "' for parameter dist.";
-    $logger->error($msg) if $logger;
-    die($msg . "\n");
-  }
+  $d{MODE} = $utils->param_choice($q, 'dist', 'oops', 'zoops', 'anr');
 
   # get the motif width bounds
-  $d{MINW} = &int_field($utils, $q, 'minw', 6, 
-    "The minimum width field must only contain a postive whole number.");
-  if ($d{MINW} < $MINW) {
-    $utils->whine("The minimum width (" . $d{MINW} . ") you specifed was ".
-      "too small. It must be greater than or equal to $MINW.");
-  }
-  $d{MAXW} = &int_field($utils, $q, 'maxw', 50, 
-    "The maximum width field must only contain a postive whole number.");
-  if ($d{MAXW} > $MAXW) {
-    $utils->whine("The maximum width (" . $d{MAXW} . ") you specified was ".
-      "too large. It must be smaller than or equal to $MAXW.");
-  }
+  $d{MINW} = $utils->param_int($q, 'minw', 'minimum width' $MINW, $MAXW, 6);
+  $d{MAXW} = $utils->param_int($q, 'maxw', 'maximum width', $dMINW, $MAXW, 50);
   if ($d{MINW} > $d{MAXW}) {
     $utils->whine("The minimum width (" . $d{MINW} . ") must be less than ".
       "or equal to the maximum width (" . $d{MAXW} . ").");
   }
 
   # get the motif count bound
-  $d{NMOTIFS} = &int_field($utils, $q, 'nmotifs', 3,
-    "The maximum motifs field must only contain a positive whole number.");
+  $d{NMOTIFS} = $utils->param_int($q, 'nmotifs', 'maximum motifs', 1, undef 3);
 
   # get the optional description
-  $d{DESCRIPTION} = &require_field($q, 'description');
+  $d{DESCRIPTION} = $utils->param_require($q, 'description');
 
   # check for optional site bounds
-  $d{MINSITES} = &int_field($utils, $q, 'minsites', undef);
-  if (defined($d{MINSITES})) {
-    if ($d{MINSITES} < $MINSITES) {
-      $utils->whine("The minimum sites (" . $d{MINSITES} . ") you specified was ".
-        "too small. It must be greater than or equal to $MINSITES.");
-    } elsif ($d{MINSITES} > $MAXSITES) {
-      $utils->whine("The minimum sites (" . $d{MINSITES} . ") you specified was ".
-        "too large. It must be smaller than or equal to $MAXSITES.");
-    }
-  }
-  $d{MAXSITES} = &int_field($utils, $q, 'maxsites', undef);
-  if (defined($d{MAXSITES})) {
-    if ($d{MAXSITES} < $MINSITES) {
-      $utils->whine("The maximum sites (" . $d{MAXSITES} . ") you specified was ".
-        "too small. It must be greater than or equal to $MINSITES.");
-    } elsif ($d{MAXSITES} > $MAXSITES) {
-      $utils->whine("The maximum sites (" . $d{MAXSITES} . ") you specified was ".
-        "too large. It must be smaller than or equal to $MAXSITES.");
-    }
-  }
+  $d{MINSITES} = $utils->param_int($q, 'minsites', 'minimum sites', $MINSITES, $MAXSITES);
+  $d{MAXSITES} = $utils->param_int($q, 'maxsites', 'maximum sites', $MINSITES, $MAXSITES);
   if (defined($d{MINSITES}) && defined($d{MAXSITES}) && $d{MINSITES} > $d{MAXSITES}) {
     $utils->whine("The minimum sites (" . $d{MINSITES} . ") must be less than ".
       "or equal to the maximum sites (" . $d{MAXSITES} . ").");
@@ -420,8 +346,8 @@ sub check_parameters {
   }
 
   # check for DNA options
-  $d{POSONLY} = &bool_field($q, 'posonly');
-  $d{PAL} = &bool_field($q, 'pal');
+  $d{POSONLY} = $utils->param_bool($q, 'posonly');
+  $d{PAL} = $utils->param_bool($q, 'pal');
 
   # get the email
   $d{EMAIL} = $utils->param_email($q);
@@ -438,34 +364,19 @@ sub check_parameters {
 sub make_arguments {
   $logger->trace("call make_arguments") if $logger;
   my ($data) = @_;
-  my $args = "";
-  $args .= ' -alpha ' . $data->{ALPHA};
-  $args .= ' -mod ' . $data->{MODE};
-  $args .= ' -nmotifs ' . $data->{NMOTIFS};
-  $args .= ' -minw ' . $data->{MINW};
-  $args .= ' -maxw ' . $data->{MAXW};
-  if (defined($data->{MINSITES})) {
-    $args .= ' -minsites ' . $data->{MINSITES};
-  }
-  if (defined($data->{MAXSITES})) {
-    $args .= ' -maxsites ' . $data->{MAXSITES};
-  }
-  if (defined($data->{BFILE_NAME})) {
-    $args .= ' -bfile ' . $data->{BFILE_NAME};
-  }
-  if (defined($data->{NEGS_NAME})) {
-    $args .= ' -neg ' . $data->{NEGS_NAME};
-  }
-  if ($data->{POSONLY}) {
-    $args .= ' -norevcomp'
-  }
-  if ($data->{PAL}) {
-    $args .= ' -pal';
-  }
+  my @args = ('-alpha', $data->{ALPHA}, '-mod', $data->{MODE}, 
+    '-nmotifs', $data->{NMOTIFS}, '-minw', $data->{MINW}, 
+    '-maxw', $data->{MAXW});
+  push(@args, '-minsites', $data->{MINSITES}) if (defined($data->{MINSITES}));
+  push(@args, '-maxsites', $data->{MAXSITES}) if (defined($data->{MAXSITES}));
+  push(@args, '-bfile', $data->{BFILE_NAME}) if (defined($data->{BFILE_NAME}));
+  push(@args, '-neg', $data->{NEGS_NAME}) if (defined($data->{NEGS_NAME}));
+  push(@args, '-norevcomp') if ($data->{POSONLY});
+  push(@args, '-pal') if ($data->{PAL});
+  push(@args, $data->{SEQS_NAME});
 
-  $args .= ' ' . $data->{SEQS_NAME};
-  $logger->info("args: " . $args) if $logger;
-  return $args;
+  $logger->info(join(' ', @args)) if $logger;
+  return @args;
 }
 
 #
@@ -531,41 +442,32 @@ sub submit_to_opal {
 
   my $service = OpalServices->new(service_url => $MEME_SERVICE_URL);
 
-  #
   # start OPAL requst
-  #
   my $req = JobInputType->new();
-  $req->setArgs(&make_arguments($data));
+  $req->setArgs(join(' ', &make_arguments($data)));
 
   #
   # create list of OPAL file objects
   #
   my @infilelist = ();
-  my $inputfile;
-  # 1) Sequence file
-  $inputfile = InputFileType->new($data->{SEQS_NAME}, $data->{SEQS_DATA});
-  push(@infilelist, $inputfile);
-  # 2) Background file
+  # Sequence file
+  push(@infilelist, InputFileType->new($data->{SEQS_NAME}, $data->{SEQS_DATA}));
+  # Background file
   if ($data->{BFILE_NAME}) {
-    $inputfile = InputFileType->new($data->{BFILE_NAME}, $data->{BFILE_DATA});
-    push(@infilelist, $inputfile);
+    push(@infilelist, InputFileType->new($data->{BFILE_NAME}, $data->{BFILE_DATA}));
   }
-  # 3) PSP negative set file
+  # PSP negative set file
   if ($data->{NEGS_NAME}) {
-    $inputfile = InputFileType->new($data->{NEGS_NAME}, $data->{NEGS_DATA});
-    push(@infilelist, $inputfile);
+    push(@infilelist, InputFileType->new($data->{NEGS_NAME}, $data->{NEGS_DATA}));
   }
-  # 4) Description file
+  # Description file
   if ($data->{DESCRIPTION} && $data->{DESCRIPTION} =~ m/\S/) {
-    $inputfile = InputFileType->new("description", $data->{DESCRIPTION});
-    push(@infilelist, $inputfile);
+    push(@infilelist, InputFileType->new("description", $data->{DESCRIPTION}));
   }
-  # 5) Email address file
-  $inputfile = InputFileType->new("address_file", $data->{EMAIL});
-  push(@infilelist, $inputfile);
-  # 6) Submit time file
-  $inputfile = InputFileType->new("submit_time_file", loggable_date());
-  push(@infilelist, $inputfile);
+  # Email address file
+  push(@infilelist, InputFileType->new("address_file", $data->{EMAIL}));
+  # Submit time file
+  push(@infilelist, InputFileType->new("submit_time_file", loggable_date()));
 
   # Add file objects to request
   $req->setInputFile(@infilelist);

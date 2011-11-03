@@ -293,15 +293,15 @@ sub check_parameters {
 sub make_arguments {
   $logger->trace("call make_arguments") if $logger;
   my ($data) = @_;
-  my $args = "";
-  $args .= ' -alpha ' . $data->{ALPHA};
-  $args .= ' -aligns ' . $data->{ALIGNS} if (defined($data->{ALIGNS}));
-  $args .= ' -up_seqs ' . $data->{UPSEQS_NAME} if (defined($data->{UPSEQS_NAME}));
-  $args .= ' -revcomp' if ($data->{REVCOMP});
-  $args .= ' ' . $data->{ALN_NAME};
-  $args .= ' ' . $data->{DBSEQS_DB} unless (defined($data->{UPSEQS_NAME}));
-  $logger->info($args) if $logger;
-  return $args;
+  my @args = ();
+  push(@args, '-alpha', $data->{ALPHA});
+  push(@args, '-aligns', $data->{ALIGNS}) if (defined($data->{ALIGNS}));
+  push(@args, '-up_seqs', $data->{UPSEQS_NAME}) if (defined($data->{UPSEQS_NAME}));
+  push(@args, '-revcomp') if ($data->{REVCOMP});
+  push(@args, $data->{ALN_NAME});
+  push(@args, $data->{DBSEQS_DB}) unless (defined($data->{UPSEQS_NAME}));
+  $logger->info(join(' ', @args)) if $logger;
+  return @args;
 }
 
 #
@@ -352,7 +352,7 @@ sub submit_to_opal
   # start OPAL request
   #
   my $req = JobInputType->new();
-  $req->setArgs(&make_arguments($data));
+  $req->setArgs(join(' ', &make_arguments($data)));
 
   #
   # create list of OPAL file objects

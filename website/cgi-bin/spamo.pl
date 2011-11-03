@@ -179,6 +179,23 @@ sub param_secondaries {
     $uploaded_database, $uploaded_count, $uploaded_cols);
 }
 
+#
+# make the arguments list
+#
+sub make_arguments {
+  $logger->trace("call make_arguments") if $logger;
+  my ($data) = @_;
+  my @args = ();
+  push(@args, '--margin', $data->{MARGIN}) if (defined($data->{MARGIN}));
+  push(@args, '--dumpseqs') if ($data->{DUMP_SEQS});
+  push(@args, '--uploaded', $data->{SEC_FILE}) if (defined($data->{SEC_FILE}));
+  push(@args, $data->{SEQ_FILE}, $data->{PRI_FILE}, $data->{SEC_PATTERN});
+
+  $logger->info(join(' ', @args)) if $logger;
+  return @args;
+}
+
+
 sub make_verification {
   my ($data) = @_;
 
@@ -218,13 +235,7 @@ sub submit_to_opal {
 
   # create OPAL requst
   my $req = JobInputType->new();
-  my $margin = undef;
-  $req->setArgs(
-    ($data->{MARGIN} ? '--margin ' . $data->{MARGIN} . ' ' : '').
-    ($data->{DUMP_SEQS} ? '--dumpseqs ' : '').
-    ($data->{SEC_FILE} ? '--uploaded ' . $data->{SEC_FILE}. ' ' : '').
-    $data->{SEQ_FILE} . ' ' . $data->{PRI_FILE} . ' ' . $data->{SEC_PATTERN}
-  );
+  $req->setArgs(join(' ', &make_arguments($data)));
 
   # create list of OPAL file objects
   my @infilelist = ();

@@ -187,46 +187,6 @@ sub make_form {
 } # make_form
 
 #
-# Get a required parameter and die if it's not submitted
-#
-sub require_field {
-  $logger->trace("call require_field") if $logger;
-  my ($q, $name) = @_;
-  my $data = $q->param($name);
-  unless (defined $data) {
-    $logger->error("Required field '$name' was not passed to the CGI script.") if $logger;
-    die("Required field '$name' was not passed to the CGI script.\n");
-  }
-  return $data;
-}
-
-#
-# Get a boolean parameter, undefined counts as false
-#
-sub bool_field {
-  $logger->trace("call bool_field") if $logger;
-  my ($q, $name) = @_;
-  my $data = $q->param($name);
-  return 0 if (not defined $data);
-  return $data eq '1';
-}
-
-#
-# Get a integer parameter
-#
-sub int_field {
-  $logger->trace("call int_field") if $logger;
-  my ($q, $name) = @_;
-  my $data = &require_field($q, $name);
-  if ($data =~ m/^(\d+)$/) {
-    return $1;
-  } else {
-    $logger->error("Integer field '$name' was not an integer as required.") if $logger;
-    die("Integer field '$name' was not an integer as required.\n");
-  }
-}
-
-#
 # check the parameters and whine if any are bad
 #
 sub check_parameters {
@@ -245,10 +205,10 @@ sub check_parameters {
   $utils->check_meme_motifs($d{MOTIFS_DATA}, ALPHA => 'DNA') if ($d{MOTIFS_DATA});
 
   # check if the search is multispecies
-  $d{DB_MULTI} = &bool_field($q, 'multispecies');
+  $d{DB_MULTI} = $utils->param_bool($q, 'multispecies');
 
   # get the database
-  my $dbid = &require_field($q, 'database');
+  my $dbid = $utils->param_require($q, 'database');
   if ($dbid =~ m/^\d+$/) {
     my @entry = load_entry($INDEX_PATH, $dbid);
     $d{DB_NAME} = $entry[CatList::DB_NAME];
@@ -267,16 +227,7 @@ sub check_parameters {
   }
 
   # get the q-value significance threshold
-  my $qv_sig_threshold = &require_field($q, 'threshold');
-  unless (is_numeric($qv_sig_threshold)) {
-    $utils->whine("You have not entered a number for the " . 
-        "significance threshold.");
-  } elsif ($qv_sig_threshold < 0 || $qv_sig_threshold > $THRESHOLD_MAX) {
-    $utils->whine("You have not entered a valid significance threshold. " . 
-        "It must be &gt; 0 and &le; $THRESHOLD_MAX");
-  } else {
-    $d{QV_SIG_THRESHOLD} = $qv_sig_threshold;
-  }
+  $d{QV_SIG_THRESHOLD} = $utils->param_num($q, 'threshold', 'significance threshold', 0, $THRESHOLD_MAX);
 
   # get the email
   $d{EMAIL} = $utils->param_email($q);
@@ -289,12 +240,12 @@ sub check_parameters {
 sub make_arguments {
   $logger->trace("call make_arguments") if $logger;
   my ($data) = @_;
-  my $args = "";
+  my @args = ();
 
-  $args .= ' -t ' . $data->{QV_SIG_THRESHOLD} if (defined($data->{QV_SIG_THRESHOLD}));
-  $args .= ' ' . $data->{MOTIFS_NAME} . ' ' . join(' ', @{$data->{DBS}});
-  $logger->info($args) if $logger;
-  return $args;
+  push(@args, '-t', $data->{QV_SIG_THRESHOLD}) if (defined($data->{QV_SIG_THRESHOLD}));
+  push(@args, $data->{MOTIFS_NAME}, @{$data->{DBS}});
+  $logger->info(join(' ', @args)) if $logger;
+  return @args;
 }
 
 #
@@ -343,7 +294,7 @@ sub submit_to_opal
   # start OPAL request
   #
   my $req = JobInputType->new();
-  $req->setArgs(&make_arguments($data));
+  $req->setArgs(join(' ', &make_arguments($data)));
   
   #
   # create list of OPAL file objects
