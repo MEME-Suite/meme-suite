@@ -31,7 +31,7 @@ eval {
 };
 unless ($@) {
   Log::Log4perl::init('@APPCONFIGDIR@/logging.conf');
-  $logger = Log::Log4perl->get_logger('meme.cgi.meme');
+  $logger = Log::Log4perl->get_logger('meme.cgi.mast');
 }
 $logger->trace("Starting MAST CGI") if $logger;
 

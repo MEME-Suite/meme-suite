@@ -14,117 +14,71 @@ use SOAP::Lite;
 use Globals;
 use OpalServices;
 use OpalTypes;
-use MemeWebUtils;
+use MemeWebUtils qw(loggable_date get_safe_file_name);
 
-# get the directories using the new installation scheme
-my $logs = "@MEME_DIR@/LOGS";	# directory for logs
-my $bin = "@MEME_DIR@/bin";	# binary directory
-my $service_url = "@OPAL@/GOMO_@S_VERSION@";	
-my $email_contact = '@contact@';
-my $index_path = "@MEME_DIR@/etc/gomo_db.index";
-my $query_url = "get_db_list.cgi?db_names=gomo_db.csv&mode=xml&catid=~category~";
-my $doc_url =   "get_db_list.cgi?db_names=gomo_db.csv&mode=doc";
+# Setup logging
+my $logger = undef;
+eval {
+  require Log::Log4perl;
+  Log::Log4perl->import();
+};
+unless ($@) {
+  Log::Log4perl::init('@APPCONFIGDIR@/logging.conf');
+  $logger = Log::Log4perl->get_logger('meme.cgi.gomo');
+}
+$logger->trace("Starting GOMO CGI") if $logger;
 
-# constant globals
+# constants
 my $PROGRAM = "GOMO";
+my $BIN_DIR = "@MEME_DIR@/bin";	# binary directory
+my $GOMO_SERVICE_URL = "@OPAL@/GOMO_@S_VERSION@";	
+my $HELP_EMAIL = '@contact@';
+my $INDEX_PATH = "@MEME_DIR@/etc/gomo_db.index";
+my $QUERY_URL = "get_db_list.cgi?db_names=gomo_db.csv&mode=xml&catid=~category~";
+my $DOC_URL =   "get_db_list.cgi?db_names=gomo_db.csv&mode=doc";
 my $THRESHOLD_DEFAULT = 0.05;
 my $THRESHOLD_MAX = 0.5;
-my $SHUFFLE_SCORES_DEFAULT = 100;
 
-# globals from get_params
-my ($options, $action, $address, $address_verify, $description, $inline_motifs, 
-  $inline_name, $motif_file_name, $threshold, $shuffle_scores, $is_multispecies);
-my $database_id;
+&process_request();
+exit(0);
 
-# globals from check_params
-my ($motif_data, $motifs_found, $motif_alphabet, $nmotifs, $total_cols, $db, 
-  $uploaded_data, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, 
-  $short_seqs, $db_menu_name, $db_long_name, $db_descr, $local_extra_dbs);
-my @extra_dbs;
-
-my $utils = new MemeWebUtils($PROGRAM, $bin);
-
-# get the parameters for the query
-get_params();
-
-# if there is no action specified, print an input form
-if (! $action) {
-  print_form() unless $utils->has_errors();
-} else {
-  check_params();
-  submit_to_opal() unless $utils->has_errors();
-  $utils->print_tailers();
+sub process_request {
+  $logger->trace("call process_request") if $logger;
+  my $q = CGI->new;
+  my $utils = new MemeWebUtils($PROGRAM, $BIN_DIR);
+  
+  unless (defined $q->param('target_action')) { # display the form
+    &display_form($utils, $q);
+  } else { # try to submit to the webservice
+    my $data = &check_parameters($utils, $q);
+    if (!$utils->has_errors()) {
+      &submit_to_opal($utils, $q, $data);
+    } else {
+      $utils->print_tailers();
+    }
+  }
 }
 
-##############################
-# SUBROUTINES 		     #
-#############################
-
 #
-# print the input form
+# display the form
 #
-sub print_form {
-  my $tab = " ";
-  my $action = "gomo.cgi";
-  my $logo = "../images/gomo.png";
-  my $alt = "$PROGRAM logo";
-  my $form_description = make_description_message(11, $tab); 
+sub display_form {
+  $logger->trace("call display_form") if $logger;
+  my ($utils, $q) = @_;
 
-  #
-  # required section
-  #
+  #open the template
+  #my $template = HTML::Template->new(filename => 'dreme.tmpl');
 
-  # required left side: address, motifs
-  my $motif_doc = "../doc/meme-format.html";
-  my $motif_example = "../examples/sample-dna-motif.meme-io";
-  my $example_type = "DNA minimal motif format file";
-  my $inline_descr = "MEME motifs from sequences in file <tt>'".(defined $inline_name ? $inline_name : "")."'</tt>.";
-  my $req_left = $utils->make_address_field($address, $address_verify, 11, $tab);
-  #we could determine the alphabet from the inline_motifs (check_params does this) 
-  #but this worked fine before when this variable wasn't even decared so for now I won't change it...
-  my $alphabet = undef; 
-  $req_left .= $utils->make_motif_field($PROGRAM, "motifs", $inline_motifs, $alphabet, 
-    $motif_doc, $motif_example, $inline_descr, $example_type, 11, $tab);
+  #fill in parameters
+  #$template->param(version => $VERSION);
+  #$template->param(help_email => $HELP_EMAIL);
 
-  # required right side: database
-  my $req_right = $utils->make_supported_databases_field("database", "Sequence", $index_path, $query_url, $doc_url);
-  
-  my $multi_species = "<a href=\"../help_multiple_genomes.html\"><b>Use multiple genomes:</b></A>";
-  my $checked = "yes";
-  my @values = ("Whenever avaliable,yes", "Single genome only<br />,no");
-  $req_right .= $utils->make_radio_field($multi_species, "multispecies", $checked, \@values, 12, $tab);
- 
-  $req_right .= make_significance_threshold(12, $tab);
-
-  my $required = $utils->make_input_table("", $req_left, $req_right, 8, $tab);
-
-  # 
-  # optional arguments
-  #
-
-  # optional left: description
-  my $descr = "motifs";
-  my $opt_left = $utils->make_description_field($descr, $description);
-
-  #
-  # finally print form
-  #
-  my $form = $utils->make_submission_form(
-    $utils->make_form_header($PROGRAM, "Submission form", "", 0, $tab),
-    $utils->make_submission_form_top($action, $logo, $alt, $form_description, 2, $tab),
-    $required,
-    "", 
-    $utils->make_submit_button("Start search", $email_contact, 8, $tab),
-    $utils->make_submission_form_bottom(6, $tab),
-    $utils->make_submission_form_tailer(0, $tab),
-    1,    #indent_lvl
-    $tab  #tab character
-  );
-  print "Content-Type: text/html \n\n$form";
-
-
-} # print_form
-
+  if (!$utils->has_errors()) { # output the html
+    print $q->header, &make_form($utils, $q);
+  } else { # finish off the errors
+    $utils->print_tailers();
+  }
+}
 
 #
 # Make Significance threshold
@@ -162,163 +116,248 @@ sub make_description_message {
   return($content);
 }
 
-
 #
-# Make verification message in HTML
+# print the input form
 #
-sub make_verification {
+sub make_form {
+  my ($utils, $q) = @_;
+  my $tab = " ";
+  my $action = "gomo.cgi";
+  my $logo = "../images/gomo.png";
+  my $alt = "$PROGRAM logo";
+  my $form_description = make_description_message(11, $tab); 
 
-  my $content = "<hr />\n<ul>\n";
+  #
+  # required section
+  #
+  my $inline_name = $q->param('inline_name');
+  my $inline_motifs = $q->param('inline_motifs');
 
-  $content .= "<li> Description: <b>$description</b></li>\n" if $description;
-  $content .= "<li> Motif file name: <b>$motif_file_name</b></li>\n" if $motif_file_name;
-  $content .= "<li> Number of motifs: <b>$nmotifs</b></li>\n" if $nmotifs;
-  $content .= "<li> Total motif columns: <b>$total_cols</b></li>\n" if $total_cols;
-  $content .= "<li> Motif alphabet: <b>$motif_alphabet</b></li>\n" if $motif_alphabet;
-  $content .= "<li> Significance threshold:<b> $threshold </b></li>\n" if $threshold;
-  #$content .= "<li> TF score function:<b> $score_function </b></li>\n" if $score_function;
-  $content .= "<li> Database to search: " if ($db_menu_name || $db_descr);
-  $content .= "<b>$db_menu_name ($db)</b>" if $db_menu_name;
-  $content .= "\n$db_descr" if $db_descr;
-  $content .= "</ul>\n";
+  # required left side: address, motifs
+  my $motif_doc = "../doc/meme-format.html";
+  my $motif_example = "../examples/sample-dna-motif.meme-io";
+  my $example_type = "DNA minimal motif format file";
+  my $inline_descr = "MEME motifs from sequences in file <tt>'".(defined $inline_name ? $inline_name : "")."'</tt>.";
+  my $req_left = $utils->make_address_field($address, $address_verify, 11, $tab);
+  #we could determine the alphabet from the inline_motifs (check_params does this) 
+  #but this worked fine before when this variable wasn't even decared so for now I won't change it...
+  my $alphabet = undef; 
+  $req_left .= $utils->make_motif_field($PROGRAM, "motifs", $inline_motifs, $alphabet, 
+    $motif_doc, $motif_example, $inline_descr, $example_type, 11, $tab);
 
-  return($content);
-
-} # make_verification
-
-#
-# get parameters from the input
-#
-sub get_params {
-  $options = '';		# global
+  # required right side: database
+  my $req_right = $utils->make_supported_databases_field("database", "Sequence", $INDEX_PATH, $QUERY_URL, $DOC_URL);
   
-  # retrieve the fields from the form
-  $action = param('target_action');
-  $address = param('address');
-  $address_verify = param('address_verify');
-  $description = param('description');
-  $inline_motifs = param('inline_motifs');
-  $inline_name = param('inline_name'); 
-  #  $output_pthresh = param('output_pthresh');
-  $database_id = param('database');
-  #  $upload_db_name = param('upload_db');
-  $motif_file_name = $inline_motifs ? $inline_name : param('motifs'); 
-  $threshold = param('threshold'); $options .= " --t $threshold" if $threshold;
-  $shuffle_scores = param('shuffle_scores'); 
-  $shuffle_scores = $SHUFFLE_SCORES_DEFAULT unless $shuffle_scores;
-  $options .= " --shuffle_scores $shuffle_scores"; 
-  $is_multispecies = (defined param('multispecies') ? param('multispecies') eq 'yes' : 0);
-  #$score_function = param('score_function');
+  my $multi_species = "<a href=\"../help_multiple_genomes.html\"><b>Use multiple genomes:</b></A>";
+  my $checked = "yes";
+  my @values = ("Whenever avaliable,1", "Single genome only<br />,0");
+  $req_right .= $utils->make_radio_field($multi_species, "multispecies", $checked, \@values, 12, $tab);
+ 
+  $req_right .= make_significance_threshold(12, $tab);
 
-} # get_params
+  my $required = $utils->make_input_table("", $req_left, $req_right, 8, $tab);
+
+  # 
+  # optional arguments
+  #
+
+  # optional left: description
+  my $descr = "motifs";
+  my $opt_left = $utils->make_description_field($descr, $description);
+
+  #
+  # finally print form
+  #
+  my $form = $utils->make_submission_form(
+    $utils->make_form_header($PROGRAM, "Submission form", "", 0, $tab),
+    $utils->make_submission_form_top($action, $logo, $alt, $form_description, 2, $tab),
+    $required,
+    "", 
+    $utils->make_submit_button("Start search", $HELP_EMAIL, 8, $tab),
+    $utils->make_submission_form_bottom(6, $tab),
+    $utils->make_submission_form_tailer(0, $tab),
+    1,    #indent_lvl
+    $tab  #tab character
+  );
+
+  return $form;
+} # make_form
 
 #
-# check the user input
+# Get a required parameter and die if it's not submitted
 #
-sub check_params {
-  my $local_extra_dbs;
-  # set working directory to LOGS directory
-  chdir($logs) || $utils->whine("Can't cd to $logs");
+sub require_field {
+  $logger->trace("call require_field") if $logger;
+  my ($q, $name) = @_;
+  my $data = $q->param($name);
+  unless (defined $data) {
+    $logger->error("Required field '$name' was not passed to the CGI script.") if $logger;
+    die("Required field '$name' was not passed to the CGI script.\n");
+  }
+  return $data;
+}
 
-  # check that valid email address was provided
-  $utils->check_address($address);
+#
+# Get a boolean parameter, undefined counts as false
+#
+sub bool_field {
+  $logger->trace("call bool_field") if $logger;
+  my ($q, $name) = @_;
+  my $data = $q->param($name);
+  return 0 if (not defined $data);
+  return $data eq '1';
+}
 
-  # check description field
-  $utils->check_description($description);
+#
+# Get a integer parameter
+#
+sub int_field {
+  $logger->trace("call int_field") if $logger;
+  my ($q, $name) = @_;
+  my $data = &require_field($q, $name);
+  if ($data =~ m/^(\d+)$/) {
+    return $1;
+  } else {
+    $logger->error("Integer field '$name' was not an integer as required.") if $logger;
+    die("Integer field '$name' was not an integer as required.\n");
+  }
+}
+
+#
+# check the parameters and whine if any are bad
+#
+sub check_parameters {
+  $logger->trace("call check_parameters") if $logger;
+  my ($utils, $q) = @_;
+  my %d = ();
   
-  # check that threshold is OK
-  &check_threshold;
-  
-  # create file containing motifs
-  $motif_data = $utils->upload_motif_file($motif_file_name, $inline_motifs);
+  # get motifs
+  $logger->trace("call upload_motif_file") if $logger;
+  $d{MOTIFS_DATA} = $utils->upload_motif_file($q->param('motifs'), $q->param('inline_motifs'));
+  $d{MOTIFS_ORIG_NAME} = ($q->param('inline_motifs') ? $q->param('inline_name') : $q->param('motifs'));
+  $d{MOTIFS_NAME} = get_safe_file_name($d{MOTIFS_ORIG_NAME}, 'motifs.meme', 2);
 
-  # check motifs and get the alphabet
-  ($motifs_found, $motif_alphabet, $nmotifs, $total_cols) = 
-    $utils->check_meme_motifs($motif_data) if ($motif_data);
+  # check if the search is multispecies
+  $d{DB_MULTI} = &bool_field($q, 'multispecies');
 
-  # uploads are not a possibility on gomo due to the complexity of setting up a promoter to gene map
-  # this used to be a get_params global but it was disabled and seemed to be working without a declaration
-  # and so I'll just set it to undef for now.
-  my $upload_db_name = undef;
-  #another variable that was never defined... sigh
-  my $translate_dna = 0;
-
-  # choose the appropriate database
-  if ($motif_alphabet) {
-    # gomo doesn't care if the sequence is marked as long 
-    # (though the typical use case would be promoter sequences which are short)
-    my $short_dna_only = 0; 
-    ($db, $uploaded_data, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, 
-        $short_seqs, $db_menu_name, $db_long_name, $db_descr, $local_extra_dbs) =
-        $utils->get_db_name($motif_alphabet, $upload_db_name, $MAX_UPLOAD_SIZE, $translate_dna, $short_dna_only, $index_path, $database_id);
-    if ($is_multispecies) {
-      @extra_dbs = @$local_extra_dbs;
-    } else {
-      @extra_dbs = ();
+  # get the database
+  my @entry = load_entry($INDEX_PATH, &int_field($q, 'database'));
+  $d{DB_NAME} = $entry[CatList::DB_NAME];
+  my @dbs = ($entry[CatList::DB_ROOT]);
+  my @cdb_names = ();
+  if ($d{DB_MULTI}) {
+    for (my $i = CatList::G_COMP_ROOT; $i < scalar(@entry); $i += 2) {
+      push(@dbs, $entry[$i]);
+      push(@comparative_names, $entry[$i+1]);
     }
   }
+  $d{CDB_NAMES} = \@cdb_names;
+  $d{DBS} = \@dbs;
 
-
-} # check_params
+  # get the email
+  my $email = &require_field($q, 'address');
+  my $email_confirm = &require_field($q, 'address_verify');
+  if ($email ne $email_confirm) {
+    $utils->whine("Your email address does not match the confirmation email address.");
+  } else {
+    $logger->trace("call check_address") if $logger;
+    $utils->check_address($email, $HELP_EMAIL);
+  }
+  $d{EMAIL} = $email;
+  return \%d;
+}
 
 #
-# check that threshold is OK
+# make the arguments list
 #
-sub check_threshold {
-  $utils->whine("The threshold you specified ($threshold) is too small.<br />") if $threshold <= 0;
-  $utils->whine("The threshold you specified ($threshold) is too large.<br />") if $threshold > $THRESHOLD_MAX;
-} # check_threshold
+sub make_arguments {
+  $logger->trace("call make_arguments") if $logger;
+  my ($data) = @_;
+  my $args = "";
+
+  $args .= ' -t ' . $data->{QV_SIG_THRESHOLD} if (defined($data->{QV_SIG_THRESHOLD}));
+  $args .= ' ' $data->{MOTIFS_NAME} . ' ' . join(' ', @{$data->{DBS}});
+  return $args;
+}
+
+#
+# make the verification message in HTML
+#
+sub make_verification {
+  $logger->trace("call make_verification") if $logger;
+  my ($data) = @_;
+
+  #open the template
+  my $template = HTML::Template->new(filename => 'gomo_verify.tmpl');
+  $template->param(description => $data->{DESCRIPTION});
+  $template->param(db_name => $data->{DB_NAME});
+  $template->param(db_multi => $data->{DB_MULTI});
+  my @cdb_names = @{$data->{CDB_NAMES}};
+  my @cdb_loop = ();
+  for (my $i = 0; $i < scalar(@cdb_names); $i++) {
+    push(@cdb_loop, {cdb_name => $cdb_names[$i]});
+  }
+  $template->param(cdb_names => \@cdb_loop);
+  $template->param(qv_sig_threshold => $data->{QV_SIG_THRESHOLD});
+
+  $template->param(motifs_name => $data->{MOTIFS_NAME});
+  $template->param(motifs_orig_name => $data->{MOTIFS_ORIG_NAME});
+  $template->param(motifs_safe_name => $data->{MOTIFS_NAME} eq $data->{MOTIFS_ORIG_NAME});
+  $template->param(motifs_alpha => $data->{MOTIFS_ALPHA});
+  $template->param(motifs_count => $data->{MOTIFS_COUNT});
+  $template->param(motifs_cols => $data->{MOTIFS_COLS});
+  
+  return $template->output;
+}
 
 #
 # Submit job to OPAL
 #
 sub submit_to_opal
 {
-  my $gomo = OpalServices->new(service_url => $service_url);
+  $logger->trace("call submit_to_opal") if $logger;
+  my ($utils, $q, $data) = @_;
 
-  #
-  # create the command
-  #
-  #@extra_dbs = ("styph.na", "sflex.na");
-  my $args = "motifs $db @extra_dbs END_OF_DBS $options";
+  my $verify = &make_verification($data);
+
+  my $gomo = OpalServices->new(service_url => $GOMO_SERVICE_URL);
 
   #
   # start OPAL request
   #
   my $req = JobInputType->new();
-  $req->setArgs($args);
+  $req->setArgs(&make_arguments($data));
   
   #
   # create list of OPAL file objects
   #
   my @infilelist = ();
   # 1) Motif File
-  my $inputfile = InputFileType->new("motifs", $motif_data);
+  my $inputfile = InputFileType->new($data->{MOTIFS_NAME}, $data->{MOTIFS_DATA});
   push(@infilelist, $inputfile);
   # 2) Uploaded sequence file
-  if ($db_alphabet ne "local") {
-    $inputfile = InputFileType->new($db, $uploaded_data);
+  if ($data->{UPLOAD_NAME}) {
+    $inputfile = InputFileType->new($data->{UPLOAD_NAME}, $data->{UPLOAD_DATA});
     push(@infilelist, $inputfile);
   }
   # Email address file (for logging purposes only)
-  $inputfile = InputFileType->new("address_file", $address);
+  $inputfile = InputFileType->new("address_file", $data->{EMAIL});
   push(@infilelist, $inputfile);
   # Submit time file (for logging purposes only)
-  $inputfile = InputFileType->new("submit_time_file", `date -u '+%d/%m/%y %H:%M:%S'`);
+  $inputfile = InputFileType->new("submit_time_file", loggable_date());
   push(@infilelist, $inputfile);
 
   # Add file objects to request
   $req->setInputFile(@infilelist);
 
   # output HTTP header
-  print "Content-type: text/html\n\n";
+  print $q->header;
 
   # Submit the request to OPAL
   my $result = $gomo->launchJob($req);
 
   # Give user the verification form and email message
-  my $verify = make_verification();
-  $utils->verify_opal_job($result, $address, $email_contact, $verify);
+  $utils->verify_opal_job($result, $data->{EMAIL}, $HELP_EMAIL, $verify);
 
 } # submit_to_opal
 
