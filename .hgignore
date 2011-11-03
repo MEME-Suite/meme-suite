@@ -135,12 +135,12 @@ syntax: regexp
 ^src/projrel.h$
 # build files
 ^src/\.libs$
+^src/.*\.a$
+^src/.*\.la$
 ^src/.*\.lo$
 ^src/.*\.o$
 ^src/.*\.Po$
 ^src/.*\.Plo$
-^src/.*\.a$
-^src/.*\.la$
 # programs
 ^src/alphtype$
 ^src/ama$
