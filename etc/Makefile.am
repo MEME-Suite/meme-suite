@@ -11,7 +11,7 @@ GLAM2_BINARY = $(bindir)/glam2_webservice
 GLAM2SCAN_BINARY = $(bindir)/glam2scan_webservice
 GOMO_BINARY = $(bindir)/gomo_webservice
 MAST_BINARY = $(bindir)/mast_webservice
-MCAST_BINARY = $(sysconfdir)/mcast.sh
+MCAST_BINARY = $(bindir)/mcast_webservice
 MEME_BINARY = $(bindir)/meme-mast_webservice
 MEMECHIP_SERVICE = $(bindir)/meme-chip_webservice
 SPAMO_SERVICE = $(bindir)/spamo_webservice
@@ -48,10 +48,6 @@ SED_MEMECHIP_OPAL = -e 's%@MEMECHIP_SERVICE@%$(MEMECHIP_SERVICE)%'
 SED_SPAMO_OPAL = -e 's%@SPAMO_SERVICE@%$(SPAMO_SERVICE)%'
 SED_TOMTOM_OPAL = -e 's%@TOMTOM_SERVICE@%$(TOMTOM_SERVICE)%'
 
-
-SHELLFILES_IN = \
-  mcast.sh.in \
-  timer.sh
 
 ETCFILES = \
   beadstring.xsl \
@@ -120,8 +116,6 @@ if WEBSERVICE
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=SPAMO_${VERSION} -DappConfig=${sysconfdir}/spamo_config.xml
 endif
 
-etc_SCRIPTS = mcast.sh timer.sh
-
 etc_DATA = \
   $(DATABASE_FILES) \
   $(ETCFILES) \
@@ -177,9 +171,6 @@ gomo_config.xml: gomo_config.xml.in
 
 mast_config.xml: mast_config.xml.in
 	$(SED) $(SED_MAST_OPAL) $? > $@
-
-mcast.sh: mcast.sh.in
-	$(SED) $(SEDBIN) $? > $@
 
 mcast_config.xml: mcast_config.xml.in
 	$(SED) $(SED_MCAST_OPAL) $? > $@
@@ -238,12 +229,12 @@ DATABASE_FILES = \
 CLEANFILES = constants.xsl delay_draw.js.xsl dreme-to-html.css.xsl \
 	     dreme-to-html.js.xsl fimo_config.xml \
              glam2_config.xml glam2scan_config.xml \
-             gomo_config.xml gomo_db.index mast_config.xml mcast.sh \
+             gomo_config.xml gomo_db.index mast_config.xml \
              mcast_config.xml meme.css.xsl meme_config.xml meme-chip_config.xml \
              motif_logo.js.xsl spamo-to-html.css.xsl \
              spamo-to-html.js.xsl spamo_graph.js.xsl $(DATABASE_INDEXES)
 
-EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) \
+EXTRA_DIST = $(ETCFILES) \
              constants.xsl.in db_general.csv db_other_genomes.csv delay_draw.js \
              dreme_config.xml.in dreme-to-html.css dreme-to-html.js \
              fimo_config.xml.in glam2_config.xml.in glam2scan_config.xml.in \
