@@ -285,23 +285,56 @@ sub make_arguments {
 }
 
 #
+# make the position into a string
+# so 1 becomes 1st, 2 becomes 2nd, 3 becomes 3rd, etc...
+#
+sub pos2str {
+  my ($num) = @_;
+  my $digit = substr($num, -1, 1);
+  if ($num == 11) {
+    return "11th";
+  } elsif ($num == 12) {
+    return "12th";
+  } elsif ($num == 13) {
+    return "13th";
+  } elsif ($digit eq '1') {
+    return $digit.'st';
+  } elsif ($digit eq '2') {
+    return $digit.'nd';
+  } elsif ($digit eq '3') {
+    return $digit.'rd';
+  } else {
+    return $digit.'th';
+  }
+}
+
+#
 # make the verification message in HTML
 #
 sub make_verification {
   $logger->trace("call make_verification") if $logger;
   my ($data) = @_;
 
+  my %cmp_fn_name = (pearson => 'Pearson correlation coefficient', ed => 'Euclidean distance', 
+    sandelin => 'Sandelin-Wasserman similarity');
+
   #open the template
   my $template = HTML::Template->new(filename => 'tomtom_verify.tmpl');
   $template->param(description => $data->{DESCRIPTION});
 
+  $template->param(ev => $data->{E_THRESH}) if (defined($data->{E_THRESH}));
+  $template->param(qv => $data->{Q_THRESH}) if (defined($data->{Q_THRESH}));
+  $template->param(cmp_fn_name => $cmp_fn_name{$data->{CMP_FN}});
+  $template->param(complete_scoring => $data->{COMPLETE_SCORING});
 
-  #$template->param(motifs_iupac => $data->{QUERIES_IUPAC});
-  #$template->param(motifs_name => $data->{QUERIES_NAME});
-  #$template->param(motifs_orig_name => $data->{QUERIES_ORIG_NAME});
-  #$template->param(motifs_safe_name => $data->{QUERIES_NAME} ne $data->{QUERIES_ORIG_NAME});
-  #$template->param(motifs_count => $data->{QUERIES_COUNT});
-  #$template->param(motifs_cols => $data->{QUERIES_COLS});
+  $template->param(queries_name => $data->{QUERIES_NAME});
+  $template->param(queries_orig_name => $data->{QUERIES_ORIG_NAME});
+  $template->param(queries_safe_name => $data->{QUERIES_NAME} ne $data->{QUERIES_ORIG_NAME});
+  $template->param(queries_count => $data->{QUERIES_COUNT});
+  $template->param(queries_cols => $data->{QUERIES_COLS});
+
+  $template->param(filter_names => (map { {name => $_} } @{$data->{FILTER_NAMES}})
+  $template->param(filter_positions => (map { {position => &pos2str($_)} } @{$data->{FILTER_INDEXES}})
 
   $template->param(dbtargets_name => $data->{DBTARGETS_NAME});
   $template->param(uptargets_name => $data->{UPTARGETS_NAME});
