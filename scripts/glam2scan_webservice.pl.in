@@ -5,7 +5,7 @@ glam2scan_webservice - Run glam2scan in a restricted mode and create an index we
 
 =head1 SYNOPSIS
 
-glam2scan_webservice [options] <glam2 motif> <db sequences>
+glam2scan_webservice [options] <glam2 alignment> <db sequences>
 
   Options:
     -alpha [DNA|PROTEIN]  alphabet

@@ -296,7 +296,7 @@ sub check_parameters {
     $utils->get_sequence_data('', $q->upload('upload_db'), 
       NAME => 'uploaded dataset', ALPHA => $seqs_alpha);
     # get the sequences name
-    $d{SEQS_ORIG_NAME} = $q->param('upload_db');
+    $d{SEQS_ORIG_NAME} = fileparse($q->param('upload_db'));
     $d{SEQS_NAME} = get_safe_file_name($d{SEQS_ORIG_NAME}, 'uploaded', 2);
   } else {
     $logger->trace("call load_entry") if $logger;
@@ -389,7 +389,7 @@ sub make_verification {
   my $template = HTML::Template->new(filename => 'mast_verify.tmpl');
   $template->param(description => $data->{DESCRIPTION});
   $template->param(db_name => $data->{DB_NAME});
-  if ($data->{SEQS_ALPHA} eq 'DNA') {
+  if (not defined($data->{SEQS_ALPHA}) || $data->{SEQS_ALPHA} eq 'DNA') {
     $template->param(strand_treatment => $st_opts[$data->{STRANDS}]);
   }
   $template->param(ev => $data->{EV});

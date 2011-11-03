@@ -60,6 +60,7 @@ WEBSITE_TEMPLATES = \
   dreme_verify.tmpl \
   db_list_view.tmpl \
   glam2_verify.tmpl \
+  glam2scan_verify.tmpl \
   gomo_verify.tmpl \
   mast_verify.tmpl \
   meme_verify.tmpl \
