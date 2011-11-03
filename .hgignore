@@ -87,11 +87,12 @@ syntax: regexp
 ^etc/.*\.sh$
 
 # dir scripts
+^scripts/.*_webservice$
+^scripts/.*2meme$
 ^scripts/MemeWebUtils\.pm$
 ^scripts/ama-qvalues$
 ^scripts/cat_max$
 ^scripts/centrimo-plots$
-^scripts/chen2meme$
 ^scripts/compare_dates$
 ^scripts/convert2html\.pl$
 ^scripts/dreme$
@@ -110,24 +111,16 @@ syntax: regexp
 ^scripts/glam2scan2html$
 ^scripts/hart2meme-bkg$
 ^scripts/hartemink2psp$
-^scripts/iupac2meme$
-^scripts/jaspar2meme$
+^scripts/lrun$
+^scripts/mailer$
 ^scripts/meme$
 ^scripts/meme-chip$
 ^scripts/meme-get-motif$
-^scripts/meme2meme$
 ^scripts/metatest$
 ^scripts/mhmm2html$
-^scripts/nmica2meme$
-^scripts/priority2meme$
 ^scripts/psp-gen$
-^scripts/rna2meme$
-^scripts/scpd2meme$
-^scripts/taipale2meme$
-^scripts/tamo2meme$
-^scripts/transfac2meme$
-^scripts/uniprobe2meme$
 ^scripts/update_db$
+^scripts/update-plot-usage$
 
 # dir: src
 # generated headers
@@ -181,6 +174,7 @@ syntax: regexp
 ^src/mhmms$
 ^src/mhmmscan$
 ^src/motiph$
+^src/parallel/meme_p$
 ^src/pmp_bf$
 ^src/qvalue$
 ^src/ranksum_test$
@@ -198,12 +192,31 @@ syntax: regexp
 ^tests/results$
 
 # dir: website
-^website/cgi-bin/*\.cgi$
+^website/cgi-bin/.*\.cgi$
+^website/cgi-bin/OpalServices\.pm$
+^website/cgi-bin/OpalTypes\.pm$
 ^website/html/cisml\.pattern\.html\.xsl$
+^website/html/COPYRIGHT\.html$
+^website/html/meme-suite-menu\.js$
 ^website/html/metameme-help-format\.html$
 ^website/html/metameme-intro\.html$
-^website/scripts/Globals\.pm$
+^website/html/mhmm-download\.html$
+^website/html/mhmm-faq\.html$
+^website/html/mhmm-links\.html$
+^website/html/mhmm-options\.html$
+^website/html/mhmm-overview\.html$
+^website/html/mhmm-papers\.html$
+^website/html/resources\.html$
+^website/html/search\.html$
+^website/html/submit-verify\.html$
+^website/html/template-footer\.js$
 ^website/scripts/changetoweb$
+^website/scripts/Globals\.pm$
+^website/scripts/Log\.pm$
+^website/scripts/MetaGlobals\.pm$
 ^website/scripts/metameme$
+^website/scripts/mhmm_globals\.pm$
 ^website/scripts/oldmeme2meme$
+^website/scripts/Submit\.pm$
+^website/scripts/UID\.pm$
 
