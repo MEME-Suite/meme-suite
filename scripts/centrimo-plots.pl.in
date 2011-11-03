@@ -47,8 +47,8 @@ my @gamma_c = (
 
 my $MINUSINF = -1E9;
 
-my ($motif, $start, $score, $numsites) = ("", -1,$MINUSINF, 0);
-my ($prevmotif, $prevstart, $prevscore, $prevnumsites);
+my ($motif, $start, $score) = ("", -1,$MINUSINF);
+my ($prevmotif, $prevstart, $prevscore);
 my $i = 0;
 # rely on the fact that empty locations in arrays are undefined in case any positions aren't scored
 my $printed = 0;
@@ -160,7 +160,7 @@ if (@$err) {
     exit(1);
 }
 
-my @motifscores = ();		# [<start> <score> <numsites]+ read from fimo output
+my @motifscores = ();		# [<start> <score>]+ read from fimo output
 my %motifplotstring = (); 	# record plot string for motif to patch in y scale before printing
 #my @motifs = ();     		# record motif names in order encountered to generate output
 my @print_motifs = ();		# motifs to print (satisfy E-value constraint)
@@ -175,7 +175,6 @@ while (<>) {
     $prevmotif = $motif;
     $prevstart = $start;
     $prevscore = $score;
-    $prevnumsites = $numsites;
     chomp; # for error reporting
     if (m/^\s*MOTIF\s+(\S+)\s*/) { 		# a new motif if the line starts with MOTIF
         $motif = $1;
@@ -183,7 +182,6 @@ while (<>) {
             print STDERR "ERROR: Motif `$motif' defined twice, giving up.\n";
             exit(1);
         }
-        #push (@motifs, $motif); 		
         # if seen a motif before
 	#   1) compute the density of position of best site and create file <s,p(s)>
 	#   2) compute the enrichment p-value
@@ -195,11 +193,9 @@ while (<>) {
         }
     } else {
       # record score in current line
-      ($start, $score, $numsites) = split;
-      die "bad line in data : `$_'" unless looks_like_number($start) && looks_like_number($score) && looks_like_number($numsites);
-      my $j = $start - 1; 	# convert to 0-based coords
-      die "site $start has > 1 score" if defined($motifscores[$j]);
-      $motifscores[$j] = [$start, $score, $numsites];
+      ($start, $score) = split;
+      die "bad line in data : `$_'" unless looks_like_number($start) && looks_like_number($score);
+      push(@motifscores, [$start, $score]);
       $printed = 0;
     }
 } # while
@@ -252,7 +248,8 @@ if (`which gnuplot`) {
 # Remove all motif.txt files
 foreach my $motif (keys %enrichment_pvalue) {
   #printf(STDERR "removing $outdir/$motif.txt\n");
-  unlink "$outdir/$motif.txt"; # remove text file
+# FIXME TLB;
+  #unlink "$outdir/$motif.txt"; # remove text file
 }
 
 ################################################################################
@@ -389,27 +386,32 @@ sub make_density_file {
     my ($outdir, $motif, $motif_scores, $binsize, $miny_ptr, $maxy_ptr) = @_;
 
     open (OUT, ">$outdir/$motif.txt");
-    my ($bin_total_score, $bin_sites) = (0, 0);
+    my ($bin_total_score) = (0);
     my $n_scores = @$motif_scores;		# number of scores in array
     my ($bin_start, $bin_end, $bin_next);
     my $bin_size;
     my $bin_count = 0;				# number of sequence positions in bin
-    my ($start, $score, $numsites); 		# each data input line
+    my ($start, $score);	 		# each data input line
 
+    # get the starting position of scores
+    my $scoredata = @$motif_scores[0];
+    ($start, $score) = @$scoredata;
+    my $initial_offset = $start-1;		# input file is 1-relative
+
+    # get the number of sequences with a site for this motif
     my $num_seqs_with_site = 0;
     foreach my $scoredata (@$motif_scores) {
 	# get score for the current position in alignment
-        ($start, $score, $numsites) = @$scoredata;
+        ($start, $score) = @$scoredata;
         $num_seqs_with_site += $score; 
     }
 
     foreach my $scoredata (@$motif_scores) {
 
 	# get score for the current position in alignment
-        ($start, $score, $numsites) = @$scoredata;
+        ($start, $score) = @$scoredata;
 
 	# compute the probability of the best site being at current position
-	#my $prob = $score/$numsites;
 	my $prob = $score/($num_seqs_with_site+0.001);	# avoid divide by 0
 
         if (!defined ($bin_start)) { 			# first time around
@@ -425,7 +427,7 @@ sub make_density_file {
             my $y = $bin_total_score / $bin_count;	# average prob in bin
 
             # tlb: shift X so 0 is center of sequences in plot
-            print OUT ($x-$n_scores/2.0)."\t".$y."\t".$bin_sites/$bin_count."\n";
+            print OUT ($x-$initial_offset-$n_scores/2.0)."\t".$y."\n";
 
 	    # update min and max probs
             if (! defined($$miny_ptr) || $y < $$miny_ptr) { $$miny_ptr = $y; }
@@ -434,14 +436,12 @@ sub make_density_file {
             $bin_start = $bin_next;
             $bin_next = $bin_start + $binsize;
             $bin_total_score = $prob;
-            $bin_sites = $numsites;
             $bin_count = 1;
 
         } else {
             $bin_end = $start;
             $bin_total_score += $prob;
             $bin_size = $start - $bin_start;
-            $bin_sites += $numsites;
             $bin_count++;
         }
     }
@@ -453,7 +453,7 @@ sub make_density_file {
         my $y = $bin_total_score / $bin_count;		# average prob in bin
 
         # tlb: shift X so 0 is center of sequences
-        print OUT ($x-$n_scores/2.0)."\t".$y."\t".$bin_sites/$last_binsize."\n";
+        print OUT ($x-$initial_offset-$n_scores/2.0)."\t".$y."\t"."\n";
         if (! defined($$miny_ptr) || $y < $$miny_ptr) { $$miny_ptr = $y; }
         if (! defined($$maxy_ptr) || $y > $$maxy_ptr) { $$maxy_ptr = $y; }
     }
