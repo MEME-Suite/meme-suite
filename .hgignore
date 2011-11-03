@@ -1,6 +1,7 @@
 syntax: glob
 Makefile.in
 Makefile
+tags
 .gdb_history
 *.swp
 *.log
