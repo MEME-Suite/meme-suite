@@ -7,31 +7,41 @@
 ##
 # Author: Timothy Bailey
 
-#$debug = 1;                     # uncomment to debug this script
-
 use strict;
 use warnings;
 
 use lib qw(@PERLLIBDIR@);
 
 use CGI qw(:standard);
+use CGI::Carp qw(fatalsToBrowser);
+use File::Basename qw(fileparse);
 use SOAP::Lite;
 use MIME::Base64;
 
 use Globals;
+use MemeWebUtils qw(loggable_date get_safe_name getnum);
 use OpalServices;
 use OpalTypes;
-use MemeWebUtils;
+
+# Setup logging
+my $logger = undef;
+eval {
+  require Log::Log4perl;
+  Log::Log4perl->import();
+};
+unless ($@) {
+  Log::Log4perl::init('@APPCONFIGDIR@/logging.conf');
+  $logger = Log::Log4perl->get_logger('meme.cgi.glam2');
+}
+$logger->trace("Starting GLAM2 CGI") if $logger;
 
 # get the directories using the new installation scheme
-my $dir = "@MEME_DIR@";		# installed directory
-my $logs = "$dir/LOGS";		# directory for temp files
-my $bin = "$dir/bin";		# directory for executables 
-my $service_url = "@OPAL@/GLAM2_@S_VERSION@";
-my $email_contact = '@contact@';
 
 # constant globals
-my $PROGRAM = "GLAM2";
+my $PROGRAM = 'GLAM2';
+my $BIN_DIR = '@MEME_DIR@/bin';
+my $SERVICE_URL = '@OPAL@/GLAM2_@S_VERSION@';
+my $HELP_EMAIL = '@contact@';
 my $MINSEQS = 2;
 my $MINCOLS = 2;
 my $MAXCOLS = 300;
@@ -41,40 +51,55 @@ my $MINITER = 1;
 my $MAXITER = 1000000;
 my $MINPSEU = 0;
 
-# globals from get_params
-my ($options, $dna_options, $action, $address, $address_verify, 
-  $description, $datafile_name, $data, $min_seqs, $min_cols, $max_cols, 
-  $ini_cols, $nreps, $niter, $niter_attr, $del_pseu, $no_del_pseu, 
-  $ins_pseu, $no_ins_pseu, $both_str, $shuffle, $embed_seqs);
+&process_request();
+exit(0);
 
-# globals from check_params
-my ($fasta_data, $alphabet, $nseqs, $min, $max, $ave, $total, $args);
-
-#utils
-my $utils = new MemeWebUtils($PROGRAM, $bin);
-
-# get the parameters for the query
-get_params();
-
-# if there is no action specified, print an input form
-if (! $action) {
-  print_form() unless $utils->has_errors();
-} else {
-  check_params();
-  submit_to_opal() unless $utils->has_errors();
-  $utils->print_tailers();
+sub process_request {
+  $logger->trace("call process_request") if $logger;
+  my $q = CGI->new;
+  my $utils = new MemeWebUtils($PROGRAM, $BIN_DIR);
+  
+  unless (defined $q->param('target_action')) { # display the form
+    &display_form($utils, $q);
+  } else { # try to submit to the webservice
+    my $data = &check_parameters($utils, $q);
+    if (!$utils->has_errors()) {
+      &submit_to_opal($utils, $q, $data);
+    } else {
+      $utils->print_tailers();
+    }
+  }
 }
 
-################################################################################# 
-# Subroutines
+
 #
-################################################################################
+# display the form
+#
+sub display_form {
+  $logger->trace("call display_form") if $logger;
+  my ($utils, $q) = @_;
+
+  #open the template
+  #my $template = HTML::Template->new(filename => 'glam2.tmpl');
+
+  #fill in parameters
+  #$template->param(version => $VERSION);
+  #$template->param(help_email => $HELP_EMAIL);
+
+  if (!$utils->has_errors()) { # output the html
+    print $q->header, &make_form($utils, $q);
+  } else { # finish off the errors
+    $utils->print_tailers();
+  }
+}
 
 #
 # print the glam2 input form
 #
-sub print_form
+sub make_form
 {
+  $logger->trace("call make_form") if $logger;
+  my ($utils, $q) = @_;
 
   my $action = "glam2.cgi";
   my $logo = "../doc/images/glam2_logo.png";
@@ -199,171 +224,191 @@ substantially if your sequence data is large!
     $utils->make_submission_form_top($action, $logo, $alt, $form_description),
     $required,
     $optional,
-    $utils->make_submit_button("Start search", $email_contact),
+    $utils->make_submit_button("Start search", $HELP_EMAIL),
     $utils->make_submission_form_bottom(),
     $utils->make_submission_form_tailer()
   );
-  print "Content-Type: text/html\n\n$form";
 
-} # print_form
-
-#
-# get parameters from the input
-#
-sub get_params
-{
-
-  # command options
-  $options = "";
-  $dna_options = "";
-
-  # retrieve the fields from the form
-  $action = param('target_action');
-  $address = param('address');
-  $address_verify = param('address_verify');
-  $description = param('description');
-  $datafile_name = param('datafile');
-  $data = param('data');
-  $min_seqs = param('-z') ? param('-z') : 2; $options .= " -z $min_seqs" if $min_seqs;
-  $min_cols = param('-a') ? param('-a') : 2; $options .= " -a $min_cols" if $min_cols;
-  $max_cols = param('-b') ? param('-b') : 50; $options .= " -b $max_cols" if $max_cols;
-  $ini_cols = param('-w') ? param('-w') : 20; $options .= " -w $ini_cols" if $ini_cols;
-  $nreps = param('-r') ? param('-r') : 10; $options .=    " -r $nreps" if $nreps;
-  $niter = param('-n') ? param('-n') : 2000; $options .=    " -n $niter" if $niter;
-  $niter_attr = param('-n_attributes') ? param('-n_attributes') : "";
-  $del_pseu = param('-D') ? param('-D') : 0.1; $options .= " -D $del_pseu" if $del_pseu;
-  $no_del_pseu = param('-E') ? param('-E') : 2.0; $options .= " -E $no_del_pseu" if $no_del_pseu;
-  $ins_pseu = param('-I') ? param('-I') : 0.02; $options .= " -I $ins_pseu" if $ins_pseu;
-  $no_ins_pseu = param('-J') ? param('-J') : 1.0; $options .= " -J $no_ins_pseu" if $no_ins_pseu;
-
-  $both_str = param('-2'); $dna_options .= " -2" if $both_str;
-
-  $shuffle = param('shuffle'); $shuffle = 0 unless ($shuffle);
-  $embed_seqs = param('embed_seqs');
-
-} # get_params
+  return $form;
+} # make_form
 
 #
-# Check the parameters on the form.
+# Get a required parameter and die if it's not submitted
 #
-sub check_params
-{
-  # change working directory to LOGS
-  chdir($logs) || $utils->whine("Can't cd to $logs");
-
-  # check that valid email address was provided
-  $utils->check_address($address, $email_contact);
-
-  # check description field
-  $utils->check_description($description);
-
-  # get FASTA sequences and information about them
-  ($fasta_data, $alphabet, $nseqs, $min, $max, $ave, $total)
-    = $utils->get_sequence_data($data, $datafile_name, MAX => $MAXDATASET, SHUFFLE => $shuffle);
-
-  # check min_seqs
-  if ($nseqs > 0 && ($min_seqs < $MINSEQS || $min_seqs > $nseqs)) {
-    $utils->whine("
-       You must specify <I>Minimum number of sequences in the alignment</I> between
-       $MINSEQS and the number of sequences in your dataset ($nseqs), inclusive.
-    ");
+sub require_field {
+  $logger->trace("call require_field") if $logger;
+  my ($q, $name) = @_;
+  my $data = $q->param($name);
+  unless (defined $data) {
+    $logger->error("Required field '$name' was not passed to the CGI script.") if $logger;
+    die("Required field '$name' was not passed to the CGI script.");
   }
-
-  # check min/max/intial numbers of columns
-  if ($min_cols < $MINCOLS || $min_cols > $MAXCOLS) {
-    $utils->whine("
-       You must specify <I>Minimum number of aligned columns</I> 
-       between $MINCOLS and $MAXCOLS, inclusive.
-    ");
-  }
-  if ($max_cols < $MINCOLS || $max_cols > $MAXCOLS) {
-    $utils->whine("
-       You must specify <I>Maximum number of aligned columns</I> 
-       between $MINCOLS and $MAXCOLS, inclusive.
-    ");
-  }
-  if ($ini_cols < $MINCOLS || $ini_cols > $MAXCOLS) {
-    $utils->whine("
-       You must specify <I>Initial number of aligned columns</I> ($ini_cols)
-       between $MINCOLS and $MAXCOLS, inclusive.
-    ");
-  }
-  if ($max_cols < $min_cols) {
-    $utils->whine("
-       You must specify <I>Minimum number of aligned columns</I> 
-       no greater than the <I>Maximum number of aligned columns</I>.
-    ");
-  }
-  if ($ini_cols < $min_cols || $ini_cols > $max_cols) {
-    $utils->whine("
-       You must specify <I>Initial number of aligned columns</I> ($ini_cols)
-       between
-       the <I>Minimum number of aligned columns</I> ($min_cols),
-       and the <I>Maximum number of aligned columns</I> ($max_cols), inclusive.
-    ");
-  }
-
-  # check number of replicates and iterations
-  if ($nreps < $MINREPS || $nreps > $MAXREPS) {
-    $utils->whine("
-       You must specify <I>Number of alignment replicates</I> ($nreps)
-       between $MINREPS and $MAXREPS, inclusive.
-    ");
-  }
-  if ($niter < $MINITER || $niter > $MAXITER) {
-    $utils->whine("
-       You must specify <I>Number of alignment iterations without improvement</I> ($niter)
-       between $MINITER and $MAXITER, inclusive.
-    ");
-  }
-
-  # check that pseudocounts are OK
-  if ($del_pseu <= $MINPSEU) {
-    $utils->whine("
-       You must specify <I>Deletion pseudocount</I> ($del_pseu)
-       greater than $MINPSEU.
-    ");
-  }
-  if ($no_del_pseu <= $MINPSEU) {
-    $utils->whine("
-       You must specify <I>No-deletion pseudocount</I> ($no_del_pseu)
-       greater than $MINPSEU.
-    ");
-  }
-  if ($ins_pseu <= $MINPSEU) {
-    $utils->whine("
-       You must specify <I>Insertion pseudocount</I> ($ins_pseu)
-       greater than $MINPSEU.
-    ");
-  }
-
-  # remove spaces, non-ASCII and single quotes from $datafile_name
-  $datafile_name = "pasted sequences" unless($datafile_name); 
-  $datafile_name =~ s/[ \'\x80-\xFF]/\_/g;
-
-  # convert alphabet to GLAM2 flag n/p
-  $alphabet = ($alphabet eq "DNA") ? "n" : "p";
-
-  # add dna options if alphabet permits
-  $options .= $dna_options if ($alphabet eq "n");
-
-  # finish GLAM2 argument list
-  $args = "$options $alphabet sequences";
-
-} # check_params
+  return $data;
+}
 
 #
-# send the headers for a response
+# Get a boolean parameter, undefined counts as false
 #
-sub printheaders {
-print <<END; 
-Content-type: text/html
+sub bool_field {
+  $logger->trace("call bool_field") if $logger;
+  my ($q, $name) = @_;
+  my $data = $q->param($name);
+  return 0 if (not defined $data);
+  return $data eq '1';
+}
 
-<HTML>
-<TITLE> $PROGRAM - Verification </TITLE>
-<BODY BACKGROUND=\"../images/bkg.jpg\">
-<HR>
-END
+#
+# Get a integer parameter; whine when bounds exceeded
+# or contains visible non-numeric chars; returns
+# undef when integer not avaliable
+#
+sub bounded_int_field {
+  my ($utils, $q, $name, $desc, $min, $max) = @_;
+  my $data = &require_field($q, $name);
+  if ($data =~ m/^\s*(\d+)\s*$/) {
+    my $num = $1;
+    if (defined($min) && $num < $min) {
+      $utils->whine("The $desc must be &ge; $min.");
+    } elsif (defined($max) && $num > $max) {
+      $utils->whine("The $desc must be &le; $max.");
+    } else {
+      return $num;
+    }
+  } elsif ($data !~ m/^\s*$/) {
+    $utils->whine("The $desc must be a number.");
+  }
+  return undef;
+}
+
+#
+# Get a float parameter; whine when bounds exceeded
+# or contains visible non-numeric chars; returns
+# undef when float not avaliable
+#
+sub pos_float_field {
+  my ($utils, $q, $name, $desc) = @_;
+  my $data = &require_field($q, $name);
+  if ($data !~ m/^\s*$/) {
+    my $num = getnum($data);
+    if (defined($num)) {
+      if ($num > 0) {
+        return $num;
+      } else {
+        $utils->whine("The $desc must be &gt; 0.");
+      }
+    } else {
+      $utils->whine("The $desc must be a number.");
+    }
+  }
+  return undef;
+}
+
+#
+# check the parameters and whine if any are bad
+#
+sub check_parameters {
+  $logger->trace("call check_parameters") if $logger;
+  my ($utils, $q) = @_;
+  my %d = ();
+  # get the input sequences
+  ($d{SEQS_DATA}, $alpha, $d{SEQS_COUNT}, $d{SEQS_MIN}, 
+    $d{SEQS_MAX}, $d{SEQS_AVG}, $d{SEQS_TOTAL}) = 
+  $utils->get_sequence_data(
+    $q->param('data'), $q->param('datafile'),
+    MAX => $MAXDATASET, SHUFFLE => &bool_field($q, 'shuffle'));
+  # get the input sequences name
+  $d{SEQS_ORIG_NAME} = fileparse(
+    $q->param('data') ? 'sequences' : $q->param('datafile'));
+  $d{SEQS_NAME} = get_safe_name($d{SEQS_ORIG_NAME}, 'sequences', 2));
+  # get settings
+  $d{MIN_SEQS} = &bounded_int_field($utils, $q, '-z', 
+    'minimum number of sequences', 2);
+  $d{MIN_COLS} = &bounded_int_field($utils, $q, '-a', 
+    'minimum number of aligned columns', 2, 300);
+  $d{MAX_COLS} = &bounded_int_field($utils, $q, '-b', 
+    'maximum number of aligned columns', 2, 300);
+  if (defined($d{MIN_COLS}) && defined($d{MAX_COLS}) && $d{MIN_COLS} > $d{MAX_COLS}) {
+    $utils->whine('The minimum number of aligned columns (' . $d{MIN_COLS} .
+      ') must be &le; to the maximum number of aligned columns (' . 
+      $d{MAX_COLS} .').');
+  }
+  $d{INITIAL_COLS} = &bounded_int_field($utils, $q, '-b', 
+    'initial number of aligned columns', 
+    (defined($d{MIN_COLS}) ? $d{MIN_COLS} : 2), 
+    (defined($d{MAX_COLS}) ? $d{MAX_COLS} : 300));
+  $d{RUNS} = &bounded_int_field($utils, $q, '-r',
+    'number of alignment replicates', 1, 100);
+  $d{RUN_NO_IMPR} = &bounded_int_field($utils, $q, '-n',
+    'maximum iterations without improvement', 1, 1000000);
+  $d{DEL_PSEUDO} = &pos_float_field($utils, $q, '-D', 'deletion pseudocount');
+  $d{NO_DEL_PSEUDO} = &pos_float_field($utils, $q, '-E', 'no-deletion pseudocount');
+  $d{INS_PSEUDO} = &pos_float_field($utils, $q, '-I', 'insertion pseudocount');
+  $d{NO_INS_PSEUDO} = &pos_float_field($utils, $q, '-J', 'no-insertion pseudocount');
+  $d{REV_COMP} = &bool_field($q, '-2'); 
+  $d{SHUFFLE} = &bool_field($q, 'shuffle');
+  $d{EMBED} = &bool_field($q, 'embed_seqs');
+  return \%d;
+}
+
+#
+# make the arguments list
+#
+sub make_arguments {
+  $logger->trace("call make_arguments") if $logger;
+  my ($data) = @_;
+  my $args = ""
+  $args .= ' -alpha ' . $data->{SEQS_ALPHA};
+  $args .= ' -min_seqs ' . $data->{MIN_SEQS} if (defined($data->{MIN_SEQS}));
+  $args .= ' -min_cols ' . $data->{MIN_COLS} if (defined($data->{MIN_COLS}));
+  $args .= ' -max_cols ' . $data->{MAX_COLS} if (defined($data->{MAX_COLS}));
+  $args .= ' -initial_cols ' . $data->{INITIAL_COLS} if (defined($data->{INITIAL_COLS}));
+  $args .= ' -runs ' . $data->{RUNS} if (defined($data->{RUNS}));
+  $args .= ' -run_no_impr ' . $data->{RUN_NO_IMPR} if (defined($data->{RUN_NO_IMPR}));
+  $args .= ' -del_pseudo ' . $data->{DEL_PSEUDO} if (defined($data->{DEL_PSEUDO}));
+  $args .= ' -no_del_pseudo ' . $data->{NO_DEL_PSEUDO} if (defined($data->{NO_DEL_PSEUDO}));
+  $args .= ' -ins_pseudo ' . $data->{INS_PSEUDO} if (defined($data->{INS_PSEUDO}));
+  $args .= ' -no_ins_pseudo ' . $data->{NO_INS_PSEUDO} if (defined($data->{NO_INS_PSEUDO}));
+  $args .= ' -rev_comp' if ($data->{REV_COMP} && $data->{SEQS_ALPHA} eq 'DNA');
+  $args .= ' -embed' if ($data->{EMBED});
+  $logger->info($args) if $logger;
+  return $args;
+}
+
+#
+# make the verification message in HTML
+#
+sub make_verification {
+  $logger->trace("call make_verification") if $logger;
+  my ($data) = @_;
+
+  #open the template
+  my $template = HTML::Template->new(filename => 'glam2_verify.tmpl');
+  $template->param(description => $data->{DESCRIPTION});
+  $template->param(min_seqs => $data->{MIN_SEQS});
+  $template->param(min_cols => $data->{MIN_COLS});
+  $template->param(max_cols => $data->{MAX_COLS});
+  $template->param(initial_cols => $data->{INITIAL_COLS});
+  $template->param(runs => $data->{RUNS});
+  $template->param(run_no_impr => $data->{RUN_NO_IMPR});
+  $template->param(del_pseudo => $data->{DEL_PSEUDO});
+  $template->param(no_del_pseudo => $data->{NO_DEL_PSEUDO});
+  $template->param(ins_pseudo => $data->{INS_PSEUDO});
+  $template->param(no_ins_pseudo => $data->{NO_INS_PSEUDO});
+  $template->param(dna => $data->{SEQS_ALPHA} eq 'DNA');
+  $template->param(rev_comp => $data->{REV_COMP});
+  $template->param(shuffle => $data->{SHUFFLE});
+  $template->param(embed => $data->{EMBED});
+
+  $template->param(seqs_name => $data->{SEQS_NAME});
+  $template->param(seqs_orig_name => $data->{SEQS_ORIG_NAME});
+  $template->param(seqs_safe_name => $data->{SEQS_NAME} ne $data->{SEQS_ORIG_NAME});
+  $template->param(seqs_alpha => $data->{SEQS_ALPHA});
+  $template->param(seqs_count => $data->{SEQS_COUNT});
+  $template->param(seqs_min => $data->{SEQS_MIN});
+  $template->param(seqs_max => $data->{SEQS_MAX});
+  $template->param(seqs_avg => $data->{SEQS_AVG});
+  $template->param(seqs_total => $data->{SEQS_TOTAL});
+  return $template->output;
 }
 
 #
@@ -371,73 +416,45 @@ END
 #
 sub submit_to_opal
 {
-  my $service = OpalServices->new(service_url => $service_url);
+  $logger->trace("call submit_to_opal") if $logger;
+  my ($utils, $q, $data) = @_;
+
+  my $verify = &make_verification($data);
+
+  my $service = OpalServices->new(service_url => $SERVICE_URL);
 
   #
   # start OPAL requst
   #
   my $req = JobInputType->new();
-  $req->setArgs($args);
+  $req->setArgs(&make_arguments($data));
 
   #
   # create list of OPAL file objects
   #
   my @infilelist = ();
   # 1) Sequence file
-  my $inputfile = InputFileType->new("sequences", $fasta_data);
+  my $inputfile = InputFileType->new($data->{SEQS_NAME}, $data->{SEQS_DATA});
   push(@infilelist, $inputfile);
-  $inputfile = InputFileType->new("address", $address);
+  $inputfile = InputFileType->new("description", $data->{DESCRIPTION});
   push(@infilelist, $inputfile);
-  $inputfile = InputFileType->new("description", $description);
-  push(@infilelist, $inputfile);
-  if ($embed_seqs) {
-    $inputfile = InputFileType->new("embed_seqs", "");
-    push(@infilelist, $inputfile);
-  }
   # Email address file (for logging purposes only)
-  $inputfile = InputFileType->new("address_file", $address);
+  $inputfile = InputFileType->new("address_file", $data->{EMAIL});
   push(@infilelist, $inputfile);
   # Submit time file (for logging purposes only)
-  $inputfile = InputFileType->new("submit_time_file", `date -u '+%d/%m/%y %H:%M:%S'`);
+  $inputfile = InputFileType->new("submit_time_file", loggable_date());
   push(@infilelist, $inputfile);
 
   # Add file objects to request
   $req->setInputFile(@infilelist);
 
   # output HTTP header
-  print "Content-type: text/html\n\n";
+  print $q->header;
 
   # Submit the request to OPAL
   my $result = $service->launchJob($req);
 
   # Give user the verification form and email message
-  my $verify = make_verification();
-  $utils->verify_opal_job($result, $address, $email_contact, $verify);
+  $utils->verify_opal_job($result, $data->{EMAIL}, $HELP_EMAIL, $verify);
 } # submit_to_opal
 
-#
-# make the verification message in HTML
-#
-sub make_verification
-{
-  my $content = "<HR> <UL>\n";
-
-  $content .= "<LI> Description:<B> $description </B>\n" if $description;
-  $content .= "<LI> Sequence file:<B> $datafile_name </B>\n";
-  $content .= "<LI> <B>Shuffling</B> letters in input sequences\n" if $shuffle;
-  $content .= "
-    <LI> Statistics on your dataset:
-      <TABLE BORDER>
-	<TR> <TD> type of sequence <TH ALIGN=RIGHT> $alphabet
-	<TR> <TD> number of sequences <TH ALIGN=RIGHT> $nseqs
-	<TR> <TD> shortest sequence (residues) <TH ALIGN=RIGHT> $min
-	<TR> <TD> longest sequence (residues) <TH ALIGN=RIGHT> $max
-	<TR> <TD> average sequence length (residues) <TH ALIGN=RIGHT> $ave
-	<TR> <TD> total dataset size (residues) <TH ALIGN=RIGHT> $total
-      </TABLE>
-    </UL>
-  ";
-
-  return($content);
-
-} # make_verification

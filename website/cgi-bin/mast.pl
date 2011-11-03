@@ -18,7 +18,6 @@ use MIME::Base64;
 use SOAP::Lite;
 
 use CatList qw(load_entry);
-use ExecUtils qw(stringify_arg);
 use Globals;
 use MemeWebUtils qw(loggable_date get_safe_file_name);
 use OpalServices;
