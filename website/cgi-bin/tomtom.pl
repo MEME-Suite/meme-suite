@@ -333,8 +333,8 @@ sub make_verification {
   $template->param(queries_count => $data->{QUERIES_COUNT});
   $template->param(queries_cols => $data->{QUERIES_COLS});
 
-  $template->param(filter_names => (map { {name => $_} } @{$data->{FILTER_NAMES}})
-  $template->param(filter_positions => (map { {position => &pos2str($_)} } @{$data->{FILTER_INDEXES}})
+  $template->param(filter_names => [map { {name => $_} } @{$data->{FILTER_NAMES}}]);
+  $template->param(filter_positions => [map { {position => &pos2str($_)} } @{$data->{FILTER_INDEXES}}]);
 
   $template->param(dbtargets_name => $data->{DBTARGETS_NAME});
   $template->param(uptargets_name => $data->{UPTARGETS_NAME});
