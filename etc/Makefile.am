@@ -54,7 +54,6 @@ SHELLFILES_IN = \
   glam2.sh.in \
   glam2scan.sh.in \
   gomo.sh.in \
-  mast.sh.in \
   mcast.sh.in \
   timer.sh
 
@@ -125,7 +124,7 @@ if WEBSERVICE
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=SPAMO_${VERSION} -DappConfig=${sysconfdir}/spamo_config.xml
 endif
 
-etc_SCRIPTS = fimo.sh glam2.sh glam2scan.sh gomo.sh mast.sh mcast.sh timer.sh
+etc_SCRIPTS = fimo.sh glam2.sh glam2scan.sh gomo.sh mcast.sh timer.sh
 
 etc_DATA = \
   $(DATABASE_FILES) \
@@ -192,9 +191,6 @@ gomo.sh: gomo.sh.in
 gomo_config.xml: gomo_config.xml.in
 	$(SED) $(SED_GOMO_OPAL) $? > $@
 
-mast.sh: mast.sh.in
-	$(SED) $(SEDBIN) $? > $@
-
 mast_config.xml: mast_config.xml.in
 	$(SED) $(SED_MAST_OPAL) $? > $@
 
@@ -258,7 +254,7 @@ DATABASE_FILES = \
 CLEANFILES = constants.xsl delay_draw.js.xsl dreme-to-html.css.xsl \
 	     dreme-to-html.js.xsl fimo.sh fimo_config.xml glam2.sh \
              glam2_config.xml glam2scan.sh glam2scan_config.xml gomo.sh \
-             gomo_config.xml gomo_db.index mast.sh mast_config.xml mcast.sh \
+             gomo_config.xml gomo_db.index mast_config.xml mcast.sh \
              mcast_config.xml meme.css.xsl meme_config.xml meme-chip_config.xml \
              motif_logo.js.xsl spamo-to-html.css.xsl \
              spamo-to-html.js.xsl spamo_graph.js.xsl $(DATABASE_INDEXES)
