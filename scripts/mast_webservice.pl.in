@@ -25,6 +25,7 @@ use warnings;
 
 use Cwd qw(getcwd);
 use Fcntl qw(SEEK_SET O_RDONLY);
+use File::Basename qw(fileparse);
 use File::Spec::Functions qw(catfile tmpdir);
 use File::Temp qw(tempfile);
 use Getopt::Long;
@@ -40,7 +41,7 @@ use Globals;
 my $tmpdir = '@TMP_DIR@';
 # use the perl default if none is supplied or the replace fails
 $tmpdir = &tmpdir() if ($tmpdir eq '' || $tmpdir =~ m/^\@TMP[_]DIR\@$/);
-my $dbdir = '@MEMEDIR@/db/motif_databases';
+my $dbdir = '@MEMEDIR@/db/fasta_databases';
 my $workdir = getcwd;
 
 # variables for the service invocation log
@@ -61,9 +62,9 @@ my $refresh = 10;
 
 # required parameters
 my $motifs;
-my @db_patterns;
-my @dbs = ();
+my $db_pattern;
 # option defaults
+my $help = 0; #FALSE
 my $translate = 0; #FALSE
 my $seqp = 0; #FALSE
 my $comp = 0; #FALSE
@@ -96,7 +97,7 @@ $opts_ok = GetOptions(
   'upload_db=s' => \$upload_db,
   'help|?' => \$help
 );
-($motifs, @db_patterns) = @ARGV;
+($motifs, $db_pattern) = @ARGV;
 # display help
 pod2usage(1) if $help;
 # reset stderr and get the error message if any
@@ -116,13 +117,11 @@ if (defined($upload_db)) {
   $upload_db = fileparse($upload_db);
 }
 # process the db patterns, we only need the first one
-if (@db_patterns) {
+if ($db_pattern) {
   # look in the database directory
   chdir($dbdir);
-  my @db_paths = glob(join(" ", @db_patterns));
-  for (my $i = 0; $i < scalar(@db_paths); $i++) {
-    my $file = fileparse($db_paths[$i]);
-    next unless (-e $file);
+  my $file = fileparse($db_pattern);
+  if (-e $file) {
     $db = catfile('db', $file);
     # get the background file if it exists
     $bfile = $db . '.bfile' if (-e ($file . '.bfile'));
@@ -136,7 +135,8 @@ if (@db_patterns) {
         $nseqs = int($1);
       }
     }
-    last;
+  } else {
+    push(@arg_errors, "Database \"$file\" does not exist in the database directory \"$dbdir\"");
   }
   chdir($workdir);
 }
@@ -172,6 +172,10 @@ unless (defined($motifs)) {
   push(@arg_errors, "Motifs file \"$motifs\" does not fit allowed file name pattern.");
 } elsif (not -e $motifs) {
   push(@arg_errors, "Motifs file \"$motifs\" does not exist");
+}
+
+unless ($db) {
+  push(@arg_errors, "No sequences provided");
 }
 
 $opts_ok = 0 if (scalar(@arg_errors) > 0);
@@ -220,7 +224,7 @@ update_status($page, $program, $refresh, $file_list, $msg_list, "Starting");
 
 my ($time, $status_code);
 # create the symlink
-symlink($dbdir, 'db') unless $uploaded_db;
+symlink($dbdir, 'db') unless $upload_db;
 # run the program
 $status_code = invoke(
   PROG => 'mast', 
@@ -229,7 +233,7 @@ $status_code = invoke(
   ALL_FILE => $messages, 
   TIME => \$time);
 # remove the simlink
-unlink('db') unless $uploaded_db;
+unlink('db') unless $upload_db;
 
 my $status_msg;
 if ($status_code != 0) {

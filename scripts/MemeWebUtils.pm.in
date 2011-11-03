@@ -49,11 +49,21 @@ $tmpdir = &tmpdir() if ($tmpdir eq '' || $tmpdir =~ m/^\@TMP[_]DIR\@$/);
 #          Functions
 ##############################################################################
 
+sub log_and_die {
+  if ($logger) {
+    $Log::Log4perl::caller_depth++;
+    $logger->loglog_and_die(@_);
+  } else {
+    die(@_);
+  }
+}
+
 my $SAFE_NAME_CHARACTERS = 'a-zA-Z0-9:_\.\-';
 
 # Checks that a file name has only whitelisted characters in it and does
 # not have a leading dash
 sub is_safe_name {
+  $logger->trace('call is_safe_name') if $logger;
   my ($name) = @_;
   if ($name =~ /^[$SAFE_NAME_CHARACTERS]*$/ && $name !~ /^-/) {
     return 1;
@@ -66,6 +76,7 @@ sub is_safe_name {
 # specify an alternate name and the length that the safe name must
 # exceed to avoid using the alternate name.
 sub get_safe_name {
+  $logger->trace('call get_safe_name') if $logger;
   my ($name, $alt, $len) = @_;
   return $alt unless $name;
   $len = 0 unless defined($len);
@@ -77,7 +88,7 @@ sub get_safe_name {
   if ($name =~ /^([$SAFE_NAME_CHARACTERS]*)$/) { 
     $name = $1;
   } else { #should never be executed
-    die("Name contains invalid characters");
+    log_and_die("Name contains invalid characters");
   }
   if (length($name) > $len) {
     return $name;
@@ -88,6 +99,7 @@ sub get_safe_name {
 
 # Removes any path and calls get_safe_name
 sub get_safe_file_name {
+  $logger->trace('call get_safe_file_name') if $logger;
   my ($file_name, $alt, $len) = @_;
   return $alt unless $file_name;
   $file_name = fileparse($file_name); # remove directory component
@@ -101,6 +113,7 @@ sub get_safe_file_name {
 # Utils
 #
 sub getnum {
+  $logger->trace('call getnum') if $logger;
 
   use POSIX qw(strtod);
   my $str = shift;
@@ -122,13 +135,17 @@ sub getnum {
 # Used in
 # Utils
 #
-sub is_numeric { defined &getnum($_[0]) } 
+sub is_numeric { 
+  $logger->trace('call is_numeric') if $logger;
+  defined &getnum($_[0]) 
+} 
 
 #
 # Output large integers with commas
 #
 #
 sub commify {
+  $logger->trace('call commify') if $logger;
   my $input = shift;
   $input = reverse $input;
   $input =~ s/(\d\d\d)(?=\d)(?!\d*\.)/$1,/g;
@@ -143,6 +160,7 @@ sub commify {
 #
 sub get_alph
 {
+  $logger->trace('call get_alph') if $logger;
   my ($letters) = @_;                # get arguments 
   my ($old, $new, $x);
 
@@ -182,6 +200,7 @@ sub get_alph
 # Utils
 #
 sub valid_address {
+  $logger->trace('call valid_address') if $logger;
   my($addr) = @_;
   my($domain, $valid);
   return(0) unless ($addr =~ /^[^@]+@([-\w]+\.)+[A-Za-z]{2,4}$/);
@@ -201,6 +220,7 @@ sub valid_address {
 # Return 0 if the version is unknown or unparsable, 1 on success.
 #
 sub valid_meme_version {
+  $logger->trace('call valid_meme_version') if $logger;
   my ($ver_str) = @_;
   my @ver_strs = split(/\./, $ver_str);
   #check that there is a version number at all
@@ -244,6 +264,7 @@ sub valid_meme_version {
 # update_status.
 #
 sub add_status_msg {
+  $logger->trace('call add_status_msg') if $logger;
   my ($msg, $msg_list) = @_;
   push(@$msg_list, {msg => $msg});
   return $msg_list;
@@ -257,6 +278,7 @@ sub add_status_msg {
 # the message list.
 #
 sub update_status {
+  $logger->trace('call update_status') if $logger;
   my ($output_file, $program, $refresh, $files_list, $msg_list, $status) = @_;
 
   my @found_files = ();
@@ -266,11 +288,11 @@ sub update_status {
   }
 
   my $fh;
-  sysopen($fh, $output_file, O_CREAT | O_WRONLY | O_TRUNC) or die("Failed to open \"$output_file\".");
+  sysopen($fh, $output_file, O_CREAT | O_WRONLY | O_TRUNC) or log_and_die("Failed to open \"$output_file\".");
   my $template = HTML::Template->new(filename => "$template_dir/job_status.tmpl");
   $template->param(program => $program, refresh => $refresh, files => \@found_files, msgs => $msg_list, status => $status);
   print $fh $template->output;
-  close($fh) or die("Failed to close \"$output_file\".");
+  close($fh) or log_and_die("Failed to close \"$output_file\".");
 }
 
 #
@@ -279,6 +301,7 @@ sub update_status {
 # Creates a date string that is suitable for putting in the service invocation log.
 #
 sub loggable_date {
+  $logger->trace('call loggable_date') if $logger;
   my $timestamp = shift;
   $timestamp = time() unless defined($timestamp);
   # old method 
@@ -295,6 +318,7 @@ sub loggable_date {
 # Writes the date and time of a service's invocation to a log file
 #
 sub write_invocation_log {
+  $logger->trace('call write_invocation_log') if $logger;
   my ($file, $start_time, $args) = @_;
   # the host
   my $host = hostname();
@@ -317,7 +341,7 @@ sub write_invocation_log {
 
   my $logfile = catfile($service_invocation_log_dir, $file);
   my $logfh;
-  sysopen($logfh, $logfile, O_CREAT | O_APPEND | O_WRONLY) or die("Unable to open invocation log for appending.");
+  sysopen($logfh, $logfile, O_CREAT | O_APPEND | O_WRONLY) or log_and_die("Unable to open invocation log for appending.");
   print $logfh "$host $jobid submit: $submit_time start: $start_time end: $end_time $args $email\n"; 
   close($logfh);
 
@@ -331,6 +355,7 @@ sub write_invocation_log {
 # and so they would be re-escaped.
 #
 sub _fix_xml {
+  $logger->trace('call fix_xml') if $logger;
   my $text = shift;
   $text =~ s/&/&amp;/g;
   $text =~ s/</&lt;/g;
@@ -359,6 +384,7 @@ sub _fix_xml {
 # mcast.pl
 #
 sub new {
+  $logger->trace('call MemeWebUtils->new') if $logger;
   my $classname = shift;
   my $self = {};
   bless($self, $classname);
@@ -374,8 +400,9 @@ sub new {
 # Sets the program to the passed value.
 #
 sub _init {
+  $logger->trace('call MemeWebUtils->_init') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my ($program, $bin_dir) = @_;
   $program = "" unless defined $program;
   $self->{PROGRAM} = $program;
@@ -389,8 +416,9 @@ sub _init {
 # Gets the program name as passed to the constructor.
 #
 sub get_program {
+  $logger->trace('call MemeWebUtils->get_program') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   return $self->{PROGRAM};
 }
 
@@ -409,8 +437,9 @@ sub get_program {
 # mcast.pl
 #
 sub has_errors {
+  $logger->trace('call MemeWebUtils->has_errors') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   return $self->{NERRORS};
 }
 
@@ -429,8 +458,9 @@ sub has_errors {
 #
 sub check_address
 {
+  $logger->trace('call MemeWebUtils->check_address') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my ($address, $email_contact) = @_;
   my ($status);
 
@@ -465,8 +495,9 @@ sub check_address
 # 
 sub check_pvalue
 {
+  $logger->trace('call MemeWebUtils->check_pvalue') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my ($pvalue) = @_;
 
   if (! is_numeric($pvalue) || $pvalue < 0 || $pvalue > 1.0) {
@@ -484,8 +515,9 @@ sub check_pvalue
 #
 sub check_dna_only
 {
+  $logger->trace('call MemeWebUtils->check_dna_only') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my ($alphabet, $option, $text) = @_;
 
   if ($alphabet ne "DNA") {
@@ -507,8 +539,9 @@ sub check_dna_only
 #
 sub check_description
 {
+  $logger->trace('call MemeWebUtils->check_description') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my ($description) = @_;
   $description = "" unless defined $description;
   if ($description =~ /[^\w _\-\(\)]/) {
@@ -528,7 +561,7 @@ sub check_description
 # refer to the same file.
 #
 sub unlink1 {
-  $logger->trace("sub unlink1") if $logger;
+  $logger->trace('call MemeWebUtils->unlink1') if $logger;
   my ($fh, $filename) = @_;
   close($fh);
   unlink($filename);
@@ -561,9 +594,9 @@ sub unlink1 {
 # dreme.pl
 #
 sub get_sequence_data {
-  $logger->trace("sub get_sequence_data") if $logger;
+  $logger->trace('call MemeWebUtils->get_sequence_data') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my $BIN_DIR = $self->{BIN_DIR};
   my (
@@ -840,7 +873,7 @@ sub get_sequence_data {
     # purge is annoying... I can not direct it to write to a temporary file, 
     # instead it always writes to a file called <input file>.<purge score>
     my $purge_out = $fasta_nam . '.' . $options{PURGE};
-    die("Purge output file already exists!") if (-e $purge_out);
+    log_and_die("Purge output file already exists!") if (-e $purge_out);
     $status = &invoke(BIN => $BIN_DIR, PROG => 'purge', ARGS => \@purge_args, ERR_VAR => \$errors); 
     # check for errors
     if ($errors || $status) {
@@ -914,8 +947,9 @@ DONE:
 # meme-seq.pl
 #
 sub get_fasta_data {
+  $logger->trace('call MemeWebUtils->get_fasta_data') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my $BIN_DIR = $self->{BIN_DIR};
   my (
@@ -1054,8 +1088,9 @@ DONE:
 # mcast.pl
 #
 sub get_db_name {
+  $logger->trace('call MemeWebUtils->get_db_name') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my (
     $motif_alphabet,    # motif alphabet
@@ -1166,8 +1201,9 @@ sub get_db_name {
 # mcast.pl
 #
 sub upload_motif_file {
+  $logger->trace('call MemeWebUtils->upload_motif_file') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my (
     $motif_dualval_file,    # (raw) uploaded motif file and filename in a dualval
     $inline_motifs,         # contains inline motifs if defined (input)
@@ -1227,8 +1263,9 @@ sub upload_motif_file {
 # tomtom.pl
 #
 sub check_meme_motifs {
+  $logger->trace('call MemeWebUtils->check_meme_motifs') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my $BIN_DIR = $self->{BIN_DIR};
   my (
@@ -1304,8 +1341,9 @@ sub check_meme_motifs {
 # Utils
 #
 sub check_meme_motifs_as_xml {
+  $logger->trace('call MemeWebUtils->check_meme_motifs_as_xml') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $BIN_DIR = $self->{BIN_DIR};
 
   my $motif_data = pop @_;
@@ -1376,8 +1414,9 @@ sub check_meme_motifs_as_xml {
 # Utils
 #
 sub check_meme_motifs_as_html {
+  $logger->trace('call MemeWebUtils->check_meme_motifs_as_html') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $BIN_DIR = $self->{BIN_DIR};
   my $motif_data = pop @_;
   my ($motifs_found, $motif_alphabet, $num_motifs, $total_motif_columns);
@@ -1435,8 +1474,9 @@ sub check_meme_motifs_as_html {
 #
 sub send_verification
 {
+  $logger->trace('call MemeWebUtils->send_verification') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my (
     $address,            # to
@@ -1473,8 +1513,9 @@ sub send_verification
 # mcast.pl
 #
 sub make_form_header {
+  $logger->trace('call MemeWebUtils->make_form_header') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my ($program, $form_type, $optional_css, $indent_lvl, $tab) = @_;
   $indent_lvl = 0 unless $indent_lvl;
@@ -1520,8 +1561,9 @@ sub make_form_header {
 # mcast.pl
 #
 sub make_submission_form_tailer {
+  $logger->trace('call MemeWebUtils->make_submission_form_tailer') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my ($indent_lvl, $tab) = @_;
   $indent_lvl = 0 unless $indent_lvl;
@@ -1555,8 +1597,9 @@ sub make_submission_form_tailer {
 # mcast.pl
 #
 sub make_submission_form_top {
+  $logger->trace('call MemeWebUtils->make_submission_form_top') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my ($action, $logo, $alt, $description, $indent_lvl, $tab) = @_;
   my ($content);
@@ -1618,8 +1661,9 @@ sub make_submission_form_top {
 # mcast.pl
 #
 sub make_submission_form_bottom {
+  $logger->trace('call MemeWebUtils->make_submission_form_bottom') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my ($indent_lvl, $tab) = @_;
   $indent_lvl = 0 unless $indent_lvl;
@@ -1646,8 +1690,9 @@ sub make_submission_form_bottom {
 my $label_number;
 
 sub make_input_table {
+  $logger->trace('call MemeWebUtils->make_input_table') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my ($name, $left, $right, $indent_lvl, $tab, $showhide) = @_;
   $indent_lvl = 0 unless $indent_lvl;
@@ -1716,8 +1761,9 @@ sub make_input_table {
 # mcast.pl
 #
 sub make_description_field {
+  $logger->trace('call MemeWebUtils->make_description_field') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my ($subject, $value, $indent_lvl, $tab) = @_;
   $value = "" unless defined $value;
@@ -1748,8 +1794,9 @@ sub make_description_field {
 # mcast.pl
 #
 sub make_address_field {
+  $logger->trace('call MemeWebUtils->make_address_field') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my ($address, $address_verify, $indent_lvl, $tab) = @_;
   $address = "" unless defined $address;
@@ -1779,8 +1826,9 @@ sub make_address_field {
 # mcast.pl
 #
 sub make_motif_field {
+  $logger->trace('call MemeWebUtils->make_motif_field') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my ($program, $name, $inline_data, $alphabet, $doc1, $doc2, $doc3, $doc4, $indent_lvl, $tab) = @_;
   $indent_lvl = 0 unless $indent_lvl;
@@ -1828,8 +1876,9 @@ sub make_motif_field {
 # mcast.pl
 #
 sub make_supported_databases_field {
+  $logger->trace('call MemeWebUtils->make_supported_databases_field') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   #get params
   my (
     $name,          # name to give field
@@ -1907,8 +1956,9 @@ sub make_supported_databases_field {
 # mcast.pl
 #
 sub make_upload_fasta_field {
+  $logger->trace('call MemeWebUtils->make_upload_fasta_field') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my ($name, $maxsize) = @_;
 
@@ -1937,8 +1987,9 @@ Your <a href="../doc/fasta-format.html"><b>FASTA</b></a> sequence file
 # for MEME-seq we no longer enforce maxsize but insist on
 # DNA sequences: signal this by $maxsize == undef
 sub make_upload_sequences_field {
+  $logger->trace('call MemeWebUtils->make_upload_sequences_field') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my ($name1, $name2, $maxsize, $seq_doc, $alpha_doc,
     $format_doc,
@@ -1994,8 +2045,9 @@ the <a href="$paste_doc"><b>actual sequences</b>
 # gomo.pl
 #
 sub make_radio_field {
+  $logger->trace('call MemeWebUtils->make_radio_field') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my ($text, $name, $checked, $values, $indent_lvl, $tab) = @_;
   $indent_lvl = 0 unless $indent_lvl;
@@ -2029,8 +2081,9 @@ sub make_radio_field {
 # mcast.pl
 #
 sub make_select_field {
+  $logger->trace('call MemeWebUtils->make_select_field') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my ($text, $name, $selected, @values) = @_;
 
@@ -2070,8 +2123,9 @@ $options
 # mcast.pl
 #
 sub make_select_field2 {
+  $logger->trace('call MemeWebUtils->make_select_field2') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my ($text, $name, $selected, @values) = @_;
 
@@ -2110,8 +2164,9 @@ $options
 # mcast.pl
 #
 sub make_submit_button {
+  $logger->trace('call MemeWebUtils->make_submit_button') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my ($value, $email_contact, $indent_lvl, $tab) = @_;
   
@@ -2144,8 +2199,9 @@ sub make_submit_button {
 # mast.pl
 #
 sub make_checkbox {
+  $logger->trace('call MemeWebUtils->make_checkbox') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my ($name, $value, $descr, $checked) = @_;
   my ($check) = $checked ? " checked" : "";
@@ -2168,8 +2224,9 @@ $descr
 # mast.pl
 #
 sub make_dna_only {
+  $logger->trace('call MemeWebUtils->make_dna_only') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my ($options) = @_;
 
@@ -2200,8 +2257,9 @@ $options
 # mcast.pl
 #
 sub make_submission_form {
+  $logger->trace('call MemeWebUtils->make_submission_form') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my ($header, $form_top, $required, $optional, $submit, $form_bottom, $tailer, $indent_lvl, $tab)  = @_;
   $indent_lvl = 0 unless $indent_lvl;
@@ -2232,8 +2290,9 @@ sub make_submission_form {
 # Utils
 #
 sub print_html_top {
+  $logger->trace('call MemeWebUtils->print_html_top') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my ($program) = @_;
 
@@ -2261,8 +2320,9 @@ END
 # mcast.pl
 #
 sub print_tailers {
+  $logger->trace('call MemeWebUtils->print_tailers') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $NERRORS = $self->{NERRORS};
 
   # print error message summary
@@ -2305,8 +2365,9 @@ sub print_tailers {
 # spamo.pl
 #
 sub verify_opal_job {
+  $logger->trace('call MemeWebUtils->verify_opal_job') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my (
     $result,             # return from launchJob
@@ -2350,8 +2411,9 @@ sub verify_opal_job {
 # Utils
 #
 sub make_verify_header {
+  $logger->trace('call MemeWebUtils->make_verify_header') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my ($jobid, $query_url) = @_;
   my $service_url = "@OPAL@";
@@ -2383,8 +2445,9 @@ sub make_verify_header {
 # mcast.pl
 #
 sub whine {
+  $logger->trace('call MemeWebUtils->whine') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my @msg = @_;
   #TODO make use of the multiple lines to correctly indent
@@ -2411,8 +2474,9 @@ sub whine {
 #
 sub copy_stdout
 {
+  $logger->trace('call MemeWebUtils->copy_stdout') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   open (F, "@_");
   print "<pre>";
@@ -2434,8 +2498,9 @@ sub copy_stdout
 # Utils
 #
 sub find_bad_sequence_data {
+  $logger->trace('call MemeWebUtils->find_bad_sequence_data') if $logger;
   my $self = shift;
-  die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my ($bad_symbols, $fasta_data) = @_;
   my @lines = split "\n", $fasta_data;

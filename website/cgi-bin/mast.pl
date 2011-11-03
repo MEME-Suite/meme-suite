@@ -12,14 +12,15 @@ use warnings;
 use lib qw(@PERLLIBDIR@);
 
 use CGI qw(:standard);
+use CGI::Carp qw(fatalsToBrowser);
 use MIME::Base64;
 use SOAP::Lite;
 
 use CatList qw(load_entry);
 use Globals;
+use MemeWebUtils qw(loggable_date get_safe_file_name);
 use OpalServices;
 use OpalTypes;
-use MemeWebUtils qw(loggable_date);
 
 # Setup logging
 my $logger = undef;
@@ -102,6 +103,8 @@ sub make_form {
   #
   my $inline_name = $q->param('inline_name');
   my $inline_motifs = $q->param('inline_motifs');
+  my $alphabet = undef; # hidden field which isn't used.
+  (undef, $alphabet) = $utils->check_meme_motifs($inline_motifs) if ($inline_motifs);
 
   # required left side: address, motifs
   my $motif_doc = "../mast-input.html#motif-file";
@@ -128,7 +131,7 @@ sub make_form {
 
   # optional left: description, ev, mev, use_seq_comp
   my $descr = "motifs";
-  my $opt_left = $utils->make_description_field($descr, $description);
+  my $opt_left = $utils->make_description_field($descr, '');
 
   # make EV field
   my $ev_doc = "../mast-input.html#ev";
@@ -245,8 +248,10 @@ sub num_field {
   $logger->trace("call num_field") if $logger;
   my ($q, $name) = @_;
   my $data = &require_field($q, $name);
-  if ($data =~ m/^([1-9]0*|0\.0*[1-9]|1e-[1-9]0*|)$/) {
+  if ($data =~ m/^([1-9]0*|0\.0*[1-9]|1e-[1-9]0*)$/) {
     return $1;
+  } elsif ($data eq '') {
+    return undef;
   } else {
     $logger->error("Number field '$name' was not a number as required.") if $logger;
     die("Number field '$name' was not a number as required.\n");
@@ -269,9 +274,10 @@ sub check_parameters {
   }
   
   # get motifs
+  $logger->trace("call upload_motif_file") if $logger;
   $d{MOTIFS_DATA} = $utils->upload_motif_file($q->param('motifs'), $q->param('inline_motifs'));
   $d{MOTIFS_ORIG_NAME} = ($q->param('inline_motifs') ? $q->param('inline_name') : $q->param('motifs'));
-  $d{MOTIFS_NAME} = safe_file_name($d{MOTIFS_ORIG_NAME}, 'motifs.meme', 2);
+  $d{MOTIFS_NAME} = get_safe_file_name($d{MOTIFS_ORIG_NAME}, 'motifs.meme', 2);
   
   # check motifs
   (undef, $d{MOTIFS_ALPHA}, $d{MOTIFS_COUNT}, $d{MOTIFS_COLS}) = 
@@ -283,15 +289,17 @@ sub check_parameters {
 
   # get the sequences
   if ($q->param('upload_db')) {
+    $logger->trace("call get_sequence_data") if $logger;
     ($d{SEQS_DATA}, $d{SEQS_ALPHA}, $d{SEQS_COUNT}, $d{SEQS_MIN}, 
       $d{SEQS_MAX}, $d{SEQS_AVG}, $d{SEQS_TOTAL}) = 
     $utils->get_sequence_data('', $q->upload('upload_db'), 
       NAME => 'uploaded dataset', ALPHA => $seqs_alpha);
     # get the sequences name
     $d{SEQS_ORIG_NAME} = $q->param('upload_db');
-    $d{SEQS_NAME} = safe_file_name($d{SEQS_ORIG_NAME}, 'uploaded', 2);
+    $d{SEQS_NAME} = get_safe_file_name($d{SEQS_ORIG_NAME}, 'uploaded', 2);
   } else {
-    my @entry = load_entry(INDEX_PATH, &int_field($q, 'database'));
+    $logger->trace("call load_entry") if $logger;
+    my @entry = load_entry($INDEX_PATH, &int_field($q, 'database'));
     my $db_name = $entry[CatList::DB_NAME];
     # check the alphabet and length of the database
     unless (($entry[CatList::DB_NUCL] && $seqs_dna) || 
@@ -311,10 +319,12 @@ sub check_parameters {
 
   $d{EV} = &num_field($q, 'ev');
   $d{MEV} = &num_field($q, 'mev');
-  $d{STRANDS} = &require_field($q, 'strands');
-  unless ($d{STRANDS} =~ m/^[0-2]$/) {
-    $logger->error("Strands field did not return an allowed option.") if $logger;
-    die("Strands field did not return an allowed option.\n");
+  $d{STRANDS} = $q->param('strands');
+  if (defined($d{STRANDS})) {
+    if($d{STRANDS} !~ m/^[0-2]$/) {
+      $logger->error("Strands field did not return an allowed option.") if $logger;
+      die("Strands field did not return an allowed option.\n");
+    }
   }
 
   # get the description
@@ -326,6 +336,7 @@ sub check_parameters {
   if ($email ne $email_confirm) {
     $utils->whine("Your email address does not match the confirmation email address.");
   } else {
+    $logger->trace("call check_address") if $logger;
     $utils->check_address($email, $HELP_EMAIL);
   }
   $d{EMAIL} = $email;
@@ -352,6 +363,7 @@ sub make_arguments {
   $args .= ' ' . $data->{MOTIFS_NAME};
   $args .= ' ' . $data->{DB} unless (defined($data->{SEQS_NAME}));
 
+  $logger->info($args) if $logger;
   return $args;
 }
 
@@ -362,13 +374,15 @@ sub make_verification {
   $logger->trace("call make_verification") if $logger;
   my ($data) = @_;
 
-  my $st_opts = ('combine with given strand', 'treat as seperate sequence', 'none');
+  my @st_opts = ('combine with given strand', 'treat as seperate sequence', 'none');
 
   #open the template
   my $template = HTML::Template->new(filename => 'mast_verify.tmpl');
   $template->param(description => $data->{DESCRIPTION});
   $template->param(db_name => $data->{DB_NAME});
-  $template->param(strand_treatment => $st_opts[$data->{STRANDS}]);
+  if ($data->{SEQS_ALPHA} eq 'DNA') {
+    $template->param(strand_treatment => $st_opts[$data->{STRANDS}]);
+  }
   $template->param(ev => $data->{EV});
   $template->param(mev => $data->{MEV});
   $template->param(comp => $data->{COMP});
@@ -377,14 +391,14 @@ sub make_verification {
 
   $template->param(motifs_name => $data->{MOTIFS_NAME});
   $template->param(motifs_orig_name => $data->{MOTIFS_ORIG_NAME});
-  $template->param(motifs_sane_name => $data->{MOTIFS_NAME} eq $data->{MOTIFS_ORIG_NAME})
+  $template->param(motifs_safe_name => $data->{MOTIFS_NAME} eq $data->{MOTIFS_ORIG_NAME});
   $template->param(motifs_alpha => $data->{MOTIFS_ALPHA});
   $template->param(motifs_count => $data->{MOTIFS_COUNT});
   $template->param(motifs_cols => $data->{MOTIFS_COLS});
 
   $template->param(seqs_name => $data->{SEQS_NAME});
   $template->param(seqs_orig_name => $data->{SEQS_ORIG_NAME});
-  $template->param(seqs_sane_name => $data->{SEQS_NAME} eq $data->{SEQS_ORIG_NAME});
+  $template->param(seqs_safe_name => $data->{SEQS_NAME} eq $data->{SEQS_ORIG_NAME});
   $template->param(seqs_alpha => $data->{SEQS_ALPHA});
   $template->param(seqs_count => $data->{SEQS_COUNT});
   $template->param(seqs_min => $data->{SEQS_MIN});
@@ -392,7 +406,7 @@ sub make_verification {
   $template->param(seqs_avg => $data->{SEQS_AVG});
   $template->param(seqs_total => $data->{SEQS_TOTAL});
 
-  return "";
+  return $template->output;
 }
 
 #
@@ -402,6 +416,8 @@ sub submit_to_opal
 {
   $logger->trace("call submit_to_opal") if $logger;
   my ($utils, $q, $data) = @_;
+
+  my $verify = &make_verification($data);
 
   my $mast = OpalServices->new(service_url => $SERVICE_URL);
 
@@ -440,7 +456,6 @@ sub submit_to_opal
   my $result = $mast->launchJob($req);
 
   # Give user the verification form and email message
-  my $verify = &make_verification($data);
-  $utils->verify_opal_job($result, $address, $HELP_EMAIL, $verify);
+  $utils->verify_opal_job($result, $data->{EMAIL}, $HELP_EMAIL, $verify);
 
 } # submit_to_opal
