@@ -207,7 +207,7 @@ unless ($opts_ok) {
 }
 
 # Run MAST
-my @mast_args = ($motifs, $db, '-oc', '.', '-nostatus');
+my @mast_args = ($motifs, $db, '-oc', '.', '-nostatus', '-remcorr');
 push(@mast_args, '-bfile', $bfile) if (defined($bfile) && not $translate);
 push(@mast_args, '-minseqs', $nseqs) if defined($nseqs);
 push(@mast_args, '-dna') if $translate;
