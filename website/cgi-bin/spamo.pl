@@ -138,16 +138,7 @@ sub check_params {
   # get the dump seqs option
   $d{DUMP_SEQS} = bool_field($q, 'dumpseqs');
   # get the email address
-  my $email = $q->param('email');
-  $email = '' unless defined $email;
-  my $email_confirm = $q->param('email_confirm');
-  $email_confirm = '' unless defined $email_confirm;
-  if ($email ne $email_confirm) {
-    $utils->whine("Your email address does not match the confirmation email address.");
-  } else {
-    $utils->check_address($email, $HELP_EMAIL);
-  }
-  $d{EMAIL} = $email;
+  $d{EMAIL} = $utils->param_email($q);
   
   return \%d;
 }

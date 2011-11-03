@@ -141,15 +141,7 @@ sub check_parameters {
     }
   }
 
-  my $email = &require_field($q, 'email');
-  my $email_confirm = &require_field($q, 'email_confirm');
-  
-  if ($email ne $email_confirm) {
-    $utils->whine("Your email address does not match the confirmation email address.");
-  } else {
-    $utils->check_address($email, $HELP_EMAIL);
-  }
-  $data{EMAIL} = $email;
+  $data{EMAIL} = $utils->param_email($q);
 
   $data{DESCRIPTION} = &require_field($q, 'description');
 

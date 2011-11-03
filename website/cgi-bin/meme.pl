@@ -424,14 +424,7 @@ sub check_parameters {
   $d{PAL} = &bool_field($q, 'pal');
 
   # get the email
-  my $email = &require_field($q, 'address');
-  my $email_confirm = &require_field($q, 'address_verify');
-  if ($email ne $email_confirm) {
-    $utils->whine("Your email address does not match the confirmation email address.");
-  } else {
-    $utils->check_address($email, $HELP_EMAIL);
-  }
-  $d{EMAIL} = $email;
+  $d{EMAIL} = $utils->param_email($q);
   
   # set alpha
   $d{ALPHA} = lc($alpha);

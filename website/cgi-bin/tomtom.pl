@@ -15,9 +15,9 @@ use File::Temp qw(tempdir);
 use HTML::Template;
 use List::Util qw(sum);
 
-use CatList qw(open_entries_iterator load_entry DB_ROOT DB_NAME);
+use CatList qw(open_entries_iterator load_entry);
 use MotifUtils qw(seq_to_intern matrix_to_intern intern_to_iupac intern_to_meme motif_id motif_width);
-use MemeWebUtils qw(getnum valid_meme_version add_status_msg update_status loggable_date);
+use MemeWebUtils qw(is_safe_name getnum valid_meme_version add_status_msg update_status loggable_date);
 use OpalServices;
 use OpalTypes;
 
@@ -26,7 +26,7 @@ $CGI::POST_MAX = 1024 * 5000; # 5Mb upload limit
 #defaults
 my $SAFE_NAME_CHARACTERS = 'a-zA-Z0-9:_\.-';
 my $SAFE_NAME = '^[a-zA-Z0-9:_\.][a-zA-Z0-9:_\.-]*$';
-my $MOTIFS_DB_INDEX = '@MEME_DIR@/etc/motif_db.index';
+my $MOTIF_DB_INDEX = '@MEME_DIR@/etc/motif_db.index';
 my $VERSION = '@S_VERSION@';
 my $PROGRAM = 'TOMTOM';
 my $HELP_EMAIL = '@contact@';
@@ -42,25 +42,23 @@ exit(0);
 # and invokes the approprate response
 #
 sub process_request {
+  $logger->trace("call process_request") if $logger;
   my $q = CGI->new;
   my $utils = new MemeWebUtils($PROGRAM, $BIN_DIR);
   #decide what to do
-  my $search = $q->param('search'); #ignore taint
+  my $search = $q->param('search');
 
   if (not defined $search) {
     display_form($q, $utils);
   } else {
-    my ($is_queue_job, $query_name, $query_motif, $query_filter, $target_databases, 
-      $uploaded_name, $uploaded_database, $dist, $ttype, $threshold, $complete_scores, $address, $v_msg) = check_params($q, $utils);
+    my $data = check_parameters($q, $utils);
     if ($utils->has_errors()) {
       $utils->print_tailers();
     } else {
-      if ($is_queue_job) {
-        submit_to_opal($q, $utils, $query_name, $query_motif, $query_filter, $target_databases,
-          $uploaded_name, $uploaded_database, $dist, $ttype, $threshold, $complete_scores, $address, $v_msg);
+      if ($data->{ENQUEUE}) {
+        submit_to_opal($q, $utils, $data);
       } else {
-        run_on_wserver($q, $utils, $query_name, $query_motif, $query_filter, $target_databases, 
-          $uploaded_name, $uploaded_database, $dist, $ttype, $threshold, $complete_scores);
+        run_on_wserver($q, $utils, $data);
       }
     }
   }
@@ -72,6 +70,7 @@ sub process_request {
 # Displays the tomtom page.
 #
 sub display_form {
+  $logger->trace("call display_form") if $logger;
   my $q = shift;
   die("Expected CGI object") unless ref($q) eq 'CGI';
   my $utils = shift;
@@ -98,10 +97,10 @@ sub display_form {
   $template->param(inline_count => $inline_count);
 
   #create the parameter for the database selection
-  my $iter = open_entries_iterator($MOTIFS_DB_INDEX, 0); #load the first category
+  my $iter = open_entries_iterator($MOTIF_DB_INDEX, 0); #load the first category
   my @dbs_param = ();
   while ($iter->load_next()) { #auto closes
-    my %row_data = (db_id => $iter->get_index(), db_name => ($iter->get_entry())[DB_NAME]);
+    my %row_data = (db_id => $iter->get_index(), db_name => ($iter->get_entry())[DBTARGETS_NAME]);
     push(@dbs_param, \%row_data);
   }
   $template->param(dbs => \@dbs_param);
@@ -116,161 +115,190 @@ sub display_form {
 }
 
 #
-# check_params
+# consensus_and_matrix_motif 
+#
+# Reads and checks the consensus or matrix motif parameters
+#
+sub consensus_and_matrix_motif {
+  $logger->trace("call consensus_and_matrix_motif") if $logger;
+  my ($utils, $q, $motif_src) = @_;
+  my ($intern, $errors);
+  my ($iupac, $origname, $name, $data, $count, $cols);
+  if ($motif_src eq 'consensus') {
+    # consensus motif parameters
+    my $sequence = $utils->param_require($q, 'consensus_sequence');
+    my $sites = $utils->param_num($q, 'consensus_sites', 'sites', 1, undef, 20);
+    my $pseudo = $utils->param_num($q, 'consensus_pseudocount', 'pseudocount', 0, undef, 1);
+    my $bg = $utils->param_dna_bg($q, 'consensus_background_', 'background letter');
+    # convert into internal format ignoring parsing errors
+    ($intern) = seq_to_intern($bg, $sequence, $sites, $pseudo);
+    $errors = ["The IUPAC query motif you specified did not contain any ".
+      "IUPAC letter codes."] unless $intern;
+  } elsif ($motif_src eq 'matrix') {
+    # matrix motif parameters
+    my $matrix = $utils->param_require($q, 'matrix_data');
+    my $orient = $utils->param_choice($q, 'matrix_orientation', 'row', 'col', 'auto');
+    my $sites = $utils->param_num($q, 'matrix_sites', 'sites', 1, undef, 20);
+    my $pseudo = $utils->param_num($q, 'matrix_pseudocount', 'pseudocount', 0, undef, 1);
+    my $bg = $utils->param_dna_bg($q, 'matrix_background_', 'background letter');
+    # convert into internal format
+    ($intern, $errors) = matrix_to_intern($bg, $matrix, $orient, $sites, $pseudo);
+  }
+  if ($intern) {
+    $iupac = motif_id($intern);
+    $name = motif_id($intern) . '.meme';
+    $data = intern_to_meme($intern, 0, 1, 1);
+    $count = 1;
+    $cols = motif_width($intern);
+    $pspm = intern_to_pspm($intern);
+  } else {
+    $utils->whine(@$errors);
+  }
+  return ($iupac, $name, $name, $data, $count, $cols);
+}
+
+#
+# meme_and_inline_motifs 
+#
+# Reads and checks the meme or inline motif parameters
+#
+sub meme_and_inline_motifs {
+  $logger->trace("call meme_and_inline_motifs") if $logger;
+  my ($utils, $q, $motif_src) = @_;
+  my ($origname, $name, $data, $count, $cols);
+  if ($motif_src eq 'meme') {
+    # meme motif parameter
+    my $file = $q->upload('meme_file');
+    if (defined($file)) {
+      $data = do { local $/;  <$file> };
+      close($file);
+      $name = $q->param($param_file);
+    } else {
+      $utils->whine("Query motifs file not supplied.");
+    }
+  } elsif ($motif_src eq 'inline') {
+    # inline motif parameters
+    $data = $utils->param_require($q, 'inline_motifs');
+    $name = $utils->param_require($q, 'inline_name');
+  }
+  if ($data) {
+    $origname = fileparse($name);
+    $name = get_safe_name($origname, 'query.meme', 0);
+    (undef, undef, $count, $cols) = 
+    $utils->check_meme_motifs($data, ALPHA => 'DNA', NAME => 'query motifs');
+  } else {
+    $data = undef;
+    $name = undef;
+  }
+  return ($origname, $name, $data, $count, $cols);
+}
+
+#
+# check_parameters
 #
 # Reads and checks the parameters in preperation for calling tomtom.
 #
-sub check_params {
-  my $q = shift;
-  die("CGI required") unless defined $q;
-  my $utils = shift;
-  die("Expected MemeWebUtils object") unless ref($utils) eq 'MemeWebUtils';
-  
-  #get the template for the verification message
-  my $v_msg = HTML::Template->new(filename => 'tomtom_verify.tmpl');
+sub check_parameters {
+  $logger->trace("call check_parameters") if $logger;
+  my ($utils, $q) = @_;
+  my %d = ();
 
-  #read parameters
-  #is this a queued job
-  my $is_queue_job = 0; #default to no
-  #lookup the meme files for the selected database
-  my ($target_name, $target_databases, $uploaded_name, $uploaded_database) = param_database($q, $utils);
-  if ($uploaded_name) {
-    $is_queue_job = 1;
-    $v_msg->param(databases => "Uploaded Database \"$uploaded_name\""); 
-  } else {
-    $v_msg->param(databases => $target_name); 
+  # get the query motifs
+  my $src = $utils->param_choice($q, 
+    'motif_src', 'consensus', 'matrix', 'meme', 'inline');
+  $d{QUERIES_SRC} = $src;
+  if ($src eq 'consensus' || $src eq 'matrix') {
+    ($d{QUERIES_IUPAC}, $d{QUERIES_ORIG_NAME}, $d{QUERIES_NAME}, 
+      $d{QUERIES_DATA}, $d{QUERIES_COUNT}, $d{QUERIES_COLS}, $d{QUERIES_PSPM}) =
+    &consensus_and_matrix_motif($utils, $q, $src);
+  } elsif ($src eq 'meme' || $src eq 'inline') {
+    ($d{QUERIES_ORIG_NAME}, $d{QUERIES_NAME}, 
+      $d{QUERIES_DATA}, $d{QUERIES_COUNT}, $d{QUERIES_COLS}) = 
+    &meme_and_inline_motifs($utils, $q, $src);
   }
-  # get the comparison function
-  my $dist = param_comparison_function($q, $utils);
-  my $dist_name = ($dist eq 'pearson' ? "Pearson's correlation coefficient" : ($dist eq 'ed' ? "Euclidean distance" : "Sandelin-Wasserman similarity"));
-  $v_msg->param(distance => $dist_name);
-  #get the threshold
-  my $threshold = param_num($q, $utils, 'thresh', 0.5, "You must enter a number for the threshold.");
-  $utils->whine("The threshold must be larger than zero.") if ($threshold < 0);
-  my $ttype = param_thresh_type($q, $utils);
-  $v_msg->param(threshold => $threshold, ethresh => ($ttype eq 'evalue'));
-  #check the threshold range based on the type
-  $utils->whine("The threshold must be smaller than 1 for the q-value") unless ($ttype eq 'evalue' || $threshold < 1);
-  # get the state of the complete scoring checkbox
-  my $complete_scores = $q->param('complete_scoring');
-  #read the motif source
-  my $motif_src = $q->param('motif_src'); #leave tainted
-  die("Need motif_src param.") unless (defined $motif_src);
-  $v_msg->param($motif_src => 1);
-  #read the motif into query_motif and the file name into query_name
-  my $query_motif;
-  my $query_name;
-  my $query_filter = '1';
-  if ($motif_src eq 'consensus') { 
-    # motif is created from a sequence fragement
-    my $sequence = $q->param('consensus_sequence'); # taint is removed by conversion
-    my $sites = param_num($q, $utils, 'consensus_sites', 20);
-    my $pseudo = param_num($q, $utils, 'consensus_pseudocount', 1);
-    my $bg = param_background($q, $utils, 'consensus_background_');
-    # convert into internal format ignoring parsing errors
-    my ($intern) = seq_to_intern($bg, $sequence, $sites, $pseudo);
-    # check that the motif has a non-zero length
-    if (!$intern) {
-      $utils->whine("The IUPAC motif you specified did not contain any IUPAC letter codes.");
-    }
-    # get the file name from the parsed sequence
-    $query_name = motif_id($intern) . ".meme";
-    $v_msg->param(sequence => motif_id($intern));
-    # create the motif
-    my $create_pssm = 0;
-    my $create_pspm = 1;
-    my $create_header = 1;
-    $query_motif = intern_to_meme($intern, $create_pssm, $create_pspm, $create_header);
-  } elsif ($motif_src eq 'matrix') {
-    # motif is created from a matrix
-    my $matrix = $q->param('matrix_data'); # taint is removed by conversion
-    die("Matrix required.") unless defined $matrix;
-    my $orient = $q->param('matrix_orientation');
-    die("Orientation required.") unless defined $orient;
-    die("Orientation must be 'row', 'col' or 'auto'.") unless $orient =~ m/^(row|col|auto)$/;
-    my $sites = param_num($q, $utils, 'matrix_sites', 20);
-    my $pseudo = param_num($q, $utils, 'matrix_pseudocount', 1);
-    my $bg = param_background($q, $utils, 'matrix_background_');
-    # convert into internal format
-    my ($intern, $errors) = matrix_to_intern($bg, $matrix, $orient, $sites, $pseudo);
-    if ($intern) { # make the motif
-      $v_msg->param(sequence => intern_to_iupac($intern));
-      $query_motif = intern_to_meme($intern, 0, 1, 1);
-      $query_name = motif_id($intern) . ".meme";
-    } else { # display errors
-      $utils->whine(@$errors);
-    }
-  } elsif ($motif_src eq 'meme') {
-    # motif is from an uploaded meme file
-    my $file = $q->upload('meme_file');
-    # copy the file into the query_motif variable
-    $query_motif = do { local $/;  <$file> };
-    close($file);
-    # parse the motif
-    my ($found, $alpha, $matricies, $columns) = $utils->check_meme_motifs($query_motif);
-    $v_msg->param(count => $matricies, columns => $columns);
-    # check the motif
-    $utils->whine("Tomtom could not find motifs in query file.") unless $found;
-    $utils->whine("Tomtom does not support protein motifs.") if $alpha eq 'PROTEIN';
-    # extract the file name and make it safe
-    $query_name = param_filename($q, 'meme_file');
-    $query_name = "query.meme" unless length($query_name) > 0; 
-    $v_msg->param(file => $query_name);
-    # get the motif filter
-    if ($matricies > 1) {
-      my $no_filter = $q->param('meme_ignore_filter');
-      if ($no_filter) {
-        $query_filter = '';
-        $is_queue_job = 1;
-        $v_msg->param(filter => 'All motifs');
-      } else {
-        $query_filter = $q->param('meme_filter');
-        die("Need query_filter param.") unless defined $query_filter;
-        #check the filter entries
-        $query_filter = '1' if $query_filter =~ m/^\s*$/; #make non-empty
-        my @entries = split(/\s+/, $query_filter);
-        foreach my $entry (@entries) {
-          if ($entry !~ m/$SAFE_NAME/) {
-            $utils->whine("Filter contains unsupported motif names. Motif names",
-                " may not begin with a '-' and may only contain alphanumeric ",
-                "characters plus ':', '_', '.' and '-'.");
-            last;
-          }
-        }
-        $is_queue_job = 1 if scalar(@entries) > 1;
-        $v_msg->param(filter => 'Some motifs (' . join(', ', @entries) . ')');
-      }
-    }
-  } elsif ($motif_src eq 'inline') {
-    # motif is from an inline variable
-    $query_motif = $q->param('inline_motifs');
-    # parse the motif
-    my ($found, $alpha, $matricies, $columns) = $utils->check_meme_motifs($query_motif);
-    $v_msg->param(count => $matricies, columns => $columns);
-    # check the motif
-    $utils->whine("Tomtom could not find motifs in inline motifs.") unless $found;
-    $utils->whine("Tomtom does not support protein motifs.") if $alpha eq 'PROTEIN';
-    # get the file name and make it safe
-    $query_name = param_filename($q, 'inline_name');
-    $query_name = "query.meme" unless length($query_name) > 0; 
-    # remove the filter if more than one motif
-    if ($matricies > 1) {
-      $query_filter = '';
-      $is_queue_job = 1;
-    }
-  } else {
-    die("Illegal value for motif_src param.");
+  # get the filter
+  if ($src eq 'meme') {
+    ($d{FILTER_COUNT}, $d{FILTER_INDEXES}, $d{FILTER_NAMES}) = 
+    $utils->param_filter($q, 'meme_ignore_filter', 'meme_filter', 'motif');
+  } else { # no filters
+    ($d{FILTER_COUNT}, $d{FILTER_INDEXES}, $d{FILTER_NAMES}) = (0, [], []);
   }
-  # get the email address to send the results (if queuing)
-  my $address = $q->param('email');
-  $utils->check_address($address, $HELP_EMAIL) if ($is_queue_job);
-  # add the description to the message
-  my $description = $q->param('job_description');
-  $description =~ s/[^a-zA-Z0-9:;\-_"\(\)<>%]/ /g;
-  $v_msg->param(description => $description);
+  # get the motif database
+  ($d{DBTARGETS_NAME}, $d{DBTARGETS_DBS}, $d{UPTARGETS_ORIG_NAME}, 
+    $d{UPTARGETS_NAME}, $d{UPTARGETS_DATA}, $d{UPTARGETS_ALPHA}, 
+    $d{UPTARGETS_COUNT}, $d{UPTARGETS_COLS}) = $utils->param_motif_db($q);
+  # get the comparison function to use
+  $d{CMP_FN} = $utils->param_choice($q, 'comparison_function', 'pearson', 'ed', 'sandelin');
+  # get the motif significance threshold
+  if ($utils->param_bool($q, 'thresh_type')) { # E-value threshold
+    $d{E_THRESH} = $utils->param_num($q, 'thresh', 'E-value threshold', 0);
+  } else { # q-value threshold
+    $d{Q_THRESH} = $utils->param_num($q, 'thresh', 'q-value threshold', 0, 1);
+  }
+  $d{COMPLETE_SCORING} = $utils->param_bool($q, 'complete_scoring');
+  # get the job description
+  $d{DESCRIPTION} = $utils->param_require($q, 'job_description');
+  # determine if tomtom should be run on the webserver or queued to run as a webservice
+  $d{ENQUEUE} = (defined($d{UPTARGETS_NAME}) || ($d{QUERIES_COUNT} > 1 && $d{FILTER_COUNT} != 1));
+  # get the user's email address if it is required
+  $d{EMAIL} = $utils->param_email($q) if ($d{ENQUEUE});
 
-  return ($is_queue_job, $query_name, $query_motif, $query_filter, $target_databases, 
-    $uploaded_name, $uploaded_database, $dist, $ttype, $threshold, $complete_scores, $address, $v_msg->output());
+  return \%d;
+}
+
+
+#
+# make the arguments list
+#
+sub make_arguments {
+  $logger->trace("call make_arguments") if $logger;
+  my ($data) = @_;
+  my @args = ();
+  push(@args, '-ev', $data->{E_THRESH}) if (defined($data->{E_THRESH}));
+  push(@args, '-qv', $data->{Q_THRESH}) if (defined($data->{Q_THRESH}));
+  push(@args, '-dist', $data->{CMP_FN}) if (defined($data->{CMP_FN}));
+  push(@args, '-uptargets', $data->{UPTARGETS_NAME}) if (defined($data->{UPTARGETS_NAME}));
+  push(@args, '-incomplete_scores') unless($data->{COMPLETE_SCORING});
+  push(@args, $data->{QUERIES_NAME});
+  push(@args, $data->{DBTARGETS_DBS}) unless (defined($data->{UPTARGETS_NAME}));
+  if ($data->{FILTER_COUNT}) {
+    foreach
+    push(@args, (map {('-m', $_)} @{$data->{FILTER_NAMES}}));
+    push(@args, (map {('-mi', $_)} @{$data->{FILTER_INDEXES}}));
+  } elsif (not $data->{ENQUEUE}) {
+    push(@args, '-mi', 1);
+  }
+
+  $logger->info(join(' ', @args)) if $logger;
+  return @args;
+}
+
+#
+# make the verification message in HTML
+#
+sub make_verification {
+  $logger->trace("call make_verification") if $logger;
+  my ($data) = @_;
+
+  #open the template
+  my $template = HTML::Template->new(filename => 'tomtom_verify.tmpl');
+  $template->param(description => $data->{DESCRIPTION});
+
+
+  #$template->param(motifs_iupac => $data->{QUERIES_IUPAC});
+  #$template->param(motifs_name => $data->{QUERIES_NAME});
+  #$template->param(motifs_orig_name => $data->{QUERIES_ORIG_NAME});
+  #$template->param(motifs_safe_name => $data->{QUERIES_NAME} ne $data->{QUERIES_ORIG_NAME});
+  #$template->param(motifs_count => $data->{QUERIES_COUNT});
+  #$template->param(motifs_cols => $data->{QUERIES_COLS});
+
+  $template->param(dbtargets_name => $data->{DBTARGETS_NAME});
+  $template->param(uptargets_name => $data->{UPTARGETS_NAME});
+  $template->param(uptargets_orig_name => $data->{UPTARGETS_ORIG_NAME});
+  $template->param(uptargets_safe_name => $data->{UPTARGETS_NAME} ne $data->{UPTARGETS_ORIG_NAME});
+  $template->param(uptargets_count => $data->{UPTARGETS_COUNT});
+  $template->param(uptargets_cols => $data->{UPTARGETS_COLS});
+  return $template->output;
 }
 
 #
@@ -279,28 +307,28 @@ sub check_params {
 # Submits the job to a queue which will probably run on a cluster.
 #
 sub submit_to_opal {
-  my ($q, $utils, $query_name, $query_motif, $query_filter, $target_databases, 
-    $uploaded_name, $uploaded_database, $dist, $ttype, $thresh, $complete_scores, $address, $v_message) = @_;
+  my ($q, $utils, $data) = @_;
+  
+  my $verify = &make_verification($data);
 
   # get a handle to the webservice
   my $service = OpalServices->new(service_url => $TOMTOM_SERVICE_URL);
 
   # create OPAL requst
   my $req = JobInputType->new();
-  my $filter = tag_filter($query_filter);
-  my $upload = ($uploaded_name ? "--uploaded $uploaded_name" : '');
-  my $scores = ($complete_scores ? '--completescores' : '');
-  $req->setArgs("$filter $upload $dist $ttype $thresh $scores $query_name $target_databases");
+  $req->setArgs(join(' ', &make_arguments($data)));
 
   # create list of OPAL file objects
   my @infilelist = ();
-  # 1) Meme file
-  push(@infilelist, InputFileType->new($query_name, $query_motif));
-  # 1.5) Uploaded database
-  push(@infilelist, InputFileType->new($uploaded_name, $uploaded_database)) if $uploaded_name;
-  # 2) Email address file (for logging purposes only)
-  push(@infilelist, InputFileType->new("address_file", $address));
-  # 3) Submit time file (for logging purposes only)
+  # Query file
+  push(@infilelist, InputFileType->new($data->{QUERIES_NAME}, $data->{QUERIES_DATA}));
+  # Uploaded target database
+  push(@infilelist, InputFileType->new($data->{UPTARGETS_NAME}, $data->{UPTARGETS_DBS})) if $data->{UPTARGETS_NAME};
+  # Description
+  push(@infilelsit, InputFileType->new('description', $data->{DESCRIPTION});
+  # Email address file
+  push(@infilelist, InputFileType->new("address_file", $data->{EMAIL}));
+  # Submit time file
   push(@infilelist, InputFileType->new("submit_time_file", loggable_date()));
   # Add file objects to request
   $req->setInputFile(@infilelist);
@@ -312,79 +340,7 @@ sub submit_to_opal {
   my $result = $service->launchJob($req);
 
   # Give user the verification form and email message
-  $utils->verify_opal_job($result, $address, $HELP_EMAIL, $v_message);
-  $utils->print_tailers();
-}
-
-#
-# run_on_wserver
-#
-# Runs tomtom on the webserver.
-#
-sub run_on_wserver {
-  my ($q, $utils, $query_name, $query_motif, $query_filter, $target_databases, 
-    $uploaded_name, $uploaded_database, $dist, $ttype, $thresh, $complete_scores) = @_;
-
-  # create a directory for the results
-  my $dir_rel = tempdir('tomtom_XXXXXXXX', DIR => $TOMTOM_OUTPUT_DIR);
-  my $dir = abs_path($dir_rel);
-  chmod 0777, $dir; # I'm suspicious that the 0777 may be too permissive (but that's what we had before)
-  chdir($dir);
-  # create a file to view
-  my $msg_list = [];
-  update_status('index.html', 'Tomtom', 3, [], add_status_msg('Please wait', $msg_list));
-  # create the motif file to be searched
-  my $query_fh;
-  sysopen($query_fh, $query_name, O_CREAT | O_WRONLY, 0777); #too permissive?
-  print $query_fh $query_motif;
-  close($query_fh);
-  # create the database file to be searched
-  my $uploaded = "";
-  if ($uploaded_name) {
-    my $db_fh;
-    sysopen($db_fh, $uploaded_name, O_CREAT | O_WRONLY, 0777); #too permissive?
-    print $db_fh $uploaded_database;
-    close($db_fh);
-    $uploaded = "--uploaded $uploaded_name";
-  }
-  # prepare the pattern to be passed (otherwise it would be auto expanded)
-  $target_databases =~ s/\*/\\*/g;
-  $target_databases =~ s/\?/\\?/g;
-  # prepare the filter
-  my $filter = tag_filter($query_filter);
-  # get the flag for complete scores
-  my $scores = ($complete_scores ? '--completescores' : '');
-  # send redirect
-  send_redirect($q, $dir_rel);
-  # call the webservice script directly
-  my $out = 'stdout.txt';
-  my $err = 'stderr.txt';
-  my $id = fork();
-  if ($id == 0) {# child process
-    # close file descriptors
-    close(STDOUT);
-    close(STDIN);
-    close(STDERR);
-    # run webservice
-    my $result = system("$BIN_DIR/tomtom_webservice --niced $uploaded $filter $dist $ttype $thresh $scores $query_name $target_databases 1>> $out 2>> $err");
-    # check the result for errors
-    if ($result != 0) {
-      # make a copy of the index in case it had useful messages
-      cp('index.html', 'index_old.html');
-      # create a new index, describing the problem
-      my $file_list = [{file => 'index_old.html', desc => 'Old index'},
-          {file => $out, desc => 'Processing messages'},
-          {file => $err, desc => 'Error messages'}];
-      if ($result == -1) {
-        add_status_msg('Tomtom webservice failed to run', $msg_list);
-      } elsif ($result & 127) {
-        add_status_msg("Tomtom webservice process died with signal ".($result & 127).", ".(($result & 128) ? 'with' : 'without')." coredump", $msg_list);
-      } else {
-        add_status_msg("Tomtom webservice exited with error code ".($result >> 8), $msg_list);
-      }
-      update_status('index.html', 'Tomtom', 0, $file_list, $msg_list);
-    }
-  }
+  $utils->verify_opal_job($result, $address, $HELP_EMAIL, $verify);
 }
 
 #
@@ -399,138 +355,73 @@ sub send_redirect {
 }
 
 #
-# takes a filter and tags it so it can be passed
+# creates a file in the current directory
 #
-sub tag_filter {
-  my $filter = shift;
-  return '' if $filter eq '';
-  my $out = '';
-  foreach my $part (split(/\s+/, $filter)) {
-    if ($part =~ m/^\d+$/) {
-      $out .= ' --mi ' . $part;
-    } else {
-      $out .= ' --m ' . $part;
+sub create_file {
+  my ($file_name, $data) = @_;
+  my $fh;
+  sysopen($fh, $file_name, O_CREAT | O_WRONLY, 0777); #too permissive?
+  print $fh $data;
+  close($fh);
+}
+
+#
+# run_on_wserver
+#
+# Runs tomtom on the webserver.
+#
+sub run_on_wserver {
+  my ($q, $utils, $data) = @_;
+
+  # create a directory for the results
+  my $dir_rel = tempdir('tomtom_XXXXXXXX', DIR => $TOMTOM_OUTPUT_DIR);
+  my $dir = abs_path($dir_rel);
+  chmod 0777, $dir; # I'm suspicious that the 0777 may be too permissive (but that's what we had before)
+  chdir($dir);
+  # create a file to view
+  my $msg_list = [];
+  update_status('index.html', 'Tomtom', 3, [], add_status_msg('Please wait', $msg_list));
+  # create the motif file to be searched
+  &create_file($data->{QUERIES_NAME}, $data->{QUERIES_DATA});
+  # create the database file to be searched
+  &create_file($data->{UPTARGETS_NAME}, $data->{UPTARGETS_DATA}) if (defined($data->{UPTARGETS_NAME}));
+  # send redirect
+  send_redirect($q, $dir_rel);
+  # call the webservice script directly
+  my $out = 'stdout.txt';
+  my $err = 'stderr.txt';
+  if (fork() == 0) {# child process
+    # close file descriptors
+    close(STDOUT);
+    close(STDIN);
+    close(STDERR);
+    # run webservice
+    my $result = 
+    invoke(
+      PROG => 'tomtom_webservice', 
+      ARGS => \(&make_arguments($data)), 
+      BIN => $BIN_DIR, 
+      ERR_FILE => 'stderr.txt',
+      OUT_FILE => 'stdout.txt'
+    );
+    # check the result for errors
+    if ($result != 0) {
+      # make a copy of the index in case it had useful messages
+      cp('index.html', 'index_old.html');
+      # create a new index, describing the problem
+      my $file_list = [{file => 'index_old.html', desc => 'Old index'},
+          {file => $out, desc => 'Processing messages'},
+          {file => $err, desc => 'Error messages'}];
+      if ($result == -1) {
+        add_status_msg('Tomtom webservice failed to run', $msg_list);
+      } elsif ($result & 127) {
+        add_status_msg("Tomtom webservice process died with signal ".
+          ($result & 127).", ".(($result & 128) ? 'with' : 'without').
+          " coredump", $msg_list);
+      } else {
+        add_status_msg("Tomtom webservice exited with error code ".($result >> 8), $msg_list);
+      }
+      update_status('index.html', 'Tomtom', 0, $file_list, $msg_list);
     }
   }
-  return $out;
-}
-
-# Getters that pass taint validation
-
-sub param_database {
-  my ($q, $utils) = @_;
-  my ($target_name, $target_databases, $uploaded_name, $uploaded_database) = ('','','','');
-  my $db = $q->param('target_db');
-  die("Need target_db param.") unless defined $db;
-  if ($db eq 'upload') {
-    my $file = $q->upload('db_file');
-    #copy the file into the uploaded_database variable
-    $uploaded_database = do { local $/;  <$file> };
-    close($file);
-    $uploaded_name = param_filename($q, 'db_file');
-    $uploaded_name = "targets.meme" unless length($uploaded_name) > 0; 
-  } else {
-    my $index = getnum($db);
-    if (defined $index) {
-      my @entry = load_entry($MOTIFS_DB_INDEX, $index);
-      $target_name = $entry[DB_NAME];
-      $target_databases = $entry[DB_ROOT];
-    } else {
-      $utils->whine("You must select a database to search.");
-    }
-  }
-  return ($target_name, $target_databases, $uploaded_name, $uploaded_database);
-}
-
-sub param_background {
-  my ($q, $utils, $base) = @_;
-  die("Expected CGI object") unless ref($q) eq 'CGI';
-  die("Expected Utils object") unless ref($utils) eq 'MemeWebUtils';
-
-  my %bg = (A => param_num($q, $utils, $base. 'A', 0.25), C => param_num($q, $utils, $base.'C', 0.25), 
-      G => param_num($q, $utils, $base . 'G', 0.25), T => param_num($q, $utils, $base . 'T', 0.25));
-  #normalise the background
-  my $bg_sum = $bg{'A'} + $bg{'C'} + $bg{'G'} + $bg{'T'};
-  $bg{'A'} /= $bg_sum;
-  $bg{'C'} /= $bg_sum;
-  $bg{'G'} /= $bg_sum;
-  $bg{'T'} /= $bg_sum;
-  $bg{'dna'} = 1;
-  $bg{'source'} = "web form";
-  return \%bg;
-}
-
-sub param_thresh_type {
-  my ($q, $utils) = @_;
-  #get the threshold type
-  my $thresh_type = $q->param('thresh_type');
-  die("Need thresh_type param.") unless defined $thresh_type;
-  if ($thresh_type =~ /^(evalue|qvalue)$/) {
-    $thresh_type = $1;
-  } else {
-    die("Thresh type must be qvalue or evalue");
-  }
-  return $thresh_type;
-}
-
-sub param_comparison_function {
-  my ($q, $utils) = @_;
-  die("Expected CGI object") unless ref($q) eq 'CGI';
-  die("Expected Utils object") unless ref($utils) eq 'MemeWebUtils';
-
-  #get the comparison function
-  my $fun = $q->param('comparison_function');
-  die("Missing parameter comparison_function.") unless defined $fun;
-
-  if ($fun =~ /^(pearson|ed|sandelin)$/) {#allowed options
-    $fun = $1; #detaint
-  } else {
-    die("Distance function not an accepted option.");
-  }
-  return $fun;
-}
-
-# TODO switch to using version in MemeWebUtils
-sub safe_name {
-  my $name = shift;
-  $name =~ tr/ /_/;
-  $name =~ s/[^$SAFE_NAME_CHARACTERS]//g;
-  #remove leading dashes
-  $name =~ s/^-+//g;
-  #this is primarily for satisfying taint mode
-  if ($name =~ /^([$SAFE_NAME_CHARACTERS]+)$/) { 
-    $name = $1;
-  } else { #should never be executed
-    die("Name contains invalid characters");
-  }
-  return $name;
-}
-
-sub param_filename {
-  my ($q, $param_name) = @_;
-  die("Expected CGI object") unless ref($q) eq 'CGI';
-
-  my $upload_path = $q->param($param_name);
-  my ($filename, $path) = fileparse($upload_path);
-  return safe_name($filename);
-}
-
-sub param_num {
-  my ($q, $utils, $param_name, $default, $message) = @_;
-  die("Expected CGI object") unless ref($q) eq 'CGI';
-  die("Expected Utils object") unless ref($utils) eq 'MemeWebUtils';
-
-  my $val = $q->param($param_name);
-  if (not defined $val) {
-    #only die if given a message (hence this is a post request we're processing)
-    die("Error: param_num failed to retrieve an expected parameter '$param_name'.") if $message; 
-    return $default;
-  }
-  my $num = getnum($val);
-  if (not defined $num) {
-    $num = $default;
-    #only whine if given a message
-    $utils->whine($message) if $message;
-  }
-  return $num;
 }

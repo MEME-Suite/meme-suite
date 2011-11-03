@@ -1,27 +1,42 @@
 <hr/>
-<ul><!-- TMPL_IF NAME=description -->
-  <li>Description: <b><!-- TMPL_VAR ESCAPE=HTML NAME=description --></b></li><!-- /TMPL_IF -->
-  <li>Searching: <b><!-- TMPL_VAR NAME=databases --></b></li>
-  <li>Measuring: <b><!-- TMPL_VAR NAME=distance --></b></li>
-  <li>Threshold: <b><!-- 
-  TMPL_IF NAME=ethresh --><i>E</i>-value<!-- 
-  TMPL_ELSE --><i>q</i>-value<!-- /TMPL_IF --> &lt; <!-- TMPL_VAR NAME=threshold --></b></li>
-  <li>Query: <b>
-  <!-- TMPL_IF NAME=consensus -->
-  IUPAC Sequence (<!-- TMPL_VAR NAME=sequence -->)
+<style type="text/css">
+  td.table_label {
+    width:20em;
+  }
+  h5.section_label {
+    margin-top:5px;
+    margin-bottom:5px;
+  }
+  table.info {
+    margin-bottom:20px;
+  }
+</style>
+<!-- TMPL_IF NAME=description -->
+<h5 class="section_label">Description</h5>
+<pre><!-- TMPL_VAR ESCAPE=HTML NAME=description --></pre>
+<!-- /TMPL_IF -->
+
+<h5 class="section_label">Settings</h5>
+<table class="info">
+  <!-- TMPL_IF NAME=uptargets_name -->
+  <tr><td class="table_label">Uploaded Motif Database File</td>
+  <td><!-- TMPL_VAR ESCAPE=HTML NAME=uptargets_orig_name --></td></tr>
+  <!-- TMPL_ELSE -->
+  <tr><td class="table_label">Motif Database</td>
+  <td><!-- TMPL_VAR NAME=dbtargets_name --></td></tr>
   <!-- /TMPL_IF -->
-  <!-- TMPL_IF NAME=matrix -->
-  Count/Probability Matrix (<!-- TMPL_VAR NAME=sequence -->)
+</table>
+
+<!-- TMPL_IF NAME=uptargets_name -->
+<h5 class="section_label">Uploaded Motif Database Details</h5>
+<table class="info">
+  <!-- TMPL_IF NAME=uptargets_safe_name -->
+  <tr><td class="table_label">Command-line Safe Name</td>
+  <td><!-- TMPL_VAR NAME=uptargets_name --></td></tr>
   <!-- /TMPL_IF -->
-  <!-- TMPL_IF NAME=meme -->
-  Meme File "<!-- TMPL_VAR NAME=file -->" (<!-- TMPL_VAR NAME=count --> motifs, <!-- TMPL_VAR NAME=columns --> columns)
-  <!-- /TMPL_IF -->
-  <!-- TMPL_IF NAME=inline -->
-  Inline Motifs (<!-- TMPL_VAR NAME=count --> motifs, <!-- TMPL_VAR NAME=columns --> columns)
-  <!-- /TMPL_IF -->
-  </b>
-  </li>
-  <!-- TMPL_IF NAME=meme -->
-  <li>Using: <b><!-- TMPL_VAR NAME=filter --></b></li>
-  <!-- /TMPL_IF -->
-</ul>
+  <tr><td class="table_label">Count of Motifs</td>
+  <td><!-- TMPL_VAR NAME=uptargets_count --></td></tr>
+  <tr><td class="table_label">Summed Motifs Lengths</td>
+  <td><!-- TMPL_VAR NAME=uptargets_cols --></td></tr>
+</table>
+<!-- /TMPL_IF -->

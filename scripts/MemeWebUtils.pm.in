@@ -12,6 +12,7 @@ our @ISA = qw(Exporter);
 our @EXPORT_OK = qw(is_safe_name get_safe_name get_safe_file_name getnum is_numeric get_alph 
     valid_address valid_meme_version add_status_msg update_status loggable_date write_invocation_log);
 
+use CGI;
 use Cwd;
 use Fcntl qw(O_APPEND O_CREAT O_WRONLY O_TRUNC SEEK_SET);
 use File::Basename qw(fileparse);
@@ -1501,6 +1502,215 @@ sub send_verification
   close SENDMAIL;
 } # send_verification
 
+
+#
+# Get a required parameter and die if it's not submitted
+#
+sub param_require {
+  $logger->trace('call MemeWebUtils->param_require') if $logger;
+  my $self = shift;
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  my ($q, $name) = @_;
+  log_and_die("Expected CGI object") unless ref($q) eq 'CGI';
+  my $data = $q->param($name);
+  unless (defined $data) {
+    $logger->error("Required field '$name' was not passed to the CGI script.") if $logger;
+    die("Required field '$name' was not passed to the CGI script.\n");
+  }
+  return $data;
+}
+
+#
+# Get a choice parameter
+# The parameter must take one of the choices or the script dies.
+#
+sub param_choice {
+  $logger->trace('call MemeWebUtils->param_choice') if $logger;
+  my $self = shift;
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  my ($q, $name, @choices) = @_;
+  log_and_die("Expected CGI object") unless ref($q) eq 'CGI';
+  my $data = $utils->param_require($q, $name);
+  foreach (@choices) {
+    if ($data eq $_) return $_;
+  }
+  log_and_die("Choice parameter did not return one of the valid choices");
+}
+
+#
+# Get a boolean parameter, undefined counts as false
+#
+sub param_bool {
+  $logger->trace('call MemeWebUtils->param_bool') if $logger;
+  my $self = shift;
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  my ($q, $name) = @_;
+  log_and_die("Expected CGI object") unless ref($q) eq 'CGI';
+  my $data = $q->param($name);
+  return 0 if (not defined $data);
+  return $data eq '1';
+}
+
+#
+# Get a num parameter, empty or whitespace counts as undefined
+#
+sub param_num {
+  $logger->trace('call MemeWebUtils->param_num') if $logger;
+  my $self = shift;
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  my ($q, $name, $desc, $min, $max, $default) = @_;
+  log_and_die("Expected CGI object") unless ref($q) eq 'CGI';
+  my $data = $self->param_require($q, $name);
+  if ($data !~ m/^\s*$/) {
+    my $num = getnum($data);
+    if (defined($num)) {
+      if (defined($min) && $num <= $min) {
+        $utils->whine("The $desc must be &gt; $min.");
+      } elsif (defined($max) && $num > $max) {
+        $utils->whine("The $desc must be &le; $max.");
+      } else {
+        return $num;
+      }
+    } else {
+      $utils->whine("The $desc must be a number.");
+    }
+  }
+  return $default;
+}
+
+#
+# Get a series of parameters which make a background
+#
+sub param_dna_bg {
+  $logger->trace('call MemeWebUtils->param_num') if $logger;
+  my $self = shift;
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  my ($q, $name, $desc) = @_;
+  die("Expected CGI object") unless ref($q) eq 'CGI';
+  my %bg = (
+    A => $utils->param_num($q, $name . 'A', $desc . ' A', 0, undef, 0.25), 
+    C => $utils->param_num($q, $name . 'C', $desc . ' C', 0, undef, 0.25), 
+    G => $utils->param_num($q, $name . 'G', $desc . ' G', 0, undef, 0.25), 
+    T => $utils->param_num($q, $name . 'T', $desc . ' T', 0, undef, 0.25));
+  #normalise the background
+  my $bg_sum = $bg{A} + $bg{C} + $bg{G} + $bg{T};
+  $bg{A} /= $bg_sum;
+  $bg{C} /= $bg_sum;
+  $bg{G} /= $bg_sum;
+  $bg{T} /= $bg_sum;
+  $bg{dna} = 1;
+  $bg{source} = "web form";
+  return \%bg;
+}
+
+#
+# Get a filter parameter
+#
+sub param_filter {
+  $logger->trace('call MemeWebUtils->param_num') if $logger;
+  my $self = shift;
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  my ($q, $param_all, $param_filter, $desc) = @_;
+  die("Expected CGI object") unless ref($q) eq 'CGI';
+
+  return (0, [], []) if ($self->param_bool($q, $param_all));
+
+  my @index_filter = ();
+  my @name_filter = ();
+  foreach my $id (split(/\s/, $self->param_require($q, $param_filter)) {
+    if ($id =~ m/^\d+$/) {
+      push(@index_filter, int($id));
+    } elsif (is_safe_name($id)) {
+      push(@name_filter, $id);
+    } else {
+      $self->whine("The value \"$id\" is not an allowed name ".
+        "for the $desc filter. You may use alphanumeric characters with ".
+        "colons ':', underscores '_', dots '.' and dashes '-' ".
+        "(provided the dash isn't at the front)."
+    }
+  }
+  my $filter_count = scalar(@index_filter) + scalar(@name_filter);
+  return ($filter_count, \@index_filter, \@name_filter);
+}
+
+#
+# Extracts motif database parameters from a passed CGI object
+#
+# Accepts the following options
+# DB    the name of the parameter which contains the database index or 'upload'
+# UP    the name of the parameter which contains the file when 'upload' is specified
+# ALT   the alternate filename to use when the file parameter has an invalid name
+# NAME  the descriptive name of the motif database
+# ALPHA the required motif alphabet DNA or PROTEIN
+#
+# returns db_name db_databases up_origname up_name up_data 
+#         up_alphabet up_count up_cols
+#
+sub param_motif_db {
+  $logger->trace('call MemeWebUtils->param_motif_db') if $logger;
+  my $self = shift;
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  my ($q, %opts) = @_;
+  my ($db_name, $db_databases, 
+    $up_origname, $up_name, $up_data) = ('', '', '', '', '');
+  my ($up_alphabet, $up_count, $up_cols) = ('UNKNOWN', 0, 0);
+
+  my $param_db = (defined($opts{DB}) ? $opts{DB} : 'target_db');
+  my $param_file = (defined($opts{UP}) ? $opts{UP} : 'db_file');
+  my $alt = (defined($opts{ALT}) ? $opts{ALT} : 'targets.meme');
+  my $name = (defined($opts{NAME}) ? $opts{NAME} : 'target motif database');
+
+  my $db = $self->param_require($q, $param_db);
+  if ($db eq 'upload') {
+    my $file = $q->upload($param_file);
+    unless (defined($file)) {
+      $self->whine('You have selected to upload the '.$name.' file'.
+        'but have not selected a file to upload.');
+    } else {
+      $up_data = do { local $/;  <$file> };
+      close($file);
+      $up_origname = fileparse($q->param($param_file));
+      $up_name = get_safe_name($up_origname, $alt, 0);
+      # check motifs
+      ($up_alphabet, $up_count, $up_cols) =
+      $self->check_meme_motifs($up_data, NAME => $name, ALPHA => $opts{ALPHA});
+    }
+  } else {
+    if ($db =~ m/^(\d+)$/) {
+      my $index = int($1);
+      my @entry = load_entry($MOTIFS_DB_INDEX, $index);
+      $db_name = $entry[CatList::DB_NAME];
+      $db_databases = $entry[CatList::DB_ROOT];
+    } else {
+      $self->whine('You must select a '.$name.'.');
+    }
+  }
+  return ($db_name, $db_databases, $up_origname, $up_name, $up_data, 
+    $up_alphabet, $up_count, $up_cols);
+}
+
+sub param_email {
+  $logger->trace('call MemeWebUtils->param_motif_db') if $logger;
+  my $self = shift;
+  log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
+  my ($q, %opts) = @_;
+  log_and_die("Expected CGI object") unless ref($q) eq 'CGI';
+  # extract options and use defaults where required
+  my $param_email = (defined($opts{EMAIL}) ? $opts{EMAIL} : 'email');
+  my $param_confirm = (defined($opts{CONFIRM}) ? $opts{CONFIRM} : 'email_confirm');
+  my $help = (defined($opts{HELP}) ? $opts{HELP} : '@contact@');
+
+  # get the email address
+  my $email = $self->require($q, $param_email);
+  my $email_confirm = $self->require($q, $param_confirm);
+  if ($email ne $email_confirm) {
+    $self->whine("Your email address does not match the confirmation email address.");
+  } else {
+    $self->check_address($email, $help);
+  }
+  return $email;
+}
+
 #
 # make form header
 # 
@@ -1808,9 +2018,9 @@ sub make_address_field {
   my $content = 
       $indent."<!-- address fields -->\n".
       $indent."Your <a href=\"../help_email.html\"><b>e-mail address:</b></a><br />\n".
-      $indent."<input class=\"maininput\" type=\"TEXT\" size=\"30\" name=\"address\" value=\"$address\"><br />\n".
+      $indent."<input class=\"maininput\" type=\"TEXT\" size=\"30\" name=\"email\" value=\"$address\"><br />\n".
       $indent."Re-enter <b>e-mail address:</b><br />\n".
-      $indent."<input class=\"maininput\" type=\"TEXT\" size=\"30\" name=\"address_verify\" value=\"$address_verify\"><br />\n".
+      $indent."<input class=\"maininput\" type=\"TEXT\" size=\"30\" name=\"email_confirm\" value=\"$address_verify\"><br />\n".
       $indent."<br />\n";
 
   return($content);
@@ -2400,6 +2610,7 @@ sub verify_opal_job {
     my $errmsg = $result->faultstring;
     $self->whine("Your job submission resulted in a fault.<br />", "Code: $code<br />", "Message: $errmsg<br />");   
   }
+  $self->print_tailers();
 
 } # verify_opal_job
 

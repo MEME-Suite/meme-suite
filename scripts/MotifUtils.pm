@@ -10,7 +10,7 @@ use warnings;
 
 require Exporter;
 our @ISA = qw(Exporter);
-our @EXPORT_OK = qw(seq_to_intern matrix_to_intern intern_to_iupac intern_to_meme read_background_file meme_header motif_id motif_width parse_double round);
+our @EXPORT_OK = qw(seq_to_intern matrix_to_intern intern_to_iupac intern_to_meme intern_to_pspm read_background_file meme_header motif_id motif_width parse_double round);
 
 use POSIX qw(strtod);
 
@@ -544,6 +544,56 @@ sub intern_to_meme {
   $output .= "URL ".$motif->{url}."\n\n" if ($motif->{url});
 
   return($output);
+}
+
+#
+# intern_to_pspm(
+#   $motif
+#   );
+#
+#   Returns a motif pspm section suitable for passing to javascript
+#
+sub intern_to_pspm {
+  my ($motif) = @_;
+
+  my %bg = %{$motif->{bg}};
+  my @residues = ($bg{dna} ? @dna_alphabet : @protein_alphabet);
+
+  my $letter_prob = "letter-probability matrix: alength= ".scalar(@residues).
+      " w= ".$motif->{width}." nsites= ".$motif->{sites}." E= ".$motif->{evalue}."\n";
+  for (my $i = 0; $i < $motif->{width}; $i++) {
+    foreach my $residue (@residues) {
+      #get the probability
+      my $prob = $motif->{pspm}->{$residue}->[$i];
+      #append to the letter probability matrix
+      $letter_prob .= sprintf("%10.6f\t", $prob);
+    }
+    $letter_prob .= "\n";
+  }
+  $letter_prob .= "\n";
+
+  return $letter_prob;
+}
+
+#
+# intern_to_bg(
+#   $motif
+#   );
+#
+#   Return a motif background suitable for passing to javascript
+#
+sub intern_to_bg {
+  my ($motif) = @_;
+
+  my $output = '';
+  my %bg = %{$motif->{bg}};
+  my @residues = ($bg{dna} ? @dna_alphabet : @protein_alphabet);
+
+  foreach my $residue (@residues) {
+    $output .= sprintf("%s %.5f ", $residue, $bg->{$residue});
+  }
+
+  return $output;
 }
 
 #

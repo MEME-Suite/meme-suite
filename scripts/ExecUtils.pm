@@ -44,6 +44,7 @@ use Time::HiRes qw(gettimeofday tv_interval);
 # CMD => reference to store a human readable form of the command run
 # TIME => reference to store the running time in seconds (floating point)
 # TMPDIR => directory to create temporary files
+# NICE => the level of nicing to use (niceing disabled by default)
 # 
 sub invoke {
   my %opts = @_;
@@ -53,6 +54,15 @@ sub invoke {
   my $dir = ($opts{TRUNCATE} ? '>' : '>>'); #direction
   # temp file directory
   my $tmpdir = ($opts{TMPDIR} ? $opts{TMPDIR} : &tmpdir());
+  # get niceing
+  my @nice = ();
+  if (defined($opts{NICE})) {
+    if ($opts{NICE} !~ m/^[+-]?\d+$/ || 
+      $opts{NICE} < -20 || $opts{NICE} > 19) {
+      die("Nice level not in range -20 to 19");
+    }
+    push(@nice, 'nice', '-n', int($opts{NICE}));
+  }
   # get program
   my $prog = $opts{PROG};
   die("No program passed to invoke") unless defined($prog);
@@ -64,7 +74,7 @@ sub invoke {
     @args = @{$args_ref};
   }
   # make command line for printing
-  my $cmd = &stringify_args($prog, @args);
+  my $cmd = &stringify_args(@nice, $prog, @args);
   # do redirection
   my $display_name;
   # check if we're redirecting stdin
@@ -189,7 +199,7 @@ sub invoke {
   my $t0 = [&gettimeofday()];
   # run the command
   $logger->trace("invoke - running") if $logger;
-  my $status = system($exe, @args);
+  my $status = system(@nice, $exe, @args);
   # record the time after completing the program
   $logger->trace("invoke - recording end time") if $logger;
   my $t1 = [&gettimeofday()];
