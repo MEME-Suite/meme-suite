@@ -12,10 +12,11 @@ use CGI::Carp qw(fatalsToBrowser);
 use File::Basename qw(fileparse);
 use XML::Simple;
 
+use CatList qw(load_entry);
 use Globals;
 use OpalServices;
 use OpalTypes;
-use MemeWebUtils;
+use MemeWebUtils qw(get_safe_file_name loggable_date);
 
 # Setup logging
 my $logger = undef;
@@ -85,6 +86,14 @@ sub display_form {
 # make the input form
 #
 sub make_form {
+  my ($utils, $q) = @_;
+
+  # get data
+  my $address = $q->param('address');
+  my $inline_name = $q->param('inline_name');
+  my $inline_motifs = $q->param('inline_motifs');
+
+
   my $action = "fimo.cgi";
   my $logo = "../doc/images/fimo_logo.png";
   my $alt = "$PROGRAM logo";
@@ -99,7 +108,7 @@ sub make_form {
   my $motif_example = "../examples/sample-dna-motif.meme-io";
   my $example_type = "DNA minimal motif format file";
   my $inline_descr = "MEME motifs from sequences in file <TT>'" . (defined $inline_name ? $inline_name : "") . "'</TT>.";
-  my $req_left = $utils->make_address_field($address, $address_verify);
+  my $req_left = $utils->make_address_field($address, $address);
   $req_left .= "<BR>\n";
   my $alphabet = undef; #FIXME I have no idea where this is meant to be initilised, it is not a parameter as I would have expected.
   $req_left .= $utils->make_motif_field($PROGRAM, "motifs", $inline_motifs, $alphabet,
@@ -120,7 +129,7 @@ sub make_form {
 
   # optional left: description
   my $descr = "motifs";
-  my $opt_left = $utils->make_description_field($descr, $description);
+  my $opt_left = $utils->make_description_field($descr, '');
 
 
   # optional right side:
@@ -242,7 +251,7 @@ sub check_parameters {
   
   # check motifs
   (undef, $d{MOTIFS_ALPHA}, $d{MOTIFS_COUNT}, $d{MOTIFS_COLS}) = 
-  $utils->check_meme_motifs($d{MOTIFS_DATA}, %motif_options) if ($d{MOTIFS_DATA});
+  $utils->check_meme_motifs($d{MOTIFS_DATA}) if ($d{MOTIFS_DATA});
 
   # get the sequences
   if ($q->param('upload_db')) {
@@ -250,7 +259,7 @@ sub check_parameters {
     ($d{UPSEQS_DATA}, $d{UPSEQS_ALPHA}, $d{UPSEQS_COUNT}, $d{UPSEQS_MIN}, 
       $d{UPSEQS_MAX}, $d{UPSEQS_AVG}, $d{UPSEQS_TOTAL}) = 
     $utils->get_sequence_data('', $q->upload('upload_db'), 
-      NAME => 'uploaded dataset', ALPHA => $seqs_alpha);
+      NAME => 'uploaded dataset', ALPHA => $d{MOTIFS_ALPHA});
     # get the sequences name
     $d{UPSEQS_ORIG_NAME} = fileparse($q->param('upload_db'));
     $d{UPSEQS_NAME} = get_safe_file_name($d{UPSEQS_ORIG_NAME}, 'uploaded', 2);
@@ -266,7 +275,7 @@ sub check_parameters {
         $utils->whine("There is no ".$d{MOTIFS_ALPHA}." version of database '$db_name'.");
       } else {
         $d{DBSEQS_NAME} = $db_name;
-        $d{DBSEQS_DB} = $entry[CatList::DB_ROOT] . ($seqs_dna ? '.na' : '.aa');
+        $d{DBSEQS_DB} = $entry[CatList::DB_ROOT] . ($d{MOTIFS_ALPHA} eq 'DNA' ? '.na' : '.aa');
       }
     } else {
       $utils->whine("You have not selected a database.");
@@ -301,9 +310,11 @@ sub make_arguments {
   my ($data) = @_;
   my $args = "";
   
-  $args .= ' -upseqs ' . $data->{UPSEQS} if (defined($data->{UPSEQS}));
+  $args .= ' -upseqs ' . $data->{UPSEQS_NAME} if (defined($data->{UPSEQS_NAME}));
   $args .= ' -pvthresh ' . $data->{PV} if (defined($data->{PV}));
   $args .= ' -norc' if ($data->{NORC});
+  $args .= ' ' . $data->{MOTIFS_NAME};
+  $args .= ' ' . $data->{DBSEQS_DB};
 
   $logger->info($args) if $logger;
   return $args;
@@ -348,7 +359,7 @@ sub make_verification {
 #
 # Submit job to OPAL
 #
-sub submit_opal
+sub submit_to_opal
 {
   my ($utils, $q, $data) = @_;
 

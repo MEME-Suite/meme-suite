@@ -19,7 +19,8 @@ use strict;
 use warnings;
 
 use Fcntl qw(SEEK_SET);
-use File::Spec::Functions qw(tmpdir);
+use File::Basename qw(fileparse);
+use File::Spec::Functions qw(catfile tmpdir);
 use File::Temp qw(tempfile);
 use Getopt::Long;
 use Pod::Usage;
@@ -27,7 +28,7 @@ use Pod::Usage;
 use lib qw(@PERLLIBDIR@);
 
 use ExecUtils qw(stringify_args invoke);
-use MemeWebUtils qw(add_status_msg update_status loggable_date write_invocation_log);
+use MemeWebUtils qw(is_safe_name add_status_msg update_status loggable_date write_invocation_log);
 use Globals;
 
 # constants
@@ -73,7 +74,7 @@ $err_tmp = tempfile('GetOptions_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1); # mak
 open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
 # parse options
 $opts_ok = GetOptions(
-  'upseqs=s' => \$dbseqs,
+  'upseqs=s' => \$upseqs,
   'pvthresh=f' => \$pvthresh,
   'norc' => \$norc,
   'help|?' => \$help
@@ -102,12 +103,14 @@ unless (defined($motifs)) {
   } 
 }
 if (defined($upseqs)) {
-  $seqs = fileparse($upseqs);
+  $upseqs = fileparse($upseqs);
   if (not is_safe_name($upseqs)) {
     push(@arg_errors, "Value \"$upseqs\" invalid for option upseqs (does not fit allowed file name pattern)");
   } elsif (not -e $upseqs) {
     push(@arg_errors, "Value \"$upseqs\" invalid for option upseqs (file does not exist)");
-  } 
+  } else {
+    $seqs = $upseqs;
+  }
 } elsif (defined($dbseqs)) {
   $dbseqs = fileparse($dbseqs);
   if (-e catfile($dbdir, $dbseqs)) {
@@ -136,9 +139,9 @@ foreach my $arg_error (@arg_errors) {
 $file_list = [
     {file => 'fimo.html', desc => 'FIMO html output'},
     {file => 'fimo.xml', desc => 'FIMO xml output'}, 
-    {file => 'cisml.xml', desc => 'FIMO CISML output'}
-    {file => 'fimo.gff', desc => 'FIMO GFF output'}
-    {file => 'fimo.wig', desc => 'FIMO wiggle track output'}
+    {file => 'cisml.xml', desc => 'FIMO CISML output'},
+    {file => 'fimo.gff', desc => 'FIMO GFF output'},
+    {file => 'fimo.wig', desc => 'FIMO wiggle track output'},
     {file => 'fimo.txt', desc => 'FIMO plain text output'}
 ];
 
