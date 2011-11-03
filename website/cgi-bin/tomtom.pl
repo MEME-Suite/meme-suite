@@ -3,29 +3,44 @@
 use strict;
 use warnings;
 
-use lib qw(@PERLLIBDIR@);
-
-use CGI;
-use CGI::Carp qw(fatalsToBrowser);
-use Cwd qw(getcwd abs_path);
-use Fcntl;
+use CGI qw(:standard);
+use Cwd qw(abs_path);
+use Fcntl qw(O_CREAT O_WRONLY);
 use File::Basename qw(fileparse);
 use File::Copy qw(cp);
+use File::Spec::Functions qw(catfile);
 use File::Temp qw(tempdir);
 use HTML::Template;
-use List::Util qw(sum);
+
+use lib qw(@PERLLIBDIR@);
 
 use CatList qw(open_entries_iterator load_entry);
-use MotifUtils qw(seq_to_intern matrix_to_intern intern_to_iupac intern_to_meme motif_id motif_width);
-use MemeWebUtils qw(is_safe_name getnum valid_meme_version add_status_msg update_status loggable_date);
+use MemeWebUtils qw(get_safe_name add_status_msg update_status loggable_date);
+use MotifUtils qw(seq_to_intern matrix_to_intern intern_to_meme motif_id motif_width);
 use OpalServices;
 use OpalTypes;
 
 $CGI::POST_MAX = 1024 * 5000; # 5Mb upload limit
 
+
+# Setup logging
+my $logger = undef;
+eval {
+  require Log::Log4perl;
+  Log::Log4perl->import();
+};
+unless ($@) {
+  Log::Log4perl::init('@APPCONFIGDIR@/logging.conf');
+  $logger = Log::Log4perl->get_logger('meme.cgi.tomtom');
+  $SIG{__DIE__} = sub {
+    return if ($^S);
+    $logger->fatal(@_);
+    die @_;
+  };
+}
+$logger->trace("Starting TOMTOM CGI") if $logger;
+
 #defaults
-my $SAFE_NAME_CHARACTERS = 'a-zA-Z0-9:_\.-';
-my $SAFE_NAME = '^[a-zA-Z0-9:_\.][a-zA-Z0-9:_\.-]*$';
 my $MOTIF_DB_INDEX = '@MEME_DIR@/etc/motif_db.index';
 my $VERSION = '@S_VERSION@';
 my $PROGRAM = 'TOMTOM';
@@ -34,7 +49,7 @@ my $BIN_DIR = '@MEME_DIR@/bin';
 my $TOMTOM_OUTPUT_DIR = "../output"; # directory for results
 my $TOMTOM_SERVICE_URL = "@OPAL@/TOMTOM_@S_VERSION@";
 
-process_request();
+&process_request();
 exit(0);
 
 #
@@ -49,16 +64,16 @@ sub process_request {
   my $search = $q->param('search');
 
   if (not defined $search) {
-    display_form($q, $utils);
+    display_form($utils, $q);
   } else {
-    my $data = check_parameters($q, $utils);
+    my $data = check_parameters($utils, $q);
     if ($utils->has_errors()) {
       $utils->print_tailers();
     } else {
       if ($data->{ENQUEUE}) {
-        submit_to_opal($q, $utils, $data);
+        submit_to_opal($utils, $q, $data);
       } else {
-        run_on_wserver($q, $utils, $data);
+        run_on_wserver($utils, $q, $data);
       }
     }
   }
@@ -71,10 +86,7 @@ sub process_request {
 #
 sub display_form {
   $logger->trace("call display_form") if $logger;
-  my $q = shift;
-  die("Expected CGI object") unless ref($q) eq 'CGI';
-  my $utils = shift;
-  die("Expected MemeWebUtils object") unless ref($utils) eq 'MemeWebUtils';
+  my ($utils, $q) = @_;
   
   #there may be inline motifs
   my $inline_motifs = $q->param('inline_motifs');
@@ -100,7 +112,7 @@ sub display_form {
   my $iter = open_entries_iterator($MOTIF_DB_INDEX, 0); #load the first category
   my @dbs_param = ();
   while ($iter->load_next()) { #auto closes
-    my %row_data = (db_id => $iter->get_index(), db_name => ($iter->get_entry())[DBTARGETS_NAME]);
+    my %row_data = (db_id => $iter->get_index(), db_name => ($iter->get_entry())[CatList::DB_NAME]);
     push(@dbs_param, \%row_data);
   }
   $template->param(dbs => \@dbs_param);
@@ -150,7 +162,6 @@ sub consensus_and_matrix_motif {
     $data = intern_to_meme($intern, 0, 1, 1);
     $count = 1;
     $cols = motif_width($intern);
-    $pspm = intern_to_pspm($intern);
   } else {
     $utils->whine(@$errors);
   }
@@ -172,7 +183,7 @@ sub meme_and_inline_motifs {
     if (defined($file)) {
       $data = do { local $/;  <$file> };
       close($file);
-      $name = $q->param($param_file);
+      $name = $q->param('meme_file');
     } else {
       $utils->whine("Query motifs file not supplied.");
     }
@@ -254,20 +265,20 @@ sub make_arguments {
   $logger->trace("call make_arguments") if $logger;
   my ($data) = @_;
   my @args = ();
-  push(@args, '-ev', $data->{E_THRESH}) if (defined($data->{E_THRESH}));
-  push(@args, '-qv', $data->{Q_THRESH}) if (defined($data->{Q_THRESH}));
-  push(@args, '-dist', $data->{CMP_FN}) if (defined($data->{CMP_FN}));
-  push(@args, '-uptargets', $data->{UPTARGETS_NAME}) if (defined($data->{UPTARGETS_NAME}));
-  push(@args, '-incomplete_scores') unless($data->{COMPLETE_SCORING});
-  push(@args, $data->{QUERIES_NAME});
-  push(@args, $data->{DBTARGETS_DBS}) unless (defined($data->{UPTARGETS_NAME}));
+  push(@args, '-niced') unless ($data->{ENQUEUE});
   if ($data->{FILTER_COUNT}) {
-    foreach
     push(@args, (map {('-m', $_)} @{$data->{FILTER_NAMES}}));
     push(@args, (map {('-mi', $_)} @{$data->{FILTER_INDEXES}}));
   } elsif (not $data->{ENQUEUE}) {
     push(@args, '-mi', 1);
   }
+  push(@args, '-ev', $data->{E_THRESH}) if (defined($data->{E_THRESH}));
+  push(@args, '-qv', $data->{Q_THRESH}) if (defined($data->{Q_THRESH}));
+  push(@args, '-dist', $data->{CMP_FN}) if (defined($data->{CMP_FN}));
+  push(@args, '-incomplete_scores') unless($data->{COMPLETE_SCORING});
+  push(@args, '-uptargets', $data->{UPTARGETS_NAME}) if (defined($data->{UPTARGETS_NAME}));
+  push(@args, $data->{QUERIES_NAME});
+  push(@args, $data->{DBTARGETS_DBS}) unless (defined($data->{UPTARGETS_NAME}));
 
   $logger->info(join(' ', @args)) if $logger;
   return @args;
@@ -307,7 +318,7 @@ sub make_verification {
 # Submits the job to a queue which will probably run on a cluster.
 #
 sub submit_to_opal {
-  my ($q, $utils, $data) = @_;
+  my ($utils, $q, $data) = @_;
   
   my $verify = &make_verification($data);
 
@@ -325,7 +336,7 @@ sub submit_to_opal {
   # Uploaded target database
   push(@infilelist, InputFileType->new($data->{UPTARGETS_NAME}, $data->{UPTARGETS_DBS})) if $data->{UPTARGETS_NAME};
   # Description
-  push(@infilelsit, InputFileType->new('description', $data->{DESCRIPTION});
+  push(@infilelist, InputFileType->new('description', $data->{DESCRIPTION}));
   # Email address file
   push(@infilelist, InputFileType->new("address_file", $data->{EMAIL}));
   # Submit time file
@@ -334,13 +345,13 @@ sub submit_to_opal {
   $req->setInputFile(@infilelist);
 
   # output HTTP header
-  print $q->header('text/html');
+  print $q->header;
 
   # Submit the request to OPAL
   my $result = $service->launchJob($req);
 
   # Give user the verification form and email message
-  $utils->verify_opal_job($result, $address, $HELP_EMAIL, $verify);
+  $utils->verify_opal_job($result, $data->{EMAIL}, $HELP_EMAIL, $verify);
 }
 
 #
@@ -371,7 +382,7 @@ sub create_file {
 # Runs tomtom on the webserver.
 #
 sub run_on_wserver {
-  my ($q, $utils, $data) = @_;
+  my ($utils, $q, $data) = @_;
 
   # create a directory for the results
   my $dir_rel = tempdir('tomtom_XXXXXXXX', DIR => $TOMTOM_OUTPUT_DIR);
@@ -395,15 +406,14 @@ sub run_on_wserver {
     close(STDOUT);
     close(STDIN);
     close(STDERR);
-    # run webservice
-    my $result = 
-    invoke(
-      PROG => 'tomtom_webservice', 
-      ARGS => \(&make_arguments($data)), 
-      BIN => $BIN_DIR, 
-      ERR_FILE => 'stderr.txt',
-      OUT_FILE => 'stdout.txt'
-    );
+    my @TOMTOM_WS_ARGS = &make_arguments($data);
+    # run webservice, note can't use ExecUtils because need to close STDIN and STDERR
+    my $exe = catfile($BIN_DIR, 'tomtom_webservice');
+    open(STDOUT, '>', $out) or die('Failed to redirect stdout');
+    open(STDERR, '>', $err) or die('Failed to redirect stderr');
+    my $result = system($exe, @TOMTOM_WS_ARGS);
+    close(STDOUT);
+    close(STDERR);
     # check the result for errors
     if ($result != 0) {
       # make a copy of the index in case it had useful messages
@@ -423,5 +433,5 @@ sub run_on_wserver {
       }
       update_status('index.html', 'Tomtom', 0, $file_list, $msg_list);
     }
-  }
+ }
 }

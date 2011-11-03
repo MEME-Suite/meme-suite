@@ -233,7 +233,7 @@ update_status($page, $program, $refresh, $file_list, $msg_list, "Starting");
 
 my ($time, $status_code);
 # create the symlink
-symlink($dbdir, 'db') unless $upseqs;
+symlink($dbdir, 'db') unless $uptargets;
 # run the program
 $status_code = invoke(
   PROG => 'tomtom', 
@@ -243,7 +243,7 @@ $status_code = invoke(
   TIME => \$time,
   NICE => ($niced ? 19 : undef));
 # remove the simlink
-unlink('db') unless $upseqs;
+unlink('db') unless $uptargets;
 
 my $status_msg;
 if ($status_code != 0) {

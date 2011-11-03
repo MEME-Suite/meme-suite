@@ -41,6 +41,7 @@ unless ($@) {
   $logger = Log::Log4perl->get_logger('meme.cgi.utils');
 }
 
+my $MOTIF_DB_INDEX = '@APPCONFIGDIR@/motif_db.index';
 my $template_dir = '@WEB_DIR@/cgi-bin';
 my $service_invocation_log_dir = '@MEMELOGS@';
 my $tmpdir = '@TMP_DIR@';
@@ -1530,9 +1531,9 @@ sub param_choice {
   log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my ($q, $name, @choices) = @_;
   log_and_die("Expected CGI object") unless ref($q) eq 'CGI';
-  my $data = $utils->param_require($q, $name);
+  my $data = $self->param_require($q, $name);
   foreach (@choices) {
-    if ($data eq $_) return $_;
+    return $_ if ($data eq $_);
   }
   log_and_die("Choice parameter did not return one of the valid choices");
 }
@@ -1565,14 +1566,14 @@ sub param_num {
     my $num = getnum($data);
     if (defined($num)) {
       if (defined($min) && $num <= $min) {
-        $utils->whine("The $desc must be &gt; $min.");
+        $self->whine("The $desc must be &gt; $min.");
       } elsif (defined($max) && $num > $max) {
-        $utils->whine("The $desc must be &le; $max.");
+        $self->whine("The $desc must be &le; $max.");
       } else {
         return $num;
       }
     } else {
-      $utils->whine("The $desc must be a number.");
+      $self->whine("The $desc must be a number.");
     }
   }
   return $default;
@@ -1588,10 +1589,10 @@ sub param_dna_bg {
   my ($q, $name, $desc) = @_;
   die("Expected CGI object") unless ref($q) eq 'CGI';
   my %bg = (
-    A => $utils->param_num($q, $name . 'A', $desc . ' A', 0, undef, 0.25), 
-    C => $utils->param_num($q, $name . 'C', $desc . ' C', 0, undef, 0.25), 
-    G => $utils->param_num($q, $name . 'G', $desc . ' G', 0, undef, 0.25), 
-    T => $utils->param_num($q, $name . 'T', $desc . ' T', 0, undef, 0.25));
+    A => $self->param_num($q, $name . 'A', $desc . ' A', 0, undef, 0.25), 
+    C => $self->param_num($q, $name . 'C', $desc . ' C', 0, undef, 0.25), 
+    G => $self->param_num($q, $name . 'G', $desc . ' G', 0, undef, 0.25), 
+    T => $self->param_num($q, $name . 'T', $desc . ' T', 0, undef, 0.25));
   #normalise the background
   my $bg_sum = $bg{A} + $bg{C} + $bg{G} + $bg{T};
   $bg{A} /= $bg_sum;
@@ -1617,7 +1618,7 @@ sub param_filter {
 
   my @index_filter = ();
   my @name_filter = ();
-  foreach my $id (split(/\s/, $self->param_require($q, $param_filter)) {
+  foreach my $id (split(/\s/, $self->param_require($q, $param_filter))) {
     if ($id =~ m/^\d+$/) {
       push(@index_filter, int($id));
     } elsif (is_safe_name($id)) {
@@ -1626,7 +1627,7 @@ sub param_filter {
       $self->whine("The value \"$id\" is not an allowed name ".
         "for the $desc filter. You may use alphanumeric characters with ".
         "colons ':', underscores '_', dots '.' and dashes '-' ".
-        "(provided the dash isn't at the front)."
+        "(provided the dash isn't at the front).");
     }
   }
   my $filter_count = scalar(@index_filter) + scalar(@name_filter);
@@ -1651,14 +1652,14 @@ sub param_motif_db {
   my $self = shift;
   log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my ($q, %opts) = @_;
-  my ($db_name, $db_databases, 
-    $up_origname, $up_name, $up_data) = ('', '', '', '', '');
+  my ($db_name, $db_databases, $up_origname, $up_name, $up_data);
   my ($up_alphabet, $up_count, $up_cols) = ('UNKNOWN', 0, 0);
 
   my $param_db = (defined($opts{DB}) ? $opts{DB} : 'target_db');
   my $param_file = (defined($opts{UP}) ? $opts{UP} : 'db_file');
   my $alt = (defined($opts{ALT}) ? $opts{ALT} : 'targets.meme');
   my $name = (defined($opts{NAME}) ? $opts{NAME} : 'target motif database');
+  my $db_index = (defined($opts{DB_INDEX}) ? $opts{DB_INDEX} : $MOTIF_DB_INDEX);
 
   my $db = $self->param_require($q, $param_db);
   if ($db eq 'upload') {
@@ -1678,7 +1679,7 @@ sub param_motif_db {
   } else {
     if ($db =~ m/^(\d+)$/) {
       my $index = int($1);
-      my @entry = load_entry($MOTIFS_DB_INDEX, $index);
+      my @entry = load_entry($db_index, $index);
       $db_name = $entry[CatList::DB_NAME];
       $db_databases = $entry[CatList::DB_ROOT];
     } else {
@@ -1701,8 +1702,8 @@ sub param_email {
   my $help = (defined($opts{HELP}) ? $opts{HELP} : '@contact@');
 
   # get the email address
-  my $email = $self->require($q, $param_email);
-  my $email_confirm = $self->require($q, $param_confirm);
+  my $email = $self->param_require($q, $param_email);
+  my $email_confirm = $self->param_require($q, $param_confirm);
   if ($email ne $email_confirm) {
     $self->whine("Your email address does not match the confirmation email address.");
   } else {

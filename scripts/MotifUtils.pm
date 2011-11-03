@@ -590,7 +590,7 @@ sub intern_to_bg {
   my @residues = ($bg{dna} ? @dna_alphabet : @protein_alphabet);
 
   foreach my $residue (@residues) {
-    $output .= sprintf("%s %.5f ", $residue, $bg->{$residue});
+    $output .= sprintf("%s %.5f ", $residue, $bg{$residue});
   }
 
   return $output;
