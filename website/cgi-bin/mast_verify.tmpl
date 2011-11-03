@@ -28,14 +28,14 @@
   <td><!-- TMPL_VAR NAME=db_name --></td></tr>
   <!-- /TMPL_IF -->
   <!-- TMPL_IF NAME=strand_treatment -->
-  <tr><td class="table_label">Treatment of the reverse complement strand</td>
+  <tr><td class="table_label">Reverse complement strand</td>
   <td><!-- TMPL_VAR NAME=strand_treatment --></td></tr>
   <!-- /TMPL_IF -->
-  <tr><td class="table_label">Display Sequences with E-value &lt;</td>
-  <td><!-- TMPL_VAR ESCAPE=HTML NAME=ev --></td></tr>
+  <tr><td class="table_label">Display Sequences with E-value</td>
+  <td>&lt; <!-- TMPL_VAR ESCAPE=HTML NAME=ev --></td></tr>
   <!-- TMPL_IF NAME=mev -->
-  <tr><td class="table_label">Ignore Motifs with E-value &gt;</td>
-  <td><!-- TMPL_VAR ESCAPE=HTML NAME=mev --></td></tr>
+  <tr><td class="table_label">Ignore Motifs with E-value</td>
+  <td>&gt; <!-- TMPL_VAR ESCAPE=HTML NAME=mev --></td></tr>
   <!-- /TMPL_IF -->
   <tr><td class="table_label">Per Sequence Background</td>
   <td><!-- TMPL_IF NAME=comp -->Enabled<!-- TMPL_ELSE -->Disabled<!-- /TMPL_IF --></td></tr>
