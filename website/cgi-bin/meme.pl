@@ -288,6 +288,7 @@ sub check_parameters {
   my ($utils, $q) = @_;
   my %d = ();
   my $alpha;
+  my $name;
 
   # get the input sequences
   ($d{SEQS_DATA}, $alpha, $d{SEQS_COUNT}, $d{SEQS_MIN}, 
@@ -296,9 +297,9 @@ sub check_parameters {
     $q->param('data'), $q->param('datafile'),
     MAX => $MAXDATASET, SHUFFLE => $utils->param_bool($q, 'shuffle'));
   # get the input sequences name
-  $d{SEQS_NAME} = ($q->param('data')
-    ? 'sequences' 
-    : get_safe_file_name($q->param('datafile'), 'sequences', 2));
+  $name = 'sequences';
+  $d{SEQS_ORIG_NAME} = ($q->param('data') ? $name : fileparse($q->param('datafile')));
+  $d{SEQS_NAME} = get_safe_name($d{SEQS_ORIG_NAME}, $name, 2);
 
   # get the motif distribution mode
   $d{MODE} = $utils->param_choice($q, 'dist', 'oops', 'zoops', 'anr');

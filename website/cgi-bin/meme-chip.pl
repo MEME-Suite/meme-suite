@@ -2,12 +2,6 @@
 # Author: Timothy Bailey
 # Modified: Philip Machanick (for ChIP-seq)
 ##
-## $Id: meme.pl 4921 2010-09-06 01:56:55Z phillip_machanick $
-##
-## $Log:$
-## $Rev: 4921 $ $Date: 2010-09-06 11:56:55 +1000 (Mon, 06 Sep 2010) $ $Author: phillip_machanick $
-## new meme form-submission file, which integrates with opal
-##
 ##
 
 use strict;
@@ -16,7 +10,6 @@ use warnings;
 use lib qw(@PERLLIBDIR@);
 
 use CGI qw(:standard);
-use CGI::Carp qw(fatalsToBrowser);
 use File::Basename qw(fileparse);
 use MIME::Base64;
 use Scalar::Util qw(looks_like_number);
@@ -25,7 +18,7 @@ use SOAP::Lite;
 use Globals;
 use OpalServices;
 use OpalTypes;
-use MemeWebUtils qw(get_safe_file_name loggable_date);
+use MemeWebUtils qw(get_safe_name get_safe_file_name loggable_date);
 
 
 # Setup logging
@@ -37,59 +30,68 @@ eval {
 unless ($@) {
   Log::Log4perl::init('@APPCONFIGDIR@/logging.conf');
   $logger = Log::Log4perl->get_logger('meme.cgi.memechip');
+  $SIG{__DIE__} = sub {
+    return if ($^S);
+    $logger->fatal(@_);
+    die @_;
+  };
 }
 $logger->trace("Starting meme-chip CGI") if $logger;
 
-my $DNA_ALPHABET = "ACGTURYKMSWBDHVN"; #includes IUPAC ambiguous characters
+# setup constants
+my $PROGRAM = "MEMECHIP";
+my $BIN_DIR = "@MEME_DIR@/bin";
+my $SERVICE_URL = "@OPAL@/MEMECHIP_@S_VERSION@";
+my $HELP_EMAIL = '@contact@';
 
-# get the directories using the new installation scheme
-my $dir = "@MEME_DIR@";		# installed directory
-my $logs = "$dir/LOGS";		# directory for temp files
-my $bin = "$dir/bin";		# directory for executables 
-my $service_url = "@OPAL@/MEMECHIP_@S_VERSION@";
-my $email_contact = '@contact@';
-my $short_dna_only = 1;            # only short sequence bfiles
-my $names_file = 'fasta_db.csv';
-my $dbnames_url = "@SITE_URL@/cgi-bin/get_db_list.cgi?db_names=$names_file&short_only=$short_dna_only";
-my $db_doc_url = $dbnames_url . "&doc=1";
 
-# defaults
-my $PROGRAM = "MEME";
-my $utils = new MemeWebUtils($PROGRAM."CHIP", $bin);
+&process_request();
+exit(0);
 
-#params
-my ($action, $address, $description, $datafile_name, 
-  $data, $dist, $nmotifs, $minsites, $maxsites, $minw, $maxw,
-  $upload_bfile_name, $pal, $posonly, $run_mast, $run_ama);
-
-#my @bfile; # Currently unused, was to be fields of a select list
-# Information about the sequences derived from the fasta file
-my ($fasta_data, $alphabet, $num, $min, $max, $ave, $total);
-# Background frequency file
-my $bfile_data;
-# Constructed arguments
-my $args;
-# get the parameters for the query
-get_params();
-
-# if there is no action specified, print an input form
-if (! $action) {
-  print_form() unless $utils->has_errors();
-} else {
-  check_params();
-  submit_to_opal() unless $utils->has_errors();
-  $utils->print_tailers();
+sub process_request {
+  $logger->trace("call process_request") if $logger;
+  my $q = CGI->new;
+  my $utils = new MemeWebUtils($PROGRAM, $BIN_DIR);
+  
+  unless (defined $q->param('target_action')) { # display the form
+    &display_form($utils, $q);
+  } else { # try to submit to the webservice
+    my $data = &check_parameters($utils, $q);
+    if (!$utils->has_errors()) {
+      &submit_to_opal($utils, $q, $data);
+    } else {
+      $utils->print_tailers();
+    }
+  }
 }
 
-###############################################################################
-####		SUBROUTINES:
-###############################################################################
+#
+# display the form
+#
+sub display_form {
+  $logger->trace("call display_form") if $logger;
+  my ($utils, $q) = @_;
+
+  #open the template
+  #my $template = HTML::Template->new(filename => 'dreme.tmpl');
+
+  #fill in parameters
+  #$template->param(version => $VERSION);
+  #$template->param(help_email => $HELP_EMAIL);
+
+  if (!$utils->has_errors()) { # output the html
+    print $q->header, &make_form($utils, $q);
+  } else { # finish off the errors
+    $utils->print_tailers();
+  }
+}
 
 #
 # print the form
 #
-sub print_form {
-  $logger->trace("call print_form") if $logger;
+sub make_form {
+  $logger->trace("call make_form") if $logger;
+  my ($utils, $q) = @_;
 
   my $action = "meme-chip.cgi";
   my $logo = "../doc/images/memechip_logo.png";
@@ -119,12 +121,10 @@ href="../doc/meme-chip-tutorial.html">Tutorial</a></span>.
   my $paste_doc = "../help_sequences.html#actual-sequences";
   my $sample_file = "../examples/sample-dna-Klf1.fa";
   my $sample_alphabet = "DNA";
-  my $address_verify = undef; #TODO why isn't this set anywhere?
-  my $target = undef; #TODO investigate what this is for and why it isn't declared!!!!
-  my $req_left = $utils->make_address_field($address, $address_verify);
+  my $req_left = $utils->make_address_field();
   $req_left .= $utils->make_upload_sequences_field("datafile", "data", undef,
     $seq_doc, $alpha_doc, $format_doc, $filename_doc, $paste_doc, $sample_file,
-    $sample_alphabet, $target);
+    $sample_alphabet);
 
   #
   # required right side
@@ -140,7 +140,6 @@ href="../doc/meme-chip-tutorial.html">Tutorial</a></span>.
     "<B>Any number</B> of repetitions\n<BR>,anr"
   );
   my $req_right = $utils->make_radio_field($distr, "dist", $checked, \@values);
-  #$req_right .= "<B>Note:</B>The maximum number of occurrences of a motif is limited to $MAXSITES.";
 
   # make width fields
   $req_right .= qq {
@@ -191,11 +190,6 @@ for each motif within the limits you specify here:
 <BR>
   }; # end quote
 
-# FIXME: started to implement background model list
-  #my $opt_right = "Background model for sequences--select <B>one</B> of the following:<BR>\n";
-  #%my $opt_right .= make_supported_databases_field("bfile", $dbnames_url, $db_doc_url);
-# removed options for creating a PSP including uploading a negative set file
-
   my $opt_right .= qq {
 Enter the name of a file containing a 
 <A HREF="../meme-input.html#bfile"><B>background Markov model</B></A>:
@@ -230,245 +224,155 @@ Enter the name of a file containing a
 
   # last 1 turns on showhide
   my $showhide = 1;
-  my $optional = $utils->make_input_table("Options", $opt_left, $opt_right, undef, undef,
-					  ); # add $showhide if you want the options to toggle hidden-visible
+  my $optional = $utils->make_input_table("Options", $opt_left, $opt_right); 
+
   #
-  # print final form
+  # make final form
   #
   my $form = $utils->make_submission_form(
-    $utils->make_form_header($PROGRAM."CHIP", "Submission form"),
+    $utils->make_form_header($PROGRAM, "Submission form"),
     $utils->make_submission_form_top($action, $logo, $alt, $form_description),
     $required, 
     $optional , #. $advanced, 
-    $utils->make_submit_button("Start search", $email_contact),
+    $utils->make_submit_button("Start search", $HELP_EMAIL),
     $utils->make_submission_form_bottom(),
     $utils->make_submission_form_tailer()
   );
-  print "Content-Type: text/html\n\n$form";
+  return $form;
   
-} # print_form
-
-# 
-# get parameters from the input
-# 
-sub get_params {   
-  $logger->trace("call get_params") if $logger;
-  # retrieve the fields from the form
-  $action = param('target_action');
-  $address = param('address');
-  $description = param('description');
-  $datafile_name = param('datafile'); # uploaded sequences
-  $data = param('data'); # pasted sequences
-  $dist = param('dist');
-  $nmotifs = param('nmotifs');
-  $minsites = param('minsites');
-  $maxsites = param('maxsites');
-  $minw = param('minw');
-  $maxw = param('maxw');
-  #@bfile = (param('bfile') ? split(/,/, param('bfile')) : ()); # fields of a droplist that doesn't exist yet
-  $upload_bfile_name = param('upload_bfile'); 
-  #$evt = param('evt'); #what is evt? There is no field called evt in the actual page. I think this is some legacy thing that has hung around!
-  $pal = param('pal');
-  $posonly = param('posonly');
-  $run_mast = param('run_mast');
-  $run_ama = param('run_ama');
-} # get_params
+} # make_form
 
 #
-# Check the parameters on the form.
+# check the parameters and whine if any are bad
 #
-sub check_params {
-  $logger->trace("call check_params") if $logger;
+sub check_parameters {
+  $logger->trace("call check_parameters") if $logger;
+  my ($utils, $q) = @_;
+  my %d = ();
+  my $alpha;
 
-  # change working directory to LOGS
-  chdir($logs) || $utils->whine("Can't cd to $logs");
+  # get the input sequences
+  ($d{SEQS_DATA}, $alpha, $d{SEQS_COUNT}, $d{SEQS_MIN}, 
+    $d{SEQS_MAX}, $d{SEQS_AVG}, $d{SEQS_TOTAL}) = 
+  $utils->get_sequence_data($q->param('data'), $q->param('datafile'));
+  # get the input sequences name
+  $d{SEQS_ORIG_NAME} = ($q->param('data') ? 'sequences' : fileparse($q->param('datafile')));
+  $d{SEQS_NAME} = get_safe_name($d{SEQS_ORIG_NAME}, 'sequences', 2);
 
-  # check that valid email address was provided
-  $utils->check_address($address, $email_contact);
+  # get the motif distribution mode
+  $d{MODE} = $utils->param_choice($q, 'dist', 'oops', 'zoops', 'anr');
 
-  # check description field
-  $utils->check_description($description);
-
-  # get FASTA sequences and information about them
-  ($fasta_data, $alphabet, $num, $min, $max, $ave, $total)
-    = $utils->get_fasta_data($data, $datafile_name,
-			     $DNA_ALPHABET, "DNA");
-
-  $utils->whine("MEME cannot process sequences of length shorter than $MINMEMESEQW: fix your data and resubmit.")
-		if $min <  $MINMEMESEQW;
-  $alphabet = "dna"; # always DNA in this case
-
-  # get the background model file
-  if ($upload_bfile_name) {
-    $bfile_data = "";
-    while (<$upload_bfile_name>) {
-      s/\r\n/\n/g;                                # Windows -> UNIX eol
-      s/\r/\n/g;                                  # MacOS -> UNIX eol
-      $bfile_data .= $_;
-    }
-    if (! $bfile_data) { 
-      $utils->whine("The background file '$upload_bfile_name' is empty or non-existent."); 
-    }
+  # get the motif width bounds
+  $d{MINW} = $utils->param_int($q, 'minw', 'minimum width', $MINW, $MAXW, 6);
+  $d{MAXW} = $utils->param_int($q, 'maxw', 'maximum width', $MINW, $MAXW, 50);
+  if ($d{MINW} > $d{MAXW}) {
+    $utils->whine("The minimum width (" . $d{MINW} . ") must be less than ".
+      "or equal to the maximum width (" . $d{MAXW} . ").");
   }
 
-  #FIXME tlb; started to implement bfile menu
-  # get the chosen background model name (from menu)
-  # my $short_dna_only = 1;     #  short sequence dbs only
-  # ($db, $bfile_data, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $bfile_menu_name, $bfile_long_name, $bfile_descr) =
-  #   get_db_name($alphabet, $upload_bfile_name, $MAX_UPLOAD_SIZE, 0, $short_dna_only, @bfile);
+  # get the motif count bound
+  $d{NMOTIFS} = $utils->param_int($q, 'nmotifs', 'maximum motifs', 1, undef, 3);
 
-  # check that TCM specified if only one sequence
-  if (($num == 1) && !($dist eq "anr")) {
-    $utils->whine("
-      You must specify <I>Any number of repetitions</I> under the 
-      <I>distribution</I> option
-      since your dataset contains only one sequence.  Alternatively, you might 
-      wish to break your sequence into several sequences.
-    ");
+  # get the optional description
+  $d{DESCRIPTION} = $utils->param_require($q, 'description');
+
+  # check for optional site bounds
+  $d{MINSITES} = $utils->param_int($q, 'minsites', 'minimum sites', $MINSITES, $MAXSITES);
+  $d{MAXSITES} = $utils->param_int($q, 'maxsites', 'maximum sites', $MINSITES, $MAXSITES);
+  if (defined($d{MINSITES}) && defined($d{MAXSITES}) && $d{MINSITES} > $d{MAXSITES}) {
+    $utils->whine("The minimum sites (" . $d{MINSITES} . ") must be less than ".
+      "or equal to the maximum sites (" . $d{MAXSITES} . ").");
   }
 
-  # check that number of motifs is OK
-  if (not defined $nmotifs) {
-    $utils->whine(
-      "You must define the <i>number of motifs</i>."
-    );
-  } elsif ($nmotifs < 1 || $nmotifs > $MAXMOTIFS) {
-    $utils->whine(
-      "You must specify <I> number of motifs</I> between 1 and $MAXMOTIFS, inclusive."
-    );
+  # check for optional background Markov model
+  if ($q->param('upload_bfile')) {
+    my $file = $q->upload('upload_bfile');
+    $d{BFILE_DATA} = do {local $/; <$file>};
+    $d{BFILE_DATA} =~ s/\r\n/\n/g; # Windows -> UNIX eol
+    $d{BFILE_DATA} =~ s/\r/\n/g; # MacOS -> UNIX eol
+    $d{BFILE_NAME} = get_safe_file_name(
+      $q->param('upload_bfile'), 'uploaded_bfile', 2);
   }
 
-  # check that number of sites is OK
-  &check_nsites($minsites, $maxsites, $dist, $num);
+  # check for options
+  $d{POSONLY} = $utils->param_bool($q, 'posonly');
+  $d{PAL} = $utils->param_bool($q, 'pal');
+  $d{RUN_MAST} = $utils->param_bool($q, 'run_mast');
+  $d{RUN_AMA} = $utils->param_bool($q, 'run_ama');
 
-  # check that width is OK
-  &check_width;
+  # get the email
+  $d{EMAIL} = $utils->param_email($q);
+  
+  # set alpha
+  $d{ALPHA} = lc($alpha);
 
+  return \%d;
+}
 
-  # get a file name we should be able to safely use.
-  if ($data) {
-    $datafile_name = "pasted_sequences";
-  } else {
-    $datafile_name = get_safe_file_name($datafile_name, "sequences", 2);
-  }
-  $upload_bfile_name = get_safe_file_name($upload_bfile_name, "bfile", 2) if $upload_bfile_name;
-
-  # FIXME: replace array contents below by DB(s) from user interface
+#
+# make the arguments list
+#
+sub make_arguments {
+  $logger->trace("call make_arguments") if $logger;
+  my ($data) = @_;
   my @databases = ("JASPAR_CORE_2009.meme");
+  my @args = ();
 
-  # generate argument list
-  $logger->trace("generate argument list") if $logger;
-  $args =  "-meme-mod $dist -meme-nmotifs $nmotifs -meme-minw $minw -meme-maxw $maxw ";
-  $args .= "-meme-minsites $minsites " if $minsites;
-  $args .= "-meme-maxsites $maxsites " if $maxsites;
-  $args .= '-meme-norevcomp ' if $posonly;
-  $args .= '-meme-pal ' if $pal;
-  $args .= "-bfile $upload_bfile_name " if $upload_bfile_name;
-  $args .= '-run-mast ' if $run_mast;
-  $args .= '-run-ama ' if $run_ama;
-  $args .= $datafile_name . ' ' . join(' ', @databases);
-} # check_params
+  push(@args, '-run-mast') if ($data->{RUN_MAST});
+  push(@args, '-run-ama') if ($data->{RUN_AMA});
+  push(@args, '-bfile', $data->{BFILE_NAME}) if (defined($data->{BFILE_NAME}));
+  # meme options
+  push(@args, '-meme-mod', $data->{MODE}) if (defined($data->{MODE}));
+  push(@args, '-meme-minw', $data->{MINW}) if (defined($data->{MINW}));
+  push(@args, '-meme-maxw', $data->{MAXW}) if (defined($data->{MAXW}));
+  push(@args, '-meme-nmotifs', $data->{NMOTIFS}) if (defined($data->{NMOTIFS}));
+  push(@args, '-meme-minsites', $data->{MINSITES}) if (defined($data->{MINSITES}));
+  push(@args, '-meme-maxsites', $data->{MAXSITES}) if (defined($data->{MAXSITES}));
+  push(@args, '-meme-norevcomp') if ($data->{POSONLY});
+  push(@args, '-meme-pal') if ($data->{PAL});
+  push(@args, $data->{SEQS_NAME}, @databases);
 
-#
-# check that number of sites is OK
-#
-sub check_nsites {
-  $logger->trace("call check_nsites") if $logger;
-  my (
-    $minsites, 			# minimum nsites
-    $maxsites, 			# maximum nsites
-    $dist, 			# type of distribution
-    $num			# number of sequences
-  ) = @_;
-
-  if ($minsites && $minsites < $MINSITES) {
-    $utils->whine("You must specify a minimum number of sites >= $MINSITES");
-  }
-  if ($maxsites && $maxsites > $MAXSITES) {
-    $utils->whine("You must specify a maximum number of sites <= $MAXSITES");
-  }
-  if (($minsites && $maxsites) && $minsites > $maxsites) {
-    $utils->whine(
-     "The minimum number of sites is larger than the maximum number of sites");
-  }
-  # Make sure there aren't too many sequences in OOPS mode 
-  # Note: MAXSITES and other globals are in lib/perl/Globals.pm
-  if ($dist eq "oops" && $num > $MAXSITES) {
-    $utils->whine(
-      "Your dataset must contain no more than $MAXSITES sequences when you specify",
-      "that the motif is <I>distributed</I> one per sequence.",
-      "Please input a dataset with no more than $MAXSITES sequences or chose a",
-      "different motif distribution."
-    );
-  }
-} # check_nsites
-
-#
-# check that width is OK
-#
-sub check_width {
-  $logger->trace("call check_width") if $logger;
-
-  if ($minw < $MINW) {
-    $utils->whine("The minimum width you specified ($minw) is too small.<BR>")
-  }
-  if ($maxw > $MAXW) {
-    $utils->whine("The maximum width you specified ($maxw) is too large.<BR>")
-  }
-  if ($minw > $maxw) {
-    $utils->whine("The minimum width you specified ($minw) is larger than the
-	maximum width you specified ($maxw).<BR>")
-  }
-} # check_width
-
+  $logger->info(join(' ', @args)) if $logger;
+  return @args;
+}
 
 #
 # make the verification message in HTML
 #
 sub make_verification {
   $logger->trace("call make_verification") if $logger;
+  my ($data) = @_;
 
-  my $content = "<HR><UL>\n";
+  my %motif_occur = (zoops => 'Zero or one per sequence', 
+    oops => 'One per sequence', anr => 'Any number of repetitions');
 
-  $content .= "<LI> Description:<B> $description </B>\n" if $description;
-  $content .= "<LI> Sequence file:<B> $datafile_name </B>\n";
+  #open the template
+  my $template = HTML::Template->new(filename => 'memechip_verify.tmpl');
 
-  $content .= "<LI> Distribution of motif occurrences: <B>";
-  if ($dist eq "oops") {
-    $content .= "One per sequence</B>\n";
-  } elsif ($dist eq "zoops") {
-    $content .= "Zero or one per sequence</B>\n";
-  } else {
-    $content .= "Any number of repetitions</B>\n";
-  }
+  #fill in parameters
+  $template->param(description => $data->{DESCRIPTION});
+  $template->param(motif_occur => $motif_occur{$data->{MODE}});
+  $template->param(nmotifs => $data->{NMOTIFS});
+  $template->param(minsites => $data->{MINSITES});
+  $template->param(maxsites => $data->{MAXSITES});
+  $template->param(minw => $data->{MINW});
+  $template->param(maxw => $data->{MAXW});
+  $template->param(posonly => $data->{POSONLY});
+  $template->param(pal => $data->{PAL});
+  $template->param(bfile_name => $data->{BFILE_NAME});
 
-  $content .= "<LI> Number of different motifs:<B> $nmotifs </B>\n" if $nmotifs;
-  $content .= "<LI> Minimum number of sites:<B> $minsites </B>\n" if $minsites;
-  $content .= "<LI> Maximum number of sites:<B> $maxsites </B>\n" if $maxsites;
-  $content .= "<LI> Minimum motif width:<B> $minw </B>\n" if $minw;
-  $content .= "<LI> Maximum motif width:<B> $maxw </B>\n" if $maxw;
-  $content .= "<LI> Searching: <B>given strand only</B>\n" if $posonly;
-  $content .= "<LI> Looking for: <B>palindromes only</B>\n" if $pal;
-  #$content .= "<LI> Background model file: <B>$bfile_menu_name</B>\n" if $bfile_menu_name; #TODO not implemented
-  $content .= "<LI> Background model file: <B>$upload_bfile_name</B>\n" if $upload_bfile_name;
+  $template->param(run_mast => $data->{RUN_MAST});
+  $template->param(run_ama => $data->{RUN_AMA});
 
-  $content .= "
-    <LI> Statistics on your dataset:
-      <TABLE BORDER>
-	<TR> <TD> type of sequence <TH ALIGN=RIGHT> $alphabet
-	<TR> <TD> number of sequences <TH ALIGN=RIGHT> $num
-	<TR> <TD> shortest sequence (bases) <TH ALIGN=RIGHT> $min
-	<TR> <TD> longest sequence (bases) <TH ALIGN=RIGHT> $max
-	<TR> <TD> average sequence length (bases) <TH ALIGN=RIGHT> $ave
-	<TR> <TD> total dataset size (bases) <TH ALIGN=RIGHT> $total";
-  $content .= "
-      </TABLE>
-    </UL>
-  ";
+  $template->param(seqs_name => $data->{SEQS_NAME});
+  $template->param(seqs_count => $data->{SEQS_COUNT});
+  $template->param(seqs_min => $data->{SEQS_MIN});
+  $template->param(seqs_max => $data->{SEQS_MAX});
+  $template->param(seqs_avg => $data->{SEQS_AVG});
+  $template->param(seqs_total => $data->{SEQS_TOTAL});
 
-  return($content);
-
-} # make_verification
+  return $template->output;
+}
 
 #
 # Submit job to webservice via OPAL
@@ -476,51 +380,42 @@ sub make_verification {
 sub submit_to_opal
 {
   $logger->trace("call submit_to_opal") if $logger;
-  my $service = OpalServices->new(service_url => $service_url);
+  my ($utils, $q, $data) = @_;
 
-  #
+  # make the verification form and email message
+  my $verify = &make_verification($data);
+
+  my $service = OpalServices->new(service_url => $SERVICE_URL);
+
   # start OPAL requst
-  #
   my $req = JobInputType->new();
-  $req->setArgs($args);
+  $req->setArgs(join(' ', &make_arguments($data)));
 
-  #
   # create list of OPAL file objects
-  #
   my @infilelist = ();
-  # 1) Sequence file
-  my $inputfile = InputFileType->new($datafile_name, $fasta_data);
-  push(@infilelist, $inputfile);
-  # 2) Background file
+  # Sequence file
+  push(@infilelist, InputFileType->new($data->{SEQS_NAME}, $data->{SEQS_DATA}));
+  # Background file
   if ($upload_bfile_name) {
-    $inputfile = InputFileType->new($upload_bfile_name, $bfile_data);
-    push(@infilelist, $inputfile);
+    push(@infilelist, InputFileType->new($data->{BFILE_NAME}, $data->{BFILE_DATA}));
   }
-  # 3) Description file
-  if ($description) {
-    $inputfile = InputFileType->new("description", $description);
-    push(@infilelist, $inputfile);
+  # Description file
+  if ($data->{DESCRIPTION} =~ m/\S/) {
+    push(@infilelist, InputFileType->new("description", $data->{DESCRIPTION}));
   }
-  # 4) Email address file (for logging purposes only)
-  $inputfile = InputFileType->new("address_file", $address);
-  push(@infilelist, $inputfile);
-  # 5) Submit time file (for logging purposes only)
-  $inputfile = InputFileType->new("submit_time_file", loggable_date());
-  push(@infilelist, $inputfile);
+  # Email address file (for logging purposes only)
+  push(@infilelist, InputFileType->new("address_file", $data->{EMAIL}));
+  # Submit time file (for logging purposes only)
+  push(@infilelist, InputFileType->new("submit_time_file", loggable_date()));
 
   # Add file objects to request
   $req->setInputFile(@infilelist);
 
   # Submit the request to OPAL
-  $logger->trace("About to call launchJob") if $logger;
   my $result = $service->launchJob($req);
-  $logger->debug("launchJob result: ", $result) if $logger;
 
   # Give user the verification form and email message
-  my $verify = make_verification();
-
-  print "Content-Type: text/html\n\n";
-  $logger->trace("About to call verify_opal_job") if $logger;
-  $utils->verify_opal_job($result, $address, $email_contact, $verify);
+  print $q->header;
+  $utils->verify_opal_job($result, $data->{EMAIL}, $HELP_EMAIL, $verify);
 
 } # submit_to_opal
