@@ -103,6 +103,10 @@ $title
 sub make_form {
   my ($utils, $q) = @_;
 
+  my $inline_name = $q->param('inline_name');
+  my $inline_motifs = $q->param('inline_motifs');
+  my $address = $q->param('address');
+
   my $action = "mcast.cgi";
   my $logo = "../doc/images/mcast-logo.png";
   my $alt = "$PROGRAM logo";
@@ -117,7 +121,7 @@ sub make_form {
   my $motif_example = "../examples/sample-dna-motif.meme-io";
   my $example_type = "DNA minimal motif format file";
   my $inline_descr = "MEME motifs from sequences in file <TT>'".(defined $inline_name ? $inline_name : "")."'</TT>.";
-  my $req_left = $utils->make_address_field($address, $address_verify);
+  my $req_left = $utils->make_address_field($address, $address);
   $req_left .= "<BR>\n";
   # the alphabet could be extracted from inline_motifs, but this is closest to 
   # what was happening when it was not declared at all.
@@ -140,7 +144,7 @@ sub make_form {
 
   # optional left: description
   my $descr = "motifs";
-  my $opt_left = $utils->make_description_field($descr, $description);
+  my $opt_left = $utils->make_description_field($descr, '');
 
 
   # optional right side:
@@ -340,6 +344,8 @@ sub make_arguments {
   $args .= ' -p_thresh ' . $data->{P_THRESH} if (defined($data->{P_THRESH}));
   $args .= ' -max_gap ' . $data->{MAX_GAP} if (defined($data->{MAX_GAP}));
   $args .= ' -e_thresh ' . $data->{E_THRESH} if (defined($data->{E_THRESH}));
+  $args .= ' ' . $data->{MOTIFS_NAME};
+  $args .= ' ' . $data->{DBSEQS_DB} unless (defined($data->{UPSEQS_NAME}));
 
   $logger->info($args) if $logger;
   return $args;
@@ -355,6 +361,11 @@ sub make_verification {
   #open the template
   my $template = HTML::Template->new(filename => 'mcast_verify.tmpl');
   $template->param(description => $data->{DESCRIPTION});
+  
+  $template->param(bgweight => $data->{BGWEIGHT});
+  $template->param(p_thresh => $data->{P_THRESH});
+  $template->param(max_gap => $data->{MAX_GAP});
+  $template->param(e_thresh => $data->{E_THRESH});  
 
   $template->param(motifs_name => $data->{MOTIFS_NAME});
   $template->param(motifs_orig_name => $data->{MOTIFS_ORIG_NAME});
@@ -382,48 +393,45 @@ sub make_verification {
 #
 sub submit_to_opal
 {
-  my $mcast = OpalServices->new(service_url => $SERVICE_URL);
+  my ($utils, $q, $data) = @_;
 
-  #
-  # create the command
-  #
-  my $args = "motifs $db $options";
+  my $verify = &make_verification($data);
+  my $mcast = OpalServices->new(service_url => $SERVICE_URL);
 
   #
   # start OPAL request
   #
   my $req = JobInputType->new();
-  $req->setArgs($args);
+  $req->setArgs(&make_arguments($data));
   #
   # create list of OPAL file objects
   #
   my @infilelist = ();
-  # 1) Motif File
-  my $inputfile = InputFileType->new("motifs", $motif_data);
-  push(@infilelist, $inputfile);
-  # 2) Uploaded sequence file
-  if ($db_alphabet ne "local") {
-    $inputfile = InputFileType->new($db, $uploaded_data);
-    push(@infilelist, $inputfile);
+  # Motif File
+  push(@infilelist, InputFileType->new($data->{MOTIFS_NAME}, $data->{MOTIFS_DATA}));
+  # Uploaded sequence file
+  if (defined($data->{UPSEQS_NAME})) {
+    push(@infilelist, InputFileType->new($data->{UPSEQS_NAME}, $data->{UPSEQS_DATA}));
+  }
+  # Description
+  if ($data->{DESCRIPTION}) {
+    push(@infilelist, InputFileType->new("description", $data->{DESCRIPTION})); 
   }
   # Email address file (for logging purposes only)
-  $inputfile = InputFileType->new("address_file", $address);
-  push(@infilelist, $inputfile);
+  push(@infilelist, InputFileType->new("address_file", $data->{EMAIL}));
   # Submit time file (for logging purposes only)
-  $inputfile = InputFileType->new("submit_time_file", `date -u '+%d/%m/%y %H:%M:%S'`);
-  push(@infilelist, $inputfile);
+  push(@infilelist, InputFileType->new("submit_time_file", loggable_date()));
 
   # Add file objects to request
   $req->setInputFile(@infilelist);
 
   # output HTTP header
-  print "Content-type: text/html\n\n";
+  print $q->header;
 
   # Submit the request to OPAL
   my $result = $mcast->launchJob($req);
 
   # Give user the verification form and email message
-  my $verify = make_verification();
-  $utils->verify_opal_job($result, $address, $HELP_EMAIL, $verify);
+  $utils->verify_opal_job($result, $data->{EMAIL}, $HELP_EMAIL, $verify);
 
 } # submit_to_opal

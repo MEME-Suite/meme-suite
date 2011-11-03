@@ -64,6 +64,7 @@ WEBSITE_TEMPLATES = \
   glam2scan_verify.tmpl \
   gomo_verify.tmpl \
   mast_verify.tmpl \
+  mcast_verify.tmpl \
   meme_verify.tmpl \
   motif_input.tmpl \
   spamo.tmpl \
