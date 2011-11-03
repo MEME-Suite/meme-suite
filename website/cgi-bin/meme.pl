@@ -23,7 +23,7 @@ use SOAP::Lite;
 use Globals;
 use OpalServices;
 use OpalTypes;
-use MemeWebUtils;
+use MemeWebUtils qw(loggable_date);
 
 # Setup logging
 my $logger = undef;
@@ -51,7 +51,7 @@ sub process_request {
   my $q = CGI->new;
   my $utils = new MemeWebUtils($PROGRAM, $BIN_DIR);
   
-  unless (defined $q->param('search')) { # display the form
+  unless (defined $q->param('target_action')) { # display the form
     &display_form($utils, $q);
   } else { # try to submit to the webservice
     my $data = &check_parameters($utils, $q);
@@ -89,7 +89,7 @@ sub display_form {
 # print the form
 #
 sub make_form {
-  $logger->trace("sub make_form") if $logger;
+  $logger->trace("call make_form") if $logger;
   my ($utils, $q) = @_;
 
   my $action = "meme.cgi";
@@ -295,6 +295,7 @@ sub require_field {
 # Get a boolean parameter, undefined counts as false
 #
 sub bool_field {
+  $logger->trace("call bool_field") if $logger;
   my ($q, $name) = @_;
   my $data = $q->param($name);
   return 0 if (not defined $data);
@@ -305,6 +306,7 @@ sub bool_field {
 # Get a integer parameter. Must be defined.
 #
 sub int_field {
+  $logger->trace("call int_field") if $logger;
   my ($utils, $q, $name, $default, $failmsg) = @_;
   my $value = &require_field($q, $name);
   if ($value =~ m/^\s*(\d+)\s*$/) {
@@ -319,18 +321,19 @@ sub int_field {
 # check the parameters and whine if any are bad
 #
 sub check_parameters {
-  $logger->trace("sub check_parameters") if $logger;
+  $logger->trace("call check_parameters") if $logger;
   my ($utils, $q) = @_;
   my %d = ();
+  my $alpha;
 
   # get the input sequences
-  ($d{SEQS_DATA}, $d{ALPHA}, $d{SEQS_COUNT}, $d{SEQS_MIN}, 
+  ($d{SEQS_DATA}, $alpha, $d{SEQS_COUNT}, $d{SEQS_MIN}, 
     $d{SEQS_MAX}, $d{SEQS_AVG}, $d{SEQS_TOTAL}) = 
   $utils->get_sequence_data(
-    $q->param('data'), $q->upload('datafile'), 
+    $q->param('data'), $q->param('datafile'),
     MAX => $MAXDATASET, SHUFFLE => &bool_field($q, 'shuffle'));
   # get the input sequences name
-  $d{SEQS_FILE} = ($q->param('data')
+  $d{SEQS_NAME} = ($q->param('data')
     ? 'sequences' 
     : get_safe_file_name($q->param('datafile'), 'sequences', 2));
 
@@ -368,8 +371,7 @@ sub check_parameters {
   $d{DESCRIPTION} = &require_field($q, 'description');
 
   # check for optional site bounds
-  $d{MINSITES} = &int_field($utils, $q, 'minsites', undef,
-    "The minimum sites field must only contain a positive whole number.");
+  $d{MINSITES} = &int_field($utils, $q, 'minsites', undef);
   if (defined($d{MINSITES})) {
     if ($d{MINSITES} < $MINSITES) {
       $utils->whine("The minimum sites (" . $d{MINSITES} . ") you specified was ".
@@ -379,8 +381,7 @@ sub check_parameters {
         "too large. It must be smaller than or equal to $MAXSITES.");
     }
   }
-  $d{MAXSITES} = &int_field($utils, $q, 'maxsites', undef,
-    "The maximum sites field must only contain a positive whole number.");
+  $d{MAXSITES} = &int_field($utils, $q, 'maxsites', undef);
   if (defined($d{MAXSITES})) {
     if ($d{MAXSITES} < $MINSITES) {
       $utils->whine("The maximum sites (" . $d{MAXSITES} . ") you specified was ".
@@ -402,8 +403,8 @@ sub check_parameters {
     # get the negative sequences
     ($d{NEGS_DATA}, undef, $d{NEGS_COUNT}, $d{NEGS_MIN}, 
       $d{NEGS_MAX}, $d{NEGS_AVG}, $d{NEGS_TOTAL}) = 
-    $utils->get_sequence_data(undef, $q->upload('upload_negfile'), 
-      ALPHA => $d{ALPHA}, MAX => $MAXDATASET*4, NAME => "negative dataset");
+    $utils->get_sequence_data(undef, $q->param('upload_negfile'), 
+      ALPHA => $alpha, MAX => $MAXDATASET*4, NAME => "negative dataset");
     # get the negative sequences name
     $d{NEGS_NAME} = get_safe_file_name(
       $q->param('upload_negfile'), 'negative_sequences', 2);
@@ -430,6 +431,11 @@ sub check_parameters {
     $utils->check_address($email, $HELP_EMAIL);
   }
   $d{EMAIL} = $email;
+  
+  # set alpha
+  $d{ALPHA} = 'dna' if $alpha eq 'DNA';
+  $d{ALPHA} = 'prot' if $alpha eq 'PROTEIN';
+
   return \%d;
 }
 
@@ -437,7 +443,7 @@ sub check_parameters {
 # make the arguments list
 #
 sub make_arguments {
-  $logger->trace("sub make_form") if $logger;
+  $logger->trace("call make_arguments") if $logger;
   my ($data) = @_;
   my $args = "";
   $args .= ' -alpha ' . $data->{ALPHA};
@@ -464,14 +470,16 @@ sub make_arguments {
     $args .= ' -pal';
   }
 
-  $args .= $data->{SEQS_NAME};
+  $args .= ' ' . $data->{SEQS_NAME};
+  $logger->info("args: " . $args) if $logger;
+  return $args;
 }
 
 #
 # make the verification message in HTML
 #
 sub make_verification {
-  $logger->trace("sub make_verification") if $logger;
+  $logger->trace("call make_verification") if $logger;
   my ($data) = @_;
 
   my $motif_occur;
@@ -481,6 +489,12 @@ sub make_verification {
     $motif_occur = 'One per sequence';
   } else { #tcm
     $motif_occur = 'Any number of repetitions';
+  }
+  my $alphabet;
+  if ($data->{ALPHA} eq 'dna') {
+    $alphabet = 'dna';
+  } else { #prot
+    $alphabet = 'protein';
   }
 
   #open the template
@@ -494,25 +508,25 @@ sub make_verification {
   $template->param(maxsites => $data->{MAXSITES});
   $template->param(minw => $data->{MINW});
   $template->param(maxw => $data->{MAXW});
-  $template->param(alpha => $data->{ALPHA});
+  $template->param(alpha => $alphabet);
   $template->param(posonly => $data->{POSONLY});
   $template->param(pal => $data->{PAL});
   $template->param(shuffle => $data->{SHUFFLE});
   $template->param(bfile_name => $data->{BFILE_NAME});
 
-  $template->param(seqs_file => $data->{SEQS_NAME});
-  $template->param(seqs_count => $data->{SEQS_NUM});
+  $template->param(seqs_name => $data->{SEQS_NAME});
+  $template->param(seqs_count => $data->{SEQS_COUNT});
   $template->param(seqs_min => $data->{SEQS_MIN});
   $template->param(seqs_max => $data->{SEQS_MAX});
-  $template->param(seqs_avg => $data->{SEQS_AVE});
+  $template->param(seqs_avg => $data->{SEQS_AVG});
   $template->param(seqs_total => $data->{SEQS_TOTAL});
 
   if ($data->{NEGS_NAME}) {
-    $template->param(negs_file => $data->{NEGS_NAME});
-    $template->param(negs_count => $data->{NEGS_NUM});
+    $template->param(negs_name => $data->{NEGS_NAME});
+    $template->param(negs_count => $data->{NEGS_COUNT});
     $template->param(negs_min => $data->{NEGS_MIN});
     $template->param(negs_max => $data->{NEGS_MAX});
-    $template->param(negs_avg => $data->{NEGS_AVE});
+    $template->param(negs_avg => $data->{NEGS_AVG});
     $template->param(negs_total => $data->{NEGS_TOTAL});
   }
   return $template->output;
@@ -522,8 +536,11 @@ sub make_verification {
 # Submit job to webservice via OPAL
 #
 sub submit_to_opal {
-  $logger->trace("sub submit_to_opal") if $logger;
+  $logger->trace("call submit_to_opal") if $logger;
   my ($utils, $q, $data) = @_;
+
+  # make the verification form and email message
+  my $verify = &make_verification($data);
 
   my $service = OpalServices->new(service_url => $MEME_SERVICE_URL);
 
@@ -570,11 +587,8 @@ sub submit_to_opal {
   print $q->header;
 
   # Submit the request to OPAL
+  $logger->trace("Launching MEME Job") if $logger;
   my $result = $service->launchJob($req);
 
-  # Give user the verification form and email message
-  my $verify = &make_verification();
-
   $utils->verify_opal_job($result, $data->{EMAIL}, $HELP_EMAIL, $verify);
-
 }

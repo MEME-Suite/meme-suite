@@ -12,8 +12,7 @@ GLAM2SCAN_BINARY = $(sysconfdir)/glam2scan.sh
 GOMO_BINARY = $(sysconfdir)/gomo.sh
 MAST_BINARY = $(sysconfdir)/mast.sh
 MCAST_BINARY = $(sysconfdir)/mcast.sh
-MEME_BINARY_DIR = $(prefix)/bin
-MEME_BINARY = $(sysconfdir)/meme-mast.sh
+MEME_BINARY = $(bindir)/meme-mast_webservice
 MEMECHIP_SERVICE = $(bindir)/meme-chip_webservice
 SPAMO_SERVICE = $(bindir)/spamo_webservice
 TOMTOM_SERVICE = $(bindir)/tomtom_webservice
@@ -57,7 +56,6 @@ SHELLFILES_IN = \
   gomo.sh.in \
   mast.sh.in \
   mcast.sh.in \
-  meme-mast.sh.in \
   timer.sh
 
 ETCFILES = \
@@ -127,7 +125,7 @@ if WEBSERVICE
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=SPAMO_${VERSION} -DappConfig=${sysconfdir}/spamo_config.xml
 endif
 
-etc_SCRIPTS = fimo.sh glam2.sh glam2scan.sh gomo.sh mast.sh mcast.sh meme-mast.sh timer.sh
+etc_SCRIPTS = fimo.sh glam2.sh glam2scan.sh gomo.sh mast.sh mcast.sh timer.sh
 
 etc_DATA = \
   $(DATABASE_FILES) \
@@ -212,9 +210,6 @@ meme_config.xml: meme_config.xml.in
 meme-chip_config.xml: meme-chip_config.xml.in
 	$(SED) $(SED_MEMECHIP_OPAL) $? > $@
 
-meme-mast.sh: meme-mast.sh.in
-	$(SED) $(SEDBIN) $? > $@
-
 spamo_config.xml: spamo_config.xml.in
 	$(SED) $(SED_SPAMO_OPAL) $? > $@
 
@@ -265,7 +260,7 @@ CLEANFILES = constants.xsl delay_draw.js.xsl dreme-to-html.css.xsl \
              glam2_config.xml glam2scan.sh glam2scan_config.xml gomo.sh \
              gomo_config.xml gomo_db.index mast.sh mast_config.xml mcast.sh \
              mcast_config.xml meme.css.xsl meme_config.xml meme-chip_config.xml \
-             meme-mast.sh motif_logo.js.xsl spamo-to-html.css.xsl \
+             motif_logo.js.xsl spamo-to-html.css.xsl \
              spamo-to-html.js.xsl spamo_graph.js.xsl $(DATABASE_INDEXES)
 
 EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) \

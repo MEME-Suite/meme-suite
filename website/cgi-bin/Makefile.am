@@ -59,6 +59,7 @@ WEBSITE_TEMPLATES = \
   dreme.tmpl \
   dreme_verify.tmpl \
   db_list_view.tmpl \
+  meme_verify.tmpl \
   motif_input.tmpl \
   spamo.tmpl \
   spamo_verify.tmpl \
