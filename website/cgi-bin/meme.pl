@@ -79,7 +79,7 @@ sub display_form {
   #$template->param(help_email => $HELP_EMAIL);
 
   if (!$utils->has_errors()) { # output the html
-    print $q->header, &make_form;
+    print $q->header, &make_form($utils, $q);
   } else { # finish off the errors
     $utils->print_tailers();
   }
@@ -90,6 +90,7 @@ sub display_form {
 #
 sub make_form {
   $logger->trace("sub make_form") if $logger;
+  my ($utils, $q) = @_;
 
   my $action = "meme.cgi";
   my $logo = "../images/meme.png";
@@ -162,7 +163,7 @@ to find
 
   # optional left: description, nsites, shuffle fields 
   my $descr = "sequences";
-  my $opt_left = $utils->make_description_field($descr, $description);
+  my $opt_left = $utils->make_description_field($descr, "");
 
   # make nsites fields
   $opt_left .= qq {
@@ -345,17 +346,17 @@ sub check_parameters {
   $d{MINW} = &int_field($utils, $q, 'minw', 6, 
     "The minimum width field must only contain a postive whole number.");
   if ($d{MINW} < $MINW) {
-    $utils->whine("The minimum width (" . $d{MINW} . ") you specifed was "
+    $utils->whine("The minimum width (" . $d{MINW} . ") you specifed was ".
       "too small. It must be greater than or equal to $MINW.");
   }
   $d{MAXW} = &int_field($utils, $q, 'maxw', 50, 
     "The maximum width field must only contain a postive whole number.");
   if ($d{MAXW} > $MAXW) {
-    $utils->whine("The maximum width (" . $d{MAXW} . ") you specified was "
+    $utils->whine("The maximum width (" . $d{MAXW} . ") you specified was ".
       "too large. It must be smaller than or equal to $MAXW.");
   }
   if ($d{MINW} > $d{MAXW}) {
-    $utils->whine("The minimum width (" . $d{MINW} . ") must be less than "
+    $utils->whine("The minimum width (" . $d{MINW} . ") must be less than ".
       "or equal to the maximum width (" . $d{MAXW} . ").");
   }
 
@@ -371,10 +372,10 @@ sub check_parameters {
     "The minimum sites field must only contain a positive whole number.");
   if (defined($d{MINSITES})) {
     if ($d{MINSITES} < $MINSITES) {
-      $utils->whine("The minimum sites (" . $d{MINSITES} . ") you specified was "
+      $utils->whine("The minimum sites (" . $d{MINSITES} . ") you specified was ".
         "too small. It must be greater than or equal to $MINSITES.");
     } elsif ($d{MINSITES} > $MAXSITES) {
-      $utils->whine("The minimum sites (" . $d{MINSITES} . ") you specified was "
+      $utils->whine("The minimum sites (" . $d{MINSITES} . ") you specified was ".
         "too large. It must be smaller than or equal to $MAXSITES.");
     }
   }
@@ -382,22 +383,22 @@ sub check_parameters {
     "The maximum sites field must only contain a positive whole number.");
   if (defined($d{MAXSITES})) {
     if ($d{MAXSITES} < $MINSITES) {
-      $utils->whine("The maximum sites (" . $d{MAXSITES} . ") you specified was "
+      $utils->whine("The maximum sites (" . $d{MAXSITES} . ") you specified was ".
         "too small. It must be greater than or equal to $MINSITES.");
     } elsif ($d{MAXSITES} > $MAXSITES) {
-      $utils->whine("The maximum sites (" . $d{MAXSITES} . ") you specified was "
+      $utils->whine("The maximum sites (" . $d{MAXSITES} . ") you specified was ".
         "too large. It must be smaller than or equal to $MAXSITES.");
     }
   }
   if (defined($d{MINSITES}) && defined($d{MAXSITES}) && $d{MINSITES} > $d{MAXSITES}) {
-    $utils->whine("The minimum sites (" . $d{MINSITES} . ") must be less than "
+    $utils->whine("The minimum sites (" . $d{MINSITES} . ") must be less than ".
       "or equal to the maximum sites (" . $d{MAXSITES} . ").");
   }
 
   # check for optional negative sequences
   if ($q->param('upload_negfile')) {
     $utils->whine("Any number of repetitions not allowed ".
-              "for discriminative motif discovery") if($dist eq "tcm");
+              "for discriminative motif discovery") if($d{MODE} eq "tcm");
     # get the negative sequences
     ($d{NEGS_DATA}, undef, $d{NEGS_COUNT}, $d{NEGS_MIN}, 
       $d{NEGS_MAX}, $d{NEGS_AVG}, $d{NEGS_TOTAL}) = 
@@ -429,7 +430,7 @@ sub check_parameters {
     $utils->check_address($email, $HELP_EMAIL);
   }
   $d{EMAIL} = $email;
-  return \%data;
+  return \%d;
 }
 
 #
