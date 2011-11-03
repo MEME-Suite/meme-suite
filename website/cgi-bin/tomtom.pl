@@ -111,8 +111,12 @@ sub display_form {
   #create the parameter for the database selection
   my $iter = open_entries_iterator($MOTIF_DB_INDEX, 0); #load the first category
   my @dbs_param = ();
+  my $first = 1; #TRUE
   while ($iter->load_next()) { #auto closes
-    my %row_data = (db_id => $iter->get_index(), db_name => ($iter->get_entry())[CatList::DB_NAME]);
+    my %row_data = (db_id => $iter->get_index(), 
+      db_name => ($iter->get_entry())[CatList::DB_NAME],
+      db_selected => $first);
+    $first = 0; #FALSE
     push(@dbs_param, \%row_data);
   }
   $template->param(dbs => \@dbs_param);

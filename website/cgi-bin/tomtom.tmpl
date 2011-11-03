@@ -299,7 +299,7 @@
                 <select name="target_db" id="target_db" onchange="show_db_upload()">
                   <option value="upload" style="font-style:italic;">Upload Your Own Database</option>
                   <!-- TMPL_LOOP NAME=dbs -->
-                  <option value="<!-- TMPL_VAR ESCAPE=HTML NAME=db_id -->" <!-- TMPL_IF NAME=checked -->checked<!-- /TMPL_IF -->><!-- TMPL_VAR NAME=db_name --></option>
+                  <option value="<!-- TMPL_VAR ESCAPE=HTML NAME=db_id -->" <!-- TMPL_IF NAME=db_selected -->checked<!-- /TMPL_IF -->><!-- TMPL_VAR NAME=db_name --></option>
                   <!-- /TMPL_LOOP -->
                 </select> <a href="javascript:show_toggle('pop_target_db')"><img src="../images/help.png"/></a><br>
                 <div class="pop_content" style="display:none" id="pop_target_db">
