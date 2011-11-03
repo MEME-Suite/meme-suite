@@ -5,9 +5,10 @@ meme-mast_webservice - Run meme and mast in a restricted mode and create an inde
 
 =head1 SYNOPSIS
 
-meme-mast_webservice [options] <sequences> [dna|prot]
+meme-mast_webservice [options] <sequences>
 
-  Options:
+  Options: 
+    -alpha [dna|prot]         The alphabet of the sequences. Default: dna
     -mod [oops|zoops|anr]     The expected number of motif repeats per sequence.
                               Default: zoops
     -nmotifs <count>          The number of motif to find. Default: 3
@@ -19,7 +20,6 @@ meme-mast_webservice [options] <sequences> [dna|prot]
     -neg <file>               A negative sequences set, for generating PSPs.
     -norevcomp                Restrict sites to only given strand.
     -pal                      Only find palindromes.
-    -shuffle                  Shuffle the sequences before analysis.
     -help                     Show this brief help message.
 
 =cut
@@ -62,8 +62,8 @@ my $refresh = 10;
 
 # required parameters
 my $sequences;
-my $alphabet;
 # option defaults
+my $alphabet = 'dna';
 my $mode = "zoops";
 my $nmotifs = 3;
 my $minw = 6;
@@ -74,7 +74,6 @@ my $bfile = undef;
 my $negfile = undef;
 my $norevcomp = 0; #FALSE
 my $pal = 0; #FALSE
-my $shuffle = 0; #FALSE
 my $help = 0; # FALSE
 
 add_status_msg('Parsing arguments', $msg_list);
@@ -86,6 +85,7 @@ $err_tmp = tempfile('GetOptions_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1); # mak
 open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
 # parse options
 $opts_ok = GetOptions(
+  'alpha=s' => \$alphabet,
   'mod=s' => \$mode,
   'nmotifs=i' => \$nmotifs,
   'minw=i' => \$minw,
@@ -94,12 +94,11 @@ $opts_ok = GetOptions(
   'maxsites=i' => \$maxsites,
   'bfile=s' => \$bfile,
   'neg=s' => \$negfile,
-  'alpha=s' => \$alphabet,
   'norevcomp' => \$norevcomp,
   'pal' => \$pal,
   'help|?' => \$help
 );
-($sequences, $alphabet) = @ARGV;
+($sequences) = @ARGV;
 # display help
 pod2usage(1) if $help;
 # reset stderr and get the error message if any
@@ -117,10 +116,8 @@ unless (defined($sequences)) {
 } elsif (not -e $sequences) {
   push(@arg_errors, "Sequences file \"$sequences\" does not exist");
 }
-unless (defined($alphabet) && ($alphabet eq 'dna' || $alphabet eq 'prot')) {
-  push(@arg_errors, "No alphabet provided");
-} elsif ($alphabet ne 'dna' && $alphabet ne 'prot') {
-  push(@arg_errors, "Alphabet must be dna or prot");
+unless ($alphabet eq 'dna' || $alphabet eq 'prot') {
+  push(@arg_errors, "Value \"$alphabet\" invalid for option alpha (dna or prot expected)");
 }
 unless ($mode eq "zoops" or $mode eq "oops" or $mode eq "anr") {
   push(@arg_errors, "Value \"$mode\" invalid for option mod (zoops, oops or anr expected)");
