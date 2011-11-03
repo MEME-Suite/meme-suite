@@ -8,7 +8,7 @@ meme-mast_webservice - Run meme and mast in a restricted mode and create an inde
 meme-mast_webservice [options] <sequences>
 
   Options: 
-    -alpha [dna|prot]         The alphabet of the sequences. Default: dna
+    -alpha [dna|protein]      The alphabet of the sequences. Default: dna
     -mod [oops|zoops|anr]     The expected number of motif repeats per sequence.
                               Default: zoops
     -nmotifs <count>          The number of motif to find. Default: 3
@@ -116,8 +116,8 @@ unless (defined($sequences)) {
 } elsif (not -e $sequences) {
   push(@arg_errors, "Sequences file \"$sequences\" does not exist");
 }
-unless ($alphabet eq 'dna' || $alphabet eq 'prot') {
-  push(@arg_errors, "Value \"$alphabet\" invalid for option alpha (dna or prot expected)");
+unless ($alphabet eq 'dna' || $alphabet eq 'protein') {
+  push(@arg_errors, "Value \"$alphabet\" invalid for option alpha (dna or protein expected)");
 }
 unless ($mode eq "zoops" or $mode eq "oops" or $mode eq "anr") {
   push(@arg_errors, "Value \"$mode\" invalid for option mod (zoops, oops or anr expected)");
@@ -210,7 +210,7 @@ if (defined($negfile)) {
 }
 
 # Run MEME
-my @meme_args = ($sequences, "-$alphabet", '-oc', '.', '-time', $MAXTIME '-maxsize', $MAXDATASET, 
+my @meme_args = ($sequences, "-$alphabet", '-oc', '.', '-nostatus', '-time', $MAXTIME, '-maxsize', $MAXDATASET, 
   '-mod', $mode, '-nmotifs', $nmotifs, '-minw', $minw, '-maxw', $maxw);
 push(@meme_args, '-minsites', $minsites) if (defined($minsites));
 push(@meme_args, '-maxsites', $maxsites) if (defined($maxsites));
@@ -232,7 +232,7 @@ my @mast_args = ('meme.xml', $sequences, '-oc', '.', '-nostatus');
 push(@mast_args, '-bfile', $bfile) if (defined($bfile));
 run_prog(
   PROG => 'mast', 
-  ARGS => \@meme_args,
+  ARGS => \@mast_args,
   BIN => '@BINDIR@', 
   ALL_FILE => $messages
 );
@@ -248,10 +248,10 @@ exit(0);
 sub run_prog {
   my (%options) = @_;
 
-  my $program = $options{PROG};
+  my $prog = $options{PROG};
   my @args = @{$options{ARGS}};
 
-  add_status_msg('Starting ' . stringify_args($progam, @args), $msg_list);
+  add_status_msg('Starting '.$prog.'<br><code>' . stringify_args($prog, @args) . '</code>', $msg_list);
 
   update_status($page, $program, $refresh, $file_list, $msg_list, "Starting");
 
@@ -261,18 +261,18 @@ sub run_prog {
   my $status_msg;
   if ($status_code != 0) {
     if ($status_code == -1) {
-      $status_msg = $program . " failed to run";
+      $status_msg = $prog . " failed to run";
     } elsif ($status_code & 127) {
-      $status_msg = $program . " process died with signal " . 
+      $status_msg = $prog . " process died with signal " . 
           ($status_code & 127) . ", " . 
           (($status_code & 128) ? 'with' : 'without') . " coredump";
     } else {
-      $status_msg = $program . " exited with error code " . ($status_code >> 8);
+      $status_msg = $prog . " exited with error code " . ($status_code >> 8);
     }
     print STDERR $status_msg;
     push(@{$file_list}, {file => $messages, desc => 'Error Messages'});
   } else {
-    $status_msg = $program . ' ran successfully in ' . 
+    $status_msg = $prog . ' ran successfully in ' . 
         (int($time * 100 + 0.5) / 100) . ' seconds';
   }
   add_status_msg($status_msg, $msg_list);

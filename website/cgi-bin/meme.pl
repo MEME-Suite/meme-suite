@@ -129,7 +129,7 @@ for each pattern it discovers.
   my @values = (
     "<B>One per sequence</B>\n<BR>,oops", 
     "<B>Zero or one</B> per sequence\n<BR>,zoops",
-    "<B>Any number</B> of repetitions\n<BR>,tcm"
+    "<B>Any number</B> of repetitions\n<BR>,anr"
   );
   my $req_right = $utils->make_radio_field($distr, "dist", $checked, \@values);
   #$req_right .= "<B>Note:</B>The maximum number of occurrences of a motif is limited to $MAXSITES.";
@@ -339,7 +339,7 @@ sub check_parameters {
 
   # get the motif distribution mode
   $d{MODE} = &require_field($q, 'dist');
-  if ($d{MODE} ne 'oops' && $d{MODE} ne 'zoops' && $d{MODE} ne 'tcm') {
+  if ($d{MODE} ne 'oops' && $d{MODE} ne 'zoops' && $d{MODE} ne 'anr') {
     my $msg = "Illegal option '" . $d{MODE} . "' for parameter dist.";
     $logger->error($msg) if $logger;
     die($msg . "\n");
@@ -399,7 +399,7 @@ sub check_parameters {
   # check for optional negative sequences
   if ($q->param('upload_negfile')) {
     $utils->whine("Any number of repetitions not allowed ".
-              "for discriminative motif discovery") if($d{MODE} eq "tcm");
+              "for discriminative motif discovery") if($d{MODE} eq "anr");
     # get the negative sequences
     ($d{NEGS_DATA}, undef, $d{NEGS_COUNT}, $d{NEGS_MIN}, 
       $d{NEGS_MAX}, $d{NEGS_AVG}, $d{NEGS_TOTAL}) = 
@@ -433,8 +433,7 @@ sub check_parameters {
   $d{EMAIL} = $email;
   
   # set alpha
-  $d{ALPHA} = 'dna' if $alpha eq 'DNA';
-  $d{ALPHA} = 'prot' if $alpha eq 'PROTEIN';
+  $d{ALPHA} = lc($alpha);
 
   return \%d;
 }
@@ -487,14 +486,8 @@ sub make_verification {
     $motif_occur = 'Zero or one per sequence';
   } elsif ($data->{MODE} eq 'oops') {
     $motif_occur = 'One per sequence';
-  } else { #tcm
+  } else { #anr
     $motif_occur = 'Any number of repetitions';
-  }
-  my $alphabet;
-  if ($data->{ALPHA} eq 'dna') {
-    $alphabet = 'dna';
-  } else { #prot
-    $alphabet = 'protein';
   }
 
   #open the template
@@ -508,7 +501,7 @@ sub make_verification {
   $template->param(maxsites => $data->{MAXSITES});
   $template->param(minw => $data->{MINW});
   $template->param(maxw => $data->{MAXW});
-  $template->param(alpha => $alphabet);
+  $template->param(alpha => $data->{ALPHA});
   $template->param(posonly => $data->{POSONLY});
   $template->param(pal => $data->{PAL});
   $template->param(shuffle => $data->{SHUFFLE});
