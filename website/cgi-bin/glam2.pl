@@ -50,6 +50,17 @@ my $MAXREPS = 100;
 my $MINITER = 1;
 my $MAXITER = 1000000;
 my $MINPSEU = 0;
+my $DEFAULT_MIN_SEQS = $MINSEQS;
+my $DEFAULT_MIN_COLS = $MINCOLS;
+my $DEFAULT_MAX_COLS = 50;
+my $DEFAULT_INI_COLS = 20;
+my $DEFAULT_NREPS = 10;
+my $DEFAULT_NITER = 2000;
+my $DEFAULT_DEL_PSEUDO = 0.1;
+my $DEFAULT_NO_DEL_PSEUDO = 2;
+my $DEFAULT_INS_PSEUDO = 0.02;
+my $DEFAULT_NO_INS_PSEUDO = 1;
+
 
 &process_request();
 exit(0);
@@ -109,6 +120,12 @@ Use this form to submit DNA or protein sequences to $PROGRAM.
 $PROGRAM will analyze your sequences for <B>gapped</B> motifs.
   }; # end quote
 
+  my $data = $q->param('data');
+  my $address = $q->param('address');
+  my $description = $q->param('description');
+  my $alphabet = undef;
+  (undef, $alphabet) = $utils->get_sequence_data($data, '') if ($data);
+
   #
   # print the sequence input fields unless sequences already input
   #
@@ -139,7 +156,7 @@ $PROGRAM will analyze your sequences for <B>gapped</B> motifs.
   # required right side: email, embed
   #
 
-  my $req_right = $utils->make_address_field($address, $address_verify);
+  my $req_right = $utils->make_address_field($address, $address);
   $req_right .= "<BR>\n";
   my $embed_text = qq {
 <B>Embed</B> the input sequences in the HTML results so 
@@ -164,40 +181,40 @@ substantially if your sequence data is large!
   $opt_left .= qq {
 <BR>
 <BR>
-<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-z" VALUE="$min_seqs">
+<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-z" VALUE="$DEFAULT_MIN_SEQS">
 <B>Minimum</B> number of <B>sequences</B> in the alignment (>=$MINSEQS) 
 <BR>
 <BR>
-<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-a" VALUE="$min_cols">
+<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-a" VALUE="$DEFAULT_MIN_COLS">
 <A HREF="../help_width.html#aligned_cols"><B>Minimum</B></A> number of aligned <B>columns</B> (>=$MINCOLS) 
 <BR>
-<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-b" VALUE="$max_cols">
+<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-b" VALUE="$DEFAULT_MAX_COLS">
 <A HREF="../help_width.html#aligned_cols"><B>Maximum</B></A> number of aligned <B>columns</B> (<=$MAXCOLS) 
 <BR>
-<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-w" VALUE="$ini_cols">
+<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-w" VALUE="$DEFAULT_INI_COLS">
 <A HREF="../help_width.html#aligned_cols"><B>Initial</B></A> number of aligned <B>columns</B> 
 <BR>
 <BR>
-<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-r" VALUE="$nreps">
+<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-r" VALUE="$DEFAULT_NREPS">
 <B>Number</B> of alignment <B>replicates</B> (<=$MAXREPS) 
 <BR>
-<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-n" VALUE="$niter" $niter_attr>
+<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-n" VALUE="$DEFAULT_NITER">
 <B>Maximum</B> number of <B>iterations</B> without improvement (<=$MAXITER)
 <BR>
   }; # end quote
 
   # optional right fields: pseudocounts, shuffle, dna-only
   my $opt_right = qq {
-<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-D" VALUE="$del_pseu">
+<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-D" VALUE="$DEFAULT_DEL_PSEUDO">
 <B>Deletion</B> pseudocount (>$MINPSEU)
 <BR>
-<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-E" VALUE="$no_del_pseu">
+<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-E" VALUE="$DEFAULT_NO_DEL_PSEUDO">
 <B>No-deletion</B> pseudocount (>$MINPSEU)
 <BR>
-<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-I" VALUE="$ins_pseu">
+<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-I" VALUE="$DEFAULT_INS_PSEUDO">
 <B>Insertion</B> pseudocount (>$MINPSEU)
 <BR>
-<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-J" VALUE="$no_ins_pseu">
+<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-J" VALUE="$DEFAULT_NO_INS_PSEUDO">
 <B>No-insertion</B> pseudocount (>$MINPSEU)
 <BR>
 <BR>
@@ -207,7 +224,7 @@ substantially if your sequence data is large!
   $opt_right .= $utils->make_checkbox("shuffle", 1, $shuffle_text, 0);
 
   # DNA-ONLY options
-  if (!defined $alphabet || $alphabet eq "n") {
+  if (!defined $alphabet || $alphabet eq 'DNA') {
     my $strands_text = "<B>Examine both strands</B> - forward and reverse complement";
     my $strands_options = $utils->make_checkbox("-2", 1, $strands_text, 1);
     $opt_right .= $utils->make_dna_only($strands_options);
@@ -310,16 +327,17 @@ sub check_parameters {
   $logger->trace("call check_parameters") if $logger;
   my ($utils, $q) = @_;
   my %d = ();
+  $d{SHUFFLE} = &bool_field($q, 'shuffle');
   # get the input sequences
-  ($d{SEQS_DATA}, $alpha, $d{SEQS_COUNT}, $d{SEQS_MIN}, 
+  ($d{SEQS_DATA}, $d{SEQS_ALPHA}, $d{SEQS_COUNT}, $d{SEQS_MIN}, 
     $d{SEQS_MAX}, $d{SEQS_AVG}, $d{SEQS_TOTAL}) = 
   $utils->get_sequence_data(
     $q->param('data'), $q->param('datafile'),
-    MAX => $MAXDATASET, SHUFFLE => &bool_field($q, 'shuffle'));
+    MAX => $MAXDATASET, SHUFFLE => $d{SHUFFLE});
   # get the input sequences name
   $d{SEQS_ORIG_NAME} = fileparse(
     $q->param('data') ? 'sequences' : $q->param('datafile'));
-  $d{SEQS_NAME} = get_safe_name($d{SEQS_ORIG_NAME}, 'sequences', 2));
+  $d{SEQS_NAME} = get_safe_name($d{SEQS_ORIG_NAME}, 'sequences', 2);
   # get settings
   $d{MIN_SEQS} = &bounded_int_field($utils, $q, '-z', 
     'minimum number of sequences', 2);
@@ -345,8 +363,22 @@ sub check_parameters {
   $d{INS_PSEUDO} = &pos_float_field($utils, $q, '-I', 'insertion pseudocount');
   $d{NO_INS_PSEUDO} = &pos_float_field($utils, $q, '-J', 'no-insertion pseudocount');
   $d{REV_COMP} = &bool_field($q, '-2'); 
-  $d{SHUFFLE} = &bool_field($q, 'shuffle');
   $d{EMBED} = &bool_field($q, 'embed_seqs');
+
+  # get the description
+  $d{DESCRIPTION} = &require_field($q, 'description');
+
+  # get the email
+  my $email = &require_field($q, 'address');
+  my $email_confirm = &require_field($q, 'address_verify');
+  if ($email ne $email_confirm) {
+    $utils->whine("Your email address does not match the confirmation email address.");
+  } else {
+    $logger->trace("call check_address") if $logger;
+    $utils->check_address($email, $HELP_EMAIL);
+  }
+  $d{EMAIL} = $email;
+
   return \%d;
 }
 
@@ -356,7 +388,7 @@ sub check_parameters {
 sub make_arguments {
   $logger->trace("call make_arguments") if $logger;
   my ($data) = @_;
-  my $args = ""
+  my $args = "";
   $args .= ' -alpha ' . $data->{SEQS_ALPHA};
   $args .= ' -min_seqs ' . $data->{MIN_SEQS} if (defined($data->{MIN_SEQS}));
   $args .= ' -min_cols ' . $data->{MIN_COLS} if (defined($data->{MIN_COLS}));
@@ -370,6 +402,7 @@ sub make_arguments {
   $args .= ' -no_ins_pseudo ' . $data->{NO_INS_PSEUDO} if (defined($data->{NO_INS_PSEUDO}));
   $args .= ' -rev_comp' if ($data->{REV_COMP} && $data->{SEQS_ALPHA} eq 'DNA');
   $args .= ' -embed' if ($data->{EMBED});
+  $args .= ' ' . $data->{SEQS_NAME};
   $logger->info($args) if $logger;
   return $args;
 }

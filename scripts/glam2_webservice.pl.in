@@ -97,7 +97,7 @@ $opts_ok = GetOptions(
   'max_cols=i' => \$max_cols,
   'initial_cols=i' => \$initial_cols,
   'runs=i' => \$runs,
-  'runs_no_impr=i' => \$runs_no_impr,
+  'run_no_impr=i' => \$run_no_impr,
   'del_pseudo=f' => \$del_pseudo,
   'no_del_pseudo=f' => \$no_del_pseudo,
   'ins_pseudo=f' => \$ins_pseudo,
@@ -167,11 +167,11 @@ if (defined($runs)) {
     push(@arg_errors, "Value \"$runs\" invalid for option runs (must be <= 100)");
   }
 }
-if (defined($runs_no_impr)) {
-  if ($runs_no_impr < 1) {
-    push(@arg_errors, "Value \"$runs_no_impr\" invalid for option runs_no_impr (must be >= 1)");
-  } elsif ($runs_no_impr > 1000000) {
-    push(@arg_errors, "Value \"$runs_no_impr\" invalid for option runs_no_impr (must be <= 1000000)");
+if (defined($run_no_impr)) {
+  if ($run_no_impr < 1) {
+    push(@arg_errors, "Value \"$run_no_impr\" invalid for option runs_no_impr (must be >= 1)");
+  } elsif ($run_no_impr > 1000000) {
+    push(@arg_errors, "Value \"$run_no_impr\" invalid for option runs_no_impr (must be <= 1000000)");
   }
 }
 if (defined($del_pseudo)) {
