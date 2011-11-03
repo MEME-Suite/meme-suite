@@ -146,7 +146,7 @@ href="../doc/meme-chip-tutorial.html">Tutorial</a></span>.
 <BR>
 <!-- width fields -->
 <BR>
-$PROGRAM will find the optimum <A HREF="../help_width.html#motif_width"><B>width</B></A> 
+MEME will find the optimum <A HREF="../help_width.html#motif_width"><B>width</B></A> 
 of each motif within the limits you specify here: 
 <BR>
 <INPUT CLASS="maininput" TYPE="TEXT" SIZE=3 NAME="minw" VALUE=6>
@@ -170,14 +170,14 @@ to find
 
   # optional left: description, nsites, shuffle fields 
   my $descr = "DNA sequences";
-  my $opt_left = $utils->make_description_field($descr, $description);
+  my $opt_left = $utils->make_description_field($descr);
 
   # make nsites fields
   $opt_left .= qq {
 <BR>
 <!-- nsites fields -->
 <BR>
-$PROGRAM will find the optimum 
+MEME will find the optimum 
 <A HREF="../meme-input.html#nsites"><B>number of sites</B></A>
 for each motif within the limits you specify here: 
 <BR>
@@ -347,7 +347,7 @@ sub make_verification {
     oops => 'One per sequence', anr => 'Any number of repetitions');
 
   #open the template
-  my $template = HTML::Template->new(filename => 'memechip_verify.tmpl');
+  my $template = HTML::Template->new(filename => 'meme-chip_verify.tmpl');
 
   #fill in parameters
   $template->param(description => $data->{DESCRIPTION});
@@ -396,7 +396,7 @@ sub submit_to_opal
   # Sequence file
   push(@infilelist, InputFileType->new($data->{SEQS_NAME}, $data->{SEQS_DATA}));
   # Background file
-  if ($upload_bfile_name) {
+  if ($data->{BFILE_NAME}) {
     push(@infilelist, InputFileType->new($data->{BFILE_NAME}, $data->{BFILE_DATA}));
   }
   # Description file
