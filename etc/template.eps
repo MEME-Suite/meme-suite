@@ -356,6 +356,8 @@ def
 
     /xmulfactor 1 def 
     /ymulfactor 1 def
+    /limmulfactor 0.01 def
+    /drawable true def
 
   
     % if ysize is negative, make everything upside down!
@@ -397,6 +399,15 @@ def
         {pop pop}
         ifelse
       grestore
+      % if the multiplication factors get too small we need to avoid a crash
+      xmulfactor limmulfactor lt {
+        /xmulfactor 1 def
+        /drawable false def
+      } if
+      ymulfactor limmulfactor lt {
+        /ymulfactor 1 def
+        /drawable false def
+      } if
     } repeat
 
     % Adjust horizontal position if the symbol is an I
@@ -410,23 +421,24 @@ def
 
 
     % ---- Finally, draw the character
-  
-    newpath
-    xmulfactor ymulfactor scale
+    drawable { 
+      newpath
+      xmulfactor ymulfactor scale
 
-    % Move lower left corner of character to start point
-    tc CharBox pop pop % llx lly : Lower left corner
-    exch neg exch neg
-    moveto
+      % Move lower left corner of character to start point
+      tc CharBox pop pop % llx lly : Lower left corner
+      exch neg exch neg
+      moveto
 
-    outline {  % outline characters:
-      outlinewidth setlinewidth
-      tc true charpath
-      gsave 1 setgray fill grestore
-      clip stroke
-    } { % regular characters
-      tc show
-    } ifelse
+      outline {  % outline characters:
+        outlinewidth setlinewidth
+        tc true charpath
+        gsave 1 setgray fill grestore
+        clip stroke
+      } { % regular characters
+        tc show
+      } ifelse
+    } if
 
   grestore
 } bind def
