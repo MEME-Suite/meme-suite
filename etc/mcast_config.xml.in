@@ -21,31 +21,35 @@
           <tag>-upseqs</tag>
           <paramType>FILE</paramType>
           <ioType>INPUT</ioType>
-          <textDesc>Uploaded sequences</textDesc>
+          <textDesc>Uploaded Sequence Database</textDesc>
         </param>
         <param>
           <id>bgweight</id>
           <tag>-bgweight</tag>
           <paramType>FLOAT</paramType>
-          <textDesc>Background weight</textDesc>
+          <default>4</default>
+          <textDesc>Pseudocount weight</textDesc>
         </param>
         <param>
           <id>p_thresh</id>
           <tag>-p_thresh</tag>
           <paramType>FLOAT</paramType>
+          <default>0.0005</default>
           <textDesc>Motif hit p-value threshold</textDesc>
         </param>
         <param>
           <id>max_gap</id>
           <tag>-max_gap</tag>
           <paramType>INT</paramType>
-          <textDesc>Maximum Gap</textDesc>
+          <default>50</default>
+          <textDesc>Maximum distance between adjacent hits</textDesc>
         </param>
         <param>
           <id>e_thresh</id>
           <tag>-e_thresh</tag>
           <paramType>FLOAT</paramType>
-          <textDesc>Print E-value threshold</textDesc>
+          <default>10</default>
+          <textDesc>Print matches with E-value less than</textDesc>
         </param>
       </taggedParams>
       <untaggedParams>
@@ -60,19 +64,24 @@
           <id>database</id>
           <paramType>STRING</paramType>
           <required>true</required>
-          <textDesc>Database Name</textDesc>
+          <textDesc>Filename of Sequence Database</textDesc>
         </param>
       </untaggedParams>
       <groups>
         <group>
-          <name>motifs_file</name>
+          <name>g1</name>
           <elements>motifs </elements>
           <textDesc>Motifs</textDesc>
         </group>
         <group>
-          <name>sequence_db</name>
+          <name>g2</name>
           <elements>database upseqs</elements>
           <textDesc>Sequence Database</textDesc>
+        </group>
+        <group>
+          <name>g3</name>
+          <elements>p_thresh max_gap e_thresh bgweight</elements>
+          <textDesc>Other Options</textDesc>
         </group>
       </groups>
     </types>

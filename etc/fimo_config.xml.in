@@ -18,7 +18,7 @@
           <id>norc</id>
           <tag>-norc</tag>
           <default>false</default>
-          <textDesc>Scan given strand only</textDesc>
+          <textDesc>Scan given strand only (DNA)</textDesc>
         </flag>
       </flags>
       <taggedParams>
@@ -47,10 +47,26 @@
         <param>
           <id>database</id>
           <paramType>STRING</paramType>
-          <required>true</required>
-          <textDesc>Sequence Database name</textDesc>
+          <textDesc>Filename of Sequence Database</textDesc>
         </param>
       </untaggedParams>
+      <groups>
+        <group>
+          <name>g1</name>
+          <elements>motifs</elements>
+          <textDesc>Motifs</textDesc>
+        </group>
+        <group>
+          <name>g2</name>
+          <elements>database upseqs norc</elements>
+          <textDesc>Sequence Database</textDesc>
+        </group>
+        <group>
+          <name>g3</name>
+          <elements>pvthresh</elements>
+          <textDesc>Output Options</textDesc>
+        </group>
+      </groups>
     </types>
   </metadata>
   <binaryLocation>@FIMO_SERVICE@</binaryLocation>

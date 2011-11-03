@@ -19,7 +19,7 @@
           <id>revcomp</id>
           <tag>-revcomp</tag>
           <default>true</default>
-          <textDesc>Examine both strands</textDesc>
+          <textDesc>Examine both strands (dna)</textDesc>
         </flag>
       </flags>
       <taggedParams>
@@ -43,7 +43,7 @@
           <id>glam2_alignment</id>
           <paramType>FILE</paramType>
           <ioType>INPUT</ioType>
-          <textDesc>GLAM2 motif</textDesc>
+          <textDesc>Upload GLAM2 motif</textDesc>
         </param>
         <param>
           <id>sequences</id>
@@ -51,6 +51,23 @@
           <textDesc>Sequence database name</textDesc>
         </param>
       </untaggedParams>
+      <groups>
+        <group>
+          <name>g1</name>
+          <elements>glam2_alignment alpha</elements>
+          <textDesc>GLAM2 Motif</textDesc>
+        </group>
+        <group>
+          <name>g2</name>
+          <elements>sequences revcomp</elements>
+          <textDesc>Sequences</textDesc>
+        </group>
+        <group>
+          <name>g3</name>
+          <elements>aligns</elements>
+          <textDesc>Alignments</textDesc>
+        </group>
+      </groups>
     </types>
   </metadata>
   <binaryLocation>@GLAM2SCAN_SERVICE@</binaryLocation>

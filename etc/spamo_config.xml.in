@@ -69,7 +69,7 @@
         </group>
         <group>
           <name>optional_params</name>
-          <elements>uploaded_secondary_motifs margin</elements>
+          <elements>uploaded_secondary_motifs margin dumpseqs</elements>
           <textDesc>Optional Parameters</textDesc>
         </group>
       </groups>

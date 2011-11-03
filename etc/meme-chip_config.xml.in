@@ -38,7 +38,7 @@
           <textDesc>Run AMA</textDesc>
         </flag>
         <flag>
-          <id>meme-norevcom</id>
+          <id>meme-norevcomp</id>
           <tag>-meme-norevcomp</tag>
           <default>false</default>
           <textDesc>Runs MEME on given strand only</textDesc>
@@ -67,28 +67,32 @@
           <value>oops</value>
           <value>zoops</value>
           <value>anr</value>
-          <required>false</required>
+          <default>zoops</default>
+          <required>true</required>
           <textDesc>MEME Site Selection Mode</textDesc>
         </param>
         <param>
           <id>meme-minw</id>
           <tag>-meme-minw</tag>
           <paramType>INT</paramType>
-          <required>false</required>
+          <default>6</default>
+          <required>true</required>
           <textDesc>MEME minimum motif width</textDesc>
         </param>
         <param>
           <id>meme-maxw</id>
           <tag>-meme-maxw</tag>
           <paramType>INT</paramType>
-          <required>false</required>
+          <default>30</default>
+          <required>true</required>
           <textDesc>MEME maximum motif width</textDesc>
         </param>
         <param>
           <id>meme-nmotifs</id>
           <tag>-meme-nmotifs</tag>
           <paramType>INT</paramType>
-          <required>false</required>
+          <default>3</default>
+          <required>true</required>
           <textDesc>MEME number of motifs</textDesc>
         </param>
         <param>
@@ -121,6 +125,43 @@
           <textDesc>Motif Databases Pattern</textDesc>
         </param>
       </untaggedParams>
+      <groups>
+        <group>
+          <name>sequence_file</name>
+          <elements>sequences meme-norevcomp</elements>
+          <textDesc>Sequences</textDesc>
+        </group>
+        <group>
+          <name>motif_width</name>
+          <elements>meme-minw meme-maxw</elements>
+          <textDesc>MEME Motif Width</textDesc>
+        </group>
+        <group>
+          <name>motif_sites</name>
+          <elements>meme-mod meme-minsites meme-maxsites</elements>
+          <textDesc>MEME Motif Sites</textDesc>
+        </group>
+        <group>
+          <name>motif_options</name>
+          <elements>meme-nmotifs meme-pal</elements>
+          <textDesc>MEME Motif Options</textDesc>
+        </group>
+        <group>
+          <name>optional_files</name>
+          <elements>bfile</elements>
+          <textDesc>Optional Files</textDesc>
+        </group>
+        <group>
+          <name>motif_dbs</name>
+          <elements>dbs</elements>
+          <textDesc>Motif Database</textDesc>
+        </group>
+        <group>
+          <name>programs</name>
+          <elements>run-mast run-ama</elements>
+          <textDesc>Optional Programs</textDesc>
+        </group>
+      </groups>
     </types>
   </metadata>
   <binaryLocation>@MEMECHIP_SERVICE@</binaryLocation>

@@ -34,7 +34,7 @@
           <id>embed</id>
           <tag>-embed</tag>
           <default>true</default>
-          <textDesc>Embed the sequences</textDesc>
+          <textDesc>Embed the sequences in the HTML output</textDesc>
         </flag>
       </flags>
       <taggedParams>
@@ -117,6 +117,28 @@
           <textDesc>Input sequences</textDesc>
         </param>
       </untaggedParams>
+      <groups>
+        <group>
+          <name>g1</name>
+          <elements>sequences alpha rev_comp embed</elements>
+          <textDesc>Sequences</textDesc>
+        </group>
+        <group>
+          <name>g2</name>
+          <elements>min_seqs min_cols max_cols initial_cols</elements>
+          <textDesc>Alignment Constraints</textDesc>
+        </group>
+        <group>
+          <name>g4</name>
+          <elements>del_pseudo no_del_pseudo ins_pseudo no_ins_pseudo</elements>
+          <textDesc>Alignment Pseudocounts</textDesc>
+        </group>
+        <group>
+          <name>g3</name>
+          <elements>runs run_no_impr</elements>
+          <textDesc>Alignment Attempts</textDesc>
+        </group>
+      </groups>
     </types>
   </metadata>
   <binaryLocation>@GLAM2_SERVICE@</binaryLocation>
