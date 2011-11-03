@@ -414,6 +414,8 @@ sub check_parameters {
   if ($q->param('upload_bfile')) {
     my $file = $q->upload('upload_bfile');
     $d{BFILE_DATA} = do {local $/; <$file>};
+    $d{BFILE_DATA} =~ s/\r\n/\n/g; # Windows -> UNIX eol
+    $d{BFILE_DATA} =~ s/\r/\n/g; # MacOS -> UNIX eol
     $d{BFILE_NAME} = get_safe_file_name(
       $q->param('upload_bfile'), 'uploaded_bfile', 2);
   }
