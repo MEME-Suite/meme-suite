@@ -79,6 +79,6 @@ our $MAXW = 300;              # change doc in  meme.in if you change this
 our $DEFAULTMAXW = 30;        # default for web form motif size
 our $CMAX = 100;              # window size for trimming sequences
 our $MINSITES = 2;            # change doc in  meme.in if you change this
-our $MAXSITES = 300;          # change doc in  meme.in if you change this
+our $MAXSITES = 600;          # change doc in  meme.in if you change this
 our $MINPSPW = 3;             # change doc in  meme.in if you change this
 our $MAXPSPW = 20;            # change doc in  meme.in if you change this
