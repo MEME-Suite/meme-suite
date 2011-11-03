@@ -164,7 +164,7 @@ eval {
     'meme-minsites=i'   => \$meme_minsites,
     'meme-maxsites=i'   => \$meme_maxsites,
     'meme-time=i'       => \$meme_time,
-    'meme-p=i'          => \$meme_p,
+    'meme-p=s'          => \$meme_p,
     'meme-norevcomp'    => \$meme_norevcomp,
     'meme-pal'          => \$meme_palindromes,
   );
@@ -227,7 +227,7 @@ eval {
   # validate meme-time
   die("Option meme-time must be at least 1. Got $meme_time.") if (defined($meme_time) && $meme_time < 1);
   # validate meme-p
-  die("Option meme-p must be at least 1. Got $meme_p.") if (defined($meme_p) && $meme_p < 1);
+  die("Option meme-p must begin with a positive number. Got $meme_p.") if (defined($meme_p) && $meme_p !~ m/^\s*[1-9]\d*(?:\s.*)?$/);
   # validate Tomtom (and AME) databases
   foreach my $db (@dbs) {
     die("Missing Tomtom database \"".$db."\"") unless (-e $db);
@@ -536,7 +536,7 @@ sub main {
   ##################################################################
   my $dreme_prog = "dreme";
   my $dreme_outdir = "dreme_out";
-  my @dreme_args = ('-v', $appverbosity, '-oc', $dreme_outdir, '-p', $seqs_centered, '-n', $seqs_shuffled, '-png');
+  my @dreme_args = ('-v', $appverbosity, '-oc', catdir($outdir, $dreme_outdir), '-p', $seqs_centered, '-n', $seqs_shuffled, '-png');
   my $dreme_outputs = ["dreme.html", "dreme.txt", "dreme.xml"];
   my $dreme_comment = 'Motifs discovered in the trimmed (central '.$ccut.'bp) input sequences.';
   my $dreme_motifs = catfile($outdir, $dreme_outdir, 'dreme.txt');
