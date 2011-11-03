@@ -24,31 +24,31 @@
           <id>dna</id>
           <tag>-dna</tag>
           <default>false</default>
-          <textDesc>Translate Sequences to Protein</textDesc>
+          <textDesc>Translate to protein (for scanning DNA sequences with protein motifs)</textDesc>
         </flag>
         <flag>
           <id>seqp</id>
           <tag>-seqp</tag>
           <default>false</default>
-          <textDesc>Scale motif display threshold</textDesc>
+          <textDesc>Scale motif display threshold by sequence length</textDesc>
         </flag>
         <flag>
           <id>comp</id>
           <tag>-comp</tag>
           <default>false</default>
-          <textDesc>Individual background</textDesc>
+          <textDesc>Calculate per-sequence background frequencies</textDesc>
         </flag>
         <flag>
           <id>sep</id>
           <tag>-sep</tag>
           <default>false</default>
-          <textDesc>Treat RC as Separate</textDesc>
+          <textDesc>Scan the reverse complement strand as if it was a separate sequence</textDesc>
         </flag>
         <flag>
           <id>norc</id>
           <tag>-norc</tag>
           <default>false</default>
-          <textDesc>Ignore RC</textDesc>
+          <textDesc>Do not scan the reverse complement strand</textDesc>
         </flag>
       </flags>
       <taggedParams>
@@ -57,25 +57,27 @@
           <id>ev</id>
           <tag>-ev</tag>
           <paramType>FLOAT</paramType>
-          <textDesc>E-value threshold</textDesc>
+          <default>10</default>
+          <textDesc>Sequence E-value threshold</textDesc>
         </param>
         <param>
           <id>mev</id>
           <tag>-mev</tag>
           <paramType>FLOAT</paramType>
-          <textDesc>Filter Motifs by E-value threshold</textDesc>
+          <textDesc>Filter by E-value</textDesc>
         </param>
         <param>
           <id>upload_db</id>
           <tag>-upload_db</tag>
           <paramType>FILE</paramType>
-          <textDesc>Upload sequence database</textDesc>
+          <ioType>INPUT</ioType>
+          <textDesc>Upload Sequence Database</textDesc>
         </param>
         <param>
           <id>df</id>
           <tag>-df</tag>
           <paramType>STRING</paramType>
-          <textDesc>Name to show for sequence database</textDesc>
+          <textDesc>Display Name</textDesc>
         </param>
       </taggedParams>
       <untaggedParams>
@@ -89,11 +91,33 @@
         <param>
           <id>seq_db_name</id>
           <paramType>STRING</paramType>
-          <ioType>STRING</ioType>
           <required>false</required>
-          <textDesc>Name of Sequence Database</textDesc>
+          <textDesc>Filename of Sequence Database</textDesc>
         </param>
       </untaggedParams>
+      <groups>
+        <group>
+          <name>motifs_in</name>
+          <elements>motifs mev</elements>
+          <textDesc>Motifs</textDesc>
+        </group>
+        <group>
+          <name>sequences_in</name>
+          <elements>seq_db_name upload_db df dna comp</elements>
+          <textDesc>Sequences</textDesc>
+        </group>
+        <group>
+          <name>strand_options</name>
+          <elements>sep norc</elements>
+          <exclusive>true</exclusive>
+          <textDesc>Sequence Strand Options (exclusive)</textDesc>
+        </group>
+        <group>
+          <name>scan_options</name>
+          <elements>ev seqp</elements>
+          <textDesc>Output Options</textDesc>
+        </group>
+      </groups>
     </types>
   </metadata>
   <binaryLocation>@MAST_SERVICE@</binaryLocation>

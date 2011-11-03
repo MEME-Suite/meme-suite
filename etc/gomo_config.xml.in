@@ -18,13 +18,15 @@
           <id>shuffle_scores</id>
           <tag>-shuffle_scores</tag>
           <paramType>INT</paramType>
+          <default>100</default>
           <textDesc>Times to shuffle scores (q-value calculation)</textDesc>
         </param>
         <param>
           <id>threshold</id>
           <tag>-t</tag>
           <paramType>FLOAT</paramType>
-          <textDesc>Threshold</textDesc>
+          <default>0.05</default>
+          <textDesc>q-value Threshold</textDesc>
         </param>
       </taggedParams>
       <untaggedParams>
@@ -33,15 +35,32 @@
           <paramType>FILE</paramType>
           <ioType>INPUT</ioType>
           <required>true</required>
-          <textDesc>Motifs</textDesc>
+          <textDesc>Upload Motifs</textDesc>
         </param>
         <param>
-          <id>database</id>
+          <id>databases</id>
           <paramType>STRING</paramType>
           <required>true</required>
-          <textDesc>Database</textDesc>
+          <textDesc>Basenames of databases</textDesc>
         </param>
       </untaggedParams>
+      <groups>
+        <group>
+          <name>motifs_in</name>
+          <elements>motifs</elements>
+          <textDesc>Motifs</textDesc>
+        </group>
+        <group>
+          <name>databases_in</name>
+          <elements>databases</elements>
+          <textDesc>GOMO Databases</textDesc>
+        </group>
+        <group>
+          <name>opts</name>
+          <elements>threshold shuffle_scores</elements>
+          <textDesc>Scoring Options</textDesc>
+        </group>
+      </groups>
     </types>
   </metadata>
   <binaryLocation>@GOMO_SERVICE@</binaryLocation>

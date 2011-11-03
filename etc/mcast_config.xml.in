@@ -46,6 +46,7 @@
           <tag>-e_thresh</tag>
           <paramType>FLOAT</paramType>
           <textDesc>Print E-value threshold</textDesc>
+        </param>
       </taggedParams>
       <untaggedParams>
         <param>
@@ -62,6 +63,18 @@
           <textDesc>Database Name</textDesc>
         </param>
       </untaggedParams>
+      <groups>
+        <group>
+          <name>motifs_file</name>
+          <elements>motifs </elements>
+          <textDesc>Motifs</textDesc>
+        </group>
+        <group>
+          <name>sequence_db</name>
+          <elements>database upseqs</elements>
+          <textDesc>Sequence Database</textDesc>
+        </group>
+      </groups>
     </types>
   </metadata>
   <binaryLocation>@MCAST_SERVICE@</binaryLocation>

@@ -105,7 +105,7 @@
         <param>
           <id>no_ins_pseudo</id>
           <tag>-no_ins_pseudo</tag>
-          <paramType>FLOAT</tag>
+          <paramType>FLOAT</paramType>
           <textDesc>No-insertion pseudocount</textDesc>
         </param>
       </taggedParams>

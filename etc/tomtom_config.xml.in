@@ -34,11 +34,6 @@
           <tag>-incomplete_scores</tag>
           <default>false</default>
           <textDesc>Score only aligned portions</textDesc>
-        <flag>
-          <id>niced</id>
-          <tag>-niced</tag>
-          <default>false</default>
-          <textDesc>Run tomtom niced.</textDesc>
         </flag>
       </flags>
       <taggedParams>
@@ -51,34 +46,42 @@
           <value>pearson</value>
           <value>ed</value>
           <value>sandelin</value>
+          <default>pearson</default>
+          <textDesc>Column Comparison Function</textDesc>
         </param>
         <param>
           <id>ev</id>
           <tag>-ev</tag>
           <paramType>FLOAT</paramType>
+          <default>10</default>
+          <textDesc>E-value</textDesc>
         </param>
         <param>
           <id>qv</id>
           <tag>-qv</tag>
           <paramType>FLOAT</paramType>
+          <default>0.1</default>
+          <textDesc>q-value</textDesc>
         </param>
         <!-- these 2 parameters are repeatable but I'm not sure how to indicate that -->
         <param>
           <id>mi</id>
           <tag>-mi</tag>
           <paramType>INT</paramType>
+          <textDesc>Select by position</textDesc>
         </param>
         <param>
           <id>m</id>
           <tag>-m</tag>
           <paramType>STRING</paramType>
+          <textDesc>Select by name</textDesc>
         </param>
         <param>
           <id>uptargets</id>
           <tag>-uptargets</tag>
           <paramType>FILE</paramType>
           <ioType>INPUT</ioType>
-          <textDesc>Uploaded Motif Database</textDesc>
+          <textDesc>Upload Motif Database</textDesc>
         </param>
       </taggedParams>
       <untaggedParams>
@@ -91,11 +94,40 @@
         </param>
         <param>
           <id>dbtargets</id>
-          <paramType>FILE</paramType>
-          <ioType>INPUT</ioType>
-          <textDesc>Motif Database Name</textdesc>
+          <paramType>STRING</paramType>
+          <textDesc>Filename of Motif Database</textDesc>
         </param>
       </untaggedParams>
+      <groups>
+        <group>
+          <name>queries_in</name>
+          <elements>queries</elements>
+          <textDesc>Query Motifs</textDesc>
+        </group>
+        <group>
+          <name>filter</name>
+          <elements>m mi</elements>
+          <exclusive>true</exclusive>
+          <textDesc>Optionally select the query motif (exclusive)</textDesc>
+        </group>
+        <group>
+          <name>targets_in</name>
+          <elements>dbtargets uptargets</elements>
+          <textDesc>Target Motifs</textDesc>
+        </group>
+        <group>
+          <name>comparison</name>
+          <elements>dist incomplete_scores</elements>
+          <textDesc>Motif Comparison Options</textDesc>
+        </group>
+        <group>
+          <name>threshold</name>
+          <elements>ev qv</elements>
+          <required>true</required>
+          <exclusive>true</exclusive>
+          <textDesc>Output Threshold (exclusive)</textDesc>
+        </group>
+      </groups>
     </types>
   </metadata>
   <binaryLocation>@TOMTOM_SERVICE@</binaryLocation>

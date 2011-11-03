@@ -27,7 +27,7 @@
         <flag>
           <id>norevcomp</id>
           <tag>-norevcomp</tag>
-          <textDesc>Given strand only</textDesc>
+          <textDesc>Scan given strand only</textDesc>
           <default>false</default>
         </flag>
         <flag>
@@ -47,7 +47,7 @@
           <value>dna</value>
           <value>protein</value>
           <default>dna</default>
-          <textDesc>Motif alphabet</textDesc>
+          <textDesc>Sequences alphabet</textDesc>
         </param>
         <param>
           <id>mod</id>
@@ -65,33 +65,36 @@
           <tag>-nmotifs</tag>
           <paramType>INT</paramType>
           <default>3</default>
-          <textDesc>Motif count</textDesc>
+          <required>true</required>
+          <textDesc>Count</textDesc>
         </param>
         <param>
           <id>minw</id>
           <tag>-minw</tag>
           <paramType>INT</paramType>
           <default>6</default>
-          <textDesc>Motif minimum width</textDesc>
+          <required>true</required>
+          <textDesc>Minimum width</textDesc>
         </param>
         <param>
           <id>maxw</id>
           <tag>-maxw</tag>
           <paramType>INT</paramType>
           <default>50</default>
-          <textDesc>Motif maximum width</textDesc>
+          <required>true</required>
+          <textDesc>Maximum width</textDesc>
         </param>
         <param>
           <id>minsites</id>
           <tag>-minsites</tag>
           <paramType>INT</paramType>
-          <textDesc>Motif minimum sites</textDesc>
+          <textDesc>Minimum sites</textDesc>
         </param>
         <param>
           <id>maxsites</id>
           <tag>-maxsites</tag>
           <paramType>INT</paramType>
-          <textDesc>Motif maximum sites</textDesc>
+          <textDesc>Maximum sites</textDesc>
         </param>
         <param>
           <id>bfile</id>
@@ -117,6 +120,33 @@
           <textDesc>Input sequences</textDesc>
         </param>
       </untaggedParams>
+      <groups>
+        <group>
+          <name>sequence_file</name>
+          <elements>sequences alpha norevcomp</elements>
+          <textDesc>Sequences</textDesc>
+        </group>
+        <group>
+          <name>motif_width</name>
+          <elements>minw maxw</elements>
+          <textDesc>Motif Width</textDesc>
+        </group>
+        <group>
+          <name>motif_sites</name>
+          <elements>mod minsites maxsites</elements>
+          <textDesc>Motif Sites</textDesc>
+        </group>
+        <group>
+          <name>motif_options</name>
+          <elements>nmotifs pal</elements>
+          <textDesc>Motif Options</textDesc>
+        </group>
+        <group>
+          <name>optional_files</name>
+          <elements>bfile neg</elements>
+          <textDesc>Optional Files</textDesc>
+        </group>
+      </groups>
     </types>
   </metadata>
   <binaryLocation>@MEME_SERVICE@</binaryLocation>
