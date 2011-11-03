@@ -178,7 +178,7 @@ class PNGLogoWriter(LogoWriter):
         with open(eps_file, 'w') as eps_fh:
             pwm.writeEPS("DREME", _template_file, eps_fh)
         args = []
-        if gs_version() > 9:
+        if gs_ok():
             args = _gs_args[:]
             args.append('-sOutputFile=' + png_file)
             args.append(eps_file)
@@ -205,7 +205,7 @@ class BothLogoWriter(LogoWriter):
         with open(eps_file, 'w') as eps_fh:
             pwm.writeEPS("DREME", _template_file, eps_fh)
         args = []
-        if gs_version() > 9:
+        if gs_ok():
             args = _gs_args[:]
             args.append('-sOutputFile=' + png_file)
             args.append(eps_file)
@@ -219,22 +219,33 @@ class BothLogoWriter(LogoWriter):
                     "Have you got ghostscript installed?")
 
 # gets the version of the ghostscript version
-_gs_version = 0
+_gs_version = []
 def gs_version():
     global _gs_version
-    if _gs_version != 0:
+    if len(_gs_version) != 0:
         return _gs_version;
     gs_path = '@WHICHGHOSTSCRIPT@'
     if not os.path.exists(gs_path) or not os.access(gs_path, os.X_OK):
-        _gs_version = -1
+        _gs_version = [-1]
     else:
         args = [gs_path, '--version']
         gs = subprocess.Popen(args, stdout=subprocess.PIPE)
         line = gs.stdout.readline()
         gs.stdout.close()
         gs.wait()
-        _gs_version = float(line)
+        try:
+            _gs_version = [map(int, x) for x in line.split('.')]
+        except TypeError:
+            _gs_version = [-1]
     return _gs_version
+
+# returns if a version of ghostscript more modern than 9
+def gs_ok():
+    ver = gs_version()
+    if ver[0] > 8:
+        return True
+    return len(ver) > 1 and ver[1] > 15
+    
 
 # get array of int zeros (numpy is not standard)
 def int_zeros(size):
