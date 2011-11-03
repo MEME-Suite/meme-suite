@@ -19,9 +19,10 @@ glam2scan_webservice [options] <glam2 alignment> <db sequences>
 use strict;
 use warnings;
 
+use Cwd qw(getcwd);
 use Fcntl qw(SEEK_SET);
 use File::Basename qw(fileparse);
-use File::Spec::Functions qw(tmpdir);
+use File::Spec::Functions qw(catfile tmpdir);
 use File::Temp qw(tempfile);
 use Getopt::Long;
 use Pod::Usage;
@@ -29,7 +30,7 @@ use Pod::Usage;
 use lib qw(@PERLLIBDIR@);
 
 use ExecUtils qw(stringify_args invoke);
-use MemeWebUtils qw(add_status_msg update_status loggable_date write_invocation_log);
+use MemeWebUtils qw(is_safe_name add_status_msg update_status loggable_date write_invocation_log);
 use Globals;
 
 # constants
@@ -79,7 +80,7 @@ $opts_ok = GetOptions(
   'alpha=s' => \$alpha,
   'aligns=i' => \$aligns,
   'up_seqs=s' => \$up_seqs,
-  'rev_comp' => \$rev_comp,
+  'revcomp' => \$revcomp,
   'help|?' => \$help
 );
 ($motifs, $db_seqs) = @ARGV;
@@ -164,9 +165,9 @@ unless ($opts_ok) {
 }
 
 # Run GLAM2Scan
-my @glam2scan_args = ('-o', '.');
+my @glam2scan_args = ('-o', 'glam2scan.txt');
 push(@glam2scan_args, '-n', $aligns) if (defined($aligns));
-push(@glam2scan_args, '-2') if ($rev_comp);
+push(@glam2scan_args, '-2') if ($revcomp);
 push(@glam2scan_args, ($alpha eq 'DNA' ? 'n' : 'p'), $motifs, $sequences);
 
 add_status_msg('Starting glam2scan<br><code>' . stringify_args('glam2scan', @glam2scan_args) . '</code>', $msg_list);

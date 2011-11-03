@@ -101,6 +101,12 @@ sub make_form
   my $form_description = "Use this form to submit a GLAM2 motif to ".
   "<B>$PROGRAM</B> to be used in searching a sequence database.";
 
+  my $inline_name = $q->param('inline_name');
+  my $inline_aln = $q->param('inline_aln');
+  
+  my $address = $q->param('address');
+  my $alphabet = undef;
+
   #
   # required section
   #
@@ -109,7 +115,7 @@ sub make_form
   my $aln_example = "../examples/sample-glam2-aln.dna";
   my $example_type = "GLAM2 nucleotide motif";
   my $inline_descr = "GLAM2 motif <TT>'" . (defined $inline_name ? $inline_name : "") . "'</TT>.";
-  my $req_left = $utils->make_address_field($address, $address_verify);
+  my $req_left = $utils->make_address_field($address, $address);
   $req_left .= "<BR>\nSpecify the name of your motif file--a GLAM2 output file (HTML or text format).\n";
   $req_left .= $utils->make_motif_field($PROGRAM, "aln", $inline_aln, $alphabet,
     $aln_doc, $aln_example, $inline_descr, $example_type);
@@ -134,7 +140,7 @@ sub make_form
 
   # optional left: description, -n
   my $descr = "motif";
-  my $opt_left =print $utils->make_description_field($descr, $description);
+  my $opt_left = $utils->make_description_field($descr, '');
 
   $opt_left .= qq {
 <BR>
@@ -152,7 +158,7 @@ sub make_form
     my $text = "<B>Examine both strands</B> - forward and reverse complement";
     my $options .= $utils->make_checkbox("-2", "1", $text, 1);
     $opt_right .= $utils->make_dna_only($options)
-  } # print DNA-ONLY options
+  } # add DNA-ONLY options
 
 
   my $optional = $utils->make_input_table("Optional", $opt_left, $opt_right);
@@ -248,16 +254,21 @@ sub check_parameters {
     $d{UPSEQS_ORIG_NAME} = fileparse($q->param('upload_db'));
     $d{UPSEQS_NAME} = get_safe_file_name($d{UPSEQS_ORIG_NAME}, 'uploaded', 2);
   } else {
-    $logger->trace("call load_entry") if $logger;
-    my @entry = load_entry($INDEX_PATH, &int_field($q, 'database'));
-    my $db_name = $entry[CatList::DB_NAME];
-    # check the alphabet and length of the database
-    unless (($entry[CatList::DB_NUCL] && $d{ALPHA} eq 'DNA') || 
-      ($entry[CatList::DB_PROT] && $d{ALPHA} eq 'PROTEIN')) {
-      $utils->whine("There is no ".$d{ALPHA}." version of database '$db_name'.");
+    my $dbid = &require_field($q, 'database');
+    if ($dbid =~ m/^\d+$/) {
+      $logger->trace("call load_entry") if $logger;
+      my @entry = load_entry($INDEX_PATH, $dbid);
+      my $db_name = $entry[CatList::DB_NAME];
+      # check the alphabet and length of the database
+      unless (($entry[CatList::DB_NUCL] && $d{ALPHA} eq 'DNA') || 
+        ($entry[CatList::DB_PROT] && $d{ALPHA} eq 'PROTEIN')) {
+        $utils->whine("There is no ".$d{ALPHA}." version of database '$db_name'.");
+      } else {
+        $d{DBSEQS_NAME} = $db_name;
+        $d{DBSEQS_DB} = $entry[CatList::DB_ROOT] . ($d{ALPHA} eq 'DNA' ? '.na' : '.aa');
+      }
     } else {
-      $d{DB_NAME} = $db_name;
-      $d{DB} = $entry[CatList::DB_ROOT] . ($d{ALPHA} eq 'DNA' ? '.na' : '.aa');
+      $utils->whine("You have not selected a database.");
     }
   }
 
@@ -296,7 +307,8 @@ sub make_arguments {
   $args .= ' -up_seqs ' . $data->{UPSEQS_NAME} if (defined($data->{UPSEQS_NAME}));
   $args .= ' -revcomp' if ($data->{REVCOMP});
   $args .= ' ' . $data->{ALN_NAME};
-  $args .= ' ' . $data->{DBSEQS_NAME} unless (defined($data->{UPSEQS_NAME}));
+  $args .= ' ' . $data->{DBSEQS_DB} unless (defined($data->{UPSEQS_NAME}));
+  $logger->info($args) if $logger;
   return $args;
 }
 
@@ -338,7 +350,7 @@ sub make_verification {
 #
 sub submit_to_opal
 {
-  my ($utils, $data) = @_;
+  my ($utils, $q, $data) = @_;
 
   my $verify = &make_verification($data);
 
@@ -358,10 +370,10 @@ sub submit_to_opal
   my $inputfile = InputFileType->new($data->{ALN_NAME}, $data->{ALN_DATA});
   push(@infilelist, $inputfile);
   # Uploaded sequence file
-  if (defined($data->{UPSEQS_NAME}) {
+  if (defined($data->{UPSEQS_NAME})) {
     push(@infilelist, InputFileType->new($data->{UPSEQS_NAME}, $data->{UPSEQS_DATA}));
   }
-  if ($data->{DESCRIPTION} && ) {
+  if ($data->{DESCRIPTION}) {
     push(@infilelist, InputFileType->new('description', $data->{DESCRIPTION}));
   }
   # Email address file
@@ -381,7 +393,7 @@ sub submit_to_opal
   my $result = $service->launchJob($req);
 
   # Give user the verification form and email message
-  $utils->verify_opal_job($result, $address, $HELP_EMAIL, $verify);
+  $utils->verify_opal_job($result, $data->{EMAIL}, $HELP_EMAIL, $verify);
 
 } # submit_to_opal
 

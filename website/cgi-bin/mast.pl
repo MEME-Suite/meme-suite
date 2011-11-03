@@ -299,19 +299,24 @@ sub check_parameters {
     $d{SEQS_ORIG_NAME} = fileparse($q->param('upload_db'));
     $d{SEQS_NAME} = get_safe_file_name($d{SEQS_ORIG_NAME}, 'uploaded', 2);
   } else {
-    $logger->trace("call load_entry") if $logger;
-    my @entry = load_entry($INDEX_PATH, &int_field($q, 'database'));
-    my $db_name = $entry[CatList::DB_NAME];
-    # check the alphabet and length of the database
-    unless (($entry[CatList::DB_NUCL] && $seqs_dna) || 
-      ($entry[CatList::DB_PROT] && !$seqs_dna)) {
-      $utils->whine("There is no $seqs_alpha version of database '$db_name'.");
-    } elsif ($seqs_dna && !$entry[CatList::DB_SHORT]) {
-      $utils->whine("The DNA sequences in database '$db_name' are too long ".
-        "for searching by $PROGRAM.");
+    my $dbid = &require_field($q, 'database');
+    if ($dbid =~ m/^\d+$/) {
+      $logger->trace("call load_entry") if $logger;
+      my @entry = load_entry($INDEX_PATH, $dbid);
+      my $db_name = $entry[CatList::DB_NAME];
+      # check the alphabet and length of the database
+      unless (($entry[CatList::DB_NUCL] && $seqs_dna) || 
+        ($entry[CatList::DB_PROT] && !$seqs_dna)) {
+        $utils->whine("There is no $seqs_alpha version of database '$db_name'.");
+      } elsif ($seqs_dna && !$entry[CatList::DB_SHORT]) {
+        $utils->whine("The DNA sequences in database '$db_name' are too long ".
+          "for searching by $PROGRAM.");
+      } else {
+        $d{DB_NAME} = $db_name;
+        $d{DB} = $entry[CatList::DB_ROOT] . ($seqs_dna ? '.na' : '.aa');
+      }
     } else {
-      $d{DB_NAME} = $db_name;
-      $d{DB} = $entry[CatList::DB_ROOT] . ($seqs_dna ? '.na' : '.aa');
+      $utils->whine("You have not selected a database.");
     }
   }
 
