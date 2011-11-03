@@ -158,9 +158,9 @@ foreach my $arg_error (@arg_errors) {
 
 # setup status page
 $file_list = [
-    {file => 'mcast.html', desc => 'MCAST html output'},
-    {file => 'mcast.xml', desc => 'MCAST xml output'}, 
-    {file => 'mcast.txt', desc => 'MCAST plain text output'}
+    {file => 'mcast.html', desc => 'MCAST HTML output'},
+    {file => $motifs, desc => 'Input Motifs'},
+    {file => $upseqs, desc => 'Uploaded Database'}
 ];
 
 if ($opts_ok) {
