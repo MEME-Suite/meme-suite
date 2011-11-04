@@ -22,6 +22,11 @@ eval {
 unless ($@) {
   Log::Log4perl::init('@APPCONFIGDIR@/logging.conf');
   $logger = Log::Log4perl->get_logger('meme.cgi.meme_request');
+  $SIG{__DIE__} = sub {
+    return if ($^S);
+    $logger->fatal(@_);
+    die @_;
+  };
 }
 $logger->trace("Starting meme_request CGI") if $logger;
 
@@ -97,11 +102,17 @@ sub process_request {
 
 }
 
+#
+# get the number of motifs
+#
 sub nmotifs {
   my ($q) = @_;
   return int($q->param('nmotifs'));
 }
 
+#
+# Parse a string containing the background
+#
 sub parse_bg {
   $logger->trace("call parse_bg") if $logger;
   my ($alphabet, $bgsrc, $bgfreq) = @_;
@@ -132,6 +143,9 @@ sub parse_bg {
   return \%bg;
 }
 
+#
+# Parse a string containing the number of strands
+#
 sub parse_strands {
   my ($strands_txt, $dna) = @_;
   my $strands = 0;
@@ -145,6 +159,10 @@ sub parse_strands {
   return $strands;
 }
 
+#
+# Set the pspm component of a motif datastructure
+# by parsing a minimal meme format pssm.
+#
 sub parse_pspm {
   $logger->trace("call parse_pspm") if $logger;
   my ($motif, $alphabet, $pspm) = @_;
@@ -191,6 +209,10 @@ sub parse_pspm {
   }
 }
 
+#
+# Set the pssm component of a motif datastructure
+# by parsing a minimal meme format pssm.
+#
 sub parse_pssm {
   $logger->trace("call parse_pssm") if $logger;
   my ($motif, $alphabet, $pssm) = @_;
@@ -223,6 +245,9 @@ sub parse_pssm {
   }
 }
 
+#
+# get a motif name for the passed ordinal
+#
 sub motif_name {
   my ($q, $i) = @_;
   # first see if the motif name is avaliable (it won't be for MEME)
@@ -241,6 +266,9 @@ sub motif_name {
   return $name;
 }
 
+#
+# combine the selected motifs into minimal meme format
+#
 sub motifs {
   $logger->trace("call motifs") if $logger;
   my ($q, @nums) = @_;
