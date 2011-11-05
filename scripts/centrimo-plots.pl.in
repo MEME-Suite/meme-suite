@@ -248,8 +248,7 @@ if (`which gnuplot`) {
 # Remove all motif.txt files
 foreach my $motif (keys %enrichment_pvalue) {
   #printf(STDERR "removing $outdir/$motif.txt\n");
-# FIXME TLB;
-  #unlink "$outdir/$motif.txt"; # remove text file
+  unlink "$outdir/$motif.txt"; # remove text file
 }
 
 ################################################################################
