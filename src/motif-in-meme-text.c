@@ -771,7 +771,7 @@ static BOOLEAN_T state_in_motif(MTEXT_T *parser, const char *line) {
     parser->counter = 0;
     parser->state = MTEXT_IN_PSSM;
   } else if (regexec_or_die("motif url", &(parser->re.motif_url), line, 2, matches, 0)) {
-    motif->url = regex_str(matches+1, line);
+    parser->mscope.motif->url = regex_str(matches+1, line);
   } else if (regexec_or_die("combined sites header", &(parser->re.s_sites_header), line, 0, matches, 0)) {
     parser->state = MTEXT_PRE_C_SITES;
     parser->counter = 0;
