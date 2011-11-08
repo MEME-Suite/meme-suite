@@ -90,5 +90,5 @@ then
 fi
 if [ ! -e ARCHIVE_REVISION ]
 then
-  svnversion > ARCHIVE_REVISION
+  hg id -i > ARCHIVE_REVISION
 fi

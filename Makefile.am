@@ -13,7 +13,7 @@ ARCHIVE_DATE:
 	date > ARCHIVE_DATE
 
 ARCHIVE_REVISION:
-	svnversion > ARCHIVE_REVISION
+	hg id -i > ARCHIVE_REVISION
 
 install-data-hook: dbdir
 
