@@ -1,7 +1,0 @@
-*.cgi
-*.pm
-*.swp
-.svnignore.old
-Makefile
-Makefile.in
-tags
