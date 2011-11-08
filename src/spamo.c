@@ -838,6 +838,7 @@ destroy_motif:
       db->excluded++;
     }
     if (warn_type && verbosity >= NORMAL_VERBOSE) fprintf(stderr, "\n");
+    mread_destroy(mread);
   }
   //check that we found suitable motifs
   if (rbtree_size(*secondary_motifs) == 0) die("No acceptable secondary motifs found.");
