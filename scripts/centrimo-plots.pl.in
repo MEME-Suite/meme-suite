@@ -70,6 +70,7 @@ my $max_combined_motifs = 5;
 my $main_title = "";
 my $plot_individual_motifs = 0;
 my $force_miny = 0;
+my @selected_motifs = ();
 
 my $usage = <<USAGE;    # usage message
 USAGE: $PGM [options]
@@ -93,6 +94,8 @@ USAGE: $PGM [options]
                            default: don't rescale
 	[-miny <miny>]	   use this value of minimum y scale;
 			   default: $force_miny
+	[-id <name>]*	   make a plot named 'selected.[png,eps]
+			   containing these named motifs
         [-h]               print this help message and exit
 
     Reads 'centrimo' text output (site_counts.txt) and creates
@@ -142,10 +145,15 @@ while ($#ARGV >= 0) {
     $main_title = shift;
   } elsif ($_ eq "-indiv") {
     $plot_individual_motifs = 1;
+  } elsif ($_ eq "-id") {
+    push @selected_motifs, shift;
   } else {
     &print_usage("bad arg: `$_'", 1);
   }
 }
+
+#print "selected:", join(" ", @selected_motifs), "\n";
+#exit(0);
 
 if (defined $outdir) {
   &print_usage("output directory name already used for a file: `$outdir'", 1) if    (-e $outdir && !-d $outdir);
@@ -181,8 +189,13 @@ while (<>) {
     $prevstart = $start;
     $prevscore = $score;
     chomp; # for error reporting
-    if (m/^\s*MOTIF\s+(\S+)\s*/) { 		# a new motif if the line starts with MOTIF
-        $motif = $1;
+    if (m/^\s*MOTIF\s+(\S+)(?:\s+(\S+)){0,1}/) { 		# a new motif if the line starts with MOTIF
+        if (defined $2) { 
+          $motif = "$1 $2";					# save secondary ID too
+        } else {
+          $motif = $1;
+        }
+        printf(STDERR  "motif: $motif\r");
         if (defined($motifplotstring{$motif})) {
             print STDERR "ERROR: Motif `$motif' defined twice, giving up.\n";
             exit(1);
@@ -228,6 +241,19 @@ foreach my $motif (sort {$enrichment_pvalue{$a}->[0] <=> $enrichment_pvalue{$b}-
   $motifplotstring{"combined"} .= &makeplotstring($motif, 0, ($motif_number==1), $main_title, $force_miny);
 }
 
+#
+# Create the commands for a file with density plots for selected motifs.
+# 
+#
+if (@selected_motifs) {
+  $motif_number = 0;
+  $motifplotstring{"selected"} = "";
+  foreach my $motif (@selected_motifs) {
+    $motif_number++;
+    $motifplotstring{"selected"} .= &makeplotstring($motif, 0, ($motif_number==1), $main_title, $force_miny);
+  }
+}
+
 # check if gnuplot is avaliable
 if (`which gnuplot`) {
   #
@@ -242,8 +268,11 @@ if (`which gnuplot`) {
       # these replaces have no effect if we aren't in rescale mode
       $motif_plot =~ s/--YMIN--/$miny/;
       $motif_plot =~ s/--YMAX--/$maxy/;
-      &printplot($outdir, $motif_plot, $motif);
-      &doplot($outdir, $motif);
+      my($name, @rest) = split(' ', $motif);
+      #&printplot($outdir, $motif_plot, $motif);
+      #&doplot($outdir, $motif);
+      &printplot($outdir, $motif_plot, $name);
+      &doplot($outdir, $name);
     }
   }
 } else {
@@ -396,7 +425,9 @@ sub compute_central_enrichment {
 sub make_density_file {
     my ($outdir, $motif, $motif_scores, $binsize, $miny_ptr, $maxy_ptr) = @_;
 
-    open (OUT, ">$outdir/$motif.txt");
+    # just use first word of motif name for file name
+    my($name, @rest) = split(' ', $motif);
+    open (OUT, ">$outdir/$name.txt");
     my ($bin_total_score) = (0);
     my $n_scores = @$motif_scores;		# number of scores in array
     my ($bin_start, $bin_end, $bin_next);
@@ -523,7 +554,7 @@ sub print_results {
       $motifplotstring{$motif} = &makeplotstring($motif, $rescale, 1, $main_title, $miny);
     } else {
       # remove text file
-      #unlink "$outdir/$motif.txt";
+      unlink "$outdir/$motif.txt";
     }
   }
 
@@ -549,6 +580,7 @@ sub print_results {
 sub makeplotstring{
     my ($motif, $rescale, $first_motif, $main_title, $miny) = @_;
     
+    my ($name, @rest) = split(' ', $motif);
     my $log_p_adj = $enrichment_pvalue{$motif}->[0];
     my $width = $enrichment_pvalue{$motif}->[1];
     my ($m, $e) = &exp10_logx($log_p_adj/log(10.0), 1);
@@ -567,9 +599,9 @@ sub makeplotstring{
       "set ylabel 'probability'\n".
       "set xlabel 'position of best site in sequence'\n".
       ($rescale==1 ? "set yrange [ --YMIN-- : --YMAX-- ]\n" : "set yrange [$miny:]\n").
-      "plot '$outdir/$motif.txt' using 1:2 with lines lw $lw title '$title'"; 
+      "plot '$outdir/$name.txt' using 1:2 with lines lw $lw title '$title'"; 
     } else {
-      $command = ", '$outdir/$motif.txt' using 1:2 with lines lw $lw title '$title'"; 
+      $command = ", '$outdir/$name.txt' using 1:2 with lines lw $lw title '$title'"; 
     }
     return $command
 }
