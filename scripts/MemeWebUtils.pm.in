@@ -47,6 +47,9 @@ my $service_invocation_log_dir = '@MEMELOGS@';
 my $tmpdir = '@TMP_DIR@';
 # use the perl default if none is supplied or the replace fails
 $tmpdir = &tmpdir() if ($tmpdir eq '' || $tmpdir =~ m/^\@TMP[_]DIR\@$/);
+my @gs_version_nums = ();
+my $GHOSTSCRIPT = '@WHICHGHOSTSCRIPT@';
+my $CONVERT = '@WHICHCONVERT@';
 ##############################################################################
 #          Functions
 ##############################################################################
@@ -350,6 +353,38 @@ sub write_invocation_log {
 }
 
 #
+# eps_to_png
+#
+# Converts an EPS file into a png file
+#
+sub eps_to_png {
+  $logger->trace('call eps_to_png') if $logger;
+  my ($eps_filename, $png_filename, $messages) = @_;
+  my @gs_args = ('-q', '-r100', '-dSAFER', '-dBATCH', '-dNOPAUSE', 
+    '-dDOINTERPOLATE', '-sDEVICE=pngalpha', '-dBackgroundColor=16#FFFFFF', 
+    '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4', '-dEPSCrop', 
+    '-sOutputFile='. $png_filename, $eps_filename);
+  my @convert_args = ($eps_filename, $png_filename);
+  my $status = -1;
+  if (&_gs_ok()) {
+    $status = invoke(
+      PROG => $GHOSTSCRIPT,
+      ARGS => \@gs_args,
+      ALL_VAR => \$messages
+    );
+  } elsif (&_im_ok()) {
+    $status = invoke(
+      PROG => $CONVERT,
+      ARGS => \@convert_args,
+      ALL_VAR => \$messages
+    );
+    return system($CONVERT, @convert_args);
+  } else {
+    return 1;
+  }
+}
+
+#
 # Private Function
 #
 # Provide basic escaping of xml characters in a string.
@@ -366,6 +401,44 @@ sub _fix_xml {
   return $text;
 }
 
+#
+# Private Function
+#
+# Gets the version of ghostscript installed
+#
+sub _gs_version {
+  return @gs_version_nums if (@gs_version_nums);
+  if ($GHOSTSCRIPT =~ m/^\@WHICH[G]HOSTSCRIPT\@$/) {
+    @gs_version_nums = (-1);
+  } else {
+    my @nums = map(int, split(/\./, `$GHOSTSCRIPT --version`));
+    if (@nums) {
+      @gs_version_nums = @nums;
+    } else {
+      @gs_version_nums = (-1);  
+    }
+  }
+  return @gs_version_nums;
+}
+
+#
+# Private Function
+#
+# Returns true if ghostscript is ok to use
+#
+sub _gs_ok {
+  my @ver = _gs_version();
+  return $ver[0] >= 8;
+}
+
+#
+# Private Function
+#
+# Returns true if image magicks convert is ok to use
+#
+sub _im_ok {
+  return $CONVERT !~ m/^\@WHICH[C]ONVERT\@$/;
+}
 
 ##############################################################################
 #                      Object Methods

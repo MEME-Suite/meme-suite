@@ -127,6 +127,21 @@ class MotifComponent(object):
         self.log_pv = log_pv
         self.log_ev = log_ev
 
+    def __cmp__(self, other):
+        if isinstance(other, MotifComponent):
+            if self.log_pv < other.log_pv:
+                return -1
+            elif self.log_pv > other.log_pv:
+                return 1
+            elif self.re < other.re:
+                return -1
+            elif self.re > other.re:
+                return 1
+            else:
+                return 0 # should not happen as re should be unique
+        else:
+            return super(MotifComponent, self).__cmp__(other)
+
     def getRE(self):
         return self.re
 
@@ -1456,6 +1471,7 @@ def write_xml_motif(fh, index, name, p, n, log_pv, log_ev, log_uev, pwm, matches
         fh.write('/>\n');
     match_fmt = ('<match seq="{0:s}" p="{1:d}" n="{2:d}" '
             'pvalue="{3:s}" evalue="{4:s}"/>\n')
+    matches.sort();
     for match in matches:
         fh.write(in3 + match_fmt.format(match.getRE(), 
                         match.getNSeqsPos(), match.getNSeqsNeg(),
