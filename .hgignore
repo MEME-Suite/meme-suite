@@ -63,29 +63,15 @@ syntax: regexp
 
 # dir: etc
 # generated databases
-^etc/fasta_db\.
-^etc/gomo_db\.
-^etc/motif_db\.
+^etc/(fasta|gomo|motif)_db\.(csv|index)$
 # generated XSL files
 ^etc/constants\.xsl$
 # wrapped XSL files
 ^etc/.*\.(js|css)\.xsl$
 # generated webservice configs
-^etc/dreme_config\.xml$
-^etc/fimo_config\.xml$
-^etc/glam2_config\.xml$
-^etc/glam2scan_config\.xml$
-^etc/gomo_config\.xml$
-^etc/mast_config\.xml$
-^etc/mcast_config\.xml$
-^etc/meme-chip_config\.xml$
-^etc/meme_config\.xml$
-^etc/spamo_config\.xml$
-^etc/tomtom_config\.xml$
+^etc/[a-z0-9\-]*_config\.xml$
 # generated doc files
 ^etc/meme\.doc$
-# soon to be removed .sh files
-^etc/.*\.sh$
 
 # dir scripts
 ^scripts/.*_webservice$
