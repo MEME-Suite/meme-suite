@@ -162,7 +162,13 @@ sub tomtom_logo {
   push(@ceqlogo_args, '-o', $img_nam);
 
   # run ceqlogo
-  my $status = system(&catfile($bin, 'ceqlogo'), @ceqlogo_args);
+  my ($status, $messages);
+  $status = invoke(
+    PROG => 'ceqlogo',
+    BIN => $bin,
+    ARGS => \@ceqlogo_args,
+    ALL_VAR => \$messages,
+    TMPDIR => $tmpdir);
   
   # remove temporary motif files
   &unlink1($q_fh, $q_nam);
@@ -175,19 +181,10 @@ sub tomtom_logo {
     # create a temporary file as destination of ghostscript
     my ($png_fh, $png_nam) = &tempfile('png_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
 
-    # create arguments to ghostscript
-    my @gs_args = (
-      '-q', '-r100', '-dSAFER', '-dBATCH', '-dNOPAUSE', '-dDOINTERPOLATE', 
-      '-sDEVICE=pngalpha', '-dBackgroundColor=16#FFFFFF', '-dTextAlphaBits=4', 
-      '-dGraphicsAlphaBits=4', '-dEPSCrop'
-    );
-    push(@gs_args, '-sOutputFile='.$png_nam, $img_nam);
-
-    # run ghostscript
-    $status = system($gs, @gs_args);
+    $status = eps_to_png($img_nam, $png_name, \$messages);
 
     # check status
-    return &program_error($q, 'ghostscript', $status) if $status;
+    return &program_error($q, 'ghostscript/convert', $status) if $status;
     
     # remove eps temporary file
     &unlink1($img_fh, $img_nam);

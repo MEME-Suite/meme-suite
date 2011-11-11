@@ -6,11 +6,13 @@ use CGI qw(:standard);
 use CGI::Carp qw(fatalsToBrowser);
 use Data::Dumper;
 use Fcntl qw(SEEK_SET);
-use File::Spec::Functions qw(catfile tmpdir);
+use File::Spec::Functions qw(catdir catfile tmpdir);
 use File::Temp qw(tempfile);
 use HTTP::Request::Common qw(POST);
 use LWP::UserAgent;
 
+use ExecUtils qw(invoke);
+use MemeWebUtils qw(eps_to_png);
 use MotifUtils qw(intern_to_meme parse_double);
 
 # Setup logging
@@ -345,20 +347,26 @@ sub search {
 
 sub error_page {
   $logger->trace("call error_page") if $logger;
-  my($q, $title, $message) = @_;
+  my($q, $title, $message, $warnings) = @_;
   my $content = 
-      "<html>\n".
-      "\t<head>\n".
-      "\t\t<title>$title</title>\n".
-      "\t</head>\n".
-      "\t<body>\n".
-      "\t\t<h1>$title</h1>\n".
-      "\t\t<p>$message</p>\n".
-      "\t\t<table border=\"1\">\n".
-      "\t\t\t<tr>\n".
-      "\t\t\t\t<th>Parameter Name</th>\n".
-      "\t\t\t\t<th>Parameter Value</th>\n".
-      "\t\t\t</tr>\n";
+    "<html>\n".
+    "\t<head>\n".
+    "\t\t<title>$title</title>\n".
+    "\t</head>\n".
+    "\t<body>\n".
+    "\t\t<h1>$title</h1>\n".
+    "\t\t<p>$message</p>\n";
+  if (defined($warnings)) {
+    $content .=
+      "\t\t<h2>Program Errors</h2>\n".
+      "\t\t<textarea readonly='readonly'>$warnings</textarea>\n";
+  }
+  $content .=
+    "\t\t<table border=\"1\">\n".
+    "\t\t\t<tr>\n".
+    "\t\t\t\t<th>Parameter Name</th>\n".
+    "\t\t\t\t<th>Parameter Value</th>\n".
+    "\t\t\t</tr>\n";
   my ($param_name, $param_value);
   foreach $param_name ($q->param()) {
     $param_value = $q->param($param_name);
@@ -376,21 +384,19 @@ sub error_page {
 }
 
 sub program_error {
-  my ($q, $program, $status) = @_;
+  my ($q, $program, $status, $warnings) = @_;
   # check status
+  my $message;
   if ($status == -1) {
-    return error_page($q, "$program error", "$program failed to run.");
+    $message = "$program failed to run.";
   } elsif ($status & 127) {
-    return error_page($q, "$program error", 
-      sprintf("%s died with signal %d, %s coredump.",
-        $program, ($status & 127), ($status & 128) ? 'with' : 'without'
-      )
-    );
-  } elsif ($status != 0) {
-    return error_page($q, "$program error", 
-      sprintf("%s exited with value %d indicating failure.", $program, $? >> 8)
-    );
+    my $sig = $status & 127;
+    my $with = $status & 128 ? 'with' : 'without';
+    $message = "$program died with signal $sig $with coredump";
+  } else {
+    $message = "$program exited with value ".($? >> 8).".";
   }
+  return error_page($q, "$program error", $message, $warnings);
 }
 
 #
@@ -496,9 +502,7 @@ sub unlink1 {
 sub generate_logo {
   $logger->trace("call generate_logo") if $logger;
   my ($q, $number) = @_;
-  my $bin = '@MEME_DIR@/bin';
-  my $gs = '@WHICHGHOSTSCRIPT@';
-  $gs = 'gs' if $gs =~ m/\@WHICH[G]HOSTSCRIPT\@/; # The makefile needs to be updated but I can't do that in a patch
+  my $bin = catdir('@MEME_DIR@', 'bin');
 
   # mime type
   my $mime_type = "application/postscript";
@@ -522,8 +526,7 @@ sub generate_logo {
   my ($img_fh, $img_nam) = &tempfile('eps_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
 
   # create arguments to ceqlogo
-  my @ceqlogo_args = ('-Y', '-N'); # enable Y axis, number X axis
-  push(@ceqlogo_args, '-t', '', '-x', ''); # remove title, remove X axis label
+  my @ceqlogo_args = ('-Y', '-N', '-t', '', '-x', ''); # enable Y axis, number X axis remove title, remove X axis label
   push(@ceqlogo_args, '-k', ($dna ? 'NA' : 'AA')); # set alphabet type
   push(@ceqlogo_args, '-d', &logo_desc($program, $ssc)); # set descriptive fine print
   push(@ceqlogo_args, '-E', '-S') if $ssc; # if ssc: enable error bars, enable SSC
@@ -534,31 +537,28 @@ sub generate_logo {
   push(@ceqlogo_args, '-o', $img_nam);
 
   # run ceqlogo
-  my $status = system(&catfile($bin, 'ceqlogo'), @ceqlogo_args);
+  my ($status, $messages);
+  $status = invoke(
+    PROG => 'ceqlogo',
+    BIN => $bin,
+    ARGS => \@ceqlogo_args,
+    ALL_VAR => \$messages,
+    TMPDIR => $tmpdir);
   
   # remove motif temporary file
   &unlink1($motif_fh, $motif_nam);
 
   # check status
-  return &program_error($q, 'ceqlogo', $status) if $status;
+  return &program_error($q, 'ceqlogo', $status, $messages) if $status;
 
   if ($png) {
     # create a temporary file as destination of ghostscript
     my ($png_fh, $png_nam) = &tempfile('png_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
 
-    # create arguments to ghostscript
-    my @gs_args = (
-      '-q', '-r100', '-dSAFER', '-dBATCH', '-dNOPAUSE', '-dDOINTERPOLATE', 
-      '-sDEVICE=pngalpha', '-dBackgroundColor=16#FFFFFF', '-dTextAlphaBits=4', 
-      '-dGraphicsAlphaBits=4', '-dEPSCrop'
-    );
-    push(@gs_args, '-sOutputFile='.$png_nam, $img_nam);
-
-    # run ghostscript
-    $status = system($gs, @gs_args);
+    $status = eps_to_png($img_nam, $png_nam, \$messages);
 
     # check status
-    return &program_error($q, 'ghostscript', $status) if $status;
+    return &program_error($q, 'ghostscript/convert', $status, $messages) if $status;
     
     # remove eps temporary file
     &unlink1($img_fh, $img_nam);

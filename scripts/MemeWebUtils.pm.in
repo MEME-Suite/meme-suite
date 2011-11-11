@@ -9,8 +9,9 @@ use warnings;
 
 require Exporter;
 our @ISA = qw(Exporter);
-our @EXPORT_OK = qw(is_safe_name get_safe_name get_safe_file_name getnum is_numeric get_alph 
-    valid_address valid_meme_version add_status_msg update_status loggable_date write_invocation_log);
+our @EXPORT_OK = qw(is_safe_name get_safe_name get_safe_file_name getnum 
+    is_numeric get_alph valid_address valid_meme_version add_status_msg 
+    update_status loggable_date write_invocation_log eps_to_png);
 
 use CGI;
 use Cwd;
@@ -370,13 +371,13 @@ sub eps_to_png {
     $status = invoke(
       PROG => $GHOSTSCRIPT,
       ARGS => \@gs_args,
-      ALL_VAR => \$messages
+      ALL_VAR => $messages
     );
   } elsif (&_im_ok()) {
     $status = invoke(
       PROG => $CONVERT,
       ARGS => \@convert_args,
-      ALL_VAR => \$messages
+      ALL_VAR => $messages
     );
     return system($CONVERT, @convert_args);
   } else {
@@ -408,15 +409,12 @@ sub _fix_xml {
 #
 sub _gs_version {
   return @gs_version_nums if (@gs_version_nums);
-  if ($GHOSTSCRIPT =~ m/^\@WHICH[G]HOSTSCRIPT\@$/) {
-    @gs_version_nums = (-1);
-  } else {
+  @gs_version_nums = (-1); # default to failure 
+  if (-e $GHOSTSCRIPT && -x $GHOSTSCRIPT) {
     my @nums = map(int, split(/\./, `$GHOSTSCRIPT --version`));
     if (@nums) {
       @gs_version_nums = @nums;
-    } else {
-      @gs_version_nums = (-1);  
-    }
+    }  
   }
   return @gs_version_nums;
 }
@@ -437,7 +435,7 @@ sub _gs_ok {
 # Returns true if image magicks convert is ok to use
 #
 sub _im_ok {
-  return $CONVERT !~ m/^\@WHICH[C]ONVERT\@$/;
+  return -e $CONVERT && -x $CONVERT;
 }
 
 ##############################################################################
