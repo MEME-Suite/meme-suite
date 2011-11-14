@@ -17,6 +17,8 @@
 #include "motif.h"           // Data structure for holding motifs. 
 #include "motif-in.h"
 #include "order.h"           // Linear motif order and spacing. 
+#include "simple-getopt.h"
+#include "utils.h"           // Generic utilities. 
 #include "mhmm.h"
 #include "mhmm-state.h"      // Data structure for HMMs. 
 #include "build-hmm.h"       // Construct an HMM in memory. 
@@ -28,6 +30,9 @@
 
 #define SPACER_LENGTH 9.0 // Expected length of a spacer.
 
+// Forward declarations
+static int motif_num_cmp(const void *p1, const void *p2);
+
 typedef struct reqmot REQMOT_T;
 struct reqmot {
   RBTREE_T *nums;
@@ -37,6 +42,212 @@ struct reqmot {
 char* program = "mhmm";
 extern int END_TRANSITION;
 
+typedef struct mhmm_options {
+  char *    motif_filename;      /* Input file containg motifs. */
+  char *    hmm_type_str;       /* HMM type. */
+  HMM_T     hmm_type;
+  RBTREE_T *request_nums;       /* Indexes of requested motifs */
+  RBTREE_T *request_ids;        /* Identifiers of requested motifs */
+  int       request_n;          /* The user asked for the first n motifs. */
+  double    e_threshold;        /* E-value threshold for motif inclusion. */
+  double    complexity_threshold; // For eliminating low-complexity motifs.
+  double    p_threshold;        /* p-value threshold for motif occurences. */
+  char*     order_string;       /* Motif order and spacing. */
+  int       spacer_states;      /* Number of states in each spacer. */
+  BOOLEAN_T fim;                /* Represent spacers as free insertion modules? */
+  BOOLEAN_T keep_unused;        // Drop unused inter-motif transitions?
+  double    trans_pseudo;       /* Transition pseudocount. */
+  double    spacer_pseudo;      // Spacer (self-loop) pseudocount. */
+  char*     description;        // Descriptive text to be stored in model.
+  BOOLEAN_T print_header;       /* Print file header? */
+  BOOLEAN_T print_params;       /* Print parameter summary? */
+  BOOLEAN_T print_time;         /* Print timing data (dummy: always false). */
+} MHMM_OPTIONS_T;
+
+/**********************************************
+* COMMAND LINE PROCESSING
+**********************************************/
+static void process_command_line(
+  int argc,
+  char* argv[],
+  MHMM_OPTIONS_T *options
+) {
+  // Define command line options.
+  cmdoption const cmdoptions[] = {
+    {"type", OPTIONAL_VALUE},
+    {"description", REQUIRED_VALUE},
+    {"motif", REQUIRED_VALUE},
+    {"nmotifs", REQUIRED_VALUE},
+    {"ethresh", REQUIRED_VALUE},
+    {"lowcomp", REQUIRED_VALUE},
+    {"pthresh", REQUIRED_VALUE},
+    {"order", REQUIRED_VALUE},
+    {"nspacer", REQUIRED_VALUE},
+    {"fim", NO_VALUE},
+    {"keep-unused", NO_VALUE},
+    {"transpseudo", REQUIRED_VALUE},
+    {"spacerpseudo", REQUIRED_VALUE},
+    {"verbosity", REQUIRED_VALUE},
+    {"noheader", NO_VALUE},
+    {"noparams", NO_VALUE},
+    {"notime", NO_VALUE},
+    {"quiet", NO_VALUE},
+  };
+  int option_count = 18;
+  int option_index = 0;
+
+  // Define the usage message.
+  char *usage = 
+    "USAGE: mhmm [options] <MEME file>\n"
+    "\n"
+    "   Options:\n"
+    "     --type [linear|complete|star] (default=linear)\n"
+    "     --description <string> (may be repeated)\n"
+    "     --motif <motif #> (may be repeated)\n"
+    "     --motif-id\n"
+    "     --nmotifs <#>\n"
+    "     --ethresh <E-value>\n"
+    "     --lowcomp <value>\n"
+    "     --pthresh <p-value>\n"
+    "     --order <string>\n"
+    "     --nspacer <spacer length> (default=1)\n"
+    "     --fim\n"
+    "     --keep-unused\n"
+    "     --transpseudo <pseudocount>\n"
+    "     --spacerpseudo <pseudocount>\n"
+    "     --verbosity 1|2|3|4|5 (default=2)\n"
+    "     --noheader\n"
+    "     --noparams\n"
+    "     --notime\n"
+    "     --quiet\n"
+    "\n";
+
+  /* Make sure various options are set to NULL or defaults. */
+  options->motif_filename = NULL;
+  options->hmm_type_str = NULL;
+  options->hmm_type = INVALID_HMM;
+  options->request_nums 
+    = rbtree_create(motif_num_cmp, rbtree_intcpy, free, rbtree_intcpy, free);
+  options->request_ids 
+    = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, rbtree_intcpy, free);
+  options->request_n = 0;
+  options->e_threshold = 0.0;
+  options->complexity_threshold = 0.0;
+  options->p_threshold = 0.0;
+  options->order_string = NULL;
+  options->spacer_states = DEFAULT_SPACER_STATES,
+  options->fim = FALSE;
+  options->keep_unused = FALSE;
+  options->trans_pseudo = DEFAULT_TRANS_PSEUDO;
+  options->spacer_pseudo = DEFAULT_SPACER_PSEUDO;
+  options->description = NULL;
+  options->print_header = TRUE;
+  options->print_params = TRUE;
+  options->print_time = FALSE;
+
+	simple_setopt(argc, argv, option_count, cmdoptions);
+
+  // Parse the command line.
+  while (1) { 
+    int c = 0;
+    char* option_name = NULL;
+    char* option_value = NULL;
+    const char * message = NULL;
+
+
+    // Read the next option, and break if we're done.
+    c = simple_getopt(&option_name, &option_value, &option_index);
+    if (c == 0) {
+      break;
+    } else if (c < 0) {
+    	simple_getopterror(&message);
+      die("Error processing command line options (%s)\n", message);
+    }
+
+    if (strcmp(option_name, "type") == 0) {
+			if (option_value != NULL) {
+      	options->hmm_type_str = option_value;
+			}
+    } else if (strcmp(option_name, "description") == 0) {
+      options->description = option_value;
+    } else if (strcmp(option_name, "motif") == 0) {
+      if (!store_requested_num(options->request_nums, option_value)) {
+        die("Error processing \"-motif %s\". "
+            "Option value should be a (non-zero) motif position. "
+            "For example the first motif in the file has the "
+            "position 1 and it's reverse complement has the position -1.\n", 
+            option_value);
+      }
+    } else if (strcmp(option_name, "motif-id") == 0) {
+      if (!store_requested_id(options->request_ids, option_value)) {
+        die("Error processing \"-motif-id %s\"."
+            "Option value should be a motif identifer and hence "
+            "not just be a + or a -.\n", option_value);
+      }
+    } else if (strcmp(option_name, "nmotifs") == 0) {
+      options->request_n = atoi(option_value);
+    } else if (strcmp(option_name, "ethresh") == 0) {
+      options->e_threshold = atof(option_value);
+    } else if (strcmp(option_name, "lowcomp") == 0) {
+      options->complexity_threshold = atof(option_value);
+    } else if (strcmp(option_name, "pthresh") == 0) {
+      options->p_threshold = atof(option_value);
+    } else if (strcmp(option_name, "order") == 0) {
+      options->order_string = option_value;
+    } else if (strcmp(option_name, "nspacer") == 0) {
+      options->spacer_states = atoi(option_value);
+    } else if (strcmp(option_name, "fim") == 0) {
+      options->fim = TRUE;
+    } else if (strcmp(option_name, "keep-unused") == 0) {
+      options->keep_unused = TRUE;
+    } else if (strcmp(option_name, "transpseudo") == 0) {
+      options->trans_pseudo = atof(option_value);
+    } else if (strcmp(option_name, "spacerpseudo") == 0) {
+      options->spacer_pseudo = atof(option_value);
+    } else if (strcmp(option_name, "verbosity") == 0) {
+      verbosity = (VERBOSE_T)atoi(option_value);
+    } else if (strcmp(option_name, "noheader") == 0) {
+      options->print_header = FALSE;
+    } else if (strcmp(option_name, "noparams") == 0) {
+      options->print_params = FALSE;
+    } else if (strcmp(option_name, "notime") == 0) {
+      options->print_time = FALSE;
+    } else if (strcmp(option_name, "quiet") == 0) {
+      options->print_header = options->print_params = options->print_time = FALSE;
+      verbosity = QUIET_VERBOSE;
+    }
+  }
+
+  /* Set the model type. */
+  options->hmm_type = convert_enum_type_str(
+    options->hmm_type_str, 
+    LINEAR_HMM, 
+    HMM_STRS, 
+    NUM_HMM_T
+  );
+
+  /* Gotta have positive spacer length. */
+  if (options->spacer_states <= 0) {
+    die("Negative spacer length (%d).\n", options->spacer_states);
+  }
+
+  /* Make sure motifs weren't selected redundantly. */
+  if ((options->order_string != NULL) && (options->e_threshold != 0.0)) {
+    die("Can't use -ethresh and -order.");
+  }
+
+  /* Prevent trying to build a complete or star model with ordering. */
+  if (options->order_string != NULL && options->hmm_type != LINEAR_HMM) {
+    die("Can't specify motif order with a %s model.", options->hmm_type_str);
+  }
+
+  // Read the single required argument.
+  if (option_index + 1 != argc) {
+    fprintf(stderr, "%s", usage);
+    exit(1);
+  }
+  options->motif_filename = argv[option_index];
+}
 
 /***********************************************************************
  * Should the given motif be inserted into the model?
@@ -651,33 +862,15 @@ int main(int argc, char *argv[])
   RBTREE_T *motifs; // The motifs.
   int *motif_nums; // sorted list of motif nums to provide mapping to matricies
   ALPH_T alph = INVALID_ALPH;
-  ARRAY_T*  background = NULL;  /* Background probs for alphabet. */
-  ORDER_T*  order_spacing;      /* Linear HMM order and spacing. */
-  MATRIX_T* transp_freq = NULL; /* Matrix of inter-motif transitions freqs. */
-  MATRIX_T* spacer_ave = NULL;  /* Matrix of average spacer lengths. */
-  MHMM_T *  the_hmm = NULL;     /* The HMM being constructed. */
+  ARRAY_T*  background = NULL;    /* Background probs for alphabet. */
+  ORDER_T*  order_spacing = NULL; /* Linear HMM order and spacing. */
+  MATRIX_T* transp_freq = NULL;   /* Matrix of inter-motif transitions freqs. */
+  MATRIX_T* spacer_ave = NULL;    /* Matrix of average spacer lengths. */
+  MHMM_T *  the_hmm = NULL;       /* The HMM being constructed. */
 
-  /* Command line parameters. */
-  char *    motif_filename;      /* Input file containg motifs. */
-  char *    hmm_type_str;       /* HMM type. */
-  HMM_T     hmm_type;
-  RBTREE_T *request_nums;       /* Indexes of requested motifs */
-  RBTREE_T *request_ids;        /* Identifiers of requested motifs */
-  int       request_n;          /* The user asked for the first n motifs. */
-  double    e_threshold;        /* E-value threshold for motif inclusion. */
-  double    complexity_threshold; // For eliminating low-complexity motifs.
-  double    p_threshold;        /* p-value threshold for motif occurences. */
-  char*     order_string;       /* Motif order and spacing. */
-  int       spacer_states;      /* Number of states in each spacer. */
-  BOOLEAN_T fim;                /* Represent spacers as free insertion
-				   modules? */
-  BOOLEAN_T keep_unused;        // Drop unused inter-motif transitions?
-  double    trans_pseudo;       /* Transition pseudocount. */
-  double    spacer_pseudo;      // Spacer (self-loop) pseudocount. */
-  char*     description;        // Descriptive text to be stored in model.
-  BOOLEAN_T print_header;       /* Print file header? */
-  BOOLEAN_T print_params;       /* Print parameter summary? */
-  BOOLEAN_T print_time;         /* Print timing data (dummy: always false). */
+  /* Process command line options. */
+  MHMM_OPTIONS_T options;
+  process_command_line(argc, argv, &options);
 
   /* Local variables. */
   int motif_i, strands, i;
@@ -685,194 +878,22 @@ int main(int argc, char *argv[])
   BOOLEAN_T created;
 
   /**********************************************
-   * COMMAND LINE PROCESSING
-   **********************************************/
-  // Define command line options.
-  cmdoption const options[] = {
-    {"type", OPTIONAL_VALUE},
-    {"description", REQUIRED_VALUE},
-    {"motif", REQUIRED_VALUE},
-    {"nmotifs", REQUIRED_VALUE},
-    {"ethresh", REQUIRED_VALUE},
-    {"lowcomp", REQUIRED_VALUE},
-    {"pthresh", REQUIRED_VALUE},
-    {"order", REQUIRED_VALUE},
-    {"nspacer", REQUIRED_VALUE},
-    {"fim", NO_VALUE},
-    {"keep-unused", NO_VALUE},
-    {"transpseudo", REQUIRED_VALUE},
-    {"spacerpseudo", REQUIRED_VALUE},
-    {"verbosity", REQUIRED_VALUE},
-    {"noheader", NO_VALUE},
-    {"noparams", NO_VALUE},
-    {"notime", NO_VALUE},
-    {"quiet", NO_VALUE},
-  };
-  int option_count = 18;
-  int option_index = 0;
-
-  // Define the usage message.
-  char *usage = 
-  "USAGE: mhmm [options] <motif file>\n"
-  "\n"
-  "   Options:\n"
-  "     --type [linear|complete|star] (default=linear)\n"
-  "     --description <string> (may be repeated)\n"
-  "     --motif <motif #> (may be repeated)\n"
-  "     --motif-id"
-  "     --nmotifs <#>\n"
-  "     --ethresh <E-value>\n"
-  "     --lowcomp <value>\n"
-  "     --pthresh <p-value>\n"
-  "     --order <string>\n"
-  "     --nspacer <spacer length> (default=1)\n"
-  "     --fim\n"
-  "     --keep-unused\n"
-  "     --transpseudo <pseudocount>\n"
-  "     --spacerpseudo <pseudocount>\n"
-  "     --verbosity 1|2|3|4|5 (default=2)\n"
-  "     --noheader\n"
-  "     --noparams\n"
-  "     --notime\n"
-  "     --quiet\n"
-  "\n";
-
-  /* Make sure various options are set to NULL or defaults. */
-  motif_filename = NULL;
-  hmm_type_str = NULL;
-  hmm_type = INVALID_HMM;
-  request_nums = rbtree_create(motif_num_cmp, rbtree_intcpy, free, rbtree_intcpy, free);
-  request_ids = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, rbtree_intcpy, free);
-  request_n = 0;
-  e_threshold = 0.0;
-  complexity_threshold = 0.0;
-  p_threshold = 0.0;
-  order_string = NULL;
-  spacer_states = DEFAULT_SPACER_STATES,
-  fim = FALSE;
-  keep_unused = FALSE;
-  trans_pseudo = DEFAULT_TRANS_PSEUDO;
-  spacer_pseudo = DEFAULT_SPACER_PSEUDO;
-  description = NULL;
-  print_header = TRUE;
-  print_params = TRUE;
-  print_time = FALSE;
-
-  simple_setopt(argc, argv, option_count, options);
-
-  // Parse the command line.
-  while (1) { 
-    int c = 0;
-    char* option_name = NULL;
-    char* option_value = NULL;
-    const char * message = NULL;
-    char *end;
-
-
-    // Read the next option, and break if we're done.
-    c = simple_getopt(&option_name, &option_value, &option_index);
-    if (c == 0) {
-      break;
-    } else if (c < 0) {
-      simple_getopterror(&message);
-      die("Error processing command line options (%s)\n", message);
-    }
-
-    if (strcmp(option_name, "type") == 0) {
-      if (option_value != NULL) {
-        hmm_type_str = option_value;
-      }
-    } else if (strcmp(option_name, "description") == 0) {
-      description = option_value;
-    } else if (strcmp(option_name, "motif") == 0) {
-      if (!store_requested_num(request_nums, option_value)) {
-        die("Error processing \"-motif %s\". "
-            "Option value should be a (non-zero) motif position. "
-            "For example the first motif in the file has the "
-            "position 1 and it's reverse complement has the position -1.\n", 
-            option_value);
-      }
-    } else if (strcmp(option_name, "motif-id") == 0) {
-      if (!store_requested_id(request_ids, option_value)) {
-        die("Error processing \"-motif-id %s\"."
-            "Option value should be a motif identifer and hence "
-            "not just be a + or a -.\n", option_value);
-      }
-    } else if (strcmp(option_name, "nmotifs") == 0) {
-      request_n = atoi(option_value);
-    } else if (strcmp(option_name, "ethresh") == 0) {
-      e_threshold = atof(option_value);
-    } else if (strcmp(option_name, "lowcomp") == 0) {
-      complexity_threshold = atof(option_value);
-    } else if (strcmp(option_name, "pthresh") == 0) {
-      p_threshold = atof(option_value);
-    } else if (strcmp(option_name, "order") == 0) {
-      order_string = option_value;
-    } else if (strcmp(option_name, "nspacer") == 0) {
-      spacer_states = atoi(option_value);
-    } else if (strcmp(option_name, "fim") == 0) {
-      fim = TRUE;
-    } else if (strcmp(option_name, "keep-unused") == 0) {
-      keep_unused = TRUE;
-    } else if (strcmp(option_name, "transpseudo") == 0) {
-      trans_pseudo = atof(option_value);
-    } else if (strcmp(option_name, "spacerpseudo") == 0) {
-      spacer_pseudo = atof(option_value);
-    } else if (strcmp(option_name, "verbosity") == 0) {
-      verbosity = (VERBOSE_T)atoi(option_value);
-    } else if (strcmp(option_name, "noheader") == 0) {
-      print_header = FALSE;
-    } else if (strcmp(option_name, "noparams") == 0) {
-      print_params = FALSE;
-    } else if (strcmp(option_name, "notime") == 0) {
-      print_time = FALSE;
-    } else if (strcmp(option_name, "quiet") == 0) {
-      print_header = print_params = print_time = FALSE;
-      verbosity = QUIET_VERBOSE;
-    }
-  }
-
-  // Read the single required argument.
-  if (option_index + 1 != argc) {
-    fputs(usage, stderr);
-    exit(1);
-  }
-  motif_filename = argv[option_index];
-
-
-  /* Set the model type. */
-  hmm_type = convert_enum_type_str(hmm_type_str, LINEAR_HMM, HMM_STRS, 
-      NUM_HMM_T);
-
-  /* Gotta have positive spacer length. */
-  if (spacer_states <= 0) {
-    die("Negative spacer length (%d).\n", spacer_states);
-  }
-
-  /* Prevent trying to build a complete or star model with ordering. */
-  if (order_string != NULL) {
-    if (hmm_type == COMPLETE_HMM) 
-      die("Can't specify motif order with a completely connected model.");
-    else if (hmm_type == STAR_HMM)
-      die("Can't specify motif order with a star model.");
-  } 
-  /**********************************************
    * LOADING THE MOTIFS
    **********************************************/
   load_filter_process_motifs_for_hmm(
-      request_n,
-      request_nums,
-      request_ids,
-      e_threshold,
-      complexity_threshold,
-      order_string,
-      p_threshold,
-      motif_filename,
+      options.request_n,
+      options.request_nums,
+      options.request_ids,
+      options.e_threshold,
+      options.complexity_threshold,
+      options.order_string,
+      options.p_threshold,
+      options.motif_filename,
       "motif-file", // bg source
       0.0, // motif pseudocount
-      trans_pseudo,
-      spacer_pseudo,
-      keep_unused,
+      options.trans_pseudo,
+      options.spacer_pseudo,
+      options.keep_unused,
       &alph,
       &motifs,
       &background,
@@ -880,12 +901,13 @@ int main(int argc, char *argv[])
       &transp_freq,
       &spacer_ave
       );
+
   /**********************************************
    * BUILDING THE HMM
    **********************************************/
 
   /* Build the motif-based HMM. */
-  if (hmm_type == LINEAR_HMM) {
+  if (options.hmm_type == LINEAR_HMM) {
 
     if (order_spacing == NULL) {
       die("No order specified for the motifs.\n"
@@ -896,11 +918,11 @@ int main(int argc, char *argv[])
 
     build_linear_hmm(
       background,
-      order_spacing,
-      spacer_states,
-      motifs,
-      fim,
-      &the_hmm
+		  order_spacing,
+		  options.spacer_states,
+		  motifs,
+		  options.fim,
+		  &the_hmm
     );
 
   } else  {
@@ -910,24 +932,24 @@ int main(int argc, char *argv[])
 
     motif_tree_to_array(motifs, &flat_motif_list, &num_motifs);
     
-    if (hmm_type == COMPLETE_HMM) {
+    if (options.hmm_type == COMPLETE_HMM) {
       build_complete_hmm(
         background,
-        spacer_states,
+        options.spacer_states,
         flat_motif_list,
         num_motifs,
         transp_freq,
         spacer_ave,
-        fim,
+        options.fim,
         &the_hmm
       );
-    } else if (hmm_type == STAR_HMM) {
+    } else if (options.hmm_type == STAR_HMM) {
       build_star_hmm(
         background,
-        spacer_states,
+        options.spacer_states,
         flat_motif_list,
         num_motifs,
-        fim,
+        options.fim,
         &the_hmm
       );
     }
@@ -935,31 +957,31 @@ int main(int argc, char *argv[])
   }
 
   // Add some global information.
-  copy_string(&(the_hmm->motif_file), motif_filename);
+  copy_string(&(the_hmm->motif_file), options.motif_filename);
 
   /**********************************************
    * WRITING THE HMM
    **********************************************/
 
   /* Print the header. */
-  if (print_header)
+  if (options.print_header)
     write_header(
      program, 
      "",
-     description,
-     motif_filename,
-     NULL,
-     NULL, 
-     stdout
+		 options.description,
+		 options.motif_filename,
+		 NULL,
+		 NULL, 
+		 stdout
     );
 
   /* Write the HMM. */
   write_mhmm(verbosity, the_hmm, stdout);
 
   /* Print the program parameters. */
-  if (print_params) {
+  if (options.print_params) {
     printf("Program parameters for mhmm\n");
-    printf("  MEME file: %s\n", motif_filename);
+    printf("  MEME file: %s\n", options.motif_filename);
     printf("  Motifs:");
     for (node = rbtree_first(motifs); node != NULL; node = rbtree_next(node)) {
       MOTIF_T* motif = (MOTIF_T*)rbtree_value(node);
@@ -967,16 +989,16 @@ int main(int argc, char *argv[])
     }
     printf("\n");
     printf("  Model topology: %s\n",
-        convert_enum_type(hmm_type, HMM_STRS, NUM_HMM_T));
-    printf("  States per spacer: %d\n", spacer_states);
+        convert_enum_type(options.hmm_type, HMM_STRS, NUM_HMM_T));
+    printf("  States per spacer: %d\n", options.spacer_states);
     printf("  Spacers are free-insertion modules: %s\n",
-        boolean_to_string(fim));
+	  boolean_to_string(options.fim));
     printf("\n");
   }
 
   free_array(background);
-  rbtree_destroy(request_ids);
-  rbtree_destroy(request_nums);
+  rbtree_destroy(options.request_ids);
+  rbtree_destroy(options.request_nums);
   free_order(order_spacing);
   free_matrix(transp_freq);
   free_matrix(spacer_ave);

@@ -11,6 +11,7 @@
 #include <stdlib.h> /* For definition of NULL .*/
 #include <string.h>
 
+#include "macros.h"
 #include "motif.h"
 #include "motif-spec.h"
 
@@ -105,6 +106,13 @@ char get_motif_strand
  ***********************************************************************/
 MATRIX_T* get_motif_freqs(MOTIF_T* motif){
   return motif->freqs;
+}
+
+/***********************************************************************
+ * Get the scores
+ ***********************************************************************/
+MATRIX_T* get_motif_scores(MOTIF_T* motif){
+  return motif->scores;
 }
 
 /***********************************************************************
@@ -326,6 +334,10 @@ void copy_motif
     copy_matrix(source->scores, dest->scores);
   } else {
     dest->scores = NULL;
+  }
+  if (dest->url != NULL) {
+    free(dest->url);
+    dest->url = NULL;
   }
   copy_string(&(dest->url), source->url);
 }
@@ -809,6 +821,50 @@ MOTIF_T* dup_rc_motif
   copy_motif(motif, rc_motif);
   reverse_complement_motif(rc_motif);
   return rc_motif;
+}
+
+/***********************************************************************
+ * allocate memory for a motif
+ ***********************************************************************/
+MOTIF_T* allocate_motif(
+  char *id, 
+  ALPH_T alph, 
+  MATRIX_T* scores,
+  MATRIX_T* freqs
+){
+	MOTIF_T* motif = mm_malloc(sizeof(MOTIF_T));
+
+	assert(id != NULL);
+
+	if (freqs != NULL || scores != NULL) {
+    die(
+      "A matrix of scores, or frequencies, or both, "
+      "must be provided when allocating a motif\n"
+    );
+  }
+
+	motif->length = get_num_rows(motif->freqs);
+	motif->alph = alph;
+	motif->flags = 0;
+	motif->evalue = 0.0;
+	motif->num_sites = 0.0;
+	motif->complexity = 0.0;
+
+	int length = strlen(id) + 1;
+	strncpy(motif->id, id, MIN(length, MAX_MOTIF_ID_LENGTH));
+
+  if (scores != NULL) {
+	  motif->scores = duplicate_matrix(scores);
+  }
+  if (scores != NULL) {
+	  motif->freqs = duplicate_matrix(freqs);
+  }
+
+  motif->url = NULL;
+  motif->trim_left = 0;
+  motif->trim_right = 0;
+
+	return motif;
 }
 
 /***********************************************************************

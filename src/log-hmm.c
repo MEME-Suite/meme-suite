@@ -47,10 +47,17 @@ static void convert_to_from_log_state(
 
   // Compute odds for the emission distribution in the source state.
   else if (to_log) {
-    ARRAY_T *g;      // Pseudocount frequencies.
+    ARRAY_T *g = NULL;      // Pseudocount frequencies.
 
     // Get the pseudocount frequencies for modifying observed frequencies.
-    g = get_pseudocount_freqs(alph, source_state->emit, background, target_freq);
+    if ((source_state->type == START_STATE)
+        || (source_state->type == END_STATE) 
+        || (zero_spacer_emit_lo && source_state->type == SPACER_STATE)) { 
+      source_state->emit_odds = allocate_array(alph_size(alph, ALL_SIZE));
+    }
+    else {
+      g = get_pseudocount_freqs(alph, source_state->emit, background, target_freq);
+    }
 
     for (i_emit = 0; i_emit < alph_size(alph, ALPH_SIZE); i_emit++) {
 

@@ -18,8 +18,17 @@ typedef struct reservoir_sampler RESERVOIR_SAMPLER_T;
 
 /***********************************************************************
   Creates a reservoir sampler.
+  If the free_sample function is NULL, the reservoir can only be used 
+  to store doubles. If the function pointer free_sample is provided, 
+  it can store pointers to an abitrary data structure, though all data
+  structrers store in the reservoir must be of the same type.
+  The free_sample function will be used to free the structures as they 
+  are dropped from the reservoir.
  ***********************************************************************/
-RESERVOIR_SAMPLER_T *new_reservoir_sampler(size_t size);
+RESERVOIR_SAMPLER_T *new_reservoir_sampler(
+  size_t size, 
+  void (*free_sample)(void *)
+);
 
 /***********************************************************************
   Frees memory associated with a reservoir sampler.
@@ -57,5 +66,10 @@ double *get_reservoir_samples(RESERVOIR_SAMPLER_T *reservoir);
   Submit one sample to the reservoir sampler.
  ***********************************************************************/
 void reservoir_sample(RESERVOIR_SAMPLER_T *reservoir, double value);
+
+/***********************************************************************
+  Submit one sample pointer to the reservoir sampler.
+ ***********************************************************************/
+void reservoir_sample_pointer(RESERVOIR_SAMPLER_T *reservoir, void *sample);
 
 #endif

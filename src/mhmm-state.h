@@ -71,7 +71,7 @@ extern int NUM_HMM_T;
 struct mhmm {
   HMM_T          type;          // LINEAR_HMM or COMPLETE_HMM 
   BOOLEAN_T      log_odds;      // Is this HMM in log-odds form? 
-  int		 num_motifs;	// Number of motifs in this HMM.
+  int            num_motifs;    // Number of motifs in this HMM.
   int            num_states;    // Total number of states. 
   int            num_spacers;   // Number of spacer states. 
   int            spacer_states; // Number of states per spacer. 
@@ -89,8 +89,8 @@ struct mhmm {
   // The hot_states list is all the states that need to be considered
   // during dynamic programming.  Some states can be skipped in motif-scoring
   // mode, so using the hot_states list saves loads of time.
-  int*		 hot_states;	// States used in dp.
-  int		 num_hot_states;// Number of hot states.
+  int* hot_states;    // States used in dp.
+  int num_hot_states; // Number of hot states.
 };
 
 /************************************************************************

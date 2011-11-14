@@ -189,4 +189,15 @@ void calc_evalues (
   int t                 // Use as length of targets if non-zero.
 );
 
+/*************************************************************************
+* Calculate the p-values of sequence scores and store them in the CISML
+*************************************************************************/
+void calc_pq_values (
+  CISML_T *cisml,
+  EVD_SET *evd_set, 	// EVD parameters.
+  int n, 		// Number of sequences or matches.
+  int q,		// Length of query.
+  int t		 	// Use as length of targets if non-zero.
+);    
+
 #endif

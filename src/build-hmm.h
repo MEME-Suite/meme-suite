@@ -27,7 +27,7 @@ BOOLEAN_T verify_trans_matrix
  * Build a linear HMM.
  *************************************************************************/
 void build_linear_hmm
-  (ARRAY_T*  spacer_dist,
+  (ARRAY_T*  background,
    ORDER_T*  order_spacing,
    int       spacer_length, 
    RBTREE_T* motifs,

@@ -68,7 +68,11 @@ ETCFILES = \
   hmm-text.xsl \
   logging.conf \
   mast-to-html.xsl \
-  meme-chip.tmpl \
+  mcast-to-gff3.xsl \
+  mcast-to-html.xsl \
+  mcast-to-text.xsl \
+  mcast-to-wiggle.xsl \
+	meme-chip.tmpl \
   meme-to-html.xsl \
   meme.doc \
   prior1.plib \

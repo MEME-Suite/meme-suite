@@ -791,7 +791,7 @@ static void build_complete_state
       state_type == END_MOTIF_STATE) {
     a_state->w_motif = get_motif_length(motif);
   } else {
-    a_state->w_motif = 0;
+    a_state->w_motif = 1;
   }
   
 
@@ -1165,14 +1165,27 @@ static void build_star_state
       state_type == END_MOTIF_STATE) {
     a_state->w_motif = w_motif;
   } else {
-    a_state->w_motif = 0;
+    a_state->w_motif = 1;
   }
 
   // Set up the emission distribution and a few other tidbits.
+  a_state->emit = allocate_array(alph_size);
+  a_state->emit_odds = allocate_array(alph_size);
   if (freqs != NULL) { // Start and end states have no emissions.
-    a_state->emit = allocate_array(alph_size);
     copy_array(freqs, a_state->emit);
   }
+  else {
+    // When reading an MHMM file the start and end emissions
+    // were assign 1.0 probabilities. For consitency between
+    // HMM constructed in memory and those read from disk
+    // we'll do it here as well.
+    int i_alph;
+    for (i_alph = 0; i_alph < alph_size; i_alph++) {
+      set_array_item(i_alph, 1.0, a_state->emit);
+      set_array_item(i_alph, 1.0, a_state->emit_odds);
+    }
+  }
+
   a_state->num_sites = num_sites;
   a_state->i_motif = i_motif;
   strcpy(a_state->motif_id, motif_id);
@@ -1334,7 +1347,7 @@ void build_star_hmm
   /* Allocate the model. */
   allocate_mhmm(alph, num_states, the_hmm);
 
-  /* Record that this is a completely connected model. */
+  /* Record that this is a star model. */
   (*the_hmm)->type = STAR_HMM;
 
   /* Record the number of motifs in the model. */
@@ -1352,6 +1365,9 @@ void build_star_hmm
 
   // Put the background distribution into the model.
   copy_array(background, (*the_hmm)->background);
+
+  // Size of the alphabet, including ambiguity codes.
+  int full_alph_size = alph_size(alph, ALL_SIZE);
 
   /* Build the begin state. */
   build_star_state(START_STATE,
@@ -1377,7 +1393,7 @@ void build_star_hmm
 		     DEFAULT_SPACER_LENGTH,
 		     background,
 		     SPACER_NUMSITES,
-		     alph_size(alph, ALL_SIZE),
+		     full_alph_size,
 		     NON_MOTIF_INDEX,
 		     NON_MOTIF_ID,
 		     i_position,
@@ -1399,7 +1415,7 @@ void build_star_hmm
 		     0, // Expected spacer length.
 		     get_matrix_row(i_position, get_motif_freqs(this_motif)),
 		     get_motif_nsites(this_motif),
-		     alph_size(alph, ALL_SIZE),
+		     full_alph_size,
 		     i_motif,
 		     get_full_motif_id(this_motif),
 		     i_position,
@@ -1415,7 +1431,7 @@ void build_star_hmm
 		       0, // Expected spacer length. 
 		       get_matrix_row(i_position, get_motif_freqs(this_motif)),
 		       get_motif_nsites(this_motif),
-		       alph_size(alph, ALL_SIZE),
+		       full_alph_size,
 		       i_motif,
 		       get_full_motif_id(this_motif),
 		       i_position, 
@@ -1431,7 +1447,7 @@ void build_star_hmm
 		     0, // Expected spacer length.
 		     get_matrix_row(i_position, get_motif_freqs(this_motif)),
 		     get_motif_nsites(this_motif),
-		     alph_size(alph, ALL_SIZE),
+		     full_alph_size,
 		     i_motif,
 		     get_full_motif_id(this_motif),
 		     i_position,
@@ -1449,7 +1465,7 @@ void build_star_hmm
 		   0, // Expected spacer length.
 		   NULL, // Emissions
 		   0, // Number of sites.
-		   0, // Size of emissions.
+		   full_alph_size,
 		   nmotifs,
 		   NON_MOTIF_ID,
 		   NON_MOTIF_POSITION,

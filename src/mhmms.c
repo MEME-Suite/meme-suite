@@ -1238,11 +1238,14 @@ void calc_evalues (
     stored_scores[i] = stored_keys[i];
     // E-value is new key.
     t_or_gc = evd_set->exponential ? stored_gcs[i] : (t ? t : stored_lengths[i]); 
-    evalue = stored_keys[i] = Evd_set_evalue(n, 
+    evalue = stored_keys[i] 
+      = Evd_set_evalue(
+            n, 
 				    stored_keys[i], 
-      				    t_or_gc,
-      				    q, 
-				    *evd_set);
+      			t_or_gc,
+      			q, 
+				    *evd_set
+          );
     if (evalue < evd_set->min_e) evd_set->min_e = evalue;
     if (evalue < 1) {
       evd_set->outliers++;
@@ -1250,6 +1253,42 @@ void calc_evalues (
     }
   }
 } // calc_evalues 
+
+/*************************************************************************
+* Calculate the p-values of sequence scores and store them in the CISML
+*************************************************************************/
+void calc_pq_values (
+  CISML_T *cisml,
+  EVD_SET *evd_set, 	// EVD parameters.
+  int n, 		// Number of sequences or matches.
+  int q,		// Length of query.
+  int t		 	// Use as length of targets if non-zero.
+)    
+{
+  int i;
+  double t_or_gc;
+
+  if (evd_set->n <= 0) return;			// no EVD available 
+
+  // Get min(E-value) and sum of log(E).
+  evd_set->outliers = 0;			// Number with E < 1.
+  evd_set->min_e = BIG;				// Smallest E-value.
+  evd_set->sum_log_e = 0;			// Sum of log(E < 1).
+
+  int num_multi_patterns = get_cisml_num_multi_patterns(cisml);
+  MULTI_PATTERN_T **multi_patterns = get_cisml_multi_patterns(cisml);
+  for (i=0; i< num_multi_patterns; i++) {
+    double pvalue;
+    double score = get_multi_pattern_score(multi_patterns[i]);
+    pvalue = evd_set_pvalue(score, t, q, *evd_set);
+    set_multi_pattern_pvalue(multi_patterns[i], pvalue);
+    MULTI_PATTERN_MATCH_T *match = get_multi_pattern_match(multi_patterns[i]);
+    set_multi_pattern_match_evalue(match, n * pvalue);
+  }
+
+  multi_pattern_calculate_qvalues(num_multi_patterns, multi_patterns, NULL);
+
+} // calc_pq_values
 
 #ifdef MAIN
 #include "simple-getopt.h"

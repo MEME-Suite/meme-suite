@@ -746,7 +746,7 @@ char *get_last_modified_time(char *filename, char *date_buffer) {
  ****************************************************************************/
 void copy_string
  (char** target,
-  char*  source)
+  const char*  source)
 {
   if (source == NULL) {
     *target = NULL;

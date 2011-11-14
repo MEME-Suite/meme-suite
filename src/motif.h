@@ -24,6 +24,7 @@
 #define MAX_MOTIF_URL_LENGTH 500
 
 typedef struct motif_t MOTIF_T;
+
 /***********************************************************************
  * Get the motif id.
  ***********************************************************************/
@@ -50,6 +51,12 @@ char* get_motif_st_id
  * Get the frequencies
  ***********************************************************************/
 MATRIX_T* get_motif_freqs
+  (MOTIF_T* motif);
+
+/***********************************************************************
+ * Get the scores
+ ***********************************************************************/
+MATRIX_T* get_motif_scores
   (MOTIF_T* motif);
 
 /***********************************************************************
@@ -270,6 +277,16 @@ int get_info_content_position
  * Returns the string that is the best possible match to the given motif.
  ***********************************************************************/
 char *get_best_possible_match(MOTIF_T *motif);
+
+/***********************************************************************
+ * Allocate and initialize a motif
+ ***********************************************************************/
+MOTIF_T* allocate_motif(
+  char *id, 
+  ALPH_T alph, 
+  MATRIX_T* scores,
+  MATRIX_T* freqs
+);
 
 /***********************************************************************
  * Duplicates and reverse complements the motif

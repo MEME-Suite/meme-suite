@@ -32,11 +32,22 @@ const int ELEMENT_INCREMENT = 500;
 // Define data structures related to CisML format.
 
 struct multi_pattern {
+  MULTI_PATTERN_MATCH_T *match; // May be NULL
   double *score; // May be NULL
   double *pvalue; // May be NULL
   int num_patterns; // Count of child patterns in this multi-pattern
   int num_allocated_patterns; // Size of pattern array
   PATTERN_T **patterns; // Array of child patterns in this multi-pattern
+};
+
+struct multi_pattern_match {
+  char *clusterid; // Required
+  char *seq_name; // Required
+  char *sequence; // May be null
+  int start; // Required
+  int stop; // Required
+  double evalue;
+  double qvalue;
 };
 
 struct pattern {
@@ -131,90 +142,11 @@ struct cisml {
 
 };
 
-/**********************************************************************
-  compare_matched_elements
-
-  Compare two objects, treating them as matched elements
-**********************************************************************/
-int compare_matched_elements(void *p1, void *p2) {
-
-  MATCHED_ELEMENT_T *e1 = (MATCHED_ELEMENT_T *) p1;
-  MATCHED_ELEMENT_T *e2 = (MATCHED_ELEMENT_T *) p2;
-
-  if (e1->pvalue < e2->pvalue) {
-    return 1;
-  }
-  else if (e1->pvalue > e2->pvalue) {
-    return -1;
-  }
-  else {
-    // If p-values are equal, compare staring postions
-    // to break the time.
-    return e1->start < e2->start ? 1: -1;
-  }
-
-}
-
-/**********************************************************************
-  destroy_matched_element
-
-  Destroy an object, treating it as a matched element
-  For use with HEAP.
-**********************************************************************/
-void destroy_matched_element(void *p) {
-
-  MATCHED_ELEMENT_T *e = (MATCHED_ELEMENT_T *) p;
-  free_matched_element(e);
-
-}
-
-/**********************************************************************
-  copy_matched_element
-
-  Copy an object, treating it as a matched element
-  For use with HEAP.
-**********************************************************************/
-void *copy_matched_element(void *p) {
-
-  MATCHED_ELEMENT_T *e = (MATCHED_ELEMENT_T *) p;
-  MATCHED_ELEMENT_T *new_e = allocate_matched_element_with_score(
-      e->start,
-      e->stop,
-      e->score,
-      e->pvalue,
-      e->parent_sequence
-    );
-  new_e->qvalue = e->qvalue;
-  new_e->clusterid = e->clusterid;
-  new_e->sequence = e->sequence;
-  new_e->strand = e->strand;
-  return new_e;
-
-}
-
-/**********************************************************************
-  reduce_pattern_matched_elements
-
-  To conserve memory, remove the least significant matched_elements.
-  We want to remove at least PERCENT_ELEMENT_DISCARD * num_matched_elements,
-  but we may remove more if there remain matched elments with a
-  p-value equal to the delected elements.
-
-**********************************************************************/
+// Forward declarations
+static int compare_matched_elements(void *p1, void *p2);
+static void *copy_matched_element(void *p);
+static void destroy_matched_element(void *p);
 static void reduce_pattern_matched_elements(PATTERN_T *pattern);
-
-/*************************************************************************
- * sort_matched_elements
- *
- * Sort a an array of pointers to matched-elements sites by pvalue
- * or by sequence name and position.
- *************************************************************************/
-void sort_matched_elements(
-  BOOLEAN_T sort_by_pvalue,
-  int num_elements,
-  MATCHED_ELEMENT_T **elements
-);
-
 
 /**********************************************************************
   allocate_cisml
@@ -730,6 +662,10 @@ void free_multi_pattern(MULTI_PATTERN_T *multi_pattern) {
 
   assert(multi_pattern != NULL);
 
+  if (multi_pattern->match != NULL) {
+    free_multi_pattern_match(multi_pattern->match);
+  }
+
   while(multi_pattern->num_patterns > 0) {
     free_pattern(multi_pattern->patterns[--multi_pattern->num_patterns]);
   }
@@ -845,6 +781,32 @@ int get_multi_pattern_num_patterns(MULTI_PATTERN_T *multi_pattern) {
 }
 
 /**********************************************************************
+  get_multi_pattern_match
+
+  Sets the match member in a cisml multi-pattern object.
+**********************************************************************/
+MULTI_PATTERN_MATCH_T *get_multi_pattern_match(
+  MULTI_PATTERN_T *multi_pattern
+) {
+  assert(multi_pattern != NULL);
+  return multi_pattern->match;
+}
+
+/**********************************************************************
+  set_multi_pattern_match
+
+  Sets the match member in a cisml multi-pattern object.
+**********************************************************************/
+void set_multi_pattern_match(
+  MULTI_PATTERN_T *multi_pattern, 
+  MULTI_PATTERN_MATCH_T *match
+) {
+  assert(multi_pattern != NULL);
+  assert(match != NULL);
+  multi_pattern->match = match;
+}
+
+/**********************************************************************
   get_multi_pattern_patterns
 
   Gets the array of pointers to patterns from a cisml object.
@@ -878,6 +840,97 @@ void add_multi_pattern_pattern(
   }
   multi_pattern->patterns[multi_pattern->num_patterns] = pattern;
   multi_pattern->num_patterns++;
+}
+
+/**********************************************************************
+  allocate_multi_pattern_match
+
+  Constructor for the cisml multi_pattern_match data structure.
+**********************************************************************/
+MULTI_PATTERN_MATCH_T *allocate_multi_pattern_match(
+    char *seq_name,
+    char *seq,
+    int start,
+    int stop,
+    double evalue 
+) {
+
+  assert(seq_name != NULL);
+  assert(start >= 0);
+  assert(stop >= 0);
+
+  static int cluster_id = 0;
+
+  // Allocate memory and initialze fields
+  MULTI_PATTERN_MATCH_T *match = mm_malloc(sizeof(MULTI_PATTERN_MATCH_T));
+  ++cluster_id;
+  match->clusterid = mm_malloc(100);
+  sprintf(match->clusterid, "cluster-%d", cluster_id);
+  match->seq_name = strdup(seq_name);
+  if (seq != NULL) {
+    match->sequence = strdup(seq);
+  }
+  match->start = start;
+  match->stop = stop;
+  match->evalue = evalue;
+  match->qvalue = NaN();
+
+  return match;
+}
+
+/**********************************************************************
+  free_multi_pattern_match
+
+  Destructor for the cisml multi_pattern_match data structure.
+**********************************************************************/
+void free_multi_pattern_match(MULTI_PATTERN_MATCH_T *match) {
+
+  assert(match != NULL);
+
+  myfree(match->clusterid);
+  myfree(match->seq_name);
+  myfree(match->sequence);
+  myfree(match);
+}
+
+/**********************************************************************
+  set_multi_pattern_match_evalue
+
+  Sets the evalue member in a cisml multi_pattern_match object.
+**********************************************************************/
+void set_multi_pattern_match_evalue(MULTI_PATTERN_MATCH_T *match, double evalue) {
+  assert(match != NULL);
+  match->evalue = evalue;
+}
+
+/**********************************************************************
+  get_multi_pattern_match_pvalue
+
+  Gets the evalue member from a cisml multi_pattern_match object.
+**********************************************************************/
+double get_multi_pattern_match_evalue(MULTI_PATTERN_MATCH_T* match) {
+  assert(match != NULL);
+  return match->evalue;
+}
+
+/**********************************************************************
+  set_multi_pattern_match_qvalue
+
+  Sets the qvalue member in a cisml multi_pattern_match object.
+**********************************************************************/
+void set_multi_pattern_match_qvalue(MULTI_PATTERN_MATCH_T *match, double qvalue) {
+  assert(match != NULL);
+  match->qvalue = qvalue;
+}
+
+/**********************************************************************
+  get_multi_pattern_match_qvalue
+
+  Gets the qvalue member from a cisml multi_pattern_match object.
+**********************************************************************/
+double get_multi_pattern_match_qvalue(MULTI_PATTERN_MATCH_T* match) {
+  assert(match != NULL);
+  return match->qvalue;
 }
 
 /**********************************************************************
@@ -2034,7 +2087,7 @@ MATCHED_ELEMENT_T *allocate_matched_element(
   element->has_qvalue = FALSE;
   element->clusterid = NULL;
   element->sequence = NULL;
-  element->strand = '\0';
+  element->strand = (start < stop) ? '+' : '-';
 
   return element;
 }
@@ -2360,6 +2413,67 @@ char get_matched_element_strand(MATCHED_ELEMENT_T* element, char strand) {
 
 }
 
+/**********************************************************************
+  compare_matched_elements
+
+  Compare two objects, treating them as matched elements
+**********************************************************************/
+static int compare_matched_elements(void *p1, void *p2) {
+
+  MATCHED_ELEMENT_T *e1 = (MATCHED_ELEMENT_T *) p1;
+  MATCHED_ELEMENT_T *e2 = (MATCHED_ELEMENT_T *) p2;
+
+  if (e1->pvalue < e2->pvalue) {
+    return 1;
+  }
+  else if (e1->pvalue > e2->pvalue) {
+    return -1;
+  }
+  else {
+    // If p-values are equal, compare staring postions
+    // to break the time.
+    return e1->start < e2->start ? 1: -1;
+  }
+
+}
+
+/**********************************************************************
+  copy_matched_element
+
+  Copy an object, treating it as a matched element
+  For use with HEAP.
+**********************************************************************/
+void *copy_matched_element(void *p) {
+
+  MATCHED_ELEMENT_T *e = (MATCHED_ELEMENT_T *) p;
+  MATCHED_ELEMENT_T *new_e = allocate_matched_element_with_score(
+      e->start,
+      e->stop,
+      e->score,
+      e->pvalue,
+      e->parent_sequence
+    );
+  new_e->qvalue = e->qvalue;
+  new_e->clusterid = e->clusterid;
+  new_e->sequence = e->sequence;
+  new_e->strand = e->strand;
+  return new_e;
+
+}
+
+/**********************************************************************
+  destroy_matched_element
+
+  Destroy an object, treating it as a matched element
+  For use with HEAP.
+**********************************************************************/
+static void destroy_matched_element(void *p) {
+
+  MATCHED_ELEMENT_T *e = (MATCHED_ELEMENT_T *) p;
+  free_matched_element(e);
+
+}
+
 /*********************************************************************
   print_cisml_matched_elements()
 
@@ -2603,6 +2717,43 @@ void print_cisml_patterns(
   }
 }
 
+/*********************************************************************
+  print_cisml_multi_pattern_match()
+
+  Print the XML for the multi-pattern match element under a scanned sequence.
+**********************************************************************/
+void print_cisml_multi_pattern_match(
+  FILE *out,
+  MULTI_PATTERN_MATCH_T *match
+) {
+
+  fprintf(
+    out,
+    "<mem:match cluster-id=\"%s\" seq-name=\"%s\" start=\"%d\" stop=\"%d\" " 
+    "evalue=\"%3.1g\" qvalue=\"%3.1g\">",
+    match->clusterid,
+    match->seq_name,
+    match->start,
+    match->stop,
+    match->evalue,
+    match->qvalue
+  );
+  if (match->sequence != NULL) {
+    if (strlen(match->sequence) != (match->stop - match->start)) {
+      fprintf(
+        stderr, 
+        "Match sequence fault! seq start = %d seq stop = %d, seq_len = %ld\n",
+        match->start,
+        match->stop,
+        strlen(match->sequence)
+      );
+    }
+    fprintf(out, "%s\n", match->sequence);
+  }
+  fputs("</mem:match>\n", out);
+
+}
+
 /**********************************************************************
   print_cisml_multi_patterns
 
@@ -2617,20 +2768,26 @@ void print_cisml_multi_patterns(
 
   int i = 0;
   for(i = 0; i < num_multi_patterns; i++) {
+    double *pvalue_cutoff = cisml->site_pvalue_cutoff;
+    double *pvalue = multi_patterns[i]->pvalue;
+    if (pvalue != NULL && pvalue_cutoff != NULL && *pvalue > *pvalue_cutoff) {
+      continue;
+    }
     fprintf(out, "<multi-pattern-scan");
     if (has_multi_pattern_score(multi_patterns[i])) {
-      double score = get_multi_pattern_score(multi_patterns[i]);
-      fprintf( out, " score=\"%g\"", score);
+      fprintf( out, " score=\"%g\"", *multi_patterns[i]->score);
     }
     if (has_multi_pattern_pvalue(multi_patterns[i])) {
-      double pvalue = get_multi_pattern_pvalue(multi_patterns[i]);
-      fprintf( out, " pvalue=\"%g\"", pvalue);
+      fprintf( out, " pvalue=\"%3.1g\"", *pvalue);
     }
     fprintf(out, ">\n");
     int num_patterns = get_multi_pattern_num_patterns(multi_patterns[i]);
     if (num_patterns > 0) {
       PATTERN_T **patterns = get_multi_pattern_patterns(multi_patterns[i]);
       print_cisml_patterns(cisml, out, num_patterns, patterns);
+    }
+    if (multi_patterns[i]->match != NULL) {
+      print_cisml_multi_pattern_match(out, multi_patterns[i]->match);
     }
     fprintf(out, "</multi-pattern-scan>\n");
   }
@@ -2774,7 +2931,6 @@ int register_namespaces(xmlXPathContextPtr xpathCtx, const xmlChar* nsList) {
 			*(next++) = '\0';
 		}
 
-		fprintf(stderr,"%s %s\n",prefix,href);
 		if(xmlXPathRegisterNs(xpathCtx, prefix, href) != 0) {
 			fprintf(stderr,"Error: unable to register NS with prefix=\"%s\" and href=\"%s\"\n", prefix, href);
 			xmlFree(nsListDup);
@@ -3353,8 +3509,8 @@ void sort_matched_elements(
 }
 
 /*************************************************************************
- * Calculate the q-values corresponding from the the p-values of the
- * matched elements.
+ * Calculate the q-values for each matched-element in this pattern
+ * from the p-values.
  *************************************************************************/
 void pattern_calculate_qvalues(PATTERN_T *pattern, ARRAY_T *sampled_pvalues) {
 
@@ -3408,11 +3564,118 @@ void pattern_calculate_qvalues(PATTERN_T *pattern, ARRAY_T *sampled_pvalues) {
     free_array(pvalues);
 
     // Sort by sequence ID and position.
-    // Since we are putting out XML there is no need to sot
+    // Since we are putting out XML there is no need to sort
     // matched-elements back into positon order.
   }
 
   pattern->qvalues_computed = TRUE;
+
+}
+
+/*************************************************************************
+ * Compare two matched-elements by pvalue for 'qsort'.
+ *************************************************************************/
+static int multi_pattern_compare_by_pvalue
+  (const void* mp1,
+   const void* mp2)
+{
+  const double key1 = *((*((MULTI_PATTERN_T **) mp1))->pvalue);
+  const double key2 = *((*((MULTI_PATTERN_T **) mp2))->pvalue);
+
+  if (key1 < key2) {
+    return(-1);
+  } 
+  else if (key1 > key2) {
+    return(1);
+  }
+  else {
+    return(0);
+  }
+}
+
+/*************************************************************************
+ * sort_multi_patterns
+ *
+ * Sort a an array of pointers to multi-patters by pvalue
+ *************************************************************************/
+void sort_multi_patterns(
+  int num_multi_patterns,
+  MULTI_PATTERN_T **multi_patterns
+) {
+
+  assert(multi_patterns != NULL);
+
+  // Tell the user what's up.
+  if (verbosity > NORMAL_VERBOSE) {
+    fprintf(
+      stderr, 
+      "Sorting %d matches "
+      "by p-value.\n", 
+      num_multi_patterns
+    );
+  }
+
+  qsort(
+    (void *) multi_patterns,
+    num_multi_patterns,
+    sizeof(MULTI_PATTERN_T *),
+    multi_pattern_compare_by_pvalue
+  );
+
+}
+
+/*************************************************************************
+ * Calculate the q-values corresponding from the the p-values of the
+ * multi-patterns
+ *************************************************************************/
+void multi_pattern_calculate_qvalues(
+  int num_multi_patterns,
+  MULTI_PATTERN_T **multi_patterns, 
+  ARRAY_T *sampled_pvalues
+) {
+
+  assert(multi_patterns != NULL);
+
+  // Tell the user what's up.
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Computing q-values.\n");
+  }
+
+  // To calculate q-value pvalue must be sorted
+  sort_multi_patterns(num_multi_patterns, multi_patterns);
+
+  // Extract the p-values into an array.
+  ARRAY_T* pvalues = allocate_array(num_multi_patterns);
+  MULTI_PATTERN_T *mp = NULL;
+  int i_mp = 0;
+  for (i_mp = 0; i_mp < num_multi_patterns; i_mp++) {
+    mp = multi_patterns[i_mp];
+    set_array_item(i_mp, get_multi_pattern_pvalue(mp), pvalues);
+  }
+
+  // Convert them to q-values.
+  compute_qvalues(
+    FALSE, // Don't stop with FDR
+    TRUE, // Try to esimate pi0
+    NULL, // Don't store pi-zero in a file.
+    NUM_BOOTSTRAPS,
+    NUM_BOOTSTRAP_SAMPLES,
+    NUM_LAMBDA,
+    MAX_LAMBDA,
+    num_multi_patterns,
+    pvalues,
+    sampled_pvalues
+  );
+
+  // Update the multi-patterns with the q-values.
+  for (i_mp = 0; i_mp < num_multi_patterns; i_mp++) {
+    set_multi_pattern_match_qvalue(
+      multi_patterns[i_mp]->match,
+      get_array_item(i_mp, pvalues)
+    );
+  }
+
+  free_array(pvalues);
 
 }
 

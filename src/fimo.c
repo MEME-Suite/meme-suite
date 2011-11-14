@@ -1040,7 +1040,7 @@ int main(int argc, char *argv[]) {
   // Create p-value sampling reservoir
   RESERVOIR_SAMPLER_T *reservoir = NULL;
   if (!options.text_only) {
-    reservoir = new_reservoir_sampler(10000);
+    reservoir = new_reservoir_sampler(10000, NULL);
   }
 
   /**************************************************************

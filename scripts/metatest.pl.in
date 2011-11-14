@@ -112,11 +112,18 @@ $test_results += &test_dreme();
 $test_results += &test_centrimo();
     
 # Test mcast (basic)
-$test_results += &test_program($update, $continue, "mcast", 
-  "--text -verbosity 1 --quiet"
-    . " meme/meme.lex0.zoops"
-    . " common/lex0.s",
-    "mcast/lex0.zoops.mcast");
+$test_results += &test_program(
+  $update, 
+  $continue, 
+  "mcast", 
+  " meme/meme.lex0.zoops common/lex0.s",
+  " mcast/lex0.zoops.mcast",
+  undef,
+  "mcast.txt",
+  "mcast_test_out",
+  undef,
+  ["# Create date", "microsec/character"]
+);
 
 # Test mhmms with --maxseqs option (r1635)
 $test_results += &test_program($update, $continue, "mhmms", 
@@ -124,6 +131,20 @@ $test_results += &test_program($update, $continue, "mhmms",
     . " mhmm/crp0.linear.mhmm"
     . " common/crp0.fasta",
     "mhmms/r1635.maxseqs.mhmms");
+
+# Test mhmmscan with text output
+$test_results += &test_program(
+   $update,
+   $continue,
+   "mhmmscan", 
+   " --text mhmm/crp0.linear.mhmm common/crp0.fasta",
+   "mhmmscan/mhmmscan.txt",
+   undef,
+   undef,
+   undef,
+   undef,
+   ["Create date", "microsec", "millisec", "# version", "Total time"]
+);
 
 # Test mhmms with --global option (r1635)
 $test_results += &test_program($update, $continue, "mhmms", 
@@ -460,7 +481,7 @@ sub test_core {
 ############################################################################
 
 sub test_program {
-  my($update, $continue, $program, $arguments, $good_file, $bindir, $output, $out_dir, $dir_param) = @_;
+  my($update, $continue, $program, $arguments, $good_file, $bindir, $output, $out_dir, $dir_param, $ignore) = @_;
   my $result = 1;
   $output = "/var/tmp/$program.$$.tmp" unless defined($output) || defined ($out_dir);
   $out_dir = "" unless defined($out_dir); # exact same semantics as before changing to argument
@@ -471,19 +492,8 @@ sub test_program {
   printf('*' x 79 . "\n");
   printf("Testing $program . . . \n");
 
-  # Some programs only write to a file in a directory.
-  if ($program eq "mcast") {
-    $out_dir = "$output";
-    system("mkdir $out_dir");
-    $output .= "/$program.txt";
-  } elsif ($out_dir) {
-      $output = "$program.txt" unless $output;
-      $output = $out_dir."/".$output;
-  }
-
-  #if (defined($stdin)) {
-  #    $arguments .= " < $stdin";
-  #}
+  $output = "$program.txt" unless $output;
+  $output = $out_dir."/".$output;
 
   # Run the program and collect the error level.
   if ($out_dir) {
@@ -496,11 +506,15 @@ sub test_program {
     $result = $? >> 8;
   }
 
-  # Eliminate any lines that might differ, but are irrelevant
-  system("sed -e '/xml-stylesheet/d' $output > $output.sed");
-
   # Diff the results with the desired results.
-  my $diff = `diff $good_file $output.sed`;
+  # Build the string describing patterns to ignore in diff.
+  my $ignore_string = "";
+  if (defined $ignore) {
+    foreach my $item (@$ignore) {
+      $ignore_string .= "-I \"$item\" ";
+    }
+  }
+  my $diff = `diff $ignore_string $good_file $output`;
 
   # Check for problems and die if any happened.
   if (($diff ne "") || ($result != 0) || ($? >> 8 != 0)) {

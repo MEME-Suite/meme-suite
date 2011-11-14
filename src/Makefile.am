@@ -142,6 +142,7 @@ libcommon_la_SOURCES = \
   metameme.c \
   mhmm.c \
   mhmms.c \
+  mhmmscan.c \
   mhmm-state.c \
   motif-in.c \
   motif-in-common.c \
@@ -184,6 +185,7 @@ libcommon_la_SOURCES = \
   string-match.c \
   subst-matrix.c \
   substmatrix-table.c \
+  transfac.c \
   tree.c \
   utils.c \
   write-mhmm.c \
@@ -623,6 +625,7 @@ EXTRA_DIST = \
   partition.h \
   prior.h \
   prior-dist.h \
+	projrel.h \
   data-block.h \
   data-block-reader.h \
   prior-reader-from-psp.h \
@@ -663,6 +666,7 @@ EXTRA_DIST = \
   subst-matrix.h \
   substmatrix-table.h \
   tomtom.h \
+  transfac.h \
   tree.h \
   ureadseq.h \
   user.h \
