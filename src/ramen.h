@@ -45,7 +45,7 @@ typedef struct  {
 	char* bg_filename; //file to get base freqs from
 	int bg_format; //whether it's fasta, meme, etc.
 	int motif_format; //is the motif file meme or tamo
-	char* motif_filename; //filename of the motif library
+	char** motif_filenames; //filename of the motif library
 	char* sequence_filename; //input sequences in fasta format
 	float pseudocount; //add to the motif frequency counts
     int repeats; //how many times to sample for p-value.
@@ -56,6 +56,7 @@ typedef struct  {
 	BOOLEAN_T linreg_normalise;
 	BOOLEAN_T linreg_switchxy;
 	char* linreg_dump_dir;
+	int number_motif_files;
 } ramen_arg_t;
 
 typedef struct {

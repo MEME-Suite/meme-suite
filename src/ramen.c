@@ -33,7 +33,7 @@
 #include "motif.h"
 #include "array.h"
 #include "macros.h"
-#include "motif.h"
+#include "motif-in.h"
 #include "matrix.h"
 #include "regress.h"
 
@@ -47,7 +47,14 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 static const double range = 100; // used for creating PSSMs
 static const int gcbins = 1; // used for creating PSSMs
 
-
+static long ramen_score_sequence(
+                        SEQ_T*          seq,      // sequence to scan
+                        MOTIF_T*        motif,    // motif to score
+                        ARRAY_T*        bg_freqs, // 0-order background
+                        char*           seq_name, // name of sequence (if NULL get from seq
+                        double          pthresh,  // only score pvalues < pthresh
+                        PSSM_T*         pssm      // PSSM representation of motif
+);
 
 /*
  * Global Variables
@@ -224,20 +231,9 @@ void ramen_getopt(int argc, char *argv[]) {
     option_index++;
   }
 
-  // Must have sequence and motif files
-  if (argc != option_index + 2) {
-    fprintf(stderr, "Error: Must specify a motif file and sequence file.\n");
-    ramen_usage();
-    ramen_terminate(1);
-  }
-  args.motif_filename = argv[argc-2];
-  args.sequence_filename = argv[argc-1];
-
-  if (args.bg_format == MOTIF_BG) { //bgfile is the same as the motif file.
-    //TODO: make more robust 
-    args.bg_filename = argv[option_index];
-    args.bg_filename = NULL;
-  }
+  args.sequence_filename = argv[option_index];
+  args.motif_filenames = &argv[option_index+1]; // FIXME: must now iterate until argc getting all motif DB filenames
+  args.number_motif_files = argc-option_index-1;
 
   /* Now validate the options.
    *
@@ -247,13 +243,17 @@ void ramen_getopt(int argc, char *argv[]) {
    *   - no sequences
    *   - each file exists.
    */
-
-  if (args.motif_filename == NULL) {
+  if (args.motif_filenames == NULL) {
     fprintf(stderr, "Error: Motif file not specified.\n");
     bad_options = TRUE;
-  } else if (!file_exists(args.motif_filename)) {
-    fprintf(stderr, "Error: Specified motif '%s' file does not exist.\n", args.motif_filename);
-    bad_options = TRUE;
+  } else {
+        int i;
+        for (i = 0; i < args.number_motif_files; i++) {
+            if (!file_exists(args.motif_filenames[i])) {
+                fprintf(stderr, "Error: Specified motif '%s' file does not exist.\n", args.motif_filenames[i]);
+                bad_options = TRUE;
+            }
+        }
   }
   if (args.sequence_filename == NULL) {
     fprintf(stderr, "Error: Sequence file not specified.\n");
@@ -262,6 +262,13 @@ void ramen_getopt(int argc, char *argv[]) {
     fprintf(stderr, "Error: Specified sequence file does not exist.\n");
     bad_options = TRUE;
   }
+
+  if (args.bg_format == MOTIF_BG) { //bgfile is the same as the motif file.
+    //TODO: make more robust 
+    args.bg_filename = argv[option_index];
+    args.bg_filename = NULL;
+  }
+
 
   if (bad_options) {
     ramen_usage();
@@ -350,9 +357,6 @@ ARRAY_T* ramen_load_background() {
         return freqs;
 }
 
-/*
- * TODO: This code taken from ama.c - let's rewrite it properly.
- */
 void ramen_load_motifs() {
   BOOLEAN_T read_file = FALSE;
   MREAD_T *mread;
@@ -362,28 +366,24 @@ void ramen_load_motifs() {
   int j;
 
   memset(&motifs, 0, sizeof(ramen_motifs_t));
+	read_motifs = arraylst_create();
+  for (i = 0; i < args.number_motif_files; i++) {
+      mread = mread_create(args.motif_filenames[i], OPEN_MFILE);
+      mread_set_bg_source(mread, args.bg_filename);
+      mread_set_pseudocount(mread, args.pseudocount);
 
-  mread = mread_create(args.motif_filename, OPEN_MFILE);
-  mread_set_bg_source(mread, args.bg_filename);
-  mread_set_pseudocount(mread, args.pseudocount);
+      mread_load(mread, read_motifs);
+      if (!(motifs.bg_freqs)) motifs.bg_freqs = mread_get_background(mread);
 
-  read_motifs = mread_load(mread, NULL);
-  motifs.bg_freqs = mread_get_background(mread);
-
-  mread_destroy(mread);
+      mread_destroy(mread);
+  }
 
   // reverse complement the originals adding to the original read in list
   num_motifs_before_rc = arraylst_size(read_motifs);
   add_reverse_complements(read_motifs);        
   motifs.num = arraylst_size(read_motifs);
-  //Allocate an array for the motifs now the count is known
-  motifs.motifs = malloc(sizeof(MOTIF_T) * motifs.num); // already x2 for rev. complement
-  // clear contents
-  memset(motifs.motifs, 0, sizeof(ramen_motifs_t) * (motifs.num));
-  //copy over the motifs from the read in list; hack from meme-io.c
-  for (i = 0; i < motifs.num; ++i) {
-    copy_motif((MOTIF_T*)arraylst_get(i, read_motifs), motifs.motifs+i);
-  }
+	//Allocate array for the motifs
+  motif_list_to_array(read_motifs, &(motifs.motifs), &(motifs.num));
   //free the list of motifs
   free_motifs(read_motifs);
 
@@ -395,8 +395,8 @@ void ramen_load_motifs() {
   motifs.pssms = malloc(sizeof(PSSM_T) * motifs.num); //will include reverse complement
   for (i=0;i<2*motifs.num;i++) {
     // Build and scale PSSM for each motif
-    PSSM_T *newpssm = build_motif_pssm(&motifs.motifs[i],
-        motifs.bg_freqs, motifs.bg_freqs, range,
+    PSSM_T *newpssm = build_motif_pssm(motif_at(motifs.motifs, i),
+        motifs.bg_freqs, motifs.bg_freqs, NULL, 0.0, range,
         gcbins, TRUE);
     motifs.pssms[i] = *newpssm;
     if (i > 0 && i % 2 != 0) {
@@ -405,6 +405,76 @@ void ramen_load_motifs() {
   }
 
 }
+
+/*
+ * TODO: This code taken from ama.c - let's rewrite it properly.
+ 
+void ramen_load_motifs() {
+  ARRAYLST_T* read_motifs;
+  MREAD_T *mread;
+  int num_motifs_before_rc = 0;
+  int i;
+  int j;
+
+
+  // clear the motifs structure
+  memset(&motifs, 0, sizeof(ramen_motifs_t));
+  read_motifs = arraylst_create();
+  if (args.motif_format == MEME_FORMAT) {
+    for (i = 0; i < args.number_motif_files; i++) {
+      mread = mread_create(args.motif_filenames[i], OPEN_MFILE);
+      mread_set_bg_source(mread, args.bg_filename);
+      mread_set_pseudocount(mread, args.pseudocount);
+
+      mread_load(mread, read_motifs);
+      if (!(motifs.bg_freqs)) motifs.bg_freqs = mread_get_background(mread);
+
+      mread_destroy(mread);
+    }
+
+    // reverse complement the originals adding to the original read in list
+    num_motifs_before_rc = arraylst_size(read_motifs);
+    add_reverse_complements(read_motifs);        
+
+    //Allocate array for the motifs
+    motif_list_to_array(read_motifs, &(motifs.motifs), &(motifs.num));
+    //free the list of motifs
+    free_motifs(read_motifs);
+        
+    motifs.pssms = malloc(sizeof(PSSM_T) * motifs.num); //will include reverse complement
+        
+  }
+//else if (args.motif_format == REGEXP_FORMAT) { // FIXME: REGEXP not implemented
+//  //Allocate memory for the motifs
+//  //x2 for rev. complement
+//  motifs.motifs = malloc(sizeof(MOTIF_T) * MAX_MOTIFS * 2);
+//  read_regexp_file(args.motif_filenames[i], &motifs.num, motifs.motifs); // FIXME: adjust for multiple motif files
+//}
+
+  // check reverse complements.
+  assert(motifs.num / 2 == num_motifs_before_rc); // FIXME num_motifs_before_rc should be set if we implement REGEXP_FORMAT
+  // reset motif count to before rev comp
+  motifs.num = num_motifs_before_rc;
+
+  //Now, we need to convert the motifs into odds matrices if we're doing that kind of scoring
+  // FIXME if we put back regular expressions, don't do this: (args.motif_format != REGEXP_FORMAT)
+  //fprintf(stderr, "bgf: %i pssms: %i", args.bg_format, args.localbg_pssms);
+  for (i=0;i<2*motifs.num;i++) {
+    if (MOTIF_PWM != args.motif_mode || TOTAL_HITS != args.scoring) {
+      convert_to_odds_matrix(motif_at(motifs.motifs, i), motifs.bg_freqs);
+    } else {
+      // Build and scale PSSM for each motif
+      PSSM_T *newpssm = build_motif_pssm(motif_at(motifs.motifs, i),
+          motifs.bg_freqs, motifs.bg_freqs, NULL, 0.0,
+          range, gcbins, FALSE);
+      motifs.pssms[i] = *newpssm;
+      if (i % 2 != 0) {
+        assert(get_num_rows(motifs.pssms[i].matrix) == get_num_rows(motifs.pssms[i-1].matrix)); 
+      }
+    }
+  }
+}
+*/
 
 void ramen_scan_sequences() {
   FILE* seq_file = NULL;
@@ -455,12 +525,6 @@ void ramen_scan_sequences() {
     seq_len = get_seq_length(sequence);
     set_array_item(j,atof(get_seq_description(sequence)),seq_fscores);
 
-    //This doesn't really matter since we're not using cisml.
-    pattern = allocate_pattern(motifs.motifs[i].id, motifs.motifs[i].id);
-    // Create a scanned_sequence record and save it in the pattern.
-    scanned_seq = allocate_scanned_sequence(get_seq_name(sequence),  get_seq_name(sequence), pattern);
-    set_scanned_sequence_length(scanned_seq, seq_len);
-
     // cumulative log probability of sequence using sequence-dependent background required for
     // ama scanning: leave out for now since we did without it for now and pass in NULL: FIXME
     double *logcumback = NULL;
@@ -468,49 +532,122 @@ void ramen_scan_sequences() {
     BOOLEAN_T needs_postprocessing; // ama_sequence_scan always sets this to TRUE
     for (i=0;i<motifs.num;i++) {
       int motifindex = i*2;
-      PSSM_PAIR_T* both_pssms;
-      both_pssms = create_pssm_pair(&motifs.pssms[motifindex], &motifs.pssms[motifindex+1]);
+			results[i][j] = 0;
 
-
-      ama_sequence_scan(ramen_alph, sequence, logcumback, both_pssms, AVG_ODDS, 0, 0, scanned_seq, 
-            &needs_postprocessing);
-      results[i][j] = get_scanned_sequence_score(scanned_seq);
+			int strand;
+      for (strand = 0; strand < 2; strand++) { // do each strand separately
+				results[i][j] += ramen_score_sequence(sequence, motif_at(motifs.motifs, motifindex+strand),
+											 											motifs.bg_freqs, NULL, 1, &motifs.pssms[motifindex+strand]);   
+      }
 
       if (TRUE == args.linreg_normalise) {
         int k;
         double maxscore = 1;
-        motif = &motifs.motifs[motifindex]; 
-        for (k=0;k<motif->length;k++) {
+        motif = motif_at(motifs.motifs,motifindex); 
+        for (k=0;k<get_motif_length(motif);k++) {
           double maxprob = 0;
-          if (maxprob < get_matrix_cell(k, alph_index(ramen_alph, 'A'), motif->freqs))
-            maxprob = get_matrix_cell(k, alph_index(ramen_alph, 'A'), motif->freqs);
-          if (maxprob < get_matrix_cell(k, alph_index(ramen_alph, 'C'), motif->freqs))
-            maxprob = get_matrix_cell(k, alph_index(ramen_alph, 'C'), motif->freqs);
-          if (maxprob < get_matrix_cell(k, alph_index(ramen_alph, 'G'), motif->freqs))
-            maxprob = get_matrix_cell(k, alph_index(ramen_alph, 'G'), motif->freqs);
-          if (maxprob < get_matrix_cell(k, alph_index(ramen_alph, 'T'), motif->freqs))
-            maxprob = get_matrix_cell(k, alph_index(ramen_alph, 'T'), motif->freqs);
+          if (maxprob < get_matrix_cell(k, alph_index(ramen_alph, 'A'), get_motif_freqs(motif)))
+            maxprob = get_matrix_cell(k, alph_index(ramen_alph, 'A'), get_motif_freqs(motif));
+          if (maxprob < get_matrix_cell(k, alph_index(ramen_alph, 'C'), get_motif_freqs(motif)))
+            maxprob = get_matrix_cell(k, alph_index(ramen_alph, 'C'), get_motif_freqs(motif));
+          if (maxprob < get_matrix_cell(k, alph_index(ramen_alph, 'G'), get_motif_freqs(motif)))
+            maxprob = get_matrix_cell(k, alph_index(ramen_alph, 'G'), get_motif_freqs(motif));
+          if (maxprob < get_matrix_cell(k, alph_index(ramen_alph, 'T'), get_motif_freqs(motif)))
+            maxprob = get_matrix_cell(k, alph_index(ramen_alph, 'T'), get_motif_freqs(motif));
           maxscore *= maxprob;
         }
         results[i][j] /= maxscore;
-        if(0==j) {
-          if (args.verbose >= 4) {
-            fprintf(stderr, "\nScaling %s down by 1 / %.4g", motif->id, maxscore);
-          }
-        }
       }
-
     }
-    //TODO:
-    //free pattern - this free's the scanned seq too.
-    free_pattern(pattern);
-    //free_scanned_sequence(scanned_seq);
   }
 
-  fprintf(stderr, "\n");
+}
 
-  //TODO: Free up the sequence memory!
-  //return cisml;
+/*************************************************************************
+ * Calculate the log odds score for each motif-sized window at each
+ * site in the sequence using the given nucleotide frequencies, and return
+ * the count of pvalus < threshold
+ *************************************************************************/
+
+/* FIXME: this should ultimately call Charles's new inner loop FIMO scoring
+   function, which will replace the loop for (motif_position = 0; ...)
+ 
+   We can be a tad more efficient about creating the motif window into the
+   sequence, as will be required in his code, than copying the string:
+ char * c = &raw_seq[seq_index];
+ char oldend = raw_seq[seq_index+motif_length];
+ raw_seq[seq_index+motif_length] = '\0';
+... use motif window ...  -- at risk that we need the raw sequence somewhere in here
+ raw_seq[seq_index+motif_length] = oldend;
+ 
+*/
+
+long ramen_score_sequence(
+                               SEQ_T*          seq,      // sequence to scan
+                               MOTIF_T*        motif,    // motif to score
+                               ARRAY_T*        bg_freqs, // 0-order background
+                               char*           seq_name, // name of sequence (if NULL get from seq
+                               double          pthresh,  // only score pvalues < pthresh
+                               PSSM_T*         pssm      // PSSM representation of motif
+)
+{
+    assert(seq != NULL);
+    assert(motif != NULL);
+    assert(get_motif_alph(motif) == DNA_ALPH);
+    assert(bg_freqs != NULL);
+    
+    ARRAY_T* pv_lookup = pssm->pv;
+    MATRIX_T* pssm_matrix = pssm->matrix;
+    long count = 0;
+		long windows = 0;
+		double sum_odds = 0;
+    
+    // Get data for sequence
+    char* raw_seq = get_raw_sequence(seq);
+    int seq_length = get_seq_length(seq);
+            
+    int n_sites = seq_length - get_motif_length(motif) + 1;
+    
+    // For each site in the sequence
+    int seq_index;
+    for (seq_index = 0; seq_index < n_sites; seq_index++) {
+        
+        BOOLEAN_T process_window = TRUE;
+        double scaled_log_odds = 0.0;
+        
+        if ((verbosity >= HIGH_VERBOSE) && (((seq_index + 1) % 10000000) == 0)) {
+            fprintf(stderr, "Scoring position %d.\n", seq_index + 1);
+        }
+        
+        // For each site in the motif window
+        int motif_position;
+        for (motif_position = 0; motif_position < get_motif_length(motif); motif_position++) {
+            
+            char c = raw_seq[seq_index + motif_position];
+            int aindex = alph_index(get_motif_alph(motif), c);
+            
+            // Check for gaps and ambiguity codes at this site
+            if(aindex == -1 || aindex >= alph_size(get_motif_alph(motif), ALPH_SIZE)) {
+                process_window = FALSE;
+                break;
+            }
+            
+            scaled_log_odds += get_matrix_cell(motif_position, aindex, pssm_matrix);
+            
+        }
+        
+        if (process_window == TRUE) {
+            if ((int)scaled_log_odds >= get_array_length(pv_lookup)) {
+                scaled_log_odds = (float)(get_array_length(pv_lookup) - 1);
+            }
+            double pvalue = get_array_item((int) scaled_log_odds, pv_lookup);
+            sum_odds += scaled_log_odds;
+						windows++;
+            if (pvalue < pthresh) count++;
+        }
+    }
+    
+    return sum_odds / windows;
 }
 
 MATRIX_T* ramen_convert_odds_matrix(MOTIF_T* motif) {
@@ -592,7 +729,7 @@ void ramen_print_results() {
     printf("R-Format Regression Dump Directory: %s\n", args.linreg_dump_dir > 0 ? args.linreg_dump_dir : "Disabled.");
   }
 
-  printf("\nMotif File: %s\n", args.motif_filename);
+  printf("\nMotif File: %s\n", args.motif_filenames[0]);
   printf("Sequence File: %s\n", args.sequence_filename);
 
   printf("\n\n");
@@ -712,7 +849,7 @@ ramen_result_t* ramen_do_linreg_test(int motif_num) {
     FILE *fh;
     char* filename;
     filename = malloc(sizeof(char)*(strlen(args.linreg_dump_dir) + 50));
-    sprintf(filename, "%s/%s.tsv", args.linreg_dump_dir, motifs.motifs[motif_index].id);
+    sprintf(filename, "%s/%s.tsv", args.linreg_dump_dir, get_motif_id(motif_at(motifs.motifs, motif_index)));
 
     fh = fopen(filename, "w");
     fputs("PWM_Score\tFluorescence_Score\n", fh);
@@ -735,11 +872,11 @@ ramen_result_t* ramen_do_linreg_test(int motif_num) {
 
   if (args.verbose >= 3) {
     printf("LinReg MSE of motif %s on %i seqs: %.4g (m: %.4g b: %.4g)\n",
-        motifs.motifs[motif_index].id, seq_num, mse, m, b);
+           get_motif_id(motif_at(motifs.motifs, motif_index)), seq_num, mse, m, b);
   }
 
   //Add to our motif list if lowest MSE
-  r->motif_id = strdup(motifs.motifs[motif_index].id);
+  r->motif_id = strdup(get_motif_id(motif_at(motifs.motifs, motif_index)));
   r->m = m; //Not p-values, but they'll do when we re-use this structure...
   r->b = b;
   r->mse = mse;
@@ -855,3 +992,4 @@ void shuffle(double* array, size_t n)
 double ramen_bonferroni_correction(double p, double numtests) {
   return 1 - pow(1-p, numtests);
 }
+

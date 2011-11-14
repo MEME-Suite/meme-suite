@@ -73,6 +73,7 @@ PROGS = \
   mhmmscan \
   motiph \
   pmp_bf \
+  ramen \
   readseq \
   shadow \
   spamo \
@@ -425,6 +426,10 @@ motiph_SOURCES = motiph.c
 pmp_bf_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 pmp_bf_LDADD = libcommon.la 
 pmp_bf_SOURCES = pmp_bf.c
+
+ramen_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+ramen_SOURCES = ramen.c
+ramen_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm 
 
 readseq_CFLAGS =$(AM_CFLAGS)
 readseq_SOURCES = \
