@@ -178,6 +178,7 @@ my %motifplotstring = (); 	# record plot string for motif to patch in y scale be
 #my @motifs = ();     		# record motif names in order encountered to generate output
 my @print_motifs = ();		# motifs to print (satisfy E-value constraint)
 my %enrichment_pvalue= (); 	# p-value of most enriched central bin and other stuff as array_ptr
+my %secondary_name = ();	# secondary IDs for motifs
 my ($miny, $maxy) = (1, 0);
 
 #
@@ -190,12 +191,14 @@ while (<>) {
     $prevscore = $score;
     chomp; # for error reporting
     if (m/^\s*MOTIF\s+(\S+)(?:\s+(\S+)){0,1}/) { 		# a new motif if the line starts with MOTIF
+	$motif = $1;
+	# save motif secondary name
         if (defined $2) { 
-          $motif = "$1 $2";					# save secondary ID too
+          $secondary_name{$motif} = $2;
         } else {
-          $motif = $1;
+          $secondary_name{$motif} = "N/A"
         }
-        printf(STDERR  "motif: $motif\r");
+        printf(STDERR "%-50s\r", "motif: $motif");
         if (defined($motifplotstring{$motif})) {
             print STDERR "ERROR: Motif `$motif' defined twice, giving up.\n";
             exit(1);
@@ -217,6 +220,7 @@ while (<>) {
       $printed = 0;
     }
 } # while
+printf STDERR "\n";
 
 # Process last motif
 &process_motif($prevmotif, $outdir, $binsize, $maxwin, \$miny, \$maxy, \@motifscores) unless $printed;
@@ -226,7 +230,7 @@ while (<>) {
 # for each motif to be output.
 #
 #
-&print_results($outdir, log($ethresh), \%enrichment_pvalue, $force_miny);
+&print_results($outdir, log($ethresh), \%enrichment_pvalue, \%secondary_name, $force_miny);
 
 #
 # Create the commands for a file with density plots for top <m> motifs,
@@ -268,11 +272,8 @@ if (`which gnuplot`) {
       # these replaces have no effect if we aren't in rescale mode
       $motif_plot =~ s/--YMIN--/$miny/;
       $motif_plot =~ s/--YMAX--/$maxy/;
-      my($name, @rest) = split(' ', $motif);
-      #&printplot($outdir, $motif_plot, $motif);
-      #&doplot($outdir, $motif);
-      &printplot($outdir, $motif_plot, $name);
-      &doplot($outdir, $name);
+      &printplot($outdir, $motif_plot, $motif);
+      &doplot($outdir, $motif);
     }
   }
 } else {
@@ -425,9 +426,7 @@ sub compute_central_enrichment {
 sub make_density_file {
     my ($outdir, $motif, $motif_scores, $binsize, $miny_ptr, $maxy_ptr) = @_;
 
-    # just use first word of motif name for file name
-    my($name, @rest) = split(' ', $motif);
-    open (OUT, ">$outdir/$name.txt");
+    open (OUT, ">$outdir/$motif.txt");
     my ($bin_total_score) = (0);
     my $n_scores = @$motif_scores;		# number of scores in array
     my ($bin_start, $bin_end, $bin_next);
@@ -514,7 +513,7 @@ sub make_density_file {
 #
 ################################################################################
 sub print_results {
-  my ($outdir, $log_ethresh, $datavalues, $miny) = @_;
+  my ($outdir, $log_ethresh, $datavalues, $secondary_name, $miny) = @_;
 
   open (OUTALL, ">$outdir/centrimo.txt");
   printf(OUTALL "%-20s\tE-value\tadj_p-value\tlog_adj_p-value\tbin_width\ttotal_width\tsites_in_bin\ttotal_sites\tp_success\tp-value\tmult_tests\n", "# motif");
@@ -549,8 +548,9 @@ sub print_results {
       my ($m0, $e0) = &exp10_logx($log_evalue/log(10.0), 1);
       my ($m1, $e1) = &exp10_logx($log_p_adj/log(10.0), 1);
       my ($m2, $e2) = &exp10_logx($log_p/log(10.0), 1);
-      printf(OUTALL "%-20s\t%3.1fe%+04.0f\t%3.1fe%+04.0f\t%.4g\t%.0f\t%.0f\t%.0f\t%.0f\t%.5g\t%3.1fe%+04.0f\t%d\n", 
-	$motif, $m0, $e0, $m1, $e1, $log_p_adj, $bw, $tw, $succ, $trials, $psucc, $m2, $e2, $ntests);
+      my $secondary = $secondary_name->{$motif};
+      printf(OUTALL "%-15s\t%-15s\t%3.1fe%+04.0f\t%3.1fe%+04.0f\t%.4g\t%.0f\t%.0f\t%.0f\t%.0f\t%.5g\t%3.1fe%+04.0f\t%d\n", 
+	$motif, $secondary, $m0, $e0, $m1, $e1, $log_p_adj, $bw, $tw, $succ, $trials, $psucc, $m2, $e2, $ntests);
       $motifplotstring{$motif} = &makeplotstring($motif, $rescale, 1, $main_title, $miny);
     } else {
       # remove text file
@@ -580,7 +580,6 @@ sub print_results {
 sub makeplotstring{
     my ($motif, $rescale, $first_motif, $main_title, $miny) = @_;
     
-    my ($name, @rest) = split(' ', $motif);
     my $log_p_adj = $enrichment_pvalue{$motif}->[0];
     my $width = $enrichment_pvalue{$motif}->[1];
     my ($m, $e) = &exp10_logx($log_p_adj/log(10.0), 1);
@@ -593,15 +592,15 @@ sub makeplotstring{
       $command .= "set title \'$main_title\'\n" if ($main_title ne "");
       $command .= 
       #"set key top left\n".
-      #"set key bottom \n".
-      "set key bottom center\n".
+      "set key bottom \n".
+      #"set key bottom center\n".
       "set term postscript eps color 20\n".
       "set ylabel 'probability'\n".
       "set xlabel 'position of best site in sequence'\n".
       ($rescale==1 ? "set yrange [ --YMIN-- : --YMAX-- ]\n" : "set yrange [$miny:]\n").
-      "plot '$outdir/$name.txt' using 1:2 with lines lw $lw title '$title'"; 
+      "plot '$outdir/$motif.txt' using 1:2 with lines lw $lw title '$title'"; 
     } else {
-      $command = ", '$outdir/$name.txt' using 1:2 with lines lw $lw title '$title'"; 
+      $command = ", '$outdir/$motif.txt' using 1:2 with lines lw $lw title '$title'"; 
     }
     return $command
 }
@@ -621,10 +620,10 @@ sub printplot {
     close (OUT);
 }
 
-#####################################################################################################################
+#################################################################################################
 # doplot ($motif)
 #   runs gunplot using a file created by printplot, creating $motif.eps in the current directory
-#####################################################################################################################
+#################################################################################################
 sub doplot {
   my ($outdir, $motif) = @_;
   my $plot = `gnuplot "$outdir/$motif.plot"`;
@@ -636,11 +635,11 @@ sub doplot {
 }
 
 
-#####################################################################################################################
+##################################################################################################
 # print_usage ($message,$quit)
 #  print the $message if given then the global $usage message and if $quit is defined us its value
 #  as the exit argument
-#####################################################################################################################
+##################################################################################################
 sub print_usage {
     my ($message,$quit) = @_;
     print STDERR $message,"\n" if defined($message);
