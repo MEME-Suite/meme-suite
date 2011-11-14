@@ -503,7 +503,7 @@ sub parse_meme_text {
             $line =~ s/\s*$//; # trim right
             my @line_freqs = split(/\s+/, $line);
             push(@freqs, @line_freqs);
-            while(scalar(@freqs) > 2 and $alphindex < scalar(@alphabet)) {
+            while(scalar(@freqs) >= 2 and $alphindex < scalar(@alphabet)) {
               my $letter = uc(shift(@freqs));
               if ($letter ne $alphabet[$alphindex]) {
                 die("Failed parsing background from \"$line\" in \"$file\", " .
