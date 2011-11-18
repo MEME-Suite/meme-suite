@@ -165,6 +165,7 @@ syntax: regexp
 ^src/parallel/meme_p$
 ^src/pmp_bf$
 ^src/qvalue$
+^src/ramen$
 ^src/ranksum_test$
 ^src/readseq$
 ^src/reconcile-tree-alignment$
