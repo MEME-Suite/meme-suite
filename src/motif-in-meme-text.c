@@ -583,6 +583,11 @@ static ARRAY_T* parse_nums(MTEXT_T *parser, BOOLEAN_T probabilities, const char 
   }
 }
 
+/*
+ * Searches lines for the version declaration. The version declaration is
+ * required for MEME text format. Also attempts to bail out if the file
+ * looks like the new HTML format.
+ */
 static BOOLEAN_T state_find_version(MTEXT_T *parser, const char *line) {
   regmatch_t matches[7];
   if (regexec_or_die("html", &(parser->re.html), line, 0, matches, 0)) {
@@ -974,6 +979,13 @@ static BOOLEAN_T state_in_s_sites(MTEXT_T *parser, const char *line) {
   return TRUE;
 }
 
+/*
+ * When given a line of text from the file consult the current state of the 
+ * parser and send the line to the approprate parsing method. That parsing
+ * method may either consume the line or change the parser state and reject
+ * the line. A rejected line will be sent on to another parsing method dependent
+ * on the new state.
+ */
 static void dispatch_line(MTEXT_T *parser, const char *line, size_t size, BOOLEAN_T end) {
   BOOLEAN_T consumed;
   MTEXT_STATE_EN before;
@@ -1023,6 +1035,10 @@ static void dispatch_line(MTEXT_T *parser, const char *line, size_t size, BOOLEA
   }
 }
 
+/*
+ * Receives chunks of the file and caches or splits as necessary to get lines 
+ * that can be parsed. Complete lines are sent to the dispatch_line method.
+ */
 #define MAX_LINE_LEN 1000
 void mtext_update(void *data, const char *chunk, size_t size, short end) {
   assert(data != NULL);
