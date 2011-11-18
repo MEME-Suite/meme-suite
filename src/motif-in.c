@@ -111,7 +111,6 @@ static void set_pseudo_bg(MREAD_T *mread) {
   ALPH_T alph;
   alph = mread->formats->get_alphabet(mread->formats->data);
   assert(alph != INVALID_ALPH);
-  assert(mread->motif_bg != NULL);
   if (!mread->other_bg) {
     // no change to other_bg
     if (mread->other_bg_src == NULL || 
@@ -121,7 +120,7 @@ static void set_pseudo_bg(MREAD_T *mread) {
       mread->other_bg = get_uniform_frequencies(alph, NULL);
     } else if (strcmp(mread->other_bg_src, "--motif--") == 0 || 
         strcmp(mread->other_bg_src, "motif-file") == 0) {
-      // do nothing, motif bg is loaded elsewhere
+      // motif_bg is loaded elsewhere
     } else {
       mread->other_bg = get_file_frequencies(&(alph), mread->other_bg_src, NULL);
     }
@@ -141,8 +140,11 @@ static void parser_selected(MREAD_T *mread) {
   // get the alphabet
   alph = format->get_alphabet(mread->formats->data);
   // get the background
-  format->get_bg(format->data, &(mread->motif_bg));
-  normalize_subarray(0, alph_size(alph, ALPH_SIZE), 0.0, mread->motif_bg);
+  if (format->get_bg(format->data, &(mread->motif_bg))) {
+    normalize_subarray(0, alph_size(alph, ALPH_SIZE), 0.0, mread->motif_bg);
+  } else {
+    mread->motif_bg = get_uniform_frequencies(alph, mread->motif_bg);
+  }
   set_pseudo_bg(mread);
 }
 

@@ -687,7 +687,7 @@ void mxml_update(void *data, const char *chunk, size_t size, short end) {
   int result;
   parser = (MXML_T*)data;
   if ((result = xmlParseChunk(parser->ctxt, chunk, size, end)) != 0) {
-    local_error(parser->data, "MEME XML parser returned error code %d.", result);
+    local_error(parser->data, "MEME XML parser returned error code %d.\n", result);
   }
 }
 
