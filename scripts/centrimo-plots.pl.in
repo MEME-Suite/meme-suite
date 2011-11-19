@@ -242,7 +242,7 @@ my $motif_number = 0;
 foreach my $motif (sort {$enrichment_pvalue{$a}->[0] <=> $enrichment_pvalue{$b}->[0]} keys %enrichment_pvalue) {
   $motif_number++;
   last if ($motif_number > $max_combined_motifs);
-  $motifplotstring{"combined"} .= &makeplotstring($motif, 0, ($motif_number==1), $main_title, $force_miny);
+  $motifplotstring{"combined"} .= &makeplotstring($motif, $secondary_name{$motif}, 0, ($motif_number==1), $main_title, $force_miny);
 }
 
 #
@@ -254,7 +254,7 @@ if (@selected_motifs) {
   $motifplotstring{"selected"} = "";
   foreach my $motif (@selected_motifs) {
     $motif_number++;
-    $motifplotstring{"selected"} .= &makeplotstring($motif, 0, ($motif_number==1), $main_title, $force_miny);
+    $motifplotstring{"selected"} .= &makeplotstring($motif, $secondary_name{$motif}, 0, ($motif_number==1), $main_title, $force_miny);
   }
 }
 
@@ -551,7 +551,7 @@ sub print_results {
       my $secondary = $secondary_name->{$motif};
       printf(OUTALL "%-15s\t%-15s\t%3.1fe%+04.0f\t%3.1fe%+04.0f\t%.4g\t%.0f\t%.0f\t%.0f\t%.0f\t%.5g\t%3.1fe%+04.0f\t%d\n", 
 	$motif, $secondary, $m0, $e0, $m1, $e1, $log_p_adj, $bw, $tw, $succ, $trials, $psucc, $m2, $e2, $ntests);
-      $motifplotstring{$motif} = &makeplotstring($motif, $rescale, 1, $main_title, $miny);
+      $motifplotstring{$motif} = &makeplotstring($motif, $secondary, $rescale, 1, $main_title, $miny);
     } else {
       # remove text file
       unlink "$outdir/$motif.txt";
@@ -578,13 +578,18 @@ sub print_results {
 #
 ################################################################################
 sub makeplotstring{
-    my ($motif, $rescale, $first_motif, $main_title, $miny) = @_;
+    my ($motif, $secondary, $rescale, $first_motif, $main_title, $miny) = @_;
     
     my $log_p_adj = $enrichment_pvalue{$motif}->[0];
     my $width = $enrichment_pvalue{$motif}->[1];
     my ($m, $e) = &exp10_logx($log_p_adj/log(10.0), 1);
     my $nseqs = $enrichment_pvalue{$motif}->[4];
-    my $title = sprintf("$motif p=%3.1fe%+04.0f,w=%d,n=%d", $m, $e, $width, $nseqs);
+    if ($secondary eq "N/A") {
+      $secondary = "";
+    } else {
+      $secondary = " ".$secondary;
+    }
+    my $title = sprintf("$motif$secondary p=%3.1fe%+04.0f,w=%d,n=%d", $m, $e, $width, $nseqs);
     my $lw = 10;
 
     my $command = "";

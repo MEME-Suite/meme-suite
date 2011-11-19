@@ -46,9 +46,7 @@ EXAMPLES = \
   sample-dna-Klf1-200.fa \
   sample-dna-Klf1.fa \
   sample-dna-motif.meme-io \
-  sample-dna-motif.mast-io \
-  sample-protein-motif.meme-io \
-  sample-protein-motif.mast-io
+  sample-protein-motif.meme-io
 
 EXAMPLES_TAR = \
   memechip_example_output_files.tgz \

@@ -55,7 +55,7 @@ struct fscope {
 
 struct mscope {
   int options_found;
-  int optins_returned;
+  int options_returned;
   BOOLEAN_T has_width;
   BOOLEAN_T has_evalue;
   BOOLEAN_T has_sites;
@@ -160,6 +160,9 @@ static const char * C_SITES_BLOCK_RE = "^([[<])([-+]?)([0-9]+)([abc]?)\\("
 static const char * C_SITES_OFFSET_RE = "^([0-9]+)";
 
 
+/*
+ * Compiles regular expressions
+ */
 static void compile_patterns(struct patterns *re) {
   regcomp_or_die("html", &(re->html), HTML_RE, REG_ICASE);
   regcomp_or_die("version", &(re->version), VERSION_RE, REG_EXTENDED | REG_ICASE);
@@ -190,6 +193,9 @@ static void compile_patterns(struct patterns *re) {
   regcomp_or_die("c sites offset", &(re->s_sites_offset), C_SITES_OFFSET_RE, REG_EXTENDED);
 }
 
+/*
+ * frees compiled regular expressions
+ */
 static void free_patterns(struct patterns *re) {
   regfree(&(re->html));
   regfree(&(re->version));
@@ -220,10 +226,17 @@ static void free_patterns(struct patterns *re) {
   regfree(&(re->s_sites_offset));
 }
 
+/*
+ * Initilizes file scoped data.
+ * Assumes data is already zeroed.
+ */
 static void init_fscope(struct fscope *fscope) {
   fscope->alphabet = INVALID_ALPH;
 }
 
+/*
+ * Frees file scoped data.
+ */
 static void free_fscope(struct fscope *fscope) {
   int i;
   if (fscope->release) free(fscope->release);
@@ -236,6 +249,10 @@ static void free_fscope(struct fscope *fscope) {
   if (fscope->motif_lookup) free(fscope->motif_lookup);
 }
 
+/*
+ * Adds a motif in the mscope to the queue and resets the mscope.
+ * Does not validate the motif.
+ */
 static void enqueue_motif(MTEXT_T *parser) {
   int num;
   struct minfo **lookup_ref, *item;
@@ -263,7 +280,7 @@ static void enqueue_motif(MTEXT_T *parser) {
 }
 
 /*
- * Create
+ * Creates the parser state object
  */
 void* mtext_create(const char *optional_filename, int options) {
   MTEXT_T *parser;
@@ -281,6 +298,9 @@ void* mtext_create(const char *optional_filename, int options) {
   return parser;
 }
 
+/*
+ * Destroys the parser state object
+ */
 void mtext_destroy(void *data) {
   MTEXT_T *parser;
   parser = (MTEXT_T*)data;
@@ -294,6 +314,9 @@ void mtext_destroy(void *data) {
   free(parser);
 }
 
+/*
+ * Stores a parser error message for return
+ */
 static void error(MTEXT_T *parser, const char *format, ...) {
   va_list  argp;
   int len;
@@ -308,6 +331,10 @@ static void error(MTEXT_T *parser, const char *format, ...) {
   linklst_add(msg, parser->errors);
 }
 
+/*
+ * Allocate an alphabet array. If the alphabet is known then use the exact
+ * size required, otherwise expand the array to fit.
+ */
 static void size_freqs_array(ARRAY_T **array, ALPH_T alpha, int index) {
   // reallocate the array to the correct size
   if (alpha != INVALID_ALPH) {
@@ -319,6 +346,11 @@ static void size_freqs_array(ARRAY_T **array, ALPH_T alpha, int index) {
   }
 }
 
+/*
+ * Parse space delimited key=value pairs and store them in a red-black tree.
+ * If there is anything left over that is not whitespace then report an error.
+ * Return the red-black tree.
+ */
 static RBTREE_T* parse_keyvals(MTEXT_T *parser, const char *line) {
   regmatch_t matches[3];
   const char *substr;
@@ -339,6 +371,13 @@ static RBTREE_T* parse_keyvals(MTEXT_T *parser, const char *line) {
   return kvpairs;
 }
 
+/*
+ * Check if a given red-black tree with strings for keys and values
+ * contains a passed key. If it does then convert the associated value
+ * which should contain the length of the alphabet. Given that DNA has
+ * 4 letters and protein has 20, use this value to set the alphabet.
+ * If the alphabet has already been set then validate the value.
+ */
 static void set_alphabet_from_params(MTEXT_T *parser, RBTREE_T *kv_pairs, 
     const char *type, const char *name, const char *alpha_key) {
   RBNODE_T *node;
@@ -378,6 +417,13 @@ static void set_alphabet_from_params(MTEXT_T *parser, RBTREE_T *kv_pairs,
   }
 }
 
+/*
+ * Check if a given red-black tree with strings for keys and values
+ * contains a passed key. If it does then convert the associated value
+ * which should contain the width of the current motif. If the width
+ * of the motif is already known then validate this value against it,
+ * otherwise check this value is sane and use it to set the motif width.
+ */
 static void set_motif_width_from_params(MTEXT_T *parser, RBTREE_T *kv_pairs, 
     const char *type, const char *name, const char *width_key) {
   RBNODE_T *node;
@@ -411,6 +457,13 @@ static void set_motif_width_from_params(MTEXT_T *parser, RBTREE_T *kv_pairs,
   }
 }
 
+/*
+ * Check if a given red-black tree with strings for keys and values
+ * contains a passed key. If it does then convert the associated value
+ * which should contain the nsites of the current motif. If the nsites
+ * of the motif is already known then validate this value against it,
+ * otherwise check this value is sane and use it to set the motif nsites.
+ */
 static void set_motif_sites_from_params(MTEXT_T *parser, RBTREE_T *kv_pairs, 
     const char *type, const char *name, const char *sites_key) {
   RBNODE_T *node;
@@ -452,6 +505,13 @@ static void set_motif_sites_from_params(MTEXT_T *parser, RBTREE_T *kv_pairs,
   }
 }
 
+/*
+ * Check if a given red-black tree with strings for keys and values
+ * contains a passed key. If it does then convert the associated value
+ * which should contain the evalue of the current motif. If the evalue
+ * of the motif is already known then validate this value against it,
+ * otherwise check this value is sane and use it to set the motif evalue.
+ */
 static void set_motif_evalue_from_params(MTEXT_T *parser, RBTREE_T *kv_pairs, 
     const char *type, const char *name, const char *evalue_key) {
   RBNODE_T *node;
@@ -486,7 +546,10 @@ static void set_motif_evalue_from_params(MTEXT_T *parser, RBTREE_T *kv_pairs,
   }
 }
 
-
+/*
+ * Given a red-black tree with strings as keys and values
+ * check the alphabet, motif-width, motif-sites and motif-evalue.
+ */
 static void set_motif_params(MTEXT_T *parser, RBTREE_T *kv_pairs, 
     const char *type, const char *alpha_key, const char *width_key, 
     const char *sites_key, const char *evalue_key) {
@@ -501,7 +564,7 @@ static void set_motif_params(MTEXT_T *parser, RBTREE_T *kv_pairs,
 /*
  * Read an array of numbers which make up a row of either a PSPM or a PSSM
  */
-static ARRAY_T* parse_nums(MTEXT_T *parser, BOOLEAN_T probabilities, const char *line) {
+static ARRAY_T* parse_nums(MTEXT_T *parser, BOOLEAN_T probabilities, BOOLEAN_T allow_bad, const char *line) {
   regmatch_t matches[3];
   int col, row;
   double num, sum, delta;
@@ -538,7 +601,8 @@ static ARRAY_T* parse_nums(MTEXT_T *parser, BOOLEAN_T probabilities, const char 
     substr = substr+(matches[1].rm_eo);
     col++;
   }
-  if (!regexec_or_die("whitespace", &(parser->re.whitespace), substr, 0, matches, 0)) {
+  if (!regexec_or_die("whitespace", &(parser->re.whitespace), substr, 0, matches, 0) && 
+      !(allow_bad && col == 0)) {
     error(parser, "The %s of motif %s has unparsable characters \"%s\" on "
         "the end of row %d. Only spaces or tabs are allowed on the same "
         "line as the numbers.\n", type, name, substr, row+1);
@@ -583,6 +647,11 @@ static ARRAY_T* parse_nums(MTEXT_T *parser, BOOLEAN_T probabilities, const char 
   }
 }
 
+/*
+ * Searches lines for the version declaration. The version declaration is
+ * required for MEME text format. Also attempts to bail out if the file
+ * looks like the new HTML format.
+ */
 static BOOLEAN_T state_find_version(MTEXT_T *parser, const char *line) {
   regmatch_t matches[7];
   if (regexec_or_die("html", &(parser->re.html), line, 0, matches, 0)) {
@@ -616,6 +685,14 @@ static BOOLEAN_T state_find_version(MTEXT_T *parser, const char *line) {
   return TRUE;
 }
 
+/*
+ * Parses things that come before the motif but after the version line.
+ * These include the alphabet, strands, letter frequencies and background.
+ * The alphabet and strands it parses in full but for the letter frequencies
+ * and background it reads the first line and changes state to parse the others.
+ * When it spots the first motif it changes the state and rejects the line
+ * so the motif parsing code can read it in full.
+ */
 static BOOLEAN_T state_pre_motif(MTEXT_T *parser, const char *line) {
   regmatch_t matches[2];
   BOOLEAN_T pos, neg;
@@ -785,7 +862,7 @@ static BOOLEAN_T state_in_pspm(MTEXT_T *parser, const char *line) {
   MOTIF_T *motif;
 
   motif = parser->mscope.motif;
-  row = parse_nums(parser, TRUE, line);
+  row = parse_nums(parser, TRUE, !parser->mscope.has_width, line);
   if (row) {
     if (motif->freqs) {
       grow_matrix(row, motif->freqs);
@@ -795,10 +872,11 @@ static BOOLEAN_T state_in_pspm(MTEXT_T *parser, const char *line) {
     free_array(row);
     parser->counter++;
   } else if (!parser->mscope.has_width) {
-    // assume the first blank line is the end of the numbers
+    // assume the first blank line or non-number is the end of the numbers
     motif->length = parser->counter;
     parser->mscope.has_width = TRUE;
     parser->state = MTEXT_IN_MOTIF;
+    return FALSE;
   }
   if (parser->mscope.has_width && 
       parser->counter >= get_motif_length(parser->mscope.motif)) {
@@ -812,7 +890,7 @@ static BOOLEAN_T state_in_pssm(MTEXT_T *parser, const char *line) {
   MOTIF_T *motif;
 
   motif = parser->mscope.motif;
-  row = parse_nums(parser, FALSE, line);
+  row = parse_nums(parser, FALSE, !parser->mscope.has_width, line);
   if (row) {
     if (motif->scores) {
       grow_matrix(row, motif->scores);
@@ -826,12 +904,27 @@ static BOOLEAN_T state_in_pssm(MTEXT_T *parser, const char *line) {
     motif->length = parser->counter;
     parser->mscope.has_width = TRUE;
     parser->state = MTEXT_IN_MOTIF;
+    return FALSE;
   }
   if (parser->mscope.has_width && 
       parser->counter >= get_motif_length(parser->mscope.motif)) {
     parser->state = MTEXT_IN_MOTIF;
   }
   return TRUE;
+}
+
+static void cleanup_in_pspm_or_pssm(MTEXT_T *parser, const char *type) {
+  MOTIF_T *motif;
+  motif = parser->mscope.motif;
+  if (parser->mscope.has_width && parser->counter < get_motif_length(motif)) {
+    error(parser, "The %s of motif %s has a detected width value %d "
+        "which does not match the existing width value of %d.\n",
+        type, get_motif_id(motif), parser->counter, get_motif_length(motif));
+  } else {
+    motif->length = parser->counter;
+    parser->mscope.has_width = TRUE;
+    parser->state = MTEXT_IN_MOTIF;
+  }
 }
 
 static BOOLEAN_T state_pre_s_sites(MTEXT_T *parser, const char *line) {
@@ -974,6 +1067,13 @@ static BOOLEAN_T state_in_s_sites(MTEXT_T *parser, const char *line) {
   return TRUE;
 }
 
+/*
+ * When given a line of text from the file consult the current state of the 
+ * parser and send the line to the approprate parsing method. That parsing
+ * method may either consume the line or change the parser state and reject
+ * the line. A rejected line will be sent on to another parsing method dependent
+ * on the new state.
+ */
 static void dispatch_line(MTEXT_T *parser, const char *line, size_t size, BOOLEAN_T end) {
   BOOLEAN_T consumed;
   MTEXT_STATE_EN before;
@@ -1019,10 +1119,41 @@ static void dispatch_line(MTEXT_T *parser, const char *line, size_t size, BOOLEA
     }
   }
   if (end) {
-    enqueue_motif(parser);
+    while (parser->state != MTEXT_DONE) {
+      before = parser->state;
+      switch (parser->state) {
+        case MTEXT_FIND_VERSION:
+        case MTEXT_PRE_MOTIF:
+        case MTEXT_IN_LETTER_FREQ:
+        case MTEXT_IN_BACKGROUND:
+        case MTEXT_IN_C_SITES:
+          parser->state = MTEXT_DONE;
+          break;
+        case MTEXT_IN_MOTIF:
+        case MTEXT_PRE_C_SITES:
+          enqueue_motif(parser);
+          parser->state = MTEXT_DONE;
+          break;
+        case MTEXT_IN_PSPM:
+          cleanup_in_pspm_or_pssm(parser, "PSPM");
+          break;
+        case MTEXT_IN_PSSM:
+          cleanup_in_pspm_or_pssm(parser, "PSSM");
+          break;
+        default:
+          die("Unknown state");
+      }
+      if (parser->state == before) {
+        die("Infinite loop");
+      }
+    }
   }
 }
 
+/*
+ * Receives chunks of the file and caches or splits as necessary to get lines 
+ * that can be parsed. Complete lines are sent to the dispatch_line method.
+ */
 #define MAX_LINE_LEN 1000
 void mtext_update(void *data, const char *chunk, size_t size, short end) {
   assert(data != NULL);

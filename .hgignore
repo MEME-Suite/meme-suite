@@ -106,6 +106,7 @@ syntax: regexp
 ^scripts/metatest$
 ^scripts/mhmm2html$
 ^scripts/psp-gen$
+^scripts/runcheck_p$
 ^scripts/update_db$
 ^scripts/update-plot-usage$
 
@@ -164,6 +165,7 @@ syntax: regexp
 ^src/parallel/meme_p$
 ^src/pmp_bf$
 ^src/qvalue$
+^src/ramen$
 ^src/ranksum_test$
 ^src/readseq$
 ^src/reconcile-tree-alignment$

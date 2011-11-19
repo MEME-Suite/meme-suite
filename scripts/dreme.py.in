@@ -18,6 +18,8 @@ hamming = __import__('fasta-hamming-enrich')
 
 #
 # turn on psyco to speed up by 3X
+# Psyco is not supported by the developer anymore
+# so I removed the warning.
 #
 if __name__=='__main__':
     try:
@@ -26,13 +28,6 @@ if __name__=='__main__':
         psyco_found = True
     except ImportError:
         psyco_found = False
-        # psyco is only avaliabe on 32-bit platforms currently
-        # hence warnings are disabled for 64 bit
-        is_64bits = sys.maxsize > 2**32
-        if (not is_64bits):
-            print >> sys.stderr, "Psyco not found."
-            print >> sys.stderr, ("Installing Psyco (http://sourceforge.net"
-                    "/projects/psyco/files/) will speed up DREME by 2-3 times.")
 
 # Format for printing very small numbers; used by sprint_logx
 _pv_format = "%3.1fe%+04.0f"
