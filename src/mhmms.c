@@ -1592,15 +1592,19 @@ int main (int argc, char *argv[])
   the_hmm->background = get_background(alph, bg_filename);
 
   // Convert the model to log space.
-  convert_to_from_log_hmm(TRUE, // Convert to logs.
-			  zero_spacer_emit_lo,
-			  gap_open,
-			  gap_extend,
-			  the_hmm->background,
-			  sc_filename,
-			  pam_distance,
-			  beta,
-			  the_hmm, &the_log_hmm);
+  the_log_hmm = allocate_mhmm(the_hmm->alph, the_hmm->num_states);
+  convert_to_from_log_hmm(
+    TRUE, // Convert to logs.
+	  zero_spacer_emit_lo,
+	  gap_open,
+	  gap_extend,
+	  the_hmm->background,
+	  sc_filename,
+	  pam_distance,
+	  beta,
+	  the_hmm, 
+    the_log_hmm
+  );
 
   // Set up PSSM matrices if doing motif_scoring
   // and pre-compute motif p-values if using p-values.

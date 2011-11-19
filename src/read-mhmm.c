@@ -425,13 +425,7 @@ static void read_mhmm_from_xml(
   xmlFree(property);
 
   // Allocate the HMM.
-  allocate_mhmm(alph, num_states, the_hmm);
-  (*the_hmm)->num_states = num_states;
-  strncpy(
-    (*the_hmm)->alphabet, 
-    alph_string(alph),
-    (*the_hmm)->alph_size
-  );
+  *the_hmm = allocate_mhmm(alph, num_states);
 
   // Fill in the number and length of spacers since we already
   // have the states node in hand.
@@ -658,16 +652,12 @@ void read_mhmm(
   if (asize != alph_size(alph, ALPH_SIZE)) die("The mhmm alphabet %s does not "
       "have %d letters\n", alph_name(alph), asize);
   // Allocate the HMM.
-  allocate_mhmm(alph, num_states, the_hmm);
+  *the_hmm = allocate_mhmm(alph, num_states);
 
   // Store information that we have read so far.
   (*the_hmm)->type = type;
-  (*the_hmm)->num_states = num_states;
   (*the_hmm)->num_spacers = num_spacers;
   (*the_hmm)->spacer_states = spacer_states;
-  (*the_hmm)->alph_size = asize;
-  strcpy((*the_hmm)->alphabet, alph_string(alph));
-  (*the_hmm)->ambigs = alph_size(alph, AMBIG_SIZE);
 
   // Read the background distribution.
   num_scan = fscanf(hmm_file, " background: ");

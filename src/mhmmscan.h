@@ -107,11 +107,11 @@ typedef struct mhmmscan_options {
   double    gap_open;            // Cost to open a gap; ignore if < 0.
   double    gap_extend;          // Cost to extend a gap; ignore if < 0.
 
-  PROB_T    dp_threshold;        // Score threshold for DP.
-  PROB_T    e_threshold;         // E-value threshold for scores. 
-  PROB_T    p_threshold;         // p-value threshold for motif hits. 
-  PROB_T    output_p_threshold;   // p-value threshold for matches.
-  PROB_T    output_q_threshold;   // q-value threshold for matches.
+  PROB_T    dp_thresh;           // Score threshold for DP.
+  PROB_T    motif_p_thresh;      // p-value threshold for motif hits. 
+  PROB_T    e_thresh;            // E-value threshold for scores. 
+  PROB_T    p_thresh;            // p-value threshold for scores.
+  PROB_T    q_thresh;            // q-value threshold for scores.
 
 } MHMMSCAN_OPTIONS_T;
 

@@ -96,10 +96,7 @@ struct mhmm {
 /************************************************************************
  * Dynamically allocate memory for one motif-based HMM.
  ************************************************************************/
-void allocate_mhmm
-  (ALPH_T   alph,
-   int      num_states,
-   MHMM_T** an_mhmm);
+MHMM_T* allocate_mhmm(ALPH_T alph, int num_states);
 
 /************************************************************************
  * Get the motif ID, with or without strand info.

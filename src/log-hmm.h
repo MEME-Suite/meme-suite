@@ -21,16 +21,17 @@
  *
  * Allocate space when converting to log form. FIXME
  **************************************************************************/
-void convert_to_from_log_hmm
-  (BOOLEAN_T to_log,         // Convert to log form?
-   BOOLEAN_T zero_spacer_emit_lo,     // Set spacer emission log-odds = 0?
-   double    gap_open,       // Cost to open a gap; ignored if < 0
-   double    gap_extend,     // Cost to extend a gap; ignored if < 0
-   ARRAY_T*  background,     // The background distribution.
-   char *    sc_filename,    // Name of score file (ignored if background NULL).
-   int 	     pam_dist,       // PAM distance (ignored if sc_filename not NULL).
-   double    beta,           // Weight on pseudocounts.
-   MHMM_T*   source_hmm,     // The HMM to convert.
-   MHMM_T**  target_hmm);    // The same HMM in log/log-odds form
+void convert_to_from_log_hmm (
+   BOOLEAN_T to_log,              // Convert to log form?
+   BOOLEAN_T zero_spacer_emit_lo, // Set spacer emission log-odds = 0?
+   double    gap_open,            // Cost to open a gap; ignored if < 0
+   double    gap_extend,          // Cost to extend a gap; ignored if < 0
+   ARRAY_T*  background,          // The background distribution.
+   char *    sc_filename,         // Name of score file (ignored if background NULL).
+   int       pam_dist,            // PAM distance (ignored if sc_filename not NULL).
+   double    beta,                // Weight on pseudocounts.
+   MHMM_T*   source_hmm,          // The HMM to convert.
+   MHMM_T*  target_hmm            // The same HMM in log/log-odds form 
+ );
 
 #endif

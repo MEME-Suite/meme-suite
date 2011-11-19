@@ -462,7 +462,7 @@ void build_linear_hmm
 
 
   // Allocate the model.
-  allocate_mhmm(alph, model_length, the_hmm);
+  *the_hmm = allocate_mhmm(alph, model_length);
   check_sq_matrix((*the_hmm)->trans, model_length);
 
   // Record that this is a linear model.
@@ -473,14 +473,8 @@ void build_linear_hmm
   (*the_hmm)->num_motifs = get_order_occurs(order_spacing);
 
   // Record the number of states in the model.
-  (*the_hmm)->num_states = model_length;
   (*the_hmm)->num_spacers = get_order_occurs(order_spacing) + 1;
   (*the_hmm)->spacer_states = spacer_states;
-
-  // Put the alphabet into the model.
-  (*the_hmm)->alph_size = alph_size(alph, ALPH_SIZE);
-  (*the_hmm)->ambigs = alph_size(alph, AMBIG_SIZE);
-  strcpy((*the_hmm)->alphabet, alph_string(alph));
 
   // Put the background distribution into the model.
   copy_array(background, (*the_hmm)->background);
@@ -977,7 +971,7 @@ void build_complete_hmm
   num_states = motif_states + (num_spacers * spacer_states) + 2;
 
   // Allocate the model.
-  allocate_mhmm(alph, num_states, the_hmm);
+  *the_hmm = allocate_mhmm(alph, num_states);
 
   // Record that this is a completely connected model.
   (*the_hmm)->type = COMPLETE_HMM;
@@ -989,11 +983,6 @@ void build_complete_hmm
   (*the_hmm)->num_states = num_states;
   (*the_hmm)->num_spacers = ((nmotifs + 1) * (nmotifs + 1)) - 1;
   (*the_hmm)->spacer_states = spacer_states;
-
-  // Put the alphabet into the model.
-  (*the_hmm)->alph_size = alph_size(alph, ALPH_SIZE);
-  (*the_hmm)->ambigs = alph_size(alph, AMBIG_SIZE);
-  strcpy((*the_hmm)->alphabet, alph_string(alph));
 
   // Put the background distribution into the model.
   copy_array(background, (*the_hmm)->background);
@@ -1116,8 +1105,7 @@ void build_complete_hmm
 static void build_star_state
   (int       state_type,      // Type of state (START, SPACER,..)
    STATE_T   i_state,         // State index.
-   int       expected_length, /* For spacers, the expected length
-				 of output. */
+   int       expected_length, /* For spacers, the expected length of output. */
    ARRAY_T*  freqs,           // Emission probability distrib.
    double    num_sites,       // Number of sites for this emission.
    int       alph_size,       // Size of emission distribution.
@@ -1173,17 +1161,6 @@ static void build_star_state
   a_state->emit_odds = allocate_array(alph_size);
   if (freqs != NULL) { // Start and end states have no emissions.
     copy_array(freqs, a_state->emit);
-  }
-  else {
-    // When reading an MHMM file the start and end emissions
-    // were assign 1.0 probabilities. For consitency between
-    // HMM constructed in memory and those read from disk
-    // we'll do it here as well.
-    int i_alph;
-    for (i_alph = 0; i_alph < alph_size; i_alph++) {
-      set_array_item(i_alph, 1.0, a_state->emit);
-      set_array_item(i_alph, 1.0, a_state->emit_odds);
-    }
   }
 
   a_state->num_sites = num_sites;
@@ -1345,7 +1322,7 @@ void build_star_hmm
 	  motif_states, num_spacers, num_states); */
 
   /* Allocate the model. */
-  allocate_mhmm(alph, num_states, the_hmm);
+  *the_hmm = allocate_mhmm(alph, num_states);
 
   /* Record that this is a star model. */
   (*the_hmm)->type = STAR_HMM;
@@ -1357,11 +1334,6 @@ void build_star_hmm
   (*the_hmm)->num_states = num_states;
   (*the_hmm)->num_spacers = 1;
   (*the_hmm)->spacer_states = spacer_states;
-
-  /* Put the alphabet into the model. */
-  (*the_hmm)->alph_size = alph_size(alph, ALPH_SIZE);
-  (*the_hmm)->ambigs = alph_size(alph, AMBIG_SIZE);
-  strcpy((*the_hmm)->alphabet, alph_string(alph));
 
   // Put the background distribution into the model.
   copy_array(background, (*the_hmm)->background);
@@ -1375,7 +1347,7 @@ void build_star_hmm
 		   0, // expected length
 		   NULL,
 		   0, // Number of sites.
-		   0, // alphabet size
+		   full_alph_size, // alphabet size
 		   NON_MOTIF_INDEX,
 		   NON_MOTIF_ID,
 		   NON_MOTIF_POSITION,
@@ -1408,7 +1380,7 @@ void build_star_hmm
   /* Build the motif states. */
   for (i_motif = 0; i_motif < nmotifs; i_motif++) {
     MOTIF_T *this_motif = motif_at(motifs, i_motif);
-    assert(get_motif_length(this_motif) != 0);
+    assert(get_motif_length(this_motif) > 1);
     i_position = 0;
     build_star_state(START_MOTIF_STATE, 
 		     i_state,

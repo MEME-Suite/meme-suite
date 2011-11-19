@@ -102,12 +102,12 @@ void init_mhmmscan_options(MHMMSCAN_OPTIONS_T *options) {
   options->egcost = 0.0; 
   options->gap_open = -1.0;    // No gap open penalty.
   options->gap_extend = -1.0;  // No gap extension penalty.
-  options->p_threshold = -1.0; // Don't do p-value scoring.
-  options->output_p_threshold = 1.0; // Default to allowing all matches
-  options->output_q_threshold = 1.0; // Default to allowing all matches
+  options->motif_p_thresh = -1.0; // Don't do p-value scoring.
+  options->p_thresh = 1.0; // Default to allowing all matches
+  options->q_thresh = 1.0; // Default to allowing all matches
 
-  options->dp_threshold = DEFAULT_DP_THRESHOLD;
-  options->e_threshold = DEFAULT_E_THRESHOLD;
+  options->dp_thresh = DEFAULT_DP_THRESHOLD;
+  options->e_thresh = DEFAULT_E_THRESHOLD;
 
   // Set up path values for needed stylesheets and output files.
   options->HTML_STYLESHEET = "mhmmscan-to-html.xsl";
@@ -297,12 +297,12 @@ static SCORE_SET *read_and_score(
   BOOLEAN_T negatives_only, // Stream contains only negative examples.
   int       max_chars,      // Number of chars to read at once.
   int       max_gap,        // Maximum gap length to allow in matches.
-  MHMM_T*   log_hmm,    // The HMM, with probs converted to logs.
+  MHMM_T*   log_hmm,        // The HMM, with probs converted to logs.
   BOOLEAN_T motif_scoring,  // Perform motif-scoring.
   BOOLEAN_T use_pvalues,    // Use p-value scoring?
-  PROB_T    p_threshold,    // P-value threshold for motif hits.
-  PROB_T    dp_threshold,   // Score threshold for DP.
-  PROB_T    e_threshold,    // E-value threshold for scores.
+  PROB_T    motif_p_thresh, // P-value threshold for motif hits.
+  PROB_T    dp_thresh,      // Score threshold for DP.
+  PROB_T    e_thresh,    // E-value threshold for scores.
   BOOLEAN_T got_evd,        // Have distribution?
   EVD_SET   evd_set,        // EVD data structure.
   BOOLEAN_T print_fancy,    // Print alignments?
@@ -323,8 +323,8 @@ static SCORE_SET *read_and_score(
   // Set up for computing score distribution.
   if (score_set == NULL) {
     score_set = set_up_score_set(
-      p_threshold, 
-      dp_threshold, 
+      motif_p_thresh, 
+      dp_thresh, 
       max_gap, 
       negatives_only,
       log_hmm);
@@ -376,7 +376,7 @@ static SCORE_SET *read_and_score(
       );
       compute_motif_score_matrix(
         use_pvalues,
-        p_threshold,
+        motif_p_thresh,
         get_int_sequence(sequence),
         get_seq_length(sequence),
         log_hmm,
@@ -386,7 +386,7 @@ static SCORE_SET *read_and_score(
 
     // Fill in the DP matrix.
     repeated_match_algorithm(
-      dp_threshold,
+      dp_thresh,
       get_int_sequence(sequence),
       get_seq_length(sequence),
       log_hmm,
@@ -436,9 +436,9 @@ static SCORE_SET *read_and_score(
         output_width,
         sequence,
         partial_match, 
-        e_threshold,
-        dp_threshold,
-        p_threshold,
+        e_thresh,
+        dp_thresh,
+        motif_p_thresh,
         score_set,
         got_evd,
         evd_set,
@@ -560,8 +560,8 @@ SCORE_SET *generate_synth_seq(
   int max_gap,
   BOOLEAN_T motif_scoring,
   BOOLEAN_T use_pvalues,
-  PROB_T p_threshold,
-  PROB_T dp_threshold,
+  PROB_T motif_p_thresh,
+  PROB_T dp_thresh,
   int output_width,
   int align_width,
   int progress_every
@@ -647,9 +647,9 @@ SCORE_SET *generate_synth_seq(
       log_hmm,
       motif_scoring,
       use_pvalues,
-      p_threshold,
-      dp_threshold,
-      -1, // e_threshold: save nothing
+      motif_p_thresh,
+      dp_thresh,
+      -1, // e_thresh: save nothing
       got_evd,
       evd_set,
       FALSE,
@@ -738,28 +738,28 @@ void mhmmscan(
   //
   if (options->max_gap_set) {
 
-    options->dp_threshold = 1e-6;  // Very small number.
+    options->dp_thresh = 1e-6;  // Very small number.
 
     // 
     // If using egcost, we must get model statistics
-    // in order to set dp_threshold.
+    // in order to set dp_thresh.
     //
     if (options->egcost > 0.0) {    // Gap cost a fraction of expected hit score.
       score_set = set_up_score_set(
-        options->p_threshold, 
-        options->dp_threshold, 
+        options->motif_p_thresh, 
+        options->dp_thresh, 
         options->max_gap, 
         FALSE,
         hmm
       );
-      options->dp_threshold = 
+      options->dp_thresh = 
         (options->egcost * options->max_gap * score_set->e_hit_score) / score_set->egap;
     } 
 
     //
     // Set gap costs.
     //
-    options->gap_open = options->gap_extend = options->dp_threshold/options->max_gap;
+    options->gap_open = options->gap_extend = options->dp_thresh/options->max_gap;
     options->zero_spacer_emit_lo = TRUE;
   }
 
@@ -780,6 +780,7 @@ void mhmmscan(
   }
   free_array(hmm->background);
   hmm->background = get_background(alph, options->bg_filename);
+  log_hmm = allocate_mhmm(hmm->alph, hmm->num_states);
   convert_to_from_log_hmm(
     TRUE, // Convert to logs.
     options->zero_spacer_emit_lo,
@@ -790,7 +791,7 @@ void mhmmscan(
     options->pam_distance,
     options->beta,
     hmm, 
-    &log_hmm
+    log_hmm
   );
 
   // Set up PSSM matrices if doing motif_scoring
@@ -798,7 +799,7 @@ void mhmmscan(
   // Set up the hot_states list.
   set_up_pssms_and_pvalues(
     options->motif_scoring,
-    options->p_threshold,
+    options->motif_p_thresh,
     options->both_strands,
     options->allow_weak_motifs,
     log_hmm
@@ -832,9 +833,9 @@ void mhmmscan(
     log_hmm,
     options->motif_scoring,
     options->use_pvalues,
-    options->p_threshold,
-    options->dp_threshold,
-    options->e_threshold,
+    options->motif_p_thresh,
+    options->dp_thresh,
+    options->e_thresh,
     got_evd,
     evd_set,
     options->print_fancy,
@@ -856,8 +857,8 @@ void mhmmscan(
         options->max_gap,
         options->motif_scoring,
         options->use_pvalues,
-        options->p_threshold,
-        options->dp_threshold,
+        options->motif_p_thresh,
+        options->dp_thresh,
         options->output_width,
         align_width,
         options->progress_every
@@ -962,7 +963,7 @@ void mhmmscan(
     TRUE, // Print in mhmmscan format.
     options->max_seqs, // Maximum number of sequences to print
     options->output_width,
-    options->e_threshold,
+    options->e_thresh,
     options->sort_output,
     gff_file,
     out_stream
@@ -977,11 +978,11 @@ void mhmmscan(
       options->hmm_filename,
       options->seq_filename,
       TRUE, // Viterbi search.
-      options->dp_threshold,
+      options->dp_thresh,
       options->motif_scoring,
       options->use_pvalues,
-      options->p_threshold,
-      options->e_threshold,
+      options->motif_p_thresh,
+      options->e_thresh,
       options->both_strands,
       options->bg_filename,
       options->sc_filename,
@@ -1123,7 +1124,7 @@ void process_command_line(
       } else if (strcmp(option_name, "blocksize") == 0) {
         options->max_chars = atoi(option_value);
       } else if (strcmp(option_name, "e-thresh") == 0) {
-        options->e_threshold = atof(option_value);
+        options->e_thresh = atof(option_value);
       } else if (strcmp(option_name, "eg-cost") == 0) {
         options->egcost_set = TRUE;
         options->egcost = atof(option_value);
@@ -1146,7 +1147,7 @@ void process_command_line(
         options->max_seqs = atoi(option_value);
       } else if (strcmp(option_name, "min-score") == 0) {
         options->min_score_set = TRUE;
-        options->dp_threshold = atof(option_value);
+        options->dp_thresh = atof(option_value);
       } else if (strcmp(option_name, "motif-scoring") == 0) {
         options->motif_scoring = TRUE;
       } else if (strcmp(option_name, "noheader") == 0) {
@@ -1161,7 +1162,7 @@ void process_command_line(
         options->use_pvalues = TRUE;
         // setting p-threshold forces motif_scoring.
         options->motif_scoring = TRUE;
-        options->p_threshold = atof(option_value);
+        options->motif_p_thresh = atof(option_value);
       } else if (strcmp(option_name, "pam") == 0) {
         options->pam_distance_set = TRUE;
         options->pam_distance = atoi(option_value);
@@ -1209,7 +1210,7 @@ void process_command_line(
     }
 
     // Check p-threshold is in range [0<p<=1].
-    if (options->use_pvalues && (options->p_threshold <= 0 || options->p_threshold > 1)) {
+    if (options->use_pvalues && (options->motif_p_thresh <= 0 || options->motif_p_thresh > 1)) {
       die("You may only specify p-thresh in the range [0<p<=1].\n");
     }
 
@@ -1234,7 +1235,7 @@ void process_command_line(
     }
 
     // Check that min-score is positive.
-    if (options->min_score_set && options->dp_threshold <= 0.0) {
+    if (options->min_score_set && options->dp_thresh <= 0.0) {
       die("You may only specify a positive min-score.\n");
     }
 

@@ -279,16 +279,6 @@ int get_info_content_position
 char *get_best_possible_match(MOTIF_T *motif);
 
 /***********************************************************************
- * Allocate and initialize a motif
- ***********************************************************************/
-MOTIF_T* allocate_motif(
-  char *id, 
-  ALPH_T alph, 
-  MATRIX_T* scores,
-  MATRIX_T* freqs
-);
-
-/***********************************************************************
  * Duplicates and reverse complements the motif
  ***********************************************************************/
 MOTIF_T* dup_rc_motif

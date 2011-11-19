@@ -642,6 +642,7 @@ static EVD_SET fitexp(
         valid_n, min_scores
     );
     fprintf(stderr, "%s\n", evd_set.msg);
+    myfree(evds);
     return(evd_set);
   }
 

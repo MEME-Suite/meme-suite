@@ -61,7 +61,6 @@ typedef struct mhmm_options {
   char*     description;        // Descriptive text to be stored in model.
   BOOLEAN_T print_header;       /* Print file header? */
   BOOLEAN_T print_params;       /* Print parameter summary? */
-  BOOLEAN_T print_time;         /* Print timing data (dummy: always false). */
 } MHMM_OPTIONS_T;
 
 /**********************************************
@@ -77,6 +76,7 @@ static void process_command_line(
     {"type", OPTIONAL_VALUE},
     {"description", REQUIRED_VALUE},
     {"motif", REQUIRED_VALUE},
+    {"motif-id", REQUIRED_VALUE},
     {"nmotifs", REQUIRED_VALUE},
     {"ethresh", REQUIRED_VALUE},
     {"lowcomp", REQUIRED_VALUE},
@@ -90,7 +90,6 @@ static void process_command_line(
     {"verbosity", REQUIRED_VALUE},
     {"noheader", NO_VALUE},
     {"noparams", NO_VALUE},
-    {"notime", NO_VALUE},
     {"quiet", NO_VALUE},
   };
   int option_count = 18;
@@ -104,7 +103,7 @@ static void process_command_line(
     "     --type [linear|complete|star] (default=linear)\n"
     "     --description <string> (may be repeated)\n"
     "     --motif <motif #> (may be repeated)\n"
-    "     --motif-id\n"
+    "     --motif-id <string>\n"
     "     --nmotifs <#>\n"
     "     --ethresh <E-value>\n"
     "     --lowcomp <value>\n"
@@ -118,7 +117,6 @@ static void process_command_line(
     "     --verbosity 1|2|3|4|5 (default=2)\n"
     "     --noheader\n"
     "     --noparams\n"
-    "     --notime\n"
     "     --quiet\n"
     "\n";
 
@@ -143,7 +141,6 @@ static void process_command_line(
   options->description = NULL;
   options->print_header = TRUE;
   options->print_params = TRUE;
-  options->print_time = FALSE;
 
 	simple_setopt(argc, argv, option_count, cmdoptions);
 
@@ -210,10 +207,8 @@ static void process_command_line(
       options->print_header = FALSE;
     } else if (strcmp(option_name, "noparams") == 0) {
       options->print_params = FALSE;
-    } else if (strcmp(option_name, "notime") == 0) {
-      options->print_time = FALSE;
     } else if (strcmp(option_name, "quiet") == 0) {
-      options->print_header = options->print_params = options->print_time = FALSE;
+      options->print_header = options->print_params = FALSE;
       verbosity = QUIET_VERBOSE;
     }
   }

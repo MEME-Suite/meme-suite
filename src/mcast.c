@@ -47,7 +47,6 @@ typedef struct mcast_options {
   BOOLEAN_T allow_clobber;
   BOOLEAN_T use_synth;
   BOOLEAN_T text_only;
-  BOOLEAN_T quiet;
 
   char *bg_filename;
   char *motif_filename;
@@ -55,11 +54,13 @@ typedef struct mcast_options {
   char *seq_filename;
   char *pseudo_weight;
   char *eg_cost;
-  char *e_threshold;
+
   int max_gap;
-  double output_p_thresh;
-  double output_q_thresh;
-  double motif_p_threshold;
+
+  double e_thresh;
+  double motif_p_thresh;
+  double p_thresh;
+  double q_thresh;
 
   ALPH_T alphabet;
   MOTIF_FORMAT_T motif_format;
@@ -87,30 +88,29 @@ static void process_command_line(
   options->seq_filename = NULL;
   options->max_gap = 50;
   options->pseudo_weight = "4.0";
-  options->e_threshold = "10.0";
-  options->output_p_thresh = 1.0;
-  options->output_q_thresh = 1.0;
-  options->motif_p_threshold = 0.0005;
-  options->quiet = FALSE;
+  options->e_thresh = 10.0;
+  options->p_thresh = 1.0;
+  options->q_thresh = 1.0;
+  options->motif_p_thresh = 0.0005;
   options->use_synth = FALSE;
 
   // Define command line options.
-  int option_count = 12;
+  int option_count = 13;
   int option_index = 0;
   cmdoption const cmdoptions[] = {
 		{"bgfile", REQUIRED_VALUE},
 		{"bgweight", REQUIRED_VALUE},
 		{"e-thresh", REQUIRED_VALUE},
 		{"max-gap", REQUIRED_VALUE},
+		{"motif-p-thresh", REQUIRED_VALUE},
 		{"o", REQUIRED_VALUE},
 		{"oc", REQUIRED_VALUE},
 		{"p-thresh", REQUIRED_VALUE},
-		{"output-p-thresh", REQUIRED_VALUE},
+		{"q-thresh", REQUIRED_VALUE},
 		{"synth", NO_VALUE},
 		{"text", NO_VALUE},
 		{"transfac", NO_VALUE},
-		{"verbosity", REQUIRED_VALUE},
-		{"quiet", NO_VALUE},
+		{"verbosity", REQUIRED_VALUE}
   };
   simple_setopt(argc, argv, option_count, cmdoptions);
 
@@ -121,22 +121,25 @@ static void process_command_line(
      "  [--bgfile <file>]            File containing n-order Markov background model\n"
      "  [--bgweight <b>]             Add b * background frequency to each count in query\n" 
      "                               (default: 4.0 )\n"
-     "  [--e-thresh <value>]         Print matches with E-values less than E\n"
+     "  [--e-thresh <value>]         Print only results with E-values less than <value>\n"
      "                               (default = 10)\n"
      "  [--max-gap <value>]          Maximum allowed distance between adjacent hits\n"
      "                               (default = 50)\n"
+     "  [--motif-p-thresh <value>]   p-value threshold for motif hits\n"
+     "                               (default = 0.0005).\n"
      "  [--o <output dir>]           Name of output directory. Existing files will not be\n"
      "                               overwritten (default=mcast_out)\n"
      "  [--oc <output dir>]          Name of output directory. Existing files will be\n"
      "                               overwritten.\n"
-     "  [--output-p-thresh <value>]  p-value threshold for match output\n"
+     "  [--p-thresh <value>]         Print only results with p-values less than <value>\n"
      "                               (default = 0.001).\n"
-     "  [--p-thresh <value>]         p-value threshold for motif hits\n"
-     "                               (default = 0.0005).\n"
+     "  [--q-thresh <value>]         Print only results with q-values less than <value>\n"
+     "                               (default = 0.001).\n"
      "  [--synth]                    Use synthetic scores for distribution\n"
      "  [--text]                     Output plain text rather than HTML.\n"
      "  [--transfac]                 Query is in TRANSFAC format (default: MEME format)\n"
-     "  [--verbosity <value>]        Verbosity of error messagess\n";
+     "  [--verbosity <value>]        Verbosity of error messagess, with <value> in the range 0-5.\n"
+     "                               (default = 3).\n";
 
   // Parse the command line.
   while (1) { 
@@ -160,34 +163,29 @@ static void process_command_line(
     } else if (strcmp(option_name, "bgweight") == 0) {
       options->pseudo_weight = option_value;
     } else if (strcmp(option_name, "e-thresh") == 0) {
-      options->e_threshold = option_value;
+      options->e_thresh = atof(option_value);
     } else if (strcmp(option_name, "max-gap") == 0) {
       options->max_gap = atoi(option_value);
-    }
-    else if (strcmp(option_name, "o") == 0){
+    } else if (strcmp(option_name, "motif-p-thresh") == 0) {
+      options->motif_p_thresh = atof(option_value);
+    } else if (strcmp(option_name, "o") == 0){
       // Set output directory with no clobber
       options->output_dirname = option_value;
       options->allow_clobber = FALSE;
-    }
-    else if (strcmp(option_name, "oc") == 0){
+    } else if (strcmp(option_name, "oc") == 0){
       // Set output directory with clobber
       options->output_dirname = option_value;
       options->allow_clobber = TRUE;
-    } else if (strcmp(option_name, "output-p-thresh") == 0) {
-      options->output_p_thresh = atof(option_value);
-    } else if (strcmp(option_name, "output-q-thresh") == 0) {
-      options->output_q_thresh = atof(option_value);
     } else if (strcmp(option_name, "p-thresh") == 0) {
-      options->motif_p_threshold = atof(option_value);
+      options->p_thresh = atof(option_value);
+    } else if (strcmp(option_name, "q-thresh") == 0) {
+      options->q_thresh = atof(option_value);
     } else if (strcmp(option_name, "synth") == 0) {
-      die("--synth not currently supported");
       options->use_synth = TRUE;
     } else if (strcmp(option_name, "text") == 0) {
       options->text_only = TRUE;
     } else if (strcmp(option_name, "transfac") == 0) {
       options->motif_format = TRANSFAC_FORMAT;
-    } else if (strcmp(option_name, "quiet") == 0) {
-      options->quiet = TRUE;
     } else if (strcmp(option_name, "verbosity") == 0) {
       verbosity = (VERBOSE_T) atoi(option_value);
     } 
@@ -226,6 +224,9 @@ static void build_scan_options_from_mcast_options(
   scan_options->bg_filename = mcast_options->bg_filename;
   scan_options->command_line = get_command_line(argc, argv);
   scan_options->motif_filename = mcast_options->motif_filename;
+
+  // Set up output file paths
+
   scan_options->output_dirname = mcast_options->output_dirname;
   scan_options->program = "mcast";
   scan_options->mhmmscan_filename = "mcast.xml";
@@ -270,20 +271,21 @@ static void build_scan_options_from_mcast_options(
     = make_path_to_file(mcast_options->output_dirname, WIGGLE_STYLESHEET);
   scan_options->wiggle_path
     = make_path_to_file(mcast_options->output_dirname, "mcast.wig");
+
   scan_options->seq_filename = mcast_options->seq_filename;
-  scan_options->text_output = mcast_options->text_only;
-  scan_options->use_synth = mcast_options->use_synth;
   scan_options->allow_weak_motifs = TRUE;
-  scan_options->motif_scoring = TRUE;
-  scan_options->use_pvalues = TRUE;
-  scan_options->output_p_threshold = mcast_options->output_p_thresh;
-  scan_options->output_q_threshold = mcast_options->output_q_thresh;
-  scan_options->p_threshold = mcast_options->motif_p_threshold;
-  scan_options->e_threshold = 10.0;
+  scan_options->beta = 4.0;
+  scan_options->egcost = 1;
+  scan_options->e_thresh = mcast_options->e_thresh;
   scan_options->max_gap = mcast_options->max_gap;
   scan_options->max_gap_set = TRUE;
-  scan_options->egcost = 1;
-  scan_options->beta = 4.0;
+  scan_options->motif_p_thresh = mcast_options->motif_p_thresh;
+  scan_options->motif_scoring = TRUE;
+  scan_options->p_thresh = mcast_options->motif_p_thresh;
+  scan_options->q_thresh = mcast_options->q_thresh;
+  scan_options->text_output = mcast_options->text_only;
+  scan_options->use_pvalues = TRUE;
+  scan_options->use_synth = mcast_options->use_synth;
 
 }
 
@@ -341,13 +343,12 @@ void read_motifs(
 
   MREAD_T *mread = mread_create(
       options->motif_filename, 
-      OPEN_MFILE | CALC_AMBIGS | SCANNED_SITES
+      OPEN_MFILE | CALC_AMBIGS
     );
   mread_set_bg_source(mread, "motif-file");
   mread_set_pseudocount(mread, pseudocount);
   has_reverse_strand = (mread_get_strands(mread) == 2);
   motifs = rbtree_create(motif_num_cmp, rbtree_intcpy, free, NULL, destroy_motif);
-  ids2nums = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, rbtree_intcpy, free);
 
   int motif_i, rc_motif_i, strands;
   for (motif_i = 1, rc_motif_i = -1; mread_has_motif(mread); ++motif_i, --rc_motif_i) {
@@ -356,7 +357,6 @@ void read_motifs(
     if (has_reverse_strand) {
       rbtree_make(motifs, &rc_motif_i, dup_rc_motif(motif));
     }
-    rbtree_make(ids2nums, get_motif_id(motif), &motif_i);
   }
   *background = mread_get_background(mread);
   mread_destroy(mread);
@@ -371,7 +371,6 @@ void read_motifs(
   }
 
   rbtree_destroy(motifs);
-  rbtree_destroy(ids2nums);
 
 }
 
@@ -490,7 +489,7 @@ static void mcast_read_and_score(
 
       compute_motif_score_matrix(
         options->use_pvalues,
-        options->p_threshold,
+        options->p_thresh,
         get_int_sequence(sequence),
         get_seq_length(sequence),
         log_hmm,
@@ -500,7 +499,7 @@ static void mcast_read_and_score(
 
     // Fill in the DP matrix.
     repeated_match_algorithm(
-      options->dp_threshold,
+      options->dp_thresh,
       get_int_sequence(sequence),
       get_seq_length(sequence),
       log_hmm,
@@ -550,7 +549,7 @@ static void mcast_read_and_score(
       double t_or_gc;	 // Length or GC-content of sequence.
 
       int length = get_match_seq_length(partial_match);
-      double viterbi_score = get_score(partial_match) - options->dp_threshold;
+      double viterbi_score = get_score(partial_match) - options->dp_thresh;
       int span = get_end_match(partial_match) - get_start_match(partial_match) + 1;
       int nhits = get_nhits(partial_match);
       double gc = 0; // GC-content around match.
@@ -629,12 +628,12 @@ static void mcast_read_and_score(
        * The threshold is multiplied by 10 because E-values may be fairly
        * inaccurate at this point.  */
       t_or_gc = (got_evd && evd_set.exponential) ? gc : length;
-      if ((options->e_threshold < 0) 
+      if ((options->e_thresh < 0) 
           || (
             got_evd 
             && ( 
             Evd_set_evalue(score_set->n, viterbi_score, t_or_gc, 1, evd_set) > 10.0 
-              * options->e_threshold
+              * options->e_thresh
             )
           )
        ) {
@@ -669,7 +668,7 @@ static void mcast_read_and_score(
 				  char strand = get_strand(this_state);
           char* raw_seq = get_raw_sequence(sequence);
           double s = get_matrix_cell(this_state->i_motif, i_match, motif_score_matrix);
-				  double pvalue = pow(2.0, -s) * options->p_threshold;
+				  double pvalue = pow(2.0, -s) * options->p_thresh;
           MATCHED_ELEMENT_T *element = NULL;
           if (strand == '-') {
             element = allocate_matched_element(stop, start, scanned_seq);
@@ -905,8 +904,6 @@ static void write_mcast_results(
   );
   fclose(cisml_file);
 
-  free_cisml(cisml);
-
   // Copy XML to HTML and CSS stylesheets to output directory
   copy_file(options->html_stylesheet_path, options->html_stylesheet_local_path);
   copy_file(options->css_stylesheet_path, options->css_stylesheet_local_path);
@@ -973,21 +970,21 @@ static void mcast(
   //
   if (scan_options.max_gap_set) {
 
-    scan_options.dp_threshold = 1e-6;  // Very small number.
+    scan_options.dp_thresh = 1e-6;  // Very small number.
 
     // 
     // If using egcost, we must get model statistics
-    // in order to set dp_threshold.
+    // in order to set dp_thresh.
     //
     if (scan_options.egcost > 0.0) {    // Gap cost a fraction of expected hit score.
       score_set = set_up_score_set(
-        scan_options.p_threshold, 
-        scan_options.dp_threshold, 
+        scan_options.p_thresh, 
+        scan_options.dp_thresh, 
         scan_options.max_gap, 
         FALSE,
         hmm
       );
-      scan_options.dp_threshold = 
+      scan_options.dp_thresh = 
         (scan_options.egcost * scan_options.max_gap * score_set->e_hit_score) / score_set->egap;
 
       // This score set object is not used any further
@@ -998,7 +995,7 @@ static void mcast(
     //
     // Set gap costs.
     //
-    scan_options.gap_extend = scan_options.dp_threshold/scan_options.max_gap;
+    scan_options.gap_extend = scan_options.dp_thresh/scan_options.max_gap;
     scan_options.gap_open = scan_options.gap_extend;
     scan_options.zero_spacer_emit_lo = TRUE;
   }
@@ -1014,6 +1011,7 @@ static void mcast(
 
   free_array(hmm->background);
   hmm->background = get_background(hmm->alph, scan_options.bg_filename);
+  log_hmm = allocate_mhmm(hmm->alph, hmm->num_states);
   convert_to_from_log_hmm(
     TRUE, // Convert to logs.
     scan_options.zero_spacer_emit_lo,
@@ -1024,7 +1022,7 @@ static void mcast(
     scan_options.pam_distance,
     scan_options.beta,
     hmm, 
-    &log_hmm
+    log_hmm
   );
 
   // Set up PSSM matrices if doing motif_scoring
@@ -1032,7 +1030,7 @@ static void mcast(
   // Set up the hot_states list.
   set_up_pssms_and_pvalues(
     scan_options.motif_scoring,
-    scan_options.p_threshold,
+    scan_options.p_thresh,
     scan_options.both_strands,
     scan_options.allow_weak_motifs,
     log_hmm
@@ -1054,8 +1052,8 @@ static void mcast(
 
   // Set up for computing score distribution.
   score_set = set_up_score_set(
-    scan_options.p_threshold, 
-    scan_options.dp_threshold, 
+    scan_options.p_thresh, 
+    scan_options.dp_thresh, 
     scan_options.max_gap, 
     FALSE, // Positives and negatives
     log_hmm
@@ -1067,8 +1065,8 @@ static void mcast(
     scan_options.motif_filename, 
     scan_options.seq_filename
   );
-  set_cisml_site_pvalue_cutoff(cisml, scan_options.output_p_threshold);
-  set_cisml_site_qvalue_cutoff(cisml, scan_options.output_q_threshold);
+  set_cisml_site_pvalue_cutoff(cisml, scan_options.p_thresh);
+  set_cisml_site_qvalue_cutoff(cisml, scan_options.q_thresh);
 
   //
   // Read and score the real sequences using the MCAST algorithm.
@@ -1097,6 +1095,7 @@ static void mcast(
   write_mcast_results(&scan_options, cisml, score_set, hmm, num_motifs, motifs, num_seqs);
 
   // Tie up loose ends.
+  free_cisml(cisml);
   myfree(score_set->scores);
   myfree(score_set);
   free_mhmm(log_hmm);
@@ -1144,18 +1143,7 @@ int main(int argc, char* argv[]) {
 
   // Cleanup
 
-  // The motifs were allocated as a block with mm_malloc, 
-  // not allocate_motif,  so we have some manual cleanup.
-  int i_motif = 0;
-  for (i_motif = 0; i_motif < num_motifs; ++i_motif) {
-    MOTIF_T *motif = motif_at(motifs, i_motif);
-    free_matrix(get_motif_freqs(motif));
-    free_matrix(get_motif_scores(motif));
-    // The myfree macro requries us to pass an lvalue
-    char *url = get_motif_url(motif);
-    myfree(url);
-  }
-  myfree(motifs);
+  free_motif_array(motifs, num_motifs);
   free_array(background);
   free_mhmm(hmm);
   fclose(seq_file);
