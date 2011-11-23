@@ -36,6 +36,7 @@ MHMM_T* allocate_mhmm(ALPH_T alph, int num_states) {
   /* Then allocate the states. */
   an_mhmm->states
     = (MHMM_STATE_T *) mm_calloc(num_states, sizeof(MHMM_STATE_T));
+  an_mhmm->num_states = num_states;
 
   /* ... and the transition matrix. */
   an_mhmm->trans = allocate_matrix(num_states, num_states);
