@@ -1,0 +1,156 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Centrimo</title>
+    <script src="centrimo_data.js"></script>
+    <script src="centrimo_viewer.js"></script>
+    <style>
+      canvas {
+        border: 1px solid black;
+      }
+      table.colour_picker tr td {
+        width: 25px;
+        height: 25px;
+        border: 1px solid black;
+      }
+      table.colour_picker tr td:hover {
+        border: 2px outset black;
+      }
+      table.motifs {
+        margin-top: 20px;
+        border-collapse:collapse;
+      }
+      table.motifs * td, table.motifs * th {
+        padding-left: 15px;
+        padding-right: 15px;
+        padding-top: 1px;
+        padding-bottom: 1px;
+      }
+      div.swatch {
+        margin: auto;
+        width: 20px;
+        height: 20px;
+        border: 1px solid black;
+      }
+      div.swatch:hover {
+        width: 16px;
+        height: 16px;
+        border: 3px outset black;
+      }
+      div.swatch:active {
+        width: 16px;
+        height: 16px;
+        border: 3px inset black;
+      }
+      div.pop_swatch {
+        position:absolute;
+        z-index:1;
+        width:100px;
+        height:20px;
+        top:0px;
+        left:0px;
+        margin-top: -2px;
+        margin-left: -2px;
+        display:none;
+      }
+      div.pop_swatch * table {
+        border-collapse:collapse;
+      }
+      div.pop_swatch * table, div.pop_swatch * td, div.pop_swatch * th {
+        margin: 0px;
+        padding: 0px;
+        background-color: white;
+      }
+      .bin_width {
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body onload="page_loaded()" onpageshow="page_shown(event)">
+    <div id="swatch_chooser" class="pop_swatch">
+      <table>
+        <tr>
+          <td><div class="swatch" id="swatch0" onclick="choose_swatch(0)"></div></td>
+          <td><div class="swatch" id="swatch1" onclick="choose_swatch(1)"></div></td>
+          <td><div class="swatch" id="swatch2" onclick="choose_swatch(2)"></div></td>
+          <td><div class="swatch" id="swatch3" onclick="choose_swatch(3)"></div></td>
+          <td><div class="swatch" id="swatch4" onclick="choose_swatch(4)"></div></td>
+          <td><div class="swatch" id="swatch5" onclick="choose_swatch(5)"></div></td>
+        </tr>
+      </table>
+    </div>
+    <div>
+      <h1><img src="http://vm2.ucsd.edu:8080/meme/doc/images/centrimo_logo.png" alt="CentriMo"></h1>
+      <canvas id="graph" width="800" height="400" ></canvas>
+      <div style="width:800px">
+        <div style="width:60%; margin: auto;">
+          <label for="plot_type">Plotting:</label>
+          <select id="plot_type" onchange="try_graph()">
+            <option value="0">Average in Window</option>
+            <option value="1">Moving Average</option>
+            <option value="2" selected>Weighted Moving Average</option>
+          </select>
+          <label for="windo">Window:</label>
+          <input type="text" id="windo" onchange="try_graph()" value="20" size="3">
+        </div>
+      </div>
+    </div>
+    <div style="float:left">
+      <table class="motifs" id="motifs">
+        <thead>
+        <tr>
+          <th>&nbsp;</th><th>ID</th><th>Name</th><th>E-value</th><th>Bin Width</th>
+          <th>Bin Ratio</th>
+        </tr>
+        </thead>
+        <tbody>
+        </tbody>
+      </table>
+    </div>
+    <div style="float:left; margin-top:40px; padding: 5px; border: 1px solid grey;">
+      <div>
+        <label for="show_count">List top</label>
+        <input type="number" id="show_count" value="10" size="2" min="1">
+        <label for="sort">sorting by</label>
+        <select id="sort">
+          <option value="0">ID</option>
+          <option value="1">Name</option>
+          <option value="2" selected>E-value</option>
+          <option value="3">Bin Width</option>
+          <option value="4">Bin Ratio</option>
+        </select>
+      </div>
+      <div>
+        <input type="checkbox" id="filter_on_id" value="1" 
+        onclick="toggle_filter(this, 'filter_id')">
+        <label for="filter_id">ID matches</label>
+        <input type="text" id="filter_id" value=".*" disabled>
+      </div>
+      <div>
+        <input type="checkbox" id="filter_on_alt" value="1" 
+        onclick="toggle_filter(this, 'filter_alt')">
+        <label for="filter_alt">Name matches</label>
+        <input type="text" id="filter_alt" value=".*" disabled>
+      </div>
+      <div>
+        <input type="checkbox" id="filter_on_evalue" value="1" 
+        onclick="toggle_filter(this, 'filter_evalue')">
+        <label for="filter_evalue">Evalue &le;</label>
+        <input type="number" id="filter_evalue" value="1" size="5" min="0" disabled>
+      </div>
+      <div>
+        <input type="checkbox" id="filter_on_binwidth" value="1" 
+        onclick="toggle_filter(this, 'filter_binwidth')">
+        <label for="filter_binwidth">Bin Width &le;</label>
+        <input type="number" id="filter_binwidth" value="200" size="5" min="1" disabled>
+      </div>
+      <div>
+        <input type="checkbox" id="filter_on_binratio" value="1" 
+        onclick="toggle_filter(this, 'filter_binratio')">
+        <label for="filter_binratio">Bin Ratio &le;</label>
+        <input type="number" id="filter_binratio" value="0.5" size="5" min="0" max="1" disabled>
+      </div>
+      <input type="button" value="Update" onclick="try_tabulate()">
+    </div>
+  </body>
+</html>
