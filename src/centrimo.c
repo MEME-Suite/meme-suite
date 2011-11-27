@@ -51,6 +51,7 @@ typedef struct options {
   char* seq_filename;           // Name of file containg sequences.
 
   double score_thresh;          // Minimum value of site score (bits).
+  double fraction;              // fraction of scores (retaining the best) to use.
   int max_plots;                // Maximum number of plots on combined plot
 
   double alpha;                 // Non-motif specific scale factor.
@@ -77,16 +78,18 @@ typedef struct options {
 // Stores the count of best sites at each position in sequence.
 typedef struct scores_sites {
   double count;         // count of best sites at current position
-} CENTRIMO_SCORES_SITES_T;
+} CENTRIMO_SCORES_SITES_T;// record the score at a given site
+typedef struct score_at_site {
+  double score;         // score   int *j;               // locations (allowing for ties)   int n_ties;           // how many ties
+} CENTRIMO_SCORE_AT_SEQS_T;
 
 typedef struct stats {
-  int positions_allocated;   // the number of positions in the sequences we have allocated space for
-  CENTRIMO_SCORES_SITES_T *stats_data;
+  int positions_allocated;   // the number of positions in the sequences we have allocated space for   int seqs;                  // total sequence count
+  CENTRIMO_SCORES_SITES_T *stats_data;   CENTRIMO_SCORE_AT_SEQS_T *scores_record; // best score for each sequence
 } CENTRIMO_STATS_T;
 
 // useful for initialising
-const CENTRIMO_SCORES_SITES_T ZEROS = {0.0};
-
+const CENTRIMO_SCORES_SITES_T ZEROS = {0.0}; const CENTRIMO_SCORE_AT_SEQS_T SEQ_ZEROS = {0, NULL, 0};
 /***********************************************************************
   Print plain text record for motif site to standard output.
  ***********************************************************************/
@@ -124,12 +127,13 @@ static void process_command_line(
 ) {
 
   // Define command line options.
-  const int num_options = 10;
+  const int num_options = 11;
   cmdoption const centrimo_options[] = {
     {"bgfile", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
     {"score", REQUIRED_VALUE},
+    {"frac", REQUIRED_VALUE},
     {"maxplots", REQUIRED_VALUE},
     {"motif-pseudo", REQUIRED_VALUE},
     {"text", NO_VALUE},
@@ -155,7 +159,9 @@ static void process_command_line(
     "                              default: %.3g\n"
     "     --score <S>              score threshold for PWMs, in bits; default=%.1g\n"
     "                              sequences without a site with score >= <S>\n"
-    "                              are ignored\n"
+    "     --frac <F>               fraction of sequences to score; default=1\n"
+    "                              ignore -score and take fraction F sequences\n"
+    "                              with highest scores\n"
     "     --maxplots <N>           output site-probability curves for the <N> motifs\n"
     "                              with the lowest central enrichment p-values\n"
     "                              on a single plot; default: %d\n"
@@ -182,6 +188,7 @@ static void process_command_line(
   options->seq_filename = NULL;
 
   options->score_thresh = 5;
+  options->fraction = 1;
   options->max_plots = 5;
 
   options->pseudocount = 0.1;
@@ -241,6 +248,9 @@ static void process_command_line(
     //}
     else if (strcmp(option_name, "score") == 0){
       options->score_thresh = atof(option_value);
+    }
+    else if (strcmp(option_name, "frac") == 0){
+      options->fraction = atof(option_value);
     }
     else if (strcmp(option_name, "maxplots") == 0){
       options->max_plots = atoi(option_value);
@@ -393,10 +403,9 @@ static int centrimo_score_sequence(
   char *raw_seq = get_raw_sequence(sequence);
   int L = strlen(raw_seq);
   int w = pssm->w;
-
   // First time, allocate space for scores.
   if (output_stats->positions_allocated == -1) {
-    output_stats->positions_allocated = L;
+    output_stats->positions_allocated = L;     output_stats->seqs = 0;
     mm_resize(output_stats->stats_data, output_stats->positions_allocated, CENTRIMO_SCORES_SITES_T);
     int i;
     for (i = 0; i < output_stats->positions_allocated; i++) {
@@ -405,7 +414,7 @@ static int centrimo_score_sequence(
   } else if (output_stats->positions_allocated != L) {
    fprintf(stderr, "Sequence lengths not all the same (%d != %d)!\n", L, output_stats->positions_allocated);
    exit(1);
-  }
+  }   output_stats->seqs++;   mm_resize(output_stats->scores_record, output_stats->seqs, CENTRIMO_SCORE_AT_SEQS_T);
 
   // This stuff is for computing the max-scoring site.
   double best_score = -BIG;	// best LLR so far
@@ -467,7 +476,7 @@ static int centrimo_score_sequence(
 
   // Record the position of best site, averaging ties
   // and using position in RC of sequence if site on reverse strand.
-  if (best_score >= options->score_thresh && best_scores != NULL) {
+  if ((best_score >= options->score_thresh || options->fraction != 1) && best_scores != NULL) {
     int *ties = NULL;
     mm_resize(ties, n_best_scores, int);
     int n_ties = 0;
@@ -477,16 +486,15 @@ static int centrimo_score_sequence(
       if (best_scores[i] == best_score) ties[n_ties++] = i;
     }
     // add 1/n_ties to each tied position's count, averaging rather than random choice 
-    double count = 1.0/n_ties;
+    double count = 1.0/n_ties;      if (options->fraction != 1) {        CENTRIMO_SCORE_AT_SEQS_T record = {best_score, NULL, n_ties};        mm_resize(record.j, n_ties, double);        output_stats->scores_record[output_stats->seqs-1] = record;     }
     for (i=0; i<n_ties; i++) {
       int pick = ties[i];
       int pos = best_starts[pick];
       if (best_strands[pick] == 1) {		// reverse strand
         pos = L - pos;				// position on RC of sequence
       }
-      output_stats->stats_data[pos].count += count;
-    }
-    myfree(ties);
+      output_stats->stats_data[pos].count += count;   }
+     myfree(ties);
   }
   myfree(best_scores);
   myfree(best_starts);
@@ -495,9 +503,8 @@ static int centrimo_score_sequence(
   // Count reminaing positions in the sequence.
   num_positions += w - 1;
   if (num_positions != L) 
-    fprintf (stderr, "counted positions %d != %d seq length\n", num_positions, L);
-
-  return(best_score >= options->score_thresh ? 1 : 0);
+    fprintf (stderr, "counted positions %d != %d seq length\n", num_positions, L);   if (options->fraction != 1)     return 1;   else  
+  return (best_score >= options->score_thresh ? 1 : 0);
 }
 
 /*************************************************************************
@@ -519,7 +526,7 @@ static void read_sequences (ALPH_T alph, char * seqfilename, SEQ_T*** sequences,
 char * null_string (char * str) {
   if (str != NULL) if (str[0] == '\0') return NULL;
   return str;
-}
+}// compare function for CENTRIMO_SCORE_AT_SEQS_T used in qsortint compare_centrimo_score_records(const void *a, const void *b) {  const CENTRIMO_SCORE_AT_SEQS_T *first = (CENTRIMO_SCORE_AT_SEQS_T *) a,    *second = (CENTRIMO_SCORE_AT_SEQS_T *) b;  return first->score < second->score? -1 : (first->score == second->score ? 0 : 1);}
 
 static const char HTMLHEADER[] =
   "<!DOCTYPE HTML>\n"
@@ -541,7 +548,7 @@ static const char HTMLHEADER[] =
 int main(int argc, char *argv[]) {
 
   CENTRIMO_OPTIONS_T options;
-  CENTRIMO_STATS_T output_stats = {-1, NULL};
+  CENTRIMO_STATS_T output_stats = {-1, 0, NULL, NULL};
   SEQ_T** sequences = NULL;
   int seqN; // number of sequences
 
@@ -572,7 +579,7 @@ int main(int argc, char *argv[]) {
   } else {
     bg_freqs = calc_bg_from_file(alph, options.seq_filename, FALSE);
   }
-
+  // --frac mode: we need to know the best score for each sequence   if (options.fraction != 1) {     int i;     mm_resize(output_stats.scores_record, seqN, CENTRIMO_SCORE_AT_SEQS_T);     for(i = 0; i < seqN; i++) {       output_stats.scores_record[i] = SEQ_ZEROS;     }  }
 
   mread = mread_create(options.meme_filename, OPEN_MFILE);
   mread_set_background(mread, bg_freqs);
@@ -635,7 +642,7 @@ int main(int argc, char *argv[]) {
     MOTIF_T* motif = (MOTIF_T *) arraylst_get(motif_index, motifs);
     char* motif_id = get_motif_st_id(motif);
     char* bare_motif_id = get_motif_id(motif);
-
+     // --frac mode: zero out best score for each sequence     // initialized so only do after first motif     if (options.fraction != 1 && motif_index) {    	int i;    	for (i = 0; i < seqN; i++) {    	  if (output_stats.scores_record[i].j)    	    myfree(output_stats.scores_record[i].j);// never true for motif 1          output_stats.scores_record[i] = SEQ_ZEROS;        }     }     
     if ((get_num_strings(options.selected_motifs) == 0)
       || (have_string(bare_motif_id, options.selected_motifs) == TRUE)) {
 
@@ -693,7 +700,7 @@ int main(int argc, char *argv[]) {
 
       char strand = (alph == PROTEIN_ALPH ? '.' : '+');
 
-      // Read the FASTA file one sequence at a time.
+      // Process the FASTA file one sequence at a time.
       int num_sequences_with_site = 0;
       for (i = 0; i < seqN; i++) {
 
@@ -711,7 +718,7 @@ int main(int argc, char *argv[]) {
 
       }  // All sequences parsed
       fprintf(stderr, "number of sequences with site: %d\n", num_sequences_with_site);
-
+      // in --frac mode cut out the worst (1-frac)*seqN scores       if (options.fraction != 1) {          int i, j;          qsort(output_stats.scores_record, seqN, sizeof(CENTRIMO_SCORE_AT_SEQS_T), compare_centrimo_score_records);          fprintf(stderr,"best %g out of %d sequences",seqN * (1 - options.fraction), seqN);          for (i = 0; i < num_sequences_with_site * (1 - options.fraction); i++) {            double ave_count = 1/ output_stats.scores_record[i].n_ties;            for (j = 0; j < output_stats.scores_record[i].n_ties; j++)              output_stats.stats_data[output_stats.scores_record[i].j[j]].count -= ave_count;          }       }
       { // output for each motif's stats starts here
         int j;
         char * primary = get_motif_id(motif);
