@@ -142,6 +142,8 @@ static void parser_selected(MREAD_T *mread) {
   // get the background
   if (format->get_bg(format->data, &(mread->motif_bg))) {
     normalize_subarray(0, alph_size(alph, ALPH_SIZE), 0.0, mread->motif_bg);
+    resize_array(mread->motif_bg, alph_size(alph, ALL_SIZE));
+    calc_ambigs(alph, FALSE, mread->motif_bg);
   } else {
     mread->motif_bg = get_uniform_frequencies(alph, mread->motif_bg);
   }
@@ -515,12 +517,6 @@ ARRAY_T *mread_get_background(MREAD_T *mread) {
   if (mread->pseudo_bg) {
     bg = allocate_array(get_array_length(mread->pseudo_bg));
     copy_array(mread->pseudo_bg, bg);
-    if (mread->options & CALC_AMBIGS) {
-      alph = mread_get_alphabet(mread);
-      assert(alph != INVALID_ALPH);
-      resize_array(bg, alph_size(alph, ALL_SIZE));
-      calc_ambigs(alph, FALSE, bg);
-    }
     return bg;
   }
   return NULL;
