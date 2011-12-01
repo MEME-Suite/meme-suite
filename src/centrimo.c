@@ -18,6 +18,7 @@
 #include "dir.h"
 #include "fasta-io.h"
 #include "hash_alph.h"
+#include "html-monolith.h"
 #include "io.h"
 #include "motif-in.h"
 #include "projrel.h"
@@ -37,7 +38,9 @@ const double DEFAULT_SCORE_THRESH = 5.0;
 const double DEFAULT_EVALUE_THRESH = 10.0;
 const int DEFAULT_MAX_WINDOW = -1;
 const double ALPHA = 1.0; // Non-motif specific scale factor.
+const char* TEMPLATE_FILENAME = "centrimo_template.html";
 const char* SITES_FILENAME = "site_counts.txt";// Name of plain-text sites
+const char* HTML_FILENAME = "centrimo.html";// Name of plain-text sites
 const char* CENTRIMO_USAGE =
   "USAGE: centrimo [options] <motif file> <sequence file>\n"
   "\n"
@@ -95,6 +98,7 @@ typedef struct options {
   double pseudocount;           // Pseudocount added to motif PSPM.
 
   double evalue_thresh;         // Don't report results with worse evalue
+  double log_evalue_thresh;     // Log of evalue threshold
 
   int max_window;               // Maximum considered central window size
 } CENTRIMO_OPTIONS_T;
@@ -249,6 +253,8 @@ static void process_command_line(
   option_index++;
   options->seq_filename = argv[option_index];
   option_index++;
+
+  options->log_evalue_thresh = log(options->evalue_thresh);
 
   // Set up path values for needed stylesheets and output files.
 }
@@ -489,6 +495,10 @@ static void compute_enrichment(int max_window,
   int i, center, length, half_length, even, window;
   double *bin_count, n_trials, n_successes, p_success, log_p_value, log_n_bins;
   double log_adj_p_value;
+  // init motif stats
+  stats->log_adj_pvalue = BIG;
+  stats->central_window = 0;
+  stats->central_sites = 0;
   // the center of the sites
   center = stats->allocated / 2;
   // the length of the area with sites
@@ -496,7 +506,7 @@ static void compute_enrichment(int max_window,
   even = length % 2;
   half_length = (length - even) / 2;
   // now count up central windows of increasing size
-  bin_count = mm_malloc(sizeof(double) * half_length);
+  bin_count = mm_malloc(sizeof(double) * (half_length + 1));
   bin_count[0] = (even ? 0 : stats->sites[center]);
   // compute central bin sizes
   for (i = 1; i <= half_length; i++) {
@@ -522,13 +532,13 @@ static void compute_enrichment(int max_window,
           n_trials - n_successes + 1.0, p_success);
     }
     log_adj_p_value = logev(log_n_bins, log_p_value);
-    if (log_adj_p_value > stats->log_adj_pvalue) {
+    if (log_adj_p_value < stats->log_adj_pvalue) {
       stats->log_adj_pvalue = log_adj_p_value;
       stats->central_window = window;
       stats->central_sites = n_successes;
     }
   }
-
+  free(bin_count);
 }
 
 /*************************************************************************
@@ -590,11 +600,12 @@ int main(int argc, char *argv[]) {
   MOTIF_STATS_T motif_stats;
   SEQ_STATS_T seq_stats;
   SEQ_T** sequences = NULL;
-  int seqN; // number of sequences
+  int seqN, seqlen; // number of sequences
   ARRAY_T* bg_freqs;
   ARRAYLST_T *motifs;
   MREAD_T *mread;
   int i;
+  double log_adj_evalue, log_nmotifs;
 
   memset(&seq_stats, 0, sizeof(SEQ_STATS_T));
 
@@ -603,14 +614,10 @@ int main(int argc, char *argv[]) {
 
   // load the sequences
   read_sequences(options.alphabet, options.seq_filename, &sequences, &seqN);
+  seqlen = (seqN ? get_seq_length(sequences[0]) : 0);
 
-  if (seqN > 0) {
-    motif_stats.allocated = get_seq_length(sequences[0]);
-    motif_stats.sites = mm_malloc(sizeof(double) * motif_stats.allocated);
-  } else {
-    motif_stats.allocated = 0;
-    motif_stats.sites = NULL;
-  }
+  motif_stats.allocated = seqlen;
+  motif_stats.sites = mm_malloc(sizeof(double) * seqlen);
 
   // set up motif reader
   mread = mread_create(options.meme_filename, OPEN_MFILE);
@@ -655,11 +662,27 @@ int main(int argc, char *argv[]) {
         (verbosity >= NORMAL_VERBOSE))) {
     die("Couldn't create output directory %s.\n", options.output_dirname);
   }
-  // open output file
-  char *sites_path;
-  FILE *sites_file;
-  sites_path = make_path_to_file(options.output_dirname, SITES_FILENAME);
-  sites_file = fopen(sites_path, "w");
+  // open output files
+  // sites plain text
+  //char *sites_path;
+  //FILE *sites_file;
+  //sites_path = make_path_to_file(options.output_dirname, SITES_FILENAME);
+  //sites_file = fopen(sites_path, "w");
+  // setup html monolith writer
+  MLWR_T *html_writer;
+  JSONWR_T *json_writer;
+  json_writer = NULL;
+  if ((html_writer = mlwr_create(get_meme_etc_dir(), TEMPLATE_FILENAME))) {
+    mlwr_set_dest_name(html_writer, options.output_dirname, HTML_FILENAME);
+    mlwr_replace_json(html_writer, "centrimo_data.js", "data");
+    mlwr_output(html_writer);
+    json_writer = mlwr_json_writer(html_writer);
+    if (json_writer == NULL) die("Template does not contain data section.\n");
+  } else {
+    DEBUG_MSG(QUIET_VERBOSE, "Failed to open html template file.\n");
+  }
+
+
 
   /**************************************************************
    * Tally the positions of the best sites for each of the 
@@ -667,8 +690,15 @@ int main(int argc, char *argv[]) {
    **************************************************************/
   int motif_index = 0;
   int num_motifs = arraylst_size(motifs);
+  log_nmotifs = log(num_motifs);
   MOTIF_T *motif = NULL, *rev_motif = NULL;
   PSSM_T *pos_pssm = NULL, *rev_pssm = NULL;
+  if (json_writer) {
+    jsonwr_lng_prop(json_writer, "seqlen", seqlen);
+    jsonwr_lng_prop(json_writer, "tested", num_motifs);
+    jsonwr_property(json_writer, "motifs");
+    jsonwr_start_array_value(json_writer);
+  }
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
     motif = (MOTIF_T *) arraylst_get(motif_index, motifs);
 
@@ -695,6 +725,24 @@ int main(int argc, char *argv[]) {
       DEBUG_FMT(NORMAL_VERBOSE, "number of sequences with site: %ld\n", 
           motif_stats.total_sites);
       compute_enrichment(options.max_window, motif, &motif_stats);
+      log_adj_evalue = log_nmotifs + motif_stats.log_adj_pvalue;
+      if (json_writer && log_adj_evalue <= options.log_evalue_thresh) {
+        int mlen;
+        jsonwr_start_object_value(json_writer);
+        jsonwr_str_prop(json_writer, "id", get_motif_id(motif));
+        if (*(get_motif_id2(motif))) {
+          jsonwr_str_prop(json_writer, "alt", get_motif_id2(motif));
+        }
+        mlen = get_motif_length(motif);
+        jsonwr_lng_prop(json_writer, "len", mlen);
+        jsonwr_lng_prop(json_writer, "bin_width", motif_stats.central_window);
+        jsonwr_lng_prop(json_writer, "bin_sites", motif_stats.central_sites);
+        jsonwr_lng_prop(json_writer, "total_sites", motif_stats.total_sites);
+        jsonwr_dbl_prop(json_writer, "log_pvalue", motif_stats.log_adj_pvalue);
+        jsonwr_dbl_array_prop(json_writer, "sites", motif_stats.sites+mlen, 
+            seqlen - 2 * mlen);
+        jsonwr_end_object_value(json_writer);
+      }
       // Free memory associated with this motif.
       free_pssm(pos_pssm);
       free_pssm(rev_pssm);
@@ -704,9 +752,19 @@ int main(int argc, char *argv[]) {
     }
 
   } // All motifs parsed
+  if (json_writer) jsonwr_end_array_value(json_writer);
+
+  // finish writing html file
+  if (html_writer) {
+    if (mlwr_output(html_writer) != NULL) {
+      die("Found another JSON replacement!\n");
+    }
+    mlwr_destroy(html_writer);
+  }
 
   // Clean up.
-  fclose(sites_file);
+  //fclose(sites_file);
+
 
   for (i = 0; i < seqN; ++i) {
     free_seq(sequences[i]); 
@@ -717,7 +775,7 @@ int main(int argc, char *argv[]) {
   free(motif_stats.sites);
   free(seq_stats.sites);
   cleanup_options(&options);
-  free(sites_path);
+  //free(sites_path);
   return 0;
 
 }

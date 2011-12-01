@@ -51,7 +51,6 @@ function try_setup() {
   $("filter_alt").disabled = !($("filter_on_alt").checked);
   $("filter_evalue").disabled = !($("filter_on_evalue").checked);
   $("filter_binwidth").disabled = !($("filter_on_binwidth").checked);
-  $("filter_binratio").disabled = !($("filter_on_binratio").checked);
 
   try_tabulate();
   try_graph();
@@ -99,12 +98,6 @@ function try_tabulate() {
   if (binwidth_max < 1) {
     filter_on_binwidth = false;
   }
-  // get the bin ratio filter
-  var filter_on_binratio = $("filter_on_binratio").checked;
-  var binratio_max = parseFloat($("filter_binratio").value);
-  if (binratio_max < 0 || binratio_max > 1) {
-    filter_on_binratio = false;
-  }
   // iterate over all the motifs and discard those which don't match the filter
   var motifs = data['motifs'];
   var filtered = [];
@@ -112,9 +105,8 @@ function try_tabulate() {
     var motif = motifs[i];
     if (filter_on_id && !id_re.test(motif['id'])) continue;
     if (filter_on_alt && !alt_re.test(motif['alt'])) continue;
-    if (filter_on_evalue && motif['log_adj_pvalue'] > log_pvalue_max) continue;
+    if (filter_on_evalue && motif['log_pvalue'] > log_pvalue_max) continue;
     if (filter_on_binwidth && motif['bin_width'] > binwidth_max) continue;
-    if (filter_on_binratio && motif['bin_ratio'] > binratio_max) continue;
     filtered.push(motif);
   }
   // sort by evalue (for now)
@@ -131,9 +123,6 @@ function try_tabulate() {
       break;
     case 3:
       sort_cmp = sort_binwidth;
-      break;
-    case 4:
-      sort_cmp = sort_binratio;
       break;
     default:
       sort_cmp = sort_evalue;
@@ -170,9 +159,8 @@ function try_tabulate() {
     add_swatch_cell(row, motif);
     add_text_cell(row, motif['id']);
     add_text_cell(row, motif['alt']);
-    add_text_cell(row, motif['adj_evalue']);
+    add_text_cell(row, log2str(motif['log_pvalue'] + Math.log(data['tested']), 1));
     add_text_cell(row, motif['bin_width'], 'bin_width');
-    add_text_cell(row, motif['bin_prob']);
   }
 }
 
@@ -180,6 +168,17 @@ function add_text_cell(row, text, cls) {
   var cell = row.insertCell(row.cells.length);
   if (text) cell.appendChild(document.createTextNode(text));
   if (cls) cell.className = cls;
+}
+
+function log2str(log_val, precision) {
+  var log10_val = log_val / Math.log(10);
+  var e = Math.floor(log10_val);
+  var m = Math.pow(10, log10_val - e);
+  if (m + (0.5 * Math.pow(10, -precision)) >= 10) {
+    m = 1;
+    e += 1;
+  }
+  return "" + m.toFixed(precision) + "e" + e;
 }
 
 function add_swatch_cell(row, motif) {
@@ -264,17 +263,12 @@ function sort_alt(m1, m2) {
       return 1;
     }
   }
-  if (diff != 0) return diff;
-  diff = m1['log_adj_pvalue'] - m2['log_adj_pvalue'];
-  if (diff != 0) return diff;
-  diff = m1['bin_width'] - m2['bin_width'];
-  if (diff != 0) return diff;
-  return m1['id'].localeCompare(m2['id']);
+  return sort_evalue(m1, m2);
 }
 
 function sort_evalue(m1, m2) {
   var diff;
-  diff = m1['log_adj_pvalue'] - m2['log_adj_pvalue'];
+  diff = m1['log_pvalue'] - m2['log_pvalue'];
   if (diff != 0) return diff;
   diff = m1['bin_width'] - m2['bin_width'];
   if (diff != 0) return diff;
@@ -285,18 +279,7 @@ function sort_binwidth(m1, m2) {
   var diff;
   diff = m1['bin_width'] - m2['bin_width'];
   if (diff != 0) return diff;
-  diff = m1['log_adj_pvalue'] - m2['log_adj_pvalue'];
-  if (diff != 0) return diff;
-  return m1['id'].localeCompare(m2['id']);
-}
-
-function sort_binratio(m1, m2) {
-  var diff;
-  diff = m1['bin_prob'] - m2['bin_prob'];
-  if (diff != 0) return diff;
-  diff = m1['log_adj_pvalue'] - m2['log_adj_pvalue'];
-  if (diff != 0) return diff;
-  diff = m1['bin_width'] - m2['bin_width'];
+  diff = m1['log_pvalue'] - m2['log_pvalue'];
   if (diff != 0) return diff;
   return m1['id'].localeCompare(m2['id']);
 }

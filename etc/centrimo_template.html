@@ -3,68 +3,8 @@
   <head>
     <title>Centrimo</title>
     <script src="centrimo_data.js"></script>
-    <script src="centrimo_viewer.js"></script>
-    <style>
-      canvas {
-        border: 1px solid black;
-      }
-      table.colour_picker tr td {
-        width: 25px;
-        height: 25px;
-        border: 1px solid black;
-      }
-      table.colour_picker tr td:hover {
-        border: 2px outset black;
-      }
-      table.motifs {
-        margin-top: 20px;
-        border-collapse:collapse;
-      }
-      table.motifs * td, table.motifs * th {
-        padding-left: 15px;
-        padding-right: 15px;
-        padding-top: 1px;
-        padding-bottom: 1px;
-      }
-      div.swatch {
-        margin: auto;
-        width: 20px;
-        height: 20px;
-        border: 1px solid black;
-      }
-      div.swatch:hover {
-        width: 16px;
-        height: 16px;
-        border: 3px outset black;
-      }
-      div.swatch:active {
-        width: 16px;
-        height: 16px;
-        border: 3px inset black;
-      }
-      div.pop_swatch {
-        position:absolute;
-        z-index:1;
-        width:100px;
-        height:20px;
-        top:0px;
-        left:0px;
-        margin-top: -2px;
-        margin-left: -2px;
-        display:none;
-      }
-      div.pop_swatch * table {
-        border-collapse:collapse;
-      }
-      div.pop_swatch * table, div.pop_swatch * td, div.pop_swatch * th {
-        margin: 0px;
-        padding: 0px;
-        background-color: white;
-      }
-      .bin_width {
-        text-align: center;
-      }
-    </style>
+    <script src="centrimo_template.js"></script>
+    <link rel="stylesheet" type="text/css" href="centrimo_template.css">
   </head>
   <body onload="page_loaded()" onpageshow="page_shown(event)">
     <div id="swatch_chooser" class="pop_swatch">
@@ -100,7 +40,6 @@
         <thead>
         <tr>
           <th>&nbsp;</th><th>ID</th><th>Name</th><th>E-value</th><th>Bin Width</th>
-          <th>Bin Ratio</th>
         </tr>
         </thead>
         <tbody>
@@ -117,7 +56,6 @@
           <option value="1">Name</option>
           <option value="2" selected>E-value</option>
           <option value="3">Bin Width</option>
-          <option value="4">Bin Ratio</option>
         </select>
       </div>
       <div>
@@ -143,12 +81,6 @@
         onclick="toggle_filter(this, 'filter_binwidth')">
         <label for="filter_binwidth">Bin Width &le;</label>
         <input type="number" id="filter_binwidth" value="200" size="5" min="1" disabled>
-      </div>
-      <div>
-        <input type="checkbox" id="filter_on_binratio" value="1" 
-        onclick="toggle_filter(this, 'filter_binratio')">
-        <label for="filter_binratio">Bin Ratio &le;</label>
-        <input type="number" id="filter_binratio" value="0.5" size="5" min="0" max="1" disabled>
       </div>
       <input type="button" value="Update" onclick="try_tabulate()">
     </div>

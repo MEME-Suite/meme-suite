@@ -53,6 +53,9 @@ ETCFILES = \
   beadstring.xsl \
   bkg.jpg \
   block-diagram.xsl \
+  centrimo_template.html \
+  centrimo_template.css \
+  centrimo_template.js \
   cisml.css \
   cisml-to-gff3.xsl \
   cisml-to-html.xsl \
@@ -72,7 +75,7 @@ ETCFILES = \
   mcast-to-html.xsl \
   mcast-to-text.xsl \
   mcast-to-wiggle.xsl \
-	meme-chip.tmpl \
+  meme-chip.tmpl \
   meme-to-html.xsl \
   meme.doc \
   prior1.plib \
