@@ -103,13 +103,20 @@ typedef struct options {
   int max_window;               // Maximum considered central window size
 } CENTRIMO_OPTIONS_T;
 
+typedef struct fraction {
+  long numerator;
+  long denominator;
+} FRACTION_T;
+
+
 typedef struct stats {
+  int sequence_length;
   long total_sites;
   long central_sites;
   int central_window;
   double log_adj_pvalue;
-  int allocated; // allocated sites
-  double *sites;
+  int allocated;
+  FRACTION_T *sites; // there are ((2 * seqlen) - 1) sites
 } MOTIF_STATS_T;
 
 typedef struct site {
@@ -126,6 +133,57 @@ typedef struct sites {
 
 #define SCORE_BLOCK 20
 
+
+static long gcd(long larger, long smaller) {
+  long remainder;
+  if (smaller == 0) return larger;
+  remainder = larger % smaller;
+  return gcd(smaller, remainder);
+}
+
+static void fraction_simplify(FRACTION_T* dest) {
+  int sign;
+  long divisor;
+  // remove sign
+  if (dest->numerator < 0) {
+    dest->numerator = -dest->numerator;
+    sign = -1;
+  } else {
+    sign = 1;
+  }
+  if (dest->denominator < 0) {
+    sign = -sign;
+    dest->denominator = -dest->denominator;
+  }
+  // find greatest common divisor
+  divisor = (dest->denominator > dest->numerator ? 
+      gcd(dest->denominator, dest->numerator) : 
+      gcd(dest->numerator, dest->denominator));
+  dest->numerator /= divisor;
+  dest->denominator /= divisor;
+  // reapply sign
+  if (sign < 0) dest->numerator = -dest->numerator;
+}
+
+static void fraction_set(FRACTION_T* dest, long numerator, long denominator) {
+  assert(denominator != 0);
+  if (numerator == 0) denominator = 1;
+  dest->numerator = numerator;
+  dest->denominator = denominator;
+  fraction_simplify(dest);
+}
+
+static void fraction_add(FRACTION_T* dest, FRACTION_T* source) {
+  long numerator, denominator;
+  numerator = dest->numerator * source->denominator + 
+    source->numerator * dest->denominator;
+  denominator = source->denominator * dest->denominator;
+  fraction_set(dest, numerator, denominator);
+}
+
+static double fraction_value(FRACTION_T* fraction) {
+  return (double)fraction->numerator / (double)fraction->denominator;
+}
 // useful for initialising
 
 /***********************************************************************
@@ -336,7 +394,8 @@ static int score_sequence(
 {
   char *raw_seq, *seg;
   int i, L, w, pos;
-  double score, count;
+  double score;
+  FRACTION_T count;
   SEQ_SITE_T *site;
   // check we got passed stuff
   assert(bg_freqs != NULL);
@@ -348,9 +407,9 @@ static int score_sequence(
   L = get_seq_length(sequence);
   w = pssm->w;
   // check that we can record a count for every position in the sequence
-  if (motif_stats->allocated != L) {
+  if (motif_stats->sequence_length != L) {
     die("Sequence lengths not all the same (%d != %d)!\n", L, 
-        motif_stats->allocated);
+        motif_stats->sequence_length);
   }
   // Reset the sequence stats structure
   seq_stats->best = -BIG;
@@ -370,15 +429,12 @@ static int score_sequence(
   if (seq_stats->used && seq_stats->best >= options->score_thresh) {
     // add 1/n_ties to each tied position's count, 
     // averaging rather than random choice 
-    count = 1.0/(seq_stats->used);
+    fraction_set(&count, 1, seq_stats->used);
     for (i = 0; i < seq_stats->used; i++) {
       site = seq_stats->sites+i;
-      pos = site->start;
-      if (site->strand == '-') { // reverse strand
-        pos = L - pos; // position on RC of sequence
-      }
+      pos = site->start * 2 + w;
       //record the count
-      motif_stats->sites[pos] += count;
+      fraction_add(&(motif_stats->sites[pos]), &count);
     }
     return 1;
   }
@@ -507,12 +563,12 @@ static void compute_enrichment(int max_window,
   half_length = (length - even) / 2;
   // now count up central windows of increasing size
   bin_count = mm_malloc(sizeof(double) * (half_length + 1));
-  bin_count[0] = (even ? 0 : stats->sites[center]);
+  bin_count[0] = 0;//(even ? 0 : stats->sites[center]);
   // compute central bin sizes
   for (i = 1; i <= half_length; i++) {
     int left_count, right_count;
-    left_count = stats->sites[center - i];
-    right_count = stats->sites[center + i - even];
+    left_count = 0;//stats->sites[center - i];
+    right_count = 0;//stats->sites[center + i - even];
     bin_count[i] = bin_count[i-1] + left_count + right_count;
   }
   log_n_bins = log(half_length);
@@ -555,7 +611,9 @@ static void output_site_counts(FILE *fh, MOTIF_T *motif,
   L = stats->allocated;
   w = get_motif_length(motif);
   for (i = w; i < L-w; i++) {
-    fprintf(fh, "%d\t%g\n", i+1, stats->sites[i]);
+    fprintf(fh, "%.1f\t%g\n", 
+        ((double)(i - stats->sequence_length + 1)) / 2.0, 
+        fraction_value(&(stats->sites[i])));
   }
 }
 
@@ -616,8 +674,9 @@ int main(int argc, char *argv[]) {
   read_sequences(options.alphabet, options.seq_filename, &sequences, &seqN);
   seqlen = (seqN ? get_seq_length(sequences[0]) : 0);
 
-  motif_stats.allocated = seqlen;
-  motif_stats.sites = mm_malloc(sizeof(double) * seqlen);
+  motif_stats.sequence_length = seqlen;
+  motif_stats.allocated = ((2 * seqlen) - 1);
+  motif_stats.sites = mm_malloc(sizeof(FRACTION_T) * motif_stats.allocated);
 
   // set up motif reader
   mread = mread_create(options.meme_filename, OPEN_MFILE);
@@ -705,7 +764,8 @@ int main(int argc, char *argv[]) {
       DEBUG_FMT(NORMAL_VERBOSE, "Using motif %s of width %d.\n",  
           get_motif_id(motif), get_motif_length(motif));
       // reset the motif stats
-      memset(motif_stats.sites, 0, sizeof(double) * motif_stats.allocated);
+      for (i = 0; i < motif_stats.allocated; i++) 
+        fraction_set(motif_stats.sites+i, 0, 1);
       motif_stats.total_sites = 0;
       // create the pssm 
       pos_pssm = make_pssm(bg_freqs, motif);
@@ -721,15 +781,17 @@ int main(int argc, char *argv[]) {
             &motif_stats, &seq_stats);
       }
       // double check that calculation
-      double sum = 0;
+      FRACTION_T sum;
+      fraction_set(&sum, 0, 1);
       for (i = 0; i < motif_stats.allocated; i++) {
-        sum += motif_stats.sites[i];
+        fraction_add(&sum, &(motif_stats.sites[i]));
       }
       DEBUG_FMT(NORMAL_VERBOSE, "number of sequences with site: %ld Sum of sites %g\n", 
-          motif_stats.total_sites, sum);
+          motif_stats.total_sites, fraction_value(&sum));
       // output the plain text site counts
       output_site_counts(sites_file, motif, &motif_stats);
 
+      /*
       compute_enrichment(options.max_window, motif, &motif_stats);
       log_adj_evalue = log_nmotifs + motif_stats.log_adj_pvalue;
       if (json && log_adj_evalue <= options.log_evalue_thresh) {
@@ -749,6 +811,7 @@ int main(int argc, char *argv[]) {
             seqlen - 2 * mlen);
         jsonwr_end_object_value(json);
       }
+      */
       // Free memory associated with this motif.
       free_pssm(pos_pssm);
       free_pssm(rev_pssm);
