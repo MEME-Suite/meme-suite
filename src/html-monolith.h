@@ -15,57 +15,57 @@
 #include "json-writer.h"
 #include "utils.h"
 
-typedef struct monolith_writer MLWR_T;
+typedef struct monolith_writer HTMLWR_T;
 
 /*
- * mlwr_create
+ * htmlwr_create
  * Creates a html monolith writer.
  * Takes the directory to search for sources, the name of the primary source.
  * Returns null if the primary source does not exist.
  */
-MLWR_T* mlwr_create(const char* search_dir, const char* primary_source);
+HTMLWR_T* htmlwr_create(const char* search_dir, const char* primary_source);
 
 /*
- * mlwr_destroy
+ * htmlwr_destroy
  * Destroys a html monolith writer.
  */
-void mlwr_destroy(MLWR_T* mlwr);
+void htmlwr_destroy(HTMLWR_T* htmlwr);
 
 /*
- * mlwr_set_dest_name
+ * htmlwr_set_dest_name
  * Sets the output directory and file name.
  */
-void mlwr_set_dest_name(MLWR_T* mlwr, const char* directory, const char* name);
+void htmlwr_set_dest_name(HTMLWR_T* htmlwr, const char* directory, const char* name);
 
 /*
- * mlwr_set_dest_path
+ * htmlwr_set_dest_path
  * Sets the full path to the output file.
  */
-void mlwr_set_dest_path(MLWR_T* mlwr, const char* path);
+void htmlwr_set_dest_path(HTMLWR_T* htmlwr, const char* path);
 
 /*
- * mlwr_set_dest_file
+ * htmlwr_set_dest_file
  * Sets the output file and if it should be closed automatically.
  */
-void mlwr_set_dest_file(MLWR_T* mlwr, FILE* file, BOOLEAN_T close);
+void htmlwr_set_dest_file(HTMLWR_T* htmlwr, FILE* file, BOOLEAN_T close);
 
 /*
- * mlwr_replace_json
+ * htmlwr_replace
  * Tell the html monolith writer to stop when it encounters the replaced script
  * and let the user write a Javascript Object Notation variable in its place.
  */
-void mlwr_replace_json(MLWR_T* mlwr, const char* replaced_script, const char* variable_name);
+void htmlwr_replace(HTMLWR_T* htmlwr, const char* replaced_script, const char* variable_name);
 
 /*
- * mlwr_output
+ * htmlwr_replacing
+ * Returns the variable name of the json object being written.
+ */
+const char* htmlwr_replacing(HTMLWR_T* htmlwr);
+
+/*
+ * htmlwr_output
  * Writes until encountering the next script to be replaced with JSON or the end
- * of the primary source. Returns the variable name if doing a JSON replacement 
- * or NULL on EOF.
+ * of the primary source. Returns the JSON writer for the next replacement or
+ * NULL on EOF.
  */
-const char* mlwr_output(MLWR_T* mlwr);
-
-/*
- * mlwr_json_writer
- * Returns the JSON writer for the current JSON replaced script.
- */
-JSONWR_T* mlwr_json_writer(MLWR_T* mlwr);
+JSONWR_T* htmlwr_output(HTMLWR_T* htmlwr);

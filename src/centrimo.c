@@ -544,7 +544,7 @@ static void compute_enrichment(int max_window,
 /*************************************************************************
  * Output motif site counts
  *************************************************************************/
-static void report_motif_site_counts(FILE *fh, MOTIF_T *motif, 
+static void output_site_counts(FILE *fh, MOTIF_T *motif, 
     MOTIF_STATS_T *stats) {
   int i, w, L;
   char *alt;
@@ -663,21 +663,19 @@ int main(int argc, char *argv[]) {
     die("Couldn't create output directory %s.\n", options.output_dirname);
   }
   // open output files
-  // sites plain text
-  //char *sites_path;
-  //FILE *sites_file;
-  //sites_path = make_path_to_file(options.output_dirname, SITES_FILENAME);
-  //sites_file = fopen(sites_path, "w");
+  char *sites_path;
+  FILE *sites_file;
+  sites_path = make_path_to_file(options.output_dirname, SITES_FILENAME);
+  sites_file = fopen(sites_path, "w");
   // setup html monolith writer
-  MLWR_T *html_writer;
-  JSONWR_T *json_writer;
-  json_writer = NULL;
-  if ((html_writer = mlwr_create(get_meme_etc_dir(), TEMPLATE_FILENAME))) {
-    mlwr_set_dest_name(html_writer, options.output_dirname, HTML_FILENAME);
-    mlwr_replace_json(html_writer, "centrimo_data.js", "data");
-    mlwr_output(html_writer);
-    json_writer = mlwr_json_writer(html_writer);
-    if (json_writer == NULL) die("Template does not contain data section.\n");
+  HTMLWR_T *html;
+  JSONWR_T *json;
+  json = NULL;
+  if ((html = htmlwr_create(get_meme_etc_dir(), TEMPLATE_FILENAME))) {
+    htmlwr_set_dest_name(html, options.output_dirname, HTML_FILENAME);
+    htmlwr_replace(html, "centrimo_data.js", "data");
+    json = htmlwr_output(html);
+    if (json == NULL) die("Template does not contain data section.\n");
   } else {
     DEBUG_MSG(QUIET_VERBOSE, "Failed to open html template file.\n");
   }
@@ -693,11 +691,11 @@ int main(int argc, char *argv[]) {
   log_nmotifs = log(num_motifs);
   MOTIF_T *motif = NULL, *rev_motif = NULL;
   PSSM_T *pos_pssm = NULL, *rev_pssm = NULL;
-  if (json_writer) {
-    jsonwr_lng_prop(json_writer, "seqlen", seqlen);
-    jsonwr_lng_prop(json_writer, "tested", num_motifs);
-    jsonwr_property(json_writer, "motifs");
-    jsonwr_start_array_value(json_writer);
+  if (json) {
+    jsonwr_lng_prop(json, "seqlen", seqlen);
+    jsonwr_lng_prop(json, "tested", num_motifs);
+    jsonwr_property(json, "motifs");
+    jsonwr_start_array_value(json);
   }
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
     motif = (MOTIF_T *) arraylst_get(motif_index, motifs);
@@ -722,26 +720,34 @@ int main(int argc, char *argv[]) {
             &options, sequences[i], bg_freqs, pos_pssm, rev_pssm, 
             &motif_stats, &seq_stats);
       }
-      DEBUG_FMT(NORMAL_VERBOSE, "number of sequences with site: %ld\n", 
-          motif_stats.total_sites);
+      // double check that calculation
+      double sum = 0;
+      for (i = 0; i < motif_stats.allocated; i++) {
+        sum += motif_stats.sites[i];
+      }
+      DEBUG_FMT(NORMAL_VERBOSE, "number of sequences with site: %ld Sum of sites %g\n", 
+          motif_stats.total_sites, sum);
+      // output the plain text site counts
+      output_site_counts(sites_file, motif, &motif_stats);
+
       compute_enrichment(options.max_window, motif, &motif_stats);
       log_adj_evalue = log_nmotifs + motif_stats.log_adj_pvalue;
-      if (json_writer && log_adj_evalue <= options.log_evalue_thresh) {
+      if (json && log_adj_evalue <= options.log_evalue_thresh) {
         int mlen;
-        jsonwr_start_object_value(json_writer);
-        jsonwr_str_prop(json_writer, "id", get_motif_id(motif));
+        jsonwr_start_object_value(json);
+        jsonwr_str_prop(json, "id", get_motif_id(motif));
         if (*(get_motif_id2(motif))) {
-          jsonwr_str_prop(json_writer, "alt", get_motif_id2(motif));
+          jsonwr_str_prop(json, "alt", get_motif_id2(motif));
         }
         mlen = get_motif_length(motif);
-        jsonwr_lng_prop(json_writer, "len", mlen);
-        jsonwr_lng_prop(json_writer, "bin_width", motif_stats.central_window);
-        jsonwr_lng_prop(json_writer, "bin_sites", motif_stats.central_sites);
-        jsonwr_lng_prop(json_writer, "total_sites", motif_stats.total_sites);
-        jsonwr_dbl_prop(json_writer, "log_pvalue", motif_stats.log_adj_pvalue);
-        jsonwr_dbl_array_prop(json_writer, "sites", motif_stats.sites+mlen, 
+        jsonwr_lng_prop(json, "len", mlen);
+        jsonwr_lng_prop(json, "bin_width", motif_stats.central_window);
+        jsonwr_lng_prop(json, "bin_sites", motif_stats.central_sites);
+        jsonwr_lng_prop(json, "total_sites", motif_stats.total_sites);
+        jsonwr_dbl_prop(json, "log_pvalue", motif_stats.log_adj_pvalue);
+        jsonwr_dbl_array_prop(json, "sites", motif_stats.sites+mlen, 
             seqlen - 2 * mlen);
-        jsonwr_end_object_value(json_writer);
+        jsonwr_end_object_value(json);
       }
       // Free memory associated with this motif.
       free_pssm(pos_pssm);
@@ -752,18 +758,18 @@ int main(int argc, char *argv[]) {
     }
 
   } // All motifs parsed
-  if (json_writer) jsonwr_end_array_value(json_writer);
+  if (json) jsonwr_end_array_value(json);
 
   // finish writing html file
-  if (html_writer) {
-    if (mlwr_output(html_writer) != NULL) {
+  if (html) {
+    if (htmlwr_output(html) != NULL) {
       die("Found another JSON replacement!\n");
     }
-    mlwr_destroy(html_writer);
+    htmlwr_destroy(html);
   }
 
   // Clean up.
-  //fclose(sites_file);
+  fclose(sites_file);
 
 
   for (i = 0; i < seqN; ++i) {
@@ -775,7 +781,7 @@ int main(int argc, char *argv[]) {
   free(motif_stats.sites);
   free(seq_stats.sites);
   cleanup_options(&options);
-  //free(sites_path);
+  free(sites_path);
   return 0;
 
 }

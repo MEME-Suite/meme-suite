@@ -27,7 +27,8 @@ struct monolith_writer {
   FILE* src;
   FILE* dest;
   BOOLEAN_T autoclose;
-  RBTREE_T* replace_json;
+  RBTREE_T* replace;
+  const char* variable;
   JSONWR_T* json_writer;
   BUF_T* buffer;
   BMSTR_T* landmarks[2];
@@ -58,20 +59,20 @@ static int is_quote(void *ignored, int letter) {
 /*
  * Echo the file to the dest
  */
-static void echo_file(MLWR_T* mlwr, BOOLEAN_T is_style, char *secondary_source) {
+static void echo_file(HTMLWR_T* htmlwr, BOOLEAN_T is_style, char *secondary_source) {
   char buffer[CHUNK];
   size_t size_read;
   char *src_path;
   FILE *src_file;
-  src_path = make_path_to_file(mlwr->search_dir, secondary_source);
+  src_path = make_path_to_file(htmlwr->search_dir, secondary_source);
   src_file = fopen(src_path, "r");
   if (src_file) {
-    fprintf(mlwr->dest, "%s\n", (is_style ? STYLE_OPEN : SCRIPT_OPEN));
+    fprintf(htmlwr->dest, "%s\n", (is_style ? STYLE_OPEN : SCRIPT_OPEN));
     while ((size_read = fread(buffer, sizeof(char), CHUNK, src_file)) != 0) {
-      fwrite(buffer, sizeof(char), size_read, mlwr->dest);
+      fwrite(buffer, sizeof(char), size_read, htmlwr->dest);
     }
     fclose(src_file);
-    fprintf(mlwr->dest, "\n    %s", (is_style ? STYLE_CLOSE : SCRIPT_CLOSE));
+    fprintf(htmlwr->dest, "\n    %s", (is_style ? STYLE_CLOSE : SCRIPT_CLOSE));
   } else {
     // can't find it, issue a warning
     fprintf(stderr, "Can not open included file \"%s\".\n", src_path);
@@ -80,114 +81,123 @@ static void echo_file(MLWR_T* mlwr, BOOLEAN_T is_style, char *secondary_source) 
 }
 
 /*
- * mlwr_create
+ * htmlwr_create
  * Creates a html monolith writer.
  * Takes the directory to search for sources, the name of the primary source.
  * Returns null if the primary source does not exist.
  */
-MLWR_T* mlwr_create(const char* search_dir, const char* primary_source) {
-  MLWR_T *mlwr;
+HTMLWR_T* htmlwr_create(const char* search_dir, const char* primary_source) {
+  HTMLWR_T *htmlwr;
   char *src_path;
   FILE *src_file;
   src_path = make_path_to_file(search_dir, primary_source);
   src_file = fopen(src_path, "r");
   free(src_path);
   if (!src_file) return NULL;
-  mlwr = mm_malloc(sizeof(MLWR_T));
-  memset(mlwr, 0, sizeof(MLWR_T));
-  mlwr->search_dir = strdup(search_dir);
-  mlwr->src = src_file;
-  mlwr->replace_json = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, rbtree_strcpy, free);
-  mlwr->buffer = buf_create(100);
-  buf_flip(mlwr->buffer); // prepare for read
-  mlwr->landmarks[0] = bmstr_create(SCRIPT_START);
-  mlwr->landmarks[1] = bmstr_create(LINK_START);
-  regcomp_or_die("source name", &(mlwr->source_re), SOURCE_PAT, REG_EXTENDED | REG_NOSUB);
-  return mlwr;
+  htmlwr = mm_malloc(sizeof(HTMLWR_T));
+  memset(htmlwr, 0, sizeof(HTMLWR_T));
+  htmlwr->search_dir = strdup(search_dir);
+  htmlwr->src = src_file;
+  htmlwr->replace = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, rbtree_strcpy, free);
+  htmlwr->buffer = buf_create(100);
+  buf_flip(htmlwr->buffer); // prepare for read
+  htmlwr->landmarks[0] = bmstr_create(SCRIPT_START);
+  htmlwr->landmarks[1] = bmstr_create(LINK_START);
+  regcomp_or_die("source name", &(htmlwr->source_re), SOURCE_PAT, REG_EXTENDED | REG_NOSUB);
+  return htmlwr;
 }
 
 /*
- * mlwr_destroy
+ * htmlwr_destroy
  * Destroys a html monolith writer.
  */
-void mlwr_destroy(MLWR_T* mlwr) {
-  free(mlwr->search_dir);
-  fclose(mlwr->src);
-  rbtree_destroy(mlwr->replace_json);
-  buf_destroy(mlwr->buffer);
-  bmstr_destroy(mlwr->landmarks[0]);
-  bmstr_destroy(mlwr->landmarks[1]);
-  regfree(&(mlwr->source_re));
-  if (mlwr->json_writer) jsonwr_close(mlwr->json_writer);
-  if (mlwr->autoclose && mlwr->dest) fclose(mlwr->dest);
-  memset(mlwr, 0, sizeof(MLWR_T));
-  free(mlwr);
+void htmlwr_destroy(HTMLWR_T* htmlwr) {
+  free(htmlwr->search_dir);
+  fclose(htmlwr->src);
+  rbtree_destroy(htmlwr->replace);
+  buf_destroy(htmlwr->buffer);
+  bmstr_destroy(htmlwr->landmarks[0]);
+  bmstr_destroy(htmlwr->landmarks[1]);
+  regfree(&(htmlwr->source_re));
+  if (htmlwr->json_writer) jsonwr_close(htmlwr->json_writer);
+  if (htmlwr->autoclose && htmlwr->dest) fclose(htmlwr->dest);
+  memset(htmlwr, 0, sizeof(HTMLWR_T));
+  free(htmlwr);
 }
 
 /*
- * mlwr_set_dest_name
+ * htmlwr_set_dest_name
  * Sets the output directory and file name.
  */
-void mlwr_set_dest_name(MLWR_T* mlwr, const char* directory, const char* name) {
+void htmlwr_set_dest_name(HTMLWR_T* htmlwr, const char* directory, const char* name) {
   char *dest_path;
   dest_path = make_path_to_file(directory, name);
-  mlwr_set_dest_path(mlwr, dest_path);
+  htmlwr_set_dest_path(htmlwr, dest_path);
   free(dest_path);
 }
 
 /*
- * mlwr_set_dest_path
+ * htmlwr_set_dest_path
  * Sets the full path to the output file.
  */
-void mlwr_set_dest_path(MLWR_T* mlwr, const char* path) {
+void htmlwr_set_dest_path(HTMLWR_T* htmlwr, const char* path) {
   FILE *file;
   file = fopen(path, "w");
   if (!file) die("Failed to open destination file \"%s\" %s", path, strerror(errno));
-  mlwr_set_dest_file(mlwr, file, TRUE);
+  htmlwr_set_dest_file(htmlwr, file, TRUE);
 }
 
 /*
- * mlwr_set_dest_file
+ * htmlwr_set_dest_file
  * Sets the output file and if it should be closed automatically.
  */
-void mlwr_set_dest_file(MLWR_T* mlwr, FILE* file, BOOLEAN_T close) {
-  if (mlwr->dest) die("Destination file already set.\n");
-  mlwr->dest = file;
-  mlwr->autoclose = close;
+void htmlwr_set_dest_file(HTMLWR_T* htmlwr, FILE* file, BOOLEAN_T close) {
+  if (htmlwr->dest) die("Destination file already set.\n");
+  htmlwr->dest = file;
+  htmlwr->autoclose = close;
 }
 
 /*
- * mlwr_replace_json
+ * htmlwr_replace
  * Tell the html monolith writer to stop when it encounters the replaced script
  * and let the user write a Javascript Object Notation variable in its place.
  */
-void mlwr_replace_json(MLWR_T* mlwr, const char* replaced_script, const char* variable_name) {
-  rbtree_put(mlwr->replace_json, (void*)replaced_script, (void*)variable_name);
+void htmlwr_replace(HTMLWR_T* htmlwr, const char* replaced_script, const char* variable_name) {
+  rbtree_put(htmlwr->replace, (void*)replaced_script, (void*)variable_name);
 }
 
 /*
- * mlwr_output
- * Writes until encountering the next script to be replaced with JSON or the end
- * of the primary source. Returns the variable name if doing a JSON replacement 
- * or NULL on EOF.
+ * htmlwr_replacing
+ * Returns the variable name of the json object being written.
  */
-const char* mlwr_output(MLWR_T* mlwr) {
+const char* htmlwr_replacing(HTMLWR_T* htmlwr) {
+  return htmlwr->variable;
+}
+
+/*
+ * htmlwr_output
+ * Writes until encountering the next script to be replaced with JSON or the end
+ * of the primary source. Returns the JSON writer for the next replacement or
+ * NULL on EOF.
+ */
+JSONWR_T* htmlwr_output(HTMLWR_T* htmlwr) {
   int which;
   BOOLEAN_T bad_name;
   char *name;
-  const char *before, *after, *variable, *start_tag, *end_tag;
+  const char *before, *after;
 
-  if (mlwr->src == NULL) die("Source file already closed.\n");
-  if (mlwr->dest == NULL) die("Destination file not set.\n");
+  if (htmlwr->src == NULL) die("Source file already closed.\n");
+  if (htmlwr->dest == NULL) die("Destination file not set.\n");
   
   // this may be a secondary invocation, so check if we were replacing with JSON
-  if (mlwr->json_writer) {
-    jsonwr_close(mlwr->json_writer);
-    mlwr->json_writer = NULL;
-    fprintf(mlwr->dest, ";\n    %s", SCRIPT_CLOSE);
+  if (htmlwr->json_writer) {
+    jsonwr_close(htmlwr->json_writer);
+    htmlwr->json_writer = NULL;
+    htmlwr->variable = NULL;
+    fprintf(htmlwr->dest, ";\n    %s", SCRIPT_CLOSE);
   }
   
-  while ((which = buf_fread_until(mlwr->buffer, mlwr->src, mlwr->dest, 2, mlwr->landmarks))) {
+  while ((which = buf_fread_until(htmlwr->buffer, htmlwr->src, htmlwr->dest, 2, htmlwr->landmarks))) {
     if (which == -1) die("Error reading source\n");
     if (which == 1) {
       before = SCRIPT_START;
@@ -196,39 +206,31 @@ const char* mlwr_output(MLWR_T* mlwr) {
       before = LINK_START;
       after = LINK_END;
     }
-    assert(!buf_unexpected(mlwr->buffer, before, FALSE));
-    name = buf_fread_token(mlwr->buffer, mlwr->src, is_quote, NULL, FALSE, NULL, 500, NULL);
-    bad_name = !regexec_or_die("source name", &(mlwr->source_re), name, 0, NULL, 0);
+    assert(!buf_unexpected(htmlwr->buffer, before, FALSE));
+    name = buf_fread_token(htmlwr->buffer, htmlwr->src, is_quote, NULL, FALSE, NULL, 500, NULL);
+    bad_name = !regexec_or_die("source name", &(htmlwr->source_re), name, 0, NULL, 0);
     // ensure we have read enough to check the after chars
-    buf_compact(mlwr->buffer);
-    while (buf_position(mlwr->buffer) < strlen(after)) {
-      if (buf_fread(mlwr->buffer, mlwr->src) == 0) break;
+    buf_compact(htmlwr->buffer);
+    while (buf_position(htmlwr->buffer) < strlen(after)) {
+      if (buf_fread(htmlwr->buffer, htmlwr->src) == 0) break;
     }
-    buf_flip(mlwr->buffer);
+    buf_flip(htmlwr->buffer);
     // check everything matches
-    if (bad_name || buf_unexpected(mlwr->buffer, after, FALSE)) {
-      fputs(before, mlwr->dest);
-      fputs(name, mlwr->dest);
+    if (bad_name || buf_unexpected(htmlwr->buffer, after, FALSE)) {
+      fputs(before, htmlwr->dest);
+      fputs(name, htmlwr->dest);
       free(name);
       continue;
     }
-    if (which == 1 && (variable = rbtree_get(mlwr->replace_json, name))) {
-      fprintf(mlwr->dest, "%s\n      var %s = ", SCRIPT_OPEN, variable);
-      mlwr->json_writer = jsonwr_open(mlwr->dest, 6, 2, 80);
+    if (which == 1 && (htmlwr->variable = rbtree_get(htmlwr->replace, name))) {
+      fprintf(htmlwr->dest, "%s\n      var %s = ", SCRIPT_OPEN, htmlwr->variable);
+      htmlwr->json_writer = jsonwr_open(htmlwr->dest, 6, 2, 80);
       free(name);
-      return variable;
+      return htmlwr->json_writer;
     } else {
-      echo_file(mlwr, which-1, name);
+      echo_file(htmlwr, which-1, name);
       free(name);
     }
   }
   return NULL;
-}
-
-/*
- * mlwr_json_writer
- * Returns the JSON writer for the current JSON replaced script.
- */
-JSONWR_T* mlwr_json_writer(MLWR_T* mlwr) {
-  return mlwr->json_writer;
 }
