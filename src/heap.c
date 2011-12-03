@@ -39,7 +39,7 @@ HEAP *create_heap(
    * string freed.
    */
   char *(*get_key)(void *p),     	// function to get an object string key
-  void *(*print)(FILE *f, void *p)       // function to print nodes
+  void (*print)(FILE *f, void *p)       // function to print nodes
 )
 {
   int n;

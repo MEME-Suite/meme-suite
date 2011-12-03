@@ -24,6 +24,7 @@
 #include "read-mhmm.h"   // HMM input/output. 
 #include "log-hmm.h"     // HMM log/log-odds conversion. 
 #include "fitevd.h"	     // Extreme value distribution routines. 
+#include "mcast_match.h" // MCAST sequence/motif-cluster matches
 #include "rdb-matrix.h"  // For reading background files 
 #include "match.h"       // Find sequence-to-model match from traceback matrix.
 #include "dp.h"          // Dynamic programming routines.
@@ -1258,6 +1259,7 @@ void calc_evalues (
 * Calculate the p-values of sequence scores and store them in the CISML
 *************************************************************************/
 void calc_pq_values (
+  HEAP *match_heap,   // Heap containing all matches
   CISML_T *cisml,
   EVD_SET *evd_set, 	// EVD parameters.
   int n, 		// Number of sequences or matches.
@@ -1284,6 +1286,17 @@ void calc_pq_values (
     set_multi_pattern_pvalue(multi_patterns[i], pvalue);
     MULTI_PATTERN_MATCH_T *match = get_multi_pattern_match(multi_patterns[i]);
     set_multi_pattern_match_evalue(match, n * pvalue);
+  }
+
+  int num_nodes = get_num_nodes(match_heap);
+  for (i=0; i < num_nodes; ++i) {
+    MCAST_MATCH_T *match = get_node(match_heap, i);
+    if (match) {
+      double score = get_mcast_match_score(match);
+      double pvalue = evd_set_pvalue(score, t, q, *evd_set);
+      set_mcast_match_pvalue(pvalue, match);
+      set_mcast_match_evalue(match, n * pvalue);
+    }
   }
 
   multi_pattern_calculate_qvalues(num_multi_patterns, multi_patterns, NULL);

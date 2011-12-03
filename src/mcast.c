@@ -10,6 +10,7 @@
 
 #define DEFINE_GLOBALS
 
+#include <assert.h>
 #include <errno.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -25,14 +26,17 @@
 #include "fcodon.h"
 #include "fitevd.h"
 #include "hash_alph.h"
+#include "heap.h"
 #include "io.h"
 #include "log-hmm.h"
+#include "mcast_match.h"
 #include "mhmm.h"
 #include "mhmms.h"
 #include "mhmm-state.h"
 #include "mhmmscan.h"
 #include "motif.h"
 #include "motif-in.h"
+#include "object-list.h"
 #include "red-black-tree.h"
 #include "simple-getopt.h"
 #include "transfac.h"
@@ -415,6 +419,7 @@ static void build_hmm_from_motifs(
  **************************************************************************/
 static void mcast_read_and_score(
   CISML_T *cisml,           // Empty Cisml structure
+  HEAP *mcast_match_heap,   /// Store for mcast matches
   SCORE_SET *score_set,     // Set of scores.
   FILE*     seq_file,       // Open stream to read from.
   SEQ_T     *sequence,      // Used if seq_file is NULL.
@@ -645,6 +650,7 @@ static void mcast_read_and_score(
       char* raw_seq = get_raw_sequence(sequence);
       long seq_offset =  get_seq_offset(sequence);
       add_cisml_multi_pattern(cisml, multi);
+      MCAST_MATCH_T *mcast_match = allocate_mcast_match();
 
       int start_match = -1; // -1 marks start match as not set
       int end_match = 0;
@@ -676,6 +682,9 @@ static void mcast_read_and_score(
           else {
             element = allocate_matched_element(start, stop, scanned_seq);
           }
+          MOTIF_HIT_T *motif_hit
+            = allocate_motif_hit(motif_id, strand, start, stop, pvalue);
+          add_mcast_match_motif_hit(motif_hit, mcast_match);
           set_matched_element_pvalue(element, pvalue);
           BOOLEAN_T added = add_pattern_matched_element(pattern, element);
           // If already have dropped elements of greater p-value
@@ -697,6 +706,7 @@ static void mcast_read_and_score(
 
         }
       }
+
        
       // Extract the matched sub-sequence
       // from the full sequence.
@@ -712,6 +722,11 @@ static void mcast_read_and_score(
           1.0
         );
       set_multi_pattern_match(multi, mp_match);
+      set_mcast_match_seq_name(seq_name, mcast_match);
+      set_mcast_match_score(viterbi_score, mcast_match);
+      set_mcast_match_start(start_match, mcast_match);
+      set_mcast_match_stop(end_match, mcast_match);
+      add_node_heap(mcast_match_heap, mcast_match);
       myfree(match_seq);
 
       num_matches++;
@@ -798,6 +813,7 @@ static void mcast_read_and_score(
  **************************************************************************/
 static void calculate_statistics(
   MHMMSCAN_OPTIONS_T *options,
+  HEAP *mcast_match_heap,
   CISML_T *cisml,
   SCORE_SET *score_set
 ) {
@@ -837,7 +853,7 @@ static void calculate_statistics(
     }
 
     // calc_evalues(&evd_set, N, q, t);
-    calc_pq_values(cisml, &evd_set, N, q, t);
+    calc_pq_values(mcast_match_heap, cisml, &evd_set, N, q, t);
   }
 
   myfree(evd_set.evds);
@@ -1059,6 +1075,16 @@ static void mcast(
     log_hmm
   );
 
+  const int MAX_HEAP_SIZE = 100000;
+  HEAP *mcast_match_heap = create_heap(
+    MAX_HEAP_SIZE,
+    compare_mcast_matches,
+    copy_mcast_match,
+    free_mcast_match,
+    NULL,
+    print_mcast_match
+  );
+
   CISML_T *cisml = NULL;
   cisml = allocate_cisml(
     scan_options.program, 
@@ -1074,6 +1100,7 @@ static void mcast(
   SEQ_T *seq = NULL;
   mcast_read_and_score(
     cisml,
+    mcast_match_heap,
     score_set,
     seq_file,
     seq,
@@ -1091,10 +1118,13 @@ static void mcast(
   end_time = myclock();
 
 
-  calculate_statistics(&scan_options, cisml, score_set);
+  calculate_statistics(&scan_options, mcast_match_heap, cisml, score_set);
   write_mcast_results(&scan_options, cisml, score_set, hmm, num_motifs, motifs, num_seqs);
 
   // Tie up loose ends.
+  
+  print_heap(stdout, mcast_match_heap);
+  destroy_heap(mcast_match_heap);
   free_cisml(cisml);
   myfree(score_set->scores);
   myfree(score_set);

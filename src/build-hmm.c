@@ -1184,8 +1184,8 @@ static void build_star_state (
     a_state->id_char = NON_MOTIF_ID_CHAR;
     strcpy(a_state->motif_id, NON_MOTIF_ID);
   } else {
+    strcpy(a_state->motif_id, get_full_motif_id(motif));
     a_state->id_char = get_motif_id_char(i_position, motif);
-    strcpy(a_state->motif_id, get_motif_id(motif));
   }
   assert(a_state->id_char != '\0');
 

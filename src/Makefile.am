@@ -138,6 +138,7 @@ libcommon_la_SOURCES = \
   mast-util.c \
   match.c \
   matrix.c \
+  mcast_match.c \
   meme-sax.c \
   metameme.c \
   mhmm.c \
@@ -592,6 +593,7 @@ EXTRA_DIST = \
   mast.h \
   match.h \
   matrix.h \
+  mcast_match.h \
   meme-dtd.h \
   meme.h \
   meme-print-html.h \

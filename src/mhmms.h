@@ -10,6 +10,7 @@
 #define MHMMS_H
 
 #include "cisml.h"
+#include "heap.h"
 #include "match.h"
 #include "seq.h"
 
@@ -193,6 +194,7 @@ void calc_evalues (
 * Calculate the p-values of sequence scores and store them in the CISML
 *************************************************************************/
 void calc_pq_values (
+  HEAP *match_heap,   // Heap containing all matches
   CISML_T *cisml,
   EVD_SET *evd_set, 	// EVD parameters.
   int n, 		// Number of sequences or matches.
