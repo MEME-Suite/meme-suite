@@ -124,6 +124,12 @@ function try_tabulate() {
     case 3:
       sort_cmp = sort_binwidth;
       break;
+    case 4:
+      sort_cmp = sort_probability;
+      break;
+    case 5:
+      sort_cmp = sort_sequences;
+      break;
     default:
       sort_cmp = sort_evalue;
   }
@@ -161,6 +167,8 @@ function try_tabulate() {
     add_text_cell(row, motif['alt']);
     add_text_cell(row, log2str(motif['log_pvalue'] + Math.log(data['tested']), 1));
     add_text_cell(row, motif['bin_width'], 'bin_width');
+    add_text_cell(row, motif['max_prob']);
+    add_text_cell(row, motif['total_sites']);
   }
 }
 
@@ -282,6 +290,20 @@ function sort_binwidth(m1, m2) {
   diff = m1['log_pvalue'] - m2['log_pvalue'];
   if (diff != 0) return diff;
   return m1['id'].localeCompare(m2['id']);
+}
+
+function sort_probability(m1, m2) {
+  var diff;
+  diff =  m2['max_prob'] - m1['max_prob'];
+  if (diff != 0) return diff;
+  return sort_evalue(m1, m2);
+}
+
+function sort_sequences(m1, m2) {
+  var diff;
+  diff = m2['total_sites'] - m1['total_sites'];
+  if (diff != 0) return diff;
+  return sort_evalue(m1, m2);
 }
 
 function try_graph() {

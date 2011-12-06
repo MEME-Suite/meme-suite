@@ -189,7 +189,8 @@ static void fraction_set(FRACTION_T* dest, long numerator, long denominator) {
  * Sets a destination fraction to be the same as a source fraction.
  ***********************************************************************/
 static void fraction_copy(FRACTION_T* dest, FRACTION_T* source) {
-  fraction_set(dest, source->numerator, source->denominator);
+  dest->numerator = source->numerator;
+  dest->denominator = source->denominator;
 }
 
 /***********************************************************************
@@ -200,6 +201,26 @@ static void fraction_add(FRACTION_T* dest, FRACTION_T* source) {
   numerator = dest->numerator * source->denominator + 
     source->numerator * dest->denominator;
   denominator = source->denominator * dest->denominator;
+  fraction_set(dest, numerator, denominator);
+}
+
+/***********************************************************************
+ * Multiply a destination fraction by a source fraction
+ ***********************************************************************/
+static void fraction_multiply(FRACTION_T* dest, FRACTION_T* source) {
+  long numerator, denominator;
+  numerator = dest->numerator * source->numerator;
+  denominator = dest->denominator * source->denominator;
+  fraction_set(dest, numerator, denominator);
+}
+
+/***********************************************************************
+ * Divide a destination fraction by a source fraction
+ ***********************************************************************/
+static void fraction_divide(FRACTION_T* dest, FRACTION_T* source) {
+  long numerator, denominator;
+  numerator = dest->numerator * source->denominator;
+  denominator = dest->denominator * source->numerator;
   fraction_set(dest, numerator, denominator);
 }
 
@@ -216,6 +237,28 @@ static double fraction_value(FRACTION_T* fraction) {
 static BOOLEAN_T fraction_is_zero(FRACTION_T* fraction) {
   return fraction->numerator == 0;
 }
+
+/***********************************************************************
+ * Compare the two fractions
+ ***********************************************************************/
+static int fraction_cmp(FRACTION_T* f1, FRACTION_T* f2) {
+  if (f1->denominator == f2->denominator) {
+    if (f1->numerator < f2->numerator) {
+      return -1;
+    } else if (f1->numerator == f2->numerator) {
+      return 0;
+    } else {
+      return 1;
+    }
+  } else {
+    if (f1->numerator * f2->denominator < f2->numerator * f1->denominator) {
+      return -1;
+    } else { //note should not be equal assuming fraction in lowest terms
+      return 1;
+    }
+  }
+}
+
 // useful for initialising
 
 /***********************************************************************
@@ -807,6 +850,7 @@ int main(int argc, char *argv[]) {
   log_nmotifs = log(num_motifs);
   MOTIF_T *motif = NULL, *rev_motif = NULL;
   PSSM_T *pos_pssm = NULL, *rev_pssm = NULL;
+  FRACTION_T max_sites, max_prob;
   if (json) {
     jsonwr_lng_prop(json, "seqlen", seqlen);
     jsonwr_lng_prop(json, "tested", num_motifs);
@@ -839,6 +883,14 @@ int main(int argc, char *argv[]) {
       }
       // output the plain text site counts
       output_site_counts(sites_file, motif, &motif_stats);
+      // calculate the max probability
+      fraction_set(&max_sites, 0, 1);
+      for (i = 0; i < motif_stats.allocated; i++) {
+        if (fraction_cmp(&max_sites, motif_stats.sites+i) < 0) 
+          fraction_copy(&max_sites, motif_stats.sites+i);
+      }
+      fraction_set(&max_prob, 1, motif_stats.total_sites);
+      fraction_multiply(&max_prob, &max_sites);
       // compute the best central window
       compute_enrichment(options.max_window, motif, &motif_stats);
       // compute the evalue and check if it passes the threshold
@@ -856,6 +908,7 @@ int main(int argc, char *argv[]) {
         jsonwr_dbl_prop(json, "bin_sites", motif_stats.central_sites);
         jsonwr_lng_prop(json, "total_sites", motif_stats.total_sites);
         jsonwr_dbl_prop(json, "log_pvalue", motif_stats.log_adj_pvalue);
+        jsonwr_dbl_prop(json, "max_prob", fraction_value(&max_prob));
         jsonwr_property(json, "sites");
         jsonwr_start_array_value(json);
         w = get_motif_length(motif);
