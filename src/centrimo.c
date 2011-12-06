@@ -464,7 +464,11 @@ static int score_sequence(
     fraction_set(&count, 1, seq_stats->used);
     for (i = 0; i < seq_stats->used; i++) {
       site = seq_stats->sites+i;
-      pos = site->start * 2 + w - 1; // a motif of width 1 can have sites at the first index
+      if (site->strand == '+') {
+        pos = site->start * 2 + w - 1; // a motif of width 1 can have sites at the first index
+      } else {
+        pos = (L - (site->start + w)) * 2 + w - 1;
+      }
       //record the count
       fraction_add(&(motif_stats->sites[pos]), &count);
     }
