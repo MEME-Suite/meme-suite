@@ -26,9 +26,7 @@
         <div style="width:60%; margin: auto;">
           <label for="plot_type">Plotting:</label>
           <select id="plot_type" onchange="try_graph()">
-            <option value="0">Average in Window</option>
-            <option value="1">Moving Average</option>
-            <option value="2" selected>Weighted Moving Average</option>
+            <option value="0" selected>Weighted Moving Average</option>
           </select>
           <label for="windo">Window:</label>
           <input type="text" id="windo" onchange="try_graph()" value="20" size="3">

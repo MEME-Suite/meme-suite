@@ -319,21 +319,12 @@ function calc_graph(type, windo, seq_len, motifs) {
   var lines;
   switch (type) {
     case 0:
-      lines = calc_windowed_avg(motifs, mid, start, end, windo);
-      break;
-    case 1:
-      lines = calc_moving_avg(motifs, mid, start, end, windo);
-      break;
-    case 2:
-      lines = calc_moving_avg2(motifs, mid, start, end, windo);
+      lines = calc_weighted_moving_avg(motifs, seq_len, windo);
       break;
     default:
       throw "Unknown graph type (" + type + ")";
   }
-  var max_prob = 0;
-  for (var i = 0; i < lines.length; i++) {
-    if (max_prob < lines[i]['max']) max_prob = lines[i]['max'];
-  }
+  var max_prob = trim_lines(lines);
   graph['lines'] = lines;
   graph['scale'] = calc_Y_scale(max_prob);
   graph['start'] = -mid;
@@ -341,39 +332,9 @@ function calc_graph(type, windo, seq_len, motifs) {
   return graph;
 }
 
-function calc_moving_avg(motifs, mid, start, end, windo) {
+function calc_weighted_moving_avg(motifs, sequence_length, windo) {
   var lines = [];
-  // calculate the x positions translating so the center is zero
-  var x = [];
-  for (var i = start; i < end - (windo - 1); i++) {
-    var val = i + (windo/2) - mid;
-    x.push(val);
-  }
-  for (var i = 0; i < motifs.length; i++) {
-    var max_prob = 0;
-    var motif = motifs[i];
-    var sites = motif['sites'];
-    var start_i = start - (motif['len'] + 1);
-    var end_i = start_i + (end - start) - (windo - 1);
-    var y = [];
-    for (var j = start_i; j < end_i; j++) {
-      var sum = 0;
-      for (var k = 0; k < windo; k++) {
-        sum += sites[j + k];
-      }
-      var avg = sum / windo;
-      var prob = avg / motif['total_sites'];
-      if (prob > max_prob) max_prob = prob;
-      y.push(prob);
-    }
-    lines.push({'x': x, 'y': y, 'max': max_prob, 
-      'colour': colours[motif['colouri']]});
-  }
-  return lines;
-}
-
-function calc_moving_avg2(motifs, mid, start, end, windo) {
-  var lines = [];
+  // calculate weights
   var half_window = windo / 2;
   var weights = [];
   var total_weight = 0;
@@ -383,72 +344,95 @@ function calc_moving_avg2(motifs, mid, start, end, windo) {
     weights.push(weight);
     total_weight += weight;
   }
-  // calculate the x positions translating so the center is zero
-  var x = [];
-  for (var i = start; i < end - (windo - 1); i++) {
-    var val = i + (windo/2) - mid;
-    x.push(val);
-  }
+  // calculate points
   for (var i = 0; i < motifs.length; i++) {
-    var max_prob = 0;
     var motif = motifs[i];
     var sites = motif['sites'];
-    var start_i = start - (motif['len'] + 1);
-    var end_i = start_i + (end - start) - (windo - 1);
+    var x = [];
     var y = [];
-    for (var j = start_i; j < end_i; j++) {
+    var xpos = (motif.len / 2) - (sequence_length / 2) + half_window;
+    var end = sites.length - windo;
+    for (var j = 0; j < end; j++, xpos += 1) {
       var sum = 0;
       for (var k = 0; k < windo; k++) {
         sum += sites[j + k] * weights[k];
       }
       var avg = sum / total_weight;
       var prob = avg / motif['total_sites'];
-      if (prob > max_prob) max_prob = prob;
       y.push(prob);
+      x.push(xpos);
     }
-    lines.push({'x': x, 'y': y, 'max': max_prob, 
-      'colour': colours[motif['colouri']]});
+    lines.push({'x': x, 'y': y, 'colouri': motif['colouri']});
   }
   return lines;
 }
 
-function calc_windowed_avg(motifs, mid, start, end, windo) {
-  var lines = [];
-  // calculate the start and end windows which result in a window centered on 0
-  var center_window = mid - Math.round(windo/2);
-  var windows_on_left = Math.floor((center_window - start) / windo);
-  var windows_on_right = Math.floor((end - center_window) / windo);
-  // shrink to bounds of complete windows
-  var window_start = center_window - (windows_on_left * windo);
-  var window_end = center_window + windows_on_right * windo;
-  // calculate the x positions translating so the center is zero
-  var x = [];
-  for (var i = window_start; i < window_end; i += windo) {
-    var val = i + (windo/2) - mid;
-    x.push(val);
-  }
-  // process each window and calculate probabilities
-  for (var i = 0; i < motifs.length; i++) {
-    var max_prob = 0;
-    var motif = motifs[i];
-    var sites = motif['sites'];
-    var start_i = window_start - (motif['len'] + 1);
-    var end_i = start_i + (window_end - window_start);
-    var y = [];
-    for (var j = start_i; j < end_i; j += windo) {
-      var sum = 0;
-      for (var k = 0; k < windo; k++) {
-        sum += sites[j + k];
-      }
-      var avg = sum / windo;
-      var prob = avg / motif['total_sites'];
-      if (prob > max_prob) max_prob = prob;
-      y.push(prob);
+
+function trim_lines(lines) {
+  var max_prob = -INT_MAX;
+  var left = -INT_MAX;
+  var right = INT_MAX;
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    var x = line['x'];
+    if (x.length > 0) {
+      if (x[0] > left) left = x[0];
+      if (x[x.length - 1] < right) right = x[x.length - 1];
     }
-    lines.push({'x': x, 'y': y, 'max': max_prob, 
-      'colour': colours[motif['colouri']]});
   }
-  return lines;
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    var x = line['x'];
+    var y = line['y'];
+    var left_i = 0;
+    while (left_i < x.length && x[left_i] < left) left_i++;
+    if (left_i == x.length) { 
+      // not enough line to trim, remove line
+      lines.splice(i, 1);
+      i--;
+      continue
+    }
+    if (left_i == 0) {
+      // no trim required
+    } else if (x[left_i] == left) {
+      // remove some elements
+      x.splice(0, left_i);
+      y.splice(0, left_i);
+    } else {
+      // remove some elements and interpolate a new one
+      var gradient = (y[left_i] - y[left_i-1]) / (x[left_i] - x[left_i-1]);
+      var run = left - x[left_i-1];
+      var left_y = y[left_i-1] + gradient * run;
+      x.splice(0, left_i, left);
+      y.splice(0, left_i, left_y);
+    }
+    var right_i = x.length - 1;
+    while (right_i >= 0 && x[right_i] > right) right_i--;
+    if (right_i == 0) {
+      // not enough line to trim, remove line
+      lines.splice(i, 1);
+      i--;
+      continue;
+    }
+    if (right_i == (x.length - 1)) {
+      // no trim required
+    } else if (x[right_i] == right) {
+      // remove some elements
+      x.splice(right_i + 1, x.length - right_i - 1);
+      y.splice(right_i + 1, y.length - right_i - 1);
+    } else {
+      // remove some elements and interpolate a new one
+      var gradient = (y[right_i+1] - y[right_i]) / (x[right_i+1] - x[right_i]);
+      var run = right - x[right_i];
+      var right_y = y[right_i] + gradient * run;
+      x.splice(right_i + 1, x.length - right_i - 1, right);
+      y.splice(right_i + 1, y.length - right_i - 1, right_y);
+    }
+    for (var j = 0; j < y.length; j++) {
+      if (y[j] > max_prob) max_prob = y[j];
+    }
+  }
+  return max_prob;
 }
 
 function calc_Y_scale(max_prob) {
@@ -634,9 +618,11 @@ function draw_lines(ctx, w, h, graph) {
     var line = lines[i];
     var x_points = line['x'];
     var y_points = line['y'];
-    ctx.strokeStyle = line['colour'];
+    ctx.strokeStyle = colours[line['colouri']];
     ctx.beginPath();
     for (var j = 0; j < x_points.length; j++) {
+      if (isNaN(x_points[j])) throw "X NaN!";
+      if (isNaN(y_points[j])) throw "Y NaN!";
       var x = (x_points[j] - graph['start']) * scale_x;
       var y = h - y_points[j] * scale_y;
       if (j == 0) ctx.moveTo(x, y);

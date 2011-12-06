@@ -112,7 +112,7 @@ typedef struct fraction {
 typedef struct stats {
   int sequence_length;
   long total_sites;
-  long central_sites;
+  double central_sites;
   int central_window;
   double log_adj_pvalue;
   int allocated;
@@ -134,6 +134,10 @@ typedef struct sites {
 #define SCORE_BLOCK 20
 
 
+/***********************************************************************
+ * Find the greatest common divisor of 2 positive numbers where the
+ * larger of the two is always the first.
+ ***********************************************************************/
 static long gcd(long larger, long smaller) {
   long remainder;
   if (smaller == 0) return larger;
@@ -141,6 +145,10 @@ static long gcd(long larger, long smaller) {
   return gcd(smaller, remainder);
 }
 
+/***********************************************************************
+ * Simplifies a fraction by moving the sign to the numerator and dividing
+ * by the greatest common divisor.
+ ***********************************************************************/
 static void fraction_simplify(FRACTION_T* dest) {
   int sign;
   long divisor;
@@ -165,6 +173,10 @@ static void fraction_simplify(FRACTION_T* dest) {
   if (sign < 0) dest->numerator = -dest->numerator;
 }
 
+/***********************************************************************
+ * Sets a destination fraction to the passed numerator and denominator.
+ * The denominator must be non-zero.
+ ***********************************************************************/
 static void fraction_set(FRACTION_T* dest, long numerator, long denominator) {
   assert(denominator != 0);
   if (numerator == 0) denominator = 1;
@@ -173,6 +185,16 @@ static void fraction_set(FRACTION_T* dest, long numerator, long denominator) {
   fraction_simplify(dest);
 }
 
+/***********************************************************************
+ * Sets a destination fraction to be the same as a source fraction.
+ ***********************************************************************/
+static void fraction_copy(FRACTION_T* dest, FRACTION_T* source) {
+  fraction_set(dest, source->numerator, source->denominator);
+}
+
+/***********************************************************************
+ * Adds a source fraction to a destination fraction
+ ***********************************************************************/
 static void fraction_add(FRACTION_T* dest, FRACTION_T* source) {
   long numerator, denominator;
   numerator = dest->numerator * source->denominator + 
@@ -181,8 +203,18 @@ static void fraction_add(FRACTION_T* dest, FRACTION_T* source) {
   fraction_set(dest, numerator, denominator);
 }
 
+/***********************************************************************
+ * Calculates the approximate value of the fraction
+ ***********************************************************************/
 static double fraction_value(FRACTION_T* fraction) {
   return (double)fraction->numerator / (double)fraction->denominator;
+}
+
+/***********************************************************************
+ * Return true if the fraction is zero
+ ***********************************************************************/
+static BOOLEAN_T fraction_is_zero(FRACTION_T* fraction) {
+  return fraction->numerator == 0;
 }
 // useful for initialising
 
@@ -432,7 +464,7 @@ static int score_sequence(
     fraction_set(&count, 1, seq_stats->used);
     for (i = 0; i < seq_stats->used; i++) {
       site = seq_stats->sites+i;
-      pos = site->start * 2 + w;
+      pos = site->start * 2 + w - 1; // a motif of width 1 can have sites at the first index
       //record the count
       fraction_add(&(motif_stats->sites[pos]), &count);
     }
@@ -546,7 +578,7 @@ static double log_betai(double a, double b, double x) {
 /*************************************************************************
  * Compute the enrichment of the central region
  *************************************************************************/
-static void compute_enrichment(int max_window, 
+static void compute_enrichment_old(int max_window, 
     MOTIF_T *motif, MOTIF_STATS_T *stats) {
   int i, center, length, half_length, even, window;
   double *bin_count, n_trials, n_successes, p_success, log_p_value, log_n_bins;
@@ -597,21 +629,97 @@ static void compute_enrichment(int max_window,
   free(bin_count);
 }
 
+
+/*************************************************************************
+ * Compute the enrichment of a central window
+ *************************************************************************/
+static double window_enrichment( 
+    double log_n_windows_tested, int window, 
+    FRACTION_T* window_sites, long total_sites, 
+    int bins, int max_bins) {
+  // p-value vars
+  double log_p_value, log_adj_p_value;
+  // calculate the log p-value
+  if (fraction_is_zero(window_sites)) {
+    log_p_value = 0; // pvalue of 1
+  } else {
+    double n_trials, n_successes, p_success;
+    n_trials = (double)total_sites;
+    n_successes = fraction_value(window_sites);
+    p_success = (double)bins / (double)max_bins;
+    log_p_value = log_betai(n_successes, n_trials - n_successes + 1.0, p_success);
+  }
+  log_adj_p_value = logev(log_n_windows_tested, log_p_value);
+  return log_adj_p_value;
+}
+
+/*************************************************************************
+ * Compute the enrichment of the central region
+ *************************************************************************/
+static void compute_enrichment(int max_window, 
+    MOTIF_T *motif, MOTIF_STATS_T *stats) {
+  FRACTION_T window_counts;
+  int middle, window, bins, max_bins, tested, n_win_tested;
+  double total_sites, log_n_win_tested, log_adj_p_value;
+  // init motif stats
+  stats->log_adj_pvalue = BIG;
+  stats->central_window = 0;
+  stats->central_sites = 0;
+  // get the total number of sites
+  total_sites = (double)stats->total_sites;
+  // get the index of the bin in the center
+  middle = stats->sequence_length;
+  // get the number of bins that the motif could possibly have landed in
+  max_bins = stats->sequence_length - (get_motif_length(motif) - 1);
+  // calculate the maximum possible window for this motif
+  if (max_window == -1 || max_window > max_bins) max_window = max_bins; //TODO check me
+  // calculate the number of tested windows
+  n_win_tested = max_window / 2;
+  log_n_win_tested = log(n_win_tested);
+  // set the counts for the initial window
+  if ((get_motif_length(motif) % 2) == (stats->sequence_length % 2)) {
+    // note we don't test a window only containing the central bin
+    fraction_copy(&window_counts, stats->sites+middle);
+    window = 2;
+    bins = 3;
+  } else {
+    fraction_set(&window_counts, 0, 1);
+    window = 1;
+    bins = 2;
+  }
+  // find the best window by trying all possible windows
+  for (tested = 0; window <= max_window; tested++, bins += 2, window += 2) {
+    fraction_add(&window_counts, stats->sites+(middle - window));
+    fraction_add(&window_counts, stats->sites+(middle + window));
+    // calculate the window p-value
+    log_adj_p_value = window_enrichment(log_n_win_tested, window, 
+        &window_counts, stats->total_sites, bins, max_bins);
+    // check if the p-value is better
+    if (log_adj_p_value < stats->log_adj_pvalue) {
+      stats->log_adj_pvalue = log_adj_p_value;
+      stats->central_window = window;
+      stats->central_sites = fraction_value(&window_counts);
+    }
+  }
+  if (tested != n_win_tested) fprintf(stderr, "Tested %d not %d as calculated!\n", tested, n_win_tested);
+}
+
+
 /*************************************************************************
  * Output motif site counts
  *************************************************************************/
 static void output_site_counts(FILE *fh, MOTIF_T *motif, 
     MOTIF_STATS_T *stats) {
-  int i, w, L;
+  int i, w, end;
   char *alt;
   fprintf(fh, "MOTIF\t%s", get_motif_id(motif));
   alt = get_motif_id2(motif);
   if (alt[0]) fprintf(fh, "\t%s", alt);
   fprintf(fh, "\n");
-  L = stats->allocated;
   w = get_motif_length(motif);
-  for (i = w; i < L-w; i++) {
-    fprintf(fh, "%.1f\t%g\n", 
+  end = stats->allocated - (w - 1);
+  for (i = (w - 1); i < end; i += 2) {
+    fprintf(fh, "% 6.1f\t%g\n", 
         ((double)(i - stats->sequence_length + 1)) / 2.0, 
         fraction_value(&(stats->sites[i])));
   }
@@ -780,22 +888,14 @@ int main(int argc, char *argv[]) {
             &options, sequences[i], bg_freqs, pos_pssm, rev_pssm, 
             &motif_stats, &seq_stats);
       }
-      // double check that calculation
-      FRACTION_T sum;
-      fraction_set(&sum, 0, 1);
-      for (i = 0; i < motif_stats.allocated; i++) {
-        fraction_add(&sum, &(motif_stats.sites[i]));
-      }
-      DEBUG_FMT(NORMAL_VERBOSE, "number of sequences with site: %ld Sum of sites %g\n", 
-          motif_stats.total_sites, fraction_value(&sum));
       // output the plain text site counts
       output_site_counts(sites_file, motif, &motif_stats);
-
-      /*
+      // compute the best central window
       compute_enrichment(options.max_window, motif, &motif_stats);
+      // compute the evalue and check if it passes the threshold
       log_adj_evalue = log_nmotifs + motif_stats.log_adj_pvalue;
       if (json && log_adj_evalue <= options.log_evalue_thresh) {
-        int mlen;
+        int mlen, w, end;
         jsonwr_start_object_value(json);
         jsonwr_str_prop(json, "id", get_motif_id(motif));
         if (*(get_motif_id2(motif))) {
@@ -804,14 +904,19 @@ int main(int argc, char *argv[]) {
         mlen = get_motif_length(motif);
         jsonwr_lng_prop(json, "len", mlen);
         jsonwr_lng_prop(json, "bin_width", motif_stats.central_window);
-        jsonwr_lng_prop(json, "bin_sites", motif_stats.central_sites);
+        jsonwr_dbl_prop(json, "bin_sites", motif_stats.central_sites);
         jsonwr_lng_prop(json, "total_sites", motif_stats.total_sites);
         jsonwr_dbl_prop(json, "log_pvalue", motif_stats.log_adj_pvalue);
-        jsonwr_dbl_array_prop(json, "sites", motif_stats.sites+mlen, 
-            seqlen - 2 * mlen);
+        jsonwr_property(json, "sites");
+        jsonwr_start_array_value(json);
+        w = get_motif_length(motif);
+        end = motif_stats.allocated - (w - 1);
+        for (i = (w - 1); i < end; i += 2) {
+          jsonwr_dbl_value(json, fraction_value(motif_stats.sites+i));
+        }
+        jsonwr_end_array_value(json);
         jsonwr_end_object_value(json);
       }
-      */
       // Free memory associated with this motif.
       free_pssm(pos_pssm);
       free_pssm(rev_pssm);
