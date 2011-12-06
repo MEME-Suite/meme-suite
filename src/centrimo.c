@@ -417,7 +417,6 @@ static void track_site(SEQ_STATS_T* seq_stats, double score,
 static int score_sequence(
   CENTRIMO_OPTIONS_T *options,
   SEQ_T* sequence,
-  ARRAY_T* bg_freqs,
   PSSM_T*  pssm,
   PSSM_T*  rev_pssm,
   MOTIF_STATS_T* motif_stats,
@@ -430,7 +429,8 @@ static int score_sequence(
   FRACTION_T count;
   SEQ_SITE_T *site;
   // check we got passed stuff
-  assert(bg_freqs != NULL);
+  assert(options != NULL);
+  assert(sequence != NULL);
   assert(pssm != NULL);
   assert(motif_stats != NULL);
   assert(seq_stats != NULL);
@@ -576,61 +576,6 @@ static double log_betai(double a, double b, double x) {
 }
 
 /*************************************************************************
- * Compute the enrichment of the central region
- *************************************************************************/
-static void compute_enrichment_old(int max_window, 
-    MOTIF_T *motif, MOTIF_STATS_T *stats) {
-  int i, center, length, half_length, even, window;
-  double *bin_count, n_trials, n_successes, p_success, log_p_value, log_n_bins;
-  double log_adj_p_value;
-  // init motif stats
-  stats->log_adj_pvalue = BIG;
-  stats->central_window = 0;
-  stats->central_sites = 0;
-  // the center of the sites
-  center = stats->allocated / 2;
-  // the length of the area with sites
-  length = stats->allocated - (2 * get_motif_length(motif));
-  even = length % 2;
-  half_length = (length - even) / 2;
-  // now count up central windows of increasing size
-  bin_count = mm_malloc(sizeof(double) * (half_length + 1));
-  bin_count[0] = 0;//(even ? 0 : stats->sites[center]);
-  // compute central bin sizes
-  for (i = 1; i <= half_length; i++) {
-    int left_count, right_count;
-    left_count = 0;//stats->sites[center - i];
-    right_count = 0;//stats->sites[center + i - even];
-    bin_count[i] = bin_count[i-1] + left_count + right_count;
-  }
-  log_n_bins = log(half_length);
-  // use length for max_window when not set
-  if (max_window == -1) max_window = length;
-  // compute central window enrichment
-  n_trials = stats->total_sites;
-  for (i = 1; i <= half_length; i++) {
-    window = (2 * i) + (1 - even);
-    if (window > max_window) break;
-    n_successes = bin_count[i];
-    p_success = (double)window / (double)length;
-    if (n_successes == 0) {
-      log_p_value = 0;
-    } else {
-      log_p_value = log_betai(n_successes, 
-          n_trials - n_successes + 1.0, p_success);
-    }
-    log_adj_p_value = logev(log_n_bins, log_p_value);
-    if (log_adj_p_value < stats->log_adj_pvalue) {
-      stats->log_adj_pvalue = log_adj_p_value;
-      stats->central_window = window;
-      stats->central_sites = n_successes;
-    }
-  }
-  free(bin_count);
-}
-
-
-/*************************************************************************
  * Compute the enrichment of a central window
  *************************************************************************/
 static double window_enrichment( 
@@ -668,7 +613,7 @@ static void compute_enrichment(int max_window,
   // get the total number of sites
   total_sites = (double)stats->total_sites;
   // get the index of the bin in the center
-  middle = stats->sequence_length;
+  middle = stats->sequence_length - 1;
   // get the number of bins that the motif could possibly have landed in
   max_bins = stats->sequence_length - (get_motif_length(motif) - 1);
   // calculate the maximum possible window for this motif
@@ -885,7 +830,7 @@ int main(int argc, char *argv[]) {
       // scan the sequences
       for (i = 0; i < seqN; i++) {
         motif_stats.total_sites += score_sequence(
-            &options, sequences[i], bg_freqs, pos_pssm, rev_pssm, 
+            &options, sequences[i], pos_pssm, rev_pssm, 
             &motif_stats, &seq_stats);
       }
       // output the plain text site counts
