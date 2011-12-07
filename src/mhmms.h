@@ -195,7 +195,6 @@ void calc_evalues (
 *************************************************************************/
 void calc_pq_values (
   HEAP *match_heap,   // Heap containing all matches
-  CISML_T *cisml,
   EVD_SET *evd_set, 	// EVD parameters.
   int n, 		// Number of sequences or matches.
   int q,		// Length of query.

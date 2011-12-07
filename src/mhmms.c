@@ -1260,7 +1260,6 @@ void calc_evalues (
 *************************************************************************/
 void calc_pq_values (
   HEAP *match_heap,   // Heap containing all matches
-  CISML_T *cisml,
   EVD_SET *evd_set, 	// EVD parameters.
   int n, 		// Number of sequences or matches.
   int q,		// Length of query.
@@ -1277,29 +1276,16 @@ void calc_pq_values (
   evd_set->min_e = BIG;				// Smallest E-value.
   evd_set->sum_log_e = 0;			// Sum of log(E < 1).
 
-  int num_multi_patterns = get_cisml_num_multi_patterns(cisml);
-  MULTI_PATTERN_T **multi_patterns = get_cisml_multi_patterns(cisml);
-  for (i=0; i< num_multi_patterns; i++) {
-    double pvalue;
-    double score = get_multi_pattern_score(multi_patterns[i]);
-    pvalue = evd_set_pvalue(score, t, q, *evd_set);
-    set_multi_pattern_pvalue(multi_patterns[i], pvalue);
-    MULTI_PATTERN_MATCH_T *match = get_multi_pattern_match(multi_patterns[i]);
-    set_multi_pattern_match_evalue(match, n * pvalue);
-  }
-
   int num_nodes = get_num_nodes(match_heap);
-  for (i=0; i < num_nodes; ++i) {
+  for (i=1; i <= num_nodes; ++i) {
     MCAST_MATCH_T *match = get_node(match_heap, i);
     if (match) {
       double score = get_mcast_match_score(match);
       double pvalue = evd_set_pvalue(score, t, q, *evd_set);
       set_mcast_match_pvalue(pvalue, match);
-      set_mcast_match_evalue(match, n * pvalue);
+      set_mcast_match_evalue(n * pvalue, match);
     }
   }
-
-  multi_pattern_calculate_qvalues(num_multi_patterns, multi_patterns, NULL);
 
 } // calc_pq_values
 

@@ -19,7 +19,6 @@
 #include "array.h"
 #include "array-list.h"
 #include "build-hmm.h"
-#include "cisml.h"
 #include "dir.h"
 #include "dp.h"
 #include "fasta-io.h"
@@ -418,7 +417,6 @@ static void build_hmm_from_motifs(
  * CONSIDER merging back into mhmmscan.c when we refactor beadstring.
  **************************************************************************/
 static void mcast_read_and_score(
-  CISML_T *cisml,           // Empty Cisml structure
   HEAP *mcast_match_heap,   /// Store for mcast matches
   SCORE_SET *score_set,     // Set of scores.
   FILE*     seq_file,       // Open stream to read from.
@@ -645,11 +643,8 @@ static void mcast_read_and_score(
         continue;
       }
 
-      MULTI_PATTERN_T *multi = allocate_multi_pattern();
-      set_multi_pattern_score(multi, viterbi_score);
       char* raw_seq = get_raw_sequence(sequence);
       long seq_offset =  get_seq_offset(sequence);
-      add_cisml_multi_pattern(cisml, multi);
       MCAST_MATCH_T *mcast_match = allocate_mcast_match();
 
       int start_match = -1; // -1 marks start match as not set
@@ -663,8 +658,6 @@ static void mcast_read_and_score(
         // Are we at the start of a motif?
         if (this_state->type == START_MOTIF_STATE) {
           char *motif_id = get_state_motif_id(FALSE, this_state);
-          PATTERN_T *pattern = allocate_pattern(motif_id, motif_id);
-          SCANNED_SEQUENCE_T *scanned_seq = allocate_scanned_sequence(seq_name, seq_name, pattern);
 				  int start = seq_offset + i_match + 1;
 				  int stop = start + this_state->w_motif;
           if (start_match < 0) {
@@ -672,38 +665,21 @@ static void mcast_read_and_score(
           }
           end_match = stop;
 				  char strand = get_strand(this_state);
-          char* raw_seq = get_raw_sequence(sequence);
           double s = get_matrix_cell(this_state->i_motif, i_match, motif_score_matrix);
 				  double pvalue = pow(2.0, -s) * options->p_thresh;
-          MATCHED_ELEMENT_T *element = NULL;
-          if (strand == '-') {
-            element = allocate_matched_element(stop, start, scanned_seq);
-          }
-          else {
-            element = allocate_matched_element(start, stop, scanned_seq);
-          }
-          MOTIF_HIT_T *motif_hit
-            = allocate_motif_hit(motif_id, strand, start, stop, pvalue);
+          char* hit_seq = mm_malloc((this_state->w_motif + 1) * sizeof(char));
+          strncpy(hit_seq, raw_seq + i_match + 1, this_state->w_motif);
+          hit_seq[this_state->w_motif] = 0;
+          MOTIF_HIT_T *motif_hit = allocate_motif_hit(
+            motif_id, 
+            hit_seq, 
+            strand, 
+            start, 
+            stop, 
+            pvalue
+          );
+          myfree(hit_seq);
           add_mcast_match_motif_hit(motif_hit, mcast_match);
-          set_matched_element_pvalue(element, pvalue);
-          BOOLEAN_T added = add_pattern_matched_element(pattern, element);
-          // If already have dropped elements of greater p-value
-          // we won't be keeping this one.
-          if (added == TRUE) {
-            char* match_seq = mm_malloc((this_state->w_motif + 1) * sizeof(char));
-            strncpy(match_seq, raw_seq + i_match + 1, this_state->w_motif);
-            match_seq[this_state->w_motif] = 0;
-            set_matched_element_sequence(element, match_seq);
-            set_matched_element_strand(element, strand);
-            myfree(match_seq);
-          }
-          else {
-            free_matched_element(element);
-          }
-          set_pattern_is_complete(pattern);
-          
-          add_multi_pattern_pattern(multi, pattern);
-
         }
       }
 
@@ -714,15 +690,8 @@ static void mcast_read_and_score(
       char* match_seq = mm_malloc((match_length + 1) * sizeof(char));
       strncpy(match_seq, raw_seq + start_match - seq_offset, match_length);
       match_seq[match_length] = 0;
-      mp_match = allocate_multi_pattern_match(
-          seq_name,
-          match_seq,
-          start_match, 
-          end_match, 
-          1.0
-        );
-      set_multi_pattern_match(multi, mp_match);
       set_mcast_match_seq_name(seq_name, mcast_match);
+      set_mcast_match_sequence(match_seq, mcast_match);
       set_mcast_match_score(viterbi_score, mcast_match);
       set_mcast_match_start(start_match, mcast_match);
       set_mcast_match_stop(end_match, mcast_match);
@@ -814,7 +783,6 @@ static void mcast_read_and_score(
 static void calculate_statistics(
   MHMMSCAN_OPTIONS_T *options,
   HEAP *mcast_match_heap,
-  CISML_T *cisml,
   SCORE_SET *score_set
 ) {
 
@@ -853,7 +821,7 @@ static void calculate_statistics(
     }
 
     // calc_evalues(&evd_set, N, q, t);
-    calc_pq_values(mcast_match_heap, cisml, &evd_set, N, q, t);
+    calc_pq_values(mcast_match_heap, &evd_set, N, q, t);
   }
 
   myfree(evd_set.evds);
@@ -867,7 +835,7 @@ static void calculate_statistics(
 ******************************************************************************/
 static void write_mcast_results(
   MHMMSCAN_OPTIONS_T *options, 
-  CISML_T *cisml,
+  HEAP *mcast_matches,
   SCORE_SET *score_set, 
   MHMM_T *hmm, 
   int num_motifs, 
@@ -910,14 +878,18 @@ static void write_mcast_results(
     die("Couldn't open file %s for output.\n", options->cisml_path);
   }
 
-  // Print the CisML XML
-  print_cisml(
-    cisml_file,
-    cisml,
-    TRUE, // print header
-    options->HTML_STYLESHEET, // Name of HTML XSLT stylesheet
-    TRUE // print namespace in XML header
+  /*
+    cisml = allocate_cisml(
+    scan_options.program, 
+    scan_options.motif_filename, 
+    scan_options.seq_filename
   );
+  set_cisml_site_pvalue_cutoff(cisml, scan_options.p_thresh);
+  set_cisml_site_qvalue_cutoff(cisml, scan_options.q_thresh);
+  */
+
+  // Print the CisML XML
+  print_mcast_matches_as_cisml(cisml_file, mcast_matches, options);
   fclose(cisml_file);
 
   // Copy XML to HTML and CSS stylesheets to output directory
@@ -1085,21 +1057,11 @@ static void mcast(
     print_mcast_match
   );
 
-  CISML_T *cisml = NULL;
-  cisml = allocate_cisml(
-    scan_options.program, 
-    scan_options.motif_filename, 
-    scan_options.seq_filename
-  );
-  set_cisml_site_pvalue_cutoff(cisml, scan_options.p_thresh);
-  set_cisml_site_qvalue_cutoff(cisml, scan_options.q_thresh);
-
   //
   // Read and score the real sequences using the MCAST algorithm.
   //
   SEQ_T *seq = NULL;
   mcast_read_and_score(
-    cisml,
     mcast_match_heap,
     score_set,
     seq_file,
@@ -1118,14 +1080,20 @@ static void mcast(
   end_time = myclock();
 
 
-  calculate_statistics(&scan_options, mcast_match_heap, cisml, score_set);
-  write_mcast_results(&scan_options, cisml, score_set, hmm, num_motifs, motifs, num_seqs);
+  calculate_statistics(&scan_options, mcast_match_heap, score_set);
+  write_mcast_results(
+    &scan_options, 
+    mcast_match_heap, 
+    score_set, 
+    hmm, 
+    num_motifs, 
+    motifs, 
+    num_seqs
+  );
 
   // Tie up loose ends.
   
-  print_heap(stdout, mcast_match_heap);
   destroy_heap(mcast_match_heap);
-  free_cisml(cisml);
   myfree(score_set->scores);
   myfree(score_set);
   free_mhmm(log_hmm);

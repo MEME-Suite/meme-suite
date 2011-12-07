@@ -3381,7 +3381,7 @@ void   read_matched_elements_from_cisml(
 
   Print the opening section of the CisML XML
 **********************************************************************/
-void print_cisml_start(FILE* out, CISML_T *cisml, BOOLEAN_T print_header,
+void print_cisml_start(FILE* out, char *program_name, BOOLEAN_T print_header,
 		const char *stylesheet, BOOLEAN_T print_namespace) {
 
   if (print_header == TRUE) {
@@ -3401,7 +3401,7 @@ void print_cisml_start(FILE* out, CISML_T *cisml, BOOLEAN_T print_header,
   fprintf(
     out,
     "<program-name>%s</program-name>\n",
-    get_cisml_program_name(cisml)
+    program_name
   );
 }
 
@@ -3422,7 +3422,8 @@ void print_cisml_end(FILE* out) {
 void print_cisml(FILE* out, CISML_T *cisml, BOOLEAN_T print_header,
 		const char *stylesheet, BOOLEAN_T print_namespace) {
 
-  print_cisml_start(out, cisml, print_header, stylesheet, print_namespace);
+  char *program_name = get_cisml_program_name(cisml);
+  print_cisml_start(out, program_name, print_header, stylesheet, print_namespace);
   print_cisml_parameters(out, cisml);
 
   int num_multi_patterns = get_cisml_num_multi_patterns(cisml);
