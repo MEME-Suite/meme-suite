@@ -110,6 +110,7 @@ libcommon_la_SOURCES = \
   array-list.c \
   background.c \
   binary-search.c \
+  binomial.c \
   build-hmm.c \
   buffer.c \
   ceqlogo.c \

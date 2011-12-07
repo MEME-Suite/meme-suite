@@ -4,6 +4,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include "binomial.h"
 #include "spamo-matches.h"
 
 /**************************************************************************
@@ -291,31 +292,6 @@ void bin_matches(int margin, int bin_size, RBTREE_T *sequences, MOTIF_T *primary
     spacing->bins[(int)(distance / bin_size)] += 1;
     smotif->total_spacings += 1;
   }
-}
-
-/**************************************************************************
- * compute a pvalue by summing the tail of a binomial distribution
- **************************************************************************/
-double binomial_exact(int succ, int trials, double prob) {
-  double out;
-  //note: 
-  //gamma(x + 1) = x!
-  //lgamma(x) = log(gamma(x)) = log((x-1)!)
-  out = lgamma(trials + 1) - lgamma(trials - succ + 1) - lgamma(succ + 1) + log(prob) * succ + log(1.0-prob) * (trials - succ) ;
-
-  return exp(out);
-}
-
-/**************************************************************************
- * compute a pvalue by summing the tail of a binomial distribution
- **************************************************************************/
-double one_minus_binomial_cdf(double probability, int successful_trials, int total_trials) {
-  double sum;
-  int x;
-  for (x = successful_trials, sum = 0; x <= total_trials; ++x) {
-    sum += binomial_exact(x, total_trials, probability);
-  }
-  return sum;
 }
 
 /**************************************************************************

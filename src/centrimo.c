@@ -15,6 +15,7 @@
 #include <libgen.h> // for basename
 #include "matrix.h"
 #include "alphabet.h"
+#include "binomial.h"
 #include "dir.h"
 #include "fasta-io.h"
 #include "hash_alph.h"
@@ -520,108 +521,6 @@ static int score_sequence(
   return 0;
 }
 
-
-/*************************************************************************
- *      logev
- * 
- * Compute the log p-value of the extreme value of n independent observations
- * given the (log of) single-trial probability p of the observed extreme and
- * the (log of) n;
- *       if (n*p < 1e-6) pv = n*p
- *       else if (n*p > A) pv = 1.0
- *       else pv = 1 - (1-A)**(n*p/A)
- * where A=1e-6.
- *************************************************************************/
-static double logev(double logn, double logp) {
-  const double A = 1e-6;
-  double lognp;
-  lognp = logn + logp;
-  if (lognp < LOGMINPROD) {
-    return lognp;
-  } else if (lognp > LOGMAXPROD) {
-    return 0;
-  } else {
-    return log(1.0 - pow(1.0 - A, exp(lognp - LOGMINPROD)));
-  }
-}
-
-/*************************************************************************
- * Used by betai
- *************************************************************************/
-static double betacf(double a, double b, double x) {
-  double qab, qap, qam, c, aa, d, h, m, m2, del;
-  double abs_d, abs_c, del_minus_1, abs_del_minus_1;
-
-  const double FPMIN = 1.0e-300;
-  const int MAXIT = 100;
-  const double EPS = 3.0e-7;
-
-  qab = a+ b;
-  qap = a + 1.0;
-  qam = a - 1.0;
-  c = 1.0;
-  d = 1.0 - (qam * x / qap);
-  
-  abs_d = (d < 0 ? -d : d);
-  if (abs_d < FPMIN) d = FPMIN;
-  d = 1.0 / d;
-  h = d;
-
-  for (m = 1; m <= MAXIT; m++) {
-    m2 = 2 * m;
-    aa = m * (b - m) * x / ((qam + m2) * (a + m2));
-    d = 1.0 + (aa * d);
-    abs_d = (d < 0 ? -d : d);
-    if (abs_d < FPMIN) d = FPMIN;
-    c = 1.0 + aa / c;
-    abs_c = (c < 0 ? -c : c);
-    if (abs_c < FPMIN) c = FPMIN;
-    d = 1.0 / d;
-    h *= d * c;
-    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
-
-    d = 1.0 + (aa * d);
-    abs_d = (d < 0 ? -d : d);
-    if (abs_d < FPMIN) d = FPMIN;
-    c = 1.0 + (aa / c);
-    abs_c = (c < 0 ? -c : c);
-    if (abs_c < FPMIN) c = FPMIN;
-    d = 1.0 / d;
-
-    del = d * c;
-    h *= del;
-
-    del_minus_1 = del - 1.0;
-    abs_del_minus_1 = (del_minus_1 < 0 ? -del_minus_1 : del_minus_1);
-    if (abs_del_minus_1 < EPS) break;
-  }
-  if (m > MAXIT) DEBUG_MSG(QUIET_VERBOSE, 
-      "a or b too big or MAXIT too small in betacf\n");
-
-  return h;
-}
-
-/*************************************************************************
- * log incomplete beta function
- *************************************************************************/
-static double log_betai(double a, double b, double x) {
-  double log_bt, thresh;
-
-  if (x < 0 || x > 1) die("Bad x in routine betai\n");
-  if (x == 0 || x == 1) {
-    log_bt = -1.0e300; // log(0) placeholder
-  } else {
-    log_bt = lgamma(a + b) - lgamma(a) - lgamma(b) + (a * log(x)) + 
-      (b * log(1.0 - x));
-  }
-  thresh = (a + 1.0) / (a + b + 2);
-  if (x < thresh) {
-    return log_bt + log(betacf(a, b, x) / a);
-  } else {
-    return log(1.0 - (exp(log_bt) * betacf(b, a, 1.0 - x) / b));
-  }
-}
-
 /*************************************************************************
  * Compute the enrichment of a central window
  *************************************************************************/
@@ -632,7 +531,7 @@ static double window_enrichment(
   // p-value vars
   double log_p_value, log_adj_p_value;
   // calculate the log p-value
-  if (fraction_is_zero(window_sites)) {
+  if (fraction_is_zero(window_sites) || bins == max_bins) {
     log_p_value = 0; // pvalue of 1
   } else {
     double n_trials, n_successes, p_success;
@@ -640,8 +539,11 @@ static double window_enrichment(
     n_successes = fraction_value(window_sites);
     p_success = (double)bins / (double)max_bins;
     log_p_value = log_betai(n_successes, n_trials - n_successes + 1.0, p_success);
+    DEBUG_FMT(DUMP_VERBOSE, "window: %4d p_success: %20.15e "
+        "successes: %10.4f trials: %5.0f = log_p-value: %10.5e\n", window, 
+        p_success, n_successes, n_trials, log_p_value);
   }
-  log_adj_p_value = logev(log_n_windows_tested, log_p_value);
+  log_adj_p_value = LOGEV(log_n_windows_tested, log_p_value);
   return log_adj_p_value;
 }
 
@@ -651,36 +553,40 @@ static double window_enrichment(
 static void compute_enrichment(int max_window, 
     MOTIF_T *motif, MOTIF_STATS_T *stats) {
   FRACTION_T window_counts;
-  int middle, window, bins, max_bins, tested, n_win_tested;
-  double total_sites, log_n_win_tested, log_adj_p_value;
-  // init motif stats
-  stats->log_adj_pvalue = BIG;
+  int max_bins, is_centered, big_window, n_win_tested, middle, window, bins;
+  double log_n_win_tested, log_adj_p_value;
+  // initialise motif stats
+  stats->log_adj_pvalue = 0;
   stats->central_window = 0;
   stats->central_sites = 0;
-  // get the total number of sites
-  total_sites = (double)stats->total_sites;
-  // get the index of the bin in the center
-  middle = stats->sequence_length - 1;
   // get the number of bins that the motif could possibly have landed in
-  max_bins = stats->sequence_length - (get_motif_length(motif) - 1);
-  // calculate the maximum possible window for this motif
-  if (max_window == -1 || max_window > max_bins) max_window = max_bins; //TODO check me
+  max_bins = stats->sequence_length - get_motif_length(motif) + 1;
+  // determine if this motif can have sites in a completely central bin
+  is_centered = (max_bins % 2);
+  // calculate the biggest window which might have a p-value
+  big_window = max_bins - is_centered - 2;
+  // check that max window is ok
+  if (max_window == -1 || max_window > big_window) max_window = big_window;
+  if (max_window < 0) return; // no windows to test!
   // calculate the number of tested windows
-  n_win_tested = max_window / 2;
+  n_win_tested = (is_centered ? (max_window / 2) + 1 : (max_window + 1) / 2);
+  if (n_win_tested == 0) return; // no windows to test!
   log_n_win_tested = log(n_win_tested);
-  // set the counts for the initial window
-  if ((get_motif_length(motif) % 2) == (stats->sequence_length % 2)) {
-    // note we don't test a window only containing the central bin
+  // the index of the bin in the center
+  middle = stats->sequence_length - 1;
+  // initialise counts
+  stats->log_adj_pvalue = BIG; //ensure it is replaced by the loop
+  fraction_set(&window_counts, 0, 1);
+  bins = 0;
+  if (is_centered) { // test the central window
+    bins++;
     fraction_copy(&window_counts, stats->sites+middle);
-    window = 2;
-    bins = 3;
-  } else {
-    fraction_set(&window_counts, 0, 1);
-    window = 1;
-    bins = 2;
+    stats->log_adj_pvalue = window_enrichment(log_n_win_tested, 0, 
+        &window_counts, stats->total_sites, bins, max_bins);
+    stats->central_sites = fraction_value(&window_counts);
   }
   // find the best window by trying all possible windows
-  for (tested = 0; window <= max_window; tested++, bins += 2, window += 2) {
+  for (bins += 2, window = bins-1; window <= max_window; bins += 2, window += 2) {
     fraction_add(&window_counts, stats->sites+(middle - window));
     fraction_add(&window_counts, stats->sites+(middle + window));
     // calculate the window p-value
@@ -693,7 +599,9 @@ static void compute_enrichment(int max_window,
       stats->central_sites = fraction_value(&window_counts);
     }
   }
-  if (tested != n_win_tested) fprintf(stderr, "Tested %d not %d as calculated!\n", tested, n_win_tested);
+  DEBUG_FMT(HIGHER_VERBOSE, "best window: %d sites: %g "
+      "log_adj_p-value: %g (%d tests)\n", stats->central_window, 
+      stats->central_sites, stats->log_adj_pvalue, n_win_tested);
 }
 
 
