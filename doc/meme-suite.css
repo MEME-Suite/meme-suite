@@ -16,6 +16,12 @@
  *
  */
 
+#main {
+	font-size: 12px; 
+	font-family: Arial; 
+	color: #000000;
+}
+
 #main h1 {
         font-size: 20px;
         font-family: Arial;
