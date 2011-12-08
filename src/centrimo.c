@@ -41,7 +41,8 @@ const int DEFAULT_MAX_WINDOW = -1;
 const double ALPHA = 1.0; // Non-motif specific scale factor.
 const char* TEMPLATE_FILENAME = "centrimo_template.html";
 const char* SITES_FILENAME = "site_counts.txt";// Name of plain-text sites
-const char* HTML_FILENAME = "centrimo.html";// Name of plain-text sites
+const char* TEXT_FILENAME = "centrimo.txt";// Name of plain-text centrimo output
+const char* HTML_FILENAME = "centrimo.html";// Name of HTML centrimo output
 const char* CENTRIMO_USAGE =
   "USAGE: centrimo [options] <motif file> <sequence file>\n"
   "\n"
@@ -109,15 +110,23 @@ typedef struct fraction {
   long denominator;
 } FRACTION_T;
 
-
-typedef struct stats {
-  int sequence_length;
+typedef struct counts {
   long total_sites;
-  double central_sites;
-  int central_window;
-  double log_adj_pvalue;
   int allocated;
   FRACTION_T *sites; // there are ((2 * seqlen) - 1) sites
+} SITE_COUNTS_T;
+
+typedef struct stats {
+  MOTIF_T *motif;
+  long total_sites;
+  FRACTION_T max_prob;
+  int all_window; // window that contains all bins
+  FRACTION_T central_sites;
+  int central_window;
+  double central_prob;
+  double log_pvalue;
+  int n_win_tested;
+  double log_adj_pvalue;
 } MOTIF_STATS_T;
 
 typedef struct site {
@@ -134,6 +143,8 @@ typedef struct sites {
 
 #define SCORE_BLOCK 20
 
+static const FRACTION_T ZERO = {.numerator = 0l, .denominator = 1l};
+static const FRACTION_T ONE = {.numerator = 1l, .denominator = 1l};
 
 /***********************************************************************
  * Find the greatest common divisor of 2 positive numbers where the
@@ -150,109 +161,88 @@ static long gcd(long larger, long smaller) {
  * Simplifies a fraction by moving the sign to the numerator and dividing
  * by the greatest common divisor.
  ***********************************************************************/
-static void fraction_simplify(FRACTION_T* dest) {
+static FRACTION_T fract(long numerator, long denominator) {
+  FRACTION_T out;
   int sign;
   long divisor;
+  // check for divide by zero
+  assert(denominator != 0);
+  // short-cut for zero
+  if (numerator == 0) {
+    out.numerator = 0;
+    out.denominator = 1;
+    return out;
+  }
   // remove sign
-  if (dest->numerator < 0) {
-    dest->numerator = -dest->numerator;
+  if (numerator < 0) {
+    numerator = -numerator;
     sign = -1;
   } else {
     sign = 1;
   }
-  if (dest->denominator < 0) {
+  if (denominator < 0) {
     sign = -sign;
-    dest->denominator = -dest->denominator;
+    denominator = -denominator;
   }
   // find greatest common divisor
-  divisor = (dest->denominator > dest->numerator ? 
-      gcd(dest->denominator, dest->numerator) : 
-      gcd(dest->numerator, dest->denominator));
-  dest->numerator /= divisor;
-  dest->denominator /= divisor;
+  divisor = (denominator > numerator ? gcd(denominator, numerator) : 
+      gcd(numerator, denominator));
+  numerator /= divisor;
+  denominator /= divisor;
   // reapply sign
-  if (sign < 0) dest->numerator = -dest->numerator;
-}
-
-/***********************************************************************
- * Sets a destination fraction to the passed numerator and denominator.
- * The denominator must be non-zero.
- ***********************************************************************/
-static void fraction_set(FRACTION_T* dest, long numerator, long denominator) {
-  assert(denominator != 0);
-  if (numerator == 0) denominator = 1;
-  dest->numerator = numerator;
-  dest->denominator = denominator;
-  fraction_simplify(dest);
-}
-
-/***********************************************************************
- * Sets a destination fraction to be the same as a source fraction.
- ***********************************************************************/
-static void fraction_copy(FRACTION_T* dest, FRACTION_T* source) {
-  dest->numerator = source->numerator;
-  dest->denominator = source->denominator;
+  out.numerator = (sign < 0 ? -numerator : numerator);
+  out.denominator = denominator;
+  return out;
 }
 
 /***********************************************************************
  * Adds a source fraction to a destination fraction
  ***********************************************************************/
-static void fraction_add(FRACTION_T* dest, FRACTION_T* source) {
+static FRACTION_T fract_add(FRACTION_T f1, FRACTION_T f2) {
   long numerator, denominator;
-  numerator = dest->numerator * source->denominator + 
-    source->numerator * dest->denominator;
-  denominator = source->denominator * dest->denominator;
-  fraction_set(dest, numerator, denominator);
+  numerator = f1.numerator * f2.denominator + f2.numerator * f1.denominator;
+  denominator = f2.denominator * f1.denominator;
+  return fract(numerator, denominator);
 }
 
 /***********************************************************************
  * Multiply a destination fraction by a source fraction
  ***********************************************************************/
-static void fraction_multiply(FRACTION_T* dest, FRACTION_T* source) {
+static FRACTION_T fract_mult(FRACTION_T f1, FRACTION_T f2) {
   long numerator, denominator;
-  numerator = dest->numerator * source->numerator;
-  denominator = dest->denominator * source->denominator;
-  fraction_set(dest, numerator, denominator);
-}
-
-/***********************************************************************
- * Divide a destination fraction by a source fraction
- ***********************************************************************/
-static void fraction_divide(FRACTION_T* dest, FRACTION_T* source) {
-  long numerator, denominator;
-  numerator = dest->numerator * source->denominator;
-  denominator = dest->denominator * source->numerator;
-  fraction_set(dest, numerator, denominator);
+  numerator = f1.numerator * f2.numerator;
+  denominator = f1.denominator * f2.denominator;
+  return fract(numerator, denominator);
 }
 
 /***********************************************************************
  * Calculates the approximate value of the fraction
  ***********************************************************************/
-static double fraction_value(FRACTION_T* fraction) {
-  return (double)fraction->numerator / (double)fraction->denominator;
+static double fract_value(FRACTION_T fract) {
+  return (double)fract.numerator / (double)fract.denominator;
 }
 
 /***********************************************************************
  * Return true if the fraction is zero
  ***********************************************************************/
-static BOOLEAN_T fraction_is_zero(FRACTION_T* fraction) {
-  return fraction->numerator == 0;
+static BOOLEAN_T fract_is_zero(FRACTION_T fract) {
+  return fract.numerator == 0;
 }
 
 /***********************************************************************
  * Compare the two fractions
  ***********************************************************************/
-static int fraction_cmp(FRACTION_T* f1, FRACTION_T* f2) {
-  if (f1->denominator == f2->denominator) {
-    if (f1->numerator < f2->numerator) {
+static int fract_cmp(FRACTION_T f1, FRACTION_T f2) {
+  if (f1.denominator == f2.denominator) {
+    if (f1.numerator < f2.numerator) {
       return -1;
-    } else if (f1->numerator == f2->numerator) {
+    } else if (f1.numerator == f2.numerator) {
       return 0;
     } else {
       return 1;
     }
   } else {
-    if (f1->numerator * f2->denominator < f2->numerator * f1->denominator) {
+    if (f1.numerator * f2.denominator < f2.numerator * f1.denominator) {
       return -1;
     } else { //note should not be equal assuming fraction in lowest terms
       return 1;
@@ -260,7 +250,19 @@ static int fraction_cmp(FRACTION_T* f1, FRACTION_T* f2) {
   }
 }
 
-// useful for initialising
+/*************************************************************************
+ * Compare two motif_stats in an arraylst
+ * Takes pointers to pointers to MOTIF_STATS_T.
+ *************************************************************************/
+static int motif_stats_compar(const void *s1, const void *s2) {
+  MOTIF_STATS_T *m_stats1, *m_stats2;
+  double diff;
+  m_stats1 = *((MOTIF_STATS_T**)s1);
+  m_stats2 = *((MOTIF_STATS_T**)s2);
+  diff = m_stats1->log_adj_pvalue - m_stats2->log_adj_pvalue;
+  if (diff != 0) return (diff < 0 ? -1 : 1);
+  return 0; // TODO compare on motif ID
+}
 
 /***********************************************************************
   Free memory allocated in options processing
@@ -388,8 +390,6 @@ static void process_command_line(
   options->seq_filename = argv[option_index];
   option_index++;
 
-  options->log_evalue_thresh = log(options->evalue_thresh);
-
   // Set up path values for needed stylesheets and output files.
 }
 
@@ -453,18 +453,18 @@ static void track_site(SEQ_STATS_T* seq_stats, double score,
 }
 
 /*************************************************************************
- * Calculate and record the log-odds score for each possible motif site in 
- * the sequence.
- *
- * Returns 1 if found a site >= options->score_thresh, 0 otherwise.
+ * Calculate the log-odds score for each possible motif site in the 
+ * sequence and record the sites of the best. Apply a count to each
+ * best site and increment the total site count.
  *************************************************************************/
-static int score_sequence(
+static void score_sequence(
   CENTRIMO_OPTIONS_T *options,
+  int sequence_length,
   SEQ_T* sequence,
   PSSM_T*  pssm,
   PSSM_T*  rev_pssm,
-  MOTIF_STATS_T* motif_stats,
-  SEQ_STATS_T* seq_stats
+  SEQ_STATS_T* seq_stats,
+  SITE_COUNTS_T* counts
 )
 {
   char *raw_seq, *seg;
@@ -476,16 +476,15 @@ static int score_sequence(
   assert(options != NULL);
   assert(sequence != NULL);
   assert(pssm != NULL);
-  assert(motif_stats != NULL);
   assert(seq_stats != NULL);
+  assert(counts != NULL);
   // Score and record each possible motif site in the sequence
   raw_seq = get_raw_sequence(sequence);
   L = get_seq_length(sequence);
   w = pssm->w;
   // check that we can record a count for every position in the sequence
-  if (motif_stats->sequence_length != L) {
-    die("Sequence lengths not all the same (%d != %d)!\n", L, 
-        motif_stats->sequence_length);
+  if (sequence_length != L) {
+    die("Sequence lengths not all the same (%d != %d)!\n", L, sequence_length);
   }
   // Reset the sequence stats structure
   seq_stats->best = -BIG;
@@ -505,7 +504,7 @@ static int score_sequence(
   if (seq_stats->used && seq_stats->best >= options->score_thresh) {
     // add 1/n_ties to each tied position's count, 
     // averaging rather than random choice 
-    fraction_set(&count, 1, seq_stats->used);
+    count = fract(1, seq_stats->used);
     for (i = 0; i < seq_stats->used; i++) {
       site = seq_stats->sites+i;
       if (site->strand == '+') {
@@ -514,102 +513,123 @@ static int score_sequence(
         pos = (L - (site->start + w)) * 2 + w - 1;
       }
       //record the count
-      fraction_add(&(motif_stats->sites[pos]), &count);
+      counts->sites[pos] = fract_add(counts->sites[pos], count);
     }
-    return 1;
+    counts->total_sites++;
   }
-  return 0;
 }
 
 /*************************************************************************
  * Compute the enrichment of a central window
  *************************************************************************/
-static double window_enrichment( 
-    double log_n_windows_tested, int window, 
-    FRACTION_T* window_sites, long total_sites, 
+static double window_enrichment(int window, 
+    FRACTION_T window_sites, long total_sites, 
     int bins, int max_bins) {
   // p-value vars
-  double log_p_value, log_adj_p_value;
+  double log_p_value;
   // calculate the log p-value
-  if (fraction_is_zero(window_sites) || bins == max_bins) {
+  if (fract_is_zero(window_sites) || bins == max_bins) {
     log_p_value = 0; // pvalue of 1
   } else {
     double n_trials, n_successes, p_success;
     n_trials = (double)total_sites;
-    n_successes = fraction_value(window_sites);
+    n_successes = fract_value(window_sites);
     p_success = (double)bins / (double)max_bins;
     log_p_value = log_betai(n_successes, n_trials - n_successes + 1.0, p_success);
     DEBUG_FMT(DUMP_VERBOSE, "window: %4d p_success: %20.15e "
         "successes: %10.4f trials: %5.0f = log_p-value: %10.5e\n", window, 
         p_success, n_successes, n_trials, log_p_value);
   }
-  log_adj_p_value = LOGEV(log_n_windows_tested, log_p_value);
-  return log_adj_p_value;
+  return log_p_value;
 }
 
 /*************************************************************************
  * Compute the enrichment of the central region
  *************************************************************************/
-static void compute_enrichment(int max_window, 
-    MOTIF_T *motif, MOTIF_STATS_T *stats) {
-  FRACTION_T window_counts;
-  int max_bins, is_centered, big_window, n_win_tested, middle, window, bins;
-  double log_n_win_tested, log_adj_p_value;
-  // initialise motif stats
-  stats->log_adj_pvalue = 0;
+static MOTIF_STATS_T* compute_stats(int max_window, int sequence_length, 
+    MOTIF_T *motif, SITE_COUNTS_T* counts) {
+  // variables
+  MOTIF_STATS_T *stats;
+  FRACTION_T window_counts, max_sites;
+  int i, max_bins, is_centered, big_window, middle, window, bins;
+  double log_p_value;
+  // allocate memory for stats
+  stats = mm_malloc(sizeof(MOTIF_STATS_T));
+  // initilise stats to defaults
+  stats->motif = motif;
+  stats->total_sites = counts->total_sites;
+  stats->n_win_tested = 0;
+  stats->max_prob = ZERO;
+  stats->central_sites = ZERO;
+  stats->central_prob = 0.0;
   stats->central_window = 0;
-  stats->central_sites = 0;
+  stats->log_pvalue = 0;
+  stats->log_adj_pvalue = 0;
+  // find the largest site count
+  max_sites = ZERO;
+  for (i = 0; i < counts->allocated; i++) {
+    if (fract_cmp(max_sites, counts->sites[i]) < 0) max_sites = counts->sites[i];
+  }
+  // calculate the max probability
+  stats->max_prob = fract_mult(max_sites, fract(1, counts->total_sites));
   // get the number of bins that the motif could possibly have landed in
-  max_bins = stats->sequence_length - get_motif_length(motif) + 1;
+  max_bins = sequence_length - get_motif_length(motif) + 1;
   // determine if this motif can have sites in a completely central bin
   is_centered = (max_bins % 2);
+  // calculate the window that contains all sites from this motif
+  stats->all_window = max_bins - is_centered;
   // calculate the biggest window which might have a p-value
-  big_window = max_bins - is_centered - 2;
+  big_window = stats->all_window - 2;
   // check that max window is ok
   if (max_window == -1 || max_window > big_window) max_window = big_window;
-  if (max_window < 0) return; // no windows to test!
+  if (max_window < 0) return stats; // no windows to test!
   // calculate the number of tested windows
-  n_win_tested = (is_centered ? (max_window / 2) + 1 : (max_window + 1) / 2);
-  if (n_win_tested == 0) return; // no windows to test!
-  log_n_win_tested = log(n_win_tested);
+  stats->n_win_tested = (is_centered ? (max_window / 2) + 1 : (max_window + 1) / 2);
+  if (stats->n_win_tested == 0) return stats; // no windows to test!
   // the index of the bin in the center
-  middle = stats->sequence_length - 1;
+  middle = sequence_length - 1;
   // initialise counts
-  stats->log_adj_pvalue = BIG; //ensure it is replaced by the loop
-  fraction_set(&window_counts, 0, 1);
+  stats->log_pvalue = BIG; //ensure it is replaced by the loop
+  window_counts = ZERO;
   bins = 0;
   if (is_centered) { // test the central window
     bins++;
-    fraction_copy(&window_counts, stats->sites+middle);
-    stats->log_adj_pvalue = window_enrichment(log_n_win_tested, 0, 
-        &window_counts, stats->total_sites, bins, max_bins);
-    stats->central_sites = fraction_value(&window_counts);
+    window_counts  = counts->sites[middle];
+    stats->log_pvalue = window_enrichment(0, 
+        window_counts, counts->total_sites, bins, max_bins);
+    stats->central_sites = window_counts;
+    stats->central_prob = (double)bins / (double)max_bins;
   }
   // find the best window by trying all possible windows
   for (bins += 2, window = bins-1; window <= max_window; bins += 2, window += 2) {
-    fraction_add(&window_counts, stats->sites+(middle - window));
-    fraction_add(&window_counts, stats->sites+(middle + window));
+    window_counts = fract_add(window_counts, counts->sites[middle - window]);
+    window_counts = fract_add(window_counts, counts->sites[middle + window]);
     // calculate the window p-value
-    log_adj_p_value = window_enrichment(log_n_win_tested, window, 
-        &window_counts, stats->total_sites, bins, max_bins);
+    log_p_value = window_enrichment(window, 
+        window_counts, counts->total_sites, bins, max_bins);
     // check if the p-value is better
-    if (log_adj_p_value < stats->log_adj_pvalue) {
-      stats->log_adj_pvalue = log_adj_p_value;
+    if (log_p_value < stats->log_pvalue) {
+      stats->log_pvalue = log_p_value;
       stats->central_window = window;
-      stats->central_sites = fraction_value(&window_counts);
+      stats->central_sites = window_counts;
+      stats->central_prob = (double)bins / (double)max_bins;
     }
   }
+  stats->log_adj_pvalue = LOGEV(log(stats->n_win_tested), stats->log_pvalue);
   DEBUG_FMT(HIGHER_VERBOSE, "best window: %d sites: %g "
       "log_adj_p-value: %g (%d tests)\n", stats->central_window, 
-      stats->central_sites, stats->log_adj_pvalue, n_win_tested);
+      fract_value(stats->central_sites), stats->log_adj_pvalue, 
+      stats->n_win_tested);
+  return stats;
 }
 
 
 /*************************************************************************
  * Output motif site counts
  *************************************************************************/
-static void output_site_counts(FILE *fh, MOTIF_T *motif, 
-    MOTIF_STATS_T *stats) {
+static void output_site_counts(FILE* fh, int sequence_length, 
+    MOTIF_T* motif, SITE_COUNTS_T* counts) {
+  // vars
   int i, w, end;
   char *alt;
   fprintf(fh, "MOTIF\t%s", get_motif_id(motif));
@@ -617,12 +637,100 @@ static void output_site_counts(FILE *fh, MOTIF_T *motif,
   if (alt[0]) fprintf(fh, "\t%s", alt);
   fprintf(fh, "\n");
   w = get_motif_length(motif);
-  end = stats->allocated - (w - 1);
+  end = counts->allocated - (w - 1);
   for (i = (w - 1); i < end; i += 2) {
     fprintf(fh, "% 6.1f\t%g\n", 
-        ((double)(i - stats->sequence_length + 1)) / 2.0, 
-        fraction_value(&(stats->sites[i])));
+        ((double)(i - sequence_length + 1)) / 2.0, 
+        fract_value(counts->sites[i]));
   }
+}
+
+/*************************************************************************
+ * Output JSON data for a motif
+ *************************************************************************/
+static void output_motif_json(JSONWR_T* json, MOTIF_STATS_T* stats, 
+    SITE_COUNTS_T* counts) {
+  //vars
+  int i, mlen, end;
+  jsonwr_start_object_value(json);
+  jsonwr_str_prop(json, "id", get_motif_id(stats->motif));
+  if (*(get_motif_id2(stats->motif))) {
+    jsonwr_str_prop(json, "alt", get_motif_id2(stats->motif));
+  }
+  mlen = get_motif_length(stats->motif);
+  jsonwr_lng_prop(json, "len", mlen);
+  jsonwr_lng_prop(json, "bin_width", stats->central_window);
+  jsonwr_dbl_prop(json, "bin_sites", fract_value(stats->central_sites));
+  jsonwr_lng_prop(json, "total_sites", counts->total_sites);
+  jsonwr_dbl_prop(json, "log_pvalue", stats->log_adj_pvalue);
+  jsonwr_dbl_prop(json, "max_prob", fract_value(stats->max_prob));
+  jsonwr_property(json, "sites");
+  jsonwr_start_array_value(json);
+  end = counts->allocated - (mlen - 1);
+  for (i = (mlen - 1); i < end; i += 2) {
+    jsonwr_dbl_value(json, fract_value(counts->sites[i]));
+  }
+  jsonwr_end_array_value(json);
+  jsonwr_end_object_value(json);
+}
+
+/*************************************************************************
+ * Output a log value in scientific notation
+ *************************************************************************/
+static void print_log_value(FILE *file, double loge_val, int prec) {
+  double log10_val, e, m;
+  log10_val = loge_val / log(10);
+  e = floor(log10_val);
+  m = pow(10.0, (log10_val - e));
+  if ((m + (0.5 * pow(10, -prec))) >= 10) {
+    m = 1;
+    e += 1;
+  }
+  fprintf(file, "%.*fe%04.0f", prec, m, e);
+}
+
+/*************************************************************************
+ * Output CentriMo text output
+ *************************************************************************/
+static void output_centrimo_text(CENTRIMO_OPTIONS_T *options, int motifN,
+    ARRAYLST_T *motifs_stats) {
+  MOTIF_STATS_T *stats;
+  char *file_path;
+  int i, pad;
+  double log_motifN;
+  FILE *text_file;
+  MOTIF_T *motif;
+  // find the evalue conversion factor
+  log_motifN = log(motifN);
+  // Sort and write centrimo.txt
+  arraylst_qsort(motif_stats_compar, motifs_stats);
+  // open centrimo text file
+  file_path = make_path_to_file(options->output_dirname, TEXT_FILENAME);
+  text_file = fopen(file_path, "w");
+  free(file_path);
+  fputs("# motif             \tE-value\tadj_p-value\tlog_adj_p-value\t"
+      "bin_width\ttotal_width\tsites_in_bin\ttotal_sites\tp_success\t"
+      "p-value\tmult_tests\n", text_file);
+  fprintf(text_file, "# Found 5 motifs with E-values <= %g\n", 
+      options->evalue_thresh);
+  // write centrimo text output
+  for (i = 0; i < arraylst_size(motifs_stats); i++) {
+    stats = arraylst_get(i, motifs_stats);
+    motif = stats->motif;
+    pad = 19 - strlen(get_motif_id(motif));
+    fprintf(text_file, "%s %-*s\t", get_motif_id(motif), 
+        pad, get_motif_id2(motif));
+    print_log_value(text_file, stats->log_adj_pvalue + log_motifN, 1);
+    fputs("\t", text_file);
+    print_log_value(text_file, stats->log_adj_pvalue, 1);
+    fprintf(text_file, "\t%.2f\t%d\t%d\t%.0f\t%ld\t%.5f\t", 
+        stats->log_adj_pvalue, stats->central_window, stats->all_window, 
+        fract_value(stats->central_sites), stats->total_sites, 
+        stats->central_prob);
+    print_log_value(text_file, stats->log_pvalue, 1);
+    fprintf(text_file, "\t%d\n", stats->n_win_tested);
+  }
+  fclose(text_file);
 }
 
 /*************************************************************************
@@ -644,11 +752,11 @@ static PSSM_T* make_pssm(ARRAY_T* bg_freqs, MOTIF_T *motif) {
   PSSM_T *pssm;
 
   // Build PSSM for motif and tables for p-value calculation.
-  // FIXME: the non-averaged freqs should be used for p-values
+  // p-values are not used in centrimo, only scores
   pssm = build_motif_pssm(
       motif, 
       bg_freqs, 
-      bg_freqs, 
+      bg_freqs, //p-value background
       NULL, // prior distribution 
       ALPHA, //non-motif specific scale factor
       PSSM_RANGE, 
@@ -663,17 +771,23 @@ static PSSM_T* make_pssm(ARRAY_T* bg_freqs, MOTIF_T *motif) {
  *************************************************************************/
 int main(int argc, char *argv[]) {
   CENTRIMO_OPTIONS_T options;
-  MOTIF_STATS_T motif_stats;
   SEQ_STATS_T seq_stats;
+  SITE_COUNTS_T counts;
+  int seqN, motifN, seqlen, motif_i, i;
+  double log_pvalue_thresh;
   SEQ_T** sequences = NULL;
-  int seqN, seqlen; // number of sequences
   ARRAY_T* bg_freqs;
-  ARRAYLST_T *motifs;
+  ARRAYLST_T *motifs, *motifs_stats;
   MREAD_T *mread;
-  int i;
-  double log_adj_evalue, log_nmotifs;
+  MOTIF_STATS_T *motif_stats;
+  MOTIF_T *motif, *rev_motif;
+  PSSM_T *pos_pssm, *rev_pssm;
+  FRACTION_T max_sites, max_prob;
+  char *file_path;
+  FILE *sites_file, *text_file;
+  HTMLWR_T *html;
+  JSONWR_T *json;
 
-  memset(&seq_stats, 0, sizeof(SEQ_STATS_T));
 
   // COMMAND LINE PROCESSING
   process_command_line(argc, argv, &options);
@@ -682,14 +796,9 @@ int main(int argc, char *argv[]) {
   read_sequences(options.alphabet, options.seq_filename, &sequences, &seqN);
   seqlen = (seqN ? get_seq_length(sequences[0]) : 0);
 
-  motif_stats.sequence_length = seqlen;
-  motif_stats.allocated = ((2 * seqlen) - 1);
-  motif_stats.sites = mm_malloc(sizeof(FRACTION_T) * motif_stats.allocated);
-
   // set up motif reader
   mread = mread_create(options.meme_filename, OPEN_MFILE);
   mread_set_pseudocount(mread, options.pseudocount);
-
   // determine background to use
   if (options.bg_filename) { // use the specified source
     mread_set_bg_source(mread, options.bg_filename);
@@ -700,17 +809,16 @@ int main(int argc, char *argv[]) {
     mread_set_background(mread, calculated_bg);
     free_array(calculated_bg);
   }
-
   // load the motifs
   motifs = mread_load(mread, NULL);
+  motifN = arraylst_size(motifs);
+  log_pvalue_thresh = log(options.evalue_thresh) - log(motifN);
   // get the background
   bg_freqs = mread_get_background(mread);
-
   // check the alphabet
   if (mread_get_alphabet(mread) != options.alphabet) {
     die("Expected %s alphabet motifs\n", alph_name(options.alphabet));
   }
-
   // clean up motif reader
   mread_destroy(mread);
 
@@ -730,13 +838,10 @@ int main(int argc, char *argv[]) {
     die("Couldn't create output directory %s.\n", options.output_dirname);
   }
   // open output files
-  char *sites_path;
-  FILE *sites_file;
-  sites_path = make_path_to_file(options.output_dirname, SITES_FILENAME);
-  sites_file = fopen(sites_path, "w");
+  file_path = make_path_to_file(options.output_dirname, SITES_FILENAME);
+  sites_file = fopen(file_path, "w");
+  free(file_path);
   // setup html monolith writer
-  HTMLWR_T *html;
-  JSONWR_T *json;
   json = NULL;
   if ((html = htmlwr_create(get_meme_etc_dir(), TEMPLATE_FILENAME))) {
     htmlwr_set_dest_name(html, options.output_dirname, HTML_FILENAME);
@@ -746,36 +851,37 @@ int main(int argc, char *argv[]) {
   } else {
     DEBUG_MSG(QUIET_VERBOSE, "Failed to open html template file.\n");
   }
-
-
-
+  if (json) {
+    // output some top level variables
+    jsonwr_lng_prop(json, "seqlen", seqlen);
+    jsonwr_lng_prop(json, "tested", motifN);
+    // start the motif array
+    jsonwr_property(json, "motifs");
+    jsonwr_start_array_value(json);
+  }
   /**************************************************************
    * Tally the positions of the best sites for each of the 
    * selected motifs.
    **************************************************************/
-  int motif_index = 0;
-  int num_motifs = arraylst_size(motifs);
-  log_nmotifs = log(num_motifs);
-  MOTIF_T *motif = NULL, *rev_motif = NULL;
-  PSSM_T *pos_pssm = NULL, *rev_pssm = NULL;
-  FRACTION_T max_sites, max_prob;
-  if (json) {
-    jsonwr_lng_prop(json, "seqlen", seqlen);
-    jsonwr_lng_prop(json, "tested", num_motifs);
-    jsonwr_property(json, "motifs");
-    jsonwr_start_array_value(json);
-  }
-  for (motif_index = 0; motif_index < num_motifs; motif_index++) {
-    motif = (MOTIF_T *) arraylst_get(motif_index, motifs);
+  // prepare the sequence stats
+  memset(&seq_stats, 0, sizeof(SEQ_STATS_T));
+  // prepare the site counts
+  counts.allocated = ((2 * seqlen) - 1);
+  counts.sites = mm_malloc(sizeof(FRACTION_T) * counts.allocated);
+  // prepare the motifs stats list
+  motifs_stats = arraylst_create();
+  // prepare the other vars
+  motif = NULL; pos_pssm = NULL; rev_motif = NULL; rev_pssm = NULL;
+  for (motif_i = 0; motif_i < motifN; motif_i++) {
+    motif = (MOTIF_T *) arraylst_get(motif_i, motifs);
 
     if (!rbtree_size(options.selected_motifs) || 
         rbtree_find(options.selected_motifs, get_motif_id(motif))) {
       DEBUG_FMT(NORMAL_VERBOSE, "Using motif %s of width %d.\n",  
           get_motif_id(motif), get_motif_length(motif));
-      // reset the motif stats
-      for (i = 0; i < motif_stats.allocated; i++) 
-        fraction_set(motif_stats.sites+i, 0, 1);
-      motif_stats.total_sites = 0;
+      // reset the counts
+      for (i = 0; i < counts.allocated; i++) counts.sites[i] = ZERO;
+      counts.total_sites = 0;
       // create the pssm 
       pos_pssm = make_pssm(bg_freqs, motif);
       // If required, do the same for the reverse complement motif.
@@ -784,48 +890,19 @@ int main(int argc, char *argv[]) {
         rev_pssm = make_pssm(bg_freqs, rev_motif);
       }
       // scan the sequences
-      for (i = 0; i < seqN; i++) {
-        motif_stats.total_sites += score_sequence(
-            &options, sequences[i], pos_pssm, rev_pssm, 
-            &motif_stats, &seq_stats);
-      }
+      for (i = 0; i < seqN; i++)
+        score_sequence(&options, seqlen, sequences[i], pos_pssm, rev_pssm, 
+            &seq_stats, &counts);
       // output the plain text site counts
-      output_site_counts(sites_file, motif, &motif_stats);
-      // calculate the max probability
-      fraction_set(&max_sites, 0, 1);
-      for (i = 0; i < motif_stats.allocated; i++) {
-        if (fraction_cmp(&max_sites, motif_stats.sites+i) < 0) 
-          fraction_copy(&max_sites, motif_stats.sites+i);
-      }
-      fraction_set(&max_prob, 1, motif_stats.total_sites);
-      fraction_multiply(&max_prob, &max_sites);
+      output_site_counts(sites_file, seqlen, motif, &counts);
       // compute the best central window
-      compute_enrichment(options.max_window, motif, &motif_stats);
-      // compute the evalue and check if it passes the threshold
-      log_adj_evalue = log_nmotifs + motif_stats.log_adj_pvalue;
-      if (json && log_adj_evalue <= options.log_evalue_thresh) {
-        int mlen, w, end;
-        jsonwr_start_object_value(json);
-        jsonwr_str_prop(json, "id", get_motif_id(motif));
-        if (*(get_motif_id2(motif))) {
-          jsonwr_str_prop(json, "alt", get_motif_id2(motif));
-        }
-        mlen = get_motif_length(motif);
-        jsonwr_lng_prop(json, "len", mlen);
-        jsonwr_lng_prop(json, "bin_width", motif_stats.central_window);
-        jsonwr_dbl_prop(json, "bin_sites", motif_stats.central_sites);
-        jsonwr_lng_prop(json, "total_sites", motif_stats.total_sites);
-        jsonwr_dbl_prop(json, "log_pvalue", motif_stats.log_adj_pvalue);
-        jsonwr_dbl_prop(json, "max_prob", fraction_value(&max_prob));
-        jsonwr_property(json, "sites");
-        jsonwr_start_array_value(json);
-        w = get_motif_length(motif);
-        end = motif_stats.allocated - (w - 1);
-        for (i = (w - 1); i < end; i += 2) {
-          jsonwr_dbl_value(json, fraction_value(motif_stats.sites+i));
-        }
-        jsonwr_end_array_value(json);
-        jsonwr_end_object_value(json);
+      motif_stats = compute_stats(options.max_window, seqlen, motif, &counts);
+      // check if it passes the threshold
+      if (json && motif_stats->log_adj_pvalue <= log_pvalue_thresh) {
+        output_motif_json(json, motif_stats, &counts);
+        arraylst_add(motif_stats, motifs_stats);
+      } else {
+        free(motif_stats);
       }
       // Free memory associated with this motif.
       free_pssm(pos_pssm);
@@ -845,10 +922,10 @@ int main(int argc, char *argv[]) {
     }
     htmlwr_destroy(html);
   }
+  output_centrimo_text(&options, motifN, motifs_stats);
 
   // Clean up.
   fclose(sites_file);
-
 
   for (i = 0; i < seqN; ++i) {
     free_seq(sequences[i]); 
@@ -856,10 +933,10 @@ int main(int argc, char *argv[]) {
   free(sequences);
   free_motifs(motifs);
   free_array(bg_freqs);
-  free(motif_stats.sites);
+  free(counts.sites);
   free(seq_stats.sites);
+  arraylst_destroy(free, motifs_stats);
   cleanup_options(&options);
-  free(sites_path);
   return 0;
 
 }
