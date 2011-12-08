@@ -70,6 +70,23 @@
       synthetic sequences will be generated from the provided background model,
       and used to estimate significance statistics.
       <p />
+      In order to provide confidence statsitics, <code>MCAST</code> has to 
+      retain the matches in memory until the
+      final distribution of scores can be estimated.
+      This means that the scanning of genome sized datasets has the potential to 
+      exhaust all available memory.
+      In order to avoid this,
+      <code>MCAST</code> uses reservoir sampling of the match scores,
+      and limits the number of matches that are kept in memory.
+      The default number of matches kept in memory is 100,000,
+      but this can be adjusted via the
+      <code><nobr>--max-stored-scores</nobr></code> option.
+      If the maximum number of stored matches is reached,
+      <code>MCAST</code> will drop the least significant half of the matches.
+      This may results in matches missing from the <code>MCAST</code> output
+      even though they would have satisified the user-specified <i>p</i>-value
+      or <i>q</i>-value threshold.
+      <p />
       A full description of the algorithm is found in:
       
       <blockquote>
@@ -193,6 +210,7 @@
       <li><command-option name="bgfile"/></li>
       <li><command-option name="bgweight"/></li>
       <li><command-option name="max-gap"/></li>
+      <li><command-option name="max-stored-scores"/></li>
       <li><command-option name="motif-pthresh"/></li>
       <li><command-option name="o"/></li>
       <li><command-option name="oc"/></li>

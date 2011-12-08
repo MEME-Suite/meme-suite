@@ -605,6 +605,7 @@ EXTRA_DIST = \
   mhmm-dtd.h \
   mhmm.h \
   mhmms.h \
+  mhmmscan.h \
   mhmm-state.h \
   motif.h \
   motif-in.h \
@@ -635,6 +636,7 @@ EXTRA_DIST = \
   pssm-distr.h \
   pssm.h \
   qvalue.h \
+  ramen.h \
   ranksum_test.h \
   reservoir.h \
   rdb-matrix.h \
