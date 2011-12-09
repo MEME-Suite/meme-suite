@@ -49,7 +49,6 @@ typedef struct mcast_options {
 
   BOOLEAN_T allow_clobber;
   BOOLEAN_T use_synth;
-  BOOLEAN_T text_only;
 
   char *bg_filename;
   char *motif_filename;
@@ -59,8 +58,8 @@ typedef struct mcast_options {
   char *eg_cost;
 
   int max_gap;
+  int max_stored_scores;
 
-  double e_thresh;
   double motif_p_thresh;
   double p_thresh;
   double q_thresh;
@@ -83,35 +82,33 @@ static void process_command_line(
 
   // Set default values for command line arguments
   options->allow_clobber = TRUE;
-  options->text_only = FALSE;
   options->motif_format = MEME_FORMAT;
   options->bg_filename = NULL;
   options->motif_filename = NULL;
   options->output_dirname = "mcast_out";
   options->seq_filename = NULL;
   options->max_gap = 50;
+  options->max_stored_scores = 100000;
   options->pseudo_weight = "4.0";
-  options->e_thresh = 10.0;
-  options->p_thresh = 1.0;
+  options->p_thresh = 1e-4;
   options->q_thresh = 1.0;
   options->motif_p_thresh = 0.0005;
   options->use_synth = FALSE;
 
   // Define command line options.
-  int option_count = 13;
+  int option_count = 12;
   int option_index = 0;
   cmdoption const cmdoptions[] = {
 		{"bgfile", REQUIRED_VALUE},
 		{"bgweight", REQUIRED_VALUE},
-		{"e-thresh", REQUIRED_VALUE},
 		{"max-gap", REQUIRED_VALUE},
+    {"max-stored-scores", REQUIRED_VALUE},
 		{"motif-p-thresh", REQUIRED_VALUE},
 		{"o", REQUIRED_VALUE},
 		{"oc", REQUIRED_VALUE},
 		{"p-thresh", REQUIRED_VALUE},
 		{"q-thresh", REQUIRED_VALUE},
 		{"synth", NO_VALUE},
-		{"text", NO_VALUE},
 		{"transfac", NO_VALUE},
 		{"verbosity", REQUIRED_VALUE}
   };
@@ -121,28 +118,27 @@ static void process_command_line(
   const char *usage = 
     "USAGE: mcast [options] <query> <database>\n"
      "\n"
-     "  [--bgfile <file>]            File containing n-order Markov background model\n"
-     "  [--bgweight <b>]             Add b * background frequency to each count in query\n" 
-     "                               (default: 4.0 )\n"
-     "  [--e-thresh <value>]         Print only results with E-values less than <value>\n"
-     "                               (default = 10)\n"
-     "  [--max-gap <value>]          Maximum allowed distance between adjacent hits\n"
-     "                               (default = 50)\n"
-     "  [--motif-p-thresh <value>]   p-value threshold for motif hits\n"
-     "                               (default = 0.0005).\n"
-     "  [--o <output dir>]           Name of output directory. Existing files will not be\n"
-     "                               overwritten (default=mcast_out)\n"
-     "  [--oc <output dir>]          Name of output directory. Existing files will be\n"
-     "                               overwritten.\n"
-     "  [--p-thresh <value>]         Print only results with p-values less than <value>\n"
-     "                               (default = 0.001).\n"
-     "  [--q-thresh <value>]         Print only results with q-values less than <value>\n"
-     "                               (default = 0.001).\n"
-     "  [--synth]                    Use synthetic scores for distribution\n"
-     "  [--text]                     Output plain text rather than HTML.\n"
-     "  [--transfac]                 Query is in TRANSFAC format (default: MEME format)\n"
-     "  [--verbosity <value>]        Verbosity of error messagess, with <value> in the range 0-5.\n"
-     "                               (default = 3).\n";
+     "  [--bgfile <file>]             File containing n-order Markov background model\n"
+     "  [--bgweight <b>]              Add b * background frequency to each count in query\n" 
+     "                                (default: 4.0 )\n"
+     "  [--max-gap <value>]           Maximum allowed distance between adjacent hits\n"
+     "                                (default = 50)\n"
+     "  [--max-stored-scores <value>] Maximum number of matches that will be stored in memory\n"
+     "                                (default=100000)\n"
+     "  [--motif-p-thresh <value>]    p-value threshold for motif hits\n"
+     "                                (default = 0.0005).\n"
+     "  [--o <output dir>]            Name of output directory. Existing files will not be\n"
+     "                                overwritten (default=mcast_out)\n"
+     "  [--oc <output dir>]           Name of output directory. Existing files will be\n"
+     "                                overwritten.\n"
+     "  [--p-thresh <value>]          Print only results with p-values less than <value>\n"
+     "                                (default = 0.001).\n"
+     "  [--q-thresh <value>]          Print only results with q-values less than <value>\n"
+     "                                (default = 0.001).\n"
+     "  [--synth]                     Use synthetic scores for distribution\n"
+     "  [--transfac]                  Query is in TRANSFAC format (default: MEME format)\n"
+     "  [--verbosity <value>]         Verbosity of error messagess, with <value> in the range 0-5.\n"
+     "                                (default = 3).\n";
 
   // Parse the command line.
   while (1) { 
@@ -165,10 +161,10 @@ static void process_command_line(
       options->bg_filename = option_value;
     } else if (strcmp(option_name, "bgweight") == 0) {
       options->pseudo_weight = option_value;
-    } else if (strcmp(option_name, "e-thresh") == 0) {
-      options->e_thresh = atof(option_value);
     } else if (strcmp(option_name, "max-gap") == 0) {
       options->max_gap = atoi(option_value);
+    } else if (strcmp(option_name, "max-stored-scores") == 0) {
+      options->max_stored_scores = atoi(option_value);
     } else if (strcmp(option_name, "motif-p-thresh") == 0) {
       options->motif_p_thresh = atof(option_value);
     } else if (strcmp(option_name, "o") == 0){
@@ -185,8 +181,6 @@ static void process_command_line(
       options->q_thresh = atof(option_value);
     } else if (strcmp(option_name, "synth") == 0) {
       options->use_synth = TRUE;
-    } else if (strcmp(option_name, "text") == 0) {
-      options->text_only = TRUE;
     } else if (strcmp(option_name, "transfac") == 0) {
       options->motif_format = TRANSFAC_FORMAT;
     } else if (strcmp(option_name, "verbosity") == 0) {
@@ -279,14 +273,12 @@ static void build_scan_options_from_mcast_options(
   scan_options->allow_weak_motifs = TRUE;
   scan_options->beta = 4.0;
   scan_options->egcost = 1;
-  scan_options->e_thresh = mcast_options->e_thresh;
   scan_options->max_gap = mcast_options->max_gap;
   scan_options->max_gap_set = TRUE;
   scan_options->motif_p_thresh = mcast_options->motif_p_thresh;
   scan_options->motif_scoring = TRUE;
-  scan_options->p_thresh = mcast_options->motif_p_thresh;
+  scan_options->p_thresh = mcast_options->p_thresh;
   scan_options->q_thresh = mcast_options->q_thresh;
-  scan_options->text_output = mcast_options->text_only;
   scan_options->use_pvalues = TRUE;
   scan_options->use_synth = mcast_options->use_synth;
 
@@ -492,7 +484,7 @@ static void mcast_read_and_score(
 
       compute_motif_score_matrix(
         options->use_pvalues,
-        options->p_thresh,
+        options->motif_p_thresh,
         get_int_sequence(sequence),
         get_seq_length(sequence),
         log_hmm,
@@ -627,17 +619,20 @@ static void mcast_read_and_score(
         }
       }
 
-      /* Use E-value to determine if score should be skipped. 
-       * The threshold is multiplied by 10 because E-values may be fairly
+      /* Use p-value to determine if score should be skipped. 
+       * The threshold is multiplied by 10 because p-values may be fairly
        * inaccurate at this point.  */
       t_or_gc = (got_evd && evd_set.exponential) ? gc : length;
-      if ((options->e_thresh < 0) 
+      if ((options->p_thresh < 0) 
           || (
             got_evd 
             && ( 
-            Evd_set_evalue(score_set->n, viterbi_score, t_or_gc, 1, evd_set) > 10.0 
-              * options->e_thresh
-            )
+            evd_set_pvalue(
+              viterbi_score,
+              t_or_gc,
+              1, 
+              evd_set
+            ) > 10.0 * options->p_thresh)
           )
        ) {
         continue;
@@ -666,7 +661,7 @@ static void mcast_read_and_score(
           end_match = stop;
 				  char strand = get_strand(this_state);
           double s = get_matrix_cell(this_state->i_motif, i_match, motif_score_matrix);
-				  double pvalue = pow(2.0, -s) * options->p_thresh;
+				  double pvalue = pow(2.0, -s) * options->motif_p_thresh;
           char* hit_seq = mm_malloc((this_state->w_motif + 1) * sizeof(char));
           strncpy(hit_seq, raw_seq + i_match + 1, this_state->w_motif);
           hit_seq[this_state->w_motif] = 0;
@@ -918,10 +913,10 @@ static void write_mcast_results(
 /******************************************************************************
  * mcast
  *
- * This function is based on mhmmscan.c:mhmmscan(), but
- * has been modifed to use the CISML data structure for storing the results
- * and to produce XML output. CONSIDER merging code back when we update
- * beadstring.
+ * This function is based on mhmmscan.c:mhmmscan(), but has been modifed to
+ * use the CISML schema for writing the results as XML.
+ * CONSIDER merging code back when we update beadstring.
+ *
 ******************************************************************************/
 static void mcast(
   int argc, 
@@ -933,7 +928,7 @@ static void mcast(
   FILE* seq_file
 ) {
 
-  MHMM_T*   log_hmm;             // The HMM, with probs converted to logs. 
+  MHMM_T*   log_hmm;                 // The HMM, with probs converted to logs. 
   EVD_SET   evd_set;                 // EVD data structure 
   BOOLEAN_T got_evd = FALSE;         // no EVD found yet 
   SCORE_SET *score_set = NULL;       // Set of scores for computing distribution.
@@ -966,7 +961,7 @@ static void mcast(
     //
     if (scan_options.egcost > 0.0) {    // Gap cost a fraction of expected hit score.
       score_set = set_up_score_set(
-        scan_options.p_thresh, 
+        scan_options.motif_p_thresh, 
         scan_options.dp_thresh, 
         scan_options.max_gap, 
         FALSE,
@@ -1018,7 +1013,7 @@ static void mcast(
   // Set up the hot_states list.
   set_up_pssms_and_pvalues(
     scan_options.motif_scoring,
-    scan_options.p_thresh,
+    scan_options.motif_p_thresh,
     scan_options.both_strands,
     scan_options.allow_weak_motifs,
     log_hmm
@@ -1040,7 +1035,7 @@ static void mcast(
 
   // Set up for computing score distribution.
   score_set = set_up_score_set(
-    scan_options.p_thresh, 
+    scan_options.motif_p_thresh, 
     scan_options.dp_thresh, 
     scan_options.max_gap, 
     FALSE, // Positives and negatives
