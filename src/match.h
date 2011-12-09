@@ -66,7 +66,6 @@ int find_last_unmatched_position
 BOOLEAN_T find_next_match
   (BOOLEAN_T is_complete,       // This match is versus a complete sequence.
    int start_pos,	 	// Start looking for match here.
-   int align_width,		// Width of alignment lines.
    MATRIX_T* dp_matrix,
    MHMM_T*   the_log_hmm,   	// Needed for counting motif hits.
    MATCH_T*  complete_match,

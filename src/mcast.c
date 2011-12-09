@@ -106,8 +106,8 @@ static void process_command_line(
 		{"motif-p-thresh", REQUIRED_VALUE},
 		{"o", REQUIRED_VALUE},
 		{"oc", REQUIRED_VALUE},
-		{"p-thresh", REQUIRED_VALUE},
-		{"q-thresh", REQUIRED_VALUE},
+		{"output-pthresh", REQUIRED_VALUE},
+		{"output-qthresh", REQUIRED_VALUE},
 		{"synth", NO_VALUE},
 		{"transfac", NO_VALUE},
 		{"verbosity", REQUIRED_VALUE}
@@ -131,9 +131,9 @@ static void process_command_line(
      "                                overwritten (default=mcast_out)\n"
      "  [--oc <output dir>]           Name of output directory. Existing files will be\n"
      "                                overwritten.\n"
-     "  [--p-thresh <value>]          Print only results with p-values less than <value>\n"
+     "  [--output-pthresh <value>]          Print only results with p-values less than <value>\n"
      "                                (default = 0.001).\n"
-     "  [--q-thresh <value>]          Print only results with q-values less than <value>\n"
+     "  [--output-qthresh <value>]          Print only results with q-values less than <value>\n"
      "                                (default = 0.001).\n"
      "  [--synth]                     Use synthetic scores for distribution\n"
      "  [--transfac]                  Query is in TRANSFAC format (default: MEME format)\n"
@@ -175,9 +175,9 @@ static void process_command_line(
       // Set output directory with clobber
       options->output_dirname = option_value;
       options->allow_clobber = TRUE;
-    } else if (strcmp(option_name, "p-thresh") == 0) {
+    } else if (strcmp(option_name, "output-pthresh") == 0) {
       options->p_thresh = atof(option_value);
-    } else if (strcmp(option_name, "q-thresh") == 0) {
+    } else if (strcmp(option_name, "output-qthresh") == 0) {
       options->q_thresh = atof(option_value);
     } else if (strcmp(option_name, "synth") == 0) {
       options->use_synth = TRUE;
@@ -418,7 +418,6 @@ static void mcast_read_and_score(
   MHMMSCAN_OPTIONS_T *options, // MHMMSCAN options
   BOOLEAN_T got_evd,        // Have distribution?
   EVD_SET   evd_set,        // EVD data structure.
-  int       align_width,    // Width of one alignment line.
   int       *num_seqs       // Number of sequences read.
 ) {
 
@@ -511,7 +510,6 @@ static void mcast_read_and_score(
       find_next_match(
         is_complete(sequence),
         start_pos,
-        align_width,
         dp_matrix, 
         log_hmm,
         complete_match,
@@ -708,7 +706,7 @@ static void mcast_read_and_score(
       int size_to_remove;
 
       // Compute the width of the buffer.
-      size_to_remove = get_seq_length(sequence) - (OVERLAP_SIZE + align_width);
+      size_to_remove = get_seq_length(sequence) - OVERLAP_SIZE;
 
       // Adjust the sequence accordingly.
       // remove_flanking_xs(sequence);
@@ -945,9 +943,6 @@ static void mcast(
   // Record CPU time. 
   myclock();
 
-  // Compute the alignment width.
-  int align_width = compute_align_width(scan_options.output_width);
-
   //
   // Update options with info from the HMM.
   //
@@ -1019,10 +1014,8 @@ static void mcast(
     log_hmm
   );
 
-  // Decide how many characters to read.
-  if (scan_options.max_chars == -1) {
-    scan_options.max_chars = (int)(MAX_MATRIX_SIZE / log_hmm->num_states);
-  }
+  // Set thow many characters to read in a block.
+  scan_options.max_chars = (int) (MAX_MATRIX_SIZE / log_hmm->num_states);
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(
       stderr, 
@@ -1042,9 +1035,8 @@ static void mcast(
     log_hmm
   );
 
-  const int MAX_HEAP_SIZE = 100000;
   HEAP *mcast_match_heap = create_heap(
-    MAX_HEAP_SIZE,
+    mcast_options->max_stored_scores,
     compare_mcast_matches,
     copy_mcast_match,
     free_mcast_match,
@@ -1066,16 +1058,15 @@ static void mcast(
     &scan_options,
     got_evd,
     evd_set,
-    align_width,
     &num_seqs
   );
 
   free_seq(seq);
 
+  calculate_statistics(&scan_options, mcast_match_heap, score_set);
+
   end_time = myclock();
 
-
-  calculate_statistics(&scan_options, mcast_match_heap, score_set);
   write_mcast_results(
     &scan_options, 
     mcast_match_heap, 
