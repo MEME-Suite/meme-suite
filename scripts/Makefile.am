@@ -75,7 +75,6 @@ BUILT_UTILS = \
   beeml2meme \
   cat_max \
   compare_dates \
-  centrimo-plots \
   dreme \
   fasta-center \
   fasta-dinucleotide-shuffle \
