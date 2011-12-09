@@ -128,6 +128,7 @@ DUALUSE_SERVICES = \
   tomtom_webservice
 
 WEBSERVICE_SERVICES = \
+  centrimo_webservice \
   dreme_webservice \
   fimo_webservice \
   glam2scan_webservice \
