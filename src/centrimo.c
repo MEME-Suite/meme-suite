@@ -44,7 +44,7 @@ const char* SITES_FILENAME = "site_counts.txt";// Name of plain-text sites
 const char* TEXT_FILENAME = "centrimo.txt";// Name of plain-text centrimo output
 const char* HTML_FILENAME = "centrimo.html";// Name of HTML centrimo output
 const char* CENTRIMO_USAGE =
-  "USAGE: centrimo [options] <motif file> <sequence file>\n"
+  "USAGE: centrimo [options] <sequence file> <motif file>+\n"
   "\n"
   "   Options:\n"
   "     --o <output dir>         output directory; default: 'centrimo_out'\n"
@@ -90,10 +90,10 @@ typedef struct options {
 
   RBTREE_T *selected_motifs;    // IDs of requested motifs
 
-  char* bg_filename;            // Name of file file containg background freq.
-  char* meme_filename;          // Name of file containg motifs.
+  char* bg_source;            // Name of file file containg background freq.
   char* output_dirname;         // Name of the output directory
-  char* seq_filename;           // Name of file containg sequences.
+  char* seq_source;           // Name of file containg sequences.
+  ARRAYLST_T* motif_sources;  // Names of files containing motifs.
 
   double score_thresh;          // Minimum value of site score (bits).
 
@@ -104,6 +104,24 @@ typedef struct options {
 
   int max_window;               // Maximum considered central window size
 } CENTRIMO_OPTIONS_T;
+
+typedef struct motif_db {
+  int id;
+  char* source;
+  ARRAYLST_T* motifs;
+} MOTIF_DB_T;
+
+typedef struct site {
+  int start;
+  char strand;
+} SEQ_SITE_T;
+
+typedef struct sites {
+  double best;
+  int allocated;
+  int used;
+  SEQ_SITE_T *sites;
+} SEQ_SITES_T;
 
 typedef struct fraction {
   long numerator;
@@ -117,7 +135,8 @@ typedef struct counts {
 } SITE_COUNTS_T;
 
 typedef struct stats {
-  MOTIF_T *motif;
+  MOTIF_DB_T* db;
+  MOTIF_T* motif;
   long total_sites;
   FRACTION_T max_prob;
   int all_window; // window that contains all bins
@@ -128,18 +147,6 @@ typedef struct stats {
   int n_win_tested;
   double log_adj_pvalue;
 } MOTIF_STATS_T;
-
-typedef struct site {
-  int start;
-  char strand;
-} SEQ_SITE_T;
-
-typedef struct sites {
-  double best;
-  int allocated;
-  int used;
-  SEQ_SITE_T *sites;
-} SEQ_STATS_T;
 
 #define SCORE_BLOCK 20
 
@@ -257,11 +264,14 @@ static int fract_cmp(FRACTION_T f1, FRACTION_T f2) {
 static int motif_stats_compar(const void *s1, const void *s2) {
   MOTIF_STATS_T *m_stats1, *m_stats2;
   double diff;
+  int diff2;
   m_stats1 = *((MOTIF_STATS_T**)s1);
   m_stats2 = *((MOTIF_STATS_T**)s2);
   diff = m_stats1->log_adj_pvalue - m_stats2->log_adj_pvalue;
   if (diff != 0) return (diff < 0 ? -1 : 1);
-  return 0; // TODO compare on motif ID
+  diff2 = strcmp(get_motif_id(m_stats1->motif), get_motif_id(m_stats2->motif));
+  if (diff2 != 0) return diff2;
+  return m_stats1->db->id - m_stats2->db->id;
 }
 
 /***********************************************************************
@@ -302,10 +312,10 @@ static void process_command_line(
   options->allow_clobber = TRUE;
   options->scan_both_strands = TRUE;
 
-  options->bg_filename = NULL;
-  options->meme_filename = NULL;
+  options->bg_source = NULL;
   options->output_dirname = "centrimo_out";
-  options->seq_filename = NULL;
+  options->seq_source = NULL;
+  options->motif_sources = arraylst_create();
 
   options->score_thresh = DEFAULT_SCORE_THRESH;
 
@@ -342,7 +352,7 @@ static void process_command_line(
       exit(EXIT_FAILURE);
     }
     if (strcmp(option_name, "bgfile") == 0){
-      options->bg_filename = option_value;
+      options->bg_source = option_value;
     }
     else if (strcmp(option_name, "ethresh") == 0){
       options->evalue_thresh = atof(option_value);
@@ -377,18 +387,17 @@ static void process_command_line(
     }
   }
   // Must have sequence and motif file names
-  if (argc != option_index + 2) {
-      fprintf(stderr, "Motifs and sequences are both required\n");
+  if (argc < option_index + 2) {
+      fprintf(stderr, "Sequences and motifs are both required\n");
     fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
         DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
     exit(EXIT_FAILURE);
   }
 
   // Record the input file names
-  options->meme_filename = argv[option_index];
-  option_index++;
-  options->seq_filename = argv[option_index];
-  option_index++;
+  options->seq_source = argv[option_index++];
+  for (;option_index < argc; option_index++) 
+    arraylst_add(argv[option_index], options->motif_sources);
 
   // Set up path values for needed stylesheets and output files.
 }
@@ -431,23 +440,23 @@ static inline BOOLEAN_T score_motif_site(
 /*************************************************************************
  * Keep track of any sites which have the best score seen
  *************************************************************************/
-static void track_site(SEQ_STATS_T* seq_stats, double score, 
+static void track_site(SEQ_SITES_T* seq_sites, double score, 
     int start, char strand) {
   SEQ_SITE_T *site;
   // don't bother recording worse scores
-  if (score < seq_stats->best) return;
+  if (score < seq_sites->best) return;
   // better scores clear the list
-  if (score > seq_stats->best) {
-    seq_stats->used = 0;
-    seq_stats->best = score;
+  if (score > seq_sites->best) {
+    seq_sites->used = 0;
+    seq_sites->best = score;
   }
   // allocate memory on demand
-  if (seq_stats->allocated <= seq_stats->used) {
-    seq_stats->allocated += SCORE_BLOCK;
-    mm_resize(seq_stats->sites, seq_stats->allocated, SEQ_SITE_T);
+  if (seq_sites->allocated <= seq_sites->used) {
+    seq_sites->allocated += SCORE_BLOCK;
+    mm_resize(seq_sites->sites, seq_sites->allocated, SEQ_SITE_T);
   }
   // store the site
-  site = seq_stats->sites+(seq_stats->used++);
+  site = seq_sites->sites+(seq_sites->used++);
   site->start = start;
   site->strand = strand;
 }
@@ -463,7 +472,7 @@ static void score_sequence(
   SEQ_T* sequence,
   PSSM_T*  pssm,
   PSSM_T*  rev_pssm,
-  SEQ_STATS_T* seq_stats,
+  SEQ_SITES_T* seq_sites,
   SITE_COUNTS_T* counts
 )
 {
@@ -476,7 +485,7 @@ static void score_sequence(
   assert(options != NULL);
   assert(sequence != NULL);
   assert(pssm != NULL);
-  assert(seq_stats != NULL);
+  assert(seq_sites != NULL);
   assert(counts != NULL);
   // Score and record each possible motif site in the sequence
   raw_seq = get_raw_sequence(sequence);
@@ -487,26 +496,26 @@ static void score_sequence(
     die("Sequence lengths not all the same (%d != %d)!\n", L, sequence_length);
   }
   // Reset the sequence stats structure
-  seq_stats->best = -BIG;
-  seq_stats->used = 0;
+  seq_sites->best = -BIG;
+  seq_sites->used = 0;
   // Read and score each position in the sequence.
   for (i = 0; i < L - w + 1; i++) {
     seg = raw_seq+i;
     // Score and record forward strand
     if (score_motif_site(options->alphabet, seg, pssm, &score)) 
-      track_site(seq_stats, score, i, '+');
+      track_site(seq_sites, score, i, '+');
     // Score and record reverse strand if appropriate.
     if (rev_pssm && score_motif_site(options->alphabet, seg, rev_pssm, &score)) 
-      track_site(seq_stats, score, i, '-');
+      track_site(seq_sites, score, i, '-');
   }
   // Record the position of best site, averaging ties
   // and using position in RC of sequence if site on reverse strand.
-  if (seq_stats->used && seq_stats->best >= options->score_thresh) {
+  if (seq_sites->used && seq_sites->best >= options->score_thresh) {
     // add 1/n_ties to each tied position's count, 
     // averaging rather than random choice 
-    count = fract(1, seq_stats->used);
-    for (i = 0; i < seq_stats->used; i++) {
-      site = seq_stats->sites+i;
+    count = fract(1, seq_sites->used);
+    for (i = 0; i < seq_sites->used; i++) {
+      site = seq_sites->sites+i;
       if (site->strand == '+') {
         pos = site->start * 2 + w - 1; // a motif of width 1 can have sites at the first index
       } else {
@@ -547,7 +556,7 @@ static double window_enrichment(int window,
  * Compute the enrichment of the central region
  *************************************************************************/
 static MOTIF_STATS_T* compute_stats(int max_window, int sequence_length, 
-    MOTIF_T *motif, SITE_COUNTS_T* counts) {
+    MOTIF_DB_T* db, MOTIF_T* motif, SITE_COUNTS_T* counts) {
   // variables
   MOTIF_STATS_T *stats;
   FRACTION_T window_counts, max_sites;
@@ -556,6 +565,7 @@ static MOTIF_STATS_T* compute_stats(int max_window, int sequence_length,
   // allocate memory for stats
   stats = mm_malloc(sizeof(MOTIF_STATS_T));
   // initilise stats to defaults
+  stats->db = db;
   stats->motif = motif;
   stats->total_sites = counts->total_sites;
   stats->n_win_tested = 0;
@@ -628,11 +638,11 @@ static MOTIF_STATS_T* compute_stats(int max_window, int sequence_length,
  * Output motif site counts
  *************************************************************************/
 static void output_site_counts(FILE* fh, int sequence_length, 
-    MOTIF_T* motif, SITE_COUNTS_T* counts) {
+    MOTIF_DB_T* db, MOTIF_T* motif, SITE_COUNTS_T* counts) {
   // vars
   int i, w, end;
   char *alt;
-  fprintf(fh, "MOTIF\t%s", get_motif_id(motif));
+  fprintf(fh, "DB %d MOTIF\t%s", db->id, get_motif_id(motif));
   alt = get_motif_id2(motif);
   if (alt[0]) fprintf(fh, "\t%s", alt);
   fprintf(fh, "\n");
@@ -653,6 +663,7 @@ static void output_motif_json(JSONWR_T* json, MOTIF_STATS_T* stats,
   //vars
   int i, mlen, end;
   jsonwr_start_object_value(json);
+  jsonwr_lng_prop(json, "db", stats->db->id);
   jsonwr_str_prop(json, "id", get_motif_id(stats->motif));
   if (*(get_motif_id2(stats->motif))) {
     jsonwr_str_prop(json, "alt", get_motif_id2(stats->motif));
@@ -693,7 +704,7 @@ static void print_log_value(FILE *file, double loge_val, int prec) {
  * Output CentriMo text output
  *************************************************************************/
 static void output_centrimo_text(CENTRIMO_OPTIONS_T *options, int motifN,
-    ARRAYLST_T *motifs_stats) {
+    ARRAYLST_T *stats_list) {
   MOTIF_STATS_T *stats;
   char *file_path;
   int i, pad;
@@ -703,7 +714,7 @@ static void output_centrimo_text(CENTRIMO_OPTIONS_T *options, int motifN,
   // find the evalue conversion factor
   log_motifN = log(motifN);
   // Sort and write centrimo.txt
-  arraylst_qsort(motif_stats_compar, motifs_stats);
+  arraylst_qsort(motif_stats_compar, stats_list);
   // open centrimo text file
   file_path = make_path_to_file(options->output_dirname, TEXT_FILENAME);
   text_file = fopen(file_path, "w");
@@ -714,8 +725,8 @@ static void output_centrimo_text(CENTRIMO_OPTIONS_T *options, int motifN,
   fprintf(text_file, "# Found 5 motifs with E-values <= %g\n", 
       options->evalue_thresh);
   // write centrimo text output
-  for (i = 0; i < arraylst_size(motifs_stats); i++) {
-    stats = arraylst_get(i, motifs_stats);
+  for (i = 0; i < arraylst_size(stats_list); i++) {
+    stats = arraylst_get(i, stats_list);
     motif = stats->motif;
     pad = 19 - strlen(get_motif_id(motif));
     fprintf(text_file, "%s %-*s\t", get_motif_id(motif), 
@@ -746,6 +757,66 @@ static void read_sequences(ALPH_T alph, char *seq_file_name,
 }
 
 /*************************************************************************
+ * Read a motif database
+ *************************************************************************/
+static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source, 
+    ARRAY_T** bg, double pseudocount, RBTREE_T *selected, ALPH_T alph) {
+  // vars
+  MOTIF_DB_T* motifdb;
+  MREAD_T *mread;
+  MOTIF_T *motif;
+  ARRAYLST_T *motifs;
+  // open the motif file for reading
+  mread = mread_create(motif_source, OPEN_MFILE);
+  mread_set_pseudocount(mread, pseudocount);
+  // determine background to use
+  if (*bg != NULL) mread_set_background(mread, *bg);
+  else mread_set_bg_source(mread, bg_source);
+  // load motifs
+  if (rbtree_size(selected) > 0) {
+    motifs = arraylst_create();
+    while(mread_has_motif(mread)) {
+      motif = mread_next_motif(mread);
+      if (rbtree_find(selected, get_motif_id(motif))) {
+        arraylst_add(motif, motifs);
+      } else {
+        DEBUG_FMT(NORMAL_VERBOSE, "Discarding motif %s in %s.\n", 
+            get_motif_id(motif), motif_source);
+        destroy_motif(motif);
+      }
+    }
+  } else {
+    motifs = mread_load(mread, NULL);
+  }
+  arraylst_fit(motifs);
+  // check the alphabet
+  if (mread_get_alphabet(mread) != alph) {
+    die("Expected %s alphabet motifs\n", alph_name(alph));
+  }
+  // get the background
+  if (*bg == NULL) *bg = mread_get_background(mread);
+  // clean up motif reader
+  mread_destroy(mread);
+  // create motif db
+  motifdb = mm_malloc(sizeof(MOTIF_DB_T));
+  memset(motifdb, 0, sizeof(MOTIF_DB_T));
+  motifdb->id = id;
+  motifdb->source = strdup(motif_source);
+  motifdb->motifs = motifs;
+  return motifdb; 
+}
+
+/*************************************************************************
+ * Free a motif database
+ *************************************************************************/
+static void free_db(MOTIF_DB_T* db) {
+  free(db->source);
+  arraylst_destroy(destroy_motif, db->motifs);
+  memset(db, 0, sizeof(MOTIF_DB_T));
+  free(db);
+}
+
+/*************************************************************************
  * Make a PSSM for centrimo
  *************************************************************************/
 static PSSM_T* make_pssm(ARRAY_T* bg_freqs, MOTIF_T *motif) {
@@ -771,57 +842,46 @@ static PSSM_T* make_pssm(ARRAY_T* bg_freqs, MOTIF_T *motif) {
  *************************************************************************/
 int main(int argc, char *argv[]) {
   CENTRIMO_OPTIONS_T options;
-  SEQ_STATS_T seq_stats;
+  SEQ_SITES_T seq_sites;
   SITE_COUNTS_T counts;
-  int seqN, motifN, seqlen, motif_i, i;
+  int seqN, motifN, seqlen, db_i, motif_i, i;
   double log_pvalue_thresh;
   SEQ_T** sequences = NULL;
-  ARRAY_T* bg_freqs;
-  ARRAYLST_T *motifs, *motifs_stats;
+  ARRAY_T* bg_freqs = NULL;
+  ARRAYLST_T *stats_list;
+  MOTIF_DB_T **dbs, *db;
   MREAD_T *mread;
-  MOTIF_STATS_T *motif_stats;
+  MOTIF_STATS_T *stats;
   MOTIF_T *motif, *rev_motif;
   PSSM_T *pos_pssm, *rev_pssm;
-  FRACTION_T max_sites, max_prob;
-  char *file_path;
-  FILE *sites_file, *text_file;
+  char *sites_path;
+  FILE *sites_file;
   HTMLWR_T *html;
   JSONWR_T *json;
-
 
   // COMMAND LINE PROCESSING
   process_command_line(argc, argv, &options);
 
   // load the sequences
-  read_sequences(options.alphabet, options.seq_filename, &sequences, &seqN);
+  read_sequences(options.alphabet, options.seq_source, &sequences, &seqN);
   seqlen = (seqN ? get_seq_length(sequences[0]) : 0);
-
-  // set up motif reader
-  mread = mread_create(options.meme_filename, OPEN_MFILE);
-  mread_set_pseudocount(mread, options.pseudocount);
-  // determine background to use
-  if (options.bg_filename) { // use the specified source
-    mread_set_bg_source(mread, options.bg_filename);
-  } else { // calculate the background from the sequences
-    ARRAY_T* calculated_bg;
-    calculated_bg = calc_bg_from_file(options.alphabet, 
-        options.seq_filename, FALSE);
-    mread_set_background(mread, calculated_bg);
-    free_array(calculated_bg);
+  // calculate a sequence background (unless other background is given)
+  if (!options.bg_source) {
+    bg_freqs = calc_bg_from_fastas(options.alphabet, seqN, sequences);
   }
+
   // load the motifs
-  motifs = mread_load(mread, NULL);
-  motifN = arraylst_size(motifs);
-  log_pvalue_thresh = log(options.evalue_thresh) - log(motifN);
-  // get the background
-  bg_freqs = mread_get_background(mread);
-  // check the alphabet
-  if (mread_get_alphabet(mread) != options.alphabet) {
-    die("Expected %s alphabet motifs\n", alph_name(options.alphabet));
+  motifN = 0;
+  dbs = mm_malloc(sizeof(MOTIF_DB_T*) * arraylst_size(options.motif_sources));
+  for (i = 0; i < arraylst_size(options.motif_sources); i++) {
+    char* db_source;
+    db_source = (char*)arraylst_get(i, options.motif_sources);
+    dbs[i] = read_motifs(i, db_source, options.bg_source, &bg_freqs, 
+        options.pseudocount, options.selected_motifs, options.alphabet);
+    motifN += arraylst_size(dbs[i]->motifs);
   }
-  // clean up motif reader
-  mread_destroy(mread);
-
+  log_pvalue_thresh = log(options.evalue_thresh) - log(motifN);
+  // Setup some things for double strand scanning
   if (options.scan_both_strands == TRUE) {
     // Set up hash tables for computing reverse complement
     setup_hash_alph(DNAB);
@@ -831,16 +891,15 @@ int main(int argc, char *argv[]) {
     normalize_subarray(0, alph_size(options.alphabet, ALPH_SIZE), 0.0, bg_freqs);
     calc_ambigs(options.alphabet, FALSE, bg_freqs);
   }
-
   // Create output directory
   if (create_output_directory(options.output_dirname, options.allow_clobber, 
         (verbosity >= NORMAL_VERBOSE))) {
     die("Couldn't create output directory %s.\n", options.output_dirname);
   }
   // open output files
-  file_path = make_path_to_file(options.output_dirname, SITES_FILENAME);
-  sites_file = fopen(file_path, "w");
-  free(file_path);
+  sites_path = make_path_to_file(options.output_dirname, SITES_FILENAME);
+  sites_file = fopen(sites_path, "w");
+  free(sites_path);
   // setup html monolith writer
   json = NULL;
   if ((html = htmlwr_create(get_meme_etc_dir(), TEMPLATE_FILENAME))) {
@@ -863,20 +922,19 @@ int main(int argc, char *argv[]) {
    * Tally the positions of the best sites for each of the 
    * selected motifs.
    **************************************************************/
-  // prepare the sequence stats
-  memset(&seq_stats, 0, sizeof(SEQ_STATS_T));
+  // prepare the sequence sites
+  memset(&seq_sites, 0, sizeof(SEQ_SITES_T));
   // prepare the site counts
   counts.allocated = ((2 * seqlen) - 1);
   counts.sites = mm_malloc(sizeof(FRACTION_T) * counts.allocated);
   // prepare the motifs stats list
-  motifs_stats = arraylst_create();
+  stats_list = arraylst_create();
   // prepare the other vars
   motif = NULL; pos_pssm = NULL; rev_motif = NULL; rev_pssm = NULL;
-  for (motif_i = 0; motif_i < motifN; motif_i++) {
-    motif = (MOTIF_T *) arraylst_get(motif_i, motifs);
-
-    if (!rbtree_size(options.selected_motifs) || 
-        rbtree_find(options.selected_motifs, get_motif_id(motif))) {
+  for (db_i = 0; db_i < arraylst_size(options.motif_sources); db_i++) {
+    db = dbs[db_i];
+    for (motif_i = 0; motif_i < arraylst_size(db->motifs); motif_i++) {
+      motif = (MOTIF_T *) arraylst_get(motif_i, db->motifs);
       DEBUG_FMT(NORMAL_VERBOSE, "Using motif %s of width %d.\n",  
           get_motif_id(motif), get_motif_length(motif));
       // reset the counts
@@ -892,29 +950,27 @@ int main(int argc, char *argv[]) {
       // scan the sequences
       for (i = 0; i < seqN; i++)
         score_sequence(&options, seqlen, sequences[i], pos_pssm, rev_pssm, 
-            &seq_stats, &counts);
+            &seq_sites, &counts);
       // output the plain text site counts
-      output_site_counts(sites_file, seqlen, motif, &counts);
+      output_site_counts(sites_file, seqlen, db, motif, &counts);
       // compute the best central window
-      motif_stats = compute_stats(options.max_window, seqlen, motif, &counts);
+      stats = compute_stats(options.max_window, seqlen, db, motif, &counts);
       // check if it passes the threshold
-      if (json && motif_stats->log_adj_pvalue <= log_pvalue_thresh) {
-        output_motif_json(json, motif_stats, &counts);
-        arraylst_add(motif_stats, motifs_stats);
+      if (json && stats->log_adj_pvalue <= log_pvalue_thresh) {
+        output_motif_json(json, stats, &counts);
+        arraylst_add(stats, stats_list);
       } else {
-        free(motif_stats);
+        free(stats);
       }
       // Free memory associated with this motif.
       free_pssm(pos_pssm);
       free_pssm(rev_pssm);
       destroy_motif(rev_motif);
-    } else {
-      DEBUG_FMT(NORMAL_VERBOSE, "Skipping motif %s.\n", get_motif_id(motif));
     }
-
-  } // All motifs parsed
+  }
   if (json) jsonwr_end_array_value(json);
-
+  // finish writing sites
+  fclose(sites_file);
   // finish writing html file
   if (html) {
     if (htmlwr_output(html) != NULL) {
@@ -922,20 +978,21 @@ int main(int argc, char *argv[]) {
     }
     htmlwr_destroy(html);
   }
-  output_centrimo_text(&options, motifN, motifs_stats);
-
+  // write text file
+  output_centrimo_text(&options, motifN, stats_list);
   // Clean up.
-  fclose(sites_file);
-
   for (i = 0; i < seqN; ++i) {
     free_seq(sequences[i]); 
   }
   free(sequences);
-  free_motifs(motifs);
+  for (i = 0; i < arraylst_size(options.motif_sources); i++) {
+    free_db(dbs[i]);
+  }
+  free(dbs);
   free_array(bg_freqs);
   free(counts.sites);
-  free(seq_stats.sites);
-  arraylst_destroy(free, motifs_stats);
+  free(seq_sites.sites);
+  arraylst_destroy(free, stats_list);
   cleanup_options(&options);
   return 0;
 

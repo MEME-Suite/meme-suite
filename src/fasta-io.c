@@ -305,6 +305,17 @@ void read_many_fastas
   }
 }
 
+/****************************************************************************
+ *  Create a zero order background from the passed sequences
+ ****************************************************************************/
+ARRAY_T* calc_bg_from_fastas(ALPH_T alph, int num_seqs, SEQ_T** sequences)
+{
+    int i;
+    BGCALC_T *calc = NULL;
+    for (i = 0; i < num_seqs; i++) 
+      calculate_background(alph, sequences[i], &calc);
+    return calculate_background(alph, NULL, &calc);
+}
 
 
 /****************************************************************************
