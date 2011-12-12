@@ -22,6 +22,7 @@ memehtmldir = $(WEBDIR)
 MEME_FILES = \
   alternates.html \
   canvas-test.html \
+  centrimo.js \
   check-submission-form.js \
   cisml.css \
   cisml.pattern.html.xsl \
