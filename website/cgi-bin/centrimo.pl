@@ -87,30 +87,30 @@ sub display_form {
   #fill in parameters
   $template->param(version => $VERSION);
   $template->param(help_email => $HELP_EMAIL);
-
-  #create the parameter for the database selection
-  my $iter = open_entries_iterator($MOTIFS_DB_INDEX, 0); #load the first category
-  my $first = 1; #TRUE;
-  my @dbs_param = ();
-  while ($iter->load_next()) { #auto closes
-    my %row_data = (db_id => $iter->get_index(), 
-      db_name => ($iter->get_entry())[DB_NAME],
-      selected => $first);
-    push(@dbs_param, \%row_data);
-    $first = 0; #FALSE;
-  }
-  $template->param(dbs => \@dbs_param);
   
+  my $first_motif_db = 1; #TRUE;
   if ($q->param('inline_motifs')) {
     my $data = $q->param('inline_motifs');
     my $name = $q->param('inline_name');
-    my $selected = $q->param('inline_selected');
     my (undef, undef, $count, undef) =
     $utils->check_meme_motifs($data, NAME => 'inline motifs', ALPHA => 'DNA');
     $template->param(inline_name => $name);
     $template->param(inline_motifs => $data);
     $template->param(inline_count => $count);
+    $first_motif_db = 0; #FALSE
   }
+
+  #create the parameter for the database selection
+  my $iter = open_entries_iterator($MOTIFS_DB_INDEX, 0); #load the first category
+  my @dbs_param = ();
+  while ($iter->load_next()) { #auto closes
+    my %row_data = (db_id => $iter->get_index(), 
+      db_name => ($iter->get_entry())[DB_NAME],
+      selected => $first_motif_db);
+    push(@dbs_param, \%row_data);
+    $first_motif_db = 0; #FALSE;
+  }
+  $template->param(dbs => \@dbs_param);
 
   if ($utils->has_errors()) {
     #finish off the errors

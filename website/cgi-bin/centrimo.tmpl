@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title>Spamo - Submission form</title>
+    <title>CentriMo - Submission form</title>
     <script src="../meme-suite-menu.js" type="text/javascript"></script>
     <link href="../site.css" rel="stylesheet" type="text/css" />
     <link rel="icon" type="image/png" href="../images/memesuite_icon.png">
@@ -70,7 +70,10 @@
               <!-- motifs -->
               <h2 class="meme">Input the motifs</h2>
               <div class="subcontent">
-                <select name="motif_db" id="secondary_db" onchange="on_ch_db()">
+                <select name="motif_db" id="motif_db" onchange="on_ch_db()">
+                  <!-- TMPL_IF NAME=db_inline -->
+                  <option value="inline" style="font-style:italic;" selected>Use Submitted Motifs</option>
+                  <!-- /TMPL_IF -->
                   <option value="upload" style="font-style:italic;">Upload Your Own Database</option>
                   <!-- TMPL_LOOP NAME=dbs -->
                   <option value="<!-- TMPL_VAR ESCAPE=HTML NAME=db_id -->" 

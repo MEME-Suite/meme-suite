@@ -1,12 +1,12 @@
 var vis_ids = [];
 
+function $(id) {
+  return document.getElementById(id);
+}
+
 function on_page_show() {
-  pasted_sequences_enable(document.getElementById('use_pasted').checked);
-  upload_secondaries_enable(document.getElementById('secondary_db').value == 'upload');
-  submitted_motif_enable(document.getElementById('use_inline').checked);
-  if (document.getElementById('inline_count').value > 0) {
-    document.getElementById('inline_span').style.display = 'block';
-  }
+  pasted_sequences_enable($('use_pasted').checked);
+  upload_secondaries_enable($('secondary_db').value == 'upload');
 }
 
 function on_form_submit() {
@@ -18,48 +18,38 @@ function on_form_reset() {
 }
 
 function on_ch_db() {
-  upload_secondaries_enable(document.getElementById('secondary_db').value == 'upload');
+  upload_secondaries_enable($('secondary_db').value == 'upload');
 }
 
 function upload_secondaries_enable(enable) {
-  document.getElementById('db_upload_div').style.display = (enable ? 'block' : 'none');
+  $('db_upload_div').style.display = (enable ? 'block' : 'none');
 }
 
 function pasted_sequences_enable(enable) {
-  document.getElementById('sequences').disabled = enable;
-  document.getElementById('pasted_sequences').style.display = (enable ? 'block' : 'none');
-}
-
-function submitted_motif_enable(enable) {
-  document.getElementById('primary_motif').disabled = enable;
+  $('sequences').disabled = enable;
+  $('pasted_sequences').style.display = (enable ? 'block' : 'none');
 }
 
 function check() {
-  if (!document.getElementById('use_pasted').checked) {
-    if (document.getElementById('sequences').value == '') {
+  if (!$('use_pasted').checked) {
+    if ($('sequences').value == '') {
       alert("Please input a file of FASTA formatted sequences.\n");
       return false;
     }
   } else {
-    if (document.getElementById('pasted_sequences').value == '') {
+    if ($('pasted_sequences').value == '') {
       alert("Please input FASTA formatted sequences.\n");
       return false;
     }
   }
-  if (!document.getElementById('use_inline').checked) {
-    if (document.getElementById('primary_motif').value == '') {
-      alert("Please input a primary motif file.\n");
-      return false;
-    }
-  }
-  if (document.getElementById('secondary_db').value == 'upload') {
-    if (document.getElementById('db_upload').value == '') {
+  if ($('secondary_db').value == 'upload') {
+    if ($('db_upload').value == '') {
       alert("Please input a secondary motif file.\n");
       return false;
     }
   }
-  var email = document.getElementById('email').value;
-  var email_confirm = document.getElementById('email_confirm').value;
+  var email = $('email').value;
+  var email_confirm = $('email_confirm').value;
   if (!email.indexOf("@")) {
     alert("Please input an email to send the job details to.\n");
     return false;
@@ -79,10 +69,10 @@ function check() {
 function show_toggle(id) {
   var vis = vis_ids[id];
   if (vis) {
-    document.getElementById(id).style.display = 'none';
+    $(id).style.display = 'none';
     delete vis_ids[id];
   } else {
-    document.getElementById(id).style.display = 'block';
+    $(id).style.display = 'block';
     vis_ids[id] = true;
   }
 }
@@ -93,6 +83,6 @@ function show_toggle(id) {
 // Generic show/hide function for making toggleable sections.
 //
 function show_hide(show_id, hide_id) {
-  if (hide_id != '') document.getElementById(hide_id).style.display = 'none';
-  if (show_id != '') document.getElementById(show_id).style.display = 'block';
+  if (hide_id != '') $(hide_id).style.display = 'none';
+  if (show_id != '') $(show_id).style.display = 'block';
 }
