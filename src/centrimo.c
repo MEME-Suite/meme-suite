@@ -194,7 +194,7 @@ static void process_command_line(
   options->seq_filename = NULL;
 
   options->score_thresh = 5;
-  options->fraction = 1;
+  options->fraction = -1; // indicates we aren't using the --frac switch
   options->max_plots = 5;
 
   options->pseudocount = 0.1;
@@ -443,6 +443,7 @@ static int centrimo_score_sequence(
     double score = 0.0;
     double *prior = NULL;
     int site_strand = 0;
+    int pos = j;
 
     // Track number of positions in sequence
     ++num_positions;
@@ -476,7 +477,7 @@ static int centrimo_score_sequence(
       if (score_max >= best_score) {
         best_score = score_max;
          best_scores[n_best_scores] = score_max;
-         best_starts[n_best_scores] = j;
+         best_starts[n_best_scores] = pos;
          best_strands[n_best_scores++] = site_strand;
       }
     }
@@ -484,9 +485,9 @@ static int centrimo_score_sequence(
 
   // Record the position of best site, averaging ties
   // and using position in RC of sequence if site on reverse strand.
-  if ((best_score >= options->score_thresh || options->fraction != 1) && best_scores != NULL) {
+  if ((best_score >= options->score_thresh || options->fraction != -1) && best_scores != NULL) {
     int *ties = NULL;
-     if (options->fraction != 1) record.score = best_score;
+     if (options->fraction != -1) record.score = best_score;
     mm_resize(ties, n_best_scores, int);
     int n_ties = 0;
     // get all the ties
@@ -496,7 +497,7 @@ static int centrimo_score_sequence(
     }
     // add 1/n_ties to each tied position's count, averaging rather than random choice 
     double count = 1.0/n_ties;
-      if (options->fraction != 1) {
+      if (options->fraction != -1) {
         mm_resize(record.j, n_ties, int);
      }
 
@@ -504,15 +505,15 @@ static int centrimo_score_sequence(
       int pick = ties[i];
       int pos = best_starts[pick];
       if (best_strands[pick] == 1) {		// reverse strand
-        pos = L - pos;				// position on RC of sequence
+        pos = L - pos - w;				// position on RC of sequence
       }
       output_stats->stats_data[pos].count += count;
-       if (options->fraction != 1) record.j[i] = pos;
+       if (options->fraction != -1) record.j[i] = pos;
      }
    myfree(ties);
-    if (options->fraction != 1) record.n_ties = n_ties;
+    if (options->fraction != -1) record.n_ties = n_ties;
   }
-   if (options->fraction != 1) output_stats->scores_record[seq] = record; // need null entry even if no hits
+   if (options->fraction != -1) output_stats->scores_record[seq] = record; // need null entry even if no hits
   myfree(best_scores);
   myfree(best_starts);
   myfree(best_strands);
@@ -522,7 +523,7 @@ static int centrimo_score_sequence(
   if (num_positions != L) 
     fprintf (stderr, "counted positions %d != %d seq length\n", num_positions, L);
 
-   if (options->fraction != 1)
+   if (options->fraction != -1)
      return 1;
    else
   
@@ -611,7 +612,7 @@ int main(int argc, char *argv[]) {
   }
 
   // --frac mode: we need to know the best score for each sequence 
-  if (options.fraction != 1) {
+  if (options.fraction != -1) {
      int i;
      output_stats.scores_record = NULL;
      mm_resize(output_stats.scores_record, seqN, CENTRIMO_SCORE_AT_SEQS_T);
@@ -684,7 +685,7 @@ int main(int argc, char *argv[]) {
 
      // --frac mode: zero out best score for each sequence
      // initialized so only do after first motif
-     if (options.fraction != 1 && motif_index) {
+     if (options.fraction != -1 && motif_index) {
     	int i;
     	for (i = 0; i < seqN; i++) {
     	  if (output_stats.scores_record[i].j)  // never true for 1st motif
@@ -769,7 +770,7 @@ int main(int argc, char *argv[]) {
 
       }  // All sequences parsed
       // in --frac mode cut out the worst (1-frac)*seqN scores
-       if (options.fraction != 1) {
+       if (options.fraction != -1) {
 		   for (i = 0; i < seqN; i++) {  //FIXME
 			 int j;
 		   }
