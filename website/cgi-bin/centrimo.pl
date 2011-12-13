@@ -42,7 +42,7 @@ my $VERSION = '@S_VERSION@';
 my $PROGRAM = 'CENTRIMO';
 my $HELP_EMAIL = '@contact@';
 my $BIN_DIR = '@MEME_DIR@/bin';
-my $SPAMO_SERVICE_URL = "@OPAL@/CENTRIMO_@S_VERSION@";
+my $CENTRIMO_SERVICE_URL = "@OPAL@/CENTRIMO_@S_VERSION@";
 
 &process_request();
 exit(0);
@@ -139,22 +139,10 @@ sub check_params {
   $d{SEQ_FILE} = ($pasted 
     ? 'sequences' 
     : get_safe_file_name($q->param('sequences'), 'sequences', 2));
-  # get the primary motif
-  my $motfh = $q->upload('primary_motif');
-  my $use_inline = $utils->param_bool($q, 'use_inline');
-  $d{PRI_DATA} =
-  $utils->upload_motif_file($motfh, $q->param('inline_motifs'), $use_inline);
-  $utils->check_meme_motifs($d{PRI_DATA}, NAME => 'primary motif', ALPHA => 'DNA');
-  # get the primary motif name
-  $d{PRI_FILE} = ($use_inline 
-    ? get_safe_name($q->param('inline_name'), 'primary_motif.meme', 2) 
-    : get_safe_file_name($q->param('primary_motif'), 'primary_motif.meme', 2));
-  # get the secondary motifs
-  ($d{DBSEC_NAME}, $d{DBSEC_DBS}, $d{UPSEC_ORIG_NAME}, $d{UPSEC_NAME}, 
-    $d{UPSEC_DATA}, $d{UPSEC_ALPHA}, $d{UPSEC_COUNT}, $d{UPSEC_COLS}) = 
+  # get the motifs
+  ($d{DBMOT_NAME}, $d{DBMOT_DBS}, $d{UPMOT_ORIG_NAME}, $d{UPMOT_NAME}, 
+    $d{UPMOT_DATA}, $d{UPMOT_ALPHA}, $d{UPMOT_COUNT}, $d{UPMOT_COLS}) = 
   $utils->param_motif_db($q);
-  # get the dump seqs option
-  $d{DUMP_SEQS} = $utils->param_bool($q, 'dumpseqs');
   # get the email address
   $d{EMAIL} = $utils->param_email($q);
   
@@ -168,10 +156,8 @@ sub make_arguments {
   $logger->trace("call make_arguments") if $logger;
   my ($data) = @_;
   my @args = ();
-  push(@args, '--margin', $data->{MARGIN}) if (defined($data->{MARGIN}));
-  push(@args, '--dumpseqs') if ($data->{DUMP_SEQS});
-  push(@args, '--uploaded', $data->{UPSEC_NAME}) if (defined($data->{UPSEC_NAME}));
-  push(@args, $data->{SEQ_FILE}, $data->{PRI_FILE}, $data->{DBSEC_DBS});
+  push(@args, '--upmotifs', $data->{UPMOT_NAME}) if (defined($data->{UPMOT_NAME}));
+  push(@args, $data->{SEQ_FILE}, $data->{DBMOT_DBS});
 
   $logger->info(join(' ', @args)) if $logger;
   return @args;
@@ -191,15 +177,13 @@ sub make_verification {
   $template->param(seq_max => $data->{SEQ_MAX});
   $template->param(seq_avg => $data->{SEQ_AVG});
   $template->param(seq_total => $data->{SEQ_TOTAL});
-  $template->param(pri_file => $data->{PRI_FILE});
-  if ($data->{UPSEC_NAME}) {
-    $template->param(sec_file => $data->{UPSEC_NAME});
-    $template->param(sec_count => $data->{UPSEC_COUNT});
-    $template->param(sec_columns => $data->{UPSEC_COLS});
+  if ($data->{UPMOT_NAME}) {
+    $template->param(mot_file => $data->{UPMOT_NAME});
+    $template->param(mot_count => $data->{UPMOT_COUNT});
+    $template->param(mot_columns => $data->{UPMOT_COLS});
   } else {
-    $template->param(sec_db => $data->{DBSEC_NAME});
+    $template->param(mot_db => $data->{DBMOT_NAME});
   }
-  $template->param(dumpseqs => $data->{DUMP_SEQS});
 
   return $template->output;
 }
@@ -213,7 +197,7 @@ sub submit_to_opal {
   my ($q, $utils, $data) = @_;
 
   # get a handle to the webservice
-  my $service = OpalServices->new(service_url => $SPAMO_SERVICE_URL);
+  my $service = OpalServices->new(service_url => $CENTRIMO_SERVICE_URL);
 
   # create OPAL requst
   my $req = JobInputType->new();
@@ -221,15 +205,13 @@ sub submit_to_opal {
 
   # create list of OPAL file objects
   my @infilelist = ();
-  # 1) Sequences file
+  # Sequences file
   push(@infilelist, InputFileType->new($data->{SEQ_FILE}, $data->{SEQ_DATA}));
-  # 2) primary motif file
-  push(@infilelist, InputFileType->new($data->{PRI_FILE}, $data->{PRI_DATA}));
-  # 2.5) Uploaded database
-  push(@infilelist, InputFileType->new($data->{UPSEC_NAME}, $data->{UPSEC_DATA})) if $data->{UPSEC_NAME};
-  # 3) Email address file (for logging purposes only)
+  # Uploaded database
+  push(@infilelist, InputFileType->new($data->{UPMOT_NAME}, $data->{UPMOT_DATA})) if $data->{UPMOT_NAME};
+  # Email address file (for logging purposes only)
   push(@infilelist, InputFileType->new("address_file", $data->{EMAIL}));
-  # 4) Submit time file (for logging purposes only)
+  # Submit time file (for logging purposes only)
   push(@infilelist, InputFileType->new("submit_time_file", loggable_date()));
   # Add file objects to request
   $req->setInputFile(@infilelist);

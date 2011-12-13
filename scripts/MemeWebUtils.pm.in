@@ -1736,8 +1736,10 @@ sub param_filter {
 # Extracts motif database parameters from a passed CGI object
 #
 # Accepts the following options
-# DB    the name of the parameter which contains the database index or 'upload'
+# DB    the name of the parameter which contains the database index or 'upload' or 'inline'
 # UP    the name of the parameter which contains the file when 'upload' is specified
+# IN    the name of the parameter which contains inline motifs when 'inline' is specified
+# FNAME the name of the parameter which contains the source file name of inline motifs
 # ALT   the alternate filename to use when the file parameter has an invalid name
 # NAME  the descriptive name of the motif database
 # ALPHA the required motif alphabet DNA or PROTEIN
@@ -1755,6 +1757,8 @@ sub param_motif_db {
 
   my $param_db = (defined($opts{DB}) ? $opts{DB} : 'motif_db');
   my $param_file = (defined($opts{UP}) ? $opts{UP} : 'motif_db_upload');
+  my $param_inline = (defined($opts{IN}) ? $opts{IN} : 'inline_motifs');
+  my $param_inline_name = (defined($opts{FNAME}) ? $opts{FNAME} : 'inline_name');
   my $alt = (defined($opts{ALT}) ? $opts{ALT} : 'motif_db.meme');
   my $name = (defined($opts{NAME}) ? $opts{NAME} : 'motif database');
   my $db_index = (defined($opts{DB_INDEX}) ? $opts{DB_INDEX} : $MOTIF_DB_INDEX);
@@ -1774,6 +1778,13 @@ sub param_motif_db {
       ($up_alphabet, $up_count, $up_cols) =
       $self->check_meme_motifs($up_data, NAME => $name, ALPHA => $opts{ALPHA});
     }
+  } elsif ($db eq 'inline') {
+    $up_data = $q->param($param_inline);
+    $up_origname = fileparse($q->param($param_inline_name));
+    $up_name = get_safe_name($up_origname, $alt, 0);
+    # check motifs
+    ($up_alphabet, $up_count, $up_cols) =
+    $self->check_meme_motifs($up_data, NAME => $name, ALPHA => $opts{ALPHA});
   } else {
     if ($db =~ m/^(\d+)$/) {
       my $index = int($1);

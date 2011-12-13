@@ -6,7 +6,7 @@ function $(id) {
 
 function on_page_show() {
   pasted_sequences_enable($('use_pasted').checked);
-  upload_secondaries_enable($('secondary_db').value == 'upload');
+  upload_secondaries_enable($('motif_db').value == 'upload');
 }
 
 function on_form_submit() {
@@ -18,7 +18,7 @@ function on_form_reset() {
 }
 
 function on_ch_db() {
-  upload_secondaries_enable($('secondary_db').value == 'upload');
+  upload_secondaries_enable($('motif_db').value == 'upload');
 }
 
 function upload_secondaries_enable(enable) {
@@ -42,7 +42,7 @@ function check() {
       return false;
     }
   }
-  if ($('secondary_db').value == 'upload') {
+  if ($('motif_db').value == 'upload') {
     if ($('db_upload').value == '') {
       alert("Please input a secondary motif file.\n");
       return false;
