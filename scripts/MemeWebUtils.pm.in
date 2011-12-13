@@ -1775,7 +1775,7 @@ sub param_motif_db {
       $up_origname = fileparse($q->param($param_file));
       $up_name = get_safe_name($up_origname, $alt, 0);
       # check motifs
-      ($up_alphabet, $up_count, $up_cols) =
+      (undef, $up_alphabet, $up_count, $up_cols) =
       $self->check_meme_motifs($up_data, NAME => $name, ALPHA => $opts{ALPHA});
     }
   } elsif ($db eq 'inline') {
@@ -1783,7 +1783,7 @@ sub param_motif_db {
     $up_origname = fileparse($q->param($param_inline_name));
     $up_name = get_safe_name($up_origname, $alt, 0);
     # check motifs
-    ($up_alphabet, $up_count, $up_cols) =
+    (undef, $up_alphabet, $up_count, $up_cols) =
     $self->check_meme_motifs($up_data, NAME => $name, ALPHA => $opts{ALPHA});
   } else {
     if ($db =~ m/^(\d+)$/) {
