@@ -581,7 +581,8 @@ static MOTIF_STATS_T* compute_stats(int max_window, int sequence_length,
     if (fract_cmp(max_sites, counts->sites[i]) < 0) max_sites = counts->sites[i];
   }
   // calculate the max probability
-  stats->max_prob = fract_mult(max_sites, fract(1, counts->total_sites));
+  stats->max_prob = (counts->total_sites == 0 ? ZERO : 
+      fract_mult(max_sites, fract(1, counts->total_sites)));
   // get the number of bins that the motif could possibly have landed in
   max_bins = sequence_length - get_motif_length(motif) + 1;
   // determine if this motif can have sites in a completely central bin
