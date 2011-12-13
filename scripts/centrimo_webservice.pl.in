@@ -116,7 +116,7 @@ if (defined($upmotif)) {
   $upmotif = fileparse($upmotif);
   if (not is_safe_name($upmotif)) {
     push(@arg_errors, "Value \"$upmotif\" invalid for option upmotif (does not fit allowed file name pattern)");
-  } elsif (not -e $upmotifs) {
+  } elsif (not -e $upmotif) {
     push(@arg_errors, "Value \"$upmotif\" invalid for option upmotif (file does not exist)");
   } else {
     push(@motifs, $upmotif);
@@ -167,7 +167,8 @@ foreach my $arg_error (@arg_errors) {
 
 # setup status page
 $file_list = [
-    {file => 'mcast.html', desc => 'MCAST HTML output'},
+    {file => 'centrimo.html', desc => 'CentriMo HTML output'},
+    {file => 'centrimo.txt', desc => 'CentriMo text output'},
     {file => $sequences, desc => 'Input Sequences'},
     {file => $upmotif, desc => 'Uploaded Motifs'}
 ];
