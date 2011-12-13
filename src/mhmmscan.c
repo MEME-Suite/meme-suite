@@ -208,15 +208,37 @@ void print_mhmmscan_xml_file(
   );
   for (i = 0; i < num_motifs; i++) {
     MOTIF_T *motif = motif_at(motifs, i);
-    char *bare_motif_id = get_motif_id(motif);
+    MOTIF_T *rc_motif = NULL;
+    char *motif_id = get_motif_id(motif);
+    char *rc_motif_id = NULL;
+    if (i < (num_motifs - 1)) {
+      rc_motif = motif_at(motifs, i + 1);
+      rc_motif_id = get_motif_id(rc_motif);
+    }
     char *best_possible_match = get_best_possible_match(motif);
-    fprintf(
-      out,
-      "<motif name=\"\%s\" width=\"%d\" best-possible-match=\"%s\"/>\n",
-      bare_motif_id,
-      get_motif_length(motif),
-      best_possible_match
-    );
+    if (rc_motif_id && strcmp(motif_id, rc_motif_id) == 0) {
+      ++i; // Pair of identiical motif ids indicate forward/reverse pair.
+      char *best_possible_rc_match = get_best_possible_match(rc_motif);
+      fprintf(
+        out,
+        "<motif name=\"\%s\" width=\"%d\" best-possible-match=\"%s\""
+        " best-possible-rc-match=\"%s\"/>\n",
+        motif_id,
+        get_motif_length(motif),
+        best_possible_match,
+        best_possible_rc_match
+      );
+      myfree(best_possible_rc_match);
+    }
+    else {
+      fprintf(
+        out,
+        "<motif name=\"\%s\" width=\"%d\" best-possible-match=\"%s\"/>\n",
+        motif_id,
+        get_motif_length(motif),
+        best_possible_match
+      );
+    }
     myfree(best_possible_match);
   }
   fprintf(

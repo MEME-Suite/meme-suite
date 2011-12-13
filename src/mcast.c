@@ -503,8 +503,6 @@ static void mcast_read_and_score(
       complete_match
     );
 
-    MULTI_PATTERN_MATCH_T *mp_match = NULL;
-
     // Find all matches in the matrix.
     while (
       find_next_match(
@@ -537,9 +535,6 @@ static void mcast_read_and_score(
         continue;
       }
       start_pos = get_end_match(partial_match) + 1;
-
-      // Store the score in the score set
-      double t_or_gc;	 // Length or GC-content of sequence.
 
       int length = get_match_seq_length(partial_match);
       double viterbi_score = get_score(partial_match) - options->dp_thresh;
@@ -620,18 +615,12 @@ static void mcast_read_and_score(
       /* Use p-value to determine if score should be skipped. 
        * The threshold is multiplied by 10 because p-values may be fairly
        * inaccurate at this point.  */
-      t_or_gc = (got_evd && evd_set.exponential) ? gc : length;
-      if ((options->p_thresh < 0) 
-          || (
-            got_evd 
-            && ( 
-            evd_set_pvalue(
-              viterbi_score,
-              t_or_gc,
-              1, 
-              evd_set
-            ) > 10.0 * options->p_thresh)
-          )
+
+      // Use length or GC-content of sequence.
+      double t_or_gc = (got_evd && evd_set.exponential) ? gc : length;
+      if (got_evd 
+            && (evd_set_pvalue(viterbi_score, t_or_gc, 1, evd_set) 
+            > 10.0 * options->p_thresh)
        ) {
         continue;
       }
@@ -640,35 +629,31 @@ static void mcast_read_and_score(
       long seq_offset =  get_seq_offset(sequence);
       MCAST_MATCH_T *mcast_match = allocate_mcast_match();
 
-      int start_match = -1; // -1 marks start match as not set
-      int end_match = 0;
       int i_match = 0;
-      for (i_match = get_start_match(partial_match);
-           i_match < get_end_match(partial_match); i_match++) {
+      int start_match = get_start_match(partial_match);
+      int end_match = get_end_match(partial_match);
+      for (i_match = start_match; i_match < end_match; i_match++) {
+
         int i_state = get_trace_item(i_match, partial_match);
         MHMM_STATE_T* this_state = &((log_hmm->states)[i_state]);
 
         // Are we at the start of a motif?
         if (this_state->type == START_MOTIF_STATE) {
           char *motif_id = get_state_motif_id(FALSE, this_state);
-				  int start = seq_offset + i_match + 1;
+				  int start = seq_offset + i_match;
 				  int stop = start + this_state->w_motif;
-          if (start_match < 0) {
-            start_match = start;
-          }
-          end_match = stop;
 				  char strand = get_strand(this_state);
           double s = get_matrix_cell(this_state->i_motif, i_match, motif_score_matrix);
 				  double pvalue = pow(2.0, -s) * options->motif_p_thresh;
           char* hit_seq = mm_malloc((this_state->w_motif + 1) * sizeof(char));
-          strncpy(hit_seq, raw_seq + i_match + 1, this_state->w_motif);
+          strncpy(hit_seq, raw_seq + i_match, this_state->w_motif);
           hit_seq[this_state->w_motif] = 0;
           MOTIF_HIT_T *motif_hit = allocate_motif_hit(
             motif_id, 
             hit_seq, 
             strand, 
-            start, 
-            stop, 
+            start + 2, 
+            stop + 2, 
             pvalue
           );
           myfree(hit_seq);
@@ -681,13 +666,13 @@ static void mcast_read_and_score(
       // from the full sequence.
       int match_length = end_match - start_match;
       char* match_seq = mm_malloc((match_length + 1) * sizeof(char));
-      strncpy(match_seq, raw_seq + start_match - seq_offset, match_length);
+      strncpy(match_seq, raw_seq + start_match - 1, match_length);
       match_seq[match_length] = 0;
       set_mcast_match_seq_name(seq_name, mcast_match);
       set_mcast_match_sequence(match_seq, mcast_match);
       set_mcast_match_score(viterbi_score, mcast_match);
-      set_mcast_match_start(start_match, mcast_match);
-      set_mcast_match_stop(end_match, mcast_match);
+      set_mcast_match_start(seq_offset + start_match + 1, mcast_match);
+      set_mcast_match_stop(seq_offset + end_match + 1, mcast_match);
       add_node_heap(mcast_match_heap, mcast_match);
       myfree(match_seq);
 
