@@ -8,8 +8,8 @@ var swatch_ind = [];
 set_initial_selected();
 
 function set_initial_selected() {
-  data.sort(sort_evalue);
   var motifs = data["motifs"];
+  motifs.sort(sort_evalue);
   for (var i = 0; i < 5; i++) {
     var motif = motifs[i];
     motif["colouri"] = i+1;
