@@ -605,9 +605,9 @@ static void mcast_read_and_score(
         }
         else {
           // Now we're sampling
+          score_index = score_set->num_scores_seen * my_drand();
           if (score_index < score_set->max_scores_saved) {
             sample_score = TRUE;
-            score_index = score_set->num_scores_seen * my_drand();
             ++score_set->n;
           }
         }
