@@ -160,7 +160,7 @@ int compare_mcast_matches(void *m1, void *m2) {
   MCAST_MATCH_T *match1 = m1;
   MCAST_MATCH_T *match2 = m2;
 
-  if (match1->score < match2->score) {
+  if (match1->score > match2->score) {
     return 1;
   }
   else if (match1->score == match2->score) {
@@ -553,7 +553,8 @@ void print_mcast_match_as_cisml(
 **********************************************************************/
 void print_mcast_matches_as_cisml(
   FILE* out,
-  HEAP *mcast_matches,
+  int num_matches,
+  MCAST_MATCH_T **mcast_matches,
   MHMMSCAN_OPTIONS_T *options
 ) {
 
@@ -609,14 +610,13 @@ void print_mcast_matches_as_cisml(
 
 
   fprintf(out, "</parameters>\n" );
-  MCAST_MATCH_T *mcast_match = pop_heap_root(mcast_matches);
-  while(mcast_match != NULL) {
-    double pvalue = get_mcast_match_pvalue(mcast_match);
-    if (pvalue <= options->p_thresh) {
-      print_mcast_match_as_cisml(out, mcast_match);
+  int i = 0;
+  for (i = 0; i < num_matches; ++i) {
+    double pvalue = get_mcast_match_pvalue(mcast_matches[i]);
+    double qvalue = get_mcast_match_qvalue(mcast_matches[i]);
+    if (pvalue <= options->p_thresh && qvalue <= options->q_thresh) {
+      print_mcast_match_as_cisml(out, mcast_matches[i]);
     }
-    free_mcast_match(mcast_match);
-    mcast_match = pop_heap_root(mcast_matches);
   }
 
   print_cisml_end(out);

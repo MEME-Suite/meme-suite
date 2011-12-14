@@ -177,8 +177,10 @@ static void process_command_line(
       options->allow_clobber = TRUE;
     } else if (strcmp(option_name, "output-pthresh") == 0) {
       options->p_thresh = atof(option_value);
+      options->q_thresh = 1.0;
     } else if (strcmp(option_name, "output-qthresh") == 0) {
       options->q_thresh = atof(option_value);
+      options->p_thresh = 1.0;
     } else if (strcmp(option_name, "synth") == 0) {
       options->use_synth = TRUE;
     } else if (strcmp(option_name, "transfac") == 0) {
@@ -548,6 +550,7 @@ static void mcast_read_and_score(
       //
       #define GC_WIN_SIZE 500	    // Size of GC window left and right of match.
       if (viterbi_score > LOG_SMALL) {		/* don't save tiny scores */
+
         // Save unscaled score and sequence length for calculating EVD. 
         // For this application we're going to use reservoir sampling
         // to store a uniform sample of scores, rather than saving all scores.
@@ -558,38 +561,45 @@ static void mcast_read_and_score(
         }
 
         int score_index = 0;
+        BOOLEAN_T sample_score = FALSE;
+        ++score_set->num_scores_seen;
+
         if (score_set->n < score_set->max_scores_saved) {
           // The first samples go directory into the reservoir
           // until it is filled.
+          sample_score = TRUE;
           score_index = score_set->n;
-          ++score_set->num_scores_seen;
           ++score_set->n;
         }
         else {
           // Now we're sampling
-          ++(score_set->num_scores_seen);
-          score_index = score_set->num_scores_seen * my_drand();
-          if (score_index >= score_set->max_scores_saved) {
-            continue;
+          if (score_index < score_set->max_scores_saved) {
+            sample_score = TRUE;
+            score_index = score_set->num_scores_seen * my_drand();
+            ++score_set->n;
           }
         }
 
-        score_set->scores[score_index].s = viterbi_score;	/* unscaled score */
-        score_set->scores[score_index].t = length;
-        score_set->scores[score_index].nhits = nhits;
-        score_set->scores[score_index].span = span;
-        if (length > score_set->max_t) {
-          score_set->max_t = length;
-        }
-        // FIXME:  Bill: do I need to worry about the sequence offset if
-        // the match doesn't contain the whole sequence?
-        if (log_hmm->alph == DNA_ALPH) {		// save GC content
-          // the GC count is (gc[match_end] - gc[match_start-1])
-          int start = MAX(0, get_start_match(partial_match)-GC_WIN_SIZE);
-          int end = MIN(get_seq_length(sequence)-1, get_end_match(partial_match)+GC_WIN_SIZE);
-          double n = end - start;
-          gc = (get_seq_gc(end, sequence) - get_seq_gc(start, sequence)) / n;
-          score_set->scores[score_index].gc = gc; 
+        if (sample_score) {
+
+          score_set->scores[score_index].s = viterbi_score;	/* unscaled score */
+          score_set->scores[score_index].t = length;
+          score_set->scores[score_index].nhits = nhits;
+          score_set->scores[score_index].span = span;
+          if (length > score_set->max_t) {
+            score_set->max_t = length;
+          }
+
+          // FIXME:  Bill: do I need to worry about the sequence offset if
+          // the match doesn't contain the whole sequence?
+          if (log_hmm->alph == DNA_ALPH) {		// save GC content
+            // the GC count is (gc[match_end] - gc[match_start-1])
+            int start = MAX(0, get_start_match(partial_match)-GC_WIN_SIZE);
+            int end = MIN(get_seq_length(sequence)-1, get_end_match(partial_match)+GC_WIN_SIZE);
+            double n = end - start;
+            gc = (get_seq_gc(end, sequence) - get_seq_gc(start, sequence)) / n;
+            score_set->scores[score_index].gc = gc; 
+          }
         }
       }
       else {
@@ -760,7 +770,8 @@ static void mcast_read_and_score(
  **************************************************************************/
 static void calculate_statistics(
   MHMMSCAN_OPTIONS_T *options,
-  HEAP *mcast_match_heap,
+  int num_matches,
+  MCAST_MATCH_T *mcast_matches,
   SCORE_SET *score_set
 ) {
 
@@ -799,7 +810,7 @@ static void calculate_statistics(
     }
 
     // calc_evalues(&evd_set, N, q, t);
-    calc_pq_values(mcast_match_heap, &evd_set, N, q, t);
+    calc_pq_values(num_matches, mcast_matches, &evd_set, score_set, N, q, t);
   }
 
   myfree(evd_set.evds);
@@ -813,7 +824,8 @@ static void calculate_statistics(
 ******************************************************************************/
 static void write_mcast_results(
   MHMMSCAN_OPTIONS_T *options, 
-  HEAP *mcast_matches,
+  int num_matches,
+  MCAST_MATCH_T **mcast_matches,
   SCORE_SET *score_set, 
   MHMM_T *hmm, 
   int num_motifs, 
@@ -867,7 +879,7 @@ static void write_mcast_results(
   */
 
   // Print the CisML XML
-  print_mcast_matches_as_cisml(cisml_file, mcast_matches, options);
+  print_mcast_matches_as_cisml(cisml_file, num_matches, mcast_matches, options);
   fclose(cisml_file);
 
   // Copy XML to HTML and CSS stylesheets to output directory
@@ -1048,13 +1060,26 @@ static void mcast(
 
   free_seq(seq);
 
-  calculate_statistics(&scan_options, mcast_match_heap, score_set);
+  // Convert heap into an array of mcast matches, 
+  // sorted by score in ascending order
+  int num_matches = get_num_nodes(mcast_match_heap);
+  MCAST_MATCH_T **mcast_matches = mm_malloc(num_matches * sizeof(MCAST_MATCH_T *));
+  int i = 0;
+  for (i = num_matches - 1; i >= 0; --i) {
+    // The match heap is sorted in ascending order by score
+    // Fill array in reverse order to chnage to ascending order.
+    mcast_matches[i] = pop_heap_root(mcast_match_heap);
+  }
+  destroy_heap(mcast_match_heap);
+
+  calculate_statistics(&scan_options, num_matches, mcast_matches, score_set);
 
   end_time = myclock();
 
   write_mcast_results(
     &scan_options, 
-    mcast_match_heap, 
+    num_matches,
+    mcast_matches, 
     score_set, 
     hmm, 
     num_motifs, 
@@ -1064,7 +1089,10 @@ static void mcast(
 
   // Tie up loose ends.
   
-  destroy_heap(mcast_match_heap);
+  for (i = 0; i < num_matches; ++i) {
+    free_mcast_match(mcast_matches[i]);
+  }
+  myfree(mcast_matches);
   myfree(score_set->scores);
   myfree(score_set);
   free_mhmm(log_hmm);

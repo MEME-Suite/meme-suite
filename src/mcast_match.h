@@ -65,7 +65,8 @@ void print_mcast_match(FILE *output, void *m);
 **********************************************************************/
 void print_mcast_matches_as_cisml(
   FILE* out,
-  HEAP *mcast_matches,
+  int num_matches,
+  MCAST_MATCH_T **mcast_matches,
   MHMMSCAN_OPTIONS_T *options
 );
 
