@@ -808,7 +808,7 @@ static void mcast_read_and_score(
 static void calculate_statistics(
   MHMMSCAN_OPTIONS_T *options,
   int num_matches,
-  MCAST_MATCH_T *mcast_matches,
+  MCAST_MATCH_T **mcast_matches,
   SCORE_SET *score_set
 ) {
 
