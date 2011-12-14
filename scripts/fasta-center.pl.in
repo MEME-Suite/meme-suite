@@ -56,13 +56,13 @@ USAGE: $PGM @args [options]
         -flank <flank>    output flanking sequences to file <flank>
 
     Reads DNA sequences in FASTA format.  For each sequence, it
-    outputs the length-$centre_size portion of the sequence
+    outputs the length-<len> portion of the sequence
     centred on the original sequence. If any sequence is less
-    than $centre_size long, it is output in its entirety.
+    than <len> long, it is output in its entirety.
     Flanking sequences, if output, each have a FASTA name starting
     with the name of the original sequence, with "-L" appended for
     the left flanking sequence and "-R" for the right flanking
-    sequence.
+    sequence.  Sequences consisting of nothing but "N"s are not output.
 
     Reads from standard input.
     Writes to standard output.
