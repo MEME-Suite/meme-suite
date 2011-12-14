@@ -403,6 +403,38 @@ static void build_hmm_from_motifs(
 }
 
 /**************************************************************************
+ * purge_mcast_match_heap
+ *
+ * This function purges half of the items in the heap in
+ * order of increasing score. It may purge more than half
+ * of the items in order to make sure that all reamining items
+ * have scores greater than the highest score removed.
+ **************************************************************************/
+static void purge_match_heap(HEAP *match_heap) {
+
+  const double PERCENT_DISCARD = 0.5;
+
+  // Delete PERCENT_ELEMENT_DISCARD with highest pvalue
+  int num_matches_to_delete = PERCENT_DISCARD * get_num_nodes(match_heap);
+  if (verbosity > NORMAL_VERBOSE) {
+	  fprintf(
+      stderr,
+      "Out of storage for matches. Deleting at least %d matches.\n",
+      num_matches_to_delete
+    );
+  }
+  // Delete the lowest scoring half of the elements
+  double max_score_discarded = 0.0;
+  MCAST_MATCH_T *victim = NULL;
+  int deletion_count = 0;
+  for (deletion_count = 0; deletion_count  < num_matches_to_delete; ++deletion_count) {
+    victim = pop_heap_root(match_heap);
+    max_score_discarded = get_mcast_match_score(victim);
+    free_mcast_match(victim);
+  }
+}
+
+/**************************************************************************
  * mcast_read_and_score
  *
  * This function provides the outer wrapper for the dynamic programming 
@@ -683,7 +715,12 @@ static void mcast_read_and_score(
       set_mcast_match_score(viterbi_score, mcast_match);
       set_mcast_match_start(seq_offset + start_match + 1, mcast_match);
       set_mcast_match_stop(seq_offset + end_match + 1, mcast_match);
+      int num_nodes = get_num_nodes(mcast_match_heap);
+      int max_nodes = get_max_size(mcast_match_heap);
       add_node_heap(mcast_match_heap, mcast_match);
+      if (num_nodes == max_nodes) {
+        purge_match_heap(mcast_match_heap);
+      }
       myfree(match_seq);
 
       num_matches++;
