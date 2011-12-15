@@ -8,6 +8,7 @@
  * DESCRIPTION: Writes Javascript Object Notation.
  */
 #include <assert.h>
+#include <stdarg.h>
 
 #include "json-writer.h"
 #include "linked-list.h"
@@ -19,7 +20,8 @@ enum json_state {
   JSON_EMPTY_OBJECT,
   JSON_OBJECT,
   JSON_EMPTY_ARRAY,
-  JSON_ARRAY,
+  JSON_SL_ARRAY, // single line array
+  JSON_ML_ARRAY, // multiple line array
   JSON_PROPERTY,
   JSON_DONE
 };
@@ -35,6 +37,7 @@ struct json_writer {
   JSON_EN state;
   LINKLST_T *stack;
   STR_T *value_buf;
+  STR_T *line_buf;
 };
 
 /*
@@ -60,6 +63,20 @@ static JSON_EN pop_state(LINKLST_T* stack) {
 }
 
 /*
+ * checks that the passed state is one of the allowed states.
+ */
+static inline void enforce_state(JSON_EN state, int num, ...) {
+  int i;
+  va_list argp;
+  va_start(argp, num);
+  for (i = 0; i < num; i++) {
+    if (state == va_arg(argp, JSON_EN)) return;
+  }
+  va_end(argp);
+  die("Illegal state.");
+}
+
+/*
  * unwind the stack and close any brackets
  * that need closing
  */
@@ -71,7 +88,8 @@ static void unwind_stack(JSONWR_T *jsonwr) {
       jsonwr_end_object_value(jsonwr);
       break;
     case JSON_EMPTY_ARRAY:
-    case JSON_ARRAY:
+    case JSON_SL_ARRAY:
+    case JSON_ML_ARRAY:
       jsonwr_end_array_value(jsonwr);
       break;
     case JSON_PROPERTY:
@@ -133,36 +151,84 @@ static void write_nl_indent(JSONWR_T* jsonwr) {
 }
 
 /*
+ * Start either an array or object which is surrounded by brackets
+ */
+static void write_start(JSONWR_T* jsonwr, JSON_EN new_state) {
+  enforce_state(jsonwr->state, 4, JSON_PROPERTY, JSON_EMPTY_ARRAY, 
+      JSON_SL_ARRAY, JSON_ML_ARRAY);
+  if (jsonwr->state != JSON_PROPERTY) {// an array
+    if (jsonwr->state != JSON_ML_ARRAY) {
+      fputc('[', jsonwr->file);
+      jsonwr->column += 1;
+      write_nl_indent(jsonwr);
+    }
+    if (jsonwr->state == JSON_SL_ARRAY) {
+      fputs(str_internal(jsonwr->line_buf), jsonwr->file);
+      jsonwr->column += str_len(jsonwr->line_buf);
+    }
+    if (jsonwr->state != JSON_EMPTY_ARRAY) {
+      fputs(", ", jsonwr->file);
+      jsonwr->column += 2;
+    }
+    push_state(jsonwr->stack, JSON_ML_ARRAY);
+    if ((jsonwr->column + 1) >= jsonwr->line_cols) write_nl_indent(jsonwr);
+  }
+  jsonwr->state = new_state;
+  jsonwr->column += 1;
+  jsonwr->indent += jsonwr->tab_cols;
+}
+
+/*
  * Separates multiple values in an array and ensures that the
  * line length is within the preferred value when possible.
  */
 static void write_value(JSONWR_T* jsonwr) {
-  int val_len = str_len(jsonwr->value_buf);
-  switch (jsonwr->state) {
-    case JSON_PROPERTY:
-      break;
-    case JSON_EMPTY_ARRAY:
-      write_nl_indent(jsonwr);
-      break;
-    case JSON_ARRAY:
-      fputc(',', jsonwr->file);
+  int line_len, val_len;
+  enforce_state(jsonwr->state, 4, JSON_PROPERTY, JSON_EMPTY_ARRAY, 
+      JSON_SL_ARRAY, JSON_ML_ARRAY);
+  val_len = str_len(jsonwr->value_buf);
+  if (jsonwr->state == JSON_EMPTY_ARRAY) {
+    if ((jsonwr->indent + 1 + val_len + 2) < jsonwr->line_cols) {
+      str_clear(jsonwr->line_buf);
+      str_append(jsonwr->line_buf, str_internal(jsonwr->value_buf), val_len);
+      jsonwr->state = JSON_SL_ARRAY;
+      return; // don't write anything yet
+    } else {
+      fputc('[', jsonwr->file);
       jsonwr->column += 1;
-      if ((jsonwr->column + val_len + 2) > jsonwr->line_cols) {
-        write_nl_indent(jsonwr);
-      } else {
-        fputc(' ', jsonwr->file);
-        jsonwr->column += 1;
-      }
-      break;
-    default:
-      die("Invalid state to write value!");
+      write_nl_indent(jsonwr);
+    }
+  } else if (jsonwr->state == JSON_SL_ARRAY) {
+    line_len = str_len(jsonwr->line_buf);
+    if ((jsonwr->indent + 1 + line_len + 2 + val_len + 2) < jsonwr->line_cols) {
+      str_append(jsonwr->line_buf, ", ", 2);
+      str_append(jsonwr->line_buf, str_internal(jsonwr->value_buf), val_len);
+      return; // don't write anything yet
+    } else {
+      fputc('[', jsonwr->file);
+      jsonwr->column += 1;
+      write_nl_indent(jsonwr);
+      fputs(str_internal(jsonwr->line_buf), jsonwr->file);
+      jsonwr->column += line_len;
+      jsonwr->state = JSON_ML_ARRAY;
+    }
+  }
+  if (jsonwr->state == JSON_ML_ARRAY) {
+    fputc(',', jsonwr->file);
+    jsonwr->column += 1;
+    if ((jsonwr->column + 1 + val_len + 2) < jsonwr->line_cols) {
+      fputc(' ', jsonwr->file);
+      jsonwr->column += 1;
+    } else {
+      write_nl_indent(jsonwr);
+    }
   }
   fputs(str_internal(jsonwr->value_buf), jsonwr->file);
-  jsonwr->column += val_len;
+  jsonwr->column += str_len(jsonwr->value_buf);
   if (jsonwr->state == JSON_PROPERTY) {
     jsonwr->state = pop_state(jsonwr->stack);
   } else { // ARRAY
-    jsonwr->state = JSON_ARRAY;
+    jsonwr->state = JSON_ML_ARRAY;
   }
 }
 
@@ -183,6 +249,7 @@ JSONWR_T* jsonwr_open(FILE *dest, int min_cols, int tab_cols, int line_cols) {
   jsonwr->indent = min_cols + tab_cols;
   jsonwr->column = 0;
   jsonwr->value_buf = str_create(10);
+  jsonwr->line_buf = str_create(line_cols);
   jsonwr->state = JSON_EMPTY_OBJECT;
   jsonwr->stack = linklst_create();
   push_state(jsonwr->stack, JSON_DONE);
@@ -198,6 +265,7 @@ void jsonwr_close(JSONWR_T* jsonwr) {
   unwind_stack(jsonwr);
   linklst_destroy_all(jsonwr->stack, free);
   str_destroy(jsonwr->value_buf, FALSE);
+  str_destroy(jsonwr->line_buf, FALSE);
   memset(jsonwr, 0, sizeof(JSONWR_T));
   free(jsonwr);
 }
@@ -207,9 +275,7 @@ void jsonwr_close(JSONWR_T* jsonwr) {
  * Write a property. The next call must be a value.
  */
 void jsonwr_property(JSONWR_T* jsonwr, char* property) {
-  if (jsonwr->state != JSON_EMPTY_OBJECT && jsonwr->state != JSON_OBJECT) {
-    die("Illegal state transition\n");
-  }
+  enforce_state(jsonwr->state, 2, JSON_EMPTY_OBJECT, JSON_OBJECT);
   if (jsonwr->state != JSON_EMPTY_OBJECT) fputs(",", jsonwr->file);
   write_nl_indent(jsonwr);
   convert_string(jsonwr->value_buf, property);
@@ -223,21 +289,16 @@ void jsonwr_property(JSONWR_T* jsonwr, char* property) {
  * jsonwr_start_object_value
  */
 void jsonwr_start_object_value(JSONWR_T* jsonwr) {
-  str_clear(jsonwr->value_buf);
-  str_append(jsonwr->value_buf, "{", 1);
-  write_value(jsonwr);
-  push_state(jsonwr->stack, jsonwr->state);
-  jsonwr->state = JSON_EMPTY_OBJECT;
-  jsonwr->indent += jsonwr->tab_cols;
+  write_start(jsonwr, JSON_EMPTY_OBJECT);
+  fputc('{', jsonwr->file);
+  jsonwr->column += 1;
 }
 
 /*
  * jsonwr_end_object_value
  */
 void jsonwr_end_object_value(JSONWR_T* jsonwr) {
-  if (jsonwr->state != JSON_EMPTY_OBJECT && jsonwr->state != JSON_OBJECT) {
-    die("Illegal state transition\n");
-  }
+  enforce_state(jsonwr->state, 2, JSON_EMPTY_OBJECT, JSON_OBJECT);
   jsonwr->indent -= jsonwr->tab_cols;
   if (jsonwr->state != JSON_EMPTY_OBJECT) write_nl_indent(jsonwr);
   fputc('}', jsonwr->file);
@@ -249,23 +310,30 @@ void jsonwr_end_object_value(JSONWR_T* jsonwr) {
  * jsonwr_start_array_value
  */
 void jsonwr_start_array_value(JSONWR_T* jsonwr) {
-  str_clear(jsonwr->value_buf);
-  str_append(jsonwr->value_buf, "[", 1);
-  write_value(jsonwr);
-  push_state(jsonwr->stack, jsonwr->state);
-  jsonwr->state = JSON_EMPTY_ARRAY;
-  jsonwr->indent += jsonwr->tab_cols;
+  write_start(jsonwr, JSON_EMPTY_ARRAY);
+  // note we don't write the [ yet
 }
 
 /*
  * jsonwr_end_array_value
  */
 void jsonwr_end_array_value(JSONWR_T* jsonwr) {
-  if (jsonwr->state != JSON_EMPTY_ARRAY && jsonwr->state != JSON_ARRAY) {
-    die("Illegal state transition\n");
-  }
+  int line_len;
+  enforce_state(jsonwr->state, 3, JSON_EMPTY_ARRAY, JSON_SL_ARRAY, JSON_ML_ARRAY);
   jsonwr->indent -= jsonwr->tab_cols;
-  if (jsonwr->state != JSON_EMPTY_ARRAY) write_nl_indent(jsonwr);
+  if (jsonwr->state == JSON_ML_ARRAY) {
+    write_nl_indent(jsonwr);
+  } else {
+    line_len = (jsonwr->state == JSON_SL_ARRAY ? str_len(jsonwr->line_buf) : 0);
+    if ((jsonwr->column + 1 + line_len + 2) >= jsonwr->line_cols)
+      write_nl_indent(jsonwr);
+    fputc('[', jsonwr->file);
+    jsonwr->column += 1;
+  }
+  if (jsonwr->state == JSON_SL_ARRAY) {
+    fputs(str_internal(jsonwr->line_buf), jsonwr->file);
+    jsonwr->column += str_len(jsonwr->line_buf);
+  }
   fputc(']', jsonwr->file);
   jsonwr->column += 1;
   jsonwr->state = pop_state(jsonwr->stack);

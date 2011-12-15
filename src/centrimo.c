@@ -63,6 +63,7 @@ const char* CENTRIMO_USAGE =
   "                               default: %g\n"
   "     --maxwin <window>        maximum width of the central window to\n"
   "                               consider; default: use the sequence length\n"
+  "     --norc                   do not scan with the reverse complement motif\n"
   "     --verbosity [1|2|3|4]    verbosity of output: 1 (quiet) - 4 (dump);\n"
   "                               default: %d\n"
   "\n";
@@ -662,15 +663,30 @@ static void output_site_counts(FILE* fh, int sequence_length,
 static void output_motif_json(JSONWR_T* json, MOTIF_STATS_T* stats, 
     SITE_COUNTS_T* counts) {
   //vars
-  int i, mlen, end;
+  MOTIF_T *motif;
+  MATRIX_T *freqs;
+  int i, j, mlen, asize, end;
+  motif = stats->motif;
+  freqs = get_motif_freqs(motif);
+  asize = alph_size(get_motif_alph(motif), ALPH_SIZE);
   jsonwr_start_object_value(json);
   jsonwr_lng_prop(json, "db", stats->db->id);
-  jsonwr_str_prop(json, "id", get_motif_id(stats->motif));
-  if (*(get_motif_id2(stats->motif))) {
-    jsonwr_str_prop(json, "alt", get_motif_id2(stats->motif));
+  jsonwr_str_prop(json, "id", get_motif_id(motif));
+  if (*(get_motif_id2(motif))) {
+    jsonwr_str_prop(json, "alt", get_motif_id2(motif));
   }
-  mlen = get_motif_length(stats->motif);
+  mlen = get_motif_length(motif);
   jsonwr_lng_prop(json, "len", mlen);
+  jsonwr_property(json, "pwm");
+  jsonwr_start_array_value(json);
+  for (i = 0; i < mlen; i++) {
+    jsonwr_start_array_value(json);
+    for (j = 0; j < asize; j++) {
+      jsonwr_dbl_value(json, get_matrix_cell(i, j, freqs));
+    }
+    jsonwr_end_array_value(json);
+  }
+  jsonwr_end_array_value(json);
   jsonwr_lng_prop(json, "bin_width", stats->central_window);
   jsonwr_dbl_prop(json, "bin_sites", fract_value(stats->central_sites));
   jsonwr_lng_prop(json, "total_sites", counts->total_sites);
