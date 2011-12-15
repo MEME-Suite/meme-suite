@@ -111,10 +111,9 @@ sub conditional_motif_output {
       my $url = $url_pattern;
       $url =~ s/MOTIF_NAME/$id/g;
       my $name = $id;
-      my $alt = '';
       $name =~ s/^([^_]+)_.*$/$1/ if $truncate_names;
+      my $alt = $name;
       if ($use_numbers) {
-        $alt = $name;
         $name = $num_motifs + 1;
       }
       my $matrix = $rows{A} . "\n" . $rows{C} . "\n" . $rows{G} . "\n" . $rows{T};
