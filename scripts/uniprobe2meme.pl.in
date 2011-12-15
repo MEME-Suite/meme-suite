@@ -74,6 +74,7 @@ my %bg = &read_background_file(1, $bg_file); #DNA background file
 
 # Get a dictionary of UniPROBE IDs indexed by motif name.
 my %name_id_dict = get_name_id_dict($sg_file_name);
+my %id_count = ();
 
 # Read the input file.
 my $num_skipped = 0;
@@ -123,6 +124,13 @@ sub conditional_motif_output {
       } else {
         $uniprobe = $id;
         $uniprobe =~ s/^UP//;
+        # make the ID unique
+        my $ic = $id_count{$id}; 
+        if (! $ic) {
+          $ic = $id_count{$id} = 1;
+        }
+        $id_count{$id}++;
+        $id = $id . "_$ic";
       }
       my $url = $url_pattern;
       $url =~ s/MOTIF_NAME/$uniprobe/g;
