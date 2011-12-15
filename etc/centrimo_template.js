@@ -164,7 +164,7 @@ function try_tabulate() {
     var motif = filtered[i];
     var row = tbody.insertRow(tbody.rows.length);
     add_swatch_cell(row, motif);
-    add_text_cell(row, motif['id']);
+    add_cell(row, create_link(motif['id'], motif['url']));
     add_text_cell(row, motif['alt']);
     add_text_cell(row, log2str(motif['log_pvalue'] + Math.log(data['tested']), 1));
     add_text_cell(row, motif['bin_width'], 'bin_width');
@@ -173,10 +173,32 @@ function try_tabulate() {
   }
 }
 
-function add_text_cell(row, text, cls) {
+function create_link(text, url) {
+  var textNode = null;
+  var link = null;
+  if (text) textNode = document.createTextNode(text);
+  if (url) {
+    if (url.indexOf("//") == -1) {
+      url = "http://" + url;
+    }
+    link = document.createElement('a');
+    link.href = url;
+    if (textNode) link.appendChild(textNode);
+    return link;
+  } 
+  return textNode;
+}
+
+function add_cell(row, node, cls) {
   var cell = row.insertCell(row.cells.length);
-  if (text) cell.appendChild(document.createTextNode(text));
+  if (node) cell.appendChild(node);
   if (cls) cell.className = cls;
+}
+
+function add_text_cell(row, text, cls) {
+  var node = null;
+  if (text) node = document.createTextNode(text);
+  add_cell(row, node, cls);
 }
 
 function log2str(log_val, precision) {
