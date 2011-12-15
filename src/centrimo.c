@@ -932,6 +932,7 @@ int main(int argc, char *argv[]) {
   }
   if (json) {
     // output some top level variables
+    jsonwr_str_array_prop(json, "cmd", argv, argc);
     jsonwr_lng_prop(json, "seqlen", seqlen);
     jsonwr_lng_prop(json, "tested", motifN);
     // start the motif array
