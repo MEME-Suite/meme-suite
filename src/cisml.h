@@ -1156,7 +1156,7 @@ void sort_matched_elements(
 **********************************************************************/
 void print_cisml_start(
   FILE* out, 
-  CISML_T *cisml, 
+  char *program_name, 
   BOOLEAN_T print_header,
   const char *stylesheet, 
   BOOLEAN_T print_namespace

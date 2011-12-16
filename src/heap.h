@@ -26,7 +26,7 @@ struct heap {
   void *(*copy)(void *p);               // function to deep copy an object
   void (*destroy)(void *p);             // function to destroy an object 
   char *(*get_key)(void *p);            // function to get object key
-  void *(*print)(FILE *f, void *p);     // function to print nodes
+  void (*print)(FILE *f, void *p);     // function to print nodes
   HASH_TABLE ht;                        // hash table for object keys
 };
 
@@ -36,7 +36,7 @@ HEAP *create_heap(
   void *(*copy)(void *p),               // function to deep copy an object
   void (*destroy)(void *p),             // function to destroy an object
   char *(*get_key)(void *p),            // function to get an object string key 
-  void *(*print)(FILE *f, void *p)      // function to print nodes
+  void (*print)(FILE *f, void *p)      // function to print nodes
 );
 
 void *add_node_heap(

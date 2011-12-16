@@ -10,6 +10,7 @@
 
 #define DEFINE_GLOBALS
 
+#include <assert.h>
 #include <errno.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -18,21 +19,23 @@
 #include "array.h"
 #include "array-list.h"
 #include "build-hmm.h"
-#include "cisml.h"
 #include "dir.h"
 #include "dp.h"
 #include "fasta-io.h"
 #include "fcodon.h"
 #include "fitevd.h"
 #include "hash_alph.h"
+#include "heap.h"
 #include "io.h"
 #include "log-hmm.h"
+#include "mcast_match.h"
 #include "mhmm.h"
 #include "mhmms.h"
 #include "mhmm-state.h"
 #include "mhmmscan.h"
 #include "motif.h"
 #include "motif-in.h"
+#include "object-list.h"
 #include "red-black-tree.h"
 #include "simple-getopt.h"
 #include "transfac.h"
@@ -46,7 +49,6 @@ typedef struct mcast_options {
 
   BOOLEAN_T allow_clobber;
   BOOLEAN_T use_synth;
-  BOOLEAN_T text_only;
 
   char *bg_filename;
   char *motif_filename;
@@ -56,8 +58,8 @@ typedef struct mcast_options {
   char *eg_cost;
 
   int max_gap;
+  int max_stored_scores;
 
-  double e_thresh;
   double motif_p_thresh;
   double p_thresh;
   double q_thresh;
@@ -80,35 +82,33 @@ static void process_command_line(
 
   // Set default values for command line arguments
   options->allow_clobber = TRUE;
-  options->text_only = FALSE;
   options->motif_format = MEME_FORMAT;
   options->bg_filename = NULL;
   options->motif_filename = NULL;
   options->output_dirname = "mcast_out";
   options->seq_filename = NULL;
   options->max_gap = 50;
+  options->max_stored_scores = 100000;
   options->pseudo_weight = "4.0";
-  options->e_thresh = 10.0;
-  options->p_thresh = 1.0;
+  options->p_thresh = 1e-4;
   options->q_thresh = 1.0;
   options->motif_p_thresh = 0.0005;
   options->use_synth = FALSE;
 
   // Define command line options.
-  int option_count = 13;
+  int option_count = 12;
   int option_index = 0;
   cmdoption const cmdoptions[] = {
 		{"bgfile", REQUIRED_VALUE},
 		{"bgweight", REQUIRED_VALUE},
-		{"e-thresh", REQUIRED_VALUE},
 		{"max-gap", REQUIRED_VALUE},
+    {"max-stored-scores", REQUIRED_VALUE},
 		{"motif-p-thresh", REQUIRED_VALUE},
 		{"o", REQUIRED_VALUE},
 		{"oc", REQUIRED_VALUE},
-		{"p-thresh", REQUIRED_VALUE},
-		{"q-thresh", REQUIRED_VALUE},
+		{"output-pthresh", REQUIRED_VALUE},
+		{"output-qthresh", REQUIRED_VALUE},
 		{"synth", NO_VALUE},
-		{"text", NO_VALUE},
 		{"transfac", NO_VALUE},
 		{"verbosity", REQUIRED_VALUE}
   };
@@ -118,28 +118,27 @@ static void process_command_line(
   const char *usage = 
     "USAGE: mcast [options] <query> <database>\n"
      "\n"
-     "  [--bgfile <file>]            File containing n-order Markov background model\n"
-     "  [--bgweight <b>]             Add b * background frequency to each count in query\n" 
-     "                               (default: 4.0 )\n"
-     "  [--e-thresh <value>]         Print only results with E-values less than <value>\n"
-     "                               (default = 10)\n"
-     "  [--max-gap <value>]          Maximum allowed distance between adjacent hits\n"
-     "                               (default = 50)\n"
-     "  [--motif-p-thresh <value>]   p-value threshold for motif hits\n"
-     "                               (default = 0.0005).\n"
-     "  [--o <output dir>]           Name of output directory. Existing files will not be\n"
-     "                               overwritten (default=mcast_out)\n"
-     "  [--oc <output dir>]          Name of output directory. Existing files will be\n"
-     "                               overwritten.\n"
-     "  [--p-thresh <value>]         Print only results with p-values less than <value>\n"
-     "                               (default = 0.001).\n"
-     "  [--q-thresh <value>]         Print only results with q-values less than <value>\n"
-     "                               (default = 0.001).\n"
-     "  [--synth]                    Use synthetic scores for distribution\n"
-     "  [--text]                     Output plain text rather than HTML.\n"
-     "  [--transfac]                 Query is in TRANSFAC format (default: MEME format)\n"
-     "  [--verbosity <value>]        Verbosity of error messagess, with <value> in the range 0-5.\n"
-     "                               (default = 3).\n";
+     "  [--bgfile <file>]             File containing n-order Markov background model\n"
+     "  [--bgweight <b>]              Add b * background frequency to each count in query\n" 
+     "                                (default: 4.0 )\n"
+     "  [--max-gap <value>]           Maximum allowed distance between adjacent hits\n"
+     "                                (default = 50)\n"
+     "  [--max-stored-scores <value>] Maximum number of matches that will be stored in memory\n"
+     "                                (default=100000)\n"
+     "  [--motif-p-thresh <value>]    p-value threshold for motif hits\n"
+     "                                (default = 0.0005).\n"
+     "  [--o <output dir>]            Name of output directory. Existing files will not be\n"
+     "                                overwritten (default=mcast_out)\n"
+     "  [--oc <output dir>]           Name of output directory. Existing files will be\n"
+     "                                overwritten.\n"
+     "  [--output-pthresh <value>]          Print only results with p-values less than <value>\n"
+     "                                (default = 0.001).\n"
+     "  [--output-qthresh <value>]          Print only results with q-values less than <value>\n"
+     "                                (default = 0.001).\n"
+     "  [--synth]                     Use synthetic scores for distribution\n"
+     "  [--transfac]                  Query is in TRANSFAC format (default: MEME format)\n"
+     "  [--verbosity <value>]         Verbosity of error messagess, with <value> in the range 0-5.\n"
+     "                                (default = 3).\n";
 
   // Parse the command line.
   while (1) { 
@@ -162,10 +161,10 @@ static void process_command_line(
       options->bg_filename = option_value;
     } else if (strcmp(option_name, "bgweight") == 0) {
       options->pseudo_weight = option_value;
-    } else if (strcmp(option_name, "e-thresh") == 0) {
-      options->e_thresh = atof(option_value);
     } else if (strcmp(option_name, "max-gap") == 0) {
       options->max_gap = atoi(option_value);
+    } else if (strcmp(option_name, "max-stored-scores") == 0) {
+      options->max_stored_scores = atoi(option_value);
     } else if (strcmp(option_name, "motif-p-thresh") == 0) {
       options->motif_p_thresh = atof(option_value);
     } else if (strcmp(option_name, "o") == 0){
@@ -176,14 +175,14 @@ static void process_command_line(
       // Set output directory with clobber
       options->output_dirname = option_value;
       options->allow_clobber = TRUE;
-    } else if (strcmp(option_name, "p-thresh") == 0) {
+    } else if (strcmp(option_name, "output-pthresh") == 0) {
       options->p_thresh = atof(option_value);
-    } else if (strcmp(option_name, "q-thresh") == 0) {
+      options->q_thresh = 1.0;
+    } else if (strcmp(option_name, "output-qthresh") == 0) {
       options->q_thresh = atof(option_value);
+      options->p_thresh = 1.0;
     } else if (strcmp(option_name, "synth") == 0) {
       options->use_synth = TRUE;
-    } else if (strcmp(option_name, "text") == 0) {
-      options->text_only = TRUE;
     } else if (strcmp(option_name, "transfac") == 0) {
       options->motif_format = TRANSFAC_FORMAT;
     } else if (strcmp(option_name, "verbosity") == 0) {
@@ -276,14 +275,12 @@ static void build_scan_options_from_mcast_options(
   scan_options->allow_weak_motifs = TRUE;
   scan_options->beta = 4.0;
   scan_options->egcost = 1;
-  scan_options->e_thresh = mcast_options->e_thresh;
   scan_options->max_gap = mcast_options->max_gap;
   scan_options->max_gap_set = TRUE;
   scan_options->motif_p_thresh = mcast_options->motif_p_thresh;
   scan_options->motif_scoring = TRUE;
-  scan_options->p_thresh = mcast_options->motif_p_thresh;
+  scan_options->p_thresh = mcast_options->p_thresh;
   scan_options->q_thresh = mcast_options->q_thresh;
-  scan_options->text_output = mcast_options->text_only;
   scan_options->use_pvalues = TRUE;
   scan_options->use_synth = mcast_options->use_synth;
 
@@ -406,6 +403,38 @@ static void build_hmm_from_motifs(
 }
 
 /**************************************************************************
+ * purge_mcast_match_heap
+ *
+ * This function purges half of the items in the heap in
+ * order of increasing score. It may purge more than half
+ * of the items in order to make sure that all reamining items
+ * have scores greater than the highest score removed.
+ **************************************************************************/
+static void purge_match_heap(HEAP *match_heap) {
+
+  const double PERCENT_DISCARD = 0.5;
+
+  // Delete PERCENT_ELEMENT_DISCARD with highest pvalue
+  int num_matches_to_delete = PERCENT_DISCARD * get_num_nodes(match_heap);
+  if (verbosity > NORMAL_VERBOSE) {
+	  fprintf(
+      stderr,
+      "Out of storage for matches. Deleting at least %d matches.\n",
+      num_matches_to_delete
+    );
+  }
+  // Delete the lowest scoring half of the elements
+  double max_score_discarded = 0.0;
+  MCAST_MATCH_T *victim = NULL;
+  int deletion_count = 0;
+  for (deletion_count = 0; deletion_count  < num_matches_to_delete; ++deletion_count) {
+    victim = pop_heap_root(match_heap);
+    max_score_discarded = get_mcast_match_score(victim);
+    free_mcast_match(victim);
+  }
+}
+
+/**************************************************************************
  * mcast_read_and_score
  *
  * This function provides the outer wrapper for the dynamic programming 
@@ -414,7 +443,7 @@ static void build_hmm_from_motifs(
  * CONSIDER merging back into mhmmscan.c when we refactor beadstring.
  **************************************************************************/
 static void mcast_read_and_score(
-  CISML_T *cisml,           // Empty Cisml structure
+  HEAP *mcast_match_heap,   /// Store for mcast matches
   SCORE_SET *score_set,     // Set of scores.
   FILE*     seq_file,       // Open stream to read from.
   SEQ_T     *sequence,      // Used if seq_file is NULL.
@@ -423,7 +452,6 @@ static void mcast_read_and_score(
   MHMMSCAN_OPTIONS_T *options, // MHMMSCAN options
   BOOLEAN_T got_evd,        // Have distribution?
   EVD_SET   evd_set,        // EVD data structure.
-  int       align_width,    // Width of one alignment line.
   int       *num_seqs       // Number of sequences read.
 ) {
 
@@ -489,7 +517,7 @@ static void mcast_read_and_score(
 
       compute_motif_score_matrix(
         options->use_pvalues,
-        options->p_thresh,
+        options->motif_p_thresh,
         get_int_sequence(sequence),
         get_seq_length(sequence),
         log_hmm,
@@ -509,14 +537,11 @@ static void mcast_read_and_score(
       complete_match
     );
 
-    MULTI_PATTERN_MATCH_T *mp_match = NULL;
-
     // Find all matches in the matrix.
     while (
       find_next_match(
         is_complete(sequence),
         start_pos,
-        align_width,
         dp_matrix, 
         log_hmm,
         complete_match,
@@ -545,9 +570,6 @@ static void mcast_read_and_score(
       }
       start_pos = get_end_match(partial_match) + 1;
 
-      // Store the score in the score set
-      double t_or_gc;	 // Length or GC-content of sequence.
-
       int length = get_match_seq_length(partial_match);
       double viterbi_score = get_score(partial_match) - options->dp_thresh;
       int span = get_end_match(partial_match) - get_start_match(partial_match) + 1;
@@ -560,6 +582,7 @@ static void mcast_read_and_score(
       //
       #define GC_WIN_SIZE 500	    // Size of GC window left and right of match.
       if (viterbi_score > LOG_SMALL) {		/* don't save tiny scores */
+
         // Save unscaled score and sequence length for calculating EVD. 
         // For this application we're going to use reservoir sampling
         // to store a uniform sample of scores, rather than saving all scores.
@@ -570,38 +593,44 @@ static void mcast_read_and_score(
         }
 
         int score_index = 0;
+        BOOLEAN_T sample_score = FALSE;
+        ++score_set->num_scores_seen;
+
         if (score_set->n < score_set->max_scores_saved) {
           // The first samples go directory into the reservoir
           // until it is filled.
+          sample_score = TRUE;
           score_index = score_set->n;
-          ++score_set->num_scores_seen;
           ++score_set->n;
         }
         else {
           // Now we're sampling
-          ++(score_set->num_scores_seen);
           score_index = score_set->num_scores_seen * my_drand();
-          if (score_index >= score_set->max_scores_saved) {
-            continue;
+          if (score_index < score_set->max_scores_saved) {
+            sample_score = TRUE;
           }
         }
 
-        score_set->scores[score_index].s = viterbi_score;	/* unscaled score */
-        score_set->scores[score_index].t = length;
-        score_set->scores[score_index].nhits = nhits;
-        score_set->scores[score_index].span = span;
-        if (length > score_set->max_t) {
-          score_set->max_t = length;
-        }
-        // FIXME:  Bill: do I need to worry about the sequence offset if
-        // the match doesn't contain the whole sequence?
-        if (log_hmm->alph == DNA_ALPH) {		// save GC content
-          // the GC count is (gc[match_end] - gc[match_start-1])
-          int start = MAX(0, get_start_match(partial_match)-GC_WIN_SIZE);
-          int end = MIN(get_seq_length(sequence)-1, get_end_match(partial_match)+GC_WIN_SIZE);
-          double n = end - start;
-          gc = (get_seq_gc(end, sequence) - get_seq_gc(start, sequence)) / n;
-          score_set->scores[score_index].gc = gc; 
+        if (sample_score) {
+
+          score_set->scores[score_index].s = viterbi_score;	/* unscaled score */
+          score_set->scores[score_index].t = length;
+          score_set->scores[score_index].nhits = nhits;
+          score_set->scores[score_index].span = span;
+          if (length > score_set->max_t) {
+            score_set->max_t = length;
+          }
+
+          // FIXME:  Bill: do I need to worry about the sequence offset if
+          // the match doesn't contain the whole sequence?
+          if (log_hmm->alph == DNA_ALPH) {		// save GC content
+            // the GC count is (gc[match_end] - gc[match_start-1])
+            int start = MAX(0, get_start_match(partial_match)-GC_WIN_SIZE);
+            int end = MIN(get_seq_length(sequence)-1, get_end_match(partial_match)+GC_WIN_SIZE);
+            double n = end - start;
+            gc = (get_seq_gc(end, sequence) - get_seq_gc(start, sequence)) / n;
+            score_set->scores[score_index].gc = gc; 
+          }
         }
       }
       else {
@@ -624,94 +653,73 @@ static void mcast_read_and_score(
         }
       }
 
-      /* Use E-value to determine if score should be skipped. 
-       * The threshold is multiplied by 10 because E-values may be fairly
+      /* Use p-value to determine if score should be skipped. 
+       * The threshold is multiplied by 10 because p-values may be fairly
        * inaccurate at this point.  */
-      t_or_gc = (got_evd && evd_set.exponential) ? gc : length;
-      if ((options->e_thresh < 0) 
-          || (
-            got_evd 
-            && ( 
-            Evd_set_evalue(score_set->n, viterbi_score, t_or_gc, 1, evd_set) > 10.0 
-              * options->e_thresh
-            )
-          )
+
+      // Use length or GC-content of sequence.
+      double t_or_gc = (got_evd && evd_set.exponential) ? gc : length;
+      if (got_evd 
+            && (evd_set_pvalue(viterbi_score, t_or_gc, 1, evd_set) 
+            > 10.0 * options->p_thresh)
        ) {
         continue;
       }
 
-      MULTI_PATTERN_T *multi = allocate_multi_pattern();
-      set_multi_pattern_score(multi, viterbi_score);
       char* raw_seq = get_raw_sequence(sequence);
       long seq_offset =  get_seq_offset(sequence);
-      add_cisml_multi_pattern(cisml, multi);
+      MCAST_MATCH_T *mcast_match = allocate_mcast_match();
 
-      int start_match = -1; // -1 marks start match as not set
-      int end_match = 0;
       int i_match = 0;
-      for (i_match = get_start_match(partial_match);
-           i_match < get_end_match(partial_match); i_match++) {
+      int start_match = get_start_match(partial_match);
+      int end_match = get_end_match(partial_match);
+      for (i_match = start_match; i_match < end_match; i_match++) {
+
         int i_state = get_trace_item(i_match, partial_match);
         MHMM_STATE_T* this_state = &((log_hmm->states)[i_state]);
 
         // Are we at the start of a motif?
         if (this_state->type == START_MOTIF_STATE) {
           char *motif_id = get_state_motif_id(FALSE, this_state);
-          PATTERN_T *pattern = allocate_pattern(motif_id, motif_id);
-          SCANNED_SEQUENCE_T *scanned_seq = allocate_scanned_sequence(seq_name, seq_name, pattern);
-				  int start = seq_offset + i_match + 1;
+				  int start = seq_offset + i_match;
 				  int stop = start + this_state->w_motif;
-          if (start_match < 0) {
-            start_match = start;
-          }
-          end_match = stop;
 				  char strand = get_strand(this_state);
-          char* raw_seq = get_raw_sequence(sequence);
           double s = get_matrix_cell(this_state->i_motif, i_match, motif_score_matrix);
-				  double pvalue = pow(2.0, -s) * options->p_thresh;
-          MATCHED_ELEMENT_T *element = NULL;
-          if (strand == '-') {
-            element = allocate_matched_element(stop, start, scanned_seq);
-          }
-          else {
-            element = allocate_matched_element(start, stop, scanned_seq);
-          }
-          set_matched_element_pvalue(element, pvalue);
-          BOOLEAN_T added = add_pattern_matched_element(pattern, element);
-          // If already have dropped elements of greater p-value
-          // we won't be keeping this one.
-          if (added == TRUE) {
-            char* match_seq = mm_malloc((this_state->w_motif + 1) * sizeof(char));
-            strncpy(match_seq, raw_seq + i_match + 1, this_state->w_motif);
-            match_seq[this_state->w_motif] = 0;
-            set_matched_element_sequence(element, match_seq);
-            set_matched_element_strand(element, strand);
-            myfree(match_seq);
-          }
-          else {
-            free_matched_element(element);
-          }
-          set_pattern_is_complete(pattern);
-          
-          add_multi_pattern_pattern(multi, pattern);
-
+				  double pvalue = pow(2.0, -s) * options->motif_p_thresh;
+          char* hit_seq = mm_malloc((this_state->w_motif + 1) * sizeof(char));
+          strncpy(hit_seq, raw_seq + i_match, this_state->w_motif);
+          hit_seq[this_state->w_motif] = 0;
+          MOTIF_HIT_T *motif_hit = allocate_motif_hit(
+            motif_id, 
+            hit_seq, 
+            strand, 
+            start + 2, 
+            stop + 2, 
+            pvalue
+          );
+          myfree(hit_seq);
+          add_mcast_match_motif_hit(motif_hit, mcast_match);
         }
       }
+
        
       // Extract the matched sub-sequence
       // from the full sequence.
       int match_length = end_match - start_match;
       char* match_seq = mm_malloc((match_length + 1) * sizeof(char));
-      strncpy(match_seq, raw_seq + start_match - seq_offset, match_length);
+      strncpy(match_seq, raw_seq + start_match - 1, match_length);
       match_seq[match_length] = 0;
-      mp_match = allocate_multi_pattern_match(
-          seq_name,
-          match_seq,
-          start_match, 
-          end_match, 
-          1.0
-        );
-      set_multi_pattern_match(multi, mp_match);
+      set_mcast_match_seq_name(seq_name, mcast_match);
+      set_mcast_match_sequence(match_seq, mcast_match);
+      set_mcast_match_score(viterbi_score, mcast_match);
+      set_mcast_match_start(seq_offset + start_match + 1, mcast_match);
+      set_mcast_match_stop(seq_offset + end_match + 1, mcast_match);
+      int num_nodes = get_num_nodes(mcast_match_heap);
+      int max_nodes = get_max_size(mcast_match_heap);
+      add_node_heap(mcast_match_heap, mcast_match);
+      if (num_nodes == max_nodes) {
+        purge_match_heap(mcast_match_heap);
+      }
       myfree(match_seq);
 
       num_matches++;
@@ -729,7 +737,7 @@ static void mcast_read_and_score(
       int size_to_remove;
 
       // Compute the width of the buffer.
-      size_to_remove = get_seq_length(sequence) - (OVERLAP_SIZE + align_width);
+      size_to_remove = get_seq_length(sequence) - OVERLAP_SIZE;
 
       // Adjust the sequence accordingly.
       // remove_flanking_xs(sequence);
@@ -798,7 +806,8 @@ static void mcast_read_and_score(
  **************************************************************************/
 static void calculate_statistics(
   MHMMSCAN_OPTIONS_T *options,
-  CISML_T *cisml,
+  int num_matches,
+  MCAST_MATCH_T **mcast_matches,
   SCORE_SET *score_set
 ) {
 
@@ -837,7 +846,7 @@ static void calculate_statistics(
     }
 
     // calc_evalues(&evd_set, N, q, t);
-    calc_pq_values(cisml, &evd_set, N, q, t);
+    calc_pq_values(num_matches, mcast_matches, &evd_set, score_set, N, q, t);
   }
 
   myfree(evd_set.evds);
@@ -851,7 +860,8 @@ static void calculate_statistics(
 ******************************************************************************/
 static void write_mcast_results(
   MHMMSCAN_OPTIONS_T *options, 
-  CISML_T *cisml,
+  int num_matches,
+  MCAST_MATCH_T **mcast_matches,
   SCORE_SET *score_set, 
   MHMM_T *hmm, 
   int num_motifs, 
@@ -894,14 +904,18 @@ static void write_mcast_results(
     die("Couldn't open file %s for output.\n", options->cisml_path);
   }
 
-  // Print the CisML XML
-  print_cisml(
-    cisml_file,
-    cisml,
-    TRUE, // print header
-    options->HTML_STYLESHEET, // Name of HTML XSLT stylesheet
-    TRUE // print namespace in XML header
+  /*
+    cisml = allocate_cisml(
+    scan_options.program, 
+    scan_options.motif_filename, 
+    scan_options.seq_filename
   );
+  set_cisml_site_pvalue_cutoff(cisml, scan_options.p_thresh);
+  set_cisml_site_qvalue_cutoff(cisml, scan_options.q_thresh);
+  */
+
+  // Print the CisML XML
+  print_mcast_matches_as_cisml(cisml_file, num_matches, mcast_matches, options);
   fclose(cisml_file);
 
   // Copy XML to HTML and CSS stylesheets to output directory
@@ -930,10 +944,10 @@ static void write_mcast_results(
 /******************************************************************************
  * mcast
  *
- * This function is based on mhmmscan.c:mhmmscan(), but
- * has been modifed to use the CISML data structure for storing the results
- * and to produce XML output. CONSIDER merging code back when we update
- * beadstring.
+ * This function is based on mhmmscan.c:mhmmscan(), but has been modifed to
+ * use the CISML schema for writing the results as XML.
+ * CONSIDER merging code back when we update beadstring.
+ *
 ******************************************************************************/
 static void mcast(
   int argc, 
@@ -945,7 +959,7 @@ static void mcast(
   FILE* seq_file
 ) {
 
-  MHMM_T*   log_hmm;             // The HMM, with probs converted to logs. 
+  MHMM_T*   log_hmm;                 // The HMM, with probs converted to logs. 
   EVD_SET   evd_set;                 // EVD data structure 
   BOOLEAN_T got_evd = FALSE;         // no EVD found yet 
   SCORE_SET *score_set = NULL;       // Set of scores for computing distribution.
@@ -962,9 +976,6 @@ static void mcast(
   // Record CPU time. 
   myclock();
 
-  // Compute the alignment width.
-  int align_width = compute_align_width(scan_options.output_width);
-
   //
   // Update options with info from the HMM.
   //
@@ -978,7 +989,7 @@ static void mcast(
     //
     if (scan_options.egcost > 0.0) {    // Gap cost a fraction of expected hit score.
       score_set = set_up_score_set(
-        scan_options.p_thresh, 
+        scan_options.motif_p_thresh, 
         scan_options.dp_thresh, 
         scan_options.max_gap, 
         FALSE,
@@ -1030,16 +1041,14 @@ static void mcast(
   // Set up the hot_states list.
   set_up_pssms_and_pvalues(
     scan_options.motif_scoring,
-    scan_options.p_thresh,
+    scan_options.motif_p_thresh,
     scan_options.both_strands,
     scan_options.allow_weak_motifs,
     log_hmm
   );
 
-  // Decide how many characters to read.
-  if (scan_options.max_chars == -1) {
-    scan_options.max_chars = (int)(MAX_MATRIX_SIZE / log_hmm->num_states);
-  }
+  // Set thow many characters to read in a block.
+  scan_options.max_chars = (int) (MAX_MATRIX_SIZE / log_hmm->num_states);
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(
       stderr, 
@@ -1052,28 +1061,28 @@ static void mcast(
 
   // Set up for computing score distribution.
   score_set = set_up_score_set(
-    scan_options.p_thresh, 
+    scan_options.motif_p_thresh, 
     scan_options.dp_thresh, 
     scan_options.max_gap, 
     FALSE, // Positives and negatives
     log_hmm
   );
 
-  CISML_T *cisml = NULL;
-  cisml = allocate_cisml(
-    scan_options.program, 
-    scan_options.motif_filename, 
-    scan_options.seq_filename
+  HEAP *mcast_match_heap = create_heap(
+    mcast_options->max_stored_scores,
+    compare_mcast_matches,
+    copy_mcast_match,
+    free_mcast_match,
+    NULL,
+    print_mcast_match
   );
-  set_cisml_site_pvalue_cutoff(cisml, scan_options.p_thresh);
-  set_cisml_site_qvalue_cutoff(cisml, scan_options.q_thresh);
 
   //
   // Read and score the real sequences using the MCAST algorithm.
   //
   SEQ_T *seq = NULL;
   mcast_read_and_score(
-    cisml,
+    mcast_match_heap,
     score_set,
     seq_file,
     seq,
@@ -1082,20 +1091,44 @@ static void mcast(
     &scan_options,
     got_evd,
     evd_set,
-    align_width,
     &num_seqs
   );
 
   free_seq(seq);
 
+  // Convert heap into an array of mcast matches, 
+  // sorted by score in ascending order
+  int num_matches = get_num_nodes(mcast_match_heap);
+  MCAST_MATCH_T **mcast_matches = mm_malloc(num_matches * sizeof(MCAST_MATCH_T *));
+  int i = 0;
+  for (i = num_matches - 1; i >= 0; --i) {
+    // The match heap is sorted in ascending order by score
+    // Fill array in reverse order to chnage to ascending order.
+    mcast_matches[i] = pop_heap_root(mcast_match_heap);
+  }
+  destroy_heap(mcast_match_heap);
+
+  calculate_statistics(&scan_options, num_matches, mcast_matches, score_set);
+
   end_time = myclock();
 
-
-  calculate_statistics(&scan_options, cisml, score_set);
-  write_mcast_results(&scan_options, cisml, score_set, hmm, num_motifs, motifs, num_seqs);
+  write_mcast_results(
+    &scan_options, 
+    num_matches,
+    mcast_matches, 
+    score_set, 
+    hmm, 
+    num_motifs, 
+    motifs, 
+    num_seqs
+  );
 
   // Tie up loose ends.
-  free_cisml(cisml);
+  
+  for (i = 0; i < num_matches; ++i) {
+    free_mcast_match(mcast_matches[i]);
+  }
+  myfree(mcast_matches);
   myfree(score_set->scores);
   myfree(score_set);
   free_mhmm(log_hmm);

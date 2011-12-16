@@ -369,16 +369,16 @@
     This option may be repeated.
   </xsl:template>
 
-  <xsl:template match="command-option[@name='motif-e-thresh']">
-    <code>--motif-e-thresh <i>&lt;ev&gt;</i></code>
-    - Only motifs with E-values less than 
-    <code><i>&lt;ev&gt;</i></code> will be used to build the HMM.
-  </xsl:template>
-
-  <xsl:template match="command-option[@name='motif-p-thresh']">
+  <xsl:template match="command-option[@name='motif-pthresh']">
     <code>--motif-p-thresh <i>&lt;pv&gt;</i></code>
-    - Only motif occurences with p-values less than 
-    <code><i>&lt;pv&gt;</i></code> will be used to build the HMM.
+    sets the scale for calculating <i>pscores</i> for motif hits.
+    The default value is 0.0005.
+    The p-score for a hit with <i>p-</i>value <i>p</i> is
+    <p />
+      <div style="margin-left: 2em">
+      <i>S = -log<sub>2</sub>(p/pthresh),</i>
+      </div>
+    <p />
   </xsl:template>
 
   <xsl:template match="command-option[@name='motif-pseudo']">
@@ -485,6 +485,10 @@
     Using the <code>--output-pthresh</code> 
     option will set the q-value threshold to 1.0.
     The default p-value threshold is 1e-4.
+    If both <code>--output-pthresh</code> and
+    <code>--output-qthresh</code> are given,
+    whichever option occurs last on the command line
+    will determine the setting.
   </xsl:template>
 
   <xsl:template match="command-option[@name='output-qthresh']">
@@ -495,6 +499,10 @@
     Using the <code>--output-qthresh</code> 
     option will set the p-value threshold to 1.0.
     The default q-value threshold is 1.0.
+    If both <code>--output-pthresh</code> and
+    <code>--output-qthresh</code> are given,
+    whichever option occurs last on the command line
+    will determine the setting.
   </xsl:template>
 
   <xsl:template match="command-option[@name='p-score']">

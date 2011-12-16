@@ -335,7 +335,6 @@ int find_last_unmatched_position
 BOOLEAN_T find_next_match
   (BOOLEAN_T is_complete,       // This match is versus a complete sequence.
    int       start_pos,         // Start looking for match here.
-   int       align_width,       // Width of alignment lines.
    MATRIX_T* dp_matrix,
    MHMM_T*   the_log_hmm,   	// Needed for counting motif hits.
    MATCH_T*  complete_match,    // [In] Match against entire sequence.
@@ -418,13 +417,13 @@ BOOLEAN_T find_next_match
   }
 
   // Initialize to -1's only the part of the trace that might be printed.
-  for (i_col = MAX(0, start_of_match - align_width); 
+  for (i_col = MAX(0, start_of_match); 
        i_col < start_of_match; 
        i_col++) {
     set_array_item(i_col, -1, partial_match->trace);
   }
   for (i_col = end_of_match + 1; 
-       i_col <= MIN(end_of_match + align_width + 1, 
+       i_col <= MIN(end_of_match + 1, 
 		    complete_match->seq_length - 2); 
        i_col++) {
     set_array_item(i_col, -1, partial_match->trace);

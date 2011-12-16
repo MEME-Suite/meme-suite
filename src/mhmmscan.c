@@ -208,15 +208,37 @@ void print_mhmmscan_xml_file(
   );
   for (i = 0; i < num_motifs; i++) {
     MOTIF_T *motif = motif_at(motifs, i);
-    char *bare_motif_id = get_motif_id(motif);
+    MOTIF_T *rc_motif = NULL;
+    char *motif_id = get_motif_id(motif);
+    char *rc_motif_id = NULL;
+    if (i < (num_motifs - 1)) {
+      rc_motif = motif_at(motifs, i + 1);
+      rc_motif_id = get_motif_id(rc_motif);
+    }
     char *best_possible_match = get_best_possible_match(motif);
-    fprintf(
-      out,
-      "<motif name=\"\%s\" width=\"%d\" best-possible-match=\"%s\"/>\n",
-      bare_motif_id,
-      get_motif_length(motif),
-      best_possible_match
-    );
+    if (rc_motif_id && strcmp(motif_id, rc_motif_id) == 0) {
+      ++i; // Pair of identiical motif ids indicate forward/reverse pair.
+      char *best_possible_rc_match = get_best_possible_match(rc_motif);
+      fprintf(
+        out,
+        "<motif name=\"\%s\" width=\"%d\" best-possible-match=\"%s\""
+        " best-possible-rc-match=\"%s\"/>\n",
+        motif_id,
+        get_motif_length(motif),
+        best_possible_match,
+        best_possible_rc_match
+      );
+      myfree(best_possible_rc_match);
+    }
+    else {
+      fprintf(
+        out,
+        "<motif name=\"\%s\" width=\"%d\" best-possible-match=\"%s\"/>\n",
+        motif_id,
+        get_motif_length(motif),
+        best_possible_match
+      );
+    }
     myfree(best_possible_match);
   }
   fprintf(
@@ -308,7 +330,6 @@ static SCORE_SET *read_and_score(
   BOOLEAN_T print_fancy,    // Print alignments?
   BOOLEAN_T store_gff,      // Store GFF entries?
   int       output_width,   // Width of output, in chars.
-  int       align_width,    // Width of one alignment line.
   int       progress_every, // Show progress after every n iterations.
   int       *num_seqs       // Number of sequences read.
 ) {
@@ -400,7 +421,6 @@ static SCORE_SET *read_and_score(
     while (find_next_match(
       is_complete(sequence),
       start_pos,
-      align_width,
       dp_matrix, 
       log_hmm,
       complete_match,
@@ -480,7 +500,7 @@ static SCORE_SET *read_and_score(
       int size_to_remove;
 
       // Compute the width of the buffer.
-      size_to_remove = get_seq_length(sequence) - (OVERLAP_SIZE + align_width);
+      size_to_remove = get_seq_length(sequence) - OVERLAP_SIZE;
 
       // Adjust the sequence accordingly.
       remove_flanking_xs(sequence);
@@ -563,7 +583,6 @@ SCORE_SET *generate_synth_seq(
   PROB_T motif_p_thresh,
   PROB_T dp_thresh,
   int output_width,
-  int align_width,
   int progress_every
 ) {
 
@@ -655,7 +674,6 @@ SCORE_SET *generate_synth_seq(
       FALSE,
       FALSE,
       output_width,
-      align_width,
       progress_every, 
       &dummy
     );
@@ -716,9 +734,6 @@ void mhmmscan(
 
   // Record CPU time. 
   myclock();
-
-  // Compute the alignment width.
-  int align_width = compute_align_width(options->output_width);
 
   FILE*     gff_file;
   if (options->gff_filename != NULL) {
@@ -841,7 +856,6 @@ void mhmmscan(
     options->print_fancy,
     gff_file != NULL,
     options->output_width,
-    align_width,
     options->progress_every, 
     &num_seqs
   );
@@ -860,7 +874,6 @@ void mhmmscan(
         options->motif_p_thresh,
         options->dp_thresh,
         options->output_width,
-        align_width,
         options->progress_every
     );
   } else {

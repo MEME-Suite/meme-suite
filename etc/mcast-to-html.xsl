@@ -86,7 +86,8 @@
           <xsl:text>        motifs[&quot;</xsl:text><xsl:value-of select='@name'/><xsl:text>&quot;] = new Motif(&quot;</xsl:text>
           <xsl:value-of select='@name'/><xsl:text>&quot;, &quot;</xsl:text>
           <xsl:value-of select='/mcast/alphabet/text()'/><xsl:text>&quot;, &quot;</xsl:text>
-          <xsl:value-of select='@best-possible-match'/><xsl:text>&quot;);&newline;</xsl:text>
+          <xsl:value-of select='@best-possible-match'/><xsl:text>&quot;, &quot;</xsl:text>
+          <xsl:value-of select='@best-possible-rc-match'/><xsl:text>&quot;);&newline;</xsl:text>
         </xsl:for-each>
 
         var wrap = undefined;//size to display on one line
@@ -634,10 +635,11 @@
         //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
         // Start Motif Object
         //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-        function Motif(name, type, best_f) {
+        function Motif(name, type, best_f, best_rc) {
           this.name = name;
           this.is_nucleotide = (type === "nucleotide");
           this.best_f = best_f;
+          this.best_rc = best_rc;
           this.length = best_f.length;
         }
         //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -676,7 +678,12 @@
           //setup
           var seq;
           var m = match.replace(/ /g, "&nbsp;");
-          seq = this.motif.best_f;
+          if (this.is_rc) {
+            seq = this.motif.best_rc;
+          }
+          else {
+            seq = this.motif.best_f;
+          }
           if (sequence_is_nucleotide == this.motif.is_nucleotide) {
             this.best = seq;
             this.match = m;
@@ -1222,30 +1229,24 @@
           select="document('cisml.xml')/cis:cis-element-search/cis:parameters/cis:pattern-file/text()"
         />&quot;
         </p>
+        <xsl:variable name="stranded" select="string-length(/mcast/motif[1]/@best-possible-rc-match)"/>
         <table class="padded-table" border="0" >
-          <col />
-          <xsl:choose>
-            <xsl:when test="/mcast/alphabet = 'nucleotide'">
-              <col />
-              <col />
-            </xsl:when>
-            <xsl:otherwise>
-              <col />
-            </xsl:otherwise>
-          </xsl:choose>
-          <col />
-          <xsl:for-each select="/mcast/motif">
-            <col />
-          </xsl:for-each>
           <thead>
             <tr>
               <th>&nbsp;</th>
               <th>&nbsp;</th>
+              <th>&nbsp;</th>
+              <xsl:if test="$stranded">
+                <th>&nbsp;</th>
+              </xsl:if>
             </tr>
             <tr>
               <th>Motif</th>
               <th>Width</th>
               <th>Best possible match</th>
+              <xsl:if test="$stranded">
+                <th>Best possible RC match</th>
+              </xsl:if>
             </tr>
           </thead>
           <tbody>
@@ -1255,7 +1256,18 @@
               <tr>
                 <td><xsl:value-of select="@name" /></td>
                 <td><xsl:value-of select="@width" /></td>
-                <td class="sequence"><xsl:call-template name="colour-sequence" ><xsl:with-param name="seq" select="@best-possible-match" /></xsl:call-template></td>
+                <td class="sequence">
+                  <xsl:call-template name="colour-sequence" >
+                    <xsl:with-param name="seq" select="@best-possible-match" />
+                  </xsl:call-template>
+                </td>
+                <xsl:if test="$stranded">
+                  <td class="sequence">
+                    <xsl:call-template name="colour-sequence" >
+                      <xsl:with-param name="seq" select="@best-possible-rc-match" />
+                    </xsl:call-template>
+                 </td>
+                </xsl:if>
               </tr>
             </xsl:for-each>
           </tbody>

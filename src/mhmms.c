@@ -24,10 +24,12 @@
 #include "read-mhmm.h"   // HMM input/output. 
 #include "log-hmm.h"     // HMM log/log-odds conversion. 
 #include "fitevd.h"	     // Extreme value distribution routines. 
+#include "mcast_match.h" // MCAST sequence/motif-cluster matches
 #include "rdb-matrix.h"  // For reading background files 
 #include "match.h"       // Find sequence-to-model match from traceback matrix.
 #include "dp.h"          // Dynamic programming routines.
 #include "pssm.h"	       // Motif-scoring routines.
+#include "qvalue.h"      // q-value routines
 #include "seq.h"         // Sequence manipulation routines
 #include "mhmms.h"
 
@@ -1255,11 +1257,14 @@ void calc_evalues (
 } // calc_evalues 
 
 /*************************************************************************
-* Calculate the p-values of sequence scores and store them in the CISML
+* Calculate the e,p, and q-values of sequence scores and store them in the
+* matches.
 *************************************************************************/
 void calc_pq_values (
-  CISML_T *cisml,
-  EVD_SET *evd_set, 	// EVD parameters.
+  int num_matches,   
+  MCAST_MATCH_T **matches, // Sorted array storing retained matches
+  EVD_SET *evd_set, 	           // EVD parameters.
+  SCORE_SET *score_set,          // Score collection
   int n, 		// Number of sequences or matches.
   int q,		// Length of query.
   int t		 	// Use as length of targets if non-zero.
@@ -1275,18 +1280,54 @@ void calc_pq_values (
   evd_set->min_e = BIG;				// Smallest E-value.
   evd_set->sum_log_e = 0;			// Sum of log(E < 1).
 
-  int num_multi_patterns = get_cisml_num_multi_patterns(cisml);
-  MULTI_PATTERN_T **multi_patterns = get_cisml_multi_patterns(cisml);
-  for (i=0; i< num_multi_patterns; i++) {
-    double pvalue;
-    double score = get_multi_pattern_score(multi_patterns[i]);
-    pvalue = evd_set_pvalue(score, t, q, *evd_set);
-    set_multi_pattern_pvalue(multi_patterns[i], pvalue);
-    MULTI_PATTERN_MATCH_T *match = get_multi_pattern_match(multi_patterns[i]);
-    set_multi_pattern_match_evalue(match, n * pvalue);
+  // Calculate p-values for the sampled scores.
+  // This array does not come to us sorted.
+  ARRAY_T *sampled_pvalues = allocate_array(score_set->n);
+  for (i = 0; i < score_set->n; ++i) {
+    double score = score_set->scores[i].s;
+    double pvalue = evd_set_pvalue(score, t, q, *evd_set);
+    set_array_item(i, pvalue, sampled_pvalues);
+  }
+  sort_array(FALSE, sampled_pvalues);
+
+  // Calculate p-values for the stored scores.
+  // This array does come to us sorted.
+  ARRAY_T *pvalues = allocate_array(num_matches);
+  for (i = 0; i < num_matches; ++i) {
+    if (matches[i]) {
+      double score = get_mcast_match_score(matches[i]);
+      double pvalue = evd_set_pvalue(score, t, q, *evd_set);
+      set_mcast_match_pvalue(pvalue, matches[i]);
+      set_mcast_match_evalue(n * pvalue, matches[i]);
+      set_array_item(i, pvalue, pvalues);
+    }
   }
 
-  multi_pattern_calculate_qvalues(num_multi_patterns, multi_patterns, NULL);
+  // Calculate q-values.
+  compute_qvalues(
+    FALSE, // Don't stop with FDR
+    TRUE, // Try to esimate pi0
+    NULL, // Don't store pi-zero in a file.
+    NUM_BOOTSTRAPS,
+    NUM_BOOTSTRAP_SAMPLES,
+    NUM_LAMBDA,
+    MAX_LAMBDA,
+    score_set->num_scores_seen,
+    pvalues,
+    sampled_pvalues
+  );
+
+  // The pvalues array now contains the qvalues
+  // Transfer them to the matches.
+  for (i = 0; i < num_matches; ++i) {
+    if (matches[i]) {
+      double qvalue = get_array_item(i, pvalues);
+      set_mcast_match_qvalue(qvalue, matches[i]);
+    }
+  }
+
+  free_array(sampled_pvalues);
+  free_array(pvalues);
 
 } // calc_pq_values
 

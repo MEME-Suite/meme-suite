@@ -8,8 +8,10 @@
 #ifndef MHMMSCAN_H
 #define MHMMSCAN_H
 
+#include "matrix.h"
 #include "alphabet.h"
 #include "array-list.h"
+#include "match.h"
 
 // Total size of DP matrix.
 #define MAX_MATRIX_SIZE 10000000

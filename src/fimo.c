@@ -1027,7 +1027,7 @@ int main(int argc, char *argv[]) {
     // Print the opening section of the CisML XML
     print_cisml_start(
       cisml_file,
-      cisml,
+      program_name,
       TRUE, // print header
       options.HTML_STYLESHEET, // Name of HTML XSLT stylesheet
       TRUE // print namespace in XML header

@@ -206,7 +206,7 @@ extern S_POINT *create_spoint_row (
       (void *)copy_seed,
       (void (*)(void*))free_seed,
       (char* (*)(void*))get_str_seed,
-      (void *(*)(FILE *, void*))print_seed
+      (void (*)(FILE *, void*))print_seed
     );
   } // col_idx
 
@@ -1054,7 +1054,7 @@ void union_seed_packets(void *f_data, void *f_result, int *f_length,
       (void *)copy_seed,
       (void (*)(void*))free_seed,
       (char* (*)(void*))get_str_seed,
-      (void *(*)(FILE *, void*))print_seed
+      (void (*)(FILE *, void*))print_seed
     );
   
   // get the number of seed_packets in f_data
@@ -1137,7 +1137,7 @@ extern HEAP *create_heap_from_sp_matrix (
       (void *)copy_seed,
       (void (*)(void*))free_seed,
       (char* (*)(void*))get_str_seed,
-      (void *(*)(FILE *, void*))print_seed
+      (void (*)(FILE *, void*))print_seed
     );
 
   // add the seeds to the heap
