@@ -91,8 +91,8 @@ while ($line = <$matrix_fp>) {
     if ($line =~ m/^([ACGT])(.*)$/i) {
       my $base = uc($1);
       $_ = $2;
-      my $row = join(" ", map {2*exp(-$_)} split);	# convert energy to relative probability
-      $rows{$base} = $row;
+      my $row = join(" ", map {25*2*exp(-$_)} split);	# convert energy to relative probability with
+      $rows{$base} = $row;				# count of about 100
     } else {
       die("Couldn't find base name at start of line.");
     }
