@@ -292,10 +292,10 @@ void user_update(
    int num_seqs,
    int num_segments,
    int num_matches,
+   int num_stored,
    int progress_every
 ) {
   if (verbosity >= NORMAL_VERBOSE) {
-    int num_stored = get_num_stored();
     if ((changed != 0) && (changed % progress_every == 0)) {
       fprintf(stderr, "Sequences: %d Segments: %d Matches: %d Stored: %d\n",
               num_seqs, num_segments, num_matches, num_stored);
@@ -491,6 +491,7 @@ static SCORE_SET *read_and_score(
         *num_seqs, 
         num_segments, 
         num_matches, 
+        get_num_stored(),
         progress_every
       );
     }
@@ -526,8 +527,14 @@ static SCORE_SET *read_and_score(
       start_pos = 0;
 
       *num_seqs += 1;
-      user_update(*num_seqs, *num_seqs, num_segments, num_matches, 
-      progress_every);
+      user_update(
+        *num_seqs, 
+        *num_seqs, 
+        num_segments, 
+        num_matches, 
+        get_num_stored(),
+        progress_every
+      );
     }
 
     // Free the motif score matrix.
@@ -538,6 +545,7 @@ static SCORE_SET *read_and_score(
       *num_seqs, 
       num_segments, 
       num_matches,
+      get_num_stored(),
       progress_every
     );
 

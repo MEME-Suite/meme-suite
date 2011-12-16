@@ -412,18 +412,18 @@ static void build_hmm_from_motifs(
  **************************************************************************/
 static void purge_match_heap(HEAP *match_heap) {
 
-  const double PERCENT_DISCARD = 0.5;
-
-  // Delete PERCENT_ELEMENT_DISCARD with highest pvalue
-  int num_matches_to_delete = PERCENT_DISCARD * get_num_nodes(match_heap);
-  if (verbosity > NORMAL_VERBOSE) {
+  // How many matches do we need to delete?
+  int num_matches_to_delete = get_num_nodes(match_heap) / 2;
+  if (verbosity >= NORMAL_VERBOSE) {
 	  fprintf(
       stderr,
-      "Out of storage for matches. Deleting at least %d matches.\n",
+      "%d matches stored. Need to delete at least %d matches.\n",
+      get_num_nodes(match_heap),
       num_matches_to_delete
     );
   }
-  // Delete the lowest scoring half of the elements
+
+  // Delete the matches scoring in the bottom half
   double max_score_discarded = 0.0;
   MCAST_MATCH_T *victim = NULL;
   int deletion_count = 0;
@@ -431,6 +431,14 @@ static void purge_match_heap(HEAP *match_heap) {
     victim = pop_heap_root(match_heap);
     max_score_discarded = get_mcast_match_score(victim);
     free_mcast_match(victim);
+  }
+  if (verbosity > NORMAL_VERBOSE) {
+    fprintf(
+      stderr,
+      "%d matches deleted from storage. %d matches remaining.\n", 
+      deletion_count,
+      get_num_nodes(match_heap)
+    );
   }
 }
 
@@ -480,10 +488,14 @@ static void mcast_read_and_score(
     score_set->total_length += get_seq_length(sequence);
 
     // Let the user know what's going on.
-    if (verbosity > NORMAL_VERBOSE) {
-      fprintf(stderr, "Scoring %s (length=%d) at position %d.\n",
-        get_seq_name(sequence), get_seq_length(sequence),
-        start_pos);
+    if (verbosity > HIGHER_VERBOSE) {
+      fprintf(
+        stderr, 
+        "Scoring %s (length=%d) at position %d.\n",
+        get_seq_name(sequence), 
+        get_seq_length(sequence),
+        start_pos
+      );
     }
 
     // Convert the sequence to alphabet-specific indices. 
@@ -682,7 +694,7 @@ static void mcast_read_and_score(
         if (this_state->type == START_MOTIF_STATE) {
           char *motif_id = get_state_motif_id(FALSE, this_state);
 				  int start = seq_offset + i_match;
-				  int stop = start + this_state->w_motif;
+				  int stop = start + this_state->w_motif - 1;
 				  char strand = get_strand(this_state);
           double s = get_matrix_cell(this_state->i_motif, i_match, motif_score_matrix);
 				  double pvalue = pow(2.0, -s) * options->motif_p_thresh;
@@ -693,8 +705,8 @@ static void mcast_read_and_score(
             motif_id, 
             hit_seq, 
             strand, 
-            start + 2, 
-            stop + 2, 
+            start, 
+            stop, 
             pvalue
           );
           myfree(hit_seq);
@@ -712,14 +724,14 @@ static void mcast_read_and_score(
       set_mcast_match_seq_name(seq_name, mcast_match);
       set_mcast_match_sequence(match_seq, mcast_match);
       set_mcast_match_score(viterbi_score, mcast_match);
-      set_mcast_match_start(seq_offset + start_match + 1, mcast_match);
-      set_mcast_match_stop(seq_offset + end_match + 1, mcast_match);
+      set_mcast_match_start(seq_offset + start_match, mcast_match);
+      set_mcast_match_stop(seq_offset + end_match, mcast_match);
       int num_nodes = get_num_nodes(mcast_match_heap);
       int max_nodes = get_max_size(mcast_match_heap);
-      add_node_heap(mcast_match_heap, mcast_match);
       if (num_nodes == max_nodes) {
         purge_match_heap(mcast_match_heap);
       }
+      add_node_heap(mcast_match_heap, mcast_match);
       myfree(match_seq);
 
       num_matches++;
@@ -728,6 +740,7 @@ static void mcast_read_and_score(
         *num_seqs, 
         num_segments, 
         num_matches, 
+        get_num_nodes(mcast_match_heap),
         options->progress_every
       );
     }
@@ -760,15 +773,8 @@ static void mcast_read_and_score(
       free_seq(sequence);
       sequence = NULL;
       start_pos = 0;
-
       *num_seqs += 1;
-      user_update(
-        *num_seqs, 
-        *num_seqs, 
-        num_segments, 
-        num_matches, 
-        options->progress_every
-      );
+
     }
 
     // Free the motif score matrix.
@@ -779,6 +785,7 @@ static void mcast_read_and_score(
       *num_seqs, 
       num_segments, 
       num_matches,
+      get_num_nodes(mcast_match_heap),
       options->progress_every
     );
 

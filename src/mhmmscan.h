@@ -150,6 +150,7 @@ void user_update(
    int num_seqs,
    int num_segments,
    int num_matches,
+   int num_stored,
    int progress_every
 );
 
