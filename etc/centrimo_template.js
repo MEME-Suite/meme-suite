@@ -47,6 +47,10 @@ function toggle_filter(chkbox, filter_id) {
   $(filter_id).disabled = !(chkbox.checked);
 }
 
+function clear_selection() {
+  //TODO
+}
+
 function try_setup() {
   $("filter_id").disabled = !($("filter_on_id").checked);
   $("filter_alt").disabled = !($("filter_on_alt").checked);
@@ -135,11 +139,13 @@ function try_tabulate() {
       sort_cmp = sort_evalue;
   }
   filtered.sort(sort_cmp);
-  // limit the list
-  var limit = parseInt($("show_count").value);
-  if (isNaN(limit)) limit = 10;
-  else if (limit < 1) limit = 1;
-  if (filtered.length > limit) filtered.length = limit;
+  if ($("filter_on_top").checked) {
+    // limit the list
+    var limit = parseInt($("filter_top").value);
+    if (isNaN(limit)) limit = 10;
+    else if (limit < 1) limit = 1;
+    if (filtered.length > limit) filtered.length = limit;
+  }
   // re-add any omitted selected motifs
   outer_loop:
   for (var i = 0; i < selected.length; i++) {

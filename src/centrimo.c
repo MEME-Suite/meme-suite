@@ -16,6 +16,7 @@
 #include "matrix.h"
 #include "alphabet.h"
 #include "binomial.h"
+#include "config.h"
 #include "dir.h"
 #include "fasta-io.h"
 #include "hash_alph.h"
@@ -932,6 +933,9 @@ int main(int argc, char *argv[]) {
   }
   if (json) {
     // output some top level variables
+    jsonwr_str_prop(json, "version", VERSION);
+    jsonwr_str_prop(json, "revision", REVISION);
+    jsonwr_str_prop(json, "release", ARCHIVE_DATE);
     jsonwr_str_array_prop(json, "cmd", argv, argc);
     jsonwr_lng_prop(json, "seqlen", seqlen);
     jsonwr_lng_prop(json, "tested", motifN);

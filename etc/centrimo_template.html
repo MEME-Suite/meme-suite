@@ -5,6 +5,7 @@
     <script src="centrimo_data.js"></script>
     <script src="centrimo_template.js"></script>
     <link rel="stylesheet" type="text/css" href="centrimo_template.css">
+    <link rel="stylesheet" type="text/css" href="meme.css">
   </head>
   <body onload="page_loaded()" onpageshow="page_shown(event)">
     <div id="swatch_chooser" class="pop_swatch">
@@ -19,71 +20,136 @@
         </tr>
       </table>
     </div>
-    <div>
-      <h1><img src="http://vm2.ucsd.edu:8080/meme/doc/images/centrimo_logo.png" alt="CentriMo"></h1>
-      <canvas id="graph" width="800" height="400" ></canvas>
-      <div style="width:800px">
-        <div style="width:60%; margin: auto;">
-          <label for="plot_type">Plotting:</label>
-          <select id="plot_type" onchange="try_graph()">
-            <option value="0" selected>Weighted Moving Average</option>
-          </select>
-          <label for="windo">Window:</label>
-          <input type="text" id="windo" onchange="try_graph()" value="20" size="3">
+    <div id="top" class="pad1">
+      <h1><img src="http://vm2.ucsd.edu:8080/meme/doc/images/centrimo_logo.png" alt="CentriMo" /></h1>
+      <p>
+        For further information on how to interpret these results or to get a 
+        copy of the MEME software please access 
+        <a href="http://meme.nbcr.net/">http://meme.nbcr.net</a>. 
+      </p>
+      <p>If you use CentriMo in your research, please cite the following paper:<br />
+        <span class="citation">
+          Timothy L. Bailey,
+          &quot;Centrimo Paper Title&quot;,
+          <em>Journal Name</em>, pp. 00-00, Publisher, Location, 2011.
+        </span>
+      </p>
+    </div>
+    <!-- navigation -->
+    <div class="pad2">
+      <a class="jump" href="#graph_sec">Probabiliy Density Graph</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="#data_sec">Motif Listing</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="#info_sec">Program information</a>
+    </div>
+    <h2 class="mainh pad2">Results</h2>
+    <div class="box">
+      <h4 id="graph_sec">Probability Density Graph</h4>
+      <div>
+        <div style="float:left; width:70%">
+          <canvas id="graph" width="700" height="400" ></canvas>
+        </div>
+        <div style="width:30%; float:right; padding-top:20px;">
+          <div>
+            <label for="plot_type">Plotting:</label>
+            <select id="plot_type" onchange="try_graph()">
+              <option value="0" selected>Weighted Moving Average</option>
+            </select>
+          </div>
+          <div>
+            <label for="windo">Window:</label>
+            <input type="text" id="windo" onchange="try_graph()" value="20" size="3">
+          </div>
         </div>
       </div>
+      <div>
+        <div style="float:left; width:70%">
+          <h4 id="data_sec">Motif Listing</h4>
+          <table class="motifs" id="motifs">
+            <thead>
+            <tr>
+              <th>&nbsp;</th><th>ID</th><th>Name</th><th>E-value</th>
+              <th>Bin Width</th><th>Max Probability</th><th>Sequences</th>
+            </tr>
+            </thead>
+            <tbody>
+            </tbody>
+          </table>
+        </div>
+        <div style="float:right; width:30%">
+          <h4>Sort &amp; Filter</h4>
+          <div style="margin-top:30px;">
+            <label for="sort">Sorting on</label>
+            <select id="sort">
+              <option value="0">ID</option>
+              <option value="1">Name</option>
+              <option value="2" selected>E-value</option>
+              <option value="3">Bin Width</option>
+              <option value="4">Max Probability</option>
+              <option value="5">Sequences</option>
+            </select>
+          </div>
+          <div >
+            <input type="checkbox" id="filter_on_top" value="1" 
+            onclick="toggle_filter(this, 'filter_top')">
+            <label for="filter_top">Top</label>
+            <input type="number" id="filter_top" value="10" size="2" min="1" disabled>
+          </div>
+          <div >
+            <input type="checkbox" id="filter_on_id" value="1" 
+            onclick="toggle_filter(this, 'filter_id')">
+            <label for="filter_id">ID matches</label>
+            <input type="text" id="filter_id" value=".*" size="10" disabled>
+          </div>
+          <div >
+            <input type="checkbox" id="filter_on_alt" value="1" 
+            onclick="toggle_filter(this, 'filter_alt')">
+            <label for="filter_alt">Name matches</label>
+            <input type="text" id="filter_alt" value=".*" size="10" disabled>
+          </div>
+          <div >
+            <input type="checkbox" id="filter_on_evalue" value="1" 
+            onclick="toggle_filter(this, 'filter_evalue')">
+            <label for="filter_evalue">Evalue &le;</label>
+            <input type="number" id="filter_evalue" value="1" size="5" min="0" disabled>
+          </div>
+          <div >
+            <input type="checkbox" id="filter_on_binwidth" value="1" 
+            onclick="toggle_filter(this, 'filter_binwidth')">
+            <label for="filter_binwidth">Bin Width &le;</label>
+            <input type="number" id="filter_binwidth" value="200" size="5" min="1" disabled>
+          </div>
+          <div>
+            <input type="button" value="Update" onclick="try_tabulate()">
+          </div>
+        </div>
+        <div style="clear:both"></div>
+      </div>
     </div>
-    <div style="float:left">
-      <table class="motifs" id="motifs">
-        <thead>
-        <tr>
-          <th>&nbsp;</th><th>ID</th><th>Name</th><th>E-value</th>
-          <th>Bin Width</th><th>Max Probability</th><th>Sequences</th>
-        </tr>
-        </thead>
-        <tbody>
-        </tbody>
-      </table>
-    </div>
-    <div style="float:left; margin-top:40px; padding: 5px; border: 1px solid grey;">
-      <div>
-        <label for="show_count">List top</label>
-        <input type="number" id="show_count" value="10" size="2" min="1">
-        <label for="sort">sorting by</label>
-        <select id="sort">
-          <option value="0">ID</option>
-          <option value="1">Name</option>
-          <option value="2" selected>E-value</option>
-          <option value="3">Bin Width</option>
-          <option value="4">Max Probability</option>
-          <option value="5">Sequences</option>
-        </select>
+    <div id="info_sec" class="bar">
+      <div class="subsection">
+        <a name="version"/>
+        <h5>CentriMo version</h5>
+        <script>document.write(data["version"]);</script> 
+        (Release date: <script>document.write(data["release"]);</script>)
       </div>
-      <div>
-        <input type="checkbox" id="filter_on_id" value="1" 
-        onclick="toggle_filter(this, 'filter_id')">
-        <label for="filter_id">ID matches</label>
-        <input type="text" id="filter_id" value=".*" disabled>
+      <div class="subsection">
+        <a name="reference"/>
+        <h5>Reference</h5>
+        <span class="citation">
+          Timothy L. Bailey,
+          &quot;Centrimo Paper Title&quot;,
+          <em>Journal Name</em>, pp. 00-00, Publisher, Location, 2011.
+        </span>
+        <div class="subsection">
+          <a name="command" />
+          <h5>Command line summary</h5>
+          <textarea id="cmd" rows="1" style="width:100%;" readonly="readonly">
+          </textarea>
+          <script>$("cmd").value = data["cmd"].join(" ");</script>
+        </div>
       </div>
-      <div>
-        <input type="checkbox" id="filter_on_alt" value="1" 
-        onclick="toggle_filter(this, 'filter_alt')">
-        <label for="filter_alt">Name matches</label>
-        <input type="text" id="filter_alt" value=".*" disabled>
-      </div>
-      <div>
-        <input type="checkbox" id="filter_on_evalue" value="1" 
-        onclick="toggle_filter(this, 'filter_evalue')">
-        <label for="filter_evalue">Evalue &le;</label>
-        <input type="number" id="filter_evalue" value="1" size="5" min="0" disabled>
-      </div>
-      <div>
-        <input type="checkbox" id="filter_on_binwidth" value="1" 
-        onclick="toggle_filter(this, 'filter_binwidth')">
-        <label for="filter_binwidth">Bin Width &le;</label>
-        <input type="number" id="filter_binwidth" value="200" size="5" min="1" disabled>
-      </div>
-      <input type="button" value="Update" onclick="try_tabulate()">
     </div>
   </body>
 </html>
