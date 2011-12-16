@@ -77,6 +77,7 @@ ETCFILES = \
   mcast-to-html.xsl \
   mcast-to-text.xsl \
   mcast-to-wiggle.xsl \
+  meme.css \
   meme-chip.tmpl \
   meme-to-html.xsl \
   meme.doc \
