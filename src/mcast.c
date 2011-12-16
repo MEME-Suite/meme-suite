@@ -754,6 +754,7 @@ static void mcast_read_and_score(
 
       // Adjust the sequence accordingly.
       // remove_flanking_xs(sequence);
+      remove_flanking_xs(sequence);
       shift_sequence(size_to_remove, sequence);
       if (SHIFT_DEBUG) {
         fprintf(stderr, "Retained %d bases.\n", get_seq_length(sequence));
