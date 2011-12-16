@@ -16,6 +16,9 @@ table.motifs * td, table.motifs * th {
   padding-top: 1px;
   padding-bottom: 1px;
 }
+table.motifs tbody tr:hover { 
+  background: #ccccff; 
+}
 div.filter {
   display: inline-block;
   padding-right: 10px;
