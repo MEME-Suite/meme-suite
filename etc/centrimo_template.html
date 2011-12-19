@@ -60,7 +60,8 @@
           <div>
             <label for="plot_type">Plotting:</label>
             <select id="plot_type" onchange="try_graph()">
-              <option value="0" selected>Weighted Moving Average</option>
+              <option value="0">Moving Average</option>
+              <option value="1" selected>Weighted Moving Average</option>
             </select>
           </div>
           <div>
@@ -75,8 +76,10 @@
           <table class="motifs" id="motifs">
             <thead>
             <tr>
-              <th>&nbsp;</th><th>ID</th><th>Name</th><th>E-value</th>
-              <th>Bin Width</th><th>Max Probability</th><th>Sequences</th>
+              <th class="deselect" onclick="clear_selection()" 
+                title="clear selection">&#x2612;</th>
+              <th>ID</th><th>Name</th><th>E-value</th><th>Bin Width</th>
+              <th>Max Probability</th><th>Sequences</th>
             </tr>
             </thead>
             <tbody>

@@ -19,6 +19,13 @@ table.motifs * td, table.motifs * th {
 table.motifs tbody tr:hover { 
   background: #ccccff; 
 }
+th.deselect {
+  font-size:25px; 
+  cursor: default;
+}
+th.deselect:hover {
+  color: red;
+}
 div.filter {
   display: inline-block;
   padding-right: 10px;

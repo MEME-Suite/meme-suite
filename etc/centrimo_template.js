@@ -1,22 +1,24 @@
-var colours = ["white", "cyan", "blue", "#FF00FF", "#00FF00", "red"];
+var palate = ["white", "cyan", "blue", "#FF00FF", "#00FF00", "red"];
 var INT_MAX = 9007199254740992;
 
-var selected = [null, null, null, null, null];
-var selected_swatches = [null, null, null, null, null];
-var updating_swatch = null;
-var swatch_ind = [];
+var s_motifs = [];
+var s_swatches = [];
 var dna_alphabet = new Alphabet("ACGT", "A 0.25 C 0.25 G 0.25 T 0.25");
 var logo_timer = null; // timer to draw motif when the mouse pauses on a row
 var logo_motif = null; // motif to draw when timer expires
 set_initial_selected();
 
 function set_initial_selected() {
+  for (var i = 0; i < palate.length -1; i++) {
+    s_motifs[i] = null;
+    s_swatches[i] = null;
+  }
   var motifs = data["motifs"];
   motifs.sort(sort_evalue);
   for (var i = 0; i < 5; i++) {
     var motif = motifs[i];
     motif["colouri"] = i+1;
-    selected[i] = motif;
+    s_motifs[i] = motif;
   }
 }
 
@@ -51,7 +53,15 @@ function toggle_filter(chkbox, filter_id) {
 }
 
 function clear_selection() {
-  //TODO
+  for (var i = 1; i < palate.length; i++) {
+    var motif = s_motifs[i-1];
+    var swatch = s_swatches[i-1];
+    s_motifs[i-1] = null;
+    s_swatches[i-1] = null;
+    if (motif) delete motif['colouri'];
+    if (swatch) swatch.style.backgroundColor = palate[0];
+  }
+  try_graph();
 }
 
 function try_setup() {
@@ -149,16 +159,16 @@ function try_tabulate() {
     else if (limit < 1) limit = 1;
     if (filtered.length > limit) filtered.length = limit;
   }
-  // re-add any omitted selected motifs
+  // re-add any omitted s_motifs motifs
   outer_loop:
-  for (var i = 0; i < selected.length; i++) {
-    if (selected[i] == null) continue;
+  for (var i = 0; i < s_motifs.length; i++) {
+    if (s_motifs[i] == null) continue;
     for (var j =0; j < filtered.length; j++) {
-      if (filtered[j]['id'] === selected[i]['id']) {
+      if (filtered[j]['id'] === s_motifs[i]['id']) {
         continue outer_loop;
       }
     }
-    filtered.push(selected[i]);
+    filtered.push(s_motifs[i]);
   }
   filtered.sort(sort_cmp);
 
@@ -231,14 +241,52 @@ function add_swatch_cell(row) {
   swatch.className = 'swatch';
   var colouri = row['motif']['colouri'];
   if (colouri) {
-    swatch.style.backgroundColor = colours[colouri];
-    if (colouri != 0) selected_swatches[colouri-1] = swatch;
+    swatch.style.backgroundColor = palate[colouri];
+    if (colouri != 0) s_swatches[colouri-1] = swatch;
   }
   swatch.onclick = click_swatch;
   cell.appendChild(swatch);
 }
 
 function click_swatch(e) {
+  var swatch;
+  if (!e) var e = window.event;
+  if (e.target) swatch = e.target;
+  else if (e.srcElement) swatch = e.srcElement;
+  // in case we land on a text node
+  if (swatch.nodeType == 3) swatch = swatch.parentNode;
+  // find the containing row
+  var row = swatch.parentNode;
+  while (!row['motif']) row = row.parentNode;
+  // get the attached motif
+  var motif = row['motif'];
+  if (motif['colouri'] && motif['colouri'] != 0) {
+    // deselect the motif
+    var i = motif['colouri'];
+    s_motifs[i-1] = null;
+    s_swatches[i-1] = null;
+    delete motif['colouri'];
+    swatch.style.backgroundColor = palate[0];
+  } else {
+    // select an unused colour
+    var i;
+    for (i = 1; i < palate.length; i++) {
+      if (!s_motifs[i-1]) break;
+    }
+    if (i == palate.length) {
+      alert("All graph colours used. Please deselect motifs before adding more.");
+      return;
+    }
+    s_motifs[i-1] = motif;
+    s_swatches[i-1] = swatch;
+    motif['colouri'] = i;
+    swatch.style.backgroundColor = palate[i];
+  }
+  try_graph();
+}
+
+/*
+function click_swatch_old(e) {
   var swatch;
   var row;
   if (!e) var e = window.event;
@@ -253,12 +301,12 @@ function click_swatch(e) {
   swatch_chooser.style.left = xy[0] + "px";
   swatch_chooser.style.top = xy[1] + "px";
   var colouri = (motif['colouri'] ? motif['colouri'] : 0);
-  $("swatch0").style.backgroundColor = colours[colouri];
+  $("swatch0").style.backgroundColor = palate[colouri];
   swatch_ind[0] = colouri;
-  for (var i = 0, j = 1; i < colours.length; i++) {
+  for (var i = 0, j = 1; i < palate.length; i++) {
     if (i == colouri) continue;
     var colourpatch = $("swatch"+j);
-    colourpatch.style.backgroundColor = colours[i];
+    colourpatch.style.backgroundColor = palate[i];
     swatch_ind[j] = i;
     j++;
   }
@@ -275,25 +323,26 @@ function choose_swatch(index) {
   var new_colouri = swatch_ind[index];
   if (prev_colouri != new_colouri) {
     if (prev_colouri != 0) {
-      selected[prev_colouri-1] = null;
+      s_motifs[prev_colouri-1] = null;
     }
     if (new_colouri == 0) {
       delete motif['colouri'];
     } else {
-      var overwriting = selected[new_colouri-1];
+      var overwriting = s_motifs[new_colouri-1];
       if (overwriting != null) {
         delete overwriting['colouri'];
-        selected_swatches[new_colouri-1].style.backgroundColor = colours[0];
+        s_swatches[new_colouri-1].style.backgroundColor = palate[0];
       }
       motif['colouri'] = new_colouri;
-      selected[new_colouri-1] = motif;
+      s_motifs[new_colouri-1] = motif;
     }
-    selected_swatches[new_colouri-1] = updating_swatch;
-    updating_swatch.style.backgroundColor = colours[new_colouri];
+    s_swatches[new_colouri-1] = updating_swatch;
+    updating_swatch.style.backgroundColor = palate[new_colouri];
     try_graph();
   }
   $("swatch_chooser").style.display = "none";
 }
+*/
 
 function hover_motif(e) {
   var target;
@@ -315,15 +364,9 @@ function hover_motif(e) {
     logo_motif = motif;
     logo_timer = setTimeout(delay_draw_logo, 200);
   }
- 
 }
 
 function dehover_motif(e) {
-  var row;
-  if (!e) var e = window.event;
-  if (e.target) row = e.target;
-  else if (e.srcElement) row = e.srcElement;
-
   var popup = $("logo_popup");
   popup.style.display = "none";
   if (logo_timer) clearTimeout(logo_timer);
@@ -408,8 +451,8 @@ function try_graph() {
   if (canvas.getContext) {
     var ctx = canvas.getContext('2d');
     var motifs = [];
-    for (var i = 0; i < selected.length; i++) 
-      if (selected[i] != null) motifs.push(selected[i]);
+    for (var i = 0; i < s_motifs.length; i++) 
+      if (s_motifs[i] != null) motifs.push(s_motifs[i]);
     var graph = calc_graph(type, windo, data['seqlen'], motifs);
     draw_graph(ctx, canvas.width, canvas.height, graph);
   }
@@ -434,6 +477,9 @@ function calc_graph(type, windo, seq_len, motifs) {
   var lines;
   switch (type) {
     case 0:
+      lines = calc_moving_avg(motifs, seq_len, windo);
+      break;
+    case 1:
       lines = calc_weighted_moving_avg(motifs, seq_len, windo);
       break;
     default:
@@ -473,6 +519,33 @@ function calc_weighted_moving_avg(motifs, sequence_length, windo) {
         sum += sites[j + k] * weights[k];
       }
       var avg = sum / total_weight;
+      var prob = avg / motif['total_sites'];
+      y.push(prob);
+      x.push(xpos);
+    }
+    lines.push({'x': x, 'y': y, 'colouri': motif['colouri']});
+  }
+  return lines;
+}
+
+function calc_moving_avg(motifs, sequence_length, windo) {
+  var lines = [];
+  // calculate weights
+  var half_window = windo / 2;
+  // calculate points
+  for (var i = 0; i < motifs.length; i++) {
+    var motif = motifs[i];
+    var sites = motif['sites'];
+    var x = [];
+    var y = [];
+    var xpos = (motif.len / 2) - (sequence_length / 2) + half_window;
+    var end = sites.length - windo;
+    for (var j = 0; j < end; j++, xpos += 1) {
+      var sum = 0;
+      for (var k = 0; k < windo; k++) {
+        sum += sites[j + k];
+      }
+      var avg = sum / windo;
       var prob = avg / motif['total_sites'];
       y.push(prob);
       x.push(xpos);
@@ -733,7 +806,7 @@ function draw_lines(ctx, w, h, graph) {
     var line = lines[i];
     var x_points = line['x'];
     var y_points = line['y'];
-    ctx.strokeStyle = colours[line['colouri']];
+    ctx.strokeStyle = palate[line['colouri']];
     ctx.beginPath();
     for (var j = 0; j < x_points.length; j++) {
       if (isNaN(x_points[j])) throw "X NaN!";
