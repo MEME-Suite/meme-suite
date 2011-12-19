@@ -58,6 +58,15 @@ div.pop_swatch * table, div.pop_swatch * td, div.pop_swatch * th {
   padding: 0px;
   background-color: white;
 }
+div.pop_logo {
+  position:absolute;
+  z-index:1;
+  top:0px;
+  left:0px;
+  border: 3px outset black;
+  background-color: white;
+  display:none;
+}
 .bin_width {
   text-align: center;
 }

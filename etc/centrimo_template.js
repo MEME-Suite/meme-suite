@@ -5,6 +5,9 @@ var selected = [null, null, null, null, null];
 var selected_swatches = [null, null, null, null, null];
 var updating_swatch = null;
 var swatch_ind = [];
+var dna_alphabet = new Alphabet("ACGT", "A 0.25 C 0.25 G 0.25 T 0.25");
+var logo_timer = null; // timer to draw motif when the mouse pauses on a row
+var logo_motif = null; // motif to draw when timer expires
 set_initial_selected();
 
 function set_initial_selected() {
@@ -169,7 +172,11 @@ function try_tabulate() {
   for (var i = 0; i < filtered.length; i++) {
     var motif = filtered[i];
     var row = tbody.insertRow(tbody.rows.length);
-    add_swatch_cell(row, motif);
+    row.onmouseover = hover_motif;
+    row.onmousemove = hover_motif;
+    row.onmouseout = dehover_motif;
+    row['motif'] = motif;
+    add_swatch_cell(row);
     add_cell(row, create_link(motif['id'], motif['url']));
     add_text_cell(row, motif['alt']);
     add_text_cell(row, log2str(motif['log_pvalue'] + Math.log(data['tested']), 1));
@@ -218,13 +225,11 @@ function log2str(log_val, precision) {
   return "" + m.toFixed(precision) + "e" + e;
 }
 
-function add_swatch_cell(row, motif) {
+function add_swatch_cell(row) {
   var cell = row.insertCell(row.cells.length);
   var swatch = document.createElement('div');
   swatch.className = 'swatch';
-  // attach the motif as a property of the swatch
-  swatch['motif'] = motif;
-  var colouri = motif['colouri'];
+  var colouri = row['motif']['colouri'];
   if (colouri) {
     swatch.style.backgroundColor = colours[colouri];
     if (colouri != 0) selected_swatches[colouri-1] = swatch;
@@ -235,11 +240,14 @@ function add_swatch_cell(row, motif) {
 
 function click_swatch(e) {
   var swatch;
+  var row;
   if (!e) var e = window.event;
   if (e.target) swatch = e.target;
   else if (e.srcElement) swatch = e.srcElement;
   if (swatch.nodeType == 3) swatch = swatch.parentNode;
-  var motif = swatch['motif'];
+  row = swatch.parentNode;
+  while (!row['motif']) row = row.parentNode;
+  var motif = row['motif'];
   var xy = coords(swatch);
   var swatch_chooser = $("swatch_chooser");
   swatch_chooser.style.left = xy[0] + "px";
@@ -260,7 +268,9 @@ function click_swatch(e) {
 
 function choose_swatch(index) {
   if (updating_swatch == null) return;
-  var motif = updating_swatch['motif'];
+  var row = updating_swatch.parentNode;
+  while (!row['motif']) row = row.parentNode;
+  var motif = row['motif'];
   var prev_colouri = motif['colouri'];
   var new_colouri = swatch_ind[index];
   if (prev_colouri != new_colouri) {
@@ -283,6 +293,60 @@ function choose_swatch(index) {
     try_graph();
   }
   $("swatch_chooser").style.display = "none";
+}
+
+function hover_motif(e) {
+  var target;
+  if (!e) var e = window.event;
+  if (e.target) target = e.target;
+  else if (e.srcElement) target = e.srcElement;
+  while (!target['motif']) {
+    if (target.nodeName == 'BODY') return;
+    target = target.parentNode;
+  }
+  var motif = target['motif'];
+  var popup = $("logo_popup");
+  popup.style.left = (e.pageX + 20) + "px";
+  popup.style.top = (e.pageY + 20) + "px";
+  if (popup['motif'] == motif) {
+    popup.style.display = "block";
+  } else if (logo_motif != motif) {
+    if (logo_timer) clearTimeout(logo_timer);
+    logo_motif = motif;
+    logo_timer = setTimeout(delay_draw_logo, 200);
+  }
+ 
+}
+
+function dehover_motif(e) {
+  var row;
+  if (!e) var e = window.event;
+  if (e.target) row = e.target;
+  else if (e.srcElement) row = e.srcElement;
+
+  var popup = $("logo_popup");
+  popup.style.display = "none";
+  if (logo_timer) clearTimeout(logo_timer);
+  logo_motif = null;
+}
+
+function delay_draw_logo() {
+  if (logo_motif == null) return;
+  var pspm = new Pspm(logo_motif['pwm'], logo_motif['id'], 0, 0, 
+      logo_motif['motif_nsites'], logo_motif['motif_evalue']);
+  var canvas = $("logo_popup_canvas");
+  var logo = logo_1(dna_alphabet, "", pspm);
+  draw_logo_on_canvas(logo, canvas, false, 0.5);
+  var pspm_rc = pspm.copy().reverse_complement(dna_alphabet);
+  var canvas_rc = $("logo_popup_canvas_rc");
+  var logo_rc = logo_1(dna_alphabet, "", pspm_rc);
+  draw_logo_on_canvas(logo_rc, canvas_rc, false, 0.5);
+
+  var popup = $("logo_popup");
+  popup.style.display = "block";
+  popup['motif'] = logo_motif;
+  logo_timer = null;
+  logo_motif = null;
 }
 
 function sort_id(m1, m2) {

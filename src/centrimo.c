@@ -678,6 +678,8 @@ static void output_motif_json(JSONWR_T* json, MOTIF_STATS_T* stats,
   }
   mlen = get_motif_length(motif);
   jsonwr_lng_prop(json, "len", mlen);
+  jsonwr_dbl_prop(json, "motif_evalue", get_motif_evalue(motif));
+  jsonwr_dbl_prop(json, "motif_nsites", get_motif_nsites(motif));
   if (get_motif_url(motif) && *get_motif_url(motif)) {
     jsonwr_str_prop(json, "url", get_motif_url(motif));
   }

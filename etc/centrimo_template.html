@@ -3,11 +3,13 @@
   <head>
     <title>Centrimo</title>
     <script src="centrimo_data.js"></script>
+    <script src="motif_logo.js"></script>
     <script src="centrimo_template.js"></script>
     <link rel="stylesheet" type="text/css" href="centrimo_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
   </head>
   <body onload="page_loaded()" onpageshow="page_shown(event)">
+    <!-- Popups -->
     <div id="swatch_chooser" class="pop_swatch">
       <table>
         <tr>
@@ -20,6 +22,11 @@
         </tr>
       </table>
     </div>
+    <div id="logo_popup" class="pop_logo">
+      <canvas id="logo_popup_canvas" width="200" height="50"></canvas>
+      <canvas id="logo_popup_canvas_rc" width="200" height="50"></canvas>
+    </div>
+    <!-- Page starts here -->
     <div id="top" class="pad1">
       <h1><img src="http://vm2.ucsd.edu:8080/meme/doc/images/centrimo_logo.png" alt="CentriMo" /></h1>
       <p>

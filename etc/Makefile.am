@@ -81,6 +81,7 @@ ETCFILES = \
   meme-chip.tmpl \
   meme-to-html.xsl \
   meme.doc \
+  motif_logo.js \
   prior1.plib \
   prior30.plib \
   spamo_template.eps \
