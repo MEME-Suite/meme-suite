@@ -814,7 +814,7 @@ void rsc_load_motifs() {
     } else {
       // Build and scale PSSM for each motif
       PSSM_T *newpssm = build_motif_pssm(motif_at(motifs.motifs, i),
-          motifs.bg_freqs, motifs.bg_freqs, NULL, 0.0,
+          motifs.bg_freqs, motifs.bg_freqs, NULL, 1.0,
           range, gcbins, FALSE);
       motifs.pssms[i] = *newpssm;
       if (i % 2 != 0) {

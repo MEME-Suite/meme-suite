@@ -5,13 +5,13 @@
  * PROJECT: MEME suite
  * COPYRIGHT: 2008, Robert McLeay
  *
- * RAMEN is a yet unpublished algorithm that seeks to assist in
+ * RAMEN seeks to assist in
  * determining whether a given transcription factor regulates a set
  * of genes that have been found by an experimental method that
  * provides ranks, such as microarray or ChIp-chip.
  *
+ * See McLeay and Bailey, 2010. 
  *
- * RAMEN is a code name. The name will change prior to publication.
  ********************************************************************/
 
 #include <assert.h>
@@ -101,91 +101,91 @@ void ramen_set_defaults() {
  *************************************************************************/
 int main(int argc, char *argv[]) {
 
-  /* Record the execution start and end times */
-  t0 = time(NULL);
-  c0 = clock();
+		/* Record the execution start and end times */
+		t0 = time(NULL);
+		c0 = clock();
 
-  ramen_set_defaults(); //Set default cmd line args
-  ramen_getopt(argc, argv); //Get command line args
+		ramen_set_defaults(); //Set default cmd line args
+		ramen_getopt(argc, argv); //Get command line args
 
-  ramen_load_motifs(); //Load the motifs from the file
-  motifs.bg_freqs = ramen_load_background(); //Determine nucleotide freqs. to do odds
-  
-  ramen_scan_sequences(); //Load each sequence, scanning with each motif to determine score
-  ramen_get_scores(); //Do the significance tests to associate each motif with the set.
+		ramen_load_motifs(); //Load the motifs from the file
+		motifs.bg_freqs = ramen_load_background(); //Determine nucleotide freqs. to do odds
 
-  ramen_print_results(); //Print out results
-  
-  ramen_terminate(0); //Successfully end.
+		ramen_scan_sequences(); //Load each sequence, scanning with each motif to determine score
+		ramen_get_scores(); //Do the significance tests to associate each motif with the set.
 
-  return 0; //shuts up a warning.
+		ramen_print_results(); //Print out results
+
+		ramen_terminate(0); //Successfully end.
+
+		return 0; //shuts up a warning.
 }
 
 
 void ramen_getopt(int argc, char *argv[]) {
-  const int num_options = 12;
-  cmdoption const motif_scan_options[] = {
-    {"bgfile", REQUIRED_VALUE},
-    {"bgformat", REQUIRED_VALUE},
-    {"repeats", REQUIRED_VALUE},
-    {"pseudocount", REQUIRED_VALUE},
-    {"pvalue-cutoff", REQUIRED_VALUE},
-    {"verbose", REQUIRED_VALUE},
-    {"linreg-dumpdir", REQUIRED_VALUE},
-    {"linreg-switchxy", REQUIRED_VALUE},
-    {"log-fscores", REQUIRED_VALUE},
-    {"log-pwmscores", REQUIRED_VALUE},
-    {"normalise-motifs", REQUIRED_VALUE},
-    {"help", NO_VALUE},
-  };
+		const int num_options = 12;
+		cmdoption const motif_scan_options[] = {
+				{"bgfile", REQUIRED_VALUE},
+				{"bgformat", REQUIRED_VALUE},
+				{"repeats", REQUIRED_VALUE},
+				{"pseudocount", REQUIRED_VALUE},
+				{"pvalue-cutoff", REQUIRED_VALUE},
+				{"verbose", REQUIRED_VALUE},
+				{"linreg-dumpdir", REQUIRED_VALUE},
+				{"linreg-switchxy", REQUIRED_VALUE},
+				{"log-fscores", REQUIRED_VALUE},
+				{"log-pwmscores", REQUIRED_VALUE},
+				{"normalise-motifs", REQUIRED_VALUE},
+				{"help", NO_VALUE},
+		};
 
-  int option_index = 0;
-  char* option_name = NULL;
-  char* option_value = NULL;
-  const char * message = NULL;
-  BOOLEAN_T bad_options = FALSE;
-  int i;
+		int option_index = 0;
+		char* option_name = NULL;
+		char* option_value = NULL;
+		const char * message = NULL;
+		BOOLEAN_T bad_options = FALSE;
+		int i;
 
-  if (simple_setopt(argc, argv, num_options, motif_scan_options) != NO_ERROR) {
-    die("Error processing command line options: option name too long.\n");
-  }
+		if (simple_setopt(argc, argv, num_options, motif_scan_options) != NO_ERROR) {
+				die("Error processing command line options: option name too long.\n");
+		}
 
-  /*
-   * Now parse the command line options
-   */
-  //simple_getopt will return 0 when there are no more options to parse
-  while(simple_getopt(&option_name, &option_value, &option_index) > 0) {
-    if (strcmp(option_name, "bgfile") == 0) {
-      args.bg_filename = option_value;
-    } else if (strcmp(option_name, "bgformat") == 0) {
-      if (atoi(option_value)==MOTIF_BG) {
-        args.bg_format = MOTIF_BG;
-      } else if (atoi(option_value)==FILE_BG) {
-        args.bg_format = FILE_BG;
-      } else if (atoi(option_value)==UNIFORM_BG) {
-        args.bg_format = UNIFORM_BG;
-      } else {
-        ramen_usage();
-        ramen_terminate(1);
-      }
-        } else if (strcmp(option_name, "pvalue-cutoff") == 0) {
-            args.pvalue_cutoff = atof(option_value);
-        } else if (strcmp(option_name, "repeats") == 0) {
-            args.repeats = atof(option_value);
-    } else if (strcmp(option_name, "pseudocount") == 0) {
-      args.pseudocount = atof(option_value);
-    } else if (strcmp(option_name, "verbose") == 0) {
-      args.verbose = atoi(option_value);
-      verbosity = args.verbose;
-      if (args.verbose <= INVALID_VERBOSE || args.verbose > DUMP_VERBOSE) {
-        ramen_usage();
-        ramen_terminate(1);
-      }
-    } else if (strcmp(option_name, "log-fscores") == 0) {
-      if (strcmp(option_value,"on")==0) {
-        args.log_fscores = TRUE;
-      } else if (strcmp(option_value,"off")==0){
-        args.log_fscores = FALSE;
+		/*
+		 * Now parse the command line options
+		 */
+		//simple_getopt will return 0 when there are no more options to parse
+		while(simple_getopt(&option_name, &option_value, &option_index) > 0) {
+				if (strcmp(option_name, "bgfile") == 0) {
+						args.bg_filename = option_value;
+				} else if (strcmp(option_name, "bgformat") == 0) {
+						if (atoi(option_value)==MOTIF_BG) {
+								args.bg_format = MOTIF_BG;
+						} else if (atoi(option_value)==FILE_BG) {
+								args.bg_format = FILE_BG;
+						} else if (atoi(option_value)==UNIFORM_BG) {
+								args.bg_format = UNIFORM_BG;
+						} else {
+								ramen_usage();
+								ramen_terminate(1);
+						}
+				} else if (strcmp(option_name, "pvalue-cutoff") == 0) {
+						args.pvalue_cutoff = atof(option_value);
+				} else if (strcmp(option_name, "repeats") == 0) {
+						args.repeats = atof(option_value);
+				} else if (strcmp(option_name, "pseudocount") == 0) {
+						args.pseudocount = atof(option_value);
+				} else if (strcmp(option_name, "verbose") == 0) {
+						args.verbose = atoi(option_value);
+						verbosity = args.verbose;
+						if (args.verbose <= INVALID_VERBOSE || args.verbose > DUMP_VERBOSE) {
+								ramen_usage();
+								ramen_terminate(1);
+						}
+				} else if (strcmp(option_name, "log-fscores") == 0) {
+						if (strcmp(option_value,"on")==0) {
+								args.log_fscores = TRUE;
+						} else if (strcmp(option_value,"off")==0){
+								args.log_fscores = FALSE;
       } else {
         ramen_usage();
         ramen_terminate(1);
@@ -386,180 +386,113 @@ void ramen_load_motifs() {
   motif_list_to_array(read_motifs, &(motifs.motifs), &(motifs.num));
   //free the list of motifs
   free_motifs(read_motifs);
+  
+  // Allocate arrays for matrices and p-value lookup tables.
+  motifs.pssms = malloc(sizeof(PSSM_T) * motifs.num); //will include reverse complement
+  motifs.pv_lookup = malloc(sizeof(ARRAY_T*)* motifs.num);
 
   // check reverse complements.
   assert(motifs.num / 2 == num_motifs_before_rc);
   // reset motif count to before rev comp
   motifs.num = num_motifs_before_rc;
 
-  motifs.pssms = malloc(sizeof(PSSM_T) * motifs.num); //will include reverse complement
   for (i=0;i<2*motifs.num;i++) {
     // Build and scale PSSM for each motif
     PSSM_T *newpssm = build_motif_pssm(motif_at(motifs.motifs, i),
-        motifs.bg_freqs, motifs.bg_freqs, NULL, 0.0, range,
-        gcbins, TRUE);
+        motifs.bg_freqs, motifs.bg_freqs, NULL, 1.0, range,
+        gcbins, FALSE);
     motifs.pssms[i] = *newpssm;
-    if (i > 0 && i % 2 != 0) {
+    if (i % 2 != 0) {
       assert(get_num_rows(motifs.pssms[i].matrix) == get_num_rows(motifs.pssms[i-1].matrix)); 
     }
   }
 
 }
 
-/*
- * TODO: This code taken from ama.c - let's rewrite it properly.
- 
-void ramen_load_motifs() {
-  ARRAYLST_T* read_motifs;
-  MREAD_T *mread;
-  int num_motifs_before_rc = 0;
-  int i;
-  int j;
-
-
-  // clear the motifs structure
-  memset(&motifs, 0, sizeof(ramen_motifs_t));
-  read_motifs = arraylst_create();
-  if (args.motif_format == MEME_FORMAT) {
-    for (i = 0; i < args.number_motif_files; i++) {
-      mread = mread_create(args.motif_filenames[i], OPEN_MFILE);
-      mread_set_bg_source(mread, args.bg_filename);
-      mread_set_pseudocount(mread, args.pseudocount);
-
-      mread_load(mread, read_motifs);
-      if (!(motifs.bg_freqs)) motifs.bg_freqs = mread_get_background(mread);
-
-      mread_destroy(mread);
-    }
-
-    // reverse complement the originals adding to the original read in list
-    num_motifs_before_rc = arraylst_size(read_motifs);
-    add_reverse_complements(read_motifs);        
-
-    //Allocate array for the motifs
-    motif_list_to_array(read_motifs, &(motifs.motifs), &(motifs.num));
-    //free the list of motifs
-    free_motifs(read_motifs);
-        
-    motifs.pssms = malloc(sizeof(PSSM_T) * motifs.num); //will include reverse complement
-        
-  }
-//else if (args.motif_format == REGEXP_FORMAT) { // FIXME: REGEXP not implemented
-//  //Allocate memory for the motifs
-//  //x2 for rev. complement
-//  motifs.motifs = malloc(sizeof(MOTIF_T) * MAX_MOTIFS * 2);
-//  read_regexp_file(args.motif_filenames[i], &motifs.num, motifs.motifs); // FIXME: adjust for multiple motif files
-//}
-
-  // check reverse complements.
-  assert(motifs.num / 2 == num_motifs_before_rc); // FIXME num_motifs_before_rc should be set if we implement REGEXP_FORMAT
-  // reset motif count to before rev comp
-  motifs.num = num_motifs_before_rc;
-
-  //Now, we need to convert the motifs into odds matrices if we're doing that kind of scoring
-  // FIXME if we put back regular expressions, don't do this: (args.motif_format != REGEXP_FORMAT)
-  //fprintf(stderr, "bgf: %i pssms: %i", args.bg_format, args.localbg_pssms);
-  for (i=0;i<2*motifs.num;i++) {
-    if (MOTIF_PWM != args.motif_mode || TOTAL_HITS != args.scoring) {
-      convert_to_odds_matrix(motif_at(motifs.motifs, i), motifs.bg_freqs);
-    } else {
-      // Build and scale PSSM for each motif
-      PSSM_T *newpssm = build_motif_pssm(motif_at(motifs.motifs, i),
-          motifs.bg_freqs, motifs.bg_freqs, NULL, 0.0,
-          range, gcbins, FALSE);
-      motifs.pssms[i] = *newpssm;
-      if (i % 2 != 0) {
-        assert(get_num_rows(motifs.pssms[i].matrix) == get_num_rows(motifs.pssms[i-1].matrix)); 
-      }
-    }
-  }
-}
-*/
-
 void ramen_scan_sequences() {
-  FILE* seq_file = NULL;
-  MOTIF_T* motif = NULL;
-  MOTIF_T* rev_motif = NULL;
-  SEQ_T* sequence = NULL;
-  SCANNED_SEQUENCE_T* scanned_seq = NULL;
-  PATTERN_T* pattern;
-  int i;
-  int j;
-  SEQ_T** seq_list;
-  int num_seqs;
-  int seq_len;
-  //For the bdb_bg mode:
-  ARRAY_T* seq_bg_freqs;
-  double atcontent;
-  double roundatcontent;
-  double avg_seq_length = 0;
+		FILE* seq_file = NULL;
+		MOTIF_T* motif = NULL;
+		MOTIF_T* rev_motif = NULL;
+		SEQ_T* sequence = NULL;
+		SCANNED_SEQUENCE_T* scanned_seq = NULL;
+		PATTERN_T* pattern;
+		int i;
+		int j;
+		SEQ_T** seq_list;
+		int num_seqs;
+		int seq_len;
+		//For the bdb_bg mode:
+		ARRAY_T* seq_bg_freqs;
+		double atcontent;
+		double roundatcontent;
+		double avg_seq_length = 0;
 
-  //Open the file.
-  if (open_file(args.sequence_filename, "r", FALSE, "FASTA", "sequences", &seq_file) == 0) {
-    fprintf(stderr, "Couldn't open the file %s.\n", args.sequence_filename);
-    ramen_terminate(1);
-  }
+		//Open the file.
+		if (open_file(args.sequence_filename, "r", FALSE, "FASTA", "sequences", &seq_file) == 0) {
+				fprintf(stderr, "Couldn't open the file %s.\n", args.sequence_filename);
+				ramen_terminate(1);
+		}
 
-  //Start reading in the sequences
-  read_many_fastas(ramen_alph, seq_file, MAX_SEQ_LENGTH, &num_seqs, &seq_list);
+		//Start reading in the sequences
+		read_many_fastas(ramen_alph, seq_file, MAX_SEQ_LENGTH, &num_seqs, &seq_list);
 
 
-  seq_ids = new_string_list();
-  seq_fscores = allocate_array(num_seqs);
+		seq_ids = new_string_list();
+		seq_fscores = allocate_array(num_seqs);
 
-  //Allocate the required space for results
-  results = malloc(sizeof(double*) * motifs.num);
-  for (i=0;i<motifs.num;i++) {
-    results[i] = malloc(sizeof(double)*num_seqs);
-  }
+		//Allocate the required space for results
+		results = malloc(sizeof(double*) * motifs.num);
+		for (i=0;i<motifs.num;i++) {
+				results[i] = malloc(sizeof(double)*num_seqs);
+		}
 
-  for (j=0;j<num_seqs;j++) {
+		for (j=0;j<num_seqs;j++) {
 
-    fprintf(stderr, "\rScanning %i of %i sequences...", j+1, num_seqs);
+				fprintf(stderr, "\rScanning %i of %i sequences...", j+1, num_seqs);
 
-    //copy the pointer into our current object for clarity
-    sequence = seq_list[j];
+				//copy the pointer into our current object for clarity
+				sequence = seq_list[j];
 
-    //Read the fluorescence data from the description field.
-    add_string(get_seq_name(sequence),seq_ids);
-    seq_len = get_seq_length(sequence);
-    set_array_item(j,atof(get_seq_description(sequence)),seq_fscores);
+				//Read the fluorescence data from the description field.
+				add_string(get_seq_name(sequence),seq_ids);
+				seq_len = get_seq_length(sequence);
+				set_array_item(j,atof(get_seq_description(sequence)),seq_fscores);
 
-    // cumulative log probability of sequence using sequence-dependent background required for
-    // ama scanning: leave out for now since we did without it for now and pass in NULL: FIXME
-    double *logcumback = NULL;
+				// cumulative log probability of sequence using sequence-dependent background required for
+				// ama scanning: leave out for now since we did without it for now and pass in NULL: FIXME
+				double *logcumback = NULL;
 
-    BOOLEAN_T needs_postprocessing; // ama_sequence_scan always sets this to TRUE
-    for (i=0;i<motifs.num;i++) {
-      int motifindex = i*2;
-			results[i][j] = 0;
+				BOOLEAN_T needs_postprocessing; // ama_sequence_scan always sets this to TRUE
+				for (i=0;i<motifs.num;i++) {
+						int motifindex = i*2;
+						results[i][j] = 0;
 
-			int strand;
-      for (strand = 0; strand < 2; strand++) { // do each strand separately
-				results[i][j] += ramen_score_sequence(sequence, motif_at(motifs.motifs, motifindex+strand),
-											 											motifs.bg_freqs, NULL, 1, &motifs.pssms[motifindex+strand]);   
-      }
+						int strand;
+						for (strand = 0; strand < 2; strand++) { // do each strand separately
+								results[i][j] += ramen_score_sequence(sequence, motif_at(motifs.motifs, motifindex+strand),
+												motifs.bg_freqs, NULL, 1, &motifs.pssms[motifindex+strand]);   
+						}
 
-      if (TRUE == args.linreg_normalise) {
-        int k;
-        double maxscore = 1;
-        motif = motif_at(motifs.motifs,motifindex); 
-        for (k=0;k<get_motif_length(motif);k++) {
-          double maxprob = 0;
-          if (maxprob < get_matrix_cell(k, alph_index(ramen_alph, 'A'), get_motif_freqs(motif)))
-            maxprob = get_matrix_cell(k, alph_index(ramen_alph, 'A'), get_motif_freqs(motif));
-          if (maxprob < get_matrix_cell(k, alph_index(ramen_alph, 'C'), get_motif_freqs(motif)))
-            maxprob = get_matrix_cell(k, alph_index(ramen_alph, 'C'), get_motif_freqs(motif));
-          if (maxprob < get_matrix_cell(k, alph_index(ramen_alph, 'G'), get_motif_freqs(motif)))
-            maxprob = get_matrix_cell(k, alph_index(ramen_alph, 'G'), get_motif_freqs(motif));
-          if (maxprob < get_matrix_cell(k, alph_index(ramen_alph, 'T'), get_motif_freqs(motif)))
-            maxprob = get_matrix_cell(k, alph_index(ramen_alph, 'T'), get_motif_freqs(motif));
-          maxscore *= maxprob;
-        }
-        results[i][j] /= maxscore;
-      }
-    }
-  }
+						if (TRUE == args.linreg_normalise) {
+								int k;
+								double maxscore = 1;
+								motif = motif_at(motifs.motifs,motifindex); 
+								for (k=0;k<get_motif_length(motif);k++) {
+										double maxprob = 0;
+										if (maxprob < get_matrix_cell(k, alph_index(ramen_alph, 'A'), get_motif_freqs(motif)))
+												maxprob = get_matrix_cell(k, alph_index(ramen_alph, 'A'), get_motif_freqs(motif));
+										if (maxprob < get_matrix_cell(k, alph_index(ramen_alph, 'C'), get_motif_freqs(motif)))
+												maxprob = get_matrix_cell(k, alph_index(ramen_alph, 'C'), get_motif_freqs(motif));
+										if (maxprob < get_matrix_cell(k, alph_index(ramen_alph, 'G'), get_motif_freqs(motif)))
+												maxprob = get_matrix_cell(k, alph_index(ramen_alph, 'G'), get_motif_freqs(motif));
+										if (maxprob < get_matrix_cell(k, alph_index(ramen_alph, 'T'), get_motif_freqs(motif)))
+												maxprob = get_matrix_cell(k, alph_index(ramen_alph, 'T'), get_motif_freqs(motif));
+										maxscore *= maxprob;
+								}
+								results[i][j] /= maxscore;
+						}
+				}
+		}
 
 }
 
@@ -599,8 +532,8 @@ long ramen_score_sequence(
     ARRAY_T* pv_lookup = pssm->pv;
     MATRIX_T* pssm_matrix = pssm->matrix;
     long count = 0;
-		long windows = 0;
-		double sum_odds = 0;
+	long windows = 0;
+	double sum_odds = 0;
     
     // Get data for sequence
     char* raw_seq = get_raw_sequence(seq);
@@ -633,7 +566,6 @@ long ramen_score_sequence(
             }
             
             scaled_log_odds += get_matrix_cell(motif_position, aindex, pssm_matrix);
-            
         }
         
         if (process_window == TRUE) {
@@ -642,7 +574,7 @@ long ramen_score_sequence(
             }
             double pvalue = get_array_item((int) scaled_log_odds, pv_lookup);
             sum_odds += scaled_log_odds;
-						windows++;
+	    windows++;
             if (pvalue < pthresh) count++;
         }
     }
@@ -752,11 +684,11 @@ void ramen_print_results() {
     if (result->m < 0 && ramen_bonferroni_correction(result->p,motifs.num) <= args.pvalue_cutoff) {
       if (0 == result->p) { //We show the p-value as being less than the lowest possible
         printf("%-10i%-10s%-13g< %-13g< %-15g%-15g%-15g\n", //"%i\t%s\t%g\t%g\t%g\t%g\t%g\n",
-               ++count, result->motif_id + 1, result->mse, ramen_bonferroni_correction(1.0/(args.repeats+1),motifs.num), 1.0/(args.repeats+1), result->m, result->b);
+               ++count, result->motif_id, result->mse, ramen_bonferroni_correction(1.0/(args.repeats+1),motifs.num), 1.0/(args.repeats+1), result->m, result->b);
         //The motif_id + 1 is to remove the strand sign from the motif's name.
       } else {
         printf("%-10i%-10s%-15g%-15g%-15g%-15g%-15g\n", //"%i\t%s\t%g\t%g\t%g\t%g\t%g\n",
-               ++count, result->motif_id + 1, result->mse, ramen_bonferroni_correction(result->p,motifs.num), result->p, result->m, result->b);
+               ++count, result->motif_id, result->mse, ramen_bonferroni_correction(result->p,motifs.num), result->p, result->m, result->b);
         //The motif_id + 1 is to remove the strand sign from the motif's name.
       }
     }
@@ -774,11 +706,11 @@ void ramen_print_results() {
     if (result->m >= 0  && ramen_bonferroni_correction(result->p,motifs.num) <= args.pvalue_cutoff) {
       if (0 == result->p) { //We show the p-value as being less than the lowest possible
         printf("%-10i%-10s%-13g< %-13g< %-15g%-15g%-15g\n", //"%i\t%s\t%g\t%g\t%g\t%g\t%g\n",
-               ++count, result->motif_id + 1, result->mse, ramen_bonferroni_correction(1.0/(args.repeats+1),motifs.num), 1.0/(args.repeats+1), result->m, result->b);
+               ++count, result->motif_id, result->mse, ramen_bonferroni_correction(1.0/(args.repeats+1),motifs.num), 1.0/(args.repeats+1), result->m, result->b);
         //The motif_id + 1 is to remove the strand sign from the motif's name.
       } else {
         printf("%-10i%-10s%-15g%-15g%-15g%-15g%-15g\n", //"%i\t%s\t%g\t%g\t%g\t%g\t%g\n",
-               ++count, result->motif_id + 1, result->mse, ramen_bonferroni_correction(result->p,motifs.num), result->p, result->m, result->b);
+               ++count, result->motif_id, result->mse, ramen_bonferroni_correction(result->p,motifs.num), result->p, result->m, result->b);
         //The motif_id + 1 is to remove the strand sign from the motif's name.
       }
     }
