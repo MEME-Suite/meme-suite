@@ -31,6 +31,7 @@
 #include "simple-getopt.h"
 #include "ranksum_test.h"
 #include "motif.h"
+#include "motif-in.h"
 #include "array.h"
 #include "macros.h"
 #include "motif-in.h"
@@ -52,8 +53,7 @@ static long ramen_score_sequence(
                         MOTIF_T*        motif,    // motif to score
                         ARRAY_T*        bg_freqs, // 0-order background
                         char*           seq_name, // name of sequence (if NULL get from seq
-                        double          pthresh,  // only score pvalues < pthresh
-                        PSSM_T*         pssm      // PSSM representation of motif
+                        double          pthresh  // only score pvalues <= pthresh
 );
 
 /*
@@ -62,7 +62,6 @@ static long ramen_score_sequence(
 
 ALPH_T ramen_alph = DNA_ALPH;
 ramen_motifs_t motifs;
-MATRIX_T* pssms;
 
 time_t  t0, t1; /* measuring time */
 clock_t c0, c1; /* measuring cpu_time */
@@ -108,8 +107,8 @@ int main(int argc, char *argv[]) {
 		ramen_set_defaults(); //Set default cmd line args
 		ramen_getopt(argc, argv); //Get command line args
 
-		ramen_load_motifs(); //Load the motifs from the file
 		motifs.bg_freqs = ramen_load_background(); //Determine nucleotide freqs. to do odds
+		ramen_load_motifs(); //Load the motifs from the file
 
 		ramen_scan_sequences(); //Load each sequence, scanning with each motif to determine score
 		ramen_get_scores(); //Do the significance tests to associate each motif with the set.
@@ -369,7 +368,11 @@ void ramen_load_motifs() {
 	read_motifs = arraylst_create();
   for (i = 0; i < args.number_motif_files; i++) {
       mread = mread_create(args.motif_filenames[i], OPEN_MFILE);
-      mread_set_bg_source(mread, args.bg_filename);
+      if (args.bg_format == FILE_BG) {
+		mread_set_bg_source(mread, args.bg_filename);
+      } else {
+		mread_set_background(mread, motifs.bg_freqs);
+      }
       mread_set_pseudocount(mread, args.pseudocount);
 
       mread_load(mread, read_motifs);
@@ -382,31 +385,39 @@ void ramen_load_motifs() {
   num_motifs_before_rc = arraylst_size(read_motifs);
   add_reverse_complements(read_motifs);        
   motifs.num = arraylst_size(read_motifs);
-	//Allocate array for the motifs
+  //Allocate array for the motifs
   motif_list_to_array(read_motifs, &(motifs.motifs), &(motifs.num));
   //free the list of motifs
   free_motifs(read_motifs);
   
-  // Allocate arrays for matrices and p-value lookup tables.
-  motifs.pssms = malloc(sizeof(PSSM_T) * motifs.num); //will include reverse complement
-  motifs.pv_lookup = malloc(sizeof(ARRAY_T*)* motifs.num);
 
   // check reverse complements.
   assert(motifs.num / 2 == num_motifs_before_rc);
   // reset motif count to before rev comp
   motifs.num = num_motifs_before_rc;
 
+  //Now, we need to convert the motifs into odds matrices if we're doing that kind of scoring
   for (i=0;i<2*motifs.num;i++) {
-    // Build and scale PSSM for each motif
-    PSSM_T *newpssm = build_motif_pssm(motif_at(motifs.motifs, i),
-        motifs.bg_freqs, motifs.bg_freqs, NULL, 1.0, range,
-        gcbins, FALSE);
-    motifs.pssms[i] = *newpssm;
-    if (i % 2 != 0) {
-      assert(get_num_rows(motifs.pssms[i].matrix) == get_num_rows(motifs.pssms[i-1].matrix)); 
+	  convert_to_odds_matrix(motif_at(motifs.motifs, i), motifs.bg_freqs);
+  }
+}
+
+/*************************************************************************
+ * Converts the motif frequency matrix into a odds matrix: taken from old ama-scan.c
+ *************************************************************************/
+void convert_to_odds_matrix(MOTIF_T* motif, ARRAY_T* bg_freqs){
+  const int asize = alph_size(get_motif_alph(motif), ALPH_SIZE);
+  int motif_position_index,alph_index;
+  MATRIX_T *freqs;
+  freqs = get_motif_freqs(motif);
+    
+  const int num_motif_positions = get_num_rows(freqs);
+  for (alph_index=0;alph_index<asize;++alph_index){
+    double bg_likelihood = get_array_item(alph_index, bg_freqs);
+    for (motif_position_index=0;motif_position_index<num_motif_positions;++motif_position_index){
+      freqs->rows[motif_position_index]->items[alph_index] /= bg_likelihood;
     }
   }
-
 }
 
 void ramen_scan_sequences() {
@@ -470,8 +481,9 @@ void ramen_scan_sequences() {
 						int strand;
 						for (strand = 0; strand < 2; strand++) { // do each strand separately
 								results[i][j] += ramen_score_sequence(sequence, motif_at(motifs.motifs, motifindex+strand),
-												motifs.bg_freqs, NULL, 1, &motifs.pssms[motifindex+strand]);   
+												motifs.bg_freqs, NULL, 1);   
 						}
+						results[i][j] /= 2.0;
 
 						if (TRUE == args.linreg_normalise) {
 								int k;
@@ -520,8 +532,7 @@ long ramen_score_sequence(
                                MOTIF_T*        motif,    // motif to score
                                ARRAY_T*        bg_freqs, // 0-order background
                                char*           seq_name, // name of sequence (if NULL get from seq
-                               double          pthresh,  // only score pvalues < pthresh
-                               PSSM_T*         pssm      // PSSM representation of motif
+                               double          pthresh  // only score pvalues <= pthresh
 )
 {
     assert(seq != NULL);
@@ -529,8 +540,6 @@ long ramen_score_sequence(
     assert(get_motif_alph(motif) == DNA_ALPH);
     assert(bg_freqs != NULL);
     
-    ARRAY_T* pv_lookup = pssm->pv;
-    MATRIX_T* pssm_matrix = pssm->matrix;
     long count = 0;
 	long windows = 0;
 	double sum_odds = 0;
@@ -546,7 +555,7 @@ long ramen_score_sequence(
     for (seq_index = 0; seq_index < n_sites; seq_index++) {
         
         BOOLEAN_T process_window = TRUE;
-        double scaled_log_odds = 0.0;
+        double odds = 1.0;
         
         if ((verbosity >= HIGH_VERBOSE) && (((seq_index + 1) % 10000000) == 0)) {
             fprintf(stderr, "Scoring position %d.\n", seq_index + 1);
@@ -564,21 +573,16 @@ long ramen_score_sequence(
                 process_window = FALSE;
                 break;
             }
-            
-            scaled_log_odds += get_matrix_cell(motif_position, aindex, pssm_matrix);
+            //RAMEN uses odds matrices, NOT log-odds.
+            odds *= get_matrix_cell(motif_position, aindex, get_motif_freqs(motif));
         }
         
         if (process_window == TRUE) {
-            if ((int)scaled_log_odds >= get_array_length(pv_lookup)) {
-                scaled_log_odds = (float)(get_array_length(pv_lookup) - 1);
-            }
-            double pvalue = get_array_item((int) scaled_log_odds, pv_lookup);
-            sum_odds += scaled_log_odds;
+            sum_odds += odds;
 	    windows++;
-            if (pvalue < pthresh) count++;
         }
     }
-    
+    fprintf(stderr, "\nSequence score = (sum_odds / windows) ||| %f = (%f / %d)\n", sum_odds / windows, sum_odds, windows);
     return sum_odds / windows;
 }
 
