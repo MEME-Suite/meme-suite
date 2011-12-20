@@ -1,8 +1,10 @@
-var palate = ["white", "cyan", "blue", "#FF00FF", "#00FF00", "red"];
+var palate = ["white", "cyan", "blue", "#FF00FF", "#00FF00", "red", "orange"];
 var INT_MAX = 9007199254740992;
 
 var s_motifs = [];
 var s_swatches = [];
+var s_logos = []
+var swap = null;
 var dna_alphabet = new Alphabet("ACGT", "A 0.25 C 0.25 G 0.25 T 0.25");
 var logo_timer = null; // timer to draw motif when the mouse pauses on a row
 var logo_motif = null; // motif to draw when timer expires
@@ -12,6 +14,7 @@ function set_initial_selected() {
   for (var i = 0; i < palate.length -1; i++) {
     s_motifs[i] = null;
     s_swatches[i] = null;
+    s_logos[i] = null;
   }
   var motifs = data["motifs"];
   motifs.sort(sort_evalue);
@@ -58,9 +61,11 @@ function clear_selection() {
     var swatch = s_swatches[i-1];
     s_motifs[i-1] = null;
     s_swatches[i-1] = null;
+    s_logos[i-1] = null;
     if (motif) delete motif['colouri'];
     if (swatch) swatch.style.backgroundColor = palate[0];
   }
+  tabulate_graphed_motifs();
   try_graph();
 }
 
@@ -71,6 +76,7 @@ function try_setup() {
   $("filter_binwidth").disabled = !($("filter_on_binwidth").checked);
 
   try_tabulate();
+  tabulate_graphed_motifs();
   try_graph();
 }
 
@@ -181,12 +187,17 @@ function try_tabulate() {
   // add the new rows to the table
   for (var i = 0; i < filtered.length; i++) {
     var motif = filtered[i];
+    var colouri = motif['colouri'];
+    if (!colouri) colouri = 0;
     var row = tbody.insertRow(tbody.rows.length);
-    row.onmouseover = hover_motif;
-    row.onmousemove = hover_motif;
-    row.onmouseout = dehover_motif;
+    row.onmouseover = hover_logo;
+    row.onmousemove = hover_logo;
+    row.onmouseout = dehover_logo;
     row['motif'] = motif;
-    add_swatch_cell(row);
+    var swatch = make_swatch(palate[colouri]);
+    swatch.onclick = toggle_graph_motif;
+    if (colouri != 0) s_swatches[colouri -1] = swatch;
+    add_cell(row, swatch);
     add_cell(row, create_link(motif['id'], motif['url']));
     add_text_cell(row, motif['alt']);
     add_text_cell(row, log2str(motif['log_pvalue'] + Math.log(data['tested']), 1));
@@ -212,6 +223,24 @@ function create_link(text, url) {
   return textNode;
 }
 
+function log2str(log_val, precision) {
+  var log10_val = log_val / Math.log(10);
+  var e = Math.floor(log10_val);
+  var m = Math.pow(10, log10_val - e);
+  if (m + (0.5 * Math.pow(10, -precision)) >= 10) {
+    m = 1;
+    e += 1;
+  }
+  return "" + m.toFixed(precision) + "e" + e;
+}
+
+function make_swatch(colour) {
+  var swatch = document.createElement('div');
+  swatch.className = 'swatch';
+  swatch.style.backgroundColor = colour;
+  return swatch;
+}
+
 function add_cell(row, node, cls) {
   var cell = row.insertCell(row.cells.length);
   if (node) cell.appendChild(node);
@@ -224,31 +253,7 @@ function add_text_cell(row, text, cls) {
   add_cell(row, node, cls);
 }
 
-function log2str(log_val, precision) {
-  var log10_val = log_val / Math.log(10);
-  var e = Math.floor(log10_val);
-  var m = Math.pow(10, log10_val - e);
-  if (m + (0.5 * Math.pow(10, -precision)) >= 10) {
-    m = 1;
-    e += 1;
-  }
-  return "" + m.toFixed(precision) + "e" + e;
-}
-
-function add_swatch_cell(row) {
-  var cell = row.insertCell(row.cells.length);
-  var swatch = document.createElement('div');
-  swatch.className = 'swatch';
-  var colouri = row['motif']['colouri'];
-  if (colouri) {
-    swatch.style.backgroundColor = palate[colouri];
-    if (colouri != 0) s_swatches[colouri-1] = swatch;
-  }
-  swatch.onclick = click_swatch;
-  cell.appendChild(swatch);
-}
-
-function click_swatch(e) {
+function toggle_graph_motif(e) {
   var swatch;
   if (!e) var e = window.event;
   if (e.target) swatch = e.target;
@@ -265,6 +270,7 @@ function click_swatch(e) {
     var i = motif['colouri'];
     s_motifs[i-1] = null;
     s_swatches[i-1] = null;
+    s_logos[i-1] = null;
     delete motif['colouri'];
     swatch.style.backgroundColor = palate[0];
   } else {
@@ -282,69 +288,86 @@ function click_swatch(e) {
     motif['colouri'] = i;
     swatch.style.backgroundColor = palate[i];
   }
+  tabulate_graphed_motifs();
   try_graph();
 }
 
-/*
-function click_swatch_old(e) {
+function tabulate_graphed_motifs() {
+  swap = null;
+  var graphed = [];
+  for (var i = 1; i < palate.length; i++) {
+    if (s_motifs[i-1]) graphed.push(s_motifs[i-1]);
+  }
+  graphed.sort(sort_evalue);
+
+  var tbl = $("graph_list");
+  var tbody = tbl.tBodies[0];
+  while (tbody.rows.length > 0) {
+    tbody.deleteRow(0);
+  }
+  // add the new rows to the table
+  for (var i = 0; i < graphed.length; i++) {
+    var motif = graphed[i];
+    var colouri = motif['colouri'];
+    if (!colouri) colouri = 0;
+    var row = tbody.insertRow(tbody.rows.length);
+    row['motif'] = motif;
+    var swatch = make_swatch(palate[colouri]);
+    swatch.onmousedown = swap_colour;
+    add_cell(row, swatch);
+    add_cell(row, create_link(motif['id'], motif['url']));
+    if (!s_logos[colouri-1]) {
+      s_logos[colouri-1] = document.createElement("canvas");
+      var pspm = new Pspm(motif['pwm'], motif['id'], 0, 0, 
+          motif['motif_nsites'], motif['motif_evalue']);
+      var logo = logo_1(dna_alphabet, "", pspm);
+      draw_logo_on_canvas(logo, s_logos[colouri-1], false, 0.4);
+    }
+    add_cell(row, s_logos[colouri-1]);
+  }
+}
+
+function swap_colour(e) {
   var swatch;
-  var row;
   if (!e) var e = window.event;
   if (e.target) swatch = e.target;
   else if (e.srcElement) swatch = e.srcElement;
-  if (swatch.nodeType == 3) swatch = swatch.parentNode;
-  row = swatch.parentNode;
+  var row = swatch;
   while (!row['motif']) row = row.parentNode;
   var motif = row['motif'];
-  var xy = coords(swatch);
-  var swatch_chooser = $("swatch_chooser");
-  swatch_chooser.style.left = xy[0] + "px";
-  swatch_chooser.style.top = xy[1] + "px";
-  var colouri = (motif['colouri'] ? motif['colouri'] : 0);
-  $("swatch0").style.backgroundColor = palate[colouri];
-  swatch_ind[0] = colouri;
-  for (var i = 0, j = 1; i < palate.length; i++) {
-    if (i == colouri) continue;
-    var colourpatch = $("swatch"+j);
-    colourpatch.style.backgroundColor = palate[i];
-    swatch_ind[j] = i;
-    j++;
-  }
-  updating_swatch = swatch;
-  $("swatch_chooser").style.display = "block";
-}
-
-function choose_swatch(index) {
-  if (updating_swatch == null) return;
-  var row = updating_swatch.parentNode;
-  while (!row['motif']) row = row.parentNode;
-  var motif = row['motif'];
-  var prev_colouri = motif['colouri'];
-  var new_colouri = swatch_ind[index];
-  if (prev_colouri != new_colouri) {
-    if (prev_colouri != 0) {
-      s_motifs[prev_colouri-1] = null;
-    }
-    if (new_colouri == 0) {
-      delete motif['colouri'];
-    } else {
-      var overwriting = s_motifs[new_colouri-1];
-      if (overwriting != null) {
-        delete overwriting['colouri'];
-        s_swatches[new_colouri-1].style.backgroundColor = palate[0];
-      }
-      motif['colouri'] = new_colouri;
-      s_motifs[new_colouri-1] = motif;
-    }
-    s_swatches[new_colouri-1] = updating_swatch;
-    updating_swatch.style.backgroundColor = palate[new_colouri];
+  if (swap == null) {
+    swatch.appendChild(document.createTextNode("\u21c5"));
+    swap = motif;
+  } else if (swap == motif) {
+    while (swatch.firstChild) swatch.removeChild(swatch.firstChild);
+    swap = null;
+  } else {
+    var swapi = swap['colouri'];
+    var motifi = motif['colouri'];
+    motif['colouri'] = swapi;
+    swap['colouri'] = motifi;
+    // swap swatches
+    var temp = s_swatches[swapi-1];
+    s_swatches[swapi-1] = s_swatches[motifi-1];
+    s_swatches[motifi-1] = temp;
+    // swap motifs
+    temp = s_motifs[swapi-1];
+    s_motifs[swapi-1] = s_motifs[motifi-1];
+    s_motifs[motifi-1] = temp;
+    // swap logos
+    temp = s_logos[swapi-1];
+    s_logos[swapi-1] = s_logos[motifi-1];
+    s_logos[motifi-1] = temp;
+    // update swatch colours
+    s_swatches[swapi-1].style.backgroundColor = palate[swapi];
+    s_swatches[motifi-1].style.backgroundColor = palate[motifi];
+    swap = null;
+    tabulate_graphed_motifs();
     try_graph();
   }
-  $("swatch_chooser").style.display = "none";
 }
-*/
 
-function hover_motif(e) {
+function hover_logo(e) {
   var target;
   if (!e) var e = window.event;
   if (e.target) target = e.target;
@@ -362,18 +385,18 @@ function hover_motif(e) {
   } else if (logo_motif != motif) {
     if (logo_timer) clearTimeout(logo_timer);
     logo_motif = motif;
-    logo_timer = setTimeout(delay_draw_logo, 200);
+    logo_timer = setTimeout(popup_logo, 200);
   }
 }
 
-function dehover_motif(e) {
+function dehover_logo(e) {
   var popup = $("logo_popup");
   popup.style.display = "none";
   if (logo_timer) clearTimeout(logo_timer);
   logo_motif = null;
 }
 
-function delay_draw_logo() {
+function popup_logo() {
   if (logo_motif == null) return;
   var pspm = new Pspm(logo_motif['pwm'], logo_motif['id'], 0, 0, 
       logo_motif['motif_nsites'], logo_motif['motif_evalue']);
@@ -440,6 +463,61 @@ function sort_sequences(m1, m2) {
   diff = m2['total_sites'] - m1['total_sites'];
   if (diff != 0) return diff;
   return sort_evalue(m1, m2);
+}
+
+function draw_colour_picker(current, outline) {
+  var canvas = $("picker");
+  canvas.width = canvas.width;
+  if (canvas.getContext) {
+    var ctx = canvas.getContext('2d');
+    var x = canvas.width/2;
+    var y = canvas.height/2;
+    var r = Math.min(x, y);
+    var seg = 2 * Math.PI / (palate.length - 2);
+    var start = 0;
+
+    for (var i = 1; i < palate.length; i++) {
+      if (i == current) continue;
+      ctx.save();
+      ctx.fillStyle = palate[i];
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.arc(x, y, r, start, start+seg, false);
+      ctx.fill();
+      ctx.restore();
+      start += seg;
+    }
+    ctx.save();
+    ctx.fillStyle = palate[current];
+    ctx.beginPath();
+    ctx.arc(x, y, r/2, 0, 2 * Math.PI, false);
+    ctx.fill();
+    ctx.restore();
+    if (current == outline) {
+      ctx.save();
+      ctx.strokeStyle = "black";
+      ctx.beginPath();
+      ctx.arc(x, y, r/2, 0, 2 * Math.PI, false);
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      start = 0;
+      for (var i = 1; i < palate.length; i++) {
+        if (i == current) continue;
+        if (i == outline) {
+          ctx.save();
+          ctx.strokeStyle = "black";
+          ctx.beginPath();
+          ctx.arc(x, y, r/2, start, start+seg, false);
+          ctx.arc(x, y, r, start+seg, start, true);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.restore();
+        }
+        start += seg;
+      }
+    }
+  }
 }
 
 function try_graph() {

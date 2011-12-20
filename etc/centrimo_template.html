@@ -10,21 +10,12 @@
   </head>
   <body onload="page_loaded()" onpageshow="page_shown(event)">
     <!-- Popups -->
-    <div id="swatch_chooser" class="pop_swatch">
-      <table>
-        <tr>
-          <td><div class="swatch" id="swatch0" onclick="choose_swatch(0)"></div></td>
-          <td><div class="swatch" id="swatch1" onclick="choose_swatch(1)"></div></td>
-          <td><div class="swatch" id="swatch2" onclick="choose_swatch(2)"></div></td>
-          <td><div class="swatch" id="swatch3" onclick="choose_swatch(3)"></div></td>
-          <td><div class="swatch" id="swatch4" onclick="choose_swatch(4)"></div></td>
-          <td><div class="swatch" id="swatch5" onclick="choose_swatch(5)"></div></td>
-        </tr>
-      </table>
-    </div>
     <div id="logo_popup" class="pop_logo">
       <canvas id="logo_popup_canvas" width="200" height="50"></canvas>
       <canvas id="logo_popup_canvas_rc" width="200" height="50"></canvas>
+    </div>
+    <div id="colour_popup" class="pop_colour">
+      <canvas id="picker" width="50" height="50"></canvas>
     </div>
     <!-- Page starts here -->
     <div id="top" class="pad1">
@@ -68,6 +59,10 @@
             <label for="windo">Window:</label>
             <input type="text" id="windo" onchange="try_graph()" value="20" size="3">
           </div>
+          <table class="graph_list" id="graph_list">
+            <tbody>
+            </tbody>
+          </table>
         </div>
       </div>
       <div>
