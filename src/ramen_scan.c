@@ -40,15 +40,14 @@ void convert_to_odds_matrix(MOTIF_T* motif, ARRAY_T* bg_freqs){
  * have been removed in order to speed up the process
  *************************************************************************/
 double score_sequence(
-		SEQ_T*        seq,				// sequence to scan (IN)
-		MOTIF_T*      motif,			// motif already converted to odds values (IN)
-		char*         feature_type,		// motif name (IN)
-		char*         seq_name,			// sequence name (IN)
-		int 		  method,			// method used for scoring (IN)
-		int 	      motif_type,		// MOTIF_PWM or MOTIF_REGEXP
+		SEQ_T*        seq,		// sequence to scan (IN)
+		MOTIF_T*      motif,		// motif already converted to odds values (IN)
+		PSSM_T*       pssm,		// motif pssm
+		char*         feature_type,	// motif name (IN)
+		char*         seq_name,		// sequence name (IN)
+		int 		  method,	// method used for scoring (IN)
 		double 		  threshold,	// Threshold to use in TOTAL_HITS mode with a PWM
-		ARRAY_T*	  pv_lookup,	// p-value lookup table for this motif (use in total_hits mode)
-		ARRAY_T*	  bg_freqs //background model
+		ARRAY_T*	  bg_freqs 	//background model
 	)
 {
 
@@ -61,6 +60,11 @@ double score_sequence(
 	}
 	char* raw_seq = get_raw_sequence(seq);
 	int seq_length = get_seq_length(seq);
+
+	// Get the pv lookup table
+	ARRAY_T* pv_lookup;
+	if (NULL != pssm)
+		pv_lookup = pssm->pv;
 
 	// Prepare storage for the string representing the portion
 	// of the reference sequence within the window.
@@ -111,9 +115,10 @@ double score_sequence(
 				skip_window = TRUE;
 				break;
 			}
-			if (method == TOTAL_HITS && motif_type == MOTIF_PWM) {
+			if (method == TOTAL_HITS) {
 				//If we're in this mode, then we're using LOG ODDS.
-				scaled_log_odds[seq_index] += get_matrix_cell(motif_position, aindex, get_motif_freqs(motif));
+				//scaled_log_odds[seq_index] += get_matrix_cell(motif_position, aindex, get_motif_freqs(motif));
+				scaled_log_odds[seq_index] += get_matrix_cell(motif_position, aindex, pssm->matrix);
 			} else {
 				odd *= get_matrix_cell(motif_position, aindex, get_motif_freqs(motif));
 			}
@@ -134,14 +139,21 @@ double score_sequence(
 				requested_odds = odds[seq_index];
 			}
 		}
-	} else if (method == TOTAL_HITS && motif_type == MOTIF_PWM) {
+	} else if (method == SUM_ODDS) {
 		for (seq_index = 0; seq_index < max_index; seq_index++) {
-			//Figure out how to calculate the p-value of a hit
-			//fprintf(stderr, "m: %s pv_l len: %i scaled_log_odds: %g seq index: %i\n", motif->id, get_array_length(pv_lookup), scaled_log_odds[seq_index], seq_index);
+			requested_odds += odds[seq_index];
+		}
+	} else if (method == TOTAL_HITS) {
+		for (seq_index = 0; seq_index < max_index; seq_index++) {
+
 			if ((int)scaled_log_odds[seq_index] >= get_array_length(pv_lookup)) {
 				scaled_log_odds[seq_index] = (double)(get_array_length(pv_lookup) - 1);
 			}
 			double pvalue = get_array_item((int) scaled_log_odds[seq_index], pv_lookup);
+			
+			//Figure out how to calculate the p-value of a hit
+			//fprintf(stderr, "m: %s pv_l len: %i scaled_log_odds: %g seq index: %i pvalue: %g\n", 
+			//	get_motif_id(motif), get_array_length(pv_lookup), scaled_log_odds[seq_index], seq_index, pvalue);
 
 			if (pvalue < threshold) {
 				requested_odds++; //Add another hit.
@@ -151,10 +163,6 @@ double score_sequence(
 			fprintf(stderr, "Window Data: %s\t%s\t%i\t%g\t%g\t%g\n",
 					get_seq_name(seq), get_motif_id(motif), seq_index, scaled_log_odds[seq_index], pvalue, threshold);
 			}
-		}
-	} else if (method == TOTAL_HITS && motif_type == MOTIF_REGEXP) {
-		for (seq_index = 0; seq_index < max_index; seq_index++) {
-				requested_odds += odds[seq_index];
 		}
 	}
 
@@ -180,13 +188,12 @@ double ramen_sequence_scan(
 		SEQ_T* sequence,	// the sequence to scan INPUT
 		MOTIF_T* motif,		// the motif to scan with (converted to odds matrix) INPUT
 		MOTIF_T* rev_motif, // the reversed motif
+		PSSM_T* pssm,
+		PSSM_T* rev_pssm,
 		int scoring,		// the scoring function to apply AVG_ODDS, MAX_ODDS or TOTAL_HITS
 		int zscoring,		// the number of shuffled sequences used for z-score computation INPUT
 		BOOLEAN_T scan_both_strands,			//Should we scan with both motifs and combine scores
-		int motif_type,		// MOTIF_PWM or MOTIF_REGEXP
 		double threshold,	// Threshold to use in TOTAL_HITS mode with a PWM
-		ARRAY_T*	  pv_lookup,	// p-value lookup table for this motif (use in total_hits mode)
-		ARRAY_T*	  rev_pv_lookup,	// p-value lookup table for this reversed motif (use in total_hits mode with two strands)
 		ARRAY_T* bg_freqs //background model
 		){
 	assert(zscoring >= 0);
@@ -196,12 +203,11 @@ double ramen_sequence_scan(
 	double odds = score_sequence(
 			sequence,
 			motif,
+			pssm,
 			motif_name,
 			seq_name,
 			scoring,
-			motif_type,
 			threshold,
-			pv_lookup,
 			bg_freqs
 			);
 
@@ -211,12 +217,11 @@ double ramen_sequence_scan(
 		double rev_odds = score_sequence(
 				sequence,
 				rev_motif,
+				rev_pssm,
 				motif_name,
 				seq_name,
 				scoring,
-				motif_type,
 				threshold,
-				rev_pv_lookup,
 				bg_freqs
 				);
 

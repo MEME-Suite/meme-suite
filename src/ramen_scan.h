@@ -37,10 +37,8 @@ extern VERBOSE_T verbosity;
 
 #define AVG_ODDS 0
 #define MAX_ODDS 1
-#define TOTAL_HITS 2
-
-#define MOTIF_PWM 0
-#define MOTIF_REGEXP 1
+#define SUM_ODDS 2
+#define TOTAL_HITS 3
 
 #define min(a,b)      (a<b)?a:b
 #define max(a,b)      (a>b)?a:b
@@ -67,15 +65,14 @@ void convert_to_odds_matrix(
 double ramen_sequence_scan(
 	SEQ_T* sequence,	// the sequence to scan INPUT
 	MOTIF_T* motif,		// the motif to scan with (converted to odds matrix) INPUT
-	MOTIF_T* rev_motif, // the reversed motif
+	MOTIF_T* rev_motif,     // the reversed motif
+	PSSM_T* pssm,		// forward pssm - only for TOTALHITS
+	PSSM_T* rev_pssm,	// reversed pssm - only for TOTALHITS
 	int scoring,		// the scoring function to apply AVG_ODDS or MAX_ODDS INPUT
 	int zscoring,		// the number of shuffled sequences used for z-score computation INPUT
 	BOOLEAN_T scan_both_strands, //Should we scan with both motifs and combine scores
-	int motif_type,		// MOTIF_PWM or MOTIF_REGEXP
 	double threshold,	// Threshold to use in TOTAL_HITS mode with a PWM
-	ARRAY_T*	  pv_lookup,	// p-value lookup table for this motif (use in total_hits mode)
-	ARRAY_T*	  rev_pv_lookup,	// p-value lookup table for this reversed motif (use in total_hits mode with two strands)
-	ARRAY_T* bg_freqs //background model
+	ARRAY_T* bg_freqs 	//background model
 );
 
 /*************************************************************************
@@ -87,15 +84,14 @@ double ramen_sequence_scan(
  * have been removed in order to speed up the process
  *************************************************************************/
 double score_sequence(
-		SEQ_T*        seq,				// sequence to scan (IN)
-		MOTIF_T*      motif,				// motif already converted to log odds values (IN)
+		SEQ_T*        seq,			// sequence to scan (IN)
+		MOTIF_T*      motif,			// motif already converted to log odds values (IN)
+		PSSM_T*       pssm,			// motif pssm
 		char*         feature_type,		// motif name (IN)
 		char*         seq_name,			// sequence name (IN)
-		int 			method,				// method used for scoring (IN)
-		int motif_type,		// MOTIF_PWM or MOTIF_REGEXP
-		double threshold,	// Threshold to use in TOTAL_HITS mode with a PWM
-		ARRAY_T*	  pv_lookup,	// p-value lookup table for this motif (use in total_hits mode)
-		ARRAY_T* bg_freqs //background model
+		int	      method,			// method used for scoring (IN)
+		double threshold,			// Threshold to use in TOTAL_HITS mode with a PWM
+		ARRAY_T* bg_freqs 			//background model
 		);
 
 #endif /* RAMEN_SCAN_H_ */
