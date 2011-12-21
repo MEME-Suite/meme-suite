@@ -109,8 +109,6 @@ unsigned long long choose(unsigned n, unsigned k);
 long double logchoose(unsigned n, unsigned k);
 void shuffle(double* array, size_t n);
 double ramen_bonferroni_correction(double, double);
-void convert_to_odds_matrix(MOTIF_T* motif, ARRAY_T* bg_freqs);
-MATRIX_T* ramen_convert_odds_matrix(MOTIF_T* motif);
 
 #else
 #endif

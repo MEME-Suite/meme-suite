@@ -431,7 +431,7 @@ pmp_bf_LDADD = libcommon.la
 pmp_bf_SOURCES = pmp_bf.c
 
 ramen_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-ramen_SOURCES = ramen.c
+ramen_SOURCES = ramen.c ramen_scan.c
 ramen_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm 
 
 readseq_CFLAGS =$(AM_CFLAGS)
@@ -637,6 +637,7 @@ EXTRA_DIST = \
   pssm.h \
   qvalue.h \
   ramen.h \
+  ramen_scan.h \
   ranksum_test.h \
   reservoir.h \
   rdb-matrix.h \
