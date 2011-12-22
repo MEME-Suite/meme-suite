@@ -888,7 +888,7 @@
   
   <xsl:template match="command-option[@program='ama' and @name='scoring']">
     <code>--scoring avg-odds|max-odds </code>
-    - Indicates whether the average or the maximum likelihood ratio (odds)
+    - indicates whether the average or the maximum likelihood ratio (odds)
         score should be calculated (default avg-odds).
         If max-odds is chosen, no <i>p</i>-value will be printed.
   </xsl:template>
@@ -1095,7 +1095,70 @@
     based on the motif file or files. See also <code>--bgformat</code>
   </xsl:template>
 
+  <xsl:template match="command-option[@program='ame' and @name='method']"> 
+    <code>--method<i>&lt;fisher|mhg|4dmhg|ranksum|linreg|spearman&gt;</i></code> 
+    - Select the association function for testing motif enrichment significance.
+    Note that linear regression and spearman rank correlation tests do not calculate
+    p-values. Please use RAMEN if you desire to use linear regression with <i>p</i>-values.
+  </xsl:template>
 
+  <xsl:template match="command-option[@program='ame' and @name='scoring']"> 
+	  <code>--scoring<i>&lt;avg|max|sum|totalhits&gt;</i></code> 
+    - Method of scoring motif enrichment. Either average-odds, the maximum (single-site) odds,
+    the sum of odds, or counting individual hits that are more significant than a threshold.
+    If using <code>totalhits</code> mode, please see also<code>--pvalue-threshold</code>
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='ame' and @name='rsmethod']"> 
+    <code>--rsmethod<i>&lt;better|quick&gt;</i></code> 
+    - Select whether to use a proper ranksum test (<code>better</code>) or a faster
+    heuristic. Default is to use the proper test.
+  </xsl:template>
+ 
+  <xsl:template match="command-option[@program='ame' and @name='poslist']"> 
+    <code>--poslist<i>&lt;fl|pwm&gt;</i></code> 
+    - For partition maximization, test thresholds on either X (pwm) or Y (fluorescence score).
+    Default is fluorescence score.
+    Only applies for partition maximisation and for the Ranksum test.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='ame' and @name='log-fscores']"> 
+    <code>--log-fscores</code> 
+    - For linear regression and spearman tests only: regress using
+    ln(fluorescence score), rather than the score directly.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='ame' and @name='log-pwmscores']"> 
+    <code>--log-pwmscores</code> 
+    - For linear regression and spearman tests only: regress using
+    ln(pwm score), rather than the score directly.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='ame' and @name='normalise-affinity']"> 
+    <code>--normalise-affinity</code> 
+    - Normalise motif scores so that motif scores can be compared directly. Only relevant for
+    Spearman and Linear Regression tests, where p-values are not calculated.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='ame' and @name='linreg-switchxy']"> 
+    <code>--linreg-switchxy</code> 
+    - Make the x-points fluorescence scores and the y-points PWM scores.
+    Only relevant for Spearman and Linear Regression tests.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='ame' and @name='fl-threshold']"> 
+    <code>--fl-threshold<i>&lt;p-value&gt;</i></code> 
+    - Only used if <code>--poslist</code> is in use. <i>Maximum</i> fluorescence
+    p-value to consider as a 'positive' when labelling positives.
+    Default is 1e-3.
+    Use for Fisher Test with either SUM, AVG or MAX scoring only.
+    </xsl:template>
+
+  <xsl:template match="command-option[@program='ame' and @name='pwm-threshold']"> 
+    <code>--pwm-threshold<i>&lt;score&gt;</i></code> 
+    - Minimum PWM score to call a sequence a 'positive'. Default is 1.
+    Use for Fisher Test with either SUM, AVG or MAX scoring only.
+  </xsl:template>
 
   <xsl:template match="command-option[@name='bgformat']">
   <code>--bgformat 0..2</code> - Source for determining background frequencies<br />
