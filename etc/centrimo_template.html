@@ -36,7 +36,7 @@
     <div class="pad2">
       <a class="jump" href="#graph_sec">Probabiliy Density Graph</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="#data_sec">Motif Listing</a>
+      <a class="jump" href="#data_sec">Most Centrally Enriched Motifs</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program information</a>
     </div>
@@ -49,6 +49,13 @@
         </div>
         <div style="width:30%; float:right; padding-top:20px;">
           <div>
+            <label for="unused_colours" style="vertical-align: top;">Unused Colours:</label>
+            <span id="unused_colours"></span>
+          </div>
+          <div style="height:250px; overflow-y: scroll;">
+            <table class="graph_list" id="graph_list"><tbody></tbody></table>
+          </div>
+          <div>
             <label for="plot_type">Plotting:</label>
             <select id="plot_type" onchange="try_graph()">
               <option value="0">Moving Average</option>
@@ -57,12 +64,8 @@
           </div>
           <div>
             <label for="windo">Window:</label>
-            <input type="text" id="windo" onchange="try_graph()" value="20" size="3">
+            <input type="number" id="windo" onchange="try_graph()" value="20" size="3" min="1">
           </div>
-          <table class="graph_list" id="graph_list">
-            <tbody>
-            </tbody>
-          </table>
         </div>
       </div>
       <div>

@@ -71,6 +71,10 @@ div.pop_colour {
   display:none;
 
 }
+#unused_colours div.swatch {
+  display: inline-block;
+  margin-right: 5px;
+}
 .bin_width {
   text-align: center;
 }

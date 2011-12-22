@@ -1,4 +1,5 @@
 var palate = ["white", "cyan", "blue", "#FF00FF", "#00FF00", "red", "orange"];
+var text_palate = ["black", "black", "white", "white", "black", "white", "black"];
 var INT_MAX = 9007199254740992;
 
 var s_motifs = [];
@@ -194,7 +195,7 @@ function try_tabulate() {
     row.onmousemove = hover_logo;
     row.onmouseout = dehover_logo;
     row['motif'] = motif;
-    var swatch = make_swatch(palate[colouri]);
+    var swatch = make_swatch(colouri);
     swatch.onclick = toggle_graph_motif;
     if (colouri != 0) s_swatches[colouri -1] = swatch;
     add_cell(row, swatch);
@@ -234,10 +235,11 @@ function log2str(log_val, precision) {
   return "" + m.toFixed(precision) + "e" + e;
 }
 
-function make_swatch(colour) {
+function make_swatch(colouri) {
   var swatch = document.createElement('div');
   swatch.className = 'swatch';
-  swatch.style.backgroundColor = colour;
+  swatch.style.backgroundColor = palate[colouri];
+  swatch.style.color = text_palate[colouri];
   return swatch;
 }
 
@@ -295,8 +297,10 @@ function toggle_graph_motif(e) {
 function tabulate_graphed_motifs() {
   swap = null;
   var graphed = [];
+  var unused = [];
   for (var i = 1; i < palate.length; i++) {
     if (s_motifs[i-1]) graphed.push(s_motifs[i-1]);
+    else unused.push(i);
   }
   graphed.sort(sort_evalue);
 
@@ -312,7 +316,7 @@ function tabulate_graphed_motifs() {
     if (!colouri) colouri = 0;
     var row = tbody.insertRow(tbody.rows.length);
     row['motif'] = motif;
-    var swatch = make_swatch(palate[colouri]);
+    var swatch = make_swatch(colouri);
     swatch.onmousedown = swap_colour;
     add_cell(row, swatch);
     add_cell(row, create_link(motif['id'], motif['url']));
@@ -321,9 +325,17 @@ function tabulate_graphed_motifs() {
       var pspm = new Pspm(motif['pwm'], motif['id'], 0, 0, 
           motif['motif_nsites'], motif['motif_evalue']);
       var logo = logo_1(dna_alphabet, "", pspm);
-      draw_logo_on_canvas(logo, s_logos[colouri-1], false, 0.4);
+      draw_logo_on_canvas(logo, s_logos[colouri-1], false, 0.3);
     }
     add_cell(row, s_logos[colouri-1]);
+  }
+  var div = $("unused_colours");
+  while (div.firstChild) div.removeChild(div.firstChild);
+  for (var i = 0; i < unused.length; i++) {
+    var swatch = make_swatch(unused[i]);
+    swatch['colouri'] = unused[i];
+    swatch.onclick = set_colour;
+    div.appendChild(swatch);
   }
 }
 
@@ -361,6 +373,28 @@ function swap_colour(e) {
     // update swatch colours
     s_swatches[swapi-1].style.backgroundColor = palate[swapi];
     s_swatches[motifi-1].style.backgroundColor = palate[motifi];
+    swap = null;
+    tabulate_graphed_motifs();
+    try_graph();
+  }
+}
+
+function set_colour(e) {
+  var swatch;
+  if (!e) var e = window.event;
+  if (e.target) swatch = e.target;
+  else if (e.srcElement) swatch = e.srcElement;
+  var colouri = swatch['colouri'];
+  if (swap) {
+    var swapi = swap['colouri'];
+    swap['colouri'] = colouri;
+    s_swatches[colouri-1] = s_swatches[swapi-1];
+    s_motifs[colouri-1] = s_motifs[swapi-1];
+    s_logos[colouri-1] = s_logos[swapi-1];
+    s_swatches[swapi-1] = null;
+    s_motifs[swapi-1] = null;
+    s_logos[swapi-1] = null;
+    s_swatches[colouri-1].style.backgroundColor = palate[colouri];
     swap = null;
     tabulate_graphed_motifs();
     try_graph();
@@ -525,6 +559,11 @@ function try_graph() {
   canvas.width = canvas.width;
   var motif_list = $("motif_list");
   var windo = parseInt($("windo").value);
+  if (isNaN(windo) || windo < 1) {
+    windo = 20;
+    $("windo").value = 20;
+  }
+  var thin_lines = windo < 5;
   var type = parseInt($("plot_type").value);
   if (canvas.getContext) {
     var ctx = canvas.getContext('2d');
@@ -532,26 +571,21 @@ function try_graph() {
     for (var i = 0; i < s_motifs.length; i++) 
       if (s_motifs[i] != null) motifs.push(s_motifs[i]);
     var graph = calc_graph(type, windo, data['seqlen'], motifs);
-    draw_graph(ctx, canvas.width, canvas.height, graph);
+    draw_graph(ctx, canvas.width, canvas.height, graph, thin_lines);
   }
 }
 
 function calc_graph(type, windo, seq_len, motifs) {
-  if (motifs.length == 0) {
+  var  min = (motifs.length == 0 ? 0 : motifs[0]['sites'].length);
+  for (var i = 1; i < motifs.length; i++) 
+    if (motifs[i]['sites'].length < min) min = motifs[i]['sites'].length;
+  if (min < windo) {
     return {'lines': [], 'scale': calc_Y_scale(1.0), 'start': -(seq_len / 2), 
-      'length': seq_len}; 
+      'length': seq_len, 'thin_lines': false}; 
   }
   var graph = {};
   // find sequence mid point
   var mid = seq_len / 2;
-  // find minimum and maximum x values
-  var trim = 0;
-  for (var i = 0; i < motifs.length; i++) {
-    var motif = motifs[i];
-    if (motif['len'] > trim) trim = motif['len'];
-  }
-  var start = trim + 1;
-  var end = seq_len - trim;
   var lines;
   switch (type) {
     case 0:
@@ -564,6 +598,7 @@ function calc_graph(type, windo, seq_len, motifs) {
       throw "Unknown graph type (" + type + ")";
   }
   var max_prob = trim_lines(lines);
+  graph['thin_lines'] = windo < 5;
   graph['lines'] = lines;
   graph['scale'] = calc_Y_scale(max_prob);
   graph['start'] = -mid;
@@ -645,6 +680,10 @@ function trim_lines(lines) {
       if (x[0] > left) left = x[0];
       if (x[x.length - 1] < right) right = x[x.length - 1];
     }
+  }
+  if (left == right) {
+    lines.splice(0, lines.length);
+    return 1.0;
   }
   for (var i = 0; i < lines.length; i++) {
     var line = lines[i];
@@ -865,7 +904,7 @@ function draw_y_axis_label(ctx, w, h) {
   ctx.restore();
 }
 
-function draw_lines(ctx, w, h, graph) {
+function draw_lines(ctx, w, h, graph, thin_lines) {
   ctx.save();
   ctx.translate(w/2, 0);
   ctx.strokeStyle = '#DDD';
@@ -876,7 +915,7 @@ function draw_lines(ctx, w, h, graph) {
   ctx.restore();
   if (graph == null) return;
   ctx.save();
-  ctx.lineWidth = 3;
+  ctx.lineWidth = (graph['thin_lines'] ? 1 : 3);
   var lines = graph['lines'];
   var scale_y = h / graph['scale']['max'];
   var scale_x = w / graph['length'];
