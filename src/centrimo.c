@@ -519,9 +519,11 @@ static void score_sequence(
     for (i = 0; i < seq_sites->used; i++) {
       site = seq_sites->sites+i;
       if (site->strand == '+') {
-        pos = site->start * 2 + w - 1; // a motif of width 1 can have sites at the first index
+        //pos = 2 * (site->start + w/2 - 1/2); // a motif of width 1 can have sites at the first index
+        pos = 2 * site->start + w - 1; // a motif of width 1 can have sites at the first index
       } else {
-        pos = (L - (site->start + w)) * 2 + w - 1;
+        //pos = 2 * (L - (site->start + w/2) - 1; // a motif of width 1 can have sites at the first index
+        pos = 2 * (L - site->start) - w - 1;
       }
       //record the count
       counts->sites[pos] = fract_add(counts->sites[pos], count);
