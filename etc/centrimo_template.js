@@ -1,5 +1,5 @@
-var palate = ["white", "cyan", "blue", "#FF00FF", "#00FF00", "red", "orange"];
-var text_palate = ["black", "black", "white", "white", "black", "white", "black"];
+var palate = ["white", "cyan", "blue", "#FF00FF", "#00FF00", "red", "orange", "#008000", "#8A2BE2", "black"];
+var text_palate = ["black", "black", "white", "white", "black", "white", "black", "white", "white", "white"];
 var INT_MAX = 9007199254740992;
 
 var s_motifs = [];
@@ -331,6 +331,7 @@ function tabulate_graphed_motifs() {
   }
   var div = $("unused_colours");
   while (div.firstChild) div.removeChild(div.firstChild);
+  $("unused_colours_section").style.display = (unused.length > 0 ? "block" : "none");
   for (var i = 0; i < unused.length; i++) {
     var swatch = make_swatch(unused[i]);
     swatch['colouri'] = unused[i];
@@ -398,6 +399,8 @@ function set_colour(e) {
     swap = null;
     tabulate_graphed_motifs();
     try_graph();
+  } else {
+    alert("You must select a motif to set to this colour first.");
   }
 }
 
@@ -497,61 +500,6 @@ function sort_sequences(m1, m2) {
   diff = m2['total_sites'] - m1['total_sites'];
   if (diff != 0) return diff;
   return sort_evalue(m1, m2);
-}
-
-function draw_colour_picker(current, outline) {
-  var canvas = $("picker");
-  canvas.width = canvas.width;
-  if (canvas.getContext) {
-    var ctx = canvas.getContext('2d');
-    var x = canvas.width/2;
-    var y = canvas.height/2;
-    var r = Math.min(x, y);
-    var seg = 2 * Math.PI / (palate.length - 2);
-    var start = 0;
-
-    for (var i = 1; i < palate.length; i++) {
-      if (i == current) continue;
-      ctx.save();
-      ctx.fillStyle = palate[i];
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.arc(x, y, r, start, start+seg, false);
-      ctx.fill();
-      ctx.restore();
-      start += seg;
-    }
-    ctx.save();
-    ctx.fillStyle = palate[current];
-    ctx.beginPath();
-    ctx.arc(x, y, r/2, 0, 2 * Math.PI, false);
-    ctx.fill();
-    ctx.restore();
-    if (current == outline) {
-      ctx.save();
-      ctx.strokeStyle = "black";
-      ctx.beginPath();
-      ctx.arc(x, y, r/2, 0, 2 * Math.PI, false);
-      ctx.stroke();
-      ctx.restore();
-    } else {
-      start = 0;
-      for (var i = 1; i < palate.length; i++) {
-        if (i == current) continue;
-        if (i == outline) {
-          ctx.save();
-          ctx.strokeStyle = "black";
-          ctx.beginPath();
-          ctx.arc(x, y, r/2, start, start+seg, false);
-          ctx.arc(x, y, r, start+seg, start, true);
-          ctx.closePath();
-          ctx.stroke();
-          ctx.restore();
-        }
-        start += seg;
-      }
-    }
-  }
 }
 
 function try_graph() {

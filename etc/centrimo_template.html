@@ -14,9 +14,6 @@
       <canvas id="logo_popup_canvas" width="200" height="50"></canvas>
       <canvas id="logo_popup_canvas_rc" width="200" height="50"></canvas>
     </div>
-    <div id="colour_popup" class="pop_colour">
-      <canvas id="picker" width="50" height="50"></canvas>
-    </div>
     <!-- Page starts here -->
     <div id="top" class="pad1">
       <h1><img src="http://vm2.ucsd.edu:8080/meme/doc/images/centrimo_logo.png" alt="CentriMo" /></h1>
@@ -34,27 +31,30 @@
     </div>
     <!-- navigation -->
     <div class="pad2">
-      <a class="jump" href="#graph_sec">Probabiliy Density Graph</a>
+      <a class="jump" href="#graph_sec">Motif Probability Graph</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="#data_sec">Most Centrally Enriched Motifs</a>
+      <a class="jump" href="#data_sec">Centrally Enriched Motifs</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program information</a>
     </div>
     <h2 class="mainh pad2">Results</h2>
     <div class="box">
-      <h4 id="graph_sec">Probability Density Graph</h4>
       <div>
         <div style="float:left; width:70%">
+          <h4 id="graph_sec">Motif Probability Graph</h4>
           <canvas id="graph" width="700" height="400" ></canvas>
         </div>
-        <div style="width:30%; float:right; padding-top:20px;">
-          <div>
-            <label for="unused_colours" style="vertical-align: top;">Unused Colours:</label>
-            <span id="unused_colours"></span>
-          </div>
-          <div style="height:250px; overflow-y: scroll;">
+        <div class="graph_options_section">
+          <h4 id="graph_sec">Options</h4>
+          <h5>Legend</h5>
+          <div style="max-height:220px; min-height:100px; overflow-y: auto;">
             <table class="graph_list" id="graph_list"><tbody></tbody></table>
           </div>
+          <div id="unused_colours_section">
+            <h5>Unused Colours</h5>
+            <span id="unused_colours"></span>
+          </div>
+          <h5>Graph</h5>
           <div>
             <label for="plot_type">Plotting:</label>
             <select id="plot_type" onchange="try_graph()">
@@ -70,7 +70,7 @@
       </div>
       <div>
         <div style="float:left; width:70%">
-          <h4 id="data_sec">Motif Listing</h4>
+          <h4 id="data_sec">Centrally Enriched Motifs</h4>
           <table class="motifs" id="motifs">
             <thead>
             <tr>

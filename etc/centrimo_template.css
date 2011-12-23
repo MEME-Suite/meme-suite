@@ -11,6 +11,13 @@ table.motifs * td, table.motifs * th {
 table.motifs tbody tr:hover { 
   background: #ccccff; 
 }
+div.graph_options_section {
+  width:30%; 
+  float:right;
+}
+div.graph_options_section h5 {
+  margin-top: 10px;
+}
 table.graph_list {
   border-collapse:collapse;
 }
