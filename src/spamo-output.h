@@ -34,8 +34,8 @@ void output_motif(FILE *xml_output, int db_id, MOTIF_T *motif, char *tab, int in
 /**************************************************************************
  * Outputs xml for the histogram of the spacings
  **************************************************************************/
-void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif, LINKLST_T *rmotifs, 
-    int margin, int bin, char *tab, int indent, char **buffer, int *buffer_len);
+void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif, int n_secondary_motifs,
+    LINKLST_T *rmotifs, int margin, int bin, char *tab, int indent, char **buffer, int *buffer_len);
 
 /**************************************************************************
  * Creates histograms

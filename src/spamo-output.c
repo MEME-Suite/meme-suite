@@ -52,6 +52,7 @@ const char* spamo_dtd =
 "  cisml CDATA #IMPLIED>\n"
 "<!ELEMENT primary_motif (motif, secondary_motif*)>\n"
 "<!ELEMENT secondary_motif (spacing+, motif, histogram, redundant?)>\n"
+"<!ATTLIST secondary_motif evalue CDATA #REQUIRED>\n"
 "<!ELEMENT spacing EMPTY>\n"
 "<!ATTLIST spacing strand (same|opposite) #REQUIRED\n"
 "  side (left|right) #REQUIRED bin CDATA #REQUIRED num CDATA #REQUIRED\n"
@@ -236,13 +237,15 @@ static void output_histogram(FILE *xml_output, SECONDARY_MOTIF_T *smotif, int ma
 /**************************************************************************
  * Outputs xml for the histogram of the spacings
  **************************************************************************/
-void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif, LINKLST_T *rmotifs, 
+void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif, 
+    int n_secondary_motifs, LINKLST_T *rmotifs, 
     int margin, int bin, char *tab, int indent, char **buffer, int *buffer_len) {
   LINK_T *node;
   SIGSPACE_T sig;
   int i;
   output_indent(xml_output, tab, indent);
-  fprintf(xml_output, "<secondary_motif>\n");
+  fprintf(xml_output, "<secondary_motif evalue=\"%.2g\">\n", smotif->min_pvalue * n_secondary_motifs);
+  output_indent(xml_output, tab, indent + 1);
   for (i = 0; i < smotif->sig_count; ++i) {
     sig = smotif->sigs[i];
     output_indent(xml_output, tab, indent + 1);
@@ -257,7 +260,8 @@ void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif, LINKLST
     output_indent(xml_output, tab, indent + 1);
     fputs("<redundant>\n", xml_output);
     for (node = linklst_first(rmotifs); node != NULL; node = linklst_next(node)) {
-      output_secondary_motif(xml_output, (SECONDARY_MOTIF_T*)linklst_get(node), NULL, margin, bin, tab, indent + 2, buffer, buffer_len);
+      output_secondary_motif(xml_output, (SECONDARY_MOTIF_T*)linklst_get(node), n_secondary_motifs,
+        NULL, margin, bin, tab, indent + 2, buffer, buffer_len);
     }
     output_indent(xml_output, tab, indent + 1);
     fputs("</redundant>\n", xml_output);

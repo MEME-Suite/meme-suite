@@ -127,8 +127,10 @@
         <td>Write space separated values in columns, describing the motif 
           matches used to make the histograms, to output files. The rows are 
           initially in sequence name order but various command-line tools can
-          be used to sort them on other values. The columns are described in
-          their own section below.</td>
+          be used to sort them on other values. The columns contain:
+          "trimmed_sequence", "secondary_pos", "primary_match_string", "primary_strand (+/-)",
+          "secondary_match_string", "secondary_strand (s/o)", "relative_location (u/d)", "distance",
+	  "sequence name".</td>
         <td>No specific match information is output.</td>
       </tr>
       <tr>
@@ -155,16 +157,16 @@
       <tr>
         <td>-bin</td>
         <td>&lt;size&gt;</td>
-        <td>The size of the bin used to calculate the histogram and p-values. A bin size of 1 is recommended as it gives better output.</td>
+        <td>The size of the bin used to calculate the histogram and <i>p</i>-values. A bin size of 1 is recommended as it gives better output.</td>
         <td>A bin size of 1 is used.</td>
       </tr>
       <tr>
         <td>-range</td>
         <td>&lt;size&gt;</td>
-        <td>The distance from the primary motif site for which p-values are calculated to include in significance tests. 
+        <td>The distance from the primary motif site for which <i>p</i>-values are calculated to include in significance tests. 
           A small value for range may miss significant peaks but this is a trade-off as a the larger the range the 
           more bins have to be tested leading to a larger factor used in the Bonferroni correction for multiple tests.</td>
-        <td>A range of 20 is used.</td>
+        <td>A range of 150 is used.</td>
       </tr>
       <tr>
         <td>-shared</td>
@@ -182,11 +184,26 @@
       </tr>
       <tr>
         <td>-cutoff</td>
-        <td>&lt;p-value&gt;</td>
-        <td>The p-value cutoff for bins to be considered significant. Note that the p-value is only calculated for bins
+        <td>&lt;<i>p</i>-value&gt;</td>
+        <td>The <i>p</i>-value cutoff for bins to be considered significant. 
+        This is the <i>p</i>-value of the Binomial Test on the number of observed
+	secondary spacings or more falling into the given bin, adjusted for
+	the number of bins tested.
+	Note that the <i>p</i>-value is only calculated and tested for bins
         within the distance of the primary motif as specified by the option -range.</td>
-        <td>A bin p-value smaller than or equal to 0.05 is considered significant.</td>
+        <td>A bin <i>p</i>-value smaller than or equal to 0.05 is considered significant.</td>
       </tr>
+      <tr>
+        <td>-evalue</td>
+        <td>&lt;<i>E</i>-value&gt;</td>
+        <td>The minimum secondary motif <i>E</i>-value for its results to be printed.
+        For each secondary motif, this is the minimum <i>p</i>-value of all tested bins multipled
+	by the number of secondary motifs.  The <i>E</i>-value estimates
+	the expected number of random secondary motifs that would have the
+	given <i>E</i>-value or lower.
+        <td>Results for all secondary motifs with <i>E</i>-value smaller than or equal to 10 are printed.</td>
+      </tr>
+      <tr>
       <tr>
         <td>-overlap</td>
         <td>&lt;size&gt;</td>

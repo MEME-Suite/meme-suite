@@ -25,13 +25,14 @@ void load_spamo_primary(
  * motifs.
  **************************************************************************/
 void load_spamo_secondary(
-  const char *cisml,           // CISML file to be read
+  const char *cisml,          // CISML file to be read
   int margin,                 // area around the primary to find the secondary
   double score_threshold,     // minimum score considered a hit
+  double motif_evalue_cutoff, // minimum secondary motif Evalue
   int bin,                    // bin size for histogram and pvalue calculations
   double sigthresh,           // pvalue significance threshold
   int test_max,               // distance from the primary for pvalue calculation
-  int total_tests,            // test count for Bonferroni correction
+  int n_secondary_motifs,     // total number of secondary motifs
   BOOLEAN_T output_sequences, // should sequence match data be dumped?
   char *output_directory,     // directory to create sequence match dumps
   RBTREE_T *sequences,        // sequence names and primary match details
