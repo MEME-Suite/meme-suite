@@ -20,4 +20,17 @@
  *****************************************************************************/
 DATA_BLOCK_READER_T *new_seq_reader_from_fasta(ALPH_T alph, const char *filename);
 
+/******************************************************************************
+ * This function parses a FASTA sequence header and returns the
+ * the chromosome name and starting position if the header has the format
+ *	"chrXX:start-end", where start and end are positive integers.
+ *****************************************************************************/
+BOOLEAN_T parse_genomic_coordinates_helper(
+  char* header,           // FASTA sequence header
+  char** chr_name,  	  // chromosome name ((chr[^:]))
+  size_t * chr_name_len_ptr, // number of characters in chromosome name
+  int * start_ptr,        // start position of sequence (chr:(\d+)-)
+  int * end_ptr           // end position of sequence (chr:\d+-(\d+))
+);
+
 #endif

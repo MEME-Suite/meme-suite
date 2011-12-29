@@ -128,9 +128,25 @@
           matches used to make the histograms, to output files. The rows are 
           initially in sequence name order but various command-line tools can
           be used to sort them on other values. The columns contain:
-          "trimmed_sequence", "secondary_pos", "primary_match_string", "primary_strand (+/-)",
-          "secondary_match_string", "secondary_strand (s/o)", "relative_location (u/d)", "distance",
-	  "sequence name".</td>
+          <table border>
+	    <tr><th>column(s)</th><th>contents</th></tr>
+	    <tr><td>1</td><td>Trimmed lowercase sequence with uppercase matches</td></tr>
+ 	    <tr><td>2</td><td>Position of the secondary match within the whole sequence</td></tr>
+ 	    <tr><td>3</td><td>Sequence fragment that the primary matched</td></tr>
+ 	    <tr><td>4</td><td>Strand of the primary match (+|-)</td></tr>
+ 	    <tr><td>5</td><td>Sequence fragment that the secondary matched</td></tr>
+ 	    <tr><td>6</td><td>Strand of the secondary match (+|-)</td></tr>
+ 	    <tr><td>7</td><td>Is the primary match on the same strand as the secondary (s|o)</td></tr>
+ 	    <tr><td>8</td><td>Is the secondary match downstream or upstream (d|u)</td></tr>
+ 	    <tr><td>9</td><td>The gap between the primary and secondary matches</td></tr>
+ 	    <tr><td>10</td><td>The name of the sequence</td></tr>
+ 	    <tr><td></td><td><b>If the sequence names are in Genome Browser position format (e.g., chr5:36715616-36715623), the following additional columns appear:</b></td></tr>
+ 	    <tr><td>11-13</td><td>Position of primary match in BED coordinates</td></tr>
+ 	    <tr><td>14</td><td>Position of primary match in Genome Browser coordinates</td></tr>
+ 	    <tr><td>15-17</td><td>Position of secondary match in BED coordinates</td></tr>
+ 	    <tr><td>18</td><td>Position of secondary match in Genome Browser coordinates</td></tr>
+          </table>
+        </td>
         <td>No specific match information is output.</td>
       </tr>
       <tr>
@@ -267,14 +283,14 @@
       </tr>
       <tr>
         <td>-inc</td><td>&lt;pattern&gt;</td>
-        <td>Select the motifs with names matching the pattern. The pattern can contain shell like wildcards (eg. '*')
+        <td>Select the motifs with names matching the pattern. The pattern can contain shell like wildcards (e.g., '*')
           though they must be escaped or quoted to prevent the shell from auto-expanding them. 
           This option may be may be repeated and all the patterns will be used.</td> 
         <td>Unless the -exc option has been specified all the motifs are used.</td>
       </tr>
       <tr>
         <td>-exc</td><td>&lt;pattern&gt;</td>
-        <td>Exclude the motifs with names matching the pattern. The pattern can contain shell like wildcards (eg. '*')
+        <td>Exclude the motifs with names matching the pattern. The pattern can contain shell like wildcards (e.g., '*')
           though they must be escaped or quoted to prevent the shell from auto-expanding them. 
           This option may be may be repeated and all the patterns will be used.</td> 
         <td>Unless the -inc option has been specified all the motifs are used.</td>
