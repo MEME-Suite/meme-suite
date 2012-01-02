@@ -3,7 +3,7 @@
 # AUTHOR: Haoyuan Zhu
 # CREATE DATE: 11-3-2001
 # PROJECT: MHMM
-# DESCRIPTION: Sumbit to MHMM server from MEME output page
+# DESCRIPTION: Submit to MHMM server from MEME output page
 
 use CGI qw/:standard/;
 use HTTP::Request::Common qw(POST);
@@ -11,6 +11,10 @@ use LWP::UserAgent;
 use lib qw(@PERLLIBDIR@);
 use mhmm_globals;
 use Globals;
+
+# limit cgi
+$CGI::POST_MAX = 1024 * 1024; # Limit post to 1MB
+$CGI::DISABLE_UPLOADS = 0; # Allow file uploads
 
 # get the directory for executables relative to working directory
 $scratch = "$MEME_LOGS";

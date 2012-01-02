@@ -35,6 +35,8 @@ unless ($@) {
 $logger->trace("Starting FIMO CGI") if $logger;
 
 # setup constants
+$CGI::POST_MAX = 1024 * 1024 * 20; # Limit post to 20MB
+$CGI::DISABLE_UPLOADS = 0; # Allow file uploads
 my $PROGRAM = "FIMO";
 my $BIN_DIR = "@MEME_DIR@/bin";	# binary directory
 my $SERVICE_URL = "@OPAL@/FIMO_@S_VERSION@";

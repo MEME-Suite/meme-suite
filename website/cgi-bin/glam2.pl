@@ -42,6 +42,8 @@ $logger->trace("Starting GLAM2 CGI") if $logger;
 # get the directories using the new installation scheme
 
 # constant globals
+$CGI::POST_MAX = 1024 * 1024; # Limit post to 1MB
+$CGI::DISABLE_UPLOADS = 0; # Allow file uploads
 my $PROGRAM = 'GLAM2';
 my $BIN_DIR = '@MEME_DIR@/bin';
 my $SERVICE_URL = '@OPAL@/GLAM2_@S_VERSION@';

@@ -20,9 +20,6 @@ use MotifUtils qw(seq_to_intern matrix_to_intern intern_to_meme motif_id motif_w
 use OpalServices;
 use OpalTypes;
 
-$CGI::POST_MAX = 1024 * 5000; # 5Mb upload limit
-
-
 # Setup logging
 my $logger = undef;
 eval {
@@ -41,6 +38,8 @@ unless ($@) {
 $logger->trace("Starting TOMTOM CGI") if $logger;
 
 #defaults
+$CGI::POST_MAX = 1024 * 1024 * 5; # 5MB upload limit
+$CGI::DISABLE_UPLOADS = 0; # Allow file uploads
 my $MOTIF_DB_INDEX = '@MEME_DIR@/etc/motif_db.index';
 my $VERSION = '@S_VERSION@';
 my $PROGRAM = 'TOMTOM';

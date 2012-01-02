@@ -35,6 +35,8 @@ unless ($@) {
 $logger->trace("Starting MCAST CGI") if $logger;
 
 # setup constants
+$CGI::POST_MAX = 1024 * 1024; # Limit post to 1MB
+$CGI::DISABLE_UPLOADS = 0; # Allow file uploads
 my $PROGRAM = "MCAST";
 my $BIN_DIR = "@MEME_DIR@/bin";
 my $SERVICE_URL = "@OPAL@/MCAST_@S_VERSION@";

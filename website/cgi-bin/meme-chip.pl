@@ -39,6 +39,8 @@ unless ($@) {
 $logger->trace("Starting meme-chip CGI") if $logger;
 
 # setup constants
+$CGI::POST_MAX = 1024 * 1024 * 25; # Limit post to 25MB
+$CGI::DISABLE_UPLOADS = 0; # Allow file uploads
 my $PROGRAM = "MEMECHIP";
 my $BIN_DIR = "@MEME_DIR@/bin";
 my $SERVICE_URL = "@OPAL@/MEMECHIP_@S_VERSION@";

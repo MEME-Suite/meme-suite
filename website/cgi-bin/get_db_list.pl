@@ -12,6 +12,10 @@ use HTML::Template;
 # Set standard message for error reporting.
 set_message('Please report this message to <a href="mailto:@contact@">@contact@</a>.');
 
+# setup constants
+$CGI::POST_MAX = 1024 * 100; # Limit post to 100kB
+$CGI::DISABLE_UPLOADS = 1; # Disallow file uploads
+
 process_request();
 exit(0);
 

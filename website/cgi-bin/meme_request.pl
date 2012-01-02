@@ -33,6 +33,8 @@ unless ($@) {
 $logger->trace("Starting meme_request CGI") if $logger;
 
 # globals
+$CGI::POST_MAX = 1024 * 1024 * 5; # Limit post to 5MB
+$CGI::DISABLE_UPLOADS = 1; # Disallow file uploads
 my $tmpdir = '@TMP_DIR@';
 $tmpdir = &tmpdir() if ($tmpdir eq '' || $tmpdir =~ m/^\@TMP[_]DIR\@$/);
 

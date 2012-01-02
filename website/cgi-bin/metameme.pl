@@ -11,6 +11,8 @@ use mhmm_globals;
 $ENV{"PATH"} = "";
 
 use CGI;
+$CGI::POST_MAX = 1024 * 1024; # Limit post to 1MB
+$CGI::DISABLE_UPLOADS = 0; # Allow file uploads
 $cgi = new CGI;
 $form =  new CGI;
 

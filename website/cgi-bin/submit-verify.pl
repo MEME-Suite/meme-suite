@@ -31,7 +31,7 @@ $job_log_filename = "$logdir/metameme.log.$$";
 # Use the latest version of CGI.pm package
 use CGI;
 use constant MAX_FILE_SIZE => 1_048_576;
-$CGI::POST_MAX = MAX_FILE_SIZE;
+$CGI::POST_MAX = MAX_FILE_SIZE; #limit post to 1MB
 $maincgi = new CGI;
 
 # Print the output header.

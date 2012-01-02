@@ -31,6 +31,8 @@ unless ($@) {
 $logger->trace("Starting DREME CGI") if $logger;
 
 # constants
+$CGI::POST_MAX = 1024 * 1024 * 20; # Limit post to 20MB
+$CGI::DISABLE_UPLOADS = 0; # Allow file uploads
 my $VERSION = '@S_VERSION@';
 my $PROGRAM = 'DREME';
 my $HELP_EMAIL = '@contact@';

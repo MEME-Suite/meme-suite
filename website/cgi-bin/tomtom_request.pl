@@ -10,6 +10,8 @@ use List::Util qw(sum);
 
 
 # globals
+$CGI::POST_MAX = 1024 * 1024 * 5; # 5MB upload limit
+$CGI::DISABLE_UPLOADS = 1; # Disallow file uploads
 my $tmpdir = '@TMP_DIR@';
 $tmpdir = &tmpdir() if ($tmpdir eq '' || $tmpdir =~ m/^\@TMP[_]DIR\@$/);
 my $bin = "@MEME_DIR@/bin";

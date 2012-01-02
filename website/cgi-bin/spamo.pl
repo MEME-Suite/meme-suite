@@ -33,8 +33,9 @@ unless ($@) {
 }
 $logger->trace("Starting SpaMo CGI") if $logger;
 
-
-$CGI::POST_MAX = 1024 * 20000; # 20Mb upload limit
+#constants
+$CGI::POST_MAX = 1024 * 1024 * 20; # 20Mb upload limit
+$CGI::DISABLE_UPLOADS = 0; # Allow file uploads
 
 #defaults
 my $MOTIFS_DB_INDEX = '@MEME_DIR@/etc/motif_db.index';

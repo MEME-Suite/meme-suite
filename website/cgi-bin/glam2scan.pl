@@ -36,6 +36,8 @@ unless ($@) {
 $logger->trace("Starting GLAM2Scan CGI") if $logger;
 
 # setup constants
+$CGI::POST_MAX = 1024 * 1024; # Limit post to 1MB
+$CGI::DISABLE_UPLOADS = 0; # Allow file uploads
 my $PROGRAM = "GLAM2SCAN";
 my $BIN_DIR = "@MEME_DIR@/bin"; # directory for executables 
 my $SERVICE_URL = "@OPAL@/GLAM2SCAN_@S_VERSION@";

@@ -42,6 +42,8 @@ unless ($@) {
 $logger->trace("Starting MEME CGI") if $logger;
 
 # setup constants
+$CGI::POST_MAX = 1024 * 1024; # Limit post to 1MB
+$CGI::DISABLE_UPLOADS = 0; # Allow file uploads
 my $PROGRAM = "MEME";
 my $BIN_DIR = "@MEME_DIR@/bin"; # directory for executables 
 my $MEME_SERVICE_URL = "@OPAL@/MEME_@S_VERSION@";

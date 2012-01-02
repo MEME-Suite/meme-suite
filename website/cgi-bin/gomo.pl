@@ -36,6 +36,8 @@ unless ($@) {
 $logger->trace("Starting GOMO CGI") if $logger;
 
 # constants
+$CGI::POST_MAX = 1024 * 1024 * 20; # Limit post to 20MB
+$CGI::DISABLE_UPLOADS = 0; # Allow file uploads
 my $PROGRAM = "GOMO";
 my $BIN_DIR = "@MEME_DIR@/bin";	# binary directory
 my $GOMO_SERVICE_URL = "@OPAL@/GOMO_@S_VERSION@";	
