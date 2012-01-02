@@ -119,6 +119,8 @@ typedef struct SPAMO_OPTIONS {
   // CISML files containing the results of pre-scanning the sequences
   // with the secondary meme files
   ARRAYLST_T *secondary_cismls;
+  // Only dump sequences significant matches.
+  BOOLEAN_T dump_sig_only;
   //DEVELOPER ONLY OPTIONS
   BOOLEAN_T output_peak_sets;
   BOOLEAN_T xslt;
@@ -157,6 +159,10 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "    -eps             output histograms in eps format; usable with -png\n"
     "    -png             output histograms in png format; usable with -eps\n"
     "    -dumpseqs        dump matching trimmed sequences to output files;\n"
+    "                     matches are initially in sequence name order;\n"
+    "                     see documentation for column descriptions\n"
+    "    -dumpsigs        same as above except only secondary matches in\n"
+    "			  in significant bins are dumped\n"
     "                     matches are initially in sequence name order;\n"
     "                     see documentation for column descriptions\n"
     "    -numgen <seed>   specify the random seed for initializing the pseudo-\n"
@@ -260,6 +266,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     {"eps", no_argument, NULL, CREATE_EPS},
     {"png", no_argument, NULL, CREATE_PNG},
     {"dumpseqs", no_argument, NULL, 'd'},
+    {"dumpsigs", no_argument, NULL, 'z'},
     {"numgen", required_argument, NULL, 'n'},
     {"margin", required_argument, NULL, 'm'},
     {"minscore", required_argument, NULL, MINSCORE},
@@ -302,6 +309,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->sequence_similarity = 0.5;
   options->score_threshold = 7;
   options->pvalue_cutoff = 0.05;
+  options->dump_sig_only = FALSE;
   options->motif_evalue_cutoff = 10.0;
   options->overlap = 2;
   options->joint = 0.5;
@@ -347,6 +355,10 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
         break;
       case 'd':           //-dumpseqs
         options->dump_seqs = TRUE;
+        break;
+      case 'z':           //-dumpsigs
+        options->dump_seqs = TRUE;
+        options->dump_sig_only = TRUE;
         break;
       case 'n':           //-numgen <seed>|time
         if (strcmp(optarg, "time") == 0) {
@@ -888,9 +900,10 @@ static void load_secondary_matches(
       db = (MOTIF_DB_T*)arraylst_get(i, secondary_dbs);
       DEBUG_FMT(HIGH_VERBOSE, "Loading CISML \"%s\"\n", db->cisml);
       load_spamo_secondary(db->cisml, options->margin, 
-          options->score_threshold, options->bin, options->pvalue_cutoff, options->motif_evalue_cutoff,
-          test_max, n_secondary_motifs, options->dump_seqs, options->outdir,
-          sequences, primary_motif, secondary_motifs, background, db->id);
+        options->score_threshold, options->motif_evalue_cutoff, 
+	options->pvalue_cutoff, options->bin, options->dump_sig_only,
+        test_max, n_secondary_motifs, options->dump_seqs, options->outdir,
+        sequences, primary_motif, secondary_motifs, background, db->id);
     }
     //check everything loaded
     for (node = rbtree_first(secondary_motifs), count = 0; node != NULL; node = rbtree_next(node), count++) {
@@ -918,9 +931,10 @@ static void load_secondary_matches(
         process_matches(options->margin, options->bin, options->pvalue_cutoff, options->motif_evalue_cutoff,
             test_max, primary_motif, sequences, smotif, n_secondary_motifs, matches);
         //dump sequences (if requested)
-        if (options->dump_seqs && smotif->sig_count > 0) {
-          output_sequence_matches(options->outdir, options->margin, sequences, 
-              primary_motif, smotif, matches);
+        if (options->dump_seqs && smotif->sig_count > 0 && smotif->passes_evalue_cutoff) {
+          output_sequence_matches(options->outdir, options->margin, 
+          options->bin, options->pvalue_cutoff, options->dump_sig_only,
+	  sequences, primary_motif, smotif, matches);
         }
       }
       if (count % report_step == 0) {

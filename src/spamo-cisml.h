@@ -29,8 +29,9 @@ void load_spamo_secondary(
   int margin,                 // area around the primary to find the secondary
   double score_threshold,     // minimum score considered a hit
   double motif_evalue_cutoff, // minimum secondary motif Evalue
-  int bin,                    // bin size for histogram and pvalue calculations
   double sigthresh,           // pvalue significance threshold
+  int bin,                    // bin size for histogram and pvalue calculations
+  BOOLEAN_T dump_sig_only,    // only dump sequences of significant matches
   int test_max,               // distance from the primary for pvalue calculation
   int n_secondary_motifs,     // total number of secondary motifs
   BOOLEAN_T output_sequences, // should sequence match data be dumped?

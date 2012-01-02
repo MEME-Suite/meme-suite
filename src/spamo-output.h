@@ -48,7 +48,8 @@ void create_histograms
 /**************************************************************************
  * Create an output file and dump the sequence matches to file.
  **************************************************************************/
-void output_sequence_matches(char *dir, int margin, RBTREE_T *sequences, 
+void output_sequence_matches(char *dir, int margin, int bin, double sigthresh,
+    BOOLEAN_T sig_only, RBTREE_T *sequences, 
     MOTIF_T *primary_motif, SECONDARY_MOTIF_T *secondary_motif, int *matches);
 
 #endif
