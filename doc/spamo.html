@@ -127,9 +127,34 @@
         <td>Write space separated values in columns, describing the motif 
           matches used to make the histograms, to output files. The rows are 
           initially in sequence name order but various command-line tools can
-          be used to sort them on other values. The columns are described in
-          their own section below.</td>
+          be used to sort them on other values. The columns contain:
+          <table border>
+	    <tr><th>column(s)</th><th>contents</th></tr>
+	    <tr><td>1</td><td>Trimmed lowercase sequence with uppercase matches</td></tr>
+ 	    <tr><td>2</td><td>Position of the secondary match within the whole sequence</td></tr>
+ 	    <tr><td>3</td><td>Sequence fragment that the primary matched</td></tr>
+ 	    <tr><td>4</td><td>Strand of the primary match (+/-)</td></tr>
+ 	    <tr><td>5</td><td>Sequence fragment that the secondary matched</td></tr>
+ 	    <tr><td>6</td><td>Strand of the secondary match (+/-)</td></tr>
+ 	    <tr><td>7</td><td>Is the primary match on the same strand as the secondary (s/o)</td></tr>
+ 	    <tr><td>8</td><td>Is the secondary match downstream or upstream (d/u)</td></tr>
+ 	    <tr><td>9</td><td>The gap between the primary and secondary matches</td></tr>
+ 	    <tr><td>10</td><td>The name of the sequence</td></tr>
+ 	    <tr><td>11</td><td>The <i>p</i>-value of the bin containing the match, adjusted for the number of bins</td></tr>
+ 	    <tr><td></td><td><b>If the sequence names are in Genome Browser position format (e.g., "chr5:36715616-36715623"), the following additional columns appear:</b></td></tr>
+ 	    <tr><td>12-14</td><td>Position of primary match in BED coordinates</td></tr>
+ 	    <tr><td>15</td><td>Position of primary match in Genome Browser coordinates</td></tr>
+ 	    <tr><td>16-18</td><td>Position of secondary match in BED coordinates</td></tr>
+ 	    <tr><td>19</td><td>Position of secondary match in Genome Browser coordinates</td></tr>
+          </table>
+        </td>
         <td>No specific match information is output.</td>
+      </tr>
+      <tr>
+        <td>-dumpseqs</td>
+        <td>&nbsp;</td>
+        <td>Same as -dumpseqs, but only secondary matches in significant
+	bins are dumped.</td>
       </tr>
       <tr>
         <th colspan="4">Scanning</th>
@@ -155,16 +180,16 @@
       <tr>
         <td>-bin</td>
         <td>&lt;size&gt;</td>
-        <td>The size of the bin used to calculate the histogram and p-values. A bin size of 1 is recommended as it gives better output.</td>
+        <td>The size of the bin used to calculate the histogram and <i>p</i>-values. A bin size of 1 is recommended as it gives better output.</td>
         <td>A bin size of 1 is used.</td>
       </tr>
       <tr>
         <td>-range</td>
         <td>&lt;size&gt;</td>
-        <td>The distance from the primary motif site for which p-values are calculated to include in significance tests. 
+        <td>The distance from the primary motif site for which <i>p</i>-values are calculated to include in significance tests. 
           A small value for range may miss significant peaks but this is a trade-off as a the larger the range the 
           more bins have to be tested leading to a larger factor used in the Bonferroni correction for multiple tests.</td>
-        <td>A range of 20 is used.</td>
+        <td>A range of 150 is used.</td>
       </tr>
       <tr>
         <td>-shared</td>
@@ -182,11 +207,26 @@
       </tr>
       <tr>
         <td>-cutoff</td>
-        <td>&lt;p-value&gt;</td>
-        <td>The p-value cutoff for bins to be considered significant. Note that the p-value is only calculated for bins
+        <td>&lt;<i>p</i>-value&gt;</td>
+        <td>The <i>p</i>-value cutoff for bins to be considered significant. 
+        This is the <i>p</i>-value of the Binomial Test on the number of observed
+	secondary spacings or more falling into the given bin, adjusted for
+	the number of bins tested.
+	Note that the <i>p</i>-value is only calculated and tested for bins
         within the distance of the primary motif as specified by the option -range.</td>
-        <td>A bin p-value smaller than or equal to 0.05 is considered significant.</td>
+        <td>A bin <i>p</i>-value smaller than or equal to 0.05 is considered significant.</td>
       </tr>
+      <tr>
+        <td>-evalue</td>
+        <td>&lt;<i>E</i>-value&gt;</td>
+        <td>The minimum secondary motif <i>E</i>-value for its results to be printed.
+        For each secondary motif, this is the minimum <i>p</i>-value of all tested bins multipled
+	by the number of secondary motifs.  The <i>E</i>-value estimates
+	the expected number of random secondary motifs that would have the
+	given <i>E</i>-value or lower.
+        <td>Results for all secondary motifs with <i>E</i>-value smaller than or equal to 10 are printed.</td>
+      </tr>
+      <tr>
       <tr>
         <td>-overlap</td>
         <td>&lt;size&gt;</td>
@@ -250,14 +290,14 @@
       </tr>
       <tr>
         <td>-inc</td><td>&lt;pattern&gt;</td>
-        <td>Select the motifs with names matching the pattern. The pattern can contain shell like wildcards (eg. '*')
+        <td>Select the motifs with names matching the pattern. The pattern can contain shell like wildcards (e.g., '*')
           though they must be escaped or quoted to prevent the shell from auto-expanding them. 
           This option may be may be repeated and all the patterns will be used.</td> 
         <td>Unless the -exc option has been specified all the motifs are used.</td>
       </tr>
       <tr>
         <td>-exc</td><td>&lt;pattern&gt;</td>
-        <td>Exclude the motifs with names matching the pattern. The pattern can contain shell like wildcards (eg. '*')
+        <td>Exclude the motifs with names matching the pattern. The pattern can contain shell like wildcards (e.g., '*')
           though they must be escaped or quoted to prevent the shell from auto-expanding them. 
           This option may be may be repeated and all the patterns will be used.</td> 
         <td>Unless the -inc option has been specified all the motifs are used.</td>

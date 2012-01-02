@@ -77,6 +77,8 @@ struct SECONDARY_MOTIF {
   int max_in_one_bin;
   SIGSPACE_T *sigs; //significant spacings
   int sig_count;
+  double min_pvalue; 	//minimum p-value of spacings
+  BOOLEAN passes_evalue_cutoff;
   int *seqs;       // the ids of the best sequences
   int seq_count;
 };
@@ -182,11 +184,12 @@ void process_matches(
   int margin, 
   int bin, 
   double significance_threshold, 
+  double motif_evalue_cutoff,
   int test_max,
-  int total_tests,
   MOTIF_T *primary_motif, 
   RBTREE_T *sequences,
   SECONDARY_MOTIF_T *secondary_motif,
+  int n_secondary_motifs,
   int *secondary_matches
 );
 
