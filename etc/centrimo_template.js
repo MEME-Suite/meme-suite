@@ -507,9 +507,17 @@ function try_graph() {
   canvas.width = canvas.width;
   var motif_list = $("motif_list");
   var windo = parseInt($("windo").value);
+  var legend_x = parseFloat($("legend_x").value);
+  var legend_y = parseFloat($("legend_y").value);
   if (isNaN(windo) || windo < 1) {
     windo = 20;
     $("windo").value = 20;
+  }
+  if (isNaN(legend_x)) {
+    legend_x = 0;
+  }
+  if (isNaN(legend_y)) {
+    legend_y = 0;
   }
   var thin_lines = windo < 5;
   var type = parseInt($("plot_type").value);
@@ -883,6 +891,13 @@ function draw_lines(ctx, w, h, graph, thin_lines) {
     }
     ctx.stroke();
   }
+  ctx.restore();
+}
+
+function draw_legend(ctx, w, h, graph) {
+  ctx.save();
+  
+
   ctx.restore();
 }
 
