@@ -203,7 +203,7 @@ function try_tabulate() {
     add_text_cell(row, motif['alt']);
     add_text_cell(row, log2str(motif['log_pvalue'] + Math.log(data['tested']), 1));
     add_text_cell(row, motif['bin_width'], 'bin_width');
-    add_text_cell(row, motif['max_prob']);
+    add_text_cell(row, motif['max_prob'].toExponential(1));
     add_text_cell(row, motif['total_sites']);
   }
 }
