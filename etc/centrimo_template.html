@@ -14,6 +14,44 @@
       <canvas id="logo_popup_canvas" width="200" height="50"></canvas>
       <canvas id="logo_popup_canvas_rc" width="200" height="50"></canvas>
     </div>
+
+    <div class="pop_content" id="pop_generic">
+      <p>Generic popup.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_id">
+      <p>A name for the motif which is unique in the motif database.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_name">
+      <p>This is the alternate name of the motif.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_evalue">
+      <p>Generic popup.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_binw">
+      <p>The size of the central region with the best <i>E</i>-value.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_prob">
+      <p>The maximum probability a single position attained. 
+      If the window size on the graph is set to 1 then this is the height of the
+      highest peak.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_seqs">
+      <p>The number of sequences in which an acceptable match was found to the motif.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <!-- Page starts here -->
     <div id="top" class="pad1">
       <h1><img src="http://vm2.ucsd.edu:8080/meme/doc/images/centrimo_logo.png" alt="CentriMo" /></h1>
@@ -83,8 +121,12 @@
             <tr>
               <th class="deselect" onclick="clear_selection()" 
                 title="clear selection">&#x2612;</th>
-              <th>ID</th><th>Name</th><th>E-value</th><th>Bin Width</th>
-              <th>Max Probability</th><th>Sequences</th>
+              <th>ID&nbsp;<div class="help" onclick="help_popup(this, 'pop_id')"/></th>
+              <th>Name&nbsp;<div class="help" onclick="help_popup(this, 'pop_name')"/></th>
+              <th>E-value&nbsp;<div class="help" onclick="help_popup(this, 'pop_evalue')"/></th>
+              <th>Bin Width&nbsp;<div class="help" onclick="help_popup(this, 'pop_binw')"/></th>
+              <th>Max Probability&nbsp;<div class="help" onclick="help_popup(this, 'pop_prob')"/></th>
+              <th>Sequences&nbsp;<div class="help" onclick="help_popup(this, 'pop_seqs')"/></th>
             </tr>
             </thead>
             <tbody>
