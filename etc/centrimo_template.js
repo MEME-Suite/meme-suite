@@ -2,6 +2,12 @@ var palate = ["white", "cyan", "blue", "#FF00FF", "#00FF00", "red", "orange", "#
 var text_palate = ["black", "black", "white", "white", "black", "white", "black", "white", "white", "white"];
 var INT_MAX = 9007199254740992;
 
+var MPG = {
+  legend_font: "Arial",
+  legend_line: 10,
+  legend_pad: 5
+};
+
 var s_motifs = [];
 var s_swatches = [];
 var s_logos = []
@@ -9,6 +15,11 @@ var swap = null;
 var dna_alphabet = new Alphabet("ACGT", "A 0.25 C 0.25 G 0.25 T 0.25");
 var logo_timer = null; // timer to draw motif when the mouse pauses on a row
 var logo_motif = null; // motif to draw when timer expires
+var legend_x = 0;
+var legend_y = 0;
+var legend_width = 10;
+var legend_height = 10;
+
 set_initial_selected();
 
 function set_initial_selected() {
@@ -67,6 +78,31 @@ function clear_selection() {
     if (swatch) swatch.style.backgroundColor = palate[0];
   }
   tabulate_graphed_motifs();
+  try_graph();
+}
+
+function move_legend(e) {
+  var target;
+  if (!e) var e = window.event;
+  if (e.target) target = e.target;
+  else if (e.srcElement) target = e.srcElement;
+  var elemXY = coords(target);
+  var posx = 0;
+  var posy = 0;
+  if (e.pageX || e.pageY)   {
+    posx = e.pageX;
+    posy = e.pageY;
+  }
+  else if (e.clientX || e.clientY)   {
+    posx = e.clientX + document.body.scrollLeft
+      + document.documentElement.scrollLeft;
+    posy = e.clientY + document.body.scrollTop
+      + document.documentElement.scrollTop;
+  }
+  var x = posx - elemXY[0];
+  var y = posy - elemXY[1];
+  legend_x = x - legend_width/2;
+  legend_y = y - legend_height/2;
   try_graph();
 }
 
@@ -201,7 +237,7 @@ function try_tabulate() {
     add_cell(row, swatch);
     add_cell(row, create_link(motif['id'], motif['url']));
     add_text_cell(row, motif['alt']);
-    add_text_cell(row, log2str(motif['log_pvalue'] + Math.log(data['tested']), 1));
+    add_text_cell(row, evstr(motif));
     add_text_cell(row, motif['bin_width'], 'bin_width');
     add_text_cell(row, motif['max_prob'].toExponential(1));
     add_text_cell(row, motif['total_sites']);
@@ -222,6 +258,10 @@ function create_link(text, url) {
     return link;
   } 
   return textNode;
+}
+
+function evstr(motif) {
+  return log2str(motif['log_pvalue'] + Math.log(data['tested']), 1);
 }
 
 function log2str(log_val, precision) {
@@ -507,27 +547,19 @@ function try_graph() {
   canvas.width = canvas.width;
   var motif_list = $("motif_list");
   var windo = parseInt($("windo").value);
-  var legend_x = parseFloat($("legend_x").value);
-  var legend_y = parseFloat($("legend_y").value);
   if (isNaN(windo) || windo < 1) {
     windo = 20;
     $("windo").value = 20;
   }
-  if (isNaN(legend_x)) {
-    legend_x = 0;
-  }
-  if (isNaN(legend_y)) {
-    legend_y = 0;
-  }
-  var thin_lines = windo < 5;
   var type = parseInt($("plot_type").value);
   if (canvas.getContext) {
     var ctx = canvas.getContext('2d');
     var motifs = [];
     for (var i = 0; i < s_motifs.length; i++) 
       if (s_motifs[i] != null) motifs.push(s_motifs[i]);
+    motifs.sort(sort_evalue);
     var graph = calc_graph(type, windo, data['seqlen'], motifs);
-    draw_graph(ctx, canvas.width, canvas.height, graph, thin_lines);
+    draw_graph(ctx, canvas.width, canvas.height, graph, legend_x, legend_y);
   }
 }
 
@@ -537,7 +569,7 @@ function calc_graph(type, windo, seq_len, motifs) {
     if (motifs[i]['sites'].length < min) min = motifs[i]['sites'].length;
   if (min < windo) {
     return {'lines': [], 'scale': calc_Y_scale(1.0), 'start': -(seq_len / 2), 
-      'length': seq_len, 'thin_lines': false}; 
+      'length': seq_len, 'thin_lines': false};
   }
   var graph = {};
   // find sequence mid point
@@ -554,7 +586,7 @@ function calc_graph(type, windo, seq_len, motifs) {
       throw "Unknown graph type (" + type + ")";
   }
   var max_prob = trim_lines(lines);
-  graph['thin_lines'] = windo < 5;
+  graph['thin_lines'] = windo < 10;
   graph['lines'] = lines;
   graph['scale'] = calc_Y_scale(max_prob);
   graph['start'] = -mid;
@@ -592,7 +624,7 @@ function calc_weighted_moving_avg(motifs, sequence_length, windo) {
       y.push(prob);
       x.push(xpos);
     }
-    lines.push({'x': x, 'y': y, 'colouri': motif['colouri']});
+    lines.push({'x': x, 'y': y, 'id': motif['id'], 'ev': evstr(motif), 'colouri': motif['colouri']});
   }
   return lines;
 }
@@ -619,7 +651,7 @@ function calc_moving_avg(motifs, sequence_length, windo) {
       y.push(prob);
       x.push(xpos);
     }
-    lines.push({'x': x, 'y': y, 'colouri': motif['colouri']});
+    lines.push({'x': x, 'y': y, 'id': motif['id'], 'ev': evstr(motif), 'colouri': motif['colouri']});
   }
   return lines;
 }
@@ -722,13 +754,29 @@ function calc_Y_scale(max_prob) {
   
 }
 
-function draw_graph(ctx, w, h, graph) {
+function draw_graph(ctx, w, h, graph, legend_x, legend_y) {
   var gap = 10;
   var l_margin = gap + 30 + 10 * (2 + graph['scale']['digits']);
   var t_margin = 20;
   var b_margin = 60;
   var r_margin = 10;
+  legend_metrics = measure_legend(ctx, graph);
+  // setting global
+  legend_width = legend_metrics['width'];
+  legend_height = legend_metrics['height'];
+  // constrain legend to within graph area
+  if (legend_x < (l_margin + gap)) {
+    legend_x = l_margin + gap;
+  } else if ((legend_x + legend_metrics['width']) > (w - r_margin - gap)) {
+    legend_x = w - r_margin - legend_metrics['width'] - gap;
+  }
+  if (legend_y < (t_margin + gap)) {
+    legend_y = t_margin + gap;
+  } else if ((legend_y + legend_metrics['height']) > (h - b_margin - gap)) {
+    legend_y = h - b_margin - legend_metrics['height'] - gap;
+  }
 
+  // draw stuff
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(l_margin - 0.5, t_margin +0.5);
@@ -759,6 +807,10 @@ function draw_graph(ctx, w, h, graph) {
   ctx.save();
   ctx.translate(l_margin, t_margin);
   draw_lines(ctx, w - (l_margin + r_margin), h - (t_margin + b_margin), graph);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(legend_x, legend_y);
+  draw_legend(ctx, graph, legend_metrics);
   ctx.restore();
   ctx.restore();
 }
@@ -871,6 +923,8 @@ function draw_lines(ctx, w, h, graph, thin_lines) {
   ctx.restore();
   if (graph == null) return;
   ctx.save();
+  ctx.lineJoin = "bevel";
+  ctx.miterLimit = 0;
   ctx.lineWidth = (graph['thin_lines'] ? 1 : 3);
   var lines = graph['lines'];
   var scale_y = h / graph['scale']['max'];
@@ -894,10 +948,71 @@ function draw_lines(ctx, w, h, graph, thin_lines) {
   ctx.restore();
 }
 
-function draw_legend(ctx, w, h, graph) {
+function measure_legend(ctx, graph) {
+  var lw, lh, sq_w, id_w, ev_w, lines;
+  // get the lines
+  lines = graph['lines'];
+  // legend height is a function of the line count
+  lh = lines.length * MPG.legend_line + 2 * MPG.legend_pad;
+  // calculate the column widths
+  sq_w = MPG.legend_line - 2;
+  id_w = 0;
+  ev_w = 0;
   ctx.save();
-  
+  ctx.font = "" + MPG.legend_line + "px " + MPG.legend_font; 
+  for (var i = 0; i < lines.length; i++) {
+    var line, len;
+    line = lines[i];
+    len = ctx.measureText(line['id']).width;
+    if (id_w < len) id_w = len;
+    len = ctx.measureText(line['ev']).width;
+    if (ev_w < len) ev_w = len;
+  }
+  ctx.restore();
+  // legend width is a function of the column widths
+  lw = id_w + ev_w + sq_w + 4 * MPG.legend_pad;
 
+  return {'width': lw, 'height': lh, 'id_width': id_w, 'ev_width': ev_w, 'sq_width': sq_w};
+}
+
+function draw_legend(ctx, graph, metrics) {
+  var ln_h, pad, w, h, id_w, ev_w, sq_w, id_x, ev_x, sq_x;
+  var lines = graph['lines'];
+  if (lines.length == 0) return;
+  ln_h = MPG.legend_line;
+  pad = MPG.legend_pad;
+  w = metrics['width'];
+  h = metrics['height'];
+  id_w = metrics['id_width'];
+  ev_w = metrics['ev_width'];
+  sq_w = metrics['sq_width'];
+  id_x = 0;
+  ev_x = id_x + id_w + pad;
+  sq_x = ev_x + ev_w + pad;
+
+  ctx.save();
+  ctx.font = "" + ln_h + "px " + MPG.legend_font; 
+  ctx.textAlign = "left";
+  ctx.textBaseline = "bottom";
+  // draw it
+  ctx.save();
+  ctx.fillStyle = 'white';
+  ctx.fillRect(0.5, 0.5, w-1, h-1);
+  ctx.strokeStyle = 'black';
+  ctx.strokeRect(0.5, 0.5, w-1, h-1);
+  ctx.restore();
+  ctx.translate(pad, pad);
+  ctx.fillStyle = "black";
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    ctx.save();
+    ctx.fillStyle = palate[line['colouri']];
+    ctx.fillRect(sq_x, 1, sq_w, sq_w);
+    ctx.restore();
+    ctx.translate(0, ln_h);
+    ctx.fillText(line['id'], id_x, 0);
+    ctx.fillText(line['ev'], ev_x, 0);
+  }
   ctx.restore();
 }
 

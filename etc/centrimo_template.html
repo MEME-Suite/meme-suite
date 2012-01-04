@@ -42,7 +42,7 @@
       <div>
         <div style="float:left; width:70%">
           <h4 id="graph_sec">Motif Probability Graph</h4>
-          <canvas id="graph" width="700" height="400" ></canvas>
+          <canvas id="graph" width="700" height="400" onclick="move_legend(event)"></canvas>
         </div>
         <div class="graph_options_section">
           <h4 id="graph_sec">Options</h4>
@@ -65,12 +65,6 @@
           <div>
             <label for="windo">Window:</label>
             <input type="number" style="min-width:40px;" id="windo" onchange="try_graph()" value="20" size="2" min="1">
-          </div>
-          <div>
-            <label for="legend_x">Legend X:</label>
-            <input type="number" style="min-width:50px;" id="legend_x" onchange="try_graph()" value="0" size="3">
-            <label for="legend_y">Y:</label>
-            <input type="number" style="min-width:50px;" id="legend_y" onchange="try_graph()" value="0" size="3">
           </div>
         </div>
       </div>
