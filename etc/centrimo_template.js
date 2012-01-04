@@ -4,7 +4,7 @@ var INT_MAX = 9007199254740992;
 
 var MPG = {
   legend_font: "Arial",
-  legend_line: 10,
+  legend_line: 16,
   legend_pad: 5
 };
 
@@ -103,7 +103,7 @@ function move_legend(e) {
   var y = posy - elemXY[1];
   legend_x = x - legend_width/2;
   legend_y = y - legend_height/2;
-  try_graph();
+  if (parseInt($("legend").value) != 0) try_graph();
 }
 
 function try_setup() {
@@ -552,6 +552,7 @@ function try_graph() {
     $("windo").value = 20;
   }
   var type = parseInt($("plot_type").value);
+  var legend = parseInt($("legend").value);
   if (canvas.getContext) {
     var ctx = canvas.getContext('2d');
     var motifs = [];
@@ -559,7 +560,7 @@ function try_graph() {
       if (s_motifs[i] != null) motifs.push(s_motifs[i]);
     motifs.sort(sort_evalue);
     var graph = calc_graph(type, windo, data['seqlen'], motifs);
-    draw_graph(ctx, canvas.width, canvas.height, graph, legend_x, legend_y);
+    draw_graph(ctx, canvas.width, canvas.height, graph, legend, legend_x, legend_y);
   }
 }
 
@@ -754,7 +755,7 @@ function calc_Y_scale(max_prob) {
   
 }
 
-function draw_graph(ctx, w, h, graph, legend_x, legend_y) {
+function draw_graph(ctx, w, h, graph, legend, legend_x, legend_y) {
   var gap = 10;
   var l_margin = gap + 30 + 10 * (2 + graph['scale']['digits']);
   var t_margin = 20;
@@ -765,6 +766,8 @@ function draw_graph(ctx, w, h, graph, legend_x, legend_y) {
   legend_width = legend_metrics['width'];
   legend_height = legend_metrics['height'];
   // constrain legend to within graph area
+  legend_x = Math.round(legend_x);
+  legend_y = Math.round(legend_y);
   if (legend_x < (l_margin + gap)) {
     legend_x = l_margin + gap;
   } else if ((legend_x + legend_metrics['width']) > (w - r_margin - gap)) {
@@ -808,10 +811,12 @@ function draw_graph(ctx, w, h, graph, legend_x, legend_y) {
   ctx.translate(l_margin, t_margin);
   draw_lines(ctx, w - (l_margin + r_margin), h - (t_margin + b_margin), graph);
   ctx.restore();
-  ctx.save();
-  ctx.translate(legend_x, legend_y);
-  draw_legend(ctx, graph, legend_metrics);
-  ctx.restore();
+  if (legend != 0) { 
+    ctx.save();
+    ctx.translate(legend_x, legend_y);
+    draw_legend(ctx, graph, legend_metrics);
+    ctx.restore();
+  }
   ctx.restore();
 }
 

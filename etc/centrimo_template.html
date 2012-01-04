@@ -46,8 +46,8 @@
         </div>
         <div class="graph_options_section">
           <h4 id="graph_sec">Options</h4>
-          <h5>Legend</h5>
-          <div style="max-height:220px; min-height:100px; overflow-y: auto;">
+          <h5>Plotting</h5>
+          <div style="max-height:200px; min-height:100px; overflow-y: auto;">
             <table class="graph_list" id="graph_list"><tbody></tbody></table>
           </div>
           <div id="unused_colours_section">
@@ -65,6 +65,13 @@
           <div>
             <label for="windo">Window:</label>
             <input type="number" style="min-width:40px;" id="windo" onchange="try_graph()" value="20" size="2" min="1">
+          </div>
+          <div>
+            <label for="legend">Legend:</label>
+            <select id="legend" onchange="try_graph()">
+              <option value="0" selected>Disabled</option>
+              <option value="1">Click Graph to Move</option>
+            </select>
           </div>
         </div>
       </div>
