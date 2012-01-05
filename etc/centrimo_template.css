@@ -11,6 +11,9 @@ table.motifs * td, table.motifs * th {
 table.motifs tbody tr:hover { 
   background: #ccccff; 
 }
+table.hide_db .col_db {
+  display: none;
+}
 table.hide_name .col_name {
   display: none;
 }

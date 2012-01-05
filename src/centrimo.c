@@ -943,6 +943,17 @@ int main(int argc, char *argv[]) {
     jsonwr_str_array_prop(json, "cmd", argv, argc);
     jsonwr_lng_prop(json, "seqlen", seqlen);
     jsonwr_lng_prop(json, "tested", motifN);
+    // output the motif dbs
+    jsonwr_property(json, "dbs");
+    jsonwr_start_array_value(json);
+    for (db_i = 0; db_i < arraylst_size(options.motif_sources); db_i++) {
+      db = dbs[db_i];
+      jsonwr_start_object_value(json);
+      jsonwr_str_prop(json, "source", db->source);
+      jsonwr_lng_prop(json, "count", arraylst_size(db->motifs));
+      jsonwr_end_object_value(json);
+    }
+    jsonwr_end_array_value(json);
     // start the motif array
     jsonwr_property(json, "motifs");
     jsonwr_start_array_value(json);

@@ -48,6 +48,11 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_db">
+      <p>The name of the database which contains the motif.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_id">
       <p>A name for the motif which is unique in the motif database.</p>
       <div style="float:right; bottom:0px;">[ 
@@ -153,11 +158,12 @@
       <div>
         <div style="float:left; width:70%">
           <h4 id="data_sec">Centrally Enriched Motifs</h4>
-          <table class="motifs hide_name hide_maxprob" id="motifs">
+          <table class="motifs hide_db hide_name hide_maxprob" id="motifs">
             <thead>
             <tr>
               <th class="deselect" onclick="clear_selection()" 
                 title="clear selection">&#x2612;</th>
+              <th class="col_db">Database&nbsp;<div class="help" onclick="help_popup(this, 'pop_db')"/></th>
               <th>ID&nbsp;<div class="help" onclick="help_popup(this, 'pop_id')"/></th>
               <th class="col_name">Name&nbsp;<div class="help" onclick="help_popup(this, 'pop_name')"/></th>
               <th class="col_pvalue">p-value&nbsp;<div class="help" onclick="help_popup(this, 'pop_pvalue')"/></th>
@@ -191,6 +197,13 @@
             <input type="number" id="filter_top" value="10" size="4" min="1" disabled>
           </div>
           <div >
+            <input type="checkbox" id="filter_on_db" value="1" 
+            onclick="toggle_filter(this, 'filter_db')">
+            <label for="filter_db">Database is</label>
+            <select id="filter_db" disabled>
+            </select>
+          </div>
+          <div >
             <input type="checkbox" id="filter_on_id" value="1" 
             onclick="toggle_filter(this, 'filter_id')">
             <label for="filter_id">ID matches</label>
@@ -218,6 +231,11 @@
             <input type="button" value="Update" onclick="try_tabulate()">
           </div>
           <h4>Optional Columns</h4>
+          <div >
+            <input type="checkbox" id="show_db" value="1" 
+            onclick="toggle_column('hide_db')">
+            <label for="show_db">Show Database</label>
+          </div>
           <div >
             <input type="checkbox" id="show_name" value="1" 
             onclick="toggle_column('hide_name')">

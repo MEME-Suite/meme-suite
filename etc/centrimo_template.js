@@ -8,6 +8,7 @@ var MPG = {
   legend_pad: 5
 };
 
+var db_name = [];
 var s_motifs = [];
 var s_swatches = [];
 var s_logos = []
@@ -34,6 +35,11 @@ function set_initial_selected() {
     var motif = motifs[i];
     motif["colouri"] = i+1;
     s_motifs[i] = motif;
+  }
+  // get the names of the motif databases
+  var dbs = data['dbs'];
+  for (var i = 0; i < dbs.length; i++) {
+    db_name[i] = dbs[i]['source'].replace(/\.(meme|txt|html|xml)$/, "").replace(/_/, " ");
   }
 }
 
@@ -175,10 +181,18 @@ function try_setup() {
   $("filter_alt").disabled = !($("filter_on_alt").checked);
   $("filter_evalue").disabled = !($("filter_on_evalue").checked);
   $("filter_binwidth").disabled = !($("filter_on_binwidth").checked);
+  toggle_column("hide_db", $("show_db").checked);
   toggle_column("hide_name", $("show_name").checked);
   toggle_column("hide_pvalue", $("show_pvalue").checked);
   toggle_column("hide_maxprob", $("show_maxprob").checked);
   toggle_column("hide_seqs", $("show_seqs").checked);
+  var filter_db = $("filter_db");
+  if (filter_db.options.length == 0) {
+    var dbs = data['dbs'];
+    for (var i = 0; i < dbs.length; i++) {
+      filter_db.options.add(new Option(db_name[i], i));
+    }
+  }
   try_tabulate();
   tabulate_graphed_motifs();
   try_graph();
@@ -187,6 +201,9 @@ function try_setup() {
 function try_tabulate() {
   var evalue_re = /^([+]?\d+(?:\.\d+)?)(?:[eE]([+-]\d+))?$/;
   //make a list of the filtered data
+  // get the db filter
+  var filter_on_db = $("filter_on_db").checked;
+  var db_num = $("filter_db").value;
   // get the id filter
   var filter_on_id = $("filter_on_id").checked;
   var id_pat = $("filter_id").value;
@@ -231,6 +248,7 @@ function try_tabulate() {
   var filtered = [];
   for (var i = 0; i < motifs.length; i++) {
     var motif = motifs[i];
+    if (filter_on_db && motif['db'] != db_num) continue;
     if (filter_on_id && !id_re.test(motif['id'])) continue;
     if (filter_on_alt && !alt_re.test(motif['alt'])) continue;
     if (filter_on_evalue && motif['log_pvalue'] > log_pvalue_max) continue;
@@ -302,6 +320,7 @@ function try_tabulate() {
     swatch.onclick = toggle_graph_motif;
     if (colouri != 0) s_swatches[colouri -1] = swatch;
     add_cell(row, swatch);
+    add_text_cell(row, db_name[motif['db']], 'col_db');
     add_cell(row, create_link(motif['id'], motif['url']));
     add_text_cell(row, motif['alt'], "col_name");
     add_text_cell(row, pvstr(motif), "col_pvalue");
