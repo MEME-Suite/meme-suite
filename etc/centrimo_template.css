@@ -11,6 +11,18 @@ table.motifs * td, table.motifs * th {
 table.motifs tbody tr:hover { 
   background: #ccccff; 
 }
+table.hide_name .col_name {
+  display: none;
+}
+table.hide_pvalue .col_pvalue {
+  display: none;
+}
+table.hide_maxprob .col_maxprob {
+  display: none;
+}
+table.hide_seqs .col_seqs {
+  display: none;
+}
 div.graph_options_section {
   width:30%; 
   float:right;

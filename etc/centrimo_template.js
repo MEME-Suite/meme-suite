@@ -175,7 +175,10 @@ function try_setup() {
   $("filter_alt").disabled = !($("filter_on_alt").checked);
   $("filter_evalue").disabled = !($("filter_on_evalue").checked);
   $("filter_binwidth").disabled = !($("filter_on_binwidth").checked);
-
+  toggle_column("hide_name", $("show_name").checked);
+  toggle_column("hide_pvalue", $("show_pvalue").checked);
+  toggle_column("hide_maxprob", $("show_maxprob").checked);
+  toggle_column("hide_seqs", $("show_seqs").checked);
   try_tabulate();
   tabulate_graphed_motifs();
   try_graph();
@@ -300,12 +303,33 @@ function try_tabulate() {
     if (colouri != 0) s_swatches[colouri -1] = swatch;
     add_cell(row, swatch);
     add_cell(row, create_link(motif['id'], motif['url']));
-    add_text_cell(row, motif['alt']);
+    add_text_cell(row, motif['alt'], "col_name");
+    add_text_cell(row, pvstr(motif), "col_pvalue");
     add_text_cell(row, evstr(motif));
     add_text_cell(row, motif['bin_width'], 'bin_width');
-    add_text_cell(row, motif['max_prob'].toExponential(1));
-    add_text_cell(row, motif['total_sites']);
+    add_text_cell(row, motif['max_prob'].toExponential(1), "col_maxprob");
+    add_text_cell(row, motif['total_sites'], "col_seqs");
   }
+}
+
+function toggle_column(cls, show) {
+  var tbl = $("motifs");
+  var classes = tbl.className;
+  var list = classes.replace(/^\s+/, '').replace(/\s+$/, '').split(/\s+/);
+  var found = false;
+  for (var i = 0; i < list.length; i++) {
+    if (list[i] == cls) {
+      list.splice(i, 1);
+      i--;
+      found = true;
+    }
+  }
+  if (show === undefined) {
+    if (!found) list.push(cls);
+  } else {
+    if (!show) list.push(cls);
+  }
+  tbl.className = list.join(" ");
 }
 
 function create_link(text, url) {
@@ -322,6 +346,10 @@ function create_link(text, url) {
     return link;
   } 
   return textNode;
+}
+
+function pvstr(motif) {
+  return log2str(motif['log_pvalue'], 1);
 }
 
 function evstr(motif) {
@@ -689,7 +717,7 @@ function calc_weighted_moving_avg(motifs, sequence_length, windo) {
       y.push(prob);
       x.push(xpos);
     }
-    lines.push({'x': x, 'y': y, 'id': motif['id'], 'ev': evstr(motif), 'colouri': motif['colouri']});
+    lines.push({'x': x, 'y': y, 'id': motif['id'], 'pv': pvstr(motif), 'colouri': motif['colouri']});
   }
   return lines;
 }
@@ -716,7 +744,7 @@ function calc_moving_avg(motifs, sequence_length, windo) {
       y.push(prob);
       x.push(xpos);
     }
-    lines.push({'x': x, 'y': y, 'id': motif['id'], 'ev': evstr(motif), 'colouri': motif['colouri']});
+    lines.push({'x': x, 'y': y, 'id': motif['id'], 'pv': pvstr(motif), 'colouri': motif['colouri']});
   }
   return lines;
 }
@@ -1018,7 +1046,7 @@ function draw_lines(ctx, w, h, graph, thin_lines) {
 }
 
 function measure_legend(ctx, graph) {
-  var lw, lh, sq_w, id_w, ev_w, lines;
+  var lw, lh, sq_w, id_w, pv_w, lines;
   // get the lines
   lines = graph['lines'];
   // legend height is a function of the line count
@@ -1026,7 +1054,7 @@ function measure_legend(ctx, graph) {
   // calculate the column widths
   sq_w = MPG.legend_line - 2;
   id_w = 0;
-  ev_w = 0;
+  pv_w = 0;
   ctx.save();
   ctx.font = "" + MPG.legend_line + "px " + MPG.legend_font; 
   for (var i = 0; i < lines.length; i++) {
@@ -1034,18 +1062,18 @@ function measure_legend(ctx, graph) {
     line = lines[i];
     len = ctx.measureText(line['id']).width;
     if (id_w < len) id_w = len;
-    len = ctx.measureText(line['ev']).width;
-    if (ev_w < len) ev_w = len;
+    len = ctx.measureText(line['pv']).width;
+    if (pv_w < len) pv_w = len;
   }
   ctx.restore();
   // legend width is a function of the column widths
-  lw = id_w + ev_w + sq_w + 4 * MPG.legend_pad;
+  lw = id_w + pv_w + sq_w + 4 * MPG.legend_pad;
 
-  return {'width': lw, 'height': lh, 'id_width': id_w, 'ev_width': ev_w, 'sq_width': sq_w};
+  return {'width': lw, 'height': lh, 'id_width': id_w, 'pv_width': pv_w, 'sq_width': sq_w};
 }
 
 function draw_legend(ctx, graph, metrics) {
-  var ln_h, pad, w, h, id_w, ev_w, sq_w, id_x, ev_x, sq_x;
+  var ln_h, pad, w, h, id_w, pv_w, sq_w, id_x, pv_x, sq_x;
   var lines = graph['lines'];
   if (lines.length == 0) return;
   ln_h = MPG.legend_line;
@@ -1053,11 +1081,11 @@ function draw_legend(ctx, graph, metrics) {
   w = metrics['width'];
   h = metrics['height'];
   id_w = metrics['id_width'];
-  ev_w = metrics['ev_width'];
+  pv_w = metrics['pv_width'];
   sq_w = metrics['sq_width'];
   id_x = 0;
-  ev_x = id_x + id_w + pad;
-  sq_x = ev_x + ev_w + pad;
+  pv_x = id_x + id_w + pad;
+  sq_x = pv_x + pv_w + pad;
 
   ctx.save();
   ctx.font = "" + ln_h + "px " + MPG.legend_font; 
@@ -1080,7 +1108,7 @@ function draw_legend(ctx, graph, metrics) {
     ctx.restore();
     ctx.translate(0, ln_h);
     ctx.fillText(line['id'], id_x, 0);
-    ctx.fillText(line['ev'], ev_x, 0);
+    ctx.fillText(line['pv'], pv_x, 0);
   }
   ctx.restore();
 }

@@ -14,9 +14,37 @@
       <canvas id="logo_popup_canvas" width="200" height="50"></canvas>
       <canvas id="logo_popup_canvas_rc" width="200" height="50"></canvas>
     </div>
-
-    <div class="pop_content" id="pop_generic">
-      <p>Generic popup.</p>
+    <!-- Help popups -->
+    <div class="pop_content" id="pop_plotting">
+      <p>This show a listing of all motifs currently plotted on the graph.</p>
+      <p>The colour used to plot a motif can be changed by clicking on the
+      colour swatch next to the motif you want to change followed by clicking
+      on the colour swatch you wish to swap it with.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_unused_colours">
+      <p>These are extra colours you may use for plotting motifs.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_graph">
+      <p>These options change the display of the graph.</p>
+      <dl>
+        <dt>Plotting</dt>
+        <dd>Allows selection of the smoothing function applied to the graph. 
+        The weighted moving average option uses weights shaped as an isosceles 
+        triangle where then central point (or points in an even sized window) 
+        gets the maximum weight. The moving average simply weights all points
+        in the window equally.</dd>
+        <dt>Window</dt>
+        <dd>The window size used to smooth the graph. The larger the window size
+        the smoother the graph at the cost of hiding detail. Below a window size
+        of 10 thin lines are used on the graph.</dd>
+        <dt>Legend</dt>
+        <dd>Choose to display a on-graph legend. The legend can be moved by
+        clicking on the graph.</dd>
+      </dl>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -30,13 +58,22 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_pvalue">
+      <p>The p-value is calculated by using the one-tailed binomial test on each
+      possible centered bin width. The smallest p-value then has a multiple
+      hypothesis testing correction applied to account for each bin width 
+      tested.</p> 
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_evalue">
-      <p>Generic popup.</p>
+      <p>Expected value after correcting the p-value for multiple hypothesis 
+      testing by multiplying by the number of motifs tested.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_binw">
-      <p>The size of the central region with the best <i>E</i>-value.</p>
+      <p>The size of the central region with the best p-value.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -84,15 +121,15 @@
         </div>
         <div class="graph_options_section">
           <h4 id="graph_sec">Options</h4>
-          <h5>Plotting</h5>
+          <h5>Plotting&nbsp;<div class="help" onclick="help_popup(this, 'pop_plotting')"/></h5>
           <div style="max-height:200px; min-height:100px; overflow-y: auto;">
             <table class="graph_list" id="graph_list"><tbody></tbody></table>
           </div>
           <div id="unused_colours_section">
-            <h5>Unused Colours</h5>
+            <h5>Unused Colours&nbsp;<div class="help" onclick="help_popup(this, 'pop_unused_colours')"/></h5>
             <span id="unused_colours"></span>
           </div>
-          <h5>Graph</h5>
+          <h5>Graph&nbsp;<div class="help" onclick="help_popup(this, 'pop_graph')"/></h5>
           <div>
             <label for="plot_type">Plotting:</label>
             <select id="plot_type" onchange="try_graph()">
@@ -116,17 +153,18 @@
       <div>
         <div style="float:left; width:70%">
           <h4 id="data_sec">Centrally Enriched Motifs</h4>
-          <table class="motifs" id="motifs">
+          <table class="motifs hide_name hide_maxprob" id="motifs">
             <thead>
             <tr>
               <th class="deselect" onclick="clear_selection()" 
                 title="clear selection">&#x2612;</th>
               <th>ID&nbsp;<div class="help" onclick="help_popup(this, 'pop_id')"/></th>
-              <th>Name&nbsp;<div class="help" onclick="help_popup(this, 'pop_name')"/></th>
+              <th class="col_name">Name&nbsp;<div class="help" onclick="help_popup(this, 'pop_name')"/></th>
+              <th class="col_pvalue">p-value&nbsp;<div class="help" onclick="help_popup(this, 'pop_pvalue')"/></th>
               <th>E-value&nbsp;<div class="help" onclick="help_popup(this, 'pop_evalue')"/></th>
               <th>Bin Width&nbsp;<div class="help" onclick="help_popup(this, 'pop_binw')"/></th>
-              <th>Max Probability&nbsp;<div class="help" onclick="help_popup(this, 'pop_prob')"/></th>
-              <th>Sequences&nbsp;<div class="help" onclick="help_popup(this, 'pop_seqs')"/></th>
+              <th class="col_maxprob">Max Probability&nbsp;<div class="help" onclick="help_popup(this, 'pop_prob')"/></th>
+              <th class="col_seqs">Sequences&nbsp;<div class="help" onclick="help_popup(this, 'pop_seqs')"/></th>
             </tr>
             </thead>
             <tbody>
@@ -135,12 +173,12 @@
         </div>
         <div style="float:right; width:30%">
           <h4>Sort &amp; Filter</h4>
-          <div style="margin-top:30px;">
+          <div style="margin-top:10px;">
             <label for="sort">Sorting on</label>
             <select id="sort">
               <option value="0">ID</option>
               <option value="1">Name</option>
-              <option value="2" selected>E-value</option>
+              <option value="2" selected>E-value (also p-value)</option>
               <option value="3">Bin Width</option>
               <option value="4">Max Probability</option>
               <option value="5">Sequences</option>
@@ -179,6 +217,28 @@
           <div>
             <input type="button" value="Update" onclick="try_tabulate()">
           </div>
+          <h4>Optional Columns</h4>
+          <div >
+            <input type="checkbox" id="show_name" value="1" 
+            onclick="toggle_column('hide_name')">
+            <label for="show_name">Show Name</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_pvalue" value="1" 
+            onclick="toggle_column('hide_pvalue')" checked>
+            <label for="show_pvalue">Show p-value</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_maxprob" value="1" 
+            onclick="toggle_column('hide_maxprob')">
+            <label for="show_maxprob">Show Max Probability</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_seqs" value="1" 
+            onclick="toggle_column('hide_seqs')" checked>
+            <label for="show_seqs">Show Sequences</label>
+          </div>
+
         </div>
         <div style="clear:both"></div>
       </div>
