@@ -117,6 +117,12 @@
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program information</a>
     </div>
+    <!-- alert the user when their browser is not up to the task -->
+    <noscript><h1 style="color:red">Javascript is required to view these results!</h1></noscript>
+    <script>
+      if (!window.HTMLCanvasElement)
+        document.write("<h1 style=\"color:red\">Your browser does not support canvas!</h1>\n");
+    </script>
     <h2 class="mainh pad2">Results</h2>
     <div class="box">
       <div>
@@ -201,6 +207,12 @@
             onclick="toggle_filter(this, 'filter_db')">
             <label for="filter_db">Database is</label>
             <select id="filter_db" disabled>
+              <script>
+                for (var i = 0; i < db_name.length; i++) {
+                  document.write("<option value=\"" + i + "\">" + 
+                      db_name[i] + "</option>\n");
+                }
+              </script> 
             </select>
           </div>
           <div >

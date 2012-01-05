@@ -186,13 +186,6 @@ function try_setup() {
   toggle_column("hide_pvalue", $("show_pvalue").checked);
   toggle_column("hide_maxprob", $("show_maxprob").checked);
   toggle_column("hide_seqs", $("show_seqs").checked);
-  var filter_db = $("filter_db");
-  if (filter_db.options.length == 0) {
-    var dbs = data['dbs'];
-    for (var i = 0; i < dbs.length; i++) {
-      filter_db.options.add(new Option(db_name[i], i));
-    }
-  }
   try_tabulate();
   tabulate_graphed_motifs();
   try_graph();
