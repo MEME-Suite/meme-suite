@@ -116,7 +116,6 @@ COMMON_DOC = \
   beeml2meme.html \
   bfile-format.html \
   centrimo.html \
-  centrimo-plots.html \
   chen2meme.html \
   cite.html \
   clustalw2fasta.html \

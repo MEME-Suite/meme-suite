@@ -42,6 +42,7 @@ const char *SCRIPT_END = "\"></script>";
 const char *LINK_START = "<link rel=\"stylesheet\" type=\"text/css\" href=\"";
 const char *LINK_END = "\">";
 
+const char *JSON_VAR = "//@JSON_VAR";
 const char *SCRIPT_OPEN = "<script type=\"text/javascript\">";
 const char *SCRIPT_CLOSE = "</script>";
 const char *STYLE_OPEN = "<style type=\"text/css\">";
@@ -223,7 +224,8 @@ JSONWR_T* htmlwr_output(HTMLWR_T* htmlwr) {
       continue;
     }
     if (which == 1 && (htmlwr->variable = rbtree_get(htmlwr->replace, name))) {
-      fprintf(htmlwr->dest, "%s\n      var %s = ", SCRIPT_OPEN, htmlwr->variable);
+      fprintf(htmlwr->dest, "%s\n      %s %s\n      var %s = ", 
+          SCRIPT_OPEN, JSON_VAR, htmlwr->variable, htmlwr->variable);
       htmlwr->json_writer = jsonwr_open(htmlwr->dest, 6, 2, 80);
       free(name);
       return htmlwr->json_writer;
