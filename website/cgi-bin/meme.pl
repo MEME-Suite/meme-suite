@@ -290,13 +290,16 @@ sub check_parameters {
   my %d = ();
   my $alpha;
   my $name;
+  my $shuffle;
+
+  $shuffle = $utils->param_bool($q, 'shuffle');
 
   # get the input sequences
   ($d{SEQS_DATA}, $alpha, $d{SEQS_COUNT}, $d{SEQS_MIN}, 
     $d{SEQS_MAX}, $d{SEQS_AVG}, $d{SEQS_TOTAL}) = 
   $utils->get_sequence_data(
     $q->param('data'), $q->param('datafile'),
-    MAX => $MAXDATASET, SHUFFLE => $utils->param_bool($q, 'shuffle'));
+    MAX => $MAXDATASET, SHUFFLE => $shuffle);
   # get the input sequences name
   $name = 'sequences';
   $d{SEQS_ORIG_NAME} = ($q->param('data') ? $name : fileparse($q->param('datafile')));
@@ -354,6 +357,7 @@ sub check_parameters {
   # check for DNA options
   $d{POSONLY} = $utils->param_bool($q, 'posonly');
   $d{PAL} = $utils->param_bool($q, 'pal');
+  $d{SHUFFLE} = $shuffle;
 
   # get the email
   $d{EMAIL} = $utils->param_email($q);

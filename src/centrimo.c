@@ -943,8 +943,14 @@ int main(int argc, char *argv[]) {
     jsonwr_str_array_prop(json, "cmd", argv, argc);
     jsonwr_lng_prop(json, "seqlen", seqlen);
     jsonwr_lng_prop(json, "tested", motifN);
+    // output the fasta db
+    jsonwr_property(json, "sequence_db");
+    jsonwr_start_object_value(json);
+    jsonwr_str_prop(json, "source", options.seq_source);
+    jsonwr_lng_prop(json, "count", seqN);
+    jsonwr_end_object_value(json);
     // output the motif dbs
-    jsonwr_property(json, "dbs");
+    jsonwr_property(json, "motif_dbs");
     jsonwr_start_array_value(json);
     for (db_i = 0; db_i < arraylst_size(options.motif_sources); db_i++) {
       db = dbs[db_i];

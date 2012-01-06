@@ -8,7 +8,7 @@ var MPG = {
   legend_pad: 5
 };
 
-var db_name = [];
+var motif_db_name = [];
 var s_motifs = [];
 var s_swatches = [];
 var s_logos = []
@@ -21,9 +21,9 @@ var legend_y = 0;
 var legend_width = 10;
 var legend_height = 10;
 
-set_initial_selected();
+init();
 
-function set_initial_selected() {
+function init() {
   for (var i = 0; i < palate.length -1; i++) {
     s_motifs[i] = null;
     s_swatches[i] = null;
@@ -36,11 +36,24 @@ function set_initial_selected() {
     motif["colouri"] = i+1;
     s_motifs[i] = motif;
   }
+  var seq_db = data['sequence_db'];
+  if (!seq_db['name']) seq_db['name'] = name_from_source(seq_db['source']);
   // get the names of the motif databases
-  var dbs = data['dbs'];
+  var dbs = data['motif_dbs'];
   for (var i = 0; i < dbs.length; i++) {
-    db_name[i] = dbs[i]['source'].replace(/\.(meme|txt|html|xml)$/, "").replace(/_/, " ");
+    var db = dbs[i];
+    if (!db['name']) db['name'] = name_from_source(db['source']);
   }
+}
+
+function name_from_source(source) {
+  if (source == "-") {
+    return "-"
+  }
+  //assume source is a file name
+  var file = source.replace(/^.*\/([^\/]+)$/,"$1");
+  var noext = file.replace(/\.[^\.]+$/, "");
+  return noext.replace(/_/g, " ");
 }
 
 function $(el) {
@@ -299,6 +312,7 @@ function try_tabulate() {
   while (tbody.rows.length > 0) {
     tbody.deleteRow(0);
   }
+  var motif_dbs = data['motif_dbs'];
   // add the new rows to the table
   for (var i = 0; i < filtered.length; i++) {
     var motif = filtered[i];
@@ -313,7 +327,7 @@ function try_tabulate() {
     swatch.onclick = toggle_graph_motif;
     if (colouri != 0) s_swatches[colouri -1] = swatch;
     add_cell(row, swatch);
-    add_text_cell(row, db_name[motif['db']], 'col_db');
+    add_text_cell(row, motif_dbs[motif['db']]['name'], 'col_db');
     add_cell(row, create_link(motif['id'], motif['url']));
     add_text_cell(row, motif['alt'], "col_name");
     add_text_cell(row, pvstr(motif), "col_pvalue");

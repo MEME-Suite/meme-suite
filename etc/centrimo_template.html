@@ -115,6 +115,8 @@
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#data_sec">Centrally Enriched Motifs</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="#inputs">Input Files</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program information</a>
     </div>
     <!-- alert the user when their browser is not up to the task -->
@@ -208,9 +210,10 @@
             <label for="filter_db">Database is</label>
             <select id="filter_db" disabled>
               <script>
-                for (var i = 0; i < db_name.length; i++) {
+                for (var i = 0; i < data['motif_dbs'].length; i++) {
+                  var db = data['motif_dbs'][i];
                   document.write("<option value=\"" + i + "\">" + 
-                      db_name[i] + "</option>\n");
+                      db['name'] + "</option>\n");
                 }
               </script> 
             </select>
@@ -272,6 +275,40 @@
         </div>
         <div style="clear:both"></div>
       </div>
+    </div>
+    <h2 id="inputs" class="mainh pad2">Input Files</h2>
+    <div class="box">
+      <h4>Sequences</h4>
+      <table class="inputs">
+        <tr><th>Database</th><th>Source</th><th>Sequence Count</th></tr>
+        <tr>
+          <script>
+          {
+            var db = data['sequence_db'];
+            document.write("<td>"  + db['name'] + "</td>");
+            document.write("<td>" + db['source'] + "</td>");
+            document.write("<td>" + db['count'] + "</td>");
+          }
+          </script>
+        </tr>
+      </table>
+      <h4>Motifs</h4>
+      <table class="inputs">
+        <tr><th>Database</th><th>Source</th><th>Motif Count</th></tr>
+        <script>
+        {
+          var motif_dbs = data['motif_dbs'];
+          for (var i = 0; i < motif_dbs.length; i++) {
+            var db = motif_dbs[i];
+            document.write("<tr>");
+            document.write("<td>"  + db['name'] + "</td>");
+            document.write("<td>" + db['source'] + "</td>");
+            document.write("<td>" + db['count'] + "</td>");
+            document.write("</tr>");
+          }
+        }
+        </script>
+      </table>
     </div>
     <div id="info_sec" class="bar">
       <div class="subsection">

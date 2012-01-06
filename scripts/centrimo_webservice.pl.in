@@ -69,6 +69,7 @@ my $bfile;
 my $score;
 my $e_thresh;
 my $max_win;
+my $norc = 0; #FALSE
 my $help = 0; #FALSE
 # derived defaults
 my @motifs = ();
@@ -87,6 +88,7 @@ $opts_ok = GetOptions(
   'score=f' => \$score,
   'ethresh=f' => \$e_thresh,
   'maxwin=i' => \$max_win,
+  'norc' => \$norc,
   'help|?' => \$help
 );
 ($sequences, @dbmotifs) = @ARGV;
