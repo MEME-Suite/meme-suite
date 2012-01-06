@@ -358,7 +358,6 @@ static void track_site(SEQ_SITES_T* seq_sites, double score,
  *************************************************************************/
 static void score_sequence(
   CENTRIMO_OPTIONS_T *options,
-  int sequence_length,
   SEQ_T* sequence,
   PSSM_T*  pssm,
   PSSM_T*  rev_pssm,
@@ -377,14 +376,12 @@ static void score_sequence(
   assert(pssm != NULL);
   assert(seq_sites != NULL);
   assert(counts != NULL);
+  // make Mac OS compiler happy.
+  score = -BIG;
   // Score and record each possible motif site in the sequence
   raw_seq = get_raw_sequence(sequence);
   L = get_seq_length(sequence);
   w = pssm->w;
-  // check that we can record a count for every position in the sequence
-  if (sequence_length != L) {
-    die("Sequence lengths not all the same (%d != %d)!\n", L, sequence_length);
-  }
   // Reset the sequence stats structure
   seq_sites->best = -BIG;
   seq_sites->used = 0;
@@ -663,10 +660,25 @@ static void output_centrimo_text(CENTRIMO_OPTIONS_T *options, int motifN,
 static void read_sequences(ALPH_T alph, char *seq_file_name, 
     SEQ_T ***sequences, int *seq_num) {
   const int max_sequence = 32768; // unlikely to be this big
+  int i, seq_len, move;
   FILE * seq_fh = fopen(seq_file_name, "r");
   if (!seq_fh) die("failed to open sequence file `%s'", seq_file_name);
   read_many_fastas(alph, seq_fh, max_sequence, seq_num, sequences);
-  if (fclose(seq_fh) != 0) die("failed to close sequence file");
+  if (fclose(seq_fh) != 0) die("failed to close sequence file\n");
+  seq_len = get_seq_length((*sequences)[0]);
+  move = 0;
+  for (i = 1; i < *seq_num; i++) {
+    if (seq_len == get_seq_length((*sequences)[i])) {
+      if (move > 0) (*sequences)[i-move] = (*sequences)[i];
+    } else {
+      fprintf(stderr, "Skipping sequence %s as its length (%d) does not "
+          "match the first sequence (%d).\n", get_seq_name((*sequences)[i]),
+          get_seq_length((*sequences)[i]), seq_len);
+      move++;
+    }
+  }
+  *seq_num -= move;
+  for (i--; i >= *seq_num; i--) (*sequences)[i] = NULL;
 }
 
 /*************************************************************************
@@ -883,7 +895,7 @@ int main(int argc, char *argv[]) {
       }
       // scan the sequences
       for (i = 0; i < seqN; i++)
-        score_sequence(&options, seqlen, sequences[i], pos_pssm, rev_pssm, 
+        score_sequence(&options, sequences[i], pos_pssm, rev_pssm, 
             &seq_sites, &counts);
       // DEBUG check that the sum of the sites is close to the site count
       double sum_check = 0, sum_diff;
