@@ -330,8 +330,8 @@ function try_tabulate() {
     add_text_cell(row, motif_dbs[motif['db']]['name'], 'col_db');
     add_cell(row, create_link(motif['id'], motif['url']));
     add_text_cell(row, motif['alt'], "col_name");
-    add_text_cell(row, pvstr(motif), "col_pvalue");
     add_text_cell(row, evstr(motif));
+    add_text_cell(row, pvstr(motif), "col_pvalue");
     add_text_cell(row, motif['bin_width'], 'bin_width');
     add_text_cell(row, motif['max_prob'].toExponential(1), "col_maxprob");
     add_text_cell(row, motif['total_sites'], "col_seqs");
@@ -743,7 +743,9 @@ function calc_weighted_moving_avg(motifs, sequence_length, windo) {
       y.push(prob);
       x.push(xpos);
     }
-    lines.push({'x': x, 'y': y, 'id': motif['id'], 'pv': pvstr(motif), 'colouri': motif['colouri']});
+    var name = motif['id'];
+    if (motif['name']) name = motif['name'] + " " + motif['id'];
+    lines.push({'x': x, 'y': y, 'id': name, 'pv': 'p=' + pvstr(motif), 'colouri': motif['colouri']});
   }
   return lines;
 }
@@ -770,7 +772,9 @@ function calc_moving_avg(motifs, sequence_length, windo) {
       y.push(prob);
       x.push(xpos);
     }
-    lines.push({'x': x, 'y': y, 'id': motif['id'], 'pv': pvstr(motif), 'colouri': motif['colouri']});
+    var name = motif['id'];
+    if (motif['name']) name = motif['name'] + " " + motif['id'];
+    lines.push({'x': x, 'y': y, 'id': name, 'pv': 'p=' + pvstr(motif), 'colouri': motif['colouri']});
   }
   return lines;
 }
