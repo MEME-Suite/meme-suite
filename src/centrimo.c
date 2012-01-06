@@ -125,24 +125,19 @@ typedef struct sites {
   SEQ_SITE_T *sites;
 } SEQ_SITES_T;
 
-typedef struct fraction {
-  long numerator;
-  long denominator;
-} FRACTION_T;
-
 typedef struct counts {
   long total_sites;
   int allocated;
-  FRACTION_T *sites; // there are ((2 * seqlen) - 1) sites
+  double *sites; // there are ((2 * seqlen) - 1) sites
 } SITE_COUNTS_T;
 
 typedef struct stats {
   MOTIF_DB_T* db;
   MOTIF_T* motif;
   long total_sites;
-  FRACTION_T max_prob;
+  double max_prob;
   int all_window; // window that contains all bins
-  FRACTION_T central_sites;
+  double central_sites;
   int central_window;
   double central_prob;
   double log_pvalue;
@@ -151,113 +146,6 @@ typedef struct stats {
 } MOTIF_STATS_T;
 
 #define SCORE_BLOCK 20
-
-static const FRACTION_T ZERO = {.numerator = 0l, .denominator = 1l};
-static const FRACTION_T ONE = {.numerator = 1l, .denominator = 1l};
-
-/***********************************************************************
- * Find the greatest common divisor of 2 positive numbers where the
- * larger of the two is always the first.
- ***********************************************************************/
-static long gcd(long larger, long smaller) {
-  long remainder;
-  if (smaller == 0) return larger;
-  remainder = larger % smaller;
-  return gcd(smaller, remainder);
-}
-
-/***********************************************************************
- * Simplifies a fraction by moving the sign to the numerator and dividing
- * by the greatest common divisor.
- ***********************************************************************/
-static FRACTION_T fract(long numerator, long denominator) {
-  FRACTION_T out;
-  int sign;
-  long divisor;
-  // check for divide by zero
-  assert(denominator != 0);
-  // short-cut for zero
-  if (numerator == 0) {
-    out.numerator = 0;
-    out.denominator = 1;
-    return out;
-  }
-  // remove sign
-  if (numerator < 0) {
-    numerator = -numerator;
-    sign = -1;
-  } else {
-    sign = 1;
-  }
-  if (denominator < 0) {
-    sign = -sign;
-    denominator = -denominator;
-  }
-  // find greatest common divisor
-  divisor = (denominator > numerator ? gcd(denominator, numerator) : 
-      gcd(numerator, denominator));
-  numerator /= divisor;
-  denominator /= divisor;
-  // reapply sign
-  out.numerator = (sign < 0 ? -numerator : numerator);
-  out.denominator = denominator;
-  return out;
-}
-
-/***********************************************************************
- * Adds a source fraction to a destination fraction
- ***********************************************************************/
-static FRACTION_T fract_add(FRACTION_T f1, FRACTION_T f2) {
-  long numerator, denominator;
-  numerator = f1.numerator * f2.denominator + f2.numerator * f1.denominator;
-  denominator = f2.denominator * f1.denominator;
-  return fract(numerator, denominator);
-}
-
-/***********************************************************************
- * Multiply a destination fraction by a source fraction
- ***********************************************************************/
-static FRACTION_T fract_mult(FRACTION_T f1, FRACTION_T f2) {
-  long numerator, denominator;
-  numerator = f1.numerator * f2.numerator;
-  denominator = f1.denominator * f2.denominator;
-  return fract(numerator, denominator);
-}
-
-/***********************************************************************
- * Calculates the approximate value of the fraction
- ***********************************************************************/
-static double fract_value(FRACTION_T fract) {
-  return (double)fract.numerator / (double)fract.denominator;
-}
-
-/***********************************************************************
- * Return true if the fraction is zero
- ***********************************************************************/
-static BOOLEAN_T fract_is_zero(FRACTION_T fract) {
-  return fract.numerator == 0;
-}
-
-/***********************************************************************
- * Compare the two fractions
- ***********************************************************************/
-static int fract_cmp(FRACTION_T f1, FRACTION_T f2) {
-  if (f1.denominator == f2.denominator) {
-    if (f1.numerator < f2.numerator) {
-      return -1;
-    } else if (f1.numerator == f2.numerator) {
-      return 0;
-    } else {
-      return 1;
-    }
-  } else {
-    if (f1.numerator * f2.denominator < f2.numerator * f1.denominator) {
-      return -1;
-    } else { //note should not be equal assuming fraction in lowest terms
-      return 1;
-    }
-  }
-}
 
 /*************************************************************************
  * Compare two motif_stats in an arraylst
@@ -481,7 +369,7 @@ static void score_sequence(
   char *raw_seq, *seg;
   int i, L, w, pos;
   double score;
-  FRACTION_T count;
+  double count;
   SEQ_SITE_T *site;
   // check we got passed stuff
   assert(options != NULL);
@@ -515,7 +403,7 @@ static void score_sequence(
   if (seq_sites->used && seq_sites->best >= options->score_thresh) {
     // add 1/n_ties to each tied position's count, 
     // averaging rather than random choice 
-    count = fract(1, seq_sites->used);
+    count = (double)1.0 / (double)seq_sites->used;
     for (i = 0; i < seq_sites->used; i++) {
       site = seq_sites->sites+i;
       if (site->strand == '+') {
@@ -526,7 +414,7 @@ static void score_sequence(
         pos = 2 * (L - site->start) - w - 1;
       }
       //record the count
-      counts->sites[pos] = fract_add(counts->sites[pos], count);
+      counts->sites[pos] += count;
     }
     counts->total_sites++;
   }
@@ -536,17 +424,17 @@ static void score_sequence(
  * Compute the enrichment of a central window
  *************************************************************************/
 static double window_enrichment(int window, 
-    FRACTION_T window_sites, long total_sites, 
+    double window_sites, long total_sites, 
     int bins, int max_bins) {
   // p-value vars
   double log_p_value;
   // calculate the log p-value
-  if (fract_is_zero(window_sites) || bins == max_bins) {
+  if (window_sites == 0 || bins == max_bins) {
     log_p_value = 0; // pvalue of 1
   } else {
     double n_trials, n_successes, p_success;
     n_trials = (double)total_sites;
-    n_successes = fract_value(window_sites);
+    n_successes = window_sites;
     p_success = (double)bins / (double)max_bins;
     log_p_value = log_betai(n_successes, n_trials - n_successes + 1.0, p_success);
     DEBUG_FMT(DUMP_VERBOSE, "window: %4d p_success: %20.15e "
@@ -563,7 +451,7 @@ static MOTIF_STATS_T* compute_stats(int max_window, int sequence_length,
     MOTIF_DB_T* db, MOTIF_T* motif, SITE_COUNTS_T* counts) {
   // variables
   MOTIF_STATS_T *stats;
-  FRACTION_T window_counts, max_sites;
+  double window_counts, max_sites;
   int i, max_bins, is_centered, big_window, middle, window, bins;
   double log_p_value;
   // allocate memory for stats
@@ -573,20 +461,20 @@ static MOTIF_STATS_T* compute_stats(int max_window, int sequence_length,
   stats->motif = motif;
   stats->total_sites = counts->total_sites;
   stats->n_win_tested = 0;
-  stats->max_prob = ZERO;
-  stats->central_sites = ZERO;
+  stats->max_prob = 0;
+  stats->central_sites = 0;
   stats->central_prob = 0.0;
   stats->central_window = 0;
   stats->log_pvalue = 0;
   stats->log_adj_pvalue = 0;
   // find the largest site count
-  max_sites = ZERO;
+  max_sites = 0;
   for (i = 0; i < counts->allocated; i++) {
-    if (fract_cmp(max_sites, counts->sites[i]) < 0) max_sites = counts->sites[i];
+    if (max_sites < counts->sites[i]) max_sites = counts->sites[i];
   }
   // calculate the max probability
-  stats->max_prob = (counts->total_sites == 0 ? ZERO : 
-      fract_mult(max_sites, fract(1, counts->total_sites)));
+  stats->max_prob = (counts->total_sites == 0 ? 0 : 
+      max_sites / (double)counts->total_sites);
   // get the number of bins that the motif could possibly have landed in
   max_bins = sequence_length - get_motif_length(motif) + 1;
   // determine if this motif can have sites in a completely central bin
@@ -605,7 +493,7 @@ static MOTIF_STATS_T* compute_stats(int max_window, int sequence_length,
   middle = sequence_length - 1;
   // initialise counts
   stats->log_pvalue = BIG; //ensure it is replaced by the loop
-  window_counts = ZERO;
+  window_counts = 0;
   bins = 0;
   if (is_centered) { // test the central window
     bins++;
@@ -617,8 +505,8 @@ static MOTIF_STATS_T* compute_stats(int max_window, int sequence_length,
   }
   // find the best window by trying all possible windows
   for (bins += 2, window = bins-1; window <= max_window; bins += 2, window += 2) {
-    window_counts = fract_add(window_counts, counts->sites[middle - window]);
-    window_counts = fract_add(window_counts, counts->sites[middle + window]);
+    window_counts +=  counts->sites[middle - window];
+    window_counts += counts->sites[middle + window];
     // calculate the window p-value
     log_p_value = window_enrichment(window, 
         window_counts, counts->total_sites, bins, max_bins);
@@ -633,7 +521,7 @@ static MOTIF_STATS_T* compute_stats(int max_window, int sequence_length,
   stats->log_adj_pvalue = LOGEV(log(stats->n_win_tested), stats->log_pvalue);
   DEBUG_FMT(HIGHER_VERBOSE, "best window: %d sites: %g "
       "log_adj_p-value: %g (%d tests)\n", stats->central_window, 
-      fract_value(stats->central_sites), stats->log_adj_pvalue, 
+      stats->central_sites, stats->log_adj_pvalue, 
       stats->n_win_tested);
   return stats;
 }
@@ -656,7 +544,7 @@ static void output_site_counts(FILE* fh, int sequence_length,
   for (i = (w - 1); i < end; i += 2) {
     fprintf(fh, "% 6.1f\t%g\n", 
         ((double)(i - sequence_length + 1)) / 2.0, 
-        fract_value(counts->sites[i]));
+        counts->sites[i]);
   }
 }
 
@@ -696,15 +584,15 @@ static void output_motif_json(JSONWR_T* json, MOTIF_STATS_T* stats,
   }
   jsonwr_end_array_value(json);
   jsonwr_lng_prop(json, "bin_width", stats->central_window);
-  jsonwr_dbl_prop(json, "bin_sites", fract_value(stats->central_sites));
+  jsonwr_dbl_prop(json, "bin_sites", stats->central_sites);
   jsonwr_lng_prop(json, "total_sites", counts->total_sites);
   jsonwr_dbl_prop(json, "log_pvalue", stats->log_adj_pvalue);
-  jsonwr_dbl_prop(json, "max_prob", fract_value(stats->max_prob));
+  jsonwr_dbl_prop(json, "max_prob", stats->max_prob);
   jsonwr_property(json, "sites");
   jsonwr_start_array_value(json);
   end = counts->allocated - (mlen - 1);
   for (i = (mlen - 1); i < end; i += 2) {
-    jsonwr_dbl_value(json, fract_value(counts->sites[i]));
+    jsonwr_dbl_value(json, counts->sites[i]);
   }
   jsonwr_end_array_value(json);
   jsonwr_end_object_value(json);
@@ -761,7 +649,7 @@ static void output_centrimo_text(CENTRIMO_OPTIONS_T *options, int motifN,
     print_log_value(text_file, stats->log_adj_pvalue, 1);
     fprintf(text_file, "\t%.2f\t%d\t%d\t%.0f\t%ld\t%.5f\t", 
         stats->log_adj_pvalue, stats->central_window, stats->all_window, 
-        fract_value(stats->central_sites), stats->total_sites, 
+        stats->central_sites, stats->total_sites, 
         stats->central_prob);
     print_log_value(text_file, stats->log_pvalue, 1);
     fprintf(text_file, "\t%d\n", stats->n_win_tested);
@@ -972,7 +860,7 @@ int main(int argc, char *argv[]) {
   memset(&seq_sites, 0, sizeof(SEQ_SITES_T));
   // prepare the site counts
   counts.allocated = ((2 * seqlen) - 1);
-  counts.sites = mm_malloc(sizeof(FRACTION_T) * counts.allocated);
+  counts.sites = mm_malloc(sizeof(double) * counts.allocated);
   // prepare the motifs stats list
   stats_list = arraylst_create();
   // prepare the other vars
@@ -984,7 +872,7 @@ int main(int argc, char *argv[]) {
       DEBUG_FMT(NORMAL_VERBOSE, "Using motif %s of width %d.\n",  
           get_motif_id(motif), get_motif_length(motif));
       // reset the counts
-      for (i = 0; i < counts.allocated; i++) counts.sites[i] = ZERO;
+      for (i = 0; i < counts.allocated; i++) counts.sites[i] = 0;
       counts.total_sites = 0;
       // create the pssm 
       pos_pssm = make_pssm(bg_freqs, motif);
@@ -997,6 +885,15 @@ int main(int argc, char *argv[]) {
       for (i = 0; i < seqN; i++)
         score_sequence(&options, seqlen, sequences[i], pos_pssm, rev_pssm, 
             &seq_sites, &counts);
+      // DEBUG check that the sum of the sites is close to the site count
+      double sum_check = 0, sum_diff;
+      for (i = 0; i < counts.allocated; i++) sum_check += counts.sites[i];
+      sum_diff = counts.total_sites - sum_check;
+      if (sum_diff < 0) sum_diff = -sum_diff;
+      if (sum_diff > 0.1) {
+        fprintf(stderr, "Warning: site counts don't sum to accurate value! "
+            "%g != %ld", sum_check, counts.total_sites);
+      }
       // output the plain text site counts
       output_site_counts(sites_file, seqlen, db, motif, &counts);
       // compute the best central window
