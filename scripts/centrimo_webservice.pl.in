@@ -192,6 +192,7 @@ unless ($opts_ok) {
 
 # Run CentriMo
 my @centrimo_args = ('--oc', '.', '--verbosity', 1);
+push(@centrimo_args, '--norc') if ($norc);
 push(@centrimo_args, '--bgfile', $bfile) if (defined($bfile));
 push(@centrimo_args, '--score', $score) if (defined($score));
 push(@centrimo_args, '--ethresh', $e_thresh) if (defined($e_thresh));
