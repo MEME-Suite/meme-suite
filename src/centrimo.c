@@ -632,8 +632,8 @@ static void output_centrimo_text(CENTRIMO_OPTIONS_T *options, int motifN,
   fputs("# motif             \tE-value\tadj_p-value\tlog_adj_p-value\t"
       "bin_width\ttotal_width\tsites_in_bin\ttotal_sites\tp_success\t"
       "p-value\tmult_tests\n", text_file);
-  fprintf(text_file, "# Found 5 motifs with E-values <= %g\n", 
-      options->evalue_thresh);
+  fprintf(text_file, "# Found %d motifs with E-values <= %g\n", 
+      arraylst_size(stats_list), options->evalue_thresh);
   // write centrimo text output
   for (i = 0; i < arraylst_size(stats_list); i++) {
     stats = arraylst_get(i, stats_list);
