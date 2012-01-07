@@ -992,7 +992,6 @@ int main(int argc, char *argv[]) {
     average_freq_with_complement(DNA_ALPH, bg_freqs);
     int asize = alph_size(options.alphabet, ALPH_SIZE);
     normalize_subarray(0, asize, 0.0, bg_freqs);
-    calc_ambigs(options.alphabet, FALSE, bg_freqs);
     // Make reverse complement motifs.
     add_reverse_complements(motifs);
   }
