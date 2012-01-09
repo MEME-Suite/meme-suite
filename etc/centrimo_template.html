@@ -135,7 +135,7 @@
       <div>
         <div style="float:left; width:70%">
           <h4 id="graph_sec">Motif Probability Graph (score &ge; 
-            <script>document.write(data['options']['score']);</script>)</h4>
+            <script>document.write(data['options']['score']);</script> bits)</h4>
           <canvas id="graph" width="700" height="400" onclick="move_legend(event)"></canvas>
         </div>
         <div class="graph_options_section">
@@ -172,7 +172,7 @@
       <div>
         <div style="float:left; width:70%">
           <h4 id="data_sec">Centrally Enriched Motifs</h4>
-          <table class="motifs hide_db hide_maxprob hide_bsites" id="motifs">
+          <table class="motifs hide_db hide_maxprob hide_tsites" id="motifs">
             <thead>
             <tr>
               <th class="deselect" onclick="clear_selection()" 
@@ -276,12 +276,12 @@
           </div>
           <div >
             <input type="checkbox" id="show_bsites" value="1" 
-            onclick="toggle_column('hide_bsites')">
+            onclick="toggle_column('hide_bsites')" checked>
             <label for="show_bsites">Show Bin Sites</label>
           </div>
           <div >
             <input type="checkbox" id="show_tsites" value="1" 
-            onclick="toggle_column('hide_tsites')" checked>
+            onclick="toggle_column('hide_tsites')">
             <label for="show_tsites">Show Total Sites</label>
           </div>
 

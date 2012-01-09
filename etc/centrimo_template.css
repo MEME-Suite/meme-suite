@@ -18,6 +18,10 @@ table.motifs * td, table.motifs * th {
   padding-top: 1px;
   padding-bottom: 1px;
 }
+table.motifs * td.col_binwidth, table.motifs * td.col_bsites, table.motifs * td.col_tsites {
+  text-align: right;
+  padding-right: 40px;
+}
 table.motifs tbody tr:hover { 
   background: #ccccff; 
 }
@@ -123,8 +127,5 @@ div.pop_content {
 #unused_colours div.swatch {
   display: inline-block;
   margin-right: 5px;
-}
-.bin_width {
-  text-align: center;
 }
 

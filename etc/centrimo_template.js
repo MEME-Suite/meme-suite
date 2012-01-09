@@ -336,7 +336,7 @@ function try_tabulate() {
     add_text_cell(row, motif['alt'], "col_name");
     add_text_cell(row, evstr(motif));
     add_text_cell(row, pvstr(motif), "col_pvalue");
-    add_text_cell(row, motif['bin_width'], 'bin_width');
+    add_text_cell(row, motif['bin_width'], 'col_binwidth');
     add_text_cell(row, motif['max_prob'].toExponential(1), "col_maxprob");
     add_text_cell(row, Math.round(motif['bin_sites']), "col_bsites");
     add_text_cell(row, motif['total_sites'], "col_tsites");
