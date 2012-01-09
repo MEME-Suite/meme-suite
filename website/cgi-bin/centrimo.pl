@@ -156,7 +156,7 @@ sub check_params {
     $d{MAX_WINDOW} = $utils->param_int($q, 'max_window', 'maximum window', 
       0, undef, 200);
   }
-  $d{EVALUE} = $utils->param_num($q, 'evalue', 'evalue threshold', 
+  $d{ETHRESH} = $utils->param_num($q, 'ethresh', 'evalue threshold', 
     0, undef, 10);
   
   return \%d;
@@ -171,8 +171,8 @@ sub make_arguments {
   my @args = ();
   push(@args, '--upmotifs', $data->{UPMOT_NAME}) if (defined($data->{UPMOT_NAME}));
   push(@args, '--score', $data->{MIN_SCORE}) if (defined($data->{MIN_SCORE}));
-  push(@args, '--maxwin', $data->{MAX_WINDOW}) if (defined($data->{MAX_WINDOW});
-  push(@args, '--ethresh', $data->{EVALUE}) if (defined($data->{ETHRESH}));
+  push(@args, '--maxwin', $data->{MAX_WINDOW}) if (defined($data->{MAX_WINDOW}));
+  push(@args, '--ethresh', $data->{ETHRESH}) if (defined($data->{ETHRESH}));
   push(@args, '--norc') if ($data->{NO_REV_COMP});
   push(@args, $data->{SEQ_FILE}, $data->{DBMOT_DBS});
 
@@ -205,7 +205,7 @@ sub make_verification {
   $template->param(no_rev_comp => $data->{NO_REV_COMP});
   $template->param(min_score => $data->{MIN_SCORE});
   $template->param(max_window => $data->{MAX_WINDOW});
-  $template->param(evalue => $data->{EVALUE});
+  $template->param(ethresh => $data->{ETHRESH});
 
   return $template->output;
 }
