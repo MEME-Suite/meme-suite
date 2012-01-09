@@ -33,7 +33,10 @@ table.hide_pvalue .col_pvalue {
 table.hide_maxprob .col_maxprob {
   display: none;
 }
-table.hide_seqs .col_seqs {
+table.hide_bsites .col_bsites {
+  display: none;
+}
+table.hide_tsites .col_tsites {
   display: none;
 }
 div.graph_options_section {

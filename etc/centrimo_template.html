@@ -89,8 +89,13 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_seqs">
-      <p>The number of sequences in which an acceptable match was found to the motif.</p>
+    <div class="pop_content" id="pop_bin_sites">
+      <p>The number of sequences where the best match to the motif falls in the central bin.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_total_sites">
+      <p>The number of sequences with a match to the motif.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -129,7 +134,8 @@
     <div class="box">
       <div>
         <div style="float:left; width:70%">
-          <h4 id="graph_sec">Motif Probability Graph</h4>
+          <h4 id="graph_sec">Motif Probability Graph (score &ge; 
+            <script>document.write(data['options']['score']);</script>)</h4>
           <canvas id="graph" width="700" height="400" onclick="move_legend(event)"></canvas>
         </div>
         <div class="graph_options_section">
@@ -166,7 +172,7 @@
       <div>
         <div style="float:left; width:70%">
           <h4 id="data_sec">Centrally Enriched Motifs</h4>
-          <table class="motifs hide_db hide_maxprob" id="motifs">
+          <table class="motifs hide_db hide_maxprob hide_bsites" id="motifs">
             <thead>
             <tr>
               <th class="deselect" onclick="clear_selection()" 
@@ -178,7 +184,8 @@
               <th class="col_pvalue">p-value&nbsp;<div class="help" onclick="help_popup(this, 'pop_pvalue')"/></th>
               <th>Bin Width&nbsp;<div class="help" onclick="help_popup(this, 'pop_binw')"/></th>
               <th class="col_maxprob">Max Probability&nbsp;<div class="help" onclick="help_popup(this, 'pop_prob')"/></th>
-              <th class="col_seqs">Sequences&nbsp;<div class="help" onclick="help_popup(this, 'pop_seqs')"/></th>
+              <th class="col_bsites">Bin Sites&nbsp;<div class="help" onclick="help_popup(this, 'pop_bin_sites')"/></th>
+              <th class="col_tsites">Total Sites&nbsp;<div class="help" onclick="help_popup(this, 'pop_total_sites')"/></th>
             </tr>
             </thead>
             <tbody>
@@ -195,7 +202,8 @@
               <option value="2" selected>E-value (also p-value)</option>
               <option value="3">Bin Width</option>
               <option value="4">Max Probability</option>
-              <option value="5">Sequences</option>
+              <option value="5">Bin Sites</option>
+              <option value="6">Total Sites</option>
             </select>
           </div>
           <div >
@@ -267,9 +275,14 @@
             <label for="show_maxprob">Show Max Probability</label>
           </div>
           <div >
-            <input type="checkbox" id="show_seqs" value="1" 
-            onclick="toggle_column('hide_seqs')" checked>
-            <label for="show_seqs">Show Sequences</label>
+            <input type="checkbox" id="show_bsites" value="1" 
+            onclick="toggle_column('hide_bsites')">
+            <label for="show_bsites">Show Bin Sites</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_tsites" value="1" 
+            onclick="toggle_column('hide_tsites')" checked>
+            <label for="show_tsites">Show Total Sites</label>
           </div>
 
         </div>

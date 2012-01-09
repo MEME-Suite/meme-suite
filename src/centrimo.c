@@ -841,6 +841,14 @@ int main(int argc, char *argv[]) {
     jsonwr_str_prop(json, "revision", REVISION);
     jsonwr_str_prop(json, "release", ARCHIVE_DATE);
     jsonwr_str_array_prop(json, "cmd", argv, argc);
+    jsonwr_property(json, "options");
+    jsonwr_start_object_value(json);
+    jsonwr_dbl_prop(json, "motif-pseudo", options.pseudocount);
+    jsonwr_dbl_prop(json, "score", options.score_thresh);
+    jsonwr_dbl_prop(json, "ethresh", options.evalue_thresh);
+    jsonwr_lng_prop(json, "maxwin", options.max_window);
+    jsonwr_bool_prop(json, "norc", !options.scan_both_strands);
+    jsonwr_end_object_value(json);
     jsonwr_lng_prop(json, "seqlen", seqlen);
     jsonwr_lng_prop(json, "tested", motifN);
     // output the fasta db

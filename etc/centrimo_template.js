@@ -198,7 +198,8 @@ function try_setup() {
   toggle_column("hide_name", $("show_name").checked);
   toggle_column("hide_pvalue", $("show_pvalue").checked);
   toggle_column("hide_maxprob", $("show_maxprob").checked);
-  toggle_column("hide_seqs", $("show_seqs").checked);
+  toggle_column("hide_bsites", $("show_bsites").checked);
+  toggle_column("hide_tsites", $("show_tsites").checked);
   try_tabulate();
   tabulate_graphed_motifs();
   try_graph();
@@ -280,7 +281,10 @@ function try_tabulate() {
       sort_cmp = sort_probability;
       break;
     case 5:
-      sort_cmp = sort_sequences;
+      sort_cmp = sort_bin_sites;
+      break;
+    case 6:
+      sort_cmp = sort_total_sites;
       break;
     default:
       sort_cmp = sort_evalue;
@@ -334,7 +338,8 @@ function try_tabulate() {
     add_text_cell(row, pvstr(motif), "col_pvalue");
     add_text_cell(row, motif['bin_width'], 'bin_width');
     add_text_cell(row, motif['max_prob'].toExponential(1), "col_maxprob");
-    add_text_cell(row, motif['total_sites'], "col_seqs");
+    add_text_cell(row, Math.round(motif['bin_sites']), "col_bsites");
+    add_text_cell(row, motif['total_sites'], "col_tsites");
   }
 }
 
@@ -653,7 +658,14 @@ function sort_probability(m1, m2) {
   return sort_evalue(m1, m2);
 }
 
-function sort_sequences(m1, m2) {
+function sort_bin_sites(m1, m2) {
+  var diff;
+  diff = m2['bin_sites'] - m1['bin_sites'];
+  if (diff != 0) return diff;
+  return sort_evalue(m1, m2);
+}
+
+function sort_total_sites(m1, m2) {
   var diff;
   diff = m2['total_sites'] - m1['total_sites'];
   if (diff != 0) return diff;
@@ -744,7 +756,7 @@ function calc_weighted_moving_avg(motifs, sequence_length, windo) {
       x.push(xpos);
     }
     var name = motif['id'];
-    if (motif['name']) name = motif['name'] + " " + motif['id'];
+    if (motif['alt']) name = motif['alt'] + " " + motif['id'];
     lines.push({'x': x, 'y': y, 'id': name, 'pv': 'p=' + pvstr(motif), 'colouri': motif['colouri']});
   }
   return lines;
@@ -773,7 +785,7 @@ function calc_moving_avg(motifs, sequence_length, windo) {
       x.push(xpos);
     }
     var name = motif['id'];
-    if (motif['name']) name = motif['name'] + " " + motif['id'];
+    if (motif['alt']) name = motif['alt'] + " " + motif['id'];
     lines.push({'x': x, 'y': y, 'id': name, 'pv': 'p=' + pvstr(motif), 'colouri': motif['colouri']});
   }
   return lines;
