@@ -65,6 +65,8 @@ const char* CENTRIMO_USAGE =
   "     --maxwin <window>        maximum width of the central window to\n"
   "                               consider; default: use the sequence length\n"
   "     --norc                   do not scan with the reverse complement motif\n"
+  "     --noflip                 do not 'flip' the sequence; use rc of motif instead;\n"
+  "                               default: rc matchs appear 'reflected' around center\n"
   "     --verbosity [1|2|3|4]    verbosity of output: 1 (quiet) - 4 (dump);\n"
   "                               default: %d\n"
   "\n";
@@ -88,9 +90,10 @@ typedef struct options {
   ALPH_T alphabet;              // Alphabet (DNA only for the moment)
 
   BOOLEAN_T allow_clobber;      // Allow overwritting of files in output directory.
-  BOOLEAN_T scan_both_strands;  // Scan forward and reverse strands
+  BOOLEAN_T scan_both_strands;  // Scan forward and reverse strands.
+  BOOLEAN_T no_flip;		// Do not flip sequence when scoring RC motif.
 
-  RBTREE_T *selected_motifs;    // IDs of requested motifs
+  RBTREE_T *selected_motifs;    // IDs of requested motifs.
 
   char* bg_source;            // Name of file file containg background freq.
   char* output_dirname;         // Name of the output directory
@@ -191,6 +194,7 @@ static void process_command_line(
     {"ethresh", REQUIRED_VALUE},
     {"maxwin", REQUIRED_VALUE},
     {"norc", NO_VALUE},
+    {"noflip", NO_VALUE},
     {"verbosity", REQUIRED_VALUE}
   };
 
@@ -201,6 +205,7 @@ static void process_command_line(
   options->alphabet = DNA_ALPH;
   options->allow_clobber = TRUE;
   options->scan_both_strands = TRUE;
+  options->no_flip = FALSE;
 
   options->bg_source = NULL;
   options->output_dirname = "centrimo_out";
@@ -258,6 +263,9 @@ static void process_command_line(
     }
     else if (strcmp(option_name, "norc") == 0){
       options->scan_both_strands = FALSE;
+    }
+    else if (strcmp(option_name, "noflip") == 0){
+      options->no_flip = TRUE;
     }
     else if (strcmp(option_name, "o") == 0){
       // Set output directory with no clobber
@@ -396,14 +404,15 @@ static void score_sequence(
       track_site(seq_sites, score, i, '-');
   }
   // Record the position of best site, averaging ties
-  // and using position in RC of sequence if site on reverse strand.
+  // and using position in RC of sequence if site on reverse strand
+  // unless no_flip is true.
   if (seq_sites->used && seq_sites->best >= options->score_thresh) {
     // add 1/n_ties to each tied position's count, 
     // averaging rather than random choice 
     count = (double)1.0 / (double)seq_sites->used;
     for (i = 0; i < seq_sites->used; i++) {
       site = seq_sites->sites+i;
-      if (site->strand == '+') {
+      if (options->no_flip || site->strand == '+') {
         //pos = 2 * (site->start + w/2 - 1/2); // a motif of width 1 can have sites at the first index
         pos = 2 * site->start + w - 1; // a motif of width 1 can have sites at the first index
       } else {
@@ -848,6 +857,7 @@ int main(int argc, char *argv[]) {
     jsonwr_dbl_prop(json, "ethresh", options.evalue_thresh);
     jsonwr_lng_prop(json, "maxwin", options.max_window);
     jsonwr_bool_prop(json, "norc", !options.scan_both_strands);
+    jsonwr_bool_prop(json, "noflip", options.no_flip);
     jsonwr_end_object_value(json);
     jsonwr_lng_prop(json, "seqlen", seqlen);
     jsonwr_lng_prop(json, "tested", motifN);
