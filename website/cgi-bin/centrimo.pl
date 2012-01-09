@@ -145,6 +145,19 @@ sub check_params {
   $utils->param_motif_db($q);
   # get the email address
   $d{EMAIL} = $utils->param_email($q);
+  # get the description
+  $d{DESCRIPTION} = $q->param('description');
+
+  # advanced settings
+  $d{NO_REV_COMP} = $utils->param_bool($q, 'no_rev_comp');
+  $d{MIN_SCORE} = $utils->param_num($q, 'min_score', 'minimum acceptable score',
+    undef, undef, 5);
+  if ($utils->param_bool($q, 'use_max_window')) {
+    $d{MAX_WINDOW} = $utils->param_int($q, 'max_window', 'maximum window', 
+      0, undef, 200);
+  }
+  $d{EVALUE} = $utils->param_num($q, 'evalue', 'evalue threshold', 
+    0, undef, 10);
   
   return \%d;
 }
@@ -157,6 +170,10 @@ sub make_arguments {
   my ($data) = @_;
   my @args = ();
   push(@args, '--upmotifs', $data->{UPMOT_NAME}) if (defined($data->{UPMOT_NAME}));
+  push(@args, '--score', $data->{MIN_SCORE}) if (defined($data->{MIN_SCORE}));
+  push(@args, '--maxwin', $data->{MAX_WINDOW}) if (defined($data->{MAX_WINDOW});
+  push(@args, '--ethresh', $data->{EVALUE}) if (defined($data->{ETHRESH}));
+  push(@args, '--norc') if ($data->{NO_REV_COMP});
   push(@args, $data->{SEQ_FILE}, $data->{DBMOT_DBS});
 
   $logger->info(join(' ', @args)) if $logger;
@@ -171,6 +188,7 @@ sub make_verification {
   my $template = HTML::Template->new(filename => 'centrimo_verify.tmpl');
 
   #fill in parameters
+  $template->param(description => $data->{DESCRIPTION});
   $template->param(seq_file => $data->{SEQ_FILE});
   $template->param(seq_count => $data->{SEQ_COUNT});
   $template->param(seq_min => $data->{SEQ_MIN});
@@ -184,6 +202,10 @@ sub make_verification {
   } else {
     $template->param(mot_db => $data->{DBMOT_NAME});
   }
+  $template->param(no_rev_comp => $data->{NO_REV_COMP});
+  $template->param(min_score => $data->{MIN_SCORE});
+  $template->param(max_window => $data->{MAX_WINDOW});
+  $template->param(evalue => $data->{EVALUE});
 
   return $template->output;
 }
