@@ -610,6 +610,25 @@ sub main {
     &report_and_run(\@report_commands, \@report_outputs,
         $level, $bindir, $ame_prog, \@ame_args, $ame_outputs, $ame_outdir, $ame_comment);
   }
+  ##################################################################
+  # Run CentriMo
+  ##################################################################
+  if ($meme_status == 0 || $dreme_status == 0) {
+    my $centrimo_prog = "centrimo";
+    my $centrimo_outdir = "centrimo_out";
+    my @centrimo_args = ('--verbose', $appverbosity, '--oc', catdir($outdir, $ame_outdir));
+    push(@centrimo_args, '--bgfile', $bfile) if defined($bfile);
+    push(@centrimo_args, $seqs_centered);
+    push(@centrimo_args, $meme_motifs) unless $meme_status;
+    push(@centrimo_args, $dreme_motifs) unless $dreme_status;
+    my $centrimo_outputs = ["centrimo.html", "centrimo.txt", ""];
+    my $centrimo_comment = 'MEME and DREME motif centrality in the trimmed '.
+    '(central '.$ccut.'bp) input sequences. '.
+    'The HTML results require a modern browser with full canvas support.';
+    &report_and_run(\@report_commands, \@report_outputs,
+        $level, $bindir, $centrimo_prog, \@centrimo_args, $centrimo_outputs, 
+        $centrimo_outdir, $centrimo_comment);
+  }
 }
 
 ################################################################################
