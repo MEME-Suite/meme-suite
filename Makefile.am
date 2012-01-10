@@ -38,5 +38,5 @@ test:
 # Update the release version and date
 dist-hook:
 	rm -rf `find $(distdir) -name .svn`
-	svnversion > ARCHIVE_REVISION
+	hg id -i > ARCHIVE_REVISION
 	date > ARCHIVE_DATE
