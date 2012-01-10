@@ -488,6 +488,7 @@ AC_CONFIG_FILES([Makefile \
     src/libexslt/Makefile \
     src/parallel/Makefile \
     tests/Makefile \
+    tests/ame/Makefile \
     tests/centrimo/Makefile \
     tests/clustalw2fasta/Makefile \
     tests/common/Makefile \

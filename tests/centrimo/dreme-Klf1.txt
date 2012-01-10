@@ -1,5 +1,5 @@
-# ../scripts/dreme -p ../doc/examples/sample-dna-Klf1-200-100.fa -n None -mink 3 -maxk 8 -e 0.05 -g 100
-# ( ../scripts/dreme -v 1 -p ../doc/examples/sample-dna-Klf1-200-100.fa )
+# ../scripts/dreme -p Klf1-200-100.s -n None -mink 3 -maxk 8 -e 0.05 -g 100
+# ( ../scripts/dreme -v 1 -p Klf1-200-100.s )
 
 MEME version 4.5
 
