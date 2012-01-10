@@ -132,6 +132,18 @@
     </script>
     <h2 class="mainh pad2">Results</h2>
     <div class="box">
+      <!-- write out the job description -->
+      <script>
+        if (data['job_description']) {
+          document.write('<h4 id="description">Job Description</h4>\n');
+          var paragraphs = data['job_description'].split("\n\n");
+          for (var i = 0; i < paragraphs.length; i++) {
+            document.write('<p>\n');
+            document.write(paragraphs[i].split("\n").join('<br>'));
+            document.write('</p>\n');
+          }
+        }
+      </script>
       <div>
         <div style="float:left; width:70%">
           <h4 id="graph_sec">Motif Probability Graph (score &ge; 

@@ -197,6 +197,7 @@ push(@centrimo_args, '--bgfile', $bfile) if (defined($bfile));
 push(@centrimo_args, '--score', $score) if (defined($score));
 push(@centrimo_args, '--ethresh', $e_thresh) if (defined($e_thresh));
 push(@centrimo_args, '--maxwin', $max_win) if (defined($max_win));
+push(@centrimo_args, '-dfile', 'description') if (-e 'description');
 push(@centrimo_args, $sequences, @motifs);
 add_status_msg('Starting centrimo<br><code>' . stringify_args('centrimo', @centrimo_args) . '</code>', $msg_list);
 

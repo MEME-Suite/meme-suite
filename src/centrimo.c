@@ -67,6 +67,10 @@ const char* CENTRIMO_USAGE =
   "     --norc                   do not scan with the reverse complement motif\n"
   "     --noflip                 do not 'flip' the sequence; use rc of motif instead;\n"
   "                               default: rc matchs appear 'reflected' around center\n"
+  "     --desc <description>     include the description in the output;\n"
+  "                               default: no description\n"
+  "     --dfile <desc file>      use the file content as the description;\n"
+  "                               default: no description\n"
   "     --verbosity [1|2|3|4]    verbosity of output: 1 (quiet) - 4 (dump);\n"
   "                               default: %d\n"
   "\n";
@@ -95,10 +99,12 @@ typedef struct options {
 
   RBTREE_T *selected_motifs;    // IDs of requested motifs.
 
-  char* bg_source;            // Name of file file containg background freq.
+  char* description;            // description of job
+  char* desc_file;              // file containing description
+  char* bg_source;              // Name of file file containg background freq.
   char* output_dirname;         // Name of the output directory
-  char* seq_source;           // Name of file containg sequences.
-  ARRAYLST_T* motif_sources;  // Names of files containing motifs.
+  char* seq_source;             // Name of file containg sequences.
+  ARRAYLST_T* motif_sources;    // Names of files containing motifs.
 
   double score_thresh;          // Minimum value of site score (bits).
 
@@ -184,7 +190,7 @@ static void process_command_line(
 ) {
 
   // Define command line options.
-  const int num_options = 9;
+  const int num_options = 12;
   cmdoption const centrimo_options[] = {
     {"bgfile", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
@@ -195,6 +201,8 @@ static void process_command_line(
     {"maxwin", REQUIRED_VALUE},
     {"norc", NO_VALUE},
     {"noflip", NO_VALUE},
+    {"desc", REQUIRED_VALUE},
+    {"dfile", REQUIRED_VALUE},
     {"verbosity", REQUIRED_VALUE}
   };
 
@@ -207,6 +215,8 @@ static void process_command_line(
   options->scan_both_strands = TRUE;
   options->no_flip = FALSE;
 
+  options->description = NULL;
+  options->desc_file = NULL;
   options->bg_source = NULL;
   options->output_dirname = "centrimo_out";
   options->seq_source = NULL;
@@ -279,6 +289,12 @@ static void process_command_line(
     }
     else if (strcmp(option_name, "score") == 0){
       options->score_thresh = atof(option_value);
+    }
+    else if (strcmp(option_name, "desc") == 0) {
+      options->description = option_value;
+    } 
+    else if (strcmp(option_name, "dfile") == 0) {
+      options->desc_file = option_value;
     }
     else if (strcmp(option_name, "verbosity") == 0){
       verbosity = atoi(option_value);
@@ -741,6 +757,75 @@ static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source,
 }
 
 /*************************************************************************
+ * If there is no description then return null.
+ * If there is a file containing the description then read up to 
+ * MAX_JOB_DESC_LEN characters from the file.
+ * Convert windows new lines (CRLF) into into line feed. Convert old mac
+ * new lines (CR) into line feed. Merge 3 or more contiguous line feeds into
+ * two line feeds.
+ *************************************************************************/
+#define MAX_JOB_DESC_LEN 500
+static char* prepare_description(CENTRIMO_OPTIONS_T* options) {
+  char *desc;
+  int i, shift, found;
+  if (options->desc_file) {
+    FILE *fp;
+    size_t loaded;
+    desc = mm_malloc(sizeof(char) * (MAX_JOB_DESC_LEN + 1));
+    fp = fopen(options->desc_file, "r");
+    if (fp == NULL) {
+      fprintf(stderr, "Warning: Could not read job description file (%s).\n", 
+          options->desc_file);
+      return NULL;
+    }
+    loaded = fread(desc, sizeof(char), MAX_JOB_DESC_LEN, fp);
+    fclose(fp);
+    desc[loaded] = '\0'; // null terminate
+  } else if (options->description) {
+    // duplicate the command-line option so we can edit it
+    desc = strdup(options->description);
+  } else {
+    return NULL;
+  }
+  // convert different new-line styles into line-feed
+  shift = 0;
+  for (i = 0; desc[i] != '\0'; i++) {
+    if (desc[i] == '\r') {
+      desc[i-shift] = '\n';
+      if (desc[i+1] == '\n') {
+        i++;
+        shift++;
+      }
+    } else if (shift > 0) {
+      desc[i-shift] = desc[i];
+    }
+  }
+  desc[i-shift] = '\0';
+  // remove leading whitespace
+  shift = 0;
+  for (i = 0; desc[i] != '\0' && isspace(desc[i]); i++) {
+    shift++;
+  }
+  // merge 3 or more new lines into two
+  for (; desc[i] != '\0'; i++) {
+    if (desc[i] != '\n') found = 0;
+    else found++;
+    if (found > 2) {
+      shift++;
+      continue;
+    }
+    desc[i-shift] = desc[i];
+  }
+  desc[i-shift] = '\0';
+  // remove trailing whitespace
+  for (i = i - shift - 1; i >= 0 && isspace(desc[i]); i--) desc[i] = '\0';
+  // resize memory allocation
+  desc = mm_realloc(desc, sizeof(char) * (i + 1));
+  // return description
+  return desc;
+}
+
+/*************************************************************************
  * Free a motif database
  *************************************************************************/
 static void free_db(MOTIF_DB_T* db) {
@@ -788,7 +873,7 @@ int main(int argc, char *argv[]) {
   MOTIF_STATS_T *stats;
   MOTIF_T *motif, *rev_motif;
   PSSM_T *pos_pssm, *rev_pssm;
-  char *sites_path;
+  char *sites_path, *desc;
   FILE *sites_file;
   HTMLWR_T *html;
   JSONWR_T *json;
@@ -859,6 +944,13 @@ int main(int argc, char *argv[]) {
     jsonwr_bool_prop(json, "norc", !options.scan_both_strands);
     jsonwr_bool_prop(json, "noflip", options.no_flip);
     jsonwr_end_object_value(json);
+    // output the description
+    desc = prepare_description(&options);
+    if (desc) {
+      jsonwr_str_prop(json, "job_description", desc);
+      free(desc);
+    }
+    // output size metrics
     jsonwr_lng_prop(json, "seqlen", seqlen);
     jsonwr_lng_prop(json, "tested", motifN);
     // output the fasta db

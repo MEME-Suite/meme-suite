@@ -231,6 +231,8 @@ sub submit_to_opal {
   push(@infilelist, InputFileType->new($data->{SEQ_FILE}, $data->{SEQ_DATA}));
   # Uploaded database
   push(@infilelist, InputFileType->new($data->{UPMOT_NAME}, $data->{UPMOT_DATA})) if $data->{UPMOT_NAME};
+  # description file
+  push(@infilelist, InputFileType->new("description", $data->{DESCRIPTION})) if ($data->{DESCRIPTION});
   # Email address file (for logging purposes only)
   push(@infilelist, InputFileType->new("address_file", $data->{EMAIL}));
   # Submit time file (for logging purposes only)
