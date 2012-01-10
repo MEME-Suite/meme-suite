@@ -31,7 +31,8 @@ function init() {
   }
   var motifs = data["motifs"];
   motifs.sort(sort_evalue);
-  for (var i = 0; i < 5; i++) {
+  var select_num = Math.min(5, motifs.length);
+  for (var i = 0; i < select_num; i++) {
     var motif = motifs[i];
     motif["colouri"] = i+1;
     s_motifs[i] = motif;

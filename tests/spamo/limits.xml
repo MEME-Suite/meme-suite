@@ -34,6 +34,7 @@
   cisml CDATA #IMPLIED>
 <!ELEMENT primary_motif (motif, secondary_motif*)>
 <!ELEMENT secondary_motif (spacing+, motif, histogram, redundant?)>
+<!ATTLIST secondary_motif evalue CDATA #REQUIRED>
 <!ELEMENT spacing EMPTY>
 <!ATTLIST spacing strand (same|opposite) #REQUIRED
   side (left|right) #REQUIRED bin CDATA #REQUIRED num CDATA #REQUIRED
@@ -62,14 +63,15 @@
 <!ELEMENT run_time EMPTY>
 <!ATTLIST run_time cpu CDATA #REQUIRED real CDATA #REQUIRED>
 ]>
-<spamo version="4.7.0" release="Mon Sep 12 17:29:30 EST 2011">
+<spamo version="4.7.0" release="Tue Jan 10 15:39:13 EST 2012">
   <model>
-    <command_line>spamo  -margin 20 -shared 1 -znoxslt spamo/limits.fasta spamo/primary.meme spamo/secondary.meme</command_line>
+    <command_line>spamo  -oc results/spamo -v 1 -znoxslt -margin 20 -shared 1 spamo/limits.fasta spamo/primary.meme spamo/secondary.meme</command_line>
     <seed>1</seed>
     <margin>20</margin>
     <bin_size>1</bin_size>
-    <bin_pvalue_calc_range>20</bin_pvalue_calc_range>
+    <bin_pvalue_calc_range>150</bin_pvalue_calc_range>
     <bin_pvalue_cutoff>0.05</bin_pvalue_cutoff>
+    <motif_evalue_cutoff>10</motif_evalue_cutoff>
     <seq_max_shared_fract>1</seq_max_shared_fract>
     <seq_min_hit_score>7</seq_min_hit_score>
     <redundant_overlap>2</redundant_overlap>
@@ -78,15 +80,15 @@
     <motif_trim>0.25</motif_trim>
     <bin_max>10</bin_max>
     <host>tlb-squirrel</host>
-    <when>Wed Sep 21 14:04:39 2011</when>
+    <when>Tue Jan 10 16:21:54 2012</when>
   </model>
   <files>
     <sequence_db name="limits" loaded="80" excluded_too_short="0"
-        excluded_no_match="0" excluded_similar="0" last_modified="Wed Sep 21 13:45:51 2011"
+        excluded_no_match="0" excluded_similar="0" last_modified="Wed Nov  9 18:52:43 2011"
         source="spamo/limits.fasta"/>
-    <motif_db id="primary_file" name="primary" loaded="1" excluded="0" last_modified="Wed Sep 21 13:49:01 2011"
+    <motif_db id="primary_file" name="primary" loaded="1" excluded="0" last_modified="Wed Nov  9 18:52:43 2011"
         source="spamo/primary.meme"/>
-    <motif_db id="db1" name="secondary" loaded="1" excluded="0" last_modified="Wed Sep 21 13:49:09 2011"
+    <motif_db id="db1" name="secondary" loaded="1" excluded="0" last_modified="Wed Nov  9 18:52:43 2011"
         source="spamo/secondary.meme"/>
   </files>
   <primary_motif>
@@ -100,8 +102,8 @@
       <pos i="7" A="0.00155369" C="0.00096393" G="0.00102405" T="0.996458"/>
       <pos i="8" A="0.00155369" C="0.00096393" G="0.996049" T="0.00143346"/>
     </motif>
-    <secondary_motif>
-      <spacing strand="same" side="left" bin="1" num="10" pvalue="0.00017"/>
+    <secondary_motif evalue="0.00017">
+            <spacing strand="same" side="left" bin="1" num="10" pvalue="0.00017"/>
       <spacing strand="same" side="left" bin="13" num="10" pvalue="0.00017"/>
       <spacing strand="opposite" side="left" bin="1" num="10" pvalue="0.00017"/>
       <spacing strand="opposite" side="left" bin="13" num="10" pvalue="0.00017"/>

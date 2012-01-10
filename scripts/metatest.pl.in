@@ -31,6 +31,7 @@ metatest [options]
     -update             update expected program output
     -complete           test additional programs
     -halt               stop after any failed tests
+    -nocleanup          leave behind tested files that failed
 
 =head1 OPTIONS
 
@@ -60,13 +61,14 @@ fasta-center, fimo, gomo, mhmms, motiph, psp-gen, qvalue, rha, shadow, tomtom.
 # Set defaults for global variables.
 my $complete = 0;
 my $continue = 1;
+my $cleanup = 1;
 my $update = 0;
 my $tmpdir = '@TMP_DIR@';
 $tmpdir = &tmpdir() if ($tmpdir eq '' || $tmpdir =~ m/^\@TMP[_]DIR\@$/);
 
 GetOptions(
   "update" => \$update, "complete" => \$complete, 
-  "halt" => sub {$continue = 0}
+  "halt" => sub {$continue = 0}, "nocleanup" => sub {$cleanup = 0}
 ) or pod2usage(2);
 
 # find the location of the script
@@ -120,7 +122,7 @@ $test_results += &test_program(
   " mcast/lex0.zoops.mcast",
   undef,
   "mcast.txt",
-  "mcast_test_out",
+  "results/mcast",
   undef,
   ["# Create date", "microsec/character"]
 );
@@ -143,7 +145,7 @@ $test_results += &test_program(
    undef,
    undef,
    undef,
-   ["Create date", "microsec", "millisec", "# version", "Total time"]
+   ["Create date", "microsec", "millisec", "# version", "Total time", "^CPU:"]
 );
 
 # Test mhmms with --global option (r1635)
@@ -348,9 +350,9 @@ $test_results += &test_program($update, $continue, "ame",
   "--silent --verbose 1 --fix-partition 169 --bgformat 0 /var/tmp/sample-dna-Klf1-$$ ".
     "Jaspar-subset.meme",
     "ame/ame.txt",
-    "../src",    # default binary directory
-    undef,    # no named output file
-    "/var/tmp/ame.$$.tmp"); # output to a directory
+    $src_dir,    # default binary directory
+    "ame.txt",    # no named output file
+    "results/ame"); # output to a directory
 
 
 exit($test_results);
@@ -540,12 +542,14 @@ sub test_program {
   }
 
   # Delete temporary file(s).
-  if ($out_dir) {
-    system("rm -rf $out_dir");
-  } else {
-    unlink($output);
+  if (!$result || $cleanup) {
+    if ($out_dir) {
+      system("rm -rf $out_dir");
+    } else {
+      unlink($output);
+    }
+    unlink("$output.sed");
   }
-  unlink("$output.sed");
 
   return $result;
 }
@@ -754,7 +758,7 @@ UPDATE:
   }
 CLEANUP:
   # remove the result folder
-  if (-e $clean_dir) {
+  if (-e $clean_dir && (!$failed || $cleanup)) {
     rmtree($clean_dir);
   }
   # print the test result
@@ -818,14 +822,18 @@ sub test_spamo {
 sub test_centrimo {
   my $test_results = 0;
   $test_results += &test_program($update, $continue, "centrimo", 
-      "--noinvoke --verbosity 1"
-      . " centrimo/dreme-Klf1.txt"
-      . " ../doc/examples/sample-dna-Klf1.fa",
+      "--verbosity 1"
+      . " ../doc/examples/sample-dna-Klf1.fa"
+      . " centrimo/dreme-Klf1.txt",
       "centrimo/site_counts.txt", $src_dir, "site_counts.txt", 
-      "results/centrimo");
-  $test_results += &test_program($update, $continue, "centrimo-plots", 
-      "-max 5 -title 'score>=5.00 (bits)' < centrimo/site_counts.txt",
-      "centrimo/centrimo.txt", $script_dir, "centrimo.txt", 
-      "results/centrimo", "-oc");
+      "results/centrimo", undef, ["^#"]);
+  # since there's currently no way to test both files at once, rerun centrimo
+  # I'll make this more elegant later.
+  $test_results += &test_program($update, $continue, "centrimo", 
+      "--verbosity 1"
+      . " ../doc/examples/sample-dna-Klf1.fa"
+      . " centrimo/dreme-Klf1.txt",
+      "centrimo/centrimo.txt", $src_dir, "centrimo.txt", 
+      "results/centrimo", undef, ["^#"]);
   return $test_results;
 }

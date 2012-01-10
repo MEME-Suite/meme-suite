@@ -8,6 +8,7 @@
  *
  **********************************************************************/
 
+#include "assert.h"
 #include "ramen_scan.h"
 
 char* motif_name = "motif";
@@ -62,9 +63,11 @@ double score_sequence(
 	int seq_length = get_seq_length(seq);
 
 	// Get the pv lookup table
-	ARRAY_T* pv_lookup;
-	if (NULL != pssm)
+	ARRAY_T* pv_lookup = NULL;
+	if (NULL != pssm) {
 		pv_lookup = pssm->pv;
+		assert(get_array_length(pv_lookup) > 0);
+        }
 
 	// Prepare storage for the string representing the portion
 	// of the reference sequence within the window.
@@ -146,9 +149,9 @@ double score_sequence(
 	} else if (method == TOTAL_HITS) {
 		for (seq_index = 0; seq_index < max_index; seq_index++) {
 
-			if ((int)scaled_log_odds[seq_index] >= get_array_length(pv_lookup)) {
+			if (scaled_log_odds[seq_index] >= (double)get_array_length(pv_lookup)) {
 				scaled_log_odds[seq_index] = (double)(get_array_length(pv_lookup) - 1);
-			}
+			} 
 			double pvalue = get_array_item((int) scaled_log_odds[seq_index], pv_lookup);
 			
 			//Figure out how to calculate the p-value of a hit
