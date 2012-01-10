@@ -93,6 +93,8 @@ typedef struct SPAMO_OPTIONS {
   double score_threshold;
   // pvalue threshold for spacings to be considered significant.
   double pvalue_cutoff;
+  // Evalue threshold for reporting secondary motifs
+  double motif_evalue_cutoff;
   // the minimum overlap in the best site
   int overlap;
   // the fraction of the intersection as relative to the smaller set
@@ -117,6 +119,8 @@ typedef struct SPAMO_OPTIONS {
   // CISML files containing the results of pre-scanning the sequences
   // with the secondary meme files
   ARRAYLST_T *secondary_cismls;
+  // Only dump sequences significant matches.
+  BOOLEAN_T dump_sig_only;
   //DEVELOPER ONLY OPTIONS
   BOOLEAN_T output_peak_sets;
   BOOLEAN_T xslt;
@@ -157,6 +161,10 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "    -dumpseqs        dump matching trimmed sequences to output files;\n"
     "                     matches are initially in sequence name order;\n"
     "                     see documentation for column descriptions\n"
+    "    -dumpsigs        same as above except only secondary matches in\n"
+    "			  in significant bins are dumped\n"
+    "                     matches are initially in sequence name order;\n"
+    "                     see documentation for column descriptions\n"
     "    -numgen <seed>   specify the random seed for initializing the pseudo-\n"
     "                     random number generator used in breaking ties;\n"
     "                     the seed is included in the output so experiments\n"
@@ -177,6 +185,8 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "                     default: 0.5\n"
     "    -cutoff <pvalue> cutoff for spacings to be considered significant;\n"
     "                     default: 0.05\n"
+    "    -evalue <evalue> minimum E-value for printing secondary motifs;\n"
+    "                     default: 10\n"
     "    -overlap <size>  number of bases that the most significant spacing\n"
     "                     must overlap before further redundancy testing is\n"
     "                     done; default: 2\n"
@@ -256,6 +266,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     {"eps", no_argument, NULL, CREATE_EPS},
     {"png", no_argument, NULL, CREATE_PNG},
     {"dumpseqs", no_argument, NULL, 'd'},
+    {"dumpsigs", no_argument, NULL, 'z'},
     {"numgen", required_argument, NULL, 'n'},
     {"margin", required_argument, NULL, 'm'},
     {"minscore", required_argument, NULL, MINSCORE},
@@ -263,6 +274,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     {"range", required_argument, NULL, 'r'},
     {"shared", required_argument, NULL, 's'},     //sequence similarity threshold
     {"cutoff", required_argument, NULL, 'c'},     //pvalue cutoff
+    {"evalue", required_argument, NULL, 'e'},     //Evalue cutoff
     {"overlap", required_argument, NULL, 'o'},    //redundant site overlap
     {"joint", required_argument, NULL, 'j'},      //redundant joint fraction
     {"pseudocount", required_argument, NULL, PSEUDOCOUNT},
@@ -292,11 +304,13 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->dump_seqs = FALSE;
   options->margin = 150;
   options->bin = 1;
-  options->test_range = 20;
+  options->test_range = 150;
   options->trim_bit_threshold = 0.25;
   options->sequence_similarity = 0.5;
   options->score_threshold = 7;
   options->pvalue_cutoff = 0.05;
+  options->dump_sig_only = FALSE;
+  options->motif_evalue_cutoff = 10.0;
   options->overlap = 2;
   options->joint = 0.5;
   options->primary_name = NULL;
@@ -342,6 +356,10 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
       case 'd':           //-dumpseqs
         options->dump_seqs = TRUE;
         break;
+      case 'z':           //-dumpsigs
+        options->dump_seqs = TRUE;
+        options->dump_sig_only = TRUE;
+        break;
       case 'n':           //-numgen <seed>|time
         if (strcmp(optarg, "time") == 0) {
           options->prng_seed = options->start;
@@ -363,6 +381,9 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
         break;
       case 'c':           //-cutoff <pvalue>: pvalue significance cutoff
         options->pvalue_cutoff = strtod(optarg, NULL);
+        break;
+      case 'e':           //-evalue <Evalue>: motif Evalue significance cutoff
+        options->motif_evalue_cutoff = strtod(optarg, NULL);
         break;
       case 'o':           //-overlap <fraction>: minimum peak overlap
         options->overlap = (int)strtol(optarg, NULL, 10);
@@ -863,11 +884,14 @@ static void load_secondary_matches(
   RBNODE_T *node;
   MOTIF_DB_T *db;
   SECONDARY_MOTIF_T *smotif;
-  int i, count, total, report_step, *matches, *hits, hits_size, test_max, total_tests;
-  //calculate the total tests (used for p-value correction later)
+  int i, count, total, report_step, *matches, *hits, hits_size, test_max;
 
   test_max = (int)(options->test_range / options->bin) + (options->test_range % options->bin ? 1 : 0);
-  total_tests = calculate_test_count(options->margin, options->bin, test_max, secondary_motifs);
+  //calculate the total tests (used for p-value correction later)
+  //int total_tests = calculate_test_count(options->margin, options->bin, test_max, secondary_motifs);
+  int total_tests = 0;
+  int n_secondary_motifs = rbtree_size(secondary_motifs);
+  //fprintf(stderr, "n_sec %d\n",  n_secondary_motifs);
 
   if (options->load_cismls) {
     DEBUG_MSG(NORMAL_VERBOSE, "Loading Secondary Matches\n");
@@ -876,9 +900,10 @@ static void load_secondary_matches(
       db = (MOTIF_DB_T*)arraylst_get(i, secondary_dbs);
       DEBUG_FMT(HIGH_VERBOSE, "Loading CISML \"%s\"\n", db->cisml);
       load_spamo_secondary(db->cisml, options->margin, 
-          options->score_threshold, options->bin, options->pvalue_cutoff, 
-          test_max, total_tests, options->dump_seqs, options->outdir,
-          sequences, primary_motif, secondary_motifs, background, db->id);
+        options->score_threshold, options->motif_evalue_cutoff, 
+	options->pvalue_cutoff, options->bin, options->dump_sig_only,
+        test_max, n_secondary_motifs, options->dump_seqs, options->outdir,
+        sequences, primary_motif, secondary_motifs, background, db->id);
     }
     //check everything loaded
     for (node = rbtree_first(secondary_motifs), count = 0; node != NULL; node = rbtree_next(node), count++) {
@@ -903,12 +928,13 @@ static void load_secondary_matches(
         scan_spamo_secondary(options->margin, options->score_threshold, background,
             smotif->motif, sequences, matches, hits, hits_size);
         //process
-        process_matches(options->margin, options->bin, options->pvalue_cutoff, 
-            test_max, total_tests, primary_motif, sequences, smotif, matches);
+        process_matches(options->margin, options->bin, options->pvalue_cutoff, options->motif_evalue_cutoff,
+            test_max, primary_motif, sequences, smotif, n_secondary_motifs, matches);
         //dump sequences (if requested)
-        if (options->dump_seqs && smotif->sig_count > 0) {
-          output_sequence_matches(options->outdir, options->margin, sequences, 
-              primary_motif, smotif, matches);
+        if (options->dump_seqs && smotif->sig_count > 0 && smotif->passes_evalue_cutoff) {
+          output_sequence_matches(options->outdir, options->margin, 
+          options->bin, options->pvalue_cutoff, options->dump_sig_only,
+	  sequences, primary_motif, smotif, matches);
         }
       }
       if (count % report_step == 0) {
@@ -929,9 +955,11 @@ static void load_secondary_matches(
 int secondary_motif_pvalue_comparator(void *v1, void *v2) {
   SECONDARY_MOTIF_T* smotif1 = (SECONDARY_MOTIF_T*)v1;
   SECONDARY_MOTIF_T* smotif2 = (SECONDARY_MOTIF_T*)v2;
-  if (smotif1->sigs->pvalue < smotif2->sigs->pvalue) {
+  //if (smotif1->sigs->pvalue < smotif2->sigs->pvalue) {
+  if (smotif1->min_pvalue < smotif2->min_pvalue) {
     return -1;
-  } else if (smotif1->sigs->pvalue == smotif2->sigs->pvalue) {
+  //} else if (smotif1->sigs->pvalue == smotif2->sigs->pvalue) {
+  } else if (smotif1->min_pvalue == smotif2->min_pvalue) {
     return 0;
   } else {
     return 1;
@@ -951,7 +979,8 @@ LINKLST_T* sort_secondary_motifs(RBTREE_T *secondary_motifs) {
   list = linklst_create();
   for (node = rbtree_first(secondary_motifs); node != NULL; node = rbtree_next(node)) {
     smotif = (SECONDARY_MOTIF_T*)rbtree_value(node);
-    if (smotif->sig_count) linklst_add(smotif, list);
+    //if (smotif->sig_count) linklst_add(smotif, list);
+    if (smotif->passes_evalue_cutoff) linklst_add(smotif, list);
   }
   //sort by pvalue
   linklst_sort(secondary_motif_pvalue_comparator, list);
@@ -1030,6 +1059,10 @@ static inline int set_intersect_count(int *list1, int count1, int *list2, int co
 int is_redundant(SPAMO_OPTIONS_T *options, SECONDARY_MOTIF_T *best, SECONDARY_MOTIF_T *other) {
   int same, overlap, i;
   double joint;
+
+  // Retrun if either motif has no significant spacing
+  if (best->sigs == NULL || other->sigs == NULL) return FALSE;
+
   //calculate the overlap
   //check that they're on the same side
   if (SIDE(best->sigs->quad) != SIDE(other->sigs->quad)) return FALSE;//different side
@@ -1153,6 +1186,8 @@ void output_model(FILE *xml_output, int argc, char **argv, SPAMO_OPTIONS_T *opti
   output_indent(xml_output, tab, indent + 1);
   fprintf(xml_output, "<bin_pvalue_cutoff>%g</bin_pvalue_cutoff>\n", options->pvalue_cutoff);
   output_indent(xml_output, tab, indent + 1);
+  fprintf(xml_output, "<motif_evalue_cutoff>%g</motif_evalue_cutoff>\n", options->motif_evalue_cutoff);
+  output_indent(xml_output, tab, indent + 1);
   fprintf(xml_output, "<seq_max_shared_fract>%g</seq_max_shared_fract>\n", options->sequence_similarity);
   output_indent(xml_output, tab, indent + 1);
   fprintf(xml_output, "<seq_min_hit_score>%g</seq_min_hit_score>\n", options->score_threshold);
@@ -1190,6 +1225,7 @@ void output_results(
   MOTIF_T *primary_motif, 
   ARRAYLST_T *secondary_dbs,
   LINKLST_T *secondary_motifs, 
+  int n_secondary_motifs,
   time_t start_time, 
   clock_t start_clock
 ) {
@@ -1204,6 +1240,7 @@ void output_results(
   tab = "  ";
   buffer = NULL;
   buffer_len = 0;
+
   DEBUG_MSG(NORMAL_VERBOSE, "Outputting Results\n");
   //create histograms
   create_histograms(options->margin, options->bin, bin_max, options->pvalue_cutoff, options->outdir, 
@@ -1229,7 +1266,8 @@ void output_results(
   output_motif(xml_output, 0, primary_motif, tab, 2, &buffer, &buffer_len);
   for (node = linklst_first(secondary_motifs); node != NULL; node = linklst_next(node)) {
     gmotif = (GROUPED_MOTIF_T*)linklst_get(node);
-    output_secondary_motif(xml_output, gmotif->best, gmotif->others, options->margin, options->bin, tab, 2, &buffer, &buffer_len);
+    output_secondary_motif(xml_output, gmotif->best, n_secondary_motifs,
+      gmotif->others, options->margin, options->bin, tab, 2, &buffer, &buffer_len);
   }
   fprintf(xml_output, "%s</primary_motif>\n", tab);
   time(&end_time);
@@ -1317,7 +1355,7 @@ int main(int argc, char **argv) {
 
   group_secondary_motifs(&options, sorted_secondary_motifs);
 
-  output_results(argc, argv, &options, bin_max, sequence_db, primary_db, primary_motif, secondary_dbs, sorted_secondary_motifs, start_time, start_clock);
+  output_results(argc, argv, &options, bin_max, sequence_db, primary_db, primary_motif, secondary_dbs, sorted_secondary_motifs, rbtree_size(secondary_motifs), start_time, start_clock);
   
   //cleanup
   //free the groupings of secondary motifs (but not the secondary motifs)

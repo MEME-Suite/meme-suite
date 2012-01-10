@@ -75,7 +75,6 @@ BUILT_UTILS = \
   beeml2meme \
   cat_max \
   compare_dates \
-  centrimo-plots \
   dreme \
   fasta-center \
   fasta-dinucleotide-shuffle \
@@ -129,6 +128,7 @@ DUALUSE_SERVICES = \
   tomtom_webservice
 
 WEBSERVICE_SERVICES = \
+  centrimo_webservice \
   dreme_webservice \
   fimo_webservice \
   glam2scan_webservice \

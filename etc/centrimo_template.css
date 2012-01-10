@@ -1,0 +1,131 @@
+table.inputs {
+  margin-top: 20px;
+  border-collapse:collapse;
+}
+table.inputs * td, table.inputs * th {
+  padding-left: 15px;
+  padding-right: 15px;
+  padding-top: 1px;
+  padding-bottom: 1px;
+}
+table.motifs {
+  margin-top: 20px;
+  border-collapse:collapse;
+}
+table.motifs * td, table.motifs * th {
+  padding-left: 15px;
+  padding-right: 15px;
+  padding-top: 1px;
+  padding-bottom: 1px;
+}
+table.motifs * td.col_binwidth, table.motifs * td.col_bsites, table.motifs * td.col_tsites {
+  text-align: right;
+  padding-right: 40px;
+}
+table.motifs tbody tr:hover { 
+  background: #ccccff; 
+}
+table.hide_db .col_db {
+  display: none;
+}
+table.hide_name .col_name {
+  display: none;
+}
+table.hide_pvalue .col_pvalue {
+  display: none;
+}
+table.hide_maxprob .col_maxprob {
+  display: none;
+}
+table.hide_bsites .col_bsites {
+  display: none;
+}
+table.hide_tsites .col_tsites {
+  display: none;
+}
+div.graph_options_section {
+  width:30%; 
+  float:right;
+}
+div.graph_options_section h5 {
+  margin-top: 10px;
+}
+table.graph_list {
+  border-collapse:collapse;
+}
+table.graph_list * td, table.graph_list * th {
+  padding-left: 5px;
+  padding-right: 5px;
+  padding-top: 1px;
+  padding-bottom: 1px;
+}
+th.deselect {
+  font-size:25px; 
+  cursor: default;
+}
+th.deselect:hover {
+  color: red;
+}
+div.filter {
+  display: inline-block;
+  padding-right: 10px;
+}
+div.swatch {
+  margin: auto;
+  width: 20px;
+  height: 20px;
+  text-align: center;
+  font-size: 16px;
+  border: 1px solid black;
+  cursor: default;
+}
+div.swatch:hover {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+  border: 3px outset black;
+}
+div.swatch:active {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+  border: 3px inset black;
+}
+div.pop_logo {
+  position:absolute;
+  z-index:1;
+  top:0px;
+  left:0px;
+  border: 3px outset black;
+  background-color: white;
+  display:none;
+}
+div.pop_colour {
+  position:absolute;
+  z-index:1;
+  top:0px;
+  left:0px;
+  margin-left: -13px;
+  margin-top: -13px;
+  display:none;
+
+}
+div.pop_content {
+  position:absolute;
+  z-index:1;
+  width:300px;
+  padding: 5px;
+  background: #E4ECEC;
+  font-size: 12px;
+  font-family: Arial;
+  border-style: double;
+  border-width: 3px;
+  border-color: #AA2244;
+  display:none;
+}
+
+#unused_colours div.swatch {
+  display: inline-block;
+  margin-right: 5px;
+}
+

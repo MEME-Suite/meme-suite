@@ -586,7 +586,7 @@ int buf_printf(BUF_T *buf, const char *fmt, ...) {
  * The expected string must be smaller than the buffer or this will 
  * cause a fatal error.
  */
-int buf_unexpected(BUF_T *buf, char *expected, BOOLEAN_T ignorecase) {
+int buf_unexpected(BUF_T *buf, const char *expected, BOOLEAN_T ignorecase) {
   int i;
   i = buf->position;
   while (*expected != '\0') {

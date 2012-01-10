@@ -15,6 +15,7 @@
 #include "io.h"
 #include "seq.h"
 #include "fasta-io.h"
+#include "seq-reader-from-fasta.h"
 
 /****************************************************************************
  * Find the beginning of the next sequence, and read the sequence name
@@ -305,6 +306,88 @@ void read_many_fastas
   }
 }
 
+/****************************************************************************
+ * Read all the sequences from a FASTA file at once, parsing the
+ * chromosome and position information from the sequence name, and
+ * storing the starting position in the SEQ_T "offset" element.
+ ****************************************************************************/
+void new_read_many_fastas
+  (ALPH_T     alph,
+   char*      fasta_filename,
+   int        max_seq, 		// Maximum sequence length.
+   int*       num_seqs,
+   SEQ_T***   sequences)
+{
+  int i_seq;         /* Index of the current sequence. */
+  int num_allocated; /* Number of pointers currently allocated. */
+  char *desc = "";	// doesn't read FASTA descriptions (FIXME)
+
+  /* Allocate initial memory. */
+  num_allocated = NUM_ALLOC;
+  *sequences = (SEQ_T**)mm_malloc(sizeof(SEQ_T*) * num_allocated);
+
+  // Allocate the DATA_BLOCK_READER
+  DATA_BLOCK_READER_T *fasta_reader
+    = new_seq_reader_from_fasta(alph, fasta_filename);
+
+  /* Read the sequences one by one. */
+  i_seq = 0;
+  while (
+    go_to_next_sequence_in_data_block_reader(fasta_reader) != FALSE
+  ) {
+    char *fasta_seq_name = NULL;
+    BOOLEAN_T fasta_result
+      = get_seq_name_from_data_block_reader(fasta_reader, &fasta_seq_name);
+    DATA_BLOCK_T *seq_block = new_sequence_block(max_seq);
+    BOOLEAN_T more_to_read = 
+      get_next_block_from_data_block_reader(fasta_reader, seq_block);
+    int start = get_start_pos_for_data_block(seq_block);
+    if (more_to_read) {
+      if (start != 1) {
+        die("Sequence %s:%d-? is too long (maximum=%d).\n", 
+          fasta_seq_name, start, max_seq);
+      } else {
+        die("Sequence %s is too long (maximum=%d).\n", 
+          fasta_seq_name, max_seq);
+      }
+    }
+    char *raw_seq = get_sequence_from_data_block(seq_block);
+    // save the start of the sequence (from the chr:start-stop) in ->offset
+    (*sequences)[i_seq] = allocate_seq(fasta_seq_name, desc, start, raw_seq);
+    free_data_block(seq_block);
+
+    /* Allocate more space, if need be. */
+    i_seq++;
+    if (i_seq >= num_allocated) {
+      num_allocated += NUM_ALLOC;
+      *sequences = (SEQ_T**)mm_realloc(*sequences, 
+				      sizeof(SEQ_T*) * num_allocated);
+    }
+  }
+  close_data_block_reader(fasta_reader);
+  free_data_block_reader(fasta_reader);
+
+  /* Record the total number of sequences. */
+  *num_seqs = i_seq;
+
+  /* Complain if nothing was read. */
+  if (i_seq == 0) {
+    die("Failed to read a single sequence from the given FASTA file.\n");
+  }
+}
+
+
+/****************************************************************************
+ *  Create a zero order background from the passed sequences
+ ****************************************************************************/
+ARRAY_T* calc_bg_from_fastas(ALPH_T alph, int num_seqs, SEQ_T** sequences)
+{
+    int i;
+    BGCALC_T *calc = NULL;
+    for (i = 0; i < num_seqs; i++) 
+      calculate_background(alph, sequences[i], &calc);
+    return calculate_background(alph, NULL, &calc);
+}
 
 
 /****************************************************************************
@@ -408,6 +491,7 @@ int main(int argc, char *argv[])
   SEQ_T**   sequences;
   int       num_seqs;
   int       i_seq;
+  BOOLEAN_T seq_reader = FALSE;
   BOOLEAN_T many = FALSE;
   BOOLEAN_T dna = FALSE;
   int       max_chars = -1;
@@ -415,19 +499,21 @@ int main(int argc, char *argv[])
 
   // Define command line options.
   cmdoption const options[] = {
+    {"seq-reader", NO_VALUE},
     {"many", NO_VALUE},
     {"dna", NO_VALUE},
     {"blocksize", REQUIRED_VALUE},
     {"verbosity", REQUIRED_VALUE}
   };
-	int option_count = 4;
+  int option_count = 5;
   int option_index = 0;
 
   // Define the usage message.
-  char      usage[1000] = "";
+  char      usage[1100] = "";
   strcat(usage, "USAGE: fasta-io [options] <sequences>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
+  strcat(usage, "     -seq-reader\n");
   strcat(usage, "     -many\n");
   strcat(usage, "     -dna\n");
   strcat(usage, "     -blocksize <n>\n");
@@ -452,7 +538,9 @@ int main(int argc, char *argv[])
       die("Error processing command line options (%s)\n", message);
     }
 
-    if (strcmp(option_name, "many") == 0) {
+    if (strcmp(option_name, "seq-reader") == 0) {
+      seq_reader = TRUE;
+    } else if (strcmp(option_name, "many") == 0) {
       many = TRUE;
     } else if (strcmp(option_name, "dna") == 0) {
       dna = TRUE;
@@ -482,7 +570,19 @@ int main(int argc, char *argv[])
     exit(1);
   }
 
-  if (many) {
+  if (seq_reader) {
+
+    // Read all the sequences into memory.
+    new_read_many_fastas(alph, fasta_filename, 1000000, &num_seqs, &sequences);
+
+    // Print each one and then free it.
+    for (i_seq = 0; i_seq < num_seqs; i_seq++) {
+      print_fasta(sequences[i_seq], stdout);
+      free_seq(sequences[i_seq]);
+    }
+    myfree(sequences);
+
+  } else if (many) {
 
     // Read all the sequences into memory.
     read_many_fastas(alph, fasta_file, MAX_SEQ, &num_seqs, &sequences);
@@ -521,5 +621,3 @@ int main(int argc, char *argv[])
   return(0);
 }
 #endif
-
-

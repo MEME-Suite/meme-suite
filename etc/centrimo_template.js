@@ -1,0 +1,1157 @@
+var palate = ["white", "cyan", "blue", "#FF00FF", "#00FF00", "red", "orange", "#008000", "#8A2BE2", "black"];
+var text_palate = ["black", "black", "white", "white", "black", "white", "black", "white", "white", "white"];
+var INT_MAX = 9007199254740992;
+
+var MPG = {
+  legend_font: "Arial",
+  legend_line: 16,
+  legend_pad: 5
+};
+
+var motif_db_name = [];
+var s_motifs = [];
+var s_swatches = [];
+var s_logos = []
+var swap = null;
+var dna_alphabet = new Alphabet("ACGT", "A 0.25 C 0.25 G 0.25 T 0.25");
+var logo_timer = null; // timer to draw motif when the mouse pauses on a row
+var logo_motif = null; // motif to draw when timer expires
+var legend_x = 0;
+var legend_y = 0;
+var legend_width = 10;
+var legend_height = 10;
+
+init();
+
+function init() {
+  for (var i = 0; i < palate.length -1; i++) {
+    s_motifs[i] = null;
+    s_swatches[i] = null;
+    s_logos[i] = null;
+  }
+  var motifs = data["motifs"];
+  motifs.sort(sort_evalue);
+  for (var i = 0; i < 5; i++) {
+    var motif = motifs[i];
+    motif["colouri"] = i+1;
+    s_motifs[i] = motif;
+  }
+  var seq_db = data['sequence_db'];
+  if (!seq_db['name']) seq_db['name'] = name_from_source(seq_db['source']);
+  // get the names of the motif databases
+  var dbs = data['motif_dbs'];
+  for (var i = 0; i < dbs.length; i++) {
+    var db = dbs[i];
+    if (!db['name']) db['name'] = name_from_source(db['source']);
+  }
+}
+
+function name_from_source(source) {
+  if (source == "-") {
+    return "-"
+  }
+  //assume source is a file name
+  var file = source.replace(/^.*\/([^\/]+)$/,"$1");
+  var noext = file.replace(/\.[^\.]+$/, "");
+  return noext.replace(/_/g, " ");
+}
+
+function $(el) {
+  return document.getElementById(el);
+}
+
+// gets the x and y offset of an element
+// from http://www.quirksmode.org/js/findpos.html
+function coords(elem) {
+  var myX = myY = 0;
+  if (elem.offsetParent) {
+    do {
+      myX += elem.offsetLeft;
+      myY += elem.offsetTop;
+    } while (elem = elem.offsetParent);
+  }
+  return [myX, myY];
+}
+
+/*
+ * help_popup
+ *
+ * Moves around help pop-ups so they appear
+ * below an activator.
+ */
+function help_popup(activator, popup_id) {
+  if (help_popup.popup === undefined) {
+    help_popup.popup = null;
+  }
+  if (help_popup.activator === undefined) {
+    help_popup.activator = null;
+  }
+
+  if (typeof(activator) == 'undefined') { // no activator so hide
+    help_popup.popup.style.display = 'none';
+    help_popup.popup = null;
+    return;
+  }
+  var pop = document.getElementById(popup_id);
+  if (pop == help_popup.popup) {
+    if (activator == help_popup.activator) {
+      //hide popup (as we've already shown it for the current help button)
+      help_popup.popup.style.display = 'none';
+      help_popup.popup = null;
+      return; // toggling complete!
+    }
+  } else if (help_popup.popup != null) {
+    //activating different popup so hide current one
+    help_popup.popup.style.display = 'none';
+  }
+  help_popup.popup = pop;
+  help_popup.activator = activator;
+
+  //must make the popup visible to measure it or it has zero width
+  pop.style.display = 'block';
+  var xy = coords(activator);
+  var padding = 10;
+  var edge_padding = 15;
+  var scroll_padding = 15;
+
+  var pop_left = (xy[0] + (activator.offsetWidth / 2)  - (pop.offsetWidth / 2));
+  var pop_top = (xy[1] + activator.offsetHeight + padding);
+
+  // ensure the box is not past the top or left of the page
+  if (pop_left < 0) pop_left = edge_padding;
+  if (pop_top < 0) pop_top = edge_padding;
+  // ensure the box does not cause horizontal scroll bars
+  var page_width = null;
+  if (window.innerWidth) {
+    page_width = window.innerWidth;
+  } else if (document.body) {
+    page_width = document.body.clientWidth;
+  }
+  if (page_width) {
+    if (pop_left + pop.offsetWidth > page_width) {
+      pop_left = page_width - pop.offsetWidth - edge_padding - scroll_padding; //account for scrollbars
+    }
+  }
+
+  pop.style.left = pop_left + "px";
+  pop.style.top = pop_top + "px";
+}
+
+
+function page_loaded() {
+  try_setup();
+}
+
+function page_shown(evt) {
+  if (evt.persisted) try_setup();
+}
+
+function toggle_filter(chkbox, filter_id) {
+  $(filter_id).disabled = !(chkbox.checked);
+}
+
+function clear_selection() {
+  for (var i = 1; i < palate.length; i++) {
+    var motif = s_motifs[i-1];
+    var swatch = s_swatches[i-1];
+    s_motifs[i-1] = null;
+    s_swatches[i-1] = null;
+    s_logos[i-1] = null;
+    if (motif) delete motif['colouri'];
+    if (swatch) swatch.style.backgroundColor = palate[0];
+  }
+  tabulate_graphed_motifs();
+  try_graph();
+}
+
+function move_legend(e) {
+  var target;
+  if (!e) var e = window.event;
+  if (e.target) target = e.target;
+  else if (e.srcElement) target = e.srcElement;
+  var elemXY = coords(target);
+  var posx = 0;
+  var posy = 0;
+  if (e.pageX || e.pageY)   {
+    posx = e.pageX;
+    posy = e.pageY;
+  }
+  else if (e.clientX || e.clientY)   {
+    posx = e.clientX + document.body.scrollLeft
+      + document.documentElement.scrollLeft;
+    posy = e.clientY + document.body.scrollTop
+      + document.documentElement.scrollTop;
+  }
+  var x = posx - elemXY[0];
+  var y = posy - elemXY[1];
+  legend_x = x - legend_width/2;
+  legend_y = y - legend_height/2;
+  if (parseInt($("legend").value) != 0) try_graph();
+}
+
+function try_setup() {
+  $("filter_id").disabled = !($("filter_on_id").checked);
+  $("filter_alt").disabled = !($("filter_on_alt").checked);
+  $("filter_evalue").disabled = !($("filter_on_evalue").checked);
+  $("filter_binwidth").disabled = !($("filter_on_binwidth").checked);
+  toggle_column("hide_db", $("show_db").checked);
+  toggle_column("hide_name", $("show_name").checked);
+  toggle_column("hide_pvalue", $("show_pvalue").checked);
+  toggle_column("hide_maxprob", $("show_maxprob").checked);
+  toggle_column("hide_bsites", $("show_bsites").checked);
+  toggle_column("hide_tsites", $("show_tsites").checked);
+  try_tabulate();
+  tabulate_graphed_motifs();
+  try_graph();
+}
+
+function try_tabulate() {
+  var evalue_re = /^([+]?\d+(?:\.\d+)?)(?:[eE]([+-]\d+))?$/;
+  //make a list of the filtered data
+  // get the db filter
+  var filter_on_db = $("filter_on_db").checked;
+  var db_num = $("filter_db").value;
+  // get the id filter
+  var filter_on_id = $("filter_on_id").checked;
+  var id_pat = $("filter_id").value;
+  var id_re;
+  try {
+    if (filter_on_id) id_re = new RegExp(id_pat);
+  } catch (err) {
+    filter_on_id = false;
+  }
+  // get the name filter
+  var filter_on_alt = $("filter_on_alt").checked;
+  var alt_pat = $("filter_alt").value;
+  var alt_re;
+  try {
+    if (filter_on_alt) alt_re = new RegExp(alt_pat);
+  } catch (err) {
+    filter_on_alt = false;
+  }
+  // get the evalue filter
+  var filter_on_evalue = $("filter_on_evalue").checked;
+  var evalue_text = $("filter_evalue").value;
+  var log_pvalue_max;
+  if (filter_on_evalue) {
+    var parts = evalue_re.exec(evalue_text);
+    if (parts) {
+      var m = parseFloat(parts[1]);
+      var e = (parts.length == 3 && parts[2] != null ? parseInt(parts[2]) : 0);
+      var log_evalue = (((Math.log(m)/Math.log(10)) + e) * Math.log(10));
+      log_pvalue_max = log_evalue - Math.log(data['tested']);
+    } else {
+      filter_on_evalue = false;
+    }
+  }
+  // get the bin width filter
+  var filter_on_binwidth = $("filter_on_binwidth").checked;
+  var binwidth_max = parseInt($("filter_binwidth").value);
+  if (binwidth_max < 1) {
+    filter_on_binwidth = false;
+  }
+  // iterate over all the motifs and discard those which don't match the filter
+  var motifs = data['motifs'];
+  var filtered = [];
+  for (var i = 0; i < motifs.length; i++) {
+    var motif = motifs[i];
+    if (filter_on_db && motif['db'] != db_num) continue;
+    if (filter_on_id && !id_re.test(motif['id'])) continue;
+    if (filter_on_alt && !alt_re.test(motif['alt'])) continue;
+    if (filter_on_evalue && motif['log_pvalue'] > log_pvalue_max) continue;
+    if (filter_on_binwidth && motif['bin_width'] > binwidth_max) continue;
+    filtered.push(motif);
+  }
+  // sort by evalue (for now)
+  var sort_cmp;
+  switch(parseInt($('sort').value)) {
+    case 0:
+      sort_cmp = sort_id;
+      break;
+    case 1:
+      sort_cmp = sort_alt;
+      break;
+    case 2:
+      sort_cmp = sort_evalue;
+      break;
+    case 3:
+      sort_cmp = sort_binwidth;
+      break;
+    case 4:
+      sort_cmp = sort_probability;
+      break;
+    case 5:
+      sort_cmp = sort_bin_sites;
+      break;
+    case 6:
+      sort_cmp = sort_total_sites;
+      break;
+    default:
+      sort_cmp = sort_evalue;
+  }
+  filtered.sort(sort_cmp);
+  if ($("filter_on_top").checked) {
+    // limit the list
+    var limit = parseInt($("filter_top").value);
+    if (isNaN(limit)) limit = 10;
+    else if (limit < 1) limit = 1;
+    if (filtered.length > limit) filtered.length = limit;
+  }
+  // re-add any omitted s_motifs motifs
+  outer_loop:
+  for (var i = 0; i < s_motifs.length; i++) {
+    if (s_motifs[i] == null) continue;
+    for (var j =0; j < filtered.length; j++) {
+      if (filtered[j]['id'] === s_motifs[i]['id']) {
+        continue outer_loop;
+      }
+    }
+    filtered.push(s_motifs[i]);
+  }
+  filtered.sort(sort_cmp);
+
+  // clear the table and add the items
+  var tbl = $("motifs");
+  var tbody = tbl.tBodies[0];
+  while (tbody.rows.length > 0) {
+    tbody.deleteRow(0);
+  }
+  var motif_dbs = data['motif_dbs'];
+  // add the new rows to the table
+  for (var i = 0; i < filtered.length; i++) {
+    var motif = filtered[i];
+    var colouri = motif['colouri'];
+    if (!colouri) colouri = 0;
+    var row = tbody.insertRow(tbody.rows.length);
+    row.onmouseover = hover_logo;
+    row.onmousemove = hover_logo;
+    row.onmouseout = dehover_logo;
+    row['motif'] = motif;
+    var swatch = make_swatch(colouri);
+    swatch.onclick = toggle_graph_motif;
+    if (colouri != 0) s_swatches[colouri -1] = swatch;
+    add_cell(row, swatch);
+    add_text_cell(row, motif_dbs[motif['db']]['name'], 'col_db');
+    add_cell(row, create_link(motif['id'], motif['url']));
+    add_text_cell(row, motif['alt'], "col_name");
+    add_text_cell(row, evstr(motif));
+    add_text_cell(row, pvstr(motif), "col_pvalue");
+    add_text_cell(row, motif['bin_width'], 'col_binwidth');
+    add_text_cell(row, motif['max_prob'].toExponential(1), "col_maxprob");
+    add_text_cell(row, Math.round(motif['bin_sites']), "col_bsites");
+    add_text_cell(row, motif['total_sites'], "col_tsites");
+  }
+}
+
+function toggle_column(cls, show) {
+  var tbl = $("motifs");
+  var classes = tbl.className;
+  var list = classes.replace(/^\s+/, '').replace(/\s+$/, '').split(/\s+/);
+  var found = false;
+  for (var i = 0; i < list.length; i++) {
+    if (list[i] == cls) {
+      list.splice(i, 1);
+      i--;
+      found = true;
+    }
+  }
+  if (show === undefined) {
+    if (!found) list.push(cls);
+  } else {
+    if (!show) list.push(cls);
+  }
+  tbl.className = list.join(" ");
+}
+
+function create_link(text, url) {
+  var textNode = null;
+  var link = null;
+  if (text) textNode = document.createTextNode(text);
+  if (url) {
+    if (url.indexOf("//") == -1) {
+      url = "http://" + url;
+    }
+    link = document.createElement('a');
+    link.href = url;
+    if (textNode) link.appendChild(textNode);
+    return link;
+  } 
+  return textNode;
+}
+
+function pvstr(motif) {
+  return log2str(motif['log_pvalue'], 1);
+}
+
+function evstr(motif) {
+  return log2str(motif['log_pvalue'] + Math.log(data['tested']), 1);
+}
+
+function log2str(log_val, precision) {
+  var log10_val = log_val / Math.log(10);
+  var e = Math.floor(log10_val);
+  var m = Math.pow(10, log10_val - e);
+  if (m + (0.5 * Math.pow(10, -precision)) >= 10) {
+    m = 1;
+    e += 1;
+  }
+  return "" + m.toFixed(precision) + "e" + e;
+}
+
+function make_swatch(colouri) {
+  var swatch = document.createElement('div');
+  swatch.className = 'swatch';
+  swatch.style.backgroundColor = palate[colouri];
+  swatch.style.color = text_palate[colouri];
+  return swatch;
+}
+
+function add_cell(row, node, cls) {
+  var cell = row.insertCell(row.cells.length);
+  if (node) cell.appendChild(node);
+  if (cls) cell.className = cls;
+}
+
+function add_text_cell(row, text, cls) {
+  var node = null;
+  if (text) node = document.createTextNode(text);
+  add_cell(row, node, cls);
+}
+
+function toggle_graph_motif(e) {
+  var swatch;
+  if (!e) var e = window.event;
+  if (e.target) swatch = e.target;
+  else if (e.srcElement) swatch = e.srcElement;
+  // in case we land on a text node
+  if (swatch.nodeType == 3) swatch = swatch.parentNode;
+  // find the containing row
+  var row = swatch.parentNode;
+  while (!row['motif']) row = row.parentNode;
+  // get the attached motif
+  var motif = row['motif'];
+  if (motif['colouri'] && motif['colouri'] != 0) {
+    // deselect the motif
+    var i = motif['colouri'];
+    s_motifs[i-1] = null;
+    s_swatches[i-1] = null;
+    s_logos[i-1] = null;
+    delete motif['colouri'];
+    swatch.style.backgroundColor = palate[0];
+  } else {
+    // select an unused colour
+    var i;
+    for (i = 1; i < palate.length; i++) {
+      if (!s_motifs[i-1]) break;
+    }
+    if (i == palate.length) {
+      alert("All graph colours used. Please deselect motifs before adding more.");
+      return;
+    }
+    s_motifs[i-1] = motif;
+    s_swatches[i-1] = swatch;
+    motif['colouri'] = i;
+    swatch.style.backgroundColor = palate[i];
+  }
+  tabulate_graphed_motifs();
+  try_graph();
+}
+
+function tabulate_graphed_motifs() {
+  swap = null;
+  var graphed = [];
+  var unused = [];
+  for (var i = 1; i < palate.length; i++) {
+    if (s_motifs[i-1]) graphed.push(s_motifs[i-1]);
+    else unused.push(i);
+  }
+  graphed.sort(sort_evalue);
+
+  var tbl = $("graph_list");
+  var tbody = tbl.tBodies[0];
+  while (tbody.rows.length > 0) {
+    tbody.deleteRow(0);
+  }
+  // add the new rows to the table
+  for (var i = 0; i < graphed.length; i++) {
+    var motif = graphed[i];
+    var colouri = motif['colouri'];
+    if (!colouri) colouri = 0;
+    var row = tbody.insertRow(tbody.rows.length);
+    row['motif'] = motif;
+    var swatch = make_swatch(colouri);
+    swatch.onmousedown = swap_colour;
+    add_cell(row, swatch);
+    add_cell(row, create_link(motif['id'], motif['url']));
+    if (!s_logos[colouri-1]) {
+      s_logos[colouri-1] = document.createElement("canvas");
+      var pspm = new Pspm(motif['pwm'], motif['id'], 0, 0, 
+          motif['motif_nsites'], motif['motif_evalue']);
+      var logo = logo_1(dna_alphabet, "", pspm);
+      draw_logo_on_canvas(logo, s_logos[colouri-1], false, 0.3);
+    }
+    add_cell(row, s_logos[colouri-1]);
+  }
+  var div = $("unused_colours");
+  while (div.firstChild) div.removeChild(div.firstChild);
+  $("unused_colours_section").style.display = (unused.length > 0 ? "block" : "none");
+  for (var i = 0; i < unused.length; i++) {
+    var swatch = make_swatch(unused[i]);
+    swatch['colouri'] = unused[i];
+    swatch.onclick = set_colour;
+    div.appendChild(swatch);
+  }
+}
+
+function swap_colour(e) {
+  var swatch;
+  if (!e) var e = window.event;
+  if (e.target) swatch = e.target;
+  else if (e.srcElement) swatch = e.srcElement;
+  var row = swatch;
+  while (!row['motif']) row = row.parentNode;
+  var motif = row['motif'];
+  if (swap == null) {
+    swatch.appendChild(document.createTextNode("\u21c5"));
+    swap = motif;
+  } else if (swap == motif) {
+    while (swatch.firstChild) swatch.removeChild(swatch.firstChild);
+    swap = null;
+  } else {
+    var swapi = swap['colouri'];
+    var motifi = motif['colouri'];
+    motif['colouri'] = swapi;
+    swap['colouri'] = motifi;
+    // swap swatches
+    var temp = s_swatches[swapi-1];
+    s_swatches[swapi-1] = s_swatches[motifi-1];
+    s_swatches[motifi-1] = temp;
+    // swap motifs
+    temp = s_motifs[swapi-1];
+    s_motifs[swapi-1] = s_motifs[motifi-1];
+    s_motifs[motifi-1] = temp;
+    // swap logos
+    temp = s_logos[swapi-1];
+    s_logos[swapi-1] = s_logos[motifi-1];
+    s_logos[motifi-1] = temp;
+    // update swatch colours
+    s_swatches[swapi-1].style.backgroundColor = palate[swapi];
+    s_swatches[motifi-1].style.backgroundColor = palate[motifi];
+    swap = null;
+    tabulate_graphed_motifs();
+    try_graph();
+  }
+}
+
+function set_colour(e) {
+  var swatch;
+  if (!e) var e = window.event;
+  if (e.target) swatch = e.target;
+  else if (e.srcElement) swatch = e.srcElement;
+  var colouri = swatch['colouri'];
+  if (swap) {
+    var swapi = swap['colouri'];
+    swap['colouri'] = colouri;
+    s_swatches[colouri-1] = s_swatches[swapi-1];
+    s_motifs[colouri-1] = s_motifs[swapi-1];
+    s_logos[colouri-1] = s_logos[swapi-1];
+    s_swatches[swapi-1] = null;
+    s_motifs[swapi-1] = null;
+    s_logos[swapi-1] = null;
+    s_swatches[colouri-1].style.backgroundColor = palate[colouri];
+    swap = null;
+    tabulate_graphed_motifs();
+    try_graph();
+  } else {
+    alert("You must select a motif to set to this colour first.");
+  }
+}
+
+function hover_logo(e) {
+  var target;
+  if (!e) var e = window.event;
+  if (e.target) target = e.target;
+  else if (e.srcElement) target = e.srcElement;
+  while (!target['motif']) {
+    if (target.nodeName == 'BODY') return;
+    target = target.parentNode;
+  }
+  var motif = target['motif'];
+  var popup = $("logo_popup");
+  popup.style.left = (e.pageX + 20) + "px";
+  popup.style.top = (e.pageY + 20) + "px";
+  if (popup['motif'] == motif) {
+    popup.style.display = "block";
+  } else if (logo_motif != motif) {
+    if (logo_timer) clearTimeout(logo_timer);
+    logo_motif = motif;
+    logo_timer = setTimeout(popup_logo, 200);
+  }
+}
+
+function dehover_logo(e) {
+  var popup = $("logo_popup");
+  popup.style.display = "none";
+  if (logo_timer) clearTimeout(logo_timer);
+  logo_motif = null;
+}
+
+function popup_logo() {
+  if (logo_motif == null) return;
+  var pspm = new Pspm(logo_motif['pwm'], logo_motif['id'], 0, 0, 
+      logo_motif['motif_nsites'], logo_motif['motif_evalue']);
+  var canvas = $("logo_popup_canvas");
+  var logo = logo_1(dna_alphabet, "", pspm);
+  draw_logo_on_canvas(logo, canvas, false, 0.5);
+  var pspm_rc = pspm.copy().reverse_complement(dna_alphabet);
+  var canvas_rc = $("logo_popup_canvas_rc");
+  var logo_rc = logo_1(dna_alphabet, "", pspm_rc);
+  draw_logo_on_canvas(logo_rc, canvas_rc, false, 0.5);
+
+  var popup = $("logo_popup");
+  popup.style.display = "block";
+  popup['motif'] = logo_motif;
+  logo_timer = null;
+  logo_motif = null;
+}
+
+function sort_id(m1, m2) {
+  return m1['id'].localeCompare(m2['id']);
+}
+
+function sort_alt(m1, m2) {
+  var diff;
+  if (m1['alt'] && m2['alt']) {
+    diff = m1['alt'].localeCompare(m2['alt']);
+  } else {
+    if (m1['alt']) {
+      return -1;
+    } else {
+      return 1;
+    }
+  }
+  return sort_evalue(m1, m2);
+}
+
+function sort_evalue(m1, m2) {
+  var diff;
+  diff = m1['log_pvalue'] - m2['log_pvalue'];
+  if (diff != 0) return diff;
+  diff = m1['bin_width'] - m2['bin_width'];
+  if (diff != 0) return diff;
+  return m1['id'].localeCompare(m2['id']);
+}
+
+function sort_binwidth(m1, m2) {
+  var diff;
+  diff = m1['bin_width'] - m2['bin_width'];
+  if (diff != 0) return diff;
+  diff = m1['log_pvalue'] - m2['log_pvalue'];
+  if (diff != 0) return diff;
+  return m1['id'].localeCompare(m2['id']);
+}
+
+function sort_probability(m1, m2) {
+  var diff;
+  diff =  m2['max_prob'] - m1['max_prob'];
+  if (diff != 0) return diff;
+  return sort_evalue(m1, m2);
+}
+
+function sort_bin_sites(m1, m2) {
+  var diff;
+  diff = m2['bin_sites'] - m1['bin_sites'];
+  if (diff != 0) return diff;
+  return sort_evalue(m1, m2);
+}
+
+function sort_total_sites(m1, m2) {
+  var diff;
+  diff = m2['total_sites'] - m1['total_sites'];
+  if (diff != 0) return diff;
+  return sort_evalue(m1, m2);
+}
+
+function try_graph() {
+  var canvas = $("graph");
+  canvas.width = canvas.width;
+  var motif_list = $("motif_list");
+  var windo = parseInt($("windo").value);
+  if (isNaN(windo) || windo < 1) {
+    windo = 20;
+    $("windo").value = 20;
+  }
+  var type = parseInt($("plot_type").value);
+  var legend = parseInt($("legend").value);
+  if (canvas.getContext) {
+    var ctx = canvas.getContext('2d');
+    var motifs = [];
+    for (var i = 0; i < s_motifs.length; i++) 
+      if (s_motifs[i] != null) motifs.push(s_motifs[i]);
+    motifs.sort(sort_evalue);
+    var graph = calc_graph(type, windo, data['seqlen'], motifs);
+    draw_graph(ctx, canvas.width, canvas.height, graph, legend, legend_x, legend_y);
+  }
+}
+
+function calc_graph(type, windo, seq_len, motifs) {
+  var  min = (motifs.length == 0 ? 0 : motifs[0]['sites'].length);
+  for (var i = 1; i < motifs.length; i++) 
+    if (motifs[i]['sites'].length < min) min = motifs[i]['sites'].length;
+  if (min < windo) {
+    return {'lines': [], 'scale': calc_Y_scale(1.0), 'start': -(seq_len / 2), 
+      'length': seq_len, 'thin_lines': false};
+  }
+  var graph = {};
+  // find sequence mid point
+  var mid = seq_len / 2;
+  var lines;
+  switch (type) {
+    case 0:
+      lines = calc_moving_avg(motifs, seq_len, windo);
+      break;
+    case 1:
+      lines = calc_weighted_moving_avg(motifs, seq_len, windo);
+      break;
+    default:
+      throw "Unknown graph type (" + type + ")";
+  }
+  var max_prob = trim_lines(lines);
+  graph['thin_lines'] = windo < 10;
+  graph['lines'] = lines;
+  graph['scale'] = calc_Y_scale(max_prob);
+  graph['start'] = -mid;
+  graph['length'] = seq_len;
+  return graph;
+}
+
+function calc_weighted_moving_avg(motifs, sequence_length, windo) {
+  var lines = [];
+  // calculate weights
+  var half_window = windo / 2;
+  var weights = [];
+  var total_weight = 0;
+  for (var i = 0; i < windo; i++) {
+    var pos = i + 0.5;
+    var weight = (pos < half_window ? pos / half_window : (windo - pos) / half_window);
+    weights.push(weight);
+    total_weight += weight;
+  }
+  // calculate points
+  for (var i = 0; i < motifs.length; i++) {
+    var motif = motifs[i];
+    var sites = motif['sites'];
+    var x = [];
+    var y = [];
+    var xpos = (motif.len / 2) - (sequence_length / 2) + half_window;
+    var end = sites.length - windo;
+    for (var j = 0; j < end; j++, xpos += 1) {
+      var sum = 0;
+      for (var k = 0; k < windo; k++) {
+        sum += sites[j + k] * weights[k];
+      }
+      var avg = sum / total_weight;
+      var prob = avg / motif['total_sites'];
+      y.push(prob);
+      x.push(xpos);
+    }
+    var name = motif['id'];
+    if (motif['alt']) name = motif['alt'] + " " + motif['id'];
+    lines.push({'x': x, 'y': y, 'id': name, 'pv': 'p=' + pvstr(motif), 'colouri': motif['colouri']});
+  }
+  return lines;
+}
+
+function calc_moving_avg(motifs, sequence_length, windo) {
+  var lines = [];
+  // calculate weights
+  var half_window = windo / 2;
+  // calculate points
+  for (var i = 0; i < motifs.length; i++) {
+    var motif = motifs[i];
+    var sites = motif['sites'];
+    var x = [];
+    var y = [];
+    var xpos = (motif.len / 2) - (sequence_length / 2) + half_window;
+    var end = sites.length - windo;
+    for (var j = 0; j < end; j++, xpos += 1) {
+      var sum = 0;
+      for (var k = 0; k < windo; k++) {
+        sum += sites[j + k];
+      }
+      var avg = sum / windo;
+      var prob = avg / motif['total_sites'];
+      y.push(prob);
+      x.push(xpos);
+    }
+    var name = motif['id'];
+    if (motif['alt']) name = motif['alt'] + " " + motif['id'];
+    lines.push({'x': x, 'y': y, 'id': name, 'pv': 'p=' + pvstr(motif), 'colouri': motif['colouri']});
+  }
+  return lines;
+}
+
+
+function trim_lines(lines) {
+  var max_prob = -INT_MAX;
+  var left = -INT_MAX;
+  var right = INT_MAX;
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    var x = line['x'];
+    if (x.length > 0) {
+      if (x[0] > left) left = x[0];
+      if (x[x.length - 1] < right) right = x[x.length - 1];
+    }
+  }
+  if (left == right) {
+    lines.splice(0, lines.length);
+    return 1.0;
+  }
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    var x = line['x'];
+    var y = line['y'];
+    var left_i = 0;
+    while (left_i < x.length && x[left_i] < left) left_i++;
+    if (left_i == x.length) { 
+      // not enough line to trim, remove line
+      lines.splice(i, 1);
+      i--;
+      continue
+    }
+    if (left_i == 0) {
+      // no trim required
+    } else if (x[left_i] == left) {
+      // remove some elements
+      x.splice(0, left_i);
+      y.splice(0, left_i);
+    } else {
+      // remove some elements and interpolate a new one
+      var gradient = (y[left_i] - y[left_i-1]) / (x[left_i] - x[left_i-1]);
+      var run = left - x[left_i-1];
+      var left_y = y[left_i-1] + gradient * run;
+      x.splice(0, left_i, left);
+      y.splice(0, left_i, left_y);
+    }
+    var right_i = x.length - 1;
+    while (right_i >= 0 && x[right_i] > right) right_i--;
+    if (right_i == 0) {
+      // not enough line to trim, remove line
+      lines.splice(i, 1);
+      i--;
+      continue;
+    }
+    if (right_i == (x.length - 1)) {
+      // no trim required
+    } else if (x[right_i] == right) {
+      // remove some elements
+      x.splice(right_i + 1, x.length - right_i - 1);
+      y.splice(right_i + 1, y.length - right_i - 1);
+    } else {
+      // remove some elements and interpolate a new one
+      var gradient = (y[right_i+1] - y[right_i]) / (x[right_i+1] - x[right_i]);
+      var run = right - x[right_i];
+      var right_y = y[right_i] + gradient * run;
+      x.splice(right_i + 1, x.length - right_i - 1, right);
+      y.splice(right_i + 1, y.length - right_i - 1, right_y);
+    }
+    for (var j = 0; j < y.length; j++) {
+      if (y[j] > max_prob) max_prob = y[j];
+    }
+  }
+  return max_prob;
+}
+
+function calc_Y_scale(max_prob) {
+  if (max_prob == 0) return {'max': 0.01, 'inc': 0.002, 'digits':3};
+  // find the minimum number of decimals needed to display the largest
+  // digit of the maximum probability
+  var decimals = Math.ceil(-(Math.log(max_prob) / Math.log(10)));
+  // calculate an increment which is (at minimum) 10 times smaller the the max
+  var inc = Math.pow(10, -(decimals+1));
+  // round-up the maximum probabilty to its largest digit
+  var rounder = Math.pow(10, decimals);
+  var max = Math.ceil(max_prob * rounder) / rounder;
+  // adjust the increment so it's between 5 and 12 times the maximum
+  // probability
+  if (inc * 5 < max && inc * 12 > max) {
+    inc *= 1;
+  } else if (inc * 10 < max && inc * 24 > max) {
+    inc *= 2;
+  } else if (inc * 25 < max && inc * 60 > max) {
+    inc *= 5;
+  } else if (inc * 50 < max && inc * 120 > max) {
+    inc *= 10;
+  }
+  while (max - inc >= max_prob) max -= inc;
+  return {'max': max, 'inc': inc, 'digits': decimals+1};
+  
+}
+
+function draw_graph(ctx, w, h, graph, legend, legend_x, legend_y) {
+  var gap = 10;
+  var l_margin = gap + 30 + 10 * (2 + graph['scale']['digits']);
+  var t_margin = 20;
+  var b_margin = 60;
+  var r_margin = 10;
+  legend_metrics = measure_legend(ctx, graph);
+  // setting global
+  legend_width = legend_metrics['width'];
+  legend_height = legend_metrics['height'];
+  // constrain legend to within graph area
+  legend_x = Math.round(legend_x);
+  legend_y = Math.round(legend_y);
+  if (legend_x < (l_margin + gap)) {
+    legend_x = l_margin + gap;
+  } else if ((legend_x + legend_metrics['width']) > (w - r_margin - gap)) {
+    legend_x = w - r_margin - legend_metrics['width'] - gap;
+  }
+  if (legend_y < (t_margin + gap)) {
+    legend_y = t_margin + gap;
+  } else if ((legend_y + legend_metrics['height']) > (h - b_margin - gap)) {
+    legend_y = h - b_margin - legend_metrics['height'] - gap;
+  }
+
+  // draw stuff
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(l_margin - 0.5, t_margin +0.5);
+  ctx.lineTo(l_margin - 0.5, h - (b_margin - 0.5));
+  ctx.lineTo(w - r_margin - 0.5, h - (b_margin - 0.5));
+  ctx.lineTo(w - r_margin - 0.5, t_margin +0.5);
+  ctx.lineTo(l_margin - 0.5, t_margin +0.5);
+  ctx.stroke();
+  ctx.save();
+  ctx.translate(l_margin, t_margin);
+  draw_y_axis(ctx, 0, h - (t_margin + b_margin), graph);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(gap, t_margin);
+  draw_y_axis_label(ctx, l_margin, h - (t_margin + b_margin));
+  ctx.restore();
+  ctx.save();
+  ctx.translate(l_margin, h - b_margin);
+  draw_x_axis(ctx, w - (l_margin + r_margin), b_margin, graph);
+  ctx.restore();
+  ctx.translate(l_margin, t_margin);
+  draw_top_axis(ctx, w - (l_margin + r_margin), 0, graph);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(l_margin, h - b_margin);
+  draw_x_axis_label(ctx, w - (l_margin + r_margin), b_margin - gap);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(l_margin, t_margin);
+  draw_lines(ctx, w - (l_margin + r_margin), h - (t_margin + b_margin), graph);
+  ctx.restore();
+  if (legend != 0) { 
+    ctx.save();
+    ctx.translate(legend_x, legend_y);
+    draw_legend(ctx, graph, legend_metrics);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function draw_x_axis(ctx, w, h, graph) {
+  ctx.save();
+  ctx.translate(w / 2, 0);
+  var tick_max = graph['length'] / 2;
+  var scale_x = w / graph['length'];
+  ctx.beginPath();
+  ctx.moveTo(0.5, -5);
+  ctx.lineTo(0.5, 3);
+  ctx.stroke();
+  ctx.font = "14pt Arial";
+  ctx.textBaseline = "top";
+  ctx.textAlign = "center";
+  ctx.fillText("0", 0, 5);
+  for (var i = 50; i < tick_max; i += 50) {
+    var x = Math.round(i * scale_x) + 0.5;
+    ctx.beginPath();
+    ctx.moveTo(x, -5);
+    ctx.lineTo(x, 3);
+    ctx.stroke();
+    ctx.fillText(""+i, x, 5);
+    ctx.beginPath();
+    ctx.moveTo(-x, -5);
+    ctx.lineTo(-x, 3);
+    ctx.stroke();
+    ctx.fillText(""+(-i), -x, 5);
+  }
+  ctx.restore();
+}
+
+function draw_top_axis(ctx, w, h, graph) {
+  ctx.save();
+  ctx.translate(w / 2, 0);
+  var tick_max = graph['length'] / 2;
+  var scale_x = w / graph['length'];
+  ctx.beginPath();
+  ctx.moveTo(0.5, 0);
+  ctx.lineTo(0.5, 8);
+  ctx.stroke();
+  for (var i = 50; i < tick_max; i += 50) {
+    var x = Math.round(i * scale_x) + 0.5;
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 8);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-x, 0);
+    ctx.lineTo(-x, 8);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function draw_x_axis_label(ctx, w, h) {
+  ctx.save();
+  ctx.font = "14pt Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "bottom";
+  ctx.fillText("Position of Best Site in Sequence", w/2, h);
+  ctx.restore();
+}
+
+function draw_y_axis(ctx, w, h, graph) {
+  var scale = graph['scale'];
+  ctx.save();
+  ctx.font = "14pt Arial";
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "right";
+
+  var y_scale = h / scale['max'];
+  for (var p = 0; p < scale['max']; p += scale['inc']) {
+    var y = Math.round(h - p * y_scale) + 0.5;
+    draw_y_tic(ctx, scale['digits'], y, p);
+  }
+  draw_y_tic(ctx, scale['digits'], 0.5, scale['max']);
+
+  ctx.restore();
+}
+
+function draw_y_tic(ctx, digits, y, p) {
+  ctx.beginPath();
+  ctx.moveTo(5, y);
+  ctx.lineTo(-3, y);
+  ctx.stroke();
+  ctx.fillText(p.toFixed(digits), -5, y);
+}
+
+function draw_y_axis_label(ctx, w, h) {
+  ctx.save();
+  ctx.translate(0, h/2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.font = "14pt Arial";
+  ctx.textBaseline = "top";
+  ctx.textAlign = "center";
+  ctx.fillText("Probability", 0, 0);
+  ctx.restore();
+}
+
+function draw_lines(ctx, w, h, graph, thin_lines) {
+  ctx.save();
+  ctx.translate(w/2, 0);
+  ctx.strokeStyle = '#DDD';
+  ctx.beginPath();
+  ctx.moveTo(0.5, 8);
+  ctx.lineTo(0.5, h-8);
+  ctx.stroke();
+  ctx.restore();
+  if (graph == null) return;
+  ctx.save();
+  ctx.lineJoin = "bevel";
+  ctx.miterLimit = 0;
+  ctx.lineWidth = (graph['thin_lines'] ? 1 : 3);
+  var lines = graph['lines'];
+  var scale_y = h / graph['scale']['max'];
+  var scale_x = w / graph['length'];
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    var x_points = line['x'];
+    var y_points = line['y'];
+    ctx.strokeStyle = palate[line['colouri']];
+    ctx.beginPath();
+    for (var j = 0; j < x_points.length; j++) {
+      if (isNaN(x_points[j])) throw "X NaN!";
+      if (isNaN(y_points[j])) throw "Y NaN!";
+      var x = (x_points[j] - graph['start']) * scale_x;
+      var y = h - y_points[j] * scale_y;
+      if (j == 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function measure_legend(ctx, graph) {
+  var lw, lh, sq_w, id_w, pv_w, lines;
+  // get the lines
+  lines = graph['lines'];
+  // legend height is a function of the line count
+  lh = lines.length * MPG.legend_line + 2 * MPG.legend_pad;
+  // calculate the column widths
+  sq_w = MPG.legend_line - 2;
+  id_w = 0;
+  pv_w = 0;
+  ctx.save();
+  ctx.font = "" + MPG.legend_line + "px " + MPG.legend_font; 
+  for (var i = 0; i < lines.length; i++) {
+    var line, len;
+    line = lines[i];
+    len = ctx.measureText(line['id']).width;
+    if (id_w < len) id_w = len;
+    len = ctx.measureText(line['pv']).width;
+    if (pv_w < len) pv_w = len;
+  }
+  ctx.restore();
+  // legend width is a function of the column widths
+  lw = id_w + pv_w + sq_w + 4 * MPG.legend_pad;
+
+  return {'width': lw, 'height': lh, 'id_width': id_w, 'pv_width': pv_w, 'sq_width': sq_w};
+}
+
+function draw_legend(ctx, graph, metrics) {
+  var ln_h, pad, w, h, id_w, pv_w, sq_w, id_x, pv_x, sq_x;
+  var lines = graph['lines'];
+  if (lines.length == 0) return;
+  ln_h = MPG.legend_line;
+  pad = MPG.legend_pad;
+  w = metrics['width'];
+  h = metrics['height'];
+  id_w = metrics['id_width'];
+  pv_w = metrics['pv_width'];
+  sq_w = metrics['sq_width'];
+  id_x = 0;
+  pv_x = id_x + id_w + pad;
+  sq_x = pv_x + pv_w + pad;
+
+  ctx.save();
+  ctx.font = "" + ln_h + "px " + MPG.legend_font; 
+  ctx.textAlign = "left";
+  ctx.textBaseline = "bottom";
+  // draw it
+  ctx.save();
+  ctx.fillStyle = 'white';
+  ctx.fillRect(0.5, 0.5, w-1, h-1);
+  ctx.strokeStyle = 'black';
+  ctx.strokeRect(0.5, 0.5, w-1, h-1);
+  ctx.restore();
+  ctx.translate(pad, pad);
+  ctx.fillStyle = "black";
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    ctx.save();
+    ctx.fillStyle = palate[line['colouri']];
+    ctx.fillRect(sq_x, 1, sq_w, sq_w);
+    ctx.restore();
+    ctx.translate(0, ln_h);
+    ctx.fillText(line['id'], id_x, 0);
+    ctx.fillText(line['pv'], pv_x, 0);
+  }
+  ctx.restore();
+}
+

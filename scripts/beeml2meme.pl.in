@@ -67,15 +67,16 @@ while ($line = <$matrix_fp>) {
   my $id;
   my $alt;
   my $uniprobe;
-  if ($line =~ m/^# (\S+)\b(\S+){0,1}/) {
-    $id = $1;
-    $alt = $2;
-    if (! defined $alt) { 
-      $alt = '';
+  if ($line =~ m/^# (\S+)\s+(\S+){0,1}/) {
+    $id = $2;
+    $alt = $1;
+    if (! defined $id) { 
+      $id = $alt;
+      $alt = $id;
       $uniprobe = '';
     } else {
-      $uniprobe = $alt;
-      $uniprobe =~ s/^UP0+//;
+      $uniprobe = $id;
+      $uniprobe =~ s/^UP//;
     }
   } else {
     die ("No matrix id found at line $line_number in file $matrix_file.\n");

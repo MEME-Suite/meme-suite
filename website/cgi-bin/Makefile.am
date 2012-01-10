@@ -30,6 +30,7 @@ SUFFIXES= .pl .cgi
 	$(SED) $(SEDSPEC) $< > $@
 
 MEME_FILES = \
+  centrimo.pl \
   dreme.pl \
   fimo.pl \
   gomo.pl \
@@ -50,6 +51,8 @@ MEME_FILES = \
   tomtom_request.pl
 
 WEBSITE_TEMPLATES = \
+  centrimo.tmpl \
+  centrimo_verify.tmpl \
   dreme.tmpl \
   dreme_verify.tmpl \
   db_list_view.tmpl \
@@ -74,6 +77,7 @@ DUALUSE_TEMPLATES = \
 WEBSERVICE_TEMPLATES = 
 
 WEBSITE_CGI = \
+  centrimo.cgi \
   dreme.cgi \
   fimo.cgi \
   gomo.cgi \

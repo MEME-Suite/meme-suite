@@ -329,25 +329,25 @@ $test_results += &test_program($update, $continue, "qvalue",
 
 # Test fasta-center 
 $test_results += &test_program($update, $continue, "fasta-center", 
-  "-len 100 < ../doc/examples/sample-dna-Klf1-200.fa",
-    "../doc/examples/sample-dna-Klf1-200-100.fa",
+  "-len 100 < Klf1-200.s",
+    "Klf1-200-100.s",
     "../scripts");
 
 # Test dinuc shuffle
 $test_results += &test_program($update, $continue, "fasta-dinucleotide-shuffle", 
-  "-f ../doc/examples/sample-dna-Klf1-200-100.fa -t -dinuc",
-    "../doc/examples/sample-dna-Klf1-200-100-shuffled.fa",
+  "-f Klf1-200-100.s -t -dinuc",
+    "Klf1-200-100-shuffled.s",
     "../scripts");
 
 # combine dinuc output with sequences to make a background for AME:
 # we should really slurp and dump to be non-UNIX-dependent
-`cat ../doc/examples/sample-dna-Klf1-200-100.fa ../doc/examples/sample-dna-Klf1-200-100-shuffled.fa > /var/tmp/sample-dna-Klf1-$$`;
+`cat Klf1-200-100.s Klf1-200-100-shuffled.s > /var/tmp/sample-dna-Klf1-$$`;
 
 # Test AME
 $test_results += &test_program($update, $continue, "ame", 
   "--silent --verbose 1 --fix-partition 169 --bgformat 0 /var/tmp/sample-dna-Klf1-$$ ".
-    "../doc/examples/Jaspar-subset.meme",
-    "../doc/examples/sample-dna-Klf1-200-100-ame.txt",
+    "Jaspar-subset.meme",
+    "ame/ame.txt",
     "../src",    # default binary directory
     undef,    # no named output file
     "/var/tmp/ame.$$.tmp"); # output to a directory
@@ -782,7 +782,7 @@ sub test_dreme {
     ];
   $test_results += &test_xml($update, $continue, 
     'dreme', ['-oc', 'results/dreme', '-v', 1, '-noxslt', 
-    '-p', '../doc/examples/sample-dna-Klf1-200-100.fa'],
+    '-p', 'Klf1-200-100.s'],
     'dreme/basic.xml', 'results/dreme/dreme.xml',
     $dreme_xml_ignore, 'results/dreme', '../scripts');
 
@@ -819,7 +819,7 @@ sub test_centrimo {
   my $test_results = 0;
   $test_results += &test_program($update, $continue, "centrimo", 
       "--noinvoke --verbosity 1"
-      . " ../doc/examples/sample-dna-Klf1-200-100-dreme.txt"
+      . " centrimo/dreme-Klf1.txt"
       . " ../doc/examples/sample-dna-Klf1.fa",
       "centrimo/site_counts.txt", $src_dir, "site_counts.txt", 
       "results/centrimo");

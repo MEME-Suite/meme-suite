@@ -5,11 +5,20 @@
       div.st_same {position:absolute; width:130px; height:15px; top:57.5px; left:-60px;}
       div.st_oppo {position:absolute; width:130px; height:15px; top:187.5px; left:-60px;}
       /* the 4 quadrants of significant spacings */
+/*
       div.sp_box {position:relative; width: 260px; height: 260px;}
       div.sp_same_up {position:absolute; top:0px; height: 129px; left:0px; width:129px; border: 1px solid black;}
       div.sp_same_down {position:absolute; top:0px; height: 129px; left:130px; width:129px; border-top: 1px solid black; border-right: 1px solid black;}
       div.sp_oppo_up {position:absolute; top:130px; height:129px; left:0px; width:129px; border-left: 1px solid black; border-bottom: 1px solid black;}
       div.sp_oppo_down {position:absolute; top:130px; height: 128px; left:130px; width:128px; border: 1px solid black;}
+      /* sp_scroll and sp_fixed are for styling the spacing table.
+       * they make use of css 3 to style alternating rows with different colours.
+*/
+      div.sp_box {position:relative; width: 280px; height: 280px;}
+      div.sp_same_up {position:absolute; top:0px; height: 139px; left:0px; width:139px; border: 1px solid black;}
+      div.sp_same_down {position:absolute; top:0px; height: 139px; left:140px; width:139px; border-top: 1px solid black; border-right: 1px solid black;}
+      div.sp_oppo_up {position:absolute; top:140px; height:139px; left:0px; width:139px; border-left: 1px solid black; border-bottom: 1px solid black;}
+      div.sp_oppo_down {position:absolute; top:140px; height: 138px; left:140px; width:138px; border: 1px solid black;}
       /* sp_scroll and sp_fixed are for styling the spacing table.
        * they make use of css 3 to style alternating rows with different colours.
        * sp_scroll is used on tables with more than 5 elements to create vertical scrollbars 

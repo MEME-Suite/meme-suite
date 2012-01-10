@@ -52,6 +52,14 @@ void read_many_fastas
    SEQ_T***   sequences);
 
 /****************************************************************************
+ *  Create a zero order background from the passed sequences
+ ****************************************************************************/
+ARRAY_T* calc_bg_from_fastas
+  (ALPH_T alph, 
+   int num_seqs, 
+   SEQ_T** sequences);
+
+/****************************************************************************
  * Print a single sequence in FASTA format.
  ****************************************************************************/
 void print_fasta

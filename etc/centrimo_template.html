@@ -1,0 +1,362 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Centrimo</title>
+    <script src="centrimo_data.js"></script>
+    <script src="motif_logo.js"></script>
+    <script src="centrimo_template.js"></script>
+    <link rel="stylesheet" type="text/css" href="centrimo_template.css">
+    <link rel="stylesheet" type="text/css" href="meme.css">
+  </head>
+  <body onload="page_loaded()" onpageshow="page_shown(event)">
+    <!-- Popups -->
+    <div id="logo_popup" class="pop_logo">
+      <canvas id="logo_popup_canvas" width="200" height="50"></canvas>
+      <canvas id="logo_popup_canvas_rc" width="200" height="50"></canvas>
+    </div>
+    <!-- Help popups -->
+    <div class="pop_content" id="pop_plotting">
+      <p>This show a listing of all motifs currently plotted on the graph.</p>
+      <p>The colour used to plot a motif can be changed by clicking on the
+      colour swatch next to the motif you want to change followed by clicking
+      on the colour swatch you wish to swap it with.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_unused_colours">
+      <p>These are extra colours you may use for plotting motifs.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_graph">
+      <p>These options change the display of the graph.</p>
+      <dl>
+        <dt>Plotting</dt>
+        <dd>Allows selection of the smoothing function applied to the graph. 
+        The weighted moving average option uses weights shaped as an isosceles 
+        triangle where then central point (or points in an even sized window) 
+        gets the maximum weight. The moving average simply weights all points
+        in the window equally.</dd>
+        <dt>Window</dt>
+        <dd>The window size used to smooth the graph. The larger the window size
+        the smoother the graph at the cost of hiding detail. Below a window size
+        of 10 thin lines are used on the graph.</dd>
+        <dt>Legend</dt>
+        <dd>Choose to display a on-graph legend. The legend can be moved by
+        clicking on the graph.</dd>
+      </dl>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_db">
+      <p>The name of the database which contains the motif.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_id">
+      <p>A name for the motif which is unique in the motif database.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_name">
+      <p>This is the alternate name of the motif.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_pvalue">
+      <p>The p-value is calculated by using the one-tailed binomial test on each
+      possible centered bin width. The smallest p-value then has a multiple
+      hypothesis testing correction applied to account for each bin width 
+      tested.</p> 
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_evalue">
+      <p>Expected value after correcting the p-value for multiple hypothesis 
+      testing by multiplying by the number of motifs tested.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_binw">
+      <p>The size of the central region with the best p-value.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_prob">
+      <p>The maximum probability a single position attained. 
+      If the window size on the graph is set to 1 then this is the height of the
+      highest peak.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_bin_sites">
+      <p>The number of sequences where the best match to the motif falls in the central bin.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_total_sites">
+      <p>The number of sequences with a match to the motif.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <!-- Page starts here -->
+    <div id="top" class="pad1">
+      <h1><img src="http://vm2.ucsd.edu:8080/meme/doc/images/centrimo_logo.png" alt="CentriMo" /></h1>
+      <p>
+        For further information on how to interpret these results or to get a 
+        copy of the MEME software please access 
+        <a href="http://meme.nbcr.net/">http://meme.nbcr.net</a>. 
+      </p>
+      <p>If you use CentriMo in your research, please cite the following paper:<br />
+        <span class="citation">
+          Timothy L. Bailey and Philip Machanick, 
+          &quot;Inferring direct DNA binding from ChIP-seq&quot;, submitted.
+        </span>
+      </p>
+    </div>
+    <!-- navigation -->
+    <div class="pad2">
+      <a class="jump" href="#graph_sec">Motif Probability Graph</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="#data_sec">Centrally Enriched Motifs</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="#inputs">Input Files</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="#info_sec">Program information</a>
+    </div>
+    <!-- alert the user when their browser is not up to the task -->
+    <noscript><h1 style="color:red">Javascript is required to view these results!</h1></noscript>
+    <script>
+      if (!window.HTMLCanvasElement)
+        document.write("<h1 style=\"color:red\">Your browser does not support canvas!</h1>\n");
+    </script>
+    <h2 class="mainh pad2">Results</h2>
+    <div class="box">
+      <!-- write out the job description -->
+      <script>
+        if (data['job_description']) {
+          document.write('<h4 id="description">Job Description</h4>\n');
+          var paragraphs = data['job_description'].split("\n\n");
+          for (var i = 0; i < paragraphs.length; i++) {
+            document.write('<p>\n');
+            document.write(paragraphs[i].split("\n").join('<br>'));
+            document.write('</p>\n');
+          }
+        }
+      </script>
+      <div>
+        <div style="float:left; width:70%">
+          <h4 id="graph_sec">Motif Probability Graph (score &ge; 
+            <script>document.write(data['options']['score']);</script> bits)</h4>
+          <canvas id="graph" width="700" height="400" onclick="move_legend(event)"></canvas>
+        </div>
+        <div class="graph_options_section">
+          <h4 id="graph_sec">Options</h4>
+          <h5>Plotting&nbsp;<div class="help" onclick="help_popup(this, 'pop_plotting')"/></h5>
+          <div style="max-height:200px; min-height:100px; overflow-y: auto;">
+            <table class="graph_list" id="graph_list"><tbody></tbody></table>
+          </div>
+          <div id="unused_colours_section">
+            <h5>Unused Colours&nbsp;<div class="help" onclick="help_popup(this, 'pop_unused_colours')"/></h5>
+            <span id="unused_colours"></span>
+          </div>
+          <h5>Graph&nbsp;<div class="help" onclick="help_popup(this, 'pop_graph')"/></h5>
+          <div>
+            <label for="plot_type">Plotting:</label>
+            <select id="plot_type" onchange="try_graph()">
+              <option value="0">Moving Average</option>
+              <option value="1" selected>Weighted Moving Average</option>
+            </select>
+          </div>
+          <div>
+            <label for="windo">Window:</label>
+            <input type="number" style="min-width:40px;" id="windo" onchange="try_graph()" value="20" size="2" min="1">
+          </div>
+          <div>
+            <label for="legend">Legend:</label>
+            <select id="legend" onchange="try_graph()">
+              <option value="0" selected>Disabled</option>
+              <option value="1">Click Graph to Move</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="float:left; width:70%">
+          <h4 id="data_sec">Centrally Enriched Motifs</h4>
+          <table class="motifs hide_db hide_maxprob hide_tsites" id="motifs">
+            <thead>
+            <tr>
+              <th class="deselect" onclick="clear_selection()" 
+                title="clear selection">&#x2612;</th>
+              <th class="col_db">Database&nbsp;<div class="help" onclick="help_popup(this, 'pop_db')"/></th>
+              <th>ID&nbsp;<div class="help" onclick="help_popup(this, 'pop_id')"/></th>
+              <th class="col_name">Name&nbsp;<div class="help" onclick="help_popup(this, 'pop_name')"/></th>
+              <th>E-value&nbsp;<div class="help" onclick="help_popup(this, 'pop_evalue')"/></th>
+              <th class="col_pvalue">p-value&nbsp;<div class="help" onclick="help_popup(this, 'pop_pvalue')"/></th>
+              <th>Bin Width&nbsp;<div class="help" onclick="help_popup(this, 'pop_binw')"/></th>
+              <th class="col_maxprob">Max Probability&nbsp;<div class="help" onclick="help_popup(this, 'pop_prob')"/></th>
+              <th class="col_bsites">Bin Sites&nbsp;<div class="help" onclick="help_popup(this, 'pop_bin_sites')"/></th>
+              <th class="col_tsites">Total Sites&nbsp;<div class="help" onclick="help_popup(this, 'pop_total_sites')"/></th>
+            </tr>
+            </thead>
+            <tbody>
+            </tbody>
+          </table>
+        </div>
+        <div style="float:right; width:30%">
+          <h4>Sort &amp; Filter</h4>
+          <div style="margin-top:10px;">
+            <label for="sort">Sorting on</label>
+            <select id="sort">
+              <option value="0">ID</option>
+              <option value="1">Name</option>
+              <option value="2" selected>E-value (also p-value)</option>
+              <option value="3">Bin Width</option>
+              <option value="4">Max Probability</option>
+              <option value="5">Bin Sites</option>
+              <option value="6">Total Sites</option>
+            </select>
+          </div>
+          <div >
+            <input type="checkbox" id="filter_on_top" value="1" 
+            onclick="toggle_filter(this, 'filter_top')">
+            <label for="filter_top">Top</label>
+            <input type="number" id="filter_top" value="10" size="4" min="1" disabled>
+          </div>
+          <div >
+            <input type="checkbox" id="filter_on_db" value="1" 
+            onclick="toggle_filter(this, 'filter_db')">
+            <label for="filter_db">Database is</label>
+            <select id="filter_db" disabled>
+              <script>
+                for (var i = 0; i < data['motif_dbs'].length; i++) {
+                  var db = data['motif_dbs'][i];
+                  document.write("<option value=\"" + i + "\">" + 
+                      db['name'] + "</option>\n");
+                }
+              </script> 
+            </select>
+          </div>
+          <div >
+            <input type="checkbox" id="filter_on_id" value="1" 
+            onclick="toggle_filter(this, 'filter_id')">
+            <label for="filter_id">ID matches</label>
+            <input type="text" id="filter_id" value=".*" size="12" disabled>
+          </div>
+          <div >
+            <input type="checkbox" id="filter_on_alt" value="1" 
+            onclick="toggle_filter(this, 'filter_alt')">
+            <label for="filter_alt">Name matches</label>
+            <input type="text" id="filter_alt" value=".*" size="12" disabled>
+          </div>
+          <div >
+            <input type="checkbox" id="filter_on_evalue" value="1" 
+            onclick="toggle_filter(this, 'filter_evalue')">
+            <label for="filter_evalue">Evalue &le;</label>
+            <input type="number" id="filter_evalue" value="1" size="7" min="0" disabled>
+          </div>
+          <div >
+            <input type="checkbox" id="filter_on_binwidth" value="1" 
+            onclick="toggle_filter(this, 'filter_binwidth')">
+            <label for="filter_binwidth">Bin Width &le;</label>
+            <input type="number" id="filter_binwidth" value="200" size="7" min="1" disabled>
+          </div>
+          <div>
+            <input type="button" value="Update" onclick="try_tabulate()">
+          </div>
+          <h4>Optional Columns</h4>
+          <div >
+            <input type="checkbox" id="show_db" value="1" 
+            onclick="toggle_column('hide_db')">
+            <label for="show_db">Show Database</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_name" value="1" 
+            onclick="toggle_column('hide_name')" checked>
+            <label for="show_name">Show Name</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_pvalue" value="1" 
+            onclick="toggle_column('hide_pvalue')" checked>
+            <label for="show_pvalue">Show p-value</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_maxprob" value="1" 
+            onclick="toggle_column('hide_maxprob')">
+            <label for="show_maxprob">Show Max Probability</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_bsites" value="1" 
+            onclick="toggle_column('hide_bsites')" checked>
+            <label for="show_bsites">Show Bin Sites</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_tsites" value="1" 
+            onclick="toggle_column('hide_tsites')">
+            <label for="show_tsites">Show Total Sites</label>
+          </div>
+
+        </div>
+        <div style="clear:both"></div>
+      </div>
+    </div>
+    <h2 id="inputs" class="mainh pad2">Input Files</h2>
+    <div class="box">
+      <h4>Sequences</h4>
+      <table class="inputs">
+        <tr><th>Database</th><th>Source</th><th>Sequence Count</th></tr>
+        <tr>
+          <script>
+          {
+            var db = data['sequence_db'];
+            document.write("<td>"  + db['name'] + "</td>");
+            document.write("<td>" + db['source'] + "</td>");
+            document.write("<td>" + db['count'] + "</td>");
+          }
+          </script>
+        </tr>
+      </table>
+      <h4>Motifs</h4>
+      <table class="inputs">
+        <tr><th>Database</th><th>Source</th><th>Motif Count</th></tr>
+        <script>
+        {
+          var motif_dbs = data['motif_dbs'];
+          for (var i = 0; i < motif_dbs.length; i++) {
+            var db = motif_dbs[i];
+            document.write("<tr>");
+            document.write("<td>"  + db['name'] + "</td>");
+            document.write("<td>" + db['source'] + "</td>");
+            document.write("<td>" + db['count'] + "</td>");
+            document.write("</tr>");
+          }
+        }
+        </script>
+      </table>
+    </div>
+    <div id="info_sec" class="bar">
+      <div class="subsection">
+        <a name="version"/>
+        <h5>CentriMo version</h5>
+        <script>document.write(data["version"]);</script> 
+        (Release date: <script>document.write(data["release"]);</script>)
+      </div>
+      <div class="subsection">
+        <a name="reference"/>
+        <h5>Reference</h5>
+        <span class="citation">
+          Timothy L. Bailey and Philip Machanick, 
+          &quot;Inferring direct DNA binding from ChIP-seq&quot;, submitted.
+        </span>
+        <div class="subsection">
+          <a name="command" />
+          <h5>Command line summary</h5>
+          <textarea id="cmd" rows="1" style="width:100%;" readonly="readonly">
+          </textarea>
+          <script>$("cmd").value = data["cmd"].join(" ");</script>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -51,7 +51,7 @@
       .ac {text-align: center;}
       .downloadTd {padding-left:20px;}
       div.logo_container {position:relative; width:99%; height:285px; padding:0px; margin:0px;}
-      img.logo {position:absolute; z-index:2; max-width:100%;}
+      img.logo {position:absolute; z-index:2; max-width:100%; max-height:285px;}
       tr.tspace th, tr.tspace td {padding-top: 20px;}
       /* motif list link, first style */
       a.ml1 {

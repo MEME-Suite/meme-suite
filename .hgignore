@@ -72,6 +72,8 @@ syntax: regexp
 ^etc/[a-z0-9\-]*_config\.xml$
 # generated doc files
 ^etc/meme\.doc$
+# testing data files
+^etc/.*_data.js$
 
 # dir scripts
 ^scripts/.*_webservice$
