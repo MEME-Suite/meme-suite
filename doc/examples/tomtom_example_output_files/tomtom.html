@@ -4,6 +4,8 @@
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <title>TOMTOM</title>
 <style type="text/css">
+    
+    /* START INCLUDED FILE "meme.css" */
         /* The following is the content of meme.css */
         body { background-color:white; font-size: 12px; font-family: Verdana, Arial, Helvetica, sans-serif;}
 
@@ -13,12 +15,33 @@
           padding: 0px;
           width: 12px;
           height: 13px;
+          cursor: pointer;
           background-image: url("help.gif");
           background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAANAQMAAACn5x0BAAAAAXNSR0IArs4c6QAAAAZQTFRFAAAAnp6eqp814gAAAAF0Uk5TAEDm2GYAAAABYktHRACIBR1IAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH2gMJBQgGYqhNZQAAACZJREFUCNdj+P+BoUGAoV+AYeYEEGoWYGgTYGgRAAm2gRGQ8f8DAOnhC2lYnqs6AAAAAElFTkSuQmCC");
+        }
+
+        div.help2 {
+          color: #999;
+          display: inline-block;
+          width: 12px;
+          height: 12px;
+          border: 1px solid #999;
+          font-size: 13px;
+          line-height:12px;
+          font-family: Helvetica, sans-serif;
+          font-weight: bold;
+          font-style: normal;
+          cursor: pointer;
+        }
+        div.help2:hover {
+          color: #000;
+          border-color: #000;
         }
         
         p.spaced { line-height: 1.8em;}
         
+        span.citation { font-family: "Book Antiqua", "Palatino Linotype", serif; color: #004a4d;}
+
         p.pad { padding-left: 30px; padding-top: 5px; padding-bottom: 10px;}
 
         td.jump { font-size: 13px; color: #ffffff; background-color: #00666a;
@@ -94,9 +117,14 @@
         a.tab {
           background-color: #ddddff;
           border: 1px solid #000000;
-          border-top-width: 0px;
           padding: 2px 1em 2px 1em;
           text-decoration: none;
+        }
+        div.tabArea.base a.tab {
+          border-top-width: 0px;
+        }
+        div.tabArea.top a.tab {
+          border-bottom-width: 0px;
         }
 
         a.tab, a.tab:visited {
@@ -122,18 +150,48 @@
           font-weight:normal; 
           padding:0px 10px;
         }
-
+        .dnaseq {
+          font-weight: bold; 
+          font-size: large; 
+          font-family: 'Courier New', Courier, monospace;
+        }
+        .dna_A {
+          color: rgb(204,0,0);
+        }
+        .dna_C {
+          color: rgb(0,0,204);
+        }
+        .dna_G {
+          color: rgb(255,179,0);
+        }
+        .dna_T {
+          color: rgb(0,128,0);
+        }
+    /* END INCLUDED FILE "meme.css" */
+    
   
       span.A {font-size:20px; color:red}
       span.C {font-size:20px; color:blue}
       span.G {font-size:20px; color:orange}
       span.T {font-size:20px; color:green}
-      .pt {padding: 0 10px}
+      table.targets td {padding: 0 10px;}
+      table.preview td {padding: 0 10px;}
+      table.preview tbody td {padding-bottom: 10px;}
       .ac {text-align: center;}
       .downloadTd {padding-left:20px;}
       div.logo_container {position:relative; width:99%; height:285px; padding:0px; margin:0px;}
-      img.logo {position:absolute; z-index:2; max-width:100%;}
+      img.logo {position:absolute; z-index:2; max-width:100%; max-height:285px;}
       tr.tspace th, tr.tspace td {padding-top: 20px;}
+      /* motif list link, first style */
+      a.ml1 {
+       background-color: #FFF; 
+      }
+      a.ml2 {
+        background-color: #FFF;
+      }
+      td.ml {
+        line-height: 1.8em;
+      }
     </style>
 <script type="text/javascript">
       var show_opts_link;
@@ -142,6 +200,8 @@
       var my_alphabet;
       var query_pspm;
       
+    
+    /* START INCLUDED FILE "motif_logo.js" */
     //======================================================================
     // start Alphabet object
     //======================================================================
@@ -184,6 +244,12 @@
             if (pos >= this.letter_count) throw "NOT_IN_ALPHABET";
             this.freqs[pos] = (+freq);
           }
+        }
+      } else {
+        //assume uniform background
+        var freq = 1.0 / this.letter_count;
+        for (var pos = 0; pos < this.letter_count; pos++) {
+          this.freqs[pos] = freq;
         }
       }
     }
@@ -354,14 +420,20 @@
     //======================================================================
     // start Pspm object
     //======================================================================
-    function Pspm(pssm, name) {
+    function Pspm(pspm, name, ltrim, rtrim, nsites, evalue) {
+      if (ltrim === undefined) ltrim = 0;
+      if (rtrim === undefined) rtrim = 0;
+      if (nsites === undefined) nsites = 0;
+      if (evalue === undefined) evalue = 0;
       //variable prototype
       this.alph_length = 0;
       this.motif_length = 0;
-      this.pspm = new Array();
+      this.pspm = null;
       this.name = (typeof name == "string" ? name : "");
-      this.nsites = 0;
-      this.evalue = 0;
+      this.nsites = nsites;
+      this.evalue = evalue;
+      this.ltrim = ltrim;
+      this.rtrim = rtrim;
       //function prototype
       this.copy = Pspm_copy;
       this.reverse_complement = Pspm_reverse_complement;
@@ -369,60 +441,88 @@
       this.get_stack_ic = Pspm_get_stack_ic;
       this.get_motif_length = Pspm_get_motif_length;
       this.get_alph_length = Pspm_get_alph_length;
+      this.get_left_trim = Pspm_get_left_trim;
+      this.get_right_trim = Pspm_get_right_trim;
+      this.as_pspm = Pspm_as_pspm;
+      this.as_pssm = Pspm_as_pssm;
       this.toString = Pspm_to_string;
       //construct
-      var pspm_header = /letter-probability matrix:\s+alength=\s+(\d+)\s+w=\s+(\d+)(\s+nsites=\s+(\S+))?(\s+E=\s+(\S+))?\s*/;
-      var is_prob = /^((1(\.0+)?)|(0(\.\d+)?))$/;
-      var is_empty = /^\s*$/;
-      var lines = pssm.split(/\s*\n\s*/);
-      var read_pssm = false;
-      var line_num = 0;
-      var col_num = 0;
-      for (line_index in lines) {
-        //exclude inherited properties and undefined properties
-        if (!lines.hasOwnProperty(line_index) || lines[line_index] === undefined) continue;
-
-        var line = lines[line_index];
-        if (is_empty.test(line)) {
-          continue;
-        }
-        if (!read_pssm) {
-          var header_match = pspm_header.exec(line);
-          if (header_match != null) {
-            read_pssm = true;
-            this.alph_length = (+header_match[1]);
-            this.motif_length = (+header_match[2]);
-            if (header_match[4]) this.nsites = parseFloat(header_match[4]);//not always an integer
-            if (header_match[6]) this.evalue = parseFloat(header_match[6]);
-            this.pspm = new Array(this.motif_length);
-          }
-          continue;
-        }
-        if (line_num >= this.motif_length) {
-          throw "TOO_MANY_ROWS";
-        }
-        this.pspm[line_num] = new Array(this.alph_length);
-        col_num = 0;
-        var parts = line.split(/\s+/);
-        for (part_index in parts) {
+      if (typeof pspm == "string") {
+        var pspm_header = /letter-probability matrix:\s+alength=\s+(\d+)\s+w=\s+(\d+)(\s+nsites=\s+(\S+))?(\s+E=\s+(\S+))?\s*/;
+        var lines = pspm.split(/\n/);
+        var read_pspm = false;
+        var line_num = 0;
+        var col_num = 0;
+        this.pspm = new Array();
+        for (line_index in lines) {
           //exclude inherited properties and undefined properties
-          if (!parts.hasOwnProperty(part_index) || parts[part_index] === undefined) continue;
-          
-          var prob = parts[part_index];
-          if (!is_prob.test(prob)) continue;
-          if (col_num >= this.alph_length) {
-            throw "TOO_MANY_COLS";
+          if (!lines.hasOwnProperty(line_index) || lines[line_index] === undefined) continue;
+
+          var line = trim(lines[line_index]);
+          if (line == '') {
+            continue;
           }
-          this.pspm[line_num][col_num] = (+prob);
-          col_num++;
+          if (!read_pspm) {
+            var header_match = pspm_header.exec(line);
+            if (header_match != null) {
+              read_pspm = true;
+              this.alph_length = (+header_match[1]);
+              this.motif_length = (+header_match[2]);
+              if (header_match[4]) this.nsites = parseFloat(header_match[4]);//not always an integer
+              if (header_match[6]) this.evalue = parseFloat(header_match[6]);
+              this.pspm = new Array(this.motif_length);
+            }
+            continue;
+          }
+          if (line_num >= this.motif_length) {
+            throw "TOO_MANY_ROWS";
+          }
+          this.pspm[line_num] = new Array(this.alph_length);
+          col_num = 0;
+          var parts = line.split(/\s+/);
+          for (part_index in parts) {
+            //exclude inherited properties and undefined properties
+            if (!parts.hasOwnProperty(part_index) || parts[part_index] === undefined) continue;
+            
+            var prob = parts[part_index];
+            if (col_num >= this.alph_length) {
+              throw "TOO_MANY_COLS";
+            }
+            this.pspm[line_num][col_num] = (+prob);
+            //check the probability is within bounds
+            if (this.pspm[line_num][col_num] > 1 || this.pspm[line_num][col_num] < 0) {
+              throw "NUM_NOT_PROB";
+            }
+            col_num++;
+          }
+          if (col_num != this.alph_length) {
+            throw "TOO_FEW_COLS";
+          }
+        line_num++;
         }
-        if (col_num != this.alph_length) {
-          throw "TOO_FEW_COLS";
+        if (line_num != this.motif_length) {
+          throw "TOO_FEW_ROWS";
         }
-      line_num++;
-      }
-      if (line_num != this.motif_length) {
-        throw "TOO_FEW_ROWS";
+      } else { 
+        // assume pspm is a nested array
+        this.motif_length = pspm.length;
+        this.alph_length = (pspm.length > 0 ? pspm[0].length : 0);
+        this.pspm = new Array(this.motif_length);
+        // copy pspm and check
+        for (var row = 0; row < this.motif_length; row++) {
+          if (this.alph_length != pspm[row].length) throw "COLUMN_MISMATCH";
+          this.pspm[row] = new Array(this.alph_length);
+          var row_sum = 0;
+          for (var col = 0; col < this.alph_length; col++) {
+            this.pspm[row][col] = pspm[row][col];
+            row_sum += this.pspm[row][col];
+          }
+          var delta = 0.1
+          if (isNaN(row_sum) || (row_sum > 1 && (row_sum - 1) > delta) || 
+              (row_sum < 1 && (1 - row_sum) > delta)) {
+            throw "INVALID_SUM";
+          }
+        }
       }
     }
 
@@ -434,6 +534,11 @@
       //so far only a shallow copy, need to copy everything
       clone.alph_length = (0+this.alph_length);
       clone.motif_length = (0+this.motif_length);
+      clone.name = (""+this.name);
+      clone.nsites = (0+this.nsites);
+      clone.evalue = (0+this.evalue);
+      clone.ltrim = (0+this.ltrim);
+      clone.rtrim = (0+this.rtrim);
       clone.pspm = new Array(this.motif_length);
       for (row = 0; row < this.motif_length; row++) {
         clone.pspm[row] = new Array(this.alph_length);
@@ -477,6 +582,10 @@
         row[c_index] = row[g_index];
         row[g_index] = temp;
       }
+      //swap triming
+      var temp_trim = this.ltrim;
+      this.ltrim = this.rtrim;
+      this.rtrim = temp_trim;
       //note that ambigs are ignored because they don't effect motifs
       return this; //allow function chaining...
     }
@@ -530,6 +639,54 @@
 
     function Pspm_get_alph_length() {
       return this.alph_length;
+    }
+
+    function Pspm_get_left_trim() {
+      return this.ltrim;
+    }
+
+    function Pspm_get_right_trim() {
+      return this.rtrim;
+    }
+
+    function Pspm_as_pspm() {
+      var out = "letter-probability matrix: alength= " + this.alph_length + 
+          " w= " + this.motif_length + " nsites= " + this.nsites + 
+          " E= " + this.evalue.toExponential() + "\n";
+      for (var row = 0; row < this.motif_length; row++) {
+        for (var col = 0; col < this.alph_length; col++) {
+          if (col != 0) out += " ";
+          out += this.pspm[row][col].toFixed(6);
+        }
+        out += "\n";
+      }
+      return out;
+    }
+
+    function Pspm_as_pssm(alphabet, pseudo) {
+      if (typeof pseudo != "number") pseudo = 0.1;
+      var out = "log-odds matrix: alength= " + this.alph_length + 
+          " w= " + this.motif_length + 
+          " E= " + this.evalue.toExponential() + "\n";
+      var log2 = Math.log(2);
+      var total = this.nsites + pseudo;
+      for (var row = 0; row < this.motif_length; row++) {
+        for (var col = 0; col < this.alph_length; col++) {
+          if (col != 0) out += " ";
+          var p = this.pspm[row][col];
+          // to avoid log of zero we add a pseudo count
+          var bg = alphabet.get_bg_freq(col);
+          var p2 = (p * this.nsites + bg * pseudo) / total;
+          // now calculate the score
+          var score = -10000;
+          if (p2 > 0) {
+            score = Math.round((Math.log(p2 / bg) / log2) * 100)
+          }
+          out += score;
+        }
+        out += "\n";
+      }
+      return out;
     }
 
     function Pspm_to_string() {
@@ -1053,6 +1210,62 @@
         pos = pos - sym_height;
       }
     }
+    
+    function draw_dashed_line(ctx, pattern, start, x1, y1, x2, y2) {
+        var x, y, len, i;
+        var dx = x2 - x1;
+        var dy = y2 - y1;
+        var tlen = Math.pow(dx*dx + dy*dy, 0.5);
+        var theta = Math.atan2(dy,dx);
+        var mulx = Math.cos(theta);
+        var muly = Math.sin(theta);
+        var lx = [];
+        var ly = [];
+        for (i = 0; i < pattern; ++i) {
+          lx.push(pattern[i] * mulx);
+          ly.push(pattern[i] * muly);
+        }
+        i = start;
+        x = x1;
+        y = y1;
+        len = 0;
+        ctx.beginPath();
+        while (len + pattern[i] < tlen) {
+          ctx.moveTo(x, y);
+          x += lx[i];
+          y += ly[i];
+          ctx.lineTo(x, y);
+          len += pattern[i];
+          i = (i + 1) % pattern.length;
+          x += lx[i];
+          y += ly[i];
+          len += pattern[i];
+          i = (i + 1) % pattern.length;
+        }
+        if (len < tlen) {
+          ctx.moveTo(x, y);
+          x += mulx * (tlen - len);
+          y += muly * (tlen - len);
+          ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+    }
+
+    function draw_trim_background(ctx, metrics, pspm, offset) {
+      var lwidth = metrics.stack_width * pspm.get_left_trim();
+      var rwidth = metrics.stack_width * pspm.get_right_trim();
+      var mwidth = metrics.stack_width * pspm.get_motif_length();
+      var rstart = mwidth - rwidth;
+      ctx.save();//s8
+      ctx.translate(offset * metrics.stack_width, 0);
+      ctx.fillStyle = "rgb(240, 240, 240)";
+      if (pspm.get_left_trim() > 0) ctx.fillRect(0, 0, lwidth, metrics.stack_height);
+      if (pspm.get_right_trim() > 0) ctx.fillRect(rstart, 0, rwidth, metrics.stack_height);
+      ctx.fillStyle = "rgb(51, 51, 51)";
+      if (pspm.get_left_trim() > 0) draw_dashed_line(ctx, [3], 0, lwidth-0.5, 0, lwidth-0.5,  metrics.stack_height);
+      if (pspm.get_right_trim() > 0) draw_dashed_line(ctx, [3], 0, rstart+0.5, 0, rstart+0.5,  metrics.stack_height);
+      ctx.restore();//s8
+    }
 
     function draw_logo_on_canvas(logo, canvas, show_names, scale) {
       var draw_name = (typeof show_names == "boolean" ? show_names : (logo.get_rows() > 1));
@@ -1070,10 +1283,17 @@
         cwidth = metrics.summed_width * scale;
         cheight = metrics.summed_height * scale;
       } else {
-        if (cwidth == 0 || cheight == 0 || scale == 0) {
+        if (cwidth == 0 && cheight == 0) {
           throw "CANVAS_MUST_HAVE_DIMENSIONS";
+        } else if (cwidth == 0) {
+          scale = cheight / metrics.summed_height;
+          cwidth = metrics.summed_width * scale;
+        } else if (cheight == 0) {
+          scale = cwidth / metrics.summed_width;
+          cheight = metrics.summed_height * scale;
+        } else {
+          scale = Math.min(cwidth / metrics.summed_width, cheight / metrics.summed_height);
         }
-        scale = Math.min(cwidth / metrics.summed_width, cheight / metrics.summed_height);
       }
       var raster = new RasterizedAlphabet(logo.alphabet, metrics.stack_font, metrics.stack_width * scale * 2);
       if (cwidth != canvas.width || cheight != canvas.height) {
@@ -1106,6 +1326,10 @@
         //translate across past the scale
         ctx.translate(metrics.y_label_height + metrics.y_label_spacer + 
             metrics.y_num_width + metrics.y_tic_width, 0);
+        //draw the trimming background
+        if (pspm.get_left_trim() > 0 || pspm.get_right_trim() > 0) {
+          draw_trim_background(ctx, metrics, pspm, offset);
+        }
         //draw letters
         ctx.translate(0, metrics.y_num_height / 2);
         for (var col_index = 0; col_index < logo.get_columns(); col_index++) {
@@ -1228,15 +1452,22 @@
       element.parentNode.replaceChild(canvas, element);
     }
 
-    //example code for creating a logo
-    //function do_load() {
-    //  var alphabet = new Alphabet(document.getElementById("alphabet").value, document.getElementById("bgfreq").value);
-    //  var pspm = new Pspm(document.getElementById("pspm1").value);
-    //  var pspm_rc = pspm.copy().reverse_complement(alphabet);
-    //  draw_logo(pspm, alphabet, "Motif 1", "logo1");
-    //  draw_logo(pspm_rc, alphabet, "Motif 1 Reverse Complement", "logo_rc1");
-    //}
-
+    /*
+     * Fast string trimming implementation found at
+     * http://blog.stevenlevithan.com/archives/faster-trim-javascript
+     *
+     * Note that regex is good at removing leading space but
+     * bad at removing trailing space as it has to first go through
+     * the whole string.
+     */
+    function trim (str) {
+      str = str.replace(/^\s\s*/, '');
+      var ws = /\s/, i = str.length;
+      while (ws.test(str.charAt(--i)));
+      return str.slice(0, i + 1);
+    }
+    /* END INCLUDED FILE "motif_logo.js" */
+    
   
       function LoadQueryTask(target_id, query_name) {
         this.target_id = target_id;
@@ -1248,9 +1479,10 @@
         var query_pspm = new Pspm(document.getElementById('q_' + this.query_name).value, this.query_name);
         replace_logo(logo_1(alpha, "Tomtom", query_pspm), this.target_id, 0.5, "Preview of " + this.query_name, "block");
       }
-      function FixLogoTask(image_id, query_name, target_name, target_rc, target_offset) {
+      function FixLogoTask(image_id, query_name, target_db_id, target_name, target_rc, target_offset) {
         this.image_id = image_id;
         this.query_name = query_name;
+        this.target_db_id = target_db_id;
         this.target_name = target_name;
         this.target_rc = target_rc;
         this.target_offset = target_offset;
@@ -1262,7 +1494,7 @@
         if (canvas == null) return;
         var alpha = new Alphabet("ACGT");
         var query_pspm = new Pspm(document.getElementById('q_' + this.query_name).value, this.query_name);
-        var target_pspm = new Pspm(document.getElementById('t_' + this.target_name).value, this.target_name);
+        var target_pspm = new Pspm(document.getElementById('t_' + this.target_db_id + '_' + this.target_name).value, this.target_name);
         if (this.target_rc) target_pspm.reverse_complement(alpha);
         var logo = logo_2(alpha, "Tomtom", target_pspm, query_pspm, this.target_offset);
         draw_logo_on_canvas(logo, canvas, true, 1);
@@ -1317,9 +1549,9 @@
         //create the download options
         var box = document.createElement("div");
         box.appendChild(create_title("Create custom LOGO", "#download_logo_doc"));
-        var form = create_form("http://meme.nbcr.net:8080/meme/cgi-bin/tomtom_request.cgi", "post");
+        var form = create_form("http://vm2.ucsd.edu:8080/meme/cgi-bin/tomtom_request.cgi", "post");
         add_hfield(form, "mode", "logo");
-        add_hfield(form, "version", "4.4.0");
+        add_hfield(form, "version", "4.7.0");
         add_hfield(form, "background", "0.25 0.25 0.25 0.25");
         add_hfield(form, "target_id", target_id);
         add_hfield(form, "target_length", target_length);
@@ -1436,7 +1668,35 @@ letter-probability matrix: alength= 4 w= 9 nsites= 28 E= 0
 0.928571 0.0357145 0 0.0357145
 0.178572 0.535714 0.142857 0.142857
 ">
-<input type="hidden" id="t_MA0065.2" value="
+<input type="hidden" id="t_1_MA0016.1" value="
+letter-probability matrix: alength= 4 w= 10 nsites= 38 E= 0 
+0 0.026316 0.973684 0
+0.026316 0 0.947368 0.026316
+0 0 1 0
+0 0 1 0
+0 0 0 1
+0 0.947368 0.026316 0.026316
+0.921053 0 0.078947 0
+0.131579 0.657895 0.078947 0.131579
+0.131579 0.210526 0.578947 0.078947
+0.157895 0.263158 0.421053 0.157895
+">
+<input type="hidden" id="t_1_MA0018.1" value="
+letter-probability matrix: alength= 4 w= 12 nsites= 16 E= 0 
+0 0.4375 0.3125 0.25
+0.1875 0.3125 0.25 0.25
+0 0.1875 0.375 0.4375
+0.125 0.1875 0.6875 0
+0.3125 0.0625 0.4375 0.1875
+0 0 0 1
+0 0 0.9375 0.0625
+1 0 0 0
+0 1 0 0
+0 0 1 0
+0.0625 0.3125 0 0.625
+0.3125 0.375 0.1875 0.125
+">
+<input type="hidden" id="t_1_MA0065.2" value="
 letter-probability matrix: alength= 4 w= 15 nsites= 862 E= 0 
 0.109685 0.369895 0.373396 0.147025
 0.117716 0.193473 0.148019 0.540793
@@ -1454,7 +1714,7 @@ letter-probability matrix: alength= 4 w= 15 nsites= 862 E= 0
 0.062645 0.643852 0.167053 0.12645
 0.784223 0.067285 0.054524 0.093968
 ">
-<input type="hidden" id="t_MA0066.1" value="
+<input type="hidden" id="t_1_MA0066.1" value="
 letter-probability matrix: alength= 4 w= 20 nsites= 28 E= 0 
 0.107143 0.285714 0.5 0.107143
 0.107143 0 0 0.892857
@@ -1477,7 +1737,7 @@ letter-probability matrix: alength= 4 w= 20 nsites= 28 E= 0
 0.178571 0.428571 0.214286 0.178571
 0.25 0 0.035714 0.714286
 ">
-<input type="hidden" id="t_MA0071.1" value="
+<input type="hidden" id="t_1_MA0071.1" value="
 letter-probability matrix: alength= 4 w= 10 nsites= 25 E= 0 
 0.6 0.04 0.08 0.28
 0.36 0.04 0 0.6
@@ -1490,7 +1750,7 @@ letter-probability matrix: alength= 4 w= 10 nsites= 25 E= 0
 0 1 0 0
 1 0 0 0
 ">
-<input type="hidden" id="t_MA0072.1" value="
+<input type="hidden" id="t_1_MA0072.1" value="
 letter-probability matrix: alength= 4 w= 14 nsites= 36 E= 0 
 0.25 0.222222 0.222222 0.305556
 0.472222 0.055556 0.194444 0.277778
@@ -1507,7 +1767,7 @@ letter-probability matrix: alength= 4 w= 14 nsites= 36 E= 0
 1 0 0 0
 0.416667 0.166667 0.277778 0.138889
 ">
-<input type="hidden" id="t_MA0074.1" value="
+<input type="hidden" id="t_1_MA0074.1" value="
 letter-probability matrix: alength= 4 w= 15 nsites= 10 E= 0 
 0.3 0 0.7 0
 0 0 1 0
@@ -1525,7 +1785,7 @@ letter-probability matrix: alength= 4 w= 15 nsites= 10 E= 0
 0 0.9 0 0.1
 0.7 0.1 0.2 0
 ">
-<input type="hidden" id="t_MA0112.1" value="
+<input type="hidden" id="t_1_MA0112.1" value="
 letter-probability matrix: alength= 4 w= 18 nsites= 9 E= 0 
 0.111111 0.555556 0.111111 0.222222
 0.111111 0.555556 0.111111 0.222222
@@ -1546,7 +1806,7 @@ letter-probability matrix: alength= 4 w= 18 nsites= 9 E= 0
 0.222222 0.444444 0 0.333333
 0.333333 0.444444 0.111111 0.111111
 ">
-<input type="hidden" id="t_MA0112.2" value="
+<input type="hidden" id="t_1_MA0112.2" value="
 letter-probability matrix: alength= 4 w= 20 nsites= 473 E= 0 
 0.261242 0.256959 0.329764 0.152034
 0.228632 0.17094 0.350427 0.25
@@ -1569,7 +1829,46 @@ letter-probability matrix: alength= 4 w= 20 nsites= 473 E= 0
 0.124211 0.743158 0.004211 0.128421
 0.054737 0.347368 0.046316 0.551579
 ">
-<input type="hidden" id="t_MA0159.1" value="
+<input type="hidden" id="t_1_MA0129.1" value="
+letter-probability matrix: alength= 4 w= 7 nsites= 15 E= 0 
+0.266667 0.266667 0 0.466667
+0.866667 0 0.066667 0.066667
+0 0.933333 0 0.066667
+0.133333 0 0.866667 0
+0.066667 0 0 0.933333
+0 1 0 0
+0.866667 0 0.066667 0.066667
+">
+<input type="hidden" id="t_1_MA0141.1" value="
+letter-probability matrix: alength= 4 w= 12 nsites= 3647 E= 0 
+0.290198 0.220264 0.2712 0.218337
+0.184941 0.22781 0.376477 0.210772
+0.115226 0.332236 0.331687 0.22085
+0.070959 0.342466 0.12274 0.463836
+0.084862 0.729264 0.17164 0.014235
+0.909737 0.008753 0.067834 0.013676
+0.975656 0.000547 0.016411 0.007385
+0.008758 0.001368 0.98139 0.008484
+0.00575 0.003286 0.986309 0.004655
+0.049904 0.012613 0.066904 0.870579
+0.002473 0.927473 0.046703 0.023352
+0.951569 0.005504 0.035498 0.00743
+">
+<input type="hidden" id="t_1_MA0150.1" value="
+letter-probability matrix: alength= 4 w= 11 nsites= 20 E= 0 
+0.5 0.05 0.45 0
+0 0 0 1
+0 0 0.95 0.05
+1 0 0 0
+0 0.85 0.05 0.1
+0.3 0.1 0.05 0.55
+0.25 0.5 0.05 0.2
+0.8 0 0.1 0.1
+0 0 1 0
+0 1 0 0
+0.75 0.1 0.1 0.05
+">
+<input type="hidden" id="t_1_MA0159.1" value="
 letter-probability matrix: alength= 4 w= 17 nsites= 23 E= 0 
 0.521739 0 0.478261 0
 0 0 1 0
@@ -1589,7 +1888,7 @@ letter-probability matrix: alength= 4 w= 17 nsites= 23 E= 0
 0.043478 0.73913 0.130435 0.086957
 0.913043 0 0.043478 0.043478
 ">
-<input type="hidden" id="t_MA0160.1" value="
+<input type="hidden" id="t_1_MA0160.1" value="
 letter-probability matrix: alength= 4 w= 8 nsites= 14 E= 0 
 0.615385 0.076923 0.230769 0.076923
 0.928571 0 0.071429 0
@@ -1600,7 +1899,7 @@ letter-probability matrix: alength= 4 w= 8 nsites= 14 E= 0
 1 0 0 0
 0.230769 0.615385 0.153846 0
 ">
-<input type="hidden" id="t_MA0258.1" value="
+<input type="hidden" id="t_1_MA0258.1" value="
 letter-probability matrix: alength= 4 w= 18 nsites= 357 E= 0 
 0.218487 0.45098 0.176471 0.154062
 0.442577 0.142857 0.114846 0.29972
@@ -1621,7 +1920,19 @@ letter-probability matrix: alength= 4 w= 18 nsites= 357 E= 0
 0.07563 0.252101 0 0.672269
 0.168067 0.263305 0.380952 0.187675
 ">
-<input type="hidden" id="t_MA0451.1" value="
+<input type="hidden" id="t_1_MA0286.1" value="
+letter-probability matrix: alength= 4 w= 9 nsites= 100 E= 0 
+0.465347 0.108911 0.316832 0.108911
+0.010101 0.010101 0.010101 0.969697
+0.01 0.01 0.91 0.07
+1 0 0 0
+0 1 0 0
+0.05 0 0.95 0
+0 0 0 1
+0.454545 0.282828 0.080808 0.181818
+0.46 0.14 0.2 0.2
+">
+<input type="hidden" id="t_1_MA0451.1" value="
 letter-probability matrix: alength= 4 w= 12 nsites= 26 E= 0 
 0.730769 0.038462 0.076923 0.153846
 0.961538 0.038462 0 0
@@ -1636,416 +1947,159 @@ letter-probability matrix: alength= 4 w= 12 nsites= 26 E= 0
 0.961538 0 0.038462 0
 0.192308 0.461538 0.269231 0.076923
 ">
-<input type="hidden" id="t_M00156" value="
-letter-probability matrix: alength= 4 w= 13 nsites= 25 E= 0 
-0.4 0.08 0.28 0.24
-0.36 0.12 0.12 0.4
-0.6 0.04 0.08 0.28
-0.36 0.04 0 0.6
-0.24 0.48 0.16 0.12
-0.44 0.08 0.2 0.28
-0.84 0 0.16 0
-0 0 1 0
-0 0 1 0
-0 0 0 1
-0 1 0 0
-1 0 0 0
-0.291667 0.208333 0.083333 0.416667
+<input type="hidden" id="t_2_UP00009_1" value="
+letter-probability matrix: alength= 4 w= 16 nsites= 20 E= 0 
+0.253408 0.181904 0.273186 0.291502
+0.262827 0.38187 0.153734 0.201569
+0.143383 0.243233 0.242562 0.370823
+0.247498 0.336892 0.176114 0.239496
+0.856654 0.037068 0.049492 0.056786
+0.797369 0.012935 0.176463 0.013233
+0.808222 0.001309 0.189796 0.000674
+0.002583 0.000536 0.989167 0.007714
+0.002421 0.000283 0.972777 0.024519
+0.00027 0.00365 0.019038 0.977041
+0.000184 0.956654 0.005329 0.037833
+0.925587 0.000706 0.072434 0.001273
+0.307028 0.327297 0.079126 0.286549
+0.238576 0.245847 0.384025 0.131552
+0.281599 0.234987 0.226211 0.257204
+0.211511 0.212695 0.36398 0.211815
 ">
-<input type="hidden" id="t_M00157" value="
-letter-probability matrix: alength= 4 w= 13 nsites= 36 E= 0 
-0.472222 0.055556 0.194444 0.277778
-0.416667 0 0.111111 0.472222
-1 0 0 0
-0.611111 0 0 0.388889
-0.055556 0.333333 0.361111 0.25
-0 0 0 1
-0.777778 0 0.222222 0
-0 0 1 0
-0 0 1 0
-0 0 0 1
-0 1 0 0
-1 0 0 0
-0.388889 0.194444 0.277778 0.138889
+<input type="hidden" id="t_2_UP00009_2" value="
+letter-probability matrix: alength= 4 w= 16 nsites= 20 E= 0 
+0.195749 0.4357 0.196915 0.171636
+0.13107 0.131912 0.417834 0.319184
+0.238959 0.441529 0.174973 0.144539
+0.187749 0.189727 0.405849 0.216675
+0.006751 0.54137 0.182092 0.269787
+0.005388 0.590608 0.339869 0.064135
+0.088153 0.004666 0.902351 0.00483
+0.002459 0.004278 0.982637 0.010626
+0.003618 0.002504 0.985275 0.008602
+0.003325 0.004017 0.009244 0.983414
+0.002547 0.972864 0.005345 0.019244
+0.94026 0.002927 0.053632 0.003181
+0.222459 0.390569 0.251497 0.135475
+0.151824 0.258444 0.332866 0.256865
+0.175811 0.290583 0.232086 0.30152
+0.35669 0.198973 0.13605 0.308287
 ">
-<input type="hidden" id="t_M00172" value="
-letter-probability matrix: alength= 4 w= 11 nsites= 17 E= 0 
-0.352941 0.117647 0.470588 0.058824
-0.176471 0.294118 0.529412 0
-0 0 0 1
-0 0 1 0
-1 0 0 0
-0 0.941176 0 0.058824
-0.176471 0.117647 0.176471 0.529412
-0.235294 0.411765 0.117647 0.235294
-0.529412 0.352941 0.058824 0.058824
-0.235294 0.176471 0.411765 0.176471
-0.352941 0.176471 0.058824 0.411765
+<input type="hidden" id="t_2_UP00048_1" value="
+letter-probability matrix: alength= 4 w= 16 nsites= 20 E= 0 
+0.222478 0.177331 0.266395 0.333797
+0.276222 0.360097 0.118354 0.245327
+0.106047 0.268455 0.234217 0.391281
+0.244163 0.407141 0.146864 0.201832
+0.852083 0.050643 0.039941 0.057332
+0.814108 0.012894 0.165984 0.007015
+0.905198 0.005648 0.088378 0.000776
+0.002783 0.000555 0.988205 0.008457
+0.001289 0.000626 0.898209 0.099877
+0.002878 0.001631 0.00891 0.986582
+0.000499 0.97555 0.005264 0.018687
+0.963627 0.000883 0.034432 0.001058
+0.18149 0.517766 0.077094 0.22365
+0.183789 0.38479 0.30835 0.123071
+0.229801 0.228801 0.224468 0.31693
+0.218244 0.170273 0.366746 0.244736
 ">
-<input type="hidden" id="t_M00191" value="
-letter-probability matrix: alength= 4 w= 19 nsites= 20 E= 0 
-0.3 0.2 0.2 0.3
-0.2 0.45 0.15 0.2
-0.6 0.2 0.15 0.05
-0.3 0.05 0.55 0.1
-0.15 0.1 0.55 0.2
-0.15 0.15 0.2 0.5
-0.15 0.5 0.15 0.2
-0.55 0.1 0.2 0.15
-0.2 0.45 0.15 0.2
-0.15 0.3 0.15 0.4
-0.1 0.15 0.45 0.3
-0 0.05 0 0.95
-0.05 0 0.95 0
-1 0 0 0
-0 0.9 0.1 0
-0.05 0.9 0.05 0
-0.1 0.35 0.1 0.45
-0.35 0.05 0.4 0.2
-0.4 0.25 0.15 0.2
+<input type="hidden" id="t_2_UP00050_1" value="
+letter-probability matrix: alength= 4 w= 22 nsites= 20 E= 0 
+0.347837 0.112349 0.403713 0.136102
+0.298329 0.175329 0.324534 0.201809
+0.421791 0.222553 0.113615 0.242041
+0.387506 0.13067 0.161435 0.320389
+0.197183 0.244864 0.304611 0.253342
+0.345884 0.188786 0.27829 0.187041
+0.228203 0.142148 0.408269 0.221381
+0.037126 0.006772 0.231775 0.724328
+0.055214 0.9428 0.001192 0.000794
+0.974119 0.004466 0.015535 0.00588
+0.0003 0.958145 0.007498 0.034056
+0.034056 0.007498 0.958145 0.0003
+0.00588 0.015535 0.004466 0.974119
+0.000794 0.001192 0.9428 0.055214
+0.724328 0.231775 0.006772 0.037126
+0.01572 0.466476 0.315208 0.202596
+0.17367 0.35517 0.21071 0.260449
+0.407419 0.261539 0.13443 0.196612
+0.351478 0.209698 0.262426 0.176399
+0.207869 0.284582 0.198951 0.308598
+0.434482 0.113724 0.184408 0.267386
+0.211144 0.363745 0.173978 0.251133
 ">
-<input type="hidden" id="t_M00202" value="
-letter-probability matrix: alength= 4 w= 26 nsites= 9 E= 0 
-0.185106 0.268085 0.181915 0.364894
-0.645058 0.272051 0.082891 0
-0.804255 0.103191 0 0.092553
-0.103191 0.271277 0 0.625532
-0.471277 0 0.181915 0.346809
-0.72234 0.095745 0.089362 0.092553
-0.509281 0.194896 0 0.295824
-0.096706 0.103082 0 0.800213
-0 0 0.831031 0.168969
-0 0.175532 0 0.824468
-0.178723 0 0.821277 0
-0.735106 0.082979 0 0.181915
-0.175532 0.192553 0.171277 0.460638
-0 0.354255 0.371277 0.274468
-0.281615 0.175345 0.272051 0.270988
-0.467021 0 0.354255 0.178723
-0.281915 0.278723 0.260638 0.178723
-0.189362 0.191489 0.440426 0.178723
-0.095745 0.103191 0 0.801064
-0.089362 0.814894 0 0.095745
-0.708511 0.095745 0.092553 0.103191
-0.18916 0.727949 0 0.082891
-0.629118 0.18491 0.096706 0.089267
-0.103082 0.34644 0.18916 0.361318
-0.17766 0.096809 0 0.725532
-0.277955 0.095847 0.092652 0.533546
+<input type="hidden" id="t_2_UP00053_2" value="
+letter-probability matrix: alength= 4 w= 16 nsites= 20 E= 0 
+0.133674 0.104722 0.363656 0.397949
+0.218841 0.5192 0.185427 0.076533
+0.311165 0.163749 0.384672 0.140414
+0.1992 0.508034 0.137739 0.155027
+0.395481 0.062193 0.494919 0.047407
+0.468211 0.061426 0.008623 0.461741
+0.767827 0.057619 0.010532 0.164021
+0.148075 0.03825 0.756949 0.056727
+0.053407 0.064484 0.526799 0.355309
+0.068046 0.098127 0.190531 0.643296
+0.095789 0.319999 0.144123 0.440088
+0.404235 0.072415 0.47087 0.052481
+0.211427 0.236889 0.214879 0.336805
+0.347988 0.155744 0.210009 0.286259
+0.283003 0.356931 0.160908 0.199158
+0.223167 0.181232 0.286859 0.308743
 ">
-<input type="hidden" id="t_M00226" value="
-letter-probability matrix: alength= 4 w= 9 nsites= 36 E= 0 
-0.694444 0.083333 0.111111 0.111111
-0.055556 0.777778 0.083333 0.083333
-0 0.861111 0 0.138889
-0.472222 0 0 0.527778
-1 0 0 0
-0 1 0 0
-0.027778 0.944444 0 0.027778
-0.305556 0.361111 0.111111 0.222222
-0.166667 0.222222 0.416667 0.194444
+<input type="hidden" id="t_2_UP00079_1" value="
+letter-probability matrix: alength= 4 w= 17 nsites= 20 E= 0 
+0.212524 0.177958 0.293723 0.315796
+0.420838 0.28314 0.144938 0.151084
+0.198119 0.196347 0.260353 0.345181
+0.117752 0.282184 0.137207 0.462857
+0.070125 0.781439 0.138093 0.010344
+0.965989 0.000956 0.023828 0.009227
+0.977263 0.003066 0.019255 0.000416
+0.007404 0.000267 0.938934 0.053395
+0.007147 0.000287 0.983377 0.00919
+0.039608 0.00073 0.040682 0.918981
+0.000685 0.905345 0.02193 0.07204
+0.800961 0.001126 0.195791 0.002121
+0.245039 0.241263 0.038084 0.475614
+0.265397 0.238316 0.304963 0.191325
+0.203742 0.286208 0.231002 0.279048
+0.194132 0.188854 0.346693 0.270322
+0.310711 0.26384 0.184317 0.241132
 ">
-<input type="hidden" id="t_M00242" value="
-letter-probability matrix: alength= 4 w= 20 nsites= 7 E= 0 
-0.142857 0.714286 0.142857 0
-0.571429 0.142857 0 0.285714
-0.571429 0 0.428571 0
-0.714286 0.142857 0.142857 0
-0.571429 0 0.142857 0.285714
-0.142857 0.714286 0.142857 0
-0 0.285714 0 0.714286
-0.857143 0 0.142857 0
-0 0 1 0
-0 0 1 0
-0.142857 0.285714 0.142857 0.428571
-0.142857 0.857143 0 0
-1 0 0 0
-0.714286 0 0 0.285714
-1 0 0 0
-0 0 1 0
-0 0 0.714286 0.285714
-0 0 0 1
-0 0.857143 0.142857 0
-0.857143 0 0 0.142857
-">
-<input type="hidden" id="t_M00511" value="
-letter-probability matrix: alength= 4 w= 14 nsites= 25 E= 0 
-0.36 0.16 0.16 0.32
-0.16 0.24 0.32 0.28
-0.32 0.28 0.2 0.2
-0.2 0.08 0.12 0.6
-0.32 0.4 0.24 0.04
-0.64 0.04 0.24 0.08
-0.92 0.04 0 0.04
-0 0 1 0
-0 0 1 0
-0.12 0 0 0.88
-0 0.92 0.08 0
-0.92 0.04 0 0.04
-0.2 0.24 0.2 0.36
-0.44 0.16 0.16 0.24
-">
-<input type="hidden" id="t_M00515" value="
-letter-probability matrix: alength= 4 w= 23 nsites= 27 E= 0 
-0.782609 0.130435 0 0.086957
-0.777778 0 0 0.222222
-0.111111 0.259259 0.555556 0.074074
-0.035714 0.035714 0 0.928571
-0.75 0 0.25 0
-0 0 1 0
-0 0.035714 0.964286 0
-0 0 0.107143 0.892857
-0.035714 0.821429 0.142857 0
-1 0 0 0
-0.142857 0.607143 0.107143 0.142857
-0.214286 0.25 0.321429 0.214286
-0.107143 0.107143 0.678571 0.107143
-0 0 0 1
-0.071429 0.178571 0.714286 0.035714
-0.857143 0.107143 0.035714 0
-0 1 0 0
-0 1 0 0
-0 0.392857 0 0.607143
-0.892857 0.035714 0 0.071429
-0.148148 0.555556 0.222222 0.074074
-0.259259 0 0.037037 0.703704
-0.083333 0 0 0.916667
-">
-<input type="hidden" id="t_M00528" value="
-letter-probability matrix: alength= 4 w= 17 nsites= 19 E= 0 
-0.526316 0.052632 0.105263 0.315789
-0.578947 0.105263 0.105263 0.210526
-0.052632 0.526316 0.263158 0.157895
-0.210526 0.263158 0.052632 0.473684
-0.526316 0.105263 0.263158 0.105263
-0 0 1 0
-0.052632 0 0.947368 0
-0.157895 0.157895 0.368421 0.315789
-0.105263 0.631579 0.052632 0.210526
-0.947368 0 0.052632 0
-0.736842 0.052632 0.052632 0.157895
-0.842105 0.052632 0.052632 0.052632
-0.052632 0 0.947368 0
-0 0 0.736842 0.263158
-0 0.052632 0.052632 0.894737
-0 0.736842 0.210526 0.052632
-0.842105 0 0.052632 0.105263
-">
-<input type="hidden" id="t_M00762" value="
-letter-probability matrix: alength= 4 w= 13 nsites= 31 E= 0 
-0.366667 0.033333 0.4 0.2
-0.129032 0 0.83871 0.032258
-0.064516 0.129032 0.709677 0.096774
-0.225806 0.193548 0.193548 0.387097
-0.064516 0.741935 0.064516 0.129032
-0.870968 0.064516 0 0.064516
-0.677419 0.096774 0.129032 0.096774
-0.677419 0.032258 0.258065 0.032258
-0 0.064516 0.83871 0.096774
-0.064516 0.064516 0.645161 0.225806
-0.129032 0.129032 0.064516 0.677419
-0.032258 0.806452 0.129032 0.032258
-0.677419 0.129032 0 0.193548
-">
-<input type="hidden" id="t_M00763" value="
-letter-probability matrix: alength= 4 w= 13 nsites= 18 E= 0 
-0.277778 0 0.111111 0.611111
-0.055556 0.166667 0.777778 0
-0.722222 0.166667 0 0.111111
-0.277778 0.722222 0 0
-0.055556 0.888889 0.055556 0
-0.055556 0.166667 0 0.777778
-0.111111 0.166667 0.111111 0.611111
-0.055556 0 0.055556 0.888889
-0.111111 0.111111 0.722222 0.055556
-0.388889 0.222222 0.222222 0.166667
-0.111111 0.777778 0 0.111111
-0.111111 0.777778 0.055556 0.055556
-0.166667 0.444444 0.055556 0.333333
-">
-<input type="hidden" id="t_M00959" value="
-letter-probability matrix: alength= 4 w= 11 nsites= 39 E= 0 
-0.230769 0.410256 0.205128 0.153846
-0.74359 0.076923 0.179487 0
-0.025641 0 0.923077 0.051282
-0 0 1 0
-0.025641 0 0.076923 0.897436
-0.025641 0.897436 0.076923 0
-0.948718 0.025641 0 0.025641
-0.153846 0.435897 0.205128 0.205128
-0.179487 0.282051 0.410256 0.128205
-0.179487 0.282051 0.435897 0.102564
-0.102564 0.282051 0.076923 0.538462
-">
-<input type="hidden" id="t_M00965" value="
-letter-probability matrix: alength= 4 w= 17 nsites= 19 E= 0 
-0 0.263158 0.105263 0.631579
-0.157895 0 0.789474 0.052632
-0.578947 0.157895 0.105263 0.157895
-0.315789 0.631579 0 0.052632
-0.052632 0.894737 0 0.052632
-0 0.052632 0.315789 0.631579
-0.105263 0.368421 0.263158 0.263158
-0.105263 0.315789 0.157895 0.421053
-0.578947 0.210526 0.052632 0.157895
-0.052632 0.421053 0.368421 0.157895
-0.052632 0.052632 0.052632 0.842105
-0.368421 0 0.578947 0.052632
-0.789474 0.105263 0.052632 0.052632
-0.157895 0.736842 0.105263 0
-0.052632 0.842105 0.052632 0.052632
-0.052632 0.578947 0.052632 0.315789
-0.210526 0.473684 0.105263 0.210526
-">
-<input type="hidden" id="t_M01032" value="
-letter-probability matrix: alength= 4 w= 6 nsites= 58 E= 0 
-0.844828 0 0.155172 0
-0 0 1 0
-0.051724 0.017241 0.448276 0.482759
-0.051724 0.327586 0.12069 0.5
-0.017241 0.810345 0.034483 0.137931
-0.793103 0.034483 0.103448 0.068966
-">
-<input type="hidden" id="t_M01033" value="
-letter-probability matrix: alength= 4 w= 6 nsites= 58 E= 0 
-0.327586 0.137931 0.362069 0.172414
-0.086207 0.034483 0.793103 0.086207
-0.189655 0.051724 0.517241 0.241379
-0.086207 0.275862 0.344828 0.293103
-0.034483 0.827586 0.034483 0.103448
-0.896552 0.017241 0 0.086207
-">
-<input type="hidden" id="t_M01138" value="
-letter-probability matrix: alength= 4 w= 11 nsites= 12 E= 0 
-0.333333 0 0.083333 0.583333
-0.583333 0.083333 0.083333 0.25
-0.583333 0 0.25 0.166667
-0.25 0.25 0.25 0.25
-0.083333 0 0 0.916667
-0.5 0 0.5 0
-0 0 0.916667 0.083333
-0 0 1 0
-0 0 0 1
-0 0.916667 0 0.083333
-1 0 0 0
-">
-<input type="hidden" id="t_M01198" value="
-letter-probability matrix: alength= 4 w= 13 nsites= 25 E= 0 
-0.8 0 0.2 0
-0 0 1 0
-0 0 0.96 0.04
-0 0 0 1
-0 0.96 0 0.04
-1 0 0 0
-0.96 0 0 0.04
-1 0 0 0
-0 0 1 0
-0 0 0.96 0.04
-0 0 0 1
-0 1 0 0
-1 0 0 0
-">
-<input type="hidden" id="t_M01202" value="
-letter-probability matrix: alength= 4 w= 15 nsites= 10 E= 0 
-0.3 0 0.7 0
-0 0 1 0
-0 0 0.9 0.1
-0 0 0 1
-0 0.9 0 0.1
-0.9 0 0.1 0
-0.4 0.2 0 0.4
-0.2 0.4 0.2 0.2
-0.2 0 0.8 0
-0.5 0 0.5 0
-0 0 1 0
-0 0 0 1
-0.1 0 0 0.9
-0 0.9 0 0.1
-0.7 0.1 0.2 0
-">
-<input type="hidden" id="t_M01217" value="
-letter-probability matrix: alength= 4 w= 10 nsites= 9 E= 0 
-0.111111 0.333333 0.222222 0.333333
-0 0 0 1
-0.111111 0 0.888889 0
-0.666667 0 0.222222 0.111111
-0 1 0 0
-0 1 0 0
-0 0 0 1
-0 0 0 1
-0 0.333333 0.333333 0.333333
-0.111111 0.333333 0.333333 0.222222
-">
-<input type="hidden" id="t_M01227" value="
-letter-probability matrix: alength= 4 w= 6 nsites= 20 E= 0 
-0.111111 0.111111 0.722222 0.055556
-0.15 0.45 0.3 0.1
-0 0 0 1
-0 0 0.952381 0.047619
-0.75 0.2 0 0.05
-0.05 0.65 0.15 0.15
-">
-<input type="hidden" id="t_M01248" value="
-letter-probability matrix: alength= 4 w= 20 nsites= 100 E= 0 
-0.32 0.19 0.35 0.14
-0.39 0.27 0.24 0.1
-0.43 0.06 0.34 0.17
-0.17 0.27 0.4 0.16
-0.26 0.24 0.23 0.27
-0.14 0.24 0.35 0.27
-0.19 0.45 0.27 0.09
-0.85 0 0.14 0.01
-0.97 0 0.03 0
-0.05 0 0.94 0.01
-0 0 0.96 0.04
-0.04 0.11 0.02 0.83
-0 0.88 0.11 0.01
-0.77 0.04 0.01 0.18
-0.17 0.37 0.33 0.13
-0.29 0.31 0.21 0.19
-0.17 0.21 0.31 0.31
-0.21 0.2 0.28 0.31
-0.23 0.32 0.2 0.25
-0.29 0.32 0.22 0.17
-">
-<input type="hidden" id="t_M01268" value="
-letter-probability matrix: alength= 4 w= 7 nsites= 19 E= 0 
-0.736842 0 0.263158 0
-0 0 1 0
-0 0 0.894737 0.105263
-0.157895 0.052632 0.052632 0.736842
-0 0.894737 0 0.105263
-1 0 0 0
-0.210526 0.263158 0.157895 0.368421
-">
-<input type="hidden" id="t_M01270" value="
-letter-probability matrix: alength= 4 w= 7 nsites= 15 E= 0 
-0.733333 0.066667 0.2 0
-0 0 1 0
-0 0 1 0
-0.066667 0 0.133333 0.8
-0.133333 0.666667 0.133333 0.066667
-0.933333 0.066667 0 0
-0.2 0.2 0.4 0.2
-">
-<input type="hidden" id="t_M01282" value="
-letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0 
-0 0.076923 0 0.923077
-0 0 1 0
-0.769231 0 0.153846 0.076923
-0 0.846154 0.153846 0
-0 1 0 0
-0 0 0 1
-0.076923 0.384615 0.076923 0.461538
+<input type="hidden" id="t_2_UP00197_1" value="
+letter-probability matrix: alength= 4 w= 16 nsites= 20 E= 0 
+0.279588 0.205946 0.337877 0.176588
+0.212819 0.121136 0.376165 0.289881
+0.371836 0.224291 0.240111 0.163762
+0.200999 0.056254 0.589311 0.153436
+0.141203 0.048864 0.796449 0.013484
+0.026376 0.197045 0.009146 0.767433
+0.286968 0.688278 0.011985 0.012769
+0.890619 0.006181 0.098071 0.005129
+0.01968 0.011114 0.002539 0.966668
+0.287238 0.007432 0.002166 0.703164
+0.97551 0.006204 0.005667 0.01262
+0.949137 0.017111 0.006224 0.027528
+0.241729 0.296577 0.052768 0.408926
+0.2124 0.269675 0.090007 0.427918
+0.333376 0.091783 0.259582 0.315259
+0.182024 0.203528 0.245531 0.368917
 ">
 </form>
 <a name="top"></a><div class="pad1">
 <h1><img src="http://meme.nbcr.net/meme/doc/images/tomtom_logo.png" alt="TOol for Motif TO Motif comparison (TOMTOM)"></h1>
-<p class="spaced">
+<p>
         For further information on how to interpret these results or to get a 
         copy of the MEME software please access 
         <a href="http://meme.nbcr.net/">http://meme.nbcr.net</a>. 
       </p>
+<p>If you use TOMTOM in your research, please cite the following paper:<br><span class="citation">
+          Shobhit Gupta, JA Stamatoyannopolous, Timothy Bailey and William Stafford Noble,
+          "Quantifying similarity between motifs",
+          <i>Genome Biology</i>, <b>8</b>(2):R24, 2007.
+        </span></p>
 </div>
 <div class="pad2">
 <a class="jump" href="#query_motifs">Query Motifs</a>  |  <a class="jump" href="#target_dbs">Target Databases</a>  |  <a class="jump" href="#query_q_STRGGTCAN">Matches</a>  |  <a class="jump" href="#program">Program information</a>  |  <a class="jump" href="#doc">Explanation</a>
@@ -2056,25 +2110,25 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 <a href="#target_dbs">Next</a> <a href="#top">Top</a>
 </td>
 </tr></table>
-<div class="box"><table>
+<div class="box"><table class="preview">
 <thead><tr>
-<td class="pt" style="min-width:5em;"><h4>Name <a href="#qm_name_doc" class="help"><div class="help"></div></a>
+<td style="min-width:5em;"><h4>Name <a href="#qm_name_doc" class="help"><div class="help"></div></a>
 </h4></td>
-<td class="pt" style="min-width:9em;"><h4>Preview <a href="#qm_preview_doc" class="help"><div class="help"></div></a>
+<td style="min-width:9em;"><h4>Preview <a href="#qm_preview_doc" class="help"><div class="help"></div></a>
 </h4></td>
-<td class="pt" style="min-width:9em;"><h4>Matches <a href="#qm_matches_doc" class="help"><div class="help"></div></a>
+<td style="min-width:9em;"><h4>Matches <a href="#qm_matches_doc" class="help"><div class="help"></div></a>
 </h4></td>
-<td class="pt" style="min-width:6em;"><h4>List <a href="#qm_list_doc" class="help"><div class="help"></div></a>
+<td style="min-width:6em;"><h4>List <a href="#qm_list_doc" class="help"><div class="help"></div></a>
 </h4></td>
 </tr></thead>
 <tbody><tr>
-<td class="pt"><a href="#query_q_STRGGTCAN">STRGGTCAN</a></td>
-<td class="pt"><a href="#query_q_STRGGTCAN" style="color: inherit; text-decoration:none;"><span><div id="preview_1">
+<td><a href="#query_q_STRGGTCAN">STRGGTCAN</a></td>
+<td><a href="#query_q_STRGGTCAN" style="color: inherit; text-decoration:none;"><span><div id="preview_1">
 <script type="text/javascript">push_task(new LoadQueryTask("preview_" + 1, "STRGGTCAN"));</script><span class="G">G</span><span class="T">T</span><span class="A">A</span><span class="G">G</span><span class="G">G</span><span class="T">T</span><span class="C">C</span><span class="A">A</span><span class="C">C</span>
 </div></span></a></td>
-<td class="pt ac"><a href="#query_q_STRGGTCAN">36</a></td>
-<td class="pt">
-<a href="#match_q_STRGGTCAN_t_MA0066.1">MA0066.1</a>, <a href="#match_q_STRGGTCAN_t_M00515">M00515</a>, <a href="#match_q_STRGGTCAN_t_M00157">M00157</a>, <a href="#match_q_STRGGTCAN_t_M01138">M01138</a>, <a href="#match_q_STRGGTCAN_t_MA0072.1">MA0072.1</a>, <a href="#match_q_STRGGTCAN_t_M01268">M01268</a>, <a href="#match_q_STRGGTCAN_t_M01270">M01270</a>, <a href="#match_q_STRGGTCAN_t_M00191">M00191</a>, <a href="#match_q_STRGGTCAN_t_MA0258.1">MA0258.1</a>, <a href="#match_q_STRGGTCAN_t_MA0159.1">MA0159.1</a>, <a href="#match_q_STRGGTCAN_t_MA0071.1">MA0071.1</a>, <a href="#match_q_STRGGTCAN_t_M00959">M00959</a>, <a href="#match_q_STRGGTCAN_t_M00156">M00156</a>, <a href="#match_q_STRGGTCAN_t_MA0112.2">MA0112.2</a>, <a href="#match_q_STRGGTCAN_t_MA0160.1">MA0160.1</a>, <a href="#match_q_STRGGTCAN_t_MA0112.1">MA0112.1</a>, <a href="#match_q_STRGGTCAN_t_M01032">M01032</a>, <a href="#match_q_STRGGTCAN_t_MA0074.1">MA0074.1</a>, <a href="#match_q_STRGGTCAN_t_M01202">M01202</a>, <a href="#match_q_STRGGTCAN_t_MA0065.2">MA0065.2</a>
+<td class="ac"><a href="#query_q_STRGGTCAN">24</a></td>
+<td class="ml">
+<a href="#match_q_STRGGTCAN_t_1_MA0066.1" class="ml1">MA0066.1 (PPARG)</a>,  <a href="#match_q_STRGGTCAN_t_1_MA0072.1" class="ml2">MA0072.1 (RORA_2)</a>,  <a href="#match_q_STRGGTCAN_t_1_MA0258.1" class="ml1">MA0258.1 (ESR2)</a>,  <a href="#match_q_STRGGTCAN_t_1_MA0071.1" class="ml2">MA0071.1 (RORA_1)</a>,  <a href="#match_q_STRGGTCAN_t_1_MA0160.1" class="ml1">MA0160.1 (NR4A2)</a>,  <a href="#match_q_STRGGTCAN_t_1_MA0112.2" class="ml2">MA0112.2 (ESR1)</a>,  <a href="#match_q_STRGGTCAN_t_1_MA0065.2" class="ml1">MA0065.2 (PPARG::RXRA)</a>,  <a href="#match_q_STRGGTCAN_t_1_MA0112.1" class="ml2">MA0112.1 (ESR1)</a>,  <a href="#match_q_STRGGTCAN_t_1_MA0451.1" class="ml1">MA0451.1 (kni)</a>,  <a href="#match_q_STRGGTCAN_t_1_MA0159.1" class="ml2">MA0159.1 (RXR::RAR_DR5)</a>
 </td>
 </tr></tbody>
 </table></div>
@@ -2084,30 +2138,25 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 <a href="#query_motifs">Previous</a> <a href="#query_q_STRGGTCAN">Next</a> <a href="#top">Top</a>
 </td>
 </tr></table>
-<div class="box"><table>
+<div class="box"><table class="targets">
 <thead><tr>
-<td class="pt" style="min-width:8em;"><h4>Database <a href="#tdb_database_doc" class="help"><div class="help"></div></a>
+<td style="min-width:8em;"><h4>Database <a href="#tdb_database_doc" class="help"><div class="help"></div></a>
 </h4></td>
-<td class="pt" style="min-width:8em;"><h4>Number of Motifs <a href="#tdb_contains_doc" class="help"><div class="help"></div></a>
+<td style="min-width:8em;"><h4>Number of Motifs <a href="#tdb_contains_doc" class="help"><div class="help"></div></a>
 </h4></td>
-<td class="pt" style="min-width:8em;"><h4>Motifs Matched <a href="#tdb_matched_doc" class="help"><div class="help"></div></a>
+<td style="min-width:8em;"><h4>Motifs Matched <a href="#tdb_matched_doc" class="help"><div class="help"></div></a>
 </h4></td>
 </tr></thead>
 <tbody>
 <tr>
-<td class="pt">JASPAR_CORE_2009.meme</td>
-<td class="pt ac">476</td>
-<td class="pt ac">11</td>
+<td>JASPAR_CORE_2009.meme</td>
+<td class="ac">476</td>
+<td class="ac">17</td>
 </tr>
 <tr>
-<td class="pt">transfac_matrix.meme</td>
-<td class="pt ac">1226</td>
-<td class="pt ac">25</td>
-</tr>
-<tr>
-<td class="pt">uniprobe_mouse.meme</td>
-<td class="pt ac">386</td>
-<td class="pt ac">0</td>
+<td>uniprobe_mouse.meme</td>
+<td class="ac">386</td>
+<td class="ac">7</td>
 </tr>
 </tbody>
 </table></div>
@@ -2122,7 +2171,7 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 <col>
 <tr>
 <td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_MA0066.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+<a name="match_q_STRGGTCAN_t_1_MA0066.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
 </h4>
 </td>
 <td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
@@ -2147,17 +2196,17 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 <tr class="tspace">
 <th>
 <i>p</i>-value</th>
-<td>1.54217e-16</td>
+<td>1.28956e-17</td>
 </tr>
 <tr>
 <th>
 <i>E</i>-value</th>
-<td>3.22004e-13</td>
+<td>1.1116e-14</td>
 </tr>
 <tr>
 <th>
 <i>q</i>-value</th>
-<td>6.40581e-13</td>
+<td>2.20974e-14</td>
 </tr>
 <tr class="tspace">
 <th>Overlap</th>
@@ -2172,195 +2221,21 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 <td>Normal</td>
 </tr>
 </table></td>
-<td><div class="logo_container"><img id="m_1_1" src="logo_STRGGTCAN_+MA0066.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "MA0066.1", false, 0));'></div></td>
+<td><div class="logo_container"><img id="m_1_1" src="align_STRGGTCAN_1_+MA0066.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 1, "MA0066.1", false, 0));'></div></td>
 </tr>
 <tr>
-<td style="text-align:center;"><a id="show_1_1" href="javascript:show_more(1,%201,%20'q_STRGGTCAN',%20't_MA0066.1',%200,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right"> [<a href="#match_q_STRGGTCAN_t_M00515">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+<td style="text-align:center;"><a id="show_1_1" href="javascript:show_more(1,%201,%20'q_STRGGTCAN',%20't_1_MA0066.1',%200,%200)">Create custom LOGO ↧</a></td>
+<td style="text-align:right"> [<a href="#match_q_STRGGTCAN_t_1_MA0072.1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
 </tr>
 <tr>
 <td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M00515"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+<a name="match_q_STRGGTCAN_t_1_MA0072.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
 </h4>
 </td>
 <td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
 </h4></td>
 </tr>
 <tr id="tr_1_2">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M00515">M00515</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>PPARgamma:RXRalpha,</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>transfac_matrix.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>6.32802e-13</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>1.32129e-09</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>1.31426e-09</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>9</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>2</td>
-</tr>
-<tr>
-<th>Orientation</th>
-<td>Normal</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_2" src="logo_STRGGTCAN_+M00515.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M00515", false, 2));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_2" href="javascript:show_more(1,%202,%20'q_STRGGTCAN',%20't_M00515',%202,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_MA0066.1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M00157">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M00157"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_3">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M00157">M00157</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>RORalpha2</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>transfac_matrix.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>1.87159e-06</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>0.00390789</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>0.00155483</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>9</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>4</td>
-</tr>
-<tr>
-<th>Orientation</th>
-<td>Normal</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_3" src="logo_STRGGTCAN_+M00157.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M00157", false, 4));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_3" href="javascript:show_more(1,%203,%20'q_STRGGTCAN',%20't_M00157',%204,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M00515">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M01138">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M01138"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_4">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M01138">M01138</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>RORalpha</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>transfac_matrix.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>2.83024e-06</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>0.00590954</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>0.00195936</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>8</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>3</td>
-</tr>
-<tr>
-<th>Orientation</th>
-<td>Normal</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_4" src="logo_STRGGTCAN_+M01138.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M01138", false, 3));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_4" href="javascript:show_more(1,%204,%20'q_STRGGTCAN',%20't_M01138',%203,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M00157">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_MA0072.1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_MA0072.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_5">
 <td style="vertical-align:top"><table style="width:100%">
 <colgroup></colgroup>
 <colgroup align="left"></colgroup>
@@ -2379,17 +2254,17 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 <tr class="tspace">
 <th>
 <i>p</i>-value</th>
-<td>3.88856e-06</td>
+<td>1.72525e-06</td>
 </tr>
 <tr>
 <th>
 <i>E</i>-value</th>
-<td>0.00811932</td>
+<td>0.00148716</td>
 </tr>
 <tr>
 <th>
 <i>q</i>-value</th>
-<td>0.00230746</td>
+<td>0.000985443</td>
 </tr>
 <tr class="tspace">
 <th>Overlap</th>
@@ -2404,195 +2279,21 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 <td>Normal</td>
 </tr>
 </table></td>
-<td><div class="logo_container"><img id="m_1_5" src="logo_STRGGTCAN_+MA0072.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "MA0072.1", false, 5));'></div></td>
+<td><div class="logo_container"><img id="m_1_2" src="align_STRGGTCAN_1_+MA0072.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 1, "MA0072.1", false, 5));'></div></td>
 </tr>
 <tr>
-<td style="text-align:center;"><a id="show_1_5" href="javascript:show_more(1,%205,%20'q_STRGGTCAN',%20't_MA0072.1',%205,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M01138">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M01268">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+<td style="text-align:center;"><a id="show_1_2" href="javascript:show_more(1,%202,%20'q_STRGGTCAN',%20't_1_MA0072.1',%205,%200)">Create custom LOGO ↧</a></td>
+<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_1_MA0066.1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_1_MA0258.1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
 </tr>
 <tr>
 <td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M01268"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+<a name="match_q_STRGGTCAN_t_1_MA0258.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
 </h4>
 </td>
 <td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
 </h4></td>
 </tr>
-<tr id="tr_1_6">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M01268">M01268</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>FXR</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>transfac_matrix.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>1.94915e-05</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>0.0406982</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>0.0101204</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>7</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>-2</td>
-</tr>
-<tr>
-<th>Orientation</th>
-<td>Normal</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_6" src="logo_STRGGTCAN_+M01268.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M01268", false, -2));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_6" href="javascript:show_more(1,%206,%20'q_STRGGTCAN',%20't_M01268',%20-2,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_MA0072.1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M01270">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M01270"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_7">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M01270">M01270</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>PPARG</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>transfac_matrix.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>4.13904e-05</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>0.0864232</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>0.0191029</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>7</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>-2</td>
-</tr>
-<tr>
-<th>Orientation</th>
-<td>Normal</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_7" src="logo_STRGGTCAN_+M01270.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M01270", false, -2));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_7" href="javascript:show_more(1,%207,%20'q_STRGGTCAN',%20't_M01270',%20-2,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M01268">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M00191">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M00191"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_8">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M00191">M00191</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>ER</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>transfac_matrix.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>7.58152e-05</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>0.158302</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>0.0314919</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>9</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>0</td>
-</tr>
-<tr>
-<th>Orientation</th>
-<td>Reverse Complement</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_8" src="logo_STRGGTCAN_-M00191.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M00191", true, 0));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_8" href="javascript:show_more(1,%208,%20'q_STRGGTCAN',%20't_M00191',%200,%201)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M01270">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_MA0258.1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_MA0258.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_9">
+<tr id="tr_1_3">
 <td style="vertical-align:top"><table style="width:100%">
 <colgroup></colgroup>
 <colgroup align="left"></colgroup>
@@ -2611,17 +2312,17 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 <tr class="tspace">
 <th>
 <i>p</i>-value</th>
-<td>8.94604e-05</td>
+<td>5.58189e-05</td>
 </tr>
 <tr>
 <th>
 <i>E</i>-value</th>
-<td>0.186793</td>
+<td>0.0481159</td>
 </tr>
 <tr>
 <th>
 <i>q</i>-value</th>
-<td>0.0337816</td>
+<td>0.0239124</td>
 </tr>
 <tr class="tspace">
 <th>Overlap</th>
@@ -2636,15 +2337,363 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 <td>Normal</td>
 </tr>
 </table></td>
-<td><div class="logo_container"><img id="m_1_9" src="logo_STRGGTCAN_+MA0258.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "MA0258.1", false, 0));'></div></td>
+<td><div class="logo_container"><img id="m_1_3" src="align_STRGGTCAN_1_+MA0258.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 1, "MA0258.1", false, 0));'></div></td>
 </tr>
 <tr>
-<td style="text-align:center;"><a id="show_1_9" href="javascript:show_more(1,%209,%20'q_STRGGTCAN',%20't_MA0258.1',%200,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M00191">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_MA0159.1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+<td style="text-align:center;"><a id="show_1_3" href="javascript:show_more(1,%203,%20'q_STRGGTCAN',%20't_1_MA0258.1',%200,%200)">Create custom LOGO ↧</a></td>
+<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_1_MA0072.1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_1_MA0071.1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
 </tr>
 <tr>
 <td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_MA0159.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+<a name="match_q_STRGGTCAN_t_1_MA0071.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+</h4>
+</td>
+<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
+</h4></td>
+</tr>
+<tr id="tr_1_4">
+<td style="vertical-align:top"><table style="width:100%">
+<colgroup></colgroup>
+<colgroup align="left"></colgroup>
+<tr>
+<th>Name</th>
+<td><a href="http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0071.1&amp;rm=present&amp;collection=CORE">MA0071.1</a></td>
+</tr>
+<tr>
+<th>Alt. Name</th>
+<td>RORA_1</td>
+</tr>
+<tr>
+<th>Database</th>
+<td>JASPAR_CORE_2009.meme</td>
+</tr>
+<tr class="tspace">
+<th>
+<i>p</i>-value</th>
+<td>0.000167999</td>
+</tr>
+<tr>
+<th>
+<i>E</i>-value</th>
+<td>0.144815</td>
+</tr>
+<tr>
+<th>
+<i>q</i>-value</th>
+<td>0.0518529</td>
+</tr>
+<tr class="tspace">
+<th>Overlap</th>
+<td>8</td>
+</tr>
+<tr>
+<th>Offset</th>
+<td>2</td>
+</tr>
+<tr>
+<th>Orientation</th>
+<td>Normal</td>
+</tr>
+</table></td>
+<td><div class="logo_container"><img id="m_1_4" src="align_STRGGTCAN_1_+MA0071.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 1, "MA0071.1", false, 2));'></div></td>
+</tr>
+<tr>
+<td style="text-align:center;"><a id="show_1_4" href="javascript:show_more(1,%204,%20'q_STRGGTCAN',%20't_1_MA0071.1',%202,%200)">Create custom LOGO ↧</a></td>
+<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_1_MA0258.1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_1_MA0160.1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+</tr>
+<tr>
+<td style="min-width:9em;">
+<a name="match_q_STRGGTCAN_t_1_MA0160.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+</h4>
+</td>
+<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
+</h4></td>
+</tr>
+<tr id="tr_1_5">
+<td style="vertical-align:top"><table style="width:100%">
+<colgroup></colgroup>
+<colgroup align="left"></colgroup>
+<tr>
+<th>Name</th>
+<td><a href="http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0160.1&amp;rm=present&amp;collection=CORE">MA0160.1</a></td>
+</tr>
+<tr>
+<th>Alt. Name</th>
+<td>NR4A2</td>
+</tr>
+<tr>
+<th>Database</th>
+<td>JASPAR_CORE_2009.meme</td>
+</tr>
+<tr class="tspace">
+<th>
+<i>p</i>-value</th>
+<td>0.000181561</td>
+</tr>
+<tr>
+<th>
+<i>E</i>-value</th>
+<td>0.156506</td>
+</tr>
+<tr>
+<th>
+<i>q</i>-value</th>
+<td>0.0518529</td>
+</tr>
+<tr class="tspace">
+<th>Overlap</th>
+<td>8</td>
+</tr>
+<tr>
+<th>Offset</th>
+<td>-1</td>
+</tr>
+<tr>
+<th>Orientation</th>
+<td>Normal</td>
+</tr>
+</table></td>
+<td><div class="logo_container"><img id="m_1_5" src="align_STRGGTCAN_1_+MA0160.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 1, "MA0160.1", false, -1));'></div></td>
+</tr>
+<tr>
+<td style="text-align:center;"><a id="show_1_5" href="javascript:show_more(1,%205,%20'q_STRGGTCAN',%20't_1_MA0160.1',%20-1,%200)">Create custom LOGO ↧</a></td>
+<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_1_MA0071.1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_1_MA0112.2">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+</tr>
+<tr>
+<td style="min-width:9em;">
+<a name="match_q_STRGGTCAN_t_1_MA0112.2"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+</h4>
+</td>
+<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
+</h4></td>
+</tr>
+<tr id="tr_1_6">
+<td style="vertical-align:top"><table style="width:100%">
+<colgroup></colgroup>
+<colgroup align="left"></colgroup>
+<tr>
+<th>Name</th>
+<td><a href="http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0112.2&amp;rm=present&amp;collection=CORE">MA0112.2</a></td>
+</tr>
+<tr>
+<th>Alt. Name</th>
+<td>ESR1</td>
+</tr>
+<tr>
+<th>Database</th>
+<td>JASPAR_CORE_2009.meme</td>
+</tr>
+<tr class="tspace">
+<th>
+<i>p</i>-value</th>
+<td>0.00040618</td>
+</tr>
+<tr>
+<th>
+<i>E</i>-value</th>
+<td>0.350127</td>
+</tr>
+<tr>
+<th>
+<i>q</i>-value</th>
+<td>0.099431</td>
+</tr>
+<tr class="tspace">
+<th>Overlap</th>
+<td>9</td>
+</tr>
+<tr>
+<th>Offset</th>
+<td>3</td>
+</tr>
+<tr>
+<th>Orientation</th>
+<td>Normal</td>
+</tr>
+</table></td>
+<td><div class="logo_container"><img id="m_1_6" src="align_STRGGTCAN_1_+MA0112.2.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 1, "MA0112.2", false, 3));'></div></td>
+</tr>
+<tr>
+<td style="text-align:center;"><a id="show_1_6" href="javascript:show_more(1,%206,%20'q_STRGGTCAN',%20't_1_MA0112.2',%203,%200)">Create custom LOGO ↧</a></td>
+<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_1_MA0160.1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_1_MA0065.2">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+</tr>
+<tr>
+<td style="min-width:9em;">
+<a name="match_q_STRGGTCAN_t_1_MA0065.2"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+</h4>
+</td>
+<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
+</h4></td>
+</tr>
+<tr id="tr_1_7">
+<td style="vertical-align:top"><table style="width:100%">
+<colgroup></colgroup>
+<colgroup align="left"></colgroup>
+<tr>
+<th>Name</th>
+<td><a href="http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0065.2&amp;rm=present&amp;collection=CORE">MA0065.2</a></td>
+</tr>
+<tr>
+<th>Alt. Name</th>
+<td>PPARG::RXRA</td>
+</tr>
+<tr>
+<th>Database</th>
+<td>JASPAR_CORE_2009.meme</td>
+</tr>
+<tr class="tspace">
+<th>
+<i>p</i>-value</th>
+<td>0.000578482</td>
+</tr>
+<tr>
+<th>
+<i>E</i>-value</th>
+<td>0.498652</td>
+</tr>
+<tr>
+<th>
+<i>q</i>-value</th>
+<td>0.115701</td>
+</tr>
+<tr class="tspace">
+<th>Overlap</th>
+<td>9</td>
+</tr>
+<tr>
+<th>Offset</th>
+<td>0</td>
+</tr>
+<tr>
+<th>Orientation</th>
+<td>Normal</td>
+</tr>
+</table></td>
+<td><div class="logo_container"><img id="m_1_7" src="align_STRGGTCAN_1_+MA0065.2.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 1, "MA0065.2", false, 0));'></div></td>
+</tr>
+<tr>
+<td style="text-align:center;"><a id="show_1_7" href="javascript:show_more(1,%207,%20'q_STRGGTCAN',%20't_1_MA0065.2',%200,%200)">Create custom LOGO ↧</a></td>
+<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_1_MA0112.2">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_1_MA0112.1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+</tr>
+<tr>
+<td style="min-width:9em;">
+<a name="match_q_STRGGTCAN_t_1_MA0112.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+</h4>
+</td>
+<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
+</h4></td>
+</tr>
+<tr id="tr_1_8">
+<td style="vertical-align:top"><table style="width:100%">
+<colgroup></colgroup>
+<colgroup align="left"></colgroup>
+<tr>
+<th>Name</th>
+<td><a href="http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0112.1&amp;rm=present&amp;collection=CORE">MA0112.1</a></td>
+</tr>
+<tr>
+<th>Alt. Name</th>
+<td>ESR1</td>
+</tr>
+<tr>
+<th>Database</th>
+<td>JASPAR_CORE_2009.meme</td>
+</tr>
+<tr class="tspace">
+<th>
+<i>p</i>-value</th>
+<td>0.000607686</td>
+</tr>
+<tr>
+<th>
+<i>E</i>-value</th>
+<td>0.523825</td>
+</tr>
+<tr>
+<th>
+<i>q</i>-value</th>
+<td>0.115701</td>
+</tr>
+<tr class="tspace">
+<th>Overlap</th>
+<td>9</td>
+</tr>
+<tr>
+<th>Offset</th>
+<td>0</td>
+</tr>
+<tr>
+<th>Orientation</th>
+<td>Normal</td>
+</tr>
+</table></td>
+<td><div class="logo_container"><img id="m_1_8" src="align_STRGGTCAN_1_+MA0112.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 1, "MA0112.1", false, 0));'></div></td>
+</tr>
+<tr>
+<td style="text-align:center;"><a id="show_1_8" href="javascript:show_more(1,%208,%20'q_STRGGTCAN',%20't_1_MA0112.1',%200,%200)">Create custom LOGO ↧</a></td>
+<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_1_MA0065.2">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_1_MA0451.1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+</tr>
+<tr>
+<td style="min-width:9em;">
+<a name="match_q_STRGGTCAN_t_1_MA0451.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+</h4>
+</td>
+<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
+</h4></td>
+</tr>
+<tr id="tr_1_9">
+<td style="vertical-align:top"><table style="width:100%">
+<colgroup></colgroup>
+<colgroup align="left"></colgroup>
+<tr>
+<th>Name</th>
+<td><a href="http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0451.1&amp;rm=present&amp;collection=CORE">MA0451.1</a></td>
+</tr>
+<tr>
+<th>Alt. Name</th>
+<td>kni</td>
+</tr>
+<tr>
+<th>Database</th>
+<td>JASPAR_CORE_2009.meme</td>
+</tr>
+<tr class="tspace">
+<th>
+<i>p</i>-value</th>
+<td>0.000906264</td>
+</tr>
+<tr>
+<th>
+<i>E</i>-value</th>
+<td>0.7812</td>
+</tr>
+<tr>
+<th>
+<i>q</i>-value</th>
+<td>0.155295</td>
+</tr>
+<tr class="tspace">
+<th>Overlap</th>
+<td>9</td>
+</tr>
+<tr>
+<th>Offset</th>
+<td>3</td>
+</tr>
+<tr>
+<th>Orientation</th>
+<td>Normal</td>
+</tr>
+</table></td>
+<td><div class="logo_container"><img id="m_1_9" src="align_STRGGTCAN_1_+MA0451.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 1, "MA0451.1", false, 3));'></div></td>
+</tr>
+<tr>
+<td style="text-align:center;"><a id="show_1_9" href="javascript:show_more(1,%209,%20'q_STRGGTCAN',%20't_1_MA0451.1',%203,%200)">Create custom LOGO ↧</a></td>
+<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_1_MA0112.1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_1_MA0159.1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+</tr>
+<tr>
+<td style="min-width:9em;">
+<a name="match_q_STRGGTCAN_t_1_MA0159.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
 </h4>
 </td>
 <td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
@@ -2669,17 +2718,17 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 <tr class="tspace">
 <th>
 <i>p</i>-value</th>
-<td>0.000151894</td>
+<td>0.0018114</td>
 </tr>
 <tr>
 <th>
 <i>E</i>-value</th>
-<td>0.317154</td>
+<td>1.56143</td>
 </tr>
 <tr>
 <th>
 <i>q</i>-value</th>
-<td>0.0525776</td>
+<td>0.238767</td>
 </tr>
 <tr class="tspace">
 <th>Overlap</th>
@@ -2694,15 +2743,15 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 <td>Normal</td>
 </tr>
 </table></td>
-<td><div class="logo_container"><img id="m_1_10" src="logo_STRGGTCAN_+MA0159.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "MA0159.1", false, -2));'></div></td>
+<td><div class="logo_container"><img id="m_1_10" src="align_STRGGTCAN_1_+MA0159.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 1, "MA0159.1", false, -2));'></div></td>
 </tr>
 <tr>
-<td style="text-align:center;"><a id="show_1_10" href="javascript:show_more(1,%2010,%20'q_STRGGTCAN',%20't_MA0159.1',%20-2,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_MA0258.1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_MA0071.1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+<td style="text-align:center;"><a id="show_1_10" href="javascript:show_more(1,%2010,%20'q_STRGGTCAN',%20't_1_MA0159.1',%20-2,%200)">Create custom LOGO ↧</a></td>
+<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_1_MA0451.1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_1_MA0129.1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
 </tr>
 <tr>
 <td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_MA0071.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+<a name="match_q_STRGGTCAN_t_1_MA0129.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
 </h4>
 </td>
 <td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
@@ -2714,11 +2763,11 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 <colgroup align="left"></colgroup>
 <tr>
 <th>Name</th>
-<td><a href="http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0071.1&amp;rm=present&amp;collection=CORE">MA0071.1</a></td>
+<td><a href="http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0129.1&amp;rm=present&amp;collection=CORE">MA0129.1</a></td>
 </tr>
 <tr>
 <th>Alt. Name</th>
-<td>RORA_1</td>
+<td>TGA1A</td>
 </tr>
 <tr>
 <th>Database</th>
@@ -2727,40 +2776,40 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 <tr class="tspace">
 <th>
 <i>p</i>-value</th>
-<td>0.000210068</td>
+<td>0.00327113</td>
 </tr>
 <tr>
 <th>
 <i>E</i>-value</th>
-<td>0.438622</td>
+<td>2.81971</td>
 </tr>
 <tr>
 <th>
 <i>q</i>-value</th>
-<td>0.067121</td>
+<td>0.379997</td>
 </tr>
 <tr class="tspace">
 <th>Overlap</th>
-<td>8</td>
+<td>7</td>
 </tr>
 <tr>
 <th>Offset</th>
-<td>2</td>
+<td>-1</td>
 </tr>
 <tr>
 <th>Orientation</th>
 <td>Normal</td>
 </tr>
 </table></td>
-<td><div class="logo_container"><img id="m_1_11" src="logo_STRGGTCAN_+MA0071.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "MA0071.1", false, 2));'></div></td>
+<td><div class="logo_container"><img id="m_1_11" src="align_STRGGTCAN_1_+MA0129.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 1, "MA0129.1", false, -1));'></div></td>
 </tr>
 <tr>
-<td style="text-align:center;"><a id="show_1_11" href="javascript:show_more(1,%2011,%20'q_STRGGTCAN',%20't_MA0071.1',%202,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_MA0159.1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M00959">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+<td style="text-align:center;"><a id="show_1_11" href="javascript:show_more(1,%2011,%20'q_STRGGTCAN',%20't_1_MA0129.1',%20-1,%200)">Create custom LOGO ↧</a></td>
+<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_1_MA0159.1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_1_MA0286.1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
 </tr>
 <tr>
 <td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M00959"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+<a name="match_q_STRGGTCAN_t_1_MA0286.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
 </h4>
 </td>
 <td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
@@ -2772,53 +2821,53 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 <colgroup align="left"></colgroup>
 <tr>
 <th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M00959">M00959</a></td>
+<td><a href="http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0286.1&amp;rm=present&amp;collection=CORE">MA0286.1</a></td>
 </tr>
 <tr>
 <th>Alt. Name</th>
-<td>ER</td>
+<td>CST6</td>
 </tr>
 <tr>
 <th>Database</th>
-<td>transfac_matrix.meme</td>
+<td>JASPAR_CORE_2009.meme</td>
 </tr>
 <tr class="tspace">
 <th>
 <i>p</i>-value</th>
-<td>0.000266538</td>
+<td>0.00366665</td>
 </tr>
 <tr>
 <th>
 <i>E</i>-value</th>
-<td>0.556532</td>
+<td>3.16065</td>
 </tr>
 <tr>
 <th>
 <i>q</i>-value</th>
-<td>0.0790813</td>
+<td>0.379997</td>
 </tr>
 <tr class="tspace">
 <th>Overlap</th>
-<td>8</td>
+<td>9</td>
 </tr>
 <tr>
 <th>Offset</th>
-<td>-1</td>
+<td>0</td>
 </tr>
 <tr>
 <th>Orientation</th>
-<td>Normal</td>
+<td>Reverse Complement</td>
 </tr>
 </table></td>
-<td><div class="logo_container"><img id="m_1_12" src="logo_STRGGTCAN_+M00959.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M00959", false, -1));'></div></td>
+<td><div class="logo_container"><img id="m_1_12" src="align_STRGGTCAN_1_-MA0286.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 1, "MA0286.1", true, 0));'></div></td>
 </tr>
 <tr>
-<td style="text-align:center;"><a id="show_1_12" href="javascript:show_more(1,%2012,%20'q_STRGGTCAN',%20't_M00959',%20-1,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_MA0071.1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M00156">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+<td style="text-align:center;"><a id="show_1_12" href="javascript:show_more(1,%2012,%20'q_STRGGTCAN',%20't_1_MA0286.1',%200,%201)">Create custom LOGO ↧</a></td>
+<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_1_MA0129.1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_2_UP00197_1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
 </tr>
 <tr>
 <td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M00156"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+<a name="match_q_STRGGTCAN_t_2_UP00197_1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
 </h4>
 </td>
 <td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
@@ -2830,30 +2879,204 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 <colgroup align="left"></colgroup>
 <tr>
 <th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M00156">M00156</a></td>
+<td><a href="http://the_brain.bwh.harvard.edu/uniprobe/details2?id=00197">UP00197_1</a></td>
 </tr>
 <tr>
 <th>Alt. Name</th>
-<td>RORalpha1</td>
+<td>Hoxc9_2367.2</td>
 </tr>
 <tr>
 <th>Database</th>
-<td>transfac_matrix.meme</td>
+<td>uniprobe_mouse.meme</td>
 </tr>
 <tr class="tspace">
 <th>
 <i>p</i>-value</th>
-<td>0.000306539</td>
+<td>0.00376988</td>
 </tr>
 <tr>
 <th>
 <i>E</i>-value</th>
-<td>0.640053</td>
+<td>3.24964</td>
 </tr>
 <tr>
 <th>
 <i>q</i>-value</th>
-<td>0.0848861</td>
+<td>0.379997</td>
+</tr>
+<tr class="tspace">
+<th>Overlap</th>
+<td>9</td>
+</tr>
+<tr>
+<th>Offset</th>
+<td>0</td>
+</tr>
+<tr>
+<th>Orientation</th>
+<td>Normal</td>
+</tr>
+</table></td>
+<td><div class="logo_container"><img id="m_1_13" src="align_STRGGTCAN_2_+UP00197_1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 2, "UP00197_1", false, 0));'></div></td>
+</tr>
+<tr>
+<td style="text-align:center;"><a id="show_1_13" href="javascript:show_more(1,%2013,%20'q_STRGGTCAN',%20't_2_UP00197_1',%200,%200)">Create custom LOGO ↧</a></td>
+<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_1_MA0286.1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_2_UP00050_1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+</tr>
+<tr>
+<td style="min-width:9em;">
+<a name="match_q_STRGGTCAN_t_2_UP00050_1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+</h4>
+</td>
+<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
+</h4></td>
+</tr>
+<tr id="tr_1_14">
+<td style="vertical-align:top"><table style="width:100%">
+<colgroup></colgroup>
+<colgroup align="left"></colgroup>
+<tr>
+<th>Name</th>
+<td><a href="http://the_brain.bwh.harvard.edu/uniprobe/details2?id=00050">UP00050_1</a></td>
+</tr>
+<tr>
+<th>Alt. Name</th>
+<td>Bhlhb2_primary</td>
+</tr>
+<tr>
+<th>Database</th>
+<td>uniprobe_mouse.meme</td>
+</tr>
+<tr class="tspace">
+<th>
+<i>p</i>-value</th>
+<td>0.00414911</td>
+</tr>
+<tr>
+<th>
+<i>E</i>-value</th>
+<td>3.57653</td>
+</tr>
+<tr>
+<th>
+<i>q</i>-value</th>
+<td>0.394988</td>
+</tr>
+<tr class="tspace">
+<th>Overlap</th>
+<td>9</td>
+</tr>
+<tr>
+<th>Offset</th>
+<td>2</td>
+</tr>
+<tr>
+<th>Orientation</th>
+<td>Reverse Complement</td>
+</tr>
+</table></td>
+<td><div class="logo_container"><img id="m_1_14" src="align_STRGGTCAN_2_-UP00050_1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 2, "UP00050_1", true, 2));'></div></td>
+</tr>
+<tr>
+<td style="text-align:center;"><a id="show_1_14" href="javascript:show_more(1,%2014,%20'q_STRGGTCAN',%20't_2_UP00050_1',%202,%201)">Create custom LOGO ↧</a></td>
+<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_2_UP00197_1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_1_MA0141.1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+</tr>
+<tr>
+<td style="min-width:9em;">
+<a name="match_q_STRGGTCAN_t_1_MA0141.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+</h4>
+</td>
+<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
+</h4></td>
+</tr>
+<tr id="tr_1_15">
+<td style="vertical-align:top"><table style="width:100%">
+<colgroup></colgroup>
+<colgroup align="left"></colgroup>
+<tr>
+<th>Name</th>
+<td><a href="http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0141.1&amp;rm=present&amp;collection=CORE">MA0141.1</a></td>
+</tr>
+<tr>
+<th>Alt. Name</th>
+<td>Esrrb</td>
+</tr>
+<tr>
+<th>Database</th>
+<td>JASPAR_CORE_2009.meme</td>
+</tr>
+<tr class="tspace">
+<th>
+<i>p</i>-value</th>
+<td>0.00470189</td>
+</tr>
+<tr>
+<th>
+<i>E</i>-value</th>
+<td>4.05303</td>
+</tr>
+<tr>
+<th>
+<i>q</i>-value</th>
+<td>0.424053</td>
+</tr>
+<tr class="tspace">
+<th>Overlap</th>
+<td>8</td>
+</tr>
+<tr>
+<th>Offset</th>
+<td>4</td>
+</tr>
+<tr>
+<th>Orientation</th>
+<td>Normal</td>
+</tr>
+</table></td>
+<td><div class="logo_container"><img id="m_1_15" src="align_STRGGTCAN_1_+MA0141.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 1, "MA0141.1", false, 4));'></div></td>
+</tr>
+<tr>
+<td style="text-align:center;"><a id="show_1_15" href="javascript:show_more(1,%2015,%20'q_STRGGTCAN',%20't_1_MA0141.1',%204,%200)">Create custom LOGO ↧</a></td>
+<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_2_UP00050_1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_2_UP00053_2">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+</tr>
+<tr>
+<td style="min-width:9em;">
+<a name="match_q_STRGGTCAN_t_2_UP00053_2"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+</h4>
+</td>
+<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
+</h4></td>
+</tr>
+<tr id="tr_1_16">
+<td style="vertical-align:top"><table style="width:100%">
+<colgroup></colgroup>
+<colgroup align="left"></colgroup>
+<tr>
+<th>Name</th>
+<td><a href="http://the_brain.bwh.harvard.edu/uniprobe/details2?id=00053">UP00053_2</a></td>
+</tr>
+<tr>
+<th>Alt. Name</th>
+<td>Rxra_secondary</td>
+</tr>
+<tr>
+<th>Database</th>
+<td>uniprobe_mouse.meme</td>
+</tr>
+<tr class="tspace">
+<th>
+<i>p</i>-value</th>
+<td>0.00529232</td>
+</tr>
+<tr>
+<th>
+<i>E</i>-value</th>
+<td>4.56198</td>
+</tr>
+<tr>
+<th>
+<i>q</i>-value</th>
+<td>0.453438</td>
 </tr>
 <tr class="tspace">
 <th>Overlap</th>
@@ -2868,253 +3091,21 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 <td>Normal</td>
 </tr>
 </table></td>
-<td><div class="logo_container"><img id="m_1_13" src="logo_STRGGTCAN_+M00156.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M00156", false, 4));'></div></td>
+<td><div class="logo_container"><img id="m_1_16" src="align_STRGGTCAN_2_+UP00053_2.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 2, "UP00053_2", false, 4));'></div></td>
 </tr>
 <tr>
-<td style="text-align:center;"><a id="show_1_13" href="javascript:show_more(1,%2013,%20'q_STRGGTCAN',%20't_M00156',%204,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M00959">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_MA0112.2">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_MA0112.2"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_14">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0112.2&amp;rm=present&amp;collection=CORE">MA0112.2</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>ESR1</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>JASPAR_CORE_2009.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>0.000429448</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>0.896688</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>0.111489</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>7</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>-2</td>
-</tr>
-<tr>
-<th>Orientation</th>
-<td>Reverse Complement</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_14" src="logo_STRGGTCAN_-MA0112.2.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "MA0112.2", true, -2));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_14" href="javascript:show_more(1,%2014,%20'q_STRGGTCAN',%20't_MA0112.2',%20-2,%201)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M00156">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_MA0160.1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+<td style="text-align:center;"><a id="show_1_16" href="javascript:show_more(1,%2016,%20'q_STRGGTCAN',%20't_2_UP00053_2',%204,%200)">Create custom LOGO ↧</a></td>
+<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_1_MA0141.1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_1_MA0074.1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
 </tr>
 <tr>
 <td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_MA0160.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_15">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0160.1&amp;rm=present&amp;collection=CORE">MA0160.1</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>NR4A2</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>JASPAR_CORE_2009.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>0.000740331</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>1.54581</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>0.170842</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>8</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>-1</td>
-</tr>
-<tr>
-<th>Orientation</th>
-<td>Normal</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_15" src="logo_STRGGTCAN_+MA0160.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "MA0160.1", false, -1));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_15" href="javascript:show_more(1,%2015,%20'q_STRGGTCAN',%20't_MA0160.1',%20-1,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_MA0112.2">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_MA0112.1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_MA0112.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_16">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0112.1&amp;rm=present&amp;collection=CORE">MA0112.1</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>ESR1</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>JASPAR_CORE_2009.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>0.00101281</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>2.11476</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>0.205449</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>8</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>-1</td>
-</tr>
-<tr>
-<th>Orientation</th>
-<td>Reverse Complement</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_16" src="logo_STRGGTCAN_-MA0112.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "MA0112.1", true, -1));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_16" href="javascript:show_more(1,%2016,%20'q_STRGGTCAN',%20't_MA0112.1',%20-1,%201)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_MA0160.1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M01032">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M01032"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+<a name="match_q_STRGGTCAN_t_1_MA0074.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
 </h4>
 </td>
 <td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
 </h4></td>
 </tr>
 <tr id="tr_1_17">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M01032">M01032</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>HNF4</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>transfac_matrix.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>0.00112829</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>2.35586</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>0.207355</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>6</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>-2</td>
-</tr>
-<tr>
-<th>Orientation</th>
-<td>Normal</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_17" src="logo_STRGGTCAN_+M01032.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M01032", false, -2));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_17" href="javascript:show_more(1,%2017,%20'q_STRGGTCAN',%20't_M01032',%20-2,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_MA0112.1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_MA0074.1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_MA0074.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_18">
 <td style="vertical-align:top"><table style="width:100%">
 <colgroup></colgroup>
 <colgroup align="left"></colgroup>
@@ -3133,17 +3124,17 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 <tr class="tspace">
 <th>
 <i>p</i>-value</th>
-<td>0.00122279</td>
+<td>0.00557641</td>
 </tr>
 <tr>
 <th>
 <i>E</i>-value</th>
-<td>2.55319</td>
+<td>4.80686</td>
 </tr>
 <tr>
 <th>
 <i>q</i>-value</th>
-<td>0.207355</td>
+<td>0.455026</td>
 </tr>
 <tr class="tspace">
 <th>Overlap</th>
@@ -3158,224 +3149,50 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 <td>Normal</td>
 </tr>
 </table></td>
-<td><div class="logo_container"><img id="m_1_18" src="logo_STRGGTCAN_+MA0074.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "MA0074.1", false, -2));'></div></td>
+<td><div class="logo_container"><img id="m_1_17" src="align_STRGGTCAN_1_+MA0074.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 1, "MA0074.1", false, -2));'></div></td>
 </tr>
 <tr>
-<td style="text-align:center;"><a id="show_1_18" href="javascript:show_more(1,%2018,%20'q_STRGGTCAN',%20't_MA0074.1',%20-2,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M01032">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M01202">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+<td style="text-align:center;"><a id="show_1_17" href="javascript:show_more(1,%2017,%20'q_STRGGTCAN',%20't_1_MA0074.1',%20-2,%200)">Create custom LOGO ↧</a></td>
+<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_2_UP00053_2">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_2_UP00079_1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
 </tr>
 <tr>
 <td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M01202"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+<a name="match_q_STRGGTCAN_t_2_UP00079_1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
 </h4>
 </td>
 <td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
 </h4></td>
 </tr>
-<tr id="tr_1_19">
+<tr id="tr_1_18">
 <td style="vertical-align:top"><table style="width:100%">
 <colgroup></colgroup>
 <colgroup align="left"></colgroup>
 <tr>
 <th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M01202">M01202</a></td>
+<td><a href="http://the_brain.bwh.harvard.edu/uniprobe/details2?id=00079">UP00079_1</a></td>
 </tr>
 <tr>
 <th>Alt. Name</th>
-<td>VDR:RXR</td>
+<td>Esrra_primary</td>
 </tr>
 <tr>
 <th>Database</th>
-<td>transfac_matrix.meme</td>
+<td>uniprobe_mouse.meme</td>
 </tr>
 <tr class="tspace">
 <th>
 <i>p</i>-value</th>
-<td>0.00122279</td>
+<td>0.00586155</td>
 </tr>
 <tr>
 <th>
 <i>E</i>-value</th>
-<td>2.55319</td>
+<td>5.05265</td>
 </tr>
 <tr>
 <th>
 <i>q</i>-value</th>
-<td>0.207355</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>7</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>-2</td>
-</tr>
-<tr>
-<th>Orientation</th>
-<td>Normal</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_19" src="logo_STRGGTCAN_+M01202.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M01202", false, -2));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_19" href="javascript:show_more(1,%2019,%20'q_STRGGTCAN',%20't_M01202',%20-2,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_MA0074.1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_MA0065.2">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_MA0065.2"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_20">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0065.2&amp;rm=present&amp;collection=CORE">MA0065.2</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>PPARG::RXRA</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>JASPAR_CORE_2009.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>0.00124799</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>2.6058</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>0.207355</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>9</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>0</td>
-</tr>
-<tr>
-<th>Orientation</th>
-<td>Normal</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_20" src="logo_STRGGTCAN_+MA0065.2.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "MA0065.2", false, 0));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_20" href="javascript:show_more(1,%2020,%20'q_STRGGTCAN',%20't_MA0065.2',%200,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M01202">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M01248">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M01248"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_21">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M01248">M01248</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>Dax1</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>transfac_matrix.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>0.0015006</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>3.13326</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>0.239737</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>9</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>6</td>
-</tr>
-<tr>
-<th>Orientation</th>
-<td>Normal</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_21" src="logo_STRGGTCAN_+M01248.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M01248", false, 6));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_21" href="javascript:show_more(1,%2021,%20'q_STRGGTCAN',%20't_M01248',%206,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_MA0065.2">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M00511">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M00511"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_22">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M00511">M00511</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>ERR</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>transfac_matrix.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>0.00157765</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>3.29413</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>0.242711</td>
+<td>0.456553</td>
 </tr>
 <tr class="tspace">
 <th>Overlap</th>
@@ -3390,50 +3207,166 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 <td>Normal</td>
 </tr>
 </table></td>
-<td><div class="logo_container"><img id="m_1_22" src="logo_STRGGTCAN_+M00511.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M00511", false, 4));'></div></td>
+<td><div class="logo_container"><img id="m_1_18" src="align_STRGGTCAN_2_+UP00079_1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 2, "UP00079_1", false, 4));'></div></td>
 </tr>
 <tr>
-<td style="text-align:center;"><a id="show_1_22" href="javascript:show_more(1,%2022,%20'q_STRGGTCAN',%20't_M00511',%204,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M01248">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M00528">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+<td style="text-align:center;"><a id="show_1_18" href="javascript:show_more(1,%2018,%20'q_STRGGTCAN',%20't_2_UP00079_1',%204,%200)">Create custom LOGO ↧</a></td>
+<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_1_MA0074.1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_2_UP00048_1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
 </tr>
 <tr>
 <td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M00528"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+<a name="match_q_STRGGTCAN_t_2_UP00048_1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
 </h4>
 </td>
 <td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
 </h4></td>
 </tr>
-<tr id="tr_1_23">
+<tr id="tr_1_19">
 <td style="vertical-align:top"><table style="width:100%">
 <colgroup></colgroup>
 <colgroup align="left"></colgroup>
 <tr>
 <th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M00528">M00528</a></td>
+<td><a href="http://the_brain.bwh.harvard.edu/uniprobe/details2?id=00048">UP00048_1</a></td>
 </tr>
 <tr>
 <th>Alt. Name</th>
-<td>PPAR</td>
+<td>Rara_primary</td>
 </tr>
 <tr>
 <th>Database</th>
-<td>transfac_matrix.meme</td>
+<td>uniprobe_mouse.meme</td>
 </tr>
 <tr class="tspace">
 <th>
 <i>p</i>-value</th>
-<td>0.00164774</td>
+<td>0.00624483</td>
 </tr>
 <tr>
 <th>
 <i>E</i>-value</th>
-<td>3.44048</td>
+<td>5.38304</td>
 </tr>
 <tr>
 <th>
 <i>q</i>-value</th>
-<td>0.24444</td>
+<td>0.465258</td>
+</tr>
+<tr class="tspace">
+<th>Overlap</th>
+<td>9</td>
+</tr>
+<tr>
+<th>Offset</th>
+<td>4</td>
+</tr>
+<tr>
+<th>Orientation</th>
+<td>Normal</td>
+</tr>
+</table></td>
+<td><div class="logo_container"><img id="m_1_19" src="align_STRGGTCAN_2_+UP00048_1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 2, "UP00048_1", false, 4));'></div></td>
+</tr>
+<tr>
+<td style="text-align:center;"><a id="show_1_19" href="javascript:show_more(1,%2019,%20'q_STRGGTCAN',%20't_2_UP00048_1',%204,%200)">Create custom LOGO ↧</a></td>
+<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_2_UP00079_1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_2_UP00009_2">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+</tr>
+<tr>
+<td style="min-width:9em;">
+<a name="match_q_STRGGTCAN_t_2_UP00009_2"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+</h4>
+</td>
+<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
+</h4></td>
+</tr>
+<tr id="tr_1_20">
+<td style="vertical-align:top"><table style="width:100%">
+<colgroup></colgroup>
+<colgroup align="left"></colgroup>
+<tr>
+<th>Name</th>
+<td><a href="http://the_brain.bwh.harvard.edu/uniprobe/details2?id=00009">UP00009_2</a></td>
+</tr>
+<tr>
+<th>Alt. Name</th>
+<td>Nr2f2_secondary</td>
+</tr>
+<tr>
+<th>Database</th>
+<td>uniprobe_mouse.meme</td>
+</tr>
+<tr class="tspace">
+<th>
+<i>p</i>-value</th>
+<td>0.00696188</td>
+</tr>
+<tr>
+<th>
+<i>E</i>-value</th>
+<td>6.00114</td>
+</tr>
+<tr>
+<th>
+<i>q</i>-value</th>
+<td>0.497069</td>
+</tr>
+<tr class="tspace">
+<th>Overlap</th>
+<td>9</td>
+</tr>
+<tr>
+<th>Offset</th>
+<td>4</td>
+</tr>
+<tr>
+<th>Orientation</th>
+<td>Normal</td>
+</tr>
+</table></td>
+<td><div class="logo_container"><img id="m_1_20" src="align_STRGGTCAN_2_+UP00009_2.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 2, "UP00009_2", false, 4));'></div></td>
+</tr>
+<tr>
+<td style="text-align:center;"><a id="show_1_20" href="javascript:show_more(1,%2020,%20'q_STRGGTCAN',%20't_2_UP00009_2',%204,%200)">Create custom LOGO ↧</a></td>
+<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_2_UP00048_1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_1_MA0150.1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+</tr>
+<tr>
+<td style="min-width:9em;">
+<a name="match_q_STRGGTCAN_t_1_MA0150.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+</h4>
+</td>
+<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
+</h4></td>
+</tr>
+<tr id="tr_1_21">
+<td style="vertical-align:top"><table style="width:100%">
+<colgroup></colgroup>
+<colgroup align="left"></colgroup>
+<tr>
+<th>Name</th>
+<td><a href="http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0150.1&amp;rm=present&amp;collection=CORE">MA0150.1</a></td>
+</tr>
+<tr>
+<th>Alt. Name</th>
+<td>NFE2L2</td>
+</tr>
+<tr>
+<th>Database</th>
+<td>JASPAR_CORE_2009.meme</td>
+</tr>
+<tr class="tspace">
+<th>
+<i>p</i>-value</th>
+<td>0.00763889</td>
+</tr>
+<tr>
+<th>
+<i>E</i>-value</th>
+<td>6.58472</td>
+</tr>
+<tr>
+<th>
+<i>q</i>-value</th>
+<td>0.52359</td>
 </tr>
 <tr class="tspace">
 <th>Overlap</th>
@@ -3445,266 +3378,34 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 </tr>
 <tr>
 <th>Orientation</th>
-<td>Normal</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_23" src="logo_STRGGTCAN_+M00528.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M00528", false, 2));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_23" href="javascript:show_more(1,%2023,%20'q_STRGGTCAN',%20't_M00528',%202,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M00511">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M01198">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M01198"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_24">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M01198">M01198</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>RXR:LXR-beta</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>transfac_matrix.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>0.00193569</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>4.04172</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>0.277255</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>7</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>-2</td>
-</tr>
-<tr>
-<th>Orientation</th>
-<td>Normal</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_24" src="logo_STRGGTCAN_+M01198.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M01198", false, -2));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_24" href="javascript:show_more(1,%2024,%20'q_STRGGTCAN',%20't_M01198',%20-2,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M00528">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M01217">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M01217"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_25">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M01217">M01217</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>NUR77</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>transfac_matrix.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>0.00221051</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>4.61555</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>0.287249</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>9</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>1</td>
-</tr>
-<tr>
-<th>Orientation</th>
 <td>Reverse Complement</td>
 </tr>
 </table></td>
-<td><div class="logo_container"><img id="m_1_25" src="logo_STRGGTCAN_-M01217.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M01217", true, 1));'></div></td>
+<td><div class="logo_container"><img id="m_1_21" src="align_STRGGTCAN_1_-MA0150.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 1, "MA0150.1", true, 2));'></div></td>
 </tr>
 <tr>
-<td style="text-align:center;"><a id="show_1_25" href="javascript:show_more(1,%2025,%20'q_STRGGTCAN',%20't_M01217',%201,%201)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M01198">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M00242">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+<td style="text-align:center;"><a id="show_1_21" href="javascript:show_more(1,%2021,%20'q_STRGGTCAN',%20't_1_MA0150.1',%202,%201)">Create custom LOGO ↧</a></td>
+<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_2_UP00009_2">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_1_MA0018.1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
 </tr>
 <tr>
 <td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M00242"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+<a name="match_q_STRGGTCAN_t_1_MA0018.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
 </h4>
 </td>
 <td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
 </h4></td>
 </tr>
-<tr id="tr_1_26">
+<tr id="tr_1_22">
 <td style="vertical-align:top"><table style="width:100%">
 <colgroup></colgroup>
 <colgroup align="left"></colgroup>
 <tr>
 <th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M00242">M00242</a></td>
+<td><a href="http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0018.1&amp;rm=present&amp;collection=CORE">MA0018.1</a></td>
 </tr>
 <tr>
 <th>Alt. Name</th>
-<td>PPARalpha:RXRalpha</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>transfac_matrix.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>0.00225302</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>4.70431</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>0.287249</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>9</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>5</td>
-</tr>
-<tr>
-<th>Orientation</th>
-<td>Normal</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_26" src="logo_STRGGTCAN_+M00242.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M00242", false, 5));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_26" href="javascript:show_more(1,%2026,%20'q_STRGGTCAN',%20't_M00242',%205,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M01217">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M01033">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M01033"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_27">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M01033">M01033</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>HNF4</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>transfac_matrix.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>0.0022814</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>4.76356</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>0.287249</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>6</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>-2</td>
-</tr>
-<tr>
-<th>Orientation</th>
-<td>Normal</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_27" src="logo_STRGGTCAN_+M01033.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M01033", false, -2));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_27" href="javascript:show_more(1,%2027,%20'q_STRGGTCAN',%20't_M01033',%20-2,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M00242">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_MA0451.1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_MA0451.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_28">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0451.1&amp;rm=present&amp;collection=CORE">MA0451.1</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>kni</td>
+<td>CREB1</td>
 </tr>
 <tr>
 <th>Database</th>
@@ -3713,423 +3414,17 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 <tr class="tspace">
 <th>
 <i>p</i>-value</th>
-<td>0.00230486</td>
+<td>0.0079779</td>
 </tr>
 <tr>
 <th>
 <i>E</i>-value</th>
-<td>4.81254</td>
+<td>6.87695</td>
 </tr>
 <tr>
 <th>
 <i>q</i>-value</th>
-<td>0.287249</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>9</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>3</td>
-</tr>
-<tr>
-<th>Orientation</th>
-<td>Normal</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_28" src="logo_STRGGTCAN_+MA0451.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "MA0451.1", false, 3));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_28" href="javascript:show_more(1,%2028,%20'q_STRGGTCAN',%20't_MA0451.1',%203,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M01033">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M01227">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M01227"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_29">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M01227">M01227</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>MAFB</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>transfac_matrix.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>0.00235123</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>4.90936</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>0.287249</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>5</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>-4</td>
-</tr>
-<tr>
-<th>Orientation</th>
-<td>Reverse Complement</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_29" src="logo_STRGGTCAN_-M01227.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M01227", true, -4));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_29" href="javascript:show_more(1,%2029,%20'q_STRGGTCAN',%20't_M01227',%20-4,%201)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_MA0451.1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M00202">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M00202"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_30">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M00202">M00202</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>CRP</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>transfac_matrix.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>0.00264918</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>5.53149</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>0.308088</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>9</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>13</td>
-</tr>
-<tr>
-<th>Orientation</th>
-<td>Normal</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_30" src="logo_STRGGTCAN_+M00202.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M00202", false, 13));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_30" href="javascript:show_more(1,%2030,%20'q_STRGGTCAN',%20't_M00202',%2013,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M01227">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M00226">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M00226"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_31">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M00226">M00226</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>P</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>transfac_matrix.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>0.0026768</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>5.58916</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>0.308088</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>6</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>3</td>
-</tr>
-<tr>
-<th>Orientation</th>
-<td>Reverse Complement</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_31" src="logo_STRGGTCAN_-M00226.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M00226", true, 3));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_31" href="javascript:show_more(1,%2031,%20'q_STRGGTCAN',%20't_M00226',%203,%201)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M00202">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M01282">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M01282"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_32">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M01282">M01282</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>PPARA</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>transfac_matrix.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>0.00274432</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>5.73013</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>0.308088</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>7</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>-1</td>
-</tr>
-<tr>
-<th>Orientation</th>
-<td>Reverse Complement</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_32" src="logo_STRGGTCAN_-M01282.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M01282", true, -1));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_32" href="javascript:show_more(1,%2032,%20'q_STRGGTCAN',%20't_M01282',%20-1,%201)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M00226">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M00763">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M00763"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_33">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M00763">M00763</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>PPAR</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>transfac_matrix.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>0.00319369</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>6.66843</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>0.349101</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>7</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>-2</td>
-</tr>
-<tr>
-<th>Orientation</th>
-<td>Reverse Complement</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_33" src="logo_STRGGTCAN_-M00763.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M00763", true, -2));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_33" href="javascript:show_more(1,%2033,%20'q_STRGGTCAN',%20't_M00763',%20-2,%201)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M01282">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M00172">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M00172"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_34">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M00172">M00172</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>AP-1</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>transfac_matrix.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>0.00382363</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>7.98374</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>0.396792</td>
-</tr>
-<tr class="tspace">
-<th>Overlap</th>
-<td>9</td>
-</tr>
-<tr>
-<th>Offset</th>
-<td>1</td>
-</tr>
-<tr>
-<th>Orientation</th>
-<td>Reverse Complement</td>
-</tr>
-</table></td>
-<td><div class="logo_container"><img id="m_1_34" src="logo_STRGGTCAN_-M00172.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M00172", true, 1));'></div></td>
-</tr>
-<tr>
-<td style="text-align:center;"><a id="show_1_34" href="javascript:show_more(1,%2034,%20'q_STRGGTCAN',%20't_M00172',%201,%201)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M00763">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M00965">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
-</tr>
-<tr>
-<td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M00965"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
-</h4>
-</td>
-<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
-</h4></td>
-</tr>
-<tr id="tr_1_35">
-<td style="vertical-align:top"><table style="width:100%">
-<colgroup></colgroup>
-<colgroup align="left"></colgroup>
-<tr>
-<th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M00965">M00965</a></td>
-</tr>
-<tr>
-<th>Alt. Name</th>
-<td>LXR,</td>
-</tr>
-<tr>
-<th>Database</th>
-<td>transfac_matrix.meme</td>
-</tr>
-<tr class="tspace">
-<th>
-<i>p</i>-value</th>
-<td>0.00391656</td>
-</tr>
-<tr>
-<th>
-<i>E</i>-value</th>
-<td>8.17777</td>
-</tr>
-<tr>
-<th>
-<i>q</i>-value</th>
-<td>0.396792</td>
+<td>0.525795</td>
 </tr>
 <tr class="tspace">
 <th>Overlap</th>
@@ -4144,69 +3439,127 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 <td>Reverse Complement</td>
 </tr>
 </table></td>
-<td><div class="logo_container"><img id="m_1_35" src="logo_STRGGTCAN_-M00965.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M00965", true, -1));'></div></td>
+<td><div class="logo_container"><img id="m_1_22" src="align_STRGGTCAN_1_-MA0018.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 1, "MA0018.1", true, -1));'></div></td>
 </tr>
 <tr>
-<td style="text-align:center;"><a id="show_1_35" href="javascript:show_more(1,%2035,%20'q_STRGGTCAN',%20't_M00965',%20-1,%201)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M00172">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_M00762">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+<td style="text-align:center;"><a id="show_1_22" href="javascript:show_more(1,%2022,%20'q_STRGGTCAN',%20't_1_MA0018.1',%20-1,%201)">Create custom LOGO ↧</a></td>
+<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_1_MA0150.1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_2_UP00009_1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
 </tr>
 <tr>
 <td style="min-width:9em;">
-<a name="match_q_STRGGTCAN_t_M00762"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+<a name="match_q_STRGGTCAN_t_2_UP00009_1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
 </h4>
 </td>
 <td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
 </h4></td>
 </tr>
-<tr id="tr_1_36">
+<tr id="tr_1_23">
 <td style="vertical-align:top"><table style="width:100%">
 <colgroup></colgroup>
 <colgroup align="left"></colgroup>
 <tr>
 <th>Name</th>
-<td><a href="https://portal.biobase-international.com/cgi-bin/build_t/idb/1.0/pageview.cgi?view=MatrixReport&amp;matrix_acc=M00762">M00762</a></td>
+<td><a href="http://the_brain.bwh.harvard.edu/uniprobe/details2?id=00009">UP00009_1</a></td>
 </tr>
 <tr>
 <th>Alt. Name</th>
-<td>PPAR,</td>
+<td>Nr2f2_primary</td>
 </tr>
 <tr>
 <th>Database</th>
-<td>transfac_matrix.meme</td>
+<td>uniprobe_mouse.meme</td>
 </tr>
 <tr class="tspace">
 <th>
 <i>p</i>-value</th>
-<td>0.00437918</td>
+<td>0.00861988</td>
 </tr>
 <tr>
 <th>
 <i>E</i>-value</th>
-<td>9.14373</td>
+<td>7.43033</td>
 </tr>
 <tr>
 <th>
 <i>q</i>-value</th>
-<td>0.433098</td>
+<td>0.547065</td>
 </tr>
 <tr class="tspace">
 <th>Overlap</th>
-<td>7</td>
+<td>9</td>
 </tr>
 <tr>
 <th>Offset</th>
-<td>-2</td>
+<td>4</td>
 </tr>
 <tr>
 <th>Orientation</th>
 <td>Normal</td>
 </tr>
 </table></td>
-<td><div class="logo_container"><img id="m_1_36" src="logo_STRGGTCAN_+M00762.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", "M00762", false, -2));'></div></td>
+<td><div class="logo_container"><img id="m_1_23" src="align_STRGGTCAN_2_+UP00009_1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 2, "UP00009_1", false, 4));'></div></td>
 </tr>
 <tr>
-<td style="text-align:center;"><a id="show_1_36" href="javascript:show_more(1,%2036,%20'q_STRGGTCAN',%20't_M00762',%20-2,%200)">Create custom LOGO ↧</a></td>
-<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_M00965">Previous Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+<td style="text-align:center;"><a id="show_1_23" href="javascript:show_more(1,%2023,%20'q_STRGGTCAN',%20't_2_UP00009_1',%204,%200)">Create custom LOGO ↧</a></td>
+<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_1_MA0018.1">Previous Match</a>] [<a href="#match_q_STRGGTCAN_t_1_MA0016.1">Next Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
+</tr>
+<tr>
+<td style="min-width:9em;">
+<a name="match_q_STRGGTCAN_t_1_MA0016.1"></a><h4>Summary <a href="#summary_doc" class="help"><div class="help"></div></a>
+</h4>
+</td>
+<td style="min-width:11em;"><h4>Alignment <a href="#alignment_doc" class="help"><div class="help"></div></a>
+</h4></td>
+</tr>
+<tr id="tr_1_24">
+<td style="vertical-align:top"><table style="width:100%">
+<colgroup></colgroup>
+<colgroup align="left"></colgroup>
+<tr>
+<th>Name</th>
+<td><a href="http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0016.1&amp;rm=present&amp;collection=CORE">MA0016.1</a></td>
+</tr>
+<tr>
+<th>Alt. Name</th>
+<td>usp</td>
+</tr>
+<tr>
+<th>Database</th>
+<td>JASPAR_CORE_2009.meme</td>
+</tr>
+<tr class="tspace">
+<th>
+<i>p</i>-value</th>
+<td>0.00899718</td>
+</tr>
+<tr>
+<th>
+<i>E</i>-value</th>
+<td>7.75557</td>
+</tr>
+<tr>
+<th>
+<i>q</i>-value</th>
+<td>0.550617</td>
+</tr>
+<tr class="tspace">
+<th>Overlap</th>
+<td>8</td>
+</tr>
+<tr>
+<th>Offset</th>
+<td>-1</td>
+</tr>
+<tr>
+<th>Orientation</th>
+<td>Normal</td>
+</tr>
+</table></td>
+<td><div class="logo_container"><img id="m_1_24" src="align_STRGGTCAN_1_+MA0016.1.png" class="logo" onerror='push_task(new FixLogoTask(this.id, "STRGGTCAN", 1, "MA0016.1", false, -1));'></div></td>
+</tr>
+<tr>
+<td style="text-align:center;"><a id="show_1_24" href="javascript:show_more(1,%2024,%20'q_STRGGTCAN',%20't_1_MA0016.1',%20-1,%200)">Create custom LOGO ↧</a></td>
+<td style="text-align:right">[<a href="#match_q_STRGGTCAN_t_2_UP00009_1">Previous Match</a>] [<a href="#query_q_STRGGTCAN">Query Top</a>]</td>
 </tr>
 </table></div>
 <a name="program"></a><div class="bar">
@@ -4214,17 +3567,20 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 <a href="#query_q_STRGGTCAN">Previous</a> <a href="#doc">Next</a> <a href="#top">Top</a>
 </div>
 <div class="subsection">
-<a name="version"></a><h5>TOMTOM version</h5>4.4.0 (Release date: Tue Apr 27 10:09:30 EST 2010)
+<a name="version"></a><h5>TOMTOM version</h5>4.7.0 (Release date: Tue Jan 10 13:08:34 EST 2012)
       </div>
 <div class="subsection">
 <a name="reference"></a><h5>Reference</h5>
-        Shobhit Gupta, John A. Stamatoyannopoulos, Timothy L. Bailey and William Stafford Noble, "Quantifying similarity between motifs", <br>
-        Genome Biology, 8:R24, 2007
-      </div>
+<span class="citation">
+          Shobhit Gupta, JA Stamatoyannopolous, Timothy Bailey and William Stafford Noble,
+          "Quantifying similarity between motifs",
+          <i>Genome Biology</i>, <b>8</b>(2):R24, 2007.
+        </span>
+</div>
 <div class="subsection">
 <a name="command"></a><h5>Command line summary</h5>
-<textarea rows="1" style="width:100%;" readonly>tomtom -oc . -verbosity 1 -min-overlap 5 -mi 1 -dist pearson -evalue -thresh 10 -no-ssc STRGGTCAN.meme db/JASPAR_CORE_2009.meme db/transfac_matrix.meme db/uniprobe_mouse.meme</textarea><br>Background letter frequencies (from first motif database):<br><div style="margin-left:25px;">A: 0.250   C: 0.250   G: 0.250   T: 0.250</div>
-<br>Result calculation took 1.466 seconds<br>
+<textarea rows="1" style="width:100%;" readonly>tomtom -min-overlap 5 -mi 1 -dist pearson -evalue -thresh 10 -no-ssc STRGGTCAN.meme JASPAR_CORE_2009.meme uniprobe_mouse.meme</textarea><br>Background letter frequencies (from first motif database):<br><div style="margin-left:25px;">A: 0.250   C: 0.250   G: 0.250   T: 0.250</div>
+<br>Result calculation took 2.548 seconds<br>
 </div>
 <a href="javascript:showHidden('model')" id="model_activator">show model parameters...</a><div class="subsection" id="model_data" style="display:none;">
 <h5>Model parameters</h5>
@@ -4232,8 +3588,8 @@ letter-probability matrix: alength= 4 w= 7 nsites= 13 E= 0
 distance_measure      = value: "pearson"
 threshold             = type: "evalue"
 background            = from: "first_target", A: "0.25", C: "0.25", G: "0.25", T: "0.25"
-host                  = meme.nbcr.net
-when                  = Mon Aug 30 18:59:26 2010
+host                  = tlb-squirrel
+when                  = Tue Jan 10 13:37:08 2012
 </textarea>
 </div>
 <a href="javascript:hideShown('model')" style="display:none;" id="model_deactivator">hide model parameters...</a>
@@ -4341,7 +3697,7 @@ when                  = Mon Aug 30 18:59:26 2010
 <dt>SSC</dt>
 <dd>Toggle adding pseudocounts for <b>S</b>mall <b>S</b>ample <b>C</b>orrection.</dd>
 <dt>Flip</dt>
-<dd>Toggle a full reverse complement the alignment.</dd>
+<dd>Toggle a full reverse complement of the alignment.</dd>
 <dt>Width</dt>
 <dd>Specify the width of the generated motif.</dd>
 <dt>Height</dt>
