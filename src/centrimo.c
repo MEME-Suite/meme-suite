@@ -807,6 +807,7 @@ static char* prepare_description(CENTRIMO_OPTIONS_T* options) {
     shift++;
   }
   // merge 3 or more new lines into two
+  found = 0;
   for (; desc[i] != '\0'; i++) {
     if (desc[i] != '\n') found = 0;
     else found++;
