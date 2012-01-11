@@ -37,7 +37,7 @@
    <xsl:value-of select="@qvalue"/>
    <xsl:text>&#9;</xsl:text>
    <!-- Matched sequence -->
-   <xsl:value-of select="text()"/>
+   <xsl:value-of select="substring(text(), 2)"/>
   </xsl:template>
 
 </xsl:stylesheet>

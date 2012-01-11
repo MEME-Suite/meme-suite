@@ -684,7 +684,7 @@ static void mcast_read_and_score(
 
       int i_match = 0;
       int start_match = get_start_match(partial_match);
-      int end_match = get_end_match(partial_match);
+      int end_match = get_end_match(partial_match) + 1;
       for (i_match = start_match; i_match < end_match; i_match++) {
 
         int i_state = get_trace_item(i_match, partial_match);
@@ -693,8 +693,8 @@ static void mcast_read_and_score(
         // Are we at the start of a motif?
         if (this_state->type == START_MOTIF_STATE) {
           char *motif_id = get_state_motif_id(FALSE, this_state);
-				  int start = seq_offset + i_match;
-				  int stop = start + this_state->w_motif - 1;
+				  int start = seq_offset + i_match + 1;
+				  int stop = start + this_state->w_motif;
 				  char strand = get_strand(this_state);
           double s = get_matrix_cell(this_state->i_motif, i_match, motif_score_matrix);
 				  double pvalue = pow(2.0, -s) * options->motif_p_thresh;
@@ -717,7 +717,7 @@ static void mcast_read_and_score(
        
       // Extract the matched sub-sequence
       // from the full sequence.
-      int match_length = end_match - start_match;
+      int match_length = end_match - start_match + 1;
       char* match_seq = mm_malloc((match_length + 1) * sizeof(char));
       strncpy(match_seq, raw_seq + start_match - 1, match_length);
       match_seq[match_length] = 0;
