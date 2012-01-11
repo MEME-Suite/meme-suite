@@ -62,7 +62,7 @@ const char* CENTRIMO_USAGE =
   "                               are ignored; default: %.1g\n"
   "     --ethresh <thresh>       evalue threshold for including in results;\n"
   "                               default: %g\n"
-  "     --maxwin <window>        maximum width of the central window to\n"
+  "     --maxbin <width>         maximum width of the central region (bin) to\n"
   "                               consider; default: use the sequence length\n"
   "     --norc                   do not scan with the reverse complement motif\n"
   "     --noflip                 do not 'flip' the sequence; use rc of motif instead;\n"
@@ -198,7 +198,7 @@ static void process_command_line(
     {"score", REQUIRED_VALUE},
     {"motif-pseudo", REQUIRED_VALUE},
     {"ethresh", REQUIRED_VALUE},
-    {"maxwin", REQUIRED_VALUE},
+    {"maxbin", REQUIRED_VALUE},
     {"norc", NO_VALUE},
     {"noflip", NO_VALUE},
     {"desc", REQUIRED_VALUE},
@@ -262,8 +262,10 @@ static void process_command_line(
     else if (strcmp(option_name, "ethresh") == 0){
       options->evalue_thresh = atof(option_value);
     }
-    else if (strcmp(option_name, "maxwin") == 0){
-      options->max_window = atoi(option_value);
+    else if (strcmp(option_name, "maxbin") == 0){
+      // max_window is one less than the number of places a motif can align
+      // within the central window
+      options->max_window = atoi(option_value) - 1;  
     }
     else if (strcmp(option_name, "motif") == 0){
       rbtree_put(options->selected_motifs, option_value, NULL);
@@ -541,8 +543,8 @@ static MOTIF_STATS_T* compute_stats(int max_window, int sequence_length,
     }
   }
   stats->log_adj_pvalue = LOGEV(log(stats->n_win_tested), stats->log_pvalue);
-  DEBUG_FMT(HIGHER_VERBOSE, "best window: %d sites: %g "
-      "log_adj_p-value: %g (%d tests)\n", stats->central_window, 
+  DEBUG_FMT(HIGHER_VERBOSE, "best bin: %d sites: %g "
+      "log_adj_p-value: %g (%d tests)\n", stats->central_window+1, 
       stats->central_sites, stats->log_adj_pvalue, 
       stats->n_win_tested);
   return stats;
@@ -605,7 +607,7 @@ static void output_motif_json(JSONWR_T* json, MOTIF_STATS_T* stats,
     jsonwr_end_array_value(json);
   }
   jsonwr_end_array_value(json);
-  jsonwr_lng_prop(json, "bin_width", stats->central_window);
+  jsonwr_lng_prop(json, "bin_width", stats->central_window+1);
   jsonwr_dbl_prop(json, "bin_sites", stats->central_sites);
   jsonwr_lng_prop(json, "total_sites", counts->total_sites);
   jsonwr_dbl_prop(json, "log_pvalue", stats->log_adj_pvalue);
@@ -670,7 +672,7 @@ static void output_centrimo_text(CENTRIMO_OPTIONS_T *options, int motifN,
     fputs("\t", text_file);
     print_log_value(text_file, stats->log_adj_pvalue, 1);
     fprintf(text_file, "\t%.2f\t%d\t%d\t%.0f\t%ld\t%.5f\t", 
-        stats->log_adj_pvalue, stats->central_window, stats->all_window, 
+        stats->log_adj_pvalue, stats->central_window+1, stats->all_window, 
         stats->central_sites, stats->total_sites, 
         stats->central_prob);
     print_log_value(text_file, stats->log_pvalue, 1);
@@ -941,7 +943,7 @@ int main(int argc, char *argv[]) {
     jsonwr_dbl_prop(json, "motif-pseudo", options.pseudocount);
     jsonwr_dbl_prop(json, "score", options.score_thresh);
     jsonwr_dbl_prop(json, "ethresh", options.evalue_thresh);
-    jsonwr_lng_prop(json, "maxwin", options.max_window);
+    jsonwr_lng_prop(json, "maxbin", options.max_window+1);
     jsonwr_bool_prop(json, "norc", !options.scan_both_strands);
     jsonwr_bool_prop(json, "noflip", options.no_flip);
     jsonwr_end_object_value(json);
