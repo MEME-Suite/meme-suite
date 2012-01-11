@@ -466,14 +466,8 @@ AC_CONFIG_FILES([Makefile \
     doc/Makefile \
     doc/examples/Makefile \
     doc/examples/compute_prior_dist_example_output_files/Makefile \
-    doc/examples/fimo_example_output_files/Makefile \
-    doc/examples/glam2_example_output_files/Makefile \
-    doc/examples/glam2scan_example_output_files/Makefile \
-    doc/examples/mast_example_output_files/Makefile \
     doc/examples/mcast_example_output_files/Makefile \
-    doc/examples/meme_example_output_files/Makefile \
     doc/examples/sample_opal_scripts/Makefile \
-    doc/examples/tomtom_example_output_files/Makefile \
     doc/images/Makefile \
     etc/Makefile \
     src/filters/Makefile \
