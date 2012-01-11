@@ -58,8 +58,16 @@ endif
 ex_DATA = $(EXAMPLES)
 
 install-data-hook:
+	tar xzvf centrimo_example_output_files.tgz -C $(other_exdir)
+	tar xzvf dreme_example_output_files.tgz -C $(other_exdir)
+	tar xzvf fimo_example_output_files.tgz -C $(other_exdir)
+	tar xzvf glam2_example_output_files.tgz -C $(other_exdir)
+	tar xzvf glam2scan_example_output_files.tgz -C $(other_exdir)
+	tar xzvf mast_example_output_files.tgz -C $(other_exdir)
+	tar xzvf meme_example_output_files.tgz -C $(other_exdir)
 	tar xzvf memechip_example_output_files.tgz -C $(other_exdir)
 	tar xzvf spamo_example_output_files.tgz -C $(other_exdir)
+	tar xzvf tomtom_example_output_files.tgz -C $(other_exdir)
 
 # If .svnignore file doesn't exist
 # create an empty one
