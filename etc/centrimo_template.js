@@ -962,6 +962,8 @@ function draw_x_axis(ctx, w, h, graph) {
   ctx.save();
   ctx.translate(w / 2, 0);
   var tick_max = graph['length'] / 2;
+  var nticks = 5
+  var tick_inc = Math.round(tick_max / (10*nticks)) * 10
   var scale_x = w / graph['length'];
   ctx.beginPath();
   ctx.moveTo(0.5, -5);
@@ -971,7 +973,8 @@ function draw_x_axis(ctx, w, h, graph) {
   ctx.textBaseline = "top";
   ctx.textAlign = "center";
   ctx.fillText("0", 0, 5);
-  for (var i = 50; i < tick_max; i += 50) {
+  //for (var i = 50; i < tick_max; i += 50) {
+  for (var i = tick_inc; i < tick_max; i += tick_inc) {
     var x = Math.round(i * scale_x) + 0.5;
     ctx.beginPath();
     ctx.moveTo(x, -5);
