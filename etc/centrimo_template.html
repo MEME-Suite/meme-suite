@@ -15,6 +15,20 @@
       <canvas id="logo_popup_canvas_rc" width="200" height="50"></canvas>
     </div>
     <!-- Help popups -->
+    <div class="pop_content" id="pop_prob_graph">
+      <p>Each "site-probability" graph shows the probability of the
+      <b>best</b> site of a given motif occuring at a given position in the
+      input sequences.  This probability is based only on sequences that
+      contain at least one site with score greater than the 
+      score threshold (<script>document.write(data['options']['score'])</script> bits).</p>
+      <p>Points (X,Y) on the plot are:</p>
+      <p>&nbsp;&nbsp;Y = Pr(best site occurs at position X | sequence contains a site)</p>
+      <p><b>Note:</b>The plots are smoothed according to the function 
+      selected from the "Smoothing" menu on the right.  Setting the smoothing
+      window size to 1 turns off smoothing.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_plotting">
       <p>This shows a listing of all motifs currently plotted on the graph.</p>
       <p>The color used to plot a motif can be changed by clicking on the
@@ -33,22 +47,36 @@
     <div class="pop_content" id="pop_graph">
       <p>These options change the display of the graph.</p>
       <dl>
-        <dt>Plotting</dt>
+        <dt>Smoothing:</dt>
         <dd>Allows selection of the smoothing function applied to the graph. 
         The weighted moving average option uses weights shaped as an isosceles 
-        triangle where then central point (or points in an even sized window) 
-        gets the maximum weight. The moving average simply weights all points
-        in the window equally.</dd>
+        triangle where the central point (or points in an even sized window) 
+        get the maximum weight. The moving average simply weights all points
+        in the smoothing window equally. <b>Note:</b>Setting the smoothing 
+	window size to 1 turns off smoothing.</dd>
         <dt>Window</dt>
-        <dd>The window size used to smooth the graph. The larger the window size
-        the smoother the graph at the cost of hiding detail. Below a window size
-        of 10, thin lines are used on the graph.</dd>
+        <dd>The window size used to smooth the graph. The larger the smoothing
+        window size, the smoother the graph, at the cost of hiding detail. 
+        Below a smoothing window size of 10, thinner lines are used on the 
+        graph to allow more detail to be visible. <b>Note:</b>Remember to press
+        "return" or "enter" after changing the number in the input box in
+        order to see the effect of the new smoothing window size.</dd>
         <dt>Legend</dt>
-        <dd>Choose to display/disable the on-graph legend. The legend can be moved by
-        clicking on the graph.</dd>
+        <dd>Choose to display/disable the on-graph legend. The legend can be 
+	moved by clicking on the graph.</dd>
       </dl>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_filtering">
+      <p>List only centrally enriched motifs that meet the selected filter criteria below.
+      <b>Note:</b> Selected motifs are always listed; deselect all motifs first by clicking on
+      the "X" above the color swatches if you wish to filter all motifs.</p>
+      <b>Note:</b>To filter on "ID" or "Name", you can enter any Javascript regular
+      expression pattern.  See <a href="http://www.w3schools.com/jsref/jsref_obj_regexp.asp">here</a>
+      documentation on Javascript regular expression patterns.
+      <div style="float:right; bottom:0px;">[
+	<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_db">
       <p>The name of the database (file name) that contains the motif.</p>
@@ -163,7 +191,7 @@
       <div>
         <div style="float:left; width:70%">
           <h4 id="graph_sec">Motif Probability Graph (score &ge; 
-            <script>document.write(data['options']['score']);</script> bits)</h4>
+            <script>document.write(data['options']['score']);</script> bits)&nbsp;<div class="help" onclick="help_popup(this, 'pop_prob_graph')"/></h4>
           <canvas id="graph" width="700" height="400" onclick="move_legend(event)"></canvas>
         </div>
         <div class="graph_options_section">
@@ -178,7 +206,7 @@
           </div>
           <h5>Graph&nbsp;<div class="help" onclick="help_popup(this, 'pop_graph')"/></h5>
           <div>
-            <label for="plot_type">Plotting:</label>
+            <label for="plot_type">Smoothing:</label>
             <select id="plot_type" onchange="try_graph()">
               <option value="0">Moving Average</option>
               <option value="1" selected>Weighted Moving Average</option>
@@ -235,16 +263,6 @@
             </select>
           </div>
           <h5>Filtering on:&nbsp;<div class="help" onclick="help_popup(this, 'pop_filtering')"/></h5>
-          <div class="pop_content" id="pop_filtering">
-	    <p>List only centrally enriched motifs that meet the selected filter criteria below.
-	    <b>Note:</b> Selected motifs are always listed; deselect all motifs first by clicking on
-            the "X" above the color swatches if you wish to filter all motifs.</p>
-	    <b>Note:</b>To filter on "ID" or "Name", you can enter any Javascript regular
-            expression pattern.  See <a href="http://www.w3schools.com/jsref/jsref_obj_regexp.asp">here</a>
-	    documentation on Javascript regular expression patterns.
-	    <div style="float:right; bottom:0px;">[
-	      <a href="javascript:help_popup()">close</a> ]</div>
-	  </div>
           <div >
             <input type="checkbox" id="filter_on_top" value="1" 
             onclick="toggle_filter(this, 'filter_top')">
