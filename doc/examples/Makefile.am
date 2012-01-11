@@ -23,14 +23,8 @@ AUTOMAKE_OPTIONS = no-dependencies
 
 SUBDIRS = \
   compute_prior_dist_example_output_files \
-  fimo_example_output_files \
-  glam2_example_output_files \
-  glam2scan_example_output_files \
-  meme_example_output_files \
-  mast_example_output_files \
   mcast_example_output_files \
-  sample_opal_scripts \
-  tomtom_example_output_files
+  sample_opal_scripts
 
 EXAMPLES = \
   At.fa \
@@ -42,8 +36,16 @@ EXAMPLES = \
   sample-protein-motif.meme-io
 
 EXAMPLES_TAR = \
+  centrimo_example_output_files.tgz \
+  dreme_example_output_files.tgz \
+  fimo_example_output_files.tgz \
+  glam2_example_output_files.tgz \
+  glam2scan_example_output_files.tgz \
+  mast_example_output_files.tgz \
+  meme_example_output_files.tgz \
   memechip_example_output_files.tgz \
-  spamo_example_output_files.tgz
+  spamo_example_output_files.tgz \
+  tomtom_example_output_files.tgz 
 
 if WEBSITE
 exdir = $(WEBDIR)/examples
@@ -56,8 +58,16 @@ endif
 ex_DATA = $(EXAMPLES)
 
 install-data-hook:
+	tar xzvf centrimo_example_output_files.tgz -C $(other_exdir)
+	tar xzvf dreme_example_output_files.tgz -C $(other_exdir)
+	tar xzvf fimo_example_output_files.tgz -C $(other_exdir)
+	tar xzvf glam2_example_output_files.tgz -C $(other_exdir)
+	tar xzvf glam2scan_example_output_files.tgz -C $(other_exdir)
+	tar xzvf mast_example_output_files.tgz -C $(other_exdir)
+	tar xzvf meme_example_output_files.tgz -C $(other_exdir)
 	tar xzvf memechip_example_output_files.tgz -C $(other_exdir)
 	tar xzvf spamo_example_output_files.tgz -C $(other_exdir)
+	tar xzvf tomtom_example_output_files.tgz -C $(other_exdir)
 
 # If .svnignore file doesn't exist
 # create an empty one
