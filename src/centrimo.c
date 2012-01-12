@@ -66,7 +66,7 @@ const char* CENTRIMO_USAGE =
   "                               consider; default: use the sequence length\n"
   "     --norc                   do not scan with the reverse complement motif\n"
   "     --noflip                 do not 'flip' the sequence; use rc of motif instead;\n"
-  "                               default: rc matchs appear 'reflected' around center\n"
+  "                               default: rc matches appear 'reflected' around center\n"
   "     --desc <description>     include the description in the output;\n"
   "                               default: no description\n"
   "     --dfile <desc file>      use the file content as the description;\n"
