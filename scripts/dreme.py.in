@@ -298,7 +298,7 @@ def get_rc(re):
 
 
 def output_best_re(logo_out, xml_out, motif_num, re_pvalues, pos_seqs, minw, maxw, 
-        ethresh, log_add_pthresh):
+        ethresh, log_add_pthresh, given_only):
     """ Output the best RE and the significant words that match it.
         Outputs the PWM for the RE.  PWM is computed from the number
         of sequences containing each significant word composing the RE.
@@ -317,12 +317,12 @@ def output_best_re(logo_out, xml_out, motif_num, re_pvalues, pos_seqs, minw, max
     best_log_pvalue = r[4]
     best_log_Evalue = best_log_pvalue + log(len(re_pvalues))
     # get the E-value if there had been no erasing
-    unerased_log_pvalue = compute_exact_re_enrichment(best_re, 
-            unerased_pos_seqs, unerased_neg_seqs)
+    unerased_log_pvalue = compute_exact_re_enrichment(best_re, unerased_pos_seqs, 
+           unerased_neg_seqs, given_only)
     unerased_log_Evalue = unerased_log_pvalue[4] + log(len(re_pvalues))
     # output the motif if significant
     if best_log_Evalue <= log(ethresh):
-        pwm = make_pwm_from_re(best_re, pos_seqs)
+        pwm = make_pwm_from_re(best_re, pos_seqs, given_only)
         # print the best RE
         write_xml_motif(xml_out, motif_num, best_re, pos, neg,
                 best_log_pvalue, best_log_Evalue, unerased_log_Evalue, pwm, 
@@ -370,7 +370,7 @@ def get_matching_significant_components(best_re, re_pvalues, log_add_pthresh):
 #    """
 #
 #    # make the PWM with no pseudo-count added
-#    (pwm, nsites) = make_pwm_from_re(re, pos_seqs, 0, hamming_dist)
+#    (pwm, nsites) = make_pwm_from_re(re, pos_seqs, 0, hamming_dist, given_only)
 #
 #    # print PWM in MEME format
 #    alen = len(_dna_alphabet)
@@ -382,7 +382,7 @@ def get_matching_significant_components(best_re, re_pvalues, log_add_pthresh):
 #
 #    # print PWM as log-odds matrix for MAST
 #    # make the PWM with no pseudo-count 1 added to each cell to avoid log(0)
-#    (pwm, nsites) = make_pwm_from_re(re, pos_seqs, 1.0, hamming_dist)
+#    (pwm, nsites) = make_pwm_from_re(re, pos_seqs, 1.0, hamming_dist, given_only)
 #    print "log-odds matrix: alength= %d w= %d n= %d bayes= 0 E= %s" % \
 #            (alen, w, nsites, ev_string)
 #    bkg = [neg_freqs[a] for a in _dna_alphabet]
@@ -390,7 +390,7 @@ def get_matching_significant_components(best_re, re_pvalues, log_add_pthresh):
 #    print ""
 
 
-def make_pwm_from_re(re, seqs, pseudo_count=0.0, hamming_dist=-1):
+def make_pwm_from_re(re, seqs, pseudo_count=0.0, hamming_dist=-1, given_only=False):
     """
     Align all non-overlapping matches of the RE on
     either strand of the given sequences.
@@ -400,9 +400,9 @@ def make_pwm_from_re(re, seqs, pseudo_count=0.0, hamming_dist=-1):
 
     # get the alignment
     if hamming_dist == -1:
-        aln = get_alignment_from_re(re, seqs)
+        aln = get_alignment_from_re(re, seqs, given_only)
     else:
-        aln = hamming.get_aln_from_word(re, 0, hamming_dist, seqs)
+        aln = hamming.get_aln_from_word(re, 0, hamming_dist, seqs, given_only)
 
     # make the PWM
     pwm = sequence.PWM(sequence.getAlphabet('DNA'))
@@ -411,7 +411,7 @@ def make_pwm_from_re(re, seqs, pseudo_count=0.0, hamming_dist=-1):
     return pwm
 
 
-def get_alignment_from_re(re, seqs):
+def get_alignment_from_re(re, seqs, given_only):
     """
     Align all non-overlapping matches of the RE on
     either strand of the given sequences.
@@ -420,7 +420,7 @@ def get_alignment_from_re(re, seqs):
 
     # get the alignment and make into a PWM
     aln = []                                # save matching words for PWM
-    m_both = make_dna_re(re)                # matches on both strands
+    m_both = make_dna_re(re, given_only)    # matches on both strands if needed
     m_given = make_dna_re(re, True)         # matches on given strand
     for seqstr in seqs:
         # scan with m_both to insure only non-overlapping matches found
@@ -606,7 +606,7 @@ def update_seqs_with_words(seqs_with_words, word, seq_no, given_only):
 
 
 def re_generalize(re, re_pvalues, alph, ambigs, ambig_mappings, 
-        new_re_pvalues, log_add_pthresh):
+        new_re_pvalues, log_add_pthresh, given_only):
     """ Expand an RE to all REs with one additional ambiguous character.
     Uses entries in re_pvalues dictionary.
     Add expansions to new_re_pvalues dictionary.
@@ -631,9 +631,13 @@ def re_generalize(re, re_pvalues, alph, ambigs, ambig_mappings,
         # Get table of counts/p-value records for all identical
         # REs except for primary alphabet character in column "i"
         for k in alph:
-            # use alphabetically smaller of RE and rc(RE) as key
             new_re = re[:i] + k + re[i+1:]
-            index = min(new_re, get_rc(new_re))
+            if (given_only):
+              # use RE as key if only searching given strand
+              index = new_re
+            else:
+	      # use alphabetically smaller of RE and rc(RE) as key if searching both
+              index = min(new_re, get_rc(new_re))
             # only add significant REs to current RE
             #if re_pvalues.has_key(index) and (re_pvalues[index][4] + log_adjust) < log_add_pthresh:
             if re_pvalues.has_key(index) and re_pvalues[index][4] < log_add_pthresh:
@@ -665,10 +669,15 @@ def re_generalize(re, re_pvalues, alph, ambigs, ambig_mappings,
                 # create the RE with ambiguous character "k"
                 new_re = re[:i] + k + re[i+1:]
                 # don't allow N in first or last position
+                if (new_re[0] == 'N') or (new_re[-1] == 'N'): continue
                 rc_new_re = get_rc(new_re)
-                if (new_re[0] == 'N') or (rc_new_re[0] == 'N'): continue
-                # save in new dictionary; key = min(RE, rc(RE))
-                index = min(new_re, rc_new_re)
+		if (given_only):
+                  # use RE as key if only searching given strand
+		  index = new_re
+		else:
+		  # use alphabetically smaller of RE and rc(RE) as key if searching both
+		  index = min(new_re, get_rc(new_re))
+                # save in dictionary
                 new_re_pvalues[index] = [p, P, n, N, log_pvalue]
                 #print >> sys.stderr, index, [p, P, n, N, log_pvalue]
 
@@ -683,7 +692,7 @@ def sorted_re_pvalue_keys(re_pvalues):
 
 
 def re_generalize_all(re_pvalues, ngen, log_add_pthresh, maxw, alph, ambigs, 
-        ambig_mappings, pos_seqs, neg_seqs):
+        ambig_mappings, pos_seqs, neg_seqs, given_only):
     #
     # Generalize all significant REs (maximum ngen).
     #
@@ -710,7 +719,7 @@ def re_generalize_all(re_pvalues, ngen, log_add_pthresh, maxw, alph, ambigs,
             if n_ambigs > len(re):
                 continue # RE too short
             re_generalize(re, old_re_pvalues, alph, ambigs, ambig_mappings, 
-                    new_re_pvalues, log_add_pthresh)
+                    new_re_pvalues, log_add_pthresh, given_only)
 
         # add the new REs to the final list
         for key in new_re_pvalues:
@@ -720,7 +729,7 @@ def re_generalize_all(re_pvalues, ngen, log_add_pthresh, maxw, alph, ambigs,
         old_re_pvalues = new_re_pvalues
 
     # Compute the pvalues for top ngen hits by counting the number of matches.
-    compute_top_res(final_re_pvalues, ngen, pos_seqs, neg_seqs)
+    compute_top_res(final_re_pvalues, ngen, pos_seqs, neg_seqs, given_only)
 
     # Add the pvalues records to the final list.
     for key in initial_re_pvalues:
@@ -739,7 +748,7 @@ def inverse_dna_ambig_mapping():
 
 
 def re_extend_cores(re_pvalues, ngen, mink, maxk, maxw, log_add_pthresh, 
-        nref, use_consensus, pos_seqs, neg_seqs):
+        nref, use_consensus, pos_seqs, neg_seqs, given_only):
     """
     Pad best RE on each side to maximum width and get alignment.
     Find enriched REs in each flank.
@@ -761,7 +770,7 @@ def re_extend_cores(re_pvalues, ngen, mink, maxk, maxw, log_add_pthresh,
     # Expand by finding secondary RE in flanking regions if regions wide enough.
     if pad >= mink:
         re = find_best_secondary_re(prim_re, pad, mink, maxk, ngen, 
-                log_add_pthresh, use_consensus, pos_seqs, neg_seqs)
+                log_add_pthresh, use_consensus, pos_seqs, neg_seqs, given_only)
     else:
         re = prim_re
 
@@ -773,21 +782,21 @@ def re_extend_cores(re_pvalues, ngen, mink, maxk, maxw, log_add_pthresh,
 
     # Do branching search to refine RE.
     if use_consensus:
-        refine_from_consensus(re_pvalues, re, nref, pos_seqs, neg_seqs)
+        refine_from_consensus(re_pvalues, re, nref, pos_seqs, neg_seqs, given_only)
     else:
-        refine_from_re(re_pvalues, re, nref, pos_seqs, neg_seqs)
+        refine_from_re(re_pvalues, re, nref, pos_seqs, neg_seqs, given_only)
     #FIXME: trim Ns from ends?
 
 
-def find_best_secondary_re(prim_re, pad, mink, maxk, ngen, log_add_pthresh, use_consensus, pos_seqs, neg_seqs):
+def find_best_secondary_re(prim_re, pad, mink, maxk, ngen, log_add_pthresh, use_consensus, pos_seqs, neg_seqs, given_only):
 
     # Pad the RE with Ns on both sides.
     w = len(prim_re)
     prim_re_padded = (pad * 'N') + prim_re + (pad * 'N')
 
     # Get the alignments of all non-overlapping regions matching the core.
-    pos_aln = get_alignment_from_re(prim_re_padded, pos_seqs)
-    neg_aln = get_alignment_from_re(prim_re_padded, neg_seqs)
+    pos_aln = get_alignment_from_re(prim_re_padded, pos_seqs, given_only)
+    neg_aln = get_alignment_from_re(prim_re_padded, neg_seqs, given_only)
 
     # Find secondary REs in left and right flanks of aligned regions.
     # Matches to new REs must all be on the same strand of aligned regions.
@@ -797,10 +806,10 @@ def find_best_secondary_re(prim_re, pad, mink, maxk, ngen, log_add_pthresh, use_
     neg_right_flank = [s[w+pad:] for s in neg_aln]
     if _verbosity >= NORMAL_VERBOSE:
         print "Finding secondary RE in left flank..."
-    left_re_pvalues = re_find_cores(pos_left_flank, neg_left_flank, ngen, mink, maxk, log_add_pthresh, False)
+    left_re_pvalues = re_find_cores(pos_left_flank, neg_left_flank, ngen, mink, maxk, log_add_pthresh, given_only)
     if _verbosity >= NORMAL_VERBOSE:
         print "Finding secondary RE in right flank..."
-    right_re_pvalues = re_find_cores(pos_right_flank, neg_right_flank, ngen, mink, maxk, log_add_pthresh, False)
+    right_re_pvalues = re_find_cores(pos_right_flank, neg_right_flank, ngen, mink, maxk, log_add_pthresh, given_only)
 
     #
     # Get best secondary RE and its best spacing from primary RE.
@@ -842,14 +851,14 @@ def find_best_secondary_re(prim_re, pad, mink, maxk, ngen, log_add_pthresh, use_
     return new_re
 
 
-def refine_from_consensus(re_pvalues, consensus, nref, pos_seqs, neg_seqs):
+def refine_from_consensus(re_pvalues, consensus, nref, pos_seqs, neg_seqs, given_only):
     """
     Use the heuristic for finding likely better Hamming-1 neighbors
     to refine the consensus formed from two REs.
     """
 
     # get optimum Hamming distance from the consensus
-    (dist, log_pvalue, p, P, n, N, aln) = hamming.get_best_hamming_alignment(consensus, pos_seqs, neg_seqs)
+    (dist, log_pvalue, p, P, n, N, aln) = hamming.get_best_hamming_alignment(consensus, pos_seqs, neg_seqs, given_only)
     if _verbosity >= NORMAL_VERBOSE:
         print "Best consensus %s distance %d (p=%s)" % \
             (consensus, dist, sprint_logx(log_pvalue, 1, _pv_format))
@@ -857,7 +866,7 @@ def refine_from_consensus(re_pvalues, consensus, nref, pos_seqs, neg_seqs):
     # Do one step of "EM-like" alignment to get rid of Ns in consensus
     # This step is IMPORTANT.  Without it, the refinement below may fail.
     consensus = get_consensus_from_aln(aln)
-    (dist, log_pvalue, p, P, n, N, aln) = hamming.get_best_hamming_alignment(consensus, pos_seqs, neg_seqs)
+    (dist, log_pvalue, p, P, n, N, aln) = hamming.get_best_hamming_alignment(consensus, pos_seqs, neg_seqs, given_only)
     if _verbosity >= NORMAL_VERBOSE:
         print "Best consensus after EM-like step %s distance %d (p=%s)" % \
             (consensus, dist, sprint_logx(log_pvalue, 1, _pv_format))
@@ -865,14 +874,14 @@ def refine_from_consensus(re_pvalues, consensus, nref, pos_seqs, neg_seqs):
     # Refine the consensus using heuristically estimated Hamming-1 neighbors
     candidate_pvalues = {}
     candidate_pvalues[min(consensus, get_rc(consensus))] = [p, P, n, N, log_pvalue, dist]
-    re_refine_all(re_pvalues, candidate_pvalues, nref, "", pos_seqs, neg_seqs, dist)
+    re_refine_all(re_pvalues, candidate_pvalues, nref, "", pos_seqs, neg_seqs, dist, given_only)
     (log_pvalue, consensus) = min([ (re_pvalues[cons][4], cons) for cons in re_pvalues] )
     if _verbosity >= NORMAL_VERBOSE:
         print "Best refined %s %s (p=%s)" % \
             (get_type(re_pvalues[consensus]), consensus, sprint_logx(log_pvalue, 1, _pv_format))
 
 
-def refine_from_re(re_pvalues, re, nref, pos_seqs, neg_seqs):
+def refine_from_re(re_pvalues, re, nref, pos_seqs, neg_seqs, given_only):
 
     # The code below here works---its just very very slow.
 
@@ -888,7 +897,7 @@ def refine_from_re(re_pvalues, re, nref, pos_seqs, neg_seqs):
     #
     # Get p-value of new RE.
     #
-    new_pvalue = compute_exact_re_enrichment(re, pos_seqs, neg_seqs)
+    new_pvalue = compute_exact_re_enrichment(re, pos_seqs, neg_seqs, given_only)
     if _verbosity >= NORMAL_VERBOSE:
         print "Extended RE is %s (p=%s)..." % (re,  sprint_logx(new_pvalue[4], 1, _pv_format))
 
@@ -899,7 +908,7 @@ def refine_from_re(re_pvalues, re, nref, pos_seqs, neg_seqs):
     index = min(re, get_rc(re))
     candidate_pvalues[index] = re_pvalues[index] = new_pvalue
     all_letters = _dna_alphabet + _dna_ambigs
-    new_re_pvalues = re_refine_all(re_pvalues, candidate_pvalues, nref, all_letters, pos_seqs, neg_seqs)
+    new_re_pvalues = re_refine_all(re_pvalues, candidate_pvalues, nref, all_letters, pos_seqs, neg_seqs, given_only)
     (new_pvalue, new_re) = min([ (new_re_pvalues[re][4],re) for re in new_re_pvalues] )
     if _verbosity >= NORMAL_VERBOSE:
         print "Refined RE is %s (p=%s)..." % (new_re,  sprint_logx(new_pvalue, 1, _pv_format))
@@ -912,14 +921,14 @@ def get_type(pvalue_record):
         return "RE"
 
 
-def get_consensus_from_re(re, seqs):
+def get_consensus_from_re(re, seqs, given_only):
     """
     Convert RE to consensus by computing the best alignment and
     using best letter in each column.
     """
 
     # Convert REs to consensus strings and create combined consensus string.
-    (pwm, nsites) = make_pwm_from_re(re, seqs)
+    (pwm, nsites) = make_pwm_from_re(re, seqs, given_only)
     return pwm.consensus_sequence()
 
 
@@ -931,7 +940,7 @@ def get_consensus_from_aln(aln):
     return pwm.consensus_sequence()
 
 
-def specialize_using_consensus(re, seqs):
+def specialize_using_consensus(re, seqs, given_only):
     """
     Get the consensus matches to an RE in a set of sequences
     and return the most specific RE matching them all.
@@ -939,7 +948,7 @@ def specialize_using_consensus(re, seqs):
 
     new_re = ""
     inverse_map = inverse_dna_ambig_mapping()
-    (pwm, nsites) = make_pwm_from_re(re, seqs)
+    (pwm, nsites) = make_pwm_from_re(re, seqs, given_only)
     consensus = pwm.consensus()
     for matches in consensus:
         matches.sort()
@@ -949,7 +958,7 @@ def specialize_using_consensus(re, seqs):
     return new_re
 
 
-def re_refine_all(re_pvalues, candidate_pvalues, nref, allowed_letters, pos_seqs, neg_seqs, hamming_dist=-1):
+def re_refine_all(re_pvalues, candidate_pvalues, nref, allowed_letters, pos_seqs, neg_seqs, hamming_dist=-1, given_only=False):
     """
     Refine all significant candidate REs (maximum nref).
     Uses a greedy search.  Each possible letter
@@ -989,7 +998,7 @@ def re_refine_all(re_pvalues, candidate_pvalues, nref, allowed_letters, pos_seqs
 
         # Refine the top REs
         if hamming_dist == -1:
-            improved_re_pvalues = re_refine(re_pvalues, candidate_pvalues, done_re_list, allowed_letters, pos_seqs, neg_seqs, hamming_dist)
+            improved_re_pvalues = re_refine(re_pvalues, candidate_pvalues, done_re_list, allowed_letters, pos_seqs, neg_seqs, hamming_dist, given_only)
         else:
             improved_re_pvalues = word_refine(re_pvalues, candidate_pvalues, done_re_list, pos_seqs, neg_seqs)
         if _verbosity >= NORMAL_VERBOSE:
@@ -1007,7 +1016,7 @@ def re_refine_all(re_pvalues, candidate_pvalues, nref, allowed_letters, pos_seqs
     return new_re_pvalues
 
 
-def re_refine(re_pvalues, candidate_pvalues, done_re_list, allowed_letters, pos_seqs, neg_seqs, hamming_dist=-1):
+def re_refine(re_pvalues, candidate_pvalues, done_re_list, allowed_letters, pos_seqs, neg_seqs, hamming_dist=-1, given_only=False):
     """
     Refine each candidate RE by greedy search.
     Only letters in the allowed_letters list are tried as substitutes.
@@ -1048,9 +1057,9 @@ def re_refine(re_pvalues, candidate_pvalues, done_re_list, allowed_letters, pos_
                 if not re_pvalues.has_key(index):
                     # compute the p-value
                     if hamming_dist == -1:
-                        new_pvalue = compute_exact_re_enrichment(new_re, pos_seqs, neg_seqs)
+                        new_pvalue = compute_exact_re_enrichment(new_re, pos_seqs, neg_seqs, given_only)
                     else:
-                        (dist, log_pvalue, p, P, n, N, aln) = hamming.get_best_hamming_alignment(new_re, pos_seqs, neg_seqs)
+                        (dist, log_pvalue, p, P, n, N, aln) = hamming.get_best_hamming_alignment(new_re, pos_seqs, neg_seqs, given_only)
                         new_pvalue = [p, P, n, N, log_pvalue, dist]
 
                     # save the new p-value in improved list only if it is better
@@ -1092,7 +1101,7 @@ def word_refine(re_pvalues, candidate_pvalues, done_list, pos_seqs, neg_seqs):
 
         # get estimated refinements of this word
         (p, P, n, N, log_pvalue, dist) = candidate_pvalues[word]
-        (actual_record, estimated_records) = hamming.get_enrichment_and_neighbors(word, "ACGTN", pos_seqs, neg_seqs)
+        (actual_record, estimated_records) = hamming.get_enrichment_and_neighbors(word, "ACGTN", pos_seqs, neg_seqs, given_only)
 
         # save the exact record in the real p-values dictionary
         re_pvalues[word] = actual_record
@@ -1111,7 +1120,7 @@ def word_refine(re_pvalues, candidate_pvalues, done_list, pos_seqs, neg_seqs):
     return improved_word_pvalues
 
 
-def compute_top_res(re_pvalues, ncomp, pos_seqs, neg_seqs):
+def compute_top_res(re_pvalues, ncomp, pos_seqs, neg_seqs, given_only):
     """ Compute the exact p-values for the top ncomp entries.
     in the given table by counting hits in the sequences and
     re-computing the p-values.
@@ -1124,12 +1133,12 @@ def compute_top_res(re_pvalues, ncomp, pos_seqs, neg_seqs):
     # refine top final REs by actually scanning with the RE
     sorted_keys = sorted_re_pvalue_keys(re_pvalues)
     for re in sorted_keys[:ncomp]:
-        re_pvalues[re] = compute_exact_re_enrichment(re, pos_seqs, neg_seqs)
+        re_pvalues[re] = compute_exact_re_enrichment(re, pos_seqs, neg_seqs, given_only)
 
 
-def compute_exact_re_enrichment(re, pos_seqs, neg_seqs):
+def compute_exact_re_enrichment(re, pos_seqs, neg_seqs, given_only):
     # get numbers of positive and negative sequences matching RE
-    (p, n) = count_seqs_matching_iupac_re(re, pos_seqs, neg_seqs)
+    (p, n) = count_seqs_matching_iupac_re(re, pos_seqs, neg_seqs, given_only)
     # get numbers of positive and negative sequences
     P = len(pos_seqs)
     N = len(neg_seqs)
@@ -1138,11 +1147,11 @@ def compute_exact_re_enrichment(re, pos_seqs, neg_seqs):
     return(p, P, n, N, log_pvalue)
 
 
-def count_seqs_matching_iupac_re(re, pos_seqs, neg_seqs):
+def count_seqs_matching_iupac_re(re, pos_seqs, neg_seqs, given_only):
     """Count the number of positive and negative sequences matching
     the given RE on either strand.
     """
-    ms = make_dna_re(re)
+    ms = make_dna_re(re, given_only)
     p = 0
     for s in pos_seqs:
         if ms.search(s): p += 1
@@ -1180,7 +1189,7 @@ def make_dna_re(iupac_re, given_only=False, complete=False):
     return compile(RE)
 
 def find_print_erase(logo_out, xml_out, motif_num, pos_seqs, neg_seqs, ngen, 
-        nref, minw, maxw, mink, maxk, log_add_pthresh, ethresh, use_consensus):
+        nref, minw, maxw, mink, maxk, log_add_pthresh, ethresh, use_consensus, given_only):
     """
     Find a motif, print it, erase it.
     """
@@ -1189,21 +1198,21 @@ def find_print_erase(logo_out, xml_out, motif_num, pos_seqs, neg_seqs, ngen,
     # Find core REs.
     #
     re_pvalues = re_find_cores(pos_seqs, neg_seqs, ngen, mink, maxk, 
-            log_add_pthresh, False)
+            log_add_pthresh, given_only)
 
     #
     # Extend core REs to maximum width by finding new cores in flanking regions.
     #
     if (maxw > maxk):
         re_extend_cores(re_pvalues, ngen, mink, maxk, maxw, log_add_pthresh, 
-                nref, use_consensus, pos_seqs, neg_seqs)
+                nref, use_consensus, pos_seqs, neg_seqs, given_only)
 
     #
     # Print the best word
     #
     (best_word, rc_best_word, best_pvalue, best_Evalue, unerased_log_Evalue) = \
             output_best_re(logo_out, xml_out, motif_num, re_pvalues, pos_seqs, 
-                    minw, maxw, ethresh, log_add_pthresh)
+                    minw, maxw, ethresh, log_add_pthresh, given_only)
     if _verbosity >= NORMAL_VERBOSE:
         pv_string = sprint_logx(best_pvalue, 1, _pv_format)
         ev_string = sprint_logx(best_Evalue, 1, _pv_format)
@@ -1233,8 +1242,7 @@ def erase_re(re, pos_seqs, neg_seqs):
 
 
 
-def re_find_cores(pos_seqs, neg_seqs, ngen, minw, maxw, 
-        log_add_pthresh, given_only):
+def re_find_cores(pos_seqs, neg_seqs, ngen, minw, maxw, log_add_pthresh, given_only):
     """
     Find enriched REs in a pair of sequence sets by
             1) counting words
@@ -1269,7 +1277,7 @@ def re_find_cores(pos_seqs, neg_seqs, ngen, minw, maxw,
     # Generalize REs
     #
     re_pvalues = re_generalize_all(word_pvalues, ngen, log_add_pthresh, maxw,
-            _alph, _dna_ambigs, _dna_ambig_mappings, pos_seqs, neg_seqs)
+            _alph, _dna_ambigs, _dna_ambig_mappings, pos_seqs, neg_seqs, given_only)
 
     #
     # return the RE p-value dictionary
@@ -1534,6 +1542,7 @@ def main():
     eps_out = False                 # output eps logos
     xslt_out = True                 # create outputs using xslt
     logo_out = None
+    given_only = False              # score both strands
     global _verbosity               # don't create a new local variable
 
 
@@ -1553,6 +1562,7 @@ def main():
     -n <filename>           negative sequence file name (optional);
                             default: the positive sequences are shuffled
                             to create the negative set if -n is not used
+    -norc                   search given strand only for motifs (not reverse complement)
     -e <ethresh>            stop if motif E-value > <ethresh>;
                             default: %g
     -m <m>                  stop if <m> motifs have been output;
@@ -1647,6 +1657,8 @@ def main():
             i += 1
             try: neg_seq_file_name = sys.argv[i]
             except: print >> sys.stderr, usage; sys.exit(1)
+        elif (arg == "-norc"):
+            given_only = True
         elif (arg == "-c"):
             use_consensus = True
         elif (arg == "-minw"):
@@ -1768,21 +1780,9 @@ def main():
                 "but DREME was not told to clobber it") % (outdir); sys.exit(1)
         else: raise
 
-        
-    # print command line
-    extra = ""
-    #if use_consensus: extra += " -c"
-    #if max_motifs: extra += " -m " + str(max_motifs)
-    #print "# %s -p %s -n %s -minw %d -maxw %d -mink %d -maxk %d -e %g -g %d -a %g -r %d%s" % \
-        #(sys.argv[0], pos_seq_file_name, neg_seq_file_name, minw, maxw, mink, maxk,\
-        #       ethresh, ngen, add_pthresh, nref, extra)
-#        print "# %s -p %s -n %s -mink %d -maxk %d -e %g -g %d" % \
-#                (sys.argv[0], pos_seq_file_name, neg_seq_file_name, mink, maxk, ethresh, ngen)
-#        print "# (", " ".join(sys.argv), ")"
-
     #
-    # Read in the positive and negative sequence files, converting to upper case and returning
-    # a list of strings
+    # Read in the positive and negative sequence files, converting to upper case and 
+    # returning a list of strings
     #
     if _verbosity >= NORMAL_VERBOSE:
         print "Reading positive sequences", pos_seq_file_name, "..."
@@ -1838,7 +1838,7 @@ def main():
             (pvalue, Evalue, word_pvalues) = find_print_erase(
                     logo_out, xml_out, nmotifs + 1,
                     pos_seqs, neg_seqs, ngen, nref, minw, maxw, mink, 
-                    maxk, log(add_pthresh), ethresh, use_consensus)
+                    maxk, log(add_pthresh), ethresh, use_consensus, given_only)
             # save unerased (original) pvalues for printing later
             if nmotifs == 0:
                 unerased_word_pvalues = word_pvalues

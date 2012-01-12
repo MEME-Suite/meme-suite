@@ -158,7 +158,7 @@ def get_min_hamming_dists(seqs, word, use_rc=True):
     return counts, dists, offsets
 
 
-def get_best_hamming_enrichment(word, pos_seqs, neg_seqs, print_dists=False):
+def get_best_hamming_enrichment(word, pos_seqs, neg_seqs, print_dists=False, given_only=False):
     """
     Find the most enriched Hamming distance for given word.
     Returns (best_dist, best_log_pvalue, pos_dists, pos_offsets, best_p, best_n)
@@ -169,8 +169,8 @@ def get_best_hamming_enrichment(word, pos_seqs, neg_seqs, print_dists=False):
 
     # compute Hamming distance from input word
     # print >> sys.stderr, "Computing Hamming distances..."
-    (pos_counts, pos_dists, pos_offsets) = get_min_hamming_dists(pos_seqs, word)
-    (neg_counts, neg_dists, neg_offsets) = get_min_hamming_dists(neg_seqs, word)
+    (pos_counts, pos_dists, pos_offsets) = get_min_hamming_dists(pos_seqs, word, not given_only)
+    (neg_counts, neg_dists, neg_offsets) = get_min_hamming_dists(neg_seqs, word, not given_only)
 
     (best_dist, best_log_pvalue, best_p, best_n) = \
             get_best_hamming_enrichment_from_counts(len(word), len(pos_seqs), len(neg_seqs), \
@@ -217,7 +217,7 @@ def get_best_hamming_enrichment_from_counts(w, P, N, pos_counts, neg_counts, pri
     return best_dist, best_log_pvalue, best_p, best_n
 
 
-def get_enrichment_and_neighbors(word, alphabet, min_log_pvalue, pos_seqs, neg_seqs):
+def get_enrichment_and_neighbors(word, alphabet, min_log_pvalue, pos_seqs, neg_seqs, given_only):
     """
     Find the Hamming enrichment of the given word.
     If pvalue under given pvalue, estimate the Hamming
@@ -228,9 +228,9 @@ def get_enrichment_and_neighbors(word, alphabet, min_log_pvalue, pos_seqs, neg_s
 
     # compute Hamming distance from input word
     #print >> sys.stderr, "Getting Hamming counts, distances and offsets in positive sequences..."
-    (pos_counts, pos_dists, pos_offsets) = get_min_hamming_dists(pos_seqs, word)
+    (pos_counts, pos_dists, pos_offsets) = get_min_hamming_dists(pos_seqs, word, not given_only)
     #print >> sys.stderr, "Getting Hamming counts, distances and offsets in negative sequences..."
-    (neg_counts, neg_dists, neg_offsets) = get_min_hamming_dists(neg_seqs, word)
+    (neg_counts, neg_dists, neg_offsets) = get_min_hamming_dists(neg_seqs, word, not given_only)
 
     P = len(pos_seqs)
     N = len(neg_seqs)
@@ -424,18 +424,18 @@ def erase_word_distance(word, dist, seqs):
         #print seqs[i]
 
 
-def get_aln_from_word(word, d1, d2, seqs):
+def get_aln_from_word(word, d1, d2, seqs, given_only):
     """
     Get an alignment of the leftmost best site in each sequence.
     Site must have d1 <= distance <= d2.
     """
-    (counts, dists, offsets) = get_min_hamming_dists(seqs, word)
+    (counts, dists, offsets) = get_min_hamming_dists(seqs, word, not given_only)
 
     # get the alignment of the best sites
     return get_aln_from_dists_and_offsets(len(word), d1, d2, dists, offsets, seqs)
 
 
-def get_best_hamming_alignment(word, pos_seqs, neg_seqs, print_dists=False):
+def get_best_hamming_alignment(word, pos_seqs, neg_seqs, print_dists=False, given_only=False):
     """
     Find the most enriched Hamming distance to the word.
     Get the alignment of the matching sites (ZOOPS).
@@ -444,7 +444,7 @@ def get_best_hamming_alignment(word, pos_seqs, neg_seqs, print_dists=False):
     """
 
     # get best Hamming enrichment
-    (best_dist, best_log_pvalue, dists, offsets, p, n) = get_best_hamming_enrichment(word, pos_seqs, neg_seqs, print_dists)
+    (best_dist, best_log_pvalue, dists, offsets, p, n) = get_best_hamming_enrichment(word, pos_seqs, neg_seqs, print_dists, given_only)
 
     # get the alignment of the best sites
     aln = get_aln_from_dists_and_offsets(len(word), 0, best_dist, dists, offsets, pos_seqs)
