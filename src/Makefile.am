@@ -525,6 +525,7 @@ EXTRA_DIST = \
   beadstring.h \
   beadstring-xml.h \
   binary-search.h \
+	binomial.h \
   buffer.h \
   build-hmm.h \
   calculate_p_y.h \
@@ -582,8 +583,10 @@ EXTRA_DIST = \
   heap.h \
   histogram.h \
   html-data.h \
+	html-monolith.h \
   ic.h \
   io.h \
+	json-writer.h \
   karlin.h \
   linked-list.h \
   llr.h \
@@ -680,4 +683,5 @@ EXTRA_DIST = \
   utils.h \
   write-mhmm.h \
   xml-out.h \
-  xml-util.h
+  xml-util.h \
+	zscore.h
