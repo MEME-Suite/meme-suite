@@ -31,6 +31,10 @@
   <tr><td class="table_label">Average Length (residues)</td><td><!-- TMPL_VAR NAME=neg_avg --></td></tr>
   <tr><td class="table_label">Total Length (residues)</td><td><!-- TMPL_VAR NAME=neg_total --></td></tr>
 </table><!-- /TMPL_IF -->
+<h5 class="section_label">Treatment of reverse complement strand</h5>
+<ul>
+<!-- TMPL_IF NAME=norc --><li>Use given strand only</li><!-- TMPL_ELSE --><li>Use both strands</li><!-- /TMPL_IF -->
+</ul>
 <h5 class="section_label">Search Limits</h5>
 <ul>
   <li>Motif E-value &le; <!-- TMPL_VAR NAME=evalue --></li><!-- TMPL_IF NAME=count -->

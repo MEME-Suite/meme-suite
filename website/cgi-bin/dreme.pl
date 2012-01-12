@@ -111,6 +111,8 @@ sub check_parameters {
 
   $d{DESCRIPTION} = $utils->param_require($q, 'description');
 
+  $d{NORC} = $utils->param_bool($q, 'norc');
+
   $d{LIMIT_EVALUE} = $utils->param_num($q, 'limit_evalue', 'evalue limit', 0);
 
   if ($utils->param_bool($q, 'limit_count_enabled')) {
@@ -124,6 +126,7 @@ sub make_arguments {
   $logger->trace("call make_arguments") if $logger;
   my ($data) = @_;
   my @args = ();
+  push(@args, '-norc') if ($data->{NORC});
   push(@args, '-e', $data->{LIMIT_EVALUE});
   push(@args, '-m', $data->{LIMIT_COUNT}) if (defined($data->{LIMIT_COUNT}));
   push(@args, '-n', $data->{NEG_NAME}) if (defined($data->{NEG_NAME}));
@@ -158,6 +161,7 @@ sub make_verification {
     $template->param(neg_total => $data->{NEG_TOTAL});
   }
 
+  $template->param(norc => $data->{NORC});
   $template->param(evalue => $data->{LIMIT_EVALUE});
   if (defined($data->{LIMIT_COUNT})) {
     $template->param(count => $data->{LIMIT_COUNT});
