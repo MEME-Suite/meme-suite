@@ -23,9 +23,31 @@ var legend_y = 1000;
 var legend_width = 10;
 var legend_height = 10;
 
-init();
+pre_load_setup();
 
-function init() {
+
+/*
+ * name_from_source
+ *
+ * Makes a file name more human friendly to read.
+ */
+function name_from_source(source) {
+  if (source == "-") {
+    return "-"
+  }
+  //assume source is a file name
+  var file = source.replace(/^.*\/([^\/]+)$/,"$1");
+  var noext = file.replace(/\.[^\.]+$/, "");
+  return noext.replace(/_/g, " ");
+}
+
+/*
+ * pre_load_setup
+ *
+ *  Sets up initial variables which may be
+ *  required for the HTML document creation.
+ */
+function pre_load_setup() {
   for (var i = 0; i < palate.length -1; i++) {
     s_motifs[i] = null;
     s_swatches[i] = null;
@@ -49,22 +71,21 @@ function init() {
   }
 }
 
-function name_from_source(source) {
-  if (source == "-") {
-    return "-"
-  }
-  //assume source is a file name
-  var file = source.replace(/^.*\/([^\/]+)$/,"$1");
-  var noext = file.replace(/\.[^\.]+$/, "");
-  return noext.replace(/_/g, " ");
-}
-
+/*
+ * $
+ *
+ * Shorthand function for getElementById
+ */
 function $(el) {
   return document.getElementById(el);
 }
 
-// gets the x and y offset of an element
-// from http://www.quirksmode.org/js/findpos.html
+/*
+ * coords
+ *
+ * Calculates the x and y offset of an element.
+ * From http://www.quirksmode.org/js/findpos.html
+ */
 function coords(elem) {
   var myX = myY = 0;
   if (elem.offsetParent) {
@@ -95,7 +116,7 @@ function help_popup(activator, popup_id) {
     help_popup.popup = null;
     return;
   }
-  var pop = document.getElementById(popup_id);
+  var pop = $(popup_id);
   if (pop == help_popup.popup) {
     if (activator == help_popup.activator) {
       //hide popup (as we've already shown it for the current help button)
@@ -140,19 +161,100 @@ function help_popup(activator, popup_id) {
   pop.style.top = pop_top + "px";
 }
 
-
-function page_loaded() {
-  try_setup();
+function num_keys(e) {
+  if (!e) var e = window.event;
+  var code = (e.keyCode ? e.keyCode : e.which);
+  var keychar = String.fromCharCode(code);
+  var numre = /\d/;
+  // only allow 0-9 and various control characters (Enter, backspace, delete)
+  if (code != 8 && code != 13 && code != 46 && !numre.test(keychar)) {
+    e.preventDefault();
+  }
 }
 
-function page_shown(evt) {
-  if (evt.persisted) try_setup();
+/*
+ * toggle_column
+ *
+ * Adds or removes a class from the table displaying the 
+ * centrally enriched motifs. This is primary used to set the visibility
+ * of columns by using css rules. If the parameter 'show' is not passed
+ * then the existence of the class will be toggled, otherwise it will be
+ * included if show is false.
+ */
+function toggle_column(cls, show) {
+  var tbl = $("motifs");
+  var classes = tbl.className;
+  var list = classes.replace(/^\s+/, '').replace(/\s+$/, '').split(/\s+/);
+  var found = false;
+  for (var i = 0; i < list.length; i++) {
+    if (list[i] == cls) {
+      list.splice(i, 1);
+      i--;
+      found = true;
+    }
+  }
+  if (show === undefined) {
+    if (!found) list.push(cls);
+  } else {
+    if (!show) list.push(cls);
+  }
+  tbl.className = list.join(" ");
 }
 
+/*
+ * toggle_filter
+ *
+ * Called when the user clicks a checkbox
+ * to enable/disable a filter option.
+ */
 function toggle_filter(chkbox, filter_id) {
-  $(filter_id).disabled = !(chkbox.checked);
+  var filter = $(filter_id);
+  filter.disabled = !(chkbox.checked);
+  if (!filter.disabled) {
+    filter.focus();
+    if (filter.select) filter.select();
+  }
 }
 
+/*
+ * enable_filter
+ *
+ * Called when the user clicks a filter label.
+ * Enables the filter.
+ */
+function enable_filter(chkbox_id, filter_id) {
+  var chkbox = $(chkbox_id);
+  if (!chkbox.checked) {
+    var filter = $(filter_id);
+    $(chkbox_id).checked = true;
+    filter.disabled = false;
+    filter.focus();
+    if (filter.select) filter.select();
+  }
+}
+
+/*
+ * update_filter
+ *
+ * If the key event is an enter key press then
+ * update the filter on the CEM table
+ */
+function update_filter(e) {
+  if (!e) var e = window.event;
+  var code = (e.keyCode ? e.keyCode : e.which);
+  if (code == 13) {
+    e.preventDefault();
+    make_CEM_table();
+  }
+}
+
+/*
+ * clear_selection
+ *
+ * Called when the user clicks the X in the
+ * title of the centrally enriched motifs and
+ * causes all the motifs to be deselected.
+ */
 function clear_selection() {
   for (var i = 1; i < palate.length; i++) {
     var motif = s_motifs[i-1];
@@ -163,10 +265,62 @@ function clear_selection() {
     if (motif) delete motif['colouri'];
     if (swatch) swatch.style.backgroundColor = palate[0];
   }
-  tabulate_graphed_motifs();
-  try_graph();
+  make_PM_table();
+  make_MP_graph();
 }
 
+/*
+ * toggle_graph_motif
+ *
+ * Activated when the user clicks on a swatch in the centrally enriched motifs 
+ * table. If the motif is already selected it deselects it otherwise it picks 
+ * an unused colour and selects it for graphing.
+ */
+function toggle_graph_motif(e) {
+  var swatch;
+  if (!e) var e = window.event;
+  if (e.target) swatch = e.target;
+  else if (e.srcElement) swatch = e.srcElement;
+  // in case we land on a text node
+  if (swatch.nodeType == 3) swatch = swatch.parentNode;
+  // find the containing row
+  var row = swatch.parentNode;
+  while (!row['motif']) row = row.parentNode;
+  // get the attached motif
+  var motif = row['motif'];
+  if (motif['colouri'] && motif['colouri'] != 0) {
+    // deselect the motif
+    var i = motif['colouri'];
+    s_motifs[i-1] = null;
+    s_swatches[i-1] = null;
+    s_logos[i-1] = null;
+    delete motif['colouri'];
+    swatch.style.backgroundColor = palate[0];
+  } else {
+    // select an unused colour
+    var i;
+    for (i = 1; i < palate.length; i++) {
+      if (!s_motifs[i-1]) break;
+    }
+    if (i == palate.length) {
+      alert("All graph colours used. Please deselect motifs before adding more.");
+      return;
+    }
+    s_motifs[i-1] = motif;
+    s_swatches[i-1] = swatch;
+    motif['colouri'] = i;
+    swatch.style.backgroundColor = palate[i];
+  }
+  make_PM_table();
+  make_MP_graph();
+}
+
+/*
+ * move_legend
+ *
+ * Called when the user clicks on the graph
+ * to move the legend location.
+ */
 function move_legend(e) {
   var target;
   if (!e) var e = window.event;
@@ -189,10 +343,179 @@ function move_legend(e) {
   var y = posy - elemXY[1];
   legend_x = x - legend_width/2;
   legend_y = y - legend_height/2;
-  if (parseInt($("legend").value) != 0) try_graph();
+  if (parseInt($("legend").value) != 0) make_MP_graph();
 }
 
-function try_setup() {
+/*
+ * hover_logo
+ *
+ * Activated when the user hovers their cursor over a row in the centrally 
+ * enriched motifs table. After a fifth of a second delay, displays a box with 
+ * the logo and reverse complement logo.
+ */
+function hover_logo(e) {
+  var target;
+  if (!e) var e = window.event;
+  if (e.target) target = e.target;
+  else if (e.srcElement) target = e.srcElement;
+  while (!target['motif']) {
+    if (target.nodeName == 'BODY') return;
+    target = target.parentNode;
+  }
+  var motif = target['motif'];
+  var popup = $("logo_popup");
+  popup.style.left = (e.pageX + 20) + "px";
+  popup.style.top = (e.pageY + 20) + "px";
+  if (popup['motif'] == motif) {
+    popup.style.display = "block";
+  } else if (logo_motif != motif) {
+    if (logo_timer) clearTimeout(logo_timer);
+    logo_motif = motif;
+    logo_timer = setTimeout(popup_logo, 200);
+  }
+}
+
+/*
+ * dehover_logo
+ *
+ * Activated when the user moves their cursor off a row in the centrally 
+ * enriched motifs table. Hides the logo box (or stops it from being displayed).
+ */
+function dehover_logo(e) {
+  var popup = $("logo_popup");
+  popup.style.display = "none";
+  if (logo_timer) clearTimeout(logo_timer);
+  logo_motif = null;
+}
+
+/*
+ * popup_logo
+ *
+ * Activated when the user has had the cursor over a row in the centrally 
+ * enriched motifs table for longer than 1/5th of a second. It draws the
+ * motif logos in a popup and displays the popup.
+ */
+function popup_logo() {
+  if (logo_motif == null) return;
+  var pspm = new Pspm(logo_motif['pwm'], logo_motif['id'], 0, 0, 
+      logo_motif['motif_nsites'], logo_motif['motif_evalue']);
+  var canvas = $("logo_popup_canvas");
+  var logo = logo_1(dna_alphabet, "", pspm);
+  draw_logo_on_canvas(logo, canvas, false, 0.5);
+  var pspm_rc = pspm.copy().reverse_complement(dna_alphabet);
+  var canvas_rc = $("logo_popup_canvas_rc");
+  var logo_rc = logo_1(dna_alphabet, "", pspm_rc);
+  draw_logo_on_canvas(logo_rc, canvas_rc, false, 0.5);
+
+  var popup = $("logo_popup");
+  popup.style.display = "block";
+  popup['motif'] = logo_motif;
+  logo_timer = null;
+  logo_motif = null;
+}
+
+/*
+ * swap_colour
+ *
+ * Activated when the user clicks a swatch in the plotted motifs table.
+ * If a swatch has already been selected then swap colours with this one,
+ * otherwise record which swatch has been selected.
+ */
+function swap_colour(e) {
+  var swatch;
+  if (!e) var e = window.event;
+  if (e.target) swatch = e.target;
+  else if (e.srcElement) swatch = e.srcElement;
+  var row = swatch;
+  while (!row['motif']) row = row.parentNode;
+  var motif = row['motif'];
+  if (swap == null) {
+    swatch.appendChild(document.createTextNode("\u21c5"));
+    swap = motif;
+  } else if (swap == motif) {
+    while (swatch.firstChild) swatch.removeChild(swatch.firstChild);
+    swap = null;
+  } else {
+    var swapi = swap['colouri'];
+    var motifi = motif['colouri'];
+    motif['colouri'] = swapi;
+    swap['colouri'] = motifi;
+    // swap swatches
+    var temp = s_swatches[swapi-1];
+    s_swatches[swapi-1] = s_swatches[motifi-1];
+    s_swatches[motifi-1] = temp;
+    // swap motifs
+    temp = s_motifs[swapi-1];
+    s_motifs[swapi-1] = s_motifs[motifi-1];
+    s_motifs[motifi-1] = temp;
+    // swap logos
+    temp = s_logos[swapi-1];
+    s_logos[swapi-1] = s_logos[motifi-1];
+    s_logos[motifi-1] = temp;
+    // update swatch colours
+    s_swatches[swapi-1].style.backgroundColor = palate[swapi];
+    s_swatches[motifi-1].style.backgroundColor = palate[motifi];
+    swap = null;
+    make_PM_table();
+    make_MP_graph();
+  }
+}
+
+/*
+ * set_colour
+ *
+ * Activated when the user clicks a swatch in the unused colours section.
+ * If a swatch has already been selected then set its colour to this one,
+ * otherwise warn the user that they must select a motif swatch first.
+ */
+function set_colour(e) {
+  var swatch;
+  if (!e) var e = window.event;
+  if (e.target) swatch = e.target;
+  else if (e.srcElement) swatch = e.srcElement;
+  var colouri = swatch['colouri'];
+  if (swap) {
+    var swapi = swap['colouri'];
+    swap['colouri'] = colouri;
+    s_swatches[colouri-1] = s_swatches[swapi-1];
+    s_motifs[colouri-1] = s_motifs[swapi-1];
+    s_logos[colouri-1] = s_logos[swapi-1];
+    s_swatches[swapi-1] = null;
+    s_motifs[swapi-1] = null;
+    s_logos[swapi-1] = null;
+    s_swatches[colouri-1].style.backgroundColor = palate[colouri];
+    swap = null;
+    make_PM_table();
+    make_MP_graph();
+  } else {
+    alert("You must select a motif to set to this colour first.");
+  }
+}
+
+/*
+ * page_loaded
+ *
+ * Called when the page has loaded for the first time.
+ */
+function page_loaded() {
+  post_load_setup();
+}
+
+/*
+ * page_loaded
+ *
+ * Called when a cached page is reshown.
+ */
+function page_shown(e) {
+  if (e.persisted) post_load_setup();
+}
+
+/*
+ * post_load_setup
+ *
+ * Setup state that is dependant on everything having been loaded already.
+ */
+function post_load_setup() {
   $("filter_id").disabled = !($("filter_on_id").checked);
   $("filter_alt").disabled = !($("filter_on_alt").checked);
   $("filter_evalue").disabled = !($("filter_on_evalue").checked);
@@ -203,12 +526,207 @@ function try_setup() {
   toggle_column("hide_maxprob", $("show_maxprob").checked);
   toggle_column("hide_bsites", $("show_bsites").checked);
   toggle_column("hide_tsites", $("show_tsites").checked);
-  try_tabulate();
-  tabulate_graphed_motifs();
-  try_graph();
+  make_CEM_table();
+  make_PM_table();
+  make_MP_graph();
 }
 
-function try_tabulate() {
+/*
+ *  sort_id
+ *
+ *  Takes 2 motif objects and compares them based on id and database.
+ */
+function sort_id(m1, m2) {
+  var diff;
+  diff = m1['id'].localeCompare(m2['id']);
+  if (diff == 0) {
+    diff = m1['db'] - m2['db'];
+  }
+  return diff;
+}
+
+/*
+ * sort_alt
+ *
+ * Takes 2 motif objects and compares them based on alternate id.
+ */
+function sort_alt(m1, m2) {
+  var diff;
+  if (m1['alt'] && m2['alt']) {
+    diff = m1['alt'].localeCompare(m2['alt']);
+    if (diff != 0) return diff;
+    return sort_evalue(m1, m2);
+  } else {
+    if (m1['alt']) {
+      return -1;
+    } else {
+      return 1;
+    }
+  }
+}
+
+/*
+ * sort_evalue
+ *
+ * Takes 2 motif objects and compares them based on the log_pvalue.
+ */
+function sort_evalue(m1, m2) {
+  var diff;
+  diff = m1['log_pvalue'] - m2['log_pvalue'];
+  if (diff != 0) return diff;
+  diff = m1['bin_width'] - m2['bin_width'];
+  if (diff != 0) return diff;
+  return sort_id(m1, m2);
+}
+
+/*
+ * sort_binwidth
+ *
+ * Takes 2 motif objects and compares them based on the bin_width.
+ */
+function sort_binwidth(m1, m2) {
+  var diff;
+  diff = m1['bin_width'] - m2['bin_width'];
+  if (diff != 0) return diff;
+  diff = m1['log_pvalue'] - m2['log_pvalue'];
+  if (diff != 0) return diff;
+  return sort_id(m1, m2);
+}
+
+/*
+ * sort_probability
+ *
+ * Takes 2 motif objects and compares them based on the maximum probability.
+ */
+function sort_probability(m1, m2) {
+  var diff;
+  diff =  m2['max_prob'] - m1['max_prob'];
+  if (diff != 0) return diff;
+  return sort_evalue(m1, m2);
+}
+
+/*
+ * sort_bin_sites
+ *
+ * Takes 2 motif objects and compares them based on the bin sites.
+ */
+function sort_bin_sites(m1, m2) {
+  var diff;
+  diff = m2['bin_sites'] - m1['bin_sites'];
+  if (diff != 0) return diff;
+  return sort_evalue(m1, m2);
+}
+
+/*
+ * sort_total_sites
+ *
+ * Takes 2 motif objects and compares them based on the total sites.
+ */
+function sort_total_sites(m1, m2) {
+  var diff;
+  diff = m2['total_sites'] - m1['total_sites'];
+  if (diff != 0) return diff;
+  return sort_evalue(m1, m2);
+}
+
+/*
+ * log2str
+ *
+ * Converts a log value into scientific notation.
+ */
+function log2str(log_val, precision) {
+  var log10_val = log_val / Math.log(10);
+  var e = Math.floor(log10_val);
+  var m = Math.pow(10, log10_val - e);
+  if (m + (0.5 * Math.pow(10, -precision)) >= 10) {
+    m = 1;
+    e += 1;
+  }
+  return "" + m.toFixed(precision) + "e" + e;
+}
+
+/*
+ * pvstr
+ *
+ * Gets the p-value of the motif in string form.
+ */
+function pvstr(motif) {
+  return log2str(motif['log_pvalue'], 1);
+}
+
+/*
+ * evstr
+ *
+ * Gets the E-value of the motif in string form.
+ */
+function evstr(motif) {
+  return log2str(motif['log_pvalue'] + Math.log(data['tested']), 1);
+}
+
+/*
+ *  make_link
+ *
+ *  Creates a text node and if a URL is specified it surrounds it with a link. 
+ *  If the URL doesn't begin with "http://" it automatically adds it, as 
+ *  relative links don't make much sense in this context.
+ */
+function make_link(text, url) {
+  var textNode = null;
+  var link = null;
+  if (text) textNode = document.createTextNode(text);
+  if (url) {
+    if (url.indexOf("//") == -1) {
+      url = "http://" + url;
+    }
+    link = document.createElement('a');
+    link.href = url;
+    if (textNode) link.appendChild(textNode);
+    return link;
+  } 
+  return textNode;
+}
+
+/*
+ * make_swatch
+ *
+ * Make a swatch block.
+ */
+function make_swatch(colouri) {
+  var swatch = document.createElement('div');
+  swatch.className = 'swatch';
+  swatch.style.backgroundColor = palate[colouri];
+  swatch.style.color = text_palate[colouri];
+  return swatch;
+}
+
+/*
+ * add_cell
+ *
+ * Add a cell to the table row.
+ */
+function add_cell(row, node, cls) {
+  var cell = row.insertCell(row.cells.length);
+  if (node) cell.appendChild(node);
+  if (cls) cell.className = cls;
+}
+
+/*
+ * add_text_cell
+ *
+ * Add a text cell to the table row.
+ */
+function add_text_cell(row, text, cls) {
+  var node = null;
+  if (text) node = document.createTextNode(text);
+  add_cell(row, node, cls);
+}
+
+/*
+ * make_CEM_table
+ *
+ * Generate the table which lists centrally enriched motifs.
+ */
+function make_CEM_table() {
   var evalue_re = /^([+]?\d+(?:\.\d+)?)(?:[eE]([+-]\d+))?$/;
   //make a list of the filtered data
   // get the db filter
@@ -219,39 +737,46 @@ function try_tabulate() {
   var id_pat = $("filter_id").value;
   var id_re;
   try {
-    if (filter_on_id) id_re = new RegExp(id_pat);
+    id_re = new RegExp(id_pat);
+    $("filter_id").className = "";
   } catch (err) {
     filter_on_id = false;
+    $("filter_id").className = "error";
   }
   // get the name filter
   var filter_on_alt = $("filter_on_alt").checked;
   var alt_pat = $("filter_alt").value;
   var alt_re;
   try {
-    if (filter_on_alt) alt_re = new RegExp(alt_pat);
+    alt_re = new RegExp(alt_pat);
+    $("filter_alt").className = "";
   } catch (err) {
     filter_on_alt = false;
+    $("filter_alt").className = "error";
   }
   // get the evalue filter
   var filter_on_evalue = $("filter_on_evalue").checked;
   var evalue_text = $("filter_evalue").value;
   var log_pvalue_max;
-  if (filter_on_evalue) {
-    var parts = evalue_re.exec(evalue_text);
-    if (parts) {
-      var m = parseFloat(parts[1]);
-      var e = (parts.length == 3 && parts[2] != null ? parseInt(parts[2]) : 0);
-      var log_evalue = (((Math.log(m)/Math.log(10)) + e) * Math.log(10));
-      log_pvalue_max = log_evalue - Math.log(data['tested']);
-    } else {
-      filter_on_evalue = false;
-    }
+  var parts = evalue_re.exec(evalue_text);
+  if (parts && parseFloat(parts[1]) != 0) {
+    var m = parseFloat(parts[1]);
+    var e = (parts.length == 3 && parts[2] != null ? parseInt(parts[2]) : 0);
+    var log_evalue = (((Math.log(m)/Math.log(10)) + e) * Math.log(10));
+    log_pvalue_max = log_evalue - Math.log(data['tested']);
+    $("filter_evalue").className = "";
+  } else {
+    filter_on_evalue = false;
+    $("filter_evalue").className = "error";
   }
   // get the bin width filter
   var filter_on_binwidth = $("filter_on_binwidth").checked;
   var binwidth_max = parseInt($("filter_binwidth").value);
-  if (binwidth_max < 1) {
+  if (isNaN(binwidth_max) || binwidth_max < 1) {
     filter_on_binwidth = false;
+    $("filter_binwidth").className = "error";
+  } else {
+    $("filter_binwidth").className = "";
   }
   // iterate over all the motifs and discard those which don't match the filter
   var motifs = data['motifs'];
@@ -293,11 +818,16 @@ function try_tabulate() {
       sort_cmp = sort_evalue;
   }
   filtered.sort(sort_cmp);
-  if ($("filter_on_top").checked) {
-    // limit the list
-    var limit = parseInt($("filter_top").value);
-    if (isNaN(limit)) limit = 10;
-    else if (limit < 1) limit = 1;
+  // limit the list
+  var filter_on_limit = $("filter_on_top").checked;
+  var limit = parseInt($("filter_top").value);
+  if (isNaN(limit) || limit < 1) {
+    filter_on_limit = false;
+    $("filter_top").className = "error";
+  } else {
+    $("filter_top").className = "";
+  }
+  if (filter_on_limit) {
     if (filtered.length > limit) filtered.length = limit;
   }
   // re-add any omitted s_motifs motifs
@@ -335,7 +865,7 @@ function try_tabulate() {
     if (colouri != 0) s_swatches[colouri -1] = swatch;
     add_cell(row, swatch);
     add_text_cell(row, motif_dbs[motif['db']]['name'], 'col_db');
-    add_cell(row, create_link(motif['id'], motif['url']));
+    add_cell(row, make_link(motif['id'], motif['url']));
     add_text_cell(row, motif['alt'], "col_name");
     add_text_cell(row, evstr(motif));
     add_text_cell(row, pvstr(motif), "col_pvalue");
@@ -346,121 +876,12 @@ function try_tabulate() {
   }
 }
 
-function toggle_column(cls, show) {
-  var tbl = $("motifs");
-  var classes = tbl.className;
-  var list = classes.replace(/^\s+/, '').replace(/\s+$/, '').split(/\s+/);
-  var found = false;
-  for (var i = 0; i < list.length; i++) {
-    if (list[i] == cls) {
-      list.splice(i, 1);
-      i--;
-      found = true;
-    }
-  }
-  if (show === undefined) {
-    if (!found) list.push(cls);
-  } else {
-    if (!show) list.push(cls);
-  }
-  tbl.className = list.join(" ");
-}
-
-function create_link(text, url) {
-  var textNode = null;
-  var link = null;
-  if (text) textNode = document.createTextNode(text);
-  if (url) {
-    if (url.indexOf("//") == -1) {
-      url = "http://" + url;
-    }
-    link = document.createElement('a');
-    link.href = url;
-    if (textNode) link.appendChild(textNode);
-    return link;
-  } 
-  return textNode;
-}
-
-function pvstr(motif) {
-  return log2str(motif['log_pvalue'], 1);
-}
-
-function evstr(motif) {
-  return log2str(motif['log_pvalue'] + Math.log(data['tested']), 1);
-}
-
-function log2str(log_val, precision) {
-  var log10_val = log_val / Math.log(10);
-  var e = Math.floor(log10_val);
-  var m = Math.pow(10, log10_val - e);
-  if (m + (0.5 * Math.pow(10, -precision)) >= 10) {
-    m = 1;
-    e += 1;
-  }
-  return "" + m.toFixed(precision) + "e" + e;
-}
-
-function make_swatch(colouri) {
-  var swatch = document.createElement('div');
-  swatch.className = 'swatch';
-  swatch.style.backgroundColor = palate[colouri];
-  swatch.style.color = text_palate[colouri];
-  return swatch;
-}
-
-function add_cell(row, node, cls) {
-  var cell = row.insertCell(row.cells.length);
-  if (node) cell.appendChild(node);
-  if (cls) cell.className = cls;
-}
-
-function add_text_cell(row, text, cls) {
-  var node = null;
-  if (text) node = document.createTextNode(text);
-  add_cell(row, node, cls);
-}
-
-function toggle_graph_motif(e) {
-  var swatch;
-  if (!e) var e = window.event;
-  if (e.target) swatch = e.target;
-  else if (e.srcElement) swatch = e.srcElement;
-  // in case we land on a text node
-  if (swatch.nodeType == 3) swatch = swatch.parentNode;
-  // find the containing row
-  var row = swatch.parentNode;
-  while (!row['motif']) row = row.parentNode;
-  // get the attached motif
-  var motif = row['motif'];
-  if (motif['colouri'] && motif['colouri'] != 0) {
-    // deselect the motif
-    var i = motif['colouri'];
-    s_motifs[i-1] = null;
-    s_swatches[i-1] = null;
-    s_logos[i-1] = null;
-    delete motif['colouri'];
-    swatch.style.backgroundColor = palate[0];
-  } else {
-    // select an unused colour
-    var i;
-    for (i = 1; i < palate.length; i++) {
-      if (!s_motifs[i-1]) break;
-    }
-    if (i == palate.length) {
-      alert("All graph colours used. Please deselect motifs before adding more.");
-      return;
-    }
-    s_motifs[i-1] = motif;
-    s_swatches[i-1] = swatch;
-    motif['colouri'] = i;
-    swatch.style.backgroundColor = palate[i];
-  }
-  tabulate_graphed_motifs();
-  try_graph();
-}
-
-function tabulate_graphed_motifs() {
+/*
+ * make_PM_table
+ *
+ * Generate the table which lists plotted motifs
+ */
+function make_PM_table() {
   swap = null;
   var graphed = [];
   var unused = [];
@@ -485,7 +906,7 @@ function tabulate_graphed_motifs() {
     var swatch = make_swatch(colouri);
     swatch.onmousedown = swap_colour;
     add_cell(row, swatch);
-    add_cell(row, create_link(motif['id'], motif['url']));
+    add_cell(row, make_link(motif['id'], motif['url']));
     if (!s_logos[colouri-1]) {
       s_logos[colouri-1] = document.createElement("canvas");
       var pspm = new Pspm(motif['pwm'], motif['id'], 0, 0, 
@@ -506,177 +927,12 @@ function tabulate_graphed_motifs() {
   }
 }
 
-function swap_colour(e) {
-  var swatch;
-  if (!e) var e = window.event;
-  if (e.target) swatch = e.target;
-  else if (e.srcElement) swatch = e.srcElement;
-  var row = swatch;
-  while (!row['motif']) row = row.parentNode;
-  var motif = row['motif'];
-  if (swap == null) {
-    swatch.appendChild(document.createTextNode("\u21c5"));
-    swap = motif;
-  } else if (swap == motif) {
-    while (swatch.firstChild) swatch.removeChild(swatch.firstChild);
-    swap = null;
-  } else {
-    var swapi = swap['colouri'];
-    var motifi = motif['colouri'];
-    motif['colouri'] = swapi;
-    swap['colouri'] = motifi;
-    // swap swatches
-    var temp = s_swatches[swapi-1];
-    s_swatches[swapi-1] = s_swatches[motifi-1];
-    s_swatches[motifi-1] = temp;
-    // swap motifs
-    temp = s_motifs[swapi-1];
-    s_motifs[swapi-1] = s_motifs[motifi-1];
-    s_motifs[motifi-1] = temp;
-    // swap logos
-    temp = s_logos[swapi-1];
-    s_logos[swapi-1] = s_logos[motifi-1];
-    s_logos[motifi-1] = temp;
-    // update swatch colours
-    s_swatches[swapi-1].style.backgroundColor = palate[swapi];
-    s_swatches[motifi-1].style.backgroundColor = palate[motifi];
-    swap = null;
-    tabulate_graphed_motifs();
-    try_graph();
-  }
-}
-
-function set_colour(e) {
-  var swatch;
-  if (!e) var e = window.event;
-  if (e.target) swatch = e.target;
-  else if (e.srcElement) swatch = e.srcElement;
-  var colouri = swatch['colouri'];
-  if (swap) {
-    var swapi = swap['colouri'];
-    swap['colouri'] = colouri;
-    s_swatches[colouri-1] = s_swatches[swapi-1];
-    s_motifs[colouri-1] = s_motifs[swapi-1];
-    s_logos[colouri-1] = s_logos[swapi-1];
-    s_swatches[swapi-1] = null;
-    s_motifs[swapi-1] = null;
-    s_logos[swapi-1] = null;
-    s_swatches[colouri-1].style.backgroundColor = palate[colouri];
-    swap = null;
-    tabulate_graphed_motifs();
-    try_graph();
-  } else {
-    alert("You must select a motif to set to this colour first.");
-  }
-}
-
-function hover_logo(e) {
-  var target;
-  if (!e) var e = window.event;
-  if (e.target) target = e.target;
-  else if (e.srcElement) target = e.srcElement;
-  while (!target['motif']) {
-    if (target.nodeName == 'BODY') return;
-    target = target.parentNode;
-  }
-  var motif = target['motif'];
-  var popup = $("logo_popup");
-  popup.style.left = (e.pageX + 20) + "px";
-  popup.style.top = (e.pageY + 20) + "px";
-  if (popup['motif'] == motif) {
-    popup.style.display = "block";
-  } else if (logo_motif != motif) {
-    if (logo_timer) clearTimeout(logo_timer);
-    logo_motif = motif;
-    logo_timer = setTimeout(popup_logo, 200);
-  }
-}
-
-function dehover_logo(e) {
-  var popup = $("logo_popup");
-  popup.style.display = "none";
-  if (logo_timer) clearTimeout(logo_timer);
-  logo_motif = null;
-}
-
-function popup_logo() {
-  if (logo_motif == null) return;
-  var pspm = new Pspm(logo_motif['pwm'], logo_motif['id'], 0, 0, 
-      logo_motif['motif_nsites'], logo_motif['motif_evalue']);
-  var canvas = $("logo_popup_canvas");
-  var logo = logo_1(dna_alphabet, "", pspm);
-  draw_logo_on_canvas(logo, canvas, false, 0.5);
-  var pspm_rc = pspm.copy().reverse_complement(dna_alphabet);
-  var canvas_rc = $("logo_popup_canvas_rc");
-  var logo_rc = logo_1(dna_alphabet, "", pspm_rc);
-  draw_logo_on_canvas(logo_rc, canvas_rc, false, 0.5);
-
-  var popup = $("logo_popup");
-  popup.style.display = "block";
-  popup['motif'] = logo_motif;
-  logo_timer = null;
-  logo_motif = null;
-}
-
-function sort_id(m1, m2) {
-  return m1['id'].localeCompare(m2['id']);
-}
-
-function sort_alt(m1, m2) {
-  var diff;
-  if (m1['alt'] && m2['alt']) {
-    diff = m1['alt'].localeCompare(m2['alt']);
-    if (diff != 0) return diff;
-    return sort_evalue(m1, m2);
-  } else {
-    if (m1['alt']) {
-      return -1;
-    } else {
-      return 1;
-    }
-  }
-}
-
-function sort_evalue(m1, m2) {
-  var diff;
-  diff = m1['log_pvalue'] - m2['log_pvalue'];
-  if (diff != 0) return diff;
-  diff = m1['bin_width'] - m2['bin_width'];
-  if (diff != 0) return diff;
-  return m1['id'].localeCompare(m2['id']);
-}
-
-function sort_binwidth(m1, m2) {
-  var diff;
-  diff = m1['bin_width'] - m2['bin_width'];
-  if (diff != 0) return diff;
-  diff = m1['log_pvalue'] - m2['log_pvalue'];
-  if (diff != 0) return diff;
-  return m1['id'].localeCompare(m2['id']);
-}
-
-function sort_probability(m1, m2) {
-  var diff;
-  diff =  m2['max_prob'] - m1['max_prob'];
-  if (diff != 0) return diff;
-  return sort_evalue(m1, m2);
-}
-
-function sort_bin_sites(m1, m2) {
-  var diff;
-  diff = m2['bin_sites'] - m1['bin_sites'];
-  if (diff != 0) return diff;
-  return sort_evalue(m1, m2);
-}
-
-function sort_total_sites(m1, m2) {
-  var diff;
-  diff = m2['total_sites'] - m1['total_sites'];
-  if (diff != 0) return diff;
-  return sort_evalue(m1, m2);
-}
-
-function try_graph() {
+/*
+ * make_MP_graph
+ *
+ * Create a motif probability graph on the canvas.
+ */
+function make_MP_graph() {
   var canvas = $("graph");
   canvas.width = canvas.width;
   var motif_list = $("motif_list");
@@ -698,6 +954,11 @@ function try_graph() {
   }
 }
 
+/*
+ * calc_graph
+ *
+ * Calculate the lines that make up the graph
+ */
 function calc_graph(type, windo, seq_len, motifs) {
   var  min = (motifs.length == 0 ? 0 : motifs[0]['sites'].length);
   for (var i = 1; i < motifs.length; i++) 
@@ -729,6 +990,11 @@ function calc_graph(type, windo, seq_len, motifs) {
   return graph;
 }
 
+/*
+ * calc_weighted_moving_avg
+ *
+ * Smooth the lines by applying a weighted moving average function
+ */
 function calc_weighted_moving_avg(motifs, sequence_length, windo) {
   var lines = [];
   // calculate weights
@@ -766,6 +1032,13 @@ function calc_weighted_moving_avg(motifs, sequence_length, windo) {
   return lines;
 }
 
+/*
+ * calc_moving_avg
+ *
+ * Takes the probabilities for each of the sites in the
+ * sequence and generates smoothed probabilities using
+ * a moving average.
+ */
 function calc_moving_avg(motifs, sequence_length, windo) {
   var lines = [];
   // calculate weights
@@ -795,7 +1068,11 @@ function calc_moving_avg(motifs, sequence_length, windo) {
   return lines;
 }
 
-
+/*
+ * trim_lines
+ *
+ * Trims the edges of the lines so they all align.
+ */
 function trim_lines(lines) {
   var max_prob = -INT_MAX;
   var left = -INT_MAX;
@@ -867,6 +1144,11 @@ function trim_lines(lines) {
   return max_prob;
 }
 
+/*
+ * calc_Y_scale
+ *
+ * Calculates the increments on the y axis
+ */
 function calc_Y_scale(max_prob) {
   if (max_prob == 0) return {'max': 0.01, 'inc': 0.002, 'digits':3};
   // find the minimum number of decimals needed to display the largest
@@ -893,6 +1175,11 @@ function calc_Y_scale(max_prob) {
   
 }
 
+/*
+ * draw_graph
+ *
+ * Draws a motif probability graph
+ */
 function draw_graph(ctx, w, h, graph, legend, legend_x, legend_y) {
   var gap = 10;
   var l_margin = gap + 30 + 10 * (2 + graph['scale']['digits']);
@@ -958,6 +1245,9 @@ function draw_graph(ctx, w, h, graph, legend, legend_x, legend_y) {
   ctx.restore();
 }
 
+/*
+ * draw_x_axis
+ */
 function draw_x_axis(ctx, w, h, graph) {
   ctx.save();
   ctx.translate(w / 2, 0);
@@ -990,6 +1280,9 @@ function draw_x_axis(ctx, w, h, graph) {
   ctx.restore();
 }
 
+/*
+ * draw_top_axis
+ */
 function draw_top_axis(ctx, w, h, graph) {
   ctx.save();
   ctx.translate(w / 2, 0);
@@ -1013,6 +1306,9 @@ function draw_top_axis(ctx, w, h, graph) {
   ctx.restore();
 }
 
+/*
+ * draw_x_axis_label
+ */
 function draw_x_axis_label(ctx, w, h) {
   ctx.save();
   ctx.font = "14pt Arial";
@@ -1022,6 +1318,9 @@ function draw_x_axis_label(ctx, w, h) {
   ctx.restore();
 }
 
+/*
+ * draw_y_axis
+ */
 function draw_y_axis(ctx, w, h, graph) {
   var scale = graph['scale'];
   ctx.save();
@@ -1039,6 +1338,9 @@ function draw_y_axis(ctx, w, h, graph) {
   ctx.restore();
 }
 
+/*
+ * draw_y_tic
+ */
 function draw_y_tic(ctx, digits, y, p) {
   ctx.beginPath();
   ctx.moveTo(5, y);
@@ -1047,6 +1349,9 @@ function draw_y_tic(ctx, digits, y, p) {
   ctx.fillText(p.toFixed(digits), -5, y);
 }
 
+/*
+ * draw_y_axis_label
+ */
 function draw_y_axis_label(ctx, w, h) {
   ctx.save();
   ctx.translate(0, h/2);
@@ -1058,6 +1363,9 @@ function draw_y_axis_label(ctx, w, h) {
   ctx.restore();
 }
 
+/*
+ * draw_lines
+ */
 function draw_lines(ctx, w, h, graph, thin_lines) {
   ctx.save();
   ctx.translate(w/2, 0);
@@ -1094,6 +1402,9 @@ function draw_lines(ctx, w, h, graph, thin_lines) {
   ctx.restore();
 }
 
+/*
+ * measure_legend
+ */
 function measure_legend(ctx, graph) {
   var lw, lh, sq_w, id_w, pv_w, lines;
   // get the lines
@@ -1121,6 +1432,9 @@ function measure_legend(ctx, graph) {
   return {'width': lw, 'height': lh, 'id_width': id_w, 'pv_width': pv_w, 'sq_width': sq_w};
 }
 
+/*
+ * draw_legend
+ */
 function draw_legend(ctx, graph, metrics) {
   var ln_h, pad, w, h, id_w, pv_w, sq_w, id_x, pv_x, sq_x;
   var lines = graph['lines'];

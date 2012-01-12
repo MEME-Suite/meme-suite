@@ -19,12 +19,12 @@
       <p>Each "site-probability" graph shows the probability of the
       <b>best</b> site of a given motif occuring at a given position in the
       input sequences.  This probability is based only on sequences that
-      contain at least one site with score greater than the 
-      score threshold (<script>document.write(data['options']['score'])</script> bits).</p>
-      <p>Points (X,Y) on the plot are:</p>
-      <p>&nbsp;&nbsp;Y = Pr(best site occurs at position X | sequence contains a site)</p>
-      <p><b>Note:</b>The plots are smoothed according to the function 
-      selected from the "Smoothing" menu on the right.  Setting the smoothing
+      contain at least one site with score greater than the score threshold 
+      (<script>document.write(data['options']['score'])</script> bits).</p>
+      <p>Points (X,Y) on the plot are:<br>
+      &nbsp;&nbsp;Y = Pr(best site occurs at position X | sequence contains a site)</p>
+      <p><b>Note:</b> The plots are smoothed according to the function 
+      selected from the "Smoothing" menu on the right. Setting the smoothing
       window size to 1 turns off smoothing.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -38,9 +38,10 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_unused_colours">
-      <p>These are extra colors you may use for plotting motifs.  Click on 
-      the color swatch next to one of the above motifs, then click on on
-      of these "unused color" swatches to change the color of the motif's plot.</p>
+      <p>These are extra colors you may use for plotting motifs.</p>  
+      <p>Click on the color swatch next to one of the above motifs, then click 
+      on one of these "unused color" swatches to change the color of the 
+      motif's plot.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -48,35 +49,38 @@
       <p>These options change the display of the graph.</p>
       <dl>
         <dt>Smoothing:</dt>
-        <dd>Allows selection of the smoothing function applied to the graph. 
-        The weighted moving average option uses weights shaped as an isosceles 
+        <dd><p>Allows selection of the smoothing function applied to the graph.</p>
+        <p>The weighted moving average option uses weights shaped as an isosceles 
         triangle where the central point (or points in an even sized window) 
-        get the maximum weight. The moving average simply weights all points
-        in the smoothing window equally. <b>Note:</b>Setting the smoothing 
-	window size to 1 turns off smoothing.</dd>
+        get the maximum weight.</p>
+        <p>The moving average simply weights all points in the smoothing window 
+        equally.</p> 
+        <p><b>Note:</b> Setting the smoothing window size to 1 turns off 
+        smoothing.</dd></p>
         <dt>Window</dt>
-        <dd>The window size used to smooth the graph. The larger the smoothing
-        window size, the smoother the graph, at the cost of hiding detail. 
-        Below a smoothing window size of 10, thinner lines are used on the 
-        graph to allow more detail to be visible. <b>Note:</b>Remember to press
-        "return" or "enter" after changing the number in the input box in
-        order to see the effect of the new smoothing window size.</dd>
+        <dd><p>The window size used to smooth the graph. The larger the smoothing
+        window size, the smoother the graph, at the cost of hiding detail.</p> 
+        <p>Below a smoothing window size of 10, thinner lines are used on the 
+        graph to allow more detail to be visible.</p>
+        <p><b>Note:</b> Remember to press "return" or "enter" after changing 
+        the number in the input box in order to see the effect of the new 
+        smoothing window size.</p></dd>
         <dt>Legend</dt>
-        <dd>Choose to display/disable the on-graph legend. The legend can be 
-	moved by clicking on the graph.</dd>
+        <dd><p>Choose to display/disable the on-graph legend. The legend can be 
+        moved by clicking on the graph.</p></dd>
       </dl>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_filtering">
-      <p>List only centrally enriched motifs that meet the selected filter criteria below.
-      <b>Note:</b> Selected motifs are always listed; deselect all motifs first by clicking on
+      <p>List only centrally enriched motifs that meet the selected filter criteria below.</p>
+      <p><b>Selected motifs are always listed</b>; deselect all motifs first by clicking on
       the "X" above the color swatches if you wish to filter all motifs.</p>
-      <b>Note:</b>To filter on "ID" or "Name", you can enter any Javascript regular
+      <p>To filter on "ID" or "Name", you can enter any Javascript regular
       expression pattern.  See <a href="http://www.w3schools.com/jsref/jsref_obj_regexp.asp">here</a>
-      documentation on Javascript regular expression patterns.
+      for documentation on Javascript regular expression patterns.</p>
       <div style="float:right; bottom:0px;">[
-	<a href="javascript:help_popup()">close</a> ]</div>
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_db">
       <p>The name of the database (file name) that contains the motif.</p>
@@ -121,8 +125,8 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_bin_sites">
-      <p>The number of sequences where the <b>best</b> match to the motif falls in the central bin.
-      <b>Note:</b> This number may be less than the number of sequences that actually have a 
+      <p>The number of sequences where the <b>best</b> match to the motif falls in the central bin.</p>
+      <p><b>Note:</b> This number may be less than the number of sequences that actually have a 
       match to the motif within the central bin because there may be a match outside of the 
       central bin with a larger score.  When there are ties for best match between sites inside
       and outside the central bin, one is selected at random.  This will also cause "bin sites"
@@ -179,10 +183,10 @@
       <!-- write out the job description -->
       <script>
         if (data['job_description']) {
-          document.write('<h4 id="description">Job Description</h4>\n');
+          document.write('<h4 id="description">Description</h4>\n');
           var paragraphs = data['job_description'].split("\n\n");
           for (var i = 0; i < paragraphs.length; i++) {
-            document.write('<p>\n');
+            document.write('<p>');
             document.write(paragraphs[i].split("\n").join('<br>'));
             document.write('</p>\n');
           }
@@ -191,34 +195,37 @@
       <div>
         <div style="float:left; width:70%">
           <h4 id="graph_sec">Motif Probability Graph (score &ge; 
-            <script>document.write(data['options']['score']);</script> bits)&nbsp;<div class="help" onclick="help_popup(this, 'pop_prob_graph')"/></h4>
+            <script>document.write(data['options']['score']);</script> 
+            bits)&nbsp;<div class="help" onclick="help_popup(this, 'pop_prob_graph')"></div></h4>
           <canvas id="graph" width="700" height="400" onclick="move_legend(event)"></canvas>
         </div>
         <div class="graph_options_section">
           <h4 id="graph_sec">Options</h4>
-          <h5>Plotting&nbsp;<div class="help" onclick="help_popup(this, 'pop_plotting')"/></h5>
+          <h5>Plotting&nbsp;<div class="help" onclick="help_popup(this, 'pop_plotting')"></div></h5>
           <div style="max-height:200px; min-height:100px; overflow-y: auto;">
             <table class="graph_list" id="graph_list"><tbody></tbody></table>
           </div>
           <div id="unused_colours_section">
-            <h5>Unused Colours&nbsp;<div class="help" onclick="help_popup(this, 'pop_unused_colours')"/></h5>
+            <h5>Unused Colours&nbsp;<div class="help" onclick="help_popup(this, 'pop_unused_colours')"></div></h5>
             <span id="unused_colours"></span>
           </div>
-          <h5>Graph&nbsp;<div class="help" onclick="help_popup(this, 'pop_graph')"/></h5>
+          <h5>Graph&nbsp;<div class="help" onclick="help_popup(this, 'pop_graph')"></div></h5>
           <div>
             <label for="plot_type">Smoothing:</label>
-            <select id="plot_type" onchange="try_graph()">
+            <select id="plot_type" onchange="make_MP_graph()">
               <option value="0">Moving Average</option>
               <option value="1" selected>Weighted Moving Average</option>
             </select>
           </div>
           <div>
             <label for="windo">Window:</label>
-            <input type="number" style="min-width:40px;" id="windo" onchange="try_graph()" value="20" size="2" min="1">
+            <input type="number" style="min-width:40px;" id="windo" 
+            onkeypress="num_keys(event)"
+            onchange="make_MP_graph()" value="20" size="2" min="1">
           </div>
           <div>
             <label for="legend">Legend:</label>
-            <select id="legend" onchange="try_graph()">
+            <select id="legend" onchange="make_MP_graph()">
               <option value="0">Disabled</option>
               <option value="1" selected>Enabled (click on graph to move)</option>
             </select>
@@ -233,15 +240,24 @@
             <tr>
               <th class="deselect" onclick="clear_selection()" 
                 title="clear selection">&#x2612;</th>
-              <th class="col_db">Database&nbsp;<div class="help" onclick="help_popup(this, 'pop_db')"/></th>
-              <th>ID&nbsp;<div class="help" onclick="help_popup(this, 'pop_id')"/></th>
-              <th class="col_name">Name&nbsp;<div class="help" onclick="help_popup(this, 'pop_name')"/></th>
-              <th><i><i>E</i>-value&nbsp;<div class="help" onclick="help_popup(this, 'pop_evalue')"/></th>
-              <th class="col_pvalue"><i>p</i>-value&nbsp;<div class="help" onclick="help_popup(this, 'pop_pvalue')"/></th>
-              <th>Bin Width&nbsp;<div class="help" onclick="help_popup(this, 'pop_binw')"/></th>
-              <th class="col_bsites">Bin Sites&nbsp;<div class="help" onclick="help_popup(this, 'pop_bin_sites')"/></th>
-              <th class="col_tsites">Total Sites&nbsp;<div class="help" onclick="help_popup(this, 'pop_total_sites')"/></th>
-              <th class="col_maxprob">Max Probability&nbsp;<div class="help" onclick="help_popup(this, 'pop_prob')"/></th>
+              <th class="col_db">Database&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_db')"></div></th>
+              <th>ID&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_id')"></div></th>
+              <th class="col_name">Name&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_name')"></div></th>
+              <th><i>E</i>-value&nbsp;<div class="help" 
+                    onclick="help_popup(this, 'pop_evalue')"></div></th>
+              <th class="col_pvalue"><i>p</i>-value&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_pvalue')"></div></th>
+              <th>Bin Width&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_binw')"></div></th>
+              <th class="col_bsites">Bin Sites&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_bin_sites')"></div></th>
+              <th class="col_tsites">Total Sites&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_total_sites')"></div></th>
+              <th class="col_maxprob">Max Probability&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_prob')"></div></th>
             </tr>
             </thead>
             <tbody>
@@ -251,7 +267,8 @@
         <div style="float:right; width:30%">
           <h4>Sort &amp; Filter</h4>
           <div style="margin-top:10px;">
-            <label for="sort"><h5>Sorting on:</h5></label>
+            <h5>Sort</h5>
+            <label for="sort">Column: </label>
             <select id="sort">
               <option value="0">ID</option>
               <option value="1">Name</option>
@@ -262,53 +279,72 @@
               <option value="6">Max Probability</option>
             </select>
           </div>
-          <h5>Filtering on:&nbsp;<div class="help" onclick="help_popup(this, 'pop_filtering')"/></h5>
-          <div >
-            <input type="checkbox" id="filter_on_top" value="1" 
-            onclick="toggle_filter(this, 'filter_top')">
-            <label for="filter_top">Top</label>
-            <input type="number" id="filter_top" value="10" size="4" min="1" disabled>
-          </div>
-          <div >
-            <input type="checkbox" id="filter_on_db" value="1" 
-            onclick="toggle_filter(this, 'filter_db')">
-            <label for="filter_db">Database is</label>
-            <select id="filter_db" disabled>
-              <script>
-                for (var i = 0; i < data['motif_dbs'].length; i++) {
-                  var db = data['motif_dbs'][i];
-                  document.write("<option value=\"" + i + "\">" + 
-                      db['name'] + "</option>\n");
-                }
-              </script> 
-            </select>
-          </div>
-          <div >
-            <input type="checkbox" id="filter_on_id" value="1" 
-            onclick="toggle_filter(this, 'filter_id')">
-            <label for="filter_id">ID matches</label>
-            <input type="text" id="filter_id" value=".*" size="12" disabled>
-          </div>
-          <div >
-            <input type="checkbox" id="filter_on_alt" value="1" 
-            onclick="toggle_filter(this, 'filter_alt')">
-            <label for="filter_alt">Name matches</label>
-            <input type="text" id="filter_alt" value=".*" size="12" disabled>
-          </div>
-          <div >
-            <input type="checkbox" id="filter_on_evalue" value="1" 
-            onclick="toggle_filter(this, 'filter_evalue')">
-            <label for="filter_evalue">Evalue &le;</label>
-            <input type="text" id="filter_evalue" value="1" size="7" disabled>
-          </div>
-          <div >
-            <input type="checkbox" id="filter_on_binwidth" value="1" 
-            onclick="toggle_filter(this, 'filter_binwidth')">
-            <label for="filter_binwidth">Bin Width &le;</label>
-            <input type="number" id="filter_binwidth" value="200" size="7" min="1" disabled>
+          <h5>Filters&nbsp;<div style="margin-top:5px;" class="help" 
+              onclick="help_popup(this, 'pop_filtering')" ></div></h5>
+          <div id="filters">
+            <div >
+              <input type="checkbox" id="filter_on_top" value="1" 
+              onclick="toggle_filter(this, 'filter_top')">
+              <label for="filter_top" 
+                onclick="enable_filter('filter_on_top', 'filter_top')">Top</label>
+              <input type="number" id="filter_top" value="10" size="4" min="1"
+              onkeypress="num_keys(event); update_filter(event)" disabled>
+            </div>
+            <div >
+              <input type="checkbox" id="filter_on_db" value="1" 
+              onclick="toggle_filter(this, 'filter_db')">
+              <label for="filter_db" 
+                onclick="enable_filter('filter_on_db', 'filter_db')"
+                >Database is</label>
+              <select id="filter_db" disabled>
+                <script>
+                  for (var i = 0; i < data['motif_dbs'].length; i++) {
+                    var db = data['motif_dbs'][i];
+                    document.write("<option value=\"" + i + "\">" + 
+                        db['name'] + "</option>\n");
+                  }
+                </script> 
+              </select>
+            </div>
+            <div >
+              <input type="checkbox" id="filter_on_id" value="1" 
+              onclick="toggle_filter(this, 'filter_id')">
+              <label for="filter_id" 
+                onclick="enable_filter('filter_on_id', 'filter_id')"
+                >ID matches</label>
+              <input type="text" id="filter_id" value=".*" size="12" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+            <div >
+              <input type="checkbox" id="filter_on_alt" value="1" 
+              onclick="toggle_filter(this, 'filter_alt')">
+              <label for="filter_alt"
+                onclick="enable_filter('filter_on_alt', 'filter_alt')"
+                >Name matches</label>
+              <input type="text" id="filter_alt" value=".*" size="12" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+            <div >
+              <input type="checkbox" id="filter_on_evalue" value="1" 
+              onclick="toggle_filter(this, 'filter_evalue')">
+              <label for="filter_evalue"
+                onclick="enable_filter('filter_on_evalue', 'filter_evalue')"
+                >Evalue &le;</label>
+              <input type="text" id="filter_evalue" value="1" size="7" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+            <div >
+              <input type="checkbox" id="filter_on_binwidth" value="1" 
+              onclick="toggle_filter(this, 'filter_binwidth')">
+              <label for="filter_binwidth"
+                onclick="enable_filter('filter_on_binwidth', 'filter_binwidth')"
+                >Bin Width &le;</label>
+              <input type="number" id="filter_binwidth" value="200" size="7" 
+              min="1" onkeypress="num_keys(event); update_filter(event)" disabled>
+            </div>
           </div>
           <div>
-            <input type="button" value="Update" onclick="try_tabulate()">
+            <input type="button" value="Update" onclick="make_CEM_table()">
           </div>
           <h4>Optional Columns</h4>
           <div >
@@ -341,7 +377,6 @@
             onclick="toggle_column('hide_maxprob')">
             <label for="show_maxprob">Show Max Probability</label>
           </div>
-
         </div>
         <div style="clear:both"></div>
       </div>
