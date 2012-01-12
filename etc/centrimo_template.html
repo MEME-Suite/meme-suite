@@ -15,87 +15,131 @@
       <canvas id="logo_popup_canvas_rc" width="200" height="50"></canvas>
     </div>
     <!-- Help popups -->
+    <div class="pop_content" id="pop_prob_graph">
+      <p>Each "site-probability" graph shows the probability of the
+      <b>best</b> site of a given motif occuring at a given position in the
+      input sequences.  This probability is based only on sequences that
+      contain at least one site with score greater than the 
+      score threshold (<script>document.write(data['options']['score'])</script> bits).</p>
+      <p>Points (X,Y) on the plot are:</p>
+      <p>&nbsp;&nbsp;Y = Pr(best site occurs at position X | sequence contains a site)</p>
+      <p><b>Note:</b>The plots are smoothed according to the function 
+      selected from the "Smoothing" menu on the right.  Setting the smoothing
+      window size to 1 turns off smoothing.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_plotting">
-      <p>This show a listing of all motifs currently plotted on the graph.</p>
-      <p>The colour used to plot a motif can be changed by clicking on the
-      colour swatch next to the motif you want to change followed by clicking
-      on the colour swatch you wish to swap it with.</p>
+      <p>This shows a listing of all motifs currently plotted on the graph.</p>
+      <p>The color used to plot a motif can be changed by clicking on the
+      color swatch next to the motif you want to change, followed by clicking
+      on the color swatch you wish to swap it with.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_unused_colours">
-      <p>These are extra colours you may use for plotting motifs.</p>
+      <p>These are extra colors you may use for plotting motifs.  Click on 
+      the color swatch next to one of the above motifs, then click on on
+      of these "unused color" swatches to change the color of the motif's plot.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_graph">
       <p>These options change the display of the graph.</p>
       <dl>
-        <dt>Plotting</dt>
+        <dt>Smoothing:</dt>
         <dd>Allows selection of the smoothing function applied to the graph. 
         The weighted moving average option uses weights shaped as an isosceles 
-        triangle where then central point (or points in an even sized window) 
-        gets the maximum weight. The moving average simply weights all points
-        in the window equally.</dd>
+        triangle where the central point (or points in an even sized window) 
+        get the maximum weight. The moving average simply weights all points
+        in the smoothing window equally. <b>Note:</b>Setting the smoothing 
+	window size to 1 turns off smoothing.</dd>
         <dt>Window</dt>
-        <dd>The window size used to smooth the graph. The larger the window size
-        the smoother the graph at the cost of hiding detail. Below a window size
-        of 10 thin lines are used on the graph.</dd>
+        <dd>The window size used to smooth the graph. The larger the smoothing
+        window size, the smoother the graph, at the cost of hiding detail. 
+        Below a smoothing window size of 10, thinner lines are used on the 
+        graph to allow more detail to be visible. <b>Note:</b>Remember to press
+        "return" or "enter" after changing the number in the input box in
+        order to see the effect of the new smoothing window size.</dd>
         <dt>Legend</dt>
-        <dd>Choose to display a on-graph legend. The legend can be moved by
-        clicking on the graph.</dd>
+        <dd>Choose to display/disable the on-graph legend. The legend can be 
+	moved by clicking on the graph.</dd>
       </dl>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_filtering">
+      <p>List only centrally enriched motifs that meet the selected filter criteria below.
+      <b>Note:</b> Selected motifs are always listed; deselect all motifs first by clicking on
+      the "X" above the color swatches if you wish to filter all motifs.</p>
+      <b>Note:</b>To filter on "ID" or "Name", you can enter any Javascript regular
+      expression pattern.  See <a href="http://www.w3schools.com/jsref/jsref_obj_regexp.asp">here</a>
+      documentation on Javascript regular expression patterns.
+      <div style="float:right; bottom:0px;">[
+	<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_db">
-      <p>The name of the database which contains the motif.</p>
+      <p>The name of the database (file name) that contains the motif.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_id">
-      <p>A name for the motif which is unique in the motif database.</p>
+      <p>A name for the motif that is unique in the motif database file.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_name">
-      <p>This is the alternate name of the motif.</p>
+      <p>An alternate name of the motif that may be provided in the motif database file.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_pvalue">
-      <p>The p-value is calculated by using the one-tailed binomial test on each
-      possible centered bin width. The smallest p-value then has a multiple
-      hypothesis testing correction applied to account for each bin width 
-      tested.</p> 
+      The probability that a <b>single random</b> motif would have any central bin
+      as enriched for best matches as this combination of motif and bin width does.
+      <p>The <i>p</i>-value is calculated by using the one-tailed binomial test on each
+      possible centered bin width.  The test computes the probability of "bin sites"
+      or more best sites falling in the central bin, given that "total sites" best sites
+      fall somewhere, assuming a uniform null probability.  In other words,
+      the probability that a given best site falls in the central bin
+      is assumed to be the central bin width divided by the number of places 
+      a motif can align in the sequence (sequence length minus motif width plus 1).
+      The smallest <i>p</i>-value is then corrected to account for the number of bin widths tested.</p> 
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_evalue">
-      <p>Expected value after correcting the p-value for multiple hypothesis 
-      testing by multiplying by the number of motifs tested.</p>
+      <p>The expected number of <b>random</b> motifs that would have a central bin as enriched
+      for best matches or better.  The <i>E</i>-value is the <i>p</i>-value
+      multiplied by the number of motifs in the input database(s).</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_binw">
-      <p>The size of the central region with the best p-value.</p>
-      <div style="float:right; bottom:0px;">[ 
-        <a href="javascript:help_popup()">close</a> ]</div>
-    </div>
-    <div class="pop_content" id="pop_prob">
-      <p>The maximum probability a single position attained. 
-      If the window size on the graph is set to 1 then this is the height of the
-      highest peak.</p>
+      <p>The width (in sequence positions) of the central region where the motif may match.  
+      This is the width of the most enriched central bin (the one with the smallest <i>p</i>-value).
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_bin_sites">
-      <p>The number of sequences where the best match to the motif falls in the central bin.</p>
+      <p>The number of sequences where the <b>best</b> match to the motif falls in the central bin.
+      <b>Note:</b> This number may be less than the number of sequences that actually have a 
+      match to the motif within the central bin because there may be a match outside of the 
+      central bin with a larger score.  When there are ties for best match between sites inside
+      and outside the central bin, one is selected at random.  This will also cause "bin sites"
+      to be less than the actual number of sequences with a match within the central bin.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_total_sites">
-      <p>The number of sequences with a match to the motif.</p>
+      <p>The number of sequences containing a match to the motif above the given score threshold
+      (<script>document.write(data['options']['score'])</script> bits).</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_prob">
+      <p>The maximum probability observed for the best match occuring at any given position.
+      If the window size on the graph is set to 1, then this is the height of the
+      highest peak.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -147,7 +191,7 @@
       <div>
         <div style="float:left; width:70%">
           <h4 id="graph_sec">Motif Probability Graph (score &ge; 
-            <script>document.write(data['options']['score']);</script> bits)</h4>
+            <script>document.write(data['options']['score']);</script> bits)&nbsp;<div class="help" onclick="help_popup(this, 'pop_prob_graph')"/></h4>
           <canvas id="graph" width="700" height="400" onclick="move_legend(event)"></canvas>
         </div>
         <div class="graph_options_section">
@@ -162,7 +206,7 @@
           </div>
           <h5>Graph&nbsp;<div class="help" onclick="help_popup(this, 'pop_graph')"/></h5>
           <div>
-            <label for="plot_type">Plotting:</label>
+            <label for="plot_type">Smoothing:</label>
             <select id="plot_type" onchange="try_graph()">
               <option value="0">Moving Average</option>
               <option value="1" selected>Weighted Moving Average</option>
@@ -175,8 +219,8 @@
           <div>
             <label for="legend">Legend:</label>
             <select id="legend" onchange="try_graph()">
-              <option value="0" selected>Disabled</option>
-              <option value="1">Click Graph to Move</option>
+              <option value="0">Disabled</option>
+              <option value="1" selected>Enabled (click on graph to move)</option>
             </select>
           </div>
         </div>
@@ -192,12 +236,12 @@
               <th class="col_db">Database&nbsp;<div class="help" onclick="help_popup(this, 'pop_db')"/></th>
               <th>ID&nbsp;<div class="help" onclick="help_popup(this, 'pop_id')"/></th>
               <th class="col_name">Name&nbsp;<div class="help" onclick="help_popup(this, 'pop_name')"/></th>
-              <th>E-value&nbsp;<div class="help" onclick="help_popup(this, 'pop_evalue')"/></th>
-              <th class="col_pvalue">p-value&nbsp;<div class="help" onclick="help_popup(this, 'pop_pvalue')"/></th>
+              <th><i><i>E</i>-value&nbsp;<div class="help" onclick="help_popup(this, 'pop_evalue')"/></th>
+              <th class="col_pvalue"><i>p</i>-value&nbsp;<div class="help" onclick="help_popup(this, 'pop_pvalue')"/></th>
               <th>Bin Width&nbsp;<div class="help" onclick="help_popup(this, 'pop_binw')"/></th>
-              <th class="col_maxprob">Max Probability&nbsp;<div class="help" onclick="help_popup(this, 'pop_prob')"/></th>
               <th class="col_bsites">Bin Sites&nbsp;<div class="help" onclick="help_popup(this, 'pop_bin_sites')"/></th>
               <th class="col_tsites">Total Sites&nbsp;<div class="help" onclick="help_popup(this, 'pop_total_sites')"/></th>
+              <th class="col_maxprob">Max Probability&nbsp;<div class="help" onclick="help_popup(this, 'pop_prob')"/></th>
             </tr>
             </thead>
             <tbody>
@@ -207,17 +251,18 @@
         <div style="float:right; width:30%">
           <h4>Sort &amp; Filter</h4>
           <div style="margin-top:10px;">
-            <label for="sort">Sorting on</label>
+            <label for="sort"><h5>Sorting on:</h5></label>
             <select id="sort">
               <option value="0">ID</option>
               <option value="1">Name</option>
-              <option value="2" selected>E-value (also p-value)</option>
+              <option value="2" selected><i>E</i>-value (also <i>p</i>-value)</option>
               <option value="3">Bin Width</option>
-              <option value="4">Max Probability</option>
-              <option value="5">Bin Sites</option>
-              <option value="6">Total Sites</option>
+              <option value="4">Bin Sites</option>
+              <option value="5">Total Sites</option>
+              <option value="6">Max Probability</option>
             </select>
           </div>
+          <h5>Filtering on:&nbsp;<div class="help" onclick="help_popup(this, 'pop_filtering')"/></h5>
           <div >
             <input type="checkbox" id="filter_on_top" value="1" 
             onclick="toggle_filter(this, 'filter_top')">
@@ -254,7 +299,7 @@
             <input type="checkbox" id="filter_on_evalue" value="1" 
             onclick="toggle_filter(this, 'filter_evalue')">
             <label for="filter_evalue">Evalue &le;</label>
-            <input type="number" id="filter_evalue" value="1" size="7" min="0" disabled>
+            <input type="text" id="filter_evalue" value="1" size="7" disabled>
           </div>
           <div >
             <input type="checkbox" id="filter_on_binwidth" value="1" 
@@ -279,12 +324,7 @@
           <div >
             <input type="checkbox" id="show_pvalue" value="1" 
             onclick="toggle_column('hide_pvalue')" checked>
-            <label for="show_pvalue">Show p-value</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_maxprob" value="1" 
-            onclick="toggle_column('hide_maxprob')">
-            <label for="show_maxprob">Show Max Probability</label>
+            <label for="show_pvalue">Show <i>p</i>-value</label>
           </div>
           <div >
             <input type="checkbox" id="show_bsites" value="1" 
@@ -295,6 +335,11 @@
             <input type="checkbox" id="show_tsites" value="1" 
             onclick="toggle_column('hide_tsites')">
             <label for="show_tsites">Show Total Sites</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_maxprob" value="1" 
+            onclick="toggle_column('hide_maxprob')">
+            <label for="show_maxprob">Show Max Probability</label>
           </div>
 
         </div>

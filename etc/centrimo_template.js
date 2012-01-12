@@ -16,8 +16,10 @@ var swap = null;
 var dna_alphabet = new Alphabet("ACGT", "A 0.25 C 0.25 G 0.25 T 0.25");
 var logo_timer = null; // timer to draw motif when the mouse pauses on a row
 var logo_motif = null; // motif to draw when timer expires
-var legend_x = 0;
-var legend_y = 0;
+//var legend_x = 0;
+//var legend_y = 0;
+var legend_x = 1000;
+var legend_y = 1000;
 var legend_width = 10;
 var legend_height = 10;
 
@@ -31,7 +33,7 @@ function init() {
   }
   var motifs = data["motifs"];
   motifs.sort(sort_evalue);
-  var select_num = Math.min(5, motifs.length);
+  var select_num = Math.min(3, motifs.length);
   for (var i = 0; i < select_num; i++) {
     var motif = motifs[i];
     motif["colouri"] = i+1;
@@ -279,13 +281,13 @@ function try_tabulate() {
       sort_cmp = sort_binwidth;
       break;
     case 4:
-      sort_cmp = sort_probability;
-      break;
-    case 5:
       sort_cmp = sort_bin_sites;
       break;
-    case 6:
+    case 5:
       sort_cmp = sort_total_sites;
+      break;
+    case 6:
+      sort_cmp = sort_probability;
       break;
     default:
       sort_cmp = sort_evalue;
@@ -338,9 +340,9 @@ function try_tabulate() {
     add_text_cell(row, evstr(motif));
     add_text_cell(row, pvstr(motif), "col_pvalue");
     add_text_cell(row, motif['bin_width'], 'col_binwidth');
-    add_text_cell(row, motif['max_prob'].toExponential(1), "col_maxprob");
     add_text_cell(row, Math.round(motif['bin_sites']), "col_bsites");
     add_text_cell(row, motif['total_sites'], "col_tsites");
+    add_text_cell(row, motif['max_prob'].toExponential(1), "col_maxprob");
   }
 }
 
@@ -624,6 +626,8 @@ function sort_alt(m1, m2) {
   var diff;
   if (m1['alt'] && m2['alt']) {
     diff = m1['alt'].localeCompare(m2['alt']);
+    if (diff != 0) return diff;
+    return sort_evalue(m1, m2);
   } else {
     if (m1['alt']) {
       return -1;
@@ -631,7 +635,6 @@ function sort_alt(m1, m2) {
       return 1;
     }
   }
-  return sort_evalue(m1, m2);
 }
 
 function sort_evalue(m1, m2) {
@@ -959,6 +962,8 @@ function draw_x_axis(ctx, w, h, graph) {
   ctx.save();
   ctx.translate(w / 2, 0);
   var tick_max = graph['length'] / 2;
+  var nticks = 5
+  var tick_inc = Math.round(tick_max / (10*nticks)) * 10
   var scale_x = w / graph['length'];
   ctx.beginPath();
   ctx.moveTo(0.5, -5);
@@ -968,7 +973,8 @@ function draw_x_axis(ctx, w, h, graph) {
   ctx.textBaseline = "top";
   ctx.textAlign = "center";
   ctx.fillText("0", 0, 5);
-  for (var i = 50; i < tick_max; i += 50) {
+  //for (var i = 50; i < tick_max; i += 50) {
+  for (var i = tick_inc; i < tick_max; i += tick_inc) {
     var x = Math.round(i * scale_x) + 0.5;
     ctx.beginPath();
     ctx.moveTo(x, -5);
