@@ -1320,7 +1320,7 @@ def write_xml_dtd(fh):
         "<!ELEMENT dreme (model, motifs, run_time)>\n"
         "<!ATTLIST dreme version CDATA #REQUIRED release CDATA #REQUIRED>\n"
         "<!ELEMENT model \n"
-        "  (command_line, positives, negatives, background, stop, ngen, add_pv_thresh, \n"
+        "  (command_line, positives, negatives, background, stop, norc, ngen, add_pv_thresh, \n"
         "  seed, host, when, description?)>\n"
         "<!ELEMENT command_line (#PCDATA)>\n"
         "<!ELEMENT positives EMPTY>\n"
@@ -1351,6 +1351,7 @@ def write_xml_dtd(fh):
         "<!ELEMENT stop EMPTY>\n"
         "<!ATTLIST stop \n"
         "  evalue CDATA #IMPLIED count CDATA #IMPLIED time CDATA #IMPLIED>\n"
+        "<!ELEMENT norc (#PCDATA)>\n"
         "<!ELEMENT ngen (#PCDATA)>\n"
         "<!ELEMENT seed (#PCDATA)>\n"
         "<!ELEMENT add_pv_thresh (#PCDATA)>\n"
@@ -1386,7 +1387,7 @@ def write_xml_dtd(fh):
 def write_xml_top(fh, pos_seq_file, pos_count, neg_seq_file, neg_count, 
                      alph_type, alph_letters, alph_probs, 
                      stop_evalue, stop_count, stop_time, ngen, seed, 
-                     add_pv_thresh, description):
+                     add_pv_thresh, description, given_only):
     """ Write out the top of the xml file. """
     in1 = "  ";
     in2 = in1 * 2;
@@ -1437,6 +1438,10 @@ def write_xml_top(fh, pos_seq_file, pos_count, neg_seq_file, neg_count,
     if stop_time != None:
         fh.write(' time="{0:d}"'.format(stop_time))
     fh.write('/>\n')
+    if (given_only):
+      fh.write(in2 + '<norc>TRUE</norc>\n')
+    else:
+      fh.write(in2 + '<norc>FALSE</norc>\n')
     fh.write(in2 + '<ngen>{0:d}</ngen>\n'.format(ngen))
     fh.write(in2 + '<add_pv_thresh>{0:g}</add_pv_thresh>\n'.format(add_pv_thresh))
     fh.write(in2 + '<seed>{0:d}</seed>\n'.format(seed))
@@ -1823,7 +1828,7 @@ def main():
                          neg_seq_file_name, len(neg_seqs), 
                          "dna", _dna_alphabet, neg_freqs, 
                          ethresh, max_motifs, max_time, ngen, seed, 
-                         add_pthresh, description);
+                         add_pthresh, description, given_only);
         #
         # find, erase loop
         #

@@ -784,10 +784,18 @@ sub test_dreme {
       '^dreme:model:host#value$', '^dreme:model:when#value$',
       '^dreme:run_time@.*$'
     ];
+  # test DREME with both strands
   $test_results += &test_xml($update, $continue, 
     'dreme', ['-oc', 'results/dreme', '-v', 1, '-noxslt', 
     '-p', 'Klf1-200-100.s'],
     'dreme/basic.xml', 'results/dreme/dreme.xml',
+    $dreme_xml_ignore, 'results/dreme', '../scripts');
+
+  # test DREME with given strand only
+  $test_results += &test_xml($update, $continue, 
+    'dreme', ['-norc', '-oc', 'results/dreme', '-v', 1, '-noxslt', 
+    '-p', 'Klf1-200-100.s'],
+    'dreme/norc.xml', 'results/dreme/dreme.xml',
     $dreme_xml_ignore, 'results/dreme', '../scripts');
 
   return $test_results;
