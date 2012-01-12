@@ -29,13 +29,33 @@
             <h2>MEME Suite System Release Notes </h2>
             <hr>
             <p>
-              <b>MEME version x.x.x -- Month Day, Year </b>
+              <b>MEME version 4.8.0 -- Month Day, Year </b>
             </p>
             <ul>
               <li><b>New Features and Enhancements</b>
-              <ul>
-                <li>Improved memory efficiency for reading FASTA sequences
-		in sequence.py.</li>
+                <ul>
+		  <li><code>CentriMo</code>
+		    <ul>
+		      <li> Added HTML output with lots of interactive features
+		      allowing selecting, sorting and filtering of which motifs to 
+		      display and plot the site-probability curves for.</li>
+		      <li>Added <code>CentriMo</code> web submission form.</li>
+		      <li><code>CentriMo</code> now runs as part of <code>MEME-ChIP</code>.</li>
+		      <li>Can now use motif matches to the given strand only if the
+		      <code>-norc</code> switch is given.  Useful with RNA sequences.</li>
+		    </ul>
+                  </li> 
+		  <li><code>DREME</code>
+		    <ul>
+		      <li>Can now look for motifs on the given strand only if the
+		      <code>-norc</norc> switch is given.  This can be useful with
+		      RNA sequences.</li>
+		      <li>Using given strand only now available as an option on the web
+			  submission form.</li>
+		    </ul>
+		  </li>
+		  <li>Improved memory efficiency for reading FASTA sequences in sequence.py.</li>
+                </ul>
               </li>
               <li><b>Bug fixes</b>
                 <ul>

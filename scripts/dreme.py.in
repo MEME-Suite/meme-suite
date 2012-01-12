@@ -613,7 +613,7 @@ def re_generalize(re, re_pvalues, alph, ambigs, ambig_mappings,
     """
 
     # adjust p-values for multiple tests
-    log_adjust = log(len(re_pvalues))
+    #log_adjust = log(len(re_pvalues))
 
     # get numbers of positive and negative sequences
     value = re_pvalues[re]
