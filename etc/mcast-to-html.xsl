@@ -1645,7 +1645,7 @@
 
   <xsl:template name="pick-colour">
     <xsl:param name="sym"/>
-    <xsl:param name="isnuc" select="/mast/alphabet/@type = 'nucleotide'" />
+    <xsl:param name="isnuc" select="/mcast/alphabet/text()= 'nucleotide'" />
     <xsl:choose>
       <xsl:when test="$isnuc">
         <xsl:choose>
