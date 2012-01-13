@@ -729,7 +729,6 @@ void rsc_load_motifs() {
 					motifs.bg_freqs, motifs.bg_freqs, NULL, 1.0,
 					range, gcbins, FALSE);
 			motifs.pssms[i] = *newpssm;
-			get_pv_lookup(newpssm, motifs.bg_freqs, NULL);
 			if (i % 2 != 0) {
 				assert(get_num_rows(motifs.pssms[i].matrix) == get_num_rows(motifs.pssms[i-1].matrix)); 
 			}
