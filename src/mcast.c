@@ -813,13 +813,14 @@ static void mcast_read_and_score(
  * and uses that to calculate p-values, q-values, and e-values for the
  * observed scores.
  **************************************************************************/
-static void calculate_statistics(
+static BOOLEAN_T calculate_statistics(
   MHMMSCAN_OPTIONS_T *options,
   int num_matches,
   MCAST_MATCH_T **mcast_matches,
   SCORE_SET *score_set
 ) {
 
+  BOOLEAN_T stats_available = FALSE;
   EVD_SET evd_set;
 
   /***********************************************
@@ -854,11 +855,12 @@ static void calculate_statistics(
       t = score_set->total_length/score_set->n;  // average length
     }
 
-    // calc_evalues(&evd_set, N, q, t);
     calc_pq_values(num_matches, mcast_matches, &evd_set, score_set, N, q, t);
+    stats_available = TRUE;
   }
 
   myfree(evd_set.evds);
+  return stats_available;
 }
 
 /******************************************************************************
@@ -869,6 +871,7 @@ static void calculate_statistics(
 ******************************************************************************/
 static void write_mcast_results(
   MHMMSCAN_OPTIONS_T *options, 
+  BOOLEAN_T stats_available,
   int num_matches,
   MCAST_MATCH_T **mcast_matches,
   SCORE_SET *score_set, 
@@ -913,18 +916,8 @@ static void write_mcast_results(
     die("Couldn't open file %s for output.\n", options->cisml_path);
   }
 
-  /*
-    cisml = allocate_cisml(
-    scan_options.program, 
-    scan_options.motif_filename, 
-    scan_options.seq_filename
-  );
-  set_cisml_site_pvalue_cutoff(cisml, scan_options.p_thresh);
-  set_cisml_site_qvalue_cutoff(cisml, scan_options.q_thresh);
-  */
-
   // Print the CisML XML
-  print_mcast_matches_as_cisml(cisml_file, num_matches, mcast_matches, options);
+  print_mcast_matches_as_cisml(cisml_file, stats_available, num_matches, mcast_matches, options);
   fclose(cisml_file);
 
   // Copy XML to HTML and CSS stylesheets to output directory
@@ -1117,12 +1110,13 @@ static void mcast(
   }
   destroy_heap(mcast_match_heap);
 
-  calculate_statistics(&scan_options, num_matches, mcast_matches, score_set);
+  BOOLEAN_T stats_available = calculate_statistics(&scan_options, num_matches, mcast_matches, score_set);
 
   end_time = myclock();
 
   write_mcast_results(
     &scan_options, 
+    stats_available,
     num_matches,
     mcast_matches, 
     score_set, 
