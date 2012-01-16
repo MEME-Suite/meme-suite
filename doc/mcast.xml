@@ -227,7 +227,9 @@
       <li><command-option name="oc"/></li>
       <li><command-option name="output-pthresh"/></li>
       <li><command-option name="output-qthresh"/></li>
+      <!--
       <li><command-option name="synth"/></li>
+      -->
       <li><command-option name="transfac"/></li>
       <li><command-option name="verbosity"/></li>
       </ul>
