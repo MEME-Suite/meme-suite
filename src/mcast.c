@@ -239,33 +239,34 @@ static void build_scan_options_from_mcast_options(
         mcast_options->output_dirname, 
         scan_options->CISML_FILENAME
       );
+  const char *etc_dir = get_meme_etc_dir();
   const char* CSS_STYLESHEET = "meme.css.xsl";
   scan_options->css_stylesheet_path 
-    = make_path_to_file(ETC_DIR, CSS_STYLESHEET);
+    = make_path_to_file(etc_dir, CSS_STYLESHEET);
   scan_options->css_stylesheet_local_path
     = make_path_to_file(mcast_options->output_dirname, CSS_STYLESHEET);
   const char* BLOCK_DIAGRAM_STYLESHEET = "block-diagram.xsl";
   scan_options->diagram_stylesheet_path 
-    = make_path_to_file(ETC_DIR, BLOCK_DIAGRAM_STYLESHEET);
+    = make_path_to_file(etc_dir, BLOCK_DIAGRAM_STYLESHEET);
   scan_options->diagram_stylesheet_local_path
     = make_path_to_file(mcast_options->output_dirname, BLOCK_DIAGRAM_STYLESHEET);
   scan_options->html_path
     = make_path_to_file(mcast_options->output_dirname, "mcast.html");
   const char* HTML_STYLESHEET = "mcast-to-html.xsl";
   scan_options->html_stylesheet_path 
-    = make_path_to_file(ETC_DIR, HTML_STYLESHEET);
+    = make_path_to_file(etc_dir, HTML_STYLESHEET);
   scan_options->html_stylesheet_local_path
     = make_path_to_file(mcast_options->output_dirname, HTML_STYLESHEET);
   const char* TEXT_STYLESHEET = "mcast-to-text.xsl";
   scan_options->text_stylesheet_path 
-    = make_path_to_file(ETC_DIR, TEXT_STYLESHEET);
+    = make_path_to_file(etc_dir, TEXT_STYLESHEET);
   scan_options->text_stylesheet_local_path
     = make_path_to_file(mcast_options->output_dirname, TEXT_STYLESHEET);
   scan_options->text_path
     = make_path_to_file(mcast_options->output_dirname, "mcast.txt");
   const char* WIGGLE_STYLESHEET = "mcast-to-wiggle.xsl";
   scan_options->wiggle_stylesheet_path 
-    = make_path_to_file(ETC_DIR, WIGGLE_STYLESHEET);
+    = make_path_to_file(etc_dir, WIGGLE_STYLESHEET);
   scan_options->wiggle_stylesheet_local_path
     = make_path_to_file(mcast_options->output_dirname, WIGGLE_STYLESHEET);
   scan_options->wiggle_path

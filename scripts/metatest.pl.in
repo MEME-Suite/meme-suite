@@ -122,7 +122,7 @@ $test_results += &test_program(
   " mcast/lex0.zoops.mcast",
   undef,
   "mcast.txt",
-  "results/mcast",
+  "mcast_out",
   undef,
   ["# Create date", "microsec/character"]
 );
