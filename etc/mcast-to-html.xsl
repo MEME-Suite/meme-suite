@@ -1300,25 +1300,29 @@
         <xsl:call-template name="mcast_legend"/>
         <table id="tbl_sequences" style="width:100%; table-layout:fixed;" border="0">
           <col style="width:{$longest_seq_name*0.8}em;" />
+          <col style="width:10em;" />
+          <col style="width:10em;" />
           <col style="width:5em;" />
           <col style="width:5em;" />
           <col style="width:5em;" />
           <col style="width:5em;" />
-          <col style="width:5em;" />
-          <col style="width:5em;" />
+          <col style="width:3em;" />
+          <col style="width:1em;" />
           <thead>
             <tr>
-              <th>Sequence</th>
-              <th>Start</th>
-              <th>Stop</th>
-              <th><i>p</i>-value</th>
-              <th><i>E</i>-value</th>
-              <th><i>q</i>-value</th>
-              <th>Block Diagram</th>
+              <th align="left">Sequence</th>
+              <th align="right">Start</th>
+              <th align="right">Stop</th>
+              <th align="right">Score</th>
+              <th align="right"><i>p</i>-value</th>
+              <th align="right"><i>E</i>-value</th>
+              <th align="right"><i>q</i>-value</th>
+              <th></th>
+              <th align="left">Block Diagram</th>
             </tr>
           </thead>
           <tfoot>
-            <tr><td colspan="7">&nbsp;</td></tr>
+            <tr><td colspan="9">&nbsp;</td></tr>
           </tfoot>
           <tbody>
             <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:multi-pattern-scan">
@@ -1327,19 +1331,17 @@
               <xsl:variable name="match_span" select="mem:match/@stop - mem:match/@start + 1" />
               <xsl:variable name="cluster_id" select="mem:match/@cluster-id" />
               <tr id="{$cluster_id}_blocks">
-                <td><xsl:value-of select="./mem:match/@seq-name" /></td>
-                <td><xsl:value-of select="./mem:match/@start" /></td>
-                <td><xsl:value-of select="./mem:match/@stop" /></td>
-                <td><xsl:value-of select="@pvalue" /></td>
-                <td><xsl:value-of select="./mem:match/@evalue" /></td>
-                <td><xsl:value-of select="./mem:match/@qvalue" /></td>
-                <td><a href="javascript:show_more('{./mem:match/@cluster-id}')" class="more_arrow" title="Toggle additional information">&more;</a></td>
+                <td align="left"><xsl:value-of select="./mem:match/@seq-name" /></td>
+                <td align="right"><xsl:value-of select="./mem:match/@start" /></td>
+                <td align="right"><xsl:value-of select="./mem:match/@stop" /></td>
+                <td align="right"><xsl:value-of select="@score" /></td>
+                <td align="right"><xsl:value-of select="@pvalue" /></td>
+                <td align="right"><xsl:value-of select="./mem:match/@evalue" /></td>
+                <td align="right"><xsl:value-of select="./mem:match/@qvalue" /></td>
+                <td align="center"><a href="javascript:show_more('{./mem:match/@cluster-id}')" class="more_arrow" title="Toggle additional information">&more;</a></td>
+                <td align="right"><xsl:if test="$seq_is_dna"><xsl:text>&#177;</xsl:text></xsl:if></td>
                 <td class="block_td">
                   <div class="block_container" id="{./mem:match/@cluster-id}_block_container" >
-                    <xsl:if test="$seq_is_dna">
-                      <div class="block_plus_sym" >+</div>
-                      <div class="block_minus_sym" >-</div>
-                    </xsl:if>
                     <div class="block_rule" style="width:{$seq_fract}%"></div>
                     <xsl:for-each select="cis:pattern/cis:scanned-sequence/cis:matched-element">
                       <xsl:for-each select="/mcast/motif">
@@ -1538,9 +1540,31 @@
           <dl>
             <dt>Sequence</dt>
             <dd>The name of the sequence. This maybe be linked to search a sequence database for the sequence name.</dd>
+            <dt>Start</dt>
+            <dd>
+              The position of the start of the match in 1-based coordinates, starting at the
+              first position in the sequence.
+            </dd>
+            <dt>Stop</dt>
+            <dd>
+              The position of the end of the match in 1-based coordinates, starting at the
+              first position in the sequence.
+            </dd>
+            <dt>Score</dt>
+            <dd>
+              The MCAST score for the match.
+            </dd>
+            <dt><i>p</i>-value</dt>
+            <dd>
+              The <a href="#pvalue_doc"><i>p</i>-value</a> of the match score.
+            </dd>
+            <dt><i>E</i>-value</dt>
+            <dd>
+              The <a href="#evalue_doc"><i>E</i>-value</a> of the match score.
+            </dd>
             <dt><i>q</i>-value</dt>
             <dd>
-              The <a href="#evalue_doc"><i>q</i>-value</a> of the sequence.
+              The <a href="#qvalue_doc"><i>q</i>-value</a> of the match score.
             </dd>
             <dt>&more;</dt>
             <dd>
