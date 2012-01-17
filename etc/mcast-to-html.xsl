@@ -218,8 +218,8 @@
             create_info_section(cell, sequence, seqid, start, width, is_neg_strand);
             var blockCont = document.getElementById(seqid + "_block_container");
             //create sequence view handles
-            create_seq_handle(blockCont, seqid, true, start, seqmax);
-            create_seq_handle(blockCont, seqid, false, start + width-1, seqmax);
+            create_seq_handle(blockCont, seqid, true, start - 1, seqmax);
+            create_seq_handle(blockCont, seqid, false, start + width - 1, seqmax);
           }
         }
 
@@ -346,8 +346,7 @@
           vbar.id = seqid + "_dn" + (isleft ? "l" : "r");
           vbar.className = "block_needle";
           //the needles sit between the sequence positions, so the left one sits at the start and the right at the end
-          //this is why 1 is subtracted off the position for a left handle
-          vbar.style.left = "" + (((isleft ? (pos - 1) : pos) - offset) / max * 100)+ "%";
+          vbar.style.left = "" + ((pos - offset) / max * 100)+ "%";
           var label = document.createElement('div');
           label.className = "block_handle";
           label.appendChild(document.createTextNode("" + pos));

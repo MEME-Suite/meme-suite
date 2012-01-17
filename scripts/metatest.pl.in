@@ -716,18 +716,30 @@ sub test_mcast {
   my $test_results = 0;
 
   # Test mcast (basic)
-  $test_results += &test_program(
-    $update, 
-    $continue, 
-    "mcast", 
-    " meme/meme.lex0.zoops common/lex0.s",
-    " mcast/lex0.zoops.mcast",
-    undef,
-    "mcast.txt",
-    "results/mcast",
-    undef,
-    ["# Create date", "microsec/character"]
-  );
+#  $test_results += &test_program(
+#    $update, 
+#    $continue, 
+#    "mcast", 
+#    " meme/meme.lex0.zoops common/lex0.s",
+#    " mcast/lex0.zoops.mcast",
+#    undef,
+#    "mcast.txt",
+#    "results/mcast",
+#    undef,
+#    ["# Create date", "microsec/character"]
+#  );
+
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'mcast',
+    ['meme/meme.lex0.zoops common/lex0.s'],
+    [
+      {
+        output => 'results/mcast1/mcast.txt', 
+        reference => 'mcast/lex0.zoops.mcast', 
+        type => 'text', ignore => ['# Create date', 'microsec/character']
+      }
+    ],
+    'results/mcast1');
 
   return $test_results;
 }
