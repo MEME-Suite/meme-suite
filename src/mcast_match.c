@@ -43,9 +43,9 @@ MCAST_MATCH_T *allocate_mcast_match() {
   mcast_match->seq_name = NULL;
   mcast_match->sequence = NULL;
   mcast_match->score = -1.0;
-  mcast_match->evalue = -1.0;
-  mcast_match->pvalue = -1.0;
-  mcast_match->qvalue = -1.0;
+  mcast_match->evalue = NaN();
+  mcast_match->pvalue = NaN();
+  mcast_match->qvalue = NaN();
   mcast_match->start = -1;
   mcast_match->stop = -1;
 
@@ -553,6 +553,7 @@ void print_mcast_match_as_cisml(
 **********************************************************************/
 void print_mcast_matches_as_cisml(
   FILE* out,
+  BOOLEAN_T stats_available,
   int num_matches,
   MCAST_MATCH_T **mcast_matches,
   MHMMSCAN_OPTIONS_T *options
@@ -614,7 +615,7 @@ void print_mcast_matches_as_cisml(
   for (i = 0; i < num_matches; ++i) {
     double pvalue = get_mcast_match_pvalue(mcast_matches[i]);
     double qvalue = get_mcast_match_qvalue(mcast_matches[i]);
-    if (pvalue <= options->p_thresh && qvalue <= options->q_thresh) {
+    if (!stats_available || (pvalue <= options->p_thresh && qvalue <= options->q_thresh)) {
       print_mcast_match_as_cisml(out, mcast_matches[i]);
     }
   }
