@@ -1310,7 +1310,7 @@ sub upload_motif_file {
   #
   # check that motif file was found and not empty
   #
-  unless (defined $motif_data && $motif_data =~ /\W+/) {
+  unless (defined $motif_data && $motif_data =~ /\S+/) {
     $self->whine("Your motif/alignment file ".
       "was empty.  Please check it and retry.");
     $motif_data = "";

@@ -110,8 +110,11 @@ sub make_form {
   #
   my $inline_name = $q->param('inline_name');
   my $inline_motifs = $q->param('inline_motifs');
+  $logger->debug("inline_name: " . $inline_name) if $logger;
+  $logger->debug("inline_motifs: " . $inline_motifs) if $logger;
   my $alphabet = undef; # hidden field which isn't used.
   (undef, $alphabet) = $utils->check_meme_motifs($inline_motifs) if ($inline_motifs);
+  $logger->debug("alphabet: " . $alphabet) if $logger;
 
   # required left side: address, motifs
   my $motif_doc = "../mast-input.html#motif-file";
@@ -182,7 +185,7 @@ sub make_form {
     "</P>\n";
 
   # DNA options
-  if (!defined $alphabet || $alphabet eq "ACGT") {
+  if (!defined $alphabet || $alphabet eq "DNA") {
     # make strands menu
     my $strands_doc = "../mast-input.html#strands";
     my $strands_text = "Treatment of <A HREF='$strands_doc'><B>reverse complement</B></A> strands:<BR>";
@@ -227,8 +230,9 @@ sub check_parameters {
   }
   
   # get motifs
-  $logger->trace("call upload_motif_file") if $logger;
-  $d{MOTIFS_DATA} = $utils->upload_motif_file($q->param('motifs'), $q->param('inline_motifs'));
+  my $inline_motifs = $q->param('inline_motifs');
+  my $motifs_file_dualvar = $q->param('motifs'); # stop perl evaluating this in array context and collapsing it to nothing
+  $d{MOTIFS_DATA} = $utils->upload_motif_file($motifs_file_dualvar, $inline_motifs);
   $d{MOTIFS_ORIG_NAME} = fileparse($q->param('inline_motifs') ? $q->param('inline_name') : $q->param('motifs'));
   $d{MOTIFS_NAME} = get_safe_file_name($d{MOTIFS_ORIG_NAME}, 'motifs.meme', 2);
   
