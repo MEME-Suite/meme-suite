@@ -237,7 +237,7 @@ sub check_parameters {
     # get the sequences name
     $d{UPSEQS_ORIG_NAME} = fileparse($q->param('upload_db'));
     $d{UPSEQS_NAME} = get_safe_file_name($d{UPSEQS_ORIG_NAME}, 'uploaded', 2);
-  } else {
+  } elsif ($q->param('database')) {
     my $dbid = $utils->param_require($q, 'database');
     if ($dbid =~ m/^\d+$/) {
       $logger->trace("call load_entry") if $logger;
@@ -254,6 +254,8 @@ sub check_parameters {
     } else {
       $utils->whine("You have not selected a database.");
     }
+  } else {
+    $utils->whine("You have not selected a database.");
   }
 
   $d{BGWEIGHT} = $utils->param_num($q, 'pseudocount_weight', 'pseudocount weight', 0);

@@ -215,20 +215,24 @@ sub check_parameters {
   $d{DB_MULTI} = $utils->param_bool($q, 'multispecies');
 
   # get the database
-  my $dbid = $utils->param_require($q, 'database');
-  if ($dbid =~ m/^\d+$/) {
-    my @entry = load_entry($INDEX_PATH, $dbid);
-    $d{DB_NAME} = $entry[CatList::DB_NAME];
-    my @dbs = ($entry[CatList::DB_ROOT] . '.na');
-    my @cdb_names = ();
-    if ($d{DB_MULTI}) {
-      for (my $i = CatList::G_COMP_ROOT; $i < scalar(@entry); $i += 2) {
-        push(@dbs, $entry[$i] . '.na');
-        push(@cdb_names, $entry[$i+1]);
+  if ($q->param('database')) {
+    my $dbid = $utils->param_require($q, 'database');
+    if ($dbid =~ m/^\d+$/) {
+      my @entry = load_entry($INDEX_PATH, $dbid);
+      $d{DB_NAME} = $entry[CatList::DB_NAME];
+      my @dbs = ($entry[CatList::DB_ROOT] . '.na');
+      my @cdb_names = ();
+      if ($d{DB_MULTI}) {
+        for (my $i = CatList::G_COMP_ROOT; $i < scalar(@entry); $i += 2) {
+          push(@dbs, $entry[$i] . '.na');
+          push(@cdb_names, $entry[$i+1]);
+        }
       }
+      $d{CDB_NAMES} = \@cdb_names;
+      $d{DBS} = \@dbs;
+    } else {
+      $utils->whine("You have not selected a database.");
     }
-    $d{CDB_NAMES} = \@cdb_names;
-    $d{DBS} = \@dbs;
   } else {
     $utils->whine("You have not selected a database.");
   }
