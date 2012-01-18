@@ -251,7 +251,7 @@ sub check_parameters {
     # get the sequences name
     $d{SEQS_ORIG_NAME} = fileparse($q->param('upload_db'));
     $d{SEQS_NAME} = get_safe_file_name($d{SEQS_ORIG_NAME}, 'uploaded', 2);
-  } else {
+  } elsif ($q->param('database')) {
     my $dbid = $utils->param_require($q, 'database');
     if ($dbid =~ m/^\d+$/) {
       $logger->trace("call load_entry") if $logger;
@@ -271,6 +271,8 @@ sub check_parameters {
     } else {
       $utils->whine("You have not selected a database.");
     }
+  } else {
+    $utils->whine("You have not selected a database.");
   }
 
   $d{SEQP} = $utils->param_bool($q, 'use_seq_p');
@@ -278,7 +280,7 @@ sub check_parameters {
 
   $d{EV} = $utils->param_num($q, 'ev', 'sequence display evalue threshold', 0);
   $d{MEV} = $utils->param_num($q, 'mev', 'motif-ignore evalue threshold', 0);
-  $d{STRANDS} = $utils->param_choice($q, 'strands', 0, 1, 2);
+  $d{STRANDS} = $utils->param_choice($q, 'strands', 0, 1, 2) if (defined($q->param('strands')));
 
   # get the description
   $d{DESCRIPTION} = $utils->param_require($q, 'description');
