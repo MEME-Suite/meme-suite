@@ -117,7 +117,7 @@ sub make_form {
   my $req_left = $utils->make_address_field($address, $address);
   $req_left .= "<BR>\n";
   my $alphabet = undef; #FIXME I have no idea where this is meant to be initilised, it is not a parameter as I would have expected.
-  $req_left .= $utils->make_motif_field($PROGRAM, "motifs", $inline_motifs, $alphabet,
+  $req_left .= $utils->make_motif_field($PROGRAM, "motifs", $inline_name, $inline_motifs, $alphabet,
     $motif_doc, $motif_example, $inline_descr, $example_type);
 
   # required right side: database
@@ -208,8 +208,10 @@ sub check_parameters {
   my %d = ();
 
   # get motifs
-  $d{MOTIFS_DATA} = $utils->upload_motif_file($q->param('motifs'), $q->param('inline_motifs'));
-  $d{MOTIFS_ORIG_NAME} = fileparse($q->param('inline_motifs') ? $q->param('inline_name') : $q->param('motifs'));
+  my $inline_motifs = $q->param('inline_motifs');
+  my $motifs_file_dualvar = $q->param('motifs'); # stop perl evaluating this in array context and collapsing it to nothing
+  $d{MOTIFS_DATA} = $utils->upload_motif_file($motifs_file_dualvar, $inline_motifs);
+  $d{MOTIFS_ORIG_NAME} = fileparse($inline_motifs ? $q->param('inline_name') . '.meme' : $q->param('motifs'));
   $d{MOTIFS_NAME} = get_safe_file_name($d{MOTIFS_ORIG_NAME}, 'motifs.meme', 2);
   
   # check motifs

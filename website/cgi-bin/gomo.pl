@@ -151,7 +151,7 @@ sub make_form {
   #we could determine the alphabet from the inline_motifs (check_params does this) 
   #but this worked fine before when this variable wasn't even decared so for now I won't change it...
   my $alphabet = undef; 
-  $req_left .= $utils->make_motif_field($PROGRAM, "motifs", $inline_motifs, $alphabet, 
+  $req_left .= $utils->make_motif_field($PROGRAM, "motifs", $inline_name, $inline_motifs, $alphabet, 
     $motif_doc, $motif_example, $inline_descr, $example_type, 11, $tab);
 
   # required right side: database
@@ -201,9 +201,10 @@ sub check_parameters {
   my %d = ();
   
   # get motifs
-  $logger->trace("call upload_motif_file") if $logger;
-  $d{MOTIFS_DATA} = $utils->upload_motif_file($q->param('motifs'), $q->param('inline_motifs'));
-  $d{MOTIFS_ORIG_NAME} = fileparse($q->param('inline_motifs') ? $q->param('inline_name') : $q->param('motifs'));
+  my $inline_motifs = $q->param('inline_motifs');
+  my $motifs_file_dualvar = $q->param('motifs'); # stop perl evaluating this in array context and collapsing it to nothing
+  $d{MOTIFS_DATA} = $utils->upload_motif_file($motifs_file_dualvar, $inline_motifs);
+  $d{MOTIFS_ORIG_NAME} = fileparse($inline_motifs ? $q->param('inline_name') . '.meme' : $q->param('motifs'));
   $d{MOTIFS_NAME} = get_safe_name($d{MOTIFS_ORIG_NAME}, 'motifs.meme', 2);
   
   # check motifs

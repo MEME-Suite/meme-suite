@@ -2151,7 +2151,7 @@ sub make_motif_field {
   my $self = shift;
   log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
-  my ($program, $name, $inline_data, $alphabet, $doc1, $doc2, $doc3, $doc4, $indent_lvl, $tab) = @_;
+  my ($program, $name, $inline_name, $inline_data, $alphabet, $doc1, $doc2, $doc3, $doc4, $indent_lvl, $tab) = @_;
   $indent_lvl = 0 unless $indent_lvl;
   $tab = "\t" unless $tab;
   my $indent = $tab x $indent_lvl;
@@ -2164,13 +2164,6 @@ sub make_motif_field {
                   "<input class=\"maininput\" name=\"$name\" type=\"file\" /><br />\n".
         $indent . "<a href=\"$doc2\"><b>Sample</b></a> $doc4.<br />\n";
   } else {
-    my $hidden_value = $doc3;
-
-    #$hidden_value =~ s/\s+/_/g;        # replace white space with underline
-    $hidden_value =~ s/\'//g;            # remove single quotes
-    $hidden_value =~ s/<tt>//g;            # remove <tt>
-    $hidden_value =~ s/<\/tt>//g;
-
     $content = 
         $indent."<p>\n".
         $indent.$tab."<H3>\n".
@@ -2178,7 +2171,7 @@ sub make_motif_field {
         $indent.$tab.$tab."$doc3\n".
         $indent.$tab."</H3>\n".
         $indent.$tab."<input type=\"hidden\" name=\"alphabet\" value=\"$alphabet\">\n".
-        $indent.$tab."<input type=\"hidden\" name=\"inline_name\" value=\"$hidden_value\">\n".
+        $indent.$tab."<input type=\"hidden\" name=\"inline_name\" value=\"$inline_name\">\n".
         $indent.$tab."<input type=\"hidden\" name=\"inline_$name\" value=\"$inline_data\">\n";
 
   } # no inline

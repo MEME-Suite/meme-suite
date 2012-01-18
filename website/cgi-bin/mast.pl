@@ -110,11 +110,8 @@ sub make_form {
   #
   my $inline_name = $q->param('inline_name');
   my $inline_motifs = $q->param('inline_motifs');
-  $logger->debug("inline_name: " . $inline_name) if $logger;
-  $logger->debug("inline_motifs: " . $inline_motifs) if $logger;
-  my $alphabet = undef; # hidden field which isn't used.
+  my $alphabet = undef; # Used to show DNA only options
   (undef, $alphabet) = $utils->check_meme_motifs($inline_motifs) if ($inline_motifs);
-  $logger->debug("alphabet: " . $alphabet) if $logger;
 
   # required left side: address, motifs
   my $motif_doc = "../mast-input.html#motif-file";
@@ -123,7 +120,7 @@ sub make_form {
   my $inline_descr = "MEME motifs from sequences in file <TT>'".(defined $inline_name ? $inline_name : "")."'</TT>.";
   my $req_left = $utils->make_address_field();
   $req_left .= "<BR>\n";
-  $req_left .= $utils->make_motif_field($PROGRAM, "motifs", $inline_motifs, $alphabet, 
+  $req_left .= $utils->make_motif_field($PROGRAM, "motifs", $inline_name, $inline_motifs, $alphabet, 
     $motif_doc, $motif_example, $inline_descr, $example_type);
 
   # required right side: database
@@ -233,7 +230,7 @@ sub check_parameters {
   my $inline_motifs = $q->param('inline_motifs');
   my $motifs_file_dualvar = $q->param('motifs'); # stop perl evaluating this in array context and collapsing it to nothing
   $d{MOTIFS_DATA} = $utils->upload_motif_file($motifs_file_dualvar, $inline_motifs);
-  $d{MOTIFS_ORIG_NAME} = fileparse($q->param('inline_motifs') ? $q->param('inline_name') : $q->param('motifs'));
+  $d{MOTIFS_ORIG_NAME} = fileparse($inline_motifs ? $q->param('inline_name') . '.meme' : $q->param('motifs'));
   $d{MOTIFS_NAME} = get_safe_file_name($d{MOTIFS_ORIG_NAME}, 'motifs.meme', 2);
   
   # check motifs
