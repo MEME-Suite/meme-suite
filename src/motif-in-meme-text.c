@@ -810,7 +810,7 @@ static BOOLEAN_T state_in_motif(MTEXT_T *parser, const char *line) {
     if (parser->mscope.motif && regex_cmp(matches+2, line, get_motif_id(parser->mscope.motif)) == 0) {
       // check if we've seen this motif intro before as the old html format 
       // has a nasty habit of repeating the intro
-      return TRUE;
+      if (parser->fscope.is_html) return TRUE;
     }
     enqueue_motif(parser);// enqueue existing motifs
     // create a new motif
@@ -832,14 +832,26 @@ static BOOLEAN_T state_in_motif(MTEXT_T *parser, const char *line) {
     }
     // should I bother with the key/value arguments?
   } else if (regexec_or_die("motif pspm", &(parser->re.motif_pspm), line, 2, matches, 0)) {
+    assert(parser->mscope.motif != NULL);
+    if (parser->mscope.motif->freqs != NULL) {
+      error(parser, "Repeated \"letter-probability matrix\" section in motif %s.\n", 
+          get_motif_id(parser->mscope.motif));
+      return TRUE;
+    }
     substr = line+(matches[1].rm_so);
-    // TODO parse key / value pairs
+    // parse key / value pairs
     kvpairs = parse_keyvals(parser, substr);
     set_motif_params(parser, kvpairs, "pspm", "alength", "w", "nsites", "E");
     rbtree_destroy(kvpairs);
     parser->counter = 0;
     parser->state = MTEXT_IN_PSPM;
   } else if (regexec_or_die("motif pssm", &(parser->re.motif_pssm), line, 2, matches, 0)) {
+    assert(parser->mscope.motif != NULL);
+    if (parser->mscope.motif->scores != NULL) {
+      error(parser, "Repeated \"log-odds matrix\" section in motif %s.\n", 
+          get_motif_id(parser->mscope.motif));
+      return TRUE;
+    }
     substr = line+(matches[1].rm_so);
     kvpairs = parse_keyvals(parser, substr);
     // n is not equalivent to nsites, n is weighted possible sites
@@ -862,6 +874,13 @@ static BOOLEAN_T state_in_pspm(MTEXT_T *parser, const char *line) {
   MOTIF_T *motif;
 
   motif = parser->mscope.motif;
+  // sanity check
+  if (motif->freqs) {
+    assert(parser->counter == get_num_rows(motif->freqs));
+  } else {
+    assert(parser->counter == 0);
+  }
+  // parse the line
   row = parse_nums(parser, TRUE, !parser->mscope.has_width, line);
   if (row) {
     if (motif->freqs) {
@@ -890,6 +909,13 @@ static BOOLEAN_T state_in_pssm(MTEXT_T *parser, const char *line) {
   MOTIF_T *motif;
 
   motif = parser->mscope.motif;
+  // sanity check
+  if (motif->freqs) {
+    assert(parser->counter == get_num_rows(motif->scores));
+  } else {
+    assert(parser->counter == 0);
+  }
+  // parse the line
   row = parse_nums(parser, FALSE, !parser->mscope.has_width, line);
   if (row) {
     if (motif->scores) {
