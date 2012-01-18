@@ -59,6 +59,7 @@ struct mscope {
   BOOLEAN_T has_width;
   BOOLEAN_T has_evalue;
   BOOLEAN_T has_sites;
+  BOOLEAN_T started_with_bl_line;
   MOTIF_T *motif;
 };
 
@@ -806,14 +807,22 @@ static BOOLEAN_T state_in_motif(MTEXT_T *parser, const char *line) {
   const char *substr;
   MOTIF_T *motif;
   RBTREE_T *kvpairs;
+  BOOLEAN_T bl_line;
   if (regexec_or_die("motif intro", &(parser->re.motif_intro), line, 4, matches, 0)) {
+    bl_line = ((matches[1].rm_eo - matches[1].rm_so) >= 2);
     if (parser->mscope.motif && regex_cmp(matches+2, line, get_motif_id(parser->mscope.motif)) == 0) {
       // check if we've seen this motif intro before as the old html format 
       // has a nasty habit of repeating the intro
       if (parser->fscope.is_html) return TRUE;
+      // Additionally it's possible to have one or both of:
+      // MOTIF 1 width=18 seqs=18
+      // BL    MOTIF 1 width=18 seqs=18
+      // So only conclude this is a new motif if we see the same type twice.
+      if (parser->mscope.started_with_bl_line != bl_line) return TRUE;
     }
     enqueue_motif(parser);// enqueue existing motifs
     // create a new motif
+    parser->mscope.started_with_bl_line = bl_line;
     parser->mscope.motif = (MOTIF_T*)mm_malloc(sizeof(MOTIF_T));
     motif = parser->mscope.motif;
     memset(motif, 0, sizeof(MOTIF_T));
@@ -910,7 +919,7 @@ static BOOLEAN_T state_in_pssm(MTEXT_T *parser, const char *line) {
 
   motif = parser->mscope.motif;
   // sanity check
-  if (motif->freqs) {
+  if (motif->scores) {
     assert(parser->counter == get_num_rows(motif->scores));
   } else {
     assert(parser->counter == 0);
