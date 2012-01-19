@@ -136,7 +136,7 @@ if (defined($bgweight)) {
 }
 if (defined($motif_pvthresh)) {
   if ($motif_pvthresh <= 0 || $motif_pvthresh > 1) {
-    push(@arg_errors, "Value \"$motif_pvthresh\" invalid for option p_thresh (not a valid p-value)");
+    push(@arg_errors, "Value \"$motif_pvthresh\" invalid for option motif_pvthresh (not a valid p-value)");
   }
 }
 if (defined($max_gap)) {
