@@ -370,7 +370,7 @@
   </xsl:template>
 
   <xsl:template match="command-option[@name='motif-pthresh']">
-    <code>--motif-p-thresh <i>&lt;pv&gt;</i></code>
+    <code>--motif-pthresh <i>&lt;pv&gt;</i></code>
     sets the scale for calculating <i>pscores</i> for motif hits.
     The default value is 0.0005.
     The p-score for a hit with <i>p-</i>value <i>p</i> is
@@ -477,18 +477,30 @@
     strandedness of the motif.
   </xsl:template>
 
+  <xsl:template match="command-option[@name='output-ethresh']">
+    <code>--output-ethresh <i>&lt;float&gt;</i></code>
+    - The E-value threshold for displaying search results.
+    If the E-value of a match is greater than this value,
+    then the match will not be printed. 
+    The default E-value threshold is 10.0.
+    If any combination of <code>--output-ethresh</code>, 
+    <code>--output-pthresh</code>,
+    or <code>--output-qthresh</code> is given,
+    whichever option occurs last on the command line
+    will determine the effective output filter.
+  </xsl:template>
+
   <xsl:template match="command-option[@name='output-pthresh']">
     <code>--output-pthresh <i>&lt;float&gt;</i></code>
     - The p-value threshold for displaying search results.
     If the p-value of a match is greater than this value,
     then the match will not be printed. 
-    Using the <code>--output-pthresh</code> 
-    option will set the q-value threshold to 1.0.
-    The default p-value threshold is 1e-4.
-    If both <code>--output-pthresh</code> and
-    <code>--output-qthresh</code> are given,
+    By default, a p-value threshold is not used.
+    If any combination of <code>--output-ethresh</code>, 
+    <code>--output-pthresh</code>,
+    or <code>--output-qthresh</code> is given,
     whichever option occurs last on the command line
-    will determine the setting.
+    will determine the effective output filter.
   </xsl:template>
 
   <xsl:template match="command-option[@name='output-qthresh']">
@@ -496,13 +508,12 @@
     - The q-value threshold for displaying search results.
     If the q-value of a match is greater than this value,
     then the match will not be printed.
-    Using the <code>--output-qthresh</code> 
-    option will set the p-value threshold to 1.0.
-    The default q-value threshold is 1.0.
-    If both <code>--output-pthresh</code> and
-    <code>--output-qthresh</code> are given,
+    By default, a q-value threshold is not used.
+    If any combination of <code>--output-ethresh</code>, 
+    <code>--output-pthresh</code>,
+    or <code>--output-qthresh</code> is given,
     whichever option occurs last on the command line
-    will determine the setting.
+    will determine the effective output filter.
   </xsl:template>
 
   <xsl:template match="command-option[@name='p-score']">

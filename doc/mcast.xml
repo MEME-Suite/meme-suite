@@ -225,6 +225,7 @@
       <li><command-option name="motif-pthresh"/></li>
       <li><command-option name="o"/></li>
       <li><command-option name="oc"/></li>
+      <li><command-option name="output-ethresh"/></li>
       <li><command-option name="output-pthresh"/></li>
       <li><command-option name="output-qthresh"/></li>
       <!--
