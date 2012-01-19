@@ -40,7 +40,7 @@ unless ($@) {
 $logger->trace("Starting MAST CGI") if $logger;
 
 # setup constants
-$CGI::POST_MAX = 1024 * 1024; # Limit post to 1MB
+$CGI::POST_MAX = 1024 * 1024 * 10; # Limit post to 10MB
 $CGI::DISABLE_UPLOADS = 0; # Allow file uploads
 my $PROGRAM = "MAST";
 my $BIN_DIR = "@MEME_DIR@/bin"; # directory for executables 
