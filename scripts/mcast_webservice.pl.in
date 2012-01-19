@@ -7,13 +7,13 @@ mcast_webservice - Run mcast in a restricted mode and create an index webpage.
 
 mcast_webservice [options] <motifs> <sequence db>
 
-  Options:
-    -upseqs <file>    Uploaded sequences
-    -bgweight <b>     Add b * background frequency to each count in query
-    -p_thresh <pv>    p-value threshold for motif hits
-    -max_gap  <gap>   Maximum allowed distance between adjacent hits
-    -e_thresh <ev>    Print matches with E-values less than E
-    -help             brief help message
+      Options:
+        -upseqs <file>        Uploaded sequences
+        -bgweight <b>         Add b * background frequency to each count in query
+        -motif_pvthresh <pv>  p-value threshold for motif hits
+        -max_gap  <gap>       Maximum allowed distance between adjacent hits
+        -output_evthresh <ev> Print matches with E-values less than E
+        -help                 brief help message
 
 =cut
 
@@ -61,9 +61,9 @@ my $dbseqs;
 # option defaults
 my $upseqs = undef;
 my $bgweight = undef;
-my $p_thresh = undef;
+my $motif_pvthresh = undef;
 my $max_gap = undef;
-my $e_thresh = undef;
+my $output_evthresh = undef;
 my $help = 0; #FALSE
 # derived defaults
 my $seqs;
@@ -80,9 +80,9 @@ open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
 $opts_ok = GetOptions(
   'upseqs=s' => \$upseqs,
   'bgweight=f' => \$bgweight,
-  'p_thresh=f' => \$p_thresh,
+  'motif_pvthresh=f' => \$motif_pvthresh,
   'max_gap=i' => \$max_gap,
-  'e_thresh=f' => \$e_thresh,
+  'output_evthresh=f' => \$output_evthresh,
   'help|?' => \$help
 );
 ($motifs, $dbseqs) = @ARGV;
@@ -134,9 +134,9 @@ if (defined($bgweight)) {
     push(@arg_errors, "Value \"$bgweight\" invalid for option bgweight (must be >= 0)");
   }
 }
-if (defined($p_thresh)) {
-  if ($p_thresh <= 0 || $p_thresh > 1) {
-    push(@arg_errors, "Value \"$p_thresh\" invalid for option p_thresh (not a valid p-value)");
+if (defined($motif_pvthresh)) {
+  if ($motif_pvthresh <= 0 || $motif_pvthresh > 1) {
+    push(@arg_errors, "Value \"$motif_pvthresh\" invalid for option p_thresh (not a valid p-value)");
   }
 }
 if (defined($max_gap)) {
@@ -144,9 +144,9 @@ if (defined($max_gap)) {
     push(@arg_errors, "Value \"$max_gap\" invalid for option max_gap (must be >= 0)");
   }
 }
-if (defined($e_thresh)) {
-  if ($e_thresh <= 0) {
-    push(@arg_errors, "Value \"$e_thresh\" invalid for option e_thresh (not a valid e-value)");
+if (defined($output_evthresh)) {
+  if ($output_evthresh <= 0) {
+    push(@arg_errors, "Value \"$output_evthresh\" invalid for option output_evthresh (not a valid e-value)");
   }
 }
 
@@ -159,6 +159,7 @@ foreach my $arg_error (@arg_errors) {
 # setup status page
 $file_list = [
     {file => 'mcast.html', desc => 'MCAST HTML output'},
+    {file => 'mcast.txt', desc => 'MCAST text output'},
     {file => $motifs, desc => 'Input Motifs'},
     {file => $upseqs, desc => 'Uploaded Database'}
 ];
@@ -178,13 +179,13 @@ unless ($opts_ok) {
   pod2usage(2);
 }
 
-# Run FIMO
+# Run MCAST
 my @mcast_args = ('--oc', '.', '--verbosity', 1);
 push(@mcast_args, '--bgfile', $bfile) if (defined($bfile));
 push(@mcast_args, '--bgweight', $bgweight) if (defined($bgweight));
-push(@mcast_args, '--e-thresh', $e_thresh) if (defined($e_thresh));
+push(@mcast_args, '--output-ethresh', $output_evthresh) if (defined($output_evthresh));
 push(@mcast_args, '--max-gap', $max_gap) if (defined($max_gap));
-push(@mcast_args, '--p-thresh', $p_thresh) if (defined($p_thresh));
+push(@mcast_args, '--motif-pthresh', $motif_pvthresh) if (defined($motif_pvthresh));
 push(@mcast_args, $motifs, $seqs);
 add_status_msg('Starting mcast<br><code>' . stringify_args('mcast', @mcast_args) . '</code>', $msg_list);
 

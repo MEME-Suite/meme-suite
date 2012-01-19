@@ -585,7 +585,7 @@ void print_mcast_matches_as_cisml(
   fprintf(
     out,
     "<pattern-pvalue-cutoff>%g</pattern-pvalue-cutoff>\n",
-    options->motif_p_thresh
+    options->motif_pthresh
   );
   fprintf(
     out,
@@ -613,9 +613,15 @@ void print_mcast_matches_as_cisml(
   fprintf(out, "</parameters>\n" );
   int i = 0;
   for (i = 0; i < num_matches; ++i) {
+    double evalue = get_mcast_match_evalue(mcast_matches[i]);
     double pvalue = get_mcast_match_pvalue(mcast_matches[i]);
     double qvalue = get_mcast_match_qvalue(mcast_matches[i]);
-    if (!stats_available || (pvalue <= options->p_thresh && qvalue <= options->q_thresh)) {
+    if (!stats_available
+       || (
+         evalue <= options->e_thresh 
+         && pvalue <= options->p_thresh 
+         && qvalue <= options->q_thresh)
+     ) {
       print_mcast_match_as_cisml(out, mcast_matches[i]);
     }
   }

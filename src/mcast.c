@@ -12,6 +12,7 @@
 
 #include <assert.h>
 #include <errno.h>
+#include <float.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include "../config.h"
@@ -60,7 +61,8 @@ typedef struct mcast_options {
   int max_gap;
   int max_stored_scores;
 
-  double motif_p_thresh;
+  double motif_pthresh;
+  double e_thresh;
   double p_thresh;
   double q_thresh;
 
@@ -90,22 +92,24 @@ static void process_command_line(
   options->max_gap = 50;
   options->max_stored_scores = 100000;
   options->pseudo_weight = "4.0";
-  options->p_thresh = 1e-4;
+  options->e_thresh = 10.0;
+  options->p_thresh = 1.0;
   options->q_thresh = 1.0;
-  options->motif_p_thresh = 0.0005;
+  options->motif_pthresh = 0.0005;
   options->use_synth = FALSE;
 
   // Define command line options.
-  int option_count = 12;
+  int option_count = 13;
   int option_index = 0;
   cmdoption const cmdoptions[] = {
 		{"bgfile", REQUIRED_VALUE},
 		{"bgweight", REQUIRED_VALUE},
 		{"max-gap", REQUIRED_VALUE},
     {"max-stored-scores", REQUIRED_VALUE},
-		{"motif-p-thresh", REQUIRED_VALUE},
+		{"motif-pthresh", REQUIRED_VALUE},
 		{"o", REQUIRED_VALUE},
 		{"oc", REQUIRED_VALUE},
+		{"output-ethresh", REQUIRED_VALUE},
 		{"output-pthresh", REQUIRED_VALUE},
 		{"output-qthresh", REQUIRED_VALUE},
 		{"synth", NO_VALUE},
@@ -125,16 +129,18 @@ static void process_command_line(
      "                                (default = 50)\n"
      "  [--max-stored-scores <value>] Maximum number of matches that will be stored in memory\n"
      "                                (default=100000)\n"
-     "  [--motif-p-thresh <value>]    p-value threshold for motif hits\n"
+     "  [--motif-pthresh <value>]     p-value threshold for motif hits\n"
      "                                (default = 0.0005).\n"
      "  [--o <output dir>]            Name of output directory. Existing files will not be\n"
      "                                overwritten (default=mcast_out)\n"
      "  [--oc <output dir>]           Name of output directory. Existing files will be\n"
      "                                overwritten.\n"
-     "  [--output-pthresh <value>]          Print only results with p-values less than <value>\n"
-     "                                (default = 0.001).\n"
-     "  [--output-qthresh <value>]          Print only results with q-values less than <value>\n"
-     "                                (default = 0.001).\n"
+     "  [--output-ethresh <value>]    Print only results with E-values less than <value>\n"
+     "                                (default = 10.0).\n"
+     "  [--output-pthresh <value>]    Print only results with p-values less than <value>\n"
+     "                                (default: not used).\n"
+     "  [--output-qthresh <value>]    Print only results with q-values less than <value>\n"
+     "                                (default: not used).\n"
      "  [--synth]                     Use synthetic scores for distribution\n"
      "  [--transfac]                  Query is in TRANSFAC format (default: MEME format)\n"
      "  [--verbosity <value>]         Verbosity of error messagess, with <value> in the range 0-5.\n"
@@ -163,10 +169,19 @@ static void process_command_line(
       options->pseudo_weight = option_value;
     } else if (strcmp(option_name, "max-gap") == 0) {
       options->max_gap = atoi(option_value);
+      if (options->max_gap < 0) {
+        die("max_gap must be positve!");
+      }
     } else if (strcmp(option_name, "max-stored-scores") == 0) {
       options->max_stored_scores = atoi(option_value);
-    } else if (strcmp(option_name, "motif-p-thresh") == 0) {
-      options->motif_p_thresh = atof(option_value);
+      if (options->max_gap < 0) {
+        die("max-stored-scores must be positve!");
+      }
+    } else if (strcmp(option_name, "motif-pthresh") == 0) {
+      options->motif_pthresh = atof(option_value);
+      if (options->motif_pthresh < 0.0 || options->motif_pthresh > 1.0) {
+        die("Motif p-value threshold must be between 0.0 and 1.0!");
+      }
     } else if (strcmp(option_name, "o") == 0){
       // Set output directory with no clobber
       options->output_dirname = option_value;
@@ -175,12 +190,27 @@ static void process_command_line(
       // Set output directory with clobber
       options->output_dirname = option_value;
       options->allow_clobber = TRUE;
+    } else if (strcmp(option_name, "output-ethresh") == 0) {
+      options->e_thresh = atof(option_value);
+      if (options->e_thresh <= 0.0) {
+        die("E-value threshold must be positve!");
+      }
+      options->p_thresh = 1.0;
+      options->q_thresh = 1.0;
     } else if (strcmp(option_name, "output-pthresh") == 0) {
+      options->e_thresh = DBL_MAX;
       options->p_thresh = atof(option_value);
+      if (options->p_thresh < 0.0 || options->p_thresh > 1.0) {
+        die("p-value threshold must be between 0.0 and 1.0!");
+      }
       options->q_thresh = 1.0;
     } else if (strcmp(option_name, "output-qthresh") == 0) {
-      options->q_thresh = atof(option_value);
+      options->e_thresh = 1.0;
       options->p_thresh = 1.0;
+      options->q_thresh = atof(option_value);
+      if (options->q_thresh < 0.0 || options->q_thresh > 1.0) {
+        die("q-value threshold must be between 0.0 and 1.0!");
+      }
     } else if (strcmp(option_name, "synth") == 0) {
       options->use_synth = TRUE;
     } else if (strcmp(option_name, "transfac") == 0) {
@@ -278,8 +308,9 @@ static void build_scan_options_from_mcast_options(
   scan_options->egcost = 1;
   scan_options->max_gap = mcast_options->max_gap;
   scan_options->max_gap_set = TRUE;
-  scan_options->motif_p_thresh = mcast_options->motif_p_thresh;
+  scan_options->motif_pthresh = mcast_options->motif_pthresh;
   scan_options->motif_scoring = TRUE;
+  scan_options->e_thresh = mcast_options->e_thresh;
   scan_options->p_thresh = mcast_options->p_thresh;
   scan_options->q_thresh = mcast_options->q_thresh;
   scan_options->use_pvalues = TRUE;
@@ -530,7 +561,7 @@ static void mcast_read_and_score(
 
       compute_motif_score_matrix(
         options->use_pvalues,
-        options->motif_p_thresh,
+        options->motif_pthresh,
         get_int_sequence(sequence),
         get_seq_length(sequence),
         log_hmm,
@@ -698,7 +729,7 @@ static void mcast_read_and_score(
 				  int stop = start + this_state->w_motif;
 				  char strand = get_strand(this_state);
           double s = get_matrix_cell(this_state->i_motif, i_match, motif_score_matrix);
-				  double pvalue = pow(2.0, -s) * options->motif_p_thresh;
+				  double pvalue = pow(2.0, -s) * options->motif_pthresh;
           char* hit_seq = mm_malloc((this_state->w_motif + 1) * sizeof(char));
           strncpy(hit_seq, raw_seq + i_match, this_state->w_motif);
           hit_seq[this_state->w_motif] = 0;
@@ -991,7 +1022,7 @@ static void mcast(
     //
     if (scan_options.egcost > 0.0) {    // Gap cost a fraction of expected hit score.
       score_set = set_up_score_set(
-        scan_options.motif_p_thresh, 
+        scan_options.motif_pthresh, 
         scan_options.dp_thresh, 
         scan_options.max_gap, 
         FALSE,
@@ -1043,7 +1074,7 @@ static void mcast(
   // Set up the hot_states list.
   set_up_pssms_and_pvalues(
     scan_options.motif_scoring,
-    scan_options.motif_p_thresh,
+    scan_options.motif_pthresh,
     scan_options.both_strands,
     scan_options.allow_weak_motifs,
     log_hmm
@@ -1063,7 +1094,7 @@ static void mcast(
 
   // Set up for computing score distribution.
   score_set = set_up_score_set(
-    scan_options.motif_p_thresh, 
+    scan_options.motif_pthresh, 
     scan_options.dp_thresh, 
     scan_options.max_gap, 
     FALSE, // Positives and negatives

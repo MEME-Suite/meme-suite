@@ -33,6 +33,9 @@
    <!-- p-value -->
    <xsl:value-of select="../@pvalue"/>
    <xsl:text>&#9;</xsl:text>
+   <!-- e-value -->
+   <xsl:value-of select="@evalue"/>
+   <xsl:text>&#9;</xsl:text>
    <!-- q-value -->
    <xsl:value-of select="@qvalue"/>
    <xsl:text>&#9;</xsl:text>

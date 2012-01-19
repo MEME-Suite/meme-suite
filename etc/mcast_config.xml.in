@@ -6,12 +6,12 @@
     mcast_webservice [options] <motifs> <sequence db>
 
       Options:
-        -upseqs <file>    Uploaded sequences
-        -bgweight <b>     Add b * background frequency to each count in query
-        -p_thresh <pv>    p-value threshold for motif hits
-        -max_gap  <gap>   Maximum allowed distance between adjacent hits
-        -e_thresh <ev>    Print matches with E-values less than E
-        -help             brief help message
+        -upseqs <file>        Uploaded sequences
+        -bgweight <b>         Add b * background frequency to each count in query
+        -motif_pvthresh <pv>  p-value threshold for motif hits
+        -max_gap  <gap>       Maximum allowed distance between adjacent hits
+        -output_evthresh <ev> Print matches with E-values less than E
+        -help                 brief help message
     ]]>
     </info>
     <types>
@@ -31,8 +31,8 @@
           <textDesc>Pseudocount weight</textDesc>
         </param>
         <param>
-          <id>p_thresh</id>
-          <tag>-p_thresh</tag>
+          <id>motif_pvthresh</id>
+          <tag>-motif_pvthresh</tag>
           <paramType>FLOAT</paramType>
           <default>0.0005</default>
           <textDesc>Motif hit p-value threshold</textDesc>
@@ -45,8 +45,8 @@
           <textDesc>Maximum distance between adjacent hits</textDesc>
         </param>
         <param>
-          <id>e_thresh</id>
-          <tag>-e_thresh</tag>
+          <id>output_evthresh</id>
+          <tag>-output_evthresh</tag>
           <paramType>FLOAT</paramType>
           <default>10</default>
           <textDesc>Print matches with E-value less than</textDesc>
@@ -80,7 +80,7 @@
         </group>
         <group>
           <name>g3</name>
-          <elements>p_thresh max_gap e_thresh bgweight</elements>
+          <elements>motif_pvthresh max_gap output_evthresh bgweight</elements>
           <textDesc>Other Options</textDesc>
         </group>
       </groups>

@@ -132,7 +132,7 @@ sub make_form {
   # the alphabet could be extracted from inline_motifs, but this is closest to 
   # what was happening when it was not declared at all.
   my $alphabet = undef; 
-  $req_left .= $utils->make_motif_field($PROGRAM, "motifs", $inline_name, $inline_motifs, $alphabet,
+  $req_left .= $utils->make_motif_field($PROGRAM, "motifs", $inline_motifs, $alphabet,
     $motif_doc, $motif_example, $inline_descr, $example_type);
 
   # required right side: database
@@ -157,7 +157,7 @@ sub make_form {
   # Text box for motif hit p-value threshold
   my $opt_right = make_text_field(
                   '<a href="../doc/mcast.html#p-thresh"><i>P</i>-value threshold for motif hits</a>',
-                  "motif_hit_pthresh",
+                  "motif_pvthresh",
                   "0.0005",
                   "5"
                 );
@@ -169,13 +169,13 @@ sub make_form {
                   "50",
                   "5"
                 );
-  # E-value output threshold
-  my @ev_list = ("0.01", "0.1", "1", "10", "100", "1000", "10000");
-  my $ev_selected = "10";
+  # e-value output threshold
+  my @ev_list = ("0.01", "0.1", "1.0", "10.0", "100.0", "1000.0", "10000.0");
+  my $ev_selected = "10.0";
   $opt_right .= "<p />\n";
   $opt_right .= $utils->make_select_field(
                   '<a href="../doc/mcast.html#e-thresh">Print matches with <i>E</i>-values less than this value</a> ', 
-                  'evalue_output_thresh', 
+                  'output_evthresh', 
                   $ev_selected, 
                   @ev_list
   );
@@ -217,10 +217,8 @@ sub check_parameters {
   my %d = ();
 
   # get motifs
-  my $inline_motifs = $q->param('inline_motifs');
-  my $motifs_file_dualvar = $q->param('motifs'); # stop perl evaluating this in array context and collapsing it to nothing
-  $d{MOTIFS_DATA} = $utils->upload_motif_file($motifs_file_dualvar, $inline_motifs);
-  $d{MOTIFS_ORIG_NAME} = fileparse($inline_motifs ? $q->param('inline_name') . '.meme' : $q->param('motifs'));
+  $d{MOTIFS_DATA} = $utils->upload_motif_file($q->param('motifs'), $q->param('inline_motifs'));
+  $d{MOTIFS_ORIG_NAME} = fileparse($q->param('inline_motifs') ? $q->param('inline_name') : $q->param('motifs'));
   $d{MOTIFS_NAME} = get_safe_file_name($d{MOTIFS_ORIG_NAME}, 'motifs.meme', 2);
   
   # check motifs
@@ -259,9 +257,9 @@ sub check_parameters {
   }
 
   $d{BGWEIGHT} = $utils->param_num($q, 'pseudocount_weight', 'pseudocount weight', 0);
-  $d{P_THRESH} = $utils->param_num($q, 'motif_hit_pthresh', 'motif hit pvalue threshold', 0, 1);
+  $d{MOTIF_PVTHRESH} = $utils->param_num($q, 'motif_pvthresh', 'motif hit pvalue threshold', 0, 1);
   $d{MAX_GAP} = $utils->param_int($q, 'max_gap', 'maximum distance between adjacent hits', 0); 
-  $d{E_THRESH} = $utils->param_num($q, 'evalue_output_thresh', 'evalue maximum', 0);
+  $d{OUTPUT_EVTHRESH} = $utils->param_num($q, 'output_evthresh', 'evalue maximum', 0);
 
   # get the description
   $d{DESCRIPTION} = $utils->param_require($q, 'description');
@@ -281,9 +279,9 @@ sub make_arguments {
   my @args = ();
   push(@args, '-upseqs', $data->{UPSEQS_NAME}) if (defined($data->{UPSEQS_NAME}));
   push(@args, '-bgweight', $data->{BGWEIGHT}) if (defined($data->{BGWEIGHT}));
-  push(@args, '-p_thresh', $data->{P_THRESH}) if (defined($data->{P_THRESH}));
+  push(@args, '-motif_pvthresh', $data->{MOTIF_PVTHRESH}) if (defined($data->{MOTIF_PVTHRESH}));
   push(@args, '-max_gap', $data->{MAX_GAP}) if (defined($data->{MAX_GAP}));
-  push(@args, '-e_thresh', $data->{E_THRESH}) if (defined($data->{E_THRESH}));
+  push(@args, '-output_evthresh', $data->{OUTPUT_EVTHRESH}) if (defined($data->{OUTPUT_EVTHRESH}));
   push(@args, $data->{MOTIFS_NAME});
   push(@args, $data->{DBSEQS_DB}) unless (defined($data->{UPSEQS_NAME}));
 
@@ -303,9 +301,9 @@ sub make_verification {
   $template->param(description => $data->{DESCRIPTION});
   
   $template->param(bgweight => $data->{BGWEIGHT});
-  $template->param(p_thresh => $data->{P_THRESH});
+  $template->param(motif_pvthresh => $data->{MOTIF_PVTHRESH});
   $template->param(max_gap => $data->{MAX_GAP});
-  $template->param(e_thresh => $data->{E_THRESH});  
+  $template->param(output_evthresh => $data->{OUTPUT_EVTHRESH});  
 
   $template->param(motifs_name => $data->{MOTIFS_NAME});
   $template->param(motifs_orig_name => $data->{MOTIFS_ORIG_NAME});
