@@ -716,8 +716,8 @@ static void mcast_read_and_score(
 
       int i_match = 0;
       int start_match = get_start_match(partial_match);
-      int end_match = get_end_match(partial_match) + 1;
-      for (i_match = start_match; i_match < end_match; i_match++) {
+      int end_match = get_end_match(partial_match);
+      for (i_match = start_match; i_match <= end_match; i_match++) {
 
         int i_state = get_trace_item(i_match, partial_match);
         MHMM_STATE_T* this_state = &((log_hmm->states)[i_state]);
