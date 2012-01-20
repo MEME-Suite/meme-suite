@@ -1258,7 +1258,7 @@
           The motif matches shown have a position p-value less than 
           <xsl:value-of
           select="document('cisml.xml')/cis:cis-element-search/cis:parameters/cis:site-pvalue-cutoff/text()"/>.<br />
-          <b>Click on the arrow</b> (&more;) next to the <i>q</i>-value to view more information about a sequence.
+          <b>Click on the arrow</b> (&more;) next to the block diagram to view more information about a sequence.
         </p>
         <xsl:call-template name="mcast_legend"/>
         <table id="tbl_sequences" style="width:100%; table-layout:fixed;" border="0">
