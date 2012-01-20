@@ -204,7 +204,7 @@
             info_row = tbl.insertRow(seq_row.rowIndex + 1);
             info_row.id = seqid + "_info";
             var cell = info_row.insertCell(0);
-            cell.colSpan = 9;
+            cell.colSpan = 10;
             cell.style.verticalAlign = "top";
             var width = Math.min(wrap, sequence.length); 
             var start = 1;
