@@ -201,26 +201,29 @@
             delete loadedSequences[seqid];
           } else {
             var sequence = new Sequence(seqid);
+            var offset = sequence.segs[0].start;
             loadedSequences[seqid] = sequence;
             info_row = tbl.insertRow(seq_row.rowIndex + 1);
             info_row.id = seqid + "_info";
             var cell = info_row.insertCell(0);
             cell.colSpan = 8;
             cell.style.verticalAlign = "top";
-            var width = Math.max(Math.min(wrap - 5, sequence.length), 10); 
+            var width = Math.max(sequence.length, 10); 
             var start = 1;
             var is_neg_strand = false;
             //center on the first hit
-            if (sequence.hits.length > 0) {
+            if (sequence.hits.length &gt; 0) {
               var hit = sequence.hits[0];
               is_neg_strand = hit.is_rc;
-              start = hit.pos
+              start = hit.pos - offset;
             }
-            create_info_section(cell, sequence, seqid, start, width, is_neg_strand);
+            if (start + width &gt;= sequence.length) start = sequence.length - width;
+            create_info_section(cell, sequence, seqid, start+offset, width, is_neg_strand);
             var blockCont = document.getElementById(seqid + "_block_container");
             //create sequence view handles
-            create_seq_handle(blockCont, seqid, true, start - 1, seqmax);
-            create_seq_handle(blockCont, seqid, false, start + width - 1, seqmax);
+            var dnl = create_seq_handle(blockCont, seqid, true);
+            var dnr = create_seq_handle(blockCont, seqid, false);
+            set_needles(offset, seqmax, dnl, start, dnr, start + width - 1);
           }
         }
 
@@ -288,17 +291,13 @@
           return seqDispSeq; 
         }
 
-        function create_seq_handle(container, seqid, isleft, pos, max) {
+        function create_seq_handle(container, seqid, isleft) {
           var vbar = document.createElement('div');
-          var sequence = new Sequence(seqid);
-          var offset = sequence.segs[0].start;
           vbar.id = seqid + "_dn" + (isleft ? "l" : "r");
           vbar.className = "block_needle" + (isleft ? "" : " right");
-          //the needles sit between the sequence positions, so the left one sits at the start and the right at the end
-          vbar.style.left = "" + ((pos - offset) / max * 100)+ "%";
           var label = document.createElement('div');
           label.className = "block_handle" + (isleft ? "" : " right");
-          label.appendChild(document.createTextNode("" + pos));
+          label.appendChild(document.createTextNode("1"));
           label.style.cursor = 'pointer';
           label.title = "Drag to move the displayed range. Hold shift and drag to change " + (isleft ? "lower" : "upper") + " bound of the range.";
           vbar.appendChild(label);
@@ -307,6 +306,7 @@
             evt = evt || window.event;
             start_drag(seqid, isleft, !(evt.shiftKey));
           };
+          return vbar;
         }
 
         function destroy_seq_handle(seqid, isleft) {
@@ -408,15 +408,14 @@
               rightPos = pos;
             }
           }
-          set_needles(seqmax, dnl, leftPos, dnr, rightPos);
+          set_needles(offset, seqmax, dnl, leftPos, dnr, rightPos);
           if (updateTxt) set_data(leftPos + offset, rightPos - leftPos + 1, drag_is_rc, moving_seq, moving_annobox);
         }
 
-        function set_needles(max, left, leftPos, right, rightPos) {
+        function set_needles(offset, max, left, leftPos, right, rightPos) {
           //the needles are between the sequence positions
           //the left needle is before and the right needle after
           //think of it as an inclusive range...
-          var offset = moving_seq.segs[0].start;
           left.style.left = "" + (leftPos / max * 100)+ "%";
           left.firstChild.firstChild.nodeValue="" + (leftPos + offset);
           right.style.left = "" + ((rightPos+1) / max * 100)+ "%";
@@ -1285,9 +1284,36 @@
                 <td class="col_start"><xsl:value-of select="./mem:match/@start" /></td>
                 <td class="col_stop"><xsl:value-of select="./mem:match/@stop" /></td>
                 <td class="col_score"><xsl:value-of select="@score" /></td>
-                <td class="col_pv"><xsl:value-of select="@pvalue" /></td>
-                <td class="col_ev"><xsl:value-of select="./mem:match/@evalue" /></td>
-                <td class="col_qv"><xsl:value-of select="./mem:match/@qvalue" /></td>
+                <td class="col_pv">
+                  <xsl:choose>
+                    <xsl:when test="@pvalue = 'nan'">
+                      <xsl:text>--</xsl:text>
+                    </xsl:when>
+                    <xsl:otherwise>
+                      <xsl:value-of select="@pvalue" />
+                    </xsl:otherwise>
+                  </xsl:choose>
+                </td>
+                <td class="col_ev">
+                  <xsl:choose>
+                    <xsl:when test="./mem:match/@evalue = 'nan'">
+                      <xsl:text>--</xsl:text>
+                    </xsl:when>
+                    <xsl:otherwise>
+                      <xsl:value-of select="./mem:match/@evalue" />
+                    </xsl:otherwise>
+                  </xsl:choose>
+                </td>
+                <td class="col_qv">
+                  <xsl:choose>
+                    <xsl:when test="./mem:match/@qvalue = 'nan'">
+                      <xsl:text>--</xsl:text>
+                    </xsl:when>
+                    <xsl:otherwise>
+                      <xsl:value-of select="./mem:match/@qvalue" />
+                    </xsl:otherwise>
+                  </xsl:choose>
+                </td>
                 <td class="col_extra">&nbsp;</td>
                 <td class="col_more">&nbsp;</td>
               </tr>
