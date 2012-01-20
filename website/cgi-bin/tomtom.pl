@@ -38,7 +38,7 @@ unless ($@) {
 $logger->trace("Starting TOMTOM CGI") if $logger;
 
 #defaults
-$CGI::POST_MAX = 1024 * 1024 * 5; # 5MB upload limit
+$CGI::POST_MAX = 1024 * 1024 * 10; # 10MB upload limit
 $CGI::DISABLE_UPLOADS = 0; # Allow file uploads
 my $MOTIF_DB_INDEX = '@MEME_DIR@/etc/motif_db.index';
 my $VERSION = '@S_VERSION@';
