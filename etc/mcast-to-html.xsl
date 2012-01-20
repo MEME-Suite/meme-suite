@@ -208,7 +208,7 @@
             var cell = info_row.insertCell(0);
             cell.colSpan = 8;
             cell.style.verticalAlign = "top";
-            var width = Math.max(sequence.length, 10); 
+            var width = Math.min(sequence.length, wrap); 
             var start = 1;
             var is_neg_strand = false;
             //center on the first hit
