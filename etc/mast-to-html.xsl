@@ -1162,7 +1162,7 @@
             var cell2 = oRow.insertCell(cellindex++);
             //create the div that holds the label divs
             var div_container = document.createElement('div');
-            div_container.className = "block_container";
+            div_container.className = "label_container";
             cell2.appendChild(div_container);
             //create the top label
             var top_label = "";
@@ -1288,6 +1288,7 @@
         .block_handle {position:absolute; z-index:5; height:1.1em; width:3em; 
             top:30px; left:-1.5em; text-align:center; vertical-align:middle;
             background-color: LightGrey; border:3px outset grey;}
+        .label_container {position:relative; width:100%; height:25px; padding:0px; margin: 0px;}
         table.padded-table td { padding:0px 10px; }
         table.padded-table th { padding:0px 5px; }
         td.tnum {text-align:right;}
@@ -1560,8 +1561,8 @@
                     <xsl:variable name="motif_num" select="count($motif/preceding-sibling::*) + 1" />
 
                     <xsl:call-template name="site">
-                      <xsl:with-param name="max_seq_len" select="$max_seq_len"/>
-                      <xsl:with-param name="max_log_pvalue" select="$max_log_pvalue"/>
+                      <xsl:with-param name="diagram_len" select="$max_seq_len"/>
+                      <xsl:with-param name="best_log_pvalue" select="$max_log_pvalue"/>
                       <xsl:with-param name="position" select="@pos * $base_size"/>
                       <xsl:with-param name="width" select="$motif/@width"/>
                       <xsl:with-param name="index" select="$motif_num"/>
@@ -1751,8 +1752,8 @@
                         </xsl:if>
                       </xsl:variable>
                       <xsl:call-template name="site">
-                        <xsl:with-param name="max_seq_len" select="$max_seq_len"/>
-                        <xsl:with-param name="max_log_pvalue" select="$max_log_pvalue"/>
+                        <xsl:with-param name="diagram_len" select="$max_seq_len"/>
+                        <xsl:with-param name="best_log_pvalue" select="$max_log_pvalue"/>
                         <xsl:with-param name="position" select="@pos"/>
                         <xsl:with-param name="width" select="$motif/@width * $mul_width"/>
                         <xsl:with-param name="index" select="$motif_num"/>

@@ -190,6 +190,7 @@
 
         function show_more(seqid) {
           if (wrap == undefined) rewrap();
+          
           var seq_row = document.getElementById(seqid + "_blocks");
           var info_row = document.getElementById(seqid + "_info");
           var tbl = document.getElementById("tbl_sequences");
@@ -204,9 +205,9 @@
             info_row = tbl.insertRow(seq_row.rowIndex + 1);
             info_row.id = seqid + "_info";
             var cell = info_row.insertCell(0);
-            cell.colSpan = 10;
+            cell.colSpan = 8;
             cell.style.verticalAlign = "top";
-            var width = Math.min(wrap, sequence.length); 
+            var width = Math.max(Math.min(wrap - 5, sequence.length), 10); 
             var start = 1;
             var is_neg_strand = false;
             //center on the first hit
@@ -232,58 +233,6 @@
           bold_box.appendChild(document.createTextNode("dragging the buttons"));
           box.appendChild(bold_box);
           box.appendChild(document.createTextNode("; hold shift to drag them individually."));
-          box.appendChild(document.createElement('br'));
-          box.appendChild(document.createElement('br'));
-          //description
-          var descTitle = document.createElement('h5');
-          descTitle.appendChild(document.createTextNode("Comment:"));
-          descTitle.className = "inlineTitle";
-          box.appendChild(descTitle);
-          box.appendChild(document.createTextNode(" " + sequence.desc));
-          box.appendChild(document.createElement('br'));
-          box.appendChild(document.createElement('br'));
-          var cpvalueTitle = document.createElement('h5');
-          cpvalueTitle.appendChild(document.createTextNode("Combined "));
-          var italicp = document.createElement('i');
-          italicp.appendChild(document.createTextNode("p"));
-          cpvalueTitle.appendChild(italicp);
-          cpvalueTitle.appendChild(document.createTextNode("-value:"));
-          cpvalueTitle.className = "inlineTitle";
-          box.appendChild(cpvalueTitle);
-          if (sequence.cpvalue.indexOf("/") != -1) {
-            var pos = sequence.cpvalue.indexOf("/");
-            var forward = sequence.cpvalue.substring(0, pos);
-            var reverse = sequence.cpvalue.substring(pos+1);
-            var dim_forward;
-            if (forward.indexOf("--") != -1) {
-              dim_forward = true;
-            } else if (reverse.indexOf("--") != -1) {
-              dim_forward = false;
-            } else {
-              if ( (+forward) &gt; (+reverse)) {
-                dim_forward = true;
-              } else {
-                dim_forward = false;
-              }
-            }
-            var span = document.createElement('span');
-            span.className = "dim";
-            if (dim_forward) {// dim the forward value
-              span.appendChild(document.createTextNode(forward));
-              box.appendChild(document.createTextNode(" "));
-              box.appendChild(span);
-              box.appendChild(document.createTextNode("/"));
-              box.appendChild(document.createTextNode(reverse));
-            } else {// dim the reverse value
-              span.appendChild(document.createTextNode(reverse));
-              box.appendChild(document.createTextNode(" "));
-              box.appendChild(document.createTextNode(forward));
-              box.appendChild(document.createTextNode("/"));
-              box.appendChild(span);
-            }
-          } else {
-            box.appendChild(document.createTextNode(" " + sequence.cpvalue));
-          }
           box.appendChild(document.createElement('br'));
           box.appendChild(document.createElement('br'));
           //sequence display
@@ -344,11 +293,11 @@
           var sequence = new Sequence(seqid);
           var offset = sequence.segs[0].start;
           vbar.id = seqid + "_dn" + (isleft ? "l" : "r");
-          vbar.className = "block_needle";
+          vbar.className = "block_needle" + (isleft ? "" : " right");
           //the needles sit between the sequence positions, so the left one sits at the start and the right at the end
           vbar.style.left = "" + ((pos - offset) / max * 100)+ "%";
           var label = document.createElement('div');
-          label.className = "block_handle";
+          label.className = "block_handle" + (isleft ? "" : " right");
           label.appendChild(document.createTextNode("" + pos));
           label.style.cursor = 'pointer';
           label.title = "Drag to move the displayed range. Hold shift and drag to change " + (isleft ? "lower" : "upper") + " bound of the range.";
@@ -409,7 +358,7 @@
           if (diff &lt; 0) diff = 0;
           if (diff &gt; dragable_length) diff = dragable_length;
           var pos = Math.round(diff / dragable_length * (seqmax));
-          return pos + 1;
+          return pos;
         }
 
         function handle_drag(ev) {
@@ -425,28 +374,26 @@
         }
 
         function update_needles(pos, seqlen, updateTxt) {
-          var leftPos = parseInt(dnl.firstChild.firstChild.nodeValue);
-          var rightPos = parseInt(dnr.firstChild.firstChild.nodeValue);
           var offset = moving_seq.segs[0].start;
+          var leftPos = parseInt(dnl.firstChild.firstChild.nodeValue) - offset;
+          var rightPos = parseInt(dnr.firstChild.firstChild.nodeValue) - offset;
           if (moving_both) {
             if (moving_left) {
-              if ((pos + moving_width) &gt; seqlen) {
-                pos = seqlen - moving_width;
+              if ((pos + moving_width) &gt;= seqlen) {
+                pos = seqlen - moving_width - 1;
               }
               leftPos = pos;
               rightPos = pos + moving_width;
             } else {
-              if (pos &gt; seqlen) {
-                pos = seqlen;
-              } else if ((pos - moving_width) &lt; 1) {
-                pos = moving_width + 1;
+              if (pos &gt;= seqlen) {
+                pos = seqlen - 1;
+              } else if ((pos - moving_width) &lt; 0) {
+                pos = moving_width;
               }
               leftPos = pos - moving_width;
               rightPos = pos;
             }
           } else {
-            leftPos = leftPos - offset;
-            rightPos = rightPos - offset;
             if (moving_left) {
               if (pos &gt; rightPos) {
                 pos = rightPos;
@@ -455,8 +402,8 @@
             } else {
               if (pos &lt; leftPos) {
                 pos = leftPos;
-              } else if (pos &gt; seqlen) {
-                pos = seqlen;
+              } else if (pos &gt;= seqlen) {
+                pos = seqlen - 1;
               }
               rightPos = pos;
             }
@@ -472,7 +419,7 @@
           var offset = moving_seq.segs[0].start;
           left.style.left = "" + (leftPos / max * 100)+ "%";
           left.firstChild.firstChild.nodeValue="" + (leftPos + offset);
-          right.style.left = "" + (rightPos / max * 100)+ "%";
+          right.style.left = "" + ((rightPos+1) / max * 100)+ "%";
           right.firstChild.firstChild.nodeValue="" + (rightPos + offset);
         }
 
@@ -1011,7 +958,7 @@
             var cell2 = oRow.insertCell(cellindex++);
             //create the div that holds the label divs
             var div_container = document.createElement('div');
-            div_container.className = "block_container";
+            div_container.className = "label_container";
             cell2.appendChild(div_container);
             //create the top label
             var top_label = "";
@@ -1097,7 +1044,7 @@
         }
         div.infobox {
           background-color:#ddddff;
-          margin-top: 1.6em;
+          margin-top: 50px;
           margin-bottom: 1em;
         }
         .sequence {font-family:Monospace;}
@@ -1111,14 +1058,30 @@
         .block_needle {position:absolute; z-index:4; height:30px; width:1px; 
             top:-2px; background-color:gray;}
         .block_handle {position:absolute; z-index:5; height:1.1em; width:7em; 
-            top:30px; left:-1.5em; text-align:center; vertical-align:middle;
-            background-color: LightGrey; border:3px outset grey;}
+            top:30px; left:-4em; text-align:center; vertical-align:middle;
+            background-color: LightGrey; border:3px outset grey; 
+            -moz-user-select: none; -khtml-user-select: none; user-select: none;}
+        .block_needle.right {height: 50px;}
+        .block_handle.right {top:50px;}
+        .label_container {position:relative; width:100%; height:25px; padding:0px; margin: 0px;}
+
         table.padded-table td { padding:0px 10px; }
         table.padded-table th { padding:0px 5px; }
         td.tnum {text-align:right;}
         tr.highlight {background:#aaffaa;}
         td.dim {color: gray;}
         span.dim {color: gray;}
+        .col_seq { text-align: left; width: <xsl:value-of select="$longest_seq_name*0.8"/>em}
+        .col_start, .col_stop, .col_score, .col_pv, .col_ev, .col_qv { text-align:right; }
+        .col_start {width: 8em}
+        .col_stop {width: 8em}
+        .col_score {width: 5em}
+        .col_pv {width: 5em}
+        .col_ev {width: 5em}
+        .col_qv {width: 5em}
+        .col_more {width: 1em}
+        .col_extra {width: *}
+        .col_bd {width: 100%}
       </style>
     </head>
   </xsl:template>
@@ -1299,49 +1262,42 @@
         </p>
         <xsl:call-template name="mcast_legend"/>
         <table id="tbl_sequences" style="width:100%; table-layout:fixed;" border="0">
-          <col style="width:{$longest_seq_name*0.8}em;" />
-          <col style="width:10em;" />
-          <col style="width:10em;" />
-          <col style="width:5em;" />
-          <col style="width:5em;" />
-          <col style="width:5em;" />
-          <col style="width:5em;" />
-          <col style="width:3em;" />
-          <col style="width:1em;" />
           <thead>
             <tr>
-              <th align="left">Sequence</th>
-              <th align="right">Start</th>
-              <th align="right">Stop</th>
-              <th align="right">Score</th>
-              <th align="right"><i>p</i>-value</th>
-              <th align="right"><i>E</i>-value</th>
-              <th align="right"><i>q</i>-value</th>
-              <th></th>
-              <th align="left">Block Diagram</th>
+              <th class="col_seq">Sequence</th>
+              <th class="col_start">Start</th>
+              <th class="col_stop">Stop</th>
+              <th class="col_score">Score</th>
+              <th class="col_pv"><i>p</i>-value</th>
+              <th class="col_ev"><i>E</i>-value</th>
+              <th class="col_qv"><i>q</i>-value</th>
+              <th class="col_extra">&nbsp;</th>
+              <th class="col_more">&nbsp;</th>
             </tr>
           </thead>
-          <tfoot>
-            <tr><td colspan="9">&nbsp;</td></tr>
-          </tfoot>
           <tbody>
             <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:multi-pattern-scan">
               <xsl:variable name="seq_fract" select="((mem:match/@stop - mem:match/@start + 1) div $max_seq_len) * 100" />
               <xsl:variable name="match_start" select="mem:match/@start" />
-              <xsl:variable name="match_span" select="mem:match/@stop - mem:match/@start + 1" />
               <xsl:variable name="cluster_id" select="mem:match/@cluster-id" />
-              <tr id="{$cluster_id}_blocks">
-                <td align="left"><xsl:value-of select="./mem:match/@seq-name" /></td>
-                <td align="right"><xsl:value-of select="./mem:match/@start" /></td>
-                <td align="right"><xsl:value-of select="./mem:match/@stop" /></td>
-                <td align="right"><xsl:value-of select="@score" /></td>
-                <td align="right"><xsl:value-of select="@pvalue" /></td>
-                <td align="right"><xsl:value-of select="./mem:match/@evalue" /></td>
-                <td align="right"><xsl:value-of select="./mem:match/@qvalue" /></td>
-                <td align="center"><a href="javascript:show_more('{./mem:match/@cluster-id}')" class="more_arrow" title="Toggle additional information">&more;</a></td>
-                <td align="right"><xsl:if test="$seq_is_dna"><xsl:text>&#177;</xsl:text></xsl:if></td>
-                <td class="block_td">
+              <tr>
+                <td class="col_seq"><xsl:value-of select="./mem:match/@seq-name" /></td>
+                <td class="col_start"><xsl:value-of select="./mem:match/@start" /></td>
+                <td class="col_stop"><xsl:value-of select="./mem:match/@stop" /></td>
+                <td class="col_score"><xsl:value-of select="@score" /></td>
+                <td class="col_pv"><xsl:value-of select="@pvalue" /></td>
+                <td class="col_ev"><xsl:value-of select="./mem:match/@evalue" /></td>
+                <td class="col_qv"><xsl:value-of select="./mem:match/@qvalue" /></td>
+                <td class="col_extra">&nbsp;</td>
+                <td class="col_more">&nbsp;</td>
+              </tr>
+              <tr class="col_bd" id="{$cluster_id}_blocks">
+                <td class="block_td" colspan="8">
                   <div class="block_container" id="{./mem:match/@cluster-id}_block_container" >
+                    <xsl:if test="$seq_is_dna">
+                      <div class="block_plus_sym"><xsl:text>+</xsl:text></div>
+                      <div class="block_minus_sym"><xsl:text>-</xsl:text></div>
+                    </xsl:if>
                     <div class="block_rule" style="width:{$seq_fract}%"></div>
                     <xsl:for-each select="cis:pattern/cis:scanned-sequence/cis:matched-element">
                       <xsl:for-each select="/mcast/motif">
@@ -1368,10 +1324,10 @@
                       <xsl:variable name="position">
                         <xsl:choose>
                           <xsl:when test="@stop &gt; @start">
-                            <xsl:value-of select="(@start - $match_start)"/>
+                            <xsl:value-of select="@start"/>
                           </xsl:when>
                           <xsl:otherwise>
-                            <xsl:value-of select="(@stop - $match_start)"/>
+                            <xsl:value-of select="@stop"/>
                           </xsl:otherwise>
                         </xsl:choose>
                       </xsl:variable>
@@ -1386,8 +1342,9 @@
                         </xsl:choose>
                       </xsl:variable>
                       <xsl:call-template name="site">
-                        <xsl:with-param name="max_seq_len" select="$max_seq_len"/>
-                        <xsl:with-param name="max_log_pvalue" select="$max_log_pvalue"/>
+                        <xsl:with-param name="diagram_len" select="$max_seq_len"/>
+                        <xsl:with-param name="best_log_pvalue" select="$max_log_pvalue"/>
+                        <xsl:with-param name="start_position" select="$match_start"/>
                         <xsl:with-param name="position" select="$position"/>
                         <xsl:with-param name="width" select="$width"/>
                         <xsl:with-param name="index" select="$motif_num"/>
@@ -1398,6 +1355,7 @@
                     </xsl:for-each>
                   </div>
                 </td>
+                <td class="col_more"><a href="javascript:show_more('{./mem:match/@cluster-id}')" class="more_arrow" title="Toggle additional information">&more;</a></td>
               </tr>
             </xsl:for-each>
           </tbody>
@@ -1642,7 +1600,7 @@
             <xsl:value-of select="./cis:sequence/text()"/><xsl:text>&newline;</xsl:text>
           </xsl:for-each>
         </xsl:variable>
-        <input type="hidden" id="{@cluster-id}_len" value="{@stop - @start}" /><xsl:text>&newline;</xsl:text>
+        <input type="hidden" id="{@cluster-id}_len" value="{@stop - @start + 1}" /><xsl:text>&newline;</xsl:text>
         <input type="hidden" id="{@cluster-id}_combined_pvalue" value="{@pvalue}" /><xsl:text>&newline;</xsl:text>
         <input type="hidden" id="{@cluster-id}_type" value="{$type}" /><xsl:text>&newline;</xsl:text>
         <input type="hidden" id="{@cluster-id}_segs" value="{$segs}" /><xsl:text>&newline;</xsl:text>

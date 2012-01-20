@@ -858,8 +858,8 @@
                   <xsl:for-each select="$sites">
                     <xsl:sort data-type="number" order="ascending" select="@position"/>
                     <xsl:call-template name="site">
-                      <xsl:with-param name="max_seq_len" select="$max_seq_len"/>
-                      <xsl:with-param name="max_log_pvalue" select="$max_log_pvalue"/>
+                      <xsl:with-param name="diagram_len" select="$max_seq_len"/>
+                      <xsl:with-param name="best_log_pvalue" select="$max_log_pvalue"/>
                      <!-- meme positions are zero indexed whereas mast positions are one indexed, this resolves the conflict -->
                       <xsl:with-param name="position" select="@position + 1"/>
                       <xsl:with-param name="width" select="../../@width"/>
@@ -957,8 +957,8 @@
                     <xsl:variable name="site_motif_id" select="@motif_id"/>
                     <xsl:variable name="site_motif" select="/MEME/motifs/motif[@id = $site_motif_id]"/>
                     <xsl:call-template name="site">
-                      <xsl:with-param name="max_seq_len" select="$max_seq_len"/>
-                      <xsl:with-param name="max_log_pvalue" select="$max_log_pvalue"/>
+                      <xsl:with-param name="diagram_len" select="$max_seq_len"/>
+                      <xsl:with-param name="best_log_pvalue" select="$max_log_pvalue"/>
                      <!-- meme positions are zero indexed whereas mast positions are one indexed, this resolves the conflict -->
                       <xsl:with-param name="position" select="@position + 1"/>
                       <xsl:with-param name="width" select="$site_motif/@width"/>
