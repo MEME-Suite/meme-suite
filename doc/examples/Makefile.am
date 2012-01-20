@@ -23,7 +23,6 @@ AUTOMAKE_OPTIONS = no-dependencies
 
 SUBDIRS = \
   compute_prior_dist_example_output_files \
-  mcast_example_output_files \
   sample_opal_scripts
 
 EXAMPLES = \
@@ -42,6 +41,7 @@ EXAMPLES_TAR = \
   glam2_example_output_files.tgz \
   glam2scan_example_output_files.tgz \
   mast_example_output_files.tgz \
+  mcast_example_output_files.tgz \
   meme_example_output_files.tgz \
   memechip_example_output_files.tgz \
   spamo_example_output_files.tgz \
@@ -64,6 +64,7 @@ install-data-hook:
 	tar xzvf glam2_example_output_files.tgz -C $(other_exdir)
 	tar xzvf glam2scan_example_output_files.tgz -C $(other_exdir)
 	tar xzvf mast_example_output_files.tgz -C $(other_exdir)
+	tar xzvf mcast_example_output_files.tgz -C $(other_exdir)
 	tar xzvf meme_example_output_files.tgz -C $(other_exdir)
 	tar xzvf memechip_example_output_files.tgz -C $(other_exdir)
 	tar xzvf spamo_example_output_files.tgz -C $(other_exdir)

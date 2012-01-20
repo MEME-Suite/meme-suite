@@ -466,7 +466,6 @@ AC_CONFIG_FILES([Makefile \
     doc/Makefile \
     doc/examples/Makefile \
     doc/examples/compute_prior_dist_example_output_files/Makefile \
-    doc/examples/mcast_example_output_files/Makefile \
     doc/examples/sample_opal_scripts/Makefile \
     doc/images/Makefile \
     etc/Makefile \
