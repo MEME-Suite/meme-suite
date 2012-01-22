@@ -149,7 +149,7 @@ eval {
     'fdesc=s'         => # slurp the description into a scalar
     sub {
       my ($param, $file) = @_;
-      open(my $fh, '<', $file) or die("Couldn't open description file: $!");
+      open(my $fh, '<', $file) or die("Couldn't open description file: $!\n");
       $desc = do { local( $/ ); <$fh>};
       close($fh);
     },
@@ -191,46 +191,46 @@ pod2usage(1) if $help;
 # Validate Options and Arguments
 $logger->debug("Validating options") if $logger;
 eval {
-  die("A sequences file must be specified.") unless @ARGV;
+  die("A sequence file must be specified.\n") unless @ARGV;
   $sequences = shift @ARGV;
-  die("The sequences file (\"".$sequences."\") does not exist.") unless (-e $sequences);
+  die("The sequence file (\"".$sequences."\") does not exist.\n") unless (-e $sequences);
   # validate background
-  die("The background file (\"". $bfile ."\") specified by option bg does not exist.") if ($bfile && not -e $bfile);
+  die("The background file (\"". $bfile ."\") specified by option bg does not exist.\n") if ($bfile && not -e $bfile);
   # validate nmeme
-  die("Option nmeme must be at least 1. Got $nmeme.") if ($nmeme < 1);
+  die("Option nmeme must be at least 1. Got $nmeme.\n") if ($nmeme < 1);
   # validate ccut
-  die("Option ccut must be larger or equal to $MINMEMESEQW. Got $ccut.") if ($ccut < $MINMEMESEQW && $ccut != 0);
+  die("Option ccut must be larger or equal to $MINMEMESEQW. Got $ccut.\n") if ($ccut < $MINMEMESEQW && $ccut != 0);
   # validate meme-mod
   if ($meme_mod =~ m/^(oops|zoops|anr)$/) {
     $meme_mod = $1;
   } else {
-    die("Option meme-mod must be either oops, zoops or anr. Got $meme_mod.");
+    die("Option meme-mod must be either oops, zoops or anr. Got $meme_mod.\n");
   }
   # validate meme-minw and meme-maxw, setting defaults if required
-  die("Option meme-minw must be between $MINW and $MAXW. Got $meme_minw.") if (defined($meme_minw) && ($meme_minw < $MINW || $meme_minw > $MAXW));
+  die("Option meme-minw must be between $MINW and $MAXW. Got $meme_minw.\n") if (defined($meme_minw) && ($meme_minw < $MINW || $meme_minw > $MAXW));
   if (defined($meme_maxw) && ($meme_maxw < $MINW || $meme_maxw > $MAXW || (defined($meme_minw) && $meme_maxw < $meme_minw))) {
-    die("Option meme-maxw must be between $MINW and $MAXW and larger or equal to option meme-minw if it is supplied. Got $meme_maxw.");   
+    die("Option meme-maxw must be between $MINW and $MAXW and larger or equal to option meme-minw if it is supplied. Got $meme_maxw.\n");   
   }
   $meme_minw = (defined($meme_maxw) ? min(6, $meme_maxw) : 6) unless defined($meme_minw);
   $meme_maxw = max($meme_minw, 30) unless defined($meme_maxw);
   # validate meme-nmotifs
-  die("Option meme-nmotifs must be at least 1. Got $meme_nmotifs.") if ($meme_nmotifs < 1);
+  die("Option meme-nmotifs must be at least 1. Got $meme_nmotifs.\n") if ($meme_nmotifs < 1);
   # validate meme-minsites and meme-maxsites
   if (defined($meme_minsites) && ($meme_minsites < $MINSITES || $meme_minsites > $MAXSITES)) {
-    die("Option meme-minsites must be between $MINSITES and $MAXSITES. Got $meme_minsites.");
+    die("Option meme-minsites must be between $MINSITES and $MAXSITES. Got $meme_minsites.\n");
   }
   if (defined($meme_maxsites) && ($meme_maxsites < $MINSITES || $meme_maxsites > $MAXSITES || 
       (defined($meme_minsites) && $meme_maxsites < $meme_minsites))) {
     die("Option meme-maxsites must be between $MINSITES and $MAXSITES and ".
-      "larger or equal to option meme-minsites if it is supplied. Got $meme_maxsites.");
+      "larger or equal to option meme-minsites if it is supplied. Got $meme_maxsites.\n");
   }
   # validate meme-time
-  die("Option meme-time must be at least 1. Got $meme_time.") if (defined($meme_time) && $meme_time < 1);
+  die("Option meme-time must be at least 1. Got $meme_time.\n") if (defined($meme_time) && $meme_time < 1);
   # validate meme-p
-  die("Option meme-p must begin with a positive number. Got $meme_p.") if (defined($meme_p) && $meme_p !~ m/^\s*[1-9]\d*(?:\s.*)?$/);
+  die("Option meme-p must begin with a positive number. Got $meme_p.\n") if (defined($meme_p) && $meme_p !~ m/^\s*[1-9]\d*(?:\s.*)?$/);
   # validate Tomtom (and AME) databases
   foreach my $db (@dbs) {
-    die("Missing Tomtom database \"".$db."\"") unless (-e $db);
+    die("Missing Tomtom database \"".$db."\"\n") unless (-e $db);
   }
 };
 if ($@) {
@@ -269,7 +269,7 @@ eval {
   if (-e $outdir) {
     die("Output directory \"$outdir\" already exists\n") if (!$clobber);
   } else {
-    mkdir($outdir) or die("Failed to create output directory: $!");
+    mkdir($outdir) or die("Failed to create output directory: $!\n");
     push(@report_commands, {command => 'mkdir ' . &quote_spaces($outdir)});
   }
   # calculate some file names
@@ -606,7 +606,8 @@ sub main {
     push(@ame_args, '--bgformat', 2, '--bgfile', $bfile) if defined($bfile);
     push(@ame_args, $ame_input, @dbs);
     my $ame_outputs = ["ame.html", "ame.txt", ""];
-    my $ame_comment = 'Motifs from '.join(", ", @tomtom_dbnames).' enriched in the trimmed (central '.$ccut.'bp) input sequences.';
+    my $ame_comment = 'Motif Enrichment Analysis of motifs from '.
+     join(", ", @tomtom_dbnames).' enriched in the trimmed (central '.$ccut.'bp) input sequences.';
     &report_and_run(\@report_commands, \@report_outputs,
         $level, $bindir, $ame_prog, \@ame_args, $ame_outputs, $ame_outdir, $ame_comment);
   }
@@ -622,8 +623,8 @@ sub main {
     push(@centrimo_args, $meme_motifs) unless $meme_status;
     push(@centrimo_args, $dreme_motifs) unless $dreme_status;
     my $centrimo_outputs = ["centrimo.html", "centrimo.txt", ""];
-    my $centrimo_comment = 'MEME and DREME motif centrality in the input '.
-    'sequences. '.
+    my $centrimo_comment = 'Central Motif Enrichment Analysis of ' .
+    ' MEME and DREME motifs in input sequences. ' .
     'The HTML results require a modern browser with full canvas support.';
     &report_and_run(\@report_commands, \@report_outputs,
         $level, $bindir, $centrimo_prog, \@centrimo_args, $centrimo_outputs, 

@@ -38,10 +38,10 @@
 <!-- /TMPL_IF -->
 <h5 class="section_label">Options</h5>
 <table class="info">
-  <tr><td class="table_label">Scan Reverse Complement Motif</td><td>
+  <tr><td class="table_label">Scan Both DNA Strands?</td><td>
 <!-- TMPL_IF NAME=no_rev_comp -->No<!-- TMPL_ELSE -->Yes<!-- /TMPL_IF --></td></tr>
   <!-- TMPL_IF NAME=min_score -->
-  <tr><td class="table_label">Scanning Score Threshold</td><td><!-- TMPL_VAR NAME=min_score --></td></tr>
+  <tr><td class="table_label">Scanning Score Threshold (bits)</td><td><!-- TMPL_VAR NAME=min_score --></td></tr>
   <!-- /TMPL_IF -->
   <!-- TMPL_IF NAME=max_window -->
   <tr><td class="table_label">Largest Tested Window</td><td><!-- TMPL_VAR NAME=max_window --></td></tr>
