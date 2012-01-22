@@ -241,6 +241,7 @@ CLEANFILES = \
 EXTRA_DIST = \
   CatList.pm \
   comb-dynamicprog.pl \
+  dependencies.pl \
   DiffXML.pm \
   download \
   ExecUtils.pm \
