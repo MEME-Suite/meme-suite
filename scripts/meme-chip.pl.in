@@ -553,6 +553,7 @@ sub main {
     while ($line = <$fh>) {
       $dreme_motif_count++ if ($line =~ m/^MOTIF /);
     }
+    close($fh);
   }
   ##################################################################
   # Run programs dependant on DREME
