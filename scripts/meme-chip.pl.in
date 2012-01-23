@@ -6,7 +6,7 @@ use warnings;
 use lib qw(@PERLLIBDIR@);
 
 use Cwd qw(abs_path);
-use Fcntl qw(O_CREAT O_WRONLY O_TRUNC SEEK_SET);
+use Fcntl qw(O_CREAT O_RDONLY O_WRONLY O_TRUNC SEEK_SET);
 use File::Basename qw(fileparse);
 use File::Temp qw(tempfile);
 use File::Spec::Functions qw(abs2rel catfile catdir splitdir tmpdir);
@@ -544,9 +544,20 @@ sub main {
       $level, $bindir, $dreme_prog, \@dreme_args, $dreme_outputs, 
       $dreme_outdir, $dreme_comment);
   ##################################################################
+  # Count the number of motifs that DREME produces
+  ##################################################################
+  my $dreme_motif_count = 0;
+  if ($dreme_status == 0) {
+    my ($fh, $line);
+    sysopen($dreme_txt_fh, $dreme_motifs, O_RDONLY);
+    while ($line = <$fh>) {
+      $dreme_motif_count++ if ($line =~ m/^MOTIF /);
+    }
+  }
+  ##################################################################
   # Run programs dependant on DREME
   ##################################################################
-  if ($dreme_status == 0) {
+  if ($dreme_status == 0 && $dreme_motif_count > 0) {
     $level++;
     ##################################################################
     # Run TOMTOM on DREME motifs
@@ -621,7 +632,7 @@ sub main {
     push(@centrimo_args, '-bgfile', $bfile) if defined($bfile);
     push(@centrimo_args, $sequences);
     push(@centrimo_args, $meme_motifs) unless $meme_status;
-    push(@centrimo_args, $dreme_motifs) unless $dreme_status;
+    push(@centrimo_args, $dreme_motifs) unless $dreme_status && $dreme_motif_count > 0;
     my $centrimo_outputs = ["centrimo.html", "centrimo.txt", ""];
     my $centrimo_comment = 'Central Motif Enrichment Analysis of ' .
     ' MEME and DREME motifs in input sequences. ' .

@@ -714,6 +714,7 @@ static void read_sequences(ALPH_T alph, char *seq_file_name,
 static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source, 
     ARRAY_T** bg, double pseudocount, RBTREE_T *selected, ALPH_T alph) {
   // vars
+  int read_motifs;
   MOTIF_DB_T* motifdb;
   MREAD_T *mread;
   MOTIF_T *motif;
@@ -725,10 +726,12 @@ static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source,
   if (*bg != NULL) mread_set_background(mread, *bg);
   else mread_set_bg_source(mread, bg_source);
   // load motifs
+  read_motifs = 0;
   if (rbtree_size(selected) > 0) {
     motifs = arraylst_create();
     while(mread_has_motif(mread)) {
       motif = mread_next_motif(mread);
+      read_motifs++;
       if (rbtree_find(selected, get_motif_id(motif))) {
         arraylst_add(motif, motifs);
       } else {
@@ -739,14 +742,19 @@ static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source,
     }
   } else {
     motifs = mread_load(mread, NULL);
+    read_motifs = arraylst_size(motifs);
   }
   arraylst_fit(motifs);
-  // check the alphabet
-  if (mread_get_alphabet(mread) != alph) {
-    die("Expected %s alphabet motifs\n", alph_name(alph));
+  if (read_motifs > 0) {
+    // check the alphabet
+    if (mread_get_alphabet(mread) != alph) {
+      die("Expected %s alphabet motifs\n", alph_name(alph));
+    }
+    // get the background
+    if (*bg == NULL) *bg = mread_get_background(mread);
+  } else {
+    fprintf(stderr, "Warning: Motif file %s contains no motifs.\n", motif_source);
   }
-  // get the background
-  if (*bg == NULL) *bg = mread_get_background(mread);
   // clean up motif reader
   mread_destroy(mread);
   // create motif db
