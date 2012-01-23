@@ -62,6 +62,7 @@ fasta-center, fimo, gomo, mhmms, motiph, psp-gen, qvalue, rha, shadow, tomtom.
 my $etc_dir;
 my $scripts_dir;
 my $src_dir;
+my $skip_xml = 0; #FALSE
 
 &main();
 
@@ -86,8 +87,16 @@ sub main {
   # add script location to search path
   unshift(@INC, $scripts_dir);
 
-  require ExecUtils; # invoke, stringify_args
-  require DiffXML; # diff_xml
+  require ExecUtils;
+  ExecUtils->import('invoke');
+  eval {
+    require DiffXML;
+    DiffXML->import('diff_xml');
+  };
+  if ($@) {
+    print STDERR "Warning: Perl module XML::Parser::Expat is not installed so tests on XML will be skipped.\n";
+    $skip_xml = 1; #TRUE
+  }
 
   # now assuming the script is in the scripts subdirectory
   # the distribution directory should be just above it
@@ -147,6 +156,9 @@ sub main {
   }
   #&test_core($update, $continue, "crp0", 1);
   #&test_core($update, $continue, "lipo", 0);
+
+  printf('*' x 79 . "\n");
+  print "Warning: XML tests were skipped due to missing Perl module XML::Parser::Expat!\n" if $skip_xml;
   exit($test_results);
 }
 
@@ -252,7 +264,7 @@ sub smoke_test {
 
     # check that the output we're expecting actually exists
     unless (-e $output) {
-      print $messages, $sep; # print the messages in case it has clues
+      print $messages, $sep unless $failed; # print the messages in case it has clues
       printf("%s did not create the file \"%s\"\n", $program, $output);
       $updatable = 0; #FALSE (no file to allow update)
       $failed = 1; #TRUE
@@ -260,6 +272,7 @@ sub smoke_test {
     }
     # check that the reference xml exists
     unless (-e $reference) {
+      print $messages, $sep unless $failed; # print the messages in case it has clues
       printf("Could not find the reference file \"%s\"\n", $reference);
       $failed = 1; #TRUE
       next;
@@ -267,7 +280,9 @@ sub smoke_test {
 
     my $diff;
     if ($type eq 'xml') {
-      $diff = &DiffXML::diff_xml($reference, $output, @{$ignore});
+      unless ($skip_xml) {
+        $diff = &DiffXML::diff_xml($reference, $output, @{$ignore});
+      }
     } else { # $type eq 'text'
       # Build the string describing patterns to ignore in diff.
       my $ignore_string = "";
@@ -278,7 +293,7 @@ sub smoke_test {
     }
     # see if any differences were found
     if ($diff) {
-      print $messages, $sep; # print the messages in case it has clues
+      print $messages, $sep unless $failed; # print the messages in case it has clues
       print $diff;
       $failed = 1; #TRUE
     }
