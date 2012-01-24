@@ -13,7 +13,6 @@ our @EXPORT_OK = qw(is_safe_name get_safe_name get_safe_file_name getnum
     is_numeric get_alph valid_address valid_meme_version add_status_msg 
     update_status loggable_date write_invocation_log eps_to_png);
 
-use CGI;
 use Cwd;
 use Fcntl qw(O_APPEND O_CREAT O_WRONLY O_TRUNC SEEK_SET);
 use File::Basename qw(fileparse);
