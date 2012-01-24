@@ -521,11 +521,11 @@ sub generate_logo {
   $height = get_pos_num(get_param_with_default($q, 'logoheight', $number, ''));
 
   # write the motif to a temporary file
-  my ($motif_fh, $motif_nam) = &tempfile('motif_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
+  my ($motif_fh, $motif_nam) = &tempfile('motif_XXXXXXXXXX', DIR => $tmpdir, SUFFIX => '.meme', UNLINK => 1);
   print($motif_fh &motifs($q, $number));
 
   # create a temporary file as destination of ceqlogo
-  my ($img_fh, $img_nam) = &tempfile('eps_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
+  my ($img_fh, $img_nam) = &tempfile('logo_XXXXXXXXXX', DIR => $tmpdir, SUFFIX => '.eps', UNLINK => 1);
 
   # create arguments to ceqlogo
   my @ceqlogo_args = ('-Y', '-N', '-t', '', '-x', ''); # enable Y axis, number X axis remove title, remove X axis label
@@ -555,7 +555,7 @@ sub generate_logo {
 
   if ($png) {
     # create a temporary file as destination of ghostscript
-    my ($png_fh, $png_nam) = &tempfile('png_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
+    my ($png_fh, $png_nam) = &tempfile('logo_XXXXXXXXXX', DIR => $tmpdir, SUFFIX => '.png', UNLINK => 1);
 
     $status = eps_to_png($img_nam, $png_nam, \$messages);
 

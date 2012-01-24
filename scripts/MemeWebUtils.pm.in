@@ -364,7 +364,7 @@ sub eps_to_png {
     '-dDOINTERPOLATE', '-sDEVICE=pngalpha', '-dBackgroundColor=16#FFFFFF', 
     '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4', '-dEPSCrop', 
     '-sOutputFile='. $png_filename, $eps_filename);
-  my @convert_args = ($eps_filename, $png_filename);
+  my @convert_args = ('eps:'.$eps_filename, 'png:'.$png_filename);
   my $status = -1;
   if (&_gs_ok()) {
     $status = invoke(
