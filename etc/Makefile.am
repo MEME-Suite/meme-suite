@@ -49,6 +49,7 @@ SED_MEME_OPAL = -e 's%@MEME_SERVICE@%$(MEME_SERVICE)%'
 SED_MEMECHIP_OPAL = -e 's%@MEMECHIP_SERVICE@%$(MEMECHIP_SERVICE)%'
 SED_SPAMO_OPAL = -e 's%@SPAMO_SERVICE@%$(SPAMO_SERVICE)%'
 SED_TOMTOM_OPAL = -e 's%@TOMTOM_SERVICE@%$(TOMTOM_SERVICE)%'
+SED_VER = -e 's%@SERVICE_VERSION@%$(VERSION)%'
 
 
 ETCFILES = \
@@ -169,40 +170,40 @@ constants.xsl: constants.xsl.in
 	$(SED) 's/tname/$?/' xsl-wrapper.in | $(SED) '5r $?' > $@
 
 centrimo_config.xml: centrimo_config.xml.in
-	$(SED) $(SED_CENTRIMO_OPAL) $? > $@
+	$(SED) $(SED_CENTRIMO_OPAL) $(SED_VER) $? > $@
 
 dreme_config.xml: dreme_config.xml.in
-	$(SED) $(SED_DREME_OPAL) $? > $@
+	$(SED) $(SED_DREME_OPAL) $(SED_VER) $? > $@
 
 fimo_config.xml: fimo_config.xml.in
-	$(SED) $(SED_FIMO_OPAL) $? > $@
+	$(SED) $(SED_FIMO_OPAL) $(SED_VER) $? > $@
 
 glam2_config.xml: glam2_config.xml.in
-	$(SED) $(SED_GLAM2_OPAL) $? > $@
+	$(SED) $(SED_GLAM2_OPAL) $(SED_VER) $? > $@
 
 glam2scan_config.xml: glam2scan_config.xml.in
-	$(SED) $(SED_GLAM2SCAN_OPAL) $? > $@
+	$(SED) $(SED_GLAM2SCAN_OPAL) $(SED_VER) $? > $@
 
 gomo_config.xml: gomo_config.xml.in
-	$(SED) $(SED_GOMO_OPAL) $? > $@
+	$(SED) $(SED_GOMO_OPAL) $(SED_VER) $? > $@
 
 mast_config.xml: mast_config.xml.in
-	$(SED) $(SED_MAST_OPAL) $? > $@
+	$(SED) $(SED_MAST_OPAL) $(SED_VER) $? > $@
 
 mcast_config.xml: mcast_config.xml.in
-	$(SED) $(SED_MCAST_OPAL) $? > $@
+	$(SED) $(SED_MCAST_OPAL) $(SED_VER) $? > $@
 
 meme_config.xml: meme_config.xml.in
-	$(SED) $(SED_MEME_OPAL) $? > $@
+	$(SED) $(SED_MEME_OPAL) $(SED_VER) $? > $@
 
 meme-chip_config.xml: meme-chip_config.xml.in
-	$(SED) $(SED_MEMECHIP_OPAL) $? > $@
+	$(SED) $(SED_MEMECHIP_OPAL) $(SED_VER) $? > $@
 
 spamo_config.xml: spamo_config.xml.in
-	$(SED) $(SED_SPAMO_OPAL) $? > $@
+	$(SED) $(SED_SPAMO_OPAL) $(SED_VER) $? > $@
 
 tomtom_config.xml: tomtom_config.xml.in
-	$(SED) $(SED_TOMTOM_OPAL) $? > $@
+	$(SED) $(SED_TOMTOM_OPAL) $(SED_VER) $? > $@
 
 DATABASE_INDEXES = \
   fasta_db.index \
