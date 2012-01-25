@@ -264,14 +264,16 @@ sub check_parameters {
   my %d = ();
   $d{SHUFFLE} = $utils->param_bool($q, 'shuffle');
   # get the input sequences
+  my $inline_data = $q->param('data');
+  my $seqs_dualval_file = $q->param('datafile');
   ($d{SEQS_DATA}, $d{SEQS_ALPHA}, $d{SEQS_COUNT}, $d{SEQS_MIN}, 
     $d{SEQS_MAX}, $d{SEQS_AVG}, $d{SEQS_TOTAL}) = 
   $utils->get_sequence_data(
-    $q->param('data'), $q->param('datafile'),
+    $inline_data, $seqs_dualval_file,
     MAX => $MAXDATASET, SHUFFLE => $d{SHUFFLE});
   # get the input sequences name
   $d{SEQS_ORIG_NAME} = fileparse(
-    $q->param('data') ? 'sequences' : $q->param('datafile'));
+    $inline_data ? 'sequences' : $seqs_dualval_file);
   $d{SEQS_NAME} = get_safe_name($d{SEQS_ORIG_NAME}, 'sequences', 2);
   # get settings
   $d{MIN_SEQS} = $utils->param_int($q, '-z', 'minimum number of sequences', 2);
