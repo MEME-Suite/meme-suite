@@ -225,7 +225,7 @@ my @tomtom_args = ( '-no-ssc', '-oc', '.', '-verbosity', 1, '-min-overlap', 5, @
 push(@tomtom_args, '-dist', $dist) if (defined($dist));
 push(@tomtom_args, '-evalue', '-thresh', $ev) if (defined($ev));
 push(@tomtom_args, '-thresh', $qv) if (defined($qv));
-push(@tomtom_args, '-incomplete-scores') if (defined($incomplete_scores));
+push(@tomtom_args, '-incomplete-scores') if ($incomplete_scores);
 push(@tomtom_args, $queries, @targets);
 add_status_msg('Starting tomtom<br><code>' . stringify_args('tomtom', @tomtom_args) . '</code>', $msg_list);
 
