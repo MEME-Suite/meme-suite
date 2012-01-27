@@ -63,16 +63,32 @@
                       <li>Revised HTML output to include block diagrams of matches.</li>
                     </ul>
                   </li>
-                  <li>Improved memory efficiency for reading FASTA sequences in sequence.py.</li>
-                  <li>Replaced the hard to maintain csh scripts that ran the webservices with Perl scripts.</li>
+                  <li><code>SpaMo</code>
+                    <ul>
+		      <li>SpaMo now normalizes the p-values reported for particular
+			motif spacings (bins) only for the number of spacings (bins)
+		        tested.  Previously, SpaMo reported p-values normalized for
+		        both the number of spacings and the number of motifs tested.</li>
+                      <li>SpaMo now prints E-values for secondary motifs, which is the
+			lowest p-value of any spacing (bin) times the number of secondary
+			motifs.</li>
+                      <li>Added -evalue switch to specify largest E-value allowed for
+			secondary motifs.</li>
+                    </ul>
+                  </li>
+                  <li>Other
+		    <ul>
+		      <li>Improved memory efficiency for reading FASTA sequences in sequence.py.</li>
+		    </ul>
+		  </li>
                 </ul>
               </li>
               <li><b>Bug fixes</b>
                 <ul>
-                <li>Fixed segmentation fault in FIMO when option
-                <code>--bgfile motif-file</code> is used.</li>
+                  <li>Fixed segmentation fault in FIMO when option
+                    <code>--bgfile motif-file</code> is used.</li>
+                  <li>Fixed png generation code for custom motif logos.</li>
                 </ul>
-                <li>Fixed png generation code for custom motif logos.</li>
               </li>
             </ul>
             <hr>
