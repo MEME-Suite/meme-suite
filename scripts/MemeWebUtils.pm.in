@@ -1587,6 +1587,8 @@ sub param_require {
   unless (defined $data) {
     $logger->error("Required field '$name' was not passed to the CGI script.") if $logger;
     die("Required field '$name' was not passed to the CGI script.\n");
+  } else {
+    $logger->debug("Required field '$name' exists.") if $logger;
   }
   return $data;
 }
@@ -1603,7 +1605,10 @@ sub param_choice {
   log_and_die("Expected CGI object") unless ref($q) eq 'CGI';
   my $data = $self->param_require($q, $name);
   foreach (@choices) {
-    return $_ if ($data eq $_);
+    if ($data eq $_) {
+      $logger->debug("Choice field '$name' = '$data'") if $logger;
+      return $_;
+    }
   }
   log_and_die("Choice parameter did not return one of the valid choices");
 }
@@ -1618,8 +1623,17 @@ sub param_bool {
   my ($q, $name) = @_;
   log_and_die("Expected CGI object") unless ref($q) eq 'CGI';
   my $data = $q->param($name);
-  return 0 if (not defined $data);
-  return $data eq '1';
+  if (not defined $data) {
+    $logger->debug("Bool field '$name' = false") if $logger;
+    return 0;
+  }
+  if ($data eq '1') {
+    $logger->debug("Bool field '$name' = true") if $logger;
+    return 1;
+  } else {
+    $logger->debug("Bool field '$name' = false") if $logger;
+    return 0;
+  }
 }
 
 #
@@ -1640,12 +1654,14 @@ sub param_num {
       } elsif (defined($max) && $num > $max) {
         $self->whine("The $desc ($num) must be &le; $max.");
       } else {
+        $logger->debug("Num field '$name' = $num") if $logger;
         return $num;
       }
     } else {
       $self->whine("The $desc must be a number.");
     }
   }
+  $logger->debug("Num field '$name' = $default (default)") if $logger;
   return $default;
 }
 
@@ -1667,12 +1683,14 @@ sub param_int {
       } elsif (defined($max) && $num > $max) {
         $self->whine("The $desc ($num) must be &le; $max.");
       } else {
+        $logger->debug("Int field '$name' = $num") if $logger;
         return $num;
       }
     } else {
       $self->whine("The $desc must be a number.");
     }
   }
+  $logger->debug("Int field '$name' = $default (default)") if $logger;
   return $default;
 }
 
@@ -1680,7 +1698,7 @@ sub param_int {
 # Get a series of parameters which make a background
 #
 sub param_dna_bg {
-  $logger->trace('call MemeWebUtils->param_num') if $logger;
+  $logger->trace('call MemeWebUtils->param_dna_bg') if $logger;
   my $self = shift;
   log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my ($q, $name, $desc) = @_;
@@ -1705,7 +1723,7 @@ sub param_dna_bg {
 # Get a filter parameter
 #
 sub param_filter {
-  $logger->trace('call MemeWebUtils->param_num') if $logger;
+  $logger->trace('call MemeWebUtils->param_filter') if $logger;
   my $self = shift;
   log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my ($q, $param_all, $param_filter, $desc) = @_;
@@ -2764,6 +2782,7 @@ sub whine {
   log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my @msg = @_;
+  $logger->debug(join(" ", @msg)) if $logger;
   #TODO make use of the multiple lines to correctly indent
   my $msg_str = join("\n", @msg);
   if ($self->{NERRORS} == 0) {
