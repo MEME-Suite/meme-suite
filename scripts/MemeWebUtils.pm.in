@@ -2186,8 +2186,11 @@ sub make_motif_field {
         $indent.$tab."<H3>\n".
         $indent.$tab.$tab."$PROGRAM will search using your previously provided motif(s):\n".
         $indent.$tab.$tab."$doc3\n".
-        $indent.$tab."</H3>\n".
-        $indent.$tab."<input type=\"hidden\" name=\"alphabet\" value=\"$alphabet\">\n".
+        $indent.$tab."</H3>\n";
+    if ($alphabet) { # only print the alphabet if we know it as otherwise it will conflict with user selected alphabet
+      $content .= $indent.$tab."<input type=\"hidden\" name=\"alphabet\" value=\"$alphabet\">\n"
+    }
+    $content .= 
         $indent.$tab."<input type=\"hidden\" name=\"inline_name\" value=\"$inline_name\">\n".
         $indent.$tab."<input type=\"hidden\" name=\"inline_$name\" value=\"$inline_data\">\n";
 
