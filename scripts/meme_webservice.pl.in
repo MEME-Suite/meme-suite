@@ -200,7 +200,7 @@ if (defined($negfile)) {
     '-minw', $psp_minw, '-maxw', $psp_maxw, '-arbitraryOK');
   push(@pspgen_args, '-maxrange', '-triples') if ($alphabet eq 'prot');
   run_prog(
-    PROG => 'pspgen', 
+    PROG => 'psp-gen', 
     ARGS => \@pspgen_args,
     BIN => '@BINDIR@', 
     OUT_FILE => 'priors.psp',
