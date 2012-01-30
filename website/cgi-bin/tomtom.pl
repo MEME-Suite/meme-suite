@@ -370,7 +370,7 @@ sub submit_to_opal {
   # Query file
   push(@infilelist, InputFileType->new($data->{QUERIES_NAME}, $data->{QUERIES_DATA}));
   # Uploaded target database
-  push(@infilelist, InputFileType->new($data->{UPTARGETS_NAME}, $data->{UPTARGETS_DBS})) if $data->{UPTARGETS_NAME};
+  push(@infilelist, InputFileType->new($data->{UPTARGETS_NAME}, $data->{UPTARGETS_DATA})) if $data->{UPTARGETS_NAME};
   # Description
   push(@infilelist, InputFileType->new('description', $data->{DESCRIPTION}));
   # Email address file
