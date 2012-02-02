@@ -575,6 +575,10 @@ EpsContext.prototype.clearRect = function(x, y, width, height) {
   throw new Error("Not implemented");
 };
 
+EpsContext.prototype.measureText = function(textToMeasure) {
+  throw new Error("Not implemented");
+};
+
 // Draws a filled string
 EpsContext.prototype.fillString = function(string, x, y) {
   this.detect();

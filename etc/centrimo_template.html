@@ -3,6 +3,7 @@
   <head>
     <title>Centrimo</title>
     <script src="centrimo_data.js"></script>
+    <script src="eps_context.js"></script>
     <script src="motif_logo.js"></script>
     <script src="centrimo_template.js"></script>
     <link rel="stylesheet" type="text/css" href="centrimo_template.css">
@@ -229,6 +230,9 @@
               <option value="0">Disabled</option>
               <option value="1" selected>Enabled (click on graph to move)</option>
             </select>
+          </div>
+          <div> 
+            <input type="button" onclick="download_eps()" value="Download EPS">
           </div>
         </div>
       </div>
