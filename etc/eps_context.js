@@ -2,9 +2,36 @@ function rad2deg(rad) {
   return rad * 180 / Math.PI;
 }
 
-function str2rgba(colour) {
+function parse_line_join(line_join) {
+  line_join = line_join.toLowerCase();
+  if (line_join == "bevel") {
+    return 2;
+  } else if (line_join == "round") {
+    return 1;
+  } else { // miter
+    return 0;
+  }
+}
+
+function parse_line_cap(line_cap) {
+  line_cap = line_cap.toLowerCase();
+  if (line_cap == "square") {
+    return 2;
+  } else if (line_cap == "round") {
+    return 1;
+  } else { // butt 
+    return 0;
+  }
+}
+
+function parse_colour(colour) {
+  var hex6_re = /^#([0-9a-f][0-9a-f])([0-9a-f][0-9a-f])([0-9a-f][0-9a-f])$/;
+  var hex3_re = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/;
   var rgb_re = /^\s*rgb\s*\(\s*(\d{1,3})(%?)\s*,\s*(\d{1,3})(%?)\s*,\s*(\d{1,3})(%?)\s*\)\s*$/;
   var rgba_re = /^\s*rgba\s*\(\s*(\d{1,3})(%?)\s*,\s*(\d{1,3})(%?)\s*,\s*(\d{1,3})(%?)\s*,\s*(\d{1,3})(%?)\s*\)\s*$/;
+  if (colour === undefined || colour == "") {
+    return {'red': 0, 'green': 0, 'blue': 0, 'alpha': 255};
+  }
   colour = colour.replace(/^\s\s*/, '').replace(/\s\s*$/, ''); //trim
   colour = colour.toLowerCase();
   if (colour == "maroon") {// #800000
@@ -43,6 +70,20 @@ function str2rgba(colour) {
     return {'red': 128, 'green': 128, 'blue': 128, 'alpha': 255};
   }
   var matches;
+  matches = hex6_re.exec(colour);
+  if (matches) {
+    var red = parseInt(matches[1], 16);
+    var green = parseInt(matches[2], 16);
+    var blue = parseInt(matches[3], 16);
+    return {'red': red, 'green': green, 'blue': blue, 'alpha': 255};
+  }
+  matches = hex3_re.exec(colour);
+  if (matches) {
+    var red = parseInt(matches[1] + matches[1], 16);
+    var green = parseInt(matches[2] + matches[2], 16);
+    var blue = parseInt(matches[3] + matches[3], 16);
+    return {'red': red, 'green': green, 'blue': blue, 'alpha': 255};
+  }
   matches = rgb_re.exec(colour);
   if (matches) {
     var red = parseInt(matches[1]);
@@ -65,13 +106,16 @@ function str2rgba(colour) {
     if (matches[8] == "%") alpha = Math.round((alpha * 255) / 100);
     return {'red': red, 'green': green, 'blue': blue, 'alpha': alpha};
   }
-  // can't understand colour choice
-  throw new Error("Failed to parse colour");
+  // default to black
+  throw new Error("Failed to parse colour: " + colour);
 }
 
-function rgba2str(colour) {
-  return "rgba(" + colour['red'] + ", " + colour['green'] + ", " + 
-    colour['blue'] + ", " + colour['alpha'] + ")";
+function colour_equals(colour1, colour2) {
+  if (colour1.red != colour2.red) return false;
+  if (colour1.green != colour2.green) return false;
+  if (colour1.blue != colour2.blue) return false;
+  if (colour1.alpha != colour2.alpha) return false;
+  return true;
 }
 
 // splits a font string into words
@@ -319,13 +363,111 @@ function str2font(font) {
     "size": f_size, "font": f_family};
 }
 
+function add_intercepts(ctx2d, eps_callback) {
+  ctx2d.eps_callback = eps_callback;
+  ctx2d.save = function() {
+    this.eps_callback.save();
+    Object.getPrototypeOf(this).save.call(this);
+  };
+  ctx2d.restore = function() {
+    this.eps_callback.restore();
+    Object.getPrototypeOf(this).restore.call(this);
+  };
+  ctx2d.beginPath = function() {
+    this.eps_callback.beginPath();
+    Object.getPrototypeOf(this).beginPath.call(this);
+  };
+  ctx2d.closePath = function() {
+    this.eps_callback.closePath();
+    Object.getPrototypeOf(this).closePath.call(this);
+  };
+  ctx2d.moveTo = function(x, y) {
+    this.eps_callback.moveTo(x, y);
+    Object.getPrototypeOf(this).moveTo.call(this, x, y);
+  };
+  ctx2d.lineTo = function(x, y) {
+    this.eps_callback.lineTo(x, y);
+    Object.getPrototypeOf(this).lineTo.call(this, x, y);
+  };
+  ctx2d.rect = function(x, y, w, h) {
+    this.eps_callback.rect(x, y, w, h);
+    Object.getPrototypeOf(this).rect.call(this, x, y, w, h);
+  };
+  ctx2d.arc = function(x, y, radius, startAngle, endAngle, anticlockwise) {
+    this.eps_callback.arc(x, y, radius, startAngle, endAngle, anticlockwise);
+    Object.getPrototypeOf(this).arc.call(this, x, y, radius, startAngle, endAngle, anticlockwise);
+  };
+  ctx2d.arcTo = function(cpx1, cpy1, cpx2, cpy2, radius) {
+    this.eps_callback.arcTo(cpx1, cpy1, cpx2, cpy2, radius);
+    Object.getPrototypeOf(this).arcTo.call(this, cpx1, cpy1, cpx2, cpy2, radius);
+  };
+  ctx2d.quadraticArcTo = function(cpx, cpy, x, y) {
+    this.eps_callback.quadraticArcTo(cpx, cpy, x, y);
+    Object.getPrototypeOf(this).quadraticArcTo.call(this, cpx, cpy, x, y);
+  };
+  ctx2d.bezierCurveTo = function(cp1x, cp1y, cp2x, cp2y, x, y) {
+    this.eps_callback.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, x, y);
+    Object.getPrototypeOf(this).bezierCurveTo.call(this, cp1x, cp1y, cp2x, cp2y, x, y);
+  };
+  ctx2d.stroke = function() {
+    this.eps_callback.stroke();
+    Object.getPrototypeOf(this).stroke.call(this);
+  };
+  ctx2d.fill = function() {
+    this.eps_callback.fill();
+    Object.getPrototypeOf(this).fill.call(this);
+  };
+  ctx2d.clip = function() {
+    this.eps_callback.clip();
+    Object.getPrototypeOf(this).clip.call(this);
+  };
+  ctx2d.fillRect = function(x, y, width, height) {
+    this.eps_callback.fillRect(x, y, width, height);
+    Object.getPrototypeOf(this).fillRect.call(this, x, y, width, height);
+  };
+  ctx2d.strokeRect = function(x, y, width, height) {
+    this.eps_callback.strokeRect(x, y, width, height);
+    Object.getPrototypeOf(this).strokeRect.call(this, x, y, width, height);
+  };
+  ctx2d.clearRect = function(x, y, width, height) {
+    this.eps_callback.clearRect(x, y, width, height);
+    Object.getPrototypeOf(this).clearRect.call(this, x, y, width, height);
+  };
+  ctx2d.fillText = function(string, x, y) {
+    this.eps_callback.fillText(string, x, y);
+    Object.getPrototypeOf(this).fillText.call(this, string, x, y);
+  };
+  ctx2d.translate = function(dx, dy) {
+    this.eps_callback.translate(dx, dy);
+    Object.getPrototypeOf(this).translate.call(this, dx, dy);
+  };
+  ctx2d.rotate = function(angle) {
+    this.eps_callback.rotate(angle);
+    Object.getPrototypeOf(this).rotate.call(this, angle);
+  };
+  ctx2d.scale = function(sx, sy) {
+    this.eps_callback.scale(sx, sy);
+    Object.getPrototypeOf(this).scale.call(this, sx, sy);
+  };
+  ctx2d.transform = function(m11, m12, m21, m22, dx, dy) {
+    this.eps_callback.transform(m11, m12, m21, m22, dx, dy);
+    Object.getPrototypeOf(this).transform.call(this, m11, m12, m21, m22, dx, dy);
+  };
+  ctx2d.setTransform = function(m11, m12, m21, m22, dx, dy) {
+    this.eps_callback.setTransform(m11, m12, m21, m22, dx, dy);
+    Object.getPrototypeOf(this).setTransform.call(this, m11, m12, m21, m22, dx, dy);
+  };
+}
+
 var EpsState = function(copy) {
   // canvas vars
+  this.fillStyleActive = false;
+  this.strokeStyleActive = false;
   this.fillStyle = {'red': 0, 'green': 0, 'blue': 0, 'alpha': 255};
   this.strokeStyle = {'red': 0, 'green': 0, 'blue': 0, 'alpha': 255};
   this.lineWidth = 1.0;
-  this.lineCap = "butt";
-  this.lineJoin = "miter";
+  this.lineCap = 0;
+  this.lineJoin = 0;
   this.miterLimit = 10.0;
   this.font = {
     'style': 'normal', 
@@ -346,16 +488,17 @@ var EpsState = function(copy) {
 };
 
 
-var EpsContext = function(width, height) {
+var EpsContext = function(ctx, width, height) {
   var title = "Image Title";
   var creator = "Image Creator";
   var date = new Date();
   // private parameters
+  this.ctx = ctx;
   this.width = width;
   this.height = height;
   this.stack = [];
-  this.saved_states = [];
   this.current_state = new EpsState();
+  this.indent = "";
   this.eps_text = 
     "%!PS-Adobe-3.0 EPSF-3.0\n" + 
     "%%Title: " + title + "\n" + 
@@ -367,34 +510,58 @@ var EpsContext = function(width, height) {
     "%%EndComments\n" +
     "0 " + height + " translate\n" + 
     "1 -1 scale\n";
-  // create public interface
-  this.unpack(this.current_state);
+  add_intercepts(ctx, this);
 };
-
-// set the properties from a given EpsState
-EpsContext.prototype.unpack = function(state) {
-  this.fillStyle = rgba2str(state.fillStyle);
-  this.strokeStyle = rgba2str(state.strokeStyle);
-  this.lineWidth = state.lineWidth;
-  this.lineCap = state.lineCap;
-  this.lineJoin = state.lineJoin;
-  this.miterLimit = state.miterLimit;
-  this.font = state.font;
-  // unsupported properties, set defaults if they don't exist
-  if (!this.hasOwnProperty('shadowOffsetX')) this.shadowOffsetX = 0;
-  if (!this.hasOwnProperty('shadowOffsetY')) this.shadowOffsetY = 0;
-  if (!this.hasOwnProperty('shadowBlur')) this.shadowBlur = 0;
-  if (!this.hasOwnProperty('shadowColor')) this.shadowColor = "rgba(0, 0, 0, 0)";
-  if (!this.hasOwnProperty('globalAlpha')) this.globalAlpha = 1.0;
-  if (!this.hasOwnProperty('globalCompositeOperation')) this.globalCompositeOperation = "source-over";
-};
-
 
 // look for differences between the current state and the settings to see 
 // what has changed. Apply the changes to the eps file.
 EpsContext.prototype.detect = function() {
-  var fill_style = str2rgba(this.fillStyle);
+  var state = this.current_state;
+  var ctx = this.ctx;
+  if (ctx.lineWidth != state.lineWidth) {
+    state.lineWidth = ctx.lineWidth;
+    this.eps_text += this.indent + state.lineWidth + " setlinewidth\n";
+  }
+  var join = parse_line_join(ctx.lineJoin);
+  if (join != state.lineJoin) {
+    state.lineJoin = join;
+    this.eps_text += this.indent + state.lineJoin + " setlinejoin\n";
+  }
+  var cap = parse_line_cap(ctx.lineCap);
+  if (cap != state.lineCap) {
+    this.eps_text += this.indent + state.lineCap + " setlinecap\n";
+  }
+  var strokeStyle = parse_colour(ctx.strokeStyle);
+  if (!colour_equals(strokeStyle, state.strokeStyle)) {
+    state.strokeStyle = strokeStyle;
+    state.strokeStyleActive = false;
+  }
+  var fillStyle = parse_colour(ctx.fillStyle);
+  if (!colour_equals(fillStyle, state.fillStyle)) {
+    state.fillStyle = fillStyle;
+    state.fillStyleActive = false;
+  }
+};
 
+EpsContext.prototype.activateStyle = function(useFillStyle) {
+  var state = this.current_state;
+  if (useFillStyle) {
+    if (!state.fillStyleActive) {
+      var fillStyle = state.fillStyle;
+      this.eps_text += this.indent + fillStyle.red + " " + fillStyle.green + 
+        " " + fillStyle.blue + " setrgbcolor\n";
+      state.fillStyleActive = true;
+      state.strokeStyleActive = false;
+    }
+  } else {
+    if (!state.strokeStyleActive) {
+      var strokeStyle = state.strokeStyle;
+      this.eps_text += this.indent + strokeStyle.red + " " + strokeStyle.green +
+        " " + strokeStyle.blue + " setrgbcolor\n";
+      state.fillStyleActive = false;
+      state.strokeStyleActive = true;
+    }
+  }
 };
 
 
@@ -402,45 +569,47 @@ EpsContext.prototype.detect = function() {
 EpsContext.prototype.save = function() {
   this.detect();
   // gsave
-  this.eps_text += "gsave\n";
+  this.eps_text += this.indent + "gsave\n";
   this.stack.push(new EpsState(this.current_state));
+  this.indent += "  ";
 };
 
 // restores the last saved state
 EpsContext.prototype.restore = function() {
+  if (this.stack.length == 0) throw new Error("Call to restore not matched with call to save.");
   this.detect();
-  // grestore
-  this.eps_text += "grestore\n";
   this.current_state = this.stack.pop();
-  this.unpack(this.current_state);
+  this.indent = Array(this.stack.length + 1).join("  ");
+  // grestore
+  this.eps_text += this.indent + "grestore\n";
 };
 
 // start a path
 EpsContext.prototype.beginPath = function() {
   this.detect();
   // newpath
-  this.eps_text += "newpath\n";
+  this.eps_text += this.indent + "newpath\n";
 };
 
 // join the current position to the path start
 EpsContext.prototype.closePath = function() {
   this.detect();
   // closepath
-  this.eps_text += "closepath\n";
+  this.eps_text += this.indent + "closepath\n";
 };
 
 // move the current position
 EpsContext.prototype.moveTo = function(x, y) {
   this.detect();
   // moveto
-  this.eps_text += x + " " + y + " moveto\n"
+  this.eps_text += this.indent + x + " " + y + " moveto\n";
 };
 
 // join the current position to a new position and update the current position
 EpsContext.prototype.lineTo = function(x, y) {
   this.detect();
   // lineto
-  this.eps_text += x + " " + y + " lineto\n"
+  this.eps_text += this.indent + x + " " + y + " lineto\n";
 };
 
 // add a rectangle to the path
@@ -457,10 +626,10 @@ EpsContext.prototype.arc = function(x, y, radius, startAngle, endAngle, anticloc
   this.detect();
   if (anticlockwise) {
     // command "X Y RADIUS START_ANGLE END_ANGLE arc"
-    this.eps_text += x + " " + y + " " + radius + " " + rad2deg(startAngle) + " " + rad2deg(endAngle) + " arcn\n";
+    this.eps_text += this.indent + x + " " + y + " " + radius + " " + rad2deg(startAngle) + " " + rad2deg(endAngle) + " arcn\n";
   } else {
     // command "X Y RADIUS START_ANGLE END_ANGLE arcn"
-    this.eps_text += x + " " + y + " " + radius + " " + rad2deg(startAngle) + " " + rad2deg(endAngle) + " arc\n";
+    this.eps_text += this.indent + x + " " + y + " " + radius + " " + rad2deg(startAngle) + " " + rad2deg(endAngle) + " arc\n";
   }
 };
 
@@ -473,7 +642,7 @@ EpsContext.prototype.arc = function(x, y, radius, startAngle, endAngle, anticloc
 EpsContext.prototype.arcTo = function(cpx1, cpy1, cpx2, cpy2, radius) {
   this.detect();
   // command "X1 Y1 X2 Y2 RADIUS arct"
-  this.eps_text += cpx1 + " " + cpy1 + " " + cpx2 + " " + cpy2 + " " + radius + " arct\n";
+  this.eps_text += this.indent + cpx1 + " " + cpy1 + " " + cpx2 + " " + cpy2 + " " + radius + " arct\n";
 };
 
 EpsContext.prototype.quadraticArcTo = function(cpx, cpy, x, y) {
@@ -528,42 +697,46 @@ EpsContext.prototype.quadraticArcTo = function(cpx, cpy, x, y) {
 EpsContext.prototype.bezierCurveTo = function(cp1x, cp1y, cp2x, cp2y, x, y) {
   this.detect();
   // command "CP1X CP1Y CP2X CP2Y X Y curveto"
-  this.eps_text += cp1x + " " + cp1y + " " + cp2x + " " + cp2y + " " + x + " " + y + " curveto";
+  this.eps_text += this.indent + cp1x + " " + cp1y + " " + cp2x + " " + cp2y + " " + x + " " + y + " curveto";
 };
 
 // stroke the current path
 EpsContext.prototype.stroke = function() {
   this.detect();
+  this.activateStyle(false);
   // stroke
-  this.eps_text += "stroke\n";
+  this.eps_text += this.indent + "stroke\n";
 };
 
 // fill the current path
 EpsContext.prototype.fill = function() {
   this.detect();
+  this.activateStyle(true);
   // fill
-  this.eps_text += "fill\n";
+  this.eps_text += this.indent + "fill\n";
 };
 
 // create a clipping region from the current path
 EpsContext.prototype.clip = function() {
   this.detect();
   // clip
-  this.eps_text += "clip\n";
+  this.eps_text += this.indent + "clip\n";
 };
 
 // Draws a filled rectangle
 EpsContext.prototype.fillRect = function(x, y, width, height) {
   this.detect();
+  this.activateStyle(true);
   // rectfill
-  this.eps_text += x + " " + y + " " + width + " " + height + " rectfill\n";
+  this.eps_text += this.indent + x + " " + y + " " + width + " " + height + " rectfill\n";
 };
 
 // Draws a rectangular outline
 EpsContext.prototype.strokeRect = function(x, y, width, height) {
   this.detect();
+  this.activateStyle(false);
   // rectstroke
-  this.eps_text += x + " " + y + " " + width + " " + height + " rectstroke\n";
+  this.eps_text += this.indent + x + " " + y + " " + width + " " + height + " rectstroke\n";
 };
 
 // Clears the specified area and makes it transparent.
@@ -572,16 +745,16 @@ EpsContext.prototype.clearRect = function(x, y, width, height) {
   // fill a rectangle with white in the cleared region
   // EPS doesn't do transparency so this is as close as it can get
   // command "1 setgray X Y WIDTH HEIGHT rectfill"
-  throw new Error("Not implemented");
-};
-
-EpsContext.prototype.measureText = function(textToMeasure) {
-  throw new Error("Not implemented");
+  this.eps_text += this.indent + "gsave\n";
+  this.eps_text += this.indent + "  1 setgray\n";
+  this.eps_text += this.indent + "  " + x + " " + y + " " + width + " " + height + " rectfill\n";
+  this.eps_text += this.indent + "grestore\n";
 };
 
 // Draws a filled string
-EpsContext.prototype.fillString = function(string, x, y) {
+EpsContext.prototype.fillText = function(string, x, y) {
   this.detect();
+  this.activateStyle(true);
   // lookup the font with "/FONT_NAME findfont" (leaves FONT on stack)
   // scale the font with "FONT SIZE scalefont" (leaves FONT on stack
   // set the font with "FONT setfont"
@@ -589,28 +762,28 @@ EpsContext.prototype.fillString = function(string, x, y) {
   // various measurement commands will be needed to do center alignment etc
   // like "stringwidth"
   // show the text with "(STRING) show"
-  throw new Error("Not implemented");
+  //throw new Error("Not implemented");
 };
 
 // move the canvas origin
 EpsContext.prototype.translate = function(dx, dy) {
   this.detect();
   // command "DELTA_X DELTA_Y translate"
-  this.eps_text += dx + " " + dy + " translate\n";
+  this.eps_text += this.indent + dx + " " + dy + " translate\n";
 };
 
 // rotate around the canvas origin
 EpsContext.prototype.rotate = function(angle) {
   this.detect();
   // command "DEGREES rotate" (note need to convert angle from radians to degrees)
-  this.eps_text += rad2deg(angle) + " rotate\n";
+  this.eps_text += this.indent + rad2deg(angle) + " rotate\n";
 };
 
 // scale 
 EpsContext.prototype.scale = function(scale_x, scale_y) {
   this.detect();
   // command "SCALE_X SCALE_Y scale
-  this.eps_text += scale_x + " " + scale_y + " scale\n";
+  this.eps_text += this.indent + scale_x + " " + scale_y + " scale\n";
 };
 
 // multiplies the current transform matrix by the matrix described by:
@@ -620,7 +793,7 @@ EpsContext.prototype.scale = function(scale_x, scale_y) {
 EpsContext.prototype.transform = function(m11, m12, m21, m22, dx, dy) {
   this.detect();
   // command "[M11 M12 M21 M22 DX DY] concat"
-  this.eps_text += "[" + m11 + " " + m12 + " " + m21 + " " + m22 + " " + dx + " " + dy + "] concat\n";
+  this.eps_text += this.indent + "[" + m11 + " " + m12 + " " + m21 + " " + m22 + " " + dx + " " + dy + "] concat\n";
 };
 
 // reset transform matrix to the identity matrix then call transform
@@ -628,13 +801,13 @@ EpsContext.prototype.setTransform = function(m11, m12, m21, m22, dx, dy) {
   // command:
   // "[1 0 0 1 0 0] defaultmatrix setmatrix 0 height translate 1 -1 scale "
   // "[M11 M12 M21 M22 DX DY] concat"
-  this.eps_text += "[1 0 0 1 0 0] defaultmatrix setmatrix\n";
-  this.eps_text += "0 " + this.height + " translate\n";
-  this.eps_text += "1 -1 scale\n";
+  this.eps_text += this.indent + "[1 0 0 1 0 0] defaultmatrix setmatrix\n";
+  this.eps_text += this.indent + "0 " + this.height + " translate\n";
+  this.eps_text += this.indent + "1 -1 scale\n";
   this.transform(m11, m12, m21, m22, dx, dy);
 };
 
 // return the EPS text
 EpsContext.prototype.eps = function() {
-  return this.eps_text + "showpage\n";
+  return this.eps_text + this.indent + "showpage\n";
 };

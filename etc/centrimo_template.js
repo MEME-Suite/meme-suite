@@ -941,6 +941,17 @@ function make_MP_graph() {
   }
 }
 
+function download_eps() {
+  var canvas = $("graph");
+  canvas.width = canvas.width;
+  if (canvas.getContext) {
+    var ctx = canvas.getContext('2d');
+    var eps_ctx = new EpsContext(ctx, canvas.width, canvas.height);
+    make_MP_graph2(ctx, canvas.width, canvas.height);
+    window.open("data:image/eps;base64," + Base64.encode(eps_ctx.eps()));
+  }
+}
+
 function make_MP_graph2(ctx, width, height) {
   var motif_list = $("motif_list");
   var windo = parseInt($("windo").value);
@@ -1208,38 +1219,47 @@ function draw_graph(ctx, w, h, graph, legend, legend_x, legend_y) {
     legend_y = h - b_margin - legend_metrics['height'] - gap;
   }
 
-  // draw stuff
+  // draw graph
   ctx.save();
+  // draw border
   ctx.beginPath();
   ctx.moveTo(l_margin - 0.5, t_margin +0.5);
   ctx.lineTo(l_margin - 0.5, h - (b_margin - 0.5));
   ctx.lineTo(w - r_margin - 0.5, h - (b_margin - 0.5));
   ctx.lineTo(w - r_margin - 0.5, t_margin +0.5);
-  ctx.lineTo(l_margin - 0.5, t_margin +0.5);
+  ctx.closePath();
   ctx.stroke();
+  // draw y axis
   ctx.save();
   ctx.translate(l_margin, t_margin);
   draw_y_axis(ctx, 0, h - (t_margin + b_margin), graph);
   ctx.restore();
+  // draw y labels
   ctx.save();
   ctx.translate(gap, t_margin);
   draw_y_axis_label(ctx, l_margin, h - (t_margin + b_margin));
   ctx.restore();
+  // draw x axis
   ctx.save();
   ctx.translate(l_margin, h - b_margin);
   draw_x_axis(ctx, w - (l_margin + r_margin), b_margin, graph);
   ctx.restore();
+  // draw top axis
+  ctx.save();
   ctx.translate(l_margin, t_margin);
   draw_top_axis(ctx, w - (l_margin + r_margin), 0, graph);
   ctx.restore();
+  // draw x axis labels
   ctx.save();
   ctx.translate(l_margin, h - b_margin);
   draw_x_axis_label(ctx, w - (l_margin + r_margin), b_margin - gap);
   ctx.restore();
+  // draw lines
   ctx.save();
   ctx.translate(l_margin, t_margin);
   draw_lines(ctx, w - (l_margin + r_margin), h - (t_margin + b_margin), graph);
   ctx.restore();
+  // draw legend
   if (legend != 0) { 
     ctx.save();
     ctx.translate(legend_x, legend_y);
@@ -1617,13 +1637,6 @@ var Base64 = {
  
     return string;
   }
-}
-
-function download_eps() {
-  var canvas = $("graph");
-  var ctx = new EpsContext(canvas.width, canvas.height);
-  make_MP_graph2(ctx, canvas.width, canvas.height);
-  window.open("data:image/eps;base64," + Base64.encode(ctx.eps()));
 }
 
 
