@@ -3,7 +3,7 @@ var text_palate = ["black", "black", "white", "white", "black", "white", "black"
 var INT_MAX = 9007199254740992;
 
 var MPG = {
-  legend_font: "Arial",
+  legend_font: "Helvetica",
   legend_line: 16,
   legend_pad: 5
 };
@@ -947,8 +947,8 @@ function download_eps() {
   if (canvas.getContext) {
     var ctx = canvas.getContext('2d');
     var eps_ctx = new EpsContext(ctx, canvas.width, canvas.height);
-    eps_ctx.register_font("14pt Arial", "Arial", 14 / 3 * 4);
-    eps_ctx.register_font("16px Arial", "Arial", 16);
+    eps_ctx.register_font("14pt Helvetica", "Helvetica", 14 / 3 * 4);
+    eps_ctx.register_font("16px Helvetica", "Helvetica", 16);
     make_MP_graph2(ctx, canvas.width, canvas.height);
     $("eps_content").value = eps_ctx.eps();
   }
@@ -1285,7 +1285,7 @@ function draw_x_axis(ctx, w, h, graph) {
   ctx.moveTo(0.5, -5);
   ctx.lineTo(0.5, 3);
   ctx.stroke();
-  ctx.font = "14pt Arial";
+  ctx.font = "14pt Helvetica";
   ctx.textBaseline = "top";
   ctx.textAlign = "center";
   ctx.fillText("0", 0, 5);
@@ -1337,7 +1337,7 @@ function draw_top_axis(ctx, w, h, graph) {
  */
 function draw_x_axis_label(ctx, w, h) {
   ctx.save();
-  ctx.font = "14pt Arial";
+  ctx.font = "14pt Helvetica";
   ctx.textAlign = "center";
   ctx.textBaseline = "bottom";
   ctx.fillText("Position of Best Site in Sequence", w/2, h);
@@ -1350,7 +1350,7 @@ function draw_x_axis_label(ctx, w, h) {
 function draw_y_axis(ctx, w, h, graph) {
   var scale = graph['scale'];
   ctx.save();
-  ctx.font = "14pt Arial";
+  ctx.font = "14pt Helvetica";
   ctx.textBaseline = "middle";
   ctx.textAlign = "right";
 
@@ -1382,7 +1382,7 @@ function draw_y_axis_label(ctx, w, h) {
   ctx.save();
   ctx.translate(0, h/2);
   ctx.rotate(-Math.PI / 2);
-  ctx.font = "14pt Arial";
+  ctx.font = "14pt Helvetica";
   ctx.textBaseline = "top";
   ctx.textAlign = "center";
   ctx.fillText("Probability", 0, 0);
