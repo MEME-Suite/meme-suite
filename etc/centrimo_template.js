@@ -947,6 +947,8 @@ function download_eps() {
   if (canvas.getContext) {
     var ctx = canvas.getContext('2d');
     var eps_ctx = new EpsContext(ctx, canvas.width, canvas.height);
+    eps_ctx.register_font("14pt Arial", "Arial", 14 / 3 * 4);
+    eps_ctx.register_font("16px Arial", "Arial", 16);
     make_MP_graph2(ctx, canvas.width, canvas.height);
     window.open("data:image/eps;base64," + Base64.encode(eps_ctx.eps()));
   }

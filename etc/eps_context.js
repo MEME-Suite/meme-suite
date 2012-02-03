@@ -24,6 +24,30 @@ function parse_line_cap(line_cap) {
   }
 }
 
+function parse_text_align(text_align) {
+  text_align = text_align.toLowerCase();
+  if (text_align == "center") {
+    return "center";
+  } else if (text_align == "end" || text_align == "right") {
+    return "right"; 
+  } else { // start or left
+    return "left";
+  }
+}
+
+function parse_text_baseline(text_baseline) {
+  text_baseline = text_baseline.toLowerCase();
+  if (text_baseline == "top" || text_baseline == "hanging") {
+    return "top";
+  } else if (text_baseline == "middle") {
+    return "middle";
+  } else if (text_baseline == "bottom") {
+    return "bottom";
+  } else { // alphabetic or ideographic
+    return "alphabetic";
+  }
+}
+
 function parse_colour(colour) {
   var hex6_re = /^#([0-9a-f][0-9a-f])([0-9a-f][0-9a-f])([0-9a-f][0-9a-f])$/;
   var hex3_re = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/;
@@ -175,194 +199,6 @@ function split_words(str) {
   return words;
 }
 
-
-function str2font(font) {
-  var styles = ["normal", "italic", "oblique", "inherit"];
-  var variants = ["normal", "small-caps"];
-  var weights = ["normal", "bold", "100", "200", "300", "400", 
-      "500", "600", "700", "800", "900", "bolder", "lighter"];
-  var sizes = ["xx-small", "x-small", "small", "medium", "large", 
-      "x-large", "xx-large", "larger", "smaller"];
-  var units = ["px", "em", "ex", "ch", "rem", "vh", "vw", "vm", 
-      "mm", "cm", "in", "pt", "pc", "%"];
-
-  // defaults
-  var f_style = "normal";
-  var f_variant = "normal";
-  var f_weight = "normal";
-  // split into words
-  var offset = 0;
-  var parts = split_words(font);
-  // check for the font style
-  var word = parts[offset].toLowerCase();
-  for (var i = 0; i < styles.length; i++) {
-    if (word == styles[i]) {
-      f_style = word;
-      offset++;
-      break;
-    }
-  }
-  // check for the font variant
-  word = parts[offset].toLowerCase();
-  for (var i = 0; i < variants.length; i++) {
-    if (word == variants[i]) {
-      f_variant = word;
-      offset++;
-      break;
-    }
-  }
-  // check for the font weight
-  word = parts[offset].toLowerCase();
-  for (var i = 0; i < weights.length; i++) {
-    if (word == weights[i]) {
-      f_weight = word;
-      offset++;
-      break;
-    }
-  }
-  // convert numeric strings into numbers
-  if (/^[1-9]00$/.test(f_weight)) f_weight = parseInt(f_weight);
-  // replace synonyms for numeric weights
-  if (f_weight == "normal") f_weight = 400;
-  else if (f_weight == "bold") f_weight = 700;
-  // now look ahead for the '/' that indicates the optional line height and split it into 3 words
-  var slash_re = /^([^\/]*)\/([^\/]*)/;
-  for (var i = offset; i < parts.length; i++) {
-    var slash_split = slash_re.exec(parts[i]);
-    if (slash_split) {
-      var split_up = [];
-      if (slash_split[1] != "") split_up.push(slash_split[1]);
-      split_up.push("/");
-      if (slash_split[2] != "") split_up.push(slash_split[2]);
-      parts.splice(i, 1, split_up);
-      break;
-    }
-  }
-  // find the font size
-  var f_size;
-  var f_unit;
-  // now look for the word based font sizes
-  word = parts[offset].toLowerCase();
-  for (var i = 0; i < sizes.length; i++) {
-    if (word == sizes[i]) {
-      f_size = word;
-      offset++;
-      break;
-    }
-  }
-  if (f_size) {
-    // In the initial implementation I'm not supporting relative font sizes
-    throw new Error("Unsupported font size '" + f_size + "'");
-  }
-  // if a word based font size was not found then look for a number based one
-  if (f_size === undefined) {
-    // split up the number into the number and unit components
-    var size_num_re = /^([+-]?\d+(?:\.\d+)?)([^\d]*)$/;
-    var size_num_split = size_num_re.exec(parts[offset]);
-    if (!size_num_split) {
-      // error
-      throw new Error("Can not find the font size in the font.");
-    }
-    var split_up = [size_num_split[1]];
-    if (size_num_split[2] != "") split_up.push(size_num_split[2]);
-    parts.splice(offset, 1, split_up);
-    // get the number
-    f_size = parseFloat(parts[offset++]);
-    // get the unit
-    word = parts[offset].toLowerCase();
-    for (var i = 0; i < units.length; i++) {
-      if (word == units[i]) {
-        f_unit = word;
-        offset++;
-        break;
-      }
-    }
-    if (!f_unit) {
-      //check if the size is zero, because then we can assume pixels
-      if (f_size == 0) { 
-        f_unit = "px";
-      } else {
-        // error
-        throw new Error("Can not find a unit for a non-zero font size.");
-      }
-    } else if (f_unit == "mm") { 
-      f_size = f_size * 480 / 127; // at 96 DPI there are about 3.8 pixels to the mm
-      f_unit = "px";
-    } else if (f_unit == "cm") {
-      f_size = f_size * 4800 / 127; // at 96 DPI there are about 38 pixels to the cm
-      f_unit = "px";
-    } else if (f_unit == "in") {
-      f_size = f_size * 96; // at 96 DPI there are 96 pixels in an inch
-      f_unit = "px";
-    } else if (f_unit == "pt") {
-      f_size = f_size * 4 / 3; // at 96 DPI, there are 72 pts in 1 inch
-      f_unit = "px";
-    } else if (f_unit = "pc") {
-      f_size *= 16; // at 96 DPI, there are 12 points to a pica
-      f_unit = "px";
-    } else if (f_unit == "vh") { 
-      // get the viewport height in pixels, divide by 1000 and multiply by this number
-      throw new Error("Unsupported unit type 'vh'");
-    } else if (f_unit == "vw") {
-      // get the viewport width in pixels, divide by 1000 and multiply by this number
-      throw new Error("Unsupported unit type 'vw'");
-    } else if (f_unit == "vm") {
-      // get the viewport width and height, take the minimum, divide by 1000 and multiply by this number
-      throw new Error("Unsupported unit type 'vm'");
-    } else {
-      // In my first attempt I'm not going support the other unit types which are
-      // em - calculated font size of the element, depends on the inherited font-size of the element
-      // ex - x height of the font, depends on the inherited font-size
-      // ch - the width of a 0, depends on the inherited font-size
-      // rem - root element em, depends on the font-size of the root element
-      // vh - 1/100th of the height of the viewport
-      // vw - 1/100th of the width of the viewport
-      // vm - 1/100th of the minimum of the width or height of the viewport
-      throw new Error("Unsupported unit type '" + f_unit + "'");
-    } 
-  }
-  // check for the "/"
-  var f_lineheight;
-  var f_lineheight_unit;
-  if (parts[offset] == "/") {
-    offset++;
-    // parse the line height
-    // check for the 'normal' keyword
-    if (parts[offset] == "normal") {
-      f_lineheight = "normal";
-    } else {
-      // split the line height into the number and unit
-      var lh_num_re = /^([+-]?\d+(?:\.\d+)?)([^\d]*)$/;
-      var lh_num_split = lh_num_re.exec(parts[offset]);
-      if (!lh_num_split) {
-        // error
-        throw new Error("Can not find the font size in the font.");
-      }
-      var split_up = [lh_num_split[1]];
-      if (lh_num_split[2] != "") split_up.push(lh_num_split[2]);
-      parts.splice(offset, 1, lh_num_split);
-      // get the line height
-      f_lineheight = parseFloat(parts[offset++]);
-      // get the unit
-      word = parts[offset].toLowerCase();
-      for (var i = 0; i < units.length; i++) {
-        if (word == units[i]) {
-          f_lineheight_unit = word;
-          offset++;
-          break;
-        }
-      }
-    }
-  } else {
-    f_lineheight = "normal";
-  }
-  f_family = [];
-  for (var i = offset; i < parts.length; i++) f_family.push(parts[i]);
-
-  return {"style" : f_style, "variant" : f_variant, "weight": f_weight, 
-    "size": f_size, "font": f_family};
-}
-
 function add_intercepts(ctx2d, eps_callback) {
   ctx2d.eps_callback = eps_callback;
   ctx2d.save = function() {
@@ -461,22 +297,18 @@ function add_intercepts(ctx2d, eps_callback) {
 
 var EpsState = function(copy) {
   // canvas vars
-  this.fillStyleActive = false;
-  this.strokeStyleActive = false;
+  this.activeStyle = {'red': 0, 'green': 0, 'blue': 0, 'alpha': 255};
   this.fillStyle = {'red': 0, 'green': 0, 'blue': 0, 'alpha': 255};
   this.strokeStyle = {'red': 0, 'green': 0, 'blue': 0, 'alpha': 255};
   this.lineWidth = 1.0;
   this.lineCap = 0;
   this.lineJoin = 0;
   this.miterLimit = 10.0;
-  this.font = {
-    'style': 'normal', 
-    'variant': 'normal', 
-    'weight': 400, // equal to normal 
-    'size': 16, // 12 pt at 96 DPI 
-    'font': ['Times New Roman']
-  };
+  this.font = undefined;
+  this.textAlign = "left";
+  this.textBaseline = "alphabetic";
   if (copy) {
+    this.activeStyle = copy.activeStyle;
     this.fillStyle = copy.fillStyle;
     this.strokeStyle = copy.strokeStyle;
     this.lineWidth = copy.lineWidth;
@@ -484,6 +316,8 @@ var EpsState = function(copy) {
     this.lineJoin = copy.lineJoin;
     this.miterLimit = copy.miterLimit;
     this.font = copy.font;
+    this.textAlign = copy.textAlign;
+    this.textBaseline = copy.textBaseline;
   }
 };
 
@@ -498,16 +332,18 @@ var EpsContext = function(ctx, width, height) {
   this.height = height;
   this.stack = [];
   this.current_state = new EpsState();
+  this.font_lookup = {};
   this.indent = "";
   this.eps_text = 
     "%!PS-Adobe-3.0 EPSF-3.0\n" + 
     "%%Title: " + title + "\n" + 
     "%%Creator: " + creator + "\n" +
     "%%CreationDate: " + date.toUTCString() + "\n" + 
-    "%%BoundingBox: 0 0 " + width + " " + height + "\n" +
+    "%%BoundingBox: 0 0 " + (width * 0.75) + " " + (height * 0.75) + "\n" +
     "%%Pages: 0\n" +
     "%%DocumentFonts:\n" +
     "%%EndComments\n" +
+    "0.75 0.75 scale\n" +
     "0 " + height + " translate\n" + 
     "1 -1 scale\n";
   add_intercepts(ctx, this);
@@ -522,45 +358,54 @@ EpsContext.prototype.detect = function() {
     state.lineWidth = ctx.lineWidth;
     this.eps_text += this.indent + state.lineWidth + " setlinewidth\n";
   }
+  var cap = parse_line_cap(ctx.lineCap);
+  if (cap != state.lineCap) {
+    state.lineCap = cap;
+    this.eps_text += this.indent + state.lineCap + " setlinecap\n";
+  }
   var join = parse_line_join(ctx.lineJoin);
   if (join != state.lineJoin) {
     state.lineJoin = join;
     this.eps_text += this.indent + state.lineJoin + " setlinejoin\n";
   }
-  var cap = parse_line_cap(ctx.lineCap);
-  if (cap != state.lineCap) {
-    this.eps_text += this.indent + state.lineCap + " setlinecap\n";
+  var miterLimit = parseInt(ctx.miterLimit);
+  if (miterLimit != state.miterLimit) {
+    state.miterLimit = miterLimit;
+    this.eps_text += this.indent + state.miterLimit + " setmiterlimit\n";
   }
   var strokeStyle = parse_colour(ctx.strokeStyle);
   if (!colour_equals(strokeStyle, state.strokeStyle)) {
     state.strokeStyle = strokeStyle;
-    state.strokeStyleActive = false;
+    this.activateStyle(false);
   }
   var fillStyle = parse_colour(ctx.fillStyle);
   if (!colour_equals(fillStyle, state.fillStyle)) {
     state.fillStyle = fillStyle;
-    state.fillStyleActive = false;
+    this.activateStyle(true);
+  }
+  var textAlign = parse_text_align(ctx.textAlign);
+  if (textAlign != state.textAlign) {
+    state.textAlign = textAlign;
+  }
+  var textBaseline = parse_text_baseline(ctx.textBaseline);
+  if (textBaseline != state.textBaseline) {
+    state.textBaseline = textBaseline;
+  }
+  var font = this.lookup_font(ctx.font);
+  if (font !== undefined && font != state.font) {
+    state.font = font;
+    this.eps_text += this.indent + "/" + font.name + " findfont " +  
+      font.size + " scalefont setfont\n";
   }
 };
 
 EpsContext.prototype.activateStyle = function(useFillStyle) {
   var state = this.current_state;
-  if (useFillStyle) {
-    if (!state.fillStyleActive) {
-      var fillStyle = state.fillStyle;
-      this.eps_text += this.indent + fillStyle.red + " " + fillStyle.green + 
-        " " + fillStyle.blue + " setrgbcolor\n";
-      state.fillStyleActive = true;
-      state.strokeStyleActive = false;
-    }
-  } else {
-    if (!state.strokeStyleActive) {
-      var strokeStyle = state.strokeStyle;
-      this.eps_text += this.indent + strokeStyle.red + " " + strokeStyle.green +
-        " " + strokeStyle.blue + " setrgbcolor\n";
-      state.fillStyleActive = false;
-      state.strokeStyleActive = true;
-    }
+  var style = (useFillStyle ? state.fillStyle : state.strokeStyle);
+  if (!colour_equals(state.activeStyle, style)) {
+    this.eps_text += this.indent + (style.red / 255) + " " + 
+      (style.green / 255) + " " + (style.blue / 255) + " setrgbcolor\n";
+    state.activeStyle = style;
   }
 };
 
@@ -753,6 +598,7 @@ EpsContext.prototype.clearRect = function(x, y, width, height) {
 
 // Draws a filled string
 EpsContext.prototype.fillText = function(string, x, y) {
+  var state = this.current_state;
   this.detect();
   this.activateStyle(true);
   // lookup the font with "/FONT_NAME findfont" (leaves FONT on stack)
@@ -762,7 +608,31 @@ EpsContext.prototype.fillText = function(string, x, y) {
   // various measurement commands will be needed to do center alignment etc
   // like "stringwidth"
   // show the text with "(STRING) show"
-  //throw new Error("Not implemented");
+  this.save();
+  this.translate(x, y);
+  this.scale(1, -1);
+  this.eps_text += this.indent + "(" + string + ")\n";
+  if (state.textBaseline != "alphabetic") {
+    this.beginPath();
+    this.moveTo(0,0);
+    this.eps_text += this.indent + "dup true charpath flattenpath pathbbox %bounding box\n";
+    this.eps_text += this.indent + "/ascent exch def pop /decent exch def pop\n";
+    if (state.textBaseline == "top") {
+      this.eps_text += this.indent + "0 ascent neg translate %vertical align top\n";
+    } else if (state.textBaseline == "middle") {
+      this.eps_text += this.indent + "0 ascent decent sub 2 div decent sub neg translate %vertical align middle\n";
+    } else if (state.textBaseline == "bottom") {
+      this.eps_text += this.indent + "0 decent neg translate %vertical align bottom\n";
+    }
+  }
+  if (state.textAlign == "right") {
+    this.eps_text += this.indent + "dup stringwidth pop neg 0 translate %right align\n"  
+  } else if (state.textAlign == "center") {
+    this.eps_text += this.indent + "dup stringwidth pop 2 div neg 0 translate %center align\n"  
+  }
+  this.moveTo(0,0);
+  this.eps_text += this.indent + "show\n";
+  this.restore();
 };
 
 // move the canvas origin
@@ -805,6 +675,18 @@ EpsContext.prototype.setTransform = function(m11, m12, m21, m22, dx, dy) {
   this.eps_text += this.indent + "0 " + this.height + " translate\n";
   this.eps_text += this.indent + "1 -1 scale\n";
   this.transform(m11, m12, m21, m22, dx, dy);
+};
+
+EpsContext.prototype.register_font = function(font_str, eps_font, size) {
+  font_str = font_str.replace(/\s+/g, ""); // remove spaces
+  font_str = font_str.toLowerCase(); // lower case
+  this.font_lookup[font_str] = {'name': eps_font, 'size': size};
+};
+
+EpsContext.prototype.lookup_font = function(font_str) {
+  font_str = font_str.replace(/\s+/g, ""); // remove spaces
+  font_str = font_str.toLowerCase(); // lower case
+  return this.font_lookup[font_str];
 };
 
 // return the EPS text
