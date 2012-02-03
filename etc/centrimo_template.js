@@ -3,7 +3,7 @@ var text_palate = ["black", "black", "white", "white", "black", "white", "black"
 var INT_MAX = 9007199254740992;
 
 var MPG = {
-  legend_font: "Arial",
+  legend_font: "Helvetica",
   legend_line: 16,
   legend_pad: 5
 };
@@ -935,6 +935,26 @@ function make_PM_table() {
 function make_MP_graph() {
   var canvas = $("graph");
   canvas.width = canvas.width;
+  if (canvas.getContext) {
+    var ctx = canvas.getContext('2d');
+    make_MP_graph2(ctx, canvas.width, canvas.height);
+  }
+}
+
+function download_eps() {
+  var canvas = $("graph");
+  canvas.width = canvas.width;
+  if (canvas.getContext) {
+    var ctx = canvas.getContext('2d');
+    var eps_ctx = new EpsContext(ctx, canvas.width, canvas.height);
+    eps_ctx.register_font("14pt Helvetica", "Helvetica", 14 / 3 * 4);
+    eps_ctx.register_font("16px Helvetica", "Helvetica", 16);
+    make_MP_graph2(ctx, canvas.width, canvas.height);
+    $("eps_content").value = eps_ctx.eps();
+  }
+}
+
+function make_MP_graph2(ctx, width, height) {
   var motif_list = $("motif_list");
   var windo = parseInt($("windo").value);
   if (isNaN(windo) || windo < 1) {
@@ -943,15 +963,12 @@ function make_MP_graph() {
   }
   var type = parseInt($("plot_type").value);
   var legend = parseInt($("legend").value);
-  if (canvas.getContext) {
-    var ctx = canvas.getContext('2d');
-    var motifs = [];
-    for (var i = 0; i < s_motifs.length; i++) 
-      if (s_motifs[i] != null) motifs.push(s_motifs[i]);
-    motifs.sort(sort_evalue);
-    var graph = calc_graph(type, windo, data['seqlen'], motifs);
-    draw_graph(ctx, canvas.width, canvas.height, graph, legend, legend_x, legend_y);
-  }
+  var motifs = [];
+  for (var i = 0; i < s_motifs.length; i++) 
+    if (s_motifs[i] != null) motifs.push(s_motifs[i]);
+  motifs.sort(sort_evalue);
+  var graph = calc_graph(type, windo, data['seqlen'], motifs);
+  draw_graph(ctx, width, height, graph, legend, legend_x, legend_y);
 }
 
 /*
@@ -1204,38 +1221,47 @@ function draw_graph(ctx, w, h, graph, legend, legend_x, legend_y) {
     legend_y = h - b_margin - legend_metrics['height'] - gap;
   }
 
-  // draw stuff
+  // draw graph
   ctx.save();
+  // draw border
   ctx.beginPath();
   ctx.moveTo(l_margin - 0.5, t_margin +0.5);
   ctx.lineTo(l_margin - 0.5, h - (b_margin - 0.5));
   ctx.lineTo(w - r_margin - 0.5, h - (b_margin - 0.5));
   ctx.lineTo(w - r_margin - 0.5, t_margin +0.5);
-  ctx.lineTo(l_margin - 0.5, t_margin +0.5);
+  ctx.closePath();
   ctx.stroke();
+  // draw y axis
   ctx.save();
   ctx.translate(l_margin, t_margin);
   draw_y_axis(ctx, 0, h - (t_margin + b_margin), graph);
   ctx.restore();
+  // draw y labels
   ctx.save();
   ctx.translate(gap, t_margin);
   draw_y_axis_label(ctx, l_margin, h - (t_margin + b_margin));
   ctx.restore();
+  // draw x axis
   ctx.save();
   ctx.translate(l_margin, h - b_margin);
   draw_x_axis(ctx, w - (l_margin + r_margin), b_margin, graph);
   ctx.restore();
+  // draw top axis
+  ctx.save();
   ctx.translate(l_margin, t_margin);
   draw_top_axis(ctx, w - (l_margin + r_margin), 0, graph);
   ctx.restore();
+  // draw x axis labels
   ctx.save();
   ctx.translate(l_margin, h - b_margin);
   draw_x_axis_label(ctx, w - (l_margin + r_margin), b_margin - gap);
   ctx.restore();
+  // draw lines
   ctx.save();
   ctx.translate(l_margin, t_margin);
   draw_lines(ctx, w - (l_margin + r_margin), h - (t_margin + b_margin), graph);
   ctx.restore();
+  // draw legend
   if (legend != 0) { 
     ctx.save();
     ctx.translate(legend_x, legend_y);
@@ -1259,7 +1285,7 @@ function draw_x_axis(ctx, w, h, graph) {
   ctx.moveTo(0.5, -5);
   ctx.lineTo(0.5, 3);
   ctx.stroke();
-  ctx.font = "14pt Arial";
+  ctx.font = "14pt Helvetica";
   ctx.textBaseline = "top";
   ctx.textAlign = "center";
   ctx.fillText("0", 0, 5);
@@ -1311,7 +1337,7 @@ function draw_top_axis(ctx, w, h, graph) {
  */
 function draw_x_axis_label(ctx, w, h) {
   ctx.save();
-  ctx.font = "14pt Arial";
+  ctx.font = "14pt Helvetica";
   ctx.textAlign = "center";
   ctx.textBaseline = "bottom";
   ctx.fillText("Position of Best Site in Sequence", w/2, h);
@@ -1324,7 +1350,7 @@ function draw_x_axis_label(ctx, w, h) {
 function draw_y_axis(ctx, w, h, graph) {
   var scale = graph['scale'];
   ctx.save();
-  ctx.font = "14pt Arial";
+  ctx.font = "14pt Helvetica";
   ctx.textBaseline = "middle";
   ctx.textAlign = "right";
 
@@ -1356,7 +1382,7 @@ function draw_y_axis_label(ctx, w, h) {
   ctx.save();
   ctx.translate(0, h/2);
   ctx.rotate(-Math.PI / 2);
-  ctx.font = "14pt Arial";
+  ctx.font = "14pt Helvetica";
   ctx.textBaseline = "top";
   ctx.textAlign = "center";
   ctx.fillText("Probability", 0, 0);
@@ -1410,7 +1436,7 @@ function measure_legend(ctx, graph) {
   // get the lines
   lines = graph['lines'];
   // legend height is a function of the line count
-  lh = lines.length * MPG.legend_line + 2 * MPG.legend_pad;
+  lh = Math.round(lines.length * MPG.legend_line * 1.2 + 2 * MPG.legend_pad);
   // calculate the column widths
   sq_w = MPG.legend_line - 2;
   id_w = 0;
@@ -1453,7 +1479,7 @@ function draw_legend(ctx, graph, metrics) {
   ctx.save();
   ctx.font = "" + ln_h + "px " + MPG.legend_font; 
   ctx.textAlign = "left";
-  ctx.textBaseline = "bottom";
+  ctx.textBaseline = "alphabetic";
   // draw it
   ctx.save();
   ctx.fillStyle = 'white';
@@ -1465,14 +1491,14 @@ function draw_legend(ctx, graph, metrics) {
   ctx.fillStyle = "black";
   for (var i = 0; i < lines.length; i++) {
     var line = lines[i];
+    ctx.translate(0, ln_h);
     ctx.save();
     ctx.fillStyle = palate[line['colouri']];
-    ctx.fillRect(sq_x, 1, sq_w, sq_w);
+    ctx.fillRect(sq_x, -sq_w + 0.1 * ln_h, sq_w, sq_w);
     ctx.restore();
-    ctx.translate(0, ln_h);
     ctx.fillText(line['id'], id_x, 0);
     ctx.fillText(line['pv'], pv_x, 0);
+    ctx.translate(0, 0.2 * ln_h);
   }
   ctx.restore();
 }
-
