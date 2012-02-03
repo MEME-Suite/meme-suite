@@ -133,6 +133,7 @@ endif
 etc_DATA = \
   $(DATABASE_FILES) \
   $(ETCFILES) \
+  constants.js \
   constants.xsl \
   delay_draw.js.xsl \
   dreme-to-html.css.xsl \
@@ -162,6 +163,9 @@ memehtml_DATA = \
   motif_logo.js \
   meme.css
 endif
+
+constants.js: constants.js.in
+	$(SED) $(SEDSPEC) $? > $@
 
 constants.xsl: constants.xsl.in
 	$(SED) $(SEDSPEC) $? > $@
@@ -244,7 +248,7 @@ DATABASE_FILES = \
     fi \
   fi
 
-CLEANFILES = constants.xsl centrimo_config.xml delay_draw.js.xsl dreme-to-html.css.xsl \
+CLEANFILES = constants.js constants.xsl centrimo_config.xml delay_draw.js.xsl dreme-to-html.css.xsl \
              dreme-to-html.js.xsl dreme_config.xml fimo_config.xml \
              glam2_config.xml glam2scan_config.xml \
              gomo_config.xml gomo_db.index mast_config.xml \
@@ -255,7 +259,7 @@ CLEANFILES = constants.xsl centrimo_config.xml delay_draw.js.xsl dreme-to-html.c
              $(DATABASE_INDEXES)
 
 EXTRA_DIST = $(ETCFILES) \
-             constants.xsl.in centrimo_config.xml.in db_general.csv \
+             constants.js.in constants.xsl.in centrimo_config.xml.in db_general.csv \
              db_other_genomes.csv delay_draw.js \
              dreme_config.xml.in dreme-to-html.css dreme-to-html.js \
              fimo_config.xml.in glam2_config.xml.in glam2scan_config.xml.in \

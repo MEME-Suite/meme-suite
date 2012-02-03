@@ -32,6 +32,7 @@ SUFFIXES= .pl .cgi
 MEME_FILES = \
   centrimo.pl \
   dreme.pl \
+  echo.pl \
   fimo.pl \
   gomo.pl \
   mast.pl \
@@ -79,6 +80,7 @@ WEBSERVICE_TEMPLATES =
 WEBSITE_CGI = \
   centrimo.cgi \
   dreme.cgi \
+  echo.cgi \
   fimo.cgi \
   gomo.cgi \
   mast.cgi \
