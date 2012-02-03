@@ -47,7 +47,7 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_graph">
+    <div class="pop_content" style="width: 500px" id="pop_graph">
       <p>These options change the display of the graph.</p>
       <dl>
         <dt>Smoothing:</dt>
@@ -70,6 +70,10 @@
         <dt>Legend</dt>
         <dd><p>Choose to display/disable the on-graph legend. The legend can be 
         moved by clicking on the graph.</p></dd>
+        <dt>Download EPS</dt>
+        <dd><p>Download the graph that you are currently viewing as an 
+        encapsulated postscript (EPS) image. EPS images are scalable making them
+        suitable for publication.</p></dd>
       </dl>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -232,14 +236,14 @@
               <option value="1" selected>Enabled (click on graph to move)</option>
             </select>
           </div>
-          <div> 
+          <div style="margin-top:10px;"> 
             <script>
               document.write("<form method='post' action='" + site_url + "/cgi-bin/echo.cgi'>");
             </script>
               <input type="hidden" name="name" value="centrimo.eps">
               <input type="hidden" name="mime_type" value="application/postscript">
               <input type="hidden" id="eps_content" name="content" value="">
-              <input type="submit" onclick="download_eps()" value="Download EPS">
+              <input type="submit" onclick="download_eps()" value="Download EPS (for publication)">
             </form>
           </div>
         </div>

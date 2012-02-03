@@ -608,6 +608,9 @@ EpsContext.prototype.fillText = function(string, x, y) {
   // various measurement commands will be needed to do center alignment etc
   // like "stringwidth"
   // show the text with "(STRING) show"
+  string = string.replace(/\\/g, "\\\\");
+  string = string.replace(/\(/g, "\\(");
+  string = string.replace(/\)/g, "\\)");
   this.save();
   this.translate(x, y);
   this.scale(1, -1);
