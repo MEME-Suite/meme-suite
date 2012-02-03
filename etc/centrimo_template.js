@@ -950,25 +950,7 @@ function download_eps() {
     eps_ctx.register_font("14pt Arial", "Arial", 14 / 3 * 4);
     eps_ctx.register_font("16px Arial", "Arial", 16);
     make_MP_graph2(ctx, canvas.width, canvas.height);
-    var form_echo = document.createElement("form");
-    form_echo.method = "POST";
-    form_echo.action = site_url + "/cgi-bin/echo.cgi";
-    var input_name = document.createElement("input");
-    input_name.type = "hidden";
-    input_name.name = "name";
-    input_name.value = "centrimo.eps";
-    form_echo.appendChild(input_name);
-    var input_content = document.createElement("input");
-    input_content.type = "hidden";
-    input_content.name = "content";
-    input_content.value = eps_ctx.eps();
-    form_echo.appendChild(input_content);
-    var input_mime = document.createElement("input");
-    input_mime.type = "hidden";
-    input_mime.name = "mime_type";
-    input_mime.value = "application/postscript";
-    form_echo.appendChild(input_mime);
-    form_echo.submit();
+    $("eps_content").value = eps_ctx.eps();
   }
 }
 

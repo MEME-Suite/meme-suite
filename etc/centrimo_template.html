@@ -233,7 +233,14 @@
             </select>
           </div>
           <div> 
-            <input type="button" onclick="download_eps()" value="Download EPS">
+            <script>
+              document.write("<form method='post' action='" + site_url + "/cgi-bin/echo.cgi'>");
+            </script>
+              <input type="hidden" name="name" value="centrimo.eps">
+              <input type="hidden" name="mime_type" value="application/postscript">
+              <input type="hidden" id="eps_content" name="content" value="">
+              <input type="submit" onclick="download_eps()" value="Download EPS">
+            </form>
           </div>
         </div>
       </div>
