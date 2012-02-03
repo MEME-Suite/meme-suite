@@ -1479,7 +1479,7 @@ function draw_legend(ctx, graph, metrics) {
   ctx.save();
   ctx.font = "" + ln_h + "px " + MPG.legend_font; 
   ctx.textAlign = "left";
-  ctx.textBaseline = "bottom";
+  ctx.textBaseline = "alphabetic";
   // draw it
   ctx.save();
   ctx.fillStyle = 'white';
