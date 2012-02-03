@@ -1436,7 +1436,7 @@ function measure_legend(ctx, graph) {
   // get the lines
   lines = graph['lines'];
   // legend height is a function of the line count
-  lh = lines.length * MPG.legend_line + 2 * MPG.legend_pad;
+  lh = Math.round(lines.length * MPG.legend_line * 1.2 + 2 * MPG.legend_pad);
   // calculate the column widths
   sq_w = MPG.legend_line - 2;
   id_w = 0;
@@ -1491,13 +1491,14 @@ function draw_legend(ctx, graph, metrics) {
   ctx.fillStyle = "black";
   for (var i = 0; i < lines.length; i++) {
     var line = lines[i];
+    ctx.translate(0, ln_h);
     ctx.save();
     ctx.fillStyle = palate[line['colouri']];
-    ctx.fillRect(sq_x, 1, sq_w, sq_w);
+    ctx.fillRect(sq_x, -sq_w + 0.1 * ln_h, sq_w, sq_w);
     ctx.restore();
-    ctx.translate(0, ln_h);
     ctx.fillText(line['id'], id_x, 0);
     ctx.fillText(line['pv'], pv_x, 0);
+    ctx.translate(0, 0.2 * ln_h);
   }
   ctx.restore();
 }
