@@ -138,6 +138,7 @@ etc_DATA = \
   delay_draw.js.xsl \
   dreme-to-html.css.xsl \
   dreme-to-html.js.xsl \
+  eps_context.js \
   centrimo_config.xml \
   fimo_config.xml \
   glam2_config.xml \
