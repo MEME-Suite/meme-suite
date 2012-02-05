@@ -626,7 +626,7 @@ sub main {
   ##################################################################
   # Run CentriMo
   ##################################################################
-  if ($meme_status == 0 || $dreme_status == 0) {
+  if ($meme_status == 0 || ($dreme_status == 0 && $dreme_motif_count > 0)) {
     my $centrimo_prog = "centrimo";
     my $centrimo_outdir = "centrimo_out";
     my @centrimo_args = ('-verbosity', $appverbosity, '-oc', catdir($outdir, $centrimo_outdir));
@@ -642,6 +642,42 @@ sub main {
         $level, $bindir, $centrimo_prog, \@centrimo_args, $centrimo_outputs, 
         $centrimo_outdir, $centrimo_comment);
   }
+  ##################################################################
+  # Run SpaMo with MEME primary
+  ##################################################################
+  if ($meme_status == 0) {
+    my $spamo_prog = "spamo";
+    my $spamo_outdir = "meme_spamo_out";
+    my @spamo_args = ('-verbosity', $appverbosity, '-oc', 
+      catdir($outdir, $spamo_outdir), $sequences, $meme_motifs, $meme_motifs);
+    push(@spamo_args, $dreme_motifs) if ($dreme_status == 0 && $dreme_motif_count > 0);
+    my $spamo_outputs = ["spamo.html", "spamo.txt", "spamo.xml"];
+    my $spamo_comment = 'Motif spacing analysis of 1st MEME motif to'.
+    ' all other MEME and DREME motifs.';
+    &report_and_run(\@report_commands, \@report_outputs,
+        $level, $bindir, $spamo_prog, \@spamo_args, $spamo_outputs, 
+        $spamo_outdir, $spamo_comment);
+
+  }
+  ##################################################################
+  # Run SpaMo with DREME primary
+  ##################################################################
+  if ($dreme_status == 0 && $dreme_motif_count > 0) {
+    my $spamo_prog = "spamo";
+    my $spamo_outdir = "dreme_spamo_out";
+    my @spamo_args = ('-verbosity', $appverbosity, '-oc', 
+      catdir($outdir, $spamo_outdir), $sequences, $dreme_motifs);
+    push(@spamo_args, $meme_motifs) if ($meme_status);
+    push(@spamo_args, $dreme_motifs);
+    my $spamo_outputs = ["spamo.html", "spamo.txt", "spamo.xml"];
+    my $spamo_comment = 'Motif spacing analysis of 1st DREME motif to'.
+    ' all other MEME and DREME motifs.';
+    &report_and_run(\@report_commands, \@report_outputs,
+        $level, $bindir, $spamo_prog, \@spamo_args, $spamo_outputs, 
+        $spamo_outdir, $spamo_comment);
+
+  }
+
 }
 
 ################################################################################
@@ -736,15 +772,18 @@ sub getsize {
 #
 ################################################################################
 sub report_and_run {
-  my ($commands_list, $outputs_list, $level, $bindir, $program, $args, $outputs, $outputdir, $comment, $newstdin, $newstdout) = @_;
+  my ($commands_list, $outputs_list, $level, $bindir, $program, $args, $outputs,
+    $outputdir, $comment, $newstdin, $newstdout) = @_;
   my $errorfile = catfile($outdir, $outputdir . "_stderr.txt");
   my $status = 0;
   my @full_path_outputs = ();
   foreach my $file (@{$outputs}) {
     push(@full_path_outputs, ($file ? catfile($outdir, $outputdir, $file) : ''));
   }
-  push(@{$commands_list}, &run_job ($bindir, $program, $args, $newstdin, $newstdout, $errorfile, \$status));
-  push(@{$outputs_list}, &report_job (uc($program) . " output:", \@full_path_outputs, $comment, $level, $errorfile, $status));
+  push(@{$commands_list}, &run_job ($bindir, $program, $args, $newstdin, 
+      $newstdout, $errorfile, \$status));
+  push(@{$outputs_list}, &report_job (uc($program) . " output:", 
+      \@full_path_outputs, $comment, $level, $errorfile, $status));
   write_html();
   return $status;
 }
