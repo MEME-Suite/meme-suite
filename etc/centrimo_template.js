@@ -949,6 +949,7 @@ function download_eps() {
     var eps_ctx = new EpsContext(ctx, canvas.width, canvas.height);
     eps_ctx.register_font("14pt Helvetica", "Helvetica", 14 / 3 * 4);
     eps_ctx.register_font("16px Helvetica", "Helvetica", 16);
+    eps_ctx.register_font("9px Helvetica", "Helvetica", 9);
     make_MP_graph2(ctx, canvas.width, canvas.height);
     $("eps_content").value = eps_ctx.eps();
   }
@@ -1231,6 +1232,14 @@ function draw_graph(ctx, w, h, graph, legend, legend_x, legend_y) {
   ctx.lineTo(w - r_margin - 0.5, t_margin +0.5);
   ctx.closePath();
   ctx.stroke();
+  // draw fineprint
+  ctx.save();
+  ctx.font = "9px Helvetica";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "bottom";
+  //ctx.fillText("CentriMo " + data["version"], w - r_margin, t_margin - 2);
+  ctx.fillText("CentriMo " + data["version"], w - 1, h - 2);
+  ctx.restore();
   // draw y axis
   ctx.save();
   ctx.translate(l_margin, t_margin);
