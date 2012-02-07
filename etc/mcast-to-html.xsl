@@ -1594,7 +1594,6 @@
       <xsl:variable name="type">
         <xsl:value-of select="/mcast/alphabet/text()"/>
       </xsl:variable>
-      <xsl:text>+&tab;</xsl:text>
       <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:multi-pattern-scan/mem:match">
         <xsl:variable name="segs">
           <xsl:text>&newline;</xsl:text>
