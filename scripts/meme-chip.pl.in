@@ -667,7 +667,7 @@ sub main {
     my $spamo_outdir = "dreme_spamo_out";
     my @spamo_args = ('-verbosity', $appverbosity, '-oc', 
       catdir($outdir, $spamo_outdir), $sequences, $dreme_motifs);
-    push(@spamo_args, $meme_motifs) if ($meme_status);
+    push(@spamo_args, $meme_motifs) if ($meme_status == 0);
     push(@spamo_args, $dreme_motifs);
     my $spamo_outputs = ["spamo.html", "spamo.txt", "spamo.xml"];
     my $spamo_comment = 'Motif spacing analysis of 1st DREME motif to'.
