@@ -304,7 +304,9 @@ sub smoke_test {
     print("Updating reference files.\n");
     for (my $i = 0; $i < $comparison_count; $i++) {
       $comparison = @{$comparisons}[$i];
-      copy($comparison->{output}, $comparison->{reference});
+      my $output = $comparison->{output};
+      $output = $stdout_fn if ($output eq '-');
+      copy($output, $comparison->{reference});
     }
   }
 CLEANUP:
