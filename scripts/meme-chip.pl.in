@@ -1,5 +1,45 @@
 #!@WHICHPERL@
 
+=head1 NAME
+
+meme-chip - Does an automated analysis of a ChIPseq DNA sequence dataset with the MEME toolchain.
+
+=head1 SYNOPSIS
+
+meme-chip [options] <sequences>
+
+ Options:
+  -o                <dir>   : output to the specified directory, failing if the directory exists
+  -oc               <dir>   : output to the specified directory, overwriting if the directory exists
+  -index-name       <name>  : name of html index file; default: index.html
+  -db               <path>  : target database for use by TOMTOM and AME, if not present then TOMTOM and AME are not run
+  -bfile            <path>  : background file
+  -nmeme            <num>   : limit of sequences to pass to MEME
+  -ccut             <num>   : maximum size of a sequence before it is cut down 
+                              to a centered section; a value of 0 indicates the
+                              sequences should not be cut down; default: 100
+  -desc             <text>  : description of the job
+  -fdesc            <file>  : file containing plain text description of the job
+  -run-mast                 : run MAST - motif alignment & search tool
+  -run-ama                  : run AMA - Average motif affinity. 
+  -noecho                   : don't echo the commands run
+  -tar                      : create a tar.gz file of the outputs
+  -help                     : display this help message
+
+ MEME Specific Options:
+  -meme-mod [oops|zoops|anr]: sites used in a single sequence
+  -meme-minw        <num>   : minimum motif width
+  -meme-maxw        <num>   : maximum motif width
+  -meme-nmotifs     <num>   : maximum number of motifs to find
+  -meme-minsites    <num>   : minimum number of sites per motif
+  -meme-maxsites    <num>   : maximum number of sites per motif
+  -meme-time        <secs>  : maximum time to run MEME in seconds
+  -meme-p           <np>    : use parallel version with <np> processors
+  -meme-norevcomp           : search given strand only
+  -meme-pal                 : look for palindromes only
+
+=cut
+
 use strict;
 use warnings;
 
@@ -9,6 +49,7 @@ use File::Basename qw(fileparse);
 use File::Temp qw(tempfile);
 use File::Spec::Functions qw(abs2rel catfile catdir splitdir tmpdir);
 use Getopt::Long;
+use List::Util qw(min max);
 use Pod::Usage;
 
 use lib qw(@PERLLIBDIR@);
@@ -51,12 +92,12 @@ sub process_arguments {
   $logger->debug("Processing Arguments") if $logger;
   # Set Option Defaults
   my $options = {ECHO => 1, TAR => 0, RUN_MAST => 0, RUN_AMA => 0, APP_VERBOSITY => 1, 
-    CLOBBER => 0, OUT_DIR => 'memechip_out', INDEX_NAME => 'index.html',
+    CLOBBER => 1, OUT_DIR => 'memechip_out', INDEX_NAME => 'index.html',
     DESCRIPTION => undef, NMEME => $MAXMEMESEQS, CCUT => $CMAX, BFILE => undef,
     MEME_MINW => undef, MEME_MAXW => undef, MEME_MOD => 'zoops', 
     MEME_NMOTIFS => 3, MEME_MINSITES => undef, MEME_MAXSITES => undef, 
     MEME_TIME => undef, MEME_P => undef, MEME_NOREVCOMP => 0, 
-    MEME_PALINDROMES => 0, SEQUENCES => ''};
+    MEME_PALINDROMES => 0, SEQUENCES => '', DBS => []};
   # General Options
   my $help = 0; # FALSE
   my @errors = ();
@@ -90,7 +131,7 @@ sub process_arguments {
     },
     'nmeme=i'           => \$options->{NMEME},
     'ccut=i'            => \$options->{CCUT},
-    'db=s'              => \@dbs,
+    'db=s'              => \@{$options->{DBS}},
     'bfile=s'           => \$options->{BFILE},
     'meme-mod=s'        => \$options->{MEME_MOD},
     'meme-minw=i'       => \$options->{MEME_MINW}, 
@@ -103,7 +144,7 @@ sub process_arguments {
     'meme-norevcomp'    => \$options->{MEME_NOREVCOMP},
     'meme-pal'          => \$options->{MEME_PALINDROMES},
   );
-  ($options->{SEQUENCES}) = @_;
+  ($options->{SEQUENCES}) = @ARGV;
   # display help
   pod2usage(1) if $help;
   # reset STDERR
@@ -119,8 +160,16 @@ sub process_arguments {
     push(@errors, "The sequences specified do not exist.");
   }
   # check background file
-  if (defined($options->{BFILE}) && not -e $options->{BFILE}) {
+  if (defined($options->{BFILE}) && (not -e $options->{BFILE})) {
     push(@errors, "Value \"$options->{BFILE}\" invalid for option bfile (file does not exist)");
+  }
+  # check databases
+  if (@{$options->{DBS}}) {
+    foreach my $db (@{$options->{DBS}}) {
+      unless (-e $db) {
+        push(@errors, "Value \"$db\" invalid for option db (file does not exist)");
+      }
+    }
   }
   # check nmeme
   if ($options->{NMEME} < 1) {
@@ -143,12 +192,12 @@ sub process_arguments {
   # check meme max width
   my $MW = (defined($options->{MEME_MINW}) ? $options->{MEME_MINW} : $MINW);
   if (defined($options->{MEME_MAXW}) && ($options->{MEME_MAXW} < $MW || $options->{MEME_MAXW} > $MAXW)) {
-    push(@errors, "Value $options->{MEME_MINW} invalid for option meme-maxw (must be >= $MW and <= $MAXW)");
+    push(@errors, "Value $options->{MEME_MAXW} invalid for option meme-maxw (must be >= $MW and <= $MAXW)");
   }
   # give defaults for min width and max width
   unless (defined($options->{MEME_MINW})) {
     if (defined($options->{MEME_MAXW})) {
-      $options->{MEME_MINW} = min(6, $meme_maxw);
+      $options->{MEME_MINW} = min(6, $options->{MEME_MAXW});
     } else {
       $options->{MEME_MINW} = 6;
     }
@@ -160,15 +209,37 @@ sub process_arguments {
   if ($options->{MEME_NMOTIFS} < 1) {
     push(@errors, "Value $options->{MEME_NMOTIFS} invalid for option meme-nmotifs (must be >= 1)");
   }
-
+  # check meme min sites
+  if (defined($options->{MEME_MINSITES}) && 
+    ($options->{MEME_MINSITES} < $MINSITES || 
+      $options->{MEME_MINSITES} > $MAXSITES)) {
+    push(@errors, "Value $options->{MEME_MINSITES} invalid for option meme-minsites (must be >= $MINSITES and <= $MAXSITES)");
+    $options->{MEME_MINSITES} = undef;
+  }
+  # check meme max sites
+  my $MS = (defined($options->{MEME_MINSITES}) ? $options->{MEME_MINSITES} : $MINSITES);
+  if (defined($options->{MEME_MAXSITES}) && 
+    ($options->{MEME_MAXSITES} < $MS || 
+      $options->{MEME_MAXSITES} > $MAXSITES)) {
+    push(@errors, "Value $options->{MEME_MAXSITES} invalid for option meme-maxsites (must be >= $MS and <= $MAXSITES)");
+  }
+  # check meme time
+  if (defined($options->{MEME_TIME}) && $options->{MEME_TIME} < 1) {
+    push(@errors, "Value $options->{MEME_TIME} invalid for option meme-time (must be >= 1)");
+  }
+  # check meme p
+  if (defined($options->{MEME_P}) && $options->{MEME_P} !~ m/^\s*[1-9]\d*(?:\s.*)?$/) {
+    push(@errors, "Value \"$options->{MEME_P}\" invalid for option meme-p (must begin with a positive integer)");
+  }
   # check that we're not clobbering something we're not meant to
-  if (not $options->{CLOBBER} && -e $options->{OUT_DIR}) {
+  if (!$options->{CLOBBER} && -e $options->{OUT_DIR}) {
     push(@errors, "Can't output to \"$options->{OUT_DIR}\" as the directory already exists.\n");
   }
   # print errors
   foreach my $error (@errors) {
     print STDERR $error, "\n";
   }
+  pod2usage(2) if @errors;
   # return options
   return $options;
 }
