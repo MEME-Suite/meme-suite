@@ -62,9 +62,14 @@ my $bin_dir = undef;
 my $temp_dir = undef;
 my $site_url = undef;
 
+my @commands = ();
+
 # Run MEME-ChIP
 &main();
 
+#
+# Setup some globals
+#
 sub initialise {
   # setup logging
   eval {
@@ -88,7 +93,10 @@ sub initialise {
 
 }
 
-sub process_arguments {
+#
+# Parse the arguments
+#
+sub arguments {
   $logger->debug("Processing Arguments") if $logger;
   # Set Option Defaults
   my $options = {ECHO => 1, TAR => 0, RUN_MAST => 0, RUN_AMA => 0, APP_VERBOSITY => 1, 
@@ -244,32 +252,71 @@ sub process_arguments {
   return $options;
 }
 
+# 
+# Generate sequence inputs by trimming/shuffling etc.
+#
+sub sequences {
+  my ($args) = @_;
+  my $seqs = $args->{SEQUENCES};
+  my $seqs_centered = catfile($out_dir, "seqs-centered");
+  my $seqs_shuffled = catfile($out_dir, "seqs-shuffled");
+  my $seqs_centered_w_bg = catfile($outdir, "seqs-centered_w_bg");
+  my $seqs_sampled = catfile($out_dir, "seqs-sampled");
+  my $seqs_discarded = catfile($out_dir, "seqs-discarded");
+  my $count;
+
+  # count the number of sequences
+  my $metrics;
+  &run_minor_job(PROG => 'getsize', BIN => $bin_dir, IN_FILE => $seqs, 
+    OUT_VAR => \$metrics, OUT_NAME => '$metrics');
+  die("getsize failed me...") unless ($metrics =~ m/^(\d+)\s/);
+  $count = $1;
+
+  # cut out the center of the sequences
+  if ($args->{CCUT}) {
+    &run_minor_job(PROG => 'fasta-center', BIN => $bin_dir, ARGS => ['-len', $args->{CCUT}], 
+      IN_FILE => $seqs, OUT_FILE => $seqs_centered);
+  } else {
+    $seqs_centered = $seqs;
+  }
+
+  # shuffle the center of the sequences
+  &run_minor_job(PROG => 'fasta-dinucleotide-shuffle', BIN => $bin_dir, 
+    ARGS => ['-f', $seqs_centered, '-t', '-dinuc'], OUT_FILE => $seqs_shuffled);
+
+  # concat the shuffled with the normal for AME
+  &run_minor_job(PROG => 'cat', ARGS => [$seqs_centered, $seqs_shuffled], 
+    OUT_FILE => $seqs_centered_w_bg);
+
+  # MEME will take too long if we give it too many sequences
+  if ($count > $args->{NMEME}) {
+    # pick a random subsample of the sequences
+    &run_minor_job(PROG => 'fasta-subsample', BIN => $bin_dir, 
+      ARGS => [$seqs_centered, $args->{NMEME}, "-rest", $seqs_discarded],
+      OUT_FILE => $seqs_sampled);
+  } else {
+    $seqs_sampled = $seqs_centered;
+  }
+  # return the sequences
+  return {ORIGINAL => $seqs, CENTERED => $seqs_centered, 
+    SHUFFLED => $seqs_shuffled, CENTERED_W_BG => $seqs_centered_w_bg, 
+    SUBSAMPLED => $seqs_sampled, DISCARDED => $seqs_discarded, COUNT => $count};
+}
+
+sub run_minor_job {
+  my %opts = @_;
+  my $time;
+  my $cmd;
+  my $status;
+  $status = &ExecUtils::invoke(%opts, TMPDIR => $temp_dir, 
+    TIME => \$time, CMD => \$cmd);
+  push(@commands, {CMD => $cmd, TIME => $time});
+}
+
 sub main {
   &initialise();
-  my $opts = &process_arguments();
-
-  print "Echo: ", &u2str($opts->{ECHO}), "\n";
-  print "Tar: ", &u2str($opts->{TAR}), "\n";
-  print "Run MAST: ", &u2str($opts->{RUN_MAST}), "\n";
-  print "Run AMA: ", &u2str($opts->{RUN_AMA}), "\n";
-  print "Clobber: ", &u2str($opts->{CLOBBER}), "\n";
-  print "Out Dir: ", &u2str($opts->{OUT_DIR}), "\n";
-  print "Index: ", &u2str($opts->{INDEX_NAME}), "\n";
-  print "Description: ", &u2str($opts->{DESCRIPTION}), "\n";
-  print "# Seqs for Meme: ", &u2str($opts->{NMEME}), "\n";
-  print "Central Cut: ", &u2str($opts->{CCUT}), "\n";
-  print "Background File: ", &u2str($opts->{BFILE}), "\n";
-  print "MEME mode: ", &u2str($opts->{MEME_MOD}), "\n";
-  print "MEME min width: ", &u2str($opts->{MEME_MINW}), "\n";
-  print "MEME max width: ", &u2str($opts->{MEME_MAXW}), "\n";
-  print "MEME # motifs: ", &u2str($opts->{MEME_NMOTIFS}), "\n";
-  print "MEME min sites: ", &u2str($opts->{MEME_MINSITES}), "\n";
-  print "MEME max sites: ", &u2str($opts->{MEME_MAXSITES}), "\n";
-  print "MEME run time limit: ", &u2str($opts->{MEME_TIME}), "\n";
-  print "MEME p: ", &u2str($opts->{MEME_P}), "\n";
-  print "MEME no reverse complement: ", &u2str($opts->{MEME_NOREVCOMP}), "\n";
-  print "MEME palindromes: ", &u2str($opts->{MEME_PALINDROMES}), "\n";
-
+  my $args = &arguments();
+  my $seqs = &sequences($args);
 
   # What should meme-chip do to make an awesome combined output?
   # 1) Run MEME, DREME and AME and read in their motifs.
@@ -278,8 +325,3 @@ sub main {
   # 4) Display sorted by cluster, then program, then E-value
 }
 
-sub u2str {
-  my ($val) = @_;
-  return "undef" unless defined $val;
-  return $val;
-}
