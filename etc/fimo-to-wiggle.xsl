@@ -3,6 +3,7 @@
  xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
  xmlns:cis="http://zlab.bu.edu/schema/cisml"
  xmlns:mem="http://meme.nbcr.net/schema/meme"
+ xmlns:exsl="http://exslt.org/common"
  xmlns:func="http://exslt.org/functions"
  xmlns:math="http://exslt.org/math"
  extension-element-prefixes="func"
@@ -48,9 +49,34 @@
         </xsl:otherwise>
       </xsl:choose>
       <xsl:text>&#10;</xsl:text>
-      <xsl:apply-templates select="cis:matched-element">
-        <xsl:sort order="ascending" data-type="number" select="mem:min(@start, @stop)"/>
-      </xsl:apply-templates>
+      <!-- 
+           Collect a tree fragment of matched elements sorted by starting position
+           They're already sorted by p-value and that will be maintained by this sort,
+           so the final list will be sorted in ascending order by starting position,
+           and then by p-value.
+      -->
+      <xsl:variable name="motif_hits">
+        <xsl:for-each select="cis:matched-element">
+          <xsl:sort order="ascending" data-type="number" select="mem:min(@start, @stop)"/>
+          <xsl:variable name="start" select="mem:min(@start, @stop)"/>
+          <matched-element start="{$start}" pvalue="{@pvalue}"/>
+        </xsl:for-each>
+      </xsl:variable>
+      <!-- Turn the tree fragment into a node-set and print the sorted list of matched elements -->
+      <xsl:for-each select="exsl:node-set($motif_hits)/matched-element">
+        <xsl:variable name="previous_start" select="preceding::matched-element[position()=1]/@start" />
+        <!-- 
+             Because we may include matches on both strands we may have
+             duplicates. Filter those out. Note that first position doesn't 
+             have a previous sibling.
+        -->
+        <xsl:if test="position()=1 or (@start &gt; $previous_start)">
+          <xsl:value-of select="@start"/>
+          <xsl:text>&#9;</xsl:text>
+          <xsl:value-of select="-(math:log(@pvalue) div math:log(2.0))"/>
+          <xsl:text>&#10;</xsl:text>
+        </xsl:if>
+      </xsl:for-each>
     </xsl:if>
   </xsl:template>
 
@@ -80,4 +106,22 @@
 
   </func:function>
 
+  <func:function name="mem:max">
+    <xsl:param name="e1"/>
+    <xsl:param name="e2"/>
+
+    <xsl:variable name="x">
+      <xsl:choose>
+        <xsl:when test="number($e1) &gt; number($e2)">
+          <xsl:value-of select="$e1"/>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:value-of select="$e2"/>
+        </xsl:otherwise>
+      </xsl:choose>
+    </xsl:variable>
+
+    <func:result select="$x" />
+
+  </func:function>
 </xsl:stylesheet>
