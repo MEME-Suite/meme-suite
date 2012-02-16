@@ -46,6 +46,7 @@ use warnings;
 use Cwd qw(abs_path);
 use Fcntl qw(O_CREAT O_RDONLY O_WRONLY O_TRUNC SEEK_SET);
 use File::Basename qw(fileparse);
+use File::Path qw(mkpath);
 use File::Temp qw(tempfile);
 use File::Spec::Functions qw(abs2rel catfile catdir splitdir tmpdir);
 use Getopt::Long;
@@ -54,7 +55,7 @@ use Pod::Usage;
 
 use lib qw(@PERLLIBDIR@);
 use Globals;
-use ExecUtils qw(invoke);
+use ExecUtils qw(invoke stringify_args2);
 
 # Globals
 my $logger = undef;
@@ -240,8 +241,12 @@ sub arguments {
     push(@errors, "Value \"$options->{MEME_P}\" invalid for option meme-p (must begin with a positive integer)");
   }
   # check that we're not clobbering something we're not meant to
-  if (!$options->{CLOBBER} && -e $options->{OUT_DIR}) {
-    push(@errors, "Can't output to \"$options->{OUT_DIR}\" as the directory already exists.\n");
+  if (-e $options->{OUT_DIR}) {
+    unless (-d $options->{OUT_DIR}) {
+      push(@errors, "Can't output to \"$options->{OUT_DIR}\" as it is not a directory.\n");
+    } elsif (!$options->{CLOBBER}) {
+      push(@errors, "Can't output to \"$options->{OUT_DIR}\" as the directory already exists.\n");
+    }
   }
   # print errors
   foreach my $error (@errors) {
@@ -252,48 +257,128 @@ sub arguments {
   return $options;
 }
 
+#
+# Run a job and do something with the command line and stuff...
+#
+sub run_job {
+  my ($opts, $registry, $name, $required, $job) = @_;
+  # check that all requirements are avaliable
+  foreach my $require (@{$required}) {
+    my $reg = $registry->{$require};
+    unless (defined($reg) && $reg->{STATUS} == 0) {
+      return; # missing requirement
+    }
+  }
+  # store any unstored messages
+  my %msg = ();
+  my $msg_file = catfile($opts->{OUT_DIR}, $name . "_msgs.txt");
+  if (!(defined($job->{ALL_FILE}) || defined($job->{ALL_VAR}))) {
+    if (!(defined($job->{ERR_FILE}) || defined($job->{ERR_VAR})) && 
+      !(defined($job->{OUT_FILE}) || defined($job->{OUT_VAR}))) {
+      $msg{ALL_FILE} = $msg_file;
+    } elsif (!(defined($job->{ERR_FILE}) || defined($job->{ERR_VAR}))) {
+      $msg{ERR_FILE} = $msg_file;
+    } elsif (!(defined($job->{OUT_FILE}) || defined($job->{OUT_VAR}))) {
+      $msg{OUT_FILE} = $msg_file;
+    }
+  }
+  # convert the command to a string
+  my $cmd;
+  $cmd = &ExecUtils::stringify_args2(%{$job});
+  # echo the command
+  print $cmd, "\n" if ($opts->{ECHO});
+  # run the command
+  my $time;
+  my $status = &ExecUtils::invoke(%{$job}, %msg, TMPDIR => $temp_dir, TIME => \$time); 
+  # echo messages
+  if (-s $msg_file && $opts->{ECHO}) {
+    my $fh;
+    sysopen($fh, $msg_file, O_RDONLY);
+    while (<$fh>) { print $_ };
+    close($fh);
+  }
+  # remove messages file if it's empty
+  unlink($msg_file) unless (-s $msg_file);
+  # find which directory it used
+  my $out_dir;
+  for (my $i = 0; $i < scalar(@{$job->{ARGS}})-1; $i++) {
+    my $arg = $job->{ARGS}->[$i];
+    if ($arg eq '-oc' || $arg eq '--oc') {
+      $out_dir = $job->{ARGS}->[$i+1] if (-d $job->{ARGS}->[$i+1]);
+      last;
+    }
+  }
+  # store the result
+  $registry->{$name} = {CMD => $cmd, DIR => $out_dir, MESSAGES => $msg_file, STATUS => $status, TIME => $time};
+  push(@commands, $cmd); 
+}
+
+#
+# Check if the file is the same
+#
+sub same_file {
+  my ($fn1, $fn2) = @_;
+  my ($dev1,$ino1) = stat($fn1);
+  my ($dev2,$ino2) = stat($fn2);
+  return ($dev1 == $dev2 && $ino1 == $ino2);
+}
+
 # 
 # Generate sequence inputs by trimming/shuffling etc.
 #
 sub sequences {
-  my ($args) = @_;
-  my $seqs = $args->{SEQUENCES};
-  my $seqs_centered = catfile($out_dir, "seqs-centered");
-  my $seqs_shuffled = catfile($out_dir, "seqs-shuffled");
-  my $seqs_centered_w_bg = catfile($outdir, "seqs-centered_w_bg");
-  my $seqs_sampled = catfile($out_dir, "seqs-sampled");
-  my $seqs_discarded = catfile($out_dir, "seqs-discarded");
+  my ($opts, $registry) = @_;
+  my $seqs = catfile($opts->{OUT_DIR}, (fileparse($opts->{SEQUENCES}))[0]);
+  my $seqs_centered = catfile($opts->{OUT_DIR}, "seqs-centered");
+  my $seqs_shuffled = catfile($opts->{OUT_DIR}, "seqs-shuffled");
+  my $seqs_centered_w_bg = catfile($opts->{OUT_DIR}, "seqs-centered_w_bg");
+  my $seqs_sampled = catfile($opts->{OUT_DIR}, "seqs-sampled");
+  my $seqs_discarded = catfile($opts->{OUT_DIR}, "seqs-discarded");
   my $count;
+  
+  # link the sequences to sequences in the output directory if they 
+  # aren't already there
+  if (-e $seqs) {
+    if (!&same_file($opts->{SEQUENCES}, $seqs)) {
+      unlink($seqs) or die("Can't write the sequence file");
+      link $opts->{SEQUENCES}, $seqs;
+    } 
+  } else {
+    link $opts->{SEQUENCES}, $seqs;
+  }
 
   # count the number of sequences
   my $metrics;
-  &run_minor_job(PROG => 'getsize', BIN => $bin_dir, IN_FILE => $seqs, 
-    OUT_VAR => \$metrics, OUT_NAME => '$metrics');
+  &run_job($opts, $registry, 'count_seqs', [], {PROG => 'getsize', BIN => $bin_dir, 
+      ARGS => [$seqs],OUT_VAR => \$metrics, OUT_NAME => '$metrics'});
   die("getsize failed me...") unless ($metrics =~ m/^(\d+)\s/);
   $count = $1;
 
   # cut out the center of the sequences
-  if ($args->{CCUT}) {
-    &run_minor_job(PROG => 'fasta-center', BIN => $bin_dir, ARGS => ['-len', $args->{CCUT}], 
-      IN_FILE => $seqs, OUT_FILE => $seqs_centered);
+  if ($opts->{CCUT}) {
+    &run_job($opts, $registry, 'center_seqs', [], {PROG => 'fasta-center', BIN => $bin_dir, 
+        ARGS => ['-len', $opts->{CCUT}], IN_FILE => $seqs, OUT_FILE => $seqs_centered});
   } else {
     $seqs_centered = $seqs;
   }
 
   # shuffle the center of the sequences
-  &run_minor_job(PROG => 'fasta-dinucleotide-shuffle', BIN => $bin_dir, 
-    ARGS => ['-f', $seqs_centered, '-t', '-dinuc'], OUT_FILE => $seqs_shuffled);
+  &run_job($opts, $registry, 'shuffle_seqs', ['center_seqs'], {
+      PROG => 'fasta-dinucleotide-shuffle', BIN => $bin_dir, 
+      ARGS => ['-f', $seqs_centered, '-t', '-dinuc'], OUT_FILE => $seqs_shuffled});
 
   # concat the shuffled with the normal for AME
-  &run_minor_job(PROG => 'cat', ARGS => [$seqs_centered, $seqs_shuffled], 
-    OUT_FILE => $seqs_centered_w_bg);
+  &run_job($opts, $registry, 'join_seqs', ['center_seqs', 'shuffle_seqs'], {
+      PROG => 'cat', ARGS => [$seqs_centered, $seqs_shuffled], 
+      OUT_FILE => $seqs_centered_w_bg});
 
   # MEME will take too long if we give it too many sequences
-  if ($count > $args->{NMEME}) {
+  if ($count > $opts->{NMEME}) {
     # pick a random subsample of the sequences
-    &run_minor_job(PROG => 'fasta-subsample', BIN => $bin_dir, 
-      ARGS => [$seqs_centered, $args->{NMEME}, "-rest", $seqs_discarded],
-      OUT_FILE => $seqs_sampled);
+    &run_job($opts, $registry, 'sample_seqs', ['center_seqs'], {
+        PROG => 'fasta-subsample', BIN => $bin_dir, 
+        ARGS => [$seqs_centered, $opts->{NMEME}, "-rest", $seqs_discarded], 
+        OUT_FILE => $seqs_sampled});
   } else {
     $seqs_sampled = $seqs_centered;
   }
@@ -303,20 +388,70 @@ sub sequences {
     SUBSAMPLED => $seqs_sampled, DISCARDED => $seqs_discarded, COUNT => $count};
 }
 
-sub run_minor_job {
-  my %opts = @_;
-  my $time;
-  my $cmd;
-  my $status;
-  $status = &ExecUtils::invoke(%opts, TMPDIR => $temp_dir, 
-    TIME => \$time, CMD => \$cmd);
-  push(@commands, {CMD => $cmd, TIME => $time});
+sub parse_meme_xml {
+  my ($xml_file) = @_;
+  
+
 }
+
+
+#
+# run MEME and load the motifs it finds into memory
+#
+sub meme {
+  my ($opts, $registry, $seqs) = @_;
+  my @motifs;
+
+  my $meme_dir = catdir($opts->{OUT_DIR}, "meme_out");
+  my @args = (
+    $seqs->{SUBSAMPLED}, '-oc', $meme_dir, '-dna', 
+    '-mod', $opts->{MEME_MOD}, '-nmotifs', $opts->{MEME_NMOTIFS}, 
+    '-minw', $opts->{MEME_MINW}, '-maxw', $opts->{MEME_MAXW}
+  );
+  push(@args, '-bfile', $opts->{BFILE}) if (defined($opts->{BFILE}));
+  push(@args, '-minsites', $opts->{MEME_MINSITES}) if (defined($opts->{MEME_MINSITES}));
+  push(@args, '-maxsites', $opts->{MEME_MAXSITES}) if (defined($opts->{MEME_MAXSITES}));
+  push(@args, '-time', $opts->{MEME_TIME}) if (defined($opts->{MEME_TIME}));
+  push(@args, '-p', $opts->{MEME_P}) if (defined($opts->{MEME_P}));
+  push(@args, '-revcomp') unless $opts->{MEME_NOREVCOMP};
+  push(@args,'-nostatus') unless $opts->{APP_VERBOSITY} >= 2;
+  &run_job($opts, $registry, 'meme', ['sample_seqs'], {PROG => 'meme', BIN => $bin_dir, ARGS => \@args});
+
+  if (defined($registry->{meme}) && $registry->{meme}->{STATUS} == 0) {
+    @motifs = &parse_meme_xml(catfile($meme_dir, 'meme.xml'));
+  }
+
+  return @motifs;
+}
+
+#
+# run DREME and load the motifs it finds into memory
+#
+sub dreme {
+  my ($opts, $registry, $seqs) = @_;
+  my @motifs;
+
+  my $dreme_dir = catdir($opts->{OUT_DIR}, "dreme_out");
+  my @args = (
+    '-v', $opts->{APP_VERBOSITY}, '-oc', $dreme_dir, 
+    '-p', $seqs->{CENTERED}, '-n', $seqs->{SHUFFLED}, '-png');
+  push(@args, '-norc') if $opts->{MEME_NOREVCOMP};
+  &run_job($opts, $registry, 'dreme', ['center_seqs', 'shuffle_seqs'], {
+      PROG => 'dreme', BIN => $bin_dir, ARGS => \@args});
+
+  return @motifs;
+}
+
 
 sub main {
   &initialise();
-  my $args = &arguments();
-  my $seqs = &sequences($args);
+  my $opts = &arguments();
+  mkpath($opts->{OUT_DIR}) unless (-e $opts->{OUT_DIR});
+  my $registry = {};
+  my $seqs = &sequences($opts, $registry);
+  my @motifs = ();
+  push(@motifs, &meme($opts, $registry, $seqs));
+  push(@motifs, &dreme($opts, $registry, $seqs));
 
   # What should meme-chip do to make an awesome combined output?
   # 1) Run MEME, DREME and AME and read in their motifs.
