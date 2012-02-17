@@ -369,7 +369,7 @@ sub matrix_to_intern {
   # initialize the counts with the pseudocounts
   foreach my $residue (@residues) {
     my $pseudocount = $bg->{$residue} * $pseudo_total;
-    for (my $i = 0; $i < $width; $i++) {
+    for (my $i = 0; $i < $height; $i++) {
       $motif_pspm->{$residue}->[$i] = $pseudocount;
     }
   }
