@@ -3,8 +3,6 @@ package MemeSAX;
 use strict;
 use warnings;
 
-use Switch;
-
 require Exporter;
 our @ISA = qw(Exporter);
 our @EXPORT_OK = qw();
@@ -158,6 +156,7 @@ sub _init {
   $parser->setHandlers(End => sub {$self->_handle_end(@_);});
   $parser->setHandlers(Char => sub {$self->_handle_char(@_);});
   $self->{parser} = $parser;
+  $self->{userdata} = $userdata;
   $self->{handlers} = {};
   $self->{expected} = [];
   $self->{errors} = [];
@@ -757,7 +756,7 @@ sub _start_ele_contributing_site {
   my ($state, %attrs) = @_;
   my $sequence_id = $state->_valid(\%attrs, 'contributing_site', 'sequence_id');
   my $position = $state->_valid(\%attrs, 'contributing_site', 'position', qr/^\s*(\d+)\s*$/);
-  my $strand = $state->_valid(\%attrs, 'contributing_site', 'strand', qr/^\s*(plus|minus)\s*$/);
+  my $strand = $state->_valid(\%attrs, 'contributing_site', 'strand', qr/^\s*(plus|minus|none)\s*$/);
   my $pvalue = $state->_valid(\%attrs, 'contributing_site', 'pvalue', $num_re);
   $state->_call('start_contributing_site', $sequence_id, $position, $strand, $pvalue);
 }
@@ -823,7 +822,7 @@ sub _end_ele_scanned_sites {
 sub _start_ele_scanned_site {
   my ($state, %attrs) = @_;
   my $motif_id = $state->_valid(\%attrs, 'scanned_site', 'motif_id');
-  my $strand = $state->_valid(\%attrs, 'scanned_site', 'strand', qr/^(plus|minus)$/);
+  my $strand = $state->_valid(\%attrs, 'scanned_site', 'strand', qr/^(plus|minus|none)$/);
   my $position = $state->_valid(\%attrs, 'scanned_site', 'position', qr/^(\d+)$/);
   my $pvalue = $state->_valid(\%attrs, 'scanned_site', 'pvalue', $num_re);
   $state->_call('handle_scanned_site', $motif_id, $strand, $position, $pvalue);
