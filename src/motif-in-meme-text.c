@@ -25,6 +25,7 @@ enum mtext_state {
   MTEXT_IN_PSSM,
   MTEXT_PRE_C_SITES,
   MTEXT_IN_C_SITES,
+  MTEXT_IN_C_SITES_BLOCKS,
   MTEXT_DONE
 };
 typedef enum mtext_state MTEXT_STATE_EN;
@@ -50,7 +51,10 @@ struct fscope {
   int motif_count;
   struct minfo* motif_lookup;
   double scanned_sites_threshold;
-  ARRAYLST_T *scanned_sites;
+  SCANNED_SITE_T *ssite_buffer;
+  int ssite_allocated;
+  int ssite_used;
+  ARRAYLST_T *scanned_seqs;
 };
 
 struct mscope {
@@ -91,6 +95,7 @@ struct patterns {
   regex_t s_sites_seq;
   regex_t s_sites_block;
   regex_t s_sites_offset;
+  regex_t s_sites_end;
 };
 
 typedef struct mtext MTEXT_T;
@@ -159,6 +164,7 @@ static const char * C_SITES_SEQ_RE = "^[[:space:]]*([^[:space:]]+)[[:space:]]+"
 static const char * C_SITES_BLOCK_RE = "^([[<])([-+]?)([0-9]+)([abc]?)\\("
     POS_NUM_RE "\\)([]>])";
 static const char * C_SITES_OFFSET_RE = "^([0-9]+)";
+static const char * C_SITES_END_RE = "^\\\\$";
 
 
 /*
@@ -192,6 +198,7 @@ static void compile_patterns(struct patterns *re) {
   regcomp_or_die("c sites seq", &(re->s_sites_seq), C_SITES_SEQ_RE, REG_EXTENDED);
   regcomp_or_die("c sites block", &(re->s_sites_block), C_SITES_BLOCK_RE, REG_EXTENDED);
   regcomp_or_die("c sites offset", &(re->s_sites_offset), C_SITES_OFFSET_RE, REG_EXTENDED);
+  regcomp_or_die("c sites offset", &(re->s_sites_end), C_SITES_END_RE, REG_EXTENDED);
 }
 
 /*
@@ -225,6 +232,7 @@ static void free_patterns(struct patterns *re) {
   regfree(&(re->s_sites_seq));
   regfree(&(re->s_sites_block));
   regfree(&(re->s_sites_offset));
+  regfree(&(re->s_sites_end));
 }
 
 /*
@@ -248,6 +256,7 @@ static void free_fscope(struct fscope *fscope) {
   }
   if (fscope->letter_freqs) free_array(fscope->letter_freqs);
   if (fscope->motif_lookup) free(fscope->motif_lookup);
+  if (fscope->ssite_buffer) free(fscope->ssite_buffer);
 }
 
 /*
@@ -987,81 +996,79 @@ static BOOLEAN_T state_pre_s_sites(MTEXT_T *parser, const char *line) {
   }
 }
 
-static BOOLEAN_T count_sites(MTEXT_T *parser, const char *blocks, int *seq_site_count, int* seq_length) {
-  regmatch_t matches[8];
+static BOOLEAN_T state_in_s_sites_blocks(MTEXT_T *parser, const char *line) {
+  SCANNED_SEQ_T *sseq;
+  int i;
+  BOOLEAN_T continued;
   const char *substr;
-  int motif_i;
-  // count the number of sites and calculate the sequence length
-  substr = blocks;
-  *seq_site_count = 0;
-  *seq_length = 0;
+  regmatch_t matches[8];
+  
+  substr = line;
+  // skip leading whitespace
+  while (isspace(*substr)) substr++;
+  // get the scanned sequence object to store this information
+  if (parser->options & SCANNED_SITES) {
+    sseq = arraylst_get(arraylst_size(parser->fscope.scanned_seqs) - 1, 
+        parser->fscope.scanned_seqs);
+  } else {
+    sseq = NULL;
+  }
+  // tally up the components and check the structure
   while (*substr != '\0') {
     if (regexec_or_die("c sites block", &(parser->re.s_sites_block), substr, 8, matches, 0)) {
-      if ((regex_chr(matches+1, substr) == '[' && 
-            regex_chr(matches+7, substr) == '>') ||
-          (regex_chr(matches+1, substr) == '<' && 
-           regex_chr(matches+7, substr) == ']')) {
+      int motif_i;
+      // found a motif, check the brackets surrounding it match
+      // left bracket + 2 = right bracket in ascii
+      if ((regex_chr(matches+1, substr) + 2) != regex_chr(matches+7, substr)) {
         error(parser, "Brackets don't match!\n");
-        return FALSE;
+        return TRUE;
       }
+      // get the index of the motif
       motif_i = regex_int(matches+3, substr, 0) - 1; // turn into index
       if (motif_i < 0 || motif_i >= parser->fscope.motif_count) {
         error(parser, "Bad motif number %d in scanned sites.\n", motif_i +1);
-        return FALSE;
+        return TRUE;
       }
       if (parser->options & SCANNED_SITES) {
-        // motif_lookup is not avaliable unless SCANNED_SITES is set
-        *seq_length += parser->fscope.motif_lookup[motif_i].length;
-        (*seq_site_count)++;
+        BOOLEAN_T isstrong;
+        char strand;
+        double pvalue;
+        int motif_len;
+        motif_len = parser->fscope.motif_lookup[motif_i].length;
+        strand = regex_chr(matches+2, substr);
+        pvalue = regex_dbl(matches+5, substr); 
+        sseq_add_site(sseq, motif_i + 1, motif_len, strand, pvalue);
       }
+      // move over the motif
       substr += matches[0].rm_eo;
     } else if (regexec_or_die("c sites offset", &(parser->re.s_sites_offset), substr, 2, matches, 0)) {
+      // found a part of the sequence with no motifs
       if (parser->options & SCANNED_SITES) {
-        *seq_length += regex_int(matches+1, substr, 0);
+        sseq_add_spacer(sseq, regex_int(matches+1, substr, 0));
       }
       substr += matches[0].rm_eo;
-    } else if (!regexec_or_die("whitespace", &(parser->re.whitespace), substr, 0, matches, 0)) {
-      error(parser, "Expected whitespace at end of combined sites line but got: %s\n", substr);
-      return FALSE;
+    } else if (regexec_or_die("c sites end", &(parser->re.s_sites_end), substr, 0, matches, 0)) {
+      // found a line continuation indicator
+      continued = TRUE;
+      substr++;
+      break;
+    } else {
+      error(parser, "Unexpected text in combined sites: %s\n", substr);
+      return TRUE;
     }
-    if (*substr == '_') substr++;
+    if (*substr == '_') {
+      substr++;
+    } else if (*substr != '\0') {
+      error(parser, "Expected underscore!\n");
+      return TRUE;
+    }
+  }
+  if (continued) {
+    parser->state = MTEXT_IN_C_SITES_BLOCKS;
+  } else {
+    parser->state = MTEXT_IN_C_SITES;
   }
   return TRUE;
-}
-
-/*
- * Note this function is only called when SCANNED_SITES option is set
- */
-static void parse_sites(MTEXT_T *parser, const char *blocks, int seq_site_count, int seq_length, SCANNED_SEQ_T *sseq) {
-  regmatch_t matches[8];
-  const char *substr;
-  int offset, site_i, motif_num;
-  BOOLEAN_T site_strong;
-  char site_strand, site_frame;
-  double site_pvalue;
-  // read the scanned sites this time
-  substr = blocks;
-  offset = 0;
-  site_i = 0;
-  while (*substr != '\0') {
-    if (regexec_or_die("c sites block", &(parser->re.s_sites_block), substr, 8, matches, 0)) {
-      motif_num = regex_int(matches+3, substr, 0); // turn into index
-
-      site_strong = (regex_chr(matches+1, substr) == '[');
-      site_strand = regex_chr(matches+2, substr);
-      site_frame = regex_chr(matches+4, substr);
-      site_pvalue = regex_dbl(matches+5, substr); 
-
-      sseq_set(sseq, site_i++, motif_num, site_strand, offset, site_pvalue);
-
-      offset += parser->fscope.motif_lookup[motif_num - 1].length;
-      substr += matches[0].rm_eo;
-    } else if (regexec_or_die("c sites offset", &(parser->re.s_sites_offset), substr, 2, matches, 0)) {
-      offset += regex_int(matches+1, substr, 0);
-      substr += matches[0].rm_eo;
-    }      
-    if (*substr == '_') substr++;
-  }
 }
 
 static BOOLEAN_T state_in_s_sites(MTEXT_T *parser, const char *line) {
@@ -1073,25 +1080,19 @@ static BOOLEAN_T state_in_s_sites(MTEXT_T *parser, const char *line) {
   SCANNED_SEQ_T *sseq;
 
   if (parser->options & SCANNED_SITES) {
-    if (!parser->fscope.scanned_sites) 
-      parser->fscope.scanned_sites = arraylst_create();
+    if (!parser->fscope.scanned_seqs) 
+      parser->fscope.scanned_seqs = arraylst_create();
   }
 
   if (regexec_or_die("c sites seq", &(parser->re.s_sites_seq), line, 5, matches, 0)) {
     blocks = line+(matches[4].rm_so);
-
-    if (!count_sites(parser, blocks, &seq_site_count, &seq_length)) return TRUE;
-
-    if (parser->options & SCANNED_SITES) {
-      seq_id = regex_str(matches+1, line);  
-      seq_pvalue = regex_dbl(matches+2, line);
-      sseq = sseq_create(seq_id, seq_length, seq_pvalue, seq_site_count);
-      free(seq_id);
-
-      parse_sites(parser, blocks, seq_site_count, seq_length, sseq);
-
-      arraylst_add(sseq, parser->fscope.scanned_sites);
-    }
+    seq_id = regex_str(matches+1, line);  
+    seq_pvalue = regex_dbl(matches+2, line);
+    sseq = sseq_create2(seq_id, seq_pvalue);
+    free(seq_id);
+    if (parser->options & SCANNED_SITES) 
+      arraylst_add(sseq, parser->fscope.scanned_seqs);
+    return state_in_s_sites_blocks(parser, blocks);
   } else if (regexec_or_die("dashes", &(parser->re.s_sites_dashes), line, 0, matches, 0)) {
     if (parser->options & SCANNED_SITES) parser->fscope.options_found |= SCANNED_SITES;
     parser->state = MTEXT_DONE;
@@ -1142,6 +1143,9 @@ static void dispatch_line(MTEXT_T *parser, const char *line, size_t size, BOOLEA
         break;
       case MTEXT_IN_C_SITES:
         consumed = state_in_s_sites(parser, line);
+        break;
+      case MTEXT_IN_C_SITES_BLOCKS:
+        consumed = state_in_s_sites_blocks(parser, line);
         break;
       case MTEXT_DONE:
         consumed = TRUE;
@@ -1302,7 +1306,7 @@ void* mtext_file_optional(void *data, int option) {
   }
   switch (option) {
     case SCANNED_SITES:
-      return parser->fscope.scanned_sites;
+      return parser->fscope.scanned_seqs;
     default:
       die("Option code %d does not match any single option. "
           "This means that it must contain multiple options "

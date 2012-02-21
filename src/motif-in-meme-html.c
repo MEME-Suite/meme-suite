@@ -454,10 +454,10 @@ static void set_motif_sites_from_params(CTX_T *parser, RBTREE_T *kv_pairs,
           "which is not a number.\n", type, name, value);
     } else if (errno == ERANGE) {
       if (sites == 0) {
-        error(parser, "The %s of motif %s has a number of sites value \"%s\" "
+        html_error(parser, "The %s of motif %s has a number of sites value \"%s\" "
             "which is too small to represent.\n", type, name, value);
       } else {
-        error(parser, "The %s of motif %s has a number of sites value \"%s\" "
+        html_error(parser, "The %s of motif %s has a number of sites value \"%s\" "
             "which is too large to represent.\n", type, name, value);
       }
     } else {
