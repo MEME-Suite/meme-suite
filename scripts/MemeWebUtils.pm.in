@@ -13,7 +13,6 @@ our @EXPORT_OK = qw(is_safe_name get_safe_name get_safe_file_name getnum
     is_numeric get_alph valid_address valid_meme_version add_status_msg 
     update_status loggable_date write_invocation_log eps_to_png);
 
-use CGI;
 use Cwd;
 use Fcntl qw(O_APPEND O_CREAT O_WRONLY O_TRUNC SEEK_SET);
 use File::Basename qw(fileparse);
@@ -365,7 +364,7 @@ sub eps_to_png {
     '-dDOINTERPOLATE', '-sDEVICE=pngalpha', '-dBackgroundColor=16#FFFFFF', 
     '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4', '-dEPSCrop', 
     '-sOutputFile='. $png_filename, $eps_filename);
-  my @convert_args = ($eps_filename, $png_filename);
+  my @convert_args = ('eps:'.$eps_filename, 'png:'.$png_filename);
   my $status = -1;
   if (&_gs_ok()) {
     $status = invoke(
@@ -1310,7 +1309,7 @@ sub upload_motif_file {
   #
   # check that motif file was found and not empty
   #
-  unless (defined $motif_data && $motif_data =~ /\W+/) {
+  unless (defined $motif_data && $motif_data =~ /\S+/) {
     $self->whine("Your motif/alignment file ".
       "was empty.  Please check it and retry.");
     $motif_data = "";
@@ -1588,6 +1587,8 @@ sub param_require {
   unless (defined $data) {
     $logger->error("Required field '$name' was not passed to the CGI script.") if $logger;
     die("Required field '$name' was not passed to the CGI script.\n");
+  } else {
+    $logger->debug("Required field '$name' exists.") if $logger;
   }
   return $data;
 }
@@ -1604,7 +1605,10 @@ sub param_choice {
   log_and_die("Expected CGI object") unless ref($q) eq 'CGI';
   my $data = $self->param_require($q, $name);
   foreach (@choices) {
-    return $_ if ($data eq $_);
+    if ($data eq $_) {
+      $logger->debug("Choice field '$name' = '$data'") if $logger;
+      return $_;
+    }
   }
   log_and_die("Choice parameter did not return one of the valid choices");
 }
@@ -1619,8 +1623,17 @@ sub param_bool {
   my ($q, $name) = @_;
   log_and_die("Expected CGI object") unless ref($q) eq 'CGI';
   my $data = $q->param($name);
-  return 0 if (not defined $data);
-  return $data eq '1';
+  if (not defined $data) {
+    $logger->debug("Bool field '$name' = false") if $logger;
+    return 0;
+  }
+  if ($data eq '1') {
+    $logger->debug("Bool field '$name' = true") if $logger;
+    return 1;
+  } else {
+    $logger->debug("Bool field '$name' = false") if $logger;
+    return 0;
+  }
 }
 
 #
@@ -1641,12 +1654,14 @@ sub param_num {
       } elsif (defined($max) && $num > $max) {
         $self->whine("The $desc ($num) must be &le; $max.");
       } else {
+        $logger->debug("Num field '$name' = $num") if $logger;
         return $num;
       }
     } else {
       $self->whine("The $desc must be a number.");
     }
   }
+  $logger->debug("Num field '$name' = $default (default)") if $logger;
   return $default;
 }
 
@@ -1668,12 +1683,14 @@ sub param_int {
       } elsif (defined($max) && $num > $max) {
         $self->whine("The $desc ($num) must be &le; $max.");
       } else {
+        $logger->debug("Int field '$name' = $num") if $logger;
         return $num;
       }
     } else {
       $self->whine("The $desc must be a number.");
     }
   }
+  $logger->debug("Int field '$name' = $default (default)") if $logger;
   return $default;
 }
 
@@ -1681,7 +1698,7 @@ sub param_int {
 # Get a series of parameters which make a background
 #
 sub param_dna_bg {
-  $logger->trace('call MemeWebUtils->param_num') if $logger;
+  $logger->trace('call MemeWebUtils->param_dna_bg') if $logger;
   my $self = shift;
   log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my ($q, $name, $desc) = @_;
@@ -1706,7 +1723,7 @@ sub param_dna_bg {
 # Get a filter parameter
 #
 sub param_filter {
-  $logger->trace('call MemeWebUtils->param_num') if $logger;
+  $logger->trace('call MemeWebUtils->param_filter') if $logger;
   my $self = shift;
   log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my ($q, $param_all, $param_filter, $desc) = @_;
@@ -1736,8 +1753,10 @@ sub param_filter {
 # Extracts motif database parameters from a passed CGI object
 #
 # Accepts the following options
-# DB    the name of the parameter which contains the database index or 'upload'
+# DB    the name of the parameter which contains the database index or 'upload' or 'inline'
 # UP    the name of the parameter which contains the file when 'upload' is specified
+# IN    the name of the parameter which contains inline motifs when 'inline' is specified
+# FNAME the name of the parameter which contains the source file name of inline motifs
 # ALT   the alternate filename to use when the file parameter has an invalid name
 # NAME  the descriptive name of the motif database
 # ALPHA the required motif alphabet DNA or PROTEIN
@@ -1755,6 +1774,8 @@ sub param_motif_db {
 
   my $param_db = (defined($opts{DB}) ? $opts{DB} : 'motif_db');
   my $param_file = (defined($opts{UP}) ? $opts{UP} : 'motif_db_upload');
+  my $param_inline = (defined($opts{IN}) ? $opts{IN} : 'inline_motifs');
+  my $param_inline_name = (defined($opts{FNAME}) ? $opts{FNAME} : 'inline_name');
   my $alt = (defined($opts{ALT}) ? $opts{ALT} : 'motif_db.meme');
   my $name = (defined($opts{NAME}) ? $opts{NAME} : 'motif database');
   my $db_index = (defined($opts{DB_INDEX}) ? $opts{DB_INDEX} : $MOTIF_DB_INDEX);
@@ -1771,9 +1792,16 @@ sub param_motif_db {
       $up_origname = fileparse($q->param($param_file));
       $up_name = get_safe_name($up_origname, $alt, 0);
       # check motifs
-      ($up_alphabet, $up_count, $up_cols) =
+      (undef, $up_alphabet, $up_count, $up_cols) =
       $self->check_meme_motifs($up_data, NAME => $name, ALPHA => $opts{ALPHA});
     }
+  } elsif ($db eq 'inline') {
+    $up_data = $q->param($param_inline);
+    $up_origname = fileparse($q->param($param_inline_name));
+    $up_name = get_safe_name($up_origname, $alt, 0);
+    # check motifs
+    (undef, $up_alphabet, $up_count, $up_cols) =
+    $self->check_meme_motifs($up_data, NAME => $name, ALPHA => $opts{ALPHA});
   } else {
     if ($db =~ m/^(\d+)$/) {
       my $index = int($1);
@@ -2140,7 +2168,7 @@ sub make_motif_field {
   my $self = shift;
   log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
-  my ($program, $name, $inline_data, $alphabet, $doc1, $doc2, $doc3, $doc4, $indent_lvl, $tab) = @_;
+  my ($program, $name, $inline_name, $inline_data, $alphabet, $doc1, $doc2, $doc3, $doc4, $indent_lvl, $tab) = @_;
   $indent_lvl = 0 unless $indent_lvl;
   $tab = "\t" unless $tab;
   my $indent = $tab x $indent_lvl;
@@ -2153,21 +2181,17 @@ sub make_motif_field {
                   "<input class=\"maininput\" name=\"$name\" type=\"file\" /><br />\n".
         $indent . "<a href=\"$doc2\"><b>Sample</b></a> $doc4.<br />\n";
   } else {
-    my $hidden_value = $doc3;
-
-    #$hidden_value =~ s/\s+/_/g;        # replace white space with underline
-    $hidden_value =~ s/\'//g;            # remove single quotes
-    $hidden_value =~ s/<tt>//g;            # remove <tt>
-    $hidden_value =~ s/<\/tt>//g;
-
     $content = 
         $indent."<p>\n".
         $indent.$tab."<H3>\n".
         $indent.$tab.$tab."$PROGRAM will search using your previously provided motif(s):\n".
         $indent.$tab.$tab."$doc3\n".
-        $indent.$tab."</H3>\n".
-        $indent.$tab."<input type=\"hidden\" name=\"alphabet\" value=\"$alphabet\">\n".
-        $indent.$tab."<input type=\"hidden\" name=\"inline_name\" value=\"$hidden_value\">\n".
+        $indent.$tab."</H3>\n";
+    if ($alphabet) { # only print the alphabet if we know it as otherwise it will conflict with user selected alphabet
+      $content .= $indent.$tab."<input type=\"hidden\" name=\"alphabet\" value=\"$alphabet\">\n"
+    }
+    $content .= 
+        $indent.$tab."<input type=\"hidden\" name=\"inline_name\" value=\"$inline_name\">\n".
         $indent.$tab."<input type=\"hidden\" name=\"inline_$name\" value=\"$inline_data\">\n";
 
   } # no inline
@@ -2761,6 +2785,7 @@ sub whine {
   log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my @msg = @_;
+  $logger->debug(join(" ", @msg)) if $logger;
   #TODO make use of the multiple lines to correctly indent
   my $msg_str = join("\n", @msg);
   if ($self->{NERRORS} == 0) {

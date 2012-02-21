@@ -9,6 +9,7 @@ dreme_webservice [options] <positive sequences file>
 
   Options:
     -n <file>         file containing negative sequences
+    -norc             use given strand only
     -e <evalue>       maximum motif evalue
     -m <count>        maximum motif count
     -help             brief help message
@@ -56,6 +57,7 @@ my $positives;
 # option defaults
 my $help = 0; # FALSE
 my $negatives = undef;
+my $norc = 0; # FALSE
 my $evalue_threshold = undef;
 my $count_threshold = undef;
 
@@ -69,6 +71,7 @@ open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
 # parse options
 $opts_ok = GetOptions(
   'n=s' => \$negatives, 
+  'norc' => \$norc,
   'e=f' => \$evalue_threshold, 
   'm=i' => \$count_threshold,
   'help|?' => \$help
@@ -143,6 +146,7 @@ unless ($opts_ok) {
 # construct the arguments to dreme
 my @dreme_args = ('-png', '-v', 1, '-oc', '.', '-t', $Globals::MAXTIME, '-p', $positives);
 push(@dreme_args, '-n', $negatives) if $negatives;
+push(@dreme_args, '-norc') if ($norc);
 push(@dreme_args, '-e', $evalue_threshold) if defined($evalue_threshold);
 push(@dreme_args, '-m', $count_threshold) if defined($count_threshold);
 push(@dreme_args, '-dfile', 'description') if (-e 'description');

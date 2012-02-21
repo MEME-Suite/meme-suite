@@ -10,6 +10,7 @@
 #include "spamo-output.h"
 #include "string-builder.h"
 #include "xml-out.h"
+#include "seq-reader-from-fasta.h"
 
 
 #define SPAMO_EPS_TEMPLATE_FILE "spamo_template.eps"
@@ -52,6 +53,7 @@ const char* spamo_dtd =
 "  cisml CDATA #IMPLIED>\n"
 "<!ELEMENT primary_motif (motif, secondary_motif*)>\n"
 "<!ELEMENT secondary_motif (spacing+, motif, histogram, redundant?)>\n"
+"<!ATTLIST secondary_motif evalue CDATA #REQUIRED>\n"
 "<!ELEMENT spacing EMPTY>\n"
 "<!ATTLIST spacing strand (same|opposite) #REQUIRED\n"
 "  side (left|right) #REQUIRED bin CDATA #REQUIRED num CDATA #REQUIRED\n"
@@ -236,13 +238,15 @@ static void output_histogram(FILE *xml_output, SECONDARY_MOTIF_T *smotif, int ma
 /**************************************************************************
  * Outputs xml for the histogram of the spacings
  **************************************************************************/
-void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif, LINKLST_T *rmotifs, 
+void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif, 
+    int n_secondary_motifs, LINKLST_T *rmotifs, 
     int margin, int bin, char *tab, int indent, char **buffer, int *buffer_len) {
   LINK_T *node;
   SIGSPACE_T sig;
   int i;
   output_indent(xml_output, tab, indent);
-  fprintf(xml_output, "<secondary_motif>\n");
+  fprintf(xml_output, "<secondary_motif evalue=\"%.2g\">\n", smotif->min_pvalue * n_secondary_motifs);
+  output_indent(xml_output, tab, indent + 1);
   for (i = 0; i < smotif->sig_count; ++i) {
     sig = smotif->sigs[i];
     output_indent(xml_output, tab, indent + 1);
@@ -257,7 +261,8 @@ void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif, LINKLST
     output_indent(xml_output, tab, indent + 1);
     fputs("<redundant>\n", xml_output);
     for (node = linklst_first(rmotifs); node != NULL; node = linklst_next(node)) {
-      output_secondary_motif(xml_output, (SECONDARY_MOTIF_T*)linklst_get(node), NULL, margin, bin, tab, indent + 2, buffer, buffer_len);
+      output_secondary_motif(xml_output, (SECONDARY_MOTIF_T*)linklst_get(node), n_secondary_motifs,
+        NULL, margin, bin, tab, indent + 2, buffer, buffer_len);
     }
     output_indent(xml_output, tab, indent + 1);
     fputs("</redundant>\n", xml_output);
@@ -437,7 +442,7 @@ void create_histograms
  * Dump sequence matches sorted by the name of the sequence.
  *
  * Outputs Columns:
- *   1) Lowercase sequence with uppercase matches.
+ *   1) Trimmed lowercase sequence with uppercase matches.
  *   2) Position of the secondary match within the whole sequence.
  *   3) Sequence fragment that the primary matched.
  *   4) Strand of the primary match (+|-)
@@ -447,15 +452,24 @@ void create_histograms
  *   8) Is the secondary match downstream or upstream (d|u)
  *   9) The gap between the primary and secondary matches
  *  10) The name of the sequence
+ *  11) The p-value of the bin containing the match (adjusted for # of bins)
+ *  ---if the FASTA input file sequence names are in Genome Browser format:
+ *  12-14) Position of primary match in BED coordinates
+ *  15) Position of primary match in Genome Browser coordinates
+ *  16-18) Position of secondary match in BED coordinates
+ *  19) Position of secondary match in Genome Browser coordinates
  *
  * If you wish to sort based on the gap column:
  * Sort individual output:
  *  sort -n -k 9,9 -o seqs_primary_secondary.txt seqs_primary_secondary.txt
  * Or sort all outputs:
  *  for f in seqs_*.txt; do sort -n -k 9,9 -o $f $f; done
+ * Or to get just locations of primary motif in BED coordinates
+ * where the secondary is on the opposite strand, upstream with a gap of 118bp:
+ *   awk '$7=="o" && $8=="u" && $9==118 {print $12"\t"$13"\t"$14;}' seqs_primary_secondary.txt 
  *
  **************************************************************************/
-void dump_sequence_matches(FILE *out, int margin, RBTREE_T *sequences, MOTIF_T *primary_motif, SECONDARY_MOTIF_T *secondary_motif, int *matches) {
+void dump_sequence_matches(FILE *out, int margin, int bin, double sigthresh, BOOLEAN_T sig_only, RBTREE_T *sequences, MOTIF_T *primary_motif, SECONDARY_MOTIF_T *secondary_motif, int *matches) {
   RBNODE_T *node;
   SEQUENCE_T *sequence;
   int seqlen, i, j, start, end, secondary, secondary_pos, primary_len, secondary_len, distance;
@@ -473,6 +487,7 @@ void dump_sequence_matches(FILE *out, int margin, RBTREE_T *sequences, MOTIF_T *
   // add null byte at the end of the match strings
   primary_match[primary_len] = '\0';
   secondary_match[secondary_len] = '\0';
+
   // iterate over all the sequences
   for (node = rbtree_first(sequences); node != NULL; node = rbtree_next(node)) {
     sequence = (SEQUENCE_T*)rbtree_value(node);
@@ -480,7 +495,8 @@ void dump_sequence_matches(FILE *out, int margin, RBTREE_T *sequences, MOTIF_T *
     secondary = matches[sequence->index];
     if (secondary == 0) continue;
     secondary_rc = secondary < 0;
-    secondary_pos = (secondary_rc ? -secondary : secondary);
+    secondary_pos = abs(secondary);
+
     // calculate the distance
     if (secondary_pos <= margin) {
       distance = margin - secondary_pos - secondary_len + 1;
@@ -489,12 +505,14 @@ void dump_sequence_matches(FILE *out, int margin, RBTREE_T *sequences, MOTIF_T *
       distance = secondary_pos - margin - primary_len - 1;
       downstream = !primary_rc;
     }
+
     // copy the trimmed sequence
     seq = sequence->data;
     for (i = 0; i < seqlen; ++i) {
       buffer[i] = tolower(seq[i]);
     }
     buffer[seqlen] = '\0';
+
     // uppercase primary
     start = margin;
     end = margin + primary_len;
@@ -502,6 +520,7 @@ void dump_sequence_matches(FILE *out, int margin, RBTREE_T *sequences, MOTIF_T *
       buffer[i] = toupper(buffer[i]);
       primary_match[j] = buffer[i];
     }
+
     // uppercase secondary
     // note orign was one, subtract 1 to make origin zero as required for arrays
     start = secondary_pos -1;
@@ -510,14 +529,70 @@ void dump_sequence_matches(FILE *out, int margin, RBTREE_T *sequences, MOTIF_T *
       buffer[i] = toupper(buffer[i]);
       secondary_match[j] = buffer[i];
     }
+
+    // get the p-value of the seconndary match
+    SPACING_T *spacings;
+    if (secondary_rc == primary_rc) {
+      spacings = downstream ? secondary_motif->spacings+(SAME+RIGHT) : secondary_motif->spacings+(SAME+LEFT); 
+    } else {
+      spacings = downstream ? secondary_motif->spacings+(OPPO+RIGHT) : secondary_motif->spacings+(OPPO+LEFT); 
+    }
+    double p_value = spacings->pvalues[distance/bin];
+
+    // skip match if not significant and only reporting significant matches
+    if (sig_only && (p_value > sigthresh)) continue;
+
     // output line to file
-    fprintf(out, "%s    %3d    %s    %s    %s    %s    %s    %s    %3d    %s\n", 
-        buffer, secondary_pos, 
-        primary_match, (primary_rc ? "-" : "+"), 
-        secondary_match, (secondary_rc ? "-" : "+"), 
+    fprintf(out, "%s    %3d    %s    %s    %s    %s    %s    %s    %3d    %s    %.1e", 
+        buffer, 
+        secondary_pos, 
+        primary_match, 
+        (primary_rc ? "-" : "+"), 
+        secondary_match, 
+        (secondary_rc ? "-" : "+"), 
         (secondary_rc == primary_rc ? "s" : "o"),
-        (downstream ? "d" : "u"), distance, sequence->name);
+        (downstream ? "d" : "u"), 
+        distance, 
+        sequence->name,
+        p_value
+    );
+
+    // Parse the sequence name to see if we can get genomic coordinates
+    // and print additional columns with primary and secondary matches
+    // in both BED and Genome Browser coordinates.
+    char *chr_name;
+    size_t chr_name_len;
+    int start_pos, end_pos;
+    if (parse_genomic_coordinates_helper(
+        sequence->name,
+        &chr_name,
+	&chr_name_len,
+	&start_pos,
+        &end_pos))
+     {
+       // Get the start and end of the primary match in 
+       // 0-relative, half-open genomic coordinates.
+       int p_start = start_pos + abs(sequence->primary_match) - 1;
+       int p_end = p_start + primary_len;
+       // Get the start and end of the secondary match in 
+       // 0-relative, half-open genomic coordinates.
+       int s_start, s_end;
+       if ( (!primary_rc && downstream) || (primary_rc && !downstream) ) {
+         s_start = p_end + distance;
+         s_end = s_start + secondary_len;
+       } else {
+         s_end = p_start - distance;
+         s_start = s_end - secondary_len;
+       }
+       fprintf(out, "    %s    %d    %d    %s:%d-%d", 
+         chr_name, p_start, p_end, chr_name, p_start+1, p_end);
+       fprintf(out, "    %s    %d    %d    %s:%d-%d\n", 
+         chr_name, s_start, s_end, chr_name, s_start+1, s_end);
+     } else {
+       fprintf(out, "\n");
+     }
   }
+
   free(buffer);
   free(primary_match);
   free(secondary_match);
@@ -526,14 +601,14 @@ void dump_sequence_matches(FILE *out, int margin, RBTREE_T *sequences, MOTIF_T *
 /**************************************************************************
  * Create an output file and dump the sequence matches to file.
  **************************************************************************/
-void output_sequence_matches(char *dir, int margin, RBTREE_T *sequences, MOTIF_T *primary_motif, SECONDARY_MOTIF_T *secondary_motif, int *matches) {
+void output_sequence_matches(char *dir, int margin, int bin, double sigthresh, BOOLEAN_T sig_only, RBTREE_T *sequences, MOTIF_T *primary_motif, SECONDARY_MOTIF_T *secondary_motif, int *matches) {
   FILE *out;
   int file_name_len;
   char *file_path, *file_name;
   file_name = make_pattern_file_name("seqs", "txt", primary_motif, secondary_motif);
   file_path = make_path_to_file(dir, file_name);
   out = fopen(file_path, "w");
-  dump_sequence_matches(out, margin, sequences, primary_motif, secondary_motif, matches);
+  dump_sequence_matches(out, margin, bin, sigthresh, sig_only, sequences, primary_motif, secondary_motif, matches);
   fclose(out);
   free(file_path);
   free(file_name);

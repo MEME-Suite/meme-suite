@@ -19,7 +19,6 @@ function make_items(html_path) {
         ['Discover New Motifs Using MEME', html_path+'cgi-bin/meme.cgi'],
         ['Discover Motifs in Large Data Sets Using MEME-ChIP', html_path+'cgi-bin/meme-chip.cgi'],
         ['Discover New Gapped Motifs Using GLAM2', html_path+'cgi-bin/glam2.cgi'],
-        ['Search Using Motifs', html_path+'search.html'],
         ['Compare Motifs Using Tomtom', html_path+'cgi-bin/tomtom.cgi'],
         ['Associate Motifs with GO-terms Using GOMO', html_path+'cgi-bin/gomo.cgi']
       ],

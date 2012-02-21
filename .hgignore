@@ -64,6 +64,8 @@ syntax: regexp
 # dir: etc
 # generated databases
 ^etc/(fasta|gomo|motif)_db\.(csv|index)$
+# generated Javascript files
+^etc/constants\.js$
 # generated XSL files
 ^etc/constants\.xsl$
 # wrapped XSL files
@@ -72,6 +74,8 @@ syntax: regexp
 ^etc/[a-z0-9\-]*_config\.xml$
 # generated doc files
 ^etc/meme\.doc$
+# testing data files
+^etc/.*_data.js$
 
 # dir scripts
 ^scripts/.*_webservice$

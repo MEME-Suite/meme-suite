@@ -36,6 +36,8 @@ unless ($@) {
 $logger->trace("Starting GOMO CGI") if $logger;
 
 # constants
+$CGI::POST_MAX = 1024 * 1024 * 20; # Limit post to 20MB
+$CGI::DISABLE_UPLOADS = 0; # Allow file uploads
 my $PROGRAM = "GOMO";
 my $BIN_DIR = "@MEME_DIR@/bin";	# binary directory
 my $GOMO_SERVICE_URL = "@OPAL@/GOMO_@S_VERSION@";	
@@ -149,7 +151,7 @@ sub make_form {
   #we could determine the alphabet from the inline_motifs (check_params does this) 
   #but this worked fine before when this variable wasn't even decared so for now I won't change it...
   my $alphabet = undef; 
-  $req_left .= $utils->make_motif_field($PROGRAM, "motifs", $inline_motifs, $alphabet, 
+  $req_left .= $utils->make_motif_field($PROGRAM, "motifs", $inline_name, $inline_motifs, $alphabet, 
     $motif_doc, $motif_example, $inline_descr, $example_type, 11, $tab);
 
   # required right side: database
@@ -199,9 +201,10 @@ sub check_parameters {
   my %d = ();
   
   # get motifs
-  $logger->trace("call upload_motif_file") if $logger;
-  $d{MOTIFS_DATA} = $utils->upload_motif_file($q->param('motifs'), $q->param('inline_motifs'));
-  $d{MOTIFS_ORIG_NAME} = fileparse($q->param('inline_motifs') ? $q->param('inline_name') : $q->param('motifs'));
+  my $inline_motifs = $q->param('inline_motifs');
+  my $motifs_file_dualvar = $q->param('motifs'); # stop perl evaluating this in array context and collapsing it to nothing
+  $d{MOTIFS_DATA} = $utils->upload_motif_file($motifs_file_dualvar, $inline_motifs);
+  $d{MOTIFS_ORIG_NAME} = fileparse($inline_motifs ? $q->param('inline_name') . '.meme' : $q->param('motifs'));
   $d{MOTIFS_NAME} = get_safe_name($d{MOTIFS_ORIG_NAME}, 'motifs.meme', 2);
   
   # check motifs
@@ -212,20 +215,24 @@ sub check_parameters {
   $d{DB_MULTI} = $utils->param_bool($q, 'multispecies');
 
   # get the database
-  my $dbid = $utils->param_require($q, 'database');
-  if ($dbid =~ m/^\d+$/) {
-    my @entry = load_entry($INDEX_PATH, $dbid);
-    $d{DB_NAME} = $entry[CatList::DB_NAME];
-    my @dbs = ($entry[CatList::DB_ROOT] . '.na');
-    my @cdb_names = ();
-    if ($d{DB_MULTI}) {
-      for (my $i = CatList::G_COMP_ROOT; $i < scalar(@entry); $i += 2) {
-        push(@dbs, $entry[$i] . '.na');
-        push(@cdb_names, $entry[$i+1]);
+  if ($q->param('database')) {
+    my $dbid = $utils->param_require($q, 'database');
+    if ($dbid =~ m/^\d+$/) {
+      my @entry = load_entry($INDEX_PATH, $dbid);
+      $d{DB_NAME} = $entry[CatList::DB_NAME];
+      my @dbs = ($entry[CatList::DB_ROOT] . '.na');
+      my @cdb_names = ();
+      if ($d{DB_MULTI}) {
+        for (my $i = CatList::G_COMP_ROOT; $i < scalar(@entry); $i += 2) {
+          push(@dbs, $entry[$i] . '.na');
+          push(@cdb_names, $entry[$i+1]);
+        }
       }
+      $d{CDB_NAMES} = \@cdb_names;
+      $d{DBS} = \@dbs;
+    } else {
+      $utils->whine("You have not selected a database.");
     }
-    $d{CDB_NAMES} = \@cdb_names;
-    $d{DBS} = \@dbs;
   } else {
     $utils->whine("You have not selected a database.");
   }

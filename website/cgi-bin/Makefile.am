@@ -30,7 +30,9 @@ SUFFIXES= .pl .cgi
 	$(SED) $(SEDSPEC) $< > $@
 
 MEME_FILES = \
+  centrimo.pl \
   dreme.pl \
+  echo.pl \
   fimo.pl \
   gomo.pl \
   mast.pl \
@@ -41,21 +43,17 @@ MEME_FILES = \
   glam2.pl \
   glam2scan.pl \
   meme_request.pl \
-  metameme.pl \
-  mhmm_process_request.pl \
-  nph-endpointtest.pl \
-  nph-mcast-submit.pl \
-  nph-placeholder.pl \
   process_request.pl \
   querystatus.pl \
   OpalServices.pm.in \
   OpalTypes.pm.in \
-  submit-verify.pl \
   spamo.pl \
   tomtom.pl \
   tomtom_request.pl
 
 WEBSITE_TEMPLATES = \
+  centrimo.tmpl \
+  centrimo_verify.tmpl \
   dreme.tmpl \
   dreme_verify.tmpl \
   db_list_view.tmpl \
@@ -80,7 +78,9 @@ DUALUSE_TEMPLATES = \
 WEBSERVICE_TEMPLATES = 
 
 WEBSITE_CGI = \
+  centrimo.cgi \
   dreme.cgi \
+  echo.cgi \
   fimo.cgi \
   gomo.cgi \
   mast.cgi \
@@ -91,17 +91,11 @@ WEBSITE_CGI = \
   get_db_list.cgi \
   glam2.cgi\
   glam2scan.cgi \
-  metameme.cgi \
-  mhmm_process_request.cgi  \
-  nph-endpointtest.cgi \
-  nph-mcast-submit.cgi \
-  nph-placeholder.cgi  \
   OpalServices.pm \
   OpalTypes.pm \
   process_request.cgi \
   querystatus.cgi \
   spamo.cgi \
-  submit-verify.cgi \
   tomtom.cgi \
   tomtom_request.cgi
 

@@ -29,17 +29,95 @@
             <h2>MEME Suite System Release Notes </h2>
             <hr>
             <p>
-              <b>MEME version x.x.x -- Month Day, Year </b>
+              <b>MEME version 4.8.1 -- Feburary 6, 2012</b>
             </p>
             <ul>
               <li><b>New Features and Enhancements</b>
-              <ul>
-                <li>Improved memory efficiency for reading FASTA sequences
-		in sequence.py.</li>
+                <ul>
+                  <li><code>CentriMo</code>
+                    <ul>
+                      <li>Added method to create custom Encapsulated Postscript 
+                      files of the motif probability graph.</li>
+                    </ul>
+                  </li>
+                  <li><code>MEME-ChIP</code>
+                    <ul>
+                      <li>Added SpaMo to the list of programs that MEME-ChIP 
+                      runs.</li>
+                    </ul>
+                  </li>
+                </ul>
               </li>
               <li><b>Bug fixes</b>
+                <ul>
+                  <li>Fixed a typo which was breaking the "Upload your own 
+                  database" feature on Tomtom.</li>
+                </ul>
               </li>
-	    </ul>
+            </ul>
+            <p>
+              <b>MEME version 4.8.0 -- January 16, 2012</b>
+            </p>
+            <ul>
+              <li><b>New Features and Enhancements</b>
+                <ul>
+                  <li><code>CentriMo</code>
+                    <ul>
+                      <li> Added HTML output with lots of interactive features
+                      allowing selecting, sorting and filtering of which motifs to 
+                      display and plot the site-probability curves for.</li>
+                      <li>Added <code>CentriMo</code> web submission form.</li>
+                      <li><code>CentriMo</code> now runs as part of <code>MEME-ChIP</code>.</li>
+                      <li>Can now use motif matches to the given strand only if the
+                      <code>-norc</code> switch is given.  Useful with RNA sequences.</li>
+                      <li>Removed <code>centrimo-plots</code> program as the new
+                      HTML output replaces and improves on its purpose.</li>
+                    </ul>
+                  </li> 
+                  <li><code>DREME</code>
+                    <ul>
+                      <li>Can now look for motifs on the given strand only if the
+                      <code>-norc</norc> switch is given.  This can be useful with
+                      RNA sequences.</li>
+                      <li>Using given strand only now available as an option on the web
+                      submission form.</li>
+                    </ul>
+                  </li>
+                  <li><code>MCAST</code>
+                    <ul>
+                      <li>Added support for scanning genome scale sequences.</li>
+                      <li>Added q-values for match scores.</li>
+                      <li>Revised HTML output to include block diagrams of matches.</li>
+                    </ul>
+                  </li>
+                  <li><code>SpaMo</code>
+                    <ul>
+                      <li>SpaMo now normalizes the p-values reported for particular
+                        motif spacings (bins) only for the number of spacings (bins)
+                        tested.  Previously, SpaMo reported p-values normalized for
+                        both the number of spacings and the number of motifs tested.</li>
+                      <li>SpaMo now prints E-values for secondary motifs, which is the
+                        lowest p-value of any spacing (bin) times the number of secondary
+                        motifs.</li>
+                      <li>Added -evalue switch to specify largest E-value allowed for
+                        secondary motifs.</li>
+                    </ul>
+                  </li>
+                  <li>Other
+                    <ul>
+                      <li>Improved memory efficiency for reading FASTA sequences in sequence.py.</li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+              <li><b>Bug fixes</b>
+                <ul>
+                  <li>Fixed segmentation fault in FIMO when option
+                    <code>--bgfile motif-file</code> is used.</li>
+                  <li>Fixed png generation code for custom motif logos.</li>
+                </ul>
+              </li>
+            </ul>
             <hr>
             <p>
               <b>MEME version 4.7.0 -- September 22, 2011</b>
@@ -85,8 +163,8 @@
                 Cygwin to 9MB. Cygwin defaults to a 2MB stack, which is too 
                 small.</li>
                 <li>MAST was not handling the <code>-remcorr</code> switch.
-		When a motif was removed because it was too correlated, the
-		indices of the other motifs could be incorrect.  Fixed.</li>
+                When a motif was removed because it was too correlated, the
+                indices of the other motifs could be incorrect.  Fixed.</li>
               </ul>
               </li>
               <li><b>Known issues</b>

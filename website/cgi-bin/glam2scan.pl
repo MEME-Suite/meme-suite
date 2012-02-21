@@ -36,6 +36,8 @@ unless ($@) {
 $logger->trace("Starting GLAM2Scan CGI") if $logger;
 
 # setup constants
+$CGI::POST_MAX = 1024 * 1024 * 10; # Limit post to 10MB
+$CGI::DISABLE_UPLOADS = 0; # Allow file uploads
 my $PROGRAM = "GLAM2SCAN";
 my $BIN_DIR = "@MEME_DIR@/bin"; # directory for executables 
 my $SERVICE_URL = "@OPAL@/GLAM2SCAN_@S_VERSION@";
@@ -121,7 +123,7 @@ sub make_form
   my $inline_descr = "GLAM2 motif <TT>'" . (defined $inline_name ? $inline_name : "") . "'</TT>.";
   my $req_left = $utils->make_address_field($address, $address);
   $req_left .= "<BR>\nSpecify the name of your motif file--a GLAM2 output file (HTML or text format).\n";
-  $req_left .= $utils->make_motif_field($PROGRAM, "aln", $inline_aln, $alphabet,
+  $req_left .= $utils->make_motif_field($PROGRAM, "aln", $inline_name, $inline_aln, $alphabet,
     $aln_doc, $aln_example, $inline_descr, $example_type);
   unless ($alphabet) {
     my $text = "<BR>\n<BR>\nSpecify the <B>alphabet</B> of your motif:";
@@ -195,8 +197,10 @@ sub check_parameters {
   $utils->whine("You have not specified the alphabet of the motifs.") unless ($d{ALPHA});
 
   # get the glam2 alignment
-  $d{ALN_DATA} = $utils->upload_motif_file($q->param('aln'), $q->param('inline_aln'));
-  $d{ALN_ORIG_NAME} = fileparse($q->param('inline_aln') ? $q->param('inline_name') : $q->param('aln'));
+  my $inline_aln = $q->param('inline_aln');
+  my $aln_file_dualvar = $q->param('aln'); # stop perl evaluating this in array context and collapsing it to nothing
+  $d{ALN_DATA} = $utils->upload_motif_file($aln_file_dualvar, $inline_aln);
+  $d{ALN_ORIG_NAME} = fileparse($inline_aln ? $q->param('inline_name') . '.glam2' : $q->param('aln'));
   $d{ALN_NAME} = get_safe_file_name($d{ALN_ORIG_NAME}, 'motifs.glam2', 2);
   # TODO validate glam2 file
 
@@ -210,7 +214,7 @@ sub check_parameters {
     # get the sequences name
     $d{UPSEQS_ORIG_NAME} = fileparse($q->param('upload_db'));
     $d{UPSEQS_NAME} = get_safe_file_name($d{UPSEQS_ORIG_NAME}, 'uploaded', 2);
-  } else {
+  } elsif ($q->param('database')) {
     my $dbid = $utils->param_require($q, 'database');
     if ($dbid =~ m/^\d+$/) {
       $logger->trace("call load_entry") if $logger;
@@ -227,6 +231,8 @@ sub check_parameters {
     } else {
       $utils->whine("You have not selected a database.");
     }
+  } else {
+    $utils->whine("You have not selected a database.");
   }
 
   # get the number of alignments to report

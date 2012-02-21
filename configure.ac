@@ -5,7 +5,7 @@
 ##
 
 AC_PREREQ(2.53)
-AC_INIT([meme], [4.7.0])
+AC_INIT([meme], [4.8.1])
 AM_CONFIG_HEADER([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
@@ -26,7 +26,6 @@ AC_PATH_PROG(PERL, perl)
 AC_PATH_PROG(PYTHON, python)
 AC_PATH_PROG(CONVERT, convert)
 AC_PATH_PROG(GHOSTSCRIPT, gs)
-AC_PATH_PROG(DOT, dot)
 AC_PATH_PROG(XML2_CONFIG, xml2-config)
 AC_PATH_PROG(XSLT_CONFIG, xslt-config)
 AC_PATH_PROG(ANT, ant)
@@ -257,16 +256,6 @@ fi
 AM_CONDITIONAL(PARALLEL, test ["$parallel" != no])
 AM_CONDITIONAL(PARALLEL_IS_LAM, test -n ["$lammpi"]) 
 
-# OpenMP support
-AC_MSG_CHECKING(whether to enable OpenMP multithreading support)
-AC_ARG_ENABLE(openmp, [  --enable-openmp          Enable on OpenMP multithreading support (default disabled)], enable_openmp=$enableval, enable_openmp=no)
-if test "x$enable_openmp" = "xyes"; then
-	AC_MSG_RESULT(yes)
-	OPENMP_CFLAGS="$CFLAGS -fopenmp"
-else
-	AC_MSG_RESULT(no)
-fi
-
 AC_ARG_ENABLE(webservice,
 		[  --enable-webservice=/path/to/build.xml		Deploy the MEME service on an existing Opal installation],
 		[	if test "x$enableval" = "xyes"; then
@@ -403,14 +392,6 @@ AC_ARG_WITH(
     [AC_PATH_PROG(GHOSTSCRIPT, gs)])
 AC_DEFINE_UNQUOTED(GHOSTSCRIPT_PATH, "$GHOSTSCRIPT", [Path to ghostscript utility] )
 
-# set path to dot utility
-AC_ARG_WITH(
-    dot,
-    [  --with-dot=NAME	  Set path to dot utility. Default is to take from user's PATH.],
-    [DOT=$withval],
-    [AC_PATH_PROG(DOT, dot)])
-AC_DEFINE_UNQUOTED(DOT_PATH, "$dot", [Path to dot utility] )
-
 # set wall time limit 
 AC_ARG_WITH(
     maxtime,
@@ -466,14 +447,7 @@ AC_CONFIG_FILES([Makefile \
     doc/Makefile \
     doc/examples/Makefile \
     doc/examples/compute_prior_dist_example_output_files/Makefile \
-    doc/examples/fimo_example_output_files/Makefile \
-    doc/examples/glam2_example_output_files/Makefile \
-    doc/examples/glam2scan_example_output_files/Makefile \
-    doc/examples/mast_example_output_files/Makefile \
-    doc/examples/mcast_example_output_files/Makefile \
-    doc/examples/meme_example_output_files/Makefile \
     doc/examples/sample_opal_scripts/Makefile \
-    doc/examples/tomtom_example_output_files/Makefile \
     doc/images/Makefile \
     etc/Makefile \
     src/filters/Makefile \
@@ -488,6 +462,7 @@ AC_CONFIG_FILES([Makefile \
     src/libexslt/Makefile \
     src/parallel/Makefile \
     tests/Makefile \
+    tests/ame/Makefile \
     tests/centrimo/Makefile \
     tests/clustalw2fasta/Makefile \
     tests/common/Makefile \
@@ -501,6 +476,7 @@ AC_CONFIG_FILES([Makefile \
     tests/meme/Makefile \
     tests/mhmm/Makefile \
     tests/mhmms/Makefile \
+    tests/mhmmscan/Makefile \
     tests/motiph/Makefile \
     tests/psp-gen/Makefile \
     tests/qvalue/Makefile \
@@ -519,15 +495,20 @@ AC_OUTPUT
 if test -z "$CONVERT" -o ! -e "$CONVERT"
 then
   AC_MSG_WARN( \
-    [The 'convert' utility can't be found.] \
+    [The 'convert' utility can''t be found.] \
   )
 fi
 
-# Raise warning if dot utility can't be found.
-if test "$DOT" = ""
+# Check for required Perl Modules
+MISSING_PERL_MODULES="`$PERL $srcdir/scripts/dependencies.pl`"
+if test "`echo "$MISSING_PERL_MODULES" | wc -l`" -ne 2
 then
   AC_MSG_WARN( \
-    [The 'dot' utility can't be found.] \
+    [$MISSING_PERL_MODULES] \
+  )
+else
+  AC_MSG_NOTICE( \
+    [All required and optional Perl modules were found.] \
   )
 fi
 
@@ -549,7 +530,6 @@ echo \
   MPILIBDIR                   ${MPILIBDIR}
   MPIFLAGS                    ${MPIFLAGS}
   MPIRUN                      ${MPI_CMD}
-  OpenMP Support:             ${enable_openmp}
   MEME URL:                   ${URL}
   MEME WEB DIRECTORY:         ${WEBDIR}
   MEME CONTACT:               ${CONTACT}
@@ -559,7 +539,6 @@ echo \
   PYTHON:                     ${PYTHON}
   CONVERT:                    ${CONVERT}
   GHOSTSCRIPT:                ${GHOSTSCRIPT}
-  DOT:                        ${DOT}
   BUILD LIBXML2:              ${build_libxml2}
   LIBXML2 compiler flags:     ${LIBXML2_CFLAGS}
   LIBXML2 libs:               ${LIBXML2_LIBS}

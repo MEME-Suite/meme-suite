@@ -62,8 +62,6 @@ typedef struct  {
 typedef struct {
 	char* filename;
 	MOTIF_T* motifs;
-	ARRAY_T** pv_lookup;
-    PSSM_T* pssms;
 	int num;
 	ARRAY_T* bg_freqs;
 	BOOLEAN_T has_reverse_strand;
@@ -111,8 +109,6 @@ unsigned long long choose(unsigned n, unsigned k);
 long double logchoose(unsigned n, unsigned k);
 void shuffle(double* array, size_t n);
 double ramen_bonferroni_correction(double, double);
-
-MATRIX_T* ramen_convert_odds_matrix(MOTIF_T* motif);
 
 #else
 #endif

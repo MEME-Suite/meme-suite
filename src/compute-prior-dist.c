@@ -75,7 +75,7 @@ int main(int argc, char *argv[]) {
   // Since we've reset the reader we need a new data block.
   free_data_block(psp_block);
   psp_block = new_prior_block();
-  double scale = num_bins / (max_prior - min_prior);
+  double scale = (num_bins - 1) / (max_prior - min_prior);
   double offset = min_prior;
   size_t num_priors = 0;
   size_t dist_index = 0;

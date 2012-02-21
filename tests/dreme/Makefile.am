@@ -9,6 +9,6 @@
 ## Automake uses this file to generate a Makefile
 
 # These files should be included with the distribution.
-DATAFILES = basic.xml
+DATAFILES = basic.xml norc.xml
 
 EXTRA_DIST = $(DATAFILES)

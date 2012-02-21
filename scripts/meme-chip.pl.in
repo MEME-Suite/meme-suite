@@ -6,7 +6,7 @@ use warnings;
 use lib qw(@PERLLIBDIR@);
 
 use Cwd qw(abs_path);
-use Fcntl qw(O_CREAT O_WRONLY O_TRUNC SEEK_SET);
+use Fcntl qw(O_CREAT O_RDONLY O_WRONLY O_TRUNC SEEK_SET);
 use File::Basename qw(fileparse);
 use File::Temp qw(tempfile);
 use File::Spec::Functions qw(abs2rel catfile catdir splitdir tmpdir);
@@ -149,7 +149,7 @@ eval {
     'fdesc=s'         => # slurp the description into a scalar
     sub {
       my ($param, $file) = @_;
-      open(my $fh, '<', $file) or die("Couldn't open description file: $!");
+      open(my $fh, '<', $file) or die("Couldn't open description file: $!\n");
       $desc = do { local( $/ ); <$fh>};
       close($fh);
     },
@@ -191,46 +191,46 @@ pod2usage(1) if $help;
 # Validate Options and Arguments
 $logger->debug("Validating options") if $logger;
 eval {
-  die("A sequences file must be specified.") unless @ARGV;
+  die("A sequence file must be specified.\n") unless @ARGV;
   $sequences = shift @ARGV;
-  die("The sequences file (\"".$sequences."\") does not exist.") unless (-e $sequences);
+  die("The sequence file (\"".$sequences."\") does not exist.\n") unless (-e $sequences);
   # validate background
-  die("The background file (\"". $bfile ."\") specified by option bg does not exist.") if ($bfile && not -e $bfile);
+  die("The background file (\"". $bfile ."\") specified by option bg does not exist.\n") if ($bfile && not -e $bfile);
   # validate nmeme
-  die("Option nmeme must be at least 1. Got $nmeme.") if ($nmeme < 1);
+  die("Option nmeme must be at least 1. Got $nmeme.\n") if ($nmeme < 1);
   # validate ccut
-  die("Option ccut must be larger or equal to $MINMEMESEQW. Got $ccut.") if ($ccut < $MINMEMESEQW && $ccut != 0);
+  die("Option ccut must be larger or equal to $MINMEMESEQW. Got $ccut.\n") if ($ccut < $MINMEMESEQW && $ccut != 0);
   # validate meme-mod
   if ($meme_mod =~ m/^(oops|zoops|anr)$/) {
     $meme_mod = $1;
   } else {
-    die("Option meme-mod must be either oops, zoops or anr. Got $meme_mod.");
+    die("Option meme-mod must be either oops, zoops or anr. Got $meme_mod.\n");
   }
   # validate meme-minw and meme-maxw, setting defaults if required
-  die("Option meme-minw must be between $MINW and $MAXW. Got $meme_minw.") if (defined($meme_minw) && ($meme_minw < $MINW || $meme_minw > $MAXW));
+  die("Option meme-minw must be between $MINW and $MAXW. Got $meme_minw.\n") if (defined($meme_minw) && ($meme_minw < $MINW || $meme_minw > $MAXW));
   if (defined($meme_maxw) && ($meme_maxw < $MINW || $meme_maxw > $MAXW || (defined($meme_minw) && $meme_maxw < $meme_minw))) {
-    die("Option meme-maxw must be between $MINW and $MAXW and larger or equal to option meme-minw if it is supplied. Got $meme_maxw.");   
+    die("Option meme-maxw must be between $MINW and $MAXW and larger or equal to option meme-minw if it is supplied. Got $meme_maxw.\n");   
   }
   $meme_minw = (defined($meme_maxw) ? min(6, $meme_maxw) : 6) unless defined($meme_minw);
   $meme_maxw = max($meme_minw, 30) unless defined($meme_maxw);
   # validate meme-nmotifs
-  die("Option meme-nmotifs must be at least 1. Got $meme_nmotifs.") if ($meme_nmotifs < 1);
+  die("Option meme-nmotifs must be at least 1. Got $meme_nmotifs.\n") if ($meme_nmotifs < 1);
   # validate meme-minsites and meme-maxsites
   if (defined($meme_minsites) && ($meme_minsites < $MINSITES || $meme_minsites > $MAXSITES)) {
-    die("Option meme-minsites must be between $MINSITES and $MAXSITES. Got $meme_minsites.");
+    die("Option meme-minsites must be between $MINSITES and $MAXSITES. Got $meme_minsites.\n");
   }
   if (defined($meme_maxsites) && ($meme_maxsites < $MINSITES || $meme_maxsites > $MAXSITES || 
       (defined($meme_minsites) && $meme_maxsites < $meme_minsites))) {
     die("Option meme-maxsites must be between $MINSITES and $MAXSITES and ".
-      "larger or equal to option meme-minsites if it is supplied. Got $meme_maxsites.");
+      "larger or equal to option meme-minsites if it is supplied. Got $meme_maxsites.\n");
   }
   # validate meme-time
-  die("Option meme-time must be at least 1. Got $meme_time.") if (defined($meme_time) && $meme_time < 1);
+  die("Option meme-time must be at least 1. Got $meme_time.\n") if (defined($meme_time) && $meme_time < 1);
   # validate meme-p
-  die("Option meme-p must begin with a positive number. Got $meme_p.") if (defined($meme_p) && $meme_p !~ m/^\s*[1-9]\d*(?:\s.*)?$/);
+  die("Option meme-p must begin with a positive number. Got $meme_p.\n") if (defined($meme_p) && $meme_p !~ m/^\s*[1-9]\d*(?:\s.*)?$/);
   # validate Tomtom (and AME) databases
   foreach my $db (@dbs) {
-    die("Missing Tomtom database \"".$db."\"") unless (-e $db);
+    die("Missing Tomtom database \"".$db."\"\n") unless (-e $db);
   }
 };
 if ($@) {
@@ -269,7 +269,7 @@ eval {
   if (-e $outdir) {
     die("Output directory \"$outdir\" already exists\n") if (!$clobber);
   } else {
-    mkdir($outdir) or die("Failed to create output directory: $!");
+    mkdir($outdir) or die("Failed to create output directory: $!\n");
     push(@report_commands, {command => 'mkdir ' . &quote_spaces($outdir)});
   }
   # calculate some file names
@@ -343,7 +343,7 @@ sub tar_output {
       'seqs-discarded', 'seqs-centered_w_bg', 'index.html');
   my @outdirs = ('meme_out', 'meme_tomtom_out', 'meme_mast_out', 
       'meme_ama_out', 'dreme_out', 'dreme_tomtom_out', 'dreme_mast_out', 
-      'dreme_ama_out', 'ame_out');
+      'dreme_ama_out', 'ame_out', 'centrimo_out');
   foreach my $dir (@outdirs) {
     push(@outfiles, $dir, $dir . '_stderr.txt');
   }
@@ -544,9 +544,21 @@ sub main {
       $level, $bindir, $dreme_prog, \@dreme_args, $dreme_outputs, 
       $dreme_outdir, $dreme_comment);
   ##################################################################
+  # Count the number of motifs that DREME produces
+  ##################################################################
+  my $dreme_motif_count = 0;
+  if ($dreme_status == 0) {
+    my ($fh, $line);
+    sysopen($fh, $dreme_motifs, O_RDONLY);
+    while ($line = <$fh>) {
+      $dreme_motif_count++ if ($line =~ m/^MOTIF /);
+    }
+    close($fh);
+  }
+  ##################################################################
   # Run programs dependant on DREME
   ##################################################################
-  if ($dreme_status == 0) {
+  if ($dreme_status == 0 && $dreme_motif_count > 0) {
     $level++;
     ##################################################################
     # Run TOMTOM on DREME motifs
@@ -606,10 +618,66 @@ sub main {
     push(@ame_args, '--bgformat', 2, '--bgfile', $bfile) if defined($bfile);
     push(@ame_args, $ame_input, @dbs);
     my $ame_outputs = ["ame.html", "ame.txt", ""];
-    my $ame_comment = 'Motifs from '.join(", ", @tomtom_dbnames).' enriched in the trimmed (central '.$ccut.'bp) input sequences.';
+    my $ame_comment = 'Motif Enrichment Analysis of motifs from '.
+     join(", ", @tomtom_dbnames).' enriched in the trimmed (central '.$ccut.'bp) input sequences.';
     &report_and_run(\@report_commands, \@report_outputs,
         $level, $bindir, $ame_prog, \@ame_args, $ame_outputs, $ame_outdir, $ame_comment);
   }
+  ##################################################################
+  # Run CentriMo
+  ##################################################################
+  if ($meme_status == 0 || ($dreme_status == 0 && $dreme_motif_count > 0)) {
+    my $centrimo_prog = "centrimo";
+    my $centrimo_outdir = "centrimo_out";
+    my @centrimo_args = ('-verbosity', $appverbosity, '-oc', catdir($outdir, $centrimo_outdir));
+    push(@centrimo_args, '-bgfile', $bfile) if defined($bfile);
+    push(@centrimo_args, $sequences);
+    push(@centrimo_args, $meme_motifs) unless $meme_status;
+    push(@centrimo_args, $dreme_motifs) if $dreme_status == 0 && $dreme_motif_count > 0;
+    my $centrimo_outputs = ["centrimo.html", "centrimo.txt", ""];
+    my $centrimo_comment = 'Central Motif Enrichment Analysis of ' .
+    ' MEME and DREME motifs in input sequences. ' .
+    'The HTML results require a modern browser with full canvas support.';
+    &report_and_run(\@report_commands, \@report_outputs,
+        $level, $bindir, $centrimo_prog, \@centrimo_args, $centrimo_outputs, 
+        $centrimo_outdir, $centrimo_comment);
+  }
+  ##################################################################
+  # Run SpaMo with MEME primary
+  ##################################################################
+  if ($meme_status == 0) {
+    my $spamo_prog = "spamo";
+    my $spamo_outdir = "meme_spamo_out";
+    my @spamo_args = ('-verbosity', $appverbosity, '-oc', 
+      catdir($outdir, $spamo_outdir), $sequences, $meme_motifs, $meme_motifs);
+    push(@spamo_args, $dreme_motifs) if ($dreme_status == 0 && $dreme_motif_count > 0);
+    my $spamo_outputs = ["spamo.html", "spamo.txt", "spamo.xml"];
+    my $spamo_comment = 'Motif spacing analysis of 1st MEME motif to'.
+    ' all other MEME and DREME motifs.';
+    &report_and_run(\@report_commands, \@report_outputs,
+        $level, $bindir, $spamo_prog, \@spamo_args, $spamo_outputs, 
+        $spamo_outdir, $spamo_comment);
+
+  }
+  ##################################################################
+  # Run SpaMo with DREME primary
+  ##################################################################
+  if ($dreme_status == 0 && $dreme_motif_count > 0) {
+    my $spamo_prog = "spamo";
+    my $spamo_outdir = "dreme_spamo_out";
+    my @spamo_args = ('-verbosity', $appverbosity, '-oc', 
+      catdir($outdir, $spamo_outdir), $sequences, $dreme_motifs);
+    push(@spamo_args, $meme_motifs) if ($meme_status == 0);
+    push(@spamo_args, $dreme_motifs);
+    my $spamo_outputs = ["spamo.html", "spamo.txt", "spamo.xml"];
+    my $spamo_comment = 'Motif spacing analysis of 1st DREME motif to'.
+    ' all other MEME and DREME motifs.';
+    &report_and_run(\@report_commands, \@report_outputs,
+        $level, $bindir, $spamo_prog, \@spamo_args, $spamo_outputs, 
+        $spamo_outdir, $spamo_comment);
+
+  }
+
 }
 
 ################################################################################
@@ -704,15 +772,18 @@ sub getsize {
 #
 ################################################################################
 sub report_and_run {
-  my ($commands_list, $outputs_list, $level, $bindir, $program, $args, $outputs, $outputdir, $comment, $newstdin, $newstdout) = @_;
+  my ($commands_list, $outputs_list, $level, $bindir, $program, $args, $outputs,
+    $outputdir, $comment, $newstdin, $newstdout) = @_;
   my $errorfile = catfile($outdir, $outputdir . "_stderr.txt");
   my $status = 0;
   my @full_path_outputs = ();
   foreach my $file (@{$outputs}) {
     push(@full_path_outputs, ($file ? catfile($outdir, $outputdir, $file) : ''));
   }
-  push(@{$commands_list}, &run_job ($bindir, $program, $args, $newstdin, $newstdout, $errorfile, \$status));
-  push(@{$outputs_list}, &report_job (uc($program) . " output:", \@full_path_outputs, $comment, $level, $errorfile, $status));
+  push(@{$commands_list}, &run_job ($bindir, $program, $args, $newstdin, 
+      $newstdout, $errorfile, \$status));
+  push(@{$outputs_list}, &report_job (uc($program) . " output:", 
+      \@full_path_outputs, $comment, $level, $errorfile, $status));
   write_html();
   return $status;
 }

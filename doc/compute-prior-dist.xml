@@ -35,8 +35,9 @@ Each succeeding line contains the probability that a prior
 is in the bin.
 The prior is derived from the bin number using the formula
 <pre>
-prior = ((bin #) / (num bins) * (max prior - min prior)) + (min prior)
+prior = ((bin #) / (num bins - 1) * (max prior - min prior)) + (min prior)
 </pre>
+(bins are numbered staring at 0).
 </p>
 <p>
 <a href="examples/compute_prior_dist_example_output_files/prior.dist.txt">Sample output</a>

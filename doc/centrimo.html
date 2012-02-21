@@ -13,7 +13,7 @@
     <h2>CentriMo</h2>
     <h3>Usage</h3>
     <div class="indent">
-      <code>centrimo [options] &lt;motif file&gt; &lt;sequence file&gt;</code>
+      <code>centrimo [options] &lt;sequence file&gt; &lt;motif file&gt;+</code>
     </div>
     <h3>Description</h3>
     <div class="indent">
@@ -40,11 +40,11 @@
 
     <h3>Outputs</h3>
     <div class="indent">
-      <p>CentriMo outputs a text file called centrimo.txt which gives information
-      on which motifs are most centrally enriched. If you have gnuplot installed
-      it also creates a plot showing the output site probability curves for the
-      top motifs. Additionally it creates the file site_counts.txt which can be
-      used with centrimo-plots to regenerate the plots.</p>
+      <p>CentriMo outputs a html file which allows interactive searching and 
+      plotting of motifs which are most centrally enriched. CentriMo also
+      outputs two text files: centrimo.txt which is a basic tab delimitered
+      version of the results and site_counts.txt which lists the count of
+      motif sites at each offset.</p>
     </div>
     <h3>Options</h3>
     <div class="indent">
@@ -79,13 +79,19 @@
         <td>The program uses the base frequencies in the input sequences.</td>
       </tr>
       <tr>
-        <th colspan="4">Scanning</th>
+        <td>--motif</td>
+        <td>&lt;id&gt;</td>
+        <td>Select the specified motif for scanning. This option may be repeated to select multiple motifs.</td>
+        <td>The program scans with all the motifs.</td>
       </tr>
       <tr>
-        <td>--seed</td>
-        <td>&lt;seed&gt;</td>
-        <td>Specify a number as the seed for initializing the pseudo-random number generator.</td>
-        <td>A seed of 0 is used.</td>
+        <td>--motif-pseudo</td>
+        <td>&lt;pseudocount&gt;</td>
+        <td>Apply this pseudocount to the PWMs before scanning.</td>
+        <td>The program applies a pseudocount of 0.1.</td>
+      </tr>
+      <tr>
+        <th colspan="4">Scanning</th>
       </tr>
       <tr>
         <td>--score</td> 
@@ -95,17 +101,31 @@
         <td>A score of 5 is used.</td>
       </tr>
       <tr>
-        <th colspan="4">Summarizing</th>
+        <td>--maxbin</td> 
+        <td>&lt;width&gt;</td>   
+        <td>The maximum central region (bin) size to consider.</td> 
+        <td>Try all central bin sizes up to the sequence width.</td>
       </tr>
       <tr>
-        <td>--maxplots</td>
-        <td>&lt;N&gt;</td>
-        <td>Output site-probability curves for the &lt;N&gt; motifs with the 
-          lowest central enrichment p-values on a single plot.<br> 
-          Note: After running 'centrimo', you can use 'centrimo-plots' to 
-          remake plots and/or to make make separate plots for every motif. 
-          Type 'centrimo-plots -h' for more information.</td>
-        <td>Up to 5 plots are combined.</td>
+        <td>--norc</td> 
+        <td>&nbsp;</td>   
+        <td>Do not scan with the reverse complement motif.</td> 
+        <td>Scans with the reverse complement motif.</td>
+      </tr>
+      <tr>
+        <td>--noflip</td> 
+        <td>&nbsp;</td>   
+        <td>do not 'flip' the sequence; use rc of motif instead.</td>
+        <td>reverse complement matches appear 'reflected' around sequence centers</td>
+      </tr>
+      <tr>
+        <th colspan="4">Output filtering</th>
+      </tr>
+      <tr>
+        <td>--ethresh</td>
+        <td>&lt;thresh&gt;</td>
+        <td>Limit the results to including motifs with better <i>E</i>-values.</td>
+        <td>Include motifs with <i>E</i>-values up to 10.</td>
       </tr>
       <tr>
         <th colspan="4">Miscellaneous</th>

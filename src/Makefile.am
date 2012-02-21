@@ -110,6 +110,7 @@ libcommon_la_SOURCES = \
   array-list.c \
   background.c \
   binary-search.c \
+  binomial.c \
   build-hmm.c \
   buffer.c \
   ceqlogo.c \
@@ -138,10 +139,12 @@ libcommon_la_SOURCES = \
   mast-util.c \
   match.c \
   matrix.c \
+  mcast_match.c \
   meme-sax.c \
   metameme.c \
   mhmm.c \
   mhmms.c \
+  mhmmscan.c \
   mhmm-state.c \
   motif-in.c \
   motif-in-common.c \
@@ -184,6 +187,7 @@ libcommon_la_SOURCES = \
   string-match.c \
   subst-matrix.c \
   substmatrix-table.c \
+  transfac.c \
   tree.c \
   utils.c \
   write-mhmm.c \
@@ -202,7 +206,7 @@ ama_SOURCES = \
   ama_scan.c
 
 ame_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-ame_SOURCES = ame.c
+ame_SOURCES = ame.c ramen_scan.c
 ame_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm 
 
 beadstring_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
@@ -211,7 +215,7 @@ beadstring_SOURCES = beadstring.c
 
 centrimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 centrimo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
-centrimo_SOURCES = centrimo.c
+centrimo_SOURCES = centrimo.c html-monolith.c json-writer.c
 
 ceqlogo_CFLAGS = -DCL_MAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 ceqlogo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
@@ -428,7 +432,7 @@ pmp_bf_LDADD = libcommon.la
 pmp_bf_SOURCES = pmp_bf.c
 
 ramen_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-ramen_SOURCES = ramen.c
+ramen_SOURCES = ramen.c ramen_scan.c
 ramen_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm 
 
 readseq_CFLAGS =$(AM_CFLAGS)
@@ -521,6 +525,7 @@ EXTRA_DIST = \
   beadstring.h \
   beadstring-xml.h \
   binary-search.h \
+	binomial.h \
   buffer.h \
   build-hmm.h \
   calculate_p_y.h \
@@ -578,8 +583,10 @@ EXTRA_DIST = \
   heap.h \
   histogram.h \
   html-data.h \
+	html-monolith.h \
   ic.h \
   io.h \
+	json-writer.h \
   karlin.h \
   linked-list.h \
   llr.h \
@@ -590,6 +597,7 @@ EXTRA_DIST = \
   mast.h \
   match.h \
   matrix.h \
+  mcast_match.h \
   meme-dtd.h \
   meme.h \
   meme-print-html.h \
@@ -601,6 +609,7 @@ EXTRA_DIST = \
   mhmm-dtd.h \
   mhmm.h \
   mhmms.h \
+  mhmmscan.h \
   mhmm-state.h \
   motif.h \
   motif-in.h \
@@ -623,6 +632,7 @@ EXTRA_DIST = \
   partition.h \
   prior.h \
   prior-dist.h \
+	projrel.h \
   data-block.h \
   data-block-reader.h \
   prior-reader-from-psp.h \
@@ -630,6 +640,8 @@ EXTRA_DIST = \
   pssm-distr.h \
   pssm.h \
   qvalue.h \
+  ramen.h \
+  ramen_scan.h \
   ranksum_test.h \
   reservoir.h \
   rdb-matrix.h \
@@ -663,6 +675,7 @@ EXTRA_DIST = \
   subst-matrix.h \
   substmatrix-table.h \
   tomtom.h \
+  transfac.h \
   tree.h \
   ureadseq.h \
   user.h \
@@ -670,4 +683,5 @@ EXTRA_DIST = \
   utils.h \
   write-mhmm.h \
   xml-out.h \
-  xml-util.h
+  xml-util.h \
+	zscore.h

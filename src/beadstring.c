@@ -201,7 +201,7 @@ void search_with_model(
   int beta = (options->alphabet == PROTEIN_ALPH) ? 10 : 1;
 
   // Convert the model to log space.
-  MHMM_T*   the_log_hmm;      // The HMM, with probs converted to logs.
+  MHMM_T* the_log_hmm = allocate_mhmm(the_mhmm->alph, the_mhmm->num_states);
   convert_to_from_log_hmm(
     TRUE, // Convert to logs.
     options->zselo,
@@ -212,7 +212,7 @@ void search_with_model(
     options->pam_distance,
     beta,
     the_mhmm,
-    &the_log_hmm
+    the_log_hmm
   );
 
   // Set up PSSM matrices if doing motif_scoring

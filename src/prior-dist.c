@@ -36,7 +36,7 @@ PRIOR_DIST_T *new_prior_dist(const char *filename) {
   remove_array_item(0, prior_dist->dist);
   prior_dist->range = get_array_length(prior_dist->dist);
   prior_dist->offset = prior_dist->min;
-  prior_dist->scale = prior_dist->range / (prior_dist->max - prior_dist->min);
+  prior_dist->scale = (prior_dist->range - 1) / (prior_dist->max - prior_dist->min);
 
   return prior_dist;
 }

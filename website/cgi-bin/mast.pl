@@ -40,6 +40,8 @@ unless ($@) {
 $logger->trace("Starting MAST CGI") if $logger;
 
 # setup constants
+$CGI::POST_MAX = 1024 * 1024 * 10; # Limit post to 10MB
+$CGI::DISABLE_UPLOADS = 0; # Allow file uploads
 my $PROGRAM = "MAST";
 my $BIN_DIR = "@MEME_DIR@/bin"; # directory for executables 
 my $MAST_SERVICE_URL = "@OPAL@/MAST_@S_VERSION@";
@@ -108,7 +110,7 @@ sub make_form {
   #
   my $inline_name = $q->param('inline_name');
   my $inline_motifs = $q->param('inline_motifs');
-  my $alphabet = undef; # hidden field which isn't used.
+  my $alphabet = undef; # Used to show DNA only options
   (undef, $alphabet) = $utils->check_meme_motifs($inline_motifs) if ($inline_motifs);
 
   # required left side: address, motifs
@@ -118,7 +120,7 @@ sub make_form {
   my $inline_descr = "MEME motifs from sequences in file <TT>'".(defined $inline_name ? $inline_name : "")."'</TT>.";
   my $req_left = $utils->make_address_field();
   $req_left .= "<BR>\n";
-  $req_left .= $utils->make_motif_field($PROGRAM, "motifs", $inline_motifs, $alphabet, 
+  $req_left .= $utils->make_motif_field($PROGRAM, "motifs", $inline_name, $inline_motifs, $alphabet, 
     $motif_doc, $motif_example, $inline_descr, $example_type);
 
   # required right side: database
@@ -180,7 +182,7 @@ sub make_form {
     "</P>\n";
 
   # DNA options
-  if (!defined $alphabet || $alphabet eq "ACGT") {
+  if (!defined $alphabet || $alphabet eq "DNA") {
     # make strands menu
     my $strands_doc = "../mast-input.html#strands";
     my $strands_text = "Treatment of <A HREF='$strands_doc'><B>reverse complement</B></A> strands:<BR>";
@@ -225,9 +227,10 @@ sub check_parameters {
   }
   
   # get motifs
-  $logger->trace("call upload_motif_file") if $logger;
-  $d{MOTIFS_DATA} = $utils->upload_motif_file($q->param('motifs'), $q->param('inline_motifs'));
-  $d{MOTIFS_ORIG_NAME} = fileparse($q->param('inline_motifs') ? $q->param('inline_name') : $q->param('motifs'));
+  my $inline_motifs = $q->param('inline_motifs');
+  my $motifs_file_dualvar = $q->param('motifs'); # stop perl evaluating this in array context and collapsing it to nothing
+  $d{MOTIFS_DATA} = $utils->upload_motif_file($motifs_file_dualvar, $inline_motifs);
+  $d{MOTIFS_ORIG_NAME} = fileparse($inline_motifs ? $q->param('inline_name') . '.meme' : $q->param('motifs'));
   $d{MOTIFS_NAME} = get_safe_file_name($d{MOTIFS_ORIG_NAME}, 'motifs.meme', 2);
   
   # check motifs
@@ -248,7 +251,7 @@ sub check_parameters {
     # get the sequences name
     $d{SEQS_ORIG_NAME} = fileparse($q->param('upload_db'));
     $d{SEQS_NAME} = get_safe_file_name($d{SEQS_ORIG_NAME}, 'uploaded', 2);
-  } else {
+  } elsif ($q->param('database')) {
     my $dbid = $utils->param_require($q, 'database');
     if ($dbid =~ m/^\d+$/) {
       $logger->trace("call load_entry") if $logger;
@@ -268,6 +271,8 @@ sub check_parameters {
     } else {
       $utils->whine("You have not selected a database.");
     }
+  } else {
+    $utils->whine("You have not selected a database.");
   }
 
   $d{SEQP} = $utils->param_bool($q, 'use_seq_p');
@@ -275,7 +280,7 @@ sub check_parameters {
 
   $d{EV} = $utils->param_num($q, 'ev', 'sequence display evalue threshold', 0);
   $d{MEV} = $utils->param_num($q, 'mev', 'motif-ignore evalue threshold', 0);
-  $d{STRANDS} = $utils->param_choice($q, 'strands', 0, 1, 2);
+  $d{STRANDS} = $utils->param_choice($q, 'strands', 0, 1, 2) if (defined($q->param('strands')));
 
   # get the description
   $d{DESCRIPTION} = $utils->param_require($q, 'description');

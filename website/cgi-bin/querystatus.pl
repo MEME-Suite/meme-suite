@@ -18,6 +18,10 @@ use SOAP::Lite;
 use OpalServices;
 use OpalTypes;
 
+# setup constants
+$CGI::POST_MAX = 1024 * 100; # Limit post to 100kB
+$CGI::DISABLE_UPLOADS = 1; # Disallow file uploads
+
 my $service_url = "@OPAL@";
 my $service_version = "@S_VERSION@";
 my $refresh = 60;

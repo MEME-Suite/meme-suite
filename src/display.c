@@ -662,11 +662,30 @@ static void print_block_diagrams(
     char *name = s->sample_name;
     int lseq = s->length;
     char *sequence = s->seq;
+    int col, offset;
     TILING tiling = score_tile_diagram(NULL, sequence, lseq, los, nmotifs,
       dna, stype, FALSE, xlate_dna, best_motifs, TRUE, pv, m_thresh, w_thresh,
       use_seq_p, FALSE, NULL);
-    fprintf(outfile, "%-*.*s %16.2e  %s\n", MSN, MSN, name, tiling.pv,
-      tiling.diagram);
+    fprintf(outfile, "%-*.*s %16.2e  ", MSN, MSN, name, tiling.pv);
+    col = 43; offset = 0;
+    while (tiling.diagram[offset] != '\0') {
+      int j, max, last;
+      max = offset + (PAGEWIDTH - col - 1);
+      for (j = offset, last = offset; j < max; j++) {
+        if (tiling.diagram[j] == '\0') {
+          last = j;
+          break;
+        }
+        if (tiling.diagram[j] == '_') last = j+1;
+      }
+      if (tiling.diagram[last] != '\0') {
+        fprintf(outfile, "%.*s\\\n", (last-offset), tiling.diagram+offset); col = 0;
+        fputs("    ", outfile); col += 4;
+      } else {
+        fprintf(outfile, "%s\n", tiling.diagram+offset); col = 0;
+      }
+      offset = last;
+    }
     free_tiling(tiling);
   } /* sequence */
 

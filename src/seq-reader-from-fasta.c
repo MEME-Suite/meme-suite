@@ -164,7 +164,33 @@ BOOLEAN_T reset_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader) {
 static BOOLEAN_T parse_genomic_coordinates(
   SEQ_READER_FROM_FASTA_T *fasta_reader
 ) {
+  // Copy chromosome name and position to reader
+  int end_pos;
+  return (
+    parse_genomic_coordinates_helper(
+      fasta_reader->sequence_header,
+      &(fasta_reader->sequence_name),
+      &(fasta_reader->sequence_name_len),
+      &(fasta_reader->current_position),
+      &end_pos
+    )
+  );
+}
 
+/******************************************************************************
+ * This function attempts to parse genomic coordinates from the
+ * current sequence header. If successful it will return the 
+ * chromosome name, name length and starting position.
+ *
+ * Returns TRUE if it was able to find genomic coordinates, FALSE otherwise.
+ *****************************************************************************/
+BOOLEAN_T parse_genomic_coordinates_helper(
+  char*  header,	  // sequence name 
+  char** chr_name_ptr,    // chromosome name ((chr[^:]))
+  size_t * chr_name_len_ptr,// number of characters in chromosome name
+  int *  start_ptr,	  // start position of sequence (chr:(\d+)-)
+  int *  end_ptr	  // end position of sequence (chr:\d+-(\d+))
+) {
   #define NUM_SUBMATCHES 4
   #define ERROR_MESSAGE_SIZE 100
   #define BUFFER_SIZE 512
@@ -198,7 +224,6 @@ static BOOLEAN_T parse_genomic_coordinates(
   }
 
   BOOLEAN_T found_coordinates = FALSE;
-  char* header = fasta_reader->sequence_header;
   status = regexec(
     &fasta_header_regex, 
     header,
@@ -206,25 +231,36 @@ static BOOLEAN_T parse_genomic_coordinates(
     matches, 
     0
   );
+
   if(!status) {
     // The sequence header contains genomic coordinates
     found_coordinates = TRUE;
 
-    // Copy chromosome name and position to reader
+    // Get chromosome name
     char buffer[BUFFER_SIZE];
-    int name_len = matches[1].rm_eo - matches[1].rm_so;
-    strncpy(buffer, header + matches[1].rm_so, name_len);
-    buffer[name_len] = 0;
-    fasta_reader->sequence_name = strdup(buffer);
-    if (fasta_reader->sequence_name == NULL) {
+    int chr_name_len = matches[1].rm_eo - matches[1].rm_so;
+    strncpy(buffer, header + matches[1].rm_so, chr_name_len);
+    buffer[chr_name_len] = 0;
+    char *chr_name = strdup(buffer);
+    if (chr_name == NULL) {
       die("Unable to allocate memory while parsing sequence header.\n");
     }
-    fasta_reader->sequence_name_len = name_len;
+    *chr_name_ptr = chr_name;
+    *chr_name_len_ptr = chr_name_len;
+
+    // Get chromosome start position
     size_t pos_len = matches[2].rm_eo - matches[2].rm_so;
     strncpy(buffer, header + matches[2].rm_so, pos_len);
     buffer[pos_len] = 0;
-    fasta_reader->current_position = atol(buffer) - 1;
+    *start_ptr = atol(buffer) - 1;
+
+    // Get chromosome end position
+    pos_len = matches[3].rm_eo - matches[3].rm_so;
+    strncpy(buffer, header + matches[3].rm_so, pos_len);
+    buffer[pos_len] = 0;
+    *end_ptr = atol(buffer) - 1;
   }
+
   else if(status != REG_NOMATCH ){
     regerror(status, &fasta_header_regex, error_message, 100);
     die("Error trying to parse genome coordinates from sequence header: %s\n"
@@ -233,6 +269,7 @@ static BOOLEAN_T parse_genomic_coordinates(
         error_message
     );
   }
+
   else {
     found_coordinates = FALSE;
   }

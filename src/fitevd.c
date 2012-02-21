@@ -100,6 +100,8 @@ static void init_evd(EVD *evd) {
 
 static void init_score_set(SCORE_SET *score_set) {
   score_set->n = 0;         // number of scores in set
+  score_set->max_scores_saved = 0; // Array size for reservoir sampling.
+  score_set->num_scores_seen = 0;  // Counter for reservoir sampling
   score_set->scores = NULL; // array containing X = {(s_i,t_i)}
   score_set->max_t = 0;     // maximum target length (t_i)
   score_set->q = 0;         // length of query
@@ -219,6 +221,8 @@ extern SCORE_SET *set_up_score_set(
   mm_resize(score_set, 1, SCORE_SET);  // Create score set.
   score_set->scores = NULL;  // array of scores & lengths
   score_set->n = 0;          // number of scores saved
+  score_set->max_scores_saved = 0; // Array size for reservoir sampling.
+  score_set->num_scores_seen = 0;  // Counter for reservoir sampling
   score_set->max_t = 0;      // length of longest sequence
   score_set->q = 1;          // assume query has length 1
   score_set->negatives_only = negatives_only;
@@ -638,6 +642,7 @@ static EVD_SET fitexp(
         valid_n, min_scores
     );
     fprintf(stderr, "%s\n", evd_set.msg);
+    myfree(evds);
     return(evd_set);
   }
 
@@ -704,6 +709,10 @@ static EVD_SET fitexp(
     if (i == valid_n - 1) break;    // All done.
   } // Range.
   nranges = g+1;
+
+  // At this point score_set.scores points to a copy of the
+  // scores array allocated in this function, and not passed outward
+  myfree(score_set.scores);
 
   // Set max_t of last group to 1.
   evds[nranges-1].max_t = 1;
@@ -1657,7 +1666,7 @@ int main(int argc, char **argv)
   }
 
   /* read in a set of scores and lengths */
-  score_set = read_scores(stdin);    /* read scores */
+  score_set = read_scores();    /* read scores */
   score_set.q = q;        /* set query length */
 
   /* estimate the parameters of the EVD */

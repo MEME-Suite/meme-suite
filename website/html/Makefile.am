@@ -22,6 +22,7 @@ memehtmldir = $(WEBDIR)
 MEME_FILES = \
   alternates.html \
   canvas-test.html \
+  centrimo.js \
   check-submission-form.js \
   cisml.css \
   cisml.pattern.html.xsl \
@@ -63,7 +64,6 @@ MEME_FILES = \
   motif_search.html \
   sample.database \
   sample.query \
-  search.js \
   selectdb.js \
   showhide.js \
   site.css \
@@ -87,7 +87,6 @@ MEME_IN_FILES = \
   mhmm-overview.in \
   mhmm-papers.in \
   resources.in \
-  search.in \
   submit-verify.in \
   template-footer.in
 
@@ -107,7 +106,6 @@ MEME_BUILT_FILES = \
   mhmm-papers.html \
   submit-verify.html \
   resources.html \
-  search.html \
   template-footer.js
 
 cisml.pattern.html.xsl: cisml.pattern.html.xsl.in Makefile
@@ -146,8 +144,8 @@ mhmm-papers.html: mhmm-papers.in Makefile
 resources.html: resources.in Makefile
 	$(SED) $(SEDSPEC) resources.in > $@
 
-search.html: search.in Makefile
-	$(SED) $(SEDSPEC) search.in > $@
+#search.html: search.in Makefile
+#	$(SED) $(SEDSPEC) search.in > $@
 
 submit-verify.html: submit-verify.in Makefile
 	$(SED) $(SEDSPEC) submit-verify.in > $@

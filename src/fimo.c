@@ -992,7 +992,6 @@ int main(int argc, char *argv[]) {
     average_freq_with_complement(DNA_ALPH, bg_freqs);
     int asize = alph_size(options.alphabet, ALPH_SIZE);
     normalize_subarray(0, asize, 0.0, bg_freqs);
-    calc_ambigs(options.alphabet, FALSE, bg_freqs);
     // Make reverse complement motifs.
     add_reverse_complements(motifs);
   }
@@ -1027,7 +1026,7 @@ int main(int argc, char *argv[]) {
     // Print the opening section of the CisML XML
     print_cisml_start(
       cisml_file,
-      cisml,
+      program_name,
       TRUE, // print header
       options.HTML_STYLESHEET, // Name of HTML XSLT stylesheet
       TRUE // print namespace in XML header
@@ -1040,7 +1039,7 @@ int main(int argc, char *argv[]) {
   // Create p-value sampling reservoir
   RESERVOIR_SAMPLER_T *reservoir = NULL;
   if (!options.text_only) {
-    reservoir = new_reservoir_sampler(10000);
+    reservoir = new_reservoir_sampler(10000, NULL);
   }
 
   /**************************************************************

@@ -309,6 +309,7 @@
             </xsl:call-template>&nbsp;<div class="help" onclick="help_popup(this, 'pop_primary')"/>
           </th>
           <th>Secondary: <xsl:call-template name="linked-motif-name"/>&nbsp;<div class="help" onclick="help_popup(this, 'pop_secondary')"/></th>
+	  <th><i>E</i>-value <div class="help" onclick="help_popup(this, 'pop_evalue')"/></th>
         </tr>
         <tr>
           <td>
@@ -327,12 +328,15 @@
               <xsl:with-param name="title_text" select="concat('Secondary: ', motif/@name)"/>
             </xsl:call-template>
           </td>
+          <td style="vertical-align:middle; text-align:right;font-weight: bold">
+            <xsl:value-of select="@evalue"/>
+          </td>
         </tr>
       </table>
       <table>
         <tr>
           <th colspan="2">Motif Spacing Histogram&nbsp;<div class="help" onclick="help_popup(this, 'pop_histogram')"/></th>
-          <th>&nbsp;</th><th colspan="2">Significant Motif Spacings&nbsp;<div class="help" onclick="help_popup(this, 'pop_spacings')"/></th><th>&nbsp;</th>
+          <th>&nbsp;</th><th colspan="2">Significant Motif Spacings (<i>p</i>&lt;<xsl:value-of select="/spamo/model/bin_pvalue_cutoff"/>)&nbsp;<div class="help" onclick="help_popup(this, 'pop_spacings')"/></th><th>&nbsp;</th>
         </tr>
         <tr>
           <th style="width:175px">Upstream</th><th style="width:175px">Downstream</th>
@@ -411,13 +415,25 @@
                   </xsl:call-template>
               </xsl:when>
               <xsl:otherwise>
-                <h4>Secondary Motif&nbsp;<div class="help" onclick="help_popup(this, 'pop_secondary')"/></h4>
-                <xsl:call-template name="motif-logo">
-                  <xsl:with-param name="motif_id" select="$sid"/>
-                  <xsl:with-param name="replace_id" select="concat($sid, '_ssm')"/>
-                  <xsl:with-param name="group_id" select="$sid"/>
-                  <xsl:with-param name="title_text" select="concat('Similar Secondary: ', motif/@name)"/>
-                </xsl:call-template>
+                <table>
+		  <tr>
+		    <th>Secondary Motif&nbsp;<div class="help" onclick="help_popup(this, 'pop_secondary')"/></th>
+		    <th><i>E</i>-value <div class="help" onclick="help_popup(this, 'pop_evalue')"/></th>
+		  </tr>
+		  <tr>
+		    <td>
+		      <xsl:call-template name="motif-logo">
+			<xsl:with-param name="motif_id" select="$sid"/>
+			<xsl:with-param name="replace_id" select="concat($sid, '_ssm')"/>
+			<xsl:with-param name="group_id" select="$sid"/>
+			<xsl:with-param name="title_text" select="concat('Similar Secondary: ', motif/@name)"/>
+		      </xsl:call-template>
+		    </td>
+		    <td style="vertical-align:middle; text-align:right; font-weight: bold">
+		      <xsl:value-of select="@evalue"/>
+		    </td>
+		  </tr>
+		</table>
               </xsl:otherwise>
             </xsl:choose>
             </td>
@@ -924,13 +940,13 @@ consensus.
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_secondary_databases_sig_motifs">
-      <p>The number of motifs with significant spacings that were not 
-        considered too similar to another motif.</p>
+      <p>The number of motifs with significant <i>E</i>-values whose
+	significant spacings were not considered too similar to those of another motif.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_secondary_databases_redundant_motifs">
-      <p>The count of motifs that while having significant spacings were less 
+      <p>The number of motifs that while having significant spacings were less 
         signficant than another motif that matched
       most of the same sites.</p>
     <div style="float:right; bottom:0px;">[ 
@@ -949,6 +965,15 @@ consensus.
         shown in the histogram below.</p>
       <p>Sections of the motif with a gray background have been trimmed and 
         were not used for scanning.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_evalue">
+      <p>The <i>E</i>-value is the lowest <i>p</i>-value of any spacing of the
+	secondary motif times the number of secondary motifs.
+        It estimates the expected number of <i>random</i> secondary motifs that
+	would have the observed minimum <i>p</i>-value or less.
+      </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -979,18 +1004,22 @@ consensus.
         quadrants as they relate to the quadrants of the graph.</p>
       <dl>
       <dt><b>P-value</b></dt> 
-      <dd>is the probability that the spacing happened by chance.</dd> 
+      <dd>is the probability of the observed number (or more) sequences
+          having the observed spacing between the primary and secondary motif,
+          adjusted for multiple tests.  The number of multiple tests is the 
+	  number of spacing bins (the number of bars in the histogram)
+	  tested for significance.</dd> 
       <dt><b>Gap</b></dt> 
       <dd>is the space between the primary and secondary motifs where a value 
         of zero means there is no space between them.</dd> 
       <dt><b>#</b></dt> 
-      <dd>is the count of sequences where that spacing was observed.</dd>
+      <dd>is the number of sequences where that spacing was observed.</dd>
       </dl>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_seqtotal">
-      <p>The total count of sequences that have a match for both the primary 
+      <p>The total number of sequences that have a match for both the primary 
         motif and this secondary motif.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>

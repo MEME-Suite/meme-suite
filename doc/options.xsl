@@ -369,16 +369,16 @@
     This option may be repeated.
   </xsl:template>
 
-  <xsl:template match="command-option[@name='motif-e-thresh']">
-    <code>--motif-e-thresh <i>&lt;ev&gt;</i></code>
-    - Only motifs with E-values less than 
-    <code><i>&lt;ev&gt;</i></code> will be used to build the HMM.
-  </xsl:template>
-
-  <xsl:template match="command-option[@name='motif-p-thresh']">
-    <code>--motif-p-thresh <i>&lt;pv&gt;</i></code>
-    - Only motif occurences with p-values less than 
-    <code><i>&lt;pv&gt;</i></code> will be used to build the HMM.
+  <xsl:template match="command-option[@name='motif-pthresh']">
+    <code>--motif-pthresh <i>&lt;pv&gt;</i></code>
+    sets the scale for calculating <i>pscores</i> for motif hits.
+    The default value is 0.0005.
+    The p-score for a hit with <i>p-</i>value <i>p</i> is
+    <p />
+      <div style="margin-left: 2em">
+      <i>S = -log<sub>2</sub>(p/pthresh),</i>
+      </div>
+    <p />
   </xsl:template>
 
   <xsl:template match="command-option[@name='motif-pseudo']">
@@ -477,14 +477,30 @@
     strandedness of the motif.
   </xsl:template>
 
+  <xsl:template match="command-option[@name='output-ethresh']">
+    <code>--output-ethresh <i>&lt;float&gt;</i></code>
+    - The E-value threshold for displaying search results.
+    If the E-value of a match is greater than this value,
+    then the match will not be printed. 
+    The default E-value threshold is 10.0.
+    If any combination of <code>--output-ethresh</code>, 
+    <code>--output-pthresh</code>,
+    or <code>--output-qthresh</code> is given,
+    whichever option occurs last on the command line
+    will determine the effective output filter.
+  </xsl:template>
+
   <xsl:template match="command-option[@name='output-pthresh']">
     <code>--output-pthresh <i>&lt;float&gt;</i></code>
     - The p-value threshold for displaying search results.
     If the p-value of a match is greater than this value,
     then the match will not be printed. 
-    Using the <code>--output-pthresh</code> 
-    option will set the q-value threshold to 1.0.
-    The default p-value threshold is 1e-4.
+    By default, a p-value threshold is not used.
+    If any combination of <code>--output-ethresh</code>, 
+    <code>--output-pthresh</code>,
+    or <code>--output-qthresh</code> is given,
+    whichever option occurs last on the command line
+    will determine the effective output filter.
   </xsl:template>
 
   <xsl:template match="command-option[@name='output-qthresh']">
@@ -492,9 +508,12 @@
     - The q-value threshold for displaying search results.
     If the q-value of a match is greater than this value,
     then the match will not be printed.
-    Using the <code>--output-qthresh</code> 
-    option will set the p-value threshold to 1.0.
-    The default q-value threshold is 1.0.
+    By default, a q-value threshold is not used.
+    If any combination of <code>--output-ethresh</code>, 
+    <code>--output-pthresh</code>,
+    or <code>--output-qthresh</code> is given,
+    whichever option occurs last on the command line
+    will determine the effective output filter.
   </xsl:template>
 
   <xsl:template match="command-option[@name='p-score']">
@@ -880,7 +899,7 @@
   
   <xsl:template match="command-option[@program='ama' and @name='scoring']">
     <code>--scoring avg-odds|max-odds </code>
-    - Indicates whether the average or the maximum likelihood ratio (odds)
+    - indicates whether the average or the maximum likelihood ratio (odds)
         score should be calculated (default avg-odds).
         If max-odds is chosen, no <i>p</i>-value will be printed.
   </xsl:template>
@@ -1087,7 +1106,70 @@
     based on the motif file or files. See also <code>--bgformat</code>
   </xsl:template>
 
+  <xsl:template match="command-option[@program='ame' and @name='method']"> 
+    <code>--method<i>&lt;fisher|mhg|4dmhg|ranksum|linreg|spearman&gt;</i></code> 
+    - Select the association function for testing motif enrichment significance.
+    Note that linear regression and spearman rank correlation tests do not calculate
+    p-values. Please use RAMEN if you desire to use linear regression with <i>p</i>-values.
+  </xsl:template>
 
+  <xsl:template match="command-option[@program='ame' and @name='scoring']"> 
+	  <code>--scoring<i>&lt;avg|max|sum|totalhits&gt;</i></code> 
+    - Method of scoring motif enrichment. Either average-odds, the maximum (single-site) odds,
+    the sum of odds, or counting individual hits that are more significant than a threshold.
+    If using <code>totalhits</code> mode, please see also<code>--pvalue-threshold</code>
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='ame' and @name='rsmethod']"> 
+    <code>--rsmethod<i>&lt;better|quick&gt;</i></code> 
+    - Select whether to use a proper ranksum test (<code>better</code>) or a faster
+    heuristic. Default is to use the proper test.
+  </xsl:template>
+ 
+  <xsl:template match="command-option[@program='ame' and @name='poslist']"> 
+    <code>--poslist<i>&lt;fl|pwm&gt;</i></code> 
+    - For partition maximization, test thresholds on either X (pwm) or Y (fluorescence score).
+    Default is fluorescence score.
+    Only applies for partition maximisation and for the Ranksum test.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='ame' and @name='log-fscores']"> 
+    <code>--log-fscores</code> 
+    - For linear regression and spearman tests only: regress using
+    ln(fluorescence score), rather than the score directly.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='ame' and @name='log-pwmscores']"> 
+    <code>--log-pwmscores</code> 
+    - For linear regression and spearman tests only: regress using
+    ln(pwm score), rather than the score directly.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='ame' and @name='normalise-affinity']"> 
+    <code>--normalise-affinity</code> 
+    - Normalise motif scores so that motif scores can be compared directly. Only relevant for
+    Spearman and Linear Regression tests, where p-values are not calculated.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='ame' and @name='linreg-switchxy']"> 
+    <code>--linreg-switchxy</code> 
+    - Make the x-points fluorescence scores and the y-points PWM scores.
+    Only relevant for Spearman and Linear Regression tests.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='ame' and @name='fl-threshold']"> 
+    <code>--fl-threshold<i>&lt;p-value&gt;</i></code> 
+    - Only used if <code>--poslist</code> is in use. <i>Maximum</i> fluorescence
+    p-value to consider as a 'positive' when labelling positives.
+    Default is 1e-3.
+    Use for Fisher Test with either SUM, AVG or MAX scoring only.
+    </xsl:template>
+
+  <xsl:template match="command-option[@program='ame' and @name='pwm-threshold']"> 
+    <code>--pwm-threshold<i>&lt;score&gt;</i></code> 
+    - Minimum PWM score to call a sequence a 'positive'. Default is 1.
+    Use for Fisher Test with either SUM, AVG or MAX scoring only.
+  </xsl:template>
 
   <xsl:template match="command-option[@name='bgformat']">
   <code>--bgformat 0..2</code> - Source for determining background frequencies<br />

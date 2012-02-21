@@ -79,13 +79,12 @@ SCRIPTS_METAMEME = changetoweb metameme oldmeme2meme
 module_SCRIPTS = $(MODULES_MEME) $(MODULES_METAMEME)
 bin_SCRIPTS = $(SCRIPTS_METAMEME)
 
-# The Meta-MEME web application requires the dot and convert utilities
+# The Meta-MEME web application requires the convert utility
 # to be in $(bindir) due to restrictions on the PATH set by perl
 # taint mode.
 install-exec-hook:
 if WEBSITE
 	if test ! -e $(bindir)/convert; then ln -sf $(CONVERT) $(bindir)/convert; fi
-	if test ! -e $(bindir)/dot; then ln -sf $(DOT) $(bindir)/dot; fi
 endif
 
 # If .svnignore file doesn't exist

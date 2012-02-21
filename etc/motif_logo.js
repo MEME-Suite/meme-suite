@@ -302,19 +302,19 @@
       } else { 
         // assume pspm is a nested array
         this.motif_length = pspm.length;
-        this.alpha_length = (pspm.length > 0 ? pspm[0].length : 0);
+        this.alph_length = (pspm.length > 0 ? pspm[0].length : 0);
         this.pspm = new Array(this.motif_length);
         // copy pspm and check
         for (var row = 0; row < this.motif_length; row++) {
-          if (this.alpha_length != pspm[row].length) throw "COLUMN_MISMATCH";
-          this.pspm[row] = new Array(this.alpha_length);
+          if (this.alph_length != pspm[row].length) throw "COLUMN_MISMATCH";
+          this.pspm[row] = new Array(this.alph_length);
           var row_sum = 0;
-          for (var col = 0; col < this.alpha_length; col++) {
+          for (var col = 0; col < this.alph_length; col++) {
+            this.pspm[row][col] = pspm[row][col];
             row_sum += this.pspm[row][col];
-            this.pspm[row][col] = 0 + pspm[row][col];
           }
           var delta = 0.1
-          if ((row_sum > 1 && (row_sum - 1) > delta) || 
+          if (isNaN(row_sum) || (row_sum > 1 && (row_sum - 1) > delta) || 
               (row_sum < 1 && (1 - row_sum) > delta)) {
             throw "INVALID_SUM";
           }

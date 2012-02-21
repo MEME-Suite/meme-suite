@@ -31,24 +31,24 @@
   <tr><td class="table_label">Pseudocount Weight</td>
   <td><!-- TMPL_VAR NAME=bgweight --></td></tr>
   <!-- /TMPL_IF -->
-  <!-- TMPL_IF NAME=p_thresh -->
+  <!-- TMPL_IF NAME=motif_pvthresh -->
   <tr><td class="table_label">Motif hit p-value threshold</td>
-  <td><!-- TMPL_VAR NAME=p_thresh --></td></tr>
+  <td><!-- TMPL_VAR NAME=motif_pvthresh --></td></tr>
   <!-- /TMPL_IF -->
   <!-- TMPL_IF NAME=max_gap -->
   <tr><td class="table_label">Maximum distance between adjacent hits</td>
   <td><!-- TMPL_VAR NAME=max_gap --></td></tr>
   <!-- /TMPL_IF -->
-  <!-- TMPL_IF NAME=e_thresh -->
-  <tr><td class="table_label">Print matches with E-value</td>
-  <td>&lt;<!-- TMPL_VAR NAME=e_thresh --></td></tr>
+  <!-- TMPL_IF NAME=output_evthresh -->
+  <tr><td class="table_label">Print matches with E-value less than</td>
+  <td>&lt;<!-- TMPL_VAR NAME=output_evthresh --></td></tr>
   <!-- /TMPL_IF -->
 </table>
 <!--
   $template->param(bgweight => $data->{BGWEIGHT});
-  $template->param(p_thresh => $data->{P_THRESH});
+  $template->param(motif_pvthresh => $data->{MOTIF_PVTHRESH});
   $template->param(max_gap => $data->{MAX_GAP});
-  $template->param(e_thresh => $data->{E_THRESH});  
+  $template->param(output_evthresh => $data->{OUTPUT_EVTHRESH});  
 -->
 <h5 class="section_label">Motifs Details</h5>
 <table class="info">

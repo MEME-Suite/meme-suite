@@ -4,7 +4,7 @@
 # CREATE DATE: 7-13-97
 # PROJECT: MHMM
 # COPYRIGHT: 2008, University of Washington
-# DESCRIPTION: Run a complete set of tests on the Meta-MEME software.
+# DESCRIPTION: Run a complete set of tests on the MEME Suite
 
 use strict;
 use warnings;
@@ -13,8 +13,9 @@ use Cwd qw(abs_path);
 use Fcntl qw(SEEK_SET O_RDONLY);
 use File::Basename qw(fileparse);
 use File::Copy qw(copy);
-use File::Path qw(rmtree);
+use File::Path qw(mkpath rmtree);
 use File::Spec::Functions qw(catfile catdir tmpdir);
+use File::Temp qw(tempfile);
 use Getopt::Long;
 use Pod::Usage;
 
@@ -31,6 +32,7 @@ metatest [options]
     -update             update expected program output
     -complete           test additional programs
     -halt               stop after any failed tests
+    -nocleanup          leave behind tested files that failed
 
 =head1 OPTIONS
 
@@ -57,286 +59,696 @@ fasta-center, fimo, gomo, mhmms, motiph, psp-gen, qvalue, rha, shadow, tomtom.
 
 =cut
 
-# Set defaults for global variables.
-my $complete = 0;
-my $continue = 1;
-my $update = 0;
-my $tmpdir = '@TMP_DIR@';
-$tmpdir = &tmpdir() if ($tmpdir eq '' || $tmpdir =~ m/^\@TMP[_]DIR\@$/);
+my $etc_dir;
+my $scripts_dir;
+my $src_dir;
+my $skip_xml = 0; #FALSE
 
-GetOptions(
-  "update" => \$update, "complete" => \$complete, 
-  "halt" => sub {$continue = 0}
-) or pod2usage(2);
+&main();
 
-# find the location of the script
-my ($script_name, $script_dir) = fileparse(__FILE__);
-$script_dir = abs_path($script_dir);
+sub main {
+  # Set defaults
+  my $complete = 0;
+  my $update = 0;
+  my $continue = 1;
+  my $cleanup = 1;
 
-# add script location to search path
-unshift(@INC, $script_dir);
+  GetOptions(
+    "update" => \$update, "complete" => \$complete, 
+    "halt" => sub {$continue = 0; $cleanup = 0;}, 
+    "nocleanup" => sub {$cleanup = 0}
+  ) or pod2usage(2);
 
-require ExecUtils; # invoke, stringify_args
-require DiffXML; # diff_xml
+  # find the location of the script
+  my $script_name;
+  ($script_name, $scripts_dir) = fileparse(__FILE__);
+  $scripts_dir = abs_path($scripts_dir);
 
-# now assuming the script is in the scripts subdirectory
-# the distribution directory should be just above it
-my $dist_dir = abs_path(catdir($script_dir, '..'));
+  # add script location to search path
+  unshift(@INC, $scripts_dir);
 
-# change the current directory to the tests directory
-chdir(catdir($dist_dir, 'tests'));
+  require ExecUtils;
+  ExecUtils->import('invoke');
+  eval {
+    require DiffXML;
+    DiffXML->import('diff_xml');
+  };
+  if ($@) {
+    print STDERR "Warning: Perl module XML::Parser::Expat is not installed so tests on XML will be skipped.\n";
+    $skip_xml = 1; #TRUE
+  }
 
-my $etc_dir = catdir($dist_dir, 'etc');
-my $src_dir = catdir($dist_dir, 'src');
+  # now assuming the script is in the scripts subdirectory
+  # the distribution directory should be just above it
+  my $dist_dir = abs_path(catdir($scripts_dir, '..'));
 
-my $test_results = 0;
+  # change the current directory to the tests directory
+  chdir(catdir($dist_dir, 'tests'));
 
-if ($complete) {
-  &test_scaffold("crp0", 1);
-  &test_scaffold("lipo", 0);
-}
-#&test_core("crp0", 1);
-#&test_core("lipo", 0);
+  $src_dir = catdir($dist_dir, 'src');
+  $etc_dir = catdir($dist_dir, 'etc');
 
-# Set the location of the stylesheets
-$ENV{'MEME_ETC_DIR'} = $etc_dir;
-$ENV{'MEME_BIN_DIR'} = $src_dir;
+  my $test_results = 0;
 
-# Test SpaMo
-$test_results += &test_spamo();
+  # Set the location of the stylesheets
+  $ENV{'MEME_ETC_DIR'} = $etc_dir;
+  $ENV{'MEME_BIN_DIR'} = $src_dir;
 
-# Test DREME
-$test_results += &test_dreme();
+  # Test AMA
+  $test_results += &test_ama($complete, $update, $continue, $cleanup);
+  # Test AME
+  $test_results += &test_ame($complete, $update, $continue, $cleanup);
+  # Test CentriMo
+  $test_results += &test_centrimo($complete, $update, $continue, $cleanup);
+  # Test DREME
+  $test_results += &test_dreme($complete, $update, $continue, $cleanup);
+  # Test fasta-center
+  $test_results += &test_fasta_center($complete, $update, $continue, $cleanup);
+  # Test fasta-dinucleotide-shuffle
+  $test_results += &test_fasta_dinucleotide_shuffle($complete, $update, $continue, $cleanup);
+  # Test FIMO
+  $test_results += &test_fimo($complete, $update, $continue, $cleanup);
+  # Test GOMO
+  $test_results += &test_gomo($complete, $update, $continue, $cleanup);
+  # Test MCAST
+  $test_results += &test_mcast($complete, $update, $continue, $cleanup);
+  # Test MHMMS
+  $test_results += &test_mhmms($complete, $update, $continue, $cleanup);
+  # Test MHMMScan
+  $test_results += &test_mhmmscan($complete, $update, $continue, $cleanup);
+  # Test Motiph
+  $test_results += &test_motiph($complete, $update, $continue, $cleanup);
+  # Test psp-gen
+  $test_results += &test_pspgen($complete, $update, $continue, $cleanup);
+  # Test qvalue
+  $test_results += &test_qvalue($complete, $update, $continue, $cleanup);
+  # Test Shadow
+  $test_results += &test_shadow($complete, $update, $continue, $cleanup);
+  # Test SpaMo
+  $test_results += &test_spamo($complete, $update, $continue, $cleanup);
+  # Test Tomtom
+  $test_results += &test_tomtom($complete, $update, $continue, $cleanup);
 
-# Test CentriMo
-$test_results += &test_centrimo();
-    
-# Test mcast (basic)
-$test_results += &test_program($update, $continue, "mcast", 
-  "--text -verbosity 1 --quiet"
-    . " meme/meme.lex0.zoops"
-    . " common/lex0.s",
-    "mcast/lex0.zoops.mcast");
+  # other tests
+  if ($complete) {
+    &test_scaffold($update, $continue, "crp0", 1);
+    &test_scaffold($update, $continue, "lipo", 0);
+  }
+  #&test_core($update, $continue, "crp0", 1);
+  #&test_core($update, $continue, "lipo", 0);
 
-# Test mhmms with --maxseqs option (r1635)
-$test_results += &test_program($update, $continue, "mhmms", 
-  "--maxseqs 3 --quiet"
-    . " mhmm/crp0.linear.mhmm"
-    . " common/crp0.fasta",
-    "mhmms/r1635.maxseqs.mhmms");
-
-# Test mhmms with --global option (r1635)
-$test_results += &test_program($update, $continue, "mhmms", 
-  "--global --quiet"
-    . " mhmm/lipo.linear.mhmm"
-    . " common/lipo.fasta",
-    "mhmms/r1635.global.mhmms");
-
-# Test mhmms for bug where runs of 
-# spacer states are scored as matches (r1635).
-# With theses input files mhmms should find no matches.
-$test_results += &test_program($update, $continue, "mhmms", 
-  "--quiet --motif-scoring"
-    . " mhmm/lipo.linear.mhmm"
-    . " mhmms/r1635.fasta",
-    "mhmms/r1635.mhmms");
-
-# Test mhmms for segmentation fault when --motif-scoring option 
-# is used. (r1584)
-$test_results += &test_program($update, $continue, "mhmms", 
-  "--motif-scoring --quiet"
-    . " mhmms/r1584.hmm"
-    . " mhmms/r1584.fasta",
-    "mhmms/r1584.mhmms");
-
-# Test psp-gen on DNA
-$test_results += &test_program($update, $continue, "psp-gen", 
-  "-revcomp "
-    . " -pos psp-gen/one-peak-dna.fasta"
-    . " -neg psp-gen/all-A.fasta",
-    "psp-gen/one-peak-dna-revcomp.psp",
-    $script_dir);
-
-# Test psp-gen on protein
-$test_results += &test_program($update, $continue, "psp-gen", 
-  "-alpha prot -maxrange -triples "
-    . " -pos psp-gen/one-peak-protein.fasta"
-    . " -neg psp-gen/all-A.fasta",
-    "psp-gen/one-peak-protein.psp",
-    $script_dir);
-
-# Test fimo
-# The MEME_ETC_DIR contains the needed style sheets.
-$test_results += &test_program($update, $continue, "fimo", 
-  "--text --motif-pseudo 0.01"
-    . " fimo/MCM1.meme.html"
-    . " fimo/spiked.fasta",
-    "fimo/fimo.txt");
-
-# Test fimo with --motif option
-# The MEME_ETC_DIR contains the needed style sheets.
-$test_results += &test_program($update, $continue, "fimo", 
-  "--text --motif 2 --motif 3"
-    . " --output-pthresh 0.01"
-    . " common/crp0.meme.html"
-    . " motiph/spiked.fasta",
-    "fimo/fimo-motif23.txt");
-
-# Test fimo with --psp and --prior-dist options
-# The MEME_ETC_DIR contains the needed style sheets.
-$test_results += &test_program($update, $continue, "fimo", 
-  "--text "
-    . " --psp fimo/GCN4_YPD.psp "
-    . " --prior-dist fimo/prior.dist.txt "
-    . " fimo/GCN4.meme "
-    . " fimo/GCN4_YPD.fasta",
-    "fimo/fimo-priors.txt");
-
-# Test fimo with --psp and --prior-dist options
-# with genomic coordinates provied in PSP and fasta files.
-# The MEME_ETC_DIR contains the needed style sheets.
-$test_results += &test_program($update, $continue, "fimo", 
-  "--text "
-    . " --psp fimo/GCN4_YPD-genomic.psp "
-    . " --prior-dist fimo/prior.dist.txt "
-    . " fimo/GCN4.meme "
-    . " fimo/GCN4_YPD-genomic.fasta",
-    "fimo/fimo-priors-genomic.txt");
-
-# Test ama with maxodds scoring
-$test_results += &test_program($update, $continue, "ama",
-  " --verbosity 1 --scoring max-odds"
-    . " gomo/motif.meme"
-    . " gomo/seqs.fasta"
-    . " gomo/seqs.bg",
-    "gomo/ama.withMaxodds.xml");
-
-# Test ama with redundant sequences
-$test_results += &test_program($update, $continue, "ama",
-" --pvalues --verbosity 1 --cs" 
-. " gomo/motif.meme"
-. " gomo/seqs_red.fasta"
-. " gomo/seqs.norc.bg",
-"gomo/ama.redundant.xml");
-
-# Test gomo on single species
-$test_results += &test_program($update, $continue, "gomo", 
-  " --nostatus --verbosity 1 --text" 
-    . " gomo/GO2Gene.map.csv"
-    . " gomo/ama.nozscoring.xml",
-    "gomo/gomo.smallthreshold.txt");
-
-# Test gomo on multiple species
-$test_results += &test_program($update, $continue, "gomo", 
-  " --nostatus --verbosity 1 --text" 
-    . " gomo/GO2Gene.map.csv"
-    . " gomo/ama.nozscoring.xml"
-    . " gomo/ama.nozscoring.xml",
-    "gomo/gomo.multipeSpecies.txt");
-
-# Test motiph
-$test_results += &test_program($update, $continue, "motiph", 
-  "--seed 0 --bg 2.0 --pseudocount 0.01 --text "
-    . " motiph/spiked.aln"
-    . " motiph/yeast.tree"
-    . " motiph/MCM1.meme.html",
-    "motiph/motiph.gff");
-
-# Test motiph with --motif option
-$test_results += &test_program($update, $continue, "motiph", 
-  "--seed 0 --bg 2.0 --pseudocount 0.01 --text  "
-    . " --output-pthresh 1.0"
-    . " --motif 2 --motif 3"
-    . " motiph/spiked.aln"
-    . " motiph/yeast.tree"
-    . " common/crp0.meme.html",
-    "motiph/motiph-motif23.gff");
-
-# Test shadow 
-$test_results += &test_program($update, $continue, "shadow", 
-  "--output-pthresh 0.1 --bg 2.0 --text"
-    . " motiph/spiked.aln"
-    . " motiph/yeast.tree",
-    "motiph/shadow.gff");
-
-# tomtom test is failing on some platforms. Issue with platfrom variation
-# in random number generators? FIXME
-# Test tomtom (7 distance measures)
-foreach my $score (
-    "allr",
-    "ed",
-    "kullback",
-    "pearson", 
-    "sandelin",
-    "blic1",
-    "blic5"
-    ) {
-  $test_results += &test_program($update, $continue, "tomtom", 
-    "-verbosity 1 -seed 1 -dist " . $score . " -text -incomplete-scores"
-    . " common/sample.meme common/sample.meme",
-    "tomtom/tomtom.out." . $score);
+  printf('*' x 79 . "\n");
+  print "Warning: XML tests were skipped due to missing Perl module XML::Parser::Expat!\n" if $skip_xml;
+  exit($test_results);
 }
 
-# Test Tomtom using complete scoring
-# (7 distance measures)
-foreach my $score (
-    "allr",
-    "ed",
-    "kullback",
-    "pearson", 
-    "sandelin",
-    "blic1",
-    "blic5"
-    ) {
-  $test_results += &test_program($update, $continue, "tomtom", 
-    "-verbosity 1 -seed 1 -dist " . $score . " -text "
-    . " common/sample.meme common/sample.meme",
-    "tomtom/tomtom.complete.out." . $score);
+
+#
+# Test a program's outputs
+# This assumes that the outputs will
+# be written to a file in a directory
+# that can be deleted to cleanup.
+#
+# comparisons = [
+#   {
+#     output => "filename|-",
+#     reference => "filename",
+#     type => "text|xml",
+#     ignore => [
+#       "ignore_pattern",
+#       ...
+#     ]
+# ]
+#
+# If any of the outputs are - then it will
+# divert stdout to a file for comparison.
+# 
+# Error messages are cached unless the program
+# indicates an error or one of the comparisons
+# does not match.
+#
+sub smoke_test {
+  my (
+    $update, $continue, $cleanup, 
+    $program, $stdin, $arguments,
+    $comparisons,
+    $clean_dir, $program_dir
+  ) = @_;
+
+  my $failed = 1; #TRUE
+  my $updatable = 0; #FALSE
+  my $sep = '-' x 79 . "\n";
+  my $comparison;
+  my $separate_stdout = 0; #FALSE
+  my $comparison_count = scalar(@{$comparisons});
+
+  $program_dir = $src_dir unless $program_dir;
+
+  # Tell the user what's happening.
+  printf('*' x 79 . "\n");
+  printf("Testing $program . . . \n");
+
+  # check if any comparisons use stdout
+  for (my $i = 0; $i < $comparison_count; $i++) {
+    $comparison = @{$comparisons}[$i];
+    if ($comparison->{output} eq '-') {
+      $separate_stdout = 1; #TRUE
+      last;
+    }
+  }
+
+  # run the program, storing the messages
+  my ($status, $messages, $stdout_fh, $stdout_fn, $cmd);
+  my %with_stdin = ();
+  %with_stdin = (IN_FILE => $stdin) if (defined($stdin) && -e $stdin);
+  if ($separate_stdout) {
+    mkpath($clean_dir) unless (-e $clean_dir);
+    ($stdout_fh, $stdout_fn) = tempfile($program . '_stdout_XXXXX', DIR => $clean_dir, UNLINK => 0);
+    $status = &ExecUtils::invoke(PROG => $program, BIN => $program_dir, ARGS => $arguments, 
+        OUT_FILE => $stdout_fh, ERR_VAR => \$messages, CMD => \$cmd, %with_stdin);
+    close($stdout_fh);
+  } else {
+    $status = &ExecUtils::invoke(PROG => $program, BIN => $program_dir, ARGS => $arguments, 
+        ALL_VAR => \$messages, CMD => \$cmd, %with_stdin);
+  }
+
+  # Print out the command
+  print $cmd, "\n";
+
+  # check status
+  print $messages, $sep if $status; # print the messages in case it has clues
+  if ($status == -1) {
+    printf("Failed to run %s: %s\n", $program, $!);
+  } elsif ($status & 127) {
+    printf(
+      "%s died with signal %d, %s coredump.\n", 
+      $program, ($status & 127), ($status & 128) ? 'with' : 'without'
+    );
+  } elsif ($status != 0) {
+    printf("%s exited with value %d indicating failure.\n", $program, $? >> 8);
+  }
+  goto CLEANUP if $status;
+
+  $updatable = 1; #TRUE (assume)
+  $failed = 0; #FALSE
+  for (my $i = 0; $i < $comparison_count; $i++) {
+    $comparison = @{$comparisons}[$i];
+    my ($output, $reference, $type, $ignore);
+    $output = $comparison->{output};
+    $reference = $comparison->{reference};
+    $type = $comparison->{type};
+    $ignore = $comparison->{ignore};
+    $ignore = [] unless defined($ignore);
+
+    $output = $stdout_fn if ($output eq '-');
+
+    # check that the output we're expecting actually exists
+    unless (-e $output) {
+      print $messages, $sep unless $failed; # print the messages in case it has clues
+      printf("%s did not create the file \"%s\"\n", $program, $output);
+      $updatable = 0; #FALSE (no file to allow update)
+      $failed = 1; #TRUE
+      next;
+    }
+    # check that the reference xml exists
+    unless (-e $reference) {
+      print $messages, $sep unless $failed; # print the messages in case it has clues
+      printf("Could not find the reference file \"%s\"\n", $reference);
+      $failed = 1; #TRUE
+      next;
+    }
+
+    my $diff;
+    if ($type eq 'xml') {
+      unless ($skip_xml) {
+        $diff = &DiffXML::diff_xml($reference, $output, @{$ignore});
+      }
+    } else { # $type eq 'text'
+      # Build the string describing patterns to ignore in diff.
+      my $ignore_string = "";
+      foreach my $item (@{$ignore}) {
+        $ignore_string .= "-I \"$item\" ";
+      }
+      $diff = `diff $ignore_string $reference $output`;
+    }
+    # see if any differences were found
+    if ($diff) {
+      print $messages, $sep unless $failed; # print the messages in case it has clues
+      print $diff;
+      $failed = 1; #TRUE
+    }
+  }
+
+  # update
+  if ($failed && $update && $updatable) {
+    print("Updating reference files.\n");
+    for (my $i = 0; $i < $comparison_count; $i++) {
+      $comparison = @{$comparisons}[$i];
+      my $output = $comparison->{output};
+      $output = $stdout_fn if ($output eq '-');
+      copy($output, $comparison->{reference});
+    }
+  }
+CLEANUP:
+  # remove the result folder
+  if (-e $clean_dir && (!$failed || $cleanup)) {
+    rmtree($clean_dir);
+  }
+  # print the test result
+  if ($failed) {
+    printf("FAIL\n");
+    exit(1) unless $continue;
+  } else {
+    printf("SUCCESS\n");
+  }
+  return $failed;
 }
 
-# qvalue test is failing on some platforms. Issue with platfrom variation
-# in random number generators? FIXME
-$test_results += &test_program($update, $continue, "qvalue",
-        "--header 1 --append --column 2 --seed 7718 qvalue/uniform.txt", 
-        "qvalue/uniform.out");
+##############################################################################
+#                      TEST PROGRAMS
+##############################################################################
 
-if (0) { # TLB; broken test
-$test_results += &test_program($update, $continue, "qvalue",
-        "--null qvalue/null.txt qvalue/observed.txt", 
-        "qvalue/observed.out");
+sub test_ama {
+  my ($complete, $update, $continue, $cleanup) = @_;
+  my $test_results = 0;
+  # Test ama with maxodds scoring
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'ama', '',
+    ['--verbosity', 1, '--scoring', 'max-odds', 'gomo/motif.meme', 
+      'gomo/seqs.fasta', 'gomo/seqs.bg'],
+    [{output => '-', reference => 'gomo/ama.withMaxodds.xml', type => 'text'}],
+    'results/gomo1');
+
+  # Test ama with redundant sequences
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'ama', '',
+    ['--pvalues', '--verbosity', 1, '--cs', 'gomo/motif.meme', 
+      'gomo/seqs_red.fasta', 'gomo/seqs.norc.bg'],
+    [{output => '-', reference => 'gomo/ama.redundant.xml', type => 'text'}],
+    'results/gomo2');
+
+  return $test_results;
 }
 
-# Test fasta-center 
-$test_results += &test_program($update, $continue, "fasta-center", 
-  "-len 100 < ../doc/examples/sample-dna-Klf1-200.fa",
-    "../doc/examples/sample-dna-Klf1-200-100.fa",
-    "../scripts");
+sub test_ame {
+  my ($complete, $update, $continue, $cleanup) = @_;
+  my $test_results = 0;
+  # combine dinuc output with sequences to make a background for AME:
+  # we should really slurp and dump to be non-UNIX-dependent
+  my $combined = "/var/tmp/sample-dna-Klf1-$$";
+  `cat Klf1-200-100.s Klf1-200-100-shuffled.s > $combined`;
 
-# Test dinuc shuffle
-$test_results += &test_program($update, $continue, "fasta-dinucleotide-shuffle", 
-  "-f ../doc/examples/sample-dna-Klf1-200-100.fa -t -dinuc",
-    "../doc/examples/sample-dna-Klf1-200-100-shuffled.fa",
-    "../scripts");
+  # Test AME
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'ame', '',
+    ['--oc', 'results/ame1', '--silent', '--verbose', 1, 
+      '--fix-partition', 169, '--bgformat', 0, $combined, 'Jaspar-subset.meme'],
+    [{output => 'results/ame1/ame.txt', reference => 'ame/ame.txt', type => 'text'}],
+    'results/ame1');
 
-# combine dinuc output with sequences to make a background for AME:
-# we should really slurp and dump to be non-UNIX-dependent
-`cat ../doc/examples/sample-dna-Klf1-200-100.fa ../doc/examples/sample-dna-Klf1-200-100-shuffled.fa > /var/tmp/sample-dna-Klf1-$$`;
+  unlink $combined;
 
-# Test AME
-$test_results += &test_program($update, $continue, "ame", 
-  "--silent --verbose 1 --fix-partition 169 --bgformat 0 /var/tmp/sample-dna-Klf1-$$ ".
-    "../doc/examples/Jaspar-subset.meme",
-    "../doc/examples/sample-dna-Klf1-200-100-ame.txt",
-    "../src",    # default binary directory
-    undef,    # no named output file
-    "/var/tmp/ame.$$.tmp"); # output to a directory
+  return $test_results;
+}
 
 
-exit($test_results);
+sub test_centrimo {
+  my ($complete, $update, $continue, $cleanup) = @_;
+  my $test_results = 0;
+  # centrimo smoke test
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'centrimo', '',
+    ['-verbosity', 1, '-oc', 'results/centrimo', 
+      '../doc/examples/sample-dna-Klf1.fa', 'centrimo/dreme-Klf1.txt'],
+    [
+      {
+        output => 'results/centrimo/site_counts.txt', 
+        reference => 'centrimo/site_counts.txt', 
+        type => 'text', ignore => ['^#']
+      },
+      {
+        output => 'results/centrimo/centrimo.txt', 
+        reference => 'centrimo/centrimo.txt', 
+        type => 'text', ignore => ['^#']
+      }
+    ],
+    'results/centrimo');
+
+  return $test_results;
+}
+
+sub test_dreme {
+  my ($complete, $update, $continue, $cleanup) = @_;
+  my $test_results = 0;
+  # xml parts to ignore in DREME output
+  my $dreme_xml_ignore = [
+      '^dreme@(release|version)$', '^dreme:model:command_line#value$', 
+      '^dreme:model:(positives|negatives)@(file|last_mod_date)$',
+      '^dreme:model:host#value$', '^dreme:model:when#value$',
+      '^dreme:run_time@.*$'
+    ];
+  # test DREME with both strands
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'dreme', '',
+    ['-oc', 'results/dreme', '-v', 1, '-noxslt', '-p', 'Klf1-200-100.s'],
+    [
+      {
+        output => 'results/dreme/dreme.xml', 
+        reference => 'dreme/basic.xml', 
+        type => 'xml', ignore => $dreme_xml_ignore
+      }
+    ], 
+    'results/dreme', $scripts_dir);
+  # test DREME with a single strand
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'dreme', '',
+    ['-norc', '-oc', 'results/dreme', '-v', 1, '-noxslt', '-p', 'Klf1-200-100.s'],
+    [
+      {
+        output => 'results/dreme/dreme.xml', 
+        reference => 'dreme/norc.xml', 
+        type => 'xml', ignore => $dreme_xml_ignore
+      }
+    ],
+    'results/dreme', $scripts_dir);
+  return $test_results;
+}
+
+sub test_fasta_center {
+  my ($complete, $update, $continue, $cleanup) = @_;
+  my $test_results = 0;
+  # Test fasta-center 
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'fasta-center', 'Klf1-200.s',
+    ['-len', 100],
+    [{output => '-', reference => 'Klf1-200-100.s', type => 'text'}],
+    'results/fasta-center1', $scripts_dir);
+
+  return $test_results;
+}
+
+sub test_fasta_dinucleotide_shuffle {
+  my ($complete, $update, $continue, $cleanup) = @_;
+  my $test_results = 0;
+  # Test dinuc shuffle
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'fasta-dinucleotide-shuffle', '',
+    ['-f', 'Klf1-200-100.s', '-t', '-dinuc'],
+    [{output => '-', reference => 'Klf1-200-100-shuffled.s', type => 'text'}],
+    'results/fasta-dinucleotide-shuffle1', $scripts_dir);
+
+  return $test_results;
+}
+
+sub test_fimo {
+  # The MEME_ETC_DIR contains the needed style sheets.
+  my ($complete, $update, $continue, $cleanup) = @_;
+  my $test_results = 0;
+  # Test fimo
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'fimo', '',
+    ['--text', '--motif-pseudo', 0.01, 
+      'fimo/MCM1.meme.html', 'fimo/spiked.fasta'],
+    [{output => '-', reference => 'fimo/fimo.txt', type => 'text'}],
+    'results/fimo1');
+
+  # Test fimo with --motif option
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'fimo', '',
+    ['--text', '--motif', 2, '--motif', 3, '--output-pthresh', 0.01, 
+      'common/crp0.meme.html', 'motiph/spiked.fasta'],
+    [{output => '-', reference => 'fimo/fimo-motif23.txt', type => 'text'}],
+    'results/fimo2');
+
+  # Test fimo with --psp and --prior-dist options
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'fimo', '',
+    ['--text', '--psp', 'fimo/GCN4_YPD.psp', '--prior-dist', 
+      'fimo/prior.dist.txt', 'fimo/GCN4.meme', 'fimo/GCN4_YPD.fasta'],
+    [{output => '-', reference => 'fimo/fimo-priors.txt', type => 'text'}],
+    'results/fimo3');
+
+  # Test fimo with --psp and --prior-dist options
+  # with genomic coordinates provied in PSP and fasta files.
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'fimo', '',
+    ['--text', '--psp', 'fimo/GCN4_YPD-genomic.psp', '--prior-dist', 
+      'fimo/prior.dist.txt', 'fimo/GCN4.meme', 'fimo/GCN4_YPD-genomic.fasta'],
+    [{output => '-', reference => 'fimo/fimo-priors-genomic.txt', type => 'text'}],
+    'results/fimo4');
+
+  return $test_results;
+}
+
+sub test_gomo {
+  my ($complete, $update, $continue, $cleanup) = @_;
+  my $test_results = 0;
+  # Test gomo on single species
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'gomo', '',
+    ['--nostatus', '--verbosity', 1, '--text', 
+      'gomo/GO2Gene.map.csv', 'gomo/ama.nozscoring.xml'],
+    [{output => '-', reference => 'gomo/gomo.smallthreshold.txt', 
+        type => 'text'}],
+    'results/gomo1');
+
+  # Test gomo on multiple species
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'gomo', '',
+    ['--nostatus', '--verbosity', 1, '--text', 'gomo/GO2Gene.map.csv', 
+      'gomo/ama.nozscoring.xml', 'gomo/ama.nozscoring.xml'],
+    [{output => '-', reference => 'gomo/gomo.multipeSpecies.txt', type => 'text'}],
+    'results/gomo2');
+
+  return $test_results;
+}
+
+sub test_mcast {
+  my ($complete, $update, $continue, $cleanup) = @_;
+  my $test_results = 0;
+
+  # Test mcast (basic)
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'mcast', '',
+    ['-oc', 'results/mcast1', 'meme/meme.lex0.zoops', 'common/lex0.s'],
+    [
+      {
+        output => 'results/mcast1/mcast.txt', 
+        reference => 'mcast/lex0.zoops.mcast', 
+        type => 'text', ignore => ['# Create date', 'microsec/character']
+      }
+    ],
+    'results/mcast1');
+
+  return $test_results;
+}
+
+sub test_mhmms {
+  my ($complete, $update, $continue, $cleanup) = @_;
+  my $test_results = 0;
+  # Test mhmms with --maxseqs option (r1635)
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'mhmms', '',
+    ['--maxseqs', 3, '--quiet', 'mhmm/crp0.linear.mhmm', 'common/crp0.fasta'],
+    [{output => '-', reference => 'mhmms/r1635.maxseqs.mhmms', type => 'text'}],
+    'results/mhmms1');
+
+  # Test mhmms with --global option (r1635)
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'mhmms', '',
+    ['--global', '--quiet', 'mhmm/lipo.linear.mhmm', 'common/lipo.fasta'],
+    [{output => '-', reference => 'mhmms/r1635.global.mhmms', type => 'text'}],
+    'results/mhmms2');
+
+  # Test mhmms for bug where runs of 
+  # spacer states are scored as matches (r1635).
+  # With theses input files mhmms should find no matches.
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'mhmms', '', 
+    ['--quiet', '--motif-scoring', 'mhmm/lipo.linear.mhmm', 'mhmms/r1635.fasta'],
+    [{output => '-', reference => 'mhmms/r1635.mhmms', type => 'text'}],
+    'results/mhmms3');
+
+  # Test mhmms for segmentation fault when --motif-scoring option 
+  # is used. (r1584)
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'mhmms', '',
+    ['--motif-scoring', '--quiet', 'mhmms/r1584.hmm', 'mhmms/r1584.fasta'],
+    [{output => '-', reference => 'mhmms/r1584.mhmms', type => 'text'}],
+    'results/mhmms4');
+
+  return $test_results;
+}
+
+sub test_mhmmscan {
+  my ($complete, $update, $continue, $cleanup) = @_;
+  my $test_results = 0;
+  # Test mhmmscan with text output
+  my $ignore = ['Create date', 'microsec', 'millisec', '# version', 
+    'Total time', '^CPU:', '^Overhead'];
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'mhmmscan', '', 
+    ['--text', 'mhmm/crp0.linear.mhmm', 'common/crp0.fasta'],
+    [{output => '-', reference => 'mhmmscan/mhmmscan.txt', type => 'text', ignore => $ignore}],
+    'results/mhmmscan1');
+
+  return $test_results;
+}
+
+sub test_motiph {
+  my ($complete, $update, $continue, $cleanup) = @_;
+  my $test_results = 0;
+
+  # Test motiph
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'motiph', '',
+    ['--seed', 0, '--bg', 2.0, '--pseudocount', 0.01, '--text', 
+      'motiph/spiked.aln', 'motiph/yeast.tree', 'motiph/MCM1.meme.html'],
+    [{output => '-', reference => 'motiph/motiph.gff', type => 'text'}],
+    'results/motiph1');
+
+  # Test motiph with --motif option
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'motiph', '',
+    ['--seed', 0, '--bg', 2.0, '--pseudocount', 0.01, '--text', 
+      '--output-pthresh', 1.0, '--motif', 2,  '--motif', 3, 'motiph/spiked.aln', 
+      'motiph/yeast.tree', 'common/crp0.meme.html'],
+    [{output => '-', reference => 'motiph/motiph-motif23.gff', type => 'text'}],
+    'results/motiph2');
+
+  return $test_results;
+}
+
+sub test_pspgen {
+  my ($complete, $update, $continue, $cleanup) = @_;
+  my $test_results = 0;
+  # Test psp-gen on DNA
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'psp-gen', '',
+    ['-revcomp', '-pos', 'psp-gen/one-peak-dna.fasta', '-neg', 'psp-gen/all-A.fasta'],
+    [{output => '-', reference => 'psp-gen/one-peak-dna-revcomp.psp', type => 'text'}],
+    'results/pspgen1', $scripts_dir);
+
+  # Test psp-gen on protein
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'psp-gen', '',
+    ['-alpha', 'prot', '-maxrange', '-triples', 
+      '-pos', 'psp-gen/one-peak-protein.fasta',
+      '-neg', 'psp-gen/all-A.fasta'],
+    [{output => '-', reference => 'psp-gen/one-peak-protein.psp', type => 'text'}],
+    'results/pspgen2', $scripts_dir);
+
+  return $test_results;
+}
+
+sub test_qvalue {
+  my ($complete, $update, $continue, $cleanup) = @_;
+  my $test_results = 0;
+
+  # qvalue test is failing on some platforms. Issue with platfrom variation
+  # in random number generators? FIXME
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'qvalue', '',
+    ['--header', 1, '--append', '--column', 2, '--seed', 7718, 'qvalue/uniform.txt'],
+    [{output => '-', reference => 'qvalue/uniform.out', type => 'text'}],
+    'results/qvalue1');
+
+  if (0) { # TLB; broken test
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'qvalue', '',
+    ['--null', 'qvalue/null.txt', 'qvalue/observed.txt'],
+    [{output => '-', reference => 'qvalue/observed.out', type => 'text'}],
+    'results/qvalue2');
+  }
+
+  return $test_results;
+}
+
+sub test_shadow {
+  my ($complete, $update, $continue, $cleanup) = @_;
+  my $test_results = 0;
+
+  # Test shadow 
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'shadow', '',
+    ['--output-pthresh', 0.1, '--bg', 2.0, '--text', 'motiph/spiked.aln', 
+      'motiph/yeast.tree'],
+    [{output => '-', reference => 'motiph/shadow.gff', type => 'text'}],
+    'results/shadow1');
+
+  return $test_results;
+}
+
+sub test_spamo {
+  my ($complete, $update, $continue, $cleanup) = @_;
+  my $test_results = 0;
+  # xml parts to ignore in SpaMo output
+  my $spamo_xml_ignore = [
+      '^spamo@(release|version)$', '^spamo:model:command_line#value$', 
+      '^spamo:model:host#value$', '^spamo:model:when#value$',
+      '^spamo:files:(sequence_db|motif_db)@(source|last_modified)$',
+      '^spamo:run_time@.*$'
+    ];
+  # test spamo with data at the limits of the scan
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'spamo', '',
+    ['-oc', 'results/spamo', '-v', 1, '-znoxslt', '-margin', 20, '-shared', 1, 
+      'spamo/limits.fasta', 'spamo/primary.meme', 'spamo/secondary.meme'],
+    [
+      {
+        output => 'results/spamo/spamo.xml',
+        reference => 'spamo/limits.xml',
+        type => 'xml', ignore => $spamo_xml_ignore
+      }
+    ],
+    'results/spamo');
+  # test spamo with a random (but unambiguous test)
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'spamo', '',
+    ['-oc', 'results/spamo', '-v', 1, '-znoxslt', '-margin', 20, '-shared', 1, 
+      'spamo/random.fasta', 'spamo/primary.meme', 'spamo/secondary.meme'],
+    [
+      {
+        output => 'results/spamo/spamo.xml',
+        reference => 'spamo/random.xml',
+        type => 'xml', ignore => $spamo_xml_ignore
+      }
+    ],
+    'results/spamo');
+  return $test_results;
+}
+
+sub test_tomtom {
+  my ($complete, $update, $continue, $cleanup) = @_;
+  my $test_results = 0;
+
+  my @mode = ("allr", "ed", "kullback", "pearson", "sandelin", "blic1", "blic5");
+
+  # tomtom test is failing on some platforms. Issue with platfrom variation
+  # in random number generators? FIXME
+  # Test tomtom (7 distance measures, 2 scoring modes)
+  for (my $complete = 0; $complete <= 1; $complete++) {
+    my $com = ($complete ? 'complete.' : '');
+    my @incom = ($complete ? () : ('-incomplete-scores'));
+    foreach my $score (@mode) {
+      my $dir = 'tomtom.'. $com . 'out.' . $score;
+      my @args = ('-verbosity', 1, '-seed', 1, 
+        '-dist', $score, '-text', @incom, 
+        'common/sample.meme', 'common/sample.meme');
+      # test this combination of score and complete scoring
+      $test_results += &smoke_test($update, $continue, $cleanup,
+        'tomtom', '', \@args, 
+        [{output => '-', reference => 'tomtom/' . $dir, type => 'text'}],
+        'results/' . $dir);
+    }
+  }
+  return $test_results;
+}
+
 
 ###########################################################################
 sub test_scaffold {
-  my($fileroot, $is_dna) = @_;
+  my($update, $continue, $fileroot, $is_dna) = @_;
 
   # Create input filenames.
   my $train_file = "common/$fileroot.fasta";
@@ -392,7 +804,7 @@ sub test_scaffold {
 
 ###########################################################################
 sub test_core {
-  my($fileroot, $is_dna) = @_;
+  my($update, $continue, $fileroot, $is_dna) = @_;
 
   # Create input filenames.
   my $train_file = "common/$fileroot.fasta";
@@ -460,7 +872,7 @@ sub test_core {
 ############################################################################
 
 sub test_program {
-  my($update, $continue, $program, $arguments, $good_file, $bindir, $output, $out_dir, $dir_param) = @_;
+  my($update, $continue, $program, $arguments, $good_file, $bindir, $output, $out_dir, $dir_param, $ignore) = @_;
   my $result = 1;
   $output = "/var/tmp/$program.$$.tmp" unless defined($output) || defined ($out_dir);
   $out_dir = "" unless defined($out_dir); # exact same semantics as before changing to argument
@@ -471,19 +883,8 @@ sub test_program {
   printf('*' x 79 . "\n");
   printf("Testing $program . . . \n");
 
-  # Some programs only write to a file in a directory.
-  if ($program eq "mcast") {
-    $out_dir = "$output";
-    system("mkdir $out_dir");
-    $output .= "/$program.txt";
-  } elsif ($out_dir) {
-      $output = "$program.txt" unless $output;
-      $output = $out_dir."/".$output;
-  }
-
-  #if (defined($stdin)) {
-  #    $arguments .= " < $stdin";
-  #}
+  $output = "$program.txt" unless $output;
+  $output = $out_dir."/".$output;
 
   # Run the program and collect the error level.
   if ($out_dir) {
@@ -496,11 +897,15 @@ sub test_program {
     $result = $? >> 8;
   }
 
-  # Eliminate any lines that might differ, but are irrelevant
-  system("sed -e '/xml-stylesheet/d' $output > $output.sed");
-
   # Diff the results with the desired results.
-  my $diff = `diff $good_file $output.sed`;
+  # Build the string describing patterns to ignore in diff.
+  my $ignore_string = "";
+  if (defined $ignore) {
+    foreach my $item (@$ignore) {
+      $ignore_string .= "-I \"$item\" ";
+    }
+  }
+  my $diff = `diff $ignore_string $good_file $output`;
 
   # Check for problems and die if any happened.
   if (($diff ne "") || ($result != 0) || ($? >> 8 != 0)) {
@@ -526,292 +931,15 @@ sub test_program {
   }
 
   # Delete temporary file(s).
-  if ($out_dir) {
-    system("rm -rf $out_dir");
-  } else {
-    unlink($output);
+  my $cleanup = 0;
+  if (!$result || $cleanup) {
+    if ($out_dir) {
+      system("rm -rf $out_dir");
+    } else {
+      unlink($output);
+    }
+    unlink("$output.sed");
   }
-  unlink("$output.sed");
 
   return $result;
-}
-
-#
-# Test a program's stdout output.
-#
-#
-#
-sub test_stdout {
-  my (
-    $update, $continue, 
-    $program, $arguments, 
-    $reference_file, 
-    $filter,
-    $clean_dir, $program_dir
-  ) = @_;
-
-  my $failed = 1;
-  my $sep = '-' x 79 . "\n";
-  # 
-
-  $program_dir = $src_dir unless $program_dir;
-
-  # Tell the user what's happening.
-  printf('*' x 79 . "\n");
-  printf("Testing $program . . . \n");
-
-  # Print out the command
-  my $cmd = &ExecUtils::stringify_args(catfile($program_dir, $program), @{$arguments}) . 
-      ' > output';
-  print $cmd, "\n";
-  
-  # Create a temporary file to store the output
-  my $test_fh = tempfile('test_output_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
-
-  # run the program, storing the stdout to file
-  # and the stderr to a variable
-  my ($status, $error_messages);
-  $status = &ExecUtils::invoke(PROG => $program, BIN => $program_dir, ARGS => $arguments,
-      OUT_FILE => $test_fh, ERR_VAR => \$error_messages);
-
-  # check status
-  print $error_messages, $sep if $status; # print the output in case it has clues
-  if ($status == -1) {
-    printf("Failed to run %s: %s", $program, $!);
-  } elsif ($status & 127) {
-    printf(
-      "%s died with signal %d, %s coredump.", 
-      $program, ($status & 127), ($status & 128) ? 'with' : 'without'
-    );
-  } elsif ($status != 0) {
-    printf("%s exited with value %d indicating failure.", $program, $? >> 8);
-  }
-  goto CLEANUP if $status;
-
-  # rewind output
-  seek($test_fh, 0, SEEK_SET);
-
-  # test for existance of the reference file
-  unless(-e $reference_file) {
-    printf("Could not find the reference file \"%s\"\n", $reference_file);
-    goto UPDATE;
-  }
-
-  # open reference file
-  my $reference_fh;
-  sysopen($reference_fh, $reference_file, O_RDONLY) or die("Can't open the reference file");
-
-  # read both files line by line, apply a filter and compare
-  my ($rtext, $rline, $ttext, $tline);
-  $rline = 0;
-  $tline = 0;
-  while (!(eof($test_fh) && eof($reference_fh))) {
-    $ttext = undef;
-    while (!eof($test_fh) && !defined($ttext)) {
-      chomp($ttext = <$test_fh>);
-      $ttext = $filter->($ttext) if defined($filter);
-      $tline++;
-    }
-    $rtext = undef;
-    while (!eof($reference_fh) && !defined($rtext)) {
-      chomp($rtext = <$reference_fh>);
-      $rtext = $filter->($rtext) if defined($filter);
-      $rline++;
-    }
-    if (defined($ttext) && defined($rtext)) {
-      if ($ttext ne $rtext) {
-        # mismatch!
-        print $error_messages, $sep;
-        printf("Line %d of the reference file does not match line %d ".
-            "of the test output.\nReference File:\n%s\nTest Output:\n%s\n", 
-            $rline, $tline, $rtext, $ttext);
-        goto UPDATE;
-      }
-    } elsif (defined($ttext) || defined($rtext)) {
-      # one file is longer
-      print $error_messages, $sep;
-      if (defined($ttext)) {
-        print("The test output is longer than the reference file.\n");
-      } else {
-        print("The reference file is longer than the test output.\n");
-      }
-      goto UPDATE;
-    }
-  }
-  $failed = 0;
-
-UPDATE:
-  if ($failed && $update) {
-    print("Updating reference file.\n");
-    binmode($test_fh);
-    seek($test_fh, 0, SEEK_SET);
-    copy($test_fh, $reference_file);
-  }
-CLEANUP:
-  close($test_fh);
-  # remove the result folder
-  if (defined($clean_dir) && -e $clean_dir) {
-    rmtree($clean_dir);
-  }
-  # print the test result
-  if ($failed) {
-    printf("FAIL\n");
-    exit(1) unless $continue;
-  } else {
-    printf("SUCCESS\n");
-  }
-  return $failed;
-}
-
-#
-# Test a program's xml output.
-# This assumes that the xml will
-# be written to a file in a directory
-# that can be deleted to cleanup.
-#
-#
-sub test_xml {
-  my (
-    $update, $continue, 
-    $program, $arguments,
-    $reference_xml, $test_xml, 
-    $ignore_keys,
-    $clean_dir, $program_dir
-  ) = @_;
-
-  my $failed = 1;
-  my $sep = '-' x 79 . "\n";
-
-  $program_dir = $src_dir unless $program_dir;
-
-  # Tell the user what's happening.
-  printf('*' x 79 . "\n");
-  printf("Testing $program . . . \n");
-
-  # Print out the command
-  my $cmd = &ExecUtils::stringify_args(catfile($program_dir, $program), @{$arguments});
-  print $cmd, "\n";
-
-  # run the program, storing the output
-  my ($status, $output);
-  $status = &ExecUtils::invoke(PROG => $program, BIN => $program_dir, ARGS => $arguments, 
-      ALL_VAR => \$output);
-
-  # check status
-  print $output, $sep if $status; # print the output in case it has clues
-  if ($status == -1) {
-    printf("Failed to run %s: %s\n", $program, $!);
-  } elsif ($status & 127) {
-    printf(
-      "%s died with signal %d, %s coredump.\n", 
-      $program, ($status & 127), ($status & 128) ? 'with' : 'without'
-    );
-  } elsif ($status != 0) {
-    printf("%s exited with value %d indicating failure.\n", $program, $? >> 8);
-  }
-  goto CLEANUP if $status;
-
-  # check that the output we're expecting actually exists
-  unless (-e $test_xml) {
-    print $output, $sep; # print the output in case it has clues
-    printf("%s did not create the xml output \"%s\"\n", $program, $test_xml);
-    goto CLEANUP;
-  }
-
-  # check that the reference xml exists
-  unless (-e $reference_xml) {
-    printf("Could not find the reference xml \"%s\"\n", $reference_xml);
-    goto UPDATE;
-  }
-
-  # diff the xml files
-  my $diff = &DiffXML::diff_xml($reference_xml, $test_xml, @{$ignore_keys});
-  if ($diff) {
-    print $output, $sep; # print the output in case it has clues
-    print $diff;
-  } else {
-    $failed = 0;
-  }
-
-UPDATE:
-  if ($failed && $update) {
-    print("Updating reference xml.\n");
-    copy($test_xml, $reference_xml);
-  }
-CLEANUP:
-  # remove the result folder
-  if (-e $clean_dir) {
-    rmtree($clean_dir);
-  }
-  # print the test result
-  if ($failed) {
-    printf("FAIL\n");
-    exit(1) unless $continue;
-  } else {
-    printf("SUCCESS\n");
-  }
-  return $failed;
-}
-
-##############################################################################
-#                      TEST PROGRAMS
-##############################################################################
-
-sub test_dreme {
-  my $test_results = 0;
-  # xml parts to ignore in DREME output
-  my $dreme_xml_ignore = [
-      '^dreme@(release|version)$', '^dreme:model:command_line#value$', 
-      '^dreme:model:(positives|negatives)@(file|last_mod_date)$',
-      '^dreme:model:host#value$', '^dreme:model:when#value$',
-      '^dreme:run_time@.*$'
-    ];
-  $test_results += &test_xml($update, $continue, 
-    'dreme', ['-oc', 'results/dreme', '-v', 1, '-noxslt', 
-    '-p', '../doc/examples/sample-dna-Klf1-200-100.fa'],
-    'dreme/basic.xml', 'results/dreme/dreme.xml',
-    $dreme_xml_ignore, 'results/dreme', '../scripts');
-
-  return $test_results;
-}
-
-sub test_spamo {
-  my $test_results = 0;
-  # xml parts to ignore in SpaMo output
-  my $spamo_xml_ignore = [
-      '^spamo@(release|version)$', '^spamo:model:command_line#value$', 
-      '^spamo:model:host#value$', '^spamo:model:when#value$',
-      '^spamo:files:(sequence_db|motif_db)@(source|last_modified)$',
-      '^spamo:run_time@.*$'
-    ];
-  $test_results += &test_xml($update, $continue, 
-    'spamo', ['-oc', 'results/spamo', '-v', 1, '-znoxslt',
-    '-margin', 20, '-shared', 1, 'spamo/limits.fasta',
-    'spamo/primary.meme', 'spamo/secondary.meme'],
-    'spamo/limits.xml', 'results/spamo/spamo.xml',
-    $spamo_xml_ignore, 'results/spamo');
-
-  $test_results += &test_xml($update, $continue, 
-    'spamo', ['-oc', 'results/spamo', '-v', 1, '-znoxslt',
-    '-margin', 20, '-shared', 1, 'spamo/random.fasta',
-    'spamo/primary.meme', 'spamo/secondary.meme'],
-    'spamo/random.xml', 'results/spamo/spamo.xml',
-    $spamo_xml_ignore, 'results/spamo');
-
-  return $test_results;
-}
-
-sub test_centrimo {
-  my $test_results = 0;
-  $test_results += &test_program($update, $continue, "centrimo", 
-      "--noinvoke --verbosity 1"
-      . " ../doc/examples/sample-dna-Klf1-200-100-dreme.txt"
-      . " ../doc/examples/sample-dna-Klf1.fa",
-      "centrimo/site_counts.txt", $src_dir, "site_counts.txt", 
-      "results/centrimo");
-  $test_results += &test_program($update, $continue, "centrimo-plots", 
-      "-max 5 -title 'score>=5.00 (bits)' < centrimo/site_counts.txt",
-      "centrimo/centrimo.txt", $script_dir, "centrimo.txt", 
-      "results/centrimo", "-oc");
-  return $test_results;
 }

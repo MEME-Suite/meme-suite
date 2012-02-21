@@ -47,10 +47,14 @@ struct SECONDARY_LOADER {
   int bin;
   // the largest pvalue considered significant
   double significant_pvalue;
+  // the largest secondary motif Evalue considered significant
+  double motif_evalue_cutoff;
   // the maximum distance from the primary that pvalues are calculated
+  // only dump sequences of significant matches
+  BOOLEAN_T dump_sig_only;
   int test_max;
-  // the total number of tests, used for Bonferroni correction
-  int total_tests;
+  // the total number of secondary motifs
+  int n_secondary_motifs;
   // the current motif database being loaded
   int db_id;
   // the trimmed, centered, filtered sequences
@@ -410,11 +414,12 @@ void motif_end_secondary(void *ctx) {
   SECONDARY_LOADER_T *loader = (SECONDARY_LOADER_T*)ctx;
   if (loader->secondary_motif == NULL) return;
   // process matches
-  process_matches(loader->margin, loader->bin, loader->significant_pvalue, loader->test_max, loader->total_tests,
-      loader->primary_motif, loader->sequences, loader->secondary_motif, loader->secondary_matches);
+  process_matches(loader->margin, loader->bin, loader->significant_pvalue, loader->motif_evalue_cutoff,
+      loader->test_max, loader->primary_motif, loader->sequences, 
+      loader->secondary_motif, loader->n_secondary_motifs, loader->secondary_matches);
   // dump sequences (if requested)
   if (loader->output_sequences && loader->secondary_motif->sig_count > 0) {
-    output_sequence_matches(loader->output_directory, loader->margin, loader->sequences, 
+    output_sequence_matches(loader->output_directory, loader->margin, loader->bin, loader->significant_pvalue, loader->dump_sig_only, loader->sequences, 
         loader->primary_motif, loader->secondary_motif, loader->secondary_matches);
   }
 }
@@ -425,10 +430,12 @@ void motif_end_secondary(void *ctx) {
  * motifs.
  **************************************************************************/
 void load_spamo_secondary(
-    const char *cisml, int margin, double score_threshold, int bin, double sigthresh, 
-    int test_max, int total_tests, BOOLEAN_T output_sequences, char *output_directory, 
-    RBTREE_T *sequences, MOTIF_T *primary_motif, RBTREE_T *secondary_motifs, 
-    ARRAY_T *background, int db_id
+    const char *cisml, int margin, double score_threshold, 
+    double motif_evalue_cutoff, double sigthresh, int bin, 
+    BOOLEAN_T dump_sig_only, int test_max, int n_secondary_motifs, 
+    BOOLEAN_T output_sequences, char *output_directory, RBTREE_T *sequences, 
+    MOTIF_T *primary_motif, RBTREE_T *secondary_motifs, ARRAY_T *background, 
+    int db_id
   ) {
   CISML_CALLBACKS_T callbacks;
   SECONDARY_LOADER_T data;
@@ -443,8 +450,10 @@ void load_spamo_secondary(
   data.margin = margin;
   data.bin = bin;
   data.significant_pvalue = sigthresh;
+  data.motif_evalue_cutoff = motif_evalue_cutoff;
+  data.dump_sig_only = dump_sig_only;
   data.test_max = test_max;
-  data.total_tests = total_tests;
+  data.n_secondary_motifs = n_secondary_motifs;
   data.sequences = sequences;
   data.primary_motif = primary_motif;
   data.primary_lpos = 0;

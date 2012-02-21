@@ -20,9 +20,6 @@ use MotifUtils qw(seq_to_intern matrix_to_intern intern_to_meme motif_id motif_w
 use OpalServices;
 use OpalTypes;
 
-$CGI::POST_MAX = 1024 * 5000; # 5Mb upload limit
-
-
 # Setup logging
 my $logger = undef;
 eval {
@@ -41,6 +38,8 @@ unless ($@) {
 $logger->trace("Starting TOMTOM CGI") if $logger;
 
 #defaults
+$CGI::POST_MAX = 1024 * 1024 * 10; # 10MB upload limit
+$CGI::DISABLE_UPLOADS = 0; # Allow file uploads
 my $MOTIF_DB_INDEX = '@MEME_DIR@/etc/motif_db.index';
 my $VERSION = '@S_VERSION@';
 my $PROGRAM = 'TOMTOM';
@@ -371,7 +370,7 @@ sub submit_to_opal {
   # Query file
   push(@infilelist, InputFileType->new($data->{QUERIES_NAME}, $data->{QUERIES_DATA}));
   # Uploaded target database
-  push(@infilelist, InputFileType->new($data->{UPTARGETS_NAME}, $data->{UPTARGETS_DBS})) if $data->{UPTARGETS_NAME};
+  push(@infilelist, InputFileType->new($data->{UPTARGETS_NAME}, $data->{UPTARGETS_DATA})) if $data->{UPTARGETS_NAME};
   # Description
   push(@infilelist, InputFileType->new('description', $data->{DESCRIPTION}));
   # Email address file

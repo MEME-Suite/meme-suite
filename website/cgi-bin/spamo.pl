@@ -33,8 +33,9 @@ unless ($@) {
 }
 $logger->trace("Starting SpaMo CGI") if $logger;
 
-
-$CGI::POST_MAX = 1024 * 20000; # 20Mb upload limit
+#constants
+$CGI::POST_MAX = 1024 * 1024 * 20; # 20Mb upload limit
+$CGI::DISABLE_UPLOADS = 0; # Allow file uploads
 
 #defaults
 my $MOTIFS_DB_INDEX = '@MEME_DIR@/etc/motif_db.index';
@@ -131,19 +132,21 @@ sub check_params {
   my %d = ();
   # get the input sequences
   my $seqsfh = $q->upload('sequences');
+  my $seqstxt = $q->param('pasted_sequences');
   my $pasted = $utils->param_bool($q, 'use_pasted');
   ($d{SEQ_DATA}, undef, $d{SEQ_COUNT}, $d{SEQ_MIN}, $d{SEQ_MAX}, $d{SEQ_AVG}, 
     $d{SEQ_TOTAL}) = 
-  $utils->get_sequence_data($q->param('pasted_sequences'), $seqsfh, PASTE => $pasted);
+  $utils->get_sequence_data($seqstxt, $seqsfh, PASTE => $pasted);
   # get the input sequences name
   $d{SEQ_FILE} = ($pasted 
     ? 'sequences' 
     : get_safe_file_name($q->param('sequences'), 'sequences', 2));
   # get the primary motif
   my $motfh = $q->upload('primary_motif');
+  my $motin = $q->param('inline_motifs');
   my $use_inline = $utils->param_bool($q, 'use_inline');
   $d{PRI_DATA} =
-  $utils->upload_motif_file($motfh, $q->param('inline_motifs'), $use_inline);
+  $utils->upload_motif_file($motfh, $motin, $use_inline);
   $utils->check_meme_motifs($d{PRI_DATA}, NAME => 'primary motif', ALPHA => 'DNA');
   # get the primary motif name
   $d{PRI_FILE} = ($use_inline 

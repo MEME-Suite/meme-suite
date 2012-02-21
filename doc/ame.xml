@@ -19,18 +19,18 @@
 
       <p>
         <code>AME</code> (Analysis of Motif Enrichment)
-        scores a set of DNA sequences given a set of DNA-binding motifs,
-        treating each position in the sequence as a the starting point of a possible
-        binding event. AME counts the number of cases where the <i>p</i>-value of
-        the binding event for each motif is below a given threshold, and performs
-        a Fisher exact test versus the number of binding events in a background sequence
-	set to determine the <i>p</i>-value of the count for each motif. The background
-	set is appended to the main sequence set in the input file, and the offset within
-	the file where the background starts is specified on the command line.
-      </p>
-      <p>
-        A previously described version of AME has a range of options not implemented
-        in this version. 
+	scores a set of DNA sequences given a set of DNA-binding motifs,
+	treating each position in the sequence as a the starting point of a
+	possible binding event. AME supports a wide variety of methods for
+	scoring motif enrichment, many methods of testing the scored motif enrichment for
+	significance. By default, AME counts the number of cases where the
+	<i>p</i>-value of the binding event for each motif is below a given
+	threshold, and performs
+	a Fisher exact test versus the number of binding events in a background
+	sequence set to determine the <i>p</i>-value of the count for each
+	motif. The background set is appended to the main sequence set in the
+	input file, and the offset within the file where the background starts
+	is specified on the command line.
       </p>
       <p><b>Input:</b></p> 
       <ul> 
@@ -58,13 +58,23 @@
       <ul>
     		<li><command-option name="o"/></li>
     		<li><command-option name="oc"/></li>
+    		<li><command-option program="ame" name="method"/></li>
+    		<li><command-option program="ame" name="scoring"/></li>
     		<li><command-option name="bgformat"/></li>
     		<li><command-option program="ame" name="bgfile"/></li>
     		<li><command-option name="length-correction"/></li>
     		<li><command-option name="pvalue-threshold"/></li>
     		<li><command-option name="fix-partition"/></li>
     		<li><command-option name="pvalue-report-threshold"/></li>
-    		<li><command-option name="verbose"/></li>
+    		<li><command-option program="ame" name="rsmethod"/></li>
+    		<li><command-option program="ame" name="poslist"/></li>
+    		<li><command-option program="ame" name="log-fscores"/></li>
+    		<li><command-option program="ame" name="log-pwmscores"/></li>
+    		<li><command-option program="ame" name="normalise-affinity"/></li>
+    		<li><command-option program="ame" name="linreg-switchxy"/></li>
+    		<li><command-option program="ame" name="fl-threshold"/></li>
+		<li><command-option program="ame" name="pwm-threshold"/></li>
+		<li><command-option name="verbose"/></li>
     		<li><command-option name="help"/></li>
    		</ul>
    		<p>
@@ -74,11 +84,13 @@
 
    <h3>Notes</h3>
    <p>
-     This version of AME does not implement a number of alternative scoring
-     modes previously described. In the version, only Fisher exact test and 
-     total hits modes are implemented, with a fixed partition between foreground
-     and background sequences. <code>fix-partition</code> in this version
-     is therefore required rather than optional.
+	   This version of AME has different default settings to the original AME. 
+	   By default, it will perform the Fisher exact test, and count individual 
+	   motif hits (total hits mode). It will perform partition maximisation by
+	   default, but using a fixed partition between foreground and background
+	   sequences is likely to the be the preferred mode of operation.
+     <code>fix-partition</code> in this version
+     is optional, rather than required.
    </p>
 
    <h3>Citing ame</h3>

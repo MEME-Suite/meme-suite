@@ -545,7 +545,7 @@
         ctx.stroke();
         //y_inc = -(height / spamo.y_axis_max * 5);
 	n_y_tics = 10
-	i_inc = Math.floor(spamo.y_axis_max/n_y_tics)
+	i_inc = Math.max(1, Math.floor(spamo.y_axis_max/n_y_tics));
         y_inc = -(height / spamo.y_axis_max * i_inc);
         ctx.save();
         ctx.translate(metrics.left_quad, metrics.height - start_y);

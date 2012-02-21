@@ -10,7 +10,9 @@
 #define MHMMS_H
 
 #include "cisml.h"
+#include "heap.h"
 #include "match.h"
+#include "mcast_match.h"
 #include "seq.h"
 
 #define DEFAULT_OUTPUT_WIDTH 132  // Number of chars in output lines.
@@ -188,5 +190,18 @@ void calc_evalues (
   int q,                // Length of query.
   int t                 // Use as length of targets if non-zero.
 );
+
+/*************************************************************************
+* Calculate the p-values of sequence scores and store them in the CISML
+*************************************************************************/
+void calc_pq_values (
+  int num_matches,   
+  MCAST_MATCH_T **matches, // Sorted array storing retained matches
+  EVD_SET *evd_set, 	// EVD parameters.
+  SCORE_SET *scores, // Score collection
+  int n, 		// Number of sequences or matches.
+  int q,		// Length of query.
+  int t		 	// Use as length of targets if non-zero.
+);    
 
 #endif

@@ -41,15 +41,6 @@
 #define POS_FL 0  //use the fluorescence sort as positive indicator
 #define POS_PWM 1 //use the PWM sort as positive indicator
 
-#define AVG_ODDS 0
-#define MAX_ODDS 1
-#define SUM_ODDS 2
-#define TOTAL_HITS 3
-
-#define MOTIF_PWM 0    //use each motif normally
-#define MOTIF_FALSE_REGEXP 1 //convert each motif into a regexp
-#define MOTIF_REGEXP 1 //These are actual regular expressions -- same treatment as above
-
 #define RANKSUM_METHOD 0 //use the ranksum test
 #define FISHER_METHOD  1 //use the fisher exact test
 #define MULTIHG_METHOD  2 //use the fisher exact test modified to label with 0,1, or 2.
@@ -65,7 +56,6 @@ typedef struct  {
 	char* bg_filename; //file to get base freqs from
     char* outputdir; // where to send outputs
 	int bg_format; //whether it's fasta, meme, etc.
-	int motif_format; //is the motif file meme or tamo
 	char** motif_filenames; //filenames of the motif library
     int number_motif_files; //how many files comprise motif library
 	char* sequence_filename; //input sequences in fasta format
@@ -145,8 +135,6 @@ int rsc_compare_mse (const void *a, const void *b);
 int rsc_compare_ranks_f_rank (const void *a, const void *b);
 int rsc_compare_ranks_pwm_score (const void *a, const void *b);
 void rsc_dump_motif(MOTIF_T* m);
-void rsc_convert_motif_regexp(MOTIF_T* m);
-void rsc_convert_motifs();
 rsc_result_t* rsc_do_ranksum_test(rsc_rank_t** rankings, int motif_index);
 rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index);
 rsc_result_t* rsc_do_multihg_test(rsc_rank_t** rankings, int motif_index);
@@ -159,7 +147,6 @@ void shuffle(void** array, size_t n);
 double rsc_bonferroni_correction(double, double);
 
 double rsc_score_sequence(MOTIF_T* motif, SEQ_T* seq, int scoring);
-MATRIX_T* rsc_convert_odds_matrix(MOTIF_T* motif);
 
 #else
 #endif

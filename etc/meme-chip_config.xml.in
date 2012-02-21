@@ -1,5 +1,5 @@
 <appConfig xmlns="http://nbcr.sdsc.edu/opal/types" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
-  <metadata appName="MEMECHIP">
+  <metadata appName="MEMECHIP_@SERVICE_VERSION@">
     <usage>Run MEME, DREME, TOMTOM and some other MEME Suite programs on ChIP-seq data</usage>
     <info xsd:type="xsd:string">
     <![CDATA[

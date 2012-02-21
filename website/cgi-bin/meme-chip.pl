@@ -39,6 +39,8 @@ unless ($@) {
 $logger->trace("Starting meme-chip CGI") if $logger;
 
 # setup constants
+$CGI::POST_MAX = 1024 * 1024 * 55; # Limit post to 55MB
+$CGI::DISABLE_UPLOADS = 0; # Allow file uploads
 my $PROGRAM = "MEMECHIP";
 my $BIN_DIR = "@MEME_DIR@/bin";
 my $SERVICE_URL = "@OPAL@/MEMECHIP_@S_VERSION@";
@@ -100,8 +102,8 @@ sub make_form {
 This version of $PROGRAM is designed especially for discovering <A
 HREF="../meme-intro.html"><B>motifs</B></A>
 in <b>LARGE</b> sets of DNA sequences such as those produced by ChIP-seq
-experiments. Unlike the MEME page, <b>there is no upper limit on the number
-or size of your sequences.</b>
+experiments. <b>There is a 50MB upper limit.</b> This corresponds to a maximum 
+of approximately 100,000 sequences of length 500bp.
 A motif is a description of a common pattern in sequences,
 such as a transcription factor binding site.  Use this form to submit DNA
 sequences to $PROGRAM and a number of other tools that aid in finding motifs

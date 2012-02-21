@@ -130,8 +130,12 @@
   </xsl:template>
 
   <xsl:template name="site">
-    <xsl:param name="max_seq_len"/>
-    <xsl:param name="max_log_pvalue"/>
+    <!-- all diagrams should have the same value for these -->
+    <xsl:param name="diagram_len"/>
+    <xsl:param name="best_log_pvalue"/>
+    <!-- sequence specific start position -->
+    <xsl:param name="start_position" select="1"/>
+    <!-- site specific -->
     <xsl:param name="position"/>
     <xsl:param name="width"/>
     <xsl:param name="index"/>
@@ -148,19 +152,19 @@
           </xsl:call-template>
         </xsl:when>
         <xsl:otherwise>
-          <xsl:value-of select="$max_log_pvalue" />
+          <xsl:value-of select="$best_log_pvalue" />
         </xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
     <xsl:variable name="max_block_height" select="12" />
     <xsl:variable name="divider_height" select="1" />
-    <xsl:variable name="motif_fract" select="round(($width div $max_seq_len) * 100000) div 1000" />
-    <xsl:variable name="offset_fract" select="round((($position - 1) div $max_seq_len) * 100000) div 1000" />
+    <xsl:variable name="motif_fract" select="round(($width div $diagram_len) * 100000) div 1000" />
+    <xsl:variable name="offset_fract" select="round((($position - $start_position) div $diagram_len) * 100000) div 1000" />
     <xsl:variable name="motif_impact" >
       <!-- assume both logs are negative (as they should be for pvalues)  -->
       <xsl:choose>
-        <xsl:when test="$log_pvalue &gt; $max_log_pvalue">
-          <xsl:value-of select="round($max_block_height * ($log_pvalue div $max_log_pvalue) * 10) div 10" />
+        <xsl:when test="$log_pvalue &gt; $best_log_pvalue">
+          <xsl:value-of select="round($max_block_height * ($log_pvalue div $best_log_pvalue) * 10) div 10" />
         </xsl:when>
         <xsl:otherwise>
           <xsl:value-of select="$max_block_height" />

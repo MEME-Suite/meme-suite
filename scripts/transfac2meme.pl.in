@@ -129,8 +129,8 @@ while ($line = <$matrix_fp>) {
       # Store the species line.
       if ($type eq "BF") { $this_species .= $data . "\n"; }
 
-      # Store the name line.
-      if ($type eq "NA") { $this_name = $data; }
+      # Store the name line; replace whitespace with "_".
+      if ($type eq "NA") { $this_name = $data; $this_name =~ s/\s+/_/g; }
 
       # Store the description line.
       if ($type eq "DE") { $this_descr = $data; }

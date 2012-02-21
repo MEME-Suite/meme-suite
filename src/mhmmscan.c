@@ -1,15 +1,17 @@
 /**************************************************************************
  * FILE: mhmmscan.c
- * AUTHOR: William Stafford Noble, Timothy L. Bailey
+ * AUTHOR: William Stafford Noble, Timothy L. Bailey, Charles Grant
  * CREATE DATE: 5/21/02
- * PROJECT: MHMM
+ * PROJECT: MEME Suite
  * COPYRIGHT: 1998-2002, WNG, 2001, TLB
  * DESCRIPTION: Search a database of sequences using a motif-based
  * HMM.  Similar to mhmms, but allows arbitrarily long sequences and
  * multiple matches per sequence.
  **************************************************************************/
 
+#ifdef MAIN
 #define DEFINE_GLOBALS
+#endif
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,31 +21,26 @@
 #include <time.h>
 #include <assert.h>
 #include "matrix.h"      // Routines for floating point matrices. 
+#include "alphabet.h"
 #include "array.h"       // Routines for floating point arrays. 
-#include "alphabet.h"    // The amino acid / nucleotide alphabet. 
+#include "cisml.h"       // CisML output format
+#include "dir.h"         // Paths to MEME directories
 #include "dp.h"          // Dynamic programming routines.
 #include "fasta-io.h"    // Read FASTA format sequences. 
 #include "fcodon.h"
 #include "fitevd.h"      // Extreme value distribution routines. 
 #include "gendb.h"       // Synthetic sequence generation.
 #include "hash_alph.h"
+#include "io.h"
 #include "log-hmm.h"     // HMM log/log-odds conversion. 
+#include "mhmmscan.h"
 #include "metameme.h"    // Global metameme functions. 
 #include "mhmm-state.h"  // HMM data structure. 
 #include "mhmms.h"       // Framework for database search.
 #include "pssm.h"        // Position-specific scoring matrix.
 #include "rdb-matrix.h"  // For reading background files 
 #include "read-mhmm.h"   // HMM input/output. 
-#include "simple-getopt.h"  // Cmd line processing
 #include "utils.h"       // Generic utilities. 
-
-VERBOSE_T verbosity = NORMAL_VERBOSE;
-
-// Total size of DP matrix.
-#define MAX_MATRIX_SIZE 10000000
-
-// Number of columns of overlap between shifted versions of the matrix.
-#define OVERLAP_SIZE 1000
 
 // Number of matches required before we generate synthetic scores if
 // -synth given.
@@ -54,17 +51,214 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 //   2) rarely will there be more than 1000 true positives
 #define MIN_MATCHES 10000
 
-#ifndef SHIFT_DEBUG
-#define SHIFT_DEBUG 0
-#endif
-
-// Static variables
+// Global variables
 int       dp_rows = 0;           // Size of the DP matrix.
 int       dp_cols = 0; 
 MATRIX_T* dp_matrix = NULL;      // Dynamic programming matrix.
 MATRIX_T* trace_matrix = NULL;   // Traceback for Viterbi.
 MATCH_T*  complete_match = NULL; // All repeated matches.
 MATCH_T*  partial_match = NULL;  // One partial match.
+
+void init_mhmmscan_options(MHMMSCAN_OPTIONS_T *options) {
+  options->allow_clobber = TRUE;
+  options->allow_weak_motifs = FALSE;
+  options->beta_set = FALSE;
+  options->both_strands = FALSE;
+  options->egcost_set = FALSE;
+  options->gap_extend_set = FALSE;
+  options->gap_open_set = FALSE;
+  options->max_gap_set = FALSE;
+  options->min_score_set = FALSE;
+  options->motif_scoring = FALSE;
+  options->use_synth = FALSE;
+  options->pam_distance_set = FALSE;
+  options->print_fancy = FALSE;
+  options->print_header = TRUE;
+  options->print_params = TRUE;
+  options->print_time = TRUE;
+  options->sort_output = TRUE;
+  options->text_output = FALSE;
+  options->use_pvalues = FALSE;
+  options->zero_spacer_emit_lo = FALSE;
+
+  options->bg_filename = NULL;
+  options->command_line = NULL;
+  options->output_dirname = NULL;
+  options->gff_filename = NULL;
+  options->hmm_filename = NULL;
+  options->motif_filename = NULL;
+  options->program = NULL;
+  options->sc_filename = NULL;
+  options->seq_filename = NULL;
+
+  options->max_chars = -1;
+  options->max_gap = -1;
+  options->max_seqs = NO_MAX_SEQS;
+  options->output_width = DEFAULT_OUTPUT_WIDTH;
+  options->pam_distance = -1;  // Use default PAM distance.
+  options->progress_every = DEFAULT_PROGRESS_EVERY;
+
+  options->beta = -1.0;
+  options->egcost = 0.0; 
+  options->gap_open = -1.0;    // No gap open penalty.
+  options->gap_extend = -1.0;  // No gap extension penalty.
+  options->motif_pthresh = -1.0; // Don't do p-value scoring.
+  options->p_thresh = 1.0; // Default to allowing all matches
+  options->q_thresh = 1.0; // Default to allowing all matches
+
+  options->dp_thresh = DEFAULT_DP_THRESHOLD;
+  options->e_thresh = DEFAULT_E_THRESHOLD;
+
+  // Set up path values for needed stylesheets and output files.
+  options->HTML_STYLESHEET = "mhmmscan-to-html.xsl";
+  options->CSS_STYLESHEET = "cisml.css";
+  options->BLOCK_DIAGRAM_STYLESHEET = "block-diagram.xsl";
+  options->GFF_STYLESHEET = "mhmmscan-to-gff3.xsl";
+  options->WIGGLE_STYLESHEET = "mhmmscan-to-wiggle.xsl";
+  options->TEXT_STYLESHEET = "mcast-to-text.xsl";
+  options->HTML_FILENAME = "mhmmscan.html";
+  options->TEXT_FILENAME = "mhmmscan.txt";
+  options->GFF_FILENAME = "mhmmscan.gff";
+  options->WIGGLE_FILENAME = "mhmmscan.wig";
+  options->mhmmscan_filename = "mhmmscan.xml";
+  options->CISML_FILENAME = "cisml.xml";
+
+  options->css_stylesheet_path = NULL;
+  options->css_stylesheet_local_path = NULL;
+  options->diagram_stylesheet_path = NULL;
+  options->diagram_stylesheet_local_path = NULL;
+  options->gff_stylesheet_path = NULL;
+  options->gff_stylesheet_local_path = NULL;
+  options->html_stylesheet_path = NULL;
+  options->html_stylesheet_local_path = NULL;
+  options->text_stylesheet_path = NULL;
+  options->text_stylesheet_local_path = NULL;
+  options->wiggle_stylesheet_path = NULL;
+  options->wiggle_stylesheet_local_path = NULL;
+}
+
+/***********************************************************************
+  Free memory allocated in options processing
+ ***********************************************************************/
+void cleanup_mhmmscan_options(MHMMSCAN_OPTIONS_T *options) {
+  myfree(options->command_line);
+  myfree(options->mhmmscan_path);
+  myfree(options->cisml_path);
+  myfree(options->css_stylesheet_path);
+  myfree(options->css_stylesheet_local_path);
+  myfree(options->diagram_stylesheet_path);
+  myfree(options->diagram_stylesheet_local_path);
+  myfree(options->html_path);
+  myfree(options->html_stylesheet_path);
+  myfree(options->html_stylesheet_local_path);
+  myfree(options->text_path);
+  myfree(options->text_stylesheet_path);
+  myfree(options->text_stylesheet_local_path);
+  myfree(options->wiggle_path);
+  myfree(options->wiggle_stylesheet_path);
+  myfree(options->wiggle_stylesheet_local_path);
+}
+
+/***********************************************************************
+ * Print MHMMSCAN specific information to an XML file
+ ***********************************************************************/
+void print_mhmmscan_xml_file(
+  FILE *out,
+  MHMMSCAN_OPTIONS_T *options,
+  ALPH_T alph,
+  int num_motifs,
+  MOTIF_T *motifs,
+  ARRAY_T *bgfreq,
+  char *stylesheet,
+  int num_seqs,
+  long num_residues
+) {
+
+  fputs("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n", out);
+  if (stylesheet != NULL) {
+    fprintf(out, "<?xml-stylesheet type=\"text/xsl\" href=\"%s\"?>\n", stylesheet);
+  }
+  fputs("<!-- Begin document body -->\n", out);
+  const int head_skip = 18; // Skip SVN keyword
+  const int tail_skip = 2; // Skip close of SVN keyword
+  const char *archive_date = ARCHIVE_DATE + head_skip;
+  int i = strlen(archive_date) - tail_skip;
+  fprintf(out,
+    "<%s version=\"%s\" release=\"%.*s\">\n",
+    options->program,
+    VERSION,
+    i,
+    archive_date
+  );
+  fputs("  xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"", out);
+  fputs("\n", out);
+  fputs("  xsi:schemaLocation=", out);
+  fputs("  xmlns:mhmmscan=\"http://noble.gs.washington.edu/schema/fimo\"\n>\n", out);
+  fprintf(out, "<command-line>%s</command-line>\n", options->command_line);
+  fprintf(
+    out, 
+    "<sequence-data num-sequences=\"%d\" num-residues=\"%ld\" />\n", 
+    num_seqs,
+    num_residues
+  );
+  fprintf(
+    out,
+    "<alphabet>%s</alphabet>\n",
+    options->alphabet == DNA_ALPH ? "nucleotide" : "protein"
+  );
+  for (i = 0; i < num_motifs; i++) {
+    MOTIF_T *motif = motif_at(motifs, i);
+    MOTIF_T *rc_motif = NULL;
+    char *motif_id = get_motif_id(motif);
+    char *rc_motif_id = NULL;
+    if (i < (num_motifs - 1)) {
+      rc_motif = motif_at(motifs, i + 1);
+      rc_motif_id = get_motif_id(rc_motif);
+    }
+    char *best_possible_match = get_best_possible_match(motif);
+    if (rc_motif_id && strcmp(motif_id, rc_motif_id) == 0) {
+      ++i; // Pair of identiical motif ids indicate forward/reverse pair.
+      char *best_possible_rc_match = get_best_possible_match(rc_motif);
+      fprintf(
+        out,
+        "<motif name=\"\%s\" width=\"%d\" best-possible-match=\"%s\""
+        " best-possible-rc-match=\"%s\"/>\n",
+        motif_id,
+        get_motif_length(motif),
+        best_possible_match,
+        best_possible_rc_match
+      );
+      myfree(best_possible_rc_match);
+    }
+    else {
+      fprintf(
+        out,
+        "<motif name=\"\%s\" width=\"%d\" best-possible-match=\"%s\"/>\n",
+        motif_id,
+        get_motif_length(motif),
+        best_possible_match
+      );
+    }
+    myfree(best_possible_match);
+  }
+  fprintf(
+    out,
+    "<background source=\"%s\">\n",
+    options->bg_filename ? options->bg_filename : "non-redundant database"
+  );
+  int alphabet_size = alph_size(alph, ALPH_SIZE);
+  for (i = 0; i < alphabet_size; i++) {
+    fprintf(
+      out,
+      "<value letter=\"%c\">%1.3f</value>\n",
+      alph_char(alph, i),
+      get_array_item(i, bgfreq)
+    );
+  }
+  fputs("</background>\n", out);
+  fputs("<cisml-file>cisml.xml</cisml-file>\n", out);
+  fprintf(out, "</%s>\n", options->program);
+}
 
 /**************************************************************************
  * Strip the filename off a path+filename string.
@@ -93,15 +287,15 @@ static char* strip_filename(char* filename) {
 /**************************************************************************
  * Tell the user how far we are.
  **************************************************************************/
-static void user_update(
+void user_update(
    int changed,
    int num_seqs,
    int num_segments,
    int num_matches,
+   int num_stored,
    int progress_every
 ) {
   if (verbosity >= NORMAL_VERBOSE) {
-    int num_stored = get_num_stored();
     if ((changed != 0) && (changed % progress_every == 0)) {
       fprintf(stderr, "Sequences: %d Segments: %d Matches: %d Stored: %d\n",
               num_seqs, num_segments, num_matches, num_stored);
@@ -125,18 +319,17 @@ static SCORE_SET *read_and_score(
   BOOLEAN_T negatives_only, // Stream contains only negative examples.
   int       max_chars,      // Number of chars to read at once.
   int       max_gap,        // Maximum gap length to allow in matches.
-  MHMM_T*   the_log_hmm,    // The HMM, with probs converted to logs.
+  MHMM_T*   log_hmm,        // The HMM, with probs converted to logs.
   BOOLEAN_T motif_scoring,  // Perform motif-scoring.
   BOOLEAN_T use_pvalues,    // Use p-value scoring?
-  PROB_T    p_threshold,    // P-value threshold for motif hits.
-  PROB_T    dp_threshold,   // Score threshold for DP.
-  PROB_T    e_threshold,    // E-value threshold for scores.
+  PROB_T    motif_pthresh, // P-value threshold for motif hits.
+  PROB_T    dp_thresh,      // Score threshold for DP.
+  PROB_T    e_thresh,    // E-value threshold for scores.
   BOOLEAN_T got_evd,        // Have distribution?
   EVD_SET   evd_set,        // EVD data structure.
   BOOLEAN_T print_fancy,    // Print alignments?
   BOOLEAN_T store_gff,      // Store GFF entries?
   int       output_width,   // Width of output, in chars.
-  int       align_width,    // Width of one alignment line.
   int       progress_every, // Show progress after every n iterations.
   int       *num_seqs       // Number of sequences read.
 ) {
@@ -151,11 +344,11 @@ static SCORE_SET *read_and_score(
   // Set up for computing score distribution.
   if (score_set == NULL) {
     score_set = set_up_score_set(
-      p_threshold, 
-      dp_threshold, 
+      motif_pthresh, 
+      dp_thresh, 
       max_gap, 
       negatives_only,
-      the_log_hmm);
+      log_hmm);
   }
 
   *num_seqs = 0;
@@ -182,13 +375,13 @@ static SCORE_SET *read_and_score(
 
     /* Allocate the dynamic programming matrix. Rows correspond to
        states in the model, columns to positions in the sequence. */
-    if ((dp_rows < the_log_hmm->num_states) 
+    if ((dp_rows < log_hmm->num_states) 
       || (dp_cols < get_seq_length(sequence))
     ) {
       free_matrix(dp_matrix);
       free_matrix(trace_matrix);
-      if (dp_rows < the_log_hmm->num_states)
-        dp_rows = the_log_hmm->num_states;
+      if (dp_rows < log_hmm->num_states)
+        dp_rows = log_hmm->num_states;
       if (dp_cols < get_seq_length(sequence))
         dp_cols = get_seq_length(sequence);
       // (Add one column for repeated match algorithm.)
@@ -199,25 +392,25 @@ static SCORE_SET *read_and_score(
     // Compute the motif scoring matrix.
     if (motif_scoring) {
       motif_score_matrix = allocate_matrix(
-        the_log_hmm->num_motifs,
+        log_hmm->num_motifs,
         get_seq_length(sequence)
       );
       compute_motif_score_matrix(
         use_pvalues,
-        p_threshold,
+        motif_pthresh,
         get_int_sequence(sequence),
         get_seq_length(sequence),
-        the_log_hmm,
+        log_hmm,
         &motif_score_matrix
       );
     }
 
     // Fill in the DP matrix.
     repeated_match_algorithm(
-      dp_threshold,
+      dp_thresh,
       get_int_sequence(sequence),
       get_seq_length(sequence),
-      the_log_hmm,
+      log_hmm,
       motif_score_matrix,
       dp_matrix,
       trace_matrix,
@@ -228,9 +421,8 @@ static SCORE_SET *read_and_score(
     while (find_next_match(
       is_complete(sequence),
       start_pos,
-      align_width,
       dp_matrix, 
-      the_log_hmm,
+      log_hmm,
       complete_match,
       partial_match)
     ) {
@@ -264,14 +456,14 @@ static SCORE_SET *read_and_score(
         output_width,
         sequence,
         partial_match, 
-        e_threshold,
-        dp_threshold,
-        p_threshold,
+        e_thresh,
+        dp_thresh,
+        motif_pthresh,
         score_set,
         got_evd,
         evd_set,
         print_fancy,
-        the_log_hmm,
+        log_hmm,
         motif_score_matrix,
         store_gff,
         NULL
@@ -299,6 +491,7 @@ static SCORE_SET *read_and_score(
         *num_seqs, 
         num_segments, 
         num_matches, 
+        get_num_stored(),
         progress_every
       );
     }
@@ -308,7 +501,7 @@ static SCORE_SET *read_and_score(
       int size_to_remove;
 
       // Compute the width of the buffer.
-      size_to_remove = get_seq_length(sequence) - (OVERLAP_SIZE + align_width);
+      size_to_remove = get_seq_length(sequence) - OVERLAP_SIZE;
 
       // Adjust the sequence accordingly.
       remove_flanking_xs(sequence);
@@ -334,8 +527,14 @@ static SCORE_SET *read_and_score(
       start_pos = 0;
 
       *num_seqs += 1;
-      user_update(*num_seqs, *num_seqs, num_segments, num_matches, 
-      progress_every);
+      user_update(
+        *num_seqs, 
+        *num_seqs, 
+        num_segments, 
+        num_matches, 
+        get_num_stored(),
+        progress_every
+      );
     }
 
     // Free the motif score matrix.
@@ -346,6 +545,7 @@ static SCORE_SET *read_and_score(
       *num_seqs, 
       num_segments, 
       num_matches,
+      get_num_stored(),
       progress_every
     );
 
@@ -369,135 +569,518 @@ static SCORE_SET *read_and_score(
 } // read_and_score
 
 /**************************************************************************
- * int main
- **************************************************************************/
-int main (int argc, char * const argv[]) {
+* Generate synthetic sequences and score them if fewer than
+* MIN_MATCHES matches was found.  Don't do this if no matches
+* were found (of course).
+*
+* Each sequence is 100000bp long.
+* Continues to generate sequences until enough matches are found
+* so that the standard error of mu1 will be 5% (std err = 100 * 1/sqrt(n))
+* or the maximum database size is reached.
+***************************************************************************/
+SCORE_SET *generate_synth_seq(
+  SCORE_SET *score_set,
+  MHMM_T *log_hmm,
+  BOOLEAN_T got_evd,
+  EVD_SET evd_set,
+  char *bg_filename,
+  int max_chars,
+  int max_gap,
+  BOOLEAN_T motif_scoring,
+  BOOLEAN_T use_pvalues,
+  PROB_T motif_pthresh,
+  PROB_T dp_thresh,
+  int output_width,
+  int progress_every
+) {
 
-  // Command line parameters. 
-  char*     hmm_filename;        // File containing the HMM. 
-  FILE*     hmm_file;
-  char*     seq_filename;        // File containing the sequences. 
-  FILE*     seq_file;
-  char*     gff_filename;        // GFF output file.
-  FILE*     gff_file;
-  PROB_T    p_threshold;         // P-value threshold for motif hits. 
-  int       maxseqs;             // Maximum number of sequences to print
-  double    max_gap;             // Maximum gap length to allow in matches.
-  double    egcost;              // Fraction of E[score] that E[gap] should cost.
-  PROB_T    dp_threshold;        // Score threshold for DP.
-  BOOLEAN_T motif_scoring;       // Perform motif-scoring.
-  BOOLEAN_T both_strands;        // Score both DNA strands.
-  PROB_T    e_threshold;         // E-value threshold for scores. 
-  char*     bg_filename;         // File containing background frequencies. 
-  int       pam_distance;        // PAM distance 
-  char*     sc_filename;         // File containing substitution scores. 
-  double    beta;                // Weight on pseudocounts.
-  BOOLEAN_T allow_weak_motifs;   // Allow motifs with min p-value > p-thresh?
-  BOOLEAN_T zero_spacer_emit_lo; // Set spacer emission log-odds = 0?
-  double    gap_open;            // Cost to open a gap; ignore if < 0.
-  double    gap_extend;          // Cost to extend a gap; ignore if < 0.
-  int       output_width;        // Width of output, in chars.
-  int       max_chars;           // Number of chars to read at once.
-  BOOLEAN_T print_fancy;         // Print Viterbi alignments? 
-  BOOLEAN_T sort_output;         // Sort output scores? 
-  int       progress_every;      // Show progress after every n iterations.
-  BOOLEAN_T print_header;        // Print header information? 
-  BOOLEAN_T print_params;        // Print program parameters? 
-  BOOLEAN_T print_time;          // Print timing info? 
-  BOOLEAN_T no_synth;            // Do not use synthetic scores for distribution.
-  BOOLEAN_T text_output;         // Produce text output?
+  SCORE_SET *synth_score_set = NULL;
+  int i;
+  int want = 1e3;  // Desired number of matches (for mu1 std err= 3%).
+  double need = MIN_SCORES;  // Minimum number of matches (for mu1 std err= 5%).
+  int found = 0;  // Matches found.
+  double maxbp = 1e7;  // Maximum number of bp to generate.
+  int db_size = 0;  // Number of bp generated. 
+  int len = 1e5;  // Desired sequence length.
+  int nseqs = 0;  // Number of sequences generated.
+  SEQ_T *seq;    // Save time by not using tmpfile.
+  double min_gc, max_gc;   // Min and Max observed GC-contents.
+  double f[4];  // 0-order Markov model
 
-  // Data structures. 
-  MHMM_T*   the_hmm;                 // The HMM itself. 
-  MHMM_T*   the_log_hmm;             // The HMM, with probs converted to logs. 
-  EVD_SET   evd_set;                 // EVD data structure 
-  BOOLEAN_T got_evd = FALSE;         // no EVD found yet 
-  BOOLEAN_T use_pvalues = FALSE;     // Don't use p-value scoring.
-  SCORE_SET *score_set = NULL;       // Set of scores for computing distribution.
-  SCORE_SET *synth_score_set = NULL; // Synthetic sequence scores.
+  // Get the minimum and maximum GC-contents of match regions.
+  min_gc = 1;
+  max_gc = 0;
+  for (i=0; i<score_set->n; i++) {
+    double gc = score_set->scores[i].gc;
+    if (gc < min_gc) min_gc = gc;
+    if (gc > max_gc) max_gc = gc;
+  }
+
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Generating and scoring synthetic sequences...\n");
+  }
 
   // Local variables. 
-  ALPH_T    alph;        // Alphabet
+  ALPH_T    alph = log_hmm->alph; // Alphabet
   double    start_time;  // Time at start of sequence processing. 
   double    end_time;    // Time at end of sequence processing. 
   int       num_seqs;    // Number of sequences processed. 
-  int       align_width; // Width of one alignment line.
   int       dummy;       // Throw away variable.
   BOOLEAN_T use_synth;   // Distribution based on synthetic scores.
+  FILE*     out_stream;  // Output stream (possibly running mhmm2html).
+
+  // Loop until enough matches found or we get tired.
+  while (found < want && db_size < maxbp) {  
+    FILE* synth_seq_file = tmpfile();    // Use file not seq variable.
+    BOOLEAN_T gc_stratify = (MAX_RATIO < 100);
+    if (gc_stratify) {   // Select a GC content randomly and set f[].
+      double gc = min_gc + (drand48() * (max_gc-min_gc));
+      f[0] = f[3] = (1 - gc)/2;
+      f[1] = f[2] = gc/2;
+      fprintf(stderr, "gc = %f\r", gc);
+    }
+    seq = gendb(
+      synth_seq_file, // output
+      (alph == DNA_ALPH) ? 3 : 4,  // type
+      (gc_stratify) ? NULL : bg_filename,  // Markov model or f?
+      -1, // use order in bg_file
+      f, // 0-order model.
+      1, // # of sequences
+      len, // min length
+      len, // max length
+      0 // no seed
+    );
+    nseqs++;          // seed
+    db_size += len;        // Size of db so far.
+    if (synth_seq_file) {
+      rewind(synth_seq_file);
+    }
+    if (verbosity > NORMAL_VERBOSE) {
+      fprintf(stderr, "seqs: %d size: %d\r", nseqs, db_size);
+    }
+
+    //
+    // Read and score synthetic sequences.
+    //
+    int dummy; // Throw away variable.
+    synth_score_set = read_and_score(
+      alph,
+      synth_score_set,
+      synth_seq_file,
+      seq,
+      TRUE, // Negatives only.
+      max_chars,
+      max_gap,
+      log_hmm,
+      motif_scoring,
+      use_pvalues,
+      motif_pthresh,
+      dp_thresh,
+      -1, // e_thresh: save nothing
+      got_evd,
+      evd_set,
+      FALSE,
+      FALSE,
+      output_width,
+      progress_every, 
+      &dummy
+    );
+    found = synth_score_set->n;
+    fprintf(stderr, "seqs: %d size: %d matches: %d\r", nseqs, db_size, found);
+
+    // Close file to delete sequences.
+    if (synth_seq_file) {
+      fclose(synth_seq_file);
+    }
+    // free_seq(seq);      // free'd by read_and_score
+
+    // Quit if we're not getting there.
+    if (found/need < db_size/maxbp) {
+      fprintf(
+        stderr, 
+        "\nGiving up generating synthetic sequences: match probability too low!\n"
+      );
+      break;
+    }
+  } // Generate synthetic scores.
+
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(
+      stderr, 
+      "Generated %d synthetic sequences (%d characters) with %d matches.\n",
+      nseqs, 
+      db_size, 
+      found
+    );
+  }
+
+  return synth_score_set;
+}
+
+/******************************************************************************
+ * Run the mhmmscan algorithm
+******************************************************************************/
+void mhmmscan(
+  int argc, 
+  char* argv[], 
+  MHMMSCAN_OPTIONS_T *options, 
+  MHMM_T *hmm, 
+  FILE* seq_file
+) {
+
+  MHMM_T*   log_hmm;             // The HMM, with probs converted to logs. 
+  EVD_SET   evd_set;                 // EVD data structure 
+  BOOLEAN_T got_evd = FALSE;         // no EVD found yet 
+  SCORE_SET *score_set = NULL;       // Set of scores for computing distribution.
+  SCORE_SET *synth_score_set = NULL; // Synthetic sequence scores.
+
+  ALPH_T    alph = hmm->alph;        // Alphabet
+  double    start_time;  // Time at start of sequence processing. 
+  double    end_time;    // Time at end of sequence processing. 
+  int       num_seqs;    // Number of sequences processed. 
   FILE*     out_stream;  // Output stream (possibly running mhmm2html).
 
   // Record CPU time. 
   myclock();
 
+  FILE*     gff_file;
+  if (options->gff_filename != NULL) {
+    if (open_file(options->gff_filename, "w", FALSE, "gff", "gff", &gff_file) == 0) {
+      exit(1);
+    }
+  } else {
+    gff_file = NULL;
+  }
+
+  alph = hmm->alph;
+  if (!(alph == DNA_ALPH || alph == PROTEIN_ALPH)) 
+    die("%s alphabet is unsupported.\n", alph_name(alph));
+
+  //
+  // Update options with info from the HMM.
+  //
+  if (options->max_gap_set) {
+
+    options->dp_thresh = 1e-6;  // Very small number.
+
+    // 
+    // If using egcost, we must get model statistics
+    // in order to set dp_thresh.
+    //
+    if (options->egcost > 0.0) {    // Gap cost a fraction of expected hit score.
+      score_set = set_up_score_set(
+        options->motif_pthresh, 
+        options->dp_thresh, 
+        options->max_gap, 
+        FALSE,
+        hmm
+      );
+      options->dp_thresh = 
+        (options->egcost * options->max_gap * score_set->e_hit_score) / score_set->egap;
+    } 
+
+    //
+    // Set gap costs.
+    //
+    options->gap_open = options->gap_extend = options->dp_thresh/options->max_gap;
+    options->zero_spacer_emit_lo = TRUE;
+  }
+
+  //
+  // Prepare the model for recognition.
+  //
+  if (options->pam_distance == -1) {
+    options->pam_distance 
+      = (alph == PROTEIN_ALPH) 
+        ? DEFAULT_PROTEIN_PAM 
+        : DEFAULT_DNA_PAM;
+  }
+  if (!options->beta_set)  {
+    options->beta 
+      = (alph == PROTEIN_ALPH)
+       ? DEFAULT_PROTEIN_BETA 
+       : DEFAULT_DNA_BETA;
+  }
+  free_array(hmm->background);
+  hmm->background = get_background(alph, options->bg_filename);
+  log_hmm = allocate_mhmm(hmm->alph, hmm->num_states);
+  convert_to_from_log_hmm(
+    TRUE, // Convert to logs.
+    options->zero_spacer_emit_lo,
+    options->gap_open,
+    options->gap_extend,
+    hmm->background,
+    options->sc_filename,
+    options->pam_distance,
+    options->beta,
+    hmm, 
+    log_hmm
+  );
+
+  // Set up PSSM matrices if doing motif_scoring
+  // and pre-compute motif p-values if using p-values.
+  // Set up the hot_states list.
+  set_up_pssms_and_pvalues(
+    options->motif_scoring,
+    options->motif_pthresh,
+    options->both_strands,
+    options->allow_weak_motifs,
+    log_hmm
+  );
+
+  // Decide how many characters to read.
+  if (options->max_chars == -1) {
+    options->max_chars = (int)(MAX_MATRIX_SIZE / log_hmm->num_states);
+  }
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(
+      stderr, 
+      "Reading sequences in blocks of %d characters.\n", 
+      options->max_chars
+    );
+  }
+
+  start_time = myclock();
+
+  //
+  // Read and score the real sequences.
+  //
+  score_set = read_and_score(
+    alph,
+    NULL,      // No score set yet.
+    seq_file,
+    NULL,      // No sequence.
+    FALSE,      // Positives and negatives.
+    options->max_chars,
+    options->max_gap,
+    log_hmm,
+    options->motif_scoring,
+    options->use_pvalues,
+    options->motif_pthresh,
+    options->dp_thresh,
+    options->e_thresh,
+    got_evd,
+    evd_set,
+    options->print_fancy,
+    gff_file != NULL,
+    options->output_width,
+    options->progress_every, 
+    &num_seqs
+  );
+
+  if (options->use_synth == TRUE && score_set->n>0 && score_set->n<MIN_MATCHES) {  
+    synth_score_set = generate_synth_seq(
+        score_set,
+        log_hmm,
+        got_evd,
+        evd_set,
+        options->bg_filename,
+        options->max_chars,
+        options->max_gap,
+        options->motif_scoring,
+        options->use_pvalues,
+        options->motif_pthresh,
+        options->dp_thresh,
+        options->output_width,
+        options->progress_every
+    );
+  } else {
+    synth_score_set = score_set;    // Use actual scores for estimation.
+  } // Generate and score synthetic sequences.
+
+  end_time = myclock();
+
   /***********************************************
-   * Parse the command line.
+   * Calculate the E-values and store them as the keys.
    ***********************************************/
+  // Recalculate the score distribution using synthetic scores. 
+  // If successful, calculate the E-values and store them as keys.
+  evd_set = calc_distr(
+    *synth_score_set, // Set of scores.
+    options->use_pvalues,  // Use exponential distribution?
+    TRUE // Use match E-values.
+  );
+  // Distribution based on synthetic scores?
+  evd_set.negatives_only = options->use_synth; 
+  if (evd_set.n >= 1) {      // Found a valid score distribution.
+    int q, t, N;
+    q = 1; // Ignore query length.
+    // Get p-value multiplier.
+    if (options->use_synth) {
+      N = evd_set.non_outliers = get_n(*score_set, evd_set);
+    } else {
+      N = evd_set.non_outliers; // Use number of non-outliers.
+    }
+    // p-value multiplier for E-value.
+    evd_set.N = N;      
+    // Record number of real scores in evd_set.
+    evd_set.nscores = score_set->n;  
 
-  // Set defaults. 
-  hmm_filename = NULL;
-  seq_filename = NULL;
-  gff_filename = NULL;
-  max_gap = -1;    // No maximum gap length.
-  egcost = 0;    // No egcost given.
-  p_threshold = -1;  // Don't do p-value scoring.
-  dp_threshold = -BIG;
-  e_threshold = DEFAULT_E_THRESHOLD;
-  maxseqs = NO_MAX_SEQS;
-  bg_filename = NULL;
-  pam_distance = -1;  // Use default PAM distance.
-  sc_filename = NULL;
-  beta = -1;    // illegal beta, use defaults
-  motif_scoring = FALSE;
-  both_strands = FALSE; // Score given DNA strand only.
-  allow_weak_motifs = FALSE;  // Don't allow weak motifs.
-  zero_spacer_emit_lo = FALSE;
-  gap_open = -1;   // No gap open penalty.
-  gap_extend = -1;   // No gap extension penalty.
-  output_width = DEFAULT_OUTPUT_WIDTH;
-  max_chars = -1;
-  print_fancy = FALSE;
-  sort_output = TRUE;
-  progress_every = DEFAULT_PROGRESS_EVERY;
-  print_header = TRUE;
-  print_params = TRUE;
-  print_time = TRUE;
-  text_output = FALSE;
-  use_synth = FALSE;    // Assume there will be enough scores.
-  no_synth = TRUE;    // Disallow generation of synthetic sequences.
+    // Get sequence length.
+    if (options->use_pvalues) { // Exponential.
+      t = 0; // Ignore sequence length.
+    } else { // EVD
+      t = score_set->total_length/score_set->n;  // average length
+    }
 
-  {
+    calc_evalues(&evd_set, N, q, t);
+    got_evd = TRUE;
+  }
+
+  /***********************************************
+   * Start the mhmm2html process, if requested.
+   ***********************************************/
+  if (options->text_output) {
+    out_stream = stdout;
+  } else {
+    out_stream = open_command_pipe(
+      "mhmm2html", // Program
+      strip_filename(argv[0]), // Search directory
+      "-test -", // Test arguments.
+      "mhmm2html", // Expected reply.
+      "-", // Real arguments.
+      TRUE, // Return stdout on failure.
+      "Warning: mhmm2html not found.  Producing text output."
+    );
+  }
+
+  /***********************************************
+   * Print header information.
+   ***********************************************/
+  if (options->print_header) {
+    write_header(
+      "mhmmscan",
+      "Database search results",
+      hmm->description,
+      hmm->motif_file,
+      options->hmm_filename,
+      options->seq_filename,
+      out_stream
+    );
+    if (gff_file != NULL) {
+      write_header(
+        "mhmmscan",
+        "Database search results",
+        hmm->description,
+        hmm->motif_file,
+        options->hmm_filename,
+        options->seq_filename,
+        gff_file
+      );
+    }
+  }
+
+  /***********************************************
+   * Sort and print the results.
+   ***********************************************/
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "\nSorting the scores.\n");
+  }
+  sort_and_print_scores(
+    options->print_fancy, 
+    options->print_header, 
+    got_evd,
+    options->motif_scoring,
+    TRUE, // Print in mhmmscan format.
+    options->max_seqs, // Maximum number of sequences to print
+    options->output_width,
+    options->e_thresh,
+    options->sort_output,
+    gff_file,
+    out_stream
+  );
+
+  if (options->print_params) {
+    print_parameters(
+      argv, 
+      argc,
+      "mhmmscan",
+      alph,
+      options->hmm_filename,
+      options->seq_filename,
+      TRUE, // Viterbi search.
+      options->dp_thresh,
+      options->motif_scoring,
+      options->use_pvalues,
+      options->motif_pthresh,
+      options->e_thresh,
+      options->both_strands,
+      options->bg_filename,
+      options->sc_filename,
+      options->pam_distance,
+      options->beta,
+      options->zero_spacer_emit_lo,
+      options->max_gap,
+      options->egcost,
+      options->gap_open,
+      options->gap_extend,
+      options->print_fancy,
+      options->print_time,
+      start_time,
+      end_time,
+      num_seqs,
+      evd_set,
+      *score_set,
+      out_stream
+    );
+  }
+
+  // Tie up loose ends.
+  free_mhmm(log_hmm);
+  if (options->gff_filename != NULL) {
+    fclose(gff_file);
+  }    
+  pclose(out_stream);
+
+}
+
+#ifdef MAIN
+
+VERBOSE_T verbosity = NORMAL_VERBOSE;
+
+#include "simple-getopt.h"  // Cmd line processing
+
+/***********************************************************************
+  Process command line options
+ ***********************************************************************/
+void process_command_line(
+  int argc,
+  char* argv[],
+  MHMMSCAN_OPTIONS_T *options
+) {
+
     // Define command line options.
-    cmdoption const options[] = {
-      {"gff", REQUIRED_VALUE},
-      {"p-thresh", REQUIRED_VALUE},
-      {"maxseqs", REQUIRED_VALUE},
-      {"max-gap", REQUIRED_VALUE},
-      {"e-thresh", REQUIRED_VALUE},
-      {"fancy", NO_VALUE},
-      {"width", REQUIRED_VALUE},
-      {"text", NO_VALUE},
-      {"nosort", NO_VALUE},
-      {"bg-file", REQUIRED_VALUE},
+    cmdoption const cmd_options[] = {
       {"allow-weak-motifs", NO_VALUE},
+      {"bg-file", REQUIRED_VALUE},
       {"blocksize", REQUIRED_VALUE},
-      {"synth", NO_VALUE},
-      {"progress", REQUIRED_VALUE},
-      {"verbosity", REQUIRED_VALUE},
-      {"noheader", NO_VALUE},
-      {"noparams", NO_VALUE},
-      {"notime", NO_VALUE},
-      {"quiet", NO_VALUE},
-      {"zselo", NO_VALUE},
+      {"e-thresh", REQUIRED_VALUE},
+      {"eg-cost", REQUIRED_VALUE},
+      {"fancy", NO_VALUE},
       {"gap-open", REQUIRED_VALUE},
       {"gap-extend", REQUIRED_VALUE},
+      {"gff", REQUIRED_VALUE},
+      {"maxseqs", REQUIRED_VALUE},
+      {"max-gap", REQUIRED_VALUE},
       {"min-score", REQUIRED_VALUE},
-      {"eg-cost", REQUIRED_VALUE},
       {"motif-scoring", NO_VALUE},
-      {"pseudo-weight", REQUIRED_VALUE},
+      {"noheader", NO_VALUE},
+      {"noparams", NO_VALUE},
+      {"nosort", NO_VALUE},
+      {"notime", NO_VALUE},
+      {"p-thresh", REQUIRED_VALUE},
       {"pam", REQUIRED_VALUE},
-      {"score-file", REQUIRED_VALUE}
+      {"progress", REQUIRED_VALUE},
+      {"pseudo-weight", REQUIRED_VALUE},
+      {"quiet", NO_VALUE},
+      {"score-file", REQUIRED_VALUE},
+      {"synth", NO_VALUE},
+      {"text", NO_VALUE},
+      {"verbosity", REQUIRED_VALUE},
+      {"width", REQUIRED_VALUE},
+      {"zselo", NO_VALUE}
     };
-    int option_count = 27;
+    int option_count = 28;
     int option_index = 0;
 
     // Define the usage message.
@@ -505,39 +1088,39 @@ int main (int argc, char * const argv[]) {
       "USAGE: mhmmscan [options] <HMM> <database>\n"
       "\n"
       "   Options:\n"
-      "     --gff <file>\n"
-      "     --maxseqs <int>\n"
-      "     --p-thresh <p-value>\n"
-      "     --max-gap <int>\n"
+      "     --allow-weak-motifs\n"
+      "     --bg-file <file>\n"
+      "     --blocksize <int>\n"
       "     --e-thresh <E-value> (default=10.0)\n"
       "     --fancy\n"
-      "     --width <int> (default=79)\n"
-      "     --text\n"
-      "     --nosort\n"
-      "     --bg-file <file>\n"
-      "     --allow-weak-motifs\n"
-      "     --blocksize <int>\n"
-      "     --synth\n"
-      "     --progress <int>\n"
-      "     --verbosity 1|2|3|4|5 (default=2)\n"
+      "     --gff <file>\n"
+      "     --max-gap <int>\n"
+      "     --maxseqs <int>\n"
       "     --noheader\n"
       "     --noparams\n"
+      "     --nosort\n"
       "     --notime\n"
+      "     --p-thresh <p-value>\n"
+      "     --progress <int>\n"
       "     --quiet\n"
+      "     --synth\n"
+      "     --text\n"
+      "     --verbosity 1|2|3|4|5 (default=2)\n"
+      "     --width <int> (default=79)\n"
       "\n"
       "   Advanced options:\n"
-      "     --zselo\n"
-      "     --gap-open <cost>\n"
-      "     --gap-extend <cost>\n"
-      "     --min-score <score>\n"
       "     --eg-cost <fraction>\n"
+      "     --gap-extend <cost>\n"
+      "     --gap-open <cost>\n"
+      "     --min-score <score>\n"
       "     --motif-scoring\n"
-      "     --pseudo-weight <weight> (default=10)\n"
       "     --pam <distance> (default=250 [protein] 1 [DNA])\n"
+      "     --pseudo-weight <weight> (default=10)\n"
       "     --score-file <file>\n"
+      "     --zselo\n"
       "\n";
 
-    simple_setopt(argc, argv, option_count, options);
+    simple_setopt(argc, argv, option_count, cmd_options);
        
     // Parse the command line.
     while (1) { 
@@ -555,63 +1138,75 @@ int main (int argc, char * const argv[]) {
         die("Error process command line options (%s)\n", message);
       }
 
-      if (strcmp(option_name, "gff") == 0) {
-        gff_filename = option_value;
-      } else if (strcmp(option_name, "p-thresh") == 0) {
-        p_threshold = atof(option_value);
-      } else if (strcmp(option_name, "max-gap") == 0) {
-        max_gap = atof(option_value);
-      } else if (strcmp(option_name, "e-thresh") == 0) {
-        e_threshold = atof(option_value);
-      } else if (strcmp(option_name, "maxseqs") == 0) {
-        maxseqs = atoi(option_value);
-      } else if (strcmp(option_name, "fancy") == 0) {
-        print_fancy = TRUE;
-      } else if (strcmp(option_name, "width") == 0) {
-        output_width = atoi(option_value);
-      } else if (strcmp(option_name, "text") == 0) {
-        text_output = TRUE;
-      } else if (strcmp(option_name, "nosort") == 0) {
-        sort_output = FALSE;
+      if (strcmp(option_name, "allow-weak-motifs") == 0) {
+        options->allow_weak_motifs = TRUE;
       } else if (strcmp(option_name, "bg-file") == 0) {
-        bg_filename = option_value;
-      } else if (strcmp(option_name, "allow-weak-motifs") == 0) {
-        allow_weak_motifs = TRUE;
+        options->bg_filename = option_value;
       } else if (strcmp(option_name, "blocksize") == 0) {
-        max_chars = atoi(option_value);
-      } else if (strcmp(option_name, "synth") == 0) {
-        no_synth = FALSE;
+        options->max_chars = atoi(option_value);
+      } else if (strcmp(option_name, "e-thresh") == 0) {
+        options->e_thresh = atof(option_value);
+      } else if (strcmp(option_name, "eg-cost") == 0) {
+        options->egcost_set = TRUE;
+        options->egcost = atof(option_value);
+      } else if (strcmp(option_name, "fancy") == 0) {
+        options->print_fancy = TRUE;
+      } else if (strcmp(option_name, "gap-extend") == 0) {
+        options->gap_extend_set = TRUE;
+        options->gap_extend = atof(option_value);
+      } else if (strcmp(option_name, "gap-open") == 0) {
+        options->gap_open_set = TRUE;
+        options->gap_open = atof(option_value);
+      } else if (strcmp(option_name, "gff") == 0) {
+        options->gff_filename = option_value;
+      } else if (strcmp(option_name, "max-gap") == 0) {
+        options->max_gap_set = TRUE;
+        options->max_gap = atoi(option_value);
+        // use of max-gap option forces --zselo
+        options->zero_spacer_emit_lo = TRUE;
+      } else if (strcmp(option_name, "maxseqs") == 0) {
+        options->max_seqs = atoi(option_value);
+      } else if (strcmp(option_name, "min-score") == 0) {
+        options->min_score_set = TRUE;
+        options->dp_thresh = atof(option_value);
+      } else if (strcmp(option_name, "motif-scoring") == 0) {
+        options->motif_scoring = TRUE;
+      } else if (strcmp(option_name, "noheader") == 0) {
+        options->print_header = FALSE;
+      } else if (strcmp(option_name, "noparams") == 0) {
+        options->print_params = FALSE;
+      } else if (strcmp(option_name, "nosort") == 0) {
+        options->sort_output = FALSE;
+      } else if (strcmp(option_name, "notime") == 0) {
+        options->print_time = FALSE;
+      } else if (strcmp(option_name, "p-thresh") == 0) {
+        options->use_pvalues = TRUE;
+        // setting p-threshold forces motif_scoring.
+        options->motif_scoring = TRUE;
+        options->motif_pthresh = atof(option_value);
+      } else if (strcmp(option_name, "pam") == 0) {
+        options->pam_distance_set = TRUE;
+        options->pam_distance = atoi(option_value);
       } else if (strcmp(option_name, "progress") == 0) {
-        progress_every = atoi(option_value);
+        options->progress_every = atoi(option_value);
+      } else if (strcmp(option_name, "pseudo-weight") == 0) {
+        options->beta_set = TRUE;
+        options->beta = atof(option_value);
+      } else if (strcmp(option_name, "quiet") == 0) {
+        options->print_header = options->print_params = options->print_time = FALSE;
+        verbosity = QUIET_VERBOSE;
+      } else if (strcmp(option_name, "score-file") == 0) {
+        options->sc_filename = option_value;
+      } else if (strcmp(option_name, "synth") == 0) {
+        options->use_synth = TRUE;
+      } else if (strcmp(option_name, "text") == 0) {
+        options->text_output = TRUE;
       } else if (strcmp(option_name, "verbosity") == 0) {
         verbosity = (VERBOSE_T)atoi(option_value);
-      } else if (strcmp(option_name, "noheader") == 0) {
-        print_header = FALSE;
-      } else if (strcmp(option_name, "noparams") == 0) {
-        print_params = FALSE;
-      } else if (strcmp(option_name, "notime") == 0) {
-        print_time = FALSE;
-      } else if (strcmp(option_name, "quiet") == 0) {
-        print_header = print_params = print_time = FALSE;
-        verbosity = QUIET_VERBOSE;
+      } else if (strcmp(option_name, "width") == 0) {
+        options->output_width = atoi(option_value);
       } else if (strcmp(option_name, "zselo") == 0) {
-        zero_spacer_emit_lo = TRUE;
-      } else if (strcmp(option_name, "gap-open") == 0) {
-        gap_open = atof(option_value);
-      } else if (strcmp(option_name, "gap-extend") == 0) {
-        gap_extend = atof(option_value);
-      } else if (strcmp(option_name, "min-score") == 0) {
-        dp_threshold = atof(option_value);
-      } else if (strcmp(option_name, "eg-cost") == 0) {
-        egcost = atof(option_value);
-      } else if (strcmp(option_name, "motif-scoring") == 0) {
-        motif_scoring = TRUE;
-      } else if (strcmp(option_name, "pseudo-weight") == 0) {
-        beta = atof(option_value);
-      } else if (strcmp(option_name, "pam") == 0) {
-        pam_distance = atoi(option_value);
-      } else if (strcmp(option_name, "score-file") == 0) {
-        sc_filename = option_value;
+        options->zero_spacer_emit_lo = TRUE;
       } 
     }
 
@@ -620,497 +1215,102 @@ int main (int argc, char * const argv[]) {
       fprintf(stderr, "%s", usage);
       exit(1);
     }
-    hmm_filename = argv[option_index];
-    seq_filename = argv[option_index+1];
-  }
+    options->hmm_filename = argv[option_index];
+    options->seq_filename = argv[option_index+1];
      
-  /***********************************************
-   * Verify the command line.
-   ***********************************************/
+    /***********************************************
+     * Verify the command line.
+     ***********************************************/
 
-  // Make sure we got the required files. 
-  if (hmm_filename == NULL) {
-    die("No HMM file given.\n");
-  }
-  if (seq_filename == NULL) {
-    die("No sequence file given.\n");
-  }
+    // Make sure we got the required files. 
+    if (options->hmm_filename == NULL) {
+      die("No HMM file given.\n");
+    }
+    if (options->seq_filename == NULL) {
+      die("No sequence file given.\n");
+    }
 
-  // Force p-value scoring if p-value threshold given.
-  if (p_threshold != -1) {
-    use_pvalues = TRUE;
-  }
+    // Check p-threshold is in range [0<p<=1].
+    if (options->use_pvalues && (options->motif_pthresh <= 0 || options->motif_pthresh > 1)) {
+      die("You may only specify p-thresh in the range [0<p<=1].\n");
+    }
 
-  // Check p-threshold is in range [0<p<=1].
-  if (use_pvalues && (p_threshold <= 0 || p_threshold > 1)) {
-    die("You may only specify p-thresh in the range [0<p<=1].\n");
-  }
+    if (options->max_gap_set) {
 
-  // Check that no dp_threshold given if max-gap given.
-  if (max_gap != -1 && dp_threshold != -BIG) {
-    die("You may not specify both max-gap and min-score\n");
-  }
+      // When max-gap option is given, don't allow the gap-open,
+      // gap-extend or min-score options.
+      if(
+        options->gap_open_set
+        || options->gap_extend_set
+        || options->min_score_set
+      ) {
+        die("You may not use the gap-extend, gap-open, or min-score options\n"
+            "in combination with the max-gap option.\n");
+      } 
 
-  if (egcost > 0 && dp_threshold != -BIG) {
-    die("You may not specify both egcost and min-score.\n");
-  }
+      // Check that length is legal.
+      if (options->max_gap < 0) {
+        die("You may not specify a negative max-gap length.\n");
+      }
 
-  // Set dp_threshold to default if none given by user.
-  if (dp_threshold == -BIG) {
-    dp_threshold = DEFAULT_DP_THRESHOLD;
-  }
+    }
 
-  // Check that min-score is positive.
-  if (dp_threshold <= 0) die("You may only specify a positive min-score.\n");
+    // Check that min-score is positive.
+    if (options->min_score_set && options->dp_thresh <= 0.0) {
+      die("You may only specify a positive min-score.\n");
+    }
 
-  // Force motif_scoring if using p-value scoring.
-  if (use_pvalues) {
-    motif_scoring = TRUE;
-  }
+    // FIXME: both-strands not implemented
+    if (options->both_strands) {
+      die("Sorry, -both-strands not yet implemented.");
+    }
 
-  // FIXME: both-strands not implemented
-  if (both_strands) {
-    die("Sorry, -both-strands not yet implemented.");
-  }
+    // Check egcost ok.
+    if (options->egcost_set && options->min_score_set) {
+      die("You may not use both the egcost and min-score options.\n");
+    }
 
-  // Check egcost ok.
-  if (egcost < 0) {
-    die("You may only specify a positive egcost.\n");
-  }
-  if (egcost > 0 && max_gap == -1) {
-    die("You may only specify egcost if you specify max-gap.\n");
-  }
+    if (options->egcost_set && ! options->max_gap_set) {
+      die("If you use the egcost option, you must also use the\n"
+          "max-gap options.\n"
+      );
+    }
 
-  // Check that -bg-file given if -synth given
-  if (!no_synth && bg_filename == NULL) {
-    die("You may only use -synth if you specify -bg-file.\n");
-  }
+    if (options->egcost_set && options->egcost <= 0.0) {
+      die("The egcost must be positive.\n");
+    }
 
-  // Compute the alignment width.
-  align_width = compute_align_width(output_width);
+    // Check that -bg-file given if -synth given
+    if (options->use_synth == TRUE && options->bg_filename == NULL) {
+      die("You may only use -synth if you specify -bg-file.\n");
+    }
 
-  /***********************************************
-   * Open files.
-   ***********************************************/
+}
 
-  if (open_file(seq_filename, "r", TRUE, "sequence", "sequences", &seq_file) 
+int main(int argc, char * argv[]) {
+
+  MHMMSCAN_OPTIONS_T options;
+  FILE* seq_file;
+
+  // Set option defaults. 
+  init_mhmmscan_options(&options);
+
+  // Parse the command line into mhmmscan options.
+  process_command_line(argc, argv, &options);
+
+  // Use the sequence file name to get sequence file handle.
+  if (open_file(options.seq_filename, "r", TRUE, "sequence", "sequences", &seq_file) 
     == 0) {
     exit(1);
   }
 
-  if (gff_filename != NULL) {
-    if (open_file(gff_filename, "w", FALSE, "gff", "gff", &gff_file) == 0) {
-      exit(1);
-    }
-  } else {
-    gff_file = NULL;
-  }
+  // Read the HMM. 
+  MHMM_T* hmm;
+  read_mhmm(options.hmm_filename, &hmm);
 
-
-  /***********************************************
-   * Set up the model.
-   ***********************************************/
-
-  // Read the model. 
-  read_mhmm(hmm_filename, &the_hmm);
-
-  alph = the_hmm->alph;
-  if (!(alph == DNA_ALPH || alph == PROTEIN_ALPH)) 
-    die("%s alphabet is unsupported.\n", alph_name(alph));
-
-  //
-  // Check gap switches and set dp_threshold.
-  //
-  if (max_gap != -1) {
-    // Don't allow gap-open, gap-extend or min-score if max-gap given.
-    if ((gap_open != -1) || (gap_extend != -1) 
-      || (dp_threshold != DEFAULT_DP_THRESHOLD)
-    ) {
-      die("You may not specify gap-open, gap-extend or min-score AND max-gap.\n");
-    } 
-    // Check that length is legal.
-    if (max_gap < 0) {
-      die("You may not specify a negative -max-gap length.\n");
-    }
-
-    // 
-    // Set dp_threshold.
-    // If using egcost, get model statistics in order to set it.
-    //
-    if (egcost > 0) {    // Gap cost a fraction of expected hit score.
-      score_set = set_up_score_set(
-        p_threshold, 
-        dp_threshold, 
-        max_gap, 
-        FALSE,
-        the_hmm
-      );
-      dp_threshold = 
-        (egcost * max_gap * score_set->e_hit_score) / score_set->egap;
-    } else {      // (Approximately) zero gap costs.
-      if (dp_threshold == DEFAULT_DP_THRESHOLD) {
-        dp_threshold = 1e-6;  // Very small number.
-      }
-    } // Check gap switches and set dp_threshold.
-
-    //
-    // Set gap costs.
-    //
-    gap_open = gap_extend = dp_threshold/max_gap;
-    zero_spacer_emit_lo = TRUE;
-  }
-
-  //
-  // Prepare the model for recognition.
-  //
-  if (pam_distance == -1) {
-    pam_distance = (alph == PROTEIN_ALPH) 
-      ? DEFAULT_PROTEIN_PAM : DEFAULT_DNA_PAM;
-  }
-  if (beta < 0)  {
-    beta = (alph == PROTEIN_ALPH)
-      ? DEFAULT_PROTEIN_BETA : DEFAULT_DNA_BETA;
-  }
-  free_array(the_hmm->background);
-  the_hmm->background = get_background(alph, bg_filename);
-  convert_to_from_log_hmm(
-    TRUE, // Convert to logs.
-    zero_spacer_emit_lo,
-    gap_open,
-    gap_extend,
-    the_hmm->background,
-    sc_filename,
-    pam_distance,
-    beta,
-    the_hmm, 
-    &the_log_hmm
-  );
-
-  // Set up PSSM matrices if doing motif_scoring
-  // and pre-compute motif p-values if using p-values.
-  // Set up the hot_states list.
-  set_up_pssms_and_pvalues(
-    motif_scoring,
-    p_threshold,
-    both_strands,
-    allow_weak_motifs,
-    the_log_hmm
-  );
-
-  // Decide how many characters to read.
-  if (max_chars == -1) {
-    max_chars = (int)(MAX_MATRIX_SIZE / the_log_hmm->num_states);
-  }
-  if (verbosity >= NORMAL_VERBOSE) {
-    fprintf(
-      stderr, 
-      "Reading sequences in blocks of %d characters.\n", 
-      max_chars
-    );
-  }
-
-  start_time = myclock();
-
-  //
-  // Read and score the real sequences.
-  //
-  score_set = read_and_score(
-    alph,
-    NULL,      // No score set yet.
-    seq_file,
-    NULL,      // No sequence.
-    FALSE,      // Positives and negatives.
-    max_chars,
-    max_gap,
-    the_log_hmm,
-    motif_scoring,
-    use_pvalues,
-    p_threshold,
-    dp_threshold,
-    e_threshold,
-    got_evd,
-    evd_set,
-    print_fancy,
-    gff_file != NULL,
-    output_width,
-    align_width,
-    progress_every, 
-    &num_seqs
-  );
-
-  //
-  // Generate synthetic sequences and score them if fewer than
-  // MIN_MATCHES matches was found.  Don't do this if no matches
-  // were found (of course).
-  //
-  // Each sequence is 100000bp long.
-  // Continues to generate sequences until enough matches are found
-  // so that the standard error of mu1 will be 5% (std err = 100 * 1/sqrt(n))
-  // or the maximum database size is reached.
-  //
-  if (!no_synth && score_set->n>0 && score_set->n<MIN_MATCHES) {  
-    int i;
-    int want = 1e3;  // Desired number of matches (for mu1 std err= 3%).
-    double need = MIN_SCORES;  // Minimum number of matches (for mu1 std err= 5%).
-    int found = 0;  // Matches found.
-    double maxbp = 1e7;  // Maximum number of bp to generate.
-    int db_size = 0;  // Number of bp generated. 
-    int len = 1e5;  // Desired sequence length.
-    int nseqs = 0;  // Number of sequences generated.
-    SEQ_T *seq;    // Save time by not using tmpfile.
-    double min_gc, max_gc;   // Min and Max observed GC-contents.
-    double f[4];  // 0-order Markov model
-
-    use_synth = TRUE;  // Distribution based on synthetic scores.
-
-    // Get the minimum and maximum GC-contents of match regions.
-    min_gc = 1;
-    max_gc = 0;
-    for (i=0; i<score_set->n; i++) {
-      double gc = score_set->scores[i].gc;
-      if (gc < min_gc) min_gc = gc;
-      if (gc > max_gc) max_gc = gc;
-    }
-
-    if (verbosity >= NORMAL_VERBOSE) {
-      fprintf(stderr, "Generating and scoring synthetic sequences...\n");
-    }
-
-    // Loop until enough matches found or we get tired.
-    while (found < want && db_size < maxbp) {  
-      FILE* synth_seq_file = tmpfile();    // Use file not seq variable.
-      BOOLEAN_T gc_stratify = (MAX_RATIO < 100);
-      if (gc_stratify) {   // Select a GC content randomly and set f[].
-        double gc = min_gc + (drand48() * (max_gc-min_gc));
-        f[0] = f[3] = (1 - gc)/2;
-        f[1] = f[2] = gc/2;
-        fprintf(stderr, "gc = %f\r", gc);
-      }
-      seq = gendb(
-        synth_seq_file, // output
-        (alph == DNA_ALPH) ? 3 : 4,  // type
-        (gc_stratify) ? NULL : bg_filename,  // Markov model or f?
-        -1, // use order in bg_file
-        f, // 0-order model.
-        1, // # of sequences
-        len, // min length
-        len, // max length
-        0 // no seed
-      );
-      nseqs++;          // seed
-      db_size += len;        // Size of db so far.
-      if (synth_seq_file) {
-        rewind(synth_seq_file);
-      }
-      if (verbosity > NORMAL_VERBOSE) {
-        fprintf(stderr, "seqs: %d size: %d\r", nseqs, db_size);
-      }
-
-      //
-      // Read and score synthetic sequences.
-      //
-      synth_score_set = read_and_score(
-        alph,
-        synth_score_set,
-        synth_seq_file,
-        seq,
-        TRUE, // Negatives only.
-        max_chars,
-        max_gap,
-        the_log_hmm,
-        motif_scoring,
-        use_pvalues,
-        p_threshold,
-        dp_threshold,
-        -1, // e_threshold: save nothing
-        got_evd,
-        evd_set,
-        FALSE,
-        FALSE,
-        output_width,
-        align_width,
-        progress_every, 
-        &dummy
-      );
-      found = synth_score_set->n;
-      fprintf(stderr, "seqs: %d size: %d matches: %d\r", nseqs, db_size, found);
-
-      // Close file to delete sequences.
-      if (synth_seq_file) {
-        fclose(synth_seq_file);
-      }
-      // free_seq(seq);      // free'd by read_and_score
-
-      // Quit if we're not getting there.
-      if (found/need < db_size/maxbp) {
-        fprintf(
-          stderr, 
-          "\nGiving up generating synthetic sequences: match probability too low!\n"
-        );
-        break;
-      }
-
-    } // Generate synthetic scores.
-
-    if (verbosity >= NORMAL_VERBOSE) {
-      fprintf(
-        stderr, 
-        "Generated %d synthetic sequences (%d characters) with %d matches.\n",
-        nseqs, 
-        db_size, 
-        found
-      );
-    }
-
-  } else {
-    synth_score_set = score_set;    // Use actual scores for estimation.
-  } // Generate and score synthetic sequences.
-
-  end_time = myclock();
-
-  /***********************************************
-   * Calculate the E-values and store them as the keys.
-   ***********************************************/
-  // Recalculate the score distribution using synthetic scores. 
-  // If successful, calculate the E-values and store them as keys.
-  evd_set = calc_distr(
-    *synth_score_set, // Set of scores.
-    use_pvalues,  // Use exponential distribution?
-    TRUE // Use match E-values.
-  );
-  // Distribution based on synthetic scores?
-  evd_set.negatives_only = use_synth; 
-  if (evd_set.n >= 1) {      // Found a valid score distribution.
-    int q, t, N;
-    q = 1; // Ignore query length.
-    // Get p-value multiplier.
-    if (use_synth) {
-      N = evd_set.non_outliers = get_n(*score_set, evd_set);
-    } else {
-      N = evd_set.non_outliers; // Use number of non-outliers.
-    }
-    // p-value multiplier for E-value.
-    evd_set.N = N;      
-    // Record number of real scores in evd_set.
-    evd_set.nscores = score_set->n;  
-
-    // Get sequence length.
-    if (use_pvalues) { // Exponential.
-      t = 0; // Ignore sequence length.
-    } else { // EVD
-      t = score_set->total_length/score_set->n;  // average length
-    }
-
-    calc_evalues(&evd_set, N, q, t);
-    got_evd = TRUE;
-  }
-
-  /***********************************************
-   * Start the mhmm2html process, if requested.
-   ***********************************************/
-  if (text_output) {
-    out_stream = stdout;
-  } else {
-    out_stream = open_command_pipe(
-      "mhmm2html", // Program
-      strip_filename(argv[0]), // Search directory
-      "-test -", // Test arguments.
-      "mhmm2html", // Expected reply.
-      "-", // Real arguments.
-      TRUE, // Return stdout on failure.
-      "Warning: mhmm2html not found.  Producing text output."
-    );
-  }
-
-  /***********************************************
-   * Print header information.
-   ***********************************************/
-  if (print_header) {
-    write_header(
-      "mhmmscan",
-      "Database search results",
-      the_hmm->description,
-      the_hmm->motif_file,
-      hmm_filename,
-      seq_filename,
-      out_stream
-    );
-    if (gff_file != NULL) {
-      write_header(
-        "mhmmscan",
-        "Database search results",
-        the_hmm->description,
-        the_hmm->motif_file,
-        hmm_filename,
-        seq_filename,
-        gff_file
-      );
-    }
-  }
-
-  /***********************************************
-   * Sort and print the results.
-   ***********************************************/
-  if (verbosity >= NORMAL_VERBOSE) {
-    fprintf(stderr, "\nSorting the scores.\n");
-  }
-  sort_and_print_scores(
-    print_fancy, 
-    print_header, 
-    got_evd,
-    motif_scoring,
-    TRUE, // Print in mhmmscan format.
-    maxseqs, // Maximum number of sequences to print
-    output_width,
-    e_threshold,
-    sort_output,
-    gff_file,
-    out_stream
-  );
-
-  if (print_params) {
-    print_parameters(
-      argv, 
-      argc,
-      "mhmmscan",
-      alph,
-      hmm_filename,
-      seq_filename,
-      TRUE, // Viterbi search.
-      dp_threshold,
-      motif_scoring,
-      use_pvalues,
-      p_threshold,
-      e_threshold,
-      both_strands,
-      bg_filename,
-      sc_filename,
-      pam_distance,
-      beta,
-      zero_spacer_emit_lo,
-      max_gap,
-      egcost,
-      gap_open,
-      gap_extend,
-      print_fancy,
-      print_time,
-      start_time,
-      end_time,
-      num_seqs,
-      evd_set,
-      *score_set,
-      out_stream
-    );
-  }
-
-  // Tie up loose ends.
-  free_mhmm(the_hmm);
-  free_mhmm(the_log_hmm);
-  fclose(seq_file);
-  if (gff_filename != NULL) {
-    fclose(gff_file);
-  }    
-  pclose(out_stream);
+  // Scan the sequences with the HMM.
+  mhmmscan(argc, argv, &options, hmm, seq_file);
 
   return(0);
 }
+#endif // MAIN

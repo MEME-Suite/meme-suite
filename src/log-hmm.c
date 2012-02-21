@@ -30,7 +30,7 @@ static void convert_to_from_log_state(
   ARRAY_T*  background,          // Background emission distribution.
   MATRIX_T* target_freq,         // Target frequency matrix.
   double beta,	                 // Weight on pseudocounts.
-  MHMM_STATE_T* source_state,         // The state to be converted.
+  MHMM_STATE_T* source_state,    // The state to be converted.
   MHMM_STATE_T* target_state     // The converted form of the given state.
 ) {
   double alpha = source_state->alpha;
@@ -47,10 +47,8 @@ static void convert_to_from_log_state(
 
   // Compute odds for the emission distribution in the source state.
   else if (to_log) {
-    ARRAY_T *g;      // Pseudocount frequencies.
 
-    // Get the pseudocount frequencies for modifying observed frequencies.
-    g = get_pseudocount_freqs(alph, source_state->emit, background, target_freq);
+    ARRAY_T *g = NULL;      // Pseudocount frequencies.
 
     for (i_emit = 0; i_emit < alph_size(alph, ALPH_SIZE); i_emit++) {
 
@@ -63,14 +61,16 @@ static void convert_to_from_log_state(
 
       // Compute the adjusted odds.
       else {
+        // Get the pseudocount frequencies for modifying observed frequencies.
+        g = get_pseudocount_freqs(alph, source_state->emit, background, target_freq);
         double fi = get_array_item(i_emit, source_state->emit);  // observed freq
         double gi = get_array_item(i_emit, g);      // pseudocount frequency
         double q = (alpha * fi + beta * gi)/(alpha + beta);  // adjusted frequency
         double b = get_array_item(i_emit, background);    // background frequency
         set_array_item(i_emit, q / b, source_state->emit_odds);
+        free_array(g);      // Free pseudocounts.
       }
     }
-    free_array(g);      // Free pseudocounts.
 
   } // to_log
 
@@ -207,39 +207,33 @@ static void set_gap_costs(
 /**************************************************************************
  * Convert an HMM to or from log form.
  **************************************************************************/
-void convert_to_from_log_hmm
-  (BOOLEAN_T to_log,        // Convert to log form?
-   BOOLEAN_T zero_spacer_emit_lo,     // Set spacer emission log-odds = 0?
-   double    gap_open,      // Cost to open a gap; ignored if < 0
-   double    gap_extend,    // Cost to extend a gap; ignored if < 0
-   ARRAY_T*  background,    // The background distribution.
-   char *    sc_filename,   // Name of score file (ignored if background NULL).
-   int       pam_dist,      // PAM distance (ignored if sc_filename not NULL).
-   double    beta,	    // Weight on pseudocounts.
-   MHMM_T*   source_hmm,    // The HMM to convert.
-   MHMM_T**  target_hmm)    // The same HMM in log/log-odds form 
-{
+void convert_to_from_log_hmm (
+   BOOLEAN_T to_log,              // Convert to log form?
+   BOOLEAN_T zero_spacer_emit_lo, // Set spacer emission log-odds = 0?
+   double    gap_open,            // Cost to open a gap; ignored if < 0
+   double    gap_extend,          // Cost to extend a gap; ignored if < 0
+   ARRAY_T*  background,          // The background distribution.
+   char *    sc_filename,         // Name of score file (ignored if background NULL).
+   int       pam_dist,            // PAM distance (ignored if sc_filename not NULL).
+   double    beta,                // Weight on pseudocounts.
+   MHMM_T*   source_hmm,          // The HMM to convert.
+   MHMM_T*  target_hmm            // The same HMM in log/log-odds form 
+ ) {
   int i_state; /* Index of the current state. */
   MATRIX_T *target_freq = NULL; /* The target frequency matrix */
-  ALPH_T alph;
-  
-  alph = source_hmm->alph;
-
-  /* Allocate space for the new HMM. */
-  if (to_log) {
-    allocate_mhmm(source_hmm->alph, source_hmm->num_states, target_hmm);
-  }
+  ALPH_T alph = source_hmm->alph;
 
   // Copy the header information.
-  (*target_hmm)->type = source_hmm->type;
-  (*target_hmm)->log_odds = to_log;
-  (*target_hmm)->num_motifs = source_hmm->num_motifs;
-  (*target_hmm)->num_states = source_hmm->num_states;
-  (*target_hmm)->num_spacers = source_hmm->num_spacers;
-  (*target_hmm)->spacer_states = source_hmm->spacer_states;
-  (*target_hmm)->alph_size = source_hmm->alph_size;
-  (*target_hmm)->ambigs = source_hmm->ambigs;
-  strcpy((*target_hmm)->alphabet, source_hmm->alphabet);
+  target_hmm->type = source_hmm->type;
+  target_hmm->log_odds = to_log;
+  target_hmm->num_motifs = source_hmm->num_motifs;
+  target_hmm->num_states = source_hmm->num_states;
+  target_hmm->num_spacers = source_hmm->num_spacers;
+  target_hmm->spacer_states = source_hmm->spacer_states;
+  target_hmm->alph_size = source_hmm->alph_size;
+  target_hmm->ambigs = source_hmm->ambigs;
+  myfree(target_hmm->alphabet);
+  target_hmm->alphabet = strdup(source_hmm->alphabet);
 
   // Create the substitution target frequency matrix if background given.
   if (background != NULL) {
@@ -257,39 +251,52 @@ void convert_to_from_log_hmm
   for (i_state = 0; i_state < source_hmm->num_states; i_state++) {
     (source_hmm)->states[i_state].alpha = 20;
     if (LOG_DEBUG) {
-      printf("i_motif: %d i_position: %d\n", (source_hmm)->states[i_state].i_motif,
-	(source_hmm)->states[i_state].i_position);
+      printf(
+        "i_motif: %d i_position: %d\n", 
+        (source_hmm)->states[i_state].i_motif,
+	      (source_hmm)->states[i_state].i_position
+      );
     }
-    convert_to_from_log_state(alph, to_log, zero_spacer_emit_lo,
-			      background, target_freq, beta,
-			      &(source_hmm->states[i_state]),
-			      &((*target_hmm)->states[i_state]));
+    convert_to_from_log_state(
+      alph, 
+      to_log, 
+      zero_spacer_emit_lo,
+		  background, 
+      target_freq, 
+      beta,
+		  &(source_hmm->states[i_state]),
+		  &(target_hmm)->states[i_state]
+    );
   }
 
   // Copy the background distribution, and convert to logs.
-  convert_to_from_log_array(to_log,
-			    source_hmm->background,
-			    (*target_hmm)->background);
+  convert_to_from_log_array(
+    to_log,
+		source_hmm->background,
+		target_hmm->background
+  );
 
   // Copy the transition matrix, converting to logs along the way.
-  convert_to_from_log_matrix(to_log,
-			     source_hmm->trans,
-			     (*target_hmm)->trans);
+  convert_to_from_log_matrix(
+    to_log,
+		source_hmm->trans,
+		target_hmm->trans
+  );
 
   // Set the transition costs to -gap_open and -gap_extend if
   // these are >= 0 and converting to logs.
   if (to_log && (gap_open >= 0 || gap_extend >= 0))
-    set_gap_costs(gap_open, gap_extend, *target_hmm);
+    set_gap_costs(gap_open, gap_extend, target_hmm);
 
   // Copy the hot_states.
-  (*target_hmm)->hot_states = NULL;
+  target_hmm->hot_states = NULL;
   if (source_hmm->num_hot_states > 0) {
-    mm_resize((*target_hmm)->hot_states, source_hmm->num_hot_states, int);
+    mm_resize(target_hmm->hot_states, source_hmm->num_hot_states, int);
   }
-  (*target_hmm)->num_hot_states = source_hmm->num_hot_states;
+  target_hmm->num_hot_states = source_hmm->num_hot_states;
 
   if (LOG_DEBUG) {
-    write_mhmm(QUIET_VERBOSE, *target_hmm, stderr);
+    write_mhmm(QUIET_VERBOSE, target_hmm, stderr);
   }
 
   // Free local dynamic memory.
@@ -363,26 +370,30 @@ int main (int argc, char *argv[])
   read_mhmm(hmm_filename, &the_hmm);
 
   /* Convert back and forth. */
-  convert_to_from_log_hmm(TRUE,  // To log form.
-			  FALSE, // Set spacer emissions to zero?
-			  -1,    // Ignore gap_open.
-			  -1,    // Ignore gap_extend.
-			  the_hmm->background,
-			  NULL,  // No score file.
-			  250.0, // PAM distance.
-			  10,     // beta ?
-			  the_hmm,
-			  &the_log_hmm);
-  convert_to_from_log_hmm(FALSE, // From log form.
-			  FALSE, // Set spacer emissions to zero?
-			  -1,    // Ignore gap_open.
-			  -1,    // Ignore gap_extend.
-			  the_hmm->background,
-			  NULL,  // No score file.
-			  250.0, // PAM distance.
-			  10,     // beta
-			  the_log_hmm,
-			  &the_hmm);
+  convert_to_from_log_hmm(
+    TRUE,  // To log form.
+		FALSE, // Set spacer emissions to zero?
+		-1,    // Ignore gap_open.
+	  -1,    // Ignore gap_extend.
+		the_hmm->background,
+		NULL,  // No score file.
+		250.0, // PAM distance.
+		10,     // beta ?
+		the_hmm,
+		the_log_hmm
+  );
+  convert_to_from_log_hmm(
+    FALSE, // From log form.
+		FALSE, // Set spacer emissions to zero?
+		-1,    // Ignore gap_open.
+		-1,    // Ignore gap_extend.
+		the_hmm->background,
+		NULL,  // No score file.
+		250.0, // PAM distance.
+		10,     // beta
+		the_log_hmm,
+		the_hmm
+  );
 
   /* Print the HMM. */
   write_mhmm(verbosity, the_hmm, stdout);

@@ -194,11 +194,12 @@ static int read_sequence_de(
                                    string will be appended */
 )
 {
-  int length, c;
+  int length, real_length, c;
   char *de = *descriptor;
 
   /* find current length of descriptor */
   length = 0;
+  real_length = 0;
   if (de != NULL) {                        /* continuation of prev. descriptor */
     length = strlen(de);                /* old length */
     /* alocate space for descriptor string */
@@ -215,12 +216,20 @@ static int read_sequence_de(
       if ((length % RCHUNK) == 0) Resize(de, length+RCHUNK, char);
       de[length++] = c;                        /* append character to de */
     }
+    real_length++;
   }
   /* put a NULL at the end of the de */
   Resize(de, length+1, char);
   de[length] = '\0';
 
   *descriptor = de;
+  if (length != real_length) {
+    fprintf(stderr, "\nWarning: The sequence description was could not be "
+        "completely stored. MEME stored %d characters but the description was "
+        "%d characters long. To fix this problem increase the constant "
+        "MAXDELEN in the file read_sequence.h and recompile.\n", length, 
+        real_length);
+  }
 
   return length;
 }

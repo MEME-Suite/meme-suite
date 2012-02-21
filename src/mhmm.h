@@ -8,6 +8,10 @@
 #ifndef MHMM_H
 #define MHMM_H
 
+#include "motif.h"
+#include "order.h"
+#include "string-list.h"
+
 #define MOTIF_PLUS 1
 #define MOTIF_MINUS 2
 /*************************************************************************

@@ -8,8 +8,14 @@ use File::Spec::Functions qw(catfile tmpdir);
 use File::Temp qw(tempfile);
 use List::Util qw(sum);
 
+use lib qw(@PERLLIBDIR@);
+
+use ExecUtils qw(invoke);
+use MemeWebUtils qw(eps_to_png);
 
 # globals
+$CGI::POST_MAX = 1024 * 1024 * 5; # 5MB upload limit
+$CGI::DISABLE_UPLOADS = 1; # Disallow file uploads
 my $tmpdir = '@TMP_DIR@';
 $tmpdir = &tmpdir() if ($tmpdir eq '' || $tmpdir =~ m/^\@TMP[_]DIR\@$/);
 my $bin = "@MEME_DIR@/bin";
@@ -135,13 +141,13 @@ sub tomtom_logo {
   my $mime_type = "application/postscript";
 
   # write the query and target motifs to temporary files
-  my ($q_fh, $q_nam) = &tempfile('motif_query_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
+  my ($q_fh, $q_nam) = &tempfile('motif_query_XXXXXXXXXX', DIR => $tmpdir, SUFFIX => '.meme', UNLINK => 1);
   print $q_fh &meme_nucleotide_motif($version, $bgline, $query_id, $query_pspm);
-  my ($t_fh, $t_nam) = &tempfile('motif_target_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
+  my ($t_fh, $t_nam) = &tempfile('motif_target_XXXXXXXXXX', DIR => $tmpdir, SUFFIX => '.meme', UNLINK => 1);
   print $t_fh &meme_nucleotide_motif($version, $bgline, $target_id, $target_pspm);
   
   # temporary file for output
-  my ($img_fh, $img_nam) = &tempfile('eps_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
+  my ($img_fh, $img_nam) = &tempfile('eps_XXXXXXXXXX', DIR => $tmpdir, SUFFIX => '.eps', UNLINK => 1);
 
   # create arguments to ceqlogo
   my @ceqlogo_args = ('-Y', '-N'); # enable Y axis, number X axis
@@ -179,9 +185,9 @@ sub tomtom_logo {
 
   if ($image_type eq 'png') {
     # create a temporary file as destination of ghostscript
-    my ($png_fh, $png_nam) = &tempfile('png_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1);
+    my ($png_fh, $png_nam) = &tempfile('png_XXXXXXXXXX', DIR => $tmpdir, SUFFIX => '.png', UNLINK => 1);
 
-    $status = eps_to_png($img_nam, $png_name, \$messages);
+    $status = eps_to_png($img_nam, $png_nam, \$messages);
 
     # check status
     return &program_error($q, 'ghostscript/convert', $status) if $status;

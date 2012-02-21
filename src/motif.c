@@ -11,6 +11,7 @@
 #include <stdlib.h> /* For definition of NULL .*/
 #include <string.h>
 
+#include "macros.h"
 #include "motif.h"
 #include "motif-spec.h"
 
@@ -105,6 +106,13 @@ char get_motif_strand
  ***********************************************************************/
 MATRIX_T* get_motif_freqs(MOTIF_T* motif){
   return motif->freqs;
+}
+
+/***********************************************************************
+ * Get the scores
+ ***********************************************************************/
+MATRIX_T* get_motif_scores(MOTIF_T* motif){
+  return motif->scores;
 }
 
 /***********************************************************************
@@ -326,6 +334,10 @@ void copy_motif
     copy_matrix(source->scores, dest->scores);
   } else {
     dest->scores = NULL;
+  }
+  if (dest->url != NULL) {
+    free(dest->url);
+    dest->url = NULL;
   }
   copy_string(&(dest->url), source->url);
 }

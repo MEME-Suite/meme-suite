@@ -49,8 +49,10 @@ typedef struct score {
 
 /* set of score and length from a similarity search */
 typedef struct score_set {
-  int n;                                /* number of scores in set */
-  SCORE *scores;			/* array containing X = {(s_i,t_i)} */
+  int n;                /* number of scores in set */
+  int max_scores_saved;       /* Counter for reservoir sampling */
+  int num_scores_seen;  /* Counter for reservoir sampling */
+  SCORE *scores;			  /* array containing X = {(s_i,t_i)} */
   int max_t;                            /* maximum target length (t_i) */
   int q;                                /* length of query */
   BOOLEAN_T negatives_only;		// All negatives?

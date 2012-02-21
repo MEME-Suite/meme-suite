@@ -78,8 +78,8 @@ See file <install-path>/web/release_notes.html
 Detailed notes are given in the MEME wiki: 
   https://nbcr.net/pub/wiki/index.php?title=MEME_Developers%27_Guide
 
-1. Check out from svn (you have to have read/write access to this svn):
-    svn checkout svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/trunk
+1. Clone from bitbucket (you have to be granted access to this mercurial repository):
+    hg clone ssh://hg@bitbucket.org/tlbailey/meme
 
 2. To create a distribution tar ball meme_VERSION.tar.gz.  (Note: the
         version number is set in configure.ac using variable
