@@ -1949,7 +1949,7 @@ int main(int argc, char *argv[])
       exit(1);
     }
     //copy the question mark image
-    clone_file(ETC_DIR, HELP_IMG, res_dir, HELP_IMG);
+    clone_file(get_meme_etc_dir(), HELP_IMG, res_dir, HELP_IMG);
     // Create the name of the text output file
     // "<dir>/XML_FILENAME" and open it for writing
     xml_path = make_path_to_file(out_dir, XML_FILENAME);
@@ -2042,7 +2042,7 @@ int main(int argc, char *argv[])
     // html files become to big for non-constrainted q-values
     if (q_threshold <= 0.5) {
       char *stylesheet_path, *html_path;
-      stylesheet_path = make_path_to_file(ETC_DIR, HTML_STYLESHEET);
+      stylesheet_path = make_path_to_file(get_meme_etc_dir(), HTML_STYLESHEET);
       html_path = make_path_to_file(out_dir, HTML_FILENAME);
       if (file_exists(stylesheet_path)) {
         print_xml_filename_to_filename_using_stylesheet(

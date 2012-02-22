@@ -23,6 +23,7 @@
 #include "qvalue.h"
 #include "xml-util.h"
 #include "cisml-dtd.h"
+#include "utils.h"
 
 #include "array.h"
 const int PATTERN_INCREMENT = 5;
@@ -3720,10 +3721,10 @@ void print_full_results(
   const char* CSS_STYLESHEET = "cisml.css";
   const char* GFF_STYLESHEET = "cisml-to-gff.xsl";
   const char* TEXT_STYLESHEET = "cisml-to-text.xsl";
-  char *html_stylesheet_path = make_path_to_file(ETC_DIR, HTML_STYLESHEET);
-  char *css_stylesheet_path = make_path_to_file(ETC_DIR, CSS_STYLESHEET);
-  char *text_stylesheet_path = make_path_to_file(ETC_DIR, TEXT_STYLESHEET);
-  char *gff_stylesheet_path = make_path_to_file(ETC_DIR, GFF_STYLESHEET);
+  char *html_stylesheet_path = make_path_to_file(get_meme_etc_dir(), HTML_STYLESHEET);
+  char *css_stylesheet_path = make_path_to_file(get_meme_etc_dir(), CSS_STYLESHEET);
+  char *text_stylesheet_path = make_path_to_file(get_meme_etc_dir(), TEXT_STYLESHEET);
+  char *gff_stylesheet_path = make_path_to_file(get_meme_etc_dir(), GFF_STYLESHEET);
   char *xml_path = make_path_to_file(output_dirname, xml_filename);
   char *html_path = make_path_to_file(output_dirname, html_filename);
   char *text_path = make_path_to_file(output_dirname, text_filename);

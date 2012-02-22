@@ -1288,7 +1288,7 @@ void output_html(SPAMO_OPTIONS_T *options) {
   char *xsl_path, *xml_path, *html_path;
   if (!options->xslt) return;
   xml_path = make_path_to_file(options->outdir, SPAMO_XML_FILE);
-  xsl_path = make_path_to_file(ETC_DIR, SPAMO_XSL_FILE);
+  xsl_path = make_path_to_file(get_meme_etc_dir(), SPAMO_XSL_FILE);
   html_path = make_path_to_file(options->outdir, SPAMO_HTML_FILE);
   if (!file_exists(xsl_path)) {
     fprintf(stderr, "Warning: Can not find SpaMo xml to html stylesheet file \"%s\". Skiping creation of html.\n", xsl_path);

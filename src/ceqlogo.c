@@ -53,9 +53,9 @@
 
 /* ----------------------- Global Constants ---------------------------- */
 /* Path to the template file */
-#define TEMPLATE_SVG ETC_DIR"/template.svg"
+#define TEMPLATE_SVG "template.svg"
 /* Path to the template file */
-#define TEMPLATE_EPS ETC_DIR"/template.eps"
+#define TEMPLATE_EPS "template.eps"
 /* Flags to pass to Ghostscript */
 #define GHOSTSCRIPT_FLAGS " -q -r100 -dSAFER -dBATCH -dNOPAUSE " \
   "-dDOINTERPOLATE -sDEVICE=pngalpha -dBackgroundColor=16#FFFFFF " \
@@ -2071,6 +2071,7 @@ static void SVG_write_line(char**data, LP_PARAMS_T* params, int lnr, double ow, 
 
 void SVG_exit(LP_PARAMS_T* params, FILE *fout) {
   int    lnr;
+  char*  template;
   char*  data     = LP_get_value(params, "$DATA");
   double fs       = LP_get_doublevalue(params, "$FONTSIZE");
   double tfs      = LP_get_doublevalue(params, "$TITLEFONTSIZE");
@@ -2105,9 +2106,11 @@ void SVG_exit(LP_PARAMS_T* params, FILE *fout) {
 
   params->values[LP_get_index(params,"$DATA")] = data;
 
-  FILE *fin  = F_open(TEMPLATE_SVG, "r");
+  template = make_path_to_file(get_meme_etc_dir(), TEMPLATE_SVG);
+  FILE *fin  = F_open(template, "r");
     LP_file_replace(params, fin, fout, 1000);
   F_close(fin);
+  free(template);
 
   params->initialized = 0;
 }
@@ -2237,6 +2240,7 @@ void EPS_add_motifs(LP_PARAMS_T* params, MOTIF_T* motifs, int num_motifs, ALPH_T
 /*.......................................................................*/
 
 void EPS_exit(LP_PARAMS_T* params, FILE *fout) {
+  char*  template;
   char   buffer[1000];
   int    lnr;
   char*  data       = LP_get_value(params, "$DATA");
@@ -2307,9 +2311,11 @@ void EPS_exit(LP_PARAMS_T* params, FILE *fout) {
   LP_set_doublevalue(params, "$LOGOLINEHEIGHT", height/params->l_num);
   LP_set_intvalue(params, "$CHARSPERLINE", maxcharnum);
 
-  FILE *fin  = F_open(TEMPLATE_EPS, "r");
+  template = make_path_to_file(get_meme_etc_dir(), TEMPLATE_EPS);
+  FILE *fin  = F_open(template, "r");
     LP_file_replace(params, fin, fout, 1000);
   F_close(fin);
+  free(template);
 
   params->initialized = 0;
 }

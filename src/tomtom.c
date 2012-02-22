@@ -2768,7 +2768,7 @@ int main(int argc, char *argv[]) {
     //generate html from xml
     if (html) {
       char *stylesheet_path, *html_path;
-      stylesheet_path = make_path_to_file(ETC_DIR, HTML_STYLESHEET);
+      stylesheet_path = make_path_to_file(get_meme_etc_dir(), HTML_STYLESHEET);
       html_path = make_path_to_file(output_dirname, HTML_FILENAME);
       if (file_exists(stylesheet_path)) {
         print_xml_filename_to_filename_using_stylesheet(

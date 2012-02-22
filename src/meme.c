@@ -472,10 +472,10 @@ extern int main(
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At make_path_to_file\n", mpMyID()); fflush(stderr);
 #endif
-    char * stylesheet_path = make_path_to_file(ETC_DIR, stylesheet_filename);
+    char * stylesheet_path = make_path_to_file(get_meme_etc_dir(), stylesheet_filename);
     char * xml_path = make_path_to_file(output_dirname, xml_filename);
     char * html_path = make_path_to_file(output_dirname, html_filename);
-    char * helpimg_path = make_path_to_file(ETC_DIR, helpimg_filename);
+    char * helpimg_path = make_path_to_file(get_meme_etc_dir(), helpimg_filename);
     char * helpimg_copy_path = make_path_to_file(output_dirname, helpimg_filename);
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At print_meme_file_xml\n", mpMyID()); fflush(stderr);

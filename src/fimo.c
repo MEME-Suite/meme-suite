@@ -367,17 +367,17 @@ static void process_command_line(
   options->WIGGLE_FILENAME = "fimo.wig";
   options->FIMO_FILENAME = "fimo.xml";
   options->CISML_FILENAME = "cisml.xml";
-  options->text_stylesheet_path = make_path_to_file(ETC_DIR, options->TEXT_STYLESHEET);
-  options->gff_stylesheet_path = make_path_to_file(ETC_DIR, options->GFF_STYLESHEET);
-  options->wiggle_stylesheet_path = make_path_to_file(ETC_DIR, options->WIGGLE_STYLESHEET);
+  options->text_stylesheet_path = make_path_to_file(get_meme_etc_dir(), options->TEXT_STYLESHEET);
+  options->gff_stylesheet_path = make_path_to_file(get_meme_etc_dir(), options->GFF_STYLESHEET);
+  options->wiggle_stylesheet_path = make_path_to_file(get_meme_etc_dir(), options->WIGGLE_STYLESHEET);
   options->html_path = make_path_to_file(options->output_dirname, options->HTML_FILENAME);
   options->text_path = make_path_to_file(options->output_dirname, options->TEXT_FILENAME);
   options->gff_path = make_path_to_file(options->output_dirname, options->GFF_FILENAME);
   options->wiggle_path = make_path_to_file(options->output_dirname, options->WIGGLE_FILENAME);
-  options->html_stylesheet_path = make_path_to_file(ETC_DIR, options->HTML_STYLESHEET);
+  options->html_stylesheet_path = make_path_to_file(get_meme_etc_dir(), options->HTML_STYLESHEET);
   options->html_stylesheet_local_path
     = make_path_to_file(options->output_dirname, options->HTML_STYLESHEET);
-  options->css_stylesheet_path = make_path_to_file(ETC_DIR, options->CSS_STYLESHEET);
+  options->css_stylesheet_path = make_path_to_file(get_meme_etc_dir(), options->CSS_STYLESHEET);
   options->css_stylesheet_local_path
     = make_path_to_file(options->output_dirname, options->CSS_STYLESHEET);
   options->fimo_path = make_path_to_file(options->output_dirname, options->FIMO_FILENAME);
