@@ -118,7 +118,7 @@ static const char * HTML_RE = "<html>";
 static const char * VERSION_RE = "^[[:space:]]*MEME[[:space:]]+version"
     "[[:space:]]+([0-9]+)(\\.([0-9]+)(\\.([0-9]+))?)?([^0-9].*)?$";
 static const char * RELEASE_RE ="[[:space:]]+\\(Release[[:space:]]+date:"
-    "[[:space:]]+([^[:space:]][^\\)]+)\\)";
+    "[[:space:]]+(.+)\\)[[:space:]]*$";
 static const char * DATAFILE_RE = "^[[:space:]]*DATAFILE[[:space:]]*="
     "[[:space:]]*([^[:space:]].*)$";
 static const char * ALPHABET_RE = "^[[:space:]]*ALPHABET[[:space:]]*="
@@ -664,9 +664,11 @@ static ARRAY_T* parse_nums(MTEXT_T *parser, BOOLEAN_T probabilities, BOOLEAN_T a
  */
 static BOOLEAN_T state_find_version(MTEXT_T *parser, const char *line) {
   regmatch_t matches[7];
+  memset(matches, 0, sizeof(regmatch_t)*7);
   if (regexec_or_die("html", &(parser->re.html), line, 0, matches, 0)) {
     parser->fscope.is_html = TRUE; 
   }
+  memset(matches, 0, sizeof(regmatch_t)*7);
   if (regexec_or_die("version", &(parser->re.version), line, 7, matches, 0)) {
     parser->fscope.vmajor = regex_int(matches+1, line, 0);
     parser->fscope.vminor = regex_int(matches+3, line, 0);
@@ -1003,6 +1005,7 @@ static BOOLEAN_T state_in_s_sites_blocks(MTEXT_T *parser, const char *line) {
   const char *substr;
   regmatch_t matches[8];
   
+  continued = FALSE;
   substr = line;
   // skip leading whitespace
   while (isspace(*substr)) substr++;
@@ -1086,12 +1089,12 @@ static BOOLEAN_T state_in_s_sites(MTEXT_T *parser, const char *line) {
 
   if (regexec_or_die("c sites seq", &(parser->re.s_sites_seq), line, 5, matches, 0)) {
     blocks = line+(matches[4].rm_so);
-    seq_id = regex_str(matches+1, line);  
-    seq_pvalue = regex_dbl(matches+2, line);
-    sseq = sseq_create2(seq_id, seq_pvalue);
-    free(seq_id);
-    if (parser->options & SCANNED_SITES) 
+    if (parser->options & SCANNED_SITES)  {
+      seq_id = regex_str(matches+1, line);  
+      seq_pvalue = regex_dbl(matches+2, line);
+      sseq = sseq_create2(seq_id, seq_pvalue);
       arraylst_add(sseq, parser->fscope.scanned_seqs);
+    }
     return state_in_s_sites_blocks(parser, blocks);
   } else if (regexec_or_die("dashes", &(parser->re.s_sites_dashes), line, 0, matches, 0)) {
     if (parser->options & SCANNED_SITES) parser->fscope.options_found |= SCANNED_SITES;

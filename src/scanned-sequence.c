@@ -24,16 +24,16 @@ SCANNED_SEQ_T* sseq_create(const char *seq_id, long length, double pvalue,
 
 /*
  * Create a scanned sequence structure.
- * The seq_id is copied. The length is initially set to
+ * The seq_id is used (not copied). The length is initially set to
  * zero as are the number of allocated sites. This is intended
  * to be used with the sseq_add_site and sseq_add_spacer methods
  * to build up the correct length and sites
  */
-SCANNED_SEQ_T* sseq_create2(const char *seq_id, double pvalue) {
+SCANNED_SEQ_T* sseq_create2(char *seq_id, double pvalue) {
   SCANNED_SEQ_T *sseq;
   sseq = mm_malloc(sizeof(SCANNED_SEQ_T));
   memset(sseq, 0, sizeof(SCANNED_SEQ_T));
-  sseq->seq_id = strdup(seq_id);
+  sseq->seq_id = seq_id;
   sseq->pvalue = pvalue;
   return sseq;
 }

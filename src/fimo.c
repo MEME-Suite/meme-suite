@@ -959,6 +959,7 @@ int main(int argc, char *argv[]) {
   motifs = mread_load(mread, NULL);
   options.alphabet = mread_get_alphabet(mread);
   bg_freqs = mread_get_background(mread);
+  mread_destroy(mread);
 
   // Doesn't include rev comp motifs
   int num_motif_names = arraylst_size(motifs);

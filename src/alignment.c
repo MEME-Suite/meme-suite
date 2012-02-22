@@ -62,12 +62,16 @@ ALIGNMENT_T* allocate_alignment(
       fprintf(stderr, "Warning: truncating alignment program name %s to %s.\n",
 	      name, new_alignment->name);
     }
+  } else {
+    new_alignment->name[0] = '\0';
   }
 
   // Store the description, truncating if necessary.
   if (description != NULL) {
     strncpy(new_alignment->desc, description, MAX_ALIGNMENT_COMMENT);
     new_alignment->desc[MAX_ALIGNMENT_COMMENT] = '\0';
+  } else {
+    new_alignment->desc[0] = '\0';
   }
 
   // Store the sequences.
