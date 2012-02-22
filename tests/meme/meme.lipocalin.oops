@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.0.0 (Release date: 2008-07-12 05:23:09 +1000 (Sat, 12 Jul 2008))
+MEME version 4.8.1 (Release date: Wed Feb 22 11:51:06 EST 2012)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/common/lipocalin.s
+DATAFILE= /home/james/dist/scripts/../tests/common/lipocalin.s
 ALPHABET= ACDEFGHIKLMNPQRSTVWY
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -43,7 +43,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/common/lipocalin.s -text -mod oops -protein -nostatus -nmotifs 2 -minw 8 
+command: meme /home/james/dist/scripts/../tests/common/lipocalin.s -text -mod oops -protein -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -211,7 +211,7 @@ letter-probability matrix: alength= 20 w= 19 nsites= 5 E= 8.9e-006
 
 
 
-Time  0.63 secs.
+Time  0.53 secs.
 
 ********************************************************************************
 
@@ -360,7 +360,7 @@ letter-probability matrix: alength= 20 w= 20 nsites= 5 E= 1.3e-004
 
 
 
-Time  1.13 secs.
+Time  0.92 secs.
 
 ********************************************************************************
 
@@ -374,11 +374,16 @@ SUMMARY OF MOTIFS
 --------------------------------------------------------------------------------
 SEQUENCE NAME            COMBINED P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-ICYA_MANSE                       1.22e-30  13_[1(1.35e-18)]_67_[2(4.19e-19)]_70
-LACB_BOVIN                       6.79e-21  21_[1(8.37e-15)]_64_[2(6.21e-13)]_54
-BBP_PIEBR                        2.37e-29  12_[1(1.29e-17)]_64_[2(1.08e-18)]_58
-RETB_BOVIN                       8.72e-26  10_[1(2.09e-16)]_71_[2(2.46e-16)]_63
-MUP2_MOUSE                       3.21e-21  23_[1(4.32e-14)]_62_[2(5.47e-14)]_56
+ICYA_MANSE                       1.22e-30  13_[1(1.35e-18)]_67_[2(4.19e-19)]_\
+    70
+LACB_BOVIN                       6.79e-21  21_[1(8.37e-15)]_64_[2(6.21e-13)]_\
+    54
+BBP_PIEBR                        2.37e-29  12_[1(1.29e-17)]_64_[2(1.08e-18)]_\
+    58
+RETB_BOVIN                       8.72e-26  10_[1(2.09e-16)]_71_[2(2.46e-16)]_\
+    63
+MUP2_MOUSE                       3.21e-21  23_[1(4.32e-14)]_62_[2(5.47e-14)]_\
+    56
 --------------------------------------------------------------------------------
 
 ********************************************************************************
@@ -388,6 +393,6 @@ MUP2_MOUSE                       3.21e-21  23_[1(4.32e-14)]_62_[2(5.47e-14)]_56
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: tlb-sayonara.imb.uq.edu.au
+CPU: tlb-squirrel
 
 ********************************************************************************

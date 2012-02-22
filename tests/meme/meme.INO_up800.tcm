@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.0.0 (Release date: 2008-07-12 05:23:09 +1000 (Sat, 12 Jul 2008))
+MEME version 4.8.1 (Release date: Wed Feb 22 11:51:06 EST 2012)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/common/INO_up800.s
+DATAFILE= /home/james/dist/scripts/../tests/common/INO_up800.s
 ALPHABET= ACGT
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -44,7 +44,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/common/INO_up800.s -text -mod tcm -dna -revcomp -bfile /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/common/yeast.nc.6.freq -x_branch -nostatus -nmotifs 2 -minw 8 
+command: meme /home/james/dist/scripts/../tests/common/INO_up800.s -text -mod tcm -dna -revcomp -bfile /home/james/dist/scripts/../tests/common/yeast.nc.6.freq -x_branch -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -61,7 +61,7 @@ strands: + -
 sample: seed=            0    seqfrac=         1
 Letter frequencies in dataset:
 A 0.304 C 0.196 G 0.196 T 0.304 
-Background letter frequencies (from /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/common/yeast.nc.6.freq):
+Background letter frequencies (from /home/james/dist/scripts/../tests/common/yeast.nc.6.freq):
 A 0.324 C 0.176 G 0.176 T 0.324 
 ********************************************************************************
 
@@ -191,7 +191,7 @@ TTCACATG[CG][CA][GAC]C[CA]
 
 
 
-Time 92.97 secs.
+Time 66.02 secs.
 
 ********************************************************************************
 
@@ -386,7 +386,7 @@ T[TC][GT]TC[TA][TAC][TC][TG]TT[CT][TC]T[TAG][TC]T[GCT]TT[CTG]TT[CG][ATC][CGT][GT
 
 
 
-Time 183.58 secs.
+Time 131.88 secs.
 
 ********************************************************************************
 
@@ -400,13 +400,21 @@ SUMMARY OF MOTIFS
 --------------------------------------------------------------------------------
 SEQUENCE NAME            COMBINED P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-CHO1                             1.81e-05  33_[-2(6.95e-06)]_548_[+1(3.43e-07)]_16_[+1(7.37e-08)]_85_[+2(6.95e-06)]_34
-CHO2                             1.30e-05  62_[-2(8.56e-07)]_262_[+1(4.16e-07)]_137_[+2(1.76e-06)]_91_[+2(1.35e-06)]_148
-FAS1                             4.92e-09  94_[+1(3.29e-09)]_245_[+2(2.64e-08)]_60_[-2(1.03e-06)]_54_[+2(2.69e-06)]_247
-FAS2                             4.93e-07  107_[-2(4.38e-06)]_48_[-2(2.64e-08)]_30_[+2(7.83e-08)]_112_[+2(1.76e-06)]_153_[+1(4.16e-07)]_221
-ACC1                             4.67e-07  82_[+1(1.88e-07)]_173_[+2(2.90e-07)]_[+2(5.51e-08)]_22_[-2(1.10e-07)]_353_[+2(2.36e-07)]_41
-INO1                             9.37e-13  92_[+2(4.81e-07)]_55_[+2(1.35e-06)]_39_[+2(1.24e-06)]_216_[+2(3.82e-13)]_51_[-1(2.24e-06)]_36_[-1(3.13e-08)]_5_[+2(5.85e-07)]_21_[+1(1.72e-07)]_61_[+2(6.20e-08)]_11
-OPI3                             9.38e-05  276_[+2(1.24e-06)]_93_[+2(5.54e-06)]_101_[+2(6.45e-06)]_26_[-1(2.44e-06)]_174_[-2(2.09e-06)]_1
+CHO1                             1.81e-05  33_[-2(6.95e-06)]_548_\
+    [+1(3.43e-07)]_16_[+1(7.37e-08)]_85_[+2(6.95e-06)]_34
+CHO2                             1.30e-05  62_[-2(8.56e-07)]_262_\
+    [+1(4.16e-07)]_137_[+2(1.76e-06)]_91_[+2(1.35e-06)]_148
+FAS1                             4.92e-09  94_[+1(3.29e-09)]_245_\
+    [+2(2.64e-08)]_60_[-2(1.03e-06)]_54_[+2(2.69e-06)]_247
+FAS2                             4.93e-07  107_[-2(4.38e-06)]_48_\
+    [-2(2.64e-08)]_30_[+2(7.83e-08)]_112_[+2(1.76e-06)]_153_[+1(4.16e-07)]_221
+ACC1                             4.67e-07  82_[+1(1.88e-07)]_173_\
+    [+2(2.90e-07)]_[+2(5.51e-08)]_22_[-2(1.10e-07)]_353_[+2(2.36e-07)]_41
+INO1                             9.37e-13  92_[+2(4.81e-07)]_55_[+2(1.35e-06)]_\
+    39_[+2(1.24e-06)]_216_[+2(3.82e-13)]_51_[-1(2.24e-06)]_36_[-1(3.13e-08)]_5_\
+    [+2(5.85e-07)]_21_[+1(1.72e-07)]_61_[+2(6.20e-08)]_11
+OPI3                             9.38e-05  276_[+2(1.24e-06)]_93_\
+    [+2(5.54e-06)]_101_[+2(6.45e-06)]_26_[-1(2.44e-06)]_174_[-2(2.09e-06)]_1
 --------------------------------------------------------------------------------
 
 ********************************************************************************
@@ -416,6 +424,6 @@ OPI3                             9.38e-05  276_[+2(1.24e-06)]_93_[+2(5.54e-06)]_
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: tlb-sayonara.imb.uq.edu.au
+CPU: tlb-squirrel
 
 ********************************************************************************
