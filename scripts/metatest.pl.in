@@ -523,6 +523,64 @@ sub test_gomo {
   return $test_results;
 }
 
+sub test_mast {
+  my ($complete, $update, $continue, $cleanup) = @_;
+  my $test_results = 0;
+  my @datasets = ('crp0');
+  push(@datasets, 'INO_up800', 'farntrans5', 'lipocalin', 'adh') if $complete;
+  my @models = ('oops', 'zoops', 'tcm');
+  my $mast_ignore = [
+    '^mast@(release|version)$',
+    '^mast:model:command_line#value$',
+    '^mast:model:host#value$',
+    '^mast:model:when#value$',
+    '^mast:runtime@(cycles|seconds)$',
+    '^mast:motifs@(source|name|last_mod_date)$',
+    '^mast:sequences:database:@(source|name|last_mod_date)$'
+  ];
+  my $counter = 1;
+  foreach my $dset (@datasets) {
+    my $database = catfile('common', $dset . '.s');
+    foreach my $mod (@models) {
+      my $meme_file = catfile('meme', 'meme.'.$dset.'.'.$mod);
+      my $out_dir = catdir('results', 'mast'.$counter);
+      $test_results += &smoke_test($update, $continue, $cleanup,
+        'mast', '',
+        [$meme_file, $database, 
+          '-oc', $out_dir, '-nohtml', '-nostatus'],
+        [
+          {
+            output => catfile($out_dir, 'mast.xml'),
+            reference => catfile('mast', 'mast.'.$dset.'.'.$mod),
+            type => 'xml', ignore => $mast_ignore
+          }
+        ],
+        $out_dir
+      );
+      $counter++;
+      if ($dset eq 'adh') {
+        my $seq = 'mini-drosoph.s';
+        $out_dir = catdir('results', 'mast'.$counter);
+        $test_results += &smoke_test($update, $continue, $cleanup,
+          'mast', catfile('common', $seq),
+          [$meme_file, '-', '-oc', $out_dir, '-nohtml', '-nostatus', 
+            '-df', 'stdin', '-dna', '-seqp'],
+          [
+            {
+              output => catfile($out_dir, 'mast.xml'),
+              reference => catfile('mast', 'mast.'.$dset.'.'.$mod.'.'.$seq),
+              type => 'xml', ignore => $mast_ignore
+            }
+          ],
+          $out_dir
+        );
+        $counter++;
+      }
+    }
+  }
+  return $test_results;
+}
+
 sub test_mcast {
   my ($complete, $update, $continue, $cleanup) = @_;
   my $test_results = 0;
@@ -539,6 +597,58 @@ sub test_mcast {
       }
     ],
     'results/mcast1');
+
+  return $test_results;
+}
+
+sub test_meme {
+  my ($complete, $update, $continue, $cleanup, $parallel_cores) = @_;
+  my $test_results = 0;
+  my @datasets = ('crp0');
+  push(@datasets, 'INO_up800', 'farntrans5', 'lipocalin', 'adh') if $complete;
+  my @models = ('oops', 'zoops', 'tcm');
+  my %params = (
+    'crp0' => ['-dna', '-revcomp'], 
+    'INO_up800' => ['-dna', '-revcomp', '-bfile', catfile('common', 'yeast.nc.6.freq'), '-x_branch'],
+    'farntrans5' => ['-protein'], 'lipocalin' => ['-protein'], 'adh' => ['-protein']
+  );
+  my $meme_ignore = [
+    'Release date', 'http:', 'MOTIFS', 'Time', 'CPU:', 'DATAFILE=', 'DATABASE',
+    'command: ', 'Background letter frequencies', 'Last updated', '^LAM', '^$',
+    '^mast '];
+  my $meme = 'meme.bin';
+  my $meme_dir = $src_dir;
+  my @pargs = ();
+  if ($parallel_cores) {
+    $meme = 'meme_p';
+    $meme_dir = catdir($src_dir, 'parallel');
+    @pargs = ('-p', $parallel_cores);
+  }
+
+  my $counter = 1;
+  foreach my $dset (@datasets) {
+    foreach my $mod (@models) {
+      $test_results += &smoke_test($update, $continue, $cleanup,
+        $meme, '',
+        [@pargs, catfile('common', $dset . '.s'), '-text', '-mod', $mod, 
+          @{$params{$dset}}, '-nostatus', 'nmotifs', 2, '-minw', 8],
+        [{output => '-', reference => catfile('meme', 'meme.'.$dset.'.'.$mod), 
+          type => 'text', ignore => $meme_ignore}],
+        catdir('results', 'meme' . $counter), $meme_dir
+      );
+      $counter++;
+    }
+  }
+  # test psp
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    $meme, '',
+    [@pargs, catfile('common', 'crp0.s'), '-psp' catfile('common', 'crp0.psp'), 
+      '-minsites', 5, '-dna', '-revcomp', '-minw', 7, '-maxw', 12, '-nostatus', 
+      '-text'],
+    [{output => '-', reference => catfile('meme', 'meme.psp_test.zoops'), 
+      type => 'text', ignore => $meme_ignore}],
+    catdir('results', 'meme' . $counter), $meme_dir
+  );
 
   return $test_results;
 }
