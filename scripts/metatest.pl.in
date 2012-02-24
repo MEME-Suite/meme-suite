@@ -130,8 +130,12 @@ sub main {
   $test_results += &test_fimo($complete, $update, $continue, $cleanup);
   # Test GOMO
   $test_results += &test_gomo($complete, $update, $continue, $cleanup);
+  # Test MAST
+  $test_results += &test_mast($complete, $update, $continue, $cleanup);
   # Test MCAST
   $test_results += &test_mcast($complete, $update, $continue, $cleanup);
+  # Test MEME
+  $test_results += &test_meme($complete, $update, $continue, $cleanup);
   # Test MHMMS
   $test_results += &test_mhmms($complete, $update, $continue, $cleanup);
   # Test MHMMScan
@@ -536,7 +540,7 @@ sub test_mast {
     '^mast:model:when#value$',
     '^mast:runtime@(cycles|seconds)$',
     '^mast:motifs@(source|name|last_mod_date)$',
-    '^mast:sequences:database:@(source|name|last_mod_date)$'
+    '^mast:sequences:database@(source|name|last_mod_date)$'
   ];
   my $counter = 1;
   foreach my $dset (@datasets) {
@@ -631,7 +635,7 @@ sub test_meme {
       $test_results += &smoke_test($update, $continue, $cleanup,
         $meme, '',
         [@pargs, catfile('common', $dset . '.s'), '-text', '-mod', $mod, 
-          @{$params{$dset}}, '-nostatus', 'nmotifs', 2, '-minw', 8],
+          @{$params{$dset}}, '-nostatus', '-nmotifs', 2, '-minw', 8],
         [{output => '-', reference => catfile('meme', 'meme.'.$dset.'.'.$mod), 
           type => 'text', ignore => $meme_ignore}],
         catdir('results', 'meme' . $counter), $meme_dir
@@ -642,7 +646,7 @@ sub test_meme {
   # test psp
   $test_results += &smoke_test($update, $continue, $cleanup,
     $meme, '',
-    [@pargs, catfile('common', 'crp0.s'), '-psp' catfile('common', 'crp0.psp'), 
+    [@pargs, catfile('common', 'psp_test.s'), '-psp', catfile('common', 'psp_test.psp'),
       '-minsites', 5, '-dna', '-revcomp', '-minw', 7, '-maxw', 12, '-nostatus', 
       '-text'],
     [{output => '-', reference => catfile('meme', 'meme.psp_test.zoops'), 
