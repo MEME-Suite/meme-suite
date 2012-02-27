@@ -343,7 +343,7 @@ sub tar_output {
       'seqs-discarded', 'seqs-centered_w_bg', 'index.html');
   my @outdirs = ('meme_out', 'meme_tomtom_out', 'meme_mast_out', 
       'meme_ama_out', 'dreme_out', 'dreme_tomtom_out', 'dreme_mast_out', 
-      'dreme_ama_out', 'ame_out', 'centrimo_out');
+      'dreme_ama_out', 'ame_out', 'centrimo_out', 'meme_spamo_out', 'dreme_spamo_out');
   foreach my $dir (@outdirs) {
     push(@outfiles, $dir, $dir . '_stderr.txt');
   }
