@@ -62,9 +62,9 @@
 <!ELEMENT runtime EMPTY>
 <!ATTLIST runtime cycles CDATA #REQUIRED seconds CDATA #REQUIRED>
 ]>
-<mast version="4.3.2" release="Fri Apr 09 12:00:00 EST 2009">
+<mast version="4.8.1" release="Tue Feb 28 17:11:35 EST 2012">
 	<model>
-		<command_line>mast /home/james/memesvn/gomo2/scripts/../tests/meme/meme.adh.oops - -oc /home/james/memesvn/gomo2/scripts/../tests/results/mast -nohtml -nostatus -df stdin -dna -seqp</command_line>
+		<command_line>mast /home/james/meme/scripts/../tests/meme/meme.adh.oops - -oc /home/james/meme/scripts/../tests/results/mast -nohtml -nostatus -df stdin -dna -seqp</command_line>
 		<max_correlation>0.60</max_correlation>
 		<remove_correlated value="n"/>
 		<strand_handling value="combine"/>
@@ -74,7 +74,7 @@
 		<max_hit_pvalue>0.0001</max_hit_pvalue>
 		<max_weak_pvalue>0.0001</max_weak_pvalue>
 		<host>tlb-squirrel</host>
-		<when>Fri Apr  9 17:08:53 2010</when>
+		<when>Tue Feb 28 17:27:36 2012</when>
 	</model>
 	<alphabet type="amino-acid" bg_source="preset">
 		<letter symbol="A" bg_value="0.070"/>
@@ -98,13 +98,13 @@
 		<letter symbol="W" bg_value="0.016"/>
 		<letter symbol="Y" bg_value="0.022"/>
 	</alphabet>
-	<motifs source="/home/james/memesvn/gomo2/scripts/../tests/meme/meme.adh.oops" name="/home/james/memesvn/gomo2/scripts/../tests/meme/meme.adh.oops" last_mod_date="Mon Feb 15 12:10:16 2010">
+	<motifs source="/home/james/meme/scripts/../tests/meme/meme.adh.oops" name="/home/james/meme/scripts/../tests/meme/meme.adh.oops" last_mod_date="Tue Feb 28 17:06:39 2012">
 		<motif id="motif_1" num="1" name="1" width="29" best_f="YSASKFAVRMLTRSMAHEYAPHGIRVNCI"/>
 		<motif id="motif_2" num="2" name="2" width="29" best_f="KVVLITGCSSGIGKATAKHLHKEGAWVVL"/>
 		<correlation motif_a="motif_1" motif_b="motif_2" value="0.30"/>
 	</motifs>
 	<sequences>
-		<database id="db_1" num="1" source="-" name="stdin" last_mod_date="Fri Apr  9 17:08:53 2010" seq_count="4" residue_count="499297" type="nucleotide"/>
+		<database id="db_1" num="1" source="-" name="stdin" last_mod_date="Tue Feb 28 17:27:35 2012" seq_count="4" residue_count="499297" type="nucleotide"/>
 		<sequence id="seq_1_3" db="db_1" num="3" name="gi|7296683|gb|AE003602.1|AE003602" comment="Drosophila melanogaster genomic scaffold 142000013386043 section 3 of 8, complete sequence" length="297266">
 			<score strand="both" combined_pvalue="1.21e-23" evalue="4.8e-23" frame="b"/>
 			<seg start="101626">
@@ -181,5 +181,5 @@ GCGGTCTTGCTGACGGAATAGGCTCCCAGTAGCTATGCGATTAAGATAACGGAGATAAGCATTGAACAACTGAAC
 			<score strand="both" combined_pvalue="1.19e-01" evalue="0.48" frame="a"/>
 		</sequence>
 	</sequences>
-	<runtime cycles="1250000" seconds="1.250"/>
+	<runtime cycles="1220076" seconds="1.220"/>
 </mast>
