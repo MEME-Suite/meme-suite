@@ -432,17 +432,22 @@ extern void motif_corr(
   LO *los[]			/* array of logodds structures */
 )
 {
-  int i, j, k, l, m, n, o;
+  int i, j, k, l, m, n, o, alen;
   double *means[MAXLO];			/* means of motif columns */
+  char *alphabet;
+  /* only use non-ambiguous chars in correlation */
+  alphabet = (nmotifs > 0 && los[0]->dna ? DNA0 : PROTEIN0);
+  alen = strlen(alphabet);
 
   /* compute the motif column means */
   for (i=0; i<nmotifs; i++) {
     int w = los[i]->w;			/* width of motif i */
-    int alen = los[i]->alen;		/* alphabet length */
     means[i] = NULL; Resize(means[i], w, double);
     for (j=0; j<w; j++) {		/* motif column */
       means[i][j] = 0;
-      for (k=0; k<alen; k++) means[i][j] += los[i]->logodds(j,k);
+      for (k=0; k<alen; k++) {
+        means[i][j] += los[i]->logodds(j, hash(alphabet[k]));
+      }
       means[i][j] /= alen;
     }
   }
@@ -451,7 +456,6 @@ extern void motif_corr(
      motif pairs
   */
   for (i=0; i<nmotifs; i++) {			/* "from" motif */
-    int alen = los[i]->alen;		 	/* alphabet length */
     los[i]->corr = NULL;
     Resize(los[i]->corr, nmotifs, double);	/* create correlation array */
     for (j=0; j<i; j++) {			/* "to" motif */
@@ -481,8 +485,9 @@ extern void motif_corr(
 	    double sum1=0, sum2=0, sum3=0;
 	    double r, denom;
 	    for (n=0; n<alen; n++) { 		/* letter */
-	      double a = lo1->logodds(l,n) - mu1[l];
-	      double b = lo2->logodds(m,n) - mu2[m];
+	      int pos = hash(alphabet[n]);
+	      double a = lo1->logodds(l,pos) - mu1[l];
+	      double b = lo2->logodds(m,pos) - mu2[m];
 	      sum1 += a * b;
 	      sum2 += a * a;
 	      sum3 += b * b;

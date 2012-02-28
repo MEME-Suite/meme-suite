@@ -62,9 +62,9 @@
 <!ELEMENT runtime EMPTY>
 <!ATTLIST runtime cycles CDATA #REQUIRED seconds CDATA #REQUIRED>
 ]>
-<mast version="4.3.2" release="Fri Apr 09 12:00:00 EST 2009">
+<mast version="4.8.1" release="Tue Feb 28 17:11:35 EST 2012">
 	<model>
-		<command_line>mast /home/james/memesvn/gomo2/scripts/../tests/meme/meme.crp0.tcm /home/james/memesvn/gomo2/scripts/../tests/common/crp0.s -oc /home/james/memesvn/gomo2/scripts/../tests/results/mast -nohtml -nostatus</command_line>
+		<command_line>mast /home/james/meme/scripts/../tests/meme/meme.crp0.tcm /home/james/meme/scripts/../tests/common/crp0.s -oc /home/james/meme/scripts/../tests/results/mast -nohtml -nostatus</command_line>
 		<max_correlation>0.60</max_correlation>
 		<remove_correlated value="n"/>
 		<strand_handling value="combine"/>
@@ -74,7 +74,7 @@
 		<max_hit_pvalue>0.0001</max_hit_pvalue>
 		<max_weak_pvalue>0.0001</max_weak_pvalue>
 		<host>tlb-squirrel</host>
-		<when>Mon Apr 12 09:38:55 2010</when>
+		<when>Tue Feb 28 17:27:34 2012</when>
 	</model>
 	<alphabet type="nucleotide" bg_source="preset">
 		<letter symbol="A" bg_value="0.274"/>
@@ -82,13 +82,13 @@
 		<letter symbol="G" bg_value="0.225"/>
 		<letter symbol="T" bg_value="0.274"/>
 	</alphabet>
-	<motifs source="/home/james/memesvn/gomo2/scripts/../tests/meme/meme.crp0.tcm" name="/home/james/memesvn/gomo2/scripts/../tests/meme/meme.crp0.tcm" last_mod_date="Mon Feb 15 12:10:16 2010">
+	<motifs source="/home/james/meme/scripts/../tests/meme/meme.crp0.tcm" name="/home/james/meme/scripts/../tests/meme/meme.crp0.tcm" last_mod_date="Tue Feb 28 17:06:39 2012">
 		<motif id="motif_1" num="1" name="1" width="19" best_f="TGTGAGCGACGTCACACTT" best_r="AAGTGTGACGTCGCTCACA"/>
 		<motif id="motif_2" num="2" name="2" width="8" best_f="CGGCGGGG" best_r="CCCCGCCG"/>
 		<correlation motif_a="motif_1" motif_b="motif_2" value="0.31"/>
 	</motifs>
 	<sequences>
-		<database id="db_1" num="1" source="/home/james/memesvn/gomo2/scripts/../tests/common/crp0.s" name="/home/james/memesvn/gomo2/scripts/../tests/common/crp0.s" last_mod_date="Mon Feb 15 12:10:17 2010" seq_count="18" residue_count="1890" type="nucleotide"/>
+		<database id="db_1" num="1" source="/home/james/meme/scripts/../tests/common/crp0.s" name="/home/james/meme/scripts/../tests/common/crp0.s" last_mod_date="Wed Nov  9 18:52:42 2011" seq_count="18" residue_count="1890" type="nucleotide"/>
 		<sequence id="seq_1_8" db="db_1" num="8" name="ilv" comment="39" length="105">
 			<score strand="both" combined_pvalue="2.22e-05" evalue="0.0004"/>
 			<seg start="1">
@@ -264,5 +264,5 @@ TAATTTGTGAGTGGTCGCACATATCCTGTT
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime cycles="10000" seconds="0.010"/>
+	<runtime cycles="16001" seconds="0.016"/>
 </mast>
