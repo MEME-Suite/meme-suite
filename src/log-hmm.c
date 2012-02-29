@@ -5,6 +5,7 @@
  * PROJECT: MHMM
  * DESCRIPTION: Convert between a normal HMM and a log HMM.
  **************************************************************************/
+#include <assert.h>
 #include <math.h>
 #include <string.h>
 #include "log-hmm.h"
@@ -223,6 +224,9 @@ void convert_to_from_log_hmm (
   MATRIX_T *target_freq = NULL; /* The target frequency matrix */
   ALPH_T alph = source_hmm->alph;
 
+  assert(source_hmm != NULL);
+  assert(target_hmm != NULL);
+
   // Copy the header information.
   target_hmm->type = source_hmm->type;
   target_hmm->log_odds = to_log;
@@ -316,9 +320,9 @@ VERBOSE_T verbosity = INVALID_VERBOSE;
 int main (int argc, char *argv[])
 {
   char *    hmm_filename= NULL;  // File containing the HMM.
-  FILE *    hmm_file;
-  MHMM_T *  the_hmm;        /* The HMM itself. */
-  MHMM_T *  the_log_hmm;    /* The HMM, with probs converted to logs. */
+  FILE *    hmm_file = NULL;
+  MHMM_T *  the_hmm = NULL;        /* The HMM itself. */
+  MHMM_T *  the_log_hmm = NULL;    /* The HMM, with probs converted to logs. */
 
   // Define command line options.
   cmdoption const options[] = {
@@ -368,6 +372,7 @@ int main (int argc, char *argv[])
 
   /* Read the model. */
   read_mhmm(hmm_filename, &the_hmm);
+  the_log_hmm = allocate_mhmm(the_hmm->alph, the_hmm->num_states);
 
   /* Convert back and forth. */
   convert_to_from_log_hmm(
