@@ -114,9 +114,6 @@ sub main {
   $ENV{'MEME_ETC_DIR'} = $etc_dir;
   $ENV{'MEME_BIN_DIR'} = $src_dir;
 
-  # Test log-hmm
-  $test_results += &test_log_hmm($complete, $update, $continue, $cleanup);
-  exit(0);
   # Test AMA
   $test_results += &test_ama($complete, $update, $continue, $cleanup);
   # Test AME
