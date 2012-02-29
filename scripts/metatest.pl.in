@@ -142,7 +142,7 @@ sub main {
   $test_results += &test_mcast($complete, $update, $continue, $cleanup);
   # Test MEME
   $test_results += &test_meme($complete, $update, $continue, $cleanup);
-  # Test MEME
+  # Test MHMM IO
   $test_results += &test_mhmm_io($complete, $update, $continue, $cleanup);
   # Test MHMMS
   $test_results += &test_mhmms($complete, $update, $continue, $cleanup);
@@ -601,7 +601,7 @@ sub test_log_hmm {
         'log-hmm', '', ['--verbosity', 1, $linear_model],
         [{output => '-', reference => $linear_model, type => 'text'}],
         catdir('results', 'mhmm_io'.($counter++)));
-      $test_results =+ &smoke_test($update, $continue, $cleanup,
+      $test_results += &smoke_test($update, $continue, $cleanup,
         'log-hmm', '', ['--verbosity', 1, $complete_model],
         [{output => '-', reference => $complete_model, type => 'text'}],
         catdir('results', 'mhmm_io'.($counter++)));
@@ -747,16 +747,17 @@ sub test_mhmm_io {
   if ($complete) {
     my @datasets = ('crp0', 'lipo');
     my $counter = 1;
+    my $ignore = ['^MHMM\s\s*v[1-9][0-9]*\.\{0,1\}[0-9]*\.\{0,1\}[0-9]*\s*$'];
     foreach my $dset (@datasets) {
       my $linear_model = catfile('mhmm', $dset.'.linear.mhmm');
       my $complete_model = catfile('mhmm', $dset.'.complete.mhmm');
       $test_results += &smoke_test($update, $continue, $cleanup,
         'mhmm-io', '', ['--verbosity', 1, $linear_model],
-        [{output => '-', reference => $linear_model, type => 'text'}],
+        [{output => '-', reference => $linear_model, type => 'text', ignore => $ignore}],
         catdir('results', 'mhmm_io'.($counter++)));
-      $test_results =+ &smoke_test($update, $continue, $cleanup,
+      $test_results += &smoke_test($update, $continue, $cleanup,
         'mhmm-io', '', ['--verbosity', 1, $complete_model],
-        [{output => '-', reference => $complete_model, type => 'text'}],
+        [{output => '-', reference => $complete_model, type => 'text', ignore => $ignore}],
         catdir('results', 'mhmm_io'.($counter++)));
     }
   }
@@ -970,7 +971,7 @@ sub test_tomtom {
 sub test_core {
   my ($complete, $update, $continue, $cleanup) = @_;
   my $test_results = 0;
-
+  my $counter = 0;
   foreach my $dset ('crp0', 'lipo') {
     # Create input filenames.
     my $train_file = catfile('common', $dset.'.fasta');
@@ -1003,14 +1004,14 @@ sub test_core {
         # Create the model.
         $test_results += &smoke_test($update, $continue, $cleanup,
           'mhmm', '', \@mhmm_params,
-          [{output => '-', reference => filecat('mhmm', $model.'.mhmm'), 
-              type => 'text'}], catdir('results', 'mhmm_core'.($counter++)));
+          [{output => '-', reference => catfile('mhmm', $model.'.mhmm'), 
+              type => 'text'}], catdir('results', 'core'.($counter++)));
 
         # Draw the model.
         $test_results += &smoke_test($update, $continue, $cleanup,
           'draw-mhmm', '', ['--verbosity', 1, '--consensus', catfile('mhmm', $model.'.mhmm')],
-          [{output => '-', reference => filecat('draw-mhmm', $model.'.gvz'), 
-              type => 'text'}], catdir('results', 'draw_mhmm_core'.($counter++)));
+          [{output => '-', reference => catfile('draw-mhmm', $model.'.gvz'), 
+              type => 'text'}], catdir('results', 'core'.($counter++)));
 
         # Set parameters for search routines.
         my @search_params = ('--ethresh', 99999, '--quiet', '--width', 79);
@@ -1024,93 +1025,13 @@ sub test_core {
             push(@search_params, '--fancy');
           }
 
-          &test_program($update, $continue, "mhmms", 
-            " --verbosity 1 --paths $paths $search_params mhmm/$model.mhmm $test_file",
-            "mhmms/$search_file.mhmms");
+          $test_results += &smoke_test($update, $continue, $cleanup,
+            'mhmms', '', ['--verbosity', 1, '--paths', $paths, @search_params, 
+              catfile('mhmm', $model.'.mhmm'), $test_file],
+            [{output => '-', reference => catfile('mhmms', $search_file.'.mhmms'), type => 'text'}],
+            catdir('results', 'core'.($counter++)));
         }
       }
     }
   }
-}
-
-############################################################################
-#
-# programs that are run from src/ need not specify $bindir
-# and $out_dir if undefined default respectively to
-# the src folder and no output directory
-# if $output is defined, this name is used to redirect stdout
-#
-############################################################################
-
-sub test_program {
-  my($update, $continue, $program, $arguments, $good_file, $bindir, $output, $out_dir, $dir_param, $ignore) = @_;
-  my $result = 1;
-  $output = "/var/tmp/$program.$$.tmp" unless defined($output) || defined ($out_dir);
-  $out_dir = "" unless defined($out_dir); # exact same semantics as before changing to argument
-  $dir_param = '--oc' unless defined($dir_param);
-  
-  $bindir = $src_dir unless $bindir;
-  # Tell the user what's happening.
-  printf('*' x 79 . "\n");
-  printf("Testing $program . . . \n");
-
-  $output = "$program.txt" unless $output;
-  $output = $out_dir."/".$output;
-
-  # Run the program and collect the error level.
-  if ($out_dir) {
-    printf("$bindir/$program $dir_param $out_dir $arguments \n");
-    system("$bindir/$program $dir_param $out_dir $arguments");
-    $result = $? >> 8;
-  } else {
-    printf("$bindir/$program $out_dir $arguments \n");
-    system("$bindir/$program $arguments > $output");
-    $result = $? >> 8;
-  }
-
-  # Diff the results with the desired results.
-  # Build the string describing patterns to ignore in diff.
-  my $ignore_string = "";
-  if (defined $ignore) {
-    foreach my $item (@$ignore) {
-      $ignore_string .= "-I \"$item\" ";
-    }
-  }
-  my $diff = `diff $ignore_string $good_file $output`;
-
-  # Check for problems and die if any happened.
-  if (($diff ne "") || ($result != 0) || ($? >> 8 != 0)) {
-    printf("FAIL\n");
-    if ($result != 0) {
-      printf("$program had a non-zero exit status ($result)\n");
-    } else {
-      print("$good_file\n");
-      print($diff);
-      if ($update) {
-        print(STDERR "Updating $good_file.\n");
-        `cp $output.sed $good_file`;
-      }
-    }
-    if (!$continue) {
-      exit(1);
-    }
-    $result = 1;
-  } else {
-    # Return success.
-    printf("SUCCESS\n");
-    $result = 0;
-  }
-
-  # Delete temporary file(s).
-  my $cleanup = 0;
-  if (!$result || $cleanup) {
-    if ($out_dir) {
-      system("rm -rf $out_dir");
-    } else {
-      unlink($output);
-    }
-    unlink("$output.sed");
-  }
-
-  return $result;
 }
