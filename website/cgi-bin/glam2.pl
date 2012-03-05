@@ -284,7 +284,7 @@ sub check_parameters {
       ') must be &le; to the maximum number of aligned columns (' . 
       $d{MAX_COLS} .').');
   }
-  $d{INITIAL_COLS} = $utils->param_int($q, '-b', 'initial number of aligned columns', 
+  $d{INITIAL_COLS} = $utils->param_int($q, '-w', 'initial number of aligned columns', 
     (defined($d{MIN_COLS}) ? $d{MIN_COLS} : 2), 
     (defined($d{MAX_COLS}) ? $d{MAX_COLS} : 300));
   $d{RUNS} = $utils->param_int($q, '-r', 'number of alignment replicates', 1, 100);
