@@ -38,6 +38,13 @@ sub get_errors {
   return $self->{parser}->get_errors();
 }
 
+sub get_motifs {
+  my $self = shift;
+  my @motifs = @{$self->{queue}};
+  $self->{queue} = [];
+  return @motifs;
+}
+
 sub has_motif {
   my $self = shift;
   return scalar(@{$self->{queue}}) > 0;

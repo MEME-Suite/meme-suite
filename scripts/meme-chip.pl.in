@@ -56,6 +56,7 @@ use Pod::Usage;
 use lib qw(@PERLLIBDIR@);
 use Globals;
 use ExecUtils qw(invoke stringify_args2);
+use MotifInMemeXML;
 
 # Globals
 my $logger = undef;
@@ -390,8 +391,16 @@ sub sequences {
 
 sub parse_meme_xml {
   my ($xml_file) = @_;
-  
-
+  my $xml_fh;
+  sysopen($xml_fh, $xml_file, O_RDONLY);
+  my $parser = new MotifInMemeXML();
+  $/ = \100;
+  while (<$xml_fh>) {
+    $parser->parse_more($_);
+  }
+  close($xml_fh);
+  $parser->parse_done();
+  return $parser->get_motifs();
 }
 
 
@@ -424,6 +433,10 @@ sub meme {
   return @motifs;
 }
 
+sub parse_dreme_xml {
+
+}
+
 #
 # run DREME and load the motifs it finds into memory
 #
@@ -438,6 +451,10 @@ sub dreme {
   push(@args, '-norc') if $opts->{MEME_NOREVCOMP};
   &run_job($opts, $registry, 'dreme', ['center_seqs', 'shuffle_seqs'], {
       PROG => 'dreme', BIN => $bin_dir, ARGS => \@args});
+
+  if (defined($registry->{dreme}) &&  $registry->{dreme}->{STATUS} == 0) {
+    @motifs = &parse_dreme_xml(catfile($dreme_dir, "dreme.xml"));
+  }
 
   return @motifs;
 }

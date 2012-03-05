@@ -237,16 +237,6 @@ sub _error {
   push(@{$self->{errors}}, $message);
 }
 
-sub _req {
-  my $self = shift;
-  my ($elem, $attr, $value) = @_;
-  unless (defined($value)) {
-    $self->_error("Element $elem missing $attr.");
-    return 0;
-  }
-  return 1;
-}
-
 sub _valid {
   my $self = shift;
   my ($attrs, $elem, $attr, $pattern) = @_;
