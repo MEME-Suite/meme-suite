@@ -328,6 +328,11 @@ CLEANUP:
   } else {
     printf("SUCCESS\n");
   }
+  # detect interrupts
+  if (($status & 127) == 2 || $messages =~ m/KeyboardInterrupt/) {
+    print("Detected interrupt. Aborting tests.\n");
+    exit(1);
+  }
   return $failed;
 }
 
