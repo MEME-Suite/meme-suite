@@ -79,7 +79,7 @@ void get_population_details(
   Compute the z-score from the mean and standard deviation.
   Returns the z-score for x.
 **********************************************************************/
-extern double get_zscore(
+double get_zscore(
 		double x,	 	/* the value for which a z-score is requested */
 		double mean, 	/* the mean */
 		double sd		/* the standard deviation */

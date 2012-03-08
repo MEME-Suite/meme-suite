@@ -24,7 +24,7 @@ print_meme_file_html
 Print MEME results in HTML format.
 Format XML as HTML using a stylesheet and an XSLT
 **********************************************************************/
-extern void print_meme_file_html(
+void print_meme_file_html(
     char* stylesheet_file_path,   /* path to MEME XSL stylesheet IN */
     char* input_file_path,        /* path to XML input file IN */
     char* output_file_path        /* path to HTML output file IN */

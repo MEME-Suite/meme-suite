@@ -32,7 +32,7 @@ static BOOLEAN init_exp_done = FALSE;
 	Setup lookup table for log(x), 0 < x <= 2
 */
 /**********************************************************************/
-extern void init_log(void)
+void init_log(void)
 {
   int i;
   double x;
@@ -51,7 +51,7 @@ extern void init_log(void)
 	Setup lookup table for exp(x), -BITS <= x < 0 
 */
 /**********************************************************************/
-extern void init_exp(void)
+void init_exp(void)
 {
   int i;
   double x;

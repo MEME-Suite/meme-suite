@@ -53,6 +53,35 @@ PriorLib *alloc_PriorLib(int l, int Alpha)
 }
 
 /* ---------------------------------------------------------------------- */
+void free_PriorLib(PriorLib *plib) 
+/*
+ *    plib    PriorLib struct to deallocate
+ */
+{
+  int i;
+  if (plib == NULL) return;
+  free(plib->Mix);
+  free(plib->B);
+  free(plib->FullUpdate);
+  free(plib->QUpdate);
+  for (i = 0; i < plib->L; i++) {
+    free(plib->Distr[i]);
+    free(plib->StructID[i]);
+    free(plib->Comment[i]);
+  }
+  // set pointers to null
+  memset(plib->Distr, 0, sizeof(Real *) * plib->L);
+  memset(plib->StructID, 0, sizeof(char *) * plib->L);
+  memset(plib->Comment, 0, sizeof(char *) * plib->L);
+  free(plib->Distr);
+  free(plib->StructID);
+  free(plib->Comment);
+  // set pointers to null
+  memset(plib, 0, sizeof(PriorLib));
+  free(plib);
+}
+
+/* ---------------------------------------------------------------------- */
 PriorLib *read_PriorLib(char *plib_name, double desired_beta)
 /*
 	plib_name	name of prior library file
@@ -180,7 +209,7 @@ PriorLib *read_PriorLib(char *plib_name, double desired_beta)
 }
 
 /* ---------------------------------------------------------------------- */
-extern void mixture_regularizer(
+void mixture_regularizer(
   double *freq, 		/* obs freq */
   PriorLib *Lib,		/* priors */ 
   double *reg			/* pseudo-counts */

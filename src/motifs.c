@@ -54,7 +54,7 @@
 #define DATA_HASH_SIZE 100000
 #define RCHUNK 100
 
-extern int read_motifs (
+int read_motifs (
   FILE *fdata,                          /* opened dataset file */
   char *filename,                       /* motif file */
   MOTIF motif[NMOTIFS],                 /* motif info */

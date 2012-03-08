@@ -65,7 +65,7 @@ POSPRIORS format:
 
 */
 /**********************************************************************/
-extern void read_psp_file(
+void read_psp_file(
   char *psp_filename,		// PSP file name
   DATASET *dataset,		// the dataset
   BOOLEAN psp_revcomp, 		// PSP file contains both strands
@@ -235,7 +235,7 @@ extern void read_psp_file(
 
  */
 /**********************************************************************/
-extern void psp_renormalize(
+void psp_renormalize(
   DATASET *dataset,		/* the dataset */
   int new_w,			/* new motif width */
   BOOLEAN revcomp,		/* reverse complement? */
@@ -353,7 +353,7 @@ extern void psp_renormalize(
 	add_psp_to_log_not_o
 */
 /**********************************************************************/
-extern void add_psp_to_log_not_o(
+void add_psp_to_log_not_o(
   DATASET *dataset,		/* the dataset */
   int w,			/* motif width */
   BOOLEAN invcomp,		/* reverse complement? */

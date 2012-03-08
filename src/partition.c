@@ -19,7 +19,7 @@
  *
  * \return A pointer to the new object.
  */
-extern PARTITION *new_partition(
+PARTITION *new_partition(
   int part_min_w,   ///< Minimum w value in the partition
   int part_max_w,   ///< Maximum w value in the partition
   int central_w,    ///< Central w value of this partition
@@ -49,7 +49,7 @@ extern PARTITION *new_partition(
  * Print a representation of this partition.
  *
  */
-extern void print_partition (
+void print_partition (
   PARTITION *part,   ///< The partition being printed
   FILE *out          ///< The output destination.
 ) {

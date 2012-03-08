@@ -131,12 +131,11 @@ static PRIORS *create_priors(
         Set up all the stuff for meme.
 */
 /**********************************************************************/
-extern void init_meme(
+void init_meme(
   int argc,                /* number of input arguments */
   char **argv,             /* input arguments */
   MODEL **model_p,         /* the model */
   MODEL **best_model_p,    /* the best model */
-  MODEL **scratch_model_p, /* the best model */
   MODEL **neg_model_p,     /* model of negative examples */
   DATASET **dataset_p,     /* the dataset */
   DATASET **neg_dataset_p, /* dataset of negative examples */
@@ -153,7 +152,7 @@ extern void init_meme(
   P_POINT *p_point;   /* previously learned starting points */
   char *alphabet;   /* alphabet for dataset */
   int alength;      /* length of alphabet */
-  MODEL *model=NULL, *best_model=NULL, *scratch_model=NULL, *neg_model=NULL;
+  MODEL *model=NULL, *best_model=NULL, *neg_model=NULL;
   DATASET *dataset=NULL, *neg_dataset=NULL;
   double evt = BIG;   /* no E-value cutoff */
   BOOLEAN no_print = FALSE;     /* turn off printing if parallel and not main */
@@ -813,7 +812,6 @@ extern void init_meme(
   /* create the model */
   model = create_model(mtype, revcomp, max_w, alength);
   best_model = create_model(mtype, revcomp, max_w, alength);
-  scratch_model = create_model(mtype, revcomp, max_w, alength);
 
   /* create the negative dataset and negative model if negative file given */
   if (negfile) {
@@ -840,15 +838,16 @@ extern void init_meme(
   init_llr_pv_tables(2, max_nsites, alength, dataset->back, dataset->pal);
 
   /* set up scratch models */
+  model->pal = pal; //FIXME jj - this was uninitialised
   model->min_w = min_w;
   model->max_w = max_w;
   model->all_widths = all_widths;
   model->min_nsites = min_nsites;
   model->max_nsites = max_nsites;
   copy_model(model, best_model, alength);
-  copy_model(model, scratch_model, alength);
 
   /* put meme parameters in dataset */
+  dataset->use_llr = 0; // FIXME jj: this wasn't defined
   dataset->priors = priors;
   dataset->p_point = p_point;
   dataset->wg = wg;
@@ -904,7 +903,6 @@ extern void init_meme(
 
   /* set up return values */
   *model_p = model;
-  *scratch_model_p = scratch_model;
   *best_model_p = best_model;
   *neg_model_p = neg_model;
   *dataset_p = dataset;
@@ -1000,7 +998,7 @@ static PRIORS *create_priors(
   int alength = (dataset ? dataset->alength : 0);
   double *back = (dataset ? dataset->back : (double *)NULL);
   PRIORS *priors = (PRIORS *) mymalloc(sizeof(PRIORS));
-
+  memset(priors, 0, sizeof(PRIORS));
   priors->ptype = ptype;
 
   /* set up the prior counts */

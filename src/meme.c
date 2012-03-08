@@ -119,7 +119,7 @@ BOOLEAN no_print = FALSE;	/* turn off printing if parallel and not main */
 */
 /**********************************************************************/
 
-extern int main(
+int main(
   int argc,
   char *argv[]
 )
@@ -130,7 +130,6 @@ extern int main(
   MODEL *model;			/* the model */
   MODEL *neg_model;		/* the model of negatives */
   MODEL *best_model;		/* the best model found (so far) */
-  MODEL *scratch_model;		/* a scratch model */
   CANDIDATE *candidates = NULL;	/* list of candidate models */
   MOTIF_SUMMARY *motif_summaries = NULL; /* properties of final motifs */
   int n_starts = 0;		/* number of starting points */
@@ -165,9 +164,9 @@ extern int main(
 
   /* initialize everything from the command line */
   char *output_dirname = NULL;
-  BOOLEAN all_widths;
+  //BOOLEAN all_widths;
   init_meme(
-    argc, argv, &model, &best_model, &scratch_model, &neg_model,
+    argc, argv, &model, &best_model, &neg_model,
     &dataset, &neg_dataset, text_filename, &output_dirname, &text_output
   );
   if (model->all_widths)
@@ -385,6 +384,7 @@ extern int main(
     for (sp_idx = 0; sp_idx < n_starts; sp_idx++) {
       free_s_point(&(s_points[sp_idx]));
     }
+    free(s_points);
     
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past check time\n", mpMyID()); fflush(stderr);
@@ -522,10 +522,34 @@ extern int main(
 
     // Free arrays in motif_summaries
     for (i = 0; i < imotif; i++) {
-      free_2array(motif_summaries[i].pssm, motif_summaries[i].width);
-      free_2array(motif_summaries[i].psfm, motif_summaries[i].width);
+      // FIXME jj:
+      // it is width + 1 on the call to create_2array in display.c:record_results
+      // I don't think the +1 is used but I've choosen to leave it in case
+      // I've missed something
+      free_2array(motif_summaries[i].pssm, motif_summaries[i].width + 1);
+      free_2array(motif_summaries[i].psfm, motif_summaries[i].width + 1);
+      free(motif_summaries[i].sites);
+      free(motif_summaries[i].regexp);
     }
+    free(motif_summaries);
   } // !no_print
+
+  free_model(model);  
+  free_model(neg_model);
+  free_model(best_model);
+  free(candidates);
+  free_2array(dataset->map, dataset->alength + 1);
+  free_2array(dataset->lomap, dataset->alength + 1);
+  free(dataset->command);
+  for (i = 0; i < dataset->p_point->c; i++) free(dataset->p_point->e_cons0);
+  free(dataset->p_point);
+  free_PriorLib(dataset->priors->plib);
+  free(dataset->priors);
+  free(dataset->back);
+  free(dataset->branch_params);
+  free(dataset->res_freq);
+  free(dataset->samples);
+  free(dataset);
 
 #ifdef PARALLEL
 #ifdef DEBUG_PARALLEL

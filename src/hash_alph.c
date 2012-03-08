@@ -50,7 +50,7 @@
 	the BLAST alphabet are hashed to 'X'.
 */
 /**********************************************************************/
-extern int setup_hash_alph(
+int setup_hash_alph(
   char *alphabet			/* the alphabet to set up hashing for */
 )
 {
@@ -116,7 +116,7 @@ extern int setup_hash_alph(
 	Convert integer-coded sequence to ascii.
 */
 /**********************************************************************/
-extern void r2seq(
+void r2seq(
   char *seq,
   char *res,
   int len
@@ -145,7 +145,7 @@ extern void r2seq(
 	Updates p.
 */
 /***********************************************************************/
-extern char *get_blast_alphabet(
+char *get_blast_alphabet(
   char *old_alph, 		/* old alphabet IN (but converted to uppercase) */
   int *p[MAXASCII]		/* permutation and substitution matrix OUT */
 )
@@ -226,7 +226,7 @@ extern char *get_blast_alphabet(
 	
 */
 /**********************************************************************/
-extern void setup_hash_dnab2protb()
+void setup_hash_dnab2protb()
 {
   int i, j;
   int i0, i1, i2;		/* index in DNAB alphabet of codon */
@@ -305,7 +305,7 @@ extern void setup_hash_dnab2protb()
         Convert a DNA sequence in place to its reverse complement.
 */
 /**********************************************************************/
-extern void invcomp_dna(
+void invcomp_dna(
   char *sequence,                       /* DNA sequence */
   long length                            /* length of sequence */
 )
@@ -331,7 +331,7 @@ extern void invcomp_dna(
 
 */
 /**********************************************************************/
-extern int *dhash_it(
+int *dhash_it(
   BOOLEAN xlate_dna,			/* database is DNA and motifs protein */
   int alen,				/* length of alphabet */
   char *sequence,			/* sequence of sample */

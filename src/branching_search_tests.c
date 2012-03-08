@@ -47,7 +47,7 @@ static void print_matrix2(
 /**
  * A program which does black box module testing on the SEED object.
  */
-extern int main(
+int main(
   int argc,     ///< Not used.
   char *argv[]  ///< Not used.
 )

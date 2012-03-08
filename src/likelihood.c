@@ -32,7 +32,7 @@
 /*
   functions
 */
-extern int int_compare(
+int int_compare(
   const void *v1,
   const void *v2
 );
@@ -55,7 +55,7 @@ static double log_non_overlap_comb(
 	If N==0, returns log p-value.
 */
 /**********************************************************************/
-extern double get_log_sig(
+double get_log_sig(
   double score,					/* score of alignment */
   MOTYPE mtype,					/* type of model */
   int w,					/* width of motif */
@@ -92,7 +92,7 @@ extern double get_log_sig(
 		model->ic
 */
 /**********************************************************************/
-extern void calc_entropy (
+void calc_entropy (
   MODEL *model,			/* the model */
   DATASET *dataset  		/* the dataset */
 )
@@ -156,7 +156,7 @@ extern void calc_entropy (
 */
 /**********************************************************************/
  
-extern double log_comb(
+double log_comb(
   int m,
   int n
 ) 
@@ -207,7 +207,7 @@ static double log_non_overlap_comb(
 	of segments of length w.
 */
 /**********************************************************************/
-extern double get_log_nalign(
+double get_log_nalign(
   MOTYPE mtype,					/* type of model */
   int w,	 				/* width of motif */
   int N,					/* number of occurrences */
@@ -264,7 +264,7 @@ extern double get_log_nalign(
 
 */
 /**********************************************************************/
-extern double log_qfast(
+double log_qfast(
   int n,			/* number of random variables in product */
   double logk			/* product of random variables */
 )
@@ -292,7 +292,7 @@ extern double log_qfast(
 	For sorting with qsort in decreasing order.
 */
 /**********************************************************************/
-extern int int_compare(
+int int_compare(
   const void *v1,
   const void *v2
 )
