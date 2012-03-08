@@ -1,4 +1,4 @@
-package MemeSAX;
+package DremeSAX;
 
 use strict;
 use warnings;
@@ -8,13 +8,14 @@ our @ISA = qw(Exporter);
 our @EXPORT_OK = qw();
 
 use XML::Parser::Expat;
+use Scalar::Util qw(looks_like_number);
 
 my $num_re = qr/^((?:[-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)|inf)$/;
 my $num_trim_re = qr/^\s*((?:[-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)|inf)\s*$/;
 my $int_re = qr/^(\d+)$/;
 my $int_trim_re = qr/^\s*(\d+)\s*$/;
-my $float_re = qr/^(\d+(?:\.\d+)?)$/
-my $float_trim_re = qr/^\s*(\d+(?:\.\d+)?)\s*$/
+my $float_re = qr/^(\d+(?:\.\d+)?)$/;
+my $float_trim_re = qr/^\s*(\d+(?:\.\d+)?)\s*$/;
 my $trim_re = qr/^\s*(.*?)\s*$/;
 my $text_re = qr/^(.*\S.*)$/;
 my $nospace_re = qr/^(\S+)$/;
@@ -182,10 +183,10 @@ sub _handle_start {
   if (defined($top->{START})) {
     # the method for processing the attributes is complex or has some side effect
     # so it must be handled by a subroutine
-    $top->{START}($self, @attr_pairs);
+    $top->{PARAMS} = [$top->{START}($self, @attr_pairs)];
   } else {
     my %values = @attr_pairs;
-    my @expected = @{$top->{ATRS}};
+    my @expected = (defined($top->{ATRS}) ? @{$top->{ATRS}} : ());
     my @params = ();
     for (my $i = 0; $i < scalar(@expected); $i++) {
       my $expect = $expected[$i];
@@ -194,9 +195,9 @@ sub _handle_start {
       if (defined($value)) {
         my $pattern = (defined($expect->{VAL}) ? $expect->{VAL} : $expect->{OPT});
         if (defined($pattern)) {
-          unless ($value =~ $expect->{VAL}) {
+          unless ($value =~ $pattern) {
             $self->_error("$element\@$attribute has invalid value \"$value\"");
-            continue;
+            next;
           }
           $value = $1;
         }
@@ -228,21 +229,23 @@ sub _handle_end {
   my $top = $self->_find($element);
   # process
   if (defined($top->{END})) {
-    $top->{END}($self, @{$top->{PARAMS}});
+    $top->{END}($self, $top, @{$top->{PARAMS}});
   } else {
     my $value = $self->{text};
+    $self->{text} = undef;
     if (defined($top->{VAL})) {
       unless ($value =~ $top->{VAL}) {
         $self->_error("$element has invalid value \"$value\"");
       }
       $value = $1;
     }
+    my @end_param = (defined($value) ? ($value) : ());
     if (defined($top->{TO})) { #has sub states so need to call 'end_'
       my $call_name = 'end_' . (defined($top->{NAME}) ? $top->{NAME} : $element);
-      $self->_call($call_name, $value);
+      $self->_call($call_name, @end_param);
     } else { # call handle
       my $call_name = 'handle_' . (defined($top->{NAME}) ? $top->{NAME} : $element);
-      $self->_call($call_name, @{$top->{PARAMS}}, $value);
+      $self->_call($call_name, @{$top->{PARAMS}}, @end_param);
     }
     
   }
@@ -317,7 +320,7 @@ sub _start_ele_negatives {
     $file = $self->_valid(\%attrs, 'negatives', 'file', $text_re);
     $last_mod = $self->_valid(\%attrs, 'negatives', 'last_mod_date', $text_re);
   }
-  $self->_call('start_negatives', $name, $count, $from, $file, $last_mod);
+  return ($name, $count, $from, $file, $last_mod);
 }
 
 sub _start_ele_background {
@@ -340,7 +343,7 @@ sub _start_ele_background {
     $last_mod = $self->_valid(\%attrs, 'background', 'last_mod_date', $text_re);
   }
   $self->{alphabet_type} = $type;
-  $self->_call('handle_background', $type, $A, $C, $G, $T, $from, $file, $last_mod);
+  return ($type, $A, $C, $G, $T, $from, $file, $last_mod);
 }
 
 sub _start_ele_pos {
@@ -355,5 +358,5 @@ sub _start_ele_pos {
   } elsif ($self->{alphabet_type} eq 'rna') {
     $T = $self->_valid(\%attrs, 'pos', 'U', $num_re);
   }
-  $self->_call('handle_pos', $i, $A, $C, $G, $T);
+  return ($i, $A, $C, $G, $T);
 }
