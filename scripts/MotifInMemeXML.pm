@@ -137,6 +137,7 @@ sub _start_motif {
   my @syms = ($self->{bg}->{dna} ? qw(A C G T) : qw(A C D E F G H I K L M N P Q R S T V W Y));
   foreach my $sym (@syms) {
     $pspm{$sym} = [];
+    $pssm{$sym} = [];
   }
 
   my $motif = {

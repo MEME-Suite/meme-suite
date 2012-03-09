@@ -57,6 +57,7 @@ use lib qw(@PERLLIBDIR@);
 use Globals;
 use ExecUtils qw(invoke stringify_args2);
 use MotifInMemeXML;
+use MotifInDremeXML;
 
 # Globals
 my $logger = undef;
@@ -267,6 +268,7 @@ sub run_job {
   foreach my $require (@{$required}) {
     my $reg = $registry->{$require};
     unless (defined($reg) && $reg->{STATUS} == 0) {
+      print "WARNING: skipped $name due to missing requirement $require.\n";
       return; # missing requirement
     }
   }
@@ -361,6 +363,7 @@ sub sequences {
         ARGS => ['-len', $opts->{CCUT}], IN_FILE => $seqs, OUT_FILE => $seqs_centered});
   } else {
     $seqs_centered = $seqs;
+    $registry->{'center_seqs'} = {STATUS => 0};
   }
 
   # shuffle the center of the sequences
@@ -382,6 +385,7 @@ sub sequences {
         OUT_FILE => $seqs_sampled});
   } else {
     $seqs_sampled = $seqs_centered;
+    $registry->{'sample_seqs'} = {STATUS => 0};
   }
   # return the sequences
   return {ORIGINAL => $seqs, CENTERED => $seqs_centered, 
@@ -389,27 +393,31 @@ sub sequences {
     SUBSAMPLED => $seqs_sampled, DISCARDED => $seqs_discarded, COUNT => $count};
 }
 
-sub parse_meme_xml {
-  my ($xml_file) = @_;
-  my $xml_fh;
-  sysopen($xml_fh, $xml_file, O_RDONLY);
-  my $parser = new MotifInMemeXML();
+#
+# Load motifs using the passed parser
+#
+sub parse_motifs {
+  my ($prog, $parser, $file) = @_;
+  my $fh;
+  sysopen($fh, $file, O_RDONLY);
   $/ = \100;
-  while (<$xml_fh>) {
+  while (<$fh>) {
     $parser->parse_more($_);
   }
-  close($xml_fh);
+  close($fh);
   $parser->parse_done();
-  return $parser->get_motifs();
+  my @motifs = $parser->get_motifs();
+  foreach my $motif (@motifs) {
+    $motif->{PROG} = $prog;
+  }
+  return @motifs;
 }
-
 
 #
 # run MEME and load the motifs it finds into memory
 #
 sub meme {
   my ($opts, $registry, $seqs) = @_;
-  my @motifs;
 
   my $meme_dir = catdir($opts->{OUT_DIR}, "meme_out");
   my @args = (
@@ -427,14 +435,9 @@ sub meme {
   &run_job($opts, $registry, 'meme', ['sample_seqs'], {PROG => 'meme', BIN => $bin_dir, ARGS => \@args});
 
   if (defined($registry->{meme}) && $registry->{meme}->{STATUS} == 0) {
-    @motifs = &parse_meme_xml(catfile($meme_dir, 'meme.xml'));
+    return &parse_motifs('meme', new MotifInMemeXML(), catfile($meme_dir, 'meme.xml'));
   }
-
-  return @motifs;
-}
-
-sub parse_dreme_xml {
-
+  return ();
 }
 
 #
@@ -442,7 +445,6 @@ sub parse_dreme_xml {
 #
 sub dreme {
   my ($opts, $registry, $seqs) = @_;
-  my @motifs;
 
   my $dreme_dir = catdir($opts->{OUT_DIR}, "dreme_out");
   my @args = (
@@ -453,12 +455,31 @@ sub dreme {
       PROG => 'dreme', BIN => $bin_dir, ARGS => \@args});
 
   if (defined($registry->{dreme}) &&  $registry->{dreme}->{STATUS} == 0) {
-    @motifs = &parse_dreme_xml(catfile($dreme_dir, "dreme.xml"));
+    return &parse_motifs('dreme', new MotifInDremeXML(), catfile($dreme_dir, "dreme.xml"));
   }
-
-  return @motifs;
+  return ();
 }
 
+#
+# run AME and load the motifs if finds into memory
+#
+sub ame {
+  my ($opts, $registry, $seqs) = @_;
+
+  return () unless @{$opts->{DBS}};
+
+  my $ame_dir = catdir($opts->{OUT_DIR}, "ame_out");
+
+  my @args = ('--verbose', $opts->{APP_VERBOSITY}, '--oc', $ame_dir, 
+    '--fix-partition', $seqs->{COUNT});
+  push(@args, '--bgformat', 0) unless defined($opts->{BFILE});
+  push(@args, '--bgformat', 2, '--bgfile', $opts->{BFILE}) if defined($opts->{BFILE});
+  push(@args, $seqs->{CENTERED_W_BG}, @{$opts->{DBS}});
+  &run_job($opts, $registry, 'ame', ['join_seqs'], {
+      PROG => 'ame', BIN => $bin_dir, ARGS => \@args});
+  
+  return ();
+}
 
 sub main {
   &initialise();
@@ -469,6 +490,7 @@ sub main {
   my @motifs = ();
   push(@motifs, &meme($opts, $registry, $seqs));
   push(@motifs, &dreme($opts, $registry, $seqs));
+  push(@motifs, &ame($opts, $registry, $seqs));
 
   # What should meme-chip do to make an awesome combined output?
   # 1) Run MEME, DREME and AME and read in their motifs.
