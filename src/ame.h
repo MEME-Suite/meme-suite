@@ -65,7 +65,6 @@ typedef struct  {
 	int verbose;
 	int rs_method; //QUICK_RS or BETTER_RS
 	int positive_list; //POS_FL or POS_PWM
-	int motif_mode; //MOTIF_PWM or MOTIF_REGEXP
 	int pvalue_method; //RANKSUM_METHOD or FISHER_METHOD
 	double fisher_pwm_threshold;
 	double fisher_fl_threshold;
@@ -82,13 +81,15 @@ typedef struct  {
 	int fix_partition;
     // derived from command line:
     FILE *text_output;
-    FILE *html_output;
+    HTMLWR_T *html_output;
+    JSONWR_T *json_output;
 } rsc_arg_t;
 
 typedef struct {
 	char* filename;
 	MOTIF_T* motifs;
     PSSM_T* pssms;
+    int* db_idx;
 	ARRAY_T** pv_lookup;
 	int num;
 	ARRAY_T* bg_freqs;

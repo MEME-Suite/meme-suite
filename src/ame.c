@@ -50,6 +50,8 @@
 
 #include "fisher_exact.h"
 
+#include "html-monolith.h"
+
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 static const double range = 100; // used for creating PSSMs
@@ -85,6 +87,12 @@ static char url_buffer [MAXLINE];
 static char *default_output_dirname = DEFAULTDIR;  // default output directory name
 static const char *text_filename = "ame.txt";
 static const char *html_filename = "ame.html";
+static const char *template_filename = "ame_template.html";
+
+const char const *pvalue_method_names[] {"ranksum", "fisher", "multihg", 
+  "long_multihg", "linreg", "spearman"};
+const char const *scoring_method_names[] {"avg_odds", "max_odds", "sum_odds", 
+  "total_hits"};
 
 static rsc_result_t * init_result (rsc_result_t *new_result, // NULL => create a new one and return it
     MOTIF_T *motif,           // motif to copy into result
@@ -211,51 +219,21 @@ int main(int argc, char *argv[]) {
   return 0; //shuts up a warning.
 }
 
-// send line unaltered to the text output, but replace all line breaks in the HTNL
-// version by <br>, keeping the line break in for readability. Also add in HTML
-// header on the first call
-void rsc_print_results (char *text, char *html) {
-  static BOOLEAN_T firsttime = TRUE;
-  if (firsttime) {
-    firsttime = FALSE;
-    fprintf(args.html_output,"%s",
-        "<!DOCTYPE HTML>\n"
-        "<html lang=\"en\">\n"
-        "<head>\n"
-        "<title>AME  results</title>\n"
-        "</head>\n"
-        "<body>\n"
-        );
-  }
+// send line unaltered to the text output
+void rsc_print_results (char *text) {
   if (text) fprintf(args.text_output, "%s",text);
-  if (html) {
-    fprintf(args.html_output, "%s", html);
-  } else if (text) {
-    int length = strlen(text);
-    int i;
-    int start = 0;
-    for (i = 0; i < length; i++) {
-      if (text[i] == '\n') {
-        text[i] = '\0';
-        fprintf(args.html_output, "%s<br>\n",&text[start]);
-        text[i] = '\n';
-        start = i+1; // move the starting point on
-      }
-    }
-    if (start < length) { // text doesn't end in a line break
-      fprintf(args.html_output, "%s<br>\n",&text[start]);
-    }
-  }
 }
 
-// finish the HTML file and close the output files
+// close the output files
 void final_print_results () {
-  fprintf(args.html_output, "%s",
-      "</body>\n"
-      "</html>\n"
-      );
-  fclose(args.html_output);
   fclose(args.text_output);
+  if (args.html_output) {
+    if (htmlwr_output(args.html_output) != NULL) {
+      die("Expected only one replacement variable in template.\n");
+    }
+    htmlwr_destroy(args.html_output);
+    args.html_output = NULL;
+  }
 }
 
 
@@ -520,9 +498,35 @@ void rsc_getopt(int argc, char *argv[]) {
   char *path = make_path_to_file(args.outputdir, text_filename);
   args.text_output = fopen(path, "w"); //FIXME check for errors: MEME doesn't either and we at least know we have a good directory
   myfree(path);
-  path = make_path_to_file(args.outputdir, html_filename);
-  args.html_output = fopen(path, "w"); //FIXME check for errors
-  myfree(path);    
+  // setup the html output writer 
+  args.html_output = htmlwr_create(get_meme_etc_dir(), template_filename);
+  htmlwr_set_dest_name(args.html_output, args.outputdir, html_filename);
+  htmlwr_replace(args.html_output, "ame_data.js", "data");
+  args.json_output = htmlwr_output(args.html_output);
+  // write out some information
+  jsonwr_str_prop(args.json_output, "version", VERSION);
+  jsonwr_str_prop(args.json_output, "revision", REVISION);
+  jsonwr_str_prop(args.json_output, "release", ARCHIVE_DATE);
+  jsonwr_str_array_prop(args.json_output, "cmd", argv, argc);
+  // options
+  jsonwr_property(args.json_output, "options");
+  jsonwr_start_object_value(args.json_output);
+  jsonwr_str_prop(args.json_output, "scoring", scoring_method_names[args.scoring]);
+  jsonwr_str_prop(args.json_output, "rs_method", (args.rs_method ? "better" : "quick"));
+  jsonwr_str_prop(args.json_output, "positive_list", (args.positive_list ? "pwm" : "fluorescence"));
+  jsonwr_str_prop(args.json_output, "pvalue_method", pvalue_method_names[args.pvalue_method]);
+  jsonwr_dbl_prop(args.json_output, "pseudocount", args.pseudocount);
+  jsonwr_dbl_prop(args.json_output, "fisher_pwm_threshold", args.fisher_pwm_threshold);
+  jsonwr_dbl_prop(args.json_output, "fisher_fl_threshold", args.fisher_fl_threshold);
+  jsonwr_dbl_prop(args.json_output, "pvalue_threshold", args.pvalue_threshold);
+  jsonwr_dbl_prop(args.json_output, "pvalue_report_threshold", args.pvalue_report_threshold);
+  jsonwr_bool_prop(args.json_output, "length_correction", args.length_correction);
+  jsonwr_bool_prop(args.json_output, "log_fscores", args.log_fscores);
+  jsonwr_bool_prop(args.json_output, "log_pwmscores", args.log_pwmscores);
+  jsonwr_bool_prop(args.json_output, "linreg_normalise", args.linreg_normalise);
+  jsonwr_bool_prop(args.json_output, "linreg_switchxy", args.linreg_switchxy);
+  jsonwr_int_prop(args.json_output, "fix_partition", args.fix_partition);
+  jsonwr_end_object_value(args.json_output);
 }
 
 const char* rsc_get_usage() {
@@ -683,7 +687,11 @@ void rsc_load_motifs() {
   int num_motifs_before_rc = 0;
   int i;
   int j;
+  int before_count;
+  int *db_sizes;
 
+  db_sizes = malloc(sizeof(int) * args.number_motif_files);
+  before_count = 0;
 
   // clear the motifs structure
   memset(&motifs, 0, sizeof(rsc_motifs_t));
@@ -697,6 +705,9 @@ void rsc_load_motifs() {
     if (!(motifs.bg_freqs)) motifs.bg_freqs = mread_get_background(mread);
 
     mread_destroy(mread);
+    // keep track of the motif counts
+    db_sizes[i] = (arraylst_size(read_motifs) - before_count) * 2; // double for RC motifs
+    before_count = arraylst_size(read_motifs);
   }
 
   // reverse complement the originals adding to the original read in list
@@ -709,6 +720,16 @@ void rsc_load_motifs() {
   free_motifs(read_motifs);
 
   motifs.pssms = malloc(sizeof(PSSM_T) * motifs.num); //will include reverse complement
+  motifs.db_idx = malloc(sizeof(int) * motifs.num);
+
+  //assign db indexes
+  for (i = 0, j = 0, before_count = 0; i < motifs.num; i+=2) {
+    if ((i - before_count) >= db_sizes[j]) {
+      before_count += db_sizes[j];
+      j++;
+    }
+    motifs.db_idx[i] = j;
+  }
 
 
   // check reverse complements.
@@ -775,6 +796,12 @@ void rsc_scan_sequences() {
   //Start reading in the sequences
   read_many_fastas(alph, seq_file, MAX_SEQ_LENGTH, &num_seqs, &seq_list);
 
+  // sequences
+  jsonwr_property(args.json_output, "sequence_db");
+  jsonwr_start_object_value(args.json_output);
+  jsonwr_str_prop(args.json_output, "source", args.sequence_filename);
+  jsonwr_int_prop(args.json_output, "count", &num_seqs);
+  jsonwr_end_object_value(args.json_output);
 
   seq_ids = new_string_list();
   seq_fscores = allocate_array(num_seqs);

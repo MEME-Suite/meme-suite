@@ -74,14 +74,6 @@ double score_sequence(
 	char* window_seq = (char *) mm_malloc(sizeof(char) * (get_motif_length(motif) + 1));
 	window_seq[get_motif_length(motif)] = '\0';
 
-	// Get a character for the strand.
-	char strand = 0;
-	if (get_motif_id(motif)!= NULL) {
-		get_motif_strand(motif);
-	} else {
-		strand = '.';
-	}
-
 	int max_index = seq_length - get_motif_length(motif);
 	const int asize = alph_size(get_motif_alph(motif), ALPH_SIZE);
 	double* odds =  (double*) mm_malloc(sizeof(double)*max_index);
