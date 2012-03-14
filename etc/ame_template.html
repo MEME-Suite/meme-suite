@@ -10,6 +10,53 @@
     <link rel="stylesheet" type="text/css" href="meme.css">
   </head>
   <body onload="page_loaded()" onpageshow="page_shown(event)">
+    <!-- Help popups -->
+    <div class="pop_content" id="pop_db">
+      <p>The name of the database (file name) that contains the motif.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_id">
+      <p>A name for the motif that is unique in the motif database file.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_name">
+      <p>An alternate name of the motif that may be provided in the motif database file.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_pvalue">
+      <p>Help message goes here.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_cpvalue">
+      <p>Help message goes here.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_rho">
+      <p>Help message goes here.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_mse">
+      <p>Help message goes here.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_m">
+      <p>Help message goes here.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_b">
+      <p>Help message goes here.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <!-- Page start -->
     <h1>AME (Analysis of Motif Enrichment)</h1>
       <p>
         For further information on how to interpret these results or to get a 
@@ -37,23 +84,25 @@
       if (!window.HTMLCanvasElement)
         document.write("<h1 style=\"color:red\">Your browser does not support canvas!</h1>\n");
     </script>
+    <!-- write out the job description -->
+    <script>
+      if (data['job_description']) {
+        document.write('<h2 id="description">Description</h2>\n');
+        document.write('<div class="box">\n');
+        var paragraphs = data['job_description'].split("\n\n");
+        for (var i = 0; i < paragraphs.length; i++) {
+          document.write('<p>');
+          document.write(paragraphs[i].split("\n").join('<br>'));
+          document.write('</p>\n');
+        }
+        document.write('</div>\n');
+      }
+    </script>
     <h2 class="mainh pad2" id="data_sec">Enriched Motifs</h2>
     <div class="box">
-      <!-- write out the job description -->
-      <script>
-        if (data['job_description']) {
-          document.write('<h4 id="description">Description</h4>\n');
-          var paragraphs = data['job_description'].split("\n\n");
-          for (var i = 0; i < paragraphs.length; i++) {
-            document.write('<p>');
-            document.write(paragraphs[i].split("\n").join('<br>'));
-            document.write('</p>\n');
-          }
-        }
-      </script>
       <!-- messages -->
+      <p>
       <script>
-        document.write('<p>');
         if (!data['options']['fix_partition']) {
           document.write('In partition maximisation mode.<br>');
         }
@@ -61,42 +110,44 @@
             data['options']['pvalue_report_threshold'] + '<br>');
         if (data['options']['pvalue_method'] != "linreg" && 
             data['options']['pvalue_method'] != "spearman") {
-          var thresh = 1;
-          if (!data['options']['fix_partition']) 
-              thresh = data['sequence_db']['count'];
+          var t = (data['options']['fix_partition'] ? 1 : data['sequence_db']['count']);
           document.write('Motif p-values are corrected by #Motifs &times;' + 
               ' #ThresholdsTested &#8211; (' + data['motif_dbs']['count'] + 
-              ' &times; ' + thresh + ' = ' + 
-              (thresh * data['motif_dbs']['count']) + ')');
+              ' &times; ' + t + ' = ' + (t * data['motif_dbs']['count']) + ')');
         } else if (data['pvalue_method'] == "linreg") {
           document.write("Except for very specific cases, RAMEN is highly " + 
               "recommended instead for linear regression.");
         }
-        document.write('</p>\n');
       </script>
-      <!--
-      <p>Not in partition maximisation mode. Fixing partition at 18.</p>
-      <p>Threshold <i>p</i>-value for reporting results: 0.001</p>
-      <p>Motif <i>p</i>-values are corrected by #Motifs &times; #ThresholdsTested &#8211; (2 &times; 1 = 2)</p>
-      -->
+      </p>
       <table class="results" id="results">
         <thead>
           <tr>
             <th class="col_logo">Logo</th>
-            <th class="col_db">Database</th>
-            <th>ID</th>
-            <th class="col_name">Name</th>
+            <th class="col_db">Database&nbsp;<div class="help" 
+                onclick="help_popup(this, 'pop_db')"></div></th>
+            <th>ID&nbsp;<div class="help" 
+                onclick="help_popup(this, 'pop_id')"></div></th>
+            <th class="col_name">Name&nbsp;<div class="help" 
+                onclick="help_popup(this, 'pop_name')"></div></th>
             <!-- Used by partition maximization mode -->
-            <th class="col_split">Split</th>
+            <th class="col_split">Split&nbsp;<div class="help" 
+                onclick="help_popup(this, 'pop_split')"></div></th>
             <!-- Used by: RANKSUM_METHOD, FISHER_METHOD, MULTIHG_METHOD, LONG_MULTIHG_METHOD -->
-            <th class="col_pvalue"><i>p</i>-value</th>
-            <th class="col_corrected_pvalue">Corrected <i>p</i>-value</th>
+            <th class="col_pvalue"><i>p</i>-value&nbsp;<div class="help" 
+                onclick="help_popup(this, 'pop_pvalue')"></div></th>
+            <th class="col_corrected_pvalue">Corrected <i>p</i>-value&nbsp;<div 
+                class="help" onclick="help_popup(this, 'pop_cpvalue')"></div></th>
             <!-- Used by: SPEARMAN_METHOD -->
-            <th class="col_spearmans_rho">Spearman's Rho</th>
+            <th class="col_spearmans_rho">Spearman's Rho&nbsp;<div class="help" 
+                onclick="help_popup(this, 'pop_rho')"></div></th>
             <!-- Used by: LINREG_METHOD -->
-            <th class="col_mean_square_error">Mean-squared-error</th>
-            <th class="col_m">m</th>
-            <th class="col_b">b</th>
+            <th class="col_mean_square_error">Mean-squared-error&nbsp;<div 
+                class="help" onclick="help_popup(this, 'pop_mse')"></div></th>
+            <th class="col_m">m&nbsp;<div class="help" 
+                onclick="help_popup(this, 'pop_m')"></div></th>
+            <th class="col_b">b&nbsp;<div class="help" 
+                onclick="help_popup(this, 'pop_b')"></div></th>
           </tr>
         </thead>
         <tbody>
