@@ -51,6 +51,15 @@ void convert_to_odds_matrix(
     ARRAY_T* bg_freqs  // background frequencies to use
     );
 
+/*************************************************************************
+ * Copies the motif frequency matrix and converts it into a odds matrix.
+ * Caller is responsible for freeing memory.
+ *************************************************************************/
+MATRIX_T* create_odds_matrix(
+    MOTIF_T *motif,   // motif to copy the positional frequencies from
+    ARRAY_T* bg_freqs // background frequencies for converting into odds
+    );
+
 /**********************************************************************
   ramen_sequence_scan()
 
@@ -68,30 +77,13 @@ double ramen_sequence_scan(
     MOTIF_T* rev_motif, // the reversed motif
     PSSM_T* pssm,       // forward pssm - only for TOTALHITS
     PSSM_T* rev_pssm,   // reversed pssm - only for TOTALHITS
+    MATRIX_T* odds,
+    MATRIX_T* rev_odds,
     int scoring,        // the scoring function to apply AVG_ODDS or MAX_ODDS INPUT
     int zscoring,       // the number of shuffled sequences used for z-score computation INPUT
     BOOLEAN_T scan_both_strands, //Should we scan with both motifs and combine scores
     double threshold,   // Threshold to use in TOTAL_HITS mode with a PWM
     ARRAY_T* bg_freqs   //background model
-    );
-
-/*************************************************************************
- * Calculate the odds score for each motif-sized window at each
- * site in the sequence using the given nucleotide frequencies.
- *
- * This function is a lightweight version based on the one contained in
- * motiph-scoring. Several calculations that are unnecessary for gomo
- * have been removed in order to speed up the process
- *************************************************************************/
-double score_sequence(
-    SEQ_T *seq,           // sequence to scan (IN)
-    MOTIF_T *motif,       // motif already converted to log odds values (IN)
-    PSSM_T *pssm,         // motif pssm
-    char *feature_type,   // motif name (IN)
-    char *seq_name,       // sequence name (IN)
-    int method,           // method used for scoring (IN)
-    double threshold,     // Threshold to use in TOTAL_HITS mode with a PWM
-    ARRAY_T* bg_freqs     //background model
     );
 
 #endif /* RAMEN_SCAN_H_ */

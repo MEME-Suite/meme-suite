@@ -53,6 +53,9 @@ SED_VER = -e 's%@SERVICE_VERSION@%$(VERSION)%'
 
 
 ETCFILES = \
+  ame_template.html \
+  ame_template.css \
+  ame_template.js \
   beadstring.xsl \
   bkg.jpg \
   block-diagram.xsl \

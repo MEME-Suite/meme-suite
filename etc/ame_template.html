@@ -37,7 +37,7 @@
       if (!window.HTMLCanvasElement)
         document.write("<h1 style=\"color:red\">Your browser does not support canvas!</h1>\n");
     </script>
-    <h2 class="mainh pad2">Results</h2>
+    <h2 class="mainh pad2">Enriched Motifs</h2>
     <div class="box">
       <!-- write out the job description -->
       <script>
@@ -50,6 +50,29 @@
             document.write('</p>\n');
           }
         }
+      </script>
+      <!-- messages -->
+      <script>
+        document.write('<p>');
+        if (!data['options']['fix_partition']) {
+          document.write('In partition maximisation mode.<br>');
+        }
+        document.write('Threshold <i>p</i>-value for reporting results: ' + 
+            data['options']['pvalue_report_threshold'] + '<br>');
+        if (data['options']['pvalue_method'] != "linreg" && 
+            data['options']['pvalue_method'] != "spearman") {
+          var thresh = 1;
+          if (!data['options']['fix_partition']) 
+              thresh = data['sequence_db']['count'];
+          document.write('Motif p-values are corrected by #Motifs &times;' + 
+              ' #ThresholdsTested &#8211; (' + data['motif_dbs']['count'] + 
+              ' &times; ' + thresh + ' = ' + 
+              (thresh * data['motif_dbs']['count']) + ')');
+        } else if (data['pvalue_method'] == "linreg") {
+          document.write("Except for very specific cases, RAMEN is highly " + 
+              "recommended instead for linear regression.");
+        }
+        document.write('</p>\n');
       </script>
       <!--
       <p>Not in partition maximisation mode. Fixing partition at 18.</p>
@@ -75,17 +98,6 @@
           </tr>
         </thead>
         <tbody>
-          <!--
-          <tr>
-            <td style="padding-left:20px">1.</td>
-            <td style="padding-left:20px">Fisher-exact test</td>
-            <td style="padding-left:20px">1</td>
-            <td style="padding-left:20px"></td>
-            <td style="padding-left:20px">top 18 seqs</td>
-            <td style="padding-left:20px">4.187e-09</td>
-            <td style="padding-left:20px">8.375e-09</td>
-          </tr>
-          -->
         </tbody>
       </table>
       <script>make_results_table();</script>

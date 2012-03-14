@@ -134,6 +134,12 @@ char* get_motif_url
   (MOTIF_T* motif);
 
 /***********************************************************************
+ * Check if the motif has a URL
+ ***********************************************************************/
+BOOLEAN_T has_motif_url
+  (MOTIF_T *motif);
+
+/***********************************************************************
  * Get the number of positions to trim from the left of the motif
  ***********************************************************************/
 int get_motif_trim_left
@@ -282,6 +288,12 @@ char *get_best_possible_match(MOTIF_T *motif);
  * Duplicates and reverse complements the motif
  ***********************************************************************/
 MOTIF_T* dup_rc_motif
+  (MOTIF_T *motif);
+
+/***********************************************************************
+ * Duplicates the motif
+ ***********************************************************************/
+MOTIF_T* duplicate_motif
   (MOTIF_T *motif);
 
 /***********************************************************************

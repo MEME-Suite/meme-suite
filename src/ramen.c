@@ -447,6 +447,8 @@ void ramen_scan_sequences() {
 						results[i][j] = ramen_sequence_scan(sequence, motif_at(motifs.motifs, motifindex), 
 											      motif_at(motifs.motifs, motifindex+1),
 											      NULL, NULL, //No need to pass PSSM.
+											      get_motif_freqs(motif_at(motifs.motifs, motifindex)),
+											      get_motif_freqs(motif_at(motifs.motifs, motifindex+1)),
 										              AVG_ODDS, 0, TRUE, 0, motifs.bg_freqs);
 
 						if (TRUE == args.linreg_normalise) {

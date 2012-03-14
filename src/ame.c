@@ -17,6 +17,7 @@
 #define DEFINE_GLOBALS
 
 #include <assert.h>
+#include <stdarg.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -43,14 +44,14 @@
 #include "motif_regexp.h"
 #include "regress.h"
 #include "spearman-rank-correlation.h"
-
+#include "projrel.h"
 #include "pssm.h"
+#include "html-monolith.h"
 #include "ame.h"
 #include "ramen_scan.h"
 
 #include "fisher_exact.h"
 
-#include "html-monolith.h"
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
@@ -79,8 +80,6 @@ static double* factorial_array;
 // no real global use of this, global for convenience: keep it that way
 #define MAXLINE 1000
 static char buffer [MAXLINE];
-static char html_buffer [MAXLINE];
-static char url_buffer [MAXLINE];
 
 #define DEFAULTDIR "ame_out"
 
@@ -89,12 +88,13 @@ static const char *text_filename = "ame.txt";
 static const char *html_filename = "ame.html";
 static const char *template_filename = "ame_template.html";
 
-const char const *pvalue_method_names[] {"ranksum", "fisher", "multihg", 
+const char const *pvalue_method_names[] = {"ranksum", "fisher", "multihg", 
   "long_multihg", "linreg", "spearman"};
-const char const *scoring_method_names[] {"avg_odds", "max_odds", "sum_odds", 
+const char const *scoring_method_names[] = {"avg_odds", "max_odds", "sum_odds", 
   "total_hits"};
 
 static rsc_result_t * init_result (rsc_result_t *new_result, // NULL => create a new one and return it
+    int db_idx,
     MOTIF_T *motif,           // motif to copy into result
     int split,                // where to split between foreground, background
     double pleft,             // p-values for left, right and both tails
@@ -102,7 +102,7 @@ static rsc_result_t * init_result (rsc_result_t *new_result, // NULL => create a
     double pboth,
     double u);
 
-static void rsc_print_results (char *text, char *html); // send output to the text and HTML files; if html NULL, convert text to HTML
+static void rsc_print_results (char *format, ...); // send output to the text file
 static void final_print_results (); // finalise outputs and close files
 
 static char * my_strdup(const char *s1); // returns "" string if passed a NULL pointer
@@ -140,6 +140,7 @@ void rsc_set_defaults() {
   default_args.fix_partition = -1; //i.e. disabled.
   default_args.text_output = NULL;
   default_args.html_output = NULL;
+  default_args.json_output = NULL;
   //Now copy the defaults into the real args
   memcpy(&args, &default_args, sizeof(rsc_arg_t));
 }
@@ -155,17 +156,6 @@ int main(int argc, char *argv[]) {
   char *version_message = "AME (Analysis of Motif Enrichment): Compiled on " __DATE__ " at " __TIME__ "\n"
       "------------------------------\n"
       "Copyright (c) Robert McLeay <r.mcleay@imb.uq.edu.au> & Timothy Bailey <t.bailey@imb.uq.edu.au>, 2009.\n\n";
-  char *html_version_message = "AME (Analysis of Motif Enrichment): Compiled on " __DATE__ " at " __TIME__
-      "<hr>"
-      "Copyright &copy; Robert McLeay <a href=\"mailto:r.mcleay@imb.uq.edu.au\">r.mcleay@imb.uq.edu.au</a>"
-      " &amp; Timothy Bailey "
-      "<a href=\"mailto:t.bailey@imb.uq.edu.au\">t.bailey@imb.uq.edu.au</a>, "
-      "2009.\n<p>"
-      "<p>If AME is of use to you in your research, please cite:"
-      "<p>Robert McLeay and Timothy L. Bailey, "
-      "&quot;Motif Enrichment Analysis: A unified framework "
-      "and method evaluation&quot;, <i>BMC Bioinformatics</i>,"
-      " <b>11</b>:165, 2010, doi:10.1186/1471-2105-11-165.<hr>";
 
   /* Record the execution start and end times */
   if (verbosity >= HIGH_VERBOSE) {
@@ -178,28 +168,18 @@ int main(int argc, char *argv[]) {
 
   // skip this stuff if testing: don't really care if paths change or compiled on a different date
   if (!args.silent) {
-    // we don't need to copy these since they are declared const
-    strcpy(buffer,version_message);
-    strcpy(html_buffer,html_version_message);
-    rsc_print_results (buffer, html_buffer); // set in rsc_getopt
-
-    sprintf(buffer, "Command line\n%s\n\n", args.commandline);
-    sprintf(html_buffer, "Command line<br>\n<code>%s</code>\n<p>", args.commandline);
-    rsc_print_results (buffer, html_buffer);
+    rsc_print_results ("%s", version_message);
+    rsc_print_results ("Command line\n%s\n\n", args.commandline);
   }
 
   if (args.fix_partition > 0) {
-    sprintf(buffer, "Not in partition maximisation mode. Fixing partition at %i.\n\n",args.fix_partition);
-    rsc_print_results (buffer, NULL);
+    rsc_print_results("Not in partition maximisation mode. "
+        "Fixing partition at %i.\n\n", args.fix_partition);
   } else {
-    sprintf(buffer, "In partition maximisation mode.\n\n");
-    sprintf(html_buffer, "In partition maximisation mode.<br>\n");
-    rsc_print_results (buffer, html_buffer);
+    rsc_print_results("In partition maximisation mode.\n\n");
   }
 
-  sprintf(buffer, "Threshold p-value for reporting results: %g\n", args.pvalue_report_threshold);
-  sprintf(html_buffer, "Threshold <i>p</i>-value for reporting results: %g<br>\n", args.pvalue_report_threshold);
-  rsc_print_results (buffer, html_buffer);
+  rsc_print_results("Threshold p-value for reporting results: %g\n", args.pvalue_report_threshold);
 
   rsc_load_motifs(); //Load the motifs from the file
   motifs.bg_freqs = rsc_load_background(); //Determine nucleotide freqs. to do odds
@@ -220,12 +200,59 @@ int main(int argc, char *argv[]) {
 }
 
 // send line unaltered to the text output
-void rsc_print_results (char *text) {
-  if (text) fprintf(args.text_output, "%s",text);
+void rsc_print_results (char* format, ...) {
+  va_list arg_ptrs;
+  va_start(arg_ptrs, format);
+  vfprintf(args.text_output, format, arg_ptrs);
+  va_end(arg_ptrs);
+}
+
+static void record_result(rsc_result_t* result, double corrected_pvalue) {
+  int i, j, len, alen;
+  MATRIX_T *freqs;
+  ARRAY_T *row;
+  jsonwr_start_object_value(args.json_output);
+  jsonwr_lng_prop(args.json_output, "db", result->db_idx);
+  jsonwr_str_prop(args.json_output, "id", get_motif_id(result->motif));
+  if (get_motif_id2(result->motif)[0] != '\0')
+    jsonwr_str_prop(args.json_output, "alt", get_motif_id2(result->motif));
+  jsonwr_lng_prop(args.json_output, "len", get_motif_length(result->motif));
+  jsonwr_dbl_prop(args.json_output, "motif_evalue", get_motif_evalue(result->motif));
+  jsonwr_dbl_prop(args.json_output, "motif_nsites", get_motif_nsites(result->motif));
+  if (has_motif_url(result->motif)) 
+    jsonwr_str_prop(args.json_output, "url", get_motif_url(result->motif));
+  alen = alph_size(get_motif_alph(result->motif), ALPH_SIZE);
+  len = get_motif_length(result->motif);
+  freqs = get_motif_freqs(result->motif);
+  jsonwr_property(args.json_output, "pwm");
+  jsonwr_start_array_value(args.json_output);
+  for (i = 0; i < len; i++) {
+    row = get_matrix_row(i, freqs);
+    jsonwr_start_array_value(args.json_output);
+    for (j = 0; j < alen; j++) {
+      jsonwr_dbl_value(args.json_output, get_array_item(j, row));
+    }
+    jsonwr_end_array_value(args.json_output);
+  }
+  jsonwr_end_array_value(args.json_output);
+    
+  if (args.fix_partition <= 0) 
+    jsonwr_lng_prop(args.json_output, "split", result->split);
+  if (args.pvalue_method == LINREG_METHOD) {
+    jsonwr_dbl_prop(args.json_output, "mean_square_error", result->pboth);
+    jsonwr_dbl_prop(args.json_output, "m", result->pleft);
+    jsonwr_dbl_prop(args.json_output, "b", result->pright);
+  } else if (args.pvalue_method == SPEARMAN_METHOD) {
+    jsonwr_dbl_prop(args.json_output, "spearmans_rho", result->pboth);
+  } else { // RANKSUM_METHOD, FISHER_METHOD, MULTIHG_METHOD, LONG_MULTIHG_METHOD
+    jsonwr_dbl_prop(args.json_output, "pvalue", result->pright);
+    jsonwr_dbl_prop(args.json_output, "corrected_pvalue", corrected_pvalue);
+  }
+  jsonwr_end_object_value(args.json_output);
 }
 
 // close the output files
-void final_print_results () {
+static void final_print_results () {
   fclose(args.text_output);
   if (args.html_output) {
     if (htmlwr_output(args.html_output) != NULL) {
@@ -525,7 +552,9 @@ void rsc_getopt(int argc, char *argv[]) {
   jsonwr_bool_prop(args.json_output, "log_pwmscores", args.log_pwmscores);
   jsonwr_bool_prop(args.json_output, "linreg_normalise", args.linreg_normalise);
   jsonwr_bool_prop(args.json_output, "linreg_switchxy", args.linreg_switchxy);
-  jsonwr_int_prop(args.json_output, "fix_partition", args.fix_partition);
+  jsonwr_bool_prop(args.json_output, "fix_partition", (args.fix_partition > 0));
+  if (args.fix_partition > 0) 
+    jsonwr_lng_prop(args.json_output, "partition", args.fix_partition);
   jsonwr_end_object_value(args.json_output);
 }
 
@@ -685,14 +714,15 @@ void rsc_load_motifs() {
   ARRAYLST_T* read_motifs;
   MREAD_T *mread;
   int num_motifs_before_rc = 0;
-  int i;
-  int j;
-  int before_count;
+  int i, j, before_count, db_size;
   int *db_sizes;
 
   db_sizes = malloc(sizeof(int) * args.number_motif_files);
   before_count = 0;
 
+  // write motif dbs to html data section
+  jsonwr_property(args.json_output, "motif_dbs");
+  jsonwr_start_array_value(args.json_output);
   // clear the motifs structure
   memset(&motifs, 0, sizeof(rsc_motifs_t));
   read_motifs = arraylst_create();
@@ -706,9 +736,17 @@ void rsc_load_motifs() {
 
     mread_destroy(mread);
     // keep track of the motif counts
-    db_sizes[i] = (arraylst_size(read_motifs) - before_count) * 2; // double for RC motifs
+    db_size = arraylst_size(read_motifs) - before_count;
+    db_sizes[i] = db_size * 2; // double for RC motifs
     before_count = arraylst_size(read_motifs);
+    // write motif db to html data
+    jsonwr_start_object_value(args.json_output);
+    jsonwr_str_prop(args.json_output, "source", args.motif_filenames[i]);
+    jsonwr_lng_prop(args.json_output, "count", db_size);
+    jsonwr_end_object_value(args.json_output);
   }
+  // finish writing motif dbs
+  jsonwr_end_array_value(args.json_output);
 
   // reverse complement the originals adding to the original read in list
   num_motifs_before_rc = arraylst_size(read_motifs);
@@ -718,46 +756,54 @@ void rsc_load_motifs() {
   motif_list_to_array(read_motifs, &(motifs.motifs), &(motifs.num));
   //free the list of motifs
   free_motifs(read_motifs);
+  
+  // check reverse complements.
+  assert(motifs.num / 2 == num_motifs_before_rc); 
 
-  motifs.pssms = malloc(sizeof(PSSM_T) * motifs.num); //will include reverse complement
+  // Allocate a pssm, odds matrix and db index for each
+  // including reverse complements.
+  motifs.pssms = malloc(sizeof(PSSM_T) * motifs.num);
+  motifs.odds = malloc(sizeof(MATRIX_T*) * motifs.num); 
   motifs.db_idx = malloc(sizeof(int) * motifs.num);
+  memset(motifs.pssms, 0, sizeof(PSSM_T) * motifs.num);
+  memset(motifs.odds, 0, sizeof(MATRIX_T*) * motifs.num);
+  memset(motifs.db_idx, 0, sizeof(int) * motifs.num);
 
-  //assign db indexes
-  for (i = 0, j = 0, before_count = 0; i < motifs.num; i+=2) {
+  //Allocate our pv_lookup space if required.
+  if (TOTAL_HITS == args.scoring) {
+    motifs.pv_lookup = malloc(sizeof(ARRAY_T*) * num_motifs_before_rc); 
+  }
+
+  // We need to create odds matrices if we're doing AMA-type scoring
+  // Or, we create PSSMs and pv_lookup tables for the total-hits style instead.
+  for (i = 0, j = 0, before_count = 0; i < motifs.num; i++) {
+    // setup db index tracking
     if ((i - before_count) >= db_sizes[j]) {
       before_count += db_sizes[j];
       j++;
     }
     motifs.db_idx[i] = j;
-  }
-
-
-  // check reverse complements.
-  assert(motifs.num / 2 == num_motifs_before_rc); 
-  // reset motif count to before rev comp
-  motifs.num = num_motifs_before_rc;
-
-  //Allocate our pv_lookup space if required.
-  if (TOTAL_HITS == args.scoring) {
-    motifs.pv_lookup = malloc(sizeof(ARRAY_T*)* motifs.num); 
-  }
-
-  // We need to convert the motifs into odds matrices if we're doing AMA-type scoring
-  // Or, we create PSSMs and pv_lookup tables for the total-hits style instead.
-  for (i=0;i<2*motifs.num;i++) {
+    // create odds or log-odds matrix
     if (TOTAL_HITS == args.scoring) {
       // Build and scale PSSM for each motif
       PSSM_T *newpssm = build_motif_pssm(motif_at(motifs.motifs, i),
-          motifs.bg_freqs, motifs.bg_freqs, NULL, 1.0,
-          range, gcbins, FALSE);
+          motifs.bg_freqs, motifs.bg_freqs, NULL, 1.0, range, gcbins, FALSE);
       motifs.pssms[i] = *newpssm;
       if (i % 2 != 0) {
         assert(get_num_rows(motifs.pssms[i].matrix) == get_num_rows(motifs.pssms[i-1].matrix)); 
       }
     } else {
-      convert_to_odds_matrix(motif_at(motifs.motifs, i), motifs.bg_freqs);
+      //convert_to_odds_matrix(motif_at(motifs.motifs, i), motifs.bg_freqs);
+      motifs.odds[i] = create_odds_matrix(motif_at(motifs.motifs, i), motifs.bg_freqs);
+      if (i % 2 != 0) {
+        assert(get_num_rows(motifs.odds[i]) == get_num_rows(motifs.odds[i-1])); 
+      }
     }
   }
+  // cleanup
+  free(db_sizes);
+  // reset motif count to before rev comp
+  motifs.num = num_motifs_before_rc;
 }
 
 void rsc_scan_sequences() {
@@ -796,11 +842,11 @@ void rsc_scan_sequences() {
   //Start reading in the sequences
   read_many_fastas(alph, seq_file, MAX_SEQ_LENGTH, &num_seqs, &seq_list);
 
-  // sequences
+  // write to html data section
   jsonwr_property(args.json_output, "sequence_db");
   jsonwr_start_object_value(args.json_output);
   jsonwr_str_prop(args.json_output, "source", args.sequence_filename);
-  jsonwr_int_prop(args.json_output, "count", &num_seqs);
+  jsonwr_lng_prop(args.json_output, "count", num_seqs);
   jsonwr_end_object_value(args.json_output);
 
   seq_ids = new_string_list();
@@ -836,6 +882,7 @@ void rsc_scan_sequences() {
             motif_at(motifs.motifs, motifi+1),
             &motifs.pssms[motifi],
             &motifs.pssms[motifi+1],
+            NULL, NULL, //no need to pass odds
             args.scoring, 0, TRUE,
             scaled_pvalue_threshold, motifs.bg_freqs);
       } else { 
@@ -843,31 +890,34 @@ void rsc_scan_sequences() {
             motif_at(motifs.motifs, motifi),
             motif_at(motifs.motifs, motifi+1),
             NULL, NULL, //no need to pass pssm	
+            motifs.odds[motifi],
+            motifs.odds[motifi+1],
             args.scoring, 0, TRUE,
             0, motifs.bg_freqs);
 
         if (TRUE == args.linreg_normalise) {
-          int k;
-          double maxscore = 1;
-          MOTIF_T* motif = motif_at(motifs.motifs, motifi);
-          for (k=0;k<get_motif_length(motif);k++) {
-            double maxprob = 0;
-            if (maxprob < get_matrix_cell(k, alph_index(alph, 'A'), get_motif_freqs(motif)))
-              maxprob = get_matrix_cell(k, alph_index(alph, 'A'), get_motif_freqs(motif));
-            if (maxprob < get_matrix_cell(k, alph_index(alph, 'C'), get_motif_freqs(motif)))
-              maxprob = get_matrix_cell(k, alph_index(alph, 'C'), get_motif_freqs(motif));
-            if (maxprob < get_matrix_cell(k, alph_index(alph, 'G'), get_motif_freqs(motif)))
-              maxprob = get_matrix_cell(k, alph_index(alph, 'G'), get_motif_freqs(motif));
-            if (maxprob < get_matrix_cell(k, alph_index(alph, 'T'), get_motif_freqs(motif)))
-              maxprob = get_matrix_cell(k, alph_index(alph, 'T'), get_motif_freqs(motif));
-            maxscore *= maxprob;
+          int k, len, A, C, G, T;
+          double maxscore;
+          MATRIX_T *odds;
+
+          A = alph_index(alph, 'A');
+          C = alph_index(alph, 'C');
+          G = alph_index(alph, 'G');
+          T = alph_index(alph, 'T');
+          odds = motifs.odds[motifi];
+          len = get_num_rows(odds);
+          for (k = 0, maxscore = 1; k < len; k++) {
+            double maxp = 0;
+            if (maxp < get_matrix_cell(k, A, odds)) maxp = get_matrix_cell(k, A, odds);
+            if (maxp < get_matrix_cell(k, C, odds)) maxp = get_matrix_cell(k, C, odds);
+            if (maxp < get_matrix_cell(k, G, odds)) maxp = get_matrix_cell(k, G, odds);
+            if (maxp < get_matrix_cell(k, T, odds)) maxp = get_matrix_cell(k, T, odds);
+            maxscore *= maxp;
           }
           results[i][j] /= maxscore;
-          if(0==j) {
-            if (args.verbose >= HIGHER_VERBOSE) {
-              fprintf(stderr, "\nScaling %s down by 1 / %.4g", get_motif_st_id(motif), maxscore);
-            }
-          }
+          if (j == 0 && args.verbose >= HIGHER_VERBOSE)
+            fprintf(stderr, "\nScaling %s down by 1 / %.4g", 
+                get_motif_st_id(motif_at(motifs.motifs, motifi)), maxscore);
         }
       }
     }
@@ -951,7 +1001,7 @@ void rsc_get_scores(int argc, char *argv[]) {
     } else {
       //If no sequence has scored at all, then we give a null result.
       // Bugfix, rsr[i] was not assigned the null result.
-      rsr[i] = init_result (NULL, motif_at(motifs.motifs, i), seq_num, 1, 1, 1, -1);
+      rsr[i] = init_result (NULL, motifs.db_idx[i], motif_at(motifs.motifs, i), seq_num, 1, 1, 1, -1);
     }
 
     //Free up some space - TODO: Move this into a more appropriate place
@@ -968,62 +1018,16 @@ void rsc_get_scores(int argc, char *argv[]) {
   }
 
   if (LINREG_METHOD != args.pvalue_method && SPEARMAN_METHOD != args.pvalue_method) {
-    // We do not have p-values for these two methods.
-    if (args.fix_partition > 0) {
-      sprintf(buffer, "Motif p-values are corrected by #Motifs * "
-          "#ThresholdsTested - (%i * %i = %i)\n\n",
-          motifs.num, 1, motifs.num);
-      sprintf(html_buffer,
-          "Motif <i>p</i>-values are corrected by #Motifs &times; "
-          "#ThresholdsTested &#8211; (%i &times; %i = %i)\n<p>",
-          motifs.num, 1, motifs.num);
-    } else {
-      sprintf(buffer, "Motif p-values are corrected by #Motifs * "
-          "#ThresholdsTested - (%i * %i = %i)\n\n",
-          motifs.num, seq_num, motifs.num*seq_num);  
-      sprintf(html_buffer,
-          "Motif <i>p</i>-values are corrected by #Motifs &times; "
-          "#ThresholdsTested - (%i &times; %i = %i)\n\n",
-          motifs.num, seq_num, motifs.num*seq_num);  
-    }
-  } else if (LINREG_METHOD == args.pvalue_method) {
-    sprintf(html_buffer, "Except for very specific cases, RAMEN is highly "
-        "recommended instead for linear regression.<br>");
-    sprintf(buffer, "Except for very specific cases, RAMEN is highly "
-        "recommended instead for linear regression.\n\n");
-  }
-
-  rsc_print_results (buffer, html_buffer);
-  // set up the table header for HTML output
-  if (SPEARMAN_METHOD == args.pvalue_method) {
-    rsc_print_results(NULL,"<table><tr><th style=\"padding-left:20px\">motif "
-        "number</th><th style=\"padding-left:20px\">scoring method</th>"
-        "<th style=\"padding-left:20px\">motif name</th>"
-        "<th style=\"padding-left:20px\">secondary motif name</th>"
-        "<th style=\"padding-left:20px\">scored sequences</th>"
-        "<th style=\"padding-left:20px\">Spearman's Rho</th>\n");
-  } else if (LINREG_METHOD == args.pvalue_method) {
-    rsc_print_results(NULL,"<table><tr><th style=\"padding-left:20px\">motif "
-        "number</th><th style=\"padding-left:20px\">scoring method</th>"
-        "<th style=\"padding-left:20px\">motif name</th>"
-        "<th style=\"padding-left:20px\">secondary motif name</th>"
-        "<th style=\"padding-left:20px\">scored sequences</th>"
-        "<th style=\"padding-left:20px\">Mean-squared-error</th>\n"
-        "<th style=\"padding-left:20px\">m</th>\n"
-        "<th style=\"padding-left:20px\">b</th>\n");
-  } else {
-    rsc_print_results(NULL,"<table><tr><th style=\"padding-left:20px\">motif "
-        "number</th><th style=\"padding-left:20px\">scoring method</th>"
-        "<th style=\"padding-left:20px\">motif name</th>"
-        "<th style=\"padding-left:20px\">secondary motif name</th>"
-        "<th style=\"padding-left:20px\">scored sequences</th>"
-        "<th style=\"padding-left:20px\"><i>p</i>-value</th>"
-        "<th style=\"padding-left:20px\">corrected <i>p</i>-value</th>\n");
-  }
-
+    int thresh = 1;
+    if (args.fix_partition <= 0) thresh = seq_num;
+    rsc_print_results("Motif p-values are corrected by #Motifs * "
+        "#ThresholdsTested - (%i * %i = %i)\n\n",
+        motifs.num, thresh, motifs.num * thresh);  
+  } 
+  jsonwr_property(args.json_output, "motifs");
+  jsonwr_start_array_value(args.json_output);
   for (i = 0; i < motifs.num; ++i) {
     int number_of_tests;
-    BOOLEAN_T has_motif_URL = FALSE;
     double corrected_p_val = 0;
 
     result = rsr[i];
@@ -1034,148 +1038,52 @@ void rsc_get_scores(int argc, char *argv[]) {
       number_of_tests = motifs.num * seq_num;
     }
 
-    // clear the buffer: it should be set in one of the if branches, but let's be safe
-    buffer[0] = '\0';
-
     if (RANKSUM_METHOD == args.pvalue_method) {
-      corrected_p_val = rsc_bonferroni_correction(result->pboth,number_of_tests);
+      corrected_p_val = rsc_bonferroni_correction(result->pboth, number_of_tests);
       if (corrected_p_val < args.pvalue_report_threshold) {
-        sprintf(buffer, "%i. Ranksum p-values of motif %s top %i seqs "
+        rsc_print_results("%i. Ranksum p-values of motif %s top %i seqs "
             "(left,right,twotailed): %.4g %.4g %.4g U-value: %.4g (Corrected "
             "p-values: %.4g %.4g %.4g)\n",
-            i+1, result->motif_id + 1, result->split, result->pleft, 
+            i+1, get_motif_id(result->motif), result->split, result->pleft, 
             result->pright, result->pboth, result->u, 
             rsc_bonferroni_correction(result->pleft,number_of_tests), 
             rsc_bonferroni_correction(result->pright,number_of_tests), 
             corrected_p_val);
-        //The motif_id + 1 is to remove the strand sign from the motif's name.
-        if (result->motif_url != NULL)
-          has_motif_URL = result->motif_url[0] != '\0'; // still not a URL if an empty string
-        if (has_motif_URL) 
-          sprintf(url_buffer, "<a href=\"%s\">%s</a>", result->motif_url, 
-              result->motif_id + 1);
-        else
-          sprintf(url_buffer, "%s", result->motif_id + 1);
-        sprintf(html_buffer, "<tr><td style=\"padding-left:20px\">%i.</td>"
-            "<td style=\"padding-left:20px\">Ranksum test</td>"
-            "<td style=\"padding-left:20px\">%s</td>"
-            "<td style=\"padding-left:20px\">%s</td>"
-            "<td style=\"padding-left:20px\">top %i seqs</td>"
-            "<td style=\"padding-left:20px\">%.4g</td>"
-            "<td style=\"padding-left:20px\">%.4g</td></tr>\n",
-            i+1, url_buffer, result->motif_id_alt, result->split, 
-            result->pright, corrected_p_val);
+        record_result(result, corrected_p_val); 
       }
     } else if (FISHER_METHOD == args.pvalue_method) {
       corrected_p_val = rsc_bonferroni_correction(result->pright,number_of_tests);
       if (corrected_p_val < args.pvalue_report_threshold) {
-        sprintf(buffer, "%i. Fisher-exact p-value of motif %s %s top %i seqs: %.4g (Corrected p-value: %.4g)\n",
-            i+1, result->motif_id + 1, result->motif_id_alt, result->split, result->pright, corrected_p_val);
-        //The motif_id + 1 is to remove the strand sign from the motif's name.
-        if (result->motif_url != NULL)
-          has_motif_URL = result->motif_url[0] != '\0'; // still not a URL if an empty string
-        if (has_motif_URL) 
-          sprintf(url_buffer, "<a href=\"%s\">%s</a>", result->motif_url, result->motif_id + 1);
-        else
-          sprintf(url_buffer, "%s", result->motif_id + 1);
-        sprintf(html_buffer, "<tr><td style=\"padding-left:20px\">%i.</td>"
-            "<td style=\"padding-left:20px\">Fisher-exact test</td>"
-            "<td style=\"padding-left:20px\">%s</td>"
-            "<td style=\"padding-left:20px\">%s</td>"
-            "<td style=\"padding-left:20px\">top %i seqs</td>"
-            "<td style=\"padding-left:20px\">%.4g</td>"
-            "<td style=\"padding-left:20px\">%.4g</td></tr>\n",
-            i+1, url_buffer, result->motif_id_alt, result->split, 
-            result->pright, corrected_p_val);
+        rsc_print_results("%i. Fisher-exact p-value of motif %s %s top %i seqs: %.4g (Corrected p-value: %.4g)\n",
+            i+1, get_motif_id(result->motif), get_motif_id2(result->motif), result->split, result->pright, corrected_p_val);
+        record_result(result, corrected_p_val);
       }
     } else if (MULTIHG_METHOD == args.pvalue_method) {
       corrected_p_val = rsc_bonferroni_correction(result->pright,number_of_tests);
       if (corrected_p_val < args.pvalue_report_threshold) {
-        sprintf(buffer, "%i. MultiHG p-value of motif %s top %i seqs: %.4g (Corrected p-value: %.4g)\n",
-            i+1, result->motif_id + 1, result->split, result->pright, corrected_p_val);
-        //The motif_id + 1 is to remove the strand sign from the motif's name.
-        if (result->motif_url != NULL)
-          has_motif_URL = result->motif_url[0] != '\0'; // still not a URL if an empty string
-        if (has_motif_URL) 
-          sprintf(url_buffer, "<a href=\"%s\">%s</a>", result->motif_url, result->motif_id + 1);
-        else
-          sprintf(url_buffer, "%s", result->motif_id + 1);
-        sprintf(html_buffer, "<tr><td style=\"padding-left:20px\">%i.</td>"
-            "<td style=\"padding-left:20px\">MultiHG test</td>"
-            "<td style=\"padding-left:20px\">%s</td>"
-            "<td style=\"padding-left:20px\">%s</td>"
-            "<td style=\"padding-left:20px\">top %i seqs</td>"
-            "<td style=\"padding-left:20px\">%.4g</td>"
-            "<td style=\"padding-left:20px\">%.4g</td></tr>\n",
-            i+1, url_buffer, result->motif_id_alt, result->split, 
-            result->pright, corrected_p_val);
+        rsc_print_results("%i. MultiHG p-value of motif %s top %i seqs: %.4g (Corrected p-value: %.4g)\n",
+            i+1, get_motif_id(result->motif), result->split, result->pright, corrected_p_val);
+        record_result(result, corrected_p_val);
       }
     } else if (LONG_MULTIHG_METHOD == args.pvalue_method) {
       corrected_p_val = rsc_bonferroni_correction(result->pright,number_of_tests);
       if (corrected_p_val < args.pvalue_report_threshold) {
-        sprintf(buffer, "%i. 4D-MultiHG p-value of motif %s top %i seqs: %.4g "
-            "(Corrected p-value: %.4g)\n", i+1, result->motif_id + 1, 
+        rsc_print_results("%i. 4D-MultiHG p-value of motif %s top %i seqs: %.4g "
+            "(Corrected p-value: %.4g)\n", i+1, get_motif_id(result->motif), 
             result->split, result->pright, corrected_p_val);
-        //The motif_id + 1 is to remove the strand sign from the motif's name.
-        if (result->motif_url != NULL)
-          has_motif_URL = result->motif_url[0] != '\0'; // still not a URL if an empty string
-        if (has_motif_URL) 
-          sprintf(url_buffer, "<a href=\"%s\">%s</a>", result->motif_url, 
-              result->motif_id + 1);
-        else
-          sprintf(url_buffer, "%s", result->motif_id + 1);
-        sprintf(html_buffer, "<tr><td style=\"padding-left:20px\">%i.</td>"
-            "<td style=\"padding-left:20px\">4D-MultiHG test</td>"
-            "<td style=\"padding-left:20px\">%s</td>"
-            "<td style=\"padding-left:20px\">%s</td>"
-            "<td style=\"padding-left:20px\">top %i seqs</td>"
-            "<td style=\"padding-left:20px\">%.4g</td>"
-            "<td style=\"padding-left:20px\">%.4g</td></tr>\n",
-            i+1, url_buffer, result->motif_id_alt, result->split, 
-            result->pright, corrected_p_val);
+        record_result(result, corrected_p_val);
       }
     } else if (LINREG_METHOD == args.pvalue_method) {
-      sprintf(buffer, "%i. LinReg MSE of motif %s top %i seqs: %.4e (m: %.4e b: %.4e)\n",
-          i+1, result->motif_id + 1, result->split, result->pboth, result->pleft, result->pright);
-      if (result->motif_url != NULL)
-        has_motif_URL = result->motif_url[0] != '\0'; // still not a URL if an empty string
-      if (has_motif_URL) 
-        sprintf(url_buffer, "<a href=\"%s\">%s</a>", result->motif_url, result->motif_id + 1);
-      else
-        sprintf(url_buffer, "%s", result->motif_id + 1);
-      sprintf(html_buffer, "<tr><td style=\"padding-left:20px\">%i.</td>"
-          "<td style=\"padding-left:20px\">LinReg Test</td>"
-          "<td style=\"padding-left:20px\">%s</td>"
-          "<td style=\"padding-left:20px\">%s</td>"
-          "<td style=\"padding-left:20px\">top %i seqs</td>"
-          "<td style=\"padding-left:20px\">%.4g</td>"
-          "<td style=\"padding-left:20px\">%.4g</td>"
-          "<td style=\"padding-left:20px\">%.4g</td></tr>\n",
-          i+1, url_buffer, result->motif_id_alt, result->split, result->pboth, 
-          result->pleft, result->pright);
+      rsc_print_results("%i. LinReg MSE of motif %s top %i seqs: %.4e (m: %.4e b: %.4e)\n",
+          i+1, get_motif_id(result->motif), result->split, result->pboth, result->pleft, result->pright);
+      record_result(result, 0.0);
     } else if (SPEARMAN_METHOD == args.pvalue_method) {
-      sprintf(buffer, "%i. Spearman Rho of motif %s top %i seqs: %.4e\n",
-          i+1, result->motif_id + 1, result->split, result->pboth);
-      if (result->motif_url != NULL)
-        has_motif_URL = result->motif_url[0] != '\0'; // still not a URL if an empty string
-      if (has_motif_URL) 
-        sprintf(url_buffer, "<a href=\"%s\">%s</a>", result->motif_url, result->motif_id + 1);
-      else
-        sprintf(url_buffer, "%s", result->motif_id + 1);
-      sprintf(html_buffer, "<tr><td style=\"padding-left:20px\">%i.</td>"
-          "<td style=\"padding-left:20px\">Spearman test</td>"
-          "<td style=\"padding-left:20px\">%s</td>"
-          "<td style=\"padding-left:20px\">%s</td>"
-          "<td style=\"padding-left:20px\">top %i seqs</td>"
-          "<td style=\"padding-left:20px\">%.4g</td></tr>\n",
-          i+1, url_buffer, result->motif_id_alt, result->split, result->pboth);
+      rsc_print_results("%i. Spearman Rho of motif %s top %i seqs: %.4e\n",
+          i+1, get_motif_id(result->motif), result->split, result->pboth);
+      record_result(result, 0.0);
     }
-    if (buffer[0])
-      rsc_print_results(buffer, html_buffer);
   }
-  // finish the HTML table
-  sprintf(html_buffer, "</table>");
-  rsc_print_results(NULL, html_buffer);
+  jsonwr_end_array_value(args.json_output);
 }
 
 /*
@@ -1226,13 +1134,12 @@ rsc_result_t* rsc_do_spearman_test(rsc_rank_t** rankings, int motif_index) {
   rank_score = spearman_rank_correlation(seq_num,x,y);
 
   if (args.verbose >= HIGH_VERBOSE) {
-    sprintf(buffer, "Spearman MSE of motif %s top %i seqs: %.4g\n", 
+    rsc_print_results("Spearman MSE of motif %s top %i seqs: %.4g\n", 
         get_motif_st_id(motif_at(motifs.motifs, motif_index*2)), seq_num, 
         rank_score);
-    rsc_print_results(buffer, NULL);
   }
 
-  init_result (lowest_motif_result, motif_at(motifs.motifs, motif_index*2),
+  init_result (lowest_motif_result, motifs.db_idx[motif_index*2], motif_at(motifs.motifs, motif_index*2),
       seq_num,
       -1, -1,  //Not really p-values, but they'll do...
       rank_score, -1);
@@ -1326,15 +1233,14 @@ rsc_result_t* rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index) {
     }
 
     if (args.verbose >= HIGH_VERBOSE) {
-      sprintf(buffer, "LinReg MSE of motif %s top %i seqs: %.4g (m: %.4g b: %.4g)\n",
+      rsc_print_results("LinReg MSE of motif %s top %i seqs: %.4g (m: %.4g b: %.4g)\n",
           get_motif_st_id(motif_at(motifs.motifs,motif_index*2)), j+1, mse, m, b);
-      rsc_print_results(buffer, NULL);
     }
 
     //Add to our motif list if lowest MSE
     if (lowest_mse > mse) {
       lowest_mse = mse;
-      init_result (lowest_motif_result, motif_at(motifs.motifs,motif_index*2), j+1,
+      init_result (lowest_motif_result, motifs.db_idx[motif_index*2], motif_at(motifs.motifs,motif_index*2), j+1,
           m, b,  //Not really p-values, but they'll do...
           mse, -1);
     }
@@ -1401,7 +1307,7 @@ rsc_result_t* rsc_do_ranksum_test(rsc_rank_t** rankings, int motif_index) {
     //Add to our motif list
     if (lowest_pval > RSR_get_p_right(r)) {
       lowest_pval = RSR_get_p_right(r);
-      init_result (lowest_motif_result, motif_at(motifs.motifs, motif_index*2), j+1,
+      init_result (lowest_motif_result, motifs.db_idx[motif_index*2], motif_at(motifs.motifs, motif_index*2), j+1,
           RSR_get_p_left(r), RSR_get_p_right(r), RSR_get_p_twotailed(r),
           RSR_get_u(r));
     }
@@ -1503,7 +1409,7 @@ rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index) {
 
     fisher_exact(a,b,c,d, &pboth, &pleft, &pright, &p);
     lowest_pval = pboth;
-    init_result (lowest_motif_result, motif_at(motifs.motifs,motif_index*2), 
+    init_result (lowest_motif_result, motifs.db_idx[motif_index*2], motif_at(motifs.motifs,motif_index*2), 
         i+1, pboth, pboth, pboth, -1);
     if (args.verbose >= HIGH_VERBOSE) {
       fprintf(stdout, "M3: %s Threshold: %i a: %i b: %i c: %i d: %i Ptwo: %g "
@@ -1589,7 +1495,7 @@ rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index) {
       //Add to our motif list
       if (lowest_pval >= pboth) {
         lowest_pval = pboth;
-        init_result (lowest_motif_result, motif_at(motifs.motifs,motif_index*2),
+        init_result (lowest_motif_result, motifs.db_idx[motif_index*2], motif_at(motifs.motifs,motif_index*2),
             i+1, pboth, pboth, pboth, -1);
       }
       if (args.verbose >= HIGHER_VERBOSE) {
@@ -1769,7 +1675,7 @@ rsc_result_t* rsc_do_multihg_test(rsc_rank_t** rankings, int motif_index) {
           get_motif_st_id(motif_at(motifs.motifs, motif_index*2)), i, exp(p));
     }
     lowest_pval = p;
-    init_result (lowest_motif_result,
+    init_result (lowest_motif_result, motifs.db_idx[motif_index*2],
         motif_at(motifs.motifs, motif_index*2), i+1,
         lowest_motif_result->pleft, // exp(p)
         p,
@@ -1896,7 +1802,7 @@ rsc_result_t* rsc_do_multihg_test(rsc_rank_t** rankings, int motif_index) {
       }
       if (lowest_pval >= p) {
         lowest_pval = p;
-        init_result (lowest_motif_result,
+        init_result (lowest_motif_result, motifs.db_idx[motif_index*2],
             motif_at(motifs.motifs, motif_index*2),
             i+1,
             lowest_motif_result->pleft, // exp(p)
@@ -2050,15 +1956,13 @@ void rsc_dump_motif_freqs(MOTIF_T* m, MATRIX_T* freqs) {
   assert(get_motif_alph(m) == DNA_ALPH);
   //Let's do some debugging output
   //MATRIX_T* freqs =  get_motif_freqs(m);
-  sprintf(buffer, "%s\tA\tC\tG\tT\n",get_motif_st_id(m));
-  rsc_print_results(buffer, NULL);
-  for (i=0;i<get_num_rows(freqs);i++) {
-    sprintf(buffer, "%s\t%.4f\t%.4f\t%.4f\t%.4f\n", get_motif_st_id(m),
+  rsc_print_results("%s\tA\tC\tG\tT\n",get_motif_st_id(m));
+  for (i = 0; i < get_num_rows(freqs); i++) {
+    rsc_print_results("%s\t%.4f\t%.4f\t%.4f\t%.4f\n", get_motif_st_id(m),
         get_matrix_cell(i, alph_index(DNA_ALPH, 'A'),freqs),
         get_matrix_cell(i, alph_index(DNA_ALPH, 'C'),freqs),
         get_matrix_cell(i, alph_index(DNA_ALPH, 'G'),freqs),
         get_matrix_cell(i, alph_index(DNA_ALPH, 'T'),freqs));
-    rsc_print_results(buffer, NULL);
   }
 }
 
@@ -2167,6 +2071,7 @@ char * my_strdup(const char *s1) {
 // if a non-null pointer is passed in, use its value, otherwise pass overwrite
 // the location pointed to by new_result; in either case return new_result
 rsc_result_t * init_result (rsc_result_t *new_result,
+    int db_idx,
     MOTIF_T *motif,
     int split,
     double pleft,
@@ -2179,9 +2084,8 @@ rsc_result_t * init_result (rsc_result_t *new_result,
   new_result->pleft = pleft;
   new_result->pright = pright;
   new_result->pboth = pboth;
-  new_result->motif_id = my_strdup(get_motif_st_id(motif));
-  new_result->motif_id_alt = my_strdup(get_motif_id2(motif));
-  new_result->motif_url = my_strdup(get_motif_url(motif));
+  new_result->db_idx = db_idx;
+  new_result->motif = duplicate_motif(motif);
   return new_result;
 }
 

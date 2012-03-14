@@ -274,7 +274,7 @@ void jsonwr_close(JSONWR_T* jsonwr) {
  * jsonwr_property
  * Write a property. The next call must be a value.
  */
-void jsonwr_property(JSONWR_T* jsonwr, char* property) {
+void jsonwr_property(JSONWR_T* jsonwr, const char* property) {
   enforce_state(jsonwr->state, 2, JSON_EMPTY_OBJECT, JSON_OBJECT);
   if (jsonwr->state != JSON_EMPTY_OBJECT) fputs(",", jsonwr->file);
   write_nl_indent(jsonwr);
@@ -353,7 +353,7 @@ void jsonwr_null_value(JSONWR_T* jsonwr) {
  * jsonwr_str_value
  * Write a string value.
  */
-void jsonwr_str_value(JSONWR_T* jsonwr, char* value) {
+void jsonwr_str_value(JSONWR_T* jsonwr, const char* value) {
   convert_string(jsonwr->value_buf, value);
   write_value(jsonwr);
 }
@@ -362,7 +362,7 @@ void jsonwr_str_value(JSONWR_T* jsonwr, char* value) {
  * jsonwr_nstr_value
  * Write a string or a null value.
  */
-void jsonwr_nstr_value(JSONWR_T* jsonwr, char* value) {
+void jsonwr_nstr_value(JSONWR_T* jsonwr, const char* value) {
   if (value == NULL) jsonwr_null_value(jsonwr);
   else jsonwr_str_value(jsonwr, value);
 }
@@ -462,7 +462,7 @@ void jsonwr_bool_array_value(JSONWR_T* jsonwr, int* values, int count) {
 /*
  * jsonwr_null_prop
  */
-void jsonwr_null_prop(JSONWR_T* jsonwr, char* property) {
+void jsonwr_null_prop(JSONWR_T* jsonwr, const char* property) {
   jsonwr_property(jsonwr, property);
   jsonwr_null_value(jsonwr);
 }
@@ -470,7 +470,7 @@ void jsonwr_null_prop(JSONWR_T* jsonwr, char* property) {
 /*
  * jsonwr_str_prop
  */
-void jsonwr_str_prop(JSONWR_T* jsonwr, char* property, char* value) {
+void jsonwr_str_prop(JSONWR_T* jsonwr, const char* property, const char* value) {
   jsonwr_property(jsonwr, property);
   jsonwr_str_value(jsonwr, value);
 }
@@ -478,7 +478,7 @@ void jsonwr_str_prop(JSONWR_T* jsonwr, char* property, char* value) {
 /*
  * jsonwr_nstr_prop
  */
-void jsonwr_nstr_prop(JSONWR_T* jsonwr, char* property, char* value) {
+void jsonwr_nstr_prop(JSONWR_T* jsonwr, const char* property, const char* value) {
   jsonwr_property(jsonwr, property);
   jsonwr_nstr_value(jsonwr, value);
 }
@@ -486,7 +486,7 @@ void jsonwr_nstr_prop(JSONWR_T* jsonwr, char* property, char* value) {
 /*
  * jsonwr_lng_prop
  */
-void jsonwr_lng_prop(JSONWR_T* jsonwr, char* property, long value) {
+void jsonwr_lng_prop(JSONWR_T* jsonwr, const char* property, long value) {
   jsonwr_property(jsonwr, property);
   jsonwr_lng_value(jsonwr, value);
 }
@@ -494,7 +494,7 @@ void jsonwr_lng_prop(JSONWR_T* jsonwr, char* property, long value) {
 /*
  * jsonwr_dbl_prop
  */
-void jsonwr_dbl_prop(JSONWR_T* jsonwr, char* property, double value) {
+void jsonwr_dbl_prop(JSONWR_T* jsonwr, const char* property, double value) {
   jsonwr_property(jsonwr, property);
   jsonwr_dbl_value(jsonwr, value);
 }
@@ -502,7 +502,7 @@ void jsonwr_dbl_prop(JSONWR_T* jsonwr, char* property, double value) {
 /*
  * jsonwr_bool_prop
  */
-void jsonwr_bool_prop(JSONWR_T* jsonwr, char* property, int value) {
+void jsonwr_bool_prop(JSONWR_T* jsonwr, const char* property, int value) {
   jsonwr_property(jsonwr, property);
   jsonwr_bool_value(jsonwr, value);
 }
@@ -510,7 +510,7 @@ void jsonwr_bool_prop(JSONWR_T* jsonwr, char* property, int value) {
 /*
  * jsonwr_str_array_prop
  */
-void jsonwr_str_array_prop(JSONWR_T* jsonwr, char* property, char** values, int count) {
+void jsonwr_str_array_prop(JSONWR_T* jsonwr, const char* property, char** values, int count) {
   jsonwr_property(jsonwr, property);
   jsonwr_str_array_value(jsonwr, values, count);
 }
@@ -518,7 +518,7 @@ void jsonwr_str_array_prop(JSONWR_T* jsonwr, char* property, char** values, int 
 /*
  * jsonwr_nstr_array_prop
  */
-void jsonwr_nstr_array_prop(JSONWR_T* jsonwr, char* property, char** values, int count) {
+void jsonwr_nstr_array_prop(JSONWR_T* jsonwr, const char* property, char** values, int count) {
   jsonwr_property(jsonwr, property);
   jsonwr_nstr_array_value(jsonwr, values, count);
 }
@@ -526,7 +526,7 @@ void jsonwr_nstr_array_prop(JSONWR_T* jsonwr, char* property, char** values, int
 /*
  * jsonwr_lng_array_prop
  */
-void jsonwr_lng_array_prop(JSONWR_T* jsonwr, char* property, long* values, int count) {
+void jsonwr_lng_array_prop(JSONWR_T* jsonwr, const char* property, long* values, int count) {
   jsonwr_property(jsonwr, property);
   jsonwr_lng_array_value(jsonwr, values, count);
 }
@@ -534,7 +534,7 @@ void jsonwr_lng_array_prop(JSONWR_T* jsonwr, char* property, long* values, int c
 /*
  * jsonwr_dbl_array_prop
  */
-void jsonwr_dbl_array_prop(JSONWR_T* jsonwr, char* property, double* values, int count) {
+void jsonwr_dbl_array_prop(JSONWR_T* jsonwr, const char* property, double* values, int count) {
   jsonwr_property(jsonwr, property);
   jsonwr_dbl_array_value(jsonwr, values, count);
 }
@@ -542,7 +542,7 @@ void jsonwr_dbl_array_prop(JSONWR_T* jsonwr, char* property, double* values, int
 /*
  * jsonwr_bool_array_prop
  */
-void jsonwr_bool_array_prop(JSONWR_T* jsonwr, char* property, int* values, int count) {
+void jsonwr_bool_array_prop(JSONWR_T* jsonwr, const char* property, int* values, int count) {
   jsonwr_property(jsonwr, property);
   jsonwr_bool_array_value(jsonwr, values, count);
 }

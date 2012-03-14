@@ -89,6 +89,7 @@ typedef struct {
   char* filename;
   MOTIF_T* motifs;
   PSSM_T* pssms;
+  MATRIX_T** odds;
   int* db_idx;
   ARRAY_T** pv_lookup;
   int num;
@@ -96,9 +97,8 @@ typedef struct {
 } rsc_motifs_t;
 
 typedef struct {
-  char* motif_id;
-  char* motif_id_alt; // alternative motif name
-  char* motif_url; // URL or NULL
+  int db_idx;
+  MOTIF_T *motif;
   int split;
   double pleft;
   double pright;

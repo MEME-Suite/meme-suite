@@ -38,10 +38,13 @@ function pre_load_setup() {
   if (!seq_db['name']) seq_db['name'] = name_from_source(seq_db['source']);
   // get the names of the motif databases
   var dbs = data['motif_dbs'];
+  var motif_count = 0;
   for (var i = 0; i < dbs.length; i++) {
     var db = dbs[i];
     if (!db['name']) db['name'] = name_from_source(db['source']);
+    motif_count += db['count'];
   }
+  dbs['count'] = motif_count;
 }
 
 /*
@@ -116,6 +119,11 @@ function make_link(text, url) {
   return textNode;
 }
 
+function toExp(num, prec) {
+  if (typeof(num) === "number") return num.toExponential(prec);
+  return "";
+}
+
 /*
  * make_results_table
  *
@@ -124,6 +132,13 @@ function make_link(text, url) {
 function make_results_table() {
   // clear the table and add the items
   var tbl = $("results");
+  if (data['options']['pvalue_method'] == "spearman") { 
+    tbl.className += " spearman";
+  } else if (data['options']['pvalue_method'] == "linreg") { 
+    tbl.className += " linreg";
+  } else {
+    tbl.className += " pvalue";
+  }
   var tbody = tbl.tBodies[0];
   while (tbody.rows.length > 0) {
     tbody.deleteRow(0);
@@ -144,11 +159,11 @@ function make_results_table() {
     add_text_cell(row, motif_dbs[motif['db']]['name'], 'col_db');
     add_cell(row, make_link(motif['id'], motif['url']), 'col_id');
     add_text_cell(row, motif['alt'], 'col_name');
-    add_text_cell(row, motif['pvalue'], 'col_pvalue');
-    add_text_cell(row, motif['corrected_pvalue'], 'col_corrected_pvalue');
-    add_text_cell(row, motif['spearmans_rho'], 'col_spearmans_rho');
-    add_text_cell(row, motif['mean_square_error'], 'col_mean_square_error');
-    add_text_cell(row, motif['m'], 'col_m');
-    add_text_cell(row, motif['b'], 'col_b');
+    add_text_cell(row, toExp(motif['pvalue'], 2), 'col_pvalue');
+    add_text_cell(row, toExp(motif['corrected_pvalue'], 2), 'col_corrected_pvalue');
+    add_text_cell(row, toExp(motif['spearmans_rho'], 2), 'col_spearmans_rho');
+    add_text_cell(row, toExp(motif['mean_square_error'], 2), 'col_mean_square_error');
+    add_text_cell(row, toExp(motif['m'], 2), 'col_m');
+    add_text_cell(row, toExp(motif['b'], 2), 'col_b');
   }
 }

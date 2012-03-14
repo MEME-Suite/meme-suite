@@ -11,8 +11,6 @@
 #include "assert.h"
 #include "ramen_scan.h"
 
-char* motif_name = "motif";
-
 /*************************************************************************
  * Converts the motif frequency matrix into a odds matrix: taken from old ama-scan.c
  *************************************************************************/
@@ -30,6 +28,24 @@ void convert_to_odds_matrix(MOTIF_T* motif, ARRAY_T* bg_freqs){
     }
   }
 }
+/*************************************************************************
+ * Copies the motif frequency matrix and converts it into a odds matrix
+ *************************************************************************/
+MATRIX_T* create_odds_matrix(MOTIF_T *motif, ARRAY_T* bg_freqs){
+  const int asize = alph_size(get_motif_alph(motif), ALPH_SIZE);
+  int pos, aidx;
+  MATRIX_T *odds;
+  
+  odds = duplicate_matrix(get_motif_freqs(motif));
+  const int num_pos = get_num_rows(odds);
+  for (aidx = 0; aidx < asize; ++aidx) {
+    double bg_likelihood = get_array_item(aidx, bg_freqs);
+    for (pos = 0; pos < num_pos; ++pos) {
+      odds->rows[pos]->items[aidx] /= bg_likelihood;
+    }
+  }
+  return odds;
+}
 
 
 /*************************************************************************
@@ -40,12 +56,11 @@ void convert_to_odds_matrix(MOTIF_T* motif, ARRAY_T* bg_freqs){
  * motiph-scoring. Several calculations that are unnecessary for gomo
  * have been removed in order to speed up the process
  *************************************************************************/
-double score_sequence(
+static double score_sequence(
     SEQ_T *seq,         // sequence to scan (IN)
     MOTIF_T *motif,     // motif already converted to odds values (IN)
-    PSSM_T *pssm,       // motif pssm
-    char *feature_type, // motif name (IN)
-    char *seq_name,     // sequence name (IN)
+    PSSM_T *m_pssm,     // motif pssm (IN)
+    MATRIX_T *m_odds,   // motif odds (IN)
     int method,         // method used for scoring (IN)
     double threshold,   // Threshold to use in TOTAL_HITS mode with a PWM
     ARRAY_T *bg_freqs   //background model
@@ -54,18 +69,15 @@ double score_sequence(
 
   assert(seq != NULL);
   assert(motif != NULL);
+  assert((method == TOTAL_HITS && m_pssm) || (method != TOTAL_HITS && m_odds));
 
-  // Get data for sequence
-  if (seq_name == NULL) {
-    seq_name = get_seq_name(seq);
-  }
   char* raw_seq = get_raw_sequence(seq);
   int seq_length = get_seq_length(seq);
 
   // Get the pv lookup table
   ARRAY_T* pv_lookup = NULL;
-  if (NULL != pssm) {
-    pv_lookup = pssm->pv;
+  if (NULL != m_pssm) {
+    pv_lookup = m_pssm->pv;
     assert(get_array_length(pv_lookup) > 0);
   }
 
@@ -82,9 +94,6 @@ double score_sequence(
   // For each site in the sequence
   int seq_index;
   for (seq_index = 0; seq_index < max_index; seq_index++) {
-    BOOLEAN_T skip_window = FALSE;
-    BOOLEAN_T found_gap = FALSE;
-    BOOLEAN_T found_ambiguity = FALSE;
     double odd = 1.0;
     scaled_log_odds[seq_index] = 0;
 
@@ -96,8 +105,6 @@ double score_sequence(
 
       // Check for gaps at this site
       if(c == '-' || c == '.') {
-        found_gap = TRUE;
-        skip_window = TRUE;
         break;
       }
 
@@ -106,16 +113,14 @@ double score_sequence(
       //      programme's running time. It should be fixed up somehow.
       int aindex = alph_index(get_motif_alph(motif), c);
       if (aindex > asize) {
-        found_ambiguity = TRUE;
-        skip_window = TRUE;
         break;
       }
       if (method == TOTAL_HITS) {
         //If we're in this mode, then we're using LOG ODDS.
         //scaled_log_odds[seq_index] += get_matrix_cell(motif_position, aindex, get_motif_freqs(motif));
-        scaled_log_odds[seq_index] += get_matrix_cell(motif_position, aindex, pssm->matrix);
+        scaled_log_odds[seq_index] += get_matrix_cell(motif_position, aindex, m_pssm->matrix);
       } else {
-        odd *= get_matrix_cell(motif_position, aindex, get_motif_freqs(motif));
+        odd *= get_matrix_cell(motif_position, aindex, m_odds);
       }
     }
     odds[seq_index] = odd;
@@ -175,16 +180,19 @@ double score_sequence(
   may be calculated.
 
   The motif has to be converted to log odds in advance (in order
-  to speed up the scanning). Use convert_to_odds_matrix() once for each
-  motif.
+  to speed up the scanning). Either use convert_to_odds_matrix() once for each
+  motif and pass in the motif freqs to the odds, or use create_odds_matrix()
+  and pass in that matrix as odds.
 
  **********************************************************************/
 double ramen_sequence_scan(
     SEQ_T* sequence,    // the sequence to scan INPUT
-    MOTIF_T* motif,     // the motif to scan with (converted to odds matrix) INPUT
+    MOTIF_T* motif,     // the motif to scan with INPUT
     MOTIF_T* rev_motif, // the reversed motif
     PSSM_T* pssm,
     PSSM_T* rev_pssm,
+    MATRIX_T* odds,
+    MATRIX_T* rev_odds,
     int scoring,        // the scoring function to apply AVG_ODDS, MAX_ODDS or TOTAL_HITS
     int zscoring,       // the number of shuffled sequences used for z-score computation INPUT
     BOOLEAN_T scan_both_strands, //Should we scan with both motifs and combine scores
@@ -192,15 +200,13 @@ double ramen_sequence_scan(
     ARRAY_T* bg_freqs   //background model
     ){
   assert(zscoring >= 0);
-  char* seq_name = get_seq_name(sequence);
 
   // Score the forward strand.
-  double odds = score_sequence(
+  double odds_sc = score_sequence(
       sequence,
       motif,
       pssm,
-      motif_name,
-      seq_name,
+      odds,
       scoring,
       threshold,
       bg_freqs
@@ -209,27 +215,26 @@ double ramen_sequence_scan(
   // Score the reverse strand.
   if (scan_both_strands) {
 
-    double rev_odds = score_sequence(
+    double rev_odds_sc = score_sequence(
         sequence,
         rev_motif,
         rev_pssm,
-        motif_name,
-        seq_name,
+        rev_odds,
         scoring,
         threshold,
         bg_freqs
         );
 
     if (scoring == AVG_ODDS){
-      odds = (odds+rev_odds)/2.0;
+      odds_sc = (odds_sc+rev_odds_sc)/2.0;
     } else if (scoring == MAX_ODDS){
-      odds = max(odds,rev_odds);
+      odds_sc = max(odds_sc,rev_odds_sc);
     } else if (scoring == TOTAL_HITS) {
-      odds = odds + rev_odds;
+      odds_sc = odds_sc + rev_odds_sc;
     }
 
   }
 
-  return odds;
+  return odds_sc;
 
 }
