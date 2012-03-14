@@ -22,6 +22,7 @@ table.results * td.logo {
   height: 20px;
 }
 
+table.fixed .col_split,
 table.spearman .col_pvalue, 
 table.spearman .col_corrected_pvalue, 
 table.spearman .col_mean_square_error, 

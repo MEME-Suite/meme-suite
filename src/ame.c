@@ -92,6 +92,7 @@ const char const *pvalue_method_names[] = {"ranksum", "fisher", "multihg",
   "long_multihg", "linreg", "spearman"};
 const char const *scoring_method_names[] = {"avg_odds", "max_odds", "sum_odds", 
   "total_hits"};
+const char const *bg_format_names[] = {"uniform", "motif", "file"};
 
 static rsc_result_t * init_result (rsc_result_t *new_result, // NULL => create a new one and return it
     int db_idx,
@@ -182,7 +183,6 @@ int main(int argc, char *argv[]) {
   rsc_print_results("Threshold p-value for reporting results: %g\n", args.pvalue_report_threshold);
 
   rsc_load_motifs(); //Load the motifs from the file
-  motifs.bg_freqs = rsc_load_background(); //Determine nucleotide freqs. to do odds
   rsc_scan_sequences(); //Load each sequence, scanning with each motif to determine score
 
   if (args.pvalue_method != RANKSUM_METHOD) {
@@ -685,28 +685,6 @@ void rsc_usage() {
   fprintf(stderr, "%s", rsc_get_usage());
 }
 
-ARRAY_T* rsc_load_background() {
-  ALPH_T alph = DNA_ALPH;
-  ARRAY_T* freqs;
-
-  switch (args.bg_format) {
-    case UNIFORM_BG:
-      freqs = get_uniform_frequencies(alph, NULL);
-      break;
-    case MOTIF_BG:
-      //We've previously read in the freqs when we read the motif list
-      freqs = motifs.bg_freqs;        //so we're just copying a pointer address so that we use them.
-      break;
-    case FILE_BG:
-      freqs = get_file_frequencies(&alph, args.bg_filename, NULL);
-      break;
-    default:
-      die("Illegal background option");
-      freqs = NULL; // make compiler happy
-  }
-  return freqs;
-}
-
 /*
  * TODO: This code taken from ama.c - let's rewrite it properly.
  */
@@ -716,9 +694,25 @@ void rsc_load_motifs() {
   int num_motifs_before_rc = 0;
   int i, j, before_count, db_size;
   int *db_sizes;
+  char *bg_src;
+  ALPH_T alph;
 
   db_sizes = malloc(sizeof(int) * args.number_motif_files);
   before_count = 0;
+
+  switch (args.bg_format) {
+    case UNIFORM_BG:
+      bg_src = "--uniform--";
+      break;
+    case MOTIF_BG:
+      bg_src == "--motif--";
+      break;
+    case FILE_BG:
+      bg_src = args.bg_filename;
+      break;
+    default:
+      die("Illegal bg_format value.\n");
+  }
 
   // write motif dbs to html data section
   jsonwr_property(args.json_output, "motif_dbs");
@@ -728,11 +722,12 @@ void rsc_load_motifs() {
   read_motifs = arraylst_create();
   for (i = 0; i < args.number_motif_files; i++) {
     mread = mread_create(args.motif_filenames[i], OPEN_MFILE);
-    mread_set_bg_source(mread, args.bg_filename);
+    if (i == 0) mread_set_bg_source(mread, bg_src);
+    else mread_set_background(mread, motifs.bg_freqs);
     mread_set_pseudocount(mread, args.pseudocount);
 
     mread_load(mread, read_motifs);
-    if (!(motifs.bg_freqs)) motifs.bg_freqs = mread_get_background(mread);
+    if (i == 0) motifs.bg_freqs = mread_get_background(mread);
 
     mread_destroy(mread);
     // keep track of the motif counts
@@ -747,6 +742,23 @@ void rsc_load_motifs() {
   }
   // finish writing motif dbs
   jsonwr_end_array_value(args.json_output);
+  // write background to json data
+  alph = (arraylst_size(read_motifs) > 0 ? 
+      get_motif_alph((MOTIF_T*)arraylst_get(0, read_motifs)) : 
+      INVALID_ALPH);
+  jsonwr_property(args.json_output, "background");
+  jsonwr_start_object_value(args.json_output);
+  jsonwr_str_prop(args.json_output, "alphabet", alph_name(alph));
+  jsonwr_str_prop(args.json_output, "source", bg_format_names[args.bg_format]);
+  if (args.bg_format == FILE_BG)
+    jsonwr_str_prop(args.json_output, "file", args.bg_filename);
+  jsonwr_property(args.json_output, "frequencies");
+  jsonwr_start_array_value(args.json_output);
+  for (i = 0; i < alph_size(alph, ALPH_SIZE); i++) {
+    jsonwr_dbl_value(args.json_output, get_array_item(i, motifs.bg_freqs));
+  }
+  jsonwr_end_array_value(args.json_output);
+  jsonwr_end_object_value(args.json_output);
 
   // reverse complement the originals adding to the original read in list
   num_motifs_before_rc = arraylst_size(read_motifs);

@@ -27,7 +27,7 @@
     <div class="pad2">
       <a class="jump" href="#data_sec">Enriched Motifs</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="#inputs">Input Files</a>
+      <a class="jump" href="#input_sec">Input Files</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program information</a>
     </div>
@@ -37,7 +37,7 @@
       if (!window.HTMLCanvasElement)
         document.write("<h1 style=\"color:red\">Your browser does not support canvas!</h1>\n");
     </script>
-    <h2 class="mainh pad2">Enriched Motifs</h2>
+    <h2 class="mainh pad2" id="data_sec">Enriched Motifs</h2>
     <div class="box">
       <!-- write out the job description -->
       <script>
@@ -86,6 +86,8 @@
             <th class="col_db">Database</th>
             <th>ID</th>
             <th class="col_name">Name</th>
+            <!-- Used by partition maximization mode -->
+            <th class="col_split">Split</th>
             <!-- Used by: RANKSUM_METHOD, FISHER_METHOD, MULTIHG_METHOD, LONG_MULTIHG_METHOD -->
             <th class="col_pvalue"><i>p</i>-value</th>
             <th class="col_corrected_pvalue">Corrected <i>p</i>-value</th>
@@ -102,7 +104,7 @@
       </table>
       <script>make_results_table();</script>
     </div>
-    <h2 id="inputs" class="mainh pad2">Input Files</h2>
+    <h2 id="input_sec" class="mainh pad2">Input Files</h2>
     <div class="box">
       <h4>Sequences</h4>
       <table class="inputs">
