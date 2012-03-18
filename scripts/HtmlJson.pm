@@ -1,4 +1,4 @@
-package EmbededJSON;
+package HtmlJson;
 
 use strict;
 use warnings;
@@ -630,19 +630,19 @@ sub _atom {
 
 sub _null_atom {
   my $self = shift;
-  $self->_atom($self->{userdata}, undef, 1, 0, 0, 0, 0, 0);
+  $self->_atom(undef, 1, 0, 0, 0, 0, 0);
 }
 
 sub _bool_atom {
   my $self = shift;
   my ($bool) = @_;
-  $self->_atom($self->{userdata}, $bool, 0, 1, 0, 0, 0, 0);
+  $self->_atom($bool, 0, 1, 0, 0, 0, 0);
 }
 
 sub _string_atom {
   my $self = shift;
   my ($string) = @_;
-  $self->_atom($self->{userdata}, $string, 0, 0, 1, 0, 0, 0);
+  $self->_atom($string, 0, 0, 1, 0, 0, 0);
 }
 
 sub _number_atom {
@@ -650,7 +650,7 @@ sub _number_atom {
   my ($num) = @_;
   my $is_int = ($num =~ m/\./);
   my $is_sci = ($num =~ m/[e|E]/);
-  $self->_atom($self->{userdata}, $num, 0, 0, 0, 1, $is_int, $is_sci);
+  $self->_atom($num, 0, 0, 0, 1, $is_int, $is_sci);
 }
 
 sub _start_object {
