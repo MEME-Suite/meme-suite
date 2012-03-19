@@ -36,6 +36,18 @@
     matches.  <b>Note</b>:This switch only applies to p-value score mode.
   </xsl:template>
 
+  <xsl:template match="command-option[@name='alpha']"> 
+    <code>--alpha <i>&lt;float&gt;</i></code>
+    - The alpha parameter for calculating position specific priors.
+    The default value is 1.0.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='beta']"> 
+    <code>--beta <i>&lt;float&gt;</i></code>
+    - The beta parameter for calculating position specific priors.
+    The default value is 1.0.
+  </xsl:template>
+
   <xsl:template match="command-option[@name='bg']"> 
     <code>--bg <i>&lt;float&gt;</i></code>
     - The mutation rate for sites in the
@@ -60,6 +72,14 @@
     the corresponding letter counts in each motif when
     converting them to postion specific scoring matrices.
     The default value is 4.0.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='bigwig']"> 
+    <code>--bigwig</code>
+    - Directs <code>createprior</code> to output the priors in
+      <a href="http://genome.ucsc.edu/goldenPath/help/bigWig.html">bigWig format</a>.
+      This format is more efficent when there are a large number of priors,
+      an entire chromosome for example.
   </xsl:template>
 
   <xsl:template match="command-option[@name='blocksize']"> 
@@ -427,6 +447,12 @@
     insert states used to represent each spacer.
   </xsl:template>
 
+  <xsl:template match="command-option[@name='numbins']">
+    <code>--numbins &lt;n&gt;</code>
+    - Number of bins to use in prior distribution file.
+    The default value is 100.
+  </xsl:template>
+
   <xsl:template match="command-option[@name='numseqs']">
     <code>--numseqs &lt;n&gt;</code>
     - Number of sequences to generate. Default value: 10.
@@ -586,6 +612,13 @@
     <code><i>&lt;pv&gt;</i></code> will be considered in computing
     the match score. 
     The default value is 5e-4.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='createprior' and @name='psp']"> 
+    <code>--psp</code>
+    - Directs <code>createprior</code> to also output the priors in
+      <a href="http://meme.nbcr.net/meme/doc/meme.html#MEME-PSP">MEME PSP format</a>.
+      This format is only suitable when the number of postions is relatively small.
   </xsl:template>
 
   <xsl:template match="command-option[@name='pur-pyr']">
@@ -1205,7 +1238,7 @@
   less verbose). Best placed first.
   </xsl:template>
 
-  <xsl:template match="command-option[@name='psp']"> 
+  <xsl:template match="command-option[@program='fimo' and @name='psp']"> 
     <code>--psp <i>&lt;file&gt;</i></code>
     - File containing position specific priors (PSP) in
     <a href="meme.html#MEME-PSP">MEME PSP format</a>.
