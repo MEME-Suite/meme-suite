@@ -7,6 +7,8 @@ require Exporter;
 our @ISA = qw(Exporter);
 our @EXPORT_OK = qw();
 
+use Fcntl qw(O_RDONLY);
+
 my $LANDMARK = '@JSON_VAR ';
 
 # When an error has occurred.
@@ -135,9 +137,30 @@ sub parse_done {
   $self->_parse('', 1);
 }
 
+sub load_file {
+  my $self = shift;
+  my ($json_file) = @_;
+  $self->{load} = 1;
+  $self->{lsections} = {};
+  my $fh;
+  sysopen($fh, $json_file, O_RDONLY) or die("Failed to open file \"$json_file\".");
+  while (<$fh>) {
+    $self->parse_more($_);
+  }
+  $self->parse_done();
+  close($fh) or die("Failed to close file \"$json_file\".");
+  my $sections = $self->{lsections};
+  $self->{lsections} = undef;
+  return $sections;
+}
+
 sub _init {
   my $self = shift;
   my ($userdata, %handlers) = @_;
+  $self->{load} = 0;
+  $self->{lstack} = [];
+  $self->{lvar} = undef;
+  $self->{lsections} = undef;
   $self->{userdata} = $userdata;
   $self->{buffer} = '';
   $self->{eof} = 0;
@@ -628,12 +651,19 @@ sub _start_data {
   if (defined($self->{start_data})) {
     $self->{start_data}($self->{userdata}, $self->{var_name});
   }
+  if ($self->{load}) {
+    $self->{lvar} = $self->{var_name};
+    $self->{lstack} = [$self->{lsections}];
+  }
 }
 
 sub _end_data {
   my $self = shift;
   if (defined($self->{end_data})) {
     $self->{end_data}($self->{userdata});
+  }
+  if ($self->{load}) {
+    pop(@{$self->{lstack}});
   }
 }
 
@@ -643,6 +673,9 @@ sub _property {
   if (defined($self->{property})) {
     $self->{property}($self->{userdata}, $name);
   }
+  if ($self->{load}) {
+    $self->{lvar} = $name;
+  }
 }
 
 sub _atom {
@@ -651,6 +684,13 @@ sub _atom {
   if (defined($self->{atom})) {
     $self->{atom}($self->{userdata}, $value, $is_null, $is_bool, $is_string, 
       $is_num, $is_int, $is_sci);
+  }
+  if ($self->{load}) {
+    if (ref($self->{lstack}->[-1]) eq "ARRAY") {
+      push(@{$self->{lstack}->[-1]}, $value);
+    } else {
+      $self->{lstack}->[-1]->{$self->{lvar}} = $value;
+    }
   }
 }
 
@@ -684,12 +724,24 @@ sub _start_object {
   if (defined($self->{start_object})) {
     $self->{start_object}($self->{userdata});
   }
+  if ($self->{load}) {
+    if (ref($self->{lstack}->[-1]) eq "ARRAY") {
+      push(@{$self->{lstack}->[-1]}, {});
+      push(@{$self->{lstack}}, $self->{lstack}->[-1]->[-1]);
+    } else {
+      $self->{lstack}->[-1]->{$self->{lvar}} = {};
+      push(@{$self->{lstack}}, $self->{lstack}->[-1]->{$self->{lvar}});
+    }
+  }
 }
 
 sub _end_object {
   my $self = shift;
   if (defined($self->{end_object})) {
     $self->{end_object}($self->{userdata});
+  }
+  if ($self->{load}) {
+    pop(@{$self->{lstack}});
   }
 }
 
@@ -698,11 +750,23 @@ sub _start_array {
   if (defined($self->{start_array})) {
     $self->{start_array}($self->{userdata});
   }
+  if ($self->{load}) {
+    if (ref($self->{lstack}->[-1]) eq "ARRAY") {
+      push(@{$self->{lstack}->[-1]}, []);
+      push(@{$self->{lstack}}, $self->{lstack}->[-1]->[-1]);
+    } else {
+      $self->{lstack}->[-1]->{$self->{lvar}} = [];
+      push(@{$self->{lstack}}, $self->{lstack}->[-1]->{$self->{lvar}});
+    }
+  }
 }
 
 sub _end_array {
   my $self = shift;
   if (defined($self->{end_array})) {
     $self->{end_array}($self->{userdata});
+  }
+  if ($self->{load}) {
+    pop(@{$self->{lstack}});
   }
 }
