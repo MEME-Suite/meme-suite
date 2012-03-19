@@ -66,7 +66,7 @@
       This format is only suitable when the number of priors is relatively small.
       </p>
       <p>
-      The <code>--bigwig</code> directs 
+      The <code>--bigwig</code> option directs 
       <code>createprior</code> to generate a 
       <a href="http://genome.ucsc.edu/goldenPath/help/bigWig.html">bigWig format</a>
       file named <code>createprior.bwg</code> instead of the wiggle file..
