@@ -83,6 +83,9 @@ my $TOKEN_BOOLEAN = 8;  # true false
 my $TOKEN_NUMBER = 9; 
 my $TOKEN_STRING = 10;
 
+my @TOKEN_NAMES = ("ILLEGAL", "STARTOBJ", "ENDOBJ", "STARTLST", "ENDLST", 
+  "COLON", "COMMA", "NULL", "BOOLEAN", "NUMBER", "STRING");
+
 
 sub new {
   my $classname = shift;
@@ -140,6 +143,7 @@ sub _init {
   $self->{eof} = 0;
   $self->{name} = '';
   $self->{stack} = [];
+  $self->{state} = $STATE_FIND_LANDMARK;
   $self->set_handlers(%handlers);
 }
 
@@ -218,6 +222,21 @@ sub _find_start {
   }
 }
 
+sub _next_token2 {
+  my $self = shift;
+  my $token = $self->_next_token2(@_);
+  if ($token) {
+    if ($token->{type} == $TOKEN_ILLEGAL) {
+      print "Illegal data: " . $self->{buffer} . "\n";
+    } else {
+      print "Token " . $TOKEN_NAMES[$token->{type}] . "\n";
+    }
+  } else {
+    print "Need more: " . $self->{buffer} . "\n";
+  }
+  return $token;
+}
+
 sub _next_token {
   my $self = shift;
   # Tokens:
@@ -239,9 +258,7 @@ sub _next_token {
   #
 
   # skip whitespace
-  if ($self->{buffer} =~ m/^(\s+)\S/) {
-    $self->{buffer} = substr($self->{buffer}, $+[1]);
-  }
+  $self->{buffer} =~ s/^\s+//;
   return undef if (length($self->{buffer}) == 0);
   my $letter = substr($self->{buffer}, 0, 1);
   my $type;
@@ -427,6 +444,7 @@ sub _str_token {
     } else {
       if ($letter eq '"') {
         $text .= substr($b, $start, $i - $start) if ($i > $start);
+        $i++; # skip over the "
         last;
       } elsif ($letter eq "\\") {
         $text .= substr($b, $start, $i - $start) if ($i > $start);
@@ -457,7 +475,8 @@ sub _key_or_endobj {
     $self->{state} = pop(@{$self->{stack}});
     $self->_end_data() if ($self->{state} == $STATE_FIND_LANDMARK);
   } else {
-    $self->{state} == $STATE_ERROR;
+    $self->{state} = $STATE_ERROR;
+    die("Expected key or endobj\n");
   }
 }
 sub _colon {
@@ -467,7 +486,8 @@ sub _colon {
   if ($token->{type} == $TOKEN_COLON) {
     $self->{state} = $STATE_PROPERTY_VALUE;
   } else {
-    $self->{state} == $STATE_ERROR;
+    $self->{state} = $STATE_ERROR;
+    die("Expected colon\n");
   }
 }
 sub _key_value {
@@ -493,6 +513,7 @@ sub _key_value {
       $self->_string_atom($token->{value});
     } else {
       $self->{state} = $STATE_ERROR;
+      die("Expected value\n");
       return;
     }
     $self->{state} = $STATE_COMMA_OR_ENDOBJ;
@@ -509,7 +530,8 @@ sub _comma_or_endobj {
     $self->{state} = pop(@{$self->{stack}});
     $self->_end_data() if ($self->{state} == $STATE_FIND_LANDMARK);
   } else {
-    $self->{state} == $STATE_ERROR;
+    $self->{state} = $STATE_ERROR;
+    die("Expected comma or endobj\n");
   }
 }
 sub _key {
@@ -521,7 +543,8 @@ sub _key {
     $self->_property($token->{value});
     $self->{state} = $STATE_COLON;
   } else {
-    $self->{state} == $STATE_ERROR;
+    $self->{state} = $STATE_ERROR;
+    die("Expected Property\n");
   }
 }
 sub _value_or_endlst {
@@ -550,6 +573,7 @@ sub _value_or_endlst {
       $self->_string_atom($token->{value});
     } else {
       $self->{state} = $STATE_ERROR;
+      die("Expected value or Endlst\n");
       return;
     }
     $self->{state} = $STATE_COMMA_OR_ENDLST;
@@ -565,7 +589,8 @@ sub _comma_or_endlst {
     $self->_end_array();
     $self->{state} = pop(@{$self->{stack}});
   } else {
-    $self->{state} == $STATE_ERROR;
+    $self->{state} = $STATE_ERROR;
+    die("Expected comma or Endlst\n");
   }
 }
 sub _list_value {
@@ -591,6 +616,7 @@ sub _list_value {
       $self->_string_atom($token->{value});
     } else {
       $self->{state} = $STATE_ERROR;
+      die("Expected List value");
       return;
     }
     $self->{state} = $STATE_COMMA_OR_ENDLST;
@@ -600,7 +626,7 @@ sub _list_value {
 sub _start_data {
   my $self = shift;
   if (defined($self->{start_data})) {
-    $self->{start_data}($self->{userdata}, $self->{name});
+    $self->{start_data}($self->{userdata}, $self->{var_name});
   }
 }
 
