@@ -130,7 +130,6 @@ COMMON_DOC = \
   glam2scan_man.html \
   glam2_alphabet.html \
   glam2_dirichlet.html \
-  glam2_install.html \
   glam2_man.html \
   glam2-template-header.js \
   GLAM2_method.pdf \
@@ -139,7 +138,6 @@ COMMON_DOC = \
   godag-format.html \
   gomo-format.html \
   gomo_highlight.html \
-  install.html \
   iupac.html \
   iupac2meme.html \
   jaspar2meme.html \
