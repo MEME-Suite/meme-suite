@@ -50,7 +50,18 @@ SEDSPEC = \
 BUILT_PERL_MOD = MemeWebUtils.pm convert2html.pl
 
 perlmoddir=$(libdir)/perl
-perlmod_SCRIPTS = $(BUILT_PERL_MOD) ExecUtils.pm MotifUtils.pm CatList.pm
+perlmod_SCRIPTS = \
+  $(BUILT_PERL_MOD) \ 
+  CatList.pm \
+  DremeSAX.pm \
+  ExecUtils.pm \
+  HtmlJson.pm \
+  HtmlMonolithWr.pm \
+  JsonWriter.pm \
+  MemeSAX.pm \
+  MotifInDremeXML.pm \
+  MotifInMemeXML.pm \
+  MotifUtils.pm
 
 MEME_TESTS = runcheck metatest
 
@@ -244,9 +255,16 @@ EXTRA_DIST = \
   dependencies.pl \
   DiffXML.pm \
   download \
+  DremeSAX.pm \
   ExecUtils.pm \
+  HtmlJson.pm \
+  HtmlMonolithWr.pm \
   hypergeometric.py \
   hypergeometric-dynamicprog.pl \
+  JsonWriter.pm \
+  MemeSAX.pm \
+  MotifInDremeXML.pm \
+  MotifInMemeXML.pm \
   MotifUtils.pm \
   obo2dag.jar \
   plotgen \
