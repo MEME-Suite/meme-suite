@@ -13,14 +13,31 @@
       <p><b>Usage:</b> <code>createprior <i>&lt;wiggle file&gt;</i></code></p>
       <p><b>Description:</b></p>
       <p>
-      <code>createprior</code> generates position specfic priors from 
-      epigenetic data (tag counts) using the method described in
-      <a href="http://bioinformatics.oxfordjournals.org/content/28/1/56.abstract">
-      Epigenetic priors for identifying active transcription factor binding sites</a>. 
+      <code>createprior </code> takes as input a series of numeric values defined
+      with respect to one or more DNA sequences.
+      The program converts the data into a probabilistic prior using the method 
+      described in:
+      <blockquote>
+        Gabriel Cuellar-Partida, Fabian A. Buske, Robert C. McLeay, Tom Whitington,
+        William Stafford Noble, and Timothy L. Bailey,
+        <br/>
+        &quot;Epigenetic priors for identifying active transcription 
+        factor binding sites&quot;,
+        <br/>
+        <em>Bioinformatics</em> 28(1): 56-62, 2012
+        <a href="http://bioinformatics.oxfordjournals.org/content/28/1/56.full.pdf">
+        [pdf]
+        </a>
+      </blockquote>
+      </p>
+      <p>
       A binned distribution for the priors is also generated.
+      Examples of input data types include sequence tags counts from a
+      DNaseI hypersensitivity or histone modification ChIP-seq assay,
+      or sequence conservation scores.
       </p>
       <p><b>Input:</b></p> 
-      A file containing tag counts in 
+      A file in 
       <a href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle</a> or 
       <a href="http://genome.ucsc.edu/goldenPath/help/bigWig.html">bigWig format</a>.
       <p/>
@@ -57,21 +74,6 @@
       The default output directory can be overridden using the 
       <code>--o</code> or <code>--oc</code>
       options which are described below.
-      </p>
-      <p>
-      The <code>--psp</code> option directs
-      <code>createprior</code> to generate a 
-      <a href="http://meme.nbcr.net/meme/doc/meme.html#MEME-PSP">MEME PSP format</a>
-      file named <code>createprior.psp</code> in addition to the wiggle file.
-      This format is only suitable when the number of priors is relatively small.
-      </p>
-      <p>
-      The <code>--bigwig</code> option directs 
-      <code>createprior</code> to generate a 
-      <a href="http://genome.ucsc.edu/goldenPath/help/bigWig.html">bigWig format</a>
-      file named <code>createprior.bwg</code> instead of the wiggle file..
-      This format is more efficient when there are a large number of priors,
-      an entire chromosome for example.
       </p>
       <p><b>Options:</b></p>
       <ul>

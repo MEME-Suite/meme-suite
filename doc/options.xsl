@@ -39,12 +39,17 @@
   <xsl:template match="command-option[@name='alpha']"> 
     <code>--alpha <i>&lt;float&gt;</i></code>
     - The alpha parameter for calculating position specific priors.
+    Alpha represents the fraction of all transcription factor binding 
+    sites that are binding sites for the TF of interest.
     The default value is 1.0.
   </xsl:template>
 
   <xsl:template match="command-option[@name='beta']"> 
     <code>--beta <i>&lt;float&gt;</i></code>
     - The beta parameter for calculating position specific priors.
+    Beta represents an estimate of the total number of binding sites
+    for <em>all</em> transcription factors in the input data.
+    Beta must be greater than 0.
     The default value is 1.0.
   </xsl:template>
 
@@ -78,8 +83,8 @@
     <code>--bigwig</code>
     - Directs <code>createprior</code> to output the priors in
       <a href="http://genome.ucsc.edu/goldenPath/help/bigWig.html">bigWig format</a>.
-      This format is more efficent when there are a large number of priors,
-      an entire chromosome for example.
+      The name of the output file will be <code>createpriors.bwg</code>.
+      This format is more efficent when the size of the input file is large.
   </xsl:template>
 
   <xsl:template match="command-option[@name='blocksize']"> 
@@ -618,6 +623,7 @@
     <code>--psp</code>
     - Directs <code>createprior</code> to also output the priors in
       <a href="http://meme.nbcr.net/meme/doc/meme.html#MEME-PSP">MEME PSP format</a>.
+      The name of the output file will be <code>createpriors.psp</code>.
       This format is only suitable when the number of postions is relatively small.
   </xsl:template>
 
