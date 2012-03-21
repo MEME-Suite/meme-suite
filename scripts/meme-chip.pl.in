@@ -61,10 +61,12 @@ use MotifUtils qw(motif_corr);
 use MotifInMemeXML;
 use MotifInDremeXML;
 use HtmlJson;
+use HtmlMonolithWr;
 
 # Globals
 my $logger = undef;
 my $bin_dir = undef;
+my $etc_dir = undef;
 my $temp_dir = undef;
 my $site_url = undef;
 
@@ -88,7 +90,10 @@ sub initialise {
 
   # setup binary directory
   $bin_dir = '@BINDIR@';
-  
+
+  # setup etc directory
+  $etc_dir = '@MEME_ETC_DIR@';
+
   # setup temporary directory
   $temp_dir = '@TMP_DIR@';
   # use the perl default if none is supplied or the replace fails
@@ -535,10 +540,15 @@ sub main {
   my $registry = {};
   my $seqs = &sequences($opts, $registry);
   my @motifs = ();
-  push(@motifs, &meme($opts, $registry, $seqs));
+  #push(@motifs, &meme($opts, $registry, $seqs));
   push(@motifs, &dreme($opts, $registry, $seqs));
   push(@motifs, &ame($opts, $registry, $seqs));
   my @corr = &MotifUtils::motif_corr(@motifs);
+  
+  my $htmlwr = new HtmlMonolithWr($etc_dir, 'meme-chip_template.html', 
+      catfile($opts->{OUT_DIR}, 'index.html'), 'meme-chip_data.js' => 'data');
+  my $jsonwr = $htmlwr->output();
 
+  $htmlwr->output();
 }
 
