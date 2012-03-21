@@ -119,7 +119,7 @@ static void convert_string(STR_T* storage, const char* string) {
     // check if the high bit is set
     if (byte & 0x80) {// UTF-8 multibyte
       int i;
-      // determine the byteber of bytes in the multibyte
+      // determine the number of bytes in the multibyte
       if ((byte & 0xE0) == 0xC0) {
         bytes = 2;
         codepoint = ((uint32_t)(byte & 31)) << 6;
