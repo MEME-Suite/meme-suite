@@ -9,6 +9,7 @@
  */
 #include <assert.h>
 #include <stdarg.h>
+#include <stdint.h>
 
 #include "json-writer.h"
 #include "linked-list.h"
@@ -103,38 +104,96 @@ static void unwind_stack(JSONWR_T *jsonwr) {
 
 /*
  * converts a string into a JSON allowed string and stores it
- * in the storage string builder.
+ * in the storage string builder. The string may be UTF-8 or ASCII.
  */
 static void convert_string(STR_T* storage, const char* string) {
   const char *c;
+  unsigned char byte;
+  uint32_t codepoint;
+  int bytes;
   assert(storage != NULL);
   str_clear(storage);
   str_append(storage, "\"", 1);
-  for (c = string; *c != '\0'; c++) {
-    switch(*c) {
-    case '"':
-      str_append(storage, "\\\"", 2);
-      break;
-    case '\\':
-      str_append(storage, "\\\\", 2);
-      break;
-    case '/':
-      str_append(storage, "\\/", 2);
-      break;
-    case '\b':
+  for (c = string; *c != '\0'; c += bytes) {
+    byte = *c;
+    // check if the high bit is set
+    if (byte & 0x80) {// UTF-8 multibyte
+      int i;
+      // determine the byteber of bytes in the multibyte
+      if ((byte & 0xE0) == 0xC0) {
+        bytes = 2;
+        codepoint = ((uint32_t)(byte & 31)) << 6;
+      } else if ((byte & 0xF0) == 0xE0) {
+        bytes = 3;
+        codepoint = ((uint32_t)(byte & 15)) << 12;
+      } else if ((byte & 0xF8) == 0xF0) {
+        bytes = 4;
+        codepoint = ((uint32_t)(byte & 7)) << 18;
+      } else if ((byte & 0xFC) == 0xF8) {
+        bytes = 5;
+        codepoint = ((uint32_t)(byte & 3)) << 24;
+      } else if ((byte & 0xFE) == 0xFC) {
+        bytes = 6;
+        codepoint = ((uint32_t)(byte & 1)) << 30;
+      } else { // bad byte!
+        if ((byte & 0xC0) == 0x80) {
+          die("The bit pattern 10xxxxxx is illegal for the first byte of a UTF-8 multibyte.");
+        } else if (byte == 0xFE) {
+          die("The byte 0xFE is illegal for UTF-8.");
+        } else {
+          die("The byte 0xFF is illegal for UTF-8.");
+        } 
+        // stop compiler complaints
+        bytes = 1;
+        codepoint = 0;
+      }
+      // read the rest of the bytes
+      for (i = 1; i < bytes; i++) {
+        byte = c[i];
+        if ((byte & 0xC0) != 0x80) die("Expected the bit pattern 10xxxxxx for "
+            "a following byte of a UTF-8 multibyte.");
+        codepoint = codepoint | (((uint32_t)(byte & 0x3F)) << (6 * (bytes - i - 1)));
+      }
+      // check for overlong representations
+      if (codepoint < (1 << (6 * (bytes - 1) + (7 - bytes)))) {
+        die("The UTF-8 multibyte uses too many bytes for the codepoint it represents.");
+      }
+    } else { // ASCII byte
+      bytes = 1;
+      codepoint = byte;
+    }
+    switch(codepoint) {
+    case 8: // backspace
       str_append(storage, "\\b", 2);
       break;
-    case '\f':
-      str_append(storage, "\\f", 2);
+    case 9: // tab
+      str_append(storage, "\\t", 2);
       break;
-    case '\n':
+    case 10: // line-feed (newline)
       str_append(storage, "\\n", 2);
       break;
-    case '\r':
+    case 12: // form-feed
+      str_append(storage, "\\f", 2);
+      break;
+    case 13: // carriage return
       str_append(storage, "\\r", 2);
       break;
+    case 34: // double quote
+      str_append(storage, "\\\"", 2);
+      break;
+    case 47: // slash
+      str_append(storage, "\\/", 2);
+      break;
+    case 92: // backslash
+      str_append(storage, "\\\\", 2);
+      break;
     default:
-      str_append(storage, c, 1);
+      // check if a control character
+      if ((codepoint >= 0 && codepoint <= 0x1F) || (codepoint >= 0x7F && codepoint <= 0x9F)) {
+        str_appendf(storage, "\\u%.04x", codepoint);
+      } else {
+        str_append(storage, c, bytes);
+      }
     }
   }
   str_append(storage, "\"", 1);

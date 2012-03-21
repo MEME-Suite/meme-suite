@@ -44,6 +44,7 @@ use strict;
 use warnings;
 
 use Cwd qw(abs_path);
+use Data::Dumper;
 use Fcntl qw(O_CREAT O_RDONLY O_WRONLY O_TRUNC SEEK_SET);
 use File::Basename qw(fileparse);
 use File::Path qw(mkpath);
@@ -56,8 +57,10 @@ use Pod::Usage;
 use lib qw(@PERLLIBDIR@);
 use Globals;
 use ExecUtils qw(invoke stringify_args2);
+use MotifUtils qw(motif_corr);
 use MotifInMemeXML;
 use MotifInDremeXML;
+use HtmlJson;
 
 # Globals
 my $logger = undef;
@@ -460,6 +463,47 @@ sub dreme {
   return ();
 }
 
+sub load_ame_motifs {
+  my ($html_file) = @_;
+
+  my %bg = ();
+  my @motifs = ();
+  my @alph = qw(A C G T);
+
+  my $parser = new HtmlJson();
+  my $info = $parser->load_file($html_file);
+  my $info_bg = $info->{data}->{background};
+  die("AME output not DNA!") unless $info_bg->{alphabet} eq 'DNA';
+  $bg{source} = $info_bg->{source};
+  $bg{dna} = 1;
+  for (my $i = 0; $i < scalar(@alph); $i++) {
+    $bg{$alph[$i]} = @{$info_bg->{frequencies}}[$i];
+  }
+
+  my $info_motifs = $info->{data}->{motifs};
+  for (my $i = 0; $i < @{$info_motifs}; $i++) {
+    my $info_motif = @{$info_motifs}[$i];
+    my $db_src = $info->{data}->{motif_dbs}->[$info_motif->{db}]->{source};
+    my $motif = {
+      db => $db_src,
+      bg => \%bg, strands => 2, id => $info_motif->{id}, 
+      alt => $info_motif->{alt}, url => $info_motif->{url},
+      width => $info_motif->{len}, sites => $info_motif->{motif_nsites},
+      pseudo => $info->{data}->{options}->{pseudocount},
+      evalue => $info_motif->{motif_evalue}, pspm => {}, PROG => 'ame'
+    };
+    for (my $j = 0; $j < scalar(@alph); $j++) {
+      my $letter = $alph[$j];
+      $motif->{pspm}->{$letter} = [];
+      for (my $k = 0; $k < $motif->{width}; $k++) {
+        $motif->{pspm}->{$letter}->[$k] = $info_motif->{pwm}->[$k]->[$j];
+      }
+    }
+    push(@motifs, $motif);
+  }
+  return @motifs;
+}
+
 #
 # run AME and load the motifs if finds into memory
 #
@@ -478,6 +522,9 @@ sub ame {
   &run_job($opts, $registry, 'ame', ['join_seqs'], {
       PROG => 'ame', BIN => $bin_dir, ARGS => \@args});
   
+  if (defined($registry->{ame}) && $registry->{ame}->{STATUS} == 0) {
+    return &load_ame_motifs(catfile($ame_dir, "ame.html"));
+  }
   return ();
 }
 
@@ -491,11 +538,7 @@ sub main {
   push(@motifs, &meme($opts, $registry, $seqs));
   push(@motifs, &dreme($opts, $registry, $seqs));
   push(@motifs, &ame($opts, $registry, $seqs));
+  my @corr = &MotifUtils::motif_corr(@motifs);
 
-  # What should meme-chip do to make an awesome combined output?
-  # 1) Run MEME, DREME and AME and read in their motifs.
-  # 2) Run an all vs all comparison with Tomtom to cluster the motifs
-  # 3) Use Tomtom to find database motifs which are like MEME and DREME motifs
-  # 4) Display sorted by cluster, then program, then E-value
 }
 
