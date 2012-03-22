@@ -46,6 +46,7 @@ PROGS = \
   clustalw2phylip \
   compute-prior-dist \
   compute-uniform-priors \
+  createpriors \
   draw-mhmm \
   fasta-io \
   fimo \
@@ -240,6 +241,10 @@ compute_prior_dist_SOURCES = compute-prior-dist.c
 compute_uniform_priors_CFLAGS = $(AM_CFLAGS)
 compute_uniform_priors_LDADD = libcommon.la
 compute_uniform_priors_SOURCES = compute-uniform-priors.c
+
+createpriors_CFLAGS = $(AM_CFLAGS)
+createpriors_LDADD = libcommon.la
+ccreateriors_SOURCES = createpriors.c
 
 draw_mhmm_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 draw_mhmm_LDADD = libcommon.la
