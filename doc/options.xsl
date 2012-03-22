@@ -41,6 +41,7 @@
     - The alpha parameter for calculating position specific priors.
     Alpha represents the fraction of all transcription factor binding 
     sites that are binding sites for the TF of interest.
+    Alpha must be between 0 and 1.
     The default value is 1.0.
   </xsl:template>
 
