@@ -133,7 +133,7 @@ function make_results_table() {
   // clear the table and add the items
   var tbl = $("results");
   if (data['options']['fix_partition']) {
-    tbl.className += " fixed"
+    tbl.className += " fixed";
   }
   if (data['options']['pvalue_method'] == "spearman") { 
     tbl.className += " spearman";

@@ -53,11 +53,12 @@ use File::Spec::Functions qw(abs2rel catfile catdir splitdir tmpdir);
 use Getopt::Long;
 use List::Util qw(min max);
 use Pod::Usage;
+use XML::Simple;
 
 use lib qw(@PERLLIBDIR@);
 use Globals;
 use ExecUtils qw(invoke stringify_args2);
-use MotifUtils qw(motif_corr);
+use MotifUtils qw(intern_to_meme motif_corr);
 use MotifInMemeXML;
 use MotifInDremeXML;
 use HtmlJson;
@@ -69,6 +70,11 @@ my $bin_dir = undef;
 my $etc_dir = undef;
 my $temp_dir = undef;
 my $site_url = undef;
+my $version = undef;
+my $revision = undef;
+my $release = undef;
+my @cmd = ($0, @ARGV);
+
 
 my @commands = ();
 
@@ -102,6 +108,10 @@ sub initialise {
   # setup site URL
   $site_url = '@SITE_URL@';
 
+  # store program info
+  $version = '@ARCHIVE_VERSION@';
+  $revision = '@ARCHIVE_REVISION@';
+  $release = '@ARCHIVE_DATE@';
 }
 
 #
@@ -271,7 +281,7 @@ sub arguments {
 # Run a job and do something with the command line and stuff...
 #
 sub run_job {
-  my ($opts, $registry, $name, $required, $job) = @_;
+  my ($opts, $registry, $name, $required, $job, $suppress_messages) = @_;
   # check that all requirements are avaliable
   foreach my $require (@{$required}) {
     my $reg = $registry->{$require};
@@ -302,7 +312,7 @@ sub run_job {
   my $time;
   my $status = &ExecUtils::invoke(%{$job}, %msg, TMPDIR => $temp_dir, TIME => \$time); 
   # echo messages
-  if (-s $msg_file && $opts->{ECHO}) {
+  if (-s $msg_file && $opts->{ECHO} && !$suppress_messages) {
     my $fh;
     sysopen($fh, $msg_file, O_RDONLY);
     while (<$fh>) { print $_ };
@@ -405,10 +415,10 @@ sub sequences {
 # Load motifs using the passed parser
 #
 sub parse_motifs {
-  my ($prog, $parser, $file) = @_;
+  my ($prog, $db, $parser, $file) = @_;
   my $fh;
   sysopen($fh, $file, O_RDONLY);
-  $/ = \100;
+  local $/ = \100;
   while (<$fh>) {
     $parser->parse_more($_);
   }
@@ -416,7 +426,8 @@ sub parse_motifs {
   $parser->parse_done();
   my @motifs = $parser->get_motifs();
   foreach my $motif (@motifs) {
-    $motif->{PROG} = $prog;
+    $motif->{db} = $db;
+    $motif->{prog} = $prog;
   }
   return @motifs;
 }
@@ -443,7 +454,7 @@ sub meme {
   &run_job($opts, $registry, 'meme', ['sample_seqs'], {PROG => 'meme', BIN => $bin_dir, ARGS => \@args});
 
   if (defined($registry->{meme}) && $registry->{meme}->{STATUS} == 0) {
-    return &parse_motifs('meme', new MotifInMemeXML(), catfile($meme_dir, 'meme.xml'));
+    return &parse_motifs('meme', scalar(@{$opts->{DBS}}), new MotifInMemeXML(), catfile($meme_dir, 'meme.xml'));
   }
   return ();
 }
@@ -463,7 +474,7 @@ sub dreme {
       PROG => 'dreme', BIN => $bin_dir, ARGS => \@args});
 
   if (defined($registry->{dreme}) &&  $registry->{dreme}->{STATUS} == 0) {
-    return &parse_motifs('dreme', new MotifInDremeXML(), catfile($dreme_dir, "dreme.xml"));
+    return &parse_motifs('dreme', scalar(@{$opts->{DBS}}) + 1, new MotifInDremeXML(), catfile($dreme_dir, "dreme.xml"));
   }
   return ();
 }
@@ -488,14 +499,13 @@ sub load_ame_motifs {
   my $info_motifs = $info->{data}->{motifs};
   for (my $i = 0; $i < @{$info_motifs}; $i++) {
     my $info_motif = @{$info_motifs}[$i];
-    my $db_src = $info->{data}->{motif_dbs}->[$info_motif->{db}]->{source};
     my $motif = {
-      db => $db_src,
+      db => $info_motif->{db},
       bg => \%bg, strands => 2, id => $info_motif->{id}, 
       alt => $info_motif->{alt}, url => $info_motif->{url},
       width => $info_motif->{len}, sites => $info_motif->{motif_nsites},
       pseudo => $info->{data}->{options}->{pseudocount},
-      evalue => $info_motif->{motif_evalue}, pspm => {}, PROG => 'ame'
+      evalue => $info_motif->{motif_evalue}, pspm => {}, prog => 'ame'
     };
     for (my $j = 0; $j < scalar(@alph); $j++) {
       my $letter = $alph[$j];
@@ -533,6 +543,305 @@ sub ame {
   return ();
 }
 
+#
+# run Tomtom to align all the motifs that we've found
+#
+sub align_motifs {
+  my ($opts, $registry, $motifs) = @_;
+
+  return unless (@{$motifs});
+
+  # write out the motifs to a combined file, use numbers
+  # to identify them
+  my $combined_motifs_file = catfile($opts->{OUT_DIR}, 'combined.meme');
+  my $fh;
+  sysopen($fh, $combined_motifs_file, O_WRONLY | O_CREAT | O_TRUNC);
+  for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
+    my %motif = %{$motifs->[$i]};
+    $motif{id} = $i;
+    $motif{alt} = '';
+    $motif{url} = '';
+    print $fh intern_to_meme(\%motif, 0, 1, $i == 0);
+  }
+  close($fh);
+
+  my $align_dir = catdir($opts->{OUT_DIR}, 'motif_alignment');
+  my @args = ('-verbosity', $opts->{APP_VERBOSITY}, '-oc', $align_dir, 
+    '-thresh', 0.05, $combined_motifs_file, $combined_motifs_file);
+  &run_job($opts, $registry, 'align', [], {
+      PROG => 'tomtom', BIN => $bin_dir, ARGS => \@args}, 1);
+ 
+  return unless ($registry->{align} && $registry->{align}->{STATUS} == 0);
+
+  my $data = XMLin(
+    catfile($align_dir, 'tomtom.xml'), 
+    ForceArray => ['motif', 'pos', 'query'],
+    KeyAttr => {'motif' => ''}
+  );
+
+  my $targets = $data->{targets}->{target_file}->{motif};
+  # map target id to index
+  my %tid = ();
+  for (my $i = 0; $i < scalar(@{$targets}); $i++) {
+    my $target = $targets->[$i];
+    $tid{$target->{id}} = int($target->{name});
+  }
+
+  my $queries = $data->{queries}->{query_file}->{query};
+  my @aligns = ();
+  for (my $i = 0; $i < scalar(@{$queries}); $i++) {
+    my $query = $queries->[$i];
+    my $query_i = int($query->{motif}->[0]->{name});
+    my $matches = $query->{match};
+    my %alignment = ();
+    for (my $j = 0; $j < scalar(@{$matches}); $j++) {
+      my $match = $matches->[$j];
+      my $target_i = $tid{$match->{target}};
+      # skip matches to itself
+      next if ($query_i == $target_i);
+      # store the alignment
+      my $rc = ($match->{orientation} eq 'reverse' ? 1 : 0);
+      $alignment{$target_i} = {
+        rc => $rc,
+        offset => -int($match->{offset}),
+        pv => $match->{pvalue}
+      };
+    }
+    $aligns[$query_i] = \%alignment;
+  }
+
+  # To group motifs
+  # find all groups which are completely connected and are not subsets of another
+  my @groups = ();
+  for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
+    # take a motif
+    # if not connected then add it as a group
+    # otherwise for each connected motif
+    #   if that motif is only connected with the first then 
+    #     add the pair as a group
+    #   otherwise for each of it's connected motifs
+    #     determine if the connected motif is aligned perfectly with the
+    #     first and second and include it in a new group being built
+    #   check that the discovered group doesn't already exist and if not then add it
+    my @connect_ij = sort {$a <=> $b} keys(%{$aligns[$i]});
+    if (scalar(@connect_ij) == 0) {
+      push(@groups, [$i]); # motif does not connect to anything
+      next;
+    }
+    POSSIBLE_GROUP: foreach my $j (@connect_ij) {
+      my @possible_group = ($i, $j);
+      my $align_ij = $aligns[$i]->{$j};
+      my @connect_jk = sort {$a <=> $b} keys(%{$aligns[$j]});
+      # now test all other motifs aligned to i for identical alignment to j
+      foreach my $k (@connect_ij) {
+        next if ($k == $j);
+        my $align_jk = $aligns[$j]->{$k};
+        next unless $align_jk;
+        my $align_ik = $aligns[$i]->{$k};
+        # determine if the 3 motifs can be aligned
+        my $ok;
+        if ($align_ij->{rc}) {
+          $ok = ($align_ij->{offset} + (
+              $motifs->[$j]->{width} - 
+              $motifs->[$k]->{width} - 
+              $align_jk->{offset}) == 
+            $align_ik->{offset});
+        } else {
+          $ok = ($align_ij->{offset} + $align_jk->{offset} == $align_ik->{offset});
+        }
+        if ($ok) {
+          push(@possible_group, $k);
+        }
+      }
+      @possible_group = sort {$a <=> $b} @possible_group;
+      my $len = scalar(@possible_group);
+      # now check that this group hasn't already been found
+      for (my $g = 0; $g < scalar(@groups); $g++) {
+        my $group = $groups[$g];
+        if ($len != scalar(@{$group})) {
+          next;
+        }
+        for (my $x = 0; $x < $len; $x++) {
+          next if ($possible_group[$x] != $group->[$x]);
+        }
+        # group is identical to existing
+        next POSSIBLE_GROUP;
+      }
+      push(@groups, \@possible_group);
+    }
+  }
+  # now check for motifs that appear in multiple groups
+  # multiply the p-values of their alignments in each of the groups
+  # and keep it in the grouping which gives the smallest product.
+  my %mgroups = ();
+  for (my $g = 0; $g < scalar(@groups); $g++) {
+    my $group = $groups[$g];
+    for (my $x = 0; $x < scalar(@{$group}); $x++) {
+      my $i = $group->[$x];
+      if ($mgroups{$i}) {
+        push(@{$mgroups{$i}}, $g);
+      } else {
+        $mgroups{$i} = [$g];
+      }
+    }
+  }
+  for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
+    if (scalar($mgroups{$i}) > 1) {
+      # find the best group
+      my $best_pv = 1;
+      my $best_group = $mgroups{$i}->[0];
+      foreach my $g (@{$mgroups{$i}}) {
+        my $group = $groups[$g];
+        my $pv = 1;
+        for (my $x = 0; $x < scalar(@{$group}); $x++) {
+          my $j = $group->[$x];
+          next if ($i == $j);
+          $pv *= $aligns[$i]->{$j}->{pv};
+        }
+        $best_group = $g if ($pv < $best_pv);
+      }
+      # remove it from all other groups
+      foreach my $g (@{$mgroups{$i}}) {
+        next if ($g == $best_group);
+        my $group = $groups[$g];
+        for (my $x = 0; $x < scalar(@{$group}); $x++) {
+          if ($i == $group->[$x]) {
+            splice(@{$group}, $x, 1);
+            last;
+          }
+        }
+      }
+    }
+  }
+  # create an multiple motif alignment
+  my @group_align = ();
+  for (my $g = 0; $g < scalar(@groups); $g++) {
+    my $group = $groups[$g];
+    next unless (@{$group}); # skip empty groups
+    # determine the best orientation for the motifs by counting
+    # the number of AME motifs that are reverse complemented relative 
+    # to the first motif vs the total number of AME motifs. 
+    # If no AME motifs are present then use the orientation of the first motif.
+    my $num_ame_mot = 0;
+    my $num_ame_rc = 0;
+    my $last_rc;
+    my $alignto = $group->[0];
+    if ($motifs->[$alignto]->{prog} eq 'ame') {
+      $num_ame_mot = 1;
+    }
+    for (my $x = 1; $x < scalar@{$group}; $x++) {
+      my $i = $group->[$x];
+      next if $motifs->[$i]->{prog} ne 'ame';
+      $num_ame_mot++;
+      if ($aligns[$alignto]->{$i}->{rc}) {
+        $num_ame_rc++;
+        $last_rc = $i;
+      }
+    }
+    if ($num_ame_rc > ($num_ame_mot / 2)) {
+      $alignto = $last_rc;
+    }
+    # find the most negative offset
+    my $min_offset = 0;
+    for (my $x = 0; $x < scalar@{$group}; $x++) {
+      my $i = $group->[$x];
+      next if ($i == $alignto);
+      my $offset = $aligns[$alignto]->{$i}->{offset};
+      if ($min_offset > $offset) {
+        $min_offset = $offset;
+      }
+    }
+    $min_offset = -$min_offset;
+    # take the motif we've choosen to align to and calculate offsets
+    my @align = ();
+    for (my $x = 0; $x < scalar@{$group}; $x++) {
+      my $i = $group->[$x];
+      if ($i == $alignto) {
+        push(@align, {motif => $i, offset => $min_offset, rc => 0});
+      } else {
+        push(@align, {
+            motif => $i, 
+            offset => ($aligns[$alignto]->{$i}->{offset} + $min_offset),
+            rc => $aligns[$alignto]->{$i}->{rc}
+          }
+        );
+      }
+    }
+    push(@group_align, \@align);
+  }
+  return \@group_align;
+}
+
+sub output_memechip_data {
+  my ($opts, $motifs, $align) = @_;
+  my @alph = qw(A C G T);
+  my $htmlwr = new HtmlMonolithWr($etc_dir, 'meme-chip_template.html', 
+      catfile($opts->{OUT_DIR}, 'index.html'), 'meme-chip_data.js' => 'data');
+  my $jsonwr = $htmlwr->output();
+  $jsonwr->str_prop('version', $version);
+  $jsonwr->str_prop('revision', $revision);
+  $jsonwr->str_prop('release', $release);
+  $jsonwr->str_array_prop('cmd', @cmd);
+  $jsonwr->property('sequence_db');
+  $jsonwr->start_object_value();
+  $jsonwr->str_prop('source', $opts->{SEQUENCES});
+  $jsonwr->num_prop('count', 0); #TODO
+  $jsonwr->end_object_value();
+  $jsonwr->property("motif_dbs");
+  $jsonwr->start_array_value();
+  for (my $i = 0; $i < scalar(@{$opts->{DBS}}); $i++) {
+    $jsonwr->start_object_value();
+    $jsonwr->str_prop('source', $opts->{DBS}->[$i]);
+    $jsonwr->num_prop('count', 0); #TODO
+    $jsonwr->end_object_value();
+  }
+  $jsonwr->end_array_value();
+  $jsonwr->property("motifs");
+  $jsonwr->start_array_value();
+  for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
+    my $motif = $motifs->[$i];
+    $jsonwr->start_object_value();
+    $jsonwr->str_prop('prog', $motif->{prog});
+    $jsonwr->num_prop('db', $motif->{db});
+    $jsonwr->str_prop('id', $motif->{id});
+    $jsonwr->str_prop('alt', $motif->{alt}) if ($motif->{alt});
+    $jsonwr->num_prop('len', $motif->{width});
+    $jsonwr->num_prop('motif_evalue', $motif->{evalue});
+    $jsonwr->num_prop('motif_nsites', $motif->{sites});
+    $jsonwr->str_prop('url', $motif->{url}) if ($motif->{url});
+    $jsonwr->property('pwm');
+    $jsonwr->start_array_value();
+    for (my $j = 0; $j < $motif->{width}; $j++) {
+      $jsonwr->start_array_value();
+      for (my $k = 0; $k < scalar(@alph); $k++) {
+        $jsonwr->num_value($motif->{pspm}->{$alph[$k]}->[$j]);
+      }
+      $jsonwr->end_array_value();
+    }
+    $jsonwr->end_array_value();
+    $jsonwr->end_object_value();
+  }
+  $jsonwr->end_array_value();
+  $jsonwr->property("groups");
+  $jsonwr->start_array_value();
+  for (my $i = 0; $i < scalar(@{$align}); $i++) {
+    my $group = $align->[$i];
+    $jsonwr->start_array_value();
+    for (my $j = 0; $j < scalar(@{$group}); $j++) {
+      my $motif_align = $group->[$j];
+      $jsonwr->start_object_value();
+      $jsonwr->num_prop('motif', $motif_align->{motif});
+      $jsonwr->bool_prop('rc', $motif_align->{rc});
+      $jsonwr->num_prop('offset', $motif_align->{offset});
+      $jsonwr->end_object_value();
+    }
+    $jsonwr->end_array_value();
+  }
+  $jsonwr->end_array_value();
+
+  $htmlwr->output();
+}
+
 sub main {
   &initialise();
   my $opts = &arguments();
@@ -543,12 +852,8 @@ sub main {
   #push(@motifs, &meme($opts, $registry, $seqs));
   push(@motifs, &dreme($opts, $registry, $seqs));
   push(@motifs, &ame($opts, $registry, $seqs));
-  my @corr = &MotifUtils::motif_corr(@motifs);
-  
-  my $htmlwr = new HtmlMonolithWr($etc_dir, 'meme-chip_template.html', 
-      catfile($opts->{OUT_DIR}, 'index.html'), 'meme-chip_data.js' => 'data');
-  my $jsonwr = $htmlwr->output();
+  my $align = &align_motifs($opts, $registry, \@motifs);
 
-  $htmlwr->output();
+  &output_memechip_data($opts, \@motifs, $align);
 }
 

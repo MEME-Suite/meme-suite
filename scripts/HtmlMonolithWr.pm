@@ -46,7 +46,7 @@ sub output {
     if ($replace) {
       print $dest $preceeding;
       print $dest "<script>\n";
-      print $dest '      @JSON_VAR '. $replace . "\n";
+      print $dest '      // @JSON_VAR '. $replace . "\n";
       print $dest '      var ' . $replace . ' = ';
       $self->{json_writer} = new JsonWriter($dest, 6, 2, 80);
       $self->{following} = $following;

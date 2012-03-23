@@ -1,0 +1,18 @@
+table.inputs {
+  margin-top: 20px;
+  border-collapse:collapse;
+}
+table.inputs * td, table.inputs * th {
+  padding-left: 15px;
+  padding-right: 15px;
+  padding-top: 1px;
+  padding-bottom: 1px;
+}
+
+div.motifbox {
+  border-radius: 10px; 
+  background-color: #F0FFF0;
+  border: 2px solid #004a4d;
+  margin: 5px;
+  padding: 5px;
+}
