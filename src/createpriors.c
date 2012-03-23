@@ -5,22 +5,26 @@
  * COPYRIGHT: 2011 UW
  ********************************************************************/
 
+#include "../config.h"
 #include "simple-getopt.h"
 #include "utils.h"
 
 char* program_name = "createpriors";
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
-// Structure for tracking createprior command line parameters.
+// createprior command line parameters.
 typedef struct options {
+
+  BOOLEAN_T allow_clobber;
   double alpha;
   double beta;
   char *command_line;
   char *output_dirname;
+  BOOLEAN_T output_bigwig;
+  BOOLEAN_T output_psp;
+  BOOLEAN_T output_version;
   char *usage;
   char *wiggle_filename;
-  BOOLEAN_T allow_clobber;
-
 
 } CREATEPRIORS_OPTIONS_T;
 
@@ -37,31 +41,40 @@ static void process_command_line(
   cmdoption const createpriors_options[] = {
     {"alpha", REQUIRED_VALUE},
     {"beta", REQUIRED_VALUE},
-    {"verbosity", REQUIRED_VALUE}
+    {"bigiwg", NO_VALUE},
+    {"o", REQUIRED_VALUE},
+    {"oc", REQUIRED_VALUE},
+    {"psp", NO_VALUE},
+    {"verbosity", REQUIRED_VALUE},
+    {"version", NO_VALUE}
   };
 
   const int num_options = sizeof(createpriors_options) / sizeof(cmdoption);
   int option_index = 0;
 
-  printf("Number of options: %d.\n", num_options);
   // Define the usage message.
   options->usage =
     "USAGE: createpriors [options] <wiggle file>\n"
     "\n"
     "   Options:\n"
-    "     --alpha <double> (default 1.0)\n"
+    "     --alpha <double> (default 10000)\n"
     "     --beta <double> (default 1.0)\n"
     "     --bigwig\n"
+    "     --o <output dir> (default=createpriors_out)\n"
+    "     --oc <output dir> (default=createpriors_out)\n"
     "     --psp\n"
     "     --verbosity [1|2|3|4] (default 2)\n"
+    "     --version\n"
     "\n";
 
   /* Make sure various options are set to NULL or defaults. */
   options->allow_clobber = TRUE;
-
-  options->alpha = 1.0;
+  options->alpha = 10000.0;
   options->beta = 1.0;
-  verbosity = 2;
+  options->output_bigwig = FALSE;
+  options->output_psp = FALSE;
+  options->output_version = FALSE;
+  verbosity = NORMAL_VERBOSE;
 
   simple_setopt(argc, argv, num_options, createpriors_options);
 
@@ -81,13 +94,14 @@ static void process_command_line(
       (void) simple_getopterror(&message);
       die("Error processing command line options (%s)\n", message);
     }
-    if (strcmp(option_name, "psp") == 0){
-    }
-    else if (strcmp(option_name, "alpha") == 0) {
+    if (strcmp(option_name, "alpha") == 0) {
       options->alpha = atof(option_value);
     }
     else if (strcmp(option_name, "beta") == 0) {
       options->beta = atof(option_value);
+    }
+    else if (strcmp(option_name, "bigwig") == 0){
+      options->output_bigwig = TRUE;
     }
     else if (strcmp(option_name, "o") == 0){
       // Set output directory with no clobber
@@ -99,8 +113,14 @@ static void process_command_line(
       options->output_dirname = option_value;
       options->allow_clobber = TRUE;
     }
+    else if (strcmp(option_name, "psp") == 0){
+      options->output_psp = TRUE;
+    }
     else if (strcmp(option_name, "verbosity") == 0){
       verbosity = atoi(option_value);
+    }
+    else if (strcmp(option_name, "version") == 0){
+      options->output_version = TRUE;
     }
   }
 
@@ -110,6 +130,7 @@ static void process_command_line(
   // Record the input file names
   options->wiggle_filename = argv[option_index];
   option_index++;
+
 }
 
 
@@ -124,6 +145,19 @@ int main(int argc, char *argv[]) {
    * COMMAND LINE PROCESSING
    **********************************************/
   process_command_line(argc, argv, &options);
+
+  if (options.output_version) {
+    fprintf(stderr, "createpriors %s\n", PACKAGE_VERSION);
+    return 0;
+  }
+
+  // Must have wiggle file name
+  if (!options.wiggle_filename) {
+    fprintf(stderr, "%s", options.usage);
+    return EXIT_FAILURE;
+  }
+
+  // Check format for input file.
 
   return 0;
 }

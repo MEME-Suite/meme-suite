@@ -21,7 +21,7 @@ else
 PARALLEL_DIR =
 endif
 
-SUBDIRS = filters libxml2 libxslt libexslt . $(PARALLEL_DIR)
+SUBDIRS = filters libxml2 libxslt libexslt wiggle . $(PARALLEL_DIR)
 
 BUILT_SOURCES = dir.h projrel.h
 
@@ -244,7 +244,7 @@ compute_uniform_priors_SOURCES = compute-uniform-priors.c
 
 createpriors_CFLAGS = $(AM_CFLAGS)
 createpriors_LDADD = libcommon.la
-ccreateriors_SOURCES = createpriors.c
+createpriors_SOURCES = createpriors.c
 
 draw_mhmm_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 draw_mhmm_LDADD = libcommon.la
