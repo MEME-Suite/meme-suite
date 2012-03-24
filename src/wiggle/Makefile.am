@@ -9,26 +9,47 @@ libwiggle_la_CFLAGS =  $(AM_CFLAGS) -w
 libwiggle_la_LIBADD =  $(ICONV_LIBS) 
 libwiggle_la_SOURCES = \
 	bPlusTree.c \
+	base64.c \
 	basicBed.c \
 	bbiRead.c \
 	bbiWrite.c \
 	bigBed.c \
+	bits.c \
 	bwgQuery.c \
 	cheapcgi.c \
 	cirTree.c \
 	common.c \
+	dlist.c \
 	dystring.c \
 	errabort.c \
 	hash.c \
+	hmmstats.c \
+	https.c \
+	intExp.c \
+	internet.c \
+	kxTok.c \
 	linefile.c \
 	localmem.c \
+	memalloc.c \
+	mime.c \
 	net.c \
 	obscure.c \
 	options.c \
+	osunix.c \
 	pipeline.c \
+	portimpl.c \
 	rangeTree.c \
+	servcl.c \
+	servcis.c \
+	servmsII.c \
+	servBrcMcw.c \
+	servCrunx.c \
+	servpws.c \
 	sqlNum.c \
-	udc.c
+	udc.c \
+	verbose.c \
+	wildcmp.c \
+	zlibFace.c
 
 EXTRA_DIST = \
 	aliType.h \
@@ -45,6 +66,7 @@ EXTRA_DIST = \
 	cheapcgi.h \
 	cirTree.h \
 	common.h \
+	dlist.h \
 	dnaseq.h \
 	dnautil.h \
 	dystring.h \
@@ -53,10 +75,13 @@ EXTRA_DIST = \
 	gfxPoly.h \
 	hash.h \
 	hmmstats.h \
+	htmshell.h \
 	https.h \
 	internet.h \
+	kxTok.h \
 	linefile.h \
 	localmem.h \
+	memalloc.h \
 	memgfx.h \
 	mime.h \
 	net.h \
@@ -64,6 +89,7 @@ EXTRA_DIST = \
 	options.h \
 	pipeline.h \
 	portable.h \
+	portimpl.h \
 	psl.h \
 	rangeTree.h \
 	rbTree.h \

@@ -6,11 +6,15 @@
  ********************************************************************/
 
 #include "../config.h"
+#include "wiggle/common.h"
+#include "wiggle/bigwig.h"
 #include "simple-getopt.h"
 #include "utils.h"
 
 char* program_name = "createpriors";
 VERBOSE_T verbosity = NORMAL_VERBOSE;
+
+typedef enum { WIGGLE_FMT, BIGWIG_FMT, INVALID_FMT } INPUT_FMT;
 
 // createprior command line parameters.
 typedef struct options {
@@ -158,6 +162,10 @@ int main(int argc, char *argv[]) {
   }
 
   // Check format for input file.
+  INPUT_FMT format = INVALID_FMT;
+  if (isBigWig(options.wiggle_filename)) {
+    format = BIGWIG_FMT;
+  }
 
   return 0;
 }
