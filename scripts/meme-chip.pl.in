@@ -122,7 +122,8 @@ sub arguments {
   # Set Option Defaults
   my $options = {ECHO => 1, TAR => 0, RUN_MAST => 0, RUN_AMA => 0, APP_VERBOSITY => 1, 
     CLOBBER => 1, OUT_DIR => 'memechip_out', INDEX_NAME => 'index.html',
-    DESCRIPTION => undef, NMEME => $MAXMEMESEQS, CCUT => $CMAX, BFILE => undef,
+    DESCRIPTION => undef, NMEME => $MAXMEMESEQS, CCUT => $CMAX, BFILE => undef, 
+    GROUP_UNIQUE => 0, GROUP_THRESH => 0.05,
     MEME_MINW => undef, MEME_MAXW => undef, MEME_MOD => 'zoops', 
     MEME_NMOTIFS => 3, MEME_MINSITES => undef, MEME_MAXSITES => undef, 
     MEME_TIME => undef, MEME_P => undef, MEME_NOREVCOMP => 0, 
@@ -162,6 +163,8 @@ sub arguments {
     'ccut=i'            => \$options->{CCUT},
     'db=s'              => \@{$options->{DBS}},
     'bfile=s'           => \$options->{BFILE},
+    'group-unique'      => \$options->{GROUP_UNIQUE},
+    'group-thresh=f'    => \$options->{GROUP_THRESH},
     'meme-mod=s'        => \$options->{MEME_MOD},
     'meme-minw=i'       => \$options->{MEME_MINW}, 
     'meme-maxw=i'       => \$options->{MEME_MAXW}, 
@@ -567,7 +570,7 @@ sub align_motifs {
 
   my $align_dir = catdir($opts->{OUT_DIR}, 'motif_alignment');
   my @args = ('-verbosity', $opts->{APP_VERBOSITY}, '-oc', $align_dir, 
-    '-thresh', 0.05, $combined_motifs_file, $combined_motifs_file);
+    '-thresh', $opts->{GROUP_THRESH}, $combined_motifs_file, $combined_motifs_file);
   &run_job($opts, $registry, 'align', [], {
       PROG => 'tomtom', BIN => $bin_dir, ARGS => \@args}, 1);
  
@@ -670,44 +673,46 @@ sub align_motifs {
       push(@groups, \@possible_group);
     }
   }
-  # now check for motifs that appear in multiple groups
-  # multiply the p-values of their alignments in each of the groups
-  # and keep it in the grouping which gives the smallest product.
-  my %mgroups = ();
-  for (my $g = 0; $g < scalar(@groups); $g++) {
-    my $group = $groups[$g];
-    for (my $x = 0; $x < scalar(@{$group}); $x++) {
-      my $i = $group->[$x];
-      if ($mgroups{$i}) {
-        push(@{$mgroups{$i}}, $g);
-      } else {
-        $mgroups{$i} = [$g];
+  if ($opts->{GROUP_UNIQUE}) {
+    # now check for motifs that appear in multiple groups
+    # multiply the p-values of their alignments in each of the groups
+    # and keep it in the grouping which gives the smallest product.
+    my %mgroups = ();
+    for (my $g = 0; $g < scalar(@groups); $g++) {
+      my $group = $groups[$g];
+      for (my $x = 0; $x < scalar(@{$group}); $x++) {
+        my $i = $group->[$x];
+        if ($mgroups{$i}) {
+          push(@{$mgroups{$i}}, $g);
+        } else {
+          $mgroups{$i} = [$g];
+        }
       }
     }
-  }
-  for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
-    if (scalar($mgroups{$i}) > 1) {
-      # find the best group
-      my $best_pv = 1;
-      my $best_group = $mgroups{$i}->[0];
-      foreach my $g (@{$mgroups{$i}}) {
-        my $group = $groups[$g];
-        my $pv = 1;
-        for (my $x = 0; $x < scalar(@{$group}); $x++) {
-          my $j = $group->[$x];
-          next if ($i == $j);
-          $pv *= $aligns[$i]->{$j}->{pv};
+    for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
+      if (scalar($mgroups{$i}) > 1) {
+        # find the best group
+        my $best_pv = 1;
+        my $best_group = $mgroups{$i}->[0];
+        foreach my $g (@{$mgroups{$i}}) {
+          my $group = $groups[$g];
+          my $pv = 1;
+          for (my $x = 0; $x < scalar(@{$group}); $x++) {
+            my $j = $group->[$x];
+            next if ($i == $j);
+            $pv *= $aligns[$i]->{$j}->{pv};
+          }
+          $best_group = $g if ($pv < $best_pv);
         }
-        $best_group = $g if ($pv < $best_pv);
-      }
-      # remove it from all other groups
-      foreach my $g (@{$mgroups{$i}}) {
-        next if ($g == $best_group);
-        my $group = $groups[$g];
-        for (my $x = 0; $x < scalar(@{$group}); $x++) {
-          if ($i == $group->[$x]) {
-            splice(@{$group}, $x, 1);
-            last;
+        # remove it from all other groups
+        foreach my $g (@{$mgroups{$i}}) {
+          next if ($g == $best_group);
+          my $group = $groups[$g];
+          for (my $x = 0; $x < scalar(@{$group}); $x++) {
+            if ($i == $group->[$x]) {
+              splice(@{$group}, $x, 1);
+              last;
+            }
           }
         }
       }
@@ -849,7 +854,7 @@ sub main {
   my $registry = {};
   my $seqs = &sequences($opts, $registry);
   my @motifs = ();
-  #push(@motifs, &meme($opts, $registry, $seqs));
+  push(@motifs, &meme($opts, $registry, $seqs));
   push(@motifs, &dreme($opts, $registry, $seqs));
   push(@motifs, &ame($opts, $registry, $seqs));
   my $align = &align_motifs($opts, $registry, \@motifs);
