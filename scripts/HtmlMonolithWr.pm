@@ -11,7 +11,7 @@ use Fcntl qw(O_RDONLY O_WRONLY O_CREAT O_TRUNC);
 
 use File::Spec::Functions qw(catfile);
 
-use JsonWriter;
+use JsonWr;
 
 sub new {
   my $classname = shift;
@@ -48,7 +48,7 @@ sub output {
       print $dest "<script>\n";
       print $dest '      // @JSON_VAR '. $replace . "\n";
       print $dest '      var ' . $replace . ' = ';
-      $self->{json_writer} = new JsonWriter($dest, 6, 2, 80);
+      $self->{json_writer} = new JsonWr($dest, 6, 2, 80);
       $self->{following} = $following;
       return $self->{json_writer};
     } elsif ($file) {

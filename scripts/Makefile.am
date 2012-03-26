@@ -55,9 +55,9 @@ perlmod_SCRIPTS = \
   CatList.pm \
   DremeSAX.pm \
   ExecUtils.pm \
-  HtmlJson.pm \
   HtmlMonolithWr.pm \
-  JsonWriter.pm \
+  JsonRdr.pm \
+  JsonWr.pm \
   MemeSAX.pm \
   MotifInDremeXML.pm \
   MotifInMemeXML.pm \
@@ -257,11 +257,11 @@ EXTRA_DIST = \
   download \
   DremeSAX.pm \
   ExecUtils.pm \
-  HtmlJson.pm \
   HtmlMonolithWr.pm \
   hypergeometric.py \
   hypergeometric-dynamicprog.pl \
-  JsonWriter.pm \
+  JsonRdr.pm \
+  JsonWr.pm \
   MemeSAX.pm \
   MotifInDremeXML.pm \
   MotifInMemeXML.pm \

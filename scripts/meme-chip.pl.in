@@ -61,7 +61,7 @@ use ExecUtils qw(invoke stringify_args2);
 use MotifUtils qw(intern_to_meme motif_corr);
 use MotifInMemeXML;
 use MotifInDremeXML;
-use HtmlJson;
+use JsonRdr;
 use HtmlMonolithWr;
 
 # Globals
@@ -489,7 +489,7 @@ sub load_ame_motifs {
   my @motifs = ();
   my @alph = qw(A C G T);
 
-  my $parser = new HtmlJson();
+  my $parser = new JsonRdr();
   my $info = $parser->load_file($html_file);
   my $info_bg = $info->{data}->{background};
   die("AME output not DNA!") unless $info_bg->{alphabet} eq 'DNA';

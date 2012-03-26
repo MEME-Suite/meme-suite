@@ -1,4 +1,4 @@
-package HtmlJson;
+package JsonRdr;
 
 use strict;
 use warnings;

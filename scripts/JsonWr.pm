@@ -1,4 +1,4 @@
-package JsonWriter;
+package JsonWr;
 
 use strict;
 use warnings;
