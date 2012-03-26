@@ -7,7 +7,7 @@
 
 #include "../config.h"
 #include "wiggle/common.h"
-#include "wiggle/bigwig.h"
+#include "wiggle/bigWig.h"
 #include "simple-getopt.h"
 #include "utils.h"
 
