@@ -15,6 +15,7 @@ libwiggle_la_SOURCES = \
 	bbiWrite.c \
 	bigBed.c \
 	bits.c \
+	bwgCreate.c \
 	bwgQuery.c \
 	cheapcgi.c \
 	cirTree.c \
@@ -31,6 +32,7 @@ libwiggle_la_SOURCES = \
 	linefile.c \
 	localmem.c \
 	memalloc.c \
+	metaWig.c \
 	mime.c \
 	net.c \
 	obscure.c \
@@ -83,6 +85,7 @@ EXTRA_DIST = \
 	localmem.h \
 	memalloc.h \
 	memgfx.h \
+	metaWig.h \
 	mime.h \
 	net.h \
 	obscure.h \

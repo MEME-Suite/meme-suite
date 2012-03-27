@@ -6,10 +6,14 @@
  ********************************************************************/
 
 #include "../config.h"
-#include "wiggle/common.h"
-#include "wiggle/bigWig.h"
+#include "io.h"
 #include "simple-getopt.h"
 #include "utils.h"
+#include "wiggle/common.h"
+#include "wiggle/bigWig.h"
+#include "wiggle/bwgInternal.h"
+#include "wiggle/localmem.h"
+#include "wiggle/metaWig.h"
 
 char* program_name = "createpriors";
 VERBOSE_T verbosity = NORMAL_VERBOSE;
@@ -76,6 +80,7 @@ static void process_command_line(
   options->alpha = 10000.0;
   options->beta = 1.0;
   options->output_bigwig = FALSE;
+  options->output_dirname = "createpriors_out";
   options->output_psp = FALSE;
   options->output_version = FALSE;
   verbosity = NORMAL_VERBOSE;
@@ -137,6 +142,70 @@ static void process_command_line(
 
 }
 
+double linearTransformation(
+  double y_i, 
+  double y_max, 
+  double y_min, 
+  int n, 
+  int beta, 
+  double* sumgy
+) {
+
+	double g_max = 1;
+	double g_min = (beta * g_max-g_max) / (n - 1);
+	double gy_i;
+	gy_i = g_min + (y_i - 0) * (g_max-g_min) / (y_max - 0); //Y_min is always 0	
+	(*sumgy) += gy_i;
+	return (gy_i);
+}
+
+void getFileInfo(char* filename, double* pmax, double* pmin, unsigned* stepsize, unsigned* seqsize) {
+
+  // Open wiggle/bed/bigWig file
+  struct metaWig *input = metaWigOpen(filename);
+  struct slName *chrom, *chromList = metaWigChromList(input);
+  *stepsize = (input->sectionList[0]).itemSpan;
+  for (chrom = chromList; chrom != NULL; chrom = chrom->next) {
+    struct lm *localmem = lmInit(0);
+    struct bbiInterval *aList = metaIntervalsForChrom(input, chrom->name, localmem);
+    while(aList) {
+      if (aList->val >= *pmax) {
+        *pmax = aList->val;
+      }
+      if (aList->val <= *pmin) {
+        *pmin = aList->val;
+      }
+      aList = aList->next;
+    }
+  }
+  slFreeList(&chromList);
+  metaWigClose(&input);
+
+}
+
+ // This function will lack the sum of the positions with value=0 in the variableStep, 
+ // also will be X times smalles where step=X or span=X
+double getPriorSum(char* filename, double pmax, double pmin, int n, double beta) {
+
+	double priorsum = 0;
+	double score;
+
+  // Open wiggle/bed/bigWig file
+  struct metaWig *input = metaWigOpen(filename);
+  struct slName *chrom, *chromList = metaWigChromList(input);
+  for (chrom = chromList; chrom != NULL; chrom = chrom->next) {
+    struct lm *localmem = lmInit(0);
+    struct bbiInterval *aList = metaIntervalsForChrom(input, chrom->name, localmem);
+    while(aList) {
+			linearTransformation(aList->val, pmax, pmin, n, beta, &priorsum);
+      aList = aList->next;
+    }
+  }
+  slFreeList(&chromList);
+  metaWigClose(&input);
+
+	return priorsum;
+}
 
 /*************************************************************************
  * Entry point for createpriors
@@ -161,11 +230,30 @@ int main(int argc, char *argv[]) {
     return EXIT_FAILURE;
   }
 
-  // Check format for input file.
-  INPUT_FMT format = INVALID_FMT;
-  if (isBigWig(options.wiggle_filename)) {
-    format = BIGWIG_FMT;
+	fprintf(stderr, "* Creating a prior with alpha=%f and beta=%f\n", options.alpha, options.beta);
+
+  // Create output directory
+  if (create_output_directory(
+       options.output_dirname,
+       options.allow_clobber,
+       FALSE /* Don't print warning messages */
+      )
+    ) {
+    // Failed to create output directory.
+    die("Couldn't create output directory %s.\n", options.output_dirname);
   }
+
+  double pmax = 0.0;
+  double pmin = 1.0;
+  unsigned sequence_size = 0;
+  unsigned step_size = 0;
+
+	// Get the max/min values of the file.
+	getFileInfo(options.wiggle_filename, &pmax, &pmin, &step_size, &sequence_size);
+
+	printf("%f %f %d %d\n", pmax, pmin, step_size, sequence_size);
+
+	double priorsum = getPriorSum(options.wiggle_filename, pmax, pmin, sequence_size, options.beta);
 
   return 0;
 }
