@@ -71,7 +71,7 @@ function page_shown(e) {
  * Setup state that is dependant on everything having been loaded already.
  */
 function post_load_setup() {
-
+  update_scrollpad();
 }
 
 /*
@@ -152,6 +152,7 @@ function make_results_table() {
   for (var i = 0; i < motifs.length; i++) {
     var motif = motifs[i];
     var row = tbody.insertRow(tbody.rows.length);
+    row.id = "db_" + motif['db'] + "_motif_" + motif['id'];
     row['motif'] = motif;
     var canvas = document.createElement('canvas');
     var pspm = new Pspm(motif['pwm'], motif['id'], 0, 0, 
@@ -251,4 +252,16 @@ function help_popup(activator, popup_id) {
 
   pop.style.left = pop_left + "px";
   pop.style.top = pop_top + "px";
+}
+
+/*
+ * update_scrollpad
+ *
+ * Creates padding at the bottom of the page to allow
+ * scrolling of anything into view.
+ */
+function update_scrollpad() {
+  var elem = (document.compatMode === "CSS1Compat") ? 
+      document.documentElement : document.body;
+  $("scrollpad").style.height = Math.abs(elem.clientHeight - 100) + "px";
 }

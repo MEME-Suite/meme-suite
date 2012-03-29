@@ -280,6 +280,12 @@ sub arguments {
   return $options;
 }
 
+sub job_ok {
+  my ($registry, $job) = @_;
+  my $entry = $registry->{$job};
+  return defined($entry) && $entry->{STATUS} == 0;
+}
+
 #
 # Run a job and do something with the command line and stuff...
 #
@@ -352,6 +358,7 @@ sub same_file {
 #
 sub sequences {
   my ($opts, $registry) = @_;
+  my $bfile;
   my $seqs = catfile($opts->{OUT_DIR}, (fileparse($opts->{SEQUENCES}))[0]);
   my $seqs_centered = catfile($opts->{OUT_DIR}, "seqs-centered");
   my $seqs_shuffled = catfile($opts->{OUT_DIR}, "seqs-shuffled");
@@ -369,6 +376,25 @@ sub sequences {
     } 
   } else {
     link $opts->{SEQUENCES}, $seqs;
+  }
+
+  if ($opts->{BFILE}) {
+    $bfile = catfile($opts->{OUT_DIR}, (fileparse($opts->{BFILE}))[0]);
+    # link the background file to the output directory, if it's not already there
+    if (-e $bfile) {
+      if (!&same_file($opts->{BFILE}, $bfile)) {
+        unlink($bfile) or die("Can't write the background file");
+        link $opts->{BFILE}, $bfile;
+      } 
+    } else {
+      link $opts->{BFILE}, $bfile;
+    }
+    $registry->{'bg'} = {STATUS => 0};
+  } else {
+    $bfile = catfile($opts->{OUT_DIR}, 'background');
+    # generate a background file
+    &run_job($opts, $registry, 'bg', [], {PROG => 'fasta-get-markov', 
+        BIN => $bin_dir, ARGS => [], OUT_FILE => $bfile, IN_FILE => $seqs}, 1);
   }
 
   # count the number of sequences
@@ -409,7 +435,7 @@ sub sequences {
     $registry->{'sample_seqs'} = {STATUS => 0};
   }
   # return the sequences
-  return {ORIGINAL => $seqs, CENTERED => $seqs_centered, 
+  return {BG => $bfile, ORIGINAL => $seqs, CENTERED => $seqs_centered, 
     SHUFFLED => $seqs_shuffled, CENTERED_W_BG => $seqs_centered_w_bg, 
     SUBSAMPLED => $seqs_sampled, DISCARDED => $seqs_discarded, COUNT => $count};
 }
@@ -445,20 +471,22 @@ sub meme {
   my @args = (
     $seqs->{SUBSAMPLED}, '-oc', $meme_dir, '-dna', 
     '-mod', $opts->{MEME_MOD}, '-nmotifs', $opts->{MEME_NMOTIFS}, 
-    '-minw', $opts->{MEME_MINW}, '-maxw', $opts->{MEME_MAXW}
+    '-minw', $opts->{MEME_MINW}, '-maxw', $opts->{MEME_MAXW},
+    '-bfile', $seqs->{BG}
   );
-  push(@args, '-bfile', $opts->{BFILE}) if (defined($opts->{BFILE}));
   push(@args, '-minsites', $opts->{MEME_MINSITES}) if (defined($opts->{MEME_MINSITES}));
   push(@args, '-maxsites', $opts->{MEME_MAXSITES}) if (defined($opts->{MEME_MAXSITES}));
   push(@args, '-time', $opts->{MEME_TIME}) if (defined($opts->{MEME_TIME}));
   push(@args, '-p', $opts->{MEME_P}) if (defined($opts->{MEME_P}));
   push(@args, '-revcomp') unless $opts->{MEME_NOREVCOMP};
   push(@args,'-nostatus') unless $opts->{APP_VERBOSITY} >= 2;
-  &run_job($opts, $registry, 'meme', ['sample_seqs'], {PROG => 'meme', BIN => $bin_dir, ARGS => \@args});
+  &run_job($opts, $registry, 'meme', ['bg', 'sample_seqs'], {PROG => 'meme', BIN => $bin_dir, ARGS => \@args});
 
-  if (defined($registry->{meme}) && $registry->{meme}->{STATUS} == 0) {
-    return &parse_motifs('meme', scalar(@{$opts->{DBS}}), new MotifInMemeXML(), catfile($meme_dir, 'meme.xml'));
-  }
+  if (&job_ok($registry, 'meme')) {
+    my @motifs = &parse_motifs('meme', -1, new MotifInMemeXML(), catfile($meme_dir, 'meme.xml'));
+    $registry->{meme}->{NMOTIFS} = scalar(@motifs);
+    return @motifs;
+  }  
   return ();
 }
 
@@ -476,8 +504,10 @@ sub dreme {
   &run_job($opts, $registry, 'dreme', ['center_seqs', 'shuffle_seqs'], {
       PROG => 'dreme', BIN => $bin_dir, ARGS => \@args});
 
-  if (defined($registry->{dreme}) &&  $registry->{dreme}->{STATUS} == 0) {
-    return &parse_motifs('dreme', scalar(@{$opts->{DBS}}) + 1, new MotifInDremeXML(), catfile($dreme_dir, "dreme.xml"));
+  if (&job_ok($registry, 'dreme')) {
+    my @motifs = &parse_motifs('dreme', -2, new MotifInDremeXML(), catfile($dreme_dir, "dreme.xml"));
+    $registry->{dreme}->{NMOTIFS} = scalar(@motifs);
+    return @motifs;
   }
   return ();
 }
@@ -533,15 +563,25 @@ sub ame {
   my $ame_dir = catdir($opts->{OUT_DIR}, "ame_out");
 
   my @args = ('--verbose', $opts->{APP_VERBOSITY}, '--oc', $ame_dir, 
-    '--fix-partition', $seqs->{COUNT});
-  push(@args, '--bgformat', 0) unless defined($opts->{BFILE});
-  push(@args, '--bgformat', 2, '--bgfile', $opts->{BFILE}) if defined($opts->{BFILE});
+    '--fix-partition', $seqs->{COUNT}, '--bgformat', 2, '--bgfile', $seqs->{BG});
   push(@args, $seqs->{CENTERED_W_BG}, @{$opts->{DBS}});
-  &run_job($opts, $registry, 'ame', ['join_seqs'], {
+  &run_job($opts, $registry, 'ame', ['bg', 'join_seqs'], {
       PROG => 'ame', BIN => $bin_dir, ARGS => \@args});
   
-  if (defined($registry->{ame}) && $registry->{ame}->{STATUS} == 0) {
-    return &load_ame_motifs(catfile($ame_dir, "ame.html"));
+  if (&job_ok($registry, 'ame')) {
+    # Read the motifs
+    my @motifs = &load_ame_motifs(catfile($ame_dir, "ame.html"));
+    $registry->{ame}->{NMOTIFS} = scalar(@motifs);
+    # write out the motifs so we can do a tomtom search
+    my $ame_motifs_file = catfile($ame_dir, 'ame.meme');
+    my $fh;
+    sysopen($fh, $ame_motifs_file, O_WRONLY | O_CREAT | O_TRUNC);
+    for (my $i = 0; $i < scalar(@motifs); $i++) {
+      print $fh intern_to_meme($motifs[$i], 0, 1, $i == 0);
+    }
+    close($fh);
+    # Return the motifs
+    return @motifs;
   }
   return ();
 }
@@ -574,11 +614,11 @@ sub align_motifs {
   &run_job($opts, $registry, 'align', [], {
       PROG => 'tomtom', BIN => $bin_dir, ARGS => \@args}, 1);
  
-  return unless ($registry->{align} && $registry->{align}->{STATUS} == 0);
+  return unless &job_ok($registry, 'align');
 
   my $data = XMLin(
     catfile($align_dir, 'tomtom.xml'), 
-    ForceArray => ['motif', 'pos', 'query'],
+    ForceArray => ['motif', 'pos', 'query', 'match'],
     KeyAttr => {'motif' => ''}
   );
 
@@ -634,12 +674,18 @@ sub align_motifs {
     POSSIBLE_GROUP: foreach my $j (@connect_ij) {
       my @possible_group = ($i, $j);
       my $align_ij = $aligns[$i]->{$j};
+      my $align_ji = $aligns[$j]->{$i};
+      next unless $align_ji; # require transitivity
       my @connect_jk = sort {$a <=> $b} keys(%{$aligns[$j]});
       # now test all other motifs aligned to i for identical alignment to j
       foreach my $k (@connect_ij) {
         next if ($k == $j);
         my $align_jk = $aligns[$j]->{$k};
         next unless $align_jk;
+        my $align_kj = $aligns[$k]->{$j};
+        next unless $align_kj;
+        my $align_ki = $aligns[$k]->{$i};
+        next unless $align_ki;
         my $align_ik = $aligns[$i]->{$k};
         # determine if the 3 motifs can be aligned
         my $ok;
@@ -777,6 +823,100 @@ sub align_motifs {
   return \@group_align;
 }
 
+sub tomtom {
+  my ($opts, $registry, $seqs, $motifs, $prog) = @_;
+  return unless @{$opts->{DBS}};
+  return unless &job_ok($registry, $prog);
+  return unless ($registry->{$prog}->{NMOTIFS} > 0);
+
+  my $job_name = $prog.'_tomtom';
+  my $input_motifs = catfile($registry->{$prog}->{DIR}, 
+    ($prog eq 'ame' ? 'ame.meme' : $prog.'.xml'));
+  my $tomtom_dir = catdir($opts->{OUT_DIR}, $prog.'_tomtom_out');
+  my @args = ('-verbosity', $opts->{APP_VERBOSITY}, '-oc', $tomtom_dir, 
+    '-min-overlap', 5, '-dist', 'pearson', '-evalue', '-thresh', 0.1, '-no-ssc',
+    '-bfile', $seqs->{BG}, $input_motifs, @{$opts->{DBS}});
+  &run_job($opts, $registry, $job_name, ['bg', $prog], {
+      PROG => 'tomtom', BIN => $bin_dir, ARGS => \@args});
+
+  return unless ($registry->{$job_name} && $registry->{$job_name}->{STATUS} == 0);
+
+  my $data = XMLin(
+    catfile($tomtom_dir, 'tomtom.xml'), 
+    ForceArray => ['target_file', 'motif', 'pos', 'query', 'match'],
+    KeyAttr => {'motif' => ''}
+  );
+
+  # record the mapping from tomtom's motif target IDs to the database and motif id
+  # note that I assume the ordering of the target files in the output is the same
+  # as they were provided as input.
+  my %tid = ();
+  my $target_dbs = $data->{targets}->{target_file};
+  return unless $target_dbs;
+  for (my $i = 0; $i < scalar(@{$target_dbs}); $i++) {
+    my $motifs = $target_dbs->[$i]->{motif};
+    for (my $j = 0; $j < scalar(@{$motifs}); $j++) {
+      my $motif = $motifs->[$j];
+      $tid{$motif->{id}} = {db => $i, id => $motif->{name}, alt => $motif->{alt}};
+    }
+  }
+  # iterate over the query motifs and record  matches
+  my %motif_targets = ();
+  my $queries = $data->{queries}->{query_file}->{query};
+  for (my $i = 0; $i < scalar(@{$queries}); $i++) {
+    my $query = $queries->[$i];
+    my $matches = $query->{match};
+    next unless $matches;
+    my @target_list = ();
+    for (my $j = 0; $j < scalar(@{$matches}); $j++) {
+      push(@target_list, $matches->[$j]->{target});
+    }
+    $motif_targets{$query->{motif}->[0]->{name}} = \@target_list;
+  }
+  # iterate over the motif objects and add the non-self matches
+  for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
+    my $motif = $motifs->[$i];
+    next if ($motif->{prog} ne $prog);
+    $motif->{matches} = [];
+    my $targets = $motif_targets{$motif->{id}};
+    next unless $targets;
+    for (my $j = 0; $j < scalar(@{$targets}); $j++) {
+      my $match = $tid{$targets->[$j]};
+      if ($prog eq 'ame') { # check for self
+        next if ($motif->{db} == $match->{db} && $motif->{id} eq $match->{id});
+      }
+      push(@{$motif->{matches}}, $match);
+    }
+  }
+}
+
+sub centrimo {
+  my ($opts, $registry, $seqs, $motifs) = @_;
+
+  my @motif_inputs = ();
+  if (&job_ok($registry, 'meme') && $registry->{meme}->{NMOTIFS} > 0) {
+    push(@motif_inputs, catfile($registry->{meme}->{DIR}, 'meme.xml'));
+  }
+  if (&job_ok($registry, 'dreme') && $registry->{dreme}->{NMOTIFS} > 0) {
+    push(@motif_inputs, catfile($registry->{dreme}->{DIR}, 'dreme.xml'));
+  }
+  push(@motif_inputs, @{$opts->{DBS}});
+  return unless @motif_inputs;
+
+  my $centrimo_dir = catdir($opts->{OUT_DIR}, 'centrimo_out');
+  my @args = ('-verbosity', $opts->{APP_VERBOSITY}, '-oc', $centrimo_dir, 
+    '-bgfile', $seqs->{BG}, $seqs->{ORIGINAL}, @motif_inputs);
+  &run_job($opts, $registry, 'centrimo', ['bg'], {
+      PROG => 'centrimo', BIN => $bin_dir, ARGS => \@args});
+
+  return unless &job_ok($registry, 'centrimo');
+
+  my $parser = new JsonRdr();
+  my $info = $parser->load_file(catfile($centrimo_dir, 'centrimo.html'));
+
+  print Dumper($info);
+}
+
 sub output_memechip_data {
   my ($opts, $motifs, $align) = @_;
   my @alph = qw(A C G T);
@@ -824,6 +964,17 @@ sub output_memechip_data {
       $jsonwr->end_array_value();
     }
     $jsonwr->end_array_value();
+    $jsonwr->property('tomtom_matches');
+    $jsonwr->start_array_value();
+    for (my $j = 0; $j < scalar(@{$motif->{matches}}); $j++) {
+      my $match = $motif->{matches}->[$j];
+      $jsonwr->start_object_value();
+      $jsonwr->num_prop('db', $match->{db});
+      $jsonwr->str_prop('id', $match->{id});
+      $jsonwr->str_prop('alt', $match->{alt});
+      $jsonwr->end_object_value();
+    }
+    $jsonwr->end_array_value();
     $jsonwr->end_object_value();
   }
   $jsonwr->end_array_value();
@@ -857,6 +1008,10 @@ sub main {
   push(@motifs, &meme($opts, $registry, $seqs));
   push(@motifs, &dreme($opts, $registry, $seqs));
   push(@motifs, &ame($opts, $registry, $seqs));
+  &tomtom($opts, $registry, $seqs, \@motifs, 'meme');
+  &tomtom($opts, $registry, $seqs, \@motifs, 'dreme');
+  &tomtom($opts, $registry, $seqs, \@motifs, 'ame');
+  &centrimo($opts, $registry, $seqs, \@motifs);
   my $align = &align_motifs($opts, $registry, \@motifs);
 
   &output_memechip_data($opts, \@motifs, $align);

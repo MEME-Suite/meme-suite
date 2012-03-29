@@ -245,12 +245,13 @@ sub _find_start {
   }
 }
 
-sub _next_token2 {
+sub _next_token_debug {
   my $self = shift;
   my $token = $self->_next_token2(@_);
   if ($token) {
     if ($token->{type} == $TOKEN_ILLEGAL) {
       print "Illegal data: " . $self->{buffer} . "\n";
+      print($token->{reason}) if ($token->{reason});
     } else {
       print "Token " . $TOKEN_NAMES[$token->{type}] . "\n";
     }
@@ -313,7 +314,8 @@ sub _next_token {
   } elsif ($letter eq '"') {
     return $self->_str_token();
   }
-  return {type => $TOKEN_ILLEGAL};
+  return {type => $TOKEN_ILLEGAL, 
+    reason => "letter does not match an allowed token start: $letter\n"};
 }
 
 sub _word_token {
@@ -322,11 +324,19 @@ sub _word_token {
   my $b = $self->{buffer};
   # when the buffer is too short for a full word check the first part
   my $c = (length($w) > length($b) ? length($b) : length($w));
-  return {type => $TOKEN_ILLEGAL} if (substr($b, 0, $c) ne substr($w, 0, $c));
+  if (substr($b, 0, $c) ne substr($w, 0, $c)) {
+    return {type => $TOKEN_ILLEGAL, 
+      reason => "Substring ".substr($b, 0, $c)." does not match expected ".
+          substr($w, 0, $c)."\n"};
+  }
   # do we need more information to be definitive?
   return undef if (length($b) <= length($w));
   # word must be followed by either a comma, whitespace, end of list or end of object
-  return {type => $TOKEN_ILLEGAL} if (substr($b, length($w), 1) !~ m/^[,\w\]\}]$/);
+  if (substr($b, length($w), 1) !~ m/^[,\s\]\}]$/) {
+    return {type => $TOKEN_ILLEGAL, 
+      reason => "Word $w must be followed by an approprate end, got: '".
+          substr($b, length($w), 1)."'\n"};
+  }
   # found word, so remove from buffer
   $self->{buffer} = substr($b, length($w));
   # return the specified type and value
@@ -536,7 +546,7 @@ sub _key_value {
       $self->_string_atom($token->{value});
     } else {
       $self->{state} = $STATE_ERROR;
-      die("Expected value\n");
+      die("Expected value but got token " . $TOKEN_NAMES[$token->{type}] . "\n");
       return;
     }
     $self->{state} = $STATE_COMMA_OR_ENDOBJ;

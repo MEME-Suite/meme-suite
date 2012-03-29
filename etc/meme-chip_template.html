@@ -28,24 +28,32 @@
     </div>
     <!-- alert the user when their browser is not up to the task -->
     <noscript><h1 style="color:red">Javascript is required to view these results!</h1></noscript>
+    <h1 id="html5_warning" style="color:red; display:none;">Your browser does not support canvas!</h1>
     <script>
-      if (!window.HTMLCanvasElement)
-        document.write("<h1 style=\"color:red\">Your browser does not support canvas!</h1>\n");
+      if (!window.HTMLCanvasElement) $("html5_warning").style.display = "block";
     </script>
-    <!-- write out the job description -->
-    <script>
-      if (data['job_description']) {
-        document.write('<h2 id="description">Description</h2>\n');
-        document.write('<div class="box">\n');
-        var paragraphs = data['job_description'].split("\n\n");
-        for (var i = 0; i < paragraphs.length; i++) {
-          document.write('<p>');
-          document.write(paragraphs[i].split("\n").join('<br>'));
-          document.write('</p>\n');
+      <!-- write out the job description -->
+      <span id="ins_desc"></span>
+      <script>
+        if (data['job_description']) {
+          var node = $("ins_desc");
+          while (node.firstChild) node.removeChild(node.firstChild);
+          var header = document.createElement("h4");
+          header.id = "description";
+          header.appendChild(document.createTextNode("Description"));
+          node.appendChild(header);
+          var paragraphs = data['job_description'].split("\n\n");
+          for (var i = 0; i < paragraphs.length; i++) {
+            var p = document.createElement("p");
+            var lines = paragraphs[i].split("\n");
+            for (var j = 0; j < lines.length; j++) {
+              if (j != 0) p.appendChild(document.createElement('br'));
+              p.appendChild(document.createTextNode(lines[j]));
+            }
+            node.appendChild(p);
+          }
         }
-        document.write('</div>\n');
-      }
-    </script>
+      </script>
     <h2 class="mainh pad2" id="data_sec">Results</h2>
     <div id="logos" class="box">
     </div>
@@ -56,40 +64,54 @@
       <table class="inputs">
         <tr><th>Database</th><th>Source</th><th>Sequence Count</th></tr>
         <tr>
-          <script>
-          {
-            var db = data['sequence_db'];
-            document.write("<td>"  + db['name'] + "</td>");
-            document.write("<td>" + db['source'] + "</td>");
-            document.write("<td>" + db['count'] + "</td>");
-          }
-          </script>
+          <td id="ins_seq_name"></td>
+          <td id="ins_seq_source"></td>
+          <td id="ins_seq_count"></td>
         </tr>
       </table>
+      <script>
+      {
+        var db = data['sequence_db'];
+        $("ins_seq_name").innerHTML = db['name'];
+        $("ins_seq_source").innerHTML = db['source'];
+        $("ins_seq_count").innerHTML = db['count'];
+      }
+      </script>
       <h4>Motifs</h4>
-      <table class="inputs">
-        <tr><th>Database</th><th>Source</th><th>Motif Count</th></tr>
-        <script>
-        {
-          var motif_dbs = data['motif_dbs'];
-          for (var i = 0; i < motif_dbs.length; i++) {
-            var db = motif_dbs[i];
-            document.write("<tr>");
-            document.write("<td>"  + db['name'] + "</td>");
-            document.write("<td>" + db['source'] + "</td>");
-            document.write("<td>" + db['count'] + "</td>");
-            document.write("</tr>");
-          }
-        }
-        </script>
+      <table id="motif_dbs" class="inputs">
+        <thead>
+          <tr><th>Database</th><th>Source</th><th>Motif Count</th></tr>
+        </thead>
+        <tbody></tbody>
       </table>
+      <script>
+      {
+        var tbl = $('motif_dbs');
+        var tbody = tbl.tBodies[0];
+        while (tbody.rows.length > 0) {
+          tbody.deleteRow(0);
+        }
+        var motif_dbs = data['motif_dbs'];
+        for (var i = 0; i < motif_dbs.length; i++) {
+          var db = motif_dbs[i];
+          var row = tbody.insertRow(tbody.rows.length);
+          add_text_cell(row, db['name']);
+          add_text_cell(row, db['source']);
+          add_text_cell(row, db['count']);
+        }
+      }
+      </script>
     </div>
     <div id="info_sec" class="bar">
       <div class="subsection">
         <h5 id="version">MEME-ChIP version</h5>
-        <script>document.write(data["version"]);</script> 
-        (Release date: <script>document.write(data["release"]);</script>)<br>
+        <span id="ins_version"></span> 
+        (Release date: <span id="ins_release"></span>)<br>
       </div>
+      <script>
+        $("ins_version").innerHTML = data["version"];
+        $("ins_release").innerHTML = data["release"];
+      </script>
       <div class="subsection">
         <h5 id="reference">Reference</h5>
         <span class="citation">

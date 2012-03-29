@@ -9,7 +9,7 @@
     <link rel="stylesheet" type="text/css" href="ame_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
   </head>
-  <body onload="page_loaded()" onpageshow="page_shown(event)">
+  <body onload="page_loaded()" onpageshow="page_shown(event)" onresize="update_scrollpad()">
     <!-- Help popups -->
     <div class="pop_content" id="pop_db">
       <p>The name of the database (file name) that contains the motif.</p>
@@ -214,6 +214,7 @@
         </div>
       </div>
     </div>
+    <div id="scrollpad"></div>
   </body>
 </html>
 

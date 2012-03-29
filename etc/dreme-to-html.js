@@ -762,3 +762,92 @@
           return null;
         }
       }
+
+      //
+      // See http://stackoverflow.com/questions/814613/how-to-read-get-data-from-a-url-using-javascript
+      // Slightly modified with information from
+      // https://developer.mozilla.org/en/DOM/window.location
+      //
+      function parse_params() {
+        var search = window.location.search;
+        var queryStart = search.indexOf("?") + 1;
+        var queryEnd   = search.indexOf("#") + 1 || search.length + 1;
+        var query      = search.slice(queryStart, queryEnd - 1);
+
+        if (query === search || query === "") return;
+
+        var params  = {};
+        var nvPairs = query.replace(/\+/g, " ").split("&");
+
+        for (var i=0; i<nvPairs.length; i++) {
+          var nv = nvPairs[i].split("=");
+          var n  = decodeURIComponent(nv[0]);
+          var v  = decodeURIComponent(nv[1]);
+          // allow a name to be used multiple times
+          // storing each value in the array
+          if ( !(n in params) ) {
+            params[n] = [];
+          }
+          params[n].push(nv.length === 2 ? v : null);
+        }
+        return params;
+      }
+
+      /*
+       * page_loaded
+       *
+       * Called when the page has loaded for the first time.
+       */
+      function page_loaded() {
+        post_load_setup();
+      }
+
+      /*
+       * page_loaded
+       *
+       * Called when a cached page is reshown.
+       */
+      function page_shown(e) {
+        if (e.persisted) post_load_setup();
+      }
+
+      /*
+       * post_load_setup
+       *
+       * Setup state that is dependant on everything having been loaded already.
+       */
+      function post_load_setup() {
+        update_scrollpad();
+        var params = parse_params();
+        if (params["more"]) {
+          var seq_to_num = {};
+          for (var i = 0; i < motif_seqs.length; i++) {
+            if (motif_seqs[i]) {
+              seq_to_num[motif_seqs[i][1]] = i;
+            }
+          }
+          var more_list = params["more"];
+          for (var i = 0; i < more_list.length; i++) {
+            var num = seq_to_num[more_list[i]];
+            if (num !== undefined) {
+              expand(num);
+              var exp_row = document.getElementById('exp_row_' + num);
+              exp_row.scrollIntoView(true);
+            }
+          }
+          
+        }
+      }
+
+      /*
+       * update_scrollpad
+       *
+       * Creates padding at the bottom of the page to allow
+       * scrolling of anything into view.
+       */
+      function update_scrollpad() {
+        var elem = (document.compatMode === "CSS1Compat") ? 
+            document.documentElement : document.body;
+        document.getElementById("scrollpad").style.height = Math.abs(elem.clientHeight - 100) + "px";
+      }
+

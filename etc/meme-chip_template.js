@@ -128,27 +128,234 @@ function make_tiled_logos() {
   var groups = data['groups'];
   var motifs = data['motifs'];
   var logos = $('logos');
+  var sync_tables = [];
 
   for (var i = 0; i < groups.length; i++) {
     var alignment = groups[i];
-    var motifbox = document.createElement('div');
-    motifbox.className = "motifbox";
+    // calculate the alignment length
+    var align_len = 0;
     for (var j = 0; j < alignment.length; j++) {
       var align = alignment[j];
-      var motif = motifs[align["motif"]];
-      var pspm = new Pspm(motif['pwm'], motif['id'], 0, 0, 
-          motif['motif_nsites'], motif['motif_evalue']);
-      if (align['rc']) pspm.reverse_complement(dna_alphabet);
-      var logo = new Logo(dna_alphabet, "");
-      logo.add_pspm(pspm, align['offset']);
-      var canvas = document.createElement('canvas');
-      canvas.height = 90;
-      canvas.width = 0;
-      draw_logo_on_canvas(logo, canvas, false);
-      var box = document.createElement('div');
-      box.appendChild(canvas);
-      motifbox.appendChild(box);
+      var len = align['offset'] + motifs[align["motif"]]["len"];
+      if (align_len < len) align_len = len;
     }
+    // create the box to hold group
+    var motifbox = document.createElement('div');
+    motifbox.className = "motifbox";
+    // create a table to display this cluster of motifs
+    var tbl = document.createElement('table');
+    tbl.className = "motifs";
+    sync_tables.push(tbl);
+    // create the table header
+    var thead = document.createElement('thead');
+    tbl.appendChild(thead);
+    var rhead = thead.insertRow(thead.rows.length);
+    add_text_header_cell(rhead, "Alignment");
+    add_text_header_cell(rhead, "Source");
+    add_text_header_cell(rhead, "E-value");
+    add_text_header_cell(rhead, "Sites");
+    add_text_header_cell(rhead, "Top Matches");
+
+    // insert motifs in the table
+    var tbody = document.createElement('tbody');
+    tbl.appendChild(tbody);
+    for (var j = 0; j < alignment.length; j++) {
+      make_alignment_row(dna_alphabet, motifs, tbody, align_len, alignment[j]);
+    }
+    motifbox.appendChild(tbl);
+    motifbox.appendChild(make_flip(motifbox));
     logos.appendChild(motifbox);
+  }
+  sync_table_columns(sync_tables);
+}
+
+function make_alignment_row(alphabet, motifs, tbody, align_len, align) {
+  // create the row
+  var row = tbody.insertRow(tbody.rows.length);
+  // get the motif information
+  var motif = motifs[align["motif"]];
+  var pspm = new Pspm(motif["pwm"], motif["id"], 0, 0, 
+      motif["motif_nsites"], motif["motif_evalue"]);
+  // add the aligned logos
+  var cell = document.createElement("td");
+  cell.appendChild(make_logo(alphabet, pspm, align["rc"], 
+        align["offset"], "normal_logo"));
+  cell.appendChild(make_logo(alphabet, pspm, !align["rc"], 
+      align_len - (align["offset"] + motif["len"]), "flipped_logo"));
+  row.appendChild(cell);
+  // add the motif source
+  if (motif["prog"] == "meme") {
+    var link = document.createElement("a");
+    link.appendChild(document.createTextNode("MEME"));
+    link.href = "meme_out/meme.html#motif_" + motif["id"];
+    add_cell(row, link);
+  } else if (motif["prog"] == "dreme") {
+    var link = document.createElement("a");
+    link.appendChild(document.createTextNode("DREME"));
+    link.href = "dreme_out/dreme.html?more=" + motif["id"];
+    add_cell(row, link);
+  } else { // AME
+    cell = document.createElement("td");
+    var ame_link = document.createElement("a");
+    ame_link.appendChild(document.createTextNode("AME"));
+    ame_link.href = "ame_out/ame.html#db_" + motif["db"] + "_motif_" + motif["id"];
+    cell.appendChild(ame_link);
+    cell.appendChild(document.createElement("br"));
+    var info = cell;
+    if (motif["url"]) {
+      info = document.createElement("a");
+      info.href = motif["url"];
+      cell.appendChild(info);
+    }
+    var name = (motif["alt"]? motif["alt"] + " (" + motif["id"] + ")" : motif["id"]);
+    info.appendChild(document.createTextNode(data["motif_dbs"][motif["db"]]["name"]));
+    info.appendChild(document.createElement("br"));
+    info.appendChild(document.createTextNode(name));
+    info.href = motif["url"];
+    row.appendChild(cell);
+  }
+  add_text_cell(row, motif["motif_evalue"]);
+  add_text_cell(row, motif["motif_nsites"]);
+  cell = document.createElement("td");
+  var matches = motif["tomtom_matches"];
+  for (var i = 0; i < matches.length && i < 3; i++) {
+    var match = matches[i];
+    if (i != 0) cell.appendChild(document.createElement("br"));
+    var link = document.createElement("a");
+    link.href = motif["prog"] + "_tomtom_out/tomtom.html#match_q_" + 
+      motif["id"] + "_t_" + (match["db"] + 1) + "_" + match["id"];
+    var name = (match["alt"]? match["alt"] + " (" + match["id"] + ")" : match["id"]);
+    link.appendChild(document.createTextNode(name));
+    cell.appendChild(link);
+  }
+  row.appendChild(cell);
+}
+
+function make_logo(alphabet, pspm, rc, offset, className) {
+  if (rc) pspm = pspm.copy().reverse_complement(alphabet);
+  var logo = new Logo(alphabet, "");
+  logo.add_pspm(pspm, offset);
+  var canvas = document.createElement('canvas');
+  canvas.height = 90;
+  canvas.width = 0;
+  canvas.className = className;
+  draw_logo_on_canvas(logo, canvas, false);
+  return canvas;
+}
+
+function make_flip(target) {
+  var flip_activator = document.createElement('span');
+  flip_activator.className = "flip_action";
+  flip_activator.appendChild(document.createTextNode("Flip \u21C6"));
+  flip_activator.flip_target = target;
+  flip_activator.onclick = flip_logos;
+  return flip_activator;
+}
+
+function flip_logos() {
+  toggle_class(this.flip_target, "flipped_logos");
+}
+
+/*
+ * add_cell
+ *
+ * Add a cell to the table row.
+ */
+function add_cell(row, node, cls) {
+  var cell = row.insertCell(row.cells.length);
+  if (node) cell.appendChild(node);
+  if (cls) cell.className = cls;
+}
+
+/*
+ * add_cell
+ *
+ * Add a header cell to the table row.
+ */
+function add_header_cell(row, node, cls) {
+  var th = document.createElement("th");
+  row.appendChild(th);
+  if (node) th.appendChild(node);
+  if (cls) th.className = cls;
+}
+
+/*
+ * add_text_cell
+ *
+ * Add a text cell to the table row.
+ */
+function add_text_cell(row, text, cls) {
+  var node = null;
+  if (typeof(text) != 'undefined') node = document.createTextNode(text);
+  add_cell(row, node, cls);
+}
+
+/*
+ * add_text_header_cell
+ *
+ * Add a text header cell to the table row.
+ */
+function add_text_header_cell(row, text, cls) {
+  var node = null;
+  if (typeof(text) != 'undefined') node = document.createTextNode(text);
+  add_header_cell(row, node, cls);
+}
+
+/*
+ * toggle_class
+ *
+ * Adds or removes a class from the node. If the parameter 'enabled' is not 
+ * passed then the existence of the class will be toggled, otherwise it will be
+ * included if enabled is true.
+ */
+function toggle_class(node, cls, enabled) {
+  var classes = node.className;
+  var list = classes.replace(/^\s+/, '').replace(/\s+$/, '').split(/\s+/);
+  var found = false;
+  for (var i = 0; i < list.length; i++) {
+    if (list[i] == cls) {
+      list.splice(i, 1);
+      i--;
+      found = true;
+    }
+  }
+  if (enabled === undefined) {
+    if (!found) list.push(cls);
+  } else {
+    if (enabled) list.push(cls);
+  }
+  node.className = list.join(" ");
+}
+
+/*
+ * sync_table_columns
+ *
+ * Sets the column widths to be the maximum of the required column widths
+ *
+ */
+function sync_table_columns(tables) {
+  var colw = [];
+  for (var t = 0; t < tables.length; t++) {
+    var table = tables[t];
+    for (var r = 0; r < table.rows.length; r++) {
+      var row = table.rows[r];
+      for (var c = colw.length; c < row.cells.length; c++) {
+        colw[c] = 0;
+      }
+      for (var c = 0; c < row.cells.length; c++) {
+        var cell = row.cells[c];
+        if (cell.offsetWidth > colw[c]) colw[c] = cell.offsetWidth;
+      }
+    }
+  }
+  for (var t = 0; t < tables.length; t++) {
+    var table = tables[t];
+    for (var r = 0; r < table.rows.length; r++) {
+      var row = table.rows[r];
+      for (var c = 0; c < row.cells.length; c++) {
+        var cell = row.cells[c];
+        cell.style.width = colw[c] + "px";
+      }
+    }
   }
 }
