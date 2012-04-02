@@ -228,7 +228,7 @@ class BothLogoWriter(LogoWriter):
             print >> sys.stderr, ("Failed to create PNG file. "
                     "Have you got ghostscript installed?")
 
-# gets the version of the ghostscript version
+# gets the version of the ghostscript program
 _gs_version = []
 def gs_version():
     global _gs_version
@@ -249,12 +249,12 @@ def gs_version():
             _gs_version = [-1]
     return _gs_version
 
-# returns if a version of ghostscript more modern than 9
+# returns if a version of ghostscript more modern than 8.15
 def gs_ok():
     ver = gs_version()
     if ver[0] > 8:
         return True
-    return len(ver) > 1 and ver[1] > 15
+    return ver[0] == 8 and len(ver) > 1 and ver[1] > 15
     
 
 # get array of int zeros (numpy is not standard)
