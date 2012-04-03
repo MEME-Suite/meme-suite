@@ -65,8 +65,8 @@ static void process_command_line(
     "USAGE: createpriors [options] <wiggle file>\n"
     "\n"
     "   Options:\n"
-    "     --alpha <double> (default 10000)\n"
-    "     --beta <double> (default 1.0)\n"
+    "     --alpha <double> (default 1.0)\n"
+    "     --beta <double> (default 10000.0)\n"
     "     --bigwig\n"
     "     --o <output dir> (default=createpriors_out)\n"
     "     --oc <output dir> (default=createpriors_out)\n"
@@ -77,8 +77,8 @@ static void process_command_line(
 
   /* Make sure various options are set to NULL or defaults. */
   options->allow_clobber = TRUE;
-  options->alpha = 10000.0;
-  options->beta = 1.0;
+  options->alpha = 1.0;
+  options->beta = 10000.0;
   options->output_bigwig = FALSE;
   options->output_dirname = "createpriors_out";
   options->output_psp = FALSE;
@@ -142,29 +142,31 @@ static void process_command_line(
 
 }
 
-double linearTransformation(
-  double y_i, 
-  double y_max, 
-  double y_min, 
-  int n, 
-  int beta, 
-  double* sumgy
+static double linear_transformation(
+  double y_i,
+  double y_max,
+  double y_min,
+  unsigned int n,
+  double beta
 ) {
-
-	double g_max = 1;
-	double g_min = (beta * g_max-g_max) / (n - 1);
-	double gy_i;
-	gy_i = g_min + (y_i - 0) * (g_max-g_min) / (y_max - 0); //Y_min is always 0	
-	(*sumgy) += gy_i;
-	return (gy_i);
+  y_min = 0.0;
+	double a = (beta - 1.0) / (n - 1);
+	return (((1.0 - a) / (y_max - y_min)) * (y_i - y_min) + a);
 }
 
-void getFileInfo(char* filename, double* pmax, double* pmin, unsigned* stepsize, unsigned* seqsize) {
+static void get_file_info(
+  char* filename, 
+  double* pmax, 
+  double* pmin, 
+  unsigned* stepsize, 
+  unsigned* seqsize
+) {
 
   // Open wiggle/bed/bigWig file
   struct metaWig *input = metaWigOpen(filename);
   struct slName *chrom, *chromList = metaWigChromList(input);
   *stepsize = (input->sectionList[0]).itemSpan;
+  *seqsize = 0;
   for (chrom = chromList; chrom != NULL; chrom = chrom->next) {
     struct lm *localmem = lmInit(0);
     struct bbiInterval *aList = metaIntervalsForChrom(input, chrom->name, localmem);
@@ -175,6 +177,7 @@ void getFileInfo(char* filename, double* pmax, double* pmin, unsigned* stepsize,
       if (aList->val <= *pmin) {
         *pmin = aList->val;
       }
+      *seqsize += *stepsize;
       aList = aList->next;
     }
   }
@@ -185,7 +188,14 @@ void getFileInfo(char* filename, double* pmax, double* pmin, unsigned* stepsize,
 
  // This function will lack the sum of the positions with value=0 in the variableStep, 
  // also will be X times smalles where step=X or span=X
-double getPriorSum(char* filename, double pmax, double pmin, int n, double beta) {
+static double get_prior_sum(
+  char* filename, 
+  double pmax, 
+  double pmin, 
+  unsigned int n, 
+  int step_size,
+  double beta
+) {
 
 	double priorsum = 0;
 	double score;
@@ -197,7 +207,7 @@ double getPriorSum(char* filename, double pmax, double pmin, int n, double beta)
     struct lm *localmem = lmInit(0);
     struct bbiInterval *aList = metaIntervalsForChrom(input, chrom->name, localmem);
     while(aList) {
-			linearTransformation(aList->val, pmax, pmin, n, beta, &priorsum);
+			priorsum += step_size * linear_transformation(aList->val, pmax, pmin, n, beta);
       aList = aList->next;
     }
   }
@@ -206,6 +216,59 @@ double getPriorSum(char* filename, double pmax, double pmin, int n, double beta)
 
 	return priorsum;
 }
+
+static void create_priors(
+  char* input_filename, 
+  char* output_dir, 
+  int pmax, 
+  int pmin, 
+  unsigned int n, 
+  unsigned int size_variableStep, 
+  double alpha,
+  double beta,
+  double priorsum
+) {
+
+	//Required for the loop below
+	int pos; //position in the chromosome
+	double score = 0; //score per base
+	double gyscore = 0; //linear prior score
+	double priorscore = 0; // raw prior value
+	double gy_score;
+	int result;
+
+  // Open wiggle output file
+  char* wiggle_path = make_path_to_file(output_dir, "priors.wig");
+  FILE *output = fopen(wiggle_path, "wb");
+  // TODO: Check for errors
+
+  // Open wiggle/bed/bigWig input file
+  struct metaWig *input = metaWigOpen(input_filename);
+  struct slName *chrom, *chromList = metaWigChromList(input);
+  for (chrom = chromList; chrom != NULL; chrom = chrom->next) {
+    struct lm *localmem = lmInit(0);
+    struct bbiInterval *aList = metaIntervalsForChrom(input, chrom->name, localmem);
+    fprintf(output,"variableStep chrom=%s span=%d\n", chrom->name, size_variableStep);
+    while(aList) {
+
+      pos = aList->start;
+      score = aList->val;
+			gy_score = linear_transformation(score, pmax, pmin, n, beta);
+			
+			//Transform / scale linear score
+			priorscore = (gy_score * beta) / priorsum;
+
+      fprintf(output, "%d\t%f\n", pos + 1, priorscore);
+
+      aList = aList->next;
+    }
+  }
+  slFreeList(&chromList);
+  metaWigClose(&input);
+  fclose(output);
+	
+}
+
 
 /*************************************************************************
  * Entry point for createpriors
@@ -230,7 +293,7 @@ int main(int argc, char *argv[]) {
     return EXIT_FAILURE;
   }
 
-	fprintf(stderr, "* Creating a prior with alpha=%f and beta=%f\n", options.alpha, options.beta);
+	fprintf(stderr, "Creating priors with alpha=%3.1f and beta=%.0f\n", options.alpha, options.beta);
 
   // Create output directory
   if (create_output_directory(
@@ -245,15 +308,32 @@ int main(int argc, char *argv[]) {
 
   double pmax = 0.0;
   double pmin = 1.0;
-  unsigned sequence_size = 0;
-  unsigned step_size = 0;
+  unsigned int sequence_size = 0;
+  unsigned int step_size = 0;
 
 	// Get the max/min values of the file.
-	getFileInfo(options.wiggle_filename, &pmax, &pmin, &step_size, &sequence_size);
+	get_file_info(options.wiggle_filename, &pmax, &pmin, &step_size, &sequence_size);
 
-	printf("%f %f %d %d\n", pmax, pmin, step_size, sequence_size);
+	double priorsum = get_prior_sum(
+    options.wiggle_filename, 
+    pmax, 
+    pmin, 
+    sequence_size, 
+    step_size,
+    options.beta
+  );
 
-	double priorsum = getPriorSum(options.wiggle_filename, pmax, pmin, sequence_size, options.beta);
+	create_priors(
+    options.wiggle_filename, 
+    options.output_dirname, 
+    pmax, 
+    pmin, 
+    sequence_size, 
+    step_size,
+    options.alpha, 
+    options.beta, 
+    priorsum 
+  );
 
   return 0;
 }
