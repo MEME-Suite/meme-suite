@@ -41,6 +41,37 @@ function name_from_source(source) {
   return noext.replace(/_/g, " ");
 }
 
+
+//
+// See http://stackoverflow.com/questions/814613/how-to-read-get-data-from-a-url-using-javascript
+// Slightly modified with information from
+// https://developer.mozilla.org/en/DOM/window.location
+//
+function parse_params() {
+  var search = window.location.search;
+  var queryStart = search.indexOf("?") + 1;
+  var queryEnd   = search.indexOf("#") + 1 || search.length + 1;
+  var query      = search.slice(queryStart, queryEnd - 1);
+
+  if (query === search || query === "") return {};
+
+  var params  = {};
+  var nvPairs = query.replace(/\+/g, " ").split("&");
+
+  for (var i=0; i<nvPairs.length; i++) {
+    var nv = nvPairs[i].split("=");
+    var n  = decodeURIComponent(nv[0]);
+    var v  = decodeURIComponent(nv[1]);
+    // allow a name to be used multiple times
+    // storing each value in the array
+    if ( !(n in params) ) {
+      params[n] = [];
+    }
+    params[n].push(nv.length === 2 ? v : null);
+  }
+  return params;
+}
+
 /*
  * pre_load_setup
  *
@@ -55,11 +86,32 @@ function pre_load_setup() {
   }
   var motifs = data["motifs"];
   motifs.sort(sort_evalue);
-  var select_num = Math.min(3, motifs.length);
-  for (var i = 0; i < select_num; i++) {
-    var motif = motifs[i];
-    motif["colouri"] = i+1;
-    s_motifs[i] = motif;
+  var params = parse_params();
+  if (params["show"]) {
+    var select_num = 0;
+    var showlist = params["show"];
+    for (var i = 0; i < showlist.length; i++) {
+      var show = showlist[i];
+      var parts = show.match(/^db(\d+) (.+)$/);
+      var db = parseInt(parts[1]);
+      var id = parts[2];
+      // loop over the motifs looking for a match
+      for (var j = 0; j < motifs.length; j++) {
+        var motif = motifs[j];
+        if (motif["db"] == db && motif["id"] == id) {
+          motif["colouri"] = select_num + 1;
+          s_motifs[select_num] = motif;
+          select_num++;
+        }
+      }
+    }
+  } else {
+    var select_num = Math.min(3, motifs.length);
+    for (var i = 0; i < select_num; i++) {
+      var motif = motifs[i];
+      motif["colouri"] = i+1;
+      s_motifs[i] = motif;
+    }
   }
   var seq_db = data['sequence_db'];
   if (!seq_db['name']) seq_db['name'] = name_from_source(seq_db['source']);
@@ -968,546 +1020,17 @@ function make_MP_graph2(ctx, width, height) {
   for (var i = 0; i < s_motifs.length; i++) 
     if (s_motifs[i] != null) motifs.push(s_motifs[i]);
   motifs.sort(sort_evalue);
-  var graph = calc_graph(type, windo, data['seqlen'], motifs);
-  draw_graph(ctx, width, height, graph, legend, legend_x, legend_y);
-}
-
-/*
- * calc_graph
- *
- * Calculate the lines that make up the graph
- */
-function calc_graph(type, windo, seq_len, motifs) {
-  var  min = (motifs.length == 0 ? 0 : motifs[0]['sites'].length);
-  for (var i = 1; i < motifs.length; i++) 
-    if (motifs[i]['sites'].length < min) min = motifs[i]['sites'].length;
-  if (min < windo) {
-    return {'lines': [], 'scale': calc_Y_scale(1.0), 'start': -(seq_len / 2), 
-      'length': seq_len, 'thin_lines': false};
-  }
-  var graph = {};
-  // find sequence mid point
-  var mid = seq_len / 2;
-  var lines;
-  switch (type) {
-    case 0:
-      lines = calc_moving_avg(motifs, seq_len, windo);
-      break;
-    case 1:
-      lines = calc_weighted_moving_avg(motifs, seq_len, windo);
-      break;
-    default:
-      throw "Unknown graph type (" + type + ")";
-  }
-  var max_prob = trim_lines(lines);
-  graph['thin_lines'] = windo < 10;
-  graph['lines'] = lines;
-  graph['scale'] = calc_Y_scale(max_prob);
-  graph['start'] = -mid;
-  graph['length'] = seq_len;
-  return graph;
-}
-
-/*
- * calc_weighted_moving_avg
- *
- * Smooth the lines by applying a weighted moving average function
- */
-function calc_weighted_moving_avg(motifs, sequence_length, windo) {
-  var lines = [];
-  // calculate weights
-  var half_window = windo / 2;
-  var weights = [];
-  var total_weight = 0;
-  for (var i = 0; i < windo; i++) {
-    var pos = i + 0.5;
-    var weight = (pos < half_window ? pos / half_window : (windo - pos) / half_window);
-    weights.push(weight);
-    total_weight += weight;
-  }
-  // calculate points
+  var rset = new CentrimoRSet(data["seqlen"]);
   for (var i = 0; i < motifs.length; i++) {
     var motif = motifs[i];
-    var sites = motif['sites'];
-    var x = [];
-    var y = [];
-    var xpos = (motif.len / 2) - (sequence_length / 2) + half_window;
-    var end = sites.length - windo;
-    for (var j = 0; j < end; j++, xpos += 1) {
-      var sum = 0;
-      for (var k = 0; k < windo; k++) {
-        sum += sites[j + k] * weights[k];
-      }
-      var avg = sum / total_weight;
-      var prob = avg / motif['total_sites'];
-      y.push(prob);
-      x.push(xpos);
-    }
-    var name = motif['id'];
-    if (motif['alt']) name = motif['alt'] + " " + motif['id'];
-    lines.push({'x': x, 'y': y, 'id': name, 'pv': 'p=' + pvstr(motif), 'colouri': motif['colouri']});
+    var name = motif["id"];
+    if (motif["alt"]) name = motif["alt"] + " " + motif["id"];
+    var sig = "p=" + pvstr(motif);
+    var colour = palate[motif["colouri"]];
+    rset.add(motif["len"], motif["total_sites"], motif["sites"], name, sig, colour);
   }
-  return lines;
+  var weights = (type == 1 ? triangular_weights(windo) : uniform_weights(windo));
+  var graph = new CentrimoGraph(rset, weights, "CentriMo " + data["version"]);
+  graph.draw_graph(ctx, width, height, legend, legend_x, legend_y);
 }
 
-/*
- * calc_moving_avg
- *
- * Takes the probabilities for each of the sites in the
- * sequence and generates smoothed probabilities using
- * a moving average.
- */
-function calc_moving_avg(motifs, sequence_length, windo) {
-  var lines = [];
-  // calculate weights
-  var half_window = windo / 2;
-  // calculate points
-  for (var i = 0; i < motifs.length; i++) {
-    var motif = motifs[i];
-    var sites = motif['sites'];
-    var x = [];
-    var y = [];
-    var xpos = (motif.len / 2) - (sequence_length / 2) + half_window;
-    var end = sites.length - windo;
-    for (var j = 0; j < end; j++, xpos += 1) {
-      var sum = 0;
-      for (var k = 0; k < windo; k++) {
-        sum += sites[j + k];
-      }
-      var avg = sum / windo;
-      var prob = avg / motif['total_sites'];
-      y.push(prob);
-      x.push(xpos);
-    }
-    var name = motif['id'];
-    if (motif['alt']) name = motif['alt'] + " " + motif['id'];
-    lines.push({'x': x, 'y': y, 'id': name, 'pv': 'p=' + pvstr(motif), 'colouri': motif['colouri']});
-  }
-  return lines;
-}
-
-/*
- * trim_lines
- *
- * Trims the edges of the lines so they all align.
- */
-function trim_lines(lines) {
-  var max_prob = -INT_MAX;
-  var left = -INT_MAX;
-  var right = INT_MAX;
-  for (var i = 0; i < lines.length; i++) {
-    var line = lines[i];
-    var x = line['x'];
-    if (x.length > 0) {
-      if (x[0] > left) left = x[0];
-      if (x[x.length - 1] < right) right = x[x.length - 1];
-    }
-  }
-  if (left == right) {
-    lines.splice(0, lines.length);
-    return 1.0;
-  }
-  for (var i = 0; i < lines.length; i++) {
-    var line = lines[i];
-    var x = line['x'];
-    var y = line['y'];
-    var left_i = 0;
-    while (left_i < x.length && x[left_i] < left) left_i++;
-    if (left_i == x.length) { 
-      // not enough line to trim, remove line
-      lines.splice(i, 1);
-      i--;
-      continue
-    }
-    if (left_i == 0) {
-      // no trim required
-    } else if (x[left_i] == left) {
-      // remove some elements
-      x.splice(0, left_i);
-      y.splice(0, left_i);
-    } else {
-      // remove some elements and interpolate a new one
-      var gradient = (y[left_i] - y[left_i-1]) / (x[left_i] - x[left_i-1]);
-      var run = left - x[left_i-1];
-      var left_y = y[left_i-1] + gradient * run;
-      x.splice(0, left_i, left);
-      y.splice(0, left_i, left_y);
-    }
-    var right_i = x.length - 1;
-    while (right_i >= 0 && x[right_i] > right) right_i--;
-    if (right_i == 0) {
-      // not enough line to trim, remove line
-      lines.splice(i, 1);
-      i--;
-      continue;
-    }
-    if (right_i == (x.length - 1)) {
-      // no trim required
-    } else if (x[right_i] == right) {
-      // remove some elements
-      x.splice(right_i + 1, x.length - right_i - 1);
-      y.splice(right_i + 1, y.length - right_i - 1);
-    } else {
-      // remove some elements and interpolate a new one
-      var gradient = (y[right_i+1] - y[right_i]) / (x[right_i+1] - x[right_i]);
-      var run = right - x[right_i];
-      var right_y = y[right_i] + gradient * run;
-      x.splice(right_i + 1, x.length - right_i - 1, right);
-      y.splice(right_i + 1, y.length - right_i - 1, right_y);
-    }
-    for (var j = 0; j < y.length; j++) {
-      if (y[j] > max_prob) max_prob = y[j];
-    }
-  }
-  return max_prob;
-}
-
-/*
- * calc_Y_scale
- *
- * Calculates the increments on the y axis
- */
-function calc_Y_scale(max_prob) {
-  if (max_prob == 0) return {'max': 0.01, 'inc': 0.002, 'digits':3};
-  // find the minimum number of decimals needed to display the largest
-  // digit of the maximum probability
-  var decimals = Math.ceil(-(Math.log(max_prob) / Math.log(10)));
-  // calculate an increment which is (at minimum) 10 times smaller the the max
-  var inc = Math.pow(10, -(decimals+1));
-  // round-up the maximum probabilty to its largest digit
-  var rounder = Math.pow(10, decimals);
-  var max = Math.ceil(max_prob * rounder) / rounder;
-  // adjust the increment so it's between 5 and 12 times the maximum
-  // probability
-  if (inc * 5 < max && inc * 12 > max) {
-    inc *= 1;
-  } else if (inc * 10 < max && inc * 24 > max) {
-    inc *= 2;
-  } else if (inc * 25 < max && inc * 60 > max) {
-    inc *= 5;
-  } else if (inc * 50 < max && inc * 120 > max) {
-    inc *= 10;
-  }
-  while (max - inc >= max_prob) max -= inc;
-  return {'max': max, 'inc': inc, 'digits': decimals+1};
-  
-}
-
-/*
- * draw_graph
- *
- * Draws a motif probability graph
- */
-function draw_graph(ctx, w, h, graph, legend, legend_x, legend_y) {
-  var gap = 10;
-  var l_margin = gap + 30 + 10 * (2 + graph['scale']['digits']);
-  var t_margin = 20;
-  var b_margin = 60;
-  var r_margin = 10;
-  legend_metrics = measure_legend(ctx, graph);
-  // setting global
-  legend_width = legend_metrics['width'];
-  legend_height = legend_metrics['height'];
-  // constrain legend to within graph area
-  legend_x = Math.round(legend_x);
-  legend_y = Math.round(legend_y);
-  if (legend_x < (l_margin + gap)) {
-    legend_x = l_margin + gap;
-  } else if ((legend_x + legend_metrics['width']) > (w - r_margin - gap)) {
-    legend_x = w - r_margin - legend_metrics['width'] - gap;
-  }
-  if (legend_y < (t_margin + gap)) {
-    legend_y = t_margin + gap;
-  } else if ((legend_y + legend_metrics['height']) > (h - b_margin - gap)) {
-    legend_y = h - b_margin - legend_metrics['height'] - gap;
-  }
-
-  // draw graph
-  ctx.save();
-  // draw border
-  ctx.beginPath();
-  ctx.moveTo(l_margin - 0.5, t_margin +0.5);
-  ctx.lineTo(l_margin - 0.5, h - (b_margin - 0.5));
-  ctx.lineTo(w - r_margin - 0.5, h - (b_margin - 0.5));
-  ctx.lineTo(w - r_margin - 0.5, t_margin +0.5);
-  ctx.closePath();
-  ctx.stroke();
-  // draw fineprint
-  ctx.save();
-  ctx.font = "9px Helvetica";
-  ctx.textAlign = "right";
-  ctx.textBaseline = "bottom";
-  //ctx.fillText("CentriMo " + data["version"], w - r_margin, t_margin - 2);
-  ctx.fillText("CentriMo " + data["version"], w - 1, h - 2);
-  ctx.restore();
-  // draw y axis
-  ctx.save();
-  ctx.translate(l_margin, t_margin);
-  draw_y_axis(ctx, 0, h - (t_margin + b_margin), graph);
-  ctx.restore();
-  // draw y labels
-  ctx.save();
-  ctx.translate(gap, t_margin);
-  draw_y_axis_label(ctx, l_margin, h - (t_margin + b_margin));
-  ctx.restore();
-  // draw x axis
-  ctx.save();
-  ctx.translate(l_margin, h - b_margin);
-  draw_x_axis(ctx, w - (l_margin + r_margin), b_margin, graph);
-  ctx.restore();
-  // draw top axis
-  ctx.save();
-  ctx.translate(l_margin, t_margin);
-  draw_top_axis(ctx, w - (l_margin + r_margin), 0, graph);
-  ctx.restore();
-  // draw x axis labels
-  ctx.save();
-  ctx.translate(l_margin, h - b_margin);
-  draw_x_axis_label(ctx, w - (l_margin + r_margin), b_margin - gap);
-  ctx.restore();
-  // draw lines
-  ctx.save();
-  ctx.translate(l_margin, t_margin);
-  draw_lines(ctx, w - (l_margin + r_margin), h - (t_margin + b_margin), graph);
-  ctx.restore();
-  // draw legend
-  if (legend != 0) { 
-    ctx.save();
-    ctx.translate(legend_x, legend_y);
-    draw_legend(ctx, graph, legend_metrics);
-    ctx.restore();
-  }
-  ctx.restore();
-}
-
-/*
- * draw_x_axis
- */
-function draw_x_axis(ctx, w, h, graph) {
-  ctx.save();
-  ctx.translate(w / 2, 0);
-  var tick_max = graph['length'] / 2;
-  var nticks = 5
-  var tick_inc = Math.round(tick_max / (10*nticks)) * 10
-  var scale_x = w / graph['length'];
-  ctx.beginPath();
-  ctx.moveTo(0.5, -5);
-  ctx.lineTo(0.5, 3);
-  ctx.stroke();
-  ctx.font = "14pt Helvetica";
-  ctx.textBaseline = "top";
-  ctx.textAlign = "center";
-  ctx.fillText("0", 0, 5);
-  //for (var i = 50; i < tick_max; i += 50) {
-  for (var i = tick_inc; i < tick_max; i += tick_inc) {
-    var x = Math.round(i * scale_x) + 0.5;
-    ctx.beginPath();
-    ctx.moveTo(x, -5);
-    ctx.lineTo(x, 3);
-    ctx.stroke();
-    ctx.fillText(""+i, x, 5);
-    ctx.beginPath();
-    ctx.moveTo(-x, -5);
-    ctx.lineTo(-x, 3);
-    ctx.stroke();
-    ctx.fillText(""+(-i), -x, 5);
-  }
-  ctx.restore();
-}
-
-/*
- * draw_top_axis
- */
-function draw_top_axis(ctx, w, h, graph) {
-  ctx.save();
-  ctx.translate(w / 2, 0);
-  var tick_max = graph['length'] / 2;
-  var scale_x = w / graph['length'];
-  ctx.beginPath();
-  ctx.moveTo(0.5, 0);
-  ctx.lineTo(0.5, 8);
-  ctx.stroke();
-  for (var i = 50; i < tick_max; i += 50) {
-    var x = Math.round(i * scale_x) + 0.5;
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, 8);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(-x, 0);
-    ctx.lineTo(-x, 8);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-/*
- * draw_x_axis_label
- */
-function draw_x_axis_label(ctx, w, h) {
-  ctx.save();
-  ctx.font = "14pt Helvetica";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "bottom";
-  ctx.fillText("Position of Best Site in Sequence", w/2, h);
-  ctx.restore();
-}
-
-/*
- * draw_y_axis
- */
-function draw_y_axis(ctx, w, h, graph) {
-  var scale = graph['scale'];
-  ctx.save();
-  ctx.font = "14pt Helvetica";
-  ctx.textBaseline = "middle";
-  ctx.textAlign = "right";
-
-  var y_scale = h / scale['max'];
-  for (var p = 0; p < scale['max']; p += scale['inc']) {
-    var y = Math.round(h - p * y_scale) + 0.5;
-    draw_y_tic(ctx, scale['digits'], y, p);
-  }
-  draw_y_tic(ctx, scale['digits'], 0.5, scale['max']);
-
-  ctx.restore();
-}
-
-/*
- * draw_y_tic
- */
-function draw_y_tic(ctx, digits, y, p) {
-  ctx.beginPath();
-  ctx.moveTo(5, y);
-  ctx.lineTo(-3, y);
-  ctx.stroke();
-  ctx.fillText(p.toFixed(digits), -5, y);
-}
-
-/*
- * draw_y_axis_label
- */
-function draw_y_axis_label(ctx, w, h) {
-  ctx.save();
-  ctx.translate(0, h/2);
-  ctx.rotate(-Math.PI / 2);
-  ctx.font = "14pt Helvetica";
-  ctx.textBaseline = "top";
-  ctx.textAlign = "center";
-  ctx.fillText("Probability", 0, 0);
-  ctx.restore();
-}
-
-/*
- * draw_lines
- */
-function draw_lines(ctx, w, h, graph, thin_lines) {
-  ctx.save();
-  ctx.translate(w/2, 0);
-  ctx.strokeStyle = '#DDD';
-  ctx.beginPath();
-  ctx.moveTo(0.5, 8);
-  ctx.lineTo(0.5, h-8);
-  ctx.stroke();
-  ctx.restore();
-  if (graph == null) return;
-  ctx.save();
-  ctx.lineJoin = "bevel";
-  ctx.miterLimit = 0;
-  ctx.lineWidth = (graph['thin_lines'] ? 1 : 3);
-  var lines = graph['lines'];
-  var scale_y = h / graph['scale']['max'];
-  var scale_x = w / graph['length'];
-  for (var i = 0; i < lines.length; i++) {
-    var line = lines[i];
-    var x_points = line['x'];
-    var y_points = line['y'];
-    ctx.strokeStyle = palate[line['colouri']];
-    ctx.beginPath();
-    for (var j = 0; j < x_points.length; j++) {
-      if (isNaN(x_points[j])) throw "X NaN!";
-      if (isNaN(y_points[j])) throw "Y NaN!";
-      var x = (x_points[j] - graph['start']) * scale_x;
-      var y = h - y_points[j] * scale_y;
-      if (j == 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-/*
- * measure_legend
- */
-function measure_legend(ctx, graph) {
-  var lw, lh, sq_w, id_w, pv_w, lines;
-  // get the lines
-  lines = graph['lines'];
-  // legend height is a function of the line count
-  lh = Math.round(lines.length * MPG.legend_line * 1.2 + 2 * MPG.legend_pad);
-  // calculate the column widths
-  sq_w = MPG.legend_line - 2;
-  id_w = 0;
-  pv_w = 0;
-  ctx.save();
-  ctx.font = "" + MPG.legend_line + "px " + MPG.legend_font; 
-  for (var i = 0; i < lines.length; i++) {
-    var line, len;
-    line = lines[i];
-    len = ctx.measureText(line['id']).width;
-    if (id_w < len) id_w = len;
-    len = ctx.measureText(line['pv']).width;
-    if (pv_w < len) pv_w = len;
-  }
-  ctx.restore();
-  // legend width is a function of the column widths
-  lw = id_w + pv_w + sq_w + 4 * MPG.legend_pad;
-
-  return {'width': lw, 'height': lh, 'id_width': id_w, 'pv_width': pv_w, 'sq_width': sq_w};
-}
-
-/*
- * draw_legend
- */
-function draw_legend(ctx, graph, metrics) {
-  var ln_h, pad, w, h, id_w, pv_w, sq_w, id_x, pv_x, sq_x;
-  var lines = graph['lines'];
-  if (lines.length == 0) return;
-  ln_h = MPG.legend_line;
-  pad = MPG.legend_pad;
-  w = metrics['width'];
-  h = metrics['height'];
-  id_w = metrics['id_width'];
-  pv_w = metrics['pv_width'];
-  sq_w = metrics['sq_width'];
-  id_x = 0;
-  pv_x = id_x + id_w + pad;
-  sq_x = pv_x + pv_w + pad;
-
-  ctx.save();
-  ctx.font = "" + ln_h + "px " + MPG.legend_font; 
-  ctx.textAlign = "left";
-  ctx.textBaseline = "alphabetic";
-  // draw it
-  ctx.save();
-  ctx.fillStyle = 'white';
-  ctx.fillRect(0.5, 0.5, w-1, h-1);
-  ctx.strokeStyle = 'black';
-  ctx.strokeRect(0.5, 0.5, w-1, h-1);
-  ctx.restore();
-  ctx.translate(pad, pad);
-  ctx.fillStyle = "black";
-  for (var i = 0; i < lines.length; i++) {
-    var line = lines[i];
-    ctx.translate(0, ln_h);
-    ctx.save();
-    ctx.fillStyle = palate[line['colouri']];
-    ctx.fillRect(sq_x, -sq_w + 0.1 * ln_h, sq_w, sq_w);
-    ctx.restore();
-    ctx.fillText(line['id'], id_x, 0);
-    ctx.fillText(line['pv'], pv_x, 0);
-    ctx.translate(0, 0.2 * ln_h);
-  }
-  ctx.restore();
-}

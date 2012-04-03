@@ -43,6 +43,9 @@ meme-chip [options] <sequences>
 use strict;
 use warnings;
 
+use Carp;
+$SIG{ __DIE__ } = sub { Carp::confess( @_ ) };
+
 use Cwd qw(abs_path);
 use Data::Dumper;
 use Fcntl qw(O_CREAT O_RDONLY O_WRONLY O_TRUNC SEEK_SET);
@@ -286,6 +289,15 @@ sub job_ok {
   return defined($entry) && $entry->{STATUS} == 0;
 }
 
+sub nmotifs {
+  my ($registry, $job) = @_;
+  my $entry = $registry->{$job};
+  if (defined($entry) && $entry->{STATUS} == 0) {
+    return $entry->{NMOTIFS};
+  }
+  return 0;
+}
+
 #
 # Run a job and do something with the command line and stuff...
 #
@@ -365,7 +377,7 @@ sub sequences {
   my $seqs_centered_w_bg = catfile($opts->{OUT_DIR}, "seqs-centered_w_bg");
   my $seqs_sampled = catfile($opts->{OUT_DIR}, "seqs-sampled");
   my $seqs_discarded = catfile($opts->{OUT_DIR}, "seqs-discarded");
-  my $count;
+  my ($count, $min_len, $max_len, $avg_len, $total_len);
   
   # link the sequences to sequences in the output directory if they 
   # aren't already there
@@ -401,8 +413,13 @@ sub sequences {
   my $metrics;
   &run_job($opts, $registry, 'count_seqs', [], {PROG => 'getsize', BIN => $bin_dir, 
       ARGS => [$seqs],OUT_VAR => \$metrics, OUT_NAME => '$metrics'});
-  die("getsize failed me...") unless ($metrics =~ m/^(\d+)\s/);
+  die("getsize failed me...") unless ($metrics =~ m/^(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\d+)\s/);
   $count = $1;
+  $min_len = $2;
+  $max_len = $3;
+  $avg_len = $4;
+  $total_len = $5;
+  
 
   # cut out the center of the sequences
   if ($opts->{CCUT}) {
@@ -437,7 +454,10 @@ sub sequences {
   # return the sequences
   return {BG => $bfile, ORIGINAL => $seqs, CENTERED => $seqs_centered, 
     SHUFFLED => $seqs_shuffled, CENTERED_W_BG => $seqs_centered_w_bg, 
-    SUBSAMPLED => $seqs_sampled, DISCARDED => $seqs_discarded, COUNT => $count};
+    SUBSAMPLED => $seqs_sampled, DISCARDED => $seqs_discarded, COUNT => $count,
+    MIN_LEN => $min_len, MAX_LEN => $max_len, AVG_LEN => $avg_len, 
+    TOTAL_LEN => $total_len
+  };
 }
 
 #
@@ -457,6 +477,7 @@ sub parse_motifs {
   foreach my $motif (@motifs) {
     $motif->{db} = $db;
     $motif->{prog} = $prog;
+    $motif->{sig} = $motif->{evalue};
   }
   return @motifs;
 }
@@ -538,7 +559,8 @@ sub load_ame_motifs {
       alt => $info_motif->{alt}, url => $info_motif->{url},
       width => $info_motif->{len}, sites => $info_motif->{motif_nsites},
       pseudo => $info->{data}->{options}->{pseudocount},
-      evalue => $info_motif->{motif_evalue}, pspm => {}, prog => 'ame'
+      evalue => $info_motif->{motif_evalue}, pspm => {}, prog => 'ame',
+      sig => $info_motif->{corrected_pvalue}
     };
     for (my $j = 0; $j < scalar(@alph); $j++) {
       my $letter = $alph[$j];
@@ -769,6 +791,7 @@ sub align_motifs {
   for (my $g = 0; $g < scalar(@groups); $g++) {
     my $group = $groups[$g];
     next unless (@{$group}); # skip empty groups
+    @{$group} = sort {&motif_sig_cmp($motifs->[$a], $motifs->[$b])} @{$group};
     # determine the best orientation for the motifs by counting
     # the number of AME motifs that are reverse complemented relative 
     # to the first motif vs the total number of AME motifs. 
@@ -820,7 +843,13 @@ sub align_motifs {
     }
     push(@group_align, \@align);
   }
+  @group_align = sort {&motif_sig_cmp($motifs->[$a->[0]->{motif}], $motifs->[$b->[0]->{motif}])} @group_align;
   return \@group_align;
+}
+
+sub motif_sig_cmp {
+  my ($m1, $m2) = @_;
+  return $m1->{sig} <=> $m2->{sig};
 }
 
 sub tomtom {
@@ -894,13 +923,19 @@ sub centrimo {
   my ($opts, $registry, $seqs, $motifs) = @_;
 
   my @motif_inputs = ();
-  if (&job_ok($registry, 'meme') && $registry->{meme}->{NMOTIFS} > 0) {
+  my @db_map = ();
+  if (&nmotifs($registry, 'meme') > 0) {
     push(@motif_inputs, catfile($registry->{meme}->{DIR}, 'meme.xml'));
+    push(@db_map, -1);
   }
-  if (&job_ok($registry, 'dreme') && $registry->{dreme}->{NMOTIFS} > 0) {
+  if (&nmotifs($registry, 'dreme') > 0) {
     push(@motif_inputs, catfile($registry->{dreme}->{DIR}, 'dreme.xml'));
+    push(@db_map, -2);
   }
   push(@motif_inputs, @{$opts->{DBS}});
+  foreach (0 .. (scalar(@{$opts->{DBS}}) - 1)) {
+    push(@db_map, $_);
+  }
   return unless @motif_inputs;
 
   my $centrimo_dir = catdir($opts->{OUT_DIR}, 'centrimo_out');
@@ -911,14 +946,30 @@ sub centrimo {
 
   return unless &job_ok($registry, 'centrimo');
 
+  # create a lookup table so we can look up our motifs using the
+  # centrimo results
+  my %m_map = ();
+  for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
+    my $motif = $motifs->[$i];
+    $m_map{$motif->{db}} = {} unless defined($m_map{$motif->{db}});
+    $m_map{$motif->{db}}->{$motif->{id}} = $motif;
+  }
+
   my $parser = new JsonRdr();
   my $info = $parser->load_file(catfile($centrimo_dir, 'centrimo.html'));
-
-  print Dumper($info);
+  $seqs->{CENTRIMO_SEQLEN} = $info->{data}->{seqlen};
+  my $info_motifs = $info->{data}->{motifs};
+  for (my $i = 0; $i < scalar(@{$info_motifs}); $i++) {
+    my $info_motif = $info_motifs->[$i];
+    my $motif = $m_map{$db_map[$info_motif->{db}]}->{$info_motif->{id}};
+    next unless $motif;
+    $motif->{centrimo_sites} = $info_motif->{sites};
+    $motif->{centrimo_total_sites} = $info_motif->{total_sites};
+  }
 }
 
 sub output_memechip_data {
-  my ($opts, $motifs, $align) = @_;
+  my ($opts, $registry, $seqs, $motifs, $align) = @_;
   my @alph = qw(A C G T);
   my $htmlwr = new HtmlMonolithWr($etc_dir, 'meme-chip_template.html', 
       catfile($opts->{OUT_DIR}, 'index.html'), 'meme-chip_data.js' => 'data');
@@ -927,10 +978,26 @@ sub output_memechip_data {
   $jsonwr->str_prop('revision', $revision);
   $jsonwr->str_prop('release', $release);
   $jsonwr->str_array_prop('cmd', @cmd);
+  $jsonwr->property('programs');
+  $jsonwr->start_object_value();
+  $jsonwr->property('meme');
+  $jsonwr->start_object_value();
+  $jsonwr->str_prop('count', &nmotifs($registry, 'meme'));
+  $jsonwr->end_object_value();
+  $jsonwr->property('dreme');
+  $jsonwr->start_object_value();
+  $jsonwr->str_prop('count', &nmotifs($registry, 'dreme'));
+  $jsonwr->end_object_value();
+  $jsonwr->property('ame');
+  $jsonwr->start_object_value();
+  $jsonwr->str_prop('count', &nmotifs($registry, 'ame'));
+  $jsonwr->end_object_value();
+  $jsonwr->end_object_value();
   $jsonwr->property('sequence_db');
   $jsonwr->start_object_value();
   $jsonwr->str_prop('source', $opts->{SEQUENCES});
-  $jsonwr->num_prop('count', 0); #TODO
+  $jsonwr->num_prop('count', $seqs->{COUNT});
+  $jsonwr->num_prop('centrimo_seqlen', $seqs->{CENTRIMO_SEQLEN});
   $jsonwr->end_object_value();
   $jsonwr->property("motif_dbs");
   $jsonwr->start_array_value();
@@ -954,6 +1021,7 @@ sub output_memechip_data {
     $jsonwr->num_prop('motif_evalue', $motif->{evalue});
     $jsonwr->num_prop('motif_nsites', $motif->{sites});
     $jsonwr->str_prop('url', $motif->{url}) if ($motif->{url});
+    $jsonwr->num_prop('sig', $motif->{sig});
     $jsonwr->property('pwm');
     $jsonwr->start_array_value();
     for (my $j = 0; $j < $motif->{width}; $j++) {
@@ -975,6 +1043,10 @@ sub output_memechip_data {
       $jsonwr->end_object_value();
     }
     $jsonwr->end_array_value();
+    if ($motif->{centrimo_total_sites}) {
+      $jsonwr->num_prop('centrimo_total_sites', $motif->{centrimo_total_sites});
+      $jsonwr->num_array_prop('centrimo_sites', @{$motif->{centrimo_sites}});
+    }
     $jsonwr->end_object_value();
   }
   $jsonwr->end_array_value();
@@ -1014,6 +1086,6 @@ sub main {
   &centrimo($opts, $registry, $seqs, \@motifs);
   my $align = &align_motifs($opts, $registry, \@motifs);
 
-  &output_memechip_data($opts, \@motifs, $align);
+  &output_memechip_data($opts, $registry, $seqs, \@motifs, $align);
 }
 

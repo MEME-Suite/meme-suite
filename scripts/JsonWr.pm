@@ -118,7 +118,7 @@ sub nstr_value {
 sub num_value {
   my $self = shift;
   my ($value) = @_;
-  die("Not a number!") unless looks_like_number($value);
+  die("Value $value is not a number!") unless looks_like_number($value);
   $self->_write_value($value);
 }
 

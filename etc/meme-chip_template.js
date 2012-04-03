@@ -127,8 +127,10 @@ function make_tiled_logos() {
   var dna_alphabet = new Alphabet("ACGT", "A 0.25 C 0.25 G 0.25 T 0.25");
   var groups = data['groups'];
   var motifs = data['motifs'];
+  var seq_len = data["sequence_db"]["centrimo_seqlen"];
   var logos = $('logos');
   var sync_tables = [];
+  toggle_class(logos, "more_logos", 1);
 
   for (var i = 0; i < groups.length; i++) {
     var alignment = groups[i];
@@ -150,28 +152,32 @@ function make_tiled_logos() {
     var thead = document.createElement('thead');
     tbl.appendChild(thead);
     var rhead = thead.insertRow(thead.rows.length);
-    add_text_header_cell(rhead, "Alignment");
+    add_text_header_cell(rhead, "Motif Logos");
     add_text_header_cell(rhead, "Source");
     add_text_header_cell(rhead, "E-value");
-    add_text_header_cell(rhead, "Sites");
-    add_text_header_cell(rhead, "Top Matches");
+    add_text_header_cell(rhead, "Similar Known Motifs");
+    add_text_header_cell(rhead, "Distribution");
 
     // insert motifs in the table
     var tbody = document.createElement('tbody');
     tbl.appendChild(tbody);
     for (var j = 0; j < alignment.length; j++) {
-      make_alignment_row(dna_alphabet, motifs, tbody, align_len, alignment[j]);
+      make_alignment_row(dna_alphabet, seq_len, motifs, tbody, align_len, alignment[j], j != 0);
     }
     motifbox.appendChild(tbl);
     motifbox.appendChild(make_flip(motifbox));
+    if (alignment.length > 1) 
+      motifbox.appendChild(make_expand(motifbox, alignment.length));
     logos.appendChild(motifbox);
   }
   sync_table_columns(sync_tables);
+  toggle_class(logos, "more_logos", 0);
 }
 
-function make_alignment_row(alphabet, motifs, tbody, align_len, align) {
+function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, more) {
   // create the row
   var row = tbody.insertRow(tbody.rows.length);
+  if (more) row.className = "more_logo";
   // get the motif information
   var motif = motifs[align["motif"]];
   var pspm = new Pspm(motif["pwm"], motif["id"], 0, 0, 
@@ -197,25 +203,15 @@ function make_alignment_row(alphabet, motifs, tbody, align_len, align) {
   } else { // AME
     cell = document.createElement("td");
     var ame_link = document.createElement("a");
-    ame_link.appendChild(document.createTextNode("AME"));
-    ame_link.href = "ame_out/ame.html#db_" + motif["db"] + "_motif_" + motif["id"];
-    cell.appendChild(ame_link);
-    cell.appendChild(document.createElement("br"));
-    var info = cell;
-    if (motif["url"]) {
-      info = document.createElement("a");
-      info.href = motif["url"];
-      cell.appendChild(info);
-    }
     var name = (motif["alt"]? motif["alt"] + " (" + motif["id"] + ")" : motif["id"]);
-    info.appendChild(document.createTextNode(data["motif_dbs"][motif["db"]]["name"]));
-    info.appendChild(document.createElement("br"));
-    info.appendChild(document.createTextNode(name));
-    info.href = motif["url"];
+    ame_link.appendChild(document.createTextNode("AME"));
+    ame_link.appendChild(document.createElement("br"));
+    ame_link.appendChild(document.createTextNode(name));
+    ame_link.href = "ame_out/ame.html#db_" + motif["db"] + "_motif_" + encodeURIComponent(motif["id"]);
+    cell.appendChild(ame_link);
     row.appendChild(cell);
   }
-  add_text_cell(row, motif["motif_evalue"]);
-  add_text_cell(row, motif["motif_nsites"]);
+  add_text_cell(row, toExp(motif["sig"], 2));
   cell = document.createElement("td");
   var matches = motif["tomtom_matches"];
   for (var i = 0; i < matches.length && i < 3; i++) {
@@ -229,6 +225,34 @@ function make_alignment_row(alphabet, motifs, tbody, align_len, align) {
     cell.appendChild(link);
   }
   row.appendChild(cell);
+  if (motif["centrimo_sites"]) {
+    var canvas = document.createElement("canvas");
+    canvas.width = 200;
+    canvas.height = 90;
+    var rset = new CentrimoRSet(seq_len);
+    rset.add(motif["len"], motif["centrimo_total_sites"], motif["centrimo_sites"]);
+    var graph = new CentrimoGraph(rset, triangular_weights(20));
+    graph.draw_lines(canvas.getContext("2d"), canvas.width, canvas.height);
+    var link = document.createElement("a");
+    link.appendChild(canvas);
+    var db = motif["db"];
+    if (db == -1) {
+      db = 0;
+    } else if (db == -2) {
+      if (data["programs"]["meme"]["count"] > 0) {
+        db = 1;
+      } else {
+        db = 0;
+      }
+    } else {
+      if (data["programs"]["meme"]["count"] > 0) db++;
+      if (data["programs"]["dreme"]["count"] > 0) db++;
+    }
+    link.href = "centrimo_out/centrimo.html?show=db" + db + "+" + encodeURIComponent(motif["id"]);
+    add_cell(row, link);
+  } else {
+    add_text_cell(row, "Not Centrally Enriched");
+  }
 }
 
 function make_logo(alphabet, pspm, rc, offset, className) {
@@ -245,8 +269,8 @@ function make_logo(alphabet, pspm, rc, offset, className) {
 
 function make_flip(target) {
   var flip_activator = document.createElement('span');
-  flip_activator.className = "flip_action";
-  flip_activator.appendChild(document.createTextNode("Flip \u21C6"));
+  flip_activator.className = "action";
+  flip_activator.appendChild(document.createTextNode("Reverse Complement \u21C6"));
   flip_activator.flip_target = target;
   flip_activator.onclick = flip_logos;
   return flip_activator;
@@ -254,6 +278,32 @@ function make_flip(target) {
 
 function flip_logos() {
   toggle_class(this.flip_target, "flipped_logos");
+}
+
+function make_expand(target, nmotifs) {
+  var control = document.createElement('span');
+  var activator = document.createElement('span');
+  activator.appendChild(document.createTextNode("Show " + (nmotifs - 1) + 
+        " More \u21A7"));
+  activator.className = "action more_action";
+  activator.expand_target = target;
+  activator.onclick = more_logos;
+  control.appendChild(activator);
+  var deactivator = document.createElement('span');
+  deactivator.appendChild(document.createTextNode("Show  Less \u21A5"));
+  deactivator.className = "action less_action";
+  deactivator.expand_target = target;
+  deactivator.onclick = less_logos;
+  control.appendChild(deactivator);
+  return control;
+}
+
+function more_logos() {
+  toggle_class(this.expand_target, "more_logos", 1);
+}
+
+function less_logos() {
+  toggle_class(this.expand_target, "more_logos", 0);
 }
 
 /*
@@ -358,4 +408,9 @@ function sync_table_columns(tables) {
       }
     }
   }
+}
+
+function toExp(num, prec) {
+  if (typeof(num) === "number") return num.toExponential(prec);
+  return "";
 }

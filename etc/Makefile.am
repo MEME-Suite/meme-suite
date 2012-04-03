@@ -59,6 +59,7 @@ ETCFILES = \
   beadstring.xsl \
   bkg.jpg \
   block-diagram.xsl \
+  centrimo_graph.js \
   centrimo_template.html \
   centrimo_template.css \
   centrimo_template.js \

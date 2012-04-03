@@ -18,9 +18,10 @@ table.motifs * td {
 
 div.motifbox {
   border-radius: 10px; 
-  background-color: #F0FFF0;
-  border: 2px solid #004a4d;
-  margin: 5px;
+  /*background-color: #F0FFF0;
+  border: 2px solid #004a4d;*/
+  border: 2px solid #CCC;
+  margin-bottom: 5px;
   padding: 5px;
 }
 
@@ -39,11 +40,31 @@ div.flipped_logos * canvas.normal_logo {
 div.flipped_logos * canvas.flipped_logo {
   display: block;
 }
-span.flip_action {
+span.action {
+  display: inline-block;
+  padding-right: 30px;
   cursor: pointer;
   font-size: large;
   -moz-user-select: none;  
   -webkit-user-select: none;  
   -ms-user-select: none;
   user-select: none;
+}
+*.more_logos * span.more_action {
+  display: none;
+}
+*.more_logos * span.less_action {
+  display: inline-block;
+}
+span.more_action {
+  display: inline-block;
+}
+span.less_action {
+  display: none;
+}
+tr.more_logo {
+  display: none;
+}
+*.more_logos * tr.more_logo {
+  display: table-row;
 }
