@@ -161,9 +161,10 @@ int arraylst_size(ARRAYLST_T *arraylst) {
  */
 void arraylst_put_n(int times, int index, void *item, ARRAYLST_T *arraylst) {
   //test parameters
-  if (arraylst == NULL)                     die("arraylst_put_n: arraylst is null!\n");
-  if (index < 0 || index > arraylst->size)  die("arraylst_put_n: index must be between zero and size inclusive.\n");
-  if (times <= 0)                           die("arraylst_put_n: times must be larger than zero.\n");
+  if (arraylst == NULL) { die("arraylst_put_n: arraylst is null!\n"); }
+  if (index < 0 || index > arraylst->size) { die("arraylst_put_n: index must be between zero and size inclusive.\n"); }
+  if (times < 0) { die("arraylst_put_n: times must be larger or equal to zero.\n"); }
+  else if (times == 0) { return; }
   //ensure we have enough space
   int new_size = arraylst->size + times;
   if (new_size > arraylst->cur_alloc) {
