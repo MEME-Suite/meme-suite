@@ -11,6 +11,42 @@
     <link rel="stylesheet" type="text/css" href="meme.css">
   </head>
   <body>
+    <!-- Help popups -->
+    <div class="pop_content" id="pop_source">
+      <p>This is a link to the motif in the output of the program that found 
+      the motif in the dataset.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_ev">
+      <p>This is the significance of the motif in the dataset. Follow the link
+      under the source column for more information on how the value was 
+      derived.</p>
+      <p>For AME motifs the corrected p-value is displayed because AME does not
+      calculate an E-value though the corrected p-value should be comparable for
+      values 0.01 and smaller.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_tomtom">
+      <p>These motifs are considered similar by a Tomtom analysis.</p> 
+      <p>Due to space restrictions only the top 3 matches (excluding self 
+      matches) are shown though clicking any of the links will take you to 
+      the full Tomtom analysis.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_centrimo">
+      <p>This graph shows the distribution of the motifs in the sequences as 
+      found by a CentriMo analysis.</p>
+      <p>The vertical line in the center of the graph corresponds to the center
+      of the sequences.</p>
+      <p>Clicking on the graph will take you to the CentriMo output with that
+      motif selected for graphing.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <!-- End help popups -->
     <h1><img src="http://meme.nbcr.net/meme/doc/images/memechip_logo.png" alt="MEME ChIP"></h1>
     <p>
       If you use MEME-ChIP in your research, please cite the following paper:<br />
@@ -21,7 +57,7 @@
     </p>
     <!-- navigation -->
     <div class="pad2">
-      <a class="jump" href="#data_sec">Results</a>
+      <a class="jump" href="#data_sec">Motifs</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#input_sec">Input Files</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
@@ -55,10 +91,13 @@
           }
         }
       </script>
-    <h2 class="mainh pad2" id="data_sec">Results</h2>
-    <div id="logos" class="box">
+    <h2 class="mainh pad2" id="data_sec">Motifs</h2>
+    <div class="box">
+      <p>The motifs found by the programs MEME, DREME and AME; 
+      clustered by similarity and ordered by E-value.</p>
+      <div id="logos"></div>
     </div>
-    <script>make_tiled_logos();</script>
+    <script>make_clustered_motifs();</script>
     <h2 id="input_sec" class="mainh pad2">Input Files</h2>
     <div class="box">
       <h4>Sequences</h4>

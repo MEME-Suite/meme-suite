@@ -101,7 +101,7 @@ sub initialise {
   $bin_dir = '@BINDIR@';
 
   # setup etc directory
-  $etc_dir = '@MEME_ETC_DIR@';
+  $etc_dir = '@APPCONFIGDIR@';
 
   # setup temporary directory
   $temp_dir = '@TMP_DIR@';

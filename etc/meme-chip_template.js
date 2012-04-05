@@ -123,7 +123,7 @@ function help_popup(activator, popup_id) {
   pop.style.top = pop_top + "px";
 }
 
-function make_tiled_logos() {
+function make_clustered_motifs() {
   var dna_alphabet = new Alphabet("ACGT", "A 0.25 C 0.25 G 0.25 T 0.25");
   var groups = data['groups'];
   var motifs = data['motifs'];
@@ -132,6 +132,9 @@ function make_tiled_logos() {
   var sync_tables = [];
   toggle_class(logos, "more_logos", 1);
 
+  // avoiding stupid firefox bug by removing all nodes
+  while (logos.hasChildNodes()) logos.removeChild(logos.lastChild);
+  // add groups
   for (var i = 0; i < groups.length; i++) {
     var alignment = groups[i];
     // calculate the alignment length
@@ -153,21 +156,31 @@ function make_tiled_logos() {
     tbl.appendChild(thead);
     var rhead = thead.insertRow(thead.rows.length);
     add_text_header_cell(rhead, "Motif Logos");
-    add_text_header_cell(rhead, "Source");
-    add_text_header_cell(rhead, "E-value");
-    add_text_header_cell(rhead, "Similar Known Motifs");
-    add_text_header_cell(rhead, "Distribution");
+    add_text_header_cell(rhead, "Source", "pop_source");
+    add_text_header_cell(rhead, "E-value", "pop_ev");
+    add_text_header_cell(rhead, "Similar Known Motifs", "pop_tomtom");
+    add_text_header_cell(rhead, "Distribution", "pop_centrimo");
 
     // insert motifs in the table
+    var centrimo_list = [];
     var tbody = document.createElement('tbody');
     tbl.appendChild(tbody);
     for (var j = 0; j < alignment.length; j++) {
       make_alignment_row(dna_alphabet, seq_len, motifs, tbody, align_len, alignment[j], j != 0);
+      var motif = motifs[alignment[j]["motif"]];
+      if (motif["centrimo_sites"]) centrimo_list.push(motif);
     }
     motifbox.appendChild(tbl);
     motifbox.appendChild(make_flip(motifbox));
     if (alignment.length > 1) 
       motifbox.appendChild(make_expand(motifbox, alignment.length));
+    if (centrimo_list.length > 1) {
+      var all = document.createElement('a');
+      all.appendChild(document.createTextNode("Centrimo Group \u21B7"));
+      all.className = "action";
+      all.href = centrimo_url(centrimo_list);
+      motifbox.appendChild(all);
+    }
     logos.appendChild(motifbox);
   }
   sync_table_columns(sync_tables);
@@ -182,77 +195,53 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
   var motif = motifs[align["motif"]];
   var pspm = new Pspm(motif["pwm"], motif["id"], 0, 0, 
       motif["motif_nsites"], motif["motif_evalue"]);
-  // add the aligned logos
+  // Motif Logos
   var cell = document.createElement("td");
   cell.appendChild(make_logo(alphabet, pspm, align["rc"], 
         align["offset"], "normal_logo"));
   cell.appendChild(make_logo(alphabet, pspm, !align["rc"], 
       align_len - (align["offset"] + motif["len"]), "flipped_logo"));
   row.appendChild(cell);
-  // add the motif source
+  // Motif Source
+  var link = document.createElement("a");
   if (motif["prog"] == "meme") {
-    var link = document.createElement("a");
     link.appendChild(document.createTextNode("MEME"));
-    link.href = "meme_out/meme.html#motif_" + motif["id"];
-    add_cell(row, link);
+    link.title = "Click to view the MEME output";
+    link.href = "meme_out/meme.html#motif_" + encodeURIComponent(motif["id"]);
   } else if (motif["prog"] == "dreme") {
-    var link = document.createElement("a");
     link.appendChild(document.createTextNode("DREME"));
-    link.href = "dreme_out/dreme.html?more=" + motif["id"];
-    add_cell(row, link);
+    link.title = "Click to view the DREME output";
+    link.href = "dreme_out/dreme.html?more=" + encodeURIComponent(motif["id"]);
   } else { // AME
-    cell = document.createElement("td");
-    var ame_link = document.createElement("a");
     var name = (motif["alt"]? motif["alt"] + " (" + motif["id"] + ")" : motif["id"]);
-    ame_link.appendChild(document.createTextNode("AME"));
-    ame_link.appendChild(document.createElement("br"));
-    ame_link.appendChild(document.createTextNode(name));
-    ame_link.href = "ame_out/ame.html#db_" + motif["db"] + "_motif_" + encodeURIComponent(motif["id"]);
-    cell.appendChild(ame_link);
-    row.appendChild(cell);
+    link.appendChild(document.createTextNode("AME"));
+    link.appendChild(document.createElement("br"));
+    link.appendChild(document.createTextNode(name));
+    link.title = "Click to view the AME output";
+    link.href = "ame_out/ame.html#db_" + motif["db"] + "_motif_" + 
+      encodeURIComponent(motif["id"]);
   }
+  add_cell(row, link);
+  // Significance
   add_text_cell(row, toExp(motif["sig"], 2));
+  // TOMTOM Summary
   cell = document.createElement("td");
   var matches = motif["tomtom_matches"];
   for (var i = 0; i < matches.length && i < 3; i++) {
     var match = matches[i];
+    var name = (match["alt"]? match["alt"] + " (" + match["id"] + ")" : match["id"]);
     if (i != 0) cell.appendChild(document.createElement("br"));
     var link = document.createElement("a");
+    link.title = "Click to view the Tomtom output";
     link.href = motif["prog"] + "_tomtom_out/tomtom.html#match_q_" + 
-      motif["id"] + "_t_" + (match["db"] + 1) + "_" + match["id"];
-    var name = (match["alt"]? match["alt"] + " (" + match["id"] + ")" : match["id"]);
+      encodeURIComponent(motif["id"]) + "_t_" + (match["db"] + 1) + "_" + 
+      encodeURIComponent(match["id"]);
     link.appendChild(document.createTextNode(name));
     cell.appendChild(link);
   }
   row.appendChild(cell);
-  if (motif["centrimo_sites"]) {
-    var canvas = document.createElement("canvas");
-    canvas.width = 200;
-    canvas.height = 90;
-    var rset = new CentrimoRSet(seq_len);
-    rset.add(motif["len"], motif["centrimo_total_sites"], motif["centrimo_sites"]);
-    var graph = new CentrimoGraph(rset, triangular_weights(20));
-    graph.draw_lines(canvas.getContext("2d"), canvas.width, canvas.height);
-    var link = document.createElement("a");
-    link.appendChild(canvas);
-    var db = motif["db"];
-    if (db == -1) {
-      db = 0;
-    } else if (db == -2) {
-      if (data["programs"]["meme"]["count"] > 0) {
-        db = 1;
-      } else {
-        db = 0;
-      }
-    } else {
-      if (data["programs"]["meme"]["count"] > 0) db++;
-      if (data["programs"]["dreme"]["count"] > 0) db++;
-    }
-    link.href = "centrimo_out/centrimo.html?show=db" + db + "+" + encodeURIComponent(motif["id"]);
-    add_cell(row, link);
-  } else {
-    add_text_cell(row, "Not Centrally Enriched");
-  }
+  // CentriMo Summary
+  add_cell(row, make_distribution(seq_len, motif), "distribution");
 }
 
 function make_logo(alphabet, pspm, rc, offset, className) {
@@ -265,6 +254,48 @@ function make_logo(alphabet, pspm, rc, offset, className) {
   canvas.className = className;
   draw_logo_on_canvas(logo, canvas, false);
   return canvas;
+}
+
+function make_distribution(seq_len, motif) {
+  if (motif["centrimo_sites"]) {
+    var canvas = document.createElement("canvas");
+    canvas.title = "Click to view the CentriMo output";
+    canvas.width = 200;
+    canvas.height = 90;
+    var rset = new CentrimoRSet(seq_len);
+    rset.add(motif["len"], motif["centrimo_total_sites"], motif["centrimo_sites"]);
+    var graph = new CentrimoGraph(rset, triangular_weights(20));
+    graph.draw_lines(canvas.getContext("2d"), canvas.width, canvas.height);
+    var link = document.createElement("a");
+    link.appendChild(canvas);
+    link.href = centrimo_url([motif]);
+    return link;
+  } else {
+    return document.createTextNode("Not Centrally Enriched");
+  }
+}
+
+function centrimo_url(motifs) {
+  var url = "centrimo_out/centrimo.html";
+  for (var i = 0; i < motifs.length; i++) {
+    var motif = motifs[i];
+    var db = motif["db"];
+    // If MEME or DREME were run we have to modify the db as it will be 
+    // different to the db that CentriMo uses.
+    if (motif["prog"] == "meme") {
+      db = 0; // if meme finds motifs it is always specified first
+    } else if (motif["prog"] == "dreme") {
+      // dreme is normally specified second unless meme finds no motifs
+      db = (data["programs"]["meme"]["count"] > 0 ? 1 : 0);
+    } else { // program is ame
+      // other databases always come after meme and dreme databases
+      if (data["programs"]["meme"]["count"] > 0) db++;
+      if (data["programs"]["dreme"]["count"] > 0) db++;
+    }
+    url += (i == 0 ? "?" : "&");
+    url += "show=db" + db + "+" + encodeURIComponent(motif["id"]);
+  }
+  return url;
 }
 
 function make_flip(target) {
@@ -306,6 +337,18 @@ function less_logos() {
   toggle_class(this.expand_target, "more_logos", 0);
 }
 
+function toggle_help() {
+  help_popup(this, this.topic);
+}
+
+function help_button(topic) {
+  var btn = document.createElement("div");
+  btn.className = "help";
+  btn.topic = topic;
+  btn.onclick = toggle_help;
+  return btn;
+}
+
 /*
  * add_cell
  *
@@ -322,10 +365,11 @@ function add_cell(row, node, cls) {
  *
  * Add a header cell to the table row.
  */
-function add_header_cell(row, node, cls) {
+function add_header_cell(row, node, help_topic, cls) {
   var th = document.createElement("th");
   row.appendChild(th);
   if (node) th.appendChild(node);
+  if (help_topic) th.appendChild(help_button(help_topic));
   if (cls) th.className = cls;
 }
 
@@ -345,10 +389,13 @@ function add_text_cell(row, text, cls) {
  *
  * Add a text header cell to the table row.
  */
-function add_text_header_cell(row, text, cls) {
+function add_text_header_cell(row, text, help_topic, cls) {
   var node = null;
-  if (typeof(text) != 'undefined') node = document.createTextNode(text);
-  add_header_cell(row, node, cls);
+  if (typeof(text) != 'undefined') {
+    var nbsp = (help_topic ? "\u00A0" : "");
+    node = document.createTextNode(text + nbsp);
+  }
+  add_header_cell(row, node, help_topic, cls);
 }
 
 /*

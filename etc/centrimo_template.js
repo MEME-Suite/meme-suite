@@ -102,8 +102,11 @@ function pre_load_setup() {
           motif["colouri"] = select_num + 1;
           s_motifs[select_num] = motif;
           select_num++;
+          break;
         }
       }
+      // give up if we've used all the available colours
+      if ((select_num + 1) >= palate.length) break; 
     }
   } else {
     var select_num = Math.min(3, motifs.length);

@@ -40,7 +40,7 @@ div.flipped_logos * canvas.normal_logo {
 div.flipped_logos * canvas.flipped_logo {
   display: block;
 }
-span.action {
+*.action {
   display: inline-block;
   padding-right: 30px;
   cursor: pointer;
@@ -49,6 +49,10 @@ span.action {
   -webkit-user-select: none;  
   -ms-user-select: none;
   user-select: none;
+}
+a.action {
+  color: black;
+  text-decoration:none;
 }
 *.more_logos * span.more_action {
   display: none;
@@ -62,9 +66,27 @@ span.more_action {
 span.less_action {
   display: none;
 }
-tr.more_logo {
+*.more_logo {
   display: none;
 }
 *.more_logos * tr.more_logo {
   display: table-row;
+}
+
+td.distribution {
+  text-align: center;
+}
+
+div.pop_content {
+  position:absolute;
+  z-index:1;
+  width:300px;
+  padding: 5px;
+  background: #E4ECEC;
+  font-size: 12px;
+  font-family: Arial;
+  border-style: double;
+  border-width: 3px;
+  border-color: #AA2244;
+  display:none;
 }
