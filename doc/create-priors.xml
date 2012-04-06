@@ -3,17 +3,17 @@
 >
 <html>
   <head>
-    <title>createprior</title>
+    <title>create-priors</title>
      <link href="./meme-suite.css" rel="styleSheet" type="text/css" />
   </head>
   <body>
     <div id="main">
       <script src="./meme-suite-logo.js" type="text/javascript">></script>
-      <h1>createprior</h1>
-      <p><b>Usage:</b> <code>createprior <i>&lt;wiggle file&gt;</i></code></p>
+      <h1>create-priors</h1>
+      <p><b>Usage:</b> <code>create-priors <i>&lt;wiggle file&gt;</i></code></p>
       <p><b>Description:</b></p>
       <p>
-      <code>createprior </code> takes as input a series of numeric values defined
+      <code>create-priors </code> takes as input a series of numeric values defined
       with respect to one or more DNA sequences.
       The program converts the data into a probabilistic prior using the method 
       described in:
@@ -43,8 +43,8 @@
       <p/>
       <p><b>Output:</b></p>
       <p>
-      <code>createprior</code> will create a directory, 
-      named <code>computeprior_out</code> by default.
+      <code>create-priors</code> will create a directory, 
+      named <code>create-priors_out</code> by default.
       Any existing output files in the directory will be overwritten.
       The directory will contain:
       </p>
@@ -52,7 +52,7 @@
       <li>
       A
       <a href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle</a>
-      file named <code>createprior.wig</code>.
+      file named <code>create-priors.wig</code>.
       This file will contain the position specific priors
       computed from the input tag counts.
       </li>
@@ -83,7 +83,7 @@
       <li><command-option name="numbins"/></li>
       <li><command-option name="o"/></li>
       <li><command-option name="oc"/></li>
-      <li><command-option program="createprior" name="psp"/></li>
+      <li><command-option program="create-priors" name="psp"/></li>
       </ul>
     </div>
   </body>

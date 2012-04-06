@@ -82,9 +82,9 @@
 
   <xsl:template match="command-option[@name='bigwig']"> 
     <code>--bigwig</code>
-    - Directs <code>createprior</code> to output the priors in
+    - Directs <code>create-priors</code> to output the priors in
       <a href="http://genome.ucsc.edu/goldenPath/help/bigWig.html">bigWig format</a>.
-      The name of the output file will be <code>createpriors.bwg</code>.
+      The name of the output file will be <code>create-priors.bwg</code>.
       This format is more efficent when the size of the input file is large.
   </xsl:template>
 
@@ -620,11 +620,11 @@
     The default value is 5e-4.
   </xsl:template>
 
-  <xsl:template match="command-option[@program='createprior' and @name='psp']"> 
+  <xsl:template match="command-option[@program='create-priors' and @name='psp']"> 
     <code>--psp</code>
-    - Directs <code>createprior</code> to also output the priors in
+    - Directs <code>create-priors</code> to also output the priors in
       <a href="http://meme.nbcr.net/meme/doc/meme.html#MEME-PSP">MEME PSP format</a>.
-      The name of the output file will be <code>createpriors.psp</code>.
+      The name of the output file will be <code>create-priors.psp</code>.
       This format is only suitable when the number of postions is relatively small.
   </xsl:template>
 

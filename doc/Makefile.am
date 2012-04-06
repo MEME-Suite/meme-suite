@@ -38,7 +38,7 @@ COMMON_XML = \
   ceqlogo.xml \
   clustalw2phylip.xml \
   compute-prior-dist.xml \
-  createprior.xml \
+  create-priors.xml \
   draw-mhmm.xml \
   dreme.xml \
   fasta-get-markov.xml \
@@ -81,7 +81,7 @@ COMMON_BUILT_DOC = \
   ceqlogo.html \
   clustalw2phylip.html \
   compute-prior-dist.html \
-  createprior.html \
+  create-priors.html \
   draw-mhmm.html \
   dreme.html \
   fasta-get-markov.html \
