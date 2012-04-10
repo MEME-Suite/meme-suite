@@ -65,7 +65,8 @@ static void print_prob(
  
 static double *get_cond_prob (
   double *a_p, 					/* tuple->prob array */
-  int n						/* length of array */
+  int n,					/* length of array */
+  BOOLEAN add_x					/* alphabet contains X */
 );
 
 /***************************************************************************/
@@ -105,7 +106,7 @@ double *read_markov_model(
   double a_p[MAX_BACK_SIZE];			/* tuple-prob array */
   double *a_cp; 				/* conditional prob. array */
   FILE *pfilep;					/* file pointer to file */
-  char *line;				/* line buffer */
+  char *line;					/* line buffer */
   char **fields;				/* fields of line */
   int nfields;					/* number of fields in line */
   int line_no = 0;				/* line number */
@@ -208,10 +209,15 @@ double *read_markov_model(
 
   /* get conditional probabilities */
   for (i=1, ntuples=0; i<=maxw; i++) ntuples+= pow(alen, i);
-  a_cp = get_cond_prob(a_p, ntuples);
+#ifdef DEBUG
+  printf("tuple probs:\n");
+  print_prob(a_p, maxw, "", 0, alpha);
+#endif
+  a_cp = get_cond_prob(a_p, ntuples, add_x);
 
   /* print the probabilities */
 #ifdef DEBUG
+  printf("conditional probs:\n");
   print_prob(a_cp, maxw, "", 0, alpha);
 #endif
 
@@ -299,7 +305,7 @@ double *get_markov_from_sequence(
   //print_prob(a_p, maxw, "", 0, alpha);
 
   /* get conditional probabilities */
-  double *a_cp = get_cond_prob(a_p, ntuples);
+  double *a_cp = get_cond_prob(a_p, ntuples, FALSE);
 
   //print_prob(a_cp, maxw, "", 0, alpha);
 
@@ -487,10 +493,13 @@ static void add_x_tuples(
 /***************************************************************************/
 static double *get_cond_prob (
   double *a_p, 					/* tuple->prob array */
-  int n						/* length of array */
+  int n,					/* length of array */
+  BOOLEAN add_x					/* alphabet contains X */
 )
 {
   double *a_cp=NULL;
+  // ignore last letter (X) if present
+  int index_alen_m1 = add_x ? index_alen-1 : index_alen;
 
   Resize(a_cp, n, double);			/* create array */
   
@@ -503,7 +512,8 @@ static double *get_cond_prob (
       // get the total probability of this prefix summed over all suffixes
       if (wa % index_alen == 0) {		
         int j;
-        for (j=0, total_w_prob=0; j<index_alen-1; j++) {	// ignore last letter (X)
+        // ignore last letter (X) if present
+        for (j=0, total_w_prob=0; j<index_alen_m1; j++) {	
           total_w_prob += a_p[wa+j];
         }
       }
