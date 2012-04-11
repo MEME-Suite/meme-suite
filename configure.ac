@@ -54,6 +54,10 @@ AC_CHECK_LIB([exslt],
              [exsltRegisterAll], 
              [], 
              [AC_MSG_WARN([EXSLT library not found])])
+AC_CHECK_LIB([z], 
+             [compress], 
+             [], 
+             [AC_MSG_WARN([Math library not found])])
 
 # Checks for header files.
 AC_HEADER_STDC

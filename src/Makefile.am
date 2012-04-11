@@ -243,7 +243,7 @@ compute_uniform_priors_LDADD = libcommon.la
 compute_uniform_priors_SOURCES = compute-uniform-priors.c
 
 create_priors_CFLAGS = $(AM_CFLAGS)
-create_priors_LDADD = libcommon.la wiggle/libwiggle.la
+create_priors_LDADD = libcommon.la wiggle/libwiggle.la -lz
 create_priors_SOURCES = create-priors.c
 
 draw_mhmm_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
