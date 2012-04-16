@@ -83,7 +83,6 @@ ETCFILES = \
   mcast-to-text.xsl \
   mcast-to-wiggle.xsl \
   meme.css \
-  meme-chip.tmpl \
   meme-chip_template.html \
   meme-chip_template.css \
   meme-chip_template.js \

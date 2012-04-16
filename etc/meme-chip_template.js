@@ -212,14 +212,13 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
     link.appendChild(document.createTextNode("DREME"));
     link.title = "Click to view the DREME output";
     link.href = "dreme_out/dreme.html?more=" + encodeURIComponent(motif["id"]);
-  } else { // AME
+  } else { // CentriMo
     var name = (motif["alt"]? motif["alt"] + " (" + motif["id"] + ")" : motif["id"]);
-    link.appendChild(document.createTextNode("AME"));
+    link.appendChild(document.createTextNode("CentriMo"));
     link.appendChild(document.createElement("br"));
     link.appendChild(document.createTextNode(name));
-    link.title = "Click to view the AME output";
-    link.href = "ame_out/ame.html#db_" + motif["db"] + "_motif_" + 
-      encodeURIComponent(motif["id"]);
+    link.title = "Click to view the CentriMo output";
+    link.href = centrimo_url([motif]);
   }
   add_cell(row, link);
   // Significance
@@ -244,6 +243,16 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
   add_cell(row, make_distribution(seq_len, motif), "distribution");
 }
 
+var DelayLogoTask = function(logo, canvas) {
+  this.logo = logo;
+  this.canvas = canvas;
+};
+
+DelayLogoTask.prototype.run = function () {
+  draw_logo_on_canvas(this.logo, this.canvas, false);
+};
+
+
 function make_logo(alphabet, pspm, rc, offset, className) {
   if (rc) pspm = pspm.copy().reverse_complement(alphabet);
   var logo = new Logo(alphabet, "");
@@ -252,9 +261,20 @@ function make_logo(alphabet, pspm, rc, offset, className) {
   canvas.height = 90;
   canvas.width = 0;
   canvas.className = className;
-  draw_logo_on_canvas(logo, canvas, false);
+  size_logo_on_canvas(logo, canvas, false);
+  add_draw_task(canvas, new DelayLogoTask(logo, canvas));
   return canvas;
 }
+
+var DelayCentrimoPlotTask = function(graph, canvas) {
+  this.graph = graph;
+  this.canvas = canvas;
+};
+
+DelayCentrimoPlotTask.prototype.run = function () {
+  this.graph.draw_lines(this.canvas.getContext("2d"), 
+      this.canvas.width, this.canvas.height);
+};
 
 function make_distribution(seq_len, motif) {
   if (motif["centrimo_sites"]) {
@@ -265,7 +285,7 @@ function make_distribution(seq_len, motif) {
     var rset = new CentrimoRSet(seq_len);
     rset.add(motif["len"], motif["centrimo_total_sites"], motif["centrimo_sites"]);
     var graph = new CentrimoGraph(rset, triangular_weights(20));
-    graph.draw_lines(canvas.getContext("2d"), canvas.width, canvas.height);
+    add_draw_task(canvas, new DelayCentrimoPlotTask(graph, canvas));
     var link = document.createElement("a");
     link.appendChild(canvas);
     link.href = centrimo_url([motif]);
