@@ -225,18 +225,22 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
   add_text_cell(row, toExp(motif["sig"], 2));
   // TOMTOM Summary
   cell = document.createElement("td");
-  var matches = motif["tomtom_matches"];
-  for (var i = 0; i < matches.length && i < 3; i++) {
-    var match = matches[i];
-    var name = (match["alt"]? match["alt"] + " (" + match["id"] + ")" : match["id"]);
-    if (i != 0) cell.appendChild(document.createElement("br"));
-    var link = document.createElement("a");
-    link.title = "Click to view the Tomtom output";
-    link.href = motif["prog"] + "_tomtom_out/tomtom.html#match_q_" + 
-      encodeURIComponent(motif["id"]) + "_t_" + (match["db"] + 1) + "_" + 
-      encodeURIComponent(match["id"]);
-    link.appendChild(document.createTextNode(name));
-    cell.appendChild(link);
+  if (motif["prog"] != "centrimo") {
+    var matches = motif["tomtom_matches"];
+    for (var i = 0; i < matches.length && i < 3; i++) {
+      var match = matches[i];
+      var name = (match["alt"]? match["alt"] + " (" + match["id"] + ")" : match["id"]);
+      if (i != 0) cell.appendChild(document.createElement("br"));
+      var link = document.createElement("a");
+      link.title = "Click to view the Tomtom output";
+      link.href = motif["prog"] + "_tomtom_out/tomtom.html#match_q_" + 
+        encodeURIComponent(motif["id"]) + "_t_" + (match["db"] + 1) + "_" + 
+        encodeURIComponent(match["id"]);
+      link.appendChild(document.createTextNode(name));
+      cell.appendChild(link);
+    }
+  } else {
+    cell.appendChild(document.createTextNode("Already Known"));
   }
   row.appendChild(cell);
   // CentriMo Summary
@@ -355,6 +359,7 @@ function more_logos() {
 
 function less_logos() {
   toggle_class(this.expand_target, "more_logos", 0);
+  this.expand_target.scrollIntoView(true);
 }
 
 function toggle_help() {

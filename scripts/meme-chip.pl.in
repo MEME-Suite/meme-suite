@@ -408,7 +408,7 @@ sub sequences {
     $bfile = catfile($opts->{OUT_DIR}, 'background');
     # generate a background file
     &run_job($opts, $registry, 'bg', [], {PROG => 'fasta-get-markov', 
-        BIN => $bin_dir, ARGS => [], OUT_FILE => $bfile, IN_FILE => $seqs}, 1);
+        BIN => $bin_dir, ARGS => ['-nostatus'], OUT_FILE => $bfile, IN_FILE => $seqs}, 1);
   }
   # get the background
   my %bg = read_background_file($bfile);
@@ -548,6 +548,7 @@ sub centrimo {
   my @alphabet = ('A', 'C', 'G', 'T');
   my @motif_inputs = ();
   my @db_map = ();
+  my @db_counts = ();
   if (&nmotifs($registry, 'meme') > 0) {
     push(@motif_inputs, catfile($registry->{meme}->{DIR}, 'meme.xml'));
     push(@db_map, -1);
@@ -583,6 +584,12 @@ sub centrimo {
   my $parser = new JsonRdr();
   my $info = $parser->load_file(catfile($centrimo_dir, 'centrimo.html'));
   $seqs->{CENTRIMO_SEQLEN} = $info->{data}->{seqlen};
+  # record the motif database sizes
+  my $info_dbs = $info->{data}->{motif_dbs};
+  for (my $i = 0; $i < scalar(@{$info_dbs}); $i++) {
+    next if $db_map[$i] < 0;
+    $db_counts[$db_map[$i]] = $info_dbs->[$i]->{count};
+  }
   my $log_tested = log($info->{data}->{tested});
   my $log_thresh = log(0.05);
   my $info_motifs = $info->{data}->{motifs};
@@ -616,6 +623,7 @@ sub centrimo {
       push(@{$motifs}, $motif);
     }
   }
+  return @db_counts;
 }
 
 
@@ -828,7 +836,7 @@ sub align {
 }
 
 sub output {
-  my ($opts, $registry, $seqs, $motifs, $align) = @_;
+  my ($opts, $registry, $seqs, $db_counts, $motifs, $align) = @_;
   my @alph = qw(A C G T);
   my $htmlwr = new HtmlMonolithWr($etc_dir, 'meme-chip_template.html', 
       catfile($opts->{OUT_DIR}, 'index.html'), 'meme-chip_data.js' => 'data');
@@ -841,6 +849,7 @@ sub output {
   $jsonwr->start_object_value();
   $jsonwr->property('meme');
   $jsonwr->start_object_value();
+  $jsonwr->str_prop('cmd', $registry->{meme}->{CMD});
   $jsonwr->num_prop('count', &nmotifs($registry, 'meme'));
   $jsonwr->end_object_value();
   $jsonwr->property('dreme');
@@ -859,7 +868,7 @@ sub output {
   for (my $i = 0; $i < scalar(@{$opts->{DBS}}); $i++) {
     $jsonwr->start_object_value();
     $jsonwr->str_prop('source', $opts->{DBS}->[$i]);
-    $jsonwr->num_prop('count', 0); #TODO
+    $jsonwr->num_prop('count', $db_counts->[$i]);
     $jsonwr->end_object_value();
   }
   $jsonwr->end_array_value();
@@ -936,11 +945,11 @@ sub main {
   my @motifs = ();
   push(@motifs, &meme($opts, $registry, $seqs));
   push(@motifs, &dreme($opts, $registry, $seqs));
-  &centrimo($opts, $registry, $seqs, \@motifs);
+  my @db_counts = &centrimo($opts, $registry, $seqs, \@motifs);
   &tomtom($opts, $registry, $seqs, \@motifs, 'meme');
   &tomtom($opts, $registry, $seqs, \@motifs, 'dreme');
   my $align = &align($opts, $registry, \@motifs);
 
-  &output($opts, $registry, $seqs, \@motifs, $align);
+  &output($opts, $registry, $seqs, \@db_counts, \@motifs, $align);
 }
 

@@ -346,7 +346,7 @@ Pspm.prototype.copy = function() {
 
 Pspm.prototype.reverse_complement = function(alphabet) {
   "use strict";
-  var x, y, temp, a_index, c_index, g_index, t_index, row, temp_trim;
+  var x, y, temp, a_index, c_index, g_index, t_index, i, row, temp_trim;
   if (this.alph_length != alphabet.get_size()) {
     throw new Error("ALPHABET_MISMATCH");
   }
@@ -531,7 +531,7 @@ Pspm.prototype.toString = function() {
 function parse_pspm_properties(str) {
   "use strict";
   var parts, i, eqpos, before, after, properties, prop, num;
-  parts = str.split(/\s+/);
+  parts = trim(str).split(/\s+/);
   // split up words containing =
   for (i = 0; i < parts.length;) {
     eqpos = parts[i].indexOf("=");
@@ -567,7 +567,7 @@ function parse_pspm_properties(str) {
     }
     prop = parts[i].toLowerCase();
     num = parseFloat(parts[i+2]);
-    if (num != parts[i+1]) {
+    if (num != parts[i+2]) {
       throw new Error("Expected numeric value for PSPM property '" + 
           prop + "' but got '" + parts[i+1] + "'");
     }
@@ -582,7 +582,7 @@ function parse_pspm_string(pspm_string) {
       motif_length, nsites, evalue, pspm, i, line, match, props, parts,
       j, prob;
   header_re = /^letter-probability\s+matrix:(.*)$/i;
-  lines = pspm.split(/\n/);
+  lines = pspm_string.split(/\n/);
   first_line = true;
   line_num = 0;
   col_num = 0;
@@ -604,7 +604,7 @@ function parse_pspm_string(pspm_string) {
         props = parse_pspm_properties(match[1]);
         if (props.hasOwnProperty("alength")) {
           alph_length = props["alength"];
-          if (alph_length != 4 || alph_length != 20) {
+          if (alph_length != 4 && alph_length != 20) {
             throw new Error("PSPM property alength should be 4 or 20" +
                 " but got " + alph_length);
           }

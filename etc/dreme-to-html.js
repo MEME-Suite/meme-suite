@@ -773,10 +773,10 @@
         var queryStart = search.indexOf("?") + 1;
         var queryEnd   = search.indexOf("#") + 1 || search.length + 1;
         var query      = search.slice(queryStart, queryEnd - 1);
-
-        if (query === search || query === "") return;
-
         var params  = {};
+
+        if (query === search || query === "") return params;
+
         var nvPairs = query.replace(/\+/g, " ").split("&");
 
         for (var i=0; i<nvPairs.length; i++) {

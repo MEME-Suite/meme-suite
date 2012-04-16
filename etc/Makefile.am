@@ -67,6 +67,7 @@ ETCFILES = \
   cisml-to-gff3.xsl \
   cisml-to-html.xsl \
   cisml-to-text.xsl \
+  delay_draw.js \
   dreme-to-html.xsl \
   dreme-to-text.xsl \
   fimo-to-wiggle.xsl \
@@ -267,7 +268,7 @@ CLEANFILES = constants.js constants.xsl centrimo_config.xml delay_draw.js.xsl dr
 
 EXTRA_DIST = $(ETCFILES) \
              constants.js.in constants.xsl.in centrimo_config.xml.in db_general.csv \
-             db_other_genomes.csv delay_draw.js \
+             db_other_genomes.csv \
              dreme_config.xml.in dreme-to-html.css dreme-to-html.js \
              fimo_config.xml.in glam2_config.xml.in glam2scan_config.xml.in \
              gomo_config.xml.in logging.conf motif_logo.js mast_config.xml.in \
