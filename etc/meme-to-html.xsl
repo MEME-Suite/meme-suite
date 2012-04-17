@@ -783,7 +783,7 @@
               <xsl:if test="/MEME/model/strands='both'">
                 <td class="strand_side"><xsl:if test="@strand='plus'">+</xsl:if><xsl:if test="@strand='minus'">-</xsl:if></td>
               </xsl:if>
-              <td class="strand_start"><xsl:value-of select="@position"/></td>
+              <td class="strand_start"><xsl:value-of select="@position + 1"/></td>
               <td class="strand_pvalue"><xsl:value-of select="@pvalue"/></td>
               <td class="strand_lflank"><xsl:value-of select="left_flank"/></td>
               <td class="strand_seq">
