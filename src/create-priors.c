@@ -1,9 +1,12 @@
 /********************************************************************
- * FILE: createprior.c
+ * FILE: create-prior.c
  * AUTHOR: Charles E. Grant, William Stafford Noble, Timothy Bailey
  * PROJECT: MEME suite
  * COPYRIGHT: 2011 UW
  ********************************************************************/
+
+#include <errno.h>
+#include <stdio.h>
 
 #include "../config.h"
 #include "io.h"
@@ -80,7 +83,7 @@ static void process_command_line(
   options->alpha = 1.0;
   options->beta = 10000.0;
   options->output_bigwig = FALSE;
-  options->output_dirname = "createpriors_out";
+  options->output_dirname = "create-priors_out";
   options->output_psp = FALSE;
   options->output_version = FALSE;
   verbosity = NORMAL_VERBOSE;
@@ -151,7 +154,7 @@ static double linear_transformation(
 ) {
   y_min = 0.0;
 	double a = (beta - 1.0) / (n - 1);
-	return (((1.0 - a) / (y_max - y_min)) * (y_i - y_min) + a);
+	return a + (y_i - y_min) * (1.0 - a) / (y_max - y_min);
 }
 
 static void get_file_info(
@@ -166,10 +169,12 @@ static void get_file_info(
   struct metaWig *input = metaWigOpen(filename);
   struct slName *chrom, *chromList = metaWigChromList(input);
   *stepsize = (input->sectionList[0]).itemSpan;
+  unsigned int max_seq_length;
   *seqsize = 0;
   for (chrom = chromList; chrom != NULL; chrom = chrom->next) {
     struct lm *localmem = lmInit(0);
     struct bbiInterval *aList = metaIntervalsForChrom(input, chrom->name, localmem);
+    max_seq_length = 0;
     while(aList) {
       if (aList->val >= *pmax) {
         *pmax = aList->val;
@@ -177,9 +182,12 @@ static void get_file_info(
       if (aList->val <= *pmin) {
         *pmin = aList->val;
       }
-      *seqsize += *stepsize;
+      if (aList->end> max_seq_length) {
+        max_seq_length = aList->end;
+      }
       aList = aList->next;
     }
+    *seqsize += max_seq_length;
   }
   slFreeList(&chromList);
   metaWigClose(&input);
@@ -192,11 +200,12 @@ static double get_prior_sum(
   char* filename, 
   double pmax, 
   double pmin, 
-  unsigned int n, 
+  unsigned int seq_length, 
   int step_size,
   double beta
 ) {
 
+  unsigned int num_records = 0;
 	double priorsum = 0;
 	double score;
 
@@ -207,12 +216,24 @@ static double get_prior_sum(
     struct lm *localmem = lmInit(0);
     struct bbiInterval *aList = metaIntervalsForChrom(input, chrom->name, localmem);
     while(aList) {
-			priorsum += step_size * linear_transformation(aList->val, pmax, pmin, n, beta);
+      ++num_records;
+			priorsum += 
+        step_size * linear_transformation(
+                      aList->val,
+                      pmax,
+                      pmin,
+                      seq_length,
+                      beta
+                    );
       aList = aList->next;
     }
   }
   slFreeList(&chromList);
   metaWigClose(&input);
+
+  // Adjust for positions with no data
+  double min_score = linear_transformation(0.0, pmax, pmin, seq_length, beta);
+  priorsum += ((seq_length - (num_records * step_size)) * min_score);
 
 	return priorsum;
 }
@@ -222,25 +243,35 @@ static void create_priors(
   char* output_dir, 
   int pmax, 
   int pmin, 
-  unsigned int n, 
+  unsigned int seq_length, 
   unsigned int size_variableStep, 
   double alpha,
   double beta,
-  double priorsum
+  double sum_priors
 ) {
 
 	//Required for the loop below
 	int pos; //position in the chromosome
-	double score = 0; //score per base
-	double gyscore = 0; //linear prior score
-	double priorscore = 0; // raw prior value
-	double gy_score;
+	double raw_score = 0; //score per base
+	double scaled_score = 0; //linear prior score
+	double normalized_prior = 0; // raw prior value
 	int result;
 
   // Open wiggle output file
   char* wiggle_path = make_path_to_file(output_dir, "priors.wig");
+  errno = 0;
   FILE *output = fopen(wiggle_path, "wb");
-  // TODO: Check for errors
+  if (!output) {
+    die("Can't open %s to write: %s\n", wiggle_path, strerror(errno));
+  }
+
+  // Print track line
+  fprintf(
+    output,
+    "track type=wiggle_0 name=\"priors\" description=\"priors from %s\" "
+    "windowingFunction=maximum alwaysZero=on\n",
+    input_filename
+  );
 
   // Open wiggle/bed/bigWig input file
   struct metaWig *input = metaWigOpen(input_filename);
@@ -252,13 +283,11 @@ static void create_priors(
     while(aList) {
 
       pos = aList->start;
-      score = aList->val;
-			gy_score = linear_transformation(score, pmax, pmin, n, beta);
-			
-			//Transform / scale linear score
-			priorscore = (gy_score * beta) / priorsum;
+      raw_score = aList->val;
+			scaled_score = linear_transformation(raw_score, pmax, pmin, seq_length, beta);
+			normalized_prior = (scaled_score * beta) / sum_priors;
 
-      fprintf(output, "%d\t%f\n", pos + 1, priorscore);
+      fprintf(output, "%d\t%f\n", pos + 1, normalized_prior);
 
       aList = aList->next;
     }
