@@ -40,6 +40,9 @@ table.hide_maxprob .col_maxprob {
 table.hide_bsites .col_bsites {
   display: none;
 }
+table.hide_bcenter .col_bcenter {
+  display: none;
+}
 table.hide_tsites .col_tsites {
   display: none;
 }

@@ -155,6 +155,11 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_bin_center">
+      <p>Position of the center of the bin.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <!-- Page starts here -->
     <div id="top" class="pad1">
       <h1><img id="title_img" src="" alt="CentriMo" /></h1>
@@ -285,6 +290,8 @@
                   onclick="help_popup(this, 'pop_bin_sites')"></div></th>
               <th class="col_tsites">Total Sites&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_total_sites')"></div></th>
+                  <th class="col_bcenter">Bin Center&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_bin_center')"></div></th>
               <th class="col_maxprob">Max Probability&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_prob')"></div></th>
             </tr>
@@ -304,6 +311,7 @@
               <option value="2" selected><i>E</i>-value (also <i>p</i>-value)</option>
               <option value="3">Bin Width</option>
               <option value="4">Bin Sites</option>
+              <option value="7">Bin Center</option>
               <option value="5">Total Sites</option>
               <option value="6">Max Probability</option>
             </select>
@@ -396,6 +404,11 @@
             <input type="checkbox" id="show_bsites" value="1" 
             onclick="toggle_column('hide_bsites')" checked>
             <label for="show_bsites">Show Bin Sites</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_bcenter" value="1" 
+            onclick="toggle_column('hide_bcenter')" checked>
+            <label for="show_bcenter">Show Bin Center</label>
           </div>
           <div >
             <input type="checkbox" id="show_tsites" value="1" 

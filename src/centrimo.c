@@ -532,6 +532,8 @@ static MOTIF_STATS_T* compute_stats(int max_window, int sequence_length, MOTIF_D
 	stats->central_window = 0;
 	stats->log_pvalue = 0;
 	stats->log_adj_pvalue = 0;
+	stats->bin_center = 0;
+	stats->redundant = FALSE;
 	// find the largest site count
 	max_sites = 0;
 	for (i = 0; i < counts->allocated; i++)
@@ -749,7 +751,7 @@ static MOTIF_STATS_T* check_redundant(MOTIF_STATS_T* stats, ARRAYLST_T *stats_li
 		// Catch stats and motif for this stats
 		current_stats = arraylst_get(i, stats_list);
 		current_motif = current_stats->motif;
-		if (get_motif_id(current_motif) == get_motif_id(motif) && get_motif_id2(current_motif) == get_motif_id2(motif) && stats->bin_center != current_stats->bin_center) // If motifs ID are the same
+		if (strcmp(get_motif_id(current_motif), get_motif_id(motif)) == 0 && strcmp(get_motif_id2(current_motif), get_motif_id2(motif)) == 0 && stats->bin_center != current_stats->bin_center) // If motifs ID are the same
 		{
 			int max_overlap = MIN(stats->central_window + 1,current_stats->central_window + 1) * 0; // Calculate  maximum allowed overlap
 			int overlap = 0;
@@ -796,7 +798,73 @@ static void output_site_counts(FILE* fh, int sequence_length, MOTIF_DB_T* db, MO
 /*************************************************************************
  * Output JSON data for a motif
  *************************************************************************/
-static void output_motif_json(JSONWR_T* json, MOTIF_STATS_T* stats, SITE_COUNTS_T* counts)
+static void output_motif_json2(JSONWR_T* json, ARRAYLST_T *array_stats, SITE_COUNTS_T* counts, CENTRIMO_OPTIONS_T* options, MOTIF_T *motif2)
+{
+	// Write the uniques properties
+	int i, j, mlen, asize, end;
+	int index;
+	MOTIF_STATS_T *stats = (MOTIF_STATS_T *) arraylst_get(0, array_stats);
+	MOTIF_T *motif;
+	MATRIX_T *freqs;
+	motif = stats->motif;
+	freqs = get_motif_freqs(motif);
+	asize = alph_size(get_motif_alph(motif), ALPH_SIZE);
+	jsonwr_start_object_value(json);
+	jsonwr_lng_prop(json, "db", stats->db->id);
+	jsonwr_str_prop(json, "id", get_motif_id(motif));
+	if (*(get_motif_id2(motif)))
+	{
+		jsonwr_str_prop(json, "alt", get_motif_id2(motif));
+	}
+	mlen = get_motif_length(motif);
+	jsonwr_lng_prop(json, "len", mlen);
+	jsonwr_dbl_prop(json, "motif_evalue", get_motif_evalue(motif));
+	jsonwr_dbl_prop(json, "motif_nsites", get_motif_nsites(motif));
+	if (get_motif_url(motif) && *get_motif_url(motif))
+	{
+		jsonwr_str_prop(json, "url", get_motif_url(motif));
+	}
+	jsonwr_property(json, "pwm");
+	jsonwr_start_array_value(json);
+	for (i = 0; i < mlen; i++)
+	{
+		jsonwr_start_array_value(json);
+		for (j = 0; j < asize; j++)
+		{
+			jsonwr_dbl_value(json, get_matrix_cell(i, j, freqs));
+		}
+		jsonwr_end_array_value(json);
+	}
+	jsonwr_end_array_value(json);
+	jsonwr_property(json, "sites");
+	jsonwr_start_array_value(json);
+	end = counts->allocated - (mlen - 1);
+	for (i = (mlen - 1); i < end; i += 2)
+	{
+		jsonwr_dbl_value(json, counts->sites[i]);
+	}
+	jsonwr_end_array_value(json);
+	jsonwr_lng_prop(json, "total_sites", counts->total_sites);
+
+	// Now write bin enrichment
+	jsonwr_property(json, "peaks");
+	jsonwr_start_array_value(json);
+	for (index = 0; index < arraylst_size(array_stats); index++)
+	{
+		jsonwr_start_object_value(json);
+		stats = (MOTIF_STATS_T *) arraylst_get(index, array_stats);
+		jsonwr_lng_prop(json, "bin_width", stats->central_window + 1);
+		jsonwr_dbl_prop(json, "bin_sites", stats->central_sites);
+		jsonwr_dbl_prop(json, "log_pvalue", stats->log_adj_pvalue);
+		jsonwr_dbl_prop(json, "max_prob", stats->max_prob);
+		jsonwr_lng_prop(json, "bin_center", stats->bin_center);
+		jsonwr_end_object_value(json);
+	}
+	jsonwr_end_array_value(json);
+	jsonwr_end_object_value(json);
+}
+
+static void output_motif_json(JSONWR_T* json, MOTIF_STATS_T* stats, SITE_COUNTS_T* counts, CENTRIMO_OPTIONS_T* options)
 {
 	//vars
 	MOTIF_T *motif;
@@ -832,11 +900,18 @@ static void output_motif_json(JSONWR_T* json, MOTIF_STATS_T* stats, SITE_COUNTS_
 		jsonwr_end_array_value(json);
 	}
 	jsonwr_end_array_value(json);
+	jsonwr_lng_prop(json, "total_sites", counts->total_sites);
+	jsonwr_property(json, "peaks");
+	jsonwr_start_array_value(json);
+	jsonwr_start_object_value(json);
 	jsonwr_lng_prop(json, "bin_width", stats->central_window + 1);
 	jsonwr_dbl_prop(json, "bin_sites", stats->central_sites);
-	jsonwr_lng_prop(json, "total_sites", counts->total_sites);
 	jsonwr_dbl_prop(json, "log_pvalue", stats->log_adj_pvalue);
 	jsonwr_dbl_prop(json, "max_prob", stats->max_prob);
+	jsonwr_lng_prop(json, "bin_center", stats->bin_center);
+	jsonwr_end_object_value(json);
+
+	jsonwr_end_array_value(json);
 	jsonwr_property(json, "sites");
 	jsonwr_start_array_value(json);
 	end = counts->allocated - (mlen - 1);
@@ -1022,7 +1097,7 @@ static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source, ARRA
 
 /*************************************************************************
  * If there is no description then return null.
- * If there is a file containing the description then read up to 
+ * If there is a file containing the description then read up to
  * MAX_JOB_DESC_LEN characters from the file.
  * Convert windows new lines (CRLF) into into line feed. Convert old mac
  * new lines (CR) into line feed. Merge 3 or more contiguous line feeds into
@@ -1134,6 +1209,18 @@ static PSSM_T* make_pssm(ARRAY_T* bg_freqs, MOTIF_T *motif)
 			FALSE // make log-likelihood pssm
 			);
 	return pssm;
+}
+
+static void show_best_score(MOTIF_STATS_T* stats, SITE_COUNTS_T* counts)
+{
+	MOTIF_T *motif = stats->motif;
+	int mlen = get_motif_length(motif);
+	int end = counts->allocated - (mlen - 1);
+	int i;
+	for (i = (mlen - 1); i < end; i += 2)
+	{
+		printf("i= %d | %f\n", i, counts->sites[i]);
+	}
 }
 
 /*************************************************************************
@@ -1335,7 +1422,7 @@ int main(int argc, char *argv[])
 				// check if it passes the threshold
 				if (json && stats->log_adj_pvalue <= log_pvalue_thresh)
 				{
-					output_motif_json(json, stats, &counts);
+					output_motif_json(json, stats, &counts, &options);
 					arraylst_add(stats, stats_list);
 				}
 				else
@@ -1347,16 +1434,20 @@ int main(int argc, char *argv[])
 			{
 				int position_not_centered; // A specific position in the sequences
 				int M_length = get_motif_length(motif); // Length of the current motif
+				ARRAYLST_T *stats_list2; // Temporary array
+				stats_list2 = arraylst_create();
+				ARRAYLST_T *stats_list_json; // Temporary array
+				stats_list_json = arraylst_create();
 				// For each position in the sequences (*2 factor is use to match with original "compute_stats" function)
 				for (position_not_centered = M_length + 2; position_not_centered < seqlen * 2 - M_length; position_not_centered += 2)
 				{
 					// Compute at the specific position
-					stats = compute_all_stats(options.max_window, seqlen, db, motif, &counts, position_not_centered);
+					stats = (MOTIF_STATS_T *) compute_all_stats(options.max_window, seqlen, db, motif, &counts, position_not_centered);
 					// Keep results if higher than threshold
-					if (json && stats->log_adj_pvalue <= log_pvalue_thresh)
+					if (stats->log_adj_pvalue <= log_pvalue_thresh)
 					{
-						// Add results to array list
-						arraylst_add(stats, stats_list);
+						// Add results to temporary array list
+						arraylst_add(stats, stats_list2);
 					}
 					else
 					{
@@ -1364,32 +1455,26 @@ int main(int argc, char *argv[])
 						free(stats);
 					}
 				}
-			}
-		}
-
-		if (options.local)
-		{
-			// Now we can check if there are redundant results (stats) (peaks included in better peaks)
-			int arrayIndex;
-			arraylst_qsort(motif_stats_compar, stats_list); // Sort the results array list by adjusted p-value
-			for (arrayIndex = 0; arrayIndex < arraylst_size(stats_list); arrayIndex++) // For each position in stats array
-			{
-				stats = arraylst_get(arrayIndex, stats_list); // Get the stats
-				stats = check_redundant(stats, stats_list, arrayIndex); //Check redudants
-				if (stats->redundant == FALSE)
+				// Sort results for this motif
+				arraylst_qsort(motif_stats_compar, stats_list2);
+				int indice_tmp;
+				// For each result in temporary array
+				for (indice_tmp = 0; indice_tmp < arraylst_size(stats_list2); indice_tmp++)
 				{
-					// If stat is'nt redundant: save it
-					output_motif_json(json, stats, &counts);
+					MOTIF_STATS_T *stats_tmp = (MOTIF_STATS_T *) arraylst_get(indice_tmp, stats_list2); // Get the stats structure
+					stats_tmp = check_redundant(stats_tmp, stats_list2, indice_tmp); //Check redudants
+					if (json && !stats_tmp->redundant) // If not redundant
+					{
+						arraylst_add(stats_tmp, stats_list); // Add it to the global array
+						arraylst_add(stats_tmp, stats_list_json); // Add it to the global array
+					}
 				}
-				else
+				if (arraylst_size(stats_list_json) > 0)
 				{
-					// Else: delete it and stay at the same index position
-					arraylst_remove(arrayIndex, stats_list);
-					arrayIndex--;
+					output_motif_json2(json, stats_list_json, &counts, &options, motif); // Write values into HTML file
 				}
 			}
 		}
-
 		// Free memory associated with this motif.
 		free_pssm(pos_pssm);
 		free_pssm(rev_pssm);
@@ -1426,6 +1511,7 @@ int main(int argc, char *argv[])
 	free(seq_sites.sites);
 	arraylst_destroy(free, stats_list);
 	cleanup_options(&options);
+	fprintf(stderr, "Program ends correctly\n");
 	return 0;
 
 }
