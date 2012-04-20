@@ -51,7 +51,7 @@
     Beta represents an estimate of the total number of binding sites
     for <em>all</em> transcription factors in the input data.
     Beta must be greater than 0.
-    The default value is 1.0.
+    The default value is 10000.
   </xsl:template>
 
   <xsl:template match="command-option[@name='bg']"> 
