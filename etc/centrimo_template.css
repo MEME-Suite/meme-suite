@@ -28,7 +28,13 @@ table.motifs tbody tr:hover {
 table.hide_db .col_db {
   display: none;
 }
+table.hide_id .col_id {
+  display: none;
+}
 table.hide_name .col_name {
+  display: none;
+}
+table.hide_evalue .col_evalue {
   display: none;
 }
 table.hide_pvalue .col_pvalue {
@@ -40,10 +46,16 @@ table.hide_maxprob .col_maxprob {
 table.hide_bsites .col_bsites {
   display: none;
 }
-table.hide_bcenter .col_bcenter {
+table.hide_blocation .col_blocation {
+  display: none;
+}
+table.hide_bwidth .col_bwidth {
   display: none;
 }
 table.hide_tsites .col_tsites {
+  display: none;
+}
+table.hide_nwintested .col_nwintested {
   display: none;
 }
 div.graph_options_section {
@@ -125,6 +137,11 @@ div.pop_content {
   border-width: 3px;
   border-color: #AA2244;
   display:none;
+}
+
+span.arrow {
+  font-size: larger;
+  color: red;
 }
 
 #unused_colours div.swatch {

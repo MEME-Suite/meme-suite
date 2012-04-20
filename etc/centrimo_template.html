@@ -155,14 +155,19 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_bin_center">
-      <p>Position of the center of the bin.</p>
+    <div class="pop_content" id="pop_nwintested">
+      <p>Number of windows tested during computation. This is depending to sequences length and motifs lengths. The more lengths are high, the more windows must be checked by algorithm.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_bin_location">
+      <p>Location of the center of the bin.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <!-- Page starts here -->
     <div id="top" class="pad1">
-      <h1><img id="title_img" src="" alt="CentriMo" /></h1>
+      <h1><img id="title_img" src="" alt="Centrimo" /></h1>
       <script>$("title_img").src = site_url + "/doc/images/centrimo_logo.png"</script>
       <p>
         For further information on how to interpret these results or to get a 
@@ -180,7 +185,7 @@
     <div class="pad2">
       <a class="jump" href="#graph_sec">Motif Probability Graph</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="#data_sec">Centrally Enriched Motifs</a>
+      <a class="jump" href="#data_sec">Enriched Motifs</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#inputs">Input Files</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
@@ -268,7 +273,7 @@
       </div>
       <div>
         <div style="float:left; width:70%">
-          <h4 id="data_sec">Centrally Enriched Motifs</h4>
+          <h4 id="data_sec">Enriched Motifs</h4>
           <table class="motifs hide_db hide_maxprob hide_tsites" id="motifs">
             <thead>
             <tr>
@@ -276,24 +281,26 @@
                 title="clear selection">&#x2612;</th>
               <th class="col_db">Database&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_db')"></div></th>
-              <th>ID&nbsp;<div class="help" 
+              <th class='col_id'>ID&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_id')"></div></th>
               <th class="col_name">Name&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_name')"></div></th>
-              <th><i>E</i>-value&nbsp;<div class="help" 
+              <th class='col_evalue'><i>E</i>-value&nbsp;<div class="help" 
                     onclick="help_popup(this, 'pop_evalue')"></div></th>
               <th class="col_pvalue"><i>p</i>-value&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_pvalue')"></div></th>
-              <th>Bin Width&nbsp;<div class="help" 
+              <th class="col_blocation">Bin Location&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_bin_location')"></div></th>
+              <th class='col_bwidth'>Bin Width&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_binw')"></div></th>
               <th class="col_bsites">Bin Sites&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_bin_sites')"></div></th>
               <th class="col_tsites">Total Sites&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_total_sites')"></div></th>
-                  <th class="col_bcenter">Bin Center&nbsp;<div class="help" 
-                  onclick="help_popup(this, 'pop_bin_center')"></div></th>
               <th class="col_maxprob">Max Probability&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_prob')"></div></th>
+              <th class="col_nwintested">Windows Tested&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_nwintested')"></div></th>
             </tr>
             </thead>
             <tbody>
@@ -309,9 +316,9 @@
               <option value="0">ID</option>
               <option value="1">Name</option>
               <option value="2" selected><i>E</i>-value (also <i>p</i>-value)</option>
+              <option value="7">Bin Location</option>
               <option value="3">Bin Width</option>
               <option value="4">Bin Sites</option>
-              <option value="7">Bin Center</option>
               <option value="5">Total Sites</option>
               <option value="6">Max Probability</option>
             </select>
@@ -384,16 +391,26 @@
           <div>
             <input type="button" value="Update" onclick="make_CEM_table()">
           </div>
-          <h4>Optional Columns</h4>
+          <h4>Columns to display</h4>
           <div >
             <input type="checkbox" id="show_db" value="1" 
             onclick="toggle_column('hide_db')">
             <label for="show_db">Show Database</label>
           </div>
           <div >
+            <input type="checkbox" id="show_id" value="1" 
+            onclick="toggle_column('hide_id')" checked>
+            <label for="show_id">Show ID</label>
+          </div>
+          <div >
             <input type="checkbox" id="show_name" value="1" 
             onclick="toggle_column('hide_name')" checked>
             <label for="show_name">Show Name</label>
+          </div>
+           <div >
+            <input type="checkbox" id="show_evalue" value="1" 
+            onclick="toggle_column('hide_evalue')" checked>
+            <label for="show_evalue">Show <i>E</i>-value</label>
           </div>
           <div >
             <input type="checkbox" id="show_pvalue" value="1" 
@@ -401,14 +418,19 @@
             <label for="show_pvalue">Show <i>p</i>-value</label>
           </div>
           <div >
+            <input type="checkbox" id="show_blocation" value="1" 
+            onclick="toggle_column('hide_blocation')" checked>
+            <label for="show_blocation">Show Bin Location</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_bwidth" value="1" 
+            onclick="toggle_column('hide_bwidth')" checked>
+            <label for="show_bwidth">Show Bin Width</label>
+          </div>
+          <div >
             <input type="checkbox" id="show_bsites" value="1" 
             onclick="toggle_column('hide_bsites')" checked>
             <label for="show_bsites">Show Bin Sites</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_bcenter" value="1" 
-            onclick="toggle_column('hide_bcenter')" checked>
-            <label for="show_bcenter">Show Bin Center</label>
           </div>
           <div >
             <input type="checkbox" id="show_tsites" value="1" 
@@ -419,6 +441,11 @@
             <input type="checkbox" id="show_maxprob" value="1" 
             onclick="toggle_column('hide_maxprob')">
             <label for="show_maxprob">Show Max Probability</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_nwintested" value="1" 
+            onclick="toggle_column('hide_nwintested')">
+            <label for="show_nwintested">Show Windows Tested</label>
           </div>
         </div>
         <div style="clear:both"></div>

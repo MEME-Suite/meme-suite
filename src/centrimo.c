@@ -167,7 +167,7 @@ typedef struct stats
 	double log_pvalue;
 	int n_win_tested;
 	double log_adj_pvalue;
-	int bin_center;
+	int bin_location;
 	BOOLEAN_T redundant;
 } MOTIF_STATS_T;
 
@@ -510,6 +510,43 @@ static double window_enrichment(int window, double window_sites, long total_site
 }
 
 /*************************************************************************
+ * Calculate number of possible windows for LocoMo
+ *************************************************************************/
+static int calculate_win_tested(int seqL, int motifL)
+{
+	int max_bins = 0;
+	if (seqL < motifL)
+	{
+		return 0;
+	}
+	if (seqL % 2 == 1 && motifL % 2 == 1)
+	{
+		seqL--;
+		motifL--;
+		max_bins = (seqL) / 2 - (motifL) / 2;
+	}
+	else
+	{
+		max_bins = seqL / 2 - motifL / 2;
+	}
+	int win_tested = 0;
+	if (seqL % 2 == 0 && motifL % 2 == 0)
+	{
+		win_tested = max_bins;
+	}
+	else
+	{
+		win_tested = max_bins - max_bins;
+	}
+	int i = 1;
+	for (i = 1; i < max_bins; i++)
+	{
+		win_tested += (i * 2);
+	}
+	return win_tested;
+}
+
+/*************************************************************************
  * Compute the enrichment of the central region
  *************************************************************************/
 static MOTIF_STATS_T* compute_stats(int max_window, int sequence_length, MOTIF_DB_T* db, MOTIF_T* motif, SITE_COUNTS_T* counts)
@@ -532,7 +569,7 @@ static MOTIF_STATS_T* compute_stats(int max_window, int sequence_length, MOTIF_D
 	stats->central_window = 0;
 	stats->log_pvalue = 0;
 	stats->log_adj_pvalue = 0;
-	stats->bin_center = 0;
+	stats->bin_location = 0;
 	stats->redundant = FALSE;
 	// find the largest site count
 	max_sites = 0;
@@ -575,8 +612,10 @@ static MOTIF_STATS_T* compute_stats(int max_window, int sequence_length, MOTIF_D
 		stats->central_prob = (double) bins / (double) max_bins;
 	}
 	// find the best window by trying all possible windows
+	int nb_loops = 0;
 	for (bins += 2, window = bins - 1; window <= max_window; bins += 2, window += 2)
 	{
+		nb_loops++;
 		window_counts += counts->sites[middle - window];
 		window_counts += counts->sites[middle + window];
 		// calculate the window p-value
@@ -599,7 +638,7 @@ static MOTIF_STATS_T* compute_stats(int max_window, int sequence_length, MOTIF_D
 /*************************************************************************
  * Compute the enrichment at a specific position
  *************************************************************************/
-static MOTIF_STATS_T* compute_all_stats(int max_window, int sequence_length, MOTIF_DB_T* db, MOTIF_T* motif, SITE_COUNTS_T* counts, int position)
+static MOTIF_STATS_T* compute_all_stats(int max_window, int sequence_length, MOTIF_DB_T* db, MOTIF_T* motif, SITE_COUNTS_T* counts, int position, int n_win_tested)
 {
 	// variables
 	MOTIF_STATS_T *stats;
@@ -619,7 +658,7 @@ static MOTIF_STATS_T* compute_all_stats(int max_window, int sequence_length, MOT
 	stats->central_window = 0;
 	stats->log_pvalue = 0;
 	stats->log_adj_pvalue = 0;
-	stats->bin_center = 0;
+	stats->bin_location = 0;
 	stats->redundant = FALSE;
 	// find the largest site count
 	max_sites = 0;
@@ -654,7 +693,8 @@ static MOTIF_STATS_T* compute_all_stats(int max_window, int sequence_length, MOT
 		return stats; // no windows to test!
 	}
 	// calculate the number of tested windows
-	stats->n_win_tested = (is_centered ? (max_window / 2) + 1 : (max_window + 1) / 2);
+
+	stats->n_win_tested = n_win_tested;
 	if (stats->n_win_tested == 0)
 	{
 		fprintf(stderr, "Return an empty stats!\n");
@@ -691,7 +731,7 @@ static MOTIF_STATS_T* compute_all_stats(int max_window, int sequence_length, MOT
 			stats->central_prob = (double) bins / (double) max_bins;
 		}
 	}
-	stats->bin_center = (position / 2) - sequence_length / 2;
+	stats->bin_location = (position / 2) - sequence_length / 2;
 	stats->log_adj_pvalue = LOGEV(log(stats->n_win_tested), stats->log_pvalue);
 	DEBUG_FMT(HIGHER_VERBOSE, "best bin: %d sites: %g "
 	"log_adj_p-value: %g (%d tests)\n", stats->central_window+1, stats->central_sites, stats->log_adj_pvalue, stats->n_win_tested);
@@ -744,20 +784,20 @@ static MOTIF_STATS_T* check_redundant(MOTIF_STATS_T* stats, ARRAYLST_T *stats_li
 	MOTIF_T* current_motif;
 	MOTIF_T* motif = stats->motif;
 	// Calculate min and max positions for stats
-	int stat1_y = stats->bin_center - stats->central_window / 2;
-	int stat2_y = stats->bin_center + stats->central_window / 2;
+	int stat1_y = stats->bin_location - stats->central_window / 2;
+	int stat2_y = stats->bin_location + stats->central_window / 2;
 	for (i = 0; i < arrayIndex; i++) // For each above position in stats array (don't need to watch below because they will have a lesser adjusted p-value)
 	{
 		// Catch stats and motif for this stats
 		current_stats = arraylst_get(i, stats_list);
 		current_motif = current_stats->motif;
-		if (strcmp(get_motif_id(current_motif), get_motif_id(motif)) == 0 && strcmp(get_motif_id2(current_motif), get_motif_id2(motif)) == 0 && stats->bin_center != current_stats->bin_center) // If motifs ID are the same
+		if (strcmp(get_motif_id(current_motif), get_motif_id(motif)) == 0 && strcmp(get_motif_id2(current_motif), get_motif_id2(motif)) == 0 && stats->bin_location != current_stats->bin_location) // If motifs ID are the same
 		{
 			int max_overlap = MIN(stats->central_window + 1,current_stats->central_window + 1) * 0; // Calculate  maximum allowed overlap
 			int overlap = 0;
 			// Calculate min and max positions for stats which has a better adjusted p-value
-			int stat1_x = current_stats->bin_center - current_stats->central_window / 2;
-			int stat2_x = current_stats->bin_center + current_stats->central_window / 2;
+			int stat1_x = current_stats->bin_location - current_stats->central_window / 2;
+			int stat2_x = current_stats->bin_location + current_stats->central_window / 2;
 			// Create struct
 			TUPLE_OVERLAP_T tuple1 =
 			{ stat1_y, stat2_y };
@@ -857,7 +897,8 @@ static void output_motif_json2(JSONWR_T* json, ARRAYLST_T *array_stats, SITE_COU
 		jsonwr_dbl_prop(json, "bin_sites", stats->central_sites);
 		jsonwr_dbl_prop(json, "log_pvalue", stats->log_adj_pvalue);
 		jsonwr_dbl_prop(json, "max_prob", stats->max_prob);
-		jsonwr_lng_prop(json, "bin_center", stats->bin_center);
+		jsonwr_lng_prop(json, "bin_location", stats->bin_location);
+		jsonwr_lng_prop(json, "n_win_tested", stats->n_win_tested);
 		jsonwr_end_object_value(json);
 	}
 	jsonwr_end_array_value(json);
@@ -908,7 +949,8 @@ static void output_motif_json(JSONWR_T* json, MOTIF_STATS_T* stats, SITE_COUNTS_
 	jsonwr_dbl_prop(json, "bin_sites", stats->central_sites);
 	jsonwr_dbl_prop(json, "log_pvalue", stats->log_adj_pvalue);
 	jsonwr_dbl_prop(json, "max_prob", stats->max_prob);
-	jsonwr_lng_prop(json, "bin_center", stats->bin_center);
+	jsonwr_lng_prop(json, "bin_location", stats->bin_location);
+	jsonwr_lng_prop(json, "n_win_tested", stats->n_win_tested);
 	jsonwr_end_object_value(json);
 
 	jsonwr_end_array_value(json);
@@ -964,7 +1006,7 @@ static void output_centrimo_text(CENTRIMO_OPTIONS_T *options, int motifN, ARRAYL
 			"p-value\tmult_tests", text_file);
 	if (options->local)
 	{
-		fputs("\tbin_center", text_file);
+		fputs("\tbin_location", text_file);
 	}
 	fputs("\n", text_file);
 	fprintf(text_file, "# Found %d motifs with E-values <= %g\n", arraylst_size(stats_list), options->evalue_thresh);
@@ -983,7 +1025,7 @@ static void output_centrimo_text(CENTRIMO_OPTIONS_T *options, int motifN, ARRAYL
 		fprintf(text_file, "\t%d", stats->n_win_tested);
 		if (options->local)
 		{
-			fprintf(text_file, "\t%d", stats->bin_center);
+			fprintf(text_file, "\t%d", stats->bin_location);
 		}
 		fprintf(text_file, "\n");
 	}
@@ -1211,18 +1253,6 @@ static PSSM_T* make_pssm(ARRAY_T* bg_freqs, MOTIF_T *motif)
 	return pssm;
 }
 
-static void show_best_score(MOTIF_STATS_T* stats, SITE_COUNTS_T* counts)
-{
-	MOTIF_T *motif = stats->motif;
-	int mlen = get_motif_length(motif);
-	int end = counts->allocated - (mlen - 1);
-	int i;
-	for (i = (mlen - 1); i < end; i += 2)
-	{
-		printf("i= %d | %f\n", i, counts->sites[i]);
-	}
-}
-
 /*************************************************************************
  * Entry point for centrimo
  *************************************************************************/
@@ -1316,6 +1346,14 @@ int main(int argc, char *argv[])
 		// output some top level variables
 		jsonwr_str_prop(json, "version", VERSION);
 		jsonwr_str_prop(json, "revision", REVISION);
+		if (options.local)
+		{
+			jsonwr_str_prop(json, "program", "LocoMo");
+		}
+		else
+		{
+			jsonwr_str_prop(json, "program", "CentriMo");
+		}
 		jsonwr_str_prop(json, "release", ARCHIVE_DATE);
 		jsonwr_str_array_prop(json, "cmd", argv, argc);
 		jsonwr_property(json, "options");
@@ -1433,6 +1471,7 @@ int main(int argc, char *argv[])
 			else // Here is the "local" option computation
 			{
 				int position_not_centered; // A specific position in the sequences
+				int n_win_tested = calculate_win_tested(seqlen, get_motif_length(motif));
 				int M_length = get_motif_length(motif); // Length of the current motif
 				ARRAYLST_T *stats_list2; // Temporary array
 				stats_list2 = arraylst_create();
@@ -1442,7 +1481,7 @@ int main(int argc, char *argv[])
 				for (position_not_centered = M_length + 2; position_not_centered < seqlen * 2 - M_length; position_not_centered += 2)
 				{
 					// Compute at the specific position
-					stats = (MOTIF_STATS_T *) compute_all_stats(options.max_window, seqlen, db, motif, &counts, position_not_centered);
+					stats = (MOTIF_STATS_T *) compute_all_stats(options.max_window, seqlen, db, motif, &counts, position_not_centered, n_win_tested);
 					// Keep results if higher than threshold
 					if (stats->log_adj_pvalue <= log_pvalue_thresh)
 					{

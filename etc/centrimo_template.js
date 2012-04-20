@@ -516,16 +516,27 @@ function page_shown(e) {
  * Setup state that is dependant on everything having been loaded already.
  */
 function post_load_setup() {
+  document.getElementById('data_sec').innerHTML="Enriched motifs (<i>E</i>-value <= "+data['options']["ethresh"]+")";
   $("filter_id").disabled = !($("filter_on_id").checked);
   $("filter_alt").disabled = !($("filter_on_alt").checked);
   $("filter_evalue").disabled = !($("filter_on_evalue").checked);
   $("filter_binwidth").disabled = !($("filter_on_binwidth").checked);
   toggle_column("hide_db", $("show_db").checked);
+  toggle_column("hide_id", $("show_id").checked);
   toggle_column("hide_name", $("show_name").checked);
   toggle_column("hide_pvalue", $("show_pvalue").checked);
+  if (data['program']=='CentriMo')
+  {
+  	document.getElementById('show_blocation').checked=false;
+  }
+  document.getElementById('title_img').setAttribute('alt',data['program']);
+  document.title=data['program'];
+  toggle_column("hide_blocation", $("show_blocation").checked);
   toggle_column("hide_maxprob", $("show_maxprob").checked);
   toggle_column("hide_bsites", $("show_bsites").checked);
+  toggle_column("hide_bwidth", $("show_bwidth").checked);
   toggle_column("hide_tsites", $("show_tsites").checked);
+  toggle_column("hide_nwintested", $("show_nwintested").checked);
   make_CEM_table();
   make_PM_table();
   make_MP_graph();
@@ -618,13 +629,13 @@ function sort_bin_sites(m1, m2) {
 }
 
 /*
- * sort_bin_center
+ * sort_bin_location
  *
- * Takes 2 motif objects and compares them based on the bin center.
+ * Takes 2 motif objects and compares them based on the bin location.
  */
-function sort_bin_center(m1, m2) {
+function sort_bin_location(m1, m2) {
   var diff;
-  diff = m2['peaks'][0]['bin_center'] - m1['peaks'][0]['bin_center'];
+  diff = m2['peaks'][0]['bin_location'] - m1['peaks'][0]['bin_location'];
   if (diff != 0) return diff;
   return sort_evalue(m1, m2);
 }
@@ -828,7 +839,7 @@ function make_CEM_table() {
       sort_cmp = sort_probability;
       break;
      case 7:
-     	sort_cmp = sort_bin_center;
+     	sort_cmp = sort_bin_location;
      	break;
     default:
       sort_cmp = sort_evalue;
@@ -882,7 +893,7 @@ function make_CEM_table() {
 	    if (!colouri) colouri = 0;
 	    var row = tbody.insertRow(tbody.rows.length);
 	    if (j==0) row.className='main';
-	    else row.className=motifs['id'];
+	    else row.className=motifs['db']+motifs['id'];
 	    row.onmouseover = hover_logo;
 	    row.onmousemove = hover_logo;
 	    row.onmouseout = dehover_logo;
@@ -895,23 +906,29 @@ function make_CEM_table() {
 	    else add_text_cell(row,'');
 	    if (j==0) add_text_cell(row, motif_dbs[motifs['db']]['name'], 'col_db');
 	    else add_text_cell(row,'','col_db');
-	    if (j==0) add_cell(row, make_link(motifs['id'], motif['url']));
-	    else add_text_cell(row,'');
+	    if (j==0) add_cell(row, make_link(motifs['id'], motif['url']), 'col_id');
+	    else add_text_cell(row,'','col_id');
 	    if (j==0) add_text_cell(row, motifs['alt'], "col_name");
 	    else add_text_cell(row,'','col_name');
-	    add_text_cell(row, evstr(motif));
+	    add_text_cell(row, evstr(motif), 'col_evalue');
 	    add_text_cell(row, pvstr(motif), "col_pvalue");
-	    add_text_cell(row, motif['bin_width'], 'col_binwidth');
+	    add_text_cell(row, motif['bin_location'], "col_blocation");
+	    add_text_cell(row, motif['bin_width'], 'col_bwidth');
 	    add_text_cell(row, Math.round(motif['bin_sites']), "col_bsites");
 	    add_text_cell(row, motifs['total_sites'], "col_tsites");
-	    add_text_cell(row, motif['bin_center'], "col_bcenter");
 	    add_text_cell(row, motif['max_prob'].toExponential(1), "col_maxprob");
+	    if (j==0) add_text_cell(row, motif['n_win_tested'], "col_nwintested");
+	    else add_text_cell(row, '', 'col_nwintested');
 	    var showAllPeaks=document.createElement('span');
-	    showAllPeaks.appendChild(document.createTextNode("Hide all peaks"));
-	    showAllPeaks.setAttribute("class", motifs['id']);
+	    showAllPeaks.appendChild(document.createTextNode("\u21A5"));
+	    showAllPeaks.className=motifs['db']+motifs['id'];
+	    showAllPeaks.setAttribute('style',"font-size: larger;cursor:pointer");
 	    showAllPeaks.setAttribute("onclick", "show_all_peaks(this);");
-	    if (j==0 && motifs['peaks'].length>1) add_cell(row, showAllPeaks,"show_all_peaks");
-	    show_all_peaks(showAllPeaks);
+	    if (j==0 && motifs['peaks'].length>1)
+	    {
+	    	add_cell(row, showAllPeaks,"show_all_peaks");
+	    }
+	    show_all_peaks(showAllPeaks); 
 	}
   }
 } 
@@ -921,11 +938,13 @@ function show_all_peaks(param)
 	var tbl = $("motifs");
 	var tbody = tbl.tBodies[0];
 	var NValue=param.childNodes[0].nodeValue;
+	var bin_number=0;
   	for (var i=0; i<tbody.rows.length;i++)
   	{
     	if (tbody.rows[i].className==param.className)
     	{
-    		if (NValue=="Hide all peaks")
+    		bin_number++;
+    		if (must_be_display(param.className,bin_number)==false || NValue=="\u21A5")
     		{
 				tbody.rows[i].style.display="none";
     		}
@@ -935,14 +954,47 @@ function show_all_peaks(param)
     		}
     	}
   	}
-  	if (NValue=="Hide all peaks")
+  	if (NValue=="\u21A7")
     {
-		param.childNodes[0].nodeValue="Show all peaks";
+		param.childNodes[0].nodeValue="\u21A5";
     }
     else
     {
-    	param.childNodes[0].nodeValue="Hide all peaks"
+    	param.childNodes[0].nodeValue="\u21A7";
     }
+  	
+}
+
+function must_be_display(ID,bin_number)
+{
+	var evalue_re = /^([+]?\d+(?:\.\d+)?)(?:[eE]([+-]\d+))?$/;
+	var motifs=data['motifs'];
+	for (var i=0;i<motifs.length;i++)
+	{
+		if (motifs[i]['db']+motifs[i]['id']==ID)
+		{
+			var motif=motifs[i]['peaks'][bin_number];
+			if($("filter_on_evalue").checked)
+			{
+  				var evalue_text = $("filter_evalue").value;
+  				var log_pvalue_max;
+  				var parts = evalue_re.exec(evalue_text);
+				if (parts && parseFloat(parts[1]) != 0)
+				{
+				    var m = parseFloat(parts[1]);
+				    var e = (parts.length == 3 && parts[2] != null ? parseInt(parts[2]) : 0);
+				    var log_evalue = (((Math.log(m)/Math.log(10)) + e) * Math.log(10));
+				    log_pvalue_max = log_evalue - Math.log(data['tested']);
+				}
+				if (log_pvalue_max<motif['log_pvalue']){return false;}
+			}
+			if ($("filter_on_binwidth").checked && parseInt($("filter_binwidth").value)>motif['bin_width'])
+			{
+				return false;
+			}
+		}
+	}
+	return true;
 }
 
 
