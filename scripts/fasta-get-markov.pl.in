@@ -69,7 +69,8 @@ while ($#ARGV >= 0) {
   }
 }
 
-printf stderr "Using %s alphabet...\n", ($ALPHABET eq $DNA_ALPHABET) ? "DNA" : "PROTEIN";
+printf stderr "Using %s alphabet...\n", ($ALPHABET eq $DNA_ALPHABET) ? "DNA" : "PROTEIN" unless $NOSTATUS;
+
 #
 # read FASTA file
 #

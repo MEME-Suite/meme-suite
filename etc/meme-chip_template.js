@@ -23,13 +23,19 @@ function name_from_source(source) {
  *  required for the HTML document creation.
  */
 function pre_load_setup() {
-  var seq_db = data['sequence_db'];
-  if (!seq_db['name']) seq_db['name'] = name_from_source(seq_db['source']);
+  "use strict";
+  var seq_db, dbs, i, db, progs, prog;
+  seq_db = data['sequence_db'];
+  if (!seq_db['name']) {
+    seq_db['name'] = name_from_source(seq_db['source']);
+  }
   // get the names of the motif databases
-  var dbs = data['motif_dbs'];
-  for (var i = 0; i < dbs.length; i++) {
-    var db = dbs[i];
-    if (!db['name']) db['name'] = name_from_source(db['source']);
+  dbs = data['motif_dbs'];
+  for (i = 0; i < dbs.length; i++) {
+    db = dbs[i];
+    if (!db['name']) {
+      db['name'] = name_from_source(db['source']);
+    }
   }
 }
 
@@ -123,17 +129,65 @@ function help_popup(activator, popup_id) {
   pop.style.top = pop_top + "px";
 }
 
-function make_clustered_motifs() {
+function make_tar_link(container) {
+  "use strict";
+  var tar_file, p, link;
+  // This URL is replaced by the webservice after a tar has been created
+  // it is a string 50 characters long so it can be rewritten in-place
+  tar_file = "TAR_FILE                                          "; 
+  tar_file = tar_file.replace(/\s+$/,"");
+  container.innerHTML = "";
+  if (tar_file.substr(0, 4) != "TAR_" || tar_file.substr(4) != "FILE") {
+    p = document.createElement("p");
+    p.className = "tar";
+    p.appendChild(document.createTextNode(
+    "The full MEME-ChIP analysis can be downloaded as a gzipped tar file from "
+    ));
+    link = document.createElement("a");
+    link.href = tar_file;
+    link.appendChild(document.createTextNode("here"));
+    p.appendChild(link);
+    p.appendChild(document.createTextNode("."));
+    container.appendChild(p);
+  }
+}
+
+function make_description(container, description) {
+  "use strict";
+  var header, box, paragraphs, p, lines, i, j;
+  container.innerHTML = "";
+  if (description) {
+    header = document.createElement("h2");
+    header.className = "mainh pad2";
+    header.id = "description";
+    header.appendChild(document.createTextNode("Description"));
+    container.appendChild(header);
+    box = document.createElement("div");
+    box.className = "box";
+    container.appendChild(box);
+    paragraphs = data['description'].split("\n\n");
+    for (i = 0; i < paragraphs.length; i++) {
+      p = document.createElement("p");
+      lines = paragraphs[i].split("\n");
+      for (j = 0; j < lines.length; j++) {
+        if (j != 0) p.appendChild(document.createElement('br'));
+        p.appendChild(document.createTextNode(lines[j]));
+      }
+      box.appendChild(p);
+    }
+  }
+}
+
+function make_clustered_motifs(container) {
   var dna_alphabet = new Alphabet("ACGT", "A 0.25 C 0.25 G 0.25 T 0.25");
   var groups = data['groups'];
   var motifs = data['motifs'];
   var seq_len = data["sequence_db"]["centrimo_seqlen"];
-  var logos = $('logos');
   var sync_tables = [];
-  toggle_class(logos, "more_logos", 1);
 
-  // avoiding stupid firefox bug by removing all nodes
-  while (logos.hasChildNodes()) logos.removeChild(logos.lastChild);
+  container.innerHTML = "";
+  toggle_class(container, "more_logos", 1);
+
   // add groups
   for (var i = 0; i < groups.length; i++) {
     var alignment = groups[i];
@@ -181,10 +235,10 @@ function make_clustered_motifs() {
       all.href = centrimo_url(centrimo_list);
       motifbox.appendChild(all);
     }
-    logos.appendChild(motifbox);
+    container.appendChild(motifbox);
   }
   sync_table_columns(sync_tables);
-  toggle_class(logos, "more_logos", 0);
+  toggle_class(container, "more_logos", 0);
 }
 
 function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, more) {
@@ -245,6 +299,155 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
   row.appendChild(cell);
   // CentriMo Summary
   add_cell(row, make_distribution(seq_len, motif), "distribution");
+}
+
+function make_program_listing(container) {
+  container.innerHTML = "";
+  var tbl = document.createElement("table");
+  tbl.className = "programs";
+  var thead = document.createElement("thead");
+  tbl.appendChild(thead);
+  row = thead.insertRow(thead.rows.length);
+  add_text_header_cell(row, "Command", "", "col_cmd");
+  add_text_header_cell(row, "Running Time", "", "col_runtime");
+  add_text_header_cell(row, "Status", "", "col_status");
+  add_text_header_cell(row, "Outputs", "", "col_outputs");
+  var tbody = document.createElement("tbody");
+  tbl.appendChild(tbody);
+  var progs = data["programs"];
+  for (var i = 0; i < progs.length; i++) {
+    row = tbody.insertRow(tbody.rows.length);
+    var prog = progs[i];
+    var cmd_area = document.createElement("div");
+    cmd_area.className = "col_cmd";
+    var prog_end = prog["cmd"].indexOf(" ");
+    if (prog_end == -1) prog_end = prog["cmd"].length;
+    var bold_name = document.createElement("b");
+    bold_name.appendChild(document.createTextNode(prog["cmd"].substr(0, prog_end)));
+    cmd_area.appendChild(bold_name);
+    cmd_area.appendChild(document.createTextNode(prog["cmd"].substr(prog_end)));
+    add_cell(row, cmd_area, "col_cmd");
+    var hours = Math.floor(prog["time"] / 3600);
+    var minutes = Math.floor((prog["time"] - 3600 * hours) / 60);
+    var seconds = prog["time"] - 3600 * hours - 60 * minutes;
+    var time_str;
+    if (hours > 0) {
+      time_str = "" + hours + "h " + minutes + "m " + seconds.toFixed(2) + "s";
+    } else if (minutes > 0) {
+      time_str = "" + minutes + "m " + seconds.toFixed(2) + "s";
+    } else {
+      time_str = "" + seconds.toFixed(2) + "s";
+    }
+    add_text_cell(row, time_str, "col_runtime");
+    var status_text;
+    if (prog["status"] === 0) {
+      if (prog["messages_file"]) {
+        status_text = "Warnings";
+      } else {
+        status_text = "Success";
+      }
+    } else if (prog["status"] === -1) {
+      status_text = "Can't Run";
+    } else if (prog["status"] & 127 !== 0) {
+      status_text = sig_name(prog["status"] & 127);
+    } else {
+      status_text = "Error " + (prog["status"] >>> 8);
+    }
+    if (prog["messages_file"]) {
+      var link = document.createElement("a");
+      link.href = prog["messages_file"];
+      link.appendChild(document.createTextNode(status_text));
+      add_cell(row, link, "col_status");
+    } else {
+      add_text_cell(row, status_text, "col_status");
+    }
+    if (prog["outputs"].length == 0) {
+      add_text_cell(row, "", "col_outputs");
+    } else {
+      var outputs = prog["outputs"];
+      var list = document.createElement("ul");
+      for (var j = 0; j < outputs.length; j++) {
+        var link = document.createElement("a");
+        link.href = outputs[j]["file"];
+        var name = outputs[j]["file"];
+        if (outputs[j]["name"]) {
+          name = outputs[j]["name"];
+        }
+        link.appendChild(document.createTextNode(name));
+        var li = document.createElement("li");
+        li.appendChild(link);
+        list.appendChild(li);
+      }
+      add_cell(row, list, "col_outputs");
+    }
+  }
+  container.appendChild(tbl);
+}
+
+function sig_name(sig_num) {
+  "use strict";
+  var sig_names = [
+    "SIGHUP", "SIGINT", "SIGQUIT", "SIGILL", "SIGTRAP", "SIGABRT", "SIGBUS", 
+    "SIGFPE", "SIGKILL", "SIGUSR1", "SIGSEGV", "SIGUSR2", "SIGPIPE", "SIGALRM", 
+    "SIGTERM", "SIG16", "SIGCHILD", "SIGCONT", "SIGSTOP", "SIGTSTP", "SIGTTIN", 
+    "SIGTTOU", "SIGURG", "SIGXCPU", "SIGXFSZ", "SIGVTALRM", "SIGPROF", "SIG28", 
+    "SIGPOLL", "SIG30", "SIGSYS"
+  ];
+  if ((sig_num - 1) < sig_names.length) {
+    return sig_names[sig_num - 1];
+  } else {
+    return "SIG" + sig_num;
+  }
+}
+
+function make_sequence_db_listing(container) {
+  "use strict";
+  var tbl, thead, tbody, row, db, link;
+  container.innerHTML = "";
+  tbl = document.createElement("table");
+  tbl.className = "inputs";
+  thead = document.createElement("thead");
+  tbl.appendChild(thead);
+  row = thead.insertRow(thead.rows.length);
+  add_text_header_cell(row, "Database");
+  add_text_header_cell(row, "Source");
+  add_text_header_cell(row, "Sequence Count");
+  tbody = document.createElement("tbody");
+  tbl.appendChild(tbody);
+  db = data['sequence_db'];
+  row = tbody.insertRow(tbody.rows.length);
+  link = document.createElement("a");
+  link.href = db["file"];
+  link.appendChild(document.createTextNode(db["name"]));
+  add_cell(row, link);
+  add_text_cell(row, db['source']);
+  add_text_cell(row, db['count']);
+  container.appendChild(tbl);
+}
+
+function make_motif_db_listing(container) {
+  "use strict";
+  var tbl, thead, tbody, row, i, db, motif_dbs;
+  container.innerHTML = "";
+  tbl = document.createElement("table");
+  tbl.className = "inputs";
+  thead = document.createElement("thead");
+  tbl.appendChild(thead);
+  row = thead.insertRow(thead.rows.length);
+  add_text_header_cell(row, "Database");
+  add_text_header_cell(row, "Source");
+  add_text_header_cell(row, "Motif Count");
+  tbody = document.createElement("tbody");
+  tbl.appendChild(tbody);
+  motif_dbs = data['motif_dbs'];
+  for (i = 0; i < motif_dbs.length; i++) {
+    db = motif_dbs[i];
+    row = tbody.insertRow(tbody.rows.length);
+    add_text_cell(row, db['name']);
+    add_text_cell(row, db['source']);
+    add_text_cell(row, db['count']);
+  }
+  container.appendChild(tbl);
 }
 
 var DelayLogoTask = function(logo, canvas) {
@@ -310,11 +513,11 @@ function centrimo_url(motifs) {
       db = 0; // if meme finds motifs it is always specified first
     } else if (motif["prog"] == "dreme") {
       // dreme is normally specified second unless meme finds no motifs
-      db = (data["programs"]["meme"]["count"] > 0 ? 1 : 0);
+      db = (data["motif_count"]["meme"] > 0 ? 1 : 0);
     } else { // program is ame
       // other databases always come after meme and dreme databases
-      if (data["programs"]["meme"]["count"] > 0) db++;
-      if (data["programs"]["dreme"]["count"] > 0) db++;
+      if (data["motif_count"]["meme"] > 0) db++;
+      if (data["motif_count"]["dreme"] > 0) db++;
     }
     url += (i == 0 ? "?" : "&");
     url += "show=db" + db + "+" + encodeURIComponent(motif["id"]);

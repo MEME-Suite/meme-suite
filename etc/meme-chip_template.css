@@ -48,7 +48,6 @@ div.flipped_logos * canvas.flipped_logo {
   -moz-user-select: none;  
   -webkit-user-select: none;  
   -ms-user-select: none;
-  user-select: none;
 }
 a.action {
   color: black;
@@ -89,4 +88,57 @@ div.pop_content {
   border-width: 3px;
   border-color: #AA2244;
   display:none;
+}
+
+table.programs {
+  table-layout: fixed;
+  width: 100%;
+}
+
+table.programs * td, table.programs * th {
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+th.col_cmd, td.col_cmd {
+}
+
+td.col_cmd {
+  vertical-align: top;
+}
+
+div.col_cmd {
+}
+
+th.col_runtime, td.col_runtime {
+  width: 9em;
+}
+
+td.col_runtime {
+  vertical-align: top;
+  text-align: right;
+  padding-right: 10px;
+}
+
+th.col_status, td.col_status {
+  width: 10em;
+  vertical-align: top;
+}
+
+td.col_status {
+  text-align: center;
+}
+
+th.col_outputs, td.col_outputs {
+  width: 15em;
+  vertical-align:top;
+}
+
+td.col_outputs ul {
+  margin-top: 0px;
+  margin-bottom: 0px;
+}
+
+p.tar {
+  font-size: larger;
 }

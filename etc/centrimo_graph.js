@@ -3,9 +3,16 @@ var LEGEND_FONT = "Helvetica";
 var LEGEND_PAD = 5;
 
 var CentrimoResult = function(name, sig, colour, motif_length, total_sites, site_counts) {
-  if (name === undefined) name = "";
-  if (sig === undefined) sig = "";
-  if (colour == undefined) colour = "#000000";
+  "use strict";
+  if (typeof name === "undefined") {
+    name = "";
+  }
+  if (typeof sig === "undefined") {
+    sig = "";
+  }
+  if (typeof colour == "undefined") {
+    colour = "#000000";
+  }
   this.name = name;
   this.sig = sig;
   this.colour = colour;
@@ -19,6 +26,7 @@ var CentrimoResult = function(name, sig, colour, motif_length, total_sites, site
  * Construct a centrimo result set.
  */
 var CentrimoRSet = function(sequence_length) {
+  "use strict";
   this.sequence_length = sequence_length;
   this.results = [];
 };
@@ -28,8 +36,9 @@ var CentrimoRSet = function(sequence_length) {
  * Get the sequence length of the result set.
  */
 CentrimoRSet.prototype.seq_len = function() {
+  "use strict";
   return this.sequence_length;
-}
+};
 
 /*
  * add
@@ -37,6 +46,7 @@ CentrimoRSet.prototype.seq_len = function() {
  */
 CentrimoRSet.prototype.add = function(motif_length, total_sites, site_counts, 
     name, significance, colour) {
+  "use strict";
   this.results.push(new CentrimoResult(
         name, significance, colour, motif_length, total_sites, site_counts));
 };
@@ -46,14 +56,16 @@ CentrimoRSet.prototype.add = function(motif_length, total_sites, site_counts,
  * Return the count of centrimo results.
  */
 CentrimoRSet.prototype.count = function() {
+  "use strict";
   return this.results.length;
-}
+};
 
 /*
  *  get
  *  Get an entry in the result set.
  */
 CentrimoRSet.prototype.get = function(index) {
+  "use strict";
   return this.results[index];
 };
 
@@ -61,8 +73,10 @@ CentrimoRSet.prototype.get = function(index) {
  * CentrimoLine
  */
 var CentrimoLine = function(name, sig, colour, xlist, ylist) {
-  if (xlist.length != ylist.length) 
+  "use strict";
+  if (xlist.length != ylist.length) {
     throw new Error("The list of x and y points must be the same length.");
+  }
   this.xlist = xlist;
   this.ylist = ylist;
   this.name = name;
@@ -77,18 +91,30 @@ var CentrimoLine = function(name, sig, colour, xlist, ylist) {
  * Removes points from the ends so the lines are the same length.
  */
 CentrimoLine.prototype.trim = function(left, right) {
-  var lefti;
+  "use strict";
+  var lefti, righti, gradient, gap, left_y, right_y;
+  if (typeof left !== "number"|| isNaN(left)) {
+    throw new Error("left trim is not a number");
+  }
+  if (typeof right !== "number" || isNaN(right)) {
+    throw new Error("right trim is not a number");
+  }
   for (lefti = 0; lefti < this.xlist.length; lefti++) {
-    if (this.xlist[lefti] >= left) break;
+    if (this.xlist[lefti] >= left) {
+      break;
+    }
   }
-  if (lefti == 0 && this.xlist[0] != left)
+  if (lefti === 0 && this.xlist[0] !== left) {
     throw new Error("Attempt to undertrim line.");
-  var righti;
+  }
   for (righti = this.xlist.length - 1; righti >= 0; righti--) {
-    if (this.xlist[righti] <= right) break;
+    if (this.xlist[righti] <= right) {
+      break;
+    }
   }
-  if (righti == (this.xlist.length - 1) && this.xlist[righti] != right)
+  if (righti === (this.xlist.length - 1) && this.xlist[righti] !== right) {
     throw new Error("Attempt to undertrim line.");
+  }
   if (lefti == this.xlist.length || righti == -1) {
     // all points outside of drawable region
     this.xlist = [];
@@ -97,10 +123,10 @@ CentrimoLine.prototype.trim = function(left, right) {
   }
   if (this.xlist[lefti] != left) {
     // create a new point that is exactly at left by interpolating
-    var gradient = (this.ylist[lefti] - this.ylist[lefti-1]) / 
+    gradient = (this.ylist[lefti] - this.ylist[lefti-1]) / 
       (this.xlist[lefti] - this.xlist[lefti-1]);
-    var gap = left - this.xlist[lefti-1];
-    var left_y = this.ylist[lefti-1] + gradient * gap;
+    gap = left - this.xlist[lefti-1];
+    left_y = this.ylist[lefti-1] + gradient * gap;
     this.xlist.splice(0, lefti, left);
     this.ylist.splice(0, lefti, left_y);
     righti = righti - lefti + 1;
@@ -111,10 +137,10 @@ CentrimoLine.prototype.trim = function(left, right) {
   }
   if (this.xlist[righti] != right) {
     // create a new point that is exactly at right by interpolating
-    var gradient = (this.ylist[righti + 1] - this.ylist[righti]) /
+    gradient = (this.ylist[righti + 1] - this.ylist[righti]) /
       (this.xlist[righti + 1] - this.xlist[righti]);
-    var gap = right - this.xlist[righti];
-    var right_y = this.ylist[righti] + gradient * gap;
+    gap = right - this.xlist[righti];
+    right_y = this.ylist[righti] + gradient * gap;
     // truncate the lists
     this.xlist.length = righti + 1;
     this.ylist.length = righti + 1;
@@ -130,10 +156,16 @@ CentrimoLine.prototype.trim = function(left, right) {
 };
 
 CentrimoLine.prototype.max = function() {
-  if (this.max_prob != -1) return this.max_prob;
-  var y_max = 0;
-  for (var i = 0; i < this.xlist.length; i++) {
-    if (this.ylist[i] > y_max) y_max = this.ylist[i];
+  "use strict";
+  var y_max, i;
+  if (this.max_prob != -1) {
+    return this.max_prob;
+  }
+  y_max = 0;
+  for (i = 0; i < this.xlist.length; i++) {
+    if (this.ylist[i] > y_max) {
+      y_max = this.ylist[i];
+    }
   }
   this.max_prop = y_max;
   return this.max_prop;
@@ -145,7 +177,9 @@ CentrimoLine.prototype.max = function() {
  * Calculates the increments on the y axis
  */
 var CentrimoScale = function(max_prob) {
-  if (max_prob == 0) {
+  "use strict";
+  var decimals, inc, rounder, max, inc_plus;
+  if (max_prob === 0) {
     this.max = 0.01;
     this.inc = 0.002;
     this.digits = 3;
@@ -153,12 +187,12 @@ var CentrimoScale = function(max_prob) {
   }
   // find the minimum number of decimals needed to display the largest
   // digit of the maximum probability
-  var decimals = Math.ceil(-(Math.log(max_prob) / Math.log(10)));
+  decimals = Math.ceil(-(Math.log(max_prob) / Math.log(10)));
   // calculate an increment which is (at minimum) 10 times smaller the the max
-  var inc = Math.pow(10, -(decimals+1));
+  inc = Math.pow(10, -(decimals+1));
   // round-up the maximum probabilty to its largest digit
-  var rounder = Math.pow(10, decimals);
-  var max = Math.ceil(max_prob * rounder) / rounder;
+  rounder = Math.pow(10, decimals);
+  max = Math.ceil(max_prob * rounder) / rounder;
   // adjust the increment so it's between 5 and 12 times the maximum
   // probability
   if (inc * 5 < max && inc * 12 > max) {
@@ -171,14 +205,17 @@ var CentrimoScale = function(max_prob) {
     inc *= 10;
   }
   max += inc;
-  var inc_plus = (1.125 * inc);
-  while (max - inc_plus > max_prob) max -= inc;
+  inc_plus = (1.125 * inc);
+  while (max - inc_plus > max_prob) {
+    max -= inc;
+  }
   this.max = max;
   this.inc = inc;
   this.digits = decimals+1;
 };
 
 var CentrimoLegendMetrics = function(lw, lh, id_w, pv_w, sq_w) {
+  "use strict";
   this.width = lw;
   this.height = lh;
   this.id_width = id_w;
@@ -192,26 +229,29 @@ var CentrimoLegendMetrics = function(lw, lh, id_w, pv_w, sq_w) {
  * The weights in the window_weights should be non-negative and sum to 1.
  */
 var CentrimoGraph = function(rset, window_weights, fine_text, start, end) {
-  if (fine_text === undefined) fine_text = "";
+  "use strict";
+  var trim_left, trim_right, i, j, k, result, x, y, xpos, ypos, positions;
+  if (typeof fine_text !== "string") {
+    fine_text = "";
+  }
   this.fine_text = fine_text;
   this.lines = [];
-  var trim_left;
-  var trim_right;
-  for (var i = 0; i < rset.count(); i++) {
-    var result = rset.get(i);
-    var x = [];
-    var y = [];
-    var xpos = (result.motif_length / 2) - (rset.seq_len() / 2) + 
-      (window_weights.length / 2);
-    if (trim_left === undefined) {
+  trim_left;
+  trim_right;
+  for (i = 0; i < rset.count(); i++) {
+    result = rset.get(i);
+    x = [];
+    y = [];
+    xpos = (result.motif_length - rset.seq_len() + window_weights.length) / 2;
+    if (typeof trim_left === "undefined") {
       trim_left = xpos;
     } else if (trim_left < xpos) {
       trim_left = xpos;
     }
-    var positions = result.site_counts.length - window_weights.length;
-    for (var j = 0; j < positions; j++, xpos += 1) {
-      var ypos = 0;
-      for (var k = 0; k < window_weights.length; k++) {
+    positions = result.site_counts.length - window_weights.length;
+    for (j = 0; j < positions; j++, xpos += 1) {
+      ypos = 0;
+      for (k = 0; k < window_weights.length; k++) {
         ypos += window_weights[k] * result.site_counts[j + k];
       }
       ypos /= result.total_sites;
@@ -220,27 +260,31 @@ var CentrimoGraph = function(rset, window_weights, fine_text, start, end) {
     }
     this.lines.push(new CentrimoLine(result.name, result.sig, result.colour, x, y));
     if (positions > 0) {
-      if (trim_right === undefined) {
+      if (typeof trim_right === "undefined") {
         trim_right = xpos - 1;
       } else if (trim_right > (xpos - 1)) {
         trim_right = xpos - 1;
       }
     }
   }
-  if (start !== undefined) {
-    if (start > trim_left) trim_left = start;
+  if (typeof start !== "undefined") {
+    if (start > trim_left) {
+      trim_left = start;
+    }
     this.start = start;
   } else {
     this.start = -Math.ceil(rset.seq_len() / 2);
   }
-  if (end !== undefined) {
-    if (end < trim_right) trim_right = end;
+  if (typeof end !== "undefined") {
+    if (end < trim_right) {
+      trim_right = end;
+    }
     this.end = end;
   } else {
     this.end = Math.floor(rset.seq_len() / 2);
   }
   this.max_prob = 0;
-  for (var i = 0; i < this.lines.length; i++) {
+  for (i = 0; i < this.lines.length; i++) {
     this.lines[i].trim(trim_left, trim_right);
     this.max_prob = Math.max(this.max_prob, this.lines[i].max());
   }
@@ -254,11 +298,14 @@ var CentrimoGraph = function(rset, window_weights, fine_text, start, end) {
  * Draws a motif probability graph
  */
 CentrimoGraph.prototype.draw_graph = function (ctx, w, h, draw_legend, legend_x, legend_y) {
-  var gap = 10;
-  var l_margin = gap + 30 + 10 * (2 + this.scale.digits);
-  var t_margin = 20;
-  var b_margin = 60;
-  var r_margin = 10;
+  "use strict";
+  var gap, l_margin, t_margin, b_margin, r_margin, legend_metrics, 
+      legend_width, legend_height;
+  gap = 10;
+  l_margin = gap + 30 + 10 * (2 + this.scale.digits);
+  t_margin = 20;
+  b_margin = 60;
+  r_margin = 10;
   legend_metrics = this.measure_legend(ctx);
   // setting global
   legend_width = legend_metrics.width;
@@ -325,7 +372,7 @@ CentrimoGraph.prototype.draw_graph = function (ctx, w, h, draw_legend, legend_x,
   this.draw_lines(ctx, w - (l_margin + r_margin), h - (t_margin + b_margin), 8);
   ctx.restore();
   // draw legend
-  if (draw_legend != 0) { 
+  if (draw_legend) { 
     ctx.save();
     ctx.translate(legend_x, legend_y);
     this.draw_legend(ctx, legend_metrics);
@@ -341,13 +388,15 @@ CentrimoGraph.prototype.draw_graph = function (ctx, w, h, draw_legend, legend_x,
  * and needs to be updated.
  */
 CentrimoGraph.prototype.draw_x_axis = function(ctx, w, h) {
+  "use strict";
+  var length, tick_max, nticks, tick_inc, scale_x, i, x;
   ctx.save();
   ctx.translate(w / 2, 0);
-  var length = this.end - this.start;
-  var tick_max = length / 2;
-  var nticks = 5
-  var tick_inc = Math.round(tick_max / (10*nticks)) * 10;
-  var scale_x = w / length;
+  length = this.end - this.start;
+  tick_max = length / 2;
+  nticks = 5;
+  tick_inc = Math.round(tick_max / (10*nticks)) * 10;
+  scale_x = w / length;
   ctx.beginPath();
   ctx.moveTo(0.5, -5);
   ctx.lineTo(0.5, 3);
@@ -356,8 +405,8 @@ CentrimoGraph.prototype.draw_x_axis = function(ctx, w, h) {
   ctx.textBaseline = "top";
   ctx.textAlign = "center";
   ctx.fillText("0", 0, 5);
-  for (var i = tick_inc; i < tick_max; i += tick_inc) {
-    var x = Math.round(i * scale_x) + 0.5;
+  for (i = tick_inc; i < tick_max; i += tick_inc) {
+    x = Math.round(i * scale_x) + 0.5;
     ctx.beginPath();
     ctx.moveTo(x, -5);
     ctx.lineTo(x, 3);
@@ -378,17 +427,19 @@ CentrimoGraph.prototype.draw_x_axis = function(ctx, w, h) {
  * TODO this currently only supports symmetrical graphs.
  */
 CentrimoGraph.prototype.draw_top_axis = function(ctx, w, h) {
+  "use strict";
+  var length, tick_max, scale_x, i, x;
   ctx.save();
   ctx.translate(w / 2, 0);
-  var length = this.end - this.start;
-  var tick_max = length / 2;
-  var scale_x = w / length;
+  length = this.end - this.start;
+  tick_max = length / 2;
+  scale_x = w / length;
   ctx.beginPath();
   ctx.moveTo(0.5, 0);
   ctx.lineTo(0.5, 8);
   ctx.stroke();
-  for (var i = 50; i < tick_max; i += 50) {
-    var x = Math.round(i * scale_x) + 0.5;
+  for (i = 50; i < tick_max; i += 50) {
+    x = Math.round(i * scale_x) + 0.5;
     ctx.beginPath();
     ctx.moveTo(x, 0);
     ctx.lineTo(x, 8);
@@ -405,6 +456,7 @@ CentrimoGraph.prototype.draw_top_axis = function(ctx, w, h) {
  * draw_x_axis_label
  */
 CentrimoGraph.prototype.draw_x_axis_label = function(ctx, w, h) {
+  "use strict";
   ctx.save();
   ctx.font = "14pt Helvetica";
   ctx.textAlign = "center";
@@ -419,14 +471,16 @@ CentrimoGraph.prototype.draw_x_axis_label = function(ctx, w, h) {
  * TODO some work needs to be done to allow moving the zero
  */
 CentrimoGraph.prototype.draw_y_axis = function(ctx, w, h) {
+  "use strict";
+  var y_scale, p, y;
   ctx.save();
   ctx.font = "14pt Helvetica";
   ctx.textBaseline = "middle";
   ctx.textAlign = "right";
 
-  var y_scale = h / this.scale.max;
-  for (var p = 0; p < this.scale.max; p += this.scale.inc) {
-    var y = Math.round(h - p * y_scale) + 0.5;
+  y_scale = h / this.scale.max;
+  for (p = 0; p < this.scale.max; p += this.scale.inc) {
+    y = Math.round(h - p * y_scale) + 0.5;
     this.draw_y_tic(ctx, this.scale.digits, y, p);
   }
   this.draw_y_tic(ctx, this.scale.digits, 0.5, this.scale.max);
@@ -438,6 +492,7 @@ CentrimoGraph.prototype.draw_y_axis = function(ctx, w, h) {
  * draw_y_tic
  */
 CentrimoGraph.prototype.draw_y_tic = function(ctx, digits, y, p) {
+  "use strict";
   ctx.beginPath();
   ctx.moveTo(5, y);
   ctx.lineTo(-3, y);
@@ -449,6 +504,7 @@ CentrimoGraph.prototype.draw_y_tic = function(ctx, digits, y, p) {
  * draw_y_axis_label
  */
 CentrimoGraph.prototype.draw_y_axis_label = function(ctx, w, h) {
+  "use strict";
   ctx.save();
   ctx.translate(0, h/2);
   ctx.rotate(-Math.PI / 2);
@@ -463,9 +519,13 @@ CentrimoGraph.prototype.draw_y_axis_label = function(ctx, w, h) {
  * draw_lines
  */
 CentrimoGraph.prototype.draw_lines = function(ctx, w, h, tic_size) {
-  if (tic_size === undefined) tic_size = 0;
-  var scale_y = h / this.scale.max;
-  var scale_x = w / (this.end - this.start);
+  "use strict";
+  var scale_y, scale_x, i, line, x_points, y_points, j, x, y;
+  if (typeof tic_size === "undefined") {
+    tic_size = 0;
+  }
+  scale_y = h / this.scale.max;
+  scale_x = w / (this.end - this.start);
   ctx.save();
   ctx.translate((-this.start) * scale_x, 0);
   ctx.strokeStyle = '#DDD';
@@ -478,19 +538,26 @@ CentrimoGraph.prototype.draw_lines = function(ctx, w, h, tic_size) {
   ctx.lineJoin = "bevel";
   ctx.miterLimit = 0;
   ctx.lineWidth = (this.thin_lines ? 1 : 3);
-  for (var i = 0; i < this.lines.length; i++) {
-    var line = this.lines[i];
-    var x_points = line.xlist;
-    var y_points = line.ylist;
+  for (i = 0; i < this.lines.length; i++) {
+    line = this.lines[i];
+    x_points = line.xlist;
+    y_points = line.ylist;
     ctx.strokeStyle = line.colour;
     ctx.beginPath();
-    for (var j = 0; j < x_points.length; j++) {
-      if (isNaN(x_points[j])) throw new Error("X NaN!");
-      if (isNaN(y_points[j])) throw new Error("Y NaN!");
-      var x = (x_points[j] - this.start) * scale_x;
-      var y = h - y_points[j] * scale_y;
-      if (j == 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+    for (j = 0; j < x_points.length; j++) {
+      if (isNaN(x_points[j])) {
+        throw new Error("X NaN!");
+      }
+      if (isNaN(y_points[j])) {
+        throw new Error("Y NaN!");
+      }
+      x = (x_points[j] - this.start) * scale_x;
+      y = h - y_points[j] * scale_y;
+      if (j === 0) {
+        ctx.moveTo(x, y);
+      } else {
+        ctx.lineTo(x, y);
+      }
     }
     ctx.stroke();
   }
@@ -501,7 +568,8 @@ CentrimoGraph.prototype.draw_lines = function(ctx, w, h, tic_size) {
  * measure_legend
  */
 CentrimoGraph.prototype.measure_legend = function(ctx) {
-  var lw, lh, sq_w, id_w, pv_w, lines;
+  "use strict";
+  var lw, lh, sq_w, id_w, pv_w, lines, i, line, len;
   // legend height is a function of the line count
   lh = Math.round(this.lines.length * LEGEND_LINE * 1.2 + 2 * LEGEND_PAD);
   // calculate the column widths
@@ -510,13 +578,16 @@ CentrimoGraph.prototype.measure_legend = function(ctx) {
   pv_w = 0;
   ctx.save();
   ctx.font = "" + LEGEND_LINE + "px " + LEGEND_FONT; 
-  for (var i = 0; i < this.lines.length; i++) {
-    var line, len;
+  for (i = 0; i < this.lines.length; i++) {
     line = this.lines[i];
     len = ctx.measureText(line.name).width;
-    if (id_w < len) id_w = len;
+    if (id_w < len) {
+      id_w = len;
+    }
     len = ctx.measureText(line.sig).width;
-    if (pv_w < len) pv_w = len;
+    if (pv_w < len) {
+      pv_w = len;
+    }
   }
   ctx.restore();
   // legend width is a function of the column widths
@@ -529,8 +600,11 @@ CentrimoGraph.prototype.measure_legend = function(ctx) {
  * draw_legend
  */
 CentrimoGraph.prototype.draw_legend = function(ctx, metrics) {
-  var ln_h, pad, w, h, id_w, pv_w, sq_w, id_x, pv_x, sq_x;
-  if (this.lines.length == 0) return;
+  "use strict";
+  var ln_h, pad, w, h, id_w, pv_w, sq_w, id_x, pv_x, sq_x, i, line;
+  if (this.lines.length === 0) {
+    return;
+  }
   ln_h = LEGEND_LINE;
   pad = LEGEND_PAD;
   w = metrics.width;
@@ -555,8 +629,8 @@ CentrimoGraph.prototype.draw_legend = function(ctx, metrics) {
   ctx.restore();
   ctx.translate(pad, pad);
   ctx.fillStyle = "black";
-  for (var i = 0; i < this.lines.length; i++) {
-    var line = this.lines[i];
+  for (i = 0; i < this.lines.length; i++) {
+    line = this.lines[i];
     ctx.translate(0, ln_h);
     ctx.save();
     ctx.fillStyle = line.colour;
@@ -575,12 +649,14 @@ CentrimoGraph.prototype.draw_legend = function(ctx, metrics) {
  *
  */
 function triangular_weights(n) {
-  var weights = [];
-  var half = n/2;
-  var half_i = Math.floor(half);
-  var sum = 0;
-  for (var i = 0; i < half_i; i++) {
-    var unscaled_weight = (i + 0.5) / half;
+  "use strict";
+  var weights, half, half_i, sum, i, unscaled_weight;
+  weights = [];
+  half = n/2;
+  half_i = Math.floor(half);
+  sum = 0;
+  for (i = 0; i < half_i; i++) {
+    unscaled_weight = (i + 0.5) / half;
     weights[i] = unscaled_weight;
     weights[n - i -1] = unscaled_weight;
     sum += 2 * unscaled_weight;
@@ -590,7 +666,7 @@ function triangular_weights(n) {
     sum += 1;
   }
   // normalize
-  for (var i = 0; i < n; i++) {
+  for (i = 0; i < n; i++) {
     weights[i] /= sum;
   }
   return weights;
@@ -602,8 +678,12 @@ function triangular_weights(n) {
  *
  */
 function uniform_weights(n) {
-  var weights = [];
-  var weight = 1.0 / n;
-  for (var i = 0; i < n; i++) weights[i] = weight;
+  "use strict";
+  var weights, weight, i;
+  weights = [];
+  weight = 1.0 / n;
+  for (i = 0; i < n; i++) {
+    weights[i] = weight;
+  }
   return weights;
 }
