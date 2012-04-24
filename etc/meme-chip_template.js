@@ -209,10 +209,10 @@ function make_clustered_motifs(container) {
     var thead = document.createElement('thead');
     tbl.appendChild(thead);
     var rhead = thead.insertRow(thead.rows.length);
-    add_text_header_cell(rhead, "Motif Logos");
-    add_text_header_cell(rhead, "Source", "pop_source");
+    add_text_header_cell(rhead, "Motif Found");
+    add_text_header_cell(rhead, "Discovery/Enrichment Program", "pop_source");
     add_text_header_cell(rhead, "E-value", "pop_ev");
-    add_text_header_cell(rhead, "Similar Known Motifs", "pop_tomtom");
+    add_text_header_cell(rhead, "Known or Similar Motifs", "pop_tomtom");
     add_text_header_cell(rhead, "Distribution", "pop_centrimo");
 
     // insert motifs in the table
@@ -229,11 +229,14 @@ function make_clustered_motifs(container) {
     if (alignment.length > 1) 
       motifbox.appendChild(make_expand(motifbox, alignment.length));
     if (centrimo_list.length > 1) {
-      var all = document.createElement('a');
-      all.appendChild(document.createTextNode("Centrimo Group \u21B7"));
-      all.className = "action";
-      all.href = centrimo_url(centrimo_list);
-      motifbox.appendChild(all);
+      var group = document.createElement("span");
+      group.className = "action";
+      var link = document.createElement('a');
+      link.appendChild(document.createTextNode("CentriMo Group \u21B7"));
+      link.href = centrimo_url(centrimo_list);
+      group.appendChild(link);
+      group.appendChild(help_button("pop_centrimo_group"));
+      motifbox.appendChild(group);
     }
     container.appendChild(motifbox);
   }
@@ -267,10 +270,7 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
     link.title = "Click to view the DREME output";
     link.href = "dreme_out/dreme.html?more=" + encodeURIComponent(motif["id"]);
   } else { // CentriMo
-    var name = (motif["alt"]? motif["alt"] + " (" + motif["id"] + ")" : motif["id"]);
     link.appendChild(document.createTextNode("CentriMo"));
-    link.appendChild(document.createElement("br"));
-    link.appendChild(document.createTextNode(name));
     link.title = "Click to view the CentriMo output";
     link.href = centrimo_url([motif]);
   }
@@ -286,7 +286,7 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
       var name = (match["alt"]? match["alt"] + " (" + match["id"] + ")" : match["id"]);
       if (i != 0) cell.appendChild(document.createElement("br"));
       var link = document.createElement("a");
-      link.title = "Click to view the Tomtom output";
+      link.title = "Click to view the Tomtom alignment for this motif.";
       link.href = motif["prog"] + "_tomtom_out/tomtom.html#match_q_" + 
         encodeURIComponent(motif["id"]) + "_t_" + (match["db"] + 1) + "_" + 
         encodeURIComponent(match["id"]);
@@ -294,7 +294,12 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
       cell.appendChild(link);
     }
   } else {
-    cell.appendChild(document.createTextNode("Already Known"));
+    var link = document.createElement("a");
+    link.href = motif["url"];
+    link.title = "Click to view motif website.";
+    var name = (motif["alt"]? motif["alt"] + " (" + motif["id"] + ")" : motif["id"]);
+    link.appendChild(document.createTextNode(name));
+    cell.appendChild(link);
   }
   row.appendChild(cell);
   // CentriMo Summary
@@ -540,19 +545,21 @@ function flip_logos() {
 
 function make_expand(target, nmotifs) {
   var control = document.createElement('span');
+  control.className = "action";
   var activator = document.createElement('span');
   activator.appendChild(document.createTextNode("Show " + (nmotifs - 1) + 
         " More \u21A7"));
-  activator.className = "action more_action";
+  activator.className = "more_action";
   activator.expand_target = target;
   activator.onclick = more_logos;
   control.appendChild(activator);
   var deactivator = document.createElement('span');
   deactivator.appendChild(document.createTextNode("Show  Less \u21A5"));
-  deactivator.className = "action less_action";
+  deactivator.className = "less_action";
   deactivator.expand_target = target;
   deactivator.onclick = less_logos;
   control.appendChild(deactivator);
+  control.appendChild(help_button("pop_show_clustered"));
   return control;
 }
 

@@ -95,6 +95,7 @@ BUILT_UTILS = \
   fasta-hamming-enrich \
   fasta-hamming-enrich.py \
   fasta-make-index \
+  fasta-most \
   fasta-shuffle-letters \
   fasta-subsample \
   fasta-unique-names \

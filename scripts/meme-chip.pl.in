@@ -376,7 +376,7 @@ sub sequences {
   my $seqs_centered_w_bg = catfile($opts->{OUT_DIR}, "seqs-centered_w_bg");
   my $seqs_sampled = catfile($opts->{OUT_DIR}, "seqs-sampled");
   my $seqs_discarded = catfile($opts->{OUT_DIR}, "seqs-discarded");
-  my ($count, $min_len, $max_len, $avg_len, $total_len);
+  my ($count, $min_len, $max_len, $avg_len, $total_len, $most_len);
   
   # link the sequences to sequences in the output directory if they 
   # aren't already there
@@ -421,7 +421,18 @@ sub sequences {
   $max_len = $3;
   $avg_len = $4;
   $total_len = $5;
-  
+
+  # find the length which occurs most in the sequence
+  &run_job($opts, $registry, 'most_seqs', [], {PROG => 'fasta-most', BIN => $bin_dir, 
+      ARGS => ['-min', 50], IN_FILE => $seqs, OUT_VAR => \$metrics, OUT_NAME => '$metrics'});
+  die("fasta-most failed me...") unless ($metrics =~ m/^(\d+) (\d+)/);
+  # use zero if we can't find any sequences longer than 50
+  # that way centrimo will just use the default behaviour and it won't crash
+  if ($2 > 0) {
+    $most_len = $1;
+  } else {
+    $most_len = 0;
+  }
 
   # cut out the center of the sequences
   if ($opts->{CCUT}) {
@@ -456,7 +467,7 @@ sub sequences {
     SHUFFLED => $seqs_shuffled, SUBSAMPLED => $seqs_sampled, 
     DISCARDED => $seqs_discarded, COUNT => $count,
     MIN_LEN => $min_len, MAX_LEN => $max_len, AVG_LEN => $avg_len, 
-    TOTAL_LEN => $total_len, BG => \%bg
+    TOTAL_LEN => $total_len, MOST_LEN => $most_len, BG => \%bg
   };
 }
 
@@ -572,8 +583,8 @@ sub centrimo {
   return unless @motif_inputs;
 
   my $centrimo_dir = catdir($opts->{OUT_DIR}, 'centrimo_out');
-  my @args = ('-noflip', '-verbosity', $opts->{APP_VERBOSITY}, 
-    '-oc', $centrimo_dir, '-bgfile', $seqs->{BFILE});
+  my @args = ('-noflip', '-seqlen', $seqs->{MOST_LEN}, '-verbosity', 
+    $opts->{APP_VERBOSITY}, '-oc', $centrimo_dir, '-bgfile', $seqs->{BFILE});
   push(@args, '-norc') if $opts->{NOREVCOMP};
   push(@args, $seqs->{ORIGINAL}, @motif_inputs);
   &run_job($opts, $registry, 'centrimo', ['bg'], {
@@ -862,7 +873,7 @@ sub output {
   $jsonwr->str_prop('version', $version);
   $jsonwr->str_prop('revision', $revision);
   $jsonwr->str_prop('release', $release);
-  $jsonwr->str_prop('description', $opts->{DESCRIPTION}) if $opts->{DESCRIPTION;
+  $jsonwr->str_prop('description', $opts->{DESCRIPTION}) if $opts->{DESCRIPTION};
   $jsonwr->str_array_prop('cmd', @cmd);
   $jsonwr->property('programs');
   $jsonwr->start_array_value();

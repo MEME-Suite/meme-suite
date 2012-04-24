@@ -14,23 +14,31 @@
   <body onscroll="delayed_process_draw_tasks()" onresize="delayed_process_draw_tasks()">
     <!-- Help popups -->
     <div class="pop_content" id="pop_source">
-      <p>This is a link to the motif in the output of the program that found 
-      the motif in the dataset.</p>
+      <p>This is a link to the motif in the output of the particular motif 
+      discovery (e.g., MEME) or motif enrichment (e.g., CentriMo) program that 
+      reported it.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_ev">
-      <p>This is the significance of the motif in the dataset. Follow the link
-      under the source column for more information on how the value was 
-      derived.</p>
+      <p>This is the significance of the motif according to the particular motif
+      discovery (e.g., MEME) or motif enrichment (e.g., CentriMo) program that 
+      reported it.</p>
+      <p>Follow the link under the "Discovery/Enrichment Program" column for 
+      more information on how the significance value was derived.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_tomtom">
-      <p>These linked motifs are considered similar to the MEME or DREME motif 
-      by a Tomtom analysis. Already known motifs are not searched with Tomtom.</p> 
-      <p>Due to space restrictions only the top 3 matches are shown though 
-      clicking any of the links will take you to the full Tomtom analysis.</p>
+      <p>Motifs reported by a motif discovery program (e.g., MEME) are compared 
+      with known motifs in a motif database. This column lists the (up to) 
+      three most similar motifs. Only known motifs with TOMTOM similarity 
+      E-values of less than 1.0 to the discovered motif will be shown here. 
+      Clicking any of these links will show the Tomtom results where all 
+      alignments can be viewed.</p>
+      <p>Motifs reported by a motif enrichment program (e.g., CentriMo) list the
+      motif's name and a link to the motif's entry on the database website if it
+      is avaliable.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -44,6 +52,43 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_show_clustered">
+      <p>Clicking here will show you all the motifs found by motif discovery or 
+      motif enrichment analysis that are significantly similar to the reported 
+      motif.</p>  
+      <p>The additional motifs are shown aligned with the reported motif, 
+      sorted in order of significance of the motif according to the 
+      particular motif discovery (e.g., MEME) or motif enrichment 
+      (e.g., CentriMo) program that reported it.</p>
+      <p>To cluster the motifs MEME ChIP does the following:</p>
+      <ol>
+        <li>Runs Tomtom to compare the similarity of the compared motifs 
+        with a fairly lax E-value threshold (default 0.5).</li> 
+        <li>While there are still ungrouped motifs:
+          <ol>
+            <li>Pick out the most significant, still ungrouped motif.</li>
+            <li>Select all other motifs which are considered similar with a 
+            significant E-value threshold (default 0.05).</li> 
+            <li>Cluster them into a group.</li>
+          </ol>
+        </li>
+        <li>Then for each motif group (most significant to least significant),
+            merge any less significant group where all the constituent 
+            motifs would have been a part of the more significant group had
+            a weaker E-value threshold been used in step 2.2 (default 0.5).
+        </li>
+      </ol>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_centrimo_group">
+      <p>Clicking here takes you to the CentriMo motif enrichment analysis with 
+      the results for this motif and any similar motifs selected.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    
+
     <!-- End help popups -->
     <h1><img src="http://meme.nbcr.net/meme/doc/images/memechip_logo.png" alt="MEME ChIP"></h1>
     <p>

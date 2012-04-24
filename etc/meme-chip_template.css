@@ -42,14 +42,14 @@ div.flipped_logos * canvas.flipped_logo {
 }
 *.action {
   display: inline-block;
-  padding-right: 30px;
+  margin-right: 30px;
   cursor: pointer;
   font-size: large;
   -moz-user-select: none;  
   -webkit-user-select: none;  
   -ms-user-select: none;
 }
-a.action {
+*.action a {
   color: black;
   text-decoration:none;
 }
