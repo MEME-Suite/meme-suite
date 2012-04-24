@@ -572,6 +572,22 @@
         return v1.localeCompare(v2);
       }
       /*
+       * coords
+       *
+       * Calculates the x and y offset of an element.
+       * From http://www.quirksmode.org/js/findpos.html
+       */
+      function coords(elem) {
+        var myX = myY = 0;
+        if (elem.offsetParent) {
+          do {
+            myX += elem.offsetLeft;
+            myY += elem.offsetTop;
+          } while (elem = elem.offsetParent);
+        }
+        return [myX, myY];
+      }
+      /*
        * help
        *
        * Moves around help pop-ups so they appear
@@ -607,7 +623,7 @@
 
         //must make the popup visible to measure it or it has zero width
         pop.style.display = 'block';
-        var xy = get_elem_xy(activator);
+        var xy = coords(activator);
         var padding = 10;
         var edge_padding = 15;
         var scroll_padding = 15;

@@ -129,6 +129,38 @@ function help_popup(activator, popup_id) {
   pop.style.top = pop_top + "px";
 }
 
+/*
+ * page_loaded
+ *
+ * Called when the page has loaded for the first time.
+ */
+function page_loaded() {
+  post_load_setup();
+}
+
+/*
+ * page_loaded
+ *
+ * Called when a cached page is reshown.
+ */
+function page_shown(e) {
+  if (e.persisted) post_load_setup();
+}
+
+/*
+ * page_loaded
+ *
+ * Called when a page has been resized
+ */
+function page_resize() {
+  update_scrollpad();
+}
+
+function post_load_setup() {
+  update_scrollpad();
+  delayed_process_draw_tasks();
+}
+
 function make_tar_link(container) {
   "use strict";
   var tar_file, p, link;
@@ -695,4 +727,16 @@ function sync_table_columns(tables) {
 function toExp(num, prec) {
   if (typeof(num) === "number") return num.toExponential(prec);
   return "";
+}
+
+/*
+ * update_scrollpad
+ *
+ * Creates padding at the bottom of the page to allow
+ * scrolling of anything into view.
+ */
+function update_scrollpad() {
+  var elem = (document.compatMode === "CSS1Compat") ? 
+      document.documentElement : document.body;
+  document.getElementById("scrollpad").style.height = Math.abs(elem.clientHeight - 100) + "px";
 }
