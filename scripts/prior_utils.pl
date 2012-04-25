@@ -558,13 +558,20 @@ sub D_prior {
       $pos_dictionary,  # ref to hash count positive seqs where each w-mer seen
       $neg_dictionary,  # ref to hash count negative seqs where each w-mer seen
       $triples,         # if defined score spaced triples rather than w-mers
-      $alternates       # if defined dictionary of alternatives for given character
+      $alternates,      # if defined dictionary of alternatives for given character
+      $ambigs           # ambiguous characters: count any word containing these once
   ) = @_;
 
     # count the number of times each w-mer occurs first in the positive
     # then in the negative sequences
     &count_all_w_mers($pos_sequences, $revcomp, $width, $pos_dictionary, $triples, $alternates);
+#    print STDERR "pos counts including ambigs: ".Dumper(\$pos_dictionary);
+    &uncount_ambigs  ($pos_dictionary, $ambigs, $revcomp);
+#    print STDERR "pos counts excluding ambigs: ".Dumper(\$pos_dictionary);
     &count_all_w_mers($neg_sequences, $revcomp, $width, $neg_dictionary, $triples, $alternates);
+#    print STDERR "neg counts including ambigs: ".Dumper(\$neg_dictionary);
+    &uncount_ambigs  ($neg_dictionary, $ambigs, $revcomp);
+#    print STDERR "neg counts excluding ambigs: ".Dumper(\$neg_dictionary);
 } # D_prior
 
 
@@ -700,6 +707,45 @@ sub hamming_prior {
     }
     return \%prior_values;
 }
+
+
+################################################################################
+# uncount_ambigs
+#
+# find each word that contains letters in the ambigous set and set its count
+# to 1, so it gets the lowest score possible for any word encountered (not strictly
+# true as we should give it the highest possible count in the negative set for that
+# to be literally true).
+# input:  $ambigs: letters in the ambiguous set (string)
+#          $revcomp: undef if reverse complement not required, any other
+#          value otherwise
+# output: $dictionary: reference to hash indexed on w-mer, with entries
+#          each also a hash containing values indexed on "count" (count
+#          of that w-mer) and "last" (index of previous place w-mer seen)
+# NOTE: reverse_complement doesn't correctly reverse ambiguous letters but presence
+# of any one of these should make the count go to 1 so it doesn't matter
+#
+################################################################################
+
+sub uncount_ambigs {
+  my ($dictionary,    # count of sequences where each w-mer seen
+      $ambigs,        # srting of ambiguous characters
+      $revcomp        # if defined fix both strands
+  ) = @_;
+  my $ambigsset = "[".$ambigs."]";
+  foreach my $word (keys %$dictionary) {
+    if ($word =~ /$ambigsset/) {
+      $dictionary->{$word}->{"count"} = 1;
+      if (defined($revcomp)) {
+        my $reverse = &reverse_complement($word);
+        if (exists ($dictionary->{$reverse})) {
+           $dictionary->{$reverse}->{"count"} = 1;
+        }
+      }
+    }
+  }
+}
+
 
 ################################################################################
 #
@@ -1134,6 +1180,7 @@ sub score_discrim_w_mer {
 
   my $L_wP1 = length($seq) - $width + 1; # L-w+1
   my ($pseudocount_enum, $pseudocount_denom) = (1, 1 + $N_neg/$N_pos);
+  my $ambigsset = "[".$ambigs."]";
   for (my $j = 0; $j < $L_wP1 ; $j++) {
     my $w_mer = substr($seq, $j, $width);
     my @letters = split(//,$w_mer);
@@ -1158,9 +1205,7 @@ sub score_discrim_w_mer {
         my $k = $width-1;
             for (my $j = $i+1; $j < $width-1; $j++) {
                     my $key = ($j-$i).",".($k-$i).":$letters[$i].$letters[$j].$letters[$k]";
-                    if ($ambigs && $key =~ /$ambigs/) {
-                        $score = 0;
-                    } elsif (exists($pos_dictionary->{$key}) && exists($$score_cache{$key})) {
+                    if (exists($pos_dictionary->{$key}) && exists($$score_cache{$key})) {
                         $score = $$score_cache{$key};
                     } else {
                         my $pos_total =
@@ -1179,14 +1224,10 @@ print STDERR "score $score > 1 : pce = $pseudocount_enum, pcd = $pseudocount_den
                 }
         $score = $w_mer_max_score;
     } else {
-        if ($ambigs && $w_mer =~ /$ambigs/) {
-            $score = 0;
-        } else {
-            my $pos_total = (exists($pos_dictionary->{$w_mer})?$pos_dictionary->{$w_mer}{"count"}:0);
-            my $neg_total = (exists($neg_dictionary->{$w_mer})?$neg_dictionary->{$w_mer}{"count"}:0);
-            # add pseudocounts to the pos_total / ($pos_total + $neg_total) score here
-            $score =  ($pos_total + $pseudocount_enum) / ($pos_total + $neg_total + $pseudocount_denom);
-        }
+        my $pos_total = (exists($pos_dictionary->{$w_mer})?$pos_dictionary->{$w_mer}{"count"}:0);
+        my $neg_total = (exists($neg_dictionary->{$w_mer})?$neg_dictionary->{$w_mer}{"count"}:0);
+        # add pseudocounts to the pos_total / ($pos_total + $neg_total) score here
+        $score =  ($pos_total + $pseudocount_enum) / ($pos_total + $neg_total + $pseudocount_denom);
     }
     if (1) { #defined ($scale)
       if ((! defined($$min_score)) || $score < $$min_score) {
