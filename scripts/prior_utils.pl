@@ -1380,13 +1380,24 @@ sub check_numeric {
 #  reverse_complement
 #
 #  return reverse complement of DNA string: assumes from right alphabet
-#  and all in caps (any other letters reversed without translation).
+#  and all in caps.
+#
+#  IUPAC extended alphabet:
+#    W=A|T, S=C|G, N=all not translated
+#    M=A|C   => T|G=K
+#    K=T|G   => A|C=M
+#    R=A|G   => T|C=Y
+#    Y=C|T   => G|A=R
+#    B=C|G|T => G|C|A=V
+#    D=A|G|T => T|C|A=H
+#    H=A|C|T => T|G|A=D
+#    V=A|C|G => T|G|C=B
 #
 ################################################################################
 
 sub reverse_complement {
   ($_) = @_;
-  tr/ACGT/TGCA/;
+  tr/ACGTMKRYBDHV/TGCAKMYRVHDB/;
   $_ = reverse;
   return $_;
 }

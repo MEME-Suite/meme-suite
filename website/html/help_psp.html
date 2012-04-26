@@ -77,7 +77,7 @@
 		<br><br><br>
 	      If we find any ambiguous letters in a <i>w</i>-mer
 	      (e.g. <code>N</code>, which stands for any base in
-	      DNA), we score that <i>w</i>-mer as zero.
+	      DNA), we count any such <i>w</i>-mer as if it occurs once.
 	      <br><br> 
 	      For protein sequences, instead of requiring an exact
 	      match of a <i>w</i>-wide subsequence, we break the
@@ -91,7 +91,9 @@
 	      peaks in the PSP. Once we have calculated scores, we
 	      scale them to lie between 0.1 and 0.9 inclusive. We
 	      convert the scaled scores to probabilities to complete
-	      the calculation of the PSP.<br>
+	      the calculation of the PSP. As with DNA sequences, we
+	      treat any triple containing an ambiguous symbol as if it
+	      only occurs once.<br>
               <br>More detail follows.<br><hr>
 	      <ul>
 		<li style="list-style: none"><a name= "psp"></a></li>
