@@ -155,13 +155,21 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_nwintested">
-      <p>Number of windows tested during computation. This is depending to sequences length and motifs lengths. The more lengths are high, the more windows must be checked by algorithm.</p>
+    <div class="pop_content" id="pop_nbinstested">
+      <p>Number of bins tested during computation. This is depending to sequences length and motifs lengths. The more lengths are high, the more bins must be checked by the algorithm.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_bin_location">
       <p>Location of the center of the bin.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_SMmotifs">
+      <p>List of the sequences containing selected  motif(s) in their best bin.
+      There are usually more sequences than bin sites because of the lengths of
+      the motifs matching around the begining/end of the best bin sites.
+      In those case, motifs are half-matching and the sequences recorded.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -190,6 +198,8 @@
       <a class="jump" href="#inputs">Input Files</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program information</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="#motifs_locations">Motifs locations</a>
     </div>
     <!-- alert the user when their browser is not up to the task -->
     <noscript><h1 style="color:red">Javascript is required to view these results!</h1></noscript>
@@ -299,13 +309,19 @@
                   onclick="help_popup(this, 'pop_total_sites')"></div></th>
               <th class="col_maxprob">Max Probability&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_prob')"></div></th>
-              <th class="col_nwintested">Windows Tested&nbsp;<div class="help" 
-                  onclick="help_popup(this, 'pop_nwintested')"></div></th>
+              <th class="col_nbinstested">Bins Tested&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_nbinstested')"></div></th>
             </tr>
             </thead>
             <tbody>
             </tbody>
           </table>
+        </div>
+        <div style="float:right; width:30%">
+          <h4 id="n_sequences_matching_motifs">Sequences matching motif(s): 0 sequences</h4>
+          <div style="margin-top:10px;">
+			<textarea id="sequences_matching_motifs_area" rows="10" cols="50" readonly onClick="this.select()"></textarea>
+          </div>
         </div>
         <div style="float:right; width:30%">
           <h4>Sort &amp; Filter</h4>
@@ -443,9 +459,9 @@
             <label for="show_maxprob">Show Max Probability</label>
           </div>
           <div >
-            <input type="checkbox" id="show_nwintested" value="1" 
-            onclick="toggle_column('hide_nwintested')">
-            <label for="show_nwintested">Show Windows Tested</label>
+            <input type="checkbox" id="show_nbinstested" value="1" 
+            onclick="toggle_column('hide_nbinstested')">
+            <label for="show_nbinstested">Show Bins Tested</label>
           </div>
         </div>
         <div style="clear:both"></div>

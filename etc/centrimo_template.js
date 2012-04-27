@@ -22,6 +22,7 @@ var legend_x = 1000;
 var legend_y = 1000;
 var legend_width = 10;
 var legend_height = 10;
+var sequences_matching_motifs_IDs=[];
 
 pre_load_setup();
 
@@ -288,6 +289,7 @@ function toggle_graph_motif(e) {
   while (!row['motif']) row = row.parentNode;
   // get the attached motif
   var motif = row['motif'];
+  update_sequences_IDs_list(motif['id']);
   if (motif['colouri'] && motif['colouri'] != 0) {
     // deselect the motif
     var i = motif['colouri'];
@@ -511,11 +513,118 @@ function page_shown(e) {
 }
 
 /*
+ * update_sequences_IDs_list
+ *
+ * Update the sequences text area with a new one
+ */
+function update_sequences_IDs_list(motif_ID)
+{
+	var i=sequences_matching_motifs_IDs.indexOf(motif_ID)
+	results=[];
+	if (i>-1) // Motif doesn't exist and must be removed
+	{
+		sequences_matching_motifs_IDs.splice(i,1); // Removed from array
+		results=reset_sequences_IDs_area();	// New text area with sequences
+	}
+	else if (sequences_matching_motifs_IDs.length>0) // There are motifs in array
+	{
+		sequences_matching_motifs_IDs.push(motif_ID);	// Added into array
+		results=update_sequences_IDs_area();	// Update text area with sequences
+	}
+	else // There is no motifs in array
+	{
+		sequences_matching_motifs_IDs.push(motif_ID);	// Added into array
+		results=reset_sequences_IDs_area();	// New text area with sequences
+	}
+	// Write sequences into the text area
+	document.getElementById('sequences_matching_motifs_area').innerHTML=results.join("\n");
+	// Update the title of section
+	document.getElementById('n_sequences_matching_motifs').innerHTML="Sequences matching motif(s): "+results.length+" sequences <div class=\"help\" onclick=\"help_popup(this, 'pop_SMmotifs')\"></div>";
+}
+
+/*
+ * update_sequences_IDs_area
+ *
+ * Returns sequences by merging existings ones and new ones
+ */
+function update_sequences_IDs_area()
+{
+	// Get sequences
+	results_array=document.getElementById('sequences_matching_motifs_area').value.split("\n");
+	new_results_array=[];
+	// Get new motif
+	var last_element=sequences_matching_motifs_IDs[sequences_matching_motifs_IDs.length-1];
+	for (var i=0;i<data['motifs'].length;i++)	// For each motif
+	{
+		if (data['motifs'][i]['id']==last_element)	// If the motif is the last one
+		{
+			last_element=data['motifs'][i]['sequences_IDs'];	// Catch it
+			break;
+		}
+	}
+	for (var i=0;i<last_element.length;i++)	// For each sequences associated to this element
+	{
+		if (results_array.indexOf(data['sequences'][last_element[i]])>-1)	// If this sequence exists in existings sequences
+		{
+			new_results_array.push(data['sequences'][last_element[i]]);	// Keep it
+		}
+	}
+	return new_results_array;
+}
+
+/*
+ * reset_sequences_IDs_area
+ *
+ * Remove all sequences in the text area and create another
+ */
+function reset_sequences_IDs_area()
+{
+	results_array=[];
+	if (sequences_matching_motifs_IDs.length!=0) // If there are motifs in array
+	{
+		sequences=[];
+		for (var i=0;i<sequences_matching_motifs_IDs.length;i++)	// For each motif in array
+		{
+			var current_motif=sequences_matching_motifs_IDs[i];	// Catch it
+			for (var j=0;j<data['motifs'].length;j++)	// For each motif
+			{
+				if (data['motifs'][j]['id']==current_motif)	// If motif is in array
+				{
+					sequences.push(data['motifs'][j]['sequences_IDs']);	// Catch sequences for this motif
+				}
+			}	
+		}
+		// Here, all sequences for all motifs in array are in "sequences" array
+		for (var i=0;i<sequences[0].length;i++)	// For each sequence in the first motif (reference)
+		{
+			var present_in_all_sequences=true;
+			for (var j=1;j<sequences.length;j++)	// For all others motifs
+			{
+				if (sequences[j].indexOf(sequences[0][i])==-1)	// If the sequence doesn't exist in the other motifs
+				{
+					present_in_all_sequences=false; // Don't keep it
+				}
+			}
+			if (present_in_all_sequences==true)
+			{
+				results_array.push(data['sequences'][sequences[0][i]]);	// Keep the good ones
+			}
+		}
+	}
+	return results_array;
+}
+
+/*
  * post_load_setup
  *
  * Setup state that is dependant on everything having been loaded already.
  */
 function post_load_setup() {
+	var max_loop=(data['motifs'].length>3) ? 3 : data['motifs'].length;
+	for (var i=0;i<max_loop;i++)
+	{
+		update_sequences_IDs_list(data['motifs'][i]['id']);
+	}
   document.getElementById('data_sec').innerHTML="Enriched motifs (<i>E</i>-value <= "+data['options']["ethresh"]+")";
   $("filter_id").disabled = !($("filter_on_id").checked);
   $("filter_alt").disabled = !($("filter_on_alt").checked);
@@ -536,7 +645,7 @@ function post_load_setup() {
   toggle_column("hide_bsites", $("show_bsites").checked);
   toggle_column("hide_bwidth", $("show_bwidth").checked);
   toggle_column("hide_tsites", $("show_tsites").checked);
-  toggle_column("hide_nwintested", $("show_nwintested").checked);
+  toggle_column("hide_nbinstested", $("show_nbinstested").checked);
   make_CEM_table();
   make_PM_table();
   make_MP_graph();
@@ -857,22 +966,6 @@ function make_CEM_table() {
   if (filter_on_limit) {
     if (filtered.length > limit) filtered.length = limit;
   }
-  
-  // re-add any omitted s_motifs motifs
- /*outer_loop:
-  for (var i = 0; i < s_motifs.length; i++) {
-    if (s_motifs[i] == null) continue;
-    for (var j =0; j < filtered.length; j++) {
-    	console.log(s_motifs[i]['id']+" et "+filtered[j]['id']);
-      if (filtered[j]['id'] === s_motifs[i]['id']) {
-        continue outer_loop;
-      }
-    }
-    console.log('Another push');
-    filtered.push(s_motifs[i]);
-  }
-  filtered.sort(sort_cmp);
-  console.log('Length after omitted motifs : '+filtered.length);*/
 
 // clear the table and add the items
   var tbl = $("motifs");
@@ -901,7 +994,6 @@ function make_CEM_table() {
 	    var swatch = make_swatch(colouri);
 	    swatch.onclick = toggle_graph_motif;
 	    if (colouri != 0) s_swatches[colouri -1] = swatch;
-	    
 	    if (j==0) add_cell(row, swatch);
 	    else add_text_cell(row,'');
 	    if (j==0) add_text_cell(row, motif_dbs[motifs['db']]['name'], 'col_db');
@@ -912,13 +1004,20 @@ function make_CEM_table() {
 	    else add_text_cell(row,'','col_name');
 	    add_text_cell(row, evstr(motif), 'col_evalue');
 	    add_text_cell(row, pvstr(motif), "col_pvalue");
-	    add_text_cell(row, motif['bin_location'], "col_blocation");
+	    if (motif['bin_location']==0)
+	    {
+	    	add_text_cell(row, "0", "col_blocation");
+	    }
+	    else
+	    {
+	    	add_text_cell(row, motif['bin_location'], "col_blocation");
+	    }
 	    add_text_cell(row, motif['bin_width'], 'col_bwidth');
 	    add_text_cell(row, Math.round(motif['bin_sites']), "col_bsites");
 	    add_text_cell(row, motifs['total_sites'], "col_tsites");
 	    add_text_cell(row, motif['max_prob'].toExponential(1), "col_maxprob");
-	    if (j==0) add_text_cell(row, motif['n_win_tested'], "col_nwintested");
-	    else add_text_cell(row, '', 'col_nwintested');
+	    if (j==0) add_text_cell(row, motif['n_bins_tested'], "col_nbinstested");
+	    else add_text_cell(row, '', 'col_nbinstested');
 	    var showAllPeaks=document.createElement('span');
 	    showAllPeaks.appendChild(document.createTextNode("\u21A5"));
 	    showAllPeaks.className=motifs['db']+motifs['id'];
@@ -933,47 +1032,57 @@ function make_CEM_table() {
   }
 } 
 
+/*
+ * show_all_peaks
+ *
+ * Show or hide sub-peaks
+ */
 function show_all_peaks(param)
 {
 	var tbl = $("motifs");
 	var tbody = tbl.tBodies[0];
-	var NValue=param.childNodes[0].nodeValue;
+	var NValue=param.childNodes[0].nodeValue; // Catch the motif (based on argument value sent by clicking on arrow)
 	var bin_number=0;
-  	for (var i=0; i<tbody.rows.length;i++)
+  	for (var i=0; i<tbody.rows.length;i++) // For each motif
   	{
-    	if (tbody.rows[i].className==param.className)
+    	if (tbody.rows[i].className==param.className)	// For each sub-peaks
     	{
     		bin_number++;
-    		if (must_be_display(param.className,bin_number)==false || NValue=="\u21A5")
+    		if (must_be_display(param.className,bin_number)==false || NValue=="\u21A5") // If it has to be hid and the arrow was down
     		{
-				tbody.rows[i].style.display="none";
+				tbody.rows[i].style.display="none";	// Hide it
     		}
     		else
     		{
-    			tbody.rows[i].style.display="table-row";
+    			tbody.rows[i].style.display="table-row";	// Show it
     		}
     	}
   	}
-  	if (NValue=="\u21A7")
+  	if (NValue=="\u21A7")	// If arrow was down
     {
-		param.childNodes[0].nodeValue="\u21A5";
+		param.childNodes[0].nodeValue="\u21A5"; // Arrow set to up
     }
     else
     {
-    	param.childNodes[0].nodeValue="\u21A7";
+    	param.childNodes[0].nodeValue="\u21A7";	// Arrow set to down
     }
   	
 }
 
+/*
+ * must_be_display
+ *
+ * Check all sub-peaks and verify if they have to be displayed or not (based on filters)
+ */
 function must_be_display(ID,bin_number)
 {
 	var evalue_re = /^([+]?\d+(?:\.\d+)?)(?:[eE]([+-]\d+))?$/;
 	var motifs=data['motifs'];
 	for (var i=0;i<motifs.length;i++)
 	{
-		if (motifs[i]['db']+motifs[i]['id']==ID)
+		if (motifs[i]['db']+motifs[i]['id']==ID)	// Catch the motif
 		{
-			var motif=motifs[i]['peaks'][bin_number];
+			var motif=motifs[i]['peaks'][bin_number];	// Catch the sub-peaks
 			if($("filter_on_evalue").checked)
 			{
   				var evalue_text = $("filter_evalue").value;

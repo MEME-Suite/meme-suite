@@ -55,7 +55,7 @@ table.hide_bwidth .col_bwidth {
 table.hide_tsites .col_tsites {
   display: none;
 }
-table.hide_nwintested .col_nwintested {
+table.hide_nbinstested .col_nbinstested {
   display: none;
 }
 div.graph_options_section {
