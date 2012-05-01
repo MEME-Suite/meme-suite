@@ -603,6 +603,7 @@ function reset_sequences_IDs_area()
 				if (sequences[j].indexOf(sequences[0][i])==-1)	// If the sequence doesn't exist in the other motifs
 				{
 					present_in_all_sequences=false; // Don't keep it
+					break;
 				}
 			}
 			if (present_in_all_sequences==true)
