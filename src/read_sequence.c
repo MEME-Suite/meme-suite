@@ -25,7 +25,7 @@ static int read_sequence_de(
         setup_hash_alphabet must have been called prior to first call to this.
 */
 /**********************************************************************/
-extern BOOLEAN read_sequence(
+BOOLEAN read_sequence(
   FILE *data_file,                /* file containing sequences */
   char **sample_name,                /* unique identifier of sequence */
   char **sample_de,                /* descriptor of sequence */

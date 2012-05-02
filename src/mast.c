@@ -1601,7 +1601,7 @@ void output_mast_xml(FILE *out, BOOLEAN translate_dna,
   main routine
 */
 /**********************************************************************/
-extern int main (int argc, char *argv[])
+int main (int argc, char *argv[])
 {
   /* declarations */
   /*{{{*/

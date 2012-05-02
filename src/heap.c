@@ -397,7 +397,7 @@ int get_best_node(
  * Print the contents of the heap to the specified file.
  *
  */
-extern void print_heap(
+void print_heap(
   FILE *outfile,     ///< The file to print to
   HEAP *heap         ///< The heap being printed
 )

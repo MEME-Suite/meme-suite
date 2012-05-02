@@ -38,7 +38,7 @@ static double *calc_pssm_pdf(
         for 0 <= x <= range*w.
 */
 /**********************************************************************/
-extern double *calc_pssm_cdf(
+double *calc_pssm_cdf(
   int w,                /* width of PSSM */
   int alen,             /* length of alphabet */
   int range,            /* largest value in PSSM */

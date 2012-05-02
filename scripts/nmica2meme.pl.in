@@ -40,6 +40,7 @@ nmica2meme [options]
   -h                            print usage message
 
   Read a nestedMICA (BioTiffin/XMS) matrix file and convert to MEME format.
+  Note only DNA motifs are supported.
 
   Reads standard input.
   Writes standard output
@@ -72,42 +73,56 @@ pod2usage("Option -pseudo must have a positive value.") if ($pseudo_total < 0);
 pod2usage(1) if $help;
 
 # Get the background model.
-my %bg = &read_background_file(1, $bg_file); #DNA background file
+my $is_dna = 1;
+my %bg = &read_background_file($is_dna, $bg_file); #DNA background file
 
 # Read the input file.
-my $xml = new XML::Simple;
-my $data = $xml->XMLin('-');		# read from standard input
+my $xml = new XML::Simple(KeepRoot => 1, ForceArray => ['motif', 'column'], 
+    KeyAttr => {'motif' => 'name', 'weight' => 'symbol'}, 
+    ContentKey => '-content');
+my $data;
+eval {
+  $data = $xml->XMLin('-');		# read from standard input
+};
+if ($@) {
+  pod2usage("Bad file on standard input.");
+}
+#print STDERR Dumper($data);
 
-#print Dumper($data);
+$data = $data->{'motifset'} if (defined($data->{motifset}));
+my $motifs = $data->{motif};
+
 
 my $n = @bases;
 my $num_motifs = 0;
-foreach my $motif_name (sort keys %{$data->{motif}}) {
-  my $weight_matrix = $data->{motif}->{$motif_name}->{weightmatrix};
+my $num_skipped = 0;
+foreach my $motif_name (sort keys %{$motifs}) {
+  my $weight_matrix = $motifs->{$motif_name}->{weightmatrix};
+  if ($weight_matrix->{'alphabet'} ne 'DNA') {
+    print(STDERR "Skipped $motif_name as only DNA motifs are supported.\n");
+    $num_skipped++;
+    next;
+  }
   my $w = $weight_matrix->{columns};
-  my $alt = "";
+  my $cols = $weight_matrix->{column};
   my $matrix = '';
   # loop over columns of motif
-  foreach my $column (@{$weight_matrix->{column}}) {
-   # get the frequencies for this column
-    my %freqs;
-    foreach my $entry (@{$column->{weight}}) {
-      $freqs{$entry->{symbol}} = $entry->{content};
-    }
+  foreach my $col (@{$cols}) {
+    # get the frequencies for this column
+    my $freqs = $col->{weight};
     # create an ascii matrix
-    for (my $i=0; $i<$n; $i++) {
-      my $base = $bases[$i];
-      $matrix .= " " . $freqs{$base}; 
+    for (my $i = 0; $i < scalar(@bases); $i++) {
+      $matrix .= " " . $freqs->{$bases[$i]}; 
     }
     $matrix .= "\n";
   }
   # convert and print ascii matrix
-  my ($motif, $errors) = matrix_to_intern(\%bg, $matrix, 'row', $num_seqs, $pseudo_total, id => $motif_name, alt => $alt, url => '');
+  my ($motif, $errors) = matrix_to_intern(\%bg, $matrix, 'row', $num_seqs, 
+      $pseudo_total, id => $motif_name);
   print intern_to_meme($motif, $print_logodds, 1, !($num_motifs++)) if $motif;
   print(STDERR join("\n", @{$errors}), "\n") if @{$errors};
 }
 
-my $num_skipped = 0;
 
 print(STDERR "Converted $num_motifs motifs.\n");
 print(STDERR "Skipped $num_skipped motifs.\n");

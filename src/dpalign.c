@@ -77,7 +77,7 @@ typedef DP_TABLE_ENTRY **DP_TABLE;	/* rows: seq1 colums: seq2 */
 
 */
 /******************************************************************************/
-extern char *dp_align(
+char *dp_align(
   int alength,					/* length of alphabet */
   int n,					/* length of logodds matrix */
   LOGODDS logodds,				/* logodds matrix */
@@ -246,7 +246,7 @@ extern char *dp_align(
 	Returns and an array of sequences.    
 */
 /******************************************************************************/
-extern char **dp_ma_motif_seqs(
+char **dp_ma_motif_seqs(
   int alength,				/* length of sequence alphabet */
   int w,				/* length of motif */
   LOGODDS logodds,			/* motif log-odds matrix */
@@ -368,7 +368,7 @@ extern char **dp_ma_motif_seqs(
 	off, the offset of the starting point of the g-alignment.
 */
 /******************************************************************************/
-extern int g_align(
+int g_align(
   char **ma,				/* the multiple alignment */
   int nseq,				/* number of sequences in alignment 
 					   (including the key sequence) */
@@ -454,7 +454,7 @@ extern int g_align(
 	Returns an array of null terminated, aligned sequences.
 */
 /******************************************************************************/
-extern char **dp_multi_align(
+char **dp_multi_align(
   P_PROB sites,					/* the sites */
   int nsites,					/* the number of sites */
   int w,					/* width of sites */

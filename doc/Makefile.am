@@ -38,6 +38,7 @@ COMMON_XML = \
   ceqlogo.xml \
   clustalw2phylip.xml \
   compute-prior-dist.xml \
+  create-priors.xml \
   draw-mhmm.xml \
   dreme.xml \
   fasta-get-markov.xml \
@@ -80,6 +81,7 @@ COMMON_BUILT_DOC = \
   ceqlogo.html \
   clustalw2phylip.html \
   compute-prior-dist.html \
+  create-priors.html \
   draw-mhmm.html \
   dreme.html \
   fasta-get-markov.html \
@@ -130,7 +132,6 @@ COMMON_DOC = \
   glam2scan_man.html \
   glam2_alphabet.html \
   glam2_dirichlet.html \
-  glam2_install.html \
   glam2_man.html \
   glam2-template-header.js \
   GLAM2_method.pdf \
@@ -139,7 +140,6 @@ COMMON_DOC = \
   godag-format.html \
   gomo-format.html \
   gomo_highlight.html \
-  install.html \
   iupac.html \
   iupac2meme.html \
   jaspar2meme.html \

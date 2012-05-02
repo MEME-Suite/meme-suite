@@ -306,7 +306,7 @@ static char *get_regexp(
   Doesn't support negative datasets.
 */
 /**********************************************************************/
-extern void record_results(
+void record_results(
   DATASET *dataset,              /* the dataset IN */
   MODEL *model,                  /* the model IN */
   MOTIF_SUMMARY *motif_summaries /* summaries of final motifs IN */
@@ -354,6 +354,10 @@ extern void record_results(
       motif_summaries[imotif].pssm[i][j] = logodds(i, j);
     }
   }
+  // destroy logodds matrix
+  for (i = 0; i < w; i++) free(((LOGODDSB**)logodds)[i]);
+  free(logodds);
+
   create_2array(motif_summaries[imotif].psfm, double, w + 1, alength + 1);
   for (i = 0; i < w; i++) {
     for (j = 0; j < alength; j++) {
@@ -372,7 +376,7 @@ extern void record_results(
   Print the results of EM
 */
 /**********************************************************************/
-extern void print_results(
+void print_results(
   DATASET *dataset,      /* the dataset IN */
   DATASET *neg_dataset,  /* negative examples IN */
   MODEL *model,          /* the model */
@@ -381,6 +385,7 @@ extern void print_results(
   FILE* outfile          /* file for text output IN */
 )
 {
+  char *regexp;
   int i;
   int max_w = model->max_w;     /* maximum width tried */
   int nstrands = model->invcomp ? 2 : 1;  /* # of strands to use */
@@ -528,6 +533,9 @@ extern void print_results(
   print_log_odds(
     model->imotif, dataset, w, FALSE, logodds, thresh, model->logev, outfile
   );
+  // destroy logodds matrix
+  for (i = 0; i < w; i++) free(((LOGODDSB**)logodds)[i]);
+  free(logodds);
 
   /* print the observed frequency matrix */
   print_theta(
@@ -552,7 +560,9 @@ extern void print_results(
     fputc('-', outfile);
   }
   fputc('\n', outfile);
-  fprintf(outfile, "%s\n", get_regexp(model, dataset, 0));
+  regexp = get_regexp(model, dataset, 0);
+  fprintf(outfile, "%s\n", regexp);
+  free(regexp);
   for (i=0; i<PAGEWIDTH; i++) {
     fputc('-', outfile);
   }
@@ -994,7 +1004,7 @@ static void print_logo(
   Print the probability array.
 */
 /**********************************************************************/
-extern void print_theta(
+void print_theta(
   int imotif,   /* number of motif */
   int format,   /* 1 = floating point
                      2 = integer */
@@ -1070,7 +1080,7 @@ extern void print_theta(
   print_zij
 */
 /**********************************************************************/
-extern void print_zij(
+void print_zij(
   DATASET *dataset,     /* the dataset */
   MODEL *model        /* the model */
 )
@@ -1119,7 +1129,7 @@ extern void print_zij(
   print_wij
 */
 /**********************************************************************/
-extern void print_wij(
+void print_wij(
   DATASET *dataset      /* the dataset */
 )
 {
@@ -1154,7 +1164,7 @@ extern void print_wij(
   written for the remaining letters.
 */
 /**********************************************************************/
-extern char *get_consensus(
+char *get_consensus(
   THETA theta,      /* motif theta */
   int w,      /* width of motif */
   DATASET *dataset,   /* the dataset */
@@ -1241,6 +1251,7 @@ static char *get_regexp(
   }
   if (prosite==1) re[pos++] = '.';
   re[pos++] = '\0';
+  free(pcons);
 
   return re;
 } /* get_regexp */
@@ -1299,7 +1310,7 @@ static void print_candidates(
   print_dataset_summary
 */
 /**********************************************************************/
-extern void print_dataset_summary (
+void print_dataset_summary (
   DATASET *dataset, /* the dataset IN */
   FILE *outfile     /* where to print IN */
 )
@@ -1385,7 +1396,7 @@ extern void print_dataset_summary (
   Print the command line summary
 */
 /**********************************************************************/
-extern void print_command_summary(
+void print_command_summary(
   MODEL *model,     /* the model IN */
   DATASET *dataset, /* the dataset IN */
   FILE *outfile     /* where to print IN */
@@ -1816,7 +1827,7 @@ static void print_sites(
   Print the summary of all the motifs.
 */
 /**********************************************************************/
-extern void print_summary(
+void print_summary(
   MODEL *model,     /* the model IN */
   DATASET *dataset, /* the dataset IN */
   LO **los,         /* the LO structures IN */
@@ -1837,7 +1848,7 @@ extern void print_summary(
   Print MEME results in XML format. See DTD embeded in
   meme-dtd.h for description of MEME document.
  **********************************************************************/
-extern void print_meme_file_xml(
+void print_meme_file_xml(
   MODEL *model,                   /* the model IN */
   DATASET *dataset,               /* the dataset IN */
   LO *los[MAXG],                  /* logodds structures for motifs */
@@ -2556,6 +2567,10 @@ static void print_site_diagrams(
 
   /* print a final line of hyphens */
   for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fprintf(outfile, "\n\n");
+
+  // cleanup
+  free(hits);
+  free(pvalues);
 
   myfree(seqlist);
 

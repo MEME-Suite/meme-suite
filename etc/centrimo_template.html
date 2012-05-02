@@ -22,7 +22,8 @@
       <b>best</b> site of a given motif occuring at a given position in the
       input sequences.  This probability is based only on sequences that
       contain at least one site with score greater than the score threshold 
-      (<script>document.write(data['options']['score'])</script> bits).</p>
+      (<span id="ins_score1"></span> bits).</p>
+      <script>$("ins_score1").innerHTML = data['options']['score'];</script>
       <p>Points (X,Y) on the plot are:<br>
       &nbsp;&nbsp;Y = Pr(best site occurs at position X | sequence contains a site)</p>
       <p><b>Note:</b> The plots are smoothed according to the function 
@@ -142,7 +143,8 @@
     </div>
     <div class="pop_content" id="pop_total_sites">
       <p>The number of sequences containing a match to the motif above the given score threshold
-      (<script>document.write(data['options']['score'])</script> bits).</p>
+      (<span id="ins_score2"></span> bits).</p>
+      <script>$("ins_score2").innerHTML = data['options']['score'];</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -155,7 +157,8 @@
     </div>
     <!-- Page starts here -->
     <div id="top" class="pad1">
-      <h1><img src="http://vm2.ucsd.edu:8080/meme/doc/images/centrimo_logo.png" alt="CentriMo" /></h1>
+      <h1><img id="title_img" src="" alt="CentriMo" /></h1>
+      <script>$("title_img").src = site_url + "/doc/images/centrimo_logo.png"</script>
       <p>
         For further information on how to interpret these results or to get a 
         copy of the MEME software please access 
@@ -180,29 +183,40 @@
     </div>
     <!-- alert the user when their browser is not up to the task -->
     <noscript><h1 style="color:red">Javascript is required to view these results!</h1></noscript>
+    <h1 id="html5_warning" style="color:red; display:none;">Your browser does not support canvas!</h1>
     <script>
-      if (!window.HTMLCanvasElement)
-        document.write("<h1 style=\"color:red\">Your browser does not support canvas!</h1>\n");
+      if (!window.HTMLCanvasElement) $("html5_warning").style.display = "block";
     </script>
     <h2 class="mainh pad2">Results</h2>
     <div class="box">
+      <span id="ins_desc"></span>
       <!-- write out the job description -->
       <script>
         if (data['job_description']) {
-          document.write('<h4 id="description">Description</h4>\n');
+          var node = $("ins_desc");
+          while (node.firstChild) node.removeChild(node.firstChild);
+          var header = document.createElement("h4");
+          header.id = "description";
+          header.appendChild(document.createTextNode("Description"));
+          node.appendChild(header);
           var paragraphs = data['job_description'].split("\n\n");
           for (var i = 0; i < paragraphs.length; i++) {
-            document.write('<p>');
-            document.write(paragraphs[i].split("\n").join('<br>'));
-            document.write('</p>\n');
+            var p = document.createElement("p");
+            var lines = paragraphs[i].split("\n");
+            for (var j = 0; j < lines.length; j++) {
+              if (j != 0) p.appendChild(document.createElement('br'));
+              p.appendChild(document.createTextNode(lines[j]));
+            }
+            node.appendChild(p);
           }
         }
       </script>
       <div>
         <div style="float:left; width:70%">
-          <h4 id="graph_sec">Motif Probability Graph (score &ge; 
-            <script>document.write(data['options']['score']);</script> 
-            bits)&nbsp;<div class="help" onclick="help_popup(this, 'pop_prob_graph')"></div></h4>
+          <h4 id="graph_sec">Motif Probability Graph (score &ge; <span 
+              id="ins_score3"></span> bits)&nbsp;<div class="help" 
+              onclick="help_popup(this, 'pop_prob_graph')"></div></h4>
+          <script>$("ins_score3").innerHTML = data['options']['score'];</script>
           <canvas id="graph" width="700" height="400" onclick="move_legend(event)"></canvas>
         </div>
         <div class="graph_options_section">
@@ -237,9 +251,8 @@
             </select>
           </div>
           <div style="margin-top:10px;"> 
-            <script>
-              document.write("<form method='post' action='" + site_url + "/cgi-bin/echo.cgi'>");
-            </script>
+            <form id="eps_form" method="post" action="">
+              <script>$("eps_form").action = site_url + "/cgi-bin/echo.cgi";</script>
               <input type="hidden" name="name" value="centrimo.eps">
               <input type="hidden" name="mime_type" value="application/postscript">
               <input type="hidden" id="eps_content" name="content" value="">
@@ -251,7 +264,7 @@
       <div>
         <div style="float:left; width:70%">
           <h4 id="data_sec">Centrally Enriched Motifs</h4>
-          <table class="motifs hide_db hide_maxprob hide_tsites" id="motifs">
+          <table class="motifs hide_db hide_maxprob" id="motifs">
             <thead>
             <tr>
               <th class="deselect" onclick="clear_selection()" 
@@ -314,10 +327,11 @@
                 >Database is</label>
               <select id="filter_db" disabled>
                 <script>
+                  var filter_db = $("filter_db");
+                  filter_db.options.length = 0;
                   for (var i = 0; i < data['motif_dbs'].length; i++) {
                     var db = data['motif_dbs'][i];
-                    document.write("<option value=\"" + i + "\">" + 
-                        db['name'] + "</option>\n");
+                    filter_db.add(new Option(db['name'], i));
                   }
                 </script> 
               </select>
@@ -385,7 +399,7 @@
           </div>
           <div >
             <input type="checkbox" id="show_tsites" value="1" 
-            onclick="toggle_column('hide_tsites')">
+            onclick="toggle_column('hide_tsites')" checked>
             <label for="show_tsites">Show Total Sites</label>
           </div>
           <div >
@@ -403,40 +417,54 @@
       <table class="inputs">
         <tr><th>Database</th><th>Source</th><th>Sequence Count</th></tr>
         <tr>
-          <script>
-          {
-            var db = data['sequence_db'];
-            document.write("<td>"  + db['name'] + "</td>");
-            document.write("<td>" + db['source'] + "</td>");
-            document.write("<td>" + db['count'] + "</td>");
-          }
-          </script>
+          <td id="ins_seq_name"></td>
+          <td id="ins_seq_source"></td>
+          <td id="ins_seq_count"></td>
         </tr>
       </table>
+      <script>
+      {
+        var db = data['sequence_db'];
+        $("ins_seq_name").innerHTML = db['name'];
+        $("ins_seq_source").innerHTML = db['source'];
+        $("ins_seq_count").innerHTML = db['count'];
+      }
+      </script>
       <h4>Motifs</h4>
-      <table class="inputs">
-        <tr><th>Database</th><th>Source</th><th>Motif Count</th></tr>
-        <script>
-        {
-          var motif_dbs = data['motif_dbs'];
-          for (var i = 0; i < motif_dbs.length; i++) {
-            var db = motif_dbs[i];
-            document.write("<tr>");
-            document.write("<td>"  + db['name'] + "</td>");
-            document.write("<td>" + db['source'] + "</td>");
-            document.write("<td>" + db['count'] + "</td>");
-            document.write("</tr>");
-          }
-        }
-        </script>
+      <table id="motif_dbs" class="inputs">
+        <thead>
+          <tr><th>Database</th><th>Source</th><th>Motif Count</th></tr>
+        </thead>
+        <tbody></tbody>
       </table>
+      <script>
+      {
+        var tbl = $('motif_dbs');
+        var tbody = tbl.tBodies[0];
+        while (tbody.rows.length > 0) {
+          tbody.deleteRow(0);
+        }
+        var motif_dbs = data['motif_dbs'];
+        for (var i = 0; i < motif_dbs.length; i++) {
+          var db = motif_dbs[i];
+          var row = tbody.insertRow(tbody.rows.length);
+          add_text_cell(row, db['name']);
+          add_text_cell(row, db['source']);
+          add_text_cell(row, db['count']);
+        }
+      }
+      </script>
     </div>
     <div id="info_sec" class="bar">
       <div class="subsection">
         <a name="version"/>
         <h5>CentriMo version</h5>
-        <script>document.write(data["version"]);</script> 
-        (Release date: <script>document.write(data["release"]);</script>)
+        <span id="ins_version"></span>
+        (Release date: <span id="ins_release"></span>)
+        <script>
+          $("ins_version").innerHTML = data["version"];
+          $("ins_release").innerHTML = data["release"];
+        </script> 
       </div>
       <div class="subsection">
         <a name="reference"/>

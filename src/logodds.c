@@ -52,7 +52,7 @@
 	See (install-path>/bin/make_logodds for format of logodds file.
 */
 /**********************************************************************/
-extern int convert_2_log_odds(
+int convert_2_log_odds(
   BOOLEAN translate_dna,// DNA sequences and protein motifs 
   ARRAYLST_T *meme_io_motifs, // meme-io motifs 
   int meme_io_num_motifs, // meme-io num motifs 
@@ -211,7 +211,7 @@ extern int convert_2_log_odds(
 	See (install-path>/bin/make_logodds for format of logodds file.
 */
 /**********************************************************************/
-extern int read_log_odds(
+int read_log_odds(
   BOOLEAN translate_dna,/* DNA sequences and protein motifs */
   char *filename,	/* file name (output of make_logodds) */
   char *alphabet,	/* alphabet of log-odds matrices */
@@ -427,7 +427,7 @@ EXTERN void min_max(
 	and lower-numbered motifs.
 */
 /***********************************************************************/
-extern void motif_corr(
+void motif_corr(
   int nmotifs,			/* number of motifs */
   LO *los[]			/* array of logodds structures */
 )
@@ -511,7 +511,7 @@ extern void motif_corr(
 	Create a double-letter logodds matrix for efficiency.
 */
 /**********************************************************************/
-extern void make_double_lo(
+void make_double_lo(
   LO *los[],		/* array of pointers to log-odds matrices */
   int nmotifs 		/* number of log-odds matrices in los */
 )
@@ -568,7 +568,7 @@ extern void make_double_lo(
 		score_bit = (score/scale) + (w*offset)
 */
 /**********************************************************************/
-extern void scale_lo(
+void scale_lo(
   LO *los[],		/* array of pointers to log-odds matrices */
   int nmotifs,		/* number of log-odds matrices in los */
   int range  		/* set entries in matrices to [0..range] */
@@ -653,7 +653,7 @@ extern void scale_lo(
 	Shuffle the columns of each motif.
 */
 /**********************************************************************/
-extern void shuffle_cols(
+void shuffle_cols(
   LO *los[],		/* array of pointers to log-odds matrices */
   int nmotifs 		/* number of log-odds matrices in los */
 )
@@ -710,7 +710,7 @@ extern void shuffle_cols(
  * frequencies. The psfm parameter for storing the output must point to
  * a matrix that has had memory allocated prior to the call to this function.
  */
-extern void convert_to_psfm(
+void convert_to_psfm(
   LO *lo,            ///< Matrix of residue log-odds
   double *back,      ///< Background frequencies for determining freqs from los
   double psfm[MAXSITE][MAXALPH]  ///< Matrix in which to store the position

@@ -101,7 +101,7 @@ static HASH_TABLE ht_seq_names = NULL;	/* hash of dataset seq names */
         Check if sample name is defined in ht_seq_names hash table
 */
 /**********************************************************************/
-extern SAMPLE *get_sample_by_name(
+SAMPLE *get_sample_by_name(
   char *sample_name
 )
 {
@@ -119,7 +119,7 @@ extern SAMPLE *get_sample_by_name(
 	setup_hash_alphabet must have been called prior to first call to this.
 */
 /**********************************************************************/
-extern DATASET *read_seq_file(
+DATASET *read_seq_file(
   char *file_name,		/* name of file to open */
   char *alpha,			/* alphabet used in sequences */
   BOOLEAN use_comp,		/* use complementary strands, too */
@@ -236,6 +236,8 @@ extern DATASET *read_seq_file(
       }
       hash_set_entry_value(sample, hash_entry);
     }
+    /* cleanup sequence (create_sample copies it) */
+    myfree(sequence);
     
   } /* sequences */
   if (length < 0) error = TRUE;			/* read_sequence error */

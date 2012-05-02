@@ -17,7 +17,7 @@
 
 	Returns the root mean squared error of the fit.
 */
-extern double regress(
+double regress(
   int n,			/* number of points */
   double *x,			/* x values */
   double *y,			/* y values */

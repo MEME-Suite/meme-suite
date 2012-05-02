@@ -102,7 +102,7 @@ static int local_max(
         This has not yet been done because "if it ain't broke, don't fix it".
 */
 /**********************************************************************/
-extern void subseq7(
+void subseq7(
   MODEL *model,			// the model
   DATASET *dataset,		/* the dataset */
   int w,			// w to use
@@ -398,7 +398,7 @@ static void next_pY(
 	For the tcm model, all non-overlapping local maxima are found.
 */
 /**********************************************************************/
-extern int get_max(
+int get_max(
   MOTYPE mtype,		/* the model type */
   DATASET *dataset,	/* the dataset */
   int w,		/* width of sites */ 
@@ -551,7 +551,7 @@ static int local_max(
         if the first pY is <, =, > the first pY.
 */
 /**********************************************************************/
-extern int pY_compare(
+int pY_compare(
   const void *v1, 
   const void *v2 
 )
@@ -771,7 +771,7 @@ static int score_llr_pop(
 	Returns number of values of nsites0 tried.
 */ 
 /**********************************************************************/
-extern int align_top_subsequences(
+int align_top_subsequences(
   MOTYPE mtype,				/* type of model */
   int w,				/* width of motif */
   DATASET *dataset,			/* the dataset */

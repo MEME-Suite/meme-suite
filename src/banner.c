@@ -24,7 +24,7 @@
 #include "meme.h"
 #include "projrel.h"
 
-extern void banner(
+void banner(
   char *program, /* name of program */
   FILE *outfile  /* destination for output */
 ) 

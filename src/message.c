@@ -505,7 +505,7 @@ void reduce_across_s_points(
 	Get the precalculated astarting and ending sequences and offsets.
 */
 /**********************************************************************/
-extern void get_start_n_end (
+void get_start_n_end (
   int *start_seq,			/* starting sequence number */
   int *start_off,			/* offset in starting sequence */
   int *end_seq,				/* ending sequence number */
@@ -524,7 +524,7 @@ extern void get_start_n_end (
  * Print some of the contents of a model.
  * (Debugging only.)
  **********************************************************************/
-extern void print_model(
+void print_model(
    char *label,
    MODEL *model
 )

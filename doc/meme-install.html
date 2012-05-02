@@ -130,6 +130,7 @@
                 is also compatible with MEME and may offer a speed boost.
             </li>
             <li>Bourne compatible shell</li>
+            <li>C-shell compatible shell</li>
             <li>Make utility</li>
             <li>C compiler</li>
             <li>Gzip/gunzip utilities</li>
@@ -183,6 +184,7 @@
                 <ul>
                 <li>LAM from <a href="http://www.lam-mpi.org">http://www.lam-mpi.org</a></li>
                 <li>MPICH from <a href="http://www-unix.mcs.anl.gov/mpi/mpich">http://www-unix.mcs.anl.gov/mpi/mpich</a></li>
+                <li>OpenMPI from <a href="http://www.open-mpi.org/">http://www.open-mpi.org</a></li>
                 </ul>
                 For batch scheduler, one of the following:        
                 <ul>
@@ -797,6 +799,10 @@
               <td>MPICH</td>
               <td>PBS</td>
             </tr>
+            <tr align="center">
+              <td>OpenMPI</td>
+              <td>&nbsp;</td>
+            </tr>
 
             </table>
             </center>
@@ -814,8 +820,6 @@
             <p>Once <code>mpicc</code> and <code>qsub</code> are located by configure, 
             the parallel version of MEME, called <code>meme_p</code> is compiled and installed 
             automatically via commands <code>make</code> and <code>make install</code>.</p>
-
-            <p>MEME currently does not support Open MPI.</p>
 
             <p>[<a href="#top"> Top </a>]</p>
 

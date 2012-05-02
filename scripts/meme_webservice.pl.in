@@ -189,6 +189,7 @@ unless ($opts_ok) {
 
 # Run PSPGen
 if (defined($negfile)) { 
+  my $psp_alph = ($alphabet eq 'protein' ? 'prot' : 'dna');
   # use the minw and maxw settings for MEME for finding the PSP but
   # trim to the allowed range for PSPs
   # the actual width set by the PSP finder is that with the highest
@@ -196,9 +197,9 @@ if (defined($negfile)) {
   # codes (but score any sites containing them as zero)
   my $psp_minw = $minw < $MINPSPW ? $MINPSPW : $minw;
   my $psp_maxw = $maxw > $MAXPSPW ? $MAXPSPW : $maxw;
-  my @pspgen_args = ('-pos', $sequences, '-neg', $negfile, '-alpha', $alphabet, 
+  my @pspgen_args = ('-pos', $sequences, '-neg', $negfile, '-alpha', $psp_alph, 
     '-minw', $psp_minw, '-maxw', $psp_maxw, '-arbitraryOK');
-  push(@pspgen_args, '-maxrange', '-triples') if ($alphabet eq 'prot');
+  push(@pspgen_args, '-maxrange', '-triples') if ($psp_alph eq 'prot');
   run_prog(
     PROG => 'psp-gen', 
     ARGS => \@pspgen_args,

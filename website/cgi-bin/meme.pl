@@ -196,7 +196,6 @@ for each motif within the limits you specify here:
   # optional right fields: bfile, shuffle, dna-only: strand, pal, PSP
 
   my $opt_right .= qq {
-<font style="background-color: yellow">NEW</font>
 Perform <A HREF="../help_psp.html#discriminative"><B>discriminative</B></A>
 motif discovery &ndash; Enter the name of a file containing
 &lsquo;<A HREF="../help_psp.html#negativeset"><B>negative sequences</B>&rsquo;</A>:

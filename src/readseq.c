@@ -714,7 +714,7 @@ siow_main( int argc, char *argv[])
 #else
 #define Exit(a)   exit(a)
 
-extern int main( int argc, char *argv[])
+int main( int argc, char *argv[])
 #endif
 {
 boolean   closein = false;

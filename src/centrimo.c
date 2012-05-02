@@ -65,8 +65,9 @@ const char* CENTRIMO_USAGE =
   "     --maxbin <width>         maximum width of the central region (bin) to\n"
   "                               consider; default: use the sequence length\n"
   "     --norc                   do not scan with the reverse complement motif\n"
-  "     --noflip                 do not 'flip' the sequence; use rc of motif instead;\n"
-  "                               default: rc matches appear 'reflected' around center\n"
+  "     --flip                   allow 'fliping' of sequences causing rc matches\n"
+  "                               to appear 'reflected' around center;\n"
+  "                               default: do not flip sequences\n"
   "     --desc <description>     include the description in the output;\n"
   "                               default: no description\n"
   "     --dfile <desc file>      use the file content as the description;\n"
@@ -190,7 +191,7 @@ static void process_command_line(
 ) {
 
   // Define command line options.
-  const int num_options = 12;
+  const int num_options = 13;
   cmdoption const centrimo_options[] = {
     {"bgfile", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
@@ -200,6 +201,7 @@ static void process_command_line(
     {"ethresh", REQUIRED_VALUE},
     {"maxbin", REQUIRED_VALUE},
     {"norc", NO_VALUE},
+    {"flip", NO_VALUE},
     {"noflip", NO_VALUE},
     {"desc", REQUIRED_VALUE},
     {"dfile", REQUIRED_VALUE},
@@ -213,7 +215,7 @@ static void process_command_line(
   options->alphabet = DNA_ALPH;
   options->allow_clobber = TRUE;
   options->scan_both_strands = TRUE;
-  options->no_flip = FALSE;
+  options->no_flip = TRUE;
 
   options->description = NULL;
   options->desc_file = NULL;
@@ -276,8 +278,13 @@ static void process_command_line(
     else if (strcmp(option_name, "norc") == 0){
       options->scan_both_strands = FALSE;
     }
-    else if (strcmp(option_name, "noflip") == 0){
-      options->no_flip = TRUE;
+    else if (strcmp(option_name, "flip") == 0) {
+      options->no_flip = FALSE; 
+    }
+    else if (strcmp(option_name, "noflip") == 0) {
+      // this is default now, just leaving this
+      // to avoid error messages with people
+      // running old commands
     }
     else if (strcmp(option_name, "o") == 0){
       // Set output directory with no clobber

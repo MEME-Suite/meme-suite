@@ -79,7 +79,7 @@ static void use_input_cons(
  *
  * Returns number of starting points in list.
  */
-extern S_POINT *get_starts(
+S_POINT *get_starts(
   DATASET *dataset,  ///< the dataset
   MODEL *model,      ///< the model
   char *e_cons,      ///< encoded consensus sequence
@@ -127,6 +127,8 @@ extern S_POINT *get_starts(
 
   // Free memory associated with the sp_matrix, as we no longer need it:
   free_sp_matrix(sp_matrix);
+  free(central_ns);
+  free(central_ws);
 
   return s_points;
 } // get_starts
@@ -156,7 +158,7 @@ static int *make_width_prog (
 ) {
   assert (max_width >= min_width); // Precondition
 
-  int curr_width;
+  int curr_width, inc_width;
   int *progression = NULL;
   *n_vals = 0;
 

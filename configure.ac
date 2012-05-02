@@ -54,6 +54,10 @@ AC_CHECK_LIB([exslt],
              [exsltRegisterAll], 
              [], 
              [AC_MSG_WARN([EXSLT library not found])])
+AC_CHECK_LIB([z], 
+             [compress], 
+             [], 
+             [AC_MSG_WARN([Math library not found])])
 
 # Checks for header files.
 AC_HEADER_STDC
@@ -461,6 +465,7 @@ AC_CONFIG_FILES([Makefile \
     src/libxslt/Makefile \
     src/libexslt/Makefile \
     src/parallel/Makefile \
+    src/wiggle/Makefile \
     tests/Makefile \
     tests/ame/Makefile \
     tests/centrimo/Makefile \

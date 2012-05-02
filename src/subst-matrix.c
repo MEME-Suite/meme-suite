@@ -156,7 +156,7 @@ MATRIX_T *reorder_matrix(
 */
 /**********************************************************************/
 
-extern MATRIX_T* gen_pam_matrix(
+MATRIX_T* gen_pam_matrix(
   ALPH_T alph,                  /* alphabet */
   int dist,			/* PAM distance */
   BOOLEAN_T logodds		/* true: generate log-odds matrix 

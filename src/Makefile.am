@@ -21,7 +21,7 @@ else
 PARALLEL_DIR =
 endif
 
-SUBDIRS = filters libxml2 libxslt libexslt . $(PARALLEL_DIR)
+SUBDIRS = filters libxml2 libxslt libexslt wiggle . $(PARALLEL_DIR)
 
 BUILT_SOURCES = dir.h projrel.h
 
@@ -46,6 +46,7 @@ PROGS = \
   clustalw2phylip \
   compute-prior-dist \
   compute-uniform-priors \
+  create-priors \
   draw-mhmm \
   fasta-io \
   fimo \
@@ -240,6 +241,10 @@ compute_prior_dist_SOURCES = compute-prior-dist.c
 compute_uniform_priors_CFLAGS = $(AM_CFLAGS)
 compute_uniform_priors_LDADD = libcommon.la
 compute_uniform_priors_SOURCES = compute-uniform-priors.c
+
+create_priors_CFLAGS = $(AM_CFLAGS)
+create_priors_LDADD = libcommon.la wiggle/libwiggle.la -lz
+create_priors_SOURCES = create-priors.c
 
 draw_mhmm_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 draw_mhmm_LDADD = libcommon.la

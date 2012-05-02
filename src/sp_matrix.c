@@ -64,7 +64,7 @@ void union_seed_packets(
  * \return An SP_MATRIX object containing the matrix of empty S_POINTS
  * and other information describing the matrix properties.
  */
-extern SP_MATRIX *create_spoint_matrix (
+SP_MATRIX *create_spoint_matrix (
   int *central_ws,   ///< A sorted list of central widths values for the matrix
   int n_ws,          ///< The number of central width values
   int *central_ns,   ///< A sorted list of central nsites values for the matrix
@@ -111,7 +111,7 @@ extern SP_MATRIX *create_spoint_matrix (
   return sp_matrix;
 } // create_spoint_matrix
 
-
+int info_cons0_alloc =  0;
 /**      
  * create_spoint_row
  *
@@ -120,7 +120,7 @@ extern SP_MATRIX *create_spoint_matrix (
  *
  * \return The newly created row, which can then be added to a matrix.
  */
-extern S_POINT *create_spoint_row (
+S_POINT *create_spoint_row (
   int width,         ///< The width of all s_points in the current row
   int *central_ws,   ///< A sorted list of central widths values for the matrix
   int n_ws,          ///< The number of central width values
@@ -198,6 +198,7 @@ extern S_POINT *create_spoint_row (
     double factor = dataset->hs_decrease;
     int heap_size = MAX((int)max_hs/(pow(factor, manhattan_dist)), 1);
 
+    info_cons0_alloc++;
     Resize(s_point_row[col_idx].cons0, width+1, char);
     s_point_row[col_idx].cons0[0] = '\0';
     s_point_row[col_idx].seed_heap = create_heap(
@@ -218,7 +219,7 @@ extern S_POINT *create_spoint_row (
  * free_sp_matrix
  *
  */
-extern void free_sp_matrix (
+void free_sp_matrix (
   SP_MATRIX *sp_mat  ///< The object being destroyed.  
 ) {
   // Free the internal representation of the matrix...
@@ -266,10 +267,16 @@ extern void free_sp_matrix (
  * memory leak.
  *
  */
-extern void free_s_point (
+void free_s_point (
   S_POINT *sp        ///< The item being destroyed.
 ) {
   destroy_heap(sp->seed_heap);
+  if (sp->cons0) info_cons0_alloc--;
+  // In an attempt to remove memory leaks I'm going to copy the 
+  // e_cons0 and cons0 every time so I can free it here.
+  free(sp->e_cons0);
+  free(sp->cons0);
+  memset(sp, 0, sizeof(S_POINT));
 } // free_s_point
 
 
@@ -281,7 +288,7 @@ extern void free_s_point (
  * if it existed.
  *
  */
-extern void copy_s_point (
+void copy_s_point (
   S_POINT *s_point,  ///< The S_POINT being copied
   S_POINT *sp_copy   ///< The copy of the S_POINT - OUT
 ) {
@@ -317,7 +324,7 @@ extern void copy_s_point (
  * Print a representation of a specified s_point. This is yet another
  * function that should be a "method" of the s_point class.
  */
-extern void print_s_point (
+void print_s_point (
   S_POINT *s_point,  ///< The object being printed.
   FILE *out          ///< The output destination.
 ) {
@@ -343,7 +350,7 @@ extern void print_s_point (
  * Transfer the scores of the best seeds in the S_POINT heaps into the
  * S_POINTs themselves.
  */
-extern void transfer_final_scores (
+void transfer_final_scores (
   SP_MATRIX *sp_matrix ///< This object
 ) {
   // Proceed through the entire matrix, transfering the details for each
@@ -362,7 +369,7 @@ extern void transfer_final_scores (
         curr_sp->iseq = -1; // Seed does not correspond to a location in the dataset.
         curr_sp->ioff = -1; // Seed does not correspond to a location in the dataset.
         curr_sp->e_cons0 = get_e_seed(best_seed);
-        curr_sp->cons0 = get_str_seed(best_seed);
+        curr_sp->cons0 = strdup(get_str_seed(best_seed));
       }
 
       /* If the seed heap of the current s_point is empty, then it could
@@ -386,7 +393,7 @@ extern void transfer_final_scores (
  * \return The minimum width encompassed by this sp_matrix.
  *
  */
-extern int get_min_width (
+int get_min_width (
   SP_MATRIX *sp_mat  ///< The sp_matrix object.
 ) {
   return sp_mat->central_ws[0];
@@ -399,7 +406,7 @@ extern int get_min_width (
  * \return The maximum width of any s_point in the matrix.
  *
  */
-extern int get_max_width (
+int get_max_width (
   SP_MATRIX *sp_mat  ///< The sp_matrix object.
 ) {
   return sp_mat->central_ws[sp_mat->n_ws - 1];
@@ -412,7 +419,7 @@ extern int get_max_width (
  * \return An array of the central nsites-values in the matrix.
  *
  */
-extern int *get_central_ws (
+int *get_central_ws (
   SP_MATRIX *sp_mat  ///< The sp_matrix object.
 ) {
   return sp_mat->central_ws;
@@ -425,7 +432,7 @@ extern int *get_central_ws (
  * \return An array of the central nsites values in the matrix.
  *
  */
-extern int *get_central_ns (
+int *get_central_ns (
   SP_MATRIX *sp_mat  ///< The sp_matrix object.
 ) {
   return sp_mat->central_ns;
@@ -438,7 +445,7 @@ extern int *get_central_ns (
  * \return The minimum nsites encompassed by this sp_matrix.
  *
  */
-extern int get_min_nsites (
+int get_min_nsites (
   SP_MATRIX *sp_mat  ///< The sp_matrix object.
 ) {
   return sp_mat->central_ns[0];
@@ -451,7 +458,7 @@ extern int get_min_nsites (
  * \return The maximum nsites of any s_point in the matrix.
  *
  */
-extern int get_max_nsites (
+int get_max_nsites (
   SP_MATRIX *sp_mat  ///< The sp_matrix object.
 ) {
   return sp_mat->central_ns[sp_mat->n_ns - 1];
@@ -465,7 +472,7 @@ extern int get_max_nsites (
  * \return The number of "central" width values in the matrix:
  *
  */
-extern int get_num_central_widths (
+int get_num_central_widths (
   SP_MATRIX *sp_mat  ///< The sp_matrix object.
 ) {
   return sp_mat->n_ws;
@@ -479,7 +486,7 @@ extern int get_num_central_widths (
  * \return The number of "central" nsites values in the matrix:
  *
  */
-extern int get_num_central_nsites (
+int get_num_central_nsites (
   SP_MATRIX *sp_mat  ///< The sp_matrix object.
 ) {
   return sp_mat->n_ns;
@@ -494,7 +501,7 @@ extern int get_num_central_nsites (
  * is equal to the number of rows in the matrix.
  *
  */
-extern int sp_get_num_rows (
+int sp_get_num_rows (
   SP_MATRIX *sp_mat
 ) {
   return (get_max_width(sp_mat) - get_min_width(sp_mat) + 1);
@@ -508,7 +515,7 @@ extern int sp_get_num_rows (
  * This is equal to the number of columns in the matrix.
  *
  */
-extern int sp_get_num_cols (
+int sp_get_num_cols (
   SP_MATRIX *sp_mat
 ) {
   return (get_max_nsites(sp_mat) - get_min_nsites(sp_mat) + 1);
@@ -522,7 +529,7 @@ extern int sp_get_num_cols (
  * the matrix itself
  *
  */
-extern S_POINT **get_sp_matrix (
+S_POINT **get_sp_matrix (
   SP_MATRIX *sp_mat
 ) {
   return sp_mat->matrix;
@@ -538,7 +545,7 @@ extern S_POINT **get_sp_matrix (
  * \return An array of all S_POINTS with the specified seed width.
  *
  */
-extern S_POINT *get_sp_arr (
+S_POINT *get_sp_arr (
   SP_MATRIX *sp_mat, ///< The spoint matrix
   int seed_width     ///< The number of the desired row
 ) {
@@ -561,7 +568,7 @@ extern S_POINT *get_sp_arr (
  * \return A pointer to the apporpriate S_POINT object
  *
  */
-extern S_POINT *get_spoint (
+S_POINT *get_spoint (
   SP_MATRIX *sp_mat, ///< The spoint matrix
   int row_idx,       ///< The row of the desired spoint
   int col_idx        ///< The column of the desired spoint
@@ -578,7 +585,7 @@ extern S_POINT *get_spoint (
  * \return A pointer to the apporpriate S_POINT object
  *
  */
-extern S_POINT *get_s_point (
+S_POINT *get_s_point (
   SP_MATRIX *sp_mat, ///< The s_point matrix
   int width,         ///< The width the desired s_point
   int nsites         ///< The nsites of the desired s_point
@@ -598,7 +605,7 @@ extern S_POINT *get_s_point (
  * possibly different for each S_POINT, and was stored in each of the S_POINTs
  * prior to the calling of this function.
  */
-extern void update_s_point_heaps(
+void update_s_point_heaps(
   S_POINT *s_points, ///< The s_points whose heaps are to be updated.
   char *str_seed,    ///< The ascii representation of the seed being added to
                      ///< each of the S_POINT heaps.
@@ -757,7 +764,7 @@ static void create_partitions (
  * no S_POINT had a score greater than LITTLE
  *
  */
-extern S_POINT *choose_em_starts (
+S_POINT *choose_em_starts (
   SP_MATRIX *sp_matrix, ///< The matrix of S_POINT objects to choose from.
   DATASET *data,     ///< Sequence dataset.
   MODEL *model,      ///< The nascent motif model. Contains parameters needed
@@ -793,6 +800,7 @@ extern S_POINT *choose_em_starts (
       // chosen s_points:
       int curr_sp_idx = n_spoints - 1;
       copy_s_point(best_sp, &(sp_arr[curr_sp_idx]));
+      info_cons0_alloc++;
     }
   } // part_idx
 
@@ -869,7 +877,7 @@ static S_POINT *search_matrix_partition (
  * Print a representation of this matrix.
  *
  */
-extern void print_sp_matrix (
+void print_sp_matrix (
   SP_MATRIX *sp_mat, ///< The matrix being printed
   FILE *out          ///< The output destination.
 ) {
@@ -1111,7 +1119,7 @@ void union_seed_packets(void *f_data, void *f_result, int *f_length,
  * \return A heap containing the seeds from EVERY s_point heap in the matrix
  */
 
-extern HEAP *create_heap_from_sp_matrix (
+HEAP *create_heap_from_sp_matrix (
   SP_MATRIX *sp_mat    // the matrix of s_points 
 ) {
 

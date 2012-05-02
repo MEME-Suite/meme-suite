@@ -44,7 +44,7 @@ static int get_n_diffs_helper(
 
 */
 /**********************************************************************/
-extern void copy_theta(
+void copy_theta(
   THETA s,	 		/* source */
   THETA d,			/* destination */
   int w,			/* width of motif */
@@ -73,7 +73,7 @@ extern void copy_theta(
 
 */
 /**********************************************************************/
-extern void get_not_o(
+void get_not_o(
   DATASET *dataset,		// the dataset
   int w				// motif width
 )
@@ -114,7 +114,7 @@ extern void get_not_o(
 	Create a model structure.
 */
 /**********************************************************************/
-extern MODEL *create_model(
+MODEL *create_model(
   MOTYPE mtype,				/* type of model */
   BOOLEAN invcomp,			/* use inv comp strand  */
   int max_w,				/* maximum width of motif */
@@ -133,6 +133,7 @@ extern MODEL *create_model(
   create_2array(model->obs, double, max_w+1, alength);
   model->maxima = NULL;
   model->w = 0;
+  model->max_w = max_w;
   model->cons[0] = 0;
   model->cons0[0] = 0;
 
@@ -147,7 +148,7 @@ extern MODEL *create_model(
   Copy a model structure.
 */
 /**********************************************************************/
-extern void copy_model(
+void copy_model(
   MODEL *m1, 				/* source */
   MODEL *m2,				/* destination */
   int alength				/* length of alphabet */
@@ -155,6 +156,7 @@ extern void copy_model(
 {
   int i;
 
+  m2->all_widths = m1->all_widths; // FIXME jj - this was left uncopied
   m2->mtype = m1->mtype;
   m2->min_w = m1->min_w;
   m2->max_w = m1->max_w;
@@ -198,6 +200,23 @@ extern void copy_model(
 
 /**********************************************************************/
 /*
+  free_model
+
+  Free a model structure.
+*/
+/**********************************************************************/
+void free_model(MODEL *model) {
+  if (!model) return;
+  free_2array(model->theta, model->max_w + 1);
+  free_2array(model->logtheta, model->max_w+1);
+  free_2array(model->logtheta_rc, model->max_w+1);
+  free_2array(model->obs, model->max_w+1);
+  free(model->maxima);
+  free(model);
+}
+
+/**********************************************************************/
+/*
 	get_sites
 
 	Get the principal sites contributing to a motif.
@@ -210,7 +229,7 @@ extern void copy_model(
 	Returns a list consisting of sites and sets n, the number of sites.
 */
 /**********************************************************************/
-extern SITE *get_sites(
+SITE *get_sites(
   DATASET *dataset,			/* the dataset */
   MODEL *model,				/* the model */
   int *n,				/* number of sites found */
@@ -318,7 +337,7 @@ extern SITE *get_sites(
 	column.
 */
 /**********************************************************************/
-extern LOGODDS make_log_odds(
+LOGODDS make_log_odds(
   THETA theta1,			/* positive motif theta */
   THETA theta0,			/* negative motif theta; use 0 if NULL */
   double *back,			/* background frequencies; use 0 if NULL */
@@ -377,7 +396,7 @@ extern LOGODDS make_log_odds(
  * \return The number of elements in the array of the most probable sites in the
  * dataset
  */
-extern int get_pred_sites (
+int get_pred_sites (
   P_PROB psites,     ///< An array to contain the predicted sites
   MOTYPE mtype,       ///< Model type
   int w,             ///< Length of seed being evaluated
@@ -420,7 +439,7 @@ extern int get_pred_sites (
  *
  * Prints the specified array of sites to the specified file handle.
  */
-extern void print_site_array(
+void print_site_array(
   P_PROB sites,      ///< An array of sites to be printed
   int nsites,        ///< Length of the array
   FILE *outfile,     ///< The stream for output
@@ -452,7 +471,7 @@ extern void print_site_array(
  *
  * /return The location of the first site in the sequence, counting from 0
  */
-extern int get_first_siteloc (
+int get_first_siteloc (
   char *descript     ///< The description of the sequence; contains site info
 )
 {
@@ -499,7 +518,7 @@ extern int get_first_siteloc (
  * alignment specified by "offset". Each overhanging character by either string
  * is counted as a single difference.
  */ 
-extern int get_n_strdiffs (
+int get_n_strdiffs (
   char *str1,        ///< A string in the aligned pair
   char *str2,        ///< A string in the aligned pair
   int offset         ///< Number of characters str1 is shifted to the right of
@@ -575,7 +594,7 @@ static int get_n_diffs_helper(
  *  ith value of difference column =
  *  ith value of the first input column - ith value of second input column
  */
-extern void vector_subtract(
+void vector_subtract(
   int *col_a,        ///< Positive column
   int *col_b,        ///< Negative column
   int *diff_col,     ///< Column in which to store the differences
@@ -598,7 +617,7 @@ extern void vector_subtract(
  *
  * \return the array of integers in the geometric progression
  */
-extern int *make_geometric_prog (
+int *make_geometric_prog (
   int min_val,       ///< Minimum integer value in the geometric progression
   int max_val,       ///< Maximum integer value in the geometric progression
   double factor,     ///< Factor specifying rate of increase in progression

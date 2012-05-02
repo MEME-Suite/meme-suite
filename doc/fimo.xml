@@ -179,8 +179,8 @@
       <li><command-option name="oc"/></li>
       <li><command-option name="output-pthresh"/></li>
       <li><command-option name="output-qthresh"/></li>
-      <li><command-option prorgram="fimo" name="psp"/></li>
-      <li><command-option prorgram="fimo" name="prior-dist"/></li>
+      <li><command-option program="fimo" name="psp"/></li>
+      <li><command-option program="fimo" name="prior-dist"/></li>
       <li><command-option name="text"/></li>
       <li><command-option name="verbosity"/></li>
       </ul>
