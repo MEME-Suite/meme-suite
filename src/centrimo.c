@@ -536,7 +536,7 @@ static float calculate_win_tested(int seqL, int motifL)
 /*************************************************************************
  * Compute the enrichment using parameters defined by CentriMo or LocoMo
  *************************************************************************/
-static MOTIF_STATS_T* compute_stats(MOTIF_STATS_T* stats, MOTIF_DB_T* db, SITE_COUNTS_T* counts, int is_centered, int max_bins, int max_window, int middle, MOTIF_T* motif)
+static MOTIF_STATS_T* compute_main_stats(MOTIF_STATS_T* stats, MOTIF_DB_T* db, SITE_COUNTS_T* counts, int is_centered, int max_bins, int max_window, int middle, MOTIF_T* motif, BOOLEAN_T CentriMo)
 {
 	double window_counts, max_sites, log_p_value;
 	int i, big_window, bins, window;
@@ -570,13 +570,17 @@ static MOTIF_STATS_T* compute_stats(MOTIF_STATS_T* stats, MOTIF_DB_T* db, SITE_C
 		max_window = big_window;
 	if (max_window < 0)
 	{
-		fprintf(stderr, "Return an empty stats!\n");
+		fprintf(stderr, "Return an empty stats because max window < 0!\n");
 		return stats; // no windows to test!
+	}
+	if (CentriMo)
+	{
+		stats->n_win_tested = (is_centered ? (max_window / 2) + 1 : (max_window + 1) / 2);
 	}
 	// calculate the number of tested windows
 	if (stats->n_win_tested == 0)
 	{
-		fprintf(stderr, "Return an empty stats!\n");
+		fprintf(stderr, "Return an empty stats because windows tested = 0!\n");
 		return stats; // no windows to test!
 	}
 	// initialise counts
@@ -629,7 +633,7 @@ static MOTIF_STATS_T* compute_stats_LocoMo(int max_window, int sequence_length, 
 	int is_centered = (max_bins % 2);
 	// the index of the bin in the center
 	int middle = position - 1;
-	return compute_stats(stats, db, counts, is_centered, max_bins, max_window, middle, motif);
+	return compute_main_stats(stats, db, counts, is_centered, max_bins, max_window, middle, motif, FALSE);
 }
 
 /*************************************************************************
@@ -644,10 +648,9 @@ static MOTIF_STATS_T* compute_stats_CentriMo(int max_window, int sequence_length
 	int max_bins = sequence_length - get_motif_length(motif) + 1;
 	// determine if this motif can have sites in a completely central bin
 	int is_centered = (max_bins % 2);
-	stats->n_win_tested = (is_centered ? (max_window / 2) + 1 : (max_window + 1) / 2);
 	// the index of the bin in the center
 	int middle = sequence_length - 1;
-	return compute_stats(stats, db, counts, is_centered, max_bins, max_window, middle, motif);
+	return compute_main_stats(stats, db, counts, is_centered, max_bins, max_window, middle, motif, TRUE);
 }
 
 /*************************************************************************
@@ -900,7 +903,7 @@ static void output_centrimo_text(CENTRIMO_OPTIONS_T *options, int motifN, ARRAYL
 		print_log_value(text_file, stats->log_adj_pvalue + log_motifN, 1);
 		fputs("\t", text_file);
 		print_log_value(text_file, stats->log_adj_pvalue, 1);
-		fprintf(text_file, "\t%.2f\t%d\t%d\t%d\t%.0f\t%ld\t%.5f\t", stats->log_adj_pvalue,stats->bin_location, stats->central_window + 1, stats->all_window, stats->central_sites, stats->total_sites, stats->central_prob);
+		fprintf(text_file, "\t%.2f\t%d\t%d\t%d\t%.0f\t%ld\t%.5f\t", stats->log_adj_pvalue, stats->bin_location, stats->central_window + 1, stats->all_window, stats->central_sites, stats->total_sites, stats->central_prob);
 		print_log_value(text_file, stats->log_pvalue, 1);
 		fprintf(text_file, "\t%d\n", stats->n_win_tested);
 	}
@@ -1198,7 +1201,7 @@ static void all_motifs_in_bins(MOTIF_STATS_T *stats, CENTRIMO_OPTIONS_T *options
 					}
 					if (is_in_best_bin)
 					{
-						arraylst_add(i, stats->IDSequences_motifs_in_bin); // Add the index of the sequence to an array
+						arraylst_add((int *) i, stats->IDSequences_motifs_in_bin); // Add the index of the sequence to an array
 					}
 				}
 			}
@@ -1418,7 +1421,7 @@ int main(int argc, char *argv[])
 
 			if (!options.local)
 			{
-				stats = compute_stats_CentriMo(options.max_window, seqlen, db, motif, &counts);
+				stats = (MOTIF_STATS_T *) compute_stats_CentriMo(options.max_window, seqlen, db, motif, &counts);
 				// check if it passes the threshold
 				if (json && stats->log_adj_pvalue <= log_pvalue_thresh)
 				{
@@ -1530,5 +1533,4 @@ int main(int argc, char *argv[])
 	cleanup_options(&options);
 	fprintf(stderr, "Program ends correctly\n");
 	return 0;
-
 }
