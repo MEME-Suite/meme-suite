@@ -9,6 +9,7 @@
 #define DEFINE_GLOBALS
 #include <assert.h>
 #include <stdio.h>
+#include <stddef.h>
 #include <string.h>
 #include <math.h>
 #include <stdlib.h>
@@ -72,6 +73,7 @@ const char* CENTRIMO_USAGE = "USAGE: centrimo [options] <sequence file> <motif f
 		"                               default: no description\n"
 		"     --local                  compute the enrichment of all bins;\n"
 		"                               default: false\n"
+		"     --noseq                  do not store sequences in HTML output\n"
 		"     --verbosity [1|2|3|4]    verbosity of output: 1 (quiet) - 4 (dump);\n"
 		"                               default: %d\n"
 		"\n";
@@ -99,6 +101,7 @@ typedef struct options
 	BOOLEAN_T scan_both_strands; // Scan forward and reverse strands.
 	BOOLEAN_T no_flip; // Do not flip sequence when scoring RC motif.
 	BOOLEAN_T local; // Compute the enrichment of all bins
+	BOOLEAN_T noseq; // Do not store sequences in HTML output
 
 	RBTREE_T *selected_motifs; // IDs of requested motifs.
 
@@ -225,6 +228,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
 	{ "desc", REQUIRED_VALUE },
 	{ "dfile", REQUIRED_VALUE },
 	{ "local", NO_VALUE },
+	{ "noseq", NO_VALUE },
 	{ "verbosity", REQUIRED_VALUE } };
 
 	int option_index = 0;
@@ -235,6 +239,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
 	options->scan_both_strands = TRUE;
 	options->no_flip = TRUE;
 	options->local = FALSE;
+	options->noseq = FALSE;
 
 	options->description = NULL;
 	options->desc_file = NULL;
@@ -337,6 +342,10 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
 		{
 			options->local = TRUE;
 		}
+		else if (strcmp(option_name, "noseq") == 0)
+		{
+			options->noseq = TRUE;
+		}
 		else if (strcmp(option_name, "verbosity") == 0)
 		{
 			verbosity = atoi(option_value);
@@ -357,7 +366,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
 
 	// Set up path values for needed stylesheets and output files.
 }
-
+#include "alphabet.h"
 /*************************************************************************
  * Calculate the log odds score for a single motif-sized window.
  *************************************************************************/
@@ -372,9 +381,12 @@ static inline BOOLEAN_T score_motif_site(ALPH_T alph, char *seq, PSSM_T *pssm, d
 	int motif_position;
 	for (motif_position = 0; motif_position < pssm->w; motif_position++)
 	{
-
 		char c = seq[motif_position];
-		int aindex = alph_index(alph, c);
+		if (c >= 'a' && c <= 'z')
+		{
+			c = toupper(c);
+		}
+		int aindex = (c < 'A' || c > 'Z') ? -1 : ALPH_INDEX[alph][(int) (c - 'A')];
 		// Check for gaps and ambiguity codes at this site
 		if (aindex == -1 || aindex >= asize)
 			return FALSE;
@@ -382,7 +394,8 @@ static inline BOOLEAN_T score_motif_site(ALPH_T alph, char *seq, PSSM_T *pssm, d
 		scaled_log_odds += get_matrix_cell(motif_position, aindex, pssm_matrix);
 	}
 
-	*score = get_unscaled_pssm_score(scaled_log_odds, pssm);
+	//*score = get_unscaled_pssm_score(scaled_log_odds, pssm);
+	*score = scaled_to_raw(scaled_log_odds, get_pssm_w(pssm), get_pssm_scale(pssm),get_pssm_offset(pssm));
 
 	// Handle scores that are out of range
 	if ((int) scaled_log_odds >= get_array_length(pssm->pv))
@@ -753,7 +766,7 @@ static void output_site_counts(FILE* fh, int sequence_length, MOTIF_DB_T* db, MO
 /*************************************************************************
  * Output JSON data for a motif for both CentriMo and LocoMo
  *************************************************************************/
-void output_motif_json(JSONWR_T* json, MOTIF_STATS_T* stats, SITE_COUNTS_T* counts)
+void output_motif_json(JSONWR_T* json, MOTIF_STATS_T* stats, SITE_COUNTS_T* counts, BOOLEAN_T store_sequences)
 {
 	MOTIF_T *motif;
 	MATRIX_T *freqs;
@@ -799,9 +812,12 @@ void output_motif_json(JSONWR_T* json, MOTIF_STATS_T* stats, SITE_COUNTS_T* coun
 	jsonwr_end_array_value(json);
 	jsonwr_property(json, "sequences_IDs");
 	jsonwr_start_array_value(json);
-	for (index = 0; index < arraylst_size(stats->IDSequences_motifs_in_bin); index++)
+	if (store_sequences)
 	{
-		jsonwr_lng_value(json, (int) arraylst_get(index, stats->IDSequences_motifs_in_bin));
+		for (index = 0; index < arraylst_size(stats->IDSequences_motifs_in_bin); index++)
+		{
+			jsonwr_lng_value(json, (int) arraylst_get(index, stats->IDSequences_motifs_in_bin));
+		}
 	}
 	jsonwr_end_array_value(json);
 }
@@ -809,11 +825,11 @@ void output_motif_json(JSONWR_T* json, MOTIF_STATS_T* stats, SITE_COUNTS_T* coun
 /*************************************************************************
  * Output JSON data for a motif for LocoMo
  *************************************************************************/
-static void output_motif_json_LocoMo(JSONWR_T* json, ARRAYLST_T *array_stats, SITE_COUNTS_T* counts)
+static void output_motif_json_LocoMo(JSONWR_T* json, ARRAYLST_T *array_stats, SITE_COUNTS_T* counts, BOOLEAN_T store_sequences)
 {
 	int index;
 	MOTIF_STATS_T *stats;
-	output_motif_json(json, (MOTIF_STATS_T *) arraylst_get(0, array_stats), counts);
+	output_motif_json(json, (MOTIF_STATS_T *) arraylst_get(0, array_stats), counts, store_sequences);
 	jsonwr_property(json, "peaks"); // There are several possible peaks for LocoMo output
 	jsonwr_start_array_value(json);
 	for (index = 0; index < arraylst_size(array_stats); index++)
@@ -835,9 +851,9 @@ static void output_motif_json_LocoMo(JSONWR_T* json, ARRAYLST_T *array_stats, SI
 /*************************************************************************
  * Output JSON data for a motif for CentriMo
  *************************************************************************/
-static void output_motif_json_CentriMo(JSONWR_T* json, MOTIF_STATS_T* stats, SITE_COUNTS_T* counts)
+static void output_motif_json_CentriMo(JSONWR_T* json, MOTIF_STATS_T* stats, SITE_COUNTS_T* counts, BOOLEAN_T store_sequences)
 {
-	output_motif_json(json, stats, counts);
+	output_motif_json(json, stats, counts, store_sequences);
 	jsonwr_property(json, "peaks"); // There is only one possible peak for CentriMo output
 	jsonwr_start_array_value(json);
 	jsonwr_start_object_value(json);
@@ -1240,7 +1256,7 @@ int main(int argc, char *argv[])
 	}
 	else
 	{
-		printf("Local is disactivated.\n");
+		printf("Local is deactivated.\n");
 	}
 	// load the sequences
 	read_sequences(options.alphabet, options.seq_source, &sequences, &seqN);
@@ -1320,6 +1336,7 @@ int main(int argc, char *argv[])
 		jsonwr_lng_prop(json, "maxbin", options.max_window + 1);
 		jsonwr_bool_prop(json, "norc", !options.scan_both_strands);
 		jsonwr_bool_prop(json, "noflip", options.no_flip);
+		jsonwr_bool_prop(json, "noseq", options.noseq);
 		jsonwr_end_object_value(json);
 		// output the description
 		desc = prepare_description(&options);
@@ -1352,12 +1369,14 @@ int main(int argc, char *argv[])
 		// output the sequences ID
 		jsonwr_property(json, "sequences");
 		jsonwr_start_array_value(json);
-		for (i = 0; i < seqN; i++)
+		if (!options.noseq)
 		{
-			jsonwr_str_value(json, get_seq_name(sequences[i]));
+			for (i = 0; i < seqN; i++)
+			{
+				jsonwr_str_value(json, get_seq_name(sequences[i]));
+			}
 		}
 		jsonwr_end_array_value(json);
-
 		// start the motif array
 		jsonwr_property(json, "motifs");
 		jsonwr_start_array_value(json);
@@ -1425,12 +1444,15 @@ int main(int argc, char *argv[])
 				// check if it passes the threshold
 				if (json && stats->log_adj_pvalue <= log_pvalue_thresh)
 				{
-					// Search for all sequences containing the current motif in the best bin
-					all_motifs_in_bins(stats, &options, dbs, db, sequences, seqN, bg_freqs, seqlen);
-					// Check if the number of sequences is higher than bin sites
-					check_sequences_number(motif, stats);
+					if (!options.noseq)
+					{
+						// Search for all sequences containing the current motif in the best bin
+						all_motifs_in_bins(stats, &options, dbs, db, sequences, seqN, bg_freqs, seqlen);
+						// Check if the number of sequences is higher than bin sites
+						check_sequences_number(motif, stats);
+					}
 					// Output JSON results
-					output_motif_json_CentriMo(json, stats, &counts);
+					output_motif_json_CentriMo(json, stats, &counts, !options.noseq);
 					// Add results to array
 					arraylst_add(stats, stats_list);
 				}
@@ -1485,12 +1507,15 @@ int main(int argc, char *argv[])
 				}
 				if (arraylst_size(stats_list_json) > 0) // If there is a result to ouput
 				{
-					// Search for all sequences containing the current motif in the best bin (only get the peak with the lowest p-value)
-					all_motifs_in_bins((MOTIF_STATS_T *) arraylst_get(0, stats_list_json), &options, dbs, db, sequences, seqN, bg_freqs, seqlen);
-					// Check if the number of sequences is higher than bin sites
-					check_sequences_number(motif, (MOTIF_STATS_T*) arraylst_get(0, stats_list_json));
+					if (!options.noseq)
+					{
+						// Search for all sequences containing the current motif in the best bin (only get the peak with the lowest p-value)
+						all_motifs_in_bins((MOTIF_STATS_T *) arraylst_get(0, stats_list_json), &options, dbs, db, sequences, seqN, bg_freqs, seqlen);
+						// Check if the number of sequences is higher than bin sites
+						check_sequences_number(motif, (MOTIF_STATS_T*) arraylst_get(0, stats_list_json));
+					}
 					// Output JSON results
-					output_motif_json_LocoMo(json, stats_list_json, &counts); // Write values into HTML file
+					output_motif_json_LocoMo(json, stats_list_json, &counts, !options.noseq); // Write values into HTML file
 				}
 			}
 		}

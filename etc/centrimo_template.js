@@ -539,7 +539,7 @@ function update_sequences_IDs_list(motif_ID)
 	// Write sequences into the text area
 	document.getElementById('sequences_matching_motifs_area').innerHTML=results.join("\n");
 	// Update the title of section
-	document.getElementById('n_sequences_matching_motifs').innerHTML="Sequences matching motif(s): "+results.length+" sequences <div class=\"help\" onclick=\"help_popup(this, 'pop_SMmotifs')\"></div>";
+	document.getElementById('n_sequences_matching_motifs').innerHTML="Sequences matching motif(s): "+results.length+" sequences ("+Math.round(results.length/data['sequence_db']['count']*1000)/10+"%)<div class=\"help\" onclick=\"help_popup(this, 'pop_SMmotifs')\"></div>";
 }
 
 /*
@@ -621,11 +621,16 @@ function reset_sequences_IDs_area()
  * Setup state that is dependant on everything having been loaded already.
  */
 function post_load_setup() {
-	var max_loop=(data['motifs'].length>3) ? 3 : data['motifs'].length;
-	for (var i=0;i<max_loop;i++)
-	{
-		update_sequences_IDs_list(data['motifs'][i]['id']);
-	}
+  var max_loop=(data['motifs'].length>3) ? 3 : data['motifs'].length;
+  for (var i=0;i<max_loop;i++)
+  {
+    update_sequences_IDs_list(data['motifs'][i]['id']);
+  }
+  if (data['options']['noseq'])
+  {
+  	document.getElementById('seq_area').setAttribute('style','display: none');
+  	//document.getElementById('seq_area').innerHTML="<h4 id=\"n_sequences_matching_motifs\">Sequences matching motif(s): 0 sequences</h4><div style=\"margin-top:10px;\"><textarea id=\"sequences_matching_motifs_area\" rows=\"10\" cols=\"50\" readonly onClick=\"this.select()\"></textarea></div>"
+  }
   document.getElementById('data_sec').innerHTML="Enriched motifs (<i>E</i>-value <= "+data['options']["ethresh"]+")";
   $("filter_id").disabled = !($("filter_on_id").checked);
   $("filter_alt").disabled = !($("filter_on_alt").checked);

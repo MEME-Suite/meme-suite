@@ -166,9 +166,9 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_SMmotifs">
-      <p>List of the sequences containing selected  motif(s) in their best bin.
+      <p>List of the sequences containing selected  motif(s) in their bests bins.
       There are usually more sequences than bin sites because of the lengths of
-      the motifs matching around the begining/end of the best bin sites.
+      the motifs matching around the begining/end of the bests bins sites.
       In those case, motifs are half-matching and the sequences recorded.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -315,11 +315,12 @@
             </tbody>
           </table>
         </div>
-        <div style="float:right; width:30%">
-          <h4 id="n_sequences_matching_motifs">Sequences matching motif(s): 0 sequences</h4>
+        <div id="seq_area" style="float:right; width:30%">
+          <h4 id="n_sequences_matching_motifs">Sequences matching motif(s): 0 sequences (0%)</h4>
           <div style="margin-top:10px;">
 			<textarea id="sequences_matching_motifs_area" rows="10" cols="50" readonly onClick="this.select()"></textarea>
           </div>
+          <h5>Sequences containing the selected motifs in their bests bins.</h5>
         </div>
         <div style="float:right; width:30%">
           <h4>Sort &amp; Filter</h4>
@@ -448,7 +449,7 @@
           </div>
           <div >
             <input type="checkbox" id="show_tsites" value="1" 
-            onclick="toggle_column('hide_tsites')">
+            onclick="toggle_column('hide_tsites')" checked>
             <label for="show_tsites">Show Total Sites</label>
           </div>
           <div >

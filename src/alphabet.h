@@ -20,6 +20,8 @@ typedef enum {INVALID_SIZE, ALPH_SIZE, AMBIG_SIZE, ALL_SIZE} ALPH_SIZE_T;
 #define PROTEIN_ASIZE 20
 #define DNA_ASIZE 4
 
+extern short const * const ALPH_INDEX[];
+
 /*
  * Get the name of the alphabet - useful for error messages
  */
@@ -34,6 +36,11 @@ int alph_size(ALPH_T alph, ALPH_SIZE_T which_size);
  * Get the alphabet index of a letter
  */
 int alph_index(ALPH_T alph, char letter);
+
+/*
+ * Get the alphabet index of a letter; assumes that letter is already uppercase
+ */
+inline int alph_index(ALPH_T alph, char letter);
 
 /*
  * Get the letter at an index of the alphabet

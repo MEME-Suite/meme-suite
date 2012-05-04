@@ -81,7 +81,7 @@ short const ALPH_INDEX_DNA[] = {
 /*
  * Lookup tables for the indexes of letters in the alphabet
  */
-short const * const ALPH_INDEX[] = {NULL, ALPH_INDEX_AA, ALPH_INDEX_DNA};
+extern short const * const ALPH_INDEX[] = {NULL, ALPH_INDEX_AA, ALPH_INDEX_DNA};
 
 /*
  * Non-redundant Database frequencies for AA
@@ -135,6 +135,15 @@ int alph_size(ALPH_T alph, ALPH_SIZE_T which_size) {
 int alph_index(ALPH_T alph, char letter) {
   assert(ALPH_INDEX[alph]);
   letter = toupper(letter);
+  if (letter < 'A' || letter > 'Z') return -1;
+  return ALPH_INDEX[alph][(int)(letter - 'A')];
+}
+
+/*
+ * Get the alphabet index of a letter; assumes letter is already uppercase
+ */
+inline int alph_index_upper(ALPH_T alph, char letter) {
+  assert(ALPH_INDEX[alph]);
   if (letter < 'A' || letter > 'Z') return -1;
   return ALPH_INDEX[alph][(int)(letter - 'A')];
 }
