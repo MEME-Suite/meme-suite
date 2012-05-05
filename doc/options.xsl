@@ -522,17 +522,15 @@
     will determine the effective output filter.
   </xsl:template>
 
-  <xsl:template match="command-option[@name='output-pthresh']">
+ <xsl:template match="command-option[@name='output-pthresh']">
     <code>--output-pthresh <i>&lt;float&gt;</i></code>
     - The p-value threshold for displaying search results.
     If the p-value of a match is greater than this value,
     then the match will not be printed. 
-    By default, a p-value threshold is not used.
-    If any combination of <code>--output-ethresh</code>, 
-    <code>--output-pthresh</code>,
-    or <code>--output-qthresh</code> is given,
-    whichever option occurs last on the command line
-    will determine the effective output filter.
+    If both the <code>--output-pthresh</code> and <code>--output-qthresh</code>
+    options appear on the command line, whichever appears later
+    on the command line will be applied.
+    The default p-value threshold is 1e-4.
   </xsl:template>
 
   <xsl:template match="command-option[@name='output-qthresh']">
@@ -540,12 +538,7 @@
     - The q-value threshold for displaying search results.
     If the q-value of a match is greater than this value,
     then the match will not be printed.
-    By default, a q-value threshold is not used.
-    If any combination of <code>--output-ethresh</code>, 
-    <code>--output-pthresh</code>,
-    or <code>--output-qthresh</code> is given,
-    whichever option occurs last on the command line
-    will determine the effective output filter.
+    By default, no q-value threshold is applied.
   </xsl:template>
 
   <xsl:template match="command-option[@name='p-score']">
