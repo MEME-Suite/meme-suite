@@ -191,12 +191,13 @@ static void process_command_line(
 ) {
 
   // Define command line options.
-  const int num_options = 13;
+  const int num_options = 14;
   cmdoption const centrimo_options[] = {
     {"bgfile", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
     {"score", REQUIRED_VALUE},
+    {"motif", REQUIRED_VALUE},
     {"motif-pseudo", REQUIRED_VALUE},
     {"ethresh", REQUIRED_VALUE},
     {"maxbin", REQUIRED_VALUE},
