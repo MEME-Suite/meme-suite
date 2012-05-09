@@ -712,8 +712,8 @@ static MOTIF_STATS_T* check_redundant(MOTIF_STATS_T* stats, ARRAYLST_T *stats_li
 	MOTIF_T* current_motif;
 	MOTIF_T* motif = stats->motif;
 	// Calculate min and max positions for stats
-	int stat1_y = stats->bin_location - stats->central_window / 2;
-	int stat2_y = stats->bin_location + stats->central_window / 2;
+	int stat1_y = stats->bin_location - (stats->central_window + 1) / 2;
+	int stat2_y = stats->bin_location + (stats->central_window + 1) / 2;
 	for (i = 0; i < arrayIndex; i++) // For each above position in stats array (don't need to watch below because they will have a lesser adjusted p-value)
 	{
 		// Catch stats and motif for this stats
@@ -724,8 +724,8 @@ static MOTIF_STATS_T* check_redundant(MOTIF_STATS_T* stats, ARRAYLST_T *stats_li
 			int max_overlap = MIN(stats->central_window + 1,current_stats->central_window + 1) * 0; // Calculate  maximum allowed overlap
 			int overlap = 0;
 			// Calculate min and max positions for stats which has a better adjusted p-value
-			int stat1_x = current_stats->bin_location - current_stats->central_window / 2;
-			int stat2_x = current_stats->bin_location + current_stats->central_window / 2;
+			int stat1_x = current_stats->bin_location - (current_stats->central_window + 1) / 2;
+			int stat2_x = current_stats->bin_location + (current_stats->central_window + 1) / 2;
 			// Create struct
 			TUPLE_OVERLAP_T tuple1 =
 			{ stat1_y, stat2_y };
