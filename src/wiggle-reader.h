@@ -25,6 +25,7 @@ BOOLEAN_T get_next_wiggle_record(
 );
 
 int get_wiggle_eof(WIGGLE_READER *reader);
+
 const char* get_wiggle_filename(WIGGLE_READER *reader);
 
 #endif

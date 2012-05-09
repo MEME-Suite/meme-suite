@@ -405,6 +405,8 @@ int main(int argc, char *argv[]) {
     priorsum 
   );
 
+  free_wiggle_reader(reader);
+
   return 0;
 }
 
