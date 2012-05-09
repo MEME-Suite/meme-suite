@@ -191,6 +191,7 @@ libcommon_la_SOURCES = \
   transfac.c \
   tree.c \
   utils.c \
+	wiggle-reader.c \
   write-mhmm.c \
   xml-out.c \
   xml-util.c
@@ -686,6 +687,7 @@ EXTRA_DIST = \
   user.h \
   utest.h \
   utils.h \
+	wiggle-reader.h \
   write-mhmm.h \
   xml-out.h \
   xml-util.h \

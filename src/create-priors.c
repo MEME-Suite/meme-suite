@@ -6,22 +6,17 @@
  ********************************************************************/
 
 #include <errno.h>
+#include <float.h>
 #include <stdio.h>
 
 #include "../config.h"
 #include "io.h"
 #include "simple-getopt.h"
 #include "utils.h"
-#include "wiggle/common.h"
-#include "wiggle/bigWig.h"
-#include "wiggle/bwgInternal.h"
-#include "wiggle/localmem.h"
-#include "wiggle/metaWig.h"
+#include "wiggle-reader.h"
 
 char* program_name = "createpriors";
 VERBOSE_T verbosity = NORMAL_VERBOSE;
-
-typedef enum { WIGGLE_FMT, BIGWIG_FMT, INVALID_FMT } INPUT_FMT;
 
 // createprior command line parameters.
 typedef struct options {
@@ -147,8 +142,8 @@ static void process_command_line(
 
 static double linear_transformation(
   double y_i,
-  double y_max,
   double y_min,
+  double y_max,
   unsigned int n,
   double beta
 ) {
@@ -157,94 +152,130 @@ static double linear_transformation(
 	return a + (y_i - y_min) * (1.0 - a) / (y_max - y_min);
 }
 
-static void get_file_info(
-  char* filename, 
-  double* pmax, 
-  double* pmin, 
-  unsigned* stepsize, 
-  unsigned* seqsize
+static void get_wiggle_info(
+  WIGGLE_READER *reader,
+  double* min_value,  // Smallest value in wiggle file
+  double* max_value,  // Largest value in wiggile file
+  unsigned* seqsize   // Sum of max postions in each chromosome
 ) {
 
-  // Open wiggle/bed/bigWig file
-  struct metaWig *input = metaWigOpen(filename);
-  struct slName *chrom, *chromList = metaWigChromList(input);
-  *stepsize = (input->sectionList[0]).itemSpan;
-  unsigned int max_seq_length;
-  *seqsize = 0;
-  for (chrom = chromList; chrom != NULL; chrom = chrom->next) {
-    struct lm *localmem = lmInit(0);
-    struct bbiInterval *aList = metaIntervalsForChrom(input, chrom->name, localmem);
-    max_seq_length = 0;
-    while(aList) {
-      if (aList->val >= *pmax) {
-        *pmax = aList->val;
-      }
-      if (aList->val <= *pmin) {
-        *pmin = aList->val;
-      }
-      if (aList->end> max_seq_length) {
-        max_seq_length = aList->end;
-      }
-      aList = aList->next;
+  char *chrom = NULL;
+  char *prev_chrom = NULL;
+  size_t start = 0;
+  size_t step = 0;
+  size_t span = 0;
+  size_t chrom_length = 0;
+  double value = NaN();
+  
+  *min_value = DBL_MAX;
+  *max_value = -DBL_MAX; 
+
+  while(!get_wiggle_eof(reader)) {
+
+    BOOLEAN_T read_value; 
+    read_value = get_next_wiggle_record(
+      reader,
+      &chrom,
+      &start,
+      &step,
+      &span,
+      &value
+    );
+    if (read_value == FALSE) {
+      die(
+        "Faild to read value record from file %s.", 
+        get_wiggle_filename(reader)
+      );
     }
-    *seqsize += max_seq_length;
+
+    if (value <= *min_value) {
+      *min_value = value;
+    }
+    if (value >= *max_value) {
+      *max_value = value;
+    }
+
+    // Look for changes in the chromosome
+    if (prev_chrom ==NULL || strncmp(chrom, prev_chrom, WIGGLE_MAX_CHROM_NAME) == 0) {
+      // Same chromosome as last time
+      chrom_length += (start + step);
+    }
+    else {
+      //  Chromosome has changed update sequence length
+      *seqsize += chrom_length;
+      chrom_length = (start + step);
+    }
+    prev_chrom = chrom;
+
+
   }
-  slFreeList(&chromList);
-  metaWigClose(&input);
+
+  // Last update for sequence length
+  *seqsize += chrom_length;
 
 }
+
 
  // This function will lack the sum of the positions with value=0 in the variableStep, 
  // also will be X times smalles where step=X or span=X
 static double get_prior_sum(
-  char* filename, 
-  double pmax, 
-  double pmin, 
-  unsigned int seq_length, 
-  int step_size,
+  WIGGLE_READER *reader,
+  double min_value, 
+  double max_value, 
+  size_t seq_length, 
   double beta
 ) {
 
-  unsigned int num_records = 0;
+  char *chrom = NULL;
+  size_t start = 0;
+  size_t step = 0;
+  size_t span = 0;
+  size_t num_records = 0;
+  double value = NaN();
 	double priorsum = 0;
-	double score;
 
-  // Open wiggle/bed/bigWig file
-  struct metaWig *input = metaWigOpen(filename);
-  struct slName *chrom, *chromList = metaWigChromList(input);
-  for (chrom = chromList; chrom != NULL; chrom = chrom->next) {
-    struct lm *localmem = lmInit(0);
-    struct bbiInterval *aList = metaIntervalsForChrom(input, chrom->name, localmem);
-    while(aList) {
-      ++num_records;
-			priorsum += 
-        step_size * linear_transformation(
-                      aList->val,
-                      pmax,
-                      pmin,
+  reset_wiggle_reader(reader);
+  while(!get_wiggle_eof(reader)) {
+
+    BOOLEAN_T read_value;
+    read_value = get_next_wiggle_record(
+      reader,
+      &chrom,
+      &start,
+      &step,
+      &span,
+      &value
+    );
+    if (read_value == FALSE) {
+      die(
+        "Faild to read value record from file %s.", 
+        get_wiggle_filename(reader)
+      );
+    }
+    ++num_records;
+    priorsum += 
+        step * linear_transformation(
+                      value,
+                      min_value,
+                      max_value,
                       seq_length,
                       beta
                     );
-      aList = aList->next;
-    }
   }
-  slFreeList(&chromList);
-  metaWigClose(&input);
 
   // Adjust for positions with no data
-  double min_score = linear_transformation(0.0, pmax, pmin, seq_length, beta);
-  priorsum += ((seq_length - (num_records * step_size)) * min_score);
+  double min_score = linear_transformation(0.0, min_value, max_value, seq_length, beta);
+  priorsum += ((seq_length - (num_records * step)) * min_score);
 
 	return priorsum;
 }
 
 static void create_priors(
-  char* input_filename, 
+  WIGGLE_READER *reader,
   char* output_dir, 
-  int pmax, 
-  int pmin, 
-  unsigned int seq_length, 
-  unsigned int size_variableStep, 
+  int min_value, 
+  int max_value, 
+  size_t seq_length, 
   double alpha,
   double beta,
   double sum_priors
@@ -270,37 +301,46 @@ static void create_priors(
     output,
     "track type=wiggle_0 name=\"priors\" description=\"priors from %s\" "
     "windowingFunction=maximum alwaysZero=on\n",
-    input_filename
+    get_wiggle_filename(reader)
   );
 
-  // Open wiggle/bed/bigWig input file
-  struct metaWig *input = metaWigOpen(input_filename);
-  struct slName *chrom, *chromList = metaWigChromList(input);
-  for (chrom = chromList; chrom != NULL; chrom = chrom->next) {
-    struct lm *localmem = lmInit(0);
-    struct bbiInterval *aList = metaIntervalsForChrom(input, chrom->name, localmem);
-    fprintf(output,"variableStep chrom=%s span=%d\n", chrom->name, size_variableStep);
-    while(aList) {
+  char *chrom = NULL;
+  char *prev_chrom = NULL;
+  size_t start = 0;
+  size_t step = 0;
+  size_t span = 0;
+  double value = NaN();
+  while(!get_wiggle_eof(reader)) {
 
-      pos = aList->start;
-      raw_score = aList->val;
-			scaled_score = linear_transformation(raw_score, pmax, pmin, seq_length, beta);
-			normalized_prior = (scaled_score * beta) / sum_priors;
-
-      fprintf(output, "%d\t%f\n", pos + 1, normalized_prior);
-
-      aList = aList->next;
+    BOOLEAN_T read_value; 
+    read_value = get_next_wiggle_record(
+      reader,
+      &chrom,
+      &start,
+      &step,
+      &span,
+      &value
+    );
+    if (read_value == FALSE) {
+      die(
+        "Faild to read value record from file %s.", 
+        get_wiggle_filename(reader)
+      );
     }
+
+    scaled_score = linear_transformation(value, min_value, max_value, seq_length, beta);
+    normalized_prior = (scaled_score * beta) / sum_priors;
+
+    fprintf(output, "%ld\t%f\n", start, normalized_prior);
+
   }
-  slFreeList(&chromList);
-  metaWigClose(&input);
   fclose(output);
 	
 }
 
 
 /*************************************************************************
- * Entry point for createpriors
+ * Entry point for create-priors
  *************************************************************************/
 int main(int argc, char *argv[]) {
 
@@ -335,30 +375,31 @@ int main(int argc, char *argv[]) {
     die("Couldn't create output directory %s.\n", options.output_dirname);
   }
 
-  double pmax = 0.0;
-  double pmin = 1.0;
+  double min_value = NaN();
+  double max_value = NaN();
   unsigned int sequence_size = 0;
   unsigned int step_size = 0;
 
-	// Get the max/min values of the file.
-	get_file_info(options.wiggle_filename, &pmax, &pmin, &step_size, &sequence_size);
+  // Open the wiggle file as a wiggle file reader
+  WIGGLE_READER *reader = create_wiggle_reader(options.wiggle_filename);
+
+	// Get the max/min values from the wiggle file.
+	get_wiggle_info(reader, &min_value, &max_value, &sequence_size);
 
 	double priorsum = get_prior_sum(
-    options.wiggle_filename, 
-    pmax, 
-    pmin, 
+    reader,
+    min_value, 
+    max_value, 
     sequence_size, 
-    step_size,
     options.beta
   );
 
 	create_priors(
-    options.wiggle_filename, 
+    reader, 
     options.output_dirname, 
-    pmax, 
-    pmin, 
+    min_value, 
+    max_value, 
     sequence_size, 
-    step_size,
     options.alpha, 
     options.beta, 
     priorsum 
