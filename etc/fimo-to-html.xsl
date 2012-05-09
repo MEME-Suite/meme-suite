@@ -224,9 +224,6 @@
     </li>
     </xsl:if>
     <li>The table is sorted by increasing p-value.</li>
-    <li>If the start position is larger than the end position,
-    the motif occurrence is on the reverse strand.
-    </li>
     </ul>
     <table border="1">
       <thead>

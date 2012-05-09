@@ -122,8 +122,6 @@
         <li>The sequence identiifer</li>
         <li>The start position of the motif occurence (closed, 1-based coordinates)</li>
         <li>The end position of the motif occurence (closed, 1-based coordinates). 
-        If the start position is larger then the end position,
-        the motif occurrence is on the reverse strand.
         </li>
         <li>The score for the motif occurence.
         The score is computed by by summing the appropriate entries from each column of
