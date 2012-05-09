@@ -173,6 +173,12 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_OEbins">
+      <p>Show all bins which have a lower <i>p</i>-value than the threshold for a single motif.
+      Currently, no overlap are allowed between these bins.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <!-- Page starts here -->
     <div id="top" class="pad1">
       <h1><img id="title_img" src="" alt="Centrimo" /></h1>
@@ -309,6 +315,8 @@
                   onclick="help_popup(this, 'pop_prob')"></div></th>
               <th class="col_nbinstested">Bins Tested&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_nbinstested')"></div></th>
+              <th class="show_all_peaks">Other Enriched Bins&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_OEbins')"></div></th>
             </tr>
             </thead>
             <tbody>
@@ -461,6 +469,11 @@
             <input type="checkbox" id="show_nbinstested" value="1" 
             onclick="toggle_column('hide_nbinstested')">
             <label for="show_nbinstested">Show Bins Tested</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_all_peaks" value="1" 
+            onclick="toggle_column('hide_OEbins')">
+            <label for="show_all_peaks">Show Other Enriched Bins</label>
           </div>
         </div>
         <div style="clear:both"></div>

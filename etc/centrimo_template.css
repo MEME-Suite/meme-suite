@@ -58,6 +58,9 @@ table.hide_tsites .col_tsites {
 table.hide_nbinstested .col_nbinstested {
   display: none;
 }
+table.hide_OEbins .show_all_peaks {
+  display: none;
+}
 div.graph_options_section {
   width:30%; 
   float:right;

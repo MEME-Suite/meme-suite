@@ -652,6 +652,7 @@ function post_load_setup() {
   toggle_column("hide_bwidth", $("show_bwidth").checked);
   toggle_column("hide_tsites", $("show_tsites").checked);
   toggle_column("hide_nbinstested", $("show_nbinstested").checked);
+  toggle_column("hide_OEbins", $("show_all_peaks").checked);
   make_CEM_table();
   make_PM_table();
   make_MP_graph();
