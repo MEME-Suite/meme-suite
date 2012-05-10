@@ -1,3 +1,13 @@
+/********************************************************************
+ * FILE: wiggle-reader.c
+ * AUTHOR: Charles Grant, Bill Noble, Tim Bailey, James Johnson
+ * CREATION DATE: 2012-05-09
+ * COPYRIGHT: 2012 UW
+ *
+ * This file contains the public interface for the data structures and
+ * functions used to read wiggle files.
+ ********************************************************************/
+
 #ifndef WIGGLE_READER_H
 #define WIGGLE_READER_H
 

@@ -4,7 +4,7 @@
  * CREATION DATE: 2010-11-19
  * COPYRIGHT: 2010 UW
  *
- * This file contains the public interface for the data structures and
+ * This file contains the implmentation for the data structures and
  * functions used to store and manipulate the distribution of priors.
  ********************************************************************/
 

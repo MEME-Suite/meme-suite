@@ -170,24 +170,16 @@ static void get_wiggle_info(
   *min_value = DBL_MAX;
   *max_value = -DBL_MAX; 
 
-  while(!get_wiggle_eof(reader)) {
-
-    BOOLEAN_T read_value; 
-    read_value = get_next_wiggle_record(
+  while (
+    get_next_wiggle_record(
       reader,
       &chrom,
       &start,
       &step,
       &span,
       &value
-    );
-    if (read_value == FALSE) {
-      die(
-        "Faild to read value record from file %s.", 
-        get_wiggle_filename(reader)
-      );
-    }
-
+    ) == TRUE
+  ) {
     if (value <= *min_value) {
       *min_value = value;
     }
@@ -198,12 +190,12 @@ static void get_wiggle_info(
     // Look for changes in the chromosome
     if (prev_chrom ==NULL || strncmp(chrom, prev_chrom, WIGGLE_MAX_CHROM_NAME) == 0) {
       // Same chromosome as last time
-      chrom_length += (start + step);
+      chrom_length = start + span;
     }
     else {
       //  Chromosome has changed update sequence length
       *seqsize += chrom_length;
-      chrom_length = (start + step);
+      chrom_length = start + span;
     }
     prev_chrom = chrom;
 

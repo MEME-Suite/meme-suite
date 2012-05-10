@@ -1,3 +1,14 @@
+/********************************************************************
+ * FILE: wiggle-reader.c
+ * AUTHOR: Charles Grant, Bill Noble, Tim Bailey, James Johnson
+ * CREATION DATE: 2012-05-09
+ * COPYRIGHT: 2012 UW
+ *
+ * This file contains the implmentation for the data structures and
+ * functions used to read wiggle files.
+ ********************************************************************/
+
+#include <assert.h>
 #include <errno.h>
 #include <regex.h>
 #include <stdio.h>
@@ -6,10 +17,8 @@
 #include "io.h"
 #include "wiggle-reader.h"
 
-const size_t WIGGLE_MAX_CHROM_NAME = 255;
-
 /******************************************************************************
- * This structure is the UDT for reading data wiggle from wiggle files.
+ * This structure is the UDT for reading data from wiggle files.
  *****************************************************************************/
 struct wiggle_reader {
   INPUT_FMT format;
@@ -20,12 +29,21 @@ struct wiggle_reader {
   size_t step;
   size_t span;
   double value;
-  regex_t fixed_format_regex;
-  regex_t fixed_value_regex;
-  regex_t var_format_regex;
-  regex_t var_value_regex;
 };
 
+#define ERROR_MESSAGE_SIZE 500
+static char error_message[ERROR_MESSAGE_SIZE];
+const size_t WIGGLE_MAX_CHROM_NAME = 500;
+
+static regex_t fixed_format_regex; // Regex describing fixedStep declaration line
+static regex_t fixed_value_regex;  // Regex describing fixedStep data line
+static regex_t var_format_regex;   // Regex describing variableStep declaration line
+static regex_t var_value_regex;    // Regex describing variableStep data line
+
+/********************************************************************
+ * This function tests whether the passed in line is a wiggle
+ * track line, i.e. it starts with the string 'track'
+ ********************************************************************/
 static BOOLEAN_T is_track_line(const char *line) {
 
   const char *track_marker = "track";
@@ -40,6 +58,11 @@ static BOOLEAN_T is_track_line(const char *line) {
 
 }
 
+/********************************************************************
+ * This function tests whether the passed in line is a wiggle
+ * declaration line, i.e. it starts with the string 'fixedStep'
+ * or the string 'variableStep'
+ ********************************************************************/
 static BOOLEAN_T is_format_line(const char *line) {
 
   const char *fixed_marker = "fixedStep";
@@ -59,9 +82,16 @@ static BOOLEAN_T is_format_line(const char *line) {
 
 }
 
+/********************************************************************
+ * This function reads the next line from a WIGGLE_READER.
+ * If a line was read it is passed out in the line parameter.
+ * Any IO problems other than EOF will be treated as a fatal error.
+ *
+ * Returns TRUE if the line was successfully read, FALSE if EOF
+ * is reached.
+ ********************************************************************/
 static BOOLEAN_T read_wiggle_line(WIGGLE_READER *reader, char **line) {
 
-  // Read next line from file
   errno = 0;
   *line = getline2(reader->wiggle_file);
   if (*line == NULL) {
@@ -81,17 +111,18 @@ static BOOLEAN_T read_wiggle_line(WIGGLE_READER *reader, char **line) {
 
 }
 
+/********************************************************************
+ * This function initializes the regular expressions used to parse
+ * the elements of a wiggle file.
+ ********************************************************************/
 static void setup_wiggle_regexp(WIGGLE_READER *reader) {
-
-  const size_t ERROR_MESSAGE_SIZE = 100;
-  char error_message[ERROR_MESSAGE_SIZE];
 
   // Initialize regular express for parsing fixed step format record
   // Expected format is:
   //   fixedStep chrom=<str> start=<integer number> [span=<integer number>]
   int status = 0;
   status = regcomp(
-    &(reader->fixed_format_regex), 
+    &fixed_format_regex, 
     "fixedStep[[:space:]]+"
     "chrom=([^[:space:]:]+)[[:space:]]+"
     "start=([[:digit:]]+)[[:space:]]+"
@@ -99,7 +130,7 @@ static void setup_wiggle_regexp(WIGGLE_READER *reader) {
     REG_EXTENDED | REG_ICASE | REG_NEWLINE
   );
   if (status != 0) {
-    regerror(status, &(reader->fixed_format_regex), error_message, ERROR_MESSAGE_SIZE);
+    regerror(status, &fixed_format_regex, error_message, ERROR_MESSAGE_SIZE);
     die(
       "Error while intitializing regular expression\n"
       "for parsing fixed step wiggle file: %s\n", 
@@ -111,14 +142,14 @@ static void setup_wiggle_regexp(WIGGLE_READER *reader) {
   // Expected format is:
   //   variableStep chrom=<str> [span=<integer number>]
   status = regcomp(
-    &(reader->var_format_regex), 
+    &var_format_regex, 
     "variableStep[[:space:]]+"
     "chrom=([^[:space:]:]+)[[:space:]]+"
     "span=([[:digit:]]+)", 
     REG_EXTENDED | REG_ICASE | REG_NEWLINE
   );
   if (status != 0) {
-    regerror(status, &(reader->var_format_regex), error_message, ERROR_MESSAGE_SIZE);
+    regerror(status, &var_format_regex, error_message, ERROR_MESSAGE_SIZE);
     die(
       "Error while intitializing regular expression\n"
       "for parsing variable step wiggle file: %s\n", 
@@ -130,12 +161,12 @@ static void setup_wiggle_regexp(WIGGLE_READER *reader) {
   // Expected format is:
   //   <number> <number>
   status = regcomp(
-    &(reader->var_value_regex), 
-    "([[:digit:]]+)[[:space:]]+([[:digit:]]+)", 
+    &var_value_regex, 
+    "([^[:space:]:]+)[[:space:]]+([^[:space:]:]+)", 
     REG_EXTENDED | REG_ICASE | REG_NEWLINE
   );
   if (status != 0) {
-    regerror(status, &(reader->var_value_regex), error_message, ERROR_MESSAGE_SIZE);
+    regerror(status, &var_value_regex, error_message, ERROR_MESSAGE_SIZE);
     die(
       "Error while intitializing regular expression\n"
       "for parsing variable step data in wiggle file: %s\n", 
@@ -147,12 +178,12 @@ static void setup_wiggle_regexp(WIGGLE_READER *reader) {
   // Expected format is:
   //   <number>
   status = regcomp(
-    &(reader->fixed_value_regex), 
-    "([[:digit:]]+)", 
+    &fixed_value_regex, 
+    "([^[:space:]:]+)", 
     REG_EXTENDED | REG_ICASE | REG_NEWLINE
   );
   if (status != 0) {
-    regerror(status, &(reader->fixed_value_regex), error_message, ERROR_MESSAGE_SIZE);
+    regerror(status, &fixed_value_regex, error_message, ERROR_MESSAGE_SIZE);
     die(
       "Error while intitializing regular expression\n"
       "for parsing fixed step data in wiggle file: %s\n", 
@@ -163,22 +194,25 @@ static void setup_wiggle_regexp(WIGGLE_READER *reader) {
 
 static void parse_wiggle_format_line(WIGGLE_READER *reader, const char *line) {
 
-  const size_t ERROR_MESSAGE_SIZE = 100;
-  char error_message[ERROR_MESSAGE_SIZE];
-
-  const size_t NUM_FIXED_SUBMATCHES = 3;
+  #define NUM_FIXED_SUBMATCHES 3
   regmatch_t fixed_matches[NUM_FIXED_SUBMATCHES];
 
-  const size_t NUM_VAR_SUBMATCHES = 3;
+  #define NUM_VAR_SUBMATCHES 3
   regmatch_t var_matches[NUM_VAR_SUBMATCHES];
 
   reader->format = INVALID_FMT;
-  int status = regexec(&(reader->fixed_format_regex), line, NUM_FIXED_SUBMATCHES, fixed_matches, 0);
+  int status = regexec(
+    &fixed_format_regex,
+    line,
+    NUM_FIXED_SUBMATCHES,
+    fixed_matches,
+    0
+  );
   if (!status) {
     reader->format = FIXED_WIGGLE_FMT;
   }
   else if (status != REG_NOMATCH ) {
-    regerror(status, &(reader->fixed_format_regex), error_message, ERROR_MESSAGE_SIZE);
+    regerror(status, &fixed_format_regex, error_message, ERROR_MESSAGE_SIZE);
     die(
       "Error checking for fixed step wiggle file: %s\n"
       "error message is %s\n",
@@ -187,12 +221,12 @@ static void parse_wiggle_format_line(WIGGLE_READER *reader, const char *line) {
     );
   }
   else {
-    status = regexec(&(reader->var_format_regex), line, NUM_VAR_SUBMATCHES, var_matches, 0);
+    status = regexec(&var_format_regex, line, NUM_VAR_SUBMATCHES, var_matches, 0);
     if (!status) {
       reader->format = VAR_WIGGLE_FMT;
     }
     else if (status != REG_NOMATCH ) {
-      regerror(status, &(reader->var_format_regex), error_message, ERROR_MESSAGE_SIZE);
+      regerror(status, &var_format_regex, error_message, ERROR_MESSAGE_SIZE);
       die(
         "Error checking for variable step wiggle file: %s\n"
         "error message is %s\n",
@@ -202,28 +236,40 @@ static void parse_wiggle_format_line(WIGGLE_READER *reader, const char *line) {
     }
   }
 
-  const size_t BUFF_SIZE = 100;
+  #define BUFF_SIZE 100
   char buffer[BUFF_SIZE];
   if (reader->format == FIXED_WIGGLE_FMT) {
     int len = fixed_matches[1].rm_eo - fixed_matches[1].rm_so;
+    assert(len < BUFF_SIZE - 1);
     reader->chrom = mm_malloc(len + 1);
-    strncpy(reader->chrom, line + fixed_matches[1].rm_so, len);
+    char *last = stpncpy(reader->chrom, line + fixed_matches[1].rm_so, len);
+    last = 0; // Terminate string
     len = fixed_matches[2].rm_eo - fixed_matches[2].rm_so;
-    strncpy(buffer, line + fixed_matches[2].rm_so, len);
+    assert(len < BUFF_SIZE - 1);
+    last = stpncpy(buffer, line + fixed_matches[2].rm_so, len);
+    last = 0; // Terminate string
     reader->start = atoi(buffer);
     len = fixed_matches[2].rm_eo - fixed_matches[2].rm_so;
-    strncpy(buffer, line + fixed_matches[2].rm_so, len);
+    assert(len < BUFF_SIZE - 1);
+    last = stpncpy(buffer, line + fixed_matches[2].rm_so, len);
+    last = 0; // Terminate string
     reader->step = atoi(buffer);
     len = fixed_matches[3].rm_eo - fixed_matches[3].rm_so;
-    strncpy(buffer, line + fixed_matches[3].rm_so, len);
+    assert(len < BUFF_SIZE - 1);
+    last = stpncpy(buffer, line + fixed_matches[3].rm_so, len);
+    last = 0; // Terminate string
     reader->span = atoi(buffer);
   }
   else if (reader->format == VAR_WIGGLE_FMT) {
     int len = var_matches[1].rm_eo - var_matches[1].rm_so;
+    assert(len < BUFF_SIZE - 1);
     reader->chrom = mm_malloc(len + 1);
-    strncpy(reader->chrom, line + var_matches[1].rm_so, len);
+    char *last = stpncpy(reader->chrom, line + var_matches[1].rm_so, len);
+    last = 0; // Terminate string
     len = var_matches[2].rm_eo - var_matches[2].rm_so;
-    strncpy(buffer, line + var_matches[2].rm_so, len);
+    assert(len < BUFF_SIZE - 1);
+    last = stpncpy(buffer, line + var_matches[2].rm_so, len);
+    last = 0; // Terminate string
     reader->span = atoi(buffer);
   }
   else {
@@ -241,28 +287,27 @@ static void parse_wiggle_value_line(
   double *value
 ) {
 
-  const size_t ERROR_MESSAGE_SIZE = 100;
-  char error_message[ERROR_MESSAGE_SIZE];
-
-  const size_t NUM_FIXED_SUBMATCHES = 1;
+  #define NUM_FIXED_SUBMATCHES 2
   regmatch_t fixed_matches[NUM_FIXED_SUBMATCHES];
 
-  const size_t NUM_VAR_SUBMATCHES = 2;
+  #define NUM_VAR_SUBMATCHES 3
   regmatch_t var_matches[NUM_VAR_SUBMATCHES];
 
-  const size_t BUFF_SIZE = 100;
+  #define BUFF_SIZE 100
   char buffer[BUFF_SIZE];
   if (reader->format == FIXED_WIGGLE_FMT) {
-    int status = regexec(&(reader->fixed_value_regex), line, NUM_FIXED_SUBMATCHES, fixed_matches, 0);
+    int status = regexec(&fixed_value_regex, line, NUM_FIXED_SUBMATCHES, fixed_matches, 0);
     if (!status) {
       *start = reader->start + reader->step;
       reader->start = *start;
       int len = fixed_matches[1].rm_eo - fixed_matches[1].rm_so;
-      strncpy(buffer, line + fixed_matches[1].rm_so, len);
+      assert(len < BUFF_SIZE - 1);
+      char *last = stpncpy(buffer, line + fixed_matches[1].rm_so, len);
+      last = 0; // Terminate string
       *value = atof(buffer);
     }
     else if (status != REG_NOMATCH) {
-      regerror(status, &(reader->fixed_format_regex), error_message, ERROR_MESSAGE_SIZE);
+      regerror(status, &fixed_format_regex, error_message, ERROR_MESSAGE_SIZE);
       die(
         "Error parsing fixed step value line in file: %s\n"
         "error message is %s\n",
@@ -272,18 +317,24 @@ static void parse_wiggle_value_line(
     }
   }
   else if (reader->format == VAR_WIGGLE_FMT) {
-    int status = regexec(&(reader->var_value_regex), line, NUM_VAR_SUBMATCHES, var_matches, 0);
+    int status = regexec(&var_value_regex, line, NUM_VAR_SUBMATCHES, var_matches, 0);
     if (!status) {
       int len = var_matches[1].rm_eo - var_matches[1].rm_so;
-      strncpy(buffer, line + var_matches[1].rm_so, len);
+      assert(len < BUFF_SIZE - 1);
+      char *last = stpncpy(buffer, line + var_matches[1].rm_so, len);
+      // Terminate string.
+      *last = 0;
       *start = atoi(buffer);
       reader->start = *start;
       len = var_matches[2].rm_eo - var_matches[2].rm_so;
-      strncpy(buffer, line + var_matches[2].rm_so, len);
+      assert(len < BUFF_SIZE - 1);
+      last = stpncpy(buffer, line + var_matches[2].rm_so, len);
+      // Terminate string.
+      *last = 0;
       *value = atof(buffer);
     }
     else if (status != REG_NOMATCH ) {
-      regerror(status, &(reader->var_value_regex), error_message, ERROR_MESSAGE_SIZE);
+      regerror(status, &var_value_regex, error_message, ERROR_MESSAGE_SIZE);
       die(
         "Error parsing variable step value line in file: %s\n"
         "error message is %s\n",
@@ -391,6 +442,9 @@ BOOLEAN_T get_next_wiggle_record(
 
     if (result == TRUE) {
       parse_wiggle_value_line(reader, line, start, value);
+      *chrom = reader->chrom;
+      *step = reader->step;
+      *span = reader->span;
       myfree(line);
     }
   }
