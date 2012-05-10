@@ -539,7 +539,7 @@ function update_sequences_IDs_list(motif_ID)
 	// Write sequences into the text area
 	document.getElementById('sequences_matching_motifs_area').innerHTML=results.join("\n");
 	// Update the title of section
-	document.getElementById('n_sequences_matching_motifs').innerHTML="Sequences matching motif(s): "+results.length+" sequences ("+Math.round(results.length/data['sequence_db']['count']*1000)/10+"%)<div class=\"help\" onclick=\"help_popup(this, 'pop_SMmotifs')\"></div>";
+	document.getElementById('n_sequences_matching_motifs').innerHTML="Match selected motifs in best bin: "+results.length+" sequences ("+Math.round(results.length/data['sequence_db']['count']*1000)/10+"%)<div class=\"help\" onclick=\"help_popup(this, 'pop_SMmotifs')\"></div>";
 }
 
 /*

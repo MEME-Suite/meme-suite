@@ -166,10 +166,14 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_SMmotifs">
-      <p>List of the sequences containing selected  motif(s) in their bests bins.
-      There are usually more sequences than bin sites because of the lengths of
-      the motifs matching around the begining/end of the bests bins sites.
-      In those case, motifs are half-matching and the sequences recorded.</p>
+      <p>The number (and percentage) of sequences matching <b>all</b> of the selected motifs
+        in the best bins.  The text box shows the names of the matching sequences.
+	Note that the number of sequences with a match to a given motif in
+	its best bin may be larger than the value of "Bin Sites".  Here we consider
+	all matches to a given motif in the best bin, regardless of whether or
+	not the match is the highest-scoring match to the motif anywhere in the sequence.
+        "Bin Sites" only counts sequences where the highest-scoring match to 
+	the motif occurs in the best bin.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -324,11 +328,10 @@
           </table>
         </div>
         <div id="seq_area" style="float:right; width:30%">
-          <h4 id="n_sequences_matching_motifs">Sequences matching motif(s): 0 sequences (0%)</h4>
+          <h4 id="n_sequences_matching_motifs">Match selected motifs in best bin: 0 sequences (0%)</h4>
           <div style="margin-top:10px;">
 			<textarea id="sequences_matching_motifs_area" rows="10" cols="50" readonly onClick="this.select()"></textarea>
           </div>
-          <h5>Sequences containing the selected motifs in their bests bins.</h5>
         </div>
         <div style="float:right; width:30%">
           <h4>Sort &amp; Filter</h4>
