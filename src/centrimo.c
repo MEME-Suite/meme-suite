@@ -180,22 +180,28 @@ typedef struct stats
 
 /*************************************************************************
  * Compare two motif_stats in an arraylst
+ *	1) on log_adj_pvalue (< numerical)
+ *	2) then on log_pvalue (< numerical)
+ *	3) then on motif name (< alphabetical)
  * Takes pointers to pointers to MOTIF_STATS_T.
  *************************************************************************/
 static int motif_stats_compar(const void *s1, const void *s2)
 {
 	MOTIF_STATS_T *m_stats1, *m_stats2;
-	double diff;
+	double diff1;
 	int diff2;
+	int diff3;
 	m_stats1 = *((MOTIF_STATS_T**) s1);
 	m_stats2 = *((MOTIF_STATS_T**) s2);
-	diff = m_stats1->log_adj_pvalue - m_stats2->log_adj_pvalue;
-	if (diff != 0)
-		return (diff < 0 ? -1 : 1);
-	diff2 = strcmp(get_motif_id(m_stats1->motif), get_motif_id(m_stats2->motif));
+	diff1 = m_stats1->log_adj_pvalue - m_stats2->log_adj_pvalue;
+	if (diff1 != 0)
+		return (diff1 < 0 ? -1 : 1);
+	diff2 = m_stats1->log_pvalue - m_stats2->log_pvalue;
 	if (diff2 != 0)
-		return diff2;
+		return (diff2 < 0 ? -1 : 1);
 	return m_stats1->db->id - m_stats2->db->id;
+	diff3 = strcmp(get_motif_id(m_stats1->motif), get_motif_id(m_stats2->motif));
+	return diff3;
 }
 
 /***********************************************************************
@@ -213,7 +219,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
 {
 
 	// Define command line options.
-	const int num_options = 13;
+	const int num_options = 14;
 	cmdoption const centrimo_options[] =
 	{
 	{ "bgfile", REQUIRED_VALUE },
@@ -519,7 +525,7 @@ static double window_enrichment(int window, double window_sites, long total_site
 		p_success = (double) bins / (double) max_bins;
 		log_p_value = log_betai(n_successes, n_trials - n_successes + 1.0, p_success);
 		DEBUG_FMT(DUMP_VERBOSE, "window: %4d p_success: %20.15e "
-		"successes: %10.4f trials: %5.0f = log_p-value: %10.5e\n", window, p_success, n_successes, n_trials, log_p_value);
+		"successes: %10.4f trials: %5.0f log_p-value: %10.5e\n", window, p_success, n_successes, n_trials, log_p_value);
 	}
 	return log_p_value;
 }
@@ -626,8 +632,8 @@ static MOTIF_STATS_T* compute_main_stats(MOTIF_STATS_T* stats, MOTIF_DB_T* db, S
 		}
 	}
 	stats->log_adj_pvalue = LOGEV(log(stats->n_win_tested), stats->log_pvalue);
-	DEBUG_FMT(HIGHER_VERBOSE, "best bin: %d sites: %g "
-	"log_adj_p-value: %g\n", stats->central_window+1, stats->central_sites, stats->log_adj_pvalue);
+	DEBUG_FMT(HIGHER_VERBOSE, "best bin: loc %d width %d sites: %g "
+	"log_adj_p-value: %g log_p-value: %10.5f\n", stats->bin_location, stats->central_window+1, stats->central_sites, stats->log_adj_pvalue, stats->log_pvalue);
 	return stats;
 }
 
@@ -816,7 +822,7 @@ void output_motif_json(JSONWR_T* json, MOTIF_STATS_T* stats, SITE_COUNTS_T* coun
 	{
 		for (index = 0; index < arraylst_size(stats->IDSequences_motifs_in_bin); index++)
 		{
-			jsonwr_lng_value(json, (int) arraylst_get(index, stats->IDSequences_motifs_in_bin));
+			jsonwr_lng_value(json, (long) arraylst_get(index, stats->IDSequences_motifs_in_bin));
 		}
 	}
 	jsonwr_end_array_value(json);
@@ -1171,7 +1177,8 @@ static void all_motifs_in_bins(MOTIF_STATS_T *stats, CENTRIMO_OPTIONS_T *options
 	PSSM_T *pos_pssm, *rev_pssm = NULL;
 	MOTIF_T *rev_motif = NULL;
 	memset(&seq_sites, 0, sizeof(SEQ_SITES_T));
-	int index_stats, db_i, motif_i, i, counts_i = 0;
+	int index_stats, db_i, motif_i, counts_i = 0;
+        long i;
 	counts.allocated = ((2 * seqlen) - 1);
 	counts.sites = mm_malloc(sizeof(double) * counts.allocated);
 	stats->IDSequences_motifs_in_bin = arraylst_create();
@@ -1471,7 +1478,7 @@ int main(int argc, char *argv[])
 				stats_list2 = arraylst_create();
 				ARRAYLST_T *stats_list_json; // Temporary array for JSON output
 				stats_list_json = arraylst_create();
-				int alignment = (M_length % 2 == 0) ? 2 : 1; // Needed to compute at the same central location than CentriMo algorithm
+				int alignment = (M_length % 2 == 0) ? 2 : 1; // Needed to compute at the same central location as CentriMo algorithm
 				int alignmentSeq = (seqlen % 2 == 0) ? 0 : 1;
 				// For each position in the sequences (*2 factor is use to match with original "compute_stats" function)
 				for (position_not_centered = M_length + alignment + alignmentSeq; position_not_centered < seqlen * 2 - M_length; position_not_centered += 2)
