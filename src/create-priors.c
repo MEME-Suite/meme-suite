@@ -15,6 +15,8 @@
 #include "utils.h"
 #include "wiggle-reader.h"
 
+#define WIGGLE_MAX_CHROM_NAME 500
+
 char* program_name = "createpriors";
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 

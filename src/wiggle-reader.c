@@ -33,7 +33,6 @@ struct wiggle_reader {
 
 #define ERROR_MESSAGE_SIZE 500
 static char error_message[ERROR_MESSAGE_SIZE];
-const size_t WIGGLE_MAX_CHROM_NAME = 500;
 
 static regex_t fixed_format_regex; // Regex describing fixedStep declaration line
 static regex_t fixed_value_regex;  // Regex describing fixedStep data line
@@ -117,16 +116,18 @@ static BOOLEAN_T read_wiggle_line(WIGGLE_READER *reader, char **line) {
  ********************************************************************/
 static void setup_wiggle_regexp(WIGGLE_READER *reader) {
 
+  int status;
+
   // Initialize regular express for parsing fixed step format record
   // Expected format is:
   //   fixedStep chrom=<str> start=<integer number> [span=<integer number>]
-  int status = 0;
   status = regcomp(
     &fixed_format_regex, 
     "fixedStep[[:space:]]+"
     "chrom=([^[:space:]:]+)[[:space:]]+"
     "start=([[:digit:]]+)[[:space:]]+"
-    "span=([[:digit:]]+)",
+    "step=([[:digit:]]+)"
+    "([[:space:]]+span=)?([[:digit:]]+)?",
     REG_EXTENDED | REG_ICASE | REG_NEWLINE
   );
   if (status != 0) {
@@ -144,8 +145,8 @@ static void setup_wiggle_regexp(WIGGLE_READER *reader) {
   status = regcomp(
     &var_format_regex, 
     "variableStep[[:space:]]+"
-    "chrom=([^[:space:]:]+)[[:space:]]+"
-    "span=([[:digit:]]+)", 
+    "chrom=([^[:space:]:]+)"
+    "([[:space:]]+span=)?([[:digit:]]+)?",
     REG_EXTENDED | REG_ICASE | REG_NEWLINE
   );
   if (status != 0) {
@@ -194,10 +195,10 @@ static void setup_wiggle_regexp(WIGGLE_READER *reader) {
 
 static void parse_wiggle_format_line(WIGGLE_READER *reader, const char *line) {
 
-  #define NUM_FIXED_SUBMATCHES 3
+  #define NUM_FIXED_SUBMATCHES 10
   regmatch_t fixed_matches[NUM_FIXED_SUBMATCHES];
 
-  #define NUM_VAR_SUBMATCHES 3
+  #define NUM_VAR_SUBMATCHES 10
   regmatch_t var_matches[NUM_VAR_SUBMATCHES];
 
   reader->format = INVALID_FMT;
@@ -243,22 +244,24 @@ static void parse_wiggle_format_line(WIGGLE_READER *reader, const char *line) {
     assert(len < BUFF_SIZE - 1);
     reader->chrom = mm_malloc(len + 1);
     char *last = stpncpy(reader->chrom, line + fixed_matches[1].rm_so, len);
-    last = 0; // Terminate string
+    *last = 0; // Terminate string
     len = fixed_matches[2].rm_eo - fixed_matches[2].rm_so;
     assert(len < BUFF_SIZE - 1);
     last = stpncpy(buffer, line + fixed_matches[2].rm_so, len);
-    last = 0; // Terminate string
+    *last = 0; // Terminate string
     reader->start = atoi(buffer);
-    len = fixed_matches[2].rm_eo - fixed_matches[2].rm_so;
-    assert(len < BUFF_SIZE - 1);
-    last = stpncpy(buffer, line + fixed_matches[2].rm_so, len);
-    last = 0; // Terminate string
-    reader->step = atoi(buffer);
     len = fixed_matches[3].rm_eo - fixed_matches[3].rm_so;
     assert(len < BUFF_SIZE - 1);
     last = stpncpy(buffer, line + fixed_matches[3].rm_so, len);
-    last = 0; // Terminate string
-    reader->span = atoi(buffer);
+    *last = 0; // Terminate string
+    reader->step = atoi(buffer);
+    len = fixed_matches[5].rm_eo - fixed_matches[5].rm_so;
+    if (len > 0) {
+      assert(len < BUFF_SIZE - 1);
+      last = stpncpy(buffer, line + fixed_matches[5].rm_so, len);
+      *last = 0; // Terminate string
+      reader->span = atoi(buffer);
+    }
   }
   else if (reader->format == VAR_WIGGLE_FMT) {
     int len = var_matches[1].rm_eo - var_matches[1].rm_so;
@@ -266,11 +269,13 @@ static void parse_wiggle_format_line(WIGGLE_READER *reader, const char *line) {
     reader->chrom = mm_malloc(len + 1);
     char *last = stpncpy(reader->chrom, line + var_matches[1].rm_so, len);
     last = 0; // Terminate string
-    len = var_matches[2].rm_eo - var_matches[2].rm_so;
-    assert(len < BUFF_SIZE - 1);
-    last = stpncpy(buffer, line + var_matches[2].rm_so, len);
-    last = 0; // Terminate string
-    reader->span = atoi(buffer);
+    len = var_matches[3].rm_eo - var_matches[3].rm_so;
+    if (len > 0) {
+      assert(len < BUFF_SIZE - 1);
+      last = stpncpy(buffer, line + var_matches[3].rm_so, len);
+      *last = 0; // Terminate string
+      reader->span = atoi(buffer);
+    }
   }
   else {
     die(
@@ -303,7 +308,7 @@ static void parse_wiggle_value_line(
       int len = fixed_matches[1].rm_eo - fixed_matches[1].rm_so;
       assert(len < BUFF_SIZE - 1);
       char *last = stpncpy(buffer, line + fixed_matches[1].rm_so, len);
-      last = 0; // Terminate string
+      *last = 0; // Terminate string
       *value = atof(buffer);
     }
     else if (status != REG_NOMATCH) {

@@ -13,8 +13,6 @@
 
 #include "utils.h"
 
-extern const size_t WIGGLE_MAX_CHROM_NAME;
-
 typedef enum { FIXED_WIGGLE_FMT, VAR_WIGGLE_FMT, BIGWIG_FMT, INVALID_FMT } INPUT_FMT;
 
 typedef struct wiggle_reader WIGGLE_READER;
