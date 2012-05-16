@@ -31,7 +31,8 @@ BOOLEAN_T get_next_wiggle_record(
   size_t *start,
   size_t *step,
   size_t *span,
-  double *value
+  double *value,
+  BOOLEAN_T *first_record
 );
 
 int get_wiggle_eof(WIGGLE_READER *reader);
@@ -39,7 +40,5 @@ int get_wiggle_eof(WIGGLE_READER *reader);
 const char* get_wiggle_filename(WIGGLE_READER *reader);
 
 INPUT_FMT get_wiggle_format(WIGGLE_READER *reader);
-
-BOOLEAN_T wiggle_format_changed(WIGGLE_READER *reader);
 
 #endif

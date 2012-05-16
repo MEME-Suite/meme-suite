@@ -153,18 +153,46 @@ static double linear_transformation(
   double y_i,
   double y_min,
   double y_max,
-  unsigned int n,
+  size_t n,
   double beta
 ) {
-  y_min = 0.0;
+  y_min = 0.0; // Deliberaitely overriding y_min
   double a = (beta - 1.0) / (n - 1);
   return a + (y_i - y_min) * (1.0 - a) / (y_max - y_min);
+}
+
+static double score_sum_to_prior_sum(
+  double score_sum,
+  double y_min,
+  double y_max,
+  size_t covered_sequence,
+  size_t est_sequence_size,
+  double beta
+) {
+
+  y_min = 0.0; // Deliberately overridding y_min
+  double a = (beta - 1.0) / (est_sequence_size - 1);
+  double prior_sum = a * covered_sequence + 
+    (score_sum - covered_sequence * y_min) * (1.0 - a) / (y_max - y_min);
+
+  // Adjust for positions with no data
+  double scaled_min_score = linear_transformation(
+    0.0,
+    y_min,
+    y_max,
+    est_sequence_size,
+    beta
+  );
+  prior_sum += ((est_sequence_size - covered_sequence) * scaled_min_score);
+
+  return prior_sum;
 }
 
 static void get_wiggle_info(
   WIGGLE_READER *reader,
   double* min_value,   // Smallest value in wiggle file, OUT
   double* max_value,   // Largest value in wiggile file, OUT
+  double* total_score, // Sum of scores
   size_t* seq_covered, // Number of postions covered by wiggle file, OUT
   size_t* est_seqsize  // Estmated size of underlying sequences, OUT
 ) {
@@ -180,6 +208,7 @@ static void get_wiggle_info(
   size_t span = 0;
   size_t chrom_max_position = 0;
   double value = NaN();
+  BOOLEAN_T first_record = FALSE;
   
   while (
     get_next_wiggle_record(
@@ -188,7 +217,8 @@ static void get_wiggle_info(
       &start,
       &step,
       &span,
-      &value
+      &value,
+      &first_record
     ) == TRUE
   ) {
 
@@ -200,8 +230,10 @@ static void get_wiggle_info(
       *max_value = value;
     }
 
+    *total_score += (span * value);
+
     // Check if we've reached a new chromosome
-    if (wiggle_format_changed(reader) == TRUE) {
+    if (first_record == TRUE) {
       //  We estimate the size of the underlying sequences
       //  by summing the maximum positions for each sequence
       //  seen in the wiggle file.
@@ -214,58 +246,6 @@ static void get_wiggle_info(
   // Last update for estimated sequence size
   *est_seqsize += chrom_max_position;
 
-}
-
-
- // This function will lack the sum of the positions with value=0 in the variableStep, 
- // also will be X times smalles where step=X or span=X
-static double get_prior_sum(
-  WIGGLE_READER *reader,
-  double min_value, 
-  double max_value, 
-  size_t seq_covered,
-  size_t est_seq_length, 
-  double beta
-) {
-
-  char *chrom = NULL;
-  size_t start = 0;
-  size_t step = 0;
-  size_t span = 0;
-  size_t num_records = 0;
-  double value = NaN();
-  double priorsum = 0;
-
-  reset_wiggle_reader(reader);
-
-  while (
-    get_next_wiggle_record(
-      reader,
-      &chrom,
-      &start,
-      &step,
-      &span,
-      &value
-    ) == TRUE
-  ) {
-
-    ++num_records;
-    double scaled_value = linear_transformation(
-      value,
-      min_value,
-      max_value,
-      est_seq_length,
-      beta
-    );
-    priorsum += span * scaled_value;
-  }
-
-  // Adjust for positions with no data
-  double min_score 
-    = linear_transformation(0.0, min_value, max_value, est_seq_length, beta);
-  priorsum += ((est_seq_length - seq_covered) * min_score);
-
-  return priorsum;
 }
 
 static void create_priors(
@@ -308,6 +288,7 @@ static void create_priors(
   size_t step = 0;
   size_t span = 0;
   double value = NaN();
+  BOOLEAN_T first_record = FALSE;
   
   reset_wiggle_reader(reader);
 
@@ -318,11 +299,12 @@ static void create_priors(
       &start,
       &step,
       &span,
-      &value
+      &value,
+      &first_record
     ) == TRUE
   ) {
 
-    if (wiggle_format_changed(reader) == TRUE) {
+    if (first_record == TRUE) {
       // Print wiggle format line
       if (get_wiggle_format(reader) == VAR_WIGGLE_FMT) {
         fprintf(output, "variableStep chrom=%s", chrom);
@@ -396,13 +378,25 @@ int main(int argc, char *argv[]) {
 
   double min_value = NaN();
   double max_value = NaN();
+  double total_score = 0.0;
   size_t seq_covered = 0;
   size_t est_sequence_size = 0;
   size_t step_size = 0;
 
   // To calculate the prior_sum we need range information and an estimate of
   // the size of the full sequences.
-  get_wiggle_info(reader, &min_value, &max_value, &seq_covered, &est_sequence_size);
+  get_wiggle_info(
+    reader, 
+    &min_value, 
+    &max_value,
+    &total_score,
+    &seq_covered,
+    &est_sequence_size
+  );
+
+  if (max_value <= 0.0) {
+    die("The maximum observed score was 0.0. Unable to compute priors\n");
+  }
 
   // If est-seq-size option has been set, override the estimate we just calculated
   // with the value provided by the user
@@ -410,28 +404,33 @@ int main(int argc, char *argv[]) {
     est_sequence_size = options.est_size;
   }
 
+  double prior_sum = 
+    score_sum_to_prior_sum(
+      total_score,
+      min_value,
+      max_value,
+      seq_covered,
+      est_sequence_size,
+      options.beta
+    );
+
+
   fprintf(
     stderr,
     "The estimated sequence size is %ld bases.\n"
     "Scores were observed for %ld bases.\n"
     "The minimum score is %f\n"
-    "The maxmum score is %f\n",
+    "The maxmum score is %f\n"
+    "The score sum is %f\n"
+    "The prior sum is %f\n",
     est_sequence_size,
     seq_covered,
     min_value,
-    max_value
+    max_value,
+    total_score,
+    prior_sum
   );
 
-
-  double prior_sum;
-  prior_sum = get_prior_sum(
-    reader,
-    min_value, 
-    max_value, 
-    seq_covered,
-    est_sequence_size,
-    options.beta
-  );
 
   create_priors(
     reader, 

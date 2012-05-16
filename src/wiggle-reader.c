@@ -21,7 +21,6 @@
  *****************************************************************************/
 struct wiggle_reader {
   INPUT_FMT format;
-  BOOLEAN_T format_changed;
   FILE *wiggle_file;
   char* filename;
   char *chrom;
@@ -312,13 +311,19 @@ static void parse_wiggle_value_line(
   WIGGLE_READER *reader,
   char *line,
   size_t *start,
-  double *value
+  double *value,
+  BOOLEAN_T first_record
 ) {
 
   if (reader->format == FIXED_WIGGLE_FMT) {
     int status = regexec(&fixed_value_regex, line, NUM_MATCHES, matches, 0);
     if (!status) {
-      *start = reader->start + reader->step;
+      if (first_record == TRUE) {
+        *start = reader->start;
+      }
+      else {
+        *start = reader->start + reader->step;
+      }
       reader->start = *start;
       const int VALUE_GROUP = 1;
       int len = matches[VALUE_GROUP].rm_eo - matches[VALUE_GROUP].rm_so;
@@ -420,7 +425,6 @@ WIGGLE_READER *create_wiggle_reader(const char *filename) {
     // Initialize members
     reader->filename = strdup(filename);
     reader->chrom = NULL;
-    reader->format_changed = FALSE;
     reader->start = 0;
     reader->step = 0;
     reader->span = WIGGLE_DEFAULT_SPAN;
@@ -456,12 +460,15 @@ BOOLEAN_T get_next_wiggle_record(
   size_t *start,
   size_t *step,
   size_t *span,
-  double *value
+  double *value,
+  BOOLEAN_T *first_record
 ) {
 
   char *line = NULL;
   BOOLEAN_T result = read_wiggle_line(reader, &line);
   if (result == TRUE) {
+
+    *first_record = FALSE;
 
     if (is_track_line(line) == TRUE) {
       // Skip track lines
@@ -471,17 +478,14 @@ BOOLEAN_T get_next_wiggle_record(
 
     if (is_format_line(line) == TRUE) {
       // Parse format lines and move to next line
-      reader->format_changed = TRUE;
       parse_wiggle_format_line(reader, line);
+      *first_record = TRUE;
       myfree(line);
       result = read_wiggle_line(reader, &line);
     }
-    else {
-      reader->format_changed = FALSE;
-    }
 
     if (result == TRUE) {
-      parse_wiggle_value_line(reader, line, start, value);
+      parse_wiggle_value_line(reader, line, start, value, *first_record);
       *chrom = reader->chrom;
       *step = reader->step;
       *span = reader->span;
@@ -504,6 +508,3 @@ INPUT_FMT get_wiggle_format(WIGGLE_READER *reader) {
   return reader->format;
 }
 
-BOOLEAN_T wiggle_format_changed(WIGGLE_READER *reader) {
-  return reader->format_changed;
-}
