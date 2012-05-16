@@ -65,7 +65,7 @@ const char* CENTRIMO_USAGE = "USAGE: centrimo [options] <sequence file> <motif f
 		"     --maxbin <width>         maximum width of the central region (bin) to\n"
 		"                               consider; default: use the sequence length\n"
 		"     --norc                   do not scan with the reverse complement motif\n"
-		"     --noflip                 do not 'flip' the sequence; use rc of motif instead;\n"
+		"     --flip                   'flip' the sequence; use rc of motif instead;\n"
 		"                               default: rc matches appear 'reflected' around center\n"
 		"     --desc <description>     include the description in the output;\n"
 		"                               default: no description\n"
@@ -99,7 +99,7 @@ typedef struct options
 
 	BOOLEAN_T allow_clobber; // Allow overwritting of files in output directory.
 	BOOLEAN_T scan_both_strands; // Scan forward and reverse strands.
-	BOOLEAN_T no_flip; // Do not flip sequence when scoring RC motif.
+	BOOLEAN_T flip; // flip sequence when scoring RC motif.
 	BOOLEAN_T local; // Compute the enrichment of all bins
 	BOOLEAN_T noseq; // Do not store sequences in HTML output
 
@@ -230,7 +230,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
 	{ "ethresh", REQUIRED_VALUE },
 	{ "maxbin", REQUIRED_VALUE },
 	{ "norc", NO_VALUE },
-	{ "noflip", NO_VALUE },
+	{ "flip", NO_VALUE },
 	{ "desc", REQUIRED_VALUE },
 	{ "dfile", REQUIRED_VALUE },
 	{ "local", NO_VALUE },
@@ -243,7 +243,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
 	options->alphabet = DNA_ALPH;
 	options->allow_clobber = TRUE;
 	options->scan_both_strands = TRUE;
-	options->no_flip = TRUE;
+	options->flip = FALSE;
 	options->local = FALSE;
 	options->noseq = FALSE;
 
@@ -316,9 +316,9 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
 		{
 			options->scan_both_strands = FALSE;
 		}
-		else if (strcmp(option_name, "noflip") == 0)
+		else if (strcmp(option_name, "flip") == 0)
 		{
-			options->no_flip = TRUE;
+			options->flip = TRUE;
 		}
 		else if (strcmp(option_name, "o") == 0)
 		{
@@ -479,7 +479,7 @@ static void score_sequence(CENTRIMO_OPTIONS_T *options, SEQ_T* sequence, PSSM_T*
 	}
 	// Record the position of best site, averaging ties
 	// and using position in RC of sequence if site on reverse strand
-	// unless no_flip is true.
+	// unless flip is false.
 	if (seq_sites->used && seq_sites->best >= options->score_thresh)
 	{
 		// add 1/n_ties to each tied position's count,
@@ -488,7 +488,7 @@ static void score_sequence(CENTRIMO_OPTIONS_T *options, SEQ_T* sequence, PSSM_T*
 		for (i = 0; i < seq_sites->used; i++)
 		{
 			site = seq_sites->sites + i;
-			if (options->no_flip || site->strand == '+')
+			if (!options->flip || site->strand == '+')
 			{
 				//pos = 2 * (site->start + w/2 - 1/2); // a motif of width 1 can have sites at the first index
 				pos = 2 * site->start + w - 1; // a motif of width 1 can have sites at the first index
@@ -1342,7 +1342,7 @@ int main(int argc, char *argv[])
 		jsonwr_dbl_prop(json, "ethresh", options.evalue_thresh);
 		jsonwr_lng_prop(json, "maxbin", options.max_window + 1);
 		jsonwr_bool_prop(json, "norc", !options.scan_both_strands);
-		jsonwr_bool_prop(json, "noflip", options.no_flip);
+		jsonwr_bool_prop(json, "flip", options.flip);
 		jsonwr_bool_prop(json, "noseq", options.noseq);
 		jsonwr_end_object_value(json);
 		// output the description
@@ -1411,8 +1411,7 @@ int main(int argc, char *argv[])
 		for (motif_i = 0; motif_i < arraylst_size(db->motifs); motif_i++)
 		{
 			motif = (MOTIF_T *) arraylst_get(motif_i, db->motifs);
-			DEBUG_FMT(NORMAL_VERBOSE, "Using motif %s of width %d.\n", get_motif_id(motif), get_motif_length(motif));
-
+			DEBUG_FMT(NORMAL_VERBOSE, "Using motif %s (%d/%d) of width %d.\n", get_motif_id(motif), motif_i+1, arraylst_size(db->motifs), get_motif_length(motif));
 			// create the pssm
 			pos_pssm = make_pssm(bg_freqs, motif);
 			// If required, do the same for the reverse complement motif.
