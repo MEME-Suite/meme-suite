@@ -391,37 +391,6 @@ WIGGLE_READER *create_wiggle_reader(const char *filename) {
       );
     }
 
-    // Read first line
-    char *line = NULL;
-    BOOLEAN result = read_wiggle_line(reader, &line);
-    if (result == FALSE) {
-      die(
-        "Premature end of wiggle file %s.\n",
-        filename
-      );
-    }
-
-    // If line is track line read next line
-    const char *track_marker = "track";
-    const size_t track_marker_size = strlen(track_marker);
-    if (strncmp(line, track_marker, track_marker_size) == 0) {
-      errno = 0;
-      line = getline2(reader->wiggle_file);
-      if (line == NULL) {
-        feof(reader->wiggle_file) ?
-            die(
-              "Premature end of wiggle file %s.\n",
-              filename 
-            )
-            : 
-            die(
-              "Unable to open wiggle file: %s.\nError message: %s.\n", 
-              filename, 
-              strerror(errno)
-            );
-      }
-    }
-
     // Initialize members
     reader->filename = strdup(filename);
     reader->chrom = NULL;
@@ -429,11 +398,8 @@ WIGGLE_READER *create_wiggle_reader(const char *filename) {
     reader->step = 0;
     reader->span = WIGGLE_DEFAULT_SPAN;
 
-    // Parse format line using regular expressions
     setup_wiggle_regexp(reader);
-    parse_wiggle_format_line(reader, line);
     
-    myfree(line);
     return reader;
 }
 

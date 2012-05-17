@@ -194,15 +194,16 @@ static void get_wiggle_info(
   double* max_value,   // Largest value in wiggile file, OUT
   double* total_score, // Sum of scores
   size_t* seq_covered, // Number of postions covered by wiggle file, OUT
-  size_t* est_seqsize  // Estmated size of underlying sequences, OUT
+  size_t* est_seq_size  // Estmated size of underlying sequences, OUT
 ) {
 
   *min_value = DBL_MAX;
   *max_value = -DBL_MAX;
   *seq_covered = 0;
-  *est_seqsize = 0;
+  *est_seq_size = 0;
 
   char *chrom = NULL;
+  char *prev_chrom = NULL;
   size_t start = 0;
   size_t step = 0;
   size_t span = 0;
@@ -237,14 +238,18 @@ static void get_wiggle_info(
       //  We estimate the size of the underlying sequences
       //  by summing the maximum positions for each sequence
       //  seen in the wiggle file.
-      *est_seqsize += chrom_max_position;
+      if (prev_chrom == NULL || strcmp(chrom, prev_chrom) != 0) {
+        myfree(prev_chrom);
+        prev_chrom = strdup(chrom);
+        *est_seq_size += chrom_max_position;
+      }
     }
-    chrom_max_position = start + span;
+    chrom_max_position = start + span - 1;
     *seq_covered += span;
   }
 
   // Last update for estimated sequence size
-  *est_seqsize += chrom_max_position;
+  *est_seq_size += chrom_max_position;
 
 }
 
