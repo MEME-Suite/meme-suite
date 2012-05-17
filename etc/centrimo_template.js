@@ -538,12 +538,28 @@ function calculate_union_sequences() {
 }
 
 /*
+ * indexOfForLoop
+ *
+ * Return the index of an element or -1 if the element is not inside the array
+ * Doing the same thing than arraylst.indexOf(element) but faster
+ */
+function indexOfForLoop(arraylst,element)
+{
+  for (var i=0;i<arraylst.length;i++) {
+    if (arraylst[i]==element) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+/*
  * update_sequences_IDs_list
  *
  * Update the sequences text area with a new one
  */
 function update_sequences_IDs_list(motif_ID) {
-  var i=sequences_matching_motifs_IDs.indexOf(motif_ID)
+  var i=indexOfForLoop(sequences_matching_motifs_IDs,motif_ID);
   results=[];
   if (i>-1) { // Motif doesn't exist and must be removed
     sequences_matching_motifs_IDs.splice(i,1); // Removed from array
@@ -565,11 +581,11 @@ function update_sequences_IDs_list(motif_ID) {
     union_result=results.length;
   }
   // Write union results
-  document.getElementById('union_result').innerHTML="Union: "+union_result+" sequences ("+Math.round(union_result/data['sequence_db']['count']*1000)/10+"%).";
+  document.getElementById('matching_union').innerHTML="Union: "+union_result+" sequences ("+Math.round(union_result/data['sequence_db']['count']*1000)/10+"%).";
   // Write sequences into the text area
-  document.getElementById('sequences_matching_motifs_area').innerHTML=results.join("\n");
+  document.getElementById('matching_intersection_sequences').innerHTML=results.join("\n");
   // Update the title of section
-  document.getElementById('n_sequences_matching_motifs').innerHTML="Sequences matching motif(s): "+results.length+" sequences ("+Math.round(results.length/data['sequence_db']['count']*1000)/10+"%)<div class=\"help\" onclick=\"help_popup(this, 'pop_SMmotifs')\"></div>";	
+  document.getElementById('matching_intersection').innerHTML="Intersection: "+results.length+" sequences ("+Math.round(results.length/data['sequence_db']['count']*1000)/10+"%).";	
 }
 
 /*
@@ -579,7 +595,7 @@ function update_sequences_IDs_list(motif_ID) {
  */
 function update_sequences_IDs_area() {
   // Get sequences
-  results_array=document.getElementById('sequences_matching_motifs_area').value.split("\n");
+  results_array=document.getElementById('matching_intersection_sequences').value.split("\n");
   new_results_array=[];
   // Get new motif
   var last_element=sequences_matching_motifs_IDs[sequences_matching_motifs_IDs.length-1];
@@ -590,7 +606,7 @@ function update_sequences_IDs_area() {
     }
   }
   for (var i=0;i<last_element.length;i++) {	// For each sequences associated to this element
-    if (results_array.indexOf(data['sequences'][last_element[i]])>-1) {	// If this sequence exists in existings sequences
+    if (indexOfForLoop(results_array,data['sequences'][last_element[i]])>-1) {	// If this sequence exists in existings sequences
       new_results_array.push(data['sequences'][last_element[i]]);	// Keep it
     }
   }
@@ -618,7 +634,7 @@ function reset_sequences_IDs_area() {
     for (var i=0;i<sequences[0].length;i++) {	// For each sequence in the first motif (reference)
       var present_in_all_sequences=true;
       for (var j=1;j<sequences.length;j++) {	// For all others motifs
-        if (sequences[j].indexOf(sequences[0][i])==-1) {	// If the sequence doesn't exist in the other motifs
+        if (indexOfForLoop(sequences[j],sequences[0][i])==-1) {	// If the sequence doesn't exist in the other motifs
           present_in_all_sequences=false; // Don't keep it
           break;
         }

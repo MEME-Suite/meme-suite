@@ -166,8 +166,8 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_SMmotifs">
-      <p>The number (and percentage) of sequences matching <b>all</b> of the selected motifs
-        in the best bins.  The text box shows the names of the matching sequences.
+      <p>The number (and percentage) of sequences matching <u>any</u> (union) or <u>all</u> (intersection) of the selected motifs
+        in the best bins.  The text box shows the names of the matching sequences in the <u>intersection</u>.
 	Note that the number of sequences with a match to a given motif in
 	its best bin may be larger than the value of "Bin Sites".  Here we consider
 	all matches to a given motif in the best bin, regardless of whether or
@@ -328,13 +328,13 @@
           </table>
         </div>
         <div id="seq_area" style="float:right; width:30%">
-          <h4 id="n_sequences_matching_motifs">Match selected motifs in best bin: 0 sequences (0%)</h4>
+          <h4>Matching sequences <div class="help" onclick="help_popup(this, 'pop_SMmotifs')"></div></h4>
+          <h5 id='matching_union'>Union: 0 sequences (0%).</h5>
+          <h5 id='matching_intersection'>Intersection: 0 sequences (0%).</h5>
           <div style="margin-top:10px;">
-			<textarea id="sequences_matching_motifs_area" rows="10" cols="50" readonly onClick="this.select()"></textarea>
+			<textarea id="matching_intersection_sequences" rows="10" cols="50" readonly onClick="this.select()"></textarea>
           </div>
-          <h5>Sequences containing the selected motifs in their bests bins.</h5>
-          <h5 id='union_result'>Union: 0 sequences (0%).</h5>
-        </div>
+		</div>
         <div style="float:right; width:30%">
           <h4>Sort &amp; Filter</h4>
           <div style="margin-top:10px;">

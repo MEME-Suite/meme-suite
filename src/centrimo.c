@@ -541,7 +541,6 @@ static float calculate_win_tested(int seqL, int motifL)
 	}
 	int alignmentMotif = (motifL % 2 == 0) ? 1 : 0;
 	int alignmentSequence = (seqL % 2 == 0) ? 0 : 2;
-	//fprintf(stderr, "%d | %d | %d | %d \n", seqL, alignmentSequence, motifL, alignmentMotif);
 	if (seqL % 2 == 0)
 	{
 		return pow(((seqL - motifL - alignmentMotif - alignmentSequence) / 2), 2);
@@ -969,7 +968,7 @@ static void read_sequences(ALPH_T alph, char *seq_file_name, SEQ_T ***sequences,
 /*************************************************************************
  * Read a motif database
  *************************************************************************/
-static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source, ARRAY_T** bg, double pseudocount, RBTREE_T *selected, ALPH_T alph)
+static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source, ARRAY_T** bg, double pseudocount, RBTREE_T *selected, ALPH_T alph, ARRAYLST_T* uniques_motif_IDs)
 {
 	// vars
 	int read_motifs;
@@ -1010,6 +1009,27 @@ static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source, ARRA
 		motifs = mread_load(mread, NULL);
 		read_motifs = arraylst_size(motifs);
 	}
+	int motif_i = 0, uniques_motif_i;
+	while (motif_i < arraylst_size(motifs))
+	{
+		BOOLEAN_T duplicated = FALSE;
+		for (uniques_motif_i = 0; uniques_motif_i < arraylst_size(uniques_motif_IDs); uniques_motif_i++)
+		{
+			if (strcmp(get_motif_id((MOTIF_T*) arraylst_get(motif_i, motifs)), arraylst_get(uniques_motif_i, uniques_motif_IDs)) == 0)
+			{
+				fprintf(stderr, "Warning: duplicated %s motif is %s. The second one is discarded from computation.\n", get_motif_id((MOTIF_T*) arraylst_get(motif_i, motifs)), motif_source);
+				free_motif((MOTIF_T*) arraylst_get(motif_i, motifs));
+				arraylst_remove(motif_i, motifs);
+				duplicated = TRUE;
+			}
+		}
+		if (!duplicated)
+		{
+			arraylst_add(get_motif_id((MOTIF_T*) arraylst_get(motif_i, motifs)), uniques_motif_IDs);
+		}
+		motif_i++;
+	}
+	read_motifs = arraylst_size(motifs);
 	arraylst_fit(motifs);
 	if (read_motifs > 0)
 	{
@@ -1178,54 +1198,51 @@ static void all_motifs_in_bins(MOTIF_STATS_T *stats, CENTRIMO_OPTIONS_T *options
 	MOTIF_T *rev_motif = NULL;
 	memset(&seq_sites, 0, sizeof(SEQ_SITES_T));
 	int index_stats, db_i, motif_i, counts_i = 0;
-        long i;
+	long i;
 	counts.allocated = ((2 * seqlen) - 1);
 	counts.sites = mm_malloc(sizeof(double) * counts.allocated);
 	stats->IDSequences_motifs_in_bin = arraylst_create();
-	for (db_i = 0; db_i < arraylst_size(options->motif_sources); db_i++) // For each database
+	for (motif_i = 0; motif_i < arraylst_size(db->motifs); motif_i++) // For each motif
 	{
-		for (motif_i = 0; motif_i < arraylst_size(db->motifs); motif_i++) // For each motif
+		MOTIF_T *motif = (MOTIF_T *) arraylst_get(motif_i, db->motifs);
+		if (strcmp(get_motif_id(motif), get_motif_id(stats->motif)) == 0) // If the motif is associated to the results
 		{
-			MOTIF_T *motif = (MOTIF_T *) arraylst_get(motif_i, db->motifs);
-			if (strcmp(get_motif_id(motif), get_motif_id(stats->motif)) == 0) // If the motif is associated to the results
+			pos_pssm = make_pssm(bg_freqs, motif);
+			// If required, do the same for the reverse complement motif.
+			if (options->scan_both_strands)
 			{
-				pos_pssm = make_pssm(bg_freqs, motif);
-				// If required, do the same for the reverse complement motif.
-				if (options->scan_both_strands)
+				rev_motif = dup_rc_motif(motif);
+				rev_pssm = make_pssm(bg_freqs, rev_motif);
+			}
+			for (i = 0; i < seqN; i++) // For each sequence
+			{
+				for (counts_i = 0; counts_i < counts.allocated; counts_i++)
 				{
-					rev_motif = dup_rc_motif(motif);
-					rev_pssm = make_pssm(bg_freqs, rev_motif);
+					counts.sites[counts_i] = 0; // Reset the counts
 				}
-				for (i = 0; i < seqN; i++) // For each sequence
+				counts.total_sites = 0;
+				score_sequence(options, sequences[i], pos_pssm, rev_pssm, &seq_sites, &counts); // Score the sequence
+				// Catch best bin values
+				double location_bin_min = stats->bin_location - (stats->central_window + 1) / 2;
+				double location_bin_max = stats->bin_location + (stats->central_window + 1) / 2;
+				// Initialize
+				BOOLEAN_T is_in_best_bin = FALSE;
+				double real_position = 0;
+				int w = get_motif_length(motif);
+				int end = counts.allocated - (w - 1);
+				int index_loop = 0;
+				for (index_loop = (w - 1); index_loop < end; index_loop += 2) // For each position in the specific sequence
 				{
-					for (counts_i = 0; counts_i < counts.allocated; counts_i++)
+					real_position = (index_loop - seqlen + 1) / 2.0; // Calculate the real position based on center = 0 and not center = sequence length /2
+					// If the real position is inside bes bin and there is a biding site at this position
+					if (location_bin_min <= real_position && real_position <= location_bin_max && counts.sites[index_loop] != 0)
 					{
-						counts.sites[counts_i] = 0; // Reset the counts
+						is_in_best_bin = TRUE; // Notify the sequence
 					}
-					counts.total_sites = 0;
-					score_sequence(options, sequences[i], pos_pssm, rev_pssm, &seq_sites, &counts); // Score the sequence
-					// Catch best bin values
-					double location_bin_min = stats->bin_location - (stats->central_window + 1) / 2;
-					double location_bin_max = stats->bin_location + (stats->central_window + 1) / 2;
-					// Initialize
-					BOOLEAN_T is_in_best_bin = FALSE;
-					double real_position = 0;
-					int w = get_motif_length(motif);
-					int end = counts.allocated - (w - 1);
-					int index_loop = 0;
-					for (index_loop = (w - 1); index_loop < end; index_loop += 2) // For each position in the specific sequence
-					{
-						real_position = (index_loop - seqlen + 1) / 2.0; // Calculate the real position based on center = 0 and not center = sequence length /2
-						// If the real position is inside bes bin and there is a biding site at this position
-						if (location_bin_min <= real_position && real_position <= location_bin_max && counts.sites[index_loop] != 0)
-						{
-							is_in_best_bin = TRUE; // Notify the sequence
-						}
-					}
-					if (is_in_best_bin)
-					{
-						arraylst_add((int *) i, stats->IDSequences_motifs_in_bin); // Add the index of the sequence to an array
-					}
+				}
+				if (is_in_best_bin)
+				{
+					arraylst_add((int *) i, stats->IDSequences_motifs_in_bin); // Add the index of the sequence to an array
 				}
 			}
 		}
@@ -1257,14 +1274,6 @@ int main(int argc, char *argv[])
 	// COMMAND LINE PROCESSING
 	process_command_line(argc, argv, &options);
 
-	if (options.local)
-	{
-		printf("Local is activated.\n");
-	}
-	else
-	{
-		printf("Local is deactivated.\n");
-	}
 	// load the sequences
 	read_sequences(options.alphabet, options.seq_source, &sequences, &seqN);
 	seqlen = (seqN ? get_seq_length(sequences[0]) : 0);
@@ -1277,13 +1286,20 @@ int main(int argc, char *argv[])
 	// load the motifs
 	motifN = 0;
 	dbs = mm_malloc(sizeof(MOTIF_DB_T*) * arraylst_size(options.motif_sources));
+	ARRAYLST_T * uniques_motifs_IDs = arraylst_create();
 	for (i = 0; i < arraylst_size(options.motif_sources); i++)
 	{
 		char* db_source;
 		db_source = (char*) arraylst_get(i, options.motif_sources);
-		dbs[i] = read_motifs(i, db_source, options.bg_source, &bg_freqs, options.pseudocount, options.selected_motifs, options.alphabet);
+		dbs[i] = read_motifs(i, db_source, options.bg_source, &bg_freqs, options.pseudocount, options.selected_motifs, options.alphabet, uniques_motifs_IDs);
 		motifN += arraylst_size(dbs[i]->motifs);
 	}
+	for (i=0;i<arraylst_size(uniques_motifs_IDs);i++)
+	{
+		arraylst_remove(i,uniques_motifs_IDs);
+	}
+
+	int DB_number = 1;
 	log_pvalue_thresh = log(options.evalue_thresh) - log(motifN);
 
 	// Setup some things for double strand scanning
@@ -1444,7 +1460,7 @@ int main(int argc, char *argv[])
 			// output the plain text site counts
 			output_site_counts(sites_file, seqlen, db, motif, &counts);
 
-			if (!options.local)
+			if (!options.local) // CentriMo computation
 			{
 				stats = (MOTIF_STATS_T *) compute_stats_CentriMo(options.max_window, seqlen, db, motif, &counts);
 				// check if it passes the threshold
@@ -1467,7 +1483,7 @@ int main(int argc, char *argv[])
 					free(stats);
 				}
 			}
-			else // Here is the "local" option computation
+			else // LocoMo computation
 			{
 				int n_windows_tested = 0;
 				int position_not_centered; // A specific position in the sequences
@@ -1524,12 +1540,13 @@ int main(int argc, char *argv[])
 					output_motif_json_LocoMo(json, stats_list_json, &counts, !options.noseq); // Write values into HTML file
 				}
 			}
+			// Free memory associated with this motif.
+			free_pssm(pos_pssm);
+			free_pssm(rev_pssm);
+			destroy_motif(rev_motif);
 		}
-		// Free memory associated with this motif.
-		free_pssm(pos_pssm);
-		free_pssm(rev_pssm);
-		destroy_motif(rev_motif);
 	}
+
 	if (json)
 		jsonwr_end_array_value(json);
 	// finish writing sites
