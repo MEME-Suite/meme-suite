@@ -266,6 +266,7 @@ function clear_selection() {
     if (motif) delete motif['colouri'];
     if (swatch) swatch.style.backgroundColor = palate[0];
   }
+  reset_sequences_IDs_list();
   make_PM_table();
   make_MP_graph();
 }
@@ -289,7 +290,7 @@ function toggle_graph_motif(e) {
   while (!row['motif']) row = row.parentNode;
   // get the attached motif
   var motif = row['motif'];
-  update_sequences_IDs_list(motif['id']);
+  
   if (motif['colouri'] && motif['colouri'] != 0) {
     // deselect the motif
     var i = motif['colouri'];
@@ -313,6 +314,7 @@ function toggle_graph_motif(e) {
     motif['colouri'] = i;
     swatch.style.backgroundColor = palate[i];
   }
+  update_sequences_IDs_list(motif['id']);
   make_PM_table();
   make_MP_graph();
 }
@@ -551,6 +553,18 @@ function indexOfForLoop(arraylst,element)
     }
   }
   return -1;
+}
+
+/*
+ * reset_sequences_IDs_list
+ *
+ * Reset the sequences text areae
+ */
+function reset_sequences_IDs_list() {
+  sequences_matching_motifs_IDs=[]
+  document.getElementById('matching_union').innerHTML="Union: 0 sequences (0%).";
+  document.getElementById('matching_intersection_sequences').innerHTML="";
+  document.getElementById('matching_intersection').innerHTML="Intersection: 0 sequences (0%).";
 }
 
 /*
@@ -884,8 +898,9 @@ function add_cell(row, node, cls) {
  * Add a text cell to the table row.
  */
 function add_text_cell(row, text, cls) {
+  var text_corrected=(text==0) ? "0" : text;
   var node = null;
-  if (text) node = document.createTextNode(text);
+  if (text_corrected) node = document.createTextNode(text_corrected);
   add_cell(row, node, cls);
 }
 
@@ -1028,28 +1043,26 @@ function make_CEM_table() {
       var swatch = make_swatch(colouri);
       swatch.onclick = toggle_graph_motif;
       if (colouri != 0) s_swatches[colouri -1] = swatch;
-      if (j==0) add_cell(row, swatch);
-      else add_text_cell(row,'');
-      if (j==0) add_text_cell(row, motif_dbs[motifs['db']]['name'], 'col_db');
-      else add_text_cell(row,'','col_db');
-      if (j==0) add_cell(row, make_link(motifs['id'], motif['url']), 'col_id');
-      else add_text_cell(row,'','col_id');
-      if (j==0) add_text_cell(row, motifs['alt'], "col_name");
-      else add_text_cell(row,'','col_name');
-      add_text_cell(row, evstr(motif), 'col_evalue');
-      add_text_cell(row, pvstr(motif), "col_pvalue");
-      if (motif['bin_location']==0) {
-        add_text_cell(row, "0", "col_blocation");
+      if (j==0) {
+      	 add_cell(row, swatch);
+      	 add_text_cell(row, motif_dbs[motifs['db']]['name'], 'col_db');
+      	 add_cell(row, make_link(motifs['id'], motif['url']), 'col_id');
+      	 add_text_cell(row, motifs['alt'], "col_name");
       }
       else {
-        add_text_cell(row, motif['bin_location'], "col_blocation");
-      }
+        add_text_cell(row,'');
+        add_text_cell(row,'','col_db');
+        add_text_cell(row,'','col_id');
+        add_text_cell(row,'','col_name');
+      } 
+      add_text_cell(row, evstr(motif), 'col_evalue');
+      add_text_cell(row, pvstr(motif), "col_pvalue");
+      add_text_cell(row, motif['bin_location'], "col_blocation");
       add_text_cell(row, motif['bin_width'], 'col_bwidth');
       add_text_cell(row, Math.round(motif['bin_sites']), "col_bsites");
       add_text_cell(row, motifs['total_sites'], "col_tsites");
       add_text_cell(row, motif['max_prob'].toExponential(1), "col_maxprob");
-      if (j==0) add_text_cell(row, motif['n_bins_tested'], "col_nbinstested");
-      else add_text_cell(row, '', 'col_nbinstested');
+      (j==0) ? add_text_cell(row, motif['n_bins_tested'], "col_nbinstested") : add_text_cell(row, '', 'col_nbinstested');
       var showAllPeaks=document.createElement('span');
       showAllPeaks.appendChild(document.createTextNode("\u21A5"));
       showAllPeaks.className=motifs['db']+motifs['id'];
