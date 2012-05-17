@@ -8,6 +8,7 @@
  * functions used to read wiggle files.
  ********************************************************************/
 
+#define _GNU_SOURCE
 #include <errno.h>
 #include <regex.h>
 #include <stdio.h>
