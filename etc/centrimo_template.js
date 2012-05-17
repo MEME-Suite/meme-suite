@@ -898,7 +898,8 @@ function add_cell(row, node, cls) {
  * Add a text cell to the table row.
  */
 function add_text_cell(row, text, cls) {
-  var text_corrected=(text==0) ? "0" : text;
+  //var text_corrected=(text==0) ? "0" : text;
+  var text_corrected = (typeof(text)=="number" && text==0) ? "0" : text;
   var node = null;
   if (text_corrected) node = document.createTextNode(text_corrected);
   add_cell(row, node, cls);
