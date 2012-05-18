@@ -19,6 +19,7 @@ typedef enum {INVALID_SIZE, ALPH_SIZE, AMBIG_SIZE, ALL_SIZE} ALPH_SIZE_T;
 
 #define PROTEIN_ASIZE 20
 #define DNA_ASIZE 4
+#define DNA_SHAPE_ASIZE 8
 
 /*
  * Get the name of the alphabet - useful for error messages

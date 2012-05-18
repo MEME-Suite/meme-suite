@@ -29,32 +29,32 @@ const char *BGFREQ_RE = "^[[:space:]]*([a-zA-Z])[[:space:]]+"
 /*
  * The names of the alphabets to make printing error messages easier
  */
-char const * const ALPH_NAME[] = {"UNKNOWN", "AA", "DNA"};
+char const * const ALPH_NAME[] = {"UNKNOWN", "AA", "DNA", "DNA-SHAPE"};
 
 /*
  * The non-ambiguous letters of the alphabets
  */
-char const * const ALPH_CODE[] = {"", "ACDEFGHIKLMNPQRSTVWY", "ACGT"};
+char const * const ALPH_CODE[] = {"", "ACDEFGHIKLMNPQRSTVWY", "ACGT", "ACGTBDHU"};
 
 /*
  * The wildcards of the alphabets
  */
-const char const ALPH_WILD[] = {0, 'X', 'N'};
+const char const ALPH_WILD[] = {0, 'X', 'N', 'N'};
 
 /*
  * The count of non-ambiguous letters
  */
-const int const ALPH_ASIZE[] = {0, PROTEIN_ASIZE, DNA_ASIZE};
+const int const ALPH_ASIZE[] = {0, PROTEIN_ASIZE, DNA_ASIZE, DNA_SHAPE_ASIZE};
 
 /*
  * The ambiguous letters of the alphabets
  */
-char const * const ALPH_AMCODE[] = {"", "BUXZ", "URYKMSWBDHVN"};
+char const * const ALPH_AMCODE[] = {"", "BUXZ", "URYKMSWBDHVN", ""};
 
 /*
  * The count of ambiguous letters
  */
-const int const ALPH_AMSIZE[] = {0, 4, 12};
+const int const ALPH_AMSIZE[] = {0, 4, 12, 0};
 
 /*
  * The indexes assigned to letters get weird for the ambiguous characters and 
@@ -78,10 +78,20 @@ short const ALPH_INDEX_DNA[] = {
    6, /* Y */ -1  /* Z */
 };
 
+short const ALPH_INDEX_DNA_SHAPE[] = {
+    0, /* A */  4, /* B */  1, /* C */  5, /* D */ -1, /* E */ -1, /* F */ 
+    2, /* G */  6, /* H */ -1, /* I */ -1, /* J */ -1, /* K */ -1, /* L */
+   -1, /* M */ -1, /* N */ -1, /* O */ -1, /* P */ -1, /* Q */ -1, /* R */
+   -1, /* S */  3, /* T */  7, /* U */ -1, /* V */ -1, /* W */ -1, /* X */
+   -1, /* Y */ -1  /* Z */
+};
+
+
+
 /*
  * Lookup tables for the indexes of letters in the alphabet
  */
-short const * const ALPH_INDEX[] = {NULL, ALPH_INDEX_AA, ALPH_INDEX_DNA};
+short const * const ALPH_INDEX[] = {NULL, ALPH_INDEX_AA, ALPH_INDEX_DNA, ALPH_INDEX_DNA_SHAPE};
 
 /*
  * Non-redundant Database frequencies for AA
@@ -102,9 +112,17 @@ PROB_T const ALPH_NRDB_DNA[] = {
 };
 
 /*
+ * Same as for DNA, but divided by 2.
+ */
+PROB_T const ALPH_NRDB_DNA_SHAPE[] = {
+  0.140887, /* A */ 0.111010, /* C */ 0.114438, /* G */ 0.133665, /* T */
+  0.140887, /* B */ 0.111010, /* D */ 0.114438, /* H */ 0.133665  /* U */
+};
+
+/*
  * Non-redundant Database frequencies for the alphabets
  */
-PROB_T const * const ALPH_NRDB[] = {NULL, ALPH_NRDB_AA, ALPH_NRDB_DNA};
+PROB_T const * const ALPH_NRDB[] = {NULL, ALPH_NRDB_AA, ALPH_NRDB_DNA, ALPH_NRDB_DNA_SHAPE};
 
 /*
  * Get the name of the alphabet - useful for error messages
@@ -299,6 +317,8 @@ void calc_ambigs(ALPH_T alph, BOOLEAN_T log_space, ARRAY_T* array) {
     calc_ambig(alph, log_space, 'V', "GCA", array);
     calc_ambig(alph, log_space, 'N', "ACGT", array);
     break;
+  case DNA_SHAPE_ALPH:
+    break;
   default :
     die("Alphabet uninitialized.\n");
   }
@@ -306,7 +326,7 @@ void calc_ambigs(ALPH_T alph, BOOLEAN_T log_space, ARRAY_T* array) {
 
 
 /*
- * Replace the elements an array of frequences with the average
+ * Replace the elements an array of frequencies with the average
  * over complementary bases.
  */
 void average_freq_with_complement(ALPH_T alph, ARRAY_T *freqs) {
@@ -547,6 +567,8 @@ void dist_ambigs(ALPH_T alph, ARRAY_T* freqs) {
     dist_ambig(alph, 'H', "ACT", freqs);
     dist_ambig(alph, 'V', "GCA", freqs);
     dist_ambig(alph, 'N', "ACGT", freqs);
+    break;
+  case DNA_SHAPE_ALPH:
     break;
   default :
     die("Alphabet uninitialized.\n");
