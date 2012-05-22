@@ -65,8 +65,8 @@ const char* CENTRIMO_USAGE = "USAGE: centrimo [options] <sequence file> <motif f
 		"     --maxbin <width>         maximum width of the central region (bin) to\n"
 		"                               consider; default: use the sequence length\n"
 		"     --norc                   do not scan with the reverse complement motif\n"
-		"     --flip                   'flip' the sequence; use rc of motif instead;\n"
-		"                               default: rc matches appear 'reflected' around center\n"
+		"     --flip                   scan both given and RC of input sequences;\n"
+                "                               default: scan given strand with motif and its RC\n"
 		"     --desc <description>     include the description in the output;\n"
 		"                               default: no description\n"
 		"     --dfile <desc file>      use the file content as the description;\n"
@@ -99,7 +99,7 @@ typedef struct options
 
 	BOOLEAN_T allow_clobber; // Allow overwritting of files in output directory.
 	BOOLEAN_T scan_both_strands; // Scan forward and reverse strands.
-	BOOLEAN_T flip; // flip sequence when scoring RC motif.
+	BOOLEAN_T flip; // score given and RC strand with given motif
 	BOOLEAN_T local; // Compute the enrichment of all bins
 	BOOLEAN_T noseq; // Do not store sequences in HTML output
 
@@ -632,8 +632,8 @@ static MOTIF_STATS_T* compute_main_stats(MOTIF_STATS_T* stats, MOTIF_DB_T* db, S
 		}
 	}
 	stats->log_adj_pvalue = LOGEV(log(stats->n_win_tested), stats->log_pvalue);
-	DEBUG_FMT(HIGHER_VERBOSE, "best bin: loc %d width %d sites: %g "
-	"log_adj_p-value: %g log_p-value: %10.5f\n", stats->bin_location, stats->central_window+1, stats->central_sites, stats->log_adj_pvalue, stats->log_pvalue);
+	DEBUG_FMT(HIGHER_VERBOSE, "best bin: loc %d width %d bin_sites: %g total_sites: %ld "
+	"p_success %.5f log_adj_p-value: %.2e log_p-value: %.2e\n", stats->bin_location, stats->central_window+1, stats->central_sites, stats->total_sites, stats->central_prob, stats->log_adj_pvalue, stats->log_pvalue);
 	return stats;
 }
 
@@ -647,7 +647,7 @@ static MOTIF_STATS_T* compute_stats_LocoMo(int max_window, int sequence_length, 
 	stats->bin_location = (position / 2) - sequence_length / 2;
 	stats->n_win_tested = n_win_tested;
 	// get the number of bins that the motif could possibly have landed in
-	int max_bins = (position > sequence_length) ? (sequence_length * 2 - position) - get_motif_length(motif) + 1 : position - get_motif_length(motif) + 1;
+	int max_bins = sequence_length - get_motif_length(motif) + 1;
 	// determine if this motif can have sites in a completely central bin
 	int is_centered = (max_bins % 2);
 	// the index of the bin in the center
@@ -1580,6 +1580,6 @@ int main(int argc, char *argv[])
 	free(seq_sites.sites);
 	arraylst_destroy(free, stats_list);
 	cleanup_options(&options);
-	fprintf(stderr, "Program ends correctly\n");
+	DEBUG_MSG(NORMAL_VERBOSE, "Program ends correctly\n");
 	return 0;
 }
