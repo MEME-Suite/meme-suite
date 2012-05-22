@@ -29,7 +29,7 @@ const char *BGFREQ_RE = "^[[:space:]]*([a-zA-Z])[[:space:]]+"
 /*
  * The names of the alphabets to make printing error messages easier
  */
-char const * const ALPH_NAME[] = {"UNKNOWN", "AA", "DNA", "DNA-SHAPE"};
+char const * const ALPH_NAME[] = {"UNKNOWN", "AA", "DNA", "DNA+SHAPE"};
 
 /*
  * The non-ambiguous letters of the alphabets
@@ -49,12 +49,12 @@ const int const ALPH_ASIZE[] = {0, PROTEIN_ASIZE, DNA_ASIZE, DNA_SHAPE_ASIZE};
 /*
  * The ambiguous letters of the alphabets
  */
-char const * const ALPH_AMCODE[] = {"", "BUXZ", "URYKMSWBDHVN", ""};
+char const * const ALPH_AMCODE[] = {"", "BUXZ", "URYKMSWBDHVN", "N"};
 
 /*
  * The count of ambiguous letters
  */
-const int const ALPH_AMSIZE[] = {0, 4, 12, 0};
+const int const ALPH_AMSIZE[] = {0, 4, 12, 1};
 
 /*
  * The indexes assigned to letters get weird for the ambiguous characters and 
@@ -81,12 +81,10 @@ short const ALPH_INDEX_DNA[] = {
 short const ALPH_INDEX_DNA_SHAPE[] = {
     0, /* A */  4, /* B */  1, /* C */  5, /* D */ -1, /* E */ -1, /* F */ 
     2, /* G */  6, /* H */ -1, /* I */ -1, /* J */ -1, /* K */ -1, /* L */
-   -1, /* M */ -1, /* N */ -1, /* O */ -1, /* P */ -1, /* Q */ -1, /* R */
+   -1, /* M */  8, /* N */ -1, /* O */ -1, /* P */ -1, /* Q */ -1, /* R */
    -1, /* S */  3, /* T */  7, /* U */ -1, /* V */ -1, /* W */ -1, /* X */
    -1, /* Y */ -1  /* Z */
 };
-
-
 
 /*
  * Lookup tables for the indexes of letters in the alphabet
@@ -318,6 +316,7 @@ void calc_ambigs(ALPH_T alph, BOOLEAN_T log_space, ARRAY_T* array) {
     calc_ambig(alph, log_space, 'N', "ACGT", array);
     break;
   case DNA_SHAPE_ALPH:
+    calc_ambig(alph, log_space, 'N', "ACGTBDHU", array);
     break;
   default :
     die("Alphabet uninitialized.\n");
@@ -333,22 +332,42 @@ void average_freq_with_complement(ALPH_T alph, ARRAY_T *freqs) {
   int a_index, t_index, g_index, c_index;
   double at_freq, gc_freq;
 
-  assert(alph == DNA_ALPH);
+  assert((alph == DNA_ALPH) || (alph == DNA_SHAPE_ALPH));
 
   a_index = alph_index(alph, 'A');
-  t_index = alph_index(alph, 'T');
-  g_index = alph_index(alph, 'G');
   c_index = alph_index(alph, 'C');
+  g_index = alph_index(alph, 'G');
+  t_index = alph_index(alph, 'T');
 
   at_freq = (get_array_item(a_index, freqs) + 
       get_array_item(t_index, freqs)) / 2.0;
   gc_freq = (get_array_item(g_index, freqs) + 
       get_array_item(c_index, freqs)) / 2.0;
-  set_array_item(a_index, at_freq, freqs);
-  set_array_item(t_index, at_freq, freqs);
-  set_array_item(g_index, gc_freq, freqs);
-  set_array_item(c_index, gc_freq, freqs);
 
+  set_array_item(a_index, at_freq, freqs);
+  set_array_item(c_index, gc_freq, freqs);
+  set_array_item(g_index, gc_freq, freqs);
+  set_array_item(t_index, at_freq, freqs);
+
+  if (alph == DNA_SHAPE_ALPH) {
+    int b_index, d_index, h_index, u_index;
+    double bu_freq, hd_freq;
+
+    b_index = alph_index(alph, 'B');
+    d_index = alph_index(alph, 'D');
+    h_index = alph_index(alph, 'H');
+    u_index = alph_index(alph, 'U');
+
+    bu_freq = (get_array_item(b_index, freqs) + 
+	       get_array_item(u_index, freqs)) / 2.0;
+    hd_freq = (get_array_item(h_index, freqs) + 
+	       get_array_item(d_index, freqs)) / 2.0;
+
+    set_array_item(b_index, bu_freq, freqs);
+    set_array_item(d_index, hd_freq, freqs);
+    set_array_item(h_index, hd_freq, freqs);
+    set_array_item(u_index, bu_freq, freqs);
+  }
 }
 
 /*
@@ -569,6 +588,7 @@ void dist_ambigs(ALPH_T alph, ARRAY_T* freqs) {
     dist_ambig(alph, 'N', "ACGT", freqs);
     break;
   case DNA_SHAPE_ALPH:
+    dist_ambig(alph, 'N', "ACGTBDHU", freqs);
     break;
   default :
     die("Alphabet uninitialized.\n");

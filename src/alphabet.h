@@ -13,7 +13,7 @@
 #include "utils.h"
 
 /* Define a type and a global variable for the alphabet type. */
-typedef enum {INVALID_ALPH, PROTEIN_ALPH, DNA_ALPH} ALPH_T;
+typedef enum {INVALID_ALPH, PROTEIN_ALPH, DNA_ALPH, DNA_SHAPE_ALPH} ALPH_T;
 
 typedef enum {INVALID_SIZE, ALPH_SIZE, AMBIG_SIZE, ALL_SIZE} ALPH_SIZE_T;
 
