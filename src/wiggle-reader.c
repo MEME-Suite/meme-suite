@@ -316,63 +316,53 @@ static void parse_wiggle_value_line(
   BOOLEAN_T first_record
 ) {
 
+  char *end_str = NULL;
+
   if (reader->format == FIXED_WIGGLE_FMT) {
-    int status = regexec(&fixed_value_regex, line, NUM_MATCHES, matches, 0);
-    if (!status) {
-      if (first_record == TRUE) {
+    // Read single floating point number from line
+    errno = 0;
+    *value = strtod(line, &end_str);
+    if (errno == ERANGE || end_str == line) {
+      die("Unable to parse line as floating point number:\n%s", line);
+    } 
+    if (first_record == TRUE) {
         *start = reader->start;
-      }
-      else {
+    }
+    else {
         *start = reader->start + reader->step;
-      }
-      reader->start = *start;
-      const int VALUE_GROUP = 1;
-      int len = matches[VALUE_GROUP].rm_eo - matches[VALUE_GROUP].rm_so;
-      catch_match_too_long(len, line, reader->filename);
-      char *last = stpncpy(buffer, line + matches[VALUE_GROUP].rm_so, len);
-      *last = 0; // Terminate string
-      *value = strtof(buffer, NULL);
-      reader->value = *value;
-    }
-    else if (status != REG_NOMATCH) {
-      regerror(status, &fixed_format_regex, error_message, ERROR_MESSAGE_SIZE);
-      die(
-        "Error parsing fixed step value line in file: %s\n"
-        "error message is %s\n",
-        reader->filename, 
-        error_message
-      );
-    }
+        reader->start = *start;
+     }
+    reader->value = *value;
   }
   else if (reader->format == VAR_WIGGLE_FMT) {
-    int status = regexec(&var_value_regex, line, NUM_MATCHES, matches, 0);
-    if (!status) {
-      const int START_GROUP = 1;
-      int len = matches[START_GROUP].rm_eo - matches[START_GROUP].rm_so;
-      catch_match_too_long(len, line, reader->filename);
-      char *last = stpncpy(buffer, line + matches[START_GROUP].rm_so, len);
-      // Terminate string.
-      *last = 0;
-      *start = strtod(buffer, NULL);
-      reader->start = *start;
-      const int VALUE_GROUP = 2;
-      len = matches[VALUE_GROUP].rm_eo - matches[VALUE_GROUP].rm_so;
-      catch_match_too_long(len, line, reader->filename);
-      last = stpncpy(buffer, line + matches[VALUE_GROUP].rm_so, len);
-      // Terminate string.
-      *last = 0;
-      *value = strtof(buffer, NULL);
-      reader->value = *value;
+    // Read two floating point numbers from line
+    char *value_str = line;
+    while (isspace(*value_str)) {
+      // Move past leading white space
+      ++value_str;
     }
-    else if (status != REG_NOMATCH ) {
-      regerror(status, &var_value_regex, error_message, ERROR_MESSAGE_SIZE);
-      die(
-        "Error parsing variable step value line in file: %s\n"
-        "error message is %s\n",
-        reader->filename, 
-        error_message
-      );
+    // Read first number as long
+    errno = 0;
+    *start = strtol(value_str, &end_str, 10);
+    if (errno == ERANGE || errno == EINVAL) {
+      die("Unable to parse line as two numbers:\n%s", line);
     }
+    while (!isspace(*value_str)) {
+      // Move past first number
+      ++value_str;
+    }
+    while (isspace(*value_str)) {
+      // Move past white space
+      ++value_str;
+    }
+    // Read second number as double
+    errno = 0;
+    *value = strtod(value_str, NULL);
+    if (errno == ERANGE || end_str == value_str) {
+      die("Unable to parse line as two numbers:\n%s", line);
+    }
+    reader->start = *start;
+    reader->value = *value;
   }
 }
 
