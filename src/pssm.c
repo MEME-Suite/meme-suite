@@ -268,8 +268,8 @@ static void reverse_complement_pssm (
     copy_array(left_scores, temp_scores);
 
     // Compute reverse complements in both directions.
-    complement_dna_freqs(right_scores, left_scores);
-    complement_dna_freqs(temp_scores, right_scores);
+    complement_dna_freqs(alph, right_scores, left_scores);
+    complement_dna_freqs(alph, temp_scores, right_scores);
   }
   free_array(temp_scores);
 } // reverse_complement_pssm_matrix

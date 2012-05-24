@@ -348,39 +348,29 @@ void copy_motif
  * Assumes DNA alphabet in order ACGT.
  ***********************************************************************/
 void complement_dna_freqs
-  (ARRAY_T* source,
+  (ALPH_T   alph_type,
+   ARRAY_T* source,
    ARRAY_T* dest)
 {
+  assert(alph_type == DNA_ALPH || alph_type == DNA_SHAPE_ALPH);
+
   set_array_item(0, get_array_item(3, source), dest); // A -> T
   set_array_item(1, get_array_item(2, source), dest); // C -> G
   set_array_item(2, get_array_item(1, source), dest); // G -> C
   set_array_item(3, get_array_item(0, source), dest); // T -> A
 
+  if (alph_type == DNA_SHAPE_ALPH) {
+    set_array_item(4, get_array_item(7, source), dest); // A -> T
+    set_array_item(5, get_array_item(6, source), dest); // C -> G
+    set_array_item(6, get_array_item(5, source), dest); // G -> C
+    set_array_item(7, get_array_item(4, source), dest); // T -> A
+  }
+
   //check if the frequencies have ambiguous characters
   //for example meme does not use ambiguous characters
-  if (get_array_length(source) > 4) {
-    calc_ambigs(DNA_ALPH, FALSE, dest);
+  if (get_array_length(source) > alph_size(alph_type, ALPH_SIZE)) {
+    calc_ambigs(alph_type, FALSE, dest);
   }
-}
-
-/***********************************************************************
- * Convert array by compute the average of complementary dna frequencies.
- *
- * Apparently no-one uses this.
- *
- * Assumes DNA alphabet in order ACGT.
- ***********************************************************************/
-void balance_complementary_dna_freqs
-  (ARRAY_T* source)
-{
-  double at = (get_array_item(0, source)+get_array_item(3, source))/2.0;
-  double cg = (get_array_item(1, source)+get_array_item(2, source))/2.0;
-  set_array_item(0, at, source); // A -> T
-  set_array_item(1, cg, source); // C -> G
-  set_array_item(2, cg, source); // G -> C
-  set_array_item(3, at, source); // T -> A
-
-  calc_ambigs(DNA_ALPH, FALSE, source);
 }
 
 /***********************************************************************
@@ -491,7 +481,7 @@ void reverse_complement_motif
   ARRAY_T* right_freqs;
   ARRAY_T* temp_freqs;   // Temporary space during swap.
 
-  assert(a_motif->alph == DNA_ALPH);
+  assert(a_motif->alph == DNA_ALPH  || a_motif->alph == DNA_SHAPE_ALPH);
 
   // Allocate space.
   size = (a_motif->flags & MOTIF_HAS_AMBIGS ? ALL_SIZE : ALPH_SIZE);
@@ -506,8 +496,8 @@ void reverse_complement_motif
     copy_array(left_freqs, temp_freqs);
 
     // Compute reverse complements in both directions.
-    complement_dna_freqs(right_freqs, left_freqs);
-    complement_dna_freqs(temp_freqs, right_freqs);
+    complement_dna_freqs(a_motif->alph, right_freqs, left_freqs);
+    complement_dna_freqs(a_motif->alph, temp_freqs, right_freqs);
   }
   free_array(temp_freqs);
   if (a_motif->scores) {
@@ -523,8 +513,8 @@ void reverse_complement_motif
       copy_array(left_freqs, temp_freqs);
 
       // Compute reverse complements in both directions.
-      complement_dna_freqs(right_freqs, left_freqs);
-      complement_dna_freqs(temp_freqs, right_freqs);
+      complement_dna_freqs(a_motif->alph, right_freqs, left_freqs);
+      complement_dna_freqs(a_motif->alph, temp_freqs, right_freqs);
     }
     free_array(temp_freqs);
   }

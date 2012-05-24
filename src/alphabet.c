@@ -258,15 +258,26 @@ BOOLEAN_T alph_test(ALPH_T *alpha, int index, char letter) {
  *  If the string is null terminated just set a max > 20 
  */
 ALPH_T alph_type(const char *alphabet, int max) {
-  int i;
-  ALPH_T alph;
-  alph = INVALID_ALPH;
-  for (i = 0; i < max && alphabet[i] != '\0'; ++i) {
-    if (!alph_test(&alph, i, alphabet[i])) return INVALID_ALPH;
+
+  if (strncmp(alphabet, ALPH_CODE[1], max) == 0) {
+    return(PROTEIN_ALPH);
+  } else if (strncmp(alphabet, ALPH_CODE[2], max) == 0) {
+    return(DNA_ALPH);
+  } else if (strncmp(alphabet, ALPH_CODE[3], max) == 0) {
+    return(DNA_SHAPE_ALPH);
   }
-  if (i != ALPH_ASIZE[alph]) return INVALID_ALPH;
-  return alph;
+  return(INVALID_ALPH);
 }
+
+/*   int i; */
+/*   ALPH_T alph; */
+/*   alph = INVALID_ALPH; */
+/*   for (i = 0; i < max && alphabet[i] != '\0'; ++i) { */
+/*     if (!alph_test(&alph, i, alphabet[i])) return INVALID_ALPH; */
+/*   } */
+/*   if (i != ALPH_ASIZE[alph]) return INVALID_ALPH; */
+/*   return alph; */
+/* } */
 
 /*
  * Make one position in an array the sum of a set of other positions.

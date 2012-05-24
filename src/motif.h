@@ -172,9 +172,9 @@ void copy_motif
  * Assumes DNA alphabet in order ACGT.
  ***********************************************************************/
 void complement_dna_freqs
-  (ARRAY_T* source,
+  (ALPH_T   alph_type,
+   ARRAY_T* source,
    ARRAY_T* dest);
-
 
 /***********************************************************************
  * Convert array by compute the average of complementary dna frequencies.

@@ -360,7 +360,7 @@ int main(int argc, char *argv[]) {
     add_reverse_complements(motifs);
     assert(arraylst_size(motifs) == (2 * num_motifs));
     rev_bg_freqs = allocate_array(get_array_length(pos_bg_freqs));
-    complement_dna_freqs(pos_bg_freqs, rev_bg_freqs);
+    complement_dna_freqs(alph, pos_bg_freqs, rev_bg_freqs);
   }
 
   /**************************************************************

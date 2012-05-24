@@ -645,9 +645,17 @@ static ARRAY_T* parse_nums(MTEXT_T *parser, BOOLEAN_T probabilities, BOOLEAN_T a
     delta = sum - 1;
     if (delta < 0) delta = -delta;
     if (delta > 0.1) {
+      /* WARNING: THIS IS A TEMPORARY HACK.  DO NOT PROPAGATE THE
+	 FOLLOWING CHANGE TO THE TRUNK. */
+      fprintf(stderr, "Warning: the PSPM of motif %s has probabilities that "
+	      "sum to %g on row %d.\n", name, sum, row+1);
+      fprintf(stderr, "This row is being re-normalized to sum to 1.\n");
+      normalize(0.0, array);
+      /* THE OLD VERSION
       error(parser, "The PSPM of motif %s has probabilities which don't "
-          "sum to 1 on row %d.\n", name, row+1);
+          "sum to 1 on row %d.\n", name, row+1);-
       problem = TRUE;
+      */
     }
   }
   if (!problem) return array;
@@ -1157,7 +1165,7 @@ static void dispatch_line(MTEXT_T *parser, const char *line, size_t size, BOOLEA
         die("Unknown state");
     }
     if (!consumed && parser->state == before) {
-      die("Infinite loop");
+      die("Infinite loop (1)");
     }
   }
   if (end) {
@@ -1186,7 +1194,7 @@ static void dispatch_line(MTEXT_T *parser, const char *line, size_t size, BOOLEA
           die("Unknown state");
       }
       if (parser->state == before) {
-        die("Infinite loop");
+        die("Infinite loop (2)");
       }
     }
   }
