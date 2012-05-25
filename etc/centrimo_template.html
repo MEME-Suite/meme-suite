@@ -183,6 +183,11 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_problocation">
+      <p>Location of the maximum probability site observed for the best match occuring at any given position.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <!-- Page starts here -->
     <div id="top" class="pad1">
       <h1><img id="title_img" src="" alt="Centrimo" /></h1>
@@ -317,9 +322,11 @@
                   onclick="help_popup(this, 'pop_total_sites')"></div></th>
               <th class="col_maxprob">Max Probability&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_prob')"></div></th>
+              <th class="col_problocation">Max Probability Location&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_problocation')"></div></th>
               <th class="col_nbinstested">Bins Tested&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_nbinstested')"></div></th>
-              <th class="show_all_peaks">Other Enriched Bins&nbsp;<div class="help" 
+              <th class="col_OEbins">Other Enriched Bins&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_OEbins')"></div></th>
             </tr>
             </thead>
@@ -349,6 +356,7 @@
               <option value="4">Bin Sites</option>
               <option value="5">Total Sites</option>
               <option value="6">Max Probability</option>
+              <option value="8">Max Probability Location</option>
             </select>
           </div>
           <h5>Filters&nbsp;<div style="margin-top:5px;" class="help" 
@@ -469,6 +477,11 @@
             <input type="checkbox" id="show_maxprob" value="1" 
             onclick="toggle_column('hide_maxprob')">
             <label for="show_maxprob">Show Max Probability</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_hpeak" value="1" 
+            onclick="toggle_column('hide_hpeak')">
+            <label for="show_hpeak">Show Max Probability Location</label>
           </div>
           <div >
             <input type="checkbox" id="show_nbinstested" value="1" 

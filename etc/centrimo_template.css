@@ -49,6 +49,9 @@ table.hide_bsites .col_bsites {
 table.hide_blocation .col_blocation {
   display: none;
 }
+table.hide_hpeak .col_problocation {
+  display: none;
+}
 table.hide_bwidth .col_bwidth {
   display: none;
 }
@@ -58,7 +61,7 @@ table.hide_tsites .col_tsites {
 table.hide_nbinstested .col_nbinstested {
   display: none;
 }
-table.hide_OEbins .show_all_peaks {
+table.hide_OEbins .col_OEbins {
   display: none;
 }
 div.graph_options_section {

@@ -558,7 +558,7 @@ function indexOfForLoop(arraylst,element)
 /*
  * reset_sequences_IDs_list
  *
- * Reset the sequences text areae
+ * Reset the sequences text area
  */
 function reset_sequences_IDs_list() {
   sequences_matching_motifs_IDs=[]
@@ -577,7 +577,13 @@ function update_sequences_IDs_list(motif_ID) {
   results=[];
   if (i>-1) { // Motif doesn't exist and must be removed
     sequences_matching_motifs_IDs.splice(i,1); // Removed from array
-    results=reset_sequences_IDs_area();	// New text area with sequences
+    if (sequences_matching_motifs_IDs.length>0) { // Array is not empty
+      results=reset_sequences_IDs_area(); // Update IDs by resetting them
+    }
+    else {
+      reset_sequences_IDs_list(); // Reset all IDs and exit function
+      return;
+    } 
   }
   else if (sequences_matching_motifs_IDs.length>0){ // There are motifs in array
     sequences_matching_motifs_IDs.push(motif_ID);	// Added into array
@@ -634,16 +640,14 @@ function update_sequences_IDs_area() {
  */
 function reset_sequences_IDs_area() {
   results_array=[];
-  if (sequences_matching_motifs_IDs.length!=0) { // If there are motifs in array
-    sequences=[];
-    for (var i=0;i<sequences_matching_motifs_IDs.length;i++) {	// For each motif in array
-      var current_motif=sequences_matching_motifs_IDs[i];	// Catch it
-      for (var j=0;j<data['motifs'].length;j++) {	// For each motif
-        if (data['motifs'][j]['id']==current_motif) {	// If motif is in array
-          sequences.push(data['motifs'][j]['sequences_IDs']);	// Catch sequences for this motif
-        }
-      }	
-    }
+  sequences=[];
+  for (var i=0;i<sequences_matching_motifs_IDs.length;i++) {	// For each motif in array
+    var current_motif=sequences_matching_motifs_IDs[i];	// Catch it
+    for (var j=0;j<data['motifs'].length;j++) {	// For each motif
+      if (data['motifs'][j]['id']==current_motif) {	// If motif is in array
+        sequences.push(data['motifs'][j]['sequences_IDs']);	// Catch sequences for this motif
+      }
+    }	
     // Here, all sequences for all motifs in array are in "sequences" array
     for (var i=0;i<sequences[0].length;i++) {	// For each sequence in the first motif (reference)
       var present_in_all_sequences=true;
@@ -660,6 +664,53 @@ function reset_sequences_IDs_area() {
   }
   return results_array;
 }
+
+/*
+ * find_highest_peaks
+ *
+ * Locate highest peaks for every motifs
+ */
+function find_highest_peaks(smoothing_type) {
+  var sequence_length=data['seqlen'];
+  var windo=parseInt($("windo").value);
+  var half_window = windo / 2;
+  var weights = [];
+  var tbl = $("motifs");
+  var tbody = tbl.tBodies[0];
+  if (smoothing_type==1) {
+    var total_weight = 0;
+    for (var i = 0; i < windo; i++) {
+      var pos = i + 0.5;
+      var weight = (pos < half_window ? pos / half_window : (windo - pos) / half_window);
+      weights.push(weight);
+      total_weight += weight;
+    }
+  }
+  for (var i = 0; i < data['motifs'].length; i++) {
+    var motif = data['motifs'][i];
+    var sites = motif['sites'];
+	var max_prob=-1;
+	var index_max_prob=-1;
+    var xpos = (motif.len / 2) - (sequence_length / 2) + half_window;
+    var end = sites.length - windo;
+    for (var j = 0; j < end; j++, xpos += 1) {
+      var sum = 0;
+      for (var k = 0; k < windo; k++) {
+        sum += (smoothing_type==1) ? sites[j + k] * weights[k] : sites[j + k];
+      }
+      var avg = (smoothing_type==1) ? sum / total_weight : sum / windo;
+      var prob = avg / motif['total_sites'];
+      if (prob>max_prob) {
+        max_prob=prob;
+        index_max_prob=xpos;
+      }
+    }
+    motif["highest_peak"]=index_max_prob;
+  }
+  make_CEM_table();
+}
+
+
 
 /*
  * post_load_setup
@@ -690,15 +741,17 @@ function post_load_setup() {
   document.getElementById('title_img').setAttribute('alt',data['program']);
   document.title=data['program'];
   toggle_column("hide_blocation", $("show_blocation").checked);
+  toggle_column("hide_hpeak", $("show_hpeak").checked);
   toggle_column("hide_maxprob", $("show_maxprob").checked);
   toggle_column("hide_bsites", $("show_bsites").checked);
   toggle_column("hide_bwidth", $("show_bwidth").checked);
   toggle_column("hide_tsites", $("show_tsites").checked);
   toggle_column("hide_nbinstested", $("show_nbinstested").checked);
   toggle_column("hide_OEbins", $("show_all_peaks").checked);
-  make_CEM_table();
   make_PM_table();
   make_MP_graph();
+  make_CEM_table();
+  find_highest_peaks(parseInt($("plot_type").value));
 }
 
 /*
@@ -795,6 +848,18 @@ function sort_bin_sites(m1, m2) {
 function sort_bin_location(m1, m2) {
   var diff;
   diff = m2['peaks'][0]['bin_location'] - m1['peaks'][0]['bin_location'];
+  if (diff != 0) return diff;
+  return sort_evalue(m1, m2);
+}
+
+/*
+ * sort_highest_peak
+ *
+ * Takes 2 motif objects and compares them based on the highest peak location.
+ */
+function sort_highest_peak(m1, m2) {
+  var diff;
+  diff = m2['highest_peak'] - m1['highest_peak'];
   if (diff != 0) return diff;
   return sort_evalue(m1, m2);
 }
@@ -1002,6 +1067,9 @@ function make_CEM_table() {
      case 7:
      	sort_cmp = sort_bin_location;
      	break;
+     case 8:
+     	sort_cmp = sort_highest_peak;
+     	break;
     default:
       sort_cmp = sort_evalue;
   }
@@ -1061,16 +1129,25 @@ function make_CEM_table() {
       add_text_cell(row, motif['bin_location'], "col_blocation");
       add_text_cell(row, motif['bin_width'], 'col_bwidth');
       add_text_cell(row, Math.round(motif['bin_sites']), "col_bsites");
-      add_text_cell(row, motifs['total_sites'], "col_tsites");
-      add_text_cell(row, motif['max_prob'].toExponential(1), "col_maxprob");
-      (j==0) ? add_text_cell(row, motif['n_bins_tested'], "col_nbinstested") : add_text_cell(row, '', 'col_nbinstested');
+      if (j==0) {
+        add_text_cell(row, motifs['total_sites'], "col_tsites");
+        add_text_cell(row, motif['max_prob'].toExponential(1), "col_maxprob");
+        add_text_cell(row, motifs['highest_peak'], "col_problocation");
+        add_text_cell(row, motif['n_bins_tested'], "col_nbinstested");
+      }
+      else {
+        add_text_cell(row, '', "col_tsites");
+        add_text_cell(row, '', "col_maxprob");
+        add_text_cell(row, '', "col_problocation");
+        add_text_cell(row, '', "col_nbinstested");
+      }
       var showAllPeaks=document.createElement('span');
       showAllPeaks.appendChild(document.createTextNode("\u21A5"));
       showAllPeaks.className=motifs['db']+motifs['id'];
       showAllPeaks.setAttribute('style',"font-size: larger;cursor:pointer");
       showAllPeaks.setAttribute("onclick", "show_all_peaks(this);");
       if (j==0 && motifs['peaks'].length>1) {
-        add_cell(row, showAllPeaks,"show_all_peaks");
+        add_cell(row, showAllPeaks,"col_OEbins");
       }
       show_all_peaks(showAllPeaks); 
     }
@@ -1200,7 +1277,10 @@ function make_MP_graph() {
   if (canvas.getContext) {
     var ctx = canvas.getContext('2d');
     make_MP_graph2(ctx, canvas.width, canvas.height);
+    console.log()
+    canvas_context=ctx;
   }
+  find_highest_peaks(parseInt($("plot_type").value));
 }
 
 function download_eps() {
@@ -1669,7 +1749,7 @@ function draw_lines(ctx, w, h, graph, thin_lines) {
   ctx.strokeStyle = '#DDD';
   ctx.beginPath();
   ctx.moveTo(0.5, 8);
-  ctx.lineTo(0.5, h-8);
+  ctx.lineTo(0.5, h-5);
   ctx.stroke();
   ctx.restore();
   if (graph == null) return;
