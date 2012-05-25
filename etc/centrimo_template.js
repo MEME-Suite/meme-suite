@@ -1277,7 +1277,6 @@ function make_MP_graph() {
   if (canvas.getContext) {
     var ctx = canvas.getContext('2d');
     make_MP_graph2(ctx, canvas.width, canvas.height);
-    console.log()
     canvas_context=ctx;
   }
   find_highest_peaks(parseInt($("plot_type").value));
