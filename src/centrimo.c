@@ -1585,3 +1585,4 @@ int main(int argc, char *argv[])
 	DEBUG_MSG(NORMAL_VERBOSE, "Program ends correctly\n");
 	return 0;
 }
+>>>>>>> other
