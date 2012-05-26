@@ -20,7 +20,7 @@
 char* program_name = "createpriors";
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
-// createprior command line parameters.
+// create-prior command line parameters.
 typedef struct options {
 
   BOOLEAN_T allow_clobber;
@@ -78,13 +78,13 @@ static void process_command_line(
     "     --version\n"
     "\n";
 
-  /* Make sure various options are set to NULL or defaults. */
+  // Set options to NULL or defaults.
   options->allow_clobber = TRUE;
   options->alpha = 1.0;
   options->beta = 10000.0;
   options->est_size = 0;
-  options->output_bigwig = FALSE;
   options->output_dirname = "create-priors_out";
+  options->output_bigwig = FALSE;
   options->output_psp = FALSE;
   options->output_version = FALSE;
   verbosity = NORMAL_VERBOSE;
@@ -266,9 +266,9 @@ static void create_priors(
 
   //Required for the loop below
   int pos; //position in the chromosome
-  double raw_score = 0; //score per base
-  double scaled_score = 0; //linear prior score
-  double normalized_prior = 0; // raw prior value
+  double raw_value = 0;
+  double scaled_value = 0;
+  double normalized_prior = 0;
   int result;
 
   // Open wiggle output file
@@ -309,9 +309,13 @@ static void create_priors(
     ) == TRUE
   ) {
 
+
+    INPUT_FMT format;
+
     if (first_record == TRUE) {
       // Print wiggle format line
-      if (get_wiggle_format(reader) == VAR_WIGGLE_FMT) {
+      format = get_wiggle_format(reader);
+      if (format == VAR_WIGGLE_FMT) {
         fprintf(output, "variableStep chrom=%s", chrom);
         if (span != WIGGLE_DEFAULT_SPAN) {
           fprintf(output, " span=%ld", span);
@@ -319,7 +323,7 @@ static void create_priors(
         fprintf(output, "\n");
       }
       else if (get_wiggle_format(reader) == FIXED_WIGGLE_FMT) {
-        fprintf(output, "fixedStep chrom=%s step=%ld", chrom, step);
+        fprintf(output, "fixedStep chrom=%s start=%ld step=%ld", chrom, start, step);
         if (span != WIGGLE_DEFAULT_SPAN) {
           fprintf(output, " span=%ld", span);
         }
@@ -330,10 +334,19 @@ static void create_priors(
       }
 
     }
-    scaled_score = linear_transformation(value, min_value, max_value, seq_length, beta);
-    normalized_prior = (scaled_score * beta) / sum_priors;
 
-    fprintf(output, "%ld\t%f\n", start, normalized_prior);
+    scaled_value = linear_transformation(value, min_value, max_value, seq_length, beta);
+    normalized_prior = (scaled_value * beta) / sum_priors;
+
+    if (format == VAR_WIGGLE_FMT) {
+      fprintf(output, "%ld\t%g\n", start, normalized_prior);
+    }
+    else if (get_wiggle_format(reader) == FIXED_WIGGLE_FMT) {
+      fprintf(output, "%g\n", normalized_prior);
+    }
+    else {
+      die("Found unrecongized wiggle format when writing priors\n");
+    }
 
   }
   fclose(output);
