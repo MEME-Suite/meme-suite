@@ -140,9 +140,9 @@ SEED_DIFFS *get_seed_diffs (
      achieved above by "get_n_diffs", but we do it separately instead here,
      because I want to avoid performing unnecessary dynamic memory allocation,
      which is computationally intensive. */
-  int **diff_cols;
-  int *diff_idxs;
-  int n_diffs;
+  int **diff_cols = NULL;
+  int *diff_idxs = NULL;
+  int n_diffs = 0;
   create_diff_cols(new_seed, old_seed, new_seed_best_off, lmap,
                    diff_cols, diff_idxs, &diff_cols, &diff_idxs, &n_diffs);
 
