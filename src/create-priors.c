@@ -11,6 +11,7 @@
 
 #include "../config.h"
 #include "io.h"
+#include "pssm.h"
 #include "simple-getopt.h"
 #include "utils.h"
 #include "wiggle-reader.h"
@@ -27,6 +28,7 @@ typedef struct options {
   double alpha;
   double beta;
   size_t est_size;
+  size_t num_bins;
   char *command_line;
   char *output_dirname;
   BOOLEAN_T output_bigwig;
@@ -50,8 +52,9 @@ static void process_command_line(
   cmdoption const createpriors_options[] = {
     {"alpha", REQUIRED_VALUE},
     {"beta", REQUIRED_VALUE},
-    {"est-seq-size", REQUIRED_VALUE},
     {"bigiwg", NO_VALUE},
+    {"est-seq-size", REQUIRED_VALUE},
+    {"num-bins", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
     {"psp", NO_VALUE},
@@ -71,6 +74,7 @@ static void process_command_line(
     "     --beta <double> (default 10000.0)\n"
     "     --bigwig\n"
     "     --est-seq-size <postive integer>\n"
+    "     --num-bins <int> (default 10)\n"
     "     --o <output dir> (default=createpriors_out)\n"
     "     --oc <output dir> (default=createpriors_out)\n"
     "     --psp\n"
@@ -83,6 +87,7 @@ static void process_command_line(
   options->alpha = 1.0;
   options->beta = 10000.0;
   options->est_size = 0;
+  options->num_bins = 10;
   options->output_dirname = "create-priors_out";
   options->output_bigwig = FALSE;
   options->output_psp = FALSE;
@@ -108,16 +113,19 @@ static void process_command_line(
       die("Error processing command line options (%s)\n", message);
     }
     if (strcmp(option_name, "alpha") == 0) {
-      options->alpha = atof(option_value);
+      options->alpha = strtod(option_value, NULL);
     }
     else if (strcmp(option_name, "beta") == 0) {
-      options->beta = atof(option_value);
+      options->beta = strtod(option_value, NULL);
     }
     else if (strcmp(option_name, "bigwig") == 0){
       options->output_bigwig = TRUE;
     }
     else if (strcmp(option_name, "est-seq-size") == 0){
-      options->est_size = strtod(option_value, NULL);
+      options->est_size = strtol(option_value, NULL, 10);
+    }
+    else if (strcmp(option_name, "num-bins") == 0) {
+      options->num_bins = strtol(option_value, NULL, 10);
     }
     else if (strcmp(option_name, "o") == 0){
       // Set output directory with no clobber
@@ -176,14 +184,14 @@ static double score_sum_to_prior_sum(
     (score_sum - covered_sequence * y_min) * (1.0 - a) / (y_max - y_min);
 
   // Adjust for positions with no data
-  double scaled_min_score = linear_transformation(
+  double min_prior = linear_transformation(
     0.0,
     y_min,
     y_max,
     est_sequence_size,
     beta
   );
-  prior_sum += ((est_sequence_size - covered_sequence) * scaled_min_score);
+  prior_sum += ((est_sequence_size - covered_sequence) * min_prior);
 
   return prior_sum;
 }
@@ -259,17 +267,25 @@ static void create_priors(
   int min_value, 
   int max_value, 
   size_t seq_length, 
+  size_t num_bins,
   double sum_priors,
   double alpha,
   double beta
 ) {
 
-  //Required for the loop below
   int pos; //position in the chromosome
-  double raw_value = 0;
-  double scaled_value = 0;
-  double normalized_prior = 0;
-  int result;
+  double raw_value = 0.0;
+  double prior = 0.0;
+  double normalized_prior = 0.0;
+
+  // Setup for recording prior distribution
+  double *prior_dist = mm_calloc(num_bins, sizeof(double));
+  double min_prior = linear_transformation(min_value, min_value, max_value, seq_length, beta);
+  double min_normalized_prior = (min_prior * beta) / sum_priors;
+  double max_prior = linear_transformation(max_value, min_value, max_value, seq_length, beta);
+  double max_normalized_prior = (max_prior * beta) / sum_priors;
+  double scale = (num_bins - 1) / (max_normalized_prior - min_normalized_prior);
+  double offset = min_normalized_prior;
 
   // Open wiggle output file
   char* wiggle_path = make_path_to_file(output_dir, "priors.wig");
@@ -289,6 +305,7 @@ static void create_priors(
 
   char *chrom = NULL;
   char *prev_chrom = NULL;
+  size_t num_priors = 0;
   size_t start = 0;
   size_t step = 0;
   size_t span = 0;
@@ -335,8 +352,13 @@ static void create_priors(
 
     }
 
-    scaled_value = linear_transformation(value, min_value, max_value, seq_length, beta);
-    normalized_prior = (scaled_value * beta) / sum_priors;
+    prior = linear_transformation(value, min_value, max_value, seq_length, beta);
+    normalized_prior = (prior * beta) / sum_priors;
+
+    // Update prior distribution
+    size_t dist_index = raw_to_scaled(normalized_prior, 1, scale, offset);
+    ++prior_dist[dist_index];
+    ++num_priors;
 
     if (format == VAR_WIGGLE_FMT) {
       fprintf(output, "%ld\t%g\n", start, normalized_prior);
@@ -352,6 +374,22 @@ static void create_priors(
   fclose(output);
   myfree(wiggle_path);
   
+  // Write out prior distribution
+  char* prior_dist_path = make_path_to_file(output_dir, "priors.dist");
+  errno = 0;
+  output = fopen(prior_dist_path, "wb");
+  if (!output) {
+    die("Can't open %s to write: %s\n", prior_dist_path, strerror(errno));
+  }
+  size_t dist_index = 0;
+  for (dist_index = 0; dist_index < num_bins; ++dist_index) {
+    // Print normalized bin counts
+    prior_dist[dist_index] /= num_priors;
+    fprintf(output, "%6.5f\n", prior_dist[dist_index]);
+  }
+  fclose(output);
+  myfree(prior_dist_path);
+
 }
 
 
@@ -456,6 +494,7 @@ int main(int argc, char *argv[]) {
     min_value, 
     max_value, 
     est_sequence_size, 
+    options.num_bins,
     prior_sum,
     options.alpha, 
     options.beta 
