@@ -373,14 +373,14 @@ static void create_priors(
       if (format == VAR_WIGGLE_FMT) {
         fprintf(wig_out, "variableStep chrom=%s", chrom);
         if (span != WIGGLE_DEFAULT_SPAN) {
-          fprintf(wig_out, " span=%l", span);
+          fprintf(wig_out, " span=%lu", span);
         }
         fprintf(wig_out, "\n");
       }
       else if (get_wiggle_format(reader) == FIXED_WIGGLE_FMT) {
-        fprintf(wig_out, "fixedStep chrom=%s start=%l step=%l", chrom, start, step);
+        fprintf(wig_out, "fixedStep chrom=%s start=%lu step=%lu", chrom, start, step);
         if (span != WIGGLE_DEFAULT_SPAN) {
-          fprintf(wig_out, " span=%l", span);
+          fprintf(wig_out, " span=%lu", span);
         }
         fprintf(wig_out, "\n");
       }
@@ -413,7 +413,7 @@ static void create_priors(
     ++num_priors;
 
     if (format == VAR_WIGGLE_FMT) {
-      fprintf(wig_out, "%l %0.10lf\n", start, normalized_prior);
+      fprintf(wig_out, "%lu %0.10lf\n", start, normalized_prior);
     }
     else if (get_wiggle_format(reader) == FIXED_WIGGLE_FMT) {
       fprintf(wig_out, "%0.10lf\n", normalized_prior);
@@ -531,8 +531,8 @@ int main(int argc, char *argv[]) {
 
   fprintf(
     stderr,
-    "The estimated sequence size is %ul bases.\n"
-    "Scores were observed for %ul bases.\n"
+    "The estimated sequence size is %lu bases.\n"
+    "Scores were observed for %lu bases.\n"
     "The minimum score is %f\n"
     "The maxmum score is %f\n"
     "The score sum is %f\n"
