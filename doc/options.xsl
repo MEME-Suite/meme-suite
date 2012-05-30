@@ -141,6 +141,16 @@
     This may not be used in conjunction with <code>--min-score</code>.
   </xsl:template>
 
+  <xsl:template match="command-option[@name='est-seq-size']">
+    <code>--est-seq-size &lt;n&gt;</code>
+    - Estimated length of the full sequence represented by the wiggle input file.
+    The wiggle file may not contain scores for every position in the underlying sequence.
+    The sequence size is used to esimate the amount of missing data.
+    A rough guess is all that is required.
+    The default behavior is to estimate the sequence size by summing the maximum
+    coordinate of each sequence in the input wiggle file.
+  </xsl:template>
+
   <xsl:template match="command-option[@name='e-thresh']">
     <code>--e-thresh <i>&lt;ev&gt;</i></code>
     - Only print results with E-values less than 

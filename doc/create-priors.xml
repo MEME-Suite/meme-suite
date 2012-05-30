@@ -80,6 +80,7 @@
       <li><command-option name="alpha"/></li>
       <li><command-option name="beta"/></li>
       <li><command-option name="bigwig"/></li>
+      <li><command-option name="est-seq-size"/></li>
       <li><command-option name="numbins"/></li>
       <li><command-option name="o"/></li>
       <li><command-option name="oc"/></li>
