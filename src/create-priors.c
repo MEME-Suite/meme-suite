@@ -433,7 +433,9 @@ static void create_priors(
     }
   }
   fclose(wig_out);
-  fclose(psp_out);
+  if (psp_out) {
+    fclose(psp_out);
+  }
   myfree(wiggle_path);
   myfree(psp_path);
   
