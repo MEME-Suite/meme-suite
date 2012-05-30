@@ -54,7 +54,7 @@ static void process_command_line(
     {"beta", REQUIRED_VALUE},
     {"bigiwg", NO_VALUE},
     {"est-seq-size", REQUIRED_VALUE},
-    {"num-bins", REQUIRED_VALUE},
+    {"numbins", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
     {"psp", NO_VALUE},
@@ -74,7 +74,7 @@ static void process_command_line(
     "     --beta <double> (default 10000.0)\n"
     "     --bigwig\n"
     "     --est-seq-size <postive integer>\n"
-    "     --num-bins <int> (default 10)\n"
+    "     --num-bins <int> (default 100)\n"
     "     --o <output dir> (default=createpriors_out)\n"
     "     --oc <output dir> (default=createpriors_out)\n"
     "     --psp\n"
@@ -87,7 +87,7 @@ static void process_command_line(
   options->alpha = 1.0;
   options->beta = 10000.0;
   options->est_size = 0;
-  options->num_bins = 10;
+  options->num_bins = 100;
   options->output_dirname = "create-priors_out";
   options->output_bigwig = FALSE;
   options->output_psp = FALSE;
@@ -261,6 +261,33 @@ static void get_wiggle_info(
 
 }
 
+static void write_prior_dist(
+  const char *output_dir,
+  size_t num_priors,
+  const double min_prior,
+  const double max_prior,
+  double *prior_dist,
+  size_t num_bins
+  ) {
+
+  char* prior_dist_path = make_path_to_file(output_dir, "priors.dist");
+  errno = 0;
+  FILE *dist_out = fopen(prior_dist_path, "wb");
+  if (!dist_out) {
+    die("Can't open %s to write: %s\n", prior_dist_path, strerror(errno));
+  }
+  fprintf(dist_out, "%6.5f\n", min_prior);
+  fprintf(dist_out, "%6.5f\n", max_prior);
+  size_t dist_index = 0;
+  for (dist_index = 0; dist_index < num_bins; ++dist_index) {
+    // Print normalized bin counts
+    prior_dist[dist_index] /= num_priors;
+    fprintf(dist_out, "%6.5f\n", prior_dist[dist_index]);
+  }
+  fclose(dist_out);
+  myfree(prior_dist_path);
+}
+
 static void create_priors(
   WIGGLE_READER *reader,
   char* output_dir, 
@@ -270,7 +297,8 @@ static void create_priors(
   size_t num_bins,
   double sum_priors,
   double alpha,
-  double beta
+  double beta,
+  BOOLEAN_T produce_psp
 ) {
 
   int pos; //position in the chromosome
@@ -290,14 +318,25 @@ static void create_priors(
   // Open wiggle output file
   char* wiggle_path = make_path_to_file(output_dir, "priors.wig");
   errno = 0;
-  FILE *output = fopen(wiggle_path, "wb");
-  if (!output) {
+  FILE *wig_out = fopen(wiggle_path, "wb");
+  if (!wig_out) {
     die("Can't open %s to write: %s\n", wiggle_path, strerror(errno));
+  }
+
+  // Open PSP wiggle output file
+  char* psp_path = make_path_to_file(output_dir, "create-priors.psp");
+  FILE *psp_out = NULL;
+  if (produce_psp == TRUE) {
+    errno = 0;
+    psp_out = fopen(psp_path, "wb");
+    if (!psp_out) {
+      die("Can't open %s to write: %s\n", psp_path, strerror(errno));
+    }
   }
 
   // Print track line
   fprintf(
-    output,
+    wig_out,
     "track type=wiggle_0 name=\"priors\" description=\"priors from %s\" "
     "windowingFunction=maximum alwaysZero=on\n",
     get_wiggle_filename(reader)
@@ -326,28 +365,41 @@ static void create_priors(
     ) == TRUE
   ) {
 
-
     INPUT_FMT format;
 
     if (first_record == TRUE) {
       // Print wiggle format line
       format = get_wiggle_format(reader);
       if (format == VAR_WIGGLE_FMT) {
-        fprintf(output, "variableStep chrom=%s", chrom);
+        fprintf(wig_out, "variableStep chrom=%s", chrom);
         if (span != WIGGLE_DEFAULT_SPAN) {
-          fprintf(output, " span=%ld", span);
+          fprintf(wig_out, " span=%ld", span);
         }
-        fprintf(output, "\n");
+        fprintf(wig_out, "\n");
       }
       else if (get_wiggle_format(reader) == FIXED_WIGGLE_FMT) {
-        fprintf(output, "fixedStep chrom=%s start=%ld step=%ld", chrom, start, step);
+        fprintf(wig_out, "fixedStep chrom=%s start=%ld step=%ld", chrom, start, step);
         if (span != WIGGLE_DEFAULT_SPAN) {
-          fprintf(output, " span=%ld", span);
+          fprintf(wig_out, " span=%ld", span);
         }
-        fprintf(output, "\n");
+        fprintf(wig_out, "\n");
       }
       else {
         die("Found unrecongized wiggle format when writing priors\n");
+      }
+
+      if (produce_psp == TRUE) {
+        // PSP requires a prior for each position so
+        // if step given it has to equal the span have
+        if (step && step != span) {
+          die(
+            "Creating PSP output requires that if step is specified in the input file\n"
+            "it must equal the span, but found step = %d and span = %d\n",
+            step,
+            span
+          );
+        }
+        fprintf(psp_out, ">%s\n", chrom);
       }
 
     }
@@ -361,37 +413,41 @@ static void create_priors(
     ++num_priors;
 
     if (format == VAR_WIGGLE_FMT) {
-      fprintf(output, "%ld\t%g\n", start, normalized_prior);
+      fprintf(wig_out, "%ld %0.10lf\n", start, normalized_prior);
     }
     else if (get_wiggle_format(reader) == FIXED_WIGGLE_FMT) {
-      fprintf(output, "%g\n", normalized_prior);
+      fprintf(wig_out, "%0.10lf\n", normalized_prior);
     }
     else {
       die("Found unrecongized wiggle format when writing priors\n");
     }
 
+    if (produce_psp == TRUE) {
+      // PSP requires a prior for each position so repeatedly
+      // print the prior for each position in the span
+      int span_idx;
+      for (span_idx = 0; span_idx < span; ++span_idx) {
+        fprintf(psp_out, "%0.10lf ", normalized_prior);
+      }
+      fputc('\n', psp_out);
+    }
   }
-  fclose(output);
+  fclose(wig_out);
+  fclose(psp_out);
   myfree(wiggle_path);
+  myfree(psp_path);
   
   // Write out prior distribution
-  char* prior_dist_path = make_path_to_file(output_dir, "priors.dist");
-  errno = 0;
-  output = fopen(prior_dist_path, "wb");
-  if (!output) {
-    die("Can't open %s to write: %s\n", prior_dist_path, strerror(errno));
-  }
-  size_t dist_index = 0;
-  for (dist_index = 0; dist_index < num_bins; ++dist_index) {
-    // Print normalized bin counts
-    prior_dist[dist_index] /= num_priors;
-    fprintf(output, "%6.5f\n", prior_dist[dist_index]);
-  }
-  fclose(output);
-  myfree(prior_dist_path);
+  write_prior_dist(
+    output_dir,
+    num_priors,
+    min_normalized_prior,
+    max_normalized_prior,
+    prior_dist,
+    num_bins
+  );
 
 }
-
 
 /*************************************************************************
  * Entry point for create-priors
@@ -497,7 +553,8 @@ int main(int argc, char *argv[]) {
     options.num_bins,
     prior_sum,
     options.alpha, 
-    options.beta 
+    options.beta, 
+    options.output_psp
   );
 
   free_wiggle_reader(reader);
