@@ -29,6 +29,9 @@
       <p><b>Note:</b> The plots are smoothed according to the function 
       selected from the "Smoothing" menu on the right. Setting the smoothing
       window size to 1 turns off smoothing.</p>
+      <p>If "--neg" option has been activated, there are two plots for each motif:
+      the straight one is the default plot and the dashed one is the negative plot
+      given by the computation of negative sequences.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -114,7 +117,12 @@
       the probability that a given best site falls in the central bin
       is assumed to be the central bin width divided by the number of places 
       a motif can align in the sequence (sequence length minus motif width plus 1).
-      The smallest <i>p</i>-value is then corrected to account for the number of bin widths tested.</p> 
+      The smallest <i>p</i>-value is then corrected to account for the number of bin widths tested.</p>
+      <p>If the "--disc" option has been activated, the <i>p</i>-value is calculated by using the
+      Fisher exact test on each possible centered bin width. The test computes the probability
+      of positive (default fasta sequences) "bin sites" falling into positive "total sites" and
+      "negative bin sites" falling into "negative total sites" acording to a 2x2 contingency table.
+      Negative dataset is given by the "--neg" option</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -141,10 +149,27 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_neg_bin_sites">
+      <p>The number of sequences where the <b>best</b> match to the motif falls in the central bin.</p>
+      <p><b>Note:</b> This number may be less than the number of sequences that actually have a 
+      match to the motif within the central bin because there may be a match outside of the 
+      central bin with a larger score.  When there are ties for best match between sites inside
+      and outside the central bin, one is selected at random.  This will also cause "bin sites"
+      to be less than the actual number of sequences with a match within the central bin.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_total_sites">
       <p>The number of sequences containing a match to the motif above the given score threshold
       (<span id="ins_score2"></span> bits).</p>
       <script>$("ins_score2").innerHTML = data['options']['score'];</script>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_neg_total_sites">
+      <p>The number of <u>negative</u> sequences containing a match to the motif above the given score threshold
+      (<span id="ins_score4"></span> bits).</p>
+      <script>$("ins_score4").innerHTML = data['options']['score'];</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -156,7 +181,7 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_nbinstested">
-      <p>Number of bins tested during computation. This is depending to sequences length and motifs lengths. The more lengths are high, the more bins must be checked by the algorithm.</p>
+      <p>Number of bins tested during computation, depending on sequence and motif lengths. Algorithm will compute a lot of bins if sequence length is high and motif length is low.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -178,8 +203,10 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_OEbins">
-      <p>Show all bins which have a lower <i>p</i>-value than the threshold for a single motif.
-      Currently, no overlap are allowed between these bins.</p>
+      <p>For LocoMo only. The algorithm will compute all possible bins and only keep the ones with a good <i>p</i>-value (lower than the threshold).
+      Then, bins are sorted by <i>p</i>-value and algorithm will check that, for a given bin in a given motif, there is not a better bin for this motif
+      overlapping the tested one (depending on bin locations and bin widths). If it's the case, it will be removed. Only bins with a good <i>p</i>-value and not redundant (no overlapping allowed) will be shown.
+      </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -299,7 +326,7 @@
           <h4 id="data_sec">Enriched Motifs</h4>
           <table class="motifs hide_db hide_maxprob hide_tsites" id="motifs">
             <thead>
-            <tr>
+            <tr align="center">
               <th class="deselect" onclick="clear_selection()" 
                 title="clear selection">&#x2612;</th>
               <th class="col_db">Database&nbsp;<div class="help" 
@@ -318,8 +345,12 @@
                   onclick="help_popup(this, 'pop_binw')"></div></th>
               <th class="col_bsites">Bin Sites&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_bin_sites')"></div></th>
+              <th class="col_negbsites">Negative Bin Sites&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_neg_bin_sites')"></div></th>
               <th class="col_tsites">Total Sites&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_total_sites')"></div></th>
+              <th class="col_negtsites">Negative Total Sites&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_neg_total_sites')"></div></th>
               <th class="col_maxprob">Max Probability&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_prob')"></div></th>
               <th class="col_problocation">Max Probability Location&nbsp;<div class="help" 
@@ -339,7 +370,7 @@
           <h5 id='matching_union'>Union: 0 sequences (0%).</h5>
           <h5 id='matching_intersection'>Intersection: 0 sequences (0%).</h5>
           <div style="margin-top:10px;">
-			<textarea id="matching_intersection_sequences" rows="10" cols="50" readonly onClick="this.select()"></textarea>
+			<textarea id="matching_intersection_sequences" rows="10" cols="50" readonly></textarea>
           </div>
 	</div>
         <div style="float:right; width:30%">
@@ -469,9 +500,19 @@
             <label for="show_bsites">Show Bin Sites</label>
           </div>
           <div >
+            <input type="checkbox" id="show_negbsites" value="1" 
+            onclick="toggle_column('hide_negbsites')">
+            <label for="show_negbsites">Show Negative Bin Sites</label>
+          </div>
+          <div >
             <input type="checkbox" id="show_tsites" value="1" 
             onclick="toggle_column('hide_tsites')" checked>
             <label for="show_tsites">Show Total Sites</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_negtsites" value="1" 
+            onclick="toggle_column('hide_negtsites')">
+            <label for="show_negtsites">Show Negative Total Sites</label>
           </div>
           <div >
             <input type="checkbox" id="show_maxprob" value="1" 

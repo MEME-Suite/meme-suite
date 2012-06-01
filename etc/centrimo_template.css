@@ -46,6 +46,9 @@ table.hide_maxprob .col_maxprob {
 table.hide_bsites .col_bsites {
   display: none;
 }
+table.hide_negbsites .col_negbsites {
+  display: none;
+}
 table.hide_blocation .col_blocation {
   display: none;
 }
@@ -56,6 +59,9 @@ table.hide_bwidth .col_bwidth {
   display: none;
 }
 table.hide_tsites .col_tsites {
+  display: none;
+}
+table.hide_negtsites .col_negtsites {
   display: none;
 }
 table.hide_nbinstested .col_nbinstested {
