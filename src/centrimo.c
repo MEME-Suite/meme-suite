@@ -32,7 +32,7 @@
 #include "utils.h"
 #include "background.h"
 #include "seq.h"
-#include "fisher_exact.c"
+#include "fisher_exact.h"
 
 #include <sys/resource.h>
 #include <unistd.h>
@@ -174,6 +174,14 @@ typedef struct stats {
   ARRAYLST_T* IDSequences_motifs_in_bin;
   double negative_central_sites;
 } MOTIF_STATS_T;
+
+typedef struct fisher_val {
+  int _sn11;
+  int _sn1_;
+  int _sn_1;
+  int _sn;
+  int _log_sprob;
+} FISHER_VAL_T;
 
 #define SCORE_BLOCK 20
 
@@ -501,14 +509,182 @@ static MOTIF_STATS_T* find_best_stat(ARRAYLST_T* array_stats) {
   return best_stats;
 }
 
+double _log_sprob;
+double _sn;
+double _sn11;
+double _sn1_;
+double _sn_1;
+const double _log_zero = -1e10;
+double _log10;
+double _log0_99999999;
+double _log1_00000001;
+double _mm_nats;
+
+static double logx(double loge_val, int prec) {
+  double log10_val, e, m;
+  log10_val = loge_val / log(10);
+  e = floor(log10_val);
+  m = pow(10.0, (log10_val - e));
+  if ((m + (0.5 * pow(10, -prec))) >= 10) {
+    m = 1;
+    e += 1;
+  }
+  return m * pow(10, e);
+}
+
+static double lngamm(int z) {
+  double x = 0.0;
+  x = x + 0.1659470187408462e-06 / (z + 7.0);
+  x = x + 0.9934937113930748e-05 / (z + 6.0);
+  x = x - 0.1385710331296526 / (z + 5.0);
+  x = x + 12.50734324009056 / (z + 4.0);
+  x = x - 176.6150291498386 / (z + 3.0);
+  x = x + 771.3234287757674 / (z + 2.0);
+  x = x - 1259.139216722289 / (z + 1.0);
+  x = x + 676.5203681218835 / (z);
+  x = x + 0.9999999999995183;
+  return log(x) - 5.58106146679532777 - z + (z - 0.5) * log(z + 6.5);
+}
+
+static double log_sum1(double logx, double logy, double _mm_nats) {
+  if (logx - logy > _mm_nats) {
+    return logx;
+  }
+  else {
+    return logx + log(1 + exp(logy - logx));
+  }
+}
+
+static double log_sum(double logx, double logy, double _mm_nats) {
+  if (logx > logy) {
+    return log_sum1(logx, logy, _mm_nats);
+  }
+  else {
+    return log_sum1(logy, logx, _mm_nats);
+  }
+}
+
+static double lnfact(int n) {
+  if (n <= 1) {
+    return 0;
+  }
+  return lngamm(n + 1.0);
+}
+
+static double lnbico(int n, int k) {
+  return lnfact(n) - lnfact(k) - lnfact(n - k);
+}
+
+static double log_hyper_323(int n11, int n1_, int n_1, int n) {
+  return lnbico(n1_, n11) + lnbico(n - n1_, n_1 - n11) - lnbico(n, n_1);
+}
+
+static double log_hyper0(int n11i, int n1_i, int n_1i, int ni) {
+  if (!((n1_i || n_1i || ni) != 0)) {
+    if (!(n11i % 10 == 0)) {
+      if (n11i == _sn11 + 1) {
+        _log_sprob = _log_sprob + log(((_sn1_ - _sn11) / n11i) * ((_sn_1 - _sn11) / n11i + _sn - _sn1_ - _sn_1));
+        _sn11 = n11i;
+        return _log_sprob;
+      }
+      if (n11i == _sn11 - 1) {
+        _log_sprob = _log_sprob + log(((_sn11) / (_sn1_ - n11i)) * ((_sn11 + _sn - _sn1_ - _sn_1) / (_sn_1 - n11i)));
+        _sn11 = n11i;
+        return _log_sprob;
+      }
+    }
+    _sn11 = n11i;
+  }
+  else {
+    _sn11 = n11i;
+    _sn1_ = n1_i;
+    _sn_1 = n_1i;
+    _sn = ni;
+  }
+  _log_sprob = log_hyper_323(_sn11, _sn1_, _sn_1, _sn);
+  return _log_sprob;
+}
+
+static double log_hyper(int n11) {
+  return log_hyper0(n11, 0, 0, 0);
+}
+
+static double fisher_exact_test2(int a1, int a2, int b1, int b2) {
+  _log_sprob = 0;
+  _sn = 0;
+  _sn11 = 0;
+  _sn1_ = 0;
+  _sn_1 = 0;
+  double log_sless = _log_zero;
+  double log_sright = _log_zero;
+  double log_sleft = _log_zero;
+  double log_slarg = _log_zero;
+  int n = a1 + a2 + b1 + b2;
+  int row1 = a1 + a2;
+  int col1 = a1 + b1;
+  int max = row1;
+  if (col1 < max) {
+    max = col1;
+  }
+  int min = row1 + col1 - n;
+
+  double log_prob_fisher = log_hyper0(a1, row1, col1, n);
+  log_sleft = _log_zero;
+  double log_p = log_hyper(min);
+
+  int i = min + 1;
+  while (log_p < _log0_99999999 + log_prob_fisher) {
+    log_sleft = log_sum(log_sleft, log_p, _mm_nats);
+    log_p = log_hyper(i);
+    i = i + 1;
+  }
+  i = i - 1;
+  if (log_p < _log1_00000001 + log_prob_fisher) {
+    log_sleft = log_sum(log_sleft, log_p, _mm_nats);
+  }
+  else {
+    i = i - 1;
+  }
+
+  log_sright = _log_zero;
+  log_p = log_hyper(max);
+
+  int j = max - 1;
+  while (log_p < _log0_99999999 + log_prob_fisher) {
+    log_sright = log_sum(log_sright, log_p, _mm_nats);
+    log_p = log_hyper(j);
+    j = j - 1;
+  }
+  j = j + 1;
+  if (log_p < _log1_00000001 + log_prob_fisher) {
+    log_sright = log_sum(log_sright, log_p, _mm_nats);
+  }
+  else {
+    j = j + 1;
+  }
+
+  if (abs(i - a1) < abs(j - a1)) {
+    log_sless = log_sleft;
+    log_slarg = log_sum(1.0, -log_sleft, _mm_nats);
+    log_slarg = (log_slarg, log_prob_fisher);
+  }
+  else {
+    log_sless = log_sum(1.0, -log_sright, _mm_nats);
+    log_sless = (log_sless, log_prob_fisher);
+    log_slarg = log_sright;
+  }
+  return logx(log_slarg, 2);
+}
+
 /*************************************************************************
  * Initialize, compute, free and return the Fisher Exact Test
  *************************************************************************/
 static double fisher_exact_test(int a, int b, int c, int d) {
-  fisher_exact_init(a + b + c + d);
-  double result = fet(a, b, c, d);
-  free(log_factorial);
-  return result;
+  /*fisher_exact_init(a + b + c + d);
+   double result = fet(a, b, c, d);
+   free(log_factorial);
+   return result;*/
+  return fisher_exact_test2(d - b, b, c - a, a);
 }
 
 /*************************************************************************
@@ -579,7 +755,8 @@ static ARRAYLST_T* compute_stats(int max_window, int sequence_length, MOTIF_DB_T
     window_counts = counts->sites[middle];
     if (fisher) {
       negative_window_counts = negative_counts->sites[middle];
-      stats_tmp->pvalue = fisher_exact_test((int) window_counts, (int) negative_window_counts, (int) counts->total_sites, (int) negative_counts->total_sites);
+      stats_tmp->pvalue = fisher_exact_test(floor(window_counts), floor(negative_window_counts), floor(counts->total_sites), floor(negative_counts->total_sites));
+      stats_tmp->negative_central_sites = negative_window_counts;
     }
     else {
 
@@ -598,7 +775,7 @@ static ARRAYLST_T* compute_stats(int max_window, int sequence_length, MOTIF_DB_T
     if (fisher) {
       negative_window_counts += negative_counts->sites[middle - window];
       negative_window_counts += negative_counts->sites[middle + window];
-      stats_tmp->pvalue = fisher_exact_test((int) window_counts, (int) negative_window_counts, (int) counts->total_sites, (int) negative_counts->total_sites);
+      stats_tmp->pvalue = fisher_exact_test(floor(window_counts), floor(negative_window_counts), floor(counts->total_sites), floor(negative_counts->total_sites));
       stats_tmp->negative_central_sites = negative_window_counts;
     }
     else {
@@ -780,7 +957,7 @@ static void output_motif_json(JSONWR_T* json, ARRAYLST_T *array_stats, SITE_COUN
     jsonwr_lng_prop(json, "bin_width", stats->central_window + 1);
     jsonwr_dbl_prop(json, "bin_sites", stats->central_sites);
     if (store_negbinsites) {
-      jsonwr_dbl_prop(json, "negative_bin_sites", stats->negative_central_sites);
+      jsonwr_dbl_prop(json, "negative_bin_sites", floor(stats->negative_central_sites));
     }
     jsonwr_dbl_prop(json, "pvalue", stats->adj_pvalue);
     jsonwr_lng_prop(json, "bin_location", stats->bin_location);
@@ -1146,7 +1323,10 @@ int main(int argc, char *argv[]) {
   FILE *sites_file;
   HTMLWR_T *html;
   JSONWR_T *json;
-
+  _log10 = log(10);
+  _log0_99999999 = log(0.9999999);
+  _log1_00000001 = log(1.00000001);
+  _mm_nats = log(-_log_zero);
   // COMMAND LINE PROCESSING
   process_command_line(argc, argv, &options);
 
