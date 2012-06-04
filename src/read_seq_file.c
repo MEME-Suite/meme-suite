@@ -1,8 +1,3 @@
-/*
- * $Id$
- * 
- */
-
 /***********************************************************************
 *								       *
 *	MEME++							       *
@@ -11,9 +6,6 @@
 *								       *
 ***********************************************************************/
 
-/* 9-30-99 tlb; add sequence to SAMPLE */
-/* 6-29-99 tlb; add resic */
-/* 9-22-08 pm; add posprior */
 /*
 	Supports FASTA and SWISSPROT formats.
 
@@ -87,12 +79,7 @@ static SAMPLE *create_sample(
 
 /* local variables */
 #define DATA_HASH_SIZE 100000
-/* 
-   The hash table will be appended to if read_seq_file is called more
-   than once.  This is so that positive sequences the negative sequence file
-   will be ignored.
-*/ 
-static HASH_TABLE ht_seq_names = NULL;	/* hash of dataset seq names */
+static HASH_TABLE ht_seq_names;		/* hash of dataset seq names */
 
 /**********************************************************************/
 /*
@@ -141,7 +128,7 @@ DATASET *read_seq_file(
   int n_wgts=0;			/* number of sequence weights given */
 
   /* create a hash table of sequence names */
-  if (!ht_seq_names) ht_seq_names = hash_create(DATA_HASH_SIZE);
+  ht_seq_names = hash_create(DATA_HASH_SIZE);
 
   /* create a dataset */
   dataset = (DATASET *) mymalloc(sizeof(DATASET));
@@ -288,6 +275,10 @@ DATASET *read_seq_file(
   /* convert counts to frequencies */
   for (i=0; i<dataset->alength; i++)  
     dataset->res_freq[i] /= dataset->wgt_total_res;
+
+  // free the sequence name hash table
+  hash_destroy(ht_seq_names);
+  ht_seq_names = NULL;
 
   return dataset;
 } /* read_seq_file */

@@ -73,6 +73,7 @@ PROGS = \
   mhmms \
   mhmmscan \
   motiph \
+  new_starts \
   pmp_bf \
   ramen \
   readseq \
@@ -105,6 +106,7 @@ libcommon_la_LIBADD = \
 	-lm
 
 libcommon_la_SOURCES = \
+  FIXME-stpncpy.c \
   alignment.c \
   alphabet.c \
   array.c \
@@ -432,6 +434,12 @@ mhmmscan_SOURCES = mhmmscan.c
 motiph_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 motiph_LDADD = libcommon.la 
 motiph_SOURCES = motiph.c
+
+new_starts_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+new_starts_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+new_starts_SOURCES = \
+	new_starts.c \
+	read_seq_file.c
 
 pmp_bf_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 pmp_bf_LDADD = libcommon.la 

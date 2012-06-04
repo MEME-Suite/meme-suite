@@ -22,12 +22,12 @@
 
 // Structures
 struct hash_table_entry {
-  char *key1;			/* character key */
-  int key2;				/* integer key */
+  char *key1;			// character key
+  int key2;			// integer key
   int hash_value;		// hash value of <keq1, key2>
-  void* value;			/* the value assigned to a key (optional)*/
-  HASH_TABLE_ENTRY *next;	/* link to collision list */
-  HASH_TABLE_ENTRY *prev;	/* backward link in collision list */
+  void* value;			// the value assigned to a key (optional)
+  HASH_TABLE_ENTRY *next;	// link to collision list
+  HASH_TABLE_ENTRY *prev;	// backward link in collision list
 };
 
 struct hash_table {
@@ -180,7 +180,7 @@ BOOLEAN hash_insert_str(
 */
 /**********************************************************************/
 void hash_set_entry_value(
-  void* value,					/* the value */
+  void* value,			/* the value */
   HASH_TABLE_ENTRY *hte         /* hash table entry to equip with an value */
 ){
   assert(hte != NULL);
@@ -250,7 +250,7 @@ BOOLEAN hash_insert_str_value(
 /**********************************************************************/
 BOOLEAN hash_insert(
   char *key1,			/* character key */
-  int key2,				/* integer key */
+  int key2,			/* integer key */
   HASH_TABLE ht			/* the hash table */
 )
 {
@@ -260,9 +260,9 @@ BOOLEAN hash_insert(
 
 /**********************************************************************/
 /*
-	hash_insert
+	hash_insert_value
 
-	Insert a <string, int> item into a hash table.
+	Insert a <string, int> item with a value into a hash table.
 
 	Returns TRUE if successful.
 	Returns FALSE if the item already is present.
@@ -270,7 +270,7 @@ BOOLEAN hash_insert(
 /**********************************************************************/
 BOOLEAN hash_insert_value(
   char *key1,			/* character key */
-  int key2,				/* integer key */
+  int key2,			/* integer key */
   void *value,			/* the value */
   HASH_TABLE ht			/* the hash table */
 )
@@ -414,7 +414,7 @@ HASH_TABLE_ENTRY *hash_lookup_internal(
 HASH_TABLE_ENTRY *hash_lookup(
   char *key1,			/* character key */
   int key2,			/* integer key */
-  HASH_TABLE ht		/* the hash table */
+  HASH_TABLE ht			/* the hash table */
 )
 {
   int hash;
@@ -434,7 +434,7 @@ HASH_TABLE_ENTRY *hash_lookup(
 /**********************************************************************/
 HASH_TABLE_ENTRY *hash_lookup_str(
   char *key1,			/* character key */
-  HASH_TABLE ht		/* the hash table */
+  HASH_TABLE ht			/* the hash table */
 ) {
   int hash;
   return hash_lookup_internal(key1, DUMMY_INT, ht, &hash);

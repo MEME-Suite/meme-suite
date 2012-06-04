@@ -59,14 +59,14 @@ char* hash_get_entry_key(
 );
 
 void hash_set_entry_value(
-  void* value,					/* the value */
+  void* value,			/* the value */
   HASH_TABLE_ENTRY *hte         /* hash table entry to equip with an value */
 );
 
 BOOLEAN hash_insert(
-  char *key1,    	/* character key */
-  int key2,		/* integer key */
-  HASH_TABLE ht         /* the hash table */
+  char *key1,    		/* character key */
+  int key2,			/* integer key */
+  HASH_TABLE ht         	/* the hash table */
 );
 
 BOOLEAN hash_insert_str_value(
@@ -77,9 +77,9 @@ BOOLEAN hash_insert_str_value(
 
 BOOLEAN hash_insert_value(
   char *key1,    		/* character key */
-  int key2,				/* integer key */
+  int key2,			/* integer key */
   void *value,			/* the value */
-  HASH_TABLE ht         /* the hash table */
+  HASH_TABLE ht         	/* the hash table */
 );
 
 BOOLEAN hash_remove_str(
@@ -94,14 +94,14 @@ BOOLEAN hash_remove(
 );
 
 HASH_TABLE_ENTRY *hash_lookup(
-  char *key1,		/* character key */
-  int key2, 		/* integer key */
-  HASH_TABLE ht         /* the hash table */
+  char *key1,			/* character key */
+  int key2, 			/* integer key */
+  HASH_TABLE ht         	/* the hash table */
 );
 
 HASH_TABLE_ENTRY *hash_lookup_str(
   char *key1,			/* character key */
-  HASH_TABLE ht		/* the hash table */
+  HASH_TABLE ht			/* the hash table */
 );
 
 #endif
