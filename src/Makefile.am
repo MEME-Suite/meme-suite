@@ -193,7 +193,7 @@ libcommon_la_SOURCES = \
   transfac.c \
   tree.c \
   utils.c \
-	wiggle-reader.c \
+  wiggle-reader.c \
   write-mhmm.c \
   xml-out.c \
   xml-util.c
@@ -539,7 +539,7 @@ EXTRA_DIST = \
   beadstring.h \
   beadstring-xml.h \
   binary-search.h \
-	binomial.h \
+  binomial.h \
   buffer.h \
   build-hmm.h \
   calculate_p_y.h \
@@ -592,15 +592,14 @@ EXTRA_DIST = \
   hash_alph.h \
   hash.h \
   hash_table.h \
-  hash_table_string.h \
   hashu.h \
   heap.h \
   histogram.h \
   html-data.h \
-	html-monolith.h \
+  html-monolith.h \
   ic.h \
   io.h \
-	json-writer.h \
+  json-writer.h \
   karlin.h \
   linked-list.h \
   llr.h \
@@ -646,7 +645,7 @@ EXTRA_DIST = \
   partition.h \
   prior.h \
   prior-dist.h \
-	projrel.h \
+  projrel.h \
   data-block.h \
   data-block-reader.h \
   prior-reader-from-psp.h \
@@ -695,8 +694,8 @@ EXTRA_DIST = \
   user.h \
   utest.h \
   utils.h \
-	wiggle-reader.h \
+  wiggle-reader.h \
   write-mhmm.h \
   xml-out.h \
   xml-util.h \
-	zscore.h
+  zscore.h

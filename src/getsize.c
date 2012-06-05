@@ -28,9 +28,12 @@
 #include "general.h"
 #include "hash_table.h"
 #include "hash_alph.h"
+#include "utils.h"
 
 #define DATA_HASH_SIZE 100000
 #define LDNAB 30
+
+VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 /**********************************************************************/
 /*

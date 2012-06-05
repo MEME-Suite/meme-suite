@@ -6,6 +6,7 @@
 #ifndef MEME_H
 #define MEME_H
 
+#include "matrix.h"		// needs to come first (before array.h)
 #include "config.h"
 #include "read_sequence.h"
 #include "heap.h"

@@ -14,6 +14,7 @@
 #ifndef HASH_H
 #define HASH_H
 #include "macros.h"
+#include "string-list.h"
 #ifdef DMALLOC
 #include "dmalloc.h"
 #endif
@@ -51,11 +52,11 @@ BOOLEAN hash_insert_str(
 );
 
 void* hash_get_entry_value(
-  HASH_TABLE_ENTRY *hte         /* hash table entry of interes */
+  HASH_TABLE_ENTRY *hte         /* hash table entry of interest */
 );
 
 char* hash_get_entry_key(
-  HASH_TABLE_ENTRY *hte         /* hash table entry of interes */
+  HASH_TABLE_ENTRY *hte         /* hash table entry of interest */
 );
 
 void hash_set_entry_value(
@@ -103,5 +104,9 @@ HASH_TABLE_ENTRY *hash_lookup_str(
   char *key1,			/* character key */
   HASH_TABLE ht			/* the hash table */
 );
+
+STRING_LIST_T *hash_get_keys(
+  HASH_TABLE ht                 // the hash table
+); 
 
 #endif

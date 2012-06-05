@@ -209,7 +209,7 @@ void* hash_get_entry_value(
 */
 /**********************************************************************/
 char* hash_get_entry_key(
-  HASH_TABLE_ENTRY *hte         /* hash table entry of interes */
+  HASH_TABLE_ENTRY *hte         /* hash table entry of interest */
 ){
   assert(hte != NULL);
   return (hte->key1);
@@ -235,7 +235,7 @@ BOOLEAN hash_insert_str_value(
   void *value,			/* the value */
   HASH_TABLE ht			/* the hash table */
 ) {
-  return hash_insert_value(key1, DUMMY_INT, value ,ht);
+  return hash_insert_value(key1, DUMMY_INT, value, ht);
 }
 
 /**********************************************************************/
@@ -439,3 +439,30 @@ HASH_TABLE_ENTRY *hash_lookup_str(
   int hash;
   return hash_lookup_internal(key1, DUMMY_INT, ht, &hash);
 }
+
+/**********************************************************************/
+/*
+	hash_get_keys
+
+	Return the (string) keys of a hash table.
+*/
+/**********************************************************************/
+STRING_LIST_T *hash_get_keys(
+  HASH_TABLE ht			// the hash table
+) {
+
+  int i;
+  STRING_LIST_T *keys = new_string_list();
+
+  for (i=0; i < ht->n; i++) {
+    HASH_TABLE_ENTRY *hte = ht->table[i];
+    while (hte != NULL) {
+      add_string(hte->key1, keys);
+      HASH_TABLE_ENTRY *next = hte->next;
+      hte = next;
+    }
+  }
+
+  return(keys);
+
+} // hash_get_keys
