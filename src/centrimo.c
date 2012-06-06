@@ -166,8 +166,8 @@ typedef struct stats {
   double central_sites;
   int central_window;
   double central_prob;
-  double pvalue;
-  double adj_pvalue;
+  double log_pvalue;
+  double log_adj_pvalue;
   int bin_location;
   BOOLEAN_T redundant;
   int n_windows_tested;
@@ -199,10 +199,10 @@ static int motif_stats_compar(const void *s1, const void *s2) {
   int diff3;
   m_stats1 = *((MOTIF_STATS_T**) s1);
   m_stats2 = *((MOTIF_STATS_T**) s2);
-  diff1 = m_stats1->adj_pvalue - m_stats2->adj_pvalue;
+  diff1 = m_stats1->log_adj_pvalue - m_stats2->log_adj_pvalue;
   if (diff1 != 0)
     return (diff1 < 0 ? -1 : 1);
-  diff2 = m_stats1->pvalue - m_stats2->pvalue;
+  diff2 = m_stats1->log_pvalue - m_stats2->log_pvalue;
   if (diff2 != 0)
     return (diff2 < 0 ? -1 : 1);
   return m_stats1->db->id - m_stats2->db->id;
@@ -502,7 +502,7 @@ static MOTIF_STATS_T* find_best_stat(ARRAYLST_T* array_stats) {
   int nb_windows_tested = 0;
   for (i = 1; i < arraylst_size(array_stats); i++) {
     MOTIF_STATS_T* stats = (MOTIF_STATS_T*) arraylst_get(i, array_stats);
-    if (stats->pvalue < best_stats->pvalue) {
+    if (stats->log_pvalue < best_stats->log_pvalue) {
       best_stats = stats;
     }
   }
@@ -521,8 +521,8 @@ static double fisher_exact_test(int a, int b, int c, int d) {
    double result = fet(a, b, c, d);
    free(log_factorial);
    return result;*/
-  double result = hypergeometric(d - b, b, c - a, a);
-  return (result == 0) ? 10e6 : result;
+  return hypergeometric(d - b, b, c - a, a);
+  //return (result == 0) ? 10e10 : result;
 }
 
 /*************************************************************************
@@ -538,13 +538,13 @@ static MOTIF_STATS_T* create_empty_stat(MOTIF_DB_T* db, MOTIF_T* motif, SITE_COU
   stats->central_sites = 0;
   stats->central_prob = 0.0;
   stats->central_window = 0;
-  stats->adj_pvalue = 0;
+  stats->log_adj_pvalue = 0;
   stats->redundant = FALSE;
   stats->n_windows_tested = 0;
   stats->max_prob = (counts->total_sites == 0 ? 0 : max_sites / (double) counts->total_sites);
   stats->all_window = max_bins - is_centered;
   stats->bin_location = (position / 2) - sequence_length / 2;
-  stats->pvalue = BIG;
+  stats->log_pvalue = BIG;
   stats->negative_central_sites = 0;
   return stats;
 }
@@ -593,12 +593,12 @@ static ARRAYLST_T* compute_stats(int max_window, int sequence_length, MOTIF_DB_T
     window_counts = counts->sites[middle];
     if (fisher) {
       negative_window_counts = negative_counts->sites[middle];
-      stats_tmp->pvalue = fisher_exact_test(floor(window_counts + 0.5), floor(negative_window_counts + 0.5), floor(counts->total_sites + 0.5), floor(negative_counts->total_sites + 0.5));
+      stats_tmp->log_pvalue = fisher_exact_test(floor(window_counts + 0.5), floor(negative_window_counts + 0.5), floor(counts->total_sites + 0.5), floor(negative_counts->total_sites + 0.5));
       stats_tmp->negative_central_sites = negative_window_counts;
     }
     else {
 
-      stats_tmp->pvalue = window_enrichment(0, window_counts, counts->total_sites, bins, max_bins);
+      stats_tmp->log_pvalue = window_enrichment(0, window_counts, counts->total_sites, bins, max_bins);
     }
     stats_tmp->central_sites = window_counts;
     stats_tmp->central_prob = (double) bins / (double) max_bins;
@@ -613,11 +613,11 @@ static ARRAYLST_T* compute_stats(int max_window, int sequence_length, MOTIF_DB_T
     if (fisher) {
       negative_window_counts += negative_counts->sites[middle - window];
       negative_window_counts += negative_counts->sites[middle + window];
-      stats_tmp->pvalue = fisher_exact_test(floor(window_counts + 0.5), floor(negative_window_counts + 0.5), floor(counts->total_sites + 0.5), floor(negative_counts->total_sites + 0.5));
+      stats_tmp->log_pvalue = fisher_exact_test(floor(window_counts + 0.5), floor(negative_window_counts + 0.5), floor(counts->total_sites + 0.5), floor(negative_counts->total_sites + 0.5));
       stats_tmp->negative_central_sites = negative_window_counts;
     }
     else {
-      stats_tmp->pvalue = window_enrichment(window, window_counts, counts->total_sites, bins, max_bins);
+      stats_tmp->log_pvalue = window_enrichment(window, window_counts, counts->total_sites, bins, max_bins);
     }
 
     stats_tmp->central_window = window;
@@ -633,7 +633,7 @@ static ARRAYLST_T* compute_stats(int max_window, int sequence_length, MOTIF_DB_T
 
   MOTIF_STATS_T* stats_tmp = find_best_stat(array_stats);
   DEBUG_FMT(HIGHER_VERBOSE, "best bin: loc %d width %d bin_sites: %g total_sites: %ld "
-  "p_success %.5f p-value: %.2e windows_tested: %d max_window %d\n", stats_tmp->bin_location, stats_tmp->central_window+1, stats_tmp->central_sites, stats_tmp->total_sites, stats_tmp->central_prob, stats_tmp->pvalue, stats_tmp->n_windows_tested, max_window);
+  "p_success %.5f p-value: %.2e windows_tested: %d max_window %d\n", stats_tmp->bin_location, stats_tmp->central_window+1, stats_tmp->central_sites, stats_tmp->total_sites, stats_tmp->central_prob, stats_tmp->log_pvalue, stats_tmp->n_windows_tested, max_window);
   return array_stats;
 }
 
@@ -797,7 +797,7 @@ static void output_motif_json(JSONWR_T* json, ARRAYLST_T *array_stats, SITE_COUN
     if (store_negbinsites) {
       jsonwr_dbl_prop(json, "negative_bin_sites", floor(stats->negative_central_sites + 0.5));
     }
-    jsonwr_dbl_prop(json, "pvalue", stats->adj_pvalue);
+    jsonwr_dbl_prop(json, "log_pvalue", stats->log_adj_pvalue);
     jsonwr_lng_prop(json, "bin_location", stats->bin_location);
     jsonwr_end_object_value(json);
   }
@@ -849,11 +849,11 @@ static void output_centrimo_text(CENTRIMO_OPTIONS_T *options, int motifN, ARRAYL
     motif = stats->motif;
     pad = 19 - strlen(get_motif_id(motif));
     fprintf(text_file, "%s %-*s\t", get_motif_id(motif), pad, get_motif_id2(motif));
-    print_log_value(text_file, stats->adj_pvalue + log_motifN, 1);
+    print_log_value(text_file, stats->log_adj_pvalue + log_motifN, 1);
     fputs("\t", text_file);
-    print_log_value(text_file, stats->adj_pvalue, 1);
-    fprintf(text_file, "\t%.2f\t%d\t%d\t%d\t%.0f\t%ld\t%.5f\t", stats->adj_pvalue, stats->bin_location, stats->central_window + 1, stats->all_window, stats->central_sites, stats->total_sites, stats->central_prob);
-    print_log_value(text_file, stats->pvalue, 1);
+    print_log_value(text_file, stats->log_adj_pvalue, 1);
+    fprintf(text_file, "\t%.2f\t%d\t%d\t%d\t%.0f\t%ld\t%.5f\t", stats->log_adj_pvalue, stats->bin_location, stats->central_window + 1, stats->all_window, stats->central_sites, stats->total_sites, stats->central_prob);
+    print_log_value(text_file, stats->log_pvalue, 1);
     fprintf(text_file, "\t%d\n", stats->n_windows_tested);
   }
   fclose(text_file);
@@ -1126,7 +1126,7 @@ static void all_motifs_in_bins(MOTIF_STATS_T *stats, CENTRIMO_OPTIONS_T *options
         for (index_loop = (w - 1); index_loop < end; index_loop += 2) // For each position in the specific sequence
             {
           real_position = (index_loop - seqlen + 1) / 2.0; // Calculate the real position based on center = 0 and not center = sequence length /2
-          // If the real position is inside bes bin and there is a biding site at this position
+          // If the real position is inside best bin and there is a binding site at this position
           if (location_bin_min <= real_position && real_position <= location_bin_max && counts.sites[index_loop] != 0) {
             is_in_best_bin = TRUE; // Notify the sequence
           }
@@ -1147,7 +1147,7 @@ int main(int argc, char *argv[]) {
   SEQ_SITES_T seq_sites, negseq_sites;
   SITE_COUNTS_T counts, negative_counts;
   int seqN, motifN, seqlen, db_i, motif_i, i, negseqN, negseqlen;
-  double corrected_pvalue_thresh;
+  double log_pvalue_thresh;
   SEQ_T** sequences = NULL;
   SEQ_T** negative_sequences = NULL;
   ARRAY_T* bg_freqs = NULL;
@@ -1156,7 +1156,7 @@ int main(int argc, char *argv[]) {
   MOTIF_DB_T **dbs, *db;
   MOTIF_STATS_T *stats;
   MOTIF_T *motif, *rev_motif;
-  PSSM_T *pos_pssm, *rev_pssm;
+  PSSM_T *pos_pssm, *rev_pssm, *neg_pos_pssm, *neg_rev_pssm;
   char *sites_path, *desc;
   FILE *sites_file;
   HTMLWR_T *html;
@@ -1203,7 +1203,7 @@ int main(int argc, char *argv[]) {
   for (i = 0; i < arraylst_size(uniques_motifs_IDs); i++) {
     arraylst_remove(i, uniques_motifs_IDs);
   }
-  corrected_pvalue_thresh = (options.disc) ? options.evalue_thresh / motifN : log(options.evalue_thresh) - log(motifN);
+  log_pvalue_thresh = log(options.evalue_thresh) - log(motifN);
 
 // Setup some things for double strand scanning
   if (options.scan_both_strands == TRUE) {
@@ -1327,6 +1327,8 @@ int main(int argc, char *argv[]) {
   pos_pssm = NULL;
   rev_motif = NULL;
   rev_pssm = NULL;
+  neg_pos_pssm = NULL;
+  neg_rev_pssm = NULL;
 
   for (db_i = 0; db_i < arraylst_size(options.motif_sources); db_i++) {
     db = dbs[db_i];
@@ -1340,6 +1342,11 @@ int main(int argc, char *argv[]) {
         rev_motif = dup_rc_motif(motif);
         rev_pssm = make_pssm(bg_freqs, rev_motif);
       }
+      if (options.neg_sequences) {
+        neg_pos_pssm = make_pssm(negbg_freqs, motif);
+        if (options.scan_both_strands)
+          neg_rev_pssm = make_pssm(negbg_freqs, rev_motif);
+      }
 
       // reset the counts
       for (i = 0; i < counts.allocated; i++)
@@ -1349,14 +1356,15 @@ int main(int argc, char *argv[]) {
       for (i = 0; i < seqN; i++) {
         score_sequence(&options, sequences[i], pos_pssm, rev_pssm, &seq_sites, &counts);
       }
+      //print_counts(&counts);
       if (options.neg_sequences) {
-        for (i = 0; i < negative_counts.allocated; i++) {
+        for (i = 0; i < negative_counts.allocated; i++)
           negative_counts.sites[i] = 0;
-        }
         negative_counts.total_sites = 0;
         for (i = 0; i < negseqN; i++) {
-          score_sequence(&options, negative_sequences[i], pos_pssm, rev_pssm, &negseq_sites, &negative_counts);
+          score_sequence(&options, negative_sequences[i], neg_pos_pssm, neg_rev_pssm, &negseq_sites, &negative_counts);
         }
+        //print_counts(&negative_counts);
       }
       // DEBUG check that the sum of the sites is close to the site count
       double sum_check = 0, sum_diff;
@@ -1443,8 +1451,8 @@ int main(int argc, char *argv[]) {
         for (indice_tmp = 0; indice_tmp < arraylst_size(stats_list2); indice_tmp++) { // For each result in temporary array
           MOTIF_STATS_T *stats_tmp = (MOTIF_STATS_T *) arraylst_get(indice_tmp, stats_list2); // Get the stats structure
           stats_tmp->n_windows_tested = n_windows_tested;
-          stats_tmp->adj_pvalue = (options.disc) ? stats_tmp->pvalue : LOGEV(log(n_windows_tested), stats_tmp->pvalue);
-          if (stats_tmp->adj_pvalue < corrected_pvalue_thresh) { // Keep results if better than threshold
+          stats_tmp->log_adj_pvalue = (options.disc) ? stats_tmp->log_pvalue : LOGEV(log(n_windows_tested), stats_tmp->log_pvalue);
+          if (stats_tmp->log_adj_pvalue < log_pvalue_thresh) { // Keep results if better than threshold
             arraylst_add(stats_tmp, stats_list3);
           }
           else {
@@ -1484,6 +1492,10 @@ int main(int argc, char *argv[]) {
       // Free memory associated with this motif.
       free_pssm(pos_pssm);
       free_pssm(rev_pssm);
+      if (options.neg_sequences) {
+        free_pssm(neg_pos_pssm);
+        free_pssm(neg_rev_pssm);
+      }
       destroy_motif(rev_motif);
     }
   }
@@ -1513,6 +1525,14 @@ int main(int argc, char *argv[]) {
   free_array(bg_freqs);
   free(counts.sites);
   free(seq_sites.sites);
+  if (options.neg_sequences) {
+    for (i = 0; i < negseqN; ++i)
+      free_seq(negative_sequences[i]);
+    free(negative_sequences);
+    free_array(negbg_freqs);
+    free(negative_counts.sites);
+    free(negseq_sites.sites);
+  }
   arraylst_destroy(free, stats_list);
   cleanup_options(&options);
   DEBUG_MSG(NORMAL_VERBOSE, "Program ends correctly\n");

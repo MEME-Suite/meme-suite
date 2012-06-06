@@ -29,7 +29,6 @@ void fisher_exact(int a, //x[0,0]
 double* fisher_exact_get_log_factorials();
 
 // Hypergeometric functions
-double logx(double loge_val, int prec);
 double lngamm(int z);
 double log_sum1(double logx, double logy, double _mm_nats);
 double log_sum(double logx, double logy, double _mm_nats);

@@ -150,7 +150,7 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_neg_bin_sites">
-      <p>The number of sequences where the <b>best</b> match to the motif falls in the central bin.</p>
+      <p>The number of <u>negative</u> sequences where the <b>best</b> match to the motif falls in the central bin.</p>
       <p><b>Note:</b> This number may be less than the number of sequences that actually have a 
       match to the motif within the central bin because there may be a match outside of the 
       central bin with a larger score.  When there are ties for best match between sites inside
@@ -345,10 +345,10 @@
                   onclick="help_popup(this, 'pop_binw')"></div></th>
               <th class="col_bsites">Bin Sites&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_bin_sites')"></div></th>
-              <th class="col_negbsites">Negative Bin Sites&nbsp;<div class="help" 
-                  onclick="help_popup(this, 'pop_neg_bin_sites')"></div></th>
               <th class="col_tsites">Total Sites&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_total_sites')"></div></th>
+              <th class="col_negbsites">Negative Bin Sites&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_neg_bin_sites')"></div></th>
               <th class="col_negtsites">Negative Total Sites&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_neg_total_sites')"></div></th>
               <th class="col_maxprob">Max Probability&nbsp;<div class="help" 
@@ -500,14 +500,14 @@
             <label for="show_bsites">Show Bin Sites</label>
           </div>
           <div >
-            <input type="checkbox" id="show_negbsites" value="1" 
-            onclick="toggle_column('hide_negbsites')">
-            <label for="show_negbsites">Show Negative Bin Sites</label>
-          </div>
-          <div >
             <input type="checkbox" id="show_tsites" value="1" 
             onclick="toggle_column('hide_tsites')" checked>
             <label for="show_tsites">Show Total Sites</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_negbsites" value="1" 
+            onclick="toggle_column('hide_negbsites')">
+            <label for="show_negbsites">Show Negative Bin Sites</label>
           </div>
           <div >
             <input type="checkbox" id="show_negtsites" value="1" 

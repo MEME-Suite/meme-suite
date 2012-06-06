@@ -15,6 +15,7 @@
 #include <stdlib.h>
 
 #define _log_zero (-1e10)
+#define _log_small (-0.5e10)
 
 void fisher_exact_init(int len) {
   double* p;
@@ -93,19 +94,6 @@ void fisher_exact_destruct() {
   free(log_factorial);
 }
 
-// Return the correct value of a log number
-double logx(double loge_val, int prec) {
-  double log10_val, e, m;
-  log10_val = loge_val / log(10);
-  e = floor(log10_val);
-  m = pow(10.0, (log10_val - e));
-  if ((m + (0.5 * pow(10, -prec))) >= 10) {
-    m = 1;
-    e += 1;
-  }
-  return m * pow(10, e);
-}
-
 // Log gamma function using continued fractions
 double lngamm(int z) {
   double x = 0.0;
@@ -121,13 +109,17 @@ double lngamm(int z) {
   return log(x) - 5.58106146679532777 - z + (z - 0.5) * log(z + 6.5);
 }
 
+double my_exp(double x) {
+  return (x < _log_small) ? 0 : exp(x);
+}
+
 // Routines for computing the logarithm of a sum in log space.
 double log_sum1(double logx, double logy, double _mm_nats) {
   if (logx - logy > _mm_nats) {
     return logx;
   }
   else {
-    return logx + log(1 + exp(logy - logx));
+    return logx + log(1 + my_exp(logy - logx));
   }
 }
 
@@ -161,7 +153,7 @@ double log_hyper0(int n11i, int n1_i, int n_1i, int ni) {
   if (!((n1_i || n_1i || ni) != 0)) {
     if (!(n11i % 10 == 0)) {
       if (n11i == _sn11 + 1) {
-        _log_sprob = _log_sprob + log(((_sn1_ - _sn11) / n11i) * ((_sn_1 - _sn11) / n11i + _sn - _sn1_ - _sn_1));
+        _log_sprob = _log_sprob + log(((_sn1_ - _sn11) / n11i) * ((_sn_1 - _sn11) / (n11i + _sn - _sn1_ - _sn_1)));
         _sn11 = n11i;
         return _log_sprob;
       }
@@ -218,8 +210,11 @@ double hypergeometric(int a1, int a2, int b1, int b2) {
   int min = row1 + col1 - n;
   if (min < 0)
     min = 0;
-
+  if (min == max) {
+    return 0;
+  }
   double log_prob_fisher = log_hyper0(a1, row1, col1, n);
+
   log_sleft = _log_zero;
   double log_p = log_hyper(min);
 
@@ -229,6 +224,7 @@ double hypergeometric(int a1, int a2, int b1, int b2) {
     log_p = log_hyper(i);
     i = i + 1;
   }
+
   i = i - 1;
   if (log_p < _log1_00000001 + log_prob_fisher) {
     log_sleft = log_sum(log_sleft, log_p, _mm_nats);
@@ -264,5 +260,5 @@ double hypergeometric(int a1, int a2, int b1, int b2) {
     log_sless = (log_sless, log_prob_fisher);
     log_slarg = log_sright;
   }
-  return logx(log_slarg, 2);
+  return log_slarg;
 }

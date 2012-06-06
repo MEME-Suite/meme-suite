@@ -802,7 +802,7 @@ function sort_alt(m1, m2) {
  */
 function sort_evalue(m1, m2) {
   var diff;
-  diff = m1['peaks'][0]['pvalue'] - m2['peaks'][0]['pvalue'];
+  diff = m1['peaks'][0]['log_pvalue'] - m2['peaks'][0]['log_pvalue'];
   if (diff != 0) return diff;
   diff = m1['peaks'][0]['bin_width'] - m2['peaks'][0]['bin_width'];
   if (diff != 0) return diff;
@@ -818,7 +818,7 @@ function sort_binwidth(m1, m2) {
   var diff;
   diff = m1['peaks'][0]['bin_width'] - m2['peaks'][0]['bin_width'];
   if (diff != 0) return diff;
-  diff = m1['peaks'][0]['pvalue'] - m2['peaks'][0]['pvalue'];
+  diff = m1['peaks'][0]['log_pvalue'] - m2['peaks'][0]['log_pvalue'];
   if (diff != 0) return diff;
   return sort_id(m1, m2);
 }
@@ -905,7 +905,7 @@ function log2str(log_val, precision) {
  * Gets the p-value of the motif in string form.
  */
 function pvstr(motif) {
-  return log2str(motif['pvalue'], 1);
+  return log2str(motif['log_pvalue'], 1);
 }
 
 /*
@@ -914,7 +914,7 @@ function pvstr(motif) {
  * Gets the E-value of the motif in string form.
  */
 function evstr(motif) {
-  return log2str(motif['pvalue'] + Math.log(data['tested']), 1);
+  return log2str(motif['log_pvalue'] + Math.log(data['tested']), 1);
 }
 
 /*
@@ -1042,7 +1042,7 @@ function make_CEM_table() {
     if (filter_on_db && motifs[i]['db'] != db_num) {continue;}
     if (filter_on_id && !id_re.test(motifs[i]['id'])) {continue;}
     if (filter_on_alt && !alt_re.test(motifs[i]['alt'])) {continue;}
-    if (filter_on_evalue && motif['pvalue'] > log_pvalue_max) {continue;}
+    if (filter_on_evalue && motif['log_pvalue'] > log_pvalue_max) {continue;}
     if (filter_on_binwidth && motif['bin_width'] > binwidth_max) {continue;}
     filtered.push(motifs[i]);
   }
@@ -1132,22 +1132,18 @@ function make_CEM_table() {
         add_text_cell(row,'','col_id');
         add_text_cell(row,'','col_name');
       }
-      if (data['options']['disc']) { // Do not compute log of p-value because of Fisher Exact Test
-        add_text_cell(row, (motif['pvalue']*data['tested']).toExponential(1), 'col_evalue');
-        add_text_cell(row, motif['pvalue'].toExponential(1), "col_pvalue");
-      } 
-      else { // Compute log of p-value because of Binomial Test
-        add_text_cell(row, evstr(motif), 'col_evalue');
-        add_text_cell(row, pvstr(motif), "col_pvalue");
-      }
+      add_text_cell(row, evstr(motif), 'col_evalue');
+      add_text_cell(row, pvstr(motif), "col_pvalue");
       // Information for each bin
       add_text_cell(row, motif['bin_location'], "col_blocation");
       add_text_cell(row, motif['bin_width'], 'col_bwidth');
       add_text_cell(row, Math.round(motif['bin_sites']), "col_bsites");
-      add_text_cell(row, Math.round(motif['negative_bin_sites']), "col_negbsites");
+      if (j==0) add_text_cell(row, motifs['total_sites'], "col_tsites");
+      if (data['options']['neg_sequences']) add_text_cell(row, motif['negative_bin_sites'], "col_negbsites");
+      else add_text_cell(row, '', "col_negbsites");
       if (j==0) { // Unique information
-        add_text_cell(row, motifs['total_sites'], "col_tsites");
-        add_text_cell(row, motifs['total_negsites'], "col_negtsites");
+        if (data['options']['neg_sequences'])add_text_cell(row, motifs['total_negsites'], "col_negtsites");
+        else add_text_cell(row, '', "col_negtsites");
         add_text_cell(row, motifs['max_prob'].toExponential(1), "col_maxprob");
         add_text_cell(row, motifs['highest_peak'], "col_problocation");
         add_text_cell(row, motifs['n_bins_tested'], "col_nbinstested");
@@ -1164,12 +1160,8 @@ function make_CEM_table() {
       showAllPeaks.className=motifs['db']+motifs['id'];
       showAllPeaks.setAttribute('style',"font-size: larger;cursor:pointer");
       showAllPeaks.setAttribute("onclick", "show_all_peaks(this);");
-      if (j==0 && motifs['peaks'].length>1) {
-        add_cell(row, showAllPeaks,"col_OEbins");
-      }
-      if (j!=0) {
-        row.style.display="none";
-      }
+      if (j==0 && motifs['peaks'].length>1) add_cell(row, showAllPeaks,"col_OEbins");
+      if (j!=0) row.style.display="none";
     }
   }
 } 
@@ -1224,7 +1216,7 @@ function must_be_display(ID,bin_number) {
           var log_evalue = (((Math.log(m)/Math.log(10)) + e) * Math.log(10));
           log_pvalue_max = log_evalue - Math.log(data['tested']);
         }
-        if (log_pvalue_max<motif['pvalue']){return false;}
+        if (log_pvalue_max<motif['log_pvalue']){return false;}
       }
       if ($("filter_on_binwidth").checked && parseInt($("filter_binwidth").value)>motif['bin_width']) {
         return false;
@@ -1406,8 +1398,7 @@ function calc_weighted_moving_avg(motifs, sequence_length, windo) {
     }
     var name = motif['id'];
     if (motif['alt']) name = motif['alt'] + " " + motif['id'];
-    var pval=(data['options']['disc']) ? motif['peaks'][0]['pvalue'].toExponential(1) : pvstr(motif['peaks'][0]);
-    lines.push({'x': x, 'y': y, 'id': name, 'pv': 'p=' + pval, 'colouri': motif['colouri'], 'neg_plot': false});
+    lines.push({'x': x, 'y': y, 'id': name, 'pv': 'p=' + pvstr(motif['peaks'][0]), 'colouri': motif['colouri'], 'neg_plot': false});
   }
   // If neg_sequences is activated: show the plot of negative sequences
   if (data['options']['neg_sequences']) {
@@ -1430,8 +1421,7 @@ function calc_weighted_moving_avg(motifs, sequence_length, windo) {
       }
       var name = motif['id'];
       if (motif['alt']) name = motif['alt'] + " " + motif['id'];
-      var pval=(data['options']['disc']) ? motif['peaks'][0]['pvalue'].toExponential(1) : pvstr(motif['peaks'][0]);
-      lines.push({'x': x, 'y': y, 'id': name, 'pv': 'p=' + pval, 'colouri': motif['colouri'], 'neg_plot': true});
+      lines.push({'x': x, 'y': y, 'id': name, 'pv': 'p=' + pvstr(motif['peaks'][0]), 'colouri': motif['colouri'], 'neg_plot': true});
     }
   }
   return lines;
@@ -1468,8 +1458,7 @@ function calc_moving_avg(motifs, sequence_length, windo) {
     }
     var name = motif['id'];
     if (motif['alt']) name = motif['alt'] + " " + motif['id'];
-    var pval=(data['options']['disc']) ? motif['peaks'][0]['pvalue'].toPrecision(2) : pvstr(motif['peaks'][0]);
-    lines.push({'x': x, 'y': y, 'id': name, 'pv': 'p=' + pval, 'colouri': motif['colouri'], 'neg_plot': false});
+    lines.push({'x': x, 'y': y, 'id': name, 'pv': 'p=' + pvstr(motif['peaks'][0]), 'colouri': motif['colouri'], 'neg_plot': false});
   }
   // If neg_sequences is activated: show the plot of negative sequences
   if (data['options']['neg_sequences']) {
@@ -1492,8 +1481,7 @@ function calc_moving_avg(motifs, sequence_length, windo) {
       }
       var name = motif['id'];
       if (motif['alt']) name = motif['alt'] + " " + motif['id'];
-      var pval=(data['options']['disc']) ? motif['peaks'][0]['pvalue'].toPrecision(2) : pvstr(motif['peaks'][0]);
-      lines.push({'x': x, 'y': y, 'id': name, 'pv': 'p=' + pval, 'colouri': motif['colouri'], 'neg_plot': true});
+      lines.push({'x': x, 'y': y, 'id': name, 'pv': 'p=' + pvstr(motif['peaks'][0]), 'colouri': motif['colouri'], 'neg_plot': true});
     }
   }
   return lines;
