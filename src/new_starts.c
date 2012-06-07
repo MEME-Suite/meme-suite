@@ -45,29 +45,37 @@ typedef struct enrichment_stats {
 
 /**********************************************************************/
 /*
-	count_sequences_with_words_strand
+	count_sequences_with_words_both_strands
 
 	Counts all masked words appearing in the given sequences
-	(or on the reverse complement DNA strands if requested).
+	(or both DNA strands if requested).
 
 	Updates a hash table (key, value), where "value" is an
 	ENRICHMENT_STATS object and contains the counts of the
 	masked words.
 */
 /**********************************************************************/
-static void count_sequences_with_words_strand (
+static void count_sequences_with_words_both_strands (
   DATASET *dataset,		// the sequences
-  BOOLEAN revcomp,		// count on reverse complement DNA strand if TRUE
   int w,			// width of word
   int w_key,			// width of masked word (# "care" positions in mask)
   int *key_indices, 		// list of "care" positions in mask
   HASH_TABLE ht			// hash table to update
 ) {
   int i, ii;
+  BOOLEAN revcomp = (dataset->dna && dataset->invcomp);		// use both DNA strands
 
   // create space for a masked word key
   char *key = NULL;		// (masked) word
   if (w_key < w) Resize(key, w_key+1, char);
+  char *save_key = key;
+
+  // create space for reverse complement of key
+  char *rc_key = NULL;
+  if (revcomp) {
+    Resize(rc_key, w_key, char);
+    rc_key[w_key-1] = '\0';
+  }
 
   //
   // count number of sequences containing each word
@@ -84,13 +92,14 @@ static void count_sequences_with_words_strand (
     char *end = NULL;		// pointer to character past end of word
     char save = '\0';		// character past end of word
 
-    // convert in place to reverse complement strand if requested
-    if (revcomp) invcomp_dna(seq, s->length);
-
-    for (ii=0,r=seq; ii<m; ii++,r++) {	// loop over words in sequence
+    // loop over words in sequence
+    for (ii=0,r=seq; ii<m; ii++,r++) {	
       if (w_key < w) {		// use masked word as key
         int j;
-        for (j=0; j<w_key; j++) key[j] = *(r+key_indices[j]);
+        for (j=0; j<w_key; j++) {
+          key[j] = *(r+key_indices[j]);
+        }
+        key[j] = '\0';
       } else {			// use whole word as key
         // For speed, don't copy word to key since using whole word as key
         end = r+w;		// pointer to character past end of word
@@ -99,17 +108,27 @@ static void count_sequences_with_words_strand (
         key = r;		// key is sequence position
       }
 
+      // If scanning both DNA strands, use alphabetically smaller
+      // of key and its reverse complement.
+      if (revcomp) {
+	// get reverse complement of key
+	strcpy(rc_key, key);
+	invcomp_dna(rc_key, w_key);
+        if (strcmp(rc_key, key) < 0) key = rc_key;
+      }
+
       //
-      // update entry for word in hash table
+      // update entry for in hash table
       //
-      HASH_TABLE_ENTRY *hte = hash_lookup_str(r, ht);
+      HASH_TABLE_ENTRY *hte = hash_lookup_str(key, ht);
+      //fprintf(stderr, "0 key = %s hte %X\n", key, (unsigned int) hte);
       if (! hte) {		// first time key seen;
 				// create a new entry in hash table
 	ENRICHMENT_STATS *value = NULL;
 	Resize(value, 1, ENRICHMENT_STATS);
 	value->count = 1;	// count of sequences with word
 	value->last = seq_no;	// index of last sequence with word
-	hash_insert_str_value(r, value, ht);
+	hash_insert_str_value(key, value, ht);
       } else {			// key seen before
 	// increment count of sequences with match if we are seeing the
 	// first match in this sequence
@@ -124,16 +143,17 @@ static void count_sequences_with_words_strand (
       // restore character after word if whole word used as key
       if (end) *end = save;		// restore character
 
+      // restore the key
+      key = save_key;
     } // loop over words in sequence
 
-    // convert in place back to original sequence if necessary
-    if (revcomp) invcomp_dna(seq, s->length);
   } // loop over sequences
 
   // free
-  if (w_key < w) free(key);
+  if (w_key < w) myfree(save_key);
+  if (revcomp) myfree(rc_key);
 
-} // count_sequences_with_words_strand
+} // count_sequences_with_words
 
 
 /**********************************************************************/
@@ -243,20 +263,14 @@ static HASH_TABLE count_sequences_with_words (
     if (mask[i] != mask[w-i-1]) sym_mask = FALSE;
   }
 
+  // FIXME implement non-symmetrical masks with both strands:
+  if (!sym_mask && dataset->dna && dataset->invcomp) {
+    die("Cannot search both DNA strands with non-symmetrical mask: %s\n", mask);
+  }
+
   // Count all the number of sequences containing each (masked) word in.
   // the given sequences
-  count_sequences_with_words_strand(dataset, FALSE, w, w_key, key_indices, ht);
-
-  // Include matches on opposite strand if requested and mask is not symmetrical.
-  if (dataset->invcomp && !sym_mask) {
-    count_sequences_with_words_strand(dataset, TRUE, w, w_key, key_indices, ht);
-  }
-
-  // Combine counts for reverse complements if requested and the mask is symmetrical.  
-  // Store entry only for the alphabetically smaller word.
-  if (dataset->invcomp && sym_mask) {
-    combine_sequence_counts_from_strands(ht, w_key);
-  }
+  count_sequences_with_words_both_strands(dataset, w, w_key, key_indices, ht);
 
   // free
   myfree(key_indices);	
@@ -324,10 +338,18 @@ static HASH_TABLE sequence_enrichment (
       best_log_pvalue = log_p;
     }
   }
+
+  // print the best word
   char *best_key = hash_get_entry_key(best_entry);
   ENRICHMENT_STATS *best_value = hash_get_entry_value(best_entry);
-  fprintf(stderr, "best word %s pvalue %.2e (log %.2f) pos %d neg %d\n", best_key, exp(best_log_pvalue), 
+  int w = strlen(mask);		// length of word
+  char *best_word = NULL;
+  Resize(best_word, w+1, char);
+  int ii;
+  for (i=ii=0; i<=w; i++) best_word[i] = (mask[i] == 'X') ? best_key[ii++] : mask[i];
+  fprintf(stderr, "best word %s (%s) pvalue %.2e (log %.2f) pos %d neg %d\n", best_word, best_key, exp(best_log_pvalue), 
     best_log_pvalue, best_value->count,      best_value->neg_count);
+  myfree(best_word);
 
   // free space
   free_string_list(keys);
