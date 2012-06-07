@@ -1138,18 +1138,16 @@ function make_CEM_table() {
       add_text_cell(row, motif['bin_location'], "col_blocation");
       add_text_cell(row, motif['bin_width'], 'col_bwidth');
       add_text_cell(row, Math.round(motif['bin_sites']), "col_bsites");
-      if (j==0) add_text_cell(row, motifs['total_sites'], "col_tsites");
-      if (data['options']['neg_sequences']) add_text_cell(row, motif['negative_bin_sites'], "col_negbsites");
-      else add_text_cell(row, '', "col_negbsites");
+      (j==0) ? add_text_cell(row, motifs['total_sites'], "col_tsites"): add_text_cell(row, '', "col_tsites");
+      (data['options']['neg_sequences']) ? add_text_cell(row, motif['negative_bin_sites'], "col_negbsites") : add_text_cell(row, '', "col_negbsites");
       if (j==0) { // Unique information
-        if (data['options']['neg_sequences'])add_text_cell(row, motifs['total_negsites'], "col_negtsites");
-        else add_text_cell(row, '', "col_negtsites");
+        (data['options']['neg_sequences']) ? add_text_cell(row, motifs['total_negsites'], "col_negtsites") : add_text_cell(row, '', "col_negtsites");
         add_text_cell(row, motifs['max_prob'].toExponential(1), "col_maxprob");
         add_text_cell(row, motifs['highest_peak'], "col_problocation");
         add_text_cell(row, motifs['n_bins_tested'], "col_nbinstested");
       }
       else { // Do not show unique information
-        add_text_cell(row, '', "col_tsites");
+        add_text_cell(row, '', "col_negtsites");
         add_text_cell(row, '', "col_maxprob");
         add_text_cell(row, '', "col_problocation");
         add_text_cell(row, '', "col_nbinstested");

@@ -1123,8 +1123,7 @@ static void all_motifs_in_bins(MOTIF_STATS_T *stats, CENTRIMO_OPTIONS_T *options
         int w = get_motif_length(motif);
         int end = counts.allocated - (w - 1);
         int index_loop = 0;
-        for (index_loop = (w - 1); index_loop < end; index_loop += 2) // For each position in the specific sequence
-            {
+        for (index_loop = (w - 1); index_loop < end; index_loop += 2) { // For each position in the specific sequence
           real_position = (index_loop - seqlen + 1) / 2.0; // Calculate the real position based on center = 0 and not center = sequence length /2
           // If the real position is inside best bin and there is a binding site at this position
           if (location_bin_min <= real_position && real_position <= location_bin_max && counts.sites[index_loop] != 0) {
@@ -1153,9 +1152,9 @@ int main(int argc, char *argv[]) {
   ARRAY_T* bg_freqs = NULL;
   ARRAY_T* negbg_freqs = NULL;
   ARRAYLST_T *stats_list;
-  MOTIF_DB_T **dbs, *db;
+  MOTIF_DB_T **dbs, *db, **neg_dbs, *neg_db;
   MOTIF_STATS_T *stats;
-  MOTIF_T *motif, *rev_motif;
+  MOTIF_T *motif, *rev_motif, *neg_motif, *neg_rev_motif;
   PSSM_T *pos_pssm, *rev_pssm, *neg_pos_pssm, *neg_rev_pssm;
   char *sites_path, *desc;
   FILE *sites_file;
@@ -1168,29 +1167,15 @@ int main(int argc, char *argv[]) {
     fprintf(stderr, "Error: a fasta file must be inputed as a treatment (--neg FILE) to use the Fisher Exact Test.\n");
     exit(EXIT_FAILURE);
   }
-
-// load the sequences
+// load the positive sequences
   read_sequences(options.alphabet, options.seq_source, &sequences, &seqN);
   seqlen = (seqN ? get_seq_length(sequences[0]) : 0);
   negseqlen = 0;
-// calculate a sequence background (unless other background is given)
   if (!options.bg_source) {
     bg_freqs = calc_bg_from_fastas(options.alphabet, seqN, sequences);
   }
-// load the negative sequences
-  if (options.neg_sequences) {
-    read_sequences(options.alphabet, options.negseq_source, &negative_sequences, &negseqN);
-    negseqlen = (negseqN ? get_seq_length(negative_sequences[0]) : 0);
-    if (negseqlen != seqlen) {
-      fprintf(stderr, "Error: negative sequences length (%d) must be equals to default sequences length (%d).\n", seqlen, negseqlen);
-      exit(EXIT_FAILURE);
-    }
-    if (!options.bg_source) {
-      negbg_freqs = calc_bg_from_fastas(options.alphabet, negseqN, negative_sequences);
-    }
-  }
 
-// load the motifs
+  // load the motifs
   motifN = 0;
   dbs = mm_malloc(sizeof(MOTIF_DB_T*) * arraylst_size(options.motif_sources));
   ARRAYLST_T * uniques_motifs_IDs = arraylst_create();
@@ -1203,6 +1188,7 @@ int main(int argc, char *argv[]) {
   for (i = 0; i < arraylst_size(uniques_motifs_IDs); i++) {
     arraylst_remove(i, uniques_motifs_IDs);
   }
+
   log_pvalue_thresh = log(options.evalue_thresh) - log(motifN);
 
 // Setup some things for double strand scanning
@@ -1214,8 +1200,37 @@ int main(int argc, char *argv[]) {
     average_freq_with_complement(options.alphabet, bg_freqs);
     normalize_subarray(0, alph_size(options.alphabet, ALPH_SIZE), 0.0, bg_freqs);
     calc_ambigs(options.alphabet, FALSE, bg_freqs);
-    // Modify negative sequences BG
-    if (options.neg_sequences) {
+  }
+
+  neg_dbs = NULL;
+  if (options.neg_sequences) { // load the negative sequences
+    // Part 1 - Get them
+    read_sequences(options.alphabet, options.negseq_source, &negative_sequences, &negseqN); // Read them
+    negseqlen = (negseqN ? get_seq_length(negative_sequences[0]) : 0); // Get their length
+    if (negseqlen != seqlen) { // SeqLen and negSeqLen must be the equals
+      fprintf(stderr, "Error: negative sequences length (%d) must be equals to default sequences length (%d).\n", seqlen, negseqlen);
+      exit(EXIT_FAILURE);
+    }
+    if (!options.bg_source) { // Get their BG
+      negbg_freqs = calc_bg_from_fastas(options.alphabet, negseqN, negative_sequences);
+    }
+    // Part 2 - Initialize motifs database with negative BG
+    neg_dbs = mm_malloc(sizeof(MOTIF_DB_T*) * arraylst_size(options.motif_sources));
+    ARRAYLST_T * uniques_neg_motifs_IDs = arraylst_create();
+    for (i = 0; i < arraylst_size(options.motif_sources); i++) {
+      char* db_source;
+      db_source = (char*) arraylst_get(i, options.motif_sources);
+      neg_dbs[i] = read_motifs(i, db_source, options.bg_source, &negbg_freqs, options.pseudocount, options.selected_motifs, options.alphabet, uniques_neg_motifs_IDs);
+    }
+    for (i = 0; i < arraylst_size(uniques_neg_motifs_IDs); i++) {
+      arraylst_remove(i, uniques_neg_motifs_IDs);
+    }
+    // Part 3 - Initialize negative counts
+    memset(&negseq_sites, 0, sizeof(SEQ_SITES_T));
+    negative_counts.allocated = ((2 * negseqlen) - 1);
+    negative_counts.sites = mm_malloc(sizeof(double) * negative_counts.allocated);
+    // Part 4 - Initialize things for both strands computation
+    if (options.scan_both_strands == TRUE) {
       average_freq_with_complement(options.alphabet, negbg_freqs);
       normalize_subarray(0, alph_size(options.alphabet, ALPH_SIZE), 0.0, negbg_freqs);
       calc_ambigs(options.alphabet, FALSE, negbg_freqs);
@@ -1315,11 +1330,6 @@ int main(int argc, char *argv[]) {
   counts.allocated = ((2 * seqlen) - 1);
   counts.sites = mm_malloc(sizeof(double) * counts.allocated);
 
-  if (options.neg_sequences) {
-    memset(&negseq_sites, 0, sizeof(SEQ_SITES_T));
-    negative_counts.allocated = ((2 * negseqlen) - 1);
-    negative_counts.sites = mm_malloc(sizeof(double) * negative_counts.allocated);
-  }
 // prepare the motifs stats list
   stats_list = arraylst_create();
 // prepare the other vars
@@ -1327,7 +1337,9 @@ int main(int argc, char *argv[]) {
   pos_pssm = NULL;
   rev_motif = NULL;
   rev_pssm = NULL;
+  neg_motif = NULL;
   neg_pos_pssm = NULL;
+  neg_rev_motif = NULL;
   neg_rev_pssm = NULL;
 
   for (db_i = 0; db_i < arraylst_size(options.motif_sources); db_i++) {
@@ -1342,12 +1354,6 @@ int main(int argc, char *argv[]) {
         rev_motif = dup_rc_motif(motif);
         rev_pssm = make_pssm(bg_freqs, rev_motif);
       }
-      if (options.neg_sequences) {
-        neg_pos_pssm = make_pssm(negbg_freqs, motif);
-        if (options.scan_both_strands)
-          neg_rev_pssm = make_pssm(negbg_freqs, rev_motif);
-      }
-
       // reset the counts
       for (i = 0; i < counts.allocated; i++)
         counts.sites[i] = 0;
@@ -1356,15 +1362,23 @@ int main(int argc, char *argv[]) {
       for (i = 0; i < seqN; i++) {
         score_sequence(&options, sequences[i], pos_pssm, rev_pssm, &seq_sites, &counts);
       }
-      //print_counts(&counts);
-      if (options.neg_sequences) {
+
+      if (options.neg_sequences) { // If using negative dataset
+        neg_db = neg_dbs[db_i];
+        neg_motif = (MOTIF_T *) arraylst_get(motif_i, neg_db->motifs); // Get the negative motif
+        neg_pos_pssm = make_pssm(negbg_freqs, neg_motif); // Create negative PSSM
+        if (options.scan_both_strands) {
+          neg_rev_motif = dup_rc_motif(neg_motif); // Create reverse negative motif
+          neg_rev_pssm = make_pssm(negbg_freqs, neg_rev_motif); // Create reverse negative PSSM
+        }
+        // reset the negative counts
         for (i = 0; i < negative_counts.allocated; i++)
           negative_counts.sites[i] = 0;
         negative_counts.total_sites = 0;
+        // scan the negative sequences
         for (i = 0; i < negseqN; i++) {
           score_sequence(&options, negative_sequences[i], neg_pos_pssm, neg_rev_pssm, &negseq_sites, &negative_counts);
         }
-        //print_counts(&negative_counts);
       }
       // DEBUG check that the sum of the sites is close to the site count
       double sum_check = 0, sum_diff;
@@ -1492,11 +1506,12 @@ int main(int argc, char *argv[]) {
       // Free memory associated with this motif.
       free_pssm(pos_pssm);
       free_pssm(rev_pssm);
+      destroy_motif(rev_motif);
       if (options.neg_sequences) {
         free_pssm(neg_pos_pssm);
         free_pssm(neg_rev_pssm);
+        destroy_motif(neg_rev_motif);
       }
-      destroy_motif(rev_motif);
     }
   }
   if (json)
@@ -1525,10 +1540,16 @@ int main(int argc, char *argv[]) {
   free_array(bg_freqs);
   free(counts.sites);
   free(seq_sites.sites);
+
   if (options.neg_sequences) {
-    for (i = 0; i < negseqN; ++i)
+    for (i = 0; i < negseqN; ++i) {
       free_seq(negative_sequences[i]);
+    }
     free(negative_sequences);
+    for (i = 0; i < arraylst_size(options.motif_sources); i++) {
+      free_db(neg_dbs[i]);
+    }
+    free(neg_dbs);
     free_array(negbg_freqs);
     free(negative_counts.sites);
     free(negseq_sites.sites);
