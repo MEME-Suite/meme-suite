@@ -34,19 +34,10 @@ typedef struct params {
 // struct for enrichment
 typedef struct enrichment_stats {
   int count;			// number of sequences with word
+  int neg_count;		// number of negative sequences with word
   int last;			// index of last sequence with word
   double log_pvalue;		// p-value of word
 } ENRICHMENT_STATS;
-
-/* User input parameters */
-static char *posfile = NULL; /* positive examples */
-static char *negfile = NULL;  /* negative examples */
-static char *alph = "DNA";  /* default alphabet IUPAC protein 1-letter */
-static BOOLEAN revcomp = TRUE; /* use reverse complement strand of DNA */
-static int w = 0;   /* width of motifs */
-static int min_w = MIN_W; /* minimum W0 to try */
-static int max_w = MAX_W; /* maximum W0 to try */
-static int seed = 0;    /* random number seed */
 
 /*
   subroutines
@@ -54,33 +45,27 @@ static int seed = 0;    /* random number seed */
 
 /**********************************************************************/
 /*
-	count_sequences_with_words
+	count_sequences_with_words_strand
 
-	Return a hash table (key, (count, seq_no)), where count 
-	is the number of sequences containing (masked) word (the key)
-	for each (masked) word in the sequences, and seq_no is the 
-	index of the last sequence with the masked_word.
+	Counts all masked words appearing in the given sequences
+	(or on the reverse complement DNA strands if requested).
+
+	Updates a hash table (key, value), where "value" is an
+	ENRICHMENT_STATS object and contains the counts of the
+	masked words.
 */
 /**********************************************************************/
-HASH_TABLE count_sequences_with_words (
+static void count_sequences_with_words_strand (
   DATASET *dataset,		// the sequences
-  char *mask 			// mask specifying key positions in words: 
-				// 'X' - key position
-				// '.' - don't care position
+  BOOLEAN revcomp,		// count on reverse complement DNA strand if TRUE
+  int w,			// width of word
+  int w_key,			// width of masked word (# "care" positions in mask)
+  int *key_indices, 		// list of "care" positions in mask
+  HASH_TABLE ht			// hash table to update
 ) {
   int i, ii;
 
-  // create a hash table to contain the (word, (count, seq_no)) entries
-  HASH_TABLE ht = hash_create(HT_SIZE1);
-
-  // convert the mask into a list of key position indices
-  int w = strlen(mask);		// length of word
-  int *key_indices = NULL;	// list of indices
-  Resize(key_indices, w, int); 
-  for (i=ii=0; i<w; i++) if (mask[i] == 'X') key_indices[ii++] = i;
-
   // create space for a masked word key
-  int w_key = ii;		// width of key (# key positions in mask)
   char *key = NULL;		// (masked) word
   if (w_key < w) Resize(key, w_key+1, char);
 
@@ -90,13 +75,18 @@ HASH_TABLE count_sequences_with_words (
   int n = dataset->n_samples;
   SAMPLE **samples = dataset->samples;	// the sequence objects
   int seq_no;
-  for (seq_no=0; seq_no<n; seq_no++) {	// loop over sequences
+  // loop over sequences
+  for (seq_no=0; seq_no<n; seq_no++) {
     SAMPLE *s = samples[seq_no];// the sequence object
     char *seq = s->seq;		// ASCII sequence
     int m = s->length - w + 1;	// # positions for word
     char *r;			// pointer to current word for speed
     char *end = NULL;		// pointer to character past end of word
     char save = '\0';		// character past end of word
+
+    // convert in place to reverse complement strand if requested
+    if (revcomp) invcomp_dna(seq, s->length);
+
     for (ii=0,r=seq; ii<m; ii++,r++) {	// loop over words in sequence
       if (w_key < w) {		// use masked word as key
         int j;
@@ -136,12 +126,140 @@ HASH_TABLE count_sequences_with_words (
 
     } // loop over words in sequence
 
+    // convert in place back to original sequence if necessary
+    if (revcomp) invcomp_dna(seq, s->length);
   } // loop over sequences
 
+  // free
+  if (w_key < w) free(key);
+
+} // count_sequences_with_words_strand
+
+
+/**********************************************************************/
+/*
+	combine_sequence_counts_from_strands
+*/
+/**********************************************************************/
+static void combine_sequence_counts_from_strands (
+  HASH_TABLE ht, 				// hash table to update
+  int w_key					// width of keys
+) {
+
+  // Get keys from hash table
+  char *rc_key = NULL;
+  Resize(rc_key, w_key, char);
+  STRING_LIST_T *keys = hash_get_keys(ht);
+  int n_keys = get_num_strings(keys);
+
+  // combine counts for each entry in hash table
+  int i;
+  for (i=0; i<n_keys; i++) {
+    char *key = get_nth_string(i, keys);
+
+    // get entry for key
+    HASH_TABLE_ENTRY *hte = hash_lookup_str(key, ht);
+
+    // check in case entry for this key already got removed earlier in the loop
+    if (!hte) continue;
+
+    // get reverse complement of key
+    strcpy(rc_key, key);
+    invcomp_dna(rc_key, w_key);
+
+    // get entry for reverse complement key
+    HASH_TABLE_ENTRY *rc_hte = hash_lookup_str(rc_key, ht);
+
+    // combine the counts if the reverse complement entry exists
+    if (rc_hte) {
+      ENRICHMENT_STATS *value = hash_get_entry_value(hte);
+      ENRICHMENT_STATS *rc_value = hash_get_entry_value(rc_hte);
+      value->count += rc_value->count;
+    }
+
+    // change the key of the entry if the reverse complement key is "smaller"
+    if (strcmp(rc_key, key) < 0) {  
+      ENRICHMENT_STATS *value = hash_get_entry_value(hte);
+      if (rc_hte) {
+	// update value of existing rc_hte
+	ENRICHMENT_STATS *rc_value = hash_get_entry_value(rc_hte);
+	memcpy(rc_value, value, sizeof(value));
+      } else {
+	// create new rc_hte with the value of the hte
+	ENRICHMENT_STATS *rc_value = NULL;
+	Resize(rc_value, 1, ENRICHMENT_STATS);
+	memcpy(rc_value, value, sizeof(value));
+	hash_insert_str_value(rc_key, value, ht);
+      }
+      // Remove the existing hte with the larger key
+      // FIXME: need to free value
+      hash_remove_str(key, ht);
+    }
+
+  } // loop over entries in hash table
+
+  // free
+  myfree(rc_key); 
+  free_string_list(keys);
+
+} // combine_sequence_counts_from_strands
+
+
+/**********************************************************************/
+/*
+	count_sequences_with_words
+
+	Counts all masked words appearing in the given sequences
+	(and in the reverse complement DNA strands if requested
+	in dataset object).
+
+	Returns a hash table (key, value), where "value" is an
+	ENRICHMENT_STATS object and contains the counts of the
+	masked words.
+*/
+/**********************************************************************/
+static HASH_TABLE count_sequences_with_words (
+  DATASET *dataset,		// the sequences
+  char *mask 			// mask specifying key positions in words: 
+				// 'X' - key position
+				// '.' - don't care position
+) {
+
+  // create a hash table to contain the (word, value) entries
+  // FIXME: need to add parameter for "destroy_entry" function.
+  HASH_TABLE ht = hash_create(HT_SIZE1);
+
+  // convert the mask into a list of key position indices
+  int i;
+  int w = strlen(mask);		// length of word
+  int *key_indices = NULL;	// list of indices
+  Resize(key_indices, w, int); 
+  int w_key;			// number of "care" positions in mask
+  for (i=w_key=0; i<w; i++) if (mask[i] == 'X') key_indices[w_key++] = i;
+
+  // Determine if mask is symmetrical.
+  BOOLEAN sym_mask = TRUE;
+  for (i=0; sym_mask && i<w/2; i++) {
+    if (mask[i] != mask[w-i-1]) sym_mask = FALSE;
+  }
+
+  // Count all the number of sequences containing each (masked) word in.
+  // the given sequences
+  count_sequences_with_words_strand(dataset, FALSE, w, w_key, key_indices, ht);
+
+  // Include matches on opposite strand if requested and mask is not symmetrical.
+  if (dataset->invcomp && !sym_mask) {
+    count_sequences_with_words_strand(dataset, TRUE, w, w_key, key_indices, ht);
+  }
+
+  // Combine counts for reverse complements if requested and the mask is symmetrical.  
+  // Store entry only for the alphabetically smaller word.
+  if (dataset->invcomp && sym_mask) {
+    combine_sequence_counts_from_strands(ht, w_key);
+  }
 
   // free
   myfree(key_indices);	
-  if (w_key < w) free(key);
 
   return(ht);
 } // count_sequences_with_words
@@ -156,33 +274,19 @@ HASH_TABLE count_sequences_with_words (
 	Counts the number of positive and negative sequences that
 	contain each word in the positive sequences.
 	Computes the Fisher exact test for positive enrichment.
+
+	Returns hash table containin p-values of all positive words.
+	FIXME: Updates PSP in positive dataset.
 */
 /**********************************************************************/
-void sequence_enrichment (
-  DATASET *pos_dataset,		// the (positive) sequences
+static HASH_TABLE sequence_enrichment (
+  DATASET *pos_dataset,		// the positive sequences
   DATASET *neg_dataset,  	// the negative sequences
-  PARAMS *params		// model parameters
+  char *mask			// word specifying width and position
+				// of don't cares
 ) {
   assert(pos_dataset != NULL);
   assert(neg_dataset != NULL);
-
-    //int a = 17;
-    //int b = 1;
-    //int c = 18;
-    //int d = 0;
-    //double log_p = log_hypergeometric(a, b, c, d);
-    // FIXME debug print
-    //fprintf(params->outfile, "a %d b %d c %d d %d %g %.2e\n",  
-//	a, b, c, d, log_p, exp(log_p));
- // return(NULL);
-  
-
-  int w = params->minw;
-  char *mask = NULL;
-  Resize(mask, w+1, char);
-  int i;
-  for (i=0; i<w; i++) mask[i]='X';
-  mask[i] = '\0';
 
   // Count the number of times each word occurs in the positive and
   // negative sequences.
@@ -191,11 +295,12 @@ void sequence_enrichment (
 
   // Compute the Fisher p-value of each positive word and store
   // the log(p-value) in the hash table entry for the word.
-  // Save the best word and its log(p-value).
-  char *best_word;
+  // Save the best entry and its log(p-value).
+  HASH_TABLE_ENTRY *best_entry = NULL;
   double best_log_pvalue = 0;
   STRING_LIST_T *keys = hash_get_keys(pos_counts);
   int n_keys = get_num_strings(keys);
+  int i;
   for (i=0; i<n_keys; i++) {
     char *key = get_nth_string(i, keys);
     HASH_TABLE_ENTRY *hte1 = hash_lookup_str(key, pos_counts);
@@ -207,23 +312,30 @@ void sequence_enrichment (
       ENRICHMENT_STATS *neg_value = hash_get_entry_value(hte2);
       neg_count = neg_value->count;
     }
+    // save negative count in positive hash table entry for debug
+    pos_value->neg_count = neg_count;
+    // compute p-value using Fisher Exact Test
     double log_p = getLogFETPvalue(pos_count, pos_dataset->n_samples,
       neg_count, neg_dataset->n_samples, 0.5);
-    // FIXME debug print
-    fprintf(params->outfile, "%d key %s pos %d neg %d pv %g %.2e\n", i, key, 
-      pos_count, neg_count, exp(log_p), log_p);
-    pos_value->log_pvalue = log_p;
-    // update the best word and its log(p-value)
+    pos_value->log_pvalue = log_p;		// save result in positive hash table entry
+    // record the best entry and its log(p-value)
     if (log_p < best_log_pvalue) {
-      best_word = key;
+      best_entry = hte1;
       best_log_pvalue = log_p;
     }
   }
-  fprintf(params->outfile, "best word %s pvalue %.2e \n", best_word, exp(best_log_pvalue));
+  char *best_key = hash_get_entry_key(best_entry);
+  ENRICHMENT_STATS *best_value = hash_get_entry_value(best_entry);
+  fprintf(stderr, "best word %s pvalue %.2e (log %.2f) pos %d neg %d\n", best_key, exp(best_log_pvalue), 
+    best_log_pvalue, best_value->count,      best_value->neg_count);
 
   // free space
-  myfree(mask);
-} // sequence enrichment
+  free_string_list(keys);
+  //FIXME free neg_counts
+
+  return(pos_counts);
+} // sequence_enrichment
+
 
 /**********************************************************************/
 /*
@@ -235,19 +347,32 @@ void sequence_enrichment (
 void new_starts(
   DATASET *pos_dataset,		// the (positive) sequences
   DATASET *neg_dataset,  	// the negative sequences
-  PARAMS *params		// model parameters
+  char *mask,			// word mask
+  EN_OBJ_FN obj_fun		// objective function
 )
 {
   char *alphabet;		// alphabet for sequences
   int alength;			// length of alphabet
+  HASH_TABLE pos_words;		// hash table with p-values of all positive words
 
-  fprintf(params->outfile, "howdy from new_starts\n");
+  //
+  // create mask specifying width of words to search for and don't care positions
+  //
+  //int w = params->minw;
+  //char *mask = NULL;
+  //Resize(mask, w+1, char);
+  //int i;
+  //for (i=0; i<w; i++) mask[i]='X';
+  //mask[i] = '\0';
 
-  if (params->obj_fun == 1) {
-    sequence_enrichment(
+  //
+  // get enrichment p-values of all words in the positive sequences 
+  //
+  if (obj_fun == DE) {		// discriminative enrichment
+    pos_words = sequence_enrichment(
       pos_dataset,		// the (positive) sequences
       neg_dataset,  		// the negative sequences
-      params			// parameters
+      mask			// width and position of don't cares
     );
   }
   
@@ -274,6 +399,17 @@ int main(
   PARAMS params;		// model parameters
   FILE *outfile = stdout;
 
+/* User input parameters */
+  char *posfile = NULL;	/* positive examples */
+  char *negfile = NULL;	/* negative examples */
+  char *alph = "DNA";	/* default alphabet IUPAC protein 1-letter */
+  int w = 0;		/* width of motifs */
+  int min_w = MIN_W;	/* minimum W0 to try */
+  int max_w = MAX_W;	/* maximum W0 to try */
+  int seed = 0;		/* random number seed */
+  BOOLEAN revcomp = TRUE;	/* use reverse complement strand of DNA */
+  char *mask = "XXXXXX";
+
   (void) myclock();             // record CPU time
 
   //get the command line arguments
@@ -294,8 +430,9 @@ int main(
      FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alph = "DNA");
      FLAG_OPTN(1, protein, \t\tsequences use protein alphabet,
        alph = "PROTEIN");
-     FLAG_OPTN(1, norc, \t\tonly allow sites given DNA strand,
+     FLAG_OPTN(1, norc, \t\t\tonly allow sites given DNA strand,
        revcomp = FALSE);
+     DATA_OPTN(1, mask, <mask>, \t\tword mask, mask = _OPTION_);
      DATA_OPTN(1, w, <w>, \t\tmotif width, w = atoi(_OPTION_));
      DATA_OPTN(1, minw, <minw>, \t\tminimum motif width,
 	       min_w = atoi(_OPTION_));
@@ -335,13 +472,16 @@ int main(
     neg_dataset->dna = !strcmp(alph, "DNA");
   }
 
-  // Search for most "enriched" starting points.
   params.obj_fun = 1;
   params.minw = w ? w : min_w;
   params.maxw = w ? w : max_w;
   params.rc = revcomp;
   params.outfile = outfile;
-  new_starts(pos_dataset, neg_dataset, &params);
+
+
+  // Search for most "enriched" starting points.
+  new_starts(pos_dataset, neg_dataset, mask, DE);
+  //myfree(mask);
 
   /* display elapsed time */
   fprintf(outfile, "\n\n\nTime %5.2f secs.\n\n", myclock()/1E6);

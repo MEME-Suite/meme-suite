@@ -63,6 +63,9 @@ typedef enum {Combine, Separate, Norc, Protein} STYPE;
 /* type of objective function */
 typedef enum {Pv, Ev} OBJTYPE;
 
+/* type of objective function for use during enrichment search */
+typedef enum {EVB, DE, LE, DLE} EN_OBJ_FN;
+
 /* type of objective function for use during branching search */
 typedef enum {LLR_POP, LLR, Likelihood, Class, GLAM} GLOB_OBJ_FN;
 
@@ -308,6 +311,7 @@ typedef struct Dataset {
   double *res_freq;		/* average letter frequencies */
   /* *** MEME parameters *** */
   BOOLEAN dna;      		/* dataset used DNA alphabet */
+  BOOLEAN invcomp;		/* use both DNA strands if TRUE */
   BOOLEAN pal;      		/* DNA palindrome flag:
   		        		0 : no palindromes
 					1 : force DNA palindromes

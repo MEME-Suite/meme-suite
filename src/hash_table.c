@@ -362,7 +362,7 @@ BOOLEAN hash_remove(
 	ensure that the memory for this value is/will be freed by himself!
 
 	Returns TRUE if successful.
-	Returns FALSE if the item already is present.
+	Returns FALSE if the item was not present.
 */
 /**********************************************************************/
 BOOLEAN hash_remove_str(

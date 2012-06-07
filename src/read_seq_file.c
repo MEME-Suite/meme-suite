@@ -136,6 +136,7 @@ DATASET *read_seq_file(
   dataset->alphabet = alpha;
   dataset->psp_w = 0;			// indicates no PSP was read
   dataset->log_psp_w = 0;		// so log_psp will get initialized
+  dataset->invcomp = use_comp;
 
   /* open data file */
   if (file_name == NULL) {

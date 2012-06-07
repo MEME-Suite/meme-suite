@@ -454,6 +454,9 @@ void init_meme(
   /* set dataset alphabet flag */
   dataset->dna = !strcmp(alph, "DNA");
 
+  /* set dataset invcomp flag */
+  dataset->invcomp = revcomp;
+
   /* set the dataset objfun */
   dataset->objfun = objfun;
 
