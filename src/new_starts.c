@@ -393,10 +393,22 @@ static HASH_TABLE sequence_enrichment (
   Resize(best_word, w+1, char);
   // Expand key using mask.
   int ii;
+  int n_indep_tests = get_num_entries(pos_counts);
+  double log_n_indep_tests = log(n_indep_tests);
+  double log_evalue = log_n_indep_tests + best_log_pvalue;
+  double log_adj_pvalue = LOGEV(log_n_indep_tests, best_log_pvalue);
   for (i=ii=0; i<=w; i++) best_word[i] = (mask[i] == 'X') ? best_key[ii++] : mask[i];
-  fprintf(stderr, "best word %s (%s) pvalue %.2e (log %.2f) pos %d neg %d pos_seq %d neg_seq %d\n", 
+  fprintf(stdout, "best word %s (%s) pvalue %.2e (log %.2f) pos %d neg %d pos_seq %d neg_seq %d words_tested %d E-value %.2e\n", 
     best_word, best_key, exp(best_log_pvalue), best_log_pvalue, best_value->count, best_value->neg_count,
-    pos_dataset->n_samples, neg_dataset->n_samples);
+    pos_dataset->n_samples, neg_dataset->n_samples, n_indep_tests, exp(log_evalue));
+
+  // compute and print the adjusted p-value of the best word
+  double m1, e1;
+  exp10_logx(log_adj_pvalue/log(10.0), m1, e1, 1);
+  double m2, e2;
+  exp10_logx(log_evalue/log(10.0), m2, e2, 1);
+  fprintf(stdout, "ADJ_PVALUE %6.3fe%+04.0f E_VALUE %3.1fe%+04.0f\n", m1, e1, m2, e2);
+
   myfree(best_word);
 
   // free space
@@ -550,7 +562,7 @@ int main(
   params.outfile = outfile;
 
   // FIXME: Print changeset.
-  system("csh -c 'hg log -l 1 ~/meme_hg/new-stats/src/new_starts.c | grep changeset:'; ls -l new_starts.c | colex 6 7 8 9");
+  system("csh -c 'set dir = ~/meme_hg/new-stats/src; hg log -l 1 $dir/new_starts.c | grep changeset: ; ls -l $dir/new_starts.c | colex 6 7 8 9'");
 
   // Search for most "enriched" starting points.
   new_starts(pos_dataset, neg_dataset, mask, DE);
