@@ -510,22 +510,6 @@ static MOTIF_STATS_T* find_best_stat(ARRAYLST_T* array_stats) {
 }
 
 /*************************************************************************
- * Initialize, compute, free and return the Fisher Exact Test with:
- *   a: successes of dataset 1
- *   b: successes of dataset 2
- *   c: total of dataset 1
- *   d: total of dataset 2
- *************************************************************************/
-static double fisher_exact_test(int a, int b, int c, int d) {
-  /*fisher_exact_init(a + b + c + d);
-   double result = fet(a, b, c, d);
-   free(log_factorial);
-   return result;*/
-  return hypergeometric(d - b, b, c - a, a);
-  //return (result == 0) ? 10e10 : result;
-}
-
-/*************************************************************************
  * Create and return and empty stat
  *************************************************************************/
 static MOTIF_STATS_T* create_empty_stat(MOTIF_DB_T* db, MOTIF_T* motif, SITE_COUNTS_T* counts, double max_sites, int max_bins, int is_centered, int sequence_length, int position) {
@@ -593,7 +577,15 @@ static ARRAYLST_T* compute_stats(int max_window, int sequence_length, MOTIF_DB_T
     window_counts = counts->sites[middle];
     if (fisher) {
       negative_window_counts = negative_counts->sites[middle];
-      stats_tmp->log_pvalue = fisher_exact_test(floor(window_counts + 0.5), floor(negative_window_counts + 0.5), floor(counts->total_sites + 0.5), floor(negative_counts->total_sites + 0.5));
+
+      //stats_tmp->log_pvalue = fisher_exact_test(floor(window_counts + 0.5), floor(negative_window_counts + 0.5), floor(counts->total_sites + 0.5), floor(negative_counts->total_sites + 0.5));
+      stats_tmp->log_pvalue = getLogFETPvalue(
+        floor(window_counts + 0.5), 			// Positive successes
+        floor(counts->total_sites + 0.5), 		// Positives
+        floor(negative_window_counts + 0.5), 		// Negative successes
+        floor(negative_counts->total_sites + 0.5),	// Negatives
+        1.0						// short-circuit threshold
+      );
       stats_tmp->negative_central_sites = negative_window_counts;
     }
     else {
@@ -613,7 +605,16 @@ static ARRAYLST_T* compute_stats(int max_window, int sequence_length, MOTIF_DB_T
     if (fisher) {
       negative_window_counts += negative_counts->sites[middle - window];
       negative_window_counts += negative_counts->sites[middle + window];
-      stats_tmp->log_pvalue = fisher_exact_test(floor(window_counts + 0.5), floor(negative_window_counts + 0.5), floor(counts->total_sites + 0.5), floor(negative_counts->total_sites + 0.5));
+
+//      stats_tmp->log_pvalue = fisher_exact_test(floor(window_counts + 0.5), floor(negative_window_counts + 0.5), floor(counts->total_sites + 0.5), floor(negative_counts->total_sites + 0.5));
+      stats_tmp->log_pvalue = getLogFETPvalue(
+        floor(window_counts + 0.5), 			// Positive successes
+        floor(counts->total_sites + 0.5), 		// Positives
+        floor(negative_window_counts + 0.5), 		// Negative successes
+        floor(negative_counts->total_sites + 0.5),	// Negatives
+        1.0						// short-circuit threshold
+      );
+
       stats_tmp->negative_central_sites = negative_window_counts;
     }
     else {

@@ -125,7 +125,6 @@ libcommon_la_SOURCES = \
   evomodel_with_loss.c \
   fasta-io.c \
   fisher_exact.c \
-  fisher_exact.h \
   fitevd.c \
   gendb.c \
   hash_alph.c \

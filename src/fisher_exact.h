@@ -28,25 +28,13 @@ void fisher_exact(int a, //x[0,0]
 
 double* fisher_exact_get_log_factorials();
 
-// Hypergeometric functions
-double lngamm(int z);
-double log_sum1(double logx, double logy, double _mm_nats);
-double log_sum(double logx, double logy, double _mm_nats);
-double lnfact(int n);
-double lnbico(int n, int k);
-double log_hyper_323(int n11, int n1_, int n_1, int n);
-double log_hyper0(int n11i, int n1_i, int n_1i, int ni);
-double log_hyper(int n11);
-double hypergeometric(int a1, int a2, int b1, int b2);
-// Global constants for hypergeometric computation
-double _log_sprob;
-double _sn;
-double _sn11;
-double _sn1_;
-double _sn_1;
-double _log10;
-double _log0_99999999;
-double _log1_00000001;
-double _mm_nats;
+// Faster Fisher Exact Test
+double getLogFETPvalue(
+  double p,     // positive successes
+  double P,     // positives
+  double n,     // negative successes
+  double N,     // negatives
+  double log_pthresh    // short-circuit value
+);
 
 #endif /* FISHER_EXACT_H_ */
