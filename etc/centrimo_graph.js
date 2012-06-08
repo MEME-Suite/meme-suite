@@ -236,8 +236,6 @@ var CentrimoGraph = function(rset, window_weights, fine_text, start, end) {
   }
   this.fine_text = fine_text;
   this.lines = [];
-  trim_left;
-  trim_right;
   for (i = 0; i < rset.count(); i++) {
     result = rset.get(i);
     x = [];
@@ -248,13 +246,16 @@ var CentrimoGraph = function(rset, window_weights, fine_text, start, end) {
     } else if (trim_left < xpos) {
       trim_left = xpos;
     }
-    positions = result.site_counts.length - window_weights.length;
+    positions = result.site_counts.length - window_weights.length + 1;
     for (j = 0; j < positions; j++, xpos += 1) {
       ypos = 0;
-      for (k = 0; k < window_weights.length; k++) {
-        ypos += window_weights[k] * result.site_counts[j + k];
+      // avoid division by zero when no sites are found
+      if (result.total_sites > 0) {
+        for (k = 0; k < window_weights.length; k++) {
+          ypos += window_weights[k] * result.site_counts[j + k];
+        }
+        ypos /= result.total_sites;
       }
-      ypos /= result.total_sites;
       x.push(xpos);
       y.push(ypos);
     }

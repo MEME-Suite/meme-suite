@@ -728,8 +728,8 @@ function evstr(motif) {
 function make_link(text, url) {
   var textNode = null;
   var link = null;
-  if (text) textNode = document.createTextNode(text);
-  if (url) {
+  if (typeof text !== "undefined" && text !== null) textNode = document.createTextNode(text);
+  if (typeof url === "string") {
     if (url.indexOf("//") == -1) {
       url = "http://" + url;
     }
@@ -762,7 +762,7 @@ function make_swatch(colouri) {
 function add_cell(row, node, cls) {
   var cell = row.insertCell(row.cells.length);
   if (node) cell.appendChild(node);
-  if (cls) cell.className = cls;
+  if (typeof cls === "string") cell.className = cls;
 }
 
 /*
@@ -772,7 +772,7 @@ function add_cell(row, node, cls) {
  */
 function add_text_cell(row, text, cls) {
   var node = null;
-  if (text) node = document.createTextNode(text);
+  if (typeof text !== "undefined" && text != null) node = document.createTextNode(text);
   add_cell(row, node, cls);
 }
 
