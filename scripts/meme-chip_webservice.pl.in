@@ -324,6 +324,7 @@ sub dir_listing {
   my $dirh;
   opendir($dirh, $dir);
   while (readdir($dirh)) {
+    next if ($_ eq '.' || $_ eq '..');
     my $file = catfile($dir, $_);
     if (-d $file) {
       unless (-l $file) { # skip symlinks
