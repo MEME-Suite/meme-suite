@@ -534,9 +534,25 @@ static MOTIF_STATS_T* create_empty_stat(MOTIF_DB_T* db, MOTIF_T* motif, SITE_COU
 }
 
 /*************************************************************************
- * Compute the motif enrichment using given parameters.
+	compute_stats
+
+	Computes the enrichment of a single motif in each window
+        centered at a given position.
+	If fisher==TRUE, does discriminative enrichment between the
+	positive and negative sequences.  Otherwise, does local
+	enrichment (window vs rest of sequence).
+
  *************************************************************************/
-static ARRAYLST_T* compute_stats(int max_window, int sequence_length, MOTIF_DB_T* db, MOTIF_T* motif, SITE_COUNTS_T* counts, int position, BOOLEAN_T fisher, SITE_COUNTS_T* negative_counts) {
+static ARRAYLST_T* compute_stats(
+  int max_window, 			// maximum window width to try
+  int sequence_length, 			// length of all input sequences
+  MOTIF_DB_T* db, 			// ??
+  MOTIF_T* motif, 
+  SITE_COUNTS_T* counts, 		// ??
+  int position, 			// position of the center of the window
+  BOOLEAN_T fisher, 			// Do discriminative enrichment if TRUE
+  SITE_COUNTS_T* negative_counts
+) {
   ARRAYLST_T* array_stats = arraylst_create();
   // get the number of bins that the motif could possibly have landed in
   int max_bins = sequence_length - get_motif_length(motif) + 1;
