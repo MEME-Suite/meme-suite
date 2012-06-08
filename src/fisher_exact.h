@@ -12,8 +12,9 @@
 
 #ifndef FISHER_EXACT_H_
 #define FISHER_EXACT_H_
-
+double* log_factorial;
 void fisher_exact_init(int len);
+double fet(int a, int b, int c, int d);
 void fisher_exact_destruct();
 void fisher_exact(int a, //x[0,0]
 				  int b, //x[0,1]
@@ -26,5 +27,14 @@ void fisher_exact(int a, //x[0,0]
 				  );
 
 double* fisher_exact_get_log_factorials();
+
+// Faster Fisher Exact Test
+double getLogFETPvalue(
+  double p,     // positive successes
+  double P,     // positives
+  double n,     // negative successes
+  double N,     // negatives
+  double log_pthresh    // short-circuit value
+);
 
 #endif /* FISHER_EXACT_H_ */
