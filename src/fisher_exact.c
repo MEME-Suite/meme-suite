@@ -313,9 +313,9 @@ double getLogFETPvalue(
   double log_pthresh	// short-circuit value
 ) {
   double log_pvalue; 
-  // check that p-value is less than 0.5
+  // check that p-value is less than log_pthresh (short-circuit value)
   // if (p/P > n/N) {
-  if ((p * N > n * P) && (log_hyper_323(p,P,n+p,N+P) < log_pthresh)) {
+  if (log_pthresh == 0 || ((p * N > n * P) && (log_hyper_323(p,P,n+p,N+P) < log_pthresh))) {
     //  apply Fisher Exact test (hypergeometric p-value)
     log_pvalue = log_getFETprob(N-n, n, P-p, p);
   } else {

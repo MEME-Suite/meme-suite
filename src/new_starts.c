@@ -22,6 +22,7 @@
 
 //FIXME
 static BOOLEAN new = FALSE;
+static double fisher_max_p = 0.5;
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
@@ -510,6 +511,8 @@ int main(
      DATA_OPTN(1, neg, <negdataset>,
        \tfile containing negative example sequences, negfile = _OPTION_);
      FLAG_OPTN(1, new, \t\t\tuse fast method, new = TRUE);
+     DATA_OPTN(1, maxp, <maxp>, \t\tshort-circuit threshold for FET,
+       fisher_max_p = atof(_OPTION_));
      FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alph = "DNA");
      FLAG_OPTN(1, protein, \t\tsequences use protein alphabet,
        alph = "PROTEIN");
