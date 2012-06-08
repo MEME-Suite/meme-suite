@@ -182,6 +182,7 @@ static void count_sequences_with_words_both_strands (
     //
     // Special code for handling unsymmetrical mask when scanning both
     // DNA strands.
+    //
     if (!new && revcomp && !sym_mask) {
       // convert sequence in place to reverse complement
       invcomp_dna(seq, s->length);
@@ -393,8 +394,9 @@ static HASH_TABLE sequence_enrichment (
   // Expand key using mask.
   int ii;
   for (i=ii=0; i<=w; i++) best_word[i] = (mask[i] == 'X') ? best_key[ii++] : mask[i];
-  fprintf(stderr, "best word %s (%s) pvalue %.2e (log %.2f) pos %d neg %d\n", 
-    best_word, best_key, exp(best_log_pvalue), best_log_pvalue, best_value->count, best_value->neg_count);
+  fprintf(stderr, "best word %s (%s) pvalue %.2e (log %.2f) pos %d neg %d pos_seq %d neg_seq %d\n", 
+    best_word, best_key, exp(best_log_pvalue), best_log_pvalue, best_value->count, best_value->neg_count,
+    pos_dataset->n_samples, neg_dataset->n_samples);
   myfree(best_word);
 
   // free space
@@ -547,6 +549,8 @@ int main(
   params.rc = revcomp;
   params.outfile = outfile;
 
+  // FIXME: Print changeset.
+  system("csh -c 'hg log -l 1 new_starts.c | grep changeset'");
 
   // Search for most "enriched" starting points.
   new_starts(pos_dataset, neg_dataset, mask, DE);
