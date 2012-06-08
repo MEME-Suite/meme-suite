@@ -22,7 +22,7 @@
 
 //FIXME
 static BOOLEAN new = FALSE;
-static double fisher_max_p = 0.5;
+static double fisher_max_p = 1;
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
@@ -100,8 +100,6 @@ static void count_sequences_with_words_both_strands (
 ) {
   int i, ii, j, k;
   BOOLEAN revcomp = (dataset->dna && dataset->invcomp);		// use both DNA strands
-
-//FIXME
 
   // create space for a masked word key
   char *key = NULL;		// (masked) word
@@ -355,13 +353,24 @@ static HASH_TABLE sequence_enrichment (
   // Compute the Fisher p-value of each positive word and store
   // the log(p-value) in the hash table entry for the word.
   // Save the best entry and its log(p-value).
-  HASH_TABLE_ENTRY *best_entry = NULL;
+  char *best_key = "";
   double best_log_pvalue = 0;
   STRING_LIST_T *keys = hash_get_keys(pos_counts);
   int n_keys = get_num_strings(keys);
+  char *alphabet = pos_dataset->alphabet;
+  int w_key = strlen(get_nth_string(0, keys));
   int i;
   for (i=0; i<n_keys; i++) {
+    // get the next key
     char *key = get_nth_string(i, keys);
+
+    // remove keys with ambigous characters
+    if (strspn(key, alphabet) != w_key) {
+      hash_remove_str(key, pos_counts);
+      continue;
+    }
+
+    // get the entries for the key in positive and negative counts hash tables
     HASH_TABLE_ENTRY *hte1 = hash_lookup_str(key, pos_counts);
     ENRICHMENT_STATS *pos_value = hash_get_entry_value(hte1);
     int pos_count = pos_value->count;
@@ -371,26 +380,30 @@ static HASH_TABLE sequence_enrichment (
       ENRICHMENT_STATS *neg_value = hash_get_entry_value(hte2);
       neg_count = neg_value->count;
     }
+
     // save negative count in positive hash table entry for debug
     pos_value->neg_count = neg_count;
+
     // compute p-value using Fisher Exact Test
     double log_p = getLogFETPvalue(pos_count, pos_dataset->n_samples,
-      neg_count, neg_dataset->n_samples, 0.5);
+      neg_count, neg_dataset->n_samples, fisher_max_p);
     pos_value->log_pvalue = log_p;		// save result in positive hash table entry
+
     // record the best entry and its log(p-value)
     if (log_p < best_log_pvalue) {
-      best_entry = hte1;
+      best_key = key;
       best_log_pvalue = log_p;
     }
     //FIXME
-    //fprintf(stderr, "key %s pos %d neg %d log_p %.2f\n", key, pos_count, neg_count, log_p);
+    //fprintf(stdout, "key %s pos %d neg %d pos_seq %d neg_seq %d pvalue %.9f log_pvalue %.2e\n", 
+     // key, pos_count, neg_count, pos_dataset->n_samples, neg_dataset->n_samples, exp(log_p), log_p);
   }
 
   // print the best word
-  char *best_key = hash_get_entry_key(best_entry);
+  HASH_TABLE_ENTRY *best_entry = hash_lookup_str(best_key, pos_counts);
   ENRICHMENT_STATS *best_value = hash_get_entry_value(best_entry);
-  int w = strlen(mask);		// length of word
   char *best_word = NULL;
+  int w = strlen(mask);
   Resize(best_word, w+1, char);
   // Expand key using mask.
   int ii;
