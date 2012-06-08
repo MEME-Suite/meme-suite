@@ -550,7 +550,7 @@ int main(
   params.outfile = outfile;
 
   // FIXME: Print changeset.
-  system("csh -c 'hg log -l 1 new_starts.c | grep changeset'");
+  system("csh -c 'hg log -l 1 ~/meme_hg/new-stats/src/new_starts.c | grep changeset:'; ls -l new_starts.c | colex 6 7 8 9");
 
   // Search for most "enriched" starting points.
   new_starts(pos_dataset, neg_dataset, mask, DE);
