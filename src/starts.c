@@ -258,7 +258,7 @@ static void global_search (
    * Note that a dynamically-resized hashtable could also be used to deal with
    * memory usage concerns. This did not appear necessary in our studies. */
   int n_bins = MIN(max_novel, MAX_BINS);
-  evaluated_seed_ht = hash_create(n_bins);
+  evaluated_seed_ht = hash_create(n_bins, NULL);
 
   // Perform substring search:
   substring_search(sp_matrix, dataset, evaluated_seed_ht, model);

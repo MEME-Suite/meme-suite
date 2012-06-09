@@ -49,6 +49,53 @@ typedef struct enrichment_stats {
 
 /**********************************************************************/
 /*
+	print_enrichment_hte
+
+	Print the word, counts and p-value associated with an
+	enrichment hash table key.
+*/
+/**********************************************************************/
+void print_enrichment_hte(
+  FILE *outfile,			// stream
+  HASH_TABLE ht,			// enrichment hash table
+  char *key,				// key of entry to print
+  char *mask, 				// mask for expanding key
+  int npos,				// # of positive samples
+  int nneg 				// # of negative samples
+) {
+
+  HASH_TABLE_ENTRY *hte = hash_lookup_str(key, ht);
+  if (!hte) die("Cannot find hash table entry with key: %s\n", key);
+  ENRICHMENT_STATS *value = hash_get_entry_value(hte);
+  double log_pvalue = value->log_pvalue;
+  int w = strlen(mask);
+
+  // Expand key using mask.
+  int i, ii;
+  char *word = NULL;
+  Resize(word, w+1, char);
+  for (i=ii=0; i<=w; i++) word[i] = (mask[i] == 'X') ? key[ii++] : mask[i];
+
+  int n_indep_tests = get_num_entries(ht);
+  double log_n_indep_tests = log(n_indep_tests);
+  double log_evalue = log_n_indep_tests + log_pvalue;
+  double log_adj_pvalue = LOGEV(log_n_indep_tests, log_pvalue);
+
+  double m1, e1;
+  exp10_logx(log_adj_pvalue/log(10.0), m1, e1, 1);
+  double m2, e2;
+  exp10_logx(log_evalue/log(10.0), m2, e2, 1);
+  fprintf(outfile, "word %s (%s) pvalue %.2e (log %.2f) pos %d neg %d pos_seq %d neg_seq %d words_tested %d E-value %6.3fe%+04.0f ADJ_PVALUE %6.3fe%+04.0f\n", 
+    word, key, exp(log_pvalue), log_pvalue, value->count, value->neg_count,
+    npos, nneg, n_indep_tests, m2, e2, m1, e1);
+
+  // free
+  myfree(word);
+} // print_enrichment_hte
+
+
+/**********************************************************************/
+/*
 	update_differential_enrichment_entry
 */
 /**********************************************************************/
@@ -261,7 +308,6 @@ static void combine_sequence_counts_from_strands (
 	hash_insert_str_value(rc_key, value, ht);
       }
       // Remove the existing hte with the larger key
-      // FIXME: need to free value
       hash_remove_str(key, ht);
     }
 
@@ -278,9 +324,9 @@ static void combine_sequence_counts_from_strands (
 /*
 	count_sequences_with_words
 
-	Counts all masked words appearing in the given sequences
+	Counts the number of sequences containing each masked word
 	(and in the reverse complement DNA strands if requested
-	in dataset object).
+	in dataset object). 
 
 	Returns a hash table (key, value), where "value" is an
 	ENRICHMENT_STATS object and contains the counts of the
@@ -295,8 +341,7 @@ static HASH_TABLE count_sequences_with_words (
 ) {
 
   // create a hash table to contain the (word, value) entries
-  // FIXME: need to add parameter for "destroy_entry" function.
-  HASH_TABLE ht = hash_create(HT_SIZE1);
+  HASH_TABLE ht = hash_create(HT_SIZE1, NULL);
 
   // convert the mask into a list of key position indices
   int i;
@@ -321,22 +366,130 @@ static HASH_TABLE count_sequences_with_words (
   return(ht);
 } // count_sequences_with_words
 
+/**********************************************************************/
+/*
+	estimate_sequences_with_words
+
+	Estimate the number of sequences that would contain each
+	masked word in a hash table, given the lengths of the sequences 
+	and a background model.
+
+	Returns a hash table containing the estimated counts.
+*/
+/**********************************************************************/
+static HASH_TABLE estimate_sequences_with_words (
+  DATASET *dataset,		// the sequences
+  HASH_TABLE pos_counts,	// hash table whose keys are masked words
+  char *mask			// word specifying width and position
+				// of don't cares
+) {
+  assert(dataset != NULL);
+  assert(pos_counts != NULL);
+
+  int i;
+  BOOLEAN revcomp = (dataset->dna && dataset->invcomp);		// use both DNA strands
+
+  // create a hash table to contain the (word, value) entries
+  HASH_TABLE neg_counts = hash_create(HT_SIZE1, NULL);
+
+  // Loop over each masked word and estimate its count
+  STRING_LIST_T *keys = hash_get_keys(pos_counts);
+  int n_keys = get_num_strings(keys);
+  for (i=0; i<n_keys; i++) {
+    char *key = get_nth_string(i, keys);
+    estimate_sequences_with_given_word(dataset, key, mask, neg_counts);
+  }
+
+  // free space
+
+  return(neg_counts);
+
+} // estimate_sequences_with_words
+
+
+void estimate_sequences_with_given_word(
+  DATASET *dataset,		// the sequences
+  char *key,			// masked word 
+  char *mask,			// word mask
+  HASH_TABLE ht			// hash table to update
+) {
+  int i, ii, j, k;
+  int seq_no;
+  char *alphabet = pos_dataset->alphabet;
+  int w = strlen(mask);		// width of word
+
+  // expand key using mask
+  char *word = NULL;
+  Resize(word, w+1, char);
+  for (i=ii=0; i<=w; i++) word[i] = (mask[i] == 'X') ? key[ii++] : 'X';
+
+  // compute the null probability of the masked word
+  // FIXME: write a fast function
+  double *log_cum_back = NULL;
+  Resize(log_cum_back, w, double);
+  double p = log_cum_back(word, a_cp, order, log_cum_back);
+  myfree(log_cum_back);
+  
+  
+
+  //
+  // estimate number of sequences containing each word
+  //
+
+  // FIXME: for speed, we should create a list of (length, n) and pass it in 
+  // so we don't have to go through the list each time.
+  // loop over sequences
+  int n = dataset->n_samples;
+  SAMPLE **samples = dataset->samples;	// the sequence objects
+  for (seq_no=0; seq_no<n; seq_no++) {
+
+    SAMPLE *s = samples[seq_no];// the sequence object
+    int m = s->length - w + 1;	// # positions for word in sequence
+
+    
+
+    // If scanning both DNA strands with symmetrical mask, use alphabetically smaller
+    // of key and its reverse complement.
+    if (revcomp && sym_mask) {
+      // get reverse complement of key
+      strcpy(rc_key, key);
+      invcomp_dna(rc_key, w_key);
+      if (strcmp(rc_key, key) < 0) key = rc_key;
+    }
+
+    //
+    // update entry for key in hash table
+    //
+    update_differential_enrichment_entry(ht, key, seq_no);
+
+  } // loop over sequences
+
+  // free
+  if (w_key < w) myfree(save_key);
+  if (revcomp) myfree(rc_key);
+
+} // count_sequences_with_words_both_strands
+
+} // estimate_sequences_with_given_word
+
+
 
 /**********************************************************************/
 /*
-	sequence_enrichment
+	differential_sequence_enrichment
 
 	Measure the degree that the positive sequences are enriched
-	in each possible word relative to the negative sequences.
-	Counts the number of positive and negative sequences that
-	contain each word in the positive sequences.
-	Computes the Fisher exact test for positive enrichment.
+	in each possible masked word relative to the negative sequences.
+
+	1) Counts the number of positive and negative sequences that
+	contain each masked word.
+	2) Computes the Fisher exact test for positive enrichment.
 
 	Returns hash table containin p-values of all positive words.
 	FIXME: Updates PSP in positive dataset.
 */
 /**********************************************************************/
-static HASH_TABLE sequence_enrichment (
+static HASH_TABLE differential_sequence_enrichment (
   DATASET *pos_dataset,		// the positive sequences
   DATASET *neg_dataset,  	// the negative sequences
   char *mask			// word specifying width and position
@@ -398,39 +551,119 @@ static HASH_TABLE sequence_enrichment (
     //fprintf(stdout, "key %s pos %d neg %d pos_seq %d neg_seq %d pvalue %.9f log_pvalue %.2e\n", 
      // key, pos_count, neg_count, pos_dataset->n_samples, neg_dataset->n_samples, exp(log_p), log_p);
   }
-
+  
   // print the best word
-  HASH_TABLE_ENTRY *best_entry = hash_lookup_str(best_key, pos_counts);
-  ENRICHMENT_STATS *best_value = hash_get_entry_value(best_entry);
-  char *best_word = NULL;
-  int w = strlen(mask);
-  Resize(best_word, w+1, char);
-  // Expand key using mask.
-  int ii;
-  int n_indep_tests = get_num_entries(pos_counts);
-  double log_n_indep_tests = log(n_indep_tests);
-  double log_evalue = log_n_indep_tests + best_log_pvalue;
-  double log_adj_pvalue = LOGEV(log_n_indep_tests, best_log_pvalue);
-  for (i=ii=0; i<=w; i++) best_word[i] = (mask[i] == 'X') ? best_key[ii++] : mask[i];
-  fprintf(stdout, "best word %s (%s) pvalue %.2e (log %.2f) pos %d neg %d pos_seq %d neg_seq %d words_tested %d E-value %.2e\n", 
-    best_word, best_key, exp(best_log_pvalue), best_log_pvalue, best_value->count, best_value->neg_count,
-    pos_dataset->n_samples, neg_dataset->n_samples, n_indep_tests, exp(log_evalue));
-
-  // compute and print the adjusted p-value of the best word
-  double m1, e1;
-  exp10_logx(log_adj_pvalue/log(10.0), m1, e1, 1);
-  double m2, e2;
-  exp10_logx(log_evalue/log(10.0), m2, e2, 1);
-  fprintf(stdout, "ADJ_PVALUE %6.3fe%+04.0f E_VALUE %3.1fe%+04.0f\n", m1, e1, m2, e2);
-
-  myfree(best_word);
+  printf("best ");
+  print_enrichment_hte(stdout, pos_counts, best_key, mask, pos_dataset->n_samples, neg_dataset->n_samples);
 
   // free space
   free_string_list(keys);
-  //FIXME free neg_counts
+  hash_destroy(neg_counts);
 
   return(pos_counts);
-} // sequence_enrichment
+} // differential_sequence_enrichment
+
+
+/**********************************************************************/
+/*
+	sequence_enrichment
+
+	Measure the degree that the positive sequences are enriched
+	in each possible masked word relative to the background model.
+
+	1) Counts the number of positive sequences that
+	contain each masked word.
+	2) Estimates the number of sequences that would contain
+	the each masked word under the background model.
+	2) Computes the Fisher exact test for positive enrichment.
+
+	Returns hash table containin p-values of all positive words.
+	FIXME: Updates PSP in positive dataset.
+*/
+/**********************************************************************/
+static HASH_TABLE sequence_enrichment (
+  DATASET *pos_dataset,		// the positive sequences
+  char *mask			// word specifying width and position
+				// of don't cares
+) {
+  assert(pos_dataset != NULL);
+
+  int i;
+  char *alphabet = pos_dataset->alphabet;
+
+  // Count the number of times each masked word occurs in the positive sequences.
+  // negative sequences.
+  HASH_TABLE pos_counts = count_sequences_with_words(pos_dataset, mask);
+
+  //
+  // Estimate the number of times each masked word that occurs in the
+  // positive sequences would occur under the background model.
+  // Compute the Fisher p-value of the word and store
+  // the log(p-value) in the hash table entry for the word.
+  // Save the best entry and its log(p-value).
+  //
+
+  char *best_key = "";
+  double best_log_pvalue = 0;
+
+  // get list of masked words found in positive sequences
+  STRING_LIST_T *keys = hash_get_keys(pos_counts);
+  int n_keys = get_num_strings(keys);
+  int w_key = strlen(get_nth_string(0, keys));
+
+  // loop over masked words found in positive sequences
+  for (i=0; i<n_keys; i++) {
+    // get the next key
+    char *key = get_nth_string(i, keys);
+
+    // remove keys with ambigous characters
+    if (strspn(key, alphabet) != w_key) {
+      hash_remove_str(key, pos_counts);
+      continue;
+    }
+
+    // get the entry for the key in positive count hash table
+    HASH_TABLE_ENTRY *hte1 = hash_lookup_str(key, pos_counts);
+    ENRICHMENT_STATS *pos_value = hash_get_entry_value(hte1);
+    int pos_count = pos_value->count;
+
+    // estimate the number of negative sequences that would
+    // contain the masked word under the background model
+    HASH_TABLE_ENTRY *hte2 = hash_lookup_str(key, neg_counts);
+    int neg_count = 0;
+    if (hte2) {
+      ENRICHMENT_STATS *neg_value = hash_get_entry_value(hte2);
+      neg_count = neg_value->count;
+    }
+
+    // save negative count in positive hash table entry for debug
+    pos_value->neg_count = neg_count;
+
+    // compute p-value using Fisher Exact Test
+    double log_p = getLogFETPvalue(pos_count, pos_dataset->n_samples,
+      neg_count, neg_dataset->n_samples, fisher_max_p);
+    pos_value->log_pvalue = log_p;		// save result in positive hash table entry
+
+    // record the best entry and its log(p-value)
+    if (log_p < best_log_pvalue) {
+      best_key = key;
+      best_log_pvalue = log_p;
+    }
+    //FIXME
+    //fprintf(stdout, "key %s pos %d neg %d pos_seq %d neg_seq %d pvalue %.9f log_pvalue %.2e\n", 
+     // key, pos_count, neg_count, pos_dataset->n_samples, neg_dataset->n_samples, exp(log_p), log_p);
+  } // loop over masked words found in positive sequences
+  
+  // print the best word
+  printf("best ");
+  print_enrichment_hte(stdout, pos_counts, best_key, mask, pos_dataset->n_samples, neg_dataset->n_samples);
+
+  // free space
+  free_string_list(keys);
+  hash_destroy(neg_counts);
+
+  return(pos_counts);
+} // differential_sequence_enrichment
 
 
 /**********************************************************************/
@@ -443,13 +676,15 @@ static HASH_TABLE sequence_enrichment (
 void new_starts(
   DATASET *pos_dataset,		// the (positive) sequences
   DATASET *neg_dataset,  	// the negative sequences
-  char *mask,			// word mask
-  EN_OBJ_FN obj_fun		// objective function
+  EN_OBJ_FN obj_fun,		// objective function
+  char *mask			// word mask
 )
 {
   char *alphabet;		// alphabet for sequences
   int alength;			// length of alphabet
   HASH_TABLE pos_words;		// hash table with p-values of all positive words
+
+  // FIXME: check that sequence lengths are compatible (all same?)
 
   //
   // create mask specifying width of words to search for and don't care positions
@@ -464,8 +699,8 @@ void new_starts(
   //
   // get enrichment p-values of all words in the positive sequences 
   //
-  if (obj_fun == DE) {		// discriminative enrichment
-    pos_words = sequence_enrichment(
+  if (obj_fun == DSE) {		// differential enrichment
+    pos_words = differential_sequence_enrichment(
       pos_dataset,		// the (positive) sequences
       neg_dataset,  		// the negative sequences
       mask			// width and position of don't cares
@@ -581,7 +816,7 @@ int main(
   system("csh -c 'set dir = ~/meme_hg/new-stats/src; hg log -l 1 $dir/new_starts.c | grep changeset: ; ls -l $dir/new_starts.c | colex 6 7 8 9'");
 
   // Search for most "enriched" starting points.
-  new_starts(pos_dataset, neg_dataset, mask, DE);
+  new_starts(pos_dataset, neg_dataset, DSE, mask);
   //myfree(mask);
 
   /* display elapsed time */

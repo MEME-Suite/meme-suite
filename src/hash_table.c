@@ -34,6 +34,8 @@ struct hash_table {
   int n;			/* number of bins in hash table */
   int n_entries;                /* total number of entries in the hash table */
   HASH_TABLE_ENTRY **table;	/* array of entry pointers */
+  void (*free_value)(void *);	// function for freeing entry value;
+				// caller must free them if NULL
 };
 
 // Functions
@@ -87,7 +89,9 @@ int get_num_entries(
 */
 /**********************************************************************/
 HASH_TABLE hash_create(
-  int n
+  int n,
+  void (*free_value)(void *)		// function for freeing value;
+					// caller must free them if NULL
 )
 {
   // PRECONDITION: Caller must specify a number of bins >= 1:
@@ -101,6 +105,7 @@ HASH_TABLE hash_create(
   ht->table = (HASH_TABLE_ENTRY **) mymalloc(n * sizeof(HASH_TABLE_ENTRY *));
   ht->n_entries = 0;
   for (i=0; i<n; i++) ht->table[i] = NULL;
+  ht->free_value = free_value;
 
   return ht;
 }
@@ -121,7 +126,7 @@ void hash_destroy(
     HASH_TABLE_ENTRY *hte = ht->table[i];
     while (hte != NULL) {
       HASH_TABLE_ENTRY *next = hte->next;
-      hash_entry_destroy(hte);
+      hash_entry_destroy(hte, ht->free_value);
       hte = next;
     }
   }
@@ -140,11 +145,14 @@ void hash_destroy(
 */
 /**********************************************************************/
 
-void hash_entry_destroy(
-  HASH_TABLE_ENTRY *hte 	/* hash table entry to destroy */
+static void hash_entry_destroy(
+  HASH_TABLE_ENTRY *hte, 	/* hash table entry to destroy */
+  void (*free_value)(void *) 	// function for freeing entry value;
+				// caller must free them if NULL
 )
 {
   myfree(hte->key1);
+  if (free_value && hte->value) free_value(hte->value);
   myfree(hte);
 } // hash_entry_destroy
 
@@ -337,7 +345,7 @@ BOOLEAN hash_remove(
         (hte->next)->prev = hte->prev;
       }
     }
-    hash_entry_destroy(hte);		// destroy the entry
+    hash_entry_destroy(hte, ht->free_value);	// destroy the entry
 
     // Keep count of the number of entries in the hash table:
     ht->n_entries--;

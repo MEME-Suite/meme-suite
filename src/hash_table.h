@@ -35,15 +35,19 @@ extern int get_num_entries(
 );
 
 HASH_TABLE hash_create(
-  int n
+  int n,
+  void (*free_value)(void *)		// function for freeing value;
+					// caller must free them if NULL
 );
 
 void hash_destroy(
   HASH_TABLE ht			/* hash table to destroy */
 );
 
-void hash_entry_destroy(
-  HASH_TABLE_ENTRY *hte         /* hash table entry to destroy */
+static void hash_entry_destroy(
+  HASH_TABLE_ENTRY *hte,	/* hash table entry to destroy */
+  void (*free_value)(void *)		// function for freeing value;
+					// caller must free them if NULL
 );
 
 BOOLEAN hash_insert_str(

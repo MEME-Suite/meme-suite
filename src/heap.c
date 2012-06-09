@@ -58,7 +58,7 @@ HEAP *create_heap(
   heap->print = print;          // function to print nodes
 #define HASH_SIZE 100
   if (heap->get_key != NULL) {
-    heap->ht = hash_create(HASH_SIZE);
+    heap->ht = hash_create(HASH_SIZE, NULL);
   }
   else {
     heap->ht = NULL;

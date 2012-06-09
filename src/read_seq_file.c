@@ -128,7 +128,7 @@ DATASET *read_seq_file(
   int n_wgts=0;			/* number of sequence weights given */
 
   /* create a hash table of sequence names */
-  ht_seq_names = hash_create(DATA_HASH_SIZE);
+  ht_seq_names = hash_create(DATA_HASH_SIZE, NULL);
 
   /* create a dataset */
   dataset = (DATASET *) mymalloc(sizeof(DATASET));

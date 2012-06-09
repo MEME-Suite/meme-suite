@@ -64,7 +64,7 @@ typedef enum {Combine, Separate, Norc, Protein} STYPE;
 typedef enum {Pv, Ev} OBJTYPE;
 
 /* type of objective function for use during enrichment search */
-typedef enum {EVB, DE, LE, DLE} EN_OBJ_FN;
+typedef enum {SE, DSE, LE, DLE} EN_OBJ_FN;
 
 /* type of objective function for use during branching search */
 typedef enum {LLR_POP, LLR, Likelihood, Class, GLAM} GLOB_OBJ_FN;
