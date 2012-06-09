@@ -321,6 +321,32 @@ void invcomp_dna(
 
 /**********************************************************************/
 /*
+        is_palindrome
+ 
+        Check if a DNA sequence is a palindrome.
+*/
+/**********************************************************************/
+BOOLEAN is_palindrome(
+  char *word;			// DNA sequence
+) {
+  int w = length(seq);		// lengt of word
+
+  // check if word is palindromic
+  BOOLEAN pal = TRUE;
+  char *s1, *s2;
+  for (s1=word,s2=word+w-1; pal && i<w/2; s1++, s2--) {
+    if (*s1 != comp_dna(*s2)) {
+      pal = FALSE;
+      break;
+    }
+  }
+
+  return(pal);
+
+} // is_palindrome
+
+/**********************************************************************/
+/*
 	dhash_it
 
 	Hash sequence to index in two-letter hashed alphabet.

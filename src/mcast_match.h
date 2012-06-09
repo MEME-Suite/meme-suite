@@ -10,8 +10,8 @@
 #define MCAST_MATCH_H
 
 #include <stdio.h>
-#include "heap.h"
 #include "mhmmscan.h"
+#include "heap.h"
 #include "utils.h"
 
 typedef struct mcast_match_t MCAST_MATCH_T;

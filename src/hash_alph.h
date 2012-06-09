@@ -358,6 +358,10 @@ extern void invcomp_dna(
   long length                            /* length of sequence */
 );
 
+BOOLEAN is_palindrome(
+  char *word;                   // DNA sequence
+);
+
 extern int *dhash_it(
   BOOLEAN xlate_dna,                    /* database is DNA and motifs protein */
   int alen,                             /* length of alphabet */

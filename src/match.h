@@ -9,9 +9,9 @@
  **************************************************************************/
 #ifndef MATCH_H
 #define MATCH_H
-#include "utils.h"
 #include "matrix.h"
 #include "mhmm-state.h"
+#include "utils.h"
 
 // Enumerated type for different search algorithms.
 typedef enum {INVALID_SEARCH, GLOBAL_VITERBI_SEARCH, LOCAL_VITERBI_SEARCH,
