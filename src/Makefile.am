@@ -378,6 +378,7 @@ meme_bin_SOURCES = \
   dpalign.c  \
   em.c  \
   init.c  \
+  init_meme_background.c  \
   justlike.c \
   likelihood.c \
   llr.c \
@@ -439,6 +440,7 @@ new_starts_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 new_starts_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 new_starts_SOURCES = \
 	new_starts.c \
+	init_meme_background.c \
 	read_seq_file.c
 
 pmp_bf_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
@@ -598,6 +600,7 @@ EXTRA_DIST = \
   html-data.h \
   html-monolith.h \
   ic.h \
+  init_meme_background.h \
   io.h \
   json-writer.h \
   karlin.h \

@@ -327,14 +327,14 @@ void invcomp_dna(
 */
 /**********************************************************************/
 BOOLEAN is_palindrome(
-  char *word;			// DNA sequence
+  char *word 			// DNA sequence
 ) {
-  int w = length(seq);		// lengt of word
+  int w = strlen(word);		// length of word
 
   // check if word is palindromic
   BOOLEAN pal = TRUE;
   char *s1, *s2;
-  for (s1=word,s2=word+w-1; pal && i<w/2; s1++, s2--) {
+  for (s1=word,s2=word+w-1; pal && s1<s2; s1++, s2--) {
     if (*s1 != comp_dna(*s2)) {
       pal = FALSE;
       break;

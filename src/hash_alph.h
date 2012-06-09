@@ -359,7 +359,7 @@ extern void invcomp_dna(
 );
 
 BOOLEAN is_palindrome(
-  char *word;                   // DNA sequence
+  char *word                    // DNA sequence
 );
 
 extern int *dhash_it(

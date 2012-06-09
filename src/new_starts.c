@@ -17,6 +17,8 @@
 #include "assert.h"
 #include "utils.h"
 #include "fisher_exact.h"
+#include "background.h"
+#include "init_meme_background.h"
 
 #define HT_SIZE1 1000000
 
@@ -42,6 +44,16 @@ typedef struct enrichment_stats {
   int last;			// index of last sequence with word
   double log_pvalue;		// p-value of word
 } ENRICHMENT_STATS;
+
+// struct for sequence length histogram
+typedef struct len_hist_itm {
+  int len;			// length of sequence
+  int count;			// number of sequences of this length
+} LEN_HIST_ITM;
+typedef struct len_hist {
+  int n;			// number of items in histogram
+  LEN_HIST_ITM *entries;	// entries in the histogram
+} LEN_HIST;
 
 /*
   subroutines
@@ -123,6 +135,69 @@ void update_differential_enrichment_entry (
     }
   } 
 } // update_differential_enrichment_entry
+
+
+/**********************************************************************/
+/*
+  	create_seq_length_hist
+
+	Create a histogram of sequence lengths.
+*/
+/**********************************************************************/
+
+LEN_HIST *create_seq_length_hist (
+  DATASET *dataset 			// sequence dataset
+) {
+
+  // create a sequence length histogram in a hash table
+  HASH_TABLE seq_len_ht = hash_create(HT_SIZE1, free);
+  SAMPLE **samples = dataset->samples;	// the sequence objects
+  int n = dataset->n_samples;
+  int seq_no;
+  for (seq_no=0; seq_no<n; seq_no++) {
+    SAMPLE *s = samples[seq_no];	// the sequence object
+    int len = s->length;		// sequence length
+    // convert integer to string
+    char key[100];			// big enough for large ints
+    sprintf(key, "%d", len);
+    // update the count of sequences of this length in the hash table
+    HASH_TABLE_ENTRY *hte = hash_lookup_str(key, seq_len_ht);
+    if (hte) {				// length seen before
+      LEN_HIST_ITM *value = hash_get_entry_value(hte);
+      value->count++;			// increase count
+      hash_set_entry_value(value, hte);	// update entry in hash table
+    } else {				// new length
+      LEN_HIST_ITM *value = NULL;
+      Resize(value, 1, LEN_HIST_ITM);
+      value->len = len;			// length of sequence
+      value->count = 1;			// first of this length
+      hash_insert_str_value(key, value, seq_len_ht);
+    }
+  } // loop over sequences
+
+  // Copy histogram from hash table to an array
+  STRING_LIST_T *hist_keys = hash_get_keys(seq_len_ht);
+  int n_hist_keys = get_num_strings(hist_keys);
+  LEN_HIST *seq_len_hist = NULL;
+  Resize(seq_len_hist, 1, LEN_HIST);
+  seq_len_hist->n = n_hist_keys;
+  seq_len_hist->entries = NULL;
+  Resize(seq_len_hist->entries, n_hist_keys, LEN_HIST_ITM);
+  int i;
+  for (i=0; i<n_hist_keys; i++) {
+    char *hist_key = get_nth_string(i, hist_keys);
+    HASH_TABLE_ENTRY *histogram_hte = hash_lookup_str(hist_key, seq_len_ht);
+    LEN_HIST_ITM *hist_value = hash_get_entry_value(histogram_hte);
+    seq_len_hist->entries[i].len = hist_value->len;
+    seq_len_hist->entries[i].count = hist_value->count;
+  }
+
+  // free space
+  hash_destroy(seq_len_ht);
+
+  return(seq_len_hist);
+
+} // create_seq_length_hist
 
 
 /**********************************************************************/
@@ -341,7 +416,7 @@ static HASH_TABLE count_sequences_with_words (
 ) {
 
   // create a hash table to contain the (word, value) entries
-  HASH_TABLE ht = hash_create(HT_SIZE1, NULL);
+  HASH_TABLE ht = hash_create(HT_SIZE1, free);
 
   // convert the mask into a list of key position indices
   int i;
@@ -379,26 +454,27 @@ static HASH_TABLE count_sequences_with_words (
 */
 /**********************************************************************/
 void estimate_sequences_with_given_word(
-  DATASET *dataset,		// the sequences
+  LEN_HIST *seq_len_histogram,	// histogram of sequence lengths
+  DATASET *dataset,		// sequence dataset
   char *key,			// masked word 
   char *mask,			// word mask
   HASH_TABLE ht			// hash table to insert new entry into
 ) {
-  int i, ii, j, k;
-  int seq_no;
-  char *alphabet = pos_dataset->alphabet;
+  int i, ii;
   int w = strlen(mask);		// width of word
 
   // expand key using mask
   char *word = NULL;
   Resize(word, w+1, char);
-  for (i=ii=0; i<=w; i++) word[i] = (mask[i] == 'X') ? key[ii++] : 'X';
+  for (i=ii=0; i<w; i++) word[i] = (mask[i] == 'X') ? key[ii++] : 'X';
+  word[i] = '\0';
 
   // compute the null probability of the masked word
   // FIXME: write a fast function
-  double *log_cum_back = NULL;
-  Resize(log_cum_back, w, double);
-  double p = log_cum_back(word, dataset->back, dataset->back_order, log_cum_back);
+  double *lcb = NULL;
+  Resize(lcb, w+1, double);
+  double p = exp(log_cum_back(word, dataset->back, dataset->back_order, lcb));
+  myfree(lcb);
   
   // double the count increment if scanning both DNA strands and the word
   // is not a palindrome
@@ -407,32 +483,26 @@ void estimate_sequences_with_given_word(
   //
   // estimate number of sequences containing each word
   //
-  // FIXME: for speed, we should create a list of (length, n) and pass it in 
-  // so we don't have to go through the list each time.
-  // loop over sequences
+  // Loop over each length in the sequence length histogram
   double count = 0;
-  int n = dataset->n_samples;
-  SAMPLE **samples = dataset->samples;	// the sequence objects
-  for (seq_no=0; seq_no<n; seq_no++) {
-    SAMPLE *s = samples[seq_no];	// the sequence object
-    int m = s->length - w + 1;		// # positions for word in sequence
-    // compute the probability of (one strand) having the given word
-    double p_adj = m*p;
-    if (p_adj > 0.001) p_adj = 1 - (1-p)**m;
-    // add probability of this sequence having the masked word
-    count += count_incr_factor * p_adj;
-  } // loop over sequences
-    
+  int n_lens = seq_len_histogram->n;
+  for (i=0; i<n_lens; i++) {
+    // estimate the count of words in sequences of this length
+    int slen = seq_len_histogram->entries[i].len;
+    int n = seq_len_histogram->entries[i].count;
+    int m = slen - w + 1;		// # positions for word in sequence
+    double p_adj = m * p;		// prob of match in seq of this length
+    count += n * (count_incr_factor * p_adj);	// E[# seqs with match]
+  } // loop over sequence lengths
+  
   // create new entry for key in hash table with estimated count
-  update_differential_enrichment_entry(ht, key, 0);
   ENRICHMENT_STATS *value = NULL;
   Resize(value, 1, ENRICHMENT_STATS);
-  value->count = nint(count+0.5);	// (rounded) estimated count of sequences with word
+  value->count = (int)(count+0.5);	// (rounded-up) estimated count of sequences with word
   value->last = 0;			// not used
   hash_insert_str_value(key, value, ht);
 
   // free
-  myfree(log_cum_back);
 
 } // estimate_sequences_with_given_word
 
@@ -457,21 +527,25 @@ static HASH_TABLE estimate_sequences_with_words (
   assert(dataset != NULL);
   assert(pos_counts != NULL);
 
-  int i;
-  BOOLEAN revcomp = (dataset->dna && dataset->invcomp);		// use both DNA strands
-
   // create a hash table to contain the (word, value) entries
-  HASH_TABLE neg_counts = hash_create(HT_SIZE1, NULL);
+  HASH_TABLE neg_counts = hash_create(HT_SIZE1, free);
+
+  // create a sequence length histogram for speed
+  LEN_HIST *seq_len_hist = create_seq_length_hist(dataset);
 
   // Loop over each masked word and estimate its count
   STRING_LIST_T *keys = hash_get_keys(pos_counts);
   int n_keys = get_num_strings(keys);
+  int i;
   for (i=0; i<n_keys; i++) {
     char *key = get_nth_string(i, keys);
-    estimate_sequences_with_given_word(dataset, key, mask, neg_counts);
+    estimate_sequences_with_given_word(seq_len_hist, dataset, key, mask, neg_counts);
   }
 
   // free space
+  free_string_list(keys);
+  myfree(seq_len_hist->entries);
+  myfree(seq_len_hist);
 
   return(neg_counts);
 
@@ -500,6 +574,10 @@ static HASH_TABLE differential_sequence_enrichment (
 				// of don't cares
 ) {
   assert(pos_dataset != NULL);
+
+  // Get the numbers of sequences
+  int npos = pos_dataset->n_samples;
+  int nneg = neg_dataset ? neg_dataset->n_samples : npos;
 
   // Count the number of times each word occurs in the positive sequences.
   HASH_TABLE pos_counts = count_sequences_with_words(pos_dataset, mask);
@@ -537,30 +615,29 @@ static HASH_TABLE differential_sequence_enrichment (
     int neg_count = 0;
     if (hte2) {
       ENRICHMENT_STATS *neg_value = hash_get_entry_value(hte2);
-      neg_count = neg_value->count;
+      if (neg_value) neg_count = neg_value->count;
     }
 
     // save negative count in positive hash table entry for debug
     pos_value->neg_count = neg_count;
 
     // compute p-value using Fisher Exact Test
-    double log_p = getLogFETPvalue(pos_count, pos_dataset->n_samples,
-      neg_count, neg_dataset->n_samples, fisher_max_p);
+    double log_p = getLogFETPvalue(pos_count, npos, neg_count, nneg, fisher_max_p);
     pos_value->log_pvalue = log_p;		// save result in positive hash table entry
 
     // record the best entry and its log(p-value)
-    if (log_p < best_log_pvalue) {
+    if (best_log_pvalue == 0 || log_p < best_log_pvalue) {
       best_key = key;
       best_log_pvalue = log_p;
     }
     //FIXME
-    //fprintf(stdout, "key %s pos %d neg %d pos_seq %d neg_seq %d pvalue %.9f log_pvalue %.2e\n", 
-     // key, pos_count, neg_count, pos_dataset->n_samples, neg_dataset->n_samples, exp(log_p), log_p);
+    fprintf(stdout, "key %s pos %d neg %d pos_seq %d neg_seq %d pvalue %.2e log_pvalue %.2e\n", 
+      key, pos_count, neg_count, npos, nneg, exp(log_p), log_p);
   }
   
   // print the best word
   printf("best ");
-  print_enrichment_hte(stdout, pos_counts, best_key, mask, pos_dataset->n_samples, neg_dataset->n_samples);
+  print_enrichment_hte(stdout, pos_counts, best_key, mask, npos, nneg);
 
   // free space
   free_string_list(keys);
@@ -634,7 +711,7 @@ int main(
   int i, imotif;
   DATASET *pos_dataset;		// the (positive) sequences
   DATASET *neg_dataset = NULL;	// the negative sequences
-  char *bfile;			// name of backround model file
+  char *bfile = NULL;		// name of backround model file
   char *alphabet;		// sequence alphabet
   int alength;			// length of alphabet
   PARAMS params;		// model parameters
@@ -729,7 +806,11 @@ int main(
   system("csh -c 'set dir = ~/meme_hg/new-stats/src; hg log -l 1 $dir/new_starts.c | grep changeset: ; ls -l $dir/new_starts.c | colex 6 7 8 9'");
 
   // Search for most "enriched" starting points.
-  new_starts(pos_dataset, neg_dataset, DSE, mask);
+  if (neg_dataset) {
+    new_starts(pos_dataset, neg_dataset, DSE, mask);
+  } else {
+    new_starts(pos_dataset, neg_dataset, SE, mask);
+  }
   //myfree(mask);
 
   /* display elapsed time */
