@@ -17,6 +17,7 @@
 // Global constants for hypergeometric computation
 #define _log_zero (-1e10)		// Zero on the log scale.
 #define _log_small (-0.5e10)		// Threshold below which everything is zero
+#define _log_half (-0.69314718)
 double _log_sprob;
 double _sn;
 double _sn11;
@@ -288,11 +289,11 @@ static double log_getFETprob(int a1, int a2, int b1, int b2) {
 
   if (abs(i - a1) < abs(j - a1)) {
     log_sless = log_sleft;
-    log_slarg = log_sum(1.0, -log_sleft);
-    log_slarg = (log_slarg, log_prob_fisher);
+    log_slarg = log(1.0-exp(log_sleft));
+    log_slarg = log_sum(log_slarg, log_prob_fisher);
   }
   else {
-    log_sless = log_sum(1.0, -log_sright);
+    log_sless = log(1.0-exp(log_sright));
     log_sless = (log_sless, log_prob_fisher);
     log_slarg = log_sright;
   }
@@ -303,23 +304,21 @@ static double log_getFETprob(int a1, int a2, int b1, int b2) {
 	getLogFETPvalue
 
     	Return log of hypergeometric pvalue of # pos successes >= p.
-        Returns log(1) if log(pvalue) would be larger than log_pthresh.
 */
 double getLogFETPvalue(
   double p, 	// positive successes
   double P, 	// positives
   double n, 	// negative successes
   double N, 	// negatives
-  double log_pthresh	// short-circuit value
+  int fast	// if TRUE and p-value > 0.5, return log(1)
 ) {
   double log_pvalue; 
-  // check that p-value is less than log_pthresh (short-circuit value)
-  // if (p/P > n/N) {
-  if (log_pthresh == 0 || ((p * N > n * P) && (log_hyper_323(p,P,n+p,N+P) < log_pthresh))) {
+  // if doing fast, check if p-value is greater than 0.5
+  if (fast && (p * N < n * P) ) { 
+    log_pvalue = 0;		// pvalue = 1
+  } else {
     //  apply Fisher Exact test (hypergeometric p-value)
     log_pvalue = log_getFETprob(N-n, n, P-p, p);
-  } else {
-    log_pvalue = 0;		// pvalue = 1
   }
 
   return(log_pvalue);

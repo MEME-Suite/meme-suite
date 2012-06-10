@@ -23,8 +23,8 @@
 #define HT_SIZE1 1000000
 
 //FIXME
-static BOOLEAN new = FALSE;
-static double fisher_max_p = 1;
+static BOOLEAN _new = FALSE;
+static BOOLEAN _fast_fisher = FALSE;
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
@@ -252,25 +252,25 @@ static void count_sequences_with_words_both_strands (
     char save = '\0';		// character past end of word
 
     // loop over words in sequence
-    for (ii=0,r=seq; ii<m; ii++,r++) {		// position in sequence
-      if (w_key < w) {				// use masked word as key
-        if (revcomp && !sym_mask) {		// special treatment of both strands with unsymmetrical mask
-          char *rc = r+w-1;			// pointer to first character in rc sequence
+    for (ii=0,r=seq; ii<m; ii++,r++) {	// position in sequence
+      if (w_key < w) {			// use masked word as key
+        if (revcomp && !sym_mask) {	// special treatment of both strands with unsymmetrical mask
+          char *rc = r+w-1;		// pointer to first character in rc sequence
           for (j=0; j<w_key; j++) {
             key[j] = *(r+key_indices[j]);
-            if (new) rc_key[j] = comp_dna(*(rc-key_indices[j]));
+            if (_new) rc_key[j] = comp_dna(*(rc-key_indices[j]));
           }
 	  key[j] = rc_key[j] = '\0';
-        } else {				// symmetrical mask or one strand only
+        } else {			// symmetrical mask or one strand only
 	  for (j=0; j<w_key; j++) key[j] = *(r+key_indices[j]);
 	  key[j] = '\0';
         }
-      } else {			// use whole word as key
+      } else {				// use whole word as key
         // For speed, don't copy word to key since using whole word as key
-        end = r+w;		// pointer to character past end of word
-        save = *end; 		// character past end of word
-        *end = '\0';		// temporarily terminate string after word
-        key = r;		// key is sequence position
+        end = r+w;			// pointer to character past end of word
+        save = *end; 			// character past end of word
+        *end = '\0';			// temporarily terminate string after word
+        key = r;			// key is sequence position
       }
 
       // If scanning both DNA strands with symmetrical mask, use alphabetically smaller
@@ -288,7 +288,7 @@ static void count_sequences_with_words_both_strands (
       update_differential_enrichment_entry(ht, key, seq_no);
 
       // both strands with unsymmetrical mask
-      if (new && revcomp && !sym_mask) {
+      if (_new && revcomp && !sym_mask) {
         update_differential_enrichment_entry(ht, rc_key, seq_no);
       }
         
@@ -304,7 +304,7 @@ static void count_sequences_with_words_both_strands (
     // Special code for handling unsymmetrical mask when scanning both
     // DNA strands.
     //
-    if (!new && revcomp && !sym_mask) {
+    if (!_new && revcomp && !sym_mask) {
       // convert sequence in place to reverse complement
       invcomp_dna(seq, s->length);
       // loop over words in sequence
@@ -622,7 +622,7 @@ static HASH_TABLE differential_sequence_enrichment (
     pos_value->neg_count = neg_count;
 
     // compute p-value using Fisher Exact Test
-    double log_p = getLogFETPvalue(pos_count, npos, neg_count, nneg, fisher_max_p);
+    double log_p = getLogFETPvalue(pos_count, npos, neg_count, nneg, _fast_fisher);
     pos_value->log_pvalue = log_p;		// save result in positive hash table entry
 
     // record the best entry and its log(p-value)
@@ -745,9 +745,8 @@ int main(
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
      DATA_OPTN(1, neg, <negdataset>,
        \tfile containing negative example sequences, negfile = _OPTION_);
-     FLAG_OPTN(1, new, \t\t\tuse fast method, new = TRUE);
-     DATA_OPTN(1, maxp, <maxp>, \t\tshort-circuit threshold for FET,
-       fisher_max_p = atof(_OPTION_));
+     FLAG_OPTN(1, new, \t\t\tuse fast method, _new = TRUE);
+     FLAG_OPTN(1, fast_fisher, \t\t\tuse fast method, _fast_fisher = TRUE);
      FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alph = "DNA");
      FLAG_OPTN(1, protein, \t\tsequences use protein alphabet,
        alph = "PROTEIN");

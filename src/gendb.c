@@ -232,6 +232,8 @@ SEQ_T *print_random_seqs (
 
   /* set up random number generator */
   if (seed != 0) srand48(seed);
+#include "randomc.h"
+  RandomInit(seed);
 
   /* print random sequences */
   for (i=0; i<nseqs; i++) {			/* sequence */
@@ -249,16 +251,16 @@ SEQ_T *print_random_seqs (
 
     /*
       Generate letters by
-		1) random x ~ [0,1)
+	1) random x ~ [0,1)
         2) binary search of cum for cum[i-1]<x<=cum[i]
-		3) letter/codon is letters[i-1]
+	3) letter/codon is letters[i-1]
     */
     for (j=0; j<n; j++) {			/* generate letters/codons */
-      double x = drand48();			/* random number */
-      int lo = 0;
-      int hi = r;
-      int offset = 0;				// Offset into cum array.
+      //double x = drand48();			/* random number */
 
+      double x = Random();			/* random number */
+
+      int offset = 0;				// Offset into cum array.
       if (order >= 1) {				// Markov model.
         int start_ptr;
         // Find the offset into the cumulative prob array by looking
@@ -270,6 +272,8 @@ SEQ_T *print_random_seqs (
         //fprintf(stderr, "b: %s\n offset: %d x: %f\n", buffer+start_ptr, offset, x);
       }
 
+      int lo = 0;
+      int hi = r;
       while (hi-lo > 1) {			/* binary search */
         int mid = (lo+hi)/2;			/* midpoint */
         if (x > cum[mid+offset]) { lo = mid; } else { hi = mid; }

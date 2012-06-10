@@ -269,7 +269,9 @@ fitevd_SOURCES = fitevd.c
 
 gendb_CFLAGS = -DMAIN $(AM_CFLAGS)
 gendb_LDADD = libcommon.la
-gendb_SOURCES = gendb.c
+gendb_SOURCES = \
+  gendb.c \
+  mersenne.c
 
 getsisze_CFLAGS = $(AM_CFLAGS)
 getsize_LDADD = libcommon.la

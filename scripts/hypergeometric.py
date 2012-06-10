@@ -90,7 +90,7 @@ def log_getFETprob(a1, a2, b1, b2):
     Returns an immutable list consisting of the exact
     probability, and assorted p-values (sless, sright, sleft,
     slarg) based on the density."""
-    (log_sless, log_sright, log_sleft, log_slarge) = (_log_zero, _log_zero, _log_zero, _log_zero)
+    (log_sless, log_sright, log_sleft, log_slarg) = (_log_zero, _log_zero, _log_zero, _log_zero)
     n = a1 + a2 + b1 + b2
     row1 = a1 + a2 # the row containing the null hypothesis
     col1 = a1 + b1 # the column containing samples for outcome 1
@@ -137,12 +137,13 @@ def log_getFETprob(a1, a2, b1, b2):
 
     if abs(i - a1) < abs(j - a1):
         log_sless = log_sleft
-        log_slarg = log_sum(1.0, -log_sleft)
-        log_slarg = (log_slarg, log_prob)
+        log_slarg = log(1-exp(log_sleft))
+        log_slarg = log_sum(log_slarg, log_prob)
     else:
-        log_sless = log_sum(1.0, -log_sright)
+        log_sless = log(1-exp(log_sright))
         log_sless = (log_sless, log_prob)
         log_slarg = log_sright
+
     return (log_prob, log_sless, log_sright, log_sleft, log_slarg)
 
 # log gamma function using continued fractions
