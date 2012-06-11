@@ -167,7 +167,6 @@ void create_psp_log_p(
   for (seq_no=0; seq_no<n; seq_no++) {	// for each sequence
     SAMPLE *s = samples[seq_no];	// the sequence object
     int len = s->length;		// sequence length
-    Resize(s->psp_original, len, double);	// space for PSP
     if (dataset->invcomp) {
       s->psp_original = len + (double *) mymalloc((2*len+1) * (int) sizeof(double));
     } else {
