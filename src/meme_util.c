@@ -38,6 +38,57 @@ static int get_n_diffs_helper(
 
 /**********************************************************************/
 /*
+	init_model
+
+	Initialize a model from a starting point.
+
+	Returns false if starting point was not valid.
+*/
+/**********************************************************************/
+BOOLEAN init_model(
+  S_POINT *s_point,			/* the starting point */
+  MODEL *model,				/* the model to intialize */
+  DATASET *dataset,			/* the dataset */
+  int imotif				/* motif number */
+)
+{
+  int w0;
+
+  /* skip if no good starting points found for w0, nsites0 */
+  if (s_point->score == LITTLE) { return FALSE; }
+
+  /* initialize the new motif */
+  strcpy(model->cons0, s_point->cons0);
+  if (VERBOSE) { fprintf(stderr, "\nStarting point: %s\n", model->cons0); }
+  w0 = model->w = model->pw = s_point->w0;
+  init_theta(model->theta, s_point->e_cons0, w0, dataset->map,dataset->alength);
+
+  /* initialize lambda */
+  model->lambda = MIN(s_point->nsites0/wps(dataset, w0), 1);
+  model->pal = dataset->pal;
+
+  /* initialize prior estimate of number of sites */
+  model->psites = s_point->nsites0;
+
+//FIXME:
+//  printf("start_point: score %f cons %s\n", s_point->score, s_point->cons0);
+  if (PRINTALL) {
+    printf("component %2d: lambda= %8.6f ps= %8.0f\n",
+      1, model->lambda, wps(dataset, w0));
+    print_theta(0, 2, model->nsites_dis, model->theta, model->w, 0, "",
+      dataset, stdout);
+  }
+
+  /* init motif number */
+  model->imotif = imotif;
+  model->iseq = s_point->iseq;
+  model->ioff = s_point->ioff;
+
+  return TRUE;
+} /* init_model */
+
+/**********************************************************************/
+/*
   copy_theta
 
   Copy the theta matrix to another array.

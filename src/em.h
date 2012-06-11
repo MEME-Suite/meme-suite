@@ -15,7 +15,8 @@
 
 extern void em(
   MODEL *model,			/* the model */
-  DATASET *dataset 		/* the dataset */
+  DATASET *dataset, 		/* the dataset */
+  BOOLEAN new_meme
 );
 extern void m_step(
   MODEL *model,			/* the model */

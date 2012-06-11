@@ -269,9 +269,7 @@ fitevd_SOURCES = fitevd.c
 
 gendb_CFLAGS = -DMAIN $(AM_CFLAGS)
 gendb_LDADD = libcommon.la
-gendb_SOURCES = \
-  gendb.c \
-  mersenne.c
+gendb_SOURCES = gendb.c
 
 getsisze_CFLAGS = $(AM_CFLAGS)
 getsize_LDADD = libcommon.la
@@ -441,9 +439,37 @@ motiph_SOURCES = motiph.c
 new_starts_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 new_starts_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 new_starts_SOURCES = \
-	new_starts.c \
-	init_meme_background.c \
-	read_seq_file.c
+  new_starts.c \
+  banner.c \
+  branching_search.c \
+  calculate_p_y.c \
+  discretize.c \
+  display.c  \
+  dpalign.c  \
+  em.c  \
+  init.c  \
+  init_meme_background.c  \
+  justlike.c \
+  likelihood.c \
+  llr.c \
+  logs.c \
+  meme-print-html.c \
+  meme_util.c \
+  message.c \
+  mp.c \
+  oops.c \
+  partition.c \
+  prior.c \
+  psp.c \
+  read_seq_file.c \
+  seed.c \
+  seed_diffs.c \
+  seq2theta.c \
+  sp_matrix.c \
+  starts.c \
+  subseq7.c \
+  tcm.c \
+  verbosity.c
 
 pmp_bf_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 pmp_bf_LDADD = libcommon.la 

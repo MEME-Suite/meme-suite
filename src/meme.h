@@ -158,44 +158,44 @@ typedef struct p_prob {
 
 /* a model */
 typedef struct Model {
-  MOTYPE mtype;      /* type of model */
-  int min_w;      /* minimum allowed width */
-  int max_w;      /* maximum allowed width */
-  BOOLEAN all_widths; /* consider all widths from min_w to max_w */
-  double pw;      /* prior estimate of width */
-  double min_nsites;    /* minimum allowed number of sites */
-  double max_nsites;    /* maximum allowed number of sites */
-  double psites;    /* prior estimate of number of sites */
-  P_PROB maxima;    /* list of sites */
-  BOOLEAN pal;      /* motif is a DNA palindrome */
-  BOOLEAN invcomp;    /* use inverse complement DNA strand, too */
-  int imotif;     /* number of motif */
-  int w;      /* width of motif */
-  THETA theta;      /* motif frequencies */
-  THETA logtheta;   /* log of theta */
-  THETA logtheta_rc;   /* log of reverse-complement of theta */
-  THETA obs;      /* observed frequencies */
-  double lambda;    /* lambda */
-  double lambda_obs;    /* observed lambda */
-  double nsites;    /* estimated number of sites */
-  double nsites_obs;    /* observed number of sites */
-  int nsites_dis;   /* number of sites after discretization */
-  char cons[MAXSITE+1];   /* consensus sequence of motif */
-  char cons0[MAXSITE+1];  /* character initial consensus */
-  double rentropy[MAXSITE]; /* relative entropy of each column of motif */
-  double rel;   /* average relative entropy per col */
-  double ic;	/* information content of motif */
-  double ll;    /* log likelihood of all data under model */
-  double mll_0; /* motif log-likelihood under null model */
-  double mll_1; /* motif log-likelihood under motif model */
-  double logpv; /* log likelihood ratio of discrete motif */
-  double logev; /* log E-value of motif */
-  double llr;   /* log likelihood ratio of motif */
-  int iter;     /* number of EM iterations used */
-  int ID;       /* processor id */
-  int iseq;     /* start sequence */
-  int ioff;     /* start sequence offset */
-  double pc;	// Performance coefficient
+  MOTYPE mtype;		/* type of model */
+  int min_w;		/* minimum allowed width */
+  int max_w;		/* maximum allowed width */
+  BOOLEAN all_widths; 	/* consider all widths from min_w to max_w */
+  double pw;		/* prior estimate of width */
+  double min_nsites;	/* minimum allowed number of sites */
+  double max_nsites;	/* maximum allowed number of sites */
+  double psites;	/* prior estimate of number of sites */
+  P_PROB maxima;	/* list of sites */
+  BOOLEAN pal;		/* motif is a DNA palindrome */
+  BOOLEAN invcomp;	/* use inverse complement DNA strand, too */
+  int imotif;		/* number of motif */
+  int w;		/* width of motif */
+  THETA theta;		/* motif frequencies */
+  THETA logtheta;	/* log of theta */
+  THETA logtheta_rc;	/* log of reverse-complement of theta */
+  THETA obs;		/* observed frequencies */
+  double lambda;	/* lambda */
+  double lambda_obs;	/* observed lambda */
+  double nsites;	/* estimated number of sites */
+  double nsites_obs;	/* observed number of sites */
+  int nsites_dis;	/* number of sites after discretization */
+  char cons[MAXSITE+1];	/* consensus sequence of motif */
+  char cons0[MAXSITE+1];	/* character initial consensus */
+  double rentropy[MAXSITE];	/* relative entropy of each column of motif */
+  double rel;		/* average relative entropy per col */
+  double ic;		/* information content of motif */
+  double ll;		/* log likelihood of all data under model */
+  double mll_0;		/* motif log-likelihood under null model */
+  double mll_1;		/* motif log-likelihood under motif model */
+  double logpv;		/* log likelihood ratio of discrete motif */
+  double logev;		/* log E-value of motif */
+  double llr;		/* log likelihood ratio of motif */
+  int iter;		/* number of EM iterations used */
+  int ID;		/* processor id */
+  int iseq;		/* start sequence */
+  int ioff;		/* start sequence offset */
+  double pc;		// Performance coefficient
 } MODEL;
 
 /* user-input starting points */
@@ -294,6 +294,16 @@ typedef struct branch_params {
   BOOLEAN w_branch;             /* Controls whether width-branching occurs */
 } BRANCH_PARAMS;
 
+// struct for histograms
+typedef struct hist_itm {
+  int x;			// x
+  int count;			// number items with this value of x
+} HIST_ITM;
+typedef struct len_hist {
+  int n;			// number of items in histogram
+  HIST_ITM *entries;		// entries in the histogram
+} HIST;
+
 /* a dataset */
 typedef struct Dataset {
   /* set by read_seq_file */
@@ -309,6 +319,7 @@ typedef struct Dataset {
   int log_psp_w;  		// log_psp is normalized for this width
 				// 0 means need to normalize first time
   double *res_freq;		/* average letter frequencies */
+  HIST *seq_len_hist;		// histogram of sequence lengths
   /* *** MEME parameters *** */
   BOOLEAN dna;      		/* dataset used DNA alphabet */
   BOOLEAN invcomp;		/* use both DNA strands if TRUE */
@@ -647,6 +658,13 @@ extern void renormalize (
   int new_w,                             /* new motif width */
   BOOLEAN invcomp,                        /* reverse complement? */
   MOTYPE mtype                           /* OOPS, ZOOPS or TCM? */
+);
+
+BOOLEAN init_model(
+  S_POINT *s_point,			/* the starting point */
+  MODEL *model,				/* the model to intialize */
+  DATASET *dataset,			/* the dataset */
+  int imotif				/* motif number */
 );
 
 #include "star.h"

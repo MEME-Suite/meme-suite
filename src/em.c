@@ -45,32 +45,22 @@ static BOOLEAN check_convergence(
 /**********************************************************************/
 void em(
   MODEL *model,			/* the model */
-  DATASET *dataset 		/* the dataset */
+  DATASET *dataset, 		/* the dataset */
+  BOOLEAN new_meme		// new_meme mode
 )
 {
-  MOTYPE mtype = model->mtype;		/* type of model */
-  int max_w = model->w;			/* width of motif */
   int alength = dataset->alength;	/* length of alphabet */
   PRIORS *priors = dataset->priors;	/* the priors */
-  double wnsites = dataset->wnsites; 	/* weight on prior on nsites */
-  int maxiter = dataset->maxiter; 	/* maximum number of iterations */
-  double distance = dataset->distance;	/* stopping criterion */
-  THETA theta_save;
-  int iter;				/* iteration number */
-  double (*E_STEP)(MODEL *, DATASET *); 	/* expectation step */
-  double (*E_STEP0)(MODEL *, DATASET *); 	/* expectation step */
-  /* maximization step function */
-  void (*M_STEP)(MODEL *, DATASET *, PRIORS *, double);
-  BOOLEAN converged = FALSE;		/* EM has converged */
 
   /* create a place to save old value of theta */
-  create_2array(theta_save, double, max_w, alength);
+  THETA theta_save;
+  create_2array(theta_save, double, model->max_w, alength);
 
   /* set up the correct type of EM to run */
-  M_STEP = m_step;
-  E_STEP = e_step;
-  E_STEP0 = e_step;
-  switch (mtype) {
+  double (*E_STEP)(MODEL *, DATASET *) = e_step; 	/* expectation step */
+  double (*E_STEP0)(MODEL *, DATASET *) = e_step;	/* expectation step */
+  void (*M_STEP)(MODEL *, DATASET *, PRIORS *, double) = m_step; /* maximization step */
+  switch (model->mtype) {
     case Oops:
     case Zoops:
       E_STEP = e_step;
@@ -97,7 +87,9 @@ void em(
   }
 
   /* Perform EM for number of iterations or until no improvement */
-  for (iter=0; iter < maxiter; iter++) {
+  int iter;					/* iteration number */
+  BOOLEAN converged = FALSE;			/* EM has converged */
+  for (iter=0; iter < dataset->maxiter; iter++) {
     int w = model->w;				/* width of motif */
     THETA theta = model->theta;			/* final theta of motif */
 
@@ -117,17 +109,22 @@ void em(
     if (PRINT_Z) print_zij(dataset, model);
 
     /* maximization step */
-    M_STEP(model, dataset, priors, wnsites);
+    M_STEP(model, dataset, priors, dataset->wnsites);
 
     /* print status if requested */
     if (PRINT_LL) {
       double nsites_obs = model->lambda_obs * wps(dataset, w);
+      THETA theta = model->theta;
+      int w = model->w;
       double ll0 = model->mll_0;
       double ll1 = model->mll_1;
       double llr = ll1 - ll0;
-      printf("iter=%d w=%d llr=%8.2f nsites_obs=%6.1f\n",
-        iter, model->w, llr, nsites_obs);
-      printf("w %d ll1 = %f ll0 = %f\n", model->w, ll1, ll0);
+      char *cons;
+      cons = get_consensus(theta, w, dataset, 1, MINCONS); 
+      printf("iter=%d cons=%s w=%d llr=%8.2f nsites_obs=%6.1f\n",
+        iter, cons, model->w, llr, nsites_obs);
+      myfree(cons);   
+      //printf("w %d ll1 = %f ll0 = %f\n", model->w, ll1, ll0);
     }
     if (PRINTALL) {
       int n = model->nsites_dis;            /* number of sites */
@@ -139,8 +136,8 @@ void em(
     }
 
     /* see if EM has converged */
-    converged = check_convergence(theta_save, theta, w, distance, alength,
-      iter, maxiter);
+    converged = check_convergence(theta_save, theta, w, dataset->distance, alength,
+      iter, dataset->maxiter);
 
     if (converged) {iter++; break;}		/* done */
   }
@@ -149,11 +146,13 @@ void em(
   model->iter += iter;
 
   /* discretize, 1 m_step, get relative entropy  */
-  (void) discretize(model, dataset);		
-  /* use b=0 if using MegaP heuristic */
-  if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
-  M_STEP(model, dataset, priors, wnsites);
-  if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
+  if (!new_meme) {
+    (void) discretize(model, dataset);		
+    /* use b=0 if using MegaP heuristic */
+    if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
+    M_STEP(model, dataset, priors, dataset->wnsites);
+    if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
+  }
   
   /* get the consensus of the model */
   {
@@ -165,7 +164,7 @@ void em(
     myfree(cons);   
   }
 
-  free_2array(theta_save, max_w);
+  free_2array(theta_save, model->max_w);
 } /* em */
 
 /**********************************************************************/

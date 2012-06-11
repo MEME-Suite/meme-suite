@@ -19,14 +19,20 @@
 #include "fisher_exact.h"
 #include "background.h"
 #include "init_meme_background.h"
+#include "display_globals.h"
 
 #define HT_SIZE1 1000000
+
+/* priors */
+#define PROTEIN_PLIB "prior30.plib"
+#define DNA_PLIB "dna.plib"
 
 //FIXME
 static BOOLEAN _new = FALSE;
 static BOOLEAN _fast_fisher = FALSE;
+static BOOLEAN _use_psp = FALSE;
 
-VERBOSE_T verbosity = NORMAL_VERBOSE;
+//VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 
 typedef struct params {
@@ -44,16 +50,6 @@ typedef struct enrichment_stats {
   int last;			// index of last sequence with word
   double log_pvalue;		// p-value of word
 } ENRICHMENT_STATS;
-
-// struct for sequence length histogram
-typedef struct len_hist_itm {
-  int len;			// length of sequence
-  int count;			// number of sequences of this length
-} LEN_HIST_ITM;
-typedef struct len_hist {
-  int n;			// number of items in histogram
-  LEN_HIST_ITM *entries;	// entries in the histogram
-} LEN_HIST;
 
 /*
   subroutines
@@ -136,6 +132,116 @@ void update_differential_enrichment_entry (
   } 
 } // update_differential_enrichment_entry
 
+/**********************************************************************/
+/*
+	create_psp_log_p
+
+	Create a position-specific ZOOPS prior from the log(p-values) of the
+	words in the sequences.  The log(p-values) are stored under the
+	masked-word keys in a hash table. The normalization method is the
+	same as in Gordan2008:
+		1) s_ij : scale -log(p-value) linearly between 0.1 and 0.9
+		2) z_ij = s_ij / (1 - s_ij)
+		3) z_ij : renormalize to sum to 1 for each sequence X_i.
+*/
+/**********************************************************************/
+void create_psp_log_p(
+  HASH_TABLE ht,			// hash table of words
+  DATASET *dataset, 			// sequence dataset to update
+  char *mask				// word mask
+) {
+
+  // Create an index from the mask.
+  int w = strlen(mask);
+  int *key_indices = NULL;	// list of indices
+  Resize(key_indices, w, int); 
+  int w_key;			// number of "care" positions in mask
+  int i;
+  for (i=w_key=0; i<w; i++) if (mask[i] == 'X') key_indices[w_key++] = i;
+
+  // Create space for key and reverse-complement of key.
+  char *key = NULL;
+  char *rc_key = NULL;
+  Resize(key, w_key+1, char);
+  if (dataset->invcomp) Resize(rc_key, w_key+1, char);
+
+  // Initialize the dataset to know there is a PSP.
+  dataset->psp_w = w;
+
+  // Add PSP to each sequence in dataset.
+  SAMPLE **samples = dataset->samples;	// the sequence objects
+  int n = dataset->n_samples;
+  int seq_no;
+  for (seq_no=0; seq_no<n; seq_no++) {	// for each sequence
+    SAMPLE *s = samples[seq_no];	// the sequence object
+    int len = s->length;		// sequence length
+    Resize(s->psp_original, len, double);	// space for PSP
+    if (dataset->invcomp) {
+      s->psp_original = len + (double *) mymalloc((2*len+1) * (int) sizeof(double));
+    } else {
+      s->psp_original = (double *) mymalloc((len+1) * (int) sizeof(double));
+    }
+    double *psp = s->psp_original;
+    double min_psp = BIG;
+    double max_psp = 0;
+
+    // Get log(p-value) of each word in sequence.
+    int ii;
+    char *r, *rc;
+    int m = s->length - w + 1;				// # positions for word
+    char *seq = s->seq;					// ASCII sequence
+    for (ii=0,r=seq, rc=seq+w-1; ii<m; ii++,r++) {	// position in sequence
+ 
+      // Convert word and its reverse complement into keys.
+      int j;
+      for (j=0; j<w_key; j++) {
+        key[j] = *(r+key_indices[j]);
+        if (rc_key) rc_key[j] = comp_dna(*(rc-key_indices[j]));
+      }
+      key[j] = '\0';
+      if (rc_key) rc_key[j] = '\0';
+
+      // Get the hash table entries for the keys and set psp[ii] to the maximum -log_pvalue.
+      HASH_TABLE_ENTRY *hte = hash_lookup_str(key, ht);
+      HASH_TABLE_ENTRY *rc_hte = rc_key ? hash_lookup_str(rc_key, ht) : NULL;
+      ENRICHMENT_STATS *value = hte ? hash_get_entry_value(hte) : NULL;
+      ENRICHMENT_STATS *rc_value = rc_hte ? hash_get_entry_value(rc_hte) : NULL;
+      psp[ii] = value ? -(value->log_pvalue) : 0;
+      if (rc_value && -(rc_value->log_pvalue) > psp[ii]) psp[ii] = -(rc_value->log_pvalue);
+
+      // record min and max psp for normalization.
+      if (psp[ii] < min_psp) min_psp = psp[ii];
+      if (psp[ii] > max_psp) max_psp = psp[ii];
+    } // for each position in sequence
+
+    // Normalize the PSP to lie between 0.1 and 0.9 then convert to s_ij/(1-s_ij).
+    double min = 0.1;
+    double max = 0.9;
+    double range = max_psp - min_psp;
+    double scale = range ? (max-min)/range : 1;	// [0, max-min]
+    double sum_psp = 0;
+    for (ii=0; ii<m; ii++) {			// position in sequence
+      psp[ii] = scale*(psp[ii]-min_psp) + min;	// [min, max]
+      psp[ii] = psp[ii]/(1-psp[ii]);		// s_ij/(1-s_ij)
+      sum_psp += psp[ii];			// sum of z_ij
+    } // for each position in sequence
+
+    // Shift the PSP 1 position to the right. 
+    // Normalize the PSP to sum to 1.
+    psp[0] = 0;					// unused 
+    for (ii=m; sum_psp && ii>0; ii--) {		// position in sequence
+      psp[ii] = psp[ii-1]/sum_psp;
+      if (dataset->invcomp) psp[-ii] = psp[ii];
+    } // for each position in sequence
+      
+  } // for each sequence
+
+  // Free space.
+  myfree(key_indices)
+  myfree(key)
+  if (rc_key) myfree(rc_key)
+
+} // create_psp_log_p
 
 /**********************************************************************/
 /*
@@ -144,8 +250,7 @@ void update_differential_enrichment_entry (
 	Create a histogram of sequence lengths.
 */
 /**********************************************************************/
-
-LEN_HIST *create_seq_length_hist (
+HIST *create_seq_length_hist (
   DATASET *dataset 			// sequence dataset
 ) {
 
@@ -163,13 +268,13 @@ LEN_HIST *create_seq_length_hist (
     // update the count of sequences of this length in the hash table
     HASH_TABLE_ENTRY *hte = hash_lookup_str(key, seq_len_ht);
     if (hte) {				// length seen before
-      LEN_HIST_ITM *value = hash_get_entry_value(hte);
+      HIST_ITM *value = hash_get_entry_value(hte);
       value->count++;			// increase count
       hash_set_entry_value(value, hte);	// update entry in hash table
     } else {				// new length
-      LEN_HIST_ITM *value = NULL;
-      Resize(value, 1, LEN_HIST_ITM);
-      value->len = len;			// length of sequence
+      HIST_ITM *value = NULL;
+      Resize(value, 1, HIST_ITM);
+      value->x = len;			// length of sequence
       value->count = 1;			// first of this length
       hash_insert_str_value(key, value, seq_len_ht);
     }
@@ -178,17 +283,17 @@ LEN_HIST *create_seq_length_hist (
   // Copy histogram from hash table to an array
   STRING_LIST_T *hist_keys = hash_get_keys(seq_len_ht);
   int n_hist_keys = get_num_strings(hist_keys);
-  LEN_HIST *seq_len_hist = NULL;
-  Resize(seq_len_hist, 1, LEN_HIST);
+  HIST *seq_len_hist = NULL;
+  Resize(seq_len_hist, 1, HIST);
   seq_len_hist->n = n_hist_keys;
   seq_len_hist->entries = NULL;
-  Resize(seq_len_hist->entries, n_hist_keys, LEN_HIST_ITM);
+  Resize(seq_len_hist->entries, n_hist_keys, HIST_ITM);
   int i;
   for (i=0; i<n_hist_keys; i++) {
     char *hist_key = get_nth_string(i, hist_keys);
     HASH_TABLE_ENTRY *histogram_hte = hash_lookup_str(hist_key, seq_len_ht);
-    LEN_HIST_ITM *hist_value = hash_get_entry_value(histogram_hte);
-    seq_len_hist->entries[i].len = hist_value->len;
+    HIST_ITM *hist_value = hash_get_entry_value(histogram_hte);
+    seq_len_hist->entries[i].x = hist_value->x;
     seq_len_hist->entries[i].count = hist_value->count;
   }
 
@@ -454,7 +559,6 @@ static HASH_TABLE count_sequences_with_words (
 */
 /**********************************************************************/
 void estimate_sequences_with_given_word(
-  LEN_HIST *seq_len_histogram,	// histogram of sequence lengths
   DATASET *dataset,		// sequence dataset
   char *key,			// masked word 
   char *mask,			// word mask
@@ -485,10 +589,11 @@ void estimate_sequences_with_given_word(
   //
   // Loop over each length in the sequence length histogram
   double count = 0;
+  HIST *seq_len_histogram = dataset->seq_len_hist;	// histogram of sequence lengths
   int n_lens = seq_len_histogram->n;
   for (i=0; i<n_lens; i++) {
     // estimate the count of words in sequences of this length
-    int slen = seq_len_histogram->entries[i].len;
+    int slen = seq_len_histogram->entries[i].x;
     int n = seq_len_histogram->entries[i].count;
     int m = slen - w + 1;		// # positions for word in sequence
     double p_adj = m * p;		// prob of match in seq of this length
@@ -530,22 +635,17 @@ static HASH_TABLE estimate_sequences_with_words (
   // create a hash table to contain the (word, value) entries
   HASH_TABLE neg_counts = hash_create(HT_SIZE1, free);
 
-  // create a sequence length histogram for speed
-  LEN_HIST *seq_len_hist = create_seq_length_hist(dataset);
-
   // Loop over each masked word and estimate its count
   STRING_LIST_T *keys = hash_get_keys(pos_counts);
   int n_keys = get_num_strings(keys);
   int i;
   for (i=0; i<n_keys; i++) {
     char *key = get_nth_string(i, keys);
-    estimate_sequences_with_given_word(seq_len_hist, dataset, key, mask, neg_counts);
+    estimate_sequences_with_given_word(dataset, key, mask, neg_counts);
   }
 
   // free space
   free_string_list(keys);
-  myfree(seq_len_hist->entries);
-  myfree(seq_len_hist);
 
   return(neg_counts);
 
@@ -631,8 +731,8 @@ static HASH_TABLE differential_sequence_enrichment (
       best_log_pvalue = log_p;
     }
     //FIXME
-    fprintf(stdout, "key %s pos %d neg %d pos_seq %d neg_seq %d pvalue %.2e log_pvalue %.2e\n", 
-      key, pos_count, neg_count, npos, nneg, exp(log_p), log_p);
+    //fprintf(stdout, "key %s pos %d neg %d pos_seq %d neg_seq %d pvalue %.2e log_pvalue %.2e\n", 
+    //  key, pos_count, neg_count, npos, nneg, exp(log_p), log_p);
   }
   
   // print the best word
@@ -646,36 +746,79 @@ static HASH_TABLE differential_sequence_enrichment (
   return(pos_counts);
 } // differential_sequence_enrichment
 
+/**********************************************************************/
+/*
+	get_best_word_from_hash_table
+*/
+/**********************************************************************/
+char *get_best_word_from_hash_table(
+  HASH_TABLE ht,			// the hash table
+  char *mask,				// the word mask
+  char **key,				// key of best word
+  int *count,				// number of sequences with best word
+  double *logp				// log(p-value) of best word
+) {
+  int i, ii;
+
+  // Get the keys from the table.
+  STRING_LIST_T *keys = hash_get_keys(ht);
+  int n_keys = get_num_strings(keys);
+  int w_key = strlen(get_nth_string(0, keys));
+
+  // Get the best key.
+  char *best_key = "";
+  double best_log_pvalue = 0;
+  int best_count = 0;
+  for (i=0; i<n_keys; i++) {		// loop over keys
+    // get the next key
+    char *key = get_nth_string(i, keys);
+    // get the entry
+    HASH_TABLE_ENTRY *hte = hash_lookup_str(key, ht);
+    // get the value
+    ENRICHMENT_STATS *value = hash_get_entry_value(hte);
+    // record the best entry and its log(p-value)
+    if (best_log_pvalue == 0 || value->log_pvalue < best_log_pvalue) {
+      best_key = key;
+      best_log_pvalue = value->log_pvalue;
+      best_count = value->count;
+    }
+  }					// loop over keys
+
+  // Expand best key using mask.
+  int w = strlen(mask);
+  char *word = NULL;
+  Resize(word, w+1, char);
+  for (i=ii=0; i<w; i++) word[i] = (mask[i] == 'X') ? best_key[ii++] : 'X';
+  word[i] = '\0';
+
+  // Free space.
+  free_string_list(keys);
+
+  // Return.
+  *key = best_key;
+  *count = best_count;
+  return(word);
+
+} // get_best_word_from_hash_table
+
 
 /**********************************************************************/
 /*
-        new_starts
+        new_starts_one_mask
 
         Linear-time algorithm for chosing starting points for EM.
+
+	Returns the hash table of scored words.
 */
 /**********************************************************************/
-void new_starts(
+HASH_TABLE new_starts_one_mask(
   DATASET *pos_dataset,		// the (positive) sequences
   DATASET *neg_dataset,  	// the negative sequences
   EN_OBJ_FN obj_fun,		// objective function
   char *mask			// word mask
 )
 {
-  char *alphabet;		// alphabet for sequences
-  int alength;			// length of alphabet
-  HASH_TABLE pos_words;		// hash table with p-values of all positive words
-
-  // FIXME: check that sequence lengths are compatible (all same?)
-
-  //
-  // create mask specifying width of words to search for and don't care positions
-  //
-  //int w = params->minw;
-  //char *mask = NULL;
-  //Resize(mask, w+1, char);
-  //int i;
-  //for (i=0; i<w; i++) mask[i]='X';
-  //mask[i] = '\0';
+  HASH_TABLE pos_words = NULL;	// hash table with p-values of all positive words
 
   //
   // get enrichment p-values of all words in the positive sequences 
@@ -693,9 +836,69 @@ void new_starts(
       mask			// width and position of don't cares
     );
   }
-  
-} // new_starts
 
+  // Return.
+  return(pos_words);
+} // new_starts_one_mask
+
+/**********************************************************************/
+/*
+	new_starts
+*/
+/**********************************************************************/
+void new_starts(
+  DATASET *pos_dataset,		// the (positive) sequences
+  DATASET *neg_dataset,  	// the negative sequences
+  EN_OBJ_FN obj_fun, 		// objective function
+  char *mask			// word mask FIXME replace with minw/maxw
+)
+{
+  // FIXME: check that sequence lengths are compatible (all same?)
+
+  // create a sequence length histogram for speed
+  pos_dataset->seq_len_hist = create_seq_length_hist(pos_dataset);
+
+  // Score words in positive dataset.
+  HASH_TABLE pos_words = new_starts_one_mask(pos_dataset, neg_dataset, obj_fun, mask);
+
+  // Create PSP from hash table.
+  if (_use_psp) create_psp_log_p(pos_words, pos_dataset, mask);
+
+  // get best word from hash_table
+  char *key;
+  int pos_count;
+  double logp;
+  char *word = get_best_word_from_hash_table(pos_words, mask, &key, &pos_count, &logp);
+  fprintf(stderr, "BEST word is %s\n", word);
+
+  // create a starting point object
+  int w = strlen(mask); 
+  char *e_cons = NULL;
+  Resize(e_cons, w, char);
+  seq2r(e_cons, word, w);
+  S_POINT sp;
+  sp.score = sp.sig = logp;
+  sp.iseq = sp.ioff = 0;
+  sp.w0 = w;
+  sp.nsites0 = sp.wgt_nsites = pos_count; 
+  sp.e_cons0 = e_cons;
+  sp.cons0 = word;
+  sp.seed_heap = NULL;
+  sp.evaluate = FALSE;
+
+  // initialize the model
+  fprintf(stdout, "creating model...\n");
+  MODEL *model = create_model(Zoops, pos_dataset->invcomp, w, pos_dataset->alength);
+  fprintf(stdout, "initializing model...\n");
+  BOOLEAN ok = init_model(&sp, model, pos_dataset, 1);
+
+  // run EM
+  fprintf(stdout, "running EM...\n");
+  em(model, pos_dataset, TRUE);
+  fprintf(stderr, "\nMOTIF %s\n", model->cons);
+  print_theta(0, 1, (int)(model->nsites), model->theta, model->w, 0, "", pos_dataset, stdout);
+
+} // new_starts
 
 /**********************************************************************/
 /*
@@ -714,8 +917,15 @@ int main(
   char *bfile = NULL;		// name of backround model file
   char *alphabet;		// sequence alphabet
   int alength;			// length of alphabet
-  PARAMS params;		// model parameters
+  PTYPE ptype;			/* type of prior */ 
+  double beta = -1;		/* scale factor for prior; defaults differ */
+  MAP_TYPE map_type;		/* type of sequence to theta mapping */
+  double map_scale=-1;		/* scale of sequence to theta mapping */
+  char *plib_name = NULL;	/* use default library */
+  double wnsites = 0.8;  	/* weight on prior on nsites */
+
   FILE *outfile = stdout;
+  PARAMS params;		// model parameters
 
 /* User input parameters */
   char *posfile = NULL;	/* positive examples */
@@ -726,6 +936,7 @@ int main(
   int max_w = MAX_W;	/* maximum W0 to try */
   int seed = 0;		/* random number seed */
   BOOLEAN revcomp = TRUE;	/* use reverse complement strand of DNA */
+  static double distance = 1e-5;  /* squared euclidean distance for convergence */
   char *mask = "XXXXXX";
 
   (void) myclock();             // record CPU time
@@ -747,6 +958,7 @@ int main(
        \tfile containing negative example sequences, negfile = _OPTION_);
      FLAG_OPTN(1, new, \t\t\tuse fast method, _new = TRUE);
      FLAG_OPTN(1, fast_fisher, \t\t\tuse fast method, _fast_fisher = TRUE);
+     FLAG_OPTN(1, use_psp, \t\t\tuse fast method, _use_psp = TRUE);
      FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alph = "DNA");
      FLAG_OPTN(1, protein, \t\tsequences use protein alphabet,
        alph = "PROTEIN");
@@ -758,11 +970,17 @@ int main(
 	       min_w = atoi(_OPTION_));
      DATA_OPTN(1, maxw, <maxw>, \t\tmaximum motif width,
        max_w = atoi(_OPTION_));
+     DATA_OPTN(1, wnsites, <wnsites>, \tweight on expected number of sites,
+       wnsites=atof(_OPTION_));
      DATA_OPTN(1, bfile, <bfile>, \tname of background Markov model file,
        bfile = _OPTION_);
+     DATA_OPTN(1, distance, <distance>, \tEM convergence criterion,
+       distance = atof(_OPTION_));
      DATA_OPTN(1, seed, <seed>, \t\tseed for random numbers in sampling,
        seed = atoi(_OPTION_));
      FLAG_OPTN(1, V, \t\t\tverbose mode, VERBOSE = TRUE);
+     FLAG_OPTN(1, print_ll, \t\tprint log-likelihood during EM,
+       PRINT_LL = TRUE);
   )
 #endif
 
@@ -772,8 +990,16 @@ int main(
   /* check the alphabet and set up default mappings and priors */
   if (!strcmp(alph, "DNA")) {	/* DNA */
     alphabet = DNA0;
+    ptype = Dirichlet;
+    beta = 0.01;      /* default b = 0.01 */
+    map_type = Uni;
+    map_scale = .5;    /* default add .5 */
   } else {			/* PROTEIN */
     alphabet = PROTEIN0;
+    ptype = Dmix;
+    beta = 0;
+    map_type = Pam;
+    map_scale = 120;   /* default PAM 120 */
   }
 
   /* setup hashing function for encoding strings as integers */
@@ -795,6 +1021,46 @@ int main(
     neg_dataset->dna = !strcmp(alph, "DNA");
   }
 
+  /* set up the sequence to theta mapping matrix for starts */
+  pos_dataset->map = init_map(map_type, map_scale, alength, pos_dataset->back, FALSE);
+  pos_dataset->lomap = init_map(map_type, map_scale, alength, pos_dataset->back, TRUE);
+
+  /* get the name of the directory where MEME is installed */
+  char *meme_directory = MEME_DIR;
+
+  /* create the priors */
+  if (ptype == Dmix || ptype == Mega || ptype == MegaP) {
+    /* make the name of the prior library */
+    if (!plib_name) {
+      char *tmp1, *tmp2;
+      if (!strcmp(alphabet, PROTEIN0)) {
+        plib_name = PROTEIN_PLIB; /* default mixture prior for proteins */
+      } else {
+        plib_name = DNA_PLIB;   /* default mixture prior for DNA */
+      }
+      /* prepend meme_directory to file name */
+      Strcat(tmp1, meme_directory, "/etc/");
+      Strcat(tmp2, tmp1, plib_name);
+      plib_name = tmp2;
+    }
+  }
+  PRIORS *priors = create_priors(ptype, beta, pos_dataset, plib_name);
+
+  /* check weight on prior on nsites */
+  if (wnsites >= 1 || wnsites < 0) {
+    fprintf(stderr, "<wnsites> must be in range [0..1).\n"); exit(1);
+  }
+
+  /* initialize log and exp lookup tables */
+  init_log();
+  init_exp();
+
+  // Set things in positive dataset.
+  pos_dataset->maxiter = 50;
+  pos_dataset->priors = priors;
+  pos_dataset->wnsites = wnsites;
+  pos_dataset->distance = distance;
+
   params.obj_fun = 1;
   params.minw = w ? w : min_w;
   params.maxw = w ? w : max_w;
@@ -814,6 +1080,9 @@ int main(
 
   /* display elapsed time */
   fprintf(outfile, "\n\n\nTime %5.2f secs.\n\n", myclock()/1E6);
+
+  myfree(pos_dataset->seq_len_hist->entries);
+  myfree(pos_dataset->seq_len_hist);
 
   return(0);
 } // main

@@ -346,6 +346,13 @@ extern void r2seq(
   int len
 );
 
+/* unhash an ascii sequence to an integer-coded sequence */
+void seq2r(
+  char *res,
+  char *seq,
+  int len
+);
+
 extern char *get_blast_alphabet(
   char *old_alph,               /* old alphabet */
   int *p[MAXASCII]              /* permutation and substitution matrix */

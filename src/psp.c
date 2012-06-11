@@ -220,7 +220,7 @@ void read_psp_file(
 
   	Method:
 
-  	If the w_log_psp width is different from new_w,
+  	If the log_psp_w width is different from new_w,
   	set the log_psp array with (log P_ij)) position specific prior values.
 
   	If there is no PSP (s->psp_original==NULL), set up the uniform prior.

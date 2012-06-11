@@ -112,13 +112,6 @@ static double max_time = 0; /* maximum allowed CPU time; ignore if 0 */
 /*
   subroutines
 */
-static PRIORS *create_priors(
-  PTYPE ptype,        /* type of prior to use */
-  double beta,        /* beta for dirichlet priors;
-             < 0 only returns alphabet */
-  DATASET *dataset,     /* the dataset */
-  char *plib_name     /* name of prior library */
-);
 
 /**********************************************************************/
 /*
@@ -912,50 +905,3 @@ void init_meme(
   fprintf(*text_output, "\n\n");
 
 } /* init_meme */
-
-
-/**********************************************************************/
-/*
-  create_priors
-*/
-/**********************************************************************/
-static PRIORS *create_priors(
-  PTYPE ptype,        /* type of prior to use */
-  double beta,        /* beta for dirichlet priors;
-             < 0 only returns alphabet */
-  DATASET *dataset,     /* the dataset */
-  char *plib_name     /* name of prior library */
-)
-{
-  int i;
-  int alength = (dataset ? dataset->alength : 0);
-  double *back = (dataset ? dataset->back : (double *)NULL);
-  PRIORS *priors = (PRIORS *) mymalloc(sizeof(PRIORS));
-  memset(priors, 0, sizeof(PRIORS));
-  priors->ptype = ptype;
-
-  /* set up the prior counts */
-  switch (ptype) {
-    case Addone:        /* add one prior */
-      for (i=0; i<alength; i++) priors->prior_count[i] = 1.0;
-      break;
-    case Dirichlet:       /* simple dirichlet prior */
-      for (i=0; i<alength; i++) priors->prior_count[i] = beta * back[i];
-      break;
-    case Dmix:          /* mixture of dirichlet's */
-    case Mega:          /* megaprior heuristic */
-    case MegaP:         /* mod. megaprior heuristic */
-    {
-      priors->plib = read_PriorLib(plib_name, beta);
-
-      /* get b=0 prior for modified mega prior heuristic */
-      if (ptype == MegaP || ptype == Mega) {  /* used adj freq with Mega */
-        double b = 0;
-  priors->plib0 = read_PriorLib(plib_name, b);
-      }
-
-      break;
-    }
-  }
-  return priors;
-} /* create_priors */

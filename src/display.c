@@ -1005,16 +1005,16 @@ static void print_logo(
 */
 /**********************************************************************/
 void print_theta(
-  int imotif,   /* number of motif */
-  int format,   /* 1 = floating point
-                     2 = integer */
-  int nsites,   /* number of sites (discrete) */
-  THETA theta,    /* theta */
-  int w,    /* width of motif */
-  double log_ev,  /* log motif E-value */
-  char *str_space,  /* space for printing strand direction */
-  DATASET *dataset, /* the dataset */
-  FILE *outfile   /* file to print to */
+  int imotif,		/* number of motif */
+  int format,		/* 1 = floating point
+              	     	   2 = integer */
+  int nsites,		/* number of sites (discrete) */
+  THETA theta,		/* theta */
+  int w,		/* width of motif */
+  double log_ev,	/* log motif E-value */
+  char *str_space,	/* space for printing strand direction */
+  DATASET *dataset,	/* the dataset */
+  FILE *outfile		/* file to print to */
 )
 {
   int i, j;
@@ -1165,11 +1165,11 @@ void print_wij(
 */
 /**********************************************************************/
 char *get_consensus(
-  THETA theta,      /* motif theta */
-  int w,      /* width of motif */
-  DATASET *dataset,   /* the dataset */
-  int N,      /* number of letters for each position */
-  double min_prob   /* minimum cumulative prob for N letters */
+  THETA theta,		/* motif theta */
+  int w,		/* width of motif */
+  DATASET *dataset,	/* the dataset */
+  int N,		/* number of letters for each position */
+  double min_prob	/* minimum cumulative prob for N letters */
 )
 {
   int i, j, n;

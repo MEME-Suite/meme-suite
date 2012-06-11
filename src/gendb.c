@@ -232,14 +232,12 @@ SEQ_T *print_random_seqs (
 
   /* set up random number generator */
   if (seed != 0) srand48(seed);
-#include "randomc.h"
-  RandomInit(seed);
 
   /* print random sequences */
   for (i=0; i<nseqs; i++) {			/* sequence */
 
     // Decide length of sequence to print.
-    n = (int) (min + drand48() * (max - min + 1));
+    n = (min==max) ? min : (int) (min + drand48() * (max - min + 1));
 
     // Print FASTA ID line.
     if (out != NULL) {
@@ -256,9 +254,7 @@ SEQ_T *print_random_seqs (
 	3) letter/codon is letters[i-1]
     */
     for (j=0; j<n; j++) {			/* generate letters/codons */
-      //double x = drand48();			/* random number */
-
-      double x = Random();			/* random number */
+      double x = drand48();			/* random number */
 
       int offset = 0;				// Offset into cum array.
       if (order >= 1) {				// Markov model.
@@ -278,7 +274,6 @@ SEQ_T *print_random_seqs (
         int mid = (lo+hi)/2;			/* midpoint */
         if (x > cum[mid+offset]) { lo = mid; } else { hi = mid; }
       }
-      //fprintf(stderr, "%11.8f %s\n", x, letters[x<cum[lo+offset] ? lo : lo+1]);
       //fprintf(stderr, "%s", letters[x<cum[lo+offset] ? lo : lo+1]);
       buffer[j] = letters[x<cum[lo+offset] ? lo : lo+1][0];
     } /* generate letters/codons */
