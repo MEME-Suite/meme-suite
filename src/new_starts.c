@@ -728,8 +728,8 @@ static HASH_TABLE differential_sequence_enrichment (
   }
   
   // print the best word
-  printf("best ");
-  print_enrichment_hte(stdout, pos_counts, best_key, mask, npos, nneg);
+  //printf("best ");
+  //print_enrichment_hte(stdout, pos_counts, best_key, mask, npos, nneg);
 
   // free space
   free_string_list(keys);
@@ -853,12 +853,9 @@ STRING_LIST_T *create_mask_list(
   BOOLEAN dna 			// TRUE if DNA
 ) {
   STRING_LIST_T *masks = new_string_list();
-  int n_masks = 0;
   int i, w, w_key;
 
   if (mask) {					// use given mask
-
-    n_masks = 1;
     add_string(mask, masks);
 
   } else {					// create list of masks
@@ -885,9 +882,6 @@ STRING_LIST_T *create_mask_list(
 	}
 	// put mask in list
         add_string(mask, masks);
-        n_masks++;
-//FIXME 
-fprintf(stderr, "mask %d %s\n", n_masks, mask);
       } // key width
     } // word width
   } 
@@ -897,77 +891,35 @@ fprintf(stderr, "mask %d %s\n", n_masks, mask);
 
 } // create_mask_list
 
-
 /**********************************************************************/
 /*
-	new_starts
+	run_em_from_masked_word
+
+	Returns the final model.
 */
 /**********************************************************************/
-void new_starts(
+MODEL *run_em_from_masked_word(
   DATASET *pos_dataset,		// the (positive) sequences
-  DATASET *neg_dataset,  	// the negative sequences
-  EN_OBJ_FN obj_fun, 		// objective function
-  int min_w,			// mininum word length
-  int max_w,			// maximum word length
-  int min_key,			// mininum key length
-  int max_key,			// maximum key length
-  char *mask			// word mask FIXME replace with minw/maxw
-)
-{
-  // FIXME: check that sequence lengths are compatible (all same?)
+  HASH_TABLE pos_words,		// hash table of (masked) word counts
+  char *mask			// word mask
+) {
 
-  // create a sequence length histogram for speed
-  pos_dataset->seq_len_hist = create_seq_length_hist(pos_dataset);
-
-  // create a list of word masks
-  STRING_LIST_T *masks = create_mask_list(mask, min_w, max_w, min_key, max_key, pos_dataset->dna);
- 
-  //
-  // Find EM starting words for each word mask.
-  //
+  // Get information from best hash table.
   char *key;
   int pos_count;
   double logp;
-  double m1, e1;
-  HASH_TABLE best_ht = NULL;
-  double best_logp = 0;
-  char *best_mask = NULL;
-  int i;
-  int n_masks = get_num_strings(masks);
-  for (i=0; i < get_num_strings(masks); i++) {	// for each mask
-    // Score words in positive dataset.
-    mask = get_nth_string(i, masks);
-    HASH_TABLE pos_words = new_starts_one_mask(pos_dataset, neg_dataset, obj_fun, mask);
-    // get best word from hash_table
-    char *word = get_best_word_from_hash_table(pos_words, mask, &key, &pos_count, &logp);
-    // print word and p-value
-    exp10_logx(logp/log(10.0), m1, e1, 1);
-    fprintf(stderr, "BEST word for mask %s is %s p-value %6.3fe%+04.0f\n", mask, word, m1, e1);
-    if (best_ht==NULL || logp < best_logp) {	// update best count hash table
-      best_logp = logp;
-      if (best_ht) hash_destroy(best_ht);
-      best_ht = pos_words;
-      best_mask = mask;
-    } // update best count hash table
-  } // for each mask
+  char *word = get_best_word_from_hash_table(pos_words, mask, &key, &pos_count, &logp);
 
-  //
-  // Run EM starting from the best word found.
-  //
-
-  // Get information from best hash table.
-  char *word = get_best_word_from_hash_table(best_ht, best_mask, &key, &pos_count, &logp);
-
-  // Create PSP from the best hash table.
-  if (_use_psp) create_psp_log_p(best_ht, pos_dataset, best_mask);
+  // Create PSP from the hash table.
+  if (_use_psp) create_psp_log_p(pos_words, pos_dataset, mask);
 
   // Create a starting point object from the best word.
-  int w = strlen(best_mask); 
+  int w = strlen(mask); 
   char *e_cons = NULL;
   Resize(e_cons, w, char);
   seq2r(e_cons, word, w);
   S_POINT sp;
-  sp.score = sp.sig = best_logp;
+  sp.score = sp.sig = logp;
   sp.iseq = sp.ioff = 0;
   sp.w0 = w;
   sp.nsites0 = sp.wgt_nsites = pos_count; 
@@ -987,6 +939,91 @@ void new_starts(
   em(model, pos_dataset, TRUE);
   fprintf(stderr, "\nMOTIF %s\n", model->cons);
   print_theta(0, 1, (int)(model->nsites), model->theta, model->w, 0, "", pos_dataset, stdout);
+
+  // Return.
+  return(model);
+
+} // run_em_from_masked_word 
+
+/**********************************************************************/
+/*
+	new_starts
+
+	Returns model.
+*/
+/**********************************************************************/
+MODEL *new_starts(
+  DATASET *pos_dataset,		// the (positive) sequences
+  DATASET *neg_dataset,  	// the negative sequences
+  EN_OBJ_FN obj_fun, 		// objective function
+  int min_w,			// mininum word length
+  int max_w,			// maximum word length
+  int min_key,			// mininum key length
+  int max_key,			// maximum key length
+  char *mask			// word mask
+)
+{
+  MODEL *best_model = NULL;
+
+  BOOLEAN single_mask = (mask != NULL);		// just run using this mask
+
+  // FIXME: check that sequence lengths are compatible (all same?)
+
+  // create a sequence length histogram for speed
+  pos_dataset->seq_len_hist = create_seq_length_hist(pos_dataset);
+
+  // Find the best starting point for each width and run EM from it.
+  int w;
+  for (w=min_w; w<=max_w; w++) {
+    // create a list of word masks
+    STRING_LIST_T *masks = create_mask_list(mask, w, w, min_key, max_key, pos_dataset->dna);
+   
+    // Find EM starting words for each word mask.
+    char *key;
+    int pos_count;
+    double logp;
+    double m1, e1;
+    HASH_TABLE best_ht = NULL;
+    double best_logp = 0;
+    char *best_mask = NULL;
+    int i;
+    for (i=0; i < get_num_strings(masks); i++) {	// for each mask
+
+      // Score words in positive dataset.
+      mask = get_nth_string(i, masks);
+fprintf(stderr, "w = %d i = %d mask = %s\n", w, i, mask);
+      HASH_TABLE pos_words = new_starts_one_mask(pos_dataset, neg_dataset, obj_fun, mask);
+      // get best word from hash_table
+      char *word = get_best_word_from_hash_table(pos_words, mask, &key, &pos_count, &logp);
+      // print word and p-value
+      exp10_logx(logp/log(10.0), m1, e1, 1);
+      fprintf(stderr, "BEST word for mask %s is %s p-value %6.3fe%+04.0f\n", mask, word, m1, e1);
+
+      // save best hash table
+      if (best_ht==NULL || logp < best_logp) {	// update best count hash table
+	best_logp = logp;
+	if (best_ht) hash_destroy(best_ht);
+	best_ht = pos_words;
+	best_mask = mask;
+      } // update best count hash table
+    } // for each mask
+
+    // Run EM starting from the best word found.
+    MODEL *model = run_em_from_masked_word(pos_dataset, best_ht, best_mask);
+
+    // Save best model.
+    // FIXME
+
+    // free space
+    free_string_list(masks);
+
+    if (single_mask) break;
+
+    mask = NULL;			// otherwise thinks mask passed in
+  } // loop over width
+
+  // Return.
+  return(best_model);
 
 } // new_starts
 
