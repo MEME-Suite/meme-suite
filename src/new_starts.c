@@ -31,6 +31,8 @@
 static BOOLEAN _new = FALSE;
 static BOOLEAN _fast_fisher = FALSE;
 static BOOLEAN _use_psp = FALSE;
+static char *_start_word = NULL;
+static int _word_nsites = 100;
 
 //VERBOSE_T verbosity = NORMAL_VERBOSE;
 
@@ -328,7 +330,7 @@ static void count_sequences_with_words_both_strands (
   char *rc_key = NULL;
   if (revcomp) {
     Resize(rc_key, w_key, char);
-    rc_key[w_key-1] = '\0';
+    rc_key[w_key] = '\0';
   }
 
   //
@@ -837,52 +839,73 @@ HASH_TABLE new_starts_one_mask(
 /*
 	create_mask_list
 
-	Create a list of word masks.
-
-	DNA: create symmetrical masks; any extra key position near center
+	Create a list of word masks of a given width.
 
 */
 /**********************************************************************/
 STRING_LIST_T *create_mask_list(
   char *mask,			// use just this mask if not NULL
-  int min_w,			// mininum word length
-  int max_w,			// maximum word length
+  int mtype,			// type of mask:
+				//   1 - symmetrical
+				//   2 - spaced triples
+  int w,			// word length
   int min_key,			// mininum key length
   int max_key,			// maximum key length
   BOOLEAN dna 			// TRUE if DNA
 ) {
   STRING_LIST_T *masks = new_string_list();
-  int i, w, w_key;
+  int i, w_key;
 
   if (mask) {					// use given mask
     add_string(mask, masks);
 
   } else {					// create list of masks
 
-    for (w=min_w; w<=max_w; w++) {		// mask width
+    // Loop over key width.
+    for (w_key=min_key; w_key<=max_key; w_key++) {
 
-      for (w_key=min_key; w_key<=max_key; w_key++) {
+      if (w<w_key) break;			// key too big
 
-        if (w<w_key) continue;			// key too big
-        // create space for mask
-        mask = NULL;
-        Resize(mask, w+1, char); 
-        mask[w] = '\0';
+      // create space for mask
+      mask = NULL;
+      Resize(mask, w+1, char); 
+      mask[w] = '\0';
 
-        // Create a DNA mask: XXnnXX or XXnXnnXX
-	if (dna) {				// DNA masks
-          for (i=0; i<w; i++) mask[i] = 'n';
-          // put key positions at ends of mask 
-          for (i=0; i<w_key/2; i++) mask[i] = mask[w-i-1] = 'X';
-          // put remaining key position in center of mask
-          if (w_key % 2) mask[w/2] = 'X'; 
-	} else {				// protein masks
-	  die("FIXME: enter a protein mask");
-	}
+      if (mtype == 1) {			// symmetrical mask
+
+	// Create a mask: XXnnXX or XXnXnnXX
+	for (i=0; i<w; i++) mask[i] = 'n';
+	// put key positions at ends of mask 
+	for (i=0; i<w_key/2; i++) mask[i] = mask[w-i-1] = 'X';
+	// put remaining key position in center of mask
+	if (w_key % 2) mask[w/2] = 'X'; 
 	// put mask in list
-        add_string(mask, masks);
-      } // key width
-    } // word width
+	add_string(mask, masks);
+
+      } else if (mtype == 2) {		// spaced triples
+
+	// Create masks with 1/3 of key positions at each end, 1/3
+	// together at each possible intermediate position: 
+	// eg: XXXXnnnXX, XXnXXnnXX, XXnnXXnXX, XXnnnXXXX
+	int end_size = w_key/3;			// number of X's at ends
+	int int_size = w_key - 2*end_size;	// number of X's in middle
+	int left_end = end_size-1;		// last position of left X's
+	int right_start = w-end_size;		// first position of right X's
+	int nmp = w-w_key+1;			// number of spots for middle X's
+	int i_mp;				// start of middle X's
+	// Create a mask for each possible position for intermediate X's.
+	for (i_mp=end_size; i_mp<end_size+nmp; i_mp++) {
+	  // Initialize the end X's and the middle n's.
+	  for (i=0; i<w; i++) mask[i] = (i<=left_end || i>=right_start) ? 'X' : 'n';
+	  // Insert the middle X's.
+	  for (i=i_mp; i<i_mp+int_size; i++) mask[i] = 'X';
+	  // put mask in list
+	  add_string(mask, masks);
+	}
+      } else {
+	die("Unknown mask type: %d\n", mtype);
+      }
+    } // key width
   } 
 
   // Return.
@@ -907,7 +930,15 @@ MODEL *run_em_from_masked_word(
   char *key;
   int pos_count;
   double logp;
-  char *word = get_best_word_from_hash_table(pos_words, mask, &key, &pos_count, &logp);
+  char *word;
+
+  // FIXME: for testing
+  if (_start_word) {
+    word = _start_word;
+    pos_count = _word_nsites;
+  } else {
+    word = get_best_word_from_hash_table(pos_words, mask, &key, &pos_count, &logp);
+  }
 
   // Create PSP from the hash table.
   if (_use_psp) create_psp_log_p(pos_words, pos_dataset, mask);
@@ -928,7 +959,7 @@ MODEL *run_em_from_masked_word(
   sp.evaluate = FALSE;
 
   // initialize the model
-  fprintf(stdout, "creating model...\n");
+  fprintf(stdout, "creating model (%s)...\n", word);
   MODEL *model = create_model(Zoops, pos_dataset->invcomp, w, pos_dataset->alength);
   fprintf(stdout, "initializing model...\n");
   BOOLEAN ok = init_model(&sp, model, pos_dataset, 1);
@@ -936,13 +967,127 @@ MODEL *run_em_from_masked_word(
   // run EM
   fprintf(stdout, "running EM...\n");
   em(model, pos_dataset, TRUE);
-  fprintf(stderr, "\nMOTIF %s\n", model->cons);
+  fprintf(stdout, "\nMOTIF %s\n", model->cons);
   print_theta(0, 1, (int)(model->nsites), model->theta, model->w, 0, "", pos_dataset, stdout);
 
   // Return.
   return(model);
 
 } // run_em_from_masked_word 
+
+
+/**********************************************************************/
+/*
+        sum_neg_logp_of_masked_words
+
+	Compute the score of each word in the positive dataset by 
+	computing the sum of its -logp over all masks of the same width.
+
+	Returns word in the positive dataset with best \sum -logp.
+*/
+/**********************************************************************/
+char *sum_neg_logp_of_masked_words(
+  BOOLEAN first_time,		// first time for current width
+  DATASET *dataset,		// the (positive) sequences
+  HASH_TABLE ht,		// enrichment hash table
+  char *mask			// word mask
+) {
+
+  BOOLEAN revcomp = (dataset->dna && dataset->invcomp);		// use both DNA strands
+
+  // Create an index from the mask.
+  int w = strlen(mask);
+  int *key_indices = NULL;	// list of indices
+  Resize(key_indices, w, int); 
+  int w_key;			// number of "care" positions in mask
+  int i;
+  for (i=w_key=0; i<w; i++) if (mask[i] == 'X') key_indices[w_key++] = i;
+
+  // create space for a masked word key
+  char *key = NULL;		// (masked) word
+  Resize(key, w_key+1, char);
+  key[w_key] = '\0';
+
+  // create space for reverse complement of key
+  char *rc_key = NULL;
+  if (revcomp) {
+    Resize(rc_key, w_key, char);
+    rc_key[w_key] = '\0';
+  }
+
+  // Prepare to scan all sequences.
+  int n = dataset->n_samples;
+  SAMPLE **samples = dataset->samples;	// the sequence objects
+  int seq_no;
+  int best_seq_no = 0;
+  int best_pos = 0;
+  double best_sum_logp = 0;
+
+  // loop over sequences
+  for (seq_no=0; seq_no<n; seq_no++) {
+    SAMPLE *s = samples[seq_no];// the sequence object
+    char *seq = s->seq;		// ASCII sequence
+    int len = s->length;
+    int m = len - w + 1;	// # positions for word
+    int ii, j;
+
+    // FIXME: make sure to disable -psp when using new_starts!
+    //
+    // Store the cumulative -logp in psp_original for the sequence.
+    if (first_time) {					// allocate space
+      if (s->psp_original) myfree(s->psp_original);  	// FIXME: should free this in calling routine!!
+      s->psp_original = (double *) mymalloc((len) * (int) sizeof(double));
+      for (ii=0; ii<len; ii++) s->psp_original[ii] = 0;	// set sum to zero
+    }
+
+    // Get log(p-value) of each word in sequence and add to words current sum.
+    char *r;						// pointer to current word for speed
+    for (ii=0,r=seq; ii<m; ii++,r++) {			// position in sequence
+
+      // Convert word and its reverse complement into keys.
+      char *rc = r+w-1;		// pointer to first character in rc sequence
+      for (j=0; j<w_key; j++) {
+        key[j] = *(r+key_indices[j]);
+        if (rc_key) rc_key[j] = comp_dna(*(rc-key_indices[j]));
+      }
+
+      // Get the hash table entries for the keys and add their -log_pvalues to sum[ii].
+      HASH_TABLE_ENTRY *hte = hash_lookup_str(key, ht);
+      HASH_TABLE_ENTRY *rc_hte = rc_key ? hash_lookup_str(rc_key, ht) : NULL;
+      ENRICHMENT_STATS *value = hte ? hash_get_entry_value(hte) : NULL;
+      ENRICHMENT_STATS *rc_value = rc_hte ? hash_get_entry_value(rc_hte) : NULL;
+      double *sum = s->psp_original;			// For speed.
+
+      if (value) sum[ii] += -(value->log_pvalue);
+      if (rc_value) sum[ii] += -(rc_value->log_pvalue);
+
+      // Record max sum and its position.
+      if (sum[ii] > best_sum_logp) {
+        best_sum_logp = sum[ii];
+        best_seq_no = seq_no;
+        best_pos = ii;
+      }
+
+    } // loop over position of word
+
+  } // loop over sequences
+
+  // Copy best word from sequence.
+  char *best_word = NULL;
+  Resize(best_word, w+1, char);
+  strncpy(best_word, &(samples[best_seq_no]->seq[best_pos]), w);
+  best_word[w] = '\0';
+
+  // Free space.
+  myfree(key_indices);
+  myfree(key);
+  if (revcomp) myfree(rc_key);
+
+  // Return.
+  return(best_word);
+
+} // sum_neg_logp_of_masked_words
+  
 
 /**********************************************************************/
 /*
@@ -955,6 +1100,12 @@ MODEL *new_starts(
   DATASET *pos_dataset,		// the (positive) sequences
   DATASET *neg_dataset,  	// the negative sequences
   EN_OBJ_FN obj_fun, 		// objective function
+  int mtype,			// type of mask:
+				//   1 - symmetrical
+				//   2 - spaced triples
+  int mctype,			// combine masks of same width and choose:
+				//   1 - word with best sum of -logp
+				//   2 - masked word with best -logp
   int min_w,			// mininum word length
   int max_w,			// maximum word length
   int min_key,			// mininum key length
@@ -968,16 +1119,21 @@ MODEL *new_starts(
 
   // FIXME: check that sequence lengths are compatible (all same?)
 
-  // create a sequence length histogram for speed
+  // Create a sequence length histogram for speed.
   pos_dataset->seq_len_hist = create_seq_length_hist(pos_dataset);
 
   // Find the best starting point for each width and run EM from it.
   int w;
   for (w=min_w; w<=max_w; w++) {
-    // create a list of word masks
-    STRING_LIST_T *masks = create_mask_list(mask, w, w, min_key, max_key, pos_dataset->dna);
-   
-    // Find EM starting words for each word mask.
+
+    // Create a list of word masks of current length.
+    STRING_LIST_T *masks = create_mask_list(mask, mtype, w, min_key, max_key, pos_dataset->dna);
+    int n_masks = get_num_strings(masks);
+
+    //
+    // Count all masked words in positive (and negative) dataset(s) and compute
+    // get their enrichment according to the current objective function.
+    //
     char *key;
     int pos_count;
     double logp;
@@ -985,30 +1141,64 @@ MODEL *new_starts(
     HASH_TABLE best_ht = NULL;
     double best_logp = 0;
     char *best_mask = NULL;
+    char *best_word = NULL;
     int i;
-    for (i=0; i < get_num_strings(masks); i++) {	// for each mask
+    for (i=0; i < n_masks; i++) {	// for each mask
+
+      // Free space from previous iteration.
+      if (best_word) myfree(best_word);
 
       // Score words in positive dataset.
       mask = get_nth_string(i, masks);
-fprintf(stderr, "w = %d i = %d mask = %s\n", w, i, mask);
+      fprintf(stderr, "w = %d i = %d mask = %s\n", w, i, mask);
       HASH_TABLE pos_words = new_starts_one_mask(pos_dataset, neg_dataset, obj_fun, mask);
-      // get best word from hash_table
-      char *word = get_best_word_from_hash_table(pos_words, mask, &key, &pos_count, &logp);
-      // print word and p-value
-      exp10_logx(logp/log(10.0), m1, e1, 1);
-      fprintf(stderr, "BEST word for mask %s is %s p-value %6.3fe%+04.0f\n", mask, word, m1, e1);
 
-      // save best hash table
-      if (best_ht==NULL || logp < best_logp) {	// update best count hash table
-	best_logp = logp;
-	if (best_ht) hash_destroy(best_ht);
-	best_ht = pos_words;
-	best_mask = mask;
-      } // update best count hash table
+      //
+      // Combine the result for this mask with previous masks of this width.
+      //
+      if (mctype == 1) {		// sum -logp for each position in dataset to combine scores
+
+        best_word = sum_neg_logp_of_masked_words(i==0, pos_dataset, pos_words, mask);
+//FIXME
+        fprintf(stderr, "i %d mask %s best_word %s\n", i, mask, best_word);
+
+        // Free hash table.
+        hash_destroy(pos_words);
+
+      } else if (mctype == 2) {		// save hash table with best masked word
+
+	// Get best word from hash_table.
+	char *word = get_best_word_from_hash_table(pos_words, mask, &key, &pos_count, &logp);
+
+	// print word and p-value
+	exp10_logx(logp/log(10.0), m1, e1, 1);
+	fprintf(stderr, "BEST word for mask %s is %s p-value %6.3fe%+04.0f\n", mask, word, m1, e1);
+
+	// save best hash table
+	if (best_ht==NULL || logp < best_logp) {	// update best count hash table
+	  best_logp = logp;
+	  if (best_ht) hash_destroy(best_ht);		// free hash table
+	  best_ht = pos_words;
+	  best_mask = mask;
+	} // update best count hash table
+
+      } else {
+
+        die("Unknown mctype: %d\n", mctype);
+      }
+
+
     } // for each mask
 
-    // Run EM starting from the best word found.
-    MODEL *model = run_em_from_masked_word(pos_dataset, best_ht, best_mask);
+    // FIXME: handle mctype 1
+    if (mctype == 1) {
+        fprintf(stderr, "w %d best_word %s\n", w, best_word);
+    } else if (mctype == 2) {
+      // Run EM starting from the best word found.
+      if (best_ht) {
+        MODEL *model = run_em_from_masked_word(pos_dataset, best_ht, best_mask);
+      }
+    }
 
     // Save best model.
     // FIXME
@@ -1056,6 +1246,8 @@ int main(
   char *posfile = NULL;	/* positive examples */
   char *negfile = NULL;	/* negative examples */
   char *alph = "DNA";	/* default alphabet IUPAC protein 1-letter */
+  int mtype = 1;	// Default: symmetrical word masks
+  int mctype = 1;	// Default: sum logp over masks of width w for each word
   int w = 0;		/* width of motifs */
   int min_w = MIN_W;	/* minimum W0 to try */
   int max_w = MAX_W;	/* maximum W0 to try */
@@ -1092,6 +1284,9 @@ int main(
      FLAG_OPTN(1, norc, \t\t\tonly allow sites given DNA strand,
        revcomp = FALSE);
      DATA_OPTN(1, mask, <mask>, \t\tword mask, mask = _OPTION_);
+     DATA_OPTN(1, cons, <cons>, \t\tconsensus, _start_word = _OPTION_);
+     DATA_OPTN(1, mtype, <mtype>, \t\ttype of mask, mtype = atoi(_OPTION_));
+     DATA_OPTN(1, mctype, <mctype>, \t\tway to combine masks, mctype = atoi(_OPTION_));
      DATA_OPTN(1, w, <w>, \t\tmotif width, w = atoi(_OPTION_));
      DATA_OPTN(1, minw, <minw>, \t\tminimum motif width,
 	       min_w = atoi(_OPTION_));
@@ -1101,6 +1296,8 @@ int main(
 	       min_key = atoi(_OPTION_));
      DATA_OPTN(1, maxk, <maxk>, \t\tmaximum key width,
        max_key = atoi(_OPTION_));
+     DATA_OPTN(1, nsites, <sites>, \tnumber of sites for each motif,
+       _word_nsites=atof(_OPTION_));
      DATA_OPTN(1, wnsites, <wnsites>, \tweight on expected number of sites,
        wnsites=atof(_OPTION_));
      DATA_OPTN(1, bfile, <bfile>, \tname of background Markov model file,
@@ -1114,6 +1311,10 @@ int main(
        PRINT_LL = TRUE);
   )
 #endif
+
+  if (w != 0) {       /* w specified; set min_w and max_w */
+    max_w = min_w = w;
+  }
 
   /* set random number generator */
   srand48(seed);
@@ -1195,17 +1396,27 @@ int main(
   // FIXME: Print changeset.
   system("csh -c 'set dir = ~/meme_hg/new-stats/src; hg log -l 1 $dir/new_starts.c | grep changeset: ; ls -l $dir/new_starts.c | colex 6 7 8 9'");
 
+  // FIXME: for testing -- run EM from single word input by user
+  // Just run from consensus if requested.
+  MODEL *model = NULL;
+  if (_start_word) {
+    model = run_em_from_masked_word(pos_dataset, NULL, _start_word);
+    fprintf(outfile, "\n\n\nTime %5.2f secs.\n\n", myclock()/1E6);
+    return(0); 
+  }
+
   // Search for most "enriched" starting points.
   if (neg_dataset) {
-    new_starts(pos_dataset, neg_dataset, DSE, min_w, max_w, min_key, max_key, mask);
+    model = new_starts(pos_dataset, neg_dataset, DSE, mtype, mctype, min_w, max_w, min_key, max_key, mask);
   } else {
-    new_starts(pos_dataset, neg_dataset, SE, min_w, max_w, min_key, max_key, mask);
+    model = new_starts(pos_dataset, neg_dataset, SE, mtype, mctype, min_w, max_w, min_key, max_key, mask);
   }
 
 
   /* display elapsed time */
   fprintf(outfile, "\n\n\nTime %5.2f secs.\n\n", myclock()/1E6);
 
+  // Free space.
   myfree(pos_dataset->seq_len_hist->entries);
   myfree(pos_dataset->seq_len_hist);
 
