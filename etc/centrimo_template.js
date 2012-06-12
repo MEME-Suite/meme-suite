@@ -23,6 +23,7 @@ var legend_y = 1000;
 var legend_width = 10;
 var legend_height = 10;
 var sequences_matching_motifs_IDs=[];
+var recreate_table=false;
 
 pre_load_setup();
 
@@ -272,6 +273,7 @@ function clear_selection() {
   }
   make_PM_table();
   make_MP_graph();
+  make_CEM_table();
 }
 
 /*
@@ -713,7 +715,6 @@ function find_highest_peaks(smoothing_type) {
     }
     motif["highest_peak"]=index_max_prob; // Save highest peak location for this motif
   }
-  make_CEM_table();
 }
 
 /*
@@ -729,8 +730,6 @@ function post_load_setup() {
   if (data['options']['noseq']) { // If noseq, the user don't care about sequence IDs so hide it
   	document.getElementById('seq_area').setAttribute('style','display: none');
   }
-  var testName=+(data['options']['disc']) ? "Fisher exact" : "Binomial" ;
-  document.getElementById('data_sec').innerHTML="Enriched motifs (<i>E</i>-value <= "+data['options']["ethresh"]+" using the "+testName+" test)"; // Write the e-value threshold
   $("filter_id").disabled = !($("filter_on_id").checked);
   $("filter_alt").disabled = !($("filter_on_alt").checked);
   $("filter_evalue").disabled = !($("filter_on_evalue").checked);
@@ -756,9 +755,9 @@ function post_load_setup() {
   toggle_column("hide_nbinstested", $("show_nbinstested").checked);
   toggle_column("hide_OEbins", $("show_all_peaks").checked);
   make_PM_table();
+  recreate_table=true;
   make_MP_graph();
-  //make_CEM_table();
-  find_highest_peaks(parseInt($("plot_type").value));
+  recreate_table=false;
 }
 
 /*
@@ -1289,7 +1288,12 @@ function make_MP_graph() {
     make_MP_graph2(ctx, canvas.width, canvas.height);
     canvas_context=ctx;
   }
-  find_highest_peaks(parseInt($("plot_type").value));
+  // When changing the window or the smoothing type, highest peak locations can change.
+  // In this case, find the new locations and recreate the CEM table to display information.
+  if (recreate_table) {
+    find_highest_peaks(parseInt($("plot_type").value));
+    make_CEM_table();
+  }
 }
 
 function download_eps() {

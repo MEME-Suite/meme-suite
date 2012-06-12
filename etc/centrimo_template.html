@@ -292,7 +292,7 @@
           <h5>Graph&nbsp;<div class="help" onclick="help_popup(this, 'pop_graph')"></div></h5>
           <div>
             <label for="plot_type">Smoothing:</label>
-            <select id="plot_type" onchange="make_MP_graph()">
+            <select id="plot_type" onchange="recreate_table=true; make_MP_graph(); recreate_table=false">
               <option value="0">Moving Average</option>
               <option value="1" selected>Weighted Moving Average</option>
             </select>
@@ -301,7 +301,7 @@
             <label for="windo">Window:</label>
             <input type="number" style="min-width:40px;" id="windo" 
             onkeypress="num_keys(event)"
-            onchange="make_MP_graph()" value="20" size="2" min="1">
+            onchange="recreate_table=true; make_MP_graph(); recreate_table=false" value="20" size="2" min="1">
           </div>
           <div>
             <label for="legend">Legend:</label>
@@ -324,6 +324,9 @@
       <div>
         <div style="float:left; width:70%">
           <h4 id="data_sec">Enriched Motifs</h4>
+          <script>
+          $("data_sec").innerHTML="Enriched motifs (<i>E</i>-value <= "+data['options']["ethresh"]+" using the "+((data['options']['disc']) ? "Fisher exact" : "Binomial")+" test)";
+          </script>
           <table class="motifs hide_db hide_maxprob hide_tsites" id="motifs">
             <thead>
             <tr align="center">
@@ -366,7 +369,8 @@
           </table>
         </div>
         <div id="seq_area" style="float:right; width:30%">
-          <h4>Matching sequences <div class="help" onclick="help_popup(this, 'pop_SMmotifs')"></div></h4>
+          <h4>Matching sequences (over <span id="ins_seqN"></span>) <div class="help" onclick="help_popup(this, 'pop_SMmotifs')"></div></h4>
+            <script>$("ins_seqN").innerHTML = data['sequence_db']['count'];</script>
           <h5 id='matching_union'>Union: 0 sequences (0%).</h5>
           <h5 id='matching_intersection'>Intersection: 0 sequences (0%).</h5>
           <div style="margin-top:10px;">
@@ -456,7 +460,7 @@
             </div>
           </div>
           <div>
-            <input type="button" value="Update" onclick="make_CEM_table()">
+            <input type="button" value="Update" onclick="clear_selection(); make_CEM_table()">
           </div>
           <h4>Columns to display</h4>
           <div >

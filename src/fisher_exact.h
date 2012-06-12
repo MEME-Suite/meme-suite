@@ -34,7 +34,7 @@ double getLogFETPvalue(
   double P,     // positives
   double n,     // negative successes
   double N,     // negatives
-  double log_pthresh    // short-circuit value
+  int fast 	// if TRUE and p-value > 0.5, return log(1)
 );
 
 #endif /* FISHER_EXACT_H_ */

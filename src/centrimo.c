@@ -502,9 +502,8 @@ static MOTIF_STATS_T* find_best_stat(ARRAYLST_T* array_stats) {
   int nb_windows_tested = 0;
   for (i = 1; i < arraylst_size(array_stats); i++) {
     MOTIF_STATS_T* stats = (MOTIF_STATS_T*) arraylst_get(i, array_stats);
-    if (stats->log_pvalue < best_stats->log_pvalue) {
+    if (stats->log_pvalue < best_stats->log_pvalue)
       best_stats = stats;
-    }
   }
   return best_stats;
 }
@@ -534,25 +533,25 @@ static MOTIF_STATS_T* create_empty_stat(MOTIF_DB_T* db, MOTIF_T* motif, SITE_COU
 }
 
 /*************************************************************************
-	compute_stats
+ compute_stats
 
-	Computes the enrichment of a single motif in each window
-        centered at a given position.
-	If fisher==TRUE, does discriminative enrichment between the
-	positive and negative sequences.  Otherwise, does local
-	enrichment (window vs rest of sequence).
+ Computes the enrichment of a single motif in each window
+ centered at a given position.
+ If fisher==TRUE, does discriminative enrichment between the
+ positive and negative sequences.  Otherwise, does local
+ enrichment (window vs rest of sequence).
 
  *************************************************************************/
-static ARRAYLST_T* compute_stats(
-  int max_window, 			// maximum window width to try
-  int sequence_length, 			// length of all input sequences
-  MOTIF_DB_T* db, 			// ??
-  MOTIF_T* motif, 
-  SITE_COUNTS_T* counts, 		// ??
-  int position, 			// position of the center of the window
-  BOOLEAN_T fisher, 			// Do discriminative enrichment if TRUE
-  SITE_COUNTS_T* negative_counts
-) {
+static ARRAYLST_T* compute_stats(int max_window, // maximum window width to try
+    int sequence_length, // length of all input sequences
+    MOTIF_DB_T* db, // Motif database
+    MOTIF_T* motif, // Motif
+    SITE_COUNTS_T* counts, // Site values for all sequences using the specific motif
+    int position, // position of the center of the window
+    BOOLEAN_T fisher, // Do discriminative enrichment if TRUE
+    SITE_COUNTS_T* negative_counts, // Site values for all NEGATIVE sequences using the specific motif
+    double threshold) {
+
   ARRAYLST_T* array_stats = arraylst_create();
   // get the number of bins that the motif could possibly have landed in
   int max_bins = sequence_length - get_motif_length(motif) + 1;
@@ -563,7 +562,6 @@ static ARRAYLST_T* compute_stats(
   double window_counts, negative_window_counts, max_sites, log_p_value;
   int i, big_window, bins, window;
   int n_windows_tested = 0;
-  // initilise stats to defaults
   // find the largest site count
   max_sites = 0;
   for (i = 0; i < counts->allocated; i++) {
@@ -594,14 +592,12 @@ static ARRAYLST_T* compute_stats(
     if (fisher) {
       negative_window_counts = negative_counts->sites[middle];
 
-      //stats_tmp->log_pvalue = fisher_exact_test(floor(window_counts + 0.5), floor(negative_window_counts + 0.5), floor(counts->total_sites + 0.5), floor(negative_counts->total_sites + 0.5));
-      stats_tmp->log_pvalue = getLogFETPvalue(
-        floor(window_counts + 0.5), 			// Positive successes
-        floor(counts->total_sites + 0.5), 		// Positives
-        floor(negative_window_counts + 0.5), 		// Negative successes
-        floor(negative_counts->total_sites + 0.5),	// Negatives
-        1.0						// short-circuit threshold
-      );
+      stats_tmp->log_pvalue = getLogFETPvalue(floor(window_counts + 0.5), // Positive successes
+      floor(counts->total_sites + 0.5), // Positives
+      floor(negative_window_counts + 0.5), // Negative successes
+      floor(negative_counts->total_sites + 0.5), // Negatives
+      1 // short-circuit threshold
+          );
       stats_tmp->negative_central_sites = negative_window_counts;
     }
     else {
@@ -622,14 +618,12 @@ static ARRAYLST_T* compute_stats(
       negative_window_counts += negative_counts->sites[middle - window];
       negative_window_counts += negative_counts->sites[middle + window];
 
-//      stats_tmp->log_pvalue = fisher_exact_test(floor(window_counts + 0.5), floor(negative_window_counts + 0.5), floor(counts->total_sites + 0.5), floor(negative_counts->total_sites + 0.5));
-      stats_tmp->log_pvalue = getLogFETPvalue(
-        floor(window_counts + 0.5), 			// Positive successes
-        floor(counts->total_sites + 0.5), 		// Positives
-        floor(negative_window_counts + 0.5), 		// Negative successes
-        floor(negative_counts->total_sites + 0.5),	// Negatives
-        1.0						// short-circuit threshold
-      );
+      stats_tmp->log_pvalue = getLogFETPvalue(floor(window_counts + 0.5), // Positive successes
+      floor(counts->total_sites + 0.5), // Positives
+      floor(negative_window_counts + 0.5), // Negative successes
+      floor(negative_counts->total_sites + 0.5), // Negatives
+      1 // short-circuit threshold
+          );
 
       stats_tmp->negative_central_sites = negative_window_counts;
     }
@@ -658,10 +652,10 @@ static ARRAYLST_T* compute_stats(
  * Calculate overlap between two tuples of numbers
  *************************************************************************/
 static int calculate_overlap(TUPLE_OVERLAP_T tuple1, TUPLE_OVERLAP_T tuple2) {
-  int i, score;
+  int i, score, mini, maxi;
   score = 0;
-  int mini = 0;
-  int maxi = 0;
+  mini = 0;
+  maxi = 0;
   TUPLE_OVERLAP_T other_tuple;
   if (MIN(tuple1.n1,tuple2.n1) == tuple1.n1) { // Catch the minimal value and assign which is the other tuple
     mini = tuple1.n1;
@@ -675,8 +669,7 @@ static int calculate_overlap(TUPLE_OVERLAP_T tuple1, TUPLE_OVERLAP_T tuple2) {
   }
 
   for (i = mini; i <= maxi; i++) { // For every numbers in a tuple
-    if (i == other_tuple.n1 && other_tuple.n1 <= other_tuple.n2) // If this number exists in the other tuple
-        {
+    if (i == other_tuple.n1 && other_tuple.n1 <= other_tuple.n2) { // If this number exists in the other tuple
       score++; // Increase overlap
       other_tuple.n1++; // This number exists in both tuples, check that the next number (+1) also exists in both tuples
     }
@@ -696,13 +689,11 @@ static MOTIF_STATS_T* check_redundant(MOTIF_STATS_T* stats, ARRAYLST_T *stats_li
 // Calculate min and max positions for stats
   int stat1_y = stats->bin_location - (stats->central_window + 1) / 2;
   int stat2_y = stats->bin_location + (stats->central_window + 1) / 2;
-  for (i = 0; i < arraylst_size(stats_list); i++) // For each above position in stats array (don't need to watch below because they will have a lesser adjusted p-value)
-      {
+  for (i = 0; i < arraylst_size(stats_list); i++) { // For each above position in stats array (don't need to watch below because they will have a lesser adjusted p-value)
     // Catch stats and motif for this stats
     current_stats = arraylst_get(i, stats_list);
     current_motif = current_stats->motif;
-    if (strcmp(get_motif_id(current_motif), get_motif_id(motif)) == 0 && strcmp(get_motif_id2(current_motif), get_motif_id2(motif)) == 0) // If motifs ID are the same
-        {
+    if (strcmp(get_motif_id(current_motif), get_motif_id(motif)) == 0 && strcmp(get_motif_id2(current_motif), get_motif_id2(motif)) == 0) { // If motifs ID are the same
       int max_overlap = MIN(stats->central_window + 1,current_stats->central_window + 1) * 0; // Calculate  maximum allowed overlap
       int overlap = 0;
       // Calculate min and max positions for stats which has a better adjusted p-value
@@ -712,8 +703,7 @@ static MOTIF_STATS_T* check_redundant(MOTIF_STATS_T* stats, ARRAYLST_T *stats_li
       TUPLE_OVERLAP_T tuple1 = { stat1_y, stat2_y };
       TUPLE_OVERLAP_T tuple2 = { stat1_x, stat2_x };
       overlap = calculate_overlap(tuple1, tuple2); // Calculate overlap for those 2 bins
-      if (overlap > max_overlap) // If overlap between positions is more than maximum allowed overlap
-          {
+      if (overlap > max_overlap) { // If overlap between positions is more than maximum allowed overlap
         stats->redundant = TRUE; // This stats is useless because redundant
         return stats;
       }
@@ -756,18 +746,16 @@ static void output_motif_json(JSONWR_T* json, ARRAYLST_T *array_stats, SITE_COUN
   jsonwr_start_object_value(json);
   jsonwr_lng_prop(json, "db", stats->db->id);
   jsonwr_str_prop(json, "id", get_motif_id(motif));
-  if (*(get_motif_id2(motif))) {
+  if (*(get_motif_id2(motif)))
     jsonwr_str_prop(json, "alt", get_motif_id2(motif));
-  }
   mlen = get_motif_length(motif);
   jsonwr_lng_prop(json, "len", mlen);
   jsonwr_dbl_prop(json, "motif_evalue", get_motif_evalue(motif));
   jsonwr_dbl_prop(json, "motif_nsites", get_motif_nsites(motif));
   jsonwr_lng_prop(json, "n_bins_tested", stats->n_windows_tested);
   jsonwr_dbl_prop(json, "max_prob", stats->max_prob);
-  if (get_motif_url(motif) && *get_motif_url(motif)) {
+  if (get_motif_url(motif) && *get_motif_url(motif))
     jsonwr_str_prop(json, "url", get_motif_url(motif));
-  }
   jsonwr_property(json, "pwm");
   jsonwr_start_array_value(json);
   for (i = 0; i < mlen; i++) {
@@ -811,9 +799,8 @@ static void output_motif_json(JSONWR_T* json, ARRAYLST_T *array_stats, SITE_COUN
     stats = (MOTIF_STATS_T *) arraylst_get(index, array_stats);
     jsonwr_lng_prop(json, "bin_width", stats->central_window + 1);
     jsonwr_dbl_prop(json, "bin_sites", (store_negbinsites) ? floor(stats->central_sites + 0.5) : stats->central_sites);
-    if (store_negbinsites) {
+    if (store_negbinsites)
       jsonwr_dbl_prop(json, "negative_bin_sites", floor(stats->negative_central_sites + 0.5));
-    }
     jsonwr_dbl_prop(json, "log_pvalue", stats->log_adj_pvalue);
     jsonwr_lng_prop(json, "bin_location", stats->bin_location);
     jsonwr_end_object_value(json);
@@ -1113,19 +1100,16 @@ static void all_motifs_in_bins(MOTIF_STATS_T *stats, CENTRIMO_OPTIONS_T *options
   counts.allocated = ((2 * seqlen) - 1);
   counts.sites = mm_malloc(sizeof(double) * counts.allocated);
   stats->IDSequences_motifs_in_bin = arraylst_create();
-  for (motif_i = 0; motif_i < arraylst_size(db->motifs); motif_i++) // For each motif
-      {
+  for (motif_i = 0; motif_i < arraylst_size(db->motifs); motif_i++) { // For each motif
     MOTIF_T *motif = (MOTIF_T *) arraylst_get(motif_i, db->motifs);
-    if (strcmp(get_motif_id(motif), get_motif_id(stats->motif)) == 0) // If the motif is associated to the results
-        {
+    if (strcmp(get_motif_id(motif), get_motif_id(stats->motif)) == 0) { // If the motif is associated to the results
       pos_pssm = make_pssm(bg_freqs, motif);
       // If required, do the same for the reverse complement motif.
       if (options->scan_both_strands) {
         rev_motif = dup_rc_motif(motif);
         rev_pssm = make_pssm(bg_freqs, rev_motif);
       }
-      for (i = 0; i < seqN; i++) // For each sequence
-          {
+      for (i = 0; i < seqN; i++) { // For each sequence
         for (counts_i = 0; counts_i < counts.allocated; counts_i++) {
           counts.sites[counts_i] = 0; // Reset the counts
         }
@@ -1143,13 +1127,11 @@ static void all_motifs_in_bins(MOTIF_STATS_T *stats, CENTRIMO_OPTIONS_T *options
         for (index_loop = (w - 1); index_loop < end; index_loop += 2) { // For each position in the specific sequence
           real_position = (index_loop - seqlen + 1) / 2.0; // Calculate the real position based on center = 0 and not center = sequence length /2
           // If the real position is inside best bin and there is a binding site at this position
-          if (location_bin_min <= real_position && real_position <= location_bin_max && counts.sites[index_loop] != 0) {
+          if (location_bin_min <= real_position && real_position <= location_bin_max && counts.sites[index_loop] != 0)
             is_in_best_bin = TRUE; // Notify the sequence
-          }
         }
-        if (is_in_best_bin) {
+        if (is_in_best_bin)
           arraylst_add((int *) i, stats->IDSequences_motifs_in_bin); // Add the index of the sequence to an array
-        }
       }
     }
   }
@@ -1228,9 +1210,9 @@ int main(int argc, char *argv[]) {
       fprintf(stderr, "Error: negative sequences length (%d) must be equals to default sequences length (%d).\n", seqlen, negseqlen);
       exit(EXIT_FAILURE);
     }
-    if (!options.bg_source) { // Get their BG
+    if (!options.bg_source)
       negbg_freqs = calc_bg_from_fastas(options.alphabet, negseqN, negative_sequences);
-    }
+
     // Part 2 - Initialize motifs database with negative BG
     neg_dbs = mm_malloc(sizeof(MOTIF_DB_T*) * arraylst_size(options.motif_sources));
     ARRAYLST_T * uniques_neg_motifs_IDs = arraylst_create();
@@ -1278,12 +1260,7 @@ int main(int argc, char *argv[]) {
     // output some top level variables
     jsonwr_str_prop(json, "version", VERSION);
     jsonwr_str_prop(json, "revision", REVISION);
-    if (options.local) {
-      jsonwr_str_prop(json, "program", "LocoMo");
-    }
-    else {
-      jsonwr_str_prop(json, "program", "CentriMo");
-    }
+    (options.local) ? jsonwr_str_prop(json, "program", "LocoMo") : jsonwr_str_prop(json, "program", "CentriMo");
     jsonwr_str_prop(json, "release", ARCHIVE_DATE);
     jsonwr_str_array_prop(json, "cmd", argv, argc);
     jsonwr_property(json, "options");
@@ -1452,7 +1429,7 @@ int main(int argc, char *argv[]) {
           }
           // Compute at the specific position
           int current_max_window = (options.max_window != -1) ? MIN(options.max_window,max_window) : max_window;
-          ARRAYLST_T* array_stats = compute_stats(current_max_window, seqlen, db, motif, &counts, position, options.disc, &negative_counts);
+          ARRAYLST_T* array_stats = compute_stats(current_max_window, seqlen, db, motif, &counts, position, options.disc, &negative_counts, log_pvalue_thresh);
           stats = (MOTIF_STATS_T*) arraylst_get(0, array_stats);
           n_windows_tested += stats->n_windows_tested;
           // Compute lower bound on E-value; will need to adjust this when we know
