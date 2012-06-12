@@ -1,0 +1,140 @@
+/*
+ * $Id$
+ *
+ */
+
+/***********************************************************************
+*                                                                      *
+* MEME                                                                 *
+* Copyright 1994-2007, The Regents of the University of California     *
+* Author: Timothy L. Bailey                                            *
+*                                                                      *
+***********************************************************************/
+/* init_meme_background.c */
+
+/*
+  Initialize meme background and priors.
+*/
+
+#include "init_meme_background.h"
+#include "meme.h"
+#include "general.h"
+#include "banner.h"
+#include "dir.h"
+#include <sys/types.h>
+#include <unistd.h>
+#include "io.h"
+#include "psp.h"
+
+/***************************************************************************/
+/*
+        init_meme_background
+
+        Read in the background Markov model or use the residue
+  	frequencies adjusted by add-one prior.
+
+        Precalculate the log cumulative background probabilities.
+
+        The log probability of any substring of any sequence will then
+        be accessible via:
+                Log_back(sample[i]->logcumback, j, w)
+        where j is the start of the length-w substring of sequence i.
+*/
+/***************************************************************************/
+void init_meme_background (
+  char *bfile,          /* background model file */
+  BOOLEAN rc,         /* average reverse comps */
+  DATASET *dataset        /* the dataset */
+)
+{
+  int i, j;
+  char *alphabet = dataset->alphabet;   /* alphabet */
+  SAMPLE **samples = dataset->samples;    /* the sequences */
+  int n_samples = dataset->n_samples;   /* # of sequences in dataset */
+  double *back;         /* freq. of tuples */
+  int order;          /* order of background model */
+  BOOLEAN add_x = TRUE;       /* add x-tuples to model */
+
+  /* read in background Markov model or use dataset frequencies (0-order) */
+  if (bfile) {          /* read in probs; set X probs */
+    back = read_markov_model(bfile, NULL, alphabet, add_x, rc, &order);
+  } else {          /* use dataset frequencies */
+    int alength = dataset->alength;   /* length of alphabet */
+    double *res_freq = dataset->res_freq; /* weighted residue freq */
+    double wtr = dataset->wgt_total_res;  /* weighted residue count */
+    double *adj_res_freq = NULL;
+    Resize(adj_res_freq, alength, double);
+    /* adjust residue frequencies with add-one prior to avoid 0s */
+    for (i=0; i<alength; i++)
+      adj_res_freq[i] = (res_freq[i]*wtr + 1)/(wtr+alength);
+    back = read_markov_model(NULL, adj_res_freq, alphabet, add_x, rc, &order);
+    order = 0;
+    myfree(adj_res_freq);
+  }
+
+  /* precalculate the log cumulative background probabilities for each seq */
+  dataset->log_total_prob = 0;
+  for (i=0; i<n_samples; i++) {     /* sequence */
+    SAMPLE *s = samples[i];     /* sequence */
+    char *seq = NULL;       /* ascii sequence */
+    double *lcb = s->logcumback;    /* log cum. back. prob */
+    /* unhash the sequence to convert ambiguous characters to X */
+    Resize(seq, s->length+1, char);
+    for (j=0; j<s->length; j++) seq[j] = unhash(s->res[j]);
+    seq[s->length] = '\0';
+    /* compute probabilites */
+    dataset->log_total_prob += log_cum_back(seq, back, order, lcb);
+    myfree(seq);
+  } /* sequence */
+
+  /* return values */
+  dataset->back = back;
+  dataset->back_order = order;
+
+} /* init_meme_background */
+
+/**********************************************************************/
+/*
+  create_priors
+*/
+/**********************************************************************/
+PRIORS *create_priors(
+  PTYPE ptype,        /* type of prior to use */
+  double beta,        /* beta for dirichlet priors;
+             < 0 only returns alphabet */
+  DATASET *dataset,     /* the dataset */
+  char *plib_name     /* name of prior library */
+)
+{
+  int i;
+  int alength = (dataset ? dataset->alength : 0);
+  double *back = (dataset ? dataset->back : (double *)NULL);
+  PRIORS *priors = (PRIORS *) mymalloc(sizeof(PRIORS));
+  memset(priors, 0, sizeof(PRIORS));
+  priors->ptype = ptype;
+
+  /* set up the prior counts */
+  switch (ptype) {
+    case Addone:        /* add one prior */
+      for (i=0; i<alength; i++) priors->prior_count[i] = 1.0;
+      break;
+    case Dirichlet:       /* simple dirichlet prior */
+      for (i=0; i<alength; i++) priors->prior_count[i] = beta * back[i];
+      break;
+    case Dmix:          /* mixture of dirichlet's */
+    case Mega:          /* megaprior heuristic */
+    case MegaP:         /* mod. megaprior heuristic */
+    {
+      priors->plib = read_PriorLib(plib_name, beta);
+
+      /* get b=0 prior for modified mega prior heuristic */
+      if (ptype == MegaP || ptype == Mega) {  /* used adj freq with Mega */
+        double b = 0;
+  priors->plib0 = read_PriorLib(plib_name, b);
+      }
+
+      break;
+    }
+  }
+  return priors;
+} /* create_priors */
