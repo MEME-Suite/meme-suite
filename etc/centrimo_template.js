@@ -523,11 +523,11 @@ function page_shown(e) {
 }
 
 /*
- * calculate union sequences
+ * sequences_union
  *
  * Return the union between sequences.
  */
-function calculate_union_sequences() {
+function sequences_union() {
   var union_result="";
   for (var i=0;i<sequences_matching_motifs_IDs.length;i++) { // For each selected motif
     for (var j=0;j<data['motifs'].length;j++) { // For each motif in data
@@ -553,12 +553,9 @@ function calculate_union_sequences() {
  * Return the index of an element or -1 if the element is not inside the array
  * Doing the same thing than arraylst.indexOf(element) but faster
  */
-function indexOfForLoop(arraylst,element)
-{
+function indexOfForLoop(arraylst,element) {
   for (var i=0;i<arraylst.length;i++) {
-    if (arraylst[i]==element) {
-      return i;
-    }
+    if (arraylst[i]==element) return i;
   }
   return -1;
 }
@@ -570,9 +567,11 @@ function indexOfForLoop(arraylst,element)
  */
 function reset_sequences_IDs_list() {
   sequences_matching_motifs_IDs=[]
-  document.getElementById('matching_union').innerHTML="Union: 0 sequences (0%).";
-  document.getElementById('matching_intersection_sequences').innerHTML="";
-  document.getElementById('matching_intersection').innerHTML="Intersection: 0 sequences (0%).";
+  $('matching_union_number').innerHTML=0;
+  $('matching_union_percentage').innerHTML=0;
+  $('matching_intersection_number').innerHTML=0;
+  $('matching_intersection_percentage').innerHTML=0;
+  $('matching_intersection_sequences').innerHTML="";
 }
 
 /*
@@ -582,8 +581,8 @@ function reset_sequences_IDs_list() {
  */
 function update_sequences_IDs_list(motif_ID) {
   var i=indexOfForLoop(sequences_matching_motifs_IDs,motif_ID);
-  results=[];
-  if (i>-1) { // Motif doesn't exist and must be removed
+  var results=[];
+  if (i>-1) { // Motif exists and must be removed
     sequences_matching_motifs_IDs.splice(i,1); // Removed from array
     if (sequences_matching_motifs_IDs.length>0) { // Array is not empty
       results=reset_sequences_IDs_area(); // Update IDs by resetting them
@@ -595,25 +594,21 @@ function update_sequences_IDs_list(motif_ID) {
   }
   else if (sequences_matching_motifs_IDs.length>0){ // There are motifs in array
     sequences_matching_motifs_IDs.push(motif_ID);	// Added into array
-    results=update_sequences_IDs_area();	// Update text area with sequences
+    results=update_sequences_IDs_area(motif_ID);	// Update text area with sequences
   }
   else { // There is no motifs in array
     sequences_matching_motifs_IDs.push(motif_ID);	// Added into array
     results=reset_sequences_IDs_area();	// New text area with sequences
   }
-  var union_result=0;
-  if (sequences_matching_motifs_IDs.length>=2) { // If there are several selected motif: calculate number of unique sequences
-    union_result=calculate_union_sequences();
-  }
-  else { // There is only 1 motif so union is equals to intersection
-    union_result=results.length;
-  }
+  var union_result= (sequences_matching_motifs_IDs.length>=2) ? sequences_union() : results.length; // If there's only 1 motif, union=intersection
   // Write union results
-  document.getElementById('matching_union').innerHTML="Union: "+union_result+" sequences ("+Math.round(union_result/data['sequence_db']['count']*1000)/10+"%).";
+  $('matching_union_number').innerHTML=union_result;
+  $('matching_union_percentage').innerHTML=Math.round(union_result/data['sequence_db']['count']*1000)/10;
+  // Write intersection results
+  $('matching_intersection_number').innerHTML=results.length;
+  $('matching_intersection_percentage').innerHTML=Math.round(results.length/data['sequence_db']['count']*1000)/10;
   // Write sequences into the text area
-  document.getElementById('matching_intersection_sequences').innerHTML=results.join("\n");
-  // Update the title of section
-  document.getElementById('matching_intersection').innerHTML="Intersection: "+results.length+" sequences ("+Math.round(results.length/data['sequence_db']['count']*1000)/10+"%).";	
+  $('matching_intersection_sequences').innerHTML=results.join("\n");
 }
 
 /*
@@ -621,21 +616,21 @@ function update_sequences_IDs_list(motif_ID) {
  *
  * Returns sequences by merging existings ones and new ones
  */
-function update_sequences_IDs_area() {
+function update_sequences_IDs_area(motif_ID) {
   // Get sequences
-  results_array=document.getElementById('matching_intersection_sequences').value.split("\n");
-  new_results_array=[];
+  var results_array=$('matching_intersection_sequences').value.split("\n");
+  var new_results_array=[];
   // Get new motif
-  var last_element=sequences_matching_motifs_IDs[sequences_matching_motifs_IDs.length-1];
+  var sequences=[];
   for (var i=0;i<data['motifs'].length;i++) {	// For each motif
-    if (data['motifs'][i]['id']==last_element) {	// If the motif is the last one
-      last_element=data['motifs'][i]['sequences_IDs'];	// Catch it
+    if (data['motifs'][i]['id']==motif_ID) {	// If the motif is the last one
+      sequences=data['motifs'][i]['sequences_IDs'];	// Catch it
       break;
     }
   }
-  for (var i=0;i<last_element.length;i++) {	// For each sequences associated to this element
-    if (indexOfForLoop(results_array,data['sequences'][last_element[i]])>-1) {	// If this sequence exists in existings sequences
-      new_results_array.push(data['sequences'][last_element[i]]);	// Keep it
+  for (var i=0;i<sequences.length;i++) {	// For each sequences associated to this element
+    if (indexOfForLoop(results_array,data['sequences'][sequences[i]])>-1) {	// If this sequence exists in existings sequences
+      new_results_array.push(data['sequences'][sequences[i]]);	// Keep it
     }
   }
   return new_results_array;
@@ -647,15 +642,16 @@ function update_sequences_IDs_area() {
  * Remove all sequences in the text area and create another array
  */
 function reset_sequences_IDs_area() {
-  results_array=[];
-  sequences=[];
+  var results_array=[];
+  var sequences=[];
   for (var i=0;i<sequences_matching_motifs_IDs.length;i++) {	// For each motif in array
     var current_motif=sequences_matching_motifs_IDs[i];	// Catch it
     for (var j=0;j<data['motifs'].length;j++) {	// For each motif
       if (data['motifs'][j]['id']==current_motif) {	// If motif is in array
         sequences.push(data['motifs'][j]['sequences_IDs']);	// Catch sequences for this motif
       }
-    }	
+    }
+  }	
     // Here, all sequences for all motifs in array are in "sequences" array
     for (var i=0;i<sequences[0].length;i++) {	// For each sequence in the first motif (reference)
       var present_in_all_sequences=true;
@@ -665,10 +661,7 @@ function reset_sequences_IDs_area() {
           break;
         }
       }
-      if (present_in_all_sequences==true) {
-        results_array.push(data['sequences'][sequences[0][i]]);	// Keep the good ones
-      }
-    }
+      if (present_in_all_sequences==true) results_array.push(data['sequences'][sequences[0][i]]);	// Keep the good ones
   }
   return results_array;
 }
@@ -677,6 +670,7 @@ function reset_sequences_IDs_area() {
  * find_highest_peaks
  *
  * Locate highest peaks for every motifs
+ * Compute every x position and keep the highest one
  */
 function find_highest_peaks(smoothing_type) {
   var sequence_length=data['seqlen'];
@@ -694,7 +688,7 @@ function find_highest_peaks(smoothing_type) {
       total_weight += weight;
     }
   }
-  for (var i = 0; i < data['motifs'].length; i++) {
+  for (var i = 0; i < data['motifs'].length; i++) { // For each motif
     var motif = data['motifs'][i];
     var sites = motif['sites'];
 	var max_prob=-1;
@@ -728,7 +722,7 @@ function post_load_setup() {
     update_sequences_IDs_list(data['motifs'][i]['id']);
   }
   if (data['options']['noseq']) { // If noseq, the user don't care about sequence IDs so hide it
-  	document.getElementById('seq_area').setAttribute('style','display: none');
+  	$('seq_area').style.display='none';
   }
   $("filter_id").disabled = !($("filter_on_id").checked);
   $("filter_alt").disabled = !($("filter_on_alt").checked);
@@ -740,9 +734,9 @@ function post_load_setup() {
   toggle_column("hide_pvalue", $("show_pvalue").checked);
   if (data['program']=='CentriMo')
   {
-  	document.getElementById('show_blocation').checked=false;
+  	$('show_blocation').checked=false;
   }
-  document.getElementById('title_img').setAttribute('alt',data['program']);
+  $('title_img').setAttribute('alt',data['program']);
   document.title=data['program'];
   toggle_column("hide_blocation", $("show_blocation").checked);
   toggle_column("hide_hpeak", $("show_hpeak").checked);
@@ -755,9 +749,9 @@ function post_load_setup() {
   toggle_column("hide_nbinstested", $("show_nbinstested").checked);
   toggle_column("hide_OEbins", $("show_all_peaks").checked);
   make_PM_table();
-  recreate_table=true;
+  recreate_table=true; // Recreate CEM table while creating the graph (max probability location)
   make_MP_graph();
-  recreate_table=false;
+  recreate_table=false; // Do not recreate CEM table after this point unless notify later
 }
 
 /*
@@ -1152,13 +1146,15 @@ function make_CEM_table() {
         add_text_cell(row, '', "col_nbinstested");
       }
       // Create table of all sub-peaks
-      var showAllPeaks=document.createElement('span');
-      showAllPeaks.appendChild(document.createTextNode("\u21A7"));
-      showAllPeaks.className=motifs['db']+motifs['id'];
-      showAllPeaks.setAttribute('style',"font-size: larger;cursor:pointer");
-      showAllPeaks.setAttribute("onclick", "show_all_peaks(this);");
-      if (j==0 && motifs['peaks'].length>1) add_cell(row, showAllPeaks,"col_OEbins");
-      if (j!=0) row.style.display="none";
+      if (j==0 && motifs['peaks'].length>1) {
+        var showAllPeaks=document.createElement('span');
+        showAllPeaks.appendChild(document.createTextNode("\u21A7"));
+        showAllPeaks.className=motifs['db']+motifs['id'];
+        showAllPeaks.setAttribute('style',"font-size: larger;cursor:pointer");
+        showAllPeaks.setAttribute("onclick", "show_all_peaks(this);");
+        add_cell(row, showAllPeaks,"col_OEbins");
+      }
+      if (j!=0) row.style.display="none"; // Hide all other enriched bins in the main page
     }
   }
 } 
@@ -1176,7 +1172,7 @@ function show_all_peaks(param) {
   for (var i=0; i<tbody.rows.length;i++) { // For each motif
     if (tbody.rows[i].className==param.className) {	// For each sub-peaks
       bin_number++;
-      if (must_be_display(param.className,bin_number)==false || NValue=="\u21A5") { // If it has to be hid and the arrow was down
+      if (must_be_display(param.className,bin_number)==false || NValue=="\u21A5") { // If it has to be hiden or arrow was up
         tbody.rows[i].style.display="none";	// Hide it
       }
       else {
@@ -1184,12 +1180,7 @@ function show_all_peaks(param) {
       }
     }
   }
-  if (NValue=="\u21A7") {	// If arrow was down
-    param.childNodes[0].nodeValue="\u21A5"; // Arrow set to up
-  }
-  else {
-    param.childNodes[0].nodeValue="\u21A7";	// Arrow set to down
-  }
+  param.childNodes[0].nodeValue= (NValue=="\u21A7") ? "\u21A5" : "\u21A7" ; // Change arrow orientation
 }
 
 /*
@@ -1213,11 +1204,9 @@ function must_be_display(ID,bin_number) {
           var log_evalue = (((Math.log(m)/Math.log(10)) + e) * Math.log(10));
           log_pvalue_max = log_evalue - Math.log(data['tested']);
         }
-        if (log_pvalue_max<motif['log_pvalue']){return false;}
+        if (log_pvalue_max<motif['log_pvalue']) return false; 
       }
-      if ($("filter_on_binwidth").checked && parseInt($("filter_binwidth").value)>motif['bin_width']) {
-        return false;
-      }
+      if ($("filter_on_binwidth").checked && parseInt($("filter_binwidth").value)>motif['bin_width']) return false;
     }
   }
   return true;

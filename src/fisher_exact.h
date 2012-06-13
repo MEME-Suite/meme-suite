@@ -27,7 +27,7 @@ void fisher_exact(int a, //x[0,0]
 				  );
 
 double* fisher_exact_get_log_factorials();
-
+void init_FET();
 // Faster Fisher Exact Test
 double getLogFETPvalue(
   double p,     // positive successes

@@ -152,7 +152,7 @@ double my_exp(double x) {
   } else {
     return(exp(x));
   }
-} 
+}
 
 double log_sum1(double logx, double logy) {
   if (logx - logy > _mm_nats) {
@@ -219,6 +219,13 @@ double log_hyper(int n11) {
   return log_hyper0(n11, 0, 0, 0);
 }
 
+void init_FET() {
+  _log10 = log(10);
+  _log0_99999999 = log(0.9999999);
+  _log1_00000001 = log(1.00000001);
+  _mm_nats = log(-_log_zero);
+}
+
 /*
  * Main function for hypergeomteric computation with:
  *   a1: red balls - red balls drawn
@@ -233,10 +240,6 @@ static double log_getFETprob(int a1, int a2, int b1, int b2) {
   _sn11 = 0;
   _sn1_ = 0;
   _sn_1 = 0;
-  _log10 = log(10);
-  _log0_99999999 = log(0.9999999);
-  _log1_00000001 = log(1.00000001);
-  _mm_nats = log(-_log_zero);
   double log_sless = _log_zero;
   double log_sright = _log_zero;
   double log_sleft = _log_zero;
@@ -312,9 +315,9 @@ double getLogFETPvalue(
   double N, 	// negatives
   int fast	// if TRUE and p-value > 0.5, return log(1)
 ) {
-  double log_pvalue; 
+  double log_pvalue;
   // if doing fast, check if p-value is greater than 0.5
-  if (fast && (p * N < n * P) ) { 
+  if (fast && (p * N < n * P) ) {
     log_pvalue = 0;		// pvalue = 1
   } else {
     //  apply Fisher Exact test (hypergeometric p-value)

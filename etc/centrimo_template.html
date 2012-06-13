@@ -323,10 +323,9 @@
       </div>
       <div>
         <div style="float:left; width:70%">
-          <h4 id="data_sec">Enriched Motifs</h4>
-          <script>
-          $("data_sec").innerHTML="Enriched motifs (<i>E</i>-value <= "+data['options']["ethresh"]+" using the "+((data['options']['disc']) ? "Fisher exact" : "Binomial")+" test)";
-          </script>
+          <h4 id="data_sec">Enriched motifs (<i>E</i>-value &lt;= <span id="ins_ethresh"></span> using the <span id="ins_test"></span> test)</h4>
+          <script>$("ins_ethresh").innerHTML = data['options']["ethresh"];</script>
+          <script>$("ins_test").innerHTML = ((data['options']['disc']) ? "Fisher exact" : "Binomial");</script>
           <table class="motifs hide_db hide_maxprob hide_tsites" id="motifs">
             <thead>
             <tr align="center">
@@ -368,16 +367,14 @@
             </tbody>
           </table>
         </div>
-        <div id="seq_area" style="float:right; width:30%">
-          <h4>Matching sequences (over <span id="ins_seqN"></span>) <div class="help" onclick="help_popup(this, 'pop_SMmotifs')"></div></h4>
-            <script>$("ins_seqN").innerHTML = data['sequence_db']['count'];</script>
-          <h5 id='matching_union'>Union: 0 sequences (0%).</h5>
-          <h5 id='matching_intersection'>Intersection: 0 sequences (0%).</h5>
-          <div style="margin-top:10px;">
-			<textarea id="matching_intersection_sequences" rows="10" cols="50" readonly></textarea>
-          </div>
-	</div>
         <div style="float:right; width:30%">
+          <div id="seq_area">
+            <h4>Matching sequences (over <span id="ins_seqN"></span>) <div class="help" onclick="help_popup(this, 'pop_SMmotifs')"></div></h4>
+              <script>$("ins_seqN").innerHTML = data['sequence_db']['count'];</script>
+            <h5>Union: <span id="matching_union_number">0</span> sequences (<span id="matching_union_percentage">0</span>%).</h5>
+            <h5>Intersection: <span id="matching_intersection_number">0</span> sequences (<span id="matching_intersection_percentage">0</span>%).</h5>
+		    <textarea id="matching_intersection_sequences" rows="10" cols="50" readonly></textarea>
+		    </div>
           <h4>Sort &amp; Filter</h4>
           <div style="margin-top:10px;">
             <h5>Sort</h5>
@@ -559,6 +556,31 @@
         $("ins_seq_name").innerHTML = db['name'];
         $("ins_seq_source").innerHTML = db['source'];
         $("ins_seq_count").innerHTML = db['count'];
+      }
+      </script>
+      <div id='neg_seq_input'>
+      <h4>Negative sequences</h4>
+      <table class="inputs">
+        <tr><th>Database</th><th>Source</th><th>Sequence Count</th></tr>
+        <tr>
+          <td id="ins_negseq_name"></td>
+          <td id="ins_negseq_source"></td>
+          <td id="ins_negseq_count"></td>
+        </tr>
+      </table>
+      </div>
+      <script>
+      {
+        if (data['options']['neg_sequences']) {
+          var db = data['negative_sequence_db'];
+          if (!db['name']) db['name'] = name_from_source(db['source']);
+          $("ins_negseq_name").innerHTML = db['name'];
+          $("ins_negseq_source").innerHTML = db['source'];
+          $("ins_negseq_count").innerHTML = db['count'];
+        }
+        else {
+          $('neg_seq_input').style.display='none';
+        }
       }
       </script>
       <h4>Motifs</h4>
