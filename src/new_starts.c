@@ -33,6 +33,14 @@ static BOOLEAN _fast_fisher = FALSE;
 static BOOLEAN _use_psp = FALSE;
 static char *_start_word = NULL;
 static int _word_nsites = 100;
+//FIXME-- move to discretize.h
+void set_pY(
+  int w,                                /* motif width */
+  BOOLEAN invcomp,                      /* use reverse complement strand, too */
+  BOOLEAN pal,                          /* force palindrome */
+  DATASET *dataset,                     /* the dataset */
+  int off                               /* offset to shift motif */
+);
 
 //VERBOSE_T verbosity = NORMAL_VERBOSE;
 
@@ -106,14 +114,17 @@ void print_enrichment_hte(
 void update_differential_enrichment_entry (
   HASH_TABLE ht,			// hash table to update
   char *key, 				// key of entry to update
+  double not_o,				// probability site not erased
   int seq_no 				// index of current sequence
 ) {
+
   HASH_TABLE_ENTRY *hte = hash_lookup_str(key, ht);
   if (! hte) {				// first time key seen;
     // create a new entry in hash table
     ENRICHMENT_STATS *value = NULL;
     Resize(value, 1, ENRICHMENT_STATS);
-    value->count = 1;			// count of sequences with word
+    //value->count = 1;			// count of sequences with word
+    value->count = not_o;		// count of sequences with word
     value->last = seq_no;		// index of last sequence with word
     hash_insert_str_value(key, value, ht);
   } else {				// key seen before
@@ -121,7 +132,8 @@ void update_differential_enrichment_entry (
     // first match in this sequence
     ENRICHMENT_STATS *value = hash_get_entry_value(hte);
     if (value->last != seq_no) {	// first match in this sequence
-      value->count++;			// increment count of matching sequences
+      //value->count++;			// increment count of matching sequences
+      value->count += not_o;		// increment count of matching sequences
       value->last = seq_no;		// set last sequence with match
       hash_set_entry_value(value, hte);	// update entry in hash table
     }
@@ -353,11 +365,16 @@ static void count_sequences_with_words_both_strands (
   SAMPLE **samples = dataset->samples;	// the sequence objects
   int seq_no;
 
+  // Get the probability that a site starting at position x_ij would
+  // NOT overlap a previously found motif.
+  get_not_o(dataset, w);
+
   // loop over sequences
   for (seq_no=0; seq_no<n; seq_no++) {
     SAMPLE *s = samples[seq_no];// the sequence object
     char *seq = s->seq;		// ASCII sequence
-    int m = s->length - w + 1;	// # positions for word
+    int len = s->length;	// sequence length
+    int m = len - w + 1;	// # positions for word
     char *r;			// pointer to current word for speed
     char *end = NULL;		// pointer to character past end of word
     char save = '\0';		// character past end of word
@@ -396,11 +413,14 @@ static void count_sequences_with_words_both_strands (
       //
       // update entry for key in hash table
       //
-      update_differential_enrichment_entry(ht, key, seq_no);
+//FIXME
+  //if (s->not_o[ii] < 0.1) {fprintf(stderr, "seq_no %d pos %d key %s not_o %.3f\n", seq_no, ii, key, s->not_o[ii]);}
+
+      update_differential_enrichment_entry(ht, key, s->not_o[ii], seq_no);
 
       // both strands with unsymmetrical mask
       if (_new && revcomp && !sym_mask) {
-        update_differential_enrichment_entry(ht, rc_key, seq_no);
+        update_differential_enrichment_entry(ht, rc_key, s->not_o[ii], seq_no);
       }
         
       // restore character after word if whole word used as key
@@ -419,11 +439,12 @@ static void count_sequences_with_words_both_strands (
       // convert sequence in place to reverse complement
       invcomp_dna(seq, s->length);
       // loop over words in sequence
-      for (ii=0,r=seq; ii<m; ii++,r++) {		// position in rc sequence
+      int jj;
+      for (ii=0,r=seq,jj=len-w; ii<m; ii++,r++,jj--) {	// position in rc sequence
 	for (j=0; j<w_key; j++) key[j] = *(r+key_indices[j]);
 	key[j] = '\0';
 	// update entry for key in hash table
-	update_differential_enrichment_entry(ht, key, seq_no);
+	update_differential_enrichment_entry(ht, key, s->not_o[jj], seq_no);
       } // loop over words in sequence
       // convert sequence in place to original strand
       invcomp_dna(seq, s->length);
@@ -977,7 +998,7 @@ MODEL *run_em_from_masked_word(
   sp.evaluate = FALSE;
 
   // initialize the model
-  fprintf(stdout, "creating model (%s)...\n", word);
+  fprintf(stdout, "creating model (%s %d)...\n", word, pos_count);
   MODEL *model = create_model(Zoops, pos_dataset->invcomp, w, pos_dataset->alength);
   fprintf(stdout, "initializing model...\n");
   BOOLEAN ok = init_model(&sp, model, pos_dataset, 1);
@@ -1209,34 +1230,75 @@ MODEL *new_starts(
         die("Unknown mctype: %d\n", mctype);
       }
 
-
     } // for each mask
 
     // FIXME: handle mctype Minpop
+    MODEL *model = NULL;
     if (mctype == Minpop) {
         fprintf(stderr, "w %d best_word %s\n", w, best_word);
     } else if (mctype == Minp) {
       // Run EM starting from the best word found.
       if (best_ht) {
-        MODEL *model = run_em_from_masked_word(pos_dataset, best_ht, best_mask);
+        model = run_em_from_masked_word(pos_dataset, best_ht, best_mask);
       }
     }
 
     // Save best model.
     // FIXME
+    best_model = model;
 
     // free space
     free_string_list(masks);
 
     if (single_mask) break;
 
-    mask = NULL;			// otherwise thinks mask passed in
+    mask = NULL;	// otherwise thinks mask passed in
   } // loop over width
 
   // Return.
   return(best_model);
 
 } // new_starts
+
+void new_erase(
+  DATASET *dataset, 
+  MODEL *model
+) {
+  BOOLEAN revcomp = (dataset->dna && dataset->invcomp);		// use both DNA strands
+
+  // create space for the maxima
+  int n_maxima = dataset->n_samples;
+  Resize(model->maxima, n_maxima, p_prob);
+
+  // initialize pY from z 
+  set_pY(model->w, revcomp, dataset->pal, dataset, 0);
+
+  // Don't include the PSP probabilities in log_not_o (used in get_max())
+  // because z already takes them into account.
+  get_not_o(dataset, model->w);
+
+  // Get maxima in sequences.
+  n_maxima = get_max(model->mtype, dataset, model->w, model->maxima, revcomp, FALSE);
+  /* 
+    sort them by z 
+  */
+  int i;
+  for (i=0; i<n_maxima; i++) {
+    int x = model->maxima[i].x;
+    SAMPLE *s = dataset->samples[x];
+    double *zi = s->z;                          // Zi[j], j in [-lseq...+lseq]
+    int y = model->maxima[i].y;
+    int j = y + 1;                              // Z_i = j
+    double z = revcomp ? MIN(1.0,Zi(-j)+Zi(j)) : Zi(j);
+    RND(z, 11, model->maxima[i].prob);
+  }
+  qsort((char *) model->maxima, n_maxima, sizeof(p_prob), pY_compare);
+
+  // Erase the sites.
+  erase(dataset, model);
+
+} // new_erase
+
 
 /**********************************************************************/
 /*
@@ -1268,10 +1330,10 @@ int main(
   char *posfile = NULL;	/* positive examples */
   char *negfile = NULL;	/* negative examples */
   char *alph = "DNA";	/* default alphabet IUPAC protein 1-letter */
-  int mtype = Sym;	// Default: symmetrical word masks
-  char *cmtype = NULL;
-  int mctype = Minpop;	// Default: sum logp over masks of width w for each word
-  char *cmctype = NULL;
+  int mtype = Tri;	// Default: spaced triples
+  char *cmtype = NULL;	// input string for mtype
+  int mctype = Minp;	// Default: masked word of given width with min. p-value
+  char *cmctype = NULL;	// input string for mctype
   int w = 0;		/* width of motifs */
   int min_w = MIN_W;	/* minimum W0 to try */
   int max_w = MAX_W;	/* maximum W0 to try */
@@ -1395,12 +1457,6 @@ int main(
   /* set dataset alphabet flag */
   pos_dataset->dna = !strcmp(alph, "DNA");
 
-  /* get the negative sequences if file given */
-  if (negfile) {
-    neg_dataset = read_seq_file(negfile, alphabet, revcomp, 1);
-    neg_dataset->dna = !strcmp(alph, "DNA");
-  }
-
   /* set up the sequence to theta mapping matrix for starts */
   pos_dataset->map = init_map(map_type, map_scale, alength, pos_dataset->back, FALSE);
   pos_dataset->lomap = init_map(map_type, map_scale, alength, pos_dataset->back, TRUE);
@@ -1441,6 +1497,19 @@ int main(
   pos_dataset->wnsites = wnsites;
   pos_dataset->distance = distance;
 
+  /* get the negative sequences if file given */
+  if (negfile) {
+    neg_dataset = read_seq_file(negfile, alphabet, revcomp, 1);
+    neg_dataset->dna = pos_dataset->dna;
+    init_meme_background(bfile, revcomp, neg_dataset);
+    neg_dataset->map = pos_dataset->map;
+    neg_dataset->lomap = pos_dataset->lomap;
+    neg_dataset->maxiter = 1;
+    neg_dataset->priors = priors;
+    neg_dataset->wnsites = wnsites;
+    neg_dataset->distance = distance;
+  }
+
   // FIXME: Print changeset.
   system("csh -c 'set dir = ~/meme_hg/new-stats/src; hg log -l 1 $dir/new_starts.c | grep changeset: ; ls -l $dir/new_starts.c | colex 6 7 8 9'");
 
@@ -1453,12 +1522,32 @@ int main(
     return(0); 
   }
 
-  // Search for most "enriched" starting points.
-  if (neg_dataset) {
-    model = new_starts(pos_dataset, neg_dataset, DSE, mtype, mctype, min_w, max_w, min_key, max_key, mask);
-  } else {
-    model = new_starts(pos_dataset, neg_dataset, SE, mtype, mctype, min_w, max_w, min_key, max_key, mask);
-  }
+  //FIXME
+  int nmotifs = 8;
+  for (imotif=0; imotif<nmotifs; imotif++) {
+
+    // Search for most "enriched" starting points and run EM from best one.
+    if (neg_dataset) {
+      model = new_starts(pos_dataset, neg_dataset, DSE, mtype, mctype, min_w, max_w, min_key, max_key, mask);
+    } else {
+      model = new_starts(pos_dataset, neg_dataset, SE, mtype, mctype, min_w, max_w, min_key, max_key, mask);
+    }
+
+    // Erase the motif.
+    if (imotif < nmotifs-1) {
+      model->nsites_dis = model->nsites;		// FIXME: set by discretize
+      fprintf(stderr, "Erasing motif from positive dataset (nsites %d)...\n", model->nsites_dis);
+      new_erase(pos_dataset, model);
+//FIXME: erase negative or not; DREME does?  May be OK to do so when we pick threshold and nsites!
+      if (0 && negfile) {
+	em(model, neg_dataset, TRUE);		// run for 1 iteration
+        model->nsites_dis = model->nsites;		// FIXME: set by discretize
+	fprintf(stderr, "\nErasing motif from negative dataset (nsites %d)...\n", model->nsites_dis);
+	new_erase(neg_dataset, model);
+      }
+    }
+
+  } // imotif
 
 
   /* display elapsed time */

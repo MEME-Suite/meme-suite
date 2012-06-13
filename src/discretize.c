@@ -158,7 +158,7 @@ void set_z (
 	Initialize pY from z with given offset.
 */
 /***********************************************************************/
-static void set_pY(
+void set_pY(
   int w, 				/* motif width */
   BOOLEAN invcomp, 			/* use reverse complement strand, too */
   BOOLEAN pal,				/* force palindrome */

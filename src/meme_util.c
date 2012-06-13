@@ -1,12 +1,7 @@
-/*
- * $Id$
- * 
- */
-
 /***********************************************************************
 *								       *
 *	MEME++							       *
-*	Copyright 1995, The Regents of the University of California    *
+*	Copyright 1995-2012, The Regents of the University of California*
 *	Author: Timothy L. Bailey				       *
 *								       *
 ***********************************************************************/
@@ -87,6 +82,7 @@ BOOLEAN init_model(
   return TRUE;
 } /* init_model */
 
+
 /**********************************************************************/
 /*
   copy_theta
@@ -158,6 +154,7 @@ void get_not_o(
   } /* for i */
 } /* get_not_o */
 
+
 /**********************************************************************/
 /*
 	create_model
@@ -191,6 +188,7 @@ MODEL *create_model(
   model->iter = 0;
   return model;
 }
+
 
 /**********************************************************************/
 /*
@@ -249,6 +247,7 @@ void copy_model(
   m2->ioff = m1->ioff;
 } /* copy_model */
 
+
 /**********************************************************************/
 /*
   free_model
@@ -265,6 +264,7 @@ void free_model(MODEL *model) {
   free(model->maxima);
   free(model);
 }
+
 
 /**********************************************************************/
 /*
@@ -371,6 +371,7 @@ SITE *get_sites(
   *n = nsites;
   return sites;
 } /* get_sites */
+
 
 /**********************************************************************/
 /*	

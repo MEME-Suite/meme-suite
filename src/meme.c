@@ -1,29 +1,10 @@
-/*
- * $Id$
- *
- * $Log$
- * Revision 1.3  2006/03/08 20:50:11  nadya
- * merge chamges from v3_5_2 branch
- *
- * Revision 1.2.4.1  2006/01/25 08:06:03  tbailey
- * Print "CPU: " even if UNIX not defined so output file will pass automatic
- * tests.
- *
- * Revision 1.2  2005/10/25 19:06:39  nadya
- * rm old macro for Header, all info is taken care of by Id and Log.
- *
- * Revision 1.1.1.1  2005/07/29 17:19:58  nadya
- * Importing from meme-3.0.14, and adding configure/make
- *
- */
-
 /************************************************************************
 *								       	*
 *	MEME							       	*
 *	Author: Timothy L. Bailey				       	*
 *									*
 *	Copyright							*
-*	(1994 - 2000) The Regents of the University of California.	*
+*	(1994 - 2012) The Regents of the University of California.	*
 *	All Rights Reserved.						*
 *									*
 *	Permission to use, copy, modify, and distribute any part of 	*
@@ -83,6 +64,8 @@
 #include "utils.h"
 #include "xml-util.h"
 #include "display_globals.h"
+//FIXME move these somewhere else--meme_util.c?
+#include "init_meme_background.h"
 
 /* FIXME ??? */
 #ifndef PARALLEL
@@ -91,19 +74,6 @@
 
 /* external subroutines */
 extern double sqrt(double x);
-
-/* local subroutines */
-static void erase(
-  DATASET *dataset,			/* the dataset */
-  MODEL *model	 			/* the model */
-);
-static BOOLEAN save_candidate(
-  MODEL *model,				/* final model */
-  DATASET *dataset,			/* the dataset */
-  S_POINT *s_point,			/* starting point */
-  CANDIDATE *candidates,		/* candidate for best model of width */
-  double best_sig			/* best significance */
-);
 
 BOOLEAN no_print = FALSE;	/* turn off printing if parallel and not main */
 
@@ -554,110 +524,4 @@ int main(
 
   return(0);
 } /* main */
-
-/**********************************************************************/
-/*
-	erase
-
-        For all models:
-	  Reset the weights of the letters to probabilisticaly "erase"
-	  the ones which occur in sites already found.
-
-*/
-/**********************************************************************/
-static void erase(
-  DATASET *dataset,			/* the dataset */
-  MODEL *model	 			/* the model */
-)
-{
-  int i, j, k;
-  int n_samples = dataset->n_samples;		/* number of sequences */
-  SAMPLE **samples = dataset->samples;		/* the sequences */
-  int w = model->w;				/* width of motif */
-  BOOLEAN revcomp = model->invcomp;		// using both strands
-
-  /*
-    Set z from the maxima stored in the learned model.
-  */
-  set_z(model, dataset);
-
-  /*
-     z_ij is taken as the probability of a site occurring at i,j.
-     The probability of a position being in a site is taken
-     as the maximum of the z_ij for sites containing (overlapping) it.
-     w_ij is set to 1-max(z_ij) times its previous value which
-     reflects the independence assumption among motifs.
-  */
-  for (i=0; i<n_samples; i++) 		{	/* sequence */
-    double *weights = samples[i]->weights;	/* w_ij */
-    int lseq = samples[i]->length;		/* seq length */
-    double *zi = samples[i]->z;			// zi[j], j in [-lseq...+lseq]
-
-    if (lseq < w) continue;			/* sample too short for motif */
-
-    for (j=0; j<lseq; j++) {			/* position */
-      double max_z = 0.0;
-      /* find largest probability that site overlaps this position */
-      for (k=MAX(0,j-w+1); k<=j && k<lseq-w+1; k++) {
-        int kk = k+1;				// |Z_i| = kk
-        double z = revcomp ? MIN(1.0,Zi(-kk)+Zi(kk)) : Zi(kk);
-	max_z = MAX(max_z, z);
-      }
-      max_z = MIN(1.0, max_z);			/* fix roundoff errors */
-      /* update the probability that position not in a site */
-      weights[j] *= 1.0 - max_z;
-    }
-  }
-
-  if (PRINT_W) print_wij(dataset);
-} /* erase */
-
-
-/**********************************************************************/
-/*
-	save_candidate
-
-	Save the starting point and part of model if it is
-	most significant model of its width so far:
-		model->sig is smallest
-
-	Returns true if the model is the best so far among all widths.
-*/
-/**********************************************************************/
-static BOOLEAN save_candidate(
-  MODEL *model,				/* final model */
-  DATASET *dataset,			/* the dataset */
-  S_POINT *s_point,			/* starting point */
-  CANDIDATE *candidates,		/* candidate for best model of width */
-  double best_sig			/* best motif significance */
-)
-{
-  int w = model->w;			/* final motif w */
-  /* objective function value */
-  double sig = dataset->objfun==Pv ? model->logpv : model->logev;
-
-  /* print the results for this w0, nsites0 and THETA */
-  if (PRINT_STARTS) {
-    printf("\n(start) %3d %6.1f %.*s --> %s ",
-      s_point->w0, s_point->nsites0, s_point->w0, s_point->cons0, model->cons);
-    printf("w %3d nsites %4d sig %20.10g\n\n", w, model->nsites_dis, exp(sig));
-    fflush(stdout);
-  }
-
-  /* save the results if best so far for this width */
-  if (sig < candidates[w].sig) {
-    candidates[w].s_point = s_point;
-    candidates[w].w = w;
-    candidates[w].pal = model->pal;
-    candidates[w].invcomp = model->invcomp;
-    candidates[w].lambda = model->lambda;
-    strcpy(candidates[w].cons, model->cons);
-    candidates[w].ic = model->ic;
-    candidates[w].rel = model->rel;
-    candidates[w].ll = model->ll;
-    candidates[w].sig = sig;
-  }
-
-  return (sig < best_sig);
-} /* save candidates */
 
