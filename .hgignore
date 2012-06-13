@@ -33,6 +33,7 @@ syntax: regexp
 ^doc/ceqlogo\.html$
 ^doc/clustalw2phylip\.html$
 ^doc/compute-prior-dist\.html$
+^doc/create-priors\.html$
 ^doc/draw-mhmm\.html$
 ^doc/dreme\.html$
 ^doc/fasta-get-markov\.html$
@@ -138,6 +139,7 @@ syntax: regexp
 ^src/clustalw2phylip$
 ^src/compute-prior-dist$
 ^src/compute-uniform-priors$
+^src/create-priors$
 ^src/draw-mhmm$
 ^src/fasta-io$
 ^src/filters/dust/dust$
