@@ -36,6 +36,8 @@ static int _word_nsites = 100;
 
 //VERBOSE_T verbosity = NORMAL_VERBOSE;
 
+typedef enum {Minp, Minpop} MASK_COMB_TYPE;
+typedef enum {Sym, Tri} MASK_TYPE;
 
 // struct for enrichment
 typedef struct enrichment_stats {
@@ -145,6 +147,8 @@ void create_psp_log_p(
   char *mask				// word mask
 ) {
 
+  BOOLEAN revcomp = (dataset->dna && dataset->invcomp);		// use both DNA strands
+
   // Create an index from the mask.
   int w = strlen(mask);
   int *key_indices = NULL;	// list of indices
@@ -157,7 +161,11 @@ void create_psp_log_p(
   char *key = NULL;
   char *rc_key = NULL;
   Resize(key, w_key+1, char);
-  if (dataset->invcomp) Resize(rc_key, w_key+1, char);
+  key[w_key] = '\0';
+  if (revcomp) {
+    Resize(rc_key, w_key+1, char);
+    rc_key[w_key] = '\0';
+  }
 
   // Initialize the dataset to know there is a PSP.
   dataset->psp_w = w;
@@ -180,19 +188,20 @@ void create_psp_log_p(
 
     // Get log(p-value) of each word in sequence.
     int ii;
-    char *r, *rc;
+    char *r;
     int m = s->length - w + 1;				// # positions for word
     char *seq = s->seq;					// ASCII sequence
-    for (ii=0,r=seq, rc=seq+w-1; ii<m; ii++,r++) {	// position in sequence
+    for (ii=0,r=seq; ii<m; ii++,r++) {			// position in sequence
  
       // Convert word and its reverse complement into keys.
       int j;
       for (j=0; j<w_key; j++) {
         key[j] = *(r+key_indices[j]);
-        if (rc_key) rc_key[j] = comp_dna(*(rc-key_indices[j]));
+        if (rc_key) {
+          char *rc=r+w-1;
+          rc_key[j] = comp_dna(*(rc-key_indices[j]));
+        }
       }
-      key[j] = '\0';
-      if (rc_key) rc_key[j] = '\0';
 
       // Get the hash table entries for the keys and set psp[ii] to the maximum -log_pvalue.
       HASH_TABLE_ENTRY *hte = hash_lookup_str(key, ht);
@@ -323,13 +332,17 @@ static void count_sequences_with_words_both_strands (
 
   // create space for a masked word key
   char *key = NULL;		// (masked) word
-  if (w_key < w) Resize(key, w_key+1, char);
-  char *save_key = key;
+  char *save_key = NULL;	// saved pointer to key
+  if (w_key < w) {
+    Resize(key, w_key+1, char);
+    key[w_key] = '\0';
+    save_key = key;
+  }
 
   // create space for reverse complement of key
   char *rc_key = NULL;
   if (revcomp) {
-    Resize(rc_key, w_key, char);
+    Resize(rc_key, w_key+1, char);
     rc_key[w_key] = '\0';
   }
 
@@ -353,15 +366,15 @@ static void count_sequences_with_words_both_strands (
     for (ii=0,r=seq; ii<m; ii++,r++) {	// position in sequence
       if (w_key < w) {			// use masked word as key
         if (revcomp && !sym_mask) {	// special treatment of both strands with unsymmetrical mask
-          char *rc = r+w-1;		// pointer to first character in rc sequence
           for (j=0; j<w_key; j++) {
-            key[j] = *(r+key_indices[j]);
-            if (_new) rc_key[j] = comp_dna(*(rc-key_indices[j]));
+            key[j] = *(r+key_indices[j]);	// make key
+            if (_new) {				// make rc_key
+              char *rc = r+w-1;		// pointer to first character in rc sequence
+              rc_key[j] = comp_dna(*(rc-key_indices[j]));
+            }
           }
-	  key[j] = rc_key[j] = '\0';
         } else {			// symmetrical mask or one strand only
 	  for (j=0; j<w_key; j++) key[j] = *(r+key_indices[j]);
-	  key[j] = '\0';
         }
       } else {				// use whole word as key
         // For speed, don't copy word to key since using whole word as key
@@ -394,7 +407,7 @@ static void count_sequences_with_words_both_strands (
       if (end) *end = save;		// restore character
 
       // restore the key
-      key = save_key;
+      if (save_key) key = save_key;
 
     } // loop over words in sequence
 
@@ -419,7 +432,7 @@ static void count_sequences_with_words_both_strands (
   } // loop over sequences
 
   // free
-  if (w_key < w) myfree(save_key);
+  if (save_key) myfree(save_key);
   if (revcomp) myfree(rc_key);
 
 } // count_sequences_with_words_both_strands
@@ -737,6 +750,7 @@ static HASH_TABLE differential_sequence_enrichment (
   hash_destroy(neg_counts);
 
   return(pos_counts);
+
 } // differential_sequence_enrichment
 
 /**********************************************************************/
@@ -845,13 +859,13 @@ HASH_TABLE new_starts_one_mask(
 /**********************************************************************/
 STRING_LIST_T *create_mask_list(
   char *mask,			// use just this mask if not NULL
-  int mtype,			// type of mask:
-				//   1 - symmetrical
-				//   2 - spaced triples
+  MASK_TYPE mtype,		// type of mask:
+				//   Sym - symmetrical
+				//   Tri - spaced triples
   int w,			// word length
   int min_key,			// mininum key length
   int max_key,			// maximum key length
-  BOOLEAN dna 			// TRUE if DNA
+  BOOLEAN revcomp 		// TRUE if scoring both DNA strands
 ) {
   STRING_LIST_T *masks = new_string_list();
   int i, w_key;
@@ -871,7 +885,7 @@ STRING_LIST_T *create_mask_list(
       Resize(mask, w+1, char); 
       mask[w] = '\0';
 
-      if (mtype == 1) {			// symmetrical mask
+      if (mtype == Sym) {			// symmetrical mask
 
 	// Create a mask: XXnnXX or XXnXnnXX
 	for (i=0; i<w; i++) mask[i] = 'n';
@@ -882,17 +896,21 @@ STRING_LIST_T *create_mask_list(
 	// put mask in list
 	add_string(mask, masks);
 
-      } else if (mtype == 2) {		// spaced triples
+      } else if (mtype == Tri) {		// spaced triples
 
 	// Create masks with 1/3 of key positions at each end, 1/3
 	// together at each possible intermediate position: 
 	// eg: XXXXnnnXX, XXnXXnnXX, XXnnXXnXX, XXnnnXXXX
+	// Note: If scoring both DNA strands, best_score(mask) = best_score(reverse(mask))
+        // so only make 1/2 as many masks.
 	int end_size = w_key/3;			// number of X's at ends
 	int int_size = w_key - 2*end_size;	// number of X's in middle
 	int left_end = end_size-1;		// last position of left X's
 	int right_start = w-end_size;		// first position of right X's
 	int nmp = w-w_key+1;			// number of spots for middle X's
 	int i_mp;				// start of middle X's
+        // Reduce number of masks by 1/2 if scoring both DNA strands
+        if (revcomp) nmp = (nmp+1)/2;
 	// Create a mask for each possible position for intermediate X's.
 	for (i_mp=end_size; i_mp<end_size+nmp; i_mp++) {
 	  // Initialize the end X's and the middle n's.
@@ -1045,10 +1063,12 @@ char *sum_neg_logp_of_masked_words(
     for (ii=0,r=seq; ii<m; ii++,r++) {			// position in sequence
 
       // Convert word and its reverse complement into keys.
-      char *rc = r+w-1;		// pointer to first character in rc sequence
       for (j=0; j<w_key; j++) {
         key[j] = *(r+key_indices[j]);
-        if (rc_key) rc_key[j] = comp_dna(*(rc-key_indices[j]));
+        if (rc_key) {
+           char *rc = r+w-1;		// pointer to first character in rc sequence
+           rc_key[j] = comp_dna(*(rc-key_indices[j]));
+        }
       }
 
       // Get the hash table entries for the keys and add their -log_pvalues to sum[ii].
@@ -1100,12 +1120,12 @@ MODEL *new_starts(
   DATASET *pos_dataset,		// the (positive) sequences
   DATASET *neg_dataset,  	// the negative sequences
   EN_OBJ_FN obj_fun, 		// objective function
-  int mtype,			// type of mask:
-				//   1 - symmetrical
-				//   2 - spaced triples
-  int mctype,			// combine masks of same width and choose:
-				//   1 - word with best sum of -logp
-				//   2 - masked word with best -logp
+  MASK_TYPE mtype,		// type of mask:
+				//   Sym - symmetrical
+				//   Tri - spaced triples
+  MASK_COMB_TYPE mctype,	// combine masks of same width and choose:
+				//   Minpop - actual word with min product of p-values
+				//   Minp - masked word with min p-value
   int min_w,			// mininum word length
   int max_w,			// maximum word length
   int min_key,			// mininum key length
@@ -1117,6 +1137,8 @@ MODEL *new_starts(
 
   BOOLEAN single_mask = (mask != NULL);		// just run using this mask
 
+  BOOLEAN revcomp = (pos_dataset->dna &&  pos_dataset->invcomp);
+
   // FIXME: check that sequence lengths are compatible (all same?)
 
   // Create a sequence length histogram for speed.
@@ -1127,7 +1149,7 @@ MODEL *new_starts(
   for (w=min_w; w<=max_w; w++) {
 
     // Create a list of word masks of current length.
-    STRING_LIST_T *masks = create_mask_list(mask, mtype, w, min_key, max_key, pos_dataset->dna);
+    STRING_LIST_T *masks = create_mask_list(mask, mtype, w, min_key, max_key, revcomp);
     int n_masks = get_num_strings(masks);
 
     //
@@ -1156,7 +1178,7 @@ MODEL *new_starts(
       //
       // Combine the result for this mask with previous masks of this width.
       //
-      if (mctype == 1) {		// sum -logp for each position in dataset to combine scores
+      if (mctype == Minpop) {	// sum -logp for each position in dataset to combine scores
 
         best_word = sum_neg_logp_of_masked_words(i==0, pos_dataset, pos_words, mask);
 //FIXME
@@ -1165,7 +1187,7 @@ MODEL *new_starts(
         // Free hash table.
         hash_destroy(pos_words);
 
-      } else if (mctype == 2) {		// save hash table with best masked word
+      } else if (mctype == Minp) {	// save hash table with best masked word
 
 	// Get best word from hash_table.
 	char *word = get_best_word_from_hash_table(pos_words, mask, &key, &pos_count, &logp);
@@ -1190,10 +1212,10 @@ MODEL *new_starts(
 
     } // for each mask
 
-    // FIXME: handle mctype 1
-    if (mctype == 1) {
+    // FIXME: handle mctype Minpop
+    if (mctype == Minpop) {
         fprintf(stderr, "w %d best_word %s\n", w, best_word);
-    } else if (mctype == 2) {
+    } else if (mctype == Minp) {
       // Run EM starting from the best word found.
       if (best_ht) {
         MODEL *model = run_em_from_masked_word(pos_dataset, best_ht, best_mask);
@@ -1246,11 +1268,14 @@ int main(
   char *posfile = NULL;	/* positive examples */
   char *negfile = NULL;	/* negative examples */
   char *alph = "DNA";	/* default alphabet IUPAC protein 1-letter */
-  int mtype = 1;	// Default: symmetrical word masks
-  int mctype = 1;	// Default: sum logp over masks of width w for each word
+  int mtype = Sym;	// Default: symmetrical word masks
+  char *cmtype = NULL;
+  int mctype = Minpop;	// Default: sum logp over masks of width w for each word
+  char *cmctype = NULL;
   int w = 0;		/* width of motifs */
   int min_w = MIN_W;	/* minimum W0 to try */
   int max_w = MAX_W;	/* maximum W0 to try */
+  int k = 0;		// width of keys
   int min_key = 5;	// minimum key width to try 
   int max_key = 7;	// maximum key width to try 
   int seed = 0;		/* random number seed */
@@ -1285,13 +1310,14 @@ int main(
        revcomp = FALSE);
      DATA_OPTN(1, mask, <mask>, \t\tword mask, mask = _OPTION_);
      DATA_OPTN(1, cons, <cons>, \t\tconsensus, _start_word = _OPTION_);
-     DATA_OPTN(1, mtype, <mtype>, \t\ttype of mask, mtype = atoi(_OPTION_));
-     DATA_OPTN(1, mctype, <mctype>, \t\tway to combine masks, mctype = atoi(_OPTION_));
+     DATA_OPTN(1, mtype, <mtype>, \t\ttype of mask, cmtype = _OPTION_);
+     DATA_OPTN(1, mctype, <mctype>, \t\tway to combine masks, cmctype = _OPTION_);
      DATA_OPTN(1, w, <w>, \t\tmotif width, w = atoi(_OPTION_));
      DATA_OPTN(1, minw, <minw>, \t\tminimum motif width,
 	       min_w = atoi(_OPTION_));
      DATA_OPTN(1, maxw, <maxw>, \t\tmaximum motif width,
        max_w = atoi(_OPTION_));
+     DATA_OPTN(1, k, <k>, \t\tkey width, k = atoi(_OPTION_));
      DATA_OPTN(1, mink, <mink>, \t\tminimum key width,
 	       min_key = atoi(_OPTION_));
      DATA_OPTN(1, maxk, <maxk>, \t\tmaximum key width,
@@ -1315,7 +1341,29 @@ int main(
   if (w != 0) {       /* w specified; set min_w and max_w */
     max_w = min_w = w;
   }
+  if (k != 0) {       // k specified
+    max_key = min_key = k;
+  }
 
+  if (cmtype) {
+    if (strcmp(cmtype, "sym") == 0) {
+      mtype = Sym;
+    } else if (strcmp(cmtype, "tri") == 0) {
+      mtype = Tri; 
+    } else {
+      die("Unknown mask type: %s\n", cmtype);
+    }
+  }
+  if (cmctype) {
+    if (strcmp(cmctype, "minp") == 0) {
+      mctype = Minp;
+    } else if (strcmp(cmctype, "minpop") == 0) {
+      mctype = Minpop; 
+    } else {
+      die("Unknown mask combination type: %s\n", cmctype);
+    }
+  }
+    
   /* set random number generator */
   srand48(seed);
 
