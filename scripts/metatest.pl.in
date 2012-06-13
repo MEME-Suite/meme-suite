@@ -378,7 +378,7 @@ sub test_centrimo {
   # centrimo smoke test
   $test_results += &smoke_test($update, $continue, $cleanup,
     'centrimo', '',
-    ['-verbosity', 1, '-oc', 'results/centrimo', 
+    ['-verbosity', 1, '-oc', 'results/centrimo', '-flip', 
       '../doc/examples/sample-dna-Klf1.fa', 'centrimo/dreme-Klf1.txt'],
     [
       {
