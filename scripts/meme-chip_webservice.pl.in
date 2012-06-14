@@ -8,7 +8,7 @@ meme-chip_webservice - Run meme-chip in a restricted mode.
 meme-chip_webservice [options] <sequences file> <motif databases>
 
   Options:
-    -upmotifs <file>            uploaded motifs
+    -upmotif <file>             uploaded motifs
     -bfile <bg file>            specifiy a background file
     -norc                       search the given strand only.
     -help                       brief help message
@@ -33,7 +33,7 @@ use warnings;
 use Cwd qw(getcwd abs_path);
 use Fcntl qw(SEEK_SET SEEK_CUR O_RDWR);
 use File::Basename qw(fileparse);
-use File::Spec::Functions qw(catfile tmpdir splitdir);
+use File::Spec::Functions qw(abs2rel catfile splitdir tmpdir);
 use File::Temp qw(tempfile);
 use Getopt::Long;
 use Pod::Usage;
@@ -261,7 +261,7 @@ sub create_tar {
   my $folder_dir = abs_path('..');
   # append the folder to the tar_files
   for (my $i = 0; $i < scalar(@tar_files); $i++) {
-    $tar_files[$i] = catfile($folder, $tar_files[$i]);
+    $tar_files[$i] = abs2rel(abs_path($tar_files[$i]), $folder_dir);
   }
   my $tarname = $folder . ".tar.gz";
   # run tar
