@@ -3,14 +3,68 @@
   <head>
     <title>DREME - Submission form</title>
     <!-- provide relative path to html directory (parent of cgi-bin) -->
-    <script type="text/javascript">var html_path = "../";</script>
     <script src="../meme-suite-menu.js" type="text/javascript"></script>
+    <script src="../site.js" type="text/javascript"></script>
     <link href="../site.css" rel="stylesheet" type="text/css" />
     <link rel="icon" type="image/png" href="../images/memesuite_icon.png">
     <link rel="shortcut icon" type="image/x-icon" href="../images/memesuite_icon.ico">
     <script src="../dreme.js" type="text/javascript"></script>
   </head>
   <body onload="on_page_show();" onpageshow="if (event.persisted) on_page_show();">
+    <!-- Help Popups -->
+    <div class="pop_content" style="display:none" id="pop_positives" >
+      <p>Select a file of <a href="../doc/fasta-format.html">FASTA formatted</a>
+      DNA sequences or paste in actual <a href="../doc/fasta-format.html"
+      >FASTA formatted</a> DNA sequences to search for small regular expression 
+      motifs.</p>
+      <p>DREME works best with sequences which are less than 500 nucleotides 
+      long so if you have very long sequences DREME might work better if you 
+      subdivide them. For ChIP-seq we recommend using sequences of length 100 
+      centered around the peak. The more sequences that you can give DREME the 
+      more subtle the motifs it can find.</p>
+      <p>See the <a href="../examples/sample-dna-Klf1.fa">sample sequences</a> 
+      to get an idea of input that works well for DREME.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" style="display:none" id="pop_email">
+      <p>The email is used to notify you of your results.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" style="display:none" id="pop_job_description">
+      <p>The job description will be included in the notification email you 
+      receive and in the DREME output.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" style="display:none" id="pop_shuffle_or" >
+      <p>By default DREME will perform a dinucleotide shuffle on 
+      the input sequences and use them as the comparison but with
+      this option custom comparative sequences can be specified.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" style="display:none" id="pop_negatives" >
+      <p>Input comparative sequences which have approximately the same length 
+      distribution and background frequencies but which are unlikely to contain 
+      the motifs that you are attempting to find.</p> 
+      <p>Note that using comparative sequences that are much longer or shorter 
+      than your input sequences has the potential to create incorrect 
+      p-values.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" style="display:none" id="pop_limit_evalue">
+      <p>The expected number of false positives. This may be any positive 
+      number.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" style="display:none" id="pop_limit_count">
+      <p>The maximum number of motifs to find.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <!-- Content Starts -->
     <table>
       <tr>
         <td class="menu_col">
@@ -48,7 +102,7 @@
               <h2 class="meme">Input the sequences</h2>
               <div class="subcontent">
                 <h4 class="meme">Upload DNA sequences in which you want to find motifs
-                <div class="help" onclick="show_toggle('pop_positives')">?</div></h4>
+                <div class="help" onclick="help_popup(this, 'pop_positives')"></div></h4>
                 <input type="file" class="meme" name="pos_file" 
                     id="positive_sequences"/>
                 or
@@ -58,61 +112,23 @@
                 <label for="pos_paste">paste the sequences</label>
                 <textarea class="meme" rows="5" cols="60" style="padding-top:5px;" 
                     name="pos_pasted" id="positive_pasted"></textarea>
-                <span class="pop_reference">
-                  <div class="pop_content" style="display:none" id="pop_positives" >
-                  <p>Select a file of <a href="../doc/fasta-format.html"
-                  >FASTA formatted</a> DNA sequences or paste in 
-                  actual <a href="../doc/fasta-format.html">FASTA formatted</a> 
-                  DNA sequences to search for small regular expression motifs.
-                  </p>
-                  <p>DREME works best with sequences which are less 
-                  than 500 nucleotides long so if you have very long sequences 
-                  DREME might work better if you subdivide them. For ChIP-seq
-                  we recommend using sequences of length 100 centered around 
-                  the peak. The more sequences that you can give DREME the more
-                  subtle the motifs it can find.</p>
-                  <p>See the 
-                  <a href="../examples/sample-dna-Klf1.fa">sample sequences</a> 
-                  to get an idea of input that works well for DREME.</p>
-                  <div style="float:right; bottom:0px;">
-                  [<a href="javascript:show_toggle('pop_positives')">close</a> ]
-                  </div>
-                  </div>
-                </span>
               </div>
               <!-- job queue -->
               <h2 class="meme">Input job queue details</h2>
               <div class="subcontent">
                 <!-- email -->
                 <h4 class="meme">Enter your <a href="../help_email.html">email address</a>.
-                  <div class="help" onclick="show_toggle('pop_email')">?</div></h4>
+                  <div class="help" onclick="help_popup(this, 'pop_email')"></div></h4>
                 <input type="email" name="email" id="email" size="40"
                     class="meme"/>
                 <h4 class="meme">Re-enter your email address.</h4>
                 <input type="email" name="email_confirm" id="email_confirm" 
                     size="40" class="meme"/><br>
-                <span class="pop_reference">
-                  <div class="pop_content" style="display:none" id="pop_email">
-                  <p>The email is used to notify you of your results.</p>
-                  <div style="float:right; bottom:0px;">
-                  [<a href="javascript:show_toggle('pop_email')">close</a> ]
-                  </div>
-                  </div>
-                </span>
                 <!-- /email -->
                 <!-- description -->
                 <h4 class="meme" style="padding-top:10px;">Optionally enter a job description.
-                  <div class="help" onclick="show_toggle('pop_job_description')">?</div></h4>
+                  <div class="help" onclick="help_popup(this, 'pop_job_description')"></div></h4>
                 <textarea name="description" cols="60" rows="2" class="meme"></textarea>
-                <span class="pop_reference">
-                  <div class="pop_content" style="display:none" id="pop_job_description">
-                  <p>The job description will be included in the notification email
-                  you receive and in the DREME output.</p>
-                  <div style="float:right; bottom:0px;">
-                    [<a href="javascript:show_toggle('pop_job_description')">close</a> ]
-                  </div>
-                  </div>
-                </span>
                 <!-- /description -->
               </div>
               <!-- /job queue -->
@@ -138,17 +154,7 @@
                 <input type="radio" name="has_negs" id="provided_negatives"
                     class="meme" value="1" onclick="enable_negs(this.checked)"/>
                 <label for="provided_negatives">Custom</label>
-                <div class="help" onclick="show_toggle('pop_shuffle_or')">?</div><br>
-                <span class="pop_reference">
-                  <div class="pop_content" style="display:none" id="pop_shuffle_or" >
-                    <p>By default DREME will perform a dinucleotide shuffle on 
-                    the input sequences and use them as the comparison but with
-                    this option custom comparative sequences can be specified.</p>
-                    <div style="float:right; bottom:0px;">
-                      [<a href="javascript:show_toggle('pop_shuffle_or')">close</a>]
-                    </div>
-                  </div>
-                </span>
+                <div class="help" onclick="help_popup(this, 'pop_shuffle_or')"></div><br>
                 <!-- /comparative -->
                 <!-- negatives -->
                 <div id="negatives">
@@ -161,23 +167,9 @@
                         id="neg_paste" value="1" 
                         onclick="paste_neg_enable(this.checked)"/>
                     <label for="neg_paste">paste the sequences</label>
-                    <div class="help" onclick="show_toggle('pop_negatives')">?</div><br>
+                    <div class="help" onclick="help_popup(this, 'pop_negatives')"></div><br>
                     <textarea class="meme" rows="5" cols="60" style="padding-top:5px;" 
                         name="neg_pasted" id="negative_pasted"></textarea>
-                    <span class="pop_reference">
-                      <div class="pop_content" style="display:none" id="pop_negatives" >
-                        <p>Input comparative sequences which have approximately 
-                        the same length distribution and background frequencies 
-                        but which are unlikely to contain the motifs that you 
-                        are attempting to find.</p> 
-                        <p>Note that using comparative sequences that are much 
-                        longer or shorter than your input sequences has the 
-                        potential to create incorrect p-values.</p>
-                        <div style="float:right; bottom:0px;">
-                          [<a href="javascript:show_toggle('pop_negatives')">close</a>]
-                        </div>
-                      </div>
-                    </span>
                   </div>
                 </div>
                 <!-- /negatives -->
@@ -203,15 +195,7 @@
                   <!-- without html 5 support this is just a text field -->
                   <input type="number" name="limit_evalue" id="limit_evalue" 
                     class="meme" step="0.05" value="0.05" size="4"> 
-                  <div class="help" onclick="show_toggle('pop_limit_evalue')">?</div><br/>
-                  <span class="pop_reference">
-                    <div class="pop_content" style="display:none" id="pop_limit_evalue">
-                      <p>The expected number of false positives. This may be any positive number.</p>
-                      <div style="float:right; bottom:0px;">
-                        [<a href="javascript:show_toggle('pop_limit_evalue')">close</a> ]
-                      </div>
-                    </div>
-                  </span>
+                  <div class="help" onclick="help_popup(this, 'pop_limit_evalue')"></div><br/>
                   <!-- /maximum evalue -->
                   <!-- maximum count -->
                   <span style="display:inline-block; min-width: 20px;">
@@ -225,15 +209,7 @@
                   <!-- without html 5 support this is just a text field -->
                   <input type="number" name="limit_count" id="limit_count" 
                     class="meme" disabled="disabled" step="1" value="10" size="4">
-                  <div class="help" onclick="show_toggle('pop_limit_count')">?</div><br/>
-                  <span class="pop_reference">
-                    <div class="pop_content" style="display:none" id="pop_limit_count">
-                      <p>The maximum number of motifs to find.</p>
-                      <div style="float:right; bottom:0px;">
-                        [<a href="javascript:show_toggle('pop_limit_count')">close</a> ]
-                      </div>
-                    </div>
-                  </span>
+                  <div class="help" onclick="help_popup(this, 'pop_limit_count')"></div><br/>
                   <!-- /maximum count -->
                   <p>Note that the DREME webservice also enforces a time limit 
                   for finding motifs so these limits may not be met before 
@@ -250,31 +226,10 @@
               </div>
             </fieldset>
           </form>
-          <table style="width:100%;font-weight:bold;font-size:0.6em;">
-            <tr>
-              <td style="text-align:left;">Version <!-- TMPL_VAR NAME=version --></td>
-              <td style="text-align:center;">Please send comments and questions to: 
-              <a href="mailto:<!-- TMPL_VAR NAME=help_email -->"><!-- TMPL_VAR NAME=help_email --></a></td>
-              <td style="text-align:right;">Powered by <a href="http://nbcr.net/software/opal/">Opal</a></td>
-            </tr>
-          </table>
-          <hr>
-          <table style="margin-left:auto; margin-right:auto; font-size:0.7em;">
-           <tr style="text-align:center;">
-             <td style="padding:5px;"><a href="../intro.html">Home</a></td>
-             <td style="padding:5px;"><a href="../intro.html">Submit a Job</a></td>
-             <td style="padding:5px;"><a href="../documentation.html">Documentation</a></td>
-             <td style="padding:5px;"><a href="../downloads.html">Downloads</a></td>
-             <td style="padding:5px;"><a href="../resources.html">User Support</a></td>
-             <td style="padding:5px;"><a href="../alternates.html">Alternate Servers</a></td>
-             <td style="padding:5px;"><a href="../doc/authors.html">Authors</a></td>
-             <td style="padding:5px;"><a href="../doc/cite.html">Citing</a></td>
-            </tr>
-          </table>
+          <!-- TMPL_INCLUDE NAME="footer.tmpl" -->
           </div>
         </td>
       </tr>
     </table>
   </body>
 </html>
-
