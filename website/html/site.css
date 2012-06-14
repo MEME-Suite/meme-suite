@@ -51,22 +51,14 @@ td.content_col {
 }
 
 div.help {
-  color: #999;
   display: inline-block;
+  margin: 0px;
+  padding: 0px;
   width: 12px;
-  height: 12px;
-  border: 1px solid #999;
-  font-size: 13px;
-  line-height:12px;
-  font-family: Helvetica, sans-serif;
-  font-weight: bold;
-  font-style: normal;
+  height: 13px;
   cursor: pointer;
-}
-
-div.help:hover {
-  color: #000;
-  border-color: #000;
+  background-image: url("help.gif");
+  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAANAQMAAACn5x0BAAAAAXNSR0IArs4c6QAAAAZQTFRFAAAAnp6eqp814gAAAAF0Uk5TAEDm2GYAAAABYktHRACIBR1IAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH2gMJBQgGYqhNZQAAACZJREFUCNdj+P+BoUGAoV+AYeYEEGoWYGgTYGgRAAm2gRGQ8f8DAOnhC2lYnqs6AAAAAElFTkSuQmCC");
 }
 
 div.header {
@@ -128,22 +120,23 @@ p.more_content {
   font-size: small;
 }
 
-/* the reference point for the pop_content */
-div.pop_reference {
-  position:relative;
-}
-
 div.pop_content {
   position:absolute;
   z-index:1;
   width:300px;
   padding: 5px;
-  background-color: #E4ECEC;
+  background: #E4ECEC;
   font-size: 12px;
   font-family: Arial;
   border-style: double;
   border-width: 3px;
   border-color: #AA2244;
+  display:none;
+}
+
+div.pop_close {
+  float:right; 
+  bottom:0px;
 }
 
 div.subcontent {
