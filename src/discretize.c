@@ -13,6 +13,7 @@
 ***********************************************************************/
 #include "meme.h"
 #include "dpalign.h"
+#include "fisher_exact.h"
 
 /* rounding stuff */
 #define RNDEPS 1e-12
@@ -29,7 +30,7 @@ static int ma_adjust(
 
 /***********************************************************************/
 /*
-	get_best_nsites
+	get_best_nsites_llr
 
 	Find the value of nsites that minimizes the significance of the
 	log likelihood ratio.
@@ -37,7 +38,7 @@ static int ma_adjust(
 	Returns nsites.
 */
 /***********************************************************************/
-static int get_best_nsites (
+static int get_best_nsites_llr (
   MODEL *model,					/* the model */
   DATASET *dataset,				/* the dataset */
   int min_nsites,				/* minimum sites */
@@ -107,7 +108,7 @@ static int get_best_nsites (
   myfree(s_points);
 
   return nsites;
-} /* get_best_nsites */
+} /* get_best_nsites_llr */
 
 /***********************************************************************/
 /*
@@ -225,204 +226,6 @@ void set_pY(
 
 } /* set_pY */
 
-/***********************************************************************/
-/*
-	discretize	
-
-	Search over width and offset of motif to minimize E-value of
-	log likelihood ratio.  
-
-		1) get best nsites using E-value
-		2) calculate p-value of each column of motif
-		3) shorten using p-value
-		4) get best nsites using E-value
-
-	Sets z to 1.0 for sites, 0 for non-sites in dataset.
-	Sets w, nsites_dis, maxima and sig in model.
-
-	Returns the optimum number of sites.
-*/
-/***********************************************************************/
-double discretize(
-  MODEL *model,				/* the model */
-  DATASET *dataset			/* the dataset */
-)
-{
-  int i;
-  int n_samples = dataset->n_samples;		/* number of sequences */
-  BOOLEAN invcomp = model->invcomp;     	/* reverse complement strand */
-  BOOLEAN pal = model->pal;     		/* force DNA palindromes */
-  MOTYPE mtype = model->mtype;			/* type of model */
-  int w, best_w, min_w, max_w, ini_w, ma_w;	/* motif width */
-  int min_nsites = model->min_nsites;		/* minimum nsites */
-  int max_nsites = model->max_nsites;		/* maximum nsites */
-  int n_maxima;		 			/* number of possible sites */
-  double log_pop;				/* log product of p-values */
-  double log_pv, best_log_pv;			/* log p-value of motif */
-  double log_ev, best_log_ev;			/* log E-value of score */
-  int ma_off=0;					/* multiple alignment offset */
-  int best_off;					/* motif offset */
-  int nsites=0, best_nsites=0;			/* number of sites */
-  double col_scores[MAXSITE];			/* column scores */
-
-  /* 
-    set minimum and maximum widths
-  */
-  ini_w = best_w = model->w;			/* initial motif width */
-  min_w = model->min_w;				/* minimum width */
-  max_w = ini_w;				/* maximum width */
-  w = 0;
-
-  /* create space for the maxima */
-  n_maxima = (mtype==Tcm) ? ps(dataset, min_w) : n_samples;
-  Resize(model->maxima, n_maxima, p_prob);
-
-  /* 
-    initialize pY from z 
-  */
-  set_pY(model->w, invcomp, pal, dataset, 0);
-
-  // Don't include the PSP probabilities in log_not_o (used in get_max())
-  // because z already takes them into account.
-  get_not_o(dataset, model->w);
-
-  /* 
-    get the possible sites using maximum width
-  */
-  n_maxima = get_max(mtype, dataset, max_w, model->maxima, invcomp, FALSE);
-  if (n_maxima < min_nsites) return nsites;
-
-  /* 
-    sort them by z 
-  */
-  for (i=0; i<n_maxima; i++) {
-    int x = model->maxima[i].x;
-    SAMPLE *s = dataset->samples[x];
-    double *zi = s->z;				// Zi[j], j in [-lseq...+lseq]
-    int y = model->maxima[i].y;
-    int j = y + 1;				// Z_i = j
-    double z = invcomp ? MIN(1.0,Zi(-j)+Zi(j)) : Zi(j);
-    RND(z, 11, model->maxima[i].prob);
-  }
-  qsort((char *) model->maxima, n_maxima, sizeof(p_prob), pY_compare);
-
-#ifdef DEBUG
-#ifdef PARALLEL
-#undef printf
-#endif
-  //printf("nmax = %d start %d %d %3.0f %3.0f %s\n", n_maxima, 
-  //   model->iseq, model->ioff, model->pw, model->psites, model->cons0);
-  //print_theta(1000*model->iseq+model->ioff, 1, model->nsites_dis,
-  //  model->theta, model->w, 0, "", dataset, stdout);
-  for (i=0; i<n_maxima; i++) {
-    int x = model->maxima[i].x;
-    int y = model->maxima[i].y;
-    double prob = model->maxima[i].prob;
-    SAMPLE *s = dataset->samples[x];
-    printf("max %d %15.12f x %d y %d psp %.4g\n", i, prob, x, y);
-  }
-  fflush(stdout);
-#ifdef PARALLEL
-#define printf if (mpMyID() == 0) printf
-#endif
-#endif
-
-  /* 
-    get the best number of sites using the full motif width
-  */
-  best_nsites = (min_nsites==max_nsites) ? min_nsites :
-    get_best_nsites(model, dataset, min_nsites, max_nsites,
-     max_w, n_maxima, model->maxima, col_scores, &log_ev);
-  if (best_nsites < min_nsites) return nsites;
-
-  /* trim the alignment to include the minimum possible number of gaps */
-  ma_w = ini_w;
-  if (dataset->ma_adj) {
-    int flank = w/2;				/* amt. of flank for mult. a. */
-    ma_w = ma_adjust(model->maxima, best_nsites, max_w, flank, min_w, dataset, 
-      &ma_off);
-    max_w = ma_w;				/* new maximum width */
-    /*
-      update the maxima positions by shifting them
-    */
-    for (i=0; i<best_nsites; i++) {
-      BOOLEAN ic = model->maxima[i].ic;			/* on - strand */
-      model->maxima[i].y += (ic ? ini_w-ma_w-ma_off : ma_off);
-    }
-  } /* ma_adj */
-
-  /* 
-    get the p-values of the columns given the best number of sites
-    and the gap-trimmed width
-  */
-  (void) get_best_nsites(model, dataset, best_nsites, best_nsites,
-    max_w, n_maxima, model->maxima, col_scores, &log_ev);
-
-  /* 
-    shorten the motif: find subsequence of columns with best p-value
-  */
-  best_log_pv = best_log_ev = BIG;
-  best_off = 0;
-  for (w=min_w; w<=max_w; w++) {		/* width */
-    int l_off;					/* left offset */
-
-    for (l_off=0; l_off<=max_w-w; l_off++) {	/* left edge */
-
-      /* get the product of column p-values */
-      for (i=log_pop=0; i<w; i++) log_pop += col_scores[i+l_off];
-
-      /* get the p-value of the pop */
-      log_pv =
-        get_log_sig(-log_pop, mtype, w, best_nsites, 0, invcomp, pal, dataset);
-
-      if (TRACE) 
-        printf(
-        "ini_w %d ma_w %d w %d ma_off %d off %d log_pv %f init cons %*.*s\n", 
-        ini_w, ma_w, w, ma_off, l_off, log_pv, w, w, model->cons0+l_off+ma_off);
-
-      /* save if best so far: better log_pv */
-      if (RNDEPS < best_log_pv - log_pv) {
-        if (TRACE) printf("better: w %d best log_pv %g\n", w, log_pv);
-	best_w = w;
-	best_off = l_off;
-	best_log_pv = log_pv;
-      }
-    } /* l_off */
-  } /* w  */
-
-  /*
-    update the maxima positions by shifting them
-  */
-  for (i=0; i<best_nsites; i++) {
-    BOOLEAN ic = model->maxima[i].ic;			/* on - strand */
-    model->maxima[i].y += (ic ? ma_w-best_w-best_off : best_off);
-  }
-  
-  /* 
-    get the best number of sites for the shortened motif and the final E-value 
-  */
-  best_nsites =
-    get_best_nsites(model, dataset, min_nsites, best_nsites,
-     best_w, n_maxima, model->maxima, col_scores, &best_log_ev);
-
-  /* 
-    set the best motif info in the model and
-    discretize the sites in z using the best width, offset and nsites 
-  */
-  model->w = best_w;				/* best width */
-  model->nsites_dis = best_nsites;		/* after discretization */
-  model->logpv = best_log_pv;			/* p-value */
-  model->logev = best_log_ev;			/* E-value */
-  set_z(model, dataset);
-
-  if (TRACE) 
-   printf( 
-   "ini_w %d ma_w %d w %d ma_off %d off %d nsites %d pv %9.2e EV %9.2e cons %*.*s %s\n",
-    ini_w, ma_w, best_w, ma_off, best_off, best_nsites, exp(best_log_pv), 
-    exp(best_log_ev), best_w, best_w, (model->cons0)+best_off, model->cons0);
-
-  return best_nsites; 
-} /* discretize */
 
 /**********************************************************************/
 /*
@@ -461,4 +264,385 @@ static int ma_adjust(
 
   return w;					/* return the width */
 } /* ma_adjust */
+
+
+/***********************************************************************/
+/*
+	get_sites_for_model
+
+	Get the sites with maximal z_ij (according to model type)
+	and store them in model->maxima.
+
+	Returns the number of maxima.
+*/
+/***********************************************************************/
+static int get_sites_for_model(
+  BOOLEAN sort,				// sort sites by z_ij if TRUE
+  BOOLEAN positive,			// dataset is positive sequences if TRUE
+  int max_w,				// maximum width of sites
+  MODEL *model,				/* the model */
+  DATASET *dataset			/* the dataset */
+) {
+  int i;
+
+  // Create space in the model for storing the maxima.
+  int n_maxima = (model->mtype==Tcm) ? ps(dataset, model->min_w) : dataset->n_samples;
+  int old_n_maxima = positive ? 0 : model->nsites_dis;	// adding negative sites?
+  Resize(model->maxima, n_maxima + old_n_maxima, p_prob);
+
+  // initialize pY from z 
+  set_pY(model->w, model->invcomp, model->pal, dataset, 0);
+
+  // Don't include the PSP probabilities in log_not_o (used in get_max())
+  // because z already takes them into account.
+  get_not_o(dataset, model->w);
+
+  // Offset list past positive sites so new sites will be added after.
+  P_PROB maxima = model->maxima + old_n_maxima;		
+  // Get the possible sites using maximum width.  
+  n_maxima = get_max(model->mtype, dataset, max_w, maxima, model->invcomp, FALSE);
+  if (positive && n_maxima < model->min_nsites) return(n_maxima);
+
+  // Store sites in model->maxima.
+  for (i=0; i<n_maxima; i++) {
+    int x = maxima[i].x;
+    SAMPLE *s = dataset->samples[x];
+    double *zi = s->z;				// Zi[j], j in [-lseq...+lseq]
+    int y = maxima[i].y;
+    int j = y + 1;				// Z_i = j
+    double z = model->invcomp ? MIN(1.0,Zi(-j)+Zi(j)) : Zi(j);
+    RND(z, 11, maxima[i].prob);
+    maxima[i].positive = positive;
+  }
+
+  // Save the number of sites in nsites_dis.
+  model->nsites_dis = n_maxima + old_n_maxima;
+
+  // Sort all the sites by z if requested.
+  if (sort) qsort((char *) model->maxima, n_maxima + old_n_maxima, sizeof(p_prob), pY_compare);
+
+#ifdef DEBUG
+#ifdef PARALLEL
+#undef printf
+#endif
+  printf("\n");
+  for (i=0; i<n_maxima + old_n_maxima; i++) {
+    int x = model->maxima[i].x;
+    int y = model->maxima[i].y;
+    double prob = model->maxima[i].prob;
+    BOOLEAN pos = model->maxima[i].positive;
+    SAMPLE *s = dataset->samples[x];
+    printf("max %d %15.12f x %d y %d pos? %d\n", i, prob, x, y, pos);
+  }
+  fflush(stdout);
+#ifdef PARALLEL
+#define printf if (mpMyID() == 0) printf
+#endif
+#endif
+
+  return(n_maxima);
+} // get_sites_for_model
+
+
+/***********************************************************************/
+/*
+	discretize_llr	
+
+	Search over width and offset of motif to minimize E-value of
+	log likelihood ratio.  
+
+		1) get best nsites using E-value
+		2) calculate p-value of each column of motif
+		3) shorten using p-value
+		4) get best nsites using E-value
+
+	Sets z to 1.0 for sites, 0 for non-sites in dataset.
+	Sets w, nsites_dis, maxima and sig in model.
+
+	Returns the optimum number of sites.
+*/
+/***********************************************************************/
+static double discretize_llr(
+  MODEL *model,				/* the model */
+  DATASET *dataset			/* the dataset */
+)
+{
+  int i;
+  int w, best_w, min_w, max_w, ini_w, ma_w;	/* motif width */
+  double log_pop;				/* log product of p-values */
+  double log_pv, best_log_pv;			/* log p-value of motif */
+  double log_ev, best_log_ev;			/* log E-value of score */
+  int ma_off=0;					/* multiple alignment offset */
+  int best_off;					/* motif offset */
+  int nsites=0, best_nsites=0;			/* number of sites */
+  double col_scores[MAXSITE];			/* column scores */
+  int min_nsites = model->min_nsites;		/* minimum nsites */
+  int max_nsites = model->max_nsites;		/* maximum nsites */
+
+  /* 
+    set minimum and maximum widths
+  */
+  ini_w = best_w = model->w;			/* initial motif width */
+  min_w = model->min_w;				/* minimum width */
+  max_w = ini_w;				/* maximum width */
+  w = 0;
+
+  // Put the possible sites, sorted, into the model.
+  int n_maxima = get_sites_for_model(TRUE, TRUE, max_w, model, dataset);
+  if (n_maxima < min_nsites) return(nsites);
+
+  /* 
+    get the best number of sites using the full motif width
+  */
+  best_nsites = (min_nsites==max_nsites) ? min_nsites :
+    get_best_nsites_llr(model, dataset, min_nsites, max_nsites,
+     max_w, n_maxima, model->maxima, col_scores, &log_ev);
+  if (best_nsites < min_nsites) return nsites;
+
+  /* trim the alignment to include the minimum possible number of gaps */
+  ma_w = ini_w;
+  if (dataset->ma_adj) {
+    int flank = w/2;				/* amt. of flank for mult. a. */
+    ma_w = ma_adjust(model->maxima, best_nsites, max_w, flank, min_w, dataset, 
+      &ma_off);
+    max_w = ma_w;				/* new maximum width */
+    /*
+      update the maxima positions by shifting them
+    */
+    for (i=0; i<best_nsites; i++) {
+      BOOLEAN ic = model->maxima[i].ic;			/* on - strand */
+      model->maxima[i].y += (ic ? ini_w-ma_w-ma_off : ma_off);
+    }
+  } /* ma_adj */
+
+  /* 
+    get the p-values of the columns given the best number of sites
+    and the gap-trimmed width
+  */
+  (void) get_best_nsites_llr(model, dataset, best_nsites, best_nsites,
+    max_w, n_maxima, model->maxima, col_scores, &log_ev);
+
+  /* 
+    shorten the motif: find subsequence of columns with best p-value
+  */
+  best_log_pv = best_log_ev = BIG;
+  best_off = 0;
+  for (w=min_w; w<=max_w; w++) {		/* width */
+    int l_off;					/* left offset */
+
+    for (l_off=0; l_off<=max_w-w; l_off++) {	/* left edge */
+
+      /* get the product of column p-values */
+      for (i=log_pop=0; i<w; i++) log_pop += col_scores[i+l_off];
+
+      /* get the p-value of the pop */
+      log_pv =
+        get_log_sig(-log_pop, model->mtype, w, best_nsites, 0, model->invcomp, model->pal, dataset);
+
+      if (TRACE) 
+        printf(
+        "ini_w %d ma_w %d w %d ma_off %d off %d log_pv %f init cons %*.*s\n", 
+        ini_w, ma_w, w, ma_off, l_off, log_pv, w, w, model->cons0+l_off+ma_off);
+
+      /* save if best so far: better log_pv */
+      if (RNDEPS < best_log_pv - log_pv) {
+        if (TRACE) printf("better: w %d best log_pv %g\n", w, log_pv);
+	best_w = w;
+	best_off = l_off;
+	best_log_pv = log_pv;
+      }
+    } /* l_off */
+  } /* w  */
+
+  /*
+    update the maxima positions by shifting them
+  */
+  for (i=0; i<best_nsites; i++) {
+    BOOLEAN ic = model->maxima[i].ic;			/* on - strand */
+    model->maxima[i].y += (ic ? ma_w-best_w-best_off : best_off);
+  }
+  
+  /* 
+    get the best number of sites for the shortened motif and the final E-value 
+  */
+  best_nsites =
+    get_best_nsites_llr(model, dataset, min_nsites, best_nsites,
+     best_w, n_maxima, model->maxima, col_scores, &best_log_ev);
+
+  /* 
+    set the best motif info in the model and
+    discretize the sites in z using the best width, offset and nsites 
+  */
+  model->w = best_w;				/* best width */
+  model->nsites_dis = best_nsites;		/* after discretization */
+  model->logpv = best_log_pv;			/* p-value */
+  model->logev = best_log_ev;			/* E-value */
+  set_z(model, dataset);
+
+  if (TRACE) 
+   printf( 
+   "ini_w %d ma_w %d w %d ma_off %d off %d nsites %d pv %9.2e EV %9.2e cons %*.*s %s\n",
+    ini_w, ma_w, best_w, ma_off, best_off, best_nsites, exp(best_log_pv), 
+    exp(best_log_ev), best_w, best_w, (model->cons0)+best_off, model->cons0);
+
+  return best_nsites; 
+} /* discretize_llr */
+
+
+/***********************************************************************/
+/*
+	discretize_enrichment
+
+	Search over the score threshold to determine the threshold 
+	giving the best enrichment E-value for the motif.
+*/
+/***********************************************************************/
+static double discretize_enrichment(
+  MODEL *model,				/* the model */
+  DATASET *pos_dataset,			/* the positive dataset */
+  DATASET *neg_dataset			/* the negative dataset */
+) {
+  int nsites=0, best_nsites=0;			/* number of sites */
+
+  // Put the positive sites into model->maxima.
+  int n_pos = get_sites_for_model(FALSE, TRUE, model->w, model, pos_dataset);
+
+  // Append the negative sites in model->maxima and sort ALL the sites by z.
+  int n_neg = get_sites_for_model(TRUE, FALSE, model->w,  model, neg_dataset);
+
+  //
+  // Compute the number of positive and negative sites above each score 
+  // and compute the enrichment p-value.
+  //
+  double best_log_prob = 0;
+  int n_tot = n_pos + n_neg;		// total sites
+  P_PROB sites = model->maxima;		// positive and negative sites
+
+  // Create arrays to hold cummulative number of positives and negatives.
+  int *n_pos_over = calloc(n_tot, sizeof(int));	// number of positive sites >= threshold
+  int *n_neg_over = calloc(n_tot, sizeof(int));	// number of negative sites >= threshold
+
+  //
+  // Compute Fisher Exact Test p-value at each threshold.
+  //
+  model->logpv = 0;			// best log(p-value)
+  int new_score_k = -1;
+  BOOLEAN mixed_run_of_same_score = FALSE;
+  int i;
+  int k = 0; 
+  if (sites[0].positive) n_pos_over[0]=1; else n_neg_over[0]=1;
+
+//FIXME
+printf("\n");
+  for (i=1; i<n_tot; i++, k++) {
+
+    // Record the counts for threshold just under the current site i.
+    if (sites[i].positive) {
+      n_pos_over[i] = n_pos_over[k] + 1; n_neg_over[i] = n_neg_over[k];
+    } else {
+      n_neg_over[i] = n_neg_over[k] + 1; n_pos_over[i] = n_pos_over[k];
+    }
+
+printf("k= %d type %d pos %d neg %d score %2f\n", k, sites[k].positive, n_pos_over[k], n_neg_over[k], sites[k].prob);
+
+    // Continue down list where all the points are from the same dataset.
+    // Keep track of last previous position in list with a different score
+    // from the current score.
+    if (!mixed_run_of_same_score && sites[i].positive == sites[k].positive) {
+      if (sites[i].prob != sites[k].prob) new_score_k = k;
+      continue;
+    }
+
+    // Reached end of run of sites from same dataset.
+    int threshold = 0;
+    if (sites[i].prob != sites[k].prob) {
+      // Current site has worse score so threshold is at previous site.
+      threshold = k;
+    } else if (new_score_k != -1) {
+      // Current site has same core so threshold is at previous site with 
+      // different score in the current run.
+      threshold = new_score_k;
+    } else {
+      // Mixed run of same score.  Continue down the list until any new score is found
+      // regardless of from which dataset.
+      mixed_run_of_same_score = TRUE;
+      continue;
+    } // mixed run of same score
+
+    // Reset for next run of same score.
+    new_score_k = -1;
+    mixed_run_of_same_score = FALSE;
+
+    // Compute the Fisher Exact Test p-value.
+    int t = threshold;
+    double logpv = getLogFETPvalue(n_pos_over[t], n_pos, n_neg_over[t], n_neg, FALSE);
+    printf("threshold %d %15.12f x %d y %d pos? %d p_over %d p %d n_over %d n %d logpv %.2f\n", 
+      t, sites[t].prob, sites[t].x, sites[t].y, sites[t].positive, n_pos_over[t], n_pos, n_neg_over[t], n_neg, logpv);
+
+    // Save best logp and best number of positive sites.
+    if (logpv < model->logpv) {
+      model->logpv = logpv;			// Best p-value.
+      //FIXME -- adjust for multiple tests
+      model->logev = logpv;			// Best E-value.
+      model->nsites_dis = n_pos_over[t];	// Best number of sites.
+    }
+
+  } // main loop
+
+  // Free space.
+  myfree(n_pos_over);
+  myfree(n_neg_over);
+  
+  return(model->nsites_dis);
+
+} // discretize_enrichment
+
+
+/***********************************************************************/
+/*
+	discretize	
+
+	New MEME mode:
+	==============
+
+	Search over the score threshold to determine the threshold 
+	giving the best enrichment E-value for the motif.
+
+
+	MEME Classic mode:
+	==================
+
+	Search over width and offset of motif to minimize E-value of
+	log likelihood ratio.  
+
+		1) get best nsites using E-value
+		2) calculate p-value of each column of motif
+		3) shorten using p-value
+		4) get best nsites using E-value
+
+
+	Both modes:
+	===========
+
+	Sets z to 1.0 for sites, 0 for non-sites in dataset.
+	Sets w, nsites_dis, maxima and sig in model.
+
+	Returns the optimum number of sites.
+*/
+/***********************************************************************/
+double discretize(
+  MODEL *model,				/* the model */
+  DATASET *pos_dataset,			/* the positive dataset */
+  DATASET *neg_dataset			/* the negative dataset */
+) {
+
+  BOOLEAN meme_classic = (pos_dataset->objfun == Pv || pos_dataset->objfun == Ev);
+
+  if (meme_classic) {
+    return(discretize_llr(model, pos_dataset));
+  } else {
+    return(discretize_enrichment(model, pos_dataset, neg_dataset));
+  }
+
+} // discretize
 

@@ -843,11 +843,12 @@ char *get_best_word_from_hash_table(
 HASH_TABLE new_starts_one_mask(
   DATASET *pos_dataset,		// the (positive) sequences
   DATASET *neg_dataset,  	// the negative sequences
-  EN_OBJ_FN obj_fun,		// objective function
   char *mask			// word mask
 )
 {
   HASH_TABLE pos_words = NULL;	// hash table with p-values of all positive words
+
+  OBJTYPE obj_fun = pos_dataset->objfun;
 
   //
   // get enrichment p-values of all words in the positive sequences 
@@ -960,7 +961,8 @@ STRING_LIST_T *create_mask_list(
 */
 /**********************************************************************/
 MODEL *run_em_from_masked_word(
-  DATASET *pos_dataset,		// the (positive) sequences
+  DATASET *pos_dataset,		// the positive sequences
+  DATASET *neg_dataset,		// the negative sequences
   HASH_TABLE pos_words,		// hash table of (masked) word counts
   char *mask			// word mask
 ) {
@@ -1005,9 +1007,9 @@ MODEL *run_em_from_masked_word(
 
   // run EM
   fprintf(stdout, "running EM...\n");
-  em(model, pos_dataset, TRUE);
+  em(model, pos_dataset, neg_dataset);
   fprintf(stdout, "\nMOTIF %s\n", model->cons);
-  print_theta(0, 1, (int)(model->nsites), model->theta, model->w, 0, "", pos_dataset, stdout);
+  print_theta(model->imotif, 1, model->nsites_dis, model->theta, model->w, model->logev, "", pos_dataset, stdout);
 
   // Return.
   return(model);
@@ -1140,7 +1142,6 @@ char *sum_neg_logp_of_masked_words(
 MODEL *new_starts(
   DATASET *pos_dataset,		// the (positive) sequences
   DATASET *neg_dataset,  	// the negative sequences
-  EN_OBJ_FN obj_fun, 		// objective function
   MASK_TYPE mtype,		// type of mask:
 				//   Sym - symmetrical
 				//   Tri - spaced triples
@@ -1194,7 +1195,7 @@ MODEL *new_starts(
       // Score words in positive dataset.
       mask = get_nth_string(i, masks);
       fprintf(stderr, "w = %d i = %d mask = %s\n", w, i, mask);
-      HASH_TABLE pos_words = new_starts_one_mask(pos_dataset, neg_dataset, obj_fun, mask);
+      HASH_TABLE pos_words = new_starts_one_mask(pos_dataset, neg_dataset, mask);
 
       //
       // Combine the result for this mask with previous masks of this width.
@@ -1239,7 +1240,7 @@ MODEL *new_starts(
     } else if (mctype == Minp) {
       // Run EM starting from the best word found.
       if (best_ht) {
-        model = run_em_from_masked_word(pos_dataset, best_ht, best_mask);
+        model = run_em_from_masked_word(pos_dataset, neg_dataset, best_ht, best_mask);
       }
     }
 
@@ -1344,6 +1345,7 @@ int main(
   BOOLEAN revcomp = TRUE;	/* use reverse complement strand of DNA */
   static double distance = 1e-5;  /* squared euclidean distance for convergence */
   char *mask = NULL;
+  static int nmotifs = 1;   /* number of motifs to find */
 
   (void) myclock();             // record CPU time
 
@@ -1370,6 +1372,8 @@ int main(
        alph = "PROTEIN");
      FLAG_OPTN(1, norc, \t\t\tonly allow sites given DNA strand,
        revcomp = FALSE);
+     DATA_OPTN(1, nmotifs, <nmotifs>, \tmaximum number of motifs to find,
+       nmotifs = atoi(_OPTION_));
      DATA_OPTN(1, mask, <mask>, \t\tword mask, mask = _OPTION_);
      DATA_OPTN(1, cons, <cons>, \t\tconsensus, _start_word = _OPTION_);
      DATA_OPTN(1, mtype, <mtype>, \t\ttype of mask, cmtype = _OPTION_);
@@ -1424,6 +1428,14 @@ int main(
     } else {
       die("Unknown mask combination type: %s\n", cmctype);
     }
+  }
+
+  // Set the objective function
+  OBJTYPE obj_fun;
+  if (negfile) {
+    obj_fun = DSE;
+  } else {
+    obj_fun = SE;
   }
     
   /* set random number generator */
@@ -1496,18 +1508,19 @@ int main(
   pos_dataset->priors = priors;
   pos_dataset->wnsites = wnsites;
   pos_dataset->distance = distance;
+  pos_dataset->objfun = obj_fun;
 
-  /* get the negative sequences if file given */
+  // Get the negative sequences if file given and set up negative dataset.
   if (negfile) {
     neg_dataset = read_seq_file(negfile, alphabet, revcomp, 1);
     neg_dataset->dna = pos_dataset->dna;
     init_meme_background(bfile, revcomp, neg_dataset);
     neg_dataset->map = pos_dataset->map;
     neg_dataset->lomap = pos_dataset->lomap;
-    neg_dataset->maxiter = 1;
     neg_dataset->priors = priors;
     neg_dataset->wnsites = wnsites;
     neg_dataset->distance = distance;
+    neg_dataset->objfun = obj_fun;
   }
 
   // FIXME: Print changeset.
@@ -1517,31 +1530,25 @@ int main(
   // Just run from consensus if requested.
   MODEL *model = NULL;
   if (_start_word) {
-    model = run_em_from_masked_word(pos_dataset, NULL, _start_word);
+    model = run_em_from_masked_word(pos_dataset, neg_dataset, NULL, _start_word);
     fprintf(outfile, "\n\n\nTime %5.2f secs.\n\n", myclock()/1E6);
     return(0); 
   }
 
-  //FIXME
-  int nmotifs = 8;
+  // FIXME
   for (imotif=0; imotif<nmotifs; imotif++) {
 
     // Search for most "enriched" starting points and run EM from best one.
-    if (neg_dataset) {
-      model = new_starts(pos_dataset, neg_dataset, DSE, mtype, mctype, min_w, max_w, min_key, max_key, mask);
-    } else {
-      model = new_starts(pos_dataset, neg_dataset, SE, mtype, mctype, min_w, max_w, min_key, max_key, mask);
-    }
+    model = new_starts(pos_dataset, neg_dataset, mtype, mctype, min_w, max_w, min_key, max_key, mask);
 
     // Erase the motif.
     if (imotif < nmotifs-1) {
-      model->nsites_dis = model->nsites;		// FIXME: set by discretize
       fprintf(stderr, "Erasing motif from positive dataset (nsites %d)...\n", model->nsites_dis);
       new_erase(pos_dataset, model);
 //FIXME: erase negative or not; DREME does?  May be OK to do so when we pick threshold and nsites!
       if (0 && negfile) {
-	em(model, neg_dataset, TRUE);		// run for 1 iteration
-        model->nsites_dis = model->nsites;		// FIXME: set by discretize
+        neg_dataset->maxiter = 1;
+	em(model, neg_dataset, pos_dataset);		// run for 1 iteration
 	fprintf(stderr, "\nErasing motif from negative dataset (nsites %d)...\n", model->nsites_dis);
 	new_erase(neg_dataset, model);
       }

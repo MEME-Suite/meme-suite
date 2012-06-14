@@ -15,8 +15,8 @@
 
 extern void em(
   MODEL *model,			/* the model */
-  DATASET *dataset, 		/* the dataset */
-  BOOLEAN new_meme
+  DATASET *dataset,  		/* the dataset */
+  DATASET *neg_dataset 		/* the negative dataset */
 );
 extern void m_step(
   MODEL *model,			/* the model */
@@ -38,7 +38,8 @@ extern double like_e_step(
 );
 extern double discretize(
   MODEL *model,					/* the model */
-  DATASET *dataset				/* the dataset */
+  DATASET *pos_dataset,				/* the positive dataset */
+  DATASET *neg_dataset				/* the negative dataset */
 );
 extern void set_z (
   MODEL *model,					/* the model */

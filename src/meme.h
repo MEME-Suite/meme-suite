@@ -61,10 +61,7 @@ typedef enum {Mega, MegaP, Dmix, Dirichlet, Addone} PTYPE;
 typedef enum {Combine, Separate, Norc, Protein} STYPE;
 
 /* type of objective function */
-typedef enum {Pv, Ev} OBJTYPE;
-
-/* type of objective function for use during enrichment search */
-typedef enum {SE, DSE, LE, DLE} EN_OBJ_FN;
+typedef enum {Pv, Ev, SE, DSE, LE, DLE} OBJTYPE;
 
 /* type of objective function for use during branching search */
 typedef enum {LLR_POP, LLR, Likelihood, Class, GLAM} GLOB_OBJ_FN;
@@ -150,10 +147,11 @@ typedef double **THETA;
 /* a site */
 typedef struct p_prob *P_PROB;
 typedef struct p_prob {
-  int x;      /* sequence # */
-  int y;      /* position # */
-  BOOLEAN ic;     /* on inverse complement strand */
-  double prob;      /* INT_LOG(probability of site) */
+  int x;		/* sequence # */
+  int y;		/* position # */
+  BOOLEAN ic;		/* on inverse complement strand */
+  double prob;		/* INT_LOG(probability of site) */
+  BOOLEAN positive;	// database is positive sequences
 } p_prob;
 
 /* a model */
@@ -528,7 +526,6 @@ extern void init_meme(
   char **argv,             /* input arguments */
   MODEL **model_p,         /* the model OUT */
   MODEL **best_model_p,    /* the best model OUT */
-  MODEL **neg_model_p,     /* model of negative examples OUT */
   DATASET **dataset_p,     /* the dataset OUT */
   DATASET **neg_dataset_p, /* dataset of negative examples OUT */
   char *text_filename,     /* name of the text output file IN */

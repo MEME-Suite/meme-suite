@@ -92,7 +92,6 @@ int main(
   DATASET *dataset;		/* the dataset */
   DATASET *neg_dataset;		/* the dataset of negative examples */
   MODEL *model;			/* the model */
-  MODEL *neg_model;		/* the model of negatives */
   MODEL *best_model;		/* the best model found (so far) */
   CANDIDATE *candidates = NULL;	/* list of candidate models */
   MOTIF_SUMMARY *motif_summaries = NULL; /* properties of final motifs */
@@ -130,7 +129,7 @@ int main(
   char *output_dirname = NULL;
   //BOOLEAN all_widths;
   init_meme(
-    argc, argv, &model, &best_model, &neg_model,
+    argc, argv, &model, &best_model,
     &dataset, &neg_dataset, text_filename, &output_dirname, &text_output
   );
   if (model->all_widths)
@@ -226,7 +225,7 @@ int main(
       model->iter = 0;
 
       /* Run EM from the starting model */
-      em(model, dataset, FALSE);
+      em(model, dataset, NULL);
 
       /* Keep track of the total number of EM iterations. */
       iter += model->iter;
@@ -292,17 +291,6 @@ int main(
     fprintf(stderr, "%d: past erase\n", mpMyID()); fflush(stderr);
 #endif 
 
-    /* calculate negative model by doing one EM iteration on negative ex's */
-    if (neg_model) {
-      /* copy motif model to negative model */
-      copy_model(model, neg_model, dataset->alength);
-      /* get negative model */
-      neg_dataset->maxiter = 1;			/* 1 iteration of em */
-      em(neg_model, neg_dataset, FALSE);
-      /* ERASE the site and starts */
-      erase(neg_dataset, neg_model);
-    }
-
     /* print results */
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: at print results\n", mpMyID()); fflush(stderr);
@@ -312,7 +300,6 @@ int main(
         dataset,
         neg_dataset,
         model,
-        neg_model,
         candidates,
         text_output
       );
@@ -499,7 +486,6 @@ int main(
   } // !no_print
 
   free_model(model);  
-  free_model(neg_model);
   free_model(best_model);
   free(candidates);
   free_2array(dataset->map, dataset->alength + 1);

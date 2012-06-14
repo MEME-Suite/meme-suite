@@ -125,7 +125,6 @@ void init_meme(
   char **argv,             /* input arguments */
   MODEL **model_p,         /* the model */
   MODEL **best_model_p,    /* the best model */
-  MODEL **neg_model_p,     /* model of negative examples */
   DATASET **dataset_p,     /* the dataset */
   DATASET **neg_dataset_p, /* dataset of negative examples */
   char *text_filename,     /* name of the text output file */
@@ -141,7 +140,7 @@ void init_meme(
   P_POINT *p_point;   /* previously learned starting points */
   char *alphabet;   /* alphabet for dataset */
   int alength;      /* length of alphabet */
-  MODEL *model=NULL, *best_model=NULL, *neg_model=NULL;
+  MODEL *model=NULL, *best_model=NULL;
   DATASET *dataset=NULL, *neg_dataset=NULL;
   double evt = BIG;   /* no E-value cutoff */
   BOOLEAN no_print = FALSE;     /* turn off printing if parallel and not main */
@@ -818,7 +817,6 @@ void init_meme(
     }
     neg_dataset->pal = dataset->pal;
     neg_dataset->back = dataset->back;
-    neg_model = create_model(mtype, revcomp, max_w, alength);
   }
 
   /* initialize log and exp lookup tables */
@@ -896,7 +894,6 @@ void init_meme(
   /* set up return values */
   *model_p = model;
   *best_model_p = best_model;
-  *neg_model_p = neg_model;
   *dataset_p = dataset;
   *neg_dataset_p = neg_dataset;
 
