@@ -68,6 +68,7 @@ MEME_FILES = \
   selectdb.js \
   showhide.js \
   site.css \
+  site.js \
   spamo.js \
   $(TAIL) \
   template-css.js \
