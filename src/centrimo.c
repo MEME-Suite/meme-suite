@@ -158,30 +158,21 @@ typedef struct tuple_overlap {
 } TUPLE_OVERLAP_T;
 
 typedef struct stats {
-  MOTIF_DB_T* db;
+  MOTIF_DB_T* db; // motif database
   MOTIF_T* motif;
   long total_sites;
   double max_prob;
   int all_window; // window that contains all bins
-  double central_sites;
-  int central_window;
+  double central_sites; // bin sites
+  int central_window; /// bin width
   double central_prob;
   double log_pvalue;
   double log_adj_pvalue;
   int bin_location;
-  BOOLEAN_T redundant;
-  int n_windows_tested;
-  ARRAYLST_T* IDSequences_motifs_in_bin;
-  double negative_central_sites;
+  int n_windows_tested; // number of tested windows for a single stat
+  ARRAYLST_T* IDSequences_motifs_in_bin; // array of sequence IDs matching motif in the best bin
+  double negative_central_sites; // negative bin sites
 } MOTIF_STATS_T;
-
-typedef struct fisher_val {
-  int _sn11;
-  int _sn1_;
-  int _sn_1;
-  int _sn;
-  int _log_sprob;
-} FISHER_VAL_T;
 
 #define SCORE_BLOCK 20
 
@@ -491,10 +482,11 @@ static double window_enrichment(int window, double window_sites, long total_site
  *************************************************************************/
 static MOTIF_STATS_T* find_best_stat(ARRAYLST_T* array_stats) {
   MOTIF_STATS_T* best_stats = (MOTIF_STATS_T*) arraylst_get(0, array_stats);
+  MOTIF_STATS_T* stats;
   int i = 0;
   int nb_windows_tested = 0;
   for (i = 1; i < arraylst_size(array_stats); i++) {
-    MOTIF_STATS_T* stats = (MOTIF_STATS_T*) arraylst_get(i, array_stats);
+    stats = (MOTIF_STATS_T*) arraylst_get(i, array_stats);
     if (stats->log_pvalue < best_stats->log_pvalue)
       best_stats = stats;
   }
@@ -515,7 +507,6 @@ static MOTIF_STATS_T* create_empty_stat(MOTIF_DB_T* db, MOTIF_T* motif, SITE_COU
   stats->central_prob = 0.0;
   stats->central_window = 0;
   stats->log_adj_pvalue = 0;
-  stats->redundant = FALSE;
   stats->n_windows_tested = 0;
   stats->max_prob = (counts->total_sites == 0 ? 0 : max_sites / (double) counts->total_sites);
   stats->all_window = max_bins - is_centered;
@@ -547,6 +538,7 @@ static ARRAYLST_T* compute_stats(int max_window, // maximum window width to try
   int i, big_window, bins, window;
   int n_windows_tested = 0;
   ARRAYLST_T* array_stats = arraylst_create();
+  MOTIF_STATS_T* stats;
   // get the number of bins that the motif could possibly have landed in
   int max_bins = sequence_length - get_motif_length(motif) + 1;
   // determine if this motif can have sites in a completely central bin
@@ -566,7 +558,7 @@ static ARRAYLST_T* compute_stats(int max_window, // maximum window width to try
     max_window = big_window;
   if (max_window < 0) {
     fprintf(stderr, "Return an empty stats because max window < 0!\n");
-    MOTIF_STATS_T* stats = (MOTIF_STATS_T*) create_empty_stat(db, motif, counts, max_sites, max_bins, is_centered, sequence_length, position);
+    stats = (MOTIF_STATS_T*) create_empty_stat(db, motif, counts, max_sites, max_bins, is_centered, sequence_length, position);
     arraylst_add(stats, array_stats);
     return array_stats; // no windows to test!
   }
@@ -577,62 +569,62 @@ static ARRAYLST_T* compute_stats(int max_window, // maximum window width to try
   bins = 0;
   if (is_centered) { // test the central window
     bins++;
-    MOTIF_STATS_T* stats_tmp = (MOTIF_STATS_T*) create_empty_stat(db, motif, counts, max_sites, max_bins, is_centered, sequence_length, position);
+    stats = (MOTIF_STATS_T*) create_empty_stat(db, motif, counts, max_sites, max_bins, is_centered, sequence_length, position);
     n_windows_tested++;
     window_counts = counts->sites[middle];
     if (fisher) { // compute the Fisher Exact Test
       negative_window_counts = negative_counts->sites[middle];
-      stats_tmp->log_pvalue = getLogFETPvalue(floor(window_counts + 0.5), // positive successes
+      stats->log_pvalue = getLogFETPvalue(floor(window_counts + 0.5), // positive successes
       floor(counts->total_sites + 0.5), // positives
       floor(negative_window_counts + 0.5), // negative successes
       floor(negative_counts->total_sites + 0.5), // negatives
       1 // allows short-circuit computation
           );
-      stats_tmp->negative_central_sites = negative_window_counts;
+      stats->negative_central_sites = negative_window_counts;
     }
     else
       // compute the Binomial test
-      stats_tmp->log_pvalue = window_enrichment(0, window_counts, counts->total_sites, bins, max_bins);
+      stats->log_pvalue = window_enrichment(0, window_counts, counts->total_sites, bins, max_bins);
 
-    stats_tmp->central_sites = window_counts;
-    stats_tmp->central_prob = (double) bins / (double) max_bins;
-    arraylst_add(stats_tmp, array_stats);
+    stats->central_sites = window_counts;
+    stats->central_prob = (double) bins / (double) max_bins;
+    arraylst_add(stats, array_stats);
   }
   // find the best window by trying all possible windows
   for (bins += 2, window = bins - 1; window <= max_window; bins += 2, window += 2) {
-    MOTIF_STATS_T* stats_tmp = (MOTIF_STATS_T*) create_empty_stat(db, motif, counts, max_sites, max_bins, is_centered, sequence_length, position);
+    stats = (MOTIF_STATS_T*) create_empty_stat(db, motif, counts, max_sites, max_bins, is_centered, sequence_length, position);
     n_windows_tested++;
     window_counts += counts->sites[middle - window];
     window_counts += counts->sites[middle + window];
     if (fisher) { // compute the Fisher Exact Test
       negative_window_counts += negative_counts->sites[middle - window];
       negative_window_counts += negative_counts->sites[middle + window];
-      stats_tmp->log_pvalue = getLogFETPvalue(floor(window_counts + 0.5), // positive successes
+      stats->log_pvalue = getLogFETPvalue(floor(window_counts + 0.5), // positive successes
       floor(counts->total_sites + 0.5), // positives
       floor(negative_window_counts + 0.5), // negative successes
       floor(negative_counts->total_sites + 0.5), // negatives
       1 // allows short-circuit computation
           );
-      stats_tmp->negative_central_sites = negative_window_counts;
+      stats->negative_central_sites = negative_window_counts;
     }
     else
       // compute the Binomial test
-      stats_tmp->log_pvalue = window_enrichment(window, window_counts, counts->total_sites, bins, max_bins);
+      stats->log_pvalue = window_enrichment(window, window_counts, counts->total_sites, bins, max_bins);
 
-    stats_tmp->central_window = window;
-    stats_tmp->central_sites = window_counts;
-    stats_tmp->central_prob = (double) bins / (double) max_bins;
-    arraylst_add(stats_tmp, array_stats);
+    stats->central_window = window;
+    stats->central_sites = window_counts;
+    stats->central_prob = (double) bins / (double) max_bins;
+    arraylst_add(stats, array_stats);
   }
 
   for (i = 0; i < arraylst_size(array_stats); i++) { // for each stat
-    MOTIF_STATS_T* stats_tmp = (MOTIF_STATS_T*) arraylst_get(i, array_stats);
-    stats_tmp->n_windows_tested = n_windows_tested; // associate the correct number of windows tested
+    stats = (MOTIF_STATS_T*) arraylst_get(i, array_stats);
+    stats->n_windows_tested = n_windows_tested; // associate the correct number of windows tested
   }
 
-  MOTIF_STATS_T* stats_tmp = find_best_stat(array_stats);
+  stats = find_best_stat(array_stats);
   DEBUG_FMT(HIGHER_VERBOSE, "best bin: loc %d width %d bin_sites: %g total_sites: %ld "
-  "p_success %.5f p-value: %.2e windows_tested: %d max_window %d\n", stats_tmp->bin_location, stats_tmp->central_window+1, stats_tmp->central_sites, stats_tmp->total_sites, stats_tmp->central_prob, stats_tmp->log_pvalue, stats_tmp->n_windows_tested, max_window);
+  "p_success %.5f p-value: %.2e windows_tested: %d max_window %d\n", stats->bin_location, stats->central_window+1, stats->central_sites, stats->total_sites, stats->central_prob, stats->log_pvalue, stats->n_windows_tested, max_window);
   return array_stats;
 }
 
@@ -642,10 +634,7 @@ static ARRAYLST_T* compute_stats(int max_window, // maximum window width to try
  Return the number of overlapping values between two tuples of numbers
  *************************************************************************/
 static int calculate_overlap(TUPLE_OVERLAP_T tuple1, TUPLE_OVERLAP_T tuple2) {
-  int i, score, mini, maxi;
-  score = 0;
-  mini = 0;
-  maxi = 0;
+  int i, score = 0, mini, maxi;
   TUPLE_OVERLAP_T other_tuple;
   if (MIN(tuple1.n1,tuple2.n1) == tuple1.n1) { // catch the minimal value and assign which is the other tuple
     mini = tuple1.n1;
@@ -673,7 +662,7 @@ static int calculate_overlap(TUPLE_OVERLAP_T tuple1, TUPLE_OVERLAP_T tuple2) {
  Check if a result is redundant or not (according to an array list of results)
  Set an attribute of MOTIF_STATS_T to TRUE if redudant, FALSE otherwise
  *************************************************************************/
-static MOTIF_STATS_T* check_redundant(MOTIF_STATS_T* stats, // a specific result
+static BOOLEAN_T check_redundant(MOTIF_STATS_T* stats, // a specific result
     ARRAYLST_T *stats_list // and array list of results
     ) {
   int i;
@@ -681,8 +670,6 @@ static MOTIF_STATS_T* check_redundant(MOTIF_STATS_T* stats, // a specific result
   MOTIF_T* current_motif;
   MOTIF_T* motif = stats->motif;
   // calculate min and max positions for stats
-  int stat1_y = stats->bin_location - (stats->central_window + 1) / 2;
-  int stat2_y = stats->bin_location + (stats->central_window + 1) / 2;
   for (i = 0; i < arraylst_size(stats_list); i++) { // for each above position in stats array (don't need to watch below because they will have a higher adjusted p-value)
     // catch stats and motif for this stats
     current_stats = arraylst_get(i, stats_list);
@@ -690,20 +677,21 @@ static MOTIF_STATS_T* check_redundant(MOTIF_STATS_T* stats, // a specific result
     if (strcmp(get_motif_id(current_motif), get_motif_id(motif)) == 0 && strcmp(get_motif_id2(current_motif), get_motif_id2(motif)) == 0) { // if motifs ID are the same
       int max_overlap = MIN(stats->central_window + 1,current_stats->central_window + 1) * 0; // calculate maximum allowed overlap. Currently: none
       int overlap = 0;
-      // calculate min and max positions for stats which has a better adjusted p-value
-      int stat1_x = current_stats->bin_location - (current_stats->central_window + 1) / 2;
-      int stat2_x = current_stats->bin_location + (current_stats->central_window + 1) / 2;
       // Create struct
-      TUPLE_OVERLAP_T tuple1 = { stat1_y, stat2_y };
-      TUPLE_OVERLAP_T tuple2 = { stat1_x, stat2_x };
+      TUPLE_OVERLAP_T tuple1 = { // Create the first tuple - stats to test
+          stats->bin_location - (stats->central_window + 1) / 2, // minimum location
+          stats->bin_location + (stats->central_window + 1) / 2 // maximum location
+          };
+      TUPLE_OVERLAP_T tuple2 = { // Create the second tuple - reference stats
+          current_stats->bin_location - (current_stats->central_window + 1) / 2, // minimum location
+          current_stats->bin_location + (current_stats->central_window + 1) / 2 // maximum location
+          };
       overlap = calculate_overlap(tuple1, tuple2); // calculate overlap for those 2 bins
-      if (overlap > max_overlap) { // if overlap between positions is more than maximum allowed overlap
-        stats->redundant = TRUE; // this stats is useless because redundant
-        return stats;
-      }
+      if (overlap > max_overlap) // if overlap between positions is more than maximum allowed overlap
+        return TRUE;
     }
   }
-  return stats;
+  return FALSE;
 }
 
 /*************************************************************************
@@ -930,7 +918,7 @@ static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source, ARRA
     BOOLEAN_T duplicated = FALSE;
     for (uniques_motif_i = 0; uniques_motif_i < arraylst_size(uniques_motif_IDs); uniques_motif_i++) {
       if (strcmp(get_motif_id((MOTIF_T*) arraylst_get(motif_i, motifs)), arraylst_get(uniques_motif_i, uniques_motif_IDs)) == 0) { // if motif already exists
-        fprintf(stderr, "Warning: duplicated %s motif is %s. The second one is discarded from computation.\n", get_motif_id((MOTIF_T*) arraylst_get(motif_i, motifs)), motif_source);
+        DEBUG_FMT(NORMAL_VERBOSE, "Duplicated %s motif in %s. The second one is discarded from computation.\n", get_motif_id((MOTIF_T*) arraylst_get(motif_i, motifs)), motif_source);
         free_motif((MOTIF_T*) arraylst_get(motif_i, motifs)); // destroy duplicated motif
         arraylst_remove(motif_i, motifs); // remove pointer from the list
         duplicated = TRUE;
@@ -938,8 +926,8 @@ static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source, ARRA
     }
     if (!duplicated) {
       arraylst_add(get_motif_id((MOTIF_T*) arraylst_get(motif_i, motifs)), uniques_motif_IDs); // keep interesting motif
+      motif_i++; // change index position
     }
-    motif_i++;
   }
   read_motifs = arraylst_size(motifs);
   arraylst_fit(motifs);
@@ -1093,14 +1081,14 @@ static void all_motifs_in_bins(MOTIF_STATS_T *stats, CENTRIMO_OPTIONS_T *options
   SITE_COUNTS_T counts;
   PSSM_T *pos_pssm, *rev_pssm = NULL;
   MOTIF_T *rev_motif = NULL;
+  MOTIF_T * motif;
   memset(&seq_sites, 0, sizeof(SEQ_SITES_T));
-  int index_stats, db_i, motif_i, counts_i = 0;
-  long i;
+  int i, index_stats, db_i, motif_i, counts_i = 0;
   counts.allocated = ((2 * seqlen) - 1);
   counts.sites = mm_malloc(sizeof(double) * counts.allocated);
   stats->IDSequences_motifs_in_bin = arraylst_create();
   for (motif_i = 0; motif_i < arraylst_size(db->motifs); motif_i++) { // For each motif
-    MOTIF_T *motif = (MOTIF_T *) arraylst_get(motif_i, db->motifs);
+    motif = (MOTIF_T *) arraylst_get(motif_i, db->motifs);
     if (strcmp(get_motif_id(motif), get_motif_id(stats->motif)) == 0) { // If the motif is associated to the results
       pos_pssm = make_pssm(bg_freqs, motif);
       // If required, do the same for the reverse complement motif.
@@ -1166,6 +1154,7 @@ int main(int argc, char *argv[]) {
     exit(EXIT_FAILURE);
   }
 // load the positive sequences
+  DEBUG_MSG(NORMAL_VERBOSE, "Loading sequences.\n");
   read_sequences(options.alphabet, options.seq_source, &sequences, &seqN);
   seqlen = (seqN ? get_seq_length(sequences[0]) : 0);
   negseqlen = 0;
@@ -1174,6 +1163,7 @@ int main(int argc, char *argv[]) {
   }
 
   // load the motifs
+  DEBUG_MSG(NORMAL_VERBOSE, "Loading motifs.\n");
   motifN = 0;
   dbs = mm_malloc(sizeof(MOTIF_DB_T*) * arraylst_size(options.motif_sources));
   ARRAYLST_T * uniques_motifs_IDs = arraylst_create();
@@ -1204,6 +1194,7 @@ int main(int argc, char *argv[]) {
   neg_dbs = NULL;
   if (options.neg_sequences) { // load the negative sequences
     // Part 1 - Get them
+    DEBUG_MSG(NORMAL_VERBOSE, "Loading negative sequences.\n");
     read_sequences(options.alphabet, options.negseq_source, &negative_sequences, &negseqN); // Read them
     negseqlen = (negseqN ? get_seq_length(negative_sequences[0]) : 0); // Get their length
     if (negseqlen != seqlen) { // SeqLen and negSeqLen must be the equals
@@ -1215,7 +1206,7 @@ int main(int argc, char *argv[]) {
 
     // Part 2 - Initialize motifs database with negative BG
     neg_dbs = mm_malloc(sizeof(MOTIF_DB_T*) * arraylst_size(options.motif_sources));
-    ARRAYLST_T * uniques_neg_motifs_IDs = arraylst_create();
+    ARRAYLST_T *uniques_neg_motifs_IDs = arraylst_create();
     for (i = 0; i < arraylst_size(options.motif_sources); i++) {
       char* db_source;
       db_source = (char*) arraylst_get(i, options.motif_sources);
@@ -1405,8 +1396,8 @@ int main(int argc, char *argv[]) {
       {
         int position; // Center of window
         int M_length = get_motif_length(motif); // Length of the current motif
-        ARRAYLST_T *stats_list2; // Temporary array
-        stats_list2 = arraylst_create();
+        ARRAYLST_T *all_stats; // Temporary array to store all results for a single motif
+        all_stats = arraylst_create();
         ARRAYLST_T *stats_list_json; // Temporary array for JSON output
         stats_list_json = arraylst_create();
 
@@ -1447,15 +1438,22 @@ int main(int argc, char *argv[]) {
           // Compute lower bound on E-value; will need to adjust this when we know
           // the real total number of windows tested for this motif.
 
-          if (!options.local) {
+          if (!options.local) { // CentriMo algorithm: keep only the best result and delete the others
             stats = find_best_stat(array_stats);
-            arraylst_add(stats, stats_list2); // Add results to temporary array list
+            arraylst_add(stats, all_stats); //
+            double best_p_val = stats->log_pvalue;
+            for (i = 0; i < arraylst_size(array_stats); i++) {
+              stats = (MOTIF_STATS_T*) arraylst_get(i, array_stats);
+              if (stats->log_pvalue != best_p_val) {
+                free(stats);
+              }
+            }
           }
-          else {
-            int index_new_stats = 0;
+          else { // LocoMo algorithm: keep all results
+            int index_new_stats;
             for (index_new_stats = 0; index_new_stats < arraylst_size(array_stats); index_new_stats++) {
               stats = (MOTIF_STATS_T*) arraylst_get(index_new_stats, array_stats);
-              arraylst_add(stats, stats_list2);
+              arraylst_add(stats, all_stats);
             }
           }
         }
@@ -1465,36 +1463,32 @@ int main(int argc, char *argv[]) {
         // tested is known.  Put the ones meeting the E-value threshold in a new
         // temporary array and sort it.
         //
-        ARRAYLST_T *stats_list3; // Temporary array
-        stats_list3 = arraylst_create();
+        ARRAYLST_T *good_stats; // Temporary array to store all results with an allowed p-value
+        good_stats = arraylst_create();
         int indice_tmp;
-        for (indice_tmp = 0; indice_tmp < arraylst_size(stats_list2); indice_tmp++) { // For each result in temporary array
-          MOTIF_STATS_T *stats_tmp = (MOTIF_STATS_T *) arraylst_get(indice_tmp, stats_list2); // Get the stats structure
-          stats_tmp->n_windows_tested = n_windows_tested;
-          stats_tmp->log_adj_pvalue = (options.disc) ? stats_tmp->log_pvalue : LOGEV(log(n_windows_tested), stats_tmp->log_pvalue);
-          if (stats_tmp->log_adj_pvalue < log_pvalue_thresh) { // Keep results if better than threshold
-            arraylst_add(stats_tmp, stats_list3);
+        for (indice_tmp = 0; indice_tmp < arraylst_size(all_stats); indice_tmp++) { // For each result in temporary array
+          stats = (MOTIF_STATS_T *) arraylst_get(indice_tmp, all_stats); // Get the stats structure
+          stats->n_windows_tested = n_windows_tested;
+          stats->log_adj_pvalue = (options.disc) ? stats->log_pvalue : LOGEV(log(n_windows_tested), stats->log_pvalue);
+          if (stats->log_adj_pvalue < log_pvalue_thresh) { // Keep results if better than threshold
+            arraylst_add(stats, good_stats);
           }
           else {
-            free(stats_tmp);
+            free(stats);
           }
         }
-        arraylst_qsort(motif_stats_compar, stats_list3); // Sort results for this motif
+        arraylst_qsort(motif_stats_compar, good_stats); // Sort results for this motif
         //
         // Move the significant, non-redundant windows into the final array.
         //
-        for (indice_tmp = 0; indice_tmp < arraylst_size(stats_list3); indice_tmp++) // For each result in temporary array
-            {
-          MOTIF_STATS_T *stats_tmp = (MOTIF_STATS_T *) arraylst_get(indice_tmp, stats_list3); // Get the stats structure
-          stats_tmp = check_redundant(stats_tmp, stats_list); // Check redundants
-
-          if (json && !stats_tmp->redundant) // If not redundant
-              {
-            arraylst_add(stats_tmp, stats_list); // Add it to the global array
-            arraylst_add(stats_tmp, stats_list_json); // Add it to the JSON output array
+        for (indice_tmp = 0; indice_tmp < arraylst_size(good_stats); indice_tmp++) { // For each result in temporary array
+          stats = (MOTIF_STATS_T *) arraylst_get(indice_tmp, good_stats); // Get the stats structure
+          if (json && !check_redundant(stats, stats_list)) { // If not redundant
+            arraylst_add(stats, stats_list); // Add it to the global array
+            arraylst_add(stats, stats_list_json); // Add it to the JSON output array
           }
           else {
-            free(stats_tmp);
+            free(stats);
           }
         }
         if (arraylst_size(stats_list_json) > 0) // If there is a result to ouput

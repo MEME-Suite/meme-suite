@@ -8,36 +8,56 @@
  * This is a log space version of the fisher exact test.
  * It does not use a gamma table.
  * Algorithmic order is O( max(b-a ; d-c)*n + n)
-********************************************************************/
+ ********************************************************************/
 
 #include "fisher_exact.h"
 #include <math.h>
 #include <stdlib.h>
+#include "utils.h"
 
 // Global constants for hypergeometric computation
 #define _log_zero (-1e10)		// Zero on the log scale.
 #define _log_small (-0.5e10)		// Threshold below which everything is zero
 #define _log_half (-0.69314718)
-double _log_sprob;
-double _sn;
-double _sn11;
-double _sn1_;
-double _sn_1;
+
+// Routines for computing the logarithm of a sum in log space.
+#define my_exp(x) ( \
+  ((x) < _log_small) ? 0 : exp(x) \
+)
+#define log_sum1(logx, logy) ( \
+  ((logx) - (logy) > _mm_nats) ? (logx) : (logx) + log(1 + my_exp((logy) - (logx))) \
+)
+#define log_sum(logx, logy) ( \
+  ((logx) > (logy)) ? log_sum1((logx), (logy)) : log_sum1((logy), (logx)) \
+)
+#define lnfact(n) ( \
+  ((n) <= 1) ? 0 : lngamm((n) + 1.0)\
+)
+#define lnbico(n, k) ( \
+  lnfact(n) - lnfact(k) - lnfact((n) - (k)) \
+)
+#define log_hyper_323(n11, n1_, n_1, n) ( \
+  lnbico((n1_), (n11)) + lnbico((n) - (n1_), (n_1) - (n11)) - lnbico((n), (n_1)) \
+)
+#define log_hyper(n11, f_vals) ( \
+  log_hyper0((n11), 0, 0, 0, (f_vals)) \
+)
+
+typedef struct fisher_val {
+  double _sn11;
+  double _sn1_;
+  double _sn_1;
+  double _sn;
+  double _log_sprob;
+} FISHER_VAL_T;
+
 double _log10;
 double _log0_99999999;
 double _log1_00000001;
 double _mm_nats;
 
 // Prototypes.
-double logx(double loge_val, int prec);
 double lngamm(int z);
-double log_sum1(double logx, double logy);
-double log_sum(double logx, double logy);
-double lnfact(int n);
-double lnbico(int n, int k);
-double log_hyper_323(int n11, int n1_, int n_1, int n);
-double log_hyper0(int n11i, int n1_i, int n_1i, int ni);
-double log_hyper(int n11);
 
 void fisher_exact_init(int len) {
   double* p;
@@ -116,21 +136,8 @@ void fisher_exact_destruct() {
   free(log_factorial);
 }
 
-// Return the correct value of a log number
-double logx(double loge_val, int prec) {
-  double log10_val, e, m;
-  log10_val = loge_val / log(10);
-  e = floor(log10_val);
-  m = pow(10.0, (log10_val - e));
-  if ((m + (0.5 * pow(10, -prec))) >= 10) {
-    m = 1;
-    e += 1;
-  }
-  return m * pow(10, e);
-}
-
 // Log gamma function using continued fractions
-double lngamm(int z) {
+inline double lngamm(int z) {
   double x = 0.0;
   x = x + 0.1659470187408462e-06 / (z + 7.0);
   x = x + 0.9934937113930748e-05 / (z + 6.0);
@@ -144,79 +151,30 @@ double lngamm(int z) {
   return log(x) - 5.58106146679532777 - z + (z - 0.5) * log(z + 6.5);
 }
 
-//FIXME: log_sum, lnfact should be macros for speed!!!
-// Routines for computing the logarithm of a sum in log space.
-double my_exp(double x) {
-  if (x < _log_small) {
-    return(0.0);
-  } else {
-    return(exp(x));
-  }
-}
-
-double log_sum1(double logx, double logy) {
-  if (logx - logy > _mm_nats) {
-    return logx;
-  }
-  else {
-    return logx + log(1 + my_exp(logy - logx));
-  }
-}
-
-double log_sum(double logx, double logy) {
-  if (logx > logy) {
-    return log_sum1(logx, logy);
-  }
-  else {
-    return log_sum1(logy, logx);
-  }
-}
-
-// Log n! computed using gamma function
-double lnfact(int n) {
-  if (n <= 1) {
-    return 0;
-  }
-  return lngamm(n + 1.0);
-}
-
-// Log binomial coefficient n choose k
-double lnbico(int n, int k) {
-  return lnfact(n) - lnfact(k) - lnfact(n - k);
-}
-
-double log_hyper_323(int n11, int n1_, int n_1, int n) {
-  return lnbico(n1_, n11) + lnbico(n - n1_, n_1 - n11) - lnbico(n, n_1);
-}
-
-double log_hyper0(int n11i, int n1_i, int n_1i, int ni) {
+double log_hyper0(int n11i, int n1_i, int n_1i, int ni, FISHER_VAL_T* f_vals) {
   if (!((n1_i | n_1i | ni) != 0)) {
     if (!(n11i % 10 == 0)) {
-      if (n11i == _sn11 + 1) {
-        _log_sprob = _log_sprob + log(((_sn1_ - _sn11) / n11i) * ((_sn_1 - _sn11) / (n11i + _sn - _sn1_ - _sn_1)));
-        _sn11 = n11i;
-        return _log_sprob;
+      if (n11i == f_vals->_sn11 + 1) {
+        f_vals->_log_sprob = f_vals->_log_sprob + log(((f_vals->_sn1_ - f_vals->_sn11) / n11i) * ((f_vals->_sn_1 - f_vals->_sn11) / (n11i + f_vals->_sn - f_vals->_sn1_ - f_vals->_sn_1)));
+        f_vals->_sn11 = n11i;
+        return f_vals->_log_sprob;
       }
-      if (n11i == _sn11 - 1) {
-        _log_sprob = _log_sprob + log(((_sn11) / (_sn1_ - n11i)) * ((_sn11 + _sn - _sn1_ - _sn_1) / (_sn_1 - n11i)));
-        _sn11 = n11i;
-        return _log_sprob;
+      if (n11i == f_vals->_sn11 - 1) {
+        f_vals->_log_sprob = f_vals->_log_sprob + log(((f_vals->_sn11) / (f_vals->_sn1_ - n11i)) * ((f_vals->_sn11 + f_vals->_sn - f_vals->_sn1_ - f_vals->_sn_1) / (f_vals->_sn_1 - n11i)));
+        f_vals->_sn11 = n11i;
+        return f_vals->_log_sprob;
       }
     }
-    _sn11 = n11i;
+    f_vals->_sn11 = n11i;
   }
   else {
-    _sn11 = n11i;
-    _sn1_ = n1_i;
-    _sn_1 = n_1i;
-    _sn = ni;
+    f_vals->_sn11 = n11i;
+    f_vals->_sn1_ = n1_i;
+    f_vals->_sn_1 = n_1i;
+    f_vals->_sn = ni;
   }
-  _log_sprob = log_hyper_323(_sn11, _sn1_, _sn_1, _sn);
-  return _log_sprob;
-}
-
-double log_hyper(int n11) {
-  return log_hyper0(n11, 0, 0, 0);
+  f_vals->_log_sprob = log_hyper_323(f_vals->_sn11, f_vals->_sn1_, f_vals->_sn_1, f_vals->_sn);
+  return f_vals->_log_sprob;
 }
 
 void init_FET() {
@@ -235,11 +193,13 @@ void init_FET() {
  * Returns Pr(green balls drawn >= b2)
  */
 static double log_getFETprob(int a1, int a2, int b1, int b2) {
-  _log_sprob = 0;
-  _sn = 0;
-  _sn11 = 0;
-  _sn1_ = 0;
-  _sn_1 = 0;
+  // initialize values
+  FISHER_VAL_T *fisher_values = mm_malloc(sizeof(FISHER_VAL_T));
+  fisher_values->_log_sprob = 0;
+  fisher_values->_sn = 0;
+  fisher_values->_sn11 = 0;
+  fisher_values->_sn1_ = 0;
+  fisher_values->_sn_1 = 0;
   double log_sless = _log_zero;
   double log_sright = _log_zero;
   double log_sleft = _log_zero;
@@ -248,6 +208,7 @@ static double log_getFETprob(int a1, int a2, int b1, int b2) {
   int row1 = a1 + a2;
   int col1 = a1 + b1;
   int max = row1;
+
   if (col1 < max) {
     max = col1;
   }
@@ -255,14 +216,14 @@ static double log_getFETprob(int a1, int a2, int b1, int b2) {
   if (min < 0)
     min = 0;
 
-  double log_prob_fisher = log_hyper0(a1, row1, col1, n);
+  double log_prob_fisher = log_hyper0(a1, row1, col1, n, fisher_values);
   log_sleft = _log_zero;
-  double log_p = log_hyper(min);
+  double log_p = log_hyper(min, fisher_values);
 
   int i = min + 1;
   while (log_p < _log0_99999999 + log_prob_fisher) {
     log_sleft = log_sum(log_sleft, log_p);
-    log_p = log_hyper(i);
+    log_p = log_hyper(i, fisher_values);
     i = i + 1;
   }
   i = i - 1;
@@ -274,12 +235,12 @@ static double log_getFETprob(int a1, int a2, int b1, int b2) {
   }
 
   log_sright = _log_zero;
-  log_p = log_hyper(max);
+  log_p = log_hyper(max, fisher_values);
 
   int j = max - 1;
   while (log_p < _log0_99999999 + log_prob_fisher) {
     log_sright = log_sum(log_sright, log_p);
-    log_p = log_hyper(j);
+    log_p = log_hyper(j, fisher_values);
     j = j - 1;
   }
   j = j + 1;
@@ -292,37 +253,40 @@ static double log_getFETprob(int a1, int a2, int b1, int b2) {
 
   if (abs(i - a1) < abs(j - a1)) {
     log_sless = log_sleft;
-    log_slarg = log(1.0-exp(log_sleft));
+    log_slarg = log(1.0 - exp(log_sleft));
     log_slarg = log_sum(log_slarg, log_prob_fisher);
   }
   else {
-    log_sless = log(1.0-exp(log_sright));
+    log_sless = log(1.0 - exp(log_sright));
     log_sless = (log_sless, log_prob_fisher);
     log_slarg = log_sright;
   }
+  free(fisher_values);
   return log_slarg;
 }
 
 /*
-	getLogFETPvalue
+ getLogFETPvalue
 
-    	Return log of hypergeometric pvalue of # pos successes >= p.
-*/
-double getLogFETPvalue(
-  double p, 	// positive successes
-  double P, 	// positives
-  double n, 	// negative successes
-  double N, 	// negatives
-  int fast	// if TRUE and p-value > 0.5, return log(1)
-) {
+ Return log of hypergeometric pvalue of # pos successes >= p.
+ Don't forget to call init_FET() to initialize parameters before
+ running this function
+ */
+double getLogFETPvalue(double p, // positive successes
+    double P, // positives
+    double n, // negative successes
+    double N, // negatives
+    int fast // if TRUE and p-value > 0.5, return log(1)
+    ) {
   double log_pvalue;
   // if doing fast, check if p-value is greater than 0.5
-  if (fast && (p * N < n * P) ) {
-    log_pvalue = 0;		// pvalue = 1
-  } else {
+  if (fast && (p * N < n * P)) {
+    log_pvalue = 0; // pvalue = 1
+  }
+  else {
     //  apply Fisher Exact test (hypergeometric p-value)
-    log_pvalue = log_getFETprob(N-n, n, P-p, p);
+    log_pvalue = log_getFETprob(N - n, n, P - p, p);
   }
 
-  return(log_pvalue);
+  return (log_pvalue);
 } // getLogFETPvalue
