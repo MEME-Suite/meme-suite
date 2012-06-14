@@ -224,18 +224,33 @@ dl.meanings dd {margin-left: 10px;}
 
 
 /* these style the footer at the bottom of the submission pages */
-div.link_footer {
+div.top_footer {
+  width: 100%;
+  font-weight: bold;
+  font-size: 0.6em;
+  margin-top: 5px;
+}
+div.left_footer {
+  float:left;
+}
+div.right_footer {
+  float:right;
+}
+div.middle_footer {
+  text-align: center;
+}
+div.bottom_footer {
   display: table;
   padding: 0;
   margin: 0 auto;
 }
-div.link_footer ul {
+div.bottom_footer ul {
   font-size: 0.7em;
   list-style-type: none;
   padding: 0;
   margin: 0;
 }
-div.link_footer ul li {
+div.bottom_footer ul li {
   display: inline;
   padding: 5px;
   margin: 0;
