@@ -22,7 +22,7 @@
       // the delay after a user interaction
       var user_delay = 300;
       // the delay after a user has stopped scrolling and is viewing the stuff drawn on the current page
-      var stop_delay = 2000;
+      var stop_delay = 300;
       // the timer handle; allows resetting of the timer after user interactions
       var draw_timer = null;
 
@@ -107,7 +107,7 @@
           drawable.task.run();
         }
         //allow UI updates between tasks
-        draw_timer = window.setTimeout("process_draw_tasks()", draw_delay);
+        draw_timer = window.setTimeout("process_draw_tasks()", delay);
       }
 
       //
