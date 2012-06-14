@@ -58,6 +58,7 @@ WEBSITE_TEMPLATES = \
   dreme_verify.tmpl \
   db_list_view.tmpl \
   fimo_verify.tmpl \
+  footer.tmpl \
   glam2_verify.tmpl \
   glam2scan_verify.tmpl \
   gomo_verify.tmpl \
