@@ -221,3 +221,17 @@ a.tab.active_tab, a.tab.active_tab:hover, a.tab.active_tab:visited {
 
 dl.meanings dt {font-weight: bold;}
 dl.meanings dd {margin-left: 10px;}
+
+
+/* these style the footer at the bottom of the submission pages */
+table.link_footer {
+  margin-left:auto; 
+  margin-right:auto; 
+  font-size:0.7em;
+}
+table.link_footer tr {
+  text-align:center;
+}
+table.link_footer tr td {
+  padding: 5px;
+}
