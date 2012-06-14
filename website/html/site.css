@@ -235,3 +235,15 @@ table.link_footer tr {
 table.link_footer tr td {
   padding: 5px;
 }
+
+ul.link_footer {
+  margin-left:auto; 
+  margin-right:auto; 
+  font-size:0.7em;
+  list-style-type:none;
+  padding:0;
+}
+ul.link_footer li {
+  display: inline;
+  padding: 5px;
+}
