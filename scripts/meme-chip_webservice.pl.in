@@ -302,7 +302,7 @@ sub replace_tar_link {
 sub added_files {
   my ($before, $after) = @_;
   my @list = ();
-  foreach my $file (keys $after) {
+  foreach my $file (keys %{$after}) {
     push(@list, $file) unless ($before->{$file});
   }
   return @list;
