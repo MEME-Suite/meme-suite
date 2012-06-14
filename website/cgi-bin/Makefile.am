@@ -64,6 +64,7 @@ WEBSITE_TEMPLATES = \
   mast_verify.tmpl \
   mcast_verify.tmpl \
   meme_verify.tmpl \
+  meme-chip.tmpl \
   meme-chip_verify.tmpl \
   motif_input.tmpl \
   spamo.tmpl \

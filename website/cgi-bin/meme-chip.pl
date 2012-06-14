@@ -15,6 +15,7 @@ use MIME::Base64;
 use Scalar::Util qw(looks_like_number);
 use SOAP::Lite;
 
+use CatList qw(open_entries_iterator load_entry DB_ROOT DB_NAME);
 use Globals;
 use OpalServices;
 use OpalTypes;
@@ -41,11 +42,12 @@ $logger->trace("Starting meme-chip CGI") if $logger;
 # setup constants
 $CGI::POST_MAX = 1024 * 1024 * 55; # Limit post to 55MB
 $CGI::DISABLE_UPLOADS = 0; # Allow file uploads
+my $VERSION = '@S_VERSION@';
 my $PROGRAM = "MEMECHIP";
-my $BIN_DIR = "@MEME_DIR@/bin";
-my $SERVICE_URL = "@OPAL@/MEMECHIP_@S_VERSION@";
+my $BIN_DIR = '@MEME_DIR@/bin';
+my $SERVICE_URL = '@OPAL@/MEMECHIP_@S_VERSION@';
 my $HELP_EMAIL = '@contact@';
-
+my $MOTIFS_DB_INDEX = '@MEME_DIR@/etc/motif_db.index';
 
 &process_request();
 exit(0);
@@ -75,174 +77,33 @@ sub display_form {
   my ($utils, $q) = @_;
 
   #open the template
-  #my $template = HTML::Template->new(filename => 'dreme.tmpl');
+  my $template = HTML::Template->new(filename => 'meme-chip.tmpl');
 
   #fill in parameters
-  #$template->param(version => $VERSION);
-  #$template->param(help_email => $HELP_EMAIL);
+  $template->param(version => $VERSION);
+  $template->param(help_email => $HELP_EMAIL);
 
-  if (!$utils->has_errors()) { # output the html
-    print $q->header, &make_form($utils, $q);
-  } else { # finish off the errors
+  #create the parameter for the database selection
+  my $first_motif_db = 1; #TRUE;
+  my $iter = open_entries_iterator($MOTIFS_DB_INDEX, 0); #load the first category
+  my @dbs_param = ();
+  while ($iter->load_next()) { #auto closes
+    my %row_data = (db_id => $iter->get_index(), 
+      db_name => ($iter->get_entry())[DB_NAME],
+      selected => $first_motif_db);
+    push(@dbs_param, \%row_data);
+    $first_motif_db = 0; #FALSE;
+  }
+  $template->param(dbs => \@dbs_param);
+
+  if ($utils->has_errors()) {
+    #finish off the errors
     $utils->print_tailers();
+  } else {
+    #output the html
+    print $q->header, $template->output;
   }
 }
-
-#
-# print the form
-#
-sub make_form {
-  $logger->trace("call make_form") if $logger;
-  my ($utils, $q) = @_;
-
-  my $action = "meme-chip.cgi";
-  my $logo = "../doc/images/memechip_logo.png";
-  my $alt = "$PROGRAM logo";
-  my $form_description = qq {
-This version of $PROGRAM is designed especially for discovering <A
-HREF="../meme-intro.html"><B>motifs</B></A>
-in <b>LARGE</b> sets of DNA sequences such as those produced by ChIP-seq
-experiments. <b>There is a 50MB upper limit.</b> This corresponds to a maximum 
-of approximately 100,000 sequences of length 500bp.
-A motif is a description of a common pattern in sequences,
-such as a transcription factor binding site.  Use this form to submit DNA
-sequences to $PROGRAM and a number of other tools that aid in finding motifs
-and evaluating the quality of the found motifs.
-For more information about MEME-ChIP,
-<span style="color:red; font-weight: bold">see this <a
-href="../doc/meme-chip-tutorial.html">Tutorial</a></span>.
-  }; # end quote
-
-  #
-  # required left side: address and sequences fields
-  #
-  my $seq_doc = "../help_sequences.html#sequences";
-  my $alpha_doc = "../help_alphabet.html";
-  my $format_doc = "../help_format.html";
-  my $filename_doc = "../help_sequences.html#filename";
-  my $paste_doc = "../help_sequences.html#actual-sequences";
-  my $sample_file = "../examples/sample-dna-Klf1.fa";
-  my $sample_alphabet = "DNA";
-  my $req_left = $utils->make_address_field();
-  $req_left .= $utils->make_upload_sequences_field("datafile", "data", undef,
-    $seq_doc, $alpha_doc, $format_doc, $filename_doc, $paste_doc, $sample_file,
-    $sample_alphabet);
-
-  #
-  # required right side
-  #
-
-  # make distribution buttons
-  my $distr_doc = "../meme-input.html#distribution";
-  my $distr = "How do you think the occurrences of a single motif are <A HREF='$distr_doc'><B>distributed</B></A> among the DNA sequences?\n<BR>\n";
-  my $checked = "zoops";
-  my @values = (
-    "<B>One per sequence</B>\n<BR>,oops", 
-    "<B>Zero or one</B> per sequence\n<BR>,zoops",
-    "<B>Any number</B> of repetitions\n<BR>,anr"
-  );
-  my $req_right = $utils->make_radio_field($distr, "dist", $checked, \@values);
-
-  # make width fields
-  $req_right .= qq {
-<BR>
-<!-- width fields -->
-<BR>
-MEME will find the optimum <A HREF="../help_width.html#motif_width"><B>width</B></A> 
-of each motif within the limits you specify here: 
-<BR>
-<INPUT CLASS="maininput" TYPE="TEXT" SIZE=3 NAME="minw" VALUE=6>
-<B>Minimum</B> width (>= $MINW)
-<BR>
-<INPUT CLASS="maininput" TYPE="TEXT" SIZE=3 NAME="maxw" VALUE=$DEFAULTMAXW>
-<B><A HREF="../help_width.html#max_width">Maximum</B></A> width (<= $MAXW)
-<BR>
-<BR>
-<INPUT CLASS="maininput" TYPE="TEXT" SIZE=2 NAME="nmotifs" VALUE=3>
-Maximum <A HREF="../meme-input.html#nmotifs"><B>number of motifs</B></A>
-to find
-  }; # end quote
-
-  # finish required fields
-  my $required = $utils->make_input_table("Required", $req_left, $req_right);
-
-  #
-  # optional fields
-  #
-
-  # optional left: description, nsites, shuffle fields 
-  my $descr = "DNA sequences";
-  my $opt_left = $utils->make_description_field($descr);
-
-  # make nsites fields
-  $opt_left .= qq {
-<BR>
-<!-- nsites fields -->
-<BR>
-MEME will find the optimum 
-<A HREF="../meme-input.html#nsites"><B>number of sites</B></A>
-for each motif within the limits you specify here: 
-<BR>
-<INPUT CLASS="maininput" TYPE="TEXT" SIZE=3 NAME="minsites" VALUE="">
-<B>Minimum</B> sites (>= $MINSITES)
-<BR>
-<INPUT CLASS="maininput" TYPE="TEXT" SIZE=3 NAME="maxsites" VALUE="">
-<B>Maximum</B> sites (<= $MAXSITES)
-<BR>
-<BR>
-  }; # end quote
-
-  my $opt_right .= qq {
-Enter the name of a file containing a 
-<A HREF="../meme-input.html#bfile"><B>background Markov model</B></A>:
-<BR>
-<div id="upload_bfile_div">
-  <input class="maininput" name="upload_bfile" type="file" size=18>
-  <a onclick="clearFileInputField('upload_bfile_div')" href="javascript:noAction();"><b>Clear</b></a>
-</div>
-  }; # end quote
-
-  # DNA-ONLY options (only do DNA here but leave comment in as placeholder in case this changes)
-  #if (!defined $alphabet || $alphabet eq "ACGT") 
-  {
-    my ($doc, $text, $options);
-    $doc = "../meme-input.html#posonly";
-    $text = "Search given <A HREF='$doc' <B>strand</B></A> only";
-    $options = $utils->make_checkbox("posonly", "1", $text, 0); 
-    $options .= "<BR>\n";
-    $doc = "../meme-input.html#pal";
-    $text = "Look for <A HREF='$doc'><B>palindromes</B></A> only";
-    $options .= $utils->make_checkbox("pal", "1", $text, 0); 
-    $options .= "<br>\n";
-    $doc = "../mast-intro.html";
-    $text = "Run <a href='$doc'><b>MAST</b></a>";
-    $options .= $utils->make_checkbox("run_mast", "1", $text, 0); 
-    $options .= "<br>\n";
-    $doc = "../doc/ama.html";
-    $text = "Run <a href='$doc'><b>AMA</b></a>";
-    $options .= $utils->make_checkbox("run_ama", "1", $text, 0); 
-    $opt_right .= $options;
-  } # dna options
-
-  # last 1 turns on showhide
-  my $showhide = 1;
-  my $optional = $utils->make_input_table("Options", $opt_left, $opt_right); 
-
-  #
-  # make final form
-  #
-  my $form = $utils->make_submission_form(
-    $utils->make_form_header($PROGRAM, "Submission form"),
-    $utils->make_submission_form_top($action, $logo, $alt, $form_description),
-    $required, 
-    $optional , #. $advanced, 
-    $utils->make_submit_button("Start search", $HELP_EMAIL),
-    $utils->make_submission_form_bottom(),
-    $utils->make_submission_form_tailer()
-  );
-  return $form;
-  
-} # make_form
 
 #
 # check the parameters and whine if any are bad
