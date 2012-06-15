@@ -269,10 +269,12 @@ sub submit_to_opal
   push(@infilelist, InputFileType->new($data->{SEQS_NAME}, $data->{SEQS_DATA}));
   # Uploaded Motifs
   if ($data->{UPMOT_NAME}) {
+    die("Missing upmot data") unless defined($data->{UPMOT_DATA});
     push(@infilelist, InputFileType->new($data->{UPMOT_NAME}, $data->{UPMOT_DATA}));
   }
   # Background file
   if ($data->{BFILE_NAME}) {
+    die("Missing bfile data") unless defined($data->{BFILE_DATA});
     push(@infilelist, InputFileType->new($data->{BFILE_NAME}, $data->{BFILE_DATA}));
   }
   # Description file
