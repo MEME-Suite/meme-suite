@@ -22,7 +22,7 @@ sub new {
     ->on_fault(sub{
         my($soap,$result) = @_;
         my $err = FaultType->new($result->match('//opalFaultOutput'))->getMessage();
-        print $err, "\n"
+        print $err, "\n";
         if (ref($result)) {
           die("SOAP FAULT: ", $result->faultstring, " OPAL MSG: ", $err, "\n");
         } else {

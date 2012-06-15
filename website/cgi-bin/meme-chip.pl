@@ -122,8 +122,8 @@ sub check_parameters {
         PASTE => $pasted, ALPHA => 'DNA');
   # get the input sequences name
   my $name = 'sequences';
-  $d{SEQS_ORIG_NAME} = ($pasted ? $name : fileparse($q->param('sequences')));
-  $d{SEQS_NAME} = get_safe_name($d{SEQS_ORIG_NAME}, $name, 2);
+  $d{SEQ_ORIG_NAME} = ($pasted ? $name : fileparse($q->param('sequences')));
+  $d{SEQ_NAME} = get_safe_name($d{SEQ_ORIG_NAME}, $name, 2);
   # get the motifs
   ($d{DBMOT_NAME}, $d{DBMOT_DBS}, $d{UPMOT_ORIG_NAME}, $d{UPMOT_NAME}, 
     $d{UPMOT_DATA}, undef, $d{UPMOT_COUNT}, $d{UPMOT_COLS}) = 
@@ -195,7 +195,7 @@ sub make_arguments {
   push(@args, '-meme-maxsites', $data->{MAXSITES}) if (defined($data->{MAXSITES}));
   push(@args, '-meme-pal') if ($data->{PAL});
   # sequences and motif dbs
-  push(@args, $data->{SEQS_NAME}, $data->{DBMOT_DBS});
+  push(@args, $data->{SEQ_NAME}, $data->{DBMOT_DBS});
 
   $logger->info(join(' ', @args)) if $logger;
   return @args;
@@ -219,13 +219,13 @@ sub make_verification {
   $template->param(bfile_orig_name => $data->{BFILE_ORIG_NAME});
   $template->param(description => $data->{DESCRIPTION});
   # sequence information:
-  $template->param(seqs_orig_name => $data->{SEQS_ORIG_NAME});
-  $template->param(seqs_name => $data->{SEQS_NAME});
-  $template->param(seqs_count => $data->{SEQS_COUNT});
-  $template->param(seqs_min => $data->{SEQS_MIN});
-  $template->param(seqs_max => $data->{SEQS_MAX});
-  $template->param(seqs_avg => $data->{SEQS_AVG});
-  $template->param(seqs_total => $data->{SEQS_TOTAL});
+  $template->param(seq_orig_name => $data->{SEQ_ORIG_NAME});
+  $template->param(seq_name => $data->{SEQ_NAME});
+  $template->param(seq_count => $data->{SEQ_COUNT});
+  $template->param(seq_min => $data->{SEQ_MIN});
+  $template->param(seq_max => $data->{SEQ_MAX});
+  $template->param(seq_avg => $data->{SEQ_AVG});
+  $template->param(seq_total => $data->{SEQ_TOTAL});
   # motif database information
   $template->param(dbmot_name => $data->{DBMOT_NAME});
   # uploaded motif information
@@ -266,7 +266,7 @@ sub submit_to_opal
   # create list of OPAL file objects
   my @infilelist = ();
   # Sequence file
-  push(@infilelist, InputFileType->new($data->{SEQS_NAME}, $data->{SEQS_DATA}));
+  push(@infilelist, InputFileType->new($data->{SEQ_NAME}, $data->{SEQ_DATA}));
   # Uploaded Motifs
   if ($data->{UPMOT_NAME}) {
     push(@infilelist, InputFileType->new($data->{UPMOT_NAME}, $data->{UPMOT_DATA}));
