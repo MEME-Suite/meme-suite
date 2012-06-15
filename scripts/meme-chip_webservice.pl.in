@@ -323,9 +323,11 @@ sub dir_listing {
   my @list = ();
   my $dirh;
   opendir($dirh, $dir);
-  while (readdir($dirh)) {
-    next if ($_ eq '.' || $_ eq '..');
-    my $file = catfile($dir, $_);
+  while (1) {
+    my $fname = readdir($dirh);
+    last unless defined($fname);
+    next if ($fname eq '.' || $fname eq '..');
+    my $file = catfile($dir, $fname);
     if (-d $file) {
       unless (-l $file) { # skip symlinks
         push(@list, &dir_listing($file));
