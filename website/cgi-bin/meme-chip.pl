@@ -121,7 +121,7 @@ sub check_parameters {
         $q->param('pasted_sequences'), $seqsfh, 
         PASTE => $pasted, ALPHA => 'DNA');
   # get the input sequences name
-  $name = 'sequences';
+  my $name = 'sequences';
   $d{SEQS_ORIG_NAME} = ($pasted ? $name : fileparse($q->param('sequences')));
   $d{SEQS_NAME} = get_safe_name($d{SEQS_ORIG_NAME}, $name, 2);
   # get the motifs
@@ -185,7 +185,7 @@ sub make_arguments {
 
   push(@args, '-norc') if ($data->{NORC});
   push(@args, '-bfile', $data->{BFILE_NAME}) if (defined($data->{BFILE_NAME}));
-  push(@args, '-upmotif', $data->{UPMOT_NAME}) if (defined($data->{UPMOT_NAME});
+  push(@args, '-upmotif', $data->{UPMOT_NAME}) if (defined($data->{UPMOT_NAME}));
   # meme options
   push(@args, '-meme-mod', $data->{MODE}) if (defined($data->{MODE}));
   push(@args, '-meme-minw', $data->{MINW}) if (defined($data->{MINW}));
