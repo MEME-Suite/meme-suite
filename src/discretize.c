@@ -14,6 +14,7 @@
 #include "meme.h"
 #include "dpalign.h"
 #include "fisher_exact.h"
+#include "calculate_p_y.h"
 
 /* rounding stuff */
 #define RNDEPS 1e-12
@@ -283,35 +284,73 @@ static int get_sites_for_model(
   MODEL *model,				/* the model */
   DATASET *dataset			/* the dataset */
 ) {
-  int i;
+  int i, j;
+
+  BOOLEAN meme_classic = (dataset->objfun == Pv || dataset->objfun == Ev);
+  int w = model->w;
 
   // Create space in the model for storing the maxima.
   int n_maxima = (model->mtype==Tcm) ? ps(dataset, model->min_w) : dataset->n_samples;
   int old_n_maxima = positive ? 0 : model->nsites_dis;	// adding negative sites?
   Resize(model->maxima, n_maxima + old_n_maxima, p_prob);
+  
+  // Predict the sites.
+  if (meme_classic) {
+    // initialize pY from z 
+    // FIXME---using z seems wrong since it means that sequences
+    // with 2 sites will have sites with z=1/2, and those sites
+    // will not sort to the top of the maxima list.
+    set_pY(w, model->invcomp, model->pal, dataset, 0);
+  } else { 
+    /* Evaluate the matches of that motif in the dataset
+     * (ie initialise p(Y_ij | theta)):
+     */
+    // Convert motif to integer format for get_pY.
+    THETA logtheta = model->logtheta;
+    int **ltheta;		// integer log theta
+    create_2array(ltheta, int, MAXSITE, dataset->alength+1);
+    for (i=0; i<w; i++) {
+      for (j=0; j<dataset->alength; j++) {
+        ltheta[i][j] = (int)(SCALE_LOGS * logtheta(i,j));
+      }
+      ltheta[i][j] = INT_LOG(1e-6);	// score for 'X'
+    }
+    // Set pY.
+    if (model->invcomp) {
+      get_pY(dataset, ltheta, w, 1);
+      get_pY(dataset, ltheta, w, 2);
+      combine_strands(dataset->samples, dataset->n_samples, w);
+    } else {
+      get_pY(dataset, ltheta, w, 0);
+    }
+    free_2array(ltheta, MAXSITE);
+  }
 
-  // initialize pY from z 
-  set_pY(model->w, model->invcomp, model->pal, dataset, 0);
-
-  // Don't include the PSP probabilities in log_not_o (used in get_max())
+  // Don't include the PSP probabilities in log_not_o (used in get_max_py_times_not_o())
   // because z already takes them into account.
-  get_not_o(dataset, model->w);
+  get_not_o(dataset, w);
 
   // Offset list past positive sites so new sites will be added after.
   P_PROB maxima = model->maxima + old_n_maxima;		
   // Get the possible sites using maximum width.  
-  n_maxima = get_max(model->mtype, dataset, max_w, maxima, model->invcomp, FALSE);
+  n_maxima = get_max_pY_times_not_o(model->mtype, dataset, max_w, maxima, model->invcomp, FALSE);
   if (positive && n_maxima < model->min_nsites) return(n_maxima);
 
   // Store sites in model->maxima.
   for (i=0; i<n_maxima; i++) {
     int x = maxima[i].x;
-    SAMPLE *s = dataset->samples[x];
-    double *zi = s->z;				// Zi[j], j in [-lseq...+lseq]
     int y = maxima[i].y;
-    int j = y + 1;				// Z_i = j
-    double z = model->invcomp ? MIN(1.0,Zi(-j)+Zi(j)) : Zi(j);
-    RND(z, 11, maxima[i].prob);
+    SAMPLE *s = dataset->samples[x];
+    double score = 0;
+    if (meme_classic) {
+      double *zi = s->z;				// Zi[j], j in [-lseq...+lseq]
+      int j = y + 1;					// Z_i = j
+      double z = model->invcomp ? MIN(1.0,Zi(-j)+Zi(j)) : Zi(j);
+      score = z; 
+    } else {
+      score = s->pY[0][y];
+    }
+    RND(score, 11, maxima[i].prob);
     maxima[i].positive = positive;
   }
 
@@ -332,7 +371,7 @@ static int get_sites_for_model(
     double prob = model->maxima[i].prob;
     BOOLEAN pos = model->maxima[i].positive;
     SAMPLE *s = dataset->samples[x];
-    printf("max %d %15.12f x %d y %d pos? %d\n", i, prob, x, y, pos);
+    printf("max %d %15.2e x %d y %d pos? %d\n", i, prob, x, y, pos);
   }
   fflush(stdout);
 #ifdef PARALLEL
@@ -502,13 +541,12 @@ static double discretize_enrichment(
   DATASET *pos_dataset,			/* the positive dataset */
   DATASET *neg_dataset			/* the negative dataset */
 ) {
-  int nsites=0, best_nsites=0;			/* number of sites */
 
   // Put the positive sites into model->maxima.
   int n_pos = get_sites_for_model(FALSE, TRUE, model->w, model, pos_dataset);
 
   // Append the negative sites in model->maxima and sort ALL the sites by z.
-  int n_neg = get_sites_for_model(TRUE, FALSE, model->w,  model, neg_dataset);
+  int n_neg = get_sites_for_model(TRUE, FALSE, model->w, model, neg_dataset);
 
   //
   // Compute the number of positive and negative sites above each score 
@@ -532,8 +570,6 @@ static double discretize_enrichment(
   int k = 0; 
   if (sites[0].positive) n_pos_over[0]=1; else n_neg_over[0]=1;
 
-//FIXME
-printf("\n");
   for (i=1; i<n_tot; i++, k++) {
 
     // Record the counts for threshold just under the current site i.
@@ -543,7 +579,13 @@ printf("\n");
       n_neg_over[i] = n_neg_over[k] + 1; n_pos_over[i] = n_pos_over[k];
     }
 
-printf("k= %d type %d pos %d neg %d score %2f\n", k, sites[k].positive, n_pos_over[k], n_neg_over[k], sites[k].prob);
+#ifdef DEBUG
+    int w = model->w;
+    int x = sites[k].x;
+    int y = sites[k].y;
+    char *s = (sites[k].positive) ? pos_dataset->samples[x]->seq : neg_dataset->samples[x]->seq;
+    printf("k= %d type %d pos %d neg %d score %.2e seq_no %d offset %d %*.*s\n", k, sites[k].positive, n_pos_over[k], n_neg_over[k], sites[k].prob, x, y, w, w, s+y);
+#endif
 
     // Continue down list where all the points are from the same dataset.
     // Keep track of last previous position in list with a different score
@@ -582,17 +624,22 @@ printf("k= %d type %d pos %d neg %d score %2f\n", k, sites[k].positive, n_pos_ov
     // Save best logp and best number of positive sites.
     if (logpv < model->logpv) {
       model->logpv = logpv;			// Best p-value.
-      //FIXME -- adjust for multiple tests
-      model->logev = logpv;			// Best E-value.
       model->nsites_dis = n_pos_over[t];	// Best number of sites.
     }
 
   } // main loop
 
+  // Set model log(E-value), adjusting for the number of possible alignments.
+  double log_n_mult_tests = 
+   get_log_nalign(model->mtype, model->w, model->nsites_dis, model->invcomp && !model->pal, pos_dataset);
+  fprintf(stderr, "log(N) %g\n", log_n_mult_tests);
+  model->logev = model->logpv + log_n_mult_tests;	// Best E-value.
+
   // Free space.
   myfree(n_pos_over);
   myfree(n_neg_over);
   
+  // Return.
   return(model->nsites_dis);
 
 } // discretize_enrichment

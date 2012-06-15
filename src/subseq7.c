@@ -244,7 +244,7 @@ void subseq7(
       }
 
       /* get a sorted list of the maxima of pY */
-      n_maxima = get_max(mtype, dataset, w, maxima, ic, TRUE);
+      n_maxima = get_max_pY_times_not_o(mtype, dataset, w, maxima, ic, TRUE);
 
       /* "fake out" align_top_subsequences by setting each of the scores in
          the s_points objects to LITTLE, thereby forcing
@@ -385,7 +385,7 @@ static void next_pY(
 
 /**********************************************************************/
 /*
-	get_max
+	get_max_pY_times_not_o
 
 	Find the erased maxima of pY.  
 	If add_psp_to_log_not_o() has been called, "erasing" includes
@@ -398,7 +398,7 @@ static void next_pY(
 	For the tcm model, all non-overlapping local maxima are found.
 */
 /**********************************************************************/
-int get_max(
+int get_max_pY_times_not_o(
   MOTYPE mtype,		/* the model type */
   DATASET *dataset,	/* the dataset */
   int w,		/* width of sites */ 
@@ -420,7 +420,7 @@ int get_max(
   if (sort) qsort((char *) maxima, n_maxima, sizeof(p_prob), pY_compare);
 
   return n_maxima;
-} /* get_max */
+} /* get_max_pY_times_not_o */
 
 /**********************************************************************/
 /*

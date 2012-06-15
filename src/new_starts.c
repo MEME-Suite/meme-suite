@@ -190,8 +190,13 @@ void create_psp_log_p(
     SAMPLE *s = samples[seq_no];	// the sequence object
     int len = s->length;		// sequence length
     if (dataset->invcomp) {
+      if (s->psp_original) {		// free previous psp_original
+        s->psp_original -= len;
+        myfree(s->psp_original); 
+      }
       s->psp_original = len + (double *) mymalloc((2*len+1) * (int) sizeof(double));
     } else {
+      if (s->psp_original) myfree(s->psp_original); 
       s->psp_original = (double *) mymalloc((len+1) * (int) sizeof(double));
     }
     double *psp = s->psp_original;
@@ -251,9 +256,9 @@ void create_psp_log_p(
   } // for each sequence
 
   // Free space.
-  myfree(key_indices)
-  myfree(key)
-  if (rc_key) myfree(rc_key)
+  myfree(key_indices);
+  myfree(key);
+  if (rc_key) myfree(rc_key);
 
 } // create_psp_log_p
 
@@ -1000,16 +1005,18 @@ MODEL *run_em_from_masked_word(
   sp.evaluate = FALSE;
 
   // initialize the model
-  fprintf(stdout, "creating model (%s %d)...\n", word, pos_count);
+  fprintf(stderr, "creating model (%s %d)...\n", word, pos_count);
   MODEL *model = create_model(Zoops, pos_dataset->invcomp, w, pos_dataset->alength);
-  fprintf(stdout, "initializing model...\n");
+  fprintf(stderr, "initializing model...\n");
   BOOLEAN ok = init_model(&sp, model, pos_dataset, 1);
 
   // run EM
   fprintf(stdout, "running EM...\n");
   em(model, pos_dataset, neg_dataset);
+  // FIXME: remove debug
   fprintf(stdout, "\nMOTIF %s\n", model->cons);
   print_theta(model->imotif, 1, model->nsites_dis, model->theta, model->w, model->logev, "", pos_dataset, stdout);
+  fprintf(stderr, "\n\nMOTIF %s nsites %d E-value %.2e\n", model->cons, model->nsites_dis, exp(model->logev));
 
   // Return.
   return(model);
@@ -1156,6 +1163,7 @@ MODEL *new_starts(
 )
 {
   MODEL *best_model = NULL;
+  double best_logev = 0;
 
   BOOLEAN single_mask = (mask != NULL);		// just run using this mask
 
@@ -1219,12 +1227,30 @@ MODEL *new_starts(
 	fprintf(stderr, "BEST word for mask %s is %s p-value %6.3fe%+04.0f\n", mask, word, m1, e1);
 
 	// save best hash table
-	if (best_ht==NULL || logp < best_logp) {	// update best count hash table
-	  best_logp = logp;
-	  if (best_ht) hash_destroy(best_ht);		// free hash table
-	  best_ht = pos_words;
-	  best_mask = mask;
-	} // update best count hash table
+	//if (best_ht==NULL || logp < best_logp) {	// update best count hash table
+	 // best_logp = logp;
+	 // if (best_ht) hash_destroy(best_ht);		// free hash table
+	 // best_ht = pos_words;
+	 // best_mask = mask;
+	//} // update best count hash table
+
+	// FIXME: handle mctype Minpop
+	MODEL *model = NULL;
+	if (mctype == Minpop) {
+	  //FIXME - does nothing now!
+	  fprintf(stderr, "w %d best_word %s\n", w, best_word);
+	} else if (mctype == Minp) {
+	  // Run EM starting from the best word found.
+	  model = run_em_from_masked_word(pos_dataset, neg_dataset, pos_words, mask);
+	}
+
+        // Save best model.
+        if (model->logev < best_logev) {
+          best_logev = model->logev;
+          if (best_model) free_model(best_model);
+          best_model = create_model(model->mtype, model->invcomp, model->max_w, pos_dataset->alength);
+          copy_model(model, best_model, pos_dataset->alength);
+        }
 
       } else {
 
@@ -1232,21 +1258,6 @@ MODEL *new_starts(
       }
 
     } // for each mask
-
-    // FIXME: handle mctype Minpop
-    MODEL *model = NULL;
-    if (mctype == Minpop) {
-        fprintf(stderr, "w %d best_word %s\n", w, best_word);
-    } else if (mctype == Minp) {
-      // Run EM starting from the best word found.
-      if (best_ht) {
-        model = run_em_from_masked_word(pos_dataset, neg_dataset, best_ht, best_mask);
-      }
-    }
-
-    // Save best model.
-    // FIXME
-    best_model = model;
 
     // free space
     free_string_list(masks);
@@ -1261,6 +1272,14 @@ MODEL *new_starts(
 
 } // new_starts
 
+
+/**********************************************************************/
+/*
+	new_erase
+
+	Erase for new MEME.
+*/
+/**********************************************************************/
 void new_erase(
   DATASET *dataset, 
   MODEL *model
@@ -1271,29 +1290,12 @@ void new_erase(
   int n_maxima = dataset->n_samples;
   Resize(model->maxima, n_maxima, p_prob);
 
-  // initialize pY from z 
-  set_pY(model->w, revcomp, dataset->pal, dataset, 0);
-
-  // Don't include the PSP probabilities in log_not_o (used in get_max())
-  // because z already takes them into account.
+  // Update the probabality of a new site not overlapping an erased site.
+  // FIXME: So we don't erase a site that overlaps an existing site?
   get_not_o(dataset, model->w);
 
-  // Get maxima in sequences.
-  n_maxima = get_max(model->mtype, dataset, model->w, model->maxima, revcomp, FALSE);
-  /* 
-    sort them by z 
-  */
-  int i;
-  for (i=0; i<n_maxima; i++) {
-    int x = model->maxima[i].x;
-    SAMPLE *s = dataset->samples[x];
-    double *zi = s->z;                          // Zi[j], j in [-lseq...+lseq]
-    int y = model->maxima[i].y;
-    int j = y + 1;                              // Z_i = j
-    double z = revcomp ? MIN(1.0,Zi(-j)+Zi(j)) : Zi(j);
-    RND(z, 11, model->maxima[i].prob);
-  }
-  qsort((char *) model->maxima, n_maxima, sizeof(p_prob), pY_compare);
+  // Get maxima in sequences and sort them.
+  n_maxima = get_max_pY_times_not_o(model->mtype, dataset, model->w, model->maxima, revcomp, TRUE);
 
   // Erase the sites.
   erase(dataset, model);
@@ -1346,6 +1348,7 @@ int main(
   static double distance = 1e-5;  /* squared euclidean distance for convergence */
   char *mask = NULL;
   static int nmotifs = 1;   /* number of motifs to find */
+  static int maxiter = 50;        /* max number iterations of EM on best start */
 
   (void) myclock();             // record CPU time
 
@@ -1394,6 +1397,8 @@ int main(
        wnsites=atof(_OPTION_));
      DATA_OPTN(1, bfile, <bfile>, \tname of background Markov model file,
        bfile = _OPTION_);
+     DATA_OPTN(1, maxiter, <maxiter>, \tmaximum EM iterations to run,
+  maxiter = atoi(_OPTION_));
      DATA_OPTN(1, distance, <distance>, \tEM convergence criterion,
        distance = atof(_OPTION_));
      DATA_OPTN(1, seed, <seed>, \t\tseed for random numbers in sampling,
@@ -1504,7 +1509,7 @@ int main(
   init_exp();
 
   // Set things in positive dataset.
-  pos_dataset->maxiter = 50;
+  pos_dataset->maxiter = maxiter;
   pos_dataset->priors = priors;
   pos_dataset->wnsites = wnsites;
   pos_dataset->distance = distance;
@@ -1513,8 +1518,8 @@ int main(
   // Get the negative sequences if file given and set up negative dataset.
   if (negfile) {
     neg_dataset = read_seq_file(negfile, alphabet, revcomp, 1);
-    neg_dataset->dna = pos_dataset->dna;
     init_meme_background(bfile, revcomp, neg_dataset);
+    neg_dataset->dna = pos_dataset->dna;
     neg_dataset->map = pos_dataset->map;
     neg_dataset->lomap = pos_dataset->lomap;
     neg_dataset->priors = priors;
@@ -1546,12 +1551,13 @@ int main(
       fprintf(stderr, "Erasing motif from positive dataset (nsites %d)...\n", model->nsites_dis);
       new_erase(pos_dataset, model);
 //FIXME: erase negative or not; DREME does?  May be OK to do so when we pick threshold and nsites!
-      if (0 && negfile) {
+      if (1 && negfile) {
         neg_dataset->maxiter = 1;
 	em(model, neg_dataset, pos_dataset);		// run for 1 iteration
 	fprintf(stderr, "\nErasing motif from negative dataset (nsites %d)...\n", model->nsites_dis);
 	new_erase(neg_dataset, model);
       }
+      fprintf(stderr, "\n");
     }
 
   } // imotif

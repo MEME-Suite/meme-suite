@@ -569,7 +569,7 @@ extern LOGODDS make_log_odds(
   int alength       /* length of alphabet */
 );
 
-extern int get_max(
+extern int get_max_pY_times_not_o(
   MOTYPE mtype,    /* the model type */
   DATASET *dataset, /* the dataset */
   int w,    /* length of sites */
