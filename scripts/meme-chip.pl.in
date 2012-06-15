@@ -870,6 +870,7 @@ sub output {
   my $htmlwr = new HtmlMonolithWr($etc_dir, 'meme-chip_template.html', 
       catfile($opts->{OUT_DIR}, $opts->{INDEX_NAME}), 'meme-chip_data.js' => 'data');
   my $jsonwr = $htmlwr->output();
+  my $out_dir = abs_path($opts->{OUT_DIR});
   $jsonwr->str_prop('version', $version);
   $jsonwr->str_prop('revision', $revision);
   $jsonwr->str_prop('release', $release);
@@ -885,7 +886,7 @@ sub output {
     $jsonwr->num_prop('status', $job->{status});
     $jsonwr->num_prop('time', $job->{time});
     if (-e $job->{messages}) {
-      $jsonwr->str_prop('messages_file', abs2rel($job->{messages}, $opts->{OUT_DIR}))
+      $jsonwr->str_prop('messages_file', abs2rel(abs_path($job->{messages}), $out_dir))
     }
     $jsonwr->property('outputs');
     $jsonwr->start_array_value();
@@ -900,7 +901,7 @@ sub output {
             my ($name) = fileparse($output->{FILE});
             $jsonwr->str_prop('name', $name);
           }
-          $jsonwr->str_prop('file', abs2rel($output->{FILE}, $opts->{OUT_DIR}));
+          $jsonwr->str_prop('file', abs2rel(abs_path($output->{FILE}), $out_dir));
           $jsonwr->end_object_value();
         }
       }
@@ -913,7 +914,7 @@ sub output {
   $jsonwr->start_object_value();
   $jsonwr->str_prop('source', $opts->{SEQUENCES});
   $jsonwr->num_prop('count', $seqs->{COUNT});
-  $jsonwr->str_prop('file', abs2rel($seqs->{SEQUENCES}, $opts->{OUT_DIR}));
+  $jsonwr->str_prop('file', abs2rel(abs_path($seqs->{SEQUENCES}), $out_dir));
   $jsonwr->num_prop('centrimo_seqlen', $seqs->{CENTRIMO_SEQLEN});
   $jsonwr->end_object_value();
   $jsonwr->property("motif_dbs");
