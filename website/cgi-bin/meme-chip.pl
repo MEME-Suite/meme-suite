@@ -216,7 +216,7 @@ sub make_verification {
 
   #fill in general parameters
   $template->param(norc => $data->{NORC});
-  $template->param(bfile_name => $data->{BFILE_NAME});
+  $template->param(bfile_orig_name => $data->{BFILE_ORIG_NAME});
   $template->param(description => $data->{DESCRIPTION});
   # sequence information:
   $template->param(seqs_orig_name => $data->{SEQS_ORIG_NAME});
