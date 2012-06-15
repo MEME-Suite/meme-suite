@@ -15,14 +15,39 @@
 <h5 class="section_label">Description</h5>
 <pre><!-- TMPL_VAR ESCAPE=HTML NAME=description --></pre>
 <!-- /TMPL_IF -->
+
 <h5 class="section_label">Settings</h5>
 <table class="info">
-  <tr><td class="table_label">Sequence file</td>
-  <td><!-- TMPL_VAR ESCAPE=HTML NAME=seqs_name --></td></tr>
+  <tr><td class="table_label">Sequences</td>
+  <td><!-- TMPL_VAR ESCAPE=HTML NAME=seqs_orig_name --></td></tr>
+
+  <!-- TMPL_IF NAME=dbmot_name -->
+  <tr><td class="table_label">Motif Database</td>
+  <td><!-- TMPL_VAR ESCAPE=HTML NAME=dbmot_name --></td></tr>
+  <!-- TMPL_ELSE -->
+  <tr><td class="table_label">Uploaded Motif Database</td>
+  <td><!-- TMPL_VAR ESCAPE=HTML NAME=upmot_orig_name --></td></tr>
+  <!-- /TMPL_IF -->
+
+  <!-- TMPL_IF NAME=bfile_orig_name -->
+  <tr><td class="table_label">Uploaded Background</td>
+  <td><!-- TMPL_VAR ESCAPE=HTML NAME=bfile_orig_name --></td></tr>
+  <!-- /TMPL_IF -->
+
+  <tr><td class="table_label">Use given strand only</td>
+  <td><!-- TMPL_IF NAME=norc -->Yes<!-- TMPL_ELSE -->No<!-- /TMPL_IF --></td></tr>
+</table>
+
+<h5 class="section_label">MEME Specific Settings</h5>
+<table class="info">
+  <!-- TMPL_IF NAME=motif_occur -->
   <tr><td class="table_label">Distribution of motif occurrences</td>
   <td><!-- TMPL_VAR NAME=motif_occur --></td></tr>
+  <!-- /TMPL_IF -->
+  <!-- TMPL_IF NAME=nmotifs -->
   <tr><td class="table_label">Number of different motifs</td>
   <td><!-- TMPL_VAR NAME=nmotifs --></td></tr>
+  <!-- /TMPL_IF -->
   <!-- TMPL_IF NAME=minsites -->
   <tr><td class="table_label">Minimum number of sites</td>
   <td><!-- TMPL_VAR NAME=minsites --></td></tr>
@@ -39,24 +64,15 @@
   <tr><td class="table_label">Maximum motif width</td>
   <td><!-- TMPL_VAR NAME=maxw --></td></tr>
   <!-- /TMPL_IF -->
-  <!-- TMPL_IF NAME=posonly -->
-  <tr><td class="table_label">Searching</td>
-  <td>given strand only</td></tr>
-  <!-- /TMPL_IF -->
   <!-- TMPL_IF NAME=pal -->
   <tr><td class="table_label">Looking for</td><td>palindromes only</td></tr>
   <!-- /TMPL_IF -->
-  <!-- TMPL_IF NAME=bfile_name -->
-  <tr><td class="table_label">Background model file</td>
-  <td><!-- TMPL_VAR ESCAPE=HTML NAME=bfile_name --></td></tr>
-  <!-- /TMPL_IF -->
-  <tr><td class="table_label">Running MAST</td>
-  <td><!-- TMPL_IF NAME=run_mast -->Yes<!-- TMPL_ELSE -->No<!-- /TMPL_IF --></td></tr>
-  <tr><td class="table_label">Running AMA</td>
-  <td><!-- TMPL_IF NAME=run_ama -->Yes<!-- TMPL_ELSE -->No<!-- /TMPL_IF --></td></tr>
 </table>
-<h5 class="section_label">Sequences</h5>
+
+<h5 class="section_label">Sequences Details</h5>
 <table class="info">
+  <tr><td class="table_label">Command-line Safe Name</td>
+  <td><!-- TMPL_VAR NAME=seqs_name --></td></tr>
   <tr><td class="table_label">Count of Sequences</td>
   <td><!-- TMPL_VAR NAME=seqs_count --></td></tr>
   <tr><td class="table_label">Shortest Sequence (residues)</td>
@@ -69,3 +85,14 @@
   <td><!-- TMPL_VAR NAME=seqs_total --></td></tr>
 </table>
 
+<!-- TMPL_IF NAME=upmot_name -->
+<h5 class="section_label">Uploaded Motifs Details</h5>
+<table class="info">
+  <tr><td class="table_label">Command-line Safe Name</td>
+  <td><!-- TMPL_VAR NAME=upmot_name --></td></tr>
+  <tr><td class="table_label">Count of Motifs</td>
+  <td><!-- TMPL_VAR NAME=upmot_count --></td></tr>
+  <tr><td class="table_label">Summed Motifs Lengths</td>
+  <td><!-- TMPL_VAR NAME=upmot_cols --></td></tr>
+</table>
+<!-- /TMPL_IF -->

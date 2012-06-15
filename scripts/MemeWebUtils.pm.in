@@ -1817,7 +1817,7 @@ sub param_motif_db {
 }
 
 sub param_email {
-  $logger->trace('call MemeWebUtils->param_motif_db') if $logger;
+  $logger->trace('call MemeWebUtils->param_email') if $logger;
   my $self = shift;
   log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my ($q, %opts) = @_;

@@ -112,40 +112,29 @@ sub check_parameters {
   $logger->trace("call check_parameters") if $logger;
   my ($utils, $q) = @_;
   my %d = ();
-  my $alpha;
-
   # get the input sequences
-  ($d{SEQS_DATA}, $alpha, $d{SEQS_COUNT}, $d{SEQS_MIN}, 
-    $d{SEQS_MAX}, $d{SEQS_AVG}, $d{SEQS_TOTAL}) = 
-  $utils->get_sequence_data($q->param('data'), $q->param('datafile'));
+  my $seqsfh = $q->upload('sequences');
+  my $pasted = $utils->param_bool($q, 'use_pasted');
+  ($d{SEQ_DATA}, undef, $d{SEQ_COUNT}, $d{SEQ_MIN}, 
+    $d{SEQ_MAX}, $d{SEQ_AVG}, $d{SEQ_TOTAL}) = 
+      $utils->get_sequence_data(
+        $q->param('pasted_sequences'), $seqsfh, 
+        PASTE => $pasted, ALPHA => 'DNA');
   # get the input sequences name
-  $d{SEQS_ORIG_NAME} = ($q->param('data') ? 'sequences' : fileparse($q->param('datafile')));
-  $d{SEQS_NAME} = get_safe_name($d{SEQS_ORIG_NAME}, 'sequences', 2);
+  $name = 'sequences';
+  $d{SEQS_ORIG_NAME} = ($pasted ? $name : fileparse($q->param('sequences')));
+  $d{SEQS_NAME} = get_safe_name($d{SEQS_ORIG_NAME}, $name, 2);
+  # get the motifs
+  ($d{DBMOT_NAME}, $d{DBMOT_DBS}, $d{UPMOT_ORIG_NAME}, $d{UPMOT_NAME}, 
+    $d{UPMOT_DATA}, undef, $d{UPMOT_COUNT}, $d{UPMOT_COLS}) = 
+      $utils->param_motif_db($q, ALPHA => 'DNA');
+  # get the email address
+  $d{EMAIL} = $utils->param_email($q);
+  # get the description
+  $d{DESCRIPTION} = $q->param('description');
 
-  # get the motif distribution mode
-  $d{MODE} = $utils->param_choice($q, 'dist', 'oops', 'zoops', 'anr');
-
-  # get the motif width bounds
-  $d{MINW} = $utils->param_int($q, 'minw', 'minimum width', $MINW, $MAXW, 6);
-  $d{MAXW} = $utils->param_int($q, 'maxw', 'maximum width', $MINW, $MAXW, 50);
-  if ($d{MINW} > $d{MAXW}) {
-    $utils->whine("The minimum width (" . $d{MINW} . ") must be less than ".
-      "or equal to the maximum width (" . $d{MAXW} . ").");
-  }
-
-  # get the motif count bound
-  $d{NMOTIFS} = $utils->param_int($q, 'nmotifs', 'maximum motifs', 1, undef, 3);
-
-  # get the optional description
-  $d{DESCRIPTION} = $utils->param_require($q, 'description');
-
-  # check for optional site bounds
-  $d{MINSITES} = $utils->param_int($q, 'minsites', 'minimum sites', $MINSITES, $MAXSITES);
-  $d{MAXSITES} = $utils->param_int($q, 'maxsites', 'maximum sites', $MINSITES, $MAXSITES);
-  if (defined($d{MINSITES}) && defined($d{MAXSITES}) && $d{MINSITES} > $d{MAXSITES}) {
-    $utils->whine("The minimum sites (" . $d{MINSITES} . ") must be less than ".
-      "or equal to the maximum sites (" . $d{MAXSITES} . ").");
-  }
+  # Advanced options
+  $d{NORC} = $utils->param_bool($q, 'norc');
 
   # check for optional background Markov model
   if ($q->param('upload_bfile')) {
@@ -153,21 +142,35 @@ sub check_parameters {
     $d{BFILE_DATA} = do {local $/; <$file>};
     $d{BFILE_DATA} =~ s/\r\n/\n/g; # Windows -> UNIX eol
     $d{BFILE_DATA} =~ s/\r/\n/g; # MacOS -> UNIX eol
-    $d{BFILE_NAME} = get_safe_file_name(
-      $q->param('upload_bfile'), 'uploaded_bfile', 2);
+    $d{BFILE_ORIG_NAME} = fileparse($q->param('upload_bfile'));
+    $d{BFILE_NAME} = get_safe_name($d{BFILE_ORIG_NAME}, 'uploaded_background', 2);
   }
 
-  # check for options
-  $d{POSONLY} = $utils->param_bool($q, 'posonly');
-  $d{PAL} = $utils->param_bool($q, 'pal');
-  $d{RUN_MAST} = $utils->param_bool($q, 'run_mast');
-  $d{RUN_AMA} = $utils->param_bool($q, 'run_ama');
+  # MEME Specific Options
+  # get the motif distribution mode
+#  $d{MODE} = $utils->param_choice($q, 'dist', 'oops', 'zoops', 'anr');
 
-  # get the email
-  $d{EMAIL} = $utils->param_email($q);
-  
-  # set alpha
-  $d{ALPHA} = lc($alpha);
+  # get the motif width bounds
+#  $d{MINW} = $utils->param_int($q, 'minw', 'minimum width', $MINW, $MAXW, 6);
+#  $d{MAXW} = $utils->param_int($q, 'maxw', 'maximum width', $MINW, $MAXW, 50);
+#  if ($d{MINW} > $d{MAXW}) {
+#    $utils->whine("The minimum width (" . $d{MINW} . ") must be less than ".
+#      "or equal to the maximum width (" . $d{MAXW} . ").");
+#  }
+
+  # get the motif count bound
+#  $d{NMOTIFS} = $utils->param_int($q, 'nmotifs', 'maximum motifs', 1, undef, 3);
+
+  # check for optional site bounds
+#  $d{MINSITES} = $utils->param_int($q, 'minsites', 'minimum sites', $MINSITES, $MAXSITES);
+#  $d{MAXSITES} = $utils->param_int($q, 'maxsites', 'maximum sites', $MINSITES, $MAXSITES);
+#  if (defined($d{MINSITES}) && defined($d{MAXSITES}) && $d{MINSITES} > $d{MAXSITES}) {
+#    $utils->whine("The minimum sites (" . $d{MINSITES} . ") must be less than ".
+#      "or equal to the maximum sites (" . $d{MAXSITES} . ").");
+#  }
+
+  # check for options
+#  $d{PAL} = $utils->param_bool($q, 'pal');
 
   return \%d;
 }
@@ -178,12 +181,11 @@ sub check_parameters {
 sub make_arguments {
   $logger->trace("call make_arguments") if $logger;
   my ($data) = @_;
-  my @databases = ("JASPAR_CORE_2009.meme");
   my @args = ();
 
-  push(@args, '-run-mast') if ($data->{RUN_MAST});
-  push(@args, '-run-ama') if ($data->{RUN_AMA});
+  push(@args, '-norc') if ($data->{NORC});
   push(@args, '-bfile', $data->{BFILE_NAME}) if (defined($data->{BFILE_NAME}));
+  push(@args, '-upmotif', $data->{UPMOT_NAME}) if (defined($data->{UPMOT_NAME});
   # meme options
   push(@args, '-meme-mod', $data->{MODE}) if (defined($data->{MODE}));
   push(@args, '-meme-minw', $data->{MINW}) if (defined($data->{MINW}));
@@ -191,9 +193,9 @@ sub make_arguments {
   push(@args, '-meme-nmotifs', $data->{NMOTIFS}) if (defined($data->{NMOTIFS}));
   push(@args, '-meme-minsites', $data->{MINSITES}) if (defined($data->{MINSITES}));
   push(@args, '-meme-maxsites', $data->{MAXSITES}) if (defined($data->{MAXSITES}));
-  push(@args, '-meme-norevcomp') if ($data->{POSONLY});
   push(@args, '-meme-pal') if ($data->{PAL});
-  push(@args, $data->{SEQS_NAME}, @databases);
+  # sequences and motif dbs
+  push(@args, $data->{SEQS_NAME}, $data->{DBMOT_DBS});
 
   $logger->info(join(' ', @args)) if $logger;
   return @args;
@@ -212,27 +214,34 @@ sub make_verification {
   #open the template
   my $template = HTML::Template->new(filename => 'meme-chip_verify.tmpl');
 
-  #fill in parameters
-  $template->param(description => $data->{DESCRIPTION});
-  $template->param(motif_occur => $motif_occur{$data->{MODE}});
-  $template->param(nmotifs => $data->{NMOTIFS});
-  $template->param(minsites => $data->{MINSITES});
-  $template->param(maxsites => $data->{MAXSITES});
-  $template->param(minw => $data->{MINW});
-  $template->param(maxw => $data->{MAXW});
-  $template->param(posonly => $data->{POSONLY});
-  $template->param(pal => $data->{PAL});
+  #fill in general parameters
+  $template->param(norc => $data->{NORC});
   $template->param(bfile_name => $data->{BFILE_NAME});
-
-  $template->param(run_mast => $data->{RUN_MAST});
-  $template->param(run_ama => $data->{RUN_AMA});
-
+  $template->param(description => $data->{DESCRIPTION});
+  # sequence information:
+  $template->param(seqs_orig_name => $data->{SEQS_ORIG_NAME});
   $template->param(seqs_name => $data->{SEQS_NAME});
   $template->param(seqs_count => $data->{SEQS_COUNT});
   $template->param(seqs_min => $data->{SEQS_MIN});
   $template->param(seqs_max => $data->{SEQS_MAX});
   $template->param(seqs_avg => $data->{SEQS_AVG});
   $template->param(seqs_total => $data->{SEQS_TOTAL});
+  # motif database information
+  $template->param(dbmot_name => $data->{DBMOT_NAME});
+  # uploaded motif information
+  $template->param(upmot_orig_name => $data->{UPMOT_ORIG_NAME});
+  $template->param(upmot_name => $data->{UPMOT_NAME});
+  $template->param(upmot_count => $data->{UPMOT_COUNT});
+  $template->param(upmot_cols => $data->{UPMOT_COLS});
+  #fill in MEME specific parameters
+  $template->param(motif_occur => $motif_occur{$data->{MODE}}) if ($data->{MODE});
+  $template->param(nmotifs => $data->{NMOTIFS});
+  $template->param(minsites => $data->{MINSITES});
+  $template->param(maxsites => $data->{MAXSITES});
+  $template->param(minw => $data->{MINW});
+  $template->param(maxw => $data->{MAXW});
+  $template->param(pal => $data->{PAL});
+
 
   return $template->output;
 }
@@ -258,6 +267,10 @@ sub submit_to_opal
   my @infilelist = ();
   # Sequence file
   push(@infilelist, InputFileType->new($data->{SEQS_NAME}, $data->{SEQS_DATA}));
+  # Uploaded Motifs
+  if ($data->{UPMOT_NAME}) {
+    push(@infilelist, InputFileType->new($data->{UPMOT_NAME}, $data->{UPMOT_DATA}));
+  }
   # Background file
   if ($data->{BFILE_NAME}) {
     push(@infilelist, InputFileType->new($data->{BFILE_NAME}, $data->{BFILE_DATA}));
