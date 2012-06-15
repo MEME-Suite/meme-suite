@@ -1011,11 +1011,11 @@ MODEL *run_em_from_masked_word(
   BOOLEAN ok = init_model(&sp, model, pos_dataset, 1);
 
   // run EM
-  fprintf(stdout, "running EM...\n");
+  fprintf(stderr, "running EM...\n");
   em(model, pos_dataset, neg_dataset);
   // FIXME: remove debug
-  fprintf(stdout, "\nMOTIF %s\n", model->cons);
-  print_theta(model->imotif, 1, model->nsites_dis, model->theta, model->w, model->logev, "", pos_dataset, stdout);
+  //fprintf(stdout, "\nMOTIF %s\n", model->cons);
+  //print_theta(model->imotif, 1, model->nsites_dis, model->theta, model->w, model->logev, "", pos_dataset, stdout);
   fprintf(stderr, "\n\nMOTIF %s nsites %d E-value %.2e\n", model->cons, model->nsites_dis, exp(model->logev));
 
   // Return.
@@ -1163,7 +1163,7 @@ MODEL *new_starts(
 )
 {
   MODEL *best_model = NULL;
-  double best_logev = 0;
+  double best_logev = BIG;
 
   BOOLEAN single_mask = (mask != NULL);		// just run using this mask
 
@@ -1545,6 +1545,8 @@ int main(
 
     // Search for most "enriched" starting points and run EM from best one.
     model = new_starts(pos_dataset, neg_dataset, mtype, mctype, min_w, max_w, min_key, max_key, mask);
+    fprintf(stdout, "\nMOTIF %s\n", model->cons);
+    print_theta(imotif+1, 1, model->nsites_dis, model->theta, model->w, model->logev, "", pos_dataset, stdout);
 
     // Erase the motif.
     if (imotif < nmotifs-1) {

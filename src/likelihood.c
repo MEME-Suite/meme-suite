@@ -225,7 +225,7 @@ double get_log_nalign(
   */
   if (len == NULL) { 				/* first time through */
     Resize(len, nseqs, int);
-    for (i=0; i< nseqs; i++) len[i] = dataset->samples[i]->length;
+    for (i=0; i < nseqs; i++) len[i] = dataset->samples[i]->length;
     qsort((char *) len, nseqs, sizeof(int), int_compare);
   }
 

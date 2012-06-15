@@ -618,8 +618,8 @@ static double discretize_enrichment(
     // Compute the Fisher Exact Test p-value.
     int t = threshold;
     double logpv = getLogFETPvalue(n_pos_over[t], n_pos, n_neg_over[t], n_neg, FALSE);
-    printf("threshold %d %15.12f x %d y %d pos? %d p_over %d p %d n_over %d n %d logpv %.2f\n", 
-      t, sites[t].prob, sites[t].x, sites[t].y, sites[t].positive, n_pos_over[t], n_pos, n_neg_over[t], n_neg, logpv);
+    //printf("threshold %d %15.12f x %d y %d pos? %d p_over %d p %d n_over %d n %d logpv %.2f\n", 
+    //  t, sites[t].prob, sites[t].x, sites[t].y, sites[t].positive, n_pos_over[t], n_pos, n_neg_over[t], n_neg, logpv);
 
     // Save best logp and best number of positive sites.
     if (logpv < model->logpv) {
@@ -630,9 +630,9 @@ static double discretize_enrichment(
   } // main loop
 
   // Set model log(E-value), adjusting for the number of possible alignments.
-  double log_n_mult_tests = 
-   get_log_nalign(model->mtype, model->w, model->nsites_dis, model->invcomp && !model->pal, pos_dataset);
-  fprintf(stderr, "log(N) %g\n", log_n_mult_tests);
+  // FIXME -- how are we going to do this?  The mult tests are huge if we count alignments with 1000's of seqs.
+  double log_n_mult_tests = 1;
+  //  get_log_nalign(model->mtype, model->w, model->nsites_dis, model->invcomp && !model->pal, pos_dataset);
   model->logev = model->logpv + log_n_mult_tests;	// Best E-value.
 
   // Free space.
