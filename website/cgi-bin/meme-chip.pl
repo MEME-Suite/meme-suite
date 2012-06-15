@@ -288,6 +288,7 @@ sub submit_to_opal
   $req->setInputFile(@infilelist);
 
   # Submit the request to OPAL
+  $logger->trace("call launchJob") if $logger;
   my $result = $service->launchJob($req);
 
   # Give user the verification form and email message
