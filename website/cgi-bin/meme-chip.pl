@@ -57,7 +57,7 @@ sub process_request {
   my $q = CGI->new;
   my $utils = new MemeWebUtils($PROGRAM, $BIN_DIR);
   
-  unless (defined $q->param('target_action')) { # display the form
+  unless (defined $q->param('search')) { # display the form
     &display_form($utils, $q);
   } else { # try to submit to the webservice
     my $data = &check_parameters($utils, $q);
