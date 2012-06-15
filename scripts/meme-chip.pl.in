@@ -914,7 +914,7 @@ sub output {
   $jsonwr->start_object_value();
   $jsonwr->str_prop('source', $opts->{SEQUENCES});
   $jsonwr->num_prop('count', $seqs->{COUNT});
-  $jsonwr->str_prop('file', abs2rel(abs_path($seqs->{SEQUENCES}), $out_dir));
+  $jsonwr->str_prop('file', abs2rel(abs_path($seqs->{ORIGINAL}), $out_dir));
   $jsonwr->num_prop('centrimo_seqlen', $seqs->{CENTRIMO_SEQLEN});
   $jsonwr->end_object_value();
   $jsonwr->property("motif_dbs");
