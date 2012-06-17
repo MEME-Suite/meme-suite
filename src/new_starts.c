@@ -33,6 +33,7 @@ static BOOLEAN _fast_fisher = FALSE;
 static BOOLEAN _use_psp = FALSE;
 static char *_start_word = NULL;
 static int _word_nsites = 100;
+static int _imotif;
 //FIXME-- move to discretize.h
 void set_pY(
   int w,                                /* motif width */
@@ -1012,6 +1013,8 @@ MODEL *run_em_from_masked_word(
 
   // run EM
   fprintf(stderr, "running EM...\n");
+  //FIXME
+  model->imotif = _imotif;
   em(model, pos_dataset, neg_dataset);
   // FIXME: remove debug
   //fprintf(stdout, "\nMOTIF %s\n", model->cons);
@@ -1542,6 +1545,7 @@ int main(
 
   // FIXME
   for (imotif=0; imotif<nmotifs; imotif++) {
+  _imotif = imotif;
 
     // Search for most "enriched" starting points and run EM from best one.
     model = new_starts(pos_dataset, neg_dataset, mtype, mctype, min_w, max_w, min_key, max_key, mask);
@@ -1553,7 +1557,7 @@ int main(
       fprintf(stderr, "Erasing motif from positive dataset (nsites %d)...\n", model->nsites_dis);
       new_erase(pos_dataset, model);
 //FIXME: erase negative or not; DREME does?  May be OK to do so when we pick threshold and nsites!
-      if (1 && negfile) {
+      if (0 && negfile) {
         neg_dataset->maxiter = 1;
 	em(model, neg_dataset, pos_dataset);		// run for 1 iteration
 	fprintf(stderr, "\nErasing motif from negative dataset (nsites %d)...\n", model->nsites_dis);
