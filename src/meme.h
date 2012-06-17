@@ -570,6 +570,11 @@ extern LOGODDS make_log_odds(
   int alength       /* length of alphabet */
 );
 
+void get_pY_over_thresh(
+  MODEL *model,         // the model 
+  DATASET *dataset      /* the dataset */
+);
+
 extern int get_max_pY_times_not_o(
   MOTYPE mtype,    /* the model type */
   DATASET *dataset, /* the dataset */

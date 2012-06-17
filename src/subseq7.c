@@ -383,6 +383,58 @@ static void next_pY(
   }
 }
 
+
+/**********************************************************************/
+/*
+	get_pY_over_thresh
+
+	Gets a list of ALL positions in the dataset that match
+	the motif with pY greater than the threshold stored in the
+	model.  Does not take erasing into account.
+
+	Sites are returned in model->maxima; number of sites is
+	returned in model->nsites_dis.
+*/
+/**********************************************************************/
+void get_pY_over_thresh(
+  MODEL *model,		// the model 
+  DATASET *dataset 	/* the dataset */
+)
+{
+  int i, j;
+  int w = model->w;
+  double t = model->threshold;		// the pY threshold for sites
+  SAMPLE **samples = dataset->samples;	// the sequence objects
+  int n_samples = dataset->n_samples;	// the number of sequences
+  Resize(model->maxima, dataset->total_res, p_prob);	// make maximal space
+  P_PROB maxima = model->maxima;	// the sites
+  int n_sites = 0;			// number of sites found
+
+  for (i=0; i<n_samples; i++) {			/* sequence */
+    SAMPLE *s = samples[i];
+    int lseq = s->length;
+    int last_j = lseq-w;			/* start of last subseq */
+    int *pY = s->pY[0];				/* log p(Y_j | theta_1) */
+
+    if (lseq < w) continue;			/* skip if too short */
+
+    for (j=0; j<=last_j; j++) {			/* subsequence */
+      if (pY[j] > t) {				// site found
+	maxima[n_sites].x = i;
+	maxima[n_sites].y = j;
+	maxima[n_sites].ic = 0;			// ignored
+	maxima[n_sites].prob = pY[j];
+	n_sites++;
+      }
+    } /* subsequence */
+  } /* sequence */
+
+  // Save number of sites in nsites_dis.
+  model->nsites_dis = n_sites;
+
+} // get_pY_over_thresh
+
+
 /**********************************************************************/
 /*
 	get_max_pY_times_not_o

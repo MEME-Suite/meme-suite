@@ -218,6 +218,7 @@ void copy_model(
     bcopy((char *) m1->maxima, (char *) m2->maxima, 
       m1->nsites_dis*sizeof(p_prob));
   }
+  m2->threshold = m1->threshold;
   m2->pal = m1->pal;
   m2->invcomp = m1->invcomp;
   m2->imotif = m1->imotif; 
@@ -280,7 +281,7 @@ void free_model(MODEL *model) {
 	Returns a list consisting of sites and sets n, the number of sites.
 */
 /**********************************************************************/
-SITE *get_sites(
+SITE *get_sites1(
   DATASET *dataset,			/* the dataset */
   MODEL *model,				/* the model */
   int *n,				/* number of sites found */

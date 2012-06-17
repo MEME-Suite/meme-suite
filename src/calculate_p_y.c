@@ -34,10 +34,10 @@
  *
  */
 void get_pY(
-  DATASET *dataset,  ///< the dataset
-  int *theta_1[MAXSITE], ///< integer log theta_1
-  int w,             ///< width of motif
-  int pYindex        ///< which pY array to use
+  DATASET *dataset,  		///< the dataset
+  int *theta_1[MAXSITE], 	///< integer log theta_1
+  int w,             		///< width of motif
+  int pYindex        		///< which pY array to use
 )
 {
   int i, j, k;

@@ -149,10 +149,6 @@ void set_z (
     double *zi = s->z;				// zi[j], j in [-lseq...+lseq] 
     int j = maxima[i].ic ? -(y+1) : y+1;	// value of Z_i
     Zi(j) = 1.0;
-//FIXME
-int x = maxima[i].x;
-int w = model->w;
-fprintf(stdout, "seq %5d site %4d %*.*s motif %d\n", x, y, w, w, s->seq+y, model->imotif);
   }
 
 } /* set_z */

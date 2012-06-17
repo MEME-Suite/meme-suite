@@ -90,7 +90,7 @@ void print_enrichment_hte(
   exp10_logx(log_adj_pvalue/log(10.0), m1, e1, 1);
   double m2, e2;
   exp10_logx(log_evalue/log(10.0), m2, e2, 1);
-  fprintf(outfile, "word %s (%s) pvalue %.2e (log %.2f) pos %d neg %d pos_seq %d neg_seq %d words_tested %d E-value %6.3fe%+04.0f ADJ_PVALUE %6.3fe%+04.0f\n", 
+  fprintf(stderr, "word %s (%s) pvalue %.2e (log %.2f) pos %d neg %d pos_seq %d neg_seq %d words_tested %d E-value %6.3fe%+04.0f ADJ_PVALUE %6.3fe%+04.0f\n", 
     word, key, exp(log_pvalue), log_pvalue, value->count, value->neg_count,
     npos, nneg, n_indep_tests, m2, e2, m1, e1);
 
@@ -755,9 +755,6 @@ static HASH_TABLE differential_sequence_enrichment (
       best_key = key;
       best_log_pvalue = log_p;
     }
-    //FIXME
-    //fprintf(stdout, "key %s pos %d neg %d pos_seq %d neg_seq %d pvalue %.2e log_pvalue %.2e\n", 
-    //  key, pos_count, neg_count, npos, nneg, exp(log_p), log_p);
   }
   
   // print the best word
@@ -1008,9 +1005,6 @@ MODEL *run_em_from_masked_word(
   //FIXME
   model->imotif = _imotif;
   em(model, pos_dataset, neg_dataset);
-  // FIXME: remove debug
-  //fprintf(stdout, "\nMOTIF %s\n", model->cons);
-  //print_theta(model->imotif, 1, model->nsites_dis, model->theta, model->w, model->logev, "", pos_dataset, stdout);
   fprintf(stderr, "\n\nMOTIF %s nsites %d E-value %.2e\n", model->cons, model->nsites_dis, exp(model->logev));
 
   // Return.
@@ -1197,6 +1191,7 @@ MODEL *new_starts(
 
       // Score words in positive dataset.
       mask = get_nth_string(i, masks);
+      //FIXME
       fprintf(stderr, "w = %d i = %d mask = %s\n", w, i, mask);
       HASH_TABLE pos_words = new_starts_one_mask(pos_dataset, neg_dataset, mask);
 
@@ -1206,7 +1201,7 @@ MODEL *new_starts(
       if (mctype == Minpop) {	// sum -logp for each position in dataset to combine scores
 
         best_word = sum_neg_logp_of_masked_words(i==0, pos_dataset, pos_words, mask);
-//FIXME
+        //FIXME
         fprintf(stderr, "i %d mask %s best_word %s\n", i, mask, best_word);
 
         // Free hash table.
@@ -1220,14 +1215,6 @@ MODEL *new_starts(
 	// print word and p-value
 	exp10_logx(logp/log(10.0), m1, e1, 1);
 	fprintf(stderr, "BEST word for mask %s is %s p-value %6.3fe%+04.0f\n", mask, word, m1, e1);
-
-	// save best hash table
-	//if (best_ht==NULL || logp < best_logp) {	// update best count hash table
-	 // best_logp = logp;
-	 // if (best_ht) hash_destroy(best_ht);		// free hash table
-	 // best_ht = pos_words;
-	 // best_mask = mask;
-	//} // update best count hash table
 
 	// FIXME: handle mctype Minpop
 	MODEL *model = NULL;
@@ -1273,22 +1260,19 @@ MODEL *new_starts(
 	new_erase
 
 	Erase for new MEME.
+
+	Note: this destroys the previous values of model->nsites_dis
+	and model->maxima.
 */
 /**********************************************************************/
 void new_erase(
   DATASET *dataset, 
   MODEL *model
 ) {
-  BOOLEAN revcomp = (dataset->dna && dataset->invcomp);		// use both DNA strands
 
-  // Update the probabality of a new site not overlapping an erased site.
-  // FIXME: So we don't erase a site that overlaps an existing site?
-  get_not_o(dataset, model->w);
-
-  // Get maxima in sequences and sort them.
-  int n_maxima = dataset->n_samples;
-  Resize(model->maxima, n_maxima, p_prob);
-  n_maxima = get_max_pY_times_not_o(model->mtype, dataset, model->w, model->maxima, revcomp, TRUE);
+  // Get all positions that match the model over the threshold and store
+  // them in model->maxima for use by erase().
+  get_pY_over_thresh(model, dataset);
 
   // Erase the sites.
   erase(dataset, model);
@@ -1541,13 +1525,14 @@ int main(
     model = new_starts(pos_dataset, neg_dataset, mtype, mctype, min_w, max_w, min_key, max_key, mask);
     fprintf(stdout, "\nMOTIF %s\n", model->cons);
     print_theta(imotif+1, 1, model->nsites_dis, model->theta, model->w, model->logev, "", pos_dataset, stdout);
+    fflush(stdout);
 
     // Erase the motif.
     if (imotif < nmotifs-1) {
-      fprintf(stderr, "Erasing motif from positive dataset (nsites %d)...\n", model->nsites_dis);
+      fprintf(stderr, "\nErasing motif from positive dataset (nsites %d)...\n\n", model->nsites_dis);
       new_erase(pos_dataset, model);
 //FIXME: erase negative or not; DREME does?  May be OK to do so when we pick threshold and nsites!
-      if (0 && negfile) {
+      if (1 && negfile) {
         neg_dataset->maxiter = 1;
 	em(model, neg_dataset, pos_dataset);		// run for 1 iteration
 	fprintf(stderr, "\nErasing motif from negative dataset (nsites %d)...\n", model->nsites_dis);
