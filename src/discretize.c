@@ -275,8 +275,10 @@ static int ma_adjust(
 /*
 	get_sites_for_model
 
-	Get the sites with maximal z_ij (according to model type)
-	and store them in model->maxima.
+	Get the sites with maximal 
+		MEME Classic: 	z_ij 
+		New MEME: 	pY
+	(according to model type) and store them in model->maxima.
 
 	Returns the number of maxima.
 */
@@ -328,16 +330,19 @@ static int get_sites_for_model(
       get_pY(dataset, ltheta, w, 0);
     }
     free_2array(ltheta, MAXSITE);
-  }
+  } //
 
-  // Don't include the PSP probabilities in log_not_o (used in get_max_py_times_not_o())
-  // because z already takes them into account.
+  // Don't include the PSP probabilities in log_not_o (used in 
+  // get_max_py_times_not_o()) because z already takes them into account.
   get_not_o(dataset, w);
 
   // Offset list past positive sites so new sites will be added after.
   P_PROB maxima = model->maxima + old_n_maxima;		
+
   // Get the possible sites using maximum width.  
   n_maxima = get_max_pY_times_not_o(model->mtype, dataset, max_w, maxima, model->invcomp, FALSE);
+
+  // Check that we found enough maxima.
   if (positive && n_maxima < model->min_nsites) return(n_maxima);
 
   // Store sites in model->maxima.
@@ -361,7 +366,7 @@ static int get_sites_for_model(
   // Save the number of sites in nsites_dis.
   model->nsites_dis = n_maxima + old_n_maxima;
 
-  // Sort all the sites by z if requested.
+  // Sort all the sites if requested.
   if (sort) qsort((char *) model->maxima, n_maxima + old_n_maxima, sizeof(p_prob), pY_compare);
 
 #ifdef DEBUG
@@ -600,14 +605,14 @@ static double discretize_enrichment(
     }
 
     // Reached end of run of sites from same dataset.
-    int threshold = 0;
+    int i_threshold = 0;
     if (sites[i].prob != sites[k].prob) {
       // Current site has worse score so threshold is at previous site.
-      threshold = k;
+      i_threshold = k;
     } else if (new_score_k != -1) {
       // Current site has same core so threshold is at previous site with 
       // different score in the current run.
-      threshold = new_score_k;
+      i_threshold = new_score_k;
     } else {
       // Mixed run of same score.  Continue down the list until any new score is found
       // regardless of from which dataset.
@@ -620,7 +625,7 @@ static double discretize_enrichment(
     mixed_run_of_same_score = FALSE;
 
     // Compute the Fisher Exact Test p-value.
-    int t = threshold;
+    int t = i_threshold;
     double logpv = getLogFETPvalue(n_pos_over[t], n_pos, n_neg_over[t], n_neg, FALSE);
     //printf("threshold %d %15.12f x %d y %d pos? %d p_over %d p %d n_over %d n %d logpv %.2f\n", 
     //  t, sites[t].prob, sites[t].x, sites[t].y, sites[t].positive, n_pos_over[t], n_pos, n_neg_over[t], n_neg, logpv);
@@ -629,6 +634,7 @@ static double discretize_enrichment(
     if (logpv < model->logpv) {
       model->logpv = logpv;			// Best p-value.
       model->nsites_dis = n_pos_over[t];	// Best number of sites.
+      model->threshold = sites[i_threshold].prob;	// score threshold
     }
 
   } // main loop

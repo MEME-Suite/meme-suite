@@ -388,6 +388,7 @@ static void next_pY(
 	get_max_pY_times_not_o
 
 	Find the erased maxima of pY.  
+
 	If add_psp_to_log_not_o() has been called, "erasing" includes
 	the scaled_to_one PSP.
 
@@ -409,14 +410,16 @@ int get_max_pY_times_not_o(
 {
   int n_maxima;
 
-  /* find the maxima */
+  /* find the maxima of pY[1] + log_not_o  */
   if (mtype == Oops || mtype == Zoops) {
     n_maxima = global_max(dataset, w, maxima, ic);
-  } else {
+  } else if (mtype == Tcm) {
     n_maxima = local_max(dataset, w, maxima, ic);
+  } else {
+    die("Unknown mtype: %d", mtype);
   }
 
-  /* sort the local maxima of pY[1] */
+  /* sort the local maxima */
   if (sort) qsort((char *) maxima, n_maxima, sizeof(p_prob), pY_compare);
 
   return n_maxima;

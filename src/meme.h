@@ -165,6 +165,7 @@ typedef struct Model {
   double max_nsites;	/* maximum allowed number of sites */
   double psites;	/* prior estimate of number of sites */
   P_PROB maxima;	/* list of sites */
+  double threshold;	// pY threshold for motif
   BOOLEAN pal;		/* motif is a DNA palindrome */
   BOOLEAN invcomp;	/* use inverse complement DNA strand, too */
   int imotif;		/* number of motif */
@@ -429,14 +430,14 @@ extern void get_not_o(
   int w         		/* width of motif */
 );
 extern double get_log_sig(
-  double llr,         /* log likelihood ratio */
-  MOTYPE mtype,          /* type of model */
-  int w,          /* width of motif */
-  double wN,          /* weighted number of sites */
-  int N,          /* number of sites */
-  BOOLEAN invcomp,        /* inv. compl. strand, too */
-  BOOLEAN pal,          /* motif is DNA palindrome */
-  DATASET *dataset        /* the dataset */
+  double llr,			/* log likelihood ratio */
+  MOTYPE mtype,			/* type of model */
+  int w,			/* width of motif */
+  double wN,			/* weighted number of sites */
+  int N,			/* number of sites */
+  BOOLEAN invcomp,		/* inv. compl. strand, too */
+  BOOLEAN pal,			/* motif is DNA palindrome */
+  DATASET *dataset		/* the dataset */
 );
 extern void calc_entropy(
   MODEL *model,     /* the model */

@@ -34,14 +34,6 @@ static BOOLEAN _use_psp = FALSE;
 static char *_start_word = NULL;
 static int _word_nsites = 100;
 static int _imotif;
-//FIXME-- move to discretize.h
-void set_pY(
-  int w,                                /* motif width */
-  BOOLEAN invcomp,                      /* use reverse complement strand, too */
-  BOOLEAN pal,                          /* force palindrome */
-  DATASET *dataset,                     /* the dataset */
-  int off                               /* offset to shift motif */
-);
 
 //VERBOSE_T verbosity = NORMAL_VERBOSE;
 
@@ -1289,15 +1281,13 @@ void new_erase(
 ) {
   BOOLEAN revcomp = (dataset->dna && dataset->invcomp);		// use both DNA strands
 
-  // create space for the maxima
-  int n_maxima = dataset->n_samples;
-  Resize(model->maxima, n_maxima, p_prob);
-
   // Update the probabality of a new site not overlapping an erased site.
   // FIXME: So we don't erase a site that overlaps an existing site?
   get_not_o(dataset, model->w);
 
   // Get maxima in sequences and sort them.
+  int n_maxima = dataset->n_samples;
+  Resize(model->maxima, n_maxima, p_prob);
   n_maxima = get_max_pY_times_not_o(model->mtype, dataset, model->w, model->maxima, revcomp, TRUE);
 
   // Erase the sites.
