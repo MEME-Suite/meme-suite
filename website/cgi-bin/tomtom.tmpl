@@ -402,7 +402,7 @@
                 <select name="motif_db" id="target_db" onchange="show_db_upload()">
                   <option value="upload" style="font-style:italic;">Upload Your Own Database</option>
                   <!-- TMPL_LOOP NAME=dbs -->
-                  <option value="<!-- TMPL_VAR ESCAPE=HTML NAME=db_id -->" <!-- TMPL_IF NAME=db_selected -->selected<!-- /TMPL_IF -->><!-- TMPL_VAR NAME=db_name --></option>
+                  <!-- TMPL_INCLUDE NAME="db.tmpl" -->
                   <!-- /TMPL_LOOP -->
                 </select> <div class="help" onclick="help_popup(this, 'pop_target_db')"></div><br>
               </div>
