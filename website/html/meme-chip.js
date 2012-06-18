@@ -41,11 +41,11 @@ function adv_reset() {
 
 function meme_changed() {
   if ($("meme_dist_zoops").checked != true) return true;
-  if ($("meme_nmotifs").value != 3) return true;
-  if ($("meme_minw").value != 6) return true;
-  if ($("meme_maxw").value != 30) return true;
-  if ($("meme_minsites").value != 2) return true;
-  if ($("meme_maxsites").value != 600) return true;
+  if (!/^\s*3\s*$/.test($("meme_nmotifs").value)) return true;
+  if (!/^\s*6\s*$/.test($("meme_minw").value)) return true;
+  if (!/^\s*30\s*$/.test($("meme_maxw").value)) return true;
+  if (!/^\s*2\s*$/.test($("meme_minsites").value)) return true;
+  if (!/^\s*600\s*$/.test($("meme_maxsites").value)) return true;
   if ($("meme_pal").checked) return true;
   return false;
 }
