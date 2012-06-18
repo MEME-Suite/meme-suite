@@ -40,7 +40,8 @@ function adv_reset() {
 }
 
 function meme_changed() {
-  if ($("meme_dist").value != "zoops") return true;
+  var dist = $("meme_dist");
+  if (dist.options[dist.selectedIndex].value != "zoops") return true;
   if (!/^\s*3\s*$/.test($("meme_nmotifs").value)) return true;
   if (!/^\s*6\s*$/.test($("meme_minw").value)) return true;
   if (!/^\s*30\s*$/.test($("meme_maxw").value)) return true;
