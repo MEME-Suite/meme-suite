@@ -136,12 +136,13 @@
               <!-- /job queue -->
               <!-- Advanced Options -->
               <div style="margin-top:5px; margin-bottom: 5px; width:80%;">
+              <!-- Universal Options -->
               <div id="adv_opts" class="more_opts" tabindex="0" 
-                onclick="more_opts(this, 'advanced options', adv_changed, adv_reset)"
-                onkeypress="more_opts_key(event, this, 'advanced options', adv_changed, adv_reset)">
+                onclick="more_opts(this, 'universal options', adv_changed, adv_reset)"
+                onkeypress="more_opts_key(event, this, 'universal options', adv_changed, adv_reset)">
                 <span class="collapsed">&#x25B6;</span>
                 <span class="expanded">&#x25BC;</span>
-                Advanced Options
+                Universal Options
               </div>
               <div>
                 <h4 class="meme">Scan both DNA strands?</h4>
@@ -149,9 +150,11 @@
                 id="norc" name="norc" value="1">
                 <label for="norc">scan given strand only</label>
               </div>
+              <!-- /Universal Options -->
+              <!-- MEME Options -->
               <div id="meme_opts" class="more_opts" tabindex="0" 
-                onclick="more_opts(this, 'advanced options', meme_changed, meme_reset)"
-                onkeypress="more_opts_key(event, this, 'advanced options', meme_changed, meme_reset)">
+                onclick="more_opts(this, 'MEME options', meme_changed, meme_reset)"
+                onkeypress="more_opts_key(event, this, 'MEME options', meme_changed, meme_reset)">
                 <span class="collapsed">&#x25B6;</span>
                 <span class="expanded">&#x25BC;</span>
                 MEME Options
@@ -184,6 +187,31 @@
               <input class="meme" type="checkbox" name="meme_pal" value="1" id="meme_pal">
               <label for="meme_pal">look for palindromes only.</label>
               </div>
+              <!-- MEME Options -->
+              <!-- DREME Options -->
+              <div id="dreme_opts" class="more_opts" tabindex="0" 
+                onclick="more_opts(this, 'dreme options', dreme_changed, dreme_reset)"
+                onkeypress="more_opts_key(event, this, 'dreme options', dreme_changed, dreme_reset)">
+                <span class="collapsed">&#x25B6;</span>
+                <span class="expanded">&#x25BC;</span>
+                DREME Options
+              </div>
+              <div>
+                <h4 class="meme">No DREME Options</h4>
+              </div>
+              <!-- /DREME Options -->
+              <!-- CentriMo Options -->
+              <div id="centrimo_opts" class="more_opts" tabindex="0" 
+                onclick="more_opts(this, 'centrimo options', centrimo_changed, centrimo_reset)"
+                onkeypress="more_opts_key(event, this, 'centrimo options', centrimo_changed, centrimo_reset)">
+                <span class="collapsed">&#x25B6;</span>
+                <span class="expanded">&#x25BC;</span>
+                CentriMo Options
+              </div>
+              <div>
+                <h4 class="meme">No CentriMo Options</h4>
+              </div>
+              <!-- /CentriMo Options -->
               </div>
               <!-- /Advanced Options -->
               <!-- Search and clear buttons -->

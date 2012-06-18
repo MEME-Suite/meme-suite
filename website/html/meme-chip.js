@@ -60,6 +60,22 @@ function meme_reset() {
   $("meme_pal").checked = false;
 }
 
+function dreme_changed() {
+  return false;
+}
+
+function dreme_reset() {
+  
+}
+
+function centrimo_changed() {
+  return false;
+}
+
+function centrimo_reset() {
+
+}
+
 function upload_secondaries_enable(enable) {
   $('db_upload_div').style.display = (enable ? 'block' : 'none');
 }
