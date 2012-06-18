@@ -51,7 +51,7 @@ function meme_changed() {
 }
 
 function meme_reset() {
-  $("meme_dist_zoops").checked = false;
+  $("meme_dist_zoops").checked = true;
   $("meme_nmotifs").value = 3;
   $("meme_minw").value = 6;
   $("meme_maxw").value = 30;
