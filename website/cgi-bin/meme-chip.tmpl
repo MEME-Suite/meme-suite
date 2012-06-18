@@ -134,7 +134,23 @@
                 <!-- /description -->
               </div>
               <!-- /job queue -->
-              
+              <!-- Advanced Options -->
+              <div>
+              <img id="adv_open" src="../images/plus.png" 
+              onclick="advanced_options(true)">
+              <img id="adv_close" src="../images/minus.png" 
+              style="display:none" onclick="advanced_options(false)">
+              <input type="checkbox" id="adv_state" value="1" 
+              style="display:none" onclick="advanced_options(this.checked)">
+              <label for="adv_enabled">Advanced Options</label>
+              </div>
+              <div id="adv_area" style="display:none">
+                <h2 class="meme">Scan both DNA strands?</h4>
+                <input class="meme" type="checkbox" 
+                id="norc" name="norc" value="1">
+                <label for="norc">scan given strand only</label>
+              </div>
+              <!-- /Advanced Options -->
               <!-- Search and clear buttons -->
               <div style="margin-left:auto; margin-right:auto; width:15em; clear:both;">
                 <input type="submit" name="search" value="Start search">

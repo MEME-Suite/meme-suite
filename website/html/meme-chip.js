@@ -42,6 +42,7 @@ function pasted_sequences_enable(enable) {
 function on_page_show() {
   pasted_sequences_enable($('use_pasted').checked);
   upload_secondaries_enable($('motif_db').value == 'upload');
+  advanced_options();
 }
 
 function on_form_submit() {
@@ -54,5 +55,17 @@ function on_form_reset() {
 
 function on_ch_db() {
   upload_secondaries_enable($('motif_db').value == 'upload');
+}
+
+function advanced_options(enable) {
+  var checkbox = $("adv_state");
+  if (typeof enable === "undefined") {
+    enable = checkbox.checked;
+  } else {
+    checkbox.checked = enable;
+  }
+  $("adv_open").style.display = (enable ? "none" : "inline");
+  $("adv_close").style.display = (enable ? "inline" : "none");
+  $("adv_area").style.display = (enable ? "block" : "none");
 }
 
