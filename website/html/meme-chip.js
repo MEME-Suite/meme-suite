@@ -40,10 +40,24 @@ function adv_reset() {
 }
 
 function meme_changed() {
+  if ($("meme_dist_zoops").checked != true) return true;
+  if ($("meme_nmotifs").value != 3) return true;
+  if ($("meme_minw").value != 6) return true;
+  if ($("meme_maxw").value != 30) return true;
+  if ($("meme_minsites").value != 2) return true;
+  if ($("meme_maxsites").value != 600) return true;
+  if ($("meme_pal").checked) return true;
   return false;
 }
 
 function meme_reset() {
+  $("meme_dist_zoops").checked = false;
+  $("meme_nmotifs").value = 3;
+  $("meme_minw").value = 6;
+  $("meme_maxw").value = 30;
+  $("meme_minsites").value = 2;
+  $("meme_maxsites").value = 600;
+  $("meme_pal").checked = false;
 }
 
 function upload_secondaries_enable(enable) {
