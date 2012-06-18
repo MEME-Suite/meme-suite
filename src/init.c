@@ -460,6 +460,9 @@ void init_meme(
   dataset = read_seq_file(datafile, alphabet, revcomp, seqfrac);
   if (!dataset) exit(1);
 
+  // Set dataset MEME CLASSIC flag.
+  dataset->meme_classic = meme_classic;
+
   // read in psp file if one given
   if (pspfile) {
     read_psp_file(pspfile, dataset, psp2, revcomp, mtype);

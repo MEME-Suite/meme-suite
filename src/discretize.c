@@ -288,7 +288,7 @@ static int get_sites_for_model(
 ) {
   int i, j;
 
-  BOOLEAN meme_classic = (dataset->objfun == Pv || dataset->objfun == Ev);
+  BOOLEAN meme_classic = dataset->meme_classic;
   int w = model->w;
 
   // Create space in the model for storing the maxima.
@@ -608,8 +608,8 @@ static double discretize_enrichment(
       // different score in the current run.
       i_threshold = new_score_k;
     } else {
-      // Mixed run of same score.  Continue down the list until any new score is found
-      // regardless of from which dataset.
+      // Mixed run of same score. Continue down the list until any 
+      // new score is found regardless of from which dataset.
       mixed_run_of_same_score = TRUE;
       continue;
     } // mixed run of same score
@@ -621,8 +621,6 @@ static double discretize_enrichment(
     // Compute the Fisher Exact Test p-value.
     int t = i_threshold;
     double logpv = getLogFETPvalue(n_pos_over[t], n_pos, n_neg_over[t], n_neg, FALSE);
-    //printf("threshold %d %15.12f x %d y %d pos? %d p_over %d p %d n_over %d n %d logpv %.2f\n", 
-    //  t, sites[t].prob, sites[t].x, sites[t].y, sites[t].positive, n_pos_over[t], n_pos, n_neg_over[t], n_neg, logpv);
 
     // Save best logp and best number of positive sites.
     if (logpv < model->logpv) {
@@ -687,9 +685,7 @@ double discretize(
   DATASET *neg_dataset			/* the negative dataset */
 ) {
 
-  BOOLEAN meme_classic = (pos_dataset->objfun == Pv || pos_dataset->objfun == Ev);
-
-  if (meme_classic) {
+  if (pos_dataset->meme_classic) {
     return(discretize_llr(model, pos_dataset));
   } else {
     return(discretize_enrichment(model, pos_dataset, neg_dataset));

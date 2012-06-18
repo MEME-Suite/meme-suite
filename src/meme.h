@@ -227,20 +227,6 @@ typedef struct s_point {
   double sig;			/* significance of the LLR_POP "score" value */
 } S_POINT;
 
-/* candidate final model */
-typedef struct candidate {
-  S_POINT *s_point;   /* starting point of model */
-  int w;      /* final width of motif */
-  BOOLEAN pal;      /* palindrome flag */
-  BOOLEAN invcomp;    /* use inverse complement DNA strand, too */
-  double lambda;    /* final lambda for motif */
-  char cons[MAXSITE+1];   /* final consensus of motif */
-  double ic;      /* information content of motif */
-  double rel;     /* relative entropy per col of each motif */
-  double ll;      /* log-likelihood */
-  double sig;     /* likelihood ratio test significance */
-} CANDIDATE;
-
 /* summary of motif properties */
 typedef struct motif_summary {
   int width;              /* width of motif */
@@ -384,6 +370,7 @@ typedef struct Dataset {
   //
   // NEW MEME
   //
+  BOOLEAN meme_classic;		// TRUE if this is not NEW MEME
   HIST *seq_len_hist;		// histogram of sequence lengths
   STRING_LIST_T *masks;		// starting point masks
   MASK_TYPE mask_type;		// type of masks to use in search for starts

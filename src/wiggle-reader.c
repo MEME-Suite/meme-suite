@@ -254,18 +254,19 @@ static void parse_wiggle_format_line(WIGGLE_READER *reader, const char *line) {
     catch_match_too_long(len, line, reader->filename);
     myfree(reader->chrom);
     reader->chrom = mm_malloc(len + 1);
-    char *last = stpncpy(reader->chrom, line + matches[CHROM_GROUP].rm_so, len);
+    char *last 
+      = strncpy(reader->chrom, line + matches[CHROM_GROUP].rm_so, len) + len;
     *last = 0; // Terminate string
     const int START_GROUP = 2;
     len = matches[START_GROUP].rm_eo - matches[START_GROUP].rm_so;
     catch_match_too_long(len, line, reader->filename);
-    last = stpncpy(buffer, line + matches[START_GROUP].rm_so, len);
+    last = strncpy(buffer, line + matches[START_GROUP].rm_so, len) + len;
     *last = 0; // Terminate string
     reader->start = strtod(buffer, NULL);
     const int STEP_GROUP = 3;
     len = matches[STEP_GROUP].rm_eo - matches[STEP_GROUP].rm_so;
     catch_match_too_long(len, line, reader->filename);
-    last = stpncpy(buffer, line + matches[STEP_GROUP].rm_so, len);
+    last = strncpy(buffer, line + matches[STEP_GROUP].rm_so, len) + len;
     *last = 0; // Terminate string
     reader->step = strtod(buffer, NULL);
     // Optional match, may not be present
@@ -273,7 +274,7 @@ static void parse_wiggle_format_line(WIGGLE_READER *reader, const char *line) {
     len = matches[SPAN_GROUP].rm_eo - matches[SPAN_GROUP].rm_so;
     if (len > 0) {
       catch_match_too_long(len, line, reader->filename);
-      last = stpncpy(buffer, line + matches[SPAN_GROUP].rm_so, len);
+      last = strncpy(buffer, line + matches[SPAN_GROUP].rm_so, len) + len;
       *last = 0; // Terminate string
       reader->span = strtod(buffer, NULL);
     }
@@ -288,14 +289,15 @@ static void parse_wiggle_format_line(WIGGLE_READER *reader, const char *line) {
       myfree(reader->chrom);
       reader->chrom = mm_malloc(len + 1);
     }
-    char *last = stpncpy(reader->chrom, line + matches[CHROM_GROUP].rm_so, len);
+    char *last 
+      = strncpy(reader->chrom, line + matches[CHROM_GROUP].rm_so, len) + len;
     last = 0; // Terminate string
     // Optional match, may not be present
     const int SPAN_GROUP = 3;
     len = matches[SPAN_GROUP].rm_eo - matches[SPAN_GROUP].rm_so;
     if (len > 0) {
       catch_match_too_long(len, line, reader->filename);
-      last = stpncpy(buffer, line + matches[SPAN_GROUP].rm_so, len);
+      last = strncpy(buffer, line + matches[SPAN_GROUP].rm_so, len) + len;
       *last = 0; // Terminate string
       reader->span = strtod(buffer, NULL);
     }

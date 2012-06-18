@@ -112,7 +112,7 @@ void calc_entropy (
   double ic = 0;				// "corrected" IC
 
   // Determine if this is MEME CLASSIC or NEW MEME.
-  BOOLEAN meme_classic = (dataset->objfun == Pv || dataset->objfun == Ev);
+  BOOLEAN meme_classic = dataset->meme_classic;
 
   /* calculate the relative entropy of each column in motif */
   model->llr = log_pop = 0;

@@ -125,7 +125,6 @@ static void print_log_odds(
   int imotif,         /* motif number */
   DATASET *dataset,   /* the dataset */
   int w,              /* width of motif */
-  BOOLEAN pair,       /* double matrix if true */
   LOGODDS logodds,    /* log-odds matrix */
   double bayes,       /* threshold */
   double log_ev,      /* log E-value of motif */
@@ -142,31 +141,11 @@ static void print_logo(
   MODEL *model,       /* the model */
   DATASET *dataset    /* the dataset */
 );
-static ACCURACY *get_thresh(
-  int w,        /* width of motif */
-  LOGODDS logodds1,     /* log-odds matrix: LOG2(m_ij/b_j) */
-  LOGODDS logodds2,     /* log-odds matrix: LOG2(m_ij/a_ij) */
-  DATASET *pos,       /* positive examples */
-  DATASET *neg,       /* negative examples */
-  BOOLEAN print_scores      /* print sorted scores */
-);
-static double meme_score_sequence(
-  char *eseq,   /* integer-coded sequence to score */
-  int length,   /* length of the sequence */
-  int w,    /* width of motif */
-  LOGODDS logodds1,   /* log-odds matrix: LOG2(m_ij/b_j) */
-  LOGODDS logodds2    /* log-odds matrix: LOG2(m_ij/n_ij) */
-);
-static int s_compare(
-  const void *v1,
-  const void *v2
-);
 static LO *create_lo(
   int imotif,       /* load number of motif */
   int w,        /* width of motif */
   int alen,       /* length of alphabet */
   LOGODDS logodds,      /* single-letter logodds matrix */
-  BOOLEAN pair,
   double threshold      /* Bayes optimal threshold */
 );
 static void score_sites(
@@ -466,7 +445,7 @@ void print_results(
   fprintf(outfile, "\n\n");
 
   /* create an LO structure and store it in the global array */
-  los[imotif] = create_lo(model->imotif, w, alength, logodds, FALSE, thresh);
+  los[imotif] = create_lo(model->imotif, w, alength, logodds, thresh);
 
   // round background so p-values are same as for MAST
   for (i=0; i<alength; i++) RND(back[i], 3, rounded_back[i]);
@@ -500,7 +479,7 @@ void print_results(
 
   /* print the logodds matrix */
   print_log_odds(
-    model->imotif, dataset, w, FALSE, logodds, thresh, model->logev, outfile
+    model->imotif, dataset, w, logodds, thresh, model->logev, outfile
   );
   // destroy logodds matrix
   for (i = 0; i < w; i++) free(((LOGODDSB**)logodds)[i]);
@@ -565,7 +544,6 @@ static LO *create_lo(
   int w,			/* width of motif */
   int alen,			/* length of alphabet */
   LOGODDS logodds,		/* single-letter logodds matrix */
-  BOOLEAN pair,
   double threshold		/* Bayes optimal threshold */
 )
 {
@@ -578,7 +556,6 @@ static LO *create_lo(
   /* initialize it */
   lo->alen = alen+1;      /* add 'X' column */
   lo->w = lo->ws = w;
-  lo->pair = pair;
   lo->imotif = imotif;
   //convert the index into a string
   len = 1; 
@@ -776,7 +753,6 @@ static void print_log_odds(
   int imotif,       /* motif number */
   DATASET *dataset, /* the dataset */
   int w,            /* width of motif */
-  BOOLEAN pair,     /* double matrix if true */
   LOGODDS logodds,  /* log-odds matrix */
   double bayes,     /* threshold */
   double log_ev,    /* log E-value of motif */
@@ -786,7 +762,6 @@ static void print_log_odds(
   int i, j;
   int alength = dataset->alength; /* length of alphabet */
   int n = wps(dataset, w);    /* weighted possible sites */
-  char *type = pair ? "pair" : "";  /* type of matrix */
   double m1, e1;      /* for printing significance */
 
 #ifdef PARALLEL
@@ -798,16 +773,13 @@ static void print_log_odds(
   /* get E-value of motif */
   exp10_logx(log_ev/log(10.0), m1, e1, 1);
 
-  /* double w if printing a matrix pair */
-  if (pair) w *=2;
-
   for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile);
   fprintf(outfile, "\n\tMotif %d position-specific scoring matrix\n", imotif);
   for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile);
   fprintf(outfile, "\n");
   fprintf(outfile,
-    "log-odds matrix: alength= %d w= %d n= %d bayes= %g E= %3.1fe%+04.0f %s\n",
-    alength, w, n, bayes, m1, e1, type);
+    "log-odds matrix: alength= %d w= %d n= %d bayes= %g E= %3.1fe%+04.0f\n",
+    alength, w, n, bayes, m1, e1);
 
   for (i=0; i < w; i++) {   /* site position */
     for (j=0; j < alength; j++) { /* letter */
@@ -1427,188 +1399,6 @@ void print_command_summary(
   fprintf(outfile, "\n%s\n", stars);
 
 } /* print_command_summary */
-
-/**********************************************************************/
-/*
-  meme_score_sequence
-
-  Compute the sequence score for a motif.
-
-  Returns the sequence score.
-*/
-/**********************************************************************/
-static double meme_score_sequence(
-  char *eseq,   /* integer-coded sequence to score */
-  int length,   /* length of the sequence */
-  int w,    /* width of motif */
-  LOGODDS logodds1,   /* log-odds matrix: LOG2(m_ij/b_j) */
-  LOGODDS logodds2    /* log-odds matrix: LOG2(m_ij/n_ij) */
-)
-{
-  int i, j;
-  double best = LITTLE;     /* sequence score */
-  double score, sc1, sc2;
-  double loge2 = log(2);
-
-  /* score the sequence with motif */
-  for (i=0; i <= length - w; i++) { /* site start */
-    /* calculate score of subsequence */
-    for (j=0, sc1=0, sc2=0; j<w; j++) { /* position in sequence */
-      sc1 += logodds1(j, (int) eseq[i+j]);
-      if (logodds2) sc2 += logodds2(j, (int) eseq[i+j]);
-    } /* subsequence */
-    score = logodds2 ? -LOGL_SUM(-sc1*loge2, -sc2*loge2)/loge2 : sc1;
-    best = MAX(score, best);
-  } /* site start */
-
-  return best;
-
-} /* meme_score_sequence */
-
-/**********************************************************************/
-/*
-  get_thresh
-
-  Get the optimal threshold for minimizing classification error
-  by classifying positive and negative data using the motif,
-  sorting and finding the minimum error.
-
-  Returns optimal threshold, error rate and ROC.
-*/
-/**********************************************************************/
-static ACCURACY *get_thresh(
-  int w,        /* width of motif */
-  LOGODDS logodds1,     /* log-odds matrix: LOG2(m_ij/b_j) */
-  LOGODDS logodds2,     /* log-odds matrix: LOG2(m_ij/a_ij) */
-  DATASET *pos,       /* positive examples */
-  DATASET *neg,       /* negative examples */
-  BOOLEAN print_scores      /* print sorted scores */
-)
-{
-  int i, class, iseq;
-  int err;        /* sum of false pos. and false neg. */
-  int min_pos, max_pos;     /* best cutoff index in sorted list */
-  int best_err;       /* best classification error */
-  double thresh;      /* best threshold */
-  SORTED_SCORE *scores=NULL;    /* array of class/score */
-  int npos = pos->n_samples;
-  int nneg = neg->n_samples;
-  int nseqs = npos + nneg;    /* number of sequences */
-  DATASET *dataset;
-  /* for ROC */
-  double roc;       /* receiver operating characteristic */
-  double tpp, fpp;      /* true, false positive proportions */
-  double tp, fp;      /* true, false positives so far */
-  double newtpp, newfpp;
-  ACCURACY *acc = NULL;
-  double minposscore;     /* minimum score of a positive */
-  double maxnegscore;     /* maximum score of a negative */
-
-  /* allocate space for accuracy record */
-  Resize(acc, 1, ACCURACY);
-
-  /* allocate space for scores */
-  Resize(scores, nseqs, SORTED_SCORE);
-
-  /* score sequences */
-  for (class=0, iseq = 0; class<2; class++) {
-    if (class) dataset = pos; else dataset = neg;
-    for (i=0; i<dataset->n_samples; i++) {
-      SAMPLE *s = dataset->samples[i];  /* sample */
-      char *eseq = s->res;      /* integer-coded sequence */
-      int lseq = s->length;     /* length of sequence */
-      if (lseq < w) continue;     /* sequence too short */
-      scores[iseq].class = class;
-      scores[iseq].score = meme_score_sequence(eseq, lseq, w, logodds1,
-        logodds2);
-      scores[iseq].id = s->sample_name;
-      iseq++;
-    }
-  }
-
-  /* sort sequences by score in descending order */
-  qsort(scores, nseqs, sizeof(SORTED_SCORE), s_compare);
-
-  /*
-    get threshold with minimum classification error
-    If a range of thresholds give the same error, choose the average.
-  */
-  roc = tpp = fpp = tp = fp = 0 ; /* for ROC */
-  best_err = err = pos->n_samples;  /* all false negatives */
-  min_pos = 0;        /* threshold must be below this */
-  max_pos = 0;        /* threshold must be above this */
-  minposscore = BIG;      /* smallest score of positives */
-  maxnegscore = -BIG;     /* smallest score of negatives */
-  for (i=0; i<nseqs; i++) {
-    if (scores[i].class) {      /* positive */
-      err--;          /* one fewer fn */
-      tp++;
-      minposscore = scores[i].score;
-    } else {          /* negative */
-      err++;          /* one more fp */
-      fp++;
-      maxnegscore = MAX(maxnegscore, scores[i].score);
-    }
-    if (err < best_err) {       /* start new range */
-      best_err = err;
-      min_pos = max_pos = i;
-    } else if (err == best_err) {   /* extend current range */
-      max_pos = i;
-    }
-    /* ROC trapezoidal rule : (y2 - y1)/2 dx */
-    newtpp = tp / npos;
-    newfpp = fp / nneg;
-    roc += .5 * (newtpp + tpp) * (newfpp - fpp);
-    tpp = newtpp;
-    fpp = newfpp;
-  }
-  max_pos = MIN(max_pos+1, nseqs-1);
-  thresh = (scores[min_pos].score + scores[max_pos].score)/2;
-
-  /* normalize by fpp to get ROC */
-  if (fpp == 0) {
-    roc = 1.0;
-  } else {
-    roc /= fpp;
-  }
-
-  /* add difference between positives and negatives if ROC is 1.0 */
-  if (roc == 1.0) roc += minposscore - maxnegscore;
-
-  /* print the sorted list */
-  if (print_scores) {
-    printf("ROC= %f\n", roc);
-    for (i=0; i<nseqs; i++) printf("%-*.*s %1d %g\n",
-      MSN, MSN, scores[i].id, scores[i].class, scores[i].score);
-  }
-
-  acc->thresh = thresh;
-  acc->err = best_err;
-  acc->roc = roc;
-
-  return acc;
-} /* get_thresh */
-
-/**********************************************************************/
-/*
-        s_compare
-
-        Compare two scores in descending order.  Return <0 >0
-        if the first is <, > the second.  If they are equal,
-        resolves ties by returning <0 if the first has smaller class.
-*/
-/**********************************************************************/
-static int s_compare(
-  const void *v1,
-  const void *v2
-)
-{
-  const SORTED_SCORE * s1 = (const SORTED_SCORE *) v1;
-  const SORTED_SCORE * s2 = (const SORTED_SCORE *) v2;
-  double diff = s1->score - s2->score;
-  if (diff == 0) diff = (double) (s1->class - s2->class);
-  return ((diff > 0) ? -1 : ( (diff < 0) ? 1 : 0) );
-} /* s_compare */
 
 
 /**********************************************************************/
@@ -2307,6 +2097,7 @@ static void score_sites(
   for (isite=0; isite<n; isite++) sites[isite].prob *= -1;
 
 } /* score_sites */
+
 
 /**********************************************************************/
 /*

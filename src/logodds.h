@@ -39,26 +39,10 @@ typedef LOGODDS2B **LOGODDS2;	/* [pos][dhash(chash(l1),chash(l2),alen)] */
 #define scaled_to_bit(x,w,scale,offset) (((x)/(scale)) + ((w)*(offset)))
 #define bit_to_scaled(x,w,scale,offset) (NINT(((x) - ((w)*offset)) * (scale)))
 
-/*
-  macro to compute the three class bit log-odds score from the positive and
-  negative motif scaled/offset scores:
-	pos		positive motif scaled log-odds score:log_2(Pr(P)/Pr(B))'
-	neg		negative motif scaled log-odds score: log_2(Pr(P)/Pr(N)'
-	lo		pointer to logodds structure for motif
-*/
-#define score3class(pos, neg, lo) \
-  ( -MEME_LOG_SUM( \
-    -((scaled_to_bit(pos, lo->w, lo->scale, lo->offset) \
-       * (Log2)) - (lo->ln_lambda1)), \
-    -((scaled_to_bit(neg, lo->w, lo->scalen, lo->offsetn) \
-       * (Log2)) - (lo->ln_lambda2))  \
-  ) / (Log2) )
-
 /* structure used by read_log_odds */
 typedef struct lo {
-  BOOLEAN pair;         /* pair of motifs: m_ij/b_j followed by m_ij/n_ij */
   char *meme_name;      /* the name from the meme file */
-  int imotif;         /* loading order of the motif */
+  int imotif;		/* loading order of the motif */
   int w;		/* width of motif */
   int ws;		/* width of motif in sequence */
   double thresh;	/* threshold for scores */
@@ -77,7 +61,7 @@ typedef struct lo {
   LOGODDS logodds;	/* log-odds matrix */
   LOGODDS2 logodds2;	/* two-letter log-odds matrix */
   double *corr;		/* correlations with lower-numbered motifs */
-  BOOLEAN is_bad; /* correlation with other motifs is bad */
+  BOOLEAN is_bad;	/* correlation with other motifs is bad */
   double scale;		/* scale factor (positive motif) for converting 2 bits*/
   double offset;	/* offset (positive motif) for converting 2 bits */
   double scalen;	/* scale factor (negative motif) for converting 2 bits*/

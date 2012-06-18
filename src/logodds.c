@@ -93,7 +93,6 @@ int convert_2_log_odds(
     lo->alen = get_motif_alph_size(mo);
     lo->ev = get_motif_evalue(mo);
     lo->is_bad = FALSE;
-    lo->pair = FALSE;//according to Tim this isn't used anymore, I haven't investigated...
 
     //create the score matrix and best matching sequence
     
@@ -146,7 +145,6 @@ int convert_2_log_odds(
     lo->dna = !strcmp(blast_alphabet, DNAB);	// TRUE if DNA motif 
     lo->imotif = nmotifs+1;	// loading order of motif 
     copy_string(&(lo->meme_name), get_motif_id(mo));
-    if (lo->pair) lo->w /= 2;	// double matrix-- divide width in half 
     lo->ws = lo->w * (translate_dna ? 3 : 1);	// motif width in sequence 
 
     // create reverse complement of best sequence if DNA motif 
@@ -258,8 +256,8 @@ int read_log_odds(
     /*
       read in header line
     */
-    if ( (i=fscanf(fptr, "%d %d %le %d",
-      &(lo->w), &(lo->alen), &(lo->ev), &(lo->pair))) != 4 ) {
+    if ( (i=fscanf(fptr, "%d %d %le",
+      &(lo->w), &(lo->alen), &(lo->ev))) != 3 ) {
       if (nmotifs == 0) {
 	fprintf(stderr, "Error reading log-odds matrix file `%s'.\n", filename);
 	exit(1);
@@ -339,7 +337,6 @@ int read_log_odds(
     snprintf(lo->meme_name, len, "%d", nmotifs+1);
     lo->imotif = nmotifs+1;	// loading order of motif 
 
-    if (lo->pair) lo->w /= 2;	/* double matrix-- divide width in half */
     lo->ws = lo->w * (translate_dna ? 3 : 1);	/* motif width in sequence */
 
     /* create reverse complement of best sequence if DNA motif */
@@ -452,9 +449,7 @@ void motif_corr(
     }
   }
 
-  /* compute the maximum sum of Pearson's correlation coefficient for
-     motif pairs
-  */
+  // compute the maximum sum of Pearson's correlation coefficient for motif pairs
   for (i=0; i<nmotifs; i++) {			/* "from" motif */
     los[i]->corr = NULL;
     Resize(los[i]->corr, nmotifs, double);	/* create correlation array */
@@ -521,7 +516,6 @@ void make_double_lo(
   for (imotif=0; imotif<nmotifs; imotif++) {	/* each motif */
     LO *lo = los[imotif];		/* motif */
     int w = lo->w;			/* width of motif */
-    BOOLEAN pair = lo->pair;            /* double motif if true */
     int alen = lo->alen;		/* length of motif alphabet */
     int ncols = (alen+1)*(alen+1)+1;	/* columns (letters) in double matrix */
     int nrows = (w+1)/2;		/* rows in hashed matrix */
@@ -534,7 +528,6 @@ void make_double_lo(
       by one for the "blank" character necessary when the sequence length
       or motif length is odd.
     */
-    if (pair) nrows *= 2;		/* double number of rows if 2 motifs */
     create_2array(logodds2, LOGODDS2B, nrows, ncols);
     for (i=0; i<w; i+=2) {                      /* motif position */
       for (j=0; j<alen; j++) {			/* letter in position+0 */
@@ -542,11 +535,6 @@ void make_double_lo(
           logodds2(i/2, dhash(j, k, alen)) =
             (LOGODDS2B) ((i==(w-1) || k==alen) ?
               logodds(i,j) : logodds(i,j)+logodds(i+1,k));
-          if (pair) {
-	    logodds2((nrows/2)+(i/2), dhash(j, k, alen)) =
-              (LOGODDS2B) ((i==(w-1) || k==alen) ?
-		logodds(w+i,j) : logodds(w+i,j)+logodds(w+i+1,k));
-          }
         } /* letter 1 */
       } /* letter 0 */
     } /* motif position */
@@ -596,15 +584,11 @@ void scale_lo(
       for (j=0; j<a; j++) {
         small = MIN(small, lo->logodds(i,j));
         large = MAX(large, lo->logodds(i,j));
-        if (lo->pair) {                 /* negative motif */
-          smalln = MIN(smalln, lo->logodds(w+i,j));
-          largen = MAX(largen, lo->logodds(w+i,j));
-        }
       }
     }
 
     /* skip this motif if it has no information */
-    if (large==small || (lo->pair && largen==smalln)) {
+    if (large==small || largen==smalln) {
       lo->scale = 0;
       continue;
     }
@@ -613,18 +597,6 @@ void scale_lo(
     lo->scale = range/(large-small);	/* positive motif */
     RND(lo->scale, RNDDIG, lo->scale);	/* round to RNDDIG places */
     lo->offset = small;
-    if (lo->pair) {                     /* negative motif */
-      /* set scale factor and offset for 3-class scores */
-      lo->scalen = range/(largen-smalln);
-      lo->offsetn = smalln;
-      lo->ln_lambda1 = log(250000.0);	/* needed by score3class */
-      lo->ln_lambda2 = 0;		/* needed by score3class */
-      small = score3class(0, 0, lo);
-      large = score3class(size-1, size-1, lo);
-      lo->scale3 =  (size-1)/(large-small);
-      RND(lo->scale3, RNDDIG, lo->scale3);	/* round to RNDDIG places */
-      lo->offset3 = small;
-    }
 
     /* scale, offset and round logodds matrix entries to range [0..range] */
 /*fprintf(stderr, "PSSM:\n"); */
@@ -634,10 +606,6 @@ void scale_lo(
         lo->logodds(i,j) =
           bit_to_scaled(lo->logodds(i,j), 1, lo->scale, lo->offset);
 /*if (strchr(DNA0, unhash(j))) fprintf(stderr, "%d %c %5.2f ", j, unhash(j), lo->logodds(i,j));*/
-        if (lo->pair) {                 /* negative motif */
-          lo->logodds(w+i,j) =
-            bit_to_scaled(lo->logodds(w+i,j), 1, lo->scalen, lo->offsetn);
-        }
       }
 /*fprintf(stderr, "\n");*/
     }

@@ -7,7 +7,7 @@
 *                                                                      *
 ***********************************************************************/
 
-#ifdef MAIN
+#ifdef NEW_STARTS
 #define DEFINE_GLOBALS
 #endif
 #include "meme.h"
@@ -1302,7 +1302,7 @@ MODEL *get_start_from_mask_and_run_em(
 } // get_start_from_mask_and_run_em
 
 
-#ifdef MAIN
+#ifdef NEW_STARTS
 /**********************************************************************/
 /*
 	Test program for linear-time algorithms for chosing starting 

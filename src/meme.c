@@ -238,7 +238,6 @@ int main(
       } 
 
       // save model if best so far
-printf("EV = %.2e\n", exp(model->logev));
       double sig = dataset->objfun==Pv ? model->logpv : model->logev;
       if (sig < best_sig) {
         SWAP(MODEL*, model, best_model);	/* save model as best_model */
@@ -250,7 +249,6 @@ printf("EV = %.2e\n", exp(model->logev));
     /* found the best model */
     SWAP(MODEL*, model, best_model);
 
-printf("best EV = %.2e\n", exp(model->logev));
 
 #ifdef PARALLEL
     /* Do the reduction. */
@@ -297,15 +295,12 @@ printf("best EV = %.2e\n", exp(model->logev));
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past erase\n", mpMyID()); fflush(stderr);
 #endif 
-printf("best EV = %.2e\n", exp(model->logev));
 
     /* print results */
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: at print results\n", mpMyID()); fflush(stderr);
 #endif 
-printf("best b4 EV = %.2e\n", exp(model->logev));
     if (!no_print) print_results(dataset, model, text_output);
-printf("best EV = %.2e\n", exp(model->logev));
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past print results\n", mpMyID()); fflush(stderr);
 #endif 

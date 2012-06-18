@@ -51,7 +51,6 @@ void em(
 {
   int alength = dataset->alength;	/* length of alphabet */
   PRIORS *priors = dataset->priors;	/* the priors */
-  BOOLEAN meme_classic = (dataset->objfun == Pv || dataset->objfun == Ev);
 
   /* create a place to save old value of theta */
   THETA theta_save;
@@ -152,6 +151,8 @@ void em(
   /* discretize, 1 m_step, get relative entropy  */
   (void) discretize(model, dataset, neg_dataset);
   /* use b=0 if using MegaP heuristic */
+  // FIXME: (NEW MEME) this means that the threshold stored in the motif 
+  // is not for the actual motif anymore.
   if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
   M_STEP(model, dataset, priors, dataset->wnsites);
   if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);

@@ -106,7 +106,6 @@ libcommon_la_LIBADD = \
 	-lm
 
 libcommon_la_SOURCES = \
-  FIXME-stpncpy.c \
   alignment.c \
   alphabet.c \
   array.c \
@@ -437,7 +436,7 @@ motiph_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 motiph_LDADD = libcommon.la 
 motiph_SOURCES = motiph.c
 
-new_starts_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+new_starts_CFLAGS = -DNEW_STARTS $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 new_starts_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 new_starts_SOURCES = \
   new_starts.c \
