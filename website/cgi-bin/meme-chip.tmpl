@@ -145,7 +145,7 @@
                 Universal Options
               </div>
               <div>
-                <h4 class="meme">Scan both DNA strands?</h4>
+                <h3 class="meme top">Scan both DNA strands?</h3>
                 <input class="meme" type="checkbox" 
                 id="norc" name="norc" value="1">
                 <label for="norc">scan given strand only</label>
@@ -160,34 +160,38 @@
                 MEME Options
               </div>
               <div>
-              <h4 class="meme">What is the expected motif site distribution?</h4>
+              <h3 class="meme top">What is the expected motif site distribution?</h3>
               <select class="meme" name="meme_dist" id="meme_dist">
-                <option value="zoops" selected><b>Zero or one</b> occurance per sequence</option>
-                <option value="zoops" ><b>One</b> occurance per sequence</option>
+                <option value="zoops" selected><b>Zero or one</b> occurrence per sequence</option>
+                <option value="zoops" ><b>One</b> occurrence per sequence</option>
                 <option value="zoops" ><b>Any number</b> of repetitions</option>
               </select> 
-              <h4 class="meme">How many motifs should MEME find?</h4>
+
+              <h3 class="meme">How many motifs should MEME find?</h3>
               <input class="meme" type="number" name="meme_nmotifs" value="3" 
               size="2" id="meme_nmotifs">
-              <h4 class="meme">What size motifs should MEME find?</h4>
-              <label for="meme_minw">Minimum size:</label>
+
+              <h3 class="meme">What width motifs should MEME find?</h3>
+              <label for="meme_minw">Minimum width:</label>
               <input class="meme" type="number" name="meme_minw" value="6" 
               size="2" id="meme_minw">
-              <label for="meme_maxw">Maximum size:</label>
+              <label style="margin-left: 2em" for="meme_maxw">Maximum width:</label>
               <input class="meme" type="number" name="meme_maxw" value="30" 
               size="2" id="meme_maxw">
-              <h4 class="meme">How many sites per motif is acceptable?</h4>
+
+              <h3 class="meme">How many sites per motif is acceptable?</h3>
               <label for="meme_minsites">Minimum sites:</label>
               <input class="meme" type="number" name="meme_minsites" value="2" 
               size="2" id="meme_minsites">
-              <label for="meme_maxsites">Maximum sites:</label>
+              <label style="margin-left: 2em" for="meme_maxsites">Maximum sites:</label>
               <input class="meme" type="number" name="meme_maxsites" value="600"
               size="3" id="meme_maxsites">
-              <h4 class="meme">Should MEME restrict the search to palindromes?</h4>
+              
+              <h3 class="meme">Should MEME restrict the search to palindromes?</h3>
               <input class="meme" type="checkbox" name="meme_pal" value="1" id="meme_pal">
               <label for="meme_pal">look for palindromes only.</label>
               </div>
-              <!-- MEME Options -->
+              <!-- /MEME Options -->
               <!-- DREME Options -->
               <div id="dreme_opts" class="more_opts" tabindex="0" 
                 onclick="more_opts(this, 'dreme options', dreme_changed, dreme_reset)"
@@ -197,7 +201,7 @@
                 DREME Options
               </div>
               <div>
-                <h4 class="meme">No DREME Options</h4>
+                <h3 class="meme top">No DREME Options</h3>
               </div>
               <!-- /DREME Options -->
               <!-- CentriMo Options -->
@@ -209,7 +213,7 @@
                 CentriMo Options
               </div>
               <div>
-                <h4 class="meme">No CentriMo Options</h4>
+                <h3 class="meme top">No CentriMo Options</h3>
               </div>
               <!-- /CentriMo Options -->
               </div>

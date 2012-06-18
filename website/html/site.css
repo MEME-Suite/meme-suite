@@ -97,6 +97,9 @@ h2.meme {
   margin: 15px 0 0;
   font-family: Arial, serif;
 }
+h2.top {
+  margin-top: 2px;
+}
 
 h3.meme {
   font-size: 0.9em; 
@@ -104,11 +107,17 @@ h3.meme {
   margin: 5px 0 0;
   font-family: Arial, serif;
 }
+h3.top {
+  margin-top: 2px;
+}
 
 h4.meme {
   font-weight: normal;
   font-style: normal;
   margin: 2px 0;
+}
+h4.top {
+  margin-top: 2px;
 }
 
 p.meme {
