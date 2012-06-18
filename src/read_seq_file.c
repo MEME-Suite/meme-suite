@@ -277,9 +277,9 @@ DATASET *read_seq_file(
   for (i=0; i<dataset->alength; i++)  
     dataset->res_freq[i] /= dataset->wgt_total_res;
 
-  // free the sequence name hash table
-  hash_destroy(ht_seq_names);
-  ht_seq_names = NULL;
+  // Dont'tfree the sequence name hash table because read_psp needs it!
+  // hash_destroy(ht_seq_names);
+  // ht_seq_names = NULL;
 
   return dataset;
 } /* read_seq_file */

@@ -143,11 +143,6 @@ EXTERN SEQ_PARAMS *start_n_end;
 /* Function prototypes */
 /***************************************************************************/
 
-extern void store_consensus(
-  MODEL *model,
-  CANDIDATE *candidates
-);
-
 extern void print_model(
    char *label,
    MODEL *model

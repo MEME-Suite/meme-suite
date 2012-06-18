@@ -93,7 +93,6 @@ int main(
   DATASET *neg_dataset;		/* the dataset of negative examples */
   MODEL *model;			/* the model */
   MODEL *best_model;		/* the best model found (so far) */
-  CANDIDATE *candidates = NULL;	/* list of candidate models */
   MOTIF_SUMMARY *motif_summaries = NULL; /* properties of final motifs */
   int n_starts = 0;		/* number of starting points */
   int nmotifs;			/* number of to find */
@@ -135,7 +134,6 @@ int main(
   if (model->all_widths)
     fprintf(stderr, "all widths from min to max\n");
   nmotifs = dataset->nmotifs;		/* number of motifs to find */
-  Resize(candidates, model->max_w+2, CANDIDATE);        /* motif candidates; max_w+2 in case -pal given */
   Resize(motif_summaries, nmotifs, MOTIF_SUMMARY);
 
 #ifdef UNIX
@@ -167,7 +165,6 @@ int main(
     S_POINT *s_points = NULL;		/* array of starting points */
     int i_start;			/* index in s_points */
     char *e_cons = dataset->p_point->e_cons0[imotif-1];	/* consensus sequence */
-    int best_w = 0;			/* best width */
     double best_sig;			/* motif significance */
     int iter = 0;                       /* total number of EM iterations */
 
@@ -191,12 +188,6 @@ int main(
 
     /* leave loop if no starts found */
     if (n_starts == 0) break;
-
-    /* tag each candidate width as unused; max_w+1 in case -pal given */
-    for (i=0; i<=model->max_w+1; i++) {
-      candidates[i].sig = BIG;
-      candidates[i].s_point = NULL;
-    }
 
     /* run EM on each start and save best final model for each final width */
     best_sig = BIG;				/* best motif significance */
@@ -246,10 +237,10 @@ int main(
 
       /* store model as a candidate for best model;
 	 save model if best so far */
-      if (save_candidate(model, dataset, s_point, candidates, best_sig)) {
-        best_w = model->w;			/* new best width */
+      double sig = dataset->objfun==Pv ? model->logpv : model->logev;
+      if (sig < best_sig) {
         SWAP(MODEL*, model, best_model);	/* save model as best_model */
-        best_sig = candidates[best_w].sig;	/* new best significance */
+        best_sig = sig;				// new best significance
       }
     } /* starting point loop */
 
@@ -258,7 +249,7 @@ int main(
 
 #ifdef PARALLEL
     /* Copy the consensus sequence into the model. */
-    store_consensus(model, candidates);
+    //store_consensus(model, candidates);
 
     /* Do the reduction. */
     reduce_across_models(model, dataset->alength);
@@ -295,15 +286,7 @@ int main(
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: at print results\n", mpMyID()); fflush(stderr);
 #endif 
-    if (!no_print) {
-      print_results(
-        dataset,
-        neg_dataset,
-        model,
-        candidates,
-        text_output
-      );
-    }
+    if (!no_print) print_results(dataset, model, text_output);
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past print results\n", mpMyID()); fflush(stderr);
 #endif 
@@ -487,7 +470,6 @@ int main(
 
   free_model(model);  
   free_model(best_model);
-  free(candidates);
   free_2array(dataset->map, dataset->alength + 1);
   free_2array(dataset->lomap, dataset->alength + 1);
   free(dataset->command);

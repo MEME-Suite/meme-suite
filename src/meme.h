@@ -207,20 +207,20 @@ typedef struct p_point {
 
 /* starting point */
 typedef struct s_point {
-  double score;     /* log likelihood ratio of starting point */
-  int iseq;                     /* sequence number of starting point */
-  int ioff;                     /* sequence offset of starting point */
-  int w0;     /* start width for motif */
-  double nsites0;   /* start nsites0 for motif */
-  double wgt_nsites;    /* effective (weighted) number of sites */
-  char *e_cons0;    /* integer encoded starting subsequence */
-  char *cons0;      /* character initial consensus */
-  HEAP *seed_heap;    /* This heap will contain the best seeds for this pair
-                         of values, (w0, nsites0). */
-  BOOLEAN evaluate;   /* This indicates whether or not to store the result
-                         at this s_point, when evaluating a seed under an
-                         objective function. */
-  double sig;         /* significance of the LLR_POP "score" value */
+  double score;			/* log likelihood ratio of starting point */
+  int iseq;			/* sequence number of starting point */
+  int ioff;			/* sequence offset of starting point */
+  int w0;			/* start width for motif */
+  double nsites0;		/* start nsites0 for motif */
+  double wgt_nsites;		/* effective (weighted) number of sites */
+  char *e_cons0;		/* integer encoded starting subsequence */
+  char *cons0;			/* character initial consensus */
+  HEAP *seed_heap;		/* This heap will contain the best seeds 
+				for this pair of values, (w0, nsites0). */
+  BOOLEAN evaluate;   		/* This indicates whether or not to store the 
+				result at this s_point, when evaluating a 
+				seed under an objective function. */
+  double sig;			/* significance of the LLR_POP "score" value */
 } S_POINT;
 
 /* candidate final model */

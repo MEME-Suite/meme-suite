@@ -22,12 +22,4 @@ void erase(
   MODEL *model		/* the model */
 );
 
-BOOLEAN save_candidate(
-  MODEL *model,		/* final model */
-  DATASET *dataset,	/* the dataset */
-  S_POINT *s_point,	/* starting point */
-  CANDIDATE *candidates,/* candidate for best model of width */
-  double best_sig	/* best motif significance */
-);
-
 #endif

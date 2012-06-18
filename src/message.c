@@ -148,32 +148,6 @@ void balance_loop1(SAMPLE **samples, int n_samples)
 
 /**********************************************************************
  *
- * void store_consensus
- *
- * Because the reduction across models does not include the
- * candidates, we must transfer the human-readable consensus string
- * into the model so that it can be printed later.
- *
- * This function is called by 'meme.c'.
- **********************************************************************/
-void store_consensus(MODEL *model, CANDIDATE *candidates)
-{
-    int w = model->w;				/* width of motif */
-    S_POINT *s_point = candidates[w].s_point; 	/* starting point for model */
-
-    /* Make sure we have at least one candidate. */
-    if (s_point == NULL) {
-      /* Guarantee that this model won't get chosen. */
-      model->logev = log(BIG);
-    } else {
-      /*fprintf(stderr, "%d: BEFORE consensus=%s\n", mpMyID(),
-	s_point->cons0);*/
-      strcpy(model->cons0, s_point->cons0);
-    }
-} /* store_consensus */
-
-/**********************************************************************
- *
  * void save_theta_ptrs
  *
  * When we broadcast the winning model, the array of pointers in that

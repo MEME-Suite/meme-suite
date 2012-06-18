@@ -75,11 +75,6 @@ static char *stars = NULL;
 /* number of different integral score values for computing p-values */
 #define PVAL_RANGE 100
 
-/* stepsize and size of smoothing window for get_q */
-#define NSTEPS 100
-/*#define WINDOW (NSTEPS/10)*/
-#define WINDOW 0
-
 /* round double to integer; round up if half way between */
 /* only works for positive numbers */
 #ifndef NINT
@@ -147,12 +142,6 @@ static void print_logo(
   MODEL *model,       /* the model */
   DATASET *dataset    /* the dataset */
 );
-static void print_candidates(
-  CANDIDATE *candidates, /* list of candidate models IN */
-  DATASET *dataset,      /* the dataset IN */
-  int max_w,             /* maximum width for motifs IN */
-  FILE *outfile          /* stream for output IN */
-);
 static ACCURACY *get_thresh(
   int w,        /* width of motif */
   LOGODDS logodds1,     /* log-odds matrix: LOG2(m_ij/b_j) */
@@ -171,17 +160,6 @@ static double meme_score_sequence(
 static int s_compare(
   const void *v1,
   const void *v2
-);
-static double get_q(
-  int nsteps,         /* try nsteps from 0 to 1 */
-  int window,         /* smoothing window radius */
-  int w,          /* width of motif */
-  THETA theta,          /* motif theta */
-  THETA neg_theta,        /* anti-motif theta */
-  double *back,         /* background motif */
-  DATASET *dataset,       /* the dataset */
-  DATASET *neg_dataset,       /* negative examples */
-  char *str_space   /* space for printing strand direction */
 );
 static LO *create_lo(
   int imotif,       /* load number of motif */
@@ -378,9 +356,7 @@ void record_results(
 /**********************************************************************/
 void print_results(
   DATASET *dataset,      /* the dataset IN */
-  DATASET *neg_dataset,  /* negative examples IN */
   MODEL *model,          /* the model */
-  CANDIDATE *candidates, /* candidate models found IN */
   FILE* outfile          /* file for text output IN */
 )
 {
@@ -429,11 +405,6 @@ void print_results(
   /* get p-value and E-value of motif */
   exp10_logx(model->logpv/log(10.0), m1, e1, 1);
   exp10_logx(model->logev/log(10.0), m2, e2, 1);
-
-  /* print the significant models */
-  if (VERBOSE) {
-    print_candidates(candidates, dataset, max_w, outfile);
-  }
 
   /* print the results for the model as a whole */
   fprintf(
@@ -1255,54 +1226,6 @@ static char *get_regexp(
   return re;
 } /* get_regexp */
 
-/**********************************************************************/
-/*
-  print_candidates
-
-  Print the candidate models found.
-
-*/
-/**********************************************************************/
-static void print_candidates(
-  CANDIDATE *candidates, /* list of candidate models IN */
-  DATASET *dataset,      /* the dataset IN */
-  int max_w,             /* maximum width for motifs IN */
-  FILE* outfile          /* file for text output IN */
-)
-{
-  int i, w;
-  int hdr = 35;
-  int tail = PAGEWIDTH - hdr;
-  double m, e;      /* for printing signficance */
-
-  fprintf(outfile, "\nCandidate motifs:\n");
-  fprintf(outfile, "width nsites  ll        signif     consensus\n");
-  fprintf(outfile, "----- ------  --------- ---------- ---------\n");
-
-  for (w=1; w<=max_w; w++) {
-
-    if (candidates[w].sig > 1) continue;  /* skip unused candidates */
-
-    exp10_logx(candidates[w].sig/log(10.0), m, e, 3);
-
-    fprintf(
-      outfile,
-      "%5d %6.1f %c%9.0f %5.3fe%+04.0f ",
-      w,
-      candidates[w].lambda * wps(dataset, w),
-      (candidates[w].pal ? 'P' : ' '),
-      candidates[w].ll,
-      m, e
-    );
-    fprintf(outfile, "%-*.*s\n", tail, tail, candidates[w].cons);
-    for (i=tail; i < w; i+=tail) {
-      fprintf(
-        outfile, "%*.*s%-*.*s\n", hdr, hdr, "",
-        tail, tail, candidates[w].cons+i
-      );
-    }
-  }
-} /* print_candidates */
 
 /**********************************************************************/
 /*
@@ -1687,76 +1610,6 @@ static int s_compare(
   return ((diff > 0) ? -1 : ( (diff < 0) ? 1 : 0) );
 } /* s_compare */
 
-
-/**********************************************************************/
-/*
-  get_q
-
-  Get the value of q which gives the optimal ROC on the training
-  set.
-*/
-/**********************************************************************/
-static double get_q(
-  int nsteps,         /* try nsteps from 0 to 1 */
-  int window,         /* smoothing window radius */
-  int w,          /* width of motif */
-  THETA theta,          /* motif theta */
-  THETA neg_theta,        /* anti-motif theta */
-  double *back,         /* background motif */
-  DATASET *dataset,       /* the dataset */
-  DATASET *neg_dataset,       /* negative examples */
-  char *str_space     /* space for printing strand direction */
-)
-{
-  int i, j;
-  double *roc = NULL;       /* array to hold roc(q) */
-  double smooth_roc;        /* smoothed value of roc */
-  double best_roc;        /* maximum roc */
-  double q=0;         /* mixing parameter */
-  double incr = 1.0/nsteps;     /* increment for q */
-  LOGODDS logodds;        /* motif log-odds matrix */
-  ACCURACY *acc;        /* get_thresh struct */
-  int alength = dataset->alength;   /* length of alphabet */
-
-  /* create ROC array */
-  Resize(roc, nsteps+1, double);
-
-  /*
-    get roc for different values of q
-  */
-  for (i=0; i<=nsteps; i++) {
-    q = i * incr;
-    logodds = make_log_odds(theta, neg_theta, back, q, w, alength);
-    acc = get_thresh(w, logodds, NULL, dataset, neg_dataset, FALSE);
-    roc[i] = acc->roc;        /* save roc for this q */
-    myfree(acc);        /* free up space */
-  } /* get roc */
-
-  /*
-    smooth ROC and find q that gives maximum
-  */
-  best_roc = 0;
-  for (i=0; i<=nsteps; i++) {
-    double avg = 0;
-    int cnt = 0;
-    for (j=MAX(0,i-window); j<=MIN(nsteps, i+window); j++) {
-      avg += roc[j];
-      cnt++;
-    }
-    smooth_roc = avg/cnt;
-    if (smooth_roc > best_roc) {
-      best_roc = smooth_roc;
-      q = i * incr;
-    }
-    /*printf("q= %8.3f smoothed_roc= %8.5f\n", i*incr, smooth_roc);*/
-  } /* smooth ROC and get max */
-
-  myfree(roc);          /* release space */
-
-  printf("Q= %8.3f ROC= %8.3f\n", q, best_roc);
-
-  return q;
-}
 
 /**********************************************************************/
 /*
