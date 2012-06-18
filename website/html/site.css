@@ -258,14 +258,16 @@ div.bottom_footer ul li {
 
 div.more_opts {
   /* heading font styling */
-  font-variant: small-caps;
+  font-size: 1em; 
+  font-style: normal;
+  font-family: Arial, serif;
   font-weight: bold;
   /* curved border */
   border: 2px outset #02656A;
   border-radius: 5px;
   /* padding */
-  margin-bottom: 0;
-  padding: 3px 5px;
+  margin: 0;
+  padding: 2px 5px;
   /* background failback */
   background: #02656A;
   /* background gradient on modern browsers */ 
