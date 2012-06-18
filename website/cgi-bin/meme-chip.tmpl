@@ -135,6 +135,7 @@
               </div>
               <!-- /job queue -->
               <!-- Advanced Options -->
+              <div style="padding:5px 0; width:70%;">
               <div id="adv_opts" class="more_opts" tabindex="0" 
                 onclick="more_opts(this, 'advanced options', adv_changed, adv_reset)"
                 onkeypress="more_opts_key(event, this, 'advanced options', adv_changed, adv_reset)">
@@ -147,6 +148,17 @@
                 <input class="meme" type="checkbox" 
                 id="norc" name="norc" value="1">
                 <label for="norc">scan given strand only</label>
+              </div>
+              <div id="meme_opts" class="more_opts" tabindex="0" 
+                onclick="more_opts(this, 'advanced options', meme_changed, meme_reset)"
+                onkeypress="more_opts_key(event, this, 'advanced options', meme_changed, meme_reset)">
+                <span class="collapsed">&#x25B6;</span>
+                <span class="expanded">&#x25BC;</span>
+                MEME Options
+              </div>
+              <div>
+              <h2 class="meme">Some MEME Options</h2>
+              </div>
               </div>
               <!-- /Advanced Options -->
               <!-- Search and clear buttons -->

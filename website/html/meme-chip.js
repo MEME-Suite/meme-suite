@@ -39,6 +39,13 @@ function adv_reset() {
   $("norc").checked = false;
 }
 
+function meme_changed() {
+  return false;
+}
+
+function meme_reset() {
+}
+
 function upload_secondaries_enable(enable) {
   $('db_upload_div').style.display = (enable ? 'block' : 'none');
 }
@@ -52,6 +59,7 @@ function on_page_show() {
   pasted_sequences_enable($('use_pasted').checked);
   upload_secondaries_enable($('motif_db').value == 'upload');
   toggle_class($('adv_opts'), 'expanded', adv_changed());
+  toggle_class($('meme_opts'), 'expanded', meme_changed());
 }
 
 function on_form_submit() {
