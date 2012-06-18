@@ -257,6 +257,8 @@ div.bottom_footer ul li {
 }
 
 div.more_opts {
+  /* make it behave like a link */
+  cursor: pointer;
   /* heading font styling */
   font-size: 1em; 
   font-style: normal;
