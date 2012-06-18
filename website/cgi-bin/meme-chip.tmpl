@@ -135,16 +135,14 @@
               </div>
               <!-- /job queue -->
               <!-- Advanced Options -->
-              <div>
-              <img id="adv_open" src="../images/plus.png" 
-              onclick="advanced_options(true)">
-              <img id="adv_close" src="../images/minus.png" 
-              style="display:none" onclick="advanced_options(false)">
-              <input type="checkbox" id="adv_state" value="1" 
-              style="display:none" onclick="advanced_options(this.checked)">
-              <label for="adv_enabled">Advanced Options</label>
+              <div id="adv_opts" class="more_opts" tabindex="0" 
+                onclick="more_opts(this, 'advanced options', adv_changed, adv_reset)"
+                onkeypress="more_opts_key(event, this, 'advanced options', adv_changed, adv_reset)">
+                <span class="collapsed">&#x25B6;</span>
+                <span class="expanded">&#x25BC;</span>
+                Advanced Options
               </div>
-              <div id="adv_area" style="display:none">
+              <div>
                 <h2 class="meme">Scan both DNA strands?</h4>
                 <input class="meme" type="checkbox" 
                 id="norc" name="norc" value="1">

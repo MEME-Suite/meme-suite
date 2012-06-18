@@ -30,6 +30,15 @@ function check() {
   return true;
 }
 
+function adv_changed() {
+  if ($("norc").checked) return true;
+  return false;
+}
+
+function adv_reset() {
+  $("norc").checked = false;
+}
+
 function upload_secondaries_enable(enable) {
   $('db_upload_div').style.display = (enable ? 'block' : 'none');
 }
@@ -42,7 +51,7 @@ function pasted_sequences_enable(enable) {
 function on_page_show() {
   pasted_sequences_enable($('use_pasted').checked);
   upload_secondaries_enable($('motif_db').value == 'upload');
-  advanced_options();
+  toggle_class($('adv_opts'), 'expanded', adv_changed());
 }
 
 function on_form_submit() {
@@ -56,16 +65,3 @@ function on_form_reset() {
 function on_ch_db() {
   upload_secondaries_enable($('motif_db').value == 'upload');
 }
-
-function advanced_options(enable) {
-  var checkbox = $("adv_state");
-  if (typeof enable === "undefined") {
-    enable = checkbox.checked;
-  } else {
-    checkbox.checked = enable;
-  }
-  $("adv_open").style.display = (enable ? "none" : "inline");
-  $("adv_close").style.display = (enable ? "inline" : "none");
-  $("adv_area").style.display = (enable ? "block" : "none");
-}
-

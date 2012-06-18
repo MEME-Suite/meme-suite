@@ -1,3 +1,8 @@
+/*
+ * $
+ *
+ * Shorthand for document.getElementById.
+ */
 function $(id) {
   return document.getElementById(id);
 }
@@ -83,3 +88,75 @@ function help_popup(activator, popup_id) {
   pop.style.top = pop_top + "px";
 }
 
+/*
+ * toggle_class
+ *
+ * Adds or removes a class from the node. If the parameter 'enabled' is not 
+ * passed then the existence of the class will be toggled, otherwise it will be
+ * included if enabled is true.
+ */
+function toggle_class(node, cls, enabled) {
+  var classes = node.className;
+  var list = classes.replace(/^\s+/, '').replace(/\s+$/, '').split(/\s+/);
+  var found = false;
+  for (var i = 0; i < list.length; i++) {
+    if (list[i] == cls) {
+      list.splice(i, 1);
+      i--;
+      found = true;
+    }
+  }
+  if (typeof enabled === 'undefined') {
+    if (!found) list.push(cls);
+  } else {
+    if (enabled) list.push(cls);
+  }
+  node.className = list.join(" ");
+}
+
+/*
+ * has_class
+ *
+ * Checks for the existance of a class on a node.
+ */
+function has_class(node, cls) {
+  var classes = node.className;
+  var list = classes.replace(/^\s+/, '').replace(/\s+$/, '').split(/\s+/);
+  for (var i = 0; i < list.length; i++) {
+    if (list[i] == cls) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/*
+ * more_opts
+ *
+ * Shows more options by toggling an expansion section.
+ * When hiding the expanded options it checks if they've
+ * changed by calling a caller defined function and gives
+ * the user a chance to abort. If the user continues the
+ * options are hidden and reset to their defaults by calling
+ * another caller defined function.
+ */
+function more_opts(node, sec_name, fn_changed, fn_reset) {
+  if (has_class(node, 'expanded')) {
+    if (fn_changed()) {
+      if (!confirm("Reset " + sec_name + " to the default?")) return;
+    }
+    fn_reset();
+  }
+  toggle_class(node, 'expanded');
+}
+
+/*
+ * more_opts_key
+ *
+ * Calls more_opts when spacebar has been pressed.
+ */
+function more_opts_key(evt, node, sec_name, fn_changed, fn_reset) {
+  if (evt.which == 32 || evt.keyCode == 32) {
+    more_opts(node, sec_name, fn_changed, fn_reset);
+  }
+}
