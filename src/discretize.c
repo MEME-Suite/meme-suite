@@ -485,8 +485,7 @@ static double discretize_llr(
 
       if (TRACE) 
         printf(
-        "ini_w %d ma_w %d w %d ma_off %d off %d log_pv %f init cons %*.*s\n", 
-        ini_w, ma_w, w, ma_off, l_off, log_pv, w, w, model->cons0+l_off+ma_off);
+        "ini_w %d ma_w %d w %d ma_off %d off %d log_pv %f\n", ini_w, ma_w, w, ma_off, l_off, log_pv);
 
       /* save if best so far: better log_pv */
       if (RNDEPS < best_log_pv - log_pv) {
@@ -525,9 +524,8 @@ static double discretize_llr(
 
   if (TRACE) 
    printf( 
-   "ini_w %d ma_w %d w %d ma_off %d off %d nsites %d pv %9.2e EV %9.2e cons %*.*s %s\n",
-    ini_w, ma_w, best_w, ma_off, best_off, best_nsites, exp(best_log_pv), 
-    exp(best_log_ev), best_w, best_w, (model->cons0)+best_off, model->cons0);
+   "ini_w %d ma_w %d w %d ma_off %d off %d nsites %d pv %9.2e EV %9.2e\n",
+    ini_w, ma_w, best_w, ma_off, best_off, best_nsites, exp(best_log_pv), exp(best_log_ev));
 
   return best_nsites; 
 } /* discretize_llr */

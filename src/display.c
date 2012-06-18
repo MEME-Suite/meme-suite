@@ -429,8 +429,7 @@ void print_results(
 
   /* print results for motif */
   if (VERBOSE) {
-    char *cons0 = model->cons0;
-    fprintf(outfile, "\n(best) %s --> %s\n", cons0, cons);
+    fprintf(outfile, "\n(best) %s\n", cons);
     fprintf(
       outfile,
       "(best) w %3d nsites %5.1f lambda %8.7f RE/col %6.3f\n",

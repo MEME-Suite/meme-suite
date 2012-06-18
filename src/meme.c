@@ -37,7 +37,6 @@
 *								       	*
 ************************************************************************/
 
-/* 5-26-00 tlb; initialize model->cons0 in init_model */
 /* 10-3-99 tlb; replace nrdb with back */
 /* 7-29-99 tlb; set model->pal correctly in init_model */
 /* 7-02-99 tlb; in erase normalize z_ij to 1.0 so erasing will be complete */
@@ -249,6 +248,7 @@ int main(
 
 #ifdef PARALLEL
     /* Copy the consensus sequence into the model. */
+    // FIXME: need to add something here for parallel mode?
     //store_consensus(model, candidates);
 
     /* Do the reduction. */

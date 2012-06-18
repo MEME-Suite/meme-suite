@@ -180,7 +180,6 @@ typedef struct Model {
   double nsites_obs;	/* observed number of sites */
   int nsites_dis;	/* number of sites after discretization */
   char cons[MAXSITE+1];	/* consensus sequence of motif */
-  char cons0[MAXSITE+1];	/* character initial consensus */
   double rentropy[MAXSITE];	/* relative entropy of each column of motif */
   double rel;		/* average relative entropy per col */
   double ic;		/* information content of motif */

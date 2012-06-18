@@ -6,14 +6,6 @@
 *								       *
 ***********************************************************************/
 
-/* 5-26-00 tlb; add cons0 to copy_model */
-/* 5-23-00 tlb; fix finding of sites for OOPS to reflect scaling of zij */
-/* 7-29-99 tlb; add nsites and nsites_obs to copy_model */
-/* 7-27-99 tlb; add rentropy to MODEL; rem. p_point, nmotifs from create_model*/
-/* 7-14-99 tlb; move get_sites and make_log_odds here from display.c */
-/* 7-02-99 tlb; add logtheta to model, lambda_obs to copy_model */
-/* 6-28-99 tlb; remove sigma from model, add psites */
-
 #include "calculate_p_y.h"
 #include "meme.h"
 #include <stdio.h>
@@ -53,8 +45,6 @@ BOOLEAN init_model(
   if (s_point->score == LITTLE) { return FALSE; }
 
   /* initialize the new motif */
-  strcpy(model->cons0, s_point->cons0);
-  if (VERBOSE) { fprintf(stderr, "\nStarting point: %s\n", model->cons0); }
   w0 = model->w = model->pw = s_point->w0;
   init_theta(model->theta, s_point->e_cons0, w0, dataset->map,dataset->alength);
 
@@ -65,8 +55,6 @@ BOOLEAN init_model(
   /* initialize prior estimate of number of sites */
   model->psites = s_point->nsites0;
 
-//FIXME:
-//  printf("start_point: score %f cons %s\n", s_point->score, s_point->cons0);
   if (PRINTALL) {
     printf("component %2d: lambda= %8.6f ps= %8.0f\n",
       1, model->lambda, wps(dataset, w0));
@@ -183,7 +171,6 @@ MODEL *create_model(
   model->w = 0;
   model->max_w = max_w;
   model->cons[0] = 0;
-  model->cons0[0] = 0;
 
   model->iter = 0;
   return model;
@@ -231,7 +218,6 @@ void copy_model(
   m2->nsites_obs = m1->nsites_obs;
   m2->nsites_dis = m1->nsites_dis;
   strcpy(m2->cons, m1->cons); 
-  strcpy(m2->cons0, m1->cons0); 
   for (i=0; i<m1->w; i++) {
     m2->rentropy[i] = m1->rentropy[i];
   }
