@@ -7,7 +7,9 @@
 *                                                                      *
 ***********************************************************************/
 
+#ifdef MAIN
 #define DEFINE_GLOBALS
+#endif
 #include "meme.h"
 #include "general.h"
 #include "dir.h"
@@ -36,17 +38,6 @@ static int _word_nsites = 100;
 static int _imotif;
 
 //VERBOSE_T verbosity = NORMAL_VERBOSE;
-
-typedef enum {Minp, Minpop} MASK_COMB_TYPE;
-typedef enum {Sym, Tri} MASK_TYPE;
-
-// struct for enrichment
-typedef struct enrichment_stats {
-  int count;			// number of sequences with word
-  int neg_count;		// number of negative sequences with word
-  int last;			// index of last sequence with word
-  double log_pvalue;		// p-value of word
-} ENRICHMENT_STATS;
 
 /*
   subroutines
@@ -879,69 +870,75 @@ STRING_LIST_T *create_mask_list(
   MASK_TYPE mtype,		// type of mask:
 				//   Sym - symmetrical
 				//   Tri - spaced triples
-  int w,			// word length
+  int min_w,			// minimum word length
+  int max_w,			// maximum word length
   int min_key,			// mininum key length
   int max_key,			// maximum key length
   BOOLEAN revcomp 		// TRUE if scoring both DNA strands
 ) {
+  int i, w, w_key;
+
+  // Create list of masks.
   STRING_LIST_T *masks = new_string_list();
-  int i, w_key;
 
   if (mask) {					// use given mask
     add_string(mask, masks);
-
   } else {					// create list of masks
 
-    // Loop over key width.
-    for (w_key=min_key; w_key<=max_key; w_key++) {
+    // Loop over word width.
+      for (w=min_w; w<=max_w; w++) {
 
-      if (w<w_key) break;			// key too big
+      // Loop over key width.
+      for (w_key=min_key; w_key<=max_key; w_key++) {
 
-      // create space for mask
-      mask = NULL;
-      Resize(mask, w+1, char); 
-      mask[w] = '\0';
+	if (w<w_key) break;			// key too big
 
-      if (mtype == Sym) {			// symmetrical mask
+	// create space for mask
+	mask = NULL;
+	Resize(mask, w+1, char); 
+	mask[w] = '\0';
 
-	// Create a mask: XXnnXX or XXnXnnXX
-	for (i=0; i<w; i++) mask[i] = 'n';
-	// put key positions at ends of mask 
-	for (i=0; i<w_key/2; i++) mask[i] = mask[w-i-1] = 'X';
-	// put remaining key position in center of mask
-	if (w_key % 2) mask[w/2] = 'X'; 
-	// put mask in list
-	add_string(mask, masks);
+	if (mtype == Sym) {			// symmetrical mask
 
-      } else if (mtype == Tri) {		// spaced triples
-
-	// Create masks with 1/3 of key positions at each end, 1/3
-	// together at each possible intermediate position: 
-	// eg: XXXXnnnXX, XXnXXnnXX, XXnnXXnXX, XXnnnXXXX
-	// Note: If scoring both DNA strands, best_score(mask) = best_score(reverse(mask))
-        // so only make 1/2 as many masks.
-	int end_size = w_key/3;			// number of X's at ends
-	int int_size = w_key - 2*end_size;	// number of X's in middle
-	int left_end = end_size-1;		// last position of left X's
-	int right_start = w-end_size;		// first position of right X's
-	int nmp = w-w_key+1;			// number of spots for middle X's
-	int i_mp;				// start of middle X's
-        // Reduce number of masks by 1/2 if scoring both DNA strands
-        if (revcomp) nmp = (nmp+1)/2;
-	// Create a mask for each possible position for intermediate X's.
-	for (i_mp=end_size; i_mp<end_size+nmp; i_mp++) {
-	  // Initialize the end X's and the middle n's.
-	  for (i=0; i<w; i++) mask[i] = (i<=left_end || i>=right_start) ? 'X' : 'n';
-	  // Insert the middle X's.
-	  for (i=i_mp; i<i_mp+int_size; i++) mask[i] = 'X';
+	  // Create a mask: XXnnXX or XXnXnnXX
+	  for (i=0; i<w; i++) mask[i] = 'n';
+	  // put key positions at ends of mask 
+	  for (i=0; i<w_key/2; i++) mask[i] = mask[w-i-1] = 'X';
+	  // put remaining key position in center of mask
+	  if (w_key % 2) mask[w/2] = 'X'; 
 	  // put mask in list
 	  add_string(mask, masks);
+
+	} else if (mtype == Tri) {		// spaced triples
+
+	  // Create masks with 1/3 of key positions at each end, 1/3
+	  // together at each possible intermediate position: 
+	  // eg: XXXXnnnXX, XXnXXnnXX, XXnnXXnXX, XXnnnXXXX
+	  // Note: If scoring both DNA strands, best_score(mask) = best_score(reverse(mask))
+	  // so only make 1/2 as many masks.
+	  int end_size = w_key/3;			// number of X's at ends
+	  int int_size = w_key - 2*end_size;	// number of X's in middle
+	  int left_end = end_size-1;		// last position of left X's
+	  int right_start = w-end_size;		// first position of right X's
+	  int nmp = w-w_key+1;			// number of spots for middle X's
+	  int i_mp;				// start of middle X's
+	  // Reduce number of masks by 1/2 if scoring both DNA strands
+	  if (revcomp) nmp = (nmp+1)/2;
+	  // Create a mask for each possible position for intermediate X's.
+	  for (i_mp=end_size; i_mp<end_size+nmp; i_mp++) {
+	    // Initialize the end X's and the middle n's.
+	    for (i=0; i<w; i++) mask[i] = (i<=left_end || i>=right_start) ? 'X' : 'n';
+	    // Insert the middle X's.
+	    for (i=i_mp; i<i_mp+int_size; i++) mask[i] = 'X';
+	    // put mask in list
+	    add_string(mask, masks);
+	  }
+	} else {
+	  die("Unknown mask type: %d\n", mtype);
 	}
-      } else {
-	die("Unknown mask type: %d\n", mtype);
-      }
-    } // key width
-  } 
+      } // key width
+    } // word width 
+  }
 
   // Return.
   return(masks);
@@ -997,14 +994,16 @@ MODEL *run_em_from_masked_word(
   // initialize the model
   fprintf(stderr, "creating model (%s %d)...\n", word, pos_count);
   MODEL *model = create_model(Zoops, pos_dataset->invcomp, w, pos_dataset->alength);
+  model->min_w = model->max_w = w;
+  model->min_nsites = 2;
+  model->max_nsites = pos_dataset->n_samples;
   fprintf(stderr, "initializing model...\n");
   BOOLEAN ok = init_model(&sp, model, pos_dataset, 1);
 
   // run EM
   fprintf(stderr, "running EM...\n");
-  //FIXME
-  model->imotif = _imotif;
   em(model, pos_dataset, neg_dataset);
+  //FIXME
   fprintf(stderr, "\n\nMOTIF %s nsites %d E-value %.2e\n", model->cons, model->nsites_dis, exp(model->logev));
 
   // Return.
@@ -1138,16 +1137,7 @@ char *sum_neg_logp_of_masked_words(
 MODEL *new_starts(
   DATASET *pos_dataset,		// the (positive) sequences
   DATASET *neg_dataset,  	// the negative sequences
-  MASK_TYPE mtype,		// type of mask:
-				//   Sym - symmetrical
-				//   Tri - spaced triples
-  MASK_COMB_TYPE mctype,	// combine masks of same width and choose:
-				//   Minpop - actual word with min product of p-values
-				//   Minp - masked word with min p-value
-  int min_w,			// mininum word length
-  int max_w,			// maximum word length
-  int min_key,			// mininum key length
-  int max_key,			// maximum key length
+  MASK_COMB_TYPE mctype,	// way to choose masks
   char *mask			// word mask
 )
 {
@@ -1156,19 +1146,19 @@ MODEL *new_starts(
 
   BOOLEAN single_mask = (mask != NULL);		// just run using this mask
 
-  BOOLEAN revcomp = (pos_dataset->dna &&  pos_dataset->invcomp);
-
-  // FIXME: check that sequence lengths are compatible (all same?)
-
-  // Create a sequence length histogram for speed.
-  pos_dataset->seq_len_hist = create_seq_length_hist(pos_dataset);
+  BOOLEAN revcomp = (pos_dataset->dna && pos_dataset->invcomp);
 
   // Find the best starting point for each width and run EM from it.
   int w;
+  int min_w = pos_dataset->min_w;
+  int max_w = pos_dataset->max_w;
+  int min_key = pos_dataset->min_key;
+  int max_key = pos_dataset->max_key;
+  MASK_TYPE mtype = pos_dataset->mask_type;
   for (w=min_w; w<=max_w; w++) {
 
     // Create a list of word masks of current length.
-    STRING_LIST_T *masks = create_mask_list(mask, mtype, w, min_key, max_key, revcomp);
+    STRING_LIST_T *masks = create_mask_list(mask, mtype, w, w, min_key, max_key, revcomp);
     int n_masks = get_num_strings(masks);
 
     //
@@ -1279,7 +1269,40 @@ void new_erase(
 
 } // new_erase
 
+/**********************************************************************/
+/*
+	get_start_from_mask_and_run_em
+*/
+/**********************************************************************/
+MODEL *get_start_from_mask_and_run_em(
+  DATASET *pos_dataset,		// the (positive) sequences
+  DATASET *neg_dataset,  	// the negative sequences
+  char *mask			// word mask
+) {
+  char *key; 
+  int pos_count; 
+  double logp;
 
+  // Score words in positive dataset.
+  HASH_TABLE pos_words = new_starts_one_mask(pos_dataset, neg_dataset, mask);
+
+  // Get best word from hash_table.
+  char *word = get_best_word_from_hash_table(pos_words, mask, &key, &pos_count, &logp);
+
+  // Run EM starting from the best word found.
+  MODEL *model = run_em_from_masked_word(pos_dataset, neg_dataset, pos_words, mask);
+
+  // Free space;
+  myfree(word);
+  hash_destroy(pos_words);
+
+  // Return.
+  return(model);
+
+} // get_start_from_mask_and_run_em
+
+
+#ifdef MAIN
 /**********************************************************************/
 /*
 	Test program for linear-time algorithms for chosing starting 
@@ -1310,7 +1333,7 @@ int main(
   char *posfile = NULL;	/* positive examples */
   char *negfile = NULL;	/* negative examples */
   char *alph = "DNA";	/* default alphabet IUPAC protein 1-letter */
-  int mtype = Tri;	// Default: spaced triples
+  MASK_TYPE mtype = Tri;// Default: spaced triples
   char *cmtype = NULL;	// input string for mtype
   int mctype = Minp;	// Default: masked word of given width with min. p-value
   char *cmctype = NULL;	// input string for mctype
@@ -1491,6 +1514,13 @@ int main(
   pos_dataset->wnsites = wnsites;
   pos_dataset->distance = distance;
   pos_dataset->objfun = obj_fun;
+  pos_dataset->min_w = min_w;
+  pos_dataset->max_w = max_w;
+  pos_dataset->mask_type = mtype;
+  pos_dataset->min_key = min_key;
+  pos_dataset->max_key = max_key;
+  // Create a sequence length histogram for speed.
+  pos_dataset->seq_len_hist = create_seq_length_hist(pos_dataset);
 
   // Get the negative sequences if file given and set up negative dataset.
   if (negfile) {
@@ -1503,7 +1533,12 @@ int main(
     neg_dataset->wnsites = wnsites;
     neg_dataset->distance = distance;
     neg_dataset->objfun = obj_fun;
+  } else {
+    //FIXME:
+    die("SE objective function not supported yet in discretize().\nPlease provide a negative dataset.\n");
   }
+
+  // FIXME: check that sequence lengths are compatible (all same?)
 
   // FIXME: Print changeset.
   system("csh -c 'set dir = ~/meme_hg/new-stats/src; hg log -l 1 $dir/new_starts.c | grep changeset: ; ls -l $dir/new_starts.c | colex 6 7 8 9'");
@@ -1522,7 +1557,7 @@ int main(
   _imotif = imotif;
 
     // Search for most "enriched" starting points and run EM from best one.
-    model = new_starts(pos_dataset, neg_dataset, mtype, mctype, min_w, max_w, min_key, max_key, mask);
+    model = new_starts(pos_dataset, neg_dataset, mctype,  mask);
     fprintf(stdout, "\nMOTIF %s\n", model->cons);
     print_theta(imotif+1, 1, model->nsites_dis, model->theta, model->w, model->logev, "", pos_dataset, stdout);
     fflush(stdout);
@@ -1553,3 +1588,4 @@ int main(
 
   return(0);
 } // main
+#endif

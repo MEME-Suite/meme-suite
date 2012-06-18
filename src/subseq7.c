@@ -419,7 +419,7 @@ void get_pY_over_thresh(
     if (lseq < w) continue;			/* skip if too short */
 
     for (j=0; j<=last_j; j++) {			/* subsequence */
-      if (pY[j] > t) {				// site found
+      if (pY[j] >= t) {				// site found
 	maxima[n_sites].x = i;
 	maxima[n_sites].y = j;
 	maxima[n_sites].ic = 0;			// ignored

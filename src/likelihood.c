@@ -111,6 +111,9 @@ void calc_entropy (
   //double e = (alength-1) / (2 * LOG(2) * N);	// small sample correction
   double ic = 0;				// "corrected" IC
 
+  // Determine if this is MEME CLASSIC or NEW MEME.
+  BOOLEAN meme_classic = (dataset->objfun == Pv || dataset->objfun == Ev);
+
   /* calculate the relative entropy of each column in motif */
   model->llr = log_pop = 0;
   for (i=0; i<w; i++) {			/* position */
@@ -129,15 +132,17 @@ void calc_entropy (
     llr = N * rentropy[i];		/* log likelihood ratio */
     RND(llr, RNDDIG, llr);		/* round to RNDDIG places */
     model->llr += llr;                  /* llr for model */
-    log_pop += get_llr_pv(llr, N, 1, LLR_RANGE, 1.0, alength, back);
+    if (meme_classic) log_pop += get_llr_pv(llr, N, 1, LLR_RANGE, 1.0, alength, back);
     rentropy[i] /= LOG(2);
     // ic += MAX(0, (max_ic - (H + e)));
     ic += max_ic - H;
   } /* position in motif */
 
   /* compute the log E-value of the motif */
-  model->logev = get_log_sig(-log_pop, model->mtype, w, N, N, model->invcomp,
-    model->pal, dataset);
+  if (meme_classic) {
+    model->logev = get_log_sig(-log_pop, model->mtype, w, N, N, model->invcomp,
+      model->pal, dataset);
+  }
 
   model->rel = (ent - rel)/w;		/* compute rel. entropy/col */
 

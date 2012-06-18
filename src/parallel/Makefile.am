@@ -43,8 +43,9 @@ meme_p_SOURCES = \
   ../meme_util.c \
   ../message.c \
   ../mp.c \
+  ../new_starts.c \
   ../oops.c \
-	../partition.c \
+  ../partition.c \
   ../prior.c  \
   ../psp.c \
   ../pssm-distr.c  \

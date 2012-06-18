@@ -22,6 +22,46 @@ static int get_n_diffs_helper(
                      ///< str2. Must be positive.
 );
 
+/**********************************************************************/
+/*
+	print_command_line_and_input_summary
+*/
+/**********************************************************************/
+void print_command_line_and_input_summary(
+  int argc,
+  char **argv,					// command line args
+  FILE *text_output,				// stream for output
+  DATASET *pos_dataset,				// positive dataset
+  MODEL *model					// the basic model
+) {
+
+  if (model->all_widths) fprintf(stderr, "all widths from min to max\n");
+#ifdef UNIX
+  if (VERBOSE) system("echo ''; echo CPU: `hostname`; echo '' ");
+#else
+  if (VERBOSE) fprintf(text_output, "\nCPU: unknown\n\n");
+#endif /* UNIX */
+  /* print the command line */
+  if (VERBOSE) {
+    int i;
+    argv[0] = "meme";
+    for (i=0; i<argc; i++) fprintf(text_output, "%s ", argv[i]);
+    fprintf(text_output, "\n\n");
+    fflush(text_output);
+  }
+  /* describe the dataset */
+  print_dataset_summary (pos_dataset, text_output);
+
+  /* describe the command */
+  print_command_summary(model, pos_dataset, text_output);
+
+  if (!NO_STATUS) {
+    fprintf(stderr, "\nseqs=%6d, min=%4ld, max=%5ld, total=%9d\n",
+      pos_dataset->n_samples, pos_dataset->min_slength, pos_dataset->max_slength,
+      pos_dataset->total_res);
+  }
+
+} // print_command_line_and_input_summary
 
 /**********************************************************************/
 /*

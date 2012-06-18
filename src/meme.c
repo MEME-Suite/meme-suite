@@ -93,11 +93,10 @@ int main(
   MODEL *model;			/* the model */
   MODEL *best_model;		/* the best model found (so far) */
   MOTIF_SUMMARY *motif_summaries = NULL; /* properties of final motifs */
-  int n_starts = 0;		/* number of starting points */
+  int n_starts = 0;		/* number of starting points or masks */
   int nmotifs;			/* number of to find */
   double stop_time=0, m1time=0;	/* time when stopped, for motif 1 (secs) */
-  int last_w;                   /* keep track of change for PSP */
-
+  char *mask = NULL;		// mask for starting points (NEW MEME)
   char * text_filename = "meme.txt";
   char * xml_filename = "meme.xml";
   char * stylesheet_filename = "meme-to-html.xsl";
@@ -130,41 +129,22 @@ int main(
     argc, argv, &model, &best_model,
     &dataset, &neg_dataset, text_filename, &output_dirname, &text_output
   );
-  if (model->all_widths)
-    fprintf(stderr, "all widths from min to max\n");
+
+  // Print the command line and dataset information.
+  if (!no_print) 
+    print_command_line_and_input_summary(argc, argv, text_output, dataset, model);
+
+  // Determine if this is MEME CLASSIC or NEW MEME.
+  BOOLEAN meme_classic = (dataset->objfun == Pv || dataset->objfun == Ev);
+
+  //
+  // Find a motif and erase it loop:
+  //
   nmotifs = dataset->nmotifs;		/* number of motifs to find */
   Resize(motif_summaries, nmotifs, MOTIF_SUMMARY);
-
-#ifdef UNIX
-  if (!no_print && VERBOSE) system("echo ''; echo CPU: `hostname`; echo '' ");
-#else
-  if (!no_print && VERBOSE) fprintf(text_output, "\nCPU: unknown\n\n");
-#endif /* UNIX */
-  /* print the command line */
-  if (VERBOSE) {
-    argv[0] = "meme";
-    for (i=0; i<argc; i++) fprintf(text_output, "%s ", argv[i]);
-    fprintf(text_output, "\n\n");
-    fflush(text_output);
-  }
-  /* describe the dataset */
-  print_dataset_summary (dataset, text_output);
-
-  /* describe the command */
-  print_command_summary(model, dataset, text_output);
-
-  if (!NO_STATUS) {
-    fprintf(stderr, "\nseqs=%6d, min=%4ld, max=%5ld, total=%9d\n",
-      dataset->n_samples, dataset->min_slength, dataset->max_slength,
-      dataset->total_res);
-  }
-
-  /*  Find a concept and erase it loop */
   for (imotif=1; imotif<=nmotifs; imotif++) {
+
     S_POINT *s_points = NULL;		/* array of starting points */
-    int i_start;			/* index in s_points */
-    char *e_cons = dataset->p_point->e_cons0[imotif-1];	/* consensus sequence */
-    double best_sig;			/* motif significance */
     int iter = 0;                       /* total number of EM iterations */
 
     // 29-05-06: Also print motif number if printing of sites is requested:
@@ -182,40 +162,63 @@ int main(
       model->min_nsites = model->max_nsites = dataset->motifs[imotif-1].pos;
     }
 
-    /* set up the array of starting points for EM */
-    s_points = get_starts(dataset, model, e_cons, &n_starts);
+    /* MEME CLASIC: set up the array of starting points for EM */
+    if (meme_classic) {
+      char *e_cons = dataset->p_point->e_cons0[imotif-1];	/* consensus sequence */
+      s_points = get_starts(dataset, model, e_cons, &n_starts);
+      if (n_starts == 0) break; 	/* leave loop if no starts found */
+    } else {
+      // NEW MEME: get next mask
+      n_starts = get_num_strings(dataset->masks);
+    }
 
-    /* leave loop if no starts found */
-    if (n_starts == 0) break;
-
-    /* run EM on each start and save best final model for each final width */
-    best_sig = BIG;				/* best motif significance */
-
-    // psp_w set to min_w if no PSP file
-    last_w = dataset->psp_w;
+    // 
+    // Find best motif from running EM from each starting point.
+    //
+    double best_sig = BIG;		/* best motif significance */
+    int i_start;			/* index in s_points or masks */
 #ifdef PARALLEL
     /* Check whether to parallelize this loop. */
     start_start = mpMyID();
+
     /* Make sure everybody has something to do. */
     if (start_start >= n_starts) start_start = n_starts-1;
+
     /* Divide the various starting points among processors. */
     for (i_start=start_start; i_start < n_starts; i_start += incr) {
 #else
     for (i_start=0; i_start<n_starts; i_start++) {
 #endif /* PARALLEL */
-      S_POINT *s_point = s_points+i_start;	/* current starting point */
-#ifdef DEBUG
-      double s_point_time = myclock()/1E6;
-#endif /* DEBUG */
 
-      /* initialize the model from the starting point */
-      if (! init_model(s_point, model, dataset, imotif)) continue;
+      //
+      // Initialize the model or the mask.
+      //
+      S_POINT *s_point = NULL;
+      if (meme_classic) {
+	// MEME CLASIC: initialize the model from the starting point
+	s_point = s_points+i_start;	/* current starting point */
+	if (! init_model(s_point, model, dataset, imotif)) continue;
+      } else {
+        // NEW MEME: get the next mask
+        mask = get_nth_string(i_start, dataset->masks);
+      }
 
       /* Count iters per loop. */
       model->iter = 0;
 
-      /* Run EM from the starting model */
-      em(model, dataset, NULL);
+      //
+      // Run EM from starting point.
+      //
+      if (meme_classic) {
+        /* MEME CLASSIC: Run EM from the starting model */
+        em(model, dataset, NULL);
+      } else {
+        // NEW MEME: Find best starting point for mask and run EM.
+        if (model) free_model(model);
+        model = get_start_from_mask_and_run_em(dataset, neg_dataset, mask);
+        model->imotif = imotif;
+        myfree(mask);
+      }
 
       /* Keep track of the total number of EM iterations. */
       iter += model->iter;
@@ -223,7 +226,7 @@ int main(
       // If requested, print the final MEME site predictions (for the "best"
       // starting point after EM has been completed)...
       // Retrieve the array of sites predicted by the model:
-      if (dataset->print_pred) {
+      if (meme_classic && dataset->print_pred) {
         P_PROB pred_sites = model->maxima;
         int n_psites = model->nsites_dis;
         fprintf(stdout,
@@ -234,23 +237,22 @@ int main(
         fprintf(stdout, "MODEL SIGNIFICANCE = %f\n", sig);
       } 
 
-      /* store model as a candidate for best model;
-	 save model if best so far */
+      // save model if best so far
+printf("EV = %.2e\n", exp(model->logev));
       double sig = dataset->objfun==Pv ? model->logpv : model->logev;
       if (sig < best_sig) {
         SWAP(MODEL*, model, best_model);	/* save model as best_model */
         best_sig = sig;				// new best significance
       }
-    } /* starting point loop */
+
+    } // END find a model loop
 
     /* found the best model */
     SWAP(MODEL*, model, best_model);
 
-#ifdef PARALLEL
-    /* Copy the consensus sequence into the model. */
-    // FIXME: need to add something here for parallel mode?
-    //store_consensus(model, candidates);
+printf("best EV = %.2e\n", exp(model->logev));
 
+#ifdef PARALLEL
     /* Do the reduction. */
     reduce_across_models(model, dataset->alength);
 #ifdef DEBUG_PARALLEL
@@ -277,16 +279,33 @@ int main(
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: at erase\n", mpMyID()); fflush(stderr);
 #endif 
-    erase(dataset, model);
+    if (meme_classic) {
+      // MEME CLASSIC
+      erase(dataset, model);
+    } else {
+      // NEW MEME: Get all positions that match the model over the threshold 
+      // and store them in model->maxima for use by erase().
+      P_PROB maxima = model->maxima;
+      model->maxima = NULL;
+      int nsites_dis = model->nsites_dis;
+      get_pY_over_thresh(model, dataset);
+      erase(dataset, model);
+      myfree(model->maxima);
+      model->maxima = maxima; 
+      model->nsites_dis = nsites_dis;
+    }
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past erase\n", mpMyID()); fflush(stderr);
 #endif 
+printf("best EV = %.2e\n", exp(model->logev));
 
     /* print results */
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: at print results\n", mpMyID()); fflush(stderr);
 #endif 
+printf("best b4 EV = %.2e\n", exp(model->logev));
     if (!no_print) print_results(dataset, model, text_output);
+printf("best EV = %.2e\n", exp(model->logev));
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past print results\n", mpMyID()); fflush(stderr);
 #endif 
@@ -313,12 +332,14 @@ int main(
       }
     } /* check time */
 
-    // The s_points for the current motif are no longer needed => delete them:
-    int sp_idx;
-    for (sp_idx = 0; sp_idx < n_starts; sp_idx++) {
-      free_s_point(&(s_points[sp_idx]));
+    // MEME CLASSIC: The s_points for the current motif are no longer needed => delete them:
+    if (meme_classic) {
+      int sp_idx;
+      for (sp_idx = 0; sp_idx < n_starts; sp_idx++) {
+	free_s_point(&(s_points[sp_idx]));
+      }
+      free(s_points);
     }
-    free(s_points);
     
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past check time\n", mpMyID()); fflush(stderr);
@@ -434,23 +455,23 @@ int main(
     // Copy XML to HTML stylesheets to output directory
     copy_file(helpimg_path, helpimg_copy_path);
 #ifdef DEBUG_PARALLEL
-  fprintf(stderr, "%d: At free stylesheet_path\n", mpMyID()); fflush(stderr);
+    fprintf(stderr, "%d: At free stylesheet_path\n", mpMyID()); fflush(stderr);
 #endif
     myfree(stylesheet_path);
 #ifdef DEBUG_PARALLEL
-  fprintf(stderr, "%d: At free helpimg_path\n", mpMyID()); fflush(stderr);
+    fprintf(stderr, "%d: At free helpimg_path\n", mpMyID()); fflush(stderr);
 #endif
     myfree(helpimg_path);
 #ifdef DEBUG_PARALLEL
-  fprintf(stderr, "%d: At free helpimg_copy_path\n", mpMyID()); fflush(stderr);
+    fprintf(stderr, "%d: At free helpimg_copy_path\n", mpMyID()); fflush(stderr);
 #endif
     myfree(helpimg_copy_path);
 #ifdef DEBUG_PARALLEL
-  fprintf(stderr, "%d: At free xml_path\n", mpMyID()); fflush(stderr);
+    fprintf(stderr, "%d: At free xml_path\n", mpMyID()); fflush(stderr);
 #endif
     myfree(xml_path);
 #ifdef DEBUG_PARALLEL
-  fprintf(stderr, "%d: At free html_path\n", mpMyID()); fflush(stderr);
+    fprintf(stderr, "%d: At free html_path\n", mpMyID()); fflush(stderr);
 #endif
     myfree(html_path);
 

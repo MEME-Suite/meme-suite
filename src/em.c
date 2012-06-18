@@ -147,8 +147,6 @@ void em(
   model->iter += iter;
 
   // Do one E-step on negative dataset to set z_ij for discretize.
-//FIXME?
- // E_STEP(model, dataset);
   if (neg_dataset) E_STEP(model, neg_dataset);
 
   /* discretize, 1 m_step, get relative entropy  */

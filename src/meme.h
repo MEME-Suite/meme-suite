@@ -18,6 +18,7 @@
 #include "hash_table.h"
 #include "logodds.h"
 #include "background.h"
+#include "string-list.h"
 
 /* conventions:
   ALL_CAPS  user defined type
@@ -47,6 +48,10 @@ DEXTERN(int, TIMER, 0);     /* Type of timing:
 
 /* macro to write a line of asterisks */
 #define PSTARS(f) {int i; for (i=0;i<PAGEWIDTH;i++)fprintf(f, "*");fprintf(f, "\n");}
+
+// For NEW MEME:
+typedef enum {Sym, Tri} MASK_TYPE;
+typedef enum {Minp, Minpop} MASK_COMB_TYPE;
 
 /* type of negative motifs */
 typedef enum {Pair, Blend} NEGTYPE;
@@ -297,7 +302,7 @@ typedef struct hist_itm {
   int x;			// x
   int count;			// number items with this value of x
 } HIST_ITM;
-typedef struct len_hist {
+typedef struct hist {
   int n;			// number of items in histogram
   HIST_ITM *entries;		// entries in the histogram
 } HIST;
@@ -317,7 +322,6 @@ typedef struct Dataset {
   int log_psp_w;  		// log_psp is normalized for this width
 				// 0 means need to normalize first time
   double *res_freq;		/* average letter frequencies */
-  HIST *seq_len_hist;		// histogram of sequence lengths
   /* *** MEME parameters *** */
   BOOLEAN dna;      		/* dataset used DNA alphabet */
   BOOLEAN invcomp;		/* use both DNA strands if TRUE */
@@ -377,6 +381,16 @@ typedef struct Dataset {
   char *correct_seed;           /* motif known to be in all sequences */
   double pseu[MAXALPH];         /* letter pseudo-counts for use in GLAM fn */
   int imotif;                   /* # of the current motif being elucidated */
+  //
+  // NEW MEME
+  //
+  HIST *seq_len_hist;		// histogram of sequence lengths
+  STRING_LIST_T *masks;		// starting point masks
+  MASK_TYPE mask_type;		// type of masks to use in search for starts
+  int min_w;			// minimum width of mask to try
+  int max_w;			// maximum width of mask to try
+  int min_key;			// minimum number of key positions in masks
+  int max_key;			// miximum number of key positions in masks
 } DATASET;
 
 /* motif occurrence in sequence */
@@ -669,6 +683,15 @@ BOOLEAN init_model(
   int imotif				/* motif number */
 );
 
+void print_command_line_and_input_summary(
+  int argc,
+  char **argv,                                  // command line args
+  FILE *text_output,				// stream for output
+  DATASET *pos_dataset,                         // positive dataset
+  MODEL *model                                  // the basic model
+);
+
+#include "new_starts.h"
 #include "star.h"
 #include "llr.h"
 #include "em.h"

@@ -465,7 +465,7 @@ void print_results(
   }
   fprintf(outfile, "\n\n");
 
-  /* create an LO structure and store it in the local array */
+  /* create an LO structure and store it in the global array */
   los[imotif] = create_lo(model->imotif, w, alength, logodds, FALSE, thresh);
 
   // round background so p-values are same as for MAST
@@ -581,7 +581,8 @@ static LO *create_lo(
   lo->pair = pair;
   lo->imotif = imotif;
   //convert the index into a string
-  len = 1, tmp = imotif;
+  len = 1; 
+  tmp = imotif;
   while (tmp >= 1) { 
     tmp /= 10;
     ++len;

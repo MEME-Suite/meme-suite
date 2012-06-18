@@ -388,6 +388,7 @@ meme_bin_SOURCES = \
   meme_util.c \
   message.c \
   mp.c \
+  new_starts.c \
   oops.c \
   partition.c \
   prior.c \
@@ -436,7 +437,7 @@ motiph_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 motiph_LDADD = libcommon.la 
 motiph_SOURCES = motiph.c
 
-new_starts_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+new_starts_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 new_starts_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 new_starts_SOURCES = \
   new_starts.c \
@@ -669,6 +670,7 @@ EXTRA_DIST = \
   motiph-scoring.h \
   mp.h \
   mtype.h \
+  new_starts.h \
   nrutil.h \
   object-list.h \
   order.h \

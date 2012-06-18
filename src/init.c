@@ -40,74 +40,75 @@
 #define ROUNDERROR (1E-12)
 
 /* User input parameters */
-static BOOLEAN check_syntax = FALSE;  /* exit after checking syntax if true */
-static char *datafile = NULL; /* positive examples */
-static char *sf = NULL;   /* name to print for datafile */
-static char *negfile = NULL;  /* negative examples */
-static char *ntype = "pair";  /* output two matrices per motif if negatives */
-static char *obj = "ev";  /* objective function */
-static char *bfile = NULL;  /* use default background Markov model file */
-static char *pspfile = NULL; /* use positional priors */
-static BOOLEAN psp2 = FALSE;  /* true if 2-stranded positional priors */
-static char *default_output_dirname = "meme_out";  /* default name of output
-                                                   directory */
-static BOOLEAN clobber = FALSE; /* default is not to overwrite existing files */
-static char *plib_name = NULL;  /* use default library */
-static char *mod = "zoops"; /* model type input string; default ZOOPS */
-static char *alph = "PROTEIN";  /* default alphabet IUPAC protein 1-letter */
-static BOOLEAN revcomp = FALSE; /* don't use reverse complement strand of DNA */
-static int pal = 0;   /* = 0, no palindromes
-           = 1, force DNA palindromes,
-        */
-static BOOLEAN ma_trim = TRUE;  /* trim width using multiple alignment method */
-static double wg = 11;    /* default gap weight */
-static double ws = 1;   /* default space weight */
-static BOOLEAN endgaps = TRUE;  /* count end gaps in multiple alignment */
-static double distance = 1e-5;  /* squared euclidean distance for convergence */
-static char *prior = NULL;  /* prior type input string */
-static double beta = -1;  /* scale factor for prior; defaults differ */
-static double prob = 1.0; /* try enough subsequences so P=prob */
-static int nmotifs = 1;   /* number of motifs to find */
-static char *mfile = NULL;  /* name of known .motifs file*/
-static int maxiter = 50;        /* max number iterations of EM on best start */
-static double nsites = 0; /* try one value of nsites0 only if > 0 */
-static int min_nsites = 0;  /* minimum nsites0 to try */
-static int max_nsites = 0;  /* maximum nsites0 to try */
-static double wnsites = 0.8;  /* weight on prior on nsites */
-static int w = 0;   /* width of motifs */
-static int min_w = MIN_W; /* minimum W0 to try */
-static BOOLEAN all_widths = FALSE;   /* all widths between min and max */
-static BOOLEAN min_w_set; /* if set on command line don't override */
-static int max_w = MAX_W; /* maximum W0 to try */
-static int min_ic = 0;    /* minimum per column IC */
-static MAP_TYPE map_type;   /* type of sequence to theta mapping */
-static char *mapname = NULL;  /* map type input string */
-static double map_scale=-1;   /* scale of sequence to theta mapping:
-          Uni - size of add-n prior (n)
-          Pam - PAM distance (120)
-           Default set in init_em.
-        */
-static int n_spcons = 0;  /* number of specified start points */
-static char *spcons[MAXG];  /* starting point consensus strings */
-static int main_hs = HSIZE;     /* size of heap at "main" w values */
-static double hs_decrease = HS_DECREASE;   /* Rate of decrease for heap size */
-static BOOLEAN x_branch = FALSE; /* Use x_branch regardless of seq model */
-static BOOLEAN no_x_branch = FALSE; /* Don't use x_branch, regardless of seq
-                                   model */
-static BOOLEAN w_branch = FALSE;/* Controls whether width branching occurs */
-static BOOLEAN print_heaps = FALSE; /* Print heaps after branching rounds*/
-static BOOLEAN print_pred = FALSE; /* Print out the predicted sites after each
-                                   round of MEME search (eg subsequence, EM) */
-static BOOLEAN print_pllr = FALSE;
-                                /* print the LLR of the aligned planted sites*/
-static int bfactor = BFACTOR;   /* branching factor for branching search */
-//static double param_V = 1;      /* Parameter used by the "deme" objective fn */
-//static double pseu = 1;         /* User-specified pseudo-count used in GLAM */
-static int maxsize= 100000;   /* dataset size limit */
-static int seed = 0;    /* random number seed */
-static double seqfrac = 1;  /* fraction of input dataset sequences to use */
-static char *meme_directory = NULL; /* meme source directory */
-static double max_time = 0; /* maximum allowed CPU time; ignore if 0 */
+// NEW MEME Only Stuff:
+static MASK_TYPE mask_type = Tri;	// Default: spaced triples
+static char *c_mask_type = NULL;	// input string for mask_type
+static char *mask = NULL;		// run from this mask only if given
+static int w_key = 0;			// width of keys
+static int min_key = 5;			// minimum key width to try 
+static int max_key = 7;			// maximum key width to try 
+
+static BOOLEAN check_syntax = FALSE;	/* exit after checking syntax if true */
+static char *datafile = NULL;		/* positive examples */
+static char *sf = NULL;			/* name to print for datafile */
+static char *negfile = NULL;		/* negative examples */
+static char *obj = NULL;		/* objective function */
+static char *bfile = NULL;		/* use default background Markov model file */
+static char *pspfile = NULL;		/* use positional priors */
+static BOOLEAN psp2 = FALSE;		/* true if 2-stranded positional priors */
+static char *default_output_dirname = "meme_out";	// default name of output
+							// directory
+static BOOLEAN clobber = FALSE;		/* default is not to overwrite existing files */
+static char *plib_name = NULL;		/* use default library */
+static char *mod = "zoops";		/* model type input string; default ZOOPS */
+static char *alph = "PROTEIN";		/* default alphabet IUPAC protein 1-letter */
+static BOOLEAN revcomp = FALSE;		 /* don't use reverse complement strand of DNA */
+static int pal = 0;			// = 0, no palindromes
+					// = 1, force DNA palindromes,
+static BOOLEAN ma_trim = TRUE; 		 /* trim width using multiple alignment method */
+static double wg = 11;			/* default gap weight */
+static double ws = 1;			/* default space weight */
+static BOOLEAN endgaps = TRUE;		/* count end gaps in multiple alignment */
+static double distance = 1e-5;		/* squared euclidean distance for convergence */
+static char *prior = NULL;		/* prior type input string */
+static double beta = -1;		/* scale factor for prior; defaults differ */
+static double prob = 1.0;		/* try enough subsequences so P=prob */
+static int nmotifs = 1;			/* number of motifs to find */
+static char *mfile = NULL;		/* name of known .motifs file*/
+static int maxiter = 50;		/* max number iterations of EM on best start */
+static double nsites = 0;		/* try one value of nsites0 only if > 0 */
+static int min_nsites = 0;		/* minimum nsites0 to try */
+static int max_nsites = 0;		/* maximum nsites0 to try */
+static double wnsites = 0.8;		/* weight on prior on nsites */
+static int w = 0;			/* width of motifs */
+static BOOLEAN all_widths=FALSE;	/* all widths between min and max */
+static BOOLEAN min_w_set;		/* if set on command line don't override */
+static int min_w = -1;			/* minimum W0 to try */
+static int max_w = -1;			/* maximum W0 to try */
+static int min_ic = 0;			/* minimum per column IC */
+static MAP_TYPE map_type;		/* type of sequence to theta mapping */
+static char *mapname = NULL;		/* map type input string */
+static double map_scale=-1;		// scale of sequence to theta mapping:
+          				// 	Uni - size of add-n prior (n)
+          				// 	Pam - PAM distance (120)
+           				// 	Default set in init_em.
+static int n_spcons = 0;		// number of specified start points
+static char *spcons[MAXG];		/* starting point consensus strings */
+static int main_hs = HSIZE;		/* size of heap at "main" w values */
+static double hs_decrease =HS_DECREASE;	/* Rate of decrease for heap size */
+static BOOLEAN x_branch = FALSE;	/* Use x_branch regardless of seq model */
+static BOOLEAN no_x_branch = FALSE;	/* Don't use x_branch, regardless of seq model */
+static BOOLEAN w_branch = FALSE;	/* Controls whether width branching occurs */
+static BOOLEAN print_heaps = FALSE;	/* Print heaps after branching rounds*/
+static BOOLEAN print_pred = FALSE;	// Print out the predicted sites after each
+					// round of MEME search (eg subsequence, EM)
+static BOOLEAN print_pllr = FALSE;	/* print the LLR of the aligned planted sites*/
+static int bfactor = BFACTOR;   	/* branching factor for branching search */
+static int maxsize= 100000;		/* dataset size limit */
+static int seed = 0;			/* random number seed */
+static double seqfrac = 1;		/* fraction of input dataset sequences to use */
+static char *meme_directory = NULL;	/* meme source directory */
+static double max_time = 0;		/* maximum allowed CPU time; ignore if 0 */
 
 /*
   subroutines
@@ -133,13 +134,13 @@ void init_meme(
 )
 {
   int i, j, cc=0, len, pos;
-  OBJTYPE objfun = Ev;    /* type of objective function */
-  MOTYPE mtype;      /* type of model */
-  PTYPE ptype;      /* type of prior */
-  PRIORS *priors;       /* the prior probabilities model */
-  P_POINT *p_point;   /* previously learned starting points */
-  char *alphabet;   /* alphabet for dataset */
-  int alength;      /* length of alphabet */
+  OBJTYPE objfun;		/* type of objective function */
+  MOTYPE mtype;			/* type of model */
+  PTYPE ptype;			/* type of prior */
+  PRIORS *priors;		/* the prior probabilities model */
+  P_POINT *p_point;		/* previously learned starting points */
+  char *alphabet;		/* alphabet for dataset */
+  int alength;			/* length of alphabet */
   MODEL *model=NULL, *best_model=NULL;
   DATASET *dataset=NULL, *neg_dataset=NULL;
   double evt = BIG;   /* no E-value cutoff */
@@ -165,10 +166,16 @@ void init_meme(
         default: COMMAND_LINE_ERROR;
       });
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
-     DATA_OPTN(0, neg, <negdataset>,
-       \tfile containing negative example sequences, negfile = _OPTION_);
-     DATA_OPTN(0, ntype, pair|blend, \thow to use negative examples,
-       ntype = _OPTION_);
+     DATA_OPTN(1, neg, <negdataset>,
+       \tfile containing negative sequences, negfile = _OPTION_);
+     DATA_OPTN(1, f, ev|se|dse|le|dle, \tmotif objective function 
+       \n\t\t\t\t(default: ev (MEME Classic) | dse (NEW MEME)), obj = _OPTION_);
+     DATA_OPTN(1, mask, <mask>, \t\tword mask, mask = _OPTION_);
+     DATA_OPTN(1, mask_type, <mtype>, \ttype of mask, c_mask_type = _OPTION_);
+     DATA_OPTN(1, k, <k>, \t\tkey width, w_key = atoi(_OPTION_));
+     DATA_OPTN(1, mink, <mink>, \t\tminimum key width,
+               min_key = atoi(_OPTION_));
+     DATA_OPTN(1, maxk, <maxk>, \t\tmaximum key width, max_key = atoi(_OPTION_));
      DATA_OPTN(1, o, <output dir>,
       \tname of directory for output files\n\t\t\t\twill not replace existing directory,
        *output_dirname = _OPTION_);
@@ -177,8 +184,6 @@ void init_meme(
        clobber=TRUE; *output_dirname = _OPTION_);
      FLAG_OPTN(1, text, \t\t\toutput in text format (default is HTML),
        TEXT_ONLY = TRUE);
-     DATA_OPTN(EXP, objfun, ev|pv, \tobjective function (default: ev),
-       obj = _OPTION_);
      FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alph = "DNA");
      FLAG_OPTN(1, protein, \t\tsequences use protein alphabet,
        alph = "PROTEIN");
@@ -335,13 +340,40 @@ void init_meme(
     meme_directory = MEME_DIR;
   }
 
+  // Set the default objective function depending on whether there
+  // is a negative dataset.
+  if (!obj) {
+    if (negfile) {
+      obj = "dse";
+    } else {
+      obj = "pv";
+    }
+  }
+
   /* get the objective function type */
   if (!strcmp(obj, "pv")) {
     objfun = Pv;
   } else if (!strcmp(obj, "ev")) {
     objfun = Ev;
+  } else if (!strcmp(obj, "se")) {
+    objfun = SE;
+  } else if (!strcmp(obj, "dse")) {
+    objfun = DSE;
+  } else if (!strcmp(obj, "le")) {
+    objfun = LE;
+  } else if (!strcmp(obj, "dle")) {
+    objfun = DLE;
   } else {
     printf("Unknown objective function type %s. \n", obj);
+    exit(1);
+  }
+
+  // Determine if this is MEME CLASSIC or NEW MEME.
+  BOOLEAN meme_classic = (objfun == Pv || objfun == Ev);
+
+  // Check that NEW MEME if using negative file.
+  if (negfile && meme_classic) {
+    fprintf(stderr, "You cannot use -neg with MEME Classic.\n"); 
     exit(1);
   }
 
@@ -414,6 +446,9 @@ void init_meme(
     exit(1);
   }
 
+  // set min and max key width for NEW MEME
+  if (w_key != 0) max_key = min_key = w_key;
+
   /* convert the alphabet to upper case */
   for (i=0; alphabet && (cc = alphabet[i]); i++)
     if (islower(cc)) alphabet[i] = toupper(cc);
@@ -469,8 +504,8 @@ void init_meme(
     FILE  *fdata = fopen(datafile, "r"); //FIXME CEG check for errors
     dataset->nkmotifs = read_motifs(fdata, mfile, dataset->motifs, FALSE, NULL);
     nmotifs = dataset->nkmotifs;
-    prob = 0;       /* don't sample starts */
-    dataset->pal = 0;     /* no palindrome testing */
+    prob = 0;				/* don't sample starts */
+    dataset->pal = 0;			/* no palindrome testing */
   } else {
     dataset->nkmotifs = 0;
   }
@@ -572,10 +607,34 @@ void init_meme(
     exit(1);
   }
 
+  // Set the type of mask.
+  if (! meme_classic) {
+    if (c_mask_type) {
+      if (strcmp(c_mask_type, "sym") == 0) {
+	mtype = Sym;
+      } else if (strcmp(c_mask_type, "tri") == 0) {
+	mtype = Tri;
+      } else {
+	die("Unknown mask type: %s\n", c_mask_type);
+      }
+    }
+  } else if (c_mask_type) {
+    fprintf(stderr, "You cannot use -mask_type with MEME Classic.\n"); exit(1);
+  }
+
   /* set up globals */
   if (w != 0) {       /* w specified; set min_w and max_w */
     max_w = min_w = w;
-    fprintf(stderr,"w set, setting max and min to %d#######\n",w);
+    //fprintf(stderr,"w set, setting max and min to %d#######\n",w);
+  } else {
+    if (meme_classic) {
+      if (min_w < 0) min_w = MIN_W;
+      if (max_w < 0) max_w = MAX_W;
+    } else {
+      // NEW MEME defaults for min_w and max_w.
+      if (min_w < 0) min_w = 6;
+      if (max_w < 0) max_w = 20;
+    }
   }
 
   /* oops model: limit max_w to shortest seq */
@@ -740,38 +799,39 @@ void init_meme(
     branch_params->point_branch = NO_POINT_B;
   }
 
+  // OBSOLETE?
   if (FALSE) {
-  // FIXME: This code can be used to set branching as the default 
-  // for different alphabets/sequence models using the -x_branch
-  // and -no_x_branch switches. Currently the default is set to
-  // no branching (in previous if statement).
-  /* Record whether the user wants x_branching carried out. The result
-     is recorded in the "point_branch" attribute of branch_params. Note
-     that the user is only able to specify x_branching or no x_branching.
-     This is because we found ACGT (ie regular) branching to be of little
-     benefit. */
-  if (x_branch) {
-    // User has specified they want x-branching... 
-    if (no_x_branch) {
-      // Invalid to specify x_branch and no_branch simultaneously:
-      fprintf(stderr, "x_branch and no_branch cannot be specified"\
-                      "at the same time");
-      exit(1);
-    }
-    else {
-      branch_params->point_branch = X_ONLY;
-    }
-  } else if (no_x_branch) {
-    branch_params->point_branch = NO_POINT_B;
-  } else {
-    // User did not specify x_branching => Decide based on sequence model:
-    // NOTE: branching is the default for oops for DNA only
-    if (mtype == Oops && !strcmp(alph, "DNA")) {
-      branch_params->point_branch = X_ONLY; // Only x_branch under oops by default.
+    // FIXME: This code can be used to set branching as the default 
+    // for different alphabets/sequence models using the -x_branch
+    // and -no_x_branch switches. Currently the default is set to
+    // no branching (in previous if statement).
+    /* Record whether the user wants x_branching carried out. The result
+       is recorded in the "point_branch" attribute of branch_params. Note
+       that the user is only able to specify x_branching or no x_branching.
+       This is because we found ACGT (ie regular) branching to be of little
+       benefit. */
+    if (x_branch) {
+      // User has specified they want x-branching... 
+      if (no_x_branch) {
+	// Invalid to specify x_branch and no_branch simultaneously:
+	fprintf(stderr, "x_branch and no_branch cannot be specified"\
+			"at the same time");
+	exit(1);
+      }
+      else {
+	branch_params->point_branch = X_ONLY;
+      }
+    } else if (no_x_branch) {
+      branch_params->point_branch = NO_POINT_B;
     } else {
-      branch_params->point_branch = NO_POINT_B; // Only x_branch under oops by default.
-    }
-  } // Deciding branch_params->x_branch
+      // User did not specify x_branching => Decide based on sequence model:
+      // NOTE: branching is the default for oops for DNA only
+      if (mtype == Oops && !strcmp(alph, "DNA")) {
+	branch_params->point_branch = X_ONLY; // Only x_branch under oops by default.
+      } else {
+	branch_params->point_branch = NO_POINT_B; // Only x_branch under oops by default.
+      }
+    } // Deciding branch_params->x_branch
   } // end if 
 
   // Store the branching parameters for future reference:
@@ -804,31 +864,32 @@ void init_meme(
   model = create_model(mtype, revcomp, max_w, alength);
   best_model = create_model(mtype, revcomp, max_w, alength);
 
-  /* create the negative dataset and negative model if negative file given */
-  if (negfile) {
-    neg_dataset = read_seq_file(negfile, dataset->alphabet, revcomp, seqfrac);
-    if (!strcmp(ntype, "pair")) {
-      neg_dataset->negtype = Pair;
-    } else if (!strcmp(ntype, "blend")) {
-      neg_dataset->negtype = Blend;
-    } else {
-      fprintf(stderr, "Unknown ntype %s. \n", ntype);
-      exit(1);
-    }
-    neg_dataset->pal = dataset->pal;
-    neg_dataset->back = dataset->back;
-  }
-
   /* initialize log and exp lookup tables */
   init_log();
   init_exp();
 
-  /* Initialize the probability tables for the objective function.  */
-  /* Get for 2 and up because weighting may cause < min_nsites sites */
-  init_llr_pv_tables(2, max_nsites, alength, dataset->back, dataset->pal);
+  /* create the negative dataset and negative model if negative file given */
+  if (negfile) {
+    neg_dataset = read_seq_file(negfile, dataset->alphabet, revcomp, seqfrac);
+    neg_dataset = read_seq_file(negfile, alphabet, revcomp, 1);
+    init_meme_background(bfile, revcomp, neg_dataset);
+    neg_dataset->dna = dataset->dna;
+    neg_dataset->map = dataset->map;
+    neg_dataset->lomap = dataset->lomap;
+    neg_dataset->priors = priors;
+    neg_dataset->wnsites = wnsites;
+    neg_dataset->distance = distance;
+    neg_dataset->objfun = objfun;
+  }
+
+  // MEME CLASSIC: Initialize the probability tables for the objective function.
+  if (meme_classic) {
+    /* Get for 2 and up because weighting may cause < min_nsites sites */
+    init_llr_pv_tables(2, max_nsites, alength, dataset->back, dataset->pal);
+  }
 
   /* set up scratch models */
-  model->pal = pal; //FIXME jj - this was uninitialised
+  model->pal = pal;
   model->min_w = min_w;
   model->max_w = max_w;
   model->all_widths = all_widths;
@@ -837,7 +898,11 @@ void init_meme(
   copy_model(model, best_model, alength);
 
   /* put meme parameters in dataset */
-  dataset->use_llr = 0; // FIXME jj: this wasn't defined
+  dataset->min_w = min_w;
+  dataset->max_w = max_w;
+  dataset->min_key = min_key;
+  dataset->max_key = max_key;
+  dataset->use_llr = 0;
   dataset->priors = priors;
   dataset->p_point = p_point;
   dataset->wg = wg;
@@ -870,6 +935,13 @@ void init_meme(
   dataset->bfile = bfile;
   dataset->min_ic = min_ic;
   dataset->max_time = max_time;
+  // For NEW MEME: 
+  //   1) Create the list of masks, which only needs to be done once.
+  //   2) Create the sequence length histogram for the positive sequences
+  if (! meme_classic) {
+    dataset->masks = create_mask_list(mask, mask_type, min_w, max_w, min_key, max_key, revcomp);
+    dataset->seq_len_hist = create_seq_length_hist(dataset);
+  }
 
   /* save command line */
   dataset->command = NULL;
