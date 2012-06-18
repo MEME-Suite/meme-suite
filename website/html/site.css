@@ -307,7 +307,7 @@ div.more_opts.expanded > span.collapsed {
 div.more_opts + div {
   display:none;
   border: 2px solid #02656A;
-  background: #E4ECEC;
+  background: white;
   margin-top: 0;
   padding: 5px;
 }
