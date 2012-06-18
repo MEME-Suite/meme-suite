@@ -158,25 +158,28 @@
               </div>
               <div>
               <h4 class="meme">What is the expected motif site distribution?</h4>
-              <input class="meme" type="radio" name="meme_dist" value="zoops" 
-              id="meme_dist_zoops" checked>
-              <label for="zoops"><b>Zero or one</b> occurance per sequence</label>
-              <input class="meme" type="radio" name="meme_dist" value="oops" id="meme_dist_oops">
-              <label for="oops"><b>One</b> occurance per sequence</label>
-              <input class="meme" type="radio" name="meme_dist" value="anr" id="meme_dist_anr">
-              <label for="anr"><b>Any number</b> of repetitions</label>
+              <select class="meme" name="meme_dist" id="meme_dist">
+                <option value="zoops" selected><b>Zero or one</b> occurance per sequence</option>
+                <option value="zoops" ><b>One</b> occurance per sequence</option>
+                <option value="zoops" ><b>Any number</b> of repetitions</option>
+              </select> 
               <h4 class="meme">How many motifs should MEME find?</h4>
-              <input type="number" name="meme_nmotifs" value="3" id="meme_nmotifs">
+              <input class="meme" type="number" name="meme_nmotifs" value="3" 
+              size="2" id="meme_nmotifs">
               <h4 class="meme">What size motifs should MEME find?</h4>
               <label for="meme_minw">Minimum size:</label>
-              <input class="meme" type="number" name="meme_minw" value="6" id="meme_minw">
+              <input class="meme" type="number" name="meme_minw" value="6" 
+              size="2" id="meme_minw">
               <label for="meme_maxw">Maximum size:</label>
-              <input class="meme" type="number" name="meme_maxw" value="30" id="meme_maxw">
+              <input class="meme" type="number" name="meme_maxw" value="30" 
+              size="2" id="meme_maxw">
               <h4 class="meme">How many sites per motif is acceptable?</h4>
               <label for="meme_minsites">Minimum sites:</label>
-              <input class="meme" type="number" name="meme_minsites" value="2" id="meme_minsites">
+              <input class="meme" type="number" name="meme_minsites" value="2" 
+              size="2" id="meme_minsites">
               <label for="meme_maxsites">Maximum sites:</label>
-              <input class="meme" type="number" name="meme_maxsites" value="600" id="meme_maxsites">
+              <input class="meme" type="number" name="meme_maxsites" value="600"
+              size="3" id="meme_maxsites">
               <h4 class="meme">Should MEME restrict the search to palindromes?</h4>
               <input class="meme" type="checkbox" name="meme_pal" value="1" id="meme_pal">
               <label for="meme_pal">look for palindromes only.</label>

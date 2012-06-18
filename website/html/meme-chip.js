@@ -40,7 +40,7 @@ function adv_reset() {
 }
 
 function meme_changed() {
-  if ($("meme_dist_zoops").checked != true) return true;
+  if ($("meme_dist").value != "zoops") return true;
   if (!/^\s*3\s*$/.test($("meme_nmotifs").value)) return true;
   if (!/^\s*6\s*$/.test($("meme_minw").value)) return true;
   if (!/^\s*30\s*$/.test($("meme_maxw").value)) return true;
@@ -51,7 +51,7 @@ function meme_changed() {
 }
 
 function meme_reset() {
-  $("meme_dist_zoops").checked = true;
+  $("meme_dist").value = "zoops";
   $("meme_nmotifs").value = 3;
   $("meme_minw").value = 6;
   $("meme_maxw").value = 30;
