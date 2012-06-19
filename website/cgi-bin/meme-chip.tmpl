@@ -222,7 +222,7 @@
               </div>
               <div>
                 <h3 class="meme top">What is the expected motif site distribution?</h3>
-                <select class="meme" name="meme_dist" id="meme_dist">
+                <select class="meme" name="meme_dist" id="meme_dist" onchange="on_ch_dist()">
                   <option value="zoops" selected><b>Zero or one</b> occurrence per sequence</option>
                   <option value="oops" ><b>One</b> occurrence per sequence</option>
                   <option value="anr" ><b>Any number</b> of repetitions</option>
@@ -247,25 +247,26 @@
                 size="2" id="meme_maxw">
                 <div class="help" onclick="help_popup(this, 'pop_meme_width')"></div>
 
-                <h3 class="meme">How many sites per motif is acceptable?</h3>
-                <span style="display:inline-block; min-width:12em;">
-                <input type="checkbox" 
-                name="meme_minsites_enable" id="meme_minsites_enable"
-                onclick="$('meme_minsites').disabled = !this.checked">
-                <label for="meme_minsites" 
-                onclick="$('meme_minsites_enable').click()">Minimum sites:</label>
-                <input class="meme" type="number" name="meme_minsites" value="2" 
-                size="2" id="meme_minsites">
-                </span>
-
-                <input type="checkbox" 
-                name="meme_maxsites_enable" id="meme_maxsites_enable" 
-                onclick="$('meme_maxsites').disabled = !this.checked">
-                <label for="meme_maxsites" 
-                onclick="$('meme_maxsites_enable').click()">Maximum sites:</label>
-                <input class="meme" type="number" name="meme_maxsites" value="600"
-                size="3" id="meme_maxsites">
-                <div class="help" onclick="help_popup(this, 'pop_meme_sites')"></div>
+                <div id="meme_sites">
+                  <h3 class="meme">How many sites per motif is acceptable?</h3>
+                  <span style="display:inline-block; min-width:12em;">
+                  <input type="checkbox" 
+                  name="meme_minsites_enable" id="meme_minsites_enable"
+                  onclick="$('meme_minsites').disabled = !this.checked">
+                  <label for="meme_minsites" 
+                  onclick="$('meme_minsites_enable').click()">Minimum sites:</label>
+                  <input class="meme" type="number" name="meme_minsites" value="2" 
+                  size="2" id="meme_minsites">
+                  </span>
+                  <input type="checkbox" 
+                  name="meme_maxsites_enable" id="meme_maxsites_enable" 
+                  onclick="$('meme_maxsites').disabled = !this.checked">
+                  <label for="meme_maxsites" 
+                  onclick="$('meme_maxsites_enable').click()">Maximum sites:</label>
+                  <input class="meme" type="number" name="meme_maxsites" value="600"
+                  size="3" id="meme_maxsites">
+                  <div class="help" onclick="help_popup(this, 'pop_meme_sites')"></div>
+                </div>
                 
                 <h3 class="meme">Should MEME restrict the search to palindromes?</h3>
                 <input class="meme" type="checkbox" name="meme_pal" value="1" id="meme_pal">

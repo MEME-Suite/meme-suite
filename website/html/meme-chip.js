@@ -116,6 +116,7 @@ function on_page_show() {
 
   $("meme_minsites").disabled = !$("meme_minsites_enable").checked;
   $("meme_maxsites").disabled = !$("meme_maxsites_enable").checked;
+  $("meme_sites").style.display = ($('meme_dist').value == 'oops' ? 'none' : 'block');
 }
 
 function on_form_submit() {
@@ -128,4 +129,8 @@ function on_form_reset() {
 
 function on_ch_db() {
   upload_secondaries_enable($('motif_db').value == 'upload');
+}
+
+function on_ch_dist() {
+  $("meme_sites").style.display = ($('meme_dist').value == 'oops' ? 'none' : 'block');
 }
