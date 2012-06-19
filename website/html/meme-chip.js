@@ -114,8 +114,8 @@ function on_page_show() {
   toggle_class($('adv_opts'), 'expanded', adv_changed());
   toggle_class($('meme_opts'), 'expanded', meme_changed());
 
-  $("meme_minsites").disabled = $("meme_minsites_enable").checked;
-  $("meme_maxsites").disabled = $("meme_maxsites_enable").checked;
+  $("meme_minsites").disabled = !$("meme_minsites_enable").checked;
+  $("meme_maxsites").disabled = !$("meme_maxsites_enable").checked;
 }
 
 function on_form_submit() {
