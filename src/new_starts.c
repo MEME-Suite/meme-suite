@@ -992,19 +992,23 @@ MODEL *run_em_from_masked_word(
   sp.evaluate = FALSE;
 
   // initialize the model
-  fprintf(stderr, "creating model (%s %d)...\n", word, pos_count);
+  if (!NO_STATUS) {
+    fprintf(stderr, "creating model (%s %d)...\n", word, pos_count);
+  }
   MODEL *model = create_model(Zoops, pos_dataset->invcomp, w, pos_dataset->alength);
   model->min_w = model->max_w = w;
   model->min_nsites = 2;
   model->max_nsites = pos_dataset->n_samples;
-  fprintf(stderr, "initializing model...\n");
+  //fprintf(stderr, "initializing model...\n");
   BOOLEAN ok = init_model(&sp, model, pos_dataset, 1);
 
   // run EM
-  fprintf(stderr, "running EM...\n");
-  em(model, pos_dataset, neg_dataset);
   //FIXME
-  fprintf(stderr, "\n\nMOTIF %s nsites %d E-value %.2e\n", model->cons, model->nsites_dis, exp(model->logev));
+  //fprintf(stderr, "running EM...\n");
+  em(model, pos_dataset, neg_dataset);
+  if (!NO_STATUS) {
+    fprintf(stderr, "\nMOTIF %s nsites %d E-value %.2e\n\n", model->cons, model->nsites_dis, exp(model->logev));
+  }
 
   // Return.
   return(model);
@@ -1262,7 +1266,7 @@ void new_erase(
 
   // Get all positions that match the model over the threshold and store
   // them in model->maxima for use by erase().
-  get_pY_over_thresh(model, dataset);
+  get_pY_over_thresh(TRUE, model, dataset);
 
   // Erase the sites.
   erase(dataset, model);

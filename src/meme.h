@@ -555,33 +555,42 @@ extern int read_motifs (
 );
 
 extern SITE *get_sites(
-  DATASET *dataset,     /* the dataset */
-  MODEL *model,       /* the model */
-  int *n,       /* number of sites found */
-  int *best_site      /* index of best site in array */
+  DATASET *dataset,	/* the dataset */
+  MODEL *model,		/* the model */
+  int *n,		/* number of sites found */
+  int *best_site	/* index of best site in array */
+);
+
+int get_sites_for_model(
+  BOOLEAN sort,                         // sort sites by z_ij if TRUE
+  BOOLEAN positive,                     // dataset is positive sequences if TRUE
+  int max_w,                            // maximum width of sites
+  MODEL *model,                         /* the model */
+  DATASET *dataset                      /* the dataset */
 );
 
 extern LOGODDS make_log_odds(
-  THETA theta1,     /* motif theta */
-  THETA theta0,     /* negative theta; use 0 if NULL */
-  double *back,     /* background frequencies; use 0 if NULL */
-  double q,     /* mixing parameter for theta0 and back */
-  int w,      /* width of motif */
-  int alength       /* length of alphabet */
+  THETA theta1,		/* motif theta */
+  THETA theta0,		/* negative theta; use 0 if NULL */
+  double *back,		/* background frequencies; use 0 if NULL */
+  double q,		/* mixing parameter for theta0 and back */
+  int w,		/* width of motif */
+  int alength		/* length of alphabet */
 );
 
 void get_pY_over_thresh(
+  BOOLEAN pY_set,	// pY is already set for model in dataset if TRUE
   MODEL *model,         // the model 
   DATASET *dataset      /* the dataset */
 );
 
 extern int get_max_pY_times_not_o(
-  MOTYPE mtype,    /* the model type */
-  DATASET *dataset, /* the dataset */
-  int w,    /* length of sites */
-  P_PROB maxima,  /* array of encoded site starts of local maxima */
-  BOOLEAN ic,     /* use inverse complement, too */
-  BOOLEAN sort    /* sort the maxima */
+  MOTYPE mtype,		/* the model type */
+  DATASET *dataset,	/* the dataset */
+  int w,		/* length of sites */
+  P_PROB maxima,	/* array of encoded site starts of local maxima */
+  BOOLEAN ic,		/* use inverse complement, too */
+  BOOLEAN sort		/* sort the maxima */
 );
 
 extern int align_top_subsequences(

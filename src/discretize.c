@@ -279,7 +279,7 @@ static int ma_adjust(
 	Returns the number of maxima.
 */
 /***********************************************************************/
-static int get_sites_for_model(
+int get_sites_for_model(
   BOOLEAN sort,				// sort sites by z_ij if TRUE
   BOOLEAN positive,			// dataset is positive sequences if TRUE
   int max_w,				// maximum width of sites
@@ -309,7 +309,7 @@ static int get_sites_for_model(
      */
     // Convert motif to integer format for get_pY.
     THETA logtheta = model->logtheta;
-    int **ltheta;		// integer log theta
+    int **ltheta;			// integer log theta
     create_2array(ltheta, int, MAXSITE, dataset->alength+1);
     for (i=0; i<w; i++) {
       for (j=0; j<dataset->alength; j++) {
@@ -347,13 +347,15 @@ static int get_sites_for_model(
     int y = maxima[i].y;
     SAMPLE *s = dataset->samples[x];
     double score = 0;
-    if (meme_classic) {
+    if (meme_classic) {				// MEME CLASSIC
       double *zi = s->z;				// Zi[j], j in [-lseq...+lseq]
       int j = y + 1;					// Z_i = j
       double z = model->invcomp ? MIN(1.0,Zi(-j)+Zi(j)) : Zi(j);
       score = z; 
-    } else {
+    } else {					// NEW MEME
       score = s->pY[0][y];
+      //FIXME
+      //maxima[i].ic = model->invcomp & s->pYic[y];
     }
     RND(score, 11, maxima[i].prob);
     maxima[i].positive = positive;
@@ -363,14 +365,14 @@ static int get_sites_for_model(
   model->nsites_dis = n_maxima + old_n_maxima;
 
   // Sort all the sites if requested.
-  if (sort) qsort((char *) model->maxima, n_maxima + old_n_maxima, sizeof(p_prob), pY_compare);
+  if (sort) qsort((char *) model->maxima, model->nsites_dis, sizeof(p_prob), pY_compare);
 
 #ifdef DEBUG
 #ifdef PARALLEL
 #undef printf
 #endif
   printf("\n");
-  for (i=0; i<n_maxima + old_n_maxima; i++) {
+  for (i=0; positive && i<n_maxima + old_n_maxima; i++) {
     int x = model->maxima[i].x;
     int y = model->maxima[i].y;
     double prob = model->maxima[i].prob;
@@ -582,7 +584,7 @@ static double discretize_enrichment(
       n_neg_over[i] = n_neg_over[k] + 1; n_pos_over[i] = n_pos_over[k];
     }
 
-#ifdef DEBUG
+#ifdef DEBUG2
     int w = model->w;
     int x = sites[k].x;
     int y = sites[k].y;
@@ -636,6 +638,11 @@ static double discretize_enrichment(
   double log_n_mult_tests = 1;
   //  get_log_nalign(model->mtype, model->w, model->nsites_dis, model->invcomp && !model->pal, pos_dataset);
   model->logev = model->logpv + log_n_mult_tests;	// Best E-value.
+
+  // Put the positive sites back into model->maxima because erase will need them to set pY.
+  int nsites_dis = model->nsites_dis;		// save the number of sites over threshold
+  get_sites_for_model(FALSE, TRUE, model->w, model, pos_dataset);
+  model->nsites_dis = nsites_dis;		// restore the number of sites over threshold
 
   // Free space.
   myfree(n_pos_over);

@@ -248,7 +248,10 @@ int main(
 
     /* found the best model */
     SWAP(MODEL*, model, best_model);
-
+    if (!NO_STATUS) {
+      fprintf(stderr, "\nBEST MOTIF %s nsites %d E-value %.2e\n\n", 
+	model->cons, model->nsites_dis, exp(model->logev));
+    }
 
 #ifdef PARALLEL
     /* Do the reduction. */
@@ -281,16 +284,18 @@ int main(
       // MEME CLASSIC
       erase(dataset, model);
     } else {
+      //P_PROB maxima = model->maxima;
+      //model->maxima = NULL;
+      //int nsites_dis = model->nsites_dis;
       // NEW MEME: Get all positions that match the model over the threshold 
       // and store them in model->maxima for use by erase().
-      P_PROB maxima = model->maxima;
-      model->maxima = NULL;
-      int nsites_dis = model->nsites_dis;
-      get_pY_over_thresh(model, dataset);
+      get_pY_over_thresh(FALSE, model, dataset);
       erase(dataset, model);
-      myfree(model->maxima);
-      model->maxima = maxima; 
-      model->nsites_dis = nsites_dis;
+      // Restore the correct sites for this model.
+      get_sites_for_model(FALSE, TRUE, model->w, model, dataset);
+      //myfree(model->maxima);
+      //model->maxima = maxima; 
+      //model->nsites_dis = nsites_dis;
     }
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past erase\n", mpMyID()); fflush(stderr);

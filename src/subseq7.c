@@ -397,6 +397,7 @@ static void next_pY(
 */
 /**********************************************************************/
 void get_pY_over_thresh(
+  BOOLEAN pY_set,	// pY is already set for model in dataset if TRUE
   MODEL *model,		// the model 
   DATASET *dataset 	/* the dataset */
 )
@@ -410,6 +411,36 @@ void get_pY_over_thresh(
   P_PROB maxima = model->maxima;	// the sites
   int n_sites = 0;			// number of sites found
 
+  //
+  // Evaluate the matches of that motif in the dataset
+  // (ie initialise p(Y_ij | theta)):
+  //
+  if (! pY_set) {
+    // Convert motif to integer format for get_pY.
+    THETA logtheta = model->logtheta;
+    int **ltheta;                       // integer log theta
+    create_2array(ltheta, int, MAXSITE, dataset->alength+1);
+    for (i=0; i<w; i++) {
+      for (j=0; j<dataset->alength; j++) {
+	ltheta[i][j] = (int)(SCALE_LOGS * logtheta(i,j));
+      }
+      ltheta[i][j] = INT_LOG(1e-6);     // score for 'X'
+    }
+
+    // Set pY.
+    if (model->invcomp) {
+      get_pY(dataset, ltheta, w, 1);
+      get_pY(dataset, ltheta, w, 2);
+      combine_strands(dataset->samples, dataset->n_samples, w);
+    } else {
+      get_pY(dataset, ltheta, w, 0);
+    }
+    free_2array(ltheta, MAXSITE);
+  } // set pY in dataset
+
+  //
+  // Store all matches over the threshold in model->maxima
+  //
   for (i=0; i<n_samples; i++) {			/* sequence */
     SAMPLE *s = samples[i];
     int lseq = s->length;
@@ -424,6 +455,16 @@ void get_pY_over_thresh(
 	maxima[n_sites].y = j;
 	maxima[n_sites].ic = 0;			// ignored
 	maxima[n_sites].prob = pY[j];
+#ifdef DEBUG
+#ifdef PARALLEL
+#undef printf
+#endif
+	printf("max %d %15.2e x %d y %d\n", n_sites, maxima[n_sites].prob, maxima[n_sites].x, maxima[n_sites].y);
+	fflush(stdout);
+#ifdef PARALLEL
+#define printf if (mpMyID() == 0) printf
+#endif
+#endif
 	n_sites++;
       }
     } /* subsequence */
@@ -460,7 +501,7 @@ int get_max_pY_times_not_o(
   BOOLEAN sort		/* sort the maxima */
 )
 {
-  int n_maxima;
+  int n_maxima = 0;
 
   /* find the maxima of pY[1] + log_not_o  */
   if (mtype == Oops || mtype == Zoops) {

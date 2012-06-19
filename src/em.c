@@ -145,23 +145,17 @@ void em(
   /* save the number of iterations (counting from zero)*/
   model->iter += iter;
 
-  // Do one E-step on negative dataset to set z_ij for discretize.
-  if (neg_dataset) E_STEP(model, neg_dataset);
-
   /* discretize, 1 m_step, get relative entropy  */
-  (void) discretize(model, dataset, neg_dataset);
   /* use b=0 if using MegaP heuristic */
+  (void) discretize(model, dataset, neg_dataset);
+  if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
   // FIXME: (NEW MEME) this means that the threshold stored in the motif 
   // is not for the actual motif anymore.
-  if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
   M_STEP(model, dataset, priors, dataset->wnsites);
   if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
   
-  /* get the consensus of the model */
-  THETA theta = model->theta;
-  int w = model->w;
-  char *cons;
-  cons = get_consensus(theta, w, dataset, 1, MINCONS); 
+  // Set the consensus of the model.
+  char *cons = get_consensus(model->theta, model->w, dataset, 1, MINCONS); 
   strcpy(model->cons, cons);
   myfree(cons);   
 

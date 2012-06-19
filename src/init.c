@@ -104,7 +104,7 @@ static BOOLEAN print_pred = FALSE;	// Print out the predicted sites after each
 					// round of MEME search (eg subsequence, EM)
 static BOOLEAN print_pllr = FALSE;	/* print the LLR of the aligned planted sites*/
 static int bfactor = BFACTOR;   	/* branching factor for branching search */
-static int maxsize= 100000;		/* dataset size limit */
+static int maxsize= 0;			/* dataset size limit */
 static int seed = 0;			/* random number seed */
 static double seqfrac = 1;		/* fraction of input dataset sequences to use */
 static char *meme_directory = NULL;	/* meme source directory */
@@ -493,10 +493,13 @@ void init_meme(
   (void) setup_hash_alph(alphabet);
 
   /* prevent too long jobs */
-  if (dataset->total_res > maxsize) {
-    fprintf(stderr, "Dataset too large (> %d).  Rerun with larger -maxsize.\n",
-      maxsize);
-    exit(1);
+  if (maxsize != 0) {
+    maxsize = meme_classic ? 1e5 : 1e8;
+    if (dataset->total_res > maxsize) {
+      fprintf(stderr, "Dataset too large (> %d).  Rerun with larger -maxsize.\n",
+	maxsize);
+      exit(1);
+    }
   }
 
   /* Calculate optimal split points for this dataset; no-op if non-parallel */
