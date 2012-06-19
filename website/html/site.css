@@ -269,7 +269,7 @@ div.more_opts {
   /* make it behave like a link */
   cursor: pointer;
   /* heading font styling */
-  font-size: 1em; 
+  font-size: 0.8em; 
   font-style: normal;
   font-family: Arial, serif;
   font-weight: bold;
@@ -343,7 +343,7 @@ div.more_opts.expanded > span.reset {
 
 div.more_opts + div {
   display:none;
-  border: 2px solid #02656A;
+  border: 2px solid #A6C9CA;
   background: white;
   margin-top: 0;
   padding: 5px;
