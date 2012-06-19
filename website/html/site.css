@@ -320,7 +320,8 @@ div.more_opts > span.modified {
   display: none;
 }
 div.more_opts:active > span.modified {
-  color: #666;
+  color: #CCC;
+  text-shadow: -0.1em -0.1em 0.2em #666;
 }
 div.more_opts.modified > span.modified {
   display: inline;
@@ -334,8 +335,7 @@ div.more_opts > span.reset {
   display: none;
 }
 div.more_opts:active > span.reset {
-  color: #AAA;
-  text-shadow: -0.1em -0.1em -0.2em black;
+  color: #666;
 }
 div.more_opts > span.reset:hover {
   color: white;
