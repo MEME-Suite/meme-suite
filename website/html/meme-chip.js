@@ -32,6 +32,7 @@ function check() {
 
 function adv_changed() {
   if ($("norc").checked) return true;
+  if ($("bfile").value != "") return true;
   return false;
 }
 
@@ -40,6 +41,7 @@ function adv_reset(evt) {
   if (!adv_changed()) return;
   if (!confirm("Reset the Universal Options to the defaults?")) return;
   $("norc").checked = false;
+  $("bfile").value = "";
   toggle_class($('adv_opts'), 'modified', false);
 }
 
