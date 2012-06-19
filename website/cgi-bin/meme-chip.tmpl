@@ -294,19 +294,15 @@
               <div>
                 <h3 class="meme top">How should DREME limit its search?</h3>
                 <span style="display:inline-block; min-width:12em;">
-                <input type="checkbox" 
-                name="dreme_ethresh_enable" id="dreme_ethresh_enable"
-                onclick="$('dreme_ethresh').disabled = !this.checked">
-                <label for="dreme_ethresh" 
-                onclick="$('dreme_ethresh_enable').click()">Motif <i>E</i>-value &le;</label>
-                <input type="number" name="dreme_ethresh" id="dreme_ethresh" value="10">
+                <label for="dreme_ethresh"><i>E</i>-value &le;</label>
+                <input type="number" name="dreme_ethresh" id="dreme_ethresh" value="10" size="3">
                 </span>
                 <input type="checkbox" 
                 name="dreme_nmotifs_enable" id="dreme_nmotifs_enable"
                 onclick="$('dreme_nmotifs').disabled = !this.checked">
                 <label for="dreme_nmotifs" 
-                onclick="$('dreme_nmotifs_enable').click()">Motif Count &le;</label>
-                <input type="number" name="dreme_nmotifs" id="dreme_nmotifs" value="10">
+                onclick="$('dreme_nmotifs_enable').click()">Count &le;</label>
+                <input type="number" name="dreme_nmotifs" id="dreme_nmotifs" value="10" size="2">
                 <div class="help" onclick="help_popup(this, 'pop_dreme_limits')"></div>
               </div>
               <!-- /DREME Options -->
