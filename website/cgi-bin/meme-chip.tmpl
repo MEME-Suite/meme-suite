@@ -66,6 +66,36 @@
       may be input here.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+
+    <div class="pop_content" id="pop_meme_dist">
+      <p></p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_meme_nmotifs">
+      <p>MEME will keep searching until it finds this many motifs or it hits
+      some other threshold like the maximum run time. Note that MEME does not
+      use an E-value threhold like DREME so you should always check the E-value
+      of any found motifs.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_meme_width">
+      <p>MEME will optimise for the most significant motif length within this 
+      range. Increasing the search range will slow down MEME significantly.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_meme_sites">
+      <p>MEME will only find motifs with the number of sites in the range 
+      specified.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_meme_pal">
+      <p>This option forces MEME to only find palindromic motifs.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <!-- Page starts -->
     <table>
       <tr>
@@ -191,36 +221,49 @@
                 <span class="reset" onclick="meme_reset(event)">[Reset]</span>
               </div>
               <div>
-              <h3 class="meme top">What is the expected motif site distribution?</h3>
-              <select class="meme" name="meme_dist" id="meme_dist">
-                <option value="zoops" selected><b>Zero or one</b> occurrence per sequence</option>
-                <option value="oops" ><b>One</b> occurrence per sequence</option>
-                <option value="anr" ><b>Any number</b> of repetitions</option>
-              </select> 
+                <h3 class="meme top">What is the expected motif site distribution?</h3>
+                <select class="meme" name="meme_dist" id="meme_dist">
+                  <option value="zoops" selected><b>Zero or one</b> occurrence per sequence</option>
+                  <option value="oops" ><b>One</b> occurrence per sequence</option>
+                  <option value="anr" ><b>Any number</b> of repetitions</option>
+                </select> 
+                <div class="help" onclick="help_popup(this, 'pop_meme_dist')"></div>
 
-              <h3 class="meme">How many motifs should MEME find?</h3>
-              <input class="meme" type="number" name="meme_nmotifs" value="3" 
-              size="2" id="meme_nmotifs">
+                <h3 class="meme">How many motifs should MEME find?</h3>
+                <input class="meme" type="number" name="meme_nmotifs" value="3" 
+                size="2" id="meme_nmotifs">
+                <div class="help" onclick="help_popup(this, 'pop_meme_nmotifs')"></div>
 
-              <h3 class="meme">What width motifs should MEME find?</h3>
-              <label for="meme_minw">Minimum width:</label>
-              <input class="meme" type="number" name="meme_minw" value="6" 
-              size="2" id="meme_minw">
-              <label style="margin-left: 2em" for="meme_maxw">Maximum width:</label>
-              <input class="meme" type="number" name="meme_maxw" value="30" 
-              size="2" id="meme_maxw">
+                <h3 class="meme">What width motifs should MEME find?</h3>
+                <span style="display:inline-block; min-width:12em;">
+                <label for="meme_minw">Minimum width:</label>
+                <input class="meme" type="number" name="meme_minw" value="6" 
+                size="2" id="meme_minw">
+                </span>
 
-              <h3 class="meme">How many sites per motif is acceptable?</h3>
-              <label for="meme_minsites">Minimum sites:</label>
-              <input class="meme" type="number" name="meme_minsites" value="2" 
-              size="2" id="meme_minsites">
-              <label style="margin-left: 2em" for="meme_maxsites">Maximum sites:</label>
-              <input class="meme" type="number" name="meme_maxsites" value="600"
-              size="3" id="meme_maxsites">
-              
-              <h3 class="meme">Should MEME restrict the search to palindromes?</h3>
-              <input class="meme" type="checkbox" name="meme_pal" value="1" id="meme_pal">
-              <label for="meme_pal">look for palindromes only.</label>
+                <label for="meme_maxw">Maximum width:</label>
+                <input class="meme" type="number" name="meme_maxw" value="30" 
+                size="2" id="meme_maxw">
+                <div class="help" onclick="help_popup(this, 'pop_meme_width')"></div>
+
+                <h3 class="meme">How many sites per motif is acceptable?</h3>
+                <span style="display:inline-block; min-width:12em;">
+                <input type="checkbox">
+                <label for="meme_minsites">Minimum sites:</label>
+                <input class="meme" type="number" name="meme_minsites" value="2" 
+                size="2" id="meme_minsites">
+                </span>
+
+                <label for="meme_maxsites">Maximum sites:</label>
+                <input type="checkbox">
+                <input class="meme" type="number" name="meme_maxsites" value="600"
+                size="3" id="meme_maxsites">
+                <div class="help" onclick="help_popup(this, 'pop_meme_sites')"></div>
+                
+                <h3 class="meme">Should MEME restrict the search to palindromes?</h3>
+                <input class="meme" type="checkbox" name="meme_pal" value="1" id="meme_pal">
+                <label for="meme_pal">look for palindromes only.</label>
+                <div class="help" onclick="help_popup(this, 'pop_meme_pal')"></div>
               </div>
               <!-- /MEME Options -->
               <!-- DREME Options -->
