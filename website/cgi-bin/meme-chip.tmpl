@@ -8,6 +8,12 @@
     <link rel="shortcut icon" type="image/x-icon" href="../images/memesuite_icon.ico">
     <script src="../site.js" type="text/javascript"></script>
     <script src="../meme-chip.js" type="text/javascript"></script>
+    <style>
+      div.more_opts > span.spacer {
+        display: inline-block;
+        min-width: 18em;
+      }
+    </style>
   </head>
   <body onload="on_page_show();" onpageshow="if (event.persisted) on_page_show();">
     <!-- Help Popups -->
@@ -142,7 +148,7 @@
                 onkeypress="more_opts_key(event, this, adv_changed)">
                 <span class="collapsed">&#x25B6;</span>
                 <span class="expanded">&#x25BC;</span>
-                <span style="min-width:20em">
+                <span class="spacer">
                   Universal options
                 </span>
                 <span class="modified">hidden modifications!</span>
@@ -164,7 +170,7 @@
                 onkeypress="more_opts_key(event, this, meme_changed)">
                 <span class="collapsed">&#x25B6;</span>
                 <span class="expanded">&#x25BC;</span>
-                <span style="min-width:20em">
+                <span class="spacer">
                   MEME options
                 </span>
                 <span class="modified">hidden modifications!</span>
@@ -209,7 +215,7 @@
                 onkeypress="more_opts_key(event, this, dreme_changed)">
                 <span class="collapsed">&#x25B6;</span>
                 <span class="expanded">&#x25BC;</span>
-                <span style="min-width:20em">
+                <span class="spacer">
                   DREME options
                 </span>
                 <span class="modified">hidden modifications!</span>
@@ -225,7 +231,7 @@
                 onkeypress="more_opts_key(event, this, centrimo_changed)">
                 <span class="collapsed">&#x25B6;</span>
                 <span class="expanded">&#x25BC;</span>
-                <span style="min-width:20em">
+                <span class="spacer">
                   CentriMo options
                 </span>
                 <span class="modified">hidden modifications!</span>
