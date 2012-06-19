@@ -35,8 +35,12 @@ function adv_changed() {
   return false;
 }
 
-function adv_reset() {
+function adv_reset(evt) {
+  stop_evt(evt);
+  if (!adv_changed()) return;
+  if (!confirm("Reset the Universal Options to the defaults?")) return;
   $("norc").checked = false;
+  toggle_class('adv_opts', 'modified', false);
 }
 
 function meme_changed() {
@@ -51,7 +55,10 @@ function meme_changed() {
   return false;
 }
 
-function meme_reset() {
+function meme_reset(evt) {
+  stop_evt(evt);
+  if (!meme_changed()) return;
+  if (!confirm("Reset the MEME Options to the defaults?")) return;
   $("meme_dist").value = "zoops";
   $("meme_nmotifs").value = 3;
   $("meme_minw").value = 6;
@@ -59,22 +66,31 @@ function meme_reset() {
   $("meme_minsites").value = 2;
   $("meme_maxsites").value = 600;
   $("meme_pal").checked = false;
+  toggle_class('meme_opts', 'modified', false);
 }
 
 function dreme_changed() {
   return false;
 }
 
-function dreme_reset() {
-  
+function dreme_reset(evt) {
+  stop_evt(evt);
+  if (!dreme_changed()) return;
+  if (!confirm("Reset the DREME Options to the defaults?")) return;
+
+  toggle_class('dreme_opts', 'modified', false);
 }
 
 function centrimo_changed() {
   return false;
 }
 
-function centrimo_reset() {
+function centrimo_reset(evt) {
+  stop_evt(evt);
+  if (!centrimo_changed()) return;
+  if (!confirm("Reset the CentriMo Options to the defaults?")) return;
 
+  toggle_class('centrimo_opts', 'modified', false);
 }
 
 function upload_secondaries_enable(enable) {

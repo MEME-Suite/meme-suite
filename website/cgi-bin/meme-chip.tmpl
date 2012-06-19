@@ -138,12 +138,13 @@
               <div style="margin-top:5px; margin-bottom: 5px; width:80%;">
               <!-- Universal Options -->
               <div id="adv_opts" class="more_opts" tabindex="0" 
-                onclick="more_opts(this, 'universal options', adv_changed, adv_reset)"
-                onkeypress="more_opts_key(event, this, 'universal options', adv_changed, adv_reset)">
+                onclick="more_opts(this, adv_changed)"
+                onkeypress="more_opts_key(event, this, adv_changed)">
                 <span class="collapsed">&#x25B6;</span>
                 <span class="expanded">&#x25BC;</span>
                 Universal Options
-                <div style="float:right">[ <a href="javascript:adv_reset();">reset</a> ]</div>
+                <span class="modified">warning, hidden modifications!</span>
+                <span class="reset" onclick="adv_reset(event)">[Reset to Defaults]</span>
               </div>
               <div>
                 <h3 class="meme top">Scan both DNA strands?</h3>
@@ -157,11 +158,13 @@
               <!-- /Universal Options -->
               <!-- MEME Options -->
               <div id="meme_opts" class="more_opts" tabindex="0" 
-                onclick="more_opts(this, 'MEME options', meme_changed, meme_reset)"
-                onkeypress="more_opts_key(event, this, 'MEME options', meme_changed, meme_reset)">
+                onclick="more_opts(this, meme_changed)"
+                onkeypress="more_opts_key(event, this, meme_changed)">
                 <span class="collapsed">&#x25B6;</span>
                 <span class="expanded">&#x25BC;</span>
                 MEME Options
+                <span class="modified">warning, hidden modifications!</span>
+                <span class="reset" onclick="meme_reset(event)">[Reset to Defaults]</span>
               </div>
               <div>
               <h3 class="meme top">What is the expected motif site distribution?</h3>
@@ -198,11 +201,13 @@
               <!-- /MEME Options -->
               <!-- DREME Options -->
               <div id="dreme_opts" class="more_opts" tabindex="0" 
-                onclick="more_opts(this, 'dreme options', dreme_changed, dreme_reset)"
-                onkeypress="more_opts_key(event, this, 'dreme options', dreme_changed, dreme_reset)">
+                onclick="more_opts(this, dreme_changed)"
+                onkeypress="more_opts_key(event, this, dreme_changed)">
                 <span class="collapsed">&#x25B6;</span>
                 <span class="expanded">&#x25BC;</span>
                 DREME Options
+                <span class="modified">warning, hidden modifications!</span>
+                <span class="reset" onclick="dreme_reset(event)">[Reset to Defaults]</span>
               </div>
               <div>
                 <h3 class="meme top">No DREME Options</h3>
@@ -210,11 +215,13 @@
               <!-- /DREME Options -->
               <!-- CentriMo Options -->
               <div id="centrimo_opts" class="more_opts" tabindex="0" 
-                onclick="more_opts(this, 'centrimo options', centrimo_changed, centrimo_reset)"
-                onkeypress="more_opts_key(event, this, 'centrimo options', centrimo_changed, centrimo_reset)">
+                onclick="more_opts(this, centrimo_changed)"
+                onkeypress="more_opts_key(event, this, centrimo_changed)">
                 <span class="collapsed">&#x25B6;</span>
                 <span class="expanded">&#x25BC;</span>
                 CentriMo Options
+                <span class="modified">warning, hidden modifications!</span>
+                <span class="reset" onclick="centrimo_reset(event)">[Reset to Defaults]</span>
               </div>
               <div>
                 <h3 class="meme top">No CentriMo Options</h3>

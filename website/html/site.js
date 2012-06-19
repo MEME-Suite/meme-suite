@@ -8,6 +8,20 @@ function $(id) {
 }
 
 /*
+ * stop_evt
+ *
+ * Stop propagation of a event.
+ */
+function stop_evt(evt) {
+  evt = evt || window.event;
+  if (typeof evt.stopPropagation != "undefined") {
+    evt.stopPropagation();
+  } else {
+    evt.cancelBubble = true;
+  }
+}
+
+/*
  * coords
  *
  * Calculates the x and y offset of an element.
@@ -140,12 +154,9 @@ function has_class(node, cls) {
  * options are hidden and reset to their defaults by calling
  * another caller defined function.
  */
-function more_opts(node, sec_name, fn_changed, fn_reset) {
+function more_opts(node, fn_changed) {
   if (has_class(node, 'expanded')) {
-    if (fn_changed()) {
-      if (!confirm("Reset " + sec_name + " to the default?")) return;
-    }
-    fn_reset();
+    toggle_class(node, 'modified', fn_changed());
   }
   toggle_class(node, 'expanded');
 }
@@ -155,8 +166,8 @@ function more_opts(node, sec_name, fn_changed, fn_reset) {
  *
  * Calls more_opts when spacebar has been pressed.
  */
-function more_opts_key(evt, node, sec_name, fn_changed, fn_reset) {
+function more_opts_key(evt, node, fn_changed) {
   if (evt.which == 32 || evt.keyCode == 32) {
-    more_opts(node, sec_name, fn_changed, fn_reset);
+    more_opts(node, fn_changed);
   }
 }

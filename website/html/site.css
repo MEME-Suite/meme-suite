@@ -313,6 +313,34 @@ div.more_opts.expanded > span.expanded {
 div.more_opts.expanded > span.collapsed {
   display:none;
 }
+div.more_opts > span.modified {
+  color: white;
+  font-variant: small-caps;
+  margin-left: 2em;
+  display: none;
+}
+div.more_opts.modified > span.modified {
+  display: inline;
+}
+div.more_opts.expanded > span.modified {
+  display: none;
+}
+div.more_opts > span.reset {
+  color: black;
+  float: right;
+  display: none;
+}
+div.more_opts > span.reset:hover {
+  color: white;
+  background: #AA2244;
+}
+div.more_opts.modified > span.reset {
+  display: inline;
+}
+div.more_opts.expanded > span.reset {
+  display: inline;
+}
+
 div.more_opts + div {
   display:none;
   border: 2px solid #02656A;
