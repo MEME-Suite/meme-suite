@@ -55,6 +55,17 @@
       receive and in the MEME-ChIP output.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_norc">
+      <p>When using the RNA sequences you should select this option to ensure 
+      that only the given strand is scanned for motifs.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_bfile">
+      <p>By default MEME-ChIP will determine the background Markov model from 
+      the provided sequences. Alternately a file containing a background model 
+      may be input here.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <!-- Page starts -->
     <table>
       <tr>
@@ -159,10 +170,12 @@
                 <input class="meme" type="checkbox" 
                 id="norc" name="norc" value="1">
                 <label for="norc">scan given strand only</label>
+                <div class="help" onclick="help_popup(this, 'pop_norc')"></div>
                 <h3 class="meme">Use a custom background?</h3>
                 <label for="bfile">Custom background:</label>
                 <input class="meme" type="file" name="bfile" id="bfile">
                 <input type="button" value="clear" onclick="$('bfile').value = '';">
+                <div class="help" onclick="help_popup(this, 'pop_bfile')"></div>
               </div>
               <!-- /Universal Options -->
               <!-- MEME Options -->
