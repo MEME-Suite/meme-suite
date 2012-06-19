@@ -77,6 +77,8 @@ function meme_reset(evt) {
 }
 
 function dreme_changed() {
+  if ($("dreme_ethresh_enable").checked) return true;
+  if ($("dreme_nmotifs_enable").checked) return true;
   return false;
 }
 
@@ -84,7 +86,12 @@ function dreme_reset(evt) {
   stop_evt(evt);
   if (!dreme_changed()) return;
   if (!confirm("Reset the DREME options to the defaults?")) return;
-
+  $("dreme_ethresh_enable").checked = false;
+  $("dreme_ethresh").value = 0.05;
+  $("dreme_ethresh").disabled = true;
+  $("dreme_nmotifs_enable").checked = false;
+  $("dreme_nmotifs").value = 10;
+  $("dreme_nmotifs").disabled = true;
   toggle_class($('dreme_opts'), 'modified', false);
 }
 
@@ -118,6 +125,9 @@ function on_page_show() {
   $("meme_minsites").disabled = !$("meme_minsites_enable").checked;
   $("meme_maxsites").disabled = !$("meme_maxsites_enable").checked;
   $("meme_sites").style.display = ($('meme_dist').value == 'oops' ? 'none' : 'block');
+
+  $("dreme_ethresh").disabled = !$("dreme_ethresh_enable").checked;
+  $("dreme_nmotifs").disabled = !$("dreme_nmotifs_enable").checked;
 }
 
 function on_form_submit() {
