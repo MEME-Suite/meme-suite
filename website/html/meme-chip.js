@@ -65,6 +65,7 @@ function meme_reset(evt) {
   $("meme_nmotifs").value = 3;
   $("meme_minw").value = 6;
   $("meme_maxw").value = 30;
+  $("meme_sites").style.display = 'block';
   $("meme_minsites_enable").checked = false;
   $("meme_minsites").value = 2;
   $("meme_minsites").disabled = true;
