@@ -315,8 +315,8 @@ div.more_opts.expanded > span.collapsed {
 }
 div.more_opts > span.modified {
   color: white;
+  text-shadow: 0.1em 0.1em 0.2em black;
   font-variant: small-caps;
-  margin-left: 2em;
   display: none;
 }
 div.more_opts.modified > span.modified {
