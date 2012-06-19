@@ -94,6 +94,9 @@ function dreme_reset(evt) {
 }
 
 function centrimo_changed() {
+  if (!/^\s*5\s*$/.test($("centrimo_minscore").value)) return true;
+  if ($("centrimo_maxwin_enable").checked) return true;
+  if (!/^\s*10\s*$/.test($("centrimo_ethresh").value)) return true;
   return false;
 }
 
@@ -101,6 +104,11 @@ function centrimo_reset(evt) {
   stop_evt(evt);
   if (!centrimo_changed()) return;
   if (!confirm("Reset the CentriMo options to the defaults?")) return;
+  $("centrimo_minscore").value = 5;
+  $("centrimo_maxwin_enable").checked = false;
+  $("centrimo_maxwin").value = 200;
+  $("centrimo_maxwin").disabled = true;
+  $("centrimo_ethresh").value = 10;
 
   toggle_class($('centrimo_opts'), 'modified', false);
 }
@@ -119,12 +127,16 @@ function on_page_show() {
   upload_secondaries_enable($('motif_db').value == 'upload');
   toggle_class($('adv_opts'), 'expanded', adv_changed());
   toggle_class($('meme_opts'), 'expanded', meme_changed());
+  toggle_class($('dreme_opts'), 'expanded', dreme_changed());
+  toggle_class($('centrimo_opts'), 'expanded', centrimo_changed());
 
   $("meme_minsites").disabled = !$("meme_minsites_enable").checked;
   $("meme_maxsites").disabled = !$("meme_maxsites_enable").checked;
   $("meme_sites").style.display = ($('meme_dist').value == 'oops' ? 'none' : 'block');
 
   $("dreme_nmotifs").disabled = !$("dreme_nmotifs_enable").checked;
+
+  $("centrimo_maxwin").disabled = !$("centrimo_maxwin_enable").checked;
 }
 
 function on_form_submit() {

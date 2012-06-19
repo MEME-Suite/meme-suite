@@ -101,6 +101,21 @@
       <p>DREME will keep finding motifs until it hits one of the limits.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+
+    <div class="pop_content" id="pop_centrimo_minscore">
+      <p></p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_centrimo_maxwin">
+      <p></p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_centrimo_ethresh">
+      <p></p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <!-- Page starts -->
     <table>
       <tr>
@@ -275,7 +290,7 @@
                 
                 <h3 class="meme">Should MEME restrict the search to palindromes?</h3>
                 <input class="meme" type="checkbox" name="meme_pal" value="1" id="meme_pal">
-                <label for="meme_pal">look for palindromes only.</label>
+                <label for="meme_pal">look for palindromes only</label>
                 <div class="help" onclick="help_popup(this, 'pop_meme_pal')"></div>
               </div>
               <!-- /MEME Options -->
@@ -317,7 +332,28 @@
                 <span class="reset" onclick="centrimo_reset(event)">[Reset]</span>
               </div>
               <div>
-                <h3 class="meme top">No CentriMo Options</h3>
+                <h3 class="meme">Set a minimum acceptable site score (bits)</h3>
+                <label for="centrimo_minscore">score &ge;</label>
+                <input class="meme" type="number" name="centrimo_minscore" 
+                size="3" value="5" id="centrimo_minscore">
+                <div class="help" onclick="help_popup(this, 'pop_centrimo_minscore')"></div>
+
+                <h3 class="meme">Set the maximum allowed width of central bin</h3>
+                <input class="meme" type="checkbox" name="centrimo_maxwin_enable" 
+                value="1" id="centrimo_maxwin_enable"
+                onclick="$('centrimo_maxwin').disabled = !this.checked">
+                <label for="centrimo_maxwin"
+                onclick="$('centrimo_maxwin_enable').click()"
+                >bin width &le;</label>
+                <input class="meme" type="number" name="centrimo_maxwin" 
+                size="5" value="200" id="centrimo_maxwin">
+                <div class="help" onclick="help_popup(this, 'pop_centrimo_maxwin')"></div>
+
+                <h3 class="meme">Set maximum central enrichment <i>E</i>-value of motifs to report</h3>
+                <label for="centrimo_ethresh"><i>E</i>-value &le;</label>
+                <input class="meme" type="number" name="centrimo_ethresh" 
+                size="5" value="10" id="centrimo_ethresh" >
+                <div class="help" onclick="help_popup(this, 'pop_centrimo_ethresh')"></div>
               </div>
               <!-- /CentriMo Options -->
               </div>
