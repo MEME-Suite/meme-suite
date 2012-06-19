@@ -319,6 +319,9 @@ div.more_opts > span.modified {
   font-variant: small-caps;
   display: none;
 }
+div.more_opts:active > span.modified {
+  text-shadow: 0.05em 0.05em 0.05em #333;
+}
 div.more_opts.modified > span.modified {
   display: inline;
 }
@@ -329,6 +332,9 @@ div.more_opts > span.reset {
   color: black;
   float: right;
   display: none;
+}
+div.more_opts:active > span.reset {
+  color: #333;
 }
 div.more_opts > span.reset:hover {
   color: white;
