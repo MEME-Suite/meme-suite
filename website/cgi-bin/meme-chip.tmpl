@@ -252,19 +252,19 @@
                 <h3 class="meme">How many motifs should MEME find?</h3>
                 <label for="meme_nmotifs">Count of motifs:</label>
                 <input class="meme" type="number" name="meme_nmotifs" value="3" 
-                size="2" id="meme_nmotifs">
+                size="2" id="meme_nmotifs" onkeypress="num_key(event)">
                 <div class="help" onclick="help_popup(this, 'pop_meme_nmotifs')"></div>
 
                 <h3 class="meme">What width motifs should MEME find?</h3>
                 <span style="display:inline-block; min-width:12em;">
                 <label for="meme_minw">Minimum width:</label>
                 <input class="meme" type="number" name="meme_minw" value="6" 
-                size="2" id="meme_minw">
+                size="2" id="meme_minw" onkeypress="num_key(event)">
                 </span>
 
                 <label for="meme_maxw">Maximum width:</label>
                 <input class="meme" type="number" name="meme_maxw" value="30" 
-                size="2" id="meme_maxw">
+                size="2" id="meme_maxw" onkeypress="num_key(event)">
                 <div class="help" onclick="help_popup(this, 'pop_meme_width')"></div>
 
                 <div id="meme_sites">
@@ -276,7 +276,7 @@
                   <label for="meme_minsites" 
                   onclick="$('meme_minsites_enable').click()">Minimum sites:</label>
                   <input class="meme" type="number" name="meme_minsites" value="2" 
-                  size="2" id="meme_minsites">
+                  size="2" id="meme_minsites" onkeypress="num_key(event)">
                   </span>
                   <input type="checkbox" 
                   name="meme_maxsites_enable" id="meme_maxsites_enable" 
@@ -284,7 +284,7 @@
                   <label for="meme_maxsites" 
                   onclick="$('meme_maxsites_enable').click()">Maximum sites:</label>
                   <input class="meme" type="number" name="meme_maxsites" value="600"
-                  size="3" id="meme_maxsites">
+                  size="3" id="meme_maxsites" onkeypress="num_key(event)">
                   <div class="help" onclick="help_popup(this, 'pop_meme_sites')"></div>
                 </div>
                 
@@ -315,7 +315,8 @@
                 <input class="meme" type="checkbox" name="dreme_nmotifs_enable" 
                 id="dreme_nmotifs_enable" onclick="$('dreme_nmotifs').disabled = !this.checked">
                 <label for="dreme_nmotifs" onclick="$('dreme_nmotifs_enable').click()">Count &le;</label>
-                <input class="meme" type="number" name="dreme_nmotifs" id="dreme_nmotifs" value="10" size="2">
+                <input class="meme" type="number" name="dreme_nmotifs" value="10" 
+                size="2" id="dreme_nmotifs" onkeypress="num_key(event)">
                 <div class="help" onclick="help_popup(this, 'pop_dreme_limits')"></div>
               </div>
               <!-- /DREME Options -->
@@ -346,7 +347,7 @@
                 onclick="$('centrimo_maxwin_enable').click()"
                 >bin width &le;</label>
                 <input class="meme" type="number" name="centrimo_maxwin" 
-                size="5" value="200" id="centrimo_maxwin">
+                size="5" value="200" id="centrimo_maxwin" onkeypress="num_key(event)">
                 <div class="help" onclick="help_popup(this, 'pop_centrimo_maxwin')"></div>
 
                 <h3 class="meme">Set maximum central enrichment <i>E</i>-value of motifs to report</h3>

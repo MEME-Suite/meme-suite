@@ -1,4 +1,105 @@
 
+function adv_check() {
+  return true;
+}
+
+function meme_check() {
+  var dist = $("meme_dist");
+  var nmotifs = +($('meme_nmotifs').value);
+  var minwidth = +($('meme_minwidth').value);
+  var maxwidth = +($('meme_maxwidth').value);
+  var sites_enabled = (dist.options[dist.selectedIndex].value !== "oops");
+  var minsites_enabled = $('meme_minsites_enable').checked;
+  var minsites = +($('meme_minsites').value);
+  var maxsites_enabled = $('meme_maxsites_enable').checked;
+  var maxsites = +($('meme_maxsites').value);
+  if (typeof nmotifs !== "number" || isNaN(nmotifs) || nmotifs < 1) {
+    alert('Please input a whole number \u2265 1 for the MEME motif count. ' +
+        'A typical value would be 3.\n');
+    return false;
+  }
+  if (typeof minwidth !== "number" || isNaN(minwidth) || minwidth < 2) {
+    alert('Please input a whole number \u2265 2 for the MEME motif ' +
+        'minimum width. A typical value would be 6.\n');
+    return false;
+  }
+  if (typeof maxwidth !== "number" || isNaN(maxwidth) || maxwidth < 2 || maxwidth > 300) {
+    alert('Please input a whole number \u2265 2 and \u2264 300 for '+
+        'the MEME motif maximum width. A typical value would be 30.\n');
+    return false;
+  }
+  if (minwidth > maxwidth) {
+    alert('Please select MEME minimum and maximum motif widths where the ' +
+        'minimum width is smaller or equal to the maximum width.\n');
+    return false;
+  }
+  if (sites_enabled) {
+    if (minsites_enabled) {
+      if (typeof minsites !== "number" || isNaN(minsites) || minsites < 2) {
+        alert('Please input a whole number \u2265 2 for the MEME motif ' +
+            'minimum sites.');
+        return false;
+      }
+    } else {// set to minimum for range test
+      minsites = 2;
+    }
+    if (maxsites_enabled) {
+      if (typeof maxsites !== "number" || isNaN(maxsites) || maxsites < 2 || maxsites > 600) {
+        alert('Please input a whole number \u2265 2 and \u2264 600 for the ' +
+            'MEME motif maximum sites.\n');
+        return false;
+      }
+    } else {
+      maxsites = 600;
+    }
+    if (minsites > maxsites) {
+      alert('Please select MEME minimum and maximum motif sites where the ' +
+          'minimum sites is smaller or equal to the maximum sites.\n');
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function dreme_check() {
+  var evalue = +($('dreme_ethresh').value);
+  var nmotifs_enabled = $('dreme_nmotifs_enable').checked;
+  var nmotifs = +($('dreme_nmotifs').value)
+  if (typeof evalue !== "number" || isNaN(evalue) || evalue <= 0) {
+    alert('Please input a number > 0 for the DREME E-value threshold. ' +
+        'A typical value would be "0.05" (without the quotes).\n');
+    return false;
+  }
+  if (nmotifs_enabled && (typeof nmotifs !== "number" || isNaN(nmotifs) || nmotifs < 1)) {
+    alert('Please input a whole number \u2265 1 for the DREME motif count. ' +
+        'A typical value would be 10.\n');
+    return false;
+  }
+  return true;
+}
+
+function centrimo_check() {
+  var minscore = +($('centrimo_minscore'));
+  var maxwin_enabled = $('centrimo_maxwin_enable').checked;
+  var maxwin = +($('centrimo_maxwin'));
+  var evalue = +($('centrimo_ethresh'));
+  if (typeof minscore !== "number" || isNaN(minscore)) {
+    alert('Please input a number for the CentriMo minimum site score. ' +
+        'A typical value would be 5.\n');
+    return false;
+  }
+  if (maxwin_enabled && (typeof maxwin !== "number" || isNaN(maxwin) || maxwin < 1)) {
+    alert('Please input a whole number \u2265 1 for the CentriMo maximum central window size.\n');
+    return false;
+  }
+  if (typeof evalue !== "number" || isNaN(evalue) || evalue <= 0) {
+    alert('Please input a number > 0 for the CentriMo central enrichment E-value threshold.\n');
+    return false;
+  }
+  return true;
+}
+
 function check() {
   if (!$('use_pasted').checked) {
     if ($('sequences').value == '') {
@@ -27,7 +128,7 @@ function check() {
     alert("The confirmation email does not match. Please check the email entered.\n");
     return false;
   }
-  return true;
+  return adv_check() && meme_check() && dreme_check() && centrimo_check();
 }
 
 function adv_changed() {

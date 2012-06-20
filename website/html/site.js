@@ -171,3 +171,20 @@ function more_opts_key(evt, node, fn_changed) {
     more_opts(node, fn_changed);
   }
 }
+
+/*
+ * num_key
+ *
+ * Limits input to numbers and various control characters such as 
+ * enter, backspace and delete.
+ */
+function num_key(evt) {
+  evt = evt || window.event;
+  var code = (evt.keyCode ? evt.keyCode : evt.which);
+  var keychar = String.fromCharCode(code);
+  var numre = /\d/;
+  // only allow 0-9 and various control characters (Enter, backspace, delete)
+  if (code != 8 && code != 13 && code != 46 && !numre.test(keychar)) {
+    evt.preventDefault();
+  }
+}
