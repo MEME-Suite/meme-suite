@@ -6,8 +6,8 @@ function adv_check() {
 function meme_check() {
   var dist = $("meme_dist");
   var nmotifs = +($('meme_nmotifs').value);
-  var minwidth = +($('meme_minwidth').value);
-  var maxwidth = +($('meme_maxwidth').value);
+  var minwidth = +($('meme_minw').value);
+  var maxwidth = +($('meme_maxw').value);
   var sites_enabled = (dist.options[dist.selectedIndex].value !== "oops");
   var minsites_enabled = $('meme_minsites_enable').checked;
   var minsites = +($('meme_minsites').value);
@@ -120,7 +120,7 @@ function check() {
   }
   var email = $('email').value;
   var email_confirm = $('email_confirm').value;
-  if (!email.indexOf("@")) {
+  if (email.indexOf("@") === -1) {
     alert("Please input an email to send the job details to.\n");
     return false;
   }

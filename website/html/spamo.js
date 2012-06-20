@@ -60,7 +60,7 @@ function check() {
   }
   var email = document.getElementById('email').value;
   var email_confirm = document.getElementById('email_confirm').value;
-  if (!email.indexOf("@")) {
+  if (email.indexOf("@") === -1) {
     alert("Please input an email to send the job details to.\n");
     return false;
   }
