@@ -78,14 +78,9 @@
    <xsl:value-of select="@pvalue"/>
    <xsl:text>;</xsl:text>
    <!-- attribute qvalue -->
-   <xsl:variable name="qvalue">
-     <xsl:value-of select="./mem:qvalue"/>
-   </xsl:variable>
-   <xsl:if test="$qvalue &gt; 0">
-     <xsl:text>qvalue=</xsl:text>
-     <xsl:value-of select="$qvalue"/>
-     <xsl:text>;</xsl:text>
-   </xsl:if>
+   <xsl:text>qvalue=</xsl:text>
+   <xsl:value-of select="./mem:qvalue"/>
+   <xsl:text>;</xsl:text>
    <!-- attribute sequence -->
    <xsl:text>sequence=</xsl:text>
    <xsl:value-of select="./cis:sequence"/>

@@ -475,15 +475,7 @@ sub test_fimo {
   # Test fimo with --motif option
   $test_results += &smoke_test($update, $continue, $cleanup,
     'fimo', '',
-    ['--text', '--motif', 2, '--motif', 3, '--thresh', 0.01, 
-      'common/crp0.meme.html', 'motiph/spiked.fasta'],
-    [{output => '-', reference => 'fimo/fimo-motif23.txt', type => 'text'}],
-    'results/fimo2');
-
-  # Test fimo with --qv-thresh option
-  $test_results += &smoke_test($update, $continue, $cleanup,
-    'fimo', '',
-    ['--text', '--motif', 2, '--motif', 3, '--thresh', 0.01, 
+    ['--text', '--motif', 2, '--motif', 3, '--output-pthresh', 0.01, 
       'common/crp0.meme.html', 'motiph/spiked.fasta'],
     [{output => '-', reference => 'fimo/fimo-motif23.txt', type => 'text'}],
     'results/fimo2');

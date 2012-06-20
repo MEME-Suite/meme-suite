@@ -541,19 +541,6 @@
     By default, no q-value threshold is applied.
   </xsl:template>
 
- <xsl:template match="command-option[@name='thresh']">
-    <code>--thresh<i>&lt;float&gt;</i></code>
-    - The output threshold for displaying search results.
-    Only search results with a p-value less than the threshold will be output.
-    The default threshold is a p-value of 1e-4.
-  </xsl:template>
-
- <xsl:template match="command-option[@name='qv-thresh']">
-    <code>--qv-thresh</code>
-    - Directs the program to use q-values for the output threshold.
-    The default is to use p-values.
-  </xsl:template>
-
   <xsl:template match="command-option[@name='p-score']">
     <code>--p-score <i>&lt;float&gt;</i></code>
     - The <code>--p-score</code> switch

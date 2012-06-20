@@ -31,34 +31,21 @@
 
 char* program_name = "fimo";
 VERBOSE_T verbosity = NORMAL_VERBOSE;
-typedef enum {INVALID_THRESH, PV_THRESH, QV_THRESH} THRESHOLD_TYPE;
-
-const char *threshold_type_to_string(THRESHOLD_TYPE type) {
-  switch(type) {
-    case PV_THRESH:
-      return "p-value";
-      break;
-    case QV_THRESH:
-      return "q-value";
-      break;
-    default:
-      return "invalid";
-      break;
-  }
-}
 
 // Structure for tracking fimo command line parameters.
 typedef struct options {
 
   BOOLEAN_T allow_clobber;      // Allow overwritting of files in output directory.
   BOOLEAN_T compute_qvalues;    // Compute q-values
-  BOOLEAN_T output_threshold_set;  // threshold has been set from command line.
+  BOOLEAN_T output_pthresh_set; // p-value threshold has been set from command line.
+  BOOLEAN_T output_qthresh_set; // q-value threshold has been set from command line.
   BOOLEAN_T text_only;          // Generate only plain text output
   BOOLEAN_T scan_both_strands;  // Scan forward and reverse strands
 
   char* bg_filename;            // Name of file file containg background freq.
   char* command_line;           // Full command line
   char* meme_filename;          // Name of file containg motifs.
+  char* motif_name;             // Use this motif name in the output.
   char* output_dirname;         // Name of the output directory
   char* seq_filename;           // Name of file containg sequences.
   char* seq_name;               // Use this sequence name in the output.
@@ -69,10 +56,10 @@ typedef struct options {
   double alpha;       // Non-motif specific scale factor.
   double beta;        // Expected number of sites
   double pseudocount; // Pseudocount added to Motif PSFM.
-  double output_threshold; // Maximum p-value/q-value to report.
+  double pthresh;     // Maximum p-value to report.
+  double qthresh;     // Maximum q-value to report.
 
   ALPH_T alphabet;    // Alphabet specified by MEME file.
-  THRESHOLD_TYPE threshold_type;  // Type of output threshold.
   STRING_LIST_T* selected_motifs; // Indices of requested motifs.
 
   char *psp_filename; // Path to file containing position specific priors (PSP)
@@ -164,12 +151,12 @@ static void process_command_line(
     {"norc", NO_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
+    {"output-pthresh", REQUIRED_VALUE},
+    {"output-qthresh", REQUIRED_VALUE},
     {"no-qvalue", NO_VALUE},
     {"psp", REQUIRED_VALUE},
     {"prior-dist", REQUIRED_VALUE},
-    {"qv-thresh", NO_VALUE},
     {"text", NO_VALUE},
-    {"thresh", REQUIRED_VALUE},
     {"verbosity", REQUIRED_VALUE},
     {"pval-lookup", REQUIRED_VALUE} // This option is hidden from users.
   };
@@ -189,12 +176,12 @@ static void process_command_line(
     "     --norc\n"
     "     --o <output dir> (default=fimo_out)\n"
     "     --oc <output dir> (default=fimo_out)\n"
+    "     --output-pthresh <float> (default = 1e-4)\n"
+    "     --output-qthresh <float> (default = no threshold)\n"
     "     --no-qvalue\n"
     "     --psp <PSP filename> (default none)\n"
     "     --prior-dist <PSP distribution filename> (default none)\n"
-    "     --qv-thresh\n"
     "     --text\n"
-    "     --thresh <float> (default = 1e-4)\n"
     "     --verbosity [1|2|3|4] (default 2)\n"
     "\n"
     "   Use \'-\' for <sequence file> to read the database from standard input.\n"
@@ -206,14 +193,15 @@ static void process_command_line(
   /* Make sure various options are set to NULL or defaults. */
   options->allow_clobber = TRUE;
   options->compute_qvalues = TRUE;
-  options->output_threshold_set = FALSE;
-  options->threshold_type = PV_THRESH;
+  options->output_pthresh_set = FALSE;
+  options->output_qthresh_set = FALSE;
   options->text_only = FALSE;
   options->scan_both_strands = TRUE;
 
   options->bg_filename = NULL;
   options->command_line = NULL;
   options->meme_filename = NULL;
+  options->motif_name = "motif";
   options->output_dirname = "fimo_out";
   options->psp_filename = NULL;
   options->prior_distribution_filename = NULL;
@@ -227,7 +215,8 @@ static void process_command_line(
   options->beta = 1.0;
   options->pseudocount = 0.1;
   options->pseudocount = 0.1;
-  options->output_threshold = 1e-4;
+  options->pthresh = 1e-4;
+  options->qthresh = 1.0;
 
   options->selected_motifs = new_string_list();
   options->pval_lookup_filename = NULL;
@@ -300,12 +289,15 @@ static void process_command_line(
       options->output_dirname = option_value;
       options->allow_clobber = TRUE;
     }
-    else if (strcmp(option_name, "thresh") == 0){
-      options->output_threshold = atof(option_value);
-      options->output_threshold_set = TRUE;
+    else if (strcmp(option_name, "output-pthresh") == 0){
+      options->pthresh = atof(option_value);
+      options->qthresh = 1.0;
+      options->output_pthresh_set = TRUE;
     }
-    else if (strcmp(option_name, "qv-thresh") == 0){
-      options->threshold_type = QV_THRESH;
+    else if (strcmp(option_name, "output-qthresh") == 0){
+      options->qthresh = atof(option_value);
+      options->pthresh = 1.0;
+      options->output_qthresh_set = TRUE;
     }
     else if (strcmp(option_name, "no-qvalue") == 0){
       options->compute_qvalues = FALSE;
@@ -337,15 +329,12 @@ static void process_command_line(
   }
 
   // Check that qvalue options are consistent
-  if (options->compute_qvalues == FALSE && options->threshold_type == QV_THRESH) {
-    die("The --no-qvalue option cannot be used with the --qv-thresh option");
+  if (options->compute_qvalues == FALSE && options->output_qthresh_set == TRUE) {
+    die("The --no-qvalue option cannot be used with the --output-qthresh options");
   }
 
   // Turn off q-values if text only.
   if (options->text_only == TRUE) {
-    if (options->threshold_type == QV_THRESH) {
-      die("The --text option cannot be used with the --qv-thresh option");
-    }
     if (options->compute_qvalues) {
       fprintf(stderr, "Warning: text mode turns off computation of q-values\n");
     }
@@ -546,7 +535,7 @@ static long fimo_score_sequence(
       if (reservoir != NULL) {
         reservoir_sample(reservoir, pvalue);
       }
-      if (pvalue > options->output_threshold) {
+      if (pvalue > options->pthresh) {
         if (options->text_only != TRUE) {
           set_pattern_has_all_pvalues(pattern, FALSE);
         }
@@ -597,7 +586,7 @@ static long fimo_score_sequence(
         if (reservoir != NULL) {
           reservoir_sample(reservoir, pvalue);
         }
-        if (pvalue > options->output_threshold) {
+        if (pvalue > options->pthresh) {
           if (options->text_only != TRUE) {
             set_pattern_has_all_pvalues(pattern, FALSE);
           }
@@ -694,8 +683,9 @@ static  void print_settings_xml(
   fprintf(out, "<setting name=\"%s\">%s</setting>\n", "output directory", options->output_dirname);
   fprintf(out, "<setting name=\"%s\">%s</setting>\n", "MEME file name", options->meme_filename);
   fprintf(out, "<setting name=\"%s\">%s</setting>\n", "sequence file name", options->seq_filename);
-  if (options->bg_filename) {
-    fprintf(out, "<setting name=\"%s\">%s</setting>\n", "background file name", options->bg_filename);
+  fprintf(out, "<setting name=\"%s\">%s</setting>\n", "background file name", options->bg_filename);
+  if (options->motif_name) {
+    fprintf(out, "<setting name=\"%s\">%s</setting>\n", "motif name", options->motif_name);
   }
   fprintf(
     out,
@@ -712,8 +702,14 @@ static  void print_settings_xml(
   fprintf(
     out,
     "<setting name=\"%s\">%s</setting>\n",
-    "output threshold set",
-    boolean_to_string(options->output_threshold_set)
+    "output p-threshold set",
+    boolean_to_string(options->output_pthresh_set)
+  );
+  fprintf(
+    out,
+    "<setting name=\"%s\">%s</setting>\n",
+    "output q-threshold set",
+    boolean_to_string(options->output_qthresh_set)
   );
   fprintf(
     out,
@@ -736,13 +732,13 @@ static  void print_settings_xml(
   fprintf(
     out,
     "<setting name=\"%s\">%3.2g</setting>\n",
-    "output threshold",
-    options->output_threshold);
+    "output q-value threshold",
+      options->qthresh);
   fprintf(
     out,
-    "<setting name=\"%s\">%s</setting>\n",
-    "threshold type",
-    threshold_type_to_string(options->threshold_type)
+    "<setting name=\"%s\">%3.2g</setting>\n",
+    "output p-value threshold",
+    options->pthresh
   );
   fprintf(
     out,
@@ -933,12 +929,8 @@ int main(int argc, char *argv[]) {
   CISML_T *cisml = NULL;
   if (!options.text_only) {
     cisml = allocate_cisml("fimo", options.meme_filename, options.seq_filename);
-    if (options.threshold_type == PV_THRESH) {
-      set_cisml_site_pvalue_cutoff(cisml, options.output_threshold);
-    }
-    else if (options.threshold_type == QV_THRESH) {
-      set_cisml_site_qvalue_cutoff(cisml, options.output_threshold);
-    }
+    set_cisml_site_pvalue_cutoff(cisml, options.pthresh);
+    set_cisml_site_qvalue_cutoff(cisml, options.qthresh);
   }
 
   // Open the output file for the p-value lookup table, if requested.
@@ -1140,7 +1132,7 @@ int main(int argc, char *argv[]) {
       if (!options.text_only) {
         pattern = allocate_pattern(bare_motif_id, bare_motif_id);
         set_pattern_max_stored_matches(pattern, options.max_stored_scores);
-        set_pattern_max_pvalue_retained(pattern, options.output_threshold);
+        set_pattern_max_pvalue_retained(pattern, options.pthresh);
       }
 
       // Read the FASTA file one sequence at a time.

@@ -24,13 +24,13 @@
       treating each motif independently.  
       The program uses a dynamic programming algorithm to convert log-odds scores (in bits) into p-values,
       assuming a zero-order background model.
-      By default the program reports all motif occurrences with a p-value less than <code>1e-4</code>.
-      The threshold can be set using the <code>--thresh</code> option.
+      The program reports all motif occurrences that have p-values smaller than 
+      the output p-value threshold.  
+      The p-value threshold can be set using the <code>--outptu-pthresh</code> option.
+      The default p-value threshold is <code>1e-4</code>.
       The p-values for each motif occurence are converted to q-values following the method of
       Benjamini and Hochberg ("q-value" is defined as the minimal
       false discovery rate at which a given motif occurrence is deemed significant).
-      The <code>--qv-thresh</code> option directs the program to use q-values rather than p-values
-      for the threshold.
       If a motif has the <code>strand</code> feature set
       to <code>+/-</code> (rather than <code>+</code>), then
       <code>fimo</code> will search both strands for occurrences.
@@ -177,11 +177,11 @@
       <li><command-option name="norc"/></li>
       <li><command-option name="o"/></li>
       <li><command-option name="oc"/></li>
+      <li><command-option name="output-pthresh"/></li>
+      <li><command-option name="output-qthresh"/></li>
       <li><command-option program="fimo" name="psp"/></li>
       <li><command-option program="fimo" name="prior-dist"/></li>
-      <li><command-option name="qv-thresh"/></li>
       <li><command-option name="text"/></li>
-      <li><command-option name="thresh"/></li>
       <li><command-option name="verbosity"/></li>
       </ul>
     </div>

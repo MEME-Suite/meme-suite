@@ -198,16 +198,17 @@
     <ul>
     <li> Each of the following 
     <xsl:value-of select="count(document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element)"/>
-    motif occurrences has a
+    motif occurrences has 
     <xsl:choose>
-      <xsl:when test="/fimo/settings/setting[@name='threshold type'] = 'q-value'">
+      <xsl:when test="/fimo/settings/setting[@name='output q-threshold set'] = 'true'">
         q-value less than
+        <xsl:value-of select="/fimo/settings/setting[@name='output q-value threshold' = 'true']"/>
       </xsl:when>
       <xsl:otherwise>
-        p-value less than
+        p-value less than 
+        <xsl:value-of select="/fimo/settings/setting[@name='output p-value threshold']"/>
       </xsl:otherwise>
     </xsl:choose>
-    <xsl:value-of select="/fimo/settings/setting[@name='output threshold']"/>
     </li>
     <li> The p-value of a motif occurrence is defined as the
     probability of a random sequence of the same length as the motif
