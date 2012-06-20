@@ -377,7 +377,6 @@ meme_bin_SOURCES = \
   dpalign.c  \
   em.c  \
   init.c  \
-  init_meme_background.c  \
   justlike.c \
   likelihood.c \
   llr.c \
@@ -448,7 +447,6 @@ new_starts_SOURCES = \
   dpalign.c  \
   em.c  \
   init.c  \
-  init_meme_background.c  \
   justlike.c \
   likelihood.c \
   llr.c \
@@ -628,7 +626,6 @@ EXTRA_DIST = \
   html-data.h \
   html-monolith.h \
   ic.h \
-  init_meme_background.h \
   io.h \
   json-writer.h \
   karlin.h \

@@ -63,8 +63,6 @@
 #include "utils.h"
 #include "xml-util.h"
 #include "display_globals.h"
-//FIXME move these somewhere else--meme_util.c?
-#include "init_meme_background.h"
 
 /* FIXME ??? */
 #ifndef PARALLEL
@@ -215,9 +213,8 @@ int main(
       } else {
         // NEW MEME: Find best starting point for mask and run EM.
         if (model) free_model(model);
-        model = get_start_from_mask_and_run_em(dataset, neg_dataset, TRUE, NULL, mask);
+        model = get_start_from_mask_and_run_em(dataset, neg_dataset, dataset->use_psp, NULL, mask);
         model->imotif = imotif;
-        myfree(mask);
       }
 
       /* Keep track of the total number of EM iterations. */
@@ -280,23 +277,7 @@ int main(
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: at erase\n", mpMyID()); fflush(stderr);
 #endif 
-    if (meme_classic) {
-      // MEME CLASSIC
-      erase(dataset, model);
-    } else {
-      // Save the actual sites for the best model.
-      int nsites_dis = model->nsites_dis;
-      P_PROB maxima = model->maxima;
-      model->maxima = NULL;
-      // NEW MEME: Get all positions that match the model over the threshold 
-      // and store them in model->maxima for use by erase().
-      get_pY_over_thresh(FALSE, model, dataset);
-      erase(dataset, model);
-      // Restore the correct sites for this model.
-      myfree(model->maxima);
-      model->maxima = maxima; 
-      model->nsites_dis = nsites_dis;
-    }
+    erase(dataset, model);
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past erase\n", mpMyID()); fflush(stderr);
 #endif 

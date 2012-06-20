@@ -379,6 +379,7 @@ typedef struct Dataset {
   int max_w;			// maximum width of mask to try
   int min_key;			// minimum number of key positions in masks
   int max_key;			// miximum number of key positions in masks
+  BOOLEAN use_psp;		// create PSP from word logp values if set
 } DATASET;
 
 /* motif occurrence in sequence */
@@ -686,6 +687,25 @@ void print_command_line_and_input_summary(
   FILE *text_output,				// stream for output
   DATASET *pos_dataset,                         // positive dataset
   MODEL *model                                  // the basic model
+);
+
+void init_meme_background (
+  char *bfile,		/* background model file */
+  BOOLEAN rc,		/* average reverse comps */
+  DATASET *dataset	/* the dataset */
+);
+
+PRIORS *create_priors(
+  PTYPE ptype,		/* type of prior to use */
+  double beta,		/* beta for dirichlet priors;
+  			< 0 only returns alphabet */
+  DATASET *dataset,	/* the dataset */
+  char *plib_name	/* name of prior library */
+);
+
+void erase( 
+  DATASET *dataset,	/* the dataset */
+  MODEL *model		/* the model */
 );
 
 #include "new_starts.h"

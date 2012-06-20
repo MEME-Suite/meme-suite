@@ -25,7 +25,6 @@
 #include <unistd.h>
 #include "io.h"
 #include "psp.h"
-#include "init_meme_background.h"
 
 #ifndef EXP
 #define EXP 0
@@ -47,7 +46,9 @@ static char *mask = NULL;		// run from this mask only if given
 static int w_key = 0;			// width of keys
 static int min_key = 5;			// minimum key width to try 
 static int max_key = 7;			// maximum key width to try 
+static BOOLEAN use_psp = TRUE;		// always create PSP from word logp values
 
+// MEME CLASSIC STUFF
 static BOOLEAN check_syntax = FALSE;	/* exit after checking syntax if true */
 static char *datafile = NULL;		/* positive examples */
 static char *sf = NULL;			/* name to print for datafile */
@@ -346,7 +347,7 @@ void init_meme(
     if (negfile) {
       obj = "dse";
     } else {
-      obj = "pv";
+      obj = "ev";
     }
   }
 
@@ -476,6 +477,9 @@ void init_meme(
   } else { 			/* no PSP file */
     dataset->psp_w = min_w;
   }
+
+  // set use_psp flag
+  dataset->use_psp = use_psp;
 
   /* set dataset alphabet flag */
   dataset->dna = !strcmp(alph, "DNA");

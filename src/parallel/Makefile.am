@@ -33,7 +33,6 @@ meme_p_SOURCES = \
   ../dpalign.c \
   ../em.c  \
   ../init.c  \
-  ../init_meme_background.c  \
   ../justlike.c \
   ../likelihood.c \
   ../llr.c \

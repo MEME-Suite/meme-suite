@@ -550,9 +550,14 @@ static double discretize_enrichment(
   DATASET *neg_dataset			/* the negative dataset */
 ) {
 
-  // Put the positive sites into model->maxima.
-  int n_pos = get_sites_for_model(FALSE, TRUE, model->w, model, pos_dataset);
-  // FIXME: copy the maxima here for use later
+  // Put the positive sites into model->maxima (sorted because we need that
+  // when we restore them.
+  int n_pos = get_sites_for_model(TRUE, TRUE, model->w, model, pos_dataset);
+
+  // Copy the positive sequence maxima here so we can restore them later.
+  P_PROB maxima = NULL;
+  Resize(maxima, model->nsites_dis, p_prob);
+  memcpy(maxima, model->maxima, model->nsites_dis * sizeof(p_prob));
 
   // Append the negative sites in model->maxima and sort ALL the sites by z.
   int n_neg = get_sites_for_model(TRUE, FALSE, model->w, model, neg_dataset);
@@ -645,9 +650,12 @@ static double discretize_enrichment(
 
   // Put the positive sites back into model->maxima because erase will need them to set pY.
   // Make sure they are sorted so the best sites will be at top when we reset nsites_dis.
-  int nsites_dis = model->nsites_dis;		// save the number of sites over threshold
-  get_sites_for_model(TRUE, TRUE, model->w, model, pos_dataset);
-  model->nsites_dis = nsites_dis;		// restore the number of sites over threshold
+  myfree(model->maxima);
+  model->maxima = maxima;
+
+  // Set Z in the dataset in order that the M step that will be done will
+  // make the model reflect the discretized version (based on sites over threshol).
+  set_z(model, pos_dataset);
 
   // Free space.
   myfree(n_pos_over);

@@ -529,9 +529,9 @@
       <xsl:call-template name="motif-regexp"/>
       <xsl:call-template name="motif-actions"/>
       <xsl:call-template name="motif-formats"/>
-      <xsl:call-template name="motif-sites"/>
+      <!-- <xsl:call-template name="motif-sites"/> -->
       <h4>Block Diagrams <a href="#diagrams_doc" class="help"><div class="help"/></a></h4>
-      <xsl:call-template name="motif-block-diagrams"/>
+      <!--<xsl:call-template name="motif-block-diagrams"/>-->
       <xsl:call-template name="motif-time"/>
     </div>
   </xsl:template>
@@ -1009,7 +1009,7 @@
       </table>
       <div class="box">
         <h4>Combined Block Diagrams <a href="#combined_doc" class="help"><div class="help"/></a></h4>
-        <xsl:call-template name="combined-block-diagrams"/>
+        <!--<xsl:call-template name="combined-block-diagrams"/> -->
       </div>
   </xsl:if>
   </xsl:template>

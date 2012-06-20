@@ -20,7 +20,6 @@
 #include "utils.h"
 #include "fisher_exact.h"
 #include "background.h"
-#include "init_meme_background.h"
 #include "display_globals.h"
 
 #define HT_SIZE1 1000000
@@ -144,7 +143,6 @@ void create_psp_log_p(
 ) {
 
   BOOLEAN revcomp = (dataset->dna && dataset->invcomp);		// use both DNA strands
-printf("HOWDY\n");
   // Create an index from the mask.
   int w = strlen(mask);
   int *key_indices = NULL;	// list of indices
@@ -1162,7 +1160,7 @@ static MODEL *new_starts(
   for (w=min_w; w<=max_w; w++) {
 
     // Create a list of word masks of current length.
-    STRING_LIST_T *masks = create_mask_list(mask, mtype, w, w, min_key, max_key, revcomp);
+    STRING_LIST_T *masks = create_mask_list(NULL, mtype, w, w, min_key, max_key, revcomp);
     int n_masks = get_num_strings(masks);
 
     //
@@ -1192,7 +1190,6 @@ static MODEL *new_starts(
     // free space
     free_string_list(masks);
 
-    mask = NULL;	// otherwise thinks mask passed in
   } // loop over width
 
   // Return.

@@ -778,7 +778,7 @@ static void print_log_odds(
   for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile);
   fprintf(outfile, "\n");
   fprintf(outfile,
-    "log-odds matrix: alength= %d w= %d n= %d bayes= %g E= %3.1fe%+04.0f\n",
+    "log-odds matrix: alength= %d w= %d n= %d bayes= %g E= %3.1fe%+04.0f \n",
     alength, w, n, bayes, m1, e1);
 
   for (i=0; i < w; i++) {   /* site position */

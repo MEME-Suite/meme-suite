@@ -365,7 +365,7 @@ static void create_priors(
     ) == TRUE
   ) {
 
-    INPUT_FMT format;
+    INPUT_FMT format = INVALID_FMT;
 
     if (first_record == TRUE) {
       // Print wiggle format line
