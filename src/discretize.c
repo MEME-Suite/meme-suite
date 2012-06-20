@@ -347,16 +347,19 @@ int get_sites_for_model(
     int y = maxima[i].y;
     SAMPLE *s = dataset->samples[x];
     double score = 0;
+
     if (meme_classic) {				// MEME CLASSIC
       double *zi = s->z;				// Zi[j], j in [-lseq...+lseq]
       int j = y + 1;					// Z_i = j
       double z = model->invcomp ? MIN(1.0,Zi(-j)+Zi(j)) : Zi(j);
       score = z; 
+
     } else {					// NEW MEME
       score = s->pY[0][y];
       //FIXME
       //maxima[i].ic = model->invcomp & s->pYic[y];
     }
+
     RND(score, 11, maxima[i].prob);
     maxima[i].positive = positive;
   }
@@ -549,6 +552,7 @@ static double discretize_enrichment(
 
   // Put the positive sites into model->maxima.
   int n_pos = get_sites_for_model(FALSE, TRUE, model->w, model, pos_dataset);
+  // FIXME: copy the maxima here for use later
 
   // Append the negative sites in model->maxima and sort ALL the sites by z.
   int n_neg = get_sites_for_model(TRUE, FALSE, model->w, model, neg_dataset);
@@ -640,8 +644,9 @@ static double discretize_enrichment(
   model->logev = model->logpv + log_n_mult_tests;	// Best E-value.
 
   // Put the positive sites back into model->maxima because erase will need them to set pY.
+  // Make sure they are sorted so the best sites will be at top when we reset nsites_dis.
   int nsites_dis = model->nsites_dis;		// save the number of sites over threshold
-  get_sites_for_model(FALSE, TRUE, model->w, model, pos_dataset);
+  get_sites_for_model(TRUE, TRUE, model->w, model, pos_dataset);
   model->nsites_dis = nsites_dis;		// restore the number of sites over threshold
 
   // Free space.

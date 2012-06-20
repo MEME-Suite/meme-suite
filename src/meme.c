@@ -215,7 +215,7 @@ int main(
       } else {
         // NEW MEME: Find best starting point for mask and run EM.
         if (model) free_model(model);
-        model = get_start_from_mask_and_run_em(dataset, neg_dataset, mask);
+        model = get_start_from_mask_and_run_em(dataset, neg_dataset, TRUE, NULL, mask);
         model->imotif = imotif;
         myfree(mask);
       }
@@ -284,18 +284,18 @@ int main(
       // MEME CLASSIC
       erase(dataset, model);
     } else {
-      //P_PROB maxima = model->maxima;
-      //model->maxima = NULL;
-      //int nsites_dis = model->nsites_dis;
+      // Save the actual sites for the best model.
+      int nsites_dis = model->nsites_dis;
+      P_PROB maxima = model->maxima;
+      model->maxima = NULL;
       // NEW MEME: Get all positions that match the model over the threshold 
       // and store them in model->maxima for use by erase().
       get_pY_over_thresh(FALSE, model, dataset);
       erase(dataset, model);
       // Restore the correct sites for this model.
-      get_sites_for_model(FALSE, TRUE, model->w, model, dataset);
-      //myfree(model->maxima);
-      //model->maxima = maxima; 
-      //model->nsites_dis = nsites_dis;
+      myfree(model->maxima);
+      model->maxima = maxima; 
+      model->nsites_dis = nsites_dis;
     }
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past erase\n", mpMyID()); fflush(stderr);

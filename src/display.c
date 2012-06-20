@@ -2260,15 +2260,15 @@ static void align_sites(
   /*
     print sites that make up the model
   */
-  for (isite=0; isite<n; isite++) { /* site */
-    int seqno = sites[isite].x;   /* sequence number */
-    int y = sites[isite].y;   /* location of site */
-    BOOLEAN ic = sites[isite].ic; /* strand direction */
-    double pvalue = sites[isite].prob;  /* position p-value */
-    SAMPLE *s = dataset->samples[seqno];/* sequence */
-    int lseq = s->length;   /* length of sequence */
-    char *seq = s->seq;     /* the ascii sequence */
-    char *sample_name = s->sample_name; /* name of sample */
+  for (isite=0; isite<n; isite++) {		/* site */
+    int seqno = sites[isite].x;			/* sequence number */
+    int y = sites[isite].y;			/* location of site */
+    BOOLEAN ic = sites[isite].ic;		/* strand direction */
+    double pvalue = sites[isite].prob;		/* position p-value */
+    SAMPLE *s = dataset->samples[seqno];	/* sequence */
+    int lseq = s->length;			/* length of sequence */
+    char *seq = s->seq;				/* the ascii sequence */
+    char *sample_name = s->sample_name;		/* name of sample */
 
     /* print name and strand */
     fprintf(outfile, "%-*.*s%s ", MSN, MSN, sample_name,

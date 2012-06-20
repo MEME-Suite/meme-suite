@@ -28,9 +28,11 @@ HIST *create_seq_length_hist (
 );
 
 MODEL *get_start_from_mask_and_run_em(
-  DATASET *pos_dataset,         // the (positive) sequences
-  DATASET *neg_dataset,         // the negative sequences
-  char *mask                    // word mask
+  DATASET *pos_dataset,		// the (positive) sequences
+  DATASET *neg_dataset,		// the negative sequences
+  BOOLEAN use_psp,		// use word logp to initialize PSP
+  char *start_word,		// use this word instead if not NULL
+  char *mask			// word mask to use in start search
 );
 
 #endif

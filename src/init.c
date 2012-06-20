@@ -627,6 +627,8 @@ void init_meme(
   } else if (c_mask_type) {
     fprintf(stderr, "You cannot use -mask_type with MEME Classic.\n"); exit(1);
   }
+  // Not used: mctype
+  dataset->mctype = Minp;
 
   /* set up globals */
   if (w != 0) {       /* w specified; set min_w and max_w */

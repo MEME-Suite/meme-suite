@@ -374,6 +374,7 @@ typedef struct Dataset {
   HIST *seq_len_hist;		// histogram of sequence lengths
   STRING_LIST_T *masks;		// starting point masks
   MASK_TYPE mask_type;		// type of masks to use in search for starts
+  MASK_COMB_TYPE mctype;	// way to combine results of different masks
   int min_w;			// minimum width of mask to try
   int max_w;			// maximum width of mask to try
   int min_key;			// minimum number of key positions in masks
