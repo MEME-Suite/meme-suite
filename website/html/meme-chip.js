@@ -80,10 +80,10 @@ function dreme_check() {
 }
 
 function centrimo_check() {
-  var minscore = +($('centrimo_minscore'));
+  var minscore = +($('centrimo_minscore').value);
   var maxwin_enabled = $('centrimo_maxwin_enable').checked;
-  var maxwin = +($('centrimo_maxwin'));
-  var evalue = +($('centrimo_ethresh'));
+  var maxwin = +($('centrimo_maxwin').value);
+  var evalue = +($('centrimo_ethresh').value);
   if (typeof minscore !== "number" || isNaN(minscore)) {
     alert('Please input a number for the CentriMo minimum site score. ' +
         'A typical value would be 5.\n');
