@@ -86,6 +86,10 @@ if test "${CC}" = "gcc"; then
   ac_cc_opt="-O3"
   ac_cc_warn="-Wall -Wno-unused"
   ac_cc_debug="-ggdb"
+  # Check for OS X llvm (clang) compiler
+  if `gcc --version |grep llvm >/dev/null`; then
+    ac_cc_debug="-g"
+  fi
   CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
 else
   ac_cc_opt="-O"
