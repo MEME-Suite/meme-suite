@@ -224,7 +224,8 @@
                 <div class="help" onclick="help_popup(this, 'pop_norc')"></div>
                 <h3 class="meme">Use a custom background?</h3>
                 <label for="bfile">Custom background:</label>
-                <input class="meme" type="file" name="bfile" id="bfile">
+                <input class="meme" type="file" name="bfile" id="bfile" 
+                onchange="on_ch_bfile()">
                 <input type="button" value="clear" onclick="$('bfile').value = '';">
                 <div class="help" onclick="help_popup(this, 'pop_bfile')"></div>
               </div>

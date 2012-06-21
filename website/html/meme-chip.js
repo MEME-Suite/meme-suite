@@ -255,3 +255,26 @@ function on_ch_db() {
 function on_ch_dist() {
   $("meme_sites").style.display = ($('meme_dist').value == 'oops' ? 'none' : 'block');
 }
+
+function on_ch_bfile() {
+  if (window.File && window.FileReader && window.FileList) {
+    var input = $("bfile");
+    if (input.files.length == 1) {
+      reader = new FileReader();
+      reader.onload = function(evt) {
+        evt = evt || window.event;
+        var info = validate_background(evt.target.result);
+        if (!info.ok) {
+          alert("Background file is not valid. " + 
+              "Reason: " + info.reason + " on line " + info.line);
+          input.value = ""; 
+        } else if (info.alphabet.toUpperCase() != "ACGT") {
+          alert("Background file is not valid. " + 
+              "Reason: alphabet is not DNA");
+          input.value = "";
+        }
+      };
+      reader.readAsText(input.files[0]);
+    }
+  }
+}
