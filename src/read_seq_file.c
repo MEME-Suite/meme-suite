@@ -67,6 +67,7 @@ SWISSPROT Format
 */
 
 #include "meme.h"
+#include "ushuffle.h"
 
 static SAMPLE *create_sample(
   char *alpha,		/* the alphabet */
@@ -96,6 +97,115 @@ SAMPLE *get_sample_by_name(
   return(hash_entry != NULL ? (SAMPLE *) hash_get_entry_value(hash_entry) : NULL);
 } // get_sample_by_name
 
+
+/**********************************************************************/
+/*
+	create_empty dataset
+*/
+/**********************************************************************/
+DATASET *create_empty_dataset(
+  char *alpha,			// alphabet for dataset
+  BOOLEAN use_comp		// use inverse complements
+) {
+
+  /* create a dataset */
+  DATASET *dataset = (DATASET *) mymalloc(sizeof(DATASET));
+  dataset->alength = strlen(alpha);
+  dataset->alphabet = alpha;
+  dataset->psp_w = 0;			// indicates no PSP was read
+  dataset->log_psp_w = 0;		// so log_psp will get initialized
+  dataset->invcomp = use_comp;
+  dataset->max_slength = 0;
+  dataset->min_slength = 10000000;
+  dataset->n_samples = 0;	/* no samples yet */
+  dataset->samples = NULL;	/* no samples */
+
+  // Return.
+  return(dataset);
+
+} // create_empty dataset 
+
+
+/**********************************************************************/
+/*
+	add_sample_to_dataset
+
+	Returns the SAMPLE->.
+*/
+/**********************************************************************/
+SAMPLE *add_sample_to_dataset(
+  DATASET *dataset,		// the dataset
+  char *alpha,			// the alphabet
+  int length,			// the length of the sequence
+  char *sample_name,		// the name of the sample
+  char *sequence,		// the ASCII sequence
+  char *sample_de,		// the sequence description
+  BOOLEAN use_comp		// use inverse complements
+) {
+
+  /* create the sample */
+  SAMPLE *sample = create_sample(alpha, length, sample_name, sequence, sample_de, use_comp);
+
+  if (sample == NULL) return(NULL);
+
+  /* record maximum length of actual sequences */
+  dataset->min_slength = MIN(sample->length, dataset->min_slength);
+  dataset->max_slength = MAX(sample->length, dataset->max_slength);
+
+  /* put the sample in the array of samples */
+  if ((dataset->n_samples % RCHUNK) == 0) {
+    Resize(dataset->samples, dataset->n_samples + RCHUNK, SAMPLE *);
+  }
+  dataset->samples[dataset->n_samples++] = sample;
+
+  return(sample);
+
+} // add_sample_to_dataset
+
+/**********************************************************************/
+/*
+	set_dataset_residue_frequencies
+*/
+/**********************************************************************/
+void set_dataset_residue_frequencies(
+  DATASET *dataset,		// the dataset
+  double *seq_weights,		// the sequence weights
+  int n_wgts			// the number of sequence weights
+) {
+  int i, j;
+  BOOLEAN use_comp = dataset->invcomp;
+
+  /* calculate the prior residue frequencies and entropies 
+     and |D|, size of the dataset */
+  /* tlb; 5/9/97 wgt_total_res and weighted res_freq */
+  dataset->res_freq = NULL;
+  Resize(dataset->res_freq, dataset->alength, double);
+  for (i=0; i<dataset->alength; i++) { dataset->res_freq[i] = 0; }
+
+  dataset->total_res = 0;
+  dataset->wgt_total_res = 0;
+  for (i=0; i<dataset->n_samples; i++) {		/* sequence */
+    long slen = dataset->samples[i]->length;
+    double sw = dataset->samples[i]->sw = (n_wgts > i ? seq_weights[i] : 1);
+    dataset->total_res += slen;
+    dataset->wgt_total_res += slen*sw;
+    for (j=0; j<dataset->alength; j++) {
+      if (use_comp) { 	/* using complementary strand as well */
+        dataset->res_freq[j] += sw * dataset->samples[i]->counts[j]/2.0;
+        dataset->res_freq[hash(comp_dna(unhash(j)))] += 
+          sw * dataset->samples[i]->counts[j]/2.0;
+      } else {		/* not using complementary strands */
+        dataset->res_freq[j] += sw * dataset->samples[i]->counts[j];
+      }
+    }
+  }
+
+  /* convert counts to frequencies */
+  for (i=0; i<dataset->alength; i++)  dataset->res_freq[i] /= dataset->wgt_total_res;
+
+} // set_dataset_residue_frequencies
+
+
 /**********************************************************************/
 /*
 	read_seq_file
@@ -122,21 +232,9 @@ DATASET *read_seq_file(
   long length;			/* length of sequence */
   BOOLEAN error=FALSE;		/* none yet */
   SAMPLE *sample;		/* sample created */
-  DATASET *dataset;		/* dataset created */
   int n_samples=0;		/* number of samples read */
   double *seq_weights=NULL;	/* sequence weights */
   int n_wgts=0;			/* number of sequence weights given */
-
-  /* create a hash table of sequence names */
-  ht_seq_names = hash_create(DATA_HASH_SIZE, NULL);
-
-  /* create a dataset */
-  dataset = (DATASET *) mymalloc(sizeof(DATASET));
-  dataset->alength = strlen(alpha);
-  dataset->alphabet = alpha;
-  dataset->psp_w = 0;			// indicates no PSP was read
-  dataset->log_psp_w = 0;		// so log_psp will get initialized
-  dataset->invcomp = use_comp;
 
   /* open data file */
   if (file_name == NULL) {
@@ -152,13 +250,13 @@ DATASET *read_seq_file(
     data_file = stdin;
   }
 
-  /* initialize maximum length of sequences */
-  dataset->max_slength = 0;
-  dataset->min_slength = 10000000;
+  /* create a hash table of sequence names */
+  ht_seq_names = hash_create(DATA_HASH_SIZE, NULL);
 
-  dataset->n_samples = 0;	/* no samples yet */
-  dataset->samples = NULL;	/* no samples */
+  // Create the empty dataset.
+  DATASET *dataset = create_empty_dataset(alpha, use_comp);
 
+  // Read in the sequences and add them to the dataset.
   while (read_sequence(data_file, &sample_name, &sample_de, &sequence, 
     &length)) {
 
@@ -196,41 +294,32 @@ DATASET *read_seq_file(
     }
     hash_insert_str(sample_name, ht_seq_names);  /* put name in hash table */
 
-    n_samples++;
-
+    n_samples++;		// may differ from dataset->n_samples due to "sampling"
     /* see if sequence will be used in random sample; store it if yes */
     if (drand48() >= 1 - seqfrac) {
 
-      HASH_TABLE_ENTRY *hash_entry; // needed to add pointer to sample
-
-      /* create the sample */
-      sample = create_sample(alpha, length, sample_name, sequence, sample_de, use_comp);
+      // Add the sample to the dataset.
+      sample = add_sample_to_dataset(dataset, alpha, length, sample_name, sequence, sample_de, use_comp);
       if (sample == NULL) {error = TRUE; continue;}
 
-      /* record maximum length of actual sequences */
-      dataset->max_slength = MAX(sample->length, dataset->max_slength);
-      dataset->min_slength = MIN(sample->length, dataset->min_slength);
-
-      /* put the sample in the array of samples */
-      if ((dataset->n_samples % RCHUNK) == 0) {
-        Resize(dataset->samples, dataset->n_samples + RCHUNK, SAMPLE *);
-      }
-      dataset->samples[dataset->n_samples++] = sample;
-      hash_entry = hash_lookup_str (sample_name, ht_seq_names);
+      // Record the name of the sample in the hash table.
+      HASH_TABLE_ENTRY *hash_entry = hash_lookup_str (sample_name, ht_seq_names);
       if (!hash_entry) {
 	fprintf(stderr, "hash error: added sample ID then failed to find it in read_seq_file ()\n");
 	error = TRUE;
 	break;
       }
       hash_set_entry_value(sample, hash_entry);
+
     }
     /* cleanup sequence (create_sample copies it) */
     myfree(sequence);
     
   } /* sequences */
+
   if (length < 0) error = TRUE;			/* read_sequence error */
   
-  /* resize the array of samples */
+  // Resize the array of samples to the actual number.
   if (dataset->n_samples) Resize(dataset->samples, dataset->n_samples, SAMPLE*);
 
   /* check that datafile contained at least one sample */
@@ -249,33 +338,8 @@ DATASET *read_seq_file(
   /* exit if there was an error */
   if (error) exit(1);
 
-  /* calculate the prior residue frequencies and entropies 
-     and |D|, size of the dataset */
-  /* tlb; 5/9/97 wgt_total_res and weighted res_freq */
-  dataset->res_freq = NULL;
-  Resize(dataset->res_freq, dataset->alength, double);
-  for (i=0; i<dataset->alength; i++) { dataset->res_freq[i] = 0; }
-  dataset->total_res = 0;
-  dataset->wgt_total_res = 0;
-  for (i=0; i<dataset->n_samples; i++) {		/* sequence */
-    long slen = dataset->samples[i]->length;
-    double sw = dataset->samples[i]->sw = (n_wgts > i ? seq_weights[i] : 1);
-    dataset->total_res += slen;
-    dataset->wgt_total_res += slen*sw;
-    for (j=0; j<dataset->alength; j++) {
-      if (use_comp) { 	/* using complementary strand as well */
-        dataset->res_freq[j] += sw * dataset->samples[i]->counts[j]/2.0;
-        dataset->res_freq[hash(comp_dna(unhash(j)))] += 
-          sw * dataset->samples[i]->counts[j]/2.0;
-      } else {		/* not using complementary strands */
-        dataset->res_freq[j] += sw * dataset->samples[i]->counts[j];
-      }
-    }
-  }
-
-  /* convert counts to frequencies */
-  for (i=0; i<dataset->alength; i++)  
-    dataset->res_freq[i] /= dataset->wgt_total_res;
+  // Set the residue frequencies in the dataset.
+  set_dataset_residue_frequencies(dataset, seq_weights, n_wgts);
 
   // Dont'tfree the sequence name hash table because read_psp needs it!
   // hash_destroy(ht_seq_names);
@@ -283,6 +347,7 @@ DATASET *read_seq_file(
 
   return dataset;
 } /* read_seq_file */
+
 
 /**********************************************************************/
 /*
@@ -372,3 +437,85 @@ static SAMPLE *create_sample(
 
   return new1;
 } /* create_sample */
+
+
+/**********************************************************************/
+/*
+	create_shuffled_dataset
+
+	Create a dataset by shuffling a given one conserving k-mer 
+	frequencies. Can make multiple shuffled copies of each sequence.
+*/
+/**********************************************************************/
+DATASET *create_shuffled_dataset(
+  DATASET *dataset,		// dataset to shuffle
+  int k,			// k-mer size to preserve
+  int n,			// number of shuffled copies of each sequence
+  int seed			// random seed
+) {
+
+  int n_samples = dataset->n_samples;	// # of sequences in original dataset
+  int new_n = n * n_samples;		// # of sequences in shuffled dataset
+
+  // Create a basic dataset with no sequences.
+  DATASET *shuffled = create_empty_dataset(dataset->alphabet, dataset->invcomp);
+
+  // Initialize stuff
+  int pad = log(n)/log(10) + 1;
+  char *alpha = dataset->alphabet;
+  BOOLEAN invcomp = dataset->invcomp;
+  srandom(seed);
+  set_randfunc((randfunc_t) random);
+
+  // 
+  // Add shuffled copies of the original sequences to the dataset.
+  //
+  SAMPLE **samples = dataset->samples;  // the original sequence objects
+  int seq_no, i_copy;
+
+  // Loop over original sequences.
+  for (seq_no=0; seq_no<dataset->n_samples; seq_no++) {
+    SAMPLE *s = samples[seq_no];	// the sequence object
+    int len = s->length;
+
+    // Create space for shuffled copy of sequence.
+    char *seq = NULL;
+    Resize(seq, len+1, char);
+    seq[len] = '\0';
+
+    // Initialize the shuffler.
+    shuffle1(s->seq, len, k);
+
+    // Loop over copies.
+    for (i_copy=0; i_copy<n; i_copy++) {
+
+      // Create the new sample name.
+      char *name = NULL;
+      Resize(name, strlen(s->sample_name) + pad + 10, char);
+      sprintf(name, "%s_%d", s->sample_name, i_copy);
+
+      // Create a shuffled copy of the sequence.
+      shuffle2(seq);
+      add_sample_to_dataset(shuffled, alpha, len, name, seq, NULL, invcomp);
+
+//FIXME: 
+//int ns = shuffled->n_samples;
+//printf(">%s %d\n%s\n", shuffled->samples[ns-1]->sample_name, ns, shuffled->samples[ns-1]->seq);
+
+    } // copies
+
+    // Free the scratch space.
+    myfree(seq);
+
+  } // original sequences
+
+  // Resize the array of samples to the actual number.
+  if (dataset->n_samples) Resize(dataset->samples, dataset->n_samples, SAMPLE*);
+
+  // Set the residue frequencies in the dataset.
+  set_dataset_residue_frequencies(dataset, NULL, 0);
+
+  // Return.
+  return(shuffled);
+
+} //  create_shuffled_dataset

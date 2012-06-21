@@ -399,6 +399,7 @@ meme_bin_SOURCES = \
   starts.c \
   subseq7.c \
   tcm.c \
+  ushuffle.c \
   verbosity.c
 
 meme_xml_html_CFLAGS = ${meme_bin_CFLAGS}
@@ -467,6 +468,7 @@ new_starts_SOURCES = \
   starts.c \
   subseq7.c \
   tcm.c \
+  ushuffle.c \
   verbosity.c
 
 pmp_bf_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
@@ -721,6 +723,7 @@ EXTRA_DIST = \
   tree.h \
   ureadseq.h \
   user.h \
+  ushuffle.h \
   utest.h \
   utils.h \
   wiggle-reader.h \

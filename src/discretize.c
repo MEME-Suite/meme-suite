@@ -657,6 +657,10 @@ static double discretize_enrichment(
   // make the model reflect the discretized version (based on sites over threshol).
   set_z(model, pos_dataset);
 
+  // FIXME: Note that the model and the threshold are no longer synchronized
+  // as a result of the set_z above (and the M-step that will follow).
+  // How can I fix that so that erasing works correctly?
+
   // Free space.
   myfree(n_pos_over);
   myfree(n_neg_over);

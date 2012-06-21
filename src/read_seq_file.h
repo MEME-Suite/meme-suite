@@ -19,5 +19,11 @@ extern DATASET *read_seq_file(
 extern SAMPLE *get_sample_by_name(
   char *sample_name
 );
+DATASET *create_shuffled_dataset(
+  DATASET *dataset,             // dataset to shuffle
+  int k,			// k-mer size to preserve
+  int n,			// number of shuffled copies of each sequence
+  int seed			// random seed
+); 
 
 #endif

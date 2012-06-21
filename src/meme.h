@@ -107,34 +107,34 @@ typedef enum {NORMAL, X_ONLY, ALL, NO_POINT_B} POINT_BRANCHES;
 
 /* dataset sample */
 typedef struct sample {
-  char *sample_name;    /* name of sample */
-  char *descript;               /* description of sample */
-  long length;      /* length of sequence */
-  char *seq;      /* ascii sequence */
-  char *res;      /* integer-coded sequence */
-  char *resic;      /* integer-coded dna inverse complement */
-  double sw;      /* sequence weight */
-  double *weights;    /* Pr[pos not contained in previous site] */
-  double *not_o;    /* P[no site in [x_{i,j}...x_{i,j+w}] */
-  int *log_not_o;   /* log (not_o) */
-  int **pY;     /* p(Y_j | theta_g) scratch spaces */
-  char *pYic;     /* pY2 > pY1 (site on ic strand if != 0) */
-  double *z;      /* tlb 6-21-99; E[z_ij] */
-  double *counts;   /* counts of each character (X causes frac.) */
-  double *logcumback;   /* log cumulative background probabilities:
-           logcumback[i] = 0, i=1
-             =  log Pr(s_{i-1} | H_0), else
-        */
-  int nsites;     /* number of sites of current motif */
-  int *sites;     /* list of sites of current motif */
-  double minpv;     /* minimum p-value of sites of current motif */
-  double *psp_original;	// PSP for this sample; only used to set log_psp;
-			// derived for motif width: dataset->psp_w;
-			// NULL if using uniform priors in this sequence
-  double *log_psp;  	// P_ij: log PSP for this sequence, 1 <= i <= length;
-			// P_i0: probability of not site in this sequence;
-			// normalized to width dataset->psp_current_w
-  double max_log_psp;	// always equal to largest value in log_psp for sequence
+  char *sample_name;		/* name of sample */
+  char *descript;		/* description of sample */
+  long length;			/* length of sequence */
+  char *seq;			/* ascii sequence */
+  char *res;			/* integer-coded sequence */
+  char *resic;			/* integer-coded dna inverse complement */
+  double sw;			/* sequence weight */
+  double *weights;		/* Pr[pos not contained in previous site] */
+  double *not_o;		/* P[no site in [x_{i,j}...x_{i,j+w}] */
+  int *log_not_o;		/* log (not_o) */
+  int **pY;			/* p(Y_j | theta_g) scratch spaces */
+  char *pYic;			/* pY2 > pY1 (site on ic strand if != 0) */
+  double *z;			/* tlb 6-21-99; E[z_ij] */
+  double *counts;		/* counts of each character (X causes frac.) */
+  double *logcumback;		/* log cumulative background probabilities:
+           				logcumback[i] = 0, i=1
+             				=  log Pr(s_{i-1} | H_0), else
+        			*/
+  int nsites;			/* number of sites of current motif */
+  int *sites;			/* list of sites of current motif */
+  double minpv;			/* minimum p-value of sites of current motif */
+  double *psp_original;		// PSP for this sample; only used to set log_psp;
+				// derived for motif width: dataset->psp_w;
+				// NULL if using uniform priors in this sequence
+  double *log_psp;	  	// P_ij: log PSP for this sequence, 1 <= i <= length;
+				// P_i0: probability of not site in this sequence;
+				// normalized to width dataset->psp_current_w
+  double max_log_psp;		// always equal to largest value in log_psp for sequence
 } SAMPLE;
 
 typedef double **THETA;

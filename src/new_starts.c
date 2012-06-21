@@ -1330,9 +1330,9 @@ int main(
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
      DATA_OPTN(1, neg, <negdataset>,
        \tfile containing negative example sequences, negfile = _OPTION_);
+     FLAG_OPTN(1, use_psp, \t\tcreate PSP from word logp, _use_psp = TRUE);
      FLAG_OPTN(1, new, \t\t\tuse fast method, _new = TRUE);
-     FLAG_OPTN(1, fast_fisher, \t\t\tuse fast method, _fast_fisher = TRUE);
-     FLAG_OPTN(1, use_psp, \t\t\tuse fast method, _use_psp = TRUE);
+     FLAG_OPTN(1, fast_fisher, \t\tuse fast method, _fast_fisher = TRUE);
      FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alph = "DNA");
      FLAG_OPTN(1, protein, \t\tsequences use protein alphabet,
        alph = "PROTEIN");
@@ -1498,8 +1498,14 @@ int main(
     neg_dataset->distance = distance;
     neg_dataset->objfun = obj_fun;
   } else {
-    //FIXME:
-    die("SE objective function not supported yet in discretize().\nPlease provide a negative dataset.\n");
+    // Create negative dataset by shuffling positive dataset.
+   // FIXME: input n_copies
+    int n_copies = 1;
+    // FIXME: k-mer size to preserve
+    int kmer = 2;
+    fprintf(stderr, "Creating negative dataset...\n");
+    neg_dataset = create_shuffled_dataset(pos_dataset, kmer, n_copies, seed);
+    fprintf(stderr, "Done creating negative dataset...\n");
   }
 
   // FIXME: check that sequence lengths are compatible (all same?)
