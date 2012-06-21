@@ -1,12 +1,7 @@
-/*
- * $Id$
- *
- */
-
 /***********************************************************************
 *                                                                      *
 * MEME                                                                 *
-* Copyright 1994-2007, The Regents of the University of California     *
+* Copyright 1994-2012, The Regents of the University of California     *
 * Author: Timothy L. Bailey                                            *
 *                                                                      *
 ***********************************************************************/
@@ -39,13 +34,15 @@
 #define ROUNDERROR (1E-12)
 
 /* User input parameters */
+static BOOLEAN meme_classic = FALSE;	// NEW MEME is now the default
+
 // NEW MEME Only Stuff:
 static MASK_TYPE mask_type = Tri;	// Default: spaced triples
 static char *c_mask_type = NULL;	// input string for mask_type
 static char *mask = NULL;		// run from this mask only if given
 static int w_key = 0;			// width of keys
-static int min_key = 5;			// minimum key width to try 
-static int max_key = 7;			// maximum key width to try 
+static int min_key = 0;			// minimum key width to try 
+static int max_key = 0;			// maximum key width to try 
 static BOOLEAN use_psp = TRUE;		// always create PSP from word logp values
 
 // MEME CLASSIC STUFF
@@ -53,7 +50,7 @@ static BOOLEAN check_syntax = FALSE;	/* exit after checking syntax if true */
 static char *datafile = NULL;		/* positive examples */
 static char *sf = NULL;			/* name to print for datafile */
 static char *negfile = NULL;		/* negative examples */
-static char *obj = NULL;		/* objective function */
+static char *obj = NULL;		/* objective function string */
 static char *bfile = NULL;		/* use default background Markov model file */
 static char *pspfile = NULL;		/* use positional priors */
 static BOOLEAN psp2 = FALSE;		/* true if 2-stranded positional priors */
@@ -62,8 +59,9 @@ static char *default_output_dirname = "meme_out";	// default name of output
 static BOOLEAN clobber = FALSE;		/* default is not to overwrite existing files */
 static char *plib_name = NULL;		/* use default library */
 static char *mod = "zoops";		/* model type input string; default ZOOPS */
-static char *alph = "PROTEIN";		/* default alphabet IUPAC protein 1-letter */
-static BOOLEAN revcomp = FALSE;		 /* don't use reverse complement strand of DNA */
+static char *alph = NULL;		// sequence alphabet
+static BOOLEAN revcomp_given = FALSE;	// -revcomp or -norevcomp given?
+static BOOLEAN revcomp;			// whether to use both DNA strands
 static int pal = 0;			// = 0, no palindromes
 					// = 1, force DNA palindromes,
 static BOOLEAN ma_trim = TRUE; 		 /* trim width using multiple alignment method */
@@ -167,125 +165,79 @@ void init_meme(
         default: COMMAND_LINE_ERROR;
       });
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
-     DATA_OPTN(1, neg, <negdataset>,
-       \tfile containing negative sequences, negfile = _OPTION_);
-     DATA_OPTN(1, f, ev|se|dse|le|dle, \tmotif objective function 
-       \n\t\t\t\t(default: ev (MEME Classic) | dse (NEW MEME)), obj = _OPTION_);
-     DATA_OPTN(1, mask, <mask>, \t\tword mask, mask = _OPTION_);
-     DATA_OPTN(1, mask_type, <mtype>, \ttype of mask, c_mask_type = _OPTION_);
-     DATA_OPTN(1, k, <k>, \t\tkey width, w_key = atoi(_OPTION_));
-     DATA_OPTN(1, mink, <mink>, \t\tminimum key width,
-               min_key = atoi(_OPTION_));
-     DATA_OPTN(1, maxk, <maxk>, \t\tmaximum key width, max_key = atoi(_OPTION_));
+     FLAG_OPTN(1, classic, \t\tMEME Classic (default: NEW MEME), meme_classic = TRUE);
+     DATA_OPTN(1, f, ev|se|dse|le|dle, \tmotif objective function, obj = _OPTION_); 
+     DATA_OPTN(1, nmotifs, <nmotifs>, \tmaximum number of motifs to find, nmotifs = atoi(_OPTION_));
+     DATA_OPTN(1, neg, <negdataset>, \tfile containing negative sequences, negfile = _OPTION_);
      DATA_OPTN(1, o, <output dir>,
-      \tname of directory for output files\n\t\t\t\twill not replace existing directory,
+      \tname of directory for output files;\n\t\t\t\twill not replace existing directory,
        *output_dirname = _OPTION_);
      DATA_OPTN(1, oc, <output dir>,
-       \tname of directory for output files\n\t\t\t\twill replace existing directory,
+       \tname of directory for output files;\n\t\t\t\twill replace existing directory,
        clobber=TRUE; *output_dirname = _OPTION_);
-     FLAG_OPTN(1, text, \t\t\toutput in text format (default is HTML),
-       TEXT_ONLY = TRUE);
-     FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alph = "DNA");
-     FLAG_OPTN(1, protein, \t\tsequences use protein alphabet,
-       alph = "PROTEIN");
-     DATA_OPTN(1, mod, oops|zoops|anr, \tdistribution of motifs,mod = _OPTION_);
-     DATA_OPTN(1, nmotifs, <nmotifs>, \tmaximum number of motifs to find,
-       nmotifs = atoi(_OPTION_));
-     DATA_OPTN(1, evt, <ev>, \t\tstop if motif E-value greater than <evt>,
-       evt = atof(_OPTION_));
-     DATA_OPTN(1, nsites, <sites>, \tnumber of sites for each motif,
-       nsites=atof(_OPTION_));
-     DATA_OPTN(1, minsites, <minsites>,
-       \tminimum number of sites for each motif, min_nsites=atoi(_OPTION_));
-     DATA_OPTN(1,
-       maxsites, <maxsites>, \tmaximum number of sites for each motif,
-       max_nsites=atoi(_OPTION_));
-     DATA_OPTN(1, wnsites, <wnsites>, \tweight on expected number of sites,
-       wnsites=atof(_OPTION_));
-     DATA_OPTN(1, w, <w>, \t\tmotif width, w = atoi(_OPTION_));
-     DATA_OPTN(1, minw, <minw>, \t\tminimum motif width,
-	       min_w = atoi(_OPTION_); min_w_set=TRUE);
-     DATA_OPTN(1, maxw, <maxw>, \t\tmaximum motif width,
-       max_w = atoi(_OPTION_));
-     DATA_OPTN(EXP, minic, <minic>, \tminimum column information content
-       (default: 0), min_ic = atof(_OPTION_));
-     FLAG_OPTN(1, nomatrim,
-       \t\tdo not adjust motif width using multiple\n\t\t\t\talignment,
-       ma_trim = FALSE);
-     DATA_OPTN(1, wg, <wg>, \t\tgap opening cost for multiple alignments,
-       wg=atof(_OPTION_));
-     DATA_OPTN(1, ws, <ws>, \t\tgap extension cost for multiple alignments,
-       ws=atof(_OPTION_));
-     FLAG_OPTN(1, noendgaps, \t\tdo not count end gaps in multiple alignments,
-       endgaps = FALSE);
-     DATA_OPTN(1, bfile, <bfile>, \tname of background Markov model file,
-       bfile = _OPTION_);
-     FLAG_OPTN(1, revcomp, \t\tallow sites on + or - DNA strands,
-       revcomp = TRUE);
-     FLAG_OPTN(1, pal, \t\t\tforce palindromes (requires -dna), pal = 1);
-     DATA_OPTN(1, maxiter, <maxiter>, \tmaximum EM iterations to run,
-  maxiter = atoi(_OPTION_));
-     DATA_OPTN(1, distance, <distance>, \tEM convergence criterion,
-       distance = atof(_OPTION_));
-     DATA_OPTN(1, psp, <pspfile>, \tname of positional priors file,
-	pspfile = _OPTION_);
-     DATA_OPTN(EXP, psp2, <pspfile>, \tname of 2-stranded positional priors file\n\t\t\t\t(requires -revcomp),
-	pspfile = _OPTION_;psp2 = TRUE);
-     DATA_OPTN(1,
-       prior, dirichlet|dmix|mega|megap|addone, \n\t\t\t\ttype of prior to use,
-       prior = _OPTION_);
-     DATA_OPTN(1, b, <b>, \t\tstrength of the prior, beta = atof(_OPTION_));
-     DATA_OPTN(1, plib, <plib>, \t\tname of Dirichlet prior file,
-       plib_name = _OPTION_);
-     DATA_OPTN(1, spfuzz, <spfuzz>, \tfuzziness of sequence to theta mapping,
-  map_scale = atof(_OPTION_));
-     DATA_OPTN(1, spmap, uni|pam, \tstarting point seq to theta mapping type,
-       mapname = _OPTION_);
-     DATA_OPTN(1, cons, <cons>, \t\tconsensus sequence to start EM from,
-       spcons[n_spcons++] = _OPTION_);
-     DATA_OPTN(1, heapsize, <hs>,
-               \tsize of heaps for widths where substring \n\t\t\t\tsearch occurs, 
-               main_hs = atoi(_OPTION_));
-     FLAG_OPTN(1, x_branch, \t\tperform x-branching, x_branch=TRUE);
-     FLAG_OPTN(EXP, no_x_branch, \t\tdo not perform x-branching, 
-               no_x_branch=TRUE);
-     FLAG_OPTN(1, w_branch, \t\tperform width branching, w_branch=TRUE);
-     FLAG_OPTN(1, allw, \t\t\tinclude all motif widths from min to max,
-	       all_widths=TRUE);
-     DATA_OPTN(1, bfactor, <bf>,
-       \t\tbranching factor for branching search, bfactor = atoi(_OPTION_));
-     FLAG_OPTN(EXP, print_pred, \t\tprint out the sites predicted by meme,
-       print_pred = TRUE);
-     FLAG_OPTN(EXP, print_heaps, \t\tprint heaps after each branching round,
-       print_heaps = TRUE);
-     FLAG_OPTN(EXP, planted_LLR, \t\tprint the LLR of the aligned planted sites,
-       print_pllr = TRUE);
-     DATA_OPTN(1, maxsize, <maxsize>, \tmaximum dataset size in characters,
-       maxsize = atoi(_OPTION_));
-     FLAG_OPTN(1, nostatus, \t\tdo not print progress reports to terminal,
-       NO_STATUS = TRUE);
+     FLAG_OPTN(1, text, \t\t\toutput in text format (default is HTML), TEXT_ONLY = TRUE);
      DATA_OPTN(1, p, <np>, \t\tuse parallel version with <np> processors, i=i);
-     DATA_OPTN(1, time, <t>, \t\tquit before <t> CPU seconds consumed,
-       max_time = atof(_OPTION_));
+     FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alph = "DNA");
+     FLAG_OPTN(1, protein, \t\tsequences use protein alphabet, alph = "PROTEIN");
+     FLAG_OPTN(1, revcomp, \t\tallow sites both DNA strands, revcomp = revcomp_given = TRUE);
+     FLAG_OPTN(1, norevcomp, \t\tallow sites on given DNA strand only, revcomp = FALSE; revcomp_given = TRUE);
+     FLAG_OPTN(1, pal, \t\t\tforce palindromes (requires -dna), pal = 1);
+     DATA_OPTN(1, w, <w>, \t\tmotif width, w = atoi(_OPTION_));
+     DATA_OPTN(1, minw, <minw>, \t\tminimum motif width, min_w = atoi(_OPTION_); min_w_set=TRUE);
+     DATA_OPTN(1, maxw, <maxw>, \t\tmaximum motif width, max_w = atoi(_OPTION_));
+     DATA_OPTN(1, bfile, <bfile>, \tname of background Markov model file, bfile = _OPTION_);
+     DATA_OPTN(1, evt, <ev>, \t\tstop if motif E-value greater than <evt>, evt = atof(_OPTION_));
+     DATA_OPTN(1, maxiter, <maxiter>, \tmaximum EM iterations to run, maxiter = atoi(_OPTION_));
+     DATA_OPTN(1, distance, <distance>, \tEM convergence criterion, distance = atof(_OPTION_));
+     DATA_OPTN(1, cons, <cons>, \t\tconsensus sequence to start EM from, spcons[n_spcons++] = _OPTION_);
+     DATA_OPTN(1, wnsites, <wnsites>, \tweight on expected number of sites, wnsites=atof(_OPTION_));
+     DATA_OPTN(1, prior, dirichlet|dmix|mega|megap|addone, \ttype of prior to use, prior = _OPTION_);
+     DATA_OPTN(1, b, <b>, \t\tstrength of the prior, beta = atof(_OPTION_));
+     DATA_OPTN(1, plib, <plib>, \t\tname of Dirichlet prior file, plib_name = _OPTION_);
+     DATA_OPTN(1, spfuzz, <spfuzz>, \tfuzziness of sequence to theta mapping, map_scale = atof(_OPTION_));
+     DATA_OPTN(1, spmap, uni|pam, \tstarting point seq to theta mapping type, mapname = _OPTION_);
+     DATA_OPTN(1, maxsize, <maxsize>, \tmaximum dataset size in characters, maxsize = atoi(_OPTION_));
      DATA_OPTN(1, sf, <sf>, \t\tprint <sf> as name of sequence file, sf = _OPTION_);
-     FLAG_OPTN(2, check_syntax, \t\tcheck input syntax and exit,
-       check_syntax = TRUE);
+     DATA_OPTN(1, time, <t>, \t\tquit before <t> CPU seconds consumed, max_time = atof(_OPTION_));
+     FLAG_OPTN(2, check_syntax, \t\tcheck input syntax and exit, check_syntax = TRUE);
+     FLAG_OPTN(1, nostatus, \t\tdo not print progress reports to terminal, NO_STATUS = TRUE);
      FLAG_OPTN(1, V, \t\t\tverbose mode, VERBOSE = TRUE);
+     USAGE(\t=====================NEW MEME ONLY=================================);
+     DATA_OPTN(1, mask_type, sym|tri, \ttype of mask to use in search for starts, c_mask_type = _OPTION_);
+     DATA_OPTN(1, k, <k>, \t\tnumber of key positions to use in mask, w_key = atoi(_OPTION_));
+     DATA_OPTN(1, mink, <mink>, \t\tminimum number of key positions to use in mask, min_key = atoi(_OPTION_));
+     DATA_OPTN(1, maxk, <maxk>, \t\tmaximum number of key positions to use in mask, max_key = atoi(_OPTION_));
+     DATA_OPTN(1, mask, <mask>, \t\tuse just the given mask in search for starts, mask = _OPTION_);
+     USAGE(\t=====================CLASSIC MEME ONLY=============================);
+     DATA_OPTN(1, mod, oops|zoops|anr, \tdistribution of motifs,mod = _OPTION_);
+     DATA_OPTN(1, nsites, <sites>, \tnumber of sites for each motif, nsites=atof(_OPTION_));
+     DATA_OPTN(1, minsites, <minsites>, \tminimum number of sites for each motif, min_nsites=atoi(_OPTION_));
+     DATA_OPTN(1, maxsites, <maxsites>, \tmaximum number of sites for each motif, max_nsites=atoi(_OPTION_));
+     DATA_OPTN(1, psp, <pspfile>, \tname of positional priors file, pspfile = _OPTION_);
+     FLAG_OPTN(1, nomatrim, \t\tdo not adjust motif width using multiple\n\t\t\t\talignment, ma_trim = FALSE);
+     DATA_OPTN(1, wg, <wg>, \t\tgap opening cost for multiple alignments, wg=atof(_OPTION_));
+     DATA_OPTN(1, ws, <ws>, \t\tgap extension cost for multiple alignments, ws=atof(_OPTION_));
+     FLAG_OPTN(1, noendgaps, \t\tdo not count end gaps in multiple alignments, endgaps = FALSE);
+     DATA_OPTN(EXP, minic, <minic>, \tminimum column information content (default: 0), min_ic = atof(_OPTION_));
+     DATA_OPTN(EXP, psp2, <pspfile>, \tname of 2-stranded positional priors file\n\t\t\t\t(requires -revcomp), pspfile = _OPTION_;psp2 = TRUE);
+     DATA_OPTN(EXP, heapsize, <hs>, \tsize of heaps for widths where substring \n\t\t\t\tsearch occurs, main_hs = atoi(_OPTION_));
+     FLAG_OPTN(EXP, x_branch, \t\tperform x-branching, x_branch=TRUE);
+     FLAG_OPTN(EXP, no_x_branch, \t\tdo not perform x-branching, no_x_branch=TRUE);
+     FLAG_OPTN(EXP, w_branch, \t\tperform width branching, w_branch=TRUE);
+     FLAG_OPTN(EXP, allw, \t\t\tinclude all motif widths from min to max, all_widths=TRUE);
+     DATA_OPTN(EXP, bfactor, <bf>, \t\tbranching factor for branching search, bfactor = atoi(_OPTION_));
+     FLAG_OPTN(EXP, print_pred, \t\tprint out the sites predicted by meme, print_pred = TRUE);
+     FLAG_OPTN(EXP, print_heaps, \t\tprint heaps after each branching round, print_heaps = TRUE);
+     FLAG_OPTN(EXP, planted_LLR, \t\tprint the LLR of the aligned planted sites, print_pllr = TRUE);
      DATA_OPTN(EXP, mfile, <mfile>, \tfile of known motifs, mfile = _OPTION_);
-     DATA_OPTN(EXP, seed, <seed>, \t\tseed for random numbers in sampling,
-       seed = atoi(_OPTION_));
-     DATA_OPTN(EXP, seqfrac, <seqfrac>, \tfraction of sequences to use,
-  seqfrac= atof(_OPTION_));
+     DATA_OPTN(EXP, seed, <seed>, \t\tseed for random numbers in sampling, seed = atoi(_OPTION_));
+     DATA_OPTN(EXP, seqfrac, <seqfrac>, \tfraction of sequences to use, seqfrac= atof(_OPTION_));
      FLAG_OPTN(EXP, trace, \t\ttrace starting points, TRACE = TRUE);
-     FLAG_OPTN(EXP, print_all, \t\tprint all debug information,
-       PRINTALL = TRUE);
+     FLAG_OPTN(EXP, print_all, \t\tprint all debug information, PRINTALL = TRUE);
      FLAG_OPTN(EXP, print_w, \t\tprint erasure matrix, PRINT_W = TRUE);
-     FLAG_OPTN(EXP, print_z, \t\tprint missing information matrix,
-       PRINT_Z = TRUE);
-     FLAG_OPTN(EXP, print_ll, \t\tprint log-likelihood during EM,
-       PRINT_LL = TRUE);
-     FLAG_OPTN(EXP, print_starts, \t\tprint starting points, 
-       PRINT_STARTS = TRUE);
+     FLAG_OPTN(EXP, print_z, \t\tprint missing information matrix, PRINT_Z = TRUE);
+     FLAG_OPTN(EXP, print_ll, \t\tprint log-likelihood during EM, PRINT_LL = TRUE);
+     FLAG_OPTN(EXP, print_starts, \t\tprint starting points, PRINT_STARTS = TRUE);
   )
 #endif
 
@@ -294,6 +246,10 @@ void init_meme(
 
   /* set random number generator */
   srand48(seed);
+
+  //
+  // Process arguments common to MEME CLASSIC and NEW MEME
+  //
 
   if (TEXT_ONLY == TRUE) {
     // Legacy: plain text output to standard out.
@@ -305,10 +261,8 @@ void init_meme(
       if (*output_dirname == default_output_dirname) { 
 	clobber = TRUE;
       } 
-      if (create_output_directory(*output_dirname, clobber, !NO_STATUS)) {
-	// Failed to create output directory.
-	exit(1);
-      }
+      // Failed to create output directory?
+      if (create_output_directory(*output_dirname, clobber, !NO_STATUS)) exit(1);
       // Create the name of the text output file 
       // "<dir>/text_filename/" and open it for writing
       char *path = make_path_to_file(*output_dirname, text_filename);
@@ -325,15 +279,9 @@ void init_meme(
     PRINT_STARTS = TRUE;
   }
 
-  /* check input arguments */
-  if (prob < 0 || prob > 1) {
-    fprintf(stderr, "-prob <p>, <p> must be between 0 and 1\n");
-    exit(1);
-  }
-
   if (nmotifs >= MAXG) {
-    fprintf(stderr, "-nmotifs larger than MAXG-1.  Use smaller -nmotifs or recompile with larger MAXG.\n");
-   exit(1);
+    fprintf(stderr, "-nmotifs larger than MAXG-1.  Use smaller -nmotifs or recompile with larger MAXG.\n"); 
+    exit(1);
   }
 
   /* get the name of the directory where MEME is installed */
@@ -341,74 +289,60 @@ void init_meme(
     meme_directory = MEME_DIR;
   }
 
-  // Set the default objective function depending on whether there
-  // is a negative dataset.
-  if (!obj) {
-    if (negfile) {
-      obj = "dse";
-    } else {
-      obj = "ev";
-    }
-  }
-
-  /* get the objective function type */
-  if (!strcmp(obj, "pv")) {
-    objfun = Pv;
-  } else if (!strcmp(obj, "ev")) {
-    objfun = Ev;
-  } else if (!strcmp(obj, "se")) {
-    objfun = SE;
-  } else if (!strcmp(obj, "dse")) {
-    objfun = DSE;
-  } else if (!strcmp(obj, "le")) {
-    objfun = LE;
-  } else if (!strcmp(obj, "dle")) {
-    objfun = DLE;
-  } else {
-    printf("Unknown objective function type %s. \n", obj);
-    exit(1);
-  }
-
-  // Determine if this is MEME CLASSIC or NEW MEME.
-  BOOLEAN meme_classic = (objfun == Pv || objfun == Ev);
-
-  // Check that NEW MEME if using negative file.
-  if (negfile && meme_classic) {
-    fprintf(stderr, "You cannot use -neg with MEME Classic.\n"); 
-    exit(1);
+  /* check seqfrac */
+  if (seqfrac > 1 || seqfrac <=0) {
+    fprintf(stderr, "seqfrac must be in (0, 1]\n"); exit(1);
   }
 
   /* get the model type */
-  if (!strcmp(mod, "anr") || !strcmp(mod, "tcm")) {
-    mtype = Tcm;
-    if (pspfile) { /* PM FIXME */
-      fprintf (stderr, "-mod anr (-mod tcm) not yet supported for with -psp.\n");
-      exit(1);
+  if (meme_classic) {
+    if (!strcmp(mod, "anr") || !strcmp(mod, "tcm")) {
+      mtype = Tcm;
+      if (pspfile) { /* PM FIXME */
+	fprintf (stderr, "-mod anr (-mod tcm) not yet supported for with -psp.\n"); exit(1);
+      }
+    } else if (!strcmp(mod, "oops")) {
+      mtype = Oops;
+    } else if (!strcmp(mod, "zoops")) {
+      mtype = Zoops;
+    } else {
+      mtype = Zoops;        /* prevent warning */
+      fprintf(stderr, "Unknown model type: %s. \n", mod); exit(1);
     }
-  } else if (!strcmp(mod, "oops")) {
-    mtype = Oops;
-  } else if (!strcmp(mod, "zoops")) {
-    mtype = Zoops;
   } else {
-    mtype = Zoops;        /* prevent warning */
-    fprintf(stderr, "Unknown model type %s. \n", mod);
-    exit(1);
+    if (!strcmp(mod, "zoops")) {
+      mtype = Zoops;
+    } else {
+      fprintf(stderr, "'-mod %s' not allowed with NEW MEME (only zoops); use -classic.\n", mod); exit(1);
+    }
   }
 
-  /* check seqfrac */
-  if (seqfrac > 1 || seqfrac <=0) {
-    fprintf(stderr, "seqfrac must be in (0, 1]\n");
-    exit(1);
+  // Set up the default alphabet if not specified.
+  if (!alph) {
+    if (meme_classic) {
+      alph = "PROTEIN";		// MEME CLASSIC: default alphabet IUPAC protein 1-letter */
+    } else {
+      alph = "DNA";		// NEW MEME: default alphabet IUPAC DNA 1-letter */
+    }
   }
 
-  /* check the alphabet and set up default mappings and priors */
-  if (!strcmp(alph, "DNA")) {     /* DNA */
+  // Set up the default revcomp if not specified.
+  if (!revcomp_given) {
+    if (meme_classic) {
+      revcomp = FALSE;		// MEME CLASSIC: given DNA strand only
+    } else {
+      revcomp = TRUE;		// NEW MEME: both DNA strands
+    }
+  }
+
+  // Check the alphabet and set up default mappings and priors.
+  if (!strcmp(alph, "DNA")) {		// DNA
     alphabet = DNA0;
-    if (!mapname) mapname = "uni";    /* uniform prior mapping */
-    if (!prior) prior = "dirichlet";    /* simple dirichlet prior */
-  } else {          /* PROTEIN */
+    if (!mapname) mapname = "uni";    	// uniform prior mapping
+    if (!prior) prior = "dirichlet";    // simple dirichlet prior
+  } else {          			// PROTEIN
     alphabet = PROTEIN0;
-    if (!mapname) mapname = "pam";    /* PAM mapping */
+    if (!mapname) mapname = "pam";	// PAM mapping
     if (!prior) {
       switch (mtype) {
 	case Oops:
@@ -423,8 +357,7 @@ void init_meme(
       }
     }
     if (revcomp) {
-      fprintf(stderr, "You cannot use -revcomp with -protein.\n");
-      exit(1);
+      fprintf(stderr, "You cannot use -revcomp with -protein.\n"); exit(1);
     }
   } /* set alphabet and priors defaults */
 
@@ -443,12 +376,8 @@ void init_meme(
     ptype = Addone;
   } else {
     ptype = Dirichlet;        /* prevent warning */
-    fprintf(stderr, "Unknown type of prior: %s!\n", prior);
-    exit(1);
+    fprintf(stderr, "Unknown type of prior: %s!\n", prior); exit(1);
   }
-
-  // set min and max key width for NEW MEME
-  if (w_key != 0) max_key = min_key = w_key;
 
   /* convert the alphabet to upper case */
   for (i=0; alphabet && (cc = alphabet[i]); i++)
@@ -457,38 +386,62 @@ void init_meme(
   /* setup hashing function for encoding strings as integers */
   alength = setup_hash_alph(alphabet);
 
+  // Set the default objective function if not specified.
+  if (!obj) {
+    if (meme_classic) {
+      obj = "ev";		// MEME CLASSIC: default objective function is EV
+    } else {
+      obj = "dse";		// NEW MEME: default objective function is DSE
+    }
+  }
+
+  /* get the objective function type */
+  if (!strcmp(obj, "ev")) {
+    objfun = Ev;
+  } else if (!strcmp(obj, "se")) {
+    objfun = SE;
+  } else if (!strcmp(obj, "dse")) {
+    objfun = DSE;
+  } else if (!strcmp(obj, "le")) {
+    objfun = LE;
+  } else if (!strcmp(obj, "dle")) {
+    objfun = DLE;
+  } else {
+    printf("Unknown objective function type: %s. \n", obj); exit(1);
+  }
+
+  // Check that objective function is allowed for MEME type.
+  if (meme_classic && objfun != Ev) {
+    fprintf(stderr, "You cannot use '-f %s' with -classic.\n", obj); exit(1);
+  }
+
   /* read the samples and set up globals */
   dataset = read_seq_file(datafile, alphabet, revcomp, seqfrac);
   if (!dataset) exit(1);
 
-  // Set dataset MEME CLASSIC flag.
+  // Set stuff in the dataset.
   dataset->meme_classic = meme_classic;
+  dataset->use_psp = use_psp;
+  dataset->dna = !strcmp(alph, "DNA");
+  dataset->invcomp = revcomp;
+  dataset->objfun = objfun;
 
   // read in psp file if one given
   if (pspfile) {
-    read_psp_file(pspfile, dataset, psp2, revcomp, mtype);
-
-    // warn that we are using the W in the PSP file as minw 
-    if (!min_w_set) {
-      fprintf(stderr,"Setting minimum motif width to width of the prior in the PSP file: %d\n",
-	dataset->psp_w);
-      min_w = dataset->psp_w;
-    }
+    if (meme_classic) {
+      read_psp_file(pspfile, dataset, psp2, revcomp, mtype);
+      // warn that we are using the W in the PSP file as minw 
+      if (!min_w_set) {
+	fprintf(stderr,"Setting minimum motif width to width of the prior in the PSP file: %d\n",
+	  dataset->psp_w);
+	min_w = dataset->psp_w;
+      }
+    } else {
+      fprintf(stderr, "You cannot use -psp without -classic.\n"); exit(1);
+    }      
   } else { 			/* no PSP file */
     dataset->psp_w = min_w;
   }
-
-  // set use_psp flag
-  dataset->use_psp = use_psp;
-
-  /* set dataset alphabet flag */
-  dataset->dna = !strcmp(alph, "DNA");
-
-  /* set dataset invcomp flag */
-  dataset->invcomp = revcomp;
-
-  /* set the dataset objfun */
-  dataset->objfun = objfun;
 
   /* initialize the background model */
   init_meme_background(bfile, revcomp, dataset);
@@ -556,10 +509,16 @@ void init_meme(
   /* set number of occurrences of sites */
   if (nsites != 0) {
     if (mtype == Oops) {
-      fprintf(stderr, "You may not specify -sites with -mod oops\n");
-      exit(1);
-    }
+      fprintf(stderr, "You may not specify -nsites with -mod oops\n"); exit(1);
+    } 
     min_nsites = max_nsites = nsites;
+  }
+
+  // NEW MEME: Don't allow specifying numbers of sites.
+  if (!meme_classic) {
+    if (nsites != 0 || max_nsites != 0 || min_nsites != 0) {
+      fprintf(stderr, "You must specify -classic to use -nsites, -minsites or -maxsites.\n"); exit(1);
+    }
   }
 
   /* set search range for nsites */
@@ -617,23 +576,6 @@ void init_meme(
     exit(1);
   }
 
-  // Set the type of mask.
-  if (! meme_classic) {
-    if (c_mask_type) {
-      if (strcmp(c_mask_type, "sym") == 0) {
-	mtype = Sym;
-      } else if (strcmp(c_mask_type, "tri") == 0) {
-	mtype = Tri;
-      } else {
-	die("Unknown mask type: %s\n", c_mask_type);
-      }
-    }
-  } else if (c_mask_type) {
-    fprintf(stderr, "You cannot use -mask_type with MEME Classic.\n"); exit(1);
-  }
-  // Not used: mctype
-  dataset->mctype = Minp;
-
   /* set up globals */
   if (w != 0) {       /* w specified; set min_w and max_w */
     max_w = min_w = w;
@@ -656,6 +598,7 @@ void init_meme(
       "maxw > length of shortest sequence (%ld).", dataset->min_slength);
     fprintf(stderr, "  Setting maxw to %d.\n", max_w);
   }
+
   /* all models: limit max_w to longest seq */
   if (max_w > dataset->max_slength) {
     max_w = dataset->max_slength;
@@ -731,7 +674,7 @@ void init_meme(
     map_type = Pam;
     if (map_scale == -1) map_scale = 120;   /* default PAM 120 */
   } else {
-    fprintf(stderr, "Unknown mapping type %s. \n", mapname);
+    fprintf(stderr, "Unknown mapping type: %s. \n", mapname);
     exit(1);
   }
 
@@ -880,10 +823,52 @@ void init_meme(
   init_log();
   init_exp();
 
+  // Check that none of the "mask" options set in meme_classic; set defaults.
+  if (meme_classic) {
+    if (w_key || min_key || max_key || mask || c_mask_type) {
+      fprintf(stderr, "You cannot use -k, -mink, -maxk, -mask or -mask_type with -classic.\n"); exit(1);
+    } 
+  } else {
+    // NEW MEME: Set mask key width defaults.
+    if (w_key) max_key = min_key = w_key;
+    if (!min_key) min_key = 6;
+    if (!max_key) min_key = 7;
+    // NEW MEME: Set the type of mask.
+    if (!c_mask_type) c_mask_type = "tri";	// Default is spaced triples.
+    if (strcmp(c_mask_type, "sym") == 0) {
+      mtype = Sym;
+    } else if (strcmp(c_mask_type, "tri") == 0) {
+      mtype = Tri;
+    } else {
+      die("Unknown mask type: %s\n", c_mask_type);
+    }
+    // For NEW MEME: 
+    //   1) Create the list of masks, which only needs to be done once.
+    //   2) Create the sequence length histogram for the positive sequences
+    dataset->masks = create_mask_list(mask, mask_type, min_w, max_w, min_key, max_key, revcomp);
+    dataset->seq_len_hist = create_seq_length_hist(dataset);
+    // Not used: mctype
+    dataset->mctype = Minp;			// Default: start is word with minimum p-value
+  }
+
   /* create the negative dataset and negative model if negative file given */
-  if (negfile) {
-    neg_dataset = read_seq_file(negfile, dataset->alphabet, revcomp, seqfrac);
-    neg_dataset = read_seq_file(negfile, alphabet, revcomp, 1);
+  if (meme_classic) {
+    if (negfile) {
+      fprintf(stderr, "You cannot use -neg with -classic.\n"); exit(1);
+    }
+  } else {
+    if (negfile) {
+      neg_dataset = read_seq_file(negfile, alphabet, revcomp, 1);
+    } else {
+      // Create negative dataset by shuffling positive dataset.
+      // FIXME: input n_copies
+      int n_copies = 1;
+      // FIXME: k-mer size to preserve
+      int kmer = 2;
+      fprintf(stderr, "Creating negative dataset...\n");
+      neg_dataset = create_shuffled_dataset(dataset, kmer, n_copies, seed);
+      fprintf(stderr, "Done creating negative dataset...\n");
+    }
     init_meme_background(bfile, revcomp, neg_dataset);
     neg_dataset->dna = dataset->dna;
     neg_dataset->map = dataset->map;
@@ -892,7 +877,7 @@ void init_meme(
     neg_dataset->wnsites = wnsites;
     neg_dataset->distance = distance;
     neg_dataset->objfun = objfun;
-  }
+  } // negative dataset
 
   // MEME CLASSIC: Initialize the probability tables for the objective function.
   if (meme_classic) {
@@ -947,13 +932,6 @@ void init_meme(
   dataset->bfile = bfile;
   dataset->min_ic = min_ic;
   dataset->max_time = max_time;
-  // For NEW MEME: 
-  //   1) Create the list of masks, which only needs to be done once.
-  //   2) Create the sequence length histogram for the positive sequences
-  if (! meme_classic) {
-    dataset->masks = create_mask_list(mask, mask_type, min_w, max_w, min_key, max_key, revcomp);
-    dataset->seq_len_hist = create_seq_length_hist(dataset);
-  }
 
   /* save command line */
   dataset->command = NULL;

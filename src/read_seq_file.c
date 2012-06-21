@@ -498,10 +498,6 @@ DATASET *create_shuffled_dataset(
       shuffle2(seq);
       add_sample_to_dataset(shuffled, alpha, len, name, seq, NULL, invcomp);
 
-//FIXME: 
-//int ns = shuffled->n_samples;
-//printf(">%s %d\n%s\n", shuffled->samples[ns-1]->sample_name, ns, shuffled->samples[ns-1]->seq);
-
     } // copies
 
     // Free the scratch space.
