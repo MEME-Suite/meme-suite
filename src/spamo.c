@@ -347,7 +347,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->create_png = FALSE;
   options->create_for_redundant = TRUE;
   options->dump_seqs = FALSE;
-  options->margin = 0;
+  options->margin = 150;
   options->bin = 1;
   options->test_range = 150;
   options->trim_bit_threshold = 0.25;
@@ -806,7 +806,7 @@ static void calculate_trimmed_filtered_sequences3(
   *sequences_db = arraylst_create_sized(arraylst_size(options->motif_files));
   *sequence_trees=arraylst_create();
   FILE* results=NULL;
-  results=fopen("/Users/benjamindartigues/BenjaminDartigues/spamo_out/result.txt","w");
+  results=fopen("/Users/b.dartigues/BenjaminDartigues/spamo_out/result.txt","w");
   for (; i < arraylst_size(options->motif_files); ++i) {
 	  DEBUG_FMT(NORMAL_VERBOSE, "i:%d\n", i);
 
