@@ -162,6 +162,7 @@ SAMPLE *add_sample_to_dataset(
 
 } // add_sample_to_dataset
 
+
 /**********************************************************************/
 /*
 	set_dataset_residue_frequencies

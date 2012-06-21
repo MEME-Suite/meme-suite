@@ -82,8 +82,8 @@ static double wnsites = 0.8;		/* weight on prior on nsites */
 static int w = 0;			/* width of motifs */
 static BOOLEAN all_widths=FALSE;	/* all widths between min and max */
 static BOOLEAN min_w_set;		/* if set on command line don't override */
-static int min_w = -1;			/* minimum W0 to try */
-static int max_w = -1;			/* maximum W0 to try */
+static int min_w = 0;			/* minimum W0 to try */
+static int max_w = 0;			/* maximum W0 to try */
 static int min_ic = 0;			/* minimum per column IC */
 static MAP_TYPE map_type;		/* type of sequence to theta mapping */
 static char *mapname = NULL;		/* map type input string */
@@ -577,18 +577,17 @@ void init_meme(
   }
 
   /* set up globals */
-  if (w != 0) {       /* w specified; set min_w and max_w */
+  if (w) {			/* w specified; set min_w and max_w */
     max_w = min_w = w;
     //fprintf(stderr,"w set, setting max and min to %d#######\n",w);
+  }
+  if (meme_classic) {
+    if (!min_w) min_w = MIN_W;
+    if (!max_w) max_w = MAX_W;
   } else {
-    if (meme_classic) {
-      if (min_w < 0) min_w = MIN_W;
-      if (max_w < 0) max_w = MAX_W;
-    } else {
-      // NEW MEME defaults for min_w and max_w.
-      if (min_w < 0) min_w = 6;
-      if (max_w < 0) max_w = 20;
-    }
+    // NEW MEME defaults for min_w and max_w.
+    if (!min_w) min_w = 6;
+    if (!max_w) max_w = 20;
   }
 
   /* oops model: limit max_w to shortest seq */
@@ -602,64 +601,47 @@ void init_meme(
   /* all models: limit max_w to longest seq */
   if (max_w > dataset->max_slength) {
     max_w = dataset->max_slength;
-    fprintf(stderr,
-      "maxw > length of longest sequence (%ld).", dataset->max_slength);
+    fprintf(stderr, "maxw > length of longest sequence (%ld).", dataset->max_slength);
     fprintf(stderr, "  Setting maxw to %d.\n", max_w);
   }
   if (max_w > MAXSITE) {
-    fprintf(stderr,
-      "maxw too large (> %d).  Recompile with larger MAXSITE.\n", MAXSITE);
-    exit(1);
+    fprintf(stderr, "maxw too large (> %d).  Recompile with larger MAXSITE.\n", MAXSITE); exit(1);
   }
-  if (max_w < 0) {          /* use default */
-    max_w = MIN(MAXSITE, dataset->min_slength);   /* maximum W0 */
+  if (max_w > dataset->min_slength) {		// don't allow larger than minimum sequence length
+    max_w = MIN(MAXSITE, dataset->min_slength);
   }
 
   /* check that min_w <= max_w */
   if (min_w > max_w) {
     if (pspfile) {
-      fprintf(stderr, "PSP file w = %d > maxw = %d. Respecify larger -maxw.\n",
-	      dataset->psp_w, max_w);
+      fprintf(stderr, "PSP file w = %d > maxw = %d. Respecify larger -maxw.\n", dataset->psp_w, max_w);
       exit(1);
     }
-     fprintf(stderr, "minw > maxw.  Setting minw to %d.\n", max_w);
-     min_w = max_w;
+    fprintf(stderr, "minw > maxw.  Setting minw to %d.\n", max_w);
+    min_w = max_w;
   }
 
   /* check that min_w and max_w are at least ABS_MIN_W */
   if (min_w < ABS_MIN_W) {
-    fprintf(stderr,
-      "Minimum width must be >= %d.  Respecify larger -w or -minw.\n",
-      ABS_MIN_W);
-    exit(1);
+    fprintf(stderr, "Minimum width (%d) must be >= %d.  Respecify larger -w or -minw.\n", min_w, ABS_MIN_W); exit(1);
   } else if (max_w < ABS_MIN_W) {
-    fprintf(stderr,
-      "Maximum width must be >= %d.  Respecify larger -w or -maxw.\n",
-      ABS_MIN_W);
-    exit(1);
+    fprintf(stderr, "Maximum width must be >= %d.  Respecify larger -w or -maxw.\n", ABS_MIN_W); exit(1);
   }
 
   /* must use TCM if only one sequence */
   if (mtype != Tcm && dataset->n_samples==1) {
-    fprintf(stderr,
-"You must specify '-mod anr' since your dataset contains only one sequence.\n"
-    );
-    fprintf(stderr,
-"Alternatively, you might wish to break your sequence into several sequences.\n"
-    );
+    fprintf(stderr, "You must specify '-mod anr' since your dataset contains only one sequence.\n");
+    fprintf(stderr, "Alternatively, you might wish to break your sequence into several sequences.\n");
     exit(1);
   }
 
   /* check that using right alphabet if model type requires it */
   if (strcmp(alph, "DNA")) {
     if (revcomp) {
-      fprintf(stderr,
-        "You must use default DNA alphabet if using complementary strand!\n");
-      exit(1);
+      fprintf(stderr, "You must use default DNA alphabet if using complementary strand!\n"); exit(1);
     }
     if (pal) {
-      fprintf(stderr, "You must use default DNA alphabet if using -pal !\n");
-      exit(1);
+      fprintf(stderr, "You must use default DNA alphabet if using -pal !\n"); exit(1);
     }
   }
 
@@ -832,7 +814,7 @@ void init_meme(
     // NEW MEME: Set mask key width defaults.
     if (w_key) max_key = min_key = w_key;
     if (!min_key) min_key = 6;
-    if (!max_key) min_key = 7;
+    if (!max_key) max_key = 7;
     // NEW MEME: Set the type of mask.
     if (!c_mask_type) c_mask_type = "tri";	// Default is spaced triples.
     if (strcmp(c_mask_type, "sym") == 0) {
@@ -869,7 +851,7 @@ void init_meme(
       neg_dataset = create_shuffled_dataset(dataset, kmer, n_copies, seed);
       fprintf(stderr, "Done creating negative dataset...\n");
     }
-    init_meme_background(bfile, revcomp, neg_dataset);
+    //init_meme_background(bfile, revcomp, neg_dataset);
     neg_dataset->dna = dataset->dna;
     neg_dataset->map = dataset->map;
     neg_dataset->lomap = dataset->lomap;
