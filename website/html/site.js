@@ -282,7 +282,7 @@ function validate_background(bg_str) {
       // test that the probabilities for the markov states approximately sum to 1
       if (Math.abs(prob_sum - 1.0) > delta) {
         return {ok: false, line: items[j].line, 
-          reason: "order-" + (indexes.length - 1) + 
+          reason: "order-" + (indexes.length - 2) + 
             " probabilities do not sum to 1"};
       }
       order_complete = true;
