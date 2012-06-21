@@ -549,16 +549,16 @@ void process_distances(
               if (fabs(distance)<200){
         	    l++;
         		if(distance>0){//motif2 upstream of motif1 and distant less than 200bp
-        	      printf("sequencename%s\n",sequence->name);
-        	      //printf("distancepos on sane strand%d\n",distance-motif2->length);
-        		  printf("positionfirst%d-positionsecond%d\n",pos1,pos2);
+        	      //printf("sequencename%s\n",sequence->name);
+        	      printf("distance positive on same strand%d\n",distance);
+        		  //printf("positionfirst%d-positionsecond%d\n",pos1,pos2);
 
 
         		}
         		else{
-        		  printf("sequencename%s\n",sequence->name);
-        		  //printf("distanceneg on same strand%d\n",distance-motif1->length);
-         		  printf("positionfirst%d-positionsecond%d\n",pos1,pos2);
+        		  //printf("sequencename%s\n",sequence->name);
+        		  printf("distance negative on same strand%d\n",distance);
+         		  //printf("positionfirst%d-positionsecond%d\n",pos1,pos2);
         		}
         	  }
         	}
@@ -568,16 +568,16 @@ void process_distances(
         	  if (fabs(distance)<200){
         		l++;
         		if(distance>0){//motif2 upstream of motif1 and distant less than 200bp
-        		  printf("sequencename%s\n",sequence->name);
-        		  //printf("distancepos on opp strand%d\n",distance-motif2->length);
-           		  printf("positionfirst%d-positionsecond%d\n",pos1,pos2);
+        		  //printf("sequencename%s\n",sequence->name);
+        		  printf("distance positive on opp strand%d\n",distance);
+           		  //printf("positionfirst%d-positionsecond%d\n",pos1,pos2);
 
 
         		}
         		else{
-        	      printf("sequencename%s\n",sequence->name);
-        		  //printf("distanceneg on opp strand%d\n",distance-motif1->length);
-        		  printf("positionfirst%d-positionsecond%d\n",pos1,pos2);
+        	      //printf("sequencename%s\n",sequence->name);
+        		  printf("distance negative on opp strand%d\n",distance);
+        		  //printf("positionfirst%d-positionsecond%d\n",pos1,pos2);
         		}
         	  }
         	}

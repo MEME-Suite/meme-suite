@@ -781,12 +781,11 @@ static void retrieve_seq_info(
 
 }
 /**************************************************************************
- * Loads the sequences, finds the secondary motif matches and trims
- * the sequences to only the portion surrounding the best secondary match.
+ * Loads the two set of sequences, finds the primary and the secondary motif matches.
  * Also filters unmatched and redundant sequences.
  **************************************************************************/
 
-static void calculate_trimmed_filtered_sequences3(
+static void calculate_filtered_sequences3(
   SPAMO_OPTIONS_T *options,
   ARRAYLST_T *motifs,
   ARRAYLST_T *background,
@@ -803,12 +802,13 @@ static void calculate_trimmed_filtered_sequences3(
   char *seq_dest, *p1, *p2, *name;
   FILE *fasta_fp;
   BOOLEAN_T created;
+  //create array list that will contain the sequence db and the
   *sequences_db = arraylst_create_sized(arraylst_size(options->motif_files));
   *sequence_trees=arraylst_create();
-  FILE* results=NULL;
-  results=fopen("/Users/b.dartigues/BenjaminDartigues/spamo_out/result.txt","w");
+  //FILE* results=NULL;
+  //results=fopen("/Users/b.dartigues/BenjaminDartigues/spamo_out/result.txt","w");
   for (; i < arraylst_size(options->motif_files); ++i) {
-	  DEBUG_FMT(NORMAL_VERBOSE, "i:%d\n", i);
+
 
 	  arraylst_add(create_sequence_db(arraylst_get(i,options->sequence_files)),*sequences_db);
 
@@ -880,20 +880,20 @@ static void calculate_trimmed_filtered_sequences3(
       next = rbtree_next(node);
       sequence = (SEQUENCE_T*)rbtree_value(node);
 
-      if(!(sequence->number_match==0)){
-    	if (results!=NULL){
-    	  fprintf(results,"set:%d\tsequence name:%s\tdescription:%s\t",i,sequence->name,sequence->desc);
-    	  for (k = 0; k < sequence->number_match; k++){
+      //if(!(sequence->number_match==0)){
+    	//if (results!=NULL){
+    	  //fprintf(results,"set:%d\tsequence name:%s\tdescription:%s\t",i,sequence->name,sequence->desc);
+    	  //for (k = 0; k < sequence->number_match; k++){
 
-    	    fprintf(results,"match\"%d\"\t",sequence->matches[k]);
-    	  }
-    	  fputs("\n",results);
-    	}
-    	else{
-    	  printf("unable to open file");
-    	}
+    	    //fprintf(results,"match\"%d\"\t",sequence->matches[k]);
+    	  //}
+    	  //fputs("\n",results);
+    	//}
+    	//else{
+    	  //printf("unable to open file");
+    	//}
 
-      }
+      //}
 
       if (sequence->number_match==0) {
     	DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": no match.\n", sequence->name);
@@ -979,10 +979,10 @@ static void calculate_trimmed_filtered_sequences3(
 
     free(all_sequences);
     arraylst_add(seqs,*sequence_trees);
-    //*sequences2 = seqs;
+
 
   }
-  fclose(results);
+  //fclose(results);
 }
 /**************************************************************************
  * Loads the primary motif using the information specified in the options
@@ -1836,7 +1836,7 @@ int main(int argc, char **argv) {
 
 	  backgrounds=load_or_calculate_backgrounds(&options);
       load_motifs(&options, backgrounds, &motif_dbs, &motifs);
-	  calculate_trimmed_filtered_sequences3(&options, motifs, backgrounds, &trimmed_sequence_data2, &sequence_dbs, &sequence_trees);
+	  calculate_filtered_sequences3(&options, motifs, backgrounds, &trimmed_sequence_data2, &sequence_dbs, &sequence_trees);
 	  process_distances(&sequence_trees,motifs);
 	  arraylst_destroy(destroy_motif_db, motif_dbs);
 	  arraylst_destroy(free, secondary_dbs);
