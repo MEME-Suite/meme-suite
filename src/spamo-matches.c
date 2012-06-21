@@ -7,6 +7,7 @@
 #include "binomial.h"
 #include "spamo-matches.h"
 
+
 #define min(a,b)      ((a)<(b))?(a):(b)
 
 /**************************************************************************
@@ -500,3 +501,91 @@ void process_matches(
   compute_idset(margin, bin, sequences, primary_motif, secondary_motif, secondary_matches);
   secondary_motif->loaded = TRUE; 
 }
+/**************************************************************************
+ * Calculate distance betzeen each matches, also calculates strand, and side
+ *
+ **************************************************************************/
+void process_distances(
+  ARRAYLST_T **sequence_trees,
+  ARRAYLST_T *motifs
+) {
+
+  RBNODE_T *node, *node2, *next;
+  int i,j,distance,pos1,pos2;
+  SEQUENCE_T *sequence, *sequence2;
+  MOTIF_T  *motif1,*motif2;
+
+  motif1=(MOTIF_T*)arraylst_get(0,motifs);
+  motif2=(MOTIF_T*)arraylst_get(1,motifs);
+  //printf("motifsize%d\n",motif2->length);
+  //sequence = (SEQUENCE_T*)mm_malloc(sizeof(SEQUENCE_T));
+  //sequence2 = (SEQUENCE_T*)mm_malloc(sizeof(SEQUENCE_T));
+  int k=0;
+  int	l=0;
+  for (node = rbtree_first(arraylst_get(0,*sequence_trees)); node != NULL; node = rbtree_next(node)) {
+    k++;
+    sequence = (SEQUENCE_T*)rbtree_value(node);
+
+
+    for (node2 = rbtree_first(arraylst_get(1,*sequence_trees)); node2 != NULL; node2 = rbtree_next(node2)) {
+
+
+      sequence2 = (SEQUENCE_T*)rbtree_value(node2);
+
+      for (i = 0; i < sequence->number_match; i++){
+
+        pos1=fabs(sequence->matches[i])+sequence->start;
+
+        for (j = 0; j < sequence2->number_match; j++){
+          pos2=fabs(sequence2->matches[j])+sequence2->start;
+
+
+          if (strcmp(sequence->chrom, sequence2->chrom) == 0){//test if they are on the same chromosome
+
+            //both on the positive strand
+            if((sequence->matches[i]>0 && sequence2->matches[j]>0)||(sequence->matches[i]<0 && sequence2->matches[j]<0)){
+        	  distance=(pos1)-(pos2);
+
+              if (fabs(distance)<200){
+        	    l++;
+        		if(distance>0){//motif2 upstream of motif1 and distant less than 200bp
+        	      printf("sequencename%s\n",sequence->name);
+        	      //printf("distancepos on sane strand%d\n",distance-motif2->length);
+        		  printf("positionfirst%d-positionsecond%d\n",pos1,pos2);
+
+
+        		}
+        		else{
+        		  printf("sequencename%s\n",sequence->name);
+        		  //printf("distanceneg on same strand%d\n",distance-motif1->length);
+         		  printf("positionfirst%d-positionsecond%d\n",pos1,pos2);
+        		}
+        	  }
+        	}
+        	else{
+        	  distance=(pos1)-(pos2);
+        	  //printf("distance%d\n",distance);
+        	  if (fabs(distance)<200){
+        		l++;
+        		if(distance>0){//motif2 upstream of motif1 and distant less than 200bp
+        		  printf("sequencename%s\n",sequence->name);
+        		  //printf("distancepos on opp strand%d\n",distance-motif2->length);
+           		  printf("positionfirst%d-positionsecond%d\n",pos1,pos2);
+
+
+        		}
+        		else{
+        	      printf("sequencename%s\n",sequence->name);
+        		  //printf("distanceneg on opp strand%d\n",distance-motif1->length);
+        		  printf("positionfirst%d-positionsecond%d\n",pos1,pos2);
+        		}
+        	  }
+        	}
+          }
+        }
+      }
+    }
+  }
+  //printf("i:%d-j:%d-k:%d-l:%d\n",i,j,k,l);
+}
+

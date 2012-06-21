@@ -4,6 +4,7 @@
 #include "red-black-tree.h"
 #include "linked-list.h"
 #include "motif.h"
+#include "matrix.h"
 
 typedef struct SEQUENCE_DB SEQUENCE_DB_T;
 typedef struct SEQUENCE SEQUENCE_T;
@@ -43,8 +44,14 @@ struct SEQUENCE {
   int index;
   int length;
   char *data;
+  char *chrom;
+  int start;
+  int end;
   char *name;
+  char *desc;
   int primary_match;
+  int *matches;
+  int number_match;
 };
 
 struct MOTIF_DB {
@@ -192,5 +199,8 @@ void process_matches(
   int n_secondary_motifs,
   int *secondary_matches
 );
-
+void process_distances(
+  ARRAYLST_T **sequence_trees,
+  ARRAYLST_T *motifs
+);
 #endif

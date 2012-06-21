@@ -65,6 +65,8 @@ typedef struct SPAMO_OPTIONS {
   BOOLEAN_T create_eps;
   // should PNG files be created?
   BOOLEAN_T create_png;
+  // should secondary sequences and motif files be loaded?
+  BOOLEAN_T load_second_set;
   // should images be made for redundant motifs?
   BOOLEAN_T create_for_redundant;
   // should the matches be output for motifs declared significant?
@@ -76,8 +78,12 @@ typedef struct SPAMO_OPTIONS {
   BOOLEAN_T load_cismls;
   // pseudocount added to motifs loaded
   double pseudocount;
+  // the two motif background to run Bi-SpaMo
+  ARRAYLST_T *bg_filenames;
   // motif background for distributing pseudocounts and creating pssms
   char *bg_filename;
+  // second motif background for distributing pseudocounts and creating pssms
+  char *bg_filename2;
   // maximum distance from primary motif to secondary motif and minimum 
   // distance to edge for primary motif.
   int margin;
@@ -103,16 +109,33 @@ typedef struct SPAMO_OPTIONS {
   char *primary_name;
   // index of primary motif
   int primary_index;
+  // name of secondary motif
+  char *secondary_name;
+  // index of secondary motif
+  int secondary_index;
+  // the two sets of sequence to run Bi-SpaMo
+  ARRAYLST_T *sequence_files;
   // wildcard patterns for motif names to include
   ARRAYLST_T *include_patterns;
   // wildcard patterns for motif names to exclude
   ARRAYLST_T *exclude_patterns;
   // the sequences to be scanned
   char *sequences_file;
+  // the second set of sequences to be scanned
+  char *sequences2_file;
+  // the two motif files to run Bi-SpaMo
+  ARRAYLST_T *motif_files;
   // the primary motif file
   char *primary_file;
+  // the secondary motif file
+  char *secondary_file;
   // the files for the secondary motifs
   ARRAYLST_T *secondary_files;
+  // the CISML files to run Bi-SpaMo
+  ARRAYLST_T *CISML_files;
+  // a CISML file containing the results of pre-scanning the sequences
+  // with the secondary motif
+  char *secondary_cisml;
   // a CISML file containing the results of pre-scanning the sequences
   // with the primary motif
   char *primary_cisml;
@@ -134,6 +157,10 @@ static void cleanup_options(SPAMO_OPTIONS_T *options) {
   arraylst_destroy(NULL, options->exclude_patterns);
   arraylst_destroy(NULL, options->secondary_files);
   arraylst_destroy(NULL, options->secondary_cismls);
+  arraylst_destroy(NULL, options->sequence_files);
+  arraylst_destroy(NULL, options->motif_files);
+  arraylst_destroy(NULL, options->bg_filenames);
+  arraylst_destroy(NULL, options->CISML_files);
 }
 
 /**************************************************************************
@@ -156,6 +183,8 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "                     is specified then each motif must have a CISML file\n"
     "                     specified after it; not compatible with -trim;\n"
     "                     default: scan sequences\n"
+	"	 -loadsecondset   load a second sequences file and a corresponding motif\n"
+	"					  file for running bispamo.\n"
     "    -eps             output histograms in eps format; usable with -png\n"
     "    -png             output histograms in png format; usable with -eps\n"
     "    -dumpseqs        dump matching trimmed sequences to output files;\n"
@@ -199,6 +228,9 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "    -bgfile <file>   file containing background frequency information\n"
     "                     used to apply pseudocounts to motifs and create the\n"
     "                     scoring matricies; default: calculate from sequences\n"
+    "    -bgfile2 <file>  file containing background frequency information\n"
+    "                     used to apply pseudocounts to motifs and create the\n"
+    "                     scoring matricies; default: calculate from second sequences file\n"
     "    -trim <bits>     trim the edges of motifs based on the information\n"
     "                     content; positions on the edges with information\n"
     "                     content less than bits will not be used in\n"
@@ -207,6 +239,10 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "    -primary <name>  name of motif to select as the primary motif;\n"
     "                     overrides -primaryi\n"
     "    -primaryi <num>  index of motif to select as the primary motif\n"
+    "                     counting from 1; default: 1\n"
+    "    -secondary <name>name of motif to select as the secondary motif;\n"
+    "                     overrides -secondaryi\n"
+    "    -secondaryi <num>index of motif to select as the secondary motif\n"
     "                     counting from 1; default: 1\n"
     "    -keepprimary     if the same file is specified for the primary and\n"
     "                     secondary motifs then by default the primary motif\n"
@@ -249,6 +285,10 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
 #define DEV_PEAKS 507
 #define MINSCORE 508
 #define DEV_NOXSLT 509
+#define LOAD_SECOND_SET 600
+#define ARG_BACKGROUND2 601
+#define SECONDARY_INDEX 602
+#define SECONDARY_NAME 603
 
 /**************************************************************************
  * Checks the consistency of arguments and loads them into the options 
@@ -263,6 +303,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     {"o", required_argument, NULL, OUTPUT},
     {"oc", required_argument, NULL, CLOBBER},
     {"loadcismls", no_argument, NULL, 'l'},
+    {"loadsecondset",no_argument, NULL, LOAD_SECOND_SET},
     {"eps", no_argument, NULL, CREATE_EPS},
     {"png", no_argument, NULL, CREATE_PNG},
     {"dumpseqs", no_argument, NULL, 'd'},
@@ -279,9 +320,12 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     {"joint", required_argument, NULL, 'j'},      //redundant joint fraction
     {"pseudocount", required_argument, NULL, PSEUDOCOUNT},
     {"bgfile", required_argument, NULL, ARG_BACKGROUND},
+    {"bgfile2", required_argument, NULL, ARG_BACKGROUND2},
     {"trimmotifs", required_argument, NULL, 't'},
     {"primary", required_argument, NULL, 'p'},
     {"primaryi", required_argument, NULL, PRIMARY_INDEX},
+    {"secondary", required_argument, NULL, SECONDARY_NAME},
+    {"secondaryi", required_argument, NULL, SECONDARY_INDEX},
     {"keepprimary", no_argument, NULL, 'k'},
     {"include", required_argument, NULL, 'i'},
     {"exclude", required_argument, NULL, 'x'},
@@ -298,11 +342,12 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->clobber = TRUE;
   options->outdir = "spamo_out";
   options->load_cismls = FALSE;
+  options->load_second_set = FALSE;
   options->create_eps = FALSE;
   options->create_png = FALSE;
   options->create_for_redundant = TRUE;
   options->dump_seqs = FALSE;
-  options->margin = 150;
+  options->margin = 0;
   options->bin = 1;
   options->test_range = 150;
   options->trim_bit_threshold = 0.25;
@@ -315,17 +360,27 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->joint = 0.5;
   options->primary_name = NULL;
   options->primary_index = 0;
+  options->secondary_name = NULL;
+  options->secondary_index = 0;
   options->keep_primary = FALSE;
   options->include_patterns = arraylst_create();
   options->exclude_patterns = arraylst_create();
+  options->sequence_files = arraylst_create();
   options->sequences_file = NULL;
+  options->sequences2_file = NULL;
+  options->motif_files = arraylst_create();
   options->primary_file = NULL;
+  options->secondary_file = NULL;
   options->secondary_files = arraylst_create();
+  options->CISML_files = arraylst_create();
   options->primary_cisml = NULL;
+  options->secondary_cisml = NULL;
   options->secondary_cismls = arraylst_create();
   //meme file loading defaults (same as FIMO)
   options->pseudocount = 0.1;
+  options->bg_filenames = arraylst_create();
   options->bg_filename = NULL;
+  options->bg_filename2 = NULL;
   
   // developer options
   options->xslt = TRUE;
@@ -343,6 +398,9 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
         break;
       case 'l':           //-loadcismls
         options->load_cismls = TRUE;
+        break;
+      case LOAD_SECOND_SET://-loadcismls
+        options->load_second_set = TRUE;
         break;
       case CREATE_EPS:    //-eps
         options->create_eps = TRUE;
@@ -399,11 +457,20 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
         break;
       case ARG_BACKGROUND:    //-bgfile <file>: background to distribute pseudocount
         options->bg_filename = optarg;
+        arraylst_add(options->bg_filename, options->bg_filenames);
+
+        break;
+      case ARG_BACKGROUND2:    //-bgfile2 <file>: second background to distribute pseudocount
+        options->bg_filename2 = optarg;
+        arraylst_add(options->bg_filename2, options->bg_filenames);
         break;
       case 't':           //-trimmotifs <bits>: bit threshold for trimming
         options->trim_bit_threshold = strtod(optarg, NULL);
         break;
       case 'p':           //-primary <name>: name of primary motif
+        options->primary_name = optarg;
+        break;
+      case SECONDARY_NAME:           //-secondary <name>: name of secondary motif
         options->primary_name = optarg;
         break;
       case PRIMARY_INDEX: //-primaryi <index>: index of primary motif
@@ -412,6 +479,13 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
           usage(options, "Primary index must be larger than zero but got \"%s\".", optarg);
         }
         options->primary_index -= 1;
+        break;
+      case SECONDARY_INDEX: //-secondaryi <index>: index of secondary motif
+        options->secondary_index = (int)strtol(optarg, NULL, 10);
+        if (options->secondary_index < 1) {
+          usage(options, "Secondary index must be larger than zero but got \"%s\".", optarg);
+        }
+        options->secondary_index -= 1;
         break;
       case 'k':           //-keepprimary: don't exclude the primary motif from the matched
         options->keep_primary = TRUE;
@@ -447,20 +521,54 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   // get sequences file
   if (option_index >= argc) usage(options, "No sequences file!");
   options->sequences_file = argv[option_index++];
+  //add primary sequence file in a array list for bi-Spamo
+  arraylst_add(options->sequences_file,options->sequence_files);
   if (!file_exists(options->sequences_file))
     usage(options, "Sequences file \"%s\" does not exist!", options->sequences_file);
+  // get secondary sequence file
+  if (options->load_second_set) {
+    if (option_index >= argc) usage(options, "Expected secondary sequences file to be paired with primary sequence file \"%s\".", argv[option_index-1]);
+    options->sequences2_file = argv[option_index++];
+    //add secondary sequence file in a array list for bi-Spamo if the flag "load_second_set" is specified
+    arraylst_add(options->sequences2_file,options->sequence_files);
+    if (!file_exists(options->sequences2_file))
+      usage(options, "secondary sequences file \"%s\" does not exist!", options->sequences2_file);
+  }
   // get primary motif file
   if (option_index >= argc) usage(options, "No primary motif file!");
   options->primary_file = argv[option_index++];
+  //add primary motif file in a array list for bi-Spamo
+  arraylst_add(options->primary_file,options->motif_files);
   if (!file_exists(options->primary_file))
     usage(options, "Primary motif file \"%s\" does not exist!", options->primary_file);
+  arraylst_add(options->primary_cisml,options->CISML_files);
+  arraylst_add(options->secondary_cisml,options->CISML_files);
+  // get secondary motif file
+  if (options->load_second_set) {
+    if (option_index >= argc) usage(options, "Expected secondary motif file to be paired with primary motif file \"%s\".", argv[option_index-1]);
+    options->secondary_file = argv[option_index++];
+    //add secondary motif file in a array list for bi-Spamo if the flag "load_second_set" is specified
+    arraylst_add(options->secondary_file,options->motif_files);
+    if (!file_exists(options->secondary_file))
+      usage(options, "secondary motif file \"%s\" does not exist!", options->secondary_file);
+    // get secondary motif CISML file
+    if (options->load_cismls) {
+      if (option_index >= argc) usage(options, "Expected CISML file to be paired with secondary motif file \"%s\".", argv[option_index-1]);
+      options->secondary_cisml = argv[option_index++];
+      arraylst_set(1,options->secondary_cisml,options->CISML_files);
+      if (!file_exists(options->secondary_cisml))
+        usage(options, "Secondary motif CISML file \"%s\" does not exist!", options->primary_cisml);
+    }
+  }
   // get primary motif CISML file
   if (options->load_cismls) {
     if (option_index >= argc) usage(options, "Expected CISML file to be paired with primary motif file \"%s\".", argv[option_index-1]);
     options->primary_cisml = argv[option_index++];
+    arraylst_set(0,options->primary_cisml,options->CISML_files);
     if (!file_exists(options->primary_cisml))
       usage(options, "Primary motif CISML file \"%s\" does not exist!", options->primary_cisml);
   }
+
   // get secondary motifs and CISML files
   if (option_index >= argc) usage(options, "No secondary motif files!");
   while (option_index < argc) {
@@ -490,7 +598,7 @@ static void create_spamo_output_directory(SPAMO_OPTIONS_T *options) {
 }
 
 /**************************************************************************
- * Create the output directory.
+ * Create the background.
  **************************************************************************/
 static ARRAY_T* load_or_calculate_background(SPAMO_OPTIONS_T *options) {
   ARRAY_T *bg;
@@ -511,8 +619,371 @@ static ARRAY_T* load_or_calculate_background(SPAMO_OPTIONS_T *options) {
   }
   return bg;
 }
+/**************************************************************************
+ * Create the background .
+ **************************************************************************/
+static ARRAYLST_T* load_or_calculate_backgrounds(SPAMO_OPTIONS_T *options) {
+  //DEBUG_MSG(NORMAL_VERBOSE, "Determining Best Primary Matches\n");
+  int i;
+  //ARRAY_T *bg;
+  //ARRAY_T *bg2;
+  ARRAYLST_T* bgs;
+  ALPH_T alph;
+
+  // SpaMo is DNA only
+  alph = DNA_ALPH;
+  bgs= arraylst_create();
+  i=0;
+
+  //calculate the background from the sequences
+  if (options->bg_filename2) {
+	for (; i < arraylst_size(options->bg_filenames); ++i) {
+		arraylst_add(get_file_frequencies(&alph, arraylst_get(i,options->bg_filenames), NULL),bgs);;
+      DEBUG_FMT(NORMAL_VERBOSE, "Using supplied background: "
+          "A %.5f C %.5f G %.5f T %.5f\n", get_array_item(0, arraylst_get(i,bgs)),
+          get_array_item(1, arraylst_get(i,bgs)), get_array_item(2, arraylst_get(i,bgs)), get_array_item(3, arraylst_get(i,bgs)));
+	}
+  } else {
+
+	  for (; i < arraylst_size(options->sequence_files); ++i) {
+		arraylst_add(calc_bg_from_file(alph, arraylst_get(i,options->sequence_files), FALSE), bgs);
+		DEBUG_FMT(NORMAL_VERBOSE, "Using calculated background: "
+			"A %.5f C %.5f G %.5f T %.5f\n", get_array_item(0, arraylst_get(i,bgs)),
+			get_array_item(1, arraylst_get(i,bgs)), get_array_item(2, arraylst_get(i,bgs)), get_array_item(3, arraylst_get(i,bgs)));
+	  }
+  }
+  return bgs;
+}
 
 
+
+/**************************************************************************
+ * Loads the primary motif using the information specified in the options
+ * and the pre-calculated background.
+ **************************************************************************/
+static void load_motifs(SPAMO_OPTIONS_T *options, ARRAYLST_T *background, ARRAYLST_T **motifs_db, ARRAYLST_T **motifs) {
+  int i;
+  int j;
+  i=0;
+  MREAD_T *mread;
+  MOTIF_T *motif;
+  *motifs_db = arraylst_create_sized(arraylst_size(options->motif_files));
+  *motifs=arraylst_create();
+  for (; i < arraylst_size(options->motif_files); ++i) {
+  	if(i==0){
+  	  DEBUG_MSG(NORMAL_VERBOSE, "Loading Primary Motif\n");
+  	}
+  	else{
+  	  DEBUG_MSG(NORMAL_VERBOSE, "Loading Secondary Motif\n");
+  	}
+    arraylst_add(create_motif_db(0, arraylst_get(i,options->motif_files), arraylst_get(i,options->CISML_files)), *motifs_db);
+
+    //load the motifs
+    mread = mread_create(arraylst_get(i,options->motif_files), OPEN_MFILE);
+
+    mread_set_background(mread, arraylst_get(i,background));
+
+    mread_set_pseudocount(mread, options->pseudocount);
+
+    if (!options->load_cismls) mread_set_trim(mread, options->trim_bit_threshold);
+
+    j = 0;
+    if (options->primary_name) {
+
+      // select a motif with the requested name
+      while (mread_has_motif(mread)) {
+        motif = mread_next_motif(mread);
+        if (strcmp(get_motif_id(motif), options->primary_name) == 0) {
+
+          arraylst_add(motif,*motifs);
+          break;
+        } else {
+          destroy_motif(motif);
+        }
+        j++;
+      }
+    } else {
+      // select a motif at the selected index
+      motif = mread_next_motif(mread);
+      for (; j < options->primary_index; ++j) {
+
+        if (!mread_has_motif(mread)) break;
+        destroy_motif(motif);
+        motif = mread_next_motif(mread);
+      }
+      arraylst_add(motif,*motifs);
+      if (motif != NULL) ++j;
+    }
+    // count and destroy the remaining motifs
+
+    while (mread_has_motif(mread)) {
+
+      destroy_motif(mread_next_motif(mread));
+      j++;
+    }
+
+    mread_destroy(mread);
+    ((MOTIF_DB_T*)arraylst_get(i,*motifs_db))->loaded = j;
+    if (arraylst_get(i,*motifs) == NULL) die("No acceptable primary motif found.\n");
+    if (get_motif_alph(arraylst_get(i,*motifs)) != DNA_ALPH) die("Primary motif is not a DNA motif.\n");
+    ((MOTIF_DB_T*)arraylst_get(i,*motifs_db))->excluded = ((MOTIF_DB_T*)arraylst_get(i,*motifs_db))->loaded - 1;
+  }
+}
+/**************************************************************************
+ * retrieve the chromosome number, the start and the end location in the
+ * description of the sequence when the sequence comes from UCSC genome
+ * browser as custom tracks.
+**************************************************************************/
+static void retrieve_seq_info(
+  SEQUENCE_T *sequence
+) {
+  char chaine2[12];
+  char *chaine=strstr(sequence->desc,"chr");
+  int h;
+  int g;
+  int len;
+  h=0;
+  g=0;
+
+  while(chaine[h]!=':'){
+  chaine2[g]=chaine[h];
+  h++;
+  g++;
+  }
+	chaine2[g]='\0';
+	len=strlen(chaine2);
+	sequence->chrom = mm_malloc(sizeof(char) * (len + 1));
+	memcpy(sequence->chrom, chaine2, sizeof(char) * len);
+	sequence->chrom[len]='\0';
+
+	h++;
+	g=0;
+	while(chaine[h]!='-'){
+
+	  chaine2[g]=chaine[h];
+	  h++;
+	  g++;
+	}
+	chaine2[g]='\0';
+	sequence->start=atoi(chaine2);
+
+	h++;
+	g=0;
+	while(chaine[h]!=' '){
+
+	  chaine2[g]=chaine[h];
+	  h++;
+	  g++;
+	}
+	chaine2[g]='\0';
+	sequence->end=atoi(chaine2);
+
+
+}
+/**************************************************************************
+ * Loads the sequences, finds the secondary motif matches and trims
+ * the sequences to only the portion surrounding the best secondary match.
+ * Also filters unmatched and redundant sequences.
+ **************************************************************************/
+
+static void calculate_trimmed_filtered_sequences3(
+  SPAMO_OPTIONS_T *options,
+  ARRAYLST_T *motifs,
+  ARRAYLST_T *background,
+  char **trimmed_sequence_data2,
+  ARRAYLST_T **sequences_db,
+  ARRAYLST_T **sequence_trees
+) {
+  RBTREE_T *seqs;
+  RBNODE_T *node, *node2, *next;
+  SEQUENCE_T *sequence, *sequence2;
+  SEQ_T **all_sequences, *current;
+  int count, i=0,j,k, trim_len, match, match2, similarity, max_similarity, name_len,
+      tooshort_count, nomatch_count, duplicate_count;
+  char *seq_dest, *p1, *p2, *name;
+  FILE *fasta_fp;
+  BOOLEAN_T created;
+  *sequences_db = arraylst_create_sized(arraylst_size(options->motif_files));
+  *sequence_trees=arraylst_create();
+  FILE* results=NULL;
+  results=fopen("/Users/benjamindartigues/BenjaminDartigues/spamo_out/result.txt","w");
+  for (; i < arraylst_size(options->motif_files); ++i) {
+	  DEBUG_FMT(NORMAL_VERBOSE, "i:%d\n", i);
+
+	  arraylst_add(create_sequence_db(arraylst_get(i,options->sequence_files)),*sequences_db);
+
+
+    // calculate the trimmed length
+    trim_len = 2 * options->margin + get_motif_trimmed_length(arraylst_get(i,motifs));
+    max_similarity = trim_len * options->sequence_similarity;
+
+    DEBUG_MSG(NORMAL_VERBOSE, "Loading All Sequences\n");
+    // read the entire fasta file into memory...
+    if (!open_file(arraylst_get(i,options->sequence_files), "r", FALSE, "FASTA sequences",
+          "sequences", &fasta_fp)) exit(EXIT_FAILURE);
+    read_many_fastas(DNA_ALPH, fasta_fp, MAX_SEQ, &count, &all_sequences);
+    fclose(fasta_fp);
+    DEBUG_FMT(NORMAL_VERBOSE, "Loaded %d Sequences\n", count);
+    ((SEQUENCE_DB_T*)arraylst_get(i,*sequences_db))->loaded = count;
+
+    tooshort_count = 0;
+
+    // create our set, ensuring no duplicate ids
+    seqs = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, free);
+    for (j = 0; j < count; ++j) {
+      current = all_sequences[j];
+      // check that the sequence is long enough to have at minimum a single site for the primary
+      if (get_seq_length(current) < trim_len) {
+        tooshort_count++;
+        continue;
+      }
+
+      node = rbtree_lookup(seqs, get_seq_name(current), TRUE, &created);
+      if (!created) die("Duplicate sequence identifier \"%s\" in FASTA file\n", get_seq_name(current));
+      sequence = (SEQUENCE_T*)mm_malloc(sizeof(SEQUENCE_T));
+      sequence->index = -1;
+      sequence->length = get_seq_length(current);
+      sequence->data = get_raw_sequence(current);
+      sequence->name = get_seq_name(current);
+      sequence->desc = get_seq_description(current);
+      retrieve_seq_info(sequence);
+      sequence->primary_match = 0;
+      rbtree_set(seqs, node, sequence);
+    }
+    if (tooshort_count > 0) {
+      DEBUG_FMT(QUIET_VERBOSE, "Warning: Eliminated %d sequences that were too "
+          "short to be scanned with the current margin (%d) and primary motif "
+          "length (%d). Sequences must be at minimum %d long.\n", tooshort_count,
+          options->margin, get_motif_trimmed_length(arraylst_get(i,motifs)), trim_len);
+    }
+    ((SEQUENCE_DB_T*)arraylst_get(i,*sequences_db))->excluded_tooshort = tooshort_count;
+    if(i==0){
+    	DEBUG_MSG(NORMAL_VERBOSE, "Determining Best Primary Matches\n");
+    }
+    else{
+    	DEBUG_MSG(NORMAL_VERBOSE, "Determining Best secondary Matches\n");
+    }
+    // if the primary has already been scanned then use the CISML input, otherwise we scan it ourselves
+    if (options->load_cismls) {
+      load_spamo_primary(options->margin, options->score_threshold, arraylst_get(i,background),
+    	  arraylst_get(i,motifs), seqs, options->primary_cisml);
+    } else {
+    	scan_all_matches_spamo_primary(options->margin, options->score_threshold, arraylst_get(i,background),
+    	  arraylst_get(i,motifs), seqs);
+    }
+    DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Sequences Without Primary Matches\n");
+    //remove sequences that don't have a match
+    nomatch_count = 0;
+    node = rbtree_first(seqs);
+
+    while (node != NULL) {
+      next = rbtree_next(node);
+      sequence = (SEQUENCE_T*)rbtree_value(node);
+
+      if(!(sequence->number_match==0)){
+    	if (results!=NULL){
+    	  fprintf(results,"set:%d\tsequence name:%s\tdescription:%s\t",i,sequence->name,sequence->desc);
+    	  for (k = 0; k < sequence->number_match; k++){
+
+    	    fprintf(results,"match\"%d\"\t",sequence->matches[k]);
+    	  }
+    	  fputs("\n",results);
+    	}
+    	else{
+    	  printf("unable to open file");
+    	}
+
+      }
+
+      if (sequence->number_match==0) {
+    	DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": no match.\n", sequence->name);
+
+        rbtree_delete(seqs, node, NULL, NULL);
+        nomatch_count++;
+      }
+      node = next;
+    }
+
+    DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences\n", nomatch_count);
+    ((SEQUENCE_DB_T*)arraylst_get(i,*sequences_db))->excluded_nomatch = nomatch_count;
+    /*
+    DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Similar Sequences\n");
+    duplicate_count = 0;
+    //remove sequences that are too similar to each other in the margin around the match
+    for (node = rbtree_first(seqs); node != NULL; node = rbtree_next(node)) {
+      sequence = (SEQUENCE_T*)rbtree_value(node);
+      match = sequence->primary_match;
+      if (match < 0) match = -match;
+      node2 = rbtree_next(node);
+      while (node2 != NULL) {
+        next = rbtree_next(node2);
+        sequence2 = (SEQUENCE_T*)rbtree_value(node2);
+        match2 = sequence->primary_match;
+        if (match2 < 0) match2 = -match2;
+        p1 = sequence->data+(match - options->margin - 1);
+        p2 = sequence2->data+(match2 - options->margin - 1);
+        similarity = 0;
+        for (j = 0; j < trim_len; ++j, ++p1, ++p2) {
+          if (*p1 == *p2) {
+            ++similarity;
+          } else if ((trim_len - j) < (max_similarity - similarity)) {
+            // even if the rest of the sequence is identical it will not be similar enough
+            break;
+          }
+        }
+        if (similarity > max_similarity) {
+          DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": %d%% similarity to \"%s\".\n", sequence2->name,
+              (int)(((double)similarity / trim_len) * 100 + 0.5), sequence->name);
+          rbtree_delete(seqs, node2, NULL, NULL);
+          duplicate_count++;
+        }
+        node2 = next;
+      }
+    }
+    DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences\n", duplicate_count);
+    ((SEQUENCE_DB_T*)arraylst_get(i,*sequences_db))->excluded_similar = duplicate_count;
+    */
+    DEBUG_MSG(NORMAL_VERBOSE, "Trimming Sequences\n");
+    //allocate space for the trimmed sequences (in sequential memory)
+    *trimmed_sequence_data2 = mm_malloc(sizeof(char) * rbtree_size(seqs) * (trim_len + 1));
+    //trim the sequences down to the margin around the match and allocate an index to each node in the tree
+    seq_dest = *trimmed_sequence_data2;
+    for (node = rbtree_first(seqs), j = 0; node != NULL; node = rbtree_next(node), ++j) {
+      sequence = (SEQUENCE_T*)rbtree_value(node);
+      //allocate an index
+      sequence->index = j;
+      //copy the sequence to trim
+      match = sequence->primary_match;
+      if (match < 0) match = -match;
+      memcpy(seq_dest, sequence->data+(match - options->margin - 1), sizeof(char) * trim_len);
+      sequence->data = seq_dest;
+      sequence->length = trim_len;
+      seq_dest+=trim_len;
+      seq_dest[0] = '\0';
+      seq_dest++;
+      //copy the sequence name
+      name = sequence->name;
+      name_len = strlen(name);
+      sequence->name = mm_malloc(sizeof(char) * (name_len + 1));
+      memcpy(sequence->name, name, sizeof(char) * name_len);
+      sequence->name[name_len] = '\0';
+    }
+    //now we have the name attribute allocated we must change the free function
+    rbtree_alter_value_free(seqs, destroy_sequence);
+    //deallocate the SEQ_T sequences
+    DEBUG_MSG(NORMAL_VERBOSE, "Freeing Unneeded Sequences\n");
+    for (j = 0; j < count; ++j) {
+      current = all_sequences[j];
+      free_seq(current);
+    }
+
+    free(all_sequences);
+    arraylst_add(seqs,*sequence_trees);
+    //*sequences2 = seqs;
+
+  }
+  fclose(results);
+}
 /**************************************************************************
  * Loads the primary motif using the information specified in the options
  * and the pre-calculated background.
@@ -529,11 +1000,15 @@ static void load_primary_motif(SPAMO_OPTIONS_T *options, ARRAY_T *background,
 
   //load the motifs
   mread = mread_create(options->primary_file, OPEN_MFILE);
+
   mread_set_background(mread, background);
+
   mread_set_pseudocount(mread, options->pseudocount);
+
   if (!options->load_cismls) mread_set_trim(mread, options->trim_bit_threshold);
 
   *primary_motif = NULL;
+
   i = 0;
   if (options->primary_name) {
     // select a motif with the requested name
@@ -559,6 +1034,7 @@ static void load_primary_motif(SPAMO_OPTIONS_T *options, ARRAY_T *background,
     if (motif != NULL) ++i;
   }
   // count and destroy the remaining motifs
+
   while (mread_has_motif(mread)) {
     destroy_motif(mread_next_motif(mread));
     i++;
@@ -627,6 +1103,7 @@ static void calculate_trimmed_filtered_sequences(
     sequence->length = get_seq_length(current);
     sequence->data = get_raw_sequence(current);
     sequence->name = get_seq_name(current);
+    sequence->desc = get_seq_description(current);
     sequence->primary_match = 0;
     rbtree_set(seqs, node, sequence);
   }
@@ -654,8 +1131,15 @@ static void calculate_trimmed_filtered_sequences(
   while (node != NULL) {
     next = rbtree_next(node);
     sequence = (SEQUENCE_T*)rbtree_value(node);
+    if(!(sequence->primary_match==0)){
+    	//DEBUG_FMT(NORMAL_VERBOSE, "Primary Match %d\n",sequence->primary_match);
+    	//DEBUG_FMT(NORMAL_VERBOSE, "Primary desc %s\n",sequence->desc);
+    	//DEBUG_FMT(NORMAL_VERBOSE, "Primary name %s\n",sequence->name);
+    }
+    //DEBUG_FMT(NORMAL_VERBOSE, "Primary Match %d\n",sequence->primary_match);
     if (!(sequence->primary_match)) {
-      DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": no primary match.\n", sequence->name);
+    	DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": no primary match.\n", sequence->name);
+    	//DEBUG_FMT(NORMAL_VERBOSE, "Primary Match %d\n",sequence->primary_match);
       rbtree_delete(seqs, node, NULL, NULL);
       nomatch_count++;
     }
@@ -790,6 +1274,7 @@ static void load_secondary_motifs(SPAMO_OPTIONS_T *options, ARRAY_T *background,
     //create a store of information about this motif database
     db = create_motif_db(i+1, file, cisml);//start the id at 1 because we use 0 for the primary
     arraylst_add(db, *secondary_dbs);
+
     //update the key to use this database
     key.db_id = db->id;
     //calculate if the primary motif needs to be checked for exclusion in this file
@@ -1288,7 +1773,7 @@ void output_html(SPAMO_OPTIONS_T *options) {
   char *xsl_path, *xml_path, *html_path;
   if (!options->xslt) return;
   xml_path = make_path_to_file(options->outdir, SPAMO_XML_FILE);
-  xsl_path = make_path_to_file(get_meme_etc_dir(), SPAMO_XSL_FILE);
+  xsl_path = make_path_to_file(ETC_DIR, SPAMO_XSL_FILE);
   html_path = make_path_to_file(options->outdir, SPAMO_HTML_FILE);
   if (!file_exists(xsl_path)) {
     fprintf(stderr, "Warning: Can not find SpaMo xml to html stylesheet file \"%s\". Skiping creation of html.\n", xsl_path);
@@ -1312,17 +1797,30 @@ cleanup:
 int main(int argc, char **argv) {
   SPAMO_OPTIONS_T options;
   char *trimmed_sequence_data;
+  char *trimmed_sequence_data2;
   SEQUENCE_DB_T *sequence_db;
+  SEQUENCE_DB_T *sequence_db2;
   RBTREE_T *sequences;
+  RBTREE_T *sequences2;
+  MOTIF_DB_T *primarys_db;
   MOTIF_DB_T *primary_db;
   MOTIF_T *primary_motif;
-  ARRAY_T *background;
+  MOTIF_DB_T *secondarys_db;
+  MOTIF_T *secondary_motif;
+  ARRAYLST_T *motif_dbs;
+  ARRAYLST_T *sequence_dbs;
+  ARRAYLST_T *sequence_trees;
+  ARRAY_T *background,*background2;
+  ARRAYLST_T *motifs;
   ARRAYLST_T *secondary_dbs;
+  ARRAYLST_T *sequence_files;
+  ARRAYLST_T *backgrounds;
   RBTREE_T *secondary_motifs;
   LINKLST_T *sorted_secondary_motifs;
   int bin_max;
   time_t start_time;
   clock_t start_clock;
+  BOOLEAN_T first_set_loaded;
 
   time(&start_time);
   start_clock = clock();
@@ -1333,53 +1831,76 @@ int main(int argc, char **argv) {
 
   create_spamo_output_directory(&options);
 
-  background = load_or_calculate_background(&options);
+  if (options.load_second_set){
 
-  load_primary_motif(&options, background, &primary_db, &primary_motif);
 
-  calculate_trimmed_filtered_sequences(&options, primary_motif, background, 
+	  backgrounds=load_or_calculate_backgrounds(&options);
+      load_motifs(&options, backgrounds, &motif_dbs, &motifs);
+	  calculate_trimmed_filtered_sequences3(&options, motifs, backgrounds, &trimmed_sequence_data2, &sequence_dbs, &sequence_trees);
+	  process_distances(&sequence_trees,motifs);
+	  arraylst_destroy(destroy_motif_db, motif_dbs);
+	  arraylst_destroy(free, secondary_dbs);
+	  arraylst_destroy(free, backgrounds);
+	  arraylst_destroy(free, motifs);
+	  arraylst_destroy(free, sequence_trees);
+	  free(trimmed_sequence_data);
+	  free_array(arraylst_get(0,backgrounds));
+	  free_array(arraylst_get(1,backgrounds));
+	  arraylst_destroy(free, backgrounds);
+	  //destroy_motif_db(primarys_db);
+	  //destroy_motif_db(secondarys_db);
+	  cleanup_options(&options);
+	  return EXIT_SUCCESS;
+  }
+  //DEBUG_FMT(NORMAL_VERBOSE, "i motifs:%d\n", arraylst_size(motifs));
+  else{
+    background = load_or_calculate_background(&options);
+    load_primary_motif(&options, background, &primary_db, &primary_motif);
+
+    calculate_trimmed_filtered_sequences(&options, primary_motif, background,
       &trimmed_sequence_data, &sequence_db, &sequences);
 
-  load_secondary_motifs(&options, background, &secondary_dbs, &secondary_motifs);
+    load_secondary_motifs(&options, background, &secondary_dbs, &secondary_motifs);
 
-  load_secondary_matches(&options, sequences, primary_motif, secondary_dbs, secondary_motifs, background);
+    load_secondary_matches(&options, sequences, primary_motif, secondary_dbs, secondary_motifs, background);
 
-  sorted_secondary_motifs = sort_secondary_motifs(secondary_motifs);
+    sorted_secondary_motifs = sort_secondary_motifs(secondary_motifs);
 
-  bin_max = calculate_bin_max(sorted_secondary_motifs);
+    bin_max = calculate_bin_max(sorted_secondary_motifs);
 
   //debugging
-  if (options.output_peak_sets) {
-    output_similarity_grid(&options, sorted_secondary_motifs);
-  }
+    if (options.output_peak_sets) {
+      output_similarity_grid(&options, sorted_secondary_motifs);
+    }
 
-  group_secondary_motifs(&options, sorted_secondary_motifs);
+    group_secondary_motifs(&options, sorted_secondary_motifs);
 
-  output_results(argc, argv, &options, bin_max, sequence_db, primary_db, primary_motif, secondary_dbs, sorted_secondary_motifs, rbtree_size(secondary_motifs), start_time, start_clock);
+    output_results(argc, argv, &options, bin_max, sequence_db, primary_db, primary_motif, secondary_dbs, sorted_secondary_motifs, rbtree_size(secondary_motifs), start_time, start_clock);
   
   //cleanup
   //free the groupings of secondary motifs (but not the secondary motifs)
-  linklst_destroy_all(sorted_secondary_motifs, destroy_grouped_motif);
-  //free secondary motifs
-  rbtree_destroy(secondary_motifs);
-  arraylst_destroy(destroy_motif_db, secondary_dbs);
-  //free sequences information (not including the actual trimmed sequences)
-  rbtree_destroy(sequences);
-  destroy_sequence_db(sequence_db);
-  //free trimmed sequences
-  free(trimmed_sequence_data);
-  //free primary motif
-  free_motif(primary_motif);
-  free(primary_motif);
-  free_array(background);
-  destroy_motif_db(primary_db);
+    linklst_destroy_all(sorted_secondary_motifs, destroy_grouped_motif);
+    //free secondary motifs
+    rbtree_destroy(secondary_motifs);
+    arraylst_destroy(destroy_motif_db, secondary_dbs);
+    //free sequences information (not including the actual trimmed sequences)
+    rbtree_destroy(sequences);
+    destroy_sequence_db(sequence_db);
+    //free trimmed sequences
+    free(trimmed_sequence_data);
+    //free primary motif
+    free_motif(primary_motif);
+    free(primary_motif);
+    free_array(background);
+    destroy_motif_db(primary_db);
 
-  //create the html
-  output_html(&options);
+    //create the html
+    output_html(&options);
 
-  //free the command line options information
-  cleanup_options(&options);
+    //free the command line options information
+    cleanup_options(&options);
 
-  return EXIT_SUCCESS;
+    return EXIT_SUCCESS;
+  }
 }
 

@@ -5,7 +5,17 @@
 #include "array.h"
 #include "motif.h"
 #include "red-black-tree.h"
-
+/**************************************************************************
+ * Scan all the sequences with the primary motif and store the best matches
+ * for each in the sequence data structure.
+ **************************************************************************/
+void scan_all_matches_spamo_primary(
+  int margin,
+  double score_threshold,
+  ARRAY_T *background,
+  MOTIF_T *motif,
+  RBTREE_T *sequences
+);
 /**************************************************************************
  * Scan all the sequences with the primary motif and store the best match
  * for each in the sequence data structure.

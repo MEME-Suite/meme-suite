@@ -9,7 +9,6 @@
 #include "eps2png.h"
 #include "spamo-output.h"
 #include "string-builder.h"
-#include "utils.h"
 #include "xml-out.h"
 #include "seq-reader-from-fasta.h"
 
@@ -409,7 +408,7 @@ void create_histograms
   //check that histograms are actually wanted
   if (!(make_eps || make_png)) return;
   //check that we have access to the template, otherwise we can't create any histograms
-  template_path = make_path_to_file(get_meme_etc_dir(), SPAMO_EPS_TEMPLATE_FILE);
+  template_path = make_path_to_file(ETC_DIR, SPAMO_EPS_TEMPLATE_FILE);
   if (!file_exists(template_path)) {
     fprintf(stderr, "Warning: Can not find SpaMo histogram template file \"%s\". Skiping creation of histograms.\n", template_path);
     free(template_path);
