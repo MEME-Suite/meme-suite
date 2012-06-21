@@ -64,7 +64,6 @@
 #include "xml-util.h"
 #include "display_globals.h"
 
-/* FIXME ??? */
 #ifndef PARALLEL
 #define mpMyID() 0
 #endif
@@ -245,10 +244,6 @@ int main(
 
     /* found the best model */
     SWAP(MODEL*, model, best_model);
-    if (!NO_STATUS) {
-      fprintf(stderr, "\nBEST MOTIF %s nsites %d E-value %.2e\n\n", 
-	model->cons, model->nsites_dis, exp(model->logev));
-    }
 
 #ifdef PARALLEL
     /* Do the reduction. */
@@ -257,6 +252,12 @@ int main(
     fprintf(stderr, "%d: past reduction\n", mpMyID()); fflush(stderr);
 #endif 
 #endif /* PARALLEL */
+
+    // Report best model found
+    if (!NO_STATUS) {
+      fprintf(stderr, "\nBEST MOTIF %s nsites %d E-value %.2e\n\n", 
+	model->cons, model->nsites_dis, exp(model->logev));
+    }
 
     /* quit if model has too few sites */
     if (model->nsites_dis < MINSITES) break;
@@ -470,8 +471,6 @@ int main(
     free(motif_summaries);
   } // !no_print
 
-  free_model(model);  
-  free_model(best_model);
   free_2array(dataset->map, dataset->alength + 1);
   free_2array(dataset->lomap, dataset->alength + 1);
   free(dataset->command);
