@@ -182,11 +182,11 @@ sub arguments {
     'meme-time=i'       => \$options->{MEME_TIME},
     'meme-p=s'          => \$options->{MEME_P},
     'meme-pal'          => \$options->{MEME_PALINDROMES},
-    'dreme-e'           => \$options->{DREME_E},
-    'dreme-m'           => \$options->{DREME_M},
-    'centrimo-score'    => \$options->{CENTRIMO_SCORE},
-    'centrimo-maxwin'   => \$options->{CENTRIMO_MAXWIN},
-    'centrimo-ethresh'  => \$options->{CENTRIMO_ETHRESH},
+    'dreme-e=f'         => \$options->{DREME_E},
+    'dreme-m=i'         => \$options->{DREME_M},
+    'centrimo-score=f'  => \$options->{CENTRIMO_SCORE},
+    'centrimo-maxwin=i' => \$options->{CENTRIMO_MAXWIN},
+    'centrimo-ethresh=f'=> \$options->{CENTRIMO_ETHRESH},
   );
   ($options->{SEQUENCES}) = @ARGV;
   # display help
