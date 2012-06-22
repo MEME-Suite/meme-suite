@@ -728,13 +728,27 @@ function post_load_setup() {
   $("filter_alt").disabled = !($("filter_on_alt").checked);
   $("filter_evalue").disabled = !($("filter_on_evalue").checked);
   $("filter_binwidth").disabled = !($("filter_on_binwidth").checked);
+  $("filter_binwidth").disabled = !($("filter_on_negbintest").checked);
   toggle_column("hide_db", $("show_db").checked);
   toggle_column("hide_id", $("show_id").checked);
   toggle_column("hide_name", $("show_name").checked);
   toggle_column("hide_pvalue", $("show_pvalue").checked);
-  if (data['program']=='CentriMo')
+  toggle_column("hide_MCC", $("show_MCC").checked);
+  if (data['options']['local'])
   {
-  	$('show_blocation').checked=false;
+    $('show_blocation').checked=true;
+  }
+  else {
+    $('CB_show_blocation').style.display='none';
+  }
+  if (!data['options']['neg_sequences']) {
+    $('CB_show_negbsites').style.display='none';
+    $('CB_show_negtsites').style.display='none';
+  }
+  if (!data['options']['disc']) {
+    $('CB_show_negative_binomial').style.display='none';
+    $('CB_show_MCC').style.display='none';
+    $('CB_filter_on_negbintest').style.display='none';
   }
   $('title_img').setAttribute('alt',data['program']);
   document.title=data['program'];
@@ -746,6 +760,7 @@ function post_load_setup() {
   toggle_column("hide_bwidth", $("show_bwidth").checked);
   toggle_column("hide_tsites", $("show_tsites").checked);
   toggle_column("hide_negtsites", $("show_negtsites").checked);
+  toggle_column("hide_negative_binomial", $("show_negative_binomial").checked);
   toggle_column("hide_nbinstested", $("show_nbinstested").checked);
   toggle_column("hide_OEbins", $("show_all_peaks").checked);
   make_PM_table();
@@ -860,6 +875,18 @@ function sort_bin_location(m1, m2) {
 function sort_highest_peak(m1, m2) {
   var diff;
   diff = m2['highest_peak'] - m1['highest_peak'];
+  if (diff != 0) return diff;
+  return sort_evalue(m1, m2);
+}
+
+/*
+ * sort_MCC
+ *
+ * Takes 2 motif objects and compares them based on the Matthews Correlation Coefficient.
+ */
+function sort_MCC(m1, m2) {
+  var diff;
+  diff = m2['peaks'][0]['MCC'] - m1['peaks'][0]['MCC'];
   if (diff != 0) return diff;
   return sort_evalue(m1, m2);
 }
@@ -1027,6 +1054,24 @@ function make_CEM_table() {
   } else {
     $("filter_binwidth").className = "";
   }
+  // get the negative binomial test filter
+  var filter_on_negbintest;
+  var log_negbintest_min;
+  if (data['options']['disc']) {
+    var filter_on_negbintest = $("filter_on_negbintest").checked;
+    var negbintest_text = $("filter_negbintest").value;
+    var parts = evalue_re.exec(negbintest_text);
+    if (parts && parseFloat(parts[1]) != 0) {
+      var m = parseFloat(parts[1]);
+      var e = (parts.length == 3 && parts[2] != null ? parseInt(parts[2]) : 0);
+      log_negbintest_min = (((Math.log(m)/Math.log(10)) + e) * Math.log(10));
+      $("filter_negbintest").className = "";
+    } else {
+      filter_on_evalue = false;
+      $("filter_negbintest").className = "error";
+    }
+  }
+
   // iterate over all the motifs and discard those which don't match the filter
   var motifs = data['motifs'];
   var filtered = [];
@@ -1037,6 +1082,7 @@ function make_CEM_table() {
     if (filter_on_alt && !alt_re.test(motifs[i]['alt'])) {continue;}
     if (filter_on_evalue && motif['log_pvalue'] > log_pvalue_max) {continue;}
     if (filter_on_binwidth && motif['bin_width'] > binwidth_max) {continue;}
+    if (data['options']['disc'] && filter_on_negbintest && motif['negative_binomial'] < log_negbintest_min) {continue;}
     filtered.push(motifs[i]);
   }
   
@@ -1064,12 +1110,15 @@ function make_CEM_table() {
     case 6:
       sort_cmp = sort_probability;
       break;
-     case 7:
-     	sort_cmp = sort_bin_location;
-     	break;
-     case 8:
-     	sort_cmp = sort_highest_peak;
-     	break;
+    case 7:
+      sort_cmp = sort_bin_location;
+      break;
+    case 8:
+      sort_cmp = sort_highest_peak;
+      break;
+    case 9:
+      sort_cmp = sort_MCC;
+      break;
     default:
       sort_cmp = sort_evalue;
   }
@@ -1127,6 +1176,12 @@ function make_CEM_table() {
       }
       add_text_cell(row, evstr(motif), 'col_evalue');
       add_text_cell(row, pvstr(motif), "col_pvalue");
+      if (data['options']['disc']) {
+        add_text_cell(row, motif['MCC'].toFixed(3), "col_MCC");
+      }
+      else {
+        add_text_cell(row, '', "col_MCC");
+      }
       // Information for each bin
       add_text_cell(row, motif['bin_location'], "col_blocation");
       add_text_cell(row, motif['bin_width'], 'col_bwidth');
@@ -1135,12 +1190,22 @@ function make_CEM_table() {
       (data['options']['neg_sequences']) ? add_text_cell(row, motif['negative_bin_sites'], "col_negbsites") : add_text_cell(row, '', "col_negbsites");
       if (j==0) { // Unique information
         (data['options']['neg_sequences']) ? add_text_cell(row, motifs['total_negsites'], "col_negtsites") : add_text_cell(row, '', "col_negtsites");
+      }
+      else {
+        add_text_cell(row, '', "col_negtsites");
+      }
+      if (data['options']['disc']) {
+        add_text_cell(row, log2str(motif['negative_binomial'],1), "col_negative_binomial");
+      }
+      else {
+        add_text_cell(row, '', "col_negative_binomial");
+      }
+      if (j==0) {
         add_text_cell(row, motifs['max_prob'].toExponential(1), "col_maxprob");
         add_text_cell(row, motifs['highest_peak'], "col_problocation");
         add_text_cell(row, motifs['n_bins_tested'], "col_nbinstested");
       }
       else { // Do not show unique information
-        add_text_cell(row, '', "col_negtsites");
         add_text_cell(row, '', "col_maxprob");
         add_text_cell(row, '', "col_problocation");
         add_text_cell(row, '', "col_nbinstested");

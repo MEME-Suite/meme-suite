@@ -133,6 +133,17 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_MCC">
+      <p>Reflects the quality of distribution for each motif according to the Matthews Correlation Coefficient using:<br>
+      True positives: bin sites<br>
+      False positives: negative bin sites<br>
+      False negatives: total sites - bin sites<br>
+      True negatives: negative total sites - negative bin sites<br><br>
+      A +1 result indicates that bin sites and total sites are perfect predictors of both positive and negative datasets<br>
+      Since the positive dataset has to be more enriched than the negative one, result cannot be lower than 0.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_binw">
       <p>The width (in sequence positions) of the central region where the motif may match.  
       This is the width of the most enriched central bin (the one with the smallest <i>p</i>-value).
@@ -170,6 +181,15 @@
       <p>The number of <u>negative</u> sequences containing a match to the motif above the given score threshold
       (<span id="ins_score4"></span> bits).</p>
       <script>$("ins_score4").innerHTML = data['options']['score'];</script>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_negative_binomial">
+      <p>Binomial function applied on the <u>negative</u> sequences. Since the <i>p</i>-value shows a difference
+      between datasets, this result will show if the <u>negative</u> one is enriched (value ~1) or not (~ 0).
+      Use the filter to display only motifs differentially enriched in both datasets (low <i>p</i>-value and high
+      negative Binomial result).
+      </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -341,6 +361,8 @@
                     onclick="help_popup(this, 'pop_evalue')"></div></th>
               <th class="col_pvalue"><i>p</i>-value&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_pvalue')"></div></th>
+              <th class="col_MCC">Matthews Correlation Coefficient&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_MCC')"></div></th>
               <th class="col_blocation">Bin Location&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_bin_location')"></div></th>
               <th class='col_bwidth'>Bin Width&nbsp;<div class="help" 
@@ -353,6 +375,8 @@
                   onclick="help_popup(this, 'pop_neg_bin_sites')"></div></th>
               <th class="col_negtsites">Negative Total Sites&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_neg_total_sites')"></div></th>
+              <th class="col_negative_binomial">Negative Binomial Test&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_negative_binomial')"></div></th>
               <th class="col_maxprob">Max Probability&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_prob')"></div></th>
               <th class="col_problocation">Max Probability Location&nbsp;<div class="help" 
@@ -383,6 +407,7 @@
               <option value="0">ID</option>
               <option value="1">Name</option>
               <option value="2" selected><i>E</i>-value (also <i>p</i>-value)</option>
+              <option value="9">Matthews Correlation Coefficient </option>
               <option value="7">Bin Location</option>
               <option value="3">Bin Width</option>
               <option value="4">Bin Sites</option>
@@ -390,6 +415,11 @@
               <option value="6">Max Probability</option>
               <option value="8">Max Probability Location</option>
             </select>
+            <script>
+              if (!data['options']['disc']) {
+                $('sort')[3].style.display='none';
+              }
+            </script>
           </div>
           <h5>Filters&nbsp;<div style="margin-top:5px;" class="help" 
               onclick="help_popup(this, 'pop_filtering')" ></div></h5>
@@ -455,6 +485,15 @@
               <input type="number" id="filter_binwidth" value="200" size="7" 
               min="1" onkeypress="num_keys(event); update_filter(event)" disabled>
             </div>
+            <div id='CB_filter_on_negbintest'>
+              <input type="checkbox" id="filter_on_negbintest" value="1" 
+              onclick="toggle_filter(this, 'filter_negbintest')">
+              <label for="filter_negbintest"
+                onclick="enable_filter('filter_on_negbintest', 'filter_negbintest')"
+                >Negative Binomial Test &ge;</label>
+              <input type="text" id="filter_negbintest" value="1" size="7" 
+              min="1" onkeypress="num_keys(event); update_filter(event)" disabled>
+            </div>
           </div>
           <div>
             <input type="button" value="Update" onclick="clear_selection(); make_CEM_table()">
@@ -485,9 +524,14 @@
             onclick="toggle_column('hide_pvalue')" checked>
             <label for="show_pvalue">Show <i>p</i>-value</label>
           </div>
-          <div >
+          <div id='CB_show_MCC'>
+            <input type="checkbox" id="show_MCC" value="1" 
+            onclick="toggle_column('hide_MCC')">
+            <label for="show_MCC">Show Matthews Correlation Coefficient</label>
+          </div>
+          <div id='CB_show_blocation'>
             <input type="checkbox" id="show_blocation" value="1" 
-            onclick="toggle_column('hide_blocation')" checked>
+            onclick="toggle_column('hide_blocation')">
             <label for="show_blocation">Show Bin Location</label>
           </div>
           <div >
@@ -505,15 +549,20 @@
             onclick="toggle_column('hide_tsites')" checked>
             <label for="show_tsites">Show Total Sites</label>
           </div>
-          <div >
+          <div id='CB_show_negbsites'>
             <input type="checkbox" id="show_negbsites" value="1" 
             onclick="toggle_column('hide_negbsites')">
             <label for="show_negbsites">Show Negative Bin Sites</label>
           </div>
-          <div >
+          <div id='CB_show_negtsites'>
             <input type="checkbox" id="show_negtsites" value="1" 
             onclick="toggle_column('hide_negtsites')">
             <label for="show_negtsites">Show Negative Total Sites</label>
+          </div>
+          <div id='CB_show_negative_binomial'>
+            <input type="checkbox" id="show_negative_binomial" value="1" 
+            onclick="toggle_column('hide_negative_binomial')">
+            <label for="show_negative_binomial">Show Negative Binomial Test</label>
           </div>
           <div >
             <input type="checkbox" id="show_maxprob" value="1" 

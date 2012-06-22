@@ -40,6 +40,9 @@ table.hide_evalue .col_evalue {
 table.hide_pvalue .col_pvalue {
   display: none;
 }
+table.hide_MCC .col_MCC {
+  display: none;
+}
 table.hide_maxprob .col_maxprob {
   display: none;
 }
@@ -65,6 +68,15 @@ table.hide_negtsites .col_negtsites {
   display: none;
 }
 table.hide_nbinstested .col_nbinstested {
+  display: none;
+}
+table.hide_positive_binomial .col_positive_binomial {
+  display: none;
+}
+table.hide_negative_binomial .col_negative_binomial {
+  display: none;
+}
+table.hide_binomial_ratio .col_binomial_ratio {
   display: none;
 }
 table.hide_OEbins .col_OEbins {
