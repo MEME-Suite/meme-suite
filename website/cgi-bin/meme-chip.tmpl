@@ -102,7 +102,7 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_centrimo_minscore">
+    <div class="pop_content" id="pop_centrimo_score">
       <p></p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -272,7 +272,7 @@
                 <div id="meme_sites">
                   <h3 class="meme">How many sites per motif is acceptable?</h3>
                   <span style="display:inline-block; min-width:12em;">
-                  <input type="checkbox" 
+                  <input type="checkbox" value="1"
                   name="meme_minsites_enable" id="meme_minsites_enable"
                   onclick="$('meme_minsites').disabled = !this.checked">
                   <label for="meme_minsites" 
@@ -280,7 +280,7 @@
                   <input class="meme" type="number" name="meme_minsites" value="2" 
                   size="2" id="meme_minsites" onkeypress="num_key(event)">
                   </span>
-                  <input type="checkbox" 
+                  <input type="checkbox" value="1"
                   name="meme_maxsites_enable" id="meme_maxsites_enable" 
                   onclick="$('meme_maxsites').disabled = !this.checked">
                   <label for="meme_maxsites" 
@@ -312,11 +312,14 @@
                 <h3 class="meme top">How should DREME limit its search?</h3>
                 <span style="display:inline-block; min-width:12em;">
                 <label for="dreme_ethresh"><i>E</i>-value &le;</label>
-                <input class="meme" type="number" name="dreme_ethresh" id="dreme_ethresh" value="0.05" size="3">
+                <input class="meme" type="number" name="dreme_ethresh" 
+                id="dreme_ethresh" value="0.05" size="3">
                 </span>
                 <input class="meme" type="checkbox" name="dreme_nmotifs_enable" 
-                id="dreme_nmotifs_enable" onclick="$('dreme_nmotifs').disabled = !this.checked">
-                <label for="dreme_nmotifs" onclick="$('dreme_nmotifs_enable').click()">Count &le;</label>
+                value="1" id="dreme_nmotifs_enable" 
+                onclick="$('dreme_nmotifs').disabled = !this.checked">
+                <label for="dreme_nmotifs" 
+                onclick="$('dreme_nmotifs_enable').click()">Count &le;</label>
                 <input class="meme" type="number" name="dreme_nmotifs" value="10" 
                 size="2" id="dreme_nmotifs" onkeypress="num_key(event)">
                 <div class="help" onclick="help_popup(this, 'pop_dreme_limits')"></div>
@@ -336,10 +339,10 @@
               </div>
               <div>
                 <h3 class="meme">Set a minimum acceptable site score (bits)</h3>
-                <label for="centrimo_minscore">score &ge;</label>
-                <input class="meme" type="number" name="centrimo_minscore" 
-                size="3" value="5" id="centrimo_minscore">
-                <div class="help" onclick="help_popup(this, 'pop_centrimo_minscore')"></div>
+                <label for="centrimo_score">score &ge;</label>
+                <input class="meme" type="number" name="centrimo_score" 
+                size="3" value="5" id="centrimo_score">
+                <div class="help" onclick="help_popup(this, 'pop_centrimo_score')"></div>
 
                 <h3 class="meme">Set the maximum allowed width of central bin</h3>
                 <input class="meme" type="checkbox" name="centrimo_maxwin_enable" 

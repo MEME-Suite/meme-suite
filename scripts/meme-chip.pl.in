@@ -35,6 +35,14 @@ meme-chip [options] <sequences>
   -meme-p           <np>    : use parallel version with <np> processors
   -meme-pal                 : look for palindromes only
 
+ DREME Specific Options:
+  -dreme-e          <num>   : stop searching after reaching this E-value threshold
+  -dreme-m          <num>   : stop searching after finding this many motifs
+
+ CentriMo Specific Options:
+  -centrimo-score   <num>   : set the minimum allowed site score
+  -centrimo-maxwin  <num>   : set the maximum window size to be considered
+  -centrimo-ethresh <num>   : set the E-value threshold for reporting
 =cut
 
 use strict;
@@ -126,8 +134,10 @@ sub arguments {
     GROUP_WEAK_THRESH => undef, GROUP_THRESH => 0.05, NOREVCOMP => 0,
     MEME_MINW => undef, MEME_MAXW => undef, MEME_MOD => 'zoops', 
     MEME_NMOTIFS => 3, MEME_MINSITES => undef, MEME_MAXSITES => undef, 
-    MEME_TIME => undef, MEME_P => undef, 
-    MEME_PALINDROMES => 0, SEQUENCES => '', DBS => []};
+    MEME_TIME => undef, MEME_P => undef, MEME_PALINDROMES => 0, 
+    DREME_E => undef, DREME_M => undef, CENTRIMO_SCORE => undef, 
+    CENTRIMO_MAXWIN => undef, CENTRIMO_ETHRESH => undef,
+    SEQUENCES => '', DBS => []};
   # General Options
   my $help = 0; # FALSE
   my @errors = ();
@@ -172,6 +182,11 @@ sub arguments {
     'meme-time=i'       => \$options->{MEME_TIME},
     'meme-p=s'          => \$options->{MEME_P},
     'meme-pal'          => \$options->{MEME_PALINDROMES},
+    'dreme-e'           => \$options->{DREME_E},
+    'dreme-m'           => \$options->{DREME_M},
+    'centrimo-score'    => \$options->{CENTRIMO_SCORE},
+    'centrimo-maxwin'   => \$options->{CENTRIMO_MAXWIN},
+    'centrimo-ethresh'  => \$options->{CENTRIMO_ETHRESH},
   );
   ($options->{SEQUENCES}) = @ARGV;
   # display help
@@ -262,6 +277,25 @@ sub arguments {
   if (defined($options->{MEME_P}) && $options->{MEME_P} !~ m/^\s*[1-9]\d*(?:\s.*)?$/) {
     push(@errors, "Value \"$options->{MEME_P}\" invalid for option meme-p (must begin with a positive integer)");
   }
+  # check dreme e
+  if (defined($options->{DREME_E}) && $options->{DREME_E} < 0) {
+    push(@errors, "Value \"$options->{DREME_E}\" invalid for option dreme-e (must be a valid E-value)");
+  }
+  # check dreme m
+  if (defined($options->{DREME_M}) && $options->{DREME_M} < 1) {
+    push(@errors, "Value \"$options->{DREME_M}\" invalid for option dreme-m (must be >= 1)");
+  }
+  # check centrimo score (How? As long as it's a float then it's valid)
+  # check centrimo maxwin
+  if (defined($options->{CENTRIMO_MAXWIN} && $options->{CENTRIMO_MAXWIN} < 1)) {
+    push(@errors, "Value \"$options->{CENTRIMO_MAXWIN}\" invalid for option centrimo-maxwin (must be >= 1)");
+  }
+  # check centrimo ethresh
+  if (defined($options->{CENTRIMO_ETHRESH}) && $options->{CENTRIMO_ETHRESH} < 0) {
+    push(@errors, "Value \"$options->{CENTRIMO_ETHRESH}\" invalid for option ".
+      "centrimo-ethresh (must be a valid E-value)");
+  }
+
   # check that we're not clobbering something we're not meant to
   if (-e $options->{OUT_DIR}) {
     unless (-d $options->{OUT_DIR}) {
@@ -542,6 +576,8 @@ sub dreme {
     '-v', $opts->{APP_VERBOSITY}, '-oc', $dreme_dir, 
     '-p', $seqs->{CENTERED}, '-n', $seqs->{SHUFFLED}, '-png');
   push(@args, '-norc') if $opts->{NOREVCOMP};
+  push(@args, '-e', $opts->{DREME_E}) if defined($opts->{DREME_E});
+  push(@args, '-m', $opts->{DREME_M}) if defined($opts->{DREME_M});
   &run_job($opts, $registry, 'dreme', ['center_seqs', 'shuffle_seqs'], {
       PROG => 'dreme', BIN => $bin_dir, ARGS => \@args}, 0, [
         {FILE => catfile($dreme_dir, 'dreme.html'), NAME => 'DREME HTML'},
@@ -587,6 +623,9 @@ sub centrimo {
     $opts->{APP_VERBOSITY}, '-oc', $centrimo_dir, '-bgfile', $seqs->{BFILE});
   push(@args, '-norc') if $opts->{NOREVCOMP};
   push(@args, $seqs->{ORIGINAL}, @motif_inputs);
+  push(@args, '-score', $opts->{CENTRIMO_SCORE}) if (defined($opts->{CENTRIMO_SCORE}));
+  push(@args, '-maxbin', $opts->{CENTRIMO_MAXWIN}) if (defined($opts->{CENTRIMO_MAXWIN}));
+  push(@args, '-ethresh', $opts->{CENTRIMO_ETHRESH}) if (defined($opts->{CENTRIMO_ETHRESH}));
   &run_job($opts, $registry, 'centrimo', ['bg'], {
       PROG => 'centrimo', BIN => $bin_dir, ARGS => \@args}, 0, [
         {FILE => catfile($centrimo_dir, 'centrimo.html'), NAME => 'CentriMo HTML'},

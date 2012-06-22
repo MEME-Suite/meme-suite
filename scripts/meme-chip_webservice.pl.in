@@ -22,6 +22,14 @@ meme-chip_webservice [options] <sequences file> <motif databases>
     -meme-maxsites <num>        maximum number of sites per motif
     -meme-pal                   look for palindromes only
 
+  DREME Specific Options:
+    -dreme-e <num>              maximum motif E-value
+    -dreme-m <num>              maximum number of motifs to find
+
+  CentriMo Specific Options:
+    -centrimo-score <num>       minimum site score
+    -centrimo-maxwin <num>      maximum central enrichment window
+    -centrimo-ethresh <num>     threshold for reporting enrichment
 
   Motif Databases
     The motif databases may be specified as a pattern using * as a wildcard.
@@ -70,7 +78,8 @@ my $refresh = 10;
 
 # option defaults
 my ($upmotif, $bfile, $norc, $meme_mod, $meme_minw, $meme_maxw, $meme_nmotifs, 
-  $meme_minsites, $meme_maxsites, $meme_pal, $help);
+  $meme_minsites, $meme_maxsites, $meme_pal, $dreme_e, $dreme_m, 
+  $centrimo_score, $centrimo_maxwin, $centrimo_ethresh, $help);
 my $sequences;
 my @dbmotifs;
 my @motifs;
@@ -96,6 +105,11 @@ $opts_ok = GetOptions(
   'meme-minsites=i' => \$meme_minsites,
   'meme-maxsites=i' => \$meme_maxsites,
   'meme-pal'        => \$meme_pal,
+  'dreme-e=f'         => \$dreme_e,
+  'dreme-m=i'         => \$dreme_m,
+  'centrimo-score=f'  => \$centrimo_score,
+  'centrimo-maxwin=i' => \$centrimo_maxwin,
+  'centrimo-ethresh=f'=> \$centrimo_ethresh,
   'help|?'          => \$help
 );
 ($sequences, @dbmotifs) = @ARGV;
@@ -206,6 +220,11 @@ push(@args, '-meme-nmotifs', $meme_nmotifs) if $meme_nmotifs;
 push(@args, '-meme-minsites', $meme_minsites) if $meme_minsites;
 push(@args, '-meme-maxsites', $meme_maxsites) if $meme_maxsites;
 push(@args, '-meme-pal') if $meme_pal;
+push(@args, '-dreme-e', $dreme_e) if defined($dreme_e);
+push(@args, '-dreme-m', $dreme_m) if defined($dreme_m);
+push(@args, '-centrimo-score', $centrimo_score) if defined($centrimo_score);
+push(@args, '-centrimo-maxwin', $centrimo_maxwin) if defined($centrimo_maxwin);
+push(@args, '-centrimo-ethresh', $centrimo_ethresh) if defined($centrimo_ethresh);
 push(@args, $sequences);
 
 # run the program

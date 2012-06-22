@@ -80,11 +80,11 @@ function dreme_check() {
 }
 
 function centrimo_check() {
-  var minscore = +($('centrimo_minscore').value);
+  var score = +($('centrimo_score').value);
   var maxwin_enabled = $('centrimo_maxwin_enable').checked;
   var maxwin = +($('centrimo_maxwin').value);
   var evalue = +($('centrimo_ethresh').value);
-  if (typeof minscore !== "number" || isNaN(minscore)) {
+  if (typeof score !== "number" || isNaN(score)) {
     alert('Please input a number for the CentriMo minimum site score. ' +
         'A typical value would be 5.\n');
     return false;
@@ -195,7 +195,7 @@ function dreme_reset(evt) {
 }
 
 function centrimo_changed() {
-  if (!/^\s*5\s*$/.test($("centrimo_minscore").value)) return true;
+  if (!/^\s*5\s*$/.test($("centrimo_score").value)) return true;
   if ($("centrimo_maxwin_enable").checked) return true;
   if (!/^\s*10\s*$/.test($("centrimo_ethresh").value)) return true;
   return false;
@@ -205,7 +205,7 @@ function centrimo_reset(evt) {
   stop_evt(evt);
   if (!centrimo_changed()) return;
   if (!confirm("Reset the CentriMo options to the defaults?")) return;
-  $("centrimo_minscore").value = 5;
+  $("centrimo_score").value = 5;
   $("centrimo_maxwin_enable").checked = false;
   $("centrimo_maxwin").value = 200;
   $("centrimo_maxwin").disabled = true;

@@ -133,44 +133,65 @@ sub check_parameters {
   # get the description
   $d{DESCRIPTION} = $q->param('description');
 
-  # Advanced options
+  # Universal Options
+  # get the no-reverse-complement restriction setting
   $d{NORC} = $utils->param_bool($q, 'norc');
-
   # check for optional background Markov model
-  if ($q->param('upload_bfile')) {
-    my $file = $q->upload('upload_bfile');
+  if ($q->param('bfile')) {
+    my $file = $q->upload('bfile');
     $d{BFILE_DATA} = do {local $/; <$file>};
     $d{BFILE_DATA} =~ s/\r\n/\n/g; # Windows -> UNIX eol
     $d{BFILE_DATA} =~ s/\r/\n/g; # MacOS -> UNIX eol
-    $d{BFILE_ORIG_NAME} = fileparse($q->param('upload_bfile'));
+    $d{BFILE_ORIG_NAME} = fileparse($q->param('bfile'));
     $d{BFILE_NAME} = get_safe_name($d{BFILE_ORIG_NAME}, 'uploaded_background', 2);
   }
-
   # MEME Specific Options
   # get the motif distribution mode
-#  $d{MODE} = $utils->param_choice($q, 'dist', 'oops', 'zoops', 'anr');
-
-  # get the motif width bounds
-#  $d{MINW} = $utils->param_int($q, 'minw', 'minimum width', $MINW, $MAXW, 6);
-#  $d{MAXW} = $utils->param_int($q, 'maxw', 'maximum width', $MINW, $MAXW, 50);
-#  if ($d{MINW} > $d{MAXW}) {
-#    $utils->whine("The minimum width (" . $d{MINW} . ") must be less than ".
-#      "or equal to the maximum width (" . $d{MAXW} . ").");
-#  }
-
+  $d{MEME_MODE} = $utils->param_choice($q, 'meme_dist', 'zoops', 'oops', 'anr');
   # get the motif count bound
-#  $d{NMOTIFS} = $utils->param_int($q, 'nmotifs', 'maximum motifs', 1, undef, 3);
-
+  $d{MEME_NMOTIFS} = $utils->param_int($q, 'meme_nmotifs', 'MEME maximum motifs', 1, undef, 3);
+  # get the motif width bounds
+  $d{MEME_MINW} = $utils->param_int($q, 'meme_minw', 'MEME minimum width', $MINW, $MAXW, 6);
+  $d{MEME_MAXW} = $utils->param_int($q, 'meme_maxw', 'MEME maximum width', $MINW, $MAXW, 30);
+  if ($d{MEME_MINW} > $d{MEME_MAXW}) {
+    $utils->whine("The MEME minimum width (" . $d{MEME_MINW} . ") must be less than ".
+      "or equal to the MEME maximum width (" . $d{MEME_MAXW} . ").");
+  }
   # check for optional site bounds
-#  $d{MINSITES} = $utils->param_int($q, 'minsites', 'minimum sites', $MINSITES, $MAXSITES);
-#  $d{MAXSITES} = $utils->param_int($q, 'maxsites', 'maximum sites', $MINSITES, $MAXSITES);
-#  if (defined($d{MINSITES}) && defined($d{MAXSITES}) && $d{MINSITES} > $d{MAXSITES}) {
-#    $utils->whine("The minimum sites (" . $d{MINSITES} . ") must be less than ".
-#      "or equal to the maximum sites (" . $d{MAXSITES} . ").");
-#  }
-
-  # check for options
-#  $d{PAL} = $utils->param_bool($q, 'pal');
+  unless ($d{MEME_MODE} eq 'oops') {
+    if ($utils->param_bool($q, 'meme_minsites_enable')) {
+      $d{MEME_MINSITES} = $utils->param_int($q, 'meme_minsites', 
+        'minimum sites', $MINSITES, $MAXSITES, 2);
+    }
+    if ($utils->param_bool($q, 'meme_maxsites_enable')) {
+      $d{MEME_MAXSITES} = $utils->param_int($q, 'meme_maxsites', 
+        'maximum sites', $MINSITES, $MAXSITES, 600);
+    }
+    if (defined($d{MEME_MINSITES}) && defined($d{MEME_MAXSITES}) && 
+      $d{MEME_MINSITES} > $d{MEME_MAXSITES}) {
+      $utils->whine("The MEME minimum sites (" . $d{MEME_MINSITES} . ") must be ".
+        "less than or equal to the MEME maximum sites (" . $d{MEME_MAXSITES} . ").");
+    }
+  }
+  # get the palindrome restriction setting
+  $d{MEME_PAL} = $utils->param_bool($q, 'meme_pal');
+  # DREME Specific Options
+  # get the motif E-value cut-off threshold
+  $d{DREME_E} = $utils->param_num($q, 'dreme_ethresh', 0, undef, 0.05);
+  # get the optional motif count cut-off
+  if ($utils->param_bool($q, 'dreme_nmotifs_enable')) {
+    $d{DREME_M} = $utils->param_int($q, 'dreme_nmotifs', 
+      'DREME maximum motifs', 1, undef, 10);
+  }
+  # CentriMo Specific Options
+  # Get the minimum acceptable site score
+  $d{CENTRIMO_SCORE} = $utils->param_num($q, 'centrimo_score', undef, undef, 5);
+  # Get the optional maximum central window
+  if ($utils->param_bool($q, 'centrimo_maxwin_enable')) {
+    $d{CENTRIMO_MAXWIN} = $utils->param_int($q, 'centrimo_maxwin', 1, undef, 200);
+  }
+  # get the maximum central enrichment E-value to report
+  $d{CENTRIMO_ETHRESH} = $utils->param_num($q, 'centrimo_ethresh', 0, undef, 10);
 
   return \%d;
 }
@@ -187,13 +208,20 @@ sub make_arguments {
   push(@args, '-bfile', $data->{BFILE_NAME}) if (defined($data->{BFILE_NAME}));
   push(@args, '-upmotif', $data->{UPMOT_NAME}) if (defined($data->{UPMOT_NAME}));
   # meme options
-  push(@args, '-meme-mod', $data->{MODE}) if (defined($data->{MODE}));
-  push(@args, '-meme-minw', $data->{MINW}) if (defined($data->{MINW}));
-  push(@args, '-meme-maxw', $data->{MAXW}) if (defined($data->{MAXW}));
-  push(@args, '-meme-nmotifs', $data->{NMOTIFS}) if (defined($data->{NMOTIFS}));
-  push(@args, '-meme-minsites', $data->{MINSITES}) if (defined($data->{MINSITES}));
-  push(@args, '-meme-maxsites', $data->{MAXSITES}) if (defined($data->{MAXSITES}));
-  push(@args, '-meme-pal') if ($data->{PAL});
+  push(@args, '-meme-mod', $data->{MEME_MODE});
+  push(@args, '-meme-nmotifs', $data->{MEME_NMOTIFS});
+  push(@args, '-meme-minw', $data->{MEME_MINW});
+  push(@args, '-meme-maxw', $data->{MEME_MAXW});
+  push(@args, '-meme-minsites', $data->{MEME_MINSITES}) if (defined($data->{MEME_MINSITES}));
+  push(@args, '-meme-maxsites', $data->{MEME_MAXSITES}) if (defined($data->{MEME_MAXSITES}));
+  push(@args, '-meme-pal') if ($data->{MEME_PAL});
+  # dreme options
+  push(@args, '-dreme_e', $data->{DREME_E});
+  push(@args, '-dreme_m', $data->{DREME_M}) if (defined($data->{DREME_M}));
+  # centrimo options
+  push(@args, '-centrimo_score', $data->{CENTRIMO_SCORE});
+  push(@args, '-centrimo_maxwin', $data->{CENTRIMO_MAXWIN}) if (defined($data->{CENTRIMO_MAXWIN}));
+  push(@args, '-centrimo_ethresh', $data->{CENTRIMO_ETHRESH});
   # sequences and motif dbs
   push(@args, $data->{SEQ_NAME}, $data->{DBMOT_DBS});
 
@@ -234,13 +262,20 @@ sub make_verification {
   $template->param(upmot_count => $data->{UPMOT_COUNT});
   $template->param(upmot_cols => $data->{UPMOT_COLS});
   #fill in MEME specific parameters
-  $template->param(motif_occur => $motif_occur{$data->{MODE}}) if ($data->{MODE});
-  $template->param(nmotifs => $data->{NMOTIFS});
-  $template->param(minsites => $data->{MINSITES});
-  $template->param(maxsites => $data->{MAXSITES});
-  $template->param(minw => $data->{MINW});
-  $template->param(maxw => $data->{MAXW});
-  $template->param(pal => $data->{PAL});
+  $template->param(meme_motif_occur => $motif_occur{$data->{MEME_MODE}});
+  $template->param(meme_nmotifs => $data->{MEME_NMOTIFS});
+  $template->param(meme_minsites => $data->{MEME_MINSITES});
+  $template->param(meme_maxsites => $data->{MEME_MAXSITES});
+  $template->param(meme_minw => $data->{MEME_MINW});
+  $template->param(meme_maxw => $data->{MEME_MAXW});
+  $template->param(meme_pal => $data->{MEME_PAL});
+  #fill in DREME specific parameters
+  $template->param(dreme_e => $data->{DREME_E});
+  $template->param(dreme_m => $data->{DREME_M});
+  #fill in CentriMo specific parameters
+  $template->param(centrimo_score => $data->{CENTRIMO_SCORE});
+  $template->param(centrimo_maxwin => $data->{CENTRIMO_MAXWIN});
+  $template->param(centrimo_ethresh => $data->{CENTRIMO_ETHRESH});
 
 
   return $template->output;
