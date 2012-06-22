@@ -99,7 +99,12 @@ sub initialise {
     Log::Log4perl->import();
     Log::Log4perl::init('@APPCONFIGDIR@/logging.conf');
     $logger = Log::Log4perl->get_logger('meme.service.memechip');
-    $logger->trace("Started MEME ChIP");
+    $SIG{__DIE__} = sub {
+      return if ($^S);
+      $logger->fatal(@_);
+      die @_;
+    };
+    $logger->trace("call initialise");
   };
 
   # setup binary directory
@@ -126,7 +131,7 @@ sub initialise {
 # Parse the arguments
 #
 sub arguments {
-  $logger->debug("Processing Arguments") if $logger;
+  $logger->trace("call arguments") if $logger;
   # Set Option Defaults
   my $options = {ECHO => 1, APP_VERBOSITY => 1, 
     CLOBBER => 1, OUT_DIR => 'memechip_out', INDEX_NAME => 'index.html',
@@ -314,12 +319,14 @@ sub arguments {
 }
 
 sub job_ok {
+  $logger->trace("call job_ok") if $logger;
   my ($registry, $job) = @_;
   my $entry = $registry->{$job};
   return defined($entry) && $entry->{status} == 0;
 }
 
 sub nmotifs {
+  $logger->trace("call nmotifs") if $logger;
   my ($registry, $job) = @_;
   my $entry = $registry->{$job};
   if (defined($entry) && $entry->{status} == 0) {
@@ -332,11 +339,13 @@ sub nmotifs {
 # Run a job and do something with the command line and stuff...
 #
 sub run_job {
+  $logger->trace("call run_job") if $logger;
   my ($opts, $registry, $name, $required, $job, $suppress_messages, $outputs) = @_;
   # check that all requirements are avaliable
   foreach my $require (@{$required}) {
     my $reg = $registry->{$require};
     unless (defined($reg) && $reg->{status} == 0) {
+      $logger->warn("skipped $name due to missing requirement $require") if $logger;
       print "WARNING: skipped $name due to missing requirement $require.\n";
       return; # missing requirement
     }
@@ -359,9 +368,11 @@ sub run_job {
   $cmd = &ExecUtils::stringify_args2(%{$job});
   # echo the command
   print $cmd, "\n" if ($opts->{ECHO});
+  $logger->debug("About to invoke: $cmd") if $logger;
   # run the command
   my $time;
   my $status = &ExecUtils::invoke(%{$job}, %msg, TMPDIR => $temp_dir, TIME => \$time); 
+  $logger->debug("Finished invoke of $name with status $status") if $logger;
   # echo messages
   if (-s $msg_file && $opts->{ECHO} && !$suppress_messages) {
     my $fh;
@@ -392,6 +403,7 @@ sub run_job {
 # Check if the file is the same
 #
 sub same_file {
+  $logger->trace("call same_file") if $logger;
   my ($fn1, $fn2) = @_;
   my ($dev1,$ino1) = stat($fn1);
   my ($dev2,$ino2) = stat($fn2);
@@ -402,6 +414,7 @@ sub same_file {
 # Generate sequence inputs by trimming/shuffling etc.
 #
 sub sequences {
+  $logger->trace("call sequences") if $logger;
   my ($opts, $registry) = @_;
   my $bfile;
   my $seqs = catfile($opts->{OUT_DIR}, (fileparse($opts->{SEQUENCES}))[0]);
@@ -509,6 +522,7 @@ sub sequences {
 # Load motifs using the passed parser
 #
 sub parse_motifs {
+  $logger->trace("call parse_motifs") if $logger;
   my ($prog, $db, $bg, $parser, $file) = @_;
   my $fh;
   unless(sysopen($fh, $file, O_RDONLY)) {
@@ -535,6 +549,7 @@ sub parse_motifs {
 # run MEME and load the motifs it finds into memory
 #
 sub meme {
+  $logger->trace("call meme") if $logger;
   my ($opts, $registry, $seqs) = @_;
 
   my $meme_dir = catdir($opts->{OUT_DIR}, "meme_out");
@@ -569,6 +584,7 @@ sub meme {
 # run DREME and load the motifs it finds into memory
 #
 sub dreme {
+  $logger->trace("call dreme") if $logger;
   my ($opts, $registry, $seqs) = @_;
 
   my $dreme_dir = catdir($opts->{OUT_DIR}, "dreme_out");
@@ -598,6 +614,7 @@ sub dreme {
 # distribution graphs.
 #
 sub centrimo {
+  $logger->trace("call centrimo") if $logger;
   my ($opts, $registry, $seqs, $motifs) = @_;
 
   my @alphabet = ('A', 'C', 'G', 'T');
@@ -693,6 +710,7 @@ sub centrimo {
 # Run Tomtom to find similar motifs
 #
 sub tomtom {
+  $logger->trace("call tomtom") if $logger;
   my ($opts, $registry, $seqs, $motifs, $prog) = @_;
   return unless @{$opts->{DBS}};
   return unless &nmotifs($registry, $prog) > 0;
@@ -766,6 +784,7 @@ sub tomtom {
 # run Tomtom to align all the motifs that we've found
 #
 sub align {
+  $logger->trace("call align") if $logger;
   my ($opts, $registry, $motifs) = @_;
 
   return unless (@{$motifs});
@@ -904,6 +923,7 @@ sub align {
 }
 
 sub output {
+  $logger->trace("call output") if $logger;
   my ($opts, $registry, $seqs, $db_counts, $motifs, $align) = @_;
   my @alph = qw(A C G T);
   my $htmlwr = new HtmlMonolithWr($etc_dir, 'meme-chip_template.html', 
@@ -1049,5 +1069,6 @@ sub main {
   my $align = &align($opts, $registry, \@motifs);
 
   &output($opts, $registry, $seqs, \@db_counts, \@motifs, $align);
+  $logger->trace("done");
 }
 
