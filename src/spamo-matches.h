@@ -199,8 +199,11 @@ void process_matches(
   int n_secondary_motifs,
   int *secondary_matches
 );
-void process_distances(
+SECONDARY_MOTIF_T* process_distances(
   ARRAYLST_T **sequence_trees,
-  ARRAYLST_T *motifs
+  ARRAYLST_T **motifs,
+  ARRAYLST_T **motifs_db,
+  int margin,
+  int bin_size
 );
 #endif

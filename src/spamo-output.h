@@ -44,7 +44,13 @@ void create_histograms
 (int margin, int binsize, int binmax, double sigthresh, char *dir, 
  MOTIF_T *primary_motif, LINKLST_T *secondary_motifs, 
  BOOLEAN_T make_eps, BOOLEAN_T make_png, BOOLEAN_T make_for_redundant);
-
+/**************************************************************************
+ * Creates histograms for SpaMo 2
+ **************************************************************************/
+void create_histograms2
+(int margin, int binsize, int binmax, double sigthresh, char *dir,
+ MOTIF_T *primary_motif, LINKLST_T *secondary_motifs,
+ BOOLEAN_T make_eps, BOOLEAN_T make_png, BOOLEAN_T make_for_redundant);
 /**************************************************************************
  * Create an output file and dump the sequence matches to file.
  **************************************************************************/

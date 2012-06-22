@@ -391,6 +391,58 @@ static void create_histogram
 /**************************************************************************
  * Creates histograms
  **************************************************************************/
+void create_histograms2
+(int margin, int binsize, int binmax, double sigthresh, char *dir,
+ MOTIF_T *primary_motif, LINKLST_T *secondary_motifs,
+ BOOLEAN_T make_eps, BOOLEAN_T make_png, BOOLEAN_T make_for_redundant)
+{
+  char *template_path;
+  FILE *template;
+  LINK_T *node;
+  GROUPED_MOTIF_T *gmotif;
+  SECONDARY_MOTIF_T *smotif;
+  //check that we can convert eps to png (if png wanted)
+  if (make_png && !eps_to_png_possible()) {
+    fprintf(stderr, "Warning: No usable eps conversion programs. Skiping creation of png histograms.\n");
+    make_png = FALSE; //can't create a png without ghostscript or convert
+  }
+  //check that histograms are actually wanted
+  if (!(make_eps || make_png)) return;
+  //check that we have access to the template, otherwise we can't create any histograms
+  template_path = make_path_to_file(ETC_DIR, SPAMO_EPS_TEMPLATE_FILE);
+  if (!file_exists(template_path)) {
+    fprintf(stderr, "Warning: Can not find SpaMo histogram template file \"%s\". Skiping creation of histograms.\n", template_path);
+    free(template_path);
+    return;
+  }
+
+  //open the template
+  template = fopen(template_path, "r");
+  //loop over the non-redundant significant motifs and make histograms
+  for (node = linklst_first(secondary_motifs); node != NULL; node = linklst_next(node)) {
+    gmotif = (GROUPED_MOTIF_T*)linklst_get(node);
+	smotif = (SECONDARY_MOTIF_T*)linklst_get(node);
+    create_histogram(margin, binsize, binmax, sigthresh, dir, template,
+        primary_motif, smotif, make_eps, make_png);
+    //optionally make the histograms for the redundant motifs as well
+    if (make_for_redundant) {
+      LINK_T *other;
+      for (other = linklst_first(gmotif->others); other != NULL;
+          other = linklst_next(other)) {
+        create_histogram(margin, binsize, binmax, sigthresh, dir, template,
+            primary_motif, (SECONDARY_MOTIF_T*)linklst_get(other),
+            make_eps, make_png);
+      }
+    }
+  }
+  fclose(template);
+  free(template_path);
+}
+
+
+/**************************************************************************
+ * Creates histograms
+ **************************************************************************/
 void create_histograms
 (int margin, int binsize, int binmax, double sigthresh, char *dir, 
  MOTIF_T *primary_motif, LINKLST_T *secondary_motifs, 
