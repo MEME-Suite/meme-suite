@@ -632,8 +632,9 @@ sub centrimo {
   push(@motif_inputs, @{$opts->{DBS}});
   foreach (0 .. (scalar(@{$opts->{DBS}}) - 1)) {
     push(@db_map, $_);
+    push(@db_counts, 0);
   }
-  return unless @motif_inputs;
+  return @db_counts unless @motif_inputs;
 
   my $centrimo_dir = catdir($opts->{OUT_DIR}, 'centrimo_out');
   my @args = ('-noflip', '-seqlen', $seqs->{MOST_LEN}, '-verbosity', 
@@ -649,7 +650,7 @@ sub centrimo {
         {FILE => catfile($centrimo_dir, 'site_counts.txt'), NAME => 'Site Counts'}
       ]);
 
-  return unless &job_ok($registry, 'centrimo');
+  return @db_counts unless &job_ok($registry, 'centrimo');
 
   # create a lookup table so we can look up our motifs using the
   # centrimo results
