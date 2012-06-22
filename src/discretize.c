@@ -1,13 +1,7 @@
-/*
- * $Id$
- * 
- */
-
-/*#define DEBUG*/
 /***********************************************************************
 *								       *
 *	MEME++							       *
-*	Copyright 2000-2006, The Regents of the University of California    *
+*	Copyright 2000-2012, The Regents of the University of California    *
 *	Author: Timothy L. Bailey				       *
 *								       *
 ***********************************************************************/
@@ -15,6 +9,7 @@
 #include "dpalign.h"
 #include "fisher_exact.h"
 #include "calculate_p_y.h"
+#include "logs.h"
 
 /* rounding stuff */
 #define RNDEPS 1e-12
@@ -273,7 +268,7 @@ static int ma_adjust(
 
 	Get the sites with maximal 
 		MEME Classic: 	z_ij 
-		New MEME: 	pY
+		New MEME: 	computes probability of each site
 	(according to model type) and store them in model->maxima.
 
 	Returns the number of maxima.
@@ -315,7 +310,7 @@ int get_sites_for_model(
       for (j=0; j<dataset->alength; j++) {
         ltheta[i][j] = (int)(SCALE_LOGS * logtheta(i,j));
       }
-      ltheta[i][j] = INT_LOG(1e-6);	// score for 'X'
+      ltheta[i][j] = INT_LOG(1e-3);	// score for 'X'
     }
     // Set pY.
     if (model->invcomp) {
@@ -538,32 +533,77 @@ static double discretize_llr(
 
 /***********************************************************************/
 /*
-	discretize_enrichment
+	round_model
 
-	Search over the score threshold to determine the threshold 
-	giving the best enrichment E-value for the motif.
+	Round the model so that there are only n values of f_ai.
+	This reduces the search space of models to FIXME:
 */
 /***********************************************************************/
-static double discretize_enrichment(
+static void round_model(
+  MODEL *model,			// the model
+  DATASET *dataset,		// the dataset
+  int n,			// round so only n possibilities for f_ai
+  double pseudo 		// use add-pseudo count prior
+ 
+) {
+
+  int d = n - 1;		// divisor to get n values of f_ai
+  THETA theta = model->theta;
+  THETA logtheta = model->logtheta;
+  int alen = dataset->alength;
+
+  int i, j;
+  for (i=0; i<model->w; i++) {
+    double sum = 0;
+    // Round the entries in theta and add pseudocount.
+    for (j=0; j<alen-1; j++) {
+      sum += theta(i,j) = NINT(d * theta(i,j));
+    }
+    theta(i,j) = MAX(0.0, d - sum);
+    // Normalize theta.
+    for (j=0; j<alen; j++) {
+      theta(i,j) = (theta(i,j) + pseudo/alen) / (d + pseudo);
+    }
+  }
+ 
+  // Convert theta to log form.
+  convert_theta_to_log(model, dataset);
+
+} // round_model
+
+
+/***********************************************************************/
+/*
+	find_best_enrichment_threshold
+
+	1) Put the site with highest probability in each sequence
+	   in model->maxima[], sorted.
+	2) Copy the sorted positive sites to another array.
+	3) Append the negative sites to model->maxima[] and sort them together.
+	4) Find the probability threshold giving the best enrichment p-value.
+	5) Restore the sorted positive sites to model->maxima.
+*/
+/***********************************************************************/
+static void find_best_enrichment_threshold(
   MODEL *model,				/* the model */
   DATASET *pos_dataset,			/* the positive dataset */
   DATASET *neg_dataset			/* the negative dataset */
 ) {
 
   // Put the positive sites into model->maxima (sorted because we need that
-  // when we restore them.
+  // when we restore them).
   int n_pos = get_sites_for_model(TRUE, TRUE, model->w, model, pos_dataset);
 
-  // Copy the positive sequence maxima here so we can restore them later.
+  // Copy the sorted positive sequence maxima here so we can restore them later.
   P_PROB maxima = NULL;
   Resize(maxima, model->nsites_dis, p_prob);
   memcpy(maxima, model->maxima, model->nsites_dis * sizeof(p_prob));
 
-  // Append the negative sites in model->maxima and sort ALL the sites by z.
+  // Append the negative sites in model->maxima and sort ALL the sites by probability.
   int n_neg = get_sites_for_model(TRUE, FALSE, model->w, model, neg_dataset);
 
   //
-  // Compute the number of positive and negative sites above each score 
+  // Compute the number of positive and negative sites above each probability threshold
   // and compute the enrichment p-value.
   //
   double best_log_prob = 0;
@@ -580,10 +620,10 @@ static double discretize_enrichment(
   model->logpv = 0;			// best log(p-value)
   int new_score_k = -1;
   BOOLEAN mixed_run_of_same_score = FALSE;
-  int i;
   int k = 0; 
   if (sites[0].positive) n_pos_over[0]=1; else n_neg_over[0]=1;
 
+  int i;
   for (i=1; i<n_tot; i++, k++) {
 
     // Record the counts for threshold just under the current site i.
@@ -642,29 +682,80 @@ static double discretize_enrichment(
 
   } // main loop
 
-  // Set model log(E-value), adjusting for the number of possible alignments.
-  // FIXME -- how are we going to do this?  The mult tests are huge if we count alignments with 1000's of seqs.
-  double log_n_mult_tests = 1;
-  //  get_log_nalign(model->mtype, model->w, model->nsites_dis, model->invcomp && !model->pal, pos_dataset);
-  model->logev = model->logpv + log_n_mult_tests;	// Best E-value.
-
   // Put the positive sites back into model->maxima because erase will need them to set pY.
   // Make sure they are sorted so the best sites will be at top when we reset nsites_dis.
   myfree(model->maxima);
   model->maxima = maxima;
 
-  // Set Z in the dataset in order that the M step that will be done will
-  // make the model reflect the discretized version (based on sites over threshol).
-  set_z(model, pos_dataset);
-
-  // FIXME: Note that the model and the threshold are no longer synchronized
-  // as a result of the set_z above (and the M-step that will follow).
-  // How can I fix that so that erasing works correctly?
-
   // Free space.
   myfree(n_pos_over);
   myfree(n_neg_over);
   
+} // find_best_enrichment_threshold
+
+/***********************************************************************/
+/*
+	discretize_enrichment
+
+	1) Round the model.
+	2) Find best probability threshold based on enrichment E-value.
+	3) Recreate model from sites with probability over threshold.
+        4) Find new threshold based on this new model.
+*/
+/***********************************************************************/
+static double discretize_enrichment(
+  MODEL *model,				/* the model */
+  DATASET *pos_dataset,			/* the positive dataset */
+  DATASET *neg_dataset			/* the negative dataset */
+) {
+
+  // Round the motif to have n discrete possible probabilities for each letter.
+  int n = 4;
+  double pseudo = 0.1;
+  round_model(model, pos_dataset, n, pseudo);
+
+  // The number of distinct PWM columns is C(alen+n-1, n).
+  int num_distinct_columns_dna[] = {0, 4, 10, 20, 35, 56, 84};
+  int num_distinct_columns_protein[] = {0, 20, 210, 1540, 8855, 42504, 177100};
+  int w = model->w;
+  double log_n_mult_tests;
+  if (pos_dataset->dna) {
+    double alen =  num_distinct_columns_dna[n];	// effective alphabet size
+    if (model->invcomp) {			// adjust for palindromes
+      double n_palindromes = (w%2==0) ? pow(alen, (w/2)) : 0;
+      log_n_mult_tests = log( pow(alen, w)/2 + n_palindromes/2 );
+    } else {
+      log_n_mult_tests = w * log(alen);
+    }
+  } else {
+    double alen =  num_distinct_columns_protein[n];	// effective alphabet size
+    log_n_mult_tests = w * log(alen);
+  }
+
+  // Find best probability threshold.
+  find_best_enrichment_threshold(model, pos_dataset, neg_dataset);
+
+  // Save p-value of rounded model.
+  double logpv = model->logpv;
+
+  // Convert sites over threshold into a new model.
+  set_z(model, pos_dataset);
+  m_step(model, pos_dataset, pos_dataset->priors, pos_dataset->wnsites);
+  convert_theta_to_log(model, pos_dataset);
+
+  // Find best probability threshold and sites to erase.
+  find_best_enrichment_threshold(model, pos_dataset, neg_dataset);
+
+  // Use p-value of rounded model (not the new one).
+  model->logpv = logpv;
+
+  // Set model log(E-value), adjusting for the number of possible alignments.
+  //  get_log_nalign(model->mtype, model->w, model->nsites_dis, model->invcomp && !model->pal, pos_dataset);
+//FIXME 
+fprintf(stderr, "\nlogpv = %.2e log(tests) %.2e", model->logpv, log_n_mult_tests);
+  model->logev = model->logpv + log_n_mult_tests;	// Best E-value.
+fprintf(stderr, " logev = %.2e\n", model->logev);
+
   // Return.
   return(model->nsites_dis);
 

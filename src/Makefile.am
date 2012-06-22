@@ -126,7 +126,6 @@ libcommon_la_SOURCES = \
   evomodel_with_loss.c \
   fasta-io.c \
   fisher_exact.c \
-  fisher_exact.h \
   fitevd.c \
   gendb.c \
   hash_alph.c \
@@ -168,7 +167,6 @@ libcommon_la_SOURCES = \
   pssm-distr.c \
   qvalue.c \
   ranksum_test.c \
-  ranksum_test.h \
   rdb-matrix.c \
   read-mhmm.c \
   read_sequence.c \
@@ -183,7 +181,6 @@ libcommon_la_SOURCES = \
   seq-reader-from-fasta.c \
   simple-getopt.c \
   spearman-rank-correlation.c \
-  spearman-rank-correlation.h \
   string-builder.c \
   string-list.c \
   string-match.c \
@@ -593,6 +590,7 @@ EXTRA_DIST = \
   evomodel_with_loss.h \
   fasta-io.h \
   fcodon.h \
+  fisher_exact.h \
   fitevd.h \
   gendb.h \
   general.h \
@@ -684,6 +682,7 @@ EXTRA_DIST = \
   pssm-distr.h \
   pssm.h \
   qvalue.h \
+  ranksum_test.h \
   ramen.h \
   ramen_scan.h \
   ranksum_test.h \
@@ -709,6 +708,7 @@ EXTRA_DIST = \
   spamo-matches.h \
   spamo-output.h \
   spamo-scan.h \
+  spearman-rank-correlation.h \
   split.h \
   sp_matrix.h \
   star.h \

@@ -168,7 +168,9 @@ DEXTERN(char *, __crash_x__, NULL);
   MEME_LOG_SUM1( (logx), (logy) ) : MEME_LOG_SUM1( (logy), (logx) ) )
 
 /* Largest X  L = e^(-1/SCALE_LOGS); larger X yeild INT_LOG(x) = 0 */
-#define SCALE_LOGS 1e6			/* don't use larger! */
+//FIXME: I made this smaller for NEW MEME--check if Classic works.
+//#define SCALE_LOGS 1e6			/* don't use larger! */
+#define SCALE_LOGS 1e5			/* don't use larger! */
 #define INT_LOG(X) ((int)(SCALE_LOGS * LOG(X)))
 #define INT_DELOG(X) DELOG((X)/SCALE_LOGS)
 

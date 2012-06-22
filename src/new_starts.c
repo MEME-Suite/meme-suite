@@ -1128,7 +1128,7 @@ char *sum_neg_logp_of_masked_words(
 
 */
 /**********************************************************************/
-static void new_starts(
+void new_starts(
   MODEL *model, 		// a model object
   DATASET *pos_dataset,		// the (positive) sequences
   DATASET *neg_dataset,  	// the negative sequences
@@ -1184,6 +1184,8 @@ static void new_starts(
 
   } // loop over width
 
+  // Return the best model.
+  copy_model(best_model, model, pos_dataset->alength);
 } // new_starts
 
 

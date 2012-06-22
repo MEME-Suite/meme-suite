@@ -37,6 +37,7 @@ meme_p_SOURCES = \
   ../likelihood.c \
   ../llr.c \
   ../logs.c \
+  ../macros.h \
   ../meme.c \
   ../meme-print-html.c \
   ../meme_util.c \
