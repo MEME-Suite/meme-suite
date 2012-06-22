@@ -452,7 +452,7 @@ sub sequences {
     $bfile = catfile($opts->{OUT_DIR}, 'background');
     # generate a background file
     &run_job($opts, $registry, 'bg', [], {PROG => 'fasta-get-markov', 
-        BIN => $bin_dir, ARGS => ['-nostatus'], OUT_FILE => $bfile, IN_FILE => $seqs}, 1, 
+        BIN => $bin_dir, ARGS => ['-nostatus', '-m', 1], OUT_FILE => $bfile, IN_FILE => $seqs}, 1, 
       [{FILE => $bfile, NAME => 'Background'}]);
   }
   # get the background
