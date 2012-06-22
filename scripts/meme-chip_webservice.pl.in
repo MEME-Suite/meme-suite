@@ -53,6 +53,23 @@ use ExecUtils qw(stringify_args invoke);
 use MemeWebUtils qw(is_safe_name add_status_msg update_status loggable_date write_invocation_log);
 use Globals;
 
+# Setup logging
+my $logger = undef;
+eval {
+  require Log::Log4perl;
+  Log::Log4perl->import();
+};
+unless ($@) {
+  Log::Log4perl::init('@APPCONFIGDIR@/logging.conf');
+  $logger = Log::Log4perl->get_logger('meme.service.memechip');
+  $SIG{__DIE__} = sub {
+    return if ($^S);
+    $logger->fatal(@_);
+    die @_;
+  };
+}
+$logger->trace("Starting meme-chip service") if $logger;
+
 # constants
 my $tempdir = '@TMP_DIR@';
 # use the perl default if none is supplied or the replace fails

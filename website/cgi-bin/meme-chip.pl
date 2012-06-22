@@ -216,12 +216,12 @@ sub make_arguments {
   push(@args, '-meme-maxsites', $data->{MEME_MAXSITES}) if (defined($data->{MEME_MAXSITES}));
   push(@args, '-meme-pal') if ($data->{MEME_PAL});
   # dreme options
-  push(@args, '-dreme_e', $data->{DREME_E});
-  push(@args, '-dreme_m', $data->{DREME_M}) if (defined($data->{DREME_M}));
+  push(@args, '-dreme-e', $data->{DREME_E});
+  push(@args, '-dreme-m', $data->{DREME_M}) if (defined($data->{DREME_M}));
   # centrimo options
-  push(@args, '-centrimo_score', $data->{CENTRIMO_SCORE});
-  push(@args, '-centrimo_maxwin', $data->{CENTRIMO_MAXWIN}) if (defined($data->{CENTRIMO_MAXWIN}));
-  push(@args, '-centrimo_ethresh', $data->{CENTRIMO_ETHRESH});
+  push(@args, '-centrimo-score', $data->{CENTRIMO_SCORE});
+  push(@args, '-centrimo-maxwin', $data->{CENTRIMO_MAXWIN}) if (defined($data->{CENTRIMO_MAXWIN}));
+  push(@args, '-centrimo-ethresh', $data->{CENTRIMO_ETHRESH});
   # sequences and motif dbs
   push(@args, $data->{SEQ_NAME}, $data->{DBMOT_DBS});
 
