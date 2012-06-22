@@ -21,6 +21,12 @@ sub new {
   return $self;
 }
 
+sub set_logger {
+  my $self = shift;
+  my ($logger) = @_;
+  $self->{logger} = $logger;
+}
+
 sub output {
   my $self = shift;
   my $src = $self->{src};
@@ -49,6 +55,7 @@ sub output {
       print $dest '      // @JSON_VAR '. $replace . "\n";
       print $dest '      var ' . $replace . ' = ';
       $self->{json_writer} = new JsonWr($dest, 6, 2, 80);
+      $self->{json_writer}->set_logger($self->{logger});
       $self->{following} = $following;
       return $self->{json_writer};
     } elsif ($file) {
