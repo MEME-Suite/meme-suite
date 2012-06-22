@@ -639,11 +639,11 @@ sub centrimo {
   my $centrimo_dir = catdir($opts->{OUT_DIR}, 'centrimo_out');
   my @args = ('-noflip', '-seqlen', $seqs->{MOST_LEN}, '-verbosity', 
     $opts->{APP_VERBOSITY}, '-oc', $centrimo_dir, '-bgfile', $seqs->{BFILE});
-  push(@args, '-norc') if $opts->{NOREVCOMP};
-  push(@args, $seqs->{ORIGINAL}, @motif_inputs);
   push(@args, '-score', $opts->{CENTRIMO_SCORE}) if (defined($opts->{CENTRIMO_SCORE}));
   push(@args, '-maxbin', $opts->{CENTRIMO_MAXWIN}) if (defined($opts->{CENTRIMO_MAXWIN}));
   push(@args, '-ethresh', $opts->{CENTRIMO_ETHRESH}) if (defined($opts->{CENTRIMO_ETHRESH}));
+  push(@args, '-norc') if $opts->{NOREVCOMP};
+  push(@args, $seqs->{ORIGINAL}, @motif_inputs);
   &run_job($opts, $registry, 'centrimo', ['bg'], {
       PROG => 'centrimo', BIN => $bin_dir, ARGS => \@args}, 0, [
         {FILE => catfile($centrimo_dir, 'centrimo.html'), NAME => 'CentriMo HTML'},
