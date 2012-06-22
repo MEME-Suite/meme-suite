@@ -751,10 +751,7 @@ static double discretize_enrichment(
 
   // Set model log(E-value), adjusting for the number of possible alignments.
   //  get_log_nalign(model->mtype, model->w, model->nsites_dis, model->invcomp && !model->pal, pos_dataset);
-//FIXME 
-fprintf(stderr, "\nlogpv = %.2e log(tests) %.2e", model->logpv, log_n_mult_tests);
   model->logev = model->logpv + log_n_mult_tests;	// Best E-value.
-fprintf(stderr, " logev = %.2e\n", model->logev);
 
   // Return.
   return(model->nsites_dis);
