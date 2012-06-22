@@ -36,7 +36,7 @@ sub done {
 
 sub property {
   my $self = shift;
-  $self->{logger}->trace("call JsonWr::property". Dumper(@_)) if $self->{logger};
+  $self->{logger}->trace('call JsonWr::property( '. Dumper(@_) . ' )') if $self->{logger};
   my ($property) = @_;
   my $dest = $self->{dest};
   $self->_enforce_state($STATE_EMPTY_OBJECT, $STATE_OBJECT);
@@ -108,20 +108,20 @@ sub end_array_value {
 
 sub null_value {
   my $self = shift;
-  $self->{logger}->trace("call JsonWr::null_value". Dumper(@_)) if $self->{logger};
+  $self->{logger}->trace("call JsonWr::null_value( ". Dumper(@_).' )') if $self->{logger};
   $self->_write_value("null");
 }
 
 sub str_value {
   my $self = shift;
-  $self->{logger}->trace("call JsonWr::str_value". Dumper(@_)) if $self->{logger};
+  $self->{logger}->trace("call JsonWr::str_value( ". Dumper(@_).' )') if $self->{logger};
   my ($value) = @_;
   $self->_write_value($self->_convert_string($value));
 }
 
 sub nstr_value {
   my $self = shift;
-  $self->{logger}->trace("call JsonWr::nstr_value". Dumper(@_)) if $self->{logger};
+  $self->{logger}->trace("call JsonWr::nstr_value( ". Dumper(@_).' )') if $self->{logger};
   my ($value) = @_;
   if (defined($value)) {
     $self->_write_value($self->_convert_string($value));
@@ -132,7 +132,7 @@ sub nstr_value {
 
 sub num_value {
   my $self = shift;
-  $self->{logger}->trace("call JsonWr::num_value". Dumper(@_)) if $self->{logger};
+  $self->{logger}->trace("call JsonWr::num_value( ". Dumper(@_).' )') if $self->{logger};
   my ($value) = @_;
   die("Value $value is not a number!") unless looks_like_number($value);
   $self->_write_value($value);
@@ -140,14 +140,14 @@ sub num_value {
 
 sub bool_value {
   my $self = shift;
-  $self->{logger}->trace("call JsonWr::bool_value". Dumper(@_)) if $self->{logger};
+  $self->{logger}->trace("call JsonWr::bool_value( ". Dumper(@_).' )') if $self->{logger};
   my ($value) = @_;
   $self->_write_value(($value ? "true" : "false"));
 }
 
 sub str_array_value {
   my $self = shift;
-  $self->{logger}->trace("call JsonWr::str_array_value". Dumper(@_)) if $self->{logger};
+  $self->{logger}->trace("call JsonWr::str_array_value( ". Dumper(@_).' )') if $self->{logger};
   my (@values) = @_;
   $self->start_array_value();
   for (my $i = 0; $i < scalar(@values); $i++) {
@@ -158,7 +158,7 @@ sub str_array_value {
 
 sub nstr_array_value {
   my $self = shift;
-  $self->{logger}->trace("call JsonWr::nstr_array_value". Dumper(@_)) if $self->{logger};
+  $self->{logger}->trace("call JsonWr::nstr_array_value( ". Dumper(@_).' )') if $self->{logger};
   my (@values) = @_;
   $self->start_array_value();
   for (my $i = 0; $i < scalar(@values); $i++) {
@@ -169,7 +169,7 @@ sub nstr_array_value {
 
 sub num_array_value {
   my $self = shift;
-  $self->{logger}->trace("call JsonWr::num_array_value". Dumper(@_)) if $self->{logger};
+  $self->{logger}->trace("call JsonWr::num_array_value( ".Dumper(@_).' )') if $self->{logger};
   my (@values) = @_;
   $self->start_array_value();
   for (my $i = 0; $i < scalar(@values); $i++) {
@@ -180,7 +180,7 @@ sub num_array_value {
 
 sub bool_array_value {
   my $self = shift;
-  $self->{logger}->trace("call JsonWr::bool_array_value". Dumper(@_)) if $self->{logger};
+  $self->{logger}->trace("call JsonWr::bool_array_value( ".Dumper(@_).' )') if $self->{logger};
   my (@values) = @_;
   $self->start_array_value();
   for (my $i = 0; $i < scalar(@values); $i++) {
@@ -191,7 +191,7 @@ sub bool_array_value {
 
 sub null_prop {
   my $self = shift;
-  $self->{logger}->trace("call JsonWr::null_prop". Dumper(@_)) if $self->{logger};
+  $self->{logger}->trace("call JsonWr::null_prop( ".Dumper(@_).' )') if $self->{logger};
   my ($property) = @_;
   $self->property($property);
   $self->null_value();
@@ -199,7 +199,7 @@ sub null_prop {
 
 sub str_prop {
   my $self = shift;
-  $self->{logger}->trace("call JsonWr::str_prop". Dumper(@_)) if $self->{logger};
+  $self->{logger}->trace("call JsonWr::str_prop( ".Dumper(@_).' )') if $self->{logger};
   my ($property, $value) = @_;
   $self->property($property);
   $self->str_value($value);
@@ -207,7 +207,7 @@ sub str_prop {
 
 sub nstr_prop {
   my $self = shift;
-  $self->{logger}->trace("call JsonWr::nstr_prop". Dumper(@_)) if $self->{logger};
+  $self->{logger}->trace("call JsonWr::nstr_prop( ".Dumper(@_).' )') if $self->{logger};
   my ($property, $value) = @_;
   $self->property($property);
   $self->nstr_value($value);
@@ -215,7 +215,7 @@ sub nstr_prop {
 
 sub num_prop {
   my $self = shift;
-  $self->{logger}->trace("call JsonWr::num_prop". Dumper(@_)) if $self->{logger};
+  $self->{logger}->trace("call JsonWr::num_prop( ". Dumper(@_).' )') if $self->{logger};
   my ($property, $value) = @_;
   $self->property($property);
   $self->num_value($value);
@@ -223,7 +223,7 @@ sub num_prop {
 
 sub bool_prop {
   my $self = shift;
-  $self->{logger}->trace("call JsonWr::bool_prop". Dumper(@_)) if $self->{logger};
+  $self->{logger}->trace("call JsonWr::bool_prop( ". Dumper(@_).' )') if $self->{logger};
   my ($property, $value) = @_;
   $self->property($property);
   $self->bool_value($value);
@@ -231,7 +231,7 @@ sub bool_prop {
 
 sub str_array_prop {
   my $self = shift;
-  $self->{logger}->trace("call JsonWr::str_array_prop". Dumper(@_)) if $self->{logger};
+  $self->{logger}->trace("call JsonWr::str_array_prop( ". Dumper(@_).' )') if $self->{logger};
   my ($property, @values) = @_;
   $self->property($property);
   $self->str_array_value(@values);
@@ -239,7 +239,7 @@ sub str_array_prop {
 
 sub nstr_array_prop {
   my $self = shift;
-  $self->{logger}->trace("call JsonWr::nstr_array_prop". Dumper(@_)) if $self->{logger};
+  $self->{logger}->trace("call JsonWr::nstr_array_prop( ". Dumper(@_).' )') if $self->{logger};
   my ($property, @values) = @_;
   $self->property($property);
   $self->nstr_array_value(@values);
@@ -247,7 +247,7 @@ sub nstr_array_prop {
 
 sub num_array_prop {
   my $self = shift;
-  $self->{logger}->trace("call JsonWr::num_array_prop". Dumper(@_)) if $self->{logger};
+  $self->{logger}->trace("call JsonWr::num_array_prop( ". Dumper(@_).' )') if $self->{logger};
   my ($property, @values) = @_;
   $self->property($property);
   $self->num_array_value(@values);
@@ -255,7 +255,7 @@ sub num_array_prop {
 
 sub bool_array_prop {
   my $self = shift;
-  $self->{logger}->trace("call JsonWr::bool_array_prop". Dumper(@_)) if $self->{logger};
+  $self->{logger}->trace("call JsonWr::bool_array_prop( ". Dumper(@_).' )') if $self->{logger};
   my ($property, @values) = @_;
   $self->property($property);
   $self->bool_array_value(@values);
@@ -278,7 +278,7 @@ sub _init {
 
 sub _enforce_state {
   my $self = shift;
-  $self->{logger}->trace("call JsonWr::_enforce_state". Dumper(@_)) if $self->{logger};
+  $self->{logger}->trace("call JsonWr::_enforce_state( ". Dumper(@_).' )') if $self->{logger};
   my (@states) = @_;
   for (my $i = 0; $i < scalar(@states); $i++) {
     return if ($self->{state} == $states[$i]);
@@ -306,7 +306,7 @@ sub _unwind_stack {
 
 sub _convert_string {
   my $self = shift;
-  $self->{logger}->trace("call JsonWr::_convert_string". Dumper(@_)) if $self->{logger};
+  $self->{logger}->trace("call JsonWr::_convert_string( ". Dumper(@_).' )') if $self->{logger};
   my ($string) = @_;
   my $storage = '"';
   for (my $i = 0; $i < length($string); $i++) {
@@ -351,7 +351,7 @@ sub _write_nl_indent {
 
 sub _write_start {
   my $self = shift;
-  $self->{logger}->trace("call JsonWr::_write_start". Dumper(@_)) if $self->{logger};
+  $self->{logger}->trace("call JsonWr::_write_start(". Dumper(@_).' )') if $self->{logger};
   my ($new_state) = @_;
   my $dest = $self->{dest};
   $self->_enforce_state($STATE_PROPERTY, $STATE_EMPTY_ARRAY, $STATE_SL_ARRAY, 
@@ -380,7 +380,7 @@ sub _write_start {
 
 sub _write_value {
   my $self = shift;
-  $self->{logger}->trace("call JsonWr::_write_value". Dumper(@_)) if $self->{logger};
+  $self->{logger}->trace("call JsonWr::_write_value( ". Dumper(@_).' )') if $self->{logger};
   my ($value) = @_;
   my $dest = $self->{dest};
   $self->_enforce_state($STATE_PROPERTY, $STATE_EMPTY_ARRAY, $STATE_SL_ARRAY, 
