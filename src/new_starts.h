@@ -27,7 +27,8 @@ HIST *create_seq_length_hist (
   DATASET *dataset                      // sequence dataset
 );
 
-MODEL *get_start_from_mask_and_run_em(
+void get_start_from_mask_and_run_em(
+  MODEL *model,			// the model to initialize and refine
   DATASET *pos_dataset,		// the (positive) sequences
   DATASET *neg_dataset,		// the negative sequences
   BOOLEAN use_psp,		// use word logp to initialize PSP

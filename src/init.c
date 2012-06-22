@@ -43,6 +43,8 @@ static char *mask = NULL;		// run from this mask only if given
 static int w_key = 0;			// width of keys
 static int min_key = 0;			// minimum key width to try 
 static int max_key = 0;			// maximum key width to try 
+static int kmer = 2;			// preserve 2-mers when shuffling positive dataset
+static int n_copies = 1;		// make one shuffled copy of each positive sequence
 static BOOLEAN use_psp = TRUE;		// always create PSP from word logp values
 
 // MEME CLASSIC STUFF
@@ -208,6 +210,8 @@ void init_meme(
      DATA_OPTN(1, mink, <mink>, \t\tminimum number of key positions to use in mask, min_key = atoi(_OPTION_));
      DATA_OPTN(1, maxk, <maxk>, \t\tmaximum number of key positions to use in mask, max_key = atoi(_OPTION_));
      DATA_OPTN(1, mask, <mask>, \t\tuse just the given mask in search for starts, mask = _OPTION_);
+     DATA_OPTN(1, kmer, <kmer>, \t\tpreserve <kmer> frequencies when shuffling, kmer = atoi(_OPTION_));
+     DATA_OPTN(1, ncopies, <ncopies>, \t\tmake <ncopies> shuffled copies of each seq, kmer = atoi(_OPTION_));
      USAGE(\t=====================CLASSIC MEME ONLY=============================);
      DATA_OPTN(1, mod, oops|zoops|anr, \tdistribution of motifs,mod = _OPTION_);
      DATA_OPTN(1, nsites, <sites>, \tnumber of sites for each motif, nsites=atof(_OPTION_));
@@ -842,14 +846,13 @@ void init_meme(
     if (negfile) {
       neg_dataset = read_seq_file(negfile, alphabet, revcomp, 1);
     } else {
-      // Create negative dataset by shuffling positive dataset.
-      // FIXME: input n_copies
-      int n_copies = 1;
-      // FIXME: k-mer size to preserve
-      int kmer = 2;
-      fprintf(stderr, "Creating negative dataset...\n");
+      // Create negative dataset by shuffling positive dataset preserving kmer frequencies.
+      if (kmer < 1) {
+        fprintf(stderr, "Illegal value of -kmer (%d).\n", kmer); exit(1);
+      }
+      if (!NO_STATUS) fprintf(stderr, "Creating negative dataset (kmer=%d, ncopies=%d)...\n", kmer, n_copies);
       neg_dataset = create_shuffled_dataset(dataset, kmer, n_copies, seed);
-      fprintf(stderr, "Done creating negative dataset...\n");
+      if (!NO_STATUS) fprintf(stderr, "Done creating negative dataset...\n");
     }
     //init_meme_background(bfile, revcomp, neg_dataset);
     neg_dataset->dna = dataset->dna;

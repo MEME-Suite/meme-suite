@@ -951,7 +951,8 @@ STRING_LIST_T *create_mask_list(
 	Returns the final model.
 */
 /**********************************************************************/
-static MODEL *run_em_from_masked_word(
+static void run_em_from_masked_word(
+  MODEL *model,			// the model to initialize and refine
   DATASET *pos_dataset,		// the positive sequences
   DATASET *neg_dataset,		// the negative sequences
   HASH_TABLE pos_words,		// hash table of (masked) word counts
@@ -992,14 +993,9 @@ static MODEL *run_em_from_masked_word(
   sp.seed_heap = NULL;
   sp.evaluate = FALSE;
 
-  // initialize the model
   if (!NO_STATUS) {
-    fprintf(stderr, "creating model (%s %d)...\n", word, pos_count);
+    fprintf(stderr, "Initializing model (%s %d)...\n", word, pos_count);
   }
-  MODEL *model = create_model(Zoops, pos_dataset->invcomp, w, pos_dataset->alength);
-  model->min_w = model->max_w = w;
-  model->min_nsites = 2;
-  model->max_nsites = pos_dataset->n_samples;
   BOOLEAN ok = init_model(&sp, model, pos_dataset, 1);
 
   // run EM
@@ -1007,9 +1003,6 @@ static MODEL *run_em_from_masked_word(
   if (!NO_STATUS) {
     fprintf(stderr, "\nMOTIF %s nsites %d E-value %.2e\n\n", model->cons, model->nsites_dis, exp(model->logev));
   }
-
-  // Return.
-  return(model);
 
 } // run_em_from_masked_word 
 
@@ -1133,22 +1126,23 @@ char *sum_neg_logp_of_masked_words(
 /*
 	new_starts
 
-	Returns model.
 */
 /**********************************************************************/
-static MODEL *new_starts(
+static void new_starts(
+  MODEL *model, 		// a model object
   DATASET *pos_dataset,		// the (positive) sequences
   DATASET *neg_dataset,  	// the negative sequences
   char *mask			// word mask
 )
 {
 
-  // Just run EM from given mask if not NULL.
-  if (mask) return(get_start_from_mask_and_run_em(pos_dataset, neg_dataset, _use_psp, NULL, mask));
-
-  MODEL *best_model = NULL;
-  double best_logev = BIG;
   BOOLEAN revcomp = (pos_dataset->dna && pos_dataset->invcomp);
+  double best_logev = BIG;
+  MODEL *best_model = create_model(Zoops, model->invcomp, model->max_w, pos_dataset->alength);
+  copy_model(model, best_model, pos_dataset->alength);
+
+  // Just run EM from given mask if not NULL.
+  if (mask) get_start_from_mask_and_run_em(model, pos_dataset, neg_dataset, _use_psp, NULL, mask);
 
   // Find the best starting point for each width and run EM from it.
   int w;
@@ -1175,14 +1169,12 @@ static MODEL *new_starts(
       //FIXME
       fprintf(stderr, "w = %d i = %d mask = %s\n", w, i, mask);
 
-      MODEL *model = get_start_from_mask_and_run_em(pos_dataset, neg_dataset, _use_psp, _start_word, mask);
+      get_start_from_mask_and_run_em(model, pos_dataset, neg_dataset, _use_psp, _start_word, mask);
 
       // Save best model.
       if (model->logev < best_logev) {
 	best_logev = model->logev;
-	if (best_model) free_model(best_model);
-	best_model = create_model(model->mtype, model->invcomp, model->max_w, pos_dataset->alength);
-	copy_model(model, best_model, pos_dataset->alength);
+        SWAP(MODEL*, model, best_model);
       }
 
     } // for each mask
@@ -1191,9 +1183,6 @@ static MODEL *new_starts(
     free_string_list(masks);
 
   } // loop over width
-
-  // Return.
-  return(best_model);
 
 } // new_starts
 
@@ -1227,7 +1216,8 @@ void new_erase(
 	get_start_from_mask_and_run_em
 */
 /**********************************************************************/
-MODEL *get_start_from_mask_and_run_em(
+void get_start_from_mask_and_run_em(
+  MODEL *model,			// the model to initialize and refine
   DATASET *pos_dataset,		// the (positive) sequences
   DATASET *neg_dataset,  	// the negative sequences
   BOOLEAN use_psp,		// use word logp to initialize PSP
@@ -1254,13 +1244,10 @@ MODEL *get_start_from_mask_and_run_em(
   }
 
   // Run EM starting from the best word found.
-  MODEL *model = run_em_from_masked_word(pos_dataset, neg_dataset, pos_words, use_psp, start_word, mask);
+  run_em_from_masked_word(model, pos_dataset, neg_dataset, pos_words, use_psp, start_word, mask);
 
   // Free space;
   if (pos_words) hash_destroy(pos_words);
-
-  // Return.
-  return(model);
 
 } // get_start_from_mask_and_run_em
 
@@ -1513,11 +1500,17 @@ int main(
   // FIXME: Print changeset.
   system("csh -c 'set dir = ~/meme_hg/new-stats/src; hg log -l 1 $dir/new_starts.c | grep changeset: ; ls -l $dir/new_starts.c | colex 6 7 8 9'");
 
+  // Create a model.
+  MODEL *model = create_model(Zoops, pos_dataset->invcomp, max_w, pos_dataset->alength);
+  model->min_w = min_w;
+  model->max_w = max_w;
+  model->min_nsites = 2;
+  model->max_nsites = pos_dataset->n_samples;
+
   // FIXME: for testing -- run EM from single word input by user
   // Just run from consensus if requested.
-  MODEL *model = NULL;
   if (_start_word) {
-    model = run_em_from_masked_word(pos_dataset, neg_dataset, NULL, _use_psp, _start_word, NULL);
+    run_em_from_masked_word(model, pos_dataset, neg_dataset, NULL, _use_psp, _start_word, NULL);
     fprintf(outfile, "\n\n\nTime %5.2f secs.\n\n", myclock()/1E6);
     return(0); 
   }
@@ -1527,7 +1520,7 @@ int main(
   _imotif = imotif;
 
     // Search for most "enriched" starting points and run EM from best one.
-    model = new_starts(pos_dataset, neg_dataset, mask);
+    new_starts(model, pos_dataset, neg_dataset, mask);
     fprintf(stdout, "\nMOTIF %s\n", model->cons);
     print_theta(imotif+1, 1, model->nsites_dis, model->theta, model->w, model->logev, "", pos_dataset, stdout);
     fflush(stdout);
