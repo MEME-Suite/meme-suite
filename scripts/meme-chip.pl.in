@@ -928,6 +928,7 @@ sub output {
   my @alph = qw(A C G T);
   my $htmlwr = new HtmlMonolithWr($etc_dir, 'meme-chip_template.html', 
       catfile($opts->{OUT_DIR}, $opts->{INDEX_NAME}), 'meme-chip_data.js' => 'data');
+  $htmlwr->set_logger($logger) if $logger;
   my $jsonwr = $htmlwr->output();
   my $out_dir = abs_path($opts->{OUT_DIR});
   $jsonwr->str_prop('version', $version);
