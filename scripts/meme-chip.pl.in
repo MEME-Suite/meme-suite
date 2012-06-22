@@ -292,7 +292,7 @@ sub arguments {
   }
   # check centrimo score (How? As long as it's a float then it's valid)
   # check centrimo maxwin
-  if (defined($options->{CENTRIMO_MAXWIN} && $options->{CENTRIMO_MAXWIN} < 1)) {
+  if (defined($options->{CENTRIMO_MAXWIN}) && $options->{CENTRIMO_MAXWIN} < 1) {
     push(@errors, "Value \"$options->{CENTRIMO_MAXWIN}\" invalid for option centrimo-maxwin (must be >= 1)");
   }
   # check centrimo ethresh
