@@ -431,13 +431,9 @@ command-line switch to turn on that setting.
   ambiguous characters:
   <ul>
     <li><i>ambiguous characters in the sequence data</i>:
-    if you use <code>-arbitraryOK</code>, for
-    DNA, <code>N</code> is recognized as standing for any letter; for
-    protein, <code>B</code>, <code>J</code>, <code>Z</code>
-    and <code>X</code> are recognized as ambiguous. In either case,
-    the effect of encountering any of these letters is to score a word
-    or triple containing them as zero (default: ambiguous characters
-    cause error termination).
+    The effect of encountering any of these letters is to score a word
+    or triple containing them as if it only occurs once, to minimize its
+    score.
     </li>
     <li><i>treat specific letters as equivalent</i>: use
     the <code>-equiv</code> option to treat specific groups of letters
@@ -522,7 +518,7 @@ time = 980s, the same in this case as measured run time. The following
 command line reproduces this run:
 </p>
 <pre>
-time psp-gen -neg pos60k.fasta -pos neg60k.fasta -alpha prot -minw 3 -maxw 50 -arbitraryOK -triples > priors60kmaxw50.psp
+time psp-gen -neg pos60k.fasta -pos neg60k.fasta -alpha prot -minw 3 -maxw 50 -triples > priors60kmaxw50.psp
 </pre>
 
 <p>
@@ -531,10 +527,10 @@ time psp-gen -neg pos60k.fasta -pos neg60k.fasta -alpha prot -minw 3 -maxw 50 -a
 
 <ul>
 <li>
-Any letters in sequence represening ambiguous bases result in a word
-(<i>w</i>-mer) containing that word (or triple in the case of protein)
-being counted whether in the positive or negative sets as if it
-occurred once.
+Any letters in sequence represening ambiguous bases or amino acids
+result in a word (<i>w</i>-mer) containing that word (or triple in
+the case of protein) being counted whether in the positive or
+negative sets as if it occurred once, to minimize its score.
 </li>
 </ul>
 
