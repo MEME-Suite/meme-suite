@@ -66,7 +66,6 @@ ETCFILES = \
   dreme-to-html.xsl \
   dreme-to-text.xsl \
   eps_context.js \
-  fimo-to-wiggle.xsl \
   fimo-to-gff3.xsl \
   fimo-to-html.xsl \
   fimo-to-text.xsl \

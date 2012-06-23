@@ -141,7 +141,6 @@ $file_list = [
     {file => 'fimo.xml', desc => 'FIMO xml output'}, 
     {file => 'cisml.xml', desc => 'FIMO CISML output'},
     {file => 'fimo.gff', desc => 'FIMO GFF output'},
-    {file => 'fimo.wig', desc => 'FIMO wiggle track output'},
     {file => 'fimo.txt', desc => 'FIMO plain text output'},
     {file => $motifs, desc => 'Input Motifs'},
     {file => $upseqs, desc => 'Uploaded Sequence Database'}

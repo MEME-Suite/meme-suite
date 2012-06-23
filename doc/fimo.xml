@@ -103,11 +103,6 @@
       <a href="http://www.sanger.ac.uk/resources/software/gff/">GFF format</a>
       named <code>fimo.gff</code>
       </li>
-      <li>
-      A plain text file in 
-      <a href="https://cgwb.nci.nih.gov/goldenPath/help/wiggle.html">wiggle track format</a>
-      named <code>fimo.wig</code>
-      </li>
       </ul>
       <p>
       The default output directory can be overridden using the <code>--o</code> or <code>--oc</code>
@@ -142,26 +137,6 @@
         </li>
       </ul>
       <p>The HTML and plain text output is sorted by increasing p-value.</p>
-      <p>The wiggle track output contains the following entries:</p>
-      <ul>
-        <li>A track line containing:</li>
-          <ul>
-            <li>The track type</li>
-            <li>The motif name</li>
-            <li>The source of the track (FIMO)</li>
-          </ul>
-        <li>A step size line containing:</li>
-          <ul>
-            <li>The sequence name</li>
-            <li>The width of the motif</li>
-          </ul>
-        <li>A data line containing:</li>
-          <ul>
-            <li>The start position of the motif occurence (closed, 1-based coordinates)</li>
-            <li>The motif occurrence score which is -log(<i>p</i>-value)</li>
-          </ul>
-      </ul>
-      <p>The wiggle track output is sorted by motif, sequence name, and position.</p>
       <p>
       <b>Options:</b> 
       </p>
