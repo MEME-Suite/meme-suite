@@ -577,7 +577,7 @@ static void round_model(
 	find_best_enrichment_threshold
 
 	1) Put the site with highest probability in each sequence
-	   in model->maxima[], sorted.
+	   in model->maxima[], sorted (computes sites de novo from model->logtheta).
 	2) Copy the sorted positive sites to another array.
 	3) Append the negative sites to model->maxima[] and sort them together.
 	4) Find the probability threshold giving the best enrichment p-value.

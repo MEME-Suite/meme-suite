@@ -1213,7 +1213,6 @@ void print_dataset_summary (
   int w = MSN + 15;
   char *datafile = dataset->datafile; /* name of the training set file */
   char *alphabet = dataset->alphabet; /* alphabet of sequences */
-  char *negfile = dataset->negfile; /* name of negative example file */
 
   /* set up printing spacers */
   Resize(stars, PAGEWIDTH+1, char);
@@ -1232,9 +1231,15 @@ void print_dataset_summary (
     "ALPHABET= %s\n", datafile, alphabet
   );
 
-  /* print name of negative dataset */
-  if (negfile){
-    fprintf(outfile, "NEGATIVES= %s\n", negfile);
+  // negative dataset
+  if (dataset->objfun == DSE || dataset->objfun == DLE) {
+    if (dataset->negfile) {
+      fprintf(outfile, "NEGATIVES= %s\n", dataset->negfile);
+    } else {
+      fprintf(outfile, 
+        "NEGATIVES: %d shuffled copie(s) of input sequences preserving %d-mer frequencies\n", 
+        dataset->ncopies, dataset->kmer);
+    }
   }
 
   /*
@@ -1305,8 +1310,7 @@ void print_command_summary(
     sprintf(evt_string, "%8g", dataset->evt);
   }
 
-  fprintf(
-    outfile,
+  fprintf(outfile,
     "%s\nCOMMAND LINE SUMMARY\n%s\n"
     "This information can also be useful in the event you wish to report a\n"
     "problem with the MEME software.\n\n"
@@ -1316,65 +1320,78 @@ void print_command_summary(
     "width:  minw=     %8d    maxw=     %8d    minic=    %8.2f\n",
     stars, stars,
     dataset->command,
-    dataset->mod, dataset->nmotifs, evt_string,
-    (dataset->objfun == Pv ?
-       "P-value of product of p-values" :
-       "E-value of product of p-values"),
+    dataset->mod, dataset->nmotifs, evt_string, dataset->objfun_str,
     model->min_w, model->max_w, dataset->min_ic);
-  if (dataset->ma_adj) {
-    fprintf(
-      outfile,
-      "width:  wg=       %8g    ws=       %8g    endgaps=  %8s\n",
-      dataset->wg, dataset->ws, yesno[dataset->endgaps]
-    );
+  if (dataset->meme_classic) {
+    if (dataset->ma_adj) {
+      fprintf(outfile,
+        "nsites: minsites= %8g    maxsites= %8g    wnsites=  %8g\n"
+	"width:  wg=       %8g    ws=       %8g    endgaps=  %8s\n",
+        model->min_nsites, model->max_nsites, dataset->wnsites,
+	dataset->wg, dataset->ws, yesno[dataset->endgaps]
+      );
+    }
+  } else {
+    fprintf(outfile,
+      "masks:  mink=     %8d    maxk=     %8d    type=  %s\n",
+      dataset->min_key, dataset->max_key, dataset->mask_type_str);
   }
+
   fprintf(outfile,
-"nsites: minsites= %8g    maxsites= %8g    wnsites=  %8g\n"
-"theta:  prob=     %8g    spmap=    %8s    spfuzz=   %8g\n", 
-    model->min_nsites, model->max_nsites, dataset->wnsites,
+    "theta:  prob=     %8g    spmap=    %8s    spfuzz=   %8g\n", 
     dataset->prob, dataset->mapname, dataset->map_scale);
 
-  // print global search parameters
-  fprintf(outfile,
-"global: substring=%8s    branching=%8s    wbranch=  %8s\n",
-    (dataset->p_point->c > 0) ? "no" : "yes", 
-    (dataset->branch_params->point_branch != NO_POINT_B) ? "yes" : "no",
-    yesno[dataset->branch_params->w_branch]);
-
-  // print branching parameters
-  if (dataset->branch_params->point_branch != NO_POINT_B){
+  if (dataset->meme_classic) {
+    // print global search parameters
     fprintf(outfile,
-"        bfactor=  %8i    heapsize= %8i\n",
-    dataset->branch_params->bfactor,
-    dataset->main_hs);
+      "global: substring=%8s    branching=%8s    wbranch=  %8s\n",
+      (dataset->p_point->c > 0) ? "no" : "yes", 
+      (dataset->branch_params->point_branch != NO_POINT_B) ? "yes" : "no",
+      yesno[dataset->branch_params->w_branch]
+    );
+
+    // print branching parameters
+    if (dataset->branch_params->point_branch != NO_POINT_B){
+      fprintf(outfile,
+	"        bfactor=  %8i    heapsize= %8i\n",
+	dataset->branch_params->bfactor,
+	dataset->main_hs
+      );
+    }
   }
 
   // print local search parameters
   fprintf(outfile,
-"em:     prior=   %9s    b=        %8g    maxiter=  %8d\n"
-"        distance= %8g\n",
+    "em:     prior=   %9s    b=        %8g    maxiter=  %8d\n"
+    "        distance= %8g\n",
     dataset->priorname, dataset->beta, dataset->maxiter,
     dataset->distance);
 
   // print properties of the dataset
   fprintf(outfile,
-"data:   n=        %8d    N=        %8d\n", 
+    "data:   n=        %8d    N=        %8d\n", 
     dataset->total_res, dataset->n_samples);
 
+  // Strand information
   if (!strcmp(dataset->alphabet, DNA0)) {
     fprintf(outfile, "strands: +");
     if (model->invcomp) {
       fprintf(outfile, " -");
     }
+    fprintf(outfile, "\n");
   }
-  fprintf(outfile,
-    "\n"
-    "sample: seed=     %8d    seqfrac=  %8g\n",
-    dataset->seed, dataset->seqfrac
-  );
+
+  if (dataset->meme_classic) {
+    fprintf(outfile,
+      "sample: seed=     %8d    seqfrac=  %8g\n",
+      dataset->seed, dataset->seqfrac
+    );
+  }
+
   if (dataset->plib_name) {
     fprintf(outfile, "Dirichlet mixture priors file: %s\n", dataset->plib_name);
   }
+
   /* print dataset frequencies of letters in alphabet */
   fprintf(outfile, "Letter frequencies in dataset:\n");
   for (i=0, pcol=0; i<dataset->alength; i++) {
@@ -1382,12 +1399,14 @@ void print_command_summary(
     if (pcol >= PAGEWIDTH) {pcol=8; fprintf(outfile, "\n");}
     fprintf(outfile, "%c %5.3f ", dataset->alphabet[i], dataset->res_freq[i]);
   }
+
   /* print background frequencies of letters in alphabet */
   fprintf(
     outfile,
     "\nBackground letter frequencies (from %s):\n",
     dataset->bfile ? dataset->bfile : "dataset with add-one prior applied"
   );
+
   for (i=0, pcol=0; i<dataset->alength; i++) {
     pcol += 8;          /* start of next printed thing */
     if (pcol >= PAGEWIDTH) {
@@ -1676,13 +1695,17 @@ static void print_meme_model_xml(
     "<object_function>%s</object_function>\n"
     "<min_width>%d</min_width>\n"
     "<max_width>%d</max_width>\n"
-    "<minic>%8.2f</minic>\n",
+    "<minic>%8.2f</minic>\n"
+    "<mask_type>%s</mask_type>\n"
+    "<min_key>%d</min_key>\n"
+    "<max_key>%d</max_key>\n"
+    "<negfile>%s</negfile>\n"
+    "<kmer>%d</kmer>\n"
+    "<ncopies>%d</ncopies>\n",
     dataset->command, hostname, dataset->mod, dataset->nmotifs, evt_string,
-    (dataset->objfun == Pv ?
-       "P-value of product of p-values" :
-       "E-value of product of p-values"
-    ),
-    model->min_w, model->max_w, dataset->min_ic
+    dataset->objfun_str, model->min_w, model->max_w, dataset->min_ic,
+    dataset->mask_type_str, dataset->min_key, dataset->max_key,
+    dataset->negfile, dataset->kmer, dataset->ncopies
   );
   if (dataset->ma_adj) {
     fprintf(

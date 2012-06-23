@@ -346,9 +346,9 @@ typedef struct Dataset {
   char *plib_name;		/* name of file with prior library */
   char *bfile;			/* name of background model file */
   char *datafile;		/* name of the dataset file */
-  char *negfile;		/* name of negative examples file */
   char *command;		/* command line */
   OBJTYPE objfun;		/* objective function */
+  char *objfun_str;		/* string name of objective function */
   THETA pairwise;		/* contains score matrix for pairwise scores */
   double min_ic;		/* min per-column information content */
   char *output_directory;   	/* meme output directory */
@@ -374,12 +374,17 @@ typedef struct Dataset {
   HIST *seq_len_hist;		// histogram of sequence lengths
   STRING_LIST_T *masks;		// starting point masks
   MASK_TYPE mask_type;		// type of masks to use in search for starts
+  char *mask_type_str;		// type of masks to use in search for starts
   MASK_COMB_TYPE mctype;	// way to combine results of different masks
   int min_w;			// minimum width of mask to try
   int max_w;			// maximum width of mask to try
   int min_key;			// minimum number of key positions in masks
   int max_key;			// miximum number of key positions in masks
   BOOLEAN use_psp;		// create PSP from word logp values if set
+  // negative dataset stuff:
+  char* negfile;		// name of negative dataset file:
+  int kmer;			// size of kmer preserved when shuffling
+  int ncopies;			// number of shuffled copies of each sequence
 } DATASET;
 
 /* motif occurrence in sequence */

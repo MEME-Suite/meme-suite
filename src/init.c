@@ -37,7 +37,6 @@
 static BOOLEAN meme_classic = FALSE;	// NEW MEME is now the default
 
 // NEW MEME Only Stuff:
-static MASK_TYPE mask_type = Tri;	// Default: spaced triples
 static char *c_mask_type = NULL;	// input string for mask_type
 static char *mask = NULL;		// run from this mask only if given
 static int w_key = 0;			// width of keys
@@ -135,7 +134,6 @@ void init_meme(
 )
 {
   int i, j, cc=0, len, pos;
-  OBJTYPE objfun;		/* type of objective function */
   MOTYPE mtype;			/* type of model */
   PTYPE ptype;			/* type of prior */
   PRIORS *priors;		/* the prior probabilities model */
@@ -211,7 +209,7 @@ void init_meme(
      DATA_OPTN(1, maxk, <maxk>, \t\tmaximum number of key positions to use in mask, max_key = atoi(_OPTION_));
      DATA_OPTN(1, mask, <mask>, \t\tuse just the given mask in search for starts, mask = _OPTION_);
      DATA_OPTN(1, kmer, <kmer>, \t\tpreserve <kmer> frequencies when shuffling, kmer = atoi(_OPTION_));
-     DATA_OPTN(1, ncopies, <ncopies>, \t\tmake <ncopies> shuffled copies of each seq, kmer = atoi(_OPTION_));
+     DATA_OPTN(1, ncopies, <ncopies>, \tmake <ncopies> shuffled copies of each seq, n_copies = atoi(_OPTION_));
      USAGE(\t=====================CLASSIC MEME ONLY=============================);
      DATA_OPTN(1, mod, oops|zoops|anr, \tdistribution of motifs,mod = _OPTION_);
      DATA_OPTN(1, nsites, <sites>, \tnumber of sites for each motif, nsites=atof(_OPTION_));
@@ -400,16 +398,26 @@ void init_meme(
   }
 
   /* get the objective function type */
-  if (!strcmp(obj, "ev")) {
+  OBJTYPE objfun;		/* type of objective function */
+  char *objfun_str = NULL;	// descriptive string
+  if (!strcmp(obj, "pv")) {
+    objfun = Pv;
+    objfun_str = "P-value of product of p-values (pv)";
+  } else if (!strcmp(obj, "ev")) {
     objfun = Ev;
+    objfun_str = "E-value of product of p-values (ev)";
   } else if (!strcmp(obj, "se")) {
     objfun = SE;
+    objfun_str = "Sequence Enrichment vs. background (se)";
   } else if (!strcmp(obj, "dse")) {
     objfun = DSE;
+    objfun_str = "Discriminative Sequence Enrichment (dse)";
   } else if (!strcmp(obj, "le")) {
     objfun = LE;
+    objfun_str = "Local Enrichment (le)";
   } else if (!strcmp(obj, "dle")) {
     objfun = DLE;
+    objfun_str = "Discriminative Local Enrichment (dle)";
   } else {
     printf("Unknown objective function type: %s. \n", obj); exit(1);
   }
@@ -429,6 +437,7 @@ void init_meme(
   dataset->dna = !strcmp(alph, "DNA");
   dataset->invcomp = revcomp;
   dataset->objfun = objfun;
+  dataset->objfun_str = objfun_str;
 
   // read in psp file if one given
   if (pspfile) {
@@ -822,16 +831,18 @@ void init_meme(
     // NEW MEME: Set the type of mask.
     if (!c_mask_type) c_mask_type = "tri";	// Default is spaced triples.
     if (strcmp(c_mask_type, "sym") == 0) {
-      mtype = Sym;
+      dataset->mask_type = Sym;
+      dataset->mask_type_str = "Symmetrical (sym)";
     } else if (strcmp(c_mask_type, "tri") == 0) {
-      mtype = Tri;
+      dataset->mask_type = Tri;
+      dataset->mask_type_str = "Spaced Triples (tri)";
     } else {
       die("Unknown mask type: %s\n", c_mask_type);
     }
     // For NEW MEME: 
     //   1) Create the list of masks, which only needs to be done once.
     //   2) Create the sequence length histogram for the positive sequences
-    dataset->masks = create_mask_list(mask, mask_type, min_w, max_w, min_key, max_key, revcomp);
+    dataset->masks = create_mask_list(mask, dataset->mask_type, min_w, max_w, min_key, max_key, revcomp);
     dataset->seq_len_hist = create_seq_length_hist(dataset);
     // Not used: mctype
     dataset->mctype = Minp;			// Default: start is word with minimum p-value
@@ -843,6 +854,10 @@ void init_meme(
       fprintf(stderr, "You cannot use -neg with -classic.\n"); exit(1);
     }
   } else {
+    dataset->negfile = negfile;
+    if (negfile && objfun != DSE && objfun != DLE) {
+      fprintf(stderr, "You can't use -neg with the '%s' objective function.\n", objfun_str); exit(1);
+    }
     if (negfile) {
       neg_dataset = read_seq_file(negfile, alphabet, revcomp, 1);
     } else {
@@ -853,6 +868,8 @@ void init_meme(
       if (!NO_STATUS) fprintf(stderr, "Creating negative dataset (kmer=%d, ncopies=%d)...\n", kmer, n_copies);
       neg_dataset = create_shuffled_dataset(dataset, kmer, n_copies, seed);
       if (!NO_STATUS) fprintf(stderr, "Done creating negative dataset...\n");
+      dataset->kmer = kmer;
+      dataset->ncopies = n_copies;
     }
     //init_meme_background(bfile, revcomp, neg_dataset);
     neg_dataset->dna = dataset->dna;
