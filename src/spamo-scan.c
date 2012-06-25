@@ -155,7 +155,7 @@ static inline int* best_matches_in_region(
   pssm_rc_matrix = pssm_rc->matrix;
   //scan regions, check for overlaps and those not in sorted order
   for (region_index = 0; regions[region_index] != -1; region_index += 2) {
-    //error checks, so nothing is too suprising
+    //error checks, so nothing is too surprising
     assert(regions[region_index] >= 0);
     assert(region_index == 0 || regions[region_index-1] < regions[region_index]);
     //scan a region

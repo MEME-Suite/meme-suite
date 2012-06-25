@@ -557,6 +557,7 @@ SECONDARY_MOTIF_T* process_distances(
         	    }
 
               if (fabs(distance)<=(x_axis-get_motif_trimmed_length(smotif->motif))){
+              	printf("found in sequence one %s at position %d\n and value one %d and in sequence two%s at position %d and value two %d\n",sequence->name,pos1,sequence->matches[i],sequence2->name,pos2,sequence->matches[j]);
 
               	if(distance>0){//motif2 upstream of motif1 and distant less than 200bp
 
@@ -592,6 +593,7 @@ SECONDARY_MOTIF_T* process_distances(
             	}
 
             	if (fabs(distance)<=(x_axis-get_motif_trimmed_length(smotif->motif))){
+            		printf("found in sequence one %s at position %d and value one %d \n and in sequence two%s at position %d and value two %d \n",sequence->name,pos1,sequence->matches[i],sequence2->name,pos2,sequence->matches[j]);
             		//l++;
             		if(distance>0){//motif2 upstream of motif1 and distant less than 200bp
             			//printf("sequencename%s\n",sequence->name);
@@ -627,6 +629,7 @@ SECONDARY_MOTIF_T* process_distances(
 
 
               if (fabs(distance)<=(x_axis-get_motif_trimmed_length(smotif->motif))){
+              	printf("found in sequence one %s at position %d and value one %d \n and in sequence two%s at position %d and value two %d \n",sequence->name,pos1,sequence->matches[i],sequence2->name,pos2,sequence->matches[j]);
               //l++;
               if(distance>0){//motif2 upstream of motif1 and distant less than 200bp
                 //printf("sequencename%s\n",sequence->name);
@@ -661,6 +664,7 @@ SECONDARY_MOTIF_T* process_distances(
             	}
 
               if (fabs(distance)<=(x_axis-get_motif_trimmed_length(smotif->motif))){
+              	printf("found in sequence one %s at position %d and value one %d \n and in sequence two%s at position %d and value two %d\n",sequence->name,pos1,sequence->matches[i],sequence2->name,pos2,sequence->matches[j]);
               //l++;
               if(distance>0){//motif2 upstream of motif1 and distant less than 200bp
                 //printf("sequencename%s\n",sequence->name);
