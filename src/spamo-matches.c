@@ -520,24 +520,19 @@ SECONDARY_MOTIF_T* process_distances(
   MOTIF_T  *motif1,*motif2;
   SECONDARY_MOTIF_T *smotif;
   SPACING_T *spacing;
-  smotif=create_secondary_motif(150, bin_size, (MOTIF_DB_T*)arraylst_get(1,*motifs_db), (MOTIF_T*)arraylst_get(1,*motifs));
-  //smotif->motif=(MOTIF_T*)arraylst_get(1,*motifs);
-  //smotif->db=(MOTIF_DB_T*)arraylst_get(1,*motifs_db);
+  smotif=create_secondary_motif(x_axis, bin_size, (MOTIF_DB_T*)arraylst_get(1,*motifs_db), (MOTIF_T*)arraylst_get(1,*motifs));
+
   motif1=(MOTIF_T*)arraylst_get(0,*motifs);
-  //motif2=(MOTIF_T*)arraylst_get(1,motifs);
-  //printf("motifsize%d\n",motif2->length);
-  //sequence = (SEQUENCE_T*)mm_malloc(sizeof(SEQUENCE_T));
-  //sequence2 = (SEQUENCE_T*)mm_malloc(sizeof(SEQUENCE_T));
-  int k=0;
-  int l=0;
+  //int k=0;
+  //int l=0;
   for (node = rbtree_first(arraylst_get(0,*sequence_trees)); node != NULL; node = rbtree_next(node)) {
-    k++;
+    //k++;
     sequence = (SEQUENCE_T*)rbtree_value(node);
 
 
     for (node2 = rbtree_first(arraylst_get(1,*sequence_trees)); node2 != NULL; node2 = rbtree_next(node2)) {
 
-      l++;
+      //l++;
       sequence2 = (SEQUENCE_T*)rbtree_value(node2);
 
       for (i = 0; i < sequence->number_match; i++){
@@ -561,7 +556,7 @@ SECONDARY_MOTIF_T* process_distances(
         		    distance-=get_motif_trimmed_length(motif1);
         	    }
 
-              if (fabs(distance)<=(150-get_motif_trimmed_length(smotif->motif))){
+              if (fabs(distance)<=(x_axis-get_motif_trimmed_length(smotif->motif))){
 
               	if(distance>0){//motif2 upstream of motif1 and distant less than 200bp
 
@@ -596,8 +591,8 @@ SECONDARY_MOTIF_T* process_distances(
             	  distance-=get_motif_trimmed_length(motif1);
             	}
 
-            	if (fabs(distance)<=(150-get_motif_trimmed_length(smotif->motif))){
-            		l++;
+            	if (fabs(distance)<=(x_axis-get_motif_trimmed_length(smotif->motif))){
+            		//l++;
             		if(distance>0){//motif2 upstream of motif1 and distant less than 200bp
             			//printf("sequencename%s\n",sequence->name);
             			printf("motif2 upstream on same strand with distance %d\n",(int)fabs(distance));
@@ -631,8 +626,8 @@ SECONDARY_MOTIF_T* process_distances(
             	}
 
 
-              if (fabs(distance)<=(150-get_motif_trimmed_length(smotif->motif))){
-              l++;
+              if (fabs(distance)<=(x_axis-get_motif_trimmed_length(smotif->motif))){
+              //l++;
               if(distance>0){//motif2 upstream of motif1 and distant less than 200bp
                 //printf("sequencename%s\n",sequence->name);
                 printf("motif2 upstream on opposite strand with distance %d\n",(int)fabs(distance));
@@ -665,8 +660,8 @@ SECONDARY_MOTIF_T* process_distances(
             	  distance-=get_motif_trimmed_length(motif1);
             	}
 
-              if (fabs(distance)<=(150-get_motif_trimmed_length(smotif->motif))){
-              l++;
+              if (fabs(distance)<=(x_axis-get_motif_trimmed_length(smotif->motif))){
+              //l++;
               if(distance>0){//motif2 upstream of motif1 and distant less than 200bp
                 //printf("sequencename%s\n",sequence->name);
                 printf("motif2 upstream on opposite strand with distance %d\n",(int)fabs(distance));
@@ -697,7 +692,7 @@ SECONDARY_MOTIF_T* process_distances(
     }
   }
   int counts=0;
-  int quad_opt_count = 150 - get_motif_trimmed_length(smotif->motif) + 1;
+  int quad_opt_count = x_axis - get_motif_trimmed_length(smotif->motif) + 1;
   int quad_bin_count = (int)(quad_opt_count / bin_size);
   printf("quad_bin_count=%d\n",quad_bin_count);
   for (i = 0; i < 4; ++i) {
