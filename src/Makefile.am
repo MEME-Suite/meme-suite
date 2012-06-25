@@ -60,7 +60,6 @@ PROGS = \
   gomo \
   gomo_highlight \
   llr \
-  log-hmm \
   mast \
   mast2txt \
   mcast \
@@ -335,10 +334,6 @@ gomo_SOURCES = \
 gomo_highlight_CFLAGS = -DMAIN $(AM_CFLAGS)
 gomo_highlight_LDADD = libcommon.la
 gomo_highlight_SOURCES = gomo_highlight.c
-
-log_hmm_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-log_hmm_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
-log_hmm_SOURCES = log-hmm.c
 
 mast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 mast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)

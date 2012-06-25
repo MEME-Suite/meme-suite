@@ -48,7 +48,6 @@ COMMON_XML = \
   gendb.xml \
   getsize.xml \
   gomo.xml \
-  log-hmm.xml \
   mcast.xml \
   meme-chip-tutorial.xml \
   meme-io.xml \
@@ -91,7 +90,6 @@ COMMON_BUILT_DOC = \
   gendb.html \
   getsize.html \
   gomo.html \
-  log-hmm.html \
   mcast.html \
   meme-chip-tutorial.html \
   meme-io.html \

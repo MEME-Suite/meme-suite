@@ -48,7 +48,7 @@ updating all files.
 =item B<-complete>
 
 Test additional scaffolding programs:
-clustalw2fasta, fasta-io, log-hmm, meme-io, mhmm-io
+clustalw2fasta, fasta-io, meme-io, mhmm-io
 
 =back
 
@@ -785,12 +785,6 @@ sub test_scaffold {
   &test_program($update, $continue, "mhmm-io", " --verbosity 1 $linear_model", 
     "$linear_model");
   &test_program($update, $continue, "mhmm-io", " --verbosity 1 $complete_model",
-    "$complete_model");
-
-  # Test model log conversion.
-  &test_program($update, $continue, "log-hmm", " --verbosity 1 $linear_model", 
-    "$linear_model");
-  &test_program($update, $continue, "log-hmm", " --verbosity 1 $complete_model",
     "$complete_model");
 
   # Test clustalw2fasta
