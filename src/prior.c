@@ -304,15 +304,9 @@ Real	logpajgy(
 #define MAXX2 100000
 #define DELTA2 1.0
 
-#ifdef SunOS
-/* some SUN compilers can't reduce expression, hence this modification.
-   Change if MAXX/DELTA constants change */
-   #define SIZE1 100000
-   #define SIZE2 100000
-#else
-   #define SIZE1 (int)(MAXX1/DELTA1)
-   #define SIZE2 (int)(MAXX2/DELTA2)
-#endif
+// Change if MAXX or DELTA constants change */
+#define SIZE1 100000 // MAXX1 / DELTA1
+#define SIZE2 100000 // MAXX2 / DELTA2
 
 static double lgam_array1[SIZE1 + 2];
 static double lgam_array2[SIZE2 + 2];
