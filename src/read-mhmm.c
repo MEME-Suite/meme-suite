@@ -72,7 +72,7 @@ static void read_mhmm_state(
   /* Read emission distribution from non-start-or-end states. */
   asize = alph_size(alph, ALPH_SIZE);
   if ((this_state->type != START_STATE) && (this_state->type != END_STATE)) {
-    if (fscanf(model_file, " %5[emit]: ", buffer) != 1 && strcmp(buffer, "emit") != 0) {
+    if (fscanf(model_file, " %5[emit]: ", buffer) != 1 || strcmp(buffer, "emit") != 0) {
       die("Missing \" emit: \"\n");
     }
     for (i_alph = 0; i_alph < asize; i_alph++) {
@@ -105,6 +105,7 @@ static void read_mhmm_trans(
   const int num_states,
   MATRIX_T* trans
 ) {
+  char      buffer[11];
   int       num_rows;      /* Number of rows and columns (equal). */
   int       num_cols;
   int       i_row;         /* Row and column indices. */
@@ -177,8 +178,6 @@ static void read_mhmm_trans(
   }
 #endif
 
-  num_scan = fscanf(model_file, " End of MHMM");
-  assert(num_scan == 0);
 }
 
 
@@ -736,7 +735,7 @@ void read_mhmm(
 
   // note the original version of this only used the fscanf but it was 
   // impossible to tell if the fscanf call worked because it had no fields.
-  if (fscanf(hmm_file, " End of %5s", buffer) != 1 && strcmp(buffer, "MHMM") != 0) {
+  if (fscanf(hmm_file, " End of %10s", buffer) != 1 || strcmp(buffer, "MHMM") != 0) {
     die("Missing \"End of MHMM\"\n");
   }
 
