@@ -87,6 +87,8 @@ typedef struct SPAMO_OPTIONS {
   // maximum distance from primary motif to secondary motif and minimum 
   // distance to edge for primary motif.
   int margin;
+  //size of x axis for eps histogram.
+  int x_axis;
   // bin size for calculations (1 is highly recommended)
   int bin;
   // range for significance testing
@@ -199,7 +201,10 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "                     the seed is included in the output so experiments\n"
     "                     can be repeated; special value 'time' seeds to the\n"
     "                     system clock; default: 1\n"
-    "    -margin <size>   edge margin excluded for primary motif matches and\n"
+  	"    -x_axis <size>   size of the x axis in the eps histogram\n"
+  	"                     (x axis - secondary motif length)=the maximum distance "
+  	"                     from the primary motif to the secondary motif; default: 150\n"
+  	"    -margin <size>   edge margin excluded for primary motif matches and\n"
     "                     the maximum distance from the primary motif to the\n"
     "                     secondary motif; default: 150\n"
     "    -minscore <valu> the minimum score (bits) to accept as a motif match;\n"
@@ -289,6 +294,7 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
 #define ARG_BACKGROUND2 601
 #define SECONDARY_INDEX 602
 #define SECONDARY_NAME 603
+#define X_AXIS 604
 
 /**************************************************************************
  * Checks the consistency of arguments and loads them into the options 
@@ -309,6 +315,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     {"dumpseqs", no_argument, NULL, 'd'},
     {"dumpsigs", no_argument, NULL, 'z'},
     {"numgen", required_argument, NULL, 'n'},
+    {"x_axis", required_argument, NULL, X_AXIS},
     {"margin", required_argument, NULL, 'm'},
     {"minscore", required_argument, NULL, MINSCORE},
     {"bin", required_argument, NULL, 'b'},
@@ -347,6 +354,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->create_png = FALSE;
   options->create_for_redundant = TRUE;
   options->dump_seqs = FALSE;
+  options->x_axis = 150;
   options->margin = 0;
   options->bin = 1;
   options->test_range = 150;
@@ -401,6 +409,9 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
         break;
       case LOAD_SECOND_SET://-loadcismls
         options->load_second_set = TRUE;
+        break;
+      case X_AXIS://-x_axis
+        options->x_axis = strtol(optarg, NULL, 10);;
         break;
       case CREATE_EPS:    //-eps
         options->create_eps = TRUE;
@@ -1733,7 +1744,7 @@ void output_results2(
   DEBUG_MSG(NORMAL_VERBOSE, "Outputting Results\n");
   sequence_db=(SEQUENCE_DB_T*)arraylst_get(0, *motif_dbs);
   //create histograms
-  create_histograms2(200, options->bin, bin_max, options->pvalue_cutoff, options->outdir,
+  create_histograms2(options->x_axis, options->bin, bin_max, options->pvalue_cutoff, options->outdir,
       primary_motif, secondary_motifs, options->create_eps, options->create_png, options->create_for_redundant);
   //make xml output file
   xml_file = make_path_to_file(options->outdir, SPAMO_XML_FILE);
@@ -1757,7 +1768,7 @@ void output_results2(
   for (node = linklst_first(secondary_motifs); node != NULL; node = linklst_next(node)) {
     gmotif = (GROUPED_MOTIF_T*)linklst_get(node);
     output_secondary_motif(xml_output, gmotif->best, n_secondary_motifs,
-      gmotif->others, options->margin, options->bin, tab, 2, &buffer, &buffer_len);
+      gmotif->others, options->x_axis, options->bin, tab, 2, &buffer, &buffer_len);
   }
   fprintf(xml_output, "%s</primary_motif>\n", tab);
   time(&end_time);
@@ -1912,7 +1923,7 @@ int main(int argc, char **argv) {
       load_motifs(&options, backgrounds, &motif_dbs, &motifs);
 	  calculate_filtered_sequences(&options, motifs, backgrounds, &trimmed_sequence_data2, &sequence_dbs, &sequence_trees);
 
-	  smotif=process_distances(&sequence_trees,&motifs,&motif_dbs,options.margin,options.bin);
+	  smotif=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin);
 	  output_results2(argc, argv, &options, smotif,arraylst_get(0,motifs), &sequence_dbs,&motif_dbs,1, start_time, start_clock);
 	  DEBUG_MSG(NORMAL_VERBOSE, "Cool\n");
 	  arraylst_destroy(destroy_motif_db, motif_dbs);

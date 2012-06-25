@@ -509,7 +509,7 @@ SECONDARY_MOTIF_T* process_distances(
   ARRAYLST_T **sequence_trees,
   ARRAYLST_T **motifs,
   ARRAYLST_T **motifs_db,
-  int margin,
+  int x_axis,
   int bin_size
 
 ) {
@@ -520,7 +520,7 @@ SECONDARY_MOTIF_T* process_distances(
   MOTIF_T  *motif1,*motif2;
   SECONDARY_MOTIF_T *smotif;
   SPACING_T *spacing;
-  smotif=create_secondary_motif(200, bin_size, (MOTIF_DB_T*)arraylst_get(1,*motifs_db), (MOTIF_T*)arraylst_get(1,*motifs));
+  smotif=create_secondary_motif(150, bin_size, (MOTIF_DB_T*)arraylst_get(1,*motifs_db), (MOTIF_T*)arraylst_get(1,*motifs));
   //smotif->motif=(MOTIF_T*)arraylst_get(1,*motifs);
   //smotif->db=(MOTIF_DB_T*)arraylst_get(1,*motifs_db);
   motif1=(MOTIF_T*)arraylst_get(0,*motifs);
@@ -546,12 +546,12 @@ SECONDARY_MOTIF_T* process_distances(
 
         for (j = 0; j < sequence2->number_match; j++){
           pos2=fabs(sequence2->matches[j])+sequence2->start;
-
+          distance=(pos1)-(pos2);
 
           if (strcmp(sequence->chrom, sequence2->chrom) == 0){//test if they are on the same chromosome
 
             //both on the positive strand
-        	  distance=(pos1)-(pos2);
+
             if(sequence->matches[i]>0 && sequence2->matches[j]>0){
 
         	    if (distance>0){
@@ -561,7 +561,7 @@ SECONDARY_MOTIF_T* process_distances(
         		    distance-=get_motif_trimmed_length(motif1);
         	    }
 
-              if (fabs(distance)<(200-get_motif_trimmed_length(smotif->motif))){
+              if (fabs(distance)<=(150-get_motif_trimmed_length(smotif->motif))){
 
               	if(distance>0){//motif2 upstream of motif1 and distant less than 200bp
 
@@ -590,17 +590,17 @@ SECONDARY_MOTIF_T* process_distances(
             }
             else if((sequence->matches[i]<0 && sequence2->matches[j]<0)){
             	if (distance>0){
-            	  distance-=get_motif_trimmed_length(motif1);
-            	}
-            	else{
             	  distance-=get_motif_trimmed_length(smotif->motif);
             	}
+            	else{
+            	  distance-=get_motif_trimmed_length(motif1);
+            	}
 
-            	if (fabs(distance)<(200-get_motif_trimmed_length(smotif->motif))){
+            	if (fabs(distance)<=(150-get_motif_trimmed_length(smotif->motif))){
             		l++;
             		if(distance>0){//motif2 upstream of motif1 and distant less than 200bp
             			//printf("sequencename%s\n",sequence->name);
-            			printf("motif2 upstream on opposite strand with distance %d\n",(int)fabs(distance));
+            			printf("motif2 upstream on same strand with distance %d\n",(int)fabs(distance));
             			quad = LEFT;
             			quad |= SAME;
             			spacing = smotif->spacings+(quad);
@@ -612,7 +612,7 @@ SECONDARY_MOTIF_T* process_distances(
             		}
             	  else{
 
-            			printf("motif2 downstream on opposite strand with distance %d\n",(int)fabs(distance));
+            			printf("motif2 downstream on same strand with distance %d\n",(int)fabs(distance));
             			quad = RIGHT;
             			quad |= SAME;
             			spacing = smotif->spacings+(quad);
@@ -623,11 +623,17 @@ SECONDARY_MOTIF_T* process_distances(
             	}
         	  }
             else if((sequence->matches[i]<0 && sequence2->matches[j]>0)){
+            	if (distance>0){
+            	  distance-=get_motif_trimmed_length(smotif->motif);
+            	}
+            	else{
+            	  distance-=get_motif_trimmed_length(motif1);
+            	}
 
 
-              if (fabs(distance)<(200-get_motif_trimmed_length(smotif->motif))){
+              if (fabs(distance)<=(150-get_motif_trimmed_length(smotif->motif))){
               l++;
-              if(pos2<pos1){//motif2 upstream of motif1 and distant less than 200bp
+              if(distance>0){//motif2 upstream of motif1 and distant less than 200bp
                 //printf("sequencename%s\n",sequence->name);
                 printf("motif2 upstream on opposite strand with distance %d\n",(int)fabs(distance));
                 quad = LEFT;
@@ -652,9 +658,14 @@ SECONDARY_MOTIF_T* process_distances(
              }
             }
             else{
+            	if (distance>0){
+            	  distance-=get_motif_trimmed_length(smotif->motif);
+            	}
+            	else{
+            	  distance-=get_motif_trimmed_length(motif1);
+            	}
 
-
-              if (fabs(distance)<(200-get_motif_trimmed_length(smotif->motif))){
+              if (fabs(distance)<=(150-get_motif_trimmed_length(smotif->motif))){
               l++;
               if(distance>0){//motif2 upstream of motif1 and distant less than 200bp
                 //printf("sequencename%s\n",sequence->name);
@@ -686,7 +697,7 @@ SECONDARY_MOTIF_T* process_distances(
     }
   }
   int counts=0;
-  int quad_opt_count = 200 - get_motif_trimmed_length(smotif->motif) + 1;
+  int quad_opt_count = 150 - get_motif_trimmed_length(smotif->motif) + 1;
   int quad_bin_count = (int)(quad_opt_count / bin_size);
   printf("quad_bin_count=%d\n",quad_bin_count);
   for (i = 0; i < 4; ++i) {
@@ -695,13 +706,14 @@ SECONDARY_MOTIF_T* process_distances(
 
     	    //keep track of the maximum count for the histogram.
     	  if (counts > smotif->max_in_one_bin) {
-    		  if (counts==3){
+    		  if (counts==4){
     			  printf("spacing=%d\n",j);
     		  }
     	  smotif->max_in_one_bin = counts;
     	  }
       }
   }
+  printf("motif2 length=%d\n",get_motif_trimmed_length(smotif->motif));
   printf("motif1 length=%d\n",get_motif_trimmed_length(motif1));
   printf("secondary number of spacing=%d\n",smotif->max_in_one_bin);
   printf("secondary number of spacing=%d\n",smotif->total_spacings);

@@ -391,11 +391,18 @@ static void create_histogram
 /**************************************************************************
  * Creates histograms
  **************************************************************************/
-void create_histograms2
-(int margin, int binsize, int binmax, double sigthresh, char *dir,
- MOTIF_T *primary_motif, LINKLST_T *secondary_motifs,
- BOOLEAN_T make_eps, BOOLEAN_T make_png, BOOLEAN_T make_for_redundant)
-{
+void create_histograms2(
+	int margin,
+	int binsize,
+	int binmax,
+	double sigthresh,
+	char *dir,
+	MOTIF_T *primary_motif,
+	LINKLST_T *secondary_motifs,
+	BOOLEAN_T make_eps,
+	BOOLEAN_T make_png,
+	BOOLEAN_T make_for_redundant
+){
   char *template_path;
   FILE *template;
   LINK_T *node;
