@@ -193,10 +193,14 @@ int main(int argc, char **argv) {
   char *command = xmalloc(command_length);
   sprintf(command, "%s/bin/glam2html < %s > %s", 
     MEME_DIR, d.txt_filename, d.html_filename);
-  system(command);
+  if (!system(command)) {
+    fprintf(stderr, "Warning: failed to convert output to HTML!\n");
+  }
   sprintf(command, "%s/bin/glam2psfm < %s > %s", 
     MEME_DIR, d.txt_filename, d.psfm_filename);
-  system(command);
+  if (system(command) != 0) {
+    fprintf(stderr, "Warning: failed to convert output to MEME format motif!\n");
+  }
 
   return 0;
 }

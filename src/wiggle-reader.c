@@ -42,7 +42,7 @@ static regex_t fixed_value_regex;  // Regex describing fixedStep data line
 static regex_t var_format_regex;   // Regex describing variableStep declaration line
 static regex_t var_value_regex;    // Regex describing variableStep data line
 
-#define NUM_MATCHES 5
+#define NUM_MATCHES 6
 regmatch_t matches[NUM_MATCHES];
 
 /********************************************************************

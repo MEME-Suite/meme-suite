@@ -1110,7 +1110,8 @@ EVD get_est (
     double d = mu[bin] - score_set.scores[i].s;
     if (fabs(d/sd) >= 5) {       /* remove outlier */
       if (count[bin] > 1) {
-        mu[bin] = (mu[bin]*count[bin] - score_set.scores[i].s)/--count[bin];
+        mu[bin] = (mu[bin]*count[bin] - score_set.scores[i].s)/(count[bin] - 1);
+        count[bin] -= 1;
       } else {
         mu[bin] = count[bin] = 0;
       }

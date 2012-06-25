@@ -2743,7 +2743,7 @@ void print_cisml_multi_pattern_match(
     if (strlen(match->sequence) != (match->stop - match->start)) {
       fprintf(
         stderr, 
-        "Match sequence fault! seq start = %d seq stop = %d, seq_len = %ld\n",
+        "Match sequence fault! seq start = %d seq stop = %d, seq_len = %zd\n",
         match->start,
         match->stop,
         strlen(match->sequence)

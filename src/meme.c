@@ -113,6 +113,9 @@ static BOOLEAN init_model(
 
 BOOLEAN no_print = FALSE;	/* turn off printing if parallel and not main */
 
+// for getting rid of gcc's annoying warn_unused_result
+static inline void ignore_value (int i) { (void) i; }
+static inline void ignore_ptr (void* p) { (void) p; } 
 /**********************************************************************/
 /*
 	main
@@ -176,7 +179,7 @@ int main(
   Resize(motif_summaries, nmotifs, MOTIF_SUMMARY);
 
 #ifdef UNIX
-  if (!no_print && VERBOSE) system("echo ''; echo CPU: `hostname`; echo '' ");
+  if (!no_print && VERBOSE) ignore_value(system("echo ''; echo CPU: `hostname`; echo '' "));
 #else
   if (!no_print && VERBOSE) fprintf(text_output, "\nCPU: unknown\n\n");
 #endif /* UNIX */

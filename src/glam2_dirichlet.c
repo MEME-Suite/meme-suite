@@ -279,10 +279,13 @@ void dmix_read(dirichlet_mix *m, FILE *stream) {
     } else if (strcmp(word, "Alpha=") == 0) {
       int dim = 0;
       double *alpha = NULL;
-      fscanf(stream, "%lf", &x);  /* 1st number is sum of alphas: ignore */
+      /* 1st number is sum of alphas: ignore */
+      if (fscanf(stream, "%lf", &x) != 1) {
+        die("%s: error reading Dirichlet mixture file: expected sum of alphas\n", prog_name);  
+      }
       while (fscanf(stream, "%lf", &x) == 1) {
 	if (x <= 0)
-	  die("%s: error reading Dirichlet mixture file: 'Alpha=' values should be > 0\n");
+	  die("%s: error reading Dirichlet mixture file: 'Alpha=' values should be > 0\n", prog_name);
 	++dim;
 	alpha = XREALLOC(alpha, dim);
 	alpha[dim-1] = x;

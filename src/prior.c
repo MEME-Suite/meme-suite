@@ -17,6 +17,10 @@
 #include "meme.h"
 #define MAXS	200
 static BOOLEAN first_time = TRUE;
+// for getting rid of gcc's annoying warn_unused_result
+static inline void ignore_value (int i) { (void) i; }
+static inline void ignore_ptr (void* p) { (void) p; } 
+static inline void test_value (int test) { if (test) die("IO function failed\n"); }
 
 #define LogAddLog(x, y) ((x) > (y) ? LogAddLog1((x),(y)) : LogAddLog1((y),(x)))
 #define LogAddLog1(x,y) ((x)-(y) > BITS ? (x) : (x) + log(1+exp((y)-(x))))
@@ -108,7 +112,7 @@ PriorLib *read_PriorLib(char *plib_name, double desired_beta)
 	}
 
 	token = "Alphabet="; line++;
-        fscanf(fp,"%s %s\n", checkstr, alphabet);
+        test_value(fscanf(fp,"%s %s\n", checkstr, alphabet) == 2);
         if (strcmp(checkstr, token)) {
 	  fprintf(stderr, "Line %d of prior library file \n %s \n"
 	    "should start with \"%s\" "
@@ -118,7 +122,7 @@ PriorLib *read_PriorLib(char *plib_name, double desired_beta)
 	Alpha = strlen(alphabet);
 
 	token = "NumDistr="; line++;
-        fscanf(fp,"%s %d\n", checkstr, &l);
+        test_value(fscanf(fp,"%s %d\n", checkstr, &l) == 2);
         if (strcmp(checkstr, token)) {
 	  fprintf(stderr, "Line %d of prior library file \n %s \n"
 	    "should start with \"%s\" "
@@ -147,43 +151,43 @@ PriorLib *read_PriorLib(char *plib_name, double desired_beta)
         {
 
         /* Get rid of number= */
-        fscanf(fp,"%*s %*s\n");
+        ignore_value(fscanf(fp,"%*s %*s\n"));
 
         /* Mixture */
-        fscanf(fp,"%*s");
-        fscanf(fp,"%lf\n", &x);
+        ignore_value(fscanf(fp,"%*s"));
+        test_value(fscanf(fp,"%lf\n", &x) == 1);
         temp->Mix[i] = x;
 
         /* B (strength) */
-        fscanf(fp,"%*s");
-        fscanf(fp,"%lf\n", &x);
+        ignore_value(fscanf(fp,"%*s"));
+        test_value(fscanf(fp,"%lf\n", &x) == 1);
         temp->B[i] = x;
 
         /* Alpha */
         temp->Distr[i][0] = temp->B[i];
-        fscanf(fp,"%*s");
+        ignore_value(fscanf(fp,"%*s"));
         for (j=1; j <= temp->AlphaChar; j++) {
-                fscanf(fp,"%lg", &x);
+                test_value(fscanf(fp,"%lg", &x) == 1);
                 temp->Distr[i][j] = x * temp->B[i];
         }
 
         /* FullUpdate */
-        fscanf(fp,"%*s");
-        fscanf(fp,"%d\n", &(temp->FullUpdate[i]));
+        ignore_value(fscanf(fp,"%*s"));
+        test_value(fscanf(fp,"%d\n", &(temp->FullUpdate[i])) == 1);
 
         /* QUpdate */
-        fscanf(fp,"%*s");
-        fscanf(fp,"%d\n", &(temp->QUpdate[i]));
+        ignore_value(fscanf(fp,"%*s"));
+        test_value(fscanf(fp,"%d\n", &(temp->QUpdate[i])) == 1);
 
         /* StructID */
-        fgets(input, MAXS, fp);
-        sscanf(input,"%s",foo);
+        test_value(fgets(input, MAXS, fp) != NULL);
+        test_value(sscanf(input,"%s",foo) == 1);
 	input[strlen(input)-1] = '\0';
         strcpy( (temp->StructID[i]), (input + strlen(foo)) );
 
         /* Comments */
-        fgets(input, MAXS, fp);
-        sscanf(input,"%s",foo);
+        test_value(fgets(input, MAXS, fp) != NULL);
+        test_value(sscanf(input,"%s",foo) == 1);
         strcpy( (temp->Comment[i]), (input + strlen(foo)) );
         }
 

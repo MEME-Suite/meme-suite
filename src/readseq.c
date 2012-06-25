@@ -252,6 +252,14 @@ const char *kASN1headline = "Bioseq-set ::= {\nseq-set {\n";
 const char compl[] = " !\"#$%&'()*+,-./0123456789:;<=>?@TVGHNNCDNNMNKNNYRYSAABWNRN[\\]^_`tvghnncdnnmnknnyrysaabwnrn{|}~";
 
 
+// for getting rid of gcc's annoying warn_unused_result
+static inline void ignore_value (int i) { (void) i; }
+static inline void ignore_ptr (void* p) { (void) p; } 
+static inline void test_value (int test) { 
+  if (test) {
+    fprintf(stderr, "FATAL: IO function failed\n"); exit(1); 
+  }
+}
 
 char *formatstr( short format)
 {
@@ -421,7 +429,7 @@ int chooseFormat( boolean quietly)
         fprintf( stderr, "        %-20s      %-20s\n",
                         formats[i], formats[midi+i]);
       fprintf(stderr,"\nChoose an output format (name or #): \n");
-      fgets(sform, 128, stdin);
+      test_value(fgets(sform, 128, stdin) != NULL);
       outform = parseformat(sform);
       if (outform == kNoformat) outform = kPearson;
       return outform;
@@ -771,7 +779,7 @@ long      outindexmax= 0, noutindex= 0, *outindex = NULL;
     fd = mkstemp(tempname);
     if (fd == -1) { erralert(eFileCreate); exit_main(eFileCreate); }
     strcpy(inputfile, tempname);
-    while ((c = getc(stdin)) != EOF) write(fd, &c, 1);
+    while ((c = getc(stdin)) != EOF) test_value(write(fd, &c, 1) == 1);
     close(fd);
     gotinputfile= true;
     }
@@ -785,7 +793,7 @@ long      outindexmax= 0, noutindex= 0, *outindex = NULL;
   if (askout && !closeout && !quietly) {
     askout = false;
     fprintf(stderr,"\nName of output file (?=help, defaults to display): \n");
-    fgets(oname= onamestore, 128, stdin);
+    test_value((oname= fgets(onamestore, 128, stdin)) != NULL);
     skipwhitespace(oname);
     if (*oname == '?') { usage(); exit_main(0); }
     else if (*oname != 0) {
@@ -850,7 +858,7 @@ long      outindexmax= 0, noutindex= 0, *outindex = NULL;
       fprintf(stderr,"\nName an input sequence or -option: \n");
       inputfile= inputfilestore;
 
-      fgets(stemp= stempstore, 256, stdin);
+      test_value((stemp= fgets(stempstore, 256, stdin)) != NULL);
       if (*stemp==0) goto fini;  /* !! need this to finish work during interactive use */
       stemp= strtok(stempstore, " \n\r\t");
       while (stemp) {
@@ -896,7 +904,7 @@ long      outindexmax= 0, noutindex= 0, *outindex = NULL;
       else if (whichSeq > nseq || !quietly) {
         dumpSeqList(seqlist, format);
         fprintf(stderr,"\nChoose a sequence (# or All): \n");
-        fgets(stemp= stempstore, 256, stdin);
+        test_value((stemp= fgets(stempstore, 256, stdin)) != NULL);
         skipwhitespace(stemp);
         if (to_lower(*stemp) == 'a') {
           chooseall= true;
@@ -922,7 +930,7 @@ long      outindexmax= 0, noutindex= 0, *outindex = NULL;
           if ( whichSeq == 1 ) erralert(eOneFormat);
           else if (closeout) {
             sprintf( stemp,"%s_%ld", oname, whichSeq);
-            freopen( stemp, "w", fout);
+            test_value(freopen( stemp, "w", fout) != NULL);
             fprintf( stderr,"Writing sequence %ld to file %s\n", 
 	      whichSeq, stemp);
             }

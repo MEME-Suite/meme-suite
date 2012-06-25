@@ -365,7 +365,7 @@ static void create_priors(
     ) == TRUE
   ) {
 
-    INPUT_FMT format;
+    INPUT_FMT format = INVALID_FMT;
 
     if (first_record == TRUE) {
       // Print wiggle format line
@@ -373,14 +373,14 @@ static void create_priors(
       if (format == VAR_WIGGLE_FMT) {
         fprintf(wig_out, "variableStep chrom=%s", chrom);
         if (span != WIGGLE_DEFAULT_SPAN) {
-          fprintf(wig_out, " span=%lu", span);
+          fprintf(wig_out, " span=%zd", span);
         }
         fprintf(wig_out, "\n");
       }
       else if (get_wiggle_format(reader) == FIXED_WIGGLE_FMT) {
-        fprintf(wig_out, "fixedStep chrom=%s start=%lu step=%lu", chrom, start, step);
+        fprintf(wig_out, "fixedStep chrom=%s start=%zd step=%zd", chrom, start, step);
         if (span != WIGGLE_DEFAULT_SPAN) {
-          fprintf(wig_out, " span=%lu", span);
+          fprintf(wig_out, " span=%zd", span);
         }
         fprintf(wig_out, "\n");
       }
@@ -394,7 +394,7 @@ static void create_priors(
         if (step && step != span) {
           die(
             "Creating PSP output requires that if step is specified in the input file\n"
-            "it must equal the span, but found step = %d and span = %d\n",
+            "it must equal the span, but found step = %zd and span = %zd\n",
             step,
             span
           );
@@ -413,7 +413,7 @@ static void create_priors(
     ++num_priors;
 
     if (format == VAR_WIGGLE_FMT) {
-      fprintf(wig_out, "%lu %0.10lf\n", start, normalized_prior);
+      fprintf(wig_out, "%zd %0.10lf\n", start, normalized_prior);
     }
     else if (get_wiggle_format(reader) == FIXED_WIGGLE_FMT) {
       fprintf(wig_out, "%0.10lf\n", normalized_prior);
@@ -531,8 +531,8 @@ int main(int argc, char *argv[]) {
 
   fprintf(
     stderr,
-    "The estimated sequence size is %lu bases.\n"
-    "Scores were observed for %lu bases.\n"
+    "The estimated sequence size is %zd bases.\n"
+    "Scores were observed for %zd bases.\n"
     "The minimum score is %f\n"
     "The maxmum score is %f\n"
     "The score sum is %f\n"

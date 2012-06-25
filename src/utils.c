@@ -708,14 +708,18 @@ const char* date_and_time
   static BOOLEAN_T first_time = TRUE;
 
   if (first_time) {
+    char *date_str;
     date_stream = (FILE *)popen("date", "r"); /* SGI needs cast. */
-    fgets(the_date, HOST_LENGTH, date_stream);
+    if (date_stream == NULL) die("Running date failed\n");
+    date_str = fgets(the_date, HOST_LENGTH, date_stream);
+    if (date_str == NULL) die("Read from date via pipe failed\n");
     pclose(date_stream);
+    /* Remove the EOL. */
+    assert(date_str[strlen(date_str)-1] == '\n');
+    date_str[strlen(date_str)-1] = '\0';
+    /* Use cached value next time */
+    first_time = FALSE;
   }
-
-  /* Remove the EOL. */
-  assert(the_date[strlen(the_date)-1] == '\n');
-  the_date[strlen(the_date)-1] = '\0';
 
   return(the_date);
 }
