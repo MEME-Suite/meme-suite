@@ -879,7 +879,7 @@ static void calculate_filtered_sequences(
       load_spamo_primary(options->margin, options->score_threshold, arraylst_get(i,background),
     	  arraylst_get(i,motifs), seqs, options->primary_cisml);
     } else {
-    	scan_all_matches_spamo_primary(options->margin, options->score_threshold, arraylst_get(i,background),
+    	scan_all_matches_spamo_motifs(options->margin, options->score_threshold, arraylst_get(i,background),
     	  arraylst_get(i,motifs), seqs);
     }
     DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Sequences Without Primary Matches\n");

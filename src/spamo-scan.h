@@ -9,7 +9,7 @@
  * Scan all the sequences with the primary motif and store the best matches
  * for each in the sequence data structure.
  **************************************************************************/
-void scan_all_matches_spamo_primary(
+void scan_all_matches_spamo_motifs(
   int margin,
   double score_threshold,
   ARRAY_T *background,

@@ -713,11 +713,12 @@ SECONDARY_MOTIF_T* process_distances(
     	  }
       }
   }
-  printf("motif2 length=%d\n",get_motif_trimmed_length(smotif->motif));
+
   printf("motif1 length=%d\n",get_motif_trimmed_length(motif1));
-  printf("secondary number of spacing=%d\n",smotif->max_in_one_bin);
-  printf("secondary number of spacing=%d\n",smotif->total_spacings);
-  printf("k:%d-l:%d\n",k,l);
+  printf("motif2 length=%d\n",get_motif_trimmed_length(smotif->motif));
+  printf("max in one bin=%d\n",smotif->max_in_one_bin);
+  printf("total spacing=%d\n",smotif->total_spacings);
+
 
   return smotif;
 }
