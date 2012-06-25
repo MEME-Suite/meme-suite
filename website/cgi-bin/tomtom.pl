@@ -114,7 +114,7 @@ sub display_form {
   while ($iter->load_next()) { #auto closes
     my %row_data = (db_id => $iter->get_index(), 
       db_name => ($iter->get_entry())[CatList::DB_NAME],
-      db_selected => $first);
+      selected => $first);
     $first = 0; #FALSE
     push(@dbs_param, \%row_data);
   }

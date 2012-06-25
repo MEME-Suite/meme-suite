@@ -50,7 +50,7 @@ function check() {
   }
   var email = $('email').value;
   var email_confirm = $('email_confirm').value;
-  if (!email.indexOf("@")) {
+  if (email.indexOf("@") === -1) {
     alert("Please input an email to send the job details to.\n");
     return false;
   }

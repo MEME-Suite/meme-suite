@@ -63,6 +63,7 @@ package InputFileType;
     my $invocant = shift;
     my $class = ref($invocant) || $invocant;
     my($name,$contents) = @_;
+    die("File $name is missing contents.\n") unless length($contents) > 0;
     my $self = {
       name => $name,
       contents => $contents

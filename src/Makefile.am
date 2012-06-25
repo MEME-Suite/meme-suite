@@ -191,7 +191,7 @@ libcommon_la_SOURCES = \
   transfac.c \
   tree.c \
   utils.c \
-	wiggle-reader.c \
+  wiggle-reader.c \
   write-mhmm.c \
   xml-out.c \
   xml-util.c
@@ -208,7 +208,7 @@ ama_SOURCES = \
   ama_scan.c
 
 ame_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-ame_SOURCES = ame.c ramen_scan.c
+ame_SOURCES = ame.c ramen_scan.c html-monolith.c json-writer.c
 ame_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm 
 
 beadstring_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
@@ -687,8 +687,8 @@ EXTRA_DIST = \
   user.h \
   utest.h \
   utils.h \
-	wiggle-reader.h \
+  wiggle-reader.h \
   write-mhmm.h \
   xml-out.h \
   xml-util.h \
-	zscore.h
+  zscore.h

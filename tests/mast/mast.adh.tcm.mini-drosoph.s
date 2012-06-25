@@ -19,11 +19,11 @@
 <!ELEMENT max_weak_pvalue (#PCDATA)>
 <!ELEMENT host (#PCDATA)>
 <!ELEMENT when (#PCDATA)>
-<!ELEMENT alphabet (letter+)>
+<!ELEMENT alphabet (letter*)>
 <!ATTLIST alphabet type (amino-acid|nucleotide) #REQUIRED bg_source (preset|file|sequence_composition) #REQUIRED bg_file CDATA #IMPLIED>
 <!ELEMENT letter EMPTY>
 <!ATTLIST letter symbol CDATA #REQUIRED ambig (y|n) "n" bg_value CDATA #IMPLIED>
-<!ELEMENT motifs (motif+,correlation*,nos*)>
+<!ELEMENT motifs (motif*,correlation*,nos*)>
 <!ATTLIST motifs source CDATA #REQUIRED name CDATA #REQUIRED last_mod_date CDATA #REQUIRED>
 <!ELEMENT motif EMPTY>
 <!-- num is simply the loading order of the motif, it's superfluous but makes things easier for XSLT -->
@@ -33,25 +33,25 @@
 <!ELEMENT correlation EMPTY>
 <!ATTLIST correlation motif_a IDREF #REQUIRED motif_b IDREF #REQUIRED value CDATA #REQUIRED>
 <!-- nos: Nominal Order and Spacing diagram, a rarely used feature where mast can adjust pvalues for an expected motif spacing -->
-<!ELEMENT nos (expect+)>
+<!ELEMENT nos (expect*)>
 <!-- length is in the same unit as the motifs, which is not always the same unit as the sequence -->
 <!ATTLIST nos length CDATA #REQUIRED>
 <!-- the expect tags are expected to be ordered by pos ascending -->
 <!ELEMENT expect EMPTY>
 <!ATTLIST expect pos CDATA #REQUIRED gap CDATA #REQUIRED motif IDREF #REQUIRED>
-<!ELEMENT sequences (database+, sequence*)>
+<!ELEMENT sequences (database*, sequence*)>
 <!-- the database tags are expected to be ordered in file specification order -->
 <!ELEMENT database EMPTY>
 <!ATTLIST database id ID #REQUIRED num CDATA #REQUIRED source CDATA #REQUIRED name CDATA #REQUIRED last_mod_date CDATA #REQUIRED 
     seq_count CDATA #REQUIRED residue_count CDATA #REQUIRED type (amino-acid|nucleotide) #REQUIRED link CDATA #IMPLIED>
 <!-- the sequence tags are expected to be ordered by best combined p-value (of contained score tags) ascending -->
-<!ELEMENT sequence (score+,seg*)>
+<!ELEMENT sequence (score*,seg*)>
 <!ATTLIST sequence id ID #REQUIRED db IDREF #REQUIRED num CDATA #REQUIRED name CDATA #REQUIRED comment CDATA "" length CDATA #REQUIRED>
 <!ELEMENT score EMPTY>
 <!-- frame is the starting offset for translation of dna sequences which gives the lowest pvalues for the provided protein motifs -->
 <!ATTLIST score strand (both|forward|reverse) #REQUIRED frame (a|b|c) #IMPLIED combined_pvalue CDATA #REQUIRED evalue CDATA #REQUIRED>
 <!-- within each sequence the seg tags are expected to be ordered by start ascending -->
-<!ELEMENT seg (data,hit+)>
+<!ELEMENT seg (data,hit*)>
 <!ATTLIST seg start CDATA #REQUIRED>
 <!ELEMENT data (#PCDATA)>
 <!-- within each seg the hit tags are expected to be ordered by pos ascending and then forward strand first -->
@@ -62,7 +62,7 @@
 <!ELEMENT runtime EMPTY>
 <!ATTLIST runtime cycles CDATA #REQUIRED seconds CDATA #REQUIRED>
 ]>
-<mast version="4.8.1" release="Tue Feb 28 17:11:35 EST 2012">
+<mast version="4.8.1" release="Mon Jun 25 12:20:25 EST 2012">
 	<model>
 		<command_line>mast /home/james/meme/scripts/../tests/meme/meme.adh.tcm - -oc /home/james/meme/scripts/../tests/results/mast -nohtml -nostatus -df stdin -dna -seqp</command_line>
 		<max_correlation>0.60</max_correlation>
@@ -73,8 +73,8 @@
 		<adj_hit_pvalue value="y"/>
 		<max_hit_pvalue>0.0001</max_hit_pvalue>
 		<max_weak_pvalue>0.0001</max_weak_pvalue>
-		<host>tlb-squirrel</host>
-		<when>Tue Feb 28 17:27:38 2012</when>
+		<host>tbl-squirrel</host>
+		<when>Mon Jun 25 12:50:46 2012</when>
 	</model>
 	<alphabet type="amino-acid" bg_source="preset">
 		<letter symbol="A" bg_value="0.070"/>
@@ -98,13 +98,13 @@
 		<letter symbol="W" bg_value="0.016"/>
 		<letter symbol="Y" bg_value="0.022"/>
 	</alphabet>
-	<motifs source="/home/james/meme/scripts/../tests/meme/meme.adh.tcm" name="/home/james/meme/scripts/../tests/meme/meme.adh.tcm" last_mod_date="Tue Feb 28 17:06:39 2012">
+	<motifs source="/home/james/meme/scripts/../tests/meme/meme.adh.tcm" name="/home/james/meme/scripts/../tests/meme/meme.adh.tcm" last_mod_date="Fri Jun 22 17:44:15 2012">
 		<motif id="motif_1" num="1" name="1" width="21" best_f="LITGCSSGIGKAIAKHFHKEG"/>
 		<motif id="motif_2" num="2" name="2" width="22" best_f="YCASKFAVRGFTRSMAMEYAPY"/>
 		<correlation motif_a="motif_1" motif_b="motif_2" value="0.34"/>
 	</motifs>
 	<sequences>
-		<database id="db_1" num="1" source="-" name="stdin" last_mod_date="Tue Feb 28 17:27:38 2012" seq_count="4" residue_count="499297" type="nucleotide"/>
+		<database id="db_1" num="1" source="-" name="stdin" last_mod_date="Mon Jun 25 12:50:46 2012" seq_count="4" residue_count="499297" type="nucleotide"/>
 		<sequence id="seq_1_3" db="db_1" num="3" name="gi|7296683|gb|AE003602.1|AE003602" comment="Drosophila melanogaster genomic scaffold 142000013386043 section 3 of 8, complete sequence" length="297266">
 			<score strand="both" combined_pvalue="1.57e-16" evalue="6.3e-16" frame="b"/>
 			<seg start="101626">
@@ -173,5 +173,5 @@ GCGGTCTTGCTGACGGAATAGGCTCCCAGTAGCTATGCGATTAAGATAACGGAGATAAGCATTGAACAACTGAAC
 			<score strand="both" combined_pvalue="3.71e-01" evalue="1.5" frame="a"/>
 		</sequence>
 	</sequences>
-	<runtime cycles="980061" seconds="0.980"/>
+	<runtime cycles="1448090" seconds="1.448"/>
 </mast>

@@ -9,7 +9,7 @@ use warnings;
 
 require Exporter;
 our @ISA = qw(Exporter);
-our @EXPORT_OK = qw(invoke stringify_arg stringify_args);
+our @EXPORT_OK = qw(invoke stringify_arg stringify_args stringify_args2);
 
 use Fcntl qw(SEEK_SET);
 use File::Spec::Functions qw(catfile tmpdir);
@@ -51,6 +51,7 @@ sub invoke {
   my $logger = $opts{LOGGER};
   $logger->trace("sub invoke") if $logger;
   # output truncates?
+  $opts{TRUNCATE} = 1 unless defined $opts{TRUNCATE};
   my $dir = ($opts{TRUNCATE} ? '>' : '>>'); #direction
   # temp file directory
   my $tmpdir = ($opts{TMPDIR} ? $opts{TMPDIR} : &tmpdir());
@@ -73,10 +74,6 @@ sub invoke {
   if (defined($args_ref)) {
     @args = @{$args_ref};
   }
-  # make command line for printing
-  my $cmd = &stringify_args(@nice, $prog, @args);
-  # do redirection
-  my $display_name;
   # check if we're redirecting stdin
   my ($in_old, $in_tmp, $in_nam);
   if (defined($opts{IN_FILE}) || defined($opts{IN_VAR})) {
@@ -88,11 +85,9 @@ sub invoke {
       if (ref($opts{IN_FILE})) { # file handle (we hope)
         my $handle = $opts{IN_FILE};
         open(STDIN, '<&', $handle) or die("Can't redirect STDIN: $!");
-        $display_name = 'input_file';
       } else { # file name (we hope)
         my $name = $opts{IN_FILE};
         open(STDIN, '<', $name) or die("Can't redirect STDIN: $!");
-        $display_name = &stringify_arg($name);
       }
     } else { # read stdin from a temp file which we preload with the var
       $in_tmp = &tempfile('stdin_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1); # make a temporary file
@@ -101,10 +96,7 @@ sub invoke {
       print $in_tmp ${$var_ref}; # write variable to file
       seek($in_tmp, 0, SEEK_SET); # rewind file
       open(STDIN, '<&', $in_tmp) or die("Can't redirect STDIN: $!");
-      $display_name = '$input';
     }
-    $display_name = $opts{IN_NAME} if defined($opts{IN_NAME});
-    $cmd .= ' < ' . $display_name;
   }
   # check for output redirection
   my ($out_old, $err_old);
@@ -121,18 +113,15 @@ sub invoke {
         my $handle = $opts{ALL_FILE};
         open(STDOUT, '>>&', $handle) or die("Can't redirect STDOUT: $!");
         open(STDERR, '>>&', $handle) or die("Can't redirect STDERR: $!");
-        $display_name = 'output_file';
       } else { # file name (we hope)
         my $name = $opts{ALL_FILE};
         open(STDOUT, '>>', $name) or die("Can't redirect STDOUT: $!");
         open(STDERR, '>>', $name) or die("Can't redirect STDERR: $!");
-        $display_name = &stringify_arg($name);
       }
     } else {
       $all_tmp = &tempfile('allout_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1); # make a temporary file
       open(STDOUT, '>>&', $all_tmp) or die("Can't redirect STDOUT: $!");
       open(STDERR, '>>&', $all_tmp) or die("Can't redirect STDERR: $!");
-      $display_name = '$all_messages';
     }
     # turn off buffering so output order is maintained
     my $oldfh;
@@ -142,8 +131,6 @@ sub invoke {
     $| = 1;
     select($oldfh);
     # update command
-    $display_name = $opts{ALL_NAME} if defined($opts{ALL_NAME});
-    $cmd .= ' &'. $dir . ' ' . $display_name;
   } else {
     # check if we're redirecting stdout
     if (defined($opts{OUT_FILE}) || defined($opts{OUT_VAR})) {
@@ -155,19 +142,14 @@ sub invoke {
         if (ref($opts{OUT_FILE})) { # file handle (we hope)
           my $handle = $opts{OUT_FILE};
           open(STDOUT, $dir.'&', $handle) or die("Can't redirect STDOUT: $!");
-          $display_name = 'output_file';
         } else { # file name (we hope)
           my $name = $opts{OUT_FILE};
           open(STDOUT, $dir, $name) or die("Can't redirect STDOUT: $!");
-          $display_name = &stringify_arg($name);
         }
       } else { # send stdout to a temp file which we can read in to the var
         $out_tmp = &tempfile('stdout_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1); # make a temporary file
         open(STDOUT, '>&', $out_tmp) or die("Can't redirect STDOUT: $!");
-        $display_name = '$output_messages';
       }
-      $display_name = $opts{OUT_NAME} if defined($opts{OUT_NAME});
-      $cmd .= ' 1'. $dir . ' ' . $display_name;
     }
     # check if we're redirecting stderr
     if (defined($opts{ERR_FILE}) || defined($opts{ERR_VAR})) {
@@ -179,19 +161,14 @@ sub invoke {
         if (ref($opts{ERR_FILE})) { # file handle (we hope)
           my $handle = $opts{ERR_FILE};
           open(STDERR, $dir.'&', $handle) or die("Can't redirect STDERR: $!");
-          $display_name = 'error_file';
         } else { # file name (we hope)
           my $name = $opts{ERR_FILE};
           open(STDERR, $dir, $name) or die("Can't redirect STDERR: $!");
-          $display_name = &stringify_arg($name);
         }
       } else { # send stderr to a temp file which we can read in to the var
         $err_tmp = &tempfile('stderr_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1); # make a temporary file
         open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
-        $display_name = '$error_messages';
       }
-      $display_name = $opts{ERR_NAME} if defined($opts{ERR_NAME});
-      $cmd .= ' 2' . $dir . ' ' . $display_name;
     }
   }
   # record the time before starting the program
@@ -231,17 +208,17 @@ sub invoke {
     $logger->trace("invoke - checking status") if $logger;
     # check status
     if ($status == -1) {
-      die("Failed to execute command '". $cmd . "': $!");
+      die("Failed to execute command '". &stringify_args2(%opts) . "': $!");
     } elsif ($status & 127) {
       die(sprintf("Process executing command '%s' died with signal %d, %s coredump.",
-          $cmd, ($status & 127), ($status & 128) ? 'with' : 'without'));
+          &stringify_args2(%opts), ($status & 127), ($status & 128) ? 'with' : 'without'));
     } elsif ($status != 0) {
       die(sprintf("Process executing command '%s' exited with value %d indicating failure.", 
-          $cmd, $? >> 8));
+          &stringify_args2(%opts), $? >> 8));
     }
   }
   if (defined($opts{CMD})) {
-    ${$opts{CMD}} = $cmd;
+    ${$opts{CMD}} = &stringify_args2(%opts);
   }
 
   $logger->trace("invoke - returning") if $logger;
@@ -277,6 +254,54 @@ sub stringify_args {
   }
   return join(' ', @dest);
 }
+
+#
+# stringify_args2
+#
+# Convert arguments and redirects into a string
+#
+sub stringify_args2 {
+  my %opts = @_;
+  my $cmd = &stringify_args($opts{PROG}, @{$opts{ARGS}});
+  my $truncate = (defined($opts{TRUNCATE}) ? $opts{TRUNCATE} : 1);
+  my $dir = ($truncate ? '>' : '>>');
+  if (defined($opts{IN_FILE}) || defined($opts{IN_VAR})) {
+    my $name = '$input';
+    if (defined($opts{IN_FILE})) {
+      $name = (ref($opts{IN_FILE}) ? 'input_file' : &stringify_arg($opts{IN_FILE}));
+    }
+    $name = $opts{IN_NAME} if defined($opts{IN_NAME});
+    $cmd .= ' < ' . $name;
+  }
+  if (defined($opts{ALL_FILE}) || defined($opts{ALL_VAR})) {
+    my $name = '$all_messages';
+    if (defined($opts{ALL_FILE})) {
+      $name = (ref($opts{ALL_FILE}) ? 'output_file' : &stringify_arg($opts{ALL_FILE}));
+    }
+    $name = $opts{ALL_NAME} if defined($opts{ALL_NAME});
+    $cmd .= ' &'. $dir . ' ' . $name;
+  } else {
+    if (defined($opts{OUT_FILE}) || defined($opts{OUT_VAR})) {
+      my $name = '$output_messages';
+      if (defined($opts{OUT_FILE})) {
+        $name = (ref($opts{OUT_FILE}) ? 'output_file' : &stringify_arg($opts{OUT_FILE}));
+      } 
+      $name = $opts{OUT_NAME} if defined($opts{OUT_NAME});
+      $cmd .= ' 1'. $dir . ' ' . $name;
+    }
+    # check if we're redirecting stderr
+    if (defined($opts{ERR_FILE}) || defined($opts{ERR_VAR})) {
+      my $name = '$error_messages';
+      if (defined($opts{ERR_FILE})) {
+        $name = (ref($opts{ERR_FILE}) ? 'error_file' : &stringify_arg($opts{ERR_FILE}));
+      }
+      $name = $opts{ERR_NAME} if defined($opts{ERR_NAME});
+      $cmd .= ' 2' . $dir . ' ' . $name;
+    }
+  }
+  return $cmd;
+}
+
 
 sub rewind_slurp_close {
   my ($fh) = @_;

@@ -21,8 +21,13 @@ sub new {
     ->proxy($inputs{service_url})
     ->on_fault(sub{
         my($soap,$result) = @_;
-        print FaultType->new($result->match('//opalFaultOutput'))->getMessage(),"\n";
-        die ref $result ? $result->faultstring : $soap->transport->status,"\n";
+        my $err = FaultType->new($result->match('//opalFaultOutput'))->getMessage();
+        print $err, "\n";
+        if (ref($result)) {
+          die("SOAP FAULT: ", $result->faultstring, " OPAL MSG: ", $err, "\n");
+        } else {
+          die("SOAP TRANSPORT ERROR: ", $soap->transport->status, "\n");
+        }
     });
   my $self = {
     appPort => $soapSocket,

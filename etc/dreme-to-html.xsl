@@ -119,7 +119,7 @@
   </xsl:template>
 
   <xsl:template name="html-body">
-    <body>
+    <body onload="page_loaded()" onpageshow="page_shown(event)" onresize="update_scrollpad()">
       <xsl:call-template name="hidden-data"/>
       <xsl:call-template name="help-popups"/>
       <xsl:call-template name="expanded-motif"/>
@@ -130,6 +130,7 @@
       <xsl:call-template name="description"/>
       <xsl:call-template name="motifs"/>
       <xsl:call-template name="program"/>
+      <div id="scrollpad"></div>
     </body>
   </xsl:template>
 

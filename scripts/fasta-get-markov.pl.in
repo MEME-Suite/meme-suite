@@ -23,6 +23,7 @@ $DNA_ALPHABET = "ACGT";		# DNA sequence alphabet
 $PROT_ALPHABET = "ACDEFGHIKLMNPQRSTVWY";	# protein sequence alphabet
 $ALPHABET = $DNA_ALPHABET;	# sequence alphabet
 $USE_RC = 1;			# combine tuples and their reverse complements
+$NOSTATUS = 0;
 
 $usage = <<USAGE;		# usage message
   USAGE:
@@ -32,6 +33,7 @@ $usage = <<USAGE;		# usage message
 	[-p]		use protein alphabet; default: use DNA alphabet
 	[-norc]		do not combine forward and reverse complement freqs;
 			this is highly recommended for RNA sequences.
+	[-nostatus]	do not print constant status messages.
 
 	Estimate a Markov model from a FASTA file of sequences.
 
@@ -60,18 +62,21 @@ while ($#ARGV >= 0) {
     $USE_RC = 0;				# no reverse complements
   } elsif ($_ eq "-norc") {			# don't combine for. & rc freqs
     $USE_RC = 0;				# no reverse complements
+  } elsif ($_ eq "-nostatus") {
+    $NOSTATUS = 1;
   } else {
     print_usage("$usage", 1);
   }
 }
 
-printf stderr "Using %s alphabet...\n", ($ALPHABET eq $DNA_ALPHABET) ? "DNA" : "PROTEIN";
+printf stderr "Using %s alphabet...\n", ($ALPHABET eq $DNA_ALPHABET) ? "DNA" : "PROTEIN" unless $NOSTATUS;
+
 #
 # read FASTA file
 #
 while (($seq = read_fasta_sequence()) ne "") {
 
-  printf stderr "Seq: %d\r", ++$i;
+  printf stderr "Seq: %d\r", ++$i unless $NOSTATUS;
 
   # Convert U to T for DNA alphabet.
   $seq =~ s/U/T/g if ($ALPHABET eq $DNA_ALPHABET);

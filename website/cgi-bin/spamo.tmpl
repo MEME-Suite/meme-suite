@@ -3,12 +3,85 @@
   <head>
     <title>Spamo - Submission form</title>
     <script src="../meme-suite-menu.js" type="text/javascript"></script>
+    <script src="../site.js" type="text/javascript"></script>
     <link href="../site.css" rel="stylesheet" type="text/css" />
     <link rel="icon" type="image/png" href="../images/memesuite_icon.png">
     <link rel="shortcut icon" type="image/x-icon" href="../images/memesuite_icon.ico">
     <script src="../spamo.js" type="text/javascript"></script>
   </head>
   <body onload="on_page_show();" onpageshow="if (event.persisted) on_page_show();">
+    <!-- Help Popups -->
+    <div class="pop_content" style="display:none" id="pop_sequences" >
+      <p>Select a file of <a href="../doc/fasta-format.html">FASTA formatted</a>
+      DNA sequences or paste in actual <a href="../doc/fasta-format.html"
+      >FASTA formatted</a> DNA sequences to analyse motif spacings.</p>
+      <p>See the <a href="../examples/sample-dna-Klf1.fa">sample sequences</a> 
+      to get an idea of input that works well for SpaMo.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" style="display:none" id="pop_primary">
+      <p>Spamo expects a DNA <a href="../doc/meme-format.html">motif</a> file. 
+      Only the first motif will be used. See the <a 
+      href="../doc/examples/memechip_example_output_files/dreme.txt"
+      >sample motif file</a>.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" style="display:none" id="pop_secondaries">
+      <p>SpaMo can use databases installed on the server or search a user 
+      uploaded database in <a href="../doc/meme-format.html">MEME</a> DNA motif 
+      format by selecting the "Upload Your Own Database" option. For more 
+      information browse the 
+      <a href="get_db_list.cgi?db_names=motif_db.csv&mode=doc&is_motif_db=1"
+      >supported databases</a>.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" style="display:none" id="pop_secondaries_file">
+      <p>An uploaded database is a normal <a 
+      href="../doc/meme-format.html">MEME</a> DNA motif file with lots of 
+      motifs. The uploaded database must be smaller than 5MB.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" style="display:none" id="pop_email">
+      <p>The email is used to notify you of your results.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" style="display:none" id="pop_job_description">
+      <p>The job description will be included in the notification email you 
+      receive and in the SpaMo output.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" style="display:none" id="pop_dumpseqs">
+      <p>This writes out a text file for every primary and secondary motif which
+      has a significant spacing. The text file contains fields which from left 
+      to right are:</p>
+      <ol>
+        <li>A portion of the sequence in lower case with the motif 
+        matches in upper case.</li>
+        <li>The position of the secondary match within the sequence 
+        portion.</li>
+        <li>The fragment of the sequence which matched the primary 
+        motif.</li>
+        <li>The strand which matched the primary motif.</li>
+        <li>The fragment of the sequence which matched the secondary
+        motif.</li>
+        <li>The strand which matched the secondary motif.</li>
+        <li>Secondary site is on the same (s) or opposite (o) strand
+        to the primary site.</li>
+        <li>Secondary site is upstream (u) or downstream (d) of the 
+        primary site.</li>
+        <li>The gap between the primary and secondary site.</li>
+        <li>The name of the sequence.</li>
+      <ol>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <!-- Page Starts -->
     <table>
       <tr>
         <td class="menu_col">
@@ -43,7 +116,7 @@
               <h2 class="meme">Input the sequences</h2>
               <div class="subcontent">
                 <h4 class="meme">Enter DNA sequences in which you want to analyse motif spacings
-                <div class="help" onclick="show_toggle('pop_sequences')">?</div></h4>
+                <div class="help" onclick="help_popup(this, 'pop_sequences')"></div></h4>
                 <input type="file" class="meme" name="sequences" id="sequences"/>
                 or
                 <input type="checkbox" class="meme" name="use_pasted" id="use_pasted" value="1"
@@ -51,28 +124,13 @@
                 <label for="use_pasted">paste the sequences</label>
                 <textarea class="meme" rows="5" cols="60" style="padding-top:5px;" 
                     name="pasted_sequences" id="pasted_sequences"></textarea>
-                <span class="pop_reference">
-                  <div class="pop_content" style="display:none" id="pop_sequences" >
-                  <p>Select a file of <a href="../doc/fasta-format.html"
-                  >FASTA formatted</a> DNA sequences or paste in 
-                  actual <a href="../doc/fasta-format.html">FASTA formatted</a> 
-                  DNA sequences to analyse motif spacings.
-                  </p>
-                  <p>See the 
-                  <a href="../examples/sample-dna-Klf1.fa">sample sequences</a> 
-                  to get an idea of input that works well for SpaMo.</p>
-                  <div style="float:right; bottom:0px;">
-                  [<a href="javascript:show_toggle('pop_sequences')">close</a> ]
-                  </div>
-                  </div>
-                </span>
               </div>
               <!-- /sequences -->
               <!-- primary motif -->
               <h2 class="meme">Input the primary motif</h2>
               <div class="subcontent">
                 <h4 class="meme">Enter a motif to use as the primary
-                <div class="help" onclick="show_toggle('pop_primary')">?</div></h4>
+                <div class="help" onclick="help_popup(this, 'pop_primary')"></div></h4>
                 <input type="file" class="meme" name="primary_motif" id="primary_motif">
                 <span id="inline_span" style="<!-- TMPL_UNLESS NAME=inline_motifs -->display:none<!-- /TMPL_UNLESS -->">
                   or
@@ -90,17 +148,6 @@
                 value="<!-- TMPL_VAR NAME=inline_motifs -->">
                 <input type="hidden" id="inline_count" 
                 value="<!-- TMPL_VAR NAME=inline_count -->">
-                <span class="pop_reference">
-                <div class="pop_content" style="display:none" id="pop_primary">
-                <p>Spamo expects a DNA <a href="../doc/meme-format.html"
-                >motif</a> file. Only the first motif will be 
-                used. See the <a href="../doc/examples/memechip_example_output_files/dreme.txt"
-                >sample motif file</a>.</p>
-                <div style="float:right; bottom:0px;">
-                [<a href="javascript:show_toggle('pop_primary')">close</a>]
-                </div>
-                </div>
-                </span>
               </div>
               <!-- /primary motif -->
               <!-- secondary motifs -->
@@ -109,42 +156,17 @@
                 <select name="motif_db" id="secondary_db" onchange="on_ch_db()">
                   <option value="upload" style="font-style:italic;">Upload Your Own Database</option>
                   <!-- TMPL_LOOP NAME=dbs -->
-                  <option value="<!-- TMPL_VAR ESCAPE=HTML NAME=db_id -->" 
-                  <!-- TMPL_IF NAME=selected -->selected<!-- /TMPL_IF -->
-                  ><!-- TMPL_VAR NAME=db_name --></option>
+                  <!-- TMPL_INCLUDE NAME="db.tmpl" -->
                   <!-- /TMPL_LOOP -->
                 </select> 
-                <div class="help" onclick="show_toggle('pop_secondaries')">?</div><br>
-                <span class="pop_reference">
-                <div class="pop_content" style="display:none" id="pop_secondaries">
-                <p>SpaMo can use databases installed on the server or search a user
-                uploaded database in <a href="../doc/meme-format.html">MEME</a> DNA motif format 
-                by selecting the "Upload Your Own Database" option.
-                For more information browse the 
-                <a href="get_db_list.cgi?db_names=motif_db.csv&mode=doc&is_motif_db=1">supported databases</a>.</p>
-                <div style="float:right; bottom:0px;">
-                [<a href="javascript:show_toggle('pop_secondaries')">close</a>]
-                </div>
-                </div>
-                </span>
+                <div class="help" onclick="help_popup(this, 'pop_secondaries')"></div><br>
               </div>
               <div id="db_upload_div" style="display:none">
                 <h2 class="meme">Input secondary motifs to upload</h2>
                 <div class="subcontent">
                   <h4 class="meme">Select a <a href="../doc/meme-format.html">MEME</a> motif database file.
-                     <div class="help" onclick="show_toggle('pop_secondaries_file')">?</div></h4>
+                     <div class="help" onclick="help_popup(this, 'pop_secondaries_file')"></div></h4>
                   <input type="file" name="motif_db_upload" id="db_upload" class="meme"><br>
-                  <span class="pop_reference">
-                    <div class="pop_content" style="display:none" id="pop_secondaries_file">
-                    <p>An uploaded database is a normal <a 
-                    href="../doc/meme-format.html">MEME</a> DNA motif file with 
-                    lots of motifs. The uploaded database must be smaller than 
-                    5MB.</p>
-                    <div style="float:right; bottom:0px;">
-                    [<a href="javascript:show_toggle('pop_secondaries_file')">close</a>]
-                    </div>
-                    </div>
-                  </span>
                 </div>
               </div>
               <!-- /secondary motifs -->
@@ -153,35 +175,18 @@
               <div class="subcontent">
                 <!-- email -->
                 <h4 class="meme">Enter your <a href="../help_email.html">email address</a>.
-                  <div class="help" onclick="show_toggle('pop_email')">?</div></h4>
+                  <div class="help" onclick="help_popup(this, 'pop_email')"></div></h4>
                 <input type="email" name="email" id="email" size="40"
                     class="meme"/>
                 <h4 class="meme">Re-enter your email address.</h4>
                 <input type="email" name="email_confirm" id="email_confirm" 
                     size="40" class="meme"/><br>
-                <span class="pop_reference">
-                  <div class="pop_content" style="display:none" id="pop_email">
-                  <p>The email is used to notify you of your results.</p>
-                  <div style="float:right; bottom:0px;">
-                  [<a href="javascript:show_toggle('pop_email')">close</a> ]
-                  </div>
-                  </div>
-                </span>
                 <!-- /email -->
                 <!-- description -->
                 <!--
                 <h4 class="meme" style="padding-top:10px;">Optionally enter a job description.
-                  <div class="help" onclick="show_toggle('pop_job_description')">?</div></h4>
+                  <div class="help" onclick="help_popup(this, 'pop_job_description')"></div></h4>
                 <textarea name="description" cols="60" rows="2" class="meme"></textarea>
-                <span class="pop_reference">
-                  <div class="pop_content" style="display:none" id="pop_job_description">
-                  <p>The job description will be included in the notification email
-                  you receive and in the SpaMo output.</p>
-                  <div style="float:right; bottom:0px;">
-                    [<a href="javascript:show_toggle('pop_job_description')">close</a> ]
-                  </div>
-                  </div>
-                </span>
                 -->
                 <!-- /description -->
               </div>
@@ -202,35 +207,7 @@
                 <input type="checkbox" class="meme" name="dumpseqs" 
                 id="dumpseqs" value="1">
                 <label for="dumpseqs">Dump matches to file</label>
-                <div class="help" onclick="show_toggle('pop_dumpseqs')">?</div>
-                <span class="pop_reference">
-                  <div class="pop_content" style="display:none" id="pop_dumpseqs">
-                  <p>This writes out a text file for every primary and secondary
-                  motif which has a significant spacing. The text file contains 
-                  fields which from left to right are:</p>
-                  <ol>
-                    <li>A portion of the sequence in lower case with the motif 
-                    matches in upper case.</li>
-                    <li>The position of the secondary match within the sequence 
-                    portion.</li>
-                    <li>The fragment of the sequence which matched the primary 
-                    motif.</li>
-                    <li>The strand which matched the primary motif.</li>
-                    <li>The fragment of the sequence which matched the secondary
-                    motif.</li>
-                    <li>The strand which matched the secondary motif.</li>
-                    <li>Secondary site is on the same (s) or opposite (o) strand
-                    to the primary site.</li>
-                    <li>Secondary site is upstream (u) or downstream (d) of the 
-                    primary site.</li>
-                    <li>The gap between the primary and secondary site.</li>
-                    <li>The name of the sequence.</li>
-                  <ol>
-                  <div style="float:right; bottom:0px;">
-                  [<a href="javascript:show_toggle('pop_dumpseqs')">close</a> ]
-                  </div>
-                  </div>
-                </span>
+                <div class="help" onclick="help_popup(this, 'pop_dumpseqs')"></div>
               </div>
               <!-- Search and clear buttons -->
               <div style="margin-left:auto; margin-right:auto; width:15em; clear:both;">
@@ -240,31 +217,10 @@
               </div>
             </fieldset>
           </form>
-          <table style="width:100%;font-weight:bold;font-size:0.6em;">
-            <tr>
-              <td style="text-align:left;">Version <!-- TMPL_VAR NAME=version --></td>
-              <td style="text-align:center;">Please send comments and questions to: 
-              <a href="mailto:<!-- TMPL_VAR NAME=help_email -->"><!-- TMPL_VAR NAME=help_email --></a></td>
-              <td style="text-align:right;">Powered by <a href="http://nbcr.net/software/opal/">Opal</a></td>
-            </tr>
-          </table>
-          <hr>
-          <table style="margin-left:auto; margin-right:auto; font-size:0.7em;">
-           <tr style="text-align:center;">
-             <td style="padding:5px;"><a href="../intro.html">Home</a></td>
-             <td style="padding:5px;"><a href="../intro.html">Submit a Job</a></td>
-             <td style="padding:5px;"><a href="../documentation.html">Documentation</a></td>
-             <td style="padding:5px;"><a href="../downloads.html">Downloads</a></td>
-             <td style="padding:5px;"><a href="../resources.html">User Support</a></td>
-             <td style="padding:5px;"><a href="../alternates.html">Alternate Servers</a></td>
-             <td style="padding:5px;"><a href="../doc/authors.html">Authors</a></td>
-             <td style="padding:5px;"><a href="../doc/cite.html">Citing</a></td>
-            </tr>
-          </table>
+          <!-- TMPL_INCLUDE NAME="footer.tmpl" -->
           </div>
         </td>
       </tr>
     </table>
   </body>
 </html>
-

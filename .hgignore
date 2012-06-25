@@ -94,6 +94,7 @@ syntax: regexp
 ^scripts/fasta-get-markov$
 ^scripts/fasta-hamming-enrich(\.py)?$
 ^scripts/fasta-make-index$
+^scripts/fasta-most$
 ^scripts/fasta-shuffle-letters$
 ^scripts/fasta-subsample$
 ^scripts/fasta-unique-names$

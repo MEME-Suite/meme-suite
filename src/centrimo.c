@@ -52,6 +52,8 @@ const char* CENTRIMO_USAGE =
   "     --oc <output dir>        allow overwriting; default: 'centrimo_out'\n"
   "     --bgfile <background>    background frequency model for PWMs;\n"
   "                               default: base frequencies in input sequences\n"
+  "     --seqlen <length>        use sequences with this length; default: use\n"
+  "                               sequences with the same length as the first\n"
   "     --motif <ID>             only scan with this motif; options may be\n"
   "                               repeated to specify more than one motif;\n"
   "                               default: scan with all motifs\n"
@@ -106,6 +108,7 @@ typedef struct options {
   char* output_dirname;         // Name of the output directory
   char* seq_source;             // Name of file containg sequences.
   ARRAYLST_T* motif_sources;    // Names of files containing motifs.
+  int seq_len;                  // Only accept sequences with this length
 
   double score_thresh;          // Minimum value of site score (bits).
 
@@ -191,11 +194,12 @@ static void process_command_line(
 ) {
 
   // Define command line options.
-  const int num_options = 14;
+  const int num_options = 15;
   cmdoption const centrimo_options[] = {
     {"bgfile", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
+    {"seqlen", REQUIRED_VALUE},
     {"score", REQUIRED_VALUE},
     {"motif", REQUIRED_VALUE},
     {"motif-pseudo", REQUIRED_VALUE},
@@ -224,6 +228,8 @@ static void process_command_line(
   options->output_dirname = "centrimo_out";
   options->seq_source = NULL;
   options->motif_sources = arraylst_create();
+
+  options->seq_len = 0; // get the length from the first sequence
 
   options->score_thresh = DEFAULT_SCORE_THRESH;
 
@@ -296,6 +302,9 @@ static void process_command_line(
       // Set output directory with clobber
       options->output_dirname = option_value;
       options->allow_clobber = TRUE;
+    }
+    else if (strcmp(option_name, "seqlen") == 0) {
+      options->seq_len = atoi(option_value);
     }
     else if (strcmp(option_name, "score") == 0){
       options->score_thresh = atof(option_value);
@@ -692,28 +701,33 @@ static void output_centrimo_text(CENTRIMO_OPTIONS_T *options, int motifN,
 /*************************************************************************
  * Read all the sequences into an array of SEQ_T
  *************************************************************************/
-static void read_sequences(ALPH_T alph, char *seq_file_name, 
-    SEQ_T ***sequences, int *seq_num) {
+static void read_sequences(ALPH_T alph, char *seq_file_name,
+    SEQ_T ***sequences, int *seq_num, int *seq_skipped, int *seq_len) {
   const int max_sequence = 32768; // unlikely to be this big
-  int i, seq_len, move;
+  int i, move;
   FILE * seq_fh = fopen(seq_file_name, "r");
   if (!seq_fh) die("failed to open sequence file `%s'", seq_file_name);
   read_many_fastas(alph, seq_fh, max_sequence, seq_num, sequences);
   if (fclose(seq_fh) != 0) die("failed to close sequence file\n");
-  seq_len = get_seq_length((*sequences)[0]);
+  if (*seq_len == 0) *seq_len = get_seq_length((*sequences)[0]);
   move = 0;
-  for (i = 1; i < *seq_num; i++) {
-    if (seq_len == get_seq_length((*sequences)[i])) {
+  for (i = 0; i < *seq_num; i++) {
+    if (*seq_len == get_seq_length((*sequences)[i])) {
       if (move > 0) (*sequences)[i-move] = (*sequences)[i];
     } else {
       fprintf(stderr, "Skipping sequence %s as its length (%d) does not "
-          "match the first sequence (%d).\n", get_seq_name((*sequences)[i]),
-          get_seq_length((*sequences)[i]), seq_len);
+          "match the expected length (%d).\n", get_seq_name((*sequences)[i]),
+          get_seq_length((*sequences)[i]), *seq_len);
+      free_seq((*sequences)[i]);
       move++;
     }
   }
   *seq_num -= move;
+  *seq_skipped = move;
   for (i--; i >= *seq_num; i--) (*sequences)[i] = NULL;
+  *sequences = mm_realloc(*sequences, sizeof(SEQ_T*) * (*seq_num));
+  if (*seq_num == 0) die("Failed to find a single sequence with the"
+      " expected length %d\n", *seq_len);
 }
 
 /*************************************************************************
@@ -882,7 +896,7 @@ int main(int argc, char *argv[]) {
   CENTRIMO_OPTIONS_T options;
   SEQ_SITES_T seq_sites;
   SITE_COUNTS_T counts;
-  int seqN, motifN, seqlen, db_i, motif_i, i;
+  int seqN, seq_skipped, motifN, seqlen, db_i, motif_i, i;
   double log_pvalue_thresh;
   SEQ_T** sequences = NULL;
   ARRAY_T* bg_freqs = NULL;
@@ -901,8 +915,9 @@ int main(int argc, char *argv[]) {
   process_command_line(argc, argv, &options);
 
   // load the sequences
-  read_sequences(options.alphabet, options.seq_source, &sequences, &seqN);
-  seqlen = (seqN ? get_seq_length(sequences[0]) : 0);
+  seqlen = options.seq_len;
+  read_sequences(options.alphabet, options.seq_source, &sequences, &seqN,
+      &seq_skipped, &seqlen);
   // calculate a sequence background (unless other background is given)
   if (!options.bg_source) {
     bg_freqs = calc_bg_from_fastas(options.alphabet, seqN, sequences);
@@ -977,6 +992,7 @@ int main(int argc, char *argv[]) {
     jsonwr_start_object_value(json);
     jsonwr_str_prop(json, "source", options.seq_source);
     jsonwr_lng_prop(json, "count", seqN);
+    jsonwr_lng_prop(json, "skipped", seq_skipped);
     jsonwr_end_object_value(json);
     // output the motif dbs
     jsonwr_property(json, "motif_dbs");

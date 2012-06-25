@@ -53,9 +53,13 @@ SED_VER = -e 's%@SERVICE_VERSION@%$(VERSION)%'
 
 
 ETCFILES = \
+  ame_template.html \
+  ame_template.css \
+  ame_template.js \
   beadstring.xsl \
   bkg.jpg \
   block-diagram.xsl \
+  centrimo_graph.js \
   centrimo_template.html \
   centrimo_template.css \
   centrimo_template.js \
@@ -63,9 +67,9 @@ ETCFILES = \
   cisml-to-gff3.xsl \
   cisml-to-html.xsl \
   cisml-to-text.xsl \
+  delay_draw.js \
   dreme-to-html.xsl \
   dreme-to-text.xsl \
-  eps_context.js \
   fimo-to-gff3.xsl \
   fimo-to-html.xsl \
   fimo-to-text.xsl \
@@ -79,7 +83,9 @@ ETCFILES = \
   mcast-to-text.xsl \
   mcast-to-wiggle.xsl \
   meme.css \
-  meme-chip.tmpl \
+  meme-chip_template.html \
+  meme-chip_template.css \
+  meme-chip_template.js \
   meme-to-html.xsl \
   meme.doc \
   motif_logo.js \
@@ -138,6 +144,7 @@ etc_DATA = \
   delay_draw.js.xsl \
   dreme-to-html.css.xsl \
   dreme-to-html.js.xsl \
+  eps_context.js \
   centrimo_config.xml \
   fimo_config.xml \
   glam2_config.xml \

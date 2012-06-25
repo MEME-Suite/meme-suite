@@ -115,7 +115,7 @@ static char *gomo_dts = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"n
     "\t\t\t version CDATA #REQUIRED\n"
     "\t\t\t release CDATA #REQUIRED\n"
     "\t\t\t>\n"
-    "\t\t<!ELEMENT program (gomapfile, seqscorefile+)>\n"
+    "\t\t<!ELEMENT program (gomapfile, seqscorefile*)>\n"
     "\t\t<!ATTLIST program\n"
     "\t\t\t\t name CDATA #REQUIRED\n"
     "\t\t\t\t cmd CDATA #REQUIRED\n"

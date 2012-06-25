@@ -70,7 +70,7 @@ function parse_colour(colour) {
     return {'red': 128, 'green': 128, 'blue': 0, 'alpha': 255};
   } else if (colour == "purple") { // #800080
     return {'red': 128, 'green': 0, 'blue': 128, 'alpha': 255};
-  } else if (colour == "fuchsia") { // #FF00FF
+  } else if (colour == "fuchsia" || colour == "magenta") { // #FF00FF
     return {'red': 255, 'green': 0, 'blue': 255, 'alpha': 255};
   } else if (colour == "white") { // #FFFFFF
     return {'red': 255, 'green': 255, 'blue': 255, 'alpha': 255};
@@ -82,7 +82,7 @@ function parse_colour(colour) {
     return {'red': 0, 'green': 0, 'blue': 128, 'alpha': 255};
   } else if (colour == "blue") { // #0000FF
     return {'red': 0, 'green': 0, 'blue': 255, 'alpha': 255};
-  } else if (colour == "aqua") { // #00FFFF
+  } else if (colour == "aqua" || colour == "cyan") { // #00FFFF
     return {'red': 0, 'green': 255, 'blue': 255, 'alpha': 255};
   } else if (colour == "teal") { // #008080
     return {'red': 0, 'green': 128, 'blue': 128, 'alpha': 255};

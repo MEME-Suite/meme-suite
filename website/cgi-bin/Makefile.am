@@ -54,16 +54,19 @@ MEME_FILES = \
 WEBSITE_TEMPLATES = \
   centrimo.tmpl \
   centrimo_verify.tmpl \
+  db.tmpl \
   dreme.tmpl \
   dreme_verify.tmpl \
   db_list_view.tmpl \
   fimo_verify.tmpl \
+  footer.tmpl \
   glam2_verify.tmpl \
   glam2scan_verify.tmpl \
   gomo_verify.tmpl \
   mast_verify.tmpl \
   mcast_verify.tmpl \
   meme_verify.tmpl \
+  meme-chip.tmpl \
   meme-chip_verify.tmpl \
   motif_input.tmpl \
   spamo.tmpl \

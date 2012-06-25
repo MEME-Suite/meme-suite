@@ -50,6 +50,7 @@ MEME_FILES = \
   mast-intro.html \
   mast-output.html \
   mcast-intro.html \
+  meme-chip.js \
   meme-download.html \
   meme-faq.html \
   meme-input.html \
@@ -59,7 +60,7 @@ MEME_FILES = \
   metameme-intro.html \
   metameme.css \
   motif_discovery.html \
-	motif_input.css \
+  motif_input.css \
   motif_input.js \
   motif_search.html \
   sample.database \
@@ -67,7 +68,8 @@ MEME_FILES = \
   selectdb.js \
   showhide.js \
   site.css \
-	spamo.js \
+  site.js \
+  spamo.js \
   $(TAIL) \
   template-css.js \
   template-header.js \
