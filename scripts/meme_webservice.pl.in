@@ -198,7 +198,7 @@ if (defined($negfile)) {
   my $psp_minw = $minw < $MINPSPW ? $MINPSPW : $minw;
   my $psp_maxw = $maxw > $MAXPSPW ? $MAXPSPW : $maxw;
   my @pspgen_args = ('-pos', $sequences, '-neg', $negfile, '-alpha', $psp_alph, 
-    '-minw', $psp_minw, '-maxw', $psp_maxw, '-arbitraryOK');
+    '-minw', $psp_minw, '-maxw', $psp_maxw);
   push(@pspgen_args, '-maxrange', '-triples') if ($psp_alph eq 'prot');
   run_prog(
     PROG => 'psp-gen', 
