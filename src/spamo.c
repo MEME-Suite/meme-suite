@@ -749,7 +749,87 @@ static void retrieve_seq_info(
   SEQUENCE_T *sequence
 ) {
   char chaine2[12];
-  char *chaine=strstr(sequence->desc,"chr");
+  char *chaine;
+  if (strlen(sequence->desc)!=0){
+  	chaine=strstr(sequence->desc,"chr");
+  	int h;
+  	int g;
+  	int len;
+  	h=0;
+  	g=0;
+
+  	while(chaine[h]!=':'){
+  	  chaine2[g]=chaine[h];
+  	  h++;
+  	  g++;
+  	}
+  	chaine2[g]='\0';
+  	len=strlen(chaine2);
+  	sequence->chrom = mm_malloc(sizeof(char) * (len + 1));
+  	memcpy(sequence->chrom, chaine2, sizeof(char) * len);
+  	sequence->chrom[len]='\0';
+
+  	h++;
+  	g=0;
+  	while(chaine[h]!='-'){
+
+  		chaine2[g]=chaine[h];
+  		h++;
+  		g++;
+    }
+  	chaine2[g]='\0';
+
+  	sequence->start=atoi(chaine2);
+
+  	h++;
+  	g=0;
+  	while(chaine[h]!=' '){
+
+  		chaine2[g]=chaine[h];
+
+  		h++;
+  	  g++;
+  	}
+  	chaine2[g]='\0';
+
+  	sequence->end=atoi(chaine2);
+
+  }
+  else{
+  	chaine=strstr(sequence->name,"chr");
+  	int h;
+  	int g;
+  	int len;
+  	h=0;
+  	g=0;
+
+  	while(chaine[h]!=':'){
+  	  chaine2[g]=chaine[h];
+  	  h++;
+  	  g++;
+  	}
+  	chaine2[g]='\0';
+  	len=strlen(chaine2);
+  	sequence->chrom = mm_malloc(sizeof(char) * (len + 1));
+  	memcpy(sequence->chrom, chaine2, sizeof(char) * len);
+  	sequence->chrom[len]='\0';
+
+  	h++;
+  	g=0;
+  	while(chaine[h]!='-'){
+
+  		chaine2[g]=chaine[h];
+  		h++;
+  		g++;
+  	}
+  	chaine2[g]='\0';
+
+  	sequence->start=atoi(chaine2);
+
+  	sequence->end=sequence->start+sequence->length;
+
+
+  }/*
   int h;
   int g;
   int len;
@@ -766,7 +846,7 @@ static void retrieve_seq_info(
 	sequence->chrom = mm_malloc(sizeof(char) * (len + 1));
 	memcpy(sequence->chrom, chaine2, sizeof(char) * len);
 	sequence->chrom[len]='\0';
-
+	DEBUG_FMT(NORMAL_VERBOSE, "chaine2 %s \n", sequence->chrom);
 	h++;
 	g=0;
 	while(chaine[h]!='-'){
@@ -776,19 +856,23 @@ static void retrieve_seq_info(
 	  g++;
 	}
 	chaine2[g]='\0';
+	DEBUG_FMT(NORMAL_VERBOSE, "chaine2 %s \n", chaine2);
 	sequence->start=atoi(chaine2);
-
+	DEBUG_FMT(NORMAL_VERBOSE, "start %d \n", sequence->start);
 	h++;
 	g=0;
 	while(chaine[h]!=' '){
 
 	  chaine2[g]=chaine[h];
+	  //DEBUG_FMT(NORMAL_VERBOSE, "chaine2 %c \n", chaine2[g]);
 	  h++;
 	  g++;
 	}
 	chaine2[g]='\0';
+	DEBUG_FMT(NORMAL_VERBOSE, "chaine2 %s \n", chaine2);
 	sequence->end=atoi(chaine2);
-
+	DEBUG_FMT(NORMAL_VERBOSE, "end %d \n", sequence->end);
+	*/
 
 }
 /**************************************************************************
@@ -834,12 +918,15 @@ static void calculate_filtered_sequences(
           "sequences", &fasta_fp)) exit(EXIT_FAILURE);
     read_many_fastas(DNA_ALPH, fasta_fp, MAX_SEQ, &count, &all_sequences);
     fclose(fasta_fp);
+
     DEBUG_FMT(NORMAL_VERBOSE, "Loaded %d Sequences\n", count);
+
     ((SEQUENCE_DB_T*)arraylst_get(i,*sequences_db))->loaded = count;
 
     tooshort_count = 0;
 
     // create our set, ensuring no duplicate ids
+
     seqs = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, free);
     for (j = 0; j < count; ++j) {
       current = all_sequences[j];
