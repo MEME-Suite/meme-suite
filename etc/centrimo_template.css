@@ -70,6 +70,9 @@ table.hide_negtsites .col_negtsites {
 table.hide_nbinstested .col_nbinstested {
   display: none;
 }
+table.hide_score .col_score {
+  display: none;
+}
 table.hide_positive_binomial .col_positive_binomial {
   display: none;
 }

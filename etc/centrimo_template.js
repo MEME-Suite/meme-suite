@@ -608,7 +608,7 @@ function update_sequences_IDs_list(motif_ID) {
   $('matching_intersection_number').innerHTML=results.length;
   $('matching_intersection_percentage').innerHTML=Math.round(results.length/data['sequence_db']['count']*1000)/10;
   // Write sequences into the text area
-  $('matching_intersection_sequences').innerHTML=results.join("\n");
+  $('matching_intersection_sequences').innerHTML=results.sort().join("\n");
 }
 
 /*
@@ -740,6 +740,7 @@ function post_load_setup() {
   }
   else {
     $('CB_show_blocation').style.display='none';
+    $("CB_show_all_peaks").style.display='none';
   }
   if (!data['options']['neg_sequences']) {
     $('CB_show_negbsites').style.display='none';
@@ -749,6 +750,9 @@ function post_load_setup() {
     $('CB_show_negative_binomial').style.display='none';
     $('CB_show_MCC').style.display='none';
     $('CB_filter_on_negbintest').style.display='none';
+  }
+  if (data['options']['optimize_score']) {
+    $('show_score').checked=true;
   }
   $('title_img').setAttribute('alt',data['program']);
   document.title=data['program'];
@@ -762,6 +766,7 @@ function post_load_setup() {
   toggle_column("hide_negtsites", $("show_negtsites").checked);
   toggle_column("hide_negative_binomial", $("show_negative_binomial").checked);
   toggle_column("hide_nbinstested", $("show_nbinstested").checked);
+  toggle_column("hide_score", $("show_score").checked);
   toggle_column("hide_OEbins", $("show_all_peaks").checked);
   make_PM_table();
   recreate_table=true; // Recreate CEM table while creating the graph (max probability location)
@@ -1202,8 +1207,10 @@ function make_CEM_table() {
       }
       if (j==0) {
         add_text_cell(row, motifs['max_prob'].toExponential(1), "col_maxprob");
-        add_text_cell(row, motifs['highest_peak'], "col_problocation");
+        add_text_cell(row, Math.floor(motifs['highest_peak']), "col_problocation");
         add_text_cell(row, motifs['n_bins_tested'], "col_nbinstested");
+        add_text_cell(row, motifs['score'].toFixed(2), "col_score");
+        
       }
       else { // Do not show unique information
         add_text_cell(row, '', "col_maxprob");

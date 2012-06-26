@@ -60,7 +60,12 @@ const char* CENTRIMO_USAGE = "USAGE: centrimo [options] <sequence file> <motif f
     "                               default: %.3g\n"
     "     --score <S>              score threshold for PWMs, in bits;\n"
     "                               sequences without a site with score >= <S>\n"
-    "                               are ignored; default: %.1g\n"
+    "                               are ignored;\n"
+    "                               default: %.1g\n"
+    "     --optimize_score         search for optimized score above the threshold\n"
+    "                               given by '--score' argument. Slow computation\n"
+    "                               due to multiple tests;\n"
+    "                               default: false\n"
     "     --ethresh <thresh>       evalue threshold for including in results;\n"
     "                               default: %g\n"
     "     --maxbin <width>         maximum width of the central region (bin) to\n"
@@ -109,6 +114,7 @@ typedef struct options {
   BOOLEAN_T noseq; // Do not store sequences in HTML output
   BOOLEAN_T neg_sequences; // Use a set of negative sequences
   BOOLEAN_T disc; // Use Fisher Exact Test
+  BOOLEAN_T optimize_score;
   RBTREE_T *selected_motifs; // IDs of requested motifs.
 
   char* description; // description of job
@@ -185,22 +191,22 @@ typedef struct struc_score {
 
 #define SCORE_BLOCK 20
 
+/*************************************************************************
+ * Routines to destroy data
+ *************************************************************************/
 static void destroy_Int(void *Int) {
   int* int_cast = (int*) Int;
   free(int_cast);
 }
-
 static void destroy_score(void *score) {
   SCORE_T *score_cast = (SCORE_T*) score;
   arraylst_destroy(destroy_Int, score_cast->positions);
   free(score_cast);
 }
-
 static void destroy_stats(void *stats) {
   MOTIF_STATS_T *stats_cast = (MOTIF_STATS_T*) stats;
   free(stats_cast);
 }
-
 static void destroy_ID(void *Char) {
   char *char_cats = (char*) Char;
   free(char_cats);
@@ -213,7 +219,7 @@ static void destroy_ID(void *Char) {
  *	3) then on motif name (< alphabetical)
  * Takes pointers to pointers to MOTIF_STATS_T.
  *************************************************************************/
-static int motif_stats_compar(const void *s1, const void *s2) {
+static int motif_stats_compare_pval(const void *s1, const void *s2) {
   MOTIF_STATS_T *m_stats1, *m_stats2;
   double diff1;
   int diff2;
@@ -231,6 +237,19 @@ static int motif_stats_compar(const void *s1, const void *s2) {
   return diff3;
 }
 
+static int compare_score(const void * a, const void * b) {
+  const SCORE_T *a_score, *b_score;
+  a_score = *((SCORE_T**) a);
+  b_score = *((SCORE_T**) b);
+  if (a_score->score < b_score->score) {
+    return 1;
+  }
+  else if (b_score->score < a_score->score) {
+    return -1;
+  }
+  return 0;
+}
+
 /***********************************************************************
  Free memory allocated in options processing
  ***********************************************************************/
@@ -245,8 +264,8 @@ static void cleanup_options(CENTRIMO_OPTIONS_T *options) {
 static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *options) {
 
   // Define command line options.
-  const int num_options = 17;
-  cmdoption const centrimo_options[] = { { "bgfile", REQUIRED_VALUE }, { "o", REQUIRED_VALUE }, { "oc", REQUIRED_VALUE }, { "score", REQUIRED_VALUE }, { "motif", REQUIRED_VALUE }, { "motif-pseudo", REQUIRED_VALUE }, { "ethresh", REQUIRED_VALUE }, { "maxbin", REQUIRED_VALUE }, { "norc", NO_VALUE }, { "flip", NO_VALUE }, { "desc", REQUIRED_VALUE }, { "dfile", REQUIRED_VALUE }, { "local", NO_VALUE }, { "noseq", NO_VALUE }, { "neg", REQUIRED_VALUE }, { "disc", NO_VALUE }, { "verbosity", REQUIRED_VALUE } };
+  const int num_options = 18;
+  cmdoption const centrimo_options[] = { { "bgfile", REQUIRED_VALUE }, { "o", REQUIRED_VALUE }, { "oc", REQUIRED_VALUE }, { "score", REQUIRED_VALUE }, { "motif", REQUIRED_VALUE }, { "motif-pseudo", REQUIRED_VALUE }, { "ethresh", REQUIRED_VALUE }, { "maxbin", REQUIRED_VALUE }, { "norc", NO_VALUE }, { "flip", NO_VALUE }, { "desc", REQUIRED_VALUE }, { "dfile", REQUIRED_VALUE }, { "local", NO_VALUE }, { "noseq", NO_VALUE }, { "neg", REQUIRED_VALUE }, { "disc", NO_VALUE }, { "verbosity", REQUIRED_VALUE }, { "optimize_score", NO_VALUE } };
 
   int option_index = 0;
 
@@ -259,6 +278,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   options->noseq = FALSE;
   options->neg_sequences = FALSE;
   options->disc = FALSE;
+  options->optimize_score = FALSE;
   options->description = NULL;
   options->desc_file = NULL;
   options->bg_source = NULL;
@@ -330,6 +350,9 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     }
     else if (strcmp(option_name, "score") == 0) {
       options->score_thresh = atof(option_value);
+    }
+    else if (strcmp(option_name, "optimize_score") == 0) {
+      options->optimize_score = TRUE;
     }
     else if (strcmp(option_name, "desc") == 0) {
       options->description = option_value;
@@ -426,19 +449,6 @@ static void track_site(SEQ_SITES_T* seq_sites, double score, int start, char str
   site->strand = strand;
 }
 
-int cmp_score_t(const void * a, const void * b) {
-  const SCORE_T *a_score, *b_score;
-  a_score = *((SCORE_T**) a);
-  b_score = *((SCORE_T**) b);
-  if (a_score->score < b_score->score) {
-    return 1;
-  }
-  else if (b_score->score < a_score->score) {
-    return -1;
-  }
-  return 0;
-}
-
 /*************************************************************************
  * Calculate the log-odds score for each possible motif site in the
  * sequence and record the sites of the best. Apply a count to each
@@ -528,35 +538,17 @@ static double window_enrichment(int window, double window_sites, long total_site
 }
 
 /*************************************************************************
- * Return the best stat of an array according to their p-values
+ * MCC
+ *
+ * Compute the Matthews Coefficient Correlation
  *************************************************************************/
-static int find_best_stat_index(ARRAYLST_T* array_stats) {
-  MOTIF_STATS_T* stats, *best_stats;
-  int i = 0;
-  int best_stats_i = 0;
-  best_stats = arraylst_get(0, array_stats);
-  for (i = 1; i < arraylst_size(array_stats); i++) {
-    stats = (MOTIF_STATS_T*) arraylst_get(i, array_stats);
-    if (stats->log_pvalue < best_stats->log_pvalue) {
-      best_stats = stats;
-      best_stats_i = i;
-    }
-  }
-  return best_stats_i;
-}
-/*************************************************************************
- * Return the best stat of an array according to their p-values
- *************************************************************************/
-static MOTIF_STATS_T* find_best_stat(ARRAYLST_T* array_stats) {
-  return arraylst_get(find_best_stat_index(array_stats), array_stats);
-}
-
 static double MCC(double bin_sites, double total_sites, double neg_bin_sites, double neg_total_sites) {
   double TP = bin_sites;
   double FP = neg_bin_sites;
   double FN = total_sites - bin_sites;
   double TN = neg_total_sites - neg_bin_sites;
-  return (TP * TN - FP * FN) / sqrt((TP + FP) * (TP + FN) * (TN + FP) * (TN + FN));
+  double tmp = (TP + FP) * (TP + FN) * (TN + FP) * (TN + FN);
+  return (tmp == 0) ? 0 : (TP * TN - FP * FN) / sqrt(tmp);
 }
 
 /*************************************************************************
@@ -601,13 +593,13 @@ static inline MOTIF_STATS_T* create_empty_stat(MOTIF_DB_T* db, MOTIF_T* motif, S
 }
 
 /*************************************************************************
- compute_stats
-
- Computes the enrichment of a single motif in each window
- centered at a given position.
- If fisher==TRUE, does discriminative enrichment between the
- positive and negative sequences.  Otherwise, does local
- enrichment (window vs rest of sequence).
+ * compute_stats
+ *
+ * Computes the enrichment of a single motif in each window
+ * centered at a given position.
+ * If fisher==TRUE, does discriminative enrichment between the
+ * positive and negative sequences.  Otherwise, does local
+ * enrichment (window vs rest of sequence).
  *************************************************************************/
 static ARRAYLST_T* compute_stats(int max_window, // maximum window width to try
     int sequence_length, // length of all input sequences
@@ -666,6 +658,7 @@ static ARRAYLST_T* compute_stats(int max_window, // maximum window width to try
       1 // allows short-circuit computation
           );
       stats->negative_central_sites = negative_window_counts;
+      stats->negative_binomial = window_enrichment(0, negative_window_counts, negative_counts->total_sites, bins, max_bins);
     }
     else
       // compute the Binomial test
@@ -708,22 +701,22 @@ static ARRAYLST_T* compute_stats(int max_window, // maximum window width to try
     stats = (MOTIF_STATS_T*) arraylst_get(i, array_stats);
     stats->n_windows_tested = n_windows_tested; // associate the correct number of windows tested
   }
-
-  stats = find_best_stat(array_stats);
+  arraylst_qsort(motif_stats_compare_pval, array_stats);
+  stats = arraylst_get(0, array_stats);
   DEBUG_FMT(HIGHER_VERBOSE, "best bin: loc %d width %d bin_sites: %g total_sites: %ld "
   "p_success %.5f p-value: %.2e windows_tested: %d max_window %d score %f\n", stats->bin_location, stats->central_window+1, stats->central_sites, stats->total_sites, stats->central_prob, stats->log_pvalue, stats->n_windows_tested, max_window, score);
   return array_stats;
 }
 
 /*************************************************************************
- calculate_overlap
-
- Return the number of overlapping values between two tuples of numbers
+ * calculate_overlap
+ *
+ * Return the number of overlapping values between two tuples of numbers
  *************************************************************************/
 static int calculate_overlap(TUPLE_OVERLAP_T tuple1, TUPLE_OVERLAP_T tuple2) {
   int i, score = 0, mini, maxi;
   TUPLE_OVERLAP_T other_tuple;
-  if (MIN(tuple1.n1,tuple2.n1) == tuple1.n1) { // catch the minimal value and assign which is the other tuple
+  if (MIN(tuple1.n1,tuple2.n1) == tuple1.n1) { // Catch the minimal value and assign which is the other tuple
     mini = tuple1.n1;
     maxi = tuple1.n2;
     other_tuple = tuple2;
@@ -734,32 +727,38 @@ static int calculate_overlap(TUPLE_OVERLAP_T tuple1, TUPLE_OVERLAP_T tuple2) {
     other_tuple = tuple1;
   }
 
-  for (i = mini; i <= maxi; i++) { // for every numbers in a tuple
-    if (i == other_tuple.n1 && other_tuple.n1 <= other_tuple.n2) { // if this number exists in the other tuple
-      score++; // increase overlap
-      other_tuple.n1++; // this number exists in both tuples, check that the next number (+1) also exists in both tuples
+  for (i = mini; i <= maxi; i++) { // For every numbers in a tuple
+    if (i == other_tuple.n1 && other_tuple.n1 <= other_tuple.n2) { // If this number exists in the other tuple
+      score++; // Increase overlap
+      other_tuple.n1++; // This number exists in both tuples, check that the next number (+1) also exists in both tuples
     }
   }
   return score;
 }
 
 /*************************************************************************
- remove_redundant
+ * remove_redundant
+ *
+ * Given an arraylst of stats struct, it will remove all duplicated results
+ * based on bin locations and bin width
  *************************************************************************/
 static void remove_redundant(ARRAYLST_T* array_stats) {
-  if (arraylst_size(array_stats) < 2)
+  if (arraylst_size(array_stats) < 2) // No need to continue if there is less than two stats
     return;
-  int maximum_allowed_overlap = 0;
+  int maximum_allowed_overlap = 0; // Defines the maximum allowed overlap between stats
   int overlap;
   int i = 1, j;
   MOTIF_STATS_T* current_stats, *best_stats;
-  while (i < arraylst_size(array_stats)) {
+  while (i < arraylst_size(array_stats)) { // For each stats (tested stats)
     current_stats = (MOTIF_STATS_T*) arraylst_get(i, array_stats);
+    // Create the tuple
     TUPLE_OVERLAP_T tuple_current = { current_stats->bin_location - (current_stats->central_window + 1) / 2, current_stats->bin_location + (current_stats->central_window + 1) / 2 };
-    for (j = 0; j < i; j++) {
+    for (j = 0; j < i; j++) { // For each stats better than the tested one (better stats)
       best_stats = (MOTIF_STATS_T*) arraylst_get(j, array_stats);
+      // Create the reference tuple
       TUPLE_OVERLAP_T tuple_best = { best_stats->bin_location - (best_stats->central_window + 1) / 2, best_stats->bin_location + (best_stats->central_window + 1) / 2 };
-      overlap = calculate_overlap(tuple_current, tuple_best);
+      overlap = calculate_overlap(tuple_current, tuple_best); // Compute overlap between tuples
+      // If overlap > maximum allowed overlap, delete the tested stats
       if (overlap > maximum_allowed_overlap) {
         free(current_stats);
         arraylst_remove(i, array_stats);
@@ -1133,6 +1132,11 @@ static PSSM_T* make_pssm(ARRAY_T* bg_freqs, MOTIF_T *motif) {
   return pssm;
 }
 
+/*************************************************************************
+ * test_counts_sites
+ *
+ * For a given counts struct, make sure that the sum of each site is equals to total sites value
+ *************************************************************************/
 static void test_counts_sites(SITE_COUNTS_T *counts) {
   int i;
   double sum_check = 0, sum_diff;
@@ -1146,14 +1150,27 @@ static void test_counts_sites(SITE_COUNTS_T *counts) {
   }
 }
 
+/*************************************************************************
+ * compute_counts
+ *
+ * Given a counts struct, this function will update it using an arraylst of scores.
+ * It will compute all possible scores LOWER than 'previous_score' and HIGHER or EQUALS
+ * to 'score_thresh'. This way, it's possible to create every counts using a loop on
+ * each scores values. This function also return the next lower score (used to initialize
+ * stuff for next loop). Some examples:
+ *
+ * compute_counts(scores, counts, 11, 10) will update counts with all scores > 11 and <= 10
+ * compute_counts(scores, counts, 9, 9) will update counts with all scores >= 9 (without upper
+ * threshold)
+ *************************************************************************/
 static double compute_counts(ARRAYLST_T* scores, SITE_COUNTS_T *counts, double previous_score, double score_thresh) {
   int i, j;
   SCORE_T* score = NULL;
   for (i = 0; i < arraylst_size(scores); i++) { // For each score
     score = (SCORE_T*) arraylst_get(i, scores);
     if ((previous_score > score->score && score_thresh <= score->score) || (previous_score == score_thresh && score->score >= score_thresh)) { // If score is inside thresholds
-      double count = 1.0 / arraylst_size(score->positions); // Compute count
-      for (j = 0; j < arraylst_size(score->positions); j++) { // For each position
+      double count = 1.0 / arraylst_size(score->positions); // Compute count value to add at every position
+      for (j = 0; j < arraylst_size(score->positions); j++) { // For each position of the current score
         counts->sites[*((int*) arraylst_get(j, score->positions))] += count; // Set values into counts
       }
       counts->total_sites++; // Increase total sites
@@ -1164,61 +1181,54 @@ static double compute_counts(ARRAYLST_T* scores, SITE_COUNTS_T *counts, double p
     }
   }
   test_counts_sites(counts);
-  return score->score - 1; // At the end, returns the last score
+  return score->score; // At the end, returns the last score
 }
 
 /*************************************************************************
- all_motifs_in_bins
-
- Search for the sequences containing motifs in their best bin
- Attribute IDSequences_motifs_in_bin of MOTIF_STATS_T is modified
+ * all_sequences_in_bin
+ *
+ * Given a stats struct and an arraylst of scores, this function will find
+ * all sequences containing a motif in his best bin. All sequence IDs are
+ * stored in the IDSequences_motifs_in_bin parameter of stats struct
  *************************************************************************/
-static void all_motifs_in_bins(MOTIF_STATS_T *stats, int seqlen, ARRAYLST_T *scores) {
-  MOTIF_T* motif = stats->motif;
-  stats->IDSequences_motifs_in_bin = arraylst_create();
+static void all_sequences_in_bin(MOTIF_STATS_T *stats, int seqlen, ARRAYLST_T *scores) {
+  MOTIF_T* motif = stats->motif; // Get the motif for a given stats
+  stats->IDSequences_motifs_in_bin = arraylst_create(); // Create the arraylst
+  // Get the minimum and maximum locations of the bin
   double location_bin_min = stats->bin_location - (stats->central_window + 1) / 2;
   double location_bin_max = stats->bin_location + (stats->central_window + 1) / 2;
-  location_bin_max = floor(((seqlen * 2 - 1) / 2) + location_bin_max);
-  location_bin_min = floor(((seqlen * 2 - 1) / 2) + location_bin_min);
+  // Get the adjusted min and max locations based on 'positions' arraylst in scores struct
+  location_bin_max = floor(((seqlen * 2 - 1) / 2) + location_bin_max * 2);
+  location_bin_min = floor(((seqlen * 2 - 1) / 2) + location_bin_min * 2);
   int i, j, k;
   SCORE_T *score;
-  fprintf(stderr, "STATS - Score: %f | Bin_loc: %d | Bin_Width: %d | Bin_MIN: %f | Bin_MAX: %f\n", stats->score, stats->bin_location, stats->central_window + 1, location_bin_min, location_bin_max);
-  for (i = 0; i < arraylst_size(scores); i++) {
+  for (i = 0; i < arraylst_size(scores); i++) { // For each score
     score = (SCORE_T*) arraylst_get(i, scores);
-    if (score->score < stats->score) {
+    if (score->score < stats->score) { // If the score becomes lower than the stats score, exit function
       return;
     }
-    fprintf(stderr, "Score: %f | SeqN: %d | POS:\t", score->score, score->sequence_number);
-    for (j = 0; j < arraylst_size(score->positions); j++) {
-      fprintf(stderr, "%d\t", *((int*) arraylst_get(j, score->positions)));
-    }
-    fprintf(stderr, "\n");
-    for (j = 0; j < arraylst_size(score->positions); j++) {
+    for (j = 0; j < arraylst_size(score->positions); j++) { // For each position in the current score
       int pos = *((int*) arraylst_get(j, score->positions));
-      if (location_bin_min <= pos && pos <= location_bin_max) {
-        fprintf(stderr, "Pos is inside\n");
+      if (location_bin_min <= pos && pos <= location_bin_max) { // If the position in inside bin
+        // Now we need to check that sequence ID is not already stored
         BOOLEAN_T already_in = FALSE;
         for (k = 0; k < arraylst_size(stats->IDSequences_motifs_in_bin); k++) {
           if (*((int*) arraylst_get(k, stats->IDSequences_motifs_in_bin)) == score->sequence_number) {
             already_in = TRUE;
-            fprintf(stderr, "Already exists\n");
             break;
           }
         }
-        if (!already_in) {
+        if (!already_in) { // Store sequence ID
           int *seqN_copy;
           seqN_copy = mm_malloc(sizeof(int));
           *seqN_copy = score->sequence_number;
           arraylst_add(seqN_copy, stats->IDSequences_motifs_in_bin);
-          fprintf(stderr, "Added into array\n");
         }
-      }
-      else {
-        fprintf(stderr, "Outside\n");
       }
     }
   }
-  if (arraylst_size(stats->IDSequences_motifs_in_bin) < stats->central_sites) {
+  // Check that there are more sequences than bin sites
+  if (arraylst_size(stats->IDSequences_motifs_in_bin) < floor(stats->central_sites + 0.5)) {
     fprintf(stderr, "Error: the number of sequences containing motif %s in it's best bin is lower (%d) than calculated value (%f)\n", get_motif_id(motif), arraylst_size(stats->IDSequences_motifs_in_bin), stats->central_sites);
     exit(EXIT_FAILURE);
   }
@@ -1353,6 +1363,7 @@ int main(int argc, char *argv[]) {
     jsonwr_start_object_value(json);
     jsonwr_dbl_prop(json, "motif-pseudo", options.pseudocount);
     jsonwr_dbl_prop(json, "score", options.score_thresh);
+    jsonwr_bool_prop(json, "optimize_score", options.optimize_score);
     jsonwr_dbl_prop(json, "ethresh", options.evalue_thresh);
     jsonwr_lng_prop(json, "maxbin", options.max_window + 1);
     jsonwr_bool_prop(json, "local", options.local);
@@ -1434,7 +1445,7 @@ int main(int argc, char *argv[]) {
     db = dbs[db_i];
     for (motif_i = 0; motif_i < arraylst_size(db->motifs); motif_i++) {
       motif = (MOTIF_T *) arraylst_get(motif_i, db->motifs);
-      DEBUG_FMT(NORMAL_VERBOSE, "Using motif %s (%d/%d) of width %d.\n", get_motif_id(motif), motif_i+1, arraylst_size(db->motifs), get_motif_length(motif));
+      DEBUG_FMT(NORMAL_VERBOSE, "Using motif %s (%d/%d) of width %d.\n", get_motif_id(motif), motif_i+1, motifN, get_motif_length(motif));
       ARRAYLST_T* array_stats = NULL;
       ARRAYLST_T* best_stats_score = NULL;
       // create the pssm
@@ -1448,9 +1459,17 @@ int main(int argc, char *argv[]) {
       ARRAYLST_T* scores = arraylst_create();
       ARRAYLST_T* neg_scores = NULL;
       for (i = 0; i < seqN; i++) {
-        score_sequence(&options, sequences[i], pos_pssm, rev_pssm, &seq_sites, i, scores); // Save scores
+        score_sequence(&options, sequences[i], pos_pssm, rev_pssm, &seq_sites, i, scores); // Save scores for each motif
       }
-      arraylst_qsort(cmp_score_t, scores);
+      arraylst_qsort(compare_score, scores);
+      if (arraylst_size(scores) == 0) {
+        SCORE_T* score = mm_malloc(sizeof(SCORE_T));
+        score->score = 0;
+        score->sequence_number = 0;
+        score->positions = arraylst_create();
+        arraylst_add(0, score->positions);
+        arraylst_add(score, scores);
+      }
       if (options.neg_sequences) { // If using negative dataset
         neg_db = neg_dbs[db_i];
         neg_motif = (MOTIF_T *) arraylst_get(motif_i, neg_db->motifs); // Get the negative motif
@@ -1463,19 +1482,26 @@ int main(int argc, char *argv[]) {
         for (i = 0; i < negseqN; i++) {
           score_sequence(&options, negative_sequences[i], neg_pos_pssm, neg_rev_pssm, &negseq_sites, i, neg_scores); // Save negative scores
         }
-        arraylst_qsort(cmp_score_t, neg_scores);
+        arraylst_qsort(compare_score, neg_scores);
+        if (arraylst_size(neg_scores) == 0) {
+          SCORE_T* neg_score = mm_malloc(sizeof(SCORE_T));
+          neg_score->score = 0;
+          neg_score->sequence_number = 0;
+          neg_score->positions = arraylst_create();
+          arraylst_add(0, neg_score->positions);
+          arraylst_add(neg_score, neg_scores);
+        }
       }
+
       //
       // Compute enrichment of all windows with current motif.
       //
       int position; // Center of window
       int M_length = get_motif_length(motif); // Length of the current motif
-
       int alignment = (M_length % 2 == 0) ? 2 : 1;
       int alignmentSeq = (seqlen % 2 == 0) ? 0 : 1;
       int max_bins = seqlen - M_length + 1;
       int is_centered = (max_bins % 2);
-
       // For each position in the sequences (*2 factor is use to match with original "compute_stats" function)
       int start_pos, end_pos, max_window;
       if (options.local) {
@@ -1503,20 +1529,27 @@ int main(int argc, char *argv[]) {
         }
         // Compute at the specific position
         int current_max_window = (options.max_window != -1) ? MIN(options.max_window,max_window) : max_window;
-
         SITE_COUNTS_T counts = create_empty_count(seqlen); // Create counts
         SITE_COUNTS_T negative_counts;
         if (options.neg_sequences)
           negative_counts = create_empty_count(negseqlen); // Create negative counts
         // Initialize values with highest score
         SCORE_T *score = (SCORE_T*) arraylst_get(0, scores);
-        double thresh_min = score->score;
         double thresh_max = score->score;
         double tmp;
         SCORE_T *last_score = (SCORE_T*) arraylst_get(arraylst_size(scores) - 1, scores);
         double min = last_score->score; // Last possible score
+        double thresh_min = (options.optimize_score) ? score->score : min;
         BOOLEAN_T first_loop = TRUE;
         while (thresh_max >= min) { // For each score from the best to the worst
+          if (thresh_max == thresh_min && thresh_max == min) {
+            if (first_loop)
+              best_stats_score = arraylst_create();
+            break;
+          }
+          if (!options.optimize_score) {
+            thresh_max = thresh_min;
+          }
           tmp = thresh_min; // Save the min threshold for the current loop
           if (options.neg_sequences)
             compute_counts(neg_scores, &negative_counts, thresh_max, thresh_min); // Create negative counts associated to thresholds values
@@ -1528,9 +1561,9 @@ int main(int argc, char *argv[]) {
             best_stats_score = array_stats; // Save results as best ones
           }
           else {
-            MOTIF_STATS_T* best_stats_score_current = find_best_stat(array_stats); // Catch the best stats using the current score
-            MOTIF_STATS_T* best_stats_score_ever = find_best_stat(best_stats_score); // Catch the best stats ever seen
-            if (best_stats_score_current->log_pvalue < best_stats_score_ever->log_pvalue) { // If the current best stats is better than the best seen one
+            MOTIF_STATS_T* best_current = arraylst_get(0, array_stats); // Catch the best stats using the current score
+            MOTIF_STATS_T* best_ever = arraylst_get(0, best_stats_score); // Catch the best stats ever seen
+            if (best_current->log_pvalue < best_ever->log_pvalue) {
               arraylst_destroy(destroy_stats, best_stats_score);
               best_stats_score = array_stats; // Save results as new best results
             }
@@ -1539,6 +1572,7 @@ int main(int argc, char *argv[]) {
             }
           }
         }
+//        print_counts(counts);
         free(counts.sites);
         if (options.neg_sequences)
           free(negative_counts.sites);
@@ -1549,8 +1583,7 @@ int main(int argc, char *argv[]) {
           // the real total number of windows tested for this motif.
 
           if (!options.local) { // CentriMo algorithm: keep only the best result and delete the others
-            int which = find_best_stat_index(best_stats_score);
-            stats = arraylst_remove(which, best_stats_score);
+            stats = arraylst_remove(0, best_stats_score);
             arraylst_add(stats, all_best_stats);
             arraylst_destroy(free, best_stats_score);
           }
@@ -1574,23 +1607,23 @@ int main(int argc, char *argv[]) {
         stats = (MOTIF_STATS_T *) arraylst_get(indice_tmp, best_stats_score); // Get the stats structure
         stats->n_windows_tested = n_windows_tested;
         stats->log_adj_pvalue = LOGEV(log(n_windows_tested), stats->log_pvalue);
-        if ((!options.disc && stats->log_adj_pvalue > log_pvalue_thresh) || (options.disc && stats->MCC_result > 0.1)) { // Keep results if better than threshold
+        if (stats->log_adj_pvalue > log_pvalue_thresh) {
           free(stats);
           arraylst_remove(indice_tmp, best_stats_score);
           indice_tmp--;
         }
         indice_tmp++;
       }
-      arraylst_qsort(motif_stats_compar, best_stats_score); // Sort results for this motif
+      arraylst_qsort(motif_stats_compare_pval, best_stats_score); // Sort results for this motif
       //
       // Move the significant, non-redundant windows into the final array.
       //
       remove_redundant(best_stats_score);
       if (arraylst_size(best_stats_score) > 0 && json) { // If there is a result to ouput
-        stats = (MOTIF_STATS_T *) find_best_stat(best_stats_score);
+        stats = arraylst_get(0, best_stats_score);
         if (!options.noseq) {
           // Search for all sequences containing the current motif in the best bin (only get the peak with the lowest p-value)
-          all_motifs_in_bins(stats, seqlen, scores);
+          all_sequences_in_bin(stats, seqlen, scores);
         }
         // Output JSON results
         SITE_COUNTS_T new_counts = create_empty_count(seqlen);
@@ -1602,6 +1635,7 @@ int main(int argc, char *argv[]) {
         compute_counts(scores, &new_counts, stats->score, stats->score);
         output_motif_json(json, best_stats_score, &new_counts, &new_negative_counts, !options.noseq, options.neg_sequences, options.disc); // Write values into HTML file
         output_site_counts(sites_file, seqlen, db, motif, &new_counts);
+        //print_counts(new_counts);
         free(new_counts.sites);
         if (options.neg_sequences)
           free(new_negative_counts.sites);
