@@ -51,7 +51,7 @@ BUILT_PERL_MOD = MemeWebUtils.pm convert2html.pl
 
 perlmoddir=$(libdir)/perl
 perlmod_SCRIPTS = \
-  $(BUILT_PERL_MOD) \ 
+  $(BUILT_PERL_MOD) \
   CatList.pm \
   DremeSAX.pm \
   ExecUtils.pm \
