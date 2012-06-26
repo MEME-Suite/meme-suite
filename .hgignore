@@ -160,7 +160,6 @@ syntax: regexp
 ^src/mast$
 ^src/mast2txt$
 ^src/mcast$
-^src/meme-xml-html$
 ^src/meme.bin$
 ^src/meme2images$
 ^src/mhmm$

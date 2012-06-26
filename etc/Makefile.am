@@ -86,7 +86,6 @@ ETCFILES = \
   meme-chip_template.html \
   meme-chip_template.css \
   meme-chip_template.js \
-  meme-to-html.xsl \
   meme.doc \
   motif_logo.js \
   prior1.plib \

@@ -142,9 +142,6 @@ int main(
 
   char * text_filename = "meme.txt";
   char * xml_filename = "meme.xml";
-  char * stylesheet_filename = "meme-to-html.xsl";
-  char * helpimg_filename = "help.gif";
-  char * html_filename = "meme.html";
   FILE *text_output = NULL; /* File for text output */
 
 #ifdef PARALLEL
@@ -475,11 +472,7 @@ int main(
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At make_path_to_file\n", mpMyID()); fflush(stderr);
 #endif
-    char * stylesheet_path = make_path_to_file(get_meme_etc_dir(), stylesheet_filename);
     char * xml_path = make_path_to_file(output_dirname, xml_filename);
-    char * html_path = make_path_to_file(output_dirname, html_filename);
-    char * helpimg_path = make_path_to_file(get_meme_etc_dir(), helpimg_filename);
-    char * helpimg_copy_path = make_path_to_file(output_dirname, helpimg_filename);
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At print_meme_file_xml\n", mpMyID()); fflush(stderr);
 #endif
@@ -493,35 +486,9 @@ int main(
       xml_path
     );
 #ifdef DEBUG_PARALLEL
-  fprintf(stderr, "%d: At print_meme_file_html\n", mpMyID()); fflush(stderr);
-#endif
-    print_xml_filename_to_filename_using_stylesheet(
-      xml_path,
-      stylesheet_path, 
-      html_path
-    );
-    // Copy XML to HTML stylesheets to output directory
-    copy_file(helpimg_path, helpimg_copy_path);
-#ifdef DEBUG_PARALLEL
-  fprintf(stderr, "%d: At free stylesheet_path\n", mpMyID()); fflush(stderr);
-#endif
-    myfree(stylesheet_path);
-#ifdef DEBUG_PARALLEL
-  fprintf(stderr, "%d: At free helpimg_path\n", mpMyID()); fflush(stderr);
-#endif
-    myfree(helpimg_path);
-#ifdef DEBUG_PARALLEL
-  fprintf(stderr, "%d: At free helpimg_copy_path\n", mpMyID()); fflush(stderr);
-#endif
-    myfree(helpimg_copy_path);
-#ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At free xml_path\n", mpMyID()); fflush(stderr);
 #endif
     myfree(xml_path);
-#ifdef DEBUG_PARALLEL
-  fprintf(stderr, "%d: At free html_path\n", mpMyID()); fflush(stderr);
-#endif
-    myfree(html_path);
 
     // Free arrays in motif_summaries
     for (i = 0; i < imotif; i++) {
