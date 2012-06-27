@@ -1,0 +1,941 @@
+#!@WHICHPERL@
+=head1 NAME
+
+meme_xml_to_html - Make a MEME HTML output from a MEME XML output.
+
+=head1 SYNOPSIS
+
+meme_xml_to_html <MEME XML file> <MEME HTML file>
+=cut
+
+use strict;
+use warnings;
+
+use Fcntl qw(O_RDONLY);
+
+use HTMLMonolithWr;
+use MemeSAX;
+
+my $etc_dir;
+
+#
+# initialise the global constants
+# 
+sub initialise {
+  # setup etc dir
+  $etc_dir = defined($ENV{MEME_ETC_DIR}) ? $ENV{MEME_ETC_DIR} : '@APPCONFIGDIR@';
+  # setup temporary directory
+  $temp_dir = '@TMP_DIR@';
+  # use the perl default if none is supplied or the replace fails
+  $temp_dir = &tmpdir() if ($temp_dir eq '' || $temp_dir =~ m/^\@TMP[_]DIR\@$/);
+}
+
+sub arguments {
+  # Set Option Defaults
+  my $options = {XML_PATH => undef, HTML_PATH => undef};
+  # General Options
+  my $help = 0; # FALSE
+  my @errors = ();
+  my @dbs = ();
+
+  # get the options from the arguments
+  my $options_success = 0; # FALSE
+  # redirect stderr to a temp file so we can get the error message from GetOptions
+  my $olderr;
+  my $tmperr = tempfile('GetOptions_XXXXXXXXXX', DIR => $temp_dir, UNLINK => 1);
+  open($olderr, ">&STDERR") or die("Can't dup STDERR: $!");
+  open(STDERR, '>&', $tmperr) or die("Can't redirect STDERR to temp file: $!");
+  # parse options
+  $options_success = GetOptions(
+    'help|?'          => \$help,
+  );
+  ($options->{XML_PATH}, $options->{HTML_PATH}) = @ARGV;
+  # display help
+  pod2usage(1) if $help;
+  # reset STDERR
+  open(STDERR, ">&", $olderr) or die("Can't reset STDERR: $!");
+  # read argument parsing errors
+  seek($tmperr, SEEK_SET, 0);
+  while (<$tmperr>) {chomp; push(@errors, $_);}
+  close($tmperr);
+  # check source XML file
+  unless (defined($options->{XML_PATH})) {
+    push(@errors, "No MEME XML file specified");
+  } elsif (not -e $options->{XML_PATH}) {
+    push(@errors, "The MEME XML file specified does not exist");
+  }
+  unless (defined($options->{HTML_PATH})) {
+    push(@errors, "No output file specified");
+  }
+  # print errors
+  foreach my $error (@errors) {
+    print STDERR $error, "\n";
+  }
+  pod2usage(2) if @errors;
+  # return options
+  return $options;
+}
+
+sub start_meme {
+
+}
+sub end_meme {
+
+}
+sub start_training_set {
+
+}
+sub end_training_set {
+
+}
+sub start_alphabet {
+
+}
+sub end_alphabet {
+
+}
+sub handle_alphabet_letter {
+
+}
+sub start_ambigs { 
+
+}
+sub end_ambigs { 
+
+}
+sub handle_ambigs_letter { 
+
+}
+sub handle_sequence { 
+
+}
+sub start_letter_frequencies { 
+
+}
+sub end_letter_frequencies { 
+
+}
+sub start_lf_alphabet_array { 
+
+}
+sub end_lf_alphabet_array { 
+
+}
+sub handle_lf_aa_value { 
+
+}
+sub start_model { 
+
+}
+sub end_model { 
+
+}
+sub handle_command_line { 
+
+}
+sub handle_host { 
+
+}
+sub handle_type {
+
+}
+sub handle_nmotifs {
+
+}
+sub handle_evalue_threshold {
+
+}
+sub handle_object_function {
+
+}
+sub handle_min_width {
+
+}
+sub handle_max_width {
+
+}
+sub handle_minic {
+
+}
+sub handle_wg {
+
+}
+sub handle_ws {
+
+}
+sub handle_endgaps {
+
+}
+sub handle_minsites {
+
+}
+sub handle_maxsites {
+
+}
+sub handle_wnsites {
+
+}
+sub handle_prob {
+
+}
+sub handle_spmap {
+
+}
+sub handle_spfuzz {
+
+}
+sub handle_prior { 
+
+}
+sub handle_beta { 
+
+}
+sub handle_maxiter {
+
+}
+sub handle_distance {
+
+}
+sub handle_num_sequences {
+
+}
+sub handle_num_positions {
+
+}
+sub handle_seed {
+
+}
+sub handle_seqfrac {
+
+}
+sub handle_strands {
+
+}
+sub handle_priors_file {
+
+}
+sub handle_reason_for_stopping {
+
+}
+sub start_background_frequencies {
+
+}
+sub end_background_frequencies {
+
+}
+sub start_bf_alphabet_array {
+
+}
+sub end_bf_alphabet_array {
+
+}
+sub handle_bf_aa_value {
+
+}
+sub start_motifs {
+
+}
+sub end_motifs {
+
+}
+sub start_motif {
+
+}
+sub end_motif {
+
+}
+sub start_scores {
+
+}
+sub end_scores {
+
+}
+sub start_sc_alphabet_matrix { 
+
+}
+sub end_sc_alphabet_matrix {
+
+}
+sub start_sc_am_alphabet_array {
+
+}
+sub end_sc_am_alphabet_array {
+
+}
+sub handle_sc_am_aa_value {
+
+}
+sub start_probabilities {
+
+}
+sub end_probabilities {
+
+}
+sub start_pr_alphabet_matrix {
+
+}
+sub end_pr_alphabet_matrix {
+
+}
+sub start_pr_am_alphabet_array {
+
+}
+sub end_pr_am_alphabet_array {
+
+}
+sub handle_pr_am_aa_value {
+
+}
+sub handle_regular_expression { 
+
+}
+sub start_contributing_site {
+
+}
+sub end_contributing_site {
+
+}
+sub handle_left_flank {
+
+}
+sub start_site {
+
+}
+sub end_site {
+
+}
+sub handle_letter_ref {
+
+}
+sub handle_right_flank {
+
+}
+sub start_scanned_sites_summary {
+
+}
+sub end_scanned_sites_summary {
+
+}
+sub start_scanned_sites {
+
+}
+sub end_scanned_sites {
+
+}
+sub handle_scanned_site {
+
+}
+
+
+# start_meme
+sub start_meme {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called start_meme";
+}
+# end_meme
+sub end_meme {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called end_meme";
+}
+# start_training_set
+sub start_training_set {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called start_training_set";
+}
+# end_training_set
+sub end_training_set {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called end_training_set";
+}
+# start_alphabet
+sub start_alphabet {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called start_alphabet";
+}
+# end_alphabet
+sub end_alphabet {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called end_alphabet";
+}
+# handle_alphabet_letter
+sub handle_alphabet_letter {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_alphabet_letter";
+}
+# start_ambigs
+sub start_ambigs {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called start_ambigs";
+}
+# end_ambigs
+sub end_ambigs {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called end_ambigs";
+}
+# handle_ambigs_letter
+sub handle_ambigs_letter {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_ambigs_letter";
+}
+# handle_sequence
+sub handle_sequence {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_sequence";
+}
+# start_letter_frequencies
+sub start_letter_frequencies {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called start_letter_frequencies";
+}
+# end_letter_frequencies
+sub end_letter_frequencies {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called end_letter_frequencies";
+}
+# start_lf_alphabet_array
+sub start_lf_alphabet_array {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called start_lf_alphabet_array";
+}
+# end_lf_alphabet_array
+sub end_lf_alphabet_array {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called end_lf_alphabet_array";
+}
+# handle_lf_aa_value
+sub handle_lf_aa_value {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_lf_aa_value";
+}
+# start_model
+sub start_model {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called start_model";
+}
+# end_model
+sub end_model {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called end_model";
+}
+# handle_command_line
+sub handle_command_line {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_command_line";
+}
+# handle_host
+sub handle_host {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_host";
+}
+# handle_type
+sub handle_type {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_type";
+}
+# handle_nmotifs
+sub handle_nmotifs {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_nmotifs";
+}
+# handle_evalue_threshold
+sub handle_evalue_threshold {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_evalue_threshold";
+}
+# handle_object_function
+sub handle_object_function {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_object_function";
+}
+# handle_min_width
+sub handle_min_width {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_min_width";
+}
+# handle_max_width
+sub handle_max_width {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_max_width";
+}
+# handle_minic
+sub handle_minic {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_minic";
+}
+# handle_wg
+sub handle_wg {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_wg";
+}
+# handle_ws
+sub handle_ws {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_ws";
+}
+# handle_endgaps
+sub handle_endgaps {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_endgaps";
+}
+# handle_minsites
+sub handle_minsites {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_minsites";
+}
+# handle_maxsites
+sub handle_maxsites {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_maxsites";
+}
+# handle_wnsites
+sub handle_wnsites {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_wnsites";
+}
+# handle_prob
+sub handle_prob {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_prob";
+}
+# handle_spmap
+sub handle_spmap {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_spmap";
+}
+# handle_spfuzz
+sub handle_spfuzz {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_spfuzz";
+}
+# handle_prior
+sub handle_prior {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_prior";
+}
+# handle_beta
+sub handle_beta {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_beta";
+}
+# handle_maxiter
+sub handle_maxiter {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_maxiter";
+}
+# handle_distance
+sub handle_distance {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_distance";
+}
+# handle_num_sequences
+sub handle_num_sequences {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_num_sequences";
+}
+# handle_num_positions
+sub handle_num_positions {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_num_positions";
+}
+# handle_seed
+sub handle_seed {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_seed";
+}
+# handle_seqfrac
+sub handle_seqfrac {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_seqfrac";
+}
+# handle_strands
+sub handle_strands {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_strands";
+}
+# handle_priors_file
+sub handle_priors_file {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_priors_file";
+}
+# handle_reason_for_stopping
+sub handle_reason_for_stopping {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_reason_for_stopping";
+}
+# start_background_frequencies
+sub start_background_frequencies {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called start_background_frequencies";
+}
+# end_background_frequencies
+sub end_background_frequencies {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called end_background_frequencies";
+}
+# start_bf_alphabet_array
+sub start_bf_alphabet_array {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called start_bf_alphabet_array";
+}
+# end_bf_alphabet_array
+sub end_bf_alphabet_array {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called end_bf_alphabet_array";
+}
+# handle_bf_aa_value
+sub handle_bf_aa_value {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_bf_aa_value";
+}
+# start_motifs
+sub start_motifs {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called start_motifs";
+}
+# end_motifs
+sub end_motifs {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called end_motifs";
+}
+# start_motif
+sub start_motif {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called start_motif";
+}
+# end_motif
+sub end_motif {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called end_motif";
+}
+# start_scores
+sub start_scores {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called start_scores";
+}
+# end_scores
+sub end_scores {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called end_scores";
+}
+# start_sc_alphabet_matrix
+sub start_sc_alphabet_matrix {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called start_sc_alphabet_matrix";
+}
+# end_sc_alphabet_matrix
+sub end_sc_alphabet_matrix {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called end_sc_alphabet_matrix";
+}
+# start_sc_am_alphabet_array
+sub start_sc_am_alphabet_array {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called start_sc_am_alphabet_array";
+}
+# end_sc_am_alphabet_array
+sub end_sc_am_alphabet_array {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called end_sc_am_alphabet_array";
+}
+# handle_sc_am_aa_value
+sub handle_sc_am_aa_value {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_sc_am_aa_value";
+}
+# start_probabilities
+sub start_probabilities {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called start_probabilities";
+}
+# end_probabilities
+sub end_probabilities {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called end_probabilities";
+}
+# start_pr_alphabet_matrix
+sub start_pr_alphabet_matrix {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called start_pr_alphabet_matrix";
+}
+# end_pr_alphabet_matrix
+sub end_pr_alphabet_matrix {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called end_pr_alphabet_matrix";
+}
+# start_pr_am_alphabet_array
+sub start_pr_am_alphabet_array {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called start_pr_am_alphabet_array";
+}
+# end_pr_am_alphabet_array
+sub end_pr_am_alphabet_array {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called end_pr_am_alphabet_array";
+}
+# handle_pr_am_aa_value
+sub handle_pr_am_aa_value {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_pr_am_aa_value";
+}
+# handle_regular_expression
+sub handle_regular_expression {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_regular_expression";
+}
+# start_contributing_site
+sub start_contributing_site {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called start_contributing_site";
+}
+# end_contributing_site
+sub end_contributing_site {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called end_contributing_site";
+}
+# handle_left_flank
+sub handle_left_flank {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_left_flank";
+}
+# start_site
+sub start_site {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called start_site";
+}
+# end_site
+sub end_site {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called end_site";
+}
+# handle_letter_ref
+sub handle_letter_ref {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_letter_ref";
+}
+# handle_right_flank
+sub handle_right_flank {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_right_flank";
+}
+# start_scanned_sites_summary
+sub start_scanned_sites_summary {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called start_scanned_sites_summary";
+}
+# end_scanned_sites_summary
+sub end_scanned_sites_summary {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called end_scanned_sites_summary";
+}
+# start_scanned_sites
+sub start_scanned_sites {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called start_scanned_sites";
+}
+# end_scanned_sites
+sub end_scanned_sites {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called end_scanned_sites";
+}
+# handle_scanned_site
+sub handle_scanned_site {
+  my ($info) = @_;
+  my $wr = $info->{wr};
+  print "called handle_scanned_site";
+}
+
+
+
+sub transform_data {
+  my ($opts, $jsonwr) = @_;
+  my $info = {wr => $jsonwr};
+
+  my $sax = new MemeSAX($info, 
+    start_meme => \&start_meme,
+    end_meme => \&end_meme,
+    start_training_set => \&start_training_set,
+    end_training_set => \&end_training_set,
+    start_alphabet => \&start_alphabet,
+    end_alphabet => \&end_alphabet,
+    handle_alphabet_letter => \&handle_alphabet_letter,
+    start_ambigs => \&start_ambigs,
+    end_ambigs => \&end_ambigs,
+    handle_ambigs_letter => \&handle_ambigs_letter,
+    handle_sequence => \&handle_sequence,
+    start_letter_frequencies => \&start_letter_frequencies,
+    end_letter_frequencies => \&end_letter_frequencies,
+    start_lf_alphabet_array => \&start_lf_alphabet_array,
+    end_lf_alphabet_array => \&end_lf_alphabet_array,
+    handle_lf_aa_value => \&handle_lf_aa_value,
+    start_model => \&start_model,
+    end_model => \&end_model,
+    handle_command_line => \&handle_command_line,
+    handle_host => \&handle_host,
+    handle_type => \&handle_type,
+    handle_nmotifs => \&handle_nmotifs,
+    handle_evalue_threshold => \&handle_evalue_threshold,
+    handle_object_function => \&handle_object_function,
+    handle_min_width => \&handle_min_width,
+    handle_max_width => \&handle_max_width,
+    handle_minic => \&handle_minic,
+    handle_wg => \&handle_wg,
+    handle_ws => \&handle_ws,
+    handle_endgaps => \&handle_endgaps,
+    handle_minsites => \&handle_minsites,
+    handle_maxsites => \&handle_maxsites,
+    handle_wnsites => \&handle_wnsites,
+    handle_prob => \&handle_prob,
+    handle_spmap => \&handle_spmap,
+    handle_spfuzz => \&handle_spfuzz,
+    handle_prior => \&handle_prior,
+    handle_beta => \&handle_beta,
+    handle_maxiter => \&handle_maxiter,
+    handle_distance => \&handle_distance,
+    handle_num_sequences => \&handle_num_sequences,
+    handle_num_positions => \&handle_num_positions,
+    handle_seed => \&handle_seed,
+    handle_seqfrac => \&handle_seqfrac,
+    handle_strands => \&handle_strands,
+    handle_priors_file => \&handle_priors_file,
+    handle_reason_for_stopping => \&handle_reason_for_stopping,
+    start_background_frequencies => \&start_background_frequencies,
+    end_background_frequencies => \&end_background_frequencies,
+    start_bf_alphabet_array => \&start_bf_alphabet_array,
+    end_bf_alphabet_array => \&end_bf_alphabet_array,
+    handle_bf_aa_value => \&handle_bf_aa_value,
+    start_motifs => \&start_motifs,
+    end_motifs => \&end_motifs,
+    start_motif => \&start_motif,
+    end_motif => \&end_motif,
+    start_scores => \&start_scores,
+    end_scores => \&end_scores,
+    start_sc_alphabet_matrix => \&start_sc_alphabet_matrix,
+    end_sc_alphabet_matrix => \&end_sc_alphabet_matrix,
+    start_sc_am_alphabet_array => \&start_sc_am_alphabet_array,
+    end_sc_am_alphabet_array => \&end_sc_am_alphabet_array,
+    handle_sc_am_aa_value => \&handle_sc_am_aa_value,
+    start_probabilities => \&start_probabilities,
+    end_probabilities => \&end_probabilities,
+    start_pr_alphabet_matrix => \&start_pr_alphabet_matrix,
+    end_pr_alphabet_matrix => \&end_pr_alphabet_matrix,
+    start_pr_am_alphabet_array => \&start_pr_am_alphabet_array,
+    end_pr_am_alphabet_array => \&end_pr_am_alphabet_array,
+    handle_pr_am_aa_value => \&handle_pr_am_aa_value,
+    handle_regular_expression => \&handle_regular_expression,
+    start_contributing_site => \&start_contributing_site,
+    end_contributing_site => \&end_contributing_site,
+    handle_left_flank => \&handle_left_flank,
+    start_site => \&start_site,
+    end_site => \&end_site,
+    handle_letter_ref => \&handle_letter_ref,
+    handle_right_flank => \&handle_right_flank,
+    start_scanned_sites_summary => \&start_scanned_sites_summary,
+    end_scanned_sites_summary => \&end_scanned_sites_summary,
+    start_scanned_sites => \&start_scanned_sites,
+    end_scanned_sites => \&end_scanned_sites,
+    handle_scanned_site => \&handle_scanned_site
+  );
+  my $fh;
+  sysopen($fh, $opts->{XML_PATH}, O_RDONLY) or die("Unable to open XML file.\n");
+  while (<$fh>) {
+    $sax->parse_more($_);
+  }
+  $sax->parse_done();
+}
+
+sub main {
+  &initialise();
+  my $opts = &arguments();
+  # start writing HTML
+  my $htmlwr = new HtmlMonolithWr($etc_dir, 'meme_template.html', 
+    $opts->{HTML_PATH}, 'meme_data.js' => 'data');
+  # transform the XML into JSON
+  &transform_data($opts, $htmlwr->output());
+  # finish writing HTML
+  $htmlwr->output();
+}
+
+&main();
+1;

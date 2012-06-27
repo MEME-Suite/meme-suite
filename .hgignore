@@ -109,6 +109,7 @@ syntax: regexp
 ^scripts/meme$
 ^scripts/meme-chip$
 ^scripts/meme-get-motif$
+^scripts/meme_xml_to_html$
 ^scripts/metatest$
 ^scripts/mhmm2html$
 ^scripts/psp-gen$

@@ -111,6 +111,7 @@ BUILT_UTILS = \
   meme \
   meme-chip \
   meme-get-motif \
+  meme_xml_to_html \
   meme2meme \
   mhmm2html \
   nmica2meme \

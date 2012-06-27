@@ -117,6 +117,96 @@ sub new {
   return $self;
 }
 
+#
+# Callbacks are
+# start_meme
+# end_meme
+# start_training_set
+# end_training_set
+# start_alphabet
+# end_alphabet
+# handle_alphabet_letter
+# start_ambigs
+# end_ambigs
+# handle_ambigs_letter
+# handle_sequence
+# start_letter_frequencies
+# end_letter_frequencies
+# start_lf_alphabet_array
+# end_lf_alphabet_array
+# handle_lf_aa_value
+# start_model
+# end_model
+# handle_command_line
+# handle_host
+# handle_type
+# handle_nmotifs
+# handle_evalue_threshold
+# handle_object_function
+# handle_min_width
+# handle_max_width
+# handle_minic
+# handle_wg
+# handle_ws
+# handle_endgaps
+# handle_minsites
+# handle_maxsites
+# handle_wnsites
+# handle_prob
+# handle_spmap
+# handle_spfuzz
+# handle_prior
+# handle_beta
+# handle_maxiter
+# handle_distance
+# handle_num_sequences
+# handle_num_positions
+# handle_seed
+# handle_seqfrac
+# handle_strands
+# handle_priors_file
+# handle_reason_for_stopping
+# start_background_frequencies
+# end_background_frequencies
+# start_bf_alphabet_array
+# end_bf_alphabet_array
+# handle_bf_aa_value
+# start_motifs
+# end_motifs
+# start_motif
+# end_motif
+# start_scores
+# end_scores
+# start_sc_alphabet_matrix
+# end_sc_alphabet_matrix
+# start_sc_am_alphabet_array
+# end_sc_am_alphabet_array
+# handle_sc_am_aa_value
+# start_probabilities
+# end_probabilities
+# start_pr_alphabet_matrix
+# end_pr_alphabet_matrix
+# start_pr_am_alphabet_array
+# end_pr_am_alphabet_array
+# handle_pr_am_aa_value
+# handle_regular_expression
+# start_contributing_site
+# end_contributing_site
+# handle_left_flank
+# start_site
+# end_site
+# handle_letter_ref
+# handle_right_flank
+# start_scanned_sites_summary
+# end_scanned_sites_summary
+# start_scanned_sites
+# end_scanned_sites
+# handle_scanned_site
+# 
+#
+#
+#
+#
 sub setHandlers {
   my $self = shift;
   my %handlers = @_;
