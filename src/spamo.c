@@ -352,7 +352,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->load_second_set = FALSE;
   options->create_eps = FALSE;
   options->create_png = FALSE;
-  options->create_for_redundant = TRUE;
+  options->create_for_redundant = FALSE;
   options->dump_seqs = FALSE;
   options->x_axis = 150;
   options->margin = 0;
@@ -669,7 +669,7 @@ static ARRAYLST_T* load_or_calculate_backgrounds(SPAMO_OPTIONS_T *options) {
 
 
 /**************************************************************************
- * Loads the primary motif using the information specified in the options
+ * Loads the primary motif and the secondary motif using the information specified in the options
  * and the pre-calculated background.
  **************************************************************************/
 static void load_motifs(SPAMO_OPTIONS_T *options, ARRAYLST_T *background, ARRAYLST_T **motifs_db, ARRAYLST_T **motifs) {
@@ -687,7 +687,7 @@ static void load_motifs(SPAMO_OPTIONS_T *options, ARRAYLST_T *background, ARRAYL
   	else{
   	  DEBUG_MSG(NORMAL_VERBOSE, "Loading Secondary Motif\n");
   	}
-    arraylst_add(create_motif_db(0, arraylst_get(i,options->motif_files), arraylst_get(i,options->CISML_files)), *motifs_db);
+    arraylst_add(create_motif_db(i, arraylst_get(i,options->motif_files), arraylst_get(i,options->CISML_files)), *motifs_db);
 
     //load the motifs
     mread = mread_create(arraylst_get(i,options->motif_files), OPEN_MFILE);
@@ -1039,8 +1039,9 @@ static void calculate_filtered_sequences(
       }
     }
     DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences\n", duplicate_count);
-    ((SEQUENCE_DB_T*)arraylst_get(i,*sequences_db))->excluded_similar = duplicate_count;
     */
+    ((SEQUENCE_DB_T*)arraylst_get(i,*sequences_db))->excluded_similar = 0;
+
     DEBUG_MSG(NORMAL_VERBOSE, "Trimming Sequences\n");
     //allocate space for the trimmed sequences (in sequential memory)
     *trimmed_sequence_data2 = mm_malloc(sizeof(char) * rbtree_size(seqs) * (trim_len + 1));
@@ -1761,7 +1762,12 @@ void output_model(FILE *xml_output, int argc, char **argv, SPAMO_OPTIONS_T *opti
   output_indent(xml_output, tab, indent + 1);
   fprintf(xml_output, "<seed>%u</seed>\n", options->prng_seed);
   output_indent(xml_output, tab, indent + 1);
-  fprintf(xml_output, "<margin>%d</margin>\n", options->margin);
+  if (options->load_second_set){
+  	fprintf(xml_output, "<margin>%d</margin>\n", options->x_axis);
+  }
+  else{
+  	fprintf(xml_output, "<margin>%d</margin>\n", options->margin);
+  }
   output_indent(xml_output, tab, indent + 1);
   fprintf(xml_output, "<bin_size>%d</bin_size>\n", options->bin);
   output_indent(xml_output, tab, indent + 1);
@@ -1826,37 +1832,41 @@ void output_results2(
 
   secondary_motifs = linklst_create();
   linklst_add(smotif, secondary_motifs);
-  MOTIF_DB_T *primary_db=(MOTIF_DB_T*)arraylst_get(0, *sequences_db);
+  MOTIF_DB_T *primary_db=(MOTIF_DB_T*)arraylst_get(0, *motif_dbs);
   bin_max=smotif->max_in_one_bin;
   DEBUG_MSG(NORMAL_VERBOSE, "Outputting Results\n");
-  sequence_db=(SEQUENCE_DB_T*)arraylst_get(0, *motif_dbs);
+  sequence_db=(SEQUENCE_DB_T*)arraylst_get(0, *sequences_db);
   //create histograms
+
   create_histograms2(options->x_axis, options->bin, bin_max, options->pvalue_cutoff, options->outdir,
       primary_motif, secondary_motifs, options->create_eps, options->create_png, options->create_for_redundant);
   //make xml output file
+  DEBUG_MSG(NORMAL_VERBOSE, "Outputting Results1\n");
   xml_file = make_path_to_file(options->outdir, SPAMO_XML_FILE);
   if ((xml_output = fopen(xml_file, "w")) == NULL) {
     die("Could not open output file \"%s\" for writing.\n", xml_file);
   }
-
+  DEBUG_MSG(NORMAL_VERBOSE, "Outputting Results2\n");
   fputs(xml_indicator, xml_output);
   fputs(spamo_dtd, xml_output);
   fputs("<spamo version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\">\n", xml_output);
   output_model(xml_output, argc, argv, options, bin_max, tab, 1, &buffer, &buffer_len);
   fprintf(xml_output, "%s<files>\n", tab);
+  //xml_output=stderr;
   output_sequence_database(xml_output, sequence_db, tab, 2, &buffer, &buffer_len);
   output_motif_database(xml_output, primary_db, tab, 2, &buffer, &buffer_len);
   //for (i = 0; i < arraylst_size(secondary_dbs); ++i) {
   output_motif_database(xml_output, (MOTIF_DB_T*)arraylst_get(1, *motif_dbs), tab, 2, &buffer, &buffer_len);
   //}
+  DEBUG_MSG(NORMAL_VERBOSE, "Outputting Results3\n");
   fprintf(xml_output, "%s</files>\n", tab);
   fprintf(xml_output, "%s<primary_motif>\n", tab);
   output_motif(xml_output, 0, primary_motif, tab, 2, &buffer, &buffer_len);
-  for (node = linklst_first(secondary_motifs); node != NULL; node = linklst_next(node)) {
-    gmotif = (GROUPED_MOTIF_T*)linklst_get(node);
-    output_secondary_motif(xml_output, gmotif->best, n_secondary_motifs,
-      gmotif->others, options->x_axis, options->bin, tab, 2, &buffer, &buffer_len);
-  }
+  //for (node = linklst_first(secondary_motifs); node != NULL; node = linklst_next(node)) {
+   // gmotif = (GROUPED_MOTIF_T*)linklst_get(node);
+  output_secondary_motif2(xml_output, smotif, n_secondary_motifs,
+      NULL, options->x_axis, options->bin, tab, 2, &buffer, &buffer_len);
+  //}
   fprintf(xml_output, "%s</primary_motif>\n", tab);
   time(&end_time);
   end_clock = clock();
@@ -1946,6 +1956,7 @@ void output_html(SPAMO_OPTIONS_T *options) {
   xml_path = make_path_to_file(options->outdir, SPAMO_XML_FILE);
   xsl_path = make_path_to_file(ETC_DIR, SPAMO_XSL_FILE);
   html_path = make_path_to_file(options->outdir, SPAMO_HTML_FILE);
+  DEBUG_FMT(NORMAL_VERBOSE,"-----xsl %s xml %s html %s\n",xsl_path,xml_path,html_path);
   if (!file_exists(xsl_path)) {
     fprintf(stderr, "Warning: Can not find SpaMo xml to html stylesheet file \"%s\". Skiping creation of html.\n", xsl_path);
     goto cleanup;
@@ -2014,14 +2025,17 @@ int main(int argc, char **argv) {
 	  output_results2(argc, argv, &options, smotif,arraylst_get(0,motifs), &sequence_dbs,&motif_dbs,1, start_time, start_clock);
 	  DEBUG_MSG(NORMAL_VERBOSE, "Cool\n");
 	  arraylst_destroy(destroy_motif_db, motif_dbs);
-	  arraylst_destroy(free, backgrounds);
+	  //arraylst_destroy(free, backgrounds);
 	  arraylst_destroy(free, motifs);
 	  arraylst_destroy(free, sequence_trees);
 	  arraylst_destroy(free, sequence_dbs);
 	  free(trimmed_sequence_data2);
-	  free_array(arraylst_get(0,backgrounds));
-	  free_array(arraylst_get(1,backgrounds));
+	  //free_array(arraylst_get(0,backgrounds));
+	  //free_array(arraylst_get(1,backgrounds));
 	  arraylst_destroy(free, backgrounds);
+	  DEBUG_MSG(NORMAL_VERBOSE, "Cool\n");
+	  output_html(&options);
+
 	  cleanup_options(&options);
 	  return EXIT_SUCCESS;
   }

@@ -12,7 +12,11 @@
 #include "xml-out.h"
 #include "seq-reader-from-fasta.h"
 
-
+#define DEBUG_FMT(debug_level, debug_msg_format, ...) { \
+  if (verbosity >= debug_level) { \
+    fprintf(stderr, debug_msg_format, __VA_ARGS__); \
+  } \
+}
 #define SPAMO_EPS_TEMPLATE_FILE "spamo_template.eps"
 
 const char* xml_indicator = "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n";
@@ -100,18 +104,21 @@ void output_indent(FILE *file, char *tab, int indent) {
  **************************************************************************/
 void output_sequence_database(FILE *xml_output, SEQUENCE_DB_T *db, char *tab, int indent, char **buffer, int *buffer_len) {
   output_indent(xml_output, tab, indent);
+  //DEBUG_FMT(NORMAL_VERBOSE, "Source %s Dbname %s loaded=\"%d\" excluded_too_short=\"%d\" excluded_nomatch=\"%d\" excluded_similar=\"%d\" last_modified=\"%s\"\n", db->source,replace_xml_chars2(db->name, buffer, buffer_len, 0, TRUE), db->loaded, db->excluded_tooshort,db->excluded_nomatch,db->excluded_similar, strtok(ctime(&(db->last_mod)), "\n"));
   fputs("<sequence_db ", xml_output);
   
   fprintf(xml_output, "name=\"%s\" loaded=\"%d\" excluded_too_short=\"%d\"\n",
       replace_xml_chars2(db->name, buffer, buffer_len, 0, TRUE), db->loaded, db->excluded_tooshort);
 
   output_indent(xml_output, tab, indent+2);
+
   fprintf(xml_output, "excluded_no_match=\"%d\" excluded_similar=\"%d\" last_modified=\"%s\"\n", 
       db->excluded_nomatch, db->excluded_similar, strtok(ctime(&(db->last_mod)), "\n"));
 
   output_indent(xml_output, tab, indent+2);
   fprintf(xml_output, "source=\"%s\"", replace_xml_chars2(db->source, buffer, buffer_len, 0, TRUE));
   fputs("/>\n", xml_output);
+
 }
 
 /**************************************************************************
@@ -119,12 +126,14 @@ void output_sequence_database(FILE *xml_output, SEQUENCE_DB_T *db, char *tab, in
  **************************************************************************/
 void output_motif_database(FILE *xml_output, MOTIF_DB_T *db, char *tab, int indent, char **buffer, int *buffer_len) {
   output_indent(xml_output, tab, indent);
+  //DEBUG_FMT(NORMAL_VERBOSE, "Dbid %d \n", db->id);
   fputs("<motif_db ", xml_output);
   if (db->id == 0) {
     fputs("id=\"primary_file\"", xml_output);
   } else {
     fprintf(xml_output, "id=\"db%d\"", db->id);
   }
+  //DEBUG_FMT(NORMAL_VERBOSE, "name %s  loaded=\"%d\" excluded=\"%d\" \n", db->name,db->loaded, db->excluded);
   fprintf(xml_output, " name=\"%s\" loaded=\"%d\" excluded=\"%d\" last_modified=\"%s\"\n",
       replace_xml_chars2(db->name, buffer, buffer_len, 0, TRUE), db->loaded, db->excluded, strtok(ctime(&(db->last_mod)), "\n"));
 
@@ -135,6 +144,7 @@ void output_motif_database(FILE *xml_output, MOTIF_DB_T *db, char *tab, int inde
     output_indent(xml_output, tab, indent+2);
     fprintf(xml_output, "cisml=\"%s\"", replace_xml_chars2(db->cisml, buffer, buffer_len, 0, TRUE));
   }
+
   fputs("/>\n", xml_output);
 }
 
@@ -246,6 +256,44 @@ void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif,
   int i;
   output_indent(xml_output, tab, indent);
   fprintf(xml_output, "<secondary_motif evalue=\"%.2g\">\n", smotif->min_pvalue * n_secondary_motifs);
+
+  output_indent(xml_output, tab, indent + 1);
+  for (i = 0; i < smotif->sig_count; ++i) {
+    sig = smotif->sigs[i];
+    output_indent(xml_output, tab, indent + 1);
+    fprintf(xml_output, "<spacing strand=\"%s\" side=\"%s\" bin=\"%d\" num=\"%d\" pvalue=\"%.2g\"/>\n",
+        (STRAND(sig.quad) == SAME ? "same" : "opposite" ),
+        (SIDE(sig.quad) == LEFT ? "left" : "right" ),
+        sig.bin + 1, smotif->spacings[sig.quad].bins[sig.bin], sig.pvalue);
+  }
+
+  output_motif(xml_output, smotif->db->id, smotif->motif, tab, indent + 1, buffer, buffer_len);
+  output_histogram(xml_output, smotif, margin, bin, tab, indent + 1);
+  if (rmotifs != NULL && linklst_size(rmotifs) > 0) {
+    output_indent(xml_output, tab, indent + 1);
+    fputs("<redundant>\n", xml_output);
+    for (node = linklst_first(rmotifs); node != NULL; node = linklst_next(node)) {
+      output_secondary_motif(xml_output, (SECONDARY_MOTIF_T*)linklst_get(node), n_secondary_motifs,
+        NULL, margin, bin, tab, indent + 2, buffer, buffer_len);
+    }
+    output_indent(xml_output, tab, indent + 1);
+    fputs("</redundant>\n", xml_output);
+  }
+  output_indent(xml_output, tab, indent);
+  fprintf(xml_output, "</secondary_motif>\n");
+}
+/**************************************************************************
+ * Outputs xml for the histogram of the spacings
+ **************************************************************************/
+void output_secondary_motif2(FILE *xml_output, SECONDARY_MOTIF_T *smotif,
+    int n_secondary_motifs, LINKLST_T *rmotifs,
+    int margin, int bin, char *tab, int indent, char **buffer, int *buffer_len) {
+  LINK_T *node;
+  SIGSPACE_T sig;
+  int i;
+  output_indent(xml_output, tab, indent);
+  fprintf(xml_output, "<secondary_motif evalue=\"%.2g\">\n", smotif->min_pvalue * n_secondary_motifs);
+  //DEBUG_FMT(NORMAL_VERBOSE,"motif name %d",smotif->max_in_one_bin);
   output_indent(xml_output, tab, indent + 1);
   for (i = 0; i < smotif->sig_count; ++i) {
     sig = smotif->sigs[i];
@@ -255,6 +303,7 @@ void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif,
         (SIDE(sig.quad) == LEFT ? "left" : "right" ), 
         sig.bin + 1, smotif->spacings[sig.quad].bins[sig.bin], sig.pvalue);
   }
+
   output_motif(xml_output, smotif->db->id, smotif->motif, tab, indent + 1, buffer, buffer_len);
   output_histogram(xml_output, smotif, margin, bin, tab, indent + 1);
   if (rmotifs != NULL && linklst_size(rmotifs) > 0) {
@@ -429,9 +478,11 @@ void create_histograms2(
   for (node = linklst_first(secondary_motifs); node != NULL; node = linklst_next(node)) {
     gmotif = (GROUPED_MOTIF_T*)linklst_get(node);
 	smotif = (SECONDARY_MOTIF_T*)linklst_get(node);
+		fprintf(stderr,"====================");
     create_histogram(margin, binsize, binmax, sigthresh, dir, template,
         primary_motif, smotif, make_eps, make_png);
     //optionally make the histograms for the redundant motifs as well
+    fprintf(stderr,"====================out");
     if (make_for_redundant) {
       LINK_T *other;
       for (other = linklst_first(gmotif->others); other != NULL;
@@ -441,6 +492,7 @@ void create_histograms2(
             make_eps, make_png);
       }
     }
+    fprintf(stderr,"====================out");
   }
   fclose(template);
   free(template_path);
