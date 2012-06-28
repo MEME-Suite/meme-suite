@@ -549,7 +549,7 @@ void update_word_count_histograms(
     // Skip words with ambigous characters.
     if (strspn(word, alphabet) != w) continue;
 
-    // Get the entry for the word in sequence word position table.
+    // Get the entry for the word in sequence word position hash table.
     HASH_TABLE_ENTRY *hte1 = hash_lookup_str(word, swp_ht);
 
     // Get the positions of the word's occurrences in the sequence.
@@ -568,17 +568,19 @@ void update_word_count_histograms(
     // Update word count histogram for this word with weighted counts at its positions.
     //
 
-    // Get the histogram hash_table for the word.
+    // Get the entry for the word in the word count histogram hash table.
     HASH_TABLE_ENTRY *hte2 = hash_lookup_str(word, wch_ht);
 
     // Create the histogram if it doesn't exist.
-    HASH_TABLE hist_ht = NULL;
+    double *hist = NULL;
     if (hte2) {
-      hist_ht = hash_get_entry_value(hte2);
+      hist = hash_get_entry_value(hte2);
     } else {
-      // Create histogram to hold hash table for this word.
-      hist_ht = hash_create(seqlen, hash_destroy);
-      hash_insert_str_value(word, hist_ht, wch_ht);
+      // Create histogram this word and add to word count histogram hash table.
+      int j;
+      Resize(hist, seqlen, double);
+      for (j=0; j<seqlen; j++) hist[j] = 0;
+      hash_insert_str_value(word, hist, wch_ht);
     }
 
     // Update the histogram.
@@ -587,24 +589,14 @@ void update_word_count_histograms(
       // Get position of next occurence occurrence of word.
       int pos = *((int *)linklst_get(node));	// position of occurrence of word
       double weight = not_o[pos];		// (erased) weight of occurrence
-      // Get current weighted count at this position in histogram for this word.
-      HASH_TABLE_ENTRY *hte3 = hash_lookup(NULL, pos, hist_ht);
-      double *weighted_count_ptr = NULL;
-      if (hte3) {
-        weighted_count_ptr = hash_get_entry_value(hte3);
-        *weighted_count_ptr += weight/sum;
-        hash_set_entry_value(weighted_count_ptr, hte3);
-      } else {
-        Resize(weighted_count_ptr, 1, double);
-        *weighted_count_ptr += weight/sum;
-        hash_insert_value(NULL, pos, weighted_count_ptr, hist_ht);
-      }
+      hist[pos] += weight/sum;
       node = linklst_next(node);
     }
 
   } // loop over words in sequence
 
-} // update_word_count_histogram
+} // update_word_count_histograms
+
 
 /**********************************************************************/
 /*
@@ -748,7 +740,7 @@ static void count_words_at_positions_both_strands (
 
     // Add the normalized increments for each word to the count array (histogram)
     // in the hash table entry for that word.
-    update_word_count_histograms(swp_ht, wch_ht, s->not_o, dataset->alphabet);
+    update_word_count_histograms(swp_ht, wch_ht, s->not_o, dataset->alphabet, dataset->max_slength);
 
     // Free the sequence word position hash table.
     hash_destroy(swp_ht);
@@ -1035,49 +1027,75 @@ static HASH_TABLE local_enrichment (
   int npos = pos_dataset->n_samples;
   int nneg = neg_dataset ? neg_dataset->n_samples : npos;
 
-  // Count the number of times each word occurs at each position
+  // create a hash table to contain the (word, value) entries
+  HASH_TABLE ht = hash_create(HT_SIZE1, free);
+
+  // Count the number of times each (masked) word occurs at each position
   // in the positive sequences and create a histogram of the
-  // (weighted) occurrences.
+  // (weighted) occurrences for each (masked) word.
   HASH_TABLE wch_ht = count_words_at_positions(pos_dataset, mask);
-  
-  // Compute the Fisher p-value of each positive word and store
-  // the log(p-value) in the hash table entry for the word.
+
+  //
+  // Find the most significantly enriched region for each word
+  // and store the log(p-value) in the hash table entry for the word.
   // Save the best entry and its log(p-value).
+  //
   char *best_key = "";
   double best_log_pvalue = 0;
   STRING_LIST_T *keys = hash_get_keys(wch_ht);
   int n_keys = get_num_strings(keys);
   char *alphabet = pos_dataset->alphabet;
   int w_key = strlen(get_nth_string(0, keys));
+  int w = strlen(mask);
+  int len = dataset->max_seqlen;
   int i;
-  for (i=0; i<n_keys; i++) {
+  for (i=0; i<n_keys; i++) {			// loop over masked words
     // get the next key
     char *key = get_nth_string(i, keys);
 
+    // Create entry in the (word, value) hash table.
+    // FIXME
+    //ENRICHMENT_STATS *pos_value = hash_get_entry_value(hte1);
+
     // Get the word count histogram.
     HASH_TABLE_ENTRY *hte1 = hash_lookup_str(key, wch_ht);
-    HASH_TABLE hist_ht = hash_get_entry_value(hte1);
+    double *hist = hash_get_entry_value(hte1);
+
+    // FIXME
+    // Convert histogram to cumulative.
 //FIXME
     int j;
     for (j=0; j<pos_dataset->max_slength; j++) {
-      HASH_TABLE_ENTRY *hte2 = hash_lookup(NULL, j, hist_ht); 
-      if (hte2) {
-        double *weight = hash_get_entry_value(hte2);
-        fprintf(stderr, "KEY %s pos %d hist %.3f\n", key, j, *weight);
+      double weight = hist[j];
+      if (weight) {
+        fprintf(stderr, "KEY %s pos %d hist %.3f\n", key, j, weight);
       }
     }
 
-    double *hist = NULL;
-
-//FIXME
-double log_p = 0;
-
-    // record the best entry and its log(p-value)
-    if (best_log_pvalue == 0 || log_p < best_log_pvalue) {
-      best_key = key;
-      best_log_pvalue = log_p;
-    }
-  }
+    // Consider each possible word start.
+    // FIXME just do centered for now
+    int ctr = len/2; 
+    int min_left = ctr - w/2;
+    int max_left = min_left;
+    int left;
+    for (left=min_left; left<=max_left; left++) {
+      // Consider each region width.
+      int rw;
+      int max_rw = MIN(ctr-left, len-left+w/2);
+      for (rw=1; rw<=max_rw; rw++) {
+	// Get the cumulative region count and apply binomial test.
+	//FIXME
+	double log_p = 0;
+	// record the best entry and its log(p-value)
+	if (best_log_pvalue == 0 || log_p < best_log_pvalue) {
+	  best_key = key;
+	  best_log_pvalue = log_p;
+	}
+        // FIXME: need to save the best entry region for each word
+        //pos_value->log_pvalue = log_p;		// save result in positive hash table entry
+      } // loop over widths
+    } // loop over region centers
+  } // loop over masked words
   
   // print the best word
   //printf("best ");
