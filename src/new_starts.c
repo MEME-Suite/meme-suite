@@ -144,8 +144,6 @@ void update_position_list (
     linklst_push(position, value);	// push pointer to integer position
     hash_insert_str_value(key, value, ht);
   } else {				// key seen before
-//FIXME
-if (!strcmp(key, "AAATG")) fprintf(stderr, "ADDING %s\n", key);
     // Add position to list for word.
     LINKLST_T *value = hash_get_entry_value(hte);
     linklst_push(position, value);	// push pointer to integer position
@@ -532,10 +530,11 @@ static HASH_TABLE count_sequences_with_words (
 */
 /**********************************************************************/
 void update_word_count_histograms(
-  HASH_TABLE swp_ht,		// the histogram of sequence word position lists
-  HASH_TABLE wch_ht, 		// the word count histogram hash table
-  double *not_o, 		// probability positions not erased
-  char *alphabet		// sequence alphabet
+  HASH_TABLE swp_ht,		// the hash table of word position lists (for current sequence)
+  HASH_TABLE wch_ht, 		// the hash table of word count histograms (for all sequences)
+  double *not_o, 		// probability positions not erased in current sequence
+  char *alphabet,		// sequence alphabet
+  int seqlen			// length of sequences
 ) {
 
   // Get the words in the current sequence.
@@ -577,7 +576,8 @@ void update_word_count_histograms(
     if (hte2) {
       hist_ht = hash_get_entry_value(hte2);
     } else {
-      hist_ht = hash_create(HT_SIZE1, hash_destroy);
+      // Create histogram to hold hash table for this word.
+      hist_ht = hash_create(seqlen, hash_destroy);
       hash_insert_str_value(word, hist_ht, wch_ht);
     }
 
@@ -676,7 +676,7 @@ static void count_words_at_positions_both_strands (
     char save = '\0';		// character past end of word
 
     // Create a hash table for the current sequence's words.
-    HASH_TABLE swp_ht = hash_create(HT_SIZE1, linklst_destroy);
+    HASH_TABLE swp_ht = hash_create(len, linklst_destroy);
 
     // loop over words in sequence
     for (ii=0,r=seq; ii<m; ii++,r++) {	// position in sequence
@@ -752,8 +752,6 @@ static void count_words_at_positions_both_strands (
 
     // Free the sequence word position hash table.
     hash_destroy(swp_ht);
-//FIXME
-fprintf(stderr, "seq_no %d\n", seq_no);
   } // loop over sequences
 
   // Free stuff.
