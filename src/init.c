@@ -109,6 +109,7 @@ static int seed = 0;			/* random number seed */
 static double seqfrac = 1;		/* fraction of input dataset sequences to use */
 static char *meme_directory = NULL;	/* meme source directory */
 static double max_time = 0;		/* maximum allowed CPU time; ignore if 0 */
+static int rnd = 0;			// round f_ai to this many values
 
 /*
   subroutines
@@ -210,6 +211,7 @@ void init_meme(
      DATA_OPTN(1, mask, <mask>, \t\tuse just the given mask in search for starts, mask = _OPTION_);
      DATA_OPTN(1, kmer, <kmer>, \t\tpreserve <kmer> frequencies when shuffling, kmer = atoi(_OPTION_));
      DATA_OPTN(1, ncopies, <ncopies>, \tmake <ncopies> shuffled copies of each seq, n_copies = atoi(_OPTION_));
+     DATA_OPTN(1, round, <r>, \tround PWM so <r> values of each f_ai (default: no rounding), rnd = atoi(_OPTION_));
      USAGE(\t=====================CLASSIC MEME ONLY=============================);
      DATA_OPTN(1, mod, oops|zoops|anr, \tdistribution of motifs,mod = _OPTION_);
      DATA_OPTN(1, nsites, <sites>, \tnumber of sites for each motif, nsites=atof(_OPTION_));
@@ -438,6 +440,8 @@ void init_meme(
   dataset->invcomp = revcomp;
   dataset->objfun = objfun;
   dataset->objfun_str = objfun_str;
+  dataset->round = rnd;
+
 
   // read in psp file if one given
   if (pspfile) {

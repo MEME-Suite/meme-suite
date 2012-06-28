@@ -77,7 +77,8 @@ LINKLST_T *linklst_create() {
 /*
  * Destroys a linked list, using the passed function to free the items
  */
-void linklst_destroy_all(LINKLST_T *linklst, void(*free_item)(void *)) {
+void linklst_destroy_all(void *linklst_v, void(*free_item)(void *)) {
+  LINKLST_T *linklst = linklst_v;
   LINK_T *current = linklst->first; 
   LINK_T *next;
   while (current != NULL) {
@@ -99,7 +100,7 @@ static void do_nothing(void *ptr) {}
 /*
  * Destroys a linked list but does not free the items
  */
-void linklst_destroy(LINKLST_T * linklst) {
+void linklst_destroy(void *linklst) {
   linklst_destroy_all(linklst, do_nothing);
 }
 

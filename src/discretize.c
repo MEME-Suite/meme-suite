@@ -708,28 +708,32 @@ static double discretize_enrichment(
   DATASET *pos_dataset,			/* the positive dataset */
   DATASET *neg_dataset			/* the negative dataset */
 ) {
+  double log_n_mult_tests;		// number of multiple tests
 
   // Round the motif to have n discrete possible probabilities for each letter.
-  int n = 4;
-  double pseudo = 0.1;
-  round_model(model, pos_dataset, n, pseudo);
+  if (pos_dataset->round > 1) {
+    int n = pos_dataset->round;
+    double pseudo = 0.1;
+    round_model(model, pos_dataset, pos_dataset->round, pseudo);
 
-  // The number of distinct PWM columns is C(alen+n-1, n).
-  int num_distinct_columns_dna[] = {0, 4, 10, 20, 35, 56, 84};
-  int num_distinct_columns_protein[] = {0, 20, 210, 1540, 8855, 42504, 177100};
-  int w = model->w;
-  double log_n_mult_tests;
-  if (pos_dataset->dna) {
-    double alen =  num_distinct_columns_dna[n];	// effective alphabet size
-    if (model->invcomp) {			// adjust for palindromes
-      double n_palindromes = (w%2==0) ? pow(alen, (w/2)) : 0;
-      log_n_mult_tests = log( pow(alen, w)/2 + n_palindromes/2 );
+    // The number of distinct PWM columns is C(alen+n-1, n).
+    int num_distinct_columns_dna[] = {0, 4, 10, 20, 35, 56, 84};
+    int num_distinct_columns_protein[] = {0, 20, 210, 1540, 8855, 42504, 177100};
+    int w = model->w;
+    if (pos_dataset->dna) {
+      double alen =  num_distinct_columns_dna[n];	// effective alphabet size
+      if (model->invcomp) {			// adjust for palindromes
+	double n_palindromes = (w%2==0) ? pow(alen, (w/2)) : 0;
+	log_n_mult_tests = log( pow(alen, w)/2 + n_palindromes/2 );
+      } else {
+	log_n_mult_tests = w * log(alen);
+      }
     } else {
+      double alen = num_distinct_columns_protein[n];	// effective alphabet size
       log_n_mult_tests = w * log(alen);
     }
   } else {
-    double alen =  num_distinct_columns_protein[n];	// effective alphabet size
-    log_n_mult_tests = w * log(alen);
+    log_n_mult_tests = 0;
   }
 
   // Find best probability threshold.

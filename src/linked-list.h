@@ -29,14 +29,14 @@ LINKLST_T *linklst_create();
  * destroys a linked list using the passed function 
  * to deallocate all contained items
  */
-void linklst_destroy_all(LINKLST_T *linklst, void(*free_item)(void *));
+void linklst_destroy_all(void *linklst, void(*free_item)(void *));
 
 /*
  * linklst_destroy
  * destroys a linked list
  * caller must deallocate items themselves
  */
-void linklst_destroy(LINKLST_T *linklst);
+void linklst_destroy(void *linklst);
 
 /*
  * linklst_size

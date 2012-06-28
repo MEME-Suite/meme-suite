@@ -385,6 +385,7 @@ typedef struct Dataset {
   char* negfile;		// name of negative dataset file:
   int kmer;			// size of kmer preserved when shuffling
   int ncopies;			// number of shuffled copies of each sequence
+  int round;			// round f_ai to this many values
 } DATASET;
 
 /* motif occurrence in sequence */

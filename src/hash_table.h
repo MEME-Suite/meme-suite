@@ -41,7 +41,7 @@ HASH_TABLE hash_create(
 );
 
 void hash_destroy(
-  HASH_TABLE ht			/* hash table to destroy */
+  void *ht			/* hash table to destroy */
 );
 
 static void hash_entry_destroy(

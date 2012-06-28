@@ -58,6 +58,8 @@ static int hash_keys(
 {
   int i, p, d;
 
+  if (!key1) return key2 % n;		// no key1
+
   for (i=0, d=1, p=key2; key1[i] != 0; i++, d *= 256) {
     if (d >= two24) d = 1;		/* d<2**23 insures d*key1<2**31 */
     p += (d * key1[i]) % n;
@@ -118,10 +120,11 @@ HASH_TABLE hash_create(
 */
 /**********************************************************************/
 void hash_destroy(
-  HASH_TABLE ht 		/* hash table to destroy */
+  void *htv 				/* hash table to destroy */
 )
 {
   int i;
+  HASH_TABLE ht = htv;
   for (i=0; i < ht->n; i++) {
     HASH_TABLE_ENTRY *hte = ht->table[i];
     while (hte != NULL) {
@@ -226,7 +229,7 @@ char* hash_get_entry_key(
 
 /**********************************************************************/
 /*
-	hash_insert_str
+	hash_insert_str_value
 
 	Insert a <string, int> item into a hash table, where the int
         is equal to DUMMY_INT. This method allows the user to just specify
@@ -289,8 +292,12 @@ BOOLEAN hash_insert_value(
   if ((hte = hash_lookup_internal(key1, key2, ht, &hash_value)) == NULL) {
     /* make a hash-table entry */
     hte = (HASH_TABLE_ENTRY *) mymalloc(sizeof(HASH_TABLE_ENTRY));
-    hte->key1 = (char *) mymalloc (strlen(key1) + 1);
-    strcpy(hte->key1, key1);
+    if (key1) {
+      hte->key1 = (char *) mymalloc (strlen(key1) + 1);
+      strcpy(hte->key1, key1);
+    } else {
+      hte->key1 = NULL;
+    }
     hte->key2 = key2;
     hte->hash_value = hash_value;
     hte->value = value;
@@ -404,11 +411,14 @@ HASH_TABLE_ENTRY *hash_lookup_internal(
   HASH_TABLE_ENTRY *hte = ht->table[*hash_value];
   while (hte != NULL) {
     //fprintf(stderr, "looking up %s\n", key1);
-    if ((hte->key2 == key2) && (!strcmp(hte->key1, key1))) return hte;
+    if ((hte->key2 == key2) && 		// integer keys match AND
+      ((!key1 && !hte->key1) || 	// string keys are NULL OR
+      (key1 && hte->key1 && !strcmp(hte->key1, key1)))) // string keys match
+        return hte;
     hte = hte->next;
   }
   return NULL;
-} // hash_lookup
+} // hash_lookup_internal
 
 /**********************************************************************/
 /*
@@ -427,7 +437,8 @@ HASH_TABLE_ENTRY *hash_lookup(
 {
   int hash;
   return hash_lookup_internal(key1, key2, ht, &hash);
-}
+} // hash_lookup
+
 /**********************************************************************/
 /*
 	hash_lookup_str
