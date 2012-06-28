@@ -20,7 +20,10 @@ void output_indent(FILE *file, char *tab, int indent);
  * Outputs xml for a fasta database
  **************************************************************************/
 void output_sequence_database(FILE *xml_output, SEQUENCE_DB_T *db, char *tab, int indent, char **buffer, int *buffer_len);
-
+/**************************************************************************
+ * Outputs xml for a second fasta database
+ **************************************************************************/
+void output_sequence_database2(FILE *xml_output, SEQUENCE_DB_T *db,SEQUENCE_DB_T *db2,char *tab, int indent, char **buffer, int *buffer_len);
 /**************************************************************************
  * Outputs xml for a motif database
  **************************************************************************/

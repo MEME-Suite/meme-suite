@@ -1817,6 +1817,7 @@ void output_results2(
 ) {
   int bin_max;
   SEQUENCE_DB_T *sequence_db;
+  SEQUENCE_DB_T *sequence_db2;
   LINKLST_T *secondary_motifs;
   FILE *xml_output;
   char *xml_file, *buffer, *tab;
@@ -1836,29 +1837,30 @@ void output_results2(
   bin_max=smotif->max_in_one_bin;
   DEBUG_MSG(NORMAL_VERBOSE, "Outputting Results\n");
   sequence_db=(SEQUENCE_DB_T*)arraylst_get(0, *sequences_db);
+  sequence_db2=(SEQUENCE_DB_T*)arraylst_get(1, *sequences_db);
   //create histograms
 
   create_histograms2(options->x_axis, options->bin, bin_max, options->pvalue_cutoff, options->outdir,
       primary_motif, secondary_motifs, options->create_eps, options->create_png, options->create_for_redundant);
   //make xml output file
-  DEBUG_MSG(NORMAL_VERBOSE, "Outputting Results1\n");
+  //DEBUG_MSG(NORMAL_VERBOSE, "Outputting Results1\n");
   xml_file = make_path_to_file(options->outdir, SPAMO_XML_FILE);
   if ((xml_output = fopen(xml_file, "w")) == NULL) {
     die("Could not open output file \"%s\" for writing.\n", xml_file);
   }
-  DEBUG_MSG(NORMAL_VERBOSE, "Outputting Results2\n");
+  //DEBUG_MSG(NORMAL_VERBOSE, "Outputting Results2\n");
   fputs(xml_indicator, xml_output);
   fputs(spamo_dtd, xml_output);
   fputs("<spamo version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\">\n", xml_output);
   output_model(xml_output, argc, argv, options, bin_max, tab, 1, &buffer, &buffer_len);
   fprintf(xml_output, "%s<files>\n", tab);
   //xml_output=stderr;
-  output_sequence_database(xml_output, sequence_db, tab, 2, &buffer, &buffer_len);
+  output_sequence_database2(xml_output, sequence_db,sequence_db2, tab, 2, &buffer, &buffer_len);
   output_motif_database(xml_output, primary_db, tab, 2, &buffer, &buffer_len);
   //for (i = 0; i < arraylst_size(secondary_dbs); ++i) {
   output_motif_database(xml_output, (MOTIF_DB_T*)arraylst_get(1, *motif_dbs), tab, 2, &buffer, &buffer_len);
   //}
-  DEBUG_MSG(NORMAL_VERBOSE, "Outputting Results3\n");
+  //DEBUG_MSG(NORMAL_VERBOSE, "Outputting Results3\n");
   fprintf(xml_output, "%s</files>\n", tab);
   fprintf(xml_output, "%s<primary_motif>\n", tab);
   output_motif(xml_output, 0, primary_motif, tab, 2, &buffer, &buffer_len);
@@ -1956,7 +1958,7 @@ void output_html(SPAMO_OPTIONS_T *options) {
   xml_path = make_path_to_file(options->outdir, SPAMO_XML_FILE);
   xsl_path = make_path_to_file(ETC_DIR, SPAMO_XSL_FILE);
   html_path = make_path_to_file(options->outdir, SPAMO_HTML_FILE);
-  DEBUG_FMT(NORMAL_VERBOSE,"-----xsl %s xml %s html %s\n",xsl_path,xml_path,html_path);
+  //DEBUG_FMT(NORMAL_VERBOSE,"-----xsl %s xml %s html %s\n",xsl_path,xml_path,html_path);
   if (!file_exists(xsl_path)) {
     fprintf(stderr, "Warning: Can not find SpaMo xml to html stylesheet file \"%s\". Skiping creation of html.\n", xsl_path);
     goto cleanup;
@@ -2023,7 +2025,7 @@ int main(int argc, char **argv) {
 
 	  smotif=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin);
 	  output_results2(argc, argv, &options, smotif,arraylst_get(0,motifs), &sequence_dbs,&motif_dbs,1, start_time, start_clock);
-	  DEBUG_MSG(NORMAL_VERBOSE, "Cool\n");
+	  //DEBUG_MSG(NORMAL_VERBOSE, "Cool\n");
 	  arraylst_destroy(destroy_motif_db, motif_dbs);
 	  //arraylst_destroy(free, backgrounds);
 	  arraylst_destroy(free, motifs);
@@ -2033,7 +2035,7 @@ int main(int argc, char **argv) {
 	  //free_array(arraylst_get(0,backgrounds));
 	  //free_array(arraylst_get(1,backgrounds));
 	  arraylst_destroy(free, backgrounds);
-	  DEBUG_MSG(NORMAL_VERBOSE, "Cool\n");
+	  //DEBUG_MSG(NORMAL_VERBOSE, "Cool\n");
 	  output_html(&options);
 
 	  cleanup_options(&options);

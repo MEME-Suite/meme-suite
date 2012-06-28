@@ -120,7 +120,42 @@ void output_sequence_database(FILE *xml_output, SEQUENCE_DB_T *db, char *tab, in
   fputs("/>\n", xml_output);
 
 }
+/**************************************************************************
+ * Outputs xml for a second fasta database
+ **************************************************************************/
+void output_sequence_database2(FILE *xml_output, SEQUENCE_DB_T *db,SEQUENCE_DB_T *db2, char *tab, int indent, char **buffer, int *buffer_len) {
+  output_indent(xml_output, tab, indent);
+  //DEBUG_FMT(NORMAL_VERBOSE, "Source %s Dbname %s loaded=\"%d\" excluded_too_short=\"%d\" excluded_nomatch=\"%d\" excluded_similar=\"%d\" last_modified=\"%s\"\n", db->source,replace_xml_chars2(db->name, buffer, buffer_len, 0, TRUE), db->loaded, db->excluded_tooshort,db->excluded_nomatch,db->excluded_similar, strtok(ctime(&(db->last_mod)), "\n"));
+  fputs("<sequence_db ", xml_output);
 
+  fprintf(xml_output, "name=\"%s\" loaded=\"%d\" excluded_too_short=\"%d\"\n",
+      replace_xml_chars2(db->name, buffer, buffer_len, 0, TRUE), db->loaded, db->excluded_tooshort);
+
+  output_indent(xml_output, tab, indent+2);
+
+  fprintf(xml_output, "excluded_no_match=\"%d\" excluded_similar=\"%d\" last_modified=\"%s\"\n",
+      db->excluded_nomatch, db->excluded_similar, strtok(ctime(&(db->last_mod)), "\n"));
+
+  output_indent(xml_output, tab, indent+2);
+  fprintf(xml_output, "source=\"%s\"", replace_xml_chars2(db->source, buffer, buffer_len, 0, TRUE));
+  fputs("/>\n", xml_output);
+  output_indent(xml_output, tab, indent);
+  //DEBUG_FMT(NORMAL_VERBOSE, "Source %s Dbname %s loaded=\"%d\" excluded_too_short=\"%d\" excluded_nomatch=\"%d\" excluded_similar=\"%d\" last_modified=\"%s\"\n", db->source,replace_xml_chars2(db->name, buffer, buffer_len, 0, TRUE), db->loaded, db->excluded_tooshort,db->excluded_nomatch,db->excluded_similar, strtok(ctime(&(db->last_mod)), "\n"));
+  fputs("<sequence_db2 ", xml_output);
+
+  fprintf(xml_output, "name=\"%s\" loaded=\"%d\" excluded_too_short=\"%d\"\n",
+      replace_xml_chars2(db2->name, buffer, buffer_len, 0, TRUE), db2->loaded, db2->excluded_tooshort);
+
+  output_indent(xml_output, tab, indent+2);
+
+  fprintf(xml_output, "excluded_no_match=\"%d\" excluded_similar=\"%d\" last_modified=\"%s\"\n",
+      db2->excluded_nomatch, db2->excluded_similar, strtok(ctime(&(db2->last_mod)), "\n"));
+
+  output_indent(xml_output, tab, indent+2);
+  fprintf(xml_output, "source=\"%s\"", replace_xml_chars2(db2->source, buffer, buffer_len, 0, TRUE));
+  fputs("/>\n", xml_output);
+
+}
 /**************************************************************************
  * Outputs xml for a motif database
  **************************************************************************/
@@ -293,7 +328,7 @@ void output_secondary_motif2(FILE *xml_output, SECONDARY_MOTIF_T *smotif,
   int i;
   output_indent(xml_output, tab, indent);
   fprintf(xml_output, "<secondary_motif evalue=\"%.2g\">\n", smotif->min_pvalue * n_secondary_motifs);
-  //DEBUG_FMT(NORMAL_VERBOSE,"motif name %d",smotif->max_in_one_bin);
+
   output_indent(xml_output, tab, indent + 1);
   for (i = 0; i < smotif->sig_count; ++i) {
     sig = smotif->sigs[i];
@@ -478,11 +513,11 @@ void create_histograms2(
   for (node = linklst_first(secondary_motifs); node != NULL; node = linklst_next(node)) {
     gmotif = (GROUPED_MOTIF_T*)linklst_get(node);
 	smotif = (SECONDARY_MOTIF_T*)linklst_get(node);
-		fprintf(stderr,"====================");
+
     create_histogram(margin, binsize, binmax, sigthresh, dir, template,
         primary_motif, smotif, make_eps, make_png);
     //optionally make the histograms for the redundant motifs as well
-    fprintf(stderr,"====================out");
+
     if (make_for_redundant) {
       LINK_T *other;
       for (other = linklst_first(gmotif->others); other != NULL;
@@ -492,7 +527,7 @@ void create_histograms2(
             make_eps, make_png);
       }
     }
-    fprintf(stderr,"====================out");
+
   }
   fclose(template);
   free(template_path);
