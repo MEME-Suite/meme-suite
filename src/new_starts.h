@@ -1,14 +1,6 @@
 #ifndef NEW_STARTS_H
 #define NEW_STARTS_H
 
-// struct for enrichment
-typedef struct enrichment_stats {
-  int count;                    // number of sequences with word
-  int neg_count;                // number of negative sequences with word
-  int last;                     // index of last sequence with word
-  double log_pvalue;            // p-value of word
-} ENRICHMENT_STATS;
-
 //
 // Functions
 //

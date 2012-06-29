@@ -285,9 +285,10 @@ int get_sites_for_model(
 
   BOOLEAN meme_classic = dataset->meme_classic;
   int w = model->w;
+  BOOLEAN all_max = (dataset->objfun==LE);	// get ties for maxima
 
   // Create space in the model for storing the maxima.
-  int n_maxima = (model->mtype==Tcm) ? ps(dataset, model->min_w) : dataset->n_samples;
+  int n_maxima = (model->mtype==Tcm || all_max) ? ps(dataset, model->min_w) : dataset->n_samples;
   int old_n_maxima = positive ? 0 : model->nsites_dis;	// adding negative sites?
   Resize(model->maxima, n_maxima + old_n_maxima, p_prob);
   
@@ -331,7 +332,8 @@ int get_sites_for_model(
   P_PROB maxima = model->maxima + old_n_maxima;		
 
   // Get the possible sites using maximum width.  
-  n_maxima = get_max_pY_times_not_o(model->mtype, dataset, max_w, maxima, model->invcomp, FALSE);
+  //FIXME: get all maxima for LE
+  n_maxima = get_max_pY_times_not_o(model->mtype, dataset, max_w, maxima, model->invcomp, FALSE, all_max);
 
   // Check that we found enough maxima.
   if (positive && n_maxima < model->min_nsites) return(n_maxima);
@@ -351,7 +353,7 @@ int get_sites_for_model(
 
     } else {					// NEW MEME
       score = s->pY[0][y];
-      //FIXME
+      //FIXME: is this needed?
       //maxima[i].ic = model->invcomp & s->pYic[y];
     }
 
@@ -574,7 +576,7 @@ static void round_model(
 
 /***********************************************************************/
 /*
-	find_best_enrichment_threshold
+	find_best_sequence_enrichment_threshold
 
 	1) Put the site with highest probability in each sequence
 	   in model->maxima[], sorted (computes sites de novo from model->logtheta).
@@ -584,7 +586,7 @@ static void round_model(
 	5) Restore the sorted positive sites to model->maxima.
 */
 /***********************************************************************/
-static void find_best_enrichment_threshold(
+static void find_best_sequence_enrichment_threshold(
   MODEL *model,				/* the model */
   DATASET *pos_dataset,			/* the positive dataset */
   DATASET *neg_dataset			/* the negative dataset */
@@ -691,7 +693,152 @@ static void find_best_enrichment_threshold(
   myfree(n_pos_over);
   myfree(n_neg_over);
   
+} // find_best_sequence_enrichment_threshold
+
+
+/***********************************************************************/
+/*
+	find_best_local_enrichment_threshold
+
+	1) Put the site with highest probability in each sequence
+	   in model->maxima[], sorted (computes sites de novo from model->logtheta).
+	2) Copy the sorted positive sites to another array.
+	3) Append the negative sites to model->maxima[] and sort them together.
+	4) Find the probability threshold giving the best enrichment p-value.
+	5) Restore the sorted positive sites to model->maxima.
+*/
+/***********************************************************************/
+static void find_best_local_enrichment_threshold(
+  MODEL *model,				/* the model */
+  DATASET *pos_dataset,			/* the positive dataset */
+  DATASET *neg_dataset			/* the negative dataset */
+) {
+
+  // Put the positive sites into model->maxima (sorted because we need that
+  // when we restore them).
+  int n_pos = get_sites_for_model(TRUE, TRUE, model->w, model, pos_dataset);
+
+  // Copy the sorted positive sequence maxima here so we can restore them later.
+  P_PROB maxima = NULL;
+  Resize(maxima, model->nsites_dis, p_prob);
+  memcpy(maxima, model->maxima, model->nsites_dis * sizeof(p_prob));
+
+  // Append the negative sites in model->maxima and sort ALL the sites by probability.
+  int n_neg = get_sites_for_model(TRUE, FALSE, model->w, model, neg_dataset);
+
+  //
+  // Compute the number of positive and negative sites above each probability threshold
+  // and compute the enrichment p-value.
+  //
+  double best_log_prob = 0;
+  int n_tot = n_pos + n_neg;		// total sites
+  P_PROB sites = model->maxima;		// positive and negative sites
+
+  // Create arrays to hold cummulative number of positives and negatives.
+  int *n_pos_over = calloc(n_tot, sizeof(int));	// number of positive sites >= threshold
+  int *n_neg_over = calloc(n_tot, sizeof(int));	// number of negative sites >= threshold
+
+  //
+  // Compute Fisher Exact Test p-value at each threshold.
+  //
+  model->logpv = 0;			// best log(p-value)
+  int new_score_k = -1;
+  BOOLEAN mixed_run_of_same_score = FALSE;
+  int k = 0; 
+  if (sites[0].positive) n_pos_over[0]=1; else n_neg_over[0]=1;
+
+  int i;
+  for (i=1; i<n_tot; i++, k++) {
+
+    // Record the counts for threshold just under the current site i.
+    if (sites[i].positive) {
+      n_pos_over[i] = n_pos_over[k] + 1; n_neg_over[i] = n_neg_over[k];
+    } else {
+      n_neg_over[i] = n_neg_over[k] + 1; n_pos_over[i] = n_pos_over[k];
+    }
+
+#ifdef DEBUG2
+    int w = model->w;
+    int x = sites[k].x;
+    int y = sites[k].y;
+    char *s = (sites[k].positive) ? pos_dataset->samples[x]->seq : neg_dataset->samples[x]->seq;
+    printf("k= %d type %d pos %d neg %d score %.2e seq_no %d offset %d %*.*s\n", k, sites[k].positive, n_pos_over[k], n_neg_over[k], sites[k].prob, x, y, w, w, s+y);
+#endif
+
+    // Continue down list where all the points are from the same dataset.
+    // Keep track of last previous position in list with a different score
+    // from the current score.
+    if (!mixed_run_of_same_score && sites[i].positive == sites[k].positive) {
+      if (sites[i].prob != sites[k].prob) new_score_k = k;
+      continue;
+    }
+
+    // Reached end of run of sites from same dataset.
+    int i_threshold = 0;
+    if (sites[i].prob != sites[k].prob) {
+      // Current site has worse score so threshold is at previous site.
+      i_threshold = k;
+    } else if (new_score_k != -1) {
+      // Current site has same core so threshold is at previous site with 
+      // different score in the current run.
+      i_threshold = new_score_k;
+    } else {
+      // Mixed run of same score. Continue down the list until any 
+      // new score is found regardless of from which dataset.
+      mixed_run_of_same_score = TRUE;
+      continue;
+    } // mixed run of same score
+
+    // Reset for next run of same score.
+    new_score_k = -1;
+    mixed_run_of_same_score = FALSE;
+
+    // Compute the Fisher Exact Test p-value.
+    int t = i_threshold;
+    double logpv = getLogFETPvalue(n_pos_over[t], n_pos, n_neg_over[t], n_neg, FALSE);
+
+    // Save best logp and best number of positive sites.
+    if (logpv < model->logpv) {
+      model->logpv = logpv;			// Best p-value.
+      model->nsites_dis = n_pos_over[t];	// Best number of sites.
+      model->threshold = sites[i_threshold].prob;	// score threshold
+    }
+
+  } // main loop
+
+  // Put the positive sites back into model->maxima because erase will need them to set pY.
+  // Make sure they are sorted so the best sites will be at top when we reset nsites_dis.
+  myfree(model->maxima);
+  model->maxima = maxima;
+
+  // Free space.
+  myfree(n_pos_over);
+  myfree(n_neg_over);
+  
+} // find_best_local_enrichment_threshold
+
+
+/***********************************************************************/
+/*
+	find_best_enrichment_threshold
+*/
+/***********************************************************************/
+static void find_best_enrichment_threshold(
+  MODEL *model,				/* the model */
+  DATASET *pos_dataset,			/* the positive dataset */
+  DATASET *neg_dataset			/* the negative dataset */
+) {
+
+  if (pos_dataset->objfun==LE) {
+   find_best_local_enrichment_threshold(model, pos_dataset, neg_dataset);
+  } else if (pos_dataset->objfun==DSE) {
+   find_best_sequence_enrichment_threshold(model, pos_dataset, neg_dataset);
+  } else {
+    die("find_best_enrichment_threshold not implemented for objective function %s\n", pos_dataset->objfun_str); 
+  }
+
 } // find_best_enrichment_threshold
+
 
 /***********************************************************************/
 /*
@@ -712,6 +859,7 @@ static double discretize_enrichment(
 
   // Round the motif to have n discrete possible probabilities for each letter.
   if (pos_dataset->round > 1) {
+    // FIXME: the E-values are way to conservative using this approach!!!
     int n = pos_dataset->round;
     double pseudo = 0.1;
     round_model(model, pos_dataset, pos_dataset->round, pseudo);
@@ -733,6 +881,7 @@ static double discretize_enrichment(
       log_n_mult_tests = w * log(alen);
     }
   } else {
+    // FIXME: don't know yet how to set this properly!!!
     log_n_mult_tests = 0;
   }
 

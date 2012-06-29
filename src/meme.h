@@ -598,7 +598,8 @@ extern int get_max_pY_times_not_o(
   int w,		/* length of sites */
   P_PROB maxima,	/* array of encoded site starts of local maxima */
   BOOLEAN ic,		/* use inverse complement, too */
-  BOOLEAN sort		/* sort the maxima */
+  BOOLEAN sort,		/* sort the maxima */
+  BOOLEAN all_max       // save all maximal ties in global_max if TRUE
 );
 
 extern int align_top_subsequences(

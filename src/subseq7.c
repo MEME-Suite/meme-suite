@@ -64,7 +64,8 @@ static int global_max(
   DATASET *dataset,	/* the dataset */
   int w,		/* length of sites */ 
   P_PROB maxima, 	/* array of encoded site starts of local maxima */
-  BOOLEAN ic 		/* use reverse complement, too */
+  BOOLEAN ic, 		/* use reverse complement, too */
+  BOOLEAN all_max	// save all maximal ties if TRUE
 );
 static int local_max(
   DATASET *dataset,	/* the dataset */
@@ -244,7 +245,7 @@ void subseq7(
       }
 
       /* get a sorted list of the maxima of pY */
-      n_maxima = get_max_pY_times_not_o(mtype, dataset, w, maxima, ic, TRUE);
+      n_maxima = get_max_pY_times_not_o(mtype, dataset, w, maxima, ic, TRUE, FALSE);
 
       /* "fake out" align_top_subsequences by setting each of the scores in
          the s_points objects to LITTLE, thereby forcing
@@ -498,14 +499,15 @@ int get_max_pY_times_not_o(
   int w,		/* width of sites */ 
   P_PROB maxima, 	/* array of encoded site starts of local maxima */
   BOOLEAN ic, 		/* use reverse complement, too */
-  BOOLEAN sort		/* sort the maxima */
+  BOOLEAN sort,		/* sort the maxima */
+  BOOLEAN all_max	// save all maximal ties in global_max if TRUE
 )
 {
   int n_maxima = 0;
 
   /* find the maxima of pY[1] + log_not_o  */
   if (mtype == Oops || mtype == Zoops) {
-    n_maxima = global_max(dataset, w, maxima, ic);
+    n_maxima = global_max(dataset, w, maxima, ic, all_max);
   } else if (mtype == Tcm) {
     n_maxima = local_max(dataset, w, maxima, ic);
   } else {
@@ -533,7 +535,8 @@ static int global_max(
   DATASET *dataset,	/* the dataset */
   int w,		/* length of sites */ 
   P_PROB maxima, 	/* array of encoded site starts of local maxima */
-  BOOLEAN ic 		/* use reverse complement, too */
+  BOOLEAN ic, 		/* use reverse complement, too */
+  BOOLEAN all_max	// save all maximal ties if TRUE
 )
 {
   int i, j;
@@ -549,25 +552,31 @@ static int global_max(
     int *pY = s->pY[0];				/* log p(Y_j | theta_1) */
     char *pYic = s->pYic;			/* site on - strand */
     int *log_not_o = s->log_not_o;		// Pr(site) * Pr(no overlap)
-    int max_j = 0;				/* best offset */
     int max = pY[0] + log_not_o[0]; 		/* initial maximum */
+    int n_ties = 0;				// no maximum found yet
 
     if (lseq < w) continue;			/* skip if too short */
 
-    for (j=0; j<=last_j; j++) {			/* subsequence */
-      if (pY[j] + log_not_o[j] > max) {		/* new maximum found */
-        max_j = j;
-        // FIXME: We are assumming that priors are always symmetrical here.
-	max = pY[j] + log_not_o[j]; 		// log (pY * Pr(site) * Pr(no overlap))
-      } /* new maximum */
+    for (j=0; j<=last_j; j++) {		/* subsequence */
+      // FIXME: We are assumming that priors are always symmetrical here.
+      double p = pY[j] + log_not_o[j];	// erased pY
+      if (p > max || (all_max && p == max)) {	// new maximum (or tie) found
+        if (p > max) {
+          n_maxima -= n_ties;		// new maximum: discard ties
+          n_ties = 1;			// there is one "tie" now
+          max = p;			// new best value
+        } else if (all_max) {		// tie and saving them
+          n_ties++;			// one more tie now
+        }
+	// Tentatively record the maximum for this sequence.
+	maxima[n_maxima].x = i;
+	maxima[n_maxima].y = j;
+	maxima[n_maxima].ic = ic && pYic[j];	/* on - strand */
+	maxima[n_maxima].prob = p;
+	n_maxima++;
+      } //  new maximum or tie
     } /* subsequence */
 
-    /* record the maximum for this sequence */
-    maxima[n_maxima].x = i;
-    maxima[n_maxima].y = max_j;
-    maxima[n_maxima].ic = ic && pYic[max_j];	/* on - strand */
-    maxima[n_maxima].prob = max;
-    n_maxima++;
   } /* sequence */
 
   return n_maxima;

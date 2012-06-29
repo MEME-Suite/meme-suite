@@ -442,7 +442,6 @@ void init_meme(
   dataset->objfun_str = objfun_str;
   dataset->round = rnd;
 
-
   // read in psp file if one given
   if (pspfile) {
     if (meme_classic) {
@@ -883,6 +882,7 @@ void init_meme(
     neg_dataset->wnsites = wnsites;
     neg_dataset->distance = distance;
     neg_dataset->objfun = objfun;
+    neg_dataset->meme_classic = FALSE;
   } // negative dataset
 
   // MEME CLASSIC: Initialize the probability tables for the objective function.

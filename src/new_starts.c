@@ -19,6 +19,7 @@
 #include "assert.h"
 #include "utils.h"
 #include "fisher_exact.h"
+#include "binomial.h"
 #include "background.h"
 #include "display_globals.h"
 #include "linked-list.h"
@@ -37,11 +38,51 @@ static char *_start_word = NULL;
 static int _word_nsites = 100;
 static int _imotif;
 
-//VERBOSE_T verbosity = NORMAL_VERBOSE;
+// struct for enrichment
+typedef struct enrichment_stats {
+  int count;                    // DSE: number of sequences with word
+				// LE:  number of sites in window
+  int neg_count;                // DSE: number of negative sequences with word
+				// LE:  number of sites outside window
+  int last;                     // DSE: index of last sequence with word
+				// LE:  last position in window
+  int first;			// LE:  first position in window
+  double p_success;		// LE:  prior on success (site in window)
+  double log_pvalue;            // p-value of word
+} ENRICHMENT_STATS;
+
 
 /*
   subroutines
 */
+
+/*************************************************************************/
+/*
+	window_enrichment
+
+  	Compute the enrichment of a window.
+*/
+/*************************************************************************/
+static double window_enrichment(
+  int window_sites, 		// (weighted) sites in window
+  int outside_sites, 		// (weighted sites outside of window
+  double p_success		// probability of a site in the window
+) {
+
+//FIXME: add Poisson test for speed like in ISCREME?
+  double log_p_value; 		// p-value vars
+  // calculate the log p-value
+  if (window_sites == 0 || p_success == 1.0) {
+    log_p_value = 0; 		// pvalue of 1
+  } else {
+    double n_failures, n_successes;
+    n_successes = window_sites;
+    n_failures = outside_sites;
+    log_p_value = log_betai(n_successes, n_failures + 1.0, p_success);
+  }
+  return log_p_value;
+}
+
 
 /**********************************************************************/
 /*
@@ -931,6 +972,8 @@ static HASH_TABLE differential_sequence_enrichment (
 ) {
   assert(pos_dataset != NULL);
 
+  int i;
+
   // Get the numbers of sequences
   int npos = pos_dataset->n_samples;
   int nneg = neg_dataset ? neg_dataset->n_samples : npos;
@@ -944,14 +987,12 @@ static HASH_TABLE differential_sequence_enrichment (
   // Compute the Fisher p-value of each positive word and store
   // the log(p-value) in the hash table entry for the word.
   // Save the best entry and its log(p-value).
-  char *best_key = "";
-  double best_log_pvalue = 0;
   STRING_LIST_T *keys = hash_get_keys(pos_counts);
   int n_keys = get_num_strings(keys);
   char *alphabet = pos_dataset->alphabet;
   int w_key = strlen(get_nth_string(0, keys));
-  int i;
-  for (i=0; i<n_keys; i++) {
+
+  for (i=0; i<n_keys; i++) {		// loop over keys
     // get the next key
     char *key = get_nth_string(i, keys);
 
@@ -981,17 +1022,8 @@ static HASH_TABLE differential_sequence_enrichment (
     double log_p = getLogFETPvalue(pos_count, npos, neg_count, nneg, _fast_fisher);
     pos_value->log_pvalue = log_p;		// save result in positive hash table entry
 
-    // record the best entry and its log(p-value)
-    if (best_log_pvalue == 0 || log_p < best_log_pvalue) {
-      best_key = key;
-      best_log_pvalue = log_p;
-    }
-  }
+  } // loop over keys
   
-  // print the best word
-  //printf("best ");
-  //print_enrichment_hte(stdout, pos_counts, best_key, mask, npos, nneg);
-
   // free space
   free_string_list(keys);
   hash_destroy(neg_counts);
@@ -1023,9 +1055,7 @@ static HASH_TABLE local_enrichment (
 ) {
   assert(pos_dataset != NULL);
 
-  // Get the numbers of sequences
-  int npos = pos_dataset->n_samples;
-  int nneg = neg_dataset ? neg_dataset->n_samples : npos;
+  int i, j;
 
   // create a hash table to contain the (word, value) entries
   HASH_TABLE ht = hash_create(HT_SIZE1, free);
@@ -1040,72 +1070,88 @@ static HASH_TABLE local_enrichment (
   // and store the log(p-value) in the hash table entry for the word.
   // Save the best entry and its log(p-value).
   //
+  STRING_LIST_T *keys = hash_get_keys(wch_ht);	// the word keys
+  int n_keys = get_num_strings(keys);		// number of keys
+  int w_key = strlen(get_nth_string(0, keys));	// width of the word's key
+  int w = strlen(mask);				// width of the word
+  int len = pos_dataset->max_slength;		// length of the longest sequence
+  int total_pos = len - w + 1;			// total positions for a site
+  char *alphabet = pos_dataset->alphabet;	// the sequence alphabet
   char *best_key = "";
   double best_log_pvalue = 0;
-  STRING_LIST_T *keys = hash_get_keys(wch_ht);
-  int n_keys = get_num_strings(keys);
-  char *alphabet = pos_dataset->alphabet;
-  int w_key = strlen(get_nth_string(0, keys));
-  int w = strlen(mask);
-  int len = dataset->max_seqlen;
-  int i;
+
   for (i=0; i<n_keys; i++) {			// loop over masked words
+
     // get the next key
     char *key = get_nth_string(i, keys);
 
-    // Create entry in the (word, value) hash table.
-    // FIXME
-    //ENRICHMENT_STATS *pos_value = hash_get_entry_value(hte1);
+    // Create entry in the (word, value) hash table for the current key.
+    ENRICHMENT_STATS *value = NULL;		// new hash table entry value
+    Resize(value, 1, ENRICHMENT_STATS);
+    value->count = 0;
+    value->neg_count = 0;
+    value->last = 0;
+    value->first = 0;
+    value->p_success = 0;
+    value->log_pvalue = 0;
+    hash_insert_str_value(key, value, ht);
 
-    // Get the word count histogram.
+    // Get the word count histogram for this key.
     HASH_TABLE_ENTRY *hte1 = hash_lookup_str(key, wch_ht);
     double *hist = hash_get_entry_value(hte1);
 
-    // FIXME
-    // Convert histogram to cumulative.
+    // Convert histogram to cumulative for speed.
+    for (j=1; j<total_pos; j++) {
 //FIXME
-    int j;
-    for (j=0; j<pos_dataset->max_slength; j++) {
-      double weight = hist[j];
-      if (weight) {
-        fprintf(stderr, "KEY %s pos %d hist %.3f\n", key, j, weight);
-      }
+      //double weight = hist[j];
+      hist[j] += hist[j-1];
+      //if (weight) { fprintf(stderr, "KEY %s pos %d hist %.3f\n", key, j, weight); }
     }
+    double total_counts = hist[total_pos-1];
 
-    // Consider each possible word start.
-    // FIXME just do centered for now
-    int ctr = len/2; 
-    int min_left = ctr - w/2;
-    int max_left = min_left;
-    int left;
-    for (left=min_left; left<=max_left; left++) {
-      // Consider each region width.
-      int rw;
-      int max_rw = MIN(ctr-left, len-left+w/2);
-      for (rw=1; rw<=max_rw; rw++) {
-	// Get the cumulative region count and apply binomial test.
-	//FIXME
-	double log_p = 0;
-	// record the best entry and its log(p-value)
-	if (best_log_pvalue == 0 || log_p < best_log_pvalue) {
-	  best_key = key;
-	  best_log_pvalue = log_p;
-	}
-        // FIXME: need to save the best entry region for each word
-        //pos_value->log_pvalue = log_p;		// save result in positive hash table entry
-      } // loop over widths
-    } // loop over region centers
+    // Consider each region width.
+    int rw;
+    int max_rw = total_pos - 2;		// leave >=2 position for outside sites!
+    for (rw=1; rw<=max_rw; rw++) {
+      // Consider each possible region left boundary.
+      int ctr = len/2; 
+      int min_left = ctr-rw/2;		// FIXME: just do centered for now 
+      int max_left = min_left;		// FIXME: just do centered for now
+      int left;				// leftmost position where a site can start
+      for (left=min_left; left<=max_left; left++) {
+        // Consider each possible region left boundary.
+	int min_right = left + rw - 1;	// FIXME: just do centered for now
+        int max_right = min_right;	// FIXME: just do centered for now	
+        int right;
+        for (right=min_right; right<=max_right; right++) {
+	  // Get the cumulative region count and apply binomial test.
+	  int window_sites = (int) (hist[right] - hist[left-1]);		// round down
+	  int outside_sites = (int) (total_counts - window_sites + 0.5);	// round up
+	  int n_pos = rw;			// number of positions for sites in window
+	  double p_success = (double) n_pos / (double) total_pos;
+	  double log_p = window_enrichment(window_sites, outside_sites, p_success);
+	  // Record best window for this key.
+	  if (value->log_pvalue == 0 || log_p < value->log_pvalue) {
+	    value->count = window_sites;
+	    value->neg_count = outside_sites;
+	    value->last = right;
+	    value->first = left;
+	    value->p_success = p_success;
+	    value->log_pvalue = log_p;
+	  }
+        } // loop over rightmost start position for sites
+      } // loop over leftmost start position for sites
+    } // loop over widths
+//FIXME
+//fprintf(stderr, "KEY %s first %d last %d inside %d outside %d p_succ %.5f log_p %.2e\n", 
+ // key, value->first, value->last, value->count, value->neg_count, value->p_success, value->log_pvalue);
   } // loop over masked words
   
-  // print the best word
-  //printf("best ");
-  //print_enrichment_hte(stdout, pos_counts, best_key, mask, npos, nneg);
-
   // free space
   free_string_list(keys);
 
-//FIXME
-  return(NULL);
+  // Return.
+  return(ht);
 
 } // local_enrichment
 
@@ -1601,8 +1647,6 @@ void get_start_from_mask_and_run_em(
   }
 
   // Run EM starting from the best word found.
-//FIXME FRED
-exit(1);
   run_em_from_masked_word(model, pos_dataset, neg_dataset, pos_words, use_psp, start_word, mask);
 
   // Free space;
@@ -1851,21 +1895,15 @@ int main(
   pos_dataset->mctype = mctype;
   pos_dataset->min_key = min_key;
   pos_dataset->max_key = max_key;
+  pos_dataset->meme_classic = FALSE;
   // Create a sequence length histogram for speed.
   pos_dataset->seq_len_hist = create_seq_length_hist(pos_dataset);
 
   // Get the negative sequences if file given and set up negative dataset.
   if (negfile) {
     neg_dataset = read_seq_file(negfile, alphabet, revcomp, 1);
-    init_meme_background(bfile, revcomp, neg_dataset);
-    neg_dataset->dna = pos_dataset->dna;
-    neg_dataset->map = pos_dataset->map;
-    neg_dataset->lomap = pos_dataset->lomap;
-    neg_dataset->priors = priors;
-    neg_dataset->wnsites = wnsites;
-    neg_dataset->distance = distance;
-    neg_dataset->objfun = objfun;
   } else {
+  //} else if (objfun == DSE) {
     // Create negative dataset by shuffling positive dataset.
    // FIXME: input n_copies
     int n_copies = 1;
@@ -1874,6 +1912,17 @@ int main(
     fprintf(stderr, "Creating negative dataset...\n");
     neg_dataset = create_shuffled_dataset(pos_dataset, kmer, n_copies, seed);
     fprintf(stderr, "Done creating negative dataset...\n");
+  }
+  if (neg_dataset) {
+    //init_meme_background(bfile, revcomp, neg_dataset);
+    neg_dataset->dna = pos_dataset->dna;
+    neg_dataset->map = pos_dataset->map;
+    neg_dataset->lomap = pos_dataset->lomap;
+    neg_dataset->priors = priors;
+    neg_dataset->wnsites = wnsites;
+    neg_dataset->distance = distance;
+    neg_dataset->objfun = objfun;
+    neg_dataset->meme_classic = FALSE;
   }
 
   // FIXME: check that sequence lengths are compatible (all same?)
