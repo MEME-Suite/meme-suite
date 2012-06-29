@@ -319,7 +319,6 @@ typedef struct Dataset {
   THETA lomap;			/* letter to logodds vector mapping */
   MOTIF motifs[NMOTIFS];	/* known motifs in dataset */
   int nkmotifs;			/* number of known motifs in dataset */
-  NEGTYPE negtype;		/* how to use negative examples */
   int back_order;		/* order of Markov background model */
   double *back;     		/* Markov background model: 
 					back[s2i(wa)] = log Pr(a | wa) */
@@ -349,7 +348,6 @@ typedef struct Dataset {
   char *command;		/* command line */
   OBJTYPE objfun;		/* objective function */
   char *objfun_str;		/* string name of objective function */
-  THETA pairwise;		/* contains score matrix for pairwise scores */
   double min_ic;		/* min per-column information content */
   char *output_directory;   	/* meme output directory */
   double max_time;		/* maximum allowed CPU time */

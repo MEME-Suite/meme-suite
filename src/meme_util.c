@@ -860,7 +860,7 @@ void erase(
   // *all* matching sites into model.
   int nsites_dis = model->nsites_dis;	// Save the correct number of sites.
   P_PROB maxima = model->maxima;	// Save the correct sites.
-  if (! meme_classic) {
+  if (! meme_classic) {			// NEW MEME
     model->maxima = NULL;
     // Get all sites matching the model over the threshold stored in it.
     get_pY_over_thresh(FALSE, model, dataset);

@@ -768,10 +768,22 @@ static void find_best_local_enrichment_threshold(
   
   } // loop over score thresholds
 
-  // Put the positive sites back into model->maxima because erase will need them to set pY.
+//FIXME
+fprintf(stderr, "BEST region: left %d right %d in %d out %d p_succ %.4f logp %.2e\n", 
+  best_value->first, best_value->last, best_value->count, best_value->neg_count, best_value->p_success, best_value->log_pvalue);
+
+  // Put the best result in the model.
+  model->logpv = best_value->log_pvalue;	// Best p-value.
+  model->threshold = best_score;		// score threshold
+
+  // Put the positive sites (without ties back into model->maxima 
+  // because erase will need them to set pY.
   //   1) Put the positive sites into model->maxima without ties.
-  n_sites = get_sites_for_model(TRUE, TRUE, model->w, model, FALSE);
+  pos_dataset->objfun = DSE;		// fake out -- no ties
+  n_sites = get_sites_for_model(TRUE, TRUE, model->w, model, pos_dataset);
+  pos_dataset->objfun = LE;
   //   2) Reset model->nsites_dis to last site above score threshold.
+  sites = model->maxima;		// new positive sites
   for (i_thresh=0; i_thresh<n_sites; i_thresh++) {	// loop over score thresholds
     if (sites[i_thresh].prob < best_score) break;
   }
@@ -780,6 +792,7 @@ static void find_best_local_enrichment_threshold(
   // Free space.
   myfree(n_ties);
   myfree(hist);
+  myfree(best_value);
   
 } // find_best_local_enrichment_threshold
 

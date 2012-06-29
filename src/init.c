@@ -863,7 +863,7 @@ void init_meme(
     }
     if (negfile) {
       neg_dataset = read_seq_file(negfile, alphabet, revcomp, 1);
-    } else {
+    } else if (objfun == DSE || objfun == DLE) {
       // Create negative dataset by shuffling positive dataset preserving kmer frequencies.
       if (kmer < 1) {
         fprintf(stderr, "Illegal value of -kmer (%d).\n", kmer); exit(1);
@@ -874,15 +874,17 @@ void init_meme(
       dataset->kmer = kmer;
       dataset->ncopies = n_copies;
     }
-    //init_meme_background(bfile, revcomp, neg_dataset);
-    neg_dataset->dna = dataset->dna;
-    neg_dataset->map = dataset->map;
-    neg_dataset->lomap = dataset->lomap;
-    neg_dataset->priors = priors;
-    neg_dataset->wnsites = wnsites;
-    neg_dataset->distance = distance;
-    neg_dataset->objfun = objfun;
-    neg_dataset->meme_classic = FALSE;
+    if (neg_dataset) {
+      //init_meme_background(bfile, revcomp, neg_dataset);
+      neg_dataset->dna = dataset->dna;
+      neg_dataset->map = dataset->map;
+      neg_dataset->lomap = dataset->lomap;
+      neg_dataset->priors = priors;
+      neg_dataset->wnsites = wnsites;
+      neg_dataset->distance = distance;
+      neg_dataset->objfun = objfun;
+      neg_dataset->meme_classic = FALSE;
+    }
   } // negative dataset
 
   // MEME CLASSIC: Initialize the probability tables for the objective function.

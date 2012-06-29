@@ -78,8 +78,6 @@ static double window_enrichment(
 	Compute the binomial p-values of all local regions from
 	a site count histogram.  Return a struct describing the best
 	region.
-
-	Modifies histogram (makes it cumulative).
 */
 /*************************************************************************/
 ENRICHMENT_STATS *get_most_enriched_region_from_histogram(
@@ -92,8 +90,11 @@ ENRICHMENT_STATS *get_most_enriched_region_from_histogram(
 
   // Convert histogram to cumulative for speed.
   int total_pos = len - w + 1;			// total positions for a site
-  for (i=1; i<total_pos; i++) hist[i] += hist[i-1];
-  double total_counts = hist[total_pos-1];	// total of site counts
+  double *cum_hist = NULL;
+  Resize(cum_hist, total_pos, double);
+  cum_hist[0] = hist[0];
+  for (i=1; i<total_pos; i++) cum_hist[i] = cum_hist[i-1] + hist[i];
+  double total_counts = cum_hist[total_pos-1];	// total of site counts
 
   // Create a struct to hold the results.
   ENRICHMENT_STATS *value = NULL;
@@ -106,11 +107,11 @@ ENRICHMENT_STATS *get_most_enriched_region_from_histogram(
   value->log_pvalue = 0;
 
   // Consider each region width.
-  int max_rw = total_pos - 2;		// leave >=2 position for outside sites!
+  int max_rw = total_pos - 1;		// FIXME: just do centered for now
   for (rw=1; rw<=max_rw; rw++) {
     // Consider each possible region left boundary.
     int ctr = len/2; 
-    int min_left = ctr-rw/2;		// FIXME: just do centered for now 
+    int min_left = ctr - rw/2 - w/2;	// FIXME: just do centered for now 
     int max_left = min_left;		// FIXME: just do centered for now
     int left;				// leftmost position where a site can start
     for (left=min_left; left<=max_left; left++) {
@@ -120,7 +121,7 @@ ENRICHMENT_STATS *get_most_enriched_region_from_histogram(
       int right;
       for (right=min_right; right<=max_right; right++) {
 	// Get the cumulative region count and apply binomial test.
-	int window_sites = (int) (hist[right] - hist[left-1]);		// round down
+	int window_sites = (int) (cum_hist[right] - cum_hist[left-1]);	// round down
 	int outside_sites = (int) (total_counts - window_sites + 0.5);	// round up
 	int n_pos = rw;			// number of positions for sites in window
 	double p_success = (double) n_pos / (double) total_pos;
@@ -137,6 +138,9 @@ ENRICHMENT_STATS *get_most_enriched_region_from_histogram(
       } // loop over rightmost start position for sites
     } // loop over leftmost start position for sites
   } // loop over widths
+
+  // Free.
+  myfree(cum_hist);
 
   return(value);
 } // get_most_enriched region_from_histogram
@@ -1259,7 +1263,7 @@ HASH_TABLE new_starts_one_mask(
   } else if (obj_fun == LE) {	// local enrichment
     pos_words = local_enrichment(
       pos_dataset,		// the (positive) sequences
-      neg_dataset,  		// the negative sequences
+      NULL, 	 		// no negative sequences
       mask			// width and position of don't cares
     );
   }
@@ -1912,10 +1916,9 @@ int main(
   // Get the negative sequences if file given and set up negative dataset.
   if (negfile) {
     neg_dataset = read_seq_file(negfile, alphabet, revcomp, 1);
-  } else {
-  //} else if (objfun == DSE) {
+  } else if (objfun == DSE) {
     // Create negative dataset by shuffling positive dataset.
-   // FIXME: input n_copies
+    // FIXME: input n_copies
     int n_copies = 1;
     // FIXME: k-mer size to preserve
     int kmer = 2;
