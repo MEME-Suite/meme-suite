@@ -38,23 +38,10 @@ static char *_start_word = NULL;
 static int _word_nsites = 100;
 static int _imotif;
 
-// struct for enrichment
-typedef struct enrichment_stats {
-  int count;                    // DSE: number of sequences with word
-				// LE:  number of sites in window
-  int neg_count;                // DSE: number of negative sequences with word
-				// LE:  number of sites outside window
-  int last;                     // DSE: index of last sequence with word
-				// LE:  last position in window
-  int first;			// LE:  first position in window
-  double p_success;		// LE:  prior on success (site in window)
-  double log_pvalue;            // p-value of word
-} ENRICHMENT_STATS;
-
-
 /*
   subroutines
 */
+
 
 /*************************************************************************/
 /*
@@ -82,6 +69,77 @@ static double window_enrichment(
   }
   return log_p_value;
 }
+
+
+/*************************************************************************/
+/*
+	get_most_enriched_region_from_histogram
+
+	Compute the binomial p-values of all local regions from
+	a site count histogram.  Return a struct describing the best
+	region.
+
+	Modifies histogram (makes it cumulative).
+*/
+/*************************************************************************/
+ENRICHMENT_STATS *get_most_enriched_region_from_histogram(
+  double *hist,			// site count histogram
+  int w,			// width of motif
+  int len			// (maximum) sequence length
+) {
+
+  int i, rw;
+
+  // Convert histogram to cumulative for speed.
+  int total_pos = len - w + 1;			// total positions for a site
+  for (i=1; i<total_pos; i++) hist[i] += hist[i-1];
+  double total_counts = hist[total_pos-1];	// total of site counts
+
+  // Create a struct to hold the results.
+  ENRICHMENT_STATS *value = NULL;
+  Resize(value, 1, ENRICHMENT_STATS);
+  value->count = 0;
+  value->neg_count = 0;
+  value->last = 0;
+  value->first = 0;
+  value->p_success = 0;
+  value->log_pvalue = 0;
+
+  // Consider each region width.
+  int max_rw = total_pos - 2;		// leave >=2 position for outside sites!
+  for (rw=1; rw<=max_rw; rw++) {
+    // Consider each possible region left boundary.
+    int ctr = len/2; 
+    int min_left = ctr-rw/2;		// FIXME: just do centered for now 
+    int max_left = min_left;		// FIXME: just do centered for now
+    int left;				// leftmost position where a site can start
+    for (left=min_left; left<=max_left; left++) {
+      // Consider each possible region left boundary.
+      int min_right = left + rw - 1;	// FIXME: just do centered for now
+      int max_right = min_right;	// FIXME: just do centered for now	
+      int right;
+      for (right=min_right; right<=max_right; right++) {
+	// Get the cumulative region count and apply binomial test.
+	int window_sites = (int) (hist[right] - hist[left-1]);		// round down
+	int outside_sites = (int) (total_counts - window_sites + 0.5);	// round up
+	int n_pos = rw;			// number of positions for sites in window
+	double p_success = (double) n_pos / (double) total_pos;
+	double log_p = window_enrichment(window_sites, outside_sites, p_success);
+	// Record best window for this key.
+	if (value->log_pvalue == 0 || log_p < value->log_pvalue) {
+	  value->count = window_sites;
+	  value->neg_count = outside_sites;
+	  value->last = right;
+	  value->first = left;
+	  value->p_success = p_success;
+	  value->log_pvalue = log_p;
+	}
+      } // loop over rightmost start position for sites
+    } // loop over leftmost start position for sites
+  } // loop over widths
+
+  return(value);
+} // get_most_enriched region_from_histogram
 
 
 /**********************************************************************/
@@ -1075,7 +1133,6 @@ static HASH_TABLE local_enrichment (
   int w_key = strlen(get_nth_string(0, keys));	// width of the word's key
   int w = strlen(mask);				// width of the word
   int len = pos_dataset->max_slength;		// length of the longest sequence
-  int total_pos = len - w + 1;			// total positions for a site
   char *alphabet = pos_dataset->alphabet;	// the sequence alphabet
   char *best_key = "";
   double best_log_pvalue = 0;
@@ -1085,63 +1142,16 @@ static HASH_TABLE local_enrichment (
     // get the next key
     char *key = get_nth_string(i, keys);
 
-    // Create entry in the (word, value) hash table for the current key.
-    ENRICHMENT_STATS *value = NULL;		// new hash table entry value
-    Resize(value, 1, ENRICHMENT_STATS);
-    value->count = 0;
-    value->neg_count = 0;
-    value->last = 0;
-    value->first = 0;
-    value->p_success = 0;
-    value->log_pvalue = 0;
-    hash_insert_str_value(key, value, ht);
-
     // Get the word count histogram for this key.
     HASH_TABLE_ENTRY *hte1 = hash_lookup_str(key, wch_ht);
     double *hist = hash_get_entry_value(hte1);
 
-    // Convert histogram to cumulative for speed.
-    for (j=1; j<total_pos; j++) {
-//FIXME
-      //double weight = hist[j];
-      hist[j] += hist[j-1];
-      //if (weight) { fprintf(stderr, "KEY %s pos %d hist %.3f\n", key, j, weight); }
-    }
-    double total_counts = hist[total_pos-1];
+    // Get the most enriched region.
+    ENRICHMENT_STATS *value = get_most_enriched_region_from_histogram(hist, w, len);
 
-    // Consider each region width.
-    int rw;
-    int max_rw = total_pos - 2;		// leave >=2 position for outside sites!
-    for (rw=1; rw<=max_rw; rw++) {
-      // Consider each possible region left boundary.
-      int ctr = len/2; 
-      int min_left = ctr-rw/2;		// FIXME: just do centered for now 
-      int max_left = min_left;		// FIXME: just do centered for now
-      int left;				// leftmost position where a site can start
-      for (left=min_left; left<=max_left; left++) {
-        // Consider each possible region left boundary.
-	int min_right = left + rw - 1;	// FIXME: just do centered for now
-        int max_right = min_right;	// FIXME: just do centered for now	
-        int right;
-        for (right=min_right; right<=max_right; right++) {
-	  // Get the cumulative region count and apply binomial test.
-	  int window_sites = (int) (hist[right] - hist[left-1]);		// round down
-	  int outside_sites = (int) (total_counts - window_sites + 0.5);	// round up
-	  int n_pos = rw;			// number of positions for sites in window
-	  double p_success = (double) n_pos / (double) total_pos;
-	  double log_p = window_enrichment(window_sites, outside_sites, p_success);
-	  // Record best window for this key.
-	  if (value->log_pvalue == 0 || log_p < value->log_pvalue) {
-	    value->count = window_sites;
-	    value->neg_count = outside_sites;
-	    value->last = right;
-	    value->first = left;
-	    value->p_success = p_success;
-	    value->log_pvalue = log_p;
-	  }
-        } // loop over rightmost start position for sites
-      } // loop over leftmost start position for sites
-    } // loop over widths
+    // Put result in (word, value) hash table entry for current key.
+    hash_insert_str_value(key, value, ht);
+
 //FIXME
 //fprintf(stderr, "KEY %s first %d last %d inside %d outside %d p_succ %.5f log_p %.2e\n", 
  // key, value->first, value->last, value->count, value->neg_count, value->p_success, value->log_pvalue);

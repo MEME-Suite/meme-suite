@@ -2,6 +2,21 @@
 #define NEW_STARTS_H
 
 //
+// struct for enrichment statistics
+//
+typedef struct enrichment_stats {
+  int count;                    // DSE: number of sequences with word/motif
+				// LE:  number of sites in window
+  int neg_count;                // DSE: number of negative sequences with word/motif
+				// LE:  number of sites outside window
+  int last;                     // DSE: index of last sequence with word/motif
+				// LE:  last position in window
+  int first;			// LE:  first position in window
+  double p_success;		// LE:  prior on success (site in window)
+  double log_pvalue;            // p-value of word/motif
+} ENRICHMENT_STATS;
+
+//
 // Functions
 //
 
@@ -26,6 +41,12 @@ void get_start_from_mask_and_run_em(
   BOOLEAN use_psp,		// use word logp to initialize PSP
   char *start_word,		// use this word instead if not NULL
   char *mask			// word mask to use in start search
+);
+
+ENRICHMENT_STATS *get_most_enriched_region_from_histogram(
+  double *hist,			// site count histogram
+  int w,			// width of motif
+  int len 			// (maximum) sequence length
 );
 
 #endif

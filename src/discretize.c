@@ -10,6 +10,7 @@
 #include "fisher_exact.h"
 #include "calculate_p_y.h"
 #include "logs.h"
+#include "new_starts.h"
 
 /* rounding stuff */
 #define RNDEPS 1e-12
@@ -700,8 +701,8 @@ static void find_best_sequence_enrichment_threshold(
 /*
 	find_best_local_enrichment_threshold
 
-	1) Put the site with highest probability in each sequence
-	   in model->maxima[], sorted (computes sites de novo from model->logtheta).
+	1) Put the site(s) with highest probability in each sequence
+	   (sorted) in model->maxima[].
 	2) Copy the sorted positive sites to another array.
 	3) Append the negative sites to model->maxima[] and sort them together.
 	4) Find the probability threshold giving the best enrichment p-value.
@@ -714,106 +715,71 @@ static void find_best_local_enrichment_threshold(
   DATASET *neg_dataset			/* the negative dataset */
 ) {
 
-  // Put the positive sites into model->maxima (sorted because we need that
-  // when we restore them).
-  int n_pos = get_sites_for_model(TRUE, TRUE, model->w, model, pos_dataset);
+  int i, i_thresh;
 
-  // Copy the sorted positive sequence maxima here so we can restore them later.
-  P_PROB maxima = NULL;
-  Resize(maxima, model->nsites_dis, p_prob);
-  memcpy(maxima, model->maxima, model->nsites_dis * sizeof(p_prob));
+  // Put the positive sites into model->maxima (including ties).
+  int n_sites = get_sites_for_model(TRUE, TRUE, model->w, model, pos_dataset);
+  P_PROB sites = model->maxima;		// positive sites
 
-  // Append the negative sites in model->maxima and sort ALL the sites by probability.
-  int n_neg = get_sites_for_model(TRUE, FALSE, model->w, model, neg_dataset);
+  // Get the number of tied best sites for each sequence.
+  int *n_ties = NULL;
+  int n_seqs = pos_dataset->n_samples;
+  Resize(n_ties, n_seqs, int);
+  for (i=0; i<n_seqs; i++) n_ties[i] = 0;
+  for (i=0; i<n_sites; i++) {
+    int seq_no = sites[i].x;
+    n_ties[seq_no]++;
+  } // loop over maximal sites
 
+  // Initialize a histogram of site counts.
+  int n_bins = pos_dataset->max_slength - model->w + 1;
+  double *hist = NULL;
+  Resize(hist, n_bins, double);
+  for (i=0; i<n_bins; i++) hist[i] = 0;
+  
   //
-  // Compute the number of positive and negative sites above each probability threshold
-  // and compute the enrichment p-value.
+  // For each possible score threshold:
+  // 	1) create the site count histogram for sites above the threshold
+  //	2) find the region with the best local enrichment
   //
-  double best_log_prob = 0;
-  int n_tot = n_pos + n_neg;		// total sites
-  P_PROB sites = model->maxima;		// positive and negative sites
+  ENRICHMENT_STATS *best_value = NULL;
+  double best_score = 0;
+  for (i_thresh=0; i_thresh<n_sites; i_thresh++) {	// loop over score thresholds
 
-  // Create arrays to hold cummulative number of positives and negatives.
-  int *n_pos_over = calloc(n_tot, sizeof(int));	// number of positive sites >= threshold
-  int *n_neg_over = calloc(n_tot, sizeof(int));	// number of negative sites >= threshold
+    // Add current site to site count histogram.
+    int seq_no = sites[i_thresh].x;
+    int i_pos = sites[i_thresh].y;
+    double score = sites[i_thresh].prob;
+    double weight = 1.0/n_ties[seq_no];			// spread count evenly among ties
+    hist[i_pos] += weight;
 
-  //
-  // Compute Fisher Exact Test p-value at each threshold.
-  //
-  model->logpv = 0;			// best log(p-value)
-  int new_score_k = -1;
-  BOOLEAN mixed_run_of_same_score = FALSE;
-  int k = 0; 
-  if (sites[0].positive) n_pos_over[0]=1; else n_neg_over[0]=1;
+    // Continue until new score found (or at last site).
+    if (i_thresh+1 < n_sites && score == sites[i_thresh+1].prob) continue;
 
-  int i;
-  for (i=1; i<n_tot; i++, k++) {
+    // Find the region with the best local enrichment.
+    ENRICHMENT_STATS *value = get_most_enriched_region_from_histogram(hist, model->w, pos_dataset->max_slength);
 
-    // Record the counts for threshold just under the current site i.
-    if (sites[i].positive) {
-      n_pos_over[i] = n_pos_over[k] + 1; n_neg_over[i] = n_neg_over[k];
-    } else {
-      n_neg_over[i] = n_neg_over[k] + 1; n_pos_over[i] = n_pos_over[k];
+    // Save result if best so far.
+    if (!best_value || value->log_pvalue < best_value->log_pvalue) {
+      SWAP(ENRICHMENT_STATS *, value, best_value);
+      best_score = score;
     }
-
-#ifdef DEBUG2
-    int w = model->w;
-    int x = sites[k].x;
-    int y = sites[k].y;
-    char *s = (sites[k].positive) ? pos_dataset->samples[x]->seq : neg_dataset->samples[x]->seq;
-    printf("k= %d type %d pos %d neg %d score %.2e seq_no %d offset %d %*.*s\n", k, sites[k].positive, n_pos_over[k], n_neg_over[k], sites[k].prob, x, y, w, w, s+y);
-#endif
-
-    // Continue down list where all the points are from the same dataset.
-    // Keep track of last previous position in list with a different score
-    // from the current score.
-    if (!mixed_run_of_same_score && sites[i].positive == sites[k].positive) {
-      if (sites[i].prob != sites[k].prob) new_score_k = k;
-      continue;
-    }
-
-    // Reached end of run of sites from same dataset.
-    int i_threshold = 0;
-    if (sites[i].prob != sites[k].prob) {
-      // Current site has worse score so threshold is at previous site.
-      i_threshold = k;
-    } else if (new_score_k != -1) {
-      // Current site has same core so threshold is at previous site with 
-      // different score in the current run.
-      i_threshold = new_score_k;
-    } else {
-      // Mixed run of same score. Continue down the list until any 
-      // new score is found regardless of from which dataset.
-      mixed_run_of_same_score = TRUE;
-      continue;
-    } // mixed run of same score
-
-    // Reset for next run of same score.
-    new_score_k = -1;
-    mixed_run_of_same_score = FALSE;
-
-    // Compute the Fisher Exact Test p-value.
-    int t = i_threshold;
-    double logpv = getLogFETPvalue(n_pos_over[t], n_pos, n_neg_over[t], n_neg, FALSE);
-
-    // Save best logp and best number of positive sites.
-    if (logpv < model->logpv) {
-      model->logpv = logpv;			// Best p-value.
-      model->nsites_dis = n_pos_over[t];	// Best number of sites.
-      model->threshold = sites[i_threshold].prob;	// score threshold
-    }
-
-  } // main loop
+    myfree(value);
+  
+  } // loop over score thresholds
 
   // Put the positive sites back into model->maxima because erase will need them to set pY.
-  // Make sure they are sorted so the best sites will be at top when we reset nsites_dis.
-  myfree(model->maxima);
-  model->maxima = maxima;
-
+  //   1) Put the positive sites into model->maxima without ties.
+  n_sites = get_sites_for_model(TRUE, TRUE, model->w, model, FALSE);
+  //   2) Reset model->nsites_dis to last site above score threshold.
+  for (i_thresh=0; i_thresh<n_sites; i_thresh++) {	// loop over score thresholds
+    if (sites[i_thresh].prob < best_score) break;
+  }
+  model->nsites_dis = i_thresh;
+  
   // Free space.
-  myfree(n_pos_over);
-  myfree(n_neg_over);
+  myfree(n_ties);
+  myfree(hist);
   
 } // find_best_local_enrichment_threshold
 
