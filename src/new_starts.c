@@ -31,9 +31,7 @@
 #define DNA_PLIB "dna.plib"
 
 //FIXME
-static BOOLEAN _new = TRUE;
-static BOOLEAN _fast_fisher = FALSE;
-static int _word_nsites = 100;
+static int _word_nsites = 100;		// sets the prior number of sites
 
 /*
   subroutines
@@ -80,7 +78,7 @@ static double window_enrichment(
 ENRICHMENT_STATS *get_most_enriched_region_from_histogram(
   double *hist,			// site count histogram
   int w,			// width of motif
-  int len			// (maximum) sequence length
+  int len 			// (maximum) sequence length
 ) {
 
   int i, rw;
@@ -104,7 +102,7 @@ ENRICHMENT_STATS *get_most_enriched_region_from_histogram(
   value->log_pvalue = 0;
 
   // Consider each region width.
-  int max_rw = total_pos - w/2 - 1;	// only total_pos - w/2 possible sites
+  int max_rw = total_pos - w - 2;	// only total_pos - w/2 possible sites
   for (rw=1; rw<=max_rw; rw++) {
     // Consider each possible region left boundary.
     int ctr = len/2; 
@@ -118,10 +116,9 @@ ENRICHMENT_STATS *get_most_enriched_region_from_histogram(
       int right;
       for (right=min_right; right<=max_right; right++) {
 	// Get the cumulative region count and apply binomial test.
-        // round the number of sites in the window down
-	//int window_sites = (int) (left==right ? hist[left] : cum_hist[right] - cum_hist[left-1]);
+        // Round the number of sites in the window down.
 	int window_sites = (int) (left==0 ? cum_hist[right] : cum_hist[right] - cum_hist[left-1]);
-        // round the number of sites outside the window up
+        // Round the number of sites outside the window up.
 	int outside_sites = (int) (total_counts - window_sites + 0.5);	
 	int n_pos = rw;			// number of positions for sites in window
 	double p_success = (double) n_pos / (double) total_pos;
@@ -294,7 +291,8 @@ void create_psp_log_p(
   }
 
   // Initialize the dataset to know there is a PSP.
-  dataset->psp_w = w;
+  dataset->psp_w = w;			// So PSP gets used.
+  dataset->log_psp_w = 0;		// So log_psp gets initialized.
 
   // Add PSP to each sequence in dataset.
   SAMPLE **samples = dataset->samples;	// the sequence objects
@@ -504,10 +502,8 @@ static void count_sequences_with_words_both_strands (
         if (revcomp && !sym_mask) {	// special treatment of both strands with unsymmetrical mask
           for (j=0; j<w_key; j++) {
             key[j] = *(r+key_indices[j]);	// make key
-            if (_new) {				// make rc_key
-              char *rc = r+w-1;		// pointer to first character in rc sequence
-              rc_key[j] = comp_dna(*(rc-key_indices[j]));
-            }
+	    char *rc = r+w-1;		// pointer to first character in rc sequence
+	    rc_key[j] = comp_dna(*(rc-key_indices[j]));
           }
         } else {			// symmetrical mask or one strand only
 	  for (j=0; j<w_key; j++) key[j] = *(r+key_indices[j]);
@@ -535,7 +531,7 @@ static void count_sequences_with_words_both_strands (
       update_differential_enrichment_entry(ht, key, s->not_o[ii], seq_no);
 
       // both strands with unsymmetrical mask
-      if (_new && revcomp && !sym_mask) {
+      if (revcomp && !sym_mask) {
         update_differential_enrichment_entry(ht, rc_key, s->not_o[ii], seq_no);
       }
         
@@ -546,25 +542,6 @@ static void count_sequences_with_words_both_strands (
       if (save_key) key = save_key;
 
     } // loop over words in sequence
-
-    //
-    // Special code for handling unsymmetrical mask when scanning both
-    // DNA strands.
-    //
-    if (!_new && revcomp && !sym_mask) {
-      // convert sequence in place to reverse complement
-      invcomp_dna(seq, s->length);
-      // loop over words in sequence
-      int jj;
-      for (ii=0,r=seq,jj=len-w; ii<m; ii++,r++,jj--) {	// position in rc sequence
-	for (j=0; j<w_key; j++) key[j] = *(r+key_indices[j]);
-	key[j] = '\0';
-	// update entry for key in hash table
-	update_differential_enrichment_entry(ht, key, s->not_o[jj], seq_no);
-      } // loop over words in sequence
-      // convert sequence in place to original strand
-      invcomp_dna(seq, s->length);
-    } // special code for unsymmetrical mask on both strands
 
   } // loop over sequences
 
@@ -692,7 +669,7 @@ void update_word_count_histograms(
       // Get position of next occurence occurrence of word.
       int pos = *((int *)linklst_get(node));	// position of occurrence of word
       double weight = not_o[pos];		// (erased) weight of occurrence
-      hist[pos] += weight/sum;
+      hist[pos] += (sum == 0) ? 0 : weight/sum;
       node = linklst_next(node);
     }
 
@@ -779,10 +756,8 @@ static void count_words_at_positions_both_strands (
         if (revcomp && !sym_mask) {	// special treatment of both strands with unsymmetrical mask
           for (j=0; j<w_key; j++) {
             key[j] = *(r+key_indices[j]);	// make key
-            if (_new) {				// make rc_key
-              char *rc = r+w-1;		// pointer to first character in rc sequence
-              rc_key[j] = comp_dna(*(rc-key_indices[j]));
-            }
+	    char *rc = r+w-1;		// pointer to first character in rc sequence
+	    rc_key[j] = comp_dna(*(rc-key_indices[j]));
           }
         } else {			// symmetrical mask or one strand only
 	  for (j=0; j<w_key; j++) key[j] = *(r+key_indices[j]);
@@ -810,7 +785,7 @@ static void count_words_at_positions_both_strands (
       update_position_list(swp_ht, key, range_list+ii);
 
       // both strands with unsymmetrical mask
-      if (_new && revcomp && !sym_mask) {
+      if (revcomp && !sym_mask) {
         update_position_list(swp_ht, rc_key, range_list+ii);
       }
         
@@ -821,25 +796,6 @@ static void count_words_at_positions_both_strands (
       if (save_key) key = save_key;
 
     } // loop over words in sequence
-
-    //
-    // Special code for handling unsymmetrical mask when scanning both
-    // DNA strands.
-    //
-    if (!_new && revcomp && !sym_mask) {
-      // convert sequence in place to reverse complement
-      invcomp_dna(seq, s->length);
-      // loop over words in sequence
-      int jj;
-      for (ii=0,r=seq,jj=len-w; ii<m; ii++,r++,jj--) {	// position in rc sequence
-	for (j=0; j<w_key; j++) key[j] = *(r+key_indices[j]);
-	key[j] = '\0';
-	// update entry for key in hash table
-        update_position_list(swp_ht, key, range_list+jj);
-      } // loop over words in sequence
-      // convert sequence in place to original strand
-      invcomp_dna(seq, s->length);
-    } // special code for unsymmetrical mask on both strands
 
     // Add the normalized increments for each word to the count array (histogram)
     // in the hash table entry for that word.
@@ -934,7 +890,6 @@ void estimate_sequences_with_given_word(
   word[i] = '\0';
 
   // compute the null probability of the masked word
-  // FIXME: write a fast function
   double *lcb = NULL;
   Resize(lcb, w+1, double);
   double p = exp(log_cum_back(word, dataset->back, dataset->back_order, lcb));
@@ -1035,6 +990,7 @@ static HASH_TABLE differential_sequence_enrichment (
   assert(pos_dataset != NULL);
 
   int i;
+  BOOLEAN fast_fisher = TRUE;	// Use shortcut for high p-values.
 
   // Get the numbers of sequences
   int npos = pos_dataset->n_samples;
@@ -1081,7 +1037,7 @@ static HASH_TABLE differential_sequence_enrichment (
     pos_value->neg_count = neg_count;
 
     // compute p-value using Fisher Exact Test
-    double log_p = getLogFETPvalue(pos_count, npos, neg_count, nneg, _fast_fisher);
+    double log_p = getLogFETPvalue(pos_count, npos, neg_count, nneg, fast_fisher);
     pos_value->log_pvalue = log_p;		// save result in positive hash table entry
 
   } // loop over keys
@@ -1157,12 +1113,13 @@ static HASH_TABLE local_enrichment (
     hash_insert_str_value(key, value, ht);
 
 //FIXME
-//fprintf(stderr, "KEY %s first %d last %d inside %d outside %d p_succ %.5f log_p %.2e\n", 
- // key, value->first, value->last, value->count, value->neg_count, value->p_success, value->log_pvalue);
+fprintf(stderr, "KEY %s first %d last %d inside %d outside %d p_succ %.5f log_p %.2e\n", 
+  key, value->first, value->last, value->count, value->neg_count, value->p_success, value->log_pvalue);
   } // loop over masked words
   
   // free space
   free_string_list(keys);
+  hash_destroy(wch_ht);
 
   // Return.
   return(ht);
@@ -1200,8 +1157,6 @@ char *get_best_word_from_hash_table(
     // get the value
     ENRICHMENT_STATS *value = hash_get_entry_value(hte);
     // record the best entry and its log(p-value)
-//FIXME
-//printf("KEY %s first %d last %d p %.4f pos %d neg %d logp %.2e\n", key, value->first, value->last, value->p_success, value->count, value->neg_count, value->log_pvalue);
     if (best_log_pvalue == 0 || value->log_pvalue < best_log_pvalue) {
       best_key = key;
       best_log_pvalue = value->log_pvalue;
@@ -1381,7 +1336,7 @@ static void run_em_from_masked_word(
 
   // Get information from best hash table.
   char *key;
-  int pos_count;
+  int pos_count = 0;
   double logp = 0;
   char *word;
 
@@ -1402,14 +1357,10 @@ static void run_em_from_masked_word(
   Resize(e_cons, w, char);
   seq2r(e_cons, word, w);
   S_POINT sp;
-  sp.score = sp.sig = logp;
-  sp.iseq = sp.ioff = 0;
+  sp.e_cons0 = e_cons;
   sp.w0 = w;
   sp.nsites0 = sp.wgt_nsites = pos_count; 
-  sp.e_cons0 = e_cons;
-  sp.cons0 = word;
-  sp.seed_heap = NULL;
-  sp.evaluate = FALSE;
+  sp.score = logp;
 
   if (!NO_STATUS) {
     fprintf(stderr, "Initializing model (%s %d)...\n", word, pos_count);
@@ -1708,7 +1659,7 @@ int main(
   int min_w = MIN_W;	/* minimum W0 to try */
   int max_w = MAX_W;	/* maximum W0 to try */
   int k = 0;		// width of keys
-  int min_key = 5;	// minimum key width to try 
+  int min_key = 6;	// minimum key width to try 
   int max_key = 7;	// maximum key width to try 
   int seed = 0;		/* random number seed */
   BOOLEAN revcomp = TRUE;	/* use reverse complement strand of DNA */
@@ -1739,8 +1690,6 @@ int main(
        \tfile containing negative example sequences, negfile = _OPTION_);
      DATA_OPTN(1, f, ev|se|dse|le|dle, \tmotif objective function, obj = _OPTION_);
      FLAG_OPTN(1, no_psp, \t\tdo not create PSP from word logp, use_psp = FALSE);
-     FLAG_OPTN(1, new, \t\t\tuse fast method, _new = TRUE);
-     FLAG_OPTN(1, fast_fisher, \t\tuse fast method, _fast_fisher = TRUE);
      FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alph = "DNA");
      FLAG_OPTN(1, protein, \t\tsequences use protein alphabet,
        alph = "PROTEIN");
@@ -1775,8 +1724,8 @@ int main(
      DATA_OPTN(1, seed, <seed>, \t\tseed for random numbers in sampling,
        seed = atoi(_OPTION_));
      FLAG_OPTN(1, V, \t\t\tverbose mode, VERBOSE = TRUE);
-     FLAG_OPTN(1, print_ll, \t\tprint log-likelihood during EM,
-       PRINT_LL = TRUE);
+     FLAG_OPTN(1, print_ll, \t\tprint log-likelihood during EM, PRINT_LL = TRUE);
+     FLAG_OPTN(1, print_all, \t\tprint model stuff, PRINTALL = TRUE);
   )
 #endif
 
@@ -1953,7 +1902,6 @@ int main(
   model->min_nsites = 2;
   model->max_nsites = pos_dataset->n_samples;
 
-  // FIXME: for testing -- run EM from single word input by user
   // Just run from consensus if requested.
   if (start_word) {
     run_em_from_masked_word(model, pos_dataset, neg_dataset, NULL, start_word, NULL);
@@ -1961,7 +1909,9 @@ int main(
     return(0); 
   }
 
-  // FIXME
+  //
+  // Find motif and erase loop.
+  //
   for (imotif=0; imotif<nmotifs; imotif++) {
 
     // Search for most "enriched" starting points and run EM from best one.

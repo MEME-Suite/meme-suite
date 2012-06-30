@@ -40,7 +40,6 @@ double one_minus_binomial_cdf(double probability, int successful_trials, int tot
  * Evaluates the continued fraction for the regularized incomplete beta
  * function by modified Lentz's method.
  *
- * See "Numerical Recipes in C" section 6.4 page 226.
  **************************************************************************/
 static const int MAXIT = 100;
 static const double EPS = 3.0e-7;
@@ -80,7 +79,8 @@ static double betacf(double a, double b, double x) {
     h *= del;
     if (fabs(del - 1.0) < EPS) break; // Are we done?
   }
-  if (m > MAXIT) fprintf(stderr, "a or b too big, or MAXIT too small in betacf");
+//FIXME replace this
+  //if (m > MAXIT) fprintf(stderr, "a or b too big, or MAXIT too small in betacf\n");
   return h;
 }
 
@@ -88,7 +88,6 @@ static double betacf(double a, double b, double x) {
  * Compute the regularized incomplete beta function.
  * This makes use of the continued fraction representation.
  *
- * See "Numerical Recipes in C" section 6.4 page 226.
  **************************************************************************/
 double betai(double a, double b, double x) {
   double bt;

@@ -685,7 +685,7 @@ static void find_best_sequence_enrichment_threshold(
 
   } // main loop
 
-  // Put the positive sites back into model->maxima because erase will need them to set pY.
+  // Put the positive sites back into model->maxima because will need them to set pY.
   // Make sure they are sorted so the best sites will be at top when we reset nsites_dis.
   myfree(model->maxima);
   model->maxima = maxima;
@@ -770,15 +770,15 @@ static void find_best_local_enrichment_threshold(
   } // loop over score thresholds
 
 //FIXME
-fprintf(stderr, "BEST region: left %d right %d in %d out %d p_succ %.4f logp %.2e\n", 
+fprintf(stderr, "\nBEST region: left %d right %d in %d out %d p_succ %.4f logp %.2e\n", 
   best_value->first, best_value->last, best_value->count, best_value->neg_count, best_value->p_success, best_value->log_pvalue);
 
   // Put the best result in the model.
   model->logpv = best_value->log_pvalue;	// Best p-value.
   model->threshold = best_score;		// score threshold
 
-  // Put the positive sites (without ties back into model->maxima 
-  // because erase will need them to set pY.
+  // Put the positive sites (without ties) back into model->maxima 
+  // because we will need them to set pY.
   //   1) Put the positive sites into model->maxima without ties.
   pos_dataset->objfun = DSE;		// fake out -- no ties
   n_sites = get_sites_for_model(TRUE, TRUE, model->w, model, pos_dataset);
@@ -876,14 +876,13 @@ static double discretize_enrichment(
   m_step(model, pos_dataset, pos_dataset->priors, pos_dataset->wnsites);
   convert_theta_to_log(model, pos_dataset);
 
-  // Find best probability threshold and sites to erase.
+  // Find best probability threshold.
   find_best_enrichment_threshold(model, pos_dataset, neg_dataset);
 
   // Use p-value of rounded model (not the new one).
   model->logpv = logpv;
 
   // Set model log(E-value), adjusting for the number of possible alignments.
-  //  get_log_nalign(model->mtype, model->w, model->nsites_dis, model->invcomp && !model->pal, pos_dataset);
   model->logev = model->logpv + log_n_mult_tests;	// Best E-value.
 
   // Return.

@@ -95,7 +95,10 @@ void em(
 
     if (iter > 0 && dataset->nkmotifs > 0) E_STEP = E_STEP0;
 
-    if (PRINTALL) { printf("\niter %d\n", iter); }
+    if (PRINTALL) { 
+      printf("\niter %d\n", iter); 
+      print_theta(0, 1, model->psites, model->theta, model->w, 0, "", dataset, stdout);  
+    }
     if ((!NO_STATUS) && ((iter % 10) == 0)) {
       fprintf(stderr, 
         "\rem: w=%4d, psites=%4.0f, iter=%4d ", w, model->psites, iter);

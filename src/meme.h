@@ -196,8 +196,6 @@ typedef struct Model {
   double llr;		/* log likelihood ratio of motif */
   int iter;		/* number of EM iterations used */
   int ID;		/* processor id */
-  int iseq;		/* start sequence */
-  int ioff;		/* start sequence offset */
   double pc;		// Performance coefficient
 } MODEL;
 

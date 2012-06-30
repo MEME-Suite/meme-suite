@@ -98,14 +98,11 @@ BOOLEAN init_model(
   if (PRINTALL) {
     printf("component %2d: lambda= %8.6f ps= %8.0f\n",
       1, model->lambda, wps(dataset, w0));
-    print_theta(0, 2, model->nsites_dis, model->theta, model->w, 0, "",
-      dataset, stdout);
+    print_theta(0, 2, model->psites, model->theta, model->w, 0, "", dataset, stdout);
   }
 
   /* init motif number */
   model->imotif = imotif;
-  model->iseq = s_point->iseq;
-  model->ioff = s_point->ioff;
 
   return TRUE;
 } /* init_model */
@@ -270,8 +267,6 @@ void copy_model(
   m2->logev = m1->logev; 
   m2->ID = m1->ID; 
   m2->iter = m1->iter; 
-  m2->iseq = m1->iseq;
-  m2->ioff = m1->ioff;
 } /* copy_model */
 
 
@@ -865,6 +860,8 @@ void erase(
     // Get all sites matching the model over the threshold stored in it.
     get_pY_over_thresh(FALSE, model, dataset);
   }
+  //FIXME
+  fprintf(stderr, "ERASING %d sites\n", model->nsites_dis);
 
   // Set Z from the maxima stored in the learned model.
   set_z(model, dataset);
