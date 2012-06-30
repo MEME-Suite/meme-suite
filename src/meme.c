@@ -211,7 +211,7 @@ int main(
         em(model, dataset, NULL);
       } else {
         // NEW MEME: Find best starting point for mask and run EM.
-        get_start_from_mask_and_run_em(model, dataset, neg_dataset, dataset->use_psp, NULL, mask);
+        get_start_from_mask_and_run_em(model, dataset, neg_dataset, NULL, mask);
         model->imotif = imotif;
       }
 

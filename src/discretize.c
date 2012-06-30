@@ -757,7 +757,8 @@ static void find_best_local_enrichment_threshold(
     if (i_thresh+1 < n_sites && score == sites[i_thresh+1].prob) continue;
 
     // Find the region with the best local enrichment.
-    ENRICHMENT_STATS *value = get_most_enriched_region_from_histogram(hist, model->w, pos_dataset->max_slength);
+    ENRICHMENT_STATS *value = 
+      get_most_enriched_region_from_histogram(hist, model->w, pos_dataset->max_slength);
 
     // Save result if best so far.
     if (!best_value || value->log_pvalue < best_value->log_pvalue) {

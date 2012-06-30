@@ -31,12 +31,9 @@
 #define DNA_PLIB "dna.plib"
 
 //FIXME
-static BOOLEAN _new = FALSE;
+static BOOLEAN _new = TRUE;
 static BOOLEAN _fast_fisher = FALSE;
-static BOOLEAN _use_psp = FALSE;
-static char *_start_word = NULL;
 static int _word_nsites = 100;
-static int _imotif;
 
 /*
   subroutines
@@ -107,11 +104,11 @@ ENRICHMENT_STATS *get_most_enriched_region_from_histogram(
   value->log_pvalue = 0;
 
   // Consider each region width.
-  int max_rw = total_pos - 1;		// FIXME: just do centered for now
+  int max_rw = total_pos - w/2 - 1;	// only total_pos - w/2 possible sites
   for (rw=1; rw<=max_rw; rw++) {
     // Consider each possible region left boundary.
     int ctr = len/2; 
-    int min_left = ctr - rw/2 - w/2;	// FIXME: just do centered for now 
+    int min_left = ctr - rw/2;		// FIXME: just do centered for now 
     int max_left = min_left;		// FIXME: just do centered for now
     int left;				// leftmost position where a site can start
     for (left=min_left; left<=max_left; left++) {
@@ -121,8 +118,11 @@ ENRICHMENT_STATS *get_most_enriched_region_from_histogram(
       int right;
       for (right=min_right; right<=max_right; right++) {
 	// Get the cumulative region count and apply binomial test.
-	int window_sites = (int) (cum_hist[right] - cum_hist[left-1]);	// round down
-	int outside_sites = (int) (total_counts - window_sites + 0.5);	// round up
+        // round the number of sites in the window down
+	//int window_sites = (int) (left==right ? hist[left] : cum_hist[right] - cum_hist[left-1]);
+	int window_sites = (int) (left==0 ? cum_hist[right] : cum_hist[right] - cum_hist[left-1]);
+        // round the number of sites outside the window up
+	int outside_sites = (int) (total_counts - window_sites + 0.5);	
 	int n_pos = rw;			// number of positions for sites in window
 	double p_success = (double) n_pos / (double) total_pos;
 	double log_p = window_enrichment(window_sites, outside_sites, p_success);
@@ -1200,6 +1200,8 @@ char *get_best_word_from_hash_table(
     // get the value
     ENRICHMENT_STATS *value = hash_get_entry_value(hte);
     // record the best entry and its log(p-value)
+//FIXME
+//printf("KEY %s first %d last %d p %.4f pos %d neg %d logp %.2e\n", key, value->first, value->last, value->p_success, value->count, value->neg_count, value->log_pvalue);
     if (best_log_pvalue == 0 || value->log_pvalue < best_log_pvalue) {
       best_key = key;
       best_log_pvalue = value->log_pvalue;
@@ -1373,7 +1375,6 @@ static void run_em_from_masked_word(
   DATASET *pos_dataset,		// the positive sequences
   DATASET *neg_dataset,		// the negative sequences
   HASH_TABLE pos_words,		// hash table of (masked) word counts
-  BOOLEAN use_psp,		// use word logp to initialize PSP
   char *start_word,		// use this word instead if not NULL
   char *mask			// word mask
 ) {
@@ -1393,7 +1394,7 @@ static void run_em_from_masked_word(
   }
 
   // Create PSP from the hash table.
-  if (use_psp) create_psp_log_p(pos_words, pos_dataset, mask);
+  if (pos_dataset->use_psp) create_psp_log_p(pos_words, pos_dataset, mask);
 
   // Create a starting point object from the best word.
   int w = strlen(mask); 
@@ -1557,7 +1558,7 @@ void new_starts(
   copy_model(model, best_model, pos_dataset->alength);
 
   // Just run EM from given mask if not NULL.
-  if (mask) get_start_from_mask_and_run_em(model, pos_dataset, neg_dataset, _use_psp, NULL, mask);
+  if (mask) get_start_from_mask_and_run_em(model, pos_dataset, neg_dataset, NULL, mask);
 
   // Find the best starting point for each width and run EM from it.
   int w;
@@ -1581,10 +1582,8 @@ void new_starts(
 
       // Score words in positive dataset.
       mask = get_nth_string(i, masks);
-      //FIXME
-      fprintf(stderr, "w = %d i = %d mask = %s\n", w, i, mask);
 
-      get_start_from_mask_and_run_em(model, pos_dataset, neg_dataset, _use_psp, _start_word, mask);
+      get_start_from_mask_and_run_em(model, pos_dataset, neg_dataset, NULL, mask);
 
       // Save best model.
       if (model->logev < best_logev) {
@@ -1637,7 +1636,6 @@ void get_start_from_mask_and_run_em(
   MODEL *model,			// the model to initialize and refine
   DATASET *pos_dataset,		// the (positive) sequences
   DATASET *neg_dataset,  	// the negative sequences
-  BOOLEAN use_psp,		// use word logp to initialize PSP
   char *start_word,		// use this word instead if not NULL
   char *mask			// word mask to use in start search
 ) {
@@ -1648,6 +1646,8 @@ void get_start_from_mask_and_run_em(
 
   // Score words in positive dataset using the mask.
   if (! start_word) {
+    //FIXME
+    fprintf(stderr, "w = %d mask = %s\n", (int) strlen(mask), mask);
     pos_words = new_starts_one_mask(pos_dataset, neg_dataset, mask);
   }
 
@@ -1661,7 +1661,7 @@ void get_start_from_mask_and_run_em(
   }
 
   // Run EM starting from the best word found.
-  run_em_from_masked_word(model, pos_dataset, neg_dataset, pos_words, use_psp, start_word, mask);
+  run_em_from_masked_word(model, pos_dataset, neg_dataset, pos_words, start_word, mask);
 
   // Free space;
   if (pos_words) hash_destroy(pos_words);
@@ -1717,6 +1717,8 @@ int main(
   static int nmotifs = 1;   /* number of motifs to find */
   static int maxiter = 50;        /* max number iterations of EM on best start */
   static char *obj = NULL;
+  static BOOLEAN use_psp = TRUE;
+  static char *start_word = NULL;
 
   (void) myclock();             // record CPU time
 
@@ -1736,7 +1738,7 @@ int main(
      DATA_OPTN(1, neg, <negdataset>,
        \tfile containing negative example sequences, negfile = _OPTION_);
      DATA_OPTN(1, f, ev|se|dse|le|dle, \tmotif objective function, obj = _OPTION_);
-     FLAG_OPTN(1, use_psp, \t\tcreate PSP from word logp, _use_psp = TRUE);
+     FLAG_OPTN(1, no_psp, \t\tdo not create PSP from word logp, use_psp = FALSE);
      FLAG_OPTN(1, new, \t\t\tuse fast method, _new = TRUE);
      FLAG_OPTN(1, fast_fisher, \t\tuse fast method, _fast_fisher = TRUE);
      FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alph = "DNA");
@@ -1747,7 +1749,7 @@ int main(
      DATA_OPTN(1, nmotifs, <nmotifs>, \tmaximum number of motifs to find,
        nmotifs = atoi(_OPTION_));
      DATA_OPTN(1, mask, <mask>, \t\tword mask, mask = _OPTION_);
-     DATA_OPTN(1, cons, <cons>, \t\tconsensus, _start_word = _OPTION_);
+     DATA_OPTN(1, cons, <cons>, \t\tconsensus, start_word = _OPTION_);
      DATA_OPTN(1, mtype, <mtype>, \ttype of mask, cmtype = _OPTION_);
      DATA_OPTN(1, mctype, <mctype>, \tway to combine masks, cmctype = _OPTION_);
      DATA_OPTN(1, w, <w>, \t\tmotif width, w = atoi(_OPTION_));
@@ -1909,6 +1911,7 @@ int main(
   pos_dataset->mctype = mctype;
   pos_dataset->min_key = min_key;
   pos_dataset->max_key = max_key;
+  pos_dataset->use_psp = use_psp;
   pos_dataset->meme_classic = FALSE;
   // Create a sequence length histogram for speed.
   pos_dataset->seq_len_hist = create_seq_length_hist(pos_dataset);
@@ -1952,15 +1955,14 @@ int main(
 
   // FIXME: for testing -- run EM from single word input by user
   // Just run from consensus if requested.
-  if (_start_word) {
-    run_em_from_masked_word(model, pos_dataset, neg_dataset, NULL, _use_psp, _start_word, NULL);
+  if (start_word) {
+    run_em_from_masked_word(model, pos_dataset, neg_dataset, NULL, start_word, NULL);
     fprintf(outfile, "\n\n\nTime %5.2f secs.\n\n", myclock()/1E6);
     return(0); 
   }
 
   // FIXME
   for (imotif=0; imotif<nmotifs; imotif++) {
-  _imotif = imotif;
 
     // Search for most "enriched" starting points and run EM from best one.
     new_starts(model, pos_dataset, neg_dataset, mask);
