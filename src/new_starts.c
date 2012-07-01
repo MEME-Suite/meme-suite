@@ -77,7 +77,8 @@ static double window_enrichment(
 ENRICHMENT_STATS *get_most_enriched_region_from_histogram(
   double *hist,			// site count histogram
   int w,			// width of motif
-  int len 			// (maximum) sequence length
+  int len, 			// (maximum) sequence length
+  BOOLEAN central		// just consider central regions if TRUE
 ) {
 
   int i, rw;
@@ -101,37 +102,39 @@ ENRICHMENT_STATS *get_most_enriched_region_from_histogram(
   value->log_pvalue = 0;
 
   // Consider each region width.
-  int max_rw = total_pos - w - 2;	// only total_pos - w/2 possible sites
+  int max_rw = total_pos - 1;			// leave some room for negative sites
   for (rw=1; rw<=max_rw; rw++) {
     // Consider each possible region left boundary.
-    int ctr = len/2; 
-    int min_left = ctr - rw/2;		// FIXME: just do centered for now 
-    int max_left = min_left;		// FIXME: just do centered for now
+    int ctr = len/2; 			// center of region
+    int min_left, max_left;
+    if (central) {
+      min_left = max_left = ctr - rw/2;
+    } else {
+      min_left = 0;
+      max_left = total_pos - rw;
+    }
     int left;				// leftmost position where a site can start
     for (left=min_left; left<=max_left; left++) {
       // Consider each possible region left boundary.
-      int min_right = left + rw - 1;	// FIXME: just do centered for now
-      int max_right = min_right;	// FIXME: just do centered for now	
-      int right;
-      for (right=min_right; right<=max_right; right++) {
-	// Get the cumulative region count and apply binomial test.
-        // Round the number of sites in the window down.
-	int window_sites = (int) (left==0 ? cum_hist[right] : cum_hist[right] - cum_hist[left-1]);
-        // Round the number of sites outside the window up.
-	int outside_sites = (int) (total_counts - window_sites + 0.5);	
-	int n_pos = rw;			// number of positions for sites in window
-	double p_success = (double) n_pos / (double) total_pos;
-	double log_p = window_enrichment(window_sites, outside_sites, p_success);
-	// Record best window for this key.
-	if (value->log_pvalue == 0 || log_p < value->log_pvalue) {
-	  value->count = window_sites;
-	  value->neg_count = outside_sites;
-	  value->last = right;
-	  value->first = left;
-	  value->p_success = p_success;
-	  value->log_pvalue = log_p;
-	}
-      } // loop over rightmost start position for sites
+      int right = left + rw - 1;
+      if (right >= total_pos) break;	// Quit if region won't fit.
+      // Get the cumulative region count and apply binomial test.
+      // Round the number of sites in the window down.
+      int window_sites = (int) (left==0 ? cum_hist[right] : cum_hist[right] - cum_hist[left-1]);
+      // Round the number of sites outside the window up.
+      int outside_sites = (int) (total_counts - window_sites + 0.5);	
+      int n_pos = rw;			// number of positions for sites in window
+      double p_success = (double) n_pos / (double) total_pos;
+      double log_p = window_enrichment(window_sites, outside_sites, p_success);
+      // Record best window for this key.
+      if (value->log_pvalue == 0 || log_p < value->log_pvalue) {
+	value->count = window_sites;
+	value->neg_count = outside_sites;
+	value->last = right;
+	value->first = left;
+	value->p_success = p_success;
+	value->log_pvalue = log_p;
+      }
     } // loop over leftmost start position for sites
   } // loop over widths
 
@@ -1033,6 +1036,8 @@ static HASH_TABLE local_enrichment (
 
   int i, j;
 
+  BOOLEAN central = (pos_dataset->objfun == CE);
+
   // Create an array containing integers.  FIXME: use stack!!!
   int *index = NULL;
   int index_size = MAX(pos_dataset->n_samples, pos_dataset->max_slength) + 1;
@@ -1078,7 +1083,7 @@ static HASH_TABLE local_enrichment (
     double *hist = create_word_count_histogram(wp, pos_dataset);
 
     // Get the most enriched region.
-    ENRICHMENT_STATS *value = get_most_enriched_region_from_histogram(hist, w, len);
+    ENRICHMENT_STATS *value = get_most_enriched_region_from_histogram(hist, w, len, central);
 
     // Put result in (word, value) hash table entry for current key.
     hash_insert_str_value(key, value, ht);
@@ -1193,7 +1198,7 @@ HASH_TABLE new_starts_one_mask(
       neg_dataset,  		// the negative sequences
       mask			// width and position of don't cares
     );
-  } else if (obj_fun == LE) {	// local enrichment
+  } else if (obj_fun == CE || obj_fun == LE) {	// central or local enrichment
     pos_words = local_enrichment(
       pos_dataset,		// the (positive) sequences
       NULL, 	 		// no negative sequences
@@ -1664,7 +1669,7 @@ int main(
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
      DATA_OPTN(1, neg, <negdataset>,
        \tfile containing negative example sequences, negfile = _OPTION_);
-     DATA_OPTN(1, f, ev|dse|le, \tmotif objective function, obj = _OPTION_);
+     DATA_OPTN(1, f, ev|dse|ce|le, \tmotif objective function, obj = _OPTION_);
      FLAG_OPTN(1, no_psp, \t\tdo not create PSP from word logp, use_psp = FALSE);
      FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alph = "DNA");
      FLAG_OPTN(1, protein, \t\tsequences use protein alphabet,
@@ -1734,13 +1739,8 @@ int main(
   // Set the objective function
   OBJTYPE objfun;               /* type of objective function */
   if (!obj) {
-    if (negfile) {
-      objfun = DSE;
-      obj = "dse";
-    } else {
-      objfun = DSE;
-      obj = "dse";
-    }
+    objfun = DSE;
+    obj = "dse";
   }
 
   /* get the objective function type */
@@ -1751,6 +1751,9 @@ int main(
   } else if (!strcmp(obj, "dse")) {
     objfun = DSE;
     objfun_str = "Discriminative Sequence Enrichment (dse)";
+  } else if (!strcmp(obj, "ce")) {
+    objfun = CE;
+    objfun_str = "Central Enrichment (ce)";
   } else if (!strcmp(obj, "le")) {
     objfun = LE;
     objfun_str = "Local Enrichment (le)";
@@ -1832,6 +1835,7 @@ int main(
   pos_dataset->wnsites = wnsites;
   pos_dataset->distance = distance;
   pos_dataset->objfun = objfun;
+  pos_dataset->objfun_str = objfun_str;
   pos_dataset->min_w = min_w;
   pos_dataset->max_w = max_w;
   pos_dataset->mask_type = mtype;

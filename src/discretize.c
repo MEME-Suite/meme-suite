@@ -717,6 +717,8 @@ static void find_best_local_enrichment_threshold(
 
   int i, i_thresh;
 
+  BOOLEAN central = (pos_dataset->objfun == CE);
+
   // Put the positive sites into model->maxima (including ties).
   int n_sites = get_sites_for_model(TRUE, TRUE, model->w, model, pos_dataset);
   P_PROB sites = model->maxima;		// positive sites
@@ -758,7 +760,7 @@ static void find_best_local_enrichment_threshold(
 
     // Find the region with the best local enrichment.
     ENRICHMENT_STATS *value = 
-      get_most_enriched_region_from_histogram(hist, model->w, pos_dataset->max_slength);
+      get_most_enriched_region_from_histogram(hist, model->w, pos_dataset->max_slength, central);
 
     // Save result if best so far.
     if (!best_value || value->log_pvalue < best_value->log_pvalue) {
@@ -780,9 +782,10 @@ fprintf(stderr, "\nBEST region: left %d right %d in %d out %d p_succ %.4f logp %
   // Put the positive sites (without ties) back into model->maxima 
   // because we will need them to set pY.
   //   1) Put the positive sites into model->maxima without ties.
+  OBJTYPE objfun_sav = pos_dataset->objfun;
   pos_dataset->objfun = DSE;		// fake out -- no ties
   n_sites = get_sites_for_model(TRUE, TRUE, model->w, model, pos_dataset);
-  pos_dataset->objfun = LE;
+  pos_dataset->objfun = objfun_sav;
   //   2) Reset model->nsites_dis to last site above score threshold.
   sites = model->maxima;		// new positive sites
   for (i_thresh=0; i_thresh<n_sites; i_thresh++) {	// loop over score thresholds
@@ -809,7 +812,7 @@ static void find_best_enrichment_threshold(
   DATASET *neg_dataset			/* the negative dataset */
 ) {
 
-  if (pos_dataset->objfun==LE) {
+  if (pos_dataset->objfun==CE || pos_dataset->objfun==LE) {
    find_best_local_enrichment_threshold(model, pos_dataset, neg_dataset);
   } else if (pos_dataset->objfun==DSE) {
    find_best_sequence_enrichment_threshold(model, pos_dataset, neg_dataset);

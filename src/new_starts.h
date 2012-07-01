@@ -45,7 +45,8 @@ void get_start_from_mask_and_run_em(
 ENRICHMENT_STATS *get_most_enriched_region_from_histogram(
   double *hist,			// site count histogram
   int w,			// width of motif
-  int len  			// (maximum) sequence length
+  int len,  			// (maximum) sequence length
+  BOOLEAN central		// just consider central regions if TRUE
 );
 
 #endif

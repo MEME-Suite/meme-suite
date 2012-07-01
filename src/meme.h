@@ -66,7 +66,7 @@ typedef enum {Mega, MegaP, Dmix, Dirichlet, Addone} PTYPE;
 typedef enum {Combine, Separate, Norc, Protein} STYPE;
 
 /* type of objective function */
-typedef enum {Pv, Ev, SE, DSE, LE, DLE} OBJTYPE;
+typedef enum {IC, Pv, Ev, SE, DSE, CE, LE, DLE} OBJTYPE;
 
 /* type of objective function for use during branching search */
 typedef enum {LLR_POP, LLR, Likelihood, Class, GLAM} GLOB_OBJ_FN;

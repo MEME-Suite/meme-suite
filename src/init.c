@@ -167,7 +167,7 @@ void init_meme(
       });
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
      FLAG_OPTN(1, classic, \t\tMEME Classic (default: NEW MEME), meme_classic = TRUE);
-     DATA_OPTN(1, f, ev|se|dse|le|dle, \tmotif objective function, obj = _OPTION_); 
+     DATA_OPTN(1, f, ic|dse|ce|le, \tmotif objective function, obj = _OPTION_); 
      DATA_OPTN(1, nmotifs, <nmotifs>, \tmaximum number of motifs to find, nmotifs = atoi(_OPTION_));
      DATA_OPTN(1, neg, <negdataset>, \tfile containing negative sequences, negfile = _OPTION_);
      DATA_OPTN(1, o, <output dir>,
@@ -402,24 +402,24 @@ void init_meme(
   /* get the objective function type */
   OBJTYPE objfun;		/* type of objective function */
   char *objfun_str = NULL;	// descriptive string
-  if (!strcmp(obj, "pv")) {
+  if (!strcmp(obj, "ic")) {
+    objfun = IC;
+    objfun_str = "Significance of Information Content of motif (ic)";
+  } else if (!strcmp(obj, "pv")) {
     objfun = Pv;
     objfun_str = "P-value of product of p-values (pv)";
   } else if (!strcmp(obj, "ev")) {
     objfun = Ev;
     objfun_str = "E-value of product of p-values (ev)";
-  } else if (!strcmp(obj, "se")) {
-    objfun = SE;
-    objfun_str = "Sequence Enrichment vs. background (se)";
   } else if (!strcmp(obj, "dse")) {
     objfun = DSE;
     objfun_str = "Discriminative Sequence Enrichment (dse)";
+  } else if (!strcmp(obj, "ce")) {
+    objfun = CE;
+    objfun_str = "Central Enrichment (ce)";
   } else if (!strcmp(obj, "le")) {
     objfun = LE;
     objfun_str = "Local Enrichment (le)";
-  } else if (!strcmp(obj, "dle")) {
-    objfun = DLE;
-    objfun_str = "Discriminative Local Enrichment (dle)";
   } else {
     printf("Unknown objective function type: %s. \n", obj); exit(1);
   }
