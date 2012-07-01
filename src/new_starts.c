@@ -681,6 +681,7 @@ HASH_TABLE get_word_positions_both_strands (
 ) {
   int i, ii, j, k;
   BOOLEAN revcomp = (dataset->dna && dataset->invcomp);		// use both DNA strands
+  char *alphabet = dataset->alphabet;
 
   // Create a hash table for the words positions.
   int ht_size = MIN(pow(dataset->alength, w_key), dataset->total_res);
@@ -725,7 +726,6 @@ HASH_TABLE get_word_positions_both_strands (
 
     // loop over words in sequence
     for (ii=0,r=seq; ii<m; ii++,r++) {	// position in sequence
-//FIXME: skip if word contains ambig?
       if (w_key < w) {			// use masked word as key
         if (revcomp && !sym_mask) {	// special treatment of both strands with unsymmetrical mask
           for (j=0; j<w_key; j++) {
@@ -756,11 +756,11 @@ HASH_TABLE get_word_positions_both_strands (
       //
       // Update entry for key in the sequence word position hash table.
       //
+      // Update the entry for the key.
       update_position_list(swp_ht, key, index+seq_no, index+ii);
-
-      // both strands with unsymmetrical mask
+      // Update the entry for the rc_key too if scanning both strands with unsymmetrical mask.
       if (revcomp && !sym_mask) {
-        update_position_list(swp_ht, rc_key, index+seq_no, index+ii);
+	update_position_list(swp_ht, rc_key, index+seq_no, index+ii);
       }
         
       // restore character after word if whole word used as key
@@ -1065,6 +1065,12 @@ static HASH_TABLE local_enrichment (
     // get the next key
     char *key = get_nth_string(i, keys);
 
+    // remove keys with ambigous characters
+    if (strspn(key, alphabet) != w_key) {
+      hash_remove_str(key, swp_ht);
+      continue;
+    }
+
     HASH_TABLE_ENTRY *hte1 = hash_lookup_str(key, swp_ht);
     LINKLST_T *wp = hash_get_entry_value(hte1);
 
@@ -1081,8 +1087,8 @@ static HASH_TABLE local_enrichment (
     myfree(hist);   
 
 //FIXME
-fprintf(stderr, "KEY %s first %d last %d inside %d outside %d p_succ %.5f log_p %.2e\n", 
-  key, value->first, value->last, value->count, value->neg_count, value->p_success, value->log_pvalue);
+//fprintf(stderr, "KEY %s first %d last %d inside %d outside %d p_succ %.5f log_p %.2e\n", 
+//  key, value->first, value->last, value->count, value->neg_count, value->p_success, value->log_pvalue);
 
   } // loop over masked words
   
@@ -1658,7 +1664,7 @@ int main(
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
      DATA_OPTN(1, neg, <negdataset>,
        \tfile containing negative example sequences, negfile = _OPTION_);
-     DATA_OPTN(1, f, ev|se|dse|le|dle, \tmotif objective function, obj = _OPTION_);
+     DATA_OPTN(1, f, ev|dse|le, \tmotif objective function, obj = _OPTION_);
      FLAG_OPTN(1, no_psp, \t\tdo not create PSP from word logp, use_psp = FALSE);
      FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alph = "DNA");
      FLAG_OPTN(1, protein, \t\tsequences use protein alphabet,
@@ -1732,8 +1738,8 @@ int main(
       objfun = DSE;
       obj = "dse";
     } else {
-      objfun = SE;
-      obj = "se";
+      objfun = DSE;
+      obj = "dse";
     }
   }
 
@@ -1752,7 +1758,7 @@ int main(
     objfun = DLE;
     objfun_str = "Discriminative Local Enrichment (dle)";
   } else {
-    printf("Unknown objective function type: %s. \n", obj); exit(1);
+    die("Unknown objective function type: %s. \n", obj);
   }
     
   /* set random number generator */
@@ -1813,7 +1819,7 @@ int main(
 
   /* check weight on prior on nsites */
   if (wnsites >= 1 || wnsites < 0) {
-    fprintf(stderr, "<wnsites> must be in range [0..1).\n"); exit(1);
+    die("<wnsites> must be in range [0..1).\n");
   }
 
   /* initialize log and exp lookup tables */
