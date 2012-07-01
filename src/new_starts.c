@@ -37,7 +37,6 @@ static int _word_nsites = 100;		// sets the prior number of sites
   subroutines
 */
 
-
 /*************************************************************************/
 /*
 	window_enrichment
@@ -233,6 +232,7 @@ void update_differential_enrichment_entry (
 void update_position_list (
   HASH_TABLE ht,			// hash table to update
   char *key, 				// key of entry to update
+  int *seq_no,				// pointer to sequence number
   int *position				// pointer to integer equal
 					// to position in current sequence
 ) {
@@ -241,14 +241,17 @@ void update_position_list (
   if (! hte) {				// first time key seen;
     // Create a new entry in hash table with the list of positions of the word.
     LINKLST_T *value = linklst_create();
-    linklst_push(position, value);	// push pointer to integer position
+    linklst_push(seq_no, value);	// push pointer to sequence number
+    linklst_push(position, value);	// push pointer to position
     hash_insert_str_value(key, value, ht);
   } else {				// key seen before
     // Add position to list for word.
     LINKLST_T *value = hash_get_entry_value(hte);
-    linklst_push(position, value);	// push pointer to integer position
+    linklst_push(seq_no, value);	// push pointer to sequence number
+    linklst_push(position, value);	// push pointer to position
     hash_set_entry_value(value, hte);	// update entry in hash table
   } 
+
 } // update_position_list
 
 
@@ -601,109 +604,87 @@ static HASH_TABLE count_sequences_with_words (
 
 /**********************************************************************/
 /*
-	update_word_count_histograms
+	create_word_count_histogram
 
-	For each word in a sequence, update that word's weighted
-	positional occurrence histogram.
+	Create a histogram of (weighted counts) for a given word.
 
-	The histogram is stored as a hash table indexed on position.
 */
 /**********************************************************************/
-void update_word_count_histograms(
-  HASH_TABLE swp_ht,		// the hash table of word position lists (for current sequence)
-  HASH_TABLE wch_ht, 		// the hash table of word count histograms (for all sequences)
-  double *not_o, 		// probability positions not erased in current sequence
-  char *alphabet,		// sequence alphabet
-  int seqlen			// length of sequences
+double *create_word_count_histogram(
+  LINKLST_T *positions,		// the linked list of positions of a word
+  DATASET *dataset  		// the dataset
 ) {
 
-  // Get the words in the current sequence.
-  STRING_LIST_T *words = hash_get_keys(swp_ht);
-  int n_words = get_num_strings(words);
-  int w = strlen(get_nth_string(0, words));
   int i;
-  for (i=0; i<n_words; i++) {
-    // Get the next word.
-    char *word = get_nth_string(i, words);
+  SAMPLE **samples = dataset->samples;
+  int seqlen = dataset->max_slength;
 
-    // Skip words with ambigous characters.
-    if (strspn(word, alphabet) != w) continue;
+  // Initialize the histogram the size of the longest sequence.
+  double *hist = NULL;
+  Resize(hist, seqlen, double);
+  for (i=0; i<seqlen; i++) hist[i] = 0;
 
-    // Get the entry for the word in sequence word position hash table.
-    HASH_TABLE_ENTRY *hte1 = hash_lookup_str(word, swp_ht);
+  // Get the weighted sum of occurrences in each sequence.
+  double *sum = NULL;
+  Resize(sum, dataset->n_samples, double);
+  for (i=0; i<dataset->n_samples; i++) sum[i] = 0;
+  LINK_T *node = linklst_first(positions);
+  while (node) {
+    int pos = *((int *)linklst_get(node));
+    node = linklst_next(node);
+    int seq_no = *((int *)linklst_get(node));
+    node = linklst_next(node);
+    double weight = samples[seq_no]->not_o[pos];	// (erased) weight of occurrence
+    sum[seq_no] += weight;
+  }
 
-    // Get the positions of the word's occurrences in the sequence.
-    LINKLST_T *positions = hash_get_entry_value(hte1);
+  // Update word count histogram for this word with weighted counts at its positions.
+  node = linklst_first(positions);
+  while (node) {
+    int pos = *((int *)linklst_get(node));
+    node = linklst_next(node);
+    int seq_no = *((int *)linklst_get(node));
+    node = linklst_next(node);
+    double weight = samples[seq_no]->not_o[pos];	// (erased) weight of occurrence
+    hist[pos] += (sum[seq_no] == 0) ? 0 : weight/sum[seq_no];
+  }
 
-    // Get the weighted sum of the occurrences.
-    double sum = 0;
-    LINK_T *node = linklst_first(positions);
-    while (node) {
-      int pos = *((int *)linklst_get(node));
-      sum += not_o[pos];
-      node = linklst_next(node);
-    }
+  // Free.
+  myfree(sum);
 
-    //
-    // Update word count histogram for this word with weighted counts at its positions.
-    //
+  // Return.
+  return(hist);
 
-    // Get the entry for the word in the word count histogram hash table.
-    HASH_TABLE_ENTRY *hte2 = hash_lookup_str(word, wch_ht);
-
-    // Create the histogram if it doesn't exist.
-    double *hist = NULL;
-    if (hte2) {
-      hist = hash_get_entry_value(hte2);
-    } else {
-      // Create histogram this word and add to word count histogram hash table.
-      int j;
-      Resize(hist, seqlen, double);
-      for (j=0; j<seqlen; j++) hist[j] = 0;
-      hash_insert_str_value(word, hist, wch_ht);
-    }
-
-    // Update the histogram.
-    node = linklst_first(positions);
-    while (node) {
-      // Get position of next occurence occurrence of word.
-      int pos = *((int *)linklst_get(node));	// position of occurrence of word
-      double weight = not_o[pos];		// (erased) weight of occurrence
-      hist[pos] += (sum == 0) ? 0 : weight/sum;
-      node = linklst_next(node);
-    }
-
-  } // loop over words in sequence
-
-} // update_word_count_histograms
+} // create_word_count_histogram
 
 
 /**********************************************************************/
 /*
-	count_words_at_positions_both_strands
+	get_word_positions_both_strands
 
-	Counts the number of times each masked word
-	(and in the reverse complement DNA strands if requested
-	in dataset object) occurs at each position in the sequences. 
-	When a word occurs N times in a sequence, 1/N is added
-	to each position where it occurs.  (Erasing is taken into
-	account so the actual increment is: wgt_j/(sum_i wgt_i).)
+	Get a list of the positions of where each word occurs
+	(on both DNA strands if requested in dataset object). 
 
 	Returns a hash table (key, value), where "value" is an
-	a histogram of weighted word counts stored as a HASH_TABLE
-	object indexed by integer (position) key.
+	a linked list where successive positions are seq_no
+	and position of an occurrence of the (masked) word.
+
 */
 /**********************************************************************/
-static void count_words_at_positions_both_strands (
+HASH_TABLE get_word_positions_both_strands (
   DATASET *dataset,		// the sequences
   int w,			// width of word
   int w_key,			// width of masked word (# "care" positions in mask)
   int *key_indices, 		// list of "care" positions in mask
-  BOOLEAN sym_mask,		// TRUE if mask symmetrical
-  HASH_TABLE wch_ht		// the word count histogram hash table
+  BOOLEAN sym_mask, 		// TRUE if mask symmetrical
+  int *index			// array where index[i] = i FIXME: use a stack!
 ) {
   int i, ii, j, k;
   BOOLEAN revcomp = (dataset->dna && dataset->invcomp);		// use both DNA strands
+
+  // Create a hash table for the words positions.
+  int ht_size = MIN(pow(dataset->alength, w_key), dataset->total_res);
+  HASH_TABLE swp_ht = hash_create(ht_size, linklst_destroy);
 
   // create space for a masked word key
   char *key = NULL;		// (masked) word
@@ -732,11 +713,6 @@ static void count_words_at_positions_both_strands (
   // NOT overlap a previously found motif.
   get_not_o(dataset, w);
 
-  // Create an array containing the integers from 0 to dataset>max_slength.
-  int *range_list = NULL;
-  Resize(range_list, dataset->max_slength+1, int);
-  for (i=0; i<=dataset->max_slength; i++) range_list[i] = i;
-
   // loop over sequences
   for (seq_no=0; seq_no<n; seq_no++) {
     SAMPLE *s = samples[seq_no];// the sequence object
@@ -747,11 +723,9 @@ static void count_words_at_positions_both_strands (
     char *end = NULL;		// pointer to character past end of word
     char save = '\0';		// character past end of word
 
-    // Create a hash table for the current sequence's words.
-    HASH_TABLE swp_ht = hash_create(len, linklst_destroy);
-
     // loop over words in sequence
     for (ii=0,r=seq; ii<m; ii++,r++) {	// position in sequence
+//FIXME: skip if word contains ambig?
       if (w_key < w) {			// use masked word as key
         if (revcomp && !sym_mask) {	// special treatment of both strands with unsymmetrical mask
           for (j=0; j<w_key; j++) {
@@ -780,13 +754,13 @@ static void count_words_at_positions_both_strands (
       }
 
       //
-      // Update entry for key in the sequence hash table.
+      // Update entry for key in the sequence word position hash table.
       //
-      update_position_list(swp_ht, key, range_list+ii);
+      update_position_list(swp_ht, key, index+seq_no, index+ii);
 
       // both strands with unsymmetrical mask
       if (revcomp && !sym_mask) {
-        update_position_list(swp_ht, rc_key, range_list+ii);
+        update_position_list(swp_ht, rc_key, index+seq_no, index+ii);
       }
         
       // restore character after word if whole word used as key
@@ -797,47 +771,31 @@ static void count_words_at_positions_both_strands (
 
     } // loop over words in sequence
 
-    // Add the normalized increments for each word to the count array (histogram)
-    // in the hash table entry for that word.
-    update_word_count_histograms(swp_ht, wch_ht, s->not_o, dataset->alphabet, dataset->max_slength);
-
-    // Free the sequence word position hash table.
-    hash_destroy(swp_ht);
   } // loop over sequences
 
   // Free stuff.
-  myfree(range_list);
   if (save_key) myfree(save_key);
   if (revcomp) myfree(rc_key);
 
-} // count_words_at_positions_both_strands
+  // Return.
+  return(swp_ht);
+
+} // get_word_positions_both_strands
 
 
 /**********************************************************************/
 /*
-	count_words_at_positions
+	get_word_positions
 
-	Counts the number of times each masked word
-	(and in the reverse complement DNA strands if requested
-	in dataset object) occurs at each position in the sequences. 
-	When a word occurs N times in a sequence, 1/N is added
-	to each position where it occurs.  (Erasing is taken into
-	account so the actual increment is: wgt_j/(sum_i wgt_i).)
-
-	Returns a hash table (key, value), where "value" is an
-	ENRICHMENT_STATS object and contains the count of the
-	masked word at each position in the sequences.
 */
 /**********************************************************************/
-static HASH_TABLE count_words_at_positions (
+static HASH_TABLE get_word_positions (
   DATASET *dataset,		// the sequences
-  char *mask 			// mask specifying key positions in words:
+  char *mask, 			// mask specifying key positions in words:
 				// 'X' : key position
 				// any other character : don't care position
+  int *index			// array where index[i] = i FIXME: use a stack!
 ) {
-
-  // create a hash table to contain the (word, value) entries
-  HASH_TABLE ht = hash_create(HT_SIZE1, free);
 
   // convert the mask into a list of key position indices
   int i;
@@ -854,13 +812,13 @@ static HASH_TABLE count_words_at_positions (
   }
 
   // Count the times each (masked) word occurs at each position in the given sequences
-  count_words_at_positions_both_strands(dataset, w, w_key, key_indices, sym_mask, ht);
+  HASH_TABLE ht = get_word_positions_both_strands(dataset, w, w_key, key_indices, sym_mask, index);
 
   // free
   myfree(key_indices);	
 
   return(ht);
-} // count_words_at_positions
+} // get_word_positions
 
 
 /**********************************************************************/
@@ -1075,20 +1033,25 @@ static HASH_TABLE local_enrichment (
 
   int i, j;
 
+  // Create an array containing integers.  FIXME: use stack!!!
+  int *index = NULL;
+  int index_size = MAX(pos_dataset->n_samples, pos_dataset->max_slength) + 1;
+  Resize(index, index_size, int);
+  for (i=0; i<index_size; i++) index[i] = i;
+
   // create a hash table to contain the (word, value) entries
   HASH_TABLE ht = hash_create(HT_SIZE1, free);
 
-  // Count the number of times each (masked) word occurs at each position
-  // in the positive sequences and create a histogram of the
-  // (weighted) occurrences for each (masked) word.
-  HASH_TABLE wch_ht = count_words_at_positions(pos_dataset, mask);
+  // Get a list of the positions of each (masked) word occurs
+  // in the positive sequences.
+  HASH_TABLE swp_ht = get_word_positions(pos_dataset, mask, index);
 
   //
   // Find the most significantly enriched region for each word
   // and store the log(p-value) in the hash table entry for the word.
   // Save the best entry and its log(p-value).
   //
-  STRING_LIST_T *keys = hash_get_keys(wch_ht);	// the word keys
+  STRING_LIST_T *keys = hash_get_keys(swp_ht);	// the word keys
   int n_keys = get_num_strings(keys);		// number of keys
   int w_key = strlen(get_nth_string(0, keys));	// width of the word's key
   int w = strlen(mask);				// width of the word
@@ -1102,9 +1065,11 @@ static HASH_TABLE local_enrichment (
     // get the next key
     char *key = get_nth_string(i, keys);
 
-    // Get the word count histogram for this key.
-    HASH_TABLE_ENTRY *hte1 = hash_lookup_str(key, wch_ht);
-    double *hist = hash_get_entry_value(hte1);
+    HASH_TABLE_ENTRY *hte1 = hash_lookup_str(key, swp_ht);
+    LINKLST_T *wp = hash_get_entry_value(hte1);
+
+    // Create the histogram of (weighted) occurrences of the (masked) word.
+    double *hist = create_word_count_histogram(wp, pos_dataset);
 
     // Get the most enriched region.
     ENRICHMENT_STATS *value = get_most_enriched_region_from_histogram(hist, w, len);
@@ -1112,14 +1077,19 @@ static HASH_TABLE local_enrichment (
     // Put result in (word, value) hash table entry for current key.
     hash_insert_str_value(key, value, ht);
 
+    // Free the histogram space.
+    myfree(hist);   
+
 //FIXME
 fprintf(stderr, "KEY %s first %d last %d inside %d outside %d p_succ %.5f log_p %.2e\n", 
   key, value->first, value->last, value->count, value->neg_count, value->p_success, value->log_pvalue);
+
   } // loop over masked words
   
   // free space
+  myfree(index);
   free_string_list(keys);
-  hash_destroy(wch_ht);
+  hash_destroy(swp_ht);
 
   // Return.
   return(ht);
@@ -1760,8 +1730,10 @@ int main(
   if (!obj) {
     if (negfile) {
       objfun = DSE;
+      obj = "dse";
     } else {
       objfun = SE;
+      obj = "se";
     }
   }
 

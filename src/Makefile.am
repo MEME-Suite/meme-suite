@@ -447,6 +447,7 @@ new_starts_SOURCES = \
   init.c  \
   justlike.c \
   likelihood.c \
+  linked-list.c \
   llr.c \
   logs.c \
   meme-print-html.c \
