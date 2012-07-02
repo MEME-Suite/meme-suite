@@ -96,7 +96,7 @@ my $ST_IN_TRSET = [ # training set
   {ELE => 'ambigs', TO => $ST_IN_AMBIGS, START => \&_start_ele_ambigs, END => \&_end_ele_ambigs},
   {ELE => 'sequence', RPT => $RPT_ALO, START => \&_start_ele_sequence},
   {ELE => 'letter_frequencies', TO => $ST_IN_LFREQS, 
-    START => \&_start_ele_letter_frequencies, STOP => \&_end_ele_letter_frequencies}
+    START => \&_start_ele_letter_frequencies, END => \&_end_ele_letter_frequencies}
 ];
 my $ST_IN_MEME = [
   {ELE => 'training_set', TO => $ST_IN_TRSET, START => \&_start_ele_training_set, END => \&_end_ele_training_set},
