@@ -49,4 +49,9 @@ ENRICHMENT_STATS *get_most_enriched_region_from_histogram(
   BOOLEAN central		// just consider central regions if TRUE
 );
 
+BOOLEAN check_sequence_length_distribution(
+  DATASET *pos_dataset,
+  DATASET *neg_dataset
+);
+
 #endif

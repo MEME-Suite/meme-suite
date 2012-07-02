@@ -441,6 +441,43 @@ HIST *create_seq_length_hist (
 
 } // create_seq_length_hist
 
+/**********************************************************************/
+/*
+	check_sequence_length_distribution
+
+	Check that sequence length distributions are OK for 
+	objective function (in pos_dataset).
+*/
+/**********************************************************************/
+BOOLEAN check_sequence_length_distribution(
+  DATASET *pos_dataset,
+  DATASET *neg_dataset
+) {
+
+  OBJTYPE objfun = pos_dataset->objfun;
+
+  // Check. 
+  if (objfun == CE || objfun == LE) {
+    SAMPLE **samples = pos_dataset->samples;	// the sequence objects
+    // loop over sequences
+    int len = -1;				// length not known
+    int seq_no;
+    int n = pos_dataset->n_samples;
+    for (seq_no=0; seq_no<n; seq_no++) {
+      SAMPLE *s = samples[seq_no];		// the sequence object
+      if (len == -1) len = s->length;		// sequence length
+      if (len != s->length) {
+        die("Objective function %s requires that all sequences have the same length.", 
+          pos_dataset->objfun_str);
+      }
+    }
+  } else if (objfun == DSE) {
+  }
+
+  // Free.
+
+  return(TRUE);
+} // check_sequence_length_distribution
 
 /**********************************************************************/
 /*
@@ -1844,8 +1881,6 @@ int main(
   pos_dataset->max_key = max_key;
   pos_dataset->use_psp = use_psp;
   pos_dataset->meme_classic = FALSE;
-  // Create a sequence length histogram for speed.
-  pos_dataset->seq_len_hist = create_seq_length_hist(pos_dataset);
 
   // Get the negative sequences if file given and set up negative dataset.
   if (negfile) {
@@ -1872,7 +1907,8 @@ int main(
     neg_dataset->meme_classic = FALSE;
   }
 
-  // FIXME: check that sequence lengths are compatible (all same?)
+  // Check that sequence lengths are OK.
+  check_sequence_length_distribution(pos_dataset, neg_dataset);
 
   // FIXME: Print changeset.
   system("csh -c 'set dir = ~/meme_hg/new-stats/src; hg log -l 1 $dir/new_starts.c | grep changeset: ; ls -l $dir/new_starts.c | colex 6 7 8 9'");
@@ -1923,8 +1959,6 @@ int main(
   fprintf(outfile, "\n\n\nTime %5.2f secs.\n\n", myclock()/1E6);
 
   // Free space.
-  myfree(pos_dataset->seq_len_hist->entries);
-  myfree(pos_dataset->seq_len_hist);
 
   return(0);
 } // main

@@ -887,6 +887,9 @@ void init_meme(
     }
   } // negative dataset
 
+  // Check sequence lengths are OK.
+  check_sequence_length_distribution(dataset, neg_dataset);
+
   // MEME CLASSIC: Initialize the probability tables for the objective function.
   if (meme_classic) {
     /* Get for 2 and up because weighting may cause < min_nsites sites */
