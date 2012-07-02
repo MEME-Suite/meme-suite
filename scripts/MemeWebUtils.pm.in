@@ -991,7 +991,7 @@ sub get_sequence_data {
     $dusted_nam = undef;
   }
 
-  seek($fasta_tmp, SEEK_SET, 0); # I'm not sure if this is needed
+  seek($fasta_tmp, 0, SEEK_SET); # I'm not sure if this is needed
   $fasta_data = do {local $/; <$fasta_tmp>};
 
 DONE:
