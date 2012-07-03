@@ -7,12 +7,10 @@
   <xsl:output method="text" />
 
   <!-- A stylesheet to create a GFF formated file from CisML.-->
-  <xsl:param name="alphabet" select="nucleotide"/>
 
   <xsl:template match="/*">
     <xsl:text>##gff-version 3&#10;</xsl:text>
     <xsl:apply-templates select="cis:pattern/cis:scanned-sequence/cis:matched-element">
-      <xsl:with-param name="alphabet" select="$alphabet"/>
       <xsl:sort order="ascending" data-type="text" select="../@name"/>
       <xsl:sort order="ascending" data-type="text" select="../../@name"/>
     </xsl:apply-templates>

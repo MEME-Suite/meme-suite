@@ -13,10 +13,10 @@
     <xsl:apply-templates select="cisml-file"/>
   </xsl:template>
 
+  <xsl:param name="alphabet" select="/fimo/alphabet"/>
+
   <xsl:template match="cisml-file">
-    <xsl:apply-templates select="document(text())">
-      <xsl:with-param name="alphabet" select="../alphabet/text()"/>
-    </xsl:apply-templates>
+    <xsl:apply-templates select="document(text())"/>
   </xsl:template>
 
 </xsl:stylesheet>
