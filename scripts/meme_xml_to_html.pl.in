@@ -205,7 +205,7 @@ sub end_model {
   my ($info) = @_;
   my $wr = $info->{wr};
 
-  $wr->str_prop("cmd", $info->{model}->{command_line});
+  $wr->str_array_prop("cmd", split(/\s+/, $info->{model}->{command_line}));
   $wr->property("options");
   $wr->start_object_value();
   my %dtype = ('zoops' => 'zoops', 'oops' => 'oops', 'anr' => 'anr', 'tcm' => 'anr');
