@@ -70,6 +70,7 @@ ETCFILES = \
   delay_draw.js \
   dreme-to-html.xsl \
   dreme-to-text.xsl \
+  eps_context.js \
   fimo-to-gff3.xsl \
   fimo-to-html.xsl \
   fimo-to-text.xsl \
@@ -94,7 +95,8 @@ ETCFILES = \
   spamo-to-html.xsl \
   template.eps \
   template.svg \
-  tomtom-to-html.xsl
+  tomtom-to-html.xsl \
+  utilities.js
 
 meme.doc: ../doc/meme.html
 	elinks -dump ../doc/meme.html > meme.doc
@@ -143,7 +145,6 @@ etc_DATA = \
   delay_draw.js.xsl \
   dreme-to-html.css.xsl \
   dreme-to-html.js.xsl \
-  eps_context.js \
   centrimo_config.xml \
   fimo_config.xml \
   glam2_config.xml \
