@@ -159,3 +159,16 @@
         .dna_T {
           color: rgb(0,128,0);
         }
+        div.pop_content {
+          position:absolute;
+          z-index:1;
+          width:300px;
+          padding: 5px;
+          background: #E4ECEC;
+          font-size: 12px;
+          font-family: Arial;
+          border-style: double;
+          border-width: 3px;
+          border-color: #AA2244;
+          display:none;
+        }
