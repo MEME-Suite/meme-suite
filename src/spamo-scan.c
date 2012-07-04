@@ -186,13 +186,15 @@ static inline int* best_matches_in_region(
         if (lo >= score_threshold) {
 
         	hits[hit_count++]=position_index + 1;
-        	//printf("sequence name %s-normal:score %f and position %d\n",sequence->name,lo,position_index+1);
+        	printf("sequence name %s-normal:score %f and position %d\n",sequence->name,lo,position_index+1);
+
 
         }
         if (lo_rc >= score_threshold) {
-        	//printf("sequence name %s-reverse :score %f and position %d \n",sequence->name,lo_rc,-(position_index+1));
+        	printf("sequence name %s-reverse :score %f and position %d \n",sequence->name,lo_rc,-(position_index+1));
 
         	hits[hit_count++]=-(position_index + 1);
+
 
 
 

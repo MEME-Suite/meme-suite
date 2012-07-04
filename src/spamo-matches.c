@@ -515,16 +515,18 @@ SECONDARY_MOTIF_T* process_distances(
 ) {
 
   RBNODE_T *node, *node2, *next;
-  int i,j,distance,distance2,pos1,pos2,quad;
+  int i,j,distance,distance2,pos1,pos2,quad,overlap;
   SEQUENCE_T *sequence, *sequence2;
   MOTIF_T  *motif1,*motif2;
   SECONDARY_MOTIF_T *smotif;
   SPACING_T *spacing;
+  BOOLEAN_T match=FALSE;
   smotif=create_secondary_motif(x_axis, bin_size, (MOTIF_DB_T*)arraylst_get(1,*motifs_db), (MOTIF_T*)arraylst_get(1,*motifs));
 
   motif1=(MOTIF_T*)arraylst_get(0,*motifs);
   //int k=0;
   //int l=0;
+  overlap=0;
   for (node = rbtree_first(arraylst_get(0,*sequence_trees)); node != NULL; node = rbtree_next(node)) {
     //k++;
     sequence = (SEQUENCE_T*)rbtree_value(node);
@@ -740,9 +742,14 @@ SECONDARY_MOTIF_T* process_distances(
           	      	//printf("cas 1-1quad%d\n",quad);
           	      	spacing = smotif->spacings+(quad);
           	      	spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-          	      	smotif->total_spacings += 1;
+          	      	//smotif->total_spacings += 1;
+          	      	match=TRUE;
 
           	      }
+          	    }
+          	    else{
+          	    	overlap+=1;//get_motif_trimmed_length(smotif->motif)-fabs(distance);
+
           	    }
           	  }
           	  else{
@@ -755,9 +762,14 @@ SECONDARY_MOTIF_T* process_distances(
           	  			//printf("cas1-2quad%d\n",quad);
           	  			spacing = smotif->spacings+(quad);
           	  			spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-          	  			smotif->total_spacings += 1;
+          	  			//smotif->total_spacings += 1;
+          	  			match=TRUE;
 
           	  		}
+          	  	}
+          	  	else{
+          	  	  overlap+=1;
+
           	  	}
           	  }
           	}
@@ -772,9 +784,13 @@ SECONDARY_MOTIF_T* process_distances(
           					//printf("cas 2-1 quad%d\n",quad);
           					spacing = smotif->spacings+(quad);
           					spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-          					smotif->total_spacings += 1;
+          					//smotif->total_spacings += 1;
+          					match=TRUE;
 
           				}
+          			}
+          			else{
+          				overlap+=1;
           			}
           		}
           		else{
@@ -787,9 +803,13 @@ SECONDARY_MOTIF_T* process_distances(
           					//printf("cas 2-2 quad%d\n",quad);
           					spacing = smotif->spacings+(quad);
           					spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-          					smotif->total_spacings += 1;
+          					//smotif->total_spacings += 1;
+          					match=TRUE;
 
           				}
+          			}
+          			else{
+          				overlap+=1;
           			}
           		}
           	}
@@ -805,8 +825,12 @@ SECONDARY_MOTIF_T* process_distances(
           					//printf("quad%d\n",quad);
           					spacing = smotif->spacings+(quad);
           					spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-          					smotif->total_spacings += 1;
+          					//smotif->total_spacings += 1;
+          					match=TRUE;
           				}
+          			}
+          			else{
+          				overlap+=1;
           			}
           		}
           		else{
@@ -819,8 +843,12 @@ SECONDARY_MOTIF_T* process_distances(
           					//printf("cas 3-2 quad%d\n",quad);
           					spacing = smotif->spacings+(quad);
           					spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-          					smotif->total_spacings += 1;
+          					//smotif->total_spacings += 1;
+          					match=TRUE;
           				}
+          			}
+          			else{
+          				overlap+=1;
           			}
           		}
           	}
@@ -835,8 +863,12 @@ SECONDARY_MOTIF_T* process_distances(
           					//printf("cas 4-1 quad%d\n",quad);
           					spacing = smotif->spacings+(quad);
           					spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-          					smotif->total_spacings += 1;
+          					//smotif->total_spacings += 1;
+          					match=TRUE;
           				}
+          			}
+          			else{
+          				overlap+=1;
           			}
           		}
           		else{
@@ -849,8 +881,12 @@ SECONDARY_MOTIF_T* process_distances(
           					//printf("cas 4-2 quad%d\n",quad);
           					spacing = smotif->spacings+(quad);
           					spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-          					smotif->total_spacings += 1;
+          					//smotif->total_spacings += 1;
+          					match=TRUE;
           				}
+          			}
+          			else{
+          				overlap+=1;
           			}
           		}
           	}
@@ -858,11 +894,15 @@ SECONDARY_MOTIF_T* process_distances(
         }
       }
     }
+    if(match){
+    	smotif->total_spacings+=1;
+    }
+    match=FALSE;
   }
   int counts=0;
   int quad_opt_count = x_axis - get_motif_trimmed_length(smotif->motif) + 1;
   int quad_bin_count = (int)(quad_opt_count / bin_size);
-  //printf("quad_bin_count=%d\n",quad_bin_count);
+  printf("overlap=%d\n",overlap);
   for (i = 0; i < 4; ++i) {
       for (j = 0; j < quad_bin_count; ++j){
     	  counts = smotif->spacings[i].bins[j];
