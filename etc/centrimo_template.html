@@ -120,7 +120,7 @@
       <p>If the "--disc" option has been activated, the <i>p</i>-value is calculated by using the
       Fisher exact test on each possible centered bin width. The test computes the probability
       of positive (default fasta sequences) "bin sites" falling into positive "total sites" and
-      "negative bin sites" falling into "negative total sites" acording to a 2x2 contingency table.
+      "negative bin sites" falling into "negative total sites" according to a 2x2 contingency table.
       Negative dataset is given by the "--neg" option.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -146,7 +146,7 @@
     <div class="pop_content" id="pop_score">
       <p>Best computed score for a motif. For each of them, the program computes all possible scores above the score threshold
       (<span id="ins_score"></span> bits) from his best to the tested one. Then, it keeps only the best results
-      obtained by considering only sites above personnal motif threshold.</p>
+      obtained by considering only sites above personal motif threshold.</p>
       <script>$("ins_score").innerHTML = data['options']['score'];</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -380,7 +380,7 @@
                   onclick="help_popup(this, 'pop_neg_bin_sites')"></div></th>
               <th class="col_negtsites">Negative Total Sites&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_neg_total_sites')"></div></th>
-              <th class="col_negative_binomial">Negative Binomial Test&nbsp;<div class="help" 
+              <th class="col_negative_binomial">Binomial Test (negative dataset)&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_negative_binomial')"></div></th>
               <th class="col_maxprob">Max Probability&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_prob')"></div></th>
@@ -569,7 +569,7 @@
           <div id='CB_show_negative_binomial'>
             <input type="checkbox" id="show_negative_binomial" value="1" 
             onclick="toggle_column('hide_negative_binomial')">
-            <label for="show_negative_binomial">Show Negative Binomial Test</label>
+            <label for="show_negative_binomial">Binomial Test (negative dataset)</label>
           </div>
           <div >
             <input type="checkbox" id="show_maxprob" value="1" 
