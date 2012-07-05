@@ -377,7 +377,9 @@ function make_program_listing(container) {
     }
     add_text_cell(row, time_str, "col_runtime");
     var status_text;
-    if (prog["status"] === 0) {
+    if (prog["oot"]) {
+      status_text = "Out of Time";
+    } else if (prog["status"] === 0) {
       if (prog["messages_file"]) {
         status_text = "Warnings";
       } else {
