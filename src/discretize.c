@@ -11,6 +11,7 @@
 #include "calculate_p_y.h"
 #include "logs.h"
 #include "new_starts.h"
+#include "ranksum_test.h"
 
 /* rounding stuff */
 #define RNDEPS 1e-12
@@ -333,7 +334,6 @@ int get_sites_for_model(
   P_PROB maxima = model->maxima + old_n_maxima;		
 
   // Get the possible sites using maximum width.  
-  //FIXME: get all maxima for LE
   n_maxima = get_max_pY_times_not_o(model->mtype, dataset, max_w, maxima, model->invcomp, FALSE, all_max);
 
   // Check that we found enough maxima.
@@ -574,6 +574,156 @@ static void round_model(
 
 } // round_model
 
+/***********************************************************************/
+/*
+	find_best_sequence_enrichment_threshold_rank_sum
+
+	1) Put the site with highest probability in each sequence
+	   in model->maxima[], sorted (computes sites de novo from model->logtheta).
+	2) Copy the sorted positive sites to another array.
+	3) Append the negative sites to model->maxima[] and sort them together.
+	4) Find the probability threshold giving the best enrichment p-value.
+	5) Restore the sorted positive sites to model->maxima.
+*/
+/***********************************************************************/
+static void find_best_sequence_enrichment_threshold_rank_sum(
+  MODEL *model,				/* the model */
+  DATASET *pos_dataset,			/* the positive dataset */
+  DATASET *neg_dataset			/* the negative dataset */
+) {
+
+  int i;
+
+  // Put the positive sites into model->maxima (sorted because we need that
+  // when we restore them).
+  int n_pos = get_sites_for_model(TRUE, TRUE, model->w, model, pos_dataset);
+
+  // Copy the sorted positive sequence maxima here so we can restore them later.
+  P_PROB maxima = NULL;
+  Resize(maxima, model->nsites_dis, p_prob);
+  memcpy(maxima, model->maxima, model->nsites_dis * sizeof(p_prob));
+
+  // Append the negative sites in model->maxima and sort ALL the sites by probability.
+  int n_neg = get_sites_for_model(TRUE, FALSE, model->w, model, neg_dataset);
+
+  //
+  // Compute the number of positive and negative sites above each probability threshold
+  // and compute the enrichment p-value.
+  //
+  double best_log_prob = 0;
+  int n_tot = n_pos + n_neg;		// total sites
+  P_PROB sites = model->maxima;		// positive and negative sites
+
+  // Put the positive scores and negative scores in two sorted arrays.
+  double *pos_scores = NULL;
+  Resize(pos_scores, n_pos, double);
+  double *neg_scores = NULL;
+  Resize(neg_scores, n_neg, double);
+  int ii = 0;
+  int jj = 0;
+  for (i=0; i<n_tot; i++) {
+    if (sites[i].positive) {
+      pos_scores[ii++] = sites[i].prob;
+    } else {
+      neg_scores[jj++] = sites[i].prob;
+    }
+  }
+
+  // Create arrays to hold cummulative number of positives and negatives.
+  int *n_pos_over = calloc(n_tot, sizeof(int));	// number of positive sites >= threshold
+  int *n_neg_over = calloc(n_tot, sizeof(int));	// number of negative sites >= threshold
+
+  //
+  // Compute Rank Sum Test p-value at each threshold.
+  //
+  model->logpv = 0;			// best log(p-value)
+  int new_score_k = -1;
+  BOOLEAN mixed_run_of_same_score = FALSE;
+  int k = 0; 
+  if (sites[0].positive) n_pos_over[0]=1; else n_neg_over[0]=1;
+
+  for (i=1; i<n_tot; i++, k++) {
+
+    // Record the counts for threshold just under the current site i.
+    if (sites[i].positive) {
+      n_pos_over[i] = n_pos_over[k] + 1; n_neg_over[i] = n_neg_over[k];
+    } else {
+      n_neg_over[i] = n_neg_over[k] + 1; n_pos_over[i] = n_pos_over[k];
+    }
+
+#ifdef DEBUG2
+    int w = model->w;
+    int x = sites[k].x;
+    int y = sites[k].y;
+    char *s = (sites[k].positive) ? pos_dataset->samples[x]->seq : neg_dataset->samples[x]->seq;
+    printf("k= %d type %d pos %d neg %d score %.2e seq_no %d offset %d %*.*s\n", k, sites[k].positive, n_pos_over[k], n_neg_over[k], sites[k].prob, x, y, w, w, s+y);
+#endif
+
+    // Continue down list where all the points are from the same dataset.
+    // Keep track of last previous position in list with a different score
+    // from the current score.
+    if (!mixed_run_of_same_score && sites[i].positive == sites[k].positive) {
+      if (sites[i].prob != sites[k].prob) new_score_k = k;
+      continue;
+    }
+
+    // Reached end of run of sites from same dataset.
+    int i_threshold = 0;
+    if (sites[i].prob != sites[k].prob) {
+      // Current site has worse score so threshold is at previous site.
+      i_threshold = k;
+    } else if (new_score_k != -1) {
+      // Current site has same core so threshold is at previous site with 
+      // different score in the current run.
+      i_threshold = new_score_k;
+    } else {
+      // Mixed run of same score. Continue down the list until any 
+      // new score is found regardless of from which dataset.
+      mixed_run_of_same_score = TRUE;
+      continue;
+    } // mixed run of same score
+
+    // Reset for next run of same score.
+    new_score_k = -1;
+    mixed_run_of_same_score = FALSE;
+
+    // Compute the Rank Sum Test p-value.
+    int t = i_threshold;
+    double logpv;
+    if (0) {
+      logpv = getLogFETPvalue(n_pos_over[t], n_pos, n_neg_over[t], n_neg, FALSE);
+    } else {
+      if (n_neg_over[t] == 0) continue;
+      RSR_T *rsr = ranksum_from_sets(pos_scores, n_pos_over[t], neg_scores, n_neg_over[t]);
+      logpv = log(rsr->p_left);
+      //FIXME:
+      //fprintf(stderr, "Ranksum t %d p %d n %d u %.2f %.3e\n", t, n_pos_over[t], n_neg_over[t], rsr->u, exp(logpv));
+      myfree(rsr);
+    }
+
+    // Save best logp and best number of positive sites.
+    if (logpv < model->logpv) {
+      model->logpv = logpv;			// Best p-value.
+      model->nsites_dis = n_pos_over[t];	// Best number of positive sites.
+      model->neg_nsites_dis = n_neg_over[t];	// Best number of negative sites.
+      model->threshold = sites[i_threshold].prob;	// score threshold
+      //FIXME
+      //fprintf(stderr, "SAVING best n %d p %d p %.3e\n", model->nsites_dis, model->neg_nsites_dis, exp(logpv));
+    }
+  } // main loop
+
+  // Put the positive sites back into model->maxima because will need them to set pY.
+  // Make sure they are sorted so the best sites will be at top when we reset nsites_dis.
+  myfree(model->maxima);
+  model->maxima = maxima;
+
+  // Free space.
+  myfree(n_pos_over);
+  myfree(n_neg_over);
+  myfree(pos_scores);
+  myfree(neg_scores);
+  
+} // find_best_sequence_enrichment_threshold_rank_sum
 
 /***********************************************************************/
 /*
@@ -679,8 +829,11 @@ static void find_best_sequence_enrichment_threshold(
     // Save best logp and best number of positive sites.
     if (logpv < model->logpv) {
       model->logpv = logpv;			// Best p-value.
-      model->nsites_dis = n_pos_over[t];	// Best number of sites.
+      model->nsites_dis = n_pos_over[t];	// Best number of positive sites.
+      model->neg_nsites_dis = n_neg_over[t];	// Best number of negative sites.
       model->threshold = sites[i_threshold].prob;	// score threshold
+//FIXME
+fprintf(stderr, "SAVING best n %d p %d p %.3e\n", model->nsites_dis, model->neg_nsites_dis, exp(logpv));
     }
 
   } // main loop
@@ -815,7 +968,8 @@ static void find_best_enrichment_threshold(
   if (pos_dataset->objfun==CE || pos_dataset->objfun==LE) {
    find_best_local_enrichment_threshold(model, pos_dataset, neg_dataset);
   } else if (pos_dataset->objfun==DSE) {
-   find_best_sequence_enrichment_threshold(model, pos_dataset, neg_dataset);
+   //find_best_sequence_enrichment_threshold(model, pos_dataset, neg_dataset);
+   find_best_sequence_enrichment_threshold_rank_sum(model, pos_dataset, neg_dataset);
   } else {
     die("find_best_enrichment_threshold not implemented for objective function %s\n", pos_dataset->objfun_str); 
   }
@@ -881,9 +1035,6 @@ static double discretize_enrichment(
 
   // Find best probability threshold.
   find_best_enrichment_threshold(model, pos_dataset, neg_dataset);
-
-  // Use p-value of rounded model (not the new one).
-  model->logpv = logpv;
 
   // Set model log(E-value), adjusting for the number of possible alignments.
   model->logev = model->logpv + log_n_mult_tests;	// Best E-value.

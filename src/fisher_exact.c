@@ -13,6 +13,8 @@
 #include "fisher_exact.h"
 #include <math.h>
 #include <stdlib.h>
+#include <stdio.h>
+#include "macros.h"
 
 // Global constants for hypergeometric computation
 #define _log_zero (-1e10)		// Zero on the log scale.
@@ -317,7 +319,7 @@ double getLogFETPvalue(
   if (fast && (p * N < n * P) ) { 
     log_pvalue = 0;		// pvalue = 1
   } else {
-    //  apply Fisher Exact test (hypergeometric p-value)
+    // apply Fisher Exact test (hypergeometric p-value)
     log_pvalue = log_getFETprob(N-n, n, P-p, p);
   }
 

@@ -401,8 +401,8 @@ void print_results(
   if (VERBOSE) {
     fprintf(
       outfile,
-      "p-value = %3.1fe%+04.0f   E-value = %3.1fe%+04.0f\n%s\n",
-      m1, e1, m2, e2, stars
+      "p-value = %3.1fe%+04.0f   E-value = %3.1fe%+04.0f   n_pos %d  n_neg %d\n%s\n",
+      m1, e1, m2, e2, model->nsites_dis, model->neg_nsites_dis, stars
     );
   }
 

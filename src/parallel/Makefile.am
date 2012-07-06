@@ -59,5 +59,5 @@ meme_p_SOURCES = \
   ../subseq7.c \
   ../tcm.c \
   ../ushuffle.c \
-  ../verbosity.c
+  ../verbosity.c 
 

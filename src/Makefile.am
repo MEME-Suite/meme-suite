@@ -86,7 +86,8 @@ PROGS = \
   reconcile-tree-alignment \
   reduce-alignment \
   remove-alignment-gaps \
-  xsltproc_lite
+  xsltproc_lite 
+  
 
 bin_PROGRAMS = $(PROGS)
 noinst_LTLIBRARIES = libcommon.la
@@ -203,10 +204,10 @@ ama_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
 ama_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 ama_SOURCES = \
   ama.c \
-  ama_scan.c
+  ama_scan.c 
 
 ame_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-ame_SOURCES = ame.c ramen_scan.c
+ame_SOURCES = ame.c ramen_scan.c 
 ame_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm 
 
 beadstring_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
@@ -397,7 +398,7 @@ meme_bin_SOURCES = \
   subseq7.c \
   tcm.c \
   ushuffle.c \
-  verbosity.c
+  verbosity.c 
 
 meme_xml_html_CFLAGS = ${meme_bin_CFLAGS}
 meme_xml_html_LDADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS) $(LIBEXSLT_LIBS) -lm
@@ -467,14 +468,14 @@ new_starts_SOURCES = \
   subseq7.c \
   tcm.c \
   ushuffle.c \
-  verbosity.c
+  verbosity.c 
 
 pmp_bf_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 pmp_bf_LDADD = libcommon.la 
 pmp_bf_SOURCES = pmp_bf.c
 
 ramen_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-ramen_SOURCES = ramen.c ramen_scan.c
+ramen_SOURCES = ramen.c ramen_scan.c 
 ramen_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm 
 
 readseq_CFLAGS =$(AM_CFLAGS)

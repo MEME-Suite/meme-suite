@@ -13,6 +13,15 @@
 
 #include "utils.h"
 
+/**********************************************************************
+  ranksum_result
+
+  this struct contains the results of a ranksum calculation
+**********************************************************************/
+struct ranksum_result{
+	double p_left, p_right, p_twotailed; // p_values
+	double u;			// u values
+};
 
 typedef struct ranksum_result RSR_T;
 typedef struct ranksum_datapoint RSDP_T;

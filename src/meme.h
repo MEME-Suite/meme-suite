@@ -183,7 +183,8 @@ typedef struct Model {
   double lambda_obs;	/* observed lambda */
   double nsites;	/* estimated number of sites */
   double nsites_obs;	/* observed number of sites */
-  int nsites_dis;	/* number of sites after discretization */
+  int nsites_dis;	/* number of sites in positive dataset after discretization */
+  int neg_nsites_dis;	/* number of sites in negative dataset after discretization */
   char cons[MAXSITE+1];	/* consensus sequence of motif */
   double rentropy[MAXSITE];	/* relative entropy of each column of motif */
   double rel;		/* average relative entropy per col */
@@ -191,7 +192,7 @@ typedef struct Model {
   double ll;		/* log likelihood of all data under model */
   double mll_0;		/* motif log-likelihood under null model */
   double mll_1;		/* motif log-likelihood under motif model */
-  double logpv;		/* log likelihood ratio of discrete motif */
+  double logpv;		/* log p-value of the discrete motif */
   double logev;		/* log E-value of motif */
   double llr;		/* log likelihood ratio of motif */
   int iter;		/* number of EM iterations used */

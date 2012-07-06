@@ -552,7 +552,8 @@ static int global_max(
     int *pY = s->pY[0];				/* log p(Y_j | theta_1) */
     char *pYic = s->pYic;			/* site on - strand */
     int *log_not_o = s->log_not_o;		// Pr(site) * Pr(no overlap)
-    int max = pY[0] + log_not_o[0]; 		/* initial maximum */
+    //int max = pY[0] + log_not_o[0]; 		/* initial maximum */
+    int max = MAXNEGLONG;			// smallest possible integer
     int n_ties = 0;				// no maximum found yet
 
     if (lseq < w) continue;			/* skip if too short */

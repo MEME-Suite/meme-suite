@@ -212,6 +212,7 @@ void init_meme(
      DATA_OPTN(1, kmer, <kmer>, \t\tpreserve <kmer> frequencies when shuffling, kmer = atoi(_OPTION_));
      DATA_OPTN(1, ncopies, <ncopies>, \tmake <ncopies> shuffled copies of each seq, n_copies = atoi(_OPTION_));
      DATA_OPTN(1, round, <r>, \tround PWM so <r> values of each f_ai (default: no rounding), rnd = atoi(_OPTION_));
+     FLAG_OPTN(1, no_psp, \t\t\tdo not use psp, use_psp= FALSE);
      USAGE(\t=====================CLASSIC MEME ONLY=============================);
      DATA_OPTN(1, mod, oops|zoops|anr, \tdistribution of motifs,mod = _OPTION_);
      DATA_OPTN(1, nsites, <sites>, \tnumber of sites for each motif, nsites=atof(_OPTION_));
@@ -425,7 +426,7 @@ void init_meme(
   }
 
   // Check that objective function is allowed for MEME type.
-  if (meme_classic && objfun != Ev) {
+  if (meme_classic && (objfun == DSE || objfun == CE || objfun == LE)) {
     fprintf(stderr, "You cannot use '-f %s' with -classic.\n", obj); exit(1);
   }
 
