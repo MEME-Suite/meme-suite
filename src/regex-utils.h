@@ -49,6 +49,12 @@ int regex_int(regmatch_t *match, const char *str,
 double regex_dbl(regmatch_t *match, const char *str);
 
 /*****************************************************************************
+ * Get the positive double matched by the regular expression match 
+ * in log base 10.
+ ****************************************************************************/
+double regex_log10_dbl(regmatch_t *match, const char *str);
+
+/*****************************************************************************
  * Get the character matched by the regular expression match.
  ****************************************************************************/
 char regex_chr(regmatch_t *match, const char *str);

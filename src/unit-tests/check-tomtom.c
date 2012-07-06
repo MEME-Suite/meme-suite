@@ -61,6 +61,7 @@ int new_tomtom_motif(MOTIF_T* a_motif, char * id, double num_sites,
   a_motif->length = 1;
   a_motif->num_sites = num_sites; 
   a_motif->evalue = evalue;
+  a_motif->log_evalue = log10(evalue);
   // Free any existing freq. matrix.
   free_matrix(a_motif->freqs);
   a_motif->freqs = allocate_matrix(1, 4);

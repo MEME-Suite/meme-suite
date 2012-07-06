@@ -488,31 +488,25 @@ static void set_motif_evalue_from_params(CTX_T *parser, RBTREE_T *kv_pairs,
     const char *type, const char *name, const char *evalue_key) {
   RBNODE_T *node;
   char *value, *end;
-  double evalue;
+  double log10_evalue;
   if ((node = rbtree_find(kv_pairs, evalue_key)) != NULL) {
     value = (char*)rbtree_value(node);
     errno = 0;
-    evalue = strtod(value, &end);
-    // Note ERANGE is acceptable
-    if (*end != '\0') {
+    log10_evalue = log10_evalue_from_string(value);
+    if (errno == EINVAL) {
       html_error(parser, "The %s of motif %s has an evalue value \"%s\" "
           "which is not a number.\n", type, name, value);
     } else {
       if (parser->mscope.has_evalue) {
-        if (evalue != get_motif_evalue(parser->mscope.motif)) {
+        if (log10_evalue != get_motif_log_evalue(parser->mscope.motif)) {
           html_error(parser, "The %s of motif %s has an evalue value %g "
               "which does not match the existing value of %g.\n", 
-              type, name, evalue, get_motif_evalue(parser->mscope.motif));
+              type, name, exp10(log10_evalue), get_motif_evalue(parser->mscope.motif));
         }
       } else {
-        if (evalue < 0) {
-          html_error(parser, "The %s of motif %s has an evalue value %g "
-              "which is invalid as it is smaller than zero.\n", type,
-              name, evalue);
-        } else {
-          parser->mscope.has_evalue = TRUE;
-          parser->mscope.motif->evalue = evalue;
-        }
+        parser->mscope.has_evalue = TRUE;
+        parser->mscope.motif->log_evalue = log10_evalue;
+        parser->mscope.motif->evalue = exp10(log10_evalue);
       }
     }
   }
@@ -676,7 +670,7 @@ void meme_combinedblock(CTX_T *ctx, const char *combinedblock) {
   regmatch_t matches[8];
   const char *scanned_seq, *scanned_sites;
   char *seq_name, site_strand;
-  double seq_pvalue, site_pvalue;
+  double seq_log10_pvalue, site_log10_pvalue;
   int i, seq_length, seq_count, site_motif_num, site_position;
   SCANNED_SEQ_T *sseq;
   BOOLEAN_T sites_ok;
@@ -694,13 +688,13 @@ void meme_combinedblock(CTX_T *ctx, const char *combinedblock) {
   scanned_seq = combinedblock;
   while (regexec_or_die("scanned seq", &(ctx->re.scanned_seq), scanned_seq, 8, matches, 0)) {
     seq_name = regex_str(matches+2, scanned_seq);
-    seq_pvalue = regex_dbl(matches+3, scanned_seq);
+    seq_log10_pvalue = regex_log10_dbl(matches+3, scanned_seq);
     seq_count = regex_int(matches+5, scanned_seq, 0);
     seq_length = regex_int(matches+6, scanned_seq, 0);
     sseq = NULL;
     if (ctx->options & SCANNED_SITES) {
       // make scanned sequence record
-      sseq = sseq_create(seq_name, seq_length, seq_pvalue, seq_count);
+      sseq = sseq_create(seq_name, seq_length, seq_log10_pvalue, seq_count);
     }
     //must do this before we overwrite the matches
     scanned_sites = scanned_seq+(matches[1].rm_eo);
@@ -711,10 +705,10 @@ void meme_combinedblock(CTX_T *ctx, const char *combinedblock) {
         site_strand = regex_chr(matches+1, scanned_sites);
         site_motif_num = regex_int(matches+2, scanned_sites, 0); //convert to index
         site_position = regex_int(matches+3, scanned_sites, 0);
-        site_pvalue = regex_dbl(matches+4, scanned_sites);
+        site_log10_pvalue = regex_log10_dbl(matches+4, scanned_sites);
         // set scanned site record
         if (ctx->options & SCANNED_SITES) {
-          sseq_set(sseq, i, site_motif_num, site_strand, site_position, site_pvalue);
+          sseq_set(sseq, i, site_motif_num, site_strand, site_position, site_log10_pvalue);
         }
         scanned_sites += matches[4].rm_eo;
       } else { // site missing!

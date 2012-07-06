@@ -397,6 +397,31 @@ sub nmotifs {
   return 0;
 }
 
+sub log_10_to_str {
+  my ($value, $prec) = @_;
+  my ($m, $e);
+  $e = int($value);
+  $m = 10 ** ($value - $e);
+  # check that rounding up won't cause a 9.9999 to go to a 10
+  if ($m + (.5 * (10 ** -$prec)) >= 10) {
+    $m = 1;
+    $e += 1;
+  }
+  return sprintf("\"%.*fe%+04.0f\"", $prec, $m, $e);
+}
+
+sub str_to_log_10 {
+  my ($str) = @_;
+  my ($m, $e);
+  $m = 1;
+  $e = 0;
+  if ($str =~ m/^(\d*\.?\d+)(?:[eE](\+?\d+))?$/) {
+    $m = $1;
+    $e = $2 if (defined($2));
+  }
+  return (log($m) / log(10)) + $e;
+}
+
 #
 # Run a job and do something with the command line and stuff...
 #
@@ -605,7 +630,7 @@ sub parse_motifs {
     $motif->{bg} = $bg;
     $motif->{db} = $db;
     $motif->{prog} = $prog;
-    $motif->{sig} = $motif->{evalue};
+    $motif->{sig} = &str_to_log_10($motif->{evalue});
   }
   return @motifs;
 }
@@ -762,7 +787,7 @@ sub centrimo {
         pspm => {}, centrimo_sites => $info_motif->{sites},
         centrimo_total_sites => $info_motif->{total_sites},
         centrimo_log_pvalue => $info_motif->{log_pvalue},
-        sig => exp($info_motif->{log_pvalue} + $log_tested)
+        sig => ($info_motif->{log_pvalue} + $log_tested) / log(10)
       };
       for (my $a = 0; $a < scalar(@alphabet); $a++) {
         my @column = ();
@@ -1077,10 +1102,10 @@ sub output {
     $jsonwr->str_prop('id', $motif->{id});
     $jsonwr->str_prop('alt', $motif->{alt}) if ($motif->{alt});
     $jsonwr->num_prop('len', $motif->{width});
-    $jsonwr->num_prop('motif_evalue', $motif->{evalue});
-    $jsonwr->num_prop('motif_nsites', $motif->{sites});
+    $jsonwr->str_prop('evalue', $motif->{evalue});
+    $jsonwr->num_prop('sites', $motif->{sites});
     $jsonwr->str_prop('url', $motif->{url}) if ($motif->{url});
-    $jsonwr->num_prop('sig', $motif->{sig});
+    $jsonwr->str_prop('sig', &log_10_to_str($motif->{sig}, 1));
     $jsonwr->property('pwm');
     $jsonwr->start_array_value();
     for (my $j = 0; $j < $motif->{width}; $j++) {

@@ -125,6 +125,15 @@ double get_motif_evalue
 }
 
 /***********************************************************************
+ * Get the log E-value of a motif.
+ ***********************************************************************/
+double get_motif_log_evalue
+  (MOTIF_T* motif)
+{
+  return motif->log_evalue;
+}
+
+/***********************************************************************
  * Get the complexity of a motif.
  ***********************************************************************/
 double get_motif_complexity
@@ -325,6 +334,7 @@ void copy_motif
   dest->alph = source->alph;
   dest->flags = source->flags;
   dest->evalue = source->evalue;
+  dest->log_evalue = source->log_evalue;
   dest->num_sites = source->num_sites;
   dest->complexity = source->complexity;
   dest->trim_left = source->trim_left;

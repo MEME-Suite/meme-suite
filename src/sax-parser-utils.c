@@ -123,6 +123,36 @@ int ld_pvalue(char *value, void *data) {
 }
 
 /*****************************************************************************
+ * Use with parse attributes to load an E-value which may be too small to
+ * represent with a double.
+ * Expects that the data attribute should be a pointer to a double.
+ ****************************************************************************/
+int ld_log10_ev(char *value, void *data) {
+  double parsed_value;
+  errno = 0;
+  parsed_value = log10_evalue_from_string(value);
+  if (errno) return errno;
+  *((double*)data) = parsed_value;
+  return 0;
+}
+
+/*****************************************************************************
+ * Use with parse attributes to load an p-value which may be too small to
+ * represent with a double.
+ * Expects that the data attribute should be a pointer to a double.
+ ****************************************************************************/
+int ld_log10_pv(char *value, void *data) {
+  double parsed_value;
+  errno = 0;
+  parsed_value = log10_evalue_from_string(value);
+  if (errno) return errno;
+  // p-value, so must be smaller than log(1)
+  if (parsed_value > 0) return 1;
+  *((double*)data) = parsed_value;
+  return 0;
+}
+
+/*****************************************************************************
  * Use with parse attributes to load a multi-valued attribute.
  * Expects that the data attribute is a pointer to a structure of type 
  * MULTI_T which contains a list of possible strings for the multi-valued 

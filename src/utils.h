@@ -305,6 +305,13 @@ const char*  boolean_to_string(BOOLEAN_T the_boolean);
 
 BOOLEAN_T boolean_from_string(char* true_or_false);
 
+/*************************************************************************
+ * MEME and DREME motifs can have very small E-values which are impossible
+ * to represent using a double. By converting to log values we lose 
+ * precision but the range possible becomes much greater.
+ *************************************************************************/
+double log10_evalue_from_string(const char *str);
+
 /**************************************************************************
  * Does a given character appear in a given string?
  **************************************************************************/

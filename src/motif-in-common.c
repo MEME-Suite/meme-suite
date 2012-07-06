@@ -4,6 +4,7 @@
 #include "motif-in-common.h"
 #include "string-match.h"
 
+
 /*
  * Try to determine if this filename
  * looks like it should contain a file with
@@ -40,4 +41,3 @@ int file_name_match(const char *keyword, const char *exten, const char *fname) {
 
   return score;
 }
-

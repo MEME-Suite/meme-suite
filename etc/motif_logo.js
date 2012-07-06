@@ -277,7 +277,16 @@ var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue) {
       }
     }
     if (typeof evalue !== "undefined") {
-      if (typeof evalue !== "number" || evalue < 0) {
+      if (typeof evalue === "number") {
+        if (evalue < 0) {
+          throw new Error("evalue must be a non-negative number, got: " + evalue);
+        }
+      } else if (typeof evalue === "string") {
+        evalue_re = /^((?:[+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)|inf)$/;
+        if (!evalue_re.test(evalue)) {
+          throw new Error("evalue must be a non-negative number, got: " + evalue);
+        }
+      } else {
         throw new Error("evalue must be a non-negative number, got: " + evalue);
       }
     }
@@ -294,7 +303,7 @@ var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue) {
       this.motif_length = data["motif_length"];
       this.pspm = data["pspm"];
       if (typeof this.evalue === "undefined") {
-        if (typeof data["evalue"] === "number") {
+        if (typeof data["evalue"] !== "undefined") {
           this.evalue = data["evalue"];
         } else {
           this.evalue = 0;
@@ -530,7 +539,8 @@ Pspm.prototype.toString = function() {
 
 function parse_pspm_properties(str) {
   "use strict";
-  var parts, i, eqpos, before, after, properties, prop, num;
+  var parts, i, eqpos, before, after, properties, prop, num, num_re;
+  num_re = /^((?:[+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)|inf)$/;
   parts = trim(str).split(/\s+/);
   // split up words containing =
   for (i = 0; i < parts.length;) {
@@ -566,10 +576,10 @@ function parse_pspm_properties(str) {
           "value but got " + parts[i+1]); 
     }
     prop = parts[i].toLowerCase();
-    num = parseFloat(parts[i+2]);
-    if (num != parts[i+2]) {
+    num = parts[i+2];
+    if (!num_re.test(num)) {
       throw new Error("Expected numeric value for PSPM property '" + 
-          prop + "' but got '" + parts[i+1] + "'");
+          prop + "' but got '" + num + "'");
     }
     properties[prop] = num;
   }
@@ -603,21 +613,21 @@ function parse_pspm_string(pspm_string) {
       if (match !== null) {
         props = parse_pspm_properties(match[1]);
         if (props.hasOwnProperty("alength")) {
-          alph_length = props["alength"];
+          alph_length = parseFloat(props["alength"]);
           if (alph_length != 4 && alph_length != 20) {
             throw new Error("PSPM property alength should be 4 or 20" +
                 " but got " + alph_length);
           }
         }
         if (props.hasOwnProperty("w")) {
-          motif_length = props["w"];
+          motif_length = parseFloat(props["w"]);
           if (motif_length % 1 !== 0 || motif_length < 1) {
             throw new Error("PSPM property w should be an integer larger " +
                 "than zero but got " + motif_length);
           }
         }
         if (props.hasOwnProperty("nsites")) {
-          nsites = props["nsites"];
+          nsites = parseFloat(props["nsites"]);
           if (nsites <= 0) {
             throw new Error("PSPM property nsites should be larger than " +
                 "zero but got " + nsites);

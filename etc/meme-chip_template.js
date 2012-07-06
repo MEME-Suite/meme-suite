@@ -283,7 +283,7 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
   // get the motif information
   var motif = motifs[align["motif"]];
   var pspm = new Pspm(motif["pwm"], motif["id"], 0, 0, 
-      motif["motif_nsites"], motif["motif_evalue"]);
+      motif["sites"], motif["evalue"]);
   // Motif Logos
   var cell = document.createElement("td");
   cell.appendChild(make_logo(alphabet, pspm, align["rc"], 
@@ -308,7 +308,7 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
   }
   add_cell(row, link);
   // Significance
-  add_text_cell(row, toExp(motif["sig"], 2));
+  add_text_cell(row, motif["sig"]));
   // TOMTOM Summary
   cell = document.createElement("td");
   if (motif["prog"] != "centrimo") {

@@ -131,11 +131,11 @@ struct dreme_io_xml_callbacks {
 /*****************************************************************************
  * dreme > model > stop
  *
- *  evalue          the stopping evalue (optional).
+ *  evalue          the stopping evalue (in log base 10) (optional).
  *  count           the stopping count (optional).
  *  time            the stopping time (optional).
  ****************************************************************************/
-  void (*handle_stop) (void *ctx, double *max_motif_evalue, 
+  void (*handle_stop) (void *ctx, double *log10_max_motif_evalue, 
       int *max_motif_count, int *max_time_elapsed);
 
 /*****************************************************************************
@@ -146,10 +146,10 @@ struct dreme_io_xml_callbacks {
 
 /*****************************************************************************
  * dreme > model > add_pv_thresh
- * the p-value threshold for adding a word to the list of possible
- * motif seed values (this description is probably wrong).
+ * the p-value threshold (in log base 10) for adding a word to the list of 
+ * possible motif seed values (this description is probably wrong).
  ****************************************************************************/
-  void (*handle_add_pv_thresh)(void *ctx, double add_pv_thresh);
+  void (*handle_add_pv_thresh)(void *ctx, double log10_add_pv_thresh);
 
 /*****************************************************************************
  * dreme > model > seed
@@ -197,13 +197,13 @@ struct dreme_io_xml_callbacks {
  *  nsites            the number of sites used to create the motif
  *  p                 the number of sequences in the positive set with the motif
  *  n                 the number of sequences in the negative set with the motif
- *  pvalue            the pvalue of the motif after erasing
- *  evalue            the evalue of the motif after erasing
- *  unerased_evalue   the evalue of the motif without erasing
+ *  pvalue            the pvalue of the motif after erasing (in log base 10)
+ *  evalue            the evalue of the motif after erasing (in log base 10)
+ *  unerased_evalue   the evalue of the motif without erasing (in log base 10)
  ****************************************************************************/
   void (*start_motif)(void *ctx, char *identifier, char *iupac, int length,
       long sites, long positives_with_motif, long negatives_with_motif,
-      double pvalue, double evalue, double unerased_evalue);
+      double log10_pvalue, double log10_evalue, double log10_unerased_evalue);
 
 /*****************************************************************************
  * dreme > motifs > /motif
@@ -230,11 +230,11 @@ struct dreme_io_xml_callbacks {
  *  seq               word which matches motif
  *  p                 number of positive sequences which contain this word
  *  n                 number of negative sequences which contain this word
- *  pvalue            the pvalue of this word
- *  evalue            the evalue of this word
+ *  pvalue            the pvalue of this word (in log base 10)
+ *  evalue            the evalue of this word (in log base 10)
  ****************************************************************************/
   void (*handle_match)(void *ctx, char *matching_word, long positives_with_word,
-      long negatives_with_word, double pvalue, double evalue);
+      long negatives_with_word, double log10_pvalue, double log10_evalue);
 
 /*****************************************************************************
  * dreme > run_time

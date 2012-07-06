@@ -8,14 +8,14 @@
  * Create a scanned sequence structure.
  * The seq_id is copied.
  */
-SCANNED_SEQ_T* sseq_create(const char *seq_id, long length, double pvalue, 
+SCANNED_SEQ_T* sseq_create(const char *seq_id, long length, double log10pvalue, 
     long site_count) {
   SCANNED_SEQ_T *sseq;
   sseq = mm_malloc(sizeof(SCANNED_SEQ_T));
   memset(sseq, 0, sizeof(SCANNED_SEQ_T));
   sseq->seq_id = strdup(seq_id);
   sseq->length = length;
-  sseq->pvalue = pvalue;
+  sseq->pvalue = exp10(log10pvalue);
   sseq->site_count = site_count;
   sseq->sites = (SCANNED_SITE_T*)mm_malloc(sizeof(SCANNED_SITE_T) * site_count);
   memset(sseq->sites, 0, sizeof(SCANNED_SITE_T) * site_count);
@@ -29,12 +29,12 @@ SCANNED_SEQ_T* sseq_create(const char *seq_id, long length, double pvalue,
  * to be used with the sseq_add_site and sseq_add_spacer methods
  * to build up the correct length and sites
  */
-SCANNED_SEQ_T* sseq_create2(char *seq_id, double pvalue) {
+SCANNED_SEQ_T* sseq_create2(char *seq_id, double log10pvalue) {
   SCANNED_SEQ_T *sseq;
   sseq = mm_malloc(sizeof(SCANNED_SEQ_T));
   memset(sseq, 0, sizeof(SCANNED_SEQ_T));
   sseq->seq_id = seq_id;
-  sseq->pvalue = pvalue;
+  sseq->pvalue = exp10(log10pvalue);
   return sseq;
 }
 
@@ -56,19 +56,20 @@ void sseq_destroy(void *p) {
  * Set the scanned site at a offset. 
  */
 void sseq_set(SCANNED_SEQ_T *sseq, int index, int m_num,
-    char strand, long position, double pvalue) {
+    char strand, long position, double log10pvalue) {
   SCANNED_SITE_T *ssite;
   ssite = sseq->sites+index;
   ssite->m_num = m_num;
   ssite->strand = strand;
   ssite->position = position;
-  ssite->pvalue = pvalue;
+  ssite->pvalue = exp10(log10pvalue);
 }
 
 /*
  * Add a scanned site. Intended to be used with sseq_create2
  */
-void sseq_add_site(SCANNED_SEQ_T *sseq, int motif_num, int motif_len, char strand, double pvalue) {
+void sseq_add_site(SCANNED_SEQ_T *sseq, int motif_num, int motif_len, 
+    char strand, double log10pvalue) {
   SCANNED_SITE_T *ssite;
   sseq->site_count += 1;
   sseq->sites = mm_realloc(sseq->sites, sseq->site_count * sizeof(SCANNED_SEQ_T));
@@ -76,7 +77,7 @@ void sseq_add_site(SCANNED_SEQ_T *sseq, int motif_num, int motif_len, char stran
   ssite->m_num = motif_num;
   ssite->position = sseq->length;
   ssite->strand = strand;
-  ssite->pvalue = pvalue;
+  ssite->pvalue = exp10(log10pvalue);
   sseq->length += motif_len;
 }
 

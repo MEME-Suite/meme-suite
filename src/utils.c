@@ -6,6 +6,7 @@
  * COPYRIGHT: 1997-2008 WSN
  * DESCRIPTION: Various useful generic utilities.
  ********************************************************************/
+#include <regex.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
@@ -608,6 +609,50 @@ BOOLEAN_T boolean_from_string
   return(FALSE); /* Unreachable. */
 }
 
+
+/*************************************************************************
+ * MEME and DREME motifs can have very small E-values which are impossible
+ * to represent using a double. By converting to log values we lose
+ * precision but the range possible becomes much greater.
+ *************************************************************************/
+double log10_evalue_from_string(const char *str) {
+  const char * EVALUE_RE = "^[+]?([0-9]*\\.?[0-9]+)([eE]([-+]?[0-9]+))?$";
+  const char * INF_RE = "^[+]?inf(inity)?$";
+  regex_t re_evalue, re_inf;
+  regmatch_t matches[4];
+  char *buffer;
+  int len_m, len_e, i, j, myerrno;
+  double m, e, log_ev;
+
+  myerrno = 0;
+  regcomp(&re_evalue, EVALUE_RE, REG_EXTENDED);
+  regcomp(&re_inf, INF_RE, REG_EXTENDED | REG_ICASE);
+  if (regexec(&re_evalue, str, 4, matches, 0) == 0) {
+    len_m = matches[1].rm_eo - matches[1].rm_so;
+    len_e = matches[3].rm_eo - matches[3].rm_so;
+    buffer = mm_malloc(sizeof(char) * (MAX(len_m, len_e) + 1));
+    for (i = 0, j = matches[1].rm_so; i < len_m; ++i, ++j) buffer[i] = str[j];
+    buffer[i] = '\0';
+    errno = 0; m = strtod(buffer, NULL); if (errno) myerrno = errno;
+    e = 0;
+    if (len_e) {
+      for (i = 0, j = matches[3].rm_so; i < len_e; ++i, ++j) buffer[i] = str[j];
+      buffer[i] = '\0';
+      errno = 0; e = strtod(buffer, NULL); if (errno) myerrno = errno;
+    }
+    free(buffer);
+    log_ev = log10(m) + e;
+  } else if (regexec(&re_inf, str, 0, matches, 0) == 0) {
+    log_ev = INFINITY;
+  } else {
+    log_ev = 0; // seems safest
+    myerrno = EINVAL;
+  }
+  regfree(&re_evalue);
+  regfree(&re_inf);
+  if (myerrno) errno = myerrno;
+  return log_ev;
+}
 
 /**************************************************************************
  * Does a given character appear in a given string?

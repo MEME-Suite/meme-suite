@@ -471,24 +471,24 @@ static void start_ele_background(PS_T *ps, const xmlChar **attrs) {
 /*****************************************************************************
  * dreme > model > stop
  *
- *  evalue          the stopping evalue.
+ *  evalue          the stopping evalue (returned as log10).
  *  count           the stopping count.
  *  time            the stopping time.
  ****************************************************************************/
 static void start_ele_stop(PS_T *ps, const xmlChar **attrs) {
   int count, time;
-  double evalue;
+  double log10evalue;
 
   char* names[3] = {"count", "evalue", "time"};
-  int (*parsers[3])(char*, void*) = {ld_int, ld_double, ld_int};
-  void *data[3] = {&count, &evalue, &time};
+  int (*parsers[3])(char*, void*) = {ld_int, ld_log10_ev, ld_int};
+  void *data[3] = {&count, &log10evalue, &time};
   BOOLEAN_T required[3] = {FALSE, FALSE, FALSE};
   BOOLEAN_T done[3];
 
   parse_attributes(dreme_attr_parse_error, ps, "stop", attrs, 3, names, parsers, data, required, done);
 
   if (ps->callbacks->handle_stop && ps->state != PS_ERROR) {
-    ps->callbacks->handle_stop(ps->user_data, &evalue, &count, &time);
+    ps->callbacks->handle_stop(ps->user_data, &log10evalue, &count, &time);
   }
 }
 
@@ -510,18 +510,18 @@ static void end_ele_ngen(PS_T *ps) {
 
 /*****************************************************************************
  * dreme > model > /add_pv_thresh
- * the p-value threshold for adding a word to the list of possible
- * motif seed values (this description is probably wrong).
+ * the p-value threshold (returned as log10) for adding a word to the list of 
+ * possible motif seed values (this description is probably wrong).
  ****************************************************************************/
 static void end_ele_add_pv_thresh(PS_T *ps) {
-  double add_pv_thresh;
+  double log10_add_pv_thresh;
 
-  if (ld_pvalue(ps->characters.buffer, &add_pv_thresh)) {
+  if (ld_log10_pv(ps->characters.buffer, &log10_add_pv_thresh)) {
     error(ps, "Bad value \"%s\" for add_pv_thresh.\n", ps->characters.buffer);
   }
 
   if (ps->callbacks->handle_add_pv_thresh && ps->state != PS_ERROR) {
-    ps->callbacks->handle_add_pv_thresh(ps->user_data, add_pv_thresh);
+    ps->callbacks->handle_add_pv_thresh(ps->user_data, log10_add_pv_thresh);
   }
 }
 
@@ -581,23 +581,23 @@ static void end_ele_description(PS_T *ps) {
  *  nsites            the number of sites used to create the motif
  *  p                 the number of sequences in the positive set with the motif
  *  n                 the number of sequences in the negative set with the motif
- *  pvalue            the pvalue of the motif after erasing
- *  evalue            the evalue of the motif after erasing
- *  unerased_evalue   the evalue of the motif without erasing
+ *  pvalue            the pvalue of the motif after erasing (returned as log10)
+ *  evalue            the evalue of the motif after erasing (returned as log10)
+ *  unerased_evalue   the evalue of the motif without erasing (returned as log10)
  ****************************************************************************/
 static void start_ele_motif(PS_T *ps, const xmlChar **attrs) {
   char *id, *seq;
   int length;
   long nsites, p_hits, n_hits;
-  double pvalue, evalue, uevalue;
+  double log10pvalue, log10evalue, log10uevalue;
 
 
   char* names[9] = {"evalue", "id", "length", "n", "nsites", "p", "pvalue", 
     "seq", "unerased_evalue"};
-  int (*parsers[9])(char*, void*) = {ld_double, ld_str, ld_int, ld_long, 
-    ld_long, ld_long, ld_pvalue, ld_str, ld_double};
-  void *data[9] = {&evalue, &id, &length, &n_hits, &nsites, &p_hits, &pvalue,
-    &seq, &uevalue};
+  int (*parsers[9])(char*, void*) = {ld_log10_ev, ld_str, ld_int, ld_long, 
+    ld_long, ld_long, ld_log10_pv, ld_str, ld_log10_ev};
+  void *data[9] = {&log10evalue, &id, &length, &n_hits, &nsites, &p_hits, 
+    &log10pvalue, &seq, &log10uevalue};
   BOOLEAN_T required[9] = {TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, 
     TRUE, TRUE};
   BOOLEAN_T done[9];
@@ -616,7 +616,7 @@ static void start_ele_motif(PS_T *ps, const xmlChar **attrs) {
 
   if (ps->callbacks->start_motif && ps->state != PS_ERROR) {
     ps->callbacks->start_motif(ps->user_data, id, seq, length, nsites, p_hits, 
-        n_hits, pvalue, evalue, uevalue);
+        n_hits, log10pvalue, log10evalue, log10uevalue);
   }
   dreme_push_es(ps, PS_IN_MATCH, ES_ANY);
   dreme_push_es(ps, PS_IN_POS, ES_ONE_OR_MORE);
@@ -717,18 +717,18 @@ static void start_ele_pos(PS_T *ps, const xmlChar **attrs) {
  *  seq               word which matches motif
  *  p                 number of positive sequences which contain this word
  *  n                 number of negative sequences which contain this word
- *  pvalue            the pvalue of this word
- *  evalue            the evalue of this word
+ *  pvalue            the pvalue of this word (returned as log10)
+ *  evalue            the evalue of this word (returned as log10)
  ****************************************************************************/
 static void start_ele_match(PS_T *ps, const xmlChar **attrs) {
   char *seq;
   long p_hits, n_hits;
-  double pvalue, evalue;
+  double log10pvalue, log10evalue;
 
   char* names[5] = {"evalue", "n", "p", "pvalue", "seq"};
-  int (*parsers[5])(char*, void*) = {ld_double, ld_long, ld_long, 
-    ld_double, ld_str};
-  void *data[5] = {&evalue, &n_hits, &p_hits, &pvalue, &seq};
+  int (*parsers[5])(char*, void*) = {ld_log10_ev, ld_long, ld_long, 
+    ld_log10_pv, ld_str};
+  void *data[5] = {&log10evalue, &n_hits, &p_hits, &log10pvalue, &seq};
   BOOLEAN_T required[5] = {TRUE, TRUE, TRUE, TRUE, TRUE};
   BOOLEAN_T done[5];
 
@@ -736,8 +736,8 @@ static void start_ele_match(PS_T *ps, const xmlChar **attrs) {
       parsers, data, required, done);
 
   if (ps->callbacks->handle_match && ps->state != PS_ERROR) {
-    ps->callbacks->handle_match(ps->user_data, seq, p_hits, n_hits, pvalue, 
-        evalue);
+    ps->callbacks->handle_match(ps->user_data, seq, p_hits, n_hits, log10pvalue,
+        log10evalue);
   }
 }
 

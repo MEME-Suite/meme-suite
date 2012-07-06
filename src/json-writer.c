@@ -189,7 +189,7 @@ static void convert_string(STR_T* storage, const char* string) {
       break;
     default:
       // check if a control character
-      if ((codepoint >= 0 && codepoint <= 0x1F) || (codepoint >= 0x7F && codepoint <= 0x9F)) {
+      if (codepoint <= 0x1F || (codepoint >= 0x7F && codepoint <= 0x9F)) {
         str_appendf(storage, "\\u%.04x", codepoint);
       } else {
         str_append(storage, c, bytes);
@@ -447,6 +447,25 @@ void jsonwr_dbl_value(JSONWR_T* jsonwr, double value) {
 }
 
 /*
+ * jsonwr_log10num_value
+ * Write a number that has been converted into log base 10
+ * because it may be too small to represent.
+ */
+void jsonwr_log10num_value(JSONWR_T* jsonwr, double value, int prec) {
+  double m, e;
+  e = floor(value);
+  m = exp10(value - e);
+  // check that rounding up won't cause a 9.9999 to go to a 10
+  if (m + (.5 * pow(10,-prec)) >= 10) {
+    m = 1;
+    e += 1;
+  }
+  str_clear(jsonwr->value_buf);
+  str_appendf(jsonwr->value_buf, "\"%.*fe%+04.0f\"", prec, m, e);
+  write_value(jsonwr);
+}
+
+/*
  * jsonwr_bool_value
  * Write a boolean value
  */
@@ -508,6 +527,17 @@ void jsonwr_dbl_array_value(JSONWR_T* jsonwr, double* values, int count) {
 }
 
 /*
+ * jsonwr_log10num_array_value
+ * Writes an array of doubles.
+ */
+void jsonwr_log10num_array_value(JSONWR_T* jsonwr, double* values, int prec, int count) {
+  int i;
+  jsonwr_start_array_value(jsonwr);
+  for (i = 0; i < count; i++) jsonwr_log10num_value(jsonwr, values[i], prec);
+  jsonwr_end_array_value(jsonwr);
+}
+
+/*
  * jsonwr_bool_array_value
  * Writes an array of booleans.
  */
@@ -559,6 +589,14 @@ void jsonwr_dbl_prop(JSONWR_T* jsonwr, const char* property, double value) {
 }
 
 /*
+ * jsonwr_log10num_prop
+ */
+void jsonwr_log10num_prop(JSONWR_T* jsonwr, const char* property, double value, int prec) {
+  jsonwr_property(jsonwr, property);
+  jsonwr_log10num_value(jsonwr, value, prec);
+}
+
+/*
  * jsonwr_bool_prop
  */
 void jsonwr_bool_prop(JSONWR_T* jsonwr, const char* property, int value) {
@@ -596,6 +634,15 @@ void jsonwr_lng_array_prop(JSONWR_T* jsonwr, const char* property, long* values,
 void jsonwr_dbl_array_prop(JSONWR_T* jsonwr, const char* property, double* values, int count) {
   jsonwr_property(jsonwr, property);
   jsonwr_dbl_array_value(jsonwr, values, count);
+}
+
+/*
+ * jsonwr_log10num_array_prop
+ */
+void jsonwr_log10num_array_prop(JSONWR_T* jsonwr, const char* property, 
+    double* values, int prec, int count) {
+  jsonwr_property(jsonwr, property);
+  jsonwr_log10num_array_value(jsonwr, values, prec, count);
 }
 
 /*

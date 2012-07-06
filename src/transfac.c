@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <math.h>
 #include <stdio.h>
 #include "transfac.h"
 #include "../config.h"
@@ -47,6 +48,7 @@ MOTIF_T* allocate_motif(
 	motif->alph = alph;
 	motif->flags = 0;
 	motif->evalue = 0.0;
+        motif->log_evalue = -INFINITY;
 	motif->num_sites = 0.0;
 	motif->complexity = 0.0;
 
