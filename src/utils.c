@@ -643,7 +643,7 @@ double log10_evalue_from_string(const char *str) {
     free(buffer);
     log_ev = log10(m) + e;
   } else if (regexec(&re_inf, str, 0, matches, 0) == 0) {
-    log_ev = INFINITY;
+    log_ev = HUGE_VAL;
   } else {
     log_ev = 0; // seems safest
     myerrno = EINVAL;

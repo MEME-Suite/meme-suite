@@ -48,7 +48,7 @@ MOTIF_T* allocate_motif(
 	motif->alph = alph;
 	motif->flags = 0;
 	motif->evalue = 0.0;
-        motif->log_evalue = -INFINITY;
+        motif->log_evalue = -HUGE_VAL;
 	motif->num_sites = 0.0;
 	motif->complexity = 0.0;
 
