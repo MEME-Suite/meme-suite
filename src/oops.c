@@ -175,7 +175,7 @@ void m_step(
       if (f) loglike1 += f * LOG(f);		/* motif likelihood */
     } /* letter */
   } /* position in site */
-  model->mll_1 = loglike1 *= q;			/* site log like. under motif */
+  model->mll_1 = loglike1 * q;			/* site log like. under motif */
 
   /* M step for observed lambda */
   model->nsites_obs = q;

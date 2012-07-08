@@ -88,6 +88,7 @@ void em(
 
   /* Perform EM for number of iterations or until no improvement */
   int iter;					/* iteration number */
+  double old_ll = 0;
   BOOLEAN converged = FALSE;			/* EM has converged */
   for (iter=0; iter < dataset->maxiter; iter++) {
     int w = model->w;				/* width of motif */
@@ -124,10 +125,9 @@ void em(
       double llr = ll1 - ll0;
       char *cons;
       cons = get_consensus(theta, w, dataset, 1, MINCONS); 
-      printf("iter=%d cons=%s w=%d llr=%8.2f nsites_obs=%6.1f\n",
-        iter, cons, model->w, llr, nsites_obs);
+      printf("iter=%d cons=%s w=%d nistes_obs=%6.1f ll=%12.2f delta_ll=%8.2f\n",
+        iter, cons, model->w, nsites_obs, model->ll, old_ll ? model->ll-old_ll : 0);
       myfree(cons);   
-      //printf("w %d ll1 = %f ll0 = %f\n", model->w, ll1, ll0);
     }
     if (PRINTALL) {
       int n = model->nsites_dis;            /* number of sites */
@@ -141,6 +141,7 @@ void em(
     /* see if EM has converged */
     converged = check_convergence(theta_save, theta, w, dataset->distance, alength,
       iter, dataset->maxiter);
+    old_ll = model->ll;
 
     if (converged) {iter++; break;}		/* done */
   }

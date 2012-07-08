@@ -1357,6 +1357,7 @@ static void run_em_from_masked_word(
   int pos_count = 0;
   double logp = 0;
   char *word;
+  int w = start_word ? strlen(start_word) : strlen(mask); 
 
   // Just use start word if given, otherwise find best word.
   if (start_word) {
@@ -1370,7 +1371,6 @@ static void run_em_from_masked_word(
   if (pos_dataset->use_psp) create_psp_log_p(pos_words, pos_dataset, mask);
 
   // Create a starting point object from the best word.
-  int w = strlen(mask); 
   char *e_cons = NULL;
   Resize(e_cons, w, char);
   seq2r(e_cons, word, w);
@@ -1527,7 +1527,10 @@ void new_starts(
   copy_model(model, best_model, pos_dataset->alength);
 
   // Just run EM from given mask if not NULL.
-  if (mask) get_start_from_mask_and_run_em(model, pos_dataset, neg_dataset, NULL, mask);
+  if (mask) {
+    get_start_from_mask_and_run_em(model, pos_dataset, neg_dataset, NULL, mask);
+    return;
+  }
 
   // Find the best starting point for each width and run EM from it.
   int w;
@@ -1922,6 +1925,8 @@ int main(
 
   // Just run from consensus if requested.
   if (start_word) {
+    fprintf(stderr, "Start word %s\n", start_word);
+    pos_dataset->use_psp = FALSE;
     run_em_from_masked_word(model, pos_dataset, neg_dataset, NULL, start_word, NULL);
     fprintf(outfile, "\n\n\nTime %5.2f secs.\n\n", myclock()/1E6);
     return(0); 
