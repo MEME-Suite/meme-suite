@@ -517,271 +517,98 @@ SECONDARY_MOTIF_T* process_distances(
   RBNODE_T *node, *node2, *next;
   int i,j,distance,distance2,pos1,pos2,quad,overlap;
   SEQUENCE_T *sequence, *sequence2;
-  MOTIF_T  *motif1,*motif2;
+  MOTIF_T  *motif1;
   SECONDARY_MOTIF_T *smotif;
   SPACING_T *spacing;
   BOOLEAN_T match=FALSE;
+
   smotif=create_secondary_motif(x_axis, bin_size, (MOTIF_DB_T*)arraylst_get(1,*motifs_db), (MOTIF_T*)arraylst_get(1,*motifs));
-
   motif1=(MOTIF_T*)arraylst_get(0,*motifs);
-  //int k=0;
-  //int l=0;
   overlap=0;
+  //for each sequences in first set , search for a motif in sequences in second set with a spacing <150 bp (x-axis defined by user).
   for (node = rbtree_first(arraylst_get(0,*sequence_trees)); node != NULL; node = rbtree_next(node)) {
-    //k++;
-    sequence = (SEQUENCE_T*)rbtree_value(node);
-
+  	sequence = (SEQUENCE_T*)rbtree_value(node);
 
     for (node2 = rbtree_first(arraylst_get(1,*sequence_trees)); node2 != NULL; node2 = rbtree_next(node2)) {
+    	sequence2 = (SEQUENCE_T*)rbtree_value(node2);
+    	//for each match in sequence A, search for a match in sequence B at the right distance
+    	for (i = 0; i < sequence->number_match; i++){
 
-      //l++;
-      sequence2 = (SEQUENCE_T*)rbtree_value(node2);
+      	for (j = 0; j < sequence2->number_match; j++){
 
-      for (i = 0; i < sequence->number_match; i++){
-
-        //pos1=fabs(sequence->matches[i])+sequence->start;
-        //printf("i%d\n",i);
-        for (j = 0; j < sequence2->number_match; j++){
         	pos1=fabs(sequence->matches[i])+sequence->start;
-        	//printf("j%d\n",j);
-          pos2=fabs(sequence2->matches[j])+sequence2->start;
-          //printf("pos one %d and pos two %d\n ",pos1,pos2);
-          if (pos1>pos2){
+        	pos2=fabs(sequence2->matches[j])+sequence2->start;
+
+
+        	if (pos1>pos2){
           	pos1+=1;
           }
           else{
           	pos2+=1;
           }
+        	//define the sign of distance to know if the motif to compare is upstream or downstream of the first motif.
           distance=((pos1)-(pos2));
-          distance2=distance;
-          //printf("pos one %d and pos two %d and distance %d\n",pos1,pos2,distance);
-          if (strcmp(sequence->chrom, sequence2->chrom) == 0){//test if they are on the same chromosome
 
-            //both on the positive strand
-          	/*
-            if(sequence->matches[i]>0 && sequence2->matches[j]>0){
-
-        	    if (distance>0){
-        	    		if(fabs(distance)>get_motif_trimmed_length(smotif->motif)){
-        	    			distance-=get_motif_trimmed_length(smotif->motif);
-        	    		}
-        	    }
-        	    else{
-        	    	if(fabs(distance)>get_motif_trimmed_length(motif1)){
-        	    		distance+=get_motif_trimmed_length(motif1);
-        	    	}
-        	    }
-
-              if (fabs(distance)<=(x_axis-get_motif_trimmed_length(smotif->motif))&&fabs(distance)>0){
-              	printf("distance2=%d",distance2);
-              	printf("found in sequence one %s at position %d\n and value one %d and in sequence two%s at position %d and value two %d\n",sequence->name,pos1,sequence->matches[i],sequence2->name,pos2,sequence2->matches[j]);
-
-              	if(distance>0){//motif2 upstream of motif1 and distant less than 200bp
-
-              		printf("motif2 upstream  both on positive strand with distance%d\n",(int)fabs(distance));
-              		quad = LEFT;
-              		quad |= SAME;
-              		printf("cas 1-1quad%d\n",quad);
-              		spacing = smotif->spacings+(quad);
-              		spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-              		smotif->total_spacings += 1;
-
-
-              	}
-              	else{
-
-              		printf("motif2 downstream on same strand with distance %d\n",(int)fabs(distance));
-              		quad = RIGHT;
-              		quad |= SAME;
-              		printf("cas1-2quad%d\n",quad);
-              		spacing = smotif->spacings+(quad);
-              		spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-              		smotif->total_spacings += 1;
-
-
-              	}
-              }
-            }
-            else if(sequence->matches[i]<0 && sequence2->matches[j]<0){
-            	if (distance>0){
-            		if(fabs(distance)>get_motif_trimmed_length(smotif->motif)){
-            			distance-=get_motif_trimmed_length(smotif->motif);
-            		}
-            	}
-            	else{
-            		if(fabs(distance)>get_motif_trimmed_length(motif1)){
-            			distance+=get_motif_trimmed_length(motif1);
-            		}
-            	}
-
-            	if (fabs(distance)<=(x_axis-get_motif_trimmed_length(smotif->motif))&&fabs(distance)>0){
-            		printf("distance2=%d",distance2);
-            		printf("found in sequence one %s at position %d and value one %d \n and in sequence two%s at position %d and value two %d \n",sequence->name,pos1,sequence->matches[i],sequence2->name,pos2,sequence2->matches[j]);
-            		//l++;
-            		if(distance>0){//motif2 downstream of motif1 and distant less than 200bp
-            			//printf("sequencename%s\n",sequence->name);
-            			printf("motif2 downstream both on negative strand with distance %d\n",(int)fabs(distance));
-            			quad = RIGHT;
-            			quad |= SAME;
-            			printf("cas 2-1 quad%d\n",quad);
-            			spacing = smotif->spacings+(quad);
-            			spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-            			smotif->total_spacings += 1;
-
-
-
-            		}
-            	  else{
-
-            			printf("motif2 upstream both on negative strand with distance %d\n",(int)fabs(distance));
-            			quad = LEFT;
-            			quad |= SAME;
-            			printf("cas 2-2 quad%d\n",quad);
-            			spacing = smotif->spacings+(quad);
-            			spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-            			smotif->total_spacings += 1;
-
-            		}
-            	}
-        	  }
-            else if(sequence->matches[i]<0 && sequence2->matches[j]>0){
-            	if (distance>0){
-            		if(fabs(distance)>get_motif_trimmed_length(smotif->motif)){
-            			distance-=get_motif_trimmed_length(smotif->motif);
-            		}
-            	}
-            	else{
-            		if(fabs(distance)>get_motif_trimmed_length(motif1)){
-            			distance+=get_motif_trimmed_length(motif1);
-            		}
-            	}
-
-
-              if (fabs(distance)<=(x_axis-get_motif_trimmed_length(smotif->motif))&&fabs(distance)>0){
-              	printf("distance2=%d",distance2);
-              	printf("found in sequence one %s at position %d and value one %d \n and in sequence two%s at position %d and value two %d \n",sequence->name,pos1,sequence->matches[i],sequence2->name,pos2,sequence2->matches[j]);
-              //l++;
-              	if(distance>0){//motif2 upstream of motif1 and distant less than 200bp
-              		//printf("sequencename%s\n",sequence->name);
-              		printf("motif2 downstream on opposite strand with distance %d\n",(int)fabs(distance));
-              		quad = RIGHT;
-              		quad |= OPPO;
-              		printf("cas 3-1 quad%d\n",quad);
-              		printf("quad%d\n",quad);
-              		spacing = smotif->spacings+(quad);
-              		spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-              		smotif->total_spacings += 1;
-
-
-
-              	}
-              	else{
-
-              		printf("motif2 upstream on opposite strand with distance %d\n",(int)fabs(distance));
-              		quad = LEFT;
-              		quad |= OPPO;
-              		printf("cas 3-2 quad%d\n",quad);
-              		spacing = smotif->spacings+(quad);
-              		spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-              		smotif->total_spacings += 1;
-
-              	}
-              }
-            }
-            else{
-            	if (distance>0){
-            		if(fabs(distance)>get_motif_trimmed_length(smotif->motif)){
-            			distance-=get_motif_trimmed_length(smotif->motif);
-            		}
-            	}
-            	else{
-            		if(fabs(distance)>get_motif_trimmed_length(motif1)){
-            			distance+=get_motif_trimmed_length(motif1);
-            		}
-            	}
-
-              if (fabs(distance)<=(x_axis-get_motif_trimmed_length(smotif->motif))&&fabs(distance)>0){
-              	printf("distance2=%d",distance2);
-              	printf("found in sequence one %s at position %d and value one %d \n and in sequence two%s at position %d and value two %d\n",sequence->name,pos1,sequence->matches[i],sequence2->name,pos2,sequence2->matches[j]);
-              	//l++;
-              	if(distance>0){//motif2 upstream of motif1 and distant less than 200bp
-              		//printf("sequencename%s\n",sequence->name);
-              		printf("motif2 upstream on opposite strand with distance %d\n",(int)fabs(distance));
-              		quad = LEFT;
-              		quad |= OPPO;
-              		printf("cas 4-1 quad%d\n",quad);
-              		spacing = smotif->spacings+(quad);
-              		spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-              		smotif->total_spacings += 1;
-
-
-
-              	}
-              	else{
-
-              		printf("motif2 downstream on opposite strand with distance %d\n",(int)fabs(distance));
-              		quad = RIGHT;
-              		quad |= OPPO;
-              		printf("cas 4-2 quad%d\n",quad);
-              		spacing = smotif->spacings+(quad);
-              		spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-              		smotif->total_spacings += 1;
-
-              	}
-              }
-            }
-            */
+          //test if they are on the same chromosome
+          if (strcmp(sequence->chrom, sequence2->chrom) == 0){
+          	//test if they are both on positive strand
           	if(sequence->matches[i]>0 && sequence2->matches[j]>0){
-
+          		//test the relative position of a motif with respect to the other.
           	  if (distance>0){
+          	  	//test if distance is shorter than the length of the second motif, means that there is no overlap.
           	    if(fabs(distance)>get_motif_trimmed_length(smotif->motif)){
+          	    	//no overlap, and distance >0, so motif 2 is upstream of motif1 and distance need to be trimmed of motif2 length.
           	      distance-=get_motif_trimmed_length(smotif->motif);
+          	      //test if absolute value of distance is between 0 and (distance defined by user - secondary motif size)
           	      if (fabs(distance)<=(x_axis-get_motif_trimmed_length(smotif->motif))&&fabs(distance)>0){
+          	      	//here motif2 is upstream and on the same strand as motif1.
           	      	quad = LEFT;
           	      	quad |= SAME;
-          	      	//printf("cas 1-1quad%d\n",quad);
           	      	spacing = smotif->spacings+(quad);
           	      	spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-          	      	//smotif->total_spacings += 1;
           	      	match=TRUE;
-
           	      }
           	    }
+          	    //overlap, distance is smaller than the motif2 size
           	    else{
           	    	overlap+=1;//get_motif_trimmed_length(smotif->motif)-fabs(distance);
 
           	    }
           	  }
+          	  //distance < 0 so motif2 is downstream
           	  else{
+          	  	//test if distance is shorter than the length of the first motif, means that there is no overlap.
           	  	if(fabs(distance)>get_motif_trimmed_length(motif1)){
+          	  		//no overlap, and distance <0, so motif 2 is downstream of motif1 and distance need to be trimmed of motif1 length.
           	  		distance+=get_motif_trimmed_length(motif1);
+          	  		//test if absolute value of distance is between 0 and (distance defined by user - secondary motif size)
           	  		if (fabs(distance)<=(x_axis-get_motif_trimmed_length(smotif->motif))&&fabs(distance)>0){
-          	  			//printf("motif2 downstream on same strand with distance %d\n",(int)fabs(distance));
+          	  			//here motif2 is downstream and on the same strand as motif1.
           	  			quad = RIGHT;
           	  			quad |= SAME;
-          	  			//printf("cas1-2quad%d\n",quad);
           	  			spacing = smotif->spacings+(quad);
           	  			spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-          	  			//smotif->total_spacings += 1;
+          	  			//smotif->total_spacings += 1; keep it to count how many spacings has been found.
           	  			match=TRUE;
 
           	  		}
           	  	}
           	  	else{
+          	  		//overlap, distance is smaller than the motif1 size
           	  	  overlap+=1;
 
           	  	}
           	  }
           	}
+          	//test if they are both on negative strand
           	else if(sequence->matches[i]<0 && sequence2->matches[j]<0){
           		if (distance>0){
           			if(fabs(distance)>get_motif_trimmed_length(smotif->motif)){
           				distance-=get_motif_trimmed_length(smotif->motif);
           				if (fabs(distance)<=(x_axis-get_motif_trimmed_length(smotif->motif))&&fabs(distance)>0){
-          					//printf("motif2 downstream both on negative strand with distance %d\n",(int)fabs(distance));
+          					//here motif2 is downstream and on the same strand as motif1.
           					quad = RIGHT;
           					quad |= SAME;
-          					//printf("cas 2-1 quad%d\n",quad);
           					spacing = smotif->spacings+(quad);
           					spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
           					//smotif->total_spacings += 1;
@@ -797,10 +624,9 @@ SECONDARY_MOTIF_T* process_distances(
           			if(fabs(distance)>get_motif_trimmed_length(motif1)){
           				distance+=get_motif_trimmed_length(motif1);
           				if (fabs(distance)<=(x_axis-get_motif_trimmed_length(smotif->motif))&&fabs(distance)>0){
-          					//printf("motif2 upstream both on negative strand with distance %d\n",(int)fabs(distance));
+          					//here motif2 is upstream and on the same strand as motif1.
           					quad = LEFT;
           					quad |= SAME;
-          					//printf("cas 2-2 quad%d\n",quad);
           					spacing = smotif->spacings+(quad);
           					spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
           					//smotif->total_spacings += 1;
@@ -818,11 +644,8 @@ SECONDARY_MOTIF_T* process_distances(
           			if(fabs(distance)>get_motif_trimmed_length(smotif->motif)){
           				distance-=get_motif_trimmed_length(smotif->motif);
           				if (fabs(distance)<=(x_axis-get_motif_trimmed_length(smotif->motif))&&fabs(distance)>0){
-          					//printf("motif2 downstream on opposite strand with distance %d\n",(int)fabs(distance));
           					quad = RIGHT;
           					quad |= OPPO;
-          					//printf("cas 3-1 quad%d\n",quad);
-          					//printf("quad%d\n",quad);
           					spacing = smotif->spacings+(quad);
           					spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
           					//smotif->total_spacings += 1;
@@ -837,10 +660,9 @@ SECONDARY_MOTIF_T* process_distances(
           			if(fabs(distance)>get_motif_trimmed_length(motif1)){
           				distance+=get_motif_trimmed_length(motif1);
           				if (fabs(distance)<=(x_axis-get_motif_trimmed_length(smotif->motif))&&fabs(distance)>0){
-          					//printf("motif2 upstream on opposite strand with distance %d\n",(int)fabs(distance));
+          					//here motif2 is upstream and on the opposite strand as motif1.
           					quad = LEFT;
           					quad |= OPPO;
-          					//printf("cas 3-2 quad%d\n",quad);
           					spacing = smotif->spacings+(quad);
           					spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
           					//smotif->total_spacings += 1;
@@ -857,10 +679,8 @@ SECONDARY_MOTIF_T* process_distances(
           			if(fabs(distance)>get_motif_trimmed_length(smotif->motif)){
           				distance-=get_motif_trimmed_length(smotif->motif);
           				if (fabs(distance)<=(x_axis-get_motif_trimmed_length(smotif->motif))&&fabs(distance)>0){
-          					//printf("motif2 upstream on opposite strand with distance %d\n",(int)fabs(distance));
           					quad = LEFT;
           					quad |= OPPO;
-          					//printf("cas 4-1 quad%d\n",quad);
           					spacing = smotif->spacings+(quad);
           					spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
           					//smotif->total_spacings += 1;
@@ -875,10 +695,8 @@ SECONDARY_MOTIF_T* process_distances(
           			if(fabs(distance)>get_motif_trimmed_length(motif1)){
           				distance+=get_motif_trimmed_length(motif1);
           				if (fabs(distance)<=(x_axis-get_motif_trimmed_length(smotif->motif))&&fabs(distance)>0){
-          					//printf("motif2 downstream on opposite strand with distance %d\n",(int)fabs(distance));
           					quad = RIGHT;
           					quad |= OPPO;
-          					//printf("cas 4-2 quad%d\n",quad);
           					spacing = smotif->spacings+(quad);
           					spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
           					//smotif->total_spacings += 1;
@@ -894,6 +712,7 @@ SECONDARY_MOTIF_T* process_distances(
         }
       }
     }
+    //if a match was found in a sequence in first set, total spacings++
     if(match){
     	smotif->total_spacings+=1;
     }
@@ -902,21 +721,18 @@ SECONDARY_MOTIF_T* process_distances(
   int counts=0;
   int quad_opt_count = x_axis - get_motif_trimmed_length(smotif->motif) + 1;
   int quad_bin_count = (int)(quad_opt_count / bin_size);
-  printf("overlap=%d\n",overlap);
+
   for (i = 0; i < 4; ++i) {
       for (j = 0; j < quad_bin_count; ++j){
     	  counts = smotif->spacings[i].bins[j];
-
-    	    //keep track of the maximum count for the histogram.
-    	  //printf("counts=%d, i%d\n",counts,i);
+    	  //keep track of the maximum count for the histogram.
     	  if (counts > smotif->max_in_one_bin) {
-    		  //if (counts==3){
-    			  //printf("spacing=%d\n",j);
-    		  //}
     		  smotif->max_in_one_bin = counts;
     	  }
       }
   }
+
+//for the moment no P-value calculation. not finished
   smotif->sig_count=1;
   smotif->sigs = mm_realloc(smotif->sigs, sizeof(SIGSPACE_T) * smotif->sig_count);
   SIGSPACE_T *sig;
@@ -924,13 +740,6 @@ SECONDARY_MOTIF_T* process_distances(
   sig->pvalue = 0;
   sig->bin = 1;
   sig->quad = 1;
-
-
-  //printf("motif1 length=%d\n",get_motif_trimmed_length(motif1));
-  //printf("motif2 length=%d\n",get_motif_trimmed_length(smotif->motif));
-  //printf("max in one bin=%d\n",smotif->max_in_one_bin);
-  //printf("total spacing=%d\n",smotif->total_spacings);
-
   smotif->loaded = TRUE;
   return smotif;
 }
