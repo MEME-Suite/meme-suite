@@ -455,7 +455,7 @@ void jsonwr_log10num_value(JSONWR_T* jsonwr, double value, int prec) {
   double m, e;
   m = 0;
   e = 0;
-  if (isfinite(value)) {
+  if (value > -HUGE_VAL && value < HUGE_VAL) {
     e = floor(value);
     m = exp10(value - e);
     // check that rounding up won't cause a 9.9999 to go to a 10
@@ -463,12 +463,14 @@ void jsonwr_log10num_value(JSONWR_T* jsonwr, double value, int prec) {
       m = 1;
       e += 1;
     }
+    str_clear(jsonwr->value_buf);
+    str_appendf(jsonwr->value_buf, "\"%.*fe%+04.0f\"", prec, m, e);
+    write_value(jsonwr);
+  } else if (value >= HUGE_VAL) {
+    str_clear(jsonwr->value_buf);
+    str_appendf(jsonwr->value_buf, "\"inf\"");
+    write_value(jsonwr);
   }
-  assert(isfinite(e));
-  assert(isfinite(m));
-  str_clear(jsonwr->value_buf);
-  str_appendf(jsonwr->value_buf, "\"%.*fe%+04.0f\"", prec, m, e);
-  write_value(jsonwr);
 }
 
 /*
