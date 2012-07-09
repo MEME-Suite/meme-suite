@@ -76,6 +76,15 @@ td.distribution {
   text-align: center;
 }
 
+th.col_known_motifs, td.col_known_motifs {
+  display: none;
+}
+
+*.show_known_motifs * th.col_known_motifs, 
+  *.show_known_motifs * td.col_known_motifs {
+  display: table-cell;
+}
+
 div.pop_content {
   position:absolute;
   z-index:1;

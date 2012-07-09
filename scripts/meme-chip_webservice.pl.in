@@ -84,6 +84,7 @@ my $log_file = 'memechip-log';
 
 # error files
 my $messages = "messages.txt";
+my $progress = "progress_log.txt";
 
 #error page
 my $file_list;
@@ -201,6 +202,7 @@ $file_list = [
     {file => $sequences, desc => 'Uploaded Sequences'},
     {file => $bfile, desc => 'Uploaded Background'},
     {file => $upmotif, desc => 'Uploaded Motifs'},
+    {file => $progress, desc => 'Progress Messages'},
     {file => $messages, desc => 'Error Messages'}
 ];
 

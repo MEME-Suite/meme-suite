@@ -219,6 +219,7 @@ function make_clustered_motifs(container) {
 
   container.innerHTML = "";
   toggle_class(container, "more_logos", 1);
+  toggle_class(container, "show_known_motifs", data["motif_dbs"].length > 0);
 
   // add groups
   for (var i = 0; i < groups.length; i++) {
@@ -244,7 +245,7 @@ function make_clustered_motifs(container) {
     add_text_header_cell(rhead, "Motif Found");
     add_text_header_cell(rhead, "Discovery/Enrichment Program", "pop_source");
     add_text_header_cell(rhead, "E-value", "pop_ev");
-    add_text_header_cell(rhead, "Known or Similar Motifs", "pop_tomtom");
+    add_text_header_cell(rhead, "Known or Similar Motifs", "pop_tomtom", "col_known_motifs");
     add_text_header_cell(rhead, "Distribution", "pop_centrimo");
 
     // insert motifs in the table
@@ -308,9 +309,10 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
   }
   add_cell(row, link);
   // Significance
-  add_text_cell(row, motif["sig"]));
+  add_text_cell(row, motif["sig"]);
   // TOMTOM Summary
   cell = document.createElement("td");
+  cell.className = "col_known_motifs";
   if (motif["prog"] != "centrimo") {
     var matches = motif["tomtom_matches"];
     for (var i = 0; i < matches.length && i < 3; i++) {
@@ -468,6 +470,11 @@ function make_motif_db_listing(container) {
   "use strict";
   var tbl, thead, tbody, row, i, db, motif_dbs;
   container.innerHTML = "";
+  motif_dbs = data['motif_dbs'];
+  if (motif_dbs.length == 0) {
+    $("motif_dbs_header").style.display = "none";
+    return;
+  }
   tbl = document.createElement("table");
   tbl.className = "inputs";
   thead = document.createElement("thead");
@@ -478,7 +485,6 @@ function make_motif_db_listing(container) {
   add_text_header_cell(row, "Motif Count");
   tbody = document.createElement("tbody");
   tbl.appendChild(tbody);
-  motif_dbs = data['motif_dbs'];
   for (i = 0; i < motif_dbs.length; i++) {
     db = motif_dbs[i];
     row = tbody.insertRow(tbody.rows.length);

@@ -62,6 +62,7 @@ use File::Spec::Functions qw(abs2rel catfile catdir splitdir tmpdir);
 use Getopt::Long;
 use List::Util qw(min max);
 use Pod::Usage;
+use POSIX qw(floor);
 use Time::HiRes qw(gettimeofday tv_interval);
 use XML::Simple;
 
@@ -84,6 +85,7 @@ my $site_url = undef;
 my $version = undef;
 my $revision = undef;
 my $release = undef;
+my $progress_log = undef;
 my @cmd = ($0, @ARGV);
 
 
@@ -128,6 +130,15 @@ sub initialise {
   $version = '@ARCHIVE_VERSION@';
   $revision = '@ARCHIVE_REVISION@';
   $release = '@ARCHIVE_DATE@';
+}
+
+sub init_progress_log {
+  my ($out_dir) = @_;
+  my $progress_log_filename = catfile($out_dir, 'progress_log.txt');
+  sysopen($progress_log, $progress_log_filename, 
+    O_CREAT | O_TRUNC | O_WRONLY) or die("Failed to create progress log file");
+  # disable output buffering as this is meant to document when things go wrong
+  my $old_fh = select($progress_log); $| = 1; select($old_fh);
 }
 
 sub time_allocate {
@@ -400,14 +411,15 @@ sub nmotifs {
 sub log_10_to_str {
   my ($value, $prec) = @_;
   my ($m, $e);
-  $e = int($value);
+  $e = floor($value);
   $m = 10 ** ($value - $e);
+
   # check that rounding up won't cause a 9.9999 to go to a 10
   if ($m + (.5 * (10 ** -$prec)) >= 10) {
     $m = 1;
     $e += 1;
   }
-  return sprintf("\"%.*fe%+04.0f\"", $prec, $m, $e);
+  return sprintf("%.*fe%+04.0f", $prec, $m, $e);
 }
 
 sub str_to_log_10 {
@@ -415,7 +427,7 @@ sub str_to_log_10 {
   my ($m, $e);
   $m = 1;
   $e = 0;
-  if ($str =~ m/^(\d*\.?\d+)(?:[eE](\+?\d+))?$/) {
+  if ($str =~ m/^\+?(\d*\.?\d+)(?:[eE]([+-]?\d+))?$/) {
     $m = $1;
     $e = $2 if (defined($2));
   }
@@ -433,6 +445,7 @@ sub run_job {
     my $reg = $registry->{$require};
     unless (defined($reg) && $reg->{status} == 0) {
       $logger->warn("skipped $name due to missing requirement $require") if $logger;
+      print $progress_log "Skipped $name due to missing requirement $require\n";
       print "WARNING: skipped $name due to missing requirement $require.\n";
       return; # missing requirement
     }
@@ -454,14 +467,18 @@ sub run_job {
   my $cmd;
   $cmd = &ExecUtils::stringify_args2(%{$job});
   # echo the command
-  print $cmd, "\n" if ($opts->{ECHO});
   $logger->debug("About to invoke: $cmd") if $logger;
+  print $progress_log "Invoking:\n  $cmd\n";
+  print $cmd, "\n" if ($opts->{ECHO});
   # run the command
   my $time;
   my $oot; # out of time flag
   my $status = &ExecUtils::invoke(%{$job}, %msg, TMPDIR => $temp_dir, 
     TIME => \$time, OOT => \$oot); 
   $logger->debug("Finished invoke of $name with status $status") if $logger;
+  print $progress_log "Finished invoke:\n".
+      "  name: $name  status: $status  time: $time" . 
+      ($oot ? "  (ran out of time!)\n" : "\n");
   # echo messages
   if (-s $msg_file && $opts->{ECHO} && !$suppress_messages) {
     my $fh;
@@ -885,7 +902,7 @@ sub align {
   $logger->trace("call align") if $logger;
   my ($opts, $registry, $motifs) = @_;
 
-  return unless (@{$motifs});
+  return [] unless (@{$motifs});
 
   @{$motifs} = sort {$a->{sig} <=> $b->{sig}} @{$motifs};
   my @aligns = ();
@@ -915,7 +932,7 @@ sub align {
       PROG => 'tomtom', BIN => $bin_dir, ARGS => \@args, OUT_FILE => $align_file}, 1, [
         {FILE => $align_file, NAME => 'Motif Alignment'}
       ]);
-  return unless &job_ok($registry, 'align');
+  return [] unless &job_ok($registry, 'align');
 
   # read in the alignment
   sysopen($fh, $align_file, O_RDONLY);
@@ -1022,6 +1039,7 @@ sub align {
 
 sub output {
   $logger->trace("call output") if $logger;
+  print $progress_log "Writing output\n";
   my ($opts, $registry, $seqs, $db_counts, $motifs, $align) = @_;
   my @alph = qw(A C G T);
   my $htmlwr = new HtmlMonolithWr($etc_dir, 'meme-chip_template.html', 
@@ -1160,6 +1178,7 @@ sub main {
   &initialise();
   my $opts = &arguments();
   mkpath($opts->{OUT_DIR}) unless (-e $opts->{OUT_DIR});
+  &init_progress_log($opts->{OUT_DIR});
   my $registry = {};
   my $seqs = &sequences($opts, $registry);
   my @motifs = ();
@@ -1169,8 +1188,9 @@ sub main {
   &tomtom($opts, $registry, $seqs, \@motifs, 'meme');
   &tomtom($opts, $registry, $seqs, \@motifs, 'dreme');
   my $align = &align($opts, $registry, \@motifs);
-
   &output($opts, $registry, $seqs, \@db_counts, \@motifs, $align);
+  print $progress_log "Done\n";
+  close($progress_log);
   $logger->trace("done");
 }
 

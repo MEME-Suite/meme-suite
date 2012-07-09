@@ -237,7 +237,7 @@ function compare_symbol(sym1, sym2) {
 //======================================================================
 var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue) {
   "use strict";
-  var row, col, data, row_sum, delta;
+  var row, col, data, row_sum, delta, evalue_re;
   if (typeof name !== "string") {
     name = "";
   }
