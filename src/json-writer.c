@@ -453,13 +453,19 @@ void jsonwr_dbl_value(JSONWR_T* jsonwr, double value) {
  */
 void jsonwr_log10num_value(JSONWR_T* jsonwr, double value, int prec) {
   double m, e;
-  e = floor(value);
-  m = exp10(value - e);
-  // check that rounding up won't cause a 9.9999 to go to a 10
-  if (m + (.5 * pow(10,-prec)) >= 10) {
-    m = 1;
-    e += 1;
+  m = 0;
+  e = 0;
+  if (isfinite(value)) {
+    e = floor(value);
+    m = exp10(value - e);
+    // check that rounding up won't cause a 9.9999 to go to a 10
+    if (m + (.5 * pow(10,-prec)) >= 10) {
+      m = 1;
+      e += 1;
+    }
   }
+  assert(isfinite(e));
+  assert(isfinite(m));
   str_clear(jsonwr->value_buf);
   str_appendf(jsonwr->value_buf, "\"%.*fe%+04.0f\"", prec, m, e);
   write_value(jsonwr);
