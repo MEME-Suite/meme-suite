@@ -479,7 +479,8 @@ Pspm.prototype.as_pspm = function() {
   var out, row, col;
   out = "letter-probability matrix: alength= " + this.alph_length + 
       " w= " + this.motif_length + " nsites= " + this.nsites + 
-      " E= " + this.evalue.toExponential() + "\n";
+      " E= " + (typeof this.evalue === "number" ? 
+          this.evalue.toExponential() : this.evalue) + "\n";
   for (row = 0; row < this.motif_length; row++) {
     for (col = 0; col < this.alph_length; col++) {
       if (col !== 0) {
@@ -502,7 +503,8 @@ Pspm.prototype.as_pssm = function(alphabet, pseudo) {
   }
   out = "log-odds matrix: alength= " + this.alph_length + 
       " w= " + this.motif_length + 
-      " E= " + this.evalue.toExponential() + "\n";
+      " E= " + (typeof this.evalue == "number" ? 
+          this.evalue.toExponential() : this.evalue) + "\n";
   log2 = Math.log(2);
   total = this.nsites + pseudo;
   for (row = 0; row < this.motif_length; row++) {
