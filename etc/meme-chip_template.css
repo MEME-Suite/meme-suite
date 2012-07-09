@@ -40,6 +40,7 @@ div.flipped_logos * canvas.normal_logo {
 div.flipped_logos * canvas.flipped_logo {
   display: block;
 }
+
 *.action {
   display: inline-block;
   margin-right: 30px;
@@ -70,6 +71,19 @@ span.less_action {
 }
 *.more_logos * tr.more_logo {
   display: table-row;
+}
+
+span.aligned {
+  display: none;
+}
+span.unaligned {
+  display: inline;
+}
+*.more_logos * span.aligned {
+  display: inline;
+}
+*.more_logos * span.unaligned {
+  display: none;
 }
 
 td.distribution {

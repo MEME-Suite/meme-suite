@@ -287,10 +287,22 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
       motif["sites"], motif["evalue"]);
   // Motif Logos
   var cell = document.createElement("td");
-  cell.appendChild(make_logo(alphabet, pspm, align["rc"], 
+  if (!more) {// make unaligned logos
+    var unaligned = document.createElement("span");
+    unaligned.className = "unaligned";
+    unaligned.appendChild(make_logo(alphabet, pspm, false, 
+          0, "normal_logo"));
+    unaligned.appendChild(make_logo(alphabet, pspm, true, 
+        0, "flipped_logo"));
+    cell.appendChild(unaligned);
+  }
+  var aligned = document.createElement("span");
+  aligned.className = "aligned";
+  aligned.appendChild(make_logo(alphabet, pspm, align["rc"], 
         align["offset"], "normal_logo"));
-  cell.appendChild(make_logo(alphabet, pspm, !align["rc"], 
+  aligned.appendChild(make_logo(alphabet, pspm, !align["rc"], 
       align_len - (align["offset"] + motif["len"]), "flipped_logo"));
+  cell.appendChild(aligned);
   row.appendChild(cell);
   // Motif Source
   var link = document.createElement("a");
