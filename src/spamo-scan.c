@@ -114,7 +114,7 @@ static inline int best_in_region(
 /**************************************************************************
  * Scans specified regions of a sequence with a PSSM and its reverse
  * complement and returns best matches if it found positions that
- * scores above the specified score threshold.
+ * scores above the specified score threshold.used by scan_all_matches_spamo_motifs
  **************************************************************************/
 static inline int* best_matches_in_region(
   PSSM_T *pssm,             // the motif score matrix
@@ -186,12 +186,12 @@ static inline int* best_matches_in_region(
         if (lo >= score_threshold) {
 
         	hits[hit_count++]=position_index + 1;
-        	printf("sequence name %s-normal:score %f and position %d\n",sequence->name,lo,position_index+1);
+        	//printf("sequence name %s-normal:score %f and position %d\n",sequence->name,lo,position_index+1);
 
 
         }
         if (lo_rc >= score_threshold) {
-        	printf("sequence name %s-reverse :score %f and position %d \n",sequence->name,lo_rc,-(position_index+1));
+        	//printf("sequence name %s-reverse :score %f and position %d \n",sequence->name,lo_rc,-(position_index+1));
 
         	hits[hit_count++]=-(position_index + 1);
 

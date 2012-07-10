@@ -186,8 +186,8 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "                     is specified then each motif must have a CISML file\n"
     "                     specified after it; not compatible with -trim;\n"
     "                     default: scan sequences\n"
-	"	 -loadsecondset   load a second sequences file and a corresponding motif\n"
-	"					  file for running bispamo.\n"
+	  "	   -loadsecondset   load a second sequences file and a corresponding motif\n"
+	  "					            file for running bispamo.\n"
     "    -eps             output histograms in eps format; usable with -png\n"
     "    -png             output histograms in png format; usable with -eps\n"
     "    -dumpseqs        dump matching trimmed sequences to output files;\n"
@@ -353,10 +353,10 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->load_second_set = FALSE;
   options->create_eps = FALSE;
   options->create_png = FALSE;
-  options->create_for_redundant = FALSE;
+  options->create_for_redundant = TRUE;
   options->dump_seqs = FALSE;
   options->x_axis = 150;
-  options->margin = 0;
+  options->margin = 150;
   options->bin = 1;
   options->test_range = 150;
   options->trim_bit_threshold = 0.25;
@@ -402,6 +402,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     switch (opt) {
       case OUTPUT:        //-o <dir>
         options->clobber = FALSE;
+        break;
       case CLOBBER:       //-oc <dir>
         options->outdir = optarg;
         break;
@@ -410,6 +411,8 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
         break;
       case LOAD_SECOND_SET://-loadcismls
         options->load_second_set = TRUE;
+        options->margin = 0;
+        options->create_for_redundant = FALSE;
         break;
       case X_AXIS://-x_axis
         options->x_axis = strtol(optarg, NULL, 10);;
@@ -525,11 +528,13 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
         break;
       case '?':           //unrecognised or ambiguous argument
         bad_argument = TRUE;
+        break;
     }
   }
   if (bad_argument) usage(options, "One or more unknown or ambiguous options were supplied.");
   option_index = optind;
   // parse required arguments
+
   // get sequences file
   if (option_index >= argc) usage(options, "No sequences file!");
   options->sequences_file = argv[option_index++];
@@ -537,6 +542,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   arraylst_add(options->sequences_file,options->sequence_files);
   if (!file_exists(options->sequences_file))
     usage(options, "Sequences file \"%s\" does not exist!", options->sequences_file);
+
   // get secondary sequence file
   if (options->load_second_set) {
     if (option_index >= argc) usage(options, "Expected secondary sequences file to be paired with primary sequence file \"%s\".", argv[option_index-1]);
@@ -555,23 +561,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     usage(options, "Primary motif file \"%s\" does not exist!", options->primary_file);
   arraylst_add(options->primary_cisml,options->CISML_files);
   arraylst_add(options->secondary_cisml,options->CISML_files);
-  // get secondary motif file
-  if (options->load_second_set) {
-    if (option_index >= argc) usage(options, "Expected secondary motif file to be paired with primary motif file \"%s\".", argv[option_index-1]);
-    options->secondary_file = argv[option_index++];
-    //add secondary motif file in a array list for bi-Spamo if the flag "load_second_set" is specified
-    arraylst_add(options->secondary_file,options->motif_files);
-    if (!file_exists(options->secondary_file))
-      usage(options, "secondary motif file \"%s\" does not exist!", options->secondary_file);
-    // get secondary motif CISML file
-    if (options->load_cismls) {
-      if (option_index >= argc) usage(options, "Expected CISML file to be paired with secondary motif file \"%s\".", argv[option_index-1]);
-      options->secondary_cisml = argv[option_index++];
-      arraylst_set(1,options->secondary_cisml,options->CISML_files);
-      if (!file_exists(options->secondary_cisml))
-        usage(options, "Secondary motif CISML file \"%s\" does not exist!", options->primary_cisml);
-    }
-  }
+
   // get primary motif CISML file
   if (options->load_cismls) {
     if (option_index >= argc) usage(options, "Expected CISML file to be paired with primary motif file \"%s\".", argv[option_index-1]);
@@ -580,6 +570,26 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     if (!file_exists(options->primary_cisml))
       usage(options, "Primary motif CISML file \"%s\" does not exist!", options->primary_cisml);
   }
+
+  // get secondary motif file
+  if (options->load_second_set) {
+    if (option_index >= argc) usage(options, "Expected secondary motif file to be paired with primary motif file \"%s\".", argv[option_index-1]);
+    options->secondary_file = argv[option_index++];
+    //add secondary motif file in a array list for bi-Spamo if the flag "load_second_set" is specified
+    arraylst_add(options->secondary_file,options->motif_files);
+    if (!file_exists(options->secondary_file))
+      usage(options, "secondary motif file \"%s\" does not exist!", options->secondary_file);
+
+
+  // get secondary motif CISML file
+    if (options->load_cismls) {
+      if (option_index >= argc) usage(options, "Expected CISML file to be paired with secondary motif file \"%s\".", argv[option_index-1]);
+      options->secondary_cisml = argv[option_index++];
+      arraylst_set(1,options->secondary_cisml,options->CISML_files);
+      if (!file_exists(options->secondary_cisml)) usage(options, "Secondary motif CISML file \"%s\" does not exist!", options->primary_cisml);
+    }
+  }
+
 
   // get secondary motifs and CISML files
   if (option_index >= argc) usage(options, "No secondary motif files!");
@@ -590,8 +600,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     arraylst_add(argv[option_index++], options->secondary_files);
     // get secondary motif CISML file
     if (options->load_cismls) {
-      if (option_index >= argc) 
-        usage(options, "Expected CISML file to be paired with secondary motif file \"%s\".", argv[option_index-1]);
+      if (option_index >= argc) usage(options, "Expected CISML file to be paired with secondary motif file \"%s\".", argv[option_index-1]);
       if (!file_exists(argv[option_index]))
         usage(options, "Secondary motif CISML file \"%s\" does not exist!", argv[option_index]);
       arraylst_add(argv[option_index++], options->secondary_cismls);
@@ -885,7 +894,6 @@ static void calculate_filtered_sequences(
   SPAMO_OPTIONS_T *options,
   ARRAYLST_T *motifs,
   ARRAYLST_T *background,
-  char **trimmed_sequence_data2,
   ARRAYLST_T **sequences_db,
   ARRAYLST_T **sequence_trees
 ) {
@@ -970,7 +978,12 @@ static void calculate_filtered_sequences(
     	scan_all_matches_spamo_motifs(options->margin, options->score_threshold, arraylst_get(i,background),
     	  arraylst_get(i,motifs), seqs);
     }
-    DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Sequences Without Primary Matches\n");
+    if(i==0){
+    	DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Sequences Without Primary Matches\n");
+    }
+    else{
+      DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Sequences Without Secondary Matches\n");
+    }
     //remove sequences that don't have a match
     nomatch_count = 0;
     node = rbtree_first(seqs);
@@ -1042,12 +1055,13 @@ static void calculate_filtered_sequences(
     DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences\n", duplicate_count);
     */
     ((SEQUENCE_DB_T*)arraylst_get(i,*sequences_db))->excluded_similar = 0;
-
+    /*
     DEBUG_MSG(NORMAL_VERBOSE, "Trimming Sequences\n");
     //allocate space for the trimmed sequences (in sequential memory)
     *trimmed_sequence_data2 = mm_malloc(sizeof(char) * rbtree_size(seqs) * (trim_len + 1));
     //trim the sequences down to the margin around the match and allocate an index to each node in the tree
     seq_dest = *trimmed_sequence_data2;
+
     for (node = rbtree_first(seqs), j = 0; node != NULL; node = rbtree_next(node), ++j) {
       sequence = (SEQUENCE_T*)rbtree_value(node);
       //allocate an index
@@ -1068,6 +1082,7 @@ static void calculate_filtered_sequences(
       memcpy(sequence->name, name, sizeof(char) * name_len);
       sequence->name[name_len] = '\0';
     }
+	*/
     //now we have the name attribute allocated we must change the free function
     rbtree_alter_value_free(seqs, destroy_sequence);
     //deallocate the SEQ_T sequences
@@ -1986,32 +2001,34 @@ cleanup:
  **************************************************************************/
 int main(int argc, char **argv) {
   SPAMO_OPTIONS_T options;
-  char *trimmed_sequence_data;
-  char *trimmed_sequence_data2;
-  SEQUENCE_DB_T *sequence_db;
-  SEQUENCE_DB_T *sequence_db2;
-  RBTREE_T *sequences;
-  RBTREE_T *sequences2;
-  MOTIF_DB_T *primarys_db;
-  MOTIF_DB_T *primary_db;
-  MOTIF_T *primary_motif;
-  MOTIF_DB_T *secondarys_db;
-  MOTIF_T *secondary_motif;
+  char *trimmed_sequence_data;//
+  //char *trimmed_sequence_data2;
+  //ARRAYLST_T *trimmed_sequences;
+  SEQUENCE_DB_T *sequence_db;//
+  //SEQUENCE_DB_T *sequence_db2;
+  RBTREE_T *sequences;//
+  //RBTREE_T *sequences2;
+  //MOTIF_DB_T *primarys_db;
+  MOTIF_DB_T *primary_db;//
+  MOTIF_T *primary_motif;//
+  //MOTIF_DB_T *secondarys_db;
+  //MOTIF_T *secondary_motif;
   SECONDARY_MOTIF_T* smotif;
   ARRAYLST_T *motif_dbs;
   ARRAYLST_T *sequence_dbs;
   ARRAYLST_T *sequence_trees;
-  ARRAY_T *background,*background2;
+  ARRAY_T *background;//
+  //ARRAY_T *background2;
   ARRAYLST_T *motifs;
-  ARRAYLST_T *secondary_dbs;
+  ARRAYLST_T *secondary_dbs;//
   ARRAYLST_T *sequence_files;
   ARRAYLST_T *backgrounds;
-  RBTREE_T *secondary_motifs;
-  LINKLST_T *sorted_secondary_motifs;
+  RBTREE_T *secondary_motifs;//
+  LINKLST_T *sorted_secondary_motifs;//
   int bin_max;
   time_t start_time;
   clock_t start_clock;
-  BOOLEAN_T first_set_loaded;
+  //BOOLEAN_T first_set_loaded;
 
   time(&start_time);
   start_clock = clock();
@@ -2026,28 +2043,30 @@ int main(int argc, char **argv) {
 
 
 	  backgrounds=load_or_calculate_backgrounds(&options);
-      load_motifs(&options, backgrounds, &motif_dbs, &motifs);
-	  calculate_filtered_sequences(&options, motifs, backgrounds, &trimmed_sequence_data2, &sequence_dbs, &sequence_trees);
-
+    load_motifs(&options, backgrounds, &motif_dbs, &motifs);
+	  //calculate_filtered_sequences(&options, motifs, backgrounds, &trimmed_sequence_data2, &sequence_dbs, &sequence_trees);
+	  calculate_filtered_sequences(&options, motifs, backgrounds, &sequence_dbs, &sequence_trees);
 	  smotif=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin);
 	  output_results2(argc, argv, &options, smotif,arraylst_get(0,motifs), &sequence_dbs,&motif_dbs,1, start_time, start_clock);
-	  //DEBUG_MSG(NORMAL_VERBOSE, "Cool\n");
+
+
+
 	  arraylst_destroy(destroy_motif_db, motif_dbs);
 	  //arraylst_destroy(free, backgrounds);
 	  arraylst_destroy(free, motifs);
 	  arraylst_destroy(free, sequence_trees);
 	  arraylst_destroy(free, sequence_dbs);
-	  free(trimmed_sequence_data2);
+	  //free(trimmed_sequence_data2);
 	  //free_array(arraylst_get(0,backgrounds));
 	  //free_array(arraylst_get(1,backgrounds));
 	  arraylst_destroy(free, backgrounds);
-	  //DEBUG_MSG(NORMAL_VERBOSE, "Cool\n");
+
 	  output_html(&options);
 
 	  cleanup_options(&options);
 	  return EXIT_SUCCESS;
   }
-  //DEBUG_FMT(NORMAL_VERBOSE, "i motifs:%d\n", arraylst_size(motifs));
+
   else{
     background = load_or_calculate_background(&options);
     load_primary_motif(&options, background, &primary_db, &primary_motif);

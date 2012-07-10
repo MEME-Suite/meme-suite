@@ -502,7 +502,8 @@ void process_matches(
   secondary_motif->loaded = TRUE; 
 }
 /**************************************************************************
- * Calculate distance betzeen each matches, also calculates strand, and side
+ * Calculate distance between each matches, also calculates strand, and side
+ * to create the histogram output.
  *
  **************************************************************************/
 SECONDARY_MOTIF_T* process_distances(
@@ -566,6 +567,8 @@ SECONDARY_MOTIF_T* process_distances(
           	      	quad |= SAME;
           	      	spacing = smotif->spacings+(quad);
           	      	spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
+          	      	//printf("distance %f between match1:%d (locus1:%d) and match2:%d (locus2:%d)\n", fabs(distance),sequence->matches[i],pos1,sequence2->matches[j],pos2);
+
           	      	match=TRUE;
           	      }
           	    }
@@ -588,6 +591,8 @@ SECONDARY_MOTIF_T* process_distances(
           	  			quad |= SAME;
           	  			spacing = smotif->spacings+(quad);
           	  			spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
+          	  			//printf("distance %f between match1:%d (locus1:%d) and match2:%d (locus2:%d)\n", fabs(distance),sequence->matches[i],pos1,sequence2->matches[j],pos2);
+
           	  			//smotif->total_spacings += 1; keep it to count how many spacings has been found.
           	  			match=TRUE;
 
@@ -611,6 +616,7 @@ SECONDARY_MOTIF_T* process_distances(
           					quad |= SAME;
           					spacing = smotif->spacings+(quad);
           					spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
+          					//printf("distance %f between match1:%d (locus1:%d) and match2:%d (locus2:%d)\n", fabs(distance),sequence->matches[i],pos1,sequence2->matches[j],pos2);
           					//smotif->total_spacings += 1;
           					match=TRUE;
 
@@ -629,6 +635,7 @@ SECONDARY_MOTIF_T* process_distances(
           					quad |= SAME;
           					spacing = smotif->spacings+(quad);
           					spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
+          					//printf("distance %f between match1:%d (locus1:%d) and match2:%d (locus2:%d)\n", fabs(distance),sequence->matches[i],pos1,sequence2->matches[j],pos2);
           					//smotif->total_spacings += 1;
           					match=TRUE;
 
@@ -648,6 +655,7 @@ SECONDARY_MOTIF_T* process_distances(
           					quad |= OPPO;
           					spacing = smotif->spacings+(quad);
           					spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
+          					//printf("distance %f between match1:%d (locus1:%d) and match2:%d (locus2:%d)\n", fabs(distance),sequence->matches[i],pos1,sequence2->matches[j],pos2);
           					//smotif->total_spacings += 1;
           					match=TRUE;
           				}
@@ -665,6 +673,7 @@ SECONDARY_MOTIF_T* process_distances(
           					quad |= OPPO;
           					spacing = smotif->spacings+(quad);
           					spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
+          					//printf("distance %f between match1:%d (locus1:%d) and match2:%d (locus2:%d)\n", fabs(distance),sequence->matches[i],pos1,sequence2->matches[j],pos2);
           					//smotif->total_spacings += 1;
           					match=TRUE;
           				}
@@ -683,6 +692,7 @@ SECONDARY_MOTIF_T* process_distances(
           					quad |= OPPO;
           					spacing = smotif->spacings+(quad);
           					spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
+          					//printf("distance %f between match1:%d (locus1:%d) and match2:%d (locus2:%d)\n", fabs(distance),sequence->matches[i],pos1,sequence2->matches[j],pos2);
           					//smotif->total_spacings += 1;
           					match=TRUE;
           				}
@@ -699,6 +709,7 @@ SECONDARY_MOTIF_T* process_distances(
           					quad |= OPPO;
           					spacing = smotif->spacings+(quad);
           					spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
+          					//printf("distance %f between match1:%d (locus1:%d) and match2:%d (locus2:%d)\n", fabs(distance),sequence->matches[i],pos1,sequence2->matches[j],pos2);
           					//smotif->total_spacings += 1;
           					match=TRUE;
           				}
@@ -721,7 +732,7 @@ SECONDARY_MOTIF_T* process_distances(
   int counts=0;
   int quad_opt_count = x_axis - get_motif_trimmed_length(smotif->motif) + 1;
   int quad_bin_count = (int)(quad_opt_count / bin_size);
-
+  printf("overlap %d",overlap);
   for (i = 0; i < 4; ++i) {
       for (j = 0; j < quad_bin_count; ++j){
     	  counts = smotif->spacings[i].bins[j];

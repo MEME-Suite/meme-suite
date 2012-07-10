@@ -13,7 +13,11 @@
     <img src="images/spamo_logo.png" alt="SpaMo - Spaced Motif analysis tool" title="Spaced Motif analysis tool">
     <h3>Usage</h3>
     <div class="indent">
-      <code>spamo [options] &lt;sequences&gt; &lt;primary motif&gt; &lt;secondary motifs&gt;+</code>
+     
+      <p><code>spamo [options] &lt;sequences&gt; &lt;primary motif&gt; &lt;secondary motifs&gt;+</code></p>
+	or with option "loadsecondset"
+      <p><code>spamo [options] &lt;primary sequences&gt; &lt;secondary sequences&gt; &lt;primary motif&gt; &lt;secondary motif&gt;+</code></p>
+     
     </div>
     <h3>Description</h3>
     <div class="indent">
@@ -61,6 +65,14 @@
         <p>SpaMo can determine the best primary and secondary motif sites from scores in CISML files.</p>
       </div>
       <h4>Motif Background</h4>
+      <h4>Secondary sequences</h4>
+      <div class="indent">
+        <p> When the option "load_second_set" is selected, SpaMo will use a second set of sequences.</p>
+      </div>
+      <h4>Secondary motif</h4>
+      <div class="indent">
+        <p>When the option "load_second_set" is selected, SpaMo will use a secondary motif file.</p>
+      </div>
     </div>
 
     <h3>Outputs</h3>
@@ -108,6 +120,17 @@
         <td>Scan sequences to determine the position scores.</td>
       </tr>
       <tr>
+        <td>-loadsecondset</td>
+        <td>&nbsp;</td>
+        <td>Load a second set of sequences and a second motif files to compare two motifs and their respective 
+          binding sites resulting from ChIP-seq experiments. If this flag is specified then the user has to give 
+          in input two set of sequences and two motif files. This is not compatible with -margin as that option must 
+          search for all matches in the full-length sequences and with -createforredundant because there only one motif 
+          to found in each set of sequences.</td>
+        <td>Scan sequences to determine the best scores in each sequence, compare distance between each match and 
+          create a histogram for the binding sites separate by a disatnce of 150bp.</td>
+      </tr>
+      <tr>
         <td>-eps</td>
         <td>&nbsp;</td>
         <td>Output histograms in Encapsulated PostScript format which can be included in publications. 
@@ -120,6 +143,13 @@
         <td>Output histograms in Portable Network Graphic format which is good for webpages. 
           This option can be used with the -eps option</td>
         <td>Image files are not output by default as the webpage is capable of generating the graphs on demand.</td>
+      </tr>
+      <tr>
+        <td>-x_axis</td> 
+        <td>&lt;size&gt;</td>   
+        <td>The distance either side of the histogram. Only used when the flag "loadsecondset" is specified cause the margin value is equal to 0.</td> 
+        <td>A maximum length of 150 is used for the x_axis. For an input sequences of length 500 this means that only the binding site 
+          in sequence B found at less than (150 bp -the secondary motif length) than the binding site in sequence A will be represented in the Histogram.</td>
       </tr>
       <tr>
         <td>-dumpseqs</td>
@@ -175,7 +205,8 @@
           These constraints mean that input sequences shorter than the trimmed length of the primary motif plus two times the margin
           size can not be used by SpaMo.</td> 
         <td>A margin of 150 is used. For an input sequence of length 500 this means the central 200 bases are scanned for the best
-        primary motif match and then the 300 bases surrounding the best primary site are scanned for the best secondary site.</td>
+        primary motif match and then the 300 bases surrounding the best primary site are scanned for the best secondary site. 
+        Default value is 0 when the "loadsecondset" option is specified</td>
       </tr>
       <tr>
         <td>-bin</td>
@@ -260,6 +291,13 @@
         <td>The file containing the background frequency information used in applying
           pseudocounts.</td>
         <td>The frequencies of bases in the sequences are used as a background.</td>
+      </tr>
+      <tr>
+        <td>-bgfile2</td><td>&lt;file&gt;</td>
+        <td>If the "loadsecondset" option is specified, the second file containing the background frequency information used in applying
+          pseudocounts for the second set of sequences.</td>
+        <td>The frequencies of bases in the sequences are used as a background for the second set of sequences.
+          </td>
       </tr>
       <tr>
         <td>-trim</td><td>&lt;bits&gt;</td>
