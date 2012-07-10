@@ -592,19 +592,21 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
 
 
   // get secondary motifs and CISML files
-  if (option_index >= argc) usage(options, "No secondary motif files!");
-  while (option_index < argc) {
-    // get secondary motif file
-    if (!file_exists(argv[option_index]))
-      usage(options, "Secondary motif file \"%s\" does not exist!", argv[option_index]);
-    arraylst_add(argv[option_index++], options->secondary_files);
-    // get secondary motif CISML file
-    if (options->load_cismls) {
-      if (option_index >= argc) usage(options, "Expected CISML file to be paired with secondary motif file \"%s\".", argv[option_index-1]);
-      if (!file_exists(argv[option_index]))
-        usage(options, "Secondary motif CISML file \"%s\" does not exist!", argv[option_index]);
-      arraylst_add(argv[option_index++], options->secondary_cismls);
-    }
+  if(!options->load_second_set){
+  	if (option_index >= argc) usage(options, "No secondary motif files!");
+  	while (option_index < argc) {
+  		// get secondary motif file
+  		if (!file_exists(argv[option_index]))
+  			usage(options, "Secondary motif file \"%s\" does not exist!", argv[option_index]);
+  		arraylst_add(argv[option_index++], options->secondary_files);
+  		// get secondary motif CISML file
+  		if (options->load_cismls) {
+  			if (option_index >= argc) usage(options, "Expected CISML file to be paired with secondary motif file \"%s\".", argv[option_index-1]);
+  			if (!file_exists(argv[option_index]))
+  				usage(options, "Secondary motif CISML file \"%s\" does not exist!", argv[option_index]);
+  			arraylst_add(argv[option_index++], options->secondary_cismls);
+  		}
+  	}
   }
 }
 
@@ -1973,7 +1975,7 @@ void output_html(SPAMO_OPTIONS_T *options) {
   if (!options->xslt) return;
   xml_path = make_path_to_file(options->outdir, SPAMO_XML_FILE);
   if (options->load_second_set){
-  	xsl_path = make_path_to_file(ETC_DIR, SPAMO2_XSL_FILE);
+  	xsl_path = make_path_to_file(ETC_DIR, SPAMO_XSL_FILE);
   }
   else{
   	xsl_path = make_path_to_file(ETC_DIR, SPAMO_XSL_FILE);

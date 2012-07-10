@@ -1,4 +1,4 @@
-#!@WHICHPERL@ -w
+#!/usr/bin/perl
 # FILE: metatest
 # AUTHOR: William Stafford Noble
 # CREATE DATE: 7-13-97
@@ -146,6 +146,8 @@ sub main {
   $test_results += &test_shadow($complete, $update, $continue, $cleanup);
   # Test SpaMo
   $test_results += &test_spamo($complete, $update, $continue, $cleanup);
+  # Test SpaMo2
+  $test_results += &test_spamo2($complete, $update, $continue, $cleanup);
   # Test Tomtom
   $test_results += &test_tomtom($complete, $update, $continue, $cleanup);
 
@@ -717,6 +719,34 @@ sub test_spamo {
     'results/spamo');
   return $test_results;
 }
+
+sub test_spamo2 {
+  my ($complete, $update, $continue, $cleanup) = @_;
+  my $test_results = 0;
+  # xml parts to ignore in SpaMo output
+  my $spamo_xml_ignore = [
+      '^spamo@(release|version)$', '^spamo:model:command_line#value$', 
+      '^spamo:model:host#value$', '^spamo:model:when#value$',
+      '^spamo:files:(sequence_db|motif_db)@(source|last_modified)$',
+      '^spamo:run_time@.*$'
+    ];
+  # test spamo with data at the limits of the scan
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'spamo', '',
+    ['-oc', 'results/spamo','-eps', '-loadsecondset', '-x_axis', 50, 
+      'spamo/sequence_test.fasta','spamo/sequence2_test.fasta', 'spamo/Stat3.meme', 'spamo/Mycn.meme'],
+    [
+      {
+        output => 'results/spamo/spamo.xml',
+        reference => 'spamo/spamo.xml',
+        type => 'xml', ignore => $spamo_xml_ignore
+      }
+    ],
+    'results/spamo');
+  
+  return $test_results;
+}
+
 
 sub test_tomtom {
   my ($complete, $update, $continue, $cleanup) = @_;

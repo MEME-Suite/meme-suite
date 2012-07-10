@@ -141,7 +141,7 @@ void output_sequence_database2(FILE *xml_output, SEQUENCE_DB_T *db,SEQUENCE_DB_T
   fputs("/>\n", xml_output);
   output_indent(xml_output, tab, indent);
   //DEBUG_FMT(NORMAL_VERBOSE, "Source %s Dbname %s loaded=\"%d\" excluded_too_short=\"%d\" excluded_nomatch=\"%d\" excluded_similar=\"%d\" last_modified=\"%s\"\n", db->source,replace_xml_chars2(db->name, buffer, buffer_len, 0, TRUE), db->loaded, db->excluded_tooshort,db->excluded_nomatch,db->excluded_similar, strtok(ctime(&(db->last_mod)), "\n"));
-  fputs("<sequence_db2 ", xml_output);
+  fputs("<sequence_db ", xml_output);
 
   fprintf(xml_output, "name=\"%s\" loaded=\"%d\" excluded_too_short=\"%d\"\n",
       replace_xml_chars2(db2->name, buffer, buffer_len, 0, TRUE), db2->loaded, db2->excluded_tooshort);
