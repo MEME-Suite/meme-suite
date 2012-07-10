@@ -86,7 +86,7 @@ my $version = undef;
 my $revision = undef;
 my $release = undef;
 my $progress_log = undef;
-my @cmd = ($0, @ARGV);
+my @cmd = (scalar fileparse($0), @ARGV);
 
 
 my @jobs = ();
