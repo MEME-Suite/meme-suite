@@ -152,31 +152,31 @@ sub time_allocate {
   
   if ($stage eq 'meme') {
     # estimate run time needed for alignment and output of motifs
-    # as 5 minutes or 4% of the remaining time (whichever is smaller)
+    # as 5 minutes or 5% of the remaining time (whichever is smaller)
     # estimate run time needed for each run of tomtom (for MEME or DREME)
-    # as 5 minutes or 4% of the remaining time (whichever is smaller)
-    # estimate run time needed for CentriMo as 15 minutes or 
-    # 12% of the remaining time (whichever is smaller)
-    my $assigned_time = 6 * ($r * 0.04 < 60 * 5 ? $r * 0.04 : 60 * 5);
+    # as 5 minutes or 5% of the remaining time (whichever is smaller)
+    # estimate run time needed for CentriMo as 20 minutes or 
+    # 20% of the remaining time (whichever is smaller)
+    my $assigned_time = 7 * ($r * 0.05 < 60 * 5 ? $r * 0.05 : 60 * 5);
     # estimate run time needed for MEME as 50% of whatever is unassigned
     # leaving 50% for running DREME afterwards
     return ($r - $assigned_time) * 0.5; 
   } elsif ($stage eq 'dreme') {
     # estimate run time needed for alignment and output of motifs
-    # as 5 minutes or 7% of the remaining time (whichever is smaller)
+    # as 5 minutes or 7.5% of the remaining time (whichever is smaller)
     # estimate run time needed for each run of tomtom (for MEME or DREME)
-    # as 5 minutes or 7% of the remaining time (whichever is smaller)
-    # estimate run time needed for CentriMo as 15 minutes or 
-    # 21% of the remaining time (whichever is smaller)
-    my $assigned_time = 6 * ($r * 0.07 < 60 * 5 ? $r * 0.07 : 60 * 5);
+    # as 5 minutes or 7.5% of the remaining time (whichever is smaller)
+    # estimate run time needed for CentriMo as 20 minutes or 
+    # 28% of the remaining time (whichever is smaller)
+    my $assigned_time = 7 * ($r * 0.075 < 60 * 5 ? $r * 0.075 : 60 * 5);
     # leaving any unassigned for running DREME
     return ($r - $assigned_time);
-  } elsif ($stage eq 'centrimo') { 
+  } elsif ($stage eq 'centrimo') {
     # estimate run time needed for alignment and output of motifs
-    # as 5 minutes or 17% of the remaining time (whichever is smaller)
+    # as 5 minutes or 14.3% of the remaining time (whichever is smaller)
     # estimate run time needed for each run of tomtom (for MEME or DREME)
-    # as 5 minutes or 17% of the remaining time (whichever is smaller)
-    my $assigned_time = 3 * ($r * 0.17 < 60 * 5 ? $r * 0.17 : 60 * 5);
+    # as 5 minutes or 14.3% of the remaining time (whichever is smaller)
+    my $assigned_time = 3 * ($r * 0.143 < 60 * 5 ? $r * 0.143 : 60 * 5);
     # leaving any unassigned time for running CentriMo
     return ($r - $assigned_time);
   } elsif ($stage eq 'meme_tomtom') {
@@ -184,7 +184,7 @@ sub time_allocate {
     # as 5 minutes or 33% of the remaining time (whichever is smaller)
     # estimate run time needed for DREME run of tomtom
     # as 5 minutes or 33% of the remaining time (whichever is smaller)
-    my $assigned_time = 2 * ($r * 0.33 < 60 * 5 ? $r * 0.33 : 60 * 5);
+    my $assigned_time = 2 * ($r * 0.333 < 60 * 5 ? $r * 0.333 : 60 * 5);
     # leaving any unassigned time for the MEME run of Tomtom
     return ($r - $assigned_time);
   } elsif ($stage eq 'dreme_tomtom') {
