@@ -216,23 +216,36 @@ function make_clustered_motifs(container) {
   var motifs = data['motifs'];
   var seq_len = data["sequence_db"]["centrimo_seqlen"];
   var sync_tables = [];
+  var i, j;
 
   container.innerHTML = "";
   toggle_class(container, "more_logos", 1);
   toggle_class(container, "show_known_motifs", data["motif_dbs"].length > 0);
+  // check centrimo finished correctly
+  var centrimo_ok = false;
+  var programs = data["programs"];
+  for (i = 0; i < programs.length; i++) {
+    if (programs[i]["name"] === "centrimo") {
+      centrimo_ok = (programs[i]["status"] == 0);
+      break;
+    }
+  }
+  // if centrimo failed then hide it's column
+  toggle_class(container, "show_distribution", centrimo_ok);
 
   // add groups
-  for (var i = 0; i < groups.length; i++) {
+  for (i = 0; i < groups.length; i++) {
     var alignment = groups[i];
     // calculate the alignment length
     var align_len = 0;
-    for (var j = 0; j < alignment.length; j++) {
+    for (j = 0; j < alignment.length; j++) {
       var align = alignment[j];
       var len = align['offset'] + motifs[align["motif"]]["len"];
       if (align_len < len) align_len = len;
     }
     // create the box to hold group
     var motifbox = document.createElement('div');
+    container.appendChild(motifbox);
     motifbox.className = "motifbox";
     // create a table to display this cluster of motifs
     var tbl = document.createElement('table');
@@ -246,21 +259,28 @@ function make_clustered_motifs(container) {
     add_text_header_cell(rhead, "Discovery/Enrichment Program", "pop_source");
     add_text_header_cell(rhead, "E-value", "pop_ev");
     add_text_header_cell(rhead, "Known or Similar Motifs", "pop_tomtom", "col_known_motifs");
-    add_text_header_cell(rhead, "Distribution", "pop_centrimo");
+    add_text_header_cell(rhead, "Distribution", "pop_centrimo", "col_distribution");
 
     // insert motifs in the table
     var centrimo_list = [];
     var tbody = document.createElement('tbody');
     tbl.appendChild(tbody);
-    for (var j = 0; j < alignment.length; j++) {
+    for (j = 0; j < alignment.length; j++) {
       make_alignment_row(dna_alphabet, seq_len, motifs, tbody, align_len, alignment[j], j != 0);
       var motif = motifs[alignment[j]["motif"]];
       if (motif["centrimo_sites"]) centrimo_list.push(motif);
     }
-    motifbox.appendChild(tbl);
+    var expandbox = document.createElement('div');
+    expandbox.addEventListener("transitionend", less_logos_et, true);
+    expandbox.addEventListener("oTransitionEnd", less_logos_et, true);
+    expandbox.addEventListener("webkitTransitionEnd", less_logos_et, true);
+    expandbox.addEventListener("MSTransitionEnd", less_logos_et, true);
+    expandbox.appendChild(tbl);
+    motifbox.appendChild(expandbox);
     motifbox.appendChild(make_flip(motifbox));
-    if (alignment.length > 1) 
-      motifbox.appendChild(make_expand(motifbox, alignment.length));
+    if (alignment.length > 1) {
+      motifbox.appendChild(make_expand(motifbox, alignment.length, expandbox, tbl));
+    }
     if (centrimo_list.length > 1) {
       var group = document.createElement("span");
       group.className = "action";
@@ -271,7 +291,6 @@ function make_clustered_motifs(container) {
       group.appendChild(help_button("pop_centrimo_group"));
       motifbox.appendChild(group);
     }
-    container.appendChild(motifbox);
   }
   sync_table_columns(sync_tables);
   toggle_class(container, "more_logos", 0);
@@ -349,7 +368,7 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
   }
   row.appendChild(cell);
   // CentriMo Summary
-  add_cell(row, make_distribution(seq_len, motif), "distribution");
+  add_cell(row, make_distribution(seq_len, motif), "col_distribution");
 }
 
 function make_program_listing(container) {
@@ -595,7 +614,7 @@ function flip_logos() {
   toggle_class(this.flip_target, "flipped_logos");
 }
 
-function make_expand(target, nmotifs) {
+function make_expand(target, nmotifs, grow_box, grow_table) {
   var control = document.createElement('span');
   control.className = "action";
   var activator = document.createElement('span');
@@ -603,25 +622,115 @@ function make_expand(target, nmotifs) {
         " More \u21A7"));
   activator.className = "more_action";
   activator.expand_target = target;
+  activator.grow_box = grow_box;
+  activator.grow_table = grow_table;
   activator.onclick = more_logos;
   control.appendChild(activator);
   var deactivator = document.createElement('span');
   deactivator.appendChild(document.createTextNode("Show  Less \u21A5"));
   deactivator.className = "less_action";
   deactivator.expand_target = target;
+  deactivator.grow_box = grow_box;
+  deactivator.grow_table = grow_table;
   deactivator.onclick = less_logos;
   control.appendChild(deactivator);
   control.appendChild(help_button("pop_show_clustered"));
   return control;
 }
 
-function more_logos() {
-  toggle_class(this.expand_target, "more_logos", 1);
+// from 
+// http://stackoverflow.com/questions/7264899/detect-css-transitions-using-javascript-and-without-modernizr
+function supportsTransitions() {
+    var b = document.body || document.documentElement;
+    var s = b.style;
+    var p = 'transition';
+    if(typeof s[p] == 'string') {return true; }
+
+    // Tests for vendor specific prop
+    v = ['Moz', 'Webkit', 'Khtml', 'O', 'ms'],
+    p = p.charAt(0).toUpperCase() + p.substr(1);
+    for(var i=0; i<v.length; i++) {
+      if(typeof s[v[i] + p] == 'string') { return true; }
+    }
+    return false;
+}
+
+function more_logos(e) {
+  var will_transition = supportsTransitions();
+  if (!more_logos.prev_caller) {
+    // stage 1
+    toggle_class(this.grow_box, "more_logos", 0);
+    if (will_transition) {
+      // set size to clip to currently displayed row
+      this.grow_box.style.maxHeight = this.grow_table.offsetHeight + "px";
+    }
+    // need to let the UI update so this works
+    more_logos.prev_caller = this;
+    setTimeout(more_logos, 0);
+    return;
+  } else {
+    // stage 2
+    var me = more_logos.prev_caller;
+    if (will_transition) {
+      toggle_class(me.grow_box, "motifexpander", 1);
+    }
+    // show other rows
+    toggle_class(me.expand_target, "more_logos", 1);
+    if (will_transition) {
+      // expand size
+      me.grow_box.style.maxHeight = me.grow_table.offsetHeight + "px";
+    }
+    more_logos.prev_caller = null;
+  }
 }
 
 function less_logos() {
-  toggle_class(this.expand_target, "more_logos", 0);
-  this.expand_target.scrollIntoView(true);
+  var will_transition = supportsTransitions();
+  if (!less_logos.prev_caller) {
+    //stage 1
+    toggle_class(this.grow_box, "more_logos", 0);
+    if (will_transition) {
+      // set size to clip to currently displayed rows
+      this.grow_box.style.maxHeight = this.grow_table.offsetHeight + "px";
+    }
+    // need to let the UI update so this works
+    less_logos.prev_caller = this;
+    setTimeout(less_logos, 0);
+    return;
+  } else {
+    // stage 2
+    var me = less_logos.prev_caller;
+    if (will_transition) {
+      toggle_class(me.grow_box, "motifexpander", 1);
+    }
+    toggle_class(me.expand_target, "more_logos", 0);
+    if (will_transition) {
+      // collapse size
+      me.grow_box.style.maxHeight = me.grow_table.offsetHeight + "px";
+      toggle_class(me.grow_box, "more_logos", 1);
+    } else {
+      if (!element_in_viewport(me.expand_target)) {
+        me.expand_target.scrollIntoView(true);
+      }
+    }
+    less_logos.prev_caller = null;
+  }
+}
+
+function less_logos_et(e) {
+  var targ;
+  if (!e) var e = window.event;
+  if (e.target) targ = e.target;
+  else if (e.srcElement) targ = e.srcElement;
+  if (targ.nodeType == 3) // defeat Safari bug
+    targ = targ.parentNode;
+
+  toggle_class(targ, "motifexpander", 0);
+  toggle_class(targ, "more_logos", 0);
+  targ.style.maxHeight = "";
+  if (!element_in_viewport(targ)) {
+    targ.scrollIntoView(true);
+  }
 }
 
 function toggle_help() {

@@ -25,6 +25,15 @@ div.motifbox {
   padding: 5px;
 }
 
+div.motifexpander {
+  overflow-y: hidden;
+  -moz-transition: max-height 1s; 
+  -webkit-transition: max-height 1s;  
+  -ms-transition: max-height 1s;  
+  -o-transition: max-height 1s;  
+  transition: max-height 1s;
+}
+
 canvas.normal_logo {
   display: block;
 }
@@ -86,8 +95,15 @@ span.unaligned {
   display: none;
 }
 
-td.distribution {
+td.col_distribution {
   text-align: center;
+}
+th.col_distribution, td.col_distribution {
+  display: none;
+}
+*.show_distribution * th.col_distribution, 
+  *.show_distribution * td.col_distribution {
+  display: table-cell;
 }
 
 th.col_known_motifs, td.col_known_motifs {
