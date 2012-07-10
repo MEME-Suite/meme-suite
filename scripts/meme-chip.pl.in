@@ -159,23 +159,23 @@ sub time_allocate {
 
   if ($stage eq 'meme') {
     $left = $meme_ratio + $dreme_ratio + $centrimo_ratio + (3 * $tomtom_ratio);
-    return $r * ($meme_ratio / $left);
+    return int($r * ($meme_ratio / $left));
   } elsif ($stage eq 'dreme') {
     $left = $dreme_ratio + $centrimo_ratio + (3 * $tomtom_ratio);
-    return $r * ($dreme_ratio / $left);
+    return int($r * ($dreme_ratio / $left));
   } elsif ($stage eq 'centrimo') {
     $left = $centrimo_ratio + (3 * $tomtom_ratio);
-    return $r * ($centrimo_ratio / $left);
+    return int($r * ($centrimo_ratio / $left));
   } elsif ($stage eq 'meme_tomtom') {
     $left = 3 * $tomtom_ratio;
-    return $r * ($tomtom_ratio / $left);
+    return int($r * ($tomtom_ratio / $left));
   } elsif ($stage eq 'dreme_tomtom') {
     $left = 2 * $tomtom_ratio;
-    return $r * ($tomtom_ratio / $left);
+    return int($r * ($tomtom_ratio / $left));
   }
   # note all other stages are essential so will be left to run
   # even if it looks like we will completely run out of time
-  return $r; 
+  return int($r); 
 }
 
 #

@@ -226,7 +226,7 @@ my $before = &dir_listing_set($workdir);
 # prepare meme-chip arguments
 # nb. MAXTIME is in seconds but -time is minutes
 my @args = ('-noecho', '-oc', '.', 
-  '-index-name', $page, '-time', ($MAXTIME / 60));
+  '-index-name', $page, '-time', int($MAXTIME / 60));
 push(@args, '-fdesc', 'description') if (-e 'description');
 push(@args, '-bfile', $bfile) if $bfile;
 push(@args, '-norc') if $norc;
