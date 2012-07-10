@@ -271,10 +271,10 @@ function make_clustered_motifs(container) {
       if (motif["centrimo_sites"]) centrimo_list.push(motif);
     }
     var expandbox = document.createElement('div');
-    expandbox.addEventListener("transitionend", less_logos_et, true);
-    expandbox.addEventListener("oTransitionEnd", less_logos_et, true);
-    expandbox.addEventListener("webkitTransitionEnd", less_logos_et, true);
-    expandbox.addEventListener("MSTransitionEnd", less_logos_et, true);
+    expandbox.addEventListener("transitionend", logos_end_transition, true);
+    expandbox.addEventListener("oTransitionEnd", logos_end_transition, true);
+    expandbox.addEventListener("webkitTransitionEnd", logos_end_transition, true);
+    expandbox.addEventListener("MSTransitionEnd", logos_end_transition, true);
     expandbox.appendChild(tbl);
     motifbox.appendChild(expandbox);
     motifbox.appendChild(make_flip(motifbox));
@@ -717,7 +717,7 @@ function less_logos() {
   }
 }
 
-function less_logos_et(e) {
+function logos_end_transition(e) {
   var targ;
   if (!e) var e = window.event;
   if (e.target) targ = e.target;
