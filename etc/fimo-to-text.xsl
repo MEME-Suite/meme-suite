@@ -6,7 +6,6 @@
  xmlns:cis="http://zlab.bu.edu/schema/cisml"
  xmlns:mem="http://noble.gs.washington.edu/meme"
 >
-  <xsl:include href="cisml-to-text.xsl"/>
   <xsl:output method="text"/>
 
   <xsl:template match="/fimo">
