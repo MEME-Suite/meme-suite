@@ -1,0 +1,317 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+<!DOCTYPE spamo[
+<!ELEMENT spamo (model, files, primary_motif, run_time)>
+<!ATTLIST spamo version CDATA #REQUIRED release CDATA #REQUIRED>
+<!ELEMENT model (command_line, seed, margin, bin_size,
+  bin_pvalue_calc_range, bin_pvalue_cutoff, seq_max_shared_fract,
+  seq_min_hit_score, redundant_overlap, redundant_joint,
+  motif_pseudocount, motif_trim, bin_max, host, when)>
+<!ELEMENT command_line (#PCDATA)>
+<!ELEMENT seed (#PCDATA)>
+<!ELEMENT margin (#PCDATA)>
+<!ELEMENT bin_size (#PCDATA)>
+<!ELEMENT bin_pvalue_calc_range (#PCDATA)>
+<!ELEMENT bin_pvalue_cutoff (#PCDATA)>
+<!ELEMENT seq_max_shared_fract (#PCDATA)>
+<!ELEMENT seq_min_hit_score (#PCDATA)>
+<!ELEMENT redundant_overlap (#PCDATA)>
+<!ELEMENT redundant_joint (#PCDATA)>
+<!ELEMENT motif_pseudocount (#PCDATA)>
+<!ELEMENT motif_trim (#PCDATA)>
+<!ELEMENT bin_max (#PCDATA)>
+<!ELEMENT host (#PCDATA)>
+<!ELEMENT when (#PCDATA)>
+<!ELEMENT files (sequence_db, motif_db+)>
+<!ELEMENT sequence_db EMPTY>
+<!ATTLIST sequence_db name CDATA #REQUIRED loaded CDATA #REQUIRED
+  excluded_too_short CDATA #REQUIRED excluded_no_match CDATA #REQUIRED
+  excluded_similar CDATA #REQUIRED last_modified CDATA #REQUIRED
+  source CDATA #REQUIRED>
+<!ELEMENT motif_db EMPTY>
+<!ATTLIST motif_db id ID #REQUIRED name CDATA #REQUIRED
+  loaded CDATA #REQUIRED excluded CDATA #REQUIRED
+  last_modified CDATA #REQUIRED source CDATA #REQUIRED
+  cisml CDATA #IMPLIED>
+<!ELEMENT primary_motif (motif, secondary_motif*)>
+<!ELEMENT secondary_motif (spacing+, motif, histogram, redundant?)>
+<!ATTLIST secondary_motif evalue CDATA #REQUIRED>
+<!ELEMENT spacing EMPTY>
+<!ATTLIST spacing strand (same|opposite) #REQUIRED
+  side (left|right) #REQUIRED bin CDATA #REQUIRED num CDATA #REQUIRED
+  pvalue CDATA #REQUIRED>
+<!ELEMENT histogram (same_strand, opposite_strand)>
+<!ATTLIST histogram total CDATA #REQUIRED max CDATA #REQUIRED>
+<!ELEMENT same_strand (left_side, right_side)>
+<!ELEMENT opposite_strand (left_side, right_side)>
+<!ELEMENT left_side (bin+)>
+<!ELEMENT right_side (bin+)>
+<!ELEMENT bin EMPTY>
+<!-- i: index, n: number in bin, p: pvalue (only supplied when bin
+  is tested) -->
+<!ATTLIST bin i CDATA #REQUIRED n CDATA #REQUIRED p CDATA #IMPLIED>
+<!ELEMENT redundant (secondary_motif+)>
+<!-- motif contains the probability of each of the nucleotide bases at each
+  position; i starts at 1; A, C, G and T are probabilities that sum to 1 -->
+<!ELEMENT motif (pos+)>
+<!ATTLIST motif db IDREF #REQUIRED name CDATA #REQUIRED alt CDATA #IMPLIED 
+  length CDATA #REQUIRED nsites CDATA #IMPLIED evalue CDATA #IMPLIED
+  ltrim CDATA #IMPLIED rtrim CDATA #IMPLIED url CDATA #IMPLIED>
+<!ELEMENT pos EMPTY>
+<!ATTLIST pos i CDATA #REQUIRED A CDATA #REQUIRED C CDATA #REQUIRED
+  G CDATA #REQUIRED T CDATA #REQUIRED>
+<!-- run time is measured in real time and cpu time -->
+<!ELEMENT run_time EMPTY>
+<!ATTLIST run_time cpu CDATA #REQUIRED real CDATA #REQUIRED>
+]>
+<spamo version="4.8.1" release="Thu 21 Jun 2012 12:06:02 EST">
+  <model>
+    <command_line>spamo  --oc /Users/b.dartigues/BenjaminDartigues/BiSpaMo/spamo_out/ --eps --loadsecondset --x_axis 50 /Users/b.dartigues/BenjaminDartigues/BiSpaMo/testdata/sequence_test.fasta /Users/b.dartigues/BenjaminDartigues/BiSpaMo/testdata/sequence2_test.fasta /Users/b.dartigues/BenjaminDartigues/BiSpaMo/Motifs/Stat3.meme /Users/b.dartigues/BenjaminDartigues/BiSpaMo/Motifs/Mycn.meme</command_line>
+    <seed>1</seed>
+    <margin>50</margin>
+    <bin_size>1</bin_size>
+    <bin_pvalue_calc_range>150</bin_pvalue_calc_range>
+    <bin_pvalue_cutoff>0.05</bin_pvalue_cutoff>
+    <motif_evalue_cutoff>10</motif_evalue_cutoff>
+    <seq_max_shared_fract>0.5</seq_max_shared_fract>
+    <seq_min_hit_score>7</seq_min_hit_score>
+    <redundant_overlap>2</redundant_overlap>
+    <redundant_joint>0.5</redundant_joint>
+    <motif_pseudocount>0.1</motif_pseudocount>
+    <motif_trim>0.25</motif_trim>
+    <bin_max>2</bin_max>
+    <host>tlb-takumi-lt.imb.uq.edu.au</host>
+    <when>Tue Jul 10 17:30:45 2012</when>
+  </model>
+  <files>
+    <sequence_db name="sequence test" loaded="2" excluded_too_short="0"
+        excluded_no_match="0" excluded_similar="0" last_modified="Wed Jul  4 14:56:33 2012"
+        source="spamo/sequence_test.fasta"/>
+    <sequence_db name="sequence2 test" loaded="2" excluded_too_short="0"
+        excluded_no_match="0" excluded_similar="0" last_modified="Thu Jun 28 09:32:04 2012"
+        source="spamo/sequence2_test.fasta"/>
+    <motif_db id="primary_file" name="Stat3" loaded="1" excluded="0" last_modified="Tue Jun 26 15:37:20 2012"
+        source="spamo/Stat3.meme"/>
+    <motif_db id="db1" name="Mycn" loaded="1" excluded="0" last_modified="Tue Jun 26 15:38:16 2012"
+        source="spamo/Mycn.meme"/>
+  </files>
+  <primary_motif>
+    <motif db="primary_file" name="MA0144.1" alt="Stat3" length="10" nsites="613" evalue="0" ltrim="0" rtrim="0" url="http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0144.1&amp;rm=present&amp;collection=CORE">
+      <pos i="1" A="0.0326629" C="0.0310261" G="0.0408101" T="0.8955"/>
+      <pos i="2" A="0.0212458" C="0.0163465" G="0.210439" T="0.751967"/>
+      <pos i="3" A="0.0620221" C="0.900378" G="0.0147134" T="0.0228852"/>
+      <pos i="4" A="0.00982864" C="0.882437" G="0.00166452" T="0.10607"/>
+      <pos i="5" A="0.523611" C="0.0342886" G="0.24143" T="0.200671"/>
+      <pos i="6" A="0.0130911" C="3.6201e-05" G="0.986822" T="5.08825e-05"/>
+      <pos i="7" A="0.00982864" C="0.00329867" G="0.965618" T="0.0212544"/>
+      <pos i="8" A="0.95421" C="0.0342886" G="0.0114509" T="5.08825e-05"/>
+      <pos i="9" A="0.988462" C="0.00166693" G="0.00818946" T="0.00168162"/>
+      <pos i="10" A="0.311573" C="0.0245022" G="0.641038" T="0.0228852"/>
+    </motif>
+    <secondary_motif evalue="1">
+            <spacing strand="opposite" side="left" bin="2" num="0" pvalue="0"/>
+      <motif db="db1" name="MA0104.1" alt="Mycn" length="6" nsites="31" evalue="0" ltrim="0" rtrim="0" url="http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0104.1&amp;rm=present&amp;collection=CORE">
+        <pos i="1" A="0.000953078" C="0.997426" G="0.000661057" T="0.000959496"/>
+        <pos i="2" A="0.933429" C="0.000641803" G="0.000661057" T="0.065268"/>
+        <pos i="3" A="0.000953078" C="0.965272" G="0.000661057" T="0.0331138"/>
+        <pos i="4" A="0.0652616" C="0.0327961" G="0.900983" T="0.000959496"/>
+        <pos i="5" A="0.000953078" C="0.0971046" G="0.000661057" T="0.901281"/>
+        <pos i="6" A="0.000953078" C="0.000641803" G="0.997446" T="0.000959496"/>
+      </motif>
+      <histogram total="2" max="2">
+        <same_strand>
+          <left_side>
+            <bin i="1" n="0" p="1"/>
+            <bin i="2" n="0" p="1"/>
+            <bin i="3" n="2" p="1"/>
+            <bin i="4" n="0" p="1"/>
+            <bin i="5" n="0" p="1"/>
+            <bin i="6" n="0" p="1"/>
+            <bin i="7" n="0" p="1"/>
+            <bin i="8" n="0" p="1"/>
+            <bin i="9" n="0" p="1"/>
+            <bin i="10" n="0" p="1"/>
+            <bin i="11" n="0" p="1"/>
+            <bin i="12" n="0" p="1"/>
+            <bin i="13" n="0" p="1"/>
+            <bin i="14" n="0" p="1"/>
+            <bin i="15" n="0" p="1"/>
+            <bin i="16" n="0" p="1"/>
+            <bin i="17" n="0" p="1"/>
+            <bin i="18" n="0" p="1"/>
+            <bin i="19" n="0" p="1"/>
+            <bin i="20" n="0" p="1"/>
+            <bin i="21" n="0" p="1"/>
+            <bin i="22" n="0" p="1"/>
+            <bin i="23" n="0" p="1"/>
+            <bin i="24" n="0" p="1"/>
+            <bin i="25" n="0" p="1"/>
+            <bin i="26" n="0" p="1"/>
+            <bin i="27" n="0" p="1"/>
+            <bin i="28" n="0" p="1"/>
+            <bin i="29" n="0" p="1"/>
+            <bin i="30" n="0" p="1"/>
+            <bin i="31" n="0" p="1"/>
+            <bin i="32" n="0" p="1"/>
+            <bin i="33" n="0" p="1"/>
+            <bin i="34" n="0" p="1"/>
+            <bin i="35" n="0" p="1"/>
+            <bin i="36" n="0" p="1"/>
+            <bin i="37" n="0" p="1"/>
+            <bin i="38" n="0" p="1"/>
+            <bin i="39" n="0" p="1"/>
+            <bin i="40" n="0" p="1"/>
+            <bin i="41" n="0" p="1"/>
+            <bin i="42" n="0" p="1"/>
+            <bin i="43" n="2" p="1"/>
+            <bin i="44" n="0" p="1"/>
+            <bin i="45" n="0" p="1"/>
+          </left_side>
+          <right_side>
+            <bin i="1" n="0" p="1"/>
+            <bin i="2" n="2" p="1"/>
+            <bin i="3" n="0" p="1"/>
+            <bin i="4" n="1" p="1"/>
+            <bin i="5" n="0" p="1"/>
+            <bin i="6" n="0" p="1"/>
+            <bin i="7" n="0" p="1"/>
+            <bin i="8" n="0" p="1"/>
+            <bin i="9" n="0" p="1"/>
+            <bin i="10" n="0" p="1"/>
+            <bin i="11" n="0" p="1"/>
+            <bin i="12" n="0" p="1"/>
+            <bin i="13" n="0" p="1"/>
+            <bin i="14" n="0" p="1"/>
+            <bin i="15" n="0" p="1"/>
+            <bin i="16" n="0" p="1"/>
+            <bin i="17" n="0" p="1"/>
+            <bin i="18" n="0" p="1"/>
+            <bin i="19" n="0" p="1"/>
+            <bin i="20" n="0" p="1"/>
+            <bin i="21" n="0" p="1"/>
+            <bin i="22" n="0" p="1"/>
+            <bin i="23" n="0" p="1"/>
+            <bin i="24" n="0" p="1"/>
+            <bin i="25" n="0" p="1"/>
+            <bin i="26" n="0" p="1"/>
+            <bin i="27" n="0" p="1"/>
+            <bin i="28" n="0" p="1"/>
+            <bin i="29" n="0" p="1"/>
+            <bin i="30" n="0" p="1"/>
+            <bin i="31" n="0" p="1"/>
+            <bin i="32" n="0" p="1"/>
+            <bin i="33" n="0" p="1"/>
+            <bin i="34" n="0" p="1"/>
+            <bin i="35" n="0" p="1"/>
+            <bin i="36" n="0" p="1"/>
+            <bin i="37" n="0" p="1"/>
+            <bin i="38" n="0" p="1"/>
+            <bin i="39" n="0" p="1"/>
+            <bin i="40" n="0" p="1"/>
+            <bin i="41" n="0" p="1"/>
+            <bin i="42" n="2" p="1"/>
+            <bin i="43" n="0" p="1"/>
+            <bin i="44" n="0" p="1"/>
+            <bin i="45" n="0" p="1"/>
+          </right_side>
+        </same_strand>
+        <opposite_strand>
+          <left_side>
+            <bin i="1" n="0" p="1"/>
+            <bin i="2" n="0" p="1"/>
+            <bin i="3" n="2" p="1"/>
+            <bin i="4" n="0" p="1"/>
+            <bin i="5" n="1" p="1"/>
+            <bin i="6" n="0" p="1"/>
+            <bin i="7" n="0" p="1"/>
+            <bin i="8" n="0" p="1"/>
+            <bin i="9" n="0" p="1"/>
+            <bin i="10" n="0" p="1"/>
+            <bin i="11" n="0" p="1"/>
+            <bin i="12" n="0" p="1"/>
+            <bin i="13" n="0" p="1"/>
+            <bin i="14" n="0" p="1"/>
+            <bin i="15" n="0" p="1"/>
+            <bin i="16" n="0" p="1"/>
+            <bin i="17" n="0" p="1"/>
+            <bin i="18" n="0" p="1"/>
+            <bin i="19" n="0" p="1"/>
+            <bin i="20" n="0" p="1"/>
+            <bin i="21" n="0" p="1"/>
+            <bin i="22" n="0" p="1"/>
+            <bin i="23" n="0" p="1"/>
+            <bin i="24" n="0" p="1"/>
+            <bin i="25" n="0" p="1"/>
+            <bin i="26" n="0" p="1"/>
+            <bin i="27" n="0" p="1"/>
+            <bin i="28" n="0" p="1"/>
+            <bin i="29" n="0" p="1"/>
+            <bin i="30" n="0" p="1"/>
+            <bin i="31" n="0" p="1"/>
+            <bin i="32" n="0" p="1"/>
+            <bin i="33" n="0" p="1"/>
+            <bin i="34" n="0" p="1"/>
+            <bin i="35" n="0" p="1"/>
+            <bin i="36" n="0" p="1"/>
+            <bin i="37" n="0" p="1"/>
+            <bin i="38" n="0" p="1"/>
+            <bin i="39" n="0" p="1"/>
+            <bin i="40" n="0" p="1"/>
+            <bin i="41" n="0" p="1"/>
+            <bin i="42" n="0" p="1"/>
+            <bin i="43" n="2" p="1"/>
+            <bin i="44" n="0" p="1"/>
+            <bin i="45" n="0" p="1"/>
+          </left_side>
+          <right_side>
+            <bin i="1" n="0" p="1"/>
+            <bin i="2" n="2" p="1"/>
+            <bin i="3" n="0" p="1"/>
+            <bin i="4" n="0" p="1"/>
+            <bin i="5" n="0" p="1"/>
+            <bin i="6" n="0" p="1"/>
+            <bin i="7" n="0" p="1"/>
+            <bin i="8" n="0" p="1"/>
+            <bin i="9" n="0" p="1"/>
+            <bin i="10" n="0" p="1"/>
+            <bin i="11" n="0" p="1"/>
+            <bin i="12" n="0" p="1"/>
+            <bin i="13" n="0" p="1"/>
+            <bin i="14" n="0" p="1"/>
+            <bin i="15" n="0" p="1"/>
+            <bin i="16" n="0" p="1"/>
+            <bin i="17" n="0" p="1"/>
+            <bin i="18" n="0" p="1"/>
+            <bin i="19" n="0" p="1"/>
+            <bin i="20" n="0" p="1"/>
+            <bin i="21" n="0" p="1"/>
+            <bin i="22" n="0" p="1"/>
+            <bin i="23" n="0" p="1"/>
+            <bin i="24" n="0" p="1"/>
+            <bin i="25" n="0" p="1"/>
+            <bin i="26" n="0" p="1"/>
+            <bin i="27" n="0" p="1"/>
+            <bin i="28" n="0" p="1"/>
+            <bin i="29" n="0" p="1"/>
+            <bin i="30" n="0" p="1"/>
+            <bin i="31" n="0" p="1"/>
+            <bin i="32" n="0" p="1"/>
+            <bin i="33" n="0" p="1"/>
+            <bin i="34" n="0" p="1"/>
+            <bin i="35" n="0" p="1"/>
+            <bin i="36" n="0" p="1"/>
+            <bin i="37" n="0" p="1"/>
+            <bin i="38" n="0" p="1"/>
+            <bin i="39" n="0" p="1"/>
+            <bin i="40" n="0" p="1"/>
+            <bin i="41" n="0" p="1"/>
+            <bin i="42" n="2" p="1"/>
+            <bin i="43" n="0" p="1"/>
+            <bin i="44" n="0" p="1"/>
+            <bin i="45" n="0" p="1"/>
+          </right_side>
+        </opposite_strand>
+      </histogram>
+    </secondary_motif>
+  </primary_motif>
+  <run_time cpu="0.0" real="1.0"/>
+</spamo>

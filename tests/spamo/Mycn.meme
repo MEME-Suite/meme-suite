@@ -1,0 +1,28 @@
+MEME version 4.4
+
+ALPHABET= ACGT
+
+strands: + -
+
+Background letter frequencies (from uniform background):
+A 0.25000 C 0.25000 G 0.25000 T 0.25000 
+
+MOTIF MA0104.1 Mycn
+
+log-odds matrix: alength= 4 w= 6 E= 0
+-10000	   200	-10000	-10000	
+   190	-10000	-10000	  -195	
+-10000	   195	-10000	  -295	
+  -195	  -295	   185	-10000	
+-10000	  -137	-10000	   185	
+-10000	-10000	   200	-10000	
+
+letter-probability matrix: alength= 4 w= 6 nsites= 31 E= 0
+  0.000000	  1.000000	  0.000000	  0.000000	
+  0.935484	  0.000000	  0.000000	  0.064516	
+  0.000000	  0.967742	  0.000000	  0.032258	
+  0.064516	  0.032258	  0.903226	  0.000000	
+  0.000000	  0.096774	  0.000000	  0.903226	
+  0.000000	  0.000000	  1.000000	  0.000000	
+
+URL http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0104.1&rm=present&collection=CORE
