@@ -280,6 +280,10 @@ function make_clustered_motifs(container) {
     motifbox.appendChild(make_flip(motifbox));
     if (alignment.length > 1) {
       motifbox.appendChild(make_expand(motifbox, alignment.length, expandbox, tbl));
+      var btn = make_compact_btn(motifbox, alignment.length, expandbox, tbl);
+      motifbox.appendChild(btn);
+      motifbox.compact_btn = btn;
+      motifbox.addEventListener("mousemove", position_compact_btn, true);
     }
     if (centrimo_list.length > 1) {
       var group = document.createElement("span");
@@ -638,6 +642,78 @@ function make_expand(target, nmotifs, grow_box, grow_table) {
   return control;
 }
 
+function make_compact_btn(target, nmotifs, grow_box, grow_table) {
+  var canvas = document.createElement('canvas');
+  canvas.className = "moving_less_action";
+  canvas.width = 30;
+  canvas.height = 160;
+  if (canvas.getContext) {
+    var ctx = canvas.getContext('2d');
+    draw_compact_btn(ctx, canvas.width, canvas.height);
+  }
+  canvas.expand_target = target;
+  canvas.grow_box = grow_box;
+  canvas.grow_table = grow_table;
+  canvas.onclick = less_logos;
+  return canvas;
+}
+
+function draw_compact_btn(ctx, w, h) {
+  ctx.save();
+  ctx.fillStyle = "black";
+  ctx.font = "30px Helvetica";
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  ctx.fillText("\u21A7", w/2 , 0);
+  ctx.restore();
+  ctx.save();
+  ctx.font = "20px Helvetica";
+  ctx.translate(w/2, h/2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("Show Less", 0, 0);
+  ctx.restore();
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText("\u21A5", w/2 , h);
+  ctx.restore();
+  ctx.restore();
+}
+
+function position_compact_btn(e) {
+  if (!e) var e = window.event;
+  var btn = this.compact_btn;
+  if (btn) {
+    var btn_rect = btn.getBoundingClientRect();
+    if (e.clientY > btn_rect.top &&
+        e.clientY < (btn_rect.top + btn_rect.height)) {
+      return;
+    }
+    var rect = this.getBoundingClientRect();
+    var t = e.clientY - rect.top - (btn.height / 2);
+    var tpad = 20;
+    var bpad = 50;
+    if ((t + btn.height + bpad) > rect.height) t = rect.height - btn.height - bpad;
+    if (t < tpad) t = tpad;
+
+    if (typeof btn.update_timer === "undefined") {
+      btn.style.top = t + "px";
+    }
+    if (btn.update_timer) {
+      btn.update_top = t;
+    } else {
+      btn.update_timer = setTimeout(
+          function (a_btn) { 
+            a_btn.style.top = a_btn.update_top + "px"; 
+            btn.update_timer = null;
+          }, 500, btn);
+    }
+  }
+}
+
 // from 
 // http://stackoverflow.com/questions/7264899/detect-css-transitions-using-javascript-and-without-modernizr
 function supportsTransitions() {
@@ -672,10 +748,14 @@ function more_logos(e) {
     // stage 2
     var me = more_logos.prev_caller;
     if (will_transition) {
+      toggle_class(me.expand_target, "inprogress", 1);
       toggle_class(me.grow_box, "motifexpander", 1);
     }
     // show other rows
     toggle_class(me.expand_target, "more_logos", 1);
+    if (me.expand_target.compact_btn) {
+      me.expand_target.compact_btn.style.top = "20px";
+    }
     if (will_transition) {
       // expand size
       me.grow_box.style.maxHeight = me.grow_table.offsetHeight + "px";
@@ -701,6 +781,7 @@ function less_logos() {
     // stage 2
     var me = less_logos.prev_caller;
     if (will_transition) {
+      toggle_class(me.expand_target, "inprogress", 1);
       toggle_class(me.grow_box, "motifexpander", 1);
     }
     toggle_class(me.expand_target, "more_logos", 0);
@@ -730,6 +811,15 @@ function logos_end_transition(e) {
   targ.style.maxHeight = "";
   if (!element_in_viewport(targ)) {
     targ.scrollIntoView(true);
+  }
+  var motifbox_re = /\bmotifbox\b/;
+  var p = targ.parentNode;
+  while (p) {
+    if (motifbox_re.test(p.className)) {
+      toggle_class(p, "inprogress", 0);
+      break;
+    }
+    p = p.parentNode;
   }
 }
 
@@ -851,11 +941,6 @@ function sync_table_columns(tables) {
       }
     }
   }
-}
-
-function toExp(num, prec) {
-  if (typeof(num) === "number") return num.toExponential(prec);
-  return "";
 }
 
 /*

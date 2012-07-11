@@ -21,6 +21,8 @@ div.motifbox {
   border: 2px solid #CCC;
   margin-bottom: 5px;
   padding: 5px;
+  padding-left:30px;
+  position: relative;
 }
 
 div.motifexpander {
@@ -78,6 +80,27 @@ span.less_action {
 }
 *.more_logos * tr.more_logo {
   display: table-row;
+}
+
+canvas.moving_less_action{
+  display: none;
+  cursor: pointer;
+  position: absolute;
+  left: 0px;
+  top: 20px;
+  -moz-transition: top 1s; 
+  -webkit-transition: top 1s;  
+  -ms-transition: top 1s;  
+  -o-transition: top 1s;  
+  transition: top 1s;
+}
+
+*.more_logos:hover > canvas.moving_less_action {
+  display: block;
+}
+
+*.more_logos.inprogress:hover > canvas.moving_less_action {
+  display: none;
 }
 
 span.aligned {
