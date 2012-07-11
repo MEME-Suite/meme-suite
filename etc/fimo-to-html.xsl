@@ -232,9 +232,7 @@
         <tr>
           <th>Motif</th>
           <th>Sequence Name</th>
-          <xsl:if test="$alphabet='nucleotide'">
-            <th>Strand</th>
-          </xsl:if>
+          <th>Strand</th>
           <th>Start</th>
           <th>End</th>
           <th>p-value</th>
@@ -256,38 +254,49 @@
               <td align="left">
                <xsl:value-of select="../@name"/>
               </td>
-              <!-- start  and stop positions -->
+              <!-- strand, start  and stop positions -->
               <!-- CISML uses start > stop to indicate - strand -->
               <!-- For HTML we want start < stop, indicate strand in strand column -->
-              <xsl:if test="$alphabet='nucleotide'">
-                <xsl:choose>
-                  <xsl:when test="@start &gt; @stop">
-                    <!-- start > stop so - strand -->
-                   <td align="center"><xsl:text>&#8722;</xsl:text></td>
-                   </xsl:when>
-                   <xsl:otherwise>
+              <xsl:choose>
+
+                <xsl:when test="@start &gt; @stop">
+                  <!-- start > stop so - strand -->
+                  <td align="center"><xsl:text>&#8722;</xsl:text></td>
+                </xsl:when>
+
+                <xsl:otherwise>
+
+                  <xsl:choose>
+                    <xsl:when test="$alphabet='nucleotide'">
                      <td align="center"><xsl:text>+</xsl:text></td>
-                   </xsl:otherwise>
-                </xsl:choose>
-              </xsl:if>
-               <xsl:choose>
-                 <xsl:when test="@start &gt; @stop">
-                   <!-- start > stop so - strand -->
-                   <td align="left">
-                     <xsl:value-of select="@stop"/>
-                   </td>
-                   <td align="left">
-                     <xsl:value-of select="@start"/>
-                   </td>
-                 </xsl:when>
-                 <xsl:otherwise>
-                   <td align="left">
-                     <xsl:value-of select="@start"/>
-                   </td>
-                   <td align="left">
-                     <xsl:value-of select="@stop"/>
-                   </td>
-                 </xsl:otherwise>
+                    </xsl:when>
+
+                    <xsl:otherwise>
+                     <td align="center"><xsl:text>.</xsl:text></td>
+                    </xsl:otherwise>
+                  </xsl:choose>
+
+                </xsl:otherwise>
+
+              </xsl:choose>
+              <xsl:choose>
+                <xsl:when test="@start &gt; @stop">
+                  <!-- start > stop so - strand -->
+                  <td align="left">
+                    <xsl:value-of select="@stop"/>
+                  </td>
+                  <td align="left">
+                    <xsl:value-of select="@start"/>
+                  </td>
+                </xsl:when>
+                <xsl:otherwise>
+                  <td align="left">
+                    <xsl:value-of select="@start"/>
+                  </td>
+                  <td align="left">
+                    <xsl:value-of select="@stop"/>
+                  </td>
+                </xsl:otherwise>
               </xsl:choose>
               <td align="left">
                <xsl:value-of select="@pvalue"/>

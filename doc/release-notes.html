@@ -35,11 +35,17 @@
               <li><b>New Features and Enhancements</b>
                 <ul>
                   <li><code>FIMO</code>
-                    <li>Simplified command line options controlling output threshold.</li>
-                    <li>FIMO no longer emits a wiggle format file.
-                    The wiggle file contained the same information as the GFF file,
-                    but was more verbose.
-                    </li>
+                    <ul>
+                      <li>Simplified command line options controlling output threshold.</li>
+                      <li>FIMO no longer emits a wiggle format file.
+                      The wiggle file contained the same information as the GFF file,
+                      but was more verbose.
+                      </li>
+                      <li>Output of '--text' option now matches format of 'fimo.txt' file.</li>
+                      <li>Text file now provides explicit strand information.</li>
+                      <li>Text file now lists start and stop coordinates in increasing order relative to the positive strand.</li>
+                      <li>HTML output is now limited to the 1000 most significant matches.</li>
+                    </ul>
                   </li>
                   <li><code>psp-gen</code>
                     <ul>
@@ -68,9 +74,10 @@
               <li>
                 <b>Bug fixes</b>
                 <ul>
-		  <li>Fixed CentriMo bug--"--motif" option was not functional.
-		  <li>Fixed bug in gendb--was failing with higher-order models.
-		  <li>Fixed bug in gendb--was failing with higher-order models.
+                  <li>Fixed FIMO bug--nucleotide motifs were labeled as polypeptide motifs in GFF output</li>
+                  <li>Fixed CentriMo bug--"--motif" option was not functional.
+                  <li>Fixed bug in gendb--was failing with higher-order models.
+                  <li>Fixed bug in gendb--was failing with higher-order models.
                   <li>Updated the MEME installation guide</li>
                   <li>Removed unused documents</li>
                 </ul>
