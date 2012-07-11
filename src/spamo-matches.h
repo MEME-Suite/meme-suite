@@ -204,6 +204,9 @@ SECONDARY_MOTIF_T* process_distances(
   ARRAYLST_T **motifs,
   ARRAYLST_T **motifs_db,
   int margin,
-  int bin_size
+  int bin_size,
+  double pvalue_cutoff,
+  double motif_evalue_cutoff,
+  int test_max
 );
 #endif

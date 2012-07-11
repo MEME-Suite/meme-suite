@@ -319,6 +319,7 @@ static void compute_spacing_pvalue(int tests, double threshold,
 
     // adjust p-value for multiple tests
     pvalue = exp(LOGEV(log(tests), log(pvalue)));
+    printf("pvalue %f and bin %d\n", pvalue,bin);
 
     smotif->spacings[quad].pvalues[bin] = pvalue;
 
@@ -511,7 +512,10 @@ SECONDARY_MOTIF_T* process_distances(
   ARRAYLST_T **motifs,
   ARRAYLST_T **motifs_db,
   int x_axis,
-  int bin_size
+  int bin_size,
+  double pvalue_cutoff,
+  double motif_evalue_cutoff,
+  int test_max
 
 ) {
 
@@ -743,14 +747,16 @@ SECONDARY_MOTIF_T* process_distances(
       }
   }
 
-//for the moment no P-value calculation. not finished
-  smotif->sig_count=1;
-  smotif->sigs = mm_realloc(smotif->sigs, sizeof(SIGSPACE_T) * smotif->sig_count);
-  SIGSPACE_T *sig;
-  sig = smotif->sigs+(smotif->sig_count - 1);
-  sig->pvalue = 0;
-  sig->bin = 1;
-  sig->quad = 1;
+
+  compute_spacing_pvalues(x_axis, bin_size, 1, test_max, pvalue_cutoff,
+      motif_evalue_cutoff,smotif);
+  //smotif->sig_count=1;
+  //smotif->sigs = mm_realloc(smotif->sigs, sizeof(SIGSPACE_T) * smotif->sig_count);
+  //SIGSPACE_T *sig;
+  //sig = smotif->sigs+(smotif->sig_count - 1);
+  //sig->pvalue = 0;
+  //sig->bin = 1;
+  //sig->quad = 1;
   smotif->loaded = TRUE;
   return smotif;
 }

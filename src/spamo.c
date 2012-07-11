@@ -357,7 +357,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->dump_seqs = FALSE;
   options->x_axis = 150;
   options->margin = 150;
-  options->bin = 1;
+  options->bin = 20;
   options->test_range = 150;
   options->trim_bit_threshold = 0.25;
   options->sequence_similarity = 0.5;
@@ -2048,7 +2048,10 @@ int main(int argc, char **argv) {
     load_motifs(&options, backgrounds, &motif_dbs, &motifs);
 	  //calculate_filtered_sequences(&options, motifs, backgrounds, &trimmed_sequence_data2, &sequence_dbs, &sequence_trees);
 	  calculate_filtered_sequences(&options, motifs, backgrounds, &sequence_dbs, &sequence_trees);
-	  smotif=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin);
+	  //process_matches(options->margin, options->bin, options->pvalue_cutoff, options->motif_evalue_cutoff,
+	     //         test_max, primary_motif, sequences, smotif, n_secondary_motifs, matches);
+	  int test_max = (int)(options.test_range / options.bin) + (options.test_range % options.bin ? 1 : 0);
+	  smotif=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,test_max);
 	  output_results2(argc, argv, &options, smotif,arraylst_get(0,motifs), &sequence_dbs,&motif_dbs,1, start_time, start_clock);
 
 
