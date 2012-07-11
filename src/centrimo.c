@@ -1210,7 +1210,7 @@ static void all_sequences_in_bin(MOTIF_STATS_T *stats, int seqlen, ARRAYLST_T *s
     for (j = 0; j < arraylst_size(score->positions); j++) { // For each position in the current score
       int pos = *((int*) arraylst_get(j, score->positions));
       if (location_bin_min <= pos && pos <= location_bin_max) { // If the position in inside bin
-        // Now we need to check that sequence ID is not already stored
+      // Now we need to check that sequence ID is not already stored
         BOOLEAN_T already_in = FALSE;
         for (k = 0; k < arraylst_size(stats->IDSequences_motifs_in_bin); k++) {
           if (*((int*) arraylst_get(k, stats->IDSequences_motifs_in_bin)) == score->sequence_number) {
@@ -1304,7 +1304,7 @@ int main(int argc, char *argv[]) {
     read_sequences(options.alphabet, options.negseq_source, &negative_sequences, &negseqN); // Read them
     negseqlen = (negseqN ? get_seq_length(negative_sequences[0]) : 0); // Get their length
     if (negseqlen != seqlen) { // SeqLen and negSeqLen must be the equals
-      fprintf(stderr, "Error: negative sequences length (%d) must be equals to default sequences length (%d).\n", seqlen, negseqlen);
+      fprintf(stderr, "Error: negative sequences length (%d) must be equal to default sequences length (%d).\n", seqlen, negseqlen);
       exit(EXIT_FAILURE);
     }
     if (!options.bg_source)
@@ -1541,10 +1541,10 @@ int main(int argc, char *argv[]) {
         double min = last_score->score; // Last possible score
         double thresh_min = (options.optimize_score) ? score->score : min;
         BOOLEAN_T first_loop = TRUE;
-        while (thresh_max >= min) { // For each score from the best to the worst
-          if (thresh_max == thresh_min && thresh_max == min) {
-            if (first_loop)
-              best_stats_score = arraylst_create();
+        BOOLEAN_T continue_loop = TRUE;
+        while (continue_loop) { // For each score from the best to the worst
+          if (thresh_max == thresh_min && thresh_max == min && min == 0) { // There is nothing to compute
+            best_stats_score = arraylst_create();
             break;
           }
           if (!options.optimize_score) {
@@ -1554,6 +1554,9 @@ int main(int argc, char *argv[]) {
           if (options.neg_sequences)
             compute_counts(neg_scores, &negative_counts, thresh_max, thresh_min); // Create negative counts associated to thresholds values
           thresh_min = compute_counts(scores, &counts, thresh_max, thresh_min); // Create positive counts associated to thresholds values and save the next minimum
+          if (tmp == thresh_min) { // All scores have been computed
+            continue_loop = FALSE;
+          }
           thresh_max = tmp; // Next maximum will be the current minimum
           array_stats = compute_stats(current_max_window, seqlen, db, motif, &counts, position, options.disc, &negative_counts, thresh_min);
           if (first_loop) { // If this is the first loop
