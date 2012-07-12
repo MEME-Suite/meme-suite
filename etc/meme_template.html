@@ -5,6 +5,7 @@
     <script src="meme_data.js"></script>
     <script src="constants.js"></script>
     <script src="utilities.js"></script>
+    <script src="delay_draw.js"></script>
     <script src="motif_logo.js"></script>
     <script src="meme_template.js"></script>
     <link rel="stylesheet" type="text/css" href="meme.css">
@@ -13,6 +14,16 @@
   <body onload="page_loaded()" onpageshow="page_shown(event)" onresize="update_scroll_pad()">
     <!-- Help popups -->
     <div class="pop_content" id="pop_">
+      <p>Help poup.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_ev">
+      <p>Help poup.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_more">
       <p>Help poup.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>

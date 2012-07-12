@@ -122,9 +122,7 @@ sub end_training_set {
 # start_alphabet
 sub start_alphabet {
   my ($info, $is_nucleotide, $length) = @_;
-  $info->{alphabet} = {};
-  $info->{alphabet}->{type} = ($is_nucleotide ? "DNA" : "AA");
-  $info->{alphabet}->{freqs} = {};
+  $info->{background} = {};
   # store the symbols and id translations...
   $info->{id_to_symbol} = {};
   $info->{letters} = [];
@@ -221,17 +219,23 @@ sub end_model {
   $wr->end_object_value();
   $wr->property("alphabet");
   $wr->start_object_value();
-  $wr->str_prop("type", $info->{alphabet}->{type});
+  $wr->str_prop("symbols", join('', @{$info->{letters}}));
   $wr->property("freqs");
-  $wr->start_object_value();
+  $wr->start_array_value();
   foreach my $sym (@{$info->{letters}}) {
-    $wr->num_prop($sym, $info->{alphabet}->{freqs}->{$sym});
+    $wr->num_value($info->{background}->{$sym});
   }
-  $wr->end_object_value();
+  $wr->end_array_value();
   $wr->end_object_value();
   $wr->property("sequence_db");
   $wr->start_object_value();
   $wr->str_prop("source", $info->{sequence_db}->{source});
+  $wr->property("freqs");
+  $wr->start_array_value();
+  foreach my $sym (@{$info->{letters}}) {
+    $wr->num_value($info->{sequence_db}->{freqs}->{$sym});
+  }
+  $wr->end_array_value();
   $wr->property("sequences");
   $wr->start_array_value();
   my $fh = $info->{sequence_db}->{temp};
@@ -419,7 +423,7 @@ sub handle_bf_aa_value {
   my $wr = $info->{wr};
   my $letter = $info->{id_to_symbol}->{$letter_id};
   die("Expected non-ambiguous letter") if $letter->{ambig};
-  $info->{alphabet}->{freqs}->{$letter->{symbol}} = $frequency;
+  $info->{background}->{$letter->{symbol}} = $frequency;
 }
 # start_motifs
 sub start_motifs {
