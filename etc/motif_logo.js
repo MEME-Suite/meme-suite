@@ -43,9 +43,9 @@ var Alphabet = function (alphabet, freqs, colours) {
   this.freqs = [];
   this.colours = [];
   this.ic = 1;
-  this.is_dna = false;
-  this.is_rna = false;
-  this.is_aa = false;
+  this.is_dna_alph = false;
+  this.is_rna_alph = false;
+  this.is_aa_alph = false;
   //construct
   delta = 0.1;
   // parse the alphabet string
@@ -71,8 +71,8 @@ var Alphabet = function (alphabet, freqs, colours) {
     this.ic = Math.log(this.alphabet.length) / Math.LN2;
     // try to determine if DNA, RNA, AA or other
     if (this.alphabet.length == 4) {
-      this.is_dna = has_letters("ACGT", ll);
-      this.is_rna = has_letters("ACGU", ll);
+      this.is_dna_alph = has_letters("ACGT", ll);
+      this.is_rna_alph = has_letters("ACGU", ll);
     } else if (this.alphabet.length == 20) {
       this.aa = __has_letters("ACDEFGHIKLMNPQRSTVWY",ll);
     }
@@ -164,11 +164,11 @@ var Alphabet = function (alphabet, freqs, colours) {
       this.colours.push(colours[i]);
     }
   } else if (typeof colours === "undefined") {
-    if (this.is_dna) {
+    if (this.is_dna_alph) {
       this.colours = map_colours("ACGT", DNA_colours, ll);
-    } else if (this.is_rna) {
+    } else if (this.is_rna_alph) {
       this.colours = map_colours("ACGU", DNA_colours, ll);
-    } else if (this.is_aa) {
+    } else if (this.is_aa_alph) {
       this.colours = map_colours("ACDEFGHIKLMNPQRSTVWY", AA_colours, ll);
     } else {
       // use hsl colours
@@ -231,7 +231,7 @@ Alphabet.prototype.get_index = function(letter) {
 
 Alphabet.prototype.is_dna = function() {
   "use strict";
-  return this.is_dna;
+  return this.is_dna_alph;
 };
 
 Alphabet.prototype.toString = function() {
