@@ -39,6 +39,7 @@ MOTIF_T* new_motif
   a_motif->alph = alph;
   a_motif->length = get_num_rows(frequencies);
   a_motif->freqs = duplicate_matrix(frequencies);
+  a_motif->log_evalue = -INFINITY;
 
   return(a_motif);
 }

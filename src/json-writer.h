@@ -82,6 +82,12 @@ void jsonwr_lng_value(JSONWR_T* jsonwr, long value);
 void jsonwr_dbl_value(JSONWR_T* jsonwr, double value);
 
 /*
+ * jsonwr_dbl_value
+ * Write a number.
+ */
+void jsonwr_log10num_value(JSONWR_T* jsonwr, double value, int prec);
+
+/*
  * jsonwr_bool_value
  * Write a boolean value
  */
@@ -115,6 +121,13 @@ void jsonwr_lng_array_value(JSONWR_T* jsonwr, long* values, int count);
 void jsonwr_dbl_array_value(JSONWR_T* jsonwr, double* values, int count);
 
 /*
+ * jsonwr_log10num_array_value
+ * Writes an array of doubles.
+ */
+void jsonwr_log10num_array_value(JSONWR_T* jsonwr, double* values, int prec,
+    int count);
+
+/*
  * jsonwr_bool_array_value
  * Writes an array of booleans.
  */
@@ -146,6 +159,12 @@ void jsonwr_lng_prop(JSONWR_T* jsonwr, const char* property, long value);
 void jsonwr_dbl_prop(JSONWR_T* jsonwr, const char* property, double value);
 
 /*
+ * jsonwr_log10num_prop
+ */
+void jsonwr_log10num_prop(JSONWR_T* jsonwr, const char* property, double value,
+    int prec);
+
+/*
  * jsonwr_bool_prop
  */
 void jsonwr_bool_prop(JSONWR_T* jsonwr, const char* property, int value);
@@ -169,6 +188,12 @@ void jsonwr_lng_array_prop(JSONWR_T* jsonwr, const char* property, long* values,
  * jsonwr_dbl_array_prop
  */
 void jsonwr_dbl_array_prop(JSONWR_T* jsonwr, const char* property, double* values, int count);
+
+/*
+ * jsonwr_log10num_array_prop
+ */
+void jsonwr_log10num_array_prop(JSONWR_T* jsonwr, const char* property, 
+    double* values, int prec, int count);
 
 /*
  * jsonwr_bool_array_prop

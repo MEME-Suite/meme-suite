@@ -65,7 +65,7 @@ check_module("Pod::Usage"
 ); # stand-alone scripts
 
 check_module("POSIX", 
-  imports => [qw(strtod)]
+  imports => [qw(strtod floor)]
 ); # general
 
 check_module("Scalar::Util", 

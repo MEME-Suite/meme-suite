@@ -140,7 +140,7 @@ sub check_params {
   # get the input sequences name
   $d{SEQ_FILE} = ($pasted 
     ? 'sequences' 
-    : get_safe_file_name($q->param('sequences'), 'sequences', 2));
+    : get_safe_file_name(scalar $q->param('sequences'), 'sequences', 2));
   # get the primary motif
   my $motfh = $q->upload('primary_motif');
   my $motin = $q->param('inline_motifs');
@@ -150,8 +150,8 @@ sub check_params {
   $utils->check_meme_motifs($d{PRI_DATA}, NAME => 'primary motif', ALPHA => 'DNA');
   # get the primary motif name
   $d{PRI_FILE} = ($use_inline 
-    ? get_safe_name($q->param('inline_name'), 'primary_motif.meme', 2) 
-    : get_safe_file_name($q->param('primary_motif'), 'primary_motif.meme', 2));
+    ? get_safe_name(scalar $q->param('inline_name'), 'primary_motif.meme', 2) 
+    : get_safe_file_name(scalar $q->param('primary_motif'), 'primary_motif.meme', 2));
   # get the secondary motifs
   ($d{DBSEC_NAME}, $d{DBSEC_DBS}, $d{UPSEC_ORIG_NAME}, $d{UPSEC_NAME}, 
     $d{UPSEC_DATA}, $d{UPSEC_ALPHA}, $d{UPSEC_COUNT}, $d{UPSEC_COLS}) = 

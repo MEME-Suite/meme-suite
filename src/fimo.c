@@ -180,10 +180,10 @@ static void process_command_line(
     "     --max-stored-scores <int> (default=100000)\n"
     "     --motif <id> (default=all)\n"
     "     --motif-pseudo <float> (default=0.1)\n"
+    "     --no-qvalue\n"
     "     --norc\n"
     "     --o <output dir> (default=fimo_out)\n"
     "     --oc <output dir> (default=fimo_out)\n"
-    "     --no-qvalue\n"
     "     --psp <PSP filename> (default none)\n"
     "     --prior-dist <PSP distribution filename> (default none)\n"
     "     --qv-thresh\n"
@@ -364,7 +364,7 @@ static void process_command_line(
   options->HTML_STYLESHEET = "fimo-to-html.xsl";
   options->CSS_STYLESHEET = "cisml.css";
   options->GFF_STYLESHEET = "fimo-to-gff3.xsl";
-  options->TEXT_STYLESHEET = "cisml-to-text.xsl";
+  options->TEXT_STYLESHEET = "fimo-to-text.xsl";
   options->HTML_FILENAME = "fimo.html";
   options->TEXT_FILENAME = "fimo.txt";
   options->GFF_FILENAME = "fimo.gff";
@@ -660,11 +660,11 @@ static void print_site_as_text(
 ) {
   fprintf(
     stdout, 
-    "%s\t%s\t%d\t%d\t%c\t%g\t%g\t%s\n", 
+    "%s\t%s\t%d\t%d\t%c\t%g\t%.3g\t\t%s\n", 
     motif_id,
     seq_name,
-    start,
-    stop,
+    stop > start ? start : stop,
+    stop > start ? stop : start,
     strand,
     score,
     pvalue,
@@ -811,11 +811,15 @@ static void print_fimo_xml_file(
     char *best_possible_match = get_best_possible_match(motif);
     fprintf(
       out,
-      "<motif name=\"\%s\" width=\"%d\" best-possible-match=\"%s\"/>\n",
+      "<motif name=\"%s\" width=\"%d\" best-possible-match=\"%s\"/>\n",
       bare_motif_id,
       get_motif_length(motif),
       best_possible_match
     );
+    if (options->scan_both_strands == TRUE) {
+      // Skip RC motif
+      ++i;
+    }
     myfree(best_possible_match);
   }
   fprintf(
@@ -885,7 +889,7 @@ void create_output_files(
 
   // Output text
   print_xml_filename_to_filename_using_stylesheet(
-    options->cisml_path,
+    options->fimo_path,
     options->text_stylesheet_path,
     options->text_path
   );
@@ -989,13 +993,15 @@ int main(int argc, char *argv[]) {
 
   // Print the text-only header line.
   if (options.text_only) {
-    fprintf(stdout, "Motif");
-    fprintf(stdout, "\tSeq");
-    fprintf(stdout, "\tStart");
-    fprintf(stdout, "\tStop");
-    fprintf(stdout, "\tLog-odds");
+    fprintf(stdout, "#pattern name");
+    fprintf(stdout, "\tsequence name");
+    fprintf(stdout, "\tstart");
+    fprintf(stdout, "\tstop");
+    fprintf(stdout, "\tstrand");
+    fprintf(stdout, "\tscore");
     fprintf(stdout, "\tp-value");
-    fprintf(stdout, "\tSite\n");
+    fprintf(stdout, "\tq-value");
+    fprintf(stdout, "\tmatched sequence\n");
   }
   else {
     // Create output directory

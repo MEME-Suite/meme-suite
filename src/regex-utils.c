@@ -108,6 +108,27 @@ double regex_dbl(regmatch_t *match, const char *str) {
 }
 
 /*****************************************************************************
+ * Get the positive double matched by the regular expression match 
+ * in log base 10.
+ ****************************************************************************/
+double regex_log10_dbl(regmatch_t *match, const char *str) {
+  char buffer[20];
+  size_t i, j, len;
+  double log10_num;
+
+  if (match->rm_so == -1) {
+    return 0; // no match
+  } else {
+    len = match->rm_eo - match->rm_so;
+    if (len >= 20) return 0; //too big
+    for (i = 0, j = match->rm_so; i < len; ++i, ++j) buffer[i] = str[j];
+    buffer[i] = '\0';
+    log10_num = log10_evalue_from_string(buffer);
+    return log10_num;
+  }
+}
+
+/*****************************************************************************
  * Compare the string matched by the regular expression match with a provided
  * string.
  ****************************************************************************/

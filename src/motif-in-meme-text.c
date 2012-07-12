@@ -526,31 +526,25 @@ static void set_motif_evalue_from_params(MTEXT_T *parser, RBTREE_T *kv_pairs,
     const char *type, const char *name, const char *evalue_key) {
   RBNODE_T *node;
   char *value, *end;
-  double evalue;
+  double log10_evalue;
   if ((node = rbtree_find(kv_pairs, evalue_key)) != NULL) {
     value = (char*)rbtree_value(node);
     errno = 0;
-    evalue = strtod(value, &end);
-    // note ERANGE is acceptable
-    if (*end != '\0') {
+    log10_evalue = log10_evalue_from_string(value);
+    if (errno == EINVAL) {
       error(parser, "The %s of motif %s has an evalue value \"%s\" "
           "which is not a number.\n", type, name, value);
     } else {
       if (parser->mscope.has_evalue) {
-        if (evalue != get_motif_evalue(parser->mscope.motif)) {
+        if (log10_evalue != get_motif_log_evalue(parser->mscope.motif)) {
           error(parser, "The %s of motif %s has an evalue value %g "
               "which does not match the existing value of %g.\n", 
-              type, name, evalue, get_motif_evalue(parser->mscope.motif));
+              type, name, exp10(log10_evalue), get_motif_evalue(parser->mscope.motif));
         }
       } else {
-        if (evalue < 0) {
-          error(parser, "The %s of motif %s has an evalue value %g "
-              "which is invalid as it is smaller than zero.\n", type,
-              name, evalue);
-        } else {
-          parser->mscope.has_evalue = TRUE;
-          parser->mscope.motif->evalue = evalue;
-        }
+        parser->mscope.has_evalue = TRUE;
+        parser->mscope.motif->log_evalue = log10_evalue;
+        parser->mscope.motif->evalue = exp10(log10_evalue);
       }
     }
   }
@@ -1035,12 +1029,12 @@ static BOOLEAN_T state_in_s_sites_blocks(MTEXT_T *parser, const char *line) {
       if (parser->options & SCANNED_SITES) {
         BOOLEAN_T isstrong;
         char strand;
-        double pvalue;
+        double log10pvalue;
         int motif_len;
         motif_len = parser->fscope.motif_lookup[motif_i].length;
         strand = regex_chr(matches+2, substr);
-        pvalue = regex_dbl(matches+5, substr); 
-        sseq_add_site(sseq, motif_i + 1, motif_len, strand, pvalue);
+        log10pvalue = regex_log10_dbl(matches+5, substr); 
+        sseq_add_site(sseq, motif_i + 1, motif_len, strand, log10pvalue);
       }
       // move over the motif
       substr += matches[0].rm_eo;
@@ -1078,7 +1072,7 @@ static BOOLEAN_T state_in_s_sites(MTEXT_T *parser, const char *line) {
   regmatch_t matches[8];
   const char *blocks, *substr;
   char *seq_id;
-  double seq_pvalue;
+  double seq_log10_pvalue;
   int seq_site_count, seq_length;
   SCANNED_SEQ_T *sseq;
 
@@ -1091,8 +1085,8 @@ static BOOLEAN_T state_in_s_sites(MTEXT_T *parser, const char *line) {
     blocks = line+(matches[4].rm_so);
     if (parser->options & SCANNED_SITES)  {
       seq_id = regex_str(matches+1, line);  
-      seq_pvalue = regex_dbl(matches+2, line);
-      sseq = sseq_create2(seq_id, seq_pvalue);
+      seq_log10_pvalue = regex_log10_dbl(matches+2, line);
+      sseq = sseq_create2(seq_id, seq_log10_pvalue);
       arraylst_add(sseq, parser->fscope.scanned_seqs);
     }
     return state_in_s_sites_blocks(parser, blocks);

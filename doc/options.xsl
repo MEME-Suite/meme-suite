@@ -556,6 +556,7 @@
     - The output threshold for displaying search results.
     Only search results with a p-value less than the threshold will be output.
     The default threshold is a p-value of 1e-4.
+    The threshold can be set to use q-values rather than p-values via the <code>--qv-thresh</code> option.
   </xsl:template>
 
  <xsl:template match="command-option[@name='qv-thresh']">

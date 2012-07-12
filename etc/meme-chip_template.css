@@ -18,11 +18,20 @@ table.motifs * td {
 
 div.motifbox {
   border-radius: 10px; 
-  /*background-color: #F0FFF0;
-  border: 2px solid #004a4d;*/
   border: 2px solid #CCC;
   margin-bottom: 5px;
   padding: 5px;
+  padding-left:30px;
+  position: relative;
+}
+
+div.motifexpander {
+  overflow-y: hidden;
+  -moz-transition: max-height 1s; 
+  -webkit-transition: max-height 1s;  
+  -ms-transition: max-height 1s;  
+  -o-transition: max-height 1s;  
+  transition: max-height 1s;
 }
 
 canvas.normal_logo {
@@ -40,6 +49,7 @@ div.flipped_logos * canvas.normal_logo {
 div.flipped_logos * canvas.flipped_logo {
   display: block;
 }
+
 *.action {
   display: inline-block;
   margin-right: 30px;
@@ -72,8 +82,58 @@ span.less_action {
   display: table-row;
 }
 
-td.distribution {
+canvas.moving_less_action{
+  display: none;
+  cursor: pointer;
+  position: absolute;
+  left: 0px;
+  top: 20px;
+  -moz-transition: top 1s; 
+  -webkit-transition: top 1s;  
+  -ms-transition: top 1s;  
+  -o-transition: top 1s;  
+  transition: top 1s;
+}
+
+*.more_logos:hover > canvas.moving_less_action {
+  display: block;
+}
+
+*.more_logos.inprogress:hover > canvas.moving_less_action {
+  display: none;
+}
+
+span.aligned {
+  display: none;
+}
+span.unaligned {
+  display: inline;
+}
+*.more_logos * span.aligned {
+  display: inline;
+}
+*.more_logos * span.unaligned {
+  display: none;
+}
+
+td.col_distribution {
   text-align: center;
+}
+th.col_distribution, td.col_distribution {
+  display: none;
+}
+*.show_distribution * th.col_distribution, 
+  *.show_distribution * td.col_distribution {
+  display: table-cell;
+}
+
+th.col_known_motifs, td.col_known_motifs {
+  display: none;
+}
+
+*.show_known_motifs * th.col_known_motifs, 
+  *.show_known_motifs * td.col_known_motifs {
+  display: table-cell;
 }
 
 table.programs {

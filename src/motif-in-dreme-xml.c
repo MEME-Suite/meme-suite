@@ -101,7 +101,7 @@ void dxml_handle_background(void *ctx, DREME_ALPH_EN alpha, double A, double C,
 
 void dxml_start_motif(void *ctx, char *id, char *seq, int length, 
     long num_sites, long p_hits, long n_hits, 
-    double pvalue, double evalue, double uevalue) {
+    double log10pvalue, double log10evalue, double log10uevalue) {
   CTX_T *data;
   MOTIF_T *motif;
 
@@ -114,7 +114,8 @@ void dxml_start_motif(void *ctx, char *id, char *seq, int length,
   set_motif_strand('+', motif);
   motif->length = length;
   motif->num_sites = num_sites;
-  motif->evalue = evalue;
+  motif->log_evalue = log10evalue;
+  motif->evalue = exp10(log10evalue);
   // both DNA and RNA have 4 letters
   motif->alph = data->fscope.alphabet;
   motif->flags = MOTIF_BOTH_STRANDS; // DREME does not support the concept of single strand scanning (yet)

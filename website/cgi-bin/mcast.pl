@@ -217,7 +217,7 @@ sub check_parameters {
   my %d = ();
 
   # get motifs
-  $d{MOTIFS_DATA} = $utils->upload_motif_file($q->param('motifs'), $q->param('inline_motifs'));
+  $d{MOTIFS_DATA} = $utils->upload_motif_file(scalar $q->param('motifs'), scalar $q->param('inline_motifs'));
   $d{MOTIFS_ORIG_NAME} = fileparse($q->param('inline_motifs') ? $q->param('inline_name') : $q->param('motifs'));
   $d{MOTIFS_NAME} = get_safe_file_name($d{MOTIFS_ORIG_NAME}, 'motifs.meme', 2);
   

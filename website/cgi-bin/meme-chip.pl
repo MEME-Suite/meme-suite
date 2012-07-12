@@ -118,7 +118,7 @@ sub check_parameters {
   ($d{SEQ_DATA}, undef, $d{SEQ_COUNT}, $d{SEQ_MIN}, 
     $d{SEQ_MAX}, $d{SEQ_AVG}, $d{SEQ_TOTAL}) = 
       $utils->get_sequence_data(
-        $q->param('pasted_sequences'), $seqsfh, 
+        scalar $q->param('pasted_sequences'), $seqsfh, 
         PASTE => $pasted, ALPHA => 'DNA');
   # get the input sequences name
   my $name = 'sequences';

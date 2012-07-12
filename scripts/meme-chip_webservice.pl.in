@@ -84,6 +84,7 @@ my $log_file = 'memechip-log';
 
 # error files
 my $messages = "messages.txt";
+my $progress = "progress_log.txt";
 
 #error page
 my $file_list;
@@ -201,6 +202,7 @@ $file_list = [
     {file => $sequences, desc => 'Uploaded Sequences'},
     {file => $bfile, desc => 'Uploaded Background'},
     {file => $upmotif, desc => 'Uploaded Motifs'},
+    {file => $progress, desc => 'Progress Messages'},
     {file => $messages, desc => 'Error Messages'}
 ];
 
@@ -222,8 +224,9 @@ symlink($dbdir, 'db');
 my $before = &dir_listing_set($workdir);
 
 # prepare meme-chip arguments
+# nb. MAXTIME is in seconds but -time is minutes
 my @args = ('-noecho', '-oc', '.', 
-  '-index-name', $page, '-meme-time', $MAXTIME);
+  '-index-name', $page, '-time', int($MAXTIME / 60));
 push(@args, '-fdesc', 'description') if (-e 'description');
 push(@args, '-bfile', $bfile) if $bfile;
 push(@args, '-norc') if $norc;

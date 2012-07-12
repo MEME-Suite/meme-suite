@@ -2,6 +2,62 @@ var LEGEND_LINE = 16;
 var LEGEND_FONT = "Helvetica";
 var LEGEND_PAD = 5;
 
+var Dasher = function(ctx, start_x, start_y, pattern) {
+  if (typeof pattern === "undefined") pattern = [];
+  this.ctx = ctx;
+  this.x = start_x;
+  this.y = start_y;
+  this.pattern = pattern;
+  this.index = 0;     // where in the pattern are we up to?
+  this.fragment = 0;  // how much of the current pattern have we drawn
+  this.on = true;     // pen on paper?
+  ctx.moveTo(start_x, start_y);
+};
+
+Dasher.prototype.dashTo = function(x, y) {
+  var dx = x - this.x;
+  var dy = y - this.y;
+  var d = Math.pow(dx * dx + dy * dy, 0.5);
+  if (this.pattern.length == 0) {
+    // when no pattern is specified this just draws lines
+    this.ctx.lineTo(x, y);
+  } else {
+    // calculate distance to complete dash
+    var dc = this.pattern[this.index] - this.fragment;
+    while (dc <= d) {
+      // calculate the fraction of the line needed
+      var f = dc / d;
+      this.x += dx * f;
+      this.y += dy * f;
+      if (this.on) {
+        this.ctx.lineTo(this.x, this.y);
+      } else {
+        this.ctx.moveTo(this.x, this.y);
+      }
+      // move to the next dash
+      this.fragment = 0;
+      // skip empty dashes, just toggling on state
+      do {
+        this.index = (this.index + 1) % this.pattern.length;
+        this.on = !this.on;
+      } while (this.pattern[this.index] <= 0);
+      // update variables
+      dc = this.pattern[this.index];
+      dx = x - this.x;
+      dy = y - this.y;
+      d = Math.pow(dx * dx + dy * dy, 0.5);
+    }
+    this.fragment += d;
+    this.x = x;
+    this.y = y;
+    if (this.on) {
+      this.ctx.lineTo(this.x, this.y);
+    } else {
+      this.ctx.moveTo(this.x, this.y);
+    }
+  }
+}
+
 var CentrimoResult = function(name, sig, colour, motif_length, total_sites, site_counts) {
   "use strict";
   if (typeof name === "undefined") {
@@ -557,7 +613,7 @@ CentrimoGraph.prototype.draw_lines = function(ctx, w, h, tic_size) {
       if (j === 0) {
         ctx.moveTo(x, y);
       } else {
-        ctx.lineTo(x, y);
+        ctx.lineTo(x, y)
       }
     }
     ctx.stroke();

@@ -134,11 +134,11 @@ sub check_params {
   my $pasted = $utils->param_bool($q, 'use_pasted');
   ($d{SEQ_DATA}, undef, $d{SEQ_COUNT}, $d{SEQ_MIN}, $d{SEQ_MAX}, $d{SEQ_AVG}, 
     $d{SEQ_TOTAL}) = 
-  $utils->get_sequence_data($q->param('pasted_sequences'), $seqsfh, PASTE => $pasted);
+  $utils->get_sequence_data(scalar $q->param('pasted_sequences'), $seqsfh, PASTE => $pasted);
   # get the input sequences name
   $d{SEQ_FILE} = ($pasted 
     ? 'sequences' 
-    : get_safe_file_name($q->param('sequences'), 'sequences', 2));
+    : get_safe_file_name(scalar $q->param('sequences'), 'sequences', 2));
   # get the motifs
   ($d{DBMOT_NAME}, $d{DBMOT_DBS}, $d{UPMOT_ORIG_NAME}, $d{UPMOT_NAME}, 
     $d{UPMOT_DATA}, $d{UPMOT_ALPHA}, $d{UPMOT_COUNT}, $d{UPMOT_COLS}) = 

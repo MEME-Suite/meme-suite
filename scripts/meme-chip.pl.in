@@ -18,6 +18,8 @@ meme-chip [options] <sequences>
   -ccut             <num>   : maximum size of a sequence before it is cut down 
                               to a centered section; a value of 0 indicates the
                               sequences should not be cut down; default: 100
+  -time          <minutes>  : maximum time that this program has to run and 
+                              create output in; default: no limit
   -desc             <text>  : description of the job
   -fdesc            <file>  : file containing plain text description of the job
   -norc                     : search given strand only
@@ -31,7 +33,6 @@ meme-chip [options] <sequences>
   -meme-nmotifs     <num>   : maximum number of motifs to find
   -meme-minsites    <num>   : minimum number of sites per motif
   -meme-maxsites    <num>   : maximum number of sites per motif
-  -meme-time        <secs>  : maximum time to run MEME in seconds
   -meme-p           <np>    : use parallel version with <np> processors
   -meme-pal                 : look for palindromes only
 
@@ -61,6 +62,8 @@ use File::Spec::Functions qw(abs2rel catfile catdir splitdir tmpdir);
 use Getopt::Long;
 use List::Util qw(min max);
 use Pod::Usage;
+use POSIX qw(floor);
+use Time::HiRes qw(gettimeofday tv_interval);
 use XML::Simple;
 
 use lib qw(@PERLLIBDIR@);
@@ -73,6 +76,7 @@ use JsonRdr;
 use HtmlMonolithWr;
 
 # Globals
+my $t0 = [&gettimeofday()];
 my $logger = undef;
 my $bin_dir = undef;
 my $etc_dir = undef;
@@ -81,7 +85,8 @@ my $site_url = undef;
 my $version = undef;
 my $revision = undef;
 my $release = undef;
-my @cmd = ($0, @ARGV);
+my $progress_log = undef;
+my @cmd = (scalar fileparse($0), @ARGV);
 
 
 my @jobs = ();
@@ -127,6 +132,52 @@ sub initialise {
   $release = '@ARCHIVE_DATE@';
 }
 
+sub init_progress_log {
+  my ($out_dir) = @_;
+  my $progress_log_filename = catfile($out_dir, 'progress_log.txt');
+  sysopen($progress_log, $progress_log_filename, 
+    O_CREAT | O_TRUNC | O_WRONLY) or die("Failed to create progress log file");
+  # disable output buffering as this is meant to document when things go wrong
+  my $old_fh = select($progress_log); $| = 1; select($old_fh);
+}
+
+sub time_allocate {
+  my ($opts, $stage) = @_;
+  # no limit unless maximum time set
+  return undef unless $opts->{TIME};
+  # calculate how long we had originally
+  my $o = 60 * $opts->{TIME};
+  # calculate how many seconds we have left
+  my $r = $o - int(&tv_interval($t0, [&gettimeofday()]) + 0.5);
+ 
+  my $meme_ratio = 34;
+  my $dreme_ratio = 34;
+  my $centrimo_ratio = 17;
+  my $tomtom_ratio = 5;
+
+  my $left;
+
+  if ($stage eq 'meme') {
+    $left = $meme_ratio + $dreme_ratio + $centrimo_ratio + (3 * $tomtom_ratio);
+    return int($r * ($meme_ratio / $left));
+  } elsif ($stage eq 'dreme') {
+    $left = $dreme_ratio + $centrimo_ratio + (3 * $tomtom_ratio);
+    return int($r * ($dreme_ratio / $left));
+  } elsif ($stage eq 'centrimo') {
+    $left = $centrimo_ratio + (3 * $tomtom_ratio);
+    return int($r * ($centrimo_ratio / $left));
+  } elsif ($stage eq 'meme_tomtom') {
+    $left = 3 * $tomtom_ratio;
+    return int($r * ($tomtom_ratio / $left));
+  } elsif ($stage eq 'dreme_tomtom') {
+    $left = 2 * $tomtom_ratio;
+    return int($r * ($tomtom_ratio / $left));
+  }
+  # note all other stages are essential so will be left to run
+  # even if it looks like we will completely run out of time
+  return int($r); 
+}
+
 #
 # Parse the arguments
 #
@@ -137,9 +188,10 @@ sub arguments {
     CLOBBER => 1, OUT_DIR => 'memechip_out', INDEX_NAME => 'index.html',
     DESCRIPTION => undef, NMEME => $MAXMEMESEQS, CCUT => $CMAX, BFILE => undef, 
     GROUP_WEAK_THRESH => undef, GROUP_THRESH => 0.05, NOREVCOMP => 0,
+    TIME => undef,
     MEME_MINW => undef, MEME_MAXW => undef, MEME_MOD => 'zoops', 
     MEME_NMOTIFS => 3, MEME_MINSITES => undef, MEME_MAXSITES => undef, 
-    MEME_TIME => undef, MEME_P => undef, MEME_PALINDROMES => 0, 
+    MEME_P => undef, MEME_PALINDROMES => 0, 
     DREME_E => undef, DREME_M => undef, CENTRIMO_SCORE => undef, 
     CENTRIMO_MAXWIN => undef, CENTRIMO_ETHRESH => undef,
     SEQUENCES => '', DBS => []};
@@ -173,6 +225,7 @@ sub arguments {
     },
     'nmeme=i'           => \$options->{NMEME},
     'ccut=i'            => \$options->{CCUT},
+    'time=i'            => \$options->{TIME},
     'db=s'              => \@{$options->{DBS}},
     'bfile=s'           => \$options->{BFILE},
     'group-thresh=f'    => \$options->{GROUP_THRESH},
@@ -184,7 +237,6 @@ sub arguments {
     'meme-nmotifs=i'    => \$options->{MEME_NMOTIFS}, 
     'meme-minsites=i'   => \$options->{MEME_MINSITES},
     'meme-maxsites=i'   => \$options->{MEME_MAXSITES},
-    'meme-time=i'       => \$options->{MEME_TIME},
     'meme-p=s'          => \$options->{MEME_P},
     'meme-pal'          => \$options->{MEME_PALINDROMES},
     'dreme-e=f'         => \$options->{DREME_E},
@@ -229,6 +281,10 @@ sub arguments {
   # check ccut
   if ($options->{CCUT} < $MINMEMESEQW && $options->{CCUT} != 0) {
     push(@errors, "Value \"$options->{CCUT}\" invalid for option ccut (must be >= $MINMEMESEQW or 0)");
+  }
+  # check time
+  if (defined($options->{TIME}) && $options->{TIME} < 1) {
+    push(@errors, "Value \"$options->{TIME}\" invalid for option time (must be >= 1)");
   }
   # check meme mode
   if ($options->{MEME_MOD} !~ m/^(oops|zoops|anr)$/) {
@@ -335,6 +391,32 @@ sub nmotifs {
   return 0;
 }
 
+sub log_10_to_str {
+  my ($value, $prec) = @_;
+  my ($m, $e);
+  $e = floor($value);
+  $m = 10 ** ($value - $e);
+
+  # check that rounding up won't cause a 9.9999 to go to a 10
+  if ($m + (.5 * (10 ** -$prec)) >= 10) {
+    $m = 1;
+    $e += 1;
+  }
+  return sprintf("%.*fe%+04.0f", $prec, $m, $e);
+}
+
+sub str_to_log_10 {
+  my ($str) = @_;
+  my ($m, $e);
+  $m = 1;
+  $e = 0;
+  if ($str =~ m/^\+?(\d*\.?\d+)(?:[eE]([+-]?\d+))?$/) {
+    $m = $1;
+    $e = $2 if (defined($2));
+  }
+  return (log($m) / log(10)) + $e;
+}
+
 #
 # Run a job and do something with the command line and stuff...
 #
@@ -346,6 +428,7 @@ sub run_job {
     my $reg = $registry->{$require};
     unless (defined($reg) && $reg->{status} == 0) {
       $logger->warn("skipped $name due to missing requirement $require") if $logger;
+      print $progress_log "Skipped $name due to missing requirement $require\n";
       print "WARNING: skipped $name due to missing requirement $require.\n";
       return; # missing requirement
     }
@@ -367,12 +450,18 @@ sub run_job {
   my $cmd;
   $cmd = &ExecUtils::stringify_args2(%{$job});
   # echo the command
-  print $cmd, "\n" if ($opts->{ECHO});
   $logger->debug("About to invoke: $cmd") if $logger;
+  print $progress_log "Invoking:\n  $cmd\n";
+  print $cmd, "\n" if ($opts->{ECHO});
   # run the command
   my $time;
-  my $status = &ExecUtils::invoke(%{$job}, %msg, TMPDIR => $temp_dir, TIME => \$time); 
+  my $oot; # out of time flag
+  my $status = &ExecUtils::invoke(%{$job}, %msg, TMPDIR => $temp_dir,
+    TIME => \$time, OOT => \$oot); 
   $logger->debug("Finished invoke of $name with status $status") if $logger;
+  print $progress_log "Finished invoke:\n".
+      "  name: $name  status: $status  time: $time" . 
+      ($oot ? "  (ran out of time!)\n" : "\n");
   # echo messages
   if (-s $msg_file && $opts->{ECHO} && !$suppress_messages) {
     my $fh;
@@ -394,7 +483,7 @@ sub run_job {
   # store the result
   my $entry = {name => $name, cmd => $cmd, dir => $out_dir, 
     messages => $msg_file, status => $status, time => $time, 
-    outputs => $outputs};
+    oot => $oot, outputs => $outputs};
   $registry->{$name} = $entry;
   push(@jobs, $entry); 
 }
@@ -536,11 +625,12 @@ sub parse_motifs {
   close($fh);
   $parser->parse_done();
   my @motifs = $parser->get_motifs();
+  @motifs = grep {$_->{evalue} <= 1;} @motifs;
   foreach my $motif (@motifs) {
     $motif->{bg} = $bg;
     $motif->{db} = $db;
     $motif->{prog} = $prog;
-    $motif->{sig} = $motif->{evalue};
+    $motif->{sig} = &str_to_log_10($motif->{evalue});
   }
   return @motifs;
 }
@@ -551,7 +641,8 @@ sub parse_motifs {
 sub meme {
   $logger->trace("call meme") if $logger;
   my ($opts, $registry, $seqs) = @_;
-
+  # calculate the time avaliable to run MEME
+  my $timeout = &time_allocate($opts, 'meme');
   my $meme_dir = catdir($opts->{OUT_DIR}, "meme_out");
   my @args = (
     $seqs->{SUBSAMPLED}, '-oc', $meme_dir, '-dna', 
@@ -561,13 +652,15 @@ sub meme {
   );
   push(@args, '-minsites', $opts->{MEME_MINSITES}) if (defined($opts->{MEME_MINSITES}));
   push(@args, '-maxsites', $opts->{MEME_MAXSITES}) if (defined($opts->{MEME_MAXSITES}));
-  push(@args, '-time', $opts->{MEME_TIME}) if (defined($opts->{MEME_TIME}));
+  # try to give MEME 60 seconds to finish before the timeout
+  push(@args, '-time', ($timeout > 60 ? $timeout - 60 : 1)) if ($timeout);
   push(@args, '-p', $opts->{MEME_P}) if (defined($opts->{MEME_P}));
   push(@args, '-revcomp') unless $opts->{NOREVCOMP};
+  push(@args, '-pal') if $opts->{MEME_PALINDROMES};
   push(@args,'-nostatus') unless $opts->{APP_VERBOSITY} >= 2;
   &run_job($opts, $registry, 'meme', ['bg', 'sample_seqs'], 
-      {PROG => 'meme', BIN => $bin_dir, ARGS => \@args}, 0, [
-        {FILE => catfile($meme_dir, 'meme.html'), NAME => 'MEME HTML'}, 
+      {PROG => 'meme', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
+      0,[{FILE => catfile($meme_dir, 'meme.html'), NAME => 'MEME HTML'}, 
         {FILE => catfile($meme_dir, 'meme.txt'), NAME => 'MEME text'}, 
         {FILE => catfile($meme_dir, 'meme.xml'), NAME => 'MEME XML'}
       ]);
@@ -586,17 +679,20 @@ sub meme {
 sub dreme {
   $logger->trace("call dreme") if $logger;
   my ($opts, $registry, $seqs) = @_;
-
+  # calculate the time avaliable to run DREME
+  my $timeout = &time_allocate($opts, 'dreme');
   my $dreme_dir = catdir($opts->{OUT_DIR}, "dreme_out");
   my @args = (
     '-v', $opts->{APP_VERBOSITY}, '-oc', $dreme_dir, 
     '-p', $seqs->{CENTERED}, '-n', $seqs->{SHUFFLED}, '-png');
   push(@args, '-norc') if $opts->{NOREVCOMP};
+  # try to give DREME 60 seconds to finish before the timeout
+  push(@args, '-t', ($timeout > 60 ? $timeout - 60 : 1)) if ($timeout);
   push(@args, '-e', $opts->{DREME_E}) if defined($opts->{DREME_E});
   push(@args, '-m', $opts->{DREME_M}) if defined($opts->{DREME_M});
   &run_job($opts, $registry, 'dreme', ['center_seqs', 'shuffle_seqs'], {
-      PROG => 'dreme', BIN => $bin_dir, ARGS => \@args}, 0, [
-        {FILE => catfile($dreme_dir, 'dreme.html'), NAME => 'DREME HTML'},
+      PROG => 'dreme', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
+      0, [{FILE => catfile($dreme_dir, 'dreme.html'), NAME => 'DREME HTML'},
         {FILE => catfile($dreme_dir, 'dreme.txt'), NAME => 'DREME text'},
         {FILE => catfile($dreme_dir, 'dreme.xml'), NAME => 'DREME XML'}
       ]);
@@ -616,7 +712,8 @@ sub dreme {
 sub centrimo {
   $logger->trace("call centrimo") if $logger;
   my ($opts, $registry, $seqs, $motifs) = @_;
-
+  # calculate the time avaliable to run CentriMo
+  my $timeout = &time_allocate($opts, 'centrimo');
   my @alphabet = ('A', 'C', 'G', 'T');
   my @motif_inputs = ();
   my @db_map = ();
@@ -645,8 +742,8 @@ sub centrimo {
   push(@args, '-norc') if $opts->{NOREVCOMP};
   push(@args, $seqs->{ORIGINAL}, @motif_inputs);
   &run_job($opts, $registry, 'centrimo', ['bg'], {
-      PROG => 'centrimo', BIN => $bin_dir, ARGS => \@args}, 0, [
-        {FILE => catfile($centrimo_dir, 'centrimo.html'), NAME => 'CentriMo HTML'},
+      PROG => 'centrimo', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
+      0, [{FILE => catfile($centrimo_dir, 'centrimo.html'), NAME => 'CentriMo HTML'},
         {FILE => catfile($centrimo_dir, 'site_counts.txt'), NAME => 'Site Counts'}
       ]);
 
@@ -691,7 +788,7 @@ sub centrimo {
         pspm => {}, centrimo_sites => $info_motif->{sites},
         centrimo_total_sites => $info_motif->{total_sites},
         centrimo_log_pvalue => $info_motif->{log_pvalue},
-        sig => exp($info_motif->{log_pvalue} + $log_tested)
+        sig => ($info_motif->{log_pvalue} + $log_tested) / log(10)
       };
       for (my $a = 0; $a < scalar(@alphabet); $a++) {
         my @column = ();
@@ -717,14 +814,15 @@ sub tomtom {
   return unless &nmotifs($registry, $prog) > 0;
 
   my $job_name = $prog.'_tomtom';
+  my $timeout = &time_allocate($opts, $job_name);
   my $input_motifs = catfile($registry->{$prog}->{dir}, $prog.'.xml');
   my $tomtom_dir = catdir($opts->{OUT_DIR}, $prog.'_tomtom_out');
   my @args = ('-verbosity', $opts->{APP_VERBOSITY}, '-oc', $tomtom_dir, 
     '-min-overlap', 5, '-dist', 'pearson', '-evalue', '-thresh', 1.0, '-no-ssc',
     '-bfile', $seqs->{BFILE}, $input_motifs, @{$opts->{DBS}});
   &run_job($opts, $registry, $job_name, ['bg', $prog], {
-      PROG => 'tomtom', BIN => $bin_dir, ARGS => \@args}, 0, [
-        {FILE => catfile($tomtom_dir, 'tomtom.html'), NAME => 'TOMTOM HTML'},
+      PROG => 'tomtom', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
+      0, [{FILE => catfile($tomtom_dir, 'tomtom.html'), NAME => 'TOMTOM HTML'},
         {FILE => catfile($tomtom_dir, 'tomtom.txt'), NAME => 'TOMTOM text'},
         {FILE => catfile($tomtom_dir, 'tomtom.xml'), NAME => 'TOMTOM XML'}
       ]);
@@ -788,7 +886,7 @@ sub align {
   $logger->trace("call align") if $logger;
   my ($opts, $registry, $motifs) = @_;
 
-  return unless (@{$motifs});
+  return [] unless (@{$motifs});
 
   @{$motifs} = sort {$a->{sig} <=> $b->{sig}} @{$motifs};
   my @aligns = ();
@@ -818,7 +916,7 @@ sub align {
       PROG => 'tomtom', BIN => $bin_dir, ARGS => \@args, OUT_FILE => $align_file}, 1, [
         {FILE => $align_file, NAME => 'Motif Alignment'}
       ]);
-  return unless &job_ok($registry, 'align');
+  return [] unless &job_ok($registry, 'align');
 
   # read in the alignment
   sysopen($fh, $align_file, O_RDONLY);
@@ -925,6 +1023,7 @@ sub align {
 
 sub output {
   $logger->trace("call output") if $logger;
+  print $progress_log "Writing output\n";
   my ($opts, $registry, $seqs, $db_counts, $motifs, $align) = @_;
   my @alph = qw(A C G T);
   my $htmlwr = new HtmlMonolithWr($etc_dir, 'meme-chip_template.html', 
@@ -945,6 +1044,7 @@ sub output {
     $jsonwr->str_prop('name', $job->{name});
     $jsonwr->str_prop('cmd', $job->{cmd});
     $jsonwr->num_prop('status', $job->{status});
+    $jsonwr->bool_prop('oot', $job->{oot});
     $jsonwr->num_prop('time', $job->{time});
     if (-e $job->{messages}) {
       $jsonwr->str_prop('messages_file', abs2rel(abs_path($job->{messages}), $out_dir))
@@ -1004,10 +1104,10 @@ sub output {
     $jsonwr->str_prop('id', $motif->{id});
     $jsonwr->str_prop('alt', $motif->{alt}) if ($motif->{alt});
     $jsonwr->num_prop('len', $motif->{width});
-    $jsonwr->num_prop('motif_evalue', $motif->{evalue});
-    $jsonwr->num_prop('motif_nsites', $motif->{sites});
+    $jsonwr->str_prop('evalue', $motif->{evalue});
+    $jsonwr->num_prop('sites', $motif->{sites});
     $jsonwr->str_prop('url', $motif->{url}) if ($motif->{url});
-    $jsonwr->num_prop('sig', $motif->{sig});
+    $jsonwr->str_prop('sig', &log_10_to_str($motif->{sig}, 1));
     $jsonwr->property('pwm');
     $jsonwr->start_array_value();
     for (my $j = 0; $j < $motif->{width}; $j++) {
@@ -1062,6 +1162,7 @@ sub main {
   &initialise();
   my $opts = &arguments();
   mkpath($opts->{OUT_DIR}) unless (-e $opts->{OUT_DIR});
+  &init_progress_log($opts->{OUT_DIR});
   my $registry = {};
   my $seqs = &sequences($opts, $registry);
   my @motifs = ();
@@ -1071,8 +1172,9 @@ sub main {
   &tomtom($opts, $registry, $seqs, \@motifs, 'meme');
   &tomtom($opts, $registry, $seqs, \@motifs, 'dreme');
   my $align = &align($opts, $registry, \@motifs);
-
   &output($opts, $registry, $seqs, \@db_counts, \@motifs, $align);
+  print $progress_log "Done\n";
+  close($progress_log);
   $logger->trace("done");
 }
 

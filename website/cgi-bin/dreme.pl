@@ -85,10 +85,12 @@ sub check_parameters {
 
   my ($use_pasted, $name);
   $use_pasted = $utils->param_bool($q, 'pos_use_pasted');
+  # need to enforce scalar evaluation as the param function returns an empty 
+  # array when the parameter is undefined
   ($d{POS_FASTA}, undef, $d{POS_NUM}, $d{POS_MIN}, $d{POS_MAX}, 
     $d{POS_AVE}, $d{POS_TOTAL}) = 
-  $utils->get_sequence_data($q->param('pos_pasted'), $q->param('pos_file'), 
-    PASTE => $use_pasted, ALPHA => 'DNA');
+  $utils->get_sequence_data(scalar $q->param('pos_pasted'), 
+    scalar $q->param('pos_file'), PASTE => $use_pasted, ALPHA => 'DNA');
 
   $name = 'sequences';
   $d{POS_ORIG_NAME} = ($use_pasted ? $name : fileparse($q->param('pos_file')));
@@ -99,8 +101,9 @@ sub check_parameters {
 
     ($d{NEG_FASTA}, undef, $d{NEG_NUM}, $d{NEG_MIN}, $d{NEG_MAX}, 
       $d{NEG_AVE}, $d{NEG_TOTAL}) = 
-    $utils->get_sequence_data($q->param('neg_pasted'), $q->param('neg_file'), 
-      NAME => 'comparative sequences', PASTE => $use_pasted, ALPHA => 'DNA');
+    $utils->get_sequence_data(scalar $q->param('neg_pasted'), 
+      scalar $q->param('neg_file'), NAME => 'comparative sequences', 
+      PASTE => $use_pasted, ALPHA => 'DNA');
 
     $name = 'comparative_sequences';
     $d{NEG_ORIG_NAME} = ($use_pasted ? $name : fileparse($q->param('neg_file')));

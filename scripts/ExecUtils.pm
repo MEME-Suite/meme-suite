@@ -39,23 +39,31 @@ use Time::HiRes qw(gettimeofday tv_interval);
 # ERR_FILE => file name or handle to store stderr
 # ERR_VAR => reference to variable to store stderr
 # ERR_NAME => the displayed name for the destination of stderr
-# CHECK_STATUS => true to die on bad status codes
-# TRUNCATE => true to truncate output files if they exist
-# CMD => reference to store a human readable form of the command run
-# TIME => reference to store the running time in seconds (floating point)
+# TRUNCATE => true to truncate output files if they exist (default true!)
 # TMPDIR => directory to create temporary files
 # NICE => the level of nicing to use (niceing disabled by default)
+# TIMEOUT => time (in seconds) to run child process before timing out
+# TIME => reference to store the running time in seconds (floating point)
+# CMD => reference to store a human readable form of the command run
+# OOT => reference to store if the command ran out of time (hit timeout)
+# CHECK_STATUS => true to die on bad status codes
 # 
 sub invoke {
   my %opts = @_;
   my $logger = $opts{LOGGER};
-  $logger->trace("sub invoke") if $logger;
-  # output truncates?
-  $opts{TRUNCATE} = 1 unless defined $opts{TRUNCATE};
-  my $dir = ($opts{TRUNCATE} ? '>' : '>>'); #direction
-  # temp file directory
-  my $tmpdir = ($opts{TMPDIR} ? $opts{TMPDIR} : &tmpdir());
-  # get niceing
+  $logger->trace("call invoke") if $logger;
+  # check that the IO redirection options make sense
+  die("Both IN_FILE and IN_VAR specified!") if (defined($opts{IN_FILE}) && defined($opts{IN_VAR}));
+  die("Both ALL_FILE and ALL_VAR specified!") if (defined($opts{ALL_FILE}) && defined($opts{ALL_VAR}));
+  if (defined($opts{ALL_FILE}) || defined($opts{ALL_VAR})) {
+    die("OUT_FILE incompatible with ALL_xxx") if (defined($opts{OUT_FILE}));
+    die("OUT_VAR incompatible with ALL_xxx") if (defined($opts{OUT_VAR}));
+    die("ERR_FILE incompatible with ALL_xxx") if (defined($opts{ERR_FILE}));
+    die("ERR_VAR incompatible with ALL_xxx") if (defined($opts{ERR_VAR}));
+  }
+  die("Both OUT_FILE and OUT_VAR specified!") if (defined($opts{OUT_FILE}) && defined($opts{OUT_VAR}));
+  die("Both ERR_FILE and ERR_VAR specified!") if (defined($opts{ERR_FILE}) && defined($opts{ERR_VAR}));
+  # nice level
   my @nice = ();
   if (defined($opts{NICE})) {
     if ($opts{NICE} !~ m/^[+-]?\d+$/ || 
@@ -64,151 +72,124 @@ sub invoke {
     }
     push(@nice, 'nice', '-n', int($opts{NICE}));
   }
-  # get program
-  my $prog = $opts{PROG};
-  die("No program passed to invoke") unless defined($prog);
-  my $exe = (defined($opts{BIN}) ? &catfile($opts{BIN}, $prog) : $prog);
-  # get args
-  my $args_ref = $opts{ARGS};
-  my @args = ();
-  if (defined($args_ref)) {
-    @args = @{$args_ref};
+  # program
+  die("No program passed to invoke") unless defined($opts{PROG});
+  my $exe = (defined($opts{BIN}) ? &catfile($opts{BIN}, $opts{PROG}) : $opts{PROG});
+  # program arguments
+  my @args = (defined($opts{ARGS}) ? @{$opts{ARGS}} : ());
+  # timeout
+  my $timeout = (defined($opts{TIMEOUT}) ? $opts{TIMEOUT} : 0);
+  # pick temporary directory
+  my $temp_dir = ($opts{TMPDIR} ? $opts{TMPDIR} : &tmpdir());
+  # should files be truncated before writing?
+  my $truncate = (defined($opts{TRUNCATE}) ? $opts{TRUNCATE} : 1);
+  my $mode = ($truncate ? '>' : '>>');
+  # make a temporary file to hold the variable for standard input
+  my ($in_var_fh, $in_var_fn);
+  if (defined($opts{IN_VAR})) {
+    ($in_var_fh, $in_var_fn) = &tempfile('stdin_XXXXXXXXXX', DIR => $temp_dir, UNLINK => 1);
+    print $in_var_fh (ref($opts{IN_VAR}) ? ${$opts{IN_VAR}} : $opts{IN_VAR});
+    seek($in_var_fh, 0, SEEK_SET); # rewind file
   }
-  # check if we're redirecting stdin
-  my ($in_old, $in_tmp, $in_nam);
-  if (defined($opts{IN_FILE}) || defined($opts{IN_VAR})) {
-    $logger->trace("invoke - redirecing stdin") if $logger;
-    # save stdin
-    open($in_old, "<&STDIN") or die("Can't dup STDIN: $!");
-    # redirect stdin
-    if (defined($opts{IN_FILE})) { # read stdin from specified file
-      if (ref($opts{IN_FILE})) { # file handle (we hope)
-        my $handle = $opts{IN_FILE};
-        open(STDIN, '<&', $handle) or die("Can't redirect STDIN: $!");
-      } else { # file name (we hope)
-        my $name = $opts{IN_FILE};
-        open(STDIN, '<', $name) or die("Can't redirect STDIN: $!");
-      }
-    } else { # read stdin from a temp file which we preload with the var
-      $in_tmp = &tempfile('stdin_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1); # make a temporary file
-      my $var = $opts{IN_VAR}; # variable could be passed as a ref or scalar
-      my $var_ref = (ref($var) ? $var : \$var);
-      print $in_tmp ${$var_ref}; # write variable to file
-      seek($in_tmp, 0, SEEK_SET); # rewind file
-      open(STDIN, '<&', $in_tmp) or die("Can't redirect STDIN: $!");
-    }
+  # make a temporary file to hold the variable for standard output
+  my ($out_var_fh, $out_var_fn);
+  if (defined($opts{OUT_VAR})) {
+    ($out_var_fh, $out_var_fn) = &tempfile('stdout_XXXXXXXXXX', DIR => $temp_dir, UNLINK => 1);
   }
-  # check for output redirection
-  my ($out_old, $err_old);
-  my ($all_tmp, $out_tmp, $err_tmp);
-  if (defined($opts{ALL_FILE}) || defined($opts{ALL_VAR})) {
-    $logger->trace("invoke - redirecing output") if $logger;
-    # save stdout and stderr
-    open($out_old, ">&STDOUT") or die("Can't dup STDOUT: $!");
-    open($err_old, ">&STDERR") or die("Can't dup STDERR: $!");
-    # redirect stdout and stderr
-    if (defined($opts{ALL_FILE})) { # send output to specified file
-      truncate($opts{ALL_FILE}, 0) if ($opts{TRUNCATE});
-      if (ref($opts{ALL_FILE})) { # file handle (we hope)
-        my $handle = $opts{ALL_FILE};
-        open(STDOUT, '>>&', $handle) or die("Can't redirect STDOUT: $!");
-        open(STDERR, '>>&', $handle) or die("Can't redirect STDERR: $!");
-      } else { # file name (we hope)
-        my $name = $opts{ALL_FILE};
-        open(STDOUT, '>>', $name) or die("Can't redirect STDOUT: $!");
-        open(STDERR, '>>', $name) or die("Can't redirect STDERR: $!");
-      }
-    } else {
-      $all_tmp = &tempfile('allout_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1); # make a temporary file
-      open(STDOUT, '>>&', $all_tmp) or die("Can't redirect STDOUT: $!");
-      open(STDERR, '>>&', $all_tmp) or die("Can't redirect STDERR: $!");
-    }
-    # turn off buffering so output order is maintained
-    my $oldfh;
-    $oldfh = select(STDOUT);
-    $| = 1;
-    select(STDERR);
-    $| = 1;
-    select($oldfh);
-    # update command
-  } else {
-    # check if we're redirecting stdout
-    if (defined($opts{OUT_FILE}) || defined($opts{OUT_VAR})) {
-    $logger->trace("invoke - redirecing stdout") if $logger;
-      # save stdout
-      open($out_old, ">&STDOUT") or die("Can't dup STDOUT: $!");
-      # redirect stdout
-      if (defined($opts{OUT_FILE})) { # send stdout to specified file
-        if (ref($opts{OUT_FILE})) { # file handle (we hope)
-          my $handle = $opts{OUT_FILE};
-          open(STDOUT, $dir.'&', $handle) or die("Can't redirect STDOUT: $!");
-        } else { # file name (we hope)
-          my $name = $opts{OUT_FILE};
-          open(STDOUT, $dir, $name) or die("Can't redirect STDOUT: $!");
-        }
-      } else { # send stdout to a temp file which we can read in to the var
-        $out_tmp = &tempfile('stdout_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1); # make a temporary file
-        open(STDOUT, '>&', $out_tmp) or die("Can't redirect STDOUT: $!");
-      }
-    }
-    # check if we're redirecting stderr
-    if (defined($opts{ERR_FILE}) || defined($opts{ERR_VAR})) {
-    $logger->trace("invoke - redirecing stderr") if $logger;
-      # save stderr
-      open($err_old, ">&STDERR") or die("Can't dup STDERR: $!");
-      # redirect stderr
-      if (defined($opts{ERR_FILE})) { # send stderr to specified file
-        if (ref($opts{ERR_FILE})) { # file handle (we hope)
-          my $handle = $opts{ERR_FILE};
-          open(STDERR, $dir.'&', $handle) or die("Can't redirect STDERR: $!");
-        } else { # file name (we hope)
-          my $name = $opts{ERR_FILE};
-          open(STDERR, $dir, $name) or die("Can't redirect STDERR: $!");
-        }
-      } else { # send stderr to a temp file which we can read in to the var
-        $err_tmp = &tempfile('stderr_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1); # make a temporary file
-        open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
-      }
-    }
+  # make a temporary file to hold the variable for standard error
+  my ($err_var_fh, $err_var_fn);
+  if (defined($opts{ERR_VAR})) {
+    ($err_var_fh, $err_var_fn) = &tempfile('stderr_XXXXXXXXXX', DIR => $temp_dir, UNLINK => 1);
   }
-  # record the time before starting the program
-  $logger->trace("invoke - recording start time") if $logger;
+  # make a temporary file to hold the variable for standard out + err
+  my ($all_var_fh, $all_var_fn);
+  if (defined($opts{ALL_VAR})) {
+    ($all_var_fh, $all_var_fn) = &tempfile('stdall_XXXXXXXXXX', DIR => $temp_dir, UNLINK => 1);
+  }
+  # record the start time
   my $t0 = [&gettimeofday()];
-  # run the command
-  $logger->trace("invoke - running") if $logger;
-  my $status = system(@nice, $exe, @args);
-  # record the time after completing the program
-  $logger->trace("invoke - recording end time") if $logger;
+  # now split into two processes
+  my $pid = fork();
+  if ($pid == 0) { # child process
+    # setup standard input redirect
+    my $in_file = (defined($in_var_fh) ? $in_var_fh : $opts{IN_FILE});
+    if (defined($in_file)) {
+      open(STDIN, (ref($in_file) ? '<&' : '<'), $in_file) or die("Can't redirect STDIN: $!");
+    }
+    # the file to redirect all output to
+    my $all_file = (defined($all_var_fh) ? $all_var_fh : $opts{ALL_FILE});
+    if (defined($all_file) && $truncate) {
+      # can not use the truncate mode (as file opened twice)
+      $mode = '>>';
+      # so use the truncate method instead.
+      truncate($all_file, 0);
+    }
+    # setup standard output redirect
+    my $out_file = (defined($all_file) ? $all_file : (defined($out_var_fh) ? $out_var_fh : $opts{OUT_FILE}));
+    if (defined($out_file)) {
+      open(STDOUT, (ref($out_file) ? $mode.'&' : $mode), $out_file) or die("Can't redirect STDOUT: $!");
+    }
+    # setup standard error redirect
+    my $err_file = (defined($all_file) ? $all_file : (defined($err_var_fh) ? $err_var_fh : $opts{ERR_FILE}));
+    if (defined($err_file)) {
+      open(STDERR, (ref($err_file) ? $mode.'&' : $mode), $err_file) or die("Can't redirect STDERR: $!");
+    }
+    # disable buffering if redirecting both to the same file so output order will remain the same
+    if (defined($all_file)) {
+      my $old_fh = select(STDOUT); $| = 1; select(STDERR); $| = 1;
+      select($old_fh);
+    }
+    # run the program, this call shouldn't return unless it fails
+    exec(@nice, $exe, @args);
+    die("Exec failed");
+  }
+  # parent process continues
+  # now try to wait for the child process
+  my $status = -1;
+  my $oot = 0;#FALSE
+  if (defined($pid)) { # fork worked
+    # setup alarm handler
+    local $SIG{ALRM} = sub {
+      die("Timeout!\n");
+    };
+    eval {
+      alarm($timeout); # set alarm to stop us if the process takes too long
+      waitpid($pid, 0); # wait for the child process to exit
+      alarm(0); # clear the alarm
+    };
+    if ($@) {
+      if ($@ eq "Timeout!\n") {
+        $oot = 1;#TRUE
+        # tell child process to terminate
+        my $SIGTERM = 15;
+        kill($SIGTERM, $pid);
+        # wait for it to quit
+        waitpid($pid, 0);
+      } else {
+        die($@); # throw non-timeout related errors
+      }
+    }
+    $status = $?
+  }
+  # record the end time
   my $t1 = [&gettimeofday()];
   # check if the caller wants the elapsed time
   if (defined($opts{TIME})) {
     ${$opts{TIME}} = &tv_interval($t0, $t1);
   }
-  # reset file descriptors
-  if (defined($in_old)) {
-    $logger->trace("invoke - reseting stdin") if $logger;
-    open(STDIN, "<&", $in_old) or die("Can't reset STDIN: $!");
+  # close and unlink input temporary file
+  if (defined($in_var_fh)) {
+    close($in_var_fh);
+    unlink($in_var_fn);
   }
-  if (defined($out_old)) {
-    $logger->trace("invoke - reseting stdout") if $logger;
-    open(STDOUT, ">&", $out_old) or die("Can't reset STDOUT: $!");
-  }
-  if (defined($err_old)) {
-    $logger->trace("invoke - reseting stderr") if $logger;
-    open(STDERR, ">&", $err_old) or die("Can't reset STDERR: $!");
-  }
-  # close stdin temporary file
-  close($in_tmp) if (defined($in_tmp));
-  # rewind, slurp and close temporary files
-  ${$opts{ALL_VAR}} = &rewind_slurp_close($all_tmp) if (defined($all_tmp));
-  ${$opts{OUT_VAR}} = &rewind_slurp_close($out_tmp) if (defined($out_tmp));
-  ${$opts{ERR_VAR}} = &rewind_slurp_close($err_tmp) if (defined($err_tmp));
-
+  # rewind, slurp, close and unlink output temporary files
+  ${$opts{ALL_VAR}} = &rewind_slurp_close($all_var_fh, $all_var_fn) if $all_var_fh;
+  ${$opts{OUT_VAR}} = &rewind_slurp_close($out_var_fh, $out_var_fn) if $out_var_fh;
+  ${$opts{ERR_VAR}} = &rewind_slurp_close($err_var_fh, $err_var_fn) if $err_var_fh;
+  # now check the status (if the caller requests it)
   if ($opts{CHECK_STATUS}) {
-    $logger->trace("invoke - checking status") if $logger;
-    # check status
     if ($status == -1) {
-      die("Failed to execute command '". &stringify_args2(%opts) . "': $!");
+      die("Failed to execute command '". &stringify_args2(%opts) . "'\n");
     } elsif ($status & 127) {
       die(sprintf("Process executing command '%s' died with signal %d, %s coredump.",
           &stringify_args2(%opts), ($status & 127), ($status & 128) ? 'with' : 'without'));
@@ -217,11 +198,15 @@ sub invoke {
           &stringify_args2(%opts), $? >> 8));
     }
   }
+  # store a human readable version of the command
   if (defined($opts{CMD})) {
     ${$opts{CMD}} = &stringify_args2(%opts);
   }
-
-  $logger->trace("invoke - returning") if $logger;
+  # store if the timeout occured
+  if (defined($opts{OOT})) {
+    ${$opts{OOT}} = $oot;
+  }
+  # finally return the status of the called program
   return $status;
 }
 
@@ -304,9 +289,15 @@ sub stringify_args2 {
 
 
 sub rewind_slurp_close {
-  my ($fh) = @_;
+  my ($fh, $fn) = @_;
+  return unless defined($fh);
   seek($fh, 0, SEEK_SET);
   my $content = do {local $/ = undef; <$fh>};
-  close($fh);
+  if (defined($fn)) {
+    close($fh);
+    unlink($fn);
+  } else {
+    close($fh);
+  }
   return $content;
 }

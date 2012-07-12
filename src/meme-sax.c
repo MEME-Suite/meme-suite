@@ -593,12 +593,12 @@ static void end_ele_nmotifs(PS_T *ps) {
  * MEME > model > /evalue_threshold
  ****************************************************************************/
 static void end_ele_evalue_threshold(PS_T *ps) {
-  double evalue_threshold;
-  if (ld_double(ps->characters.buffer, &evalue_threshold)) {
+  double log10_evalue_threshold;
+  if (ld_log10_ev(ps->characters.buffer, &log10_evalue_threshold)) {
     error(ps, "Couldn't parse evalue threshold from \"%s\"\n", ps->characters.buffer);
   }
   if (ps->callbacks->handle_evalue_threshold && ps->state != PS_ERROR) {
-    ps->callbacks->handle_evalue_threshold(ps->user_data, evalue_threshold);
+    ps->callbacks->handle_evalue_threshold(ps->user_data, log10_evalue_threshold);
   }
 }
 
@@ -951,21 +951,27 @@ static void end_ele_background_frequencies(PS_T *ps) {
 static void start_ele_motif(PS_T *ps, const xmlChar **attrs) {
   char *id, *name, *url;
   int width, sites;
-  double ic, re, llr, evalue, bayes_threshold, elapsed_time;
+  double ic, re, llr, log10evalue, bayes_threshold, elapsed_time;
 
-  char* names[11] = {"bayes_threshold", "e_value", "elapsed_time", "ic", "id", "llr", "name", "re", "sites", "url", "width"};
-  int (*parsers[11])(char*, void*) = {ld_double, ld_double, ld_double, ld_double, ld_str, ld_double, ld_str, ld_double, ld_int, ld_str, ld_int};
-  void *data[11] = {&bayes_threshold, &evalue, &elapsed_time, &ic, &id, &llr, &name, &re, &sites, &url, &width};
-  BOOLEAN_T required[11] = {TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, TRUE};
+  char* names[11] = {"bayes_threshold", "e_value", "elapsed_time", 
+    "ic", "id", "llr", "name", "re", "sites", "url", "width"};
+  int (*parsers[11])(char*, void*) = {ld_double, ld_log10_ev, ld_double, 
+    ld_double, ld_str, ld_double, ld_str, ld_double, ld_int, ld_str, ld_int};
+  void *data[11] = {&bayes_threshold, &log10evalue, &elapsed_time, 
+    &ic, &id, &llr, &name, &re, &sites, &url, &width};
+  BOOLEAN_T required[11] = {TRUE, TRUE, TRUE, 
+    TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, TRUE};
   BOOLEAN_T done[11];
 
   // set url default
   url = "";
 
-  parse_attributes(meme_attr_parse_error, ps, "motif", attrs, 11, names, parsers, data, required, done);
+  parse_attributes(meme_attr_parse_error, ps, "motif", attrs, 11, names, 
+      parsers, data, required, done);
 
   if (ps->callbacks->start_motif && ps->state != PS_ERROR) {
-    ps->callbacks->start_motif(ps->user_data, id, name, width, sites, llr, ic, re, bayes_threshold, evalue, elapsed_time, url);
+    ps->callbacks->start_motif(ps->user_data, id, name, width, sites, llr, ic, 
+        re, bayes_threshold, log10evalue, elapsed_time, url);
   }
   meme_push_es(ps, PS_IN_CONTRIBUTING_SITES, ES_ONCE);
   meme_push_es(ps, PS_IN_REGULAR_EXPRESSION, ES_ZERO_OR_ONE);
@@ -987,19 +993,19 @@ static void end_ele_motif(PS_T *ps) {
  ****************************************************************************/
 static void start_ele_scanned_sites(PS_T *ps, const xmlChar **attrs) {
   char *sequence_id;
-  double pvalue;
+  double log10pvalue;
   int num_sites;
 
   char* names[3] = {"num_sites", "pvalue", "sequence_id"};
-  int (*parsers[3])(char*, void*) = {ld_int, ld_double, ld_str};
-  void *data[3] = {&num_sites, &pvalue, &sequence_id};
+  int (*parsers[3])(char*, void*) = {ld_int, ld_log10_pv, ld_str};
+  void *data[3] = {&num_sites, &log10pvalue, &sequence_id};
   BOOLEAN_T required[3] = {TRUE, TRUE, TRUE};
   BOOLEAN_T done[3];
 
   parse_attributes(meme_attr_parse_error, ps, "scanned_sites", attrs, 3, names, parsers, data, required, done);
 
   if (ps->callbacks->start_scanned_sites && ps->state != PS_ERROR) {
-    ps->callbacks->start_scanned_sites(ps->user_data, sequence_id, pvalue, num_sites);
+    ps->callbacks->start_scanned_sites(ps->user_data, sequence_id, log10pvalue, num_sites);
   }
   meme_push_es(ps, PS_IN_SCANNED_SITE, ES_ANY);
 }
@@ -1163,7 +1169,7 @@ static void end_ele_contributing_sites(PS_T *ps) {
 static void start_ele_scanned_site(PS_T *ps, const xmlChar **attrs) {
   char *motif_id;
   int strand, position;
-  double pvalue;
+  double log10pvalue;
 
   strand = 0; //default to none
   char* strand_options[3] = {"minus", "none", "plus"};
@@ -1171,15 +1177,15 @@ static void start_ele_scanned_site(PS_T *ps, const xmlChar **attrs) {
   MULTI_T strand_multi = {.count = 3, .options = strand_options, .outputs = strand_values, .target = &(strand)};
   
   char* names[4] = {"motif_id", "position", "pvalue", "strand"};
-  int (*parsers[4])(char*, void*) = {ld_str, ld_int, ld_double, ld_multi};
-  void *data[4] = {&motif_id, &position, &pvalue, &strand_multi};
+  int (*parsers[4])(char*, void*) = {ld_str, ld_int, ld_log10_pv, ld_multi};
+  void *data[4] = {&motif_id, &position, &log10pvalue, &strand_multi};
   BOOLEAN_T required[4] = {TRUE, TRUE, TRUE, FALSE};
   BOOLEAN_T done[4];
 
   parse_attributes(meme_attr_parse_error, ps, "scanned_site", attrs, 4, names, parsers, data, required, done);
 
   if (ps->callbacks->handle_scanned_site && ps->state != PS_ERROR) {
-    ps->callbacks->handle_scanned_site(ps->user_data, motif_id, (char)strand, position, pvalue);
+    ps->callbacks->handle_scanned_site(ps->user_data, motif_id, (char)strand, position, log10pvalue);
   }
 }
 
@@ -1279,7 +1285,7 @@ static void end_ele_pr_alphabet_matrix(PS_T *ps) {
 static void start_ele_contributing_site(PS_T *ps, const xmlChar **attrs) {
   char *sequence_id;
   int position, strand;
-  double pvalue;
+  double log10pvalue;
 
 
   strand = '\0'; //default to none
@@ -1288,15 +1294,15 @@ static void start_ele_contributing_site(PS_T *ps, const xmlChar **attrs) {
   MULTI_T strand_multi = {.count = 3, .options = strand_options, .outputs = strand_values, .target = &(strand)};
   
   char* names[4] = {"position", "pvalue", "sequence_id", "strand"};
-  int (*parsers[4])(char*, void*) = {ld_int, ld_double, ld_str, ld_multi};
-  void *data[4] = {&position, &pvalue, &sequence_id, &strand_multi};
+  int (*parsers[4])(char*, void*) = {ld_int, ld_log10_pv, ld_str, ld_multi};
+  void *data[4] = {&position, &log10pvalue, &sequence_id, &strand_multi};
   BOOLEAN_T required[4] = {TRUE, TRUE, TRUE, FALSE};
   BOOLEAN_T done[4];
 
   parse_attributes(meme_attr_parse_error, ps, "contributing_site", attrs, 4, names, parsers, data, required, done);
 
   if (ps->callbacks->start_contributing_site && ps->state != PS_ERROR) {
-    ps->callbacks->start_contributing_site(ps->user_data, sequence_id, position, (char)strand, pvalue);
+    ps->callbacks->start_contributing_site(ps->user_data, sequence_id, position, (char)strand, log10pvalue);
   }
   meme_push_es(ps, PS_IN_RIGHT_FLANK, ES_ONCE);
   meme_push_es(ps, PS_IN_SITE, ES_ONCE);
