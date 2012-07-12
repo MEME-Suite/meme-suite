@@ -216,7 +216,7 @@
         }
         //calculate bin count to read in the bin values
         var possible_count = this.graph_margin - this.graph_mlength + 1;
-        var bin_count = Math.floor(possible_count / this.graph_binsize) + (possible_count % this.graph_binsize > 1 ? 1 : 0);
+        var bin_count = Math.floor(possible_count / this.graph_binsize) + (possible_count % this.graph_binsize > 0 ? 1 : 0);
         var i;
         
         //get the bins
