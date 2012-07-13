@@ -378,6 +378,7 @@ typedef struct Dataset {
   int min_key;			// minimum number of key positions in masks
   int max_key;			// miximum number of key positions in masks
   BOOLEAN use_psp;		// create PSP from word logp values if set
+  BOOLEAN use_fet_in_discretize;// use Fisher Exact Test in discretize() if set
   // negative dataset stuff:
   char* negfile;		// name of negative dataset file:
   int kmer;			// size of kmer preserved when shuffling

@@ -45,6 +45,7 @@ static int max_key = 0;			// maximum key width to try
 static int kmer = 4;			// preserve 4-mers when shuffling positive dataset
 static int n_copies = 1;		// make one shuffled copy of each positive sequence
 static BOOLEAN use_psp = TRUE;		// always create PSP from word logp values
+static BOOLEAN use_fet = FALSE;		// use Fisher Exact Test in discretize()
 
 // MEME CLASSIC STUFF
 static BOOLEAN check_syntax = FALSE;	/* exit after checking syntax if true */
@@ -212,7 +213,8 @@ void init_meme(
      DATA_OPTN(1, kmer, <kmer>, \t\tpreserve <kmer> frequencies when shuffling\n\t\t\t\t(default: 4), kmer = atoi(_OPTION_));
      DATA_OPTN(1, ncopies, <ncopies>, \tmake <ncopies> shuffled copies of each seq, n_copies = atoi(_OPTION_));
      DATA_OPTN(1, round, <r>, \t\tround PWM so <r> values of each f_ai\n\t\t\t\t(default: no rounding), rnd = atoi(_OPTION_));
-     FLAG_OPTN(1, no_psp, \t\tdo not use psp, use_psp= FALSE);
+     FLAG_OPTN(1, no_psp, \t\tdo not use psp, use_psp = FALSE);
+     FLAG_OPTN(1, use_fet, \t\tuse FET in discretization step; (default: use MW), use_fet = TRUE);
      USAGE(\t=====================CLASSIC MEME ONLY=============================);
      DATA_OPTN(1, mod, oops|zoops|anr, \tdistribution of motifs,mod = _OPTION_);
      DATA_OPTN(1, nsites, <sites>, \tnumber of sites for each motif, nsites=atof(_OPTION_));
@@ -437,6 +439,7 @@ void init_meme(
   // Set stuff in the dataset.
   dataset->meme_classic = meme_classic;
   dataset->use_psp = use_psp;
+  dataset->use_fet_in_discretize = use_fet;
   dataset->dna = !strcmp(alph, "DNA");
   dataset->invcomp = revcomp;
   dataset->objfun = objfun;
@@ -974,5 +977,12 @@ void init_meme(
   /* announce meme */
   banner("MEME", *text_output);
   fprintf(*text_output, "\n\n");
+  if (!NO_STATUS) {
+    if (meme_classic) {
+      fprintf(stderr, "\nMEME Classic on %s sequences\n\n", alph);
+    } else {
+      fprintf(stderr, "\nMEME %s on %s sequences; (use -classic for MEME Classic)\n\n", objfun_str, alph);
+    }
+  }
 
 } /* init_meme */

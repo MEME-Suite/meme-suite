@@ -582,7 +582,7 @@ static void round_model(
 	   in model->maxima[], sorted (computes sites de novo from model->logtheta).
 	2) Copy the sorted positive sites to another array.
 	3) Append the negative sites to model->maxima[] and sort them together.
-	4) Find the probability threshold giving the best enrichment p-value.
+	4) Find the probability threshold giving the best Rank Sum p-value.
 	5) Restore the sorted positive sites to model->maxima.
 */
 /***********************************************************************/
@@ -690,16 +690,10 @@ static void find_best_sequence_enrichment_threshold_rank_sum(
     // Compute the Rank Sum Test p-value.
     int t = i_threshold;
     double logpv;
-    if (0) {
-      logpv = getLogFETPvalue(n_pos_over[t], n_pos, n_neg_over[t], n_neg, FALSE);
-    } else {
-      if (n_neg_over[t] == 0) continue;
-      RSR_T *rsr = ranksum_from_sets(pos_scores, n_pos_over[t], neg_scores, n_neg_over[t]);
-      logpv = log(rsr->p_left);
-      //FIXME:
-      //fprintf(stderr, "Ranksum t %d p %d n %d u %.2f %.3e\n", t, n_pos_over[t], n_neg_over[t], rsr->u, exp(logpv));
-      myfree(rsr);
-    }
+    if (n_neg_over[t] == 0 || n_pos_over[t] == 0) continue;
+    RSR_T *rsr = ranksum_from_sets(pos_scores, n_pos_over[t], neg_scores, n_neg_over[t]);
+    logpv = log(rsr->p_left);
+    myfree(rsr);
 
     // Save best logp and best number of positive sites.
     if (logpv < model->logpv) {
@@ -707,8 +701,6 @@ static void find_best_sequence_enrichment_threshold_rank_sum(
       model->nsites_dis = n_pos_over[t];	// Best number of positive sites.
       model->neg_nsites_dis = n_neg_over[t];	// Best number of negative sites.
       model->threshold = sites[i_threshold].prob;	// score threshold
-      //FIXME
-      //fprintf(stderr, "SAVING best n %d p %d p %.3e\n", model->nsites_dis, model->neg_nsites_dis, exp(logpv));
     }
   } // main loop
 
@@ -727,17 +719,17 @@ static void find_best_sequence_enrichment_threshold_rank_sum(
 
 /***********************************************************************/
 /*
-	find_best_sequence_enrichment_threshold
+	find_best_sequence_enrichment_threshold_fet
 
 	1) Put the site with highest probability in each sequence
 	   in model->maxima[], sorted (computes sites de novo from model->logtheta).
 	2) Copy the sorted positive sites to another array.
 	3) Append the negative sites to model->maxima[] and sort them together.
-	4) Find the probability threshold giving the best enrichment p-value.
+	4) Find the probability threshold giving the best Fisher Exact Test p-value.
 	5) Restore the sorted positive sites to model->maxima.
 */
 /***********************************************************************/
-static void find_best_sequence_enrichment_threshold(
+static void find_best_sequence_enrichment_threshold_fet(
   MODEL *model,				/* the model */
   DATASET *pos_dataset,			/* the positive dataset */
   DATASET *neg_dataset			/* the negative dataset */
@@ -832,8 +824,6 @@ static void find_best_sequence_enrichment_threshold(
       model->nsites_dis = n_pos_over[t];	// Best number of positive sites.
       model->neg_nsites_dis = n_neg_over[t];	// Best number of negative sites.
       model->threshold = sites[i_threshold].prob;	// score threshold
-//FIXME
-fprintf(stderr, "SAVING best n %d p %d p %.3e\n", model->nsites_dis, model->neg_nsites_dis, exp(logpv));
     }
 
   } // main loop
@@ -847,7 +837,7 @@ fprintf(stderr, "SAVING best n %d p %d p %.3e\n", model->nsites_dis, model->neg_
   myfree(n_pos_over);
   myfree(n_neg_over);
   
-} // find_best_sequence_enrichment_threshold
+} // find_best_sequence_enrichment_threshold_fet
 
 
 /***********************************************************************/
@@ -968,8 +958,11 @@ static void find_best_enrichment_threshold(
   if (pos_dataset->objfun==CE || pos_dataset->objfun==LE) {
    find_best_local_enrichment_threshold(model, pos_dataset, neg_dataset);
   } else if (pos_dataset->objfun==DSE) {
-   //find_best_sequence_enrichment_threshold(model, pos_dataset, neg_dataset);
-   find_best_sequence_enrichment_threshold_rank_sum(model, pos_dataset, neg_dataset);
+   if (pos_dataset->use_fet_in_discretize) {
+     find_best_sequence_enrichment_threshold_fet(model, pos_dataset, neg_dataset);
+   } else {
+     find_best_sequence_enrichment_threshold_rank_sum(model, pos_dataset, neg_dataset);
+   }
   } else {
     die("find_best_enrichment_threshold not implemented for objective function %s\n", pos_dataset->objfun_str); 
   }
@@ -993,6 +986,7 @@ static double discretize_enrichment(
   DATASET *neg_dataset			/* the negative dataset */
 ) {
   double log_n_mult_tests;		// number of multiple tests
+  int w = model->w;
 
   // Round the motif to have n discrete possible probabilities for each letter.
   if (pos_dataset->round > 1) {
@@ -1004,9 +998,8 @@ static double discretize_enrichment(
     // The number of distinct PWM columns is C(alen+n-1, n).
     int num_distinct_columns_dna[] = {0, 4, 10, 20, 35, 56, 84};
     int num_distinct_columns_protein[] = {0, 20, 210, 1540, 8855, 42504, 177100};
-    int w = model->w;
     if (pos_dataset->dna) {
-      double alen =  num_distinct_columns_dna[n];	// effective alphabet size
+      double alen = num_distinct_columns_dna[n];	// effective alphabet size
       if (model->invcomp) {			// adjust for palindromes
 	double n_palindromes = (w%2==0) ? pow(alen, (w/2)) : 0;
 	log_n_mult_tests = log( pow(alen, w)/2 + n_palindromes/2 );
@@ -1037,6 +1030,8 @@ static double discretize_enrichment(
   find_best_enrichment_threshold(model, pos_dataset, neg_dataset);
 
   // Set model log(E-value), adjusting for the number of possible alignments.
+//FIXME
+  //log_n_mult_tests = get_log_nalign(model->mtype, model->w, model->nsites_dis, pos_dataset->invcomp && !pos_dataset->pal, pos_dataset);
   model->logev = model->logpv + log_n_mult_tests;	// Best E-value.
 
   // Return.
