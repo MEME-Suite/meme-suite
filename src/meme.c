@@ -254,8 +254,8 @@ int main(
 
     // Report best model found
     if (!NO_STATUS) {
-      fprintf(stderr, "\nBEST MOTIF %s nsites %d E-value %.2e\n\n", 
-	model->cons, model->nsites_dis, exp(model->logev));
+      fprintf(stderr, "\nBEST MOTIF %s nsites %d LLR %.0f E-value %.2e\n\n", 
+	model->cons, model->nsites_dis, model->llr, exp(model->logev));
     }
 
     /* quit if model has too few sites */

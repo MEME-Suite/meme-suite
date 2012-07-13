@@ -62,9 +62,9 @@
 <!ELEMENT runtime EMPTY>
 <!ATTLIST runtime cycles CDATA #REQUIRED seconds CDATA #REQUIRED>
 ]>
-<mast version="4.8.1" release="Tue Feb 28 17:11:35 EST 2012">
+<mast version="4.8.1" release="Mon  4 Jun 2012 16:47:13 EST">
 	<model>
-		<command_line>mast /home/james/meme/scripts/../tests/meme/meme.INO_up800.oops /home/james/meme/scripts/../tests/common/INO_up800.s -oc /home/james/meme/scripts/../tests/results/mast -nohtml -nostatus</command_line>
+		<command_line>mast /Users/t.bailey/meme_hg/new-stats/scripts/../tests/meme/meme.INO_up800.oops /Users/t.bailey/meme_hg/new-stats/scripts/../tests/common/INO_up800.s -oc /Users/t.bailey/meme_hg/new-stats/scripts/../tests/results/mast -nohtml -nostatus</command_line>
 		<max_correlation>0.60</max_correlation>
 		<remove_correlated value="n"/>
 		<strand_handling value="combine"/>
@@ -73,8 +73,8 @@
 		<adj_hit_pvalue value="n"/>
 		<max_hit_pvalue>0.0001</max_hit_pvalue>
 		<max_weak_pvalue>0.0001</max_weak_pvalue>
-		<host>tlb-squirrel</host>
-		<when>Tue Feb 28 17:27:34 2012</when>
+		<host>imb12-009806-lt.imb.uq.edu.au</host>
+		<when>Fri Jul 13 18:38:45 2012</when>
 	</model>
 	<alphabet type="nucleotide" bg_source="preset">
 		<letter symbol="A" bg_value="0.274"/>
@@ -82,36 +82,30 @@
 		<letter symbol="G" bg_value="0.225"/>
 		<letter symbol="T" bg_value="0.274"/>
 	</alphabet>
-	<motifs source="/home/james/meme/scripts/../tests/meme/meme.INO_up800.oops" name="/home/james/meme/scripts/../tests/meme/meme.INO_up800.oops" last_mod_date="Tue Feb 28 17:06:39 2012">
-		<motif id="motif_1" num="1" name="1" width="17" best_f="GGCGGCATGTGAAAAGT" best_r="ACTTTTCACATGCCGCC"/>
+	<motifs source="/Users/t.bailey/meme_hg/new-stats/scripts/../tests/meme/meme.INO_up800.oops" name="/Users/t.bailey/meme_hg/new-stats/scripts/../tests/meme/meme.INO_up800.oops" last_mod_date="Fri Jul 13 11:36:59 2012">
+		<motif id="motif_1" num="1" name="1" width="12" best_f="TTCACATGCCGC" best_r="GCGGCATGTGAA"/>
 		<motif id="motif_2" num="2" name="2" width="10" best_f="TCTGGCACAG" best_r="CTGTGCCAGA"/>
-		<correlation motif_a="motif_1" motif_b="motif_2" value="0.26"/>
+		<correlation motif_a="motif_1" motif_b="motif_2" value="0.31"/>
 	</motifs>
 	<sequences>
-		<database id="db_1" num="1" source="/home/james/meme/scripts/../tests/common/INO_up800.s" name="/home/james/meme/scripts/../tests/common/INO_up800.s" last_mod_date="Wed Nov  9 18:52:42 2011" seq_count="7" residue_count="5600" type="nucleotide"/>
-		<sequence id="seq_1_6" db="db_1" num="6" name="INO1" comment="sequence of the region upstream from YJL153C" length="800">
-			<score strand="both" combined_pvalue="8.79e-07" evalue="6.2e-06"/>
+		<database id="db_1" num="1" source="/Users/t.bailey/meme_hg/new-stats/scripts/../tests/common/INO_up800.s" name="/Users/t.bailey/meme_hg/new-stats/scripts/../tests/common/INO_up800.s" last_mod_date="Mon Jun  4 16:23:04 2012" seq_count="7" residue_count="5600" type="nucleotide"/>
+		<sequence id="seq_1_5" db="db_1" num="5" name="ACC1" comment="sequence of the region upstream from YNR016C" length="800">
+			<score strand="both" combined_pvalue="9.33e-06" evalue="6.5e-05"/>
+			<seg start="76">
+				<data>
+TAAAATCTTCACATGGCCCGGCCGCGCGCGCGTTGTGCCAACAAGTCGCAGTCGAAATTCAACCGCTCATTGCCA
+				</data>
+				<hit pos="83" gap="82" motif="motif_1" pvalue="3.3e-07" strand="forward" match="++++++++++ +"/>
+			</seg>
 			<seg start="226">
 				<data>
-ACGTTGTATATGAAACGAGTAGTGAACGTTCGTACGATCTTTCACGCAGACATGCGACTGCGCCCGCCGTAGACC
+TCGTATTCTGGCACAGTATAGCCTAGCACAATCACTGTCACAATTGTTATCGGTTCTACAATTGTTCTGCTCTCT
 				</data>
-				<hit pos="283" gap="282" motif="motif_2" pvalue="1.8e-05" strand="reverse" match="+++ +++ ++"/>
-			</seg>
-			<seg start="526">
-				<data>
-TGAAATACGTGCCGGTGTTCCGGGGTTGGATGCGGAATCGAAAGTGTTGAATGTGAAATATGCGGAGGCCAAGTA
-				</data>
-				<hit pos="570" gap="277" motif="motif_1" pvalue="8.5e-05" strand="forward" match=" +  + ++++++++  +"/>
-			</seg>
-			<seg start="601">
-				<data>
-TGCGCTTCGGCGGCTAAATGCGGCATGTGAAAAGTATTGTCTATTTTATCTTCATCCTTCTTTCCCAGAATATTG
-				</data>
-				<hit pos="619" gap="32" motif="motif_1" pvalue="1.1e-09" strand="forward" match=" ++++++++++++++++"/>
+				<hit pos="232" gap="137" motif="motif_2" pvalue="7.4e-07" strand="forward" match="++++++++++"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_1" db="db_1" num="1" name="CHO1" comment="sequence of the region upstream from YER026C" length="800">
-			<score strand="both" combined_pvalue="8.80e-07" evalue="6.2e-06"/>
+			<score strand="both" combined_pvalue="2.46e-05" evalue="0.00017"/>
 			<seg start="151">
 				<data>
 CGTCTGGCGCCCTTCCCATTCCGAACCATGTTATATTGAACCATCTGGCGACAAGCAGTATTAAGCATAATACAT
@@ -128,48 +122,33 @@ CAATCCCCACTCCTTCTCAATGTGTGCAGACTTCTGTGCCAGACACTGAATATATATCAGTAATTGGTCAAAATC
 				<data>
 ACTTTGAACGTTCACACGGCACCCTCACGCCTTTGAGCTTTCACATGGACCCATCTAAAGATGAAGATCCGTATT
 				</data>
-				<hit pos="607" gap="38" motif="motif_1" pvalue="3.9e-05" strand="reverse" match="+   ++++++ +++ ++"/>
-				<hit pos="636" gap="12" motif="motif_1" pvalue="2.7e-08" strand="reverse" match="++ ++++++++++ +++"/>
+				<hit pos="611" gap="42" motif="motif_1" pvalue="9.4e-07" strand="forward" match="++++++ +++ +"/>
+				<hit pos="640" gap="17" motif="motif_1" pvalue="2.3e-05" strand="forward" match="+++++++++  +"/>
 			</seg>
 		</sequence>
-		<sequence id="seq_1_5" db="db_1" num="5" name="ACC1" comment="sequence of the region upstream from YNR016C" length="800">
-			<score strand="both" combined_pvalue="8.80e-07" evalue="6.2e-06"/>
-			<seg start="76">
-				<data>
-TAAAATCTTCACATGGCCCGGCCGCGCGCGCGTTGTGCCAACAAGTCGCAGTCGAAATTCAACCGCTCATTGCCA
-				</data>
-				<hit pos="79" gap="78" motif="motif_1" pvalue="2.7e-08" strand="reverse" match="+ ++++++++++++++ "/>
-			</seg>
+		<sequence id="seq_1_6" db="db_1" num="6" name="INO1" comment="sequence of the region upstream from YJL153C" length="800">
+			<score strand="both" combined_pvalue="2.89e-05" evalue="0.0002"/>
 			<seg start="226">
 				<data>
-TCGTATTCTGGCACAGTATAGCCTAGCACAATCACTGTCACAATTGTTATCGGTTCTACAATTGTTCTGCTCTCT
+ACGTTGTATATGAAACGAGTAGTGAACGTTCGTACGATCTTTCACGCAGACATGCGACTGCGCCCGCCGTAGACC
 				</data>
-				<hit pos="232" gap="136" motif="motif_2" pvalue="7.4e-07" strand="forward" match="++++++++++"/>
-			</seg>
-		</sequence>
-		<sequence id="seq_1_7" db="db_1" num="7" name="OPI3" comment="sequence of the region upstream from YJR073C" length="800">
-			<score strand="both" combined_pvalue="2.47e-06" evalue="1.7e-05"/>
-			<seg start="151">
-				<data>
-GTTAATCTGATCAACGCTACGCCGATGACAACGGTCTGTGCCAGATCTGGTTTTCCCCACTTATTTGCTACTTCC
-				</data>
-				<hit pos="186" gap="185" motif="motif_2" pvalue="7.4e-07" strand="reverse" match="++++++++++"/>
-			</seg>
-			<seg start="526">
-				<data>
-TATAATTCGACTTCCTTGTTGTTCATGCTTCCTTGATGACCAGGGTAGGTGTCAATGAGAGTGCATGTGGAAAGT
-				</data>
-				<hit pos="584" gap="388" motif="motif_1" pvalue="8.1e-08" strand="forward" match="+ + +++++++ +++++"/>
+				<hit pos="283" gap="282" motif="motif_2" pvalue="1.8e-05" strand="reverse" match="+++ +++ ++"/>
 			</seg>
 			<seg start="601">
 				<data>
-TGCACCGGTTGTGAAATATGAGAAGCCTTTTCAATCTTCATATGCAAACCCACACATGCATCGTTGGTTTCTGTC
+TGCGCTTCGGCGGCTAAATGCGGCATGTGAAAAGTATTGTCTATTTTATCTTCATCCTTCTTTCCCAGAATATTG
 				</data>
-				<hit pos="633" gap="32" motif="motif_1" pvalue="5.9e-05" strand="reverse" match="+ ++++++ ++++   +"/>
+				<hit pos="620" gap="327" motif="motif_1" pvalue="4.6e-08" strand="reverse" match="++++++++++++"/>
+			</seg>
+			<seg start="676">
+				<data>
+AACTTATTTAATTCACATGGAGCAGAGAAAGCGCACCTCTGCGTTGGCGGCAATGTTAATTTGAGACGTATATAA
+				</data>
+				<hit pos="687" gap="55" motif="motif_1" pvalue="1.4e-05" strand="forward" match="+++++++++ ++"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_3" db="db_1" num="3" name="FAS1" comment="sequence of the region upstream from YKL182W" length="800">
-			<score strand="both" combined_pvalue="1.14e-05" evalue="8e-05"/>
+			<score strand="both" combined_pvalue="3.38e-05" evalue="0.00024"/>
 			<seg start="1">
 				<data>
 CCGGGTTATAGCAGCGTCTGCTCCGCATCACGATACACGAGGTGCAGGCACGGTTCACTACTCCCCTGGCCTCCA
@@ -180,26 +159,41 @@ CCGGGTTATAGCAGCGTCTGCTCCGCATCACGATACACGAGGTGCAGGCACGGTTCACTACTCCCCTGGCCTCCA
 				<data>
 ACAAACGACGGCCAAAAACTTCACATGCCGCCCAGCCAAGCATAATTACGCAACAGCGATCTTTCCGTCGCACAA
 				</data>
-				<hit pos="91" gap="37" motif="motif_1" pvalue="1.4e-08" strand="reverse" match="+  ++++++++++++++"/>
+				<hit pos="95" gap="41" motif="motif_1" pvalue="4.6e-08" strand="forward" match="++++++++++++"/>
+			</seg>
+		</sequence>
+		<sequence id="seq_1_7" db="db_1" num="7" name="OPI3" comment="sequence of the region upstream from YJR073C" length="800">
+			<score strand="both" combined_pvalue="1.43e-04" evalue="0.001"/>
+			<seg start="151">
+				<data>
+GTTAATCTGATCAACGCTACGCCGATGACAACGGTCTGTGCCAGATCTGGTTTTCCCCACTTATTTGCTACTTCC
+				</data>
+				<hit pos="186" gap="185" motif="motif_2" pvalue="7.4e-07" strand="reverse" match="++++++++++"/>
+			</seg>
+			<seg start="301">
+				<data>
+AACTCCGTCAGGTCTTCCACGTGGAACTGCCAAGCCTCCTTCAGATCGCTCTTGTCGACCGTCTCCAAGAGATCC
+				</data>
+				<hit pos="340" gap="144" motif="motif_1" pvalue="6.3e-06" strand="forward" match="++++ ++ ++ +"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_2" db="db_1" num="2" name="CHO2" comment="sequence of the region upstream from YGR157W" length="800">
-			<score strand="both" combined_pvalue="1.59e-05" evalue="0.00011"/>
+			<score strand="both" combined_pvalue="4.44e-04" evalue="0.0031"/>
 			<seg start="301">
 				<data>
 ATATATATTTTTGCCTTGGTTTAAATTGGTCAAGACAGTCAATTGCCACACTTTTCTCATGCCGCATTCATTATT
 				</data>
-				<hit pos="350" gap="349" motif="motif_1" pvalue="1.5e-08" strand="reverse" match="+++++++ ++++++++ "/>
+				<hit pos="354" gap="353" motif="motif_1" pvalue="5.6e-07" strand="forward" match="+++ ++++++++"/>
 			</seg>
 			<seg start="376">
 				<data>
 CGCGAAGTTTTCCACACAAAACTGTGAAAATGAACGGCGATGCCAGAAACGGCAAAACCTCAAATGTTAGATAAC
 				</data>
-				<hit pos="413" gap="46" motif="motif_2" pvalue="2.9e-05" strand="reverse" match="+  +++++++"/>
+				<hit pos="413" gap="47" motif="motif_2" pvalue="2.9e-05" strand="reverse" match="+  +++++++"/>
 			</seg>
 		</sequence>
 		<sequence id="seq_1_4" db="db_1" num="4" name="FAS2" comment="sequence of the region upstream from YPL231W" length="800">
-			<score strand="both" combined_pvalue="1.03e-04" evalue="0.00072"/>
+			<score strand="both" combined_pvalue="1.41e-03" evalue="0.0099"/>
 			<seg start="151">
 				<data>
 AACAGGGTGTCGGTCATACCGATAAAGCCGTCAAGAGTGCCAGAAAAGCAAGAAAGAACAAGATTAGATGTTGGT
@@ -210,9 +204,9 @@ AACAGGGTGTCGGTCATACCGATAAAGCCGTCAAGAGTGCCAGAAAAGCAAGAAAGAACAAGATTAGATGTTGGT
 				<data>
 GCTTAGCAAAATCCAACCATTTTTTTTTTATCTCCCGCGTTTTCACATGCTACCTCATTCGCCTCGTAACGTTAC
 				</data>
-				<hit pos="563" gap="368" motif="motif_1" pvalue="1.1e-07" strand="reverse" match=" ++++++++++++  ++"/>
+				<hit pos="567" gap="372" motif="motif_1" pvalue="2.0e-06" strand="forward" match="+++++++++  +"/>
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime cycles="20001" seconds="0.020"/>
+	<runtime cycles="23049" seconds="0.023"/>
 </mast>

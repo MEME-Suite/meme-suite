@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.8.1 (Release date: Wed Feb 22 11:51:06 EST 2012)
+MEME version 4.8.1 (Release date: Mon  4 Jun 2012 16:47:13 EST)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/james/dist/scripts/../tests/common/crp0.s
+DATAFILE= /Users/t.bailey/meme_hg/new-stats/scripts/../tests/common/crp0.s
 ALPHABET= ACGT
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -49,13 +49,13 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /home/james/dist/scripts/../tests/common/crp0.s -text -mod tcm -dna -revcomp -nostatus -nmotifs 2 -minw 8 
+command: meme /Users/t.bailey/meme_hg/new-stats/scripts/../tests/common/crp0.s -classic -text -mod tcm -dna -revcomp -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
-object function=  E-value of product of p-values
+object function=  E-value of product of p-values (ev)
 width:  minw=            8    maxw=           50    minic=        0.00
-width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=       50    wnsites=       0.8
+width:  wg=             11    ws=              1    endgaps=       yes
 theta:  prob=            1    spmap=         uni    spfuzz=        0.5
 global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=   dirichlet    b=            0.01    maxiter=        50
@@ -240,7 +240,7 @@ letter-probability matrix: alength= 4 w= 19 nsites= 21 E= 4.6e-005
 
 
 
-Time  3.32 secs.
+Time  1.27 secs.
 
 ********************************************************************************
 
@@ -339,7 +339,7 @@ CGG[CT]GGGG
 
 
 
-Time  5.44 secs.
+Time  2.11 secs.
 
 ********************************************************************************
 
@@ -385,6 +385,6 @@ tdc                              3.09e-02  78_[+1(2.82e-05)]_8
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: tlb-squirrel
+CPU: imb12-009806-lt.imb.uq.edu.au
 
 ********************************************************************************

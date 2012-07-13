@@ -1385,10 +1385,20 @@ static void run_em_from_masked_word(
   }
   BOOLEAN ok = init_model(&sp, model, pos_dataset, 1);
 
-  // run EM
+  // Run EM (calls discretize()).
   em(model, pos_dataset, neg_dataset);
+  double wN = 0;
+  double col_scores[MAXSITE];
+  model->llr =
+    compute_llr_from_sites(model->maxima, model->nsites_dis, model->w, pos_dataset, TRUE, TRUE, TRUE, &wN, col_scores);
+   // compute_llr_from_sites(model->maxima, model->nsites_dis, model->w, pos_dataset, TRUE, TRUE, FALSE, &wN, col_scores);
+    //double score = -model->llr; 
+    //int N = model->nsites_dis;
+    //model->logev = get_log_sig(score, model->mtype, model->w, wN, N, model->invcomp,
+    //  model->pal, pos_dataset);
+
   if (!NO_STATUS) {
-    fprintf(stderr, "\nMOTIF %s nsites %d E-value %.2e\n\n", model->cons, model->nsites_dis, exp(model->logev));
+    fprintf(stderr, "\nMOTIF %s nsites %d LLR %.0f E-value %.2e\n\n", model->cons, model->nsites_dis, model->llr, exp(model->logev));
   }
 
 } // run_em_from_masked_word 
@@ -1896,6 +1906,7 @@ int main(
     int kmer = 2;
     fprintf(stderr, "Creating negative dataset...\n");
     neg_dataset = create_shuffled_dataset(pos_dataset, kmer, n_copies, seed);
+exit(0);
     fprintf(stderr, "Done creating negative dataset...\n");
   }
   if (neg_dataset) {

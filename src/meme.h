@@ -426,6 +426,17 @@ extern void subseq7(
   S_POINT s_points[],      	/* array of starting points: 1 per nsites0 */
   HASH_TABLE evaluated_seed_ht 	/* A hash table used for remembering which seeds
                                    have been evaluated previously */
+);	
+extern double compute_llr_from_sites (
+  P_PROB maxima,                        // sites
+  int nsites,                           // the number of sites
+  int w,                                // width of sites
+  DATASET *dataset,                     /* the dataset */
+  BOOLEAN init_counts,                  // initialize counts array to zero
+  BOOLEAN evaluate,                     // compute LLR and POP if TRUE
+  BOOLEAN use_llr,			// return LLR if TRUE; default: log(POP)
+  double *wN,				// weighted number of sites (input/output)
+  double *col_scores                    // log_pop (or log_llr) of columns
 );
 extern int pY_compare(
   const void *v1,

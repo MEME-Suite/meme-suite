@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.8.1 (Release date: Wed Feb 22 11:51:06 EST 2012)
+MEME version 4.8.1 (Release date: Mon  4 Jun 2012 16:47:13 EST)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/james/dist/scripts/../tests/common/farntrans5.s
+DATAFILE= /Users/t.bailey/meme_hg/new-stats/scripts/../tests/common/farntrans5.s
 ALPHABET= ACDEFGHIKLMNPQRSTVWY
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -43,19 +43,18 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /home/james/dist/scripts/../tests/common/farntrans5.s -text -mod oops -protein -nostatus -nmotifs 2 -minw 8 
+command: meme /Users/t.bailey/meme_hg/new-stats/scripts/../tests/common/farntrans5.s -text -mod oops -protein -classic -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
-object function=  E-value of product of p-values
+object function=  E-value of product of p-values (ev)
 width:  minw=            8    maxw=           50    minic=        0.00
-width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        5    maxsites=        5    wnsites=       0.8
+width:  wg=             11    ws=              1    endgaps=       yes
 theta:  prob=            1    spmap=         pam    spfuzz=        120
 global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=        dmix    b=               0    maxiter=        50
         distance=    1e-05
 data:   n=            1900    N=               5
-
 sample: seed=            0    seqfrac=         1
 Dirichlet mixture priors file: prior30.plib
 Letter frequencies in dataset:
@@ -237,7 +236,7 @@ letter-probability matrix: alength= 20 w= 32 nsites= 5 E= 2.1e-031
 
 
 
-Time  0.89 secs.
+Time  0.52 secs.
 
 ********************************************************************************
 
@@ -390,7 +389,7 @@ letter-probability matrix: alength= 20 w= 22 nsites= 5 E= 4.4e-013
 
 
 
-Time  1.61 secs.
+Time  0.96 secs.
 
 ********************************************************************************
 
@@ -423,6 +422,6 @@ CAL1_YEAST                       2.44e-33  270_[1(5.14e-27)]_18_[2(4.81e-14)]_\
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: tlb-squirrel
+CPU: imb12-009806-lt.imb.uq.edu.au
 
 ********************************************************************************

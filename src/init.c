@@ -898,6 +898,9 @@ void init_meme(
   if (meme_classic) {
     /* Get for 2 and up because weighting may cause < min_nsites sites */
     init_llr_pv_tables(2, max_nsites, alength, dataset->back, dataset->pal);
+  } else {
+//FIXME
+    //init_llr_pv_tables(2, max_nsites, alength, dataset->back, dataset->pal);
   }
 
   /* set up scratch models */

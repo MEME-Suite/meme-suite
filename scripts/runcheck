@@ -92,7 +92,7 @@ func_run_meme () {
     for mod in $models
     do
         memefile=meme/meme.$dset.$mod$suffix
-        $meme $pargs $dir/common/$dset.s -text -mod $mod $params > $dirout/$memefile
+        $meme $pargs $dir/common/$dset.s -classic -text -mod $mod $params > $dirout/$memefile
         func_diff $memefile 
     done
     # test psp

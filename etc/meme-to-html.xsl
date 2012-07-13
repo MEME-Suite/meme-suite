@@ -88,11 +88,14 @@
           var tbl = document.getElementById("tbl_blocks_combined");
           wireUpTable(tbl, true);
           </xsl:if>
-          for (var i = 1; i &lt;= motif_count; i++) {
-            tbl = document.getElementById("tbl_sites_" + i);
-            wireUpTable(tbl, false);
-            tbl = document.getElementById("tbl_blocks_" + i);
-            wireUpTable(tbl, true);
+	  // FIXME
+          if (0) {
+	    for (var i = 1; i &lt;= motif_count; i++) {
+	      tbl = document.getElementById("tbl_sites_" + i);
+	      wireUpTable(tbl, false);
+	      tbl = document.getElementById("tbl_blocks_" + i);
+	      wireUpTable(tbl, true);
+	    }
           }
         }
         function showDesc(source, targetid) {
@@ -529,9 +532,9 @@
       <xsl:call-template name="motif-regexp"/>
       <xsl:call-template name="motif-actions"/>
       <xsl:call-template name="motif-formats"/>
-      <!-- <xsl:call-template name="motif-sites"/> -->
+      <!--FIXME <xsl:call-template name="motif-sites"/>-->
       <h4>Block Diagrams <a href="#diagrams_doc" class="help"><div class="help"/></a></h4>
-      <!--<xsl:call-template name="motif-block-diagrams"/>-->
+      <!--FIXME <xsl:call-template name="motif-block-diagrams"/>-->
       <xsl:call-template name="motif-time"/>
     </div>
   </xsl:template>
@@ -1009,7 +1012,7 @@
       </table>
       <div class="box">
         <h4>Combined Block Diagrams <a href="#combined_doc" class="help"><div class="help"/></a></h4>
-        <!--<xsl:call-template name="combined-block-diagrams"/> -->
+        <!--FIXME <xsl:call-template name="combined-block-diagrams"/>-->
       </div>
   </xsl:if>
   </xsl:template>

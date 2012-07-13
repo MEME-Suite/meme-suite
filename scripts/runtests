@@ -93,7 +93,7 @@ func_set_params () {
     crp0)
         params="-dna -revcomp" ;;
     INO_up800)
-        params="-dna -revcomp -bfile $dir/common/yeast.nc.6.freq -x_branch" ;;
+        params="-dna -revcomp -bfile $dir/common/yeast.nc.6.freq" ;;
     farntrans5)
         params="-protein" ;;
     lipocalin)
@@ -101,7 +101,7 @@ func_set_params () {
     adh)
         params="-protein" ;;
     esac
-    params="$params -nostatus -nmotifs 2 -minw 8"
+    params="$params -classic -nostatus -nmotifs 2 -minw 8"
 }
 
 # run mast tests on all datasets 
