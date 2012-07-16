@@ -729,7 +729,6 @@ double compute_llr_from_sites (
   SAMPLE **samples = dataset->samples;	/* the sequences */
   double *back = dataset->back;		/* background frequencies */
   int alength = dataset->alength;	/* lenght of alphabet */
-  double min_ic = dataset->min_ic;	/* min. per-column IC */
   double log_pop = 0;			/* product of p-values (or LLR) */
 
   // Initialize counts to zero.
@@ -808,7 +807,6 @@ double compute_llr_from_sites (
 	log_pop -= llr;
       } else {
 	log_pv = get_llr_pv(llr, *wN, 1, LLR_RANGE, 1.0, alength, back); 
-	if (ic < min_ic) log_pv = 0; 		/* ignore low ic columns */
 	log_pop += col_scores[i] = log_pv;
       }
     } /* position in site */

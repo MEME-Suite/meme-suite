@@ -46,6 +46,7 @@ static int kmer = 4;			// preserve 4-mers when shuffling positive dataset
 static int n_copies = 1;		// make one shuffled copy of each positive sequence
 static BOOLEAN use_psp = TRUE;		// always create PSP from word logp values
 static BOOLEAN use_fet = FALSE;		// use Fisher Exact Test in discretize()
+static BOOLEAN no_sites = FALSE;	// don't print sites or block diagrams if TRUe
 
 // MEME CLASSIC STUFF
 static BOOLEAN check_syntax = FALSE;	/* exit after checking syntax if true */
@@ -61,7 +62,7 @@ static char *default_output_dirname = "meme_out";	// default name of output
 static BOOLEAN clobber = FALSE;		/* default is not to overwrite existing files */
 static char *plib_name = NULL;		/* use default library */
 static char *mod = "zoops";		/* model type input string; default ZOOPS */
-static char *alph = NULL;		// sequence alphabet
+static char *alph = "DNA";		// sequence alphabet: IUPAC DNA 1-letter
 static BOOLEAN revcomp_given = FALSE;	// -revcomp or -norevcomp given?
 static BOOLEAN revcomp;			// whether to use both DNA strands
 static int pal = 0;			// = 0, no palindromes
@@ -86,7 +87,6 @@ static BOOLEAN all_widths=FALSE;	/* all widths between min and max */
 static BOOLEAN min_w_set;		/* if set on command line don't override */
 static int min_w = 0;			/* minimum W0 to try */
 static int max_w = 0;			/* maximum W0 to try */
-static int min_ic = 0;			/* minimum per column IC */
 static MAP_TYPE map_type;		/* type of sequence to theta mapping */
 static char *mapname = NULL;		/* map type input string */
 static double map_scale=-1;		// scale of sequence to theta mapping:
@@ -181,8 +181,8 @@ void init_meme(
      DATA_OPTN(1, p, <np>, \t\tuse parallel version with <np> processors, i=i);
      FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alph = "DNA");
      FLAG_OPTN(1, protein, \t\tsequences use protein alphabet, alph = "PROTEIN");
-     FLAG_OPTN(1, revcomp, \t\tallow sites both DNA strands, revcomp = revcomp_given = TRUE);
-     FLAG_OPTN(1, norevcomp, \t\tallow sites on given DNA strand only, revcomp = FALSE; revcomp_given = TRUE);
+     FLAG_OPTN(1, revcomp, \t\tallow sites both on DNA strands, revcomp = revcomp_given = TRUE);
+     FLAG_OPTN(1, norevcomp, \t\tallow sites on given DNA (or RNA) strand only, revcomp = FALSE; revcomp_given = TRUE);
      FLAG_OPTN(1, pal, \t\t\tforce palindromes (requires -dna), pal = 1);
      DATA_OPTN(1, w, <w>, \t\tmotif width, w = atoi(_OPTION_));
      DATA_OPTN(1, minw, <minw>, \t\tminimum motif width, min_w = atoi(_OPTION_); min_w_set=TRUE);
@@ -202,18 +202,9 @@ void init_meme(
      DATA_OPTN(1, sf, <sf>, \t\tprint <sf> as name of sequence file, sf = _OPTION_);
      DATA_OPTN(1, time, <t>, \t\tquit before <t> CPU seconds consumed, max_time = atof(_OPTION_));
      FLAG_OPTN(2, check_syntax, \t\tcheck input syntax and exit, check_syntax = TRUE);
+     FLAG_OPTN(1, no_sites, \t\tdo not store sites or block diagrams in output, no_sites = TRUE);
      FLAG_OPTN(1, nostatus, \t\tdo not print progress reports to terminal, NO_STATUS = TRUE);
      FLAG_OPTN(1, V, \t\t\tverbose mode, VERBOSE = TRUE);
-     USAGE(\t=====================NEW MEME ONLY=================================);
-     DATA_OPTN(1, mask_type, sym|tri, \ttype of mask to use in search for starts, c_mask_type = _OPTION_);
-     DATA_OPTN(1, k, <k>, \t\tnumber of key positions to use in mask, w_key = atoi(_OPTION_));
-     DATA_OPTN(1, mink, <mink>, \t\tminimum number of key positions to use in mask, min_key = atoi(_OPTION_));
-     DATA_OPTN(1, maxk, <maxk>, \t\tmaximum number of key positions to use in mask, max_key = atoi(_OPTION_));
-     DATA_OPTN(1, mask, <mask>, \t\tuse just the given mask in search for starts, mask = _OPTION_);
-     DATA_OPTN(1, kmer, <kmer>, \t\tpreserve <kmer> frequencies when shuffling\n\t\t\t\t(default: 4), kmer = atoi(_OPTION_));
-     DATA_OPTN(1, ncopies, <ncopies>, \tmake <ncopies> shuffled copies of each seq, n_copies = atoi(_OPTION_));
-     DATA_OPTN(1, round, <r>, \t\tround PWM so <r> values of each f_ai\n\t\t\t\t(default: no rounding), rnd = atoi(_OPTION_));
-     FLAG_OPTN(1, no_psp, \t\tdo not use psp, use_psp = FALSE);
      FLAG_OPTN(1, use_fet, \t\tuse FET in discretization step; (default: use MW), use_fet = TRUE);
      USAGE(\t=====================CLASSIC MEME ONLY=============================);
      DATA_OPTN(1, mod, oops|zoops|anr, \tdistribution of motifs,mod = _OPTION_);
@@ -225,7 +216,17 @@ void init_meme(
      DATA_OPTN(1, wg, <wg>, \t\tgap opening cost for multiple alignments, wg=atof(_OPTION_));
      DATA_OPTN(1, ws, <ws>, \t\tgap extension cost for multiple alignments, ws=atof(_OPTION_));
      FLAG_OPTN(1, noendgaps, \t\tdo not count end gaps in multiple alignments, endgaps = FALSE);
-     DATA_OPTN(EXP, minic, <minic>, \tminimum column information content (default: 0), min_ic = atof(_OPTION_));
+     USAGE(\t=====================NEW MEME ONLY=================================);
+     DATA_OPTN(1, mask_type, sym|tri, \ttype of mask to use in search for starts, c_mask_type = _OPTION_);
+     DATA_OPTN(1, k, <k>, \t\tnumber of key positions to use in mask, w_key = atoi(_OPTION_));
+     DATA_OPTN(1, mink, <mink>, \t\tminimum number of key positions to use in mask, min_key = atoi(_OPTION_));
+     DATA_OPTN(1, maxk, <maxk>, \t\tmaximum number of key positions to use in mask, max_key = atoi(_OPTION_));
+     DATA_OPTN(1, mask, <mask>, \t\tuse just the given mask in search for starts, mask = _OPTION_);
+     DATA_OPTN(1, kmer, <kmer>, \t\tpreserve <kmer> frequencies when shuffling\n\t\t\t\t(default: 4), kmer = atoi(_OPTION_));
+     DATA_OPTN(1, ncopies, <ncopies>, \tmake <ncopies> shuffled copies of each seq, n_copies = atoi(_OPTION_));
+     DATA_OPTN(1, round, <r>, \t\tround PWM so <r> values of each f_ai\n\t\t\t\t(default: no rounding), rnd = atoi(_OPTION_));
+     FLAG_OPTN(1, no_psp, \t\tdo not use psp, use_psp = FALSE);
+     //USAGE(\t=====================EXPERIMENTAL=================================);
      DATA_OPTN(EXP, psp2, <pspfile>, \tname of 2-stranded positional priors file\n\t\t\t\t(requires -revcomp), pspfile = _OPTION_;psp2 = TRUE);
      DATA_OPTN(EXP, heapsize, <hs>, \tsize of heaps for widths where substring \n\t\t\t\tsearch occurs, main_hs = atoi(_OPTION_));
      FLAG_OPTN(EXP, x_branch, \t\tperform x-branching, x_branch=TRUE);
@@ -324,24 +325,6 @@ void init_meme(
     }
   }
 
-  // Set up the default alphabet if not specified.
-  if (!alph) {
-    if (meme_classic) {
-      alph = "PROTEIN";		// MEME CLASSIC: default alphabet IUPAC protein 1-letter */
-    } else {
-      alph = "DNA";		// NEW MEME: default alphabet IUPAC DNA 1-letter */
-    }
-  }
-
-  // Set up the default revcomp if not specified.
-  if (!revcomp_given) {
-    if (meme_classic) {
-      revcomp = FALSE;		// MEME CLASSIC: given DNA strand only
-    } else {
-      revcomp = TRUE;		// NEW MEME: both DNA strands
-    }
-  }
-
   // Check the alphabet and set up default mappings and priors.
   if (!strcmp(alph, "DNA")) {		// DNA
     alphabet = DNA0;
@@ -363,8 +346,8 @@ void init_meme(
 	  prior = "dirichlet"; break;
       }
     }
-    if (revcomp) {
-      fprintf(stderr, "You cannot use -revcomp with -protein.\n"); exit(1);
+    if (revcomp_given) {
+      fprintf(stderr, "You cannot use -revcomp or -norevcomp with -protein.\n"); exit(1);
     }
   } /* set alphabet and priors defaults */
 
@@ -399,6 +382,7 @@ void init_meme(
       obj = "ev";		// MEME CLASSIC: default objective function is EV
     } else {
       obj = "dse";		// NEW MEME: default objective function is DSE
+      ma_trim = FALSE;		// not supported for NEW MEME
     }
   }
 
@@ -440,6 +424,7 @@ void init_meme(
   dataset->meme_classic = meme_classic;
   dataset->use_psp = use_psp;
   dataset->use_fet_in_discretize = use_fet;
+  dataset->no_sites = no_sites;
   dataset->dna = !strcmp(alph, "DNA");
   dataset->invcomp = revcomp;
   dataset->objfun = objfun;
@@ -948,7 +933,6 @@ void init_meme(
   dataset->datafile = sf ? sf : datafile; /* name to print */
   dataset->negfile = negfile;
   dataset->bfile = bfile;
-  dataset->min_ic = min_ic;
   dataset->max_time = max_time;
 
   /* save command line */

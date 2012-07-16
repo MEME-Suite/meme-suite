@@ -1317,11 +1317,11 @@ void print_command_summary(
     "command: %s\n\n"
     "model:  mod=      %8s    nmotifs=  %8d    evt=      %8s\n"
     "object function=  %s\n"
-    "width:  minw=     %8d    maxw=     %8d    minic=    %8.2f\n",
+    "width:  minw=     %8d    maxw=     %8d\n",
     stars, stars,
     dataset->command,
     dataset->mod, dataset->nmotifs, evt_string, dataset->objfun_str,
-    model->min_w, model->max_w, dataset->min_ic);
+    model->min_w, model->max_w);
   if (dataset->meme_classic) {
     if (dataset->ma_adj) {
       fprintf(outfile,
@@ -1533,7 +1533,7 @@ void print_meme_file_xml(
   print_meme_training_set_xml(dataset, nmotifs, outfile);
   print_meme_model_xml(model, dataset, stopping_reason, outfile);
   print_meme_motifs_xml(model, dataset, nmotifs, motif_summaries, outfile);
-  if (nmotifs > 0) {
+  if (nmotifs > 0 && dataset->no_sites == 0) {
     print_meme_scanned_sites_xml(model, dataset, los, nmotifs, pv, outfile);
   }
   fprintf(outfile, "</MEME>\n");
@@ -1694,18 +1694,23 @@ static void print_meme_model_xml(
     "<evalue_threshold>%s</evalue_threshold>\n"
     "<object_function>%s</object_function>\n"
     "<min_width>%d</min_width>\n"
-    "<max_width>%d</max_width>\n"
-    "<minic>%8.2f</minic>\n"
+    "<max_width>%d</max_width>\n",
+    dataset->command, hostname, dataset->mod, dataset->nmotifs, evt_string,
+    dataset->objfun_str, model->min_w, model->max_w
+  );
+  if (!dataset->meme_classic) fprintf(
+    outfile,
     "<mask_type>%s</mask_type>\n"
     "<min_key>%d</min_key>\n"
     "<max_key>%d</max_key>\n"
     "<negfile>%s</negfile>\n"
     "<kmer>%d</kmer>\n"
-    "<ncopies>%d</ncopies>\n",
-    dataset->command, hostname, dataset->mod, dataset->nmotifs, evt_string,
-    dataset->objfun_str, model->min_w, model->max_w, dataset->min_ic,
+    "<ncopies>%d</ncopies>\n"
+    "<nopsp>%d</nopsp>\n"
+    "<usefet>%d</usefet>\n",
     dataset->mask_type_str, dataset->min_key, dataset->max_key,
-    dataset->negfile, dataset->kmer, dataset->ncopies
+    dataset->negfile, dataset->kmer, dataset->ncopies,
+    dataset->use_psp, dataset->use_fet_in_discretize
   );
   if (dataset->ma_adj) {
     fprintf(
@@ -1730,11 +1735,13 @@ static void print_meme_model_xml(
     "<num_sequences>%d</num_sequences>\n"
     "<num_positions>%d</num_positions>\n"
     "<seed>%d</seed>\n"
-    "<seqfrac>%8g</seqfrac>\n",
+    "<seqfrac>%8g</seqfrac>\n"
+    "<nosites>%d</nosites>\n",
     model->min_nsites, model->max_nsites, dataset->wnsites,
     dataset->prob, dataset->mapname, dataset->map_scale,
     dataset->priorname, dataset->beta, dataset->maxiter, dataset->distance,
-    dataset->n_samples, dataset->total_res, dataset->seed, dataset->seqfrac
+    dataset->n_samples, dataset->total_res, dataset->seed, dataset->seqfrac, 
+    dataset->no_sites
   );
   fprintf(outfile, "<strands>");
   if (dataset->dna == TRUE) {
@@ -1832,12 +1839,14 @@ static void print_meme_motifs_xml(
       motif_summaries[i].regexp,
       outfile
     );
-    print_meme_contributing_sites_xml(
-      model,
-      &(motif_summaries[i]),
-      dataset,
-      outfile
-    );
+    if (dataset->no_sites == 0) {
+      print_meme_contributing_sites_xml(
+	model,
+	&(motif_summaries[i]),
+	dataset,
+	outfile
+      );
+    }
     fprintf(outfile, "</motif>\n");
   }
   fprintf(outfile, "</motifs>\n");

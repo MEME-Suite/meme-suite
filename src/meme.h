@@ -347,7 +347,6 @@ typedef struct Dataset {
   char *command;		/* command line */
   OBJTYPE objfun;		/* objective function */
   char *objfun_str;		/* string name of objective function */
-  double min_ic;		/* min per-column information content */
   char *output_directory;   	/* meme output directory */
   double max_time;		/* maximum allowed CPU time */
   int main_hs;                  /* max size of heaps to be used throughout*/
@@ -379,6 +378,7 @@ typedef struct Dataset {
   int max_key;			// miximum number of key positions in masks
   BOOLEAN use_psp;		// create PSP from word logp values if set
   BOOLEAN use_fet_in_discretize;// use Fisher Exact Test in discretize() if set
+  BOOLEAN no_sites;		// don't print sites for motifs or block diagrams
   // negative dataset stuff:
   char* negfile;		// name of negative dataset file:
   int kmer;			// size of kmer preserved when shuffling
