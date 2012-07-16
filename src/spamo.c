@@ -357,7 +357,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->dump_seqs = FALSE;
   options->x_axis = 150;
   options->margin = 150;
-  options->bin = 20;
+  options->bin = 1;
   options->test_range = 150;
   options->trim_bit_threshold = 0.25;
   options->sequence_similarity = 0.5;
@@ -897,9 +897,10 @@ static void calculate_filtered_sequences(
   ARRAYLST_T *motifs,
   ARRAYLST_T *background,
   ARRAYLST_T **sequences_db,
-  ARRAYLST_T **sequence_trees
+  ARRAYLST_T **sequence_trees,
+  ARRAYLST_T **random_sequence_trees
 ) {
-  RBTREE_T *seqs;
+  RBTREE_T *seqs,*random_seqs;
   RBNODE_T *node, *node2, *next;
   SEQUENCE_T *sequence, *sequence2;
   SEQ_T **all_sequences, *current;
@@ -911,6 +912,7 @@ static void calculate_filtered_sequences(
   //create array list that will contain the sequence db and the
   *sequences_db = arraylst_create_sized(arraylst_size(options->motif_files));
   *sequence_trees=arraylst_create();
+  *random_sequence_trees=arraylst_create();
   //FILE* results=NULL;
   //results=fopen("/Users/b.dartigues/BenjaminDartigues/spamo_out/result.txt","w");
   for (; i < arraylst_size(options->motif_files); ++i) {
@@ -939,6 +941,7 @@ static void calculate_filtered_sequences(
     // create our set, ensuring no duplicate ids
 
     seqs = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, free);
+    random_seqs=rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, free);
     for (j = 0; j < count; ++j) {
       current = all_sequences[j];
       // check that the sequence is long enough to have at minimum a single site for the primary
@@ -1093,10 +1096,24 @@ static void calculate_filtered_sequences(
       current = all_sequences[j];
       free_seq(current);
     }
+    //shuffle the sequences one hundred times to build tree of sequences stored in a ARRAY_LST structure
+    //for (node = rbtree_first(seqs); node != NULL; node = rbtree_next(node)) {
+    	//RBTREE_T *sequences_shuffle;
+    	//sequences_shuffle=rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, free);
+
+    //}
+
+
+
+
+
+
+
+
 
     free(all_sequences);
     arraylst_add(seqs,*sequence_trees);
-
+    arraylst_add(seqs,*random_sequence_trees);
 
   }
   //fclose(results);
@@ -1997,6 +2014,119 @@ cleanup:
   free(html_path);
 }
 
+/**************************************************************************
+ * Random_generator in a specific range
+ **************************************************************************/
+int GetRand(int min, int max)
+{
+  static int Init = 0;
+  int rc;
+
+  if (Init == 0)
+  {
+    /*
+     *  As Init is static, it will remember it's value between
+     *  function calls.  We only want srand() run once, so this
+     *  is a simple way to ensure that happens.
+     */
+    srand(time(NULL));
+    Init = 1;
+  }
+
+  /*
+   * Formula:
+   *    rand() % N   <- To get a number between 0 - N-1
+   *    Then add the result to min, giving you
+   *    a random number between min - max.
+   */
+  rc = (rand() % (max - min + 1) + min);
+
+  return (rc);
+}
+/**************************************************************************
+ * convert matches into random matches
+ **************************************************************************/
+void convert_matches(
+	ARRAYLST_T **random_sequence_trees,
+	ARRAYLST_T *motifs,
+	int num_set
+) {
+	RBTREE_T *random_matches_sequence;
+	ARRAYLST_T *random_tree;
+	ARRAY_T *prime_A, *prime_B;
+	RBNODE_T *node, *node2, *next;
+	int size_motif1,size_motif2,number_matches,range,i;
+	SEQUENCE_T *sequence, *sequence2;
+	sequence = (SEQUENCE_T*)mm_malloc(sizeof(SEQUENCE_T));
+	random_tree=arraylst_create();
+	//random_matches_sequence=arraylst_get(num_set,*random_sequence_trees);
+	for (node = rbtree_first(arraylst_get(num_set,*random_sequence_trees)); node != NULL; node = rbtree_next(node)) {
+		size_motif1=get_motif_trimmed_length(arraylst_get(num_set,motifs));
+
+		sequence = (SEQUENCE_T*)rbtree_value(node);
+		range=(sequence->length)-get_motif_trimmed_length(arraylst_get(num_set,motifs));
+	  //printf("range %d",range);
+		//number_matches=sequence->number_match;
+		//srand(time(NULL));
+		//prime_A=allocate_array(number_matches);
+		for (i=0 ; i < sequence->number_match ; i++){
+			int r;
+			r = GetRand(-range, range);
+			//printf("random position %d",r);
+			sequence->matches[i]=r;
+			//set_array_item(i,r,prime_A);
+			//printf ("Your number is %d\n", r);
+
+
+		}
+		//arraylst_add(prime_A,random_tree);
+	}
+	//return random_matches_sequence;
+
+}
+/*
+ * Compares a key with an entry. The key is expected to be a pointer
+ * to a double representing a spamo2 score. The entry is expected to be a
+ * pointer to a ARRAY_T which also contains a spamo2 score. The two spamo2 scores
+ * are compared and the function returns -1, 0 or 1 respectively if the
+ * key's spamo2 score is smaller, equal to, or greater, than the entry's spamo2
+ * score.
+ */
+int bin_bsearch_compar(const void *key, const void *entry) {
+  double score = *((double*)key);
+  double p_value = *((double*)entry);
+  if (score < p_value) {
+    return -1;
+  } else if (score == p_value) {
+    return 0;
+  }
+  return 1;
+}
+/*
+ * binary search for Spamo the double to find a run that has the same score or
+ *    a score just larger.
+ */
+int binary_search(double *key, ARRAY_T *array, int sizes, size_t size, int (*compar)(const void *, const void *)) {
+  int low, high, mid, cmp;
+  low = 0;
+  high = sizes-1;
+  while (low < high) {
+    mid = low + ((high - low) / 2);
+    //double *tmp=&(get_array_item(mid, array));
+    if (compar(key, &(get_array_item(mid, array))) > 0) {
+
+      low = mid + 1;
+    } else {
+      high = mid;
+    }
+  }
+  //double *tmp2=&(get_array_item(low, array));
+  if ((low < sizes) && (compar(key, &(get_array_item(low, array))) == 0)) {
+    return low;
+  } else {
+    return -(low + 1);
+  }
+}
 
 /**************************************************************************
  * entry point for spamo
@@ -2019,6 +2149,7 @@ int main(int argc, char **argv) {
   ARRAYLST_T *motif_dbs;
   ARRAYLST_T *sequence_dbs;
   ARRAYLST_T *sequence_trees;
+  ARRAYLST_T *random_sequence_trees;
   ARRAY_T *background;//
   //ARRAY_T *background2;
   ARRAYLST_T *motifs;
@@ -2027,9 +2158,10 @@ int main(int argc, char **argv) {
   ARRAYLST_T *backgrounds;
   RBTREE_T *secondary_motifs;//
   LINKLST_T *sorted_secondary_motifs;//
-  int bin_max;
+  int bin_max,i,j;
   time_t start_time;
   clock_t start_clock;
+  ARRAY_T *prime_A;
   //BOOLEAN_T first_set_loaded;
 
   time(&start_time);
@@ -2047,19 +2179,51 @@ int main(int argc, char **argv) {
 	  backgrounds=load_or_calculate_backgrounds(&options);
     load_motifs(&options, backgrounds, &motif_dbs, &motifs);
 	  //calculate_filtered_sequences(&options, motifs, backgrounds, &trimmed_sequence_data2, &sequence_dbs, &sequence_trees);
-	  calculate_filtered_sequences(&options, motifs, backgrounds, &sequence_dbs, &sequence_trees);
+	  calculate_filtered_sequences(&options, motifs, backgrounds, &sequence_dbs, &sequence_trees,&random_sequence_trees);
 	  //process_matches(options->margin, options->bin, options->pvalue_cutoff, options->motif_evalue_cutoff,
 	     //         test_max, primary_motif, sequences, smotif, n_secondary_motifs, matches);
 	  int test_max = (int)(options.test_range / options.bin) + (options.test_range % options.bin ? 1 : 0);
+
+
+	  //ARRAYLST_T *random_matches;
+	  //random_matches=arraylst_create();
+
+
+
+
+	  //}
 	  smotif=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,test_max);
+	  printf("smotif best p-value %f\n",smotif->min_pvalue);
 	  output_results2(argc, argv, &options, smotif,arraylst_get(0,motifs), &sequence_dbs,&motif_dbs,1, start_time, start_clock);
 
+	  prime_A=allocate_array(100);
+	  double tmp =0.4;
+	  double *tmp2=&tmp;
+	  double *my_pvalue=&(smotif->min_pvalue);
+	  for (i=0;i<100;i++){
+	  	for (j=0;j<2;j++){
 
+	  	  	//arraylst_add(convert_matches(&random_sequence_trees,motifs,j),random_matches);
+	  		convert_matches(&sequence_trees,motifs,j);
 
+	  	}
+	  	smotif=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,test_max);
+	  	printf("smotif best p-value %f\n",smotif->min_pvalue);
+	  	set_array_item(i,smotif->min_pvalue,prime_A);
+	  }
+	  sort_array(FALSE,prime_A);
+	  for (i=0;i<99;i++){
+	  	printf("array item %f\n",get_array_item(i, prime_A));
+	  }
+	  int index=binary_search(tmp2,prime_A,100,sizeof(ARRAY_T),bin_bsearch_compar);
+	  printf("index %d",index);
+	  printf("my pvalue %f",*my_pvalue);
+	  printf("my score is %d per cent",-index);
 	  arraylst_destroy(destroy_motif_db, motif_dbs);
 	  //arraylst_destroy(free, backgrounds);
 	  arraylst_destroy(free, motifs);
 	  arraylst_destroy(free, sequence_trees);
+	  //arraylst_destroy(free, random_sequence_trees);
 	  arraylst_destroy(free, sequence_dbs);
 	  //free(trimmed_sequence_data2);
 	  //free_array(arraylst_get(0,backgrounds));

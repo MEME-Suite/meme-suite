@@ -15,6 +15,7 @@ int binary_search(const void *key, const void *base, size_t nmemb, size_t size, 
   while (low < high) {
     mid = low + ((high - low) / 2);
     if (compar(key, GET(mid)) > 0) {
+
       low = mid + 1;
     } else {
       high = mid;

@@ -18,6 +18,13 @@ double binomial_exact(int succ, int trials, double prob) {
   //note: 
   //gamma(x + 1) = x!
   //lgamma(x) = log(gamma(x)) = log((x-1)!)
+  //printf("lgamma(trial+1)=%f\n",lgamma(trials + 1));
+  //printf("lgamma(trial-success + 1)=%f\n",lgamma(trials - 0 + 1));
+
+
+  //printf("lgamma(succ+1)=%f\n",lgamma(succ + 1));
+  //printf("log(prob) * succ=%f\n",log(prob) * succ);
+  //printf("log(1.0-prob) * (trials - succ)=%f",log(1.0-prob) * (813 - 0));
   out = lgamma(trials + 1) - lgamma(trials - succ + 1) - lgamma(succ + 1) + 
     log(prob) * succ + log(1.0-prob) * (trials - succ) ;
 
@@ -30,9 +37,12 @@ double binomial_exact(int succ, int trials, double prob) {
 double one_minus_binomial_cdf(double probability, int successful_trials, int total_trials) {
   double sum;
   int x;
+  //printf("success trial=%d",successful_trials);
   for (x = successful_trials, sum = 0; x <= total_trials; ++x) {
+  	//printf("binomial exact for prob=%f x=%d, sucess=%d and total=%d---binomial_exact(x, total_trials, probability)=%f\n",probability,x,successful_trials,total_trials,binomial_exact(x, total_trials, probability));
     sum += binomial_exact(x, total_trials, probability);
   }
+  //printf("sum %f\n",sum);
   return sum;
 }
 
