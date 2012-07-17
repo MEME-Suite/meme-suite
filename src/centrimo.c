@@ -237,6 +237,9 @@ static int motif_stats_compare_pval(const void *s1, const void *s2) {
   return diff3;
 }
 
+/*************************************************************************
+ * Routines for item comparison
+ *************************************************************************/
 static int compare_score(const void * a, const void * b) {
   const SCORE_T *a_score, *b_score;
   a_score = *((SCORE_T**) a);
@@ -716,7 +719,13 @@ static ARRAYLST_T* compute_stats(int max_window, // maximum window width to try
   return array_stats;
 }
 
-static BOOLEAN_T redudant_score(ARRAYLST_T* scores, double score) {
+/*************************************************************************
+ * redundant_score
+ *
+ * Returns TRUE if a given score already exists in an arraylst, FALSE
+ * otherise
+ *************************************************************************/
+static BOOLEAN_T redundant_score(ARRAYLST_T* scores, double score) {
   int i;
   SCORE_T *score_T = NULL;
   for (i = 0; i < arraylst_size(scores); i++) {
@@ -740,7 +749,7 @@ static ARRAYLST_T* existing_scores(ARRAYLST_T* scores1, ARRAYLST_T* scores2) {
   if (scores1 != NULL) {
     for (i = 0; i < arraylst_size(scores1); i++) {
       score = (SCORE_T*) arraylst_get(i, scores1);
-      if (!redudant_score(different_scores, score->score)) {
+      if (!redundant_score(different_scores, score->score)) {
         double *score_copy;
         score_copy = mm_malloc(sizeof(double));
         *score_copy = score->score;
@@ -751,7 +760,7 @@ static ARRAYLST_T* existing_scores(ARRAYLST_T* scores1, ARRAYLST_T* scores2) {
   if (scores2 != NULL) {
     for (i = 0; i < arraylst_size(scores2); i++) {
       score = (SCORE_T*) arraylst_get(i, scores2);
-      if (!redudant_score(different_scores, score->score)) {
+      if (!redundant_score(different_scores, score->score)) {
         double *score_copy;
         score_copy = mm_malloc(sizeof(double));
         *score_copy = score->score;
@@ -766,7 +775,7 @@ static ARRAYLST_T* existing_scores(ARRAYLST_T* scores1, ARRAYLST_T* scores2) {
 /*************************************************************************
  * calculate_overlap
  *
- * Return the number of overlapping values between two tuples of numbers
+ * Returns the number of overlapping values between two tuples of numbers
  *************************************************************************/
 static int calculate_overlap(TUPLE_OVERLAP_T tuple1, TUPLE_OVERLAP_T tuple2) {
   int i, score = 0, mini, maxi;
@@ -1313,7 +1322,7 @@ int main(int argc, char *argv[]) {
   process_command_line(argc, argv, &options);
 
   if (options.disc && !options.neg_sequences) {
-    fprintf(stderr, "Error: a fasta file must be inputed as a treatment (--neg FILE) to use the Fisher Exact Test.\n");
+    fprintf(stderr, "Error: a fasta file must be inputted as a treatment (--neg FILE) to use the Fisher Exact Test.\n");
     exit(EXIT_FAILURE);
   }
 // load the positive sequences
@@ -1590,7 +1599,7 @@ int main(int argc, char *argv[]) {
           negative_counts = create_empty_count(negseqlen); // Create negative counts
 
         if (!options.optimize_score) { // If not optimizing score
-          for (i = 0; i < 1; i++) { // For break usage
+          for (i = 0; i < 1; i++) { // For break usage, single loop
             SCORE_T *last_score = (SCORE_T*) arraylst_get(arraylst_size(scores) - 1, scores); // Get the last score
             double score_thresh_min = last_score->score; // Get the last score value
             if (score_thresh_min == 0) { // If score value is 0 (no scores for this motif)
