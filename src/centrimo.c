@@ -250,6 +250,14 @@ static int compare_score(const void * a, const void * b) {
   return 0;
 }
 
+static int compare_numbers(const void * a, const void * b) {
+  double *int_a;
+  double *int_b;
+  int_a = *((double**) a);
+  int_b = *((double**) b);
+  return (*int_a > *int_b) ? -1 : 1;
+}
+
 /***********************************************************************
  Free memory allocated in options processing
  ***********************************************************************/
@@ -706,6 +714,53 @@ static ARRAYLST_T* compute_stats(int max_window, // maximum window width to try
   DEBUG_FMT(HIGHER_VERBOSE, "best bin: loc %d width %d bin_sites: %g total_sites: %ld "
   "p_success %.5f p-value: %.2e windows_tested: %d max_window %d score %f\n", stats->bin_location, stats->central_window+1, stats->central_sites, stats->total_sites, stats->central_prob, stats->log_pvalue, stats->n_windows_tested, max_window, score);
   return array_stats;
+}
+
+static BOOLEAN_T redudant_score(ARRAYLST_T* scores, double score) {
+  int i;
+  SCORE_T *score_T = NULL;
+  for (i = 0; i < arraylst_size(scores); i++) {
+    score_T = (SCORE_T*) arraylst_get(i, scores);
+    if (score == score_T->score) {
+      return TRUE;
+    }
+  }
+  return FALSE;
+}
+
+/*************************************************************************
+ * existing_scores
+ *
+ * Return an arraylst of existing scores between two arraylst of scores
+ *************************************************************************/
+static ARRAYLST_T* existing_scores(ARRAYLST_T* scores1, ARRAYLST_T* scores2) {
+  ARRAYLST_T* different_scores = arraylst_create();
+  SCORE_T* score = NULL;
+  int i;
+  if (scores1 != NULL) {
+    for (i = 0; i < arraylst_size(scores1); i++) {
+      score = (SCORE_T*) arraylst_get(i, scores1);
+      if (!redudant_score(different_scores, score->score)) {
+        double *score_copy;
+        score_copy = mm_malloc(sizeof(double));
+        *score_copy = score->score;
+        arraylst_add(score_copy, different_scores);
+      }
+    }
+  }
+  if (scores2 != NULL) {
+    for (i = 0; i < arraylst_size(scores2); i++) {
+      score = (SCORE_T*) arraylst_get(i, scores2);
+      if (!redudant_score(different_scores, score->score)) {
+        double *score_copy;
+        score_copy = mm_malloc(sizeof(double));
+        *score_copy = score->score;
+        arraylst_add(score_copy, different_scores);
+      }
+    }
+  }
+  arraylst_qsort(compare_numbers, different_scores);
+  return different_scores;
 }
 
 /*************************************************************************
@@ -1533,48 +1588,100 @@ int main(int argc, char *argv[]) {
         SITE_COUNTS_T negative_counts;
         if (options.neg_sequences)
           negative_counts = create_empty_count(negseqlen); // Create negative counts
-        // Initialize values with highest score
-        SCORE_T *score = (SCORE_T*) arraylst_get(0, scores);
-        double thresh_max = score->score;
-        double tmp;
-        SCORE_T *last_score = (SCORE_T*) arraylst_get(arraylst_size(scores) - 1, scores);
-        double min = last_score->score; // Last possible score
-        double thresh_min = (options.optimize_score) ? score->score : min;
-        BOOLEAN_T first_loop = TRUE;
-        BOOLEAN_T continue_loop = TRUE;
-        while (continue_loop) { // For each score from the best to the worst
-          if (thresh_max == thresh_min && thresh_max == min && min == 0) { // There is nothing to compute
-            best_stats_score = arraylst_create();
-            break;
-          }
-          if (!options.optimize_score) {
-            thresh_max = thresh_min;
-          }
-          tmp = thresh_min; // Save the min threshold for the current loop
-          if (options.neg_sequences)
-            compute_counts(neg_scores, &negative_counts, thresh_max, thresh_min); // Create negative counts associated to thresholds values
-          thresh_min = compute_counts(scores, &counts, thresh_max, thresh_min); // Create positive counts associated to thresholds values and save the next minimum
-          if (tmp == thresh_min) { // All scores have been computed
-            continue_loop = FALSE;
-          }
-          thresh_max = tmp; // Next maximum will be the current minimum
-          array_stats = compute_stats(current_max_window, seqlen, db, motif, &counts, position, options.disc, &negative_counts, thresh_min);
-          if (first_loop) { // If this is the first loop
-            first_loop = FALSE;
-            best_stats_score = array_stats; // Save results as best ones
-          }
-          else {
-            MOTIF_STATS_T* best_current = arraylst_get(0, array_stats); // Catch the best stats using the current score
-            MOTIF_STATS_T* best_ever = arraylst_get(0, best_stats_score); // Catch the best stats ever seen
-            if (best_current->log_pvalue < best_ever->log_pvalue) {
-              arraylst_destroy(destroy_stats, best_stats_score);
-              best_stats_score = array_stats; // Save results as new best results
+
+        if (!options.optimize_score) { // If not optimizing score
+          for (i = 0; i < 1; i++) { // For break usage
+            SCORE_T *last_score = (SCORE_T*) arraylst_get(arraylst_size(scores) - 1, scores); // Get the last score
+            double score_thresh_min = last_score->score; // Get the last score value
+            if (score_thresh_min == 0) { // If score value is 0 (no scores for this motif)
+              best_stats_score = arraylst_create(); // Create an empty arraylst
+              break; // End here
             }
-            else { // Otherwise delete all stats computed
-              arraylst_destroy(destroy_stats, array_stats);
+            if (options.neg_sequences) { // If negative sequences inputted
+              SCORE_T *last_neg_score = (SCORE_T*) arraylst_get(arraylst_size(neg_scores) - 1, neg_scores); // Get the last neg score
+              if (last_neg_score->score != 0) { // If there are negative scores
+                score_thresh_min = MIN(score_thresh_min,last_neg_score->score); // Select the minimum score
+                compute_counts(neg_scores, &negative_counts, score_thresh_min, score_thresh_min); // Compute negative counts
+              }
             }
+            compute_counts(scores, &counts, score_thresh_min, score_thresh_min); // Compute counts
+            best_stats_score = compute_stats(current_max_window, seqlen, db, motif, &counts, position, options.disc, &negative_counts, score_thresh_min); // Compute stats
           }
         }
+        else { // If optimizing score
+          double *current;
+          double *previously_computed;
+          ARRAYLST_T* different_scores = existing_scores(scores, neg_scores); // Get exising non-redundant scores
+          for (i = 0; i < arraylst_size(different_scores); i++) { // For each possible score including both positifs and negatives
+            current = (double*) arraylst_get(i, different_scores); // Get the current score
+            if (i == 0) // If first loop
+              previously_computed = current; // Previous=current
+            else
+              previously_computed = (double*) arraylst_get(i - 1, different_scores); // Otherwise previous=current-1
+            if (options.neg_sequences) { // If negative sequences inputted
+              compute_counts(neg_scores, &negative_counts, *previously_computed, *current); // Compute negative scores
+            }
+            compute_counts(scores, &counts, *previously_computed, *current); // Compute counts
+            array_stats = compute_stats(current_max_window, seqlen, db, motif, &counts, position, options.disc, &negative_counts, *current); // Compute stats
+            if (i == 0) { // If first loop
+              best_stats_score = array_stats; // Save results as best results
+            }
+            else {
+              MOTIF_STATS_T* best_current = arraylst_get(0, array_stats); // Catch the best stats using the current score
+              MOTIF_STATS_T* best_ever = arraylst_get(0, best_stats_score); // Catch the best stats ever seen
+              if (best_current->log_pvalue < best_ever->log_pvalue) {
+                arraylst_destroy(destroy_stats, best_stats_score);
+                best_stats_score = array_stats; // Save results as new best results
+              }
+              else { // Otherwise delete all stats computed
+                arraylst_destroy(destroy_stats, array_stats);
+              }
+            }
+          }
+          arraylst_destroy(free, different_scores); // Free scores in arraylst
+        }
+
+        /*SCORE_T *score = (SCORE_T*) arraylst_get(0, scores);
+         double thresh_max = score->score;
+         double tmp;
+         SCORE_T *last_score = (SCORE_T*) arraylst_get(arraylst_size(scores) - 1, scores);
+         double min = last_score->score; // Last possible score
+         double thresh_min = (options.optimize_score) ? score->score : min;
+         BOOLEAN_T first_loop = TRUE;
+         BOOLEAN_T continue_loop = TRUE;
+         while (continue_loop) { // For each score from the best to the worst
+         if (thresh_max == thresh_min && thresh_max == min && min == 0) { // There is nothing to compute
+         best_stats_score = arraylst_create();
+         break;
+         }
+         if (!options.optimize_score) {
+         thresh_max = thresh_min;
+         }
+         tmp = thresh_min; // Save the min threshold for the current loop
+         if (options.neg_sequences)
+         compute_counts(neg_scores, &negative_counts, thresh_max, thresh_min); // Create negative counts associated to thresholds values
+         thresh_min = compute_counts(scores, &counts, thresh_max, thresh_min); // Create positive counts associated to thresholds values and save the next minimum
+         if (tmp == thresh_min) { // All scores have been computed
+         continue_loop = FALSE;
+         }
+         thresh_max = tmp; // Next maximum will be the current minimum
+         array_stats = compute_stats(current_max_window, seqlen, db, motif, &counts, position, options.disc, &negative_counts, thresh_min);
+         if (first_loop) { // If this is the first loop
+         first_loop = FALSE;
+         best_stats_score = array_stats; // Save results as best ones
+         }
+         else {
+         MOTIF_STATS_T* best_current = arraylst_get(0, array_stats); // Catch the best stats using the current score
+         MOTIF_STATS_T* best_ever = arraylst_get(0, best_stats_score); // Catch the best stats ever seen
+         if (best_current->log_pvalue < best_ever->log_pvalue) {
+         arraylst_destroy(destroy_stats, best_stats_score);
+         best_stats_score = array_stats; // Save results as new best results
+         }
+         else { // Otherwise delete all stats computed
+         arraylst_destroy(destroy_stats, array_stats);
+         }
+         }
+         }*/
 //        print_counts(counts);
         free(counts.sites);
         if (options.neg_sequences)
