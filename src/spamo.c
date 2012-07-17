@@ -85,6 +85,8 @@ typedef struct SPAMO_OPTIONS {
   char *bg_filename;
   // second motif background for distributing pseudocounts and creating pssms
   char *bg_filename2;
+  // should test the score found by SpaMo V2 and how many tests to run?
+  int shuffle_matches;
   // maximum distance from primary motif to secondary motif and minimum 
   // distance to edge for primary motif.
   int margin;
@@ -188,6 +190,8 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "                     default: scan sequences\n"
 	  "	   -loadsecondset   load a second sequences file and a corresponding motif\n"
 	  "					            file for running bispamo.\n"
+  	"    -shuffle <size>  the number of times randomize the match found by the "
+  	"                     algorithm to obtain a empirical p-value\n"
     "    -eps             output histograms in eps format; usable with -png\n"
     "    -png             output histograms in png format; usable with -eps\n"
     "    -dumpseqs        dump matching trimmed sequences to output files;\n"
@@ -296,6 +300,7 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
 #define SECONDARY_INDEX 602
 #define SECONDARY_NAME 603
 #define X_AXIS 604
+#define SHUFFLE 605
 
 /**************************************************************************
  * Checks the consistency of arguments and loads them into the options 
@@ -311,6 +316,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     {"oc", required_argument, NULL, CLOBBER},
     {"loadcismls", no_argument, NULL, 'l'},
     {"loadsecondset",no_argument, NULL, LOAD_SECOND_SET},
+    {"shuffle",required_argument, NULL, SHUFFLE},
     {"eps", no_argument, NULL, CREATE_EPS},
     {"png", no_argument, NULL, CREATE_PNG},
     {"dumpseqs", no_argument, NULL, 'd'},
@@ -351,6 +357,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->outdir = "spamo_out";
   options->load_cismls = FALSE;
   options->load_second_set = FALSE;
+  options->shuffle_matches = 0;
   options->create_eps = FALSE;
   options->create_png = FALSE;
   options->create_for_redundant = TRUE;
@@ -409,13 +416,16 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
       case 'l':           //-loadcismls
         options->load_cismls = TRUE;
         break;
-      case LOAD_SECOND_SET://-loadcismls
+      case SHUFFLE://-shuffle
+        options->shuffle_matches = strtol(optarg, NULL, 10);
+        break;
+      case LOAD_SECOND_SET://-loadsecondset
         options->load_second_set = TRUE;
         options->margin = 0;
         options->create_for_redundant = FALSE;
         break;
       case X_AXIS://-x_axis
-        options->x_axis = strtol(optarg, NULL, 10);;
+        options->x_axis = strtol(optarg, NULL, 10);
         break;
       case CREATE_EPS:    //-eps
         options->create_eps = TRUE;
@@ -897,8 +907,7 @@ static void calculate_filtered_sequences(
   ARRAYLST_T *motifs,
   ARRAYLST_T *background,
   ARRAYLST_T **sequences_db,
-  ARRAYLST_T **sequence_trees,
-  ARRAYLST_T **random_sequence_trees
+  ARRAYLST_T **sequence_trees
 ) {
   RBTREE_T *seqs,*random_seqs;
   RBNODE_T *node, *node2, *next;
@@ -912,7 +921,7 @@ static void calculate_filtered_sequences(
   //create array list that will contain the sequence db and the
   *sequences_db = arraylst_create_sized(arraylst_size(options->motif_files));
   *sequence_trees=arraylst_create();
-  *random_sequence_trees=arraylst_create();
+  //*random_sequence_trees=arraylst_create();
   //FILE* results=NULL;
   //results=fopen("/Users/b.dartigues/BenjaminDartigues/spamo_out/result.txt","w");
   for (; i < arraylst_size(options->motif_files); ++i) {
@@ -1113,7 +1122,7 @@ static void calculate_filtered_sequences(
 
     free(all_sequences);
     arraylst_add(seqs,*sequence_trees);
-    arraylst_add(seqs,*random_sequence_trees);
+    //arraylst_add(seqs,*random_sequence_trees);
 
   }
   //fclose(results);
@@ -2178,47 +2187,33 @@ int main(int argc, char **argv) {
 
 	  backgrounds=load_or_calculate_backgrounds(&options);
     load_motifs(&options, backgrounds, &motif_dbs, &motifs);
-	  //calculate_filtered_sequences(&options, motifs, backgrounds, &trimmed_sequence_data2, &sequence_dbs, &sequence_trees);
-	  calculate_filtered_sequences(&options, motifs, backgrounds, &sequence_dbs, &sequence_trees,&random_sequence_trees);
-	  //process_matches(options->margin, options->bin, options->pvalue_cutoff, options->motif_evalue_cutoff,
-	     //         test_max, primary_motif, sequences, smotif, n_secondary_motifs, matches);
+	  calculate_filtered_sequences(&options, motifs, backgrounds, &sequence_dbs, &sequence_trees);
 	  int test_max = (int)(options.test_range / options.bin) + (options.test_range % options.bin ? 1 : 0);
-
-
-	  //ARRAYLST_T *random_matches;
-	  //random_matches=arraylst_create();
-
-
-
-
-	  //}
-	  smotif=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,test_max);
-	  printf("smotif best p-value %f\n",smotif->min_pvalue);
+    smotif=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,test_max);
+	  //printf("smotif best p-value %f\n",smotif->min_pvalue);
 	  output_results2(argc, argv, &options, smotif,arraylst_get(0,motifs), &sequence_dbs,&motif_dbs,1, start_time, start_clock);
 
-	  prime_A=allocate_array(100);
-	  double tmp =0.4;
-	  double *tmp2=&tmp;
-	  double *my_pvalue=&(smotif->min_pvalue);
-	  for (i=0;i<100;i++){
-	  	for (j=0;j<2;j++){
 
-	  	  	//arraylst_add(convert_matches(&random_sequence_trees,motifs,j),random_matches);
-	  		convert_matches(&sequence_trees,motifs,j);
+    if (options.shuffle_matches != 0){
 
-	  	}
-	  	smotif=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,test_max);
-	  	printf("smotif best p-value %f\n",smotif->min_pvalue);
-	  	set_array_item(i,smotif->min_pvalue,prime_A);
-	  }
-	  sort_array(FALSE,prime_A);
-	  for (i=0;i<99;i++){
-	  	printf("array item %f\n",get_array_item(i, prime_A));
-	  }
-	  int index=binary_search(tmp2,prime_A,100,sizeof(ARRAY_T),bin_bsearch_compar);
-	  printf("index %d",index);
-	  printf("my pvalue %f",*my_pvalue);
-	  printf("my score is %d per cent",-index);
+      prime_A=allocate_array(options.shuffle_matches);
+    	double *my_pvalue=&(smotif->min_pvalue);
+    	for (i=0;i<options.shuffle_matches;i++){
+    		for (j=0;j<2;j++){
+
+    			convert_matches(&sequence_trees,motifs,j);
+    		}
+    		smotif=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,test_max);
+    		set_array_item(i,smotif->min_pvalue,prime_A);
+    	}
+    	sort_array(FALSE,prime_A);
+    	int index=binary_search(my_pvalue,prime_A,options.shuffle_matches,sizeof(ARRAY_T),bin_bsearch_compar);
+    	printf("my score is %d per %d",-index,options.shuffle_matches );
+    	free_array(prime_A);
+    }
+
+
+
 	  arraylst_destroy(destroy_motif_db, motif_dbs);
 	  //arraylst_destroy(free, backgrounds);
 	  arraylst_destroy(free, motifs);
@@ -2226,7 +2221,7 @@ int main(int argc, char **argv) {
 	  //arraylst_destroy(free, random_sequence_trees);
 	  arraylst_destroy(free, sequence_dbs);
 	  //free(trimmed_sequence_data2);
-	  //free_array(arraylst_get(0,backgrounds));
+
 	  //free_array(arraylst_get(1,backgrounds));
 	  arraylst_destroy(free, backgrounds);
 
