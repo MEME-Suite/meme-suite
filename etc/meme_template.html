@@ -11,7 +11,7 @@
     <link rel="stylesheet" type="text/css" href="meme.css">
     <link rel="stylesheet" type="text/css" href="meme_template.css">
   </head>
-  <body onload="page_loaded()" onpageshow="page_shown(event)" onresize="update_scroll_pad()">
+  <body onload="page_loaded()" onpageshow="page_shown(event)" onresize="page_resized()">
     <!-- Help popups -->
     <div class="pop_content" id="pop_">
       <p>Help poup.</p>
@@ -58,10 +58,12 @@
     <script>
       if (!window.HTMLCanvasElement) $("html5_warning").style.display = "block";
     </script>
-    <h2 class="mainh pad2" id="motifs_sec">Discovered Motifs</h2>
-    <div id="motifs" class="box">
-
-    </div>
+    <h2 class="mainh pad2" id="motifs_sec">Motifs</h2>
+    <div id="motifs" class="box"></div>
+    <h2 class="mainh pad2" id="sites_sec">Sites</h2>
+    <div id="sites" class="box"></div>
+    <h2 class="mainh pad2" id="sites_sec">Blocks</h2>
+    <div id="blocks" class="box"></div>
     <!-- list information on this program -->
     <div id="info_sec" class="bar">
       <div class="subsection">

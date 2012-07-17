@@ -449,7 +449,7 @@ sub start_motif {
   $wr->str_prop("alt", "MEME");
   $wr->num_prop("len", $width);
   $wr->num_prop("nsites", $sites);
-  $wr->num_prop("evalue", $evalue);
+  $wr->str_prop("evalue", $evalue);
   $wr->num_prop("ic", $ic); #information content
   $wr->num_prop("re", $re); #relative entropy
   $wr->num_prop("llr", $llr); #log likelihood ratio

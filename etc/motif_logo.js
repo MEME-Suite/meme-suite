@@ -42,6 +42,7 @@ var Alphabet = function (alphabet, freqs, colours) {
   this.alphabet = [];
   this.freqs = [];
   this.colours = [];
+  this.alphabet_to_index = {};
   this.ic = 1;
   this.is_dna_alph = false;
   this.is_rna_alph = false;
@@ -75,6 +76,9 @@ var Alphabet = function (alphabet, freqs, colours) {
       this.is_rna_alph = has_letters("ACGU", ll);
     } else if (this.alphabet.length == 20) {
       this.aa = __has_letters("ACDEFGHIKLMNPQRSTVWY",ll);
+    }
+    for (i = 0; i < this.alphabet.length; i++) {
+      this.alphabet_to_index[this.alphabet[i].toUpperCase()] = i;
     }
   } else {
     throw new Error("Expected Alphabet to be a string");
@@ -211,6 +215,9 @@ Alphabet.prototype.get_bg_freq = function(alph_index) {
 
 Alphabet.prototype.get_colour = function(alph_index) {
   "use strict";
+  if (alph_index == -1) {
+    return "black";
+  }
   if (alph_index < 0 || alph_index >= this.alphabet.length) {
     throw new Error("BAD_ALPHABET_INDEX");
   }
@@ -220,13 +227,11 @@ Alphabet.prototype.get_colour = function(alph_index) {
 Alphabet.prototype.get_index = function(letter) {
   "use strict";
   var i;
-  letter = letter.toUpperCase();
-  for (i = 0; i < this.alphabet.length; i++) {
-    if (this.alphabet[i] == letter) {
-      return i;
-    }
+  i = this.alphabet_to_index[letter.toUpperCase()];
+  if (typeof i === "undefined") {
+    return -1;
   }
-  throw new Error("UNKNOWN_LETTER");
+  return i;
 };
 
 Alphabet.prototype.is_dna = function() {
