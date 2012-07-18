@@ -376,6 +376,7 @@ typedef struct Dataset {
   int max_w;			// maximum width of mask to try
   int min_key;			// minimum number of key positions in masks
   int max_key;			// miximum number of key positions in masks
+  double psp_slack;		// scale PSP to range [psp_slack/2, 1-psp_slack/2]
   BOOLEAN use_psp;		// create PSP from word logp values if set
   BOOLEAN use_fet_in_discretize;// use Fisher Exact Test in discretize() if set
   BOOLEAN no_sites;		// don't print sites for motifs or block diagrams

@@ -143,8 +143,6 @@ void hash_destroy(
 
 	Destroy a hash table entry.
 
-	ATTENTION: If a value was passed to the hash_table the user has to
-	ensure that the memory for this value is/will be freed by himself!
 */
 /**********************************************************************/
 

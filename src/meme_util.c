@@ -254,6 +254,7 @@ void copy_model(
   m2->nsites = m1->nsites;
   m2->nsites_obs = m1->nsites_obs;
   m2->nsites_dis = m1->nsites_dis;
+  m2->neg_nsites_dis = m1->neg_nsites_dis;
   strcpy(m2->cons, m1->cons); 
   for (i=0; i<m1->w; i++) {
     m2->rentropy[i] = m1->rentropy[i];

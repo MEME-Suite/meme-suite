@@ -266,7 +266,7 @@ void update_position_list (
 	words in the sequences.  The log(p-values) are stored under the
 	masked-word keys in a hash table. The normalization method is the
 	same as in Gordan2008:
-		1) s_ij : scale -log(p-value) linearly between 0.1 and 0.9
+		1) s_ij : scale -log(p-value) linearly to range [min,max]
 		2) z_ij = s_ij / (1 - s_ij)
 		3) z_ij : renormalize to sum to 1 for each sequence X_i.
 */
@@ -274,7 +274,9 @@ void update_position_list (
 void create_psp_log_p(
   HASH_TABLE ht,			// hash table of words
   DATASET *dataset, 			// sequence dataset to update
-  char *mask				// word mask
+  char *mask,				// word mask
+  double min,				// minimum value to scale PSP to
+  double max	 			// maximum value to scale PSP to
 ) {
 
   BOOLEAN revcomp = (dataset->dna && dataset->invcomp);		// use both DNA strands
@@ -352,8 +354,6 @@ void create_psp_log_p(
     } // for each position in sequence
 
     // Normalize the PSP to lie between 0.1 and 0.9 then convert to s_ij/(1-s_ij).
-    double min = 0.1;
-    double max = 0.9;
     double range = max_psp - min_psp;
     double scale = range ? (max-min)/range : 1;	// [0, max-min]
     double sum_psp = 0;
@@ -1128,10 +1128,6 @@ static HASH_TABLE local_enrichment (
     // Free the histogram space.
     myfree(hist);   
 
-//FIXME
-//fprintf(stderr, "KEY %s first %d last %d inside %d outside %d p_succ %.5f log_p %.2e\n", 
-//  key, value->first, value->last, value->count, value->neg_count, value->p_success, value->log_pvalue);
-
   } // loop over masked words
   
   // free space
@@ -1143,6 +1139,7 @@ static HASH_TABLE local_enrichment (
   return(ht);
 
 } // local_enrichment
+
 
 /**********************************************************************/
 /*
@@ -1341,6 +1338,7 @@ STRING_LIST_T *create_mask_list(
 	run_em_from_masked_word
 
 	Returns the final model.
+	Frees pos_words.
 */
 /**********************************************************************/
 static void run_em_from_masked_word(
@@ -1358,6 +1356,8 @@ static void run_em_from_masked_word(
   double logp = 0;
   char *word;
   int w = start_word ? strlen(start_word) : strlen(mask); 
+  double min_psp = pos_dataset->psp_slack/2.0;
+  double max_psp = 1 - min_psp;
 
   // Just use start word if given, otherwise find best word.
   if (start_word) {
@@ -1368,7 +1368,10 @@ static void run_em_from_masked_word(
   }
 
   // Create PSP from the hash table.
-  if (pos_dataset->use_psp) create_psp_log_p(pos_words, pos_dataset, mask);
+  if (pos_dataset->use_psp) create_psp_log_p(pos_words, pos_dataset, mask, min_psp, max_psp);
+
+  // Free pos_words.
+  if (pos_words) hash_destroy(pos_words);
 
   // Create a starting point object from the best word.
   char *e_cons = NULL;
@@ -1390,15 +1393,16 @@ static void run_em_from_masked_word(
   double wN = 0;
   double col_scores[MAXSITE];
   model->llr =
-    compute_llr_from_sites(model->maxima, model->nsites_dis, model->w, pos_dataset, TRUE, TRUE, TRUE, &wN, col_scores);
-   // compute_llr_from_sites(model->maxima, model->nsites_dis, model->w, pos_dataset, TRUE, TRUE, FALSE, &wN, col_scores);
+    -compute_llr_from_sites(model->maxima, model->nsites_dis, model->w, pos_dataset, TRUE, TRUE, TRUE, &wN, col_scores);
     //double score = -model->llr; 
     //int N = model->nsites_dis;
     //model->logev = get_log_sig(score, model->mtype, model->w, wN, N, model->invcomp,
     //  model->pal, pos_dataset);
 
   if (!NO_STATUS) {
-    fprintf(stderr, "\nMOTIF %s nsites %d LLR %.0f E-value %.2e\n\n", model->cons, model->nsites_dis, model->llr, exp(model->logev));
+    fprintf(stderr, "\nMOTIF %s nsites %d LLR %.0f log(E-value) %.1f E-value %.2e n_pos %d  n_neg %d\n\n", 
+      model->cons, model->nsites_dis, model->llr, model->logev, exp(model->logev), model->nsites_dis, model->neg_nsites_dis
+    );
   }
 
 } // run_em_from_masked_word 
@@ -1582,6 +1586,7 @@ void new_starts(
 
   // Return the best model.
   copy_model(best_model, model, pos_dataset->alength);
+
 } // new_starts
 
 
@@ -1629,7 +1634,7 @@ void get_start_from_mask_and_run_em(
   // Score words in positive dataset using the mask.
   if (! start_word) {
     //FIXME
-    fprintf(stderr, "w = %d mask = %s\n", (int) strlen(mask), mask);
+    if (!NO_STATUS) fprintf(stderr, "w = %d mask = %s\n", (int) strlen(mask), mask);
     pos_words = new_starts_one_mask(pos_dataset, neg_dataset, mask);
   }
 
@@ -1646,7 +1651,6 @@ void get_start_from_mask_and_run_em(
   run_em_from_masked_word(model, pos_dataset, neg_dataset, pos_words, start_word, mask);
 
   // Free space;
-  if (pos_words) hash_destroy(pos_words);
 
 } // get_start_from_mask_and_run_em
 
@@ -1696,10 +1700,12 @@ int main(
   BOOLEAN revcomp = TRUE;	/* use reverse complement strand of DNA */
   static double distance = 1e-5;  /* squared euclidean distance for convergence */
   char *mask = NULL;
+  static int kmer = 2;		// kmer size to conserve when shuffling
   static int nmotifs = 1;   /* number of motifs to find */
   static int maxiter = 50;        /* max number iterations of EM on best start */
   static char *obj = NULL;
   static BOOLEAN use_psp = TRUE;
+  static double psp_slack = 0.2;	// scale PSP to range [0.1,0.9]
   static char *start_word = NULL;
 
   (void) myclock();             // record CPU time
@@ -1721,6 +1727,7 @@ int main(
        \tfile containing negative example sequences, negfile = _OPTION_);
      DATA_OPTN(1, f, ev|dse|ce|le, \tmotif objective function, obj = _OPTION_);
      FLAG_OPTN(1, no_psp, \t\tdo not create PSP from word logp, use_psp = FALSE);
+     DATA_OPTN(1, slack, <slack>, \t\tscale PSP to range [slack/2 1-slack/2], psp_slack=atof(_OPTION_));
      FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alph = "DNA");
      FLAG_OPTN(1, protein, \t\tsequences use protein alphabet,
        alph = "PROTEIN");
@@ -1732,6 +1739,7 @@ int main(
      DATA_OPTN(1, cons, <cons>, \t\tconsensus, start_word = _OPTION_);
      DATA_OPTN(1, mtype, <mtype>, \ttype of mask, cmtype = _OPTION_);
      DATA_OPTN(1, mctype, <mctype>, \tway to combine masks, cmctype = _OPTION_);
+     DATA_OPTN(1, kmer, <kmer>, \t\tpreserve <kmer> frequencies when shuffling\n\t\t\t\t(default: 2), kmer = atoi(_OPTION_));
      DATA_OPTN(1, w, <w>, \t\tmotif width, w = atoi(_OPTION_));
      DATA_OPTN(1, minw, <minw>, \t\tminimum motif width,
 	       min_w = atoi(_OPTION_));
@@ -1893,6 +1901,7 @@ int main(
   pos_dataset->min_key = min_key;
   pos_dataset->max_key = max_key;
   pos_dataset->use_psp = use_psp;
+  pos_dataset->psp_slack = psp_slack;
   pos_dataset->meme_classic = FALSE;
 
   // Get the negative sequences if file given and set up negative dataset.
@@ -1902,11 +1911,8 @@ int main(
     // Create negative dataset by shuffling positive dataset.
     // FIXME: input n_copies
     int n_copies = 1;
-    // FIXME: k-mer size to preserve
-    int kmer = 2;
     fprintf(stderr, "Creating negative dataset...\n");
     neg_dataset = create_shuffled_dataset(pos_dataset, kmer, n_copies, seed);
-exit(0);
     fprintf(stderr, "Done creating negative dataset...\n");
   }
   if (neg_dataset) {

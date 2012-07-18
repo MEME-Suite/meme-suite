@@ -19,7 +19,7 @@
   this struct contains the results of a ranksum calculation
 **********************************************************************/
 struct ranksum_result{
-	double p_left, p_right, p_twotailed; // p_values
+	double p_left, p_right, p_twotailed, log_p_left, log_p_right; // p_values
 	double u;			// u values
 };
 

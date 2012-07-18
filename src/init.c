@@ -47,6 +47,7 @@ static int n_copies = 1;		// make one shuffled copy of each positive sequence
 static BOOLEAN use_psp = TRUE;		// always create PSP from word logp values
 static BOOLEAN use_fet = FALSE;		// use Fisher Exact Test in discretize()
 static BOOLEAN no_sites = FALSE;	// don't print sites or block diagrams if TRUe
+static double psp_slack = 0.2;		// scale PSP to range [0.1,0.9]
 
 // MEME CLASSIC STUFF
 static BOOLEAN check_syntax = FALSE;	/* exit after checking syntax if true */
@@ -226,6 +227,7 @@ void init_meme(
      DATA_OPTN(1, ncopies, <ncopies>, \tmake <ncopies> shuffled copies of each seq, n_copies = atoi(_OPTION_));
      DATA_OPTN(1, round, <r>, \t\tround PWM so <r> values of each f_ai\n\t\t\t\t(default: no rounding), rnd = atoi(_OPTION_));
      FLAG_OPTN(1, no_psp, \t\tdo not use psp, use_psp = FALSE);
+     DATA_OPTN(1, slack, <slack>, \t\tscale PSP to range [slack/2 1-slack/2], psp_slack=atof(_OPTION_));
      //USAGE(\t=====================EXPERIMENTAL=================================);
      DATA_OPTN(EXP, psp2, <pspfile>, \tname of 2-stranded positional priors file\n\t\t\t\t(requires -revcomp), pspfile = _OPTION_;psp2 = TRUE);
      DATA_OPTN(EXP, heapsize, <hs>, \tsize of heaps for widths where substring \n\t\t\t\tsearch occurs, main_hs = atoi(_OPTION_));
@@ -330,6 +332,7 @@ void init_meme(
     alphabet = DNA0;
     if (!mapname) mapname = "uni";    	// uniform prior mapping
     if (!prior) prior = "dirichlet";    // simple dirichlet prior
+    if (!revcomp_given) revcomp = TRUE;	// scan both strands
   } else {          			// PROTEIN
     alphabet = PROTEIN0;
     if (!mapname) mapname = "pam";	// PAM mapping
@@ -348,6 +351,8 @@ void init_meme(
     }
     if (revcomp_given) {
       fprintf(stderr, "You cannot use -revcomp or -norevcomp with -protein.\n"); exit(1);
+    } else {
+      revcomp = FALSE;			// for completeness
     }
   } /* set alphabet and priors defaults */
 
@@ -430,6 +435,7 @@ void init_meme(
   dataset->objfun = objfun;
   dataset->objfun_str = objfun_str;
   dataset->round = rnd;
+  dataset->psp_slack = psp_slack;		// used in new_starts
 
   // read in psp file if one given
   if (pspfile) {
@@ -835,6 +841,8 @@ void init_meme(
     //   1) Create the list of masks, which only needs to be done once.
     //   2) Create the sequence length histogram for the positive sequences
     dataset->masks = create_mask_list(mask, dataset->mask_type, min_w, max_w, min_key, max_key, revcomp);
+//FIXME
+//fprintf(stderr, "n_masks = %d mask %s mtype %d min_w %d max_w %d min_key %d max_key %d revcomp %d\n", get_num_strings(dataset->masks), mask, dataset->mask_type, min_w, max_w, min_key, max_key, revcomp);
     dataset->seq_len_hist = create_seq_length_hist(dataset);
     // Not used: mctype
     dataset->mctype = Minp;			// Default: start is word with minimum p-value

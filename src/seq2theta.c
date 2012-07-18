@@ -145,7 +145,6 @@ THETA init_map(
 
       main_letter = (1.0 + scale)/(1.0 + alength * scale);
       other = scale/(1.0 + alength * scale);
-      if (VERBOSE) {printf("main= %g\n\n", main_letter);}
       /* create a matrix of columns; each column gives mapping for a letter */
       for (i=0; i<alength; i++) 
 	for (j=0; j<alength; j++)  

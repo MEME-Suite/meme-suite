@@ -65,7 +65,7 @@ const char* CENTRIMO_USAGE =
   "     --maxbin <width>         maximum width of the central region (bin) to\n"
   "                               consider; default: use the sequence length\n"
   "     --norc                   do not scan with the reverse complement motif\n"
-  "     --flip                   allow 'fliping' of sequences causing rc matches\n"
+  "     --flip                   allow 'flipping' of sequences causing rc matches\n"
   "                               to appear 'reflected' around center;\n"
   "                               default: do not flip sequences\n"
   "     --desc <description>     include the description in the output;\n"

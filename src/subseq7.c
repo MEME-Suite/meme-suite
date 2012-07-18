@@ -711,7 +711,7 @@ static void init_theta_1(
 
 	Updates global array "counts".
 	Sets col_scores.
-	Returns log(POP) (or LLR).
+	Returns log(POP) (or -LLR).
 */
 /**********************************************************************/
 double compute_llr_from_sites (
@@ -866,7 +866,7 @@ static int score_llr_pop(
     BOOLEAN evaluate = s_points[i_nsites0].evaluate;
     BOOLEAN use_llr = dataset->use_llr;
     int nsites = nsites0 - i_site;
-    double log_pop = compute_llr_from_sites (maxima+i_site, nsites, w, dataset, init_counts, evaluate, use_llr, &wN, col_scores);
+    double log_pop = compute_llr_from_sites(maxima+i_site, nsites, w, dataset, init_counts, evaluate, use_llr, &wN, col_scores);
     i_site += nsites;				// index of next site
     n_starts++;					/* number of nsites0 tried */
 

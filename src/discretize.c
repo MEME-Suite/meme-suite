@@ -693,7 +693,8 @@ static void find_best_sequence_enrichment_threshold_rank_sum(
     double logpv;
     if (n_neg_over[t] == 0 || n_pos_over[t] == 0) continue;
     RSR_T *rsr = ranksum_from_sets(pos_scores, n_pos_over[t], neg_scores, n_neg_over[t]);
-    logpv = log(rsr->p_left);
+    //logpv = log(rsr->p_left);
+    logpv = rsr->log_p_left;
     myfree(rsr);
 
     // Save best logp and best number of positive sites.
@@ -935,7 +936,9 @@ fprintf(stderr, "\nBEST region: left %d right %d in %d out %d p_succ %.4f logp %
   for (i_thresh=0; i_thresh<n_sites; i_thresh++) {	// loop over score thresholds
     if (sites[i_thresh].prob < best_score) break;
   }
+  // Note: these two numbers are not the ones used to compute the enrichment p-value!
   model->nsites_dis = i_thresh;
+  model->neg_nsites_dis = best_value->neg_count;	// Best number of negative sites.
   
   // Free space.
   myfree(n_ties);
@@ -1018,9 +1021,6 @@ static double discretize_enrichment(
 
   // Find best probability threshold.
   find_best_enrichment_threshold(model, pos_dataset, neg_dataset);
-
-  // Save p-value of rounded model.
-  double logpv = model->logpv;
 
   // Convert sites over threshold into a new model.
   set_z(model, pos_dataset);
