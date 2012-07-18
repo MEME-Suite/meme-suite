@@ -16,6 +16,7 @@
 #include "config.h"
 #include "dir.h"
 #include "fasta-io.h"
+#include "hash_table.h"
 #include "io.h"
 #include "linked-list.h"
 #include "macros.h"
@@ -190,7 +191,7 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "                     default: scan sequences\n"
 	  "	   -loadsecondset   load a second sequences file and a corresponding motif\n"
 	  "					            file for running bispamo.\n"
-  	"    -shuffle <size>  the number of times randomize the match found by the "
+  	"    -shuffle <size>  the number of times randomize the match found by the \n"
   	"                     algorithm to obtain a empirical p-value\n"
     "    -eps             output histograms in eps format; usable with -png\n"
     "    -png             output histograms in png format; usable with -eps\n"
@@ -656,10 +657,8 @@ static ARRAY_T* load_or_calculate_background(SPAMO_OPTIONS_T *options) {
  * Create the background .
  **************************************************************************/
 static ARRAYLST_T* load_or_calculate_backgrounds(SPAMO_OPTIONS_T *options) {
-  //DEBUG_MSG(NORMAL_VERBOSE, "Determining Best Primary Matches\n");
+
   int i;
-  //ARRAY_T *bg;
-  //ARRAY_T *bg2;
   ARRAYLST_T* bgs;
   ALPH_T alph;
 
@@ -851,50 +850,7 @@ static void retrieve_seq_info(
   	sequence->end=sequence->start+sequence->length;
 
 
-  }/*
-  int h;
-  int g;
-  int len;
-  h=0;
-  g=0;
-
-  while(chaine[h]!=':'){
-  chaine2[g]=chaine[h];
-  h++;
-  g++;
   }
-	chaine2[g]='\0';
-	len=strlen(chaine2);
-	sequence->chrom = mm_malloc(sizeof(char) * (len + 1));
-	memcpy(sequence->chrom, chaine2, sizeof(char) * len);
-	sequence->chrom[len]='\0';
-	DEBUG_FMT(NORMAL_VERBOSE, "chaine2 %s \n", sequence->chrom);
-	h++;
-	g=0;
-	while(chaine[h]!='-'){
-
-	  chaine2[g]=chaine[h];
-	  h++;
-	  g++;
-	}
-	chaine2[g]='\0';
-	DEBUG_FMT(NORMAL_VERBOSE, "chaine2 %s \n", chaine2);
-	sequence->start=atoi(chaine2);
-	DEBUG_FMT(NORMAL_VERBOSE, "start %d \n", sequence->start);
-	h++;
-	g=0;
-	while(chaine[h]!=' '){
-
-	  chaine2[g]=chaine[h];
-	  //DEBUG_FMT(NORMAL_VERBOSE, "chaine2 %c \n", chaine2[g]);
-	  h++;
-	  g++;
-	}
-	chaine2[g]='\0';
-	DEBUG_FMT(NORMAL_VERBOSE, "chaine2 %s \n", chaine2);
-	sequence->end=atoi(chaine2);
-	DEBUG_FMT(NORMAL_VERBOSE, "end %d \n", sequence->end);
-	*/
 
 }
 /**************************************************************************
@@ -921,13 +877,10 @@ static void calculate_filtered_sequences(
   //create array list that will contain the sequence db and the
   *sequences_db = arraylst_create_sized(arraylst_size(options->motif_files));
   *sequence_trees=arraylst_create();
-  //*random_sequence_trees=arraylst_create();
-  //FILE* results=NULL;
-  //results=fopen("/Users/b.dartigues/BenjaminDartigues/spamo_out/result.txt","w");
+
   for (; i < arraylst_size(options->motif_files); ++i) {
 
-
-	  arraylst_add(create_sequence_db(arraylst_get(i,options->sequence_files)),*sequences_db);
+    arraylst_add(create_sequence_db(arraylst_get(i,options->sequence_files)),*sequences_db);
 
 
     // calculate the trimmed length
@@ -1006,20 +959,7 @@ static void calculate_filtered_sequences(
       next = rbtree_next(node);
       sequence = (SEQUENCE_T*)rbtree_value(node);
 
-      //if(!(sequence->number_match==0)){
-    	//if (results!=NULL){
-    	  //fprintf(results,"set:%d\tsequence name:%s\tdescription:%s\t",i,sequence->name,sequence->desc);
-    	  //for (k = 0; k < sequence->number_match; k++){
 
-    	    //fprintf(results,"match\"%d\"\t",sequence->matches[k]);
-    	  //}
-    	  //fputs("\n",results);
-    	//}
-    	//else{
-    	  //printf("unable to open file");
-    	//}
-
-      //}
 
       if (sequence->number_match==0) {
     	DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": no match.\n", sequence->name);
@@ -1032,71 +972,8 @@ static void calculate_filtered_sequences(
 
     DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences\n", nomatch_count);
     ((SEQUENCE_DB_T*)arraylst_get(i,*sequences_db))->excluded_nomatch = nomatch_count;
-    /*
-    DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Similar Sequences\n");
-    duplicate_count = 0;
-    //remove sequences that are too similar to each other in the margin around the match
-    for (node = rbtree_first(seqs); node != NULL; node = rbtree_next(node)) {
-      sequence = (SEQUENCE_T*)rbtree_value(node);
-      match = sequence->primary_match;
-      if (match < 0) match = -match;
-      node2 = rbtree_next(node);
-      while (node2 != NULL) {
-        next = rbtree_next(node2);
-        sequence2 = (SEQUENCE_T*)rbtree_value(node2);
-        match2 = sequence->primary_match;
-        if (match2 < 0) match2 = -match2;
-        p1 = sequence->data+(match - options->margin - 1);
-        p2 = sequence2->data+(match2 - options->margin - 1);
-        similarity = 0;
-        for (j = 0; j < trim_len; ++j, ++p1, ++p2) {
-          if (*p1 == *p2) {
-            ++similarity;
-          } else if ((trim_len - j) < (max_similarity - similarity)) {
-            // even if the rest of the sequence is identical it will not be similar enough
-            break;
-          }
-        }
-        if (similarity > max_similarity) {
-          DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": %d%% similarity to \"%s\".\n", sequence2->name,
-              (int)(((double)similarity / trim_len) * 100 + 0.5), sequence->name);
-          rbtree_delete(seqs, node2, NULL, NULL);
-          duplicate_count++;
-        }
-        node2 = next;
-      }
-    }
-    DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences\n", duplicate_count);
-    */
     ((SEQUENCE_DB_T*)arraylst_get(i,*sequences_db))->excluded_similar = 0;
-    /*
-    DEBUG_MSG(NORMAL_VERBOSE, "Trimming Sequences\n");
-    //allocate space for the trimmed sequences (in sequential memory)
-    *trimmed_sequence_data2 = mm_malloc(sizeof(char) * rbtree_size(seqs) * (trim_len + 1));
-    //trim the sequences down to the margin around the match and allocate an index to each node in the tree
-    seq_dest = *trimmed_sequence_data2;
 
-    for (node = rbtree_first(seqs), j = 0; node != NULL; node = rbtree_next(node), ++j) {
-      sequence = (SEQUENCE_T*)rbtree_value(node);
-      //allocate an index
-      sequence->index = j;
-      //copy the sequence to trim
-      match = sequence->primary_match;
-      if (match < 0) match = -match;
-      memcpy(seq_dest, sequence->data+(match - options->margin - 1), sizeof(char) * trim_len);
-      sequence->data = seq_dest;
-      sequence->length = trim_len;
-      seq_dest+=trim_len;
-      seq_dest[0] = '\0';
-      seq_dest++;
-      //copy the sequence name
-      name = sequence->name;
-      name_len = strlen(name);
-      sequence->name = mm_malloc(sizeof(char) * (name_len + 1));
-      memcpy(sequence->name, name, sizeof(char) * name_len);
-      sequence->name[name_len] = '\0';
-    }
-	*/
     //now we have the name attribute allocated we must change the free function
     rbtree_alter_value_free(seqs, destroy_sequence);
     //deallocate the SEQ_T sequences
@@ -1105,27 +982,12 @@ static void calculate_filtered_sequences(
       current = all_sequences[j];
       free_seq(current);
     }
-    //shuffle the sequences one hundred times to build tree of sequences stored in a ARRAY_LST structure
-    //for (node = rbtree_first(seqs); node != NULL; node = rbtree_next(node)) {
-    	//RBTREE_T *sequences_shuffle;
-    	//sequences_shuffle=rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, free);
-
-    //}
-
-
-
-
-
-
-
-
-
     free(all_sequences);
     arraylst_add(seqs,*sequence_trees);
-    //arraylst_add(seqs,*random_sequence_trees);
+
 
   }
-  //fclose(results);
+
 }
 /**************************************************************************
  * Loads the primary motif using the information specified in the options
@@ -1519,7 +1381,7 @@ static void load_secondary_matches(
   //int total_tests = calculate_test_count(options->margin, options->bin, test_max, secondary_motifs);
   int total_tests = 0;
   int n_secondary_motifs = rbtree_size(secondary_motifs);
-  //fprintf(stderr, "n_sec %d\n",  n_secondary_motifs);
+
 
   if (options->load_cismls) {
     DEBUG_MSG(NORMAL_VERBOSE, "Loading Secondary Matches\n");
@@ -1883,36 +1745,27 @@ void output_results2(
   sequence_db=(SEQUENCE_DB_T*)arraylst_get(0, *sequences_db);
   sequence_db2=(SEQUENCE_DB_T*)arraylst_get(1, *sequences_db);
   //create histograms
-
   create_histograms2(options->x_axis, options->bin, bin_max, options->pvalue_cutoff, options->outdir,
       primary_motif, secondary_motifs, options->create_eps, options->create_png, options->create_for_redundant);
   //make xml output file
-  //DEBUG_MSG(NORMAL_VERBOSE, "Outputting Results1\n");
   xml_file = make_path_to_file(options->outdir, SPAMO_XML_FILE);
   if ((xml_output = fopen(xml_file, "w")) == NULL) {
     die("Could not open output file \"%s\" for writing.\n", xml_file);
   }
-  //DEBUG_MSG(NORMAL_VERBOSE, "Outputting Results2\n");
   fputs(xml_indicator, xml_output);
   fputs(spamo_dtd, xml_output);
   fputs("<spamo version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\">\n", xml_output);
   output_model(xml_output, argc, argv, options, bin_max, tab, 1, &buffer, &buffer_len);
   fprintf(xml_output, "%s<files>\n", tab);
-  //xml_output=stderr;
   output_sequence_database2(xml_output, sequence_db,sequence_db2, tab, 2, &buffer, &buffer_len);
   output_motif_database(xml_output, primary_db, tab, 2, &buffer, &buffer_len);
-  //for (i = 0; i < arraylst_size(secondary_dbs); ++i) {
   output_motif_database(xml_output, (MOTIF_DB_T*)arraylst_get(1, *motif_dbs), tab, 2, &buffer, &buffer_len);
-  //}
-  //DEBUG_MSG(NORMAL_VERBOSE, "Outputting Results3\n");
   fprintf(xml_output, "%s</files>\n", tab);
   fprintf(xml_output, "%s<primary_motif>\n", tab);
   output_motif(xml_output, 0, primary_motif, tab, 2, &buffer, &buffer_len);
-  //for (node = linklst_first(secondary_motifs); node != NULL; node = linklst_next(node)) {
-   // gmotif = (GROUPED_MOTIF_T*)linklst_get(node);
   output_secondary_motif2(xml_output, smotif, n_secondary_motifs,
       NULL, options->x_axis, options->bin, tab, 2, &buffer, &buffer_len);
-  //}
+
   fprintf(xml_output, "%s</primary_motif>\n", tab);
   time(&end_time);
   end_clock = clock();
@@ -2026,7 +1879,7 @@ cleanup:
 /**************************************************************************
  * Random_generator in a specific range
  **************************************************************************/
-int GetRand(int min, int max)
+int GetRandom(int min, int max)
 {
   static int Init = 0;
   int rc;
@@ -2068,39 +1921,29 @@ void convert_matches(
 	SEQUENCE_T *sequence, *sequence2;
 	sequence = (SEQUENCE_T*)mm_malloc(sizeof(SEQUENCE_T));
 	random_tree=arraylst_create();
-	//random_matches_sequence=arraylst_get(num_set,*random_sequence_trees);
+
 	for (node = rbtree_first(arraylst_get(num_set,*random_sequence_trees)); node != NULL; node = rbtree_next(node)) {
 		size_motif1=get_motif_trimmed_length(arraylst_get(num_set,motifs));
 
 		sequence = (SEQUENCE_T*)rbtree_value(node);
 		range=(sequence->length)-get_motif_trimmed_length(arraylst_get(num_set,motifs));
-	  //printf("range %d",range);
-		//number_matches=sequence->number_match;
-		//srand(time(NULL));
-		//prime_A=allocate_array(number_matches);
-		for (i=0 ; i < sequence->number_match ; i++){
+	  for (i=0 ; i < sequence->number_match ; i++){
 			int r;
-			r = GetRand(-range, range);
-			//printf("random position %d",r);
+			r = GetRandom(-range, range);
 			sequence->matches[i]=r;
-			//set_array_item(i,r,prime_A);
-			//printf ("Your number is %d\n", r);
 
+    }
 
-		}
-		//arraylst_add(prime_A,random_tree);
 	}
-	//return random_matches_sequence;
-
 }
-/*
+/**************************************************************************
  * Compares a key with an entry. The key is expected to be a pointer
  * to a double representing a spamo2 score. The entry is expected to be a
- * pointer to a ARRAY_T which also contains a spamo2 score. The two spamo2 scores
+ * pointer to a double which also contains a spamo2 score. The two spamo2 scores
  * are compared and the function returns -1, 0 or 1 respectively if the
  * key's spamo2 score is smaller, equal to, or greater, than the entry's spamo2
  * score.
- */
+ **************************************************************************/
 int bin_bsearch_compar(const void *key, const void *entry) {
   double score = *((double*)key);
   double p_value = *((double*)entry);
@@ -2111,67 +1954,77 @@ int bin_bsearch_compar(const void *key, const void *entry) {
   }
   return 1;
 }
-/*
- * binary search for Spamo the double to find a run that has the same score or
- *    a score just larger.
- */
+/**************************************************************************
+ * binary search for Spamo the double to find a run that has the same score
+ * or a score just larger.
+ **************************************************************************/
 int binary_search(double *key, ARRAY_T *array, int sizes, size_t size, int (*compar)(const void *, const void *)) {
   int low, high, mid, cmp;
   low = 0;
   high = sizes-1;
   while (low < high) {
     mid = low + ((high - low) / 2);
-    //double *tmp=&(get_array_item(mid, array));
     if (compar(key, &(get_array_item(mid, array))) > 0) {
-
       low = mid + 1;
     } else {
       high = mid;
     }
   }
-  //double *tmp2=&(get_array_item(low, array));
   if ((low < sizes) && (compar(key, &(get_array_item(low, array))) == 0)) {
     return low;
   } else {
     return -(low + 1);
   }
 }
+/**************************************************************************
+ * sort score to improve the comparison of binding sites distance for spamo2
+ **************************************************************************/
 
+ARRAYLST_T * sort_matches(ARRAYLST_T **sequence_trees){
+
+	ARRAYLST_T *sort_matches;
+	ARRAY_T * matches;
+
+	HASH_TABLE ht= hash_create(20);
+
+
+
+
+
+
+
+
+
+
+
+	return sort_matches;
+}
 /**************************************************************************
  * entry point for spamo
  **************************************************************************/
 int main(int argc, char **argv) {
   SPAMO_OPTIONS_T options;
-  char *trimmed_sequence_data;//
-  //char *trimmed_sequence_data2;
-  //ARRAYLST_T *trimmed_sequences;
-  SEQUENCE_DB_T *sequence_db;//
-  //SEQUENCE_DB_T *sequence_db2;
-  RBTREE_T *sequences;//
-  //RBTREE_T *sequences2;
-  //MOTIF_DB_T *primarys_db;
-  MOTIF_DB_T *primary_db;//
-  MOTIF_T *primary_motif;//
-  //MOTIF_DB_T *secondarys_db;
-  //MOTIF_T *secondary_motif;
+  char *trimmed_sequence_data;
+  SEQUENCE_DB_T *sequence_db;
+  RBTREE_T *sequences;
+  MOTIF_DB_T *primary_db;
+  MOTIF_T *primary_motif;
   SECONDARY_MOTIF_T* smotif;
   ARRAYLST_T *motif_dbs;
   ARRAYLST_T *sequence_dbs;
   ARRAYLST_T *sequence_trees;
   ARRAYLST_T *random_sequence_trees;
-  ARRAY_T *background;//
-  //ARRAY_T *background2;
+  ARRAY_T *background;
   ARRAYLST_T *motifs;
-  ARRAYLST_T *secondary_dbs;//
+  ARRAYLST_T *secondary_dbs;
   ARRAYLST_T *sequence_files;
   ARRAYLST_T *backgrounds;
-  RBTREE_T *secondary_motifs;//
-  LINKLST_T *sorted_secondary_motifs;//
+  RBTREE_T *secondary_motifs;
+  LINKLST_T *sorted_secondary_motifs;
   int bin_max,i,j;
   time_t start_time;
   clock_t start_clock;
   ARRAY_T *prime_A;
-  //BOOLEAN_T first_set_loaded;
 
   time(&start_time);
   start_clock = clock();
@@ -2190,7 +2043,6 @@ int main(int argc, char **argv) {
 	  calculate_filtered_sequences(&options, motifs, backgrounds, &sequence_dbs, &sequence_trees);
 	  int test_max = (int)(options.test_range / options.bin) + (options.test_range % options.bin ? 1 : 0);
     smotif=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,test_max);
-	  //printf("smotif best p-value %f\n",smotif->min_pvalue);
 	  output_results2(argc, argv, &options, smotif,arraylst_get(0,motifs), &sequence_dbs,&motif_dbs,1, start_time, start_clock);
 
 
@@ -2215,16 +2067,11 @@ int main(int argc, char **argv) {
 
 
 	  arraylst_destroy(destroy_motif_db, motif_dbs);
-	  //arraylst_destroy(free, backgrounds);
 	  arraylst_destroy(free, motifs);
 	  arraylst_destroy(free, sequence_trees);
-	  //arraylst_destroy(free, random_sequence_trees);
 	  arraylst_destroy(free, sequence_dbs);
-	  //free(trimmed_sequence_data2);
-
-	  //free_array(arraylst_get(1,backgrounds));
 	  arraylst_destroy(free, backgrounds);
-
+	  //create the html
 	  output_html(&options);
 
 	  cleanup_options(&options);
