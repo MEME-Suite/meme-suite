@@ -122,7 +122,7 @@
       <xsl:with-param name="next" select="'secondary_summary'"/>
       <xsl:with-param name="prev" select="'primary_summary'"/>
     </xsl:call-template>
-    <xsl:variable name="seq" select="/spamo/files/sequence_db"/>
+    <!--<xsl:variable name="seq" select="/spamo/files/sequence_db"/>-->
     <div class="box" >
       <table class="preview">
         <tr>
@@ -141,19 +141,21 @@
           <th>Used&nbsp;<div class="help" 
               onclick="help_popup(this, 'pop_seqs_used')"/></th>
         </tr>
-        <tr>
-          <td><xsl:value-of select="$seq/@name"/></td>
-          <td><xsl:value-of select="$seq/@last_modified"/></td>
-          <td><xsl:value-of select="$seq/@loaded"/></td>
-          <td><xsl:value-of select="$seq/@excluded_too_short"/></td>
-          <td><xsl:value-of select="$seq/@excluded_no_match"/></td>
-          <td><xsl:value-of select="$seq/@excluded_similar"/></td>
-          <td><xsl:value-of select="$seq/@loaded - $seq/@excluded_too_short - $seq/@excluded_no_match - $seq/@excluded_similar"/></td>
-        </tr>
+        <xsl:for-each select="/spamo/files/sequence_db">
+          <xsl:variable name="name" select="@name"/>
+          <tr>
+            <td><xsl:value-of select="$name"/></td>
+            <td><xsl:value-of select="@last_modified"/></td>
+            <td><xsl:value-of select="@loaded"/></td>
+            <td><xsl:value-of select="@excluded_too_short"/></td>
+            <td><xsl:value-of select="@excluded_no_match"/></td>
+            <td><xsl:value-of select="@excluded_similar"/></td>
+            <td><xsl:value-of select="@loaded - @excluded_too_short - @excluded_no_match - @excluded_similar"/></td>
+          </tr>
+       </xsl:for-each>
       </table>
     </div>
   </xsl:template>
-
   <xsl:template name="primary-summary">
     <xsl:variable name="top-list" select="20"/>
     <xsl:call-template name="header">
@@ -361,6 +363,8 @@
             <xsl:value-of select="histogram/@total"/><br/>
             <h4>Motif Database&nbsp;<div class="help" onclick="help_popup(this, 'pop_motifdb')"/></h4>
             <xsl:value-of select="id(motif/@db)/@name"/><br/>
+            <h4>Rank P-value&nbsp;<div class="help" onclick="help_popup(this, 'pop_rank_P_value')"/></h4>
+            <xsl:value-of select="spacing/@rank_p_value"/><br/>
           <xsl:if test="redundant">
           <fieldset class="sm_group">
             <h4>Secondary motifs with similar spacings&nbsp;<div class="help" onclick="help_popup(this, 'pop_redundant')"/></h4>
@@ -1026,6 +1030,13 @@ consensus.
     </div>
     <div class="pop_content" id="pop_motifdb">
       <p>The motif database which this secondary motif came from.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_rank_P_value">
+      <p>the probability to found similar score occuring by random. 
+        calculate by running the program a certain number of times 
+        with random matches. </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
