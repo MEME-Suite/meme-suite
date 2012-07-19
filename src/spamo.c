@@ -1719,7 +1719,8 @@ void output_results2(
   ARRAYLST_T **motif_dbs,
   int n_secondary_motifs,
   time_t start_time,
-  clock_t start_clock
+  clock_t start_clock,
+  double rank_p_value
 ) {
   int bin_max;
   SEQUENCE_DB_T *sequence_db;
@@ -1764,7 +1765,7 @@ void output_results2(
   fprintf(xml_output, "%s<primary_motif>\n", tab);
   output_motif(xml_output, 0, primary_motif, tab, 2, &buffer, &buffer_len);
   output_secondary_motif2(xml_output, smotif, n_secondary_motifs,
-      NULL, options->x_axis, options->bin, tab, 2, &buffer, &buffer_len);
+      NULL, options->x_axis, options->bin, tab, 2, &buffer, &buffer_len,rank_p_value);
 
   fprintf(xml_output, "%s</primary_motif>\n", tab);
   time(&end_time);
@@ -2010,6 +2011,7 @@ int main(int argc, char **argv) {
   MOTIF_DB_T *primary_db;
   MOTIF_T *primary_motif;
   SECONDARY_MOTIF_T* smotif;
+  SECONDARY_MOTIF_T* smotif_for_test;
   ARRAYLST_T *motif_dbs;
   ARRAYLST_T *sequence_dbs;
   ARRAYLST_T *sequence_trees;
@@ -2022,6 +2024,7 @@ int main(int argc, char **argv) {
   RBTREE_T *secondary_motifs;
   LINKLST_T *sorted_secondary_motifs;
   int bin_max,i,j;
+  double rank_p_value=0.0;
   time_t start_time;
   clock_t start_clock;
   ARRAY_T *prime_A;
@@ -2043,7 +2046,7 @@ int main(int argc, char **argv) {
 	  calculate_filtered_sequences(&options, motifs, backgrounds, &sequence_dbs, &sequence_trees);
 	  int test_max = (int)(options.test_range / options.bin) + (options.test_range % options.bin ? 1 : 0);
     smotif=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,test_max);
-	  output_results2(argc, argv, &options, smotif,arraylst_get(0,motifs), &sequence_dbs,&motif_dbs,1, start_time, start_clock);
+	  //output_results2(argc, argv, &options, smotif,arraylst_get(0,motifs), &sequence_dbs,&motif_dbs,1, start_time, start_clock);
 
 
     if (options.shuffle_matches != 0){
@@ -2055,17 +2058,19 @@ int main(int argc, char **argv) {
 
     			convert_matches(&sequence_trees,motifs,j);
     		}
-    		smotif=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,test_max);
-    		set_array_item(i,smotif->min_pvalue,prime_A);
+    		smotif_for_test=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,test_max);
+    		set_array_item(i,smotif_for_test->min_pvalue,prime_A);
     	}
     	sort_array(FALSE,prime_A);
     	int index=binary_search(my_pvalue,prime_A,options.shuffle_matches,sizeof(ARRAY_T),bin_bsearch_compar);
     	printf("my score is %d per %d",-index,options.shuffle_matches );
+    	rank_p_value=((double)(-index)/options.shuffle_matches);
+    	printf("rank_p_value %.2g",rank_p_value);
     	free_array(prime_A);
     }
 
 
-
+    output_results2(argc, argv, &options, smotif,arraylst_get(0,motifs), &sequence_dbs,&motif_dbs,1, start_time, start_clock,rank_p_value);
 	  arraylst_destroy(destroy_motif_db, motif_dbs);
 	  arraylst_destroy(free, motifs);
 	  arraylst_destroy(free, sequence_trees);

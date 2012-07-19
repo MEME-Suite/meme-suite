@@ -43,7 +43,7 @@ void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif, int n_s
  * Outputs xml for the histogram of the spacings in SpaMo2
  **************************************************************************/
 void output_secondary_motif2(FILE *xml_output, SECONDARY_MOTIF_T *smotif, int n_secondary_motifs,
-    LINKLST_T *rmotifs, int margin, int bin, char *tab, int indent, char **buffer, int *buffer_len);
+    LINKLST_T *rmotifs, int margin, int bin, char *tab, int indent, char **buffer, int *buffer_len,double rank_p_value);
 
 /**************************************************************************
  * Creates histograms

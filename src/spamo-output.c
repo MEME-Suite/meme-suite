@@ -322,7 +322,7 @@ void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif,
  **************************************************************************/
 void output_secondary_motif2(FILE *xml_output, SECONDARY_MOTIF_T *smotif,
     int n_secondary_motifs, LINKLST_T *rmotifs,
-    int margin, int bin, char *tab, int indent, char **buffer, int *buffer_len) {
+    int margin, int bin, char *tab, int indent, char **buffer, int *buffer_len,double rank_p_value) {
   LINK_T *node;
   SIGSPACE_T sig;
   int i;
@@ -333,10 +333,10 @@ void output_secondary_motif2(FILE *xml_output, SECONDARY_MOTIF_T *smotif,
   for (i = 0; i < smotif->sig_count; ++i) {
     sig = smotif->sigs[i];
     output_indent(xml_output, tab, indent + 1);
-    fprintf(xml_output, "<spacing strand=\"%s\" side=\"%s\" bin=\"%d\" num=\"%d\" pvalue=\"%.2g\"/>\n", 
+    fprintf(xml_output, "<spacing strand=\"%s\" side=\"%s\" bin=\"%d\" num=\"%d\" pvalue=\"%.2g\" rank_p_value=\"%.2g\"/>\n",
         (STRAND(sig.quad) == SAME ? "same" : "opposite" ),
         (SIDE(sig.quad) == LEFT ? "left" : "right" ), 
-        sig.bin + 1, smotif->spacings[sig.quad].bins[sig.bin], sig.pvalue);
+        sig.bin + 1, smotif->spacings[sig.quad].bins[sig.bin], sig.pvalue,rank_p_value);
   }
 
   output_motif(xml_output, smotif->db->id, smotif->motif, tab, indent + 1, buffer, buffer_len);
