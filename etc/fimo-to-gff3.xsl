@@ -100,12 +100,9 @@
    <xsl:value-of select="@pvalue"/>
    <xsl:text>;</xsl:text>
    <!-- attribute qvalue -->
-   <xsl:variable name="qvalue">
-     <xsl:value-of select="./mem:qvalue"/>
-   </xsl:variable>
-   <xsl:if test="$qvalue &gt; 0">
+   <xsl:if test="./mem:qvalue/text() &gt; 0">
      <xsl:text>qvalue=</xsl:text>
-     <xsl:value-of select="$qvalue"/>
+     <xsl:value-of select="./mem:qvalue/text()"/>
      <xsl:text>;</xsl:text>
    </xsl:if>
    <!-- attribute sequence -->
