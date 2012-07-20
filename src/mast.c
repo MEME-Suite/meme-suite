@@ -74,6 +74,7 @@
 #include <errno.h>
 #include <stdarg.h>
 #include <string.h>
+#include <time.h>
 
 #define DEFINE_GLOBALS
 #include "mast.h"
