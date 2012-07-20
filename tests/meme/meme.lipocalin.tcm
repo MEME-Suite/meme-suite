@@ -47,7 +47,7 @@ command: meme /Users/t.bailey/meme_hg/new-stats/scripts/../tests/common/lipocali
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values (ev)
-width:  minw=            8    maxw=           50    minic=        0.00
+width:  minw=            8    maxw=           50
 nsites: minsites=        2    maxsites=       25    wnsites=       0.8
 width:  wg=             11    ws=              1    endgaps=       yes
 theta:  prob=            1    spmap=         pam    spfuzz=        120
@@ -222,7 +222,7 @@ letter-probability matrix: alength= 20 w= 28 nsites= 3 E= 1.5e-004
 
 
 
-Time  0.98 secs.
+Time  0.70 secs.
 
 ********************************************************************************
 
@@ -406,7 +406,7 @@ V[FP][NW]VL[AS]TD[NY]KNY[AI]I[GN]Y[NY]C[DK]Y[DH][EP]DKK[AG]H[QS][DI][FH][AV]W[IV
 
 
 
-Time  1.87 secs.
+Time  1.35 secs.
 
 ********************************************************************************
 

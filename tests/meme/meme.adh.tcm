@@ -61,7 +61,7 @@ command: meme /Users/t.bailey/meme_hg/new-stats/scripts/../tests/common/adh.s -t
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values (ev)
-width:  minw=            8    maxw=           50    minic=        0.00
+width:  minw=            8    maxw=           50
 nsites: minsites=        2    maxsites=       50    wnsites=       0.8
 width:  wg=             11    ws=              1    endgaps=       yes
 theta:  prob=            1    spmap=         pam    spfuzz=        120
@@ -302,7 +302,7 @@ letter-probability matrix: alength= 20 w= 21 nsites= 30 E= 5.2e-122
 
 
 
-Time 10.22 secs.
+Time  9.17 secs.
 
 ********************************************************************************
 
@@ -532,7 +532,7 @@ YSA[SA]K[AF][AG][VL]xG[LF]T[RE]S[LM][AR]x[ED]LAPx
 
 
 
-Time 19.44 secs.
+Time 17.43 secs.
 
 ********************************************************************************
 

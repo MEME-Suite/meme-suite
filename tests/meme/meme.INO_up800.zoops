@@ -48,7 +48,7 @@ command: meme /Users/t.bailey/meme_hg/new-stats/scripts/../tests/common/INO_up80
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values (ev)
-width:  minw=            8    maxw=           50    minic=        0.00
+width:  minw=            8    maxw=           50
 nsites: minsites=        2    maxsites=        7    wnsites=       0.8
 width:  wg=             11    ws=              1    endgaps=       yes
 theta:  prob=            1    spmap=         uni    spfuzz=        0.5
@@ -182,7 +182,7 @@ TTCACATG[CG]C[GA]C
 
 
 
-Time  4.97 secs.
+Time  2.14 secs.
 
 ********************************************************************************
 
@@ -316,7 +316,7 @@ letter-probability matrix: alength= 4 w= 21 nsites= 5 E= 7.2e+001
 
 
 
-Time  9.85 secs.
+Time  4.22 secs.
 
 ********************************************************************************
 

@@ -47,7 +47,7 @@ command: meme /Users/t.bailey/meme_hg/new-stats/scripts/../tests/common/farntran
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values (ev)
-width:  minw=            8    maxw=           50    minic=        0.00
+width:  minw=            8    maxw=           50
 nsites: minsites=        2    maxsites=        5    wnsites=       0.8
 width:  wg=             11    ws=              1    endgaps=       yes
 theta:  prob=            1    spmap=         pam    spfuzz=        120
@@ -236,7 +236,7 @@ letter-probability matrix: alength= 20 w= 32 nsites= 5 E= 2.1e-031
 
 
 
-Time  0.59 secs.
+Time  0.49 secs.
 
 ********************************************************************************
 
@@ -442,7 +442,7 @@ GE[VI]D[TV]R[FGS][AISV][YF][CT]A[LAV][SA][AITV][AL][SAT][LI][LT][GN][IEK][LI][TD
 
 
 
-Time  1.19 secs.
+Time  1.00 secs.
 
 ********************************************************************************
 

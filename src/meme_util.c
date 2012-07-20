@@ -862,7 +862,7 @@ void erase(
     get_pY_over_thresh(FALSE, model, dataset);
   }
   //FIXME
-  fprintf(stderr, "ERASING %d sites\n", model->nsites_dis);
+  //fprintf(stderr, "ERASING %d sites\n", model->nsites_dis);
 
   // Set Z from the maxima stored in the learned model.
   set_z(model, dataset);

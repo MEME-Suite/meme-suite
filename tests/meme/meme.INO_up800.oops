@@ -44,11 +44,11 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme -classic /Users/t.bailey/meme_hg/new-stats/scripts/../tests/common/INO_up800.s -text -mod oops -dna -revcomp -bfile /Users/t.bailey/meme_hg/new-stats/scripts/../tests/common/yeast.nc.6.freq -nostatus -nmotifs 2 -minw 8 
+command: meme /Users/t.bailey/meme_hg/new-stats/scripts/../tests/common/INO_up800.s -text -mod oops -dna -revcomp -bfile /Users/t.bailey/meme_hg/new-stats/scripts/../tests/common/yeast.nc.6.freq -classic -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values (ev)
-width:  minw=            8    maxw=           50    minic=        0.00
+width:  minw=            8    maxw=           50
 nsites: minsites=        7    maxsites=        7    wnsites=       0.8
 width:  wg=             11    ws=              1    endgaps=       yes
 theta:  prob=            1    spmap=         uni    spfuzz=        0.5
@@ -182,7 +182,7 @@ TTCACATG[CG]C[GA]C
 
 
 
-Time  4.28 secs.
+Time  1.72 secs.
 
 ********************************************************************************
 
@@ -300,7 +300,7 @@ letter-probability matrix: alength= 4 w= 10 nsites= 7 E= 1.1e+002
 
 
 
-Time  8.45 secs.
+Time  3.38 secs.
 
 ********************************************************************************
 

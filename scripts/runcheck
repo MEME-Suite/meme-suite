@@ -100,7 +100,7 @@ func_run_meme () {
     dset_save=$dset
     dset=psp_test
     memefile=meme/meme.psp_test.zoops$suffix
-    $meme $pargs $dir/common/$dset.s -psp $dir/common/$dset.psp -minsites 5 -dna -revcomp -minw 7 -maxw 12 -nostatus -text > $dirout/$memefile
+    $meme $pargs $dir/common/$dset.s -classic -psp $dir/common/$dset.psp -minsites 5 -dna -revcomp -minw 7 -maxw 12 -nostatus -text > $dirout/$memefile
     func_diff $memefile "meme"
     dset=$dset_save
 
