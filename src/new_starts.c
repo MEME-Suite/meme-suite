@@ -1276,7 +1276,7 @@ STRING_LIST_T *create_mask_list(
       for (w=min_w; w<=max_w; w++) {
 
       // Loop over key width.
-      for (w_key=min_key; w_key<=max_key; w_key++) {
+      for (w_key=MIN(w,min_key); w_key<=max_key; w_key++) {
 
 	if (w<w_key) break;			// key too big
 
