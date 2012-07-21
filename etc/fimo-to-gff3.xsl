@@ -23,6 +23,7 @@
     <xsl:apply-templates select="cis:pattern/cis:scanned-sequence/cis:matched-element">
       <xsl:sort order="ascending" data-type="text" select="../@name"/>
       <xsl:sort order="ascending" data-type="text" select="../../@name"/>
+      <xsl:sort order="ascending" data-type="number" select="@start"/>
     </xsl:apply-templates>
   </xsl:template>
 
@@ -89,11 +90,24 @@
    </xsl:choose>
    <!-- frame -->
    <xsl:text>&#9;.</xsl:text>
-   <xsl:text>&#9;</xsl:text>
    <!-- attributes -->
+   <xsl:text>&#9;</xsl:text>
    <!-- attribute motif_name -->
-   <xsl:text>motif_name=</xsl:text>
-   <xsl:value-of select="../../@name"/>
+   <xsl:choose>
+     <xsl:when test="$alphabet='nucleotide'">
+       <xsl:choose>
+         <xsl:when test="@start &lt; @stop">
+            <xsl:text>motif_name=+</xsl:text><xsl:value-of select="../../@name"/>
+         </xsl:when>
+          <xsl:otherwise>
+            <xsl:text>motif_name=-</xsl:text><xsl:value-of select="../../@name"/>
+          </xsl:otherwise>
+        </xsl:choose>
+     </xsl:when>
+     <xsl:otherwise>
+       <xsl:text>motif_name=</xsl:text><xsl:value-of select="../../@name"/>
+     </xsl:otherwise>
+   </xsl:choose>
    <xsl:text>;</xsl:text>
    <!-- attribute pvalue -->
    <xsl:text>pvalue=</xsl:text>
