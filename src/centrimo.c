@@ -240,6 +240,7 @@ static int motif_stats_compare_pval(const void *s1, const void *s2) {
 /*************************************************************************
  * Routines for item comparison
  *************************************************************************/
+// Compare scores (based on score attribute)
 static int compare_score(const void * a, const void * b) {
   const SCORE_T *a_score, *b_score;
   a_score = *((SCORE_T**) a);
@@ -252,7 +253,7 @@ static int compare_score(const void * a, const void * b) {
   }
   return 0;
 }
-
+// Compare integers
 static int compare_numbers(const void * a, const void * b) {
   double *int_a;
   double *int_b;
@@ -554,12 +555,14 @@ static double window_enrichment(int window, double window_sites, long total_site
  * Compute the Matthews Coefficient Correlation
  *************************************************************************/
 static double MCC(double bin_sites, double total_sites, double neg_bin_sites, double neg_total_sites) {
-  double TP = bin_sites;
-  double FP = neg_bin_sites;
-  double FN = total_sites - bin_sites;
-  double TN = neg_total_sites - neg_bin_sites;
-  double tmp = (TP + FP) * (TP + FN) * (TN + FP) * (TN + FN);
-  return (tmp == 0) ? 0 : (TP * TN - FP * FN) / sqrt(tmp);
+  /*
+   TP = bin_sites;
+   FP = neg_bin_sites;
+   FN = total_sites - bin_sites;
+   TN = neg_total_sites - neg_bin_sites;
+   */
+  double denominator = ((bin_sites) + (neg_bin_sites)) * ((bin_sites) + (total_sites - bin_sites)) * ((neg_total_sites - neg_bin_sites) + (neg_bin_sites)) * ((neg_total_sites - neg_bin_sites) + (total_sites - bin_sites));
+  return (denominator == 0) ? 0 : ((bin_sites) * (neg_total_sites - neg_bin_sites) - (neg_bin_sites) * (total_sites - bin_sites)) / sqrt(denominator);
 }
 
 /*************************************************************************
@@ -661,12 +664,13 @@ static ARRAYLST_T* compute_stats(int max_window, // maximum window width to try
     window_counts = counts->sites[middle];
     if (fisher) { // compute the Fisher Exact Test
       negative_window_counts = negative_counts->sites[middle];
-      stats->MCC_result = MCC(floor(window_counts + 0.5), floor(counts->total_sites + 0.5), floor(negative_window_counts + 0.5), floor(negative_counts->total_sites + 0.5));
-      stats->log_pvalue = getLogFETPvalue(floor(window_counts + 0.5), // positive successes
-      floor(counts->total_sites + 0.5), // positives
-      floor(negative_window_counts + 0.5), // negative successes
-      floor(negative_counts->total_sites + 0.5), // negatives
-      1 // allows short-circuit computation
+      stats->MCC_result = MCC(ROUND(window_counts), ROUND(counts->total_sites), ROUND(negative_window_counts), ROUND(negative_counts->total_sites));
+      stats->log_pvalue = getLogFETPvalue( // FET main function
+          ROUND(window_counts),// positive successes
+          ROUND(counts->total_sites), // positives
+          ROUND(negative_window_counts), // negative successes
+          ROUND(negative_counts->total_sites), // negatives
+          1 // allows short-circuit computation
           );
       stats->negative_central_sites = negative_window_counts;
       stats->negative_binomial = window_enrichment(0, negative_window_counts, negative_counts->total_sites, bins, max_bins);
@@ -674,7 +678,6 @@ static ARRAYLST_T* compute_stats(int max_window, // maximum window width to try
     else
       // compute the Binomial test
       stats->log_pvalue = window_enrichment(0, window_counts, counts->total_sites, bins, max_bins);
-
     stats->central_sites = window_counts;
     stats->central_prob = (double) bins / (double) max_bins;
     arraylst_add(stats, array_stats);
@@ -688,12 +691,13 @@ static ARRAYLST_T* compute_stats(int max_window, // maximum window width to try
     if (fisher) { // compute the Fisher Exact Test
       negative_window_counts += negative_counts->sites[middle - window];
       negative_window_counts += negative_counts->sites[middle + window];
-      stats->MCC_result = MCC(floor(window_counts + 0.5), floor(counts->total_sites + 0.5), floor(negative_window_counts + 0.5), floor(negative_counts->total_sites + 0.5));
-      stats->log_pvalue = getLogFETPvalue(floor(window_counts + 0.5), // positive successes
-      floor(counts->total_sites + 0.5), // positives
-      floor(negative_window_counts + 0.5), // negative successes
-      floor(negative_counts->total_sites + 0.5), // negatives
-      1 // allows short-circuit computation
+      stats->MCC_result = MCC(ROUND(window_counts), ROUND(counts->total_sites), ROUND(negative_window_counts), ROUND(negative_counts->total_sites));
+      stats->log_pvalue = getLogFETPvalue( // FET main function
+          ROUND(window_counts),// positive successes
+          ROUND(counts->total_sites), // positives
+          ROUND(negative_window_counts), // negative successes
+          ROUND(negative_counts->total_sites), // negatives
+          1 // allows short-circuit computation
           );
       stats->negative_central_sites = negative_window_counts;
       stats->negative_binomial = window_enrichment(window, negative_window_counts, negative_counts->total_sites, bins, max_bins);
@@ -707,9 +711,9 @@ static ARRAYLST_T* compute_stats(int max_window, // maximum window width to try
     stats->central_prob = (double) bins / (double) max_bins;
     arraylst_add(stats, array_stats);
   }
-  if (arraylst_size(array_stats)==0) {
-    stats=create_empty_stat(db, motif, counts, max_sites, max_bins, is_centered, sequence_length, position, score);
-    arraylst_add(stats,array_stats);
+  if (arraylst_size(array_stats) == 0) {
+    stats = create_empty_stat(db, motif, counts, max_sites, max_bins, is_centered, sequence_length, position, score);
+    arraylst_add(stats, array_stats);
     return array_stats;
   }
   for (i = 0; i < arraylst_size(array_stats); i++) { // for each stat
@@ -926,9 +930,9 @@ static void output_motif_json(JSONWR_T* json, ARRAYLST_T *array_stats, SITE_COUN
     stats = (MOTIF_STATS_T *) arraylst_get(index, array_stats);
     jsonwr_lng_prop(json, "bin_location", stats->bin_location);
     jsonwr_lng_prop(json, "bin_width", stats->central_window + 1);
-    jsonwr_dbl_prop(json, "bin_sites", (discriminative) ? floor(stats->central_sites + 0.5) : stats->central_sites);
+    jsonwr_dbl_prop(json, "bin_sites", (discriminative) ? ROUND(stats->central_sites) : stats->central_sites);
     if (discriminative)
-      jsonwr_dbl_prop(json, "negative_bin_sites", floor(stats->negative_central_sites + 0.5));
+      jsonwr_dbl_prop(json, "negative_bin_sites", ROUND(stats->negative_central_sites));
     jsonwr_dbl_prop(json, "log_pvalue", stats->log_adj_pvalue);
     if (discriminative) {
       jsonwr_dbl_prop(json, "negative_binomial", stats->negative_binomial);
@@ -1224,14 +1228,13 @@ static void test_counts_sites(SITE_COUNTS_T *counts) {
  * Given a counts struct, this function will update it using an arraylst of scores.
  * It will compute all possible scores LOWER than 'previous_score' and HIGHER or EQUALS
  * to 'score_thresh'. This way, it's possible to create every counts using a loop on
- * each scores values. This function also return the next lower score (used to initialize
- * stuff for next loop). Some examples:
+ * each scores values. Some examples:
  *
  * compute_counts(scores, counts, 11, 10) will update counts with all scores > 11 and <= 10
  * compute_counts(scores, counts, 9, 9) will update counts with all scores >= 9 (without upper
  * threshold)
  *************************************************************************/
-static double compute_counts(ARRAYLST_T* scores, SITE_COUNTS_T *counts, double previous_score, double score_thresh) {
+static void compute_counts(ARRAYLST_T* scores, SITE_COUNTS_T *counts, double previous_score, double score_thresh) {
   int i, j;
   SCORE_T* score = NULL;
   for (i = 0; i < arraylst_size(scores); i++) { // For each score
@@ -1245,11 +1248,11 @@ static double compute_counts(ARRAYLST_T* scores, SITE_COUNTS_T *counts, double p
     }
     if (score_thresh > score->score) { // If score becomes lower than threshold, returns it
       test_counts_sites(counts);
-      return score->score;
+      return;
     }
   }
   test_counts_sites(counts);
-  return score->score; // At the end, returns the last score
+  return; // At the end, returns the last score
 }
 
 /*************************************************************************
@@ -1266,8 +1269,8 @@ static void all_sequences_in_bin(MOTIF_STATS_T *stats, int seqlen, ARRAYLST_T *s
   double location_bin_min = stats->bin_location - (stats->central_window + 1) / 2;
   double location_bin_max = stats->bin_location + (stats->central_window + 1) / 2;
   // Get the adjusted min and max locations based on 'positions' arraylst in scores struct
-  location_bin_max = floor(((seqlen * 2 - 1) / 2) + location_bin_max * 2);
-  location_bin_min = floor(((seqlen * 2 - 1) / 2) + location_bin_min * 2);
+  location_bin_max = ROUND(((seqlen * 2 - 1) / 2) + location_bin_max * 2);
+  location_bin_min = ROUND(((seqlen * 2 - 1) / 2) + location_bin_min * 2);
   int i, j, k;
   SCORE_T *score;
   for (i = 0; i < arraylst_size(scores); i++) { // For each score
@@ -1296,8 +1299,8 @@ static void all_sequences_in_bin(MOTIF_STATS_T *stats, int seqlen, ARRAYLST_T *s
     }
   }
   // Check that there are more sequences than bin sites
-  if (arraylst_size(stats->IDSequences_motifs_in_bin) < floor(stats->central_sites + 0.5)) {
-    fprintf(stderr, "Error: the number of sequences containing motif %s in it's best bin is lower (%d) than calculated value (%f)\n", get_motif_id(motif), arraylst_size(stats->IDSequences_motifs_in_bin), stats->central_sites);
+  if (arraylst_size(stats->IDSequences_motifs_in_bin) < ROUND(stats->central_sites)) {
+    fprintf(stderr, "Error: the number of sequences containing motif %s in it's best bin is lower (%d) than calculated value (%f)\n", get_motif_id(motif), arraylst_size(stats->IDSequences_motifs_in_bin), ROUND(stats->central_sites));
     exit(EXIT_FAILURE);
   }
 }
@@ -1654,48 +1657,6 @@ int main(int argc, char *argv[]) {
           arraylst_destroy(free, different_scores); // Free scores in arraylst
         }
 
-        /*SCORE_T *score = (SCORE_T*) arraylst_get(0, scores);
-         double thresh_max = score->score;
-         double tmp;
-         SCORE_T *last_score = (SCORE_T*) arraylst_get(arraylst_size(scores) - 1, scores);
-         double min = last_score->score; // Last possible score
-         double thresh_min = (options.optimize_score) ? score->score : min;
-         BOOLEAN_T first_loop = TRUE;
-         BOOLEAN_T continue_loop = TRUE;
-         while (continue_loop) { // For each score from the best to the worst
-         if (thresh_max == thresh_min && thresh_max == min && min == 0) { // There is nothing to compute
-         best_stats_score = arraylst_create();
-         break;
-         }
-         if (!options.optimize_score) {
-         thresh_max = thresh_min;
-         }
-         tmp = thresh_min; // Save the min threshold for the current loop
-         if (options.neg_sequences)
-         compute_counts(neg_scores, &negative_counts, thresh_max, thresh_min); // Create negative counts associated to thresholds values
-         thresh_min = compute_counts(scores, &counts, thresh_max, thresh_min); // Create positive counts associated to thresholds values and save the next minimum
-         if (tmp == thresh_min) { // All scores have been computed
-         continue_loop = FALSE;
-         }
-         thresh_max = tmp; // Next maximum will be the current minimum
-         array_stats = compute_stats(current_max_window, seqlen, db, motif, &counts, position, options.disc, &negative_counts, thresh_min);
-         if (first_loop) { // If this is the first loop
-         first_loop = FALSE;
-         best_stats_score = array_stats; // Save results as best ones
-         }
-         else {
-         MOTIF_STATS_T* best_current = arraylst_get(0, array_stats); // Catch the best stats using the current score
-         MOTIF_STATS_T* best_ever = arraylst_get(0, best_stats_score); // Catch the best stats ever seen
-         if (best_current->log_pvalue < best_ever->log_pvalue) {
-         arraylst_destroy(destroy_stats, best_stats_score);
-         best_stats_score = array_stats; // Save results as new best results
-         }
-         else { // Otherwise delete all stats computed
-         arraylst_destroy(destroy_stats, array_stats);
-         }
-         }
-         }*/
-//        print_counts(counts);
         free(counts.sites);
         if (options.neg_sequences)
           free(negative_counts.sites);
@@ -1758,7 +1719,6 @@ int main(int argc, char *argv[]) {
         compute_counts(scores, &new_counts, stats->score, stats->score);
         output_motif_json(json, best_stats_score, &new_counts, &new_negative_counts, !options.noseq, options.neg_sequences, options.disc); // Write values into HTML file
         output_site_counts(sites_file, seqlen, db, motif, &new_counts);
-        //print_counts(new_counts);
         free(new_counts.sites);
         if (options.neg_sequences)
           free(new_negative_counts.sites);
@@ -1768,10 +1728,7 @@ int main(int argc, char *argv[]) {
         }
       }
       // Free memory associated with this motif.
-      if (options.noseq)
-        arraylst_destroy(destroy_stats, best_stats_score);
-      else
-        arraylst_destroy(destroy_stats, best_stats_score);
+      arraylst_destroy(destroy_stats, best_stats_score);
       arraylst_destroy(destroy_score, scores);
       free_pssm(pos_pssm);
       free_pssm(rev_pssm);

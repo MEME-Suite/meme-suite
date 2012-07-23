@@ -704,7 +704,7 @@ function find_highest_peaks(smoothing_type) {
       var prob = avg / motif['total_sites'];
       if (prob>max_prob) { // If Y axis value is higher than saved one
         max_prob=prob; // Save it
-        index_max_prob=xpos; // Save the location
+        index_max_prob=Math.floor(xpos); // Save the location
       }
     }
     motif["highest_peak"]=index_max_prob; // Save highest peak location for this motif
@@ -1207,7 +1207,7 @@ function make_CEM_table() {
       }
       if (j==0) {
         add_text_cell(row, motifs['max_prob'].toExponential(1), "col_maxprob");
-        add_text_cell(row, Math.floor(motifs['highest_peak']), "col_problocation");
+        add_text_cell(row, motifs['highest_peak'], "col_problocation");
         add_text_cell(row, motifs['n_bins_tested'], "col_nbinstested");
         add_text_cell(row, motifs['score'].toFixed(2), "col_score");
         
