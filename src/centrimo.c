@@ -707,7 +707,11 @@ static ARRAYLST_T* compute_stats(int max_window, // maximum window width to try
     stats->central_prob = (double) bins / (double) max_bins;
     arraylst_add(stats, array_stats);
   }
-
+  if (arraylst_size(array_stats)==0) {
+    stats=create_empty_stat(db, motif, counts, max_sites, max_bins, is_centered, sequence_length, position, score);
+    arraylst_add(stats,array_stats);
+    return array_stats;
+  }
   for (i = 0; i < arraylst_size(array_stats); i++) { // for each stat
     stats = (MOTIF_STATS_T*) arraylst_get(i, array_stats);
     stats->n_windows_tested = n_windows_tested; // associate the correct number of windows tested
