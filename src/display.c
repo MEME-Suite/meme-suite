@@ -896,7 +896,8 @@ static void print_logo(
     motif.length     = model->w;
     motif.alph       = alph; 
     motif.flags      = (both_strands ? MOTIF_BOTH_STRANDS : 0);
-    motif.evalue     = 0.0;
+    //motif.evalue     = 0.0;
+    motif.evalue     = model->logev;
     motif.complexity = 0.0;
     motif.trim_left = 0;
     motif.trim_right = 0;

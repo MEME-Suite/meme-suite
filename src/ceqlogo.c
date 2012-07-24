@@ -256,11 +256,22 @@ void CL_create1(
   BOOLEAN_T make_png
 ) 
 {
-  double width, height;
+  double width, height, logev;
   height = LOGOHEIGHT;
   width = get_motif_length(motif) + 2;
   if (width > MAXLOGOWIDTH) width = MAXLOGOWIDTH;
-  CL_create2(motif, "", NULL, "", errbars, ssc, height, width, 0, program, path,
+  //CL_create2(motif, "", NULL, "", errbars, ssc, height, width, 0, program, path,
+   //   make_eps, make_png);
+  logev = get_motif_evalue(motif);
+//FIXME : this puts the e-value in the logo if it is not == 1
+  char ev_str[100];
+  ev_str[0] = '\0';
+  if (logev!= 0) {
+    double e1, m1;
+    exp10_logx(logev/log(10.0), m1, e1, 3);
+    sprintf(ev_str, "E= %3.1fe%+04.0f", m1, e1);
+  }
+  CL_create2(motif, ev_str, NULL, "", errbars, ssc, height, width, 0, program, path,
       make_eps, make_png);
 }
 
@@ -964,8 +975,11 @@ static void LP_init_all(LP_PARAMS_T* params) {
   LP_init(params, n++, "$LOGOTYPE",            "NA");              /* NA, AA */
   LP_init(params, n++, "$LOGOHEIGHT",          "20");              /* in cm */
   LP_init(params, n++, "$LOGOWIDTH",           "20");              /* in cm */
-  LP_init(params, n++, "$FONTSIZE",            "12");              /* in pts */
-  LP_init(params, n++, "$TITLEFONTSIZE",       "12");              /* in pts */
+//FIXME
+  //LP_init(params, n++, "$FONTSIZE",            "12");              /* in pts */
+  LP_init(params, n++, "$FONTSIZE",            "20");              /* in pts */
+  //LP_init(params, n++, "$TITLEFONTSIZE",       "12");              /* in pts */
+  LP_init(params, n++, "$TITLEFONTSIZE",       "20");              /* in pts */
   LP_init(params, n++, "$SMALLFONTSIZE",       "6");               /* in pts */
   LP_init(params, n++, "$TOPMARGIN",           "0.9");             /* in cm */
   LP_init(params, n++, "$BOTTOMMARGIN",        "0.9");             /* in cm */

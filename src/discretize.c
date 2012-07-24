@@ -917,8 +917,8 @@ static void find_best_local_enrichment_threshold(
   } // loop over score thresholds
 
 //FIXME
-fprintf(stderr, "\nBEST region: left %d right %d in %d out %d p_succ %.4f logp %.2e\n", 
-  best_value->first, best_value->last, best_value->count, best_value->neg_count, best_value->p_success, best_value->log_pvalue);
+fprintf(stderr, "\nBEST region: left %d right %d in %d out %d thresh %.3f p_succ %.4f logp %.2e\n", 
+  best_value->first, best_value->last, best_value->count, best_value->neg_count, best_score, best_value->p_success, best_value->log_pvalue);
 
   // Put the best result in the model.
   model->logpv = best_value->log_pvalue;	// Best p-value.

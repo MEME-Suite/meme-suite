@@ -1278,7 +1278,7 @@ STRING_LIST_T *create_mask_list(
       // Loop over key width.
       for (w_key=MIN(w,min_key); w_key<=max_key; w_key++) {
 
-	if (w<w_key) break;			// key too big
+	if (w_key > w) break;			// key too big
 
 	// create space for mask
 	mask = NULL;
@@ -1287,14 +1287,21 @@ STRING_LIST_T *create_mask_list(
 
 	if (mtype == Sym) {			// symmetrical mask
 
-	  // Create a mask: XXnnXX or XXnXnnXX
-	  for (i=0; i<w; i++) mask[i] = 'n';
-	  // put key positions at ends of mask 
-	  for (i=0; i<w_key/2; i++) mask[i] = mask[w-i-1] = 'X';
-	  // put remaining key position in center of mask
-	  if (w_key % 2) mask[w/2] = 'X'; 
-	  // put mask in list
-	  add_string(mask, masks);
+//FIXME: new idea: pad n's at each end
+	  // Create a mask: nXXnnXXn or nXXnXnnXXn
+          int pad;
+          int max_pad = 2;
+          for (pad=0; pad<=max_pad; pad++) {
+	    int n_key = w_key-(2*pad);
+	    if (w_key > w - 2) break;		// key too big 
+	    for (i=0; i<w; i++) mask[i] = 'n';
+	    // put key positions at ends of mask 
+	    for (i=0; i<w_key/2; i++) mask[i+pad] = mask[w-i-pad-1] = 'X';
+	    // put remaining key position in center of mask
+	    if (w_key % 2) mask[w/2] = 'X'; 
+	    // put mask in list
+	    add_string(mask, masks);
+          } // pad
 
 	} else if (mtype == Tri) {		// spaced triples
 
@@ -1368,16 +1375,14 @@ static void run_em_from_masked_word(
   }
 
   // Create PSP from the hash table.
-  if (pos_dataset->use_psp) create_psp_log_p(pos_words, pos_dataset, mask, min_psp, max_psp);
+  if (pos_dataset->use_psp && !start_word) create_psp_log_p(pos_words, pos_dataset, mask, min_psp, max_psp);
 
   // Free pos_words.
   if (pos_words) hash_destroy(pos_words);
 
   // Create a starting point object from the best word.
-  char *e_cons = NULL;
-  Resize(e_cons, w, char);
-  seq2r(e_cons, word, w);
   S_POINT sp;
+  char *e_cons = NULL; Resize(e_cons, w, char); seq2r(e_cons, word, w+1);
   sp.e_cons0 = e_cons;
   sp.w0 = w;
   sp.nsites0 = sp.wgt_nsites = pos_count; 

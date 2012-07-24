@@ -134,7 +134,7 @@ double get_motif_complexity
 }
 
 /***********************************************************************
- * Get the E-value of a motif.
+ * Get the number of sites of a motif.
  ***********************************************************************/
 double get_motif_nsites
   (MOTIF_T* motif)
