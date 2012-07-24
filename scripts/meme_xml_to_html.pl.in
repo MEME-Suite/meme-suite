@@ -588,6 +588,7 @@ sub start_scanned_sites_summary {
   my $wr = $info->{wr};
   $wr->property("scan");
   $wr->start_array_value();
+  $info->{counter} = 0;
 }
 # end_scanned_sites_summary
 sub end_scanned_sites_summary {
@@ -600,9 +601,9 @@ sub start_scanned_sites {
   my ($info, $sequence_id, $pvalue, $num_sites) = @_;
   my $wr = $info->{wr};
   die("Bad sequence id\n") unless ($sequence_id =~ m/sequence_(\d+)/);
-  my $seq_num = $1;
+  my $num = $1;
+  die("Sequence id number is not expected") unless ($info->{counter} == $num);
   $wr->start_object_value();
-  $wr->num_prop("seq", $seq_num);
   $wr->num_prop("pvalue", $pvalue);
   $wr->property("sites");
   $wr->start_array_value();
@@ -613,6 +614,7 @@ sub end_scanned_sites {
   my $wr = $info->{wr};
   $wr->end_array_value();
   $wr->end_object_value();
+  $info->{counter}++;
 }
 # handle_scanned_site
 sub handle_scanned_site {
