@@ -1,1 +1,62 @@
 /* meme output specific css */
+/*
+td.blockdiag_name, th.blockdiag_name {
+  width: 20em;
+}
+
+td.blockdiag_pvalue, th.blockdiag_pvalue {
+  width: 5em;
+}
+*/
+div.pop_block {
+  position:absolute;
+  z-index:5;
+  padding: 5px;
+  border: 1px solid black;
+  display: inline-block;
+  background: white;
+}
+
+div.template {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+}
+div.block_region {
+  position:absolute; 
+  z-index:7; 
+  height:25px; 
+  top:0px; 
+}
+
+div.block_motif.scanned_site {
+  opacity: 0.3;
+}
+
+div.block_motif.scanned_site.active {
+  opacity: 0.9;
+  border: 1px solid black;
+}
+
+table.block_information {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+table.block_information * th {
+  text-align: right;
+}
+
+*.hide_empty_seqs * tr.empty_seq {
+  display: none;
+}
+
+*.hide_only_scan * tr.only_scan {
+  display: none;
+}
+
+*.hide_only_scan * div.scanned_site {
+  display: none;
+}

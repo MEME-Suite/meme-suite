@@ -1,6 +1,7 @@
 <!DOCTYPE HTML>
 <html>
   <head>
+    <meta charset="UTF-8">
     <title>MEME</title>
     <script src="meme_data.js"></script>
     <script src="constants.js"></script>
@@ -27,6 +28,35 @@
       <p>Help poup.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <!-- templates -->
+    <div class="template pop_block" id="tmpl_block_info">
+      <div>
+        <span class="tvar_logo_pad" style="visibility:hidden;"></span>
+        <span class="tvar_logo"  style="margin-left:-10px;"></span>
+      </div>
+      <div class="block_sequence_fragment">
+        <span class="tvar_lflank"></span>
+        <span class="tvar_match"></span>
+        <span class="tvar_rflank"></span>
+      </div>
+      <table class="block_information">
+        <tr><th>Motif</th><td class="tvar_motif">1</td></tr>
+        <tr><th><i>p</i>-value</th><td class="tvar_pvalue">8.23e-7</td></tr>
+        <tr><th>Start</th><td class="tvar_start">23</td></tr>
+        <tr><th>End</th><td class="tvar_end">33</td></tr>
+      </table>
+    </div>
+
+    <div class="template pop_block" id="tmpl_scan_info">
+      <div style="text-align:center">Scanned Site</div>
+      <div><span class="tvar_logo"></span></div>
+      <table class="block_information">
+        <tr><th>Motif</th><td class="tvar_motif">1</td></tr>
+        <tr><th><i>p</i>-value</th><td class="tvar_pvalue">8.23e-7</td></tr>
+        <tr><th>Start</th><td class="tvar_start">23</td></tr>
+        <tr><th>End</th><td class="tvar_end">33</td></tr>
+      </table>
     </div>
     <!-- Page starts here -->
     <div id="top" class="pad1">
@@ -60,8 +90,6 @@
     </script>
     <h2 class="mainh pad2" id="motifs_sec">Motifs</h2>
     <div id="motifs" class="box"></div>
-    <h2 class="mainh pad2" id="sites_sec">Sites</h2>
-    <div id="sites" class="box"></div>
     <h2 class="mainh pad2" id="sites_sec">Blocks</h2>
     <div id="blocks" class="box"></div>
     <!-- list information on this program -->
