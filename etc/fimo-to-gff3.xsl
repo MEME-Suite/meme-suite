@@ -4,7 +4,11 @@
  version="1.0"
  xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
  xmlns:cis="http://zlab.bu.edu/schema/cisml"
+ xmlns:exsl="http://exslt.org/common"
+ xmlns:func="http://exslt.org/functions"
  xmlns:mem="http://noble.gs.washington.edu/meme"
+ xmlns:math="http://exslt.org/math"
+ extension-element-prefixes="func"
 >
   <xsl:output method="text"/>
 
@@ -23,7 +27,7 @@
     <xsl:apply-templates select="cis:pattern/cis:scanned-sequence/cis:matched-element">
       <xsl:sort order="ascending" data-type="text" select="../@name"/>
       <xsl:sort order="ascending" data-type="text" select="../../@name"/>
-      <xsl:sort order="ascending" data-type="number" select="@start"/>
+      <xsl:sort order="ascending" data-type="number" select="mem:min(@start, @stop)"/>
     </xsl:apply-templates>
   </xsl:template>
 
@@ -56,7 +60,7 @@
        <xsl:value-of select="@stop"/>
        <xsl:text>&#9;</xsl:text>
        <!-- score -->
-       <xsl:value-of select="@score"/>
+       <xsl:value-of select="1000 * (1 - @pvalue)"/>
        <!-- strand -->
        <xsl:choose>
          <xsl:when test="$alphabet='nucleotide'">
@@ -76,7 +80,7 @@
        <xsl:value-of select="@start"/>
        <xsl:text>&#9;</xsl:text>
        <!-- score -->
-       <xsl:value-of select="@score"/>
+       <xsl:value-of select="1000 * (1 - @pvalue)"/>
        <!-- strand -->
        <xsl:choose>
          <xsl:when test="$alphabet='nucleotide'">
@@ -97,15 +101,15 @@
      <xsl:when test="$alphabet='nucleotide'">
        <xsl:choose>
          <xsl:when test="@start &lt; @stop">
-            <xsl:text>motif_name=+</xsl:text><xsl:value-of select="../../@name"/>
+            <xsl:text>Name=+</xsl:text><xsl:value-of select="../../@name"/>
          </xsl:when>
           <xsl:otherwise>
-            <xsl:text>motif_name=-</xsl:text><xsl:value-of select="../../@name"/>
+            <xsl:text>Name=-</xsl:text><xsl:value-of select="../../@name"/>
           </xsl:otherwise>
         </xsl:choose>
      </xsl:when>
      <xsl:otherwise>
-       <xsl:text>motif_name=</xsl:text><xsl:value-of select="../../@name"/>
+       <xsl:text>Name=</xsl:text><xsl:value-of select="../../@name"/>
      </xsl:otherwise>
    </xsl:choose>
    <xsl:text>;</xsl:text>
@@ -124,5 +128,43 @@
    <xsl:value-of select="./cis:sequence"/>
    <xsl:text>&#10;</xsl:text>
   </xsl:template>
+
+  <func:function name="mem:min">
+    <xsl:param name="e1"/>
+    <xsl:param name="e2"/>
+
+    <xsl:variable name="x">
+      <xsl:choose>
+        <xsl:when test="number($e1) &gt; number($e2)">
+          <xsl:value-of select="$e2"/>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:value-of select="$e1"/>
+        </xsl:otherwise>
+      </xsl:choose>
+    </xsl:variable>
+
+    <func:result select="$x" />
+
+  </func:function>
+
+  <func:function name="mem:max">
+    <xsl:param name="e1"/>
+    <xsl:param name="e2"/>
+
+    <xsl:variable name="x">
+      <xsl:choose>
+        <xsl:when test="number($e1) &gt; number($e2)">
+          <xsl:value-of select="$e1"/>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:value-of select="$e2"/>
+        </xsl:otherwise>
+      </xsl:choose>
+    </xsl:variable>
+
+    <func:result select="$x" />
+
+  </func:function>
 
 </xsl:stylesheet>
