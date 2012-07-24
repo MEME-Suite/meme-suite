@@ -12,16 +12,85 @@ function $(el) {
  *
  * Calculates the x and y offset of an element.
  * From http://www.quirksmode.org/js/findpos.html
+ * with alterations to take into account scrolling regions
  */
 function coords(elem) {
   var myX = myY = 0;
+  var node;
   if (elem.offsetParent) {
+    // subtract all scrolling
+    node = elem;
     do {
-      myX += elem.offsetLeft;
-      myY += elem.offsetTop;
-    } while (elem = elem.offsetParent);
+      myX -= node.scrollLeft ? node.scrollLeft : 0;
+      myY -= node.scrollTop ? node.scrollTop : 0;
+    } while (node = node.parentNode);
+    // this will include the page scrolling (which is unwanted) so add it back on
+    myX += (typeof window.pageXOffset !== "undefined") ? window.pageXOffset : document.body.scrollLeft;
+    myY += (typeof window.pageYOffset !== "undefined") ? window.pageYOffset : document.body.scrollTop;
+    // sum up offsets
+    node = elem;
+    do {
+      myX += node.offsetLeft - node.scrollLeft;
+      myY += node.offsetTop - node.scrollTop;
+    } while (node = node.offsetParent);
   }
   return [myX, myY];
+}
+
+/*
+ * position_popup
+ *
+ * Positions a popup relative to an anchor element.
+ *
+ * The avaliable positions are:
+ * 0 - Centered below the anchor.
+ */
+function position_popup(anchor, popup, position) {
+  "use strict";
+  var a_x, a_y, a_w, a_h, p_x, p_y, p_w, p_h;
+  var a_xy, spacer, margin, scrollbar, page_w;
+  // define constants
+  spacer = 5;
+  margin = 15;
+  scrollbar = 15;
+  // define the positions and widths
+  a_xy = coords(anchor);
+  a_x = a_xy[0];
+  a_y = a_xy[1];
+  a_w = anchor.offsetWidth;
+  a_h = anchor.offsetHeight;
+  p_w = popup.offsetWidth;
+  p_h = popup.offsetHeight;
+  page_w = null;
+  if (window.innerWidth) {
+    page_w = window.innerWidth;
+  } else if (document.body) {
+    page_w = document.body.clientWidth;
+  }
+  // check the position type is defined
+  if (typeof position !== "undefined") {
+    position = 0;
+  }
+  // calculate the popup position
+  switch (position) {
+    case 0:
+    default:
+      p_x = a_x + (a_w / 2) - (p_w / 2);
+      p_y = a_y + a_h + spacer;
+      break;
+  }
+  // constrain the popup position
+  if (p_x < margin) {
+    p_x = margin;
+  } else if (page_w != null && (p_x + p_w) > (page_w - margin - scrollbar)) {
+    p_x = page_w - margin - scrollbar - p_w;
+  }
+  if (p_y < margin) {
+    p_y = margin;
+  }
+  // position the popup
+  popup.style.left = p_x + "px";
+  popup.style.top = p_y + "px";
 }
 
 /*
@@ -60,32 +129,7 @@ function help_popup(activator, popup_id) {
 
   //must make the popup visible to measure it or it has zero width
   pop.style.display = 'block';
-  var xy = coords(activator);
-  var padding = 10;
-  var edge_padding = 15;
-  var scroll_padding = 15;
-
-  var pop_left = (xy[0] + (activator.offsetWidth / 2)  - (pop.offsetWidth / 2));
-  var pop_top = (xy[1] + activator.offsetHeight + padding);
-
-  // ensure the box is not past the top or left of the page
-  if (pop_left < 0) pop_left = edge_padding;
-  if (pop_top < 0) pop_top = edge_padding;
-  // ensure the box does not cause horizontal scroll bars
-  var page_width = null;
-  if (window.innerWidth) {
-    page_width = window.innerWidth;
-  } else if (document.body) {
-    page_width = document.body.clientWidth;
-  }
-  if (page_width) {
-    if (pop_left + pop.offsetWidth > page_width) {
-      pop_left = page_width - pop.offsetWidth - edge_padding - scroll_padding; //account for scrollbars
-    }
-  }
-
-  pop.style.left = pop_left + "px";
-  pop.style.top = pop_top + "px";
+  position_popup(activator, pop);
 }
 
 /*
@@ -131,6 +175,54 @@ function toggle_class(node, cls, enabled) {
     if (enabled) list.push(cls);
   }
   node.className = list.join(" ");
+}
+
+/*
+ * find_child
+ *
+ * Searches child nodes in depth first order and returns the first it finds
+ * with the className specified.
+ */
+function find_child(node, className) {
+  var pattern;
+  if (typeof className === "string") {
+    pattern = new RegExp("\\b" + className + "\\b");
+  } else {
+    pattern = className;
+  }
+  if (node.nodeType == Node.ELEMENT_NODE && 
+      pattern.test(node.className)) {
+    return node;
+  } else {
+    var result = null;
+    for (var i = 0; i < node.childNodes.length; i++) {
+      result = find_child(node.childNodes[i], pattern);
+      if (result != null) break;
+    }
+    return result;
+  }
+}
+
+/*
+ * find_parent
+ *
+ * Searches parent nodes outwards from the node and returns the first it finds
+ * with the className specified.
+ */
+function find_parent(node, className) {
+  var pattern;
+  if (typeof className === "string") {
+    pattern = new RegExp("\\b" + className + "\\b");
+  } else {
+    pattern = className;
+  }
+  if (node.nodeType == Node.ELEMENT_NODE && 
+      pattern.test(node.className)) {
+    return node;
+  } else if (node.parentNode != null) {
+    return find_parent_element_by_class(node.parentNode, pattern);
+  }
+  return null;
 }
 
 /*
@@ -202,7 +294,19 @@ function add_text_header_cell(row, text, help_topic, cls) {
   var node = null;
   if (typeof(text) != 'undefined') {
     var nbsp = (help_topic ? "\u00A0" : "");
-    node = document.createTextNode(text + nbsp);
+    var str = "" + text;
+    var parts = str.split(/\n/);
+    if (parts.length === 1) {
+      node = document.createTextNode(str + nbsp);
+    } else {
+      node = document.createElement("span");
+      for (var i = 0; i < parts.length; i++) {
+        if (i !== 0) {
+          node.appendChild(document.createElement("br"));
+        }
+        node.appendChild(document.createTextNode(parts[i]));
+      }
+    }
   }
   add_header_cell(row, node, help_topic, cls);
 }
