@@ -636,8 +636,8 @@ if (0){
   }
 }
   // Set all scores to minimum.
-  for (i=0; i<n_pos; i++) pos_scores[i] = LOG(0);
-  for (i=0; i<n_neg; i++) neg_scores[i] = LOG(0);
+  for (i=0; i<n_pos; i++) pos_scores[i] = -BIG;
+  for (i=0; i<n_neg; i++) neg_scores[i] = -BIG;
 
   // Create arrays to hold cummulative number of positives and negatives.
   int *n_pos_over = calloc(n_tot, sizeof(int));	// number of positive sites >= threshold
@@ -715,7 +715,6 @@ if (0){
     mixed_run_of_same_score = FALSE;
 
 //FIXME: this is the old way that ignores the scores under the threshold
-    double logpv;
     int t = i_threshold;
 if(0){
     // Compute the Rank Sum Test p-value.
@@ -723,21 +722,21 @@ if(0){
       continue;
     }
     RSR_T *rsr = ranksum_from_sets(pos_scores, n_pos_over[t], neg_scores, n_neg_over[t]);
-    //logpv = log(rsr->p_left);
+    //double logpv = log(rsr->p_left);
 }
     // Compute rank-sum test considering all scores under threshold
     // to be tied for last place.
     RSR_T *rsr = ranksum_from_sets(pos_scores, n_pos, neg_scores, n_neg);
-
-    logpv = rsr->log_p_left;
+    double logpv = rsr->log_p_left;
     myfree(rsr);
+//fprintf(stderr, "t %d score %e logpv %e\n", t, sites[i_threshold].prob, logpv);
 
     // Save best logp and best number of positive sites.
     if (logpv < model->logpv) {
       model->logpv = logpv;			// Best p-value.
       model->nsites_dis = n_pos_over[t];	// Best number of positive sites.
       model->neg_nsites_dis = n_neg_over[t];	// Best number of negative sites.
-      model->threshold = sites[i_threshold].prob;	// score threshold
+      model->threshold = sites[t].prob;		// score threshold
     }
   } // main loop
 #include "assert.h"
