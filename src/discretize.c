@@ -615,11 +615,16 @@ static void find_best_sequence_enrichment_threshold_rank_sum(
   int n_tot = n_pos + n_neg;		// total sites
   P_PROB sites = model->maxima;		// positive and negative sites
 
+//FIXME
+// old way
   // Put the positive scores and negative scores in two sorted arrays.
+// new way
+  // Create arrays containing all minimal scores.
   double *pos_scores = NULL;
   Resize(pos_scores, n_pos, double);
   double *neg_scores = NULL;
   Resize(neg_scores, n_neg, double);
+if (0){
   int ii = 0;
   int jj = 0;
   for (i=0; i<n_tot; i++) {
@@ -629,6 +634,10 @@ static void find_best_sequence_enrichment_threshold_rank_sum(
       neg_scores[jj++] = sites[i].prob;
     }
   }
+}
+  // Set all scores to minimum.
+  for (i=0; i<n_pos; i++) pos_scores[i] = LOG(0);
+  for (i=0; i<n_neg; i++) neg_scores[i] = LOG(0);
 
   // Create arrays to hold cummulative number of positives and negatives.
   int *n_pos_over = calloc(n_tot, sizeof(int));	// number of positive sites >= threshold
@@ -641,9 +650,25 @@ static void find_best_sequence_enrichment_threshold_rank_sum(
   int new_score_k = -1;
   BOOLEAN mixed_run_of_same_score = FALSE;
   int k = 0; 
-  if (sites[0].positive) n_pos_over[0]=1; else n_neg_over[0]=1;
+  int n_pos_seen = 0;
+  int n_neg_seen = 0;
+  // Record first score.
+  if (sites[0].positive) {
+    n_pos_over[0]=1; 
+    pos_scores[n_pos_seen++] = sites[0].prob;
+  } else {
+    n_neg_over[0]=1;
+    neg_scores[n_neg_seen++] = sites[0].prob;
+  }
 
   for (i=1; i<n_tot; i++, k++) {
+
+    // Record the current score.
+    if (sites[i].positive) { 
+      pos_scores[n_pos_seen++] = sites[i].prob;
+    } else {
+      neg_scores[n_neg_seen++] = sites[i].prob;
+    }
 
     // Record the counts for threshold just under the current site i.
     if (sites[i].positive) {
@@ -657,7 +682,7 @@ static void find_best_sequence_enrichment_threshold_rank_sum(
     int x = sites[k].x;
     int y = sites[k].y;
     char *s = (sites[k].positive) ? pos_dataset->samples[x]->seq : neg_dataset->samples[x]->seq;
-    printf("k= %d type %d pos %d neg %d score %.2e seq_no %d offset %d %*.*s\n", k, sites[k].positive, n_pos_over[k], n_neg_over[k], sites[k].prob, x, y, w, w, s+y);
+    fprintf(stderr, "k= %d type %d pos %d neg %d score %.2e seq_no %d offset %d %*.*s\n", k, sites[k].positive, n_pos_over[k], n_neg_over[k], sites[k].prob, x, y, w, w, s+y);
 #endif
 
     // Continue down list where all the points are from the same dataset.
@@ -665,7 +690,8 @@ static void find_best_sequence_enrichment_threshold_rank_sum(
     // from the current score.
     if (!mixed_run_of_same_score && sites[i].positive == sites[k].positive) {
       if (sites[i].prob != sites[k].prob) new_score_k = k;
-      continue;
+      // Don't skip if last score.
+      if (i < n_tot-1) continue;
     }
 
     // Reached end of run of sites from same dataset.
@@ -688,12 +714,21 @@ static void find_best_sequence_enrichment_threshold_rank_sum(
     new_score_k = -1;
     mixed_run_of_same_score = FALSE;
 
-    // Compute the Rank Sum Test p-value.
-    int t = i_threshold;
+//FIXME: this is the old way that ignores the scores under the threshold
     double logpv;
-    if (n_neg_over[t] == 0 || n_pos_over[t] == 0) continue;
+    int t = i_threshold;
+if(0){
+    // Compute the Rank Sum Test p-value.
+    if (n_neg_over[t] == 0 || n_pos_over[t] == 0) {
+      continue;
+    }
     RSR_T *rsr = ranksum_from_sets(pos_scores, n_pos_over[t], neg_scores, n_neg_over[t]);
     //logpv = log(rsr->p_left);
+}
+    // Compute rank-sum test considering all scores under threshold
+    // to be tied for last place.
+    RSR_T *rsr = ranksum_from_sets(pos_scores, n_pos, neg_scores, n_neg);
+
     logpv = rsr->log_p_left;
     myfree(rsr);
 
@@ -705,6 +740,9 @@ static void find_best_sequence_enrichment_threshold_rank_sum(
       model->threshold = sites[i_threshold].prob;	// score threshold
     }
   } // main loop
+#include "assert.h"
+  assert(n_pos_seen == n_pos);
+  assert(n_neg_seen == n_neg);
 
   // Put the positive sites back into model->maxima because will need them to set pY.
   // Make sure they are sorted so the best sites will be at top when we reset nsites_dis.

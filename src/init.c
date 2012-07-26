@@ -227,7 +227,7 @@ void init_meme(
      DATA_OPTN(1, ncopies, <ncopies>, \tmake <ncopies> shuffled copies of each seq, n_copies = atoi(_OPTION_));
      DATA_OPTN(1, round, <r>, \t\tround PWM so <r> values of each f_ai\n\t\t\t\t(default: no rounding), rnd = atoi(_OPTION_));
      FLAG_OPTN(1, no_psp, \t\tdo not use psp, use_psp = FALSE);
-     DATA_OPTN(1, slack, <slack>, \t\tscale PSP to range [slack/2 1-slack/2], psp_slack=atof(_OPTION_));
+     DATA_OPTN(1, slack, <slack>, \tscale PSP to range [slack/2 1-slack/2], psp_slack=atof(_OPTION_));
      //USAGE(\t=====================EXPERIMENTAL=================================);
      DATA_OPTN(EXP, psp2, <pspfile>, \tname of 2-stranded positional priors file\n\t\t\t\t(requires -revcomp), pspfile = _OPTION_;psp2 = TRUE);
      DATA_OPTN(EXP, heapsize, <hs>, \tsize of heaps for widths where substring \n\t\t\t\tsearch occurs, main_hs = atoi(_OPTION_));

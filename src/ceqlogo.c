@@ -269,7 +269,7 @@ void CL_create1(
   if (logev!= 0) {
     double e1, m1;
     exp10_logx(logev/log(10.0), m1, e1, 3);
-    sprintf(ev_str, "E= %3.1fe%+04.0f", m1, e1);
+    sprintf(ev_str, "E= %3.1fe%+04.0f nsites= %.0f", m1, e1, get_motif_nsites(motif));
   }
   CL_create2(motif, ev_str, NULL, "", errbars, ssc, height, width, 0, program, path,
       make_eps, make_png);
