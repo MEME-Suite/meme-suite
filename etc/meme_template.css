@@ -1,4 +1,8 @@
 /* meme output specific css */
+*.blockdiag_num {
+  text-align: right;
+}
+
 /*
 td.blockdiag_name, th.blockdiag_name {
   width: 20em;
@@ -59,4 +63,277 @@ table.block_information * th {
 
 *.hide_only_scan * div.scanned_site {
   display: none;
+}
+
+td.symaction {
+  text-align: center;
+  text-decoration: underline;
+  font-size: 20px;
+  cursor: pointer;
+}
+div.sym_btn {
+  display:inline-block;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 20px;
+  line-height:20px; 
+  text-align: center;
+  width: 20px;
+  height: 20px;
+}
+div.sym_btn:hover {
+  color:#FFF;
+  background-color:#000; 
+}
+
+div.sym_btn.positioned {
+  position: absolute;
+  top: 0px;
+}
+
+div.close {
+  display:inline-block;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 20px;
+  line-height:20px; 
+  width: 20px;
+  height: 20px;
+}
+
+div.close:hover {
+  color:#FFF;
+  background-color:#000; 
+}
+div.actionbutton { 
+  display:inline-block;
+  cursor: pointer;
+  font-size: 18px;
+  line-height:20px; 
+  padding: 5px; 
+  margin: 10px 0; 
+  border: 1px solid black;
+}
+
+div.actionbutton:hover {
+  color:#FFF;
+  background-color:#000;
+}
+
+div.param_box {
+  display: inline-block;
+  margin-right: 20px;
+}
+
+span.param {
+  font-weight: bold;
+}
+
+div.box + div.box {
+  margin-top: 5px;
+}
+
+div.sites_outer {
+  position: relative;
+  padding-top: 20px; /* height of header */
+  display: inline-block;
+}
+
+div.sites_inner {
+  overflow-x: hidden;
+  overflow-y: auto;
+  max-height: 200px;
+}
+table.sites_tbl {
+  border-collapse: collapse;
+}
+
+div.sites_th_inner {
+  position: absolute;
+  top: 0;
+  line-height: 20px; /* height of header */
+  text-align: left;
+  padding-left: 5px;
+}
+th.nopad div.sites_th_inner {
+  padding-left: 0;
+}
+div.sites_th_hidden {
+  visibility: hidden;
+  height: 0;
+  padding: 0 5px;
+}
+th.nopad div.sites_th_hidden {
+  padding: 0;
+}
+div.sites_inner * th {
+  height: 0;
+}
+
+table.sites_tbl {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.site_name {
+  text-align:left;
+}
+.site_strand {
+  padding:0px 10px; 
+  text-align:center;
+}
+.site_start {
+  padding:0px 10px; 
+  text-align: right;
+}
+.site_pvalue {
+  text-align:center; 
+  padding:0px 10px; 
+  text-align:right;
+  white-space: nowrap;
+}
+.site_lflank {
+  text-align:right; 
+  padding-right:5px; 
+  font-weight:bold; 
+  font-size:large; 
+  font-family: 'Courier New', Courier, monospace; 
+  color:gray;
+}
+.site_seq {
+  text-align:center; 
+  font-weight:bold; 
+  font-size:large; 
+  font-family: 'Courier New', Courier, monospace;
+}
+.site_rflank {
+  text-align:left; 
+  padding-left:5px; 
+  font-weight:bold; 
+  font-size:large; 
+  font-family: 'Courier New', Courier, monospace; 
+  color:gray; 
+  padding-right: 20px;
+}
+
+th.motif_ordinal {
+
+}
+td.motif_ordinal {
+  text-align: right;
+  padding-right: 10px;
+}
+th.motif_logo {
+  padding-right: 10px;
+}
+td.motif_logo {
+  padding-right: 10px;
+}
+th.motif_evalue {
+  text-align:right;
+  padding-right: 10px;
+}
+td.motif_evalue {
+  text-align: right;
+  white-space: nowrap;
+  padding-right: 20px;
+}
+th.motif_nsites {
+  text-align: right;
+  padding-right: 10px;
+}
+td.motif_nsites {
+  text-align: right;
+  padding-right: 20px;
+}
+th.motif_width {
+  text-align: right;
+  padding-right: 5px;
+}
+td.motif_width {
+  text-align: right;
+  padding-right: 15px;
+}
+th.motif_more {
+  padding: 0 5px;
+}
+td.motif_more {
+  text-align: center;
+  padding: 0 5px;
+}
+th.motif_submit {
+  padding: 0 5px;
+}
+td.motif_submit {
+  text-align: center;
+  padding: 0 5px;
+}
+th.motif_download {
+  padding-left: 5px;
+}
+td.motif_download {
+  text-align: center;
+  padding-left: 5px;
+}
+
+
+div.tabArea {
+  font-size: 80%;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+a.tab, a.tab:visited {
+  cursor: pointer;
+  color: #888;
+  background-color: #ddd;
+  border: 2px solid #ccc;
+  padding: 2px 1em 2px 1em;
+  text-decoration: none;
+}
+a.tab.middle {
+  border-left-width: 0px;
+}
+div.tabArea.base a.tab {
+  border-top-width: 0px;
+}
+div.tabArea.top a.tab {
+  border-bottom-width: 0px;
+}
+
+a.tab:hover {
+  background-color: #bbb;
+  border-color: #bbb;
+  color: #666;
+}
+a.tab.activeTab, a.tab.activeTab:hover, a.tab.activeTab:visited {
+  background-color: white;
+  color: black;
+  cursor: default;
+}
+div.tabMain {
+  border: 2px solid #ccc;
+  background-color: white;
+  padding: 10px;
+  margin-top: 20px;
+  margin-right: 5px;
+  display: inline-block;
+  max-width: 98%;
+}
+
+div.tabCenter {
+  max-width: 100%;
+  overflow-x: auto;
+  height: 200px;
+  overflow-y: hidden;
+}
+
+canvas.logo_rc {
+  display:none;
+}
+.show_rc_logo > canvas {
+  display: none;
+}
+.show_rc_logo > canvas.logo_rc {
+  display: block;
 }

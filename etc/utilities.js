@@ -30,8 +30,8 @@ function coords(elem) {
     // sum up offsets
     node = elem;
     do {
-      myX += node.offsetLeft - node.scrollLeft;
-      myY += node.offsetTop - node.scrollTop;
+      myX += node.offsetLeft;
+      myY += node.offsetTop;
     } while (node = node.offsetParent);
   }
   return [myX, myY];
@@ -185,6 +185,9 @@ function toggle_class(node, cls, enabled) {
  */
 function find_child(node, className) {
   var pattern;
+  if (typeof node !== "object") {
+    return null;
+  }
   if (typeof className === "string") {
     pattern = new RegExp("\\b" + className + "\\b");
   } else {
@@ -211,17 +214,13 @@ function find_child(node, className) {
  */
 function find_parent(node, className) {
   var pattern;
-  if (typeof className === "string") {
-    pattern = new RegExp("\\b" + className + "\\b");
-  } else {
-    pattern = className;
-  }
-  if (node.nodeType == Node.ELEMENT_NODE && 
-      pattern.test(node.className)) {
-    return node;
-  } else if (node.parentNode != null) {
-    return find_parent_element_by_class(node.parentNode, pattern);
-  }
+  pattern = new RegExp("\\b" + className + "\\b");
+  do {
+    if (node.nodeType == Node.ELEMENT_NODE && 
+        pattern.test(node.className)) {
+      return node;
+    }
+  } while (node = node.parentNode);
   return null;
 }
 
@@ -255,10 +254,11 @@ function help_button(topic) {
  *
  * Add a cell to the table row.
  */
-function add_cell(row, node, cls) {
+function add_cell(row, node, cls, click_action) {
   var cell = row.insertCell(row.cells.length);
   if (node) cell.appendChild(node);
-  if (cls) cell.className = cls;
+  if (cls && cls !== "") cell.className = cls;
+  if (click_action) cell.onclick = click_action;
 }
 
 /*
@@ -270,8 +270,8 @@ function add_header_cell(row, node, help_topic, cls) {
   var th = document.createElement("th");
   row.appendChild(th);
   if (node) th.appendChild(node);
-  if (help_topic) th.appendChild(help_button(help_topic));
-  if (cls) th.className = cls;
+  if (help_topic && help_topic !== "") th.appendChild(help_button(help_topic));
+  if (cls && cls !== "") th.className = cls;
 }
 
 /*
@@ -279,10 +279,10 @@ function add_header_cell(row, node, help_topic, cls) {
  *
  * Add a text cell to the table row.
  */
-function add_text_cell(row, text, cls) {
+function add_text_cell(row, text, cls, click_action) {
   var node = null;
   if (typeof(text) != 'undefined') node = document.createTextNode(text);
-  add_cell(row, node, cls);
+  add_cell(row, node, cls, click_action);
 }
 
 /*
