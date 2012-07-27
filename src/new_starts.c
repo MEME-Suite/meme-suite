@@ -1292,8 +1292,7 @@ STRING_LIST_T *create_mask_list(
           int pad;
           int max_pad = 2;
           for (pad=0; pad<=max_pad; pad++) {
-	    int n_key = w_key-(2*pad);
-	    if (w_key > w - 2) break;		// key too big 
+	    if (w_key > w - 2*pad) break;	// (padded) key too big 
 	    for (i=0; i<w; i++) mask[i] = 'n';
 	    // put key positions at ends of mask 
 	    for (i=0; i<w_key/2; i++) mask[i+pad] = mask[w-i-pad-1] = 'X';

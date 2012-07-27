@@ -206,7 +206,6 @@ void init_meme(
      FLAG_OPTN(1, no_sites, \t\tdo not store sites or block diagrams in output, no_sites = TRUE);
      FLAG_OPTN(1, nostatus, \t\tdo not print progress reports to terminal, NO_STATUS = TRUE);
      FLAG_OPTN(1, V, \t\t\tverbose mode, VERBOSE = TRUE);
-     FLAG_OPTN(1, use_fet, \t\tuse FET in discretization step; (default: use MW), use_fet = TRUE);
      USAGE(\t=====================CLASSIC MEME ONLY=============================);
      DATA_OPTN(1, mod, oops|zoops|anr, \tdistribution of motifs,mod = _OPTION_);
      DATA_OPTN(1, nsites, <sites>, \tnumber of sites for each motif, nsites=atof(_OPTION_));
@@ -228,6 +227,7 @@ void init_meme(
      DATA_OPTN(1, round, <r>, \t\tround PWM so <r> values of each f_ai\n\t\t\t\t(default: no rounding), rnd = atoi(_OPTION_));
      FLAG_OPTN(1, no_psp, \t\tdo not use psp, use_psp = FALSE);
      DATA_OPTN(1, slack, <slack>, \tscale PSP to range [slack/2 1-slack/2], psp_slack=atof(_OPTION_));
+     FLAG_OPTN(1, use_fet, \t\tuse FET in discretization step; (default: use MW), use_fet = TRUE);
      //USAGE(\t=====================EXPERIMENTAL=================================);
      DATA_OPTN(EXP, psp2, <pspfile>, \tname of 2-stranded positional priors file\n\t\t\t\t(requires -revcomp), pspfile = _OPTION_;psp2 = TRUE);
      DATA_OPTN(EXP, heapsize, <hs>, \tsize of heaps for widths where substring \n\t\t\t\tsearch occurs, main_hs = atoi(_OPTION_));
