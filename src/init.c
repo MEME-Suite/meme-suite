@@ -827,7 +827,7 @@ void init_meme(
     if (!min_key) min_key = 6;
     if (!max_key) max_key = 7;
     // NEW MEME: Set the type of mask.
-    if (!c_mask_type) c_mask_type = "tri";	// Default is spaced triples.
+    if (!c_mask_type) c_mask_type = "sym";	// Default is symmetrical.
     if (strcmp(c_mask_type, "sym") == 0) {
       dataset->mask_type = Sym;
       dataset->mask_type_str = "Symmetrical (sym)";
