@@ -69,6 +69,8 @@ typedef struct SPAMO_OPTIONS {
   BOOLEAN_T create_png;
   // should secondary sequences and motif files be loaded?
   BOOLEAN_T load_second_set;
+  // should keep only the best match in each sequence?
+  BOOLEAN_T keep_best_match;
   // should images be made for redundant motifs?
   BOOLEAN_T create_for_redundant;
   // should the matches be output for motifs declared significant?
@@ -191,6 +193,8 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "                     default: scan sequences\n"
 	  "	   -loadsecondset   load a second sequences file and a corresponding motif\n"
 	  "					            file for running bispamo.\n"
+  	"	   -keepbestmatch   keep only the best match found in each sequence like\n"
+  	"					            SpaMo initially does.\n"
   	"    -shuffle <size>  the number of times randomize the match found by the \n"
   	"                     algorithm to obtain a empirical p-value\n"
     "    -eps             output histograms in eps format; usable with -png\n"
@@ -302,6 +306,7 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
 #define SECONDARY_NAME 603
 #define X_AXIS 604
 #define SHUFFLE 605
+#define KEEP_BEST_MATCH 606
 
 /**************************************************************************
  * Checks the consistency of arguments and loads them into the options 
@@ -317,6 +322,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     {"oc", required_argument, NULL, CLOBBER},
     {"loadcismls", no_argument, NULL, 'l'},
     {"loadsecondset",no_argument, NULL, LOAD_SECOND_SET},
+    {"keepbestmatch",no_argument, NULL, KEEP_BEST_MATCH},
     {"shuffle",required_argument, NULL, SHUFFLE},
     {"eps", no_argument, NULL, CREATE_EPS},
     {"png", no_argument, NULL, CREATE_PNG},
@@ -358,6 +364,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->outdir = "spamo_out";
   options->load_cismls = FALSE;
   options->load_second_set = FALSE;
+  options->keep_best_match = FALSE;
   options->shuffle_matches = 0;
   options->create_eps = FALSE;
   options->create_png = FALSE;
@@ -365,7 +372,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->dump_seqs = FALSE;
   options->x_axis = 150;
   options->margin = 150;
-  options->bin = 1;
+  options->bin =57;
   options->test_range = 150;
   options->trim_bit_threshold = 0.25;
   options->sequence_similarity = 0.5;
@@ -420,6 +427,9 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
       case SHUFFLE://-shuffle
         options->shuffle_matches = strtol(optarg, NULL, 10);
         break;
+      case KEEP_BEST_MATCH:
+      	options->keep_best_match= TRUE;
+      	break;
       case LOAD_SECOND_SET://-loadsecondset
         options->load_second_set = TRUE;
         options->margin = 0;
@@ -771,24 +781,47 @@ static void retrieve_seq_info(
 ) {
   char chaine2[12];
   char *chaine;
+  char chaine3[3];
   if (strlen(sequence->desc)!=0){
   	chaine=strstr(sequence->desc,"chr");
   	int h;
-  	int g;
+  	int g,j;
   	int len;
   	h=0;
   	g=0;
+  	j=0;
 
   	while(chaine[h]!=':'){
   	  chaine2[g]=chaine[h];
   	  h++;
   	  g++;
+  	  //if(g>2){
+  	  	//chaine3[j]=chaine[h];
+  	  	//j++;
+
+  	  //}
   	}
   	chaine2[g]='\0';
   	len=strlen(chaine2);
+  	char chaine3[len-3];
+  	//printf("chaine2 %s\n len %d",chaine2,len);
   	sequence->chrom = mm_malloc(sizeof(char) * (len + 1));
   	memcpy(sequence->chrom, chaine2, sizeof(char) * len);
   	sequence->chrom[len]='\0';
+  	if (len==5){
+  		chaine3[0]=sequence->chrom[len-2];
+  		chaine3[1]=sequence->chrom[len-1];
+  		chaine3[2]='\0';
+
+  	}
+  	else{
+  		chaine3[0]=sequence->chrom[len-1];
+  		chaine3[1]='\0';
+  		//printf("num_chrom:%s\n",chaine3);
+
+  	}
+  	//printf("num_chrom:%c\n",sequence->chrom[len-1]);
+  	//printf("num_chrom:%s\n",chaine3);
 
   	h++;
   	g=0;
@@ -834,6 +867,7 @@ static void retrieve_seq_info(
   	sequence->chrom = mm_malloc(sizeof(char) * (len + 1));
   	memcpy(sequence->chrom, chaine2, sizeof(char) * len);
   	sequence->chrom[len]='\0';
+  	//printf("num_chrom:%c\n",sequence->chrom[len-1]);
 
   	h++;
   	g=0;
@@ -863,7 +897,8 @@ static void calculate_filtered_sequences(
   ARRAYLST_T *motifs,
   ARRAYLST_T *background,
   ARRAYLST_T **sequences_db,
-  ARRAYLST_T **sequence_trees
+  ARRAYLST_T **sequence_trees,
+  ARRAYLST_T **best_score
 ) {
   RBTREE_T *seqs,*random_seqs;
   RBNODE_T *node, *node2, *next;
@@ -877,7 +912,8 @@ static void calculate_filtered_sequences(
   //create array list that will contain the sequence db and the
   *sequences_db = arraylst_create_sized(arraylst_size(options->motif_files));
   *sequence_trees=arraylst_create();
-
+  *best_score = arraylst_create_sized(arraylst_size(options->motif_files));
+  //printf("best_score %d\n",arraylst_size(*sequences_db));
   for (; i < arraylst_size(options->motif_files); ++i) {
 
     arraylst_add(create_sequence_db(arraylst_get(i,options->sequence_files)),*sequences_db);
@@ -942,8 +978,14 @@ static void calculate_filtered_sequences(
       load_spamo_primary(options->margin, options->score_threshold, arraylst_get(i,background),
     	  arraylst_get(i,motifs), seqs, options->primary_cisml);
     } else {
-    	scan_all_matches_spamo_motifs(options->margin, options->score_threshold, arraylst_get(i,background),
+    		if(options->keep_best_match){
+    			scan_spamo_primary(options->margin, options->score_threshold, arraylst_get(i,background),
+    					arraylst_get(i,motifs), seqs);
+    		}
+    		else{
+    			scan_all_matches_spamo_motifs(options->margin, options->score_threshold, arraylst_get(i,background),
     	  arraylst_get(i,motifs), seqs);
+    		}
     }
     if(i==0){
     	DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Sequences Without Primary Matches\n");
@@ -954,7 +996,7 @@ static void calculate_filtered_sequences(
     //remove sequences that don't have a match
     nomatch_count = 0;
     node = rbtree_first(seqs);
-
+    int number=0;
     while (node != NULL) {
       next = rbtree_next(node);
       sequence = (SEQUENCE_T*)rbtree_value(node);
@@ -967,8 +1009,44 @@ static void calculate_filtered_sequences(
         rbtree_delete(seqs, node, NULL, NULL);
         nomatch_count++;
       }
+      else{
+
+
+      	number++;
+      	sequence->number=number;
+      	//printf("sequence_number %d,sequence score %f, sequence pos %d\n",sequence->number,sequence->best_score,sequence->primary_match);
+
+      }
       node = next;
     }
+
+
+
+    //ARRAYLST_T *tmp_score = arraylst_create_sized(number);
+
+
+    node = rbtree_first(seqs);
+    if(i==0){
+    	ARRAYLST_T *tmp_score = arraylst_create_sized(number);
+    	while (node != NULL) {
+    		next = rbtree_next(node);
+    		sequence = (SEQUENCE_T*)rbtree_value(node);
+    		arraylst_add((SEQUENCE_T*)sequence,tmp_score);
+        node = next;
+    	}
+    	arraylst_add(tmp_score,*best_score);
+    }
+    else{
+    	ARRAYLST_T *tmp_score2 = arraylst_create_sized(number);
+    	while (node != NULL) {
+    	  next = rbtree_next(node);
+    	  sequence = (SEQUENCE_T*)rbtree_value(node);
+    	  arraylst_add((SEQUENCE_T*)sequence,tmp_score2);
+    	  node = next;
+    	}
+    	arraylst_add(tmp_score2,*best_score);
+    }
+
 
     DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences\n", nomatch_count);
     ((SEQUENCE_DB_T*)arraylst_get(i,*sequences_db))->excluded_nomatch = nomatch_count;
@@ -1977,28 +2055,25 @@ int binary_search(double *key, ARRAY_T *array, int sizes, size_t size, int (*com
     return -(low + 1);
   }
 }
-/**************************************************************************
- * sort score to improve the comparison of binding sites distance for spamo2
- **************************************************************************/
+/***************************************************************************
+ * arraylst_compar_double
+ * Can be passed to arraylst_qsort  as a comparator when
+ * the items in the array are Sequence structure and key are double.
+ ***************************************************************************/
+int arraylst_compar_score(const void *v1, const void *v2) {
+	const SEQUENCE_T *s1,*s2;
+  s1 = *((SEQUENCE_T**)v1);
+  s2 = *((SEQUENCE_T**)v2);
+  if(s2->best_score>s1->best_score){
+  	return 1;
+  }
+  else if(s2->best_score<s1->best_score){
+  	return -1;
+  }
+  else{
+  	return 0;
+  }
 
-ARRAYLST_T * sort_matches(ARRAYLST_T **sequence_trees){
-
-	ARRAYLST_T *sort_matches;
-	ARRAY_T * matches;
-
-	HASH_TABLE ht= hash_create(20);
-
-
-
-
-
-
-
-
-
-
-
-	return sort_matches;
 }
 /**************************************************************************
  * entry point for spamo
@@ -2021,6 +2096,7 @@ int main(int argc, char **argv) {
   ARRAYLST_T *secondary_dbs;
   ARRAYLST_T *sequence_files;
   ARRAYLST_T *backgrounds;
+  ARRAYLST_T *best_score;
   RBTREE_T *secondary_motifs;
   LINKLST_T *sorted_secondary_motifs;
   int bin_max,i,j;
@@ -2037,15 +2113,38 @@ int main(int argc, char **argv) {
   srand(options.prng_seed);
 
   create_spamo_output_directory(&options);
+  i=0;
+  j=0;
 
   if (options.load_second_set){
 
 
 	  backgrounds=load_or_calculate_backgrounds(&options);
     load_motifs(&options, backgrounds, &motif_dbs, &motifs);
-	  calculate_filtered_sequences(&options, motifs, backgrounds, &sequence_dbs, &sequence_trees);
+	  calculate_filtered_sequences(&options, motifs, backgrounds, &sequence_dbs, &sequence_trees,&best_score);
+	  //printf("best_score %d\n",arraylst_size(best_score));
+	  for (; i < arraylst_size(best_score); ++i) {
+	  	//printf("i %d\n",i);
+	  	j=0;
+	  	ARRAYLST_T *tmp=(ARRAYLST_T*)arraylst_get(i,best_score);
+	  	arraylst_qsort(arraylst_compar_score, tmp);
+	  	for (; j < arraylst_size(tmp); ++j) {
+	  		SEQUENCE_T *seq_tmp=(SEQUENCE_T*)arraylst_get(j,tmp);
+	  		//printf("sequence_score %f,sequence pos%d\n",seq_tmp->best_score,seq_tmp->primary_match);
+
+
+	  	}
+	  	//printf("j %d\n",j);
+
+	  }
+
 	  int test_max = (int)(options.test_range / options.bin) + (options.test_range % options.bin ? 1 : 0);
-    smotif=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,test_max);
+	  if(options.keep_best_match){
+	  	smotif=process_distances2(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,options.test_range,TRUE,best_score);
+	  }
+	  else{
+	  	smotif=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,test_max,TRUE);
+	  }
 	  //output_results2(argc, argv, &options, smotif,arraylst_get(0,motifs), &sequence_dbs,&motif_dbs,1, start_time, start_clock);
 
 
@@ -2058,7 +2157,7 @@ int main(int argc, char **argv) {
 
     			convert_matches(&sequence_trees,motifs,j);
     		}
-    		smotif_for_test=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,test_max);
+    		smotif_for_test=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,test_max,FALSE);
     		set_array_item(i,smotif_for_test->min_pvalue,prime_A);
     	}
     	sort_array(FALSE,prime_A);

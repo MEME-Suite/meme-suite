@@ -52,6 +52,8 @@ struct SEQUENCE {
   int primary_match;
   int *matches;
   int number_match;
+  double best_score;
+  int number;
 };
 
 struct MOTIF_DB {
@@ -207,7 +209,19 @@ SECONDARY_MOTIF_T* process_distances(
   int bin_size,
   double pvalue_cutoff,
   double motif_evalue_cutoff,
-  int test_max
+  int test_max,
+  BOOLEAN_T test
 );
-
+SECONDARY_MOTIF_T* process_distances2(
+  ARRAYLST_T **sequence_trees,
+  ARRAYLST_T **motifs,
+  ARRAYLST_T **motifs_db,
+  int margin,
+  int bin_size,
+  double pvalue_cutoff,
+  double motif_evalue_cutoff,
+  int test_range,
+  BOOLEAN_T test,
+  ARRAYLST_T *best_score
+);
 #endif

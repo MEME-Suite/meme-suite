@@ -21,7 +21,8 @@ static inline int best_in_region(
   int *regions,             // the regions to scan
   double score_threshold,   // the minimum score considered a hit
   int *hits,                // the pre-allocated hits cache should be large enough to store a hit for every position
-  int hits_size             // the size of the pre-allocatted hits cache.
+  int hits_size,            // the size of the pre-allocatted hits cache.
+  SEQUENCE_T *sequence
 ) {
   int region_index, position_index, motif_offset, motif_length, region_end;
   int aindex, success, hit_count;
@@ -107,9 +108,151 @@ static inline int best_in_region(
     }
   }
   if (best_lo >= score_threshold) {
+  	sequence->number_match=1;
+  	sequence->best_score=best_lo;
+  	//printf("best_score %f\n",sequence->best_score);
     return hits[(int)(hit_count * ((double)rand()/RAND_MAX))];
   }
-  return 0;
+  else{
+  	sequence->number_match=0;
+  	sequence->best_score=0;
+  	return 0;
+  }
+  //return 0;
+}
+/**************************************************************************
+ * Scans specified regions of a sequence with a PSSM and its reverse
+ * complement and returns a single best match if it found a position that
+ * scores above the specified score threshold. If there were multiple
+ * equally good matches then one is picked at random.
+ **************************************************************************/
+static inline int* bests_in_region(
+  PSSM_T *pssm,             // the motif score matrix
+  PSSM_T *pssm_rc,          // the revese complement motif score matrix
+  char *seq,                // the sequence to score
+  int *regions,             // the regions to scan
+  double score_threshold,   // the minimum score considered a hit
+  int *hits,                // the pre-allocated hits cache should be large enough to store a hit for every position
+  int hits_size,            // the size of the pre-allocatted hits cache.
+  SEQUENCE_T *sequence
+) {
+  int region_index, position_index, motif_offset, motif_length, region_end;
+  int aindex, success, hit_count;
+  char c;
+  double lo, lo_rc, best_lo;
+  ALPH_T alph;
+  MATRIX_T *pssm_matrix, *pssm_rc_matrix;
+  //basic checks on parameters
+  assert(pssm != NULL);
+  assert(pssm_rc != NULL);
+  assert(get_pssm_w(pssm) == get_pssm_w(pssm_rc));
+  assert(seq != NULL);
+  assert(regions != NULL);
+  //get the alphabet
+  alph = pssm->alph;
+  //initilize the best position: 0 means no match; +ve is match on 5` strand; -ve is match on 3` strand
+  // to make this work an origin of 1 is used.
+  best_lo = -BIG;
+  hit_count = 0;
+  // get the motif length
+  motif_length = get_pssm_w(pssm);
+  // get the pssm matrixes
+  pssm_matrix = pssm->matrix;
+  pssm_rc_matrix = pssm_rc->matrix;
+  //scan regions, check for overlaps and those not in sorted order
+  for (region_index = 0; regions[region_index] != -1; region_index += 2) {
+    //error checks, so nothing is too suprising
+    assert(regions[region_index] >= 0);
+    assert(region_index == 0 || regions[region_index-1] < regions[region_index]);
+    //scan a region
+    region_end = regions[region_index+1] - motif_length + 1;
+    for (position_index = regions[region_index]; position_index <= region_end; ++position_index) {
+      //scan a position
+      success = TRUE; // assume success
+      lo = 0; //reset sums to zero
+      lo_rc = 0;
+      for (motif_offset = 0; motif_offset < motif_length; ++motif_offset) {
+        c = seq[position_index+motif_offset];
+
+        // Check for gaps and ambiguity codes at this site
+        if(!alph_is_concrete(alph, c)) {
+          success = FALSE;
+          break;
+        }
+        //note these scores are scaled
+        aindex = alph_index(alph, c);
+        lo += get_matrix_cell(motif_offset, aindex, pssm_matrix);
+        lo_rc += get_matrix_cell(motif_offset, aindex, pssm_rc_matrix);
+      }
+      if (success) {
+        //now revert the scaled lo scores to unscaled
+        lo = get_unscaled_pssm_score(lo, pssm);
+        lo_rc = get_unscaled_pssm_score(lo_rc, pssm);
+        //printf("lo %f\n",lo);
+        if (lo > lo_rc) {
+        	if (lo >= score_threshold) {
+        		if (lo > best_lo) {
+
+          		best_lo = lo;
+          		hit_count = 1;
+          		hits[0] = position_index + 1;
+          		//printf("sequence name %s-normal:score %f and position %d\n",sequence->name,lo,position_index+1);
+
+
+        		} else if (lo == best_lo) {
+
+          		hits[hit_count++] = position_index + 1;
+          		//printf("sequence name %s-normal:score %f and position %d\n",sequence->name,lo,position_index+1);
+
+          	}
+
+        	}
+        } else if (lo == lo_rc) {
+        	if (lo >= score_threshold) {
+        		if (lo > best_lo) {
+
+          		best_lo = lo;
+          		hit_count = 0;
+          		hits[hit_count++] = position_index + 1;
+            	hits[hit_count++] = -(position_index + 1);
+            	//printf("sequence name %s-normal:score %f and position %d\n",sequence->name,lo,position_index+1);
+
+        		} else if (lo == best_lo) {
+        			hits[hit_count++] = position_index + 1;
+        			hits[hit_count++] = -(position_index + 1);
+        			//printf("sequence name %s-normal:score %f and position %d\n",sequence->name,lo,position_index+1);
+        		}
+
+        	}
+        } else {
+        	if (lo_rc >= score_threshold) {
+        		if (lo_rc > best_lo) {
+        			best_lo = lo_rc;
+        			hit_count = 1;
+        			hits[0] = -(position_index + 1);
+        			//printf("sequence name %s-normal:score %f and position %d\n",sequence->name,lo_rc,-(position_index+1));
+        		} else if (lo_rc == best_lo) {
+        			hits[hit_count++] = -(position_index + 1);
+        			//printf("sequence name %s-normal:score %f and position %d\n",sequence->name,lo_rc,-(position_index+1));
+        		}
+
+        	}
+        }
+      }
+    }
+  }
+  sequence->number_match=hit_count;
+  //printf("hitcount %d\n",hit_count);
+  int i;
+  //for(i=0;i<hit_count;i++){
+  //	printf("hit %d",hits[i]);
+  //}
+
+  //if (best_lo >= score_threshold) {
+  return hits;
+    //return hits[(int)(hit_count * ((double)rand()/RAND_MAX))];
+  //}
+  //return 0;
 }
 /**************************************************************************
  * Scans specified regions of a sequence with a PSSM and its reverse
@@ -253,7 +396,7 @@ void scan_all_matches_spamo_motifs(
     }
     regions[1] = sequence->length - margin - 1; // last valid index to include in scan
     sequence->matches=mm_malloc(sizeof(int) * hits_size);
-    memcpy(sequence->matches,best_matches_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size,sequence),sizeof(int) * hits_size);
+    memcpy(sequence->matches,bests_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size,sequence),sizeof(int) * hits_size);
 
 
 
@@ -309,7 +452,7 @@ void scan_spamo_primary(
       hits = mm_realloc(hits, sizeof(int) * hits_size);
     }
     regions[1] = sequence->length - margin - 1; // last valid index to include in scan
-    sequence->primary_match = best_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size);
+    sequence->primary_match = best_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size,sequence);
 
   }
   //clean up the PSSMs
@@ -361,7 +504,7 @@ void scan_spamo_secondary(
   // scan all the sequences
   for (node = rbtree_first(sequences); node != NULL; node = rbtree_next(node)) {
     sequence = (SEQUENCE_T*)rbtree_value(node);
-    matches[sequence->index] = best_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size);
+    matches[sequence->index] = best_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size,sequence);
   }
   //clean up the PSSMs
   free_pssm(pssm);
