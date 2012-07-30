@@ -49,6 +49,21 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_seq_name">
+      <p>Help poup.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_seq_pvalue">
+      <p>Help poup.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_motif_location">
+      <p>Help poup.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <!-- templates -->
     <div class="template pop_block" id="tmpl_block_info">
       <div>
@@ -97,20 +112,11 @@
           <span class="tvar_width"></span>
         </div>
         <div class="sym_btn positioned tvar_less" tabindex="0" 
-          title="Show less information."
-          onclick="action_show_less(this)">
-          &#8613;
-        </div>
+          title="Show less information.">&#8613;</div>
         <div class="sym_btn positioned tvar_submit" tabindex="0"
-          title="Submit the motif to another MEME Suite program."
-          onclick="action_show_submit(this)">
-          &#8674;
-        </div>
+          title="Submit the motif to another MEME Suite program.">&#8674;</div>
         <div class="sym_btn positioned tvar_download" tabindex="0"
-          title="Download the motif in various forms."
-          onclick="action_show_download(this)">
-          &#10225;
-        </div>
+          title="Download the motif in various forms.">&#10225;</div>
       </div>
       <div class="tabMain" style="">
         <div class="tabCenter tvar_logo"></div>
@@ -163,6 +169,8 @@
     <div class="pad2">
       <a class="jump" href="#motifs_sec">Discovered Motifs</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="#sites_sec">Motif Locations</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program information</a>
     </div>
     <!-- alert the user when their browser is not up to the task -->
@@ -171,9 +179,9 @@
     <script>
       if (!window.HTMLCanvasElement) $("html5_warning").style.display = "block";
     </script>
-    <h2 class="mainh pad2" id="motifs_sec">Motifs</h2>
+    <h2 class="mainh pad2" id="motifs_sec">Discovered Motifs</h2>
     <div id="motifs" class="box"></div>
-    <h2 class="mainh pad2" id="sites_sec">Blocks</h2>
+    <h2 class="mainh pad2" id="sites_sec">Motif Locations</h2>
     <div id="blocks" class="box"></div>
     <!-- list information on this program -->
     <div id="info_sec" class="bar">
