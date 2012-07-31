@@ -342,6 +342,10 @@ static BOOLEAN_T parse_seq_name(
     int name_len = matches[1].rm_eo - matches[1].rm_so;
     strncpy(buffer, header + matches[1].rm_so, name_len);
     buffer[name_len] = 0;
+    if (fasta_reader->sequence_name) {
+      myfree(fasta_reader->sequence_name);
+      fasta_reader->sequence_name = NULL;
+    }
     fasta_reader->sequence_name = strdup(buffer);
     if (fasta_reader->sequence_name == NULL) {
       die("Unable to allocate memory while parsing sequence header.\n");
