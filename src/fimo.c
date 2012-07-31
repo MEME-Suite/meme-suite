@@ -52,7 +52,6 @@ typedef struct options {
 
   BOOLEAN_T allow_clobber;      // Allow overwritting of files in output directory.
   BOOLEAN_T compute_qvalues;    // Compute q-values
-  BOOLEAN_T output_threshold_set;  // threshold has been set from command line.
   BOOLEAN_T text_only;          // Generate only plain text output
   BOOLEAN_T scan_both_strands;  // Scan forward and reverse strands
 
@@ -200,7 +199,6 @@ static void process_command_line(
   /* Make sure various options are set to NULL or defaults. */
   options->allow_clobber = TRUE;
   options->compute_qvalues = TRUE;
-  options->output_threshold_set = FALSE;
   options->threshold_type = PV_THRESH;
   options->text_only = FALSE;
   options->scan_both_strands = TRUE;
@@ -296,7 +294,6 @@ static void process_command_line(
     }
     else if (strcmp(option_name, "thresh") == 0){
       options->output_threshold = atof(option_value);
-      options->output_threshold_set = TRUE;
     }
     else if (strcmp(option_name, "qv-thresh") == 0){
       options->threshold_type = QV_THRESH;
@@ -702,12 +699,6 @@ static  void print_settings_xml(
   fprintf(
     out,
     "<setting name=\"%s\">%s</setting>\n",
-    "output threshold set",
-    boolean_to_string(options->output_threshold_set)
-  );
-  fprintf(
-    out,
-    "<setting name=\"%s\">%s</setting>\n",
     "text only",
     boolean_to_string(options->text_only)
   );
@@ -766,6 +757,7 @@ static void print_fimo_xml_file(
   FILE *out,
   FIMO_OPTIONS_T *options,
   ARRAYLST_T *motifs,
+  STRING_LIST_T *incomplete_motifs,
   ARRAY_T *bgfreq,
   char  *stylesheet,
   int num_seqs,
@@ -837,6 +829,15 @@ static void print_fimo_xml_file(
     );
   }
   fputs("</background>\n", out);
+  fputs("<incomplete-motifs>\n", out);
+  int num_incomplete_motifs = get_num_strings(incomplete_motifs);
+  int motif_idx;
+  for(motif_idx = 0; motif_idx < num_incomplete_motifs; ++motif_idx) {
+    char *name = get_nth_string(motif_idx, incomplete_motifs);
+    double max_pvalue = get_nth_score(motif_idx, incomplete_motifs);
+    fprintf(out, "<incomplete-motif name=\"%s\" max-pvalue=\"%3.2g\"/>\n", name, max_pvalue);
+  }
+  fputs("</incomplete-motifs>\n", out);
   fputs("<cisml-file>cisml.xml</cisml-file>\n", out);
   fputs("</fimo>\n", out);
 }
@@ -844,7 +845,6 @@ static void print_fimo_xml_file(
 /**********************************************************************
  * This function saves CisML results as a set of files in a
  * directory. The file names are provided by the input parameters:
- *   cisml is a pointer to the ciml structure to be printed.
  *   html_filename will be the name of the HTML output
  *   text_filename will be the name of the plain text output
  *   gff_filename will be the name of the GFF output
@@ -852,10 +852,10 @@ static void print_fimo_xml_file(
  *                 be overwritten.
  *********************************************************************/
 void create_output_files(
-  CISML_T *cisml,
   ARRAY_T *bgfreqs,
   FIMO_OPTIONS_T *options,
   ARRAYLST_T *motifs,
+  STRING_LIST_T *incomplete_motifs,
   int num_seqs,
   long num_residues
 ) {
@@ -873,6 +873,7 @@ void create_output_files(
     fimo_file,
     options,
     motifs,
+    incomplete_motifs,
     bgfreqs,
     "fimo-to-html.xsl",
     num_seqs,
@@ -1046,6 +1047,9 @@ int main(int argc, char *argv[]) {
   int num_scanned_sequences = 0;
   long num_scanned_positions = 0;
 
+  // We record a list of  motifs for which we've dropped matches.
+  STRING_LIST_T *incomplete_motifs = new_string_list();
+
   // Count of all motifs including rev. comp. motifs
   int num_motifs = arraylst_size(motifs);
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
@@ -1217,6 +1221,11 @@ int main(int argc, char *argv[]) {
           scanned_sequences
         );
         print_cisml_end_pattern(cisml_file);
+        double max_pvalue = get_pattern_max_pvalue_retained(pattern);
+        if (max_pvalue < options.output_threshold) {
+          // Record info for patterns that have dropped matches
+          add_string_with_score(bare_motif_id, incomplete_motifs, max_pvalue);
+        }
         free_pattern(pattern);
       }
 
@@ -1252,10 +1261,10 @@ int main(int argc, char *argv[]) {
     fclose(cisml_file);
     // Output other file formats
     create_output_files(
-      cisml,
       bg_freqs,
       &options,
       motifs,
+      incomplete_motifs,
       num_scanned_sequences,
       num_scanned_positions
     );
@@ -1282,6 +1291,7 @@ int main(int argc, char *argv[]) {
 
   free_motifs(motifs);
   free_array(bg_freqs);
+  free_string_list(incomplete_motifs);
   free_string_list(options.selected_motifs);
   cleanup_options(&options);
 

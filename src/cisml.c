@@ -1124,7 +1124,8 @@ void set_pattern_max_pvalue_retained(PATTERN_T *pattern, double max_pvalue) {
 /**********************************************************************
   get_pattern_name
 
-  Gets the program_name member from a cisml pattern object.
+  Gets the pattern name member from a cisml pattern object.
+  Caller should not free this string.
 **********************************************************************/
 char *get_pattern_name(PATTERN_T *pattern) {
   assert(pattern != NULL);
@@ -1582,7 +1583,7 @@ static void reduce_pattern_matched_elements(PATTERN_T *pattern) {
       stderr, 
       "Warning: Reached max stored scores (%d).\n" 
       "Motif matches with p-value >= %3.2g have been "
-      "deleted to reclaim memory.\n", 
+      "dropped to reclaim memory.\n", 
       pattern->max_stored_matches,
       min_pvalue_discarded
     );
