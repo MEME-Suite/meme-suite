@@ -372,7 +372,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->dump_seqs = FALSE;
   options->x_axis = 150;
   options->margin = 150;
-  options->bin =57;
+  options->bin = 1;
   options->test_range = 150;
   options->trim_bit_threshold = 0.25;
   options->sequence_similarity = 0.5;
@@ -2175,6 +2175,7 @@ int main(int argc, char **argv) {
 	  arraylst_destroy(free, sequence_trees);
 	  arraylst_destroy(free, sequence_dbs);
 	  arraylst_destroy(free, backgrounds);
+	  arraylst_destroy(free, best_score);
 	  //create the html
 	  output_html(&options);
 
