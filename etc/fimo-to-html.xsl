@@ -190,10 +190,43 @@
     </center>
     <hr/>
     <ul>
-    <xsl:variable name="match_count">
-      <xsl:value-of select="count(document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element)"/>
-    </xsl:variable>
+    <xsl:if test="count(/fimo/incomplete-motifs) &gt; 0">
+      <li>
+      FIMO was configured to keep at most
+      <xsl:value-of select="/fimo/settings/setting[@name='max stored scores']"/> 
+      matches for each motif in memory.
+      The following motifs each had more 
+      than 
+      <xsl:value-of select="/fimo/settings/setting[@name='max stored scores']"/> 
+      matches with p-value less than
+      <xsl:value-of select="/fimo/settings/setting[@name='output threshold']"/>.
+      The less significant matches were dropped.
+      <div style="padding-left: 0.75in; line-height: 1em; font-family: monospace;">
+      <table>
+        <thead>
+          <tr>
+            <th style="border-bottom: 1px dashed;">Motif</th>
+            <th style="border-bottom: 1px dashed;">Max. p-value<br />retained</th>
+          </tr>
+        </thead>
+        <tbody>
+          <xsl:for-each select="/fimo/incomplete-motifs/incomplete-motif">
+            <tr>
+              <td align="right"><xsl:value-of select="@name"/></td>
+              <td style="padding-left: 0.5in;" align="char" char="."><xsl:value-of select="@max-pvalue"/></td>
+            </tr>
+          </xsl:for-each>
+        </tbody>
+      </table>
+      </div>
+      The maximum number of matches to be kept in memory can be set using the
+      <code>--max-stored-scores</code> option.
+    </li>
+    </xsl:if>
     <li>
+    <xsl:variable name="match_count">
+    <xsl:value-of select="count(document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element)"/>
+    </xsl:variable>
     There were
     <xsl:value-of select="$match_count"/>
     motif occurrences with a

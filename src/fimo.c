@@ -727,6 +727,12 @@ static  void print_settings_xml(
   );
   fprintf(
     out,
+    "<setting name=\"%s\">%d</setting>\n",
+    "max stored scores",
+    options->max_stored_scores
+  );
+  fprintf(
+    out,
     "<setting name=\"%s\">%3.2g</setting>\n",
     "pseudocount",
     options->pseudocount
@@ -829,15 +835,17 @@ static void print_fimo_xml_file(
     );
   }
   fputs("</background>\n", out);
-  fputs("<incomplete-motifs>\n", out);
   int num_incomplete_motifs = get_num_strings(incomplete_motifs);
-  int motif_idx;
-  for(motif_idx = 0; motif_idx < num_incomplete_motifs; ++motif_idx) {
-    char *name = get_nth_string(motif_idx, incomplete_motifs);
-    double max_pvalue = get_nth_score(motif_idx, incomplete_motifs);
-    fprintf(out, "<incomplete-motif name=\"%s\" max-pvalue=\"%3.2g\"/>\n", name, max_pvalue);
+    if (num_incomplete_motifs > 0) {
+    fputs("<incomplete-motifs>\n", out);
+    int motif_idx;
+    for(motif_idx = 0; motif_idx < num_incomplete_motifs; ++motif_idx) {
+      char *name = get_nth_string(motif_idx, incomplete_motifs);
+      double max_pvalue = get_nth_score(motif_idx, incomplete_motifs);
+      fprintf(out, "<incomplete-motif name=\"%s\" max-pvalue=\"%3.2g\"/>\n", name, max_pvalue);
+    }
+    fputs("</incomplete-motifs>\n", out);
   }
-  fputs("</incomplete-motifs>\n", out);
   fputs("<cisml-file>cisml.xml</cisml-file>\n", out);
   fputs("</fimo>\n", out);
 }
