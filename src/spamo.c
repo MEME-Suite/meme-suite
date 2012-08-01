@@ -80,6 +80,8 @@ typedef struct SPAMO_OPTIONS {
   BOOLEAN_T keep_primary;
   // should the hits be loaded from CISML files?
   BOOLEAN_T load_cismls;
+  // should the bin_size be optimized ?
+  BOOLEAN_T optimize_binsize;
   // pseudocount added to motifs loaded
   double pseudocount;
   // the two motif background to run Bi-SpaMo
@@ -195,6 +197,8 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
 	  "					            file for running bispamo.\n"
   	"	   -keepbestmatch   keep only the best match found in each sequence like\n"
   	"					            SpaMo initially does.\n"
+    "	   -optimizebinsize calculates the bin_size that gives the best p_value\n"
+    "					            default:user defined.\n"
   	"    -shuffle <size>  the number of times randomize the match found by the \n"
   	"                     algorithm to obtain a empirical p-value\n"
     "    -eps             output histograms in eps format; usable with -png\n"
@@ -307,6 +311,7 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
 #define X_AXIS 604
 #define SHUFFLE 605
 #define KEEP_BEST_MATCH 606
+#define OPTIMIZE_BIN_SIZE 607
 
 /**************************************************************************
  * Checks the consistency of arguments and loads them into the options 
@@ -322,6 +327,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     {"oc", required_argument, NULL, CLOBBER},
     {"loadcismls", no_argument, NULL, 'l'},
     {"loadsecondset",no_argument, NULL, LOAD_SECOND_SET},
+    {"optimizebinsize",no_argument, NULL, OPTIMIZE_BIN_SIZE},
     {"keepbestmatch",no_argument, NULL, KEEP_BEST_MATCH},
     {"shuffle",required_argument, NULL, SHUFFLE},
     {"eps", no_argument, NULL, CREATE_EPS},
@@ -364,6 +370,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->outdir = "spamo_out";
   options->load_cismls = FALSE;
   options->load_second_set = FALSE;
+  options->optimize_binsize = FALSE;
   options->keep_best_match = FALSE;
   options->shuffle_matches = 0;
   options->create_eps = FALSE;
@@ -430,6 +437,9 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
       case KEEP_BEST_MATCH:
       	options->keep_best_match= TRUE;
       	break;
+      case OPTIMIZE_BIN_SIZE:
+        options->optimize_binsize= TRUE;
+        break;
       case LOAD_SECOND_SET://-loadsecondset
         options->load_second_set = TRUE;
         options->margin = 0;
@@ -2140,7 +2150,7 @@ int main(int argc, char **argv) {
 
 	  int test_max = (int)(options.test_range / options.bin) + (options.test_range % options.bin ? 1 : 0);
 	  if(options.keep_best_match){
-	  	smotif=process_distances2(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,options.test_range,TRUE,best_score);
+	  	smotif=process_distances2(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,options.test_range,TRUE,best_score,options.optimize_binsize);
 	  }
 	  else{
 	  	smotif=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,test_max,TRUE);

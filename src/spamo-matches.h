@@ -222,6 +222,7 @@ SECONDARY_MOTIF_T* process_distances2(
   double motif_evalue_cutoff,
   int test_range,
   BOOLEAN_T test,
-  ARRAYLST_T *best_score
+  ARRAYLST_T *best_score,
+  BOOLEAN_T optimize
 );
 #endif
