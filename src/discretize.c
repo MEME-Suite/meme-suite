@@ -855,6 +855,7 @@ static void find_best_sequence_enrichment_threshold_fet(
 
     // Compute the Fisher Exact Test p-value.
     int t = i_threshold;
+    increment_n_mult_tests();
     double logpv = getLogFETPvalue(n_pos_over[t], n_pos, n_neg_over[t], n_neg, FALSE);
 
     // Save best logp and best number of positive sites.

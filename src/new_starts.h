@@ -20,6 +20,10 @@ typedef struct enrichment_stats {
 // Functions
 //
 
+void set_n_mult_tests(int n);
+double get_n_mult_tests();
+void increment_n_mult_tests();
+
 STRING_LIST_T *create_mask_list(
   char *mask,                   // use just this mask if not NULL
   MASK_TYPE mtype,              // type of mask:

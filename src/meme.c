@@ -143,6 +143,7 @@ int main(
 
     S_POINT *s_points = NULL;		/* array of starting points */
     int iter = 0;                       /* total number of EM iterations */
+    set_n_mult_tests(0);		// keep track of all tests for this motif
 
     // 29-05-06: Also print motif number if printing of sites is requested:
     if (!NO_STATUS) {
@@ -213,6 +214,8 @@ int main(
         // NEW MEME: Find best starting point for mask and run EM.
         get_start_from_mask_and_run_em(model, dataset, neg_dataset, NULL, mask);
         model->imotif = imotif;
+        // Compute E-value of motif.
+        model->logev = model->logpv + log(get_n_mult_tests());
       }
 
       /* Keep track of the total number of EM iterations. */

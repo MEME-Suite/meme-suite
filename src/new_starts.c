@@ -33,9 +33,18 @@
 //FIXME
 static int _word_nsites = 100;		// sets the prior number of sites
 
+//Global private variable
+//FIXME: need to combine these across processors
+static double n_mult_tests = 0;
+
 /*
   subroutines
 */
+
+void set_n_mult_tests(int n){ n_mult_tests=n; }
+double get_n_mult_tests(){ return(n_mult_tests); }
+void increment_n_mult_tests(){ n_mult_tests++; }
+
 
 /*************************************************************************/
 /*
@@ -49,6 +58,9 @@ static double window_enrichment(
   int outside_sites, 		// (weighted sites outside of window
   double p_success		// probability of a site in the window
 ) {
+  
+  // Keep track of multiple tests.
+  increment_n_mult_tests();
 
 //FIXME: add Poisson test for speed like in ISCREME?
   double log_p_value; 		// p-value vars
@@ -472,6 +484,7 @@ BOOLEAN check_sequence_length_distribution(
       }
     }
   } else if (objfun == DSE) {
+    //FIXME
   }
 
   // Free.
@@ -1035,6 +1048,7 @@ static HASH_TABLE differential_sequence_enrichment (
     pos_value->neg_count = neg_count;
 
     // compute p-value using Fisher Exact Test
+    increment_n_mult_tests();
     double log_p = getLogFETPvalue(pos_count, npos, neg_count, nneg, fast_fisher);
     pos_value->log_pvalue = log_p;		// save result in positive hash table entry
 
@@ -1398,14 +1412,15 @@ static void run_em_from_masked_word(
   double col_scores[MAXSITE];
   model->llr =
     -compute_llr_from_sites(model->maxima, model->nsites_dis, model->w, pos_dataset, TRUE, TRUE, TRUE, &wN, col_scores);
-    //double score = -model->llr; 
-    //int N = model->nsites_dis;
-    //model->logev = get_log_sig(score, model->mtype, model->w, wN, N, model->invcomp,
-    //  model->pal, pos_dataset);
 
-  if (!NO_STATUS) {
-    fprintf(stderr, "\nMOTIF %s nsites %d LLR %.0f log(E-value) %.1f E-value %.2e n_pos %d  n_neg %d\n\n", 
-      model->cons, model->nsites_dis, model->llr, model->logev, exp(model->logev), model->nsites_dis, model->neg_nsites_dis
+  //FIXME
+  double n_mult_tests = get_n_mult_tests();
+  fprintf(stderr, "\nMultiple Tests: %.0f\n", n_mult_tests);
+  model->logev = model->logpv;		// needs final adjustment
+
+if (!NO_STATUS) {
+    fprintf(stderr, "\nMOTIF %s nsites %d LLR %.0f log(p-value) %.1f p-value %.2e n_pos %d  n_neg %d\n\n", 
+      model->cons, model->nsites_dis, model->llr, model->logpv, exp(model->logpv), model->nsites_dis, model->neg_nsites_dis
     );
   }
 
