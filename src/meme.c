@@ -218,8 +218,6 @@ int main(
         // NEW MEME: Find best starting point for mask and run EM.
         get_start_from_mask_and_run_em(model, dataset, neg_dataset, NULL, mask);
         model->imotif = imotif;
-        // Compute E-value of motif.
-        model->logev = model->logpv + log(get_n_mult_tests());
       }
 
       /* Keep track of the total number of EM iterations. */
@@ -235,12 +233,12 @@ int main(
                 "\nPREDICTED SITES AFTER EM FROM STARTING POINT WITH W = %i AND"
                 " NSITES = %f:\n", s_point->w0, s_point->nsites0); //model->w, n_psites);
         print_site_array(pred_sites, n_psites, stdout, model->w, dataset);
-        double sig = dataset->objfun==Pv ? model->logpv : model->logev;
+        double sig = dataset->objfun==Ev ? model->logev : model->logpv;
         fprintf(stdout, "MODEL SIGNIFICANCE = %f\n", sig);
       } 
 
       // save model if best so far
-      double sig = dataset->objfun==Pv ? model->logpv : model->logev;
+      double sig = dataset->objfun==Ev ? model->logev : model->logpv;
       if (sig < best_sig) {
         SWAP(MODEL*, model, best_model);	/* save model as best_model */
         best_sig = sig;				// new best significance
@@ -253,7 +251,14 @@ int main(
 
 #ifdef PARALLEL
     /* Do the reduction. */
+//FIXME: put n_mult_tests in model and include in reduction.
     reduce_across_models(model, dataset->alength);
+    if (!meme_classic) {
+      // Compute E-value of motif.
+      //FIXME: use n_mult_tests from model here
+      model->logev = model->logpv + log(get_n_mult_tests());
+    }
+
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past reduction\n", mpMyID()); fflush(stderr);
 #endif 
