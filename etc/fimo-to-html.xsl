@@ -242,7 +242,10 @@
     <xsl:if test="$match_count &gt; $max_match_count">
        Only the most significant 
        <xsl:value-of select="$max_match_count"/>
-       are shown.
+       are shown here.
+       The complete set of motif occurences can be seen in the
+       tab-delimited plain text output file:
+       <a href="fimo.txt">fimo.txt</a>
     </xsl:if>
     </li>
     <li> The p-value of a motif occurrence is defined as the
