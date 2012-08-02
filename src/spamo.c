@@ -379,11 +379,11 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->dump_seqs = FALSE;
   options->x_axis = 150;
   options->margin = 150;
-  options->bin = 1;
+  options->bin = 33;
   options->test_range = 150;
   options->trim_bit_threshold = 0.25;
   options->sequence_similarity = 0.5;
-  options->score_threshold = 7;
+  options->score_threshold = 8;
   options->pvalue_cutoff = 0.05;
   options->dump_sig_only = FALSE;
   options->motif_evalue_cutoff = 10.0;
@@ -439,6 +439,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
       	break;
       case OPTIMIZE_BIN_SIZE:
         options->optimize_binsize= TRUE;
+        options->bin=1;
         break;
       case LOAD_SECOND_SET://-loadsecondset
         options->load_second_set = TRUE;
@@ -619,6 +620,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
       arraylst_set(1,options->secondary_cisml,options->CISML_files);
       if (!file_exists(options->secondary_cisml)) usage(options, "Secondary motif CISML file \"%s\" does not exist!", options->primary_cisml);
     }
+
   }
 
 
@@ -2150,7 +2152,7 @@ int main(int argc, char **argv) {
 
 	  int test_max = (int)(options.test_range / options.bin) + (options.test_range % options.bin ? 1 : 0);
 	  if(options.keep_best_match){
-	  	smotif=process_distances2(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,options.test_range,TRUE,best_score,options.optimize_binsize);
+	  	smotif=process_distances2(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,options.test_range,TRUE,best_score,options.optimize_binsize,TRUE);
 	  }
 	  else{
 	  	smotif=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,test_max,TRUE);

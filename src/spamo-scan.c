@@ -111,6 +111,7 @@ static inline int best_in_region(
   	sequence->number_match=1;
   	sequence->best_score=best_lo;
   	//printf("best_score %f\n",sequence->best_score);
+  	//printf("name %s \n",sequence->name);
     return hits[(int)(hit_count * ((double)rand()/RAND_MAX))];
   }
   else{
