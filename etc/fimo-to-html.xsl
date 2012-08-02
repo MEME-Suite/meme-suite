@@ -194,13 +194,13 @@
       <li>
       FIMO was configured to keep at most
       <xsl:value-of select="/fimo/settings/setting[@name='max stored scores']"/> 
-      matches for each motif in memory.
+      occurences for each motif in memory.
       The following motifs each had more 
       than 
       <xsl:value-of select="/fimo/settings/setting[@name='max stored scores']"/> 
-      matches with p-value less than
+      occurences with p-value less than
       <xsl:value-of select="/fimo/settings/setting[@name='output threshold']"/>.
-      The less significant matches were dropped.
+      The less significant occurences were dropped.
       <div style="padding-left: 0.75in; line-height: 1em; font-family: monospace;">
       <table>
         <thead>
@@ -219,7 +219,7 @@
         </tbody>
       </table>
       </div>
-      The maximum number of matches to be kept in memory can be set using the
+      The maximum number of occurences to be kept in memory can be set using the
       <code>--max-stored-scores</code> option.
     </li>
     </xsl:if>
@@ -229,7 +229,7 @@
     </xsl:variable>
     There were
     <xsl:value-of select="$match_count"/>
-    motif occurrences with a
+    motif occurences with a
     <xsl:choose>
       <xsl:when test="/fimo/settings/setting[@name='threshold type'] = 'q-value'">
         q-value less than
@@ -243,7 +243,7 @@
        Only the most significant 
        <xsl:value-of select="$max_match_count"/>
        are shown here.
-       The complete set of motif occurences can be seen in the
+       The full set of motif occurences can be seen in the
        tab-delimited plain text output file:
        <a href="fimo.txt">fimo.txt</a>
     </xsl:if>
