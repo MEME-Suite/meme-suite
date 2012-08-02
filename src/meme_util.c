@@ -284,8 +284,8 @@ void free_model(MODEL *model) {
   free_2array(model->logtheta, model->max_w+1);
   free_2array(model->logtheta_rc, model->max_w+1);
   free_2array(model->obs, model->max_w+1);
-  free(model->maxima);
-  free(model);
+  myfree(model->maxima);
+  myfree(model);
 }
 
 

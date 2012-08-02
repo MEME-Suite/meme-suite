@@ -115,7 +115,7 @@ void fisher_exact(int a, //x[0,0]
 }
 
 void fisher_exact_destruct() {
-  free(log_factorial);
+  myfree(log_factorial);
 }
 
 // Return the correct value of a log number

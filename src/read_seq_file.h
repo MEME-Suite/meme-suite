@@ -25,5 +25,7 @@ DATASET *create_shuffled_dataset(
   int n,			// number of shuffled copies of each sequence
   int seed			// random seed
 ); 
-
+void free_dataset(
+  DATASET *dataset
+);
 #endif

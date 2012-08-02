@@ -138,7 +138,11 @@ int main(
   // Find a motif and erase it loop:
   //
   nmotifs = dataset->nmotifs;		/* number of motifs to find */
-  Resize(motif_summaries, nmotifs, MOTIF_SUMMARY);
+  if (!no_print && TEXT_ONLY==FALSE) {
+    //Resize(motif_summaries, nmotifs, MOTIF_SUMMARY);
+    // Use calloc so that all pointers in summaries are NULL.
+    motif_summaries = calloc((size_t)nmotifs, sizeof(MOTIF_SUMMARY));
+  }
   for (imotif=1; imotif<=nmotifs; imotif++) {
 
     S_POINT *s_points = NULL;		/* array of starting points */
@@ -293,7 +297,7 @@ int main(
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past print results\n", mpMyID()); fflush(stderr);
 #endif 
-    if (!no_print) record_results(dataset, model, motif_summaries);
+    if (!no_print && TEXT_ONLY==FALSE) record_results(dataset, model, motif_summaries);
 
     /* stop if out of time */
     if (dataset->max_time && imotif<nmotifs) { 	/* considering another motif */
@@ -322,7 +326,7 @@ int main(
       for (sp_idx = 0; sp_idx < n_starts; sp_idx++) {
 	free_s_point(&(s_points[sp_idx]));
       }
-      free(s_points);
+      myfree(s_points);
     }
     
 #ifdef DEBUG_PARALLEL
@@ -408,17 +412,21 @@ int main(
 
   /* Print results in XML and HTML format */
   if (!no_print && TEXT_ONLY == FALSE) {
+
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At make_path_to_file\n", mpMyID()); fflush(stderr);
 #endif
+
     char * stylesheet_path = make_path_to_file(get_meme_etc_dir(), stylesheet_filename);
     char * xml_path = make_path_to_file(output_dirname, xml_filename);
     char * html_path = make_path_to_file(output_dirname, html_filename);
     char * helpimg_path = make_path_to_file(get_meme_etc_dir(), helpimg_filename);
     char * helpimg_copy_path = make_path_to_file(output_dirname, helpimg_filename);
+
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At print_meme_file_xml\n", mpMyID()); fflush(stderr);
 #endif
+
     print_meme_file_xml(
       model,
       dataset,
@@ -428,9 +436,11 @@ int main(
       stopping_reason,
       xml_path
     );
+
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At print_meme_file_html\n", mpMyID()); fflush(stderr);
 #endif
+
     print_xml_filename_to_filename_using_stylesheet(
       xml_path,
       stylesheet_path, 
@@ -438,53 +448,58 @@ int main(
     );
     // Copy XML to HTML stylesheets to output directory
     copy_file(helpimg_path, helpimg_copy_path);
+
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: At free stylesheet_path\n", mpMyID()); fflush(stderr);
 #endif
+
     myfree(stylesheet_path);
+
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: At free helpimg_path\n", mpMyID()); fflush(stderr);
 #endif
+
     myfree(helpimg_path);
+
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: At free helpimg_copy_path\n", mpMyID()); fflush(stderr);
 #endif
+
     myfree(helpimg_copy_path);
+
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: At free xml_path\n", mpMyID()); fflush(stderr);
 #endif
+
     myfree(xml_path);
+
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: At free html_path\n", mpMyID()); fflush(stderr);
 #endif
+
     myfree(html_path);
 
     // Free arrays in motif_summaries
-    for (i = 0; i < imotif; i++) {
+    //for (i = 0; i < imotif; i++) {
+fprintf(stderr, "nmotifs = %d\n", nmotifs);
+    for (i = 0; i < nmotifs; i++) {
       // FIXME jj:
       // it is width + 1 on the call to create_2array in display.c:record_results
       // I don't think the +1 is used but I've choosen to leave it in case
       // I've missed something
       free_2array(motif_summaries[i].pssm, motif_summaries[i].width + 1);
       free_2array(motif_summaries[i].psfm, motif_summaries[i].width + 1);
-      free(motif_summaries[i].sites);
-      free(motif_summaries[i].regexp);
+      myfree(motif_summaries[i].regexp);
+      myfree(motif_summaries[i].sites);
     }
-    free(motif_summaries);
+fprintf(stderr, "freeing summaries");
+    myfree(motif_summaries);
   } // !no_print
+fprintf(stderr, "blah nmotifs = %d\n", nmotifs);
 
-  free_2array(dataset->map, dataset->alength + 1);
-  free_2array(dataset->lomap, dataset->alength + 1);
-  free(dataset->command);
-  for (i = 0; i < dataset->p_point->c; i++) free(dataset->p_point->e_cons0);
-  free(dataset->p_point);
-  free_PriorLib(dataset->priors->plib);
-  free(dataset->priors);
-  free(dataset->back);
-  free(dataset->branch_params);
-  free(dataset->res_freq);
-  free(dataset->samples);
-  free(dataset);
+  free_dataset(dataset);
+  free_model(model);
+  free_model(best_model);
 
 #ifdef PARALLEL
 #ifdef DEBUG_PARALLEL

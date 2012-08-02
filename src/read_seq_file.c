@@ -79,8 +79,11 @@ static SAMPLE *create_sample(
 );
 
 /* local variables */
-#define DATA_HASH_SIZE 100000
-static HASH_TABLE ht_seq_names;		/* hash of dataset seq names */
+#define DATA_HASH_SIZE 10000
+static HASH_TABLE ht_seq_names = NULL;	/* hash of dataset seq names */
+
+// free hash table of sequence names
+static void free_seq_name_hash_table(){ if (ht_seq_names) hash_destroy(ht_seq_names); }
 
 /**********************************************************************/
 /*
@@ -110,6 +113,7 @@ DATASET *create_empty_dataset(
 
   /* create a dataset */
   DATASET *dataset = (DATASET *) mymalloc(sizeof(DATASET));
+
   dataset->alength = strlen(alpha);
   dataset->alphabet = alpha;
   dataset->psp_w = 0;			// indicates no PSP was read
@@ -119,6 +123,22 @@ DATASET *create_empty_dataset(
   dataset->min_slength = 10000000;
   dataset->n_samples = 0;	/* no samples yet */
   dataset->samples = NULL;	/* no samples */
+  dataset->mod= NULL;
+  dataset->mapname = NULL;
+  dataset->priorname = NULL;
+  dataset->plib_name = NULL;
+  dataset->bfile = NULL;
+  dataset->datafile = NULL;
+  dataset->command = NULL;
+  dataset->objfun_str = NULL;
+  dataset->output_directory = NULL;
+  dataset->branch_params = NULL;
+  dataset->correct_seed = NULL;
+  dataset->mask_type_str = NULL;
+  dataset->seq_len_hist = NULL;
+  dataset->masks = NULL;
+  dataset->mask_type_str = NULL;
+  dataset->negfile = NULL;
 
   // Return.
   return(dataset);
@@ -342,9 +362,10 @@ DATASET *read_seq_file(
   // Set the residue frequencies in the dataset.
   set_dataset_residue_frequencies(dataset, seq_weights, n_wgts);
 
-  // Dont'tfree the sequence name hash table because read_psp needs it!
+  // Dont't free the sequence name hash table because read_psp needs it!
   // hash_destroy(ht_seq_names);
   // ht_seq_names = NULL;
+  myfree(seq_weights);
 
   return dataset;
 } /* read_seq_file */
@@ -438,6 +459,80 @@ static SAMPLE *create_sample(
 
   return new1;
 } /* create_sample */
+
+// Free a sample.
+void free_sample(
+  SAMPLE *sample,
+  BOOLEAN revcomp
+) {
+
+  myfree(sample->sample_name);
+  myfree(sample->seq);
+  myfree(sample->descript);
+  myfree(sample->res);
+  myfree(sample->resic);
+  myfree(sample->pYic);
+  myfree(sample->weights);
+  myfree(sample->not_o);
+  myfree(sample->log_not_o);
+  myfree(sample->logcumback);
+  myfree(sample->sites);
+  if (revcomp) { 
+     sample->z -= sample->length; 
+     sample->log_psp -= sample->length; 
+     sample->psp_original -= sample->length; 
+  }
+  myfree(sample->z);
+  myfree(sample->log_psp);
+  myfree(sample->psp_original);
+  free_2array(sample->pY, 3);
+  myfree(sample->counts);
+
+  myfree(sample);
+} // free_sample
+
+
+//
+// Free a dataset.
+//
+void free_dataset(
+  DATASET *dataset
+) {
+  int i;
+
+  //myfree(dataset->alphabet);
+  for (i=0; i<dataset->n_samples; i++) free_sample(dataset->samples[i], dataset->invcomp);
+  myfree(dataset->samples);
+  myfree(dataset->res_freq);
+  free_2array(dataset->map, dataset->alength + 1);
+  free_2array(dataset->lomap, dataset->alength + 1);
+  myfree(dataset->back);
+  free_PriorLib(dataset->priors->plib);
+  myfree(dataset->priors);
+  for (i = 0; i < dataset->p_point->c; i++) free(dataset->p_point->e_cons0);
+  myfree(dataset->p_point);
+  //myfree(dataset->mod);
+  //myfree(dataset->mapname);
+  //myfree(dataset->priorname);
+  myfree(dataset->plib_name);
+  myfree(dataset->bfile);
+  //myfree(dataset->datafile);
+  myfree(dataset->command);
+  //fprintf(stderr, "objfun_str: %s\n", dataset->objfun_str);
+  //myfree(dataset->objfun_str);
+  myfree(dataset->output_directory);
+  myfree(dataset->branch_params);
+  myfree(dataset->correct_seed);
+  myfree(dataset->seq_len_hist->entries);
+  myfree(dataset->seq_len_hist);
+  free_string_list(dataset->masks);
+  //myfree(dataset->mask_type_str);
+  myfree(dataset->negfile);
+
+  myfree(dataset);
+
+  free_seq_name_hash_table();
+} // free dataset
 
 
 /**********************************************************************/

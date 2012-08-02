@@ -145,7 +145,7 @@ double *read_markov_model(
     /* average reverse complement probabilities together if requested */
     if (rc) average_rc(add_x, a_cp, 1, "", 0, alpha); 
     // cleanup before return
-    if (add_x) free(alpha);
+    if (add_x) myfree(alpha);
     return(a_cp);
   }
 
@@ -222,7 +222,7 @@ double *read_markov_model(
 #endif
 
   // cleanup before return
-  if (add_x) free(alpha);
+  if (add_x) myfree(alpha);
 
   return(a_cp);					/* return conditionals */
 } /* read_markov_model */

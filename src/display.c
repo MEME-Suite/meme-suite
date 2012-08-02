@@ -294,7 +294,8 @@ void record_results(
   motif_summaries[imotif].e_value_mant = m2;
   motif_summaries[imotif].e_value_exp = e2;
   // motif_summaries[imotif].sites = model->maxima; //FIXME CEG Copy this memory properly
-  motif_summaries[imotif].sites = mymalloc(model->nsites_dis * sizeof(p_prob));
+  // motif_summaries[imotif].sites = mymalloc(model->nsites_dis * sizeof(p_prob));
+  Resize(motif_summaries[imotif].sites, model->nsites_dis, p_prob);
   memcpy(motif_summaries[imotif].sites, model->maxima, model->nsites_dis * sizeof(p_prob));
 
   /* Negative sample sets are not supported */
@@ -303,6 +304,7 @@ void record_results(
   /* calculate the optimal threshold (min classification error or Bayes' */
   thresh = LOG2((1-lambda)/lambda); /* Bayes' threshold */
   motif_summaries[imotif].bayes = thresh;
+  if (motif_summaries[imotif].pssm) free_2array(motif_summaries[imotif].pssm, w+1);
   create_2array(motif_summaries[imotif].pssm, double, w + 1, alength + 1);
   int i;
   int j;
@@ -312,15 +314,17 @@ void record_results(
     }
   }
   // destroy logodds matrix
-  for (i = 0; i < w; i++) free(((LOGODDSB**)logodds)[i]);
-  free(logodds);
+  for (i = 0; i < w; i++) myfree(((LOGODDSB**)logodds)[i]);
+  myfree(logodds);
 
+  if (motif_summaries[imotif].psfm) free_2array(motif_summaries[imotif].psfm, w+1);
   create_2array(motif_summaries[imotif].psfm, double, w + 1, alength + 1);
   for (i = 0; i < w; i++) {
     for (j = 0; j < alength; j++) {
       motif_summaries[imotif].psfm[i][j] = obs(i, j);
     }
   }
+  if (motif_summaries[imotif].regexp) myfree(motif_summaries[imotif].regexp);
   motif_summaries[imotif].regexp = get_regexp(model, dataset, 0);
 
   /* Record elapsed time */
@@ -482,8 +486,8 @@ void print_results(
     model->imotif, dataset, w, logodds, thresh, model->logev, outfile
   );
   // destroy logodds matrix
-  for (i = 0; i < w; i++) free(((LOGODDSB**)logodds)[i]);
-  free(logodds);
+  for (i = 0; i < w; i++) myfree(((LOGODDSB**)logodds)[i]);
+  myfree(logodds);
 
   /* print the observed frequency matrix */
   print_theta(
@@ -510,7 +514,7 @@ void print_results(
   fputc('\n', outfile);
   regexp = get_regexp(model, dataset, 0);
   fprintf(outfile, "%s\n", regexp);
-  free(regexp);
+  myfree(regexp);
   for (i=0; i<PAGEWIDTH; i++) {
     fputc('-', outfile);
   }
@@ -1194,7 +1198,7 @@ static char *get_regexp(
   }
   if (prosite==1) re[pos++] = '.';
   re[pos++] = '\0';
-  free(pcons);
+  myfree(pcons);
 
   return re;
 } /* get_regexp */
@@ -2245,8 +2249,8 @@ static void print_site_diagrams(
   for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fprintf(outfile, "\n\n");
 
   // cleanup
-  free(hits);
-  free(pvalues);
+  myfree(hits);
+  myfree(pvalues);
 
   myfree(seqlist);
 

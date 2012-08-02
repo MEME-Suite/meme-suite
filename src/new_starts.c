@@ -446,7 +446,8 @@ HIST *create_seq_length_hist (
     seq_len_hist->entries[i].count = hist_value->count;
   }
 
-  // free space
+  // Free space.
+  free_string_list(hist_keys);
   hash_destroy(seq_len_ht);
 
   return(seq_len_hist);
@@ -1343,6 +1344,8 @@ STRING_LIST_T *create_mask_list(
 	} else {
 	  die("Unknown mask type: %d\n", mtype);
 	}
+        // Free space.
+        myfree(mask);
       } // key width
     } // word width 
   }
@@ -1395,7 +1398,9 @@ static void run_em_from_masked_word(
 
   // Create a starting point object from the best word.
   S_POINT sp;
-  char *e_cons = NULL; Resize(e_cons, w, char); seq2r(e_cons, word, w+1);
+  char *e_cons = NULL; 
+  Resize(e_cons, w, char); 
+  seq2r(e_cons, word, w);
   sp.e_cons0 = e_cons;
   sp.w0 = w;
   sp.nsites0 = sp.wgt_nsites = pos_count; 
@@ -1405,6 +1410,8 @@ static void run_em_from_masked_word(
     fprintf(stderr, "Initializing model (%s %d)...\n", word, pos_count);
   }
   BOOLEAN ok = init_model(&sp, model, pos_dataset, 1);
+  myfree(sp.e_cons0);
+  if (!start_word) myfree(word);
 
   // Run EM (calls discretize()).
   em(model, pos_dataset, neg_dataset);
