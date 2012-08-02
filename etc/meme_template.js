@@ -69,8 +69,7 @@ function make_small_logo(alphabet, pspm, rc, offset, className) {
   canvas.height = 38;
   canvas.width = 0;
   canvas.className = className;
-  size_logo_on_canvas(logo, canvas, false);
-  window.setTimeout(draw_logo_on_canvas, 1, logo, canvas, false);
+  draw_logo_on_canvas(logo, canvas, false);
   return canvas;
 }
 
