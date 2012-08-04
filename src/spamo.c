@@ -82,6 +82,8 @@ typedef struct SPAMO_OPTIONS {
   BOOLEAN_T load_cismls;
   // should the bin_size be optimized ?
   BOOLEAN_T optimize_binsize;
+  // should the score threshold be optimized for the two motifs?
+  BOOLEAN_T optimize_scores;
   // pseudocount added to motifs loaded
   double pseudocount;
   // the two motif background to run Bi-SpaMo
@@ -107,6 +109,8 @@ typedef struct SPAMO_OPTIONS {
   double sequence_similarity;
   // minimum score to be accepted by the scanning code
   double score_threshold;
+  // minimum score to be accepted by the scanning code for the second motif
+  double score_threshold2;
   // pvalue threshold for spacings to be considered significant.
   double pvalue_cutoff;
   // Evalue threshold for reporting secondary motifs
@@ -199,6 +203,8 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
   	"					            SpaMo initially does.\n"
     "	   -optimizebinsize calculates the bin_size that gives the best p_value\n"
     "					            default:user defined.\n"
+  	"	   -optimizescore   calculates the score that gives the best p_value for each motifs\n"
+  	"					            default:user defined.\n"
   	"    -shuffle <size>  the number of times randomize the match found by the \n"
   	"                     algorithm to obtain a empirical p-value\n"
     "    -eps             output histograms in eps format; usable with -png\n"
@@ -225,6 +231,8 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "                     default: 7\n"
     "                     Note: if <valu> is between 0 and -1, then the\n"
     "                     minimum score is set to: -<valu>*pwm_maximum_score\n"
+  	"    -minscore2 <valu> the minimum score (bits) to accept as a second motif match;\n"
+  	"                     default: 7\n"
     "    -bin <size>      size of bins used for output; default: 1\n"
     "    -range <size>    the range from the primary to include in significance\n"
     "                     tests; default: 150\n"
@@ -312,6 +320,8 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
 #define SHUFFLE 605
 #define KEEP_BEST_MATCH 606
 #define OPTIMIZE_BIN_SIZE 607
+#define MINSCORE2 608
+#define OPTIMIZE_SCORE 609
 
 /**************************************************************************
  * Checks the consistency of arguments and loads them into the options 
@@ -328,6 +338,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     {"loadcismls", no_argument, NULL, 'l'},
     {"loadsecondset",no_argument, NULL, LOAD_SECOND_SET},
     {"optimizebinsize",no_argument, NULL, OPTIMIZE_BIN_SIZE},
+    {"optimizescore",no_argument, NULL, OPTIMIZE_SCORE},
     {"keepbestmatch",no_argument, NULL, KEEP_BEST_MATCH},
     {"shuffle",required_argument, NULL, SHUFFLE},
     {"eps", no_argument, NULL, CREATE_EPS},
@@ -338,6 +349,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     {"x_axis", required_argument, NULL, X_AXIS},
     {"margin", required_argument, NULL, 'm'},
     {"minscore", required_argument, NULL, MINSCORE},
+    {"minscore2", required_argument, NULL, MINSCORE2},
     {"bin", required_argument, NULL, 'b'},
     {"range", required_argument, NULL, 'r'},
     {"shared", required_argument, NULL, 's'},     //sequence similarity threshold
@@ -371,6 +383,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->load_cismls = FALSE;
   options->load_second_set = FALSE;
   options->optimize_binsize = FALSE;
+  options->optimize_scores = FALSE;
   options->keep_best_match = FALSE;
   options->shuffle_matches = 0;
   options->create_eps = FALSE;
@@ -379,11 +392,12 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->dump_seqs = FALSE;
   options->x_axis = 150;
   options->margin = 150;
-  options->bin = 33;
+  options->bin = 1;
   options->test_range = 150;
   options->trim_bit_threshold = 0.25;
   options->sequence_similarity = 0.5;
-  options->score_threshold = 8;
+  options->score_threshold = 7;
+  options->score_threshold2 = 7;
   options->pvalue_cutoff = 0.05;
   options->dump_sig_only = FALSE;
   options->motif_evalue_cutoff = 10.0;
@@ -441,6 +455,11 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
         options->optimize_binsize= TRUE;
         options->bin=1;
         break;
+      case OPTIMIZE_SCORE:
+        options->optimize_scores= TRUE;
+        options->score_threshold=7;
+        options->score_threshold2=7;
+        break;
       case LOAD_SECOND_SET://-loadsecondset
         options->load_second_set = TRUE;
         options->margin = 0;
@@ -457,6 +476,9 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
         break;
       case MINSCORE:    //-minscore
         options->score_threshold = strtod(optarg, NULL);
+        break;
+      case MINSCORE2:    //-minscore
+        options->score_threshold2 = strtod(optarg, NULL);
         break;
       case 'd':           //-dumpseqs
         options->dump_seqs = TRUE;
@@ -991,8 +1013,15 @@ static void calculate_filtered_sequences(
     	  arraylst_get(i,motifs), seqs, options->primary_cisml);
     } else {
     		if(options->keep_best_match){
-    			scan_spamo_primary(options->margin, options->score_threshold, arraylst_get(i,background),
+    			if(i==0){
+    				scan_spamo_primary(options->margin, options->score_threshold, arraylst_get(i,background),
     					arraylst_get(i,motifs), seqs);
+    			}
+    			else{
+    				scan_spamo_primary(options->margin, options->score_threshold2, arraylst_get(i,background),
+    				    					arraylst_get(i,motifs), seqs);
+
+    			}
     		}
     		else{
     			scan_all_matches_spamo_motifs(options->margin, options->score_threshold, arraylst_get(i,background),
@@ -2152,7 +2181,9 @@ int main(int argc, char **argv) {
 
 	  int test_max = (int)(options.test_range / options.bin) + (options.test_range % options.bin ? 1 : 0);
 	  if(options.keep_best_match){
-	  	smotif=process_distances2(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,options.test_range,TRUE,best_score,options.optimize_binsize,TRUE);
+	  	int *bin_tmp=&options.bin;
+	  	smotif=process_distances2(&sequence_trees,&motifs,&motif_dbs,options.x_axis,bin_tmp,options.pvalue_cutoff,options.motif_evalue_cutoff,options.test_range,TRUE,best_score,options.optimize_binsize,options.optimize_scores);
+
 	  }
 	  else{
 	  	smotif=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,test_max,TRUE);
