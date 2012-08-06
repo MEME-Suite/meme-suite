@@ -213,6 +213,7 @@ SECONDARY_MOTIF_T* process_distances(
   BOOLEAN_T test
 );
 SECONDARY_MOTIF_T* process_distances2(
+	ARRAYLST_T **sequences_db,
   ARRAYLST_T **sequence_trees,
   ARRAYLST_T **motifs,
   ARRAYLST_T **motifs_db,
@@ -224,7 +225,9 @@ SECONDARY_MOTIF_T* process_distances2(
   BOOLEAN_T test,
   ARRAYLST_T *best_score,
   BOOLEAN_T optimize,
-  BOOLEAN_T optimize_score
+  BOOLEAN_T optimize_score,
+  double *score1,
+  double *score2
 );
 
 SECONDARY_MOTIF_T* calculate_distance(

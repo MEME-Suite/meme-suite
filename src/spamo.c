@@ -1091,6 +1091,7 @@ static void calculate_filtered_sequences(
 
     DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences\n", nomatch_count);
     ((SEQUENCE_DB_T*)arraylst_get(i,*sequences_db))->excluded_nomatch = nomatch_count;
+
     ((SEQUENCE_DB_T*)arraylst_get(i,*sequences_db))->excluded_similar = 0;
 
     //now we have the name attribute allocated we must change the free function
@@ -1806,6 +1807,10 @@ void output_model(FILE *xml_output, int argc, char **argv, SPAMO_OPTIONS_T *opti
   output_indent(xml_output, tab, indent + 1);
   fprintf(xml_output, "<seq_min_hit_score>%g</seq_min_hit_score>\n", options->score_threshold);
   output_indent(xml_output, tab, indent + 1);
+  if (options->load_second_set){
+  	fprintf(xml_output, "<seq_min_hit_score2>%g</seq_min_hit_score2>\n", options->score_threshold2);
+  	output_indent(xml_output, tab, indent + 1);
+  }
   fprintf(xml_output, "<redundant_overlap>%d</redundant_overlap>\n", options->overlap);
   output_indent(xml_output, tab, indent + 1);
   fprintf(xml_output, "<redundant_joint>%g</redundant_joint>\n", options->joint);
@@ -2182,7 +2187,11 @@ int main(int argc, char **argv) {
 	  int test_max = (int)(options.test_range / options.bin) + (options.test_range % options.bin ? 1 : 0);
 	  if(options.keep_best_match){
 	  	int *bin_tmp=&options.bin;
-	  	smotif=process_distances2(&sequence_trees,&motifs,&motif_dbs,options.x_axis,bin_tmp,options.pvalue_cutoff,options.motif_evalue_cutoff,options.test_range,TRUE,best_score,options.optimize_binsize,options.optimize_scores);
+	  	double *new_score1=&options.score_threshold;
+	  	double *new_score2=&options.score_threshold2;
+	  	smotif=process_distances2(&sequence_dbs,&sequence_trees,&motifs,&motif_dbs,options.x_axis,bin_tmp,options.pvalue_cutoff,options.motif_evalue_cutoff,options.test_range,TRUE,best_score,options.optimize_binsize,options.optimize_scores,new_score1,new_score2);
+	  	DEBUG_FMT(NORMAL_VERBOSE, "After optimization \nEliminated %d sequences in first set and %d sequences in second set\n", ((SEQUENCE_DB_T*)arraylst_get(0,sequence_dbs))->excluded_nomatch,((SEQUENCE_DB_T*)arraylst_get(1,sequence_dbs))->excluded_nomatch);
+	  	//printf("After optimization \n eliminated %d sequences in first set and %d sequences in second set",((SEQUENCE_DB_T*)arraylst_get(0,sequence_dbs))->excluded_nomatch,((SEQUENCE_DB_T*)arraylst_get(1,sequence_dbs))->excluded_nomatch);
 
 	  }
 	  else{
