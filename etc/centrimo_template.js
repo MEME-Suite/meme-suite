@@ -532,9 +532,7 @@ function sequences_union() {
   for (var i=0;i<sequences_matching_motifs_IDs.length;i++) { // For each selected motif
     for (var j=0;j<data['motifs'].length;j++) { // For each motif in data
       if (sequences_matching_motifs_IDs[i]==data['motifs'][j]['id']) { // Catch the motif
-      console.log(union_result);
         union_result+=","+data['motifs'][j]['sequences_IDs']; // Add sequences into string
-        console.log(union_result);
         break;
       }
     }

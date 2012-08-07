@@ -1280,7 +1280,7 @@ static void all_sequences_in_bin(MOTIF_STATS_T *stats, int seqlen, ARRAYLST_T *s
     }
     for (j = 0; j < arraylst_size(score->positions); j++) { // For each position in the current score
       int pos = *((int*) arraylst_get(j, score->positions));
-      if (location_bin_min <= pos && pos <= location_bin_max) { // If the position in inside bin
+      if (location_bin_min <= pos && pos <= location_bin_max) { // If the position is inside bin
       // Now we need to check that sequence ID is not already stored
         BOOLEAN_T already_in = FALSE;
         for (k = 0; k < arraylst_size(stats->IDSequences_motifs_in_bin); k++) {
@@ -1382,6 +1382,7 @@ int main(int argc, char *argv[]) {
       negbg_freqs = calc_bg_from_fastas(options.alphabet, negseqN, negative_sequences);
 
     // Part 2 - Initialize motifs database with negative BG
+    DEBUG_MSG(NORMAL_VERBOSE, "Loading negative motifs.\n");
     neg_dbs = mm_malloc(sizeof(MOTIF_DB_T*) * arraylst_size(options.motif_sources));
     ARRAYLST_T *uniques_neg_motifs_IDs = arraylst_create();
     for (i = 0; i < arraylst_size(options.motif_sources); i++) {
@@ -1390,6 +1391,11 @@ int main(int argc, char *argv[]) {
       neg_dbs[i] = read_motifs(i, db_source, options.bg_source, &negbg_freqs, options.pseudocount, options.selected_motifs, options.alphabet, uniques_neg_motifs_IDs);
     }
     arraylst_destroy(destroy_ID, uniques_neg_motifs_IDs);
+    if (options.scan_both_strands == TRUE) {
+      average_freq_with_complement(options.alphabet, negbg_freqs);
+      normalize_subarray(0, alph_size(options.alphabet, ALPH_SIZE), 0.0, negbg_freqs);
+      calc_ambigs(options.alphabet, FALSE, negbg_freqs);
+    }
 
     // Part 3 - Initialize negative counts
     memset(&negseq_sites, 0, sizeof(SEQ_SITES_T));
@@ -1683,8 +1689,7 @@ int main(int argc, char *argv[]) {
       all_best_stats = NULL;
       //
       // Compute the correct E-values for all windows now that number of windows
-      // tested is known.  Put the ones meeting the E-value threshold in a new
-      // temporary array and sort it.
+      // tested is known.  Keep only the ones meeting the E-value threshold.
       //
       int indice_tmp = 0;
       while (indice_tmp < arraylst_size(best_stats_score)) { // For each result in temporary array
@@ -1705,8 +1710,7 @@ int main(int argc, char *argv[]) {
       remove_redundant(best_stats_score);
       if (arraylst_size(best_stats_score) > 0 && json) { // If there is a result to ouput
         stats = arraylst_get(0, best_stats_score);
-        if (!options.noseq) {
-          // Search for all sequences containing the current motif in the best bin (only get the peak with the lowest p-value)
+        if (!options.noseq) { // Search for all sequences containing the current motif in the best bin (only get the peak with the lowest p-value)
           all_sequences_in_bin(stats, seqlen, scores);
         }
         // Output JSON results

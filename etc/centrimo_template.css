@@ -73,13 +73,7 @@ table.hide_nbinstested .col_nbinstested {
 table.hide_score .col_score {
   display: none;
 }
-table.hide_positive_binomial .col_positive_binomial {
-  display: none;
-}
 table.hide_negative_binomial .col_negative_binomial {
-  display: none;
-}
-table.hide_binomial_ratio .col_binomial_ratio {
   display: none;
 }
 table.hide_OEbins .col_OEbins {
