@@ -205,6 +205,11 @@ Alphabet.prototype.get_letter = function(alph_index) {
   return this.alphabet[alph_index];
 };
 
+Alphabet.prototype.get_letters = function() {
+  "use strict";
+  return this.alphabet.join("");
+};
+
 Alphabet.prototype.get_bg_freq = function(alph_index) {
   "use strict";
   if (alph_index < 0 || alph_index >= this.alphabet.length) {
@@ -523,28 +528,63 @@ Pspm.prototype.get_right_trim = function() {
   return this.rtrim;
 };
 
+Pspm.prototype.as_count_matrix = function() {
+  "use strict";
+  var count, count_text, text;
+  var i, j;
+  text = "";
+  for (i = 0; i < this.motif_length; i++) {
+    if (i !== 0) {
+      text += "\n";
+    }
+    for (j = 0; j < this.alph_length; j++) {
+      if (j !== 0) {
+        text += " ";
+      }
+      count = Math.round(this.nsites * this.pspm[i][j]);
+      count_text = "" + count;
+      // pad up to length of 4
+      if (count_text.length < 4) {
+        text += (new Array(5 - count_text.length)).join(" ") + count_text;
+      } else {
+        text += count_text;
+      }
+    }
+  }
+  return text; 
+};
+
+Pspm.prototype.as_probability_matrix = function() {
+  "use strict";
+  var text;
+  var i, j;
+  text = "";
+  for (i = 0; i < this.motif_length; i++) {
+    if (i !== 0) {
+      text += "\n";
+    }
+    for (j = 0; j < this.alph_length; j++) {
+      if (j !== 0) {
+        text += " ";
+      }
+      text += this.pspm[i][j].toFixed(6);
+    }
+  }
+  return text; 
+};
+
 Pspm.prototype.as_pspm = function() {
   "use strict";
-  var out, row, col;
-  out = "letter-probability matrix: alength= " + this.alph_length + 
+  return "letter-probability matrix: alength= " + this.alph_length + 
       " w= " + this.motif_length + " nsites= " + this.nsites + 
       " E= " + (typeof this.evalue === "number" ? 
-          this.evalue.toExponential() : this.evalue) + "\n";
-  for (row = 0; row < this.motif_length; row++) {
-    for (col = 0; col < this.alph_length; col++) {
-      if (col !== 0) {
-        out += " ";
-      }
-      out += this.pspm[row][col].toFixed(6);
-    }
-    out += "\n";
-  }
-  return out;
+          this.evalue.toExponential() : this.evalue) + "\n" +
+      this.as_probability_matrix();
 };
 
 Pspm.prototype.as_pssm = function(alphabet, pseudo) {
   "use strict";
-  var out, log2, total, row, col, p, bg, p2, score;
+  var out, total, row, col, p, bg, p2, score, score_text;
   if (typeof pseudo === "undefined") {
     pseudo = 0.1;
   } else if (typeof pseudo !== "number") {
@@ -554,7 +594,6 @@ Pspm.prototype.as_pssm = function(alphabet, pseudo) {
       " w= " + this.motif_length + 
       " E= " + (typeof this.evalue == "number" ? 
           this.evalue.toExponential() : this.evalue) + "\n";
-  log2 = Math.log(2);
   total = this.nsites + pseudo;
   for (row = 0; row < this.motif_length; row++) {
     for (col = 0; col < this.alph_length; col++) {
@@ -568,14 +607,72 @@ Pspm.prototype.as_pssm = function(alphabet, pseudo) {
       // now calculate the score
       score = -10000;
       if (p2 > 0) {
-        score = Math.round((Math.log(p2 / bg) / log2) * 100);
+        score = Math.round((Math.log(p2 / bg) / Math.LN2) * 100);
       }
-      out += score;
+      score_text = "" + score;
+      // pad out to 6 characters
+      if (score_text.length < 6) {
+        out += (new Array(7 - score_text.length)).join(" ") + score_text;
+      } else {
+        out += score_text;
+      }
     }
     out += "\n";
   }
   return out;
 };
+
+Pspm.prototype.as_minimal_meme = function(version, alphabet, options) {
+  "use strict";
+  function format_matrix(matrix, pad) {
+    "use strict";
+    var row, col, col_text, out;
+    out = "";
+    for (row = 0; row < matrix.length; row++) {
+      if (row !== 0) {
+        out += "\n";
+      }
+      for (col = 0; col < matrix[row].length; col++) {
+        if (col !== 0) {
+          out += " ";
+        }
+        col_text = "" + matrix[row][col];
+        if (col_text.length < pad) {
+          out += (new Array(pad + 1 - col_text.length)).join(" ") + col_text;
+        } else {
+          out += col_text;
+        }
+      }
+    }
+    return out;
+  }
+  var out, alen, i;
+  out = "MEME version " + version + "\n\n";
+  out += "ALPHABET= " + alphabet.get_letters().toUpperCase() + "\n\n";
+  if (alphabet.is_dna()) { // assume DNA has both strands unless otherwise specified
+    out += "strands: " + (options["strands"] === 1 ? "+" : "+ -") + "\n\n";
+  }
+  out += "Background letter frequencies (from " + (options["bg_source"] || "unknown source") + "):\n";
+  alen = alphabet.get_size();
+  for (i = 0; i < alen; i++) {
+    if (i !== 0) {
+      if (i % 9 === 0) { // maximum of nine entries per line
+        out += "\n";
+      } else {
+        out += " ";
+      }
+    }
+    out += alphabet.get_letter(i) + " " + alphabet.get_bg_freq(i).toFixed(3);
+  }
+  out += "\n\n";
+  out += "MOTIF " + this.name + "\n\n";
+  out += this.as_pspm();
+  if (typeof options["scores"] === "object") {
+    out += "\n\nlog-odds matrix: alength= " + alen + " w= " + this.pspm.length + " E= " + this.evalue + "\n";
+    out += format_matrix(options["scores"], 6);
+  }
+  return out;
+}
 
 Pspm.prototype.toString = function() {
   "use strict";
