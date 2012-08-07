@@ -16,23 +16,34 @@ function $(el) {
  */
 function coords(elem) {
   var myX = myY = 0;
-  var node;
-  if (elem.offsetParent) {
-    // subtract all scrolling
-    node = elem;
-    do {
-      myX -= node.scrollLeft ? node.scrollLeft : 0;
-      myY -= node.scrollTop ? node.scrollTop : 0;
-    } while (node = node.parentNode);
-    // this will include the page scrolling (which is unwanted) so add it back on
-    myX += (typeof window.pageXOffset !== "undefined") ? window.pageXOffset : document.body.scrollLeft;
-    myY += (typeof window.pageYOffset !== "undefined") ? window.pageYOffset : document.body.scrollTop;
-    // sum up offsets
-    node = elem;
-    do {
-      myX += node.offsetLeft;
-      myY += node.offsetTop;
-    } while (node = node.offsetParent);
+  if (elem.getBoundingClientRect) {
+    var rect;
+    rect = elem.getBoundingClientRect();
+    myX = rect.left + ((typeof window.pageXOffset !== "undefined") ?
+        window.pageXOffset : document.body.scrollLeft);
+    myY = rect.top + ((typeof window.pageYOffset !== "undefined") ?
+        window.pageYOffset : document.body.scrollTop);
+  } else {
+    // this fall back doesn't properly handle absolutely positioned elements
+    // inside a scrollable box
+    var node;
+    if (elem.offsetParent) {
+      // subtract all scrolling
+      node = elem;
+      do {
+        myX -= node.scrollLeft ? node.scrollLeft : 0;
+        myY -= node.scrollTop ? node.scrollTop : 0;
+      } while (node = node.parentNode);
+      // this will include the page scrolling (which is unwanted) so add it back on
+      myX += (typeof window.pageXOffset !== "undefined") ? window.pageXOffset : document.body.scrollLeft;
+      myY += (typeof window.pageYOffset !== "undefined") ? window.pageYOffset : document.body.scrollTop;
+      // sum up offsets
+      node = elem;
+      do {
+        myX += node.offsetLeft;
+        myY += node.offsetTop;
+      } while (node = node.offsetParent);
+    }
   }
   return [myX, myY];
 }
@@ -100,16 +111,18 @@ function position_popup(anchor, popup, position) {
  * below an activator.
  */
 function help_popup(activator, popup_id) {
-  if (help_popup.popup === undefined) {
+  // set default values
+  if (typeof help_popup.popup === "undefined") {
     help_popup.popup = null;
   }
-  if (help_popup.activator === undefined) {
+  if (typeof help_popup.activator === "undefined") {
     help_popup.activator = null;
   }
-
-  if (typeof(activator) == 'undefined') { // no activator so hide
-    help_popup.popup.style.display = 'none';
-    help_popup.popup = null;
+  if (typeof(activator) == "undefined") { // no activator so hide
+    if (help_popup.popup) {
+      help_popup.popup.style.display = 'none';
+      help_popup.popup = null;
+    }
     return;
   }
   var pop = $(popup_id);
@@ -232,7 +245,16 @@ function find_parent(node, className) {
  *
  * This function is not intended to be called directly.
  */
-function __toggle_help() {
+function __toggle_help(e) {
+  if (!e) e = window.event;
+  if (e.type === "keydown") {
+    if (e.keyCode !== 13 && e.keyCode !== 32) {
+      return;
+    }
+    // stop a submit or something like that
+    e.preventDefault();
+  }
+
   help_popup(this, this.topic);
 }
 
@@ -245,7 +267,9 @@ function help_button(topic) {
   var btn = document.createElement("div");
   btn.className = "help";
   btn.topic = topic;
-  btn.onclick = __toggle_help;
+  btn.tabIndex = "0";
+  btn.addEventListener("click", __toggle_help, false);
+  btn.addEventListener("keydown", __toggle_help, false);
   return btn;
 }
 
