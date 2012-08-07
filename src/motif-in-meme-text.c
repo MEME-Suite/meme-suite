@@ -960,11 +960,11 @@ static void cleanup_in_pspm_or_pssm(MTEXT_T *parser, const char *type) {
     error(parser, "The %s of motif %s has a detected width value %d "
         "which does not match the existing width value of %d.\n",
         type, get_motif_id(motif), parser->counter, get_motif_length(motif));
-  } else {
-    motif->length = parser->counter;
-    parser->mscope.has_width = TRUE;
-    parser->state = MTEXT_IN_MOTIF;
+    // note that we return the motif anyway...
   }
+  motif->length = parser->counter;
+  parser->mscope.has_width = TRUE;
+  parser->state = MTEXT_IN_MOTIF;
 }
 
 static BOOLEAN_T state_pre_s_sites(MTEXT_T *parser, const char *line) {
