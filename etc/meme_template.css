@@ -6,7 +6,7 @@ div.pop_block {
   padding: 5px;
   border: 1px solid black;
   display: inline-block;
-  background: white;
+  background-color: white;
 }
 
 div.template {
@@ -79,20 +79,6 @@ div.sym_btn.positioned {
   top: 0px;
 }
 
-div.close {
-  display:inline-block;
-  text-decoration: underline;
-  cursor: pointer;
-  font-size: 20px;
-  line-height:20px; 
-  width: 20px;
-  height: 20px;
-}
-
-div.close:hover {
-  color:#FFF;
-  background-color:#000; 
-}
 div.actionbutton { 
   display:inline-block;
   cursor: pointer;
@@ -149,7 +135,7 @@ th.nopad div.sites_th_inner {
 div.sites_th_hidden {
   visibility: hidden;
   height: 0;
-  padding: 0 5px;
+  padding: 0 10px;
 }
 th.nopad div.sites_th_hidden {
   padding: 0;
@@ -163,20 +149,24 @@ table.sites_tbl {
   overflow-y: auto;
 }
 
+.site_num {
+  text-align: right;
+}
 .site_name {
+  padding:0px 5px; 
   text-align:left;
 }
 .site_strand {
-  padding:0px 10px; 
+  padding:0px 5px; 
   text-align:center;
 }
 .site_start {
-  padding:0px 10px; 
+  padding:0px 15px; 
   text-align: right;
 }
 .site_pvalue {
   text-align:center; 
-  padding:0px 10px; 
+  padding:0px 15px; 
   text-align:right;
   white-space: nowrap;
 }
@@ -268,33 +258,32 @@ td.motif_download {
 div.tabArea {
   font-size: 80%;
   font-weight: bold;
-  margin-bottom: 10px;
 }
 
-a.tab, a.tab:visited {
+span.tab, span.tab:visited {
   cursor: pointer;
   color: #888;
   background-color: #ddd;
   border: 2px solid #ccc;
-  padding: 2px 1em 2px 1em;
+  padding: 2px 1em;
   text-decoration: none;
 }
-a.tab.middle {
+span.tab.middle {
   border-left-width: 0px;
 }
-div.tabArea.base a.tab {
+div.tabArea.base span.tab {
   border-top-width: 0px;
 }
-div.tabArea.top a.tab {
+div.tabArea.top span.tab {
   border-bottom-width: 0px;
 }
 
-a.tab:hover {
+span.tab:hover {
   background-color: #bbb;
   border-color: #bbb;
   color: #666;
 }
-a.tab.activeTab, a.tab.activeTab:hover, a.tab.activeTab:visited {
+span.tab.activeTab, span.tab.activeTab:hover, span.tab.activeTab:visited {
   background-color: white;
   color: black;
   cursor: default;
@@ -303,10 +292,15 @@ div.tabMain {
   border: 2px solid #ccc;
   background-color: white;
   padding: 10px;
+}
+div.tabMain.base {
   margin-top: 20px;
-  margin-right: 5px;
   display: inline-block;
   max-width: 98%;
+}
+
+div.tabMain.top {
+  margin-bottom: 20px;
 }
 
 div.tabCenter {
@@ -384,4 +378,169 @@ td.blockdiag_pvalue {
   padding:0px 10px; 
   text-align:right;
   white-space: nowrap;
+}
+
+div.preview_btn {
+  border: 2px solid white;
+  height: 16px;
+  width: 16px;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  cursor: pointer;
+}
+div.preview_btn + div.preview_btn {
+  margin-top: 3px;
+}
+
+div.preview_btn.active {
+  border: 2px solid black;
+  cursor: default;
+}
+
+div.preview_btn:hover {
+  background-color: black;
+  color: white;
+  border-color: black;
+}
+
+div.preview_btn.active:hover {
+  background-color: white;
+  color: black;
+  border-color: black;
+}
+
+
+div.preview_btn_box {
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  padding: 3px;
+}
+
+div.preview_logo_box {
+  margin-left: 25px;
+  height: 50px;
+  overflow-y: hidden;
+}
+
+div.preview_box {
+  position: relative;
+}
+
+div.grey_background {
+  position:fixed; 
+  z-index: 8;
+  background-color: #000;
+  -ms-filter: "progid:DXImageTransform.Microsoft.Alpha(Opacity=50)";
+  opacity: 0.5;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+div.popup_wrapper {
+  position:fixed; 
+  z-index:9;
+  width:100%; 
+  height:0; 
+  top:50%; 
+  left:0;
+}
+
+div.popup {
+  width: 600px; 
+  z-index:9;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 5px;
+  background-color: #FFF;
+  border-style: double;
+  border-width: 5px;
+  border-color: #00666a;
+  position:relative; 
+}
+div.close {
+  cursor: pointer;
+  border: 1px solid black; 
+  width:15px; 
+  height:15px; 
+  line-height:15px; /* this causes vertical centering */
+  text-align:center; 
+  background-color:#FFF; 
+  color:#000; 
+  font-size:15px;
+  font-family:monospace;
+}
+
+div.close:hover {
+  color:#FFF;
+  background-color:#000; 
+}
+
+div.navnum {
+  width:100%; 
+  height:20px; 
+  line-height:20px; 
+  text-align:center; 
+  font-size:medium;
+}
+
+div.navarrow {
+  font-size: 30px;
+  text-decoration:none;
+  cursor: pointer;
+  -moz-user-select: none;  
+  -webkit-user-select: none;  
+  -ms-user-select: none;
+}
+
+div.navarrow > span.inactive {
+  display: inline;
+}
+div.navarrow > span.active {
+  display: none;
+}
+
+div.navarrow:hover > span.active {
+  display: inline;
+}
+div.navarrow:hover > span.inactive {
+  display: none;
+}
+
+ul.programs {
+  margin-top: 0;
+  padding-top: 0;
+  margin-bottom: 0;
+  padding-bottom: 0;
+  margin-left: 0;
+  padding-left: 0;
+  list-style: none;
+  border-bottom: 1px solid black;
+}
+
+ul.programs li {
+  border: 1px solid black;
+  border-bottom-width: 0;
+  background-color: #EFE;
+  cursor: default;
+}
+
+ul.programs li.active {
+  background-color: #CFC;
+}
+
+ul.programs li.selected {
+  background-color: #262;
+  color: #FFF;
+}
+
+div.programs_scroll {
+  width: 100%; 
+  height: 90px; 
+  overflow-y: auto; 
+  overflow-x: hidden;
+  margin: 0 auto; 
 }

@@ -1,4 +1,6 @@
 
+var current_motif = 0;
+
 var DelayLogoTask = function(logo, canvas) {
   this.logo = logo;
   this.canvas = canvas;
@@ -26,6 +28,66 @@ function rc_seq(seq) {
   return letters.reverse().join("");
 }
 
+function motif_pspm(index) {
+  var motif, pwm, name, ltrim, rtrim, nsites, evalue;
+  // get motif
+  motif = data["motifs"][index];
+  // get motif paramters
+  pwm = motif["pwm"]; name = "" + (index + 1); ltrim = 0; rtrim = 0; 
+  nsites = motif["nsites"]; evalue = motif["evalue"];
+  // make pspm
+  return new Pspm(pwm, name, ltrim, rtrim, nsites, evalue);
+}
+
+function motif_count_matrix(index) {
+  return motif_pspm(index).as_count_matrix();
+}
+
+function motif_prob_matrix(index) {
+  return motif_pspm(index).as_probability_matrix();
+}
+
+function motif_minimal_meme(index) {
+  var version, alphabet, options;
+  version = data["version"];
+  alphabet = new Alphabet(data["alphabet"]["symbols"], data["alphabet"]["freqs"]);
+  options = {"scores": data["motifs"][index]["psm"]};
+  return motif_pspm(index).as_minimal_meme(version, alphabet, options);
+}
+
+function motif_fasta(index) {
+  "use strict";
+  var motif, sites, site, seq, sequences, sequence, i, num, counter, out;
+  counter = {};
+  sequences = data["sequence_db"]["sequences"];
+  motif = data["motifs"][index];
+  sites = motif["sites"];
+  out = "";
+  for (i = 0; i < sites.length; i++) {
+    site = sites[i];
+    seq = site["seq"];
+    sequence = sequences[seq];
+    counter[seq] = (num = counter[seq]) ? (++num) : (num = 1); // inc counter
+    if (i !== 0) {out += "\n";}
+    out += ">" + sequence["name"] + "_site_" + num + " offset= " + site["pos"] + 
+      (site["rc"] ? " RC\n" : "\n");
+    out += site["match"];
+  }
+  return out;
+}
+
+function motif_raw(index) {
+  "use strict";
+  var sites, i, out;
+  sites = data["motifs"][index]["sites"];
+  out = "";
+  for (i = 0; i < sites.length; i++) {
+    if (i !== 0) {out += "\n";}
+    out += sites[i]["match"];
+  }
+  return out;
+}
+
 function clone_template(template) {
   var node;
   node = $(template).cloneNode(true);
@@ -46,6 +108,19 @@ function set_tvar(template, tvar, value) {
   } else {
     node.appendChild(value);
   }
+}
+
+function set_hvar(template, hvar, topic) {
+  var btn;
+  btn = find_child(template, hvar);
+  if (btn === null) {
+    throw new Error("Template does not contain help btn " + hvar);
+  }
+
+  btn.topic = topic;
+  btn.tabIndex = "0";
+  btn.addEventListener("click", __toggle_help, false);
+  btn.addEventListener("keydown", __toggle_help, false);
 }
 
 function make_logo(alphabet, pspm, rc, offset, className) {
@@ -148,6 +223,7 @@ function append_site_entries(tbody, motif, site_index, count) {
     sequence = sequences[site["seq"]];
 
     rbody = tbody.insertRow(tbody.rows.length);
+    add_text_cell(rbody, "" + (site["seq"] + 1) + ".", "site_num");
     add_text_cell(rbody, sequence["name"], "site_name");
     add_text_cell(rbody, site["rc"] ? "-" : "+", "site_strand");
     add_text_cell(rbody, site["pos"] + 1, "site_start");
@@ -190,7 +266,10 @@ function make_sites(motif) {
       title = document.createTextNode("" + title);
     }
     div.appendChild(title);
-    if (help_topic) div.appendChild(help_button(help_topic));
+    if (help_topic) {
+      div.appendChild(document.createTextNode("\xA0"));
+      div.appendChild(help_button(help_topic));
+    }
     divcp = div.cloneNode(true);
     divcp.className = "sites_th_hidden";
     th.appendChild(div);
@@ -219,13 +298,14 @@ function make_sites(motif) {
   tbl.appendChild(tbody);
 
   rhead = thead.insertRow(thead.rows.length);
-  add_site_header(rhead, "Name", true);
-  add_site_header(rhead, "Strand");
-  add_site_header(rhead, "Start");
-  add_site_header(rhead, make_pv_text());
-  add_site_header(rhead, "");
-  add_site_header(rhead, "Sites", true);
-  add_site_header(rhead, "");
+  add_site_header(rhead, "", true);
+  add_site_header(rhead, "Name", false, "pop_seq_name");
+  add_site_header(rhead, "Strand", false, "pop_site_strand");
+  add_site_header(rhead, "Start", false, "pop_site_start");
+  add_site_header(rhead, make_pv_text(), false, "pop_site_pvalue");
+  add_site_header(rhead, "", false);
+  add_site_header(rhead, "Sites", true, "pop_site_match");
+  add_site_header(rhead, "", false);
 
   inner_tbl.data_motif = motif;
   inner_tbl.data_site_index = append_site_entries(tbody, motif, 0, 20);
@@ -254,31 +334,70 @@ function make_motif_table_entry(row, alphabet, ordinal, motif, colw) {
     }
     return true;
   }
-  var pspm, preview, c;
+  function make_preview(alphabet, motif) {
+    "use strict";
+    var pspm, preview, preview_rc;
+    var box, btn_box, logo_box, btn_plus, btn_minus;
+    if (motif["preview_logo"]) {
+      preview = motif["preview_logo"];
+      preview_rc = motif["preview_logo_rc"];
+    } else {
+      pspm = new Pspm(motif["pwm"]);
+      preview = make_logo(alphabet, pspm);
+      preview_rc = make_logo(alphabet, pspm, true, 0, "logo_rc");
+      motif["preview_logo"] = preview;
+      motif["preview_logo_rc"] = preview_rc;
+    }
+    btn_plus = document.createElement("div");
+    btn_plus.appendChild(document.createTextNode("+"));
+    btn_plus.className = "preview_btn plus";
+    btn_plus.tabIndex = "0";
+    btn_plus.addEventListener("click", action_btn_rc, false);
+    btn_plus.addEventListener("keydown", action_btn_rc, false);
+    btn_minus = document.createElement("div");
+    btn_minus.appendChild(document.createTextNode("-"));
+    btn_minus.className = "preview_btn minus";
+    btn_minus.tabIndex = "0";
+    btn_minus.addEventListener("click", action_btn_rc, false);
+    btn_minus.addEventListener("keydown", action_btn_rc, false);
+    btn_box = document.createElement("div");
+    btn_box.className = "preview_btn_box";
+    btn_box.appendChild(btn_plus);
+    btn_box.appendChild(btn_minus);
+    logo_box = document.createElement("div");
+    logo_box.className = "preview_logo_box";
+    logo_box.appendChild(preview);
+    logo_box.appendChild(preview_rc);
+    box = document.createElement("div");
+    box.className = "preview_box";
+    box.appendChild(btn_box);
+    box.appendChild(logo_box);
+    if (motif["rc"]) {
+      btn_minus.className += " active";
+      logo_box.className += " show_rc_logo";
+    } else {
+      btn_plus.className += " active";
+    }
+    return box;
+  }
+  var pspm, preview, preview_rc, c;
   row.data_motif = motif;
   row.data_ordinal = ordinal;
   if (!ev_sig(motif["evalue"])) {
     row.style.opacity = 0.4;
   }
-  pspm = new Pspm(motif["pwm"]);
   add_text_cell(row, "" + ordinal + ".", "motif_ordinal");
-  if (motif["preview_logo"]) {
-    preview = motif["preview_logo"];
-  } else {
-    preview = make_logo(alphabet, pspm);
-    motif["preview_logo"] = preview;
-  }
-  add_cell(row, preview, "motif_logo");
+  add_cell(row, make_preview(alphabet, motif), "motif_logo");
   add_text_cell(row, motif["evalue"], "motif_evalue");
   add_text_cell(row, motif["nsites"], "motif_nsites");
   add_text_cell(row, motif["len"], "motif_width");
   add_cell(row, make_sym_btn("\u21A7", "Show more information.", 
         action_show_more), "motif_more");
   add_cell(row, make_sym_btn("\u21E2", 
-        "Submit the motif to another MEME Suite program.", action_show_submit), 
+        "Submit the motif to another MEME Suite program.", action_show_outpop), 
       "motif_submit");
   add_cell(row, make_sym_btn("\u27F1", "Download the motif in various forms.", 
-        action_show_download), "motif_download");
+        action_show_outpop), "motif_download");
   if (colw) {
     for (c = 0; c < row.cells.length; c++) {
       row.cells[c].style.minWidth = colw[c] + "px";
@@ -350,19 +469,26 @@ function make_expanded_motif(alphabet, ordinal, motif, less_x, submit_x, downloa
   toggle_class(tab_logo, "activeTab", !motif["rc"]);
   toggle_class(tab_logo_rc, "activeTab", motif["rc"]);
 
-  tab_logo.addEventListener('click', action_tab_rc, false);
-  tab_logo.addEventListener('keydown', action_tab_rc, false);
-  tab_logo_rc.addEventListener('click', action_tab_rc, false);
-  tab_logo_rc.addEventListener('keydown', action_tab_rc, false);
+  tab_logo.addEventListener('click', action_rc_tab, false);
+  tab_logo.addEventListener('keydown', action_rc_tab, false);
+  tab_logo_rc.addEventListener('click', action_rc_tab, false);
+  tab_logo_rc.addEventListener('keydown', action_rc_tab, false);
 
   set_tvar(box, "tvar_ordinal", ordinal); 
   set_tvar(box, "tvar_evalue", motif["evalue"]);
+  set_hvar(box, "hvar_evalue", "pop_ev");
   set_tvar(box, "tvar_width", motif["len"]);
+  set_hvar(box, "hvar_width", "pop_width");
   set_tvar(box, "tvar_site_count", motif["nsites"]);
+  set_hvar(box, "hvar_site_count", "pop_sites");
   set_tvar(box, "tvar_llr", motif["llr"]);
+  set_hvar(box, "hvar_llr", "pop_llr");
   set_tvar(box, "tvar_ic", motif["ic"]);
+  set_hvar(box, "hvar_ic", "pop_ic");
   set_tvar(box, "tvar_re", motif["re"]);
+  set_hvar(box, "hvar_re", "pop_re");
   set_tvar(box, "tvar_bt", motif["bt"]);
+  set_hvar(box, "hvar_bt", "pop_bt");
   set_tvar(box, "tvar_sites", make_sites(motif));
 
   offset = 32; // 1* 5px padding + 2 * 10px padding + 2 * 2px border + 3px ??
@@ -664,209 +790,6 @@ function make_blocks() {
   }
 }
 
-/*
-function measure_cols(row) {
-  var c, colw;
-  colw = [];
-  for (c = 0; c < row.cells.length; c++) {
-    colw[c] = row.cells[c].offsetWidth;
-  }
-  return colw;
-}
-
-
-function make_block_diagram() {
-  "use strict";
-  function seqs_first_cmp(a, b) {
-    "use strict";
-    if (a["seq"] !== b["seq"]) {
-      return a["seq"] - b["seq"];
-    } else if (a["pos"] !== b["pos"]) {
-      return b["pos"] - a["pos"];
-    } else if (a["rc"] !== b["rc"]) {
-      return a["rc"] ? 1 : -1;
-    } else if (a["motif"] !== b["motif"]) {
-      return b["motif"] - a["motif"];
-    } else {
-      return b["pvalue"] - a["pvalue"];
-    }
-  }
-  var container = $("blocks");
-  var rdo_sites_only, lbl_sites_only;
-  var rdo_sites_and_scan, lbl_sites_and_scan;
-  var rdo_all_seqs, lbl_all_seqs;
-  var tbl1, tbl2, thead, tbody, rhead, rbody;
-  var alphabet, sequences, sequence, motifs, all_sites, sites, site;
-  var scans, scan, scan_sites, seq, site_num, has_site, scroll_container, page;
-  var block_container, block_rule, block_plus, block_minus, block, block_region;
-  var i, j, k, max_seq_len, max_pvalue, max_block_height, impact, colw;
-
-  max_pvalue = 1e-10;
-  max_block_height = 12;
-  container.innerHTML = "";
-
-  rdo_sites_only = document.createElement("input");
-  rdo_sites_only.type = "radio";
-  rdo_sites_only.name = "seqs_display";
-  rdo_sites_only.id = "rdo_sites_only";
-  rdo_sites_only.value = 1;
-  rdo_sites_only.checked = true;
-  rdo_sites_only.addEventListener('click', action_seqs_filter, false);
-  lbl_sites_only = document.createElement("Label");
-  lbl_sites_only.appendChild(document.createTextNode("Only Motif Sites"));
-  lbl_sites_only.htmlFor = "rdo_sites_only";
-  container.appendChild(rdo_sites_only);
-  container.appendChild(lbl_sites_only);
-
-  rdo_sites_and_scan = document.createElement("input");
-  rdo_sites_and_scan.type = "radio";
-  rdo_sites_and_scan.name = "seqs_display";
-  rdo_sites_and_scan.id = "rdo_sites_and_scan";
-  rdo_sites_and_scan.value = 2;
-  rdo_sites_and_scan.addEventListener('click', action_seqs_filter, false);
-  lbl_sites_and_scan = document.createElement("Label");
-  lbl_sites_and_scan.appendChild(document.createTextNode("Motif Sites/Scan"));
-  lbl_sites_and_scan.htmlFor = "rdo_sites_and_scan";
-  container.appendChild(rdo_sites_and_scan);
-  container.appendChild(lbl_sites_and_scan);
-
-  rdo_all_seqs = document.createElement("input");
-  rdo_all_seqs.type = "radio";
-  rdo_all_seqs.name = "seqs_display";
-  rdo_all_seqs.id = "rdo_all_seqs";
-  rdo_all_seqs.value = 3;
-  rdo_all_seqs.addEventListener('click', action_seqs_filter, false);
-  lbl_all_seqs = document.createElement("Label");
-  lbl_all_seqs.appendChild(document.createTextNode("All Sequences"));
-  lbl_all_seqs.htmlFor = "rdo_all_seqs";
-  container.appendChild(rdo_all_seqs);
-  container.appendChild(lbl_all_seqs);
-
-
-  tbl1 = document.createElement("table");
-  container.appendChild(tbl1);
-
-  thead = document.createElement("thead");
-  tbl1.appendChild(thead);
-
-  rhead = thead.insertRow(thead.rows.length);
-  add_text_header_cell(rhead, "", null, "blockdiag_num");
-  add_text_header_cell(rhead, "Name", null, "blockdiag_name");
-  add_text_header_cell(rhead, "p-value", null, "blockdiag_pvalue");
-  add_text_header_cell(rhead, "Motif Location");
-
-
-  page = (document.compatMode === "CSS1Compat") ? document.documentElement : document.body;
-  scroll_container = document.createElement("div");
-  scroll_container.id = "blocks_scroll";
-  scroll_container.style.paddingRight = "20px";
-  scroll_container.style.maxHeight = Math.max(page.clientHeight - 100, 100) + "px";
-  scroll_container.style.overflowY = "auto";
-  container.appendChild(scroll_container);
-
-  tbl2 = document.createElement("table");
-  scroll_container.appendChild(tbl2);
-
-  tbody = document.createElement("tbody");
-  tbl2.appendChild(tbody);
-
-  alphabet = new Alphabet(data["alphabet"]["symbols"], data["alphabet"]["freqs"]);
-  sequences = data["sequence_db"]["sequences"];
-  scans = data["scan"];
-  max_seq_len = 1;
-  for (i = 0; i < sequences.length; i++) {
-    sequence = sequences[i];
-    if (max_seq_len < sequence["length"]) {
-      max_seq_len = sequence["length"];
-    }
-  }
-  motifs = data["motifs"];
-  all_sites = [];
-  for (i = 0; i < motifs.length; i++) {
-    all_sites.push(motifs[i]["sites"]);
-  }
-  sites = [].concat.apply([], all_sites).sort(seqs_first_cmp);
-  for (seq = 0, site_num = 0; seq < sequences.length; seq++) { //i = 0, j = 1; i < sites.length; i = j) {
-    // get the sequence
-    sequence = sequences[seq];
-    // get the scan for the sequence
-    scan = scans[seq];
-    scan_sites = scan["sites"];
-    // make the containers for the block diagram
-    block_container = document.createElement("div");
-    block_container.className = "block_container";
-
-    block_plus = document.createElement("div");
-    block_plus.appendChild(document.createTextNode("+"));
-    block_plus.className = "block_plus_sym";
-    block_container.appendChild(block_plus);
-
-    block_minus = document.createElement("div");
-    block_minus.appendChild(document.createTextNode("-"));
-    block_minus.className = "block_minus_sym";
-    block_container.appendChild(block_minus);
-    
-    block_rule = document.createElement("div");
-    block_rule.className = "block_rule";
-    block_rule.style.width = ((sequence["length"] / max_seq_len) * 100) + "%";
-    block_container.appendChild(block_rule);
-
-
-    // look ahead to see how many sites are on this sequence
-    has_site = false;
-    for (; site_num < sites.length; site_num++) {
-      site = sites[site_num];
-      if (site["seq"] !== seq) {
-        break;
-      }
-      has_site = true;
-      make_block(block_container, max_pvalue, max_block_height, max_seq_len,
-          alphabet, sequence, site, false);
-    }
-
-    // create blocks for the scanned sites
-    for (i = 0; i < scan_sites.length; i++) {
-      site = scan_sites[i];
-      make_block(block_container, max_pvalue, max_block_height, max_seq_len,
-          alphabet, sequence, site, true);
-    }
-    
-    // create a row for the sequence
-    rbody = tbody.insertRow(tbody.rows.length);
-    toggle_class(rbody, "empty_seq", !has_site && scan_sites.length == 0);
-    toggle_class(rbody, "only_scan", scan_sites.length > 0 && !has_site);
-    add_text_cell(rbody, (seq + 1) + ".", "blockdiag_num");
-    add_text_cell(rbody, sequence["name"], "blockdiag_name");
-    add_text_cell(rbody, scan["pvalue"].toExponential(2), "blockdiag_pvalue");
-    add_cell(rbody, block_container, "block_td"); 
-  }
-
-  // set the table body to have minimum widths as wide as the titles
-  rbody = tbl2.rows[0];
-  colw = measure_cols(rhead);
-  for (var c = 0; c < 4; c++) {
-    if (typeof colw[c] === "number" && colw[c] > 0) {
-      rbody.cells[c].style.minWidth = colw[c] + "px";
-    }
-  }
-  // make the tables expand to fill the avaliable space
-  tbl1.style.width = "100%";
-  rbody.cells[3].style.width = "99%";
-  tbl2.style.width = "100%";
-  // make the title columns match the widths of the body columns
-  // note that the last column is left unfixed
-  for (var c = 0; c < 3; c++) {
-    if (colw[c] > 0) {
-      rhead.cells[c].style.width = rbody.cells[c].offsetWidth + "px";
-    }
-  }
-
-  toggle_class(container, "hide_empty_seqs", true);
-  toggle_class(container, "hide_only_scan", true);
-}
-
-*/
-
 function scan_popup(e) {
   "use strict";
   var pop, xy, padding, edge_padding, pop_left, pop_top, page_width;
@@ -938,6 +861,53 @@ function block_popup(e) {
       block_popup.pop = null;
     }
   }
+}
+
+function update_outpop_format(index) {
+  switch(parseInt($("text_format").value)) {
+    case 0: // count matrix
+      $("outpop_text").value = motif_count_matrix(index);
+      break;
+    case 1: // prob matrix
+      $("outpop_text").value = motif_prob_matrix(index);
+      break;
+    case 2: // minimal meme
+      $("outpop_text").value = motif_minimal_meme(index);
+      break;
+    case 3: // fasta
+      $("outpop_text").value = motif_fasta(index);
+      break;
+    case 4: // raw
+      $("outpop_text").value = motif_raw(index);
+      break;
+    default:
+      throw new Error("Unknown motif format");
+  }
+}
+
+function update_outpop_motif(index) {
+  "use strict";
+  var motifs, motif, alphabet, pspm, logo, canvas, num;
+  motifs = data["motifs"];
+  if (index < 0 || index >= motifs.length) {return;}
+  current_motif = index;
+  motif = motifs[index];
+  alphabet = new Alphabet(data["alphabet"]["symbols"], data["alphabet"]["freqs"]);
+  pspm = new Pspm(motif["pwm"]);
+  logo = new Logo(alphabet, "");
+  logo.add_pspm(pspm, 0);
+  canvas = $("outpop_logo");
+  canvas.width = canvas.width; // clear canvas
+  draw_logo_on_canvas(logo, canvas, false);
+  pspm.reverse_complement(alphabet);
+  logo = new Logo(alphabet, "");
+  canvas = $("outpop_logo_rc");
+  canvas.width = canvas.width; // clear canvas
+  draw_logo_on_canvas(logo, canvas, false);
+  num = $("outpop_num");
+  num.innerHTML = "";
+  num.appendChild(document.createTextNode("" + (index + 1)));
+  update_outpop_format(index);
 }
 
 /*
@@ -1096,7 +1066,52 @@ function action_show_less(e) {
   focus_target.focus();
 }
 
-function action_show_submit(e) {
+function action_show_outpop(e) {
+  "use strict";
+  function init() {
+    "use strict";
+    var close_btn, next_btn, prev_btn, cancel_btn, do_btn;
+    var tab1, tab2, tab3;
+    var pnl1, pnl2, pnl3;
+    var format_list;
+    close_btn = $("outpop_close");
+    close_btn.addEventListener("click", action_hide_outpop, false);
+    close_btn.addEventListener("keydown", action_hide_outpop, false);
+    next_btn = $("outpop_next");
+    next_btn.addEventListener("click", action_outpop_next, false);
+    next_btn.addEventListener("keydown", action_outpop_next, false);
+    prev_btn = $("outpop_prev");
+    prev_btn.addEventListener("click", action_outpop_prev, false);
+    prev_btn.addEventListener("keydown", action_outpop_prev, false);
+    cancel_btn = $("outpop_cancel");
+    cancel_btn.addEventListener("click", action_hide_outpop, false);
+    do_btn = $("outpop_do");
+    do_btn.addEventListener("click", action_outpop_submit, false);
+    tab1 = $("outpop_tab_1");
+    tab1.tabIndex = 0;
+    tab1.addEventListener("click", action_outpop_tab, false);
+    tab1.addEventListener("keydown", action_outpop_tab, false);
+    tab2 = $("outpop_tab_2");
+    tab2.tabIndex = 0;
+    tab2.addEventListener("click", action_outpop_tab, false);
+    tab2.addEventListener("keydown", action_outpop_tab, false);
+    tab3 = $("outpop_tab_3");
+    tab3.tabIndex = 0;
+    tab3.addEventListener("click", action_outpop_tab, false);
+    tab3.addEventListener("keydown", action_outpop_tab, false);
+    pnl1 = $("outpop_pnl_1");
+    pnl2 = $("outpop_pnl_2");
+    pnl3 = $("outpop_pnl_3");
+    toggle_class(tab1, "activeTab", true);
+    toggle_class(tab2, "activeTab", false);
+    toggle_class(tab3, "activeTab", false);
+    pnl1.style.display = "block";
+    pnl2.style.display = "none";
+    pnl3.style.display = "none";
+    format_list = $("text_format");
+    format_list.addEventListener("change", action_outpop_format, false);
+  }
+  var node;
   if (!e) e = window.event;
   if (e.type === "keydown") {
     if (e.keyCode !== 13 && e.keyCode !== 32) {
@@ -1105,10 +1120,27 @@ function action_show_submit(e) {
     // stop a submit or something like that
     e.preventDefault();
   }
-  alert("Show Submit");
+  // hide the help popup
+  help_popup();
+  // on first load initilize the download popup
+  if (!action_show_outpop.ready) {
+    init();
+    action_show_outpop.ready = true;
+  }
+  // load the motif logo
+  node = this;
+  do {
+    if (/\bexpanded_motif\b/.test(node.className) || node.tagName === "TR") break;
+  } while (node = node.parentNode);
+  if (node === null) throw new Error("Expected node!");
+  update_outpop_motif(node.data_ordinal - 1);
+  // display the download popup
+  $("grey_out_page").style.display = "block";
+  $("download").style.display = "block";
+  $("outpop_close").focus();
 }
 
-function action_show_download(e) {
+function action_hide_outpop(e) {
   if (!e) e = window.event;
   if (e.type === "keydown") {
     if (e.keyCode !== 13 && e.keyCode !== 32) {
@@ -1117,10 +1149,77 @@ function action_show_download(e) {
     // stop a submit or something like that
     e.preventDefault();
   }
-  alert("Show Download");
+  $("download").style.display = "none";
+  $("grey_out_page").style.display = "none";
 }
 
-function action_tab_rc(e) {
+function action_outpop_next(e) {
+  if (!e) e = window.event;
+  if (e.type === "keydown") {
+    if (e.keyCode !== 13 && e.keyCode !== 32) {
+      return;
+    }
+    // stop a submit or something like that
+    e.preventDefault();
+  }
+  update_outpop_motif(current_motif + 1);
+}
+
+function action_outpop_prev(e) {
+  if (!e) e = window.event;
+  if (e.type === "keydown") {
+    if (e.keyCode !== 13 && e.keyCode !== 32) {
+      return;
+    }
+    // stop a submit or something like that
+    e.preventDefault();
+  }
+  update_outpop_motif(current_motif - 1);
+}
+
+function action_outpop_submit(e) {
+  alert("Action Submit Motif");
+}
+
+function action_outpop_download_logo(e) {
+  alert("Action Download Logo");
+}
+
+function action_outpop_download_motif(e) {
+  alert("Action Download Motif");
+}
+
+function action_btn_rc(e) {
+  "use strict";
+  var node, tr, motif, box, logo_box, tab_st, tab_rc, rc;
+  if (!e) e = window.event;
+  if (e.type === "keydown") {
+    if (e.keyCode !== 13 && e.keyCode !== 32) {
+      return;
+    }
+    // stop a submit or something like that
+    e.preventDefault();
+  }
+  node = this;
+  do {
+    if (node.tagName === "TR") break;
+  } while (node = node.parentNode);
+  if (!node) throw new Error("Expected to find row!?");
+  tr = node;
+  // get info
+  motif = tr.data_motif;
+  box = find_parent(this, "preview_box");
+  logo_box = find_child(box, "preview_logo_box");
+  tab_st = find_child(box, "plus");
+  tab_rc = find_child(box, "minus");
+  rc = (this === tab_rc);
+  motif["rc"] = rc;
+  toggle_class(logo_box, "show_rc_logo", rc);
+  toggle_class(tab_st, "active", !rc);
+  toggle_class(tab_rc, "active", rc);
+}
+
+function action_rc_tab(e) {
   "use strict";
   var box, logo_box, tab_st, tab_rc, rc;
   if (!e) e = window.event;
@@ -1142,6 +1241,44 @@ function action_tab_rc(e) {
   toggle_class(tab_rc, "activeTab", rc);
 }
 
+function action_outpop_tab(e) {
+  "use strict";
+  var tab1, tab2, tab3, pnl1, pnl2, pnl3, do_btn;
+  if (!e) e = window.event;
+  if (e.type === "keydown") {
+    if (e.keyCode !== 13 && e.keyCode !== 32) {
+      return;
+    }
+    // stop a submit or something like that
+    e.preventDefault();
+  }
+  tab1 = $("outpop_tab_1");
+  tab2 = $("outpop_tab_2");
+  tab3 = $("outpop_tab_3");
+  pnl1 = $("outpop_pnl_1");
+  pnl2 = $("outpop_pnl_2");
+  pnl3 = $("outpop_pnl_3");
+  do_btn = $("outpop_do");
+
+  toggle_class(tab1, "activeTab", (this === tab1));
+  toggle_class(tab2, "activeTab", (this === tab2));
+  toggle_class(tab3, "activeTab", (this === tab3));
+  pnl1.style.display = ((this === tab1) ? "block" : "none");
+  pnl2.style.display = ((this === tab2) ? "block" : "none");
+  pnl3.style.display = ((this === tab3) ? "block" : "none");
+  do_btn.value = ((this === tab1) ? "Submit" : "Download");
+  do_btn.removeEventListener("click", action_outpop_submit, false);
+  do_btn.removeEventListener("click", action_outpop_download_logo, false);
+  do_btn.removeEventListener("click", action_outpop_download_motif, false);
+  if (this === tab1) {
+    do_btn.addEventListener("click", action_outpop_submit, false);
+  } else if (this === tab2) {
+    do_btn.addEventListener("click", action_outpop_download_logo, false);
+  } else {
+    do_btn.addEventListener("click", action_outpop_download_motif, false);
+  }
+}
+
 function action_seqs_filter() {
   "use strict";
   var block_container;
@@ -1156,6 +1293,10 @@ function action_seqs_filter() {
     toggle_class(block_container, "hide_empty_seqs", true);
     toggle_class(block_container, "hide_only_scan", true);
   }
+}
+
+function action_outpop_format() {
+  update_outpop_format(current_motif);
 }
 
 /*
