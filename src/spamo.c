@@ -413,8 +413,8 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->sequence_similarity = 0.5;
   options->score_threshold = 7;
   options->score_threshold2 = 7;
-  options->opt_score_threshold = 10.61;
-  options->opt_score_threshold2 =11.25;
+  options->opt_score_threshold = 7;
+  options->opt_score_threshold2 =7;
   options->pvalue_cutoff = 0.05;
   options->dump_sig_only = FALSE;
   options->motif_evalue_cutoff = 10.0;
