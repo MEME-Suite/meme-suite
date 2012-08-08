@@ -242,6 +242,18 @@ SECONDARY_MOTIF_T* calculate_distance(
 	int end1,
 	int end2
 );
+SECONDARY_MOTIF_T* calculate_distance2(
+	ARRAYLST_T *set1,
+	ARRAYLST_T *set2,
+	SECONDARY_MOTIF_T *smotif,
+	MOTIF_T  *motif1,
+	int x_axis,
+	int bin_size,
+	int start1,
+	int start2,
+	int end1,
+	int end2
+);
 int optimize_bin_size(
 
 	SECONDARY_MOTIF_T* smotif,

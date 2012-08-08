@@ -16,7 +16,7 @@
  **************************************************************************/
 static inline int best_in_region(
   PSSM_T *pssm,             // the motif score matrix
-  PSSM_T *pssm_rc,          // the revese complement motif score matrix
+  PSSM_T *pssm_rc,          // the reverse complement motif score matrix
   char *seq,                // the sequence to score
   int *regions,             // the regions to scan
   double score_threshold,   // the minimum score considered a hit
@@ -36,6 +36,7 @@ static inline int best_in_region(
   assert(get_pssm_w(pssm) == get_pssm_w(pssm_rc));
   assert(seq != NULL);
   assert(regions != NULL);
+  //printf("seqname %s\n",sequence->name);
   //get the alphabet
   alph = pssm->alph;
   //initilize the best position: 0 means no match; +ve is match on 5` strand; -ve is match on 3` strand
@@ -82,8 +83,10 @@ static inline int best_in_region(
             best_lo = lo;
             hit_count = 1;
             hits[0] = position_index + 1;
+
           } else if (lo == best_lo) {
             hits[hit_count++] = position_index + 1;
+
           }
         } else if (lo == lo_rc) {
           if (lo > best_lo) {
@@ -91,27 +94,31 @@ static inline int best_in_region(
             hit_count = 0;
             hits[hit_count++] = position_index + 1;
             hits[hit_count++] = -(position_index + 1);
+
           } else if (lo == best_lo) {
             hits[hit_count++] = position_index + 1;
             hits[hit_count++] = -(position_index + 1);
+
           }
         } else {
           if (lo_rc > best_lo) {
             best_lo = lo_rc;
             hit_count = 1;
             hits[0] = -(position_index + 1);
+
           } else if (lo_rc == best_lo) {
             hits[hit_count++] = -(position_index + 1);
+
           }
         }
       }
     }
   }
   if (best_lo >= score_threshold) {
+
   	sequence->number_match=1;
   	sequence->best_score=best_lo;
-  	//printf("best_score %f\n",sequence->best_score);
-  	//printf("name %s \n",sequence->name);
+
     return hits[(int)(hit_count * ((double)rand()/RAND_MAX))];
   }
   else{
@@ -454,6 +461,7 @@ void scan_spamo_primary(
     }
     regions[1] = sequence->length - margin - 1; // last valid index to include in scan
     sequence->primary_match = best_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size,sequence);
+
 
   }
   //clean up the PSSMs

@@ -111,6 +111,10 @@ typedef struct SPAMO_OPTIONS {
   double score_threshold;
   // minimum score to be accepted by the scanning code for the second motif
   double score_threshold2;
+  // minimum optimized score to be accepted by the scanning code for the second motif
+  double opt_score_threshold;
+  // minimum optimized score to be accepted by the scanning code for the second motif
+  double opt_score_threshold2;
   // pvalue threshold for spacings to be considered significant.
   double pvalue_cutoff;
   // Evalue threshold for reporting secondary motifs
@@ -222,7 +226,7 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "                     can be repeated; special value 'time' seeds to the\n"
     "                     system clock; default: 1\n"
   	"    -x_axis <size>   size of the x axis in the eps histogram\n"
-  	"                     (x axis - secondary motif length)=the maximum distance "
+  	"                     (x axis - secondary motif length)=the maximum distance\n "
   	"                     from the primary motif to the secondary motif; default: 150\n"
   	"    -margin <size>   edge margin excluded for primary motif matches and\n"
     "                     the maximum distance from the primary motif to the\n"
@@ -233,6 +237,13 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "                     minimum score is set to: -<valu>*pwm_maximum_score\n"
   	"    -minscore2 <valu> the minimum score (bits) to accept as a second motif match;\n"
   	"                     default: 7\n"
+  	"    -minscoreopt <valu> the minimum optimized score (bits) to accept as a motif match;\n"
+  	"                     this score is used after the scan is performed with the default minscore just above"
+  	"                     default: 7\n"
+  	"                     Note: if <valu> is between 0 and -1, then the\n"
+  	"                     minimum score is set to: -<valu>*pwm_maximum_score\n"
+  	"    -minscoreopt2 <valu> the minimum optimized score (bits) to accept as "
+  	"                     a second motif match;\n default: 7\n"
     "    -bin <size>      size of bins used for output; default: 1\n"
     "    -range <size>    the range from the primary to include in significance\n"
     "                     tests; default: 150\n"
@@ -322,6 +333,8 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
 #define OPTIMIZE_BIN_SIZE 607
 #define MINSCORE2 608
 #define OPTIMIZE_SCORE 609
+#define OPT_SCORE1 610
+#define OPT_SCORE2 611
 
 /**************************************************************************
  * Checks the consistency of arguments and loads them into the options 
@@ -350,6 +363,8 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     {"margin", required_argument, NULL, 'm'},
     {"minscore", required_argument, NULL, MINSCORE},
     {"minscore2", required_argument, NULL, MINSCORE2},
+    {"minscoreopt", required_argument, NULL, OPT_SCORE1},
+    {"minscoreopt2", required_argument, NULL, OPT_SCORE2},
     {"bin", required_argument, NULL, 'b'},
     {"range", required_argument, NULL, 'r'},
     {"shared", required_argument, NULL, 's'},     //sequence similarity threshold
@@ -398,6 +413,8 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->sequence_similarity = 0.5;
   options->score_threshold = 7;
   options->score_threshold2 = 7;
+  options->opt_score_threshold = 10.61;
+  options->opt_score_threshold2 =11.25;
   options->pvalue_cutoff = 0.05;
   options->dump_sig_only = FALSE;
   options->motif_evalue_cutoff = 10.0;
@@ -479,6 +496,12 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
         break;
       case MINSCORE2:    //-minscore
         options->score_threshold2 = strtod(optarg, NULL);
+        break;
+      case OPT_SCORE1:    //-minscore
+        options->opt_score_threshold = strtod(optarg, NULL);
+        break;
+      case OPT_SCORE2:    //-minscore
+        options->opt_score_threshold2 = strtod(optarg, NULL);
         break;
       case 'd':           //-dumpseqs
         options->dump_seqs = TRUE;
@@ -989,8 +1012,10 @@ static void calculate_filtered_sequences(
       sequence->length = get_seq_length(current);
       sequence->data = get_raw_sequence(current);
       sequence->name = get_seq_name(current);
+      //printf("seqname %s\n",sequence->name);
       sequence->desc = get_seq_description(current);
       retrieve_seq_info(sequence);
+      //printf("seqname %s\n",sequence->name);
       sequence->primary_match = 0;
       rbtree_set(seqs, node, sequence);
     }
@@ -1064,15 +1089,19 @@ static void calculate_filtered_sequences(
 
 
     //ARRAYLST_T *tmp_score = arraylst_create_sized(number);
-
-
+    // number of sequence with a score greater than the optimized score defined by the user
+    int number2=0;
     node = rbtree_first(seqs);
     if(i==0){
     	ARRAYLST_T *tmp_score = arraylst_create_sized(number);
     	while (node != NULL) {
     		next = rbtree_next(node);
-    		sequence = (SEQUENCE_T*)rbtree_value(node);
-    		arraylst_add((SEQUENCE_T*)sequence,tmp_score);
+    		//sequence = (SEQUENCE_T*)rbtree_value(node);
+    		//printf("seqname %s\n",sequence->name);
+    		if(((SEQUENCE_T*)rbtree_value(node))->best_score>=options->opt_score_threshold){
+    			number2++;
+    			arraylst_add((SEQUENCE_T*)rbtree_value(node),tmp_score);
+    		}
         node = next;
     	}
     	arraylst_add(tmp_score,*best_score);
@@ -1081,13 +1110,17 @@ static void calculate_filtered_sequences(
     	ARRAYLST_T *tmp_score2 = arraylst_create_sized(number);
     	while (node != NULL) {
     	  next = rbtree_next(node);
-    	  sequence = (SEQUENCE_T*)rbtree_value(node);
-    	  arraylst_add((SEQUENCE_T*)sequence,tmp_score2);
+    	  //sequence = (SEQUENCE_T*)rbtree_value(node);
+    	  //printf("seqname %s\n",sequence->name);
+    	  if(((SEQUENCE_T*)rbtree_value(node))->best_score>=options->opt_score_threshold2){
+    	  	arraylst_add((SEQUENCE_T*)rbtree_value(node),tmp_score2);
+    	  	number2++;
+    	  }
     	  node = next;
     	}
     	arraylst_add(tmp_score2,*best_score);
     }
-
+    nomatch_count+=number-number2;
 
     DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences\n", nomatch_count);
     ((SEQUENCE_DB_T*)arraylst_get(i,*sequences_db))->excluded_nomatch = nomatch_count;
@@ -2172,10 +2205,11 @@ int main(int argc, char **argv) {
 	  for (; i < arraylst_size(best_score); ++i) {
 	  	//printf("i %d\n",i);
 	  	j=0;
-	  	ARRAYLST_T *tmp=(ARRAYLST_T*)arraylst_get(i,best_score);
-	  	arraylst_qsort(arraylst_compar_score, tmp);
-	  	for (; j < arraylst_size(tmp); ++j) {
-	  		SEQUENCE_T *seq_tmp=(SEQUENCE_T*)arraylst_get(j,tmp);
+	  	//ARRAYLST_T *tmp=(ARRAYLST_T*)arraylst_get(i,best_score);
+	  	arraylst_qsort(arraylst_compar_score, (ARRAYLST_T*)arraylst_get(i,best_score));
+	  	for (; j < arraylst_size((ARRAYLST_T*)arraylst_get(i,best_score)); ++j) {
+	  		SEQUENCE_T *seq_tmp=(SEQUENCE_T*)arraylst_get(j,(ARRAYLST_T*)arraylst_get(i,best_score));
+	  		//printf("seqname %d score %s\n",i,(char *)seq_tmp->chrom);
 	  		//printf("sequence_score %f,sequence pos%d\n",seq_tmp->best_score,seq_tmp->primary_match);
 
 
@@ -2196,6 +2230,7 @@ int main(int argc, char **argv) {
 	  }
 	  else{
 	  	smotif=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,test_max,TRUE);
+
 	  }
 	  //output_results2(argc, argv, &options, smotif,arraylst_get(0,motifs), &sequence_dbs,&motif_dbs,1, start_time, start_clock);
 
