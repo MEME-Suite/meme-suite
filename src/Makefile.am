@@ -124,7 +124,6 @@ libcommon_la_SOURCES = \
   evomodel_with_loss.c \
   fasta-io.c \
   fisher_exact.c \
-  fisher_exact.h \
   fitevd.c \
   gendb.c \
   hash_alph.c \
@@ -549,6 +548,7 @@ EXTRA_DIST = \
   evomodel.h \
   evomodel_with_loss.h \
   fasta-io.h \
+  fisher_exact.h \
   fcodon.h \
   fitevd.h \
   gendb.h \

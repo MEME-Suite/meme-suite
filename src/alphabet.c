@@ -130,16 +130,6 @@ int alph_size(ALPH_T alph, ALPH_SIZE_T which_size) {
 }
 
 /*
- * Get the alphabet index of a letter
- */
-int alph_index(ALPH_T alph, char letter) {
-  assert(ALPH_INDEX[alph]);
-  letter = toupper(letter);
-  if (letter < 'A' || letter > 'Z') return -1;
-  return ALPH_INDEX[alph][(int)(letter - 'A')];
-}
-
-/*
  * Get the letter at an index of the alphabet
  */
 char alph_char(ALPH_T alph, int index) {

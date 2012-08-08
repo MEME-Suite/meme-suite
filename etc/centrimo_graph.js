@@ -58,7 +58,8 @@ Dasher.prototype.dashTo = function(x, y) {
   }
 }
 
-var CentrimoResult = function(name, sig, colour, motif_length, total_sites, site_counts) {
+var CentrimoResult = function(name, sig, colour, motif_length, 
+    total_sites, site_counts, neg_total_sites, neg_site_counts) {
   "use strict";
   if (typeof name === "undefined") {
     name = "";
@@ -75,6 +76,10 @@ var CentrimoResult = function(name, sig, colour, motif_length, total_sites, site
   this.motif_length = motif_length;
   this.total_sites = total_sites;
   this.site_counts = site_counts;
+  this.has_neg = (typeof neg_total_sites === "number" && 
+      typeof neg_site_counts === "object" && neg_site_counts instanceof Array);
+  this.neg_total_sites = neg_total_sites;
+  this.neg_site_counts = neg_site_counts;
 };
 
 /*
@@ -100,11 +105,11 @@ CentrimoRSet.prototype.seq_len = function() {
  * add
  * Add a centrimo result to the set
  */
-CentrimoRSet.prototype.add = function(motif_length, total_sites, site_counts, 
-    name, significance, colour) {
+CentrimoRSet.prototype.add = function(name, sig, colour, motif_length, 
+    total_sites, site_counts, neg_total_sites, neg_site_counts) {
   "use strict";
-  this.results.push(new CentrimoResult(
-        name, significance, colour, motif_length, total_sites, site_counts));
+  this.results.push(new CentrimoResult(name, sig, colour, motif_length, 
+    total_sites, site_counts, neg_total_sites, neg_site_counts));
 };
 
 /*
@@ -128,7 +133,7 @@ CentrimoRSet.prototype.get = function(index) {
 /*
  * CentrimoLine
  */
-var CentrimoLine = function(name, sig, colour, xlist, ylist) {
+var CentrimoLine = function(name, sig, colour, dash, thickness, show_on_legend, xlist, ylist) {
   "use strict";
   if (xlist.length != ylist.length) {
     throw new Error("The list of x and y points must be the same length.");
@@ -138,6 +143,9 @@ var CentrimoLine = function(name, sig, colour, xlist, ylist) {
   this.name = name;
   this.sig = sig;
   this.colour = colour;
+  this.dash = dash;
+  this.thickness = thickness;
+  this.show_on_legend = show_on_legend;
   this.max_prob = -1;
 };
 
@@ -287,6 +295,9 @@ var CentrimoLegendMetrics = function(lw, lh, id_w, pv_w, sq_w) {
 var CentrimoGraph = function(rset, window_weights, fine_text, start, end) {
   "use strict";
   var trim_left, trim_right, i, j, k, result, x, y, xpos, ypos, positions;
+  var y_neg, ypos_neg, line_thickness;
+
+  line_thickness = (window_weights.length < 10 ? 1 : 3);
   if (typeof fine_text !== "string") {
     fine_text = "";
   }
@@ -296,6 +307,9 @@ var CentrimoGraph = function(rset, window_weights, fine_text, start, end) {
     result = rset.get(i);
     x = [];
     y = [];
+    if (result.has_neg) {
+      y_neg = [];
+    }
     xpos = (result.motif_length - rset.seq_len() + window_weights.length) / 2;
     if (typeof trim_left === "undefined") {
       trim_left = xpos;
@@ -314,8 +328,22 @@ var CentrimoGraph = function(rset, window_weights, fine_text, start, end) {
       }
       x.push(xpos);
       y.push(ypos);
+      // handle the negative dataset
+      if (result.has_neg) {
+        ypos_neg = 0;
+        if (result.neg_total_sites > 0) {
+          for (k = 0; k < window_weights.length; k++) {
+            ypos_neg += window_weights[k] * result.neg_site_counts[j + k];
+          }
+          ypos_neg /= result.neg_total_sites;
+        }
+        y_neg.push(ypos_neg);
+      }
     }
-    this.lines.push(new CentrimoLine(result.name, result.sig, result.colour, x, y));
+    this.lines.push(new CentrimoLine(result.name, result.sig, result.colour, [], line_thickness, true, x, y));
+    if (result.has_neg) {
+      this.lines.push(new CentrimoLine(result.name, result.sig, result.colour, [6,4], 2, false, x, y_neg));
+    }
     if (positions > 0) {
       if (typeof trim_right === "undefined") {
         trim_right = xpos - 1;
@@ -346,7 +374,6 @@ var CentrimoGraph = function(rset, window_weights, fine_text, start, end) {
     this.max_prob = Math.max(this.max_prob, this.lines[i].max());
   }
   this.scale = new CentrimoScale(this.max_prob);
-  this.thin_lines = (window_weights.length < 10);
 };
 
 /*
@@ -577,7 +604,7 @@ CentrimoGraph.prototype.draw_y_axis_label = function(ctx, w, h) {
  */
 CentrimoGraph.prototype.draw_lines = function(ctx, w, h, tic_size) {
   "use strict";
-  var scale_y, scale_x, i, line, x_points, y_points, j, x, y;
+  var scale_y, scale_x, i, line, x_points, y_points, j, x, y, dasher;
   if (typeof tic_size === "undefined") {
     tic_size = 0;
   }
@@ -594,9 +621,9 @@ CentrimoGraph.prototype.draw_lines = function(ctx, w, h, tic_size) {
   ctx.save();
   ctx.lineJoin = "bevel";
   ctx.miterLimit = 0;
-  ctx.lineWidth = (this.thin_lines ? 1 : 3);
   for (i = 0; i < this.lines.length; i++) {
     line = this.lines[i];
+    ctx.lineWidth = line.thickness;
     x_points = line.xlist;
     y_points = line.ylist;
     ctx.strokeStyle = line.colour;
@@ -611,9 +638,9 @@ CentrimoGraph.prototype.draw_lines = function(ctx, w, h, tic_size) {
       x = (x_points[j] - this.start) * scale_x;
       y = h - y_points[j] * scale_y;
       if (j === 0) {
-        ctx.moveTo(x, y);
+        dasher = new Dasher(ctx, x, y, line.dash);
       } else {
-        ctx.lineTo(x, y)
+        dasher.dashTo(x, y);
       }
     }
     ctx.stroke();
@@ -627,8 +654,8 @@ CentrimoGraph.prototype.draw_lines = function(ctx, w, h, tic_size) {
 CentrimoGraph.prototype.measure_legend = function(ctx) {
   "use strict";
   var lw, lh, sq_w, id_w, pv_w, lines, i, line, len;
-  // legend height is a function of the line count
-  lh = Math.round(this.lines.length * LEGEND_LINE * 1.2 + 2 * LEGEND_PAD);
+  // initilise the line height to the size of the padding
+  lh = 2 * LEGEND_PAD;
   // calculate the column widths
   sq_w = LEGEND_LINE - 2;
   id_w = 0;
@@ -637,6 +664,10 @@ CentrimoGraph.prototype.measure_legend = function(ctx) {
   ctx.font = "" + LEGEND_LINE + "px " + LEGEND_FONT; 
   for (i = 0; i < this.lines.length; i++) {
     line = this.lines[i];
+    if (!line.show_on_legend) {
+      continue;
+    }
+    lh += LEGEND_LINE * 1.2;
     len = ctx.measureText(line.name).width;
     if (id_w < len) {
       id_w = len;
@@ -646,6 +677,7 @@ CentrimoGraph.prototype.measure_legend = function(ctx) {
       pv_w = len;
     }
   }
+  lh = Math.round(lh);
   ctx.restore();
   // legend width is a function of the column widths
   lw = id_w + pv_w + sq_w + 4 * LEGEND_PAD;
@@ -688,6 +720,9 @@ CentrimoGraph.prototype.draw_legend = function(ctx, metrics) {
   ctx.fillStyle = "black";
   for (i = 0; i < this.lines.length; i++) {
     line = this.lines[i];
+    if (!line.show_on_legend) {
+      continue;
+    }
     ctx.translate(0, ln_h);
     ctx.save();
     ctx.fillStyle = line.colour;

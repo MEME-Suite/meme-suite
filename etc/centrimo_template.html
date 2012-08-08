@@ -22,14 +22,16 @@
       <p>Each "site-probability" graph shows the probability of the
       <b>best</b> site of a given motif occuring at a given position in the
       input sequences.  This probability is based only on sequences that
-      contain at least one site with score greater than the score threshold 
-      (<span id="ins_score1"></span> bits).</p>
-      <script>$("ins_score1").innerHTML = data['options']['score'];</script>
+      contain at least one site with score greater than the optimal score defined
+      for this motif.</p>
       <p>Points (X,Y) on the plot are:<br>
       &nbsp;&nbsp;Y = Pr(best site occurs at position X | sequence contains a site)</p>
       <p><b>Note:</b> The plots are smoothed according to the function 
       selected from the "Smoothing" menu on the right. Setting the smoothing
       window size to 1 turns off smoothing.</p>
+      <p>If "--neg" option has been activated, there are two plots for each motif:
+      the straight one is the default plot and the dashed one is the negative plot
+      given by the computation of negative sequences.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -115,7 +117,12 @@
       the probability that a given best site falls in the central bin
       is assumed to be the central bin width divided by the number of places 
       a motif can align in the sequence (sequence length minus motif width plus 1).
-      The smallest <i>p</i>-value is then corrected to account for the number of bin widths tested.</p> 
+      The smallest <i>p</i>-value is then corrected to account for the number of bin widths tested.</p>
+      <p>If the "--disc" option has been activated, the <i>p</i>-value is calculated by using the
+      Fisher exact test on each possible centered bin width. The test computes the probability
+      of positive (default fasta sequences) "bin sites" falling into positive "total sites" and
+      "negative bin sites" falling into "negative total sites" according to a 2x2 contingency table.
+      Negative dataset is given by the "--neg" option.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -123,6 +130,25 @@
       <p>The expected number of <b>random</b> motifs that would have a central bin as enriched
       for best matches or better.  The <i>E</i>-value is the <i>p</i>-value
       multiplied by the number of motifs in the input database(s).</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_MCC">
+      <p>Reflects the quality of distribution for each motif according to the Matthews Correlation Coefficient using:<br>
+      True positives: bin sites<br>
+      False positives: negative bin sites<br>
+      False negatives: total sites - bin sites<br>
+      True negatives: negative total sites - negative bin sites<br><br>
+      A +1 result indicates that bin sites and total sites are perfect predictors of both positive and negative datasets<br>
+      Since the positive dataset has to be more enriched than the negative one, result cannot be lower than 0.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_score">
+      <p>Best computed score for a motif. For each of them, the program computes all possible scores above the score threshold
+      (<span id="ins_score"></span> bits) from his best to the tested one. Then, it keeps only the best results
+      obtained by considering only sites above personal motif threshold.</p>
+      <script>$("ins_score").innerHTML = data['options']['score'];</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -142,10 +168,32 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_neg_bin_sites">
+      <p>The number of <u>negative</u> sequences where the <b>best</b> match to the motif falls in the central bin.</p>
+      <p><b>Note:</b> This number may be less than the number of sequences that actually have a 
+      match to the motif within the central bin because there may be a match outside of the 
+      central bin with a larger score.  When there are ties for best match between sites inside
+      and outside the central bin, one is selected at random.  This will also cause "bin sites"
+      to be less than the actual number of sequences with a match within the central bin.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_total_sites">
-      <p>The number of sequences containing a match to the motif above the given score threshold
-      (<span id="ins_score2"></span> bits).</p>
-      <script>$("ins_score2").innerHTML = data['options']['score'];</script>
+      <p>The number of sequences containing a match to the motif above the given optimal score.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_neg_total_sites">
+      <p>The number of <u>negative</u> sequences containing a match to the motif above the given optimal score.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_negative_binomial">
+      <p>Binomial function applied on the <u>negative</u> sequences. Since the <i>p</i>-value shows a difference
+      between datasets, this result will show if the <u>negative</u> one is enriched (value ~1) or not (~ 0).
+      Use the filter to display only motifs differentially enriched in both datasets (low <i>p</i>-value and high
+      negative Binomial result).
+      </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -153,6 +201,41 @@
       <p>The maximum probability observed for the best match occuring at any given position.
       If the window size on the graph is set to 1, then this is the height of the
       highest peak.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_nbinstested">
+      <p>Number of bins tested during computation, depending on sequence and motif lengths. Algorithm will compute a lot of bins if sequence length is high and motif length is low.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_bin_location">
+      <p>Location of the center of the bin.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_SMmotifs">
+      <p>The number (and percentage) of sequences matching <u>any</u> (union) or <u>all</u> (intersection) of the selected motifs
+        in the best bins.  The text box shows the names of the matching sequences in the <u>intersection</u>.
+        Note that the number of sequences with a match to a given motif in
+        its best bin may be larger than the value of "Bin Sites".  Here we consider
+        all matches to a given motif in the best bin, regardless of whether or
+        not the match is the highest-scoring match to the motif anywhere in the sequence.
+        "Bin Sites" only counts sequences where the highest-scoring match to 
+        the motif occurs in the best bin.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_OEbins">
+      <p>For LocoMo only. The algorithm will compute all possible bins and only keep the ones with a good <i>p</i>-value (lower than the threshold).
+      Then, bins are sorted by <i>p</i>-value and algorithm will check that, for a given bin in a given motif, there is not a better bin for this motif
+      overlapping the tested one (depending on bin locations and bin widths). If it's the case, it will be removed. Only bins with a good <i>p</i>-value and not redundant (no overlapping allowed) will be shown.
+      </p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_problocation">
+      <p>Location of the maximum probability site observed for the best match occuring at any given position.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -176,7 +259,7 @@
     <div class="pad2">
       <a class="jump" href="#graph_sec">Motif Probability Graph</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="#data_sec">Centrally Enriched Motifs</a>
+      <a class="jump" href="#data_sec">Enriched Motifs</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#inputs">Input Files</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
@@ -215,9 +298,12 @@
       <div>
         <div style="float:left; width:70%">
           <h4 id="graph_sec">Motif Probability Graph (score &ge; <span 
-              id="ins_score3"></span> bits)&nbsp;<div class="help" 
+              id="ins_score2"></span> bits)&nbsp;<div class="help" 
               onclick="help_popup(this, 'pop_prob_graph')"></div></h4>
-          <script>$("ins_score3").innerHTML = data['options']['score'];</script>
+          <script>
+            $("ins_score2").innerHTML = (data['options']['optimize_score']) ? 
+            "optimal above " + data['options']['score'] : data['options']['score'];
+          </script>
           <canvas id="graph" width="700" height="400" onclick="move_legend(event)"></canvas>
         </div>
         <div class="graph_options_section">
@@ -233,7 +319,7 @@
           <h5>Graph&nbsp;<div class="help" onclick="help_popup(this, 'pop_graph')"></div></h5>
           <div>
             <label for="plot_type">Smoothing:</label>
-            <select id="plot_type" onchange="make_MP_graph()">
+            <select id="plot_type" onchange="recreate_table=true; make_MP_graph(); recreate_table=false">
               <option value="0">Moving Average</option>
               <option value="1" selected>Weighted Moving Average</option>
             </select>
@@ -242,7 +328,7 @@
             <label for="windo">Window:</label>
             <input type="number" style="min-width:40px;" id="windo" 
             onkeypress="num_keys(event)"
-            onchange="make_MP_graph()" value="20" size="2" min="1">
+            onchange="recreate_table=true; make_MP_graph(); recreate_table=false" value="20" size="2" min="1">
           </div>
           <div>
             <label for="legend">Legend:</label>
@@ -264,30 +350,55 @@
       </div>
       <div>
         <div style="float:left; width:70%">
-          <h4 id="data_sec">Centrally Enriched Motifs</h4>
-          <table class="motifs hide_db hide_maxprob" id="motifs">
+          <h4 id="data_sec">Enriched motifs (<i>E</i>-value &le; 
+            <span id="ins_ethresh"></span> using the 
+            <span id="ins_test"></span> test)
+          </h4>
+          <script>
+            $("ins_ethresh").innerHTML = data['options']["ethresh"];
+            $("ins_test").innerHTML = ((data['options']['disc']) ? "Fisher exact" : "Binomial");
+          </script>
+          <table class="motifs hide_db hide_maxprob hide_tsites" id="motifs">
             <thead>
-            <tr>
+            <tr align="center">
               <th class="deselect" onclick="clear_selection()" 
                 title="clear selection">&#x2612;</th>
               <th class="col_db">Database&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_db')"></div></th>
-              <th>ID&nbsp;<div class="help" 
+              <th class='col_id'>ID&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_id')"></div></th>
               <th class="col_name">Name&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_name')"></div></th>
-              <th><i>E</i>-value&nbsp;<div class="help" 
+              <th class='col_evalue'><i>E</i>-value&nbsp;<div class="help" 
                     onclick="help_popup(this, 'pop_evalue')"></div></th>
               <th class="col_pvalue"><i>p</i>-value&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_pvalue')"></div></th>
-              <th>Bin Width&nbsp;<div class="help" 
+              <th class="col_MCC">Matthews Correlation Coefficient&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_MCC')"></div></th>
+              <th class="col_blocation">Bin Location&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_bin_location')"></div></th>
+              <th class='col_bwidth'>Bin Width&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_binw')"></div></th>
               <th class="col_bsites">Bin Sites&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_bin_sites')"></div></th>
               <th class="col_tsites">Total Sites&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_total_sites')"></div></th>
+              <th class="col_negbsites">Negative Bin Sites&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_neg_bin_sites')"></div></th>
+              <th class="col_negtsites">Negative Total Sites&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_neg_total_sites')"></div></th>
+              <th class="col_negative_binomial">Binomial Test (negative dataset)&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_negative_binomial')"></div></th>
               <th class="col_maxprob">Max Probability&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_prob')"></div></th>
+              <th class="col_problocation">Max Probability Location&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_problocation')"></div></th>
+              <th class="col_nbinstested">Bins Tested&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_nbinstested')"></div></th>
+              <th class="col_score">Optimal Score&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_score')"></div></th>
+              <th class="col_OEbins">Other Enriched Bins&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_OEbins')"></div></th>
             </tr>
             </thead>
             <tbody>
@@ -295,6 +406,13 @@
           </table>
         </div>
         <div style="float:right; width:30%">
+          <div id="seq_area">
+            <h4>Matching sequences (over <span id="ins_seqN"></span>) <div class="help" onclick="help_popup(this, 'pop_SMmotifs')"></div></h4>
+              <script>$("ins_seqN").innerHTML = data['sequence_db']['count'];</script>
+            <h5>Union: <span id="matching_union_number">0</span> sequences (<span id="matching_union_percentage">0</span>%).</h5>
+            <h5>Intersection: <span id="matching_intersection_number">0</span> sequences (<span id="matching_intersection_percentage">0</span>%).</h5>
+                    <textarea id="matching_intersection_sequences" rows="10" cols="50" readonly></textarea>
+                    </div>
           <h4>Sort &amp; Filter</h4>
           <div style="margin-top:10px;">
             <h5>Sort</h5>
@@ -303,11 +421,19 @@
               <option value="0">ID</option>
               <option value="1">Name</option>
               <option value="2" selected><i>E</i>-value (also <i>p</i>-value)</option>
+              <option value="9">Matthews Correlation Coefficient </option>
+              <option value="7">Bin Location</option>
               <option value="3">Bin Width</option>
               <option value="4">Bin Sites</option>
               <option value="5">Total Sites</option>
               <option value="6">Max Probability</option>
+              <option value="8">Max Probability Location</option>
             </select>
+            <script>
+              if (!data['options']['disc']) {
+                $('sort')[3].style.display='none';
+              }
+            </script>
           </div>
           <h5>Filters&nbsp;<div style="margin-top:5px;" class="help" 
               onclick="help_popup(this, 'pop_filtering')" ></div></h5>
@@ -373,25 +499,59 @@
               <input type="number" id="filter_binwidth" value="200" size="7" 
               min="1" onkeypress="num_keys(event); update_filter(event)" disabled>
             </div>
+            <div id='CB_filter_on_negbintest'>
+              <input type="checkbox" id="filter_on_negbintest" value="1" 
+              onclick="toggle_filter(this, 'filter_negbintest')">
+              <label for="filter_negbintest"
+                onclick="enable_filter('filter_on_negbintest', 'filter_negbintest')"
+                >Negative Binomial Test &ge;</label>
+              <input type="text" id="filter_negbintest" value="1" size="7" 
+              min="1" onkeypress="num_keys(event); update_filter(event)" disabled>
+            </div>
           </div>
           <div>
-            <input type="button" value="Update" onclick="make_CEM_table()">
+            <input type="button" value="Update" onclick="clear_selection(); make_CEM_table()">
           </div>
-          <h4>Optional Columns</h4>
+          <h4>Columns to display</h4>
           <div >
             <input type="checkbox" id="show_db" value="1" 
             onclick="toggle_column('hide_db')">
             <label for="show_db">Show Database</label>
           </div>
           <div >
+            <input type="checkbox" id="show_id" value="1" 
+            onclick="toggle_column('hide_id')" checked>
+            <label for="show_id">Show ID</label>
+          </div>
+          <div >
             <input type="checkbox" id="show_name" value="1" 
             onclick="toggle_column('hide_name')" checked>
             <label for="show_name">Show Name</label>
+          </div>
+           <div >
+            <input type="checkbox" id="show_evalue" value="1" 
+            onclick="toggle_column('hide_evalue')" checked>
+            <label for="show_evalue">Show <i>E</i>-value</label>
           </div>
           <div >
             <input type="checkbox" id="show_pvalue" value="1" 
             onclick="toggle_column('hide_pvalue')" checked>
             <label for="show_pvalue">Show <i>p</i>-value</label>
+          </div>
+          <div id='CB_show_MCC'>
+            <input type="checkbox" id="show_MCC" value="1" 
+            onclick="toggle_column('hide_MCC')">
+            <label for="show_MCC">Show Matthews Correlation Coefficient</label>
+          </div>
+          <div id='CB_show_blocation'>
+            <input type="checkbox" id="show_blocation" value="1" 
+            onclick="toggle_column('hide_blocation')" checked>
+            <label for="show_blocation">Show Bin Location</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_bwidth" value="1" 
+            onclick="toggle_column('hide_bwidth')" checked>
+            <label for="show_bwidth">Show Bin Width</label>
           </div>
           <div >
             <input type="checkbox" id="show_bsites" value="1" 
@@ -403,10 +563,45 @@
             onclick="toggle_column('hide_tsites')" checked>
             <label for="show_tsites">Show Total Sites</label>
           </div>
+          <div id='CB_show_negbsites'>
+            <input type="checkbox" id="show_negbsites" value="1" 
+            onclick="toggle_column('hide_negbsites')">
+            <label for="show_negbsites">Show Negative Bin Sites</label>
+          </div>
+          <div id='CB_show_negtsites'>
+            <input type="checkbox" id="show_negtsites" value="1" 
+            onclick="toggle_column('hide_negtsites')">
+            <label for="show_negtsites">Show Negative Total Sites</label>
+          </div>
+          <div id='CB_show_negative_binomial'>
+            <input type="checkbox" id="show_negative_binomial" value="1" 
+            onclick="toggle_column('hide_negative_binomial')">
+            <label for="show_negative_binomial">Binomial Test (negative dataset)</label>
+          </div>
           <div >
             <input type="checkbox" id="show_maxprob" value="1" 
             onclick="toggle_column('hide_maxprob')">
             <label for="show_maxprob">Show Max Probability</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_hpeak" value="1" 
+            onclick="toggle_column('hide_hpeak')">
+            <label for="show_hpeak">Show Max Probability Location</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_nbinstested" value="1" 
+            onclick="toggle_column('hide_nbinstested')">
+            <label for="show_nbinstested">Show Bins Tested</label>
+          </div>
+          <div>
+            <input type="checkbox" id="show_score" value="1" 
+            onclick="toggle_column('hide_score')" checked>
+            <label for="show_score">Show Optimal Score</label>
+          </div>
+          <div id="CB_show_all_peaks">
+            <input type="checkbox" id="show_all_peaks" value="1" 
+            onclick="toggle_column('hide_OEbins')">
+            <label for="show_all_peaks">Show Other Enriched Bins</label>
           </div>
         </div>
         <div style="clear:both"></div>
@@ -429,6 +624,31 @@
         $("ins_seq_name").innerHTML = db['name'];
         $("ins_seq_source").innerHTML = db['source'];
         $("ins_seq_count").innerHTML = db['count'];
+      }
+      </script>
+      <div id='neg_seq_input'>
+      <h4>Negative sequences</h4>
+      <table class="inputs">
+        <tr><th>Database</th><th>Source</th><th>Sequence Count</th></tr>
+        <tr>
+          <td id="ins_negseq_name"></td>
+          <td id="ins_negseq_source"></td>
+          <td id="ins_negseq_count"></td>
+        </tr>
+      </table>
+      </div>
+      <script>
+      {
+        if (data['options']['neg_sequences']) {
+          var db = data['negative_sequence_db'];
+          if (!db['name']) db['name'] = name_from_source(db['source']);
+          $("ins_negseq_name").innerHTML = db['name'];
+          $("ins_negseq_source").innerHTML = db['source'];
+          $("ins_negseq_count").innerHTML = db['count'];
+        }
+        else {
+          $('neg_seq_input').style.display='none';
+        }
       }
       </script>
       <h4>Motifs</h4>
