@@ -94,6 +94,19 @@ int mpMyID()
 }
 
 /***********************************************************************
+ * void mpReduceDoubleAdd
+ * 
+ * Do an addition reduction on a single, double value across all
+ * processors and store the result at all processors.
+ ***********************************************************************/
+void mpReduceDoubleAdd(int *data)
+{
+  int send = *data;
+
+  MPI_Allreduce(&send, data, 1, MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD);
+}
+
+/***********************************************************************
  * void mpReduceAdd
  * 
  * Do an addition reduction on a single, integral value across all

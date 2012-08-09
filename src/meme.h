@@ -66,7 +66,7 @@ typedef enum {Mega, MegaP, Dmix, Dirichlet, Addone} PTYPE;
 typedef enum {Combine, Separate, Norc, Protein} STYPE;
 
 /* type of objective function */
-typedef enum {IC, Pv, Ev, SE, DSE, CE, LE, DLE} OBJTYPE;
+typedef enum {IC, Ev, SE, DSE, CE, LE, DLE} OBJTYPE;
 
 /* type of objective function for use during branching search */
 typedef enum {LLR_POP, LLR, Likelihood, Class, GLAM} GLOB_OBJ_FN;
@@ -196,6 +196,7 @@ typedef struct Model {
   double logev;		/* log E-value of motif */
   double llr;		/* log likelihood ratio of motif */
   int iter;		/* number of EM iterations used */
+  double n_mult_tests;	// number of multiple tests
   int ID;		/* processor id */
   double pc;		// Performance coefficient
 } MODEL;

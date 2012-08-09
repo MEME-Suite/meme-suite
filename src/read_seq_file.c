@@ -478,9 +478,9 @@ void free_sample(
   myfree(sample->logcumback);
   myfree(sample->sites);
   if (revcomp) { 
-     sample->z -= sample->length; 
-     sample->log_psp -= sample->length; 
-     sample->psp_original -= sample->length; 
+     if (sample->z) sample->z -= sample->length; 
+     if (sample->log_psp) sample->log_psp -= sample->length; 
+     if (sample->psp_original) sample->psp_original -= sample->length; 
   }
   myfree(sample->z);
   myfree(sample->log_psp);
@@ -501,7 +501,9 @@ void free_dataset(
   int i;
 
   //myfree(dataset->alphabet);
-  for (i=0; i<dataset->n_samples; i++) free_sample(dataset->samples[i], dataset->invcomp);
+  for (i=0; i<dataset->n_samples; i++) {
+    free_sample(dataset->samples[i], dataset->invcomp);
+  }
   myfree(dataset->samples);
   myfree(dataset->res_freq);
   free_2array(dataset->map, dataset->alength + 1);
@@ -509,8 +511,8 @@ void free_dataset(
   myfree(dataset->back);
   free_PriorLib(dataset->priors->plib);
   myfree(dataset->priors);
-  for (i = 0; i < dataset->p_point->c; i++) free(dataset->p_point->e_cons0);
-  myfree(dataset->p_point);
+  //for (i = 0; i < dataset->p_point->c; i++) free(dataset->p_point->e_cons0);
+  //myfree(dataset->p_point);
   //myfree(dataset->mod);
   //myfree(dataset->mapname);
   //myfree(dataset->priorname);
@@ -520,14 +522,16 @@ void free_dataset(
   myfree(dataset->command);
   //fprintf(stderr, "objfun_str: %s\n", dataset->objfun_str);
   //myfree(dataset->objfun_str);
-  myfree(dataset->output_directory);
+  //myfree(dataset->output_directory);
   myfree(dataset->branch_params);
   myfree(dataset->correct_seed);
-  myfree(dataset->seq_len_hist->entries);
-  myfree(dataset->seq_len_hist);
+  if (dataset->seq_len_hist) {
+    myfree(dataset->seq_len_hist->entries);
+    myfree(dataset->seq_len_hist);
+  }
   free_string_list(dataset->masks);
   //myfree(dataset->mask_type_str);
-  myfree(dataset->negfile);
+  //myfree(dataset->negfile);
 
   myfree(dataset);
 

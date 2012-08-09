@@ -376,8 +376,7 @@ void print_results(
     fprintf(stdout, "PREDICTED SITES AFTER MEME COMPLETION MOTIF %i\n",
             model->imotif);
     print_site_array(pred_sites, n_psites, stdout, model->w, dataset);
-    double sig = dataset->objfun==Pv ? model->logpv : model->logev;
-    fprintf(stdout, "FINAL MODEL SIGNIFICANCE = %f\n", sig);
+    fprintf(stdout, "FINAL MODEL SIGNIFICANCE = %f\n", model->logev);
   }
 
   // Calculate the llr of the alignment of the planted sites:

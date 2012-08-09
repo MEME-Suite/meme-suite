@@ -132,7 +132,7 @@ int main(
     print_command_line_and_input_summary(argc, argv, text_output, dataset, model);
 
   // Determine if this is MEME CLASSIC or NEW MEME.
-  BOOLEAN meme_classic = (dataset->objfun == Pv || dataset->objfun == Ev);
+  BOOLEAN meme_classic = dataset->objfun == IC;
 
   //
   // Find a motif and erase it loop:
@@ -248,26 +248,28 @@ int main(
 
     /* found the best model */
     SWAP(MODEL*, model, best_model);
+    if (!meme_classic) {
+      model->n_mult_tests = get_n_mult_tests();		// set mult tests for this model (on this processor)
+    }
 
 #ifdef PARALLEL
     /* Do the reduction. */
-//FIXME: put n_mult_tests in model and include in reduction.
     reduce_across_models(model, dataset->alength);
-    if (!meme_classic) {
-      // Compute E-value of motif.
-      //FIXME: use n_mult_tests from model here
-      model->logev = model->logpv + log(get_n_mult_tests());
-    }
 
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past reduction\n", mpMyID()); fflush(stderr);
 #endif 
 #endif /* PARALLEL */
 
+    // Compute E-value of motif in NEW MEME.
+    if (!meme_classic) {
+      model->logev = model->logpv + log(model->n_mult_tests);
+    }
+
     // Report best model found
     if (!NO_STATUS) {
-      fprintf(stderr, "\nBEST MOTIF %s nsites %d LLR %.0f E-value %.2e\n\n", 
-	model->cons, model->nsites_dis, model->llr, exp(model->logev));
+      fprintf(stderr, "\nBEST MOTIF %s n_mult_tests %.0f nsites %d LLR %.0f E-value %.2e\n\n", 
+	model->cons, model->n_mult_tests, model->nsites_dis, model->llr, exp(model->logev));
     }
 
     /* quit if model has too few sites */
@@ -486,7 +488,6 @@ int main(
 
     // Free arrays in motif_summaries
     //for (i = 0; i < imotif; i++) {
-fprintf(stderr, "nmotifs = %d\n", nmotifs);
     for (i = 0; i < nmotifs; i++) {
       // FIXME jj:
       // it is width + 1 on the call to create_2array in display.c:record_results
@@ -497,10 +498,8 @@ fprintf(stderr, "nmotifs = %d\n", nmotifs);
       myfree(motif_summaries[i].regexp);
       myfree(motif_summaries[i].sites);
     }
-fprintf(stderr, "freeing summaries");
     myfree(motif_summaries);
   } // !no_print
-fprintf(stderr, "blah nmotifs = %d\n", nmotifs);
 
   free_dataset(dataset);
   free_model(model);

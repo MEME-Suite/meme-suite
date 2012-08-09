@@ -1419,13 +1419,9 @@ static void run_em_from_masked_word(
   double col_scores[MAXSITE];
   model->llr =
     -compute_llr_from_sites(model->maxima, model->nsites_dis, model->w, pos_dataset, TRUE, TRUE, TRUE, &wN, col_scores);
+ model->logev = model->logpv;		// needs final adjustment
 
-  //FIXME
-  double n_mult_tests = get_n_mult_tests();
-  fprintf(stderr, "\nMultiple Tests: %.0f\n", n_mult_tests);
-  model->logev = model->logpv;		// needs final adjustment
-
-if (!NO_STATUS) {
+  if (!NO_STATUS) {
     fprintf(stderr, "\nMOTIF %s nsites %d LLR %.0f log(p-value) %.1f p-value %.2e n_pos %d  n_neg %d\n\n", 
       model->cons, model->nsites_dis, model->llr, model->logpv, exp(model->logpv), model->nsites_dis, model->neg_nsites_dis
     );
@@ -1821,11 +1817,8 @@ int main(
   }
 
   // Set the objective function
-  OBJTYPE objfun;               /* type of objective function */
-  if (!obj) {
-    objfun = DSE;
-    obj = "dse";
-  }
+  OBJTYPE objfun = DSE;		/* type of objective function */
+  if (!obj) obj = "dse";
 
   /* get the objective function type */
   char *objfun_str = NULL;      // descriptive string

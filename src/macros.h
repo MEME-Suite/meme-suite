@@ -308,7 +308,7 @@ typedef int BOOLEAN;
 #define free_2array(v, r) {						\
   int _i, _ir=(r);			/* avoid side effects */	\
   /*fprintf(stderr, "free_2array(" #v ", " #r "(%d))\n", r);	*/	\
-  for (_i=0; _i<_ir; _i++) myfree((v)[_i]);				\
+  if (v) for (_i=0; _i<_ir; _i++) myfree((v)[_i]);				\
   myfree(v);								\
 }
 #endif

@@ -292,6 +292,9 @@ void reduce_across_models(
 
   /* Add up the number of EM iterations from each node. */
   mpReduceAdd(&(model->iter));
+ 
+  // Add up the number of multiple tests from each node.
+  mpReduceDoubleAdd(&(model->n_mult_tests));
 
   /* Package the best model's sig together with the processor ID. */
   a_packet.data = model->logev;
@@ -305,7 +308,7 @@ void reduce_across_models(
   /* Make sure we have a handle for the reduction function. */
   if (init == 0) {
     init = 1;
-    MPI_Type_contiguous(4, MPI_DOUBLE, &reduction_packet_type);
+    MPI_Type_contiguous(5, MPI_DOUBLE, &reduction_packet_type);
     MPI_Type_commit(&reduction_packet_type);
     MPI_Op_create(max_packets, TRUE, &max_packets_op);
   }
