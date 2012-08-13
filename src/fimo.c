@@ -449,17 +449,12 @@ void fimo_record_score(
 ) {
 
   if (options->text_only != TRUE) {
+    // Keep count of how may positions we've scanned.
     add_scanned_sequence_scanned_position(scanned_seq);
-  }
-  if (reservoir != NULL) {
     reservoir_sample(reservoir, match->pvalue);
   }
-  if (match->pvalue > options->output_threshold) {
-    if (options->text_only != TRUE) {
-      set_pattern_has_all_pvalues(pattern, FALSE);
-    }
-  }
-  else {
+
+  if (match->pvalue <= options->output_threshold) {
     if (options->text_only == TRUE) {
         print_site_as_text(match);
     } else {
