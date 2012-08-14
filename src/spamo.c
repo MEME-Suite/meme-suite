@@ -191,107 +191,113 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
 
   char *usage = 
     "Usage:\n" 
-    "    spamo [options] <sequences> <primary motif> <secondary motifs>+\n"
+  	"   version 1\n"
+    "              spamo [options] <sequences> <primary motif> <secondary motifs>+\n"
+    "   or\n"
+  	"   version 2 with option -loadsecondset \n"
+  	"              spamo [options] <first sequences> <second sequences> <primary motif> <secondary motif>\n"
+  	"\n"
     "Options:\n"
-    "    -o <directory>   create the directory and write output files in it;\n"
-    "                     not compatible with -oc\n"
-    "    -oc <directory>  create the directory but if it already exists allow\n"
-    "                     overwriting the contents; default: spamo_out\n"
-    "    -loadcismls      load CISML files instead of scanning; if this flag\n"
-    "                     is specified then each motif must have a CISML file\n"
-    "                     specified after it; not compatible with -trim;\n"
-    "                     default: scan sequences\n"
-	  "	   -loadsecondset   load a second sequences file and a corresponding motif\n"
-	  "					            file for running bispamo.\n"
-  	"	   -keepbestmatch   keep only the best match found in each sequence like\n"
-  	"					            SpaMo initially does.\n"
-    "	   -optimizebinsize calculates the bin_size that gives the best p_value\n"
-    "					            default:user defined.\n"
-  	"	   -optimizescore   calculates the score that gives the best p_value for each motifs\n"
-  	"					            default:user defined.\n"
-  	"    -shuffle <size>  the number of times randomize the match found by the \n"
-  	"                     algorithm to obtain a empirical p-value\n"
-    "    -eps             output histograms in eps format; usable with -png\n"
-    "    -png             output histograms in png format; usable with -eps\n"
-    "    -dumpseqs        dump matching trimmed sequences to output files;\n"
-    "                     matches are initially in sequence name order;\n"
-    "                     see documentation for column descriptions\n"
-    "    -dumpsigs        same as above except only secondary matches in\n"
-    "                     in significant bins are dumped\n"
-    "                     matches are initially in sequence name order;\n"
-    "                     see documentation for column descriptions\n"
-    "    -numgen <seed>   specify the random seed for initializing the pseudo-\n"
-    "                     random number generator used in breaking ties;\n"
-    "                     the seed is included in the output so experiments\n"
-    "                     can be repeated; special value 'time' seeds to the\n"
-    "                     system clock; default: 1\n"
-  	"    -x_axis <size>   size of the x axis in the eps histogram\n"
-  	"                     (x axis - secondary motif length)=the maximum distance\n "
-  	"                     from the primary motif to the secondary motif; default: 150\n"
-  	"    -margin <size>   edge margin excluded for primary motif matches and\n"
-    "                     the maximum distance from the primary motif to the\n"
-    "                     secondary motif; default: 150\n"
-    "    -minscore <valu> the minimum score (bits) to accept as a motif match;\n"
-    "                     default: 7\n"
-    "                     Note: if <valu> is between 0 and -1, then the\n"
-    "                     minimum score is set to: -<valu>*pwm_maximum_score\n"
-  	"    -minscore2 <valu> the minimum score (bits) to accept as a second motif match;\n"
-  	"                     default: 7\n"
-  	"    -minscoreopt <valu> the minimum optimized score (bits) to accept as a motif match;\n"
-  	"                     this score is used after the scan is performed with the default minscore just above"
-  	"                     default: 7\n"
-  	"                     Note: if <valu> is between 0 and -1, then the\n"
-  	"                     minimum score is set to: -<valu>*pwm_maximum_score\n"
-  	"    -minscoreopt2 <valu> the minimum optimized score (bits) to accept as "
-  	"                     a second motif match;\n default: 7\n"
-    "    -bin <size>      size of bins used for output; default: 1\n"
-    "    -range <size>    the range from the primary to include in significance\n"
-    "                     tests; default: 150\n"
-    "    -shared <fract>  fraction of shared trimmed sequence content that\n"
-    "                     is required to exclude the sequence as redundant;\n"
-    "                     default: 0.5\n"
-    "    -cutoff <pvalue> cutoff for spacings to be considered significant;\n"
-    "                     default: 0.05\n"
-    "    -evalue <evalue> minimum E-value for printing secondary motifs;\n"
-    "                     default: 10\n"
-    "    -overlap <size>  number of bases that the most significant spacing\n"
-    "                     must overlap before further redundancy testing is\n"
-    "                     done; default: 2\n"
-    "    -joint <fract>   fraction of sites making up the most significant\n"
-    "                     spacing that must be in both sets for the less\n"
-    "                     significant motif to be considered redundant;\n "
-    "                     default: 0.5\n"
-    "    -pseudo <count>  pseudocount added to loaded motifs;\n"
-    "                     default: 0.1\n"
-    "    -bgfile <file>   file containing background frequency information\n"
-    "                     used to apply pseudocounts to motifs and create the\n"
-    "                     scoring matricies; default: calculate from sequences\n"
-    "    -bgfile2 <file>  file containing background frequency information\n"
-    "                     used to apply pseudocounts to motifs and create the\n"
-    "                     scoring matricies; default: calculate from second sequences file\n"
-    "    -trim <bits>     trim the edges of motifs based on the information\n"
-    "                     content; positions on the edges with information\n"
-    "                     content less than bits will not be used in\n"
-    "                     scanning; ignored when loading CISML files;\n"
-    "                     default: 0.25\n"
-    "    -primary <name>  name of motif to select as the primary motif;\n"
-    "                     overrides -primaryi\n"
-    "    -primaryi <num>  index of motif to select as the primary motif\n"
-    "                     counting from 1; default: 1\n"
-    "    -secondary <name>name of motif to select as the secondary motif;\n"
-    "                     overrides -secondaryi\n"
-    "    -secondaryi <num>index of motif to select as the secondary motif\n"
-    "                     counting from 1; default: 1\n"
-    "    -keepprimary     if the same file is specified for the primary and\n"
-    "                     secondary motifs then by default the primary motif\n"
-    "                     is excluded but specifying this option keeps it\n"
-    "    -inc <pattern>   name pattern to select as secondary motif; may be\n"
-    "                     repeated; default: all motifs are used\n"
-    "    -exc <pattern>   name pattern to exclude as secondary motif; may be\n"
-    "                     repeated; default: all motifs are used\n"
-    "    -help            print this usage message\n"
-    "    -verbosity <v>   set the verbosity of the output: 1 (quiet) - 5 (dump);\n"
-    "                     default: 2 (normal)\n"
+    "    -o <directory>       create the directory and write output files in it;\n"
+    "                         not compatible with -oc\n"
+    "    -oc <directory>      create the directory but if it already exists allow\n"
+    "                         overwriting the contents; default: spamo_out\n"
+    "    -loadcismls          load CISML files instead of scanning; if this flag\n"
+    "                         is specified then each motif must have a CISML file\n"
+    "                         specified after it; not compatible with -trim;\n"
+    "                         default: scan sequences\n"
+	  "	   -loadsecondset       load a second sequences file and a corresponding motif\n"
+	  "					                file for running bispamo.\n"
+  	"	   -keepbestmatch       keep only the best match found in each sequence like\n"
+  	"					                SpaMo initially does.\n"
+    "	   -optimizebinsize     calculates the bin_size that gives the best p_value\n"
+    "					                default:user defined.\n"
+  	"	   -optimizescore       calculates the score that gives the best p_value for each motifs\n"
+  	"					                default:user defined.\n"
+  	"    -shuffle <size>      the number of times randomize the match found by the \n"
+  	"                         algorithm to obtain a empirical p-value\n"
+    "    -eps                 output histograms in eps format; usable with -png\n"
+    "    -png                 output histograms in png format; usable with -eps\n"
+    "    -dumpseqs            dump matching trimmed sequences to output files;\n"
+    "                         matches are initially in sequence name order;\n"
+    "                         see documentation for column descriptions\n"
+    "    -dumpsigs            same as above except only secondary matches in\n"
+    "                         in significant bins are dumped\n"
+    "                         matches are initially in sequence name order;\n"
+    "                         see documentation for column descriptions\n"
+    "    -numgen <seed>       specify the random seed for initializing the pseudo-\n"
+    "                         random number generator used in breaking ties;\n"
+    "                         the seed is included in the output so experiments\n"
+    "                         can be repeated; special value 'time' seeds to the\n"
+    "                         system clock; default: 1\n"
+  	"    -x_axis <size>       size of the x axis in the eps histogram\n"
+  	"                         (x axis - secondary motif length)=the maximum distance\n "
+  	"                         from the primary motif to the secondary motif; default: 150\n"
+  	"    -margin <size>       edge margin excluded for primary motif matches and\n"
+    "                         the maximum distance from the primary motif to the\n"
+    "                         secondary motif; default: 150\n"
+    "    -minscore <value>    the minimum score (bits) to accept as a motif match;\n"
+    "                         default: 7\n"
+    "                         Note: if <value> is between 0 and -1, then the\n"
+    "                         minimum score is set to: -<value>*pwm_maximum_score\n"
+  	"    -minscore2 <value>   the minimum score (bits) to accept as a second motif match;\n"
+  	"                         default: 7\n"
+  	"    -minscoreopt <value> the minimum optimized score (bits) to accept as a motif match;\n"
+  	"                         this score is used after the scan is performed with the default minscore just above\n"
+  	"                         default: 7\n"
+  	"                         Note: if <value> is between 0 and -1, then the\n"
+  	"                         minimum score is set to: -<value>*pwm_maximum_score\n"
+  	"    -minscoreopt2 <valu> the minimum optimized score (bits) to accept as \n"
+  	"                         a second motif match;\n"
+  	"                         default: 7\n"
+    "    -bin <size>      		size of bins used for output; default: 1\n"
+    "    -range <size>    		the range from the primary to include in significance\n"
+    "                     		tests; default: 150\n"
+    "    -shared <fract>  		fraction of shared trimmed sequence content that\n"
+    "                     		is required to exclude the sequence as redundant;\n"
+    "                     		default: 0.5\n"
+    "    -cutoff <pvalue> 		cutoff for spacings to be considered significant;\n"
+    "                     		default: 0.05\n"
+    "    -evalue <evalue> 		minimum E-value for printing secondary motifs;\n"
+    "                     		default: 10\n"
+    "    -overlap <size>  		number of bases that the most significant spacing\n"
+    "                     		must overlap before further redundancy testing is\n"
+    "                     		done; default: 2\n"
+    "    -joint <fract>   		fraction of sites making up the most significant\n"
+    "                     		spacing that must be in both sets for the less\n"
+    "                     		significant motif to be considered redundant;\n "
+    "                     		default: 0.5\n"
+    "    -pseudo <count>  		pseudocount added to loaded motifs;\n"
+    "                     		default: 0.1\n"
+    "    -bgfile <file>   		file containing background frequency information\n"
+    "                     		used to apply pseudocounts to motifs and create the\n"
+    "                     		scoring matricies; default: calculate from sequences\n"
+    "    -bgfile2 <file>  		file containing background frequency information\n"
+    "                     		used to apply pseudocounts to motifs and create the\n"
+    "                     		scoring matricies; default: calculate from second sequences file\n"
+    "    -trim <bits>     		trim the edges of motifs based on the information\n"
+    "                     		content; positions on the edges with information\n"
+    "                     		content less than bits will not be used in\n"
+    "                     		scanning; ignored when loading CISML files;\n"
+    "                     		default: 0.25\n"
+    "    -primary <name>  		name of motif to select as the primary motif;\n"
+    "                     		overrides -primaryi\n"
+    "    -primaryi <num>  		index of motif to select as the primary motif\n"
+    "                     		counting from 1; default: 1\n"
+    "    -secondary <name>		name of motif to select as the secondary motif;\n"
+    "                     		overrides -secondaryi\n"
+    "    -secondaryi <num>		index of motif to select as the secondary motif\n"
+    "                     		counting from 1; default: 1\n"
+    "    -keepprimary     		if the same file is specified for the primary and\n"
+    "                     		secondary motifs then by default the primary motif\n"
+    "                     		is excluded but specifying this option keeps it\n"
+    "    -inc <pattern>   		name pattern to select as secondary motif; may be\n"
+    "                     		repeated; default: all motifs are used\n"
+    "    -exc <pattern>   		name pattern to exclude as secondary motif; may be\n"
+    "                     		repeated; default: all motifs are used\n"
+    "    -help            		print this usage message\n"
+    "    -verbosity <v>   		set the verbosity of the output: 1 (quiet) - 5 (dump);\n"
+    "                     		default: 2 (normal)\n"
     "Description:\n"
     "    SpaMo looks for significant spacings between a primary motif and\n"
     "    each motif in a library of secondary motifs.\n";
@@ -2196,26 +2202,15 @@ int main(int argc, char **argv) {
   j=0;
 
   if (options.load_second_set){
-
-
-	  backgrounds=load_or_calculate_backgrounds(&options);
+  	backgrounds=load_or_calculate_backgrounds(&options);
     load_motifs(&options, backgrounds, &motif_dbs, &motifs);
 	  calculate_filtered_sequences(&options, motifs, backgrounds, &sequence_dbs, &sequence_trees,&best_score);
-	  //printf("best_score %d\n",arraylst_size(best_score));
 	  for (; i < arraylst_size(best_score); ++i) {
-	  	//printf("i %d\n",i);
 	  	j=0;
-	  	//ARRAYLST_T *tmp=(ARRAYLST_T*)arraylst_get(i,best_score);
 	  	arraylst_qsort(arraylst_compar_score, (ARRAYLST_T*)arraylst_get(i,best_score));
 	  	for (; j < arraylst_size((ARRAYLST_T*)arraylst_get(i,best_score)); ++j) {
 	  		SEQUENCE_T *seq_tmp=(SEQUENCE_T*)arraylst_get(j,(ARRAYLST_T*)arraylst_get(i,best_score));
-	  		//printf("seqname %d score %s\n",i,(char *)seq_tmp->chrom);
-	  		//printf("sequence_score %f,sequence pos%d\n",seq_tmp->best_score,seq_tmp->primary_match);
-
-
 	  	}
-	  	//printf("j %d\n",j);
-
 	  }
 
 	  int test_max = (int)(options.test_range / options.bin) + (options.test_range % options.bin ? 1 : 0);
@@ -2223,7 +2218,7 @@ int main(int argc, char **argv) {
 	  	int *bin_tmp=&options.bin;
 	  	double *new_score1=&options.score_threshold;
 	  	double *new_score2=&options.score_threshold2;
-	  	smotif=process_distances2(&sequence_dbs,&sequence_trees,&motifs,&motif_dbs,options.x_axis,bin_tmp,options.pvalue_cutoff,options.motif_evalue_cutoff,options.test_range,TRUE,best_score,options.optimize_binsize,options.optimize_scores,new_score1,new_score2);
+	  	smotif=process_distances_and_optimization(&sequence_dbs,&motifs,&motif_dbs,options.x_axis,bin_tmp,options.pvalue_cutoff,options.motif_evalue_cutoff,options.test_range,TRUE,best_score,options.optimize_binsize,options.optimize_scores,new_score1,new_score2);
 	  	DEBUG_FMT(NORMAL_VERBOSE, "After optimization \nEliminated %d sequences in first set and %d sequences in second set\n", ((SEQUENCE_DB_T*)arraylst_get(0,sequence_dbs))->excluded_nomatch,((SEQUENCE_DB_T*)arraylst_get(1,sequence_dbs))->excluded_nomatch);
 	  	//printf("After optimization \n eliminated %d sequences in first set and %d sequences in second set",((SEQUENCE_DB_T*)arraylst_get(0,sequence_dbs))->excluded_nomatch,((SEQUENCE_DB_T*)arraylst_get(1,sequence_dbs))->excluded_nomatch);
 
@@ -2232,7 +2227,7 @@ int main(int argc, char **argv) {
 	  	smotif=process_distances(&sequence_trees,&motifs,&motif_dbs,options.x_axis,options.bin,options.pvalue_cutoff,options.motif_evalue_cutoff,test_max,TRUE);
 
 	  }
-	  //output_results2(argc, argv, &options, smotif,arraylst_get(0,motifs), &sequence_dbs,&motif_dbs,1, start_time, start_clock);
+
 
 
     if (options.shuffle_matches != 0){
@@ -2249,9 +2244,9 @@ int main(int argc, char **argv) {
     	}
     	sort_array(FALSE,prime_A);
     	int index=binary_search(my_pvalue,prime_A,options.shuffle_matches,sizeof(ARRAY_T),bin_bsearch_compar);
-    	printf("my score is %d per %d",-index,options.shuffle_matches );
+    	//printf("my score is %d per %d",-index,options.shuffle_matches );
     	rank_p_value=((double)(-index)/options.shuffle_matches);
-    	printf("rank_p_value %.2g",rank_p_value);
+    	//printf("rank_p_value %.2g",rank_p_value);
     	free_array(prime_A);
     }
 
@@ -2262,6 +2257,8 @@ int main(int argc, char **argv) {
 	  arraylst_destroy(free, sequence_trees);
 	  arraylst_destroy(free, sequence_dbs);
 	  arraylst_destroy(free, backgrounds);
+	  //arraylst_destroy(free, (ARRAYLST_T*)arraylst_get(0,best_score));
+	  //arraylst_destroy(free, (ARRAYLST_T*)arraylst_get(1,best_score));
 	  arraylst_destroy(free, best_score);
 	  //create the html
 	  output_html(&options);

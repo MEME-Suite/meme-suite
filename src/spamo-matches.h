@@ -212,9 +212,8 @@ SECONDARY_MOTIF_T* process_distances(
   int test_max,
   BOOLEAN_T test
 );
-SECONDARY_MOTIF_T* process_distances2(
+SECONDARY_MOTIF_T* process_distances_and_optimization(
 	ARRAYLST_T **sequences_db,
-  ARRAYLST_T **sequence_trees,
   ARRAYLST_T **motifs,
   ARRAYLST_T **motifs_db,
   int margin,

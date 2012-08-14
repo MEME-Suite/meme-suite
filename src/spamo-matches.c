@@ -313,22 +313,15 @@ static void compute_spacing_pvalue(int tests, double threshold,
   if (counts > smotif->max_in_one_bin) {
     smotif->max_in_one_bin = counts;
   }
-  //printf("quad %d and bin %d\n",quad,bin);
-  printf("testmax %d and count %d\n", test_max,counts);
-  printf("prob %f and total_spacing %d\n", prob,smotif->total_spacings);
   if (bin < test_max) {
     pvalue = one_minus_binomial_cdf(prob, counts, smotif->total_spacings);
-    //printf("pvalue %f and bin %d\n", pvalue,bin);
     // adjust p-value for multiple tests
     pvalue = exp(LOGEV(log(tests), log(pvalue)));
-    //printf("pvalue %f and bin %d\n", pvalue,bin);
-
     smotif->spacings[quad].pvalues[bin] = pvalue;
 
     // record minimum pvalue over all possible spacings of secondary motif
     if (pvalue < smotif->min_pvalue) {
     	smotif->min_pvalue = pvalue;
-    	//printf("pvalue %f and bin %d\n", pvalue,bin);
     }
 
     if (pvalue <= threshold) {
@@ -383,12 +376,10 @@ void compute_spacing_pvalues(int margin, int bin_size, int n_secondary_motifs, i
   double general_prob, leftover_prob;
   //the number of possible values for spacings in one quadrant
   quad_opt_count = margin - get_motif_trimmed_length(smotif->motif) + 1;
-  //printf("quad_opt %d\n",quad_opt_count);
   //the number of bins in one quadrant (excluding a possible leftover bin)
   quad_bin_count = (int)(quad_opt_count / bin_size);
   //the number of spacings that don't fit in the full bins (the number that would go into the leftover bin)
   quad_leftover = quad_opt_count % bin_size;
-  //printf("quad_left_over %d\n",quad_leftover);
   //the total number of possible values for spacings
   total_opt_count = quad_opt_count * 4;
   //prior probability of a bin that has bin_size possible spacings that could go into it
@@ -397,7 +388,6 @@ void compute_spacing_pvalues(int margin, int bin_size, int n_secondary_motifs, i
   leftover_prob = (double)quad_leftover / total_opt_count;
   //calculate the number of independent tests
   int independent_tests = 4 * (min(quad_bin_count,test_max) + (quad_leftover == 0 ? 0 : 1));
-  //printf("ind_test %d\n",independent_tests);
   //calculate the significance of each bin
   for (i = 0; i < 4; ++i) {
     for (j = 0; j < quad_bin_count; ++j) {
@@ -420,12 +410,10 @@ void compute_spacing_pvalues2(int margin, int bin_size, int n_secondary_motifs, 
   double general_prob, leftover_prob;
   //the number of possible values for spacings in one quadrant
   quad_opt_count = margin - get_motif_trimmed_length(smotif->motif) + 1;
-  //printf("quad_opt %d\n",quad_opt_count);
   //the number of bins in one quadrant (excluding a possible leftover bin)
   quad_bin_count = (int)(quad_opt_count / bin_size);
   //the number of spacings that don't fit in the full bins (the number that would go into the leftover bin)
   quad_leftover = quad_opt_count % bin_size;
-  //printf("quad_left_over %d\n",quad_leftover);
   //the total number of possible values for spacings
   total_opt_count = quad_opt_count * 4;
   //prior probability of a bin that has bin_size possible spacings that could go into it
@@ -434,7 +422,6 @@ void compute_spacing_pvalues2(int margin, int bin_size, int n_secondary_motifs, 
   leftover_prob = (double)quad_leftover / total_opt_count;
   //calculate the number of independent tests
   int independent_tests = 4 * (min(quad_bin_count,test_max) + (quad_leftover == 0 ? 0 : 1));
- //printf("ind_test %d\n",independent_tests);
   //calculate the significance of each bin
   for (i = 0; i < 4; ++i) {
     for (j = 0; j < quad_bin_count; ++j) {
@@ -837,8 +824,8 @@ SECONDARY_MOTIF_T* process_distances(
  **************************************************************************/
 
 SECONDARY_MOTIF_T* calculate_distance(
-	ARRAYLST_T *set1,
-	ARRAYLST_T *set2,
+	ARRAYLST_T *initial_set1,
+	ARRAYLST_T *initial_set2,
 	SECONDARY_MOTIF_T *smotif,
 	MOTIF_T  *motif1,
 	int x_axis,
@@ -854,27 +841,19 @@ SECONDARY_MOTIF_T* calculate_distance(
 	int r=0;
 	SEQUENCE_T *sequence, *sequence2;
 	SPACING_T *spacing;
-	//printf("new calcul of distance with start1 %d start2 %d end1 %d end2 %d",start1,start2,end1,end2);
-	for(k=start1;k<end1;k++){
-	  sequence = (SEQUENCE_T*)arraylst_get(k,set1);
-	  for(l=start2;l<end2;l++){
-	  	//if(k==end1-1){
-	  	r++;
-	  	//}
-	  	sequence2 = (SEQUENCE_T*)arraylst_get(l,set2);
 
-	  	pos1=fabs(sequence->primary_match)+sequence->start;
+	for(k=start1;k<end1;k++){
+	  sequence = (SEQUENCE_T*)arraylst_get(k,initial_set1);
+	  for(l=start2;l<end2;l++){
+
+	  	sequence2 = (SEQUENCE_T*)arraylst_get(l,initial_set2);
+      pos1=fabs(sequence->primary_match)+sequence->start;
 	  	pos2=fabs(sequence2->primary_match)+sequence2->start;
-	  		//if (pos1>pos2){
-	  		//	pos1+=1;
-	  		//}
-	  		//else{
-	  		//	pos2+=1;
-	  		//}
-	  		//define the sign of distance to know if the motif to compare is upstream or downstream of the first motif.
+
+	  	//define the sign of distance to know if the motif to compare is upstream or downstream of the first motif.
 	  	distance=((pos1)-(pos2));
 
-	  		//test if they are on the same chromosome
+	    //test if they are on the same chromosome
 	  	if (strcmp(sequence->chrom, sequence2->chrom) == 0){
 	  			//test if they are both on positive strand
 	  		if(sequence->primary_match>0 && sequence2->primary_match>0){
@@ -891,65 +870,57 @@ SECONDARY_MOTIF_T* calculate_distance(
 	  						quad |= SAME;
 	  						spacing = smotif->spacings+(quad);
 	  						spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-
-	  						//printf("distance %d start1 %d start2 %d",distance, sequence->start, sequence2->start);
-	  							//printf("distance %f between match1:%d (locus1:%d) and match2:%d (locus2:%d)\n", fabs(distance),sequence->matches[i],pos1,sequence2->matches[j],pos2);
-	  						smotif->total_spacings += 1; //keep it to count how many spacings has been found.
+                smotif->total_spacings += 1; //keep it to count how many spacings has been found.
 	  						sp++;
 	  							//match=TRUE;
 	  					}
 	  				}
 	  					//overlap, distance is smaller than the motif2 size
 	  				else{
-	  					overlap+=1;//get_motif_trimmed_length(smotif->motif)-fabs(distance);
+	  					overlap+=1;
 
 	  				}
 	  			}
-	  				//distance < 0 so motif2 is downstream
+	  			//distance < 0 so motif2 is downstream
 	  			else{
-	  					//test if distance is shorter than the length of the first motif, means that there is no overlap.
+	  				//test if distance is shorter than the length of the first motif, means that there is no overlap.
 	  				if(fabs(distance)>get_motif_trimmed_length(motif1)){
-	  						//no overlap, and distance <0, so motif 2 is downstream of motif1 and distance need to be trimmed of motif1 length.
+	  					//no overlap, and distance <0, so motif 2 is downstream of motif1 and distance need to be trimmed of motif1 length.
 	  					distance+=get_motif_trimmed_length(motif1);
-	  						//test if absolute value of distance is between 0 and (distance defined by user - secondary motif size)
+	  					//test if absolute value of distance is between 0 and (distance defined by user - secondary motif size)
 	  					if (fabs(distance)<=(x_axis-get_motif_trimmed_length(smotif->motif))&&fabs(distance)>0){
-	  							//here motif2 is downstream and on the same strand as motif1.
+	  						//here motif2 is downstream and on the same strand as motif1.
 	  						quad = RIGHT;
 	  						quad |= SAME;
 	  						spacing = smotif->spacings+(quad);
 	  						spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-	  						//printf("distance %d start1 %d start2 %d",distance, sequence->start, sequence2->start);
-	  							//printf("distance %f between match1:%d (locus1:%d) and match2:%d (locus2:%d)\n", fabs(distance),sequence->matches[i],pos1,sequence2->matches[j],pos2);
-
 	  						smotif->total_spacings += 1;// keep it to count how many spacings has been found.
 	  						sp++;
-	  							//match=TRUE;
+
 
 	  					}
 	  				}
 	  				else{
-	  						//overlap, distance is smaller than the motif1 size
+	  					//overlap, distance is smaller than the motif1 size
 	  					overlap+=1;
 
 	  				}
 	  			}
 	  		}
-	  			//test if they are both on negative strand
+	  		//test if they are both on negative strand
 	  		else if(sequence->primary_match<0 && sequence2->primary_match<0){
 	  			if (distance>0){
 	  				if(fabs(distance)>get_motif_trimmed_length(smotif->motif)){
 	  					distance-=get_motif_trimmed_length(smotif->motif);
 	  					if (fabs(distance)<=(x_axis-get_motif_trimmed_length(smotif->motif))&&fabs(distance)>0){
-	  							//here motif2 is downstream and on the same strand as motif1.
+	  						//here motif2 is downstream and on the same strand as motif1.
 	  						quad = RIGHT;
 	  						quad |= SAME;
 	  						spacing = smotif->spacings+(quad);
 	  						spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-	  						//printf("distance %d start1 %d start2 %d",distance, sequence->start, sequence2->start);
-	  							//printf("distance %f between match1:%d (locus1:%d) and match2:%d (locus2:%d)\n", fabs(distance),sequence->matches[i],pos1,sequence2->matches[j],pos2);
 	  						smotif->total_spacings += 1;
 	  						sp++;
-	  							//match=TRUE;
+
 
 	  					}
 	  				}
@@ -961,16 +932,14 @@ SECONDARY_MOTIF_T* calculate_distance(
 	  				if(fabs(distance)>get_motif_trimmed_length(motif1)){
 	  					distance+=get_motif_trimmed_length(motif1);
 	  					if (fabs(distance)<=(x_axis-get_motif_trimmed_length(smotif->motif))&&fabs(distance)>0){
-	  							//here motif2 is upstream and on the same strand as motif1.
+	  						//here motif2 is upstream and on the same strand as motif1.
 	  						quad = LEFT;
 	  						quad |= SAME;
 	  						spacing = smotif->spacings+(quad);
 	  						spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-	  						//printf("distance %d start1 %d start2 %d",distance, sequence->start, sequence2->start);
-	  							//printf("distance %f between match1:%d (locus1:%d) and match2:%d (locus2:%d)\n", fabs(distance),sequence->matches[i],pos1,sequence2->matches[j],pos2);
 	  						smotif->total_spacings += 1;
 	  						sp++;
-	  							//match=TRUE;
+
 
 	  					}
 	  				}
@@ -988,11 +957,9 @@ SECONDARY_MOTIF_T* calculate_distance(
 	  						quad |= OPPO;
 	  						spacing = smotif->spacings+(quad);
 	  						spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-	  						//printf("distance %d start1 %d start2 %d",distance, sequence->start, sequence2->start);
-	  						//printf("distance %f between match1:%d (locus1:%d) and match2:%d (locus2:%d)\n", fabs(distance),sequence->matches[i],pos1,sequence2->matches[j],pos2);
 	  						smotif->total_spacings += 1;
 	  						sp++;
-	  						//match=TRUE;
+
 	  					}
 	  				}
 	  				else{
@@ -1008,11 +975,9 @@ SECONDARY_MOTIF_T* calculate_distance(
 	  						quad |= OPPO;
 	  						spacing = smotif->spacings+(quad);
 	  						spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-	  						//printf("distance %d start1 %d start2 %d",distance, sequence->start, sequence2->start);
-	  						//printf("distance %f between match1:%d (locus1:%d) and match2:%d (locus2:%d)\n", fabs(distance),sequence->matches[i],pos1,sequence2->matches[j],pos2);
 	  						smotif->total_spacings += 1;
 	  						sp++;
-	  						//match=TRUE;
+
 	  					}
 	  				}
 	 					else{
@@ -1029,11 +994,9 @@ SECONDARY_MOTIF_T* calculate_distance(
 	  						quad |= OPPO;
 	  						spacing = smotif->spacings+(quad);
 	  						spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-	  						//printf("distance %d start1 %d start2 %d",distance, sequence->start, sequence2->start);
-	  						//printf("distance %f between match1:%d (locus1:%d) and match2:%d (locus2:%d)\n", fabs(distance),sequence->matches[i],pos1,sequence2->matches[j],pos2);
 	  						smotif->total_spacings += 1;
 	  						sp++;
-	  						//match=TRUE;
+
 	  					}
 	  				}
 	  				else{
@@ -1048,11 +1011,9 @@ SECONDARY_MOTIF_T* calculate_distance(
 	  						quad |= OPPO;
 	  						spacing = smotif->spacings+(quad);
 	  						spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
-	  						//printf("distance %d start1 %d start2 %d",distance, sequence->start, sequence2->start);
-	  						//printf("distance %f between match1:%d (locus1:%d) and match2:%d (locus2:%d)\n", fabs(distance),sequence->matches[i],pos1,sequence2->matches[j],pos2);
 	  						smotif->total_spacings += 1;
 	  						sp++;
-	  						//match=TRUE;
+
 	  					}
 	  				}
 	  				else{
@@ -1062,16 +1023,13 @@ SECONDARY_MOTIF_T* calculate_distance(
 	  		}
 
 	 		}
-
-	  	//printf("cpt r %d\n",r);
-	 	}
+	  }
   }
-	//printf("cpt r %d\n",r);
 	return smotif;
 }
 
 /**************************************************************************
- * Calculate the best bin_size for the histogram .
+ * optimize the bin_size for the histogram output.
  *
  **************************************************************************/
 int optimize_binsize(
@@ -1083,66 +1041,48 @@ int optimize_binsize(
 	ARRAYLST_T *motifs,
 	ARRAYLST_T *motifs_db,
 	int x_axis
-
-
-
 ){
 	SECONDARY_MOTIF_T* smotif_test;
   SPACING_T *spacing,*spacing2;
   int test_max,w,z,best_bin_size;
-
   int size;
   best_bin_size=1;
-	  	//int init_bin;
+
 	for(size=2;size<=(x_axis-get_motif_trimmed_length(smotif->motif)+1);size++){
 	  smotif_test=create_secondary_motif(x_axis, size, (MOTIF_DB_T*)arraylst_get(1,motifs_db), (MOTIF_T*)arraylst_get(1,motifs));
 	  test_max = (int)(test_range / size) + (test_range % size ? 1 : 0);
-	  //printf("size %d\n",size);
+
 	  for (w=0;w<4;w++){
 	  	spacing = smotif->spacings+(w);
 	  	spacing2 = smotif_test->spacings+(w);
-	  	//init_bin=0;
+
 	  	int b =0;
 	  	int k=0;
-	  	//printf("max_bin%d\n",(int)((x_axis-get_motif_trimmed_length(smotif->motif)+1)/size));
+
 	  	for (z=0;z<(int)((x_axis-get_motif_trimmed_length(smotif->motif)+1)/size);z++){
-	  		//printf("k %d and b %d\n",k,b);
-	  		//printf("1 quad %d == bin%d\n",w,spacing->bins[z]);
 	  		for(k=b;k<b+size;k++){
 	  			spacing2->bins[z]+=spacing->bins[k];
-	  			//smotif_test->total_spacings += 1;
 	  		}
-	  		//printf("k %d and b %d\n",k,b);
 	  		b+=size;
-	  		//printf("k %d and b %d\n",k,b);
-	  		//printf("2 quad %d == bin%d\n",w,spacing2->bins[z]);
-	  		//init_bin+=size;
 	  	}
 	  }
 
-
-	  smotif_test->total_spacings=smotif->total_spacings;
-
-	  compute_spacing_pvalues(x_axis, size, 1, test_max, pvalue_cutoff,motif_evalue_cutoff,smotif_test);
-	  //printf("size %d,bestp_value%.75f\n",size,smotif_test->min_pvalue);
-	  //printf("total spacing %d\n",smotif_test->total_spacings);
+    smotif_test->total_spacings=smotif->total_spacings;
+    compute_spacing_pvalues(x_axis, size, 1, test_max, pvalue_cutoff,motif_evalue_cutoff,smotif_test);
 	  if(smotif_test->min_pvalue < *tmp_pvalue){
 	  	*tmp_pvalue=smotif_test->min_pvalue;
-	  	//printf("tmp_pvalue %.75f\n",*tmp_pvalue);
 	  	best_bin_size=size;
-
-	  }
+    }
 	}
 	return best_bin_size;
 }
 /**************************************************************************
- * Calculate distance between each matches, also calculates strand, and side
- * to create the histogram output.
+ * Calculate distance between each matches and compute Spacing p-value,
+ * also optimize score and binsize if these options are declared.
  *
  **************************************************************************/
-SECONDARY_MOTIF_T* process_distances2(
+SECONDARY_MOTIF_T* process_distances_and_optimization(
 	ARRAYLST_T **sequences_db,
-  ARRAYLST_T **sequence_trees,
   ARRAYLST_T **motifs,
   ARRAYLST_T **motifs_db,
   int x_axis,
@@ -1157,51 +1097,38 @@ SECONDARY_MOTIF_T* process_distances2(
   double *score1,
   double *score2
 ) {
-	ARRAYLST_T *set1,*set2;
-	ARRAYLST_T *setone,*settwo;
-  RBNODE_T *node, *node2, *next;
-  int i,j,k,l,size,distance,distance2,pos1,pos2,quad,overlap,test_max,max_size;
-  int cpt_dist=0;
+	ARRAYLST_T *initial_set1,*initial_set2;
+	ARRAYLST_T *optimized_set1,*optimized_set2;
+
+  int i,j,test_max;
   SEQUENCE_T *sequence, *sequence2;
   MOTIF_T  *motif1;
-  SECONDARY_MOTIF_T *smotif,*smotif_test;
-  //SPACING_T *spacing;
-  BOOLEAN_T match=FALSE;
-  set1=(ARRAYLST_T*)arraylst_get(0,best_score);
-  set2=(ARRAYLST_T*)arraylst_get(1,best_score);
-  max_size=150;
-  //bin_size=50;
+  SECONDARY_MOTIF_T *smotif;
 
-  //smotif=create_secondary_motif(x_axis, *bin_size, (MOTIF_DB_T*)arraylst_get(1,*motifs_db), (MOTIF_T*)arraylst_get(1,*motifs));
-  //smotif=create_secondary_motif(x_axis, bin_size, (MOTIF_DB_T*)arraylst_get(1,*motifs_db), (MOTIF_T*)arraylst_get(1,*motifs));
+  BOOLEAN_T match=FALSE;
+  initial_set1=(ARRAYLST_T*)arraylst_get(0,best_score);
+  initial_set2=(ARRAYLST_T*)arraylst_get(1,best_score);
+
   test_max = (int)(test_range / *bin_size) + (test_range % *bin_size ? 1 : 0);
   motif1=(MOTIF_T*)arraylst_get(0,*motifs);
-  overlap=0;
+
   int best_bin_size=0;
   double tmp_pvalue=1.0;
   double tmp_score_t=0.0;
-  //double tmp_current_score_t=0.0;
   double tmp_score_t2=0.0;
   double best_of_best_pvalue=1.0;
   double best_score1=0.0;
   double best_score2=0.0;
   int index1=0;
   int index2=0;
-  //double tmp_current_score_t2=0.0;
-  int cpt1=0;
 
-  setone=arraylst_create_sized(arraylst_size(set1));
-  settwo=arraylst_create_sized(arraylst_size(set2));
+  optimized_set1=arraylst_create_sized(arraylst_size(initial_set1));
+  optimized_set2=arraylst_create_sized(arraylst_size(initial_set2));
   int w=0;
   int z=0;
   int s=0;
   int u=0;
-  BOOLEAN_T change=FALSE;
-  //sequence = (SEQUENCE_T*)arraylst_get(w,set1);
-  //sequence2 = (SEQUENCE_T*)arraylst_get(z,set1);
-  //tmp_score_t=sequence->best_score;
-  //tmp_score_t2=sequence2->best_score;
-  change=TRUE;
+  BOOLEAN_T change=TRUE;
   BOOLEAN_T end1=FALSE;
   BOOLEAN_T end2=FALSE;
   int previous_index1=0;
@@ -1210,105 +1137,76 @@ SECONDARY_MOTIF_T* process_distances2(
   int current_index2=0;
   int tmp_number=0;
   int best_bin=1;
-  //i=0;
-  //for (i=0;i<arraylst_size(set2)-1;i++){
-  	//printf(" i =%d sequence chrom 2 %s best score %f start %d \n",i,((SEQUENCE_T*)arraylst_get(i,set2))->chrom,((SEQUENCE_T*)arraylst_get(i,set2))->best_score,((SEQUENCE_T*)arraylst_get(i,set2))->start);
 
-  //}
-  //i=0;
   if(optimize_score){
   	while(change){
 
-  		for (s=0;s<arraylst_size(set1)-1;s++){
-  			sequence = (SEQUENCE_T*)arraylst_get(s,set1);
+  		for (s=0;s<arraylst_size(initial_set1)-1;s++){
+  			sequence = (SEQUENCE_T*)arraylst_get(s,initial_set1);
   			tmp_score_t=sequence->best_score;
   			w=s;
-  			arraylst_add((SEQUENCE_T*)arraylst_get(w,set1),setone);
+  			arraylst_add((SEQUENCE_T*)arraylst_get(w,initial_set1),optimized_set1);
   			previous_index1=0;
-  			//printf("array1 %d",arraylst_size(set1));
-  			//printf("s %d \n",s);
-  			//printf("sequence name 1%f\n",((SEQUENCE_T*)arraylst_get(w,setone))->best_score);
   			smotif=create_secondary_motif(x_axis,*bin_size, (MOTIF_DB_T*)arraylst_get(1,*motifs_db), (MOTIF_T*)arraylst_get(1,*motifs));
-  			//printf("new smotif\n");
-  			while(((((SEQUENCE_T*)arraylst_get(w+1,set1))->best_score==((SEQUENCE_T*)arraylst_get(w,set1))->best_score))&&(end1!=TRUE)){
+
+  			while(((((SEQUENCE_T*)arraylst_get(w+1,initial_set1))->best_score==((SEQUENCE_T*)arraylst_get(w,initial_set1))->best_score))&&(end1!=TRUE)){
   				//end of the first list with value in last index is equal to value in the previous index
-  				if(w==arraylst_size(set1)-2){
+  				if(w==arraylst_size(initial_set1)-2){
   					end1=TRUE;
-  					arraylst_add((SEQUENCE_T*)arraylst_get(w+1,set1),setone);
-  					//printf("sequence name 1%f\n",((SEQUENCE_T*)arraylst_get(w+1,setone))->best_score);
-  					sequence = (SEQUENCE_T*)arraylst_get(w+1,set1);
+  					arraylst_add((SEQUENCE_T*)arraylst_get(w+1,initial_set1),optimized_set1);
+  					sequence = (SEQUENCE_T*)arraylst_get(w+1,initial_set1);
   					tmp_score_t=sequence->best_score;
   					w=w+1;
   					current_index1=w;
   					break;
   				}
   				else{
-  					arraylst_add((SEQUENCE_T*)arraylst_get(w+1,set1),setone);
-  					//printf("sequence name 1%f\n",((SEQUENCE_T*)arraylst_get(w+1,setone))->best_score);
+  					arraylst_add((SEQUENCE_T*)arraylst_get(w+1,initial_set1),optimized_set1);
   					w++;
-  					sequence = (SEQUENCE_T*)arraylst_get(w+1,set1);
+  					sequence = (SEQUENCE_T*)arraylst_get(w+1,initial_set1);
   					tmp_score_t=sequence->best_score;
   				}
         }
   			//end of the first list with value in last index is not equal to value in the previous index
-  			if(w==arraylst_size(set1)-2){
-  				arraylst_add((SEQUENCE_T*)arraylst_get(w+1,set1),setone);
-  				//printf("sequence name 1%f\n",((SEQUENCE_T*)arraylst_get(w+1,setone))->best_score);
-  				sequence = (SEQUENCE_T*)arraylst_get(w+1,set1);
+  			if(w==arraylst_size(initial_set1)-2){
+  				arraylst_add((SEQUENCE_T*)arraylst_get(w+1,initial_set1),optimized_set1);
+  				sequence = (SEQUENCE_T*)arraylst_get(w+1,initial_set1);
   				tmp_score_t=sequence->best_score;
           w=w+1;
   				current_index1=w;
-
   			}
   			s=w;
   			current_index1=s;
 
-
-  			for (u=0;u<arraylst_size(set2)-1;u++){
-  				//printf("u %d \n",u);
-  				sequence2 = (SEQUENCE_T*)arraylst_get(u,set2);
+  			for (u=0;u<arraylst_size(initial_set2)-1;u++){
+  				sequence2 = (SEQUENCE_T*)arraylst_get(u,initial_set2);
   		    tmp_score_t2=sequence2->best_score;
   				z=u;
   				previous_index2=u;
-  				arraylst_add((SEQUENCE_T*)arraylst_get(z,set2),settwo);
-  				//printf(" sequence chrom 2 %s best score %f start %d \n",((SEQUENCE_T*)arraylst_get(z,set2))->chrom,((SEQUENCE_T*)arraylst_get(z,set2))->best_score,((SEQUENCE_T*)arraylst_get(z,set2))->start);
-  				//printf(" sequence chrom 2 %s best score %f start %d \n",((SEQUENCE_T*)arraylst_get(z,settwo))->chrom,((SEQUENCE_T*)arraylst_get(z,settwo))->best_score,((SEQUENCE_T*)arraylst_get(z,settwo))->start);
-  				//printf("sequence name 2%s\n",*((SEQUENCE_T*)arraylst_get(z,settwo))->name);
-  				while(((((SEQUENCE_T*)arraylst_get(z+1,set2))->best_score==((SEQUENCE_T*)arraylst_get(z,set2))->best_score))&&(end2!=TRUE)){
+  				arraylst_add((SEQUENCE_T*)arraylst_get(z,initial_set2),optimized_set2);
+  				while(((((SEQUENCE_T*)arraylst_get(z+1,initial_set2))->best_score==((SEQUENCE_T*)arraylst_get(z,initial_set2))->best_score))&&(end2!=TRUE)){
 
   				//end of the second list with value in last index is equal to value in the previous index
-  					if(z==arraylst_size(set2)-2){
+  					if(z==arraylst_size(initial_set2)-2){
 
   						end2=TRUE;
-  						arraylst_add((SEQUENCE_T*)arraylst_get(z+1,set2),settwo);
-  						//printf(" sequence chrom 2 %s best score %f start %d \n",((SEQUENCE_T*)arraylst_get(z+1,set2))->chrom,((SEQUENCE_T*)arraylst_get(z+1,set2))->best_score,((SEQUENCE_T*)arraylst_get(z+1,set2))->start);
-  						//printf(" sequence chrom 2 %s best score %f start %d \n",((SEQUENCE_T*)arraylst_get(z+1,settwo))->chrom,((SEQUENCE_T*)arraylst_get(z+1,settwo))->best_score,((SEQUENCE_T*)arraylst_get(z+1,settwo))->start);
-  						sequence2 = (SEQUENCE_T*)arraylst_get(z+1,set2);
+  						arraylst_add((SEQUENCE_T*)arraylst_get(z+1,initial_set2),optimized_set2);
+  						sequence2 = (SEQUENCE_T*)arraylst_get(z+1,initial_set2);
   						tmp_score_t2=sequence2->best_score;
   						z=z+1;
   						current_index2=z;
   						break;
-
-
   					}
   					else{
-  						arraylst_add((SEQUENCE_T*)arraylst_get(z+1,set2),settwo);
-  						//printf(" sequence chrom 2 %s best score %f start %d \n",((SEQUENCE_T*)arraylst_get(z+1,set2))->chrom,((SEQUENCE_T*)arraylst_get(z+1,set2))->best_score,((SEQUENCE_T*)arraylst_get(z+1,set2))->start);
-  						//printf(" sequence chrom 2 %s best score %f start %d \n",((SEQUENCE_T*)arraylst_get(z+1,settwo))->chrom,((SEQUENCE_T*)arraylst_get(z+1,settwo))->best_score,((SEQUENCE_T*)arraylst_get(z+1,settwo))->start);
-  						//printf("sequence name 2%s\n",((SEQUENCE_T*)arraylst_get(z+1,settwo))->name);
+  						arraylst_add((SEQUENCE_T*)arraylst_get(z+1,initial_set2),optimized_set2);
   						z++;
-  						sequence2 = (SEQUENCE_T*)arraylst_get(z+1,set2);
+  						sequence2 = (SEQUENCE_T*)arraylst_get(z+1,initial_set2);
   						tmp_score_t2=sequence2->best_score;
   					}
-
   				}
-
-  				if(z==arraylst_size(set2)-2){
-  					arraylst_add((SEQUENCE_T*)arraylst_get(z+1,set2),settwo);
-  					//printf(" sequence chrom 2 %s best score %f start %d \n",((SEQUENCE_T*)arraylst_get(z+1,set2))->chrom,((SEQUENCE_T*)arraylst_get(z+1,set2))->best_score,((SEQUENCE_T*)arraylst_get(z+1,set2))->start);
-  					//printf(" sequence chrom 2 %s best score %f start %d \n",((SEQUENCE_T*)arraylst_get(z+1,settwo))->chrom,((SEQUENCE_T*)arraylst_get(z+1,settwo))->best_score,((SEQUENCE_T*)arraylst_get(z+1,settwo))->start);
-  					//printf("sequence name 2%s\n",((SEQUENCE_T*)arraylst_get(z+1,settwo))->name);
-  					sequence2 = (SEQUENCE_T*)arraylst_get(z+1,set2);
+  				if(z==arraylst_size(initial_set2)-2){
+  					arraylst_add((SEQUENCE_T*)arraylst_get(z+1,initial_set2),optimized_set2);
+  					sequence2 = (SEQUENCE_T*)arraylst_get(z+1,initial_set2);
   					tmp_score_t2=sequence2->best_score;
   					z=z+1;
   					current_index2=z;
@@ -1316,45 +1214,21 @@ SECONDARY_MOTIF_T* process_distances2(
   				}
   				u=z;
   				current_index2=u;
-  				//cpt_dist+=((current_index1+1)-previous_index1)*((current_index2+1)-previous_index2);
-  				//printf("pre1 %d cur1 %d pre2 %d cur2 %d\n",previous_index1,current_index1+1,previous_index2,current_index2+1);
-  				//printf("binsize before %d\n",*bin_size);
-          if ((arraylst_size(setone)==9111) && (arraylst_size(settwo)==535)){
-          	//for (i=0;i<arraylst_size(setone);i++){
-          	 //  printf("sequence chrom 1 %s best score %f start %d \n",((SEQUENCE_T*)arraylst_get(i,setone))->chrom,((SEQUENCE_T*)arraylst_get(i,setone))->best_score,((SEQUENCE_T*)arraylst_get(i,setone))->start);
-
-          	//}
-          	//for (i=0;i<arraylst_size(settwo);i++){
-          	 	// printf("sequence chrom 1 %s best score %f start %d \n",((SEQUENCE_T*)arraylst_get(i,settwo))->chrom,((SEQUENCE_T*)arraylst_get(i,settwo))->best_score,((SEQUENCE_T*)arraylst_get(i,settwo))->start);
-
-          	//}
-          }
-  				//printf("arraylstone%d,arraylsttwo%d\n",arraylst_size(setone),arraylst_size(settwo));
-  				//printf("sequence name %s\n",((SEQUENCE_T*)arraylst_get(arraylst_size(setone)-1,setone))->name);
-  				//printf("sequence name %s\n",((SEQUENCE_T*)arraylst_get(arraylst_size(settwo)-1,settwo))->name);
-  				//printf(" bestscore1 %f bestscore2 %f best_bin %d\n",tmp_score_t,tmp_score_t2,best_bin_size);
-          //printf("total %d\n",smotif->total_spacings);
-          //smotif=create_secondary_motif(x_axis,*bin_size, (MOTIF_DB_T*)arraylst_get(1,*motifs_db), (MOTIF_T*)arraylst_get(1,*motifs));
-  				smotif=calculate_distance(setone,settwo,smotif,motif1,x_axis,*bin_size,0,previous_index2,arraylst_size(setone),arraylst_size(settwo));
-  				//printf("total %d\n",smotif->total_spacings);
-  				compute_spacing_pvalues(x_axis, *bin_size, 1, test_max, pvalue_cutoff,
-  				        motif_evalue_cutoff,smotif);
+  				smotif=calculate_distance(optimized_set1,optimized_set2,smotif,motif1,x_axis,*bin_size,0,previous_index2,arraylst_size(optimized_set1),arraylst_size(optimized_set2));
+  				compute_spacing_pvalues(x_axis, *bin_size, 1, test_max, pvalue_cutoff,motif_evalue_cutoff,smotif);
   				tmp_pvalue=smotif->min_pvalue;
-  				smotif->min_pvalue=10.0;
+  				smotif->min_pvalue=BIG;
   				double *best_pvalue=&tmp_pvalue;
-  				//printf("best %.75f\n",*best_pvalue);
+
   				if(optimize){
   				  	best_bin_size=optimize_binsize(smotif,best_pvalue,pvalue_cutoff,motif_evalue_cutoff,test_range,*motifs,*motifs_db,x_axis);
   				}
 
   				if (*best_pvalue<best_of_best_pvalue){
-  					//printf("best of best%.75f\n",*best_pvalue);
-  					//printf("pre1 %d cur1 %d pre2 %d cur2 %d\n",previous_index1,current_index1+1,previous_index2,current_index2+1);
-  				  best_of_best_pvalue=*best_pvalue;
-  				  best_score1=((SEQUENCE_T*)arraylst_get(s,set1))->best_score;
-  				  best_score2=((SEQUENCE_T*)arraylst_get(u,set2))->best_score;
-  				  //printf("binsize %d x_axis%d testmax %d\n",best_bin,x_axis,test_max);
-  				  //printf("max in one bin %d",smotif->max_in_one_bin);
+  					best_of_best_pvalue=*best_pvalue;
+  				  best_score1=((SEQUENCE_T*)arraylst_get(s,initial_set1))->best_score;
+  				  best_score2=((SEQUENCE_T*)arraylst_get(u,initial_set2))->best_score;
+
   				  if(optimize){
   				  	best_bin=best_bin_size;
   				  }
@@ -1362,98 +1236,45 @@ SECONDARY_MOTIF_T* process_distances2(
   				  	best_bin=*bin_size;
   				  }
   				  tmp_number=smotif->total_spacings;
-  				  //printf("total %d\n",smotif->total_spacings);
-  				  index1=arraylst_size(setone);
-  				  index2=arraylst_size(settwo);
+  				  index1=arraylst_size(optimized_set1);
+  				  index2=arraylst_size(optimized_set2);
   				}
 
   			}
-  			//printf("new\n");
-  			settwo=arraylst_create_sized(arraylst_size(set2));
+  			optimized_set2=arraylst_create_sized(arraylst_size(initial_set2));
   			end2=FALSE;
 
   		}
 
   		change=FALSE;
   	}
-  	//printf("bestbin %d \n",best_bin);
   	smotif=create_secondary_motif(x_axis, best_bin, (MOTIF_DB_T*)arraylst_get(1,*motifs_db), (MOTIF_T*)arraylst_get(1,*motifs));
   	test_max = (int)(test_range / best_bin) + (test_range % best_bin ? 1 : 0);
-  	//printf("index1 %d and index2 %d\n",index1,index2);
-  	int nomatch1=arraylst_size(set1)-(index1);
-  	int nomatch2=arraylst_size(set2)-(index2);
+  	int nomatch1=arraylst_size(initial_set1)-(index1);
+  	int nomatch2=arraylst_size(initial_set2)-(index2);
   	((SEQUENCE_DB_T*)arraylst_get(0,*sequences_db))->excluded_nomatch += nomatch1;
   	((SEQUENCE_DB_T*)arraylst_get(1,*sequences_db))->excluded_nomatch += nomatch2;
-  	int o;
-  	//for (o=0;o<index1;o++){
-  	  //		printf("score1 %f\n",((SEQUENCE_T*)arraylst_get(o,set1))->best_score);
-  	  //	}
-  	//for (i=0;i<index1;i++){
-  	 // printf("i= %d sequence chrom 1 %s best score %f start %d \n",i,((SEQUENCE_T*)arraylst_get(i,set1))->chrom,((SEQUENCE_T*)arraylst_get(i,set1))->best_score,((SEQUENCE_T*)arraylst_get(i,set1))->start);
-
-  	//}
-  	//printf("motif %d",smotif->seq_count);
-    smotif=calculate_distance(set1,set2,smotif,motif1,x_axis,best_bin,0,0,index1,index2);
-    //printf("total %d\n",smotif->total_spacings);
-  	compute_spacing_pvalues(x_axis, best_bin, 1, test_max, pvalue_cutoff,
-  	            motif_evalue_cutoff,smotif);
-  	//printf("best p-value %.75f",smotif->min_pvalue);
-  	//printf("best bin_size %d best_pvalue %.75f bestscore1 %f bestscore2 %f tmp_number %d\n",best_bin,best_of_best_pvalue,best_score1,best_score2,tmp_number);
+  	smotif=calculate_distance(initial_set1,initial_set2,smotif,motif1,x_axis,best_bin,0,0,index1,index2);
+    compute_spacing_pvalues(x_axis, best_bin, 1, test_max, pvalue_cutoff,motif_evalue_cutoff,smotif);
   	*score1=best_score1;
   	*score2=best_score2;
   	*bin_size=best_bin;
   }
   else{
-  	//printf ("binsize %d\n",*bin_size);
+
   	smotif=create_secondary_motif(x_axis, *bin_size, (MOTIF_DB_T*)arraylst_get(1,*motifs_db), (MOTIF_T*)arraylst_get(1,*motifs));
   	test_max = (int)(test_range / *bin_size) + (test_range % *bin_size ? 1 : 0);
-  	//printf("bin %d",*bin_size);
-  	//printf("array1 %d array2 %d",arraylst_size(set1),arraylst_size(set2));
-  	int size1=arraylst_size(set1);
-  	int size2=arraylst_size(set2);
-    //for (i=0;i<arraylst_size(set1);i++){
-  		//printf("sequence chrom 1 %s best score %f start %d \n",((SEQUENCE_T*)arraylst_get(i,set1))->chrom,((SEQUENCE_T*)arraylst_get(i,set1))->best_score,((SEQUENCE_T*)arraylst_get(i,set1))->start);
-
-  	//}
-    ///for (i=0;i<arraylst_size(set2);i++){
-     // printf("sequence chrom 1 %s best score %f start %d \n",((SEQUENCE_T*)arraylst_get(i,set2))->chrom,((SEQUENCE_T*)arraylst_get(i,set2))->best_score,((SEQUENCE_T*)arraylst_get(i,set2))->start);
-
-    //}
-  	//i=0;
-  	//printf("i= %d sequence chrom 2 %s best score %f start %d \n",i,((SEQUENCE_T*)arraylst_get(i,set2))->chrom,((SEQUENCE_T*)arraylst_get(i,set2))->best_score,((SEQUENCE_T*)arraylst_get(i,set2))->start);
-  	//for (i=0;i<arraylst_size(set2);i++){
-  		//printf("i= %d sequence chrom 2 %s best score %f start %d \n",i,((SEQUENCE_T*)arraylst_get(i,set2))->chrom,((SEQUENCE_T*)arraylst_get(i,set2))->best_score,((SEQUENCE_T*)arraylst_get(i,set2))->start);
-
-
-  	//}
-  	//printf("sequence name %s\n",((SEQUENCE_T*)arraylst_get(size1-1,set1))->name);
-  	//printf("sequence name %s\n",((SEQUENCE_T*)arraylst_get(size2-1,set2))->name);
-  	//int o,l;
-  	//for (o=0;o<arraylst_size(set1);o++){
-  		//printf("score1 %f\n",((SEQUENCE_T*)arraylst_get(o,set1))->best_score);
-  	//}
-  	 //printf("total %d",smotif->total_spacings);
-  	smotif=calculate_distance(set1,set2,smotif,motif1,x_axis,*bin_size,0,0,arraylst_size(set1),arraylst_size(set2));
-  	 //printf("total %d",smotif->total_spacings);
-  	// smotif->total_spacings=179;
-    compute_spacing_pvalues(x_axis, *bin_size, 1, test_max, pvalue_cutoff,motif_evalue_cutoff,smotif);
-
-
-  	//printf("binsize %d x_axis%d testmax %d",best_bin,x_axis,test_max);
-  	//printf("max in one bin %d",smotif->max_in_one_bin);
+  	smotif=calculate_distance(initial_set1,initial_set2,smotif,motif1,x_axis,*bin_size,0,0,arraylst_size(initial_set1),arraylst_size(initial_set2));
+  	compute_spacing_pvalues(x_axis, *bin_size, 1, test_max, pvalue_cutoff,motif_evalue_cutoff,smotif);
   	tmp_pvalue=smotif->min_pvalue;
-
   	double *best_pvalue=&tmp_pvalue;
-  	//printf("best %.75f\n",*best_pvalue);
 
   	if(optimize){
-  	  best_bin_size=optimize_binsize(smotif,best_pvalue,pvalue_cutoff,motif_evalue_cutoff,test_range,*motifs,*motifs_db,x_axis);
 
-  	  //printf("best bin_size %d best_pvalue %.75f\n",best_bin_size,*best_pvalue);
+  	  best_bin_size=optimize_binsize(smotif,best_pvalue,pvalue_cutoff,motif_evalue_cutoff,test_range,*motifs,*motifs_db,x_axis);
   	  smotif=create_secondary_motif(x_axis, best_bin_size, (MOTIF_DB_T*)arraylst_get(1,*motifs_db), (MOTIF_T*)arraylst_get(1,*motifs));
   	  test_max = (int)(test_range / best_bin_size) + (test_range % best_bin_size ? 1 : 0);
-  	  //smotif=calculate_distance(set1,set2,smotif,motif1,x_axis,best_bin,0,0,index1,index2);
-  	  smotif=calculate_distance(set1,set2,smotif,motif1,x_axis,best_bin_size,0,0,arraylst_size(set1),arraylst_size(set2));
+  	  smotif=calculate_distance(initial_set1,initial_set2,smotif,motif1,x_axis,best_bin_size,0,0,arraylst_size(initial_set1),arraylst_size(initial_set2));
   	  compute_spacing_pvalues(x_axis, best_bin_size, 1, test_max, pvalue_cutoff,motif_evalue_cutoff,smotif);
   	  *bin_size=best_bin_size;
   	}

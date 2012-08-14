@@ -125,7 +125,7 @@ void output_sequence_database(FILE *xml_output, SEQUENCE_DB_T *db, char *tab, in
  **************************************************************************/
 void output_sequence_database2(FILE *xml_output, SEQUENCE_DB_T *db,SEQUENCE_DB_T *db2, char *tab, int indent, char **buffer, int *buffer_len) {
   output_indent(xml_output, tab, indent);
-  //DEBUG_FMT(NORMAL_VERBOSE, "Source %s Dbname %s loaded=\"%d\" excluded_too_short=\"%d\" excluded_nomatch=\"%d\" excluded_similar=\"%d\" last_modified=\"%s\"\n", db->source,replace_xml_chars2(db->name, buffer, buffer_len, 0, TRUE), db->loaded, db->excluded_tooshort,db->excluded_nomatch,db->excluded_similar, strtok(ctime(&(db->last_mod)), "\n"));
+
   fputs("<sequence_db ", xml_output);
 
   fprintf(xml_output, "name=\"%s\" loaded=\"%d\" excluded_too_short=\"%d\"\n",
@@ -140,7 +140,7 @@ void output_sequence_database2(FILE *xml_output, SEQUENCE_DB_T *db,SEQUENCE_DB_T
   fprintf(xml_output, "source=\"%s\"", replace_xml_chars2(db->source, buffer, buffer_len, 0, TRUE));
   fputs("/>\n", xml_output);
   output_indent(xml_output, tab, indent);
-  //DEBUG_FMT(NORMAL_VERBOSE, "Source %s Dbname %s loaded=\"%d\" excluded_too_short=\"%d\" excluded_nomatch=\"%d\" excluded_similar=\"%d\" last_modified=\"%s\"\n", db->source,replace_xml_chars2(db->name, buffer, buffer_len, 0, TRUE), db->loaded, db->excluded_tooshort,db->excluded_nomatch,db->excluded_similar, strtok(ctime(&(db->last_mod)), "\n"));
+
   fputs("<sequence_db ", xml_output);
 
   fprintf(xml_output, "name=\"%s\" loaded=\"%d\" excluded_too_short=\"%d\"\n",
@@ -161,14 +161,12 @@ void output_sequence_database2(FILE *xml_output, SEQUENCE_DB_T *db,SEQUENCE_DB_T
  **************************************************************************/
 void output_motif_database(FILE *xml_output, MOTIF_DB_T *db, char *tab, int indent, char **buffer, int *buffer_len) {
   output_indent(xml_output, tab, indent);
-  //DEBUG_FMT(NORMAL_VERBOSE, "Dbid %d \n", db->id);
   fputs("<motif_db ", xml_output);
   if (db->id == 0) {
     fputs("id=\"primary_file\"", xml_output);
   } else {
     fprintf(xml_output, "id=\"db%d\"", db->id);
   }
-  //DEBUG_FMT(NORMAL_VERBOSE, "name %s  loaded=\"%d\" excluded=\"%d\" \n", db->name,db->loaded, db->excluded);
   fprintf(xml_output, " name=\"%s\" loaded=\"%d\" excluded=\"%d\" last_modified=\"%s\"\n",
       replace_xml_chars2(db->name, buffer, buffer_len, 0, TRUE), db->loaded, db->excluded, strtok(ctime(&(db->last_mod)), "\n"));
 
