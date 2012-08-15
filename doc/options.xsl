@@ -304,6 +304,13 @@
     By default the maximum allowed length is 250000000.
   </xsl:template>
 
+  <xsl:template match="command-option[@name='max-strand']">
+    <code>--max-strand</code>
+    - If matches on both strands at a given position satisfy the output threshold,
+    only report the match for the strand with the higher score.
+    By default both matches are reported.
+  </xsl:template>
+
   <xsl:template match="command-option[@name='last']">
     <code>--last <code><i>&lt;max&gt;</i></code></code>
     - Use only scores of (up to) last &lt;n&gt; sequence
