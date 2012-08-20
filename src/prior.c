@@ -20,7 +20,7 @@ static BOOLEAN first_time = TRUE;
 // for getting rid of gcc's annoying warn_unused_result
 static inline void ignore_value (int i) { (void) i; }
 static inline void ignore_ptr (void* p) { (void) p; } 
-static inline void test_value (int test) { if (test) die("IO function failed\n"); }
+static inline void test_value (int test) { if (!test) die("IO function failed\n"); }
 
 #define LogAddLog(x, y) ((x) > (y) ? LogAddLog1((x),(y)) : LogAddLog1((y),(x)))
 #define LogAddLog1(x,y) ((x)-(y) > BITS ? (x) : (x) + log(1+exp((y)-(x))))

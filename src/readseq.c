@@ -256,7 +256,7 @@ const char compl[] = " !\"#$%&'()*+,-./0123456789:;<=>?@TVGHNNCDNNMNKNNYRYSAABWN
 static inline void ignore_value (int i) { (void) i; }
 static inline void ignore_ptr (void* p) { (void) p; } 
 static inline void test_value (int test) { 
-  if (test) {
+  if (!test) {
     fprintf(stderr, "FATAL: IO function failed\n"); exit(1); 
   }
 }
