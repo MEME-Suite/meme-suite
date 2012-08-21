@@ -272,7 +272,7 @@ void *arraylst_remove_range(int index, int count, void (*optional_item_destructo
   // destroy the items if we can
   if (optional_item_destructor != NULL) {
     item = NULL;
-    arraylst_apply(optional_item_destructor, arraylst);
+    arraylst_apply_range(optional_item_destructor, index, count, arraylst);
   } else {
     // get the item to return
     item = arraylst->array[index];

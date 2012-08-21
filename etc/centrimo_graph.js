@@ -342,7 +342,7 @@ var CentrimoGraph = function(rset, window_weights, fine_text, start, end) {
     }
     this.lines.push(new CentrimoLine(result.name, result.sig, result.colour, [], line_thickness, true, x, y));
     if (result.has_neg) {
-      this.lines.push(new CentrimoLine(result.name, result.sig, result.colour, [6,4], 2, false, x, y_neg));
+      this.lines.push(new CentrimoLine(result.name, result.sig, result.colour, [6,4], 2, false, x.slice(0), y_neg));
     }
     if (positions > 0) {
       if (typeof trim_right === "undefined") {

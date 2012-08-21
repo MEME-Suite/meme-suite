@@ -1,9 +1,11 @@
 <!doctype html>
 <html>
   <head>
+    <meta charset="UTF-8">
     <title>Centrimo</title>
     <script src="centrimo_data.js"></script>
     <script src="constants.js"></script>
+    <script src="utilities.js"></script>
     <script src="eps_context.js"></script>
     <script src="motif_logo.js"></script>
     <script src="centrimo_graph.js"></script>
@@ -407,10 +409,13 @@
         </div>
         <div style="float:right; width:30%">
           <div id="seq_area">
-            <h4>Matching sequences (over <span id="ins_seqN"></span>) <div class="help" onclick="help_popup(this, 'pop_SMmotifs')"></div></h4>
-              <script>$("ins_seqN").innerHTML = data['sequence_db']['count'];</script>
-            <h5>Union: <span id="matching_union_number">0</span> sequences (<span id="matching_union_percentage">0</span>%).</h5>
-            <h5>Intersection: <span id="matching_intersection_number">0</span> sequences (<span id="matching_intersection_percentage">0</span>%).</h5>
+            <h4>Matching sequences (over <span id="ins_seqN"></span>) 
+              <div class="help" onclick="help_popup(this, 'pop_SMmotifs')"></div></h4>
+            <script>$("ins_seqN").innerHTML = data['sequence_db']['count'];</script>
+            <h5>Union: <span id="matching_union_number">0</span> sequences 
+              (<span id="matching_union_percentage">0</span>%).</h5>
+            <h5>Intersection: <span id="matching_intersection_number">0</span>
+              sequences (<span id="matching_intersection_percentage">0</span>%).</h5>
                     <textarea id="matching_intersection_sequences" rows="10" cols="50" readonly></textarea>
                     </div>
           <h4>Sort &amp; Filter</h4>

@@ -13,7 +13,6 @@
 #include <string.h>
 #include <math.h>
 #include <stdlib.h>
-#include <libgen.h> // for basename
 #include "matrix.h"
 #include "alphabet.h"
 #include "binomial.h"
@@ -70,7 +69,9 @@ const char* CENTRIMO_USAGE =
   "                               due to multiple tests;\n"
   "                               default: false\n"
   "     --ethresh <thresh>       evalue threshold for including in results;\n"
-  "                               default: %g\n"
+  "                               results with p-values larger than 0.5 will not\n"
+  "                               be included even if the e-value threshold would\n"
+  "                               allow it; default: %g\n"
   "     --maxbin <width>         maximum width of the central region (bin) to\n"
   "                               consider; default: use the sequence length\n"
   "     --norc                   do not scan with the reverse complement motif\n"
@@ -90,6 +91,9 @@ const char* CENTRIMO_USAGE =
   "     --disc                   use the Fisher exact test instead of the\n"
   "                               Binomial function to compare the control and\n"
   "                               the treatment (--neg FILE);\n"
+  "                               default: false\n"
+  "     --mcc                    calculate Matthew's correlation coefficient for\n"
+  "                               any enriched regions; requires --neg;\n"
   "                               default: false\n"
   "     --verbosity [1|2|3|4]    verbosity of output: 1 (quiet) - 4 (dump);\n"
   "                               default: %d\n"
@@ -113,22 +117,23 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 typedef struct options {
   ALPH_T alphabet; // Alphabet (DNA only for the moment)
 
-  BOOLEAN_T allow_clobber; // Allow overwritting of files in output directory.
+  BOOLEAN_T allow_clobber; // Allow overwriting of files in output directory.
   BOOLEAN_T scan_both_strands; // Scan forward and reverse strands.
   BOOLEAN_T flip; // score given and RC strand with given motif
   BOOLEAN_T local; // Compute the enrichment of all bins
   BOOLEAN_T noseq; // Do not store sequences in HTML output
   BOOLEAN_T neg_sequences; // Use a set of negative sequences
   BOOLEAN_T disc; // Use Fisher Exact Test
+  BOOLEAN_T mcc; // Calculate Matthews Corrlelation Coefficent
   BOOLEAN_T optimize_score;
   RBTREE_T *selected_motifs; // IDs of requested motifs.
 
   char* description; // description of job
   char* desc_file; // file containing description
-  char* bg_source; // Name of file file containg background freq.
+  char* bg_source; // Name of file file containing background freq.
   char* output_dirname; // Name of the output directory
-  char* seq_source; // Name of file containg sequences.
-  char* negseq_source; // Name of file containg sequences.
+  char* seq_source; // Name of file containing sequences.
+  char* negseq_source; // Name of file containing sequences.
 
   ARRAYLST_T* motif_sources; // Names of files containing motifs.
   int seq_len; // Only accept sequences with this length
@@ -164,84 +169,97 @@ typedef struct counts {
   double *sites; // there are ((2 * seqlen) - 1) sites
 } SITE_COUNTS_T;
 
-// Tuple of integers for overlap calculation
-typedef struct tuple_overlap {
-  int n1;
-  int n2;
-} TUPLE_OVERLAP_T;
-
-typedef struct stats {
-  MOTIF_DB_T* db; // motif database
-  MOTIF_T* motif;
-  long total_sites;
-  double max_prob;
-  int all_window; // window that contains all bins
-  double central_sites; // bin sites
-  int central_window; /// bin width
-  double central_prob;
+typedef struct win_stats {
+  // what is the minimum site score
+  double site_score_threshold;
+  // where is the window
+  int center;
+  int spread; // this value is >= 1 and odd
+  // how many sites appear in the window?
+  double sites;
+  double neg_sites;
+  // how significant is the window? (possibly compared to the negatives)
   double log_pvalue;
   double log_adj_pvalue;
-  int bin_location;
-  int n_windows_tested; // number of tested windows for a single stat
-  ARRAYLST_T* IDSequences_motifs_in_bin; // array of sequence IDs matching motif in the best bin
-  double negative_central_sites; // negative bin sites
-  double negative_binomial;
-  double MCC_result;
-  double score;
+  // significance of the same window in the negative set if it exists
+  double neg_log_pvalue;
+  double neg_log_adj_pvalue;
+  // how different is the negative set?
+  double mcc; // Matthews correlation coefficient
+} WIN_STATS_T;
+
+typedef struct motif_stats {
+  MOTIF_DB_T* db; // motif database
+  MOTIF_T* motif;
+  ARRAYLST_T *windows;
+  RBTREE_T* seq_ids;
+  // how many tests have been done?
+  int n_tests;
+  // what was the scoring threshold used?
+  double score_threshold;
+  // how many sites are found for this motif?
+  long sites;
+  long neg_sites;
 } MOTIF_STATS_T;
 
 typedef struct struc_score {
   double score;
   int sequence_number;
-  ARRAYLST_T* positions;
+  int* position;
+  int num_positions;
 } SCORE_T;
+
+typedef struct buffer {
+  SEQ_SITES_T* sites;
+  SITE_COUNTS_T* pos_counts;
+  SITE_COUNTS_T* neg_counts;
+  SITE_COUNTS_T* pos_c_counts;
+  SITE_COUNTS_T* neg_c_counts;
+} CENTRIMO_BUFFER_T;
 
 #define SCORE_BLOCK 20
 
 /*************************************************************************
  * Routines to destroy data
  *************************************************************************/
-static void destroy_Int(void *Int) {
-  int* int_cast = (int*) Int;
-  free(int_cast);
-}
 static void destroy_score(void *score) {
   SCORE_T *score_cast = (SCORE_T*) score;
-  arraylst_destroy(destroy_Int, score_cast->positions);
+  free(score_cast->position);
   free(score_cast);
 }
-static void destroy_stats(void *stats) {
-  MOTIF_STATS_T *stats_cast = (MOTIF_STATS_T*) stats;
-  free(stats_cast);
+static void destroy_window(void *w) {
+  WIN_STATS_T *win = (WIN_STATS_T*)w;
+  memset(win, 0, sizeof(WIN_STATS_T));
+  free(win);
 }
-static void destroy_ID(void *Char) {
-  char *char_cats = (char*) Char;
-  free(char_cats);
+static void destroy_stats(void *s) {
+  MOTIF_STATS_T *stats;
+  if (!s) return;
+  stats = (MOTIF_STATS_T*)s;
+  arraylst_destroy(destroy_window, stats->windows);
+  if (stats->seq_ids) rbtree_destroy(stats->seq_ids);
+  memset(stats, 0, sizeof(MOTIF_STATS_T));
+  free(stats);
 }
 
 /*************************************************************************
- * Compare two motif_stats in an arraylst
- *	1) on log_adj_pvalue (< numerical)
- *	2) then on log_pvalue (< numerical)
- *	3) then on motif name (< alphabetical)
- * Takes pointers to pointers to MOTIF_STATS_T.
+ * Compare two window statistics in an arraylst
+ * Takes pointers to pointers to WIN_STATS_T.
  *************************************************************************/
-static int motif_stats_compare_pval(const void *s1, const void *s2) {
-  MOTIF_STATS_T *m_stats1, *m_stats2;
-  double diff1;
-  int diff2;
-  int diff3;
-  m_stats1 = *((MOTIF_STATS_T**) s1);
-  m_stats2 = *((MOTIF_STATS_T**) s2);
-  diff1 = m_stats1->log_adj_pvalue - m_stats2->log_adj_pvalue;
-  if (diff1 != 0)
-    return (diff1 < 0 ? -1 : 1);
-  diff2 = m_stats1->log_pvalue - m_stats2->log_pvalue;
-  if (diff2 != 0)
-    return (diff2 < 0 ? -1 : 1);
-  return m_stats1->db->id - m_stats2->db->id;
-  diff3 = strcmp(get_motif_id(m_stats1->motif), get_motif_id(m_stats2->motif));
-  return diff3;
+static int window_stats_compare_pvalue(const void *w1, const void *w2) {
+  WIN_STATS_T *win1, *win2;
+  double pv_diff;
+  int spread_diff;
+  win1 = *((WIN_STATS_T**) w1);
+  win2 = *((WIN_STATS_T**) w2);
+  // sort by p-value ascending
+  pv_diff = win1->log_adj_pvalue - win2->log_adj_pvalue;
+  if (pv_diff != 0) return (pv_diff < 0 ? -1 : 1);
+  // sort by window size ascending
+  spread_diff = win1->spread - win2->spread;
+  if (spread_diff != 0) return spread_diff;
+  // sort by position
+  return win1->center - win2->center;
 }
 
 /*************************************************************************
@@ -260,14 +278,6 @@ static int compare_score(const void * a, const void * b) {
   }
   return 0;
 }
-// Compare integers
-static int compare_numbers(const void * a, const void * b) {
-  double *int_a;
-  double *int_b;
-  int_a = *((double**) a);
-  int_b = *((double**) b);
-  return (*int_a > *int_b) ? -1 : 1;
-}
 
 /***********************************************************************
  Free memory allocated in options processing
@@ -283,7 +293,7 @@ static void cleanup_options(CENTRIMO_OPTIONS_T *options) {
 static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *options) {
 
   // Define command line options.
-  const int num_options = 20;
+  const int num_options = 21;
   cmdoption const centrimo_options[] = { 
     {"bgfile", REQUIRED_VALUE}, 
     {"o", REQUIRED_VALUE}, 
@@ -303,6 +313,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     {"noseq", NO_VALUE},
     {"neg", REQUIRED_VALUE},
     {"disc", NO_VALUE},
+    {"mcc", NO_VALUE},
     {"verbosity", REQUIRED_VALUE},
     {"optimize_score", NO_VALUE} 
   };
@@ -318,6 +329,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   options->noseq = FALSE;
   options->neg_sequences = FALSE;
   options->disc = FALSE;
+  options->mcc = FALSE;
   options->optimize_score = FALSE;
   options->description = NULL;
   options->desc_file = NULL;
@@ -353,7 +365,8 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     else if (c < 0) {
       (void) simple_getopterror(&message);
       fprintf(stderr, "Error processing command line options (%s)\n", message);
-      fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH, DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
+      fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
+          DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
       exit(EXIT_FAILURE);
     }
     if (strcmp(option_name, "bgfile") == 0) {
@@ -422,14 +435,32 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     else if (strcmp(option_name, "disc") == 0) {
       options->disc = TRUE;
     }
+    else if (strcmp(option_name, "mcc") == 0) {
+      options->mcc = TRUE;
+    }
     else if (strcmp(option_name, "verbosity") == 0) {
       verbosity = atoi(option_value);
     }
   }
   // Must have sequence and motif file names
   if (argc < option_index + 2) {
-    fprintf(stderr, "Sequences and motifs are both required\n");
-    fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH, DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
+    fputs("Sequences and motifs are both required\n", stderr);
+    fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
+        DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
+    exit(EXIT_FAILURE);
+  }
+  if (options->disc && !options->neg_sequences) {
+    fputs("A fasta file must be supplied for the negative dataset (--neg FILE)"
+        " to use the Fisher Exact Test.\n", stderr);
+    fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
+        DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
+    exit(EXIT_FAILURE);
+  }
+  if (options->mcc && !options->neg_sequences) {
+    fputs("A fasta file must be supplied for the negative dataset (--neg FILE)"
+        " to calculate Matthews correlation coefficient.\n", stderr);
+    fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
+        DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
     exit(EXIT_FAILURE);
   }
 
@@ -442,10 +473,13 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
 }
 
 /*************************************************************************
+ * score_motif_site
+ *
  * Calculate the log odds score for a single motif-sized window.
+ * return the score in the variable score.
  *************************************************************************/
-static inline BOOLEAN_T score_motif_site(ALPH_T alph, char *seq, PSSM_T *pssm, double *score // OUT
-    ) {
+static inline BOOLEAN_T score_motif_site(ALPH_T alph, char *seq, PSSM_T *pssm,
+    double *score) {
   int asize = alph_size(alph, ALPH_SIZE);
   MATRIX_T* pssm_matrix = pssm->matrix;
   double scaled_log_odds = 0.0;
@@ -462,22 +496,24 @@ static inline BOOLEAN_T score_motif_site(ALPH_T alph, char *seq, PSSM_T *pssm, d
       return FALSE;
     scaled_log_odds += get_matrix_cell(motif_position, aindex, pssm_matrix);
   }
+  // Handle scores that are out of range
+  if (((int)scaled_log_odds) >= get_array_length(pssm->pv)) {
+    scaled_log_odds = (double)(get_array_length(pssm->pv) - 1);
+  }
 
   //*score = get_unscaled_pssm_score(scaled_log_odds, pssm);
-  *score = scaled_to_raw(scaled_log_odds, get_pssm_w(pssm), get_pssm_scale(pssm),get_pssm_offset(pssm));
+  *score = scaled_to_raw(scaled_log_odds, get_pssm_w(pssm), 
+      get_pssm_scale(pssm), get_pssm_offset(pssm));
 
-  // Handle scores that are out of range
-  if ((int) scaled_log_odds >= get_array_length(pssm->pv)) {
-    scaled_log_odds = (float) (get_array_length(pssm->pv) - 1);
-    *score = scaled_to_raw(scaled_log_odds, pssm->w, pssm->scale, pssm->offset);
-  }
   return TRUE;
 }
 
 /*************************************************************************
+ * track_site
+ *
  * Keep track of any sites which have the best score seen
  *************************************************************************/
-static void track_site(SEQ_SITES_T* seq_sites, double score, int start, char strand) {
+static inline void track_site(SEQ_SITES_T* seq_sites, double score, int start, char strand) {
   SEQ_SITE_T *site;
   // don't bother recording worse scores
   if (score < seq_sites->best)
@@ -499,11 +535,15 @@ static void track_site(SEQ_SITES_T* seq_sites, double score, int start, char str
 }
 
 /*************************************************************************
+ * score_sequence
+ *
  * Calculate the log-odds score for each possible motif site in the
  * sequence and record the sites of the best. Apply a count to each
  * best site and increment the total site count.
  *************************************************************************/
-static void score_sequence(CENTRIMO_OPTIONS_T *options, SEQ_T* sequence, PSSM_T* pssm, PSSM_T* rev_pssm, SEQ_SITES_T* seq_sites, int seq_number, ARRAYLST_T* scores) {
+static void score_sequence(CENTRIMO_OPTIONS_T *options, SEQ_T* sequence, 
+    PSSM_T* pssm, PSSM_T* rev_pssm, SEQ_SITES_T* seq_sites, int seq_number,
+    ARRAYLST_T* scores) {
   char *raw_seq, *seg;
   int i, L, w, pos;
   double score;
@@ -540,356 +580,195 @@ static void score_sequence(CENTRIMO_OPTIONS_T *options, SEQ_T* sequence, PSSM_T*
     SCORE_T* new_score = mm_malloc(sizeof(SCORE_T));
     new_score->sequence_number = seq_number;
     new_score->score = seq_sites->best;
-    new_score->positions = arraylst_create();
-    // add 1/n_ties to each tied position's count,
-    // averaging rather than random choice
-    count = (double) 1.0 / (double) seq_sites->used;
+    new_score->position = mm_malloc(sizeof(int) * seq_sites->used);
+    new_score->num_positions = seq_sites->used;
     for (i = 0; i < seq_sites->used; i++) {
       site = seq_sites->sites + i;
       if (!options->flip || site->strand == '+') {
         //pos = 2 * (site->start + w/2 - 1/2); // a motif of width 1 can have sites at the first index
         pos = 2 * site->start + w - 1; // a motif of width 1 can have sites at the first index
-      }
-      else {
+      } else {
         //pos = 2 * (L - (site->start + w/2) - 1; // a motif of width 1 can have sites at the first index
         pos = 2 * (L - site->start) - w - 1;
       }
-      //record the count
-      int *pos_copy;
-      pos_copy = mm_malloc(sizeof(int));
-      *pos_copy = pos;
-      arraylst_add(pos_copy, new_score->positions);
+      new_score->position[i] = pos;
     }
     arraylst_add(new_score, scores);
   }
 }
 
 /*************************************************************************
- * Compute the enrichment of a central window
+ * score_sequences
+ *
+ * Score all the sequences and store the best location(s) in each sequence
+ * that score better than the threshold in a list. Sort and return the list
+ * so the best scores are at the start.
+ **************************************************************************/
+static ARRAYLST_T* score_sequences(CENTRIMO_OPTIONS_T *options, 
+    CENTRIMO_BUFFER_T* buffer, SEQ_T** sequences, int seqN, 
+    PSSM_T* pos_pssm, PSSM_T* rev_pssm) {
+  ARRAYLST_T *scores;
+  int i;
+  scores = arraylst_create();
+  for (i = 0; i < seqN; i++) {
+    score_sequence(options, sequences[i], 
+        pos_pssm, rev_pssm, buffer->sites, i, scores);
+  }
+  arraylst_qsort(compare_score, scores);
+  return scores;
+}
+
+/*************************************************************************
+ * window_binomial
+ *
+ * Compute the binomial enrichment of a window
  *************************************************************************/
-static double window_enrichment(int window, double window_sites, long total_sites, int bins, int max_bins) {
+static inline double window_binomial(double window_sites, long total_sites,
+    int bins, int max_bins) {
   // p-value vars
-  double log_p_value;
+  double log_p_value, n_trials, n_successes, p_success;
   // calculate the log p-value
   if (window_sites == 0 || bins == max_bins) {
     log_p_value = 0; // pvalue of 1
-  }
-  else {
-    double n_trials, n_successes, p_success;
+  } else {
     n_trials = (double) total_sites;
     n_successes = window_sites;
     p_success = (double) bins / (double) max_bins;
     log_p_value = log_betai(n_successes, n_trials - n_successes + 1.0, p_success);
-    DEBUG_FMT(DUMP_VERBOSE, "window: %4d p_success: %20.15e "
-    "successes: %10.4f trials: %5.0f log_p-value: %10.5e\n", window, p_success, n_successes, n_trials, log_p_value);
   }
   return log_p_value;
 }
 
 /*************************************************************************
- * MCC
+ * window_FET
  *
- * Compute the Matthews Coefficient Correlation
+ * Compute the fisher exact test on a window
  *************************************************************************/
-static double MCC(double bin_sites, double total_sites, double neg_bin_sites, double neg_total_sites) {
-  /*
-   TP = bin_sites;
-   FP = neg_bin_sites;
-   FN = total_sites - bin_sites;
-   TN = neg_total_sites - neg_bin_sites;
-   */
-  double denominator = ((bin_sites) + (neg_bin_sites)) * ((bin_sites) + (total_sites - bin_sites)) * ((neg_total_sites - neg_bin_sites) + (neg_bin_sites)) * ((neg_total_sites - neg_bin_sites) + (total_sites - bin_sites));
-  return (denominator == 0) ? 0 : ((bin_sites) * (neg_total_sites - neg_bin_sites) - (neg_bin_sites) * (total_sites - bin_sites)) / sqrt(denominator);
+static inline double window_FET(double window_sites, long total_sites, 
+    double neg_window_sites, long neg_total_sites) {
+  // I'm not sure the rounds below are required, and if they are,
+  // shouldn't they be in the function itself as it takes double type?
+  // They were in Tom's implementation so for now I'm keeping them.
+  return getLogFETPvalue(
+      ROUND(window_sites),
+      total_sites, 
+      ROUND(neg_window_sites), 
+      neg_total_sites, 
+      1 // skips expensive calculation for p-values > 0.5, just returns 0.
+    );
 }
 
 /*************************************************************************
- * Create and return an empty counts struct
+ * window_MCC
+ *
+ * Compute the Matthews Correlation Coefficient of a window
  *************************************************************************/
-static inline SITE_COUNTS_T create_empty_count(int seqlen) {
+static inline double window_MCC(double window_sites, long total_sites, 
+    double neg_window_sites, long neg_total_sites) {
+  double TP, FP, FN, TN, base_sqr;
+  TP = window_sites;
+  FP = neg_window_sites;
+  FN = total_sites - window_sites;
+  TN = neg_total_sites - neg_window_sites;
+  if ((base_sqr = (TP + FP) * (TP + FN) * (TN + FP) * (TN + FN)) == 0) {
+    return 0;
+  } else {
+    return ((TP * TN) - (FP * FN)) / sqrt(base_sqr);
+  }
+}
+
+
+/*************************************************************************
+ * Accumulate a counts struct
+ *************************************************************************/
+static inline void accumulate_site_counts(SITE_COUNTS_T* counts, 
+    SITE_COUNTS_T* target) {
   int i;
-  SITE_COUNTS_T counts;
-  counts.allocated = ((2 * seqlen) - 1);
-  counts.sites = mm_malloc(sizeof(double) * counts.allocated);
-  // reset the counts
-  for (i = 0; i < counts.allocated; i++)
-    counts.sites[i] = 0;
-  counts.total_sites = 0;
+  assert(counts->allocated == target->allocated);
+  target->total_sites = counts->total_sites;
+  target->sites[0] = counts->sites[0];
+  for (i = 1; i < counts->allocated; i++) {
+    target->sites[i] = target->sites[i-1] + counts->sites[i];
+  }
+}
+/*************************************************************************
+ * Reset a counts struct
+ *************************************************************************/
+static inline void reset_site_counts(SITE_COUNTS_T* counts) {
+  int i;
+  for (i = 0; i < counts->allocated; i++) counts->sites[i] = 0;
+  counts->total_sites = 0;
+}
+/*************************************************************************
+ * Create and zero a counts struct
+ *************************************************************************/
+static inline SITE_COUNTS_T* create_site_counts(int seqlen) {
+  int i;
+  SITE_COUNTS_T* counts;
+  counts = mm_malloc(sizeof(SITE_COUNTS_T));
+  counts->allocated = ((2 * seqlen) - 1);
+  counts->sites = mm_malloc(sizeof(double) * counts->allocated);
+  reset_site_counts(counts);
   return counts;
 }
 
 /*************************************************************************
- * Create and return an empty stat struct
+ * Destroy the site counts struct
  *************************************************************************/
-static inline MOTIF_STATS_T* create_empty_stat(MOTIF_DB_T* db, MOTIF_T* motif, SITE_COUNTS_T* counts, double max_sites, int max_bins, int is_centered, int sequence_length, int position, double score) {
-  MOTIF_STATS_T* stats;
-  stats = mm_malloc(sizeof(MOTIF_STATS_T));
-  stats->db = db;
-  stats->motif = motif;
-  stats->total_sites = counts->total_sites;
-  stats->max_prob = 0;
-  stats->central_sites = 0;
-  stats->central_prob = 0.0;
-  stats->central_window = 0;
-  stats->log_adj_pvalue = 0;
-  stats->n_windows_tested = 0;
-  stats->max_prob = (counts->total_sites == 0 ? 0 : max_sites / (double) counts->total_sites);
-  stats->all_window = max_bins - is_centered;
-  stats->bin_location = (position / 2) - sequence_length / 2;
-  stats->log_pvalue = BIG;
-  stats->negative_central_sites = 0;
-  stats->negative_binomial = 0;
-  stats->MCC_result = 0;
-  stats->score = score;
-  return stats;
-}
-
-/*************************************************************************
- * compute_stats
- *
- * Computes the enrichment of a single motif in each window
- * centered at a given position.
- * If fisher==TRUE, does discriminative enrichment between the
- * positive and negative sequences.  Otherwise, does local
- * enrichment (window vs rest of sequence).
- *************************************************************************/
-static ARRAYLST_T* compute_stats(int max_window, // maximum window width to try
-    int sequence_length, // length of all input sequences
-    MOTIF_DB_T* db, // Motif database
-    MOTIF_T* motif, // Motif
-    SITE_COUNTS_T* counts, // Site values for all sequences using the specific motif
-    int position, // position of the center of the window
-    BOOLEAN_T fisher, // Do discriminative enrichment if TRUE
-    SITE_COUNTS_T* negative_counts, // Site values for all NEGATIVE sequences using the specific motif
-    double score) {
-  double window_counts, negative_window_counts, max_sites, log_p_value;
-  int i, big_window, bins, window;
-  int n_windows_tested = 0;
-  ARRAYLST_T* array_stats = arraylst_create();
-  MOTIF_STATS_T* stats;
-  // get the number of bins that the motif could possibly have landed in
-  int max_bins = sequence_length - get_motif_length(motif) + 1;
-  // determine if this motif can have sites in a completely central bin
-  int is_centered = (max_bins % 2);
-  // the index of the bin in the center
-  int middle = position - 1;
-  // find the largest site count
-  max_sites = 0;
-  for (i = 0; i < counts->allocated; i++) {
-    if (max_sites < counts->sites[i])
-      max_sites = counts->sites[i];
-  }
-  // calculate the biggest window which might have a p-value
-  big_window = max_bins - is_centered - 2;
-  // check that max window is ok
-  if (max_window == -1 || max_window > big_window)
-    max_window = big_window;
-  if (max_window < 0) {
-    fprintf(stderr, "Return an empty stats because max window < 0!\n");
-    stats = (MOTIF_STATS_T*) create_empty_stat(db, motif, counts, max_sites, max_bins, is_centered, sequence_length, position, score);
-    arraylst_add(stats, array_stats);
-    return array_stats; // no windows to test!
-  }
-
-  //ensure it is replaced by the loop
-  window_counts = 0;
-  negative_window_counts = 0;
-  bins = 0;
-  if (is_centered) { // test the central window
-    bins++;
-    stats = (MOTIF_STATS_T*) create_empty_stat(db, motif, counts, max_sites, max_bins, is_centered, sequence_length, position, score);
-    n_windows_tested++;
-    window_counts = counts->sites[middle];
-    if (fisher) { // compute the Fisher Exact Test
-      negative_window_counts = negative_counts->sites[middle];
-      stats->MCC_result = MCC(ROUND(window_counts), ROUND(counts->total_sites), ROUND(negative_window_counts), ROUND(negative_counts->total_sites));
-      stats->log_pvalue = getLogFETPvalue( // FET main function
-          ROUND(window_counts),// positive successes
-          ROUND(counts->total_sites), // positives
-          ROUND(negative_window_counts), // negative successes
-          ROUND(negative_counts->total_sites), // negatives
-          1 // allows short-circuit computation
-          );
-      stats->negative_central_sites = negative_window_counts;
-      stats->negative_binomial = window_enrichment(0, negative_window_counts, negative_counts->total_sites, bins, max_bins);
-    }
-    else
-      // compute the Binomial test
-      stats->log_pvalue = window_enrichment(0, window_counts, counts->total_sites, bins, max_bins);
-    stats->central_sites = window_counts;
-    stats->central_prob = (double) bins / (double) max_bins;
-    arraylst_add(stats, array_stats);
-  }
-  // find the best window by trying all possible windows
-  for (bins += 2, window = bins - 1; window <= max_window; bins += 2, window += 2) {
-    stats = (MOTIF_STATS_T*) create_empty_stat(db, motif, counts, max_sites, max_bins, is_centered, sequence_length, position, score);
-    n_windows_tested++;
-    window_counts += counts->sites[middle - window];
-    window_counts += counts->sites[middle + window];
-    if (fisher) { // compute the Fisher Exact Test
-      negative_window_counts += negative_counts->sites[middle - window];
-      negative_window_counts += negative_counts->sites[middle + window];
-      stats->MCC_result = MCC(ROUND(window_counts), ROUND(counts->total_sites), ROUND(negative_window_counts), ROUND(negative_counts->total_sites));
-      stats->log_pvalue = getLogFETPvalue( // FET main function
-          ROUND(window_counts),// positive successes
-          ROUND(counts->total_sites), // positives
-          ROUND(negative_window_counts), // negative successes
-          ROUND(negative_counts->total_sites), // negatives
-          1 // allows short-circuit computation
-          );
-      stats->negative_central_sites = negative_window_counts;
-      stats->negative_binomial = window_enrichment(window, negative_window_counts, negative_counts->total_sites, bins, max_bins);
-    }
-    else
-      // compute the Binomial test
-      stats->log_pvalue = window_enrichment(window, window_counts, counts->total_sites, bins, max_bins);
-
-    stats->central_window = window;
-    stats->central_sites = window_counts;
-    stats->central_prob = (double) bins / (double) max_bins;
-    arraylst_add(stats, array_stats);
-  }
-  if (arraylst_size(array_stats) == 0) {
-    stats = create_empty_stat(db, motif, counts, max_sites, max_bins, is_centered, sequence_length, position, score);
-    arraylst_add(stats, array_stats);
-    return array_stats;
-  }
-  for (i = 0; i < arraylst_size(array_stats); i++) { // for each stat
-    stats = (MOTIF_STATS_T*) arraylst_get(i, array_stats);
-    stats->n_windows_tested = n_windows_tested; // associate the correct number of windows tested
-  }
-  arraylst_qsort(motif_stats_compare_pval, array_stats);
-  stats = arraylst_get(0, array_stats);
-  DEBUG_FMT(HIGHER_VERBOSE, "best bin: loc %d width %d bin_sites: %g total_sites: %ld "
-  "p_success %.5f p-value: %.2e windows_tested: %d max_window %d score %f\n", stats->bin_location, stats->central_window+1, stats->central_sites, stats->total_sites, stats->central_prob, stats->log_pvalue, stats->n_windows_tested, max_window, score);
-  return array_stats;
-}
-
-/*************************************************************************
- * redundant_score
- *
- * Returns TRUE if a given score already exists in an arraylst, FALSE
- * otherise
- *************************************************************************/
-static BOOLEAN_T redundant_score(ARRAYLST_T* scores, double score) {
-  int i;
-  SCORE_T *score_T = NULL;
-  for (i = 0; i < arraylst_size(scores); i++) {
-    score_T = (SCORE_T*) arraylst_get(i, scores);
-    if (score == score_T->score) {
-      return TRUE;
-    }
-  }
-  return FALSE;
-}
-
-/*************************************************************************
- * existing_scores
- *
- * Return an arraylst of existing scores between two arraylst of scores
- *************************************************************************/
-static ARRAYLST_T* existing_scores(ARRAYLST_T* scores1, ARRAYLST_T* scores2) {
-  ARRAYLST_T* different_scores = arraylst_create();
-  SCORE_T* score = NULL;
-  int i;
-  if (scores1 != NULL) {
-    for (i = 0; i < arraylst_size(scores1); i++) {
-      score = (SCORE_T*) arraylst_get(i, scores1);
-      if (!redundant_score(different_scores, score->score)) {
-        double *score_copy;
-        score_copy = mm_malloc(sizeof(double));
-        *score_copy = score->score;
-        arraylst_add(score_copy, different_scores);
-      }
-    }
-  }
-  if (scores2 != NULL) {
-    for (i = 0; i < arraylst_size(scores2); i++) {
-      score = (SCORE_T*) arraylst_get(i, scores2);
-      if (!redundant_score(different_scores, score->score)) {
-        double *score_copy;
-        score_copy = mm_malloc(sizeof(double));
-        *score_copy = score->score;
-        arraylst_add(score_copy, different_scores);
-      }
-    }
-  }
-  arraylst_qsort(compare_numbers, different_scores);
-  return different_scores;
-}
-
-/*************************************************************************
- * calculate_overlap
- *
- * Returns the number of overlapping values between two tuples of numbers
- *************************************************************************/
-static int calculate_overlap(TUPLE_OVERLAP_T tuple1, TUPLE_OVERLAP_T tuple2) {
-  int i, score = 0, mini, maxi;
-  TUPLE_OVERLAP_T other_tuple;
-  if (MIN(tuple1.n1,tuple2.n1) == tuple1.n1) { // Catch the minimal value and assign which is the other tuple
-    mini = tuple1.n1;
-    maxi = tuple1.n2;
-    other_tuple = tuple2;
-  }
-  else {
-    mini = tuple2.n1;
-    maxi = tuple2.n2;
-    other_tuple = tuple1;
-  }
-
-  for (i = mini; i <= maxi; i++) { // For every numbers in a tuple
-    if (i == other_tuple.n1 && other_tuple.n1 <= other_tuple.n2) { // If this number exists in the other tuple
-      score++; // Increase overlap
-      other_tuple.n1++; // This number exists in both tuples, check that the next number (+1) also exists in both tuples
-    }
-  }
-  return score;
+static inline void destroy_site_counts(SITE_COUNTS_T* counts) {
+  free(counts->sites);
+  memset(counts, 0, sizeof(SITE_COUNTS_T));
 }
 
 /*************************************************************************
  * remove_redundant
  *
- * Given an arraylst of stats struct, it will remove all duplicated results
- * based on bin locations and bin width
+ * Given a list of windows sorted best to worst, remove any that overlap
+ * with a better one.
  *************************************************************************/
-static void remove_redundant(ARRAYLST_T* array_stats) {
-  if (arraylst_size(array_stats) < 2) // No need to continue if there is less than two stats
-    return;
-  int maximum_allowed_overlap = 0; // Defines the maximum allowed overlap between stats
-  int overlap;
-  int i = 1, j;
-  MOTIF_STATS_T* current_stats, *best_stats;
-  while (i < arraylst_size(array_stats)) { // For each stats (tested stats)
-    current_stats = (MOTIF_STATS_T*) arraylst_get(i, array_stats);
-    // Create the tuple
-    TUPLE_OVERLAP_T tuple_current = { current_stats->bin_location - (current_stats->central_window + 1) / 2, current_stats->bin_location + (current_stats->central_window + 1) / 2 };
-    for (j = 0; j < i; j++) { // For each stats better than the tested one (better stats)
-      best_stats = (MOTIF_STATS_T*) arraylst_get(j, array_stats);
-      // Create the reference tuple
-      TUPLE_OVERLAP_T tuple_best = { best_stats->bin_location - (best_stats->central_window + 1) / 2, best_stats->bin_location + (best_stats->central_window + 1) / 2 };
-      overlap = calculate_overlap(tuple_current, tuple_best); // Compute overlap between tuples
-      // If overlap > maximum allowed overlap, delete the tested stats
-      if (overlap > maximum_allowed_overlap) {
-        free(current_stats);
-        arraylst_remove(i, array_stats);
-        i--;
-        break;
-      }
+static void remove_redundant(ARRAYLST_T* windows) {
+  int i, j, extent, removed;
+  int best_left, best_right, current_left, current_right;
+  WIN_STATS_T *current, *best;
+  // a single stat can't be redundant
+  if (arraylst_size(windows) <= 1) return;
+  removed = 0;
+  for (i = 1; i < arraylst_size(windows); i++) { // For each stats (tested stats)
+    current = (WIN_STATS_T*) arraylst_get(i, windows);
+    extent = (current->spread - 1) / 2;
+    current_left = current->center - extent;
+    current_right = current->center + extent;
+    // For each stats better than the tested one (better stats)
+    for (j = 0; j < i; j++) {
+      best = (WIN_STATS_T*) arraylst_get(j, windows);
+      extent = (best->spread - 1) / 2;
+      best_left = best->center - extent;
+      best_right = best->center + extent;
+      if (best_right >= current_left && current_right >= best_left) break;
     }
-    i++;
+    if (j != i) { // the window overlaps with a better one
+      destroy_window(current);
+      removed++;
+    } else if (removed) {
+      arraylst_set(i-removed, arraylst_get(i, windows), windows);
+    }
+  }
+  if (removed) {
+    arraylst_remove_range(arraylst_size(windows) - removed, removed, NULL, windows);
   }
 }
 
 /*************************************************************************
  * Output motif site counts
  *************************************************************************/
-static void output_site_counts(FILE* fh, int sequence_length, MOTIF_DB_T* db, MOTIF_T* motif, SITE_COUNTS_T* counts) {
-// vars
+static void output_site_counts(FILE* fh, int sequence_length, MOTIF_DB_T* db, 
+    MOTIF_T* motif, SITE_COUNTS_T* counts) {
+  // vars
   int i, w, end;
   char *alt;
   fprintf(fh, "DB %d MOTIF\t%s", db->id, get_motif_id(motif));
   alt = get_motif_id2(motif);
-  if (alt[0])
-    fprintf(fh, "\t%s", alt);
+  if (alt[0]) fprintf(fh, "\t%s", alt);
   fprintf(fh, "\n");
   w = get_motif_length(motif);
   end = counts->allocated - (w - 1);
@@ -899,31 +778,127 @@ static void output_site_counts(FILE* fh, int sequence_length, MOTIF_DB_T* db, MO
 }
 
 /*************************************************************************
+ * Setup the JSON writer and output a lot of pre-calculation data
+ *************************************************************************/
+static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv, 
+    SEQ_T** sequences, int seqN, int seq_skipped, int neg_seqN, 
+    int neg_seq_skipped, MOTIF_DB_T** dbs, int motifN, int seqlen,
+    HTMLWR_T** html_out, JSONWR_T** json_out) {
+  int i;
+  MOTIF_DB_T* db;
+  HTMLWR_T *html;
+  JSONWR_T *json;
+  // setup html monolith writer
+  json = NULL;
+  if ((html = htmlwr_create(get_meme_etc_dir(), TEMPLATE_FILENAME))) {
+    htmlwr_set_dest_name(html, options->output_dirname, HTML_FILENAME);
+    htmlwr_replace(html, "centrimo_data.js", "data");
+    json = htmlwr_output(html);
+    if (json == NULL) die("Template does not contain data section.\n");
+  } else {
+    DEBUG_MSG(QUIET_VERBOSE, "Failed to open html template file.\n");
+    *html_out = NULL;
+    *json_out = NULL;
+    return;
+  }
+  // now output some json
+  // output some top level variables
+  jsonwr_str_prop(json, "version", VERSION);
+  jsonwr_str_prop(json, "revision", REVISION);
+  jsonwr_str_prop(json, "release", ARCHIVE_DATE);
+  jsonwr_str_prop(json, "program", options->local ? "LocoMo" : "CentriMo");
+  // output cmd, have
+  jsonwr_args_prop(json, "cmd", argc, argv);
+  jsonwr_property(json, "options");
+  jsonwr_start_object_value(json);
+  jsonwr_dbl_prop(json, "motif-pseudo", options->pseudocount);
+  jsonwr_dbl_prop(json, "score", options->score_thresh);
+  jsonwr_bool_prop(json, "optimize_score", options->optimize_score);
+  jsonwr_dbl_prop(json, "ethresh", options->evalue_thresh);
+  jsonwr_lng_prop(json, "maxbin", options->max_window + 1);
+  jsonwr_bool_prop(json, "local", options->local);
+  jsonwr_bool_prop(json, "norc", !options->scan_both_strands);
+  jsonwr_bool_prop(json, "flip", options->flip);
+  jsonwr_bool_prop(json, "noseq", options->noseq);
+  jsonwr_bool_prop(json, "neg_sequences", options->neg_sequences);
+  jsonwr_bool_prop(json, "disc", options->disc);
+  jsonwr_bool_prop(json, "mcc", options->mcc);
+  jsonwr_end_object_value(json);
+  // output description
+  jsonwr_desc_prop(json, "job_description", options->desc_file, options->description);
+  // output size metrics
+  jsonwr_lng_prop(json, "seqlen", seqlen);
+  jsonwr_lng_prop(json, "tested", motifN);
+  // output the fasta db
+  jsonwr_property(json, "sequence_db");
+  jsonwr_start_object_value(json);
+  jsonwr_str_prop(json, "source", options->seq_source);
+  jsonwr_lng_prop(json, "count", seqN);
+  jsonwr_lng_prop(json, "skipped", seq_skipped);
+  jsonwr_end_object_value(json);
+  if (options->neg_sequences) {
+    jsonwr_property(json, "negative_sequence_db");
+    jsonwr_start_object_value(json);
+    jsonwr_str_prop(json, "source", options->negseq_source);
+    jsonwr_lng_prop(json, "count", neg_seqN);
+    jsonwr_lng_prop(json, "skipped", neg_seq_skipped);
+    jsonwr_end_object_value(json);
+  }
+  // output the motif dbs
+  jsonwr_property(json, "motif_dbs");
+  jsonwr_start_array_value(json);
+  for (i = 0; i < arraylst_size(options->motif_sources); i++) {
+    db = dbs[i];
+    jsonwr_start_object_value(json);
+    jsonwr_str_prop(json, "source", db->source);
+    jsonwr_lng_prop(json, "count", arraylst_size(db->motifs));
+    jsonwr_end_object_value(json);
+  }
+  jsonwr_end_array_value(json);
+  if (!options->noseq) {
+    // output the sequences ID
+    jsonwr_property(json, "sequences");
+    jsonwr_start_array_value(json);
+      for (i = 0; i < seqN; i++) {
+        jsonwr_str_value(json, get_seq_name(sequences[i]));
+      }
+    jsonwr_end_array_value(json);
+  }
+  // start the motif array
+  jsonwr_property(json, "motifs");
+  jsonwr_start_array_value(json);
+  // return the html and json writers
+  *html_out = html;
+  *json_out = json;
+}
+
+/*************************************************************************
  * Output JSON data for a motif.
  *************************************************************************/
-static void output_motif_json(JSONWR_T* json, ARRAYLST_T *array_stats, SITE_COUNTS_T* counts, SITE_COUNTS_T* negative_counts, BOOLEAN_T store_sequences, BOOLEAN_T store_negcounts, BOOLEAN_T discriminative) {
-  MOTIF_STATS_T *stats;
-  stats = (MOTIF_STATS_T *) arraylst_get(0, array_stats);
+static void output_motif_json(JSONWR_T* json, int sequence_length,
+    MOTIF_STATS_T *stats, SITE_COUNTS_T* counts, SITE_COUNTS_T* neg_counts,
+    BOOLEAN_T store_sequences, BOOLEAN_T negative_sequences,
+    BOOLEAN_T discriminative, BOOLEAN_T mcc) {
+  WIN_STATS_T *window;
   MOTIF_T *motif;
   MATRIX_T *freqs;
   int i, j, mlen, asize, end, index;
+  RBNODE_T *seq;
   motif = stats->motif;
   freqs = get_motif_freqs(motif);
   asize = alph_size(get_motif_alph(motif), ALPH_SIZE);
   jsonwr_start_object_value(json);
   jsonwr_lng_prop(json, "db", stats->db->id);
   jsonwr_str_prop(json, "id", get_motif_id(motif));
-  if (*(get_motif_id2(motif)))
-    jsonwr_str_prop(json, "alt", get_motif_id2(motif));
+  if (*(get_motif_id2(motif))) jsonwr_str_prop(json, "alt", get_motif_id2(motif));
   mlen = get_motif_length(motif);
   jsonwr_lng_prop(json, "len", mlen);
   jsonwr_log10num_prop(json, "motif_evalue", get_motif_log_evalue(motif), 1);
   jsonwr_dbl_prop(json, "motif_nsites", get_motif_nsites(motif));
-  jsonwr_lng_prop(json, "n_bins_tested", stats->n_windows_tested);
-  jsonwr_dbl_prop(json, "max_prob", stats->max_prob);
-  jsonwr_dbl_prop(json, "score", stats->score);
-  if (get_motif_url(motif) && *get_motif_url(motif))
-    jsonwr_str_prop(json, "url", get_motif_url(motif));
+  jsonwr_lng_prop(json, "n_tested", stats->n_tests);
+  //jsonwr_dbl_prop(json, "max_prob", stats->max_prob);
+  jsonwr_dbl_prop(json, "score_threshold", stats->score_threshold);
+  if (get_motif_url(motif) && *get_motif_url(motif)) jsonwr_str_prop(json, "url", get_motif_url(motif));
   jsonwr_property(json, "pwm");
   jsonwr_start_array_value(json);
   for (i = 0; i < mlen; i++) {
@@ -942,43 +917,58 @@ static void output_motif_json(JSONWR_T* json, ARRAYLST_T *array_stats, SITE_COUN
     jsonwr_dbl_value(json, counts->sites[i]);
   }
   jsonwr_end_array_value(json);
-  if (store_negcounts) {
-    jsonwr_lng_prop(json, "total_negsites", negative_counts->total_sites);
-    jsonwr_property(json, "negative_sites");
+  if (negative_sequences) {
+    jsonwr_lng_prop(json, "neg_total_sites", neg_counts->total_sites);
+    jsonwr_property(json, "neg_sites");
     jsonwr_start_array_value(json);
-    end = negative_counts->allocated - (mlen - 1);
+    end = neg_counts->allocated - (mlen - 1);
     for (i = (mlen - 1); i < end; i += 2) {
-      jsonwr_dbl_value(json, negative_counts->sites[i]);
+      jsonwr_dbl_value(json, neg_counts->sites[i]);
     }
     jsonwr_end_array_value(json);
   }
-  jsonwr_property(json, "sequences_IDs");
+  jsonwr_property(json, "seqs");
   jsonwr_start_array_value(json);
   if (store_sequences) {
-    for (index = 0; index < arraylst_size(stats->IDSequences_motifs_in_bin); index++) {
-      jsonwr_lng_value(json, (long) *((int*) arraylst_get(index, stats->IDSequences_motifs_in_bin)));
+    for (seq = rbtree_first(stats->seq_ids); seq; seq = rbtree_next(seq)) {
+      jsonwr_lng_value(json, (long)(*((int*)rbtree_key(seq))));
     }
   }
   jsonwr_end_array_value(json);
   jsonwr_property(json, "peaks"); // There are several possible peaks for LocoMo output
   jsonwr_start_array_value(json);
-  for (index = 0; index < arraylst_size(array_stats); index++) {
+  for (index = 0; index < arraylst_size(stats->windows); index++) {
     jsonwr_start_object_value(json);
-    stats = (MOTIF_STATS_T *) arraylst_get(index, array_stats);
-    jsonwr_lng_prop(json, "bin_location", stats->bin_location);
-    jsonwr_lng_prop(json, "bin_width", stats->central_window + 1);
-    jsonwr_dbl_prop(json, "bin_sites", (discriminative) ? ROUND(stats->central_sites) : stats->central_sites);
-    if (discriminative)
-      jsonwr_dbl_prop(json, "negative_bin_sites", ROUND(stats->negative_central_sites));
-    jsonwr_dbl_prop(json, "log_pvalue", stats->log_adj_pvalue);
-    if (discriminative) {
-      jsonwr_dbl_prop(json, "negative_binomial", stats->negative_binomial);
-      jsonwr_dbl_prop(json, "MCC", stats->MCC_result);
+    window = (WIN_STATS_T *) arraylst_get(index, stats->windows);
+    jsonwr_dbl_prop(json, "center", ((double) (window->center - sequence_length + 1)) / 2.0);
+    jsonwr_lng_prop(json, "spread", (window->spread + 1) / 2);
+    jsonwr_dbl_prop(json, "sites", window->sites);
+    jsonwr_dbl_prop(json, "log_adj_pvalue", window->log_adj_pvalue);
+    if (negative_sequences) {
+      jsonwr_dbl_prop(json, "neg_sites", window->neg_sites);
+      if (discriminative) jsonwr_dbl_prop(json, "neg_log_adj_pvalue",
+          window->neg_log_adj_pvalue);
+      if (mcc) jsonwr_dbl_prop(json, "mcc", window->mcc);
     }
     jsonwr_end_object_value(json);
   }
   jsonwr_end_array_value(json);
   jsonwr_end_object_value(json);
+}
+
+/*************************************************************************
+ * Finish up JSON output and HTML output
+ *************************************************************************/
+static void end_json(HTMLWR_T* html, JSONWR_T* json) {
+  // finish writing motifs
+  if (json) jsonwr_end_array_value(json);
+  // finish writing html file
+  if (html) {
+    if (htmlwr_output(html) != NULL) {
+      die("Found another JSON replacement!\n");
+    }
+    htmlwr_destroy(html);
+  }
 }
 
 /*************************************************************************
@@ -997,9 +987,21 @@ static void print_log_value(FILE *file, double loge_val, int prec) {
 }
 
 /*************************************************************************
- * Output CentriMo text output
+ * CentriMo sites (create file)
  *************************************************************************/
-static FILE* output_centrimo_text_INIT(CENTRIMO_OPTIONS_T *options) {
+static FILE* start_centrimo_sites(CENTRIMO_OPTIONS_T *options) {
+  char *sites_path;
+  FILE *sites_file;
+  sites_path = make_path_to_file(options->output_dirname, SITES_FILENAME);
+  sites_file = fopen(sites_path, "w");
+  free(sites_path);
+  return sites_file;
+}
+
+/*************************************************************************
+ * CentriMo text (create file)
+ *************************************************************************/
+static FILE* start_centrimo_text(CENTRIMO_OPTIONS_T *options) {
   char *file_path;
   FILE *text_file;
 // open centrimo text file
@@ -1013,19 +1015,34 @@ static FILE* output_centrimo_text_INIT(CENTRIMO_OPTIONS_T *options) {
   return text_file;
 }
 
+/*************************************************************************
+ * CentriMo text (output motif stats)
+ *************************************************************************/
 static void output_centrimo_text(FILE* text_file, MOTIF_STATS_T* stats, int motifN) {
-  double log_motifN = log(motifN);
-  MOTIF_T* motif = stats->motif;
-  int pad = 19 - strlen(get_motif_id(motif));
-  fprintf(text_file, "%s %-*s\t", get_motif_id(motif), pad, get_motif_id2(motif));
+  //vars
+  MOTIF_DB_T *db;
+  MOTIF_T *motif;
+  WIN_STATS_T *window;
+  double log_motifN;
+  int pad;
+
+  /*
+  log_motifN = log(motifN);
+  motif = stats->motif;
+  window = arraylst_get(0, stats->windows);
+  db = stats->db;
+  pad = 19 - strlen(get_motif_id(motif)) - strlen(get_motif_id2(motif));
+  if (pad < 0) pad = 0;
+  fprintf(text_file, "%d %s %-*s\t", db->id, get_motif_id(motif), pad, get_motif_id2(motif));
   print_log_value(text_file, stats->log_adj_pvalue + log_motifN, 1);
   fputs("\t", text_file);
-  print_log_value(text_file, stats->log_adj_pvalue, 1);
-  fprintf(text_file, "\t%.2f\t%d\t%d\t%d\t%.0f\t%ld\t%.5f\t", stats->log_adj_pvalue, 
-      stats->bin_location, stats->central_window + 1, stats->all_window, 
+  print_log_value(text_file, window->log_adj_pvalue, 1);
+  fprintf(text_file, "\t%.2f\t%d\t%d\t%d\t%.0f\t%ld\t%.5f\t", window->log_adj_pvalue, 
+      window->center, window->spread, stats->all_window, 
       stats->central_sites, stats->total_sites, stats->central_prob);
   print_log_value(text_file, stats->log_pvalue, 1);
   fprintf(text_file, "\t%d\n", stats->n_windows_tested);
+  */
 }
 
 /*************************************************************************
@@ -1064,23 +1081,21 @@ static void read_sequences(ALPH_T alph, char *seq_file_name,
  * Read a motif database
  *************************************************************************/
 static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source,
-    ARRAY_T** bg, double pseudocount, RBTREE_T *selected, ALPH_T alph,
-    ARRAYLST_T* uniques_motif_IDs) {
-// vars
-  int read_motifs;
+    ARRAY_T** bg, double pseudocount, RBTREE_T *selected, ALPH_T alph) {
+  // vars
+  int read_motifs, i;
   MOTIF_DB_T* motifdb;
   MREAD_T *mread;
   MOTIF_T *motif;
   ARRAYLST_T *motifs;
-// open the motif file for reading
+  RBTREE_T *seen;
+  // open the motif file for reading
   mread = mread_create(motif_source, OPEN_MFILE);
   mread_set_pseudocount(mread, pseudocount);
-// determine background to use
-  if (*bg != NULL)
-    mread_set_background(mread, *bg);
-  else
-    mread_set_bg_source(mread, bg_source);
-// load motifs
+  // determine background to use
+  if (*bg != NULL) mread_set_background(mread, *bg);
+  else mread_set_bg_source(mread, bg_source);
+  // load motifs
   read_motifs = 0;
   if (rbtree_size(selected) > 0) {
     motifs = arraylst_create();
@@ -1089,39 +1104,29 @@ static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source,
       read_motifs++;
       if (rbtree_find(selected, get_motif_id(motif))) {
         arraylst_add(motif, motifs);
-      }
-      else {
-        DEBUG_FMT(NORMAL_VERBOSE, "Discarding motif %s in %s.\n",
+      } else {
+        DEBUG_FMT(NORMAL_VERBOSE, "Discarding motif %s in %s (not selected).\n",
             get_motif_id(motif), motif_source);
         destroy_motif(motif);
       }
     }
-  }
-  else {
+  } else {
     motifs = mread_load(mread, NULL);
-    read_motifs = arraylst_size(motifs);
+    read_motifs = arraylst_size(motifs);    
   }
-  int motif_i = 0, uniques_motif_i;
-  while (motif_i < arraylst_size(motifs)) {
-    BOOLEAN_T duplicated = FALSE;
-    for (uniques_motif_i = 0; uniques_motif_i < arraylst_size(uniques_motif_IDs); uniques_motif_i++) {
-      if (strcmp(get_motif_id((MOTIF_T*) arraylst_get(motif_i, motifs)), arraylst_get(uniques_motif_i, uniques_motif_IDs)) == 0) { // if motif already exists
-        DEBUG_FMT(NORMAL_VERBOSE, "Duplicated %s motif in %s. The second one is discarded from computation.\n", get_motif_id((MOTIF_T*) arraylst_get(motif_i, motifs)), motif_source);
-        free_motif((MOTIF_T*) arraylst_get(motif_i, motifs)); // destroy duplicated motif
-        arraylst_remove(motif_i, motifs); // remove pointer from the list
-        duplicated = TRUE;
-      }
-    }
-    if (!duplicated) {
-      char *ID_copy;
-      ID_copy = mm_malloc(sizeof(char) * MAX_MOTIF_ID_LENGTH + 2);
-      char* ID = get_motif_id((MOTIF_T*) arraylst_get(motif_i, motifs));
-      memcpy(ID_copy, ID, strlen(ID) + 1);
-      arraylst_add(ID_copy, uniques_motif_IDs); // keep interesting motif
-      motif_i++; // change index position
+  // remove duplicate ID motifs
+  seen = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, NULL);
+  for (i = 0; i < arraylst_size(motifs); i++) {
+    motif = (MOTIF_T*)arraylst_get(i, motifs);
+    if (!rbtree_make(seen, get_motif_id(motif), NULL)) {
+      DEBUG_FMT(NORMAL_VERBOSE, "Discarding motif %s in %s (non-unique ID).\n",
+          get_motif_id(motif), motif_source);
+      arraylst_remove(i--, motifs);
+      destroy_motif(motif);
     }
   }
-  read_motifs = arraylst_size(motifs);
+  rbtree_destroy(seen);
+
   arraylst_fit(motifs);
   if (read_motifs > 0) {
     // check the alphabet
@@ -1129,96 +1134,19 @@ static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source,
       die("Expected %s alphabet motifs\n", alph_name(alph));
     }
     // get the background
-    if (*bg == NULL)
-      *bg = mread_get_background(mread);
-  }
-  else {
+    if (*bg == NULL) *bg = mread_get_background(mread);
+  } else {
     fprintf(stderr, "Warning: Motif file %s contains no motifs.\n", motif_source);
   }
-// clean up motif reader
+  // clean up motif reader
   mread_destroy(mread);
-// create motif db
+  // create motif db
   motifdb = mm_malloc(sizeof(MOTIF_DB_T));
   memset(motifdb, 0, sizeof(MOTIF_DB_T));
   motifdb->id = id;
   motifdb->source = strdup(motif_source);
   motifdb->motifs = motifs;
   return motifdb;
-}
-
-/*************************************************************************
- * If there is no description then return null.
- * If there is a file containing the description then read up to
- * MAX_JOB_DESC_LEN characters from the file.
- * Convert windows new lines (CRLF) into into line feed. Convert old mac
- * new lines (CR) into line feed. Merge 3 or more contiguous line feeds into
- * two line feeds.
- *************************************************************************/
-#define MAX_JOB_DESC_LEN 500
-static char* prepare_description(CENTRIMO_OPTIONS_T* options) {
-  char *desc;
-  int i, shift, found;
-  if (options->desc_file) {
-    FILE *fp;
-    size_t loaded;
-    desc = mm_malloc(sizeof(char) * (MAX_JOB_DESC_LEN + 1));
-    fp = fopen(options->desc_file, "r");
-    if (fp == NULL) {
-      fprintf(stderr, "Warning: Could not read job description file (%s).\n", options->desc_file);
-      return NULL;
-    }
-    loaded = fread(desc, sizeof(char), MAX_JOB_DESC_LEN, fp);
-    fclose(fp);
-    desc[loaded] = '\0'; // null terminate
-  }
-  else if (options->description) {
-    // duplicate the command-line option so we can edit it
-    desc = strdup(options->description);
-  }
-  else {
-    return NULL;
-  }
-// convert different new-line styles into line-feed
-  shift = 0;
-  for (i = 0; desc[i] != '\0'; i++) {
-    if (desc[i] == '\r') {
-      desc[i - shift] = '\n';
-      if (desc[i + 1] == '\n') {
-        i++;
-        shift++;
-      }
-    }
-    else if (shift > 0) {
-      desc[i - shift] = desc[i];
-    }
-  }
-  desc[i - shift] = '\0';
-// remove leading whitespace
-  shift = 0;
-  for (i = 0; desc[i] != '\0' && isspace(desc[i]); i++) {
-    shift++;
-  }
-// merge 3 or more new lines into two
-  found = 0;
-  for (; desc[i] != '\0'; i++) {
-    if (desc[i] != '\n')
-      found = 0;
-    else
-      found++;
-    if (found > 2) {
-      shift++;
-      continue;
-    }
-    desc[i - shift] = desc[i];
-  }
-  desc[i - shift] = '\0';
-// remove trailing whitespace
-  for (i = i - shift - 1; i >= 0 && isspace(desc[i]); i--)
-    desc[i] = '\0';
-// resize memory allocation
-  desc = mm_realloc(desc, sizeof(char) * (i + 1));
-// return description
-  return desc;
 }
 
 /*************************************************************************
@@ -1269,84 +1197,375 @@ static void test_counts_sites(SITE_COUNTS_T *counts) {
 /*************************************************************************
  * compute_counts
  *
- * Given a counts struct, this function will update it using an arraylst of scores.
- * It will compute all possible scores LOWER than 'previous_score' and HIGHER or EQUALS
- * to 'score_thresh'. This way, it's possible to create every counts using a loop on
- * each scores values. Some examples:
- *
- * compute_counts(scores, counts, 11, 10) will update counts with all scores > 11 and <= 10
- * compute_counts(scores, counts, 9, 9) will update counts with all scores >= 9 (without upper
- * threshold)
  *************************************************************************/
-static void compute_counts(ARRAYLST_T* scores, SITE_COUNTS_T *counts, double previous_score, double score_thresh) {
+static void compute_counts(ARRAYLST_T* scores, SITE_COUNTS_T *counts, int* start_index, double score_thresh) {
   int i, j;
-  SCORE_T* score = NULL;
-  for (i = 0; i < arraylst_size(scores); i++) { // For each score
+  double count;
+  SCORE_T *score;
+  for (i = (start_index ? *start_index : 0); i < arraylst_size(scores); i++) { // For each score
     score = (SCORE_T*) arraylst_get(i, scores);
-    if ((previous_score > score->score && score_thresh <= score->score) || (previous_score == score_thresh && score->score >= score_thresh)) { // If score is inside thresholds
-      double count = 1.0 / arraylst_size(score->positions); // Compute count value to add at every position
-      for (j = 0; j < arraylst_size(score->positions); j++) { // For each position of the current score
-        counts->sites[*((int*) arraylst_get(j, score->positions))] += count; // Set values into counts
+    if (score->score >= score_thresh) {
+      count = 1.0 / score->num_positions; // Compute count value to add at every position
+      for (j = 0; j < score->num_positions; j++) { // For each position of the current score
+        counts->sites[score->position[j]] += count; // Set values into counts
       }
       counts->total_sites++; // Increase total sites
-    }
-    if (score_thresh > score->score) { // If score becomes lower than threshold, returns it
-      test_counts_sites(counts);
-      return;
+    } else {
+      break;
     }
   }
+  if (start_index) *start_index = i;
   test_counts_sites(counts);
-  return; // At the end, returns the last score
 }
 
 /*************************************************************************
- * all_sequences_in_bin
+ * all_sequences_in_window
  *
- * Given a stats struct and an arraylst of scores, this function will find
- * all sequences containing a motif in his best bin. All sequence IDs are
- * stored in the IDSequences_motifs_in_bin parameter of stats struct
+ * Given a window, an arraylst of scores and a score threshold; this function
+ * will find all sequences where the best motif site is in the window.
+ *
+ * Assumes the list of scores is sorted best to worst.
  *************************************************************************/
-static void all_sequences_in_bin(MOTIF_STATS_T *stats, int seqlen, ARRAYLST_T *scores) {
-  MOTIF_T* motif = stats->motif; // Get the motif for a given stats
-  stats->IDSequences_motifs_in_bin = arraylst_create(); // Create the arraylst
-  // Get the minimum and maximum locations of the bin
-  double location_bin_min = stats->bin_location - (stats->central_window + 1) / 2;
-  double location_bin_max = stats->bin_location + (stats->central_window + 1) / 2;
-  // Get the adjusted min and max locations based on 'positions' arraylst in scores struct
-  location_bin_max = ROUND(((seqlen * 2 - 1) / 2) + location_bin_max * 2);
-  location_bin_min = ROUND(((seqlen * 2 - 1) / 2) + location_bin_min * 2);
-  int i, j, k;
+static RBTREE_T* all_sequences_in_window(int window_center, int window_spread,
+    double min_score_threshold, ARRAYLST_T *scores) {
+  RBTREE_T *seq_ids;
+  int window_extent, window_left, window_right, i , j, pos;
   SCORE_T *score;
-  for (i = 0; i < arraylst_size(scores); i++) { // For each score
+  seq_ids = rbtree_create(rbtree_intcmp, rbtree_intcpy, free, NULL, NULL);
+  // Get the minimum and maximum locations of the window
+  window_extent = (window_spread - 1) / 2;
+  window_left = window_center - window_extent;
+  window_right = window_center + window_extent;
+  // now see if any positions in any scores fit in the window
+  for (i = 0; i < arraylst_size(scores); i++) {
     score = (SCORE_T*) arraylst_get(i, scores);
-    if (score->score < stats->score) { // If the score becomes lower than the stats score, exit function
-      return;
+    if (score->score < min_score_threshold) {
+      // as this list is sorted there won't be any better scores
+      break;
     }
-    for (j = 0; j < arraylst_size(score->positions); j++) { // For each position in the current score
-      int pos = *((int*) arraylst_get(j, score->positions));
-      if (location_bin_min <= pos && pos <= location_bin_max) { // If the position is inside bin
-      // Now we need to check that sequence ID is not already stored
-        BOOLEAN_T already_in = FALSE;
-        for (k = 0; k < arraylst_size(stats->IDSequences_motifs_in_bin); k++) {
-          if (*((int*) arraylst_get(k, stats->IDSequences_motifs_in_bin)) == score->sequence_number) {
-            already_in = TRUE;
-            break;
-          }
-        }
-        if (!already_in) { // Store sequence ID
-          int *seqN_copy;
-          seqN_copy = mm_malloc(sizeof(int));
-          *seqN_copy = score->sequence_number;
-          arraylst_add(seqN_copy, stats->IDSequences_motifs_in_bin);
-        }
+    for (j = 0; j < score->num_positions; j++) { 
+      pos = score->position[j];
+      if (pos >= window_left && pos <= window_right) { 
+        // the position is inside the given window
+        rbtree_make(seq_ids, &(score->sequence_number), NULL);
       }
     }
   }
-  // Check that there are more sequences than bin sites
-  if (arraylst_size(stats->IDSequences_motifs_in_bin) < ROUND(stats->central_sites)) {
-    fprintf(stderr, "Error: the number of sequences containing motif %s in it's best bin is lower (%d) than calculated value (%f)\n", get_motif_id(motif), arraylst_size(stats->IDSequences_motifs_in_bin), ROUND(stats->central_sites));
-    exit(EXIT_FAILURE);
+  return seq_ids;
+}
+
+/*************************************************************************
+ * smallest_score
+ *
+ * Helper function to get the smallest score from the positive and negative
+ * scores. Assumes scores are sorted largest to smallest.
+ *************************************************************************/
+static inline double smallest_score(ARRAYLST_T* pos, ARRAYLST_T* neg) {
+  SCORE_T *score;
+  int len;
+  double value;
+  value = BIG;
+  if (pos && (len = arraylst_size(pos)) > 0) {
+    score = arraylst_get(len - 1, pos);
+    value = score->score;
   }
+  if (neg && (len = arraylst_size(neg)) > 0) {
+    score = arraylst_get(len - 1, neg);
+    value = MIN(value, score->score);
+  }
+  return value;
+}
+
+/*************************************************************************
+ * largest_score
+ *
+ * Helper function to get the largest score at an index from the 
+ * positive and negative scores. Assumes scores are sorted largest to smallest.
+ *************************************************************************/
+static inline double largest_score(ARRAYLST_T* pos, int pos_i, ARRAYLST_T* neg, int neg_i) {
+  SCORE_T *score;
+  double value;
+  value = -BIG;
+  if (pos && pos_i < arraylst_size(pos)) {
+    score = arraylst_get(pos_i, pos);
+    value = score->score;
+  }
+  if (neg && neg_i < arraylst_size(neg)) {
+    score = arraylst_get(neg_i, neg);
+    value = MAX(value, score->score);
+  }
+  return value;
+}
+
+
+/*************************************************************************
+ * count_unique_scores
+ *
+ * Counts the number of unique scores. This information is then used to do
+ * a multiple test correction.
+ *************************************************************************/
+static int count_unique_scores(ARRAYLST_T* pos, ARRAYLST_T* neg) {
+  double last;
+  int p_i, n_i, count;
+  p_i = n_i = 0;
+  count = 0;
+  last = largest_score(pos, p_i, neg, n_i);
+  while (last != -BIG) {
+    count++;
+    // skip over scores with the same value
+    for (; pos && p_i < arraylst_size(pos); p_i++) {
+      if (((SCORE_T*)arraylst_get(p_i, pos))->score != last) break;
+    }
+    for (; neg && n_i < arraylst_size(neg); n_i++) {
+      if (((SCORE_T*)arraylst_get(n_i, neg))->score != last) break;
+    }
+    // get the next largest score
+    last = largest_score(pos, p_i, neg, n_i);
+  }
+  return count;
+}
+
+/*************************************************************************
+ * test_window
+ *
+ * Perform statistical tests on a window.
+ *************************************************************************/
+static void test_window(CENTRIMO_OPTIONS_T* options, double log_pvalue_thresh,
+    int n_bins, double log_n_tests,
+    SITE_COUNTS_T* pve_c_counts, SITE_COUNTS_T* neg_c_counts, 
+    int center, int spread, 
+    double* best_ignore, ARRAYLST_T* windows) {
+  WIN_STATS_T *window;
+  int expand, left, right, bins;
+  double pve_sites, neg_sites, log_pvalue, log_adj_pvalue;
+
+  expand = (spread - 1) / 2; // spread is guaranteed to be +ve and odd
+  left = center - expand;
+  right = center + expand;
+  // Warning: assumes that a window with empty outermost bins will not be passed
+  bins = expand + 1;
+
+  // calculate the number of sites using the cumulative counts
+  pve_sites = pve_c_counts->sites[right] - (left ? pve_c_counts->sites[left - 1] : 0);
+  if (options->neg_sequences) {
+    neg_sites = neg_c_counts->sites[right] - (left ? neg_c_counts->sites[left - 1] : 0);
+  }
+  // calculate window significance
+  if (options->disc) {
+    // use Fisher Exact Test
+    log_pvalue = window_FET(pve_sites, pve_c_counts->total_sites, neg_sites,
+        neg_c_counts->total_sites); 
+  } else {
+    // use Binomial Test
+    if (pve_sites <= *best_ignore) {
+      // we've previously seen a smaller or equal window that had at least this
+      // many sites and we skipped it because it did not meet the threshold
+      // it follows that we can skip this one too because it won't do better
+      return;
+    }
+    log_pvalue = window_binomial(pve_sites, pve_c_counts->total_sites, 
+        bins, n_bins);
+  }
+  log_adj_pvalue = LOGEV(log_n_tests, log_pvalue);
+  if (log_adj_pvalue > log_pvalue_thresh) {
+    // Note: best_ignore only used as a shortcut for binomial testing
+    *best_ignore = pve_sites;
+    return;
+  }
+  // this looks like an interesting window! Record some statistics...
+  window = mm_malloc(sizeof(WIN_STATS_T));
+  memset(window, 0, sizeof(WIN_STATS_T));
+  window->center = center;
+  window->spread = spread;
+  window->sites = pve_sites;
+  window->log_pvalue = log_pvalue;
+  window->log_adj_pvalue = log_adj_pvalue;
+  if (options->neg_sequences) {
+    window->neg_sites = neg_sites;
+    if (options->disc) {
+      window->neg_log_pvalue = window_binomial(neg_sites, 
+          neg_c_counts->total_sites, bins, n_bins);
+      window->neg_log_adj_pvalue = LOGEV(log_n_tests, window->neg_log_pvalue);
+    }
+    if (options->mcc) {
+      window->mcc = window_MCC(pve_sites, pve_c_counts->total_sites, neg_sites,
+          neg_c_counts->total_sites);
+    }
+  }
+  arraylst_add(window, windows);
+}
+
+/*************************************************************************
+ * calculate_best_windows
+ *
+ *************************************************************************/
+static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options, 
+    CENTRIMO_BUFFER_T* buffers, double log_pvalue_thresh, 
+    MOTIF_DB_T *db, MOTIF_T* motif, int seq_len, 
+    ARRAYLST_T* pve_scores, ARRAYLST_T* neg_scores) {
+  int n_bins, n_centers, n_windows, n_scores, n_tests, n_actual_tests;
+  int spread, pos_first, pos_last, pos;
+  int i, pve_index, neg_index;
+  long best_total_sites, best_neg_total_sites;
+  double score_thresh_min, best_score_thresh, log_n_tests;
+  ARRAYLST_T *best_windows, *current_windows, *temp;
+  WIN_STATS_T *win_stats;
+  MOTIF_STATS_T *motif_stats;
+  double best_log_pv, current_log_pv, best_ignore_count;
+  if (!arraylst_size(pve_scores)) {
+    // no scores in the positive set, hence no best windows
+    return NULL;
+  }
+  // calculate the multiple test correction
+  n_bins = seq_len - get_motif_length(motif) + 1;
+  n_centers = (2 * n_bins) - 1;
+  n_scores = (options->optimize_score ? count_unique_scores(pve_scores, neg_scores) : 1);
+  if (options->local) {
+    n_windows = ((n_bins * (n_bins + 1)) / 2) - 1;
+  } else {
+    n_windows = ((n_bins - (n_bins % 2)) / 2) + (n_bins % 2) - 1;
+  }
+  n_tests = n_windows * n_scores;
+  log_n_tests = log(n_tests);
+  // reset vars
+  pve_index = neg_index = 0;
+  reset_site_counts(buffers->pos_counts);
+  reset_site_counts(buffers->neg_counts);
+  best_windows = arraylst_create();
+  current_windows = arraylst_create();
+  best_log_pv = BIG;
+  best_ignore_count = -1;
+  n_actual_tests = 0;
+  // try each score threshold in turn
+  while (1) {
+    // get the scoring threshold
+    if (options->optimize_score) {
+      score_thresh_min = largest_score(pve_scores, pve_index, neg_scores, neg_index);
+    } else {
+      score_thresh_min = smallest_score(pve_scores, neg_scores);
+    }
+    // compute counts and advance the index to the first score worse than the threshold
+    compute_counts(pve_scores, buffers->pos_counts, &pve_index, score_thresh_min);
+    if (neg_scores) {
+      compute_counts(neg_scores, buffers->neg_counts, &neg_index, score_thresh_min);
+    }
+    //convert to cumulative site counts
+    accumulate_site_counts(buffers->pos_counts, buffers->pos_c_counts);
+    accumulate_site_counts(buffers->neg_counts, buffers->neg_c_counts);
+
+    if (options->local) {
+      // calculate the first and last position for a window size of 1
+      pos_first = get_motif_length(motif) - 1;
+      pos_last = 2 * seq_len - get_motif_length(motif) - 1;
+      // loop over window sizes increasing
+      for (spread = 1; spread < n_centers; spread += 2, pos_first++, pos_last--) {
+        //loop over center positions
+        for (pos = pos_first; pos <= pos_last; pos += 2) {
+          test_window(options, log_pvalue_thresh, n_bins, log_n_tests,
+              buffers->pos_c_counts, buffers->neg_c_counts, pos, spread,
+              &best_ignore_count, current_windows);
+          n_actual_tests++;
+        }
+      }
+    } else {
+      pos = seq_len - 1;
+      // loop over centered window sizes increasing
+      for (spread = (n_bins % 2 ? 1 : 3); spread < n_centers; spread += 4) {
+        test_window(options, log_pvalue_thresh, n_bins, log_n_tests,
+            buffers->pos_c_counts, buffers->neg_c_counts, pos, spread,
+            &best_ignore_count, current_windows);
+        n_actual_tests++;
+      }
+    }
+    if (!options->optimize_score) {
+      // swap
+      temp = best_windows;best_windows = current_windows;current_windows = temp;
+      // keep track of best windows stats
+      best_score_thresh = score_thresh_min;
+      best_total_sites = buffers->pos_counts->total_sites;
+      best_neg_total_sites = buffers->neg_counts->total_sites;
+      break;
+    }
+
+    // find the best score for the current threshold
+    current_log_pv = BIG;
+    for (i = 0; i < arraylst_size(current_windows); i++) {
+      win_stats = (WIN_STATS_T*) arraylst_get(i, current_windows);
+      if (win_stats->log_adj_pvalue < current_log_pv) {
+        current_log_pv = win_stats->log_adj_pvalue;
+      }
+    }
+    // see if we found something better!
+    if (current_log_pv < best_log_pv) {
+      // swap
+      temp = best_windows;best_windows = current_windows;current_windows = temp;
+      // update pvalue
+      best_log_pv = current_log_pv;
+      // keep track of best windows stats
+      best_score_thresh = score_thresh_min;
+      best_total_sites = buffers->pos_counts->total_sites;
+      best_neg_total_sites = buffers->neg_counts->total_sites;
+    }
+    arraylst_clear(destroy_window, current_windows);
+  }
+  assert(n_tests == n_actual_tests);
+  arraylst_destroy(destroy_window, current_windows);
+  arraylst_qsort(window_stats_compare_pvalue, best_windows);
+  // remove any weaker overlapping windows
+  remove_redundant(best_windows);
+  arraylst_fit(best_windows);
+  // check if we found at least one good window
+  if (arraylst_size(best_windows) == 0) {
+    // nothing useful found
+    arraylst_destroy(destroy_window, best_windows);
+    return NULL;
+  }
+  // found some good windows, make motif stats
+  motif_stats = mm_malloc(sizeof(MOTIF_STATS_T));
+  memset(motif_stats, 0, sizeof(MOTIF_STATS_T));
+  motif_stats->db = db;
+  motif_stats->motif = motif;
+  motif_stats->windows = best_windows;
+  if (!options->noseq) { 
+    win_stats = arraylst_get(0, best_windows);
+    motif_stats->seq_ids = all_sequences_in_window(win_stats->center,
+        win_stats->spread, best_score_thresh, pve_scores);
+  }
+  motif_stats->n_tests = n_tests;
+  motif_stats->score_threshold = best_score_thresh;
+  motif_stats->sites = best_total_sites;
+  motif_stats->neg_sites = best_neg_total_sites;
+  return motif_stats;
+}
+
+/*************************************************************************
+ * Allocates memory for some buffers that centrimo needs
+ *************************************************************************/
+void create_buffers(CENTRIMO_BUFFER_T* buffers, int seqlen) {
+  SEQ_SITES_T *sites;
+  memset(buffers, 0, sizeof(CENTRIMO_BUFFER_T));
+  sites = mm_malloc(sizeof(SEQ_SITES_T));
+  memset(sites, 0, sizeof(SEQ_SITES_T));
+
+  buffers->sites = sites;
+  buffers->pos_counts = create_site_counts(seqlen);
+  buffers->neg_counts = create_site_counts(seqlen);
+  buffers->pos_c_counts = create_site_counts(seqlen);
+  buffers->neg_c_counts = create_site_counts(seqlen);
+}
+
+/*************************************************************************
+ * Frees memory for centrimo's buffers
+ *************************************************************************/
+void destroy_buffers(CENTRIMO_BUFFER_T* buffers) {
+  SEQ_SITES_T *sites;
+  sites = buffers->sites;
+  destroy_site_counts(buffers->pos_counts);
+  destroy_site_counts(buffers->neg_counts);
+  destroy_site_counts(buffers->pos_c_counts);
+  destroy_site_counts(buffers->neg_c_counts);
+  free(sites->sites);
+  memset(buffers, 0, sizeof(CENTRIMO_BUFFER_T)); 
 }
 
 /*************************************************************************
@@ -1354,53 +1573,58 @@ static void all_sequences_in_bin(MOTIF_STATS_T *stats, int seqlen, ARRAYLST_T *s
  *************************************************************************/
 int main(int argc, char *argv[]) {
   CENTRIMO_OPTIONS_T options;
-  SEQ_SITES_T seq_sites, negseq_sites;
-  int seqN, seq_skipped, motifN, seqlen, db_i, motif_i, i, neg_seqN, neg_seq_skipped;
-  double log_pvalue_thresh;
-  SEQ_T** sequences = NULL;
-  SEQ_T** negative_sequences = NULL;
-  ARRAY_T* bg_freqs = NULL;
-  ARRAY_T* negbg_freqs = NULL;
-  MOTIF_DB_T **dbs, *db, **neg_dbs, *neg_db;
-  MOTIF_STATS_T *stats;
-  MOTIF_T *motif, *rev_motif, *neg_motif, *neg_rev_motif;
-  PSSM_T *pos_pssm, *rev_pssm, *neg_pos_pssm, *neg_rev_pssm;
+  CENTRIMO_BUFFER_T buffers;
+  int seqlen, seqN, seq_skipped, neg_seqN, neg_seq_skipped, motifN;
+  int i, db_i, motif_i;
+  double log_pvalue_thresh, log_half;
+  SEQ_T **sequences, **neg_sequences;
+  ARRAY_T* bg_freqs;
+  MOTIF_DB_T **dbs, *db;
+  MOTIF_STATS_T *motif_stats;
+  MOTIF_T *motif, *rev_motif;
+  PSSM_T *pos_pssm, *rev_pssm;
   char *sites_path, *desc;
-  FILE *sites_file;
+  FILE *sites_file, *text_out;
   HTMLWR_T *html;
   JSONWR_T *json;
-// COMMAND LINE PROCESSING
+  ARRAYLST_T *scores, *neg_scores;
+  
+  // command line processing
   process_command_line(argc, argv, &options);
 
-  if (options.disc && !options.neg_sequences) {
-    fprintf(stderr, "Error: a fasta file must be inputted as a treatment (--neg FILE) to use the Fisher Exact Test.\n");
-    exit(EXIT_FAILURE);
-  }
-// load the positive sequences
+  // load the positive sequences
   DEBUG_MSG(NORMAL_VERBOSE, "Loading sequences.\n");
   seqlen = options.seq_len;
   read_sequences(options.alphabet, options.seq_source, &sequences, &seqN, 
       &seq_skipped, &seqlen);
+  bg_freqs = NULL;
   if (!options.bg_source) {
     bg_freqs = calc_bg_from_fastas(options.alphabet, seqN, sequences);
   }
 
-// load the motifs
+  //load the negative sequences
+  if (options.neg_sequences) {
+    read_sequences(options.alphabet, options.negseq_source, &neg_sequences,
+        &neg_seqN, &neg_seq_skipped, &seqlen);
+  }
+
+  // load the motifs
   DEBUG_MSG(NORMAL_VERBOSE, "Loading motifs.\n");
-  motifN = 0;
   dbs = mm_malloc(sizeof(MOTIF_DB_T*) * arraylst_size(options.motif_sources));
-  ARRAYLST_T * uniques_motifs_IDs = arraylst_create();
-  for (i = 0; i < arraylst_size(options.motif_sources); i++) {
+  for (motifN = 0, i = 0; i < arraylst_size(options.motif_sources); i++) {
     char* db_source;
     db_source = (char*) arraylst_get(i, options.motif_sources);
-    dbs[i] = read_motifs(i, db_source, options.bg_source, &bg_freqs, options.pseudocount, options.selected_motifs, options.alphabet, uniques_motifs_IDs);
+    dbs[i] = read_motifs(i, db_source, options.bg_source, &bg_freqs, 
+        options.pseudocount, options.selected_motifs, options.alphabet);
     motifN += arraylst_size(dbs[i]->motifs);
   }
-  arraylst_destroy(destroy_ID, uniques_motifs_IDs);
-
+  // convert the evalue threshold into a pvalue threshold
   log_pvalue_thresh = log(options.evalue_thresh) - log(motifN);
+  // don't allow windows worse than random
+  log_half = log(0.5);
+  if (log_pvalue_thresh > log_half) log_pvalue_thresh = log_half;
 
-// Setup some things for double strand scanning
+  // Setup some things for double strand scanning
   if (options.scan_both_strands == TRUE) {
     // Set up hash tables for computing reverse complement
     setup_hash_alph(DNAB);
@@ -1411,162 +1635,33 @@ int main(int argc, char *argv[]) {
     calc_ambigs(options.alphabet, FALSE, bg_freqs);
   }
 
-// NEGATIVE sequences initialization
-  neg_dbs = NULL;
-  if (options.neg_sequences) { // load the negative sequences
-    // Part 1 - Get them
-    DEBUG_MSG(NORMAL_VERBOSE, "Loading negative sequences.\n");
-    read_sequences(options.alphabet, options.negseq_source, &negative_sequences,
-        &neg_seqN, &neg_seq_skipped, &seqlen); // Read them
-    if (!options.bg_source)
-      negbg_freqs = calc_bg_from_fastas(options.alphabet, neg_seqN, negative_sequences);
-
-    // Part 2 - Initialize motifs database with negative BG
-    DEBUG_MSG(NORMAL_VERBOSE, "Loading negative motifs.\n");
-    neg_dbs = mm_malloc(sizeof(MOTIF_DB_T*) * arraylst_size(options.motif_sources));
-    ARRAYLST_T *uniques_neg_motifs_IDs = arraylst_create();
-    for (i = 0; i < arraylst_size(options.motif_sources); i++) {
-      char* db_source;
-      db_source = (char*) arraylst_get(i, options.motif_sources);
-      neg_dbs[i] = read_motifs(i, db_source, options.bg_source, &negbg_freqs, options.pseudocount, options.selected_motifs, options.alphabet, uniques_neg_motifs_IDs);
-    }
-    arraylst_destroy(destroy_ID, uniques_neg_motifs_IDs);
-    if (options.scan_both_strands == TRUE) {
-      average_freq_with_complement(options.alphabet, negbg_freqs);
-      normalize_subarray(0, alph_size(options.alphabet, ALPH_SIZE), 0.0, negbg_freqs);
-      calc_ambigs(options.alphabet, FALSE, negbg_freqs);
-    }
-
-    // Part 3 - Initialize negative counts
-    memset(&negseq_sites, 0, sizeof(SEQ_SITES_T));
-    // Part 4 - Initialize things for both strands computation
-    if (options.scan_both_strands == TRUE) {
-      average_freq_with_complement(options.alphabet, negbg_freqs);
-      normalize_subarray(0, alph_size(options.alphabet, ALPH_SIZE), 0.0, negbg_freqs);
-      calc_ambigs(options.alphabet, FALSE, negbg_freqs);
-    }
-  }
-
-// Create output directory
-  if (create_output_directory(options.output_dirname, options.allow_clobber, (verbosity >= NORMAL_VERBOSE))) {
+  // Create output directory
+  if (create_output_directory(options.output_dirname, options.allow_clobber,
+        (verbosity >= NORMAL_VERBOSE))) {
     die("Couldn't create output directory %s.\n", options.output_dirname);
   }
 
-// open output files
-  sites_path = make_path_to_file(options.output_dirname, SITES_FILENAME);
-  sites_file = fopen(sites_path, "w");
-  free(sites_path);
+  // open output files
+  sites_file = start_centrimo_sites(&options);
+  text_out = start_centrimo_text(&options);
+  start_json(&options, argc, argv, sequences, seqN, seq_skipped, neg_seqN, 
+      neg_seq_skipped, dbs, motifN, seqlen, &html, &json);
 
-// setup html monolith writer
-  json = NULL;
-  if ((html = htmlwr_create(get_meme_etc_dir(), TEMPLATE_FILENAME))) {
-    htmlwr_set_dest_name(html, options.output_dirname, HTML_FILENAME);
-    htmlwr_replace(html, "centrimo_data.js", "data");
-    json = htmlwr_output(html);
-    if (json == NULL)
-      die("Template does not contain data section.\n");
-  }
-  else {
-    DEBUG_MSG(QUIET_VERBOSE, "Failed to open html template file.\n");
-  }
-  if (json) {
-    // output some top level variables
-    jsonwr_str_prop(json, "version", VERSION);
-    jsonwr_str_prop(json, "revision", REVISION);
-    (options.local) ? jsonwr_str_prop(json, "program", "LocoMo") : jsonwr_str_prop(json, "program", "CentriMo");
-    jsonwr_str_prop(json, "release", ARCHIVE_DATE);
-    jsonwr_str_array_prop(json, "cmd", argv, argc);
-    jsonwr_property(json, "options");
-    jsonwr_start_object_value(json);
-    jsonwr_dbl_prop(json, "motif-pseudo", options.pseudocount);
-    jsonwr_dbl_prop(json, "score", options.score_thresh);
-    jsonwr_bool_prop(json, "optimize_score", options.optimize_score);
-    jsonwr_dbl_prop(json, "ethresh", options.evalue_thresh);
-    jsonwr_lng_prop(json, "maxbin", options.max_window + 1);
-    jsonwr_bool_prop(json, "local", options.local);
-    jsonwr_bool_prop(json, "norc", !options.scan_both_strands);
-    jsonwr_bool_prop(json, "flip", options.flip);
-    jsonwr_bool_prop(json, "noseq", options.noseq);
-    jsonwr_bool_prop(json, "neg_sequences", options.neg_sequences);
-    jsonwr_bool_prop(json, "disc", options.disc);
-    jsonwr_end_object_value(json);
-    // output the description
-    desc = prepare_description(&options);
-    if (desc) {
-      jsonwr_str_prop(json, "job_description", desc);
-      free(desc);
-    }
-    // output size metrics
-    jsonwr_lng_prop(json, "seqlen", seqlen);
-    jsonwr_lng_prop(json, "tested", motifN);
-    // output the fasta db
-    jsonwr_property(json, "sequence_db");
-    jsonwr_start_object_value(json);
-    jsonwr_str_prop(json, "source", options.seq_source);
-    jsonwr_lng_prop(json, "count", seqN);
-    jsonwr_lng_prop(json, "skipped", seq_skipped);
-    jsonwr_end_object_value(json);
-    if (options.neg_sequences) {
-      jsonwr_property(json, "negative_sequence_db");
-      jsonwr_start_object_value(json);
-      jsonwr_str_prop(json, "source", options.negseq_source);
-      jsonwr_lng_prop(json, "count", neg_seqN);
-      jsonwr_lng_prop(json, "skipped", neg_seq_skipped);
-      jsonwr_end_object_value(json);
-    }
-    // output the motif dbs
-    jsonwr_property(json, "motif_dbs");
-    jsonwr_start_array_value(json);
-    for (db_i = 0; db_i < arraylst_size(options.motif_sources); db_i++) {
-      db = dbs[db_i];
-      jsonwr_start_object_value(json);
-      jsonwr_str_prop(json, "source", db->source);
-      jsonwr_lng_prop(json, "count", arraylst_size(db->motifs));
-      jsonwr_end_object_value(json);
-    }
-    jsonwr_end_array_value(json);
-    // output the sequences ID
-    jsonwr_property(json, "sequences");
-    jsonwr_start_array_value(json);
-    if (!options.noseq) {
-      for (i = 0; i < seqN; i++) {
-        jsonwr_str_value(json, get_seq_name(sequences[i]));
-      }
-    }
-    jsonwr_end_array_value(json);
-    // start the motif array
-    jsonwr_property(json, "motifs");
-    jsonwr_start_array_value(json);
-  }
-  /**************************************************************
-   * Tally the positions of the best sites for each of the
-   * selected motifs.
-   **************************************************************/
-// prepare the sequence sites
-  memset(&seq_sites, 0, sizeof(SEQ_SITES_T));
+  // initialize local variables
+  create_buffers(&buffers, seqlen);
+  motif = rev_motif = NULL;
+  pos_pssm = rev_pssm = NULL;
+  scores = neg_scores = NULL;
+  // initialize Fisher Exact Test global log values
+  if (options.disc) init_FET(); 
 
-// prepare the other vars
-  motif = NULL;
-  pos_pssm = NULL;
-  rev_motif = NULL;
-  rev_pssm = NULL;
-  neg_motif = NULL;
-  neg_pos_pssm = NULL;
-  neg_rev_motif = NULL;
-  neg_rev_pssm = NULL;
-
-  if (options.disc)
-    init_FET(); // initialize global log values
-
-  FILE* text_out = output_centrimo_text_INIT(&options);
-
-  for (db_i = 0; db_i < arraylst_size(options.motif_sources); db_i++) {
+  // calculate and output the best windows for each motif
+  for (db_i = 0, i = 1; db_i < arraylst_size(options.motif_sources); db_i++) {
     db = dbs[db_i];
-    for (motif_i = 0; motif_i < arraylst_size(db->motifs); motif_i++) {
+    for (motif_i = 0; motif_i < arraylst_size(db->motifs); motif_i++, i++) {
       motif = (MOTIF_T *) arraylst_get(motif_i, db->motifs);
-      DEBUG_FMT(NORMAL_VERBOSE, "Using motif %s (%d/%d) of width %d.\n", get_motif_id(motif), motif_i+1, motifN, get_motif_length(motif));
-      ARRAYLST_T* array_stats = NULL;
-      ARRAYLST_T* best_stats_score = NULL;
+      DEBUG_FMT(NORMAL_VERBOSE, "Using motif %s (%d/%d) of width %d.\n", 
+          get_motif_id(motif), i, motifN, get_motif_length(motif));
       // create the pssm
       pos_pssm = make_pssm(bg_freqs, motif);
       // If required, do the same for the reverse complement motif.
@@ -1574,258 +1669,65 @@ int main(int argc, char *argv[]) {
         rev_motif = dup_rc_motif(motif);
         rev_pssm = make_pssm(bg_freqs, rev_motif);
       }
-      // scan the sequences
-      ARRAYLST_T* scores = arraylst_create();
-      ARRAYLST_T* neg_scores = NULL;
-      for (i = 0; i < seqN; i++) {
-        score_sequence(&options, sequences[i], pos_pssm, rev_pssm, &seq_sites, i, scores); // Save scores for each motif
+      // score the sequences
+      scores = score_sequences(&options, &buffers, sequences, seqN, pos_pssm, rev_pssm);
+      if (options.neg_sequences) {
+        neg_scores = score_sequences(&options, &buffers, neg_sequences, neg_seqN, pos_pssm, rev_pssm);
       }
-      arraylst_qsort(compare_score, scores);
-      if (arraylst_size(scores) == 0) {
-        SCORE_T* score = mm_malloc(sizeof(SCORE_T));
-        score->score = 0;
-        score->sequence_number = 0;
-        score->positions = arraylst_create();
-        arraylst_add(0, score->positions);
-        arraylst_add(score, scores);
-      }
-      if (options.neg_sequences) { // If using negative dataset
-        neg_db = neg_dbs[db_i];
-        neg_motif = (MOTIF_T *) arraylst_get(motif_i, neg_db->motifs); // Get the negative motif
-        neg_pos_pssm = make_pssm(negbg_freqs, neg_motif); // Create negative PSSM
-        if (options.scan_both_strands) {
-          neg_rev_motif = dup_rc_motif(neg_motif); // Create reverse negative motif
-          neg_rev_pssm = make_pssm(negbg_freqs, neg_rev_motif); // Create reverse negative PSSM
-        }
-        neg_scores = arraylst_create();
-        for (i = 0; i < neg_seqN; i++) {
-          score_sequence(&options, negative_sequences[i], neg_pos_pssm, neg_rev_pssm, &negseq_sites, i, neg_scores); // Save negative scores
-        }
-        arraylst_qsort(compare_score, neg_scores);
-        if (arraylst_size(neg_scores) == 0) {
-          SCORE_T* neg_score = mm_malloc(sizeof(SCORE_T));
-          neg_score->score = 0;
-          neg_score->sequence_number = 0;
-          neg_score->positions = arraylst_create();
-          arraylst_add(0, neg_score->positions);
-          arraylst_add(neg_score, neg_scores);
-        }
-      }
-
-      //
-      // Compute enrichment of all windows with current motif.
-      //
-      int position; // Center of window
-      int M_length = get_motif_length(motif); // Length of the current motif
-      int alignment = (M_length % 2 == 0) ? 2 : 1;
-      int alignmentSeq = (seqlen % 2 == 0) ? 0 : 1;
-      int max_bins = seqlen - M_length + 1;
-      int is_centered = (max_bins % 2);
-      // For each position in the sequences (*2 factor is use to match with original "compute_stats" function)
-      int start_pos, end_pos, max_window;
-      if (options.local) {
-        start_pos = M_length + alignment + alignmentSeq; // first position of window
-        end_pos = seqlen * 2 - M_length - 1; // last position of window
-        max_window = 0;
-      }
-      else {
-        start_pos = end_pos = seqlen;
-        max_window = max_bins - is_centered - 2;
-      }
-      //
-      // Loop over possible positions for center of window.
-      //
-      int n_windows_tested = 0;
-      ARRAYLST_T* all_best_stats;
-      all_best_stats = arraylst_create();
-      for (position = start_pos; position <= end_pos; position += 2) {
-        int bin_location = (position / 2) - seqlen / 2;
-        if (bin_location <= 0) {
-          max_window++;
-        }
-        else {
-          max_window--;
-        }
-        // Compute at the specific position
-        int current_max_window = (options.max_window != -1) ? MIN(options.max_window,max_window) : max_window;
-        SITE_COUNTS_T counts = create_empty_count(seqlen); // Create counts
-        SITE_COUNTS_T negative_counts;
-        if (options.neg_sequences)
-          negative_counts = create_empty_count(seqlen); // Create negative counts
-
-        if (!options.optimize_score) { // If not optimizing score
-          for (i = 0; i < 1; i++) { // For break usage, single loop
-            SCORE_T *last_score = (SCORE_T*) arraylst_get(arraylst_size(scores) - 1, scores); // Get the last score
-            double score_thresh_min = last_score->score; // Get the last score value
-            if (score_thresh_min == 0) { // If score value is 0 (no scores for this motif)
-              best_stats_score = arraylst_create(); // Create an empty arraylst
-              break; // End here
-            }
-            if (options.neg_sequences) { // If negative sequences inputted
-              SCORE_T *last_neg_score = (SCORE_T*) arraylst_get(arraylst_size(neg_scores) - 1, neg_scores); // Get the last neg score
-              if (last_neg_score->score != 0) { // If there are negative scores
-                score_thresh_min = MIN(score_thresh_min,last_neg_score->score); // Select the minimum score
-                compute_counts(neg_scores, &negative_counts, score_thresh_min, score_thresh_min); // Compute negative counts
-              }
-            }
-            compute_counts(scores, &counts, score_thresh_min, score_thresh_min); // Compute counts
-            best_stats_score = compute_stats(current_max_window, seqlen, db, motif, &counts, position, options.disc, &negative_counts, score_thresh_min); // Compute stats
-          }
-        }
-        else { // If optimizing score
-          double *current;
-          double *previously_computed;
-          ARRAYLST_T* different_scores = existing_scores(scores, neg_scores); // Get exising non-redundant scores
-          for (i = 0; i < arraylst_size(different_scores); i++) { // For each possible score including both positifs and negatives
-            current = (double*) arraylst_get(i, different_scores); // Get the current score
-            if (i == 0) // If first loop
-              previously_computed = current; // Previous=current
-            else
-              previously_computed = (double*) arraylst_get(i - 1, different_scores); // Otherwise previous=current-1
-            if (options.neg_sequences) { // If negative sequences inputted
-              compute_counts(neg_scores, &negative_counts, *previously_computed, *current); // Compute negative scores
-            }
-            compute_counts(scores, &counts, *previously_computed, *current); // Compute counts
-            array_stats = compute_stats(current_max_window, seqlen, db, motif, &counts, position, options.disc, &negative_counts, *current); // Compute stats
-            if (i == 0) { // If first loop
-              best_stats_score = array_stats; // Save results as best results
-            }
-            else {
-              MOTIF_STATS_T* best_current = arraylst_get(0, array_stats); // Catch the best stats using the current score
-              MOTIF_STATS_T* best_ever = arraylst_get(0, best_stats_score); // Catch the best stats ever seen
-              if (best_current->log_pvalue < best_ever->log_pvalue) {
-                arraylst_destroy(destroy_stats, best_stats_score);
-                best_stats_score = array_stats; // Save results as new best results
-              }
-              else { // Otherwise delete all stats computed
-                arraylst_destroy(destroy_stats, array_stats);
-              }
-            }
-          }
-          arraylst_destroy(free, different_scores); // Free scores in arraylst
-        }
-
-        free(counts.sites);
-        if (options.neg_sequences)
-          free(negative_counts.sites);
-        if (arraylst_size(best_stats_score) > 0) {
-          MOTIF_STATS_T* stats = (MOTIF_STATS_T*) arraylst_get(0, best_stats_score);
-          n_windows_tested += stats->n_windows_tested;
-          // Compute lower bound on E-value; will need to adjust this when we know
-          // the real total number of windows tested for this motif.
-
-          if (!options.local) { // CentriMo algorithm: keep only the best result and delete the others
-            stats = arraylst_remove(0, best_stats_score);
-            arraylst_add(stats, all_best_stats);
-            arraylst_destroy(free, best_stats_score);
-          }
-          else { // LocoMo algorithm: kepp all results
-            for (i = 0; i < arraylst_size(best_stats_score); i++) {
-              arraylst_add(arraylst_get(i, best_stats_score), all_best_stats);
-            }
-            arraylst_destroy(NULL, best_stats_score);
-          }
-        }
-      }
-      best_stats_score = all_best_stats;
-      all_best_stats = NULL;
-      //
-      // Compute the correct E-values for all windows now that number of windows
-      // tested is known.  Keep only the ones meeting the E-value threshold.
-      //
-      int indice_tmp = 0;
-      while (indice_tmp < arraylst_size(best_stats_score)) { // For each result in temporary array
-        stats = (MOTIF_STATS_T *) arraylst_get(indice_tmp, best_stats_score); // Get the stats structure
-        stats->n_windows_tested = n_windows_tested;
-        stats->log_adj_pvalue = LOGEV(log(n_windows_tested), stats->log_pvalue);
-        if (stats->log_adj_pvalue > log_pvalue_thresh) {
-          free(stats);
-          arraylst_remove(indice_tmp, best_stats_score);
-          indice_tmp--;
-        }
-        indice_tmp++;
-      }
-      arraylst_qsort(motif_stats_compare_pval, best_stats_score); // Sort results for this motif
-      //
-      // Move the significant, non-redundant windows into the final array.
-      //
-      remove_redundant(best_stats_score);
-      if (arraylst_size(best_stats_score) > 0 && json) { // If there is a result to ouput
-        stats = arraylst_get(0, best_stats_score);
-        if (!options.noseq) { // Search for all sequences containing the current motif in the best bin (only get the peak with the lowest p-value)
-          all_sequences_in_bin(stats, seqlen, scores);
+      // calculate the best windows 
+      motif_stats = calculate_best_windows(&options, &buffers,
+          log_pvalue_thresh, db, motif, seqlen, scores, neg_scores);
+      // If there is a result to ouput
+      if (motif_stats) {
+        // recalculate the site counts for this specific score
+        reset_site_counts(buffers.pos_counts);
+        compute_counts(scores, buffers.pos_counts, NULL, motif_stats->score_threshold);
+        if (options.neg_sequences) {
+          reset_site_counts(buffers.neg_counts);
+          compute_counts(neg_scores, buffers.neg_counts, NULL, motif_stats->score_threshold);
         }
         // Output JSON results
-        SITE_COUNTS_T new_counts = create_empty_count(seqlen);
-        SITE_COUNTS_T new_negative_counts;
-        if (options.neg_sequences) {
-          new_negative_counts = create_empty_count(seqlen);
-          compute_counts(neg_scores, &new_negative_counts, stats->score, stats->score);
+        if (json) {
+          output_motif_json(json, seqlen, motif_stats, buffers.pos_counts, 
+              buffers.neg_counts, !options.noseq, options.neg_sequences, 
+              options.disc, options.mcc); // Write values into HTML file
         }
-        compute_counts(scores, &new_counts, stats->score, stats->score);
-        output_motif_json(json, best_stats_score, &new_counts, &new_negative_counts, !options.noseq, options.neg_sequences, options.disc); // Write values into HTML file
-        output_site_counts(sites_file, seqlen, db, motif, &new_counts);
-        free(new_counts.sites);
-        if (options.neg_sequences)
-          free(new_negative_counts.sites);
-        output_centrimo_text(text_out, stats, motifN);
-        if (!options.noseq) {
-          arraylst_destroy(free, stats->IDSequences_motifs_in_bin);
-        }
+        output_site_counts(sites_file, seqlen, db, motif, buffers.pos_counts);
+        //output_centrimo_text(text_out, motif_stats, motifN); //FIXME
       }
       // Free memory associated with this motif.
-      arraylst_destroy(destroy_stats, best_stats_score);
+      destroy_stats(motif_stats);
       arraylst_destroy(destroy_score, scores);
+      if (options.neg_sequences) {
+        arraylst_destroy(destroy_score, neg_scores);
+      }
       free_pssm(pos_pssm);
       free_pssm(rev_pssm);
       destroy_motif(rev_motif);
+    } // looping over motifs
+  } // looping over motif databases
 
-      if (options.neg_sequences) {
-        free_pssm(neg_pos_pssm);
-        free_pssm(neg_rev_pssm);
-        destroy_motif(neg_rev_motif);
-        arraylst_destroy(destroy_score, neg_scores);
-      }
-    }
-  }
-  if (json)
-    jsonwr_end_array_value(json);
-// finish writing sites
+  end_json(html, json);
+  // finish writing files
   fclose(sites_file);
-// finish writing html file
-  if (html) {
-    if (htmlwr_output(html) != NULL) {
-      die("Found another JSON replacement!\n");
-    }
-    htmlwr_destroy(html);
-  }
-
-// write text file
   fclose(text_out);
-// Clean up.
+  // Clean up.
+  destroy_buffers(&buffers);
   for (i = 0; i < seqN; ++i) {
     free_seq(sequences[i]);
   }
   free(sequences);
+  if (options.neg_sequences) {
+    for (i = 0; i < neg_seqN; ++i) {
+      free_seq(neg_sequences[i]);
+    }
+    free(neg_sequences);
+  }
   for (i = 0; i < arraylst_size(options.motif_sources); i++) {
     free_db(dbs[i]);
   }
   free(dbs);
   free_array(bg_freqs);
-  free(seq_sites.sites);
-
-  if (options.neg_sequences) {
-    for (i = 0; i < neg_seqN; ++i) {
-      free_seq(negative_sequences[i]);
-    }
-    free(negative_sequences);
-    for (i = 0; i < arraylst_size(options.motif_sources); i++) {
-      free_db(neg_dbs[i]);
-    }
-    free(neg_dbs);
-    free_array(negbg_freqs);
-    free(negseq_sites.sites);
-  }
   cleanup_options(&options);
   DEBUG_MSG(NORMAL_VERBOSE, "Program ends correctly\n");
   return EXIT_SUCCESS;

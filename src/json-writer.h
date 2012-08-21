@@ -200,3 +200,17 @@ void jsonwr_log10num_array_prop(JSONWR_T* jsonwr, const char* property,
  */
 void jsonwr_bool_array_prop(JSONWR_T* jsonwr, const char* property, int* values, int count);
 
+/*
+ * jsonwr_arg_prop
+ *
+ * Outputs an argv array while removing the path from the program name
+ */
+void jsonwr_args_prop(JSONWR_T* jsonwr, const char* property, int argc, char** argv);
+
+/*
+ * jsonwr_arg_prop
+ *
+ * Outputs a job description.
+ */
+void jsonwr_desc_prop(JSONWR_T* jsonwr, const char* property, 
+    const char* desc_file, const char* desc_message);

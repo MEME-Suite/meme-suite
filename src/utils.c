@@ -1072,6 +1072,82 @@ char *get_command_line(int argc, char* argv[]) {
   return command_line;
 }
 
+/******************************************************************
+ * Get a description from a file or a string.
+ *
+ * If there is a file containing the description then read up to
+ * DESC_LIMIT characters from the file.
+ * If there is a string, then copy it.
+ * If neither a file or string is avaliable then return null.
+ * Convert windows new lines (CRLF) into into line feed. Convert old mac
+ * new lines (CR) into line feed, note that LFCR is not supported. 
+ * Merge 3 or more contiguous line feeds into two line feeds.
+ * Remove leading and trailing space.
+ *
+ * The caller is responsible for freeing the returned string.
+******************************************************************/
+static const size_t DESC_LIMIT = 500;
+char *get_job_description(const char* desc_file, const char* desc_message) {
+  char *desc;
+  int i, shift, found;
+  if (desc_file) {
+    FILE *fp;
+    size_t loaded;
+    desc = mm_malloc(sizeof(char) * (DESC_LIMIT + 1));
+    fp = fopen(desc_file, "r");
+    if (fp == NULL) {
+      fprintf(stderr, "Warning: Could not read job description file (%s).\n",
+          desc_file);
+      return NULL;
+    }
+    loaded = fread(desc, sizeof(char), DESC_LIMIT, fp);
+    fclose(fp);
+    desc[loaded] = '\0'; // null terminate
+  } else if (desc_message) {
+    // duplicate the command-line option so we can edit it
+    desc = strdup(desc_message);
+  } else {
+    return NULL;
+  }
+  // convert different new-line styles into line-feed
+  shift = 0;
+  for (i = 0; desc[i] != '\0'; i++) {
+    if (desc[i] == '\r') {
+      desc[i - shift] = '\n';
+      if (desc[i + 1] == '\n') {
+        i++;
+        shift++;
+      }
+    } else if (shift > 0) {
+      desc[i - shift] = desc[i];
+    }
+  }
+  desc[i - shift] = '\0';
+  // remove leading whitespace
+  shift = 0;
+  for (i = 0; desc[i] != '\0' && isspace(desc[i]); i++) {
+    shift++;
+  }
+  // merge 3 or more new lines into two
+  found = 0;
+  for (; desc[i] != '\0'; i++) {
+    if (desc[i] != '\n') found = 0;
+    else found++;
+    if (found > 2) {
+      shift++;
+      continue;
+    }
+    desc[i - shift] = desc[i];
+  }
+  desc[i - shift] = '\0';
+  // remove trailing whitespace
+  for (i = i - shift - 1; i >= 0 && isspace(desc[i]); i--) desc[i] = '\0';
+  // resize memory allocation
+  desc = mm_realloc(desc, sizeof(char) * (i + 1));
+  // return description
+  return desc;
+}
+
 /*
  * Local Variables:
  * mode: c

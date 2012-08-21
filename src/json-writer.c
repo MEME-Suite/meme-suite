@@ -8,8 +8,10 @@
  * DESCRIPTION: Writes Javascript Object Notation.
  */
 #include <assert.h>
+#include <libgen.h> // for basename
 #include <stdarg.h>
 #include <stdint.h>
+#include <string.h> // for strdup
 
 #include "json-writer.h"
 #include "linked-list.h"
@@ -665,3 +667,41 @@ void jsonwr_bool_array_prop(JSONWR_T* jsonwr, const char* property, int* values,
   jsonwr_bool_array_value(jsonwr, values, count);
 }
 
+
+/*
+ * Bonus utilities
+ */
+
+/*
+ * jsonwr_arg_prop
+ *
+ * Outputs an argv array while removing the path from the program name
+ */
+void jsonwr_args_prop(JSONWR_T* jsonwr, const char* property, int argc, char** argv) {
+  char *prog;
+  int i;
+  jsonwr_property(jsonwr, property);
+  jsonwr_start_array_value(jsonwr);
+  prog = strdup(argv[0]);
+  jsonwr_str_value(jsonwr, basename(prog));
+  free(prog);
+  for (i = 1; i < argc; i++) {
+    jsonwr_str_value(jsonwr, argv[i]);
+  }
+  jsonwr_end_array_value(jsonwr);
+}
+
+/*
+ * jsonwr_arg_prop
+ *
+ * Outputs a job description.
+ */
+void jsonwr_desc_prop(JSONWR_T* jsonwr, const char* property, 
+    const char* desc_file, const char* desc_message) {
+  char *desc;
+  desc = get_job_description(desc_file, desc_message);
+  if (desc) {
+    jsonwr_str_prop(jsonwr, property, desc);
+    free(desc);
+  }
+}

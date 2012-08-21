@@ -433,5 +433,21 @@ const char* get_meme_bin_dir();
 ******************************************************************/
 char *get_command_line(int argc, char* argv[]);
 
+/******************************************************************
+ * Get a description from a file or a string.
+ *
+ * If there is a file containing the description then read up to
+ * 500 characters from the file.
+ * If there is a string, then copy it.
+ * If neither a file or string is avaliable then return null.
+ * Convert windows new lines (CRLF) into into line feed. Convert old mac
+ * new lines (CR) into line feed, note that LFCR is not supported. 
+ * Merge 3 or more contiguous line feeds into two line feeds.
+ * Remove leading and trailing space.
+ *
+ * The caller is responsible for freeing the returned string.
+******************************************************************/
+char *get_job_description(const char* desc_file, const char* desc_message);
+
 #endif
 

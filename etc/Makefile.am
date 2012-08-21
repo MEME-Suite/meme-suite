@@ -95,7 +95,8 @@ ETCFILES = \
   spamo-to-html.xsl \
   template.eps \
   template.svg \
-  tomtom-to-html.xsl
+  tomtom-to-html.xsl \
+  utilities.js
 
 meme.doc: ../doc/meme.html
 	elinks -dump ../doc/meme.html > meme.doc
