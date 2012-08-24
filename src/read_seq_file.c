@@ -516,7 +516,7 @@ void free_dataset(
   //myfree(dataset->mod);
   //myfree(dataset->mapname);
   //myfree(dataset->priorname);
-  myfree(dataset->plib_name);
+  //myfree(dataset->plib_name);
   myfree(dataset->bfile);
   //myfree(dataset->datafile);
   myfree(dataset->command);
@@ -563,7 +563,7 @@ DATASET *create_shuffled_dataset(
   // Initialize stuff
   int pad = log(n)/log(10) + 1;
   char *alpha = dataset->alphabet;
-  BOOLEAN invcomp = dataset->invcomp;
+  BOOLEAN invcomp = shuffled->invcomp = dataset->invcomp;
   srandom(seed);
   set_randfunc((randfunc_t) random);
 

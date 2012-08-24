@@ -217,7 +217,7 @@ void init_meme(
      DATA_OPTN(1, ws, <ws>, \t\tgap extension cost for multiple alignments, ws=atof(_OPTION_));
      FLAG_OPTN(1, noendgaps, \t\tdo not count end gaps in multiple alignments, endgaps = FALSE);
      USAGE(\t=====================NEW MEME ONLY ================================);
-     DATA_OPTN(1, mask_type, sym|tri, \ttype of mask to use in search for starts, c_mask_type = _OPTION_);
+     DATA_OPTN(1, mask_type, sym|tri, \ttype of mask to use in search for starts (default: sym), c_mask_type = _OPTION_);
      DATA_OPTN(1, k, <k>, \t\tnumber of key positions to use in mask, w_key = atoi(_OPTION_));
      DATA_OPTN(1, mink, <mink>, \t\tminimum number of key positions to use in mask, min_key = atoi(_OPTION_));
      DATA_OPTN(1, maxk, <maxk>, \t\tmaximum number of key positions to use in mask, max_key = atoi(_OPTION_));
@@ -425,6 +425,17 @@ void init_meme(
   dataset->objfun_str = objfun_str;
   dataset->round = rnd;
   dataset->psp_slack = psp_slack;		// used in new_starts
+
+  // Set width if mask given.
+  if (mask) {
+    w = strlen(mask);
+    min_w = max_w = w;
+    // Check that any given mask is legal.
+    char *allowed = "Xx.";
+    if (strspn(mask, allowed) != w) {
+      die("Illegal character(s) in mask (%s).  Only '%s' allowed.\n", mask, allowed);
+    }
+  } // mask
 
   // read in psp file if one given
   if (pspfile) {
@@ -815,6 +826,7 @@ void init_meme(
     if (w_key) max_key = min_key = w_key;
     if (!min_key) min_key = 6;
     if (!max_key) max_key = 7;
+    if (min_key > max_key) min_key = max_key;
     // NEW MEME: Set the type of mask.
     if (!c_mask_type) c_mask_type = "sym";	// Default is symmetrical.
     if (strcmp(c_mask_type, "sym") == 0) {

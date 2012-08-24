@@ -1324,7 +1324,7 @@ STRING_LIST_T *create_mask_list(
 	  // eg: XXXXnnnXX, XXnXXnnXX, XXnnXXnXX, XXnnnXXXX
 	  // Note: If scoring both DNA strands, best_score(mask) = best_score(reverse(mask))
 	  // so only make 1/2 as many masks.
-	  int end_size = w_key/3;			// number of X's at ends
+	  int end_size = w_key/3;		// number of X's at ends
 	  int int_size = w_key - 2*end_size;	// number of X's in middle
 	  int left_end = end_size-1;		// last position of left X's
 	  int right_start = w-end_size;		// first position of right X's
