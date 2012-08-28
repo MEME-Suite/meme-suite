@@ -39,7 +39,6 @@
 const double DEFAULT_PSEUDOCOUNT = 0.1;
 const double DEFAULT_SCORE_THRESH = 5.0;
 const double DEFAULT_EVALUE_THRESH = 10.0;
-const int DEFAULT_MAX_WINDOW = -1;
 const double ALPHA = 1.0; // Non-motif specific scale factor.
 const char* TEMPLATE_FILENAME = "centrimo_template.html";
 const char* SITES_FILENAME = "site_counts.txt"; // Name of plain-text sites
@@ -142,7 +141,7 @@ typedef struct options {
   double pseudocount; // Pseudocount added to motif PSPM.
   double evalue_thresh; // Don't report results with worse evalue
 
-  int max_window; // Maximum considered central window size
+  int max_win; // Maximum considered central window size
 } CENTRIMO_OPTIONS_T;
 
 typedef struct motif_db {
@@ -341,7 +340,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   options->score_thresh = DEFAULT_SCORE_THRESH;
   options->pseudocount = DEFAULT_PSEUDOCOUNT;
   options->evalue_thresh = DEFAULT_EVALUE_THRESH;
-  options->max_window = DEFAULT_MAX_WINDOW;
+  options->max_win = 0;
 
   // no need to copy, as string is declared in argv array
   options->selected_motifs = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL);
@@ -378,7 +377,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     else if (strcmp(option_name, "maxbin") == 0) {
       // max_window is one less than the number of places a motif can align
       // within the central window
-      options->max_window = atoi(option_value) - 1;
+      options->max_win = atoi(option_value);
     }
     else if (strcmp(option_name, "motif") == 0) {
       rbtree_put(options->selected_motifs, option_value, NULL);
@@ -815,7 +814,7 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
   jsonwr_dbl_prop(json, "score", options->score_thresh);
   jsonwr_bool_prop(json, "optimize_score", options->optimize_score);
   jsonwr_dbl_prop(json, "ethresh", options->evalue_thresh);
-  jsonwr_lng_prop(json, "maxbin", options->max_window + 1);
+  jsonwr_lng_prop(json, "maxbin", options->max_win);
   jsonwr_bool_prop(json, "local", options->local);
   jsonwr_bool_prop(json, "norc", !options->scan_both_strands);
   jsonwr_bool_prop(json, "flip", options->flip);
@@ -1403,8 +1402,8 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
     CENTRIMO_BUFFER_T* buffers, double log_pvalue_thresh, 
     MOTIF_DB_T *db, MOTIF_T* motif, int seq_len, 
     ARRAYLST_T* pve_scores, ARRAYLST_T* neg_scores) {
-  int n_bins, n_centers, n_windows, n_scores, n_tests, n_actual_tests;
-  int spread, pos_first, pos_last, pos;
+  int n_bins, n_minus, max_win, n_windows, n_scores, n_tests, n_actual_tests;
+  int spread, max_spread, pos_first, pos_last, pos;
   int i, pve_index, neg_index;
   long best_total_sites, best_neg_total_sites;
   double score_thresh_min, best_score_thresh, log_n_tests;
@@ -1418,12 +1417,13 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
   }
   // calculate the multiple test correction
   n_bins = seq_len - get_motif_length(motif) + 1;
-  n_centers = (2 * n_bins) - 1;
+  max_win = (options->max_win ? MIN(options->max_win, n_bins - 1) : n_bins - 1);
+  n_minus = n_bins - max_win;
   n_scores = (options->optimize_score ? count_unique_scores(pve_scores, neg_scores) : 1);
   if (options->local) {
-    n_windows = ((n_bins * (n_bins + 1)) / 2) - 1;
+    n_windows = ((n_bins * (n_bins + 1)) / 2) - ((n_minus * (n_minus + 1)) / 2);
   } else {
-    n_windows = ((n_bins - (n_bins % 2)) / 2) + (n_bins % 2) - 1;
+    n_windows = ((max_win - (n_bins % 2)) / 2) + (n_bins % 2);
   }
   n_tests = n_windows * n_scores;
   log_n_tests = log(n_tests);
@@ -1436,6 +1436,7 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
   best_log_pv = BIG;
   best_ignore_count = -1;
   n_actual_tests = 0;
+  max_spread = 2 * max_win - 1;
   // try each score threshold in turn
   while (1) {
     // get the scoring threshold
@@ -1458,7 +1459,7 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
       pos_first = get_motif_length(motif) - 1;
       pos_last = 2 * seq_len - get_motif_length(motif) - 1;
       // loop over window sizes increasing
-      for (spread = 1; spread < n_centers; spread += 2, pos_first++, pos_last--) {
+      for (spread = 1; spread <= max_spread; spread += 2, pos_first++, pos_last--) {
         //loop over center positions
         for (pos = pos_first; pos <= pos_last; pos += 2) {
           test_window(options, log_pvalue_thresh, n_bins, log_n_tests,
@@ -1470,7 +1471,7 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
     } else {
       pos = seq_len - 1;
       // loop over centered window sizes increasing
-      for (spread = (n_bins % 2 ? 1 : 3); spread < n_centers; spread += 4) {
+      for (spread = (n_bins % 2 ? 1 : 3); spread <= max_spread; spread += 4) {
         test_window(options, log_pvalue_thresh, n_bins, log_n_tests,
             buffers->pos_c_counts, buffers->neg_c_counts, pos, spread,
             &best_ignore_count, current_windows);
