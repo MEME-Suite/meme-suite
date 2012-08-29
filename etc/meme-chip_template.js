@@ -570,7 +570,7 @@ function make_distribution(seq_len, motif) {
     canvas.width = 200;
     canvas.height = 90;
     var rset = new CentrimoRSet(seq_len);
-    rset.add(motif["len"], motif["centrimo_total_sites"], motif["centrimo_sites"]);
+    rset.add("", "", "#000", motif["len"], motif["centrimo_total_sites"], motif["centrimo_sites"]);
     var graph = new CentrimoGraph(rset, triangular_weights(20));
     add_draw_task(canvas, new DelayCentrimoPlotTask(graph, canvas));
     var link = document.createElement("a");

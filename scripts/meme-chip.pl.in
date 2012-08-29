@@ -756,7 +756,8 @@ sub centrimo {
   }
 
   my $parser = new JsonRdr();
-  my $info = $parser->load_file(catfile($centrimo_dir, 'centrimo.html'));
+  my $info = $parser->load_file(catfile($centrimo_dir, 'centrimo.html'),
+    qr/^data>sequences$/, qr/^data>motifs>seqs$/);
   $seqs->{CENTRIMO_SEQLEN} = $info->{data}->{seqlen};
   # record the motif database sizes
   my $info_dbs = $info->{data}->{motif_dbs};
@@ -769,12 +770,13 @@ sub centrimo {
   my $info_motifs = $info->{data}->{motifs};
   for (my $i = 0; $i < scalar(@{$info_motifs}); $i++) {
     my $info_motif = $info_motifs->[$i];
+    my $info_peak = $info_motif->{peaks}->[0];
     my $motif = $m_map{$db_map[$info_motif->{db}]}->{$info_motif->{id}};
     if ($motif) {
       $motif->{centrimo_sites} = $info_motif->{sites};
       $motif->{centrimo_total_sites} = $info_motif->{total_sites};
-      $motif->{centrimo_log_pvalue} = $info_motif->{log_pvalue};
-    } elsif (($info_motif->{log_pvalue} + $log_tested) <= $log_thresh) {
+      $motif->{centrimo_log_pvalue} = $info_peak->{log_adj_pvalue};
+    } elsif (($info_peak->{log_adj_pvalue} + $log_tested) <= $log_thresh) {
       $motif = {
         prog => 'centrimo',
         bg => $seqs->{BG}, strands => 2, db => $db_map[$info_motif->{db}], 
@@ -784,8 +786,8 @@ sub centrimo {
         pseudo => 0.1, evalue => $info_motif->{motif_evalue},
         pspm => {}, centrimo_sites => $info_motif->{sites},
         centrimo_total_sites => $info_motif->{total_sites},
-        centrimo_log_pvalue => $info_motif->{log_pvalue},
-        sig => ($info_motif->{log_pvalue} + $log_tested) / log(10)
+        centrimo_log_pvalue => $info_peak->{log_adj_pvalue},
+        sig => ($info_peak->{log_adj_pvalue} + $log_tested) / log(10)
       };
       for (my $a = 0; $a < scalar(@alphabet); $a++) {
         my @column = ();
