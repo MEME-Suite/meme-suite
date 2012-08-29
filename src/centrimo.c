@@ -1044,7 +1044,7 @@ static void output_centrimo_text(FILE* text_file, MOTIF_STATS_T* stats,
   // write the motif DB
   fprintf(text_file, "%4d\t", db->id + 1);
   // write the motif name and alternate name, pad it so things nicely align
-  pad = 30 - strlen(get_motif_id(motif)) - 1 - strlen(get_motif_id2(motif));
+  pad = 30 - strlen(get_motif_id(motif)) - 1;
   if (pad < 0) pad = 0;
   fprintf(text_file, "%s %-*s\t", get_motif_id(motif), pad, get_motif_id2(motif));
   // write the best window E-value
