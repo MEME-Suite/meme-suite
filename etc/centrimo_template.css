@@ -32,7 +32,10 @@ table.motifs * td, table.motifs * th {
   padding-top: 1px;
   padding-bottom: 1px;
 }
-table.motifs * td.col_binwidth, table.motifs * td.col_bsites, table.motifs * td.col_tsites {
+table.motifs * td.col_blocation, table.motifs * td.col_bwidth, 
+table.motifs * td.col_bsites, table.motifs * td.col_tsites,
+table.motifs * td.col_maxprob, table.motifs * td.col_problocation,
+table.motifs * td.col_nbinstested, table.motifs * td.col_score {
   text-align: right;
   padding-right: 40px;
 }

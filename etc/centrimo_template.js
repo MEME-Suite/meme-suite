@@ -79,7 +79,7 @@ function parse_params() {
 function pre_load_setup() {
   "use strict";
   var i, motifs, params, showlist, show, parts, db_i, id, j, motif;
-  var seq_db, db, dbs;
+  var seq_db, db, dbs, sites, max_site, max_site_pos;
   for (i = 0; i < palate.length -1; i++) {
     s_motifs[i] = null;
     s_swatches[i] = null;
@@ -92,6 +92,18 @@ function pre_load_setup() {
   for (i = 0; i < motifs.length; i++) {
     motif = motifs[i];
     motif["best_log_adj_pvalue"] = motif["peaks"][0]["log_adj_pvalue"];
+    // calculate the best probability
+    max_site = 0;
+    max_site_pos = 0;
+    sites = motif["sites"];
+    for (j = 0; j < sites.length; j++) {
+      if (sites[j] > max_site) {
+        max_site = sites[j];
+        max_site_pos = j;
+      }
+    }
+    motif["max_prob"] = max_site / motif["total_sites"];
+    motif["max_prob_loc"] = max_site_pos + (motif["len"] / 2) - (data["seqlen"] / 2);
   }
   params = parse_params();
   if (params["show"]) {
@@ -643,6 +655,7 @@ function display_seq_ids() {
  * Locate highest peaks for every motifs
  * Compute every x position and keep the highest one
  */
+/*
 function find_highest_peaks(smoothing_type) {
   var sequence_length=data['seqlen'];
   var windo=parseInt($("windo").value);
@@ -680,7 +693,7 @@ function find_highest_peaks(smoothing_type) {
     }
     motif["highest_peak"]=index_max_prob; // Save highest peak location for this motif
   }
-}
+}*/
 
 /*
  * first_load_setup
@@ -1145,8 +1158,8 @@ function make_CEM_main_row(tbody, motif) {
   } else {
     add_text_cell(row, '', "col_negative_binomial");
   }
-  add_text_cell(row, "", "col_maxprob"); //FIXME calculate max prob
-  add_text_cell(row, motif['highest_peak'], "col_problocation");
+  add_text_cell(row, motif["max_prob"].toFixed(4), "col_maxprob");
+  add_text_cell(row, motif["max_prob_loc"], "col_problocation");
   add_text_cell(row, motif['n_tested'], "col_nbinstested");
   add_text_cell(row, motif['score_threshold'].toFixed(2), "col_score");
   if (motif['peaks'].length > 1) {
