@@ -174,6 +174,8 @@ typedef struct win_stats {
   // where is the window
   int center;
   int spread; // this value is >= 1 and odd
+  // how many bins are in the window
+  int n_bins;
   // how many sites appear in the window?
   double sites;
   double neg_sites;
@@ -194,6 +196,8 @@ typedef struct motif_stats {
   RBTREE_T* seq_ids;
   // how many tests have been done?
   int n_tests;
+  // how many bins could this motif land in
+  int n_bins;
   // what was the scoring threshold used?
   double score_threshold;
   // how many sites are found for this motif?
@@ -1007,41 +1011,60 @@ static FILE* start_centrimo_text(CENTRIMO_OPTIONS_T *options) {
   file_path = make_path_to_file(options->output_dirname, TEXT_FILENAME);
   text_file = fopen(file_path, "w");
   free(file_path);
-  fputs("# motif             \tE-value\tadj_p-value\tlog_adj_p-value\t"
+  fputs("# WARNING: this file is not sorted!\n"
+      "# db\tmotif                         \t"
+      "E-value\tadj_p-value\tlog_adj_p-value\t"
       "bin_location\tbin_width\ttotal_width\tsites_in_bin\ttotal_sites\t"
-      "p_success\tp-value\tmult_tests", text_file);
-  fputs("\n", text_file);
+      "p_success\tp-value\tmult_tests\n", text_file);
   return text_file;
 }
 
 /*************************************************************************
  * CentriMo text (output motif stats)
  *************************************************************************/
-static void output_centrimo_text(FILE* text_file, MOTIF_STATS_T* stats, int motifN) {
+static void output_centrimo_text(FILE* text_file, MOTIF_STATS_T* stats,
+    int motifN, int sequence_length) {
   //vars
   MOTIF_DB_T *db;
   MOTIF_T *motif;
   WIN_STATS_T *window;
-  double log_motifN;
+  double log_motifN, actual_center, window_prob;
   int pad;
 
-  /*
   log_motifN = log(motifN);
   motif = stats->motif;
   window = arraylst_get(0, stats->windows);
   db = stats->db;
-  pad = 19 - strlen(get_motif_id(motif)) - strlen(get_motif_id2(motif));
+  // convert from the internal coordinate system
+  // adjust so the center of the sequence is reported as 0
+  actual_center = ((double) (window->center - sequence_length + 1)) / 2.0;
+  // calculate the probability of landing in the window
+  window_prob = (double) window->n_bins / stats->n_bins;
+
+  // write the motif DB
+  fprintf(text_file, "%4d\t", db->id + 1);
+  // write the motif name and alternate name, pad it so things nicely align
+  pad = 30 - strlen(get_motif_id(motif)) - 1 - strlen(get_motif_id2(motif));
   if (pad < 0) pad = 0;
-  fprintf(text_file, "%d %s %-*s\t", db->id, get_motif_id(motif), pad, get_motif_id2(motif));
-  print_log_value(text_file, stats->log_adj_pvalue + log_motifN, 1);
+  fprintf(text_file, "%s %-*s\t", get_motif_id(motif), pad, get_motif_id2(motif));
+  // write the best window E-value
+  print_log_value(text_file, window->log_adj_pvalue + log_motifN, 1);
   fputs("\t", text_file);
+  // write the best window adjusted p-value
   print_log_value(text_file, window->log_adj_pvalue, 1);
-  fprintf(text_file, "\t%.2f\t%d\t%d\t%d\t%.0f\t%ld\t%.5f\t", window->log_adj_pvalue, 
-      window->center, window->spread, stats->all_window, 
-      stats->central_sites, stats->total_sites, stats->central_prob);
-  print_log_value(text_file, stats->log_pvalue, 1);
-  fprintf(text_file, "\t%d\n", stats->n_windows_tested);
-  */
+  fputs("\t", text_file);
+  // write the best window log adjusted p-value
+  fprintf(text_file, "%.2f\t", window->log_adj_pvalue);
+  // write the best window stats as follows:
+  // center, included bins, total bins, included sites, total sites, probability
+  fprintf(text_file, "%.1f\t%d\t%d\t%.0f\t%ld\t%.5f\t",
+      actual_center, window->n_bins, stats->n_bins, 
+      window->sites, stats->sites, window_prob);
+  // write the best window log raw p-value
+  print_log_value(text_file, window->log_pvalue, 1);
+  fputs("\t", text_file);
+  // write the number of windows tested
+  fprintf(text_file, "%d\n", stats->n_tests);
 }
 
 /*************************************************************************
@@ -1376,6 +1399,7 @@ static void test_window(CENTRIMO_OPTIONS_T* options, double log_pvalue_thresh,
   memset(window, 0, sizeof(WIN_STATS_T));
   window->center = center;
   window->spread = spread;
+  window->n_bins = bins;
   window->sites = pve_sites;
   window->log_pvalue = log_pvalue;
   window->log_adj_pvalue = log_adj_pvalue;
@@ -1533,6 +1557,7 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
         win_stats->spread, best_score_thresh, pve_scores);
   }
   motif_stats->n_tests = n_tests;
+  motif_stats->n_bins = n_bins;
   motif_stats->score_threshold = best_score_thresh;
   motif_stats->sites = best_total_sites;
   motif_stats->neg_sites = best_neg_total_sites;
@@ -1694,7 +1719,7 @@ int main(int argc, char *argv[]) {
               options.disc, options.mcc); // Write values into HTML file
         }
         output_site_counts(sites_file, seqlen, db, motif, buffers.pos_counts);
-        //output_centrimo_text(text_out, motif_stats, motifN); //FIXME
+        output_centrimo_text(text_out, motif_stats, motifN, seqlen);
       }
       // Free memory associated with this motif.
       destroy_stats(motif_stats);
