@@ -287,6 +287,23 @@ var CentrimoLegendMetrics = function(lw, lh, id_w, pv_w, sq_w) {
   this.sq_width = sq_w;
 };
 
+var CentrimoGraphMetrics = function(legend_metrics, top_edge, bottom_edge,
+    left_mark, left_val, right_mark, right_val) {
+  if (typeof legend_metrics !== "object" || legend_metrics === null) {
+    this.legend_width = 10;
+    this.legend_height = 10;
+  } else {
+    this.legend_width = legend_metrics.width;
+    this.legend_height = legend_metrics.height;
+  }
+  this.top_edge = top_edge;
+  this.bottom_edge = bottom_edge;
+  this.left_mark = left_mark;
+  this.left_val = left_val;
+  this.right_mark = right_mark;
+  this.right_val = right_val;
+};
+
 /*
  * CentrimoGraph
  * Takes a results set and a window weight array and produces a graph. 
@@ -463,6 +480,8 @@ CentrimoGraph.prototype.draw_graph = function (ctx, w, h, draw_legend, legend_x,
     ctx.restore();
   }
   ctx.restore();
+  return new CentrimoGraphMetrics(legend_metrics, t_margin, h - b_margin,
+      l_margin, this.start, w - r_margin, this.end);
 };
 
 /*

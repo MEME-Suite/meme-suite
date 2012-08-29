@@ -306,7 +306,10 @@
             $("ins_score2").innerHTML = (data['options']['optimize_score']) ? 
             "optimal above " + data['options']['score'] : data['options']['score'];
           </script>
-          <canvas id="graph" width="700" height="400" onclick="move_legend(event)"></canvas>
+          <div class="graph_box">
+            <div id="pop_peak" class="pop_graph_peak"></div>
+            <canvas id="graph" width="700" height="400" onclick="move_legend(event)"></canvas>
+          </div>
         </div>
         <div class="graph_options_section">
           <h4 id="graph_sec">Options</h4>
@@ -399,7 +402,7 @@
                   onclick="help_popup(this, 'pop_nbinstested')"></div></th>
               <th class="col_score">Optimal Score&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_score')"></div></th>
-              <th class="col_OEbins">Other Enriched Bins&nbsp;<div class="help" 
+              <th class="col_OEbins">More&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_OEbins')"></div></th>
             </tr>
             </thead>
@@ -421,22 +424,40 @@
           <h4>Sort &amp; Filter</h4>
           <div style="margin-top:10px;">
             <h5>Sort</h5>
-            <label for="sort">Column: </label>
-            <select id="sort">
-              <option value="0">ID</option>
-              <option value="1">Name</option>
-              <option value="2" selected><i>E</i>-value (also <i>p</i>-value)</option>
-              <option value="9">Matthews Correlation Coefficient </option>
-              <option value="7">Bin Location</option>
-              <option value="3">Bin Width</option>
-              <option value="4">Bin Sites</option>
-              <option value="5">Total Sites</option>
-              <option value="6">Max Probability</option>
-              <option value="8">Max Probability Location</option>
-            </select>
+            <div>
+              <label for="peak_sort">Peaks: </label>
+              <select id="peak_sort">
+                <option value="0" selected><i>E</i>-value (also <i>p</i>-value)</option>
+                <option value="1">Matthews Correlation Coefficient </option>
+                <option value="2">Bin Location</option>
+                <option value="3">Bin Width</option>
+                <option value="4">Bin Sites</option>
+                <option value="5"><i>p</i>-value in Negative Dataset</option>
+                <option value="6">Bin Sites in Negative Dataset</option>
+              </select>
+            </div>
+            <div>
+              <label for="motif_sort">Motifs: </label>
+              <select id="motif_sort">
+                <option value="0">ID</option>
+                <option value="1">Name</option>
+                <option value="2" selected><i>E</i>-value (also <i>p</i>-value)</option>
+                <option value="3">Matthews Correlation Coefficient </option>
+                <option value="4">Bin Location</option>
+                <option value="5">Bin Width</option>
+                <option value="6">Bin Sites</option>
+                <option value="7">Total Sites</option>
+                <option value="8">Max Probability</option>
+              </select>
+            </div>
             <script>
+              if (!data['options']['mcc']) {
+                $('peak_sort')[1].style.display= 'none';
+                $('motif_sort')[3].style.display= 'none';
+              }
               if (!data['options']['disc']) {
-                $('sort')[3].style.display='none';
+                $('peak_sort')[5].style.display = 'none';
+                $('peak_sort')[6].style.display = 'none';
               }
             </script>
           </div>
@@ -515,7 +536,7 @@
             </div>
           </div>
           <div>
-            <input type="button" value="Update" onclick="clear_selection(); make_CEM_table()">
+            <input type="button" value="Update" onclick="make_CEM_table()">
           </div>
           <h4>Columns to display</h4>
           <div >
@@ -602,11 +623,6 @@
             <input type="checkbox" id="show_score" value="1" 
             onclick="toggle_column('hide_score')" checked>
             <label for="show_score">Show Optimal Score</label>
-          </div>
-          <div id="CB_show_all_peaks">
-            <input type="checkbox" id="show_all_peaks" value="1" 
-            onclick="toggle_column('hide_OEbins')">
-            <label for="show_all_peaks">Show Other Enriched Bins</label>
           </div>
         </div>
         <div style="clear:both"></div>

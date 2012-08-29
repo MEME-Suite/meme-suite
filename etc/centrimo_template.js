@@ -10,13 +10,12 @@ var swap = null;
 var dna_alphabet = new Alphabet("ACGT", "A 0.25 C 0.25 G 0.25 T 0.25");
 var logo_timer = null; // timer to draw motif when the mouse pauses on a row
 var logo_motif = null; // motif to draw when timer expires
+var logo_row = null; // the row (or tbody) that the mouse is over
 var legend_x = 1000;
 var legend_y = 1000;
-var legend_width = 10;
-var legend_height = 10;
 var union_seq_ids = [];
 var intersect_seq_ids = [];
-var recreate_table=false;
+var graph_metrics = new CentrimoGraphMetrics(null, 0, 0, 0, 0, 0, 0);
 
 pre_load_setup();
 
@@ -88,7 +87,12 @@ function pre_load_setup() {
   }
   s_count = 0;
   motifs = data["motifs"];
-  motifs.sort(sort_evalue);
+  motifs.sort(sort_motif_evalue);
+  // put a copy of the best evalue in the motif
+  for (i = 0; i < motifs.length; i++) {
+    motif = motifs[i];
+    motif["best_log_adj_pvalue"] = motif["peaks"][0]["log_adj_pvalue"];
+  }
   params = parse_params();
   if (params["show"]) {
     showlist = params["show"];
@@ -227,7 +231,6 @@ function clear_selection() {
   }
   make_PM_table();
   make_MP_graph();
-  make_CEM_table();
 }
 
 /*
@@ -245,11 +248,10 @@ function toggle_graph_motif(e) {
   else if (e.srcElement) swatch = e.srcElement;
   // in case we land on a text node
   if (swatch.nodeType == 3) swatch = swatch.parentNode;
-  // find the containing row
-  var row = swatch.parentNode;
-  while (!row['motif']) row = row.parentNode;
+  // find the containing tbody
+  var group = find_parent(swatch.parentNode, "peak_group");
   // get the attached motif
-  var motif = row['motif'];
+  var motif = group['data_motif'];
   if (motif['colouri'] && motif['colouri'] != 0) {
     // deselect the motif
     var i = motif['colouri'];
@@ -316,9 +318,36 @@ function move_legend(e) {
   }
   var x = posx - elemXY[0];
   var y = posy - elemXY[1];
-  legend_x = x - legend_width/2;
-  legend_y = y - legend_height/2;
+  legend_x = x - graph_metrics.legend_width/2;
+  legend_y = y - graph_metrics.legend_height/2;
   if (parseInt($("legend").value) != 0) make_MP_graph();
+}
+
+function highlight_peak(e) {
+  var target, pop;
+  pop = $("pop_peak");
+  if (pop.style.visibility === "visible") return;
+  if (!e) var e = window.event;
+  if (e.target) target = e.target;
+  else if (e.srcElement) target = e.srcElement;
+  while (!target['data_peak']) {
+    if (target.nodeName == 'BODY') return;
+    target = target.parentNode;
+  }
+  var peak = target['data_peak'];
+
+  var l = graph_metrics.left_mark;
+  var w = graph_metrics.right_mark - graph_metrics.left_mark;
+  var d = graph_metrics.right_val - graph_metrics.left_val;
+  var unit = w / d;
+
+  pop.style.width = (peak["spread"] * unit) + "px";
+  pop.style.left = (l + (((peak["center"] - (peak["spread"] / 2)) - graph_metrics.left_val) * unit)) + "px";
+  pop.style.visibility = "visible";
+}
+
+function dehighlight_peak(e) {
+  $("pop_peak").style.visibility = "hidden";
 }
 
 /*
@@ -329,24 +358,16 @@ function move_legend(e) {
  * the logo and reverse complement logo.
  */
 function hover_logo(e) {
-  var target;
-  if (!e) var e = window.event;
-  if (e.target) target = e.target;
-  else if (e.srcElement) target = e.srcElement;
-  while (!target['motif']) {
-    if (target.nodeName == 'BODY') return;
-    target = target.parentNode;
-  }
-  var motif = target['motif'];
-  var popup = $("logo_popup");
-  popup.style.left = (e.pageX + 20) + "px";
-  popup.style.top = (e.pageY + 20) + "px";
-  if (popup['motif'] == motif) {
-    popup.style.display = "block";
-  } else if (logo_motif != motif) {
-    if (logo_timer) clearTimeout(logo_timer);
-    logo_motif = motif;
+  var popup;
+  if (this === logo_row) return;
+  logo_row = this;
+  if (logo_timer) clearTimeout(logo_timer);
+  logo_row.addEventListener('mousemove', move_logo, false);
+  popup = $("logo_popup");
+  if (popup["data_motif"] != logo_row["data_motif"]) {
     logo_timer = setTimeout(popup_logo, 200);
+  } else {
+    popup.style.display = "block";
   }
 }
 
@@ -360,7 +381,20 @@ function dehover_logo(e) {
   var popup = $("logo_popup");
   popup.style.display = "none";
   if (logo_timer) clearTimeout(logo_timer);
-  logo_motif = null;
+  if (logo_row) logo_row.removeEventListener('mousemove', move_logo, false);
+  logo_row = null;
+  logo_timer = null;
+}
+
+/*
+ * move_logo
+ * 
+ * keeps the motif logo at a set distance from the cursor.
+ */
+function move_logo(e) {
+  var popup = $("logo_popup");
+  popup.style.left = (e.pageX + 20) + "px";
+  popup.style.top = (e.pageY + 20) + "px";
 }
 
 /*
@@ -371,9 +405,10 @@ function dehover_logo(e) {
  * motif logos in a popup and displays the popup.
  */
 function popup_logo() {
-  if (logo_motif == null) return;
-  var pspm = new Pspm(logo_motif['pwm'], logo_motif['id'], 0, 0, 
-      logo_motif['motif_nsites'], logo_motif['motif_evalue']);
+  if (logo_row == null) return;
+  var motif = logo_row["data_motif"];
+  var pspm = new Pspm(motif['pwm'], motif['id'], 0, 0, 
+      motif['motif_nsites'], motif['motif_evalue']);
   var canvas = $("logo_popup_canvas");
   var logo = logo_1(dna_alphabet, "", pspm);
   draw_logo_on_canvas(logo, canvas, false, 0.5);
@@ -384,9 +419,8 @@ function popup_logo() {
 
   var popup = $("logo_popup");
   popup.style.display = "block";
-  popup['motif'] = logo_motif;
+  popup['data_motif'] = motif;
   logo_timer = null;
-  logo_motif = null;
 }
 
 /*
@@ -663,7 +697,6 @@ function first_load_setup() {
     // bins are centered, there is only one peak
     $('show_blocation').checked = false;
     $('CB_show_blocation').style.display='none';
-    $("CB_show_all_peaks").style.display='none';
   }
   if (!data['options']['neg_sequences']) {
     // no negative sites, so hide negative bin sites and total
@@ -695,15 +728,6 @@ function first_load_setup() {
 function post_load_setup() {
   "use strict";
   var tbl, i;
-  /*
-  var max_loop;
-  max_loop = Math.min(data['motifs'].length, 3);
-  // Update the sequence IDs list with the first 3 motifs 
-  // or less if there are less than 3 motifs as results
-  for (i=0; i < max_loop; i++) { 
-    update_sequences_IDs_list(data['motifs'][i]['id']);
-  }
-  */
   $("filter_id").disabled = !($("filter_on_id").checked);
   $("filter_alt").disabled = !($("filter_on_alt").checked);
   $("filter_evalue").disabled = !($("filter_on_evalue").checked);
@@ -727,20 +751,18 @@ function post_load_setup() {
   toggle_class(tbl, "hide_hpeak", !$("show_hpeak").checked); //max prob location
   toggle_class(tbl, "hide_nbinstested", !$("show_nbinstested").checked);
   toggle_class(tbl, "hide_score", !$("show_score").checked);
-  toggle_class(tbl, "hide_OEbins", !$("show_all_peaks").checked); // expander
   make_PM_table();
-  recreate_table=true; // Recreate CEM table while creating the graph (max probability location)
+  make_CEM_table();
   make_MP_graph();
-  recreate_table=false; // Do not recreate CEM table after this point unless notify later
   display_seq_ids();
 }
 
 /*
- *  sort_id
+ *  sort_motif_id
  *
  *  Takes 2 motif objects and compares them based on id and database.
  */
-function sort_id(m1, m2) {
+function sort_motif_id(m1, m2) {
   var diff;
   diff = m1['id'].localeCompare(m2['id']);
   if (diff == 0) {
@@ -750,16 +772,16 @@ function sort_id(m1, m2) {
 }
 
 /*
- * sort_alt
+ * sort_motif_alt
  *
  * Takes 2 motif objects and compares them based on alternate id.
  */
-function sort_alt(m1, m2) {
+function sort_motif_alt(m1, m2) {
   var diff;
   if (m1['alt'] && m2['alt']) {
     diff = m1['alt'].localeCompare(m2['alt']);
     if (diff != 0) return diff;
-    return sort_evalue(m1, m2);
+    return sort_motif_evalue(m1, m2);
   } else {
     if (m1['alt']) {
       return -1;
@@ -770,11 +792,11 @@ function sort_alt(m1, m2) {
 }
 
 /*
- * sort_evalue
+ * sort_motif_evalue
  *
  * Takes 2 motif objects and compares them based on the log_adj_pvalue.
  */
-function sort_evalue(m1, m2) {
+function sort_motif_evalue(m1, m2) {
   var diff, p1, p2;
   p1 = m1['peaks'][0];
   p2 = m2['peaks'][0];
@@ -782,15 +804,15 @@ function sort_evalue(m1, m2) {
   if (diff != 0) return diff;
   diff = p1['spread'] - p2['spread'];
   if (diff != 0) return diff;
-  return sort_id(m1, m2);
+  return sort_motif_id(m1, m2);
 }
 
 /*
- * sort_binwidth
+ * sort_motif_spread
  *
  * Takes 2 motif objects and compares them based on the bin_width.
  */
-function sort_binwidth(m1, m2) {
+function sort_motif_spread(m1, m2) {
   var diff, p2, p2;
   p1 = m1['peaks'][0];
   p2 = m2['peaks'][0];
@@ -798,85 +820,73 @@ function sort_binwidth(m1, m2) {
   if (diff != 0) return diff;
   diff = p1['log_adj_pvalue'] - p2['log_adj_pvalue'];
   if (diff != 0) return diff;
-  return sort_id(m1, m2);
+  return sort_motif_id(m1, m2);
 }
 
 /*
- * sort_probability
+ * sort_motif_probability
  *
  * Takes 2 motif objects and compares them based on the maximum probability.
  */
-function sort_probability(m1, m2) {
+function sort_motif_probability(m1, m2) {
   var diff;
   diff = 0; //FIXME //m2['max_prob'] - m1['max_prob'];
   if (diff != 0) return diff;
-  return sort_evalue(m1, m2);
+  return sort_motif_evalue(m1, m2);
 }
 
 /*
- * sort_peak_sites
+ * sort_motif_sites
  *
  * Takes 2 motif objects and compares them based on the bin sites.
  */
-function sort_peak_sites(m1, m2) {
+function sort_motif_sites(m1, m2) {
   var diff, p1, p2;
   p1 = m1['peaks'][0];
   p2 = m2['peaks'][0];
   diff = p1['sites'] - p2['sites'];
   if (diff != 0) return diff;
-  return sort_evalue(m1, m2);
+  return sort_motif_evalue(m1, m2);
 }
 
 /*
- * sort_peak_center
+ * sort_motif_center
  *
  * Takes 2 motif objects and compares them based on the bin location.
  */
-function sort_peak_center(m1, m2) {
+function sort_motif_center(m1, m2) {
   var diff, p1, p2;
   p1 = m1['peaks'][0];
   p2 = m2['peaks'][0];
-  diff = p2['center'] - p1['center'];
+  diff = p1['center'] - p2['center'];
   if (diff != 0) return diff;
-  return sort_evalue(m1, m2);
+  return sort_motif_evalue(m1, m2);
 }
 
 /*
- * sort_highest_peak
- *
- * Takes 2 motif objects and compares them based on the highest peak location.
- */
-function sort_highest_peak(m1, m2) {
-  var diff;
-  diff = m2['highest_peak'] - m1['highest_peak'];
-  if (diff != 0) return diff;
-  return sort_evalue(m1, m2);
-}
-
-/*
- * sort_MCC
+ * sort_motif_mcc
  *
  * Takes 2 motif objects and compares them based on the Matthews Correlation Coefficient.
  */
-function sort_MCC(m1, m2) {
+function sort_motif_mcc(m1, m2) {
   var diff, p1, p2;
   p1 = m1['peaks'][0];
   p2 = m2['peaks'][0];
   diff = p2['mcc'] - p1['mcc'];
   if (diff != 0) return diff;
-  return sort_evalue(m1, m2);
+  return sort_motif_evalue(m1, m2);
 }
 
 /*
- * sort_total_sites
+ * sort_motif_total_sites
  *
  * Takes 2 motif objects and compares them based on the total sites.
  */
-function sort_total_sites(m1, m2) {
+function sort_motif_total_sites(m1, m2) {
   var diff;
   diff = m2['total_sites'] - m1['total_sites'];
   if (diff != 0) return diff;
-  return sort_evalue(m1, m2);
+  return sort_motif_evalue(m1, m2);
 }
 
 
@@ -886,30 +896,114 @@ function sort_total_sites(m1, m2) {
  * Gets the sorting comparator by index.
  *
  */
-function get_sort_cmp(index) {
-  switch(index) {
+function motif_sort_cmp(index) {
+  "use strict";
+  switch (index) {
     case 0:
-      return sort_id;
+      return sort_motif_id;
     case 1:
-      return sort_alt;
+      return sort_motif_alt;
     case 2:
-      return sort_evalue;
+      return sort_motif_evalue;
     case 3:
-      return sort_binwidth;
+      return sort_motif_mcc;
+    case 4:
+      return sort_motif_center;
+    case 5:
+      return sort_motif_spread;
+    case 6:
+      return sort_motif_sites;
+    case 7:
+      return sort_motif_total_sites;
+    case 8:
+      return sort_motif_probability;
+    default:
+      return sort_motif_evalue;
+  }
+}
+
+function sort_peak_evalue(p1, p2) {
+  var diff;
+  if (p1['filtered'] != p2['filtered']) return (p1['filtered'] ? 1 : -1);
+  diff = p1['log_adj_pvalue'] - p2['log_adj_pvalue'];
+  if (diff != 0) return diff;
+  diff = p1['spread'] - p2['spread'];
+  if (diff != 0) return diff;
+  return p1['center'] - p2['center']; 
+}
+
+function sort_peak_mcc(p1, p2) {
+  var diff;
+  if (p1['filtered'] != p2['filtered']) return (p1['filtered'] ? 1 : -1);
+  diff = p2['mcc'] - p1['mcc'];
+  if (diff != 0) return diff;
+  return sort_peak_evalue(p1, p2);
+}
+
+function sort_peak_center(p1, p2) {
+  if (p1['filtered'] != p2['filtered']) return (p1['filtered'] ? 1 : -1);
+  return p1['center'] - p2['center']; 
+}
+
+function sort_peak_spread(p1, p2) {
+  var diff;
+  if (p1['filtered'] != p2['filtered']) return (p1['filtered'] ? 1 : -1);
+  diff = p1['spread'] - p2['spread'];
+  if (diff != 0) return diff;
+  diff = p1['log_adj_pvalue'] - p2['log_adj_pvalue'];
+  if (diff != 0) return diff;
+  return p1['center'] - p2['center']; 
+}
+
+function sort_peak_sites(p1, p2) {
+  var diff;
+  if (p1['filtered'] != p2['filtered']) return (p1['filtered'] ? 1 : -1);
+  diff = p1['sites'] - p2['sites'];
+  if (diff != 0) return diff;
+  return sort_peak_evalue(p1, p2);
+}
+
+function sort_peak_neg_pvalue(p1, p2) {
+  var diff;
+  if (p1['filtered'] != p2['filtered']) return (p1['filtered'] ? 1 : -1);
+  // sort largest to smallest as we want peaks that aren't
+  // enriched in the negative set
+  diff = p2['neg_log_adj_pvalue'] - p2['neg_log_adj_pvalue'];
+  if (diff != 0) return diff;
+  diff = p2['neg_sites'] - p1['neg_sites'];
+  if (diff != 0) return diff;
+  return sort_peak_evalue(p1, p2);
+}
+
+function sort_peak_neg_sites(p1, p2) {
+  var diff;
+  if (p1['filtered'] != p2['filtered']) return (p1['filtered'] ? 1 : -1);
+  diff = p2['neg_sites'] - p1['neg_sites'];
+  if (diff != 0) return diff;
+  diff = p2['neg_log_adj_pvalue'] - p2['neg_log_adj_pvalue'];
+  if (diff != 0) return diff;
+  return sort_peak_evalue(p1, p2);
+}
+
+function peak_sort_cmp(index) {
+  "use strict";
+  switch (index) {
+    case 0:
+      return sort_peak_evalue;
+    case 1:
+      return sort_peak_mcc;
+    case 2:
+      return sort_peak_center;
+    case 3:
+      return sort_peak_spread;
     case 4:
       return sort_peak_sites;
     case 5:
-      return sort_total_sites;
+      return sort_peak_neg_pvalue;
     case 6:
-      return sort_probability;
-    case 7:
-      return sort_peak_center;
-    case 8:
-      return sort_highest_peak;
-    case 9:
-      return sort_MCC;
+      return sort_peak_neg_sites;
     default:
-      return sort_evalue;
+      return sort_peak_evalue;
   }
 }
 
@@ -935,7 +1029,7 @@ function log2str(log_val, precision) {
 }
 
 /*
- * log2str
+ * str2log
  *
  * Converts a scientific notation number string to a log value.
  */
@@ -1011,26 +1105,119 @@ function make_swatch(colouri) {
   return swatch;
 }
 
-/*
- * add_cell
- *
- * Add a cell to the table row.
- */
-function add_cell(row, node, cls) {
-  var cell = row.insertCell(row.cells.length);
-  if (node) cell.appendChild(node);
-  if (typeof cls === "string") cell.className = cls;
+function make_CEM_main_row(tbody, motif) {
+  "use strict";
+  var colouri, row, swatch, peak, expander;
+  peak = motif['peaks'][0];
+  colouri = motif['colouri'];
+  if (!colouri) colouri = 0;
+  row = tbody.insertRow(tbody.rows.length);
+  row['data_peak'] = peak;
+  swatch = make_swatch(colouri);
+  swatch.onclick = toggle_graph_motif;
+  if (colouri != 0) {
+    s_swatches[colouri -1] = swatch;
+  }
+  add_cell(row, swatch);
+  add_text_cell(row, motif_dbs[motif['db']]['name'], 'col_db');
+  add_cell(row, make_link(motif['id'], motif['url']), 'col_id');
+  add_text_cell(row, motif['alt'], "col_name");
+  add_text_cell(row, evstr(peak), 'col_evalue');
+  add_text_cell(row, pvstr(peak), 'col_pvalue');
+  if (data['options']['mcc']) {
+    add_text_cell(row, peak['mcc'].toFixed(3), "col_MCC");
+  } else {
+    add_text_cell(row, '', "col_MCC");
+  }
+  add_text_cell(row, peak['center'], "col_blocation");
+  add_text_cell(row, peak['spread'], 'col_bwidth');
+  add_text_cell(row, Math.round(peak['sites']), "col_bsites");
+  add_text_cell(row, motif['total_sites'], "col_tsites");
+  if (data['options']['neg_sequences']) {
+    add_text_cell(row, Math.round(peak['neg_sites']), "col_negbsites");
+    add_text_cell(row, motif['neg_total_sites'], "col_negtsites");
+  } else {
+    add_text_cell(row, '', "col_negbsites")
+    add_text_cell(row, '', "col_negtsites");
+  }
+  if (data['options']['disc']) {
+    add_text_cell(row, log2str(peak['neg_log_adj_pvalue'],1), "col_negative_binomial");
+  } else {
+    add_text_cell(row, '', "col_negative_binomial");
+  }
+  add_text_cell(row, "", "col_maxprob"); //FIXME calculate max prob
+  add_text_cell(row, motif['highest_peak'], "col_problocation");
+  add_text_cell(row, motif['n_tested'], "col_nbinstested");
+  add_text_cell(row, motif['score_threshold'].toFixed(2), "col_score");
+  if (motif['peaks'].length > 1) {
+    expander = document.createElement('span');
+    expander.appendChild(document.createTextNode("\u21A7"));
+    expander.className = "expander";
+    expander.addEventListener("click", toggle_peaks, false);
+    add_cell(row, expander, "col_OEbins");
+  } else {
+    add_text_cell(row, '-', "col_OEbins");
+  }
+  row.addEventListener('mouseover', highlight_peak, false);
+  row.addEventListener('mouseout', dehighlight_peak, false);
 }
 
-/*
- * add_text_cell
- *
- * Add a text cell to the table row.
- */
-function add_text_cell(row, text, cls) {
-  var node = null;
-  if (typeof text !== "undefined" && text !== null) node = document.createTextNode(text);
-  add_cell(row, node, cls);
+function make_CEM_sub_row(tbody, peak) {
+  var row = tbody.insertRow(tbody.rows.length);
+  row['data_peak'] = peak;
+  row.className = "sub_peak";
+  add_text_cell(row,'\u2022', 'no_swatch');
+  add_text_cell(row, '', 'col_db');
+  add_text_cell(row, '', 'col_id');
+  add_text_cell(row, '', 'col_name');
+  add_text_cell(row, evstr(peak), 'col_evalue');
+  add_text_cell(row, pvstr(peak), 'col_pvalue');
+  if (data['options']['mcc']) {
+    add_text_cell(row, peak['mcc'].toFixed(3), "col_MCC");
+  } else {
+    add_text_cell(row, '', "col_MCC");
+  }
+  add_text_cell(row, peak['center'], "col_blocation");
+  add_text_cell(row, peak['spread'], 'col_bwidth');
+  add_text_cell(row, Math.round(peak['sites']), "col_bsites");
+  add_text_cell(row, '', "col_tsites");
+  if (data['options']['neg_sequences']) {
+    add_text_cell(row, Math.round(peak['neg_sites']), "col_negbsites");
+  } else {
+    add_text_cell(row, '', "col_negbsites")
+  }
+  add_text_cell(row, '', "col_negtsites");
+  if (data['options']['disc']) {
+    add_text_cell(row, log2str(peak['neg_log_adj_pvalue'],1), "col_negative_binomial");
+  } else {
+    add_text_cell(row, '', "col_negative_binomial");
+  }
+  add_text_cell(row, '', "col_maxprob");
+  add_text_cell(row, '', "col_problocation");
+  add_text_cell(row, '', "col_nbinstested");
+  add_text_cell(row, '', "col_score");
+  add_text_cell(row, '', "col_OEbins");
+  row.addEventListener('mouseover', highlight_peak, false);
+  row.addEventListener('mouseout', dehighlight_peak, false);
+}
+
+function make_CEM_skip_row(tbody, n_skipped) {
+  var row, cell, desc;
+  if (n_skipped === 0) return;
+  row = tbody.insertRow(tbody.rows.length);
+  row.className = "sub_peak";
+
+  if (n_skipped === 1) {
+    desc = "1 peak hidden due to filters";
+  } else {
+    desc = n_skipped + " peaks hidden due to filters";
+  }
+
+  cell = row.insertCell(row.cells.length);
+  cell.colSpan = 19;
+  cell.style.textAlign = "center";
+  cell.style.fontWeight = "bold";
+  cell.appendChild(document.createTextNode(desc));
 }
 
 /*
@@ -1039,202 +1226,193 @@ function add_text_cell(row, text, cls) {
  * Generate the table which lists centrally enriched motifs.
  */
 function make_CEM_table() {
-  //make a list of the filtered data
-  // get the db filter
-  var filter_on_db = $("filter_on_db").checked;
-  var db_num = $("filter_db").value;
-  // get the id filter
-  var filter_on_id = $("filter_on_id").checked;
-  var id_pat = $("filter_id").value;
-  var id_re;
-  try {
-    id_re = new RegExp(id_pat);
-    $("filter_id").className = "";
-  } catch (err) {
-    filter_on_id = false;
-    $("filter_id").className = "error";
-  }
-  // get the name filter
-  var filter_on_alt = $("filter_on_alt").checked;
-  var alt_pat = $("filter_alt").value;
-  var alt_re;
-  try {
-    alt_re = new RegExp(alt_pat);
-    $("filter_alt").className = "";
-  } catch (err) {
-    filter_on_alt = false;
-    $("filter_alt").className = "error";
-  }
-  // get the evalue filter
-  var filter_on_evalue = $("filter_on_evalue").checked;
-  var log_pvalue_max, log_evalue_max;
-  if ((log_evalue_max = str2log($("filter_evalue").value)) != null) {
-    log_pvalue_max = log_evalue_max - Math.log(data['tested']);
-    $("filter_evalue").className = "";
-  } else {
-    filter_on_evalue = false;
-    $("filter_evalue").className = "error";
-  }
-  // get the bin width filter
-  var filter_on_binwidth = $("filter_on_binwidth").checked;
-  var binwidth_max = parseInt($("filter_binwidth").value);
-  if (isNaN(binwidth_max) || binwidth_max < 1) {
-    filter_on_binwidth = false;
-    $("filter_binwidth").className = "error";
-  } else {
-    $("filter_binwidth").className = "";
-  }
-  // get the negative binomial test filter
-  var filter_on_negbintest;
-  var log_negbintest_min;
-  if (data['options']['disc']) {
-    filter_on_negbintest = $("filter_on_negbintest").checked;
-    if ((log_negbintest_min = str2log($("filter_negbintest").value)) != null) {
-      $("filter_negbintest").className = "";
-    } else {
-      filter_on_evalue = false;
-      $("filter_negbintest").className = "error";
-    }
-  }
+  var motif_sort, peak_sort;
+  var filter, motifs, filtered, motif, peaks, motif_dbs;
+  var tbl, tbody, row, cell, i, j, skipped;
+  // get the filter and sort comparator
+  motif_sort = motif_sort_cmp(parseInt($('motif_sort').value));
+  peak_sort = peak_sort_cmp(parseInt($('peak_sort').value));
+  filter = get_filter();
 
-  // iterate over all the motifs and discard those which don't match the filter
-  var motifs = data['motifs'];
-  var filtered = [];
-  for (var i = 0; i < motifs.length; i++) {
-    var peak = motifs[i]['peaks'][0];
-    if (filter_on_db && motifs[i]['db'] != db_num) {continue;}
-    if (filter_on_id && !id_re.test(motifs[i]['id'])) {continue;}
-    if (filter_on_alt && !alt_re.test(motifs[i]['alt'])) {continue;}
-    if (filter_on_evalue && peak['log_adj_pvalue'] > log_pvalue_max) {continue;}
-    if (filter_on_binwidth && peak['spread'] > binwidth_max) {continue;}
-    if (filter_on_negbintest && peak['neg_log_adj_pvalue'] < log_negbintest_min) {continue;}
+  motifs = data['motifs'];
+  // sort the motif peaks
+  for (i = 0; i < motifs.length; i++) {
+    motif = motifs[i];
+    peaks = motif['peaks'];
+    for (j = 0; j < peaks.length; j++) {
+      peaks[j]["filtered"] = filter_peak(filter, peaks[j]);
+    }
+    peaks.sort(peak_sort);
+  }
+  // filter the motifs
+  filtered = [];
+  for (i = 0; i < motifs.length; i++) {
+    if (filter_motif(filter, motifs[i])) continue;
+    if (motifs[i]["peaks"][0]["filtered"]) continue;
     filtered.push(motifs[i]);
   }
-
-  // sort by evalue (for now)
-  var sort_cmp = get_sort_cmp(parseInt($('sort').value));
-  filtered.sort(sort_cmp);
-  // limit the list
-  var filter_on_limit = $("filter_on_top").checked;
-  var limit = parseInt($("filter_top").value);
-  if (isNaN(limit) || limit < 1) {
-    filter_on_limit = false;
-    $("filter_top").className = "error";
-  } else {
-    $("filter_top").className = "";
-  }
-  if (filter_on_limit) {
-    if (filtered.length > limit) filtered.length = limit;
+  // sort
+  filtered.sort(motif_sort);
+  // limit
+  if (filter["on_count"]) {
+    if (filtered.length > filter["count"]) filtered.length = filter["count"];
   }
   // re-add any omitted s_motifs motifs
   outer_loop:
-  for (var i = 0; i < s_motifs.length; i++) {
+  for (i = 0; i < s_motifs.length; i++) {
     if (s_motifs[i] == null) continue;
-    for (var j =0; j < filtered.length; j++) {
+    for (j =0; j < filtered.length; j++) {
       if (filtered[j]['id'] === s_motifs[i]['id']) {
         continue outer_loop;
       }
     }
     filtered.push(s_motifs[i]);
   }
-  filtered.sort(sort_cmp);
+  // sort again
+  filtered.sort(motif_sort);
 
-  // clear the table and add the items
-  var tbl = $("motifs");
-  var tbody = tbl.tBodies[0];
-  while (tbody.rows.length > 0) {
-    tbody.deleteRow(0);
+  // clear the table
+  tbl = $("motifs");
+  for (i = tbl.tBodies.length - 1; i >= 0; i--) {
+    tbody = tbl.tBodies[i];
+    tbody.parentNode.removeChild(tbody);
   }
 
-  var motif_dbs = data['motif_dbs'];
+  motif_dbs = data['motif_dbs'];
   // add the new rows to the table
-  for (var i = 0; i < filtered.length; i++) {
-    var motif = filtered[i];
-    for (var j = 0; j < motif['peaks'].length; j++) {
-      var peak = motif['peaks'][j];
-      var colouri = motif['colouri'];
-      if (!colouri) colouri = 0;
-      var row = tbody.insertRow(tbody.rows.length);
-      if (j===0) {
-        row.className='main';
-      } else {
-        row.className = motif['db'] + motif['id'];
+  for (i = 0; i < filtered.length; i++) {
+    motif = filtered[i];
+    peaks = motif['peaks'];
+    tbody = document.createElement('tbody');
+    tbody.className = "peak_group";
+    tbody["data_motif"] = motif;
+    tbody.addEventListener('mouseover', hover_logo, false);
+    tbody.addEventListener('mouseout', dehover_logo, false);
+    make_CEM_main_row(tbody, motif);
+    skipped = 0;
+    for (j = 1; j < peaks.length; j++) {
+      if (filter_peak(filter, peaks[j])) {
+        skipped++;
+        continue;
       }
-      row.onmouseover = hover_logo;
-      row.onmousemove = hover_logo;
-      row.onmouseout = dehover_logo;
-      row['motif'] = motif;
-      var swatch = make_swatch(colouri);
-      swatch.onclick = toggle_graph_motif;
-      if (colouri != 0) {
-        s_swatches[colouri -1] = swatch;
-      }
-      if (j === 0) { // Unique information
-        add_cell(row, swatch);
-        add_text_cell(row, motif_dbs[motif['db']]['name'], 'col_db');
-        add_cell(row, make_link(motif['id'], motif['url']), 'col_id');
-        add_text_cell(row, motif['alt'], "col_name");
-      } else { // Do not show unique information
-        add_text_cell(row,'');
-        add_text_cell(row, '', 'col_db');
-        add_text_cell(row, '', 'col_id');
-        add_text_cell(row, '', 'col_name');
-      }
-      add_text_cell(row, evstr(peak), 'col_evalue');
-      add_text_cell(row, pvstr(peak), 'col_pvalue');
-      if (data['options']['mcc']) {
-        add_text_cell(row, peak['mcc'].toFixed(3), "col_MCC");
-      } else {
-        add_text_cell(row, '', "col_MCC");
-      }
-      // Information for each peak
-      add_text_cell(row, peak['center'], "col_blocation");
-      add_text_cell(row, peak['spread'], 'col_bwidth');
-      add_text_cell(row, Math.round(peak['sites']), "col_bsites");
-      if (j === 0) {
-        add_text_cell(row, motif['total_sites'], "col_tsites");
-      } else {
-        add_text_cell(row, '', "col_tsites");
-      }
-      if (data['options']['neg_sequences']) {
-        add_text_cell(row, peak['neg_sites'], "col_negbsites");
-      } else {
-        add_text_cell(row, '', "col_negbsites")
-      }
-      if (j === 0) {
-        add_text_cell(row, motif['neg_total_sites'], "col_negtsites");
-      } else {
-        add_text_cell(row, '', "col_negtsites");
-      }
-      if (data['options']['disc']) {
-        add_text_cell(row, log2str(peak['neg_log_adj_pvalue'],1), "col_negative_binomial");
-      } else {
-        add_text_cell(row, '', "col_negative_binomial");
-      }
-      if (j === 0) {
-        //add_text_cell(row, motif['max_prob'].toExponential(1), "col_maxprob");
-        add_text_cell(row, "", "col_maxprob");
-        add_text_cell(row, motif['highest_peak'], "col_problocation");
-        add_text_cell(row, motif['n_tested'], "col_nbinstested");
-        add_text_cell(row, motif['score_threshold'].toFixed(2), "col_score");
-      } else {
-        add_text_cell(row, '', "col_maxprob");
-        add_text_cell(row, '', "col_problocation");
-        add_text_cell(row, '', "col_nbinstested");
-        add_text_cell(row, '', "col_score");
-      }
-      // Create table of all sub-peaks
-      if (j==0 && motif['peaks'].length>1) {
-        var showAllPeaks=document.createElement('span');
-        showAllPeaks.appendChild(document.createTextNode("\u21A7"));
-        showAllPeaks.className=motif['db'] + motif['id'];
-        showAllPeaks.setAttribute('style',"font-size: larger;cursor:pointer");
-        showAllPeaks.setAttribute("onclick", "show_all_peaks(this);");
-        add_cell(row, showAllPeaks,"col_OEbins");
-      } else {
-        add_text_cell(row, '-', "col_0Ebins");
-      }
-      if (j!=0) row.style.display="none"; // Hide all other enriched bins in the main page
+      make_CEM_sub_row(tbody, peaks[j]);
+    }
+    make_CEM_skip_row(tbody, skipped);
+    tbl.appendChild(tbody);
+  }
+  // note the count of filtered motifs
+  if (filtered.length != motifs.length) {
+    skipped =  motifs.length - filtered.length;
+    tbody = document.createElement('tbody');
+    row = tbody.insertRow(tbody.rows.length);
+
+    if (skipped === 1) {
+      desc = "1 motif hidden due to filters";
+    } else {
+      desc = skipped + " motifs hidden due to filters";
+    }
+    cell = row.insertCell(row.cells.length);
+    cell.colSpan = 19;
+    cell.style.textAlign = "center";
+    cell.style.fontWeight = "bold";
+    cell.appendChild(document.createTextNode(desc));
+    tbl.appendChild(tbody);
+  }
+}
+
+function get_filter() {
+  var filter, id_pat, alt_pat, alt_re, log_evalue_max, spread, count;
+  var neg_log_pvalue_min;
+  filter = {};
+  // get the db filter
+  filter["on_db"] = $("filter_on_db").checked;
+  filter["db"] = $("filter_db").value;
+  // get the id filter
+  filter["on_id"] = $("filter_on_id").checked;
+  id_pat = $("filter_id").value;
+  try {
+    filter["id"] = new RegExp(id_pat);
+    $("filter_id").className = "";
+  } catch (err) {
+    $("filter_id").className = "error";
+    filter["on_id"] = false;
+  }
+  // get the name filter
+  filter["on_alt"] = $("filter_on_alt").checked;
+  alt_pat = $("filter_alt").value;
+  try {
+    filter["alt"] = new RegExp(alt_pat);
+    $("filter_alt").className = "";
+  } catch (err) {
+    filter["on_alt"] = false;
+    $("filter_alt").className = "error";
+  }
+  // get the evalue filter
+  filter["on_pvalue"] = $("filter_on_evalue").checked;
+  if ((log_evalue_max = str2log($("filter_evalue").value)) != null) {
+    filter["log_pvalue"] = log_evalue_max - Math.log(data['tested']);
+    $("filter_evalue").className = "";
+  } else {
+    filter["on_pvalue"] = false;
+    $("filter_evalue").className = "error";
+  }
+  // get the spread filter
+  filter["on_spread"] = $("filter_on_binwidth").checked;
+  spread = parseInt($("filter_binwidth").value);
+  if (isNaN(spread) || spread < 1) {
+    filter["on_spread"] = false;
+    $("filter_binwidth").className = "error";
+  } else {
+    filter["spread"] = spread;
+    $("filter_binwidth").className = "";
+  }
+  // get the negative binomial test filter
+  filter["on_neg"] = data['options']['disc'] && $("filter_on_negbintest").checked;
+  if ((neg_log_pvalue_min = str2log($("filter_negbintest").value)) != null) {
+    $("filter_negbintest").className = "";
+    filter["neg_log_pvalue"] = neg_log_pvalue_min;
+  } else {
+    filter["on_neg"] = false;
+    $("filter_negbintest").className = "error";
+  }
+  // get the motif count limit
+  filter["on_count"] = $("filter_on_top").checked;
+  count = parseInt($("filter_top").value);
+  if (isNaN(count) || count < 1) {
+    filter["on_count"] = false;
+    $("filter_top").className = "error";
+  } else {
+    filter["count"] = count;
+    $("filter_top").className = "";
+  }
+  return filter; 
+}
+
+function filter_motif(filter, motif) {
+  if (filter["on_db"] && motif["db"] != filter["db"]) return true;
+  if (filter["on_id"] && !filter["id"].test(motif["id"])) return true;
+  if (filter["on_alt"] && !filter["alt"].test(motif["alt"])) return true;
+  return false;
+}
+
+function filter_peak(filter, peak) {
+  if (filter["on_pvalue"] && peak["log_adj_pvalue"] > filter["log_pvalue"]) return true;
+  if (filter["on_spread"] && peak["spread"] > filter["spread"]) return true;
+  if (filter["on_neg"] && peak["neg_log_adj_pvalue"] < filter["neg_log_pvalue"]) return true;
+  return false;
+}
+
+function filter_CEM_table() {
+  "use strict";
+  var tbl, tbody, tr, motif, peaks, i, j, filter;
+  tbl = $("motifs");
+  filter = get_filter();
+  for (i = 0; i < tbl.tBodies.length; i++) {
+    tbody = tbl.tBodies[i];
+    motif = tbody["data_motif"];
+    toggle_class(tbody, "filtered", filter_motif(filter, motif));
+    for (j = 0; j < tbody.rows.length; j++) {
+
     }
   }
 }
@@ -1261,6 +1439,15 @@ function show_all_peaks(param) {
     }
   }
   param.childNodes[0].nodeValue= (NValue=="\u21A7") ? "\u21A5" : "\u21A7" ; // Change arrow orientation
+}
+
+function toggle_peaks(e) {
+  var expander, group;
+  if (!e) e = window.event;
+  if (e.target) expander = e.target;
+  else if (e.srcElement) expander = e.srcElement;
+  group = find_parent(expander.parentNode, "peak_group");
+  toggle_class(group, "more");
 }
 
 /*
@@ -1306,7 +1493,7 @@ function make_PM_table() {
     if (s_motifs[i-1]) graphed.push(s_motifs[i-1]);
     else unused.push(i);
   }
-  graphed.sort(sort_evalue);
+  graphed.sort(sort_motif_evalue);
 
   var tbl = $("graph_list");
   var tbody = tbl.tBodies[0];
@@ -1356,12 +1543,6 @@ function make_MP_graph() {
     var ctx = canvas.getContext('2d');
     make_MP_graph2(ctx, canvas.width, canvas.height);
   }
-  // When changing the window or the smoothing type, highest peak locations can change.
-  // In this case, find the new locations and recreate the CEM table to display information.
-  if (recreate_table) {
-    find_highest_peaks(parseInt($("plot_type").value));
-    make_CEM_table();
-  }
 }
 
 function download_eps() {
@@ -1379,30 +1560,42 @@ function download_eps() {
 }
 
 function make_MP_graph2(ctx, width, height) {
-  var motif_list = $("motif_list");
-  var windo = parseInt($("windo").value);
+  "use strict";
+  var windo, type, legend, motifs, rset, i, motif;
+  var name, sig, colour, weights, graph, peak_highlight;
+  // get the graph settings
+  windo = parseInt($("windo").value);
   if (isNaN(windo) || windo < 1) {
     windo = 20;
     $("windo").value = 20;
   }
-  var type = parseInt($("plot_type").value);
-  var legend = parseInt($("legend").value);
-  var motifs = [];
-  for (var i = 0; i < s_motifs.length; i++) 
+  type = parseInt($("plot_type").value);
+  legend = parseInt($("legend").value);
+  // get the selected motifs
+  motifs = [];
+  for (i = 0; i < s_motifs.length; i++) {
     if (s_motifs[i] != null) motifs.push(s_motifs[i]);
-  motifs.sort(sort_evalue);
-  var rset = new CentrimoRSet(data["seqlen"]);
-  for (var i = 0; i < motifs.length; i++) {
-    var motif = motifs[i];
-    var name = motif["id"];
-    if (motif["alt"]) name = motif["alt"] + " " + motif["id"];
-    var sig = "p=" + pvstr(motif["peaks"][0]);
-    var colour = palate[motif["colouri"]];
-    rset.add(name, sig, colour, motif["len"], motif["total_sites"],
-        motif["sites"], motif["total_negsites"], motif["negative_sites"]);
   }
-  var weights = (type == 1 ? triangular_weights(windo) : uniform_weights(windo));
-  var graph = new CentrimoGraph(rset, weights, "CentriMo " + data["version"]);
-  graph.draw_graph(ctx, width, height, legend, legend_x, legend_y);
+  // sort the motifs
+  motifs.sort(sort_motif_evalue);
+  // create a result set with all the selected motifs
+  rset = new CentrimoRSet(data["seqlen"]);
+  for (i = 0; i < motifs.length; i++) {
+    motif = motifs[i];
+    name = motif["id"];
+    if (motif["alt"]) name = motif["alt"] + " " + motif["id"];
+    sig = "p=" + log2str(motif["best_log_adj_pvalue"], 1);
+    colour = palate[motif["colouri"]];
+    rset.add(name, sig, colour, motif["len"], motif["total_sites"],
+        motif["sites"], motif["neg_total_sites"], motif["neg_sites"]);
+  }
+  // get the smoothing weights
+  weights = (type == 1 ? triangular_weights(windo) : uniform_weights(windo));
+  // now make a new graph from the result set and smoothing weights
+  graph = new CentrimoGraph(rset, weights, "CentriMo " + data["version"]);
+  graph_metrics = graph.draw_graph(ctx, width, height, legend, legend_x, legend_y);
+  peak_highlight = $("pop_peak");
+  peak_highlight.style.top = graph_metrics.top_edge + "px";
+  peak_highlight.style.height = (graph_metrics.bottom_edge - graph_metrics.top_edge) + "px";
 }
 

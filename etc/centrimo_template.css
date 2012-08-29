@@ -1,3 +1,17 @@
+div.graph_box {
+  position: relative;
+}
+div.pop_graph_peak {
+  position:absolute; 
+  left: 0;
+  top: 0; 
+  z-index: 5; 
+  width: 10px;
+  height: 10px; 
+  opacity: 0.2; 
+  background-color: #3333ff;
+  visibility: hidden;
+}
 table.inputs {
   margin-top: 20px;
   border-collapse:collapse;
@@ -22,7 +36,10 @@ table.motifs * td.col_binwidth, table.motifs * td.col_bsites, table.motifs * td.
   text-align: right;
   padding-right: 40px;
 }
-table.motifs tbody tr:hover { 
+table.motifs tbody:hover { 
+  background: #ddddff; 
+}
+table.motifs tbody tr:hover {
   background: #ccccff; 
 }
 table.hide_db .col_db {
@@ -127,6 +144,10 @@ div.swatch:active {
   font-size: 16px;
   border: 3px inset black;
 }
+span.expander {
+  cursor: pointer;
+  font-size: larger;
+}
 div.pop_logo {
   position:absolute;
   z-index:1;
@@ -170,7 +191,19 @@ span.arrow {
   margin-right: 5px;
 }
 
+.no_swatch {
+  text-align: center;
+  font-size: larger;
+}
+
 input.error:enabled {
   background: #FF5555;
 }
 
+tr.sub_peak {
+  display: none;
+}
+
+tbody.more > tr.sub_peak {
+  display: table-row;
+}
