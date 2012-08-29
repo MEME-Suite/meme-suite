@@ -137,11 +137,26 @@ sub parse_done {
   $self->_parse('', 1);
 }
 
+#
+# load_file
+#
+# Read tagged embeded JSON data from a file and store it in
+# Perl datastructures.
+#
+# filters is a list of compiled regular expression which match
+# strings which give the hierarchy to that point in the data.
+#
+# An example string is given below, of course this assumes that 
+# the property name does not contain the seperator character >.
+#
+# section>property>property>property
+#
 sub load_file {
   my $self = shift;
-  my ($json_file) = @_;
+  my ($json_file, @filters) = @_;
   $self->{load} = 1;
   $self->{lsections} = {};
+  $self->{filters} = \@filters;
   my $fh;
   sysopen($fh, $json_file, O_RDONLY) or die("Failed to open file \"$json_file\".");
   while (<$fh>) {
@@ -158,8 +173,11 @@ sub _init {
   my $self = shift;
   my ($userdata, %handlers) = @_;
   $self->{load} = 0;
+  $self->{filter_on} = 0;
+  $self->{filter_level} = 0;
   $self->{lstack} = [];
   $self->{lvar} = undef;
+  $self->{lkeys} = [];
   $self->{lsections} = undef;
   $self->{userdata} = $userdata;
   $self->{buffer} = '';
@@ -684,7 +702,17 @@ sub _property {
     $self->{property}($self->{userdata}, $name);
   }
   if ($self->{load}) {
-    $self->{lvar} = $name;
+    unless ($self->{filter_on}) {
+      my $id = join(@{$self->{lkeys}}, ">") . ">" . $name;
+      my $filter;
+      foreach $filter (@{$self->{filters}}) {
+        if ($id =~ /$filter/) {
+          $self->{filter_on} = 1; #TRUE
+          return;
+        }
+      }
+      $self->{lvar} = $name;
+    }
   }
 }
 
@@ -696,10 +724,14 @@ sub _atom {
       $is_num, $is_int, $is_sci);
   }
   if ($self->{load}) {
-    if (ref($self->{lstack}->[-1]) eq "ARRAY") {
-      push(@{$self->{lstack}->[-1]}, $value);
-    } else {
-      $self->{lstack}->[-1]->{$self->{lvar}} = $value;
+    unless ($self->{filter_on}) {
+      if (ref($self->{lstack}->[-1]) eq "ARRAY") {
+        push(@{$self->{lstack}->[-1]}, $value);
+      } else {
+        $self->{lstack}->[-1]->{$self->{lvar}} = $value;
+      }
+    } elsif ($self->{filter_level} == 0) {
+      $self->{filter_on} = 0; # FALSE
     }
   }
 }
@@ -735,12 +767,24 @@ sub _start_object {
     $self->{start_object}($self->{userdata});
   }
   if ($self->{load}) {
-    if (ref($self->{lstack}->[-1]) eq "ARRAY") {
-      push(@{$self->{lstack}->[-1]}, {});
-      push(@{$self->{lstack}}, $self->{lstack}->[-1]->[-1]);
+    unless ($self->{filter_on}) {
+      if (ref($self->{lstack}->[-1]) eq "ARRAY") {
+        # loading stack contains an array as the current entry
+        # get that array and push an object onto the end of it
+        push(@{$self->{lstack}->[-1]}, {});
+        # push the new object (created above) on to the loading stack
+        push(@{$self->{lstack}}, $self->{lstack}->[-1]->[-1]);
+      } else {
+        my $key = $self->{lvar};
+        push($self->{lkeys}, $key);
+        # loading stack contains a object as the current entry
+        # get the object and add a new property-object value
+        $self->{lstack}->[-1]->{$key} = {};
+        # push the new object (created above) on to the loading stack
+        push(@{$self->{lstack}}, $self->{lstack}->[-1]->{$key});
+      }
     } else {
-      $self->{lstack}->[-1]->{$self->{lvar}} = {};
-      push(@{$self->{lstack}}, $self->{lstack}->[-1]->{$self->{lvar}});
+      $self->{filter_level} += 1;
     }
   }
 }
@@ -751,7 +795,17 @@ sub _end_object {
     $self->{end_object}($self->{userdata});
   }
   if ($self->{load}) {
-    pop(@{$self->{lstack}});
+    unless ($self->{filter_on}) {
+      pop(@{$self->{lstack}});
+      if (ref($self->{lstack}->[-1]) ne "ARRAY") {
+        pop($self->{lkeys});
+      }
+    } else {
+      $self->{filter_level} -= 1;
+      if ($self->{filter_level} == 0) {
+        $self->{filter_on} = 0; #FALSE
+      }
+    }
   }
 }
 
@@ -761,12 +815,18 @@ sub _start_array {
     $self->{start_array}($self->{userdata});
   }
   if ($self->{load}) {
-    if (ref($self->{lstack}->[-1]) eq "ARRAY") {
-      push(@{$self->{lstack}->[-1]}, []);
-      push(@{$self->{lstack}}, $self->{lstack}->[-1]->[-1]);
+    unless ($self->{filter_on}) {
+      if (ref($self->{lstack}->[-1]) eq "ARRAY") {
+        push(@{$self->{lstack}->[-1]}, []);
+        push(@{$self->{lstack}}, $self->{lstack}->[-1]->[-1]);
+      } else {
+        my $key = $self->{lvar};
+        push($self->{lkeys}, $key);
+        $self->{lstack}->[-1]->{$key} = [];
+        push(@{$self->{lstack}}, $self->{lstack}->[-1]->{$key});
+      }
     } else {
-      $self->{lstack}->[-1]->{$self->{lvar}} = [];
-      push(@{$self->{lstack}}, $self->{lstack}->[-1]->{$self->{lvar}});
+      $self->{filter_level} += 1;
     }
   }
 }
@@ -777,6 +837,16 @@ sub _end_array {
     $self->{end_array}($self->{userdata});
   }
   if ($self->{load}) {
-    pop(@{$self->{lstack}});
+    unless ($self->{filter_on}) {
+      pop(@{$self->{lstack}});
+      if (ref($self->{lstack}->[-1]) ne "ARRAY") {
+        pop($self->{lkeys});
+      }
+    } else {
+      $self->{filter_level} -= 1;
+      if ($self->{filter_level} == 0) {
+        $self->{filter_on} = 0; #FALSE
+      }
+    }
   }
 }
