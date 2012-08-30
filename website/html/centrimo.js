@@ -71,31 +71,23 @@ function check() {
     alert("The confirmation email does not match. Please check the email entered.\n");
     return false;
   }
+  return adv_check();
+}
+
+function adv_check() {
+  // TODO check
   return true;
 }
 
-//
-// toggle
-//
-// Generic toggle visibility of a previously hidden element.
-//
-function show_toggle(id) {
-  var vis = vis_ids[id];
-  if (vis) {
-    $(id).style.display = 'none';
-    delete vis_ids[id];
-  } else {
-    $(id).style.display = 'block';
-    vis_ids[id] = true;
-  }
+function adv_changed() {
+  //TODO check
+  return false;
 }
 
-//
-// show_hide
-//
-// Generic show/hide function for making toggleable sections.
-//
-function show_hide(show_id, hide_id) {
-  if (hide_id != '') $(hide_id).style.display = 'none';
-  if (show_id != '') $(show_id).style.display = 'block';
+function adv_reset(evt) {
+  stop_evt(evt);
+  if (!adv_changed()) return;
+  if (!confirm("Reset the advanced options to the defaults?")) return;
+  //TODO reset options
+  toggle_class($('adv_opts'), 'modified', false);
 }

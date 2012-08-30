@@ -191,42 +191,44 @@
               </div>
               <!-- /job queue -->
 
-              <div id="page_adv_ctrl" style="display:block;">
-                <h3 class="meme">
-                  <a href="javascript:show_hide('page_advanced', 
-                    'page_adv_ctrl')"><img 
-                    src="../images/plus.png"/>Advanced Options</a>
-                </h3>
-              </div>
-              <div id="page_advanced" style="display:none">
-                <h3 class="meme">
-                  <a href="javascript:show_hide('page_adv_ctrl', 
-                    'page_advanced')"><img 
-                    src="../images/minus.png"/>Advanced Options</a>
-                </h3>
-                <h2 class="meme">Scan both DNA strands?</h4>
-                <input class="meme" type="radio" name="strands" id="strands_both" value="both" checked>
-                <label for="strands_both">scan both</label>
-                <input class="meme" type="radio" name="strands" id="strands_both_flip" value="both_flip">
-                <label for="strands_both_flip">scan both + flip RC position</label>
-                <input class="meme" type="radio" name="strands" id="strands_given" value="given">
-                <label for="strands_given">scan given only</label>
-                <h2 class="meme">Set a minimum acceptable site score (bits)</h4>
-                <label for="min_score">score &ge;</label>
-                <input class="meme" type="number" id="min_score" name="min_score" size="3" value="5">
-                <input class="meme" type="checkbox" id="score_opt" name="score_opt" value="1" style="margin-left:20px;">
-                <label for="score_opt">optimise score?</label>
-                <h2 class="meme">Set the maximum allowed width of central bin</h4>
-                <input class="meme" type="checkbox" id="use_max_window" name="use_max_window" value="1">
-                <label for="max_window">bin width &le;</label>
-                <input class="meme" type="number" id="max_window" name="max_window" size="5" value="200">
-                <h2 class="meme">Set maximum central enrichment <i>E</i>-value of motifs to report</h2>
-                <label for="ethresh"><i>E</i>-value &le;</label>
-                <input class="meme" type="number" id="ethresh" name="ethresh" size="5" value="10">
-                <h2 class="meme">Allow comparative sequences for binomial test?</h2>
-                <input class="meme" type="checkbox" id="negs_always"
-                  name="negs_always" value="1" onclick="update_discr()">
-                <label for="negs_always">Always show comparative sequences</label>
+              <!-- Advanced Options -->
+              <div style="margin-top:5px; margin-bottom: 5px; width:80%;">
+                <div  id="adv_opts" class="more_opts" tabindex="0" 
+                onclick="more_opts(this, adv_changed)"
+                onkeypress="more_opts_key(event, this, adv_changed)">
+                <span class="collapsed">&#x25B6;</span>
+                <span class="expanded">&#x25BC;</span>
+                <span class="spacer">
+                  Advanced options
+                </span>
+                <span class="modified">hidden modifications!</span>
+                <span class="reset" onclick="adv_reset(event)">[Reset]</span>
+                </div>
+                <div>
+                  <h2 class="meme">Scan both DNA strands?</h4>
+                  <input class="meme" type="radio" name="strands" id="strands_both" value="both" checked>
+                  <label for="strands_both">scan both</label>
+                  <input class="meme" type="radio" name="strands" id="strands_both_flip" value="both_flip">
+                  <label for="strands_both_flip">scan both + flip RC position</label>
+                  <input class="meme" type="radio" name="strands" id="strands_given" value="given">
+                  <label for="strands_given">scan given only</label>
+                  <h2 class="meme">Set a minimum acceptable site score (bits)</h4>
+                  <label for="min_score">score &ge;</label>
+                  <input class="meme" type="number" id="min_score" name="min_score" size="3" value="5">
+                  <input class="meme" type="checkbox" id="score_opt" name="score_opt" value="1" style="margin-left:20px;">
+                  <label for="score_opt">optimise score?</label>
+                  <h2 class="meme">Set the maximum allowed width of central bin</h4>
+                  <input class="meme" type="checkbox" id="use_max_window" name="use_max_window" value="1">
+                  <label for="max_window">bin width &le;</label>
+                  <input class="meme" type="number" id="max_window" name="max_window" size="5" value="200">
+                  <h2 class="meme">Set maximum central enrichment <i>E</i>-value of motifs to report</h2>
+                  <label for="ethresh"><i>E</i>-value &le;</label>
+                  <input class="meme" type="number" id="ethresh" name="ethresh" size="5" value="10">
+                  <h2 class="meme">Allow comparative sequences for binomial test?</h2>
+                  <input class="meme" type="checkbox" id="negs_always"
+                    name="negs_always" value="1" onclick="update_discr()">
+                  <label for="negs_always">Always show comparative sequences</label>
+                </div>
               </div>
               <!-- Search and clear buttons -->
               <div style="margin-left:auto; margin-right:auto; width:15em; clear:both;">
