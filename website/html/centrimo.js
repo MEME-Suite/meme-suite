@@ -81,7 +81,12 @@ function adv_check() {
 }
 
 function adv_changed() {
-  //TODO check
+  if (!$("strands_both").checked) return true;
+  if (!/^\s*5\s*$/.test($("min_score").value)) return true;
+  if ($("opt_score").checked) return true;
+  if ($("use_max_window").checked) return true;
+  if (!/^\s*10\s*$/.test($("ethresh").value)) return true;
+  if ($("negs_always").checked) return true;
   return false;
 }
 
@@ -89,6 +94,15 @@ function adv_reset(evt) {
   stop_evt(evt);
   if (!adv_changed()) return;
   if (!confirm("Reset the advanced options to the defaults?")) return;
-  //TODO reset options
+  //reset options
+  $("strands_both").checked = true;
+  $("min_score").value = 5;
+  $("opt_score").checked = false;
+  $("use_max_window").checked = false;
+  $("max_window").disabled = true;
+  $("max_window").value = 200;
+  $("ethresh").value = 10;
+  $("negs_always").checked = false;
   toggle_class($('adv_opts'), 'modified', false);
+  update_discr();
 }
