@@ -92,18 +92,18 @@
               <p class="meme">Determine central or localised enrichment of motifs.</p> 
 
               <!-- enrichment location -->
-              <h2 class="meme">Select the enrichment location</h2>
+              <h2 class="meme">Select where to search for enrichment</h2>
               <div class="subcontent">
                 <input type="radio" class="meme" name="local" id="local_off" value="0" checked>
-                <label for="local_off">Central Enrichment</label>
+                <label for="local_off">Centrally</label>
                 <input type="radio" class="meme" name="local" id="local_on" value="1">
-                <label for="local_on">Local Enrichment</label>
+                <label for="local_on">Any Localization</label>
                 <div class="help" onclick="help_popup(this, 'pop_local')"></div>
               </div>
               <!-- /enrichment location -->
 
               <!-- enrichment method-->
-              <h2 class="meme">Select the enrichment method</h2>
+              <h2 class="meme">Select how enrichment is determined</h2>
               <div class="subcontent">
                 <input type="radio" class="meme" name="discr" id="discr_off"
                   value="0" onclick="update_discr()" checked>
@@ -205,29 +205,40 @@
                 <span class="reset" onclick="adv_reset(event)">[Reset]</span>
                 </div>
                 <div>
-                  <h2 class="meme">Scan both DNA strands?</h4>
+                  
+                  <h3 class="meme">Scan both DNA strands?</h3>
                   <input class="meme" type="radio" name="strands" id="strands_both" value="both" checked>
                   <label for="strands_both">scan both</label>
                   <input class="meme" type="radio" name="strands" id="strands_both_flip" value="both_flip">
                   <label for="strands_both_flip">scan both + flip RC position</label>
                   <input class="meme" type="radio" name="strands" id="strands_given" value="given">
                   <label for="strands_given">scan given only</label>
-                  <h2 class="meme">Set a minimum acceptable site score (bits)</h4>
+                  
+                  <h3 class="meme">Set a minimum acceptable site score (bits)</h3>
                   <label for="min_score">score &ge;</label>
                   <input class="meme" type="number" id="min_score" name="min_score" size="3" value="5">
                   <input class="meme" type="checkbox" id="score_opt" name="score_opt" value="1" style="margin-left:20px;">
                   <label for="score_opt">optimise score?</label>
-                  <h2 class="meme">Set the maximum allowed width of central bin</h4>
-                  <input class="meme" type="checkbox" id="use_max_window" name="use_max_window" value="1">
-                  <label for="max_window">bin width &le;</label>
-                  <input class="meme" type="number" id="max_window" name="max_window" size="5" value="200">
-                  <h2 class="meme">Set maximum central enrichment <i>E</i>-value of motifs to report</h2>
+
+                  <h3 class="meme">Set the maximum allowed width of central bin</h3>
+                  <input class="meme" type="checkbox" id="use_max_window"
+                      name="use_max_window" value="1"
+                      onclick="$('max_window').disabled = !this.checked">
+                  <label for="max_window" 
+                      onclick="$('use_max_window').click()">bin width &le;</label>
+                  <input class="meme" type="number" id="max_window"
+                      name="max_window" size="5" value="200"
+                      onkeypress="num_key(event)">
+                  
+                  <h3 class="meme">Set maximum central enrichment <i>E</i>-value of motifs to report</h3>
                   <label for="ethresh"><i>E</i>-value &le;</label>
                   <input class="meme" type="number" id="ethresh" name="ethresh" size="5" value="10">
-                  <h2 class="meme">Allow comparative sequences for binomial test?</h2>
+                  
+                  <h3 class="meme">Allow comparative sequences for binomial test?</h3>
                   <input class="meme" type="checkbox" id="negs_always"
                     name="negs_always" value="1" onclick="update_discr()">
                   <label for="negs_always">Always show comparative sequences</label>
+
                 </div>
               </div>
               <!-- Search and clear buttons -->

@@ -9,6 +9,7 @@ function on_page_show() {
   discr_pasted_sequences_enable($('use_discr_pasted').checked);
   upload_secondaries_enable($('motif_db').value == 'upload');
   update_discr();
+  $("max_window").disabled = !$("use_max_window").checked;
 }
 
 function on_form_submit() {
