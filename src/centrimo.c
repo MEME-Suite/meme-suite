@@ -1647,9 +1647,6 @@ int main(int argc, char *argv[]) {
   }
   // convert the evalue threshold into a pvalue threshold
   log_pvalue_thresh = log(options.evalue_thresh) - log(motifN);
-  // don't allow windows worse than random
-  log_half = log(0.5);
-  if (log_pvalue_thresh > log_half) log_pvalue_thresh = log_half;
 
   // Setup some things for double strand scanning
   if (options.scan_both_strands == TRUE) {
