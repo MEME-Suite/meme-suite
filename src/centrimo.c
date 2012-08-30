@@ -1013,9 +1013,9 @@ static FILE* start_centrimo_text(CENTRIMO_OPTIONS_T *options) {
   free(file_path);
   fputs("# WARNING: this file is not sorted!\n"
       "# db\tmotif                         \t"
-      "E-value\tadj_p-value\tlog_adj_p-value\t"
+      " E-value\tadj_p-value\tlog_adj_p-value\t"
       "bin_location\tbin_width\ttotal_width\tsites_in_bin\ttotal_sites\t"
-      "p_success\tp-value\tmult_tests\n", text_file);
+      "p_success\t p-value\tmult_tests\n", text_file);
   return text_file;
 }
 
@@ -1051,20 +1051,21 @@ static void output_centrimo_text(FILE* text_file, MOTIF_STATS_T* stats,
   print_log_value(text_file, window->log_adj_pvalue + log_motifN, 1);
   fputs("\t", text_file);
   // write the best window adjusted p-value
+  fputs("   ", text_file);
   print_log_value(text_file, window->log_adj_pvalue, 1);
   fputs("\t", text_file);
   // write the best window log adjusted p-value
-  fprintf(text_file, "%.2f\t", window->log_adj_pvalue);
+  fprintf(text_file, "%15.2f\t", window->log_adj_pvalue);
   // write the best window stats as follows:
   // center, included bins, total bins, included sites, total sites, probability
-  fprintf(text_file, "%.1f\t%d\t%d\t%.0f\t%ld\t%.5f\t",
+  fprintf(text_file, "%12.1f\t%9d\t%11d\t%12.0f\t%11ld\t%9.5f\t",
       actual_center, window->n_bins, stats->n_bins, 
       window->sites, stats->sites, window_prob);
   // write the best window log raw p-value
   print_log_value(text_file, window->log_pvalue, 1);
   fputs("\t", text_file);
   // write the number of windows tested
-  fprintf(text_file, "%d\n", stats->n_tests);
+  fprintf(text_file, "%10d\n", stats->n_tests);
 }
 
 /*************************************************************************
