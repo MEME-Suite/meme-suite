@@ -6,7 +6,9 @@ function $(id) {
 
 function on_page_show() {
   pasted_sequences_enable($('use_pasted').checked);
+  discr_pasted_sequences_enable($('use_discr_pasted').checked);
   upload_secondaries_enable($('motif_db').value == 'upload');
+  update_discr();
 }
 
 function on_form_submit() {
@@ -28,6 +30,17 @@ function upload_secondaries_enable(enable) {
 function pasted_sequences_enable(enable) {
   $('sequences').disabled = enable;
   $('pasted_sequences').style.display = (enable ? 'block' : 'none');
+}
+
+function update_discr() {
+  var enable;
+  enable = $('negs_always').checked || $('discr_on').checked;
+  $('discr_sequences_area').style.display = (enable ? 'block' : 'none');
+}
+
+function discr_pasted_sequences_enable(enable) {
+  $('discr_sequences').disabled = enable;
+  $('discr_pasted_sequences').style.display = (enable ? 'block' : 'none');
 }
 
 function check() {

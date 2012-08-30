@@ -105,9 +105,11 @@
               <!-- enrichment method-->
               <h2 class="meme">Select the enrichment method</h2>
               <div class="subcontent">
-                <input type="radio" class="meme" name="discr" id="discr_off" value="0" checked>
+                <input type="radio" class="meme" name="discr" id="discr_off"
+                  value="0" onclick="update_discr()" checked>
                 <label for="discr_off">Binomial Test</label>
-                <input type="radio" class="meme" name="discr" id="discr_on" value="1">
+                <input type="radio" class="meme" name="discr" id="discr_on"
+                  value="1" onclick="update_discr()">
                 <label for="discr_on">Fisher Exact Test (discriminative)</label>
                 <div class="help" onclick="help_popup(this, 'pop_discr')"></div>
               </div>
@@ -123,23 +125,25 @@
                 <input type="checkbox" class="meme" name="use_pasted" id="use_pasted" value="1"
                 onclick="pasted_sequences_enable(this.checked)"/>
                 <label for="use_pasted">paste the sequences</label>
-                <textarea class="meme" rows="5" cols="60" style="padding-top:5px;" 
+                <textarea class="meme" rows="5" cols="60" style="padding-top:5px; display: none;" 
                     name="pasted_sequences" id="pasted_sequences"></textarea>
               </div>
               <!-- /sequences -->
 
               <!-- comparative sequences -->
+              <div id="discr_sequences_area" style="display:none">
               <h2 class="meme">Input the comparative sequences</h2>
               <div class="subcontent">
-                <h4 class="meme">Enter DNA sequences in which you want to compare motif locality
+                <h4 class="meme">Enter DNA sequences for comparing motif locality
                 <div class="help" onclick="help_popup(this, 'pop_discr_sequences')"></div></h4>
                 <input type="file" class="meme" name="discr_sequences" id="discr_sequences"/>
                 or
                 <input type="checkbox" class="meme" name="use_discr_pasted" id="use_discr_pasted" value="1"
-                onclick="pasted_sequences_enable(this.checked)"/>
+                onclick="discr_pasted_sequences_enable(this.checked)"/>
                 <label for="use_discr_pasted">paste the sequences</label>
-                <textarea class="meme" rows="5" cols="60" style="padding-top:5px;" 
+                <textarea class="meme" rows="5" cols="60" style="padding-top:5px; display: none;" 
                     name="discr_pasted_sequences" id="discr_pasted_sequences"></textarea>
+              </div>
               </div>
               <!-- /comparative sequences -->
 
@@ -206,11 +210,7 @@
                 <input class="meme" type="radio" name="strands" id="strands_both_flip" value="both_flip">
                 <label for="strands_both_flip">scan both + flip RC position</label>
                 <input class="meme" type="radio" name="strands" id="strands_given" value="given">
-                <label for="strands_given">scan given</label>
-                <!--
-                <input class="meme" type="checkbox" id="no_rev_comp" name="no_rev_comp" value="1">
-                <label for="no_rev_comp">scan given strand only</label>
-                -->
+                <label for="strands_given">scan given only</label>
                 <h2 class="meme">Set a minimum acceptable site score (bits)</h4>
                 <label for="min_score">score &ge;</label>
                 <input class="meme" type="number" id="min_score" name="min_score" size="3" value="5">
@@ -223,6 +223,10 @@
                 <h2 class="meme">Set maximum central enrichment <i>E</i>-value of motifs to report</h2>
                 <label for="ethresh"><i>E</i>-value &le;</label>
                 <input class="meme" type="number" id="ethresh" name="ethresh" size="5" value="10">
+                <h2 class="meme">Allow comparative sequences for binomial test?</h2>
+                <input class="meme" type="checkbox" id="negs_always"
+                  name="negs_always" value="1" onclick="update_discr()">
+                <label for="negs_always">Always show comparative sequences</label>
               </div>
               <!-- Search and clear buttons -->
               <div style="margin-left:auto; margin-right:auto; width:15em; clear:both;">
