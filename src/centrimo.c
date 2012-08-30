@@ -1361,7 +1361,7 @@ static void test_window(CENTRIMO_OPTIONS_T* options, double log_pvalue_thresh,
   WIN_STATS_T *window;
   int expand, left, right, bins;
   double pve_sites, neg_sites, log_pvalue, log_adj_pvalue;
-
+  neg_sites = 0;
   expand = (spread - 1) / 2; // spread is guaranteed to be +ve and odd
   left = center - expand;
   right = center + expand;
@@ -1436,6 +1436,10 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
   WIN_STATS_T *win_stats;
   MOTIF_STATS_T *motif_stats;
   double best_log_pv, current_log_pv, best_ignore_count;
+  // initilise vars
+  best_total_sites = 0;
+  best_neg_total_sites = 0;
+  best_score_thresh = BIG;
   if (!arraylst_size(pve_scores)) {
     // no scores in the positive set, hence no best windows
     return NULL;
@@ -1467,6 +1471,7 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
     // get the scoring threshold
     if (options->optimize_score) {
       score_thresh_min = largest_score(pve_scores, pve_index, neg_scores, neg_index);
+      if (score_thresh_min == -BIG) break;
     } else {
       score_thresh_min = smallest_score(pve_scores, neg_scores);
     }
