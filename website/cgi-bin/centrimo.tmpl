@@ -81,10 +81,7 @@
             set of sequences of the same length. To use central enrichment
             mode, ideally the sequences should each be 500-bp long, and
             centered on the position of "maximum confidence" (e.g., maximum tag
-            density) in a ChIP-seq peak. For local enrichment the landmark the
-            sequences are aligned on need not be in the center although it
-            should not be on the edge because that may need to be trimmed for
-            graphing.
+            density) in a ChIP-seq peak.
             </p>
           </div>
           <div class="meme">
@@ -93,20 +90,33 @@
             <fieldset>
               <legend>Data Submission Form</legend>
               <p class="meme">Determine central or localised enrichment of motifs.</p> 
+
               <!-- enrichment location -->
               <h2 class="meme">Select the enrichment location</h2>
               <div class="subcontent">
-                <input type="radio" class="meme" name="local" id="local_off" value="0">
+                <input type="radio" class="meme" name="local" id="local_off" value="0" checked>
                 <label for="local_off">Central Enrichment</label>
                 <input type="radio" class="meme" name="local" id="local_on" value="1">
                 <label for="local_on">Local Enrichment</label>
                 <div class="help" onclick="help_popup(this, 'pop_local')"></div>
               </div>
               <!-- /enrichment location -->
+
+              <!-- enrichment method-->
+              <h2 class="meme">Select the enrichment method</h2>
+              <div class="subcontent">
+                <input type="radio" class="meme" name="discr" id="discr_off" value="0" checked>
+                <label for="discr_off">Binomial Test</label>
+                <input type="radio" class="meme" name="discr" id="discr_on" value="1">
+                <label for="discr_on">Fisher Exact Test (discriminative)</label>
+                <div class="help" onclick="help_popup(this, 'pop_discr')"></div>
+              </div>
+              <!-- /enrichment method -->
+
               <!-- sequences -->
               <h2 class="meme">Input the sequences</h2>
               <div class="subcontent">
-                <h4 class="meme">Enter DNA sequences in which you want to analyse motif centrality
+                <h4 class="meme">Enter DNA sequences in which you want to analyse motif locality
                 <div class="help" onclick="help_popup(this, 'pop_sequences')"></div></h4>
                 <input type="file" class="meme" name="sequences" id="sequences"/>
                 or
@@ -117,16 +127,22 @@
                     name="pasted_sequences" id="pasted_sequences"></textarea>
               </div>
               <!-- /sequences -->
-              <!-- sequence comparison source -->
-              <h2 class="meme">Select the enrichment method</h2>
+
+              <!-- comparative sequences -->
+              <h2 class="meme">Input the comparative sequences</h2>
               <div class="subcontent">
-                <input type="radio" class="meme" name="discr" id="discr_off" value="0">
-                <label for="discr_off">Binomial Test</label>
-                <input type="radio" class="meme" name="discr" id="discr_on" value="1">
-                <label for="discr_on">Fisher Exact Test (discriminative)</label>
-                <div class="help" onclick="help_popup(this, 'pop_discr')"></div>
+                <h4 class="meme">Enter DNA sequences in which you want to compare motif locality
+                <div class="help" onclick="help_popup(this, 'pop_discr_sequences')"></div></h4>
+                <input type="file" class="meme" name="discr_sequences" id="discr_sequences"/>
+                or
+                <input type="checkbox" class="meme" name="use_discr_pasted" id="use_discr_pasted" value="1"
+                onclick="pasted_sequences_enable(this.checked)"/>
+                <label for="use_discr_pasted">paste the sequences</label>
+                <textarea class="meme" rows="5" cols="60" style="padding-top:5px;" 
+                    name="discr_pasted_sequences" id="discr_pasted_sequences"></textarea>
               </div>
-              <!-- /sequence comparison source -->
+              <!-- /comparative sequences -->
+
               <!-- motifs -->
               <h2 class="meme">Input the motifs</h2>
               <div class="subcontent">
@@ -150,6 +166,7 @@
                 </div>
               </div>
               <!-- /motifs -->
+
               <!-- job queue -->
               <h2 class="meme">Input job queue details</h2>
               <div class="subcontent">
@@ -169,6 +186,7 @@
                 <!-- /description -->
               </div>
               <!-- /job queue -->
+
               <div id="page_adv_ctrl" style="display:block;">
                 <h3 class="meme">
                   <a href="javascript:show_hide('page_advanced', 
@@ -183,13 +201,21 @@
                     src="../images/minus.png"/>Advanced Options</a>
                 </h3>
                 <h2 class="meme">Scan both DNA strands?</h4>
+                <input class="meme" type="radio" name="strands" id="strands_both" value="both" checked>
+                <label for="strands_both">scan both</label>
+                <input class="meme" type="radio" name="strands" id="strands_both_flip" value="both_flip">
+                <label for="strands_both_flip">scan both + flip RC position</label>
+                <input class="meme" type="radio" name="strands" id="strands_given" value="given">
+                <label for="strands_given">scan given</label>
+                <!--
                 <input class="meme" type="checkbox" id="no_rev_comp" name="no_rev_comp" value="1">
                 <label for="no_rev_comp">scan given strand only</label>
+                -->
                 <h2 class="meme">Set a minimum acceptable site score (bits)</h4>
                 <label for="min_score">score &ge;</label>
                 <input class="meme" type="number" id="min_score" name="min_score" size="3" value="5">
-                <input class="meme" type="checkbox" id="score_opt" name="score_opt" value="1">
-                <label for="score_opt">Optimise score?</label>
+                <input class="meme" type="checkbox" id="score_opt" name="score_opt" value="1" style="margin-left:20px;">
+                <label for="score_opt">optimise score?</label>
                 <h2 class="meme">Set the maximum allowed width of central bin</h4>
                 <input class="meme" type="checkbox" id="use_max_window" name="use_max_window" value="1">
                 <label for="max_window">bin width &le;</label>
