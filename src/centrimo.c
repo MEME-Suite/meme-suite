@@ -730,7 +730,7 @@ static inline void destroy_site_counts(SITE_COUNTS_T* counts) {
  * with a better one.
  *************************************************************************/
 static void remove_redundant(ARRAYLST_T* windows) {
-  int i, j, extent, removed;
+  int i, j, end, extent, removed;
   int best_left, best_right, current_left, current_right;
   WIN_STATS_T *current, *best;
   // a single stat can't be redundant
@@ -742,7 +742,8 @@ static void remove_redundant(ARRAYLST_T* windows) {
     current_left = current->center - extent;
     current_right = current->center + extent;
     // For each stats better than the tested one (better stats)
-    for (j = 0; j < i; j++) {
+    end = i - removed;
+    for (j = 0; j < end; j++) {
       best = (WIN_STATS_T*) arraylst_get(j, windows);
       extent = (best->spread - 1) / 2;
       best_left = best->center - extent;
@@ -1463,11 +1464,11 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
   best_windows = arraylst_create();
   current_windows = arraylst_create();
   best_log_pv = BIG;
-  best_ignore_count = -1;
   n_actual_tests = 0;
   max_spread = 2 * max_win - 1;
   // try each score threshold in turn
   while (1) {
+    best_ignore_count = -1;
     // get the scoring threshold
     if (options->optimize_score) {
       score_thresh_min = largest_score(pve_scores, pve_index, neg_scores, neg_index);
