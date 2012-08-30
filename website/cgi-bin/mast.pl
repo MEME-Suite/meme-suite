@@ -388,7 +388,9 @@ sub submit_to_opal
     push(@infilelist, InputFileType->new($data->{SEQS_NAME}, $data->{SEQS_DATA}));
   }
   # Description
-  push(@infilelist, InputFileType->new("description", $data->{DESCRIPTION}));
+  if ($data->{DESCRIPTION} && $data->{DESCRIPTION} =~ m/\S/) {
+    push(@infilelist, InputFileType->new("description", $data->{DESCRIPTION}));
+  }
   # Email address file (for logging purposes only)
   push(@infilelist, InputFileType->new("address_file", $data->{EMAIL}));
   # Submit time file (for logging purposes only)
