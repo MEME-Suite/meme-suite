@@ -56,6 +56,19 @@ function check() {
       return false;
     }
   }
+  if ($("discr_on").checked || $("negs_always").checked) {
+    if (!$('use_discr_pasted').checked) {
+      if ($('discr_sequences').value == '') {
+        alert("Please input a file of FASTA formatted sequences for the comparative set.\n");
+        return false;
+      }
+    } else {
+      if ($('discr_pasted_sequences').value == '') {
+        alert("Please input FASTA formatted sequences for the comparative set.\n");
+        return false;
+      }
+    }
+  }
   if ($('motif_db').value == 'upload') {
     if ($('db_upload').value == '') {
       alert("Please input a secondary motif file.\n");
@@ -76,7 +89,28 @@ function check() {
 }
 
 function adv_check() {
-  // TODO check
+  var min_score, use_max_window, max_window, ethresh;
+  min_score = +$("min_score").value;
+  if (typeof min_score !== "number" || isNaN(min_score)) {
+    alert('Please input a number for the minimum score threshold. ' +
+        'A typical value would be "5" (without the quotes).\n');
+    return false;
+  }
+  use_max_window = $("use_max_window").checked;
+  if (use_max_window) {
+    max_window = +$("max_window").value;
+    if (typeof max_window !== "number" || isNaN(max_window) || max_window <= 0) {
+      alert('Please input a whole number \u2265 1 for the maximum bin size. ' +
+          'A typical value would be "200" (without the quotes).\n');
+      return false;
+    }
+  }
+  ethresh = +$("ethresh");
+  if (typeof ethresh !== "number" || isNaN(ethresh) || ethresh <= 0) {
+    alert('Please input a number > 0 for the E-value threshold. ' +
+        'A typical value would be "10" (without the quotes).\n');
+    return false;
+  }
   return true;
 }
 

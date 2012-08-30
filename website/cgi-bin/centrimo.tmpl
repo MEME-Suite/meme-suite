@@ -89,7 +89,7 @@
           onsubmit="return on_form_submit()" onreset="return on_form_reset()">
             <fieldset>
               <legend>Data Submission Form</legend>
-              <p class="meme">Determine central or localised enrichment of motifs.</p> 
+              <p class="meme">Determine central or localized enrichment of motifs.</p> 
 
               <!-- enrichment location -->
               <h2 class="meme">Select where to search for enrichment</h2>
@@ -220,7 +220,7 @@
                   <input class="meme" type="checkbox" id="opt_score" name="opt_score" value="1" style="margin-left:20px;">
                   <label for="opt_score">optimise score?</label>
 
-                  <h3 class="meme">Set the maximum allowed width of central bin</h3>
+                  <h3 class="meme">Set the maximum allowed width of bin</h3>
                   <input class="meme" type="checkbox" id="use_max_window"
                       name="use_max_window" value="1"
                       onclick="$('max_window').disabled = !this.checked">
@@ -230,7 +230,7 @@
                       name="max_window" size="5" value="200"
                       onkeypress="num_key(event)">
                   
-                  <h3 class="meme">Set maximum central enrichment <i>E</i>-value of motifs to report</h3>
+                  <h3 class="meme">Set maximum enrichment <i>E</i>-value of motifs to report</h3>
                   <label for="ethresh"><i>E</i>-value &le;</label>
                   <input class="meme" type="number" id="ethresh" name="ethresh" size="5" value="10">
                   
