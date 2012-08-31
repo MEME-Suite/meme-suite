@@ -8,11 +8,20 @@ centrimo_webservice - Run centrimo in a restricted mode and create an index webp
 centrimo_webservice [options] <sequences file> <motif databases>
 
   Options:
+    -local            compute the enrichment of all bins; default: central only
+    -discr            use the Fisher exact test instead of the Binomial
+                       function; requires the -neg <file> sequences
     -score <score>    minimum score counted as hit
+    -optsc            search for optimized score above the threshold given by
+                       '-score' argument. Slow computation due to multiple tests
     -ethresh <evalue> minimum E-value to report
     -maxwin <window>  maximum window size to test
-    -bfile <file>     background file
+    -neg <file>       plot a negative set of sequences against the default set
     -upmotifs <file>  uploaded motifs
+    -bfile <file>     background file (0-order)
+    -norc             don't scan with the reverse complement motif
+    -flip             allow 'fliping' of sequences causing rc matches to appear
+                       'reflected' around center
     -help             brief help message
 
   Motif Databases
@@ -65,10 +74,15 @@ my @dbmotifs;
 my $sequences;
 # option defaults
 my $upmotif;
+my $neg_sequences;
 my $bfile;
 my $score;
-my $e_thresh;
-my $max_win;
+my $ethresh;
+my $maxwin;
+my $local = 0; #FALSE
+my $discr = 0; #FALSE
+my $optsc = 0; #FALSE
+my $flip = 0; #FALSE
 my $norc = 0; #FALSE
 my $help = 0; #FALSE
 # derived defaults
@@ -83,12 +97,17 @@ $err_tmp = tempfile('GetOptions_XXXXXXXXXX', DIR => $tmpdir, UNLINK => 1); # mak
 open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
 # parse options
 $opts_ok = GetOptions(
+  'local' => \$local,
+  'discr' => \$discr,
+  'score=f' => \$score,
+  'optsc' => \$optsc,
+  'ethresh=f' => \$ethresh,
+  'maxwin=i' => \$maxwin,
   'upmotifs=s' => \$upmotif,
   'bfile=s' => \$bfile,
-  'score=f' => \$score,
-  'ethresh=f' => \$e_thresh,
-  'maxwin=i' => \$max_win,
+  'neg=s' => \$neg_sequences,
   'norc' => \$norc,
+  'flip' => \$flip,
   'help|?' => \$help
 );
 ($sequences, @dbmotifs) = @ARGV;
@@ -103,6 +122,11 @@ while ($opts_msg = <$err_tmp>) {
 }
 close($err_tmp);
 
+# discriminative mode requres the negative sequences
+if ($discr && !defined($neg_sequences)) {
+  push(@arg_errors, "Discriminative mode requires negative sequences.\n");
+}
+
 # remove any path from the files to ensure they are in this directory
 unless (defined($sequences)) {
   push(@arg_errors, "No sequences provided.");
@@ -114,6 +138,16 @@ unless (defined($sequences)) {
     push(@arg_errors, "Sequences \"$sequences\" does not exist.");
   } 
 }
+
+if (defined($neg_sequences)) {
+  $neg_sequences = fileparse($neg_sequences);
+  if (not is_safe_name($neg_sequences)) {
+    push(@arg_errors, "Negative sequences \"$neg_sequences\" does not fit allowed file name pattern.");
+  } elsif (not -e $neg_sequences) {
+    push(@arg_errors, "Negative sequences \"$neg_sequences\" does not exist.");
+  } 
+}
+
 if (defined($upmotif)) {
   $upmotif = fileparse($upmotif);
   if (not is_safe_name($upmotif)) {
@@ -150,14 +184,14 @@ if (defined($bfile)) {
     push(@arg_errors, "Value \"$bfile\" invalid for option bfile (file does not exist)");
   }
 }
-if (defined($e_thresh)) {
-  if ($e_thresh <= 0) {
-    push(@arg_errors, "Value \"$e_thresh\" invalid for option ethresh (not a valid e-value)");
+if (defined($ethresh)) {
+  if ($ethresh <= 0) {
+    push(@arg_errors, "Value \"$ethresh\" invalid for option ethresh (not a valid e-value)");
   }
 }
-if (defined($max_win)) {
-  if ($max_win < 0) {
-    push(@arg_errors, "Value \"$max_win\" invalid for option maxwin (must be >= 0)");
+if (defined($maxwin)) {
+  if ($maxwin < 0) {
+    push(@arg_errors, "Value \"$maxwin\" invalid for option maxwin (must be >= 0)");
   }
 }
 
@@ -193,10 +227,14 @@ unless ($opts_ok) {
 # Run CentriMo
 my @centrimo_args = ('--oc', '.', '--verbosity', 1);
 push(@centrimo_args, '--norc') if ($norc);
-push(@centrimo_args, '--bgfile', $bfile) if (defined($bfile));
+push(@centrimo_args, '--local') if ($local);
+push(@centrimo_args, '--discr') if ($discr);
+push(@centrimo_args, '--optimize_score') if ($optsc);
 push(@centrimo_args, '--score', $score) if (defined($score));
-push(@centrimo_args, '--ethresh', $e_thresh) if (defined($e_thresh));
-push(@centrimo_args, '--maxbin', $max_win) if (defined($max_win));
+push(@centrimo_args, '--ethresh', $ethresh) if (defined($ethresh));
+push(@centrimo_args, '--maxbin', $maxwin) if (defined($maxwin));
+push(@centrimo_args, '--neg', $neg_sequences) if (defined($neg_sequences));
+push(@centrimo_args, '--bgfile', $bfile) if (defined($bfile));
 push(@centrimo_args, '-dfile', 'description') if (-e 'description');
 push(@centrimo_args, $sequences, @motifs);
 add_status_msg('Starting centrimo<br><code>' . stringify_args('centrimo', @centrimo_args) . '</code>', $msg_list);

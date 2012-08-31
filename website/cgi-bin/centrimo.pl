@@ -129,6 +129,12 @@ sub display_form {
 sub check_params {
   my ($q, $utils) = @_;
   my %d = ();
+  # get the local enrichment option
+  $d{LOCAL} = $utils->param_bool($q, 'local');
+  # get the discriminative search option
+  $d{DISCR} = $utils->param_bool($q, 'discr');
+  # check if we should require the negative sequences
+  $d{NEGS_ALWAYS} = $utils->param_bool($q, 'negs_always');
   # get the input sequences
   my $seqsfh = $q->upload('sequences');
   my $pasted = $utils->param_bool($q, 'use_pasted');
@@ -139,6 +145,23 @@ sub check_params {
   $d{SEQ_FILE} = ($pasted 
     ? 'sequences' 
     : get_safe_file_name(scalar $q->param('sequences'), 'sequences', 2));
+  # get the comparative sequences
+  if ($d{DISCR} || $d{NEGS_ALWAYS}) {
+    my $discr_seqs_fh = $q->upload('discr_sequences');
+    my $discr_pasted = $utils->param_bool($q, 'use_discr_pasted');
+    ( $d{D_SEQ_DATA}, undef, $d{D_SEQ_COUNT}, $d{D_SEQ_MIN}, $d{D_SEQ_MAX},
+      $d{D_SEQ_AVG}, $d{D_SEQ_TOTAL}
+    ) = $utils->get_sequence_data(scalar $q->param('discr_pasted_sequences'),
+          $discr_seqs_fh, PASTE => $discr_pasted);
+    # get the input sequences name
+    $d{D_SEQ_FILE} = ($pasted ? 'discriminative_sequences' 
+      : get_safe_file_name(scalar $q->param('discr_sequences'),
+        'discriminative_sequences', 2));
+    if ($d{D_SEQ_FILE} eq $d{SEQ_FILE}) {
+      $d{SEQ_FILE} .= '1';
+      $d{D_SEQ_FILE} .= '2';
+    }
+  }
   # get the motifs
   ($d{DBMOT_NAME}, $d{DBMOT_DBS}, $d{UPMOT_ORIG_NAME}, $d{UPMOT_NAME}, 
     $d{UPMOT_DATA}, $d{UPMOT_ALPHA}, $d{UPMOT_COUNT}, $d{UPMOT_COLS}) = 
@@ -149,15 +172,17 @@ sub check_params {
   $d{DESCRIPTION} = $q->param('description');
 
   # advanced settings
-  $d{NO_REV_COMP} = $utils->param_bool($q, 'no_rev_comp');
+  $d{STRANDS} = $utils->param_choice($q, 'strands', 'both', 'both_flip', 'given');
   $d{MIN_SCORE} = $utils->param_num($q, 'min_score', 'minimum acceptable score',
     undef, undef, 5);
+  $d{OPT_SCORE} = $utils->param_bool($q, 'opt_score');
   if ($utils->param_bool($q, 'use_max_window')) {
     $d{MAX_WINDOW} = $utils->param_int($q, 'max_window', 'maximum window', 
       0, undef, 200);
   }
   $d{ETHRESH} = $utils->param_num($q, 'ethresh', 'evalue threshold', 
     0, undef, 10);
+  # note that negs_always is checked before the sequences (hence why it is not here).
   
   return \%d;
 }
@@ -169,11 +194,17 @@ sub make_arguments {
   $logger->trace("call make_arguments") if $logger;
   my ($data) = @_;
   my @args = ();
-  push(@args, '--upmotifs', $data->{UPMOT_NAME}) if (defined($data->{UPMOT_NAME}));
+  push(@args, '--local') if ($data->{LOCAL});
+  push(@args, '--discr') if ($data->{DISCR});
   push(@args, '--score', $data->{MIN_SCORE}) if (defined($data->{MIN_SCORE}));
-  push(@args, '--maxwin', $data->{MAX_WINDOW}) if (defined($data->{MAX_WINDOW}));
+  push(@args, '--optsc') if ($data->{OPT_SCORE});
   push(@args, '--ethresh', $data->{ETHRESH}) if (defined($data->{ETHRESH}));
-  push(@args, '--norc') if ($data->{NO_REV_COMP});
+  push(@args, '--maxwin', $data->{MAX_WINDOW}) if (defined($data->{MAX_WINDOW}));
+  push(@args, '--neg', $data->{D_SEQ_FILE}) if (defined($data->{D_SEQ_FILE}));
+  push(@args, '--upmotifs', $data->{UPMOT_NAME}) if (defined($data->{UPMOT_NAME}));
+  push(@args, '--bfile', $data->{BG_FILE}) if (defined($data->{BG_FILE}));
+  push(@args, '--norc') if ($data->{STRANDS} eq 'given');
+  push(@args, '--flip') if ($data->{STRANDS} eq 'both_flip');
   push(@args, $data->{SEQ_FILE}, $data->{DBMOT_DBS});
 
   $logger->info(join(' ', @args)) if $logger;
@@ -202,7 +233,7 @@ sub make_verification {
   } else {
     $template->param(mot_db => $data->{DBMOT_NAME});
   }
-  $template->param(no_rev_comp => $data->{NO_REV_COMP});
+  $template->param(no_rev_comp => $data->{STRANDS} eq 'given');
   $template->param(min_score => $data->{MIN_SCORE});
   $template->param(max_window => $data->{MAX_WINDOW});
   $template->param(ethresh => $data->{ETHRESH});
@@ -229,6 +260,8 @@ sub submit_to_opal {
   my @infilelist = ();
   # Sequences file
   push(@infilelist, InputFileType->new($data->{SEQ_FILE}, $data->{SEQ_DATA}));
+  # Discriminative Sequences file
+  push(@infilelist, InputFileType->new($data->{D_SEQ_FILE}, $data->{D_SEQ_DATA})) if $data->{D_SEQ_FILE};
   # Uploaded database
   push(@infilelist, InputFileType->new($data->{UPMOT_NAME}, $data->{UPMOT_DATA})) if $data->{UPMOT_NAME};
   # description file

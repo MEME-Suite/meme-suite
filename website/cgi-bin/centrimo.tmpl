@@ -207,18 +207,23 @@
                 <div>
                   
                   <h3 class="meme">Scan both DNA strands?</h3>
-                  <input class="meme" type="radio" name="strands" id="strands_both" value="both" checked>
+                  <input class="meme" type="radio" name="strands"
+                      id="strands_both" value="both" checked>
                   <label for="strands_both">scan both</label>
-                  <input class="meme" type="radio" name="strands" id="strands_both_flip" value="both_flip">
+                  <input class="meme" type="radio" name="strands"
+                      id="strands_both_flip" value="both_flip">
                   <label for="strands_both_flip">scan both + flip RC position</label>
-                  <input class="meme" type="radio" name="strands" id="strands_given" value="given">
+                  <input class="meme" type="radio" name="strands"
+                      id="strands_given" value="given">
                   <label for="strands_given">scan given only</label>
                   
                   <h3 class="meme">Set a minimum acceptable site score (bits)</h3>
                   <label for="min_score">score &ge;</label>
-                  <input class="meme" type="number" id="min_score" name="min_score" size="3" value="5">
-                  <input class="meme" type="checkbox" id="opt_score" name="opt_score" value="1" style="margin-left:20px;">
-                  <label for="opt_score">optimise score?</label>
+                  <input class="meme" type="number" id="min_score"
+                      name="min_score" size="3" value="5">
+                  <input class="meme" type="checkbox" id="opt_score"
+                      name="opt_score" value="1" style="margin-left:20px;">
+                  <label for="opt_score">optimize score?</label>
 
                   <h3 class="meme">Set the maximum allowed width of bin</h3>
                   <input class="meme" type="checkbox" id="use_max_window"
@@ -232,7 +237,8 @@
                   
                   <h3 class="meme">Set maximum enrichment <i>E</i>-value of motifs to report</h3>
                   <label for="ethresh"><i>E</i>-value &le;</label>
-                  <input class="meme" type="number" id="ethresh" name="ethresh" size="5" value="10">
+                  <input class="meme" type="number" id="ethresh"
+                      name="ethresh" size="5" value="10">
                   
                   <h3 class="meme">Allow comparative sequences for binomial test?</h3>
                   <input class="meme" type="checkbox" id="negs_always"
