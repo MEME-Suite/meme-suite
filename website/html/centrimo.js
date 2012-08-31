@@ -10,6 +10,7 @@ function on_page_show() {
   upload_secondaries_enable($('motif_db').value == 'upload');
   update_discr();
   $("max_window").disabled = !$("use_max_window").checked;
+  toggle_class($('adv_opts'), 'expanded', adv_changed());
 }
 
 function on_form_submit() {
@@ -17,6 +18,7 @@ function on_form_submit() {
 }
 
 function on_form_reset() {
+  setTimeout(on_page_show, 50);
   return true;
 }
 
