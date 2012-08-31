@@ -228,7 +228,7 @@ unless ($opts_ok) {
 my @centrimo_args = ('--oc', '.', '--verbosity', 1);
 push(@centrimo_args, '--norc') if ($norc);
 push(@centrimo_args, '--local') if ($local);
-push(@centrimo_args, '--discr') if ($discr);
+push(@centrimo_args, '--disc') if ($discr);
 push(@centrimo_args, '--optimize_score') if ($optsc);
 push(@centrimo_args, '--score', $score) if (defined($score));
 push(@centrimo_args, '--ethresh', $ethresh) if (defined($ethresh));

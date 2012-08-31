@@ -105,7 +105,7 @@ function adv_check() {
       return false;
     }
   }
-  ethresh = +$("ethresh");
+  ethresh = +$("ethresh").value;
   if (typeof ethresh !== "number" || isNaN(ethresh) || ethresh <= 0) {
     alert('Please input a number > 0 for the E-value threshold. ' +
         'A typical value would be "10" (without the quotes).\n');
