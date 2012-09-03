@@ -12,21 +12,42 @@
   <body onload="on_page_show();" onpageshow="if (event.persisted) on_page_show();">
     <!-- Help Popups -->
     <div class="pop_content" id="pop_local">
-      <p></p>
+      <p>Central mode tests bins centered on the sequence for enrichment. This
+      is useful for ChIP-seq data as you expect your ChIPed TFBS to appear in
+      areas of maximum tag density. If you prepare sequences centered on these
+      positions of maximum confidence then CentriMo can help confirm that your
+      expected motif does correspond to the ChIPed TF.</p>
+      <p>Local mode tests all possible bin positions and widths for enrichment.
+      The downside is this mode must do many more tests than central mode which
+      makes it slower and also less sensitive in the central bins due to the
+      larger multiple test correction.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_discr">
+      <p>The binomial test compares the number of sequences that had their best
+      sites in the bin to the expected number of sequences under the assumption
+      that sites would be randomly distributed.</p>
+      <p>The Fisher exact test compares the number of sequences which have their
+      best sites in the bin to the number found in a discriminative set.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_sequences" >
       <p>Select a file of <a href="../doc/fasta-format.html">FASTA formatted</a>
       DNA sequences or paste in actual <a href="../doc/fasta-format.html"
-      >FASTA formatted</a> DNA sequences to analyse motif spacings.</p>
+      >FASTA formatted</a> DNA sequences to search for enriched bins.</p>
       <p>See the <a href="../examples/sample-dna-Klf1.fa">sample sequences</a> 
       to get an idea of input that works well for CentriMo.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_discr">
-      <p></p>
+    <div class="pop_content" id="pop_discr_sequences" >
+      <p>Select a file of <a href="../doc/fasta-format.html">FASTA formatted</a>
+      DNA sequences or paste in actual <a href="../doc/fasta-format.html"
+      >FASTA formatted</a> DNA sequences to compare to the other sequence set.</p>
+      <p>See the <a href="../examples/sample-dna-Klf1.fa">sample sequences</a> 
+      to get an idea of input that works well for CentriMo.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -57,6 +78,47 @@
       receive and in the CentriMo output.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+
+    <div class="pop_content" id="pop_strands">
+      <p>Choose between single and double strand scanning. The flip RC position
+      option causes any sites on the reverse strand to have their position
+      mirrored around the center of the sequence. This option was enabled by
+      default in the original released version of CentriMo.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_score">
+      <p>Specify a minimum score for a site to be considered. If a sequence does
+      not have any sites which meet this minimum score for a given motif, then
+      that sequence will not be considered for that motif.</p>
+      <p>If the "optimize score" option is selected then all distinct scores for
+      sites that did better than the minimum score will be tested as alternative
+      minimum score thresholds. Enabling this option will slow down the program
+      and increase the multiple testing correction.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_max_window">
+      <p>This option limits the maximum bin size that CentriMo will test.
+      This option is useful if you have sequences longer than the normal 500bp
+      and can help cut-down the multiple testing correction. When this option is
+      not supplied CentriMo will test bin sizes up to one less than the maximum
+      number of places that a given motif can align to the sequence.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_evalue_threshold">
+      <p>This is the maximum E-value of a motif that will be included in the
+      output.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_negs_always">
+      <p>This option enables you to graph a comparative set of sequences against
+      the set under test without using the Fisher exact test.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <!-- Content Start -->
     <table>
       <tr>
@@ -216,6 +278,7 @@
                   <input class="meme" type="radio" name="strands"
                       id="strands_given" value="given">
                   <label for="strands_given">scan given only</label>
+                  <div class="help" onclick="help_popup(this, 'pop_strands')"></div>
                   
                   <h3 class="meme">Set a minimum acceptable site score (bits)</h3>
                   <label for="min_score">score &ge;</label>
@@ -224,6 +287,7 @@
                   <input class="meme" type="checkbox" id="opt_score"
                       name="opt_score" value="1" style="margin-left:20px;">
                   <label for="opt_score">optimize score?</label>
+                  <div class="help" onclick="help_popup(this, 'pop_score')"></div>
 
                   <h3 class="meme">Set the maximum allowed width of bin</h3>
                   <input class="meme" type="checkbox" id="use_max_window"
@@ -234,16 +298,19 @@
                   <input class="meme" type="number" id="max_window"
                       name="max_window" size="5" value="200"
                       onkeypress="num_key(event)">
+                  <div class="help" onclick="help_popup(this, 'pop_max_window')"></div>
                   
                   <h3 class="meme">Set maximum enrichment <i>E</i>-value of motifs to report</h3>
                   <label for="ethresh"><i>E</i>-value &le;</label>
                   <input class="meme" type="number" id="ethresh"
                       name="ethresh" size="5" value="10">
+                  <div class="help" onclick="help_popup(this, 'pop_evalue_threshold')"></div>
                   
                   <h3 class="meme">Allow comparative sequences for binomial test?</h3>
                   <input class="meme" type="checkbox" id="negs_always"
                     name="negs_always" value="1" onclick="update_discr()">
-                  <label for="negs_always">Always show comparative sequences</label>
+                  <label for="negs_always">Always allow comparative sequences</label>
+                  <div class="help" onclick="help_popup(this, 'pop_negs_always')"></div>
 
                 </div>
               </div>
