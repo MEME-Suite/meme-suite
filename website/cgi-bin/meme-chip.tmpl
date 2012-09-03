@@ -62,19 +62,15 @@
     </div>
     <div class="pop_content" id="pop_bfile">
       <p>By default MEME-ChIP will determine the background Markov model from 
-      the provided sequences. Alternately a file containing a background model 
-      may be input here.</p>
-      <p>MEME uses the background as its model of "random" sequences. The
-      format and effect of the background model file is described under the
-      topic "BACKGROUND MODEL" in the <a href="doc/meme.html"
-      >MEME command-line documentation</a>. The downloadable version of MEME
-      contains a script named "fasta-get-markov" that you can use to create
-      background model files in the correct format from FASTA sequence
-      files.</p>
+      the provided sequences. Alternately a file containing a <a 
+      href="../doc/bfile-format.html">background model</a> may be input here.</p>
+      <p>The downloadable version of the MEME Suite contains a script named
+      "fasta-get-markov" that you can use to create background model files in
+      the correct format from FASTA sequence files.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_meme_dist">
+    <div class="pop_content" style="width:500px" id="pop_meme_dist">
       <p>This is where you tell MEME how you believe occurrences of the motifs
       are distributed among the sequences. Selecting the correct type of
       distribution improves the sensitivity and quality of the motif search.</p>
@@ -83,10 +79,10 @@
         <dd>MEME assumes that each sequence may contain <b>at most</b> one
         occurrence of each motif. This option is useful when you suspect that
         some motifs may be missing from some of the sequences. In that case, the
-        motifs found will be more accurate than using the first option. This
-        option takes more computer time than the one occurrence per sequence
-        option (about twice as much) and is slightly less sensitive to weak
-        motifs present in all of the sequences.</dd>
+        motifs found will be more accurate than using the one occurrence per
+        sequence option. This option takes more computer time than the one 
+        occurrence per sequence option (about twice as much) and is slightly less
+        sensitive to weak motifs present in all of the sequences.</dd>
         <dt>One occurrence per sequence</dt>
         <dd>MEME assumes that each sequence in the dataset contains
         <b>exactly</b> one occurrence of each motif. This option is the fastest
@@ -124,32 +120,17 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_meme_sites">
+    <div class="pop_content" style="width:500px" id="pop_meme_sites">
       <p>This is the total number of sites in the training set where a single
       motif occurs. You can choose different limits for the minimum and maximum
       number of occurrences that MEME will consider. If you have prior knowledge
       about the number of occurrences that motifs have in your training set,
       limiting MEME's search in this way can can increase the likelihood of
       MEME finding true motifs.</p>
-      <p>For example, if you know that each motif is likely to occur at least 5
-      times but no more than 8 times in the training set, you could specify:</p>
-      <table>
-        <tr><th>Minimum sites</th><td>5</td></tr>
-        <tr><th>Maximum sites</th><td>8</td></tr>
-      </table>
-      <p>MEME will then only report motifs with between 5 and 8 occurrences,
-      inclusive, in the training set. (The same range [5,...,8] will apply,
-      separately, to each motif MEME finds.) MEME may still find motifs with
-      slightly fewer or more occurrences then those you specify. In the above
-      example, if there is a motif in the training set with only 4 occurrences,
-      MEME may still find it, but it will report 5 occurrences, one of which
-      will be erroneous. Likewise, if a motif in the training set has 9
-      occurrences, MEME will probably still find it, but it will report only 8
-      of its occurrences.</p>
       <p>MEME chooses the number of occurrences to report for each motif by
       optimizing a statistical heuristic function, restricting the number of
       occurrences to the range you give here, or using defaults described below
-      if you leave these fields blank.</p>
+      if you leave these fields deselected.</p>
       <table>
       <tr><th>Distribution</th><th>Minimum</th><th>Maximum</th></tr>
       <tr><td>Zero or one occurrence per sequence</td><td>sqrt(n)</td><td>n</td></tr>
@@ -436,7 +417,7 @@
                 size="5" value="200" id="centrimo_maxwin" onkeypress="num_key(event)">
                 <div class="help" onclick="help_popup(this, 'pop_centrimo_maxwin')"></div>
 
-                <h3 class="meme">Set maximum central enrichment <i>E</i>-value of motifs to report</h3>
+                <h3 class="meme">Set <i>E</i>-value threshold for reporting centrally enriched bins</h3>
                 <label for="centrimo_ethresh"><i>E</i>-value &le;</label>
                 <input class="meme" type="number" name="centrimo_ethresh" 
                 size="5" value="10" id="centrimo_ethresh" >
