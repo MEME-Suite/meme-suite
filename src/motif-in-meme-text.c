@@ -1225,7 +1225,9 @@ void mtext_update(void *data, const char *chunk, size_t size, short end) {
     }
     i++; // step over the newline
   }
-  if (size == 0 && end) dispatch_line(parser, chunk, size, end);
+  if (size == 0 && end) {
+    dispatch_line(parser, str_internal(parser->line), str_len(parser->line), 1);
+  }
 }
 
 short mtext_has_format_match(void *data) {
