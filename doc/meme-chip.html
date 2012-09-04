@@ -35,34 +35,39 @@
       <h1><img src="images/memechip_logo.png" alt="MEME ChIP Logo"></h1>
       <h2 style="display:inline;">Usage:</h2> <code>meme-chip [options] [-db &lt;motif database&gt;]+ &lt;sequences&gt;</code>
       <h2>Description</h2>
-      <p>MEME-ChIP performs several motif analysis steps on a set of DNA sequences that you provide. 
-      It is especially appropriate for analyzing the bound genomic regions identified in a transcription factor (TF) ChIP-seq experiment.</p> 
+      <p>MEME-ChIP performs several motif analysis steps on a set of DNA
+      sequences that you provide. It is especially appropriate for analyzing
+      the bound genomic regions identified in a transcription factor (TF)
+      ChIP-seq experiment.</p> 
       
-      <p>MEME-ChIP can 
+      <p>MEME-ChIP can</p>
       <ol>
-        <li>discover novel DNA-binding motifs,</li> 
-        <li>analyze them for similarity to known binding motifs,</li> 
-        <li>visualize the arrangement of the predicted motif sites in your input sequences,</li> 
-        <li>detect very subtly enriched known motifs in your sequences, and 
-        <li>provide an estimate of the amount of binding of each novel motif to each of your sequences.</li>
+        <li>discover novel DNA-binding motifs (with MEME and DREME),</li> 
+        <li>determine which motifs are most centrally enriched (with CentriMo),</li> 
+        <li>analyze them for similarity to known binding motifs (with Tomtom), and</li> 
+        <li>automatically group the found motifs by similarity.</li>
       </ol>
-      </p>
-      <p>For further information on the purpose and workings of MEME ChIP see the <a href="meme-chip-tutorial.html">tutorial</a>.</p>
+      <p>It is worth noting that MEME-ChIP is <b>not</b> a motif scanner, but
+      the motifs discovered by it can be used by FIMO or MAST to scan
+      for motif sites.</p>
+      <p>For further information on the purpose and workings of MEME ChIP
+      see the <a href="meme-chip-tutorial.html">tutorial</a>.</p>
 
       <h2>Input</h2>
-      <p>A set of sequences in FASTA format. Ideally the sequences are about 
-      100 base-pairs long and enriched for motifs. The immediate regions 
-      around individual ChIP-seq "peaks" from a transcription factor (TF) 
-      ChIP-seq experiment are ideal. There is no limit on the number of 
-      sequences you provide, and they may be longer (or shorter) than 100 
-      base-pairs if you desire. (The suggested 100 base-pair size is based 
-      on the typical resolution of ChIP-seq peaks.) We recommend that you 
-      "repeat mask" your sequences, replacing repeat regions to the "N" 
-      character.</p>
+      <p>A set of sequences in FASTA format. Ideally the sequences should be all
+      the same length, between 100 and 500 base-pairs long and centrally
+      enriched for motifs. The immediate regions around individual ChIP-seq 
+      "peaks" from a transcription factor (TF) ChIP-seq experiment are ideal.
+      The suggested 100 base-pair minimum size is based on the typical 
+      resolution of ChIP-seq peaks but it is useful to have more of the
+      surrounding sequence to give CentriMo the power to tell if a motif is
+      centrally enriched. We recommend that you "repeat mask" your
+      sequences, replacing repeat regions to the "N" character.</p>
       <h2>Output</h2>
       <p>MEME ChIP runs each program in its analysis in a different folder 
       in the output directory. A summary file (index.html) is created in 
-      the output directory which links to the results for each program.</p>
+      the output directory which lists the top motifs found and links to the
+      results for each program.</p>
       <h2>Options</h2>
       <table class="options">
         <tr>
@@ -75,35 +80,51 @@
           <td class="popt">-o</td><td>&lt;directory&gt;</td>
           <td>Create the directory and write output files in it. This option is 
             not compatible with -oc as only one output directory is allowed.</td>
-          <td>The program behaves as if <code>-oc meme-chip_out</code> had been specified.</td>
+          <td>The program behaves as if <code>-oc memechip_out</code> had been specified.</td>
         </tr>
         <tr>
           <td class="popt">-oc</td><td>&lt;directory&gt;</td>
           <td>Create the directory but if it already exists allow overwriting the contents. 
             This option is not compatible with -o as only one output directory is allowed.</td>
-          <td>The program behaves as if <code>-oc meme-chip_out</code> had been specified.</td>
+          <td>The program behaves as if <code>-oc memechip_out</code> had been specified.</td>
+        </tr>
+        <tr>
+          <td class="popt">-index-name</td><td>&lt;name&gt;</td>
+          <td>Set the file name for the output summary.</td>
+          <td>The output summary is named index.html .</td>
         </tr>
         <tr>
           <td class="popt">-db</td><td>&lt;file&gt;</td>
-          <td>A database of DNA motifs in MEME format. This database will be used by TOMTOM and AME. 
+          <td>A database of DNA motifs in <a href="meme-format.html">MEME format</a>.
+            This database will used by Tomtom and CentriMo.
             This option may be used multiple times to pass multiple databases</td>
-          <td>When no databases are provided TOMTOM and AME are not run.</td>
+          <td>When no databases are provided Tomtom can't suggest similar motifs and CentriMo is limited to the discovered motifs.</td>
         </tr>
         <tr>
           <td class="popt">-bfile</td><td>&lt;file&gt;</td>
-          <td>A file specifying background frequencies which is passed to all the programs which take a background.</td>
-          <td>Each program's default background options are used.</td>
+          <td>A file specifying background frequencies which is passed to the
+            programs which support a background (MEME, Tomtom and CentriMo).</td>
+          <td>A background file is calculated from the input sequences and
+            passed to the programs which support it.</td>
         </tr>
         <tr>
           <td class="popt">-nmeme</td><td>&lt;limit&gt;</td>
-          <td>The upper bound on the number of sequences that are passed to MEME. This is required because MEME takes too long to run
-            for very large sequence sets.</td>
+          <td>The upper bound on the number of sequences that are passed to MEME.
+            This is required because MEME takes too long to run for very large
+            sequence sets.</td>
           <td>The number of sequences passed to MEME will be limited to 600.</td>
         </tr>
         <tr>
           <td class="popt">-ccut</td><td>&lt;size&gt;</td>
-          <td>The maximum length of a sequence to use before it is trimmed to a central region of this size.</td>
+          <td>The maximum length of a sequence to use before it is trimmed to a
+          central region of this size. A value of 0 indicates that sequences
+          should not be cut down.</td>
           <td>A maximum size of 100 is used.</td>
+        </tr>
+        <tr>
+          <td class="popt">-time</td><td>&lt;minutes&gt;</td>
+          <td>The maximum time that MEME-ChIP has to run and create output.</td>
+          <td>There is no time limit</td>
         </tr>
         <tr>
           <td class="popt">-desc</td><td>&lt;description&gt;</td>
@@ -115,33 +136,53 @@
           <td>A file containing a description of the MEME ChIP run which will be included 
             in the summary file. The summary file will try to preserve some of the formatting
             by presenting blocks of text separated by multiple new lines as different paragraphs
-            and replacing single new line characters with line breaks.</td>
+            and replacing single new line characters with line breaks. Only the first 500
+            characters are used.</td>
           <td>No description is displayed in the summary file.</td>
+        </tr>
+        <tr>
+          <td class="popt">-norc</td><td>&nbsp;</td>
+          <td>Find motifs in given strand only.</td>
+          <td>Find motifs in both strands.</td>
+        </tr>
+        <tr>
+          <td class="popt">-noecho</td><td>&nbsp;</td>
+          <td>Don't echo the commands run.</td>
+          <td>Echo the commands run to standard output.</td>
+        </tr>
+        <tr>
+          <td class="popt">-help</td><td>&nbsp;</td>
+          <td>Display a usage message</td>
+          <td>&nbsp;</td>
         </tr>
         <tr>
           <th colspan="4">MEME Specific Options</th>
         </tr>
         <tr>
-          <td class="popt">-meme-mod</td><td><span class="popt">oops</span>|<span class="popt">zoops</span>|<span class="popt">anr</span></td>
-          <td>The number of motif sites that MEME will find per sequence.<br>
-            <div style="margin-left:1em;">
-              <b>oops</b> - One Occurrence Per Sequence,<br>
-              <b>zoops</b> - Zero or One Occurrence Per Sequence,<br>
-              <b>anr</b> - Any Number of Repetitions<br>
-            </div>
-            See <span class="popt">-mod</span> in the MEME command-line documentation.
+          <td class="popt">-meme-mod</td><td><span class="popt">oops</span>|<span
+              class="popt">zoops</span>|<span class="popt">anr</span></td>
+          <td>The number of motif sites that MEME will find per sequence.
+          <div style="margin-left:1em;">
+            <b>oops</b> - One Occurrence Per Sequence,<br>
+            <b>zoops</b> - Zero or One Occurrence Per Sequence,<br>
+            <b>anr</b> - Any Number of Repetitions<br>
+          </div>
+          See <span class="popt">-mod</span> in the 
+          <a href="meme.html#distribution">MEME command-line documentation</a>.
           </td>
           <td>MEME defaults to using zoops mode.</td>
         </tr>
         <tr>
           <td class="popt">-meme-minw</td><td>&lt;width&gt;</td>
           <td>The minimum motif width that MEME should find.</td>
-          <td>A minimum width of 6 is used unless the maximum width has been set to be less than 6 in which case the maximum width is used.</td>
+          <td>A minimum width of 6 is used unless the maximum width has been 
+            set to be less than 6 in which case the maximum width is used.</td>
         </tr>
         <tr>
           <td class="popt">-meme-maxw</td><td>&lt;width&gt;</td>
           <td>The maximum motif width that MEME should find.</td>
-          <td>A maximum width of 30 is used unless the minimum width has been set to be larger than 30 in which case the minimum width is used.</td>
+          <td>A maximum width of 30 is used unless the minimum width has been
+          set to be larger than 30 in which case the minimum width is used.</td>
         </td>
         <tr>
           <td class="popt">-meme-nmotifs</td><td>&lt;num&gt;</td>
@@ -159,22 +200,46 @@
           <td>MEME doesn't limit the number of sites it will find for a motif.</td>
         </tr>
         <tr>
-          <td class="popt">-meme-time</td><td>&lt;seconds&gt;</td>
-          <td>The maximum time that MEME runs for before printing what it has already found and giving up.</td>
-          <td>MEME doesn't limit the time it runs.</td>
-        </tr>
-        <tr>
-          <td class="popt">-meme-norevcomp</td><td>&nbsp;</td>
-          <td>Should MEME search only the given strand? Note running MEME on the command-line has the option
-            -revcomp which is the opposite to this option. This option is intended to replicate the default
-            behavior of MEME run as a webservice.</td>
-          <td>MEME searches both the given strand and the complement.</td>
+          <td class="popt">-meme-p</td><td>&lt;np&gt;</td>
+          <td>Use parallel version of meme with &lt;np&gt; processors</td>
         </tr>
         <tr>
           <td class="popt">-meme-pal</td><td>&nbsp;</td>
-          <td>Restrict MEME to searching for palindromes only. Note that this option requires DNA, but then
-          MEME ChIP only works with DNA anyway.</td>
+          <td>Restrict MEME to searching for palindromes only.</td>
           <td>MEME searches for any motif not just palindromes.</td>
+        </tr>
+        <tr>
+          <th colspan="4">DREME Specific Options</th>
+        </tr>
+        <tr>
+          <td class="popt">-dreme-e</td><td>&lt;<i>E</i>-value&gt;</td>
+          <td>Stop searching for more motifs if the next best motif found has
+            a worse <i>E</i>-value</td>
+          <td>An <i>E</i>-value threshold of 0.05 is used.</td>
+        </tr>
+        <tr>
+          <td class="popt">-dreme-m</td><td>&lt;count&gt;</td>
+          <td>Stop searching for more motifs if &lt;count&gt; motifs have been
+            found.</td>
+          <td>There is no limit on the number of motifs.</td>
+        </tr>
+        <tr>
+          <th colspan="4">CentriMo Specific Options</th>
+        </tr>
+        <tr>
+          <td class="popt">-centrimo-score</td><td>&lt;score&gt;</td>
+          <td>Set the minimum accepted score for a sequence site.</td>
+          <td>A minimum score of 5 is used.</td>
+        </tr>
+        <tr>
+          <td class="popt">-centrimo-maxwin</td><td>&lt;window&gt;</td>
+          <td>Set the size of the maximum window size tested.</td>
+          <td>CentriMo will test all valid window sizes.</td>
+        </tr>
+        <tr>
+          <td class="popt">-centrimo-ethresh</td><td>&lt;<i>E</i>-value&gt;</td>
+          <td>Set the <i>E</i>-value threshold for reporting enriched central windows.</td>
+          <td>An <i>E</i>-value threshold of 10 will be used.</td>
         </tr>
       </table>
     </div>
