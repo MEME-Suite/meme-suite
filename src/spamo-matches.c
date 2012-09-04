@@ -852,6 +852,11 @@ SECONDARY_MOTIF_T* calculate_distance(
 
 	  	//define the sign of distance to know if the motif to compare is upstream or downstream of the first motif.
 	  	distance=((pos1)-(pos2));
+	  	//if (fabs(distance)<150){
+	  		//printf("distance %d and \n pos1 %d and prim match %d and start1 %d \n pos2 %d and second match %d and start2 %d\n",distance, pos1, sequence->primary_match,sequence->start, pos2,sequence2->primary_match,sequence2->start);
+	  		//printf("distance %d\n",distance);
+	  	//}
+
 
 	    //test if they are on the same chromosome
 	  	if (strcmp(sequence->chrom, sequence2->chrom) == 0){
@@ -872,6 +877,7 @@ SECONDARY_MOTIF_T* calculate_distance(
 	  						spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
                 smotif->total_spacings += 1; //keep it to count how many spacings has been found.
 	  						sp++;
+	  						//printf("distance %d\n",distance);
 	  							//match=TRUE;
 	  					}
 	  				}
@@ -938,6 +944,7 @@ SECONDARY_MOTIF_T* calculate_distance(
 	  						spacing = smotif->spacings+(quad);
 	  						spacing->bins[(int)(fabs(distance) / bin_size)] += 1;
 	  						smotif->total_spacings += 1;
+	  						//printf("distance %d\n",distance);
 	  						sp++;
 
 

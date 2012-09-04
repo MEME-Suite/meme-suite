@@ -115,7 +115,7 @@ static inline int best_in_region(
     }
   }
   if (best_lo >= score_threshold) {
-
+  	//printf("score_threshold %.2f and best_lo %.2f\n",score_threshold,best_lo);
   	sequence->number_match=1;
   	sequence->best_score=best_lo;
 
@@ -132,7 +132,8 @@ static inline int best_in_region(
  * Scans specified regions of a sequence with a PSSM and its reverse
  * complement and returns a single best match if it found a position that
  * scores above the specified score threshold. If there were multiple
- * equally good matches then one is picked at random.
+ * equally good matches then it keep them all.replace best_matches_in_region
+ * used by scan_all_matches_spamo_motifs by this function to use it
  **************************************************************************/
 static inline int* bests_in_region(
   PSSM_T *pssm,             // the motif score matrix
@@ -265,7 +266,8 @@ static inline int* bests_in_region(
 /**************************************************************************
  * Scans specified regions of a sequence with a PSSM and its reverse
  * complement and returns best matches if it found positions that
- * scores above the specified score threshold.used by scan_all_matches_spamo_motifs
+ * scores above the specified score threshold.used by default in
+ * scan_all_matches_spamo_motifs
  **************************************************************************/
 static inline int* best_matches_in_region(
   PSSM_T *pssm,             // the motif score matrix
@@ -404,7 +406,7 @@ void scan_all_matches_spamo_motifs(
     }
     regions[1] = sequence->length - margin - 1; // last valid index to include in scan
     sequence->matches=mm_malloc(sizeof(int) * hits_size);
-    memcpy(sequence->matches,bests_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size,sequence),sizeof(int) * hits_size);
+    memcpy(sequence->matches,best_matches_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size,sequence),sizeof(int) * hits_size);
 
 
 
@@ -460,6 +462,7 @@ void scan_spamo_primary(
       hits = mm_realloc(hits, sizeof(int) * hits_size);
     }
     regions[1] = sequence->length - margin - 1; // last valid index to include in scan
+    //printf("sequence name %s data %s\n",sequence->name,sequence->data);
     sequence->primary_match = best_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size,sequence);
 
 

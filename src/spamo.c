@@ -967,14 +967,15 @@ static void calculate_filtered_sequences(
   RBNODE_T *node, *node2, *next;
   SEQUENCE_T *sequence, *sequence2;
   SEQ_T **all_sequences, *current;
-  int count, i=0,j,k, trim_len, match, match2, similarity, max_similarity, name_len,
+  int count, i=0,j,k, trim_len, match, match2, similarity, max_similarity, name_len,seq_len,desc_len,
       tooshort_count, nomatch_count, duplicate_count;
-  char *seq_dest, *p1, *p2, *name;
+  char *seq_dest, *p1, *p2, *name,*raw_seq,*desc;
   FILE *fasta_fp;
   BOOLEAN_T created;
   //create array list that will contain the sequence db and the
   *sequences_db = arraylst_create_sized(arraylst_size(options->motif_files));
-  *sequence_trees=arraylst_create();
+  //*sequence_trees=arraylst_create();
+  *sequence_trees=arraylst_create_sized(arraylst_size(options->motif_files));
   *best_score = arraylst_create_sized(arraylst_size(options->motif_files));
   //printf("best_score %d\n",arraylst_size(*sequences_db));
   for (; i < arraylst_size(options->motif_files); ++i) {
@@ -1016,12 +1017,29 @@ static void calculate_filtered_sequences(
       sequence = (SEQUENCE_T*)mm_malloc(sizeof(SEQUENCE_T));
       sequence->index = -1;
       sequence->length = get_seq_length(current);
-      sequence->data = get_raw_sequence(current);
-      sequence->name = get_seq_name(current);
-      //printf("seqname %s\n",sequence->name);
-      sequence->desc = get_seq_description(current);
+      raw_seq=get_raw_sequence(current);
+      seq_len=strlen(raw_seq);
+      sequence->data = mm_malloc(sizeof(char) * (seq_len + 1));
+      memcpy(sequence->data, raw_seq, sizeof(char) * seq_len);
+      sequence->data[seq_len] = '\0';
+      name=get_seq_name(current);
+      name_len = strlen(name);
+      sequence->name = mm_malloc(sizeof(char) * (name_len + 1));
+      memcpy(sequence->name, name, sizeof(char) * name_len);
+      sequence->name[name_len] = '\0';
+      desc=get_seq_description(current);
+      desc_len = strlen(desc);
+      if(desc_len!=0){
+      	//desc_len = strlen(desc);
+        //DEBUG_FMT(QUIET_VERBOSE, "desc_len %d j%d.\n",desc_len,j);
+      	sequence->desc =mm_malloc(sizeof(char) * (desc_len + 1));
+      	memcpy(sequence->desc, desc, sizeof(char) * desc_len);
+      	sequence->desc[desc_len] = '\0';
+      }
+      else{
+      	sequence->desc = get_seq_description(current);
+      }
       retrieve_seq_info(sequence);
-      //printf("seqname %s\n",sequence->name);
       sequence->primary_match = 0;
       rbtree_set(seqs, node, sequence);
     }
@@ -1096,37 +1114,41 @@ static void calculate_filtered_sequences(
 
     //ARRAYLST_T *tmp_score = arraylst_create_sized(number);
     // number of sequence with a score greater than the optimized score defined by the user
-    int number2=0;
-    node = rbtree_first(seqs);
-    if(i==0){
-    	ARRAYLST_T *tmp_score = arraylst_create_sized(number);
-    	while (node != NULL) {
-    		next = rbtree_next(node);
-    		//sequence = (SEQUENCE_T*)rbtree_value(node);
-    		//printf("seqname %s\n",sequence->name);
-    		if(((SEQUENCE_T*)rbtree_value(node))->best_score>=options->opt_score_threshold){
-    			number2++;
-    			arraylst_add((SEQUENCE_T*)rbtree_value(node),tmp_score);
-    		}
-        node = next;
-    	}
-    	arraylst_add(tmp_score,*best_score);
-    }
-    else{
-    	ARRAYLST_T *tmp_score2 = arraylst_create_sized(number);
-    	while (node != NULL) {
-    	  next = rbtree_next(node);
-    	  //sequence = (SEQUENCE_T*)rbtree_value(node);
-    	  //printf("seqname %s\n",sequence->name);
-    	  if(((SEQUENCE_T*)rbtree_value(node))->best_score>=options->opt_score_threshold2){
-    	  	arraylst_add((SEQUENCE_T*)rbtree_value(node),tmp_score2);
-    	  	number2++;
-    	  }
-    	  node = next;
+
+   	int number2=0;
+   	node = rbtree_first(seqs);
+   	if(i==0){
+   		ARRAYLST_T *tmp_score = arraylst_create_sized(number);
+   		while (node != NULL) {
+   			next = rbtree_next(node);
+   			//sequence = (SEQUENCE_T*)rbtree_value(node);
+   			//printf("i%d,seqname %s\n",i,((SEQUENCE_T*)rbtree_value(node))->name);
+   			if(((SEQUENCE_T*)rbtree_value(node))->best_score>=options->opt_score_threshold){
+   				number2++;
+   				arraylst_add((SEQUENCE_T*)rbtree_value(node),tmp_score);
+   			}
+   			node = next;
+   		}
+   		arraylst_add(tmp_score,*best_score);
+   	}
+   	else{
+   		ARRAYLST_T *tmp_score2 = arraylst_create_sized(number);
+   		while (node != NULL) {
+   			next = rbtree_next(node);
+   			//sequence = (SEQUENCE_T*)rbtree_value(node);
+   			//printf("i %d,seqname %s\n",i,((SEQUENCE_T*)rbtree_value(node))->name);
+   			if(((SEQUENCE_T*)rbtree_value(node))->best_score>=options->opt_score_threshold2){
+   				arraylst_add((SEQUENCE_T*)rbtree_value(node),tmp_score2);
+   				number2++;
+   			}
+    		node = next;
     	}
     	arraylst_add(tmp_score2,*best_score);
     }
-    nomatch_count+=number-number2;
+    if(options->optimize_scores){
+    	nomatch_count+=number-number2;
+    }
+
 
     DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences\n", nomatch_count);
     ((SEQUENCE_DB_T*)arraylst_get(i,*sequences_db))->excluded_nomatch = nomatch_count;
@@ -2205,11 +2227,13 @@ int main(int argc, char **argv) {
   	backgrounds=load_or_calculate_backgrounds(&options);
     load_motifs(&options, backgrounds, &motif_dbs, &motifs);
 	  calculate_filtered_sequences(&options, motifs, backgrounds, &sequence_dbs, &sequence_trees,&best_score);
+	  //start_clock = clock();
 	  for (; i < arraylst_size(best_score); ++i) {
 	  	j=0;
 	  	arraylst_qsort(arraylst_compar_score, (ARRAYLST_T*)arraylst_get(i,best_score));
 	  	for (; j < arraylst_size((ARRAYLST_T*)arraylst_get(i,best_score)); ++j) {
 	  		SEQUENCE_T *seq_tmp=(SEQUENCE_T*)arraylst_get(j,(ARRAYLST_T*)arraylst_get(i,best_score));
+	  		//printf("name %s\n",seq_tmp->desc);
 	  	}
 	  }
 
