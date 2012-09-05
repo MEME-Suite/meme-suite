@@ -10,15 +10,16 @@
       <h1>The MEME Suite</h1>
       <h2>Motif-based sequence analysis tools</h2>
     </div>
-    <h2>CentriMo</h2>
-    <h3>Usage</h3>
-    <div class="indent">
+    <h2><img src="images/centrimo_logo.png" alt="CentriMo" title="CentriMo"></h2>
+    <div class="usage">
+      <h3>Usage:</h3>
       <code>centrimo [options] &lt;sequence file&gt; &lt;motif file&gt;+</code>
     </div>
     <h3>Description</h3>
     <div class="indent">
-      <p>CentriMo evaluates if motifs are centerally enriched in a set of 
-      sequences.</p>
+      <p>CentriMo evaluates if motifs are locally enriched in a set of 
+      sequences. By default CentriMo only looks for central enrichment but that
+      can be changed by supplying the <span class="popt">--local</span> option.</p>
     </div>
 
     <h3>Inputs</h3>
@@ -37,6 +38,7 @@
         have the most interesing motifs appearing frequently in center. 
         Typically this will be sequences centered on ChIP-seq peaks.</p>
       </div>
+    </div>
 
     <h3>Outputs</h3>
     <div class="indent">
@@ -49,95 +51,160 @@
     <h3>Options</h3>
     <div class="indent">
     <table class="options">
-      <tr>
-        <th>Option</th>
-        <th>Parameter</th>
-        <th>Description</th>
-        <th>Default Behaviour</th>
-      </tr>
-      <tr>
-        <th colspan="4">Input/Output</th>
-      </tr>
-      <tr>
-        <td>--o</td>
-        <td>&lt;directory&gt;</td>
-        <td>Create the directory and write output files in it. This option is not compatible with -oc as only one output directory is allowed.</td>
-        <td>The program behaves as if <code>--oc&nbsp;centrimo_out</code> had been specified.</td>
-      </tr>
-      <tr>
-        <td>--oc</td>
-        <td>&lt;directory&gt;</td>
-        <td>Create the directory but if it already exists allow overwriting the contents. 
-          This option is not compatible with --o as only one output directory is allowed.</td>
-        <td>The program behaves as if <code>--oc&nbsp;centrimo_out</code> had been specified.</td>
-      </tr>
-      <tr>
-        <td>--bgfile</td>
-        <td>&lt;bg file&gt;</td>
-        <td>Read a zero order background from the specified file. If motif-file 
-        is specified then read the background from the motif file.</td>
-        <td>The program uses the base frequencies in the input sequences.</td>
-      </tr>
-      <tr>
-        <td>--motif</td>
-        <td>&lt;id&gt;</td>
-        <td>Select the specified motif for scanning. This option may be repeated to select multiple motifs.</td>
-        <td>The program scans with all the motifs.</td>
-      </tr>
-      <tr>
-        <td>--motif-pseudo</td>
-        <td>&lt;pseudocount&gt;</td>
-        <td>Apply this pseudocount to the PWMs before scanning.</td>
-        <td>The program applies a pseudocount of 0.1.</td>
-      </tr>
-      <tr>
-        <th colspan="4">Scanning</th>
-      </tr>
-      <tr>
-        <td>--score</td> 
-        <td>&lt;S&gt;</td>   
-        <td>The score threshold for PWMs, in bits. Sequences without a site 
-          with score &gt;= &lt;S&gt; are ignored.</td> 
-        <td>A score of 5 is used.</td>
-      </tr>
-      <tr>
-        <td>--maxbin</td> 
-        <td>&lt;width&gt;</td>   
-        <td>The maximum central region (bin) size to consider.</td> 
-        <td>Try all central bin sizes up to the sequence width.</td>
-      </tr>
-      <tr>
-        <td>--norc</td> 
-        <td>&nbsp;</td>   
-        <td>Do not scan with the reverse complement motif.</td> 
-        <td>Scans with the reverse complement motif.</td>
-      </tr>
-      <tr>
-        <td>--flip</td> 
-        <td>&nbsp;</td>   
-        <td>reverse complement matches appear 'reflected' around sequence centers</td>
-        <td>do not 'flip' the sequence; use rc of motif instead.</td>
-      </tr>
-      <tr>
-        <th colspan="4">Output filtering</th>
-      </tr>
-      <tr>
-        <td>--ethresh</td>
-        <td>&lt;thresh&gt;</td>
-        <td>Limit the results to including motifs with better <i>E</i>-values.</td>
-        <td>Include motifs with <i>E</i>-values up to 10.</td>
-      </tr>
-      <tr>
-        <th colspan="4">Miscellaneous</th>
-      </tr>
-      <tr>
-        <td>-verbosity</td><td>&lt;level&gt;</td>
-        <td>A number that regulates the verbosity level of the output 
-          information messages. If set to 1 (quiet) then it will only 
-          output error messages whereas the other extreme 5 (dump) 
-          outputs lots of mostly useless information.</td>
-        <td>The verbosity level is set to 2 (normal).</td>
-      </tr>
+      <thead>
+        <tr>
+          <th>Option</th>
+          <th>Parameter</th>
+          <th>Description</th>
+          <th>Default Behaviour</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th colspan="4">Input/Output</th>
+        </tr>
+        <tr>
+          <td class="popt">--o</td><td><span class="pdat">name</span></td>
+          <td>Create a folder called <span class="pdat">name</span> and write
+          output files in it. This option is not compatible with -oc as only one
+          output folder is allowed.</td>
+          <td>The program behaves as if <code>--oc&nbsp;centrimo_out</code> had been specified.</td>
+        </tr>
+        <tr>
+          <td class="popt">--oc</td><td><span class="pdat">name</span></td>
+          <td>Create a folder called <span class="pdat">name</span> but if it
+          already exists allow overwriting the contents. This option is not
+          compatible with -o as only one output folder is allowed.</td>
+          <td>The program behaves as if <code>--oc&nbsp;centrimo_out</code> had been specified.</td>
+        </tr>
+        <tr>
+          <td class="popt">--neg</td><td><span class="pdat">fasta file</span></td>
+          <td>Load the <span class="pdat">fasta file</span> sequences and scan
+          the motifs against them. The options <span class="popt">--disc</span>
+          and <span class="popt">--mcc</span> use this comparative sequence set.</td>
+          <td>The options <span class="popt">--disc</span> and <span 
+          class="popt">--mcc</span> are not avaliable.</td>
+        </tr>
+        <tr>
+          <td class="popt">--bgfile</td>
+          <td><span class="pdat">bg file</span></td>
+          <td>Read a zero order background from the specified file. If motif-file 
+          is specified then read the background from the motif file.</td>
+          <td>The program uses the base frequencies in the input sequences.</td>
+        </tr>
+        <tr>
+          <td class="popt">--motif</td>
+          <td><span class="pdat">ID</span></td>
+          <td>Select the motif with the <span class="pdat">ID</span> for scanning.
+            This option may be repeated to select multiple motifs.</td>
+          <td>The program scans with all the motifs.</td>
+        </tr>
+        <tr>
+          <td class="popt">--motif-pseudo</td>
+          <td><span class="pdat">pseudocount</span></td>
+          <td>Apply this pseudocount to the PWMs before scanning.</td>
+          <td>The program applies a pseudocount of 0.1.</td>
+        </tr>
+        <tr>
+          <td class="popt">--seqlen</td><td><span class="pdat">length</span></td>
+          <td>Use sequences with the length <span class="pdat">length</span>.</td>
+          <td>Use sequences with the same length as the first sequence</td>
+        </tr>
+      </tbody>
+      <tbody>
+        <tr>
+          <th colspan="4">Scanning</th>
+        </tr>
+        <tr>
+          <td class="popt">--score</td> 
+          <td><span class="pdat">S</span></td>   
+          <td>The score threshold for PWMs, in bits. Sequences without a site 
+          with score &ge; <span class="pdat">S</span> are ignored.</td> 
+          <td>A score of 5 is used.</td>
+        </tr>
+        <tr>
+          <td class="popt">--optimize_score</td><td>&nbsp;</td>
+          <td>Search for the optimal score above the minimum threshold given by
+          the <span class="popt">--score</span> option.</td>
+          <td>The minimum score threshold is used.</td>
+        </tr>
+        <tr>
+          <td class="popt">--maxbin</td> 
+          <td><span class="pdat">width</span></td>   
+          <td>The maximum central region (bin) size to consider.</td> 
+          <td>Try all central bin sizes up to the sequence width.</td>
+        </tr>
+        <tr>
+          <td class="popt">--norc</td> 
+          <td>&nbsp;</td>   
+          <td>Do not scan with the reverse complement motif.</td> 
+          <td>Scans with the reverse complement motif.</td>
+        </tr>
+        <tr>
+          <td class="popt">--flip</td> 
+          <td>&nbsp;</td>   
+          <td>reverse complement matches appear 'reflected' around sequence centers</td>
+          <td>do not 'flip' the sequence; use rc of motif instead.</td>
+        </tr>
+        <tr>
+          <td class="popt">--local</td>
+          <td>&nbsp;</td>
+          <td>Compute enrichment of all bins.</td>
+          <td>Compute enrichment of central bins.</td>
+        </tr>
+        <tr>
+          <td class="popt">--disc</td>
+          <td>&nbsp;</td>
+          <td>Use the Fisher exact test to compute enrichment discriminatively.
+          Requires the comparative sequences to be supplied with the 
+          <span class="popt">--neg</span> option.
+          <td>Use the binomial test to compute enrichment.</td>
+        </tr>
+        <tr>
+          <td class="popt">--mcc</td>
+          <td>&nbsp;</td>
+          <td>Calculate Matthew's correlation coefficient for any enriched bins.
+          Requires the comparative sequences to be supplied with the
+          <span class="popt">--neg</span> option.</td>
+          <td>CentriMo skips calculating Matthew's correlation coefficient.</td>
+        </tr>
+      </tbody>
+      <tbody>
+        <tr>
+          <th colspan="4">Output filtering</th>
+        </tr>
+        <tr>
+          <td class="popt">--ethresh</td>
+          <td><span class="pdat">thresh</span></td>
+          <td>Limit the results to including motifs with better <i>E</i>-values.</td>
+          <td>Include motifs with <i>E</i>-values up to 10.</td>
+        </tr>
+      </tbody>
+      <tbody>
+        <tr>
+          <th colspan="4">Miscellaneous</th>
+        </tr>
+        <tr>
+          <td class="popt">--desc</td><td><span class="pdat">description</span></td>
+          <td>Include the text <span class="pdat">description</span> in the HTML
+          output.</td>
+          <td>No description in the HTML output.</td>
+        </tr>
+        <tr>
+          <td class="popt">--dfile</td><td><span class="pdat">desc file</span></td>
+          <td>Include the first 500 characters of text from the file
+          <span class="pdat">desc file</span> in the HTML output.</td>
+          <td>No description in the HTML output.</td>
+        </tr>
+        <tr>
+          <td class="popt">-verbosity</td><td>1|2|3|4</td>
+          <td>A number that regulates the verbosity level of the output 
+            information messages. If set to 1 (quiet) then it will only 
+            output error messages whereas the other extreme 4 (dump) 
+            outputs lots of mostly useless information.</td>
+          <td>The verbosity level is set to 2 (normal).</td>
+        </tr>
+      </tbody>
     </table>
     </div>
   </body>

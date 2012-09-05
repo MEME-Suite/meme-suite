@@ -31,6 +31,34 @@ table.options tr td {
   padding-bottom: 10px;
 }
 
+table.options thead {
+  background-color: #CCC;
+}
+
+table.options tbody:nth-child(even) {
+  background-color: #EEE;
+}
+table.options tbody:nth-child(odd) {
+  background-color: #DDD;
+}
+
 div.indent {
   margin-left: 10px;
+}
+
+div.usage {
+  
+}
+div.usage h3 {
+  display: inline;
+}
+
+.popt {
+  white-space: nowrap;
+  font-family: monospace;
+}
+
+span.pdat {
+  border: 1px solid gray;
+  background: #E4ECEC;
 }
