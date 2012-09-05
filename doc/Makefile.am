@@ -40,7 +40,6 @@ COMMON_XML = \
   compute-prior-dist.xml \
   create-priors.xml \
   draw-mhmm.xml \
-  dreme.xml \
   fasta-get-markov.xml \
   fasta-io.xml \
   fimo.xml \
@@ -82,7 +81,6 @@ COMMON_BUILT_DOC = \
   compute-prior-dist.html \
   create-priors.html \
   draw-mhmm.html \
-  dreme.html \
   fasta-get-markov.html \
   fasta-io.html \
   fimo.html \
@@ -121,6 +119,7 @@ COMMON_DOC = \
   clustalw2fasta.html \
   clustalw-format.html \
   copyright.html \
+  dreme.html \
   dreme-tutorial.html \
   fasta-format.html \
   fasta-subsample.html \
@@ -155,7 +154,7 @@ COMMON_DOC = \
   meme-install.html \
   meme-suite-logo.js \
   meme-suite.css \
-  meme-suite-new.css \
+  meme-suite-docs.css \
   meme2meme.html \
   metameme.css \
   meta-meme.gif \
