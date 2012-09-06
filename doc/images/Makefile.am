@@ -10,6 +10,7 @@ MEME_IMAGES = \
   fimo_logo.png \
   glam2_logo.png \
   glam2scan_logo.png \
+  gomo_logo.png \
   mcast-logo.png \
   memechip_logo.png \
   nbcr_logo_trans.gif \

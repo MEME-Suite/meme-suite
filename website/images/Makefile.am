@@ -24,15 +24,14 @@ MEME_IMAGES = \
   base.gif \
   bkg.jpg \
   blankpixel.gif \
-	consensus-eq-1.png \
-	consensus-eq-2.png \
+  consensus-eq-1.png \
+  consensus-eq-2.png \
   empty.gif \
-	euclidean-eq.png \
+  euclidean-eq.png \
   flowchart.gif \
   folder.gif \
   folderopen.gif \
-	help.png \
-  gomo.png \
+  help.png \
   host_logo.png \
   join.gif \
   joinbottom.gif \
@@ -53,11 +52,11 @@ MEME_IMAGES = \
   minusbottom.gif \
   page.gif \
   pasteur_logo.png \
-	pearson-eq.png \
+  pearson-eq.png \
   plus.gif \
   plus.png \
   plusbottom.gif \
-	sandelin-eq.png \
+  sandelin-eq.png \
   sdsc.gif  
 
 if WEBSITE
