@@ -46,7 +46,6 @@ COMMON_XML = \
   fitevd.xml \
   gendb.xml \
   getsize.xml \
-  gomo.xml \
   mcast.xml \
   meme-chip-tutorial.xml \
   meme-io.xml \
@@ -87,7 +86,6 @@ COMMON_BUILT_DOC = \
   fitevd.html \
   gendb.html \
   getsize.html \
-  gomo.html \
   mcast.html \
   meme-chip-tutorial.html \
   meme-io.html \
@@ -135,6 +133,7 @@ COMMON_DOC = \
   glam2_ref.html \
   glam2_tut.html \
   godag-format.html \
+  gomo.html \
   gomo-format.html \
   gomo_highlight.html \
   iupac.html \
