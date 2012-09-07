@@ -262,6 +262,7 @@ int optimize_bin_size(
 	int test_range,
 	ARRAYLST_T **motifs,
 	ARRAYLST_T **motifs_db,
-	int x_axis
+	int x_axis,
+	int *num_binsize
 );
 #endif
