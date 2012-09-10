@@ -132,7 +132,7 @@ sub make_form {
   my ($utils, $q) = @_;
   my $tab = " ";
   my $action = "gomo.cgi";
-  my $logo = "../images/gomo_logo.png";
+  my $logo = "../doc/images/gomo_logo.png";
   my $alt = "$PROGRAM logo";
   my $form_description = make_description_message(11, $tab); 
 
