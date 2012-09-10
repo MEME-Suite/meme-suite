@@ -342,7 +342,8 @@ void mxml_end_background(void *ctx) {
  * Construct the skeleton of a motif.
  ****************************************************************************/
 void mxml_start_motif(void *ctx, char *id, char *name, int width, double sites, 
-    double llr, double ic, double re, double bayes_threshold, double e_value, double elapsed_time, char * url) {
+    double llr, double ic, double re, double bayes_threshold,
+    double log10_evalue, double elapsed_time, char * url) {
   CTX_T *data;
   MOTIF_T *motif;
   
@@ -356,7 +357,8 @@ void mxml_start_motif(void *ctx, char *id, char *name, int width, double sites,
   motif->length = width;
   motif->num_sites = sites;
   motif->url = strdup(url);
-  motif->evalue = e_value;
+  motif->log_evalue = log10_evalue;
+  motif->evalue = exp10(log10_evalue);
   // calculate alphabet size
   motif->alph = data->alph;
   motif->flags = (data->fscope.strands == 2 ? MOTIF_BOTH_STRANDS : 0);
