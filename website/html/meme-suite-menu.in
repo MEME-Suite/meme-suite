@@ -42,7 +42,7 @@ function make_items(html_path) {
       ],
       ['Alternate Servers',html_path+'alternates.html',
         ['NBCR', 'http://meme.nbcr.net'],
-        ['QFAB (Australia)', 'http://meme.qfab.org/index.html'],
+        ['EBI (Australia)', 'http://meme.ebi.edu.au/meme/intro.html'],
         ['GenOuest', 'http://tools.genouest.org/tools/meme/intro.html']
       ],
       ['Authors', html_path+'doc/authors.html'],
