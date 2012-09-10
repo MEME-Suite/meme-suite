@@ -654,6 +654,87 @@ double log10_evalue_from_string(const char *str) {
   return log_ev;
 }
 
+/*************************************************************************
+ * MEME and DREME motifs can have very small E-values which are impossible
+ * to represent using a double. Internally we represent such small evalues
+ * as log evalues. When outputting we have to convert those log values
+ * back into a string representation taking into account the possiblity
+ * that the user specified an e-value of zero (which we actually recommended
+ * in documentation for quite a while).
+ *
+ * This function writes the E-value to a string buffer in scientific
+ * notation.
+ *
+ * When the number fits in the buffer it returns the buffer, otherwise
+ * it returns NULL and sets extra to the extra space required.
+ *************************************************************************/
+char* log10_evalue_to_string(double log10_ev, int prec, char *buffer,
+    int buffer_size, int *extra) {
+  int size_req;
+  double m, e;
+  if (log10_ev > -HUGE_VAL && log10_ev < HUGE_VAL) { // normal value
+    e = floor(log10_ev);
+    m = exp10(log10_ev - e);
+    // check that rounding up won't cause a 9.9999 to go to a 10
+    if (m + (.5 * pow(10,-prec)) >= 10) {
+      m = 1;
+      e += 1;
+    }
+    size_req = snprintf(buffer, buffer_size, "%.*fe%+04.0f", prec, m, e);
+  } else if (log10_ev >= HUGE_VAL) { // infinity
+    strncpy(buffer, "inf", buffer_size);
+    size_req = 3;
+  } else { // negative infinity
+    size_req = snprintf(buffer, buffer_size, "%.*fe+000", prec, 0.0);
+  }
+  if (size_req < buffer_size) {
+    if (extra) *extra = 0;
+    return buffer;
+  } else {
+    if (extra) *extra = (size_req + 1) - buffer_size;
+    return NULL;
+  }
+}
+
+/*************************************************************************
+ * MEME and DREME motifs can have very small E-values which are impossible
+ * to represent using a double. Internally we represent such small evalues
+ * as log evalues. When outputting we have to convert those log values
+ * back into a string representation taking into account the possiblity
+ * that the user specified an e-value of zero (which we actually recommended
+ * in documentation for quite a while).
+ *
+ * This function writes the E-value to an expandable string buffer in scientific
+ * notation. The buffer, expanded to fit the number if required, is returned.
+ *************************************************************************/
+char* log10_evalue_to_string2(double log10_ev, int prec,
+    char **expandable_buffer, int *buffer_size, int offset) {
+  char *expanded_buffer, *out;
+  int extra;
+  assert(*buffer_size >= 0);
+  assert(offset >= 0);
+  extra = 0;
+  out = log10_evalue_to_string(log10_ev, prec, (*expandable_buffer)+offset,
+      *buffer_size - offset, &extra);
+  if (extra) {
+    expanded_buffer = realloc(*expandable_buffer,
+        sizeof(char) * (*buffer_size + extra));
+    if (expanded_buffer) {
+      *expandable_buffer = expanded_buffer;
+      *buffer_size += extra;
+    } else {
+      //memory allocation failure
+      fprintf(stderr, "FATAL: log10_evalue_to_string2 - realloc failed to "
+          "expand buffer by %d bytes.\n", extra);
+      exit(1);
+    }
+    out = log10_evalue_to_string(log10_ev, prec, (*expandable_buffer)+offset, 
+        *buffer_size - offset, &extra);
+  }
+  assert(extra == 0);
+  return out;
+}
+
 /**************************************************************************
  * Does a given character appear in a given string?
  **************************************************************************/

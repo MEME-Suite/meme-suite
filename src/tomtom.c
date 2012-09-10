@@ -19,6 +19,7 @@
 
 #include "array-list.h"
 #include "dir.h"
+#include "macros.h"
 #include "motif.h"       // Needed for complement_dna_freqs.
 #include "matrix.h"      // Routines for floating point matrices.
 #include "array.h"       // Routines for floating point arrays.
@@ -1426,20 +1427,27 @@ static void print_xml_motif(FILE *file, char *prefix, MOTIF_T *motif,
   int i, len;
   char *alt, *url;
   MATRIX_T *freqs;
-  double A, C, G, T;
+  double A, C, G, T, log_ev;
 
   alt = get_motif_id2(motif);
   len = get_motif_length(motif);
   url = get_motif_url(motif);
   freqs = get_motif_freqs(motif);
+  log_ev = get_motif_log_evalue(motif);
 
   //put the name in the buffer (as we're about to use it twice)
   replace_xml_chars2(get_motif_id(motif), buffer, buffer_len, 0, TRUE);
   fprintf(file, "%s<motif ", indent);
   fprintf(file, "id=\"%s%s\" name=\"%s\" ", prefix, *buffer, *buffer);
-  if (alt && alt[0] != '\0') fprintf(file, "alt=\"%s\" ", replace_xml_chars2(alt, buffer, buffer_len, 0,  TRUE));
-  fprintf(file, "length=\"%d\" nsites=\"%g\" evalue=\"%g\" ", len, get_motif_nsites(motif), get_motif_evalue(motif));
-  if (url && url[0] != '\0') fprintf(file, "url=\"%s\"", replace_xml_chars2(url, buffer, buffer_len, 0,  TRUE));
+  if (alt && alt[0] != '\0') fprintf(file, "alt=\"%s\" ",
+      replace_xml_chars2(alt, buffer, buffer_len, 0,  TRUE));
+  fprintf(file, "length=\"%d\" nsites=\"%g\" evalue=\"%s\" ", len,
+      get_motif_nsites(motif), log10_evalue_to_string2(log_ev, 1, buffer,
+        buffer_len, 0));
+  if (url && url[0] != '\0') {
+    fprintf(file, "url=\"%s\"", 
+        replace_xml_chars2(url, buffer, buffer_len, 0,  TRUE));
+  }
   fprintf(file, ">\n");
   for (i = 0; i < len; ++i) {
     //TODO check that the order is always ACGT
