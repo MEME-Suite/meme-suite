@@ -86,7 +86,8 @@ PROGS = \
   reconcile-tree-alignment \
   reduce-alignment \
   remove-alignment-gaps \
-  xsltproc_lite 
+  xsltproc_lite \
+  ushuffle
   
 
 bin_PROGRAMS = $(PROGS)
@@ -532,6 +533,10 @@ remove_alignment_gaps_SOURCES = remove-alignment-gaps.c
 xsltproc_lite_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBEXSLT_CFLAGS) $(LIBXSLT_CFLAGS)
 xsltproc_lite_LDADD = $(LIBXML2_LIBS) $(LIBEXSLT_LIBS) $(LIBXSLT_LIBS) -lm
 xsltproc_lite_SOURCES = xsltproc_lite.c
+
+ushuffle_CFLAGS = $(AM_CFLAGS)
+ushuffle_LDADD = 
+ushuffle_SOURCES = ushuffle.c ushuffle-main.c
 
 # If .svnignore file doesn't exist
 # create an empty one
