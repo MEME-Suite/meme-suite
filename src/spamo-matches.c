@@ -536,24 +536,6 @@ void process_matches(
 }
 
 /**************************************************************************
- * Calculate distance between each shuffled matches, and calculates Random p-value.
- *
- **************************************************************************/
-
-double process_shuffled_distance(
-		ARRAYLST_T **shuffled_index
-
-
-
-
-
-
-) {
-	double random_p_value=0.0;
-	return random_p_value;
-}
-
-/**************************************************************************
  * Calculate distance between each matches, also calculates strand, and side
  * to create the histogram output.
  *
@@ -817,6 +799,7 @@ SECONDARY_MOTIF_T* process_distances(
   smotif->loaded = TRUE;
   return smotif;
 }
+
 /**************************************************************************
  * Calculate distance between each matches, also calculates strand, and side
  * to create the histogram output.
