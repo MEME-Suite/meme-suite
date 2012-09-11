@@ -1618,6 +1618,16 @@ def main():
     set of sequences as the second set.
 
     DNA IUPAC letters in sequences are converted to N, except U-->T.
+
+    IMPORTANT: If a negative sequence file is given, the sequences
+    in it should have exactly the same length distribution as the 
+    sequences in the positive sequence file.  (E.g., all sequences
+    in both files could have the same length, or each sequence in
+    the positive file could have exactly N corresponding sequences with
+    the same length as it in in the negative file.)  
+    Failure to insure this will cause DREME to fail to find motifs or 
+    to report inaccurate E-values.
+
     """ % (sys.argv[0], ethresh, ngen, seed, maxk, maxk, mink, maxk)
 
     # Hide these switches---not supported.
