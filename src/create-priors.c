@@ -352,6 +352,7 @@ static void create_priors(
   BOOLEAN_T first_record = FALSE;
   
   reset_wiggle_reader(reader);
+  INPUT_FMT format = INVALID_FMT;
 
   while (
     get_next_wiggle_record(
@@ -364,8 +365,6 @@ static void create_priors(
       &first_record
     ) == TRUE
   ) {
-
-    INPUT_FMT format = INVALID_FMT;
 
     if (first_record == TRUE) {
       // Print wiggle format line
@@ -385,7 +384,7 @@ static void create_priors(
         fprintf(wig_out, "\n");
       }
       else {
-        die("Found unrecongized wiggle format when writing priors\n");
+        die("Found unrecongized wiggle format when reading priors\n");
       }
 
       if (produce_psp == TRUE) {

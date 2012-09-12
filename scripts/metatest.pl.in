@@ -54,7 +54,7 @@ clustalw2fasta, fasta-io, meme-io, mhmm-io
 
 =head1 DESCRIPTION
 
-This script tests the programs ama, dreme, fasta-dinucleotide-shuffle, 
+This script tests the programs ama, create-priors, dreme, fasta-dinucleotide-shuffle, 
 fasta-center, fimo, gomo, mhmms, motiph, psp-gen, qvalue, rha, shadow, tomtom.
 
 =cut
@@ -120,6 +120,8 @@ sub main {
   $test_results += &test_ame($complete, $update, $continue, $cleanup);
   # Test CentriMo
   $test_results += &test_centrimo($complete, $update, $continue, $cleanup);
+  # Test create-priors
+  $test_results += &test_create_priors($complete, $update, $continue, $cleanup);
   # Test DREME
   $test_results += &test_dreme($complete, $update, $continue, $cleanup);
   # Test fasta-center
@@ -394,6 +396,36 @@ sub test_centrimo {
     ],
     'results/centrimo');
 
+  return $test_results;
+}
+
+sub test_create_priors {
+  my ($complete, $update, $continue, $cleanup) = @_;
+  my $test_results = 0;
+  # Test wiggle output from create-priors
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'create-priors', '',
+    [ '-oc', 'results/create-priors_out', 'create-priors/DNaseHS_gm12878.wig'],
+    [
+      {
+        output => 'results/create-priors_out/priors.wig', 
+        reference => 'create-priors/priors.wig', 
+        type => 'text'
+      }
+    ],
+    'results/create-priors');
+  # Test prior dist output from create-priors
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'create-priors', '',
+    [ '-oc', 'results/create-priors_out', 'create-priors/DNaseHS_gm12878.wig'],
+    [
+      {
+        output => 'results/create-priors_out/priors.dist', 
+        reference => 'create-priors/priors.dist', 
+        type => 'text'
+      }
+    ],
+    'results/create-priors');
   return $test_results;
 }
 
