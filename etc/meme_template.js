@@ -499,12 +499,12 @@ function make_expanded_motif(alphabet, ordinal, motif, less_x, submit_x, downloa
   btn.addEventListener('keydown', action_show_less, false);
   btn = find_child(box, "tvar_submit");
   btn.style.left = (submit_x - offset) + "px";
-  btn.addEventListener('click', action_show_submit, false);
-  btn.addEventListener('keydown', action_show_submit, false);
+  btn.addEventListener('click', action_show_outpop, false);
+  btn.addEventListener('keydown', action_show_outpop, false);
   btn = find_child(box, "tvar_download");
   btn.style.left = (download_x - offset) + "px";
-  btn.addEventListener('click', action_show_download, false);
-  btn.addEventListener('keydown', action_show_download, false);
+  btn.addEventListener('click', action_show_outpop, false);
+  btn.addEventListener('keydown', action_show_outpop, false);
   return box;
 }
 
@@ -1122,11 +1122,16 @@ function action_show_outpop(e) {
   }
   // hide the help popup
   help_popup();
-  // on first load initilize the download popup
+  // on first load initilize the popup
   if (!action_show_outpop.ready) {
     init();
     action_show_outpop.ready = true;
   }
+  // set the tab based on the type of the button pressed
+  if (/\btvar_download\b/.test(this.className)) {
+    
+  } else if (/\btvar_submit\b/.test(this.className)) {
+
   // load the motif logo
   node = this;
   do {

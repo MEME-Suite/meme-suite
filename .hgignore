@@ -162,6 +162,7 @@ syntax: regexp
 ^src/mast2txt$
 ^src/mcast$
 ^src/meme.bin$
+^src/meme-xml-html$
 ^src/meme2images$
 ^src/mhmm$
 ^src/mhmm-io$
