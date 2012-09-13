@@ -377,11 +377,11 @@ void create_psp_log_p(
 
     // Shift the PSP 1 position to the right. 
     // Normalize the PSP to sum to 1.
-    psp[0] = 0;					// unused 
     for (ii=m; sum_psp && ii>0; ii--) {		// position in sequence
       psp[ii] = psp[ii-1]/sum_psp;
       if (dataset->invcomp) psp[-ii] = psp[ii];
     } // for each position in sequence
+    psp[0] = 0;					// unused 
       
   } // for each sequence
 

@@ -67,7 +67,7 @@
             var logo = logo_1(alphabet, "MEME", pspm);
             alternate_logo(logo, "thumbnail_logo_" + i, 0.5);
             alternate_logo(logo, "logo_img_" + i, 1);
-          <xsl:if test="/MEME/training_set/alphabet/@id='nucleotide'">
+          <xsl:if test="/MEME/training_set/alphabet/@id='nucleotide' and /MEME/model/strands='both'">
             var logo_rc = logo_1(alphabet, "MEME", pspm.copy().reverse_complement(alphabet));
             alternate_logo(logo_rc, "thumbnail_logo_rc_" + i, 0.5);
             alternate_logo(logo_rc, "logo_rc_img_" + i, 1);
@@ -463,7 +463,7 @@
                       alt="Motif {@name} Logo"/>
                   </a>
                 </td>
-                <xsl:if test="/MEME/training_set/alphabet/@id='nucleotide'">
+                <xsl:if test="/MEME/training_set/alphabet/@id='nucleotide' and /MEME/model/strands='both'">
                   <td style="padding-left:20px;">
                     <a href="#motif_{position()}">
                       <img style="display:block; height:75px" 

@@ -24,7 +24,7 @@ extern void mpInit(
 extern void mpFinalize();
 extern int mpNodes();
 extern int mpMyID();
-void mpReduceDoubleAdd(int *data);
+void mpReduceDoubleAdd(double *data);
 extern void mpReduceAdd(int *data);
 extern void mpBroadcast(void *data, int bytes, int broadcaster);
 

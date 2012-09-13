@@ -223,7 +223,8 @@ void CL_create1(
   char* program,
   char* path,
   BOOLEAN_T make_eps,
-  BOOLEAN_T make_png
+  BOOLEAN_T make_png,
+  BOOLEAN_T add_evalue
 ); 
 
 /*

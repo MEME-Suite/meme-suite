@@ -888,13 +888,17 @@ static void print_logo(
   ALPH_T alph = (dataset->alength == 4 ? DNA_ALPH : PROTEIN_ALPH);
   int both_strands = (alph == DNA_ALPH && model->invcomp);
 
+  //FIXME: set to FALSE
+  BOOLEAN print_evalue = TRUE;
+
   if(logodir != NULL) {
     /* convert theta to motif */
     MOTIF_T motif;
     memset(&motif, 0, sizeof(MOTIF_T));
     set_motif_id("0", 1, &motif);
     set_motif_strand('+', &motif);
-    motif.num_sites  = model->nsites_obs;
+    //motif.num_sites  = model->nsites_obs;
+    motif.num_sites  = model->nsites_dis;
     motif.freqs      = convert_matrix(model->obs, model->w, dataset->alength); 
     motif.length     = model->w;
     motif.alph       = alph; 
@@ -918,7 +922,8 @@ static void print_logo(
       "MEME (no SSC)",// program name
       path,           // output file path
       TRUE,           // output eps
-      TRUE            // output png
+      TRUE,           // output png
+      print_evalue    // print E-value
     );
 
     if (dataset->dna) {
@@ -931,7 +936,8 @@ static void print_logo(
         "MEME (no SSC)",// program name
         path,           // output file path
         TRUE,           // output eps
-        TRUE            // output png
+        TRUE,           // output png
+        print_evalue	// print E-value
       );
     }
 

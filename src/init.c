@@ -42,7 +42,9 @@ static char *mask = NULL;		// run from this mask only if given
 static int w_key = 0;			// width of keys
 static int min_key = 0;			// minimum key width to try 
 static int max_key = 0;			// maximum key width to try 
-static int kmer = 4;			// preserve 4-mers when shuffling positive dataset
+static int kmer = 0;			// preserve k-mers when shuffling positive dataset
+static int dna_kmer = 4;		// default for DNA
+static int protein_kmer = 1;		// default for protein
 static int n_copies = 1;		// make one shuffled copy of each positive sequence
 static BOOLEAN use_psp = TRUE;		// always create PSP from word logp values
 static BOOLEAN use_fet = FALSE;		// use Fisher Exact Test in discretize()
@@ -222,7 +224,7 @@ void init_meme(
      DATA_OPTN(1, mink, <mink>, \t\tminimum number of key positions to use in mask, min_key = atoi(_OPTION_));
      DATA_OPTN(1, maxk, <maxk>, \t\tmaximum number of key positions to use in mask, max_key = atoi(_OPTION_));
      DATA_OPTN(1, mask, <mask>, \t\tuse just the given mask in search for starts, mask = _OPTION_);
-     DATA_OPTN(1, kmer, <kmer>, \t\tpreserve <kmer> frequencies when shuffling\n\t\t\t\t(default: 4), kmer = atoi(_OPTION_));
+     DATA_OPTN(1, kmer, <kmer>, \t\tpreserve <kmer> frequencies when shuffling\n\t\t\t\t(default: dna=4; protein=1), kmer = atoi(_OPTION_));
      DATA_OPTN(1, ncopies, <ncopies>, \tmake <ncopies> shuffled copies of each seq, n_copies = atoi(_OPTION_));
      DATA_OPTN(1, round, <r>, \t\tround PWM so <r> values of each f_ai\n\t\t\t\t(default: no rounding), rnd = atoi(_OPTION_));
      FLAG_OPTN(1, no_psp, \t\tdo not use psp, use_psp = FALSE);
@@ -847,6 +849,15 @@ void init_meme(
     dataset->mctype = Minp;			// Default: start is word with minimum p-value
   }
 
+  // Set the default kmer size to preserve if shuffling sequences.
+  if (kmer == 0) {
+    if (!strcmp(alph, "DNA")) {
+      kmer = dna_kmer;
+    } else {
+      kmer = protein_kmer; 
+    }
+  }
+    
   /* create the negative dataset and negative model if negative file given */
   if (meme_classic) {
     if (negfile) {

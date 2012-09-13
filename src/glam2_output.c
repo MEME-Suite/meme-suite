@@ -193,7 +193,8 @@ void print_logo(glam2_aln *aln, data *d, int imotif) {
     "GLAM2 (no SSC)",         // program name
     path,                     // output file path
     TRUE,                     // output eps
-    TRUE                      // output png
+    TRUE,                     // output png
+    TRUE                      // don't print E-value
   );
 
   // create logo with small sample correction and error bars
@@ -205,7 +206,8 @@ void print_logo(glam2_aln *aln, data *d, int imotif) {
     "GLAM2 (with SSC)",       // program name
     path,                     // output file path
     TRUE,                     // output eps
-    TRUE                      // output png
+    TRUE,                     // output png
+    TRUE                      // don't print E-value
   );
 
   free_matrix(motif.freqs);

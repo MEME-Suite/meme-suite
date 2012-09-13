@@ -158,14 +158,14 @@ static void generate_motif_logos(OPTIONS_T *options, STR_T *path, MOTIF_T *motif
   
   str_appendf(path, "logo%s", name);
   CL_create1(motif, FALSE, FALSE, "MEME (no SSC)", str_internal(path), 
-      options->eps, options->png);
+      options->eps, options->png, FALSE);
 
   if (options->rc) {
     str_truncate(path, path_len);
     str_appendf(path, "logo_rc%s", name);
     reverse_complement_motif(motif);
     CL_create1(motif, FALSE, FALSE, "MEME (no SSC)", str_internal(path), 
-        options->eps, options->png);
+        options->eps, options->png, FALSE);
   }
 
   str_truncate(path, path_len);

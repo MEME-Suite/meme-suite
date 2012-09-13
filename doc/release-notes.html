@@ -28,9 +28,11 @@
             </noscript>
             <h2>MEME Suite System Release Notes </h2>
             <hr>
+
             <p>
               <b>MEME version x.x.x -- month, day 2012</b>
             </p>
+
             <ul>
               <li><b>New Features and Enhancements</b>
                 <ul>
@@ -38,11 +40,18 @@
                     <ul>
                       <li>Changed default alphabet to DNA.</li>
                       <li>Changed default for DNA to -revcomp; added -norevcomp switch.</li>
+		      <li>Don't display RC thumbnail LOGO if -norevcomp.</li>
+		      <li>Include E-value and nsites in title of LOGOs.</li>
                     </ul>
                 </ul>
-            </ul>
+	      <li><b>Bug fixes</b>
+	        <ul>
+		  <li>Fix off-by-one error in psp.c (MEME).</li>
+	        </ul>
+              </ul>
 
             <hr>
+
             <p>
               <b>MEME version 4.8.2 -- April 26, 2012</b>
             </p>
@@ -73,20 +82,20 @@
                   </li>
                 </ul>
               </li>
-              <li>
-                <b>Bug fixes</b>
-                <ul>
-		  <li>Fixed CentriMo bug--"--motif" option was not functional.
-		  <li>Fixed bug in gendb--was failing with higher-order models.
-		  <li>Fixed bug in gendb--was failing with higher-order models.
-                  <li>Updated the MEME installation guide</li>
-                  <li>Removed unused documents</li>
-                </ul>
-              </li>
+	    <li>
+	      <b>Bug fixes</b>
+	      <ul>
+		<li>Fixed CentriMo bug--"--motif" option was not functional.
+		<li>Fixed bug in gendb--was failing with higher-order models.
+		<li>Fixed bug in gendb--was failing with higher-order models.
+		<li>Updated the MEME installation guide</li>
+		<li>Removed unused documents</li>
+	      </ul>
+	    </li>
             </ul>
 
             <hr>
-	          <p>
+	    <p>
               <b>MEME version 4.8.1 -- February 6, 2012</b>
             </p>
             <ul>
