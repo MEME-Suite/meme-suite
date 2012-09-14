@@ -20,20 +20,21 @@
       <canvas id="logo_popup_canvas_rc" width="200" height="50"></canvas>
     </div>
     <!-- Help popups -->
-    <div class="pop_content" id="pop_prob_graph">
+    <div class="pop_content" style="width:400px" id="pop_prob_graph">
       <p>Each "site-probability" graph shows the probability of the
       <b>best</b> site of a given motif occuring at a given position in the
       input sequences.  This probability is based only on sequences that
-      contain at least one site with score greater than the optimal score defined
+      contain at least one site with score greater than the minimum score defined
       for this motif.</p>
       <p>Points (X,Y) on the plot are:<br>
       &nbsp;&nbsp;Y = Pr(best site occurs at position X | sequence contains a site)</p>
       <p><b>Note:</b> The plots are smoothed according to the function 
       selected from the "Smoothing" menu on the right. Setting the smoothing
       window size to 1 turns off smoothing.</p>
-      <p>If "--neg" option has been activated, there are two plots for each motif:
-      the straight one is the default plot and the dashed one is the negative plot
-      given by the computation of negative sequences.</p>
+      <p>If a negative dataset has been supplied then two lines are drawn for
+      each motif representing both datasets. The normal dataset is plotted with
+      a single unbroken line whereas the negative dataset is plotted with a
+      dashed line.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -110,21 +111,27 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_pvalue">
-      The probability that a <b>single random</b> motif would have any central bin
-      as enriched for best matches as this combination of motif and bin width does.
-      <p>The <i>p</i>-value is calculated by using the one-tailed binomial test on each
-      possible centered bin width.  The test computes the probability of "bin sites"
-      or more best sites falling in the central bin, given that "total sites" best sites
-      fall somewhere, assuming a uniform null probability.  In other words,
-      the probability that a given best site falls in the central bin
-      is assumed to be the central bin width divided by the number of places 
-      a motif can align in the sequence (sequence length minus motif width plus 1).
-      The smallest <i>p</i>-value is then corrected to account for the number of bin widths tested.</p>
-      <p>If the "--disc" option has been activated, the <i>p</i>-value is calculated by using the
-      Fisher exact test on each possible centered bin width. The test computes the probability
-      of positive (default fasta sequences) "bin sites" falling into positive "total sites" and
-      "negative bin sites" falling into "negative total sites" according to a 2x2 contingency table.
-      Negative dataset is given by the "--neg" option.</p>
+      <p>The probability that a <b>single random</b> motif would have any tested
+      bin as enriched for best matches as this combination of motif and bin
+      width does.</p>
+      <p>By default the <i>p</i>-value is calculated by using the one-tailed
+      binomial test on each possible bin. If localized search is not enabled
+      only centered bins will be considered. The test computes the probability
+      of "bin sites" or more best sites falling in the central bin, given that
+      "total sites" best sites fall somewhere, assuming a uniform null
+      probability.  In other words, the probability that a given best site falls
+      in the central bin is assumed to be the bin width divided by the number of
+      places a motif can align in the sequence (sequence length minus motif
+      width plus 1). The smallest <i>p</i>-value is then corrected to account
+      for the number of bins tested.</p>
+      <p>If CentriMo is run in discriminative mode with a negative set then the
+      <i>p</i>-value is calculated using the Fisher exact test on each possible
+      bin. If localized search is not enabled then only centered bins will be
+      considered. The test computes the probability of positive (default FASTA
+      sequences) "bin sites" falling into positive "total sites" and 
+      "negative bin sites" falling into "negative total sites" according to a
+      2x2 contingency table. The smallest <i>p</i>-value is then corrected to
+      account for the number of bins tested.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -147,26 +154,30 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_score">
-      <p>Best computed score for a motif. For each of them, the program computes all possible scores above the score threshold
-      (<span id="ins_score"></span> bits) from his best to the tested one. Then, it keeps only the best results
-      obtained by considering only sites above personal motif threshold.</p>
+      <p>When score optimization is enabled this column lists the score
+      threshold that gave the best bin <i>p</i>-value, otherwise it
+      lists the smallest score found that was above the minimum threshold.</p>
+      <p>To optimize the score CentriMo must test every possible bin with every
+      score threshold above the minimum (<span id="ins_score"></span> bits) so
+      enabling this option is expensive both in time and the number of multiple
+      tests required.</p>
       <script>$("ins_score").innerHTML = data['options']['score'];</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_binw">
-      <p>The width (in sequence positions) of the central region where the motif may match.  
-      This is the width of the most enriched central bin (the one with the smallest <i>p</i>-value).
+      <p>The width (in sequence positions) of the region where the motif may
+      match. This is the width of the most enriched bin (the one with the
+      smallest <i>p</i>-value).</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_bin_sites">
-      <p>The number of sequences where the <b>best</b> match to the motif falls in the central bin.</p>
-      <p><b>Note:</b> This number may be less than the number of sequences that actually have a 
-      match to the motif within the central bin because there may be a match outside of the 
-      central bin with a larger score.  When there are ties for best match between sites inside
-      and outside the central bin, one is selected at random.  This will also cause "bin sites"
-      to be less than the actual number of sequences with a match within the central bin.</p>
+      <p>The number of <b>best</b> matches to the motif which fall in the bin.</p>
+      <p><b>Note:</b> This number may be less than the number of sequences that
+      have a best site in the bin. The reason for this is that a sequence may
+      have many sites that score equally best. In this case a fractional count
+      is applied at each site.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -181,7 +192,9 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_total_sites">
-      <p>The number of sequences containing a match to the motif above the given optimal score.</p>
+      <p>The number of sequences containing a match to the motif above the
+      minimum score threshold. When score optimization is enabled the score
+      threshold may be raised higher than the minimum.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -207,7 +220,11 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_nbinstested">
-      <p>Number of bins tested during computation, depending on sequence and motif lengths. Algorithm will compute a lot of bins if sequence length is high and motif length is low.</p>
+      <p>This is the number of bins tested during computation.</p>
+      <p>The number of tests depends on the motif length, sequence length, 
+      if local mode is enabled and if score optimisation is enabled.</p>
+      <p>Enabling testing for off-center bins or score optimisation will
+      increase the number of tests required.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -217,22 +234,27 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_SMmotifs">
-      <p>The number (and percentage) of sequences matching <u>any</u> (union) or <u>all</u> (intersection) of the selected motifs
-        in the best bins.  The text box shows the names of the matching sequences in the <u>intersection</u>.
-        Note that the number of sequences with a match to a given motif in
-        its best bin may be larger than the value of "Bin Sites".  Here we consider
-        all matches to a given motif in the best bin, regardless of whether or
-        not the match is the highest-scoring match to the motif anywhere in the sequence.
-        "Bin Sites" only counts sequences where the highest-scoring match to 
-        the motif occurs in the best bin.</p>
+      <p>This lists the sequence identifiers for sequences which have at
+      least one of their best sites in the most significant bin of all the
+      selected motifs.</p>
+      <p>The number of listed sequence identifiers and percentage of the total
+      is also given next to the "Intersection" subheading.</p>
+      <p>Additionally the "Union" subheading lists the count and percentage of
+      sequences that have at least one of their best sites in the most
+      significant bin for any of the selected motifs.</p>
+
+      <p>Note that the number of sequences with a match to a given motif in
+      its best bin may be larger than the value of "Bin Sites". This is because
+      a sequence may have multiple equally best sites and in that case a
+      fractional site count is assigned to each of them.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_OEbins">
-      <p>For LocoMo only. The algorithm will compute all possible bins and only keep the ones with a good <i>p</i>-value (lower than the threshold).
-      Then, bins are sorted by <i>p</i>-value and algorithm will check that, for a given bin in a given motif, there is not a better bin for this motif
-      overlapping the tested one (depending on bin locations and bin widths). If it's the case, it will be removed. Only bins with a good <i>p</i>-value and not redundant (no overlapping allowed) will be shown.
-      </p>
+      <p>When more than one significant, non-overlapping bin (aka peak) is found
+      they can be shown (and hidden again) by clicking the arrow.</p>
+      <p>By default the peaks are sorted by <i>E</i>-value but this can be
+      changed by the menu on the right of the page.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -412,7 +434,7 @@
         </div>
         <div style="float:right; width:30%">
           <div id="seq_area">
-            <h4>Matching sequences (over <span id="ins_seqN"></span>) 
+            <h4>Matching sequences (total <span id="ins_seqN"></span>) 
               <div class="help" onclick="help_popup(this, 'pop_SMmotifs')"></div></h4>
             <script>$("ins_seqN").innerHTML = data['sequence_db']['count'];</script>
             <h5>Union: <span id="matching_union_number">0</span> sequences 
@@ -424,7 +446,7 @@
           <h4>Sort &amp; Filter</h4>
           <div style="margin-top:10px;">
             <h5>Sort</h5>
-            <div>
+            <div id="box_peak_sort">
               <label for="peak_sort">Peaks: </label>
               <select id="peak_sort">
                 <option value="0" selected><i>E</i>-value (also <i>p</i>-value)</option>
