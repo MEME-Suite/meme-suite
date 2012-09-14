@@ -1674,7 +1674,7 @@ static void print_meme_model_xml(
     "<negfile>%s</negfile>\n"
     "<kmer>%d</kmer>\n"
     "<ncopies>%d</ncopies>\n"
-    "<nopsp>%d</nopsp>\n"
+    "<usepsp>%d</usepsp>\n"
     "<usefet>%d</usefet>\n",
     dataset->mask_type_str, dataset->min_key, dataset->max_key,
     dataset->negfile, dataset->kmer, dataset->ncopies,

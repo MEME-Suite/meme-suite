@@ -738,7 +738,8 @@ static void find_best_sequence_enrichment_threshold_rank_sum(
 	1) Put the site with highest probability in each sequence
 	   in model->maxima[], sorted (computes sites de novo from model->logtheta).
 	2) Copy the sorted positive sites to another array.
-	3) Append the negative sites to model->maxima[] and sort them together.
+	3) Append the negative sites to model->maxima[]. 
+        4) Sort positive and negative sites together.
 	4) Find the probability threshold giving the best Fisher Exact Test p-value.
 	5) Restore the sorted positive sites to model->maxima.
 */

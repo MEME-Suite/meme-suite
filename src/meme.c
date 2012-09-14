@@ -268,7 +268,8 @@ int main(
 
     // Report best model found
     if (!NO_STATUS) {
-      fprintf(stderr, "\nBEST MOTIF %s n_mult_tests %.0f nsites %d LLR %.0f E-value %.2e\n\n", 
+      // note: llr has not yet been set for CLASSIC MEME
+      fprintf(stderr, "\nBEST MOTIF %s n_mult_tests %.0f nsites %d LLR %.0e E-value %.2e\n\n", 
 	model->cons, model->n_mult_tests, model->nsites_dis, model->llr, exp(model->logev));
     }
 

@@ -34,7 +34,6 @@
 #define ROUNDERROR (1E-12)
 
 /* User input parameters */
-static BOOLEAN meme_classic = TRUE;	// CLASSIC MEME is the default
 
 // NEW MEME Only Stuff:
 static char *c_mask_type = NULL;	// input string for mask_type
@@ -45,11 +44,14 @@ static int max_key = 0;			// maximum key width to try
 static int kmer = 0;			// preserve k-mers when shuffling positive dataset
 static int dna_kmer = 4;		// default for DNA
 static int protein_kmer = 1;		// default for protein
-static int n_copies = 1;		// make one shuffled copy of each positive sequence
-static BOOLEAN use_psp = TRUE;		// always create PSP from word logp values
+static int n_copies = 0;		// make one shuffled copy of each positive sequence
+static int def_n_copies = 1;
+static BOOLEAN use_psp = TRUE;		// create PSP from word logp values for NEW MEME
 static BOOLEAN use_fet = FALSE;		// use Fisher Exact Test in discretize()
 static BOOLEAN no_sites = FALSE;	// don't print sites or block diagrams if TRUe
-static double psp_slack = 0.2;		// scale PSP to range [0.1,0.9]
+static double psp_slack = 0;		// scale PSP to range [0.1,0.9]
+static double def_psp_slack = 0.2;	// scale PSP to range [0.1,0.9]
+
 
 // CLASSIC MEME STUFF
 static BOOLEAN check_syntax = FALSE;	/* exit after checking syntax if true */
@@ -207,7 +209,7 @@ void init_meme(
      FLAG_OPTN(1, nostatus, \t\tdo not print progress reports to terminal, NO_STATUS = TRUE);
      FLAG_OPTN(1, V, \t\t\tverbose mode, VERBOSE = TRUE);
      USAGE(\t=====================CLASSIC MEME ONLY ============================);
-     DATA_OPTN(1, mod, oops|zoops|anr, \tdistribution of motifs,mod = _OPTION_);
+     DATA_OPTN(1, mod, oops|zoops|anr, \tdistribution of motifs, mod = _OPTION_);
      DATA_OPTN(1, nsites, <sites>, \tnumber of sites for each motif, nsites=atof(_OPTION_));
      DATA_OPTN(1, minsites, <minsites>, \tminimum number of sites for each motif, min_nsites=atoi(_OPTION_));
      DATA_OPTN(1, maxsites, <maxsites>, \tmaximum number of sites for each motif, max_nsites=atoi(_OPTION_));
@@ -227,7 +229,7 @@ void init_meme(
      DATA_OPTN(1, ncopies, <ncopies>, \tmake <ncopies> shuffled copies of each seq, n_copies = atoi(_OPTION_));
      FLAG_OPTN(1, no_psp, \t\tdo not use psp, use_psp = FALSE);
      DATA_OPTN(1, slack, <slack>, \tscale PSP to range [slack/2 1-slack/2], psp_slack=atof(_OPTION_));
-     FLAG_OPTN(1, use_fet, \t\tuse FET in discretization step; (default: use MW), use_fet = TRUE);
+     FLAG_OPTN(1, use_fet, \t\tuse FET in discretization step with -f dse; (default: use MW), use_fet = TRUE);
      //USAGE(\t=====================EXPERIMENTAL=================================);
      DATA_OPTN(EXP, psp2, <pspfile>, \tname of 2-stranded positional priors file\n\t\t\t\t(requires -revcomp), pspfile = _OPTION_;psp2 = TRUE);
      DATA_OPTN(EXP, heapsize, <hs>, \tsize of heaps for widths where substring \n\t\t\t\tsearch occurs, main_hs = atoi(_OPTION_));
@@ -257,16 +259,14 @@ void init_meme(
   /* set random number generator */
   srand48(seed);
 
-  //
-  // Process arguments common to CLASSIC MEME and NEW MEME
-  //
-
   /* get the objective function type */
   OBJTYPE objfun;		/* type of objective function */
+  static BOOLEAN meme_classic = FALSE;
   char *objfun_str = NULL;	// descriptive string
   if (!strcmp(obj, "ic") || !strcmp(obj, "ev")) {
     objfun = IC;
     objfun_str = "Significance of Information Content of motif (ic)";
+    meme_classic = TRUE;
   } else if (!strcmp(obj, "dse")) {
     objfun = DSE;
     objfun_str = "Discriminative Sequence Enrichment (dse)";
@@ -279,58 +279,68 @@ void init_meme(
   } else {
     printf("Unknown objective function type: %s. \n", obj); exit(1);
   }
-  if (objfun != IC) {		// NEW MEME 
-    meme_classic = FALSE;
-    ma_trim = FALSE;		// not supported for NEW MEME
-  }
 
-  if (TEXT_ONLY == TRUE) {
-    // Legacy: plain text output to standard out.
-    *text_output = stdout;
-  }
-  else {
-    if (!no_print) {
-      // allow clobbering of the default output directory
-      if (*output_dirname == default_output_dirname) { 
-	clobber = TRUE;
-      } 
-      // Failed to create output directory?
-      if (create_output_directory(*output_dirname, clobber, !NO_STATUS)) exit(1);
-      // Create the name of the text output file 
-      // "<dir>/text_filename/" and open it for writing
-      char *path = make_path_to_file(*output_dirname, text_filename);
-      *text_output = fopen(path, "w"); //FIXME CEG check for errors
-      myfree(path);
+  // Check for improper use of MEME Classic / NEW MEME arguments
+  if (meme_classic) {	// MEME CLASSIC
+    char *error_switch = NULL;
+    if (c_mask_type != NULL) {
+      error_switch = "-mask_type";
+    } else if (w_key != 0) {
+      error_switch = "-k";
+    } else if (min_key != 0) {
+      error_switch = "-mink";
+    } else if (max_key != 0) {
+      error_switch = "-maxk";
+    } else if (mask != NULL) {
+      error_switch = "-mask";
+    } else if (kmer != 0) {
+      error_switch = "-kmer";
+    } else if (n_copies != 0) {
+      error_switch = "-ncopies";
+    } else if (use_psp == FALSE) {
+      error_switch = "-no_psp";
+    } else if (psp_slack != 0) {
+      error_switch = "-slack";
+    } else if (use_fet == TRUE) {
+      error_switch = "-use_fet";
+    }
+    if (error_switch != NULL) {
+      fprintf(stderr, "You cannot use %s with CLASSIC MEME.\n", error_switch); 
+      exit(1);
+    }
+  } else {		// NEW MEME
+    char *error_switch = NULL;
+    if (strcmp(mod, "zoops")) {		// only zoops allowed in NEW MEME
+      error_switch = "-mod";
+    } else if (nsites != 0) {
+      error_switch = "-nsites";
+    } else if (min_nsites != 0) {
+      error_switch = "-minsites";
+    } else if (max_nsites != 0) {
+      error_switch = "-maxsites";
+    } else if (n_spcons > 0) {
+      error_switch = "-cons";
+    } else if (pspfile != NULL) {
+      error_switch = "-psp";
+    } else if (ma_trim != TRUE) {
+      error_switch = "-nomatrim";
+    } else if (wg != 11) {
+      error_switch = "-wg";
+    } else if (ws != 1) {
+      error_switch = "-ws";
+    } else if (endgaps != TRUE) {
+      error_switch = "-noendgaps";
+    }
+    if (error_switch != NULL) {
+      fprintf(stderr, "You can only use %s with CLASSIC MEME (-f ic).\n", error_switch); 
+      exit(1);
     }
   }
 
-  /* set all the print flags appropriately */
-  if (PRINTALL) {
-    PRINT_W = TRUE;
-    PRINT_Z = TRUE;
-    PRINT_LL = TRUE;
-    PRINT_STARTS = TRUE;
-  }
-
-  // -cons not allowed with NEW MEME
-  if (!meme_classic && n_spcons > 0) {
-    fprintf(stderr, "You can only use -cons with CLASSIC MEME (-f ic).\n"); 
-    exit(1);
-  }
-
-  if (nmotifs >= MAXG) {
-    fprintf(stderr, "-nmotifs larger than MAXG-1.  Use smaller -nmotifs or recompile with larger MAXG.\n"); 
-    exit(1);
-  }
-
-  /* get the name of the directory where MEME is installed */
-  if (!meme_directory) {      /* not given on command line */
-    meme_directory = MEME_DIR;
-  }
-
-  /* check seqfrac */
-  if (seqfrac > 1 || seqfrac <=0) {
-    fprintf(stderr, "seqfrac must be in (0, 1]\n"); exit(1);
+  if (!meme_classic) {
+    ma_trim = FALSE;		// not supported for NEW MEME
+    // set psp defaults
+    if (psp_slack == 0) psp_slack = def_psp_slack;
   }
 
   /* get the model type */
@@ -349,11 +359,26 @@ void init_meme(
       fprintf(stderr, "Unknown model type: %s. \n", mod); exit(1);
     }
   } else {
-    if (!strcmp(mod, "zoops")) {
-      mtype = Zoops;
-    } else {
-      fprintf(stderr, "'-mod %s' not allowed with NEW MEME (only zoops); use -f ic.\n", mod); exit(1);
-    }
+    mtype = Zoops;
+  }
+
+  //
+  // Process arguments common to CLASSIC MEME and NEW MEME
+  //
+
+  if (nmotifs >= MAXG) {
+    fprintf(stderr, "-nmotifs larger than MAXG-1.  Use smaller -nmotifs or recompile with larger MAXG.\n"); 
+    exit(1);
+  }
+
+  /* get the name of the directory where MEME is installed */
+  if (!meme_directory) {      /* not given on command line */
+    meme_directory = MEME_DIR;
+  }
+
+  /* check seqfrac */
+  if (seqfrac > 1 || seqfrac <=0) {
+    fprintf(stderr, "seqfrac must be in (0, 1]\n"); exit(1);
   }
 
   // Check the alphabet and set up default mappings and priors.
@@ -438,17 +463,13 @@ void init_meme(
 
   // read in psp file if one given
   if (pspfile) {
-    if (meme_classic) {
-      read_psp_file(pspfile, dataset, psp2, revcomp, mtype);
-      // warn that we are using the W in the PSP file as minw 
-      if (!min_w_set) {
-	fprintf(stderr,"Setting minimum motif width to width of the prior in the PSP file: %d\n",
-	  dataset->psp_w);
-	min_w = dataset->psp_w;
-      }
-    } else {
-      fprintf(stderr, "You can only use -psp with CLASSIC MEME (-f ic).\n"); exit(1);
-    }      
+    read_psp_file(pspfile, dataset, psp2, revcomp, mtype);
+    // warn that we are using the W in the PSP file as minw 
+    if (!min_w_set) {
+      fprintf(stderr,"Setting minimum motif width to width of the prior in the PSP file: %d\n",
+	dataset->psp_w);
+      min_w = dataset->psp_w;
+    }
   } else { 			/* no PSP file */
     dataset->psp_w = min_w;
   }
@@ -522,13 +543,6 @@ void init_meme(
       fprintf(stderr, "You may not specify -nsites with -mod oops\n"); exit(1);
     } 
     min_nsites = max_nsites = nsites;
-  }
-
-  // NEW MEME: Don't allow specifying numbers of sites.
-  if (!meme_classic) {
-    if (nsites != 0 || max_nsites != 0 || min_nsites != 0) {
-      fprintf(stderr, "You can only use -nsites, -minsites or -maxsites with CLASSIC MEME  (-f ic).\n"); exit(1);
-    }
   }
 
   /* set search range for nsites */
@@ -815,18 +829,13 @@ void init_meme(
   init_log();
   init_exp();
 
-  // Check that none of the "mask" options set in meme_classic; set defaults.
-  if (meme_classic) {
-    if (w_key || min_key || max_key || mask || c_mask_type) {
-      fprintf(stderr, "You cannot use -k, -mink, -maxk, -mask or -mask_type with -f ic.\n"); exit(1);
-    } 
-  } else {
-    // NEW MEME: Set mask key width defaults.
+  if (!meme_classic) { 				// NEW MEME ONLY
+    // Set mask key width defaults.
     if (w_key) max_key = min_key = w_key;
     if (!min_key) min_key = 6;
     if (!max_key) max_key = 7;
     if (min_key > max_key) min_key = max_key;
-    // NEW MEME: Set the type of mask.
+    // Set the type of mask.
     if (!c_mask_type) c_mask_type = "sym";	// Default is symmetrical.
     if (strcmp(c_mask_type, "sym") == 0) {
       dataset->mask_type = Sym;
@@ -837,30 +846,24 @@ void init_meme(
     } else {
       die("Unknown mask type: %s\n", c_mask_type);
     }
-    // For NEW MEME: 
     //   1) Create the list of masks, which only needs to be done once.
     //   2) Create the sequence length histogram for the positive sequences
     dataset->masks = create_mask_list(mask, dataset->mask_type, min_w, max_w, min_key, max_key, revcomp);
     dataset->seq_len_hist = create_seq_length_hist(dataset);
     // Not used: mctype
     dataset->mctype = Minp;			// Default: start is word with minimum p-value
-  }
 
-  // Set the default kmer size to preserve if shuffling sequences.
-  if (kmer == 0) {
-    if (!strcmp(alph, "DNA")) {
-      kmer = dna_kmer;
-    } else {
-      kmer = protein_kmer; 
+    // Set the default kmer size to preserve if shuffling sequences.
+    if (kmer == 0) {
+      if (!strcmp(alph, "DNA")) {
+	kmer = dna_kmer;
+      } else {
+	kmer = protein_kmer;
+      }
     }
-  }
-    
-  /* create the negative dataset and negative model if negative file given */
-  if (meme_classic) {
-    if (negfile) {
-      fprintf(stderr, "You cannot use -neg with -f ic.\n"); exit(1);
-    }
-  } else {
+
+
+    /* create the negative dataset and negative model if negative file given */
     dataset->negfile = negfile;
     if (negfile && objfun != DSE && objfun != DLE) {
       fprintf(stderr, "You can't use -neg with the '%s' objective function.\n", objfun_str); exit(1);
@@ -868,6 +871,8 @@ void init_meme(
     if (negfile) {
       neg_dataset = read_seq_file(negfile, alphabet, revcomp, 1);
     } else if (objfun == DSE || objfun == DLE) {
+      // Set number of shuffled copies for DSE if not given by user.
+      if (n_copies == 0) n_copies = def_n_copies;
       // Create negative dataset by shuffling positive dataset preserving kmer frequencies.
       if (kmer < 1) {
         fprintf(stderr, "Illegal value of -kmer (%d).\n", kmer); exit(1);
@@ -878,6 +883,7 @@ void init_meme(
       dataset->kmer = kmer;
       dataset->ncopies = n_copies;
     }
+
     if (neg_dataset) {
       //init_meme_background(bfile, revcomp, neg_dataset);
       neg_dataset->dna = dataset->dna;
@@ -888,8 +894,15 @@ void init_meme(
       neg_dataset->distance = distance;
       neg_dataset->objfun = objfun;
       neg_dataset->meme_classic = FALSE;
+    } // negative dataset
+
+    // -use_fet only allowed with DSE
+    if (use_fet && objfun != DSE) {
+      fprintf(stderr, "You can only use -use_fet with -f dse.\n"); 
+      exit(1);
     }
-  } // negative dataset
+
+  } // NEW MEME ONLY
 
   // Check sequence lengths are OK.
   check_sequence_length_distribution(dataset, neg_dataset);
@@ -898,9 +911,6 @@ void init_meme(
   if (meme_classic) {
     /* Get for 2 and up because weighting may cause < min_nsites sites */
     init_llr_pv_tables(2, max_nsites, alength, dataset->back, dataset->pal);
-  } else {
-//FIXME
-    //init_llr_pv_tables(2, max_nsites, alength, dataset->back, dataset->pal);
   }
 
   /* set up scratch models */
@@ -965,9 +975,35 @@ void init_meme(
   }
   if (TEXT_ONLY) {
     dataset->output_directory = NULL;
-  }
-  else {
+  } else {
     dataset->output_directory = *output_dirname;
+  }
+
+  if (TEXT_ONLY == TRUE) {
+    // Legacy: plain text output to standard out.
+    *text_output = stdout;
+  } else {
+    if (!no_print) {
+      // allow clobbering of the default output directory
+      if (*output_dirname == default_output_dirname) { 
+	clobber = TRUE;
+      } 
+      // Failed to create output directory?
+      if (create_output_directory(*output_dirname, clobber, !NO_STATUS)) exit(1);
+      // Create the name of the text output file 
+      // "<dir>/text_filename/" and open it for writing
+      char *path = make_path_to_file(*output_dirname, text_filename);
+      *text_output = fopen(path, "w"); //FIXME CEG check for errors
+      myfree(path);
+    }
+  }
+
+  /* set all the print flags appropriately */
+  if (PRINTALL) {
+    PRINT_W = TRUE;
+    PRINT_Z = TRUE;
+    PRINT_LL = TRUE;
+    PRINT_STARTS = TRUE;
   }
 
   /* set up return values */
