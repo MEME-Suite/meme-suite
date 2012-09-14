@@ -591,6 +591,13 @@
               <th class="minorth">Sites</th>
               <td><xsl:value-of select="@sites"/></td>
             </tr>
+            <xsl:if test="/MEME/model/object_function='Central Enrichment (ce)' or
+              /MEME/model/object_function='Local Enrichment (le)'">
+	      <tr>
+		<th class="minorth">Region</th>
+		<td>[<xsl:value-of select="@left"/>,<xsl:value-of select="@right"/>]</td>
+	      </tr>
+            </xsl:if>
           </table>
           <a href="javascript:showHidden('summary_extra_{position()}')" id="summary_extra_{position()}_activator">show more</a>
           <div id="summary_extra_{position()}_data" style="display:none" >

@@ -113,7 +113,6 @@ static int seed = 0;			/* random number seed */
 static double seqfrac = 1;		/* fraction of input dataset sequences to use */
 static char *meme_directory = NULL;	/* meme source directory */
 static double max_time = 0;		/* maximum allowed CPU time; ignore if 0 */
-static int rnd = 0;			// round f_ai to this many values
 
 /*
   subroutines
@@ -226,7 +225,6 @@ void init_meme(
      DATA_OPTN(1, mask, <mask>, \t\tuse just the given mask in search for starts, mask = _OPTION_);
      DATA_OPTN(1, kmer, <kmer>, \t\tpreserve <kmer> frequencies when shuffling\n\t\t\t\t(default: dna=4; protein=1), kmer = atoi(_OPTION_));
      DATA_OPTN(1, ncopies, <ncopies>, \tmake <ncopies> shuffled copies of each seq, n_copies = atoi(_OPTION_));
-     DATA_OPTN(1, round, <r>, \t\tround PWM so <r> values of each f_ai\n\t\t\t\t(default: no rounding), rnd = atoi(_OPTION_));
      FLAG_OPTN(1, no_psp, \t\tdo not use psp, use_psp = FALSE);
      DATA_OPTN(1, slack, <slack>, \tscale PSP to range [slack/2 1-slack/2], psp_slack=atof(_OPTION_));
      FLAG_OPTN(1, use_fet, \t\tuse FET in discretization step; (default: use MW), use_fet = TRUE);
@@ -425,7 +423,6 @@ void init_meme(
   dataset->invcomp = revcomp;
   dataset->objfun = objfun;
   dataset->objfun_str = objfun_str;
-  dataset->round = rnd;
   dataset->psp_slack = psp_slack;		// used in new_starts
 
   // Set width if mask given.

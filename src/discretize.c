@@ -12,6 +12,7 @@
 #include "logs.h"
 #include "new_starts.h"
 #include "ranksum_test.h"
+#include "assert.h"
 
 /* rounding stuff */
 #define RNDEPS 1e-12
@@ -615,26 +616,11 @@ static void find_best_sequence_enrichment_threshold_rank_sum(
   int n_tot = n_pos + n_neg;		// total sites
   P_PROB sites = model->maxima;		// positive and negative sites
 
-//FIXME
-// old way
-  // Put the positive scores and negative scores in two sorted arrays.
-// new way
   // Create arrays containing all minimal scores.
   double *pos_scores = NULL;
   Resize(pos_scores, n_pos, double);
   double *neg_scores = NULL;
   Resize(neg_scores, n_neg, double);
-if (0){
-  int ii = 0;
-  int jj = 0;
-  for (i=0; i<n_tot; i++) {
-    if (sites[i].positive) {
-      pos_scores[ii++] = sites[i].prob;
-    } else {
-      neg_scores[jj++] = sites[i].prob;
-    }
-  }
-}
   // Set all scores to minimum.
   for (i=0; i<n_pos; i++) pos_scores[i] = -BIG;
   for (i=0; i<n_neg; i++) neg_scores[i] = -BIG;
@@ -714,24 +700,14 @@ if (0){
     new_score_k = -1;
     mixed_run_of_same_score = FALSE;
 
-//FIXME: this is the old way that ignores the scores under the threshold
-    int t = i_threshold;
-if(0){
-    // Compute the Rank Sum Test p-value.
-    if (n_neg_over[t] == 0 || n_pos_over[t] == 0) {
-      continue;
-    }
-    RSR_T *rsr = ranksum_from_sets(pos_scores, n_pos_over[t], neg_scores, n_neg_over[t]);
-    //double logpv = log(rsr->p_left);
-}
     // Compute rank-sum test considering all scores under threshold
     // to be tied for last place.
     RSR_T *rsr = ranksum_from_sets(pos_scores, n_pos, neg_scores, n_neg);
     double logpv = rsr->log_p_left;
     myfree(rsr);
-//fprintf(stderr, "t %d score %e logpv %e\n", t, sites[i_threshold].prob, logpv);
 
     // Save best logp and best number of positive sites.
+    int t = i_threshold;
     if (logpv < model->logpv) {
       model->logpv = logpv;			// Best p-value.
       model->nsites_dis = n_pos_over[t];	// Best number of positive sites.
@@ -739,7 +715,6 @@ if(0){
       model->threshold = sites[t].prob;		// score threshold
     }
   } // main loop
-#include "assert.h"
   assert(n_pos_seen == n_pos);
   assert(n_neg_seen == n_neg);
 
@@ -954,13 +929,17 @@ static void find_best_local_enrichment_threshold(
   
   } // loop over score thresholds
 
-//FIXME
-fprintf(stderr, "\nBEST region: left %d right %d in %d out %d thresh %.3f p_succ %.4f logp %.2e\n", 
-  best_value->first, best_value->last, best_value->count, best_value->neg_count, best_score, best_value->p_success, best_value->log_pvalue);
+  if (!NO_STATUS) {
+    fprintf(stderr, "\nBEST region: left %d right %d in %d out %d thresh %.3f p_succ %.4f logp %.2e\n",
+      best_value->first, best_value->last, best_value->count, best_value->neg_count, 
+      best_score, best_value->p_success, best_value->log_pvalue);
+  }
 
   // Put the best result in the model.
   model->logpv = best_value->log_pvalue;	// Best p-value.
   model->threshold = best_score;		// score threshold
+  model->left = best_value->first;		// left boundary of enriched region
+  model->right = best_value->last;		// right boundary of enriched region
 
   // Put the positive sites (without ties) back into model->maxima 
   // because we will need them to set pY.
@@ -1027,35 +1006,7 @@ static double discretize_enrichment(
   DATASET *pos_dataset,			/* the positive dataset */
   DATASET *neg_dataset			/* the negative dataset */
 ) {
-  double log_n_mult_tests;		// number of multiple tests
   int w = model->w;
-
-  // Round the motif to have n discrete possible probabilities for each letter.
-  if (pos_dataset->round > 1) {
-    // FIXME: the E-values are way to conservative using this approach!!!
-    int n = pos_dataset->round;
-    double pseudo = 0.1;
-    round_model(model, pos_dataset, pos_dataset->round, pseudo);
-
-    // The number of distinct PWM columns is C(alen+n-1, n).
-    int num_distinct_columns_dna[] = {0, 4, 10, 20, 35, 56, 84};
-    int num_distinct_columns_protein[] = {0, 20, 210, 1540, 8855, 42504, 177100};
-    if (pos_dataset->dna) {
-      double alen = num_distinct_columns_dna[n];	// effective alphabet size
-      if (model->invcomp) {			// adjust for palindromes
-	double n_palindromes = (w%2==0) ? pow(alen, (w/2)) : 0;
-	log_n_mult_tests = log( pow(alen, w)/2 + n_palindromes/2 );
-      } else {
-	log_n_mult_tests = w * log(alen);
-      }
-    } else {
-      double alen = num_distinct_columns_protein[n];	// effective alphabet size
-      log_n_mult_tests = w * log(alen);
-    }
-  } else {
-    // FIXME: don't know yet how to set this properly!!!
-    log_n_mult_tests = 0;
-  }
 
   // Find best probability threshold.
   find_best_enrichment_threshold(model, pos_dataset, neg_dataset);
@@ -1068,10 +1019,9 @@ static double discretize_enrichment(
   // Find best probability threshold.
   find_best_enrichment_threshold(model, pos_dataset, neg_dataset);
 
-  // Set model log(E-value), adjusting for the number of possible alignments.
-//FIXME
-  //log_n_mult_tests = get_log_nalign(model->mtype, model->w, model->nsites_dis, pos_dataset->invcomp && !pos_dataset->pal, pos_dataset);
-  model->logev = model->logpv + log_n_mult_tests;	// Best E-value.
+  // Set model log(p-value).  It will be adjusted for the number of 
+  // .c multiple tests performed in meme.c.
+  model->logev = model->logpv;
 
   // Return.
   return(model->nsites_dis);

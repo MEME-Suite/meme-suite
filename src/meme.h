@@ -195,6 +195,8 @@ typedef struct Model {
   double logpv;		/* log p-value of the discrete motif */
   double logev;		/* log E-value of motif */
   double llr;		/* log likelihood ratio of motif */
+  int left;		// position of left boundary of enriched region (CE and LSE)
+  int right;		// position of left boundary of enriched region (CE and LSE)
   int iter;		/* number of EM iterations used */
   double n_mult_tests;	// number of multiple tests
   int ID;		/* processor id */
@@ -231,7 +233,8 @@ typedef struct s_point {
 typedef struct motif_summary {
   int width;              /* width of motif */
   int num_sites;          /* num of sites of motif */
-  int num_negative_sites; /* num of sites of negative motif */
+  int left;		  // left boundary of enriched region
+  int right;		  // right boundary of enriched region
   double ic;              /* information content */
   double re;              /* relative entropy of motif */
   double llr;             /* log-likelihood ratio */
@@ -385,7 +388,6 @@ typedef struct Dataset {
   char* negfile;		// name of negative dataset file:
   int kmer;			// size of kmer preserved when shuffling
   int ncopies;			// number of shuffled copies of each sequence
-  int round;			// round f_ai to this many values
 } DATASET;
 
 /* motif occurrence in sequence */

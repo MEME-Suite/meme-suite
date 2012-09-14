@@ -1,52 +1,15 @@
-/*
- * $Id$
- *
- * $Log$
- * Revision 1.4  2006/03/08 20:50:11  nadya
- * merge chamges from v3_5_2 branch
- *
- * Revision 1.3.4.1  2006/01/24 20:44:08  nadya
- * update copyright
- *
- * Revision 1.3.2.3  2006/03/02 03:59:25  twhitington
- * calc_pc2 changed name to calc_pc now that calculate_pc module is deleted.
- *
- * Revision 1.3.2.2  2006/02/22 07:10:46  twhitington
- * Added calculation and printing for performance coefficient.
- *
- * Revision 1.3.2.1  2006/02/16 00:02:06  twhitington
- * Introduced function calc_pc for calculating the performance coefficient.
- * Modified function print_results() and object MODEL for call to calc_pc.
- *
- * Revision 1.3  2005/10/25 19:00:37  nadya
- * change c++ style comment to proper c
- *
- * Revision 1.2  2005/10/20 00:20:52  tbailey
- * *** empty log message ***
- *
- * Revision 1.1.1.1  2005/07/29 23:35:53  nadya
- * Importing from meme-3.0.14, and adding configure/make
- *
- */
-
 /***********************************************************************
-*                      *
-* MEME                     *
-* Copyright 1994-2006, The Regents of the University of California *
-* Author: Timothy L. Bailey              *
-*                      *
+*                                                                      *
+* MEME                                                                 *
+* Copyright 1994-2012, The Regents of the University of California     *
+* Author: Timothy L. Bailey                                            *
+*                                                                      *
 ***********************************************************************/
 /**********************************************************************/
 /*
   Display routines for the results of MEME
 */
 /**********************************************************************/
-/* 7-23-99 tlb; replace nsites() calls with model->nsites */
-/* 7-16-99 tlb; move SITE to meme.h, get_sites to meme_util.c */
-/* 7-14-99 tlb; change simplified prob. matrix to be observed frequencies,
-  consensus to be based on observed frequencies */
-/* 4-7-99 tlb; fix bug in get_sites: setting of best site in oops and zoops */
-
 #include <assert.h>
 #include "display.h"
 #include "display_globals.h"		// isolate the global variables
@@ -64,7 +27,6 @@
 #include <unistd.h>
 #endif
 
-/* FIXME ??? */
 #ifndef PARALLEL
 #define mpMyID() 0
 #endif
@@ -259,8 +221,7 @@ static char *get_regexp(
 
 /**********************************************************************/
 /*
-  Record the results of EM
-  Doesn't support negative datasets.
+  Record the results of EM.
 */
 /**********************************************************************/
 void record_results(
@@ -269,17 +230,13 @@ void record_results(
   MOTIF_SUMMARY *motif_summaries /* summaries of final motifs IN */
 )
 {
-  int w = model->w;       /* width of last component */
-  int nsites_dis = model->nsites_dis;   /* # of sites after discretiz.*/
-  double m1, e1, m2, e2;      /* for printing significance */
-  THETA theta = model->theta;
-  THETA obs = model->obs;
-  double lambda = model->lambda;
-  LOGODDS logodds;
   int alength = dataset->alength;
-  double *back = dataset->back;
-  int imotif = model->imotif-1;     /* index of motif */
-  double thresh;        /* Bayes optimal threshold */
+  int w = model->w;       		/* width of model */
+  THETA obs = model->obs;		// observed counts
+  double lambda = model->lambda;	// mixing parameter
+  int imotif = model->imotif-1;		/* index of motif */
+  double m1, e1, m2, e2;      		/* for printing significance */
+  LOGODDS logodds;
 
   /* get p-value and E-value of motif */
   exp10_logx(model->logpv/log(10.0), m1, e1, 1);
@@ -287,22 +244,22 @@ void record_results(
 
   /* Record the results for the model as a whole */
   motif_summaries[imotif].width = w;
-  motif_summaries[imotif].num_sites = nsites_dis;
+  motif_summaries[imotif].num_sites = model->nsites_dis;
+  motif_summaries[imotif].left = model->left;
+  motif_summaries[imotif].right = model->right;
   motif_summaries[imotif].ic = model->ic;
   motif_summaries[imotif].re = w * model->rel;
   motif_summaries[imotif].llr = model->llr;
   motif_summaries[imotif].e_value_mant = m2;
   motif_summaries[imotif].e_value_exp = e2;
-  // motif_summaries[imotif].sites = model->maxima; //FIXME CEG Copy this memory properly
-  // motif_summaries[imotif].sites = mymalloc(model->nsites_dis * sizeof(p_prob));
   Resize(motif_summaries[imotif].sites, model->nsites_dis, p_prob);
   memcpy(motif_summaries[imotif].sites, model->maxima, model->nsites_dis * sizeof(p_prob));
 
-  /* Negative sample sets are not supported */
   /* make the log-odds matrices */
-  logodds = make_log_odds(theta, NULL, back, 0, w, alength);
+  logodds = make_log_odds(model->theta, NULL, dataset->back, 0, w, alength);
+
   /* calculate the optimal threshold (min classification error or Bayes' */
-  thresh = LOG2((1-lambda)/lambda); /* Bayes' threshold */
+  double thresh = LOG2((1-lambda)/lambda); /* Bayes' threshold */
   motif_summaries[imotif].bayes = thresh;
   if (motif_summaries[imotif].pssm) free_2array(motif_summaries[imotif].pssm, w+1);
   create_2array(motif_summaries[imotif].pssm, double, w + 1, alength + 1);
@@ -313,6 +270,7 @@ void record_results(
       motif_summaries[imotif].pssm[i][j] = logodds(i, j);
     }
   }
+
   // destroy logodds matrix
   for (i = 0; i < w; i++) myfree(((LOGODDSB**)logodds)[i]);
   myfree(logodds);
@@ -1816,6 +1774,7 @@ static void print_meme_motifs_xml(
     fprintf(
       outfile,
       "<motif id=\"motif_%d\" name=\"%d\" width=\"%d\" sites=\"%d\""
+      " left=\"%d\" right=\"%d\""
       " ic=\"%.1f\" re=\"%.1f\""
       " llr=\"%.0f\" e_value=\"%3.1fe%+04.0f\" bayes_threshold=\"%g\""
       " elapsed_time=\"%f\">\n",
@@ -1823,6 +1782,8 @@ static void print_meme_motifs_xml(
       i + 1,
       motif_summaries[i].width,
       motif_summaries[i].num_sites,
+      motif_summaries[i].left,
+      motif_summaries[i].right,
       motif_summaries[i].ic,
       motif_summaries[i].re,
       motif_summaries[i].llr,
