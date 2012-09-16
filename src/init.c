@@ -41,6 +41,10 @@ static char *mask = NULL;		// run from this mask only if given
 static int w_key = 0;			// width of keys
 static int min_key = 0;			// minimum key width to try 
 static int max_key = 0;			// maximum key width to try 
+static int dna_min_key = 6;
+static int dna_max_key = 7;
+static int prot_min_key = 3;
+static int prot_max_key = 4;
 static int kmer = 0;			// preserve k-mers when shuffling positive dataset
 static int dna_kmer = 4;		// default for DNA
 static int protein_kmer = 1;		// default for protein
@@ -832,8 +836,13 @@ void init_meme(
   if (!meme_classic) { 				// NEW MEME ONLY
     // Set mask key width defaults.
     if (w_key) max_key = min_key = w_key;
-    if (!min_key) min_key = 6;
-    if (!max_key) max_key = 7;
+    if (!strcmp(alph, "DNA")) {	// DNA
+      if (!min_key) min_key = dna_min_key;
+      if (!max_key) max_key = dna_max_key;
+    } else {			// protein
+      if (!min_key) min_key = prot_min_key;
+      if (!max_key) max_key = prot_max_key;
+    }
     if (min_key > max_key) min_key = max_key;
     // Set the type of mask.
     if (!c_mask_type) c_mask_type = "sym";	// Default is symmetrical.
