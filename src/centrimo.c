@@ -664,13 +664,13 @@ static inline double window_FET(double window_sites, long total_sites,
  *
  * Compute the Matthews Correlation Coefficient of a window
  *************************************************************************/
-static inline double window_MCC(double window_sites, long total_sites, 
-    double neg_window_sites, long neg_total_sites) {
-  double TP, FP, FN, TN, base_sqr;
-  TP = window_sites;
-  FP = neg_window_sites;
-  FN = total_sites - window_sites;
-  TN = neg_total_sites - neg_window_sites;
+static inline double window_MCC(double pos_window_sites, double neg_window_sites,
+    int seqN, int neg_seqN) {
+  int TP = pos_window_sites;
+  int FP = neg_window_sites;
+  int TN = neg_seqN-FP;
+  int FN = seqN - TP;
+  double base_sqr;
   if ((base_sqr = (TP + FP) * (TP + FN) * (TN + FP) * (TN + FN)) == 0) {
     return 0;
   } else {
@@ -1357,7 +1357,7 @@ static void test_window(CENTRIMO_OPTIONS_T* options, double log_pvalue_thresh,
     int n_bins, double log_n_tests,
     SITE_COUNTS_T* pve_c_counts, SITE_COUNTS_T* neg_c_counts, 
     int center, int spread, 
-    double* best_ignore, ARRAYLST_T* windows) {
+    double* best_ignore, ARRAYLST_T* windows, int seqN, int neg_seqN) {
   WIN_STATS_T *window;
   int expand, left, right, bins;
   double pve_sites, neg_sites, log_pvalue, log_adj_pvalue;
@@ -1412,12 +1412,11 @@ static void test_window(CENTRIMO_OPTIONS_T* options, double log_pvalue_thresh,
       window->neg_log_adj_pvalue = LOGEV(log_n_tests, window->neg_log_pvalue);
     }
     if (options->mcc) {
-      window->mcc = window_MCC(pve_sites, pve_c_counts->total_sites, neg_sites,
-          neg_c_counts->total_sites);
+      window->mcc = window_MCC(pve_sites, neg_sites, seqN, neg_seqN);
     }
   }
   arraylst_add(window, windows);
-}
+} // test_window
 
 /*************************************************************************
  * calculate_best_windows
@@ -1426,7 +1425,7 @@ static void test_window(CENTRIMO_OPTIONS_T* options, double log_pvalue_thresh,
 static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options, 
     CENTRIMO_BUFFER_T* buffers, double log_pvalue_thresh, 
     MOTIF_DB_T *db, MOTIF_T* motif, int seq_len, 
-    ARRAYLST_T* pve_scores, ARRAYLST_T* neg_scores) {
+    ARRAYLST_T* pve_scores, ARRAYLST_T* neg_scores, int seqN, int neg_seqN) {
   int n_bins, n_minus, max_win, n_windows, n_scores, n_tests, n_actual_tests;
   int spread, max_spread, pos_first, pos_last, pos;
   int i, pve_index, neg_index;
@@ -1494,7 +1493,7 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
         for (pos = pos_first; pos <= pos_last; pos += 2) {
           test_window(options, log_pvalue_thresh, n_bins, log_n_tests,
               buffers->pos_c_counts, buffers->neg_c_counts, pos, spread,
-              &best_ignore_count, current_windows);
+              &best_ignore_count, current_windows, seqN, neg_seqN);
           n_actual_tests++;
         }
       }
@@ -1504,7 +1503,7 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
       for (spread = (n_bins % 2 ? 1 : 3); spread <= max_spread; spread += 4) {
         test_window(options, log_pvalue_thresh, n_bins, log_n_tests,
             buffers->pos_c_counts, buffers->neg_c_counts, pos, spread,
-            &best_ignore_count, current_windows);
+            &best_ignore_count, current_windows, seqN, neg_seqN);
         n_actual_tests++;
       }
     }
@@ -1568,7 +1567,7 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
   motif_stats->sites = best_total_sites;
   motif_stats->neg_sites = best_neg_total_sites;
   return motif_stats;
-}
+} // calculate_best_windows
 
 /*************************************************************************
  * Allocates memory for some buffers that centrimo needs
@@ -1634,7 +1633,7 @@ int main(int argc, char *argv[]) {
     bg_freqs = calc_bg_from_fastas(options.alphabet, seqN, sequences);
   }
 
-  //load the negative sequences
+  // load the negative sequences
   if (options.neg_sequences) {
     read_sequences(options.alphabet, options.negseq_source, &neg_sequences,
         &neg_seqN, &neg_seq_skipped, &seqlen);
@@ -1705,7 +1704,7 @@ int main(int argc, char *argv[]) {
       }
       // calculate the best windows 
       motif_stats = calculate_best_windows(&options, &buffers,
-          log_pvalue_thresh, db, motif, seqlen, scores, neg_scores);
+          log_pvalue_thresh, db, motif, seqlen, scores, neg_scores, seqN, neg_seqN);
       // If there is a result to ouput
       if (motif_stats) {
         // recalculate the site counts for this specific score
@@ -1760,4 +1759,4 @@ int main(int argc, char *argv[]) {
   cleanup_options(&options);
   DEBUG_MSG(NORMAL_VERBOSE, "Program ends correctly\n");
   return EXIT_SUCCESS;
-}
+} // main

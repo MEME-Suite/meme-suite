@@ -21,13 +21,13 @@
     </div>
     <!-- Help popups -->
     <div class="pop_content" style="width:400px" id="pop_prob_graph">
-      <p>Each "site-probability" graph shows the probability of the
-      <b>best</b> site of a given motif occuring at a given position in the
+      <p>Each "match-probability curve" shows the probability of the
+      <b>best</b> match to a given motif occuring at a given position in the
       input sequences.  This probability is based only on sequences that
-      contain at least one site with score greater than the minimum score defined
+      contain at least one match with score greater than the minimum score defined
       for this motif.</p>
       <p>Points (X,Y) on the plot are:<br>
-      &nbsp;&nbsp;Y = Pr(best site occurs at position X | sequence contains a site)</p>
+      &nbsp;&nbsp;Y = Pr(best match occurs at position X | sequence contains a match)</p>
       <p><b>Note:</b> The plots are smoothed according to the function 
       selected from the "Smoothing" menu on the right. Setting the smoothing
       window size to 1 turns off smoothing.</p>
@@ -86,7 +86,7 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_filtering">
-      <p>List only centrally enriched motifs that meet the selected filter criteria below.</p>
+      <p>List only enriched motifs that meet the selected filter criteria below.</p>
       <p><b>Selected motifs are always listed</b>; deselect all motifs first by clicking on
       the "X" above the color swatches if you wish to filter all motifs.</p>
       <p>To filter on "ID" or "Name", you can enter any Javascript regular
@@ -111,101 +111,96 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_pvalue">
-      <p>The probability that a <b>single random</b> motif would have any tested
-      bin as enriched for best matches as this combination of motif and bin
-      width does.</p>
+      <p>The probability that any tested region would be as enriched for 
+      best matches to this motif as the reported region is.</p>
       <p>By default the <i>p</i>-value is calculated by using the one-tailed
-      binomial test on each possible bin. If localized search is not enabled
-      only centered bins will be considered. The test computes the probability
-      of "bin sites" or more best sites falling in the central bin, given that
-      "total sites" best sites fall somewhere, assuming a uniform null
-      probability.  In other words, the probability that a given best site falls
-      in the central bin is assumed to be the bin width divided by the number of
+      binomial test on the number of sequences with a match to the
+      motif ("Total Matches") that have their best match in the reported region ("Region Matches"),
+      corrected for the number of regions and score thresholds tested ("Multiple Tests"). 
+      The test assumes that the probability that the best match in a sequence falls
+      in the region is the region width divided by the number of
       places a motif can align in the sequence (sequence length minus motif
-      width plus 1). The smallest <i>p</i>-value is then corrected to account
-      for the number of bins tested.</p>
-      <p>If CentriMo is run in discriminative mode with a negative set then the
-      <i>p</i>-value is calculated using the Fisher exact test on each possible
-      bin. If localized search is not enabled then only centered bins will be
-      considered. The test computes the probability of positive (default FASTA
-      sequences) "bin sites" falling into positive "total sites" and 
-      "negative bin sites" falling into "negative total sites" according to a
-      2x2 contingency table. The smallest <i>p</i>-value is then corrected to
-      account for the number of bins tested.</p>
+      width plus 1).</p>
+      <p>When CentriMo is run in discriminative mode with a negative set, the
+      <i>p</i>-value of a region is calculated using the Fisher exact test
+      on the enrichment of best matches in the positive sequences ("Region Matches")
+      relative to the negative sequences ("Negative Region Matches"), 
+      corrected for the number of regions and score thresholds tested ("Multiple Tests").  
+      The test assumes that the probability that the best match falls into a given region is the same
+      for all positive and negative sequences.
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_evalue">
-      <p>The expected number of <b>random</b> motifs that would have a central bin as enriched
-      for best matches or better.  The <i>E</i>-value is the <i>p</i>-value
+      <p>The expected number motifs that would have least one region as enriched for 
+      best matches to the motif as the reported bin.  
+      The <i>E</i>-value is the <i>p</i>-value
       multiplied by the number of motifs in the input database(s).</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_MCC">
-      <p>Reflects the quality of distribution for each motif according to 
-      Matthew's Correlation Coefficient (MCC) using:</p>
+      <p>The Matthew's Correlation Coefficient (MCC) gives a measure of the ability
+      of the motif to discriminate the positive sequences from the negative sequences:
       <dl>
-        <dt>True positives</dt>
-        <dd>bin sites</dd>
-        <dt>False positives</dt>
-        <dd>negative bin sites</dd>
-        <dt>False negatives</dt>
-        <dd>total sites - bin sites</dd>
-        <dt>True negatives</dt>
-        <dd>negative total sites - negative bin sites</dd>
+        <dt> MCC = [TP*TN - FP*FN] / [(TP + FP) * (TP + FN) * (TN + FP) * (TN + FN)]</dt>
       </dl>
-      <p>A MCC ranges from -1 to +1, where a +1 result indicates that bin sites
-      and total sites are perfect predictors of both positive and negative
-      datasets.</p>
-      <p>Since the positive dataset has to be more enriched than the
-      negative one, the result cannot be lower than 0.</p>
+      where 
+      <dl>
+        <dd>TP is the number of positive sequences with a best match in the reported bin,</dd>
+        <dd>FP is the number of negative sequences with a best match in the reported bin,</dd>
+        <dd>TN is the number of negative sequences without a best match in the reported bin, and</dd>
+        <dd>FN is the number of positive sequences without a best match in the reported bin.</dd>
+      </dl>
+      <p>MCC ranges from -1 to +1, where a +1 result indicates that the occurrence
+      of a best match to the motif in the reported region perfectly discriminates positive
+      sequences from negative sequences.
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_score">
-      <p>When score optimization is enabled this column lists the score
-      threshold that gave the best bin <i>p</i>-value, otherwise it
-      lists the smallest score found that was above the minimum threshold.</p>
-      <p>To optimize the score CentriMo must test every possible bin with every
-      score threshold above the minimum (<span id="ins_score"></span> bits) so
-      enabling this option is expensive both in time and the number of multiple
-      tests required.</p>
+      <p>This is the score threshold for determining if a sequence contains a match to this motif.</p>
+      <p>When score optimization is enabled, this column lists the score
+      threshold that gives the best <i>p</i>-value. Otherwise it
+      shows the smallest score found that was above the minimum score threshold
+      specified to CentriMo.</p>
       <script>$("ins_score").innerHTML = data['options']['score'];</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_binw">
-      <p>The width (in sequence positions) of the region where the motif may
-      match. This is the width of the most enriched bin (the one with the
-      smallest <i>p</i>-value).</p>
+      <p>The width (in sequence positions) of the most enriched region.
+      A best match to the motif is counted as being in the region if
+      the center of the motif falls in the bin.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_bin_sites">
-      <p>The number of <b>best</b> matches to the motif which fall in the bin.</p>
-      <p><b>Note:</b> This number may be less than the number of sequences that
-      have a best site in the bin. The reason for this is that a sequence may
-      have many sites that score equally best. In this case a fractional count
-      is applied at each site.</p>
+      <p>The number of (positive) sequences whose <b>best</b> match to the motif 
+      falls in the reported bin.</p>
+      <p><b>Note:</b> This number may be less than the number of (positive) sequences that
+      have a best match in the bin. The reason for this is that a sequence may
+      have many matches that score equally best. If <i>n</i> matches have the
+      best score in a sequence, 1/<i>n</i> is added to the appropriate bin
+      for each match.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_neg_bin_sites">
       <p>The number of <b>negative</b> sequences where the <b>best</b> match to
-      the motif falls in the central bin. This value is rounded but the
+      the motif falls in the reported bin. This value is rounded but the
       underlying value may contain fractional counts.</p>
       <p><b>Note:</b> This number may be less than the number of <b>negative</b>
-      sequences that have a best site in the bin. The reason for this is that a
-      sequence may have many sites that score equally best. In this case a
-      fractional count is applied at each site.</p>
+      have a best match in the bin. The reason for this is that a sequence may
+      have many matches that score equally best. If <i>n</i> matches have the
+      best score in a sequence, 1/<i>n</i> is added to the appropriate bin
+      for each match.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_total_sites">
       <p>The number of sequences containing a match to the motif above the
-      minimum score threshold. When score optimization is enabled the score
-      threshold may be raised higher than the minimum.</p>
+      score threshold ("Score Threshold").</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -217,64 +212,71 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_negative_binomial">
-      <p>The result of applying the Binomial function on the <b>negative</b>
-      sequences.</p> 
-      <p>Since the <i>p</i>-value shows a difference between datasets, this result
-      will show if the <b>negative</b> one is enriched (value close to zero) or 
-      not (value close to one).</p>
+      <p>The probability that any tested region in the <b>negative</b>
+      sequences would be as enriched for best matches to this motif according
+      to the Binomial test.</p> 
       <p>Use the filter to display only motifs differentially enriched in both
-      datasets (low <i>p</i>-value and high negative Binomial result).</p>
+      datasets (low <i>p</i>-value and high negative <i>p</i>-value).</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_prob">
-      <p>The maximum probability observed for the best match occuring at any given position.
-      If the window size on the graph is set to 1, then this is the height of the
-      highest peak.</p>
+      <p>The maximum probability that the best match occurs at any single sequence position.
+      If the smoothing window size ("Window:", to right of graph) is set to "1", then this is value is
+      the maximum value of the match-probability curve.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_nbinstested">
-      <p>This is the number of bins tested during computation.</p>
-      <p>The number of tests depends on the motif length, sequence length, 
-      if local mode is enabled and if score optimisation is enabled.</p>
-      <p>Enabling testing for off-center bins or score optimisation will
-      increase the number of tests required.</p>
+      <p>This is the number of multiple tests (<i>n</i>) done for this motif.  It was
+      used to correct the original <i>p</i>-value of a region for multiple tests
+      using the formula </p>
+      <dl>
+        <dd>p' = 1 - (1-p)^n</dd>
+      </dl>
+      <p>where <i>p</i> is the uncorrected <i>p</i>-value.
+      The number of multiple tests is the number of regions considered times the
+      number of score thresholds considered.  It depends on the motif length, sequence length, 
+      and the type of optimizations being done (central enrichment, local enrichemnt, score
+      optimization).</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_bin_location">
-      <p>Location of the center of the bin.</p>
+      <p>Location of the center of the most enriched bin.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_SMmotifs">
-      <p>This lists the sequence identifiers for sequences which have at
-      least one of their best sites in the most significant bin of all the
+      <p>The text box lists the sequence identifiers for sequences which have at
+      least one of their best matches in the most significant region of <b>all</b> the
       selected motifs.</p>
-      <p>The number of listed sequence identifiers and percentage of the total
-      is also given next to the "Intersection" subheading.</p>
-      <p>Additionally the "Union" subheading lists the count and percentage of
-      sequences that have at least one of their best sites in the most
-      significant bin for any of the selected motifs.</p>
+      <p>The "Intersection" subheading gives the number of identifiers in the
+      text box and their percentage out of the total number of input sequences.</p>
+      <p>The "Union" subheading lists the number and percentage of
+      sequences that have at least one of their best matches in the most
+      significant region of <b>any</b> of the selected motifs and their 
+      percentage out of the total number of input sequences.</p>
 
       <p>Note that the number of sequences with a match to a given motif in
-      its best bin may be larger than the value of "Bin Sites". This is because
-      a sequence may have multiple equally best sites and in that case a
-      fractional site count is assigned to each of them.</p>
+      its best region may be larger than the value of "Region Matches". This is because
+      a sequence may have multiple equally best matches and in that case a
+      fractional match count is assigned to each of them when "Region Matches" is computed.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_OEbins">
-      <p>When more than one significant, non-overlapping bin (aka peak) is found
+      <p>When more than one significant, non-overlapping region is found,
       they can be shown (and hidden again) by clicking the arrow.</p>
-      <p>By default the peaks are sorted by <i>E</i>-value but this can be
+      <p>By default the regions are sorted by <i>E</i>-value, but this can be
       changed by the menu on the right of the page.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_problocation">
-      <p>Location of the maximum probability site observed for the best match occuring at any given position.</p>
+      <p>Sequence position where the (unsmoothed) match-probability curve for this motif 
+      attains its maximum.  Set the smoothing window size ("Window:", to right of graph) to
+      "1" to see the unsmoothed match probability curve.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -417,29 +419,29 @@
                   onclick="help_popup(this, 'pop_pvalue')"></div></th>
               <th class="col_MCC">Matthews Correlation Coefficient&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_MCC')"></div></th>
-              <th class="col_blocation">Bin Location&nbsp;<div class="help" 
+              <th class="col_blocation">Region Location&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_bin_location')"></div></th>
-              <th class='col_bwidth'>Bin Width&nbsp;<div class="help" 
+              <th class='col_bwidth'>Region Width&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_binw')"></div></th>
-              <th class="col_bsites">Bin Sites&nbsp;<div class="help" 
+              <th class="col_bsites">Region Matches&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_bin_sites')"></div></th>
-              <th class="col_tsites">Total Sites&nbsp;<div class="help" 
+              <th class="col_tsites">Total Matches&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_total_sites')"></div></th>
-              <th class="col_negbsites">Negative Bin Sites&nbsp;<div class="help" 
+              <th class="col_negbsites">Negative Region Matches&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_neg_bin_sites')"></div></th>
-              <th class="col_negtsites">Negative Total Sites&nbsp;<div class="help" 
+              <th class="col_negtsites">Negative Total Matches&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_neg_total_sites')"></div></th>
-              <th class="col_negative_binomial">Binomial Test (negative dataset)&nbsp;<div class="help" 
+              <th class="col_negative_binomial">Negative <i>p</i>-value&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_negative_binomial')"></div></th>
               <th class="col_maxprob">Max Probability&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_prob')"></div></th>
               <th class="col_problocation">Max Probability Location&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_problocation')"></div></th>
-              <th class="col_nbinstested">Bins Tested&nbsp;<div class="help" 
+              <th class="col_nbinstested">Multiple Tests&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_nbinstested')"></div></th>
-              <th class="col_score">Optimal Score&nbsp;<div class="help" 
+              <th class="col_score">Score Threshold&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_score')"></div></th>
-              <th class="col_OEbins">More&nbsp;<div class="help" 
+              <th class="col_OEbins">Other Regions&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_OEbins')"></div></th>
             </tr>
             </thead>
@@ -466,11 +468,11 @@
               <select id="peak_sort">
                 <option value="0" selected><i>E</i>-value (also <i>p</i>-value)</option>
                 <option value="1">Matthews Correlation Coefficient </option>
-                <option value="2">Bin Location</option>
-                <option value="3">Bin Width</option>
-                <option value="4">Bin Sites</option>
+                <option value="2">Region Location</option>
+                <option value="3">Region Width</option>
+                <option value="4">Region Matches</option>
                 <option value="5"><i>p</i>-value in Negative Dataset</option>
-                <option value="6">Bin Sites in Negative Dataset</option>
+                <option value="6">Region Matches in Negative Dataset</option>
               </select>
             </div>
             <div>
@@ -480,10 +482,10 @@
                 <option value="1">Name</option>
                 <option value="2" selected><i>E</i>-value (also <i>p</i>-value)</option>
                 <option value="3">Matthews Correlation Coefficient </option>
-                <option value="4">Bin Location</option>
-                <option value="5">Bin Width</option>
-                <option value="6">Bin Sites</option>
-                <option value="7">Total Sites</option>
+                <option value="4">Region Location</option>
+                <option value="5">Region Width</option>
+                <option value="6">Region Matches</option>
+                <option value="7">Total Matches</option>
                 <option value="8">Max Probability</option>
               </select>
             </div>
@@ -549,7 +551,7 @@
               onclick="toggle_filter(this, 'filter_evalue')">
               <label for="filter_evalue"
                 onclick="enable_filter('filter_on_evalue', 'filter_evalue')"
-                >Evalue &le;</label>
+                ><i>E-value</i> &le;</label>
               <input type="text" id="filter_evalue" value="1" size="7" 
               onkeypress="update_filter(event)" disabled>
             </div>
@@ -558,7 +560,7 @@
               onclick="toggle_filter(this, 'filter_binwidth')">
               <label for="filter_binwidth"
                 onclick="enable_filter('filter_on_binwidth', 'filter_binwidth')"
-                >Bin Width &le;</label>
+                >Region Width &le;</label>
               <input type="number" id="filter_binwidth" value="200" size="7" 
               min="1" onkeypress="num_keys(event); update_filter(event)" disabled>
             </div>
@@ -567,7 +569,7 @@
               onclick="toggle_filter(this, 'filter_negbintest')">
               <label for="filter_negbintest"
                 onclick="enable_filter('filter_on_negbintest', 'filter_negbintest')"
-                >Negative Binomial Test &ge;</label>
+                >Negative set <i>E</i>-value &ge;</label>
               <input type="text" id="filter_negbintest" value="1" size="7" 
               min="1" onkeypress="num_keys(event); update_filter(event)" disabled>
             </div>
@@ -609,37 +611,37 @@
           <div id='CB_show_blocation'>
             <input type="checkbox" id="show_blocation" value="1" 
             onclick="toggle_column('hide_blocation')" checked>
-            <label for="show_blocation">Show Bin Location</label>
+            <label for="show_blocation">Show Region Location</label>
           </div>
           <div >
             <input type="checkbox" id="show_bwidth" value="1" 
             onclick="toggle_column('hide_bwidth')" checked>
-            <label for="show_bwidth">Show Bin Width</label>
+            <label for="show_bwidth">Show Region Width</label>
           </div>
           <div >
             <input type="checkbox" id="show_bsites" value="1" 
             onclick="toggle_column('hide_bsites')" checked>
-            <label for="show_bsites">Show Bin Sites</label>
+            <label for="show_bsites">Show Region Matches</label>
           </div>
           <div >
             <input type="checkbox" id="show_tsites" value="1" 
             onclick="toggle_column('hide_tsites')" checked>
-            <label for="show_tsites">Show Total Sites</label>
+            <label for="show_tsites">Show Total Matches</label>
           </div>
           <div id='CB_show_negbsites'>
             <input type="checkbox" id="show_negbsites" value="1" 
             onclick="toggle_column('hide_negbsites')">
-            <label for="show_negbsites">Show Negative Bin Sites</label>
+            <label for="show_negbsites">Show Negative Region Matches</label>
           </div>
           <div id='CB_show_negtsites'>
             <input type="checkbox" id="show_negtsites" value="1" 
             onclick="toggle_column('hide_negtsites')">
-            <label for="show_negtsites">Show Negative Total Sites</label>
+            <label for="show_negtsites">Show Negative Total Matches</label>
           </div>
           <div id='CB_show_negative_binomial'>
             <input type="checkbox" id="show_negative_binomial" value="1" 
             onclick="toggle_column('hide_negative_binomial')">
-            <label for="show_negative_binomial">Binomial Test (negative dataset)</label>
+            <label for="show_negative_binomial">Negative <i>p</i>-value</label>
           </div>
           <div >
             <input type="checkbox" id="show_maxprob" value="1" 
@@ -654,12 +656,12 @@
           <div >
             <input type="checkbox" id="show_nbinstested" value="1" 
             onclick="toggle_column('hide_nbinstested')">
-            <label for="show_nbinstested">Show Bins Tested</label>
+            <label for="show_nbinstested">Show Multiple Tests</label>
           </div>
           <div>
             <input type="checkbox" id="show_score" value="1" 
             onclick="toggle_column('hide_score')" checked>
-            <label for="show_score">Show Optimal Score</label>
+            <label for="show_score">Show Score Threshold</label>
           </div>
         </div>
         <div style="clear:both"></div>
