@@ -808,7 +808,8 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
   jsonwr_str_prop(json, "version", VERSION);
   jsonwr_str_prop(json, "revision", REVISION);
   jsonwr_str_prop(json, "release", ARCHIVE_DATE);
-  jsonwr_str_prop(json, "program", options->local ? "LocoMo" : "CentriMo");
+  //jsonwr_str_prop(json, "program", options->local ? "LocoMo" : "CentriMo");
+  jsonwr_str_prop(json, "program", "CentriMo");
   // output cmd, have
   jsonwr_args_prop(json, "cmd", argc, argv);
   jsonwr_property(json, "options");
