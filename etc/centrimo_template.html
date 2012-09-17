@@ -143,13 +143,23 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_MCC">
-      <p>Reflects the quality of distribution for each motif according to the Matthews Correlation Coefficient using:<br>
-      True positives: bin sites<br>
-      False positives: negative bin sites<br>
-      False negatives: total sites - bin sites<br>
-      True negatives: negative total sites - negative bin sites<br><br>
-      A +1 result indicates that bin sites and total sites are perfect predictors of both positive and negative datasets<br>
-      Since the positive dataset has to be more enriched than the negative one, result cannot be lower than 0.</p>
+      <p>Reflects the quality of distribution for each motif according to 
+      Matthew's Correlation Coefficient (MCC) using:</p>
+      <dl>
+        <dt>True positives</dt>
+        <dd>bin sites</dd>
+        <dt>False positives</dt>
+        <dd>negative bin sites</dd>
+        <dt>False negatives</dt>
+        <dd>total sites - bin sites</dd>
+        <dt>True negatives</dt>
+        <dd>negative total sites - negative bin sites</dd>
+      </dl>
+      <p>A MCC ranges from -1 to +1, where a +1 result indicates that bin sites
+      and total sites are perfect predictors of both positive and negative
+      datasets.</p>
+      <p>Since the positive dataset has to be more enriched than the
+      negative one, the result cannot be lower than 0.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -182,12 +192,13 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_neg_bin_sites">
-      <p>The number of <u>negative</u> sequences where the <b>best</b> match to the motif falls in the central bin.</p>
-      <p><b>Note:</b> This number may be less than the number of sequences that actually have a 
-      match to the motif within the central bin because there may be a match outside of the 
-      central bin with a larger score.  When there are ties for best match between sites inside
-      and outside the central bin, one is selected at random.  This will also cause "bin sites"
-      to be less than the actual number of sequences with a match within the central bin.</p>
+      <p>The number of <b>negative</b> sequences where the <b>best</b> match to
+      the motif falls in the central bin. This value is rounded but the
+      underlying value may contain fractional counts.</p>
+      <p><b>Note:</b> This number may be less than the number of <b>negative</b>
+      sequences that have a best site in the bin. The reason for this is that a
+      sequence may have many sites that score equally best. In this case a
+      fractional count is applied at each site.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -199,16 +210,20 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_neg_total_sites">
-      <p>The number of <u>negative</u> sequences containing a match to the motif above the given optimal score.</p>
+      <p>The number of <b>negative</b> sequences containing a match to the motif
+      above the minimum score threshold. When score optimization is enabled the
+      score threshold may be raised higher than the minimum.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_negative_binomial">
-      <p>Binomial function applied on the <u>negative</u> sequences. Since the <i>p</i>-value shows a difference
-      between datasets, this result will show if the <u>negative</u> one is enriched (value ~1) or not (~ 0).
-      Use the filter to display only motifs differentially enriched in both datasets (low <i>p</i>-value and high
-      negative Binomial result).
-      </p>
+      <p>The result of applying the Binomial function on the <b>negative</b>
+      sequences.</p> 
+      <p>Since the <i>p</i>-value shows a difference between datasets, this result
+      will show if the <b>negative</b> one is enriched (value close to zero) or 
+      not (value close to one).</p>
+      <p>Use the filter to display only motifs differentially enriched in both
+      datasets (low <i>p</i>-value and high negative Binomial result).</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
