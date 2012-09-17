@@ -65,33 +65,33 @@ const char* CENTRIMO_USAGE =
   "                               default: %.1g\n"
   "     --optimize_score         search for optimized score above the threshold\n"
   "                               given by '--score' argument. Slow computation\n"
-  "                               due to multiple tests;\n"
-  "                               default: false\n"
+  "                               due to multiple tests.\n"
+  "                               default: use fixed score threshold\n"
   "     --ethresh <thresh>       evalue threshold for including in results;\n"
   "                               default: %g\n"
-  "     --maxbin <width>         maximum width of the central region (bin) to\n"
-  "                               consider; default: use the sequence length\n"
+  "     --maxreg <width>         maximum width of any region to consider;\n"
+  "                               default: use the sequence length\n"
   "     --norc                   do not scan with the reverse complement motif\n"
-  "     --flip                   allow 'fliping' of sequences causing rc matches\n"
-  "                               to appear 'reflected' around center;\n"
+  "     --flip                   'flip' of sequences so that matches on the \n"
+  "                               reverse strand are 'reflected' around center;\n"
   "                               default: do not flip sequences\n"
   "     --desc <description>     include the description in the output;\n"
   "                               default: no description\n"
   "     --dfile <desc file>      use the file content as the description;\n"
   "                               default: no description\n"
-  "     --local                  compute the enrichment of all bins;\n"
-  "                               default: false\n"
+  "     --local                  compute the enrichment of all regions;\n"
+  "                               default: compute enrichement of central regions only\n"
   "     --noseq                  do not store sequence IDs in HTML output;\n"
-  "                               default: false\n"
+  "                               default: IDs are stored in the HTML output\n"
   "     --neg <fasta file>       plot a negative set of sequences against the\n"
-  "                               default set\n"
+  "                               positive set\n"
   "     --disc                   use the Fisher exact test instead of the\n"
-  "                               Binomial function to compare the control and\n"
-  "                               the treatment (--neg FILE);\n"
-  "                               default: false\n"
-  "     --mcc                    calculate Matthew's correlation coefficient for\n"
-  "                               any enriched regions; requires --neg;\n"
-  "                               default: false\n"
+  "                               Binomial test to compare the control and\n"
+  "                               the treatment (requires --neg <fasta file>);\n"
+  "                               default: compute enrichment in positive sequences\n"
+  "     --mcc                    calculate Matthew's correlation coefficient (MCC)\n"
+  "                               for enriched regions; requires --neg <fasta file>;\n"
+  "                               default: do not compute MCC\n"
   "     --verbosity [1|2|3|4]    verbosity of output: 1 (quiet) - 4 (dump);\n"
   "                               default: %d\n"
   "\n";
@@ -304,7 +304,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     {"motif", REQUIRED_VALUE}, 
     {"motif-pseudo", REQUIRED_VALUE},
     {"ethresh", REQUIRED_VALUE},
-    {"maxbin", REQUIRED_VALUE},
+    {"maxreg", REQUIRED_VALUE},
     {"norc", NO_VALUE},
     {"flip", NO_VALUE},
     {"noflip", NO_VALUE}, // do nothing, maintain backwards compatibility
@@ -376,7 +376,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     else if (strcmp(option_name, "ethresh") == 0) {
       options->evalue_thresh = atof(option_value);
     }
-    else if (strcmp(option_name, "maxbin") == 0) {
+    else if (strcmp(option_name, "maxreg") == 0) {
       // max_window is one less than the number of places a motif can align
       // within the central window
       options->max_win = atoi(option_value);
@@ -451,15 +451,15 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     exit(EXIT_FAILURE);
   }
   if (options->disc && !options->neg_sequences) {
-    fputs("A fasta file must be supplied for the negative dataset (--neg FILE)"
-        " to use the Fisher Exact Test.\n", stderr);
+    fputs("You must supply a FASTA file with the negative dataset (--neg <fasta file>)"
+        " when you use discriminative mode (--disc).\n", stderr);
     fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
         DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
     exit(EXIT_FAILURE);
   }
   if (options->mcc && !options->neg_sequences) {
-    fputs("A fasta file must be supplied for the negative dataset (--neg FILE)"
-        " to calculate Matthews correlation coefficient.\n", stderr);
+    fputs("You must supply a FASTA file with the negative dataset (--neg <fasta file>)"
+        " to calculate Matthews correlation coefficient (--mcc).\n", stderr);
     fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
         DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
     exit(EXIT_FAILURE);

@@ -133,7 +133,7 @@
     </div>
     <div class="pop_content" id="pop_evalue">
       <p>The expected number motifs that would have least one region as enriched for 
-      best matches to the motif as the reported bin.  
+      best matches to the motif as the reported region.  
       The <i>E</i>-value is the <i>p</i>-value
       multiplied by the number of motifs in the input database(s).</p>
       <div style="float:right; bottom:0px;">[ 
@@ -147,10 +147,10 @@
       </dl>
       where 
       <dl>
-        <dd>TP is the number of positive sequences with a best match in the reported bin,</dd>
-        <dd>FP is the number of negative sequences with a best match in the reported bin,</dd>
-        <dd>TN is the number of negative sequences without a best match in the reported bin, and</dd>
-        <dd>FN is the number of positive sequences without a best match in the reported bin.</dd>
+        <dd>TP is the number of positive sequences with a best match in the reported region,</dd>
+        <dd>FP is the number of negative sequences with a best match in the reported region,</dd>
+        <dd>TN is the number of negative sequences without a best match in the reported region, and</dd>
+        <dd>FN is the number of positive sequences without a best match in the reported region.</dd>
       </dl>
       <p>MCC ranges from -1 to +1, where a +1 result indicates that the occurrence
       of a best match to the motif in the reported region perfectly discriminates positive
@@ -171,15 +171,15 @@
     <div class="pop_content" id="pop_binw">
       <p>The width (in sequence positions) of the most enriched region.
       A best match to the motif is counted as being in the region if
-      the center of the motif falls in the bin.</p>
+      the center of the motif falls in the region.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_bin_sites">
       <p>The number of (positive) sequences whose <b>best</b> match to the motif 
-      falls in the reported bin.</p>
+      falls in the reported region.</p>
       <p><b>Note:</b> This number may be less than the number of (positive) sequences that
-      have a best match in the bin. The reason for this is that a sequence may
+      have a best match in the region. The reason for this is that a sequence may
       have many matches that score equally best. If <i>n</i> matches have the
       best score in a sequence, 1/<i>n</i> is added to the appropriate bin
       for each match.</p>
@@ -188,10 +188,10 @@
     </div>
     <div class="pop_content" id="pop_neg_bin_sites">
       <p>The number of <b>negative</b> sequences where the <b>best</b> match to
-      the motif falls in the reported bin. This value is rounded but the
+      the motif falls in the reported region. This value is rounded but the
       underlying value may contain fractional counts.</p>
       <p><b>Note:</b> This number may be less than the number of <b>negative</b>
-      have a best match in the bin. The reason for this is that a sequence may
+      have a best match in the region. The reason for this is that a sequence may
       have many matches that score equally best. If <i>n</i> matches have the
       best score in a sequence, 1/<i>n</i> is added to the appropriate bin
       for each match.</p>
@@ -243,7 +243,7 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_bin_location">
-      <p>Location of the center of the most enriched bin.</p>
+      <p>Location of the center of the most enriched region.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -417,7 +417,7 @@
                     onclick="help_popup(this, 'pop_evalue')"></div></th>
               <th class="col_pvalue"><i>p</i>-value&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_pvalue')"></div></th>
-              <th class="col_MCC">Matthews Correlation Coefficient&nbsp;<div class="help" 
+              <th class="col_MCC">Matthew's Correlation Coefficient&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_MCC')"></div></th>
               <th class="col_blocation">Region Location&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_bin_location')"></div></th>
@@ -451,7 +451,7 @@
         </div>
         <div style="float:right; width:30%">
           <div id="seq_area">
-            <h4>Matching sequences (total <span id="ins_seqN"></span>) 
+            <h4>Matching sequences (out of <span id="ins_seqN"></span>) 
               <div class="help" onclick="help_popup(this, 'pop_SMmotifs')"></div></h4>
             <script>$("ins_seqN").innerHTML = data['sequence_db']['count'];</script>
             <h5>Union: <span id="matching_union_number">0</span> sequences 
@@ -467,7 +467,7 @@
               <label for="peak_sort">Peaks: </label>
               <select id="peak_sort">
                 <option value="0" selected><i>E</i>-value (also <i>p</i>-value)</option>
-                <option value="1">Matthews Correlation Coefficient </option>
+                <option value="1">Matthew's Correlation Coefficient </option>
                 <option value="2">Region Location</option>
                 <option value="3">Region Width</option>
                 <option value="4">Region Matches</option>
@@ -481,7 +481,7 @@
                 <option value="0">ID</option>
                 <option value="1">Name</option>
                 <option value="2" selected><i>E</i>-value (also <i>p</i>-value)</option>
-                <option value="3">Matthews Correlation Coefficient </option>
+                <option value="3">Matthew's Correlation Coefficient </option>
                 <option value="4">Region Location</option>
                 <option value="5">Region Width</option>
                 <option value="6">Region Matches</option>
@@ -606,7 +606,7 @@
           <div id='CB_show_MCC'>
             <input type="checkbox" id="show_MCC" value="1" 
             onclick="toggle_column('hide_MCC')">
-            <label for="show_MCC">Show Matthews Correlation Coefficient</label>
+            <label for="show_MCC">Show Matthew's Correlation Coefficient</label>
           </div>
           <div id='CB_show_blocation'>
             <input type="checkbox" id="show_blocation" value="1" 
