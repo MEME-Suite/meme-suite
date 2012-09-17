@@ -666,10 +666,10 @@ static inline double window_FET(double window_sites, long total_sites,
  *************************************************************************/
 static inline double window_MCC(double pos_window_sites, double neg_window_sites,
     int seqN, int neg_seqN) {
-  int TP = pos_window_sites;
-  int FP = neg_window_sites;
-  int TN = neg_seqN-FP;
-  int FN = seqN - TP;
+  double TP = (int) pos_window_sites;  // round down
+  double FP = (int) neg_window_sites;  // round down
+  double TN = neg_seqN-FP;
+  double FN = seqN - TP;
   double base_sqr;
   if ((base_sqr = (TP + FP) * (TP + FN) * (TN + FP) * (TN + FN)) == 0) {
     return 0;
