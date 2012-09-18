@@ -233,7 +233,8 @@ my ($time, $status_code, $status_msg);
 
 # when no background provided run fasta-get-markov
 unless (defined($bfile)) {
-  $bfile = $sequences . '_background';
+  $bfile = $sequences . '.bg';
+  push(@{$file_list}, {file => $bfile, desc => 'Calculated Background'});
   my %fasta_get_markov = (PROG => 'fasta-get-markov', BIN => $bin_dir,
     ARGS => ['-nostatus', '-m', 1], OUT_FILE => $bfile,
     ERR_FILE => $messages, IN_FILE => $sequences, TIME => \$time);
@@ -264,6 +265,8 @@ unless (defined($bfile)) {
       (int($time * 100 + 0.5) / 100) . ' seconds';
   add_status_msg($status_msg, $msg_list);
   update_status($page, $program, $refresh, $file_list, $msg_list, "In Progress");
+} else {
+  push(@{$file_list}, {file => $bfile, desc => 'Uploaded Background'});
 }
 
 # Run CentriMo
