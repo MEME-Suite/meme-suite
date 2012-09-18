@@ -769,7 +769,7 @@ function post_load_setup() {
   make_PM_table();
   make_CEM_table();
   make_MP_graph();
-  display_seq_ids();
+  if (!data['options']['noseq']) display_seq_ids();
 }
 
 /*
