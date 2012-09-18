@@ -776,7 +776,7 @@ sub _start_object {
         push(@{$self->{lstack}}, $self->{lstack}->[-1]->[-1]);
       } else {
         my $key = $self->{lvar};
-        push($self->{lkeys}, $key);
+        push(@{$self->{lkeys}}, $key);
         # loading stack contains a object as the current entry
         # get the object and add a new property-object value
         $self->{lstack}->[-1]->{$key} = {};
@@ -798,7 +798,7 @@ sub _end_object {
     unless ($self->{filter_on}) {
       pop(@{$self->{lstack}});
       if (ref($self->{lstack}->[-1]) ne "ARRAY") {
-        pop($self->{lkeys});
+        pop(@{$self->{lkeys}});
       }
     } else {
       $self->{filter_level} -= 1;
@@ -821,7 +821,7 @@ sub _start_array {
         push(@{$self->{lstack}}, $self->{lstack}->[-1]->[-1]);
       } else {
         my $key = $self->{lvar};
-        push($self->{lkeys}, $key);
+        push(@{$self->{lkeys}}, $key);
         $self->{lstack}->[-1]->{$key} = [];
         push(@{$self->{lstack}}, $self->{lstack}->[-1]->{$key});
       }
@@ -840,7 +840,7 @@ sub _end_array {
     unless ($self->{filter_on}) {
       pop(@{$self->{lstack}});
       if (ref($self->{lstack}->[-1]) ne "ARRAY") {
-        pop($self->{lkeys});
+        pop(@{$self->{lkeys}});
       }
     } else {
       $self->{filter_level} -= 1;
