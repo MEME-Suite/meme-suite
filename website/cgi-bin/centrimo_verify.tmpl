@@ -58,6 +58,19 @@
   <td><!-- TMPL_VAR ESCAPE=HTML NAME=bfile_orig_name --></td></tr>
   <!-- /TMPL_IF -->
 
+  <tr><td class="table_label">Scanning</td>
+  <td>
+  <!-- TMPL_IF NAME=norc -->
+  Given Strand
+  <!-- TMPL_ELSE -->
+  <!-- TMPL_IF NAME=flip -->
+  Both Strands + flip RC position
+  <!-- TMPL_ELSE -->
+  Both Strands
+  <!-- /TMPL_IF -->
+  <!-- /TMPL_IF -->
+  </td></tr>
+
   <tr><td class="table_label">Minimum Match Score</td>
   <td><!-- TMPL_VAR NAME=min_score --></td></tr>
   

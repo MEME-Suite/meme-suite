@@ -152,6 +152,7 @@ etc_DATA = \
   glam2scan_config.xml \
   dreme_config.xml \
   gomo_config.xml \
+  logging.conf \
   mast_config.xml \
   mcast_config.xml \
   meme_config.xml \
@@ -176,6 +177,9 @@ constants.js: constants.js.in
 	$(SED) $(SEDSPEC) $? > $@
 
 constants.xsl: constants.xsl.in
+	$(SED) $(SEDSPEC) $? > $@
+
+logging.conf: logging.conf.in 
 	$(SED) $(SEDSPEC) $? > $@
 
 %.xsl: %
