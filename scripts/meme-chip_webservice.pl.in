@@ -27,9 +27,10 @@ meme-chip_webservice [options] <sequences file> <motif databases>
     -dreme-m <num>              maximum number of motifs to find
 
   CentriMo Specific Options:
-    -centrimo-score <num>       minimum site score
-    -centrimo-maxwin <num>      maximum central enrichment window
+    -centrimo-score <num>       minimum match score
+    -centrimo-maxreg <num>      maximum central enrichment region
     -centrimo-ethresh <num>     threshold for reporting enrichment
+    -centrimo-noseq             don't store sequence ids in output
 
   Motif Databases
     The motif databases may be specified as a pattern using * as a wildcard.
@@ -97,13 +98,14 @@ my $refresh = 10;
 # option defaults
 my ($upmotif, $bfile, $norc, $meme_mod, $meme_minw, $meme_maxw, $meme_nmotifs, 
   $meme_minsites, $meme_maxsites, $meme_pal, $dreme_e, $dreme_m, 
-  $centrimo_score, $centrimo_maxwin, $centrimo_ethresh, $help);
+  $centrimo_score, $centrimo_maxreg, $centrimo_ethresh, $centrimo_noseq, $help);
 my $sequences;
 my @dbmotifs;
 my @motifs;
 $norc = 0; #FALSE
 $meme_mod = 'zoops';
 $meme_pal = 0; #FALSE
+$centrimo_noseq = 0; # FALSE
 $help = 0; #FALSE
 
 # redirect stderr so we can get the error message from GetOpts
@@ -126,8 +128,9 @@ $opts_ok = GetOptions(
   'dreme-e=f'         => \$dreme_e,
   'dreme-m=i'         => \$dreme_m,
   'centrimo-score=f'  => \$centrimo_score,
-  'centrimo-maxwin=i' => \$centrimo_maxwin,
+  'centrimo-maxreg=i' => \$centrimo_maxreg,
   'centrimo-ethresh=f'=> \$centrimo_ethresh,
+  'centrimo-noseq'    => \$centrimo_noseq,
   'help|?'          => \$help
 );
 ($sequences, @dbmotifs) = @ARGV;
@@ -243,8 +246,9 @@ push(@args, '-meme-pal') if $meme_pal;
 push(@args, '-dreme-e', $dreme_e) if defined($dreme_e);
 push(@args, '-dreme-m', $dreme_m) if defined($dreme_m);
 push(@args, '-centrimo-score', $centrimo_score) if defined($centrimo_score);
-push(@args, '-centrimo-maxwin', $centrimo_maxwin) if defined($centrimo_maxwin);
+push(@args, '-centrimo-maxreg', $centrimo_maxreg) if defined($centrimo_maxreg);
 push(@args, '-centrimo-ethresh', $centrimo_ethresh) if defined($centrimo_ethresh);
+push(@args, '-centrimo-noseq') if $centrimo_noseq;
 push(@args, $sequences);
 
 # run the program

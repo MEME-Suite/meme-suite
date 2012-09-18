@@ -9,7 +9,7 @@ function on_page_show() {
   discr_pasted_sequences_enable($('use_discr_pasted').checked);
   upload_secondaries_enable($('motif_db').value == 'upload');
   update_discr();
-  $("max_window").disabled = !$("use_max_window").checked;
+  $("max_region").disabled = !$("use_max_region").checked;
   toggle_class($('adv_opts'), 'expanded', adv_changed());
 }
 
@@ -24,6 +24,29 @@ function on_form_reset() {
 
 function on_ch_db() {
   upload_secondaries_enable($('motif_db').value == 'upload');
+}
+
+function on_ch_bfile() {
+  if (window.File && window.FileReader && window.FileList) {
+    var input = $("bfile");
+    if (input.files.length == 1) {
+      reader = new FileReader();
+      reader.onload = function(evt) {
+        evt = evt || window.event;
+        var info = validate_background(evt.target.result);
+        if (!info.ok) {
+          alert("Background file is not valid. " + 
+              "Reason: " + info.reason + " on line " + info.line);
+          input.value = ""; 
+        } else if (info.alphabet.toUpperCase() != "ACGT") {
+          alert("Background file is not valid. " + 
+              "Reason: alphabet is not DNA");
+          input.value = "";
+        }
+      };
+      reader.readAsText(input.files[0]);
+    }
+  }
 }
 
 function upload_secondaries_enable(enable) {
@@ -91,17 +114,17 @@ function check() {
 }
 
 function adv_check() {
-  var min_score, use_max_window, max_window, ethresh;
+  var min_score, use_max_region, max_region, ethresh;
   min_score = +$("min_score").value;
   if (typeof min_score !== "number" || isNaN(min_score)) {
     alert('Please input a number for the minimum score threshold. ' +
         'A typical value would be "5" (without the quotes).\n');
     return false;
   }
-  use_max_window = $("use_max_window").checked;
-  if (use_max_window) {
-    max_window = +$("max_window").value;
-    if (typeof max_window !== "number" || isNaN(max_window) || max_window <= 0) {
+  use_max_region = $("use_max_region").checked;
+  if (use_max_region) {
+    max_region = +$("max_region").value;
+    if (typeof max_region !== "number" || isNaN(max_region) || max_region <= 0) {
       alert('Please input a whole number \u2265 1 for the maximum bin size. ' +
           'A typical value would be "200" (without the quotes).\n');
       return false;
@@ -117,12 +140,14 @@ function adv_check() {
 }
 
 function adv_changed() {
+  if ($("bfile").value != "") return true;
   if (!$("strands_both").checked) return true;
   if (!/^\s*5\s*$/.test($("min_score").value)) return true;
   if ($("opt_score").checked) return true;
-  if ($("use_max_window").checked) return true;
+  if ($("use_max_region").checked) return true;
   if (!/^\s*10\s*$/.test($("ethresh").value)) return true;
   if ($("negs_always").checked) return true;
+  if (!$("store_ids").checked) return true;
   return false;
 }
 
@@ -131,14 +156,16 @@ function adv_reset(evt) {
   if (!adv_changed()) return;
   if (!confirm("Reset the advanced options to the defaults?")) return;
   //reset options
+  $("bfile").value = "";
   $("strands_both").checked = true;
   $("min_score").value = 5;
   $("opt_score").checked = false;
-  $("use_max_window").checked = false;
-  $("max_window").disabled = true;
-  $("max_window").value = 200;
+  $("use_max_region").checked = false;
+  $("max_region").disabled = true;
+  $("max_region").value = 200;
   $("ethresh").value = 10;
   $("negs_always").checked = false;
+  $("store_ids").checked = true;
   toggle_class($('adv_opts'), 'modified', false);
   update_discr();
 }

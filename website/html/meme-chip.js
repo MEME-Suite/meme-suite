@@ -81,15 +81,15 @@ function dreme_check() {
 
 function centrimo_check() {
   var score = +($('centrimo_score').value);
-  var maxwin_enabled = $('centrimo_maxwin_enable').checked;
-  var maxwin = +($('centrimo_maxwin').value);
+  var maxreg_enabled = $('centrimo_maxreg_enable').checked;
+  var maxreg = +($('centrimo_maxreg').value);
   var evalue = +($('centrimo_ethresh').value);
   if (typeof score !== "number" || isNaN(score)) {
     alert('Please input a number for the CentriMo minimum site score. ' +
         'A typical value would be 5.\n');
     return false;
   }
-  if (maxwin_enabled && (typeof maxwin !== "number" || isNaN(maxwin) || maxwin < 1)) {
+  if (maxreg_enabled && (typeof maxreg !== "number" || isNaN(maxreg) || maxreg < 1)) {
     alert('Please input a whole number \u2265 1 for the CentriMo maximum central window size.\n');
     return false;
   }
@@ -196,8 +196,9 @@ function dreme_reset(evt) {
 
 function centrimo_changed() {
   if (!/^\s*5\s*$/.test($("centrimo_score").value)) return true;
-  if ($("centrimo_maxwin_enable").checked) return true;
+  if ($("centrimo_maxreg_enable").checked) return true;
   if (!/^\s*10\s*$/.test($("centrimo_ethresh").value)) return true;
+  if (!$("centrimo_store_ids").checked) return true;
   return false;
 }
 
@@ -206,10 +207,11 @@ function centrimo_reset(evt) {
   if (!centrimo_changed()) return;
   if (!confirm("Reset the CentriMo options to the defaults?")) return;
   $("centrimo_score").value = 5;
-  $("centrimo_maxwin_enable").checked = false;
-  $("centrimo_maxwin").value = 200;
-  $("centrimo_maxwin").disabled = true;
+  $("centrimo_maxreg_enable").checked = false;
+  $("centrimo_maxreg").value = 200;
+  $("centrimo_maxreg").disabled = true;
   $("centrimo_ethresh").value = 10;
+  $("centrimo_store_ids").checked = false;
 
   toggle_class($('centrimo_opts'), 'modified', false);
 }
@@ -237,7 +239,7 @@ function on_page_show() {
 
   $("dreme_nmotifs").disabled = !$("dreme_nmotifs_enable").checked;
 
-  $("centrimo_maxwin").disabled = !$("centrimo_maxwin_enable").checked;
+  $("centrimo_maxreg").disabled = !$("centrimo_maxreg_enable").checked;
 }
 
 function on_form_submit() {

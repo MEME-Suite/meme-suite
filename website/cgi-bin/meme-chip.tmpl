@@ -157,25 +157,32 @@
     </div>
 
     <div class="pop_content" id="pop_centrimo_score">
-      <p>Specify a minimum score for a site to be considered. If a sequence does
-      not have any sites which meet this minimum score for a given motif, then
+      <p>Specify a minimum score for a match to be considered. If a sequence does
+      not have any matches which meet this minimum score for a given motif, then
       that sequence will not be considered for that motif.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_centrimo_maxwin">
-      <p>This option limits the maximum bin size that CentriMo will test.
+    <div class="pop_content" id="pop_centrimo_maxreg">
+      <p>This option limits the maximum region size that CentriMo will test.
       This option is useful if you have sequences longer than the normal 500bp
       and can help cut-down the multiple testing correction. When this option is
-      not supplied CentriMo will test bin sizes up to one less than the maximum
+      not supplied CentriMo will test region sizes up to one less than the maximum
       number of places that a given motif can align to the sequence.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_centrimo_ethresh">
       <p>This is the E-value threshold CentriMo uses for reporting enriched
-      central bins in motifs. If multiple enriched bins overlap then the bin
+      central regions for motifs. If multiple enriched regions overlap then the region
       with the best <i>p</i>-value and smallest size will be output.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_centrimo_store_ids">
+      <p>This option enables you to store the sequence identifies which have
+      their best match in the best region for each motif. This option can
+      potentially make the CentriMo output file size much larger.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <!-- Page starts -->
@@ -400,28 +407,34 @@
                 <span class="reset" onclick="centrimo_reset(event)">[Reset]</span>
               </div>
               <div>
-                <h3 class="meme">Set a minimum acceptable site score (bits)</h3>
+                <h3 class="meme">Set a minimum acceptable match score (bits)</h3>
                 <label for="centrimo_score">score &ge;</label>
                 <input class="meme" type="number" name="centrimo_score" 
                 size="3" value="5" id="centrimo_score">
                 <div class="help" onclick="help_popup(this, 'pop_centrimo_score')"></div>
 
-                <h3 class="meme">Set the maximum allowed width of central bin</h3>
-                <input class="meme" type="checkbox" name="centrimo_maxwin_enable" 
-                value="1" id="centrimo_maxwin_enable"
-                onclick="$('centrimo_maxwin').disabled = !this.checked">
-                <label for="centrimo_maxwin"
-                onclick="$('centrimo_maxwin_enable').click()"
-                >bin width &le;</label>
-                <input class="meme" type="number" name="centrimo_maxwin" 
-                size="5" value="200" id="centrimo_maxwin" onkeypress="num_key(event)">
-                <div class="help" onclick="help_popup(this, 'pop_centrimo_maxwin')"></div>
+                <h3 class="meme">Set the maximum allowed width of central region</h3>
+                <input class="meme" type="checkbox" name="centrimo_maxreg_enable" 
+                value="1" id="centrimo_maxreg_enable"
+                onclick="$('centrimo_maxreg').disabled = !this.checked">
+                <label for="centrimo_maxreg"
+                onclick="$('centrimo_maxreg_enable').click()"
+                >region width &le;</label>
+                <input class="meme" type="number" name="centrimo_maxreg" 
+                size="5" value="200" id="centrimo_maxreg" onkeypress="num_key(event)">
+                <div class="help" onclick="help_popup(this, 'pop_centrimo_maxreg')"></div>
 
-                <h3 class="meme">Set <i>E</i>-value threshold for reporting centrally enriched bins</h3>
+                <h3 class="meme">Set <i>E</i>-value threshold for reporting centrally enriched regions</h3>
                 <label for="centrimo_ethresh"><i>E</i>-value &le;</label>
                 <input class="meme" type="number" name="centrimo_ethresh" 
                 size="5" value="10" id="centrimo_ethresh" >
                 <div class="help" onclick="help_popup(this, 'pop_centrimo_ethresh')"></div>
+                  
+                <h3 class="meme">Include sequence IDs</h3>
+                <input class="meme" type="checkbox" name="centrimo_store_ids" 
+                    id="centrimo_store_ids" value="1" checked>
+                <label for="centrimo_store_ids">Include a list of matching sequence ids</label>
+                <div class="help" onclick="help_popup(this, 'pop_centrimo_store_ids')"></div>
               </div>
               <!-- /CentriMo Options -->
               </div>

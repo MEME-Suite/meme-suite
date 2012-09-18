@@ -89,9 +89,6 @@ const char* CENTRIMO_USAGE =
   "                               Binomial test to compare the control and\n"
   "                               the treatment (requires --neg <fasta file>);\n"
   "                               default: compute enrichment in positive sequences\n"
-  "     --mcc                    calculate Matthew's correlation coefficient (MCC)\n"
-  "                               for enriched regions; requires --neg <fasta file>;\n"
-  "                               default: do not compute MCC\n"
   "     --verbosity [1|2|3|4]    verbosity of output: 1 (quiet) - 4 (dump);\n"
   "                               default: %d\n"
   "\n";
@@ -294,7 +291,7 @@ static void cleanup_options(CENTRIMO_OPTIONS_T *options) {
 static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *options) {
 
   // Define command line options.
-  const int num_options = 21;
+  const int num_options = 20;
   cmdoption const centrimo_options[] = { 
     {"bgfile", REQUIRED_VALUE}, 
     {"o", REQUIRED_VALUE}, 
@@ -314,7 +311,6 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     {"noseq", NO_VALUE},
     {"neg", REQUIRED_VALUE},
     {"disc", NO_VALUE},
-    {"mcc", NO_VALUE},
     {"verbosity", REQUIRED_VALUE},
     {"optimize_score", NO_VALUE} 
   };
@@ -435,8 +431,6 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     }
     else if (strcmp(option_name, "disc") == 0) {
       options->disc = TRUE;
-    }
-    else if (strcmp(option_name, "mcc") == 0) {
       options->mcc = TRUE;
     }
     else if (strcmp(option_name, "verbosity") == 0) {
