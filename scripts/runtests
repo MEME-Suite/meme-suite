@@ -101,7 +101,7 @@ func_set_params () {
     adh)
         params="-protein" ;;
     esac
-    params="$params -classic -nostatus -nmotifs 2 -minw 8"
+    params="$params -f ic -nostatus -nmotifs 2 -minw 8"
 }
 
 # run mast tests on all datasets 
