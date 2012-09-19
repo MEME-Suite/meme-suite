@@ -728,6 +728,7 @@ static void remove_redundant(ARRAYLST_T* windows) {
   // a single stat can't be redundant
   if (arraylst_size(windows) <= 1) return;
   removed = 0;
+  best = NULL;
   for (i = 1; i < arraylst_size(windows); i++) { // For each stats (tested stats)
     current = (WIN_STATS_T*) arraylst_get(i, windows);
     extent = (current->spread - 1) / 2;
@@ -742,7 +743,11 @@ static void remove_redundant(ARRAYLST_T* windows) {
       best_right = best->center + extent;
       if (best_right >= current_left && current_right >= best_left) break;
     }
-    if (j != i) { // the window overlaps with a better one
+    if (j < end) { // the window overlaps with a better one
+      DEBUG_FMT(HIGH_VERBOSE, "Discarding redundant region "
+          "(center: %d spread: %d) because it overlaps with a better "
+          "region (center: %d spread: %d).\n", current->center,
+          current->spread, best->center, best->spread);
       destroy_window(current);
       removed++;
     } else if (removed) {
