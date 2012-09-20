@@ -2039,12 +2039,12 @@ void output_html(SPAMO_OPTIONS_T *options) {
   char *xsl_path, *xml_path, *html_path;
   if (!options->xslt) return;
   xml_path = make_path_to_file(options->outdir, SPAMO_XML_FILE);
-  if (options->load_second_set){
-  	xsl_path = make_path_to_file(ETC_DIR, SPAMO_XSL_FILE);
-  }
-  else{
-  	xsl_path = make_path_to_file(ETC_DIR, SPAMO_XSL_FILE);
-  }
+  //if (options->load_second_set){
+  xsl_path = make_path_to_file(ETC_DIR, SPAMO_XSL_FILE);
+  //}
+  //else{
+  	//xsl_path = make_path_to_file(ETC_DIR, SPAMO_XSL_FILE);
+  //}
   html_path = make_path_to_file(options->outdir, SPAMO_HTML_FILE);
   //DEBUG_FMT(NORMAL_VERBOSE,"-----xsl %s xml %s html %s\n",xsl_path,xml_path,html_path);
   if (!file_exists(xsl_path)) {
