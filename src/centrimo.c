@@ -473,6 +473,8 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
  * Calculate the log odds score for a single motif-sized window.
  * return the score in the variable score.
  *************************************************************************/
+/*
+// FIXME Replaced because of failed smoke-test - JIJ
 static inline BOOLEAN_T score_motif_site(ALPH_T alph, char *seq, PSSM_T *pssm,
     double *score) {
   int asize = alph_size(alph, ALPH_SIZE);
@@ -496,13 +498,40 @@ static inline BOOLEAN_T score_motif_site(ALPH_T alph, char *seq, PSSM_T *pssm,
     scaled_log_odds = (double)(get_array_length(pssm->pv) - 1);
   }
 
-  //*score = get_unscaled_pssm_score(scaled_log_odds, pssm);
+  // *score = get_unscaled_pssm_score(scaled_log_odds, pssm);
   *score = scaled_to_raw(scaled_log_odds, get_pssm_w(pssm), 
       get_pssm_scale(pssm), get_pssm_offset(pssm));
 
   return TRUE;
 }
+*/
+static inline BOOLEAN_T score_motif_site(ALPH_T alph, char *seq, PSSM_T *pssm,
+    double *score) {
+  int asize = alph_size(alph, ALPH_SIZE);
+  MATRIX_T* pssm_matrix = pssm->matrix;
+  double scaled_log_odds = 0.0;
 
+  // For each position in the site
+  int motif_position;
+  for (motif_position = 0; motif_position < pssm->w; motif_position++) {
+
+    char c = seq[motif_position];
+    int aindex = alph_index(alph, c);
+    // Check for gaps and ambiguity codes at this site
+    if(aindex == -1 || aindex >= asize) return FALSE;
+
+    scaled_log_odds += get_matrix_cell(motif_position, aindex, pssm_matrix);
+  }
+
+  *score = get_unscaled_pssm_score(scaled_log_odds, pssm);
+
+  // Handle scores that are out of range
+  if ((int) scaled_log_odds >= get_array_length(pssm->pv)) {
+    scaled_log_odds = (float)(get_array_length(pssm->pv) - 1);
+    *score = scaled_to_raw(scaled_log_odds, pssm->w, pssm->scale, pssm->offset);
+  }
+  return TRUE;
+}
 /*************************************************************************
  * track_site
  *
