@@ -1059,8 +1059,7 @@ int optimize_binsize(
 	  		b+=size;
 	  	}
 	  }
-	  //printf("numbin %d",numbin);
-	  //*number_of_bin_tested=numbin;
+
     smotif_test->total_spacings=smotif->total_spacings;
     compute_spacing_pvalues(x_axis, size, 1, test_max, pvalue_cutoff,motif_evalue_cutoff,smotif_test);
 	  if(smotif_test->min_pvalue < *tmp_pvalue){
@@ -1068,10 +1067,7 @@ int optimize_binsize(
 	  	best_bin_size=size;
     }
 	}
-	//printf("numbin %d",numbin);
 	*number_of_bin_tested=numbin;
-	//printf("coolIn");
-	//printf("num_binsize %d",*number_of_bin_tested);
 	return best_bin_size;
 }
 /**************************************************************************
@@ -1188,9 +1184,7 @@ SECONDARY_MOTIF_T* process_distances_and_optimization(
   			for (u=0;u<arraylst_size(initial_set2)-1;u++){
   				sequence2 = (SEQUENCE_T*)arraylst_get(u,initial_set2);
   		    tmp_score_t2=sequence2->best_score;
-  		    printf("u %d \n",u);
-  		    printf("score %.4f\n",sequence2->best_score);
-  				z=u;
+  		    z=u;
   				previous_index2=u;
   				arraylst_add((SEQUENCE_T*)arraylst_get(z,initial_set2),optimized_set2);
   				while(((((SEQUENCE_T*)arraylst_get(z+1,initial_set2))->best_score==((SEQUENCE_T*)arraylst_get(z,initial_set2))->best_score))&&(end2!=TRUE)){
@@ -1202,8 +1196,6 @@ SECONDARY_MOTIF_T* process_distances_and_optimization(
   						arraylst_add((SEQUENCE_T*)arraylst_get(z+1,initial_set2),optimized_set2);
   						sequence2 = (SEQUENCE_T*)arraylst_get(z+1,initial_set2);
   						tmp_score_t2=sequence2->best_score;
-  						printf("z %d \n",u);
-  						printf("score %.4f \n",sequence2->best_score);
   						z=z+1;
   						current_index2=z;
   						break;
@@ -1213,8 +1205,6 @@ SECONDARY_MOTIF_T* process_distances_and_optimization(
   						//z++;
   						sequence2 = (SEQUENCE_T*)arraylst_get(z+1,initial_set2);
   						tmp_score_t2=sequence2->best_score;
-  						printf("z %d \n",z);
-  						printf("scores %.4f \n",sequence2->best_score);
   						z++;
   					}
   				}
@@ -1223,7 +1213,6 @@ SECONDARY_MOTIF_T* process_distances_and_optimization(
   					arraylst_add((SEQUENCE_T*)arraylst_get(z+1,initial_set2),optimized_set2);
   					sequence2 = (SEQUENCE_T*)arraylst_get(z+1,initial_set2);
   					tmp_score_t2=sequence2->best_score;
-  					printf("score %.4f \n",sequence2->best_score);
   					z=z+1;
   					current_index2=z;
   					tmp_num_score_set2+=1;
@@ -1259,15 +1248,12 @@ SECONDARY_MOTIF_T* process_distances_and_optimization(
   				}
 
   			}
-  			printf("numscore_set2 %d \n",tmp_num_score_set2);
   			num_score_set2=tmp_num_score_set2;
   			tmp_num_score_set2=0;
   			optimized_set2=arraylst_create_sized(arraylst_size(initial_set2));
   			end2=FALSE;
 
   		}
-  		printf("numscore_set1 %d",num_score_set1);
-
   		change=FALSE;
   	}
   	smotif=create_secondary_motif(x_axis, best_bin, (MOTIF_DB_T*)arraylst_get(1,*motifs_db), (MOTIF_T*)arraylst_get(1,*motifs));
@@ -1282,7 +1268,6 @@ SECONDARY_MOTIF_T* process_distances_and_optimization(
   	*score2=best_score2;
   	*bin_size=best_bin;
   	num_score_tested=num_score_set1*num_score_set2;
-  	printf("numscore %d",num_score_tested);
   	if(optimize){
   		smotif->min_pvalue= exp(LOGEV(log(*num_bintested * num_score_tested), log(smotif->min_pvalue)));
   	}
@@ -1298,21 +1283,17 @@ SECONDARY_MOTIF_T* process_distances_and_optimization(
   	compute_spacing_pvalues(x_axis, *bin_size, 1, test_max, pvalue_cutoff,motif_evalue_cutoff,smotif);
   	tmp_pvalue=smotif->min_pvalue;
   	double *best_pvalue=&tmp_pvalue;
-  	//printf("cool");
+
 
   	if(optimize){
 
   	  best_bin_size=optimize_binsize(smotif,best_pvalue,pvalue_cutoff,motif_evalue_cutoff,test_range,*motifs,*motifs_db,x_axis,num_bintested);
-
-  	  //printf("numbinsize %d",*num_bintested);
   	  smotif=create_secondary_motif(x_axis, best_bin_size, (MOTIF_DB_T*)arraylst_get(1,*motifs_db), (MOTIF_T*)arraylst_get(1,*motifs));
   	  test_max = (int)(test_range / best_bin_size) + (test_range % best_bin_size ? 1 : 0);
   	  smotif=calculate_distance(initial_set1,initial_set2,smotif,motif1,x_axis,best_bin_size,0,0,arraylst_size(initial_set1),arraylst_size(initial_set2));
   	  compute_spacing_pvalues(x_axis, best_bin_size, 1, test_max, pvalue_cutoff,motif_evalue_cutoff,smotif);
   	  *bin_size=best_bin_size;
-  	  //printf("Minp %.5f",smotif->min_pvalue);
   	  smotif->min_pvalue= exp(LOGEV(log(*num_bintested), log(smotif->min_pvalue)));
-  	  //printf("Minp %.5f",smotif->min_pvalue);
   	}
 
   }
