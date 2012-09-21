@@ -29,12 +29,26 @@
             <h2>MEME Suite System Release Notes </h2>
             <hr>
             <p>
-              <b>MEME version 4.8.2 -- April 26, 2012</b>
+              <b>MEME version 4.9.0 -- September 20, 2012</b>
             </p>
             <ul>
               <li><b>New Features and Enhancements</b>
                 <ul>
-                  <li><code>FIMO</code>
+                  <li>CentriMo
+                    <ul>
+                      <li>Added local mode for detecting uncentered enriched
+                      regions.</li>
+                      <li>Added discriminative mode which takes two datasets
+                      and uses the Fisher exact test to detect discriminatively
+                      enriched regions.</li>
+                      <li>Added listing of sequence IDs in output for best
+                      enriched regions.</li>
+                      <li>Added score threshold optimization mode.</li>
+                      <li>Updated website form to give access to local mode and
+                      discriminative mode.</li>
+                    </ul>
+                  </li>
+                  <li>FIMO
                     <ul>
                       <li>Simplified command line options controlling output threshold.</li>
                       <li>FIMO no longer emits a wiggle format file.
@@ -48,7 +62,25 @@
                       <li>HTML output is now limited to the 1000 most significant matches.</li>
                     </ul>
                   </li>
-                  <li><code>psp-gen</code>
+                  <li>MEME-ChIP
+                    <ul>
+                      <li>Complete rewrite of the MEME-ChIP program to run MEME,
+                      DREME, Tomtom and CentriMo.</li>
+                      <li>New output which collates all the motifs found by the
+                      called programs with links to their outputs.</li>
+                      <li>New website form allows choice of motif database and
+                      adds more options for DREME and CentriMo.</li>
+                    </ul>
+                  </li>
+                  <li>TOMTOM
+                    <ul>
+                      <li>Creation of EPS and PNG Logo files is now optional to 
+                      save disk space.
+                      Two new switches (-png and -eps) have been added to the 
+                      command line version of TOMTOM.</li>
+                    </ul>
+                  </li>
+                  <li>psp-gen
                     <ul>
                       <li>Added handling of ambiguous IUPAC alphabet 
                       symbols for DNA bases.</li>
@@ -61,13 +93,6 @@
                       <li>New motifs derived from the original UniPROBE PBM data using 
                           a different algorithm (Zhao and Stormo,
                           2011 Nature Biotechnology)</li>
-                    </ul>
-                  <li>TOMTOM
-                    <ul>
-                      <li>Creation of EPS and PNG Logo files is now optional to 
-                      save disk space.
-                      Two new switches (-png and -eps) have been added to the 
-                      command line version of TOMTOM.</li>
                     </ul>
                   </li>
                 </ul>

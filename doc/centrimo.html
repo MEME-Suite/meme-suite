@@ -46,7 +46,7 @@
       plotting of motifs which are most centrally enriched. CentriMo also
       outputs two text files: centrimo.txt which is a basic tab delimitered
       version of the results and site_counts.txt which lists the count of
-      motif sites at each offset.</p>
+      motif matches at each offset.</p>
     </div>
     <h3>Options</h3>
     <div class="indent">
@@ -118,7 +118,7 @@
         <tr>
           <td class="popt">--score</td> 
           <td><span class="pdat">S</span></td>   
-          <td>The score threshold for PWMs, in bits. Sequences without a site 
+          <td>The score threshold for PWMs, in bits. Sequences without a match 
           with score &ge; <span class="pdat">S</span> are ignored.</td> 
           <td>A score of 5 is used.</td>
         </tr>
@@ -129,10 +129,10 @@
           <td>The minimum score threshold is used.</td>
         </tr>
         <tr>
-          <td class="popt">--maxbin</td> 
+          <td class="popt">--maxreg</td> 
           <td><span class="pdat">width</span></td>   
-          <td>The maximum central region (bin) size to consider.</td> 
-          <td>Try all central bin sizes up to the sequence width.</td>
+          <td>The maximum central region size to consider.</td> 
+          <td>Try all central region sizes up to the sequence width.</td>
         </tr>
         <tr>
           <td class="popt">--norc</td> 
@@ -149,8 +149,8 @@
         <tr>
           <td class="popt">--local</td>
           <td>&nbsp;</td>
-          <td>Compute enrichment of all bins.</td>
-          <td>Compute enrichment of central bins.</td>
+          <td>Compute enrichment of all regions.</td>
+          <td>Compute enrichment of central regions.</td>
         </tr>
         <tr>
           <td class="popt">--disc</td>
@@ -159,14 +159,6 @@
           Requires the comparative sequences to be supplied with the 
           <span class="popt">--neg</span> option.
           <td>Use the binomial test to compute enrichment.</td>
-        </tr>
-        <tr>
-          <td class="popt">--mcc</td>
-          <td>&nbsp;</td>
-          <td>Calculate Matthew's correlation coefficient for any enriched bins.
-          Requires the comparative sequences to be supplied with the
-          <span class="popt">--neg</span> option.</td>
-          <td>CentriMo skips calculating Matthew's correlation coefficient.</td>
         </tr>
       </tbody>
       <tbody>
@@ -195,6 +187,14 @@
           <td>Include the first 500 characters of text from the file
           <span class="pdat">desc file</span> in the HTML output.</td>
           <td>No description in the HTML output.</td>
+        </tr>
+        <tr>
+          <td class="popt">--noseq</td>
+          <td>&nbsp;</td>
+          <td>Do not store sequence IDs in the output of CentriMo.</td>
+          <td>CentriMo stores a list of the sequence IDs with matches in the
+          best region for each motif. This can potentially make the file
+          size much larger.</td>
         </tr>
         <tr>
           <td class="popt">-verbosity</td><td>1|2|3|4|5</td>

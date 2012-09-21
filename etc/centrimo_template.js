@@ -710,6 +710,8 @@ function first_load_setup() {
     // bins are centered, there is only one peak
     $('show_blocation').checked = false;
     $('CB_show_blocation').style.display='none';
+    $('box_peak_sort').style.display = 'none';
+    toggle_class($('motifs'), 'hide_OEbins', true);
   }
   if (!data['options']['neg_sequences']) {
     // no negative sites, so hide negative bin sites and total
@@ -767,7 +769,7 @@ function post_load_setup() {
   make_PM_table();
   make_CEM_table();
   make_MP_graph();
-  display_seq_ids();
+  if (!data['options']['noseq']) display_seq_ids();
 }
 
 /*

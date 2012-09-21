@@ -142,9 +142,9 @@ sub check_params {
     $d{SEQ_TOTAL}) = 
   $utils->get_sequence_data(scalar $q->param('pasted_sequences'), $seqsfh, PASTE => $pasted);
   # get the input sequences name
-  $d{SEQ_FILE} = ($pasted 
-    ? 'sequences' 
-    : get_safe_file_name(scalar $q->param('sequences'), 'sequences', 2));
+  my $name = 'sequences';
+  $d{SEQ_ORIG_NAME} = ($pasted ? $name : fileparse($q->param('sequences')));
+  $d{SEQ_NAME} = get_safe_name($d{SEQ_ORIG_NAME}, $name, 2);
   # get the comparative sequences
   if ($d{DISCR} || $d{NEGS_ALWAYS}) {
     my $discr_seqs_fh = $q->upload('discr_sequences');
@@ -154,12 +154,12 @@ sub check_params {
     ) = $utils->get_sequence_data(scalar $q->param('discr_pasted_sequences'),
           $discr_seqs_fh, PASTE => $discr_pasted);
     # get the input sequences name
-    $d{D_SEQ_FILE} = ($pasted ? 'discriminative_sequences' 
-      : get_safe_file_name(scalar $q->param('discr_sequences'),
-        'discriminative_sequences', 2));
-    if ($d{D_SEQ_FILE} eq $d{SEQ_FILE}) {
-      $d{SEQ_FILE} .= '1';
-      $d{D_SEQ_FILE} .= '2';
+    my $discr_name = 'neg_sequences';
+    $d{D_SEQ_ORIG_NAME} = ($pasted ? $name : fileparse($q->param('discr_sequences')));
+    $d{D_SEQ_NAME} = get_safe_name($d{SEQ_ORIG_NAME}, $discr_name, 2);
+    if ($d{D_SEQ_NAME} eq $d{SEQ_NAME}) {
+      $d{SEQ_NAME} .= '1';
+      $d{D_SEQ_NAME} .= '2';
     }
   }
   # get the motifs
@@ -171,19 +171,30 @@ sub check_params {
   # get the description
   $d{DESCRIPTION} = $q->param('description');
 
+  # check for optional background Markov model
+  if ($q->param('bfile')) {
+    my $file = $q->upload('bfile');
+    $d{BFILE_DATA} = do {local $/; <$file>};
+    $d{BFILE_DATA} =~ s/\r\n/\n/g; # Windows -> UNIX eol
+    $d{BFILE_DATA} =~ s/\r/\n/g; # MacOS -> UNIX eol
+    $d{BFILE_ORIG_NAME} = fileparse($q->param('bfile'));
+    $d{BFILE_NAME} = get_safe_name($d{BFILE_ORIG_NAME}, 'uploaded_background', 2);
+  }
+
   # advanced settings
   $d{STRANDS} = $utils->param_choice($q, 'strands', 'both', 'both_flip', 'given');
   $d{MIN_SCORE} = $utils->param_num($q, 'min_score', 'minimum acceptable score',
     undef, undef, 5);
   $d{OPT_SCORE} = $utils->param_bool($q, 'opt_score');
-  if ($utils->param_bool($q, 'use_max_window')) {
-    $d{MAX_WINDOW} = $utils->param_int($q, 'max_window', 'maximum window', 
+  if ($utils->param_bool($q, 'use_max_region')) {
+    $d{MAX_REGION} = $utils->param_int($q, 'max_region', 'maximum region', 
       0, undef, 200);
   }
   $d{ETHRESH} = $utils->param_num($q, 'ethresh', 'evalue threshold', 
     0, undef, 10);
   # note that negs_always is checked before the sequences (hence why it is not here).
-  
+  $d{STORE_IDS} = $utils->param_bool($q, 'store_ids');
+
   return \%d;
 }
 
@@ -199,13 +210,14 @@ sub make_arguments {
   push(@args, '--score', $data->{MIN_SCORE}) if (defined($data->{MIN_SCORE}));
   push(@args, '--optsc') if ($data->{OPT_SCORE});
   push(@args, '--ethresh', $data->{ETHRESH}) if (defined($data->{ETHRESH}));
-  push(@args, '--maxwin', $data->{MAX_WINDOW}) if (defined($data->{MAX_WINDOW}));
-  push(@args, '--neg', $data->{D_SEQ_FILE}) if (defined($data->{D_SEQ_FILE}));
+  push(@args, '--maxreg', $data->{MAX_REGION}) if (defined($data->{MAX_REGION}));
+  push(@args, '--neg', $data->{D_SEQ_NAME}) if (defined($data->{D_SEQ_NAME}));
   push(@args, '--upmotifs', $data->{UPMOT_NAME}) if (defined($data->{UPMOT_NAME}));
-  push(@args, '--bfile', $data->{BG_FILE}) if (defined($data->{BG_FILE}));
+  push(@args, '--bfile', $data->{BFILE_NAME}) if (defined($data->{BFILE_NAME}));
   push(@args, '--norc') if ($data->{STRANDS} eq 'given');
   push(@args, '--flip') if ($data->{STRANDS} eq 'both_flip');
-  push(@args, $data->{SEQ_FILE}, $data->{DBMOT_DBS});
+  push(@args, '--noseq') unless ($data->{STORE_IDS});
+  push(@args, $data->{SEQ_NAME}, $data->{DBMOT_DBS});
 
   $logger->info(join(' ', @args)) if $logger;
   return @args;
@@ -220,23 +232,49 @@ sub make_verification {
 
   #fill in parameters
   $template->param(description => $data->{DESCRIPTION});
-  $template->param(seq_file => $data->{SEQ_FILE});
+  $template->param(local => $data->{LOCAL});
+  $template->param(discr => $data->{DISCR});
+  $template->param(norc => $data->{STRANDS} eq 'given');
+  $template->param(flip => $data->{STRANDS} eq 'both_flip');
+  $template->param(min_score => $data->{MIN_SCORE});
+  $template->param(opt_score => $data->{OPT_SCORE});
+  $template->param(ethresh => $data->{ETHRESH});
+  $template->param(max_region => $data->{MAX_REGION});
+  $template->param(store_ids => $data->{STORE_IDS});
+
+  # sequence information:
+  $template->param(seq_orig_name => $data->{SEQ_ORIG_NAME});
+  $template->param(seq_name => $data->{SEQ_NAME});
   $template->param(seq_count => $data->{SEQ_COUNT});
   $template->param(seq_min => $data->{SEQ_MIN});
   $template->param(seq_max => $data->{SEQ_MAX});
   $template->param(seq_avg => $data->{SEQ_AVG});
   $template->param(seq_total => $data->{SEQ_TOTAL});
-  if ($data->{UPMOT_NAME}) {
-    $template->param(mot_file => $data->{UPMOT_NAME});
-    $template->param(mot_count => $data->{UPMOT_COUNT});
-    $template->param(mot_columns => $data->{UPMOT_COLS});
-  } else {
-    $template->param(mot_db => $data->{DBMOT_NAME});
+
+  # discriminative sequence information:
+  if (defined($data->{D_SEQ_NAME})) {
+    $template->param(d_seq_orig_name => $data->{D_SEQ_ORIG_NAME});
+    $template->param(d_seq_name => $data->{D_SEQ_NAME});
+    $template->param(d_seq_count => $data->{D_SEQ_COUNT});
+    $template->param(d_seq_min => $data->{D_SEQ_MIN});
+    $template->param(d_seq_max => $data->{D_SEQ_MAX});
+    $template->param(d_seq_avg => $data->{D_SEQ_AVG});
+    $template->param(d_seq_total => $data->{D_SEQ_TOTAL});
   }
-  $template->param(no_rev_comp => $data->{STRANDS} eq 'given');
-  $template->param(min_score => $data->{MIN_SCORE});
-  $template->param(max_window => $data->{MAX_WINDOW});
-  $template->param(ethresh => $data->{ETHRESH});
+
+  # motif database information
+  $template->param(dbmot_name => $data->{DBMOT_NAME});
+
+  # uploaded motif information
+  $template->param(upmot_orig_name => $data->{UPMOT_ORIG_NAME});
+  $template->param(upmot_name => $data->{UPMOT_NAME});
+  $template->param(upmot_count => $data->{UPMOT_COUNT});
+  $template->param(upmot_cols => $data->{UPMOT_COLS});
+
+  # uploaded background information
+  $template->param(bfile_orig_name => $data->{BFILE_ORIG_NAME});
+  $template->param(bfile_name => $data->{BFILE_NAME});
+
 
   return $template->output;
 }
@@ -259,11 +297,13 @@ sub submit_to_opal {
   # create list of OPAL file objects
   my @infilelist = ();
   # Sequences file
-  push(@infilelist, InputFileType->new($data->{SEQ_FILE}, $data->{SEQ_DATA}));
+  push(@infilelist, InputFileType->new($data->{SEQ_NAME}, $data->{SEQ_DATA}));
   # Discriminative Sequences file
-  push(@infilelist, InputFileType->new($data->{D_SEQ_FILE}, $data->{D_SEQ_DATA})) if $data->{D_SEQ_FILE};
+  push(@infilelist, InputFileType->new($data->{D_SEQ_NAME}, $data->{D_SEQ_DATA})) if $data->{D_SEQ_NAME};
   # Uploaded database
   push(@infilelist, InputFileType->new($data->{UPMOT_NAME}, $data->{UPMOT_DATA})) if $data->{UPMOT_NAME};
+  # Background file
+  push(@infilelist, InputFileType->new($data->{BFILE_NAME}, $data->{BFILE_DATA})) if $data->{BFILE_NAME};
   # description file
   push(@infilelist, InputFileType->new("description", $data->{DESCRIPTION})) if ($data->{DESCRIPTION});
   # Email address file (for logging purposes only)

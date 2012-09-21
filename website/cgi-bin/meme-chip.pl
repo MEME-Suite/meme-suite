@@ -187,11 +187,13 @@ sub check_parameters {
   # Get the minimum acceptable site score
   $d{CENTRIMO_SCORE} = $utils->param_num($q, 'centrimo_score', undef, undef, 5);
   # Get the optional maximum central window
-  if ($utils->param_bool($q, 'centrimo_maxwin_enable')) {
-    $d{CENTRIMO_MAXWIN} = $utils->param_int($q, 'centrimo_maxwin', 1, undef, 200);
+  if ($utils->param_bool($q, 'centrimo_maxreg_enable')) {
+    $d{CENTRIMO_MAXREG} = $utils->param_int($q, 'centrimo_maxreg', 1, undef, 200);
   }
   # get the maximum central enrichment E-value to report
   $d{CENTRIMO_ETHRESH} = $utils->param_num($q, 'centrimo_ethresh', 0, undef, 10);
+  # get if the seq IDs should be stored
+  $d{CENTRIMO_STORE_IDS} = $utils->param_bool($q, 'centrimo_store_ids');
 
   return \%d;
 }
@@ -220,8 +222,9 @@ sub make_arguments {
   push(@args, '-dreme-m', $data->{DREME_M}) if (defined($data->{DREME_M}));
   # centrimo options
   push(@args, '-centrimo-score', $data->{CENTRIMO_SCORE});
-  push(@args, '-centrimo-maxwin', $data->{CENTRIMO_MAXWIN}) if (defined($data->{CENTRIMO_MAXWIN}));
+  push(@args, '-centrimo-maxreg', $data->{CENTRIMO_MAXREG}) if (defined($data->{CENTRIMO_MAXREG}));
   push(@args, '-centrimo-ethresh', $data->{CENTRIMO_ETHRESH});
+  push(@args, '-centrimo-noseq') unless $data->{CENTRIMO_STORE_IDS};
   # sequences and motif dbs
   push(@args, $data->{SEQ_NAME}, $data->{DBMOT_DBS});
 
@@ -274,9 +277,9 @@ sub make_verification {
   $template->param(dreme_m => $data->{DREME_M});
   #fill in CentriMo specific parameters
   $template->param(centrimo_score => $data->{CENTRIMO_SCORE});
-  $template->param(centrimo_maxwin => $data->{CENTRIMO_MAXWIN});
+  $template->param(centrimo_maxreg => $data->{CENTRIMO_MAXREG});
   $template->param(centrimo_ethresh => $data->{CENTRIMO_ETHRESH});
-
+  $template->param(centrimo_store_ids => $data->{CENTRIMO_STORE_IDS});
 
   return $template->output;
 }

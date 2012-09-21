@@ -291,7 +291,7 @@ static void parse_wiggle_format_line(WIGGLE_READER *reader, const char *line) {
     }
     char *last 
       = strncpy(reader->chrom, line + matches[CHROM_GROUP].rm_so, len) + len;
-    last = 0; // Terminate string
+    *last = 0; // Terminate string
     // Optional match, may not be present
     const int SPAN_GROUP = 3;
     len = matches[SPAN_GROUP].rm_eo - matches[SPAN_GROUP].rm_so;

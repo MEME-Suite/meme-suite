@@ -5,7 +5,7 @@
 ##
 
 AC_PREREQ(2.53)
-AC_INIT([meme], [4.8.1])
+AC_INIT([meme], [4.9.0])
 AM_CONFIG_HEADER([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
@@ -475,6 +475,7 @@ AC_CONFIG_FILES([Makefile \
     tests/centrimo/Makefile \
     tests/clustalw2fasta/Makefile \
     tests/common/Makefile \
+    tests/create-priors/Makefile \
     tests/draw-mhmm/Makefile \
     tests/dreme/Makefile \
     tests/fasta-center/Makefile \

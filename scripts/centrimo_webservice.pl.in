@@ -8,20 +8,22 @@ centrimo_webservice - Run centrimo in a restricted mode and create an index webp
 centrimo_webservice [options] <sequences file> <motif databases>
 
   Options:
-    -local            compute the enrichment of all bins; default: central only
+    -local            compute the enrichment of all regions; 
+                       default: central regions only
     -discr            use the Fisher exact test instead of the Binomial
                        function; requires the -neg <file> sequences
     -score <score>    minimum score counted as hit
     -optsc            search for optimized score above the threshold given by
                        '-score' argument. Slow computation due to multiple tests
     -ethresh <evalue> minimum E-value to report
-    -maxwin <window>  maximum window size to test
+    -maxreg <region>  maximum region size to test
     -neg <file>       plot a negative set of sequences against the default set
     -upmotifs <file>  uploaded motifs
     -bfile <file>     background file (0-order)
     -norc             don't scan with the reverse complement motif
     -flip             allow 'fliping' of sequences causing rc matches to appear
                        'reflected' around center
+    -noseq            don't store sequence ids in the output
     -help             brief help message
 
   Motif Databases
@@ -42,12 +44,13 @@ use Pod::Usage;
 
 use lib qw(@PERLLIBDIR@);
 
-use ExecUtils qw(stringify_args invoke);
+use ExecUtils qw(stringify_args stringify_args2 invoke);
 use MemeWebUtils qw(is_safe_name add_status_msg update_status loggable_date write_invocation_log);
 use Globals;
 
 # constants
 my $tmpdir = '@TMP_DIR@';
+my $bin_dir = '@BINDIR@';
 # use the perl default if none is supplied or the replace fails
 $tmpdir = &tmpdir() if ($tmpdir eq '' || $tmpdir =~ m/^\@TMP[_]DIR\@$/);
 my $dbdir = '@MEMEDIR@/db/motif_databases';
@@ -78,12 +81,13 @@ my $neg_sequences;
 my $bfile;
 my $score;
 my $ethresh;
-my $maxwin;
+my $maxreg;
 my $local = 0; #FALSE
 my $discr = 0; #FALSE
 my $optsc = 0; #FALSE
 my $flip = 0; #FALSE
 my $norc = 0; #FALSE
+my $noseq = 0; #FALSE
 my $help = 0; #FALSE
 # derived defaults
 my @motifs = ();
@@ -102,11 +106,12 @@ $opts_ok = GetOptions(
   'score=f' => \$score,
   'optsc' => \$optsc,
   'ethresh=f' => \$ethresh,
-  'maxwin=i' => \$maxwin,
+  'maxreg=i' => \$maxreg,
   'upmotifs=s' => \$upmotif,
   'bfile=s' => \$bfile,
   'neg=s' => \$neg_sequences,
   'norc' => \$norc,
+  'noseq' => \$noseq,
   'flip' => \$flip,
   'help|?' => \$help
 );
@@ -189,9 +194,9 @@ if (defined($ethresh)) {
     push(@arg_errors, "Value \"$ethresh\" invalid for option ethresh (not a valid e-value)");
   }
 }
-if (defined($maxwin)) {
-  if ($maxwin < 0) {
-    push(@arg_errors, "Value \"$maxwin\" invalid for option maxwin (must be >= 0)");
+if (defined($maxreg)) {
+  if ($maxreg < 0) {
+    push(@arg_errors, "Value \"$maxreg\" invalid for option maxreg (must be >= 0)");
   }
 }
 
@@ -224,37 +229,76 @@ unless ($opts_ok) {
   pod2usage(2);
 }
 
+my ($time, $status_code, $status_msg);
+
+# when no background provided run fasta-get-markov
+unless (defined($bfile)) {
+  $bfile = $sequences . '.bg';
+  push(@{$file_list}, {file => $bfile, desc => 'Calculated Background'});
+  my %fasta_get_markov = (PROG => 'fasta-get-markov', BIN => $bin_dir,
+    ARGS => ['-nostatus', '-m', 1], OUT_FILE => $bfile,
+    ERR_FILE => $messages, IN_FILE => $sequences, TIME => \$time);
+
+  add_status_msg('Starting fasta-get-markov (to calculate background)<br><code>' . 
+    stringify_args2(%fasta_get_markov) . '</code>', $msg_list);
+
+  update_status($page, $program, $refresh, $file_list, $msg_list, "Starting");
+
+  $status_code = invoke(%fasta_get_markov);
+  if ($status_code != 0) {
+    if ($status_code == -1) {
+      $status_msg = "fasta-get-markov failed to run";
+    } elsif ($status_code & 127) {
+      $status_msg = "fasta-get-markov process died with signal " . 
+          ($status_code & 127) . ", " . 
+          (($status_code & 128) ? 'with' : 'without') . " coredump";
+    } else {
+      $status_msg = "fasta-get-markov exited with error code " . ($status_code >> 8);
+    }
+    add_status_msg($status_msg, $msg_list);
+    push(@{$file_list}, {file => $messages, desc => 'Error Messages'});
+    update_status($page, $program, 0, $file_list, $msg_list, "Error");
+    write_invocation_log($log_file, $log_date, $log_args);
+    exit(1);
+  }
+  $status_msg = 'fasta-get-markov ran successfully in ' . 
+      (int($time * 100 + 0.5) / 100) . ' seconds';
+  add_status_msg($status_msg, $msg_list);
+  update_status($page, $program, $refresh, $file_list, $msg_list, "In Progress");
+} else {
+  push(@{$file_list}, {file => $bfile, desc => 'Uploaded Background'});
+}
+
 # Run CentriMo
 my @centrimo_args = ('--oc', '.', '--verbosity', 1);
+push(@centrimo_args, '--noseq') if ($noseq);
 push(@centrimo_args, '--norc') if ($norc);
 push(@centrimo_args, '--local') if ($local);
 push(@centrimo_args, '--disc') if ($discr);
 push(@centrimo_args, '--optimize_score') if ($optsc);
 push(@centrimo_args, '--score', $score) if (defined($score));
 push(@centrimo_args, '--ethresh', $ethresh) if (defined($ethresh));
-push(@centrimo_args, '--maxbin', $maxwin) if (defined($maxwin));
+push(@centrimo_args, '--maxreg', $maxreg) if (defined($maxreg));
 push(@centrimo_args, '--neg', $neg_sequences) if (defined($neg_sequences));
 push(@centrimo_args, '--bgfile', $bfile) if (defined($bfile));
 push(@centrimo_args, '-dfile', 'description') if (-e 'description');
 push(@centrimo_args, $sequences, @motifs);
 add_status_msg('Starting centrimo<br><code>' . stringify_args('centrimo', @centrimo_args) . '</code>', $msg_list);
 
-update_status($page, $program, $refresh, $file_list, $msg_list, "Starting");
+update_status($page, $program, $refresh, $file_list, $msg_list, "In Progress");
 
-my ($time, $status_code);
 # create the symlink
 symlink($dbdir, 'db') if (@dbmotifs);
 # run the program
 $status_code = invoke(
   PROG => 'centrimo', 
   ARGS => \@centrimo_args, 
-  BIN => '@BINDIR@', 
+  BIN => $bin_dir, 
   ALL_FILE => $messages, 
   TIME => \$time);
 # remove the simlink
 unlink('db') if (@dbmotifs);
 
-my $status_msg;
 if ($status_code != 0) {
   if ($status_code == -1) {
     $status_msg = "centrimo failed to run";

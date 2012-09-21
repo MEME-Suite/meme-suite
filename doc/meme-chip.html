@@ -231,18 +231,24 @@
           </tr>
           <tr>
             <td class="popt">-centrimo-score</td><td><span class="pdat">score</span></td>
-            <td>Set the minimum accepted score for a sequence site.</td>
+            <td>Set the minimum accepted score for a match.</td>
             <td>A minimum score of 5 is used.</td>
           </tr>
           <tr>
-            <td class="popt">-centrimo-maxwin</td><td><span class="pdat">window</span></td>
-            <td>Set the size of the maximum window size tested.</td>
-            <td>CentriMo will test all valid window sizes.</td>
+            <td class="popt">-centrimo-maxreg</td><td><span class="pdat">region</span></td>
+            <td>Set the size of the maximum region size tested.</td>
+            <td>CentriMo will test all valid region sizes.</td>
           </tr>
           <tr>
             <td class="popt">-centrimo-ethresh</td><td><span class="pdat"><i>E</i>-value</span></td>
-            <td>Set the <i>E</i>-value threshold for reporting enriched central windows.</td>
+            <td>Set the <i>E</i>-value threshold for reporting enriched central regions.</td>
             <td>An <i>E</i>-value threshold of 10 will be used.</td>
+          </tr>
+          <tr>
+            <td class="popt">-centrimo-noseq</td><td>&nbsp;</td>
+            <td>Do not store sequence IDs in the output of CentriMo.</td>
+            <td>CentriMo stores a list of the sequence IDs with matches in the
+              best region for each motif.</td>
           </tr>
         </tbody>
       </table>

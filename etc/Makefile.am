@@ -77,7 +77,6 @@ ETCFILES = \
   gomo-to-html.xsl \
   help.gif \
   hmm-text.xsl \
-  logging.conf \
   mast-to-html.xsl \
   mcast-to-gff3.xsl \
   mcast-to-html.xsl \
@@ -152,6 +151,7 @@ etc_DATA = \
   glam2scan_config.xml \
   dreme_config.xml \
   gomo_config.xml \
+  logging.conf \
   mast_config.xml \
   mcast_config.xml \
   meme_config.xml \
@@ -176,6 +176,9 @@ constants.js: constants.js.in
 	$(SED) $(SEDSPEC) $? > $@
 
 constants.xsl: constants.xsl.in
+	$(SED) $(SEDSPEC) $? > $@
+
+logging.conf: logging.conf.in 
 	$(SED) $(SEDSPEC) $? > $@
 
 %.xsl: %
@@ -271,7 +274,7 @@ EXTRA_DIST = $(ETCFILES) \
              db_other_genomes.csv delay_draw.js \
              dreme_config.xml.in dreme-to-html.css dreme-to-html.js \
              fimo_config.xml.in glam2_config.xml.in glam2scan_config.xml.in \
-             gomo_config.xml.in logging.conf motif_logo.js mast_config.xml.in \
+             gomo_config.xml.in logging.conf.in motif_logo.js mast_config.xml.in \
              mcast_config.xml.in meme_config.xml.in  meme-chip_config.xml.in \
              meme.css spamo-to-html.css spamo-to-html.js spamo_graph.js \
              spamo_config.xml.in tomtom_config.xml.in \

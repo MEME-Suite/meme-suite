@@ -75,12 +75,14 @@
 <table class="info">
   <tr><td class="table_label">Minimum Site Score</td>
   <td><!-- TMPL_VAR NAME=centrimo_score --></td></tr>
-  <!-- TMPL_IF NAME=centrimo_maxwin -->
-  <tr><td class="table_label">Maximum Central Window</td>
-  <td><!-- TMPL_VAR NAME=centrimo_maxwin --></td></tr>
+  <!-- TMPL_IF NAME=centrimo_maxreg -->
+  <tr><td class="table_label">Maximum Central Region</td>
+  <td><!-- TMPL_VAR NAME=centrimo_maxreg --></td></tr>
   <!-- /TMPL_IF -->
   <tr><td class="table_label">E-value Threshold</td>
   <td><!-- TMPL_VAR NAME=centrimo_ethresh --></td></tr>
+  <tr><td class="table_label">Store Sequence IDs</td>
+  <td><!-- TMPL_IF NAME=centrimo_store_ids -->Enabled<!-- TMPL_ELSE -->Disabled<!-- /TMPL_IF --></td></tr>
 </table>
 
 <h5 class="section_label">Sequences Details</h5>

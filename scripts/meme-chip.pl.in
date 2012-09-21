@@ -42,9 +42,10 @@ meme-chip [options] <sequences>
   -dreme-m          <num>   : stop searching after finding this many motifs
 
  CentriMo Specific Options:
-  -centrimo-score   <num>   : set the minimum allowed site score
-  -centrimo-maxwin  <num>   : set the maximum window size to be considered
+  -centrimo-score   <num>   : set the minimum allowed match score
+  -centrimo-maxreg  <num>   : set the maximum region size to be considered
   -centrimo-ethresh <num>   : set the E-value threshold for reporting
+  -centrimo-noseq           : don't store sequence IDs in the output
 =cut
 
 use strict;
@@ -194,7 +195,7 @@ sub arguments {
     MEME_NMOTIFS => 3, MEME_MINSITES => undef, MEME_MAXSITES => undef, 
     MEME_P => undef, MEME_PALINDROMES => 0, 
     DREME_E => undef, DREME_M => undef, CENTRIMO_SCORE => undef, 
-    CENTRIMO_MAXWIN => undef, CENTRIMO_ETHRESH => undef,
+    CENTRIMO_MAXREG => undef, CENTRIMO_ETHRESH => undef, CENTRIMO_NOSEQ => 0,
     SEQUENCES => '', DBS => []};
   # General Options
   my $help = 0; # FALSE
@@ -243,8 +244,9 @@ sub arguments {
     'dreme-e=f'         => \$options->{DREME_E},
     'dreme-m=i'         => \$options->{DREME_M},
     'centrimo-score=f'  => \$options->{CENTRIMO_SCORE},
-    'centrimo-maxwin=i' => \$options->{CENTRIMO_MAXWIN},
+    'centrimo-maxreg=i' => \$options->{CENTRIMO_MAXREG},
     'centrimo-ethresh=f'=> \$options->{CENTRIMO_ETHRESH},
+    'centrimo-noseq'    => \$options->{CENTRIMO_NOSEQ}
   );
   ($options->{SEQUENCES}) = @ARGV;
   # display help
@@ -344,9 +346,9 @@ sub arguments {
     push(@errors, "Value \"$options->{DREME_M}\" invalid for option dreme-m (must be >= 1)");
   }
   # check centrimo score (How? As long as it's a float then it's valid)
-  # check centrimo maxwin
-  if (defined($options->{CENTRIMO_MAXWIN}) && $options->{CENTRIMO_MAXWIN} < 1) {
-    push(@errors, "Value \"$options->{CENTRIMO_MAXWIN}\" invalid for option centrimo-maxwin (must be >= 1)");
+  # check centrimo maxreg
+  if (defined($options->{CENTRIMO_MAXREG}) && $options->{CENTRIMO_MAXREG} < 1) {
+    push(@errors, "Value \"$options->{CENTRIMO_MAXREG}\" invalid for option centrimo-maxreg (must be >= 1)");
   }
   # check centrimo ethresh
   if (defined($options->{CENTRIMO_ETHRESH}) && $options->{CENTRIMO_ETHRESH} < 0) {
@@ -734,9 +736,10 @@ sub centrimo {
   my @args = ('-noflip', '-seqlen', $seqs->{MOST_LEN}, '-verbosity', 
     $opts->{APP_VERBOSITY}, '-oc', $centrimo_dir, '-bgfile', $seqs->{BFILE});
   push(@args, '-score', $opts->{CENTRIMO_SCORE}) if (defined($opts->{CENTRIMO_SCORE}));
-  push(@args, '-maxbin', $opts->{CENTRIMO_MAXWIN}) if (defined($opts->{CENTRIMO_MAXWIN}));
+  push(@args, '-maxreg', $opts->{CENTRIMO_MAXREG}) if (defined($opts->{CENTRIMO_MAXREG}));
   push(@args, '-ethresh', $opts->{CENTRIMO_ETHRESH}) if (defined($opts->{CENTRIMO_ETHRESH}));
   push(@args, '-norc') if $opts->{NOREVCOMP};
+  push(@args, '-noseq') if $opts->{CENTRIMO_NOSEQ};
   push(@args, $seqs->{ORIGINAL}, @motif_inputs);
   &run_job($opts, $registry, 'centrimo', ['bg'], {
       PROG => 'centrimo', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
