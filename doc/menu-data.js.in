@@ -1,0 +1,289 @@
+/*
+ * Three types of URLS
+ * 1) Relative URLs -
+ *      Displayed all the time. These will have the path prefix appended. This
+ *      type of URL is the default.
+ * 2) Webserver URLs - 
+ *      Only displayed when running on a webserver or if a webserver URL has
+ *      been provided. When running on a webserver these should behave like
+ *      relative URLs and have the path prefix appended, otherwise they should
+ *      have the full server_url appended.
+ * 3) Absolute URLs -
+ *      Displayed all the time. These always go to the same site.
+ *
+ */
+
+
+var menu_data = {
+  "server_url": "@URL@",
+  "topics": [
+    {
+      "title": "Motif Discovery",
+      "info": "Discover motifs.",
+      "server": true,
+      "topics": [
+        {
+          "title": "MEME",
+          "info": "Discover new motifs with MEME.",
+          "url": "cgi-bin/meme.cgi",
+          "server": true
+        }, {
+          "title": "DREME",
+          "info": "Discover new motifs with DREME.",
+          "url": "cgi-bin/dreme.cgi",
+          "server": true
+        }, {
+          "title": "MEME-ChIP",
+          "info": "Discover motifs in ChIP-seq datasets.",
+          "url": "cgi-bin/meme-chip.cgi",
+          "server": true
+        }, {
+          "title": "GLAM2",
+          "info": "Discover gapped motifs in unaliged sequences.",
+          "url": "cgi-bin/glam2.cgi",
+          "server": true
+        }
+      ]
+    }, {
+      "title": "Motif Comparison",
+      "info": "Compare motifs.",
+      "server": true,
+      "topics": [
+        {
+          "title": "Tomtom",
+          "info": "Compare motifs to existing motif databases.",
+          "url": "cgi-bin/tomtom.cgi",
+          "server": true
+        }
+      ]
+    }, {
+      "title": "Motif Enrichment",
+      "info": "Find enriched motifs.",
+      "server": true,
+      "topics": [
+        {
+          "title": "AME",
+          "info": "Find DNA motifs which are enriched in the input sequences.",
+          "url": "cgi-bin/ame.cgi",
+          "server": true
+        }, {
+          "title": "CentriMo",
+          "info": "Find DNA motifs which have a local enrichment in the input sequences.",
+          "url": "cgi-bin/centrimo.cgi",
+          "server": true
+        }, {
+          "title": "SpaMo",
+          "info": "Find known motifs that occur with preferred spacings relative to a primary motif in a set of DNA sequences.",
+          "url": "cgi-bin/spamo.cgi",
+          "server": true
+        }, {
+          "title": "GOMo",
+          "info": "Identify possible roles (Gene Ontology terms) for DNA binding motifs.",
+          "url": "cgi-bin/gomo.cgi",
+          "server": true
+        }
+      ]
+    }, {
+      "title": "Motif Search",
+      "info": "Find motif binding sites.",
+      "server": true,
+      "topics": [
+        {
+          "title": "FIMO",
+          "info": "Search for motif sites.",
+          "url": "cgi-bin/fimo.cgi",
+          "server": true
+        }, {
+          "title": "MAST",
+          "info": "Search for motif sites and order by best combined match in the output.",
+          "url": "cgi-bin/mast.cgi",
+          "server": true
+        }
+      ]
+    }, {
+      "title": "Guides",
+      "info": "Find out how to use the MEME Suite.",
+      "topics": [
+        {
+          "title": "Analyse ChIP-seq results"
+        }, {
+          "title": "Scan a genome"
+        }, {
+          "title": "Cite the MEME Suite",
+          "info": "How to cite programs in the MEME Suite.",
+          "url": "doc/cite.html"
+        }, {
+          "title": "Install the MEME Suite",
+          "info": "How to install the MEME Suite from source.",
+          "url": "doc/meme-install.html"
+        }
+      ]
+    }, {
+      "title": "File Format Reference",
+      "info": "Read about the file formats that the MEME Suite uses.",
+      "topics": [
+        {
+          "title": "FASTA Sequence",
+          "url": "doc/fasta-format.html"
+        }, {
+          "title": "MEME Motif",
+          "url": "doc/meme-format.html"
+        }, {
+          "title": "Markov Background Model",
+          "url": "doc/bfile-format.html"
+        }, {
+          "title": "Clustal W Multiple Sequence Alignment",
+          "url": "doc/clustalw-format.html"
+        }
+      ]
+    }, {
+      "title": "Command-line Reference",
+      "info": "Read about using the MEME Suite on the command line.",
+      "topics": [
+        {
+          "divider": true,
+          "title": "Motif Discovery",
+        }, {
+          "title": "MEME",
+          "url": "doc/meme.html"
+        }, {
+          "title": "DREME",
+          "url": "doc/dreme.html"
+        }, {
+          "title": "MEME-ChIP",
+          "url": "doc/meme-chip.html"
+        }, {
+          "title": "GLAM2",
+          "url": "doc/glam2_ref.html"
+        }, {
+          "divider": true,
+          "title": "Motif Comparison"
+        }, {
+          "title": "Tomtom",
+          "url": "doc/tomtom.html"
+        }, {
+          "divider": true,
+          "title": "Motif Enrichment"
+        }, {
+          "title": "AME",
+          "url": "doc/ame.html"
+        }, {
+          "title": "CentriMo",
+          "url": "doc/centrimo.html"
+        }, {
+          "title": "SpaMo",
+          "url": "doc/spamo.html"
+        }, {
+          "title": "GOMo",
+          "url": "doc/gomo.html"
+        }, {
+          "divider": true,
+          "title": "Motif Search"
+        }, {
+          "title": "FIMO",
+          "url": "doc/fimo.html"
+        }, {
+          "title": "MAST",
+          "url": "doc/mast.html"
+        }, {
+          "title": "MCAST",
+          "url": "doc/mcast.html"
+        }, {
+          "title": "GLAM2Scan",
+          "url": "doc/glam2scan_man.html"
+        }, {
+          "divider": true,
+          "title": "Other"
+        }, {
+          "title": "Overview",
+          "info": "See an overview listing of all the tools in the MEME Suite.",
+          "url": "doc/overview.html"
+        }
+      ]
+    }, {
+      "title": "Download & Install",
+      "info": "Download a copy of the MEME Suite for local installation.",
+      "topics": [
+        {
+          "title": "Download Latest Source Release",
+          "info": "Download the most recently released version of the MEME Suite.",
+          "url": "http://meme.nbcr.net/downloads/meme_current.html",
+          "target": "_hidden",
+          "absolute": true
+        }, {
+          "title": "Download Patches for Latest Release",
+          "info": "Patches are used to fix problems discovered with a release. You should install all patches as part of the installation process.",
+          "url": "patches.html"
+        }, {
+          "title": "Download Latest Motif Databases",
+          "info": "Download motif databases for use with Tomtom, CentriMo, MEME-ChIP, etc.",
+          "url": "http://meme.nbcr.net/downloads/databases/motif_databases_current.html",
+          "target": "_hidden",
+          "absolute": true
+        }, {
+          "title": "Download Latest GOMo Databases",
+          "info": "Download databases for use with GOMo.",
+          "url": "http://meme.nbcr.net/downloads/databases/gomo_databases_current.html",
+          "target": "_hidden",
+          "absolute": true
+        }, {
+          "title": "Installation Guide",
+          "url": "doc/meme-install.html"
+        }, {
+          "title": "Copyright Notice",
+          "url": "doc/COPYRIGHT.html"
+        }, {
+          "title": "Commerical Licensing",
+          "url": "http://invent.ucsd.edu/technology/cases/2010/SD2010-808.shtml",
+          "absolute": true
+        }
+      ]
+    }, {
+      "title": "Support",
+      "info": "Ask support questions.",
+      "topics": [
+        {
+          "title": "Frequently Asked Questions",
+          "info": "A list of frequently asked questions and their answers.",
+          "url": "doc/general-faq.html"
+        }, {
+          "title": "User Forum",
+          "info": "Ask questions on the forums.",
+          "url": "https://www.nbcr.net/forum/viewforum.php?f=5",
+          "absolute": true
+        }, {
+          "title": "Email Site Contact",
+          "info": "Send the site owner an email. This link will open your email client",
+          "url": "mailto:@CONTACT@",
+          "absolute": true
+        }, {
+          "title": "Email Developers",
+          "info": "Send the developers an email. This link will open your email client",
+          "url": "mailto:MEME Support<meme@nbcr.net>",
+          "absolute": true
+        }
+      ]
+    }, {
+      "title": "Alternate Servers",
+      "info": "List of other places that run the MEME Suite.",
+      "topics": [
+        {
+          "title": "NBCR",
+          "info": "The main MEME Site site.",
+          "url": "http://meme.nbcr.net",
+          "absolute": true
+        },
+        {
+          "title": "EBI (Australia)",
+          "url": "http://meme.ebi.edu.au",
+          "absolute": true
+        },
+        {
+          "title": "GenQuest",
+          "url": "http://tools.genouest.org/tools/meme/",
+          "absolute": true
+        }
+      ]
+    }
+  ]
+};
