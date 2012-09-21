@@ -29,10 +29,7 @@ modified-template-footer.js: modified-template-footer.in Makefile
 menu-data.js: menu-data.js.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
 copyright.html: copyright.html.in ../COPYING Makefile
-	$(SED) -e '/INSERT_COPYING_FILE/ {\
-  x;\
-  r COPYING\
-}'
+	$(SED) -e "/INSERT_COPYING_FILE/r ../COPYING" -e "/INSERT_COPYING_FILE/d" copyright.html.in > copyright.html
 
 
 # XML source files
