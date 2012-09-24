@@ -62,3 +62,18 @@ span.pdat {
   border: 1px solid gray;
   background: #E4ECEC;
 }
+
+span.citation { 
+  font-family: "Book Antiqua", "Palatino Linotype", serif;
+  color: #004a4d;
+}
+
+a {
+    text-decoration: none;
+    color: #02656A;
+}
+
+a:hover {
+    text-decoration: underline;
+    color: #AA2244;
+}

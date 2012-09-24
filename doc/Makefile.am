@@ -35,10 +35,6 @@ copyright.html: copyright.html.in ../COPYING Makefile
 # XML source files
 # Included in distribution, but not installed.
 COMMON_XML = \
-  alphtype.xml \
-  ama.xml \
-  ame.xml \
-  beadstring.xml \
   ceqlogo.xml \
   clustalw2phylip.xml \
   compute-prior-dist.xml \
@@ -75,10 +71,6 @@ COMMON_IN_FILES = \
 # Files generated from XML source
 # Not included in distribution, but installed.
 COMMON_BUILT_DOC = \
-  alphtype.html \
-  ama.html \
-  ame.html \
-  beadstring.html \
   ceqlogo.html \
   clustalw2phylip.html \
   compute-prior-dist.html \
@@ -111,8 +103,12 @@ COMMON_BUILT_DOC = \
 # Files Included in distribution and installed.
 COMMON_DOC = \
   alphabets.html \
+  alphtype.html \
+  ama.html \
   ama-qvalues.html \
+  ame.html \
   authors.html \
+  beadstring.html \
   beeml2meme.html \
   bfile-format.html \
   centrimo.html \
