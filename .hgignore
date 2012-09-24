@@ -48,6 +48,7 @@ syntax: regexp
 ^doc/mcast\.html$
 ^doc/meme-chip-tutorial\.html$
 ^doc/meme-io\.html$
+^doc/menu-data\.js$
 ^doc/mhmm\.html$
 ^doc/mhmme\.html$
 ^doc/mhmms\.html$

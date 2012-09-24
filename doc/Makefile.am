@@ -69,7 +69,8 @@ COMMON_XML = \
 
 # Included in distribution, but not installed.
 COMMON_IN_FILES = \
-  modified-template-footer.in
+  modified-template-footer.in \
+  menu-data.js.in
 
 # Files generated from XML source
 # Not included in distribution, but installed.
@@ -94,6 +95,7 @@ COMMON_BUILT_DOC = \
   mhmm.html \
   mhmme.html \
   mhmms.html \
+  menu-data.js \
   miao.html \
   modified-template-footer.js \
   motiph.html \
