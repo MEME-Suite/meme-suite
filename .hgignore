@@ -33,6 +33,7 @@ syntax: regexp
 ^doc/ceqlogo\.html$
 ^doc/clustalw2phylip\.html$
 ^doc/compute-prior-dist\.html$
+^doc/copyright\.html$
 ^doc/create-priors\.html$
 ^doc/draw-mhmm\.html$
 ^doc/dreme\.html$
