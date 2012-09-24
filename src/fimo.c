@@ -641,9 +641,9 @@ static long fimo_score_sequence(
     }
 
     fwd_match.start = get_start_pos_for_data_block(seq_block);
-    rev_match.start = fwd_match.start;
+    rev_match.stop = fwd_match.start;
     fwd_match.stop = fwd_match.start + get_motif_length(motif) - 1;
-    rev_match.stop = fwd_match.stop;
+    rev_match.start = fwd_match.stop;
     fwd_match.motif_name = get_motif_id(motif);
     rev_match.motif_name = fwd_match.motif_name;
     fwd_match.seq_name = fasta_seq_name;
