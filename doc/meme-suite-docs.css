@@ -42,7 +42,7 @@ table.options tbody:nth-child(odd) {
   background-color: #DDD;
 }
 
-div.indent {
+*.indent {
   margin-left: 10px;
 }
 
