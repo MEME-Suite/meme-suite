@@ -146,6 +146,7 @@
       <b>Options:</b> 
       </p>
       <ul>
+      <li><command-option name="alpha"/></li>
       <li><command-option name="bgfile"/></li>
       <li><command-option name="max-seq-length"/></li>
       <li><command-option name="max-strand"/></li>
