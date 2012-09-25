@@ -81,7 +81,6 @@ typedef struct options {
   int max_stored_scores; // Maximum number of matches to store per pattern.
 
   double alpha;       // Non-motif specific scale factor.
-  double beta;        // Expected number of sites
   double pseudocount; // Pseudocount added to Motif PSFM.
   double output_threshold; // Maximum p-value/q-value to report.
 
@@ -153,7 +152,6 @@ static void process_command_line(
   // Define command line options.
   cmdoption const fimo_options[] = {
     {"alpha", REQUIRED_VALUE},
-    {"beta", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
     {"max-seq-length", REQUIRED_VALUE},
     {"max-stored-scores", REQUIRED_VALUE},
@@ -180,7 +178,6 @@ static void process_command_line(
     "\n"
     "   Options:\n"
     "     --alpha <double> (default 1.0)\n"
-    "     --beta <double> (default 1.0)\n"
     "     --bgfile <background> (default from NR sequence database)\n"
     "     --max-seq-length <int> (default=2.5e8)\n"
     "     --max-stored-scores <int> (default=100000)\n"
@@ -225,7 +222,6 @@ static void process_command_line(
 
 
   options->alpha = 1.0;
-  options->beta = 1.0;
   options->pseudocount = 0.1;
   options->pseudocount = 0.1;
   options->output_threshold = 1e-4;
@@ -263,9 +259,6 @@ static void process_command_line(
     }
     else if (strcmp(option_name, "alpha") == 0) {
       options->alpha = atof(option_value);
-    }
-    else if (strcmp(option_name, "beta") == 0) {
-      options->beta = atof(option_value);
     }
     else if (strcmp(option_name, "max-seq-length") == 0) {
       // Use atof and cast to be able to read things like 1e8.
