@@ -220,20 +220,25 @@ RSR_T *ranksum_from_stats(
 
 	int nb = n-na;
 
-	double tab=n*(n+1)*0.5; 				// sum of n ranks in groups A and B combined
+	double tab=n*(n+1.0)*0.5; 			// sum of n ranks in groups A and B combined
 	double tb_obs = tab - ta_obs;
 
 	double sd=sqrt((na*nb*(n+1.0))/12.0); 		// the standard deviation is the same in both sets
+
 	double ta_null=na*(n+1.0)/2.0;			// the sum of the "null" case
 	double tb_null=nb*(n+1.0)/2.0;			// the sum of the "null" case
+
 	double ta_max=na*nb+(na*(na+1.0))/2.0;		// the max sum set A can take
 	double tb_max=na*nb+(nb*(nb+1.0))/2.0;		// the max sum set B can take
+
 	double ua=ta_max-ta_obs;			// the "U" value for A
-	double ua_null=ta_max-ta_null;			// the U value for the null case
+
 	double da=ta_obs>ta_null?-0.5:+0.5;		// a "continuity correction" for A
 	double db=tb_obs>tb_null?-0.5:+0.5;		// a "continuity correction" for B
+
 	double za=((ta_obs-ta_null)+da)/sd;		// the z value for A which is the mirror of ...
 	double zb=((tb_obs-tb_null)+db)/sd;		// the z value for B (we only need one)
+
 	double pa=0.5*(erfc(za/sqrt2));			// figure out the area of the normal distribution
 	double pb=0.5*(erfc(zb/sqrt2));			// figure out the area of the normal distribution
 

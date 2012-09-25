@@ -232,7 +232,7 @@ void init_meme(
      DATA_OPTN(1, kmer, <kmer>, \t\tpreserve <kmer> frequencies when shuffling\n\t\t\t\t(default: dna=4; protein=1), kmer = atoi(_OPTION_));
      DATA_OPTN(1, ncopies, <ncopies>, \tmake <ncopies> shuffled copies of each seq, n_copies = atoi(_OPTION_));
      FLAG_OPTN(1, no_psp, \t\tdo not use psp, use_psp = FALSE);
-     DATA_OPTN(1, slack, <slack>, \tscale PSP to range [slack/2 1-slack/2], psp_slack=atof(_OPTION_));
+     DATA_OPTN(1, slack, <slack>, \tscale PSP to range [slack/2:1-slack/2], psp_slack=atof(_OPTION_));
      FLAG_OPTN(1, use_fet, \t\tuse FET in discretization step with -f dse; (default: use MW), use_fet = TRUE);
      //USAGE(\t=====================EXPERIMENTAL=================================);
      DATA_OPTN(EXP, psp2, <pspfile>, \tname of 2-stranded positional priors file\n\t\t\t\t(requires -revcomp), pspfile = _OPTION_;psp2 = TRUE);

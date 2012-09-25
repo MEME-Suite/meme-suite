@@ -668,7 +668,7 @@ static void find_best_sequence_enrichment_threshold_rank_sum(
     int x = sites[k].x;
     int y = sites[k].y;
     char *s = (sites[k].positive) ? pos_dataset->samples[x]->seq : neg_dataset->samples[x]->seq;
-    fprintf(stderr, "k= %d type %d pos %d neg %d score %.2e seq_no %d offset %d %*.*s\n", k, sites[k].positive, n_pos_over[k], n_neg_over[k], sites[k].prob, x, y, w, w, s+y);
+    fprintf(stderr, "rs k= %d type %d pos %d neg %d score %.2e seq_no %d offset %d %*.*s\n", k, sites[k].positive, n_pos_over[k], n_neg_over[k], sites[k].prob, x, y, w, w, s+y);
 #endif
 
     // Continue down list where all the points are from the same dataset.
@@ -798,7 +798,7 @@ static void find_best_sequence_enrichment_threshold_fet(
     int x = sites[k].x;
     int y = sites[k].y;
     char *s = (sites[k].positive) ? pos_dataset->samples[x]->seq : neg_dataset->samples[x]->seq;
-    printf("k= %d type %d pos %d neg %d score %.2e seq_no %d offset %d %*.*s\n", k, sites[k].positive, n_pos_over[k], n_neg_over[k], sites[k].prob, x, y, w, w, s+y);
+    printf("fet k= %d type %d pos %d neg %d score %.2e seq_no %d offset %d %*.*s\n", k, sites[k].positive, n_pos_over[k], n_neg_over[k], sites[k].prob, x, y, w, w, s+y);
 #endif
 
     // Continue down list where all the points are from the same dataset.
@@ -815,7 +815,7 @@ static void find_best_sequence_enrichment_threshold_fet(
       // Current site has worse score so threshold is at previous site.
       i_threshold = k;
     } else if (new_score_k != -1) {
-      // Current site has same core so threshold is at previous site with 
+      // Current site has same score so threshold is at previous site with 
       // different score in the current run.
       i_threshold = new_score_k;
     } else {
@@ -833,6 +833,7 @@ static void find_best_sequence_enrichment_threshold_fet(
     int t = i_threshold;
     increment_n_mult_tests();
     double logpv = getLogFETPvalue(n_pos_over[t], n_pos, n_neg_over[t], n_neg, FALSE);
+   
 
     // Save best logp and best number of positive sites.
     if (logpv < model->logpv) {
