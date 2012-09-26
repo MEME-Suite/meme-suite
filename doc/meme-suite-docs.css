@@ -63,9 +63,8 @@ span.pdat {
   background: #E4ECEC;
 }
 
-span.citation { 
+*.citation { 
   font-family: "Book Antiqua", "Palatino Linotype", serif;
-  color: #004a4d;
 }
 
 a {

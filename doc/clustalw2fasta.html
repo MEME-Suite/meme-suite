@@ -1,59 +1,89 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
-                      "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"
->
+<!DOCTYPE html>
 <html>
   <head>
-    <title>clustalw2fasta</title>
-    <link href="./meme-suite.css" rel="stylesheet" type="text/css" />
-    <link rel="icon" type="image/png" href="../images/memesuite_icon.png">
+    <meta charset="utf-8">
+    <title>clustalw2fasta - MEME Suite</title>
+    <link rel="icon" type="image/png" href="images/memesuite_icon.png">
+    <link href="meme-suite-docs.css" rel="stylesheet" type="text/css">
+    <link href="menu.css" rel="stylesheet" type="text/css">
+    <script src="menu-data.js"></script>
+    <script src="menu.js"></script>
   </head>
   <body>
-    <div id="main">
-      <script src="./meme-suite-logo.js" type="text/javascript">></script>
-      <h1>clustalw2fasta</h1>
+    <div id="menu" class="menu_container"></div>
+    <div class="page_container">
+      <div class="memesuitelogo">
+        <h1>The MEME Suite</h1>
+        <h2>Motif-based sequence analysis tools</h2>
+      </div>
+      <h2>clustalw2fasta</h2>
+      <div class="usage">
+        <h3>Usage:</h3>
+        <code>clustalw2fasta [options] &lt;alignment file&gt;</code>
+      </div>
+      
+      <h3>Description</h3>
+      <div class="indent">
+        <p>This program converts a multiple alignment in clustalw
+        format into a FASTA file.</p>
+      </div>
 
-      <p><b>Usage:</b> <code>clustalw2fasta [options] &lt;<i>alignment
-      file</i>&gt;</code></p>
+      <h3>Input</h3>
+      <div class="indent">
+        <h4>Alignment File</h4>
+        <p>A file containing one or more aligned sequences in
+        <a href="clustalw-format.html">Clustalw format</a>.</p>
+      </div>
 
-      <p><b>Description:</b></p>
-      <p>This program converts a multiple alignment in clustalw
-      format into a FASTA file.
-      </p>
+      <h3>Output</h3>
+      <div class="indent">
+        <p>Writes <a href="fasta-format.html">FASTA formatted</a> sequences to
+        standard output.</p>
+        <p>The program outputs each of the sequences in the multiple
+        alignment.</p>
+      </div>
 
-      <p><b>Input:</b></p>
-
-      <ul>
-      <li>&lt;<i>clustalw file</i>&gt; - a file containing one or more
-      aligned sequences in <a href="clustalw-format.html">Clustalw format</a>.</li>
-      </ul>
-
-      <p><b>Output:</b></p>
-      <p>
-      The program prints to standard output each of the sequences in the
-      multiple alignment, in <a href="fasta-format.html">FASTA format</a>.
-      </p>
-
-      <p><b>Options:</b></p>
-
-      <ul>
-      <li>
-      -consensus &lt;<i>threshold</i>&gt; - Rather than printing each of
-      the sequences to the FASTA file, the program prints their consensus,
-      with gaps (hyphens) inserted whenever the consensus character occurs
-      in less than &lt;<i>threshold</i>&gt;% of the sequences.</li>
-
-      <li>
-      -nogap - Do not include gap characters in the output.</li>
-
-      <li>
-      -seqorder  &lt;<i>seqorder filename</i>&gt; - Output the sequences in the order
-      given in the &lt;<i>seqorder filename</i>&gt; file.  This file must contain
-      a superset of the sequences in the Clustalw alignment file.
-
-      </ul>
-
-      <p><b>Bugs:</b> None known.</p>
-
+      <h3>Options</h3>
+      <div class="indent">
+        <table class="options">
+          <thead>
+            <tr>
+              <th>Option</th>
+              <th>Parameter</th>
+              <th>Description</th>
+              <th>Default Behaviour</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th colspan="4">Input/Output</th>
+            </tr>
+            <tr>
+              <td class="popt">-consensus</td><td><span class="pdat">threshold</span></td>
+              <td>Rather than printing each of the sequences to the FASTA file,
+              the program prints their consensus, with gaps (hyphens) inserted
+              whenever the consensus character occurs in less than
+              <span class="pdat">threshold</span>% of the sequences.</td>
+              <td>Output the sequences as normal.</td>
+            </tr>
+            <tr>
+              <td class="popt">-nogap</td><td></td>
+              <td>Do not include gap characters in the output.</td>
+              <td>Include the gap characters.</td>
+            </tr>
+            <tr>
+              <td class="popt">-seqorder</td><td><span class="pdat">seqorder&nbsp;filename</span></td>
+              <td>Output the sequences in the order given in the
+              <span class="pdat">seqorder&nbsp;filename</span> file. This file must
+              contain a superset of the sequences in the Clustalw alignment
+              file.</td>
+              <td>Output the sequences in the same order that they appear in
+              the input.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </body>
 </html>
+

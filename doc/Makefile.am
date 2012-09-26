@@ -35,8 +35,6 @@ copyright.html: copyright.html.in ../COPYING Makefile
 # XML source files
 # Included in distribution, but not installed.
 COMMON_XML = \
-  clustalw2phylip.xml \
-  compute-prior-dist.xml \
   create-priors.xml \
   draw-mhmm.xml \
   fasta-get-markov.xml \
@@ -70,8 +68,6 @@ COMMON_IN_FILES = \
 # Files generated from XML source
 # Not included in distribution, but installed.
 COMMON_BUILT_DOC = \
-  clustalw2phylip.html \
-  compute-prior-dist.html \
   create-priors.html \
   draw-mhmm.html \
   fasta-get-markov.html \
@@ -114,7 +110,9 @@ COMMON_DOC = \
   chen2meme.html \
   cite.html \
   clustalw2fasta.html \
+  clustalw2phylip.html \
   clustalw-format.html \
+  compute-prior-dist.html \
   copyright.html \
   dreme.html \
   dreme-tutorial.html \
