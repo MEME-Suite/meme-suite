@@ -35,8 +35,6 @@ copyright.html: copyright.html.in ../COPYING Makefile
 # XML source files
 # Included in distribution, but not installed.
 COMMON_XML = \
-  create-priors.xml \
-  draw-mhmm.xml \
   fasta-get-markov.xml \
   fasta-io.xml \
   fimo.xml \
@@ -68,8 +66,6 @@ COMMON_IN_FILES = \
 # Files generated from XML source
 # Not included in distribution, but installed.
 COMMON_BUILT_DOC = \
-  create-priors.html \
-  draw-mhmm.html \
   fasta-get-markov.html \
   fasta-io.html \
   fimo.html \
@@ -114,6 +110,8 @@ COMMON_DOC = \
   clustalw-format.html \
   compute-prior-dist.html \
   copyright.html \
+  create-priors.html \
+  draw-mhmm.html \
   dreme.html \
   dreme-tutorial.html \
   fasta-format.html \
