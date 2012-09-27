@@ -35,9 +35,6 @@ copyright.html: copyright.html.in ../COPYING Makefile
 # XML source files
 # Included in distribution, but not installed.
 COMMON_XML = \
-  fimo.xml \
-  fitevd.xml \
-  gendb.xml \
   getsize.xml \
   mcast.xml \
   meme-io.xml \
@@ -64,9 +61,6 @@ COMMON_IN_FILES = \
 # Files generated from XML source
 # Not included in distribution, but installed.
 COMMON_BUILT_DOC = \
-  fimo.html \
-  fitevd.html \
-  gendb.html \
   getsize.html \
   mcast.html \
   meme-io.html \
@@ -114,6 +108,9 @@ COMMON_DOC = \
   fasta-get-markov.html \
   fasta-io.html \
   fasta-subsample.html \
+  fimo.html \
+  fitevd.html \
+  gendb.html \
   glam2.css \
   glam2format_man.html \
   glam2mask_man.html \
