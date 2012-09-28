@@ -159,7 +159,7 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_score">
-      <p>This is the score threshold for determining if a sequence contains a match to this motif.</p>
+      <p>This is the score threshold (in bits) for determining if a sequence contains a match to this motif.</p>
       <p>When score optimization is enabled, this column lists the score
       threshold that gives the best <i>p</i>-value. Otherwise it
       shows the smallest score found that was above the minimum score threshold
@@ -338,11 +338,11 @@
       <div>
         <div style="float:left; width:70%">
           <h4 id="graph_sec">Motif Probability Graph (score &ge; <span 
-              id="ins_score2"></span> bits)&nbsp;<div class="help" 
+              id="ins_score2"></span>)&nbsp;<div class="help" 
               onclick="help_popup(this, 'pop_prob_graph')"></div></h4>
           <script>
             $("ins_score2").innerHTML = (data['options']['optimize_score']) ? 
-            "optimal above " + data['options']['score'] : data['options']['score'];
+            "optimal score threshold (bits) for given motif" : data['options']['score'] + " bits";
           </script>
           <div class="graph_box">
             <div id="pop_peak" class="pop_graph_peak"></div>
