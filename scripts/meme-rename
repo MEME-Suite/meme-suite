@@ -18,7 +18,7 @@ if ($#argv < 1) then
 	Copy HTML files from MEME Suite programs to files with
 	distinct names to make it easier to share them:
 		<dest>/<program>.<last_dir>.html
-	where <dir> is the last directory on the path, and
+	where <last_dir> is the last directory on the path, and
 	<program> is the name of the MEME Suite program.
 
 USAGE

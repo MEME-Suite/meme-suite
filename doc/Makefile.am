@@ -87,6 +87,7 @@ COMMON_BUILT_DOC = \
   getsize.html \
   mcast.html \
   meme-io.html \
+  meme-rename.html \
   mhmm.html \
   mhmme.html \
   mhmms.html \

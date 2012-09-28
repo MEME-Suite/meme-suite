@@ -127,6 +127,7 @@ BUILT_UTILS = \
 UTILS = \
   download \
   hypergeometric.py \
+  meme-rename \
   plotgen \
   prior_utils.pl \
   read_fasta_file.pl \
@@ -263,6 +264,7 @@ EXTRA_DIST = \
   hypergeometric-dynamicprog.pl \
   JsonRdr.pm \
   JsonWr.pm \
+  meme-rename \
   MemeSAX.pm \
   MotifInDremeXML.pm \
   MotifInMemeXML.pm \
