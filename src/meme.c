@@ -121,7 +121,6 @@ int main(
 
   /* initialize everything from the command line */
   char *output_dirname = NULL;
-  //BOOLEAN all_widths;
   init_meme(
     argc, argv, &model, &best_model,
     &dataset, &neg_dataset, text_filename, &output_dirname, &text_output
@@ -139,10 +138,11 @@ int main(
   //
   nmotifs = dataset->nmotifs;		/* number of motifs to find */
   if (!no_print && TEXT_ONLY==FALSE) {
-    //Resize(motif_summaries, nmotifs, MOTIF_SUMMARY);
+    // Resize(motif_summaries, nmotifs, MOTIF_SUMMARY);
     // Use calloc so that all pointers in summaries are NULL.
     motif_summaries = calloc((size_t)nmotifs, sizeof(MOTIF_SUMMARY));
   }
+
   for (imotif=1; imotif<=nmotifs; imotif++) {
 
     S_POINT *s_points = NULL;		/* array of starting points */
@@ -170,7 +170,7 @@ int main(
       s_points = get_starts(dataset, model, e_cons, &n_starts);
       if (n_starts == 0) break; 	/* leave loop if no starts found */
     } else {
-      // NEW MEME: get next mask
+      // NEW MEME: get the number of masks
       n_starts = get_num_strings(dataset->masks);
     }
 
@@ -186,7 +186,7 @@ int main(
     /* Make sure everybody has something to do. */
     if (start_start >= n_starts) start_start = n_starts-1;
 
-    /* Divide the various starting points among processors. */
+    /* Divide the various starting points (or masks) among processors. */
     for (i_start=start_start; i_start < n_starts; i_start += incr) {
 #else
     for (i_start=0; i_start<n_starts; i_start++) {
@@ -233,12 +233,12 @@ int main(
                 "\nPREDICTED SITES AFTER EM FROM STARTING POINT WITH W = %i AND"
                 " NSITES = %f:\n", s_point->w0, s_point->nsites0); //model->w, n_psites);
         print_site_array(pred_sites, n_psites, stdout, model->w, dataset);
-        double sig = dataset->objfun==Ev ? model->logev : model->logpv;
+        double sig = model->logev;
         fprintf(stdout, "MODEL SIGNIFICANCE = %f\n", sig);
       } 
 
       // save model if best so far
-      double sig = dataset->objfun==Ev ? model->logev : model->logpv;
+      double sig = model->logev;
       if (sig < best_sig) {
         SWAP(MODEL*, model, best_model);	/* save model as best_model */
         best_sig = sig;				// new best significance
@@ -248,8 +248,13 @@ int main(
 
     /* found the best model */
     SWAP(MODEL*, model, best_model);
+
+    // Set the number of multiple tests in the global and in the model.
     if (!meme_classic) {
-      model->n_mult_tests = get_n_mult_tests();		// set mult tests for this model (on this processor)
+#ifdef PARALLEL
+      if (mpMyID() >= n_starts) set_n_mult_tests(0);	// This processor was redundant!
+#endif
+      model->n_mult_tests = get_n_mult_tests();	// set mult tests for this model (on this processor)
     }
 
 #ifdef PARALLEL
@@ -258,6 +263,7 @@ int main(
 
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past reduction\n", mpMyID()); fflush(stderr);
+    fprintf(stderr, "%d: n_mult_tests %.0f\n", mpMyID(), model->n_mult_tests); fflush(stderr);
 #endif 
 #endif /* PARALLEL */
 
@@ -311,7 +317,7 @@ int main(
     if (dataset->max_time && imotif<nmotifs) { 	/* considering another motif */
       stop_time = myclock()/1E6;		/* current time */
 #ifdef PARALLEL
-      /* use stop_time from process 0 to avoid it stopping while others continue*/
+      /* use stop_time from process 0 to avoid it stopping while others continue */
 #ifdef DEBUG_PARALLEL
       fprintf(stderr, "%d: time broadcast size %d\n", mpMyID(),sizeof(stop_time)); fflush(stderr);
 #endif 

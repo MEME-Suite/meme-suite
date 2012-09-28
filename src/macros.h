@@ -436,6 +436,7 @@ typedef int BOOLEAN;
 #include "mp.h"
 // #define printf printf("node %d: ", mpMyID()); fflush(stdout); printf
 #define printf if (mpMyID() == 0) printf
+#define fputc if (mpMyID() == 0) fputc 
 //#define fprintf fprintf(stderr, "node %d: ", mpMyID()); fflush(stderr); fprintf //
 #ifndef DEBUG_PARALLEL
 #define fprintf if (mpMyID() == 0) fprintf

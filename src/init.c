@@ -46,7 +46,7 @@ static int dna_max_key = 7;
 static int prot_min_key = 3;
 static int prot_max_key = 4;
 static int kmer = 0;			// preserve k-mers when shuffling positive dataset
-static int dna_kmer = 4;		// default for DNA
+static int dna_kmer = 2;		// default for DNA
 static int protein_kmer = 1;		// default for protein
 static int n_copies = 0;		// make one shuffled copy of each positive sequence
 static int def_n_copies = 1;
@@ -229,10 +229,10 @@ void init_meme(
      DATA_OPTN(1, mink, <mink>, \t\tminimum number of key positions to use in mask, min_key = atoi(_OPTION_));
      DATA_OPTN(1, maxk, <maxk>, \t\tmaximum number of key positions to use in mask, max_key = atoi(_OPTION_));
      DATA_OPTN(1, mask, <mask>, \t\tuse just the given mask in search for starts, mask = _OPTION_);
-     DATA_OPTN(1, kmer, <kmer>, \t\tpreserve <kmer> frequencies when shuffling\n\t\t\t\t(default: dna=4; protein=1), kmer = atoi(_OPTION_));
+     DATA_OPTN(1, kmer, <kmer>, \t\tpreserve <kmer> frequencies when shuffling\n\t\t\t\t(default: dna=2; protein=1), kmer = atoi(_OPTION_));
      DATA_OPTN(1, ncopies, <ncopies>, \tmake <ncopies> shuffled copies of each seq, n_copies = atoi(_OPTION_));
      FLAG_OPTN(1, no_psp, \t\tdo not use psp, use_psp = FALSE);
-     DATA_OPTN(1, slack, <slack>, \tscale PSP to range [slack/2 1-slack/2], psp_slack=atof(_OPTION_));
+     DATA_OPTN(1, slack, <slack>, \tscale PSP to range [slack/2:1-slack/2], psp_slack=atof(_OPTION_));
      FLAG_OPTN(1, use_fet, \t\tuse FET in discretization step with -f dse; (default: use MW), use_fet = TRUE);
      //USAGE(\t=====================EXPERIMENTAL=================================);
      DATA_OPTN(EXP, psp2, <pspfile>, \tname of 2-stranded positional priors file\n\t\t\t\t(requires -revcomp), pspfile = _OPTION_;psp2 = TRUE);
@@ -499,7 +499,10 @@ void init_meme(
 
   /* read in known motifs file */
   if (mfile) {
-    FILE  *fdata = fopen(datafile, "r"); //FIXME CEG check for errors
+    FILE *fdata;
+    if ((fdata = fopen(datafile, "r")) == NULL) {
+      die("Error opening known motifs file: %s\n", datafile);
+    }
     dataset->nkmotifs = read_motifs(fdata, mfile, dataset->motifs, FALSE, NULL);
     nmotifs = dataset->nkmotifs;
     prob = 0;				/* don't sample starts */
@@ -1002,8 +1005,12 @@ void init_meme(
       // Create the name of the text output file 
       // "<dir>/text_filename/" and open it for writing
       char *path = make_path_to_file(*output_dirname, text_filename);
-      *text_output = fopen(path, "w"); //FIXME CEG check for errors
+      if ((*text_output = fopen(path, "w")) == NULL) {
+        die("Error opening text output file: %s\n", path);
+      }
       myfree(path);
+    } else {
+      *text_output = fopen("/dev/null", "w");		// For when DEBUG_PARALLEL is on
     }
   }
 
