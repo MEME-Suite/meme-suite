@@ -93,13 +93,14 @@ int main(
   int n_starts = 0;		/* number of starting points or masks */
   int nmotifs;			/* number of to find */
   double stop_time=0, m1time=0;	/* time when stopped, for motif 1 (secs) */
-  char *mask = NULL;		// mask for starting points (NEW MEME)
+  char * mask = NULL;		// mask for starting points (NEW MEME)
   char * text_filename = "meme.txt";
   char * xml_filename = "meme.xml";
   char * stylesheet_filename = "meme-to-html.xsl";
   char * helpimg_filename = "help.gif";
   char * html_filename = "meme.html";
-  FILE *text_output = NULL; /* File for text output */
+  FILE * text_output = NULL; /* File for text output */
+  FILE * stderr_sav = NULL;
 
 #ifdef PARALLEL
   int start_start, incr;
@@ -125,6 +126,21 @@ int main(
     argc, argv, &model, &best_model,
     &dataset, &neg_dataset, text_filename, &output_dirname, &text_output
   );
+
+#ifdef DEBUG_PARALLEL
+  // put stderr in separate files for each node: node_#.stderr.txt
+  char *err_file_name = NULL;
+  if (!TEXT_ONLY) {
+    Resize(err_file_name, strlen(output_dirname) + 100, char);
+    sprintf(err_file_name, "%s/node_%d.stderr.txt", output_dirname, mpMyID());
+  } else {
+    Resize(err_file_name, 100, char);
+    sprintf(err_file_name, "node_%d.stderr.txt", mpMyID());
+  }
+  stderr_sav = stderr;
+  stderr = fopen(err_file_name, "w");
+  myfree(err_file_name);
+#endif 
 
   // Print the command line and dataset information.
   if (!no_print) 
@@ -203,6 +219,7 @@ int main(
       } else {
         // NEW MEME: get the next mask
         mask = get_nth_string(i_start, dataset->masks);
+fprintf(stderr, "mask %s\n", mask);
       }
 
       /* Count iters per loop. */
@@ -233,8 +250,7 @@ int main(
                 "\nPREDICTED SITES AFTER EM FROM STARTING POINT WITH W = %i AND"
                 " NSITES = %f:\n", s_point->w0, s_point->nsites0); //model->w, n_psites);
         print_site_array(pred_sites, n_psites, stdout, model->w, dataset);
-        double sig = model->logev;
-        fprintf(stdout, "MODEL SIGNIFICANCE = %f\n", sig);
+        fprintf(stdout, "MODEL SIGNIFICANCE = %f\n", model->logev);
       } 
 
       // save model if best so far
@@ -259,7 +275,7 @@ int main(
 
 #ifdef PARALLEL
     /* Do the reduction. */
-    reduce_across_models(model, dataset->alength);
+    reduce_across_models(model, dataset);
 
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past reduction\n", mpMyID()); fflush(stderr);
@@ -267,7 +283,7 @@ int main(
 #endif 
 #endif /* PARALLEL */
 
-    // Compute E-value of motif in NEW MEME.
+    // Adjust E-value of motif in NEW MEME.
     if (!meme_classic) {
       model->logev = model->logpv + log(model->n_mult_tests);
     }
@@ -319,7 +335,7 @@ int main(
 #ifdef PARALLEL
       /* use stop_time from process 0 to avoid it stopping while others continue */
 #ifdef DEBUG_PARALLEL
-      fprintf(stderr, "%d: time broadcast size %d\n", mpMyID(),sizeof(stop_time)); fflush(stderr);
+      fprintf(stderr, "%d: time broadcast size %ld\n", mpMyID(),sizeof(stop_time)); fflush(stderr);
 #endif 
       mpBroadcast((void *)&stop_time, sizeof(stop_time), 0);
 #ifdef DEBUG_PARALLEL
@@ -515,6 +531,7 @@ int main(
 #ifdef PARALLEL
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At mpFinalize\n", mpMyID()); fflush(stderr);
+  stderr = stderr_sav;
 #endif
   mpFinalize();
 #endif

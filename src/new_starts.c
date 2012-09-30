@@ -1653,6 +1653,9 @@ void get_start_from_mask_and_run_em(
   double logp;
   HASH_TABLE pos_words = NULL;
 
+//FIXME
+  fprintf(stderr, "Entering get_start...\n");
+
   // Score words in positive dataset using the mask.
   if (! start_word) {
     //FIXME

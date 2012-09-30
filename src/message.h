@@ -150,7 +150,7 @@ extern void print_model(
 
 extern void reduce_across_models(
    MODEL *model,
-   int alength
+   DATASET *dataset
 );
 
 extern void balance_loop1(

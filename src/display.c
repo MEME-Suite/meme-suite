@@ -992,13 +992,13 @@ void print_theta(
 /**********************************************************************/
 void print_zij(
   DATASET *dataset,     /* the dataset */
-  MODEL *model        /* the model */
+  MODEL *model,         /* the model */
+  FILE *out		// output stream
 )
 {
   int i, j;
   int n_samples = dataset->n_samples;
   SAMPLE **samples = dataset->samples;
-  FILE *out=stdout;
 
   fprintf(out, "z_ij: lambda=%f ll=%f\n", model->lambda, model->ll);
   for (i=0; i<n_samples; i++) {     /* sequence */
@@ -1031,7 +1031,7 @@ void print_zij(
     }
     fprintf(out, "\n");
   } /* sequence */
-  printf("\n");
+  fprintf(out, "\n");
 } /* print_zij */
 
 /**********************************************************************/
@@ -1047,18 +1047,18 @@ void print_wij(
   int n_samples = dataset->n_samples;
   SAMPLE **samples = dataset->samples;
 
-  printf("w_ij:\n");
+  fprintf(stderr, "w_ij:\n");
   for (i=0; i<n_samples; i++) {               /* sequence */
     int len = samples[i]->length;
     double *weights = samples[i]->weights;
-    printf(">%s\n", samples[i]->sample_name);
+    fprintf(stderr, ">%s\n", samples[i]->sample_name);
     for (j=0; j<len; j++) {                   /* position */
       int w = NINT(10 * weights[j]);
-      printf("%1x", w);
+      fprintf(stderr, "%1x", w);
     }
-    printf("\n");
+    fprintf(stderr,"\n");
   }
-  printf("\n");
+  fprintf(stderr, "\n");
 }
 
 /**********************************************************************/

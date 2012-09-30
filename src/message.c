@@ -1,19 +1,7 @@
-/*
- * $Id$
- * 
- * $Log$
- * Revision 1.1.1.1.2.1  2006/01/31 08:34:53  tbailey
- * Put FIXMEs where we branching search is messing up parallel MEME.
- *
- * Revision 1.1.1.1  2005/07/29 17:23:03  nadya
- * Importing from meme-3.0.14, and adding configure/make
- *
- */
-
 /***********************************************************************
 *								       *
 *	MEME++							       *
-*	Copyright 1996, The Regents of the University of California    *
+*	Copyright 1996-2012, The Regents of the University of California    *
 *	Author: Tim Bailey & Bill Grundy			        *
 *								       *
 ***********************************************************************/
@@ -155,8 +143,6 @@ void balance_loop1(SAMPLE **samples, int n_samples)
  * other nodes, those nodes have to store their own pointers and then
  * restore them after the broadcast.
  *
- * The maxima array is also saved and restored here.
- *
  **********************************************************************/
 
 void save_theta_ptrs(MODEL *model, int save_or_restore)
@@ -165,21 +151,17 @@ void save_theta_ptrs(MODEL *model, int save_or_restore)
   static THETA saved_logtheta;
   static THETA saved_logtheta_rc;
   static THETA saved_obs;
-  static P_PROB saved_maxima;
 
   if (save_or_restore == 1) { 		/* Save the theta matrix pointer */
     saved_theta = model->theta;
     saved_logtheta = model->logtheta;
     saved_logtheta_rc = model->logtheta_rc;
     saved_obs = model->obs;
-    saved_maxima = model->maxima;
   } else {
     model->theta = saved_theta;
     model->logtheta = saved_logtheta;
     model->logtheta_rc = saved_logtheta_rc;
     model->obs = saved_obs;
-    model->maxima = saved_maxima;
-    Resize(model->maxima, model->nsites_dis, p_prob);
   }
 } /* save_theta_ptrs */
 
@@ -280,7 +262,7 @@ void max_packets (void *f_data, void *f_result, int *f_length,
  **********************************************************************/
 void reduce_across_models(
    MODEL *model,
-   int alength
+   DATASET *dataset
 )
 {
   static int init;
@@ -289,6 +271,7 @@ void reduce_across_models(
   REDUCE_PACKET a_packet, best_packet;
   double theta_matrix[MAXALPH * (MAXSITE + 1)];
   double obs_matrix[MAXALPH * (MAXSITE + 1)];
+  int alength = dataset->alength;
 
   /* Add up the number of EM iterations from each node. */
   mpReduceAdd(&(model->iter));
@@ -298,9 +281,9 @@ void reduce_across_models(
 
   /* Package the best model's sig together with the processor ID. */
   a_packet.data = model->logev;
+  a_packet.ID = (double)mpMyID();
   a_packet.s_width = model->pw;
   a_packet.s_nsites = model->psites;
-  a_packet.ID = (double)mpMyID();
     
   /*fprintf(stdout, "%d: Prior score=%g\n", mpMyID(), a_packet.data);*/
 
@@ -322,7 +305,11 @@ void reduce_across_models(
 
   /* The losers store their theta matrix and maxima pointers so they don't get
      overwritten in the upcoming broadcast. */
-  if (mpMyID() != (int)best_packet.ID) save_theta_ptrs(model, 1);
+  P_PROB saved_maxima = NULL;
+  if (mpMyID() != (int) best_packet.ID) {
+    save_theta_ptrs(model, 1);
+    saved_maxima = model->maxima;
+  }
 
   /* Broadcast the best model from the winning ID. */
   mpBroadcast((void *)model, sizeof(MODEL), (int)best_packet.ID);
@@ -331,7 +318,11 @@ void reduce_across_models(
   fflush(stderr);*/
 
   /* After the broadcast, the losers restore their original pointers. */
-  if (mpMyID() != (int)best_packet.ID) save_theta_ptrs(model, 0);
+  if (mpMyID() != (int) best_packet.ID) {
+    save_theta_ptrs(model, 0);
+    model->maxima = saved_maxima;
+    Resize(model->maxima, model->nsites_dis, p_prob);
+  }
 
   /* The winner packages the theta matrix up into a linear array. */
   if (mpMyID() == (int)best_packet.ID)
@@ -345,12 +336,12 @@ void reduce_across_models(
   mpBroadcast((void *)model->maxima, sizeof(p_prob) * model->nsites_dis, 
 	      (int)best_packet.ID);
 
-  /*fprintf(stderr, "%d: Past theta broadcast.\n", mpMyID());
-  fflush(stderr);*/
-
   /* Everyone else unpacks the theta matrix. */
-  if (mpMyID() != (int)best_packet.ID)
+  if (mpMyID() != (int)best_packet.ID) {
     theta_packer(model, theta_matrix, obs_matrix, 0, alength);
+    // set up logtheta matrix (rather than messaging it)
+    convert_theta_to_log(model, dataset);
+  }
 }
 
 /**********************************************************************

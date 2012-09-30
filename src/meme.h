@@ -20,6 +20,7 @@
 #include "background.h"
 #include "string-list.h"
 
+
 /* conventions:
   ALL_CAPS  user defined type
   Vname   enum type value

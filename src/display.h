@@ -68,7 +68,8 @@ extern void print_theta(
 
 extern void print_zij(
   DATASET *dataset,			/* the dataset */
-  MODEL *model				/* the model */
+  MODEL *model,				/* the model */
+  FILE *outfile				// output stream
 );
 
 extern void print_wij(

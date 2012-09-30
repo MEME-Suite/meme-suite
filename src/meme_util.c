@@ -96,9 +96,9 @@ BOOLEAN init_model(
   model->psites = s_point->nsites0;
 
   if (PRINTALL) {
-    printf("component %2d: lambda= %8.6f ps= %8.0f\n",
+    fprintf(stderr, "component %2d: lambda= %8.6f ps= %8.0f\n",
       1, model->lambda, wps(dataset, w0));
-    print_theta(0, 2, model->psites, model->theta, model->w, 0, "", dataset, stdout);
+    print_theta(0, 2, model->psites, model->theta, model->w, 0, "", dataset, stderr);
   }
 
   /* init motif number */
@@ -857,7 +857,7 @@ void erase(
   int nsites_dis = model->nsites_dis;	// Save the correct number of sites.
   P_PROB maxima = model->maxima;	// Save the correct sites.
   if (! meme_classic) {			// NEW MEME
-    model->maxima = NULL;
+    model->maxima = NULL;		// will get resized in get_pY_over_thresh()
     // Get all sites matching the model over the threshold stored in it.
     get_pY_over_thresh(FALSE, model, dataset);
   }

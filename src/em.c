@@ -97,12 +97,11 @@ void em(
     if (iter > 0 && dataset->nkmotifs > 0) E_STEP = E_STEP0;
 
     if (PRINTALL) { 
-      printf("\niter %d\n", iter); 
-      print_theta(0, 1, model->psites, model->theta, model->w, 0, "", dataset, stdout);  
+      fprintf(stderr, "\niter %d\n", iter); 
+      print_theta(0, 1, model->psites, model->theta, model->w, 0, "", dataset, stderr);  
     }
     if ((!NO_STATUS) && ((iter % 10) == 0)) {
-      fprintf(stderr, 
-        "\rem: w=%4d, psites=%4.0f, iter=%4d ", w, model->psites, iter);
+      fprintf(stderr, "\rem: w=%4d, psites=%4.0f, iter=%4d ", w, model->psites, iter);
     }
 
     /* save current contents of theta */
@@ -110,7 +109,7 @@ void em(
 
     /* expectation step */
     model->ll = E_STEP(model, dataset);
-    if (PRINT_Z) print_zij(dataset, model);
+    if (PRINT_Z) print_zij(dataset, model, stderr);
 
     /* maximization step */
     M_STEP(model, dataset, priors, dataset->wnsites);
@@ -125,17 +124,17 @@ void em(
       double llr = ll1 - ll0;
       char *cons;
       cons = get_consensus(theta, w, dataset, 1, MINCONS); 
-      printf("iter=%d cons=%s w=%d nistes_obs=%6.1f ll=%12.2f delta_ll=%8.2f\n",
+      fprintf(stderr, "iter=%d cons=%s w=%d nistes_obs=%6.1f ll=%12.2f delta_ll=%8.2f\n",
         iter, cons, model->w, nsites_obs, model->ll, old_ll ? model->ll-old_ll : 0);
       myfree(cons);   
     }
     if (PRINTALL) {
       int n = model->nsites_dis;            /* number of sites */
-      printf("lambda= %8.6f (theta and obs)\n", model->lambda);
-      printf("obs: \n");
-      print_theta(0, 1, n, model->obs, model->w, 0, "", dataset, stdout);  
-      printf("freq: \n");
-      print_theta(0, 1, n, model->theta, model->w, 0, "", dataset, stdout);
+      fprintf(stderr, "lambda= %8.6f (theta and obs)\n", model->lambda);
+      fprintf(stderr, "obs: \n");
+      print_theta(0, 1, n, model->obs, model->w, 0, "", dataset, stderr);  
+      fprintf(stderr, "freq: \n");
+      print_theta(0, 1, n, model->theta, model->w, 0, "", dataset, stderr);
     }
 
     /* see if EM has converged */
@@ -194,16 +193,16 @@ static BOOLEAN check_convergence(
     }
   }
   euclid = sqrt(euclid);
-  if (PRINTALL || PRINT_LL) { printf(" d_theta = %f\n", euclid); }
+  if (PRINTALL || PRINT_LL) { fprintf(stderr, " d_theta = %f\n", euclid); }
 
   if (euclid < distance) {		/* converged? */
-    if (TRACE) printf("Converged to motif (< %g change) after %d iterations\n",
+    if (TRACE) fprintf(stderr, "Converged to motif (< %g change) after %d iterations\n",
       distance, iter+1);
     converged = TRUE;
   } else if (maxiter > 1 && iter == maxiter - 1) {
     /* Use fprintf to print from all nodes in parallel. */
     if (TRACE) {
-      fprintf(stdout, "Failed to converge after %d iterations!\n", maxiter);
+      fprintf(stderr, "Failed to converge after %d iterations!\n", maxiter);
     }
     converged = FALSE;
   } else {
