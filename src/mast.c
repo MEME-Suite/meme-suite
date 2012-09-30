@@ -1,37 +1,10 @@
-/*
- * $Id$
- * 
- * $Log$
- * Revision 1.5  2006/03/08 20:50:11  nadya
- * merge chamges from v3_5_2 branch
- *
- * Revision 1.4.4.2  2006/01/31 20:51:38  nadya
- * rm initialization for 'name'
- *
- * Revision 1.4.4.1  2006/01/31 20:22:48  nadya
- * init name with zeros
- *
- * Revision 1.4  2005/10/25 19:02:26  nadya
- * change c++ style comment to proper c
- *
- * Revision 1.3  2005/10/20 00:20:52  tbailey
- * *** empty log message ***
- *
- * Revision 1.2  2005/10/01 23:58:04  nadya
- * update documentation comment
- *
- * Revision 1.1.1.1  2005/07/29 18:06:43  nadya
- * Importing from meme-3.0.14, and adding configure/make
- *
- */
-
 /************************************************************************
 *                                                                       *
 *       MAST                                                            *
 *       Author: Timothy L. Bailey                                       *
 *                                                                       *
 *       Copyright                                                       *
-*       (1994 - 2001) The Regents of the University of California.      *
+*       (1994 - 2012) The Regents of the University of California.      *
 *       All Rights Reserved.                                            *
 *                                                                       *
 *       Permission to use, copy, modify, and distribute any part of     *

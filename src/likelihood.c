@@ -1,16 +1,3 @@
-/*
- * $Id$
- * 
- * $Log$
- * Revision 1.2  2005/10/25 19:06:39  nadya
- * rm old macro for Header, all info is taken care of by Id and Log.
- *
- * Revision 1.1.1.1  2005/07/29 00:21:43  nadya
- * Importing from meme-3.0.14, and adding configure/make
- *
- */
-
-/*#define DEBUG*/
 /**********************************************************************/
 /*
 	Likelihood and entropy functions.

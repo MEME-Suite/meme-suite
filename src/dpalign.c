@@ -1,17 +1,6 @@
-/*
- * $Id$
- * 
- * $Log$
- * Revision 1.1  2005/07/29 00:18:53  nadya
- * Initial revision
- *
- */
-
-/*#define DEBUG*/
-/* dpalign.c */
 /************************************************************************
 *	Copyright							*
-*	(1999) The Regents of the University of California.		*
+*	(1999-2012) The Regents of the University of California.		*
 *	All Rights Reserved.						*
 *	Author: Timothy L. Bailey
 *									*
@@ -128,22 +117,22 @@ char *dp_align(
 
 #ifdef DEBUG
   /* print the dp table */
-  printf("dp table\n");
+  fprintf(stderr, "dp table\n");
   for(i=-1; i<=m; i++) printf("%-3c %3.3s  ", i==0 ? '-' : i>0 ? unhash(eseq[i-1]) : ' ', " ");
-  printf("\n");
+  fprintf(stderr, "\n");
   for (i=0; i<=n; i++) {
-    printf("%3c ", i>0 ? seq1[i-1] : '-');
+    fprintf(stderr, "%3c ", i>0 ? seq1[i-1] : '-');
     for (j=0; j<=m; j++) {
-      printf("%3.0f %3.0f  ", dpt[i][j].g, dpt[i][j].f);
+      fprintf(stderr, "%3.0f %3.0f  ", dpt[i][j].g, dpt[i][j].f);
     }
-    printf("\n");
-    printf("%3.3s ", " ");
+    fprintf(stderr, "\n");
+    fprintf(stderr, "%3.3s ", " ");
     for (j=0; j<=m; j++) {
-      printf("%3.0f %3.0f  ", dpt[i][j].e, dpt[i][j].v);
+      fprintf(stderr, "%3.0f %3.0f  ", dpt[i][j].e, dpt[i][j].v);
     }
-    printf("\n\n");
+    fprintf(stderr, "\n\n");
   }
-  printf("best_i = %d best_j = %d\n", best_i, best_j);
+  fprintf(stderr, "best_i = %d best_j = %d\n", best_i, best_j);
 #endif
 
   /* 
@@ -167,7 +156,7 @@ char *dp_align(
   } /* endgap */
   for (i=endgaps?n:best_i, j=endgaps?m:best_j; i>0 && j>0 && k<=m+n; ) {
 #ifdef DEBUG
-    printf("i %d j %d k %d e %f f %f g %f v %f gt %d %c %c\n", i,j,k,
+    fprintf(stderr, "i %d j %d k %d e %f f %f g %f v %f gt %d %c %c\n", i,j,k,
       dpt[i][j].e, dpt[i][j].f, dpt[i][j].g, dpt[i][j].v, gaptype, seq1[i-1], 
       unhash(eseq[j-1]));
 #endif
@@ -340,9 +329,9 @@ char **dp_ma_motif_seqs(
 
 #ifdef DEBUG
   /* print alignment */
-  printf("alignment:\n");
-  printf("%10.10s .%s\n", "motif", alignment[0]);
-  for (i=1; i<n+1; i++) printf("%10.10s .%s\n", names[i-1], alignment[i]);
+  fprintf(stderr, "alignment:\n");
+  fprintf(stderr, "%10.10s .%s\n", "motif", alignment[0]);
+  for (i=1; i<n+1; i++) fprintf(stderr, "%10.10s .%s\n", names[i-1], alignment[i]);
 #endif
 
   /* free up all space */

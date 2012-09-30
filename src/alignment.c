@@ -546,7 +546,7 @@ OBJECT_LIST_T* get_alignment_column_freqs_list
 	alignment_col,
 	num_leaves
       );
-      printf("%s %g %g\n", alignment_col, f, f/total_counts);
+      fprintf(stderr, "%s %g %g\n", alignment_col, f, f/total_counts);
       myfree(alignment_col);
 #endif
     } // get frequencies

@@ -1,13 +1,7 @@
-/*
- * $Id$
- * 
- * $Log$
- */
-
 /****************************************************************************
 *                                                                           *
 *       MEME++                                                              *
-*       Copyright 1994-1999, The Regents of the University of California    *
+*       Copyright 1994-2012, The Regents of the University of California    *
 *       Author: Timothy L. Bailey                                           *
 *                                                                           *
 ****************************************************************************/
@@ -56,6 +50,7 @@ static void add_x_tuples(
 );
 
 static void print_prob(
+  FILE *outfile,				// output stream
   double *a_p,					/* tuple->prob assoc. array */
   int n,					/* widest tuple */
   char *tuple,					/* call with "" */
@@ -210,15 +205,15 @@ double *read_markov_model(
   /* get conditional probabilities */
   for (i=1, ntuples=0; i<=maxw; i++) ntuples+= pow(alen, i);
 #ifdef DEBUG
-  printf("tuple probs:\n");
-  print_prob(a_p, maxw, "", 0, alpha);
+  fprintf(stderr, "tuple probs:\n");
+  print_prob(stderr, a_p, maxw, "", 0, alpha);
 #endif
   a_cp = get_cond_prob(a_p, ntuples, add_x);
 
   /* print the probabilities */
 #ifdef DEBUG
-  printf("conditional probs:\n");
-  print_prob(a_cp, maxw, "", 0, alpha);
+  fprintf(stderr, "conditional probs:\n");
+  print_prob(stderr, a_cp, maxw, "", 0, alpha);
 #endif
 
   // cleanup before return
@@ -302,12 +297,8 @@ double *get_markov_from_sequence(
   /* average reverse complement probabilities together if requested */
   if (rc) average_rc(1, a_p, maxw, "", 0, alpha); 
 
-  //print_prob(a_p, maxw, "", 0, alpha);
-
   /* get conditional probabilities */
   double *a_cp = get_cond_prob(a_p, ntuples, FALSE);
-
-  //print_prob(a_cp, maxw, "", 0, alpha);
 
   return(a_cp);
 
@@ -418,6 +409,7 @@ static void average_rc(
 */
 /***************************************************************************/
 static void print_prob(
+  FILE *outfile,				// output stream
   double *a_p,					/* tuple->prob assoc. array */
   int n,					/* widest tuple */
   char *tuple,					/* call with "" */
@@ -436,9 +428,9 @@ static void print_prob(
     /* append letter to tuple */
     strcpy(t, tuple); t[tuplew] = alpha[i]; t[tuplew+1] = '\0';
     /* print tuple and probability */
-    if (a_p[s2i(t)]) printf("%10s %8.4f\n", t, a_p[s2i(t)]);
+    if (a_p[s2i(t)]) fprintf(outfile, "%10s %8.4f\n", t, a_p[s2i(t)]);
     /* recur */
-    print_prob(a_p, n-1, t, tuplew+1, alpha);
+    print_prob(outfile, a_p, n-1, t, tuplew+1, alpha);
   } /* letter */
   myfree(t);
 
@@ -728,7 +720,7 @@ int main(
   double *a_cp = get_markov_from_sequence(seq, alpha, rc, order);
 
   printf("# conditional probabilities\n");
-  print_prob(a_cp, order+1, "", 0, alpha);
+  print_prob(stdout, a_cp, order+1, "", 0, alpha);
 
   log_cum_back(seq, a_cp, order, logcumback);
   for (i=0; i<len; i++) printf("%c %f %f\n", seq[i], exp(logcumback[i]), 

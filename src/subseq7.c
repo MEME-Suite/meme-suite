@@ -459,9 +459,6 @@ void get_pY_over_thresh(
 	maxima[n_sites].y = j;
 	maxima[n_sites].ic = 0;			// ignored
 	maxima[n_sites].prob = pY[j];
-#ifdef DEBUG_PARALLEL
-	fprintf(stderr, "new: maxima %d %15.2e x %d y %d\n", n_sites, maxima[n_sites].prob, maxima[n_sites].x, maxima[n_sites].y);
-#endif
 	n_sites++;
       }
     } /* subsequence */

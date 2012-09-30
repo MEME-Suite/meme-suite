@@ -1,26 +1,7 @@
-/*
- * $Id$
- * 
- * $Log$
- * Revision 1.3  2006/03/08 20:50:11  nadya
- * merge chamges from v3_5_2 branch
- *
- * Revision 1.2.4.1  2006/01/24 20:44:08  nadya
- * update copyright
- *
- * Revision 1.2  2005/10/25 19:06:39  nadya
- * rm old macro for Header, all info is taken care of by Id and Log.
- *
- * Revision 1.1.1.1  2005/07/29 17:26:42  nadya
- * Importing from meme-3.0.14, and adding configure/make
- *
- */
-
-/*#define DEBUG*/
 /***********************************************************************
 *                                                                      *
 *       MEME++                                                         *
-*       Copyright 1994-2006, The Regents of the University of California *
+*       Copyright 1994-2012, The Regents of the University of California *
 *       Author: Timothy L. Bailey                                      *
 *                                                                      *
 ***********************************************************************/
@@ -215,9 +196,9 @@ THETA init_map(
 #ifdef DEBUG
     for (i=0; i<=alength; i++) {
       for (j=0; j<=alength; j++) {
-        printf("%3g ", map[i][j]);
+        fprintf(stderr, "%3g ", map[i][j]);
       }
-      printf("\n");
+      fprintf(stderr, "\n");
     }
 #endif
   } /* lo */

@@ -40,14 +40,12 @@ void mpInit(
     MPI_Errhandler_set(MPI_COMM_WORLD, MPI_ERRORS_RETURN);
   */
 
-#ifdef DEBUG
+#ifdef DEBUG_PARALLEL
   { 
     int rank, namelen;
     char processor_name[MPI_MAX_PROCESSOR_NAME];
     MPI_Comm_rank(MPI_COMM_WORLD, &rank);
     MPI_Get_processor_name(processor_name,&namelen);
-
-#undef fprintf
     fprintf(stderr, "howdy %d %s\n", rank, processor_name);
   }
 #endif
