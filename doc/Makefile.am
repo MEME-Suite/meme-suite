@@ -48,7 +48,6 @@ COMMON_XML = \
   getsize.xml \
   mcast.xml \
   meme-io.xml \
-  meme-rename.xml \
   mhmm.xml \
   mhmme.xml \
   mhmms.xml \
@@ -88,7 +87,6 @@ COMMON_BUILT_DOC = \
   getsize.html \
   mcast.html \
   meme-io.html \
-  meme-rename.html \
   mhmm.html \
   mhmme.html \
   mhmms.html \
@@ -151,6 +149,7 @@ COMMON_DOC = \
   meme-chip.html \
   meme-format.html \
   meme-install.html \
+  meme-rename.html \
   meme-suite-logo.js \
   meme-suite.css \
   meme-suite-docs.css \
