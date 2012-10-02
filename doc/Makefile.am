@@ -48,6 +48,7 @@ COMMON_XML = \
   getsize.xml \
   mcast.xml \
   meme-io.xml \
+  meme-rename.xml \
   mhmm.xml \
   mhmme.xml \
   mhmms.xml \
