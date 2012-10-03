@@ -117,7 +117,6 @@ COMMON_DOC = \
   glam2_alphabet.html \
   glam2_dirichlet.html \
   glam2_man.html \
-  glam2-template-header.js \
   GLAM2_method.pdf \
   glam2_ref.html \
   glam2_tut.html \
