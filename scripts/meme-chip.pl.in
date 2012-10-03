@@ -1177,6 +1177,6 @@ sub main {
   &output($opts, $registry, $seqs, \@db_counts, \@motifs, $align);
   print $progress_log "Done\n";
   close($progress_log);
-  $logger->trace("done");
+  $logger->trace("done") if $logger;
 }
 
