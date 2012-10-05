@@ -188,7 +188,7 @@ sub check_parameters {
   $d{CENTRIMO_SCORE} = $utils->param_num($q, 'centrimo_score', undef, undef, 5);
   # Get the optional maximum central window
   if ($utils->param_bool($q, 'centrimo_maxreg_enable')) {
-    $d{CENTRIMO_MAXREG} = $utils->param_int($q, 'centrimo_maxreg', 1, undef, 200);
+    $d{CENTRIMO_MAXREG} = $utils->param_num($q, 'centrimo_maxreg', 1, undef, 200);
   }
   # get the maximum central enrichment E-value to report
   $d{CENTRIMO_ETHRESH} = $utils->param_num($q, 'centrimo_ethresh', 0, undef, 10);

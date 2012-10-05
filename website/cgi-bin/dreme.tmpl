@@ -94,7 +94,7 @@
             </p>
           </div>
           <div class="meme">
-          <form enctype="multipart/form-data" method="POST" action="dreme.cgi" onsubmit="return check()">
+          <form enctype="multipart/form-data" method="POST" action="dreme.cgi" novalidate onsubmit="return check()">
             <fieldset>
               <legend>Data Submission Form</legend>
               <p class="meme">Discover short regular expression motifs.</p> 
@@ -194,7 +194,7 @@
                   &le;
                   <!-- without html 5 support this is just a text field -->
                   <input type="number" name="limit_evalue" id="limit_evalue" 
-                    class="meme" step="0.05" value="0.05" size="4"> 
+                    class="meme" step="any" value="0.05" min="0" size="4"> 
                   <div class="help" onclick="help_popup(this, 'pop_limit_evalue')"></div><br/>
                   <!-- /maximum evalue -->
                   <!-- maximum count -->
@@ -208,7 +208,7 @@
                   </span> &le; 
                   <!-- without html 5 support this is just a text field -->
                   <input type="number" name="limit_count" id="limit_count" 
-                    class="meme" disabled="disabled" step="1" value="10" size="4">
+                    class="meme" disabled="disabled" step="1" min="1" value="10" size="4">
                   <div class="help" onclick="help_popup(this, 'pop_limit_count')"></div><br/>
                   <!-- /maximum count -->
                   <p>Note that the DREME webservice also enforces a time limit 

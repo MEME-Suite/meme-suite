@@ -90,11 +90,11 @@ function centrimo_check() {
     return false;
   }
   if (maxreg_enabled && (typeof maxreg !== "number" || isNaN(maxreg) || maxreg < 1)) {
-    alert('Please input a whole number \u2265 1 for the CentriMo maximum central window size.\n');
+    alert('Please input a whole number \u2265 1 for the CentriMo maximum region size.\n');
     return false;
   }
   if (typeof evalue !== "number" || isNaN(evalue) || evalue <= 0) {
-    alert('Please input a number > 0 for the CentriMo central enrichment E-value threshold.\n');
+    alert('Please input a number > 0 for the CentriMo enrichment E-value threshold.\n');
     return false;
   }
   return true;
