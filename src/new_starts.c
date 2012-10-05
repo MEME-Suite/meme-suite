@@ -281,15 +281,23 @@ void update_position_list (
 		1) s_ij : scale -log(p-value) linearly to range [min,max]
 		2) z_ij = s_ij / (1 - s_ij)
 		3) z_ij : renormalize to sum to 1 for each sequence X_i.
+	If called multiple times, the PSP is based on the sum of 
+	-log(p-values) for the given word.  Calling with first_time==TRUE
+	resets the PSP to zero before updating it.  Normalization
+	is one only if normalize==TRUE.
 */
 /**********************************************************************/
 void create_psp_log_p(
+  BOOLEAN first_time,			// initialize TRUE to zero if TRUE
+  BOOLEAN normalize,			// normalize the PSP if TRUE
   HASH_TABLE ht,			// hash table of words
   DATASET *dataset, 			// sequence dataset to update
   char *mask,				// word mask
   double min,				// minimum value to scale PSP to
-  double max	 			// maximum value to scale PSP to
+  double max 	 			// maximum value to scale PSP to
 ) {
+  double best_logp = 0;
+  int best_pos_count = 0;
 
   BOOLEAN revcomp = (dataset->dna && dataset->invcomp);		// use both DNA strands
   // Create an index from the mask.
@@ -297,7 +305,7 @@ void create_psp_log_p(
   int *key_indices = NULL;	// list of indices
   Resize(key_indices, w, int); 
   int w_key;			// number of "care" positions in mask
-  int i;
+  int i, ii;
   for (i=w_key=0; i<w; i++) if (mask[i] == 'X') key_indices[w_key++] = i;
 
   // Create space for key and reverse-complement of key.
@@ -314,23 +322,28 @@ void create_psp_log_p(
   dataset->psp_w = w;			// So PSP gets used.
   dataset->log_psp_w = 0;		// So log_psp gets initialized.
 
-  // Add PSP to each sequence in dataset.
+  // Add PSP to each sequence in dataset and initialize it.
   SAMPLE **samples = dataset->samples;	// the sequence objects
   int n = dataset->n_samples;
   int seq_no;
   for (seq_no=0; seq_no<n; seq_no++) {	// for each sequence
     SAMPLE *s = samples[seq_no];	// the sequence object
     int len = s->length;		// sequence length
-    if (dataset->invcomp) {
-      if (s->psp_original) {		// free previous psp_original
-        s->psp_original -= len;
-        myfree(s->psp_original); 
+    if (first_time) {
+      if (dataset->invcomp) {
+	if (s->psp_original) {		// free previous psp_original
+	  s->psp_original -= len;
+	  myfree(s->psp_original); 
+	}
+	s->psp_original = len + (double *) mymalloc((2*len+1) * (int) sizeof(double));
+      } else {
+	if (s->psp_original) myfree(s->psp_original); 
+	s->psp_original = (double *) mymalloc((len+1) * (int) sizeof(double));
       }
-      s->psp_original = len + (double *) mymalloc((2*len+1) * (int) sizeof(double));
-    } else {
-      if (s->psp_original) myfree(s->psp_original); 
-      s->psp_original = (double *) mymalloc((len+1) * (int) sizeof(double));
+      // Initialize PSP to zero if first time.
+      for (i=0; i<len; i++) s->psp_original[i] = 0;	// set PSP to zero
     }
+
     double *psp = s->psp_original;
     double min_psp = BIG;
     double max_psp = 0;
@@ -357,31 +370,52 @@ void create_psp_log_p(
       HASH_TABLE_ENTRY *rc_hte = rc_key ? hash_lookup_str(rc_key, ht) : NULL;
       ENRICHMENT_STATS *value = hte ? hash_get_entry_value(hte) : NULL;
       ENRICHMENT_STATS *rc_value = rc_hte ? hash_get_entry_value(rc_hte) : NULL;
-      psp[ii] = value ? -(value->log_pvalue) : 0;
-      if (rc_value && -(rc_value->log_pvalue) > psp[ii]) psp[ii] = -(rc_value->log_pvalue);
+
+      // Get the mininum logp on both strands.
+      double logp = BIG;
+      double count = 0;
+      if (value) {
+        logp = value->log_pvalue;
+        count = value->count;
+      }
+      if (rc_value && rc_value->log_pvalue < logp) {
+        logp = rc_value->log_pvalue;
+        count = rc_value->count;
+      }
+
+      // Update the PSP with -logp if it is larger.
+      if (-logp > psp[ii]) psp[ii] = -logp;
+
+      // Keep track of number of positives for best overall lowest p-value position
+      if (logp < best_logp) {
+        best_logp = logp;
+        best_pos_count = count;
+      }
 
       // record min and max psp for normalization.
       if (psp[ii] < min_psp) min_psp = psp[ii];
       if (psp[ii] > max_psp) max_psp = psp[ii];
     } // for each position in sequence
 
-    // Normalize the PSP to lie between 0.1 and 0.9 then convert to s_ij/(1-s_ij).
-    double range = max_psp - min_psp;
-    double scale = range ? (max-min)/range : 1;	// [0, max-min]
-    double sum_psp = 0;
-    for (ii=0; ii<m; ii++) {			// position in sequence
-      psp[ii] = scale*(psp[ii]-min_psp) + min;	// [min, max]
-      psp[ii] = psp[ii]/(1-psp[ii]);		// s_ij/(1-s_ij)
-      sum_psp += psp[ii];			// sum of z_ij
-    } // for each position in sequence
+    // Normalize the PSP to lie between min_psp and max_psp then convert to s_ij/(1-s_ij).
+    if (normalize) {
+      double range = max_psp - min_psp;
+      double scale = range ? (max-min)/range : 1;	// [0, max-min]
+      double sum_psp = 0;
+      for (ii=0; ii<m; ii++) {			// position in sequence
+	psp[ii] = scale*(psp[ii]-min_psp) + min;	// [min, max]
+	psp[ii] = psp[ii]/(1-psp[ii]);		// s_ij/(1-s_ij)
+	sum_psp += psp[ii];			// sum of z_ij
+      } // for each position in sequence
 
-    // Shift the PSP 1 position to the right. 
-    // Normalize the PSP to sum to 1.
-    for (ii=m; sum_psp && ii>0; ii--) {		// position in sequence
-      psp[ii] = psp[ii-1]/sum_psp;
-      if (dataset->invcomp) psp[-ii] = psp[ii];
-    } // for each position in sequence
-    psp[0] = 0;					// unused 
+      // Shift the PSP 1 position to the right. 
+      // Normalize the PSP to sum to 1.
+      for (ii=m; sum_psp && ii>0; ii--) {		// position in sequence
+	psp[ii] = psp[ii-1]/sum_psp;
+	if (dataset->invcomp) psp[-ii] = psp[ii];
+      } // for each position in sequence
+      psp[0] = 0;					// unused 
+    } // normalize
       
   } // for each sequence
 
@@ -1215,14 +1249,14 @@ char *get_best_word_from_hash_table(
 
 /**********************************************************************/
 /*
-        new_starts_one_mask
+        score_masked_words
 
         Linear-time algorithm for chosing starting points for EM.
 
 	Returns the hash table of scored words.
 */
 /**********************************************************************/
-HASH_TABLE new_starts_one_mask(
+HASH_TABLE score_masked_words(
   DATASET *pos_dataset,		// the (positive) sequences
   DATASET *neg_dataset,  	// the negative sequences
   char *mask			// word mask
@@ -1257,7 +1291,7 @@ HASH_TABLE new_starts_one_mask(
 
   // Return.
   return(pos_words);
-} // new_starts_one_mask
+} // score_masked_words
 
 /**********************************************************************/
 /*
@@ -1358,60 +1392,36 @@ STRING_LIST_T *create_mask_list(
 
 /**********************************************************************/
 /*
-	run_em_from_masked_word
+	run_em_from_word
 
 	Returns the final model.
-	Frees pos_words.
 */
 /**********************************************************************/
-static void run_em_from_masked_word(
+static void run_em_from_word(
   MODEL *model,			// the model to initialize and refine
   DATASET *pos_dataset,		// the positive sequences
   DATASET *neg_dataset,		// the negative sequences
-  HASH_TABLE pos_words,		// hash table of (masked) word counts
-  char *start_word,		// use this word instead if not NULL
-  char *mask			// word mask
+  char *word,			// starting word
+  int nsites0,			// initial nsites
+  double score			// score of word
 ) {
-
-  // Get information from best hash table.
-  char *key;
-  int pos_count = 0;
-  double logp = 0;
-  char *word;
-  int w = start_word ? strlen(start_word) : strlen(mask); 
-  double min_psp = pos_dataset->psp_slack/2.0;
-  double max_psp = 1 - min_psp;
-
-  // Just use start word if given, otherwise find best word.
-  if (start_word) {
-    word = start_word;
-    pos_count = _word_nsites;
-  } else {
-    word = get_best_word_from_hash_table(pos_words, mask, &key, &pos_count, &logp);
-  }
-
-  // Create PSP from the hash table.
-  if (pos_dataset->use_psp && !start_word) create_psp_log_p(pos_words, pos_dataset, mask, min_psp, max_psp);
-
-  // Free pos_words.
-  if (pos_words) hash_destroy(pos_words);
 
   // Create a starting point object from the best word.
   S_POINT sp;
   char *e_cons = NULL; 
+  int w = strlen(word);
   Resize(e_cons, w, char); 
   seq2r(e_cons, word, w);
   sp.e_cons0 = e_cons;
   sp.w0 = w;
-  sp.nsites0 = sp.wgt_nsites = pos_count; 
-  sp.score = logp;
+  sp.nsites0 = sp.wgt_nsites = nsites0; 
+  sp.score = score;
 
   if (!NO_STATUS) {
-    fprintf(stderr, "Initializing model (%s %d)...\n", word, pos_count);
+    fprintf(stderr, "Initializing model (%s %d)...\n", word, nsites0);
   }
   BOOLEAN ok = init_model(&sp, model, pos_dataset, 1);
   myfree(sp.e_cons0);
-  if (!start_word) myfree(word);
 
   // Run EM (calls discretize()).
   em(model, pos_dataset, neg_dataset);
@@ -1427,7 +1437,7 @@ static void run_em_from_masked_word(
     );
   }
 
-} // run_em_from_masked_word 
+} // run_em_from_word 
 
 
 /**********************************************************************/
@@ -1601,6 +1611,9 @@ void new_starts(
 
     } // for each mask
 
+   // FIXME: Or do get_start_from_masks_and_run_em
+
+
     // free space
     free_string_list(masks);
 
@@ -1648,34 +1661,38 @@ void get_start_from_mask_and_run_em(
   char *start_word,		// use this word instead if not NULL
   char *mask			// word mask to use in start search
 ) {
-  char *key; 
-  int pos_count; 
-  double logp;
+  char *word;
+  char *key;
+  int pos_count = 0;
+  double logp = 0;
   HASH_TABLE pos_words = NULL;
 
-//FIXME
+  //FIXME
   fprintf(stderr, "Entering get_start...\n");
 
-  // Score words in positive dataset using the mask.
-  if (! start_word) {
-    //FIXME
-    if (!NO_STATUS) fprintf(stderr, "w = %d mask = %s\n", (int) strlen(mask), mask);
-    pos_words = new_starts_one_mask(pos_dataset, neg_dataset, mask);
-  }
-
-  // Minpop: add new logp to evolving position-specific prior.
-  if (pos_dataset->mctype == Minpop) {	// sum -logp for each position in dataset to combine scores
-    die("Mask combination type Minpop not yet supported.");
-  } else if (pos_dataset->mctype == Minp) {	// save hash table with best masked word
-    // Nothing to do.
+  // Just use start word if given, otherwise find best word.
+  if (start_word) {
+    word = start_word;
+    pos_count = _word_nsites;
   } else {
-    die("Unknown mctype: %d\n", pos_dataset->mctype);
+    // Score words in positive dataset using the mask; update PSP.
+    //FIXME
+    pos_words = score_masked_words(pos_dataset, neg_dataset, mask);
+    word = get_best_word_from_hash_table(pos_words, mask, &key, &pos_count, &logp);
+    if (!NO_STATUS) fprintf(stderr, "w = %d mask = %s best_word = %s pos_count %d\n", (int) strlen(mask), mask, word, pos_count);
+    // Create PSP from the hash table.
+    double min_psp = pos_dataset->psp_slack/2.0;
+    double max_psp = 1 - min_psp;
+    if (pos_dataset->use_psp) create_psp_log_p(TRUE, TRUE, pos_words, pos_dataset, mask, min_psp, max_psp);
+    // Free pos_words.
+    hash_destroy(pos_words);
   }
 
   // Run EM starting from the best word found.
-  run_em_from_masked_word(model, pos_dataset, neg_dataset, pos_words, start_word, mask);
+  run_em_from_word(model, pos_dataset, neg_dataset, word, pos_count, logp);
 
   // Free space;
+  if (! start_word) myfree(word);
 
 } // get_start_from_mask_and_run_em
 
@@ -1966,7 +1983,7 @@ int main(
   if (start_word) {
     fprintf(stderr, "Start word %s\n", start_word);
     pos_dataset->use_psp = FALSE;
-    run_em_from_masked_word(model, pos_dataset, neg_dataset, NULL, start_word, NULL);
+    run_em_from_word(model, pos_dataset, neg_dataset, start_word, _word_nsites, 0);
     fprintf(outfile, "\n\n\nTime %5.2f secs.\n\n", myclock()/1E6);
     return(0); 
   }

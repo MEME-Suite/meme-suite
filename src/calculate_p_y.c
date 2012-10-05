@@ -49,12 +49,15 @@ void get_pY(
     int lseq = s->length;
     char *res = pYindex<2 ? s->res : s->resic;  /* integer sequence */
     int *pY = s->pY[pYindex];           /* log p(Y_j | theta_1) */
+    double *log_psp = s->log_psp;	// log Pr(Z_i=j)
 
     if (lseq < w) continue;             /* skip if sequence too short */
 
     for (j=0; j<=lseq-w; j++) {         /* site start */
       char *r = res + j;
-      int p = 0;
+      // Initialize p to the value of the position specific prior.
+      //int p = 0;
+      int p = (int)(SCALE_LOGS * log_psp[j]);
       for (k=0; k<w; k++) {             /* position in site */
         p += theta_1[k][(int) (*r++)];
       }

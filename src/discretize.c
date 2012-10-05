@@ -303,6 +303,8 @@ int get_sites_for_model(
     // with 2 sites will have sites with z=1/2, and those sites
     // will not sort to the top of the maxima list.
     set_pY(w, model->invcomp, model->pal, dataset, 0);
+    // Get the probability a site does not overlap a previously erased site.
+    get_not_o(dataset, w);
   } else { 
     /* Evaluate the matches of that motif in the dataset
      * (ie initialise p(Y_ij | theta)):
@@ -326,11 +328,13 @@ int get_sites_for_model(
       get_pY(dataset, ltheta, w, 0);
     }
     free_2array(ltheta, MAXSITE);
+    // Get the probability a site does not overlap a previously erased site.
+    // Don't include the PSP probabilities in log_not_o (used in 
+    // get_max_py_times_not_o()) because z already takes them into account.
+    //FIXME: This doesn't make sense for NEW MEME since we don't use Z or not_o above.
+    get_not_o(dataset, w);
   } //
 
-  // Don't include the PSP probabilities in log_not_o (used in 
-  // get_max_py_times_not_o()) because z already takes them into account.
-  get_not_o(dataset, w);
 
   // Offset list past positive sites so new sites will be added after.
   P_PROB maxima = model->maxima + old_n_maxima;		
