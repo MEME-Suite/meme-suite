@@ -1065,13 +1065,13 @@ void print_wij(
 /*      get_consensus
 
         Get the consensus string from a motif.
-  For each position, N consensus letters are found.
-  If no letter has probability > min_prob,
+	For each position, N consensus letters are found.
+	If no letter has probability > min_prob,
         'x' is written for the first consensus
-  letter and ' ' in the others.
+	letter and ' ' in the others.
         Otherwise, N letters are written in decreasing order of
-  probability until one with min_prob is reached, and then ' ' is
-  written for the remaining letters.
+	probability until one with min_prob is reached, and then ' ' is
+	written for the remaining letters.
 */
 /**********************************************************************/
 char *get_consensus(
@@ -1096,10 +1096,10 @@ char *get_consensus(
     for (n = 0; n < N; n++) {   /* current depth */
       double max = LITTLE;    /* current max probability */
       for (j=0; j < alength; j++) { /* letter */
-  if (theta(i, j) > max) {
-    max = theta(i, j);    /* maximum probability */
-    maxj[n] = j;      /* current letter with n-th best prob */
-  }
+	if (theta(i, j) > max) {
+	  max = theta(i, j);    /* maximum probability */
+	  maxj[n] = j;      /* current letter with n-th best prob */
+	}
       }
       theta(i, maxj[n]) = -theta(i, maxj[n]); /* tag this position as used */
     }

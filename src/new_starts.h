@@ -38,6 +38,14 @@ HIST *create_seq_length_hist (
   DATASET *dataset                      // sequence dataset
 );
 
+void get_start_from_masks_and_run_em(
+  MODEL *model,			// the model to initialize and refine
+  DATASET *pos_dataset,		// the (positive) sequences
+  DATASET *neg_dataset,		// the negative sequences
+  char *start_word,		// use this word instead if not NULL
+  STRING_LIST_T *masks		// word mask to use in start search
+);
+
 void get_start_from_mask_and_run_em(
   MODEL *model,			// the model to initialize and refine
   DATASET *pos_dataset,		// the (positive) sequences
