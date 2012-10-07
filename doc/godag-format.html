@@ -1,11 +1,13 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" 
-                      "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"
->
+<!DOCTYPE html>
 <html>
   <head>
-    <title>GO DAG Format</title>
-    <link href="./meme-suite.css" rel="stylesheet" type="text/css" />
-    <link rel="icon" type="image/png" href="../images/memesuite_icon.png">
+    <meta charset="utf-8">
+    <title>GO DAG Format - MEME Suite</title>
+    <link rel="icon" type="image/png" href="images/memesuite_icon.png">
+    <link href="meme-suite-docs.css" rel="stylesheet" type="text/css">
+    <link href="menu.css" rel="stylesheet" type="text/css">
+    <script src="menu-data.js"></script>
+    <script src="menu.js"></script>
     <style>
     div.code {
       border-style: solid;
@@ -26,9 +28,14 @@
     </style>
   </head>
   <body>
-    <div id="main">
-      <script src="./meme-suite-logo.js" type="text/javascript">></script>
-      <h1>GO DAG file format</h1>
+    <div id="menu" class="menu_container"></div>
+    <div class="page_container">
+      <div class="memesuitelogo">
+        <h1>The MEME Suite</h1>
+        <h2>Motif-based sequence analysis tools</h2>
+      </div>
+
+      <h2>GO DAG file format</h2>
       <p>
       The GO DAG file format is used by <a href="gomo_highlight.html" ><code>gomo_highlight</code></a> 
       and <a href="gomo.html" ><code>gomo</code></a>. 
@@ -41,7 +48,7 @@
 
       <hr />
 
-      <h2>File Structure</h2>
+      <h3>File Structure</h3>
       <p>
       The file structure can be divided into 3 major parts.
       </p>
@@ -50,7 +57,7 @@
         <li>Directed Acyclic Graph</li>
         <li>Graph Labels</li>
       </ol>
-      <h3>Header Comments</h3>
+      <h4>Header Comments</h4>
       <p>
       The purpose of the header comments is to document the details of the OBO file that was used to generate it.
       Each line starts with a # symbol and the rest of the line can contain any content.
@@ -65,7 +72,7 @@
       </span>
       </div>
       </p>
-      <h3>Directed Acyclic Graph</h3>
+      <h4>Directed Acyclic Graph</h4>
       <p>
       The purpose of the directed acyclic graph portion is to store the hierarchical structure of the 
       Gene Ontology in a way that is quick to load into memory while still being compact in file size.
@@ -93,7 +100,7 @@
         node_n_child_edge_count&nbsp; [ <b>tab</b>&nbsp;node_n_child_1&nbsp;  ( <b>tab</b> node_n_child_z&nbsp; )* ]<br />
       </div>
       </p>
-      <h3>Graph Labels</h3>
+      <h4>Graph Labels</h4>
       <p>
       The purpose of the graph labels is to allow lookup of a graph node. Each line in the graph labels section has
       a symbol indicating if the label is the primary (&gt;) or alternate (+) label, followed by a tab, followed by the label, 
@@ -112,7 +119,7 @@
 
       <hr />
 
-      <h2>Simple Example</h2>
+      <h3>Simple Example</h3>
       <p>
       Suppose there were the nodes A, B, C, D with the alternate names G,E,H,F and an obsolete name Z 
       all from the grouping 'example' which I will shorten to x.
@@ -181,7 +188,7 @@
       </p>
 
       <hr />
-      <a name="obo2dag"><h2>Generating from OBO files</h2></a>
+      <h3 id="obo2dag">Generating from OBO files</h3>
       <p>
       If for some reason you can't source the GO DAG file from the meme website then the tool obo2dag 
       is provided in the scripts directory for the purpose of creating GO DAG files. 
@@ -192,7 +199,7 @@
       we have not sought permission to include OBO-Edit's parser and so you will have to source the 
       libraries yourself.
       </p>
-      <h3>Required Libraries for obo2dag</h3>
+      <h4>Required Libraries for obo2dag</h4>
       <p>
       The tool obo2dag is dependent on the OBO-Edit classes:
       </p>
@@ -218,8 +225,7 @@
       I found that the jar files were in the rpm at the location "/./opt/OBO-Edit2/runtime/". Once you have
       the jar files simply run obo2dag in the same folder.
       </p>
-      <a name="obo2dag"></a>
-      <h3>Running obo2dag</h3>
+      <h4>Running obo2dag</h4>
       <p>
       As stated previously, obo2dag is an executable jar file and so if your system is setup correctly you can
       run it like you would a program and it will bring up the graphical user interface. To run the GUI from the
@@ -234,3 +240,4 @@
     </div>
   </body>
 </html>
+
