@@ -213,7 +213,7 @@
           </div>
           <div class="meme">
           <form enctype="multipart/form-data" accept-charset="utf-8" 
-          method="POST" action="meme-chip.cgi" 
+          method="POST" action="meme-chip.cgi" novalidate 
           onsubmit="return on_form_submit()" onreset="return on_form_reset()">
             <fieldset>
               <legend>Data Submission Form</legend>
@@ -322,20 +322,23 @@
 
                 <h3 class="meme">How many motifs should MEME find?</h3>
                 <label for="meme_nmotifs">Count of motifs:</label>
-                <input class="meme" type="number" name="meme_nmotifs" value="3" 
-                size="2" id="meme_nmotifs" onkeypress="num_key(event)">
+                <input class="meme" type="number" name="meme_nmotifs" value="3"
+                step="1" min="1" size="2" id="meme_nmotifs"
+                onkeypress="num_key(event)">
                 <div class="help" onclick="help_popup(this, 'pop_meme_nmotifs')"></div>
 
                 <h3 class="meme">What width motifs should MEME find?</h3>
                 <span style="display:inline-block; min-width:12em;">
                 <label for="meme_minw">Minimum width:</label>
-                <input class="meme" type="number" name="meme_minw" value="6" 
-                size="2" id="meme_minw" onkeypress="num_key(event)">
+                <input class="meme" type="number" name="meme_minw" value="6"
+                step="1" min="2" max="300" size="2" id="meme_minw"
+                onkeypress="num_key(event)">
                 </span>
 
                 <label for="meme_maxw">Maximum width:</label>
-                <input class="meme" type="number" name="meme_maxw" value="30" 
-                size="2" id="meme_maxw" onkeypress="num_key(event)">
+                <input class="meme" type="number" name="meme_maxw" value="30"
+                step="1" min="2" max="300"  size="2" id="meme_maxw"
+                onkeypress="num_key(event)">
                 <div class="help" onclick="help_popup(this, 'pop_meme_width')"></div>
 
                 <div id="meme_sites">
@@ -346,16 +349,18 @@
                   onclick="$('meme_minsites').disabled = !this.checked">
                   <label for="meme_minsites" 
                   onclick="$('meme_minsites_enable').click()">Minimum sites:</label>
-                  <input class="meme" type="number" name="meme_minsites" value="2" 
-                  size="2" id="meme_minsites" onkeypress="num_key(event)">
+                  <input class="meme" type="number" name="meme_minsites"
+                  value="2" step="1" min="2" max="600" size="2"
+                  id="meme_minsites" onkeypress="num_key(event)">
                   </span>
                   <input type="checkbox" value="1"
                   name="meme_maxsites_enable" id="meme_maxsites_enable" 
                   onclick="$('meme_maxsites').disabled = !this.checked">
                   <label for="meme_maxsites" 
                   onclick="$('meme_maxsites_enable').click()">Maximum sites:</label>
-                  <input class="meme" type="number" name="meme_maxsites" value="600"
-                  size="3" id="meme_maxsites" onkeypress="num_key(event)">
+                  <input class="meme" type="number" name="meme_maxsites"
+                  value="600" step="1" min="2" max="600" size="3"
+                  id="meme_maxsites" onkeypress="num_key(event)">
                   <div class="help" onclick="help_popup(this, 'pop_meme_sites')"></div>
                 </div>
                 
@@ -382,15 +387,17 @@
                 <span style="display:inline-block; min-width:12em;">
                 <label for="dreme_ethresh"><i>E</i>-value &le;</label>
                 <input class="meme" type="number" name="dreme_ethresh" 
-                id="dreme_ethresh" value="0.05" size="3">
+                value="0.05" step="any" min="0" size="3"
+                id="dreme_ethresh">
                 </span>
                 <input class="meme" type="checkbox" name="dreme_nmotifs_enable" 
                 value="1" id="dreme_nmotifs_enable" 
                 onclick="$('dreme_nmotifs').disabled = !this.checked">
                 <label for="dreme_nmotifs" 
                 onclick="$('dreme_nmotifs_enable').click()">Count &le;</label>
-                <input class="meme" type="number" name="dreme_nmotifs" value="10" 
-                size="2" id="dreme_nmotifs" onkeypress="num_key(event)">
+                <input class="meme" type="number" name="dreme_nmotifs"
+                value="10" step="1" min="1" size="2"
+                id="dreme_nmotifs" onkeypress="num_key(event)">
                 <div class="help" onclick="help_popup(this, 'pop_dreme_limits')"></div>
               </div>
               <!-- /DREME Options -->
@@ -410,7 +417,7 @@
                 <h3 class="meme">Set a minimum acceptable match score (bits)</h3>
                 <label for="centrimo_score">score &ge;</label>
                 <input class="meme" type="number" name="centrimo_score" 
-                size="3" value="5" id="centrimo_score">
+                size="3" value="5" step="any" id="centrimo_score">
                 <div class="help" onclick="help_popup(this, 'pop_centrimo_score')"></div>
 
                 <h3 class="meme">Set the maximum allowed width of central region</h3>
@@ -421,13 +428,15 @@
                 onclick="$('centrimo_maxreg_enable').click()"
                 >region width &le;</label>
                 <input class="meme" type="number" name="centrimo_maxreg" 
-                size="5" value="200" id="centrimo_maxreg" onkeypress="num_key(event)">
+                size="5" value="200" step="0.5" min="1" 
+                id="centrimo_maxreg" onkeypress="num_key(event)">
                 <div class="help" onclick="help_popup(this, 'pop_centrimo_maxreg')"></div>
 
                 <h3 class="meme">Set <i>E</i>-value threshold for reporting centrally enriched regions</h3>
                 <label for="centrimo_ethresh"><i>E</i>-value &le;</label>
                 <input class="meme" type="number" name="centrimo_ethresh" 
-                size="5" value="10" id="centrimo_ethresh" >
+                size="5" value="10" step="any" min="0.00000001" 
+                id="centrimo_ethresh">
                 <div class="help" onclick="help_popup(this, 'pop_centrimo_ethresh')"></div>
                   
                 <h3 class="meme">Include sequence IDs</h3>

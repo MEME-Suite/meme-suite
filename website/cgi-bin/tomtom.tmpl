@@ -233,7 +233,7 @@
             </p>
           </div>
           <div class="meme">
-          <form enctype="multipart/form-data" method="POST" action="tomtom.cgi" onsubmit="return check()">
+          <form enctype="multipart/form-data" method="POST" action="tomtom.cgi" novalidate onsubmit="return check()">
             <fieldset>
               <legend>Data Submission Form</legend>
               <p class="meme">Search one or more DNA motifs against a DNA motif database.</p> 
@@ -461,7 +461,7 @@
                   </select>
                    &lt;
                   <!-- without html 5 support this is just a text field -->
-                  <input type="number" name="thresh" id="thresh" class="meme" step="0.10" value="10" size="4"> 
+                  <input type="number" name="thresh" id="thresh" class="meme" step="any" value="10" size="4"> 
                   <div class="help" onclick="help_popup(this, 'pop_thresh')"></div><br>
                 </div>
                 <!-- Complete scoring -->

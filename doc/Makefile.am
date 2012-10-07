@@ -139,6 +139,7 @@ COMMON_DOC = \
   meme-chip.html \
   meme-format.html \
   meme-install.html \
+  meme-rename.html \
   meme-suite-logo.js \
   meme-suite.css \
   meme-suite-docs.css \

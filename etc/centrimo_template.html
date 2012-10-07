@@ -159,7 +159,7 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_score">
-      <p>This is the score threshold for determining if a sequence contains a match to this motif.</p>
+      <p>This is the score threshold (in bits) for determining if a sequence contains a match to this motif.</p>
       <p>When score optimization is enabled, this column lists the score
       threshold that gives the best <i>p</i>-value. Otherwise it
       shows the smallest score found that was above the minimum score threshold
@@ -338,11 +338,11 @@
       <div>
         <div style="float:left; width:70%">
           <h4 id="graph_sec">Motif Probability Graph (score &ge; <span 
-              id="ins_score2"></span> bits)&nbsp;<div class="help" 
+              id="ins_score2"></span>)&nbsp;<div class="help" 
               onclick="help_popup(this, 'pop_prob_graph')"></div></h4>
           <script>
             $("ins_score2").innerHTML = (data['options']['optimize_score']) ? 
-            "optimal above " + data['options']['score'] : data['options']['score'];
+            "optimal score threshold (bits) for given motif" : data['options']['score'] + " bits";
           </script>
           <div class="graph_box">
             <div id="pop_peak" class="pop_graph_peak"></div>
@@ -371,7 +371,7 @@
             <label for="windo">Window:</label>
             <input type="number" style="min-width:40px;" id="windo" 
             onkeypress="num_keys(event)"
-            onchange="recreate_table=true; make_MP_graph(); recreate_table=false" value="20" size="2" min="1">
+            onchange="recreate_table=true; make_MP_graph(); recreate_table=false" value="20" size="2" step="1" min="1">
           </div>
           <div>
             <label for="legend">Legend:</label>
@@ -507,7 +507,7 @@
               onclick="toggle_filter(this, 'filter_top')">
               <label for="filter_top" 
                 onclick="enable_filter('filter_on_top', 'filter_top')">Top</label>
-              <input type="number" id="filter_top" value="10" size="4" min="1"
+              <input type="number" id="filter_top" value="10" size="4" min="1" step="1"
               onkeypress="num_keys(event); update_filter(event)" disabled>
             </div>
             <div >
