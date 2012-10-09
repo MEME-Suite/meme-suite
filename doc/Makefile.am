@@ -127,11 +127,7 @@ COMMON_DOC = \
   iupac.html \
   iupac2meme.html \
   jaspar2meme.html \
-  lipo.fasta \
-  lipo.linear.all.mhmms \
-  lipo.linear.mhmm \
-  lipo.meme.html \
-  lipo.meme.stripped.txt \
+  log-hmm.html \
   mast.html \
   mast2txt.html \
   meme.dtd \
