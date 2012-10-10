@@ -39,7 +39,6 @@ MEME_IMAGES = \
   logo_alignment.png \
   mast.png \
   mcast-logo.fig \
-  mcast-logo.png \
   meme.png \
   memesuite.png \
   memesuite.eps \

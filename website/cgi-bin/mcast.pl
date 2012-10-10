@@ -114,7 +114,7 @@ sub make_form {
   my $address = $q->param('address');
 
   my $action = "mcast.cgi";
-  my $logo = "../doc/images/mcast-logo.png";
+  my $logo = "../doc/images/mcast_logo.png";
   my $alt = "$PROGRAM logo";
   my $form_description = "Use this form to submit motifs to <B>$PROGRAM</B> to be used in searching a sequence database.";
 

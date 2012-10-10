@@ -35,7 +35,6 @@ copyright.html: copyright.html.in ../COPYING Makefile
 # XML source files
 # Included in distribution, but not installed.
 COMMON_XML = \
-  mcast.xml \
   meme-io.xml \
   mhmm.xml \
   mhmme.xml \
@@ -60,7 +59,6 @@ COMMON_IN_FILES = \
 # Files generated from XML source
 # Not included in distribution, but installed.
 COMMON_BUILT_DOC = \
-  mcast.html \
   meme-io.html \
   mhmm.html \
   mhmme.html \
@@ -130,6 +128,7 @@ COMMON_DOC = \
   log-hmm.html \
   mast.html \
   mast2txt.html \
+  mcast.html \
   meme.dtd \
   meme.html \
   meme-chip.html \

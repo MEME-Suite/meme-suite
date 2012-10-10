@@ -59,6 +59,7 @@ div.usage h3 {
 }
 
 span.pdat {
+  white-space: nowrap;
   border: 1px solid gray;
   background: #E4ECEC;
 }

@@ -1102,7 +1102,7 @@
   <xsl:template name="top">
     <a name="top"/>
     <div class="pad1">
-      <h1><img src="http://meme.nbcr.net/meme/doc/images/mcast-logo.png" 
+      <h1><img src="http://meme.nbcr.net/meme/doc/images/mcast_logo.png" 
                alt="Motif ClusterAlignment and Search Tool (MCAST)" />
       </h1>
       <p class="spaced">

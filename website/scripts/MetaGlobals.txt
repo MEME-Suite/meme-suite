@@ -73,7 +73,7 @@ $MAXP = 0.001;
 # Some files used by the server.
 $demoquery = "../sample.query";
 $demodatabase = "../sample.database";
-$titleimage = "../images/mcast-logo.png";
+$titleimage = "../images/mcast_logo.png";
 
 # Directories used by the server.
 $LOG_DIR = "${fullrootpath}/logs"; # all log files go here. (except the debug log)
