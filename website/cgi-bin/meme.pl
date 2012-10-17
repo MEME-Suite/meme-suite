@@ -99,7 +99,7 @@ sub make_form {
   my ($utils, $q) = @_;
 
   my $action = "meme.cgi";
-  my $logo = "../images/meme.png";
+  my $logo = "../doc/images/meme_logo.png";
   my $alt = "$PROGRAM logo";
   my $form_description = qq {
 Use this form to submit DNA or protein sequences to $PROGRAM. 

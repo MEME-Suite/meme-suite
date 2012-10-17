@@ -394,7 +394,7 @@
     <!-- title graphics -->
     <a name="top_buttons"/>
     <div class="pad1">
-      <h1><img src="http://meme.nbcr.net/meme/images/meme.png" alt="MEME" /></h1>
+      <h1><img src="http://meme.nbcr.net/meme/doc/images/meme_logo.png" alt="MEME" /></h1>
       <p>
         For further information on how to interpret these results or to get a 
         copy of the MEME software please access 

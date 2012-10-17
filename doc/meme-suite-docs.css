@@ -35,10 +35,10 @@ table.options thead {
   background-color: #CCC;
 }
 
-table.options tbody:nth-child(even) {
+table.options > tbody:nth-child(even), table.light > tbody {
   background-color: #EEE;
 }
-table.options tbody:nth-child(odd) {
+table.options > tbody:nth-child(odd), table.dark > tbody {
   background-color: #DDD;
 }
 

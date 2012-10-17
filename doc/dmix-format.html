@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="utf-8">
-    <title>GLAM2 Dirichlet Mixtures - MEME Suite</title>
+    <title>Dirichlet Mixtures Format - MEME Suite</title>
     <link rel="icon" type="image/png" href="images/memesuite_icon.png">
     <link href="meme-suite-docs.css" rel="stylesheet" type="text/css">
     <link href="menu.css" rel="stylesheet" type="text/css">
@@ -17,16 +17,21 @@
         <h2>Motif-based sequence analysis tools</h2>
       </div>
 
-      <h1>GLAM2 Dirichlet Mixtures</h1>
+      <h2>Dirichlet Mixtures Format</h2>
 
-      <h2>Dirichlet mixture files</h2>
+      <h3>Description</h3>
+      <div class="indent">
+        <p>A Dirichlet mixture file specifies residues' tendencies to align
+        with one another, and is the basis for scoring columns of aligned
+        residues.</p>
+      </div>
 
-      <p>A Dirichlet mixture file specifies residues' tendencies to align
-      with one another, and is the basis for scoring columns of aligned
-      residues. The format is identical to that of <a
-              href="http://www.cse.ucsc.edu/research/compbio/dirichlets/">UCSC
-      Dirichlet mixtures</a>. For examples, see recode3.20comp (copied from UCSC)
-      and glam_tfbs.1comp in the GLAM2 examples directory.</p>
+      <h3>Format Specification</h3>
+      <div class="indent">
+        <p>The format is identical to that of the 
+        <a href="http://www.cse.ucsc.edu/research/compbio/dirichlets/">UCSC
+        Dirichlet mixtures</a>.</p>
+      </div>
 
       <p>The GLAM2 programs only read lines beginning with Mixture= or
       Alpha=. Mixture= is followed by a number giving the weight of that
