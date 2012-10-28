@@ -60,7 +60,7 @@
        <xsl:value-of select="@stop"/>
        <xsl:text>&#9;</xsl:text>
        <!-- score -->
-       <xsl:value-of select="1000 * (1 - @pvalue)"/>
+       <xsl:value-of select="format-number(mem:min(1000, -math:log(@pvalue)), '####.0')"/>
        <!-- strand -->
        <xsl:choose>
          <xsl:when test="$alphabet='nucleotide'">
@@ -80,7 +80,7 @@
        <xsl:value-of select="@start"/>
        <xsl:text>&#9;</xsl:text>
        <!-- score -->
-       <xsl:value-of select="1000 * (1 - @pvalue)"/>
+       <xsl:value-of select="format-number(mem:min(1000, -math:log(@pvalue)), '####.0')"/>
        <!-- strand -->
        <xsl:choose>
          <xsl:when test="$alphabet='nucleotide'">
@@ -97,21 +97,13 @@
    <!-- attributes -->
    <xsl:text>&#9;</xsl:text>
    <!-- attribute motif_name -->
-   <xsl:choose>
-     <xsl:when test="$alphabet='nucleotide'">
-       <xsl:choose>
-         <xsl:when test="@start &lt; @stop">
-            <xsl:text>Name=+</xsl:text><xsl:value-of select="../../@name"/>
-         </xsl:when>
-          <xsl:otherwise>
-            <xsl:text>Name=-</xsl:text><xsl:value-of select="../../@name"/>
-          </xsl:otherwise>
-        </xsl:choose>
-     </xsl:when>
-     <xsl:otherwise>
-       <xsl:text>Name=</xsl:text><xsl:value-of select="../../@name"/>
-     </xsl:otherwise>
-   </xsl:choose>
+   <xsl:text>Name=</xsl:text>
+   <xsl:value-of select="../../@name"/>
+   <xsl:text>;</xsl:text>
+   <xsl:text>ID=</xsl:text>
+   <xsl:value-of select="../../@name"/>
+   <xsl:text>-</xsl:text>
+   <xsl:number count="cis:matched-element"/>
    <xsl:text>;</xsl:text>
    <!-- attribute pvalue -->
    <xsl:text>pvalue=</xsl:text>
