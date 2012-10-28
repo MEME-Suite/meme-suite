@@ -60,7 +60,8 @@
        <xsl:value-of select="@stop"/>
        <xsl:text>&#9;</xsl:text>
        <!-- score -->
-       <xsl:value-of select="format-number(mem:min(1000, -math:log(@pvalue)), '####.0')"/>
+       <!-- math:log() is the natual log, so we write (-10 * log10(x)) as (-4.342 * ln(x)) -->
+       <xsl:value-of select="format-number(mem:min(1000, (-4.342 * math:log(@pvalue))), '####.0')"/>
        <!-- strand -->
        <xsl:choose>
          <xsl:when test="$alphabet='nucleotide'">
@@ -80,7 +81,8 @@
        <xsl:value-of select="@start"/>
        <xsl:text>&#9;</xsl:text>
        <!-- score -->
-       <xsl:value-of select="format-number(mem:min(1000, -math:log(@pvalue)), '####.0')"/>
+       <!-- math:log() is the natual log, so we write (-10 * log10(x)) as (-4.342 * ln(x)) -->
+       <xsl:value-of select="format-number(mem:min(1000, (-4.342 * math:log(@pvalue))), '####.0')"/>
        <!-- strand -->
        <xsl:choose>
          <xsl:when test="$alphabet='nucleotide'">
