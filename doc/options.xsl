@@ -322,11 +322,11 @@
   <xsl:template match="command-option[@name='max-stored-scores']">
     <code>--max-stored-scores <code><i>&lt;max&gt;</i></code></code>
     - Set the maximum number of scores that will be stored.
-    Precise calculation of q-values depends on having a complete list of scores.
-    However, keeping a complete list of scores may exceed available memory.
-    Once the number of stored scores reaches the maximum allowed, 
-    the least significant 50% of scores will be dropped,
-    and approximate q-values will be calculated.
+    Keeping a complete list of scores may exceed available memory.
+    Once the number of stored scores reaches the maximum allowed,
+    the least significant 50% of scores will be dropped.
+    In this case, the list of reported motifs may be incomplete and 
+    the q-value calculation will be approximate.
     By default the maximum number of stored matches is 100,000.
   </xsl:template>
 

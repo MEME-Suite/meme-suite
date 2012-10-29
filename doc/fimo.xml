@@ -112,6 +112,9 @@
       The <code>--text</code> option will limit output to plain text sent to the standard output.
       This will diable the calcualtion of q-values.
       </p>
+      <p>
+      The score reported in the GFF output is <code>min(1000, -10*(log10(pvalue)))</code>.
+      </p>
       <p>The HTML and plain text output contain the following columns:</p>
       <ul>
         <li>The motif identifier</li>
