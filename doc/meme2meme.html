@@ -87,8 +87,29 @@
               <td>Keep existing URLs but don't add any new URLs.</td>
             </tr>
             <tr>
+              <td class="popt">-url</td><td><span class="pdat">website</span></td>
+              <td>The provided website URL will be stored with the motif and
+                this can be used by MEME Suite programs to provide a
+                direct link to that information in their output. If
+                <span class="pdat">website</span> contains the
+                keyword MOTIF_NAME the motif ID is substituted in place of 
+                MOTIF_NAME in the output. For example if the url is
+                <div class="indent cmd">
+                  http://big-box-of-motifs.com/motifs/MOTIF_NAME.html
+                </div>
+                and the motif ID is <code>NANOG</code>, the motif will contain a link to
+                <div class="indent cmd">
+                  http://big-box-of-motifs.com/motifs/NANOG.html
+                </div>
+
+              </td>
+              <td>The output does not include a URL with the motifs.</td>
+            </tr>
+            <tr>
               <td class="popt">-forceurl</td><td></td>
-              <td>Existing URLs are replaced.</td>
+              <td>MEME motifs may already have URLs embedded but this option
+                causes them to be replaced by the URL passed to
+                <span class="popt">-url</span>.</td>
               <td>Existing URLs are kept.</td>
             </tr>
           </tbody>

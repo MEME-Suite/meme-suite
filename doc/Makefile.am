@@ -35,10 +35,6 @@ copyright.html: copyright.html.in ../COPYING Makefile
 # XML source files
 # Included in distribution, but not installed.
 COMMON_XML = \
-  meme-io.xml \
-  mhmm.xml \
-  mhmme.xml \
-  mhmms.xml \
   miao.xml \
   motiph.xml \
   options.xsl \
@@ -59,10 +55,6 @@ COMMON_IN_FILES = \
 # Files generated from XML source
 # Not included in distribution, but installed.
 COMMON_BUILT_DOC = \
-  meme-io.html \
-  mhmm.html \
-  mhmme.html \
-  mhmms.html \
   menu-data.js \
   miao.html \
   modified-template-footer.js \
@@ -141,8 +133,10 @@ COMMON_DOC = \
   meme2meme.html \
   metameme.css \
   meta-meme.gif \
-  mhmm-output.html \
+  mhmme.html \
+  mhmm.html \
   mhmmscan.html \
+  mhmms.html \
   overview.html \
   priority2meme.html \
   purge.html \

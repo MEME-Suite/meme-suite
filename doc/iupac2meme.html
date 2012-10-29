@@ -116,8 +116,22 @@
             </tr>
             <tr>
               <td class="popt">-url</td><td><span class="pdat">website</span></td>
-              <td>The website for the motif. The IUPAC code is substituted for the
-              keyword MOTIF_NAME in <span class="pdat">website</span>.</td>
+              <td>The provided website URL will be stored with the motif and
+                this can be used by MEME Suite programs to provide a
+                direct link to that information in their output. If
+                <span class="pdat">website</span> contains the
+                keyword MOTIF_NAME the IUPAC code is substituted in place of 
+                MOTIF_NAME in the output.<br>
+                For example the output of
+                <div class="indent cmd">
+                  iupac2meme -url &quot;http://big-box-of-motifs.com/motifs/MOTIF_NAME.html&quot; ATGATG
+                </div>
+                will contain a link to
+                <div class="indent cmd">
+                  http://big-box-of-motifs.com/motifs/ATGATG.html
+                </div>
+
+              </td>
               <td>The output does not include a URL with the motifs.</td>
             </tr>
           </tbody>

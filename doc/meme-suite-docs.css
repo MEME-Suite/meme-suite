@@ -46,6 +46,11 @@ table.options > tbody:nth-child(odd), table.dark > tbody {
   margin-left: 10px;
 }
 
+*.cmd {
+  font-family: monospace;
+  white-space: nowrap;
+}
+
 div.usage {
   
 }

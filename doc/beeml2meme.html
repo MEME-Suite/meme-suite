@@ -90,8 +90,22 @@ T       0.25    0.15    0.05    1.59    3.23    0       0       1.98    0.31    
             </tr>
             <tr>
               <td class="popt">-url</td><td><span class="pdat">website</span></td>
-              <td>The website for the motif. The BEEML ID is substituted for the
-              keyword MOTIF_NAME in <span class="pdat">website</span>.</td>
+              <td>The provided website URL will be stored with the motif and
+                this can be used by MEME Suite programs to provide a
+                direct link to that information in their output. If
+                <span class="pdat">website</span> contains the
+                keyword MOTIF_NAME the BEEML ID is substituted in place of 
+                MOTIF_NAME in the output.<br>
+                For example if the url is
+                <div class="indent cmd">
+                  http://big-box-of-motifs.com/motifs/MOTIF_NAME.html
+                </div>
+                and the BEEML ID is <code>cell08_Alx3_3418</code>, the motif will contain a link to
+                <div class="indent cmd">
+                  http://big-box-of-motifs.com/motifs/cell08_Alx3_3418.html
+                </div>
+
+              </td>
               <td>The output does not include a URL with the motifs.</td>
             </tr>
           </tbody>
