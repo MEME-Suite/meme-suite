@@ -35,12 +35,7 @@ copyright.html: copyright.html.in ../COPYING Makefile
 # XML source files
 # Included in distribution, but not installed.
 COMMON_XML = \
-  miao.xml \
-  motiph.xml \
   options.xsl \
-  pmp_bf.xml \
-  psp-gen.xml \
-  qvalue.xml \
   readseq.xml \
   reconcile-tree-alignment.xml \
   reduce-alignment.xml \
@@ -56,12 +51,7 @@ COMMON_IN_FILES = \
 # Not included in distribution, but installed.
 COMMON_BUILT_DOC = \
   menu-data.js \
-  miao.html \
   modified-template-footer.js \
-  motiph.html \
-  pmp_bf.html \
-  psp-gen.html \
-  qvalue.html \
   readseq.html \
   reconcile-tree-alignment.html \
   reduce-alignment.html \
@@ -135,11 +125,18 @@ COMMON_DOC = \
   meta-meme.gif \
   mhmme.html \
   mhmm.html \
+  mhmm2html.html \
   mhmmscan.html \
+  mhmmscan-format.html \
   mhmms.html \
+  motiph.html \
+  nmica2meme.html \
   overview.html \
+  pmp_bf.html \
   priority2meme.html \
+  psp-gen.html \
   purge.html \
+  qvalue.html \
   release-notes.html \
   rna2meme.html \
   scpd2meme.html \

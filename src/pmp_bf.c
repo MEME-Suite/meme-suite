@@ -36,7 +36,6 @@ static void print_col_frequencies(ALPH_T alph, ARRAY_T* alignment_col_freqs);
 int main(int argc, char *argv[]) {
 
   char* bg_filename = NULL;
-  char* motif_name = "motif"; // Use this motif name in the output.
   STRING_LIST_T* selected_motifs = NULL;
   double fg_rate = 1.0;
   double bg_rate = 1.0;
@@ -93,7 +92,6 @@ int main(int argc, char *argv[]) {
 
   // Motif parameters.
   strcat(usage, "     --motif <id> (default=all)\n");
-  strcat(usage, "     --motif-name <string> (default from motif file)\n");
 
   // Miscellaneous parameters
   strcat(usage, "     --bgfile <background> (default from motif file)\n");
@@ -161,7 +159,6 @@ int main(int argc, char *argv[]) {
         }
        add_string(option_value, selected_motifs);
     } else if (strcmp(option_name, "motif-name") == 0){
-        motif_name = option_value;
     } else if (strcmp(option_name, "bgfile") == 0){
       bg_filename = option_value;
     } else if (strcmp(option_name, "pseudocount") == 0){

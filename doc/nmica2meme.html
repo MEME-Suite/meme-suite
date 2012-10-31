@@ -1,57 +1,140 @@
-<head>
-<title>nmica2meme</title>
-<link href="./meme-suite.css" rel="stylesheet" type="text/css" />
-    <link rel="icon" type="image/png" href="../images/memesuite_icon.png">
-</head>
-<body>
-<div id="main">
-<script src="./meme-suite-logo.js" type="text/javascript">></script>
-<h1>nmica2meme</h1>
-<p><b>Usage:</b> <code>nmica2meme [options] </code></p>
-<p><b>Description:</b></p>
-<p>
-Convert a nestedMICA (BioTiffin/XMS) matrix file into a MEME version 4 formatted file
-suitable for use with MAST and other MEME Suite programs.
-</p>
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>nmica2meme - MEME Suite</title>
+    <link rel="icon" type="image/png" href="images/memesuite_icon.png">
+    <link href="meme-suite-docs.css" rel="stylesheet" type="text/css">
+    <link href="menu.css" rel="stylesheet" type="text/css">
+    <script src="menu-data.js"></script>
+    <script src="menu.js"></script>
+  </head>
+  <body>
+    <div id="menu" class="menu_container"></div>
+    <div class="page_container">
+      <div class="memesuitelogo">
+        <h1>The MEME Suite</h1>
+        <h2>Motif-based sequence analysis tools</h2>
+      </div>
+      <h2>nmica2meme</h2>
+      
+      <div class="usage">
+        <h3>Usage:</h3>
+        <code>nmica2meme [options]</code>
+      </div>
 
-<p><b>Input:</b></p>
-<p>Reads standard input.</p>
-<p>nestedMICA (BioTiffin/XMS) files describe one or more motifs using XML.</p>
-<p>A probability matrix and optionally a log-odds matrix are output for each
-motif provided on the command line. The probability matrix is computed using
-pseudo-counts consisting of the background frequency (see -bg, below)
-multiplied by the total pseudocounts (see -pseudo, below). The log-odds
-matrix uses the background frequencies in the denominator and is log
-base 2.</p>
+      <h3>Description</h3>
+      <div class="indent">
+        <p>Convert a nestedMICA (BioTiffin/XMS) matrix file into a MEME motif
+        file suitable for use with MEME Suite programs. </p>
+      </div>
 
-<p><b>Options:</b></p>
-<dl>
-  <dt>-skip &lt;ID&gt;</dt>
-  <dd>skip this ID (may be repeated)</dd>
-  <dt>-numseqs &lt;numseqs&gt;</dt>
-  <dd>assume frequencies based on this many sequences; default: 20</dd>
-  <dt>-truncate_names</dt>
-  <dd>truncate motif names at first underscore</dd>
-  <dt>-numbers</dt>
-  <dd>use numbers instead of strings as motif names</dd>
-  <dt>-bg &lt;background file&gt;</dt>
-  <dd>file with background frequencies of letters; default: uniform background</dd>
-  <dt>-pseudo &lt;total pseudocounts&gt;</dt>
-  <dd>add &lt;total pseudocounts&gt; times letter background to each frequency; default: 0</dd>
-  <dt>-logodds</dt><dd>print log-odds matrix, too; default: print frequency matrix only</dd>
-  <dt>-url &lt;website&gt;</dt>
-  <dd>website for the motif; website for the motif;
-      The untruncated ID is substituted for MOTIF_NAME; default: no url</dd>
-  <dt>-h</dt>
-  <dd>print usage message/dd>
-</dl>
-<p><b>Output:</b></p>
-<p>
-Writes MEME format to standard output.
-</p>
-<p><b>Sample Input:</b></p>
-<a href="http://www.benoslab.pitt.edu/stamp/examples/Abd-B.xms">
-Sample XMS file at Benos lab, University of Pittsburgh</a>
-</div>
-</body>
+      <h3>Input</h3>
+      <div class="indent">
+        <p>Reads a nestedMICA (BioTiffin/XMS) matrix file from standard input.</p>
+
+        <p>See the Sample
+        <a href="http://www.benoslab.pitt.edu/stamp/examples/Abd-B.xms"
+          >XMS file</a> from Benos lab, University of Pittsburgh</p>
+      </div>
+
+      <h3>Output</h3>
+      <div class="indent">
+        <p>Writes <a href="meme-format.html">MEME motif format</a> to standard
+        output.</p>
+        <p>A probability matrix and optionally a log-odds matrix are output for
+        each motif in the file. The probability matrix is computed using
+        pseudo-counts consisting of the background frequency (see
+        <span class="popt">-bg</span>, below) multiplied by the total
+        pseudocounts (see <span class="popt">-pseudo</span>, below). The
+        log-odds matrix uses the background frequencies in the denominator and
+        is log base 2.</p>
+      </div>
+      <h3>Options</h3>
+      <div class="indent">
+        <table class="options">
+          <thead>
+            <tr>
+              <th>Option</th>
+              <th>Parameter</th>
+              <th>Description</th>
+              <th>Default Behaviour</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th colspan="4">General Options</th>
+            </tr>
+            <tr>
+              <td class="popt">-skip</td><td><span class="pdat">ID</span></td>
+              <td>Skip motifs with this ID. This option may be repeated.</td>
+              <td>All motifs are used.</td>
+            </tr>
+            <tr>
+              <td class="popt">-numseqs</td><td><span class="pdat">n</span></td>
+              <td>Assume frequences are based on <span class="pdat">n</span> sites.</td>
+              <td>Assume frequences are based on 20 sites.</td>
+            </tr>
+            <tr>
+              <td class="popt">-truncate_names</td><td></td>
+              <td>Truncate the motif names (IDs) at the first underscore.</td>
+              <td>Use the full motif names.</td>
+            </tr>
+            <tr>
+              <td class="popt">-numbers</td><td></td>
+              <td>Replace the motif names with numbers assigned based on the
+                order in the input.</td>
+              <td>Use the motif names from the input.</td>
+            </tr>
+            <tr>
+              <td class="popt">-bg</td><td><span class="pdat">background file</span></td>
+              <td>A file with background frequencies of letters. This expects a
+                0-order <a href="bfile-format.html">markov background model</a>.</td>
+              <td>Uses a uniform background.</td>
+            </tr>
+            <tr>
+              <td class="popt">-pseudo</td><td><span class="pdat">total pseudocounts</span></td>
+              <td>Add <span class="pdat">total pseudocounts</span> times letter
+                background to each frequency.</td>
+              <td>No pseudocount is added.</td>
+            </tr>
+            <tr>
+              <td class="popt">-logodds</td><td>&nbsp;</td>
+              <td>Include a log-odds matrix in the output. This is not required
+                for versions of the MEME Suite &ge; 4.7.0.</td>
+              <td>The log-odds matrix is not included in the output.</td>
+            </tr>
+            <tr>
+              <td class="popt">-url</td><td><span class="pdat">website</span></td>
+              <td>The provided website URL will be stored with the motif and
+                this can be used by MEME Suite programs to provide a
+                direct link to that information in their output. If
+                <span class="pdat">website</span> contains the
+                keyword MOTIF_NAME the motif name is substituted in place of 
+                MOTIF_NAME in the output.<br>
+                For example if the url is
+                <div class="indent cmd">
+                  http://big-box-of-motifs.com/motifs/MOTIF_NAME.html
+                </div>
+                and the motif name is <code>Abd-B</code>, the motif
+                will contain a link to
+                <div class="indent cmd">
+                  http://big-box-of-motifs.com/motifs/Abd-B.html
+                </div>
+
+              </td>
+              <td>The output does not include a URL with the motifs.</td>
+            </tr>
+            <tr>
+              <td class="popt">-h</td><td></td>
+              <td>Outputs a brief usage message.</td>
+              <td>Runs as normal.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </body>
 </html>
+
