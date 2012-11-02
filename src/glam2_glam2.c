@@ -7,7 +7,7 @@
 #include "glam2_output.h"
 #include "glam2_site_sample.h"
 #include "glam2_column_sample.h"
-#include "dir.h"		// MEME specific distribution
+#include "utils.h"
 
 VERBOSE_T verbosity;		// needed by meme utilities
 
@@ -186,21 +186,27 @@ int main(int argc, char **argv) {
   xfclose(d.out);			// close text output file
 
   // Create the HTML output and MEME format output
-  // This depends on variable "MEME_DIR" containing the
-  // path to the installation directory.
-  int command_length = strlen(MEME_DIR) + strlen(d.txt_filename) + 
-    strlen(d.html_filename) + 50;
-  char *command = xmalloc(command_length);
-  sprintf(command, "%s/bin/glam2html < %s > %s", 
-    MEME_DIR, d.txt_filename, d.html_filename);
-  if (!system(command)) {
-    fprintf(stderr, "Warning: failed to convert output to HTML!\n");
+  char *glam2html, *glam2psfm, *command;
+  int command_length, command_ret;
+  // create the paths to the programs
+  glam2html = make_path_to_file(get_meme_bin_dir(), "glam2html");
+  glam2psfm = make_path_to_file(get_meme_bin_dir(), "glam2psfm");
+  // allocate memory for the command
+  command_length = strlen(glam2html) + strlen(d.txt_filename) + strlen(d.html_filename) + 50;
+  command = xmalloc(command_length);
+  // run glam2html
+  sprintf(command, "%s < %s > %s",  glam2html, d.txt_filename, d.html_filename);
+  if ((command_ret = system(command)) != 0) {
+    fprintf(stderr, "Warning: failed to convert output to HTML! Exit status: %d\n", WEXITSTATUS(command_ret));
   }
-  sprintf(command, "%s/bin/glam2psfm < %s > %s", 
-    MEME_DIR, d.txt_filename, d.psfm_filename);
-  if (system(command) != 0) {
-    fprintf(stderr, "Warning: failed to convert output to MEME format motif!\n");
+  // run glam2psfm
+  sprintf(command, "%s < %s > %s", glam2psfm, d.txt_filename, d.psfm_filename);
+  if ((command_ret = system(command)) != 0) {
+    fprintf(stderr, "Warning: failed to convert output to MEME format motif! Exit status: %d\n", WEXITSTATUS(command_ret));
   }
+  free(command);
+  free(glam2psfm);
+  free(glam2html);
 
   return 0;
 }
