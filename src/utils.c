@@ -650,7 +650,7 @@ double log10_evalue_from_string(const char *str) {
   }
   regfree(&re_evalue);
   regfree(&re_inf);
-  if (myerrno) errno = myerrno;
+  errno = myerrno;
   return log_ev;
 }
 
