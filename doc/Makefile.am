@@ -36,10 +36,6 @@ copyright.html: copyright.html.in ../COPYING Makefile
 # Included in distribution, but not installed.
 COMMON_XML = \
   options.xsl \
-  readseq.xml \
-  reconcile-tree-alignment.xml \
-  reduce-alignment.xml \
-  remove-alignment-gaps.xml \
   shadow.xml
 
 # Included in distribution, but not installed.
@@ -52,10 +48,6 @@ COMMON_IN_FILES = \
 COMMON_BUILT_DOC = \
   menu-data.js \
   modified-template-footer.js \
-  readseq.html \
-  reconcile-tree-alignment.html \
-  reduce-alignment.html \
-  remove-alignment-gaps.html \
   shadow.html
 
 # Files Included in distribution and installed.
@@ -137,7 +129,11 @@ COMMON_DOC = \
   psp-gen.html \
   purge.html \
   qvalue.html \
+  readseq.html \
+  reconcile-tree-alignment.html \
+  reduce-alignment.html \
   release-notes.html \
+  remove-alignment-gaps.html \
   rna2meme.html \
   scpd2meme.html \
   scripting.html \

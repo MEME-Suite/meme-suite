@@ -71,7 +71,6 @@ MEME_FILES = \
   site.js \
   spamo.js \
   $(TAIL) \
-  template-css.js \
   template-header.js \
   tomtom-intro.html \
   tomtom.js \
