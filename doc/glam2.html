@@ -42,6 +42,9 @@
         optimized too slowly, but at low temperatures the algorithm will
         get frozen in a local optimum. The strategy, then, is to start
         with a high temperature and reduce it as slowly as possible.</p>
+
+        <p>Refer to the <a href="glam2_tut.html">GLAM2 tutorial</a> if you need
+        more information.</p>
       </div>
 
       <h3>Inputs</h3>
@@ -228,7 +231,8 @@
               <td></td>
             </tr>
             <tr>
-              <td class="popt">-x</td><td><span class="pdat">0|1|2</span></td>
+              <td class="popt">-x</td><td><span class="popt">0</span>|<span
+                  class="popt">1</span>|<span class="popt">2</span></td>
               <td>Specify the site sampling algorithm: 0=FAST, 1=SLOW, 2=FFT.
               See <a href="GLAM2_method.pdf">GLAM2 methods (PDF)</a> for details. In
               summary, the FAST algorithm deviates slightly from the strict
@@ -278,6 +282,24 @@
             </tr>
           </tbody>
         </table>
+      </div>
+      <h3>About</h3>
+      <div class="indent">
+        <p>GLAM2 was developed by <a
+          href="http://www.cbrc.jp/~martin/">Martin C Frith</a>, working at the <a
+          href="http://www.cbrc.jp/index.eng.html">Computational Biology
+        Research Center</a> in Tokyo, and <a
+          href="http://research.imb.uq.edu.au/~tbailey/">Timothy L Bailey</a>,
+        working at the <a href="http://www.imb.uq.edu.au/">Institute for
+        Molecular Bioscience</a> in Brisbane. The source code and documentation are
+      hereby released into the public domain. If you use GLAM2, please cite:</p>
+      <div class="citation">  
+        <cite>
+          MC Frith, NFW Saunders, B Kobe, TL Bailey (2008)
+          Discovering sequence motifs with arbitrary insertions and deletions,
+          PLoS Computational Biology, <b>4</b>(5), e1000071, 2008.
+        </cite>
+        </div>
       </div>
 
     </div>

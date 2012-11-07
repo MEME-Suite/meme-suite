@@ -154,7 +154,7 @@ var menu_data = {
           "url": "doc/meme-chip.html"
         }, {
           "title": "GLAM2",
-          "url": "doc/glam2_ref.html"
+          "url": "doc/glam2.html"
         }, {
           "divider": true,
           "title": "Motif Comparison"
@@ -190,7 +190,7 @@ var menu_data = {
           "url": "doc/mcast.html"
         }, {
           "title": "GLAM2Scan",
-          "url": "doc/glam2scan_man.html"
+          "url": "doc/glam2scan.html"
         }, {
           "divider": true,
           "title": "Other"

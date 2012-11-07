@@ -18,35 +18,20 @@ SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
           -e 's%\@CONTACT\@%$(CONTACT)%g' \
           -e 's%\@URL\@%$(URL)%g'
 
-# Rule for creating HTML output from XML input.
-# Uses XSLT to expand common option descriptions.
-# Can also be used to add other common elements.
-%.html: %.xml options.xsl
-	../src/xsltproc_lite $(srcdir)/options.xsl $< $@
-
-modified-template-footer.js: modified-template-footer.in Makefile
-	$(SED) $(SEDSPEC) $< > $@
 menu-data.js: menu-data.js.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
+
 copyright.html: copyright.html.in ../COPYING Makefile
 	$(SED) -e "/INSERT_COPYING_FILE/r ../COPYING" -e "/INSERT_COPYING_FILE/d" copyright.html.in > copyright.html
 
 
-# XML source files
-# Included in distribution, but not installed.
-COMMON_XML = \
-  options.xsl
-
 # Included in distribution, but not installed.
 COMMON_IN_FILES = \
-  modified-template-footer.in \
   menu-data.js.in
 
-# Files generated from XML source
 # Not included in distribution, but installed.
 COMMON_BUILT_DOC = \
-  menu-data.js \
-  modified-template-footer.js
+  menu-data.js
 
 # Files Included in distribution and installed.
 COMMON_DOC = \
@@ -80,15 +65,13 @@ COMMON_DOC = \
   fitevd.html \
   getsize.html \
   gendb.html \
-  glam2.css \
-  glam2format_man.html \
-  glam2mask_man.html \
-  glam2scan_man.html \
+  glam2format.html \
+  glam2mask.html \
+  glam2scan.html \
   glam2_alphabet.html \
   glam2_dirichlet.html \
-  glam2_man.html \
   GLAM2_method.pdf \
-  glam2_ref.html \
+  glam2.html \
   glam2_tut.html \
   godag-format.html \
   gomo.html \
@@ -111,7 +94,6 @@ COMMON_DOC = \
   meme-suite.css \
   meme-suite-docs.css \
   meme2meme.html \
-  metameme.css \
   meta-meme.gif \
   mhmme.html \
   mhmm.html \
@@ -144,24 +126,6 @@ COMMON_DOC = \
   transfac-format.html \
   uniprobe2meme.html
 
-# If .svnignore file doesn't exist
-# create an empty one
-.svnignore:
-	if [ -e .svn ] ; then touch .svnignore ; fi
-
-# Update SVN svn:ignore property
-# If .svnignore exists and longer then 0 bytes.
-.svnignore.old:.svnignore
-	if [ -e .svn ] ; \
-  then \
-    if [ -s .svnignore ] ; \
-    then \
-      svn propset svn:ignore -F .svnignore .  ; \
-      cp .svnignore .svnignore.old; \
-    fi \
-  fi
-
-
 # Set installation location for doc files.
 if WEBSITE
 MEME_DOC_DIR = $(WEBDIR)/doc
@@ -173,4 +137,4 @@ memedocdir = $(MEME_DOC_DIR)
 memedoc_DATA =  $(COMMON_DOC) $(COMMON_BUILT_DOC)
 
 CLEANFILES = $(COMMON_BUILT_DOC) 
-EXTRA_DIST = $(COMMON_XML) $(COMMON_IN_FILES) $(COMMON_DOC)
+EXTRA_DIST = $(COMMON_IN_FILES) $(COMMON_DOC)

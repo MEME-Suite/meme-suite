@@ -117,7 +117,7 @@ sub make_form
   # required section
   #
   # required left side: address, motif, alphabet
-  my $aln_doc = "../doc/glam2_ref.html";
+  my $aln_doc = "../doc/glam2.html";
   my $aln_example = "../examples/sample-glam2-aln.dna";
   my $example_type = "GLAM2 nucleotide motif";
   my $inline_descr = "GLAM2 motif <TT>'" . (defined $inline_name ? $inline_name : "") . "'</TT>.";

@@ -85,7 +85,7 @@
                     </span>
                     <span id="GLAM2SCAN_motif" style="display: none;">
                       Specify the name of your GLAM2 output file (text or HTML):
-                      Your <a href="doc/glam2_ref.html">motif</a> file:
+                      Your <a href="doc/glam2.html">motif</a> file:
                     </span>
                     <input class="maininput" name="motifs" id="motifs" type="file" 
                            onchange="ChangeMotifFile();" onblur="ChangeMotifFile();" 
