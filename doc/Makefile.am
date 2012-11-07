@@ -35,8 +35,7 @@ copyright.html: copyright.html.in ../COPYING Makefile
 # XML source files
 # Included in distribution, but not installed.
 COMMON_XML = \
-  options.xsl \
-  shadow.xml
+  options.xsl
 
 # Included in distribution, but not installed.
 COMMON_IN_FILES = \
@@ -47,8 +46,7 @@ COMMON_IN_FILES = \
 # Not included in distribution, but installed.
 COMMON_BUILT_DOC = \
   menu-data.js \
-  modified-template-footer.js \
-  shadow.html
+  modified-template-footer.js
 
 # Files Included in distribution and installed.
 COMMON_DOC = \
@@ -138,9 +136,8 @@ COMMON_DOC = \
   scpd2meme.html \
   scripting.html \
   sdsc.gif \
-  select-star-species.html \
+  shadow.html \
   spamo.html \
-  standards.html \
   tamo2meme.html \
   tomtom.html \
   transfac2meme.html \

@@ -1,58 +1,118 @@
-<!--
-FILE: tamo2meme.html
-AUTHOR: William Stafford Noble, Timothy Bailey, Charles E. Grant
-CREATE DATE: 10/30/2007
-PROJECT: MEME Suite
--->
-<head>
-<title>tamo2meme</title>
-<link href="./meme-suite.css" rel="stylesheet" type="text/css" />
-    <link rel="icon" type="image/png" href="../images/memesuite_icon.png">
-</head>
-<body>
-<div id="main">
-<script src="./meme-suite-logo.js" type="text/javascript">></script>
-<h1>tamo2meme</h1>
-<p><b>Usage:</b> <code>tamo2meme [options] &lt;matrix file&gt;</code></p>
-<p><b>Description:</b></p>
-<p>
-Convert a TAMO file into a MEME version 4 formatted file
-suitable for use with MAST and other MEME Suite programs.
-</p>
-<p><b>Input:</b></p>
-<p>A TAMO file describes one or more motifs in terms of a Log-odds matrix
-and a set of sites that were used to make the motif. The script reads
-the sites and converts them into a position specific probability matrix.</p>
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>tamo2meme - MEME Suite</title>
+    <link rel="icon" type="image/png" href="images/memesuite_icon.png">
+    <link href="meme-suite-docs.css" rel="stylesheet" type="text/css">
+    <link href="menu.css" rel="stylesheet" type="text/css">
+    <script src="menu-data.js"></script>
+    <script src="menu.js"></script>
+  </head>
+  <body>
+    <div id="menu" class="menu_container"></div>
+    <div class="page_container">
+      <div class="memesuitelogo">
+        <h1>The MEME Suite</h1>
+        <h2>Motif-based sequence analysis tools</h2>
+      </div>
+      <h2>tamo2meme</h2>
+      <div class="usage">
+        <h3>Usage:</h3>
+        <code>tamo2meme [options] &lt;TAMO file&gt;</code>
+      </div>
+      <h3>Description</h3>
+      <div class="indent">
+        <p>Convert a TAMO file into a MEME motif file suitable for use with
+        MEME Suite programs.</p>
+      </div>
+      <h3>Input</h3>
+      <div class="indent">
+        <h4>TAMO File</h4>
+        <p>A TAMO file describes one or more motifs in terms of a Log-odds matrix
+        and a set of sites that were used to make the motif. The script reads
+        the sites and converts them into a position specific probability matrix.</p>
+        <p>See the <a href="#tamo_example">example</a>.</p>
+      </div>
+      <h3>Output</h3>
+      <div class="indent">
+        <p>Writes <a href="meme-format.html">MEME motif format</a> to standard
+        output.</p>
+        <p>A probability matrix and optionally a log-odds matrix are output for
+        each motif in the file. The probability matrix is computed using
+        pseudo-counts consisting of the background frequency (see
+        <span class="popt">-bg</span>, below) multiplied by the total
+        pseudocounts (see <span class="popt">-pseudo</span>, below). The
+        log-odds matrix uses the background frequencies in the denominator and
+        is log base 2.</p>
+      </div>
+      <h3>Options</h3>
+      <div class="indent">
+        <table class="options">
+          <thead>
+            <tr>
+              <th>Option</th>
+              <th>Parameter</th>
+              <th>Description</th>
+              <th>Default Behaviour</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th colspan="4">General Options</th>
+            </tr>
+            <tr>
+              <td class="popt">-skip</td><td><span class="pdat">TAMO ID</span></td>
+              <td>Skip this ID (may be repeated).</td>
+              <td>Use all motifs.</td>
+            </tr>
+            <tr>
+              <td class="popt">-numbers</td><td></td>
+              <td>Use numbers instead of strings as motif names.</td>
+              <td>Use the TAMO IDs.</td>
+            </tr>
+            <tr>
+              <td class="popt">-bg</td><td><span class="pdat">background file</span></td>
+              <td>A file with background frequencies of letters. This expects a
+                0-order <a href="bfile-format.html">markov background model</a>.</td>
+              <td>Uses a uniform background.</td>
+            </tr>
+            <tr>
+              <td class="popt">-pseudo</td><td><span class="pdat">total pseudocounts</span></td>
+              <td>Add <span class="pdat">total pseudocounts</span> times letter background to each frequency.</td>
+              <td>No pseudocount is added.</td>
+            </tr>
+            <tr>
+              <td class="popt">-logodds</td><td>&nbsp;</td>
+              <td>Include a log-odds matrix in the output. This is not required for versions of the MEME Suite &ge; 4.7.0.</td>
+              <td>The log-odds matrix is not included in the output.</td>
+            </tr>
+            <tr>
+              <td class="popt">-url</td><td><span class="pdat">website</span></td>
+              <td>The provided website URL will be stored with the motif and
+                this can be used by MEME Suite programs to provide a
+                direct link to that information in their output. If
+                <span class="pdat">website</span> contains the
+                keyword MOTIF_NAME the TAMO ID is substituted in place of 
+                MOTIF_NAME in the output.<br>
+                For example if the url is
+                <div class="indent cmd">
+                  http://big-box-of-motifs.com/motifs/MOTIF_NAME.html
+                </div>
+                and the TAMO ID is <code>tamo_id</code>, the motif will contain a link to
+                <div class="indent cmd">
+                  http://big-box-of-motifs.com/motifs/tamo_id.html
+                </div>
 
-<p>A probability matrix and optionaly a log-odds matrix is output 
-for each motif in the tamo file. The probability matrix is computed 
-using pseudo-counts consisting of the background frequency 
-(see -bg, below) multiplied by the total pseudocounts 
-(see -pseudo, below). The log-odds matrix uses the background 
-frequencies in the denominator and is log base 2.</p>
-
-<p><b>Options:</b></p>
-<dl>
-  <dt>-skip &lt;TAMO ID&gt;</dt>
-  <dd>skip this ID (may be repeated)</dd>
-  <dt>-numbers</dt>
-  <dd>use numbers instead of strings as motif names</dd>
-  <dt>-bg &lt;background file&gt;</dt>
-  <dd>file with background frequencies of letters; default: uniform background</dd>
-  <dt>-pseudo &lt;total pseudocounts&gt;</dt>
-  <dd>add &lt;total pseudocounts&gt; times letter background to each frequency; default: 0</dd>
-  <dt>-logodds</dt>
-  <dd>print log-odds matrix, too; default: print frequency matrix only</dd>
-  <dt>-url &lt;website&gt;</dt>
-  <dd>website for the motif; The tamo ID is substituted for MOTIF_NAME; default: no url</dd>
-</dl>
-<p><b>Output:</b></p>
-<p>
-Writes MEME format to standard output.
-</p>
-<p><b>Sample Input:</b></p>
-<p>
-<pre>
+              </td>
+              <td>The output does not include a URL with the motifs.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 id="tamo_example">Example TAMO file</h3>
+      <div class="indent">
+        <pre>
 Log-odds matrix for Motif   0 rGAA..TtctrGAA (0)
 #        0         1         2         3         4         5         6         7         8         9        10        11        12        13   
 #A     0.743    -1.052     1.647     1.443    -1.558    -0.374    -3.255    -5.001    -0.793    -2.480     1.175    -3.678     1.635     1.629 
@@ -95,8 +155,10 @@ GGAGTTTTCTGGAA 0 15.32449778
 GGATTTTTGTGGCC 0 -0.158188860768
 **************
 MAP Score: 0.000000
-</pre>
-</p>
-</div>
-</body>
+        </pre>
+      </div>
+
+    </div>
+  </body>
 </html>
+
