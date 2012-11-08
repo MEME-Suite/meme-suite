@@ -1,6 +1,6 @@
 <appConfig xmlns="http://nbcr.sdsc.edu/opal/types" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <metadata appName="SPAMO_@SERVICE_VERSION@">
-    <usage>Find co-factor motifs by looking for motifs which appear at significant spacings to a primary motif</usage>
+    <usage>SpaMo: Find co-factor motifs by looking for motifs which appear at significant spacings to a primary motif</usage>
     <info>
     <![CDATA[
     spamo_webservice [options] <sequences file> <primary motif> <secondary db patterns>
