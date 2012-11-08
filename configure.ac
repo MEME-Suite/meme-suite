@@ -564,10 +564,8 @@ echo \
   Run the following commands to compile, test and install meme:
         make   
         make test
-        make install
-"
+        make install"
 
-AM_COND_IF([WEBSERVICE],
-echo \
-"        make deploy
-")
+if test "$OPAL_XML" != no; then
+echo "        make deploy"
+fi
