@@ -567,3 +567,7 @@ echo \
         make install
 "
 
+AM_COND_IF([WEBSERVICE],
+echo \
+"        make deploy
+")
