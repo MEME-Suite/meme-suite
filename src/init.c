@@ -20,9 +20,10 @@
 #include "meme.h"
 #include "general.h"
 #include "banner.h"
-#include "dir.h"
+#include <string.h>
 #include <sys/types.h>
 #include <unistd.h>
+#include "utils.h"
 #include "io.h"
 #include "psp.h"
 
@@ -51,7 +52,6 @@ static BOOLEAN psp2 = FALSE;  /* true if 2-stranded positional priors */
 static char *default_output_dirname = "meme_out";  /* default name of output
                                                    directory */
 static BOOLEAN clobber = FALSE; /* default is not to overwrite existing files */
-static char *plib_name = NULL;  /* use default library */
 static char *mod = "zoops"; /* model type input string; default ZOOPS */
 static char *alph = "PROTEIN";  /* default alphabet IUPAC protein 1-letter */
 static BOOLEAN revcomp = FALSE; /* don't use reverse complement strand of DNA */
@@ -105,7 +105,6 @@ static int bfactor = BFACTOR;   /* branching factor for branching search */
 static int maxsize= 100000;   /* dataset size limit */
 static int seed = 0;    /* random number seed */
 static double seqfrac = 1;  /* fraction of input dataset sequences to use */
-static char *meme_directory = NULL; /* meme source directory */
 static double max_time = 0; /* maximum allowed CPU time; ignore if 0 */
 
 /*
@@ -156,6 +155,7 @@ void init_meme(
   DATASET *dataset=NULL, *neg_dataset=NULL;
   double evt = BIG;   /* no E-value cutoff */
   BOOLEAN no_print = FALSE;     /* turn off printing if parallel and not main */
+  char *plib_name = NULL;  /* use default library */
 
 #ifdef PARALLEL
   /* turn off printing if parallel and not the main processor */
@@ -242,7 +242,7 @@ void init_meme(
        prior = _OPTION_);
      DATA_OPTN(1, b, <b>, \t\tstrength of the prior, beta = atof(_OPTION_));
      DATA_OPTN(1, plib, <plib>, \t\tname of Dirichlet prior file,
-       plib_name = _OPTION_);
+       plib_name = strdup(_OPTION_));
      DATA_OPTN(1, spfuzz, <spfuzz>, \tfuzziness of sequence to theta mapping,
   map_scale = atof(_OPTION_));
      DATA_OPTN(1, spmap, uni|pam, \tstarting point seq to theta mapping type,
@@ -340,11 +340,6 @@ void init_meme(
   if (nmotifs >= MAXG) {
     fprintf(stderr, "-nmotifs larger than MAXG-1.  Use smaller -nmotifs or recompile with larger MAXG.\n");
    exit(1);
-  }
-
-  /* get the name of the directory where MEME is installed */
-  if (!meme_directory) {      /* not given on command line */
-    meme_directory = MEME_DIR;
   }
 
   /* get the objective function type */
@@ -488,16 +483,11 @@ void init_meme(
   if (ptype == Dmix || ptype == Mega || ptype == MegaP) {
     /* make the name of the prior library */
     if (!plib_name) {
-      char *tmp1, *tmp2;
-      if (!strcmp(alphabet, PROTEIN0)) {
-        plib_name = PROTEIN_PLIB; /* default mixture prior for proteins */
-      } else {
-        plib_name = DNA_PLIB;   /* default mixture prior for DNA */
+      if (!strcmp(alphabet, PROTEIN0)) {/* default mixture prior for proteins */
+        plib_name = make_path_to_file(get_meme_etc_dir(), PROTEIN_PLIB);
+      } else {/* default mixture prior for DNA */
+        plib_name = make_path_to_file(get_meme_etc_dir(), DNA_PLIB);
       }
-      /* prepend meme_directory to file name */
-      Strcat(tmp1, meme_directory, "/etc/");
-      Strcat(tmp2, tmp1, plib_name);
-      plib_name = tmp2;
     }
   }
   if ((ptype == Mega || ptype == MegaP) && beta == -1) {
@@ -869,9 +859,9 @@ void init_meme(
   dataset->seqfrac = seqfrac;
   /* save name of prior library */
   if (plib_name) {
-    dataset->plib_name = plib_name + strlen(plib_name);
-    while (*dataset->plib_name != '/') dataset->plib_name--;
-    dataset->plib_name++; /* strip off directory */
+    char *tmp, *base; // remove the directory, leaving just the file name
+    for (tmp = base = plib_name; *tmp; tmp++) if (*tmp == '/') base = tmp + 1;
+    dataset->plib_name = strdup(base); // copy the name
   } else {
     dataset->plib_name = NULL;
   }
@@ -911,6 +901,9 @@ void init_meme(
   /* announce meme */
   banner("MEME", *text_output);
   fprintf(*text_output, "\n\n");
+
+  /* cleanup */
+  free(plib_name);
 
 } /* init_meme */
 

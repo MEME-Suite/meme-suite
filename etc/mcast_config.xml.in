@@ -1,6 +1,6 @@
 <appConfig xmlns="http://nbcr.sdsc.edu/opal/types" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <metadata appName="MCAST_@SERVICE_VERSION@">
-    <usage>Find clusters of motifs</usage>
+    <usage>MCAST: Find clusters of motifs</usage>
     <info xsd:type="xsd:string">
     <![CDATA[
     mcast_webservice [options] <motifs> <sequence db>

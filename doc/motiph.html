@@ -162,12 +162,12 @@
             </tr>
             <tr>
               <td class="popt">--max-stored-scores</td><td><span class="pdat">storage</span></td>
-              <td>Set the maximum number of scores that will be stored. Precise
-                calculation of q-values depends on having a complete list of
-                scores. However, keeping a complete list of scores may exceed 
-                available memory. Once the number of stored scores reaches the
-                maximum allowed, the least significant 50% of scores will be
-                dropped, and approximate q-values will be calculated.</td>
+              <td>Set the maximum number of scores that will be stored.
+              Keeping a complete list of scores may exceed available memory.
+              Once the number of stored scores reaches the maximum allowed,
+              the least significant 50% of scores will be dropped.
+              In this case, the list of reported motifs may be incomplete and 
+              the q-value calculation will be approximate.</td>
               <td>The maximum number of stored matches is set to 100,000.</td>
             </tr>
             <tr>

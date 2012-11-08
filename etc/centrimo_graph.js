@@ -498,7 +498,7 @@ CentrimoGraph.prototype.draw_x_axis = function(ctx, w, h) {
   length = this.end - this.start;
   tick_max = length / 2;
   nticks = 5;
-  tick_inc = Math.round(tick_max / (10*nticks)) * 10;
+  tick_inc = Math.max(1, Math.round(tick_max / (10*nticks))) * 10;
   scale_x = w / length;
   ctx.beginPath();
   ctx.moveTo(0.5, -5);
