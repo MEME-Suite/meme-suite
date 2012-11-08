@@ -17,7 +17,9 @@ ARCHIVE_REVISION:
 
 install-data-hook: dbdir
 if WEBSERVICE
-	@echo "Remember to run 'make deploy' to deploy the webservice."
+	@echo "*******************************************************************************"
+	@echo "*********** Remember to run 'make deploy' to deploy the webservice. ***********"
+	@echo "*******************************************************************************"
 endif
 
 dbdir:
