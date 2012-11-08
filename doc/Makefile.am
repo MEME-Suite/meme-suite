@@ -65,14 +65,13 @@ COMMON_DOC = \
   fitevd.html \
   getsize.html \
   gendb.html \
+  glam2.html \
+  glam2_tut.html \
   glam2format.html \
   glam2mask.html \
   glam2scan.html \
   glam2_alphabet.html \
-  glam2_dirichlet.html \
   GLAM2_method.pdf \
-  glam2.html \
-  glam2_tut.html \
   godag-format.html \
   gomo.html \
   gomo-format.html \

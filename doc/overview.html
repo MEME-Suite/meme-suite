@@ -14,6 +14,19 @@
         margin-left:auto;
         margin-right:auto;
       }
+      table.overview th {
+        text-align: left;
+      }
+      table.overview > tbody + tbody  th {
+        padding-top: 40px;
+      }
+      table.overview tr:hover {
+        background-color: #E4ECEC;
+      }
+      table.overview tr:nth-child(1):hover {
+        background-color: inherit;
+      }
+
     </style>
   </head>
   <body>
@@ -28,16 +41,18 @@
       for motif occurrences in sequence databases.</p>
       
       <p>The MEME Suite is comprised of a collection of tools that work
-      together, as shown below. Not all the tools are avaliable as
-      webservices, so to get the full power of the MEME Suite you will need to 
-      <a href="../meme-download.html">download</a> and install a local 
-      copy of the software.</p>
+      together, as shown below. Not all the tools are available as
+      webservices, so to get the full power of the MEME Suite you will need to  <!-- ../meme-download.html -->
+      download and <a href="meme-install.html">install</a> a local copy of the
+      software. To see what has changed recently you can peruse the
+      <a href="release-notes.html">release notes</a>.</p>
 
       <img src="images/webserver_schema.png" class="central">
 
-      <table>
+      <table class="overview">
+        <tbody>
         <tr>
-          <td colspan="4"><b>Motif Discovery</b></td>
+          <th colspan="3">Motif Discovery</th>
         </tr>
 
         <tr>
@@ -50,7 +65,7 @@
           <td><a href="meme-chip.html">MEME ChIP</a></td>
           <td>Automate analysis of ChIP-seq and other large DNA datasets using the MEME suite.</td>
           <td>
-            <a href="examples/memechip_example_output_files/index.html">Sample</a>, 
+            <a href="examples/memechip_example_output_files/index.html">Sample</a>
           </td>
         </tr>
 
@@ -65,15 +80,17 @@
 
         <tr>
           <td><a href="glam2.html">Glam2</a></td>
-          <td>Find <b>gapped</b> motifs in unaligned DNA or protein sequences.</td>
+          <td>Find <b>gapped</b> motifs in unaligned DNA or protein sequences.
+            It has a <a href="glam2_tut.html">tutorial</a>.</td>
           <td>
-            <a href="examples/glam2_example_output_files/glam2.html">Sample</a>, 
-            <a href="glam2_tut.html">Tutorial</a>
+            <a href="examples/glam2_example_output_files/glam2.html">Sample</a>
           </td>
         </tr>
+        </tbody>
 
+        <tbody>
         <tr>
-          <td colspan="4"><b>Motif Enrichment Analysis</b></td>
+          <th colspan="3">Motif Enrichment Analysis</th>
         </tr>
 
         <tr>
@@ -88,7 +105,7 @@
           <td>Central Motif Enrichment Analysis: Find motifs that are enriched
           near the centers of equal-length sequences.</td>
           <td>
-            <a href="examples/centrimo_example_output_files/centrimo.html">Sample</a>, 
+            <a href="examples/centrimo_example_output_files/centrimo.html">Sample</a>
           </td>
         </tr>
 
@@ -97,7 +114,7 @@
           <td>Motif Spacing Analysis: Find known motifs that occur with preferred
           spacings relative to a primary motif in a set of DNA sequences.</td>
           <td>
-            <a href="examples/spamo_example_output_files/spamo.html">Sample</a>, 
+            <a href="examples/spamo_example_output_files/spamo.html">Sample</a>
           </td>
         </tr>
 
@@ -107,10 +124,12 @@
             for DNA binding motifs.</td>
           <td>&nbsp;</td>
         </tr>
+        </tbody>
 
 
+        <tbody>
         <tr>
-          <td colspan="4"><b>Motif Search</b></td>
+          <th colspan="3">Motif Search</th>
         </tr>
 
         <!--
@@ -153,7 +172,7 @@
           <td>
             Search a sequence database for <b>clusters</b> of known motifs.
             <!--Like beadstring and miao,--> 
-            <code>mcast</code> employs a motif-based hidden
+            mcast employs a motif-based hidden
             Markov model, using a star topology and a novel scoring algorithm.
             The motifs may appear in any order.
           </td>
@@ -163,27 +182,13 @@
         <tr>
           <td><a href="glam2scan.html">Glam2Scan</a></td>
           <td>Search for occurences of gapped motifs, discovered by GLAM2.</td>
-          <td>
-            <a href="examples/glam2scan_example_output_files/glam2scan.html">Sample</a>,
-            <a href="glam2_man.html">Manual</a>
-          </td>
+          <td><a href="examples/glam2scan_example_output_files/glam2scan.html">Sample</a></td>
         </tr>
-
-        <!--
-        <tr>
-          <td><a href="miao.html">MIAO</a></td>
-          <td>
-            Searches a sequence database for clusters of known motifs.  As in
-            <code>beadstring</code> motifs are represented using a hidden Markov
-            model, but <code>miao</code> uses the complete or star topologies.
-            This allows the motifs to appear in any order.
-          </td>
-          <td>Sample</td>
-        </tr>
-        -->
+      </tbody>
+      <tbody>
 
         <tr>
-          <td colspan="4"><b>Motif Comparison</b></td>
+          <th colspan="3">Motif Comparison</th>
         </tr>
         <tr>
           <td><a href="tomtom.html">Tomtom</a></td>
@@ -191,10 +196,11 @@
           known motifs.</td>
           <td><a href="examples/tomtom_example_output_files/tomtom.html">Sample</a></td>
         </tr>
-
+      </tbody>
+      <tbody>
 
         <tr>
-          <td colspan="4"><b>Additional Primary Tools</b></td>
+          <th colspan="3">Additional Primary Tools</th>
         </tr>
 
         <tr>
@@ -203,22 +209,68 @@
           The score is calculated by averaging the likelihood ratio scores for all
           feasible binding events to the given sequence and to its reverse strand. 
           </td>
-          <td>&nbsp;</td>
         </tr>
+      </tbody>
 
+      <tbody>
         <tr id="conversion_utilities">
-          <td colspan="4"><b>File Format Conversion Utilities</b></td>
+          <th colspan="3">Conversion to MEME Motif Format</th>
         </tr>
-
           <tr>
             <td><a href="beeml2meme.html">beeml2meme</a></td>
             <td>Convert an BEEML matrix file to MEME format.</td>
           </tr>
-
           <tr>
             <td><a href="chen2meme.html">chen2meme</a></td>                  
             <td>Convert a CHEN matrix file to MEME format.</td>
           </tr>
+          <tr>
+            <td><a href="iupac2meme.html">iupac2meme</a></td>
+            <td>Convert an IUPAC string to MEME format.</td>
+          </tr>
+          <tr>
+            <td><a href="jaspar2meme.html">jaspar2meme</a></td>
+            <td>Convert a directory of JASPAR files to MEME format.</td>
+          </tr>
+          <tr>
+            <td><a href="meme2meme.html">meme2meme</a></td>
+            <td>Convert and merge multiple MEME formatted files.</td>
+          </tr>
+          <tr>
+            <td><a href="priority2meme.html">priority2meme</a></td>
+            <td>Convert a PRIORITY matrix file to MEME format.</td>
+          </tr>
+          <tr>
+            <td><a href="rna2meme.html">rna2meme</a></td>
+            <td>Convert a FASTA file with short RNA sequences into motifs for DNA they might bind in MEME format.</td>
+          </tr>
+          <tr>
+            <td><a href="scpd2meme.html">scpd2meme</a></td>
+            <td>Convert an SCPD matrix file to MEME format.</td>
+          </tr>
+          <tr>
+            <td><a href="tamo2meme.html">tamo2meme</a></td>
+            <td>Convert a TAMO matrix file to MEME format.</td>
+          </tr>
+          <tr>
+            <td><a href="transfac2meme.html">transfac2meme</a></td>                  
+            <td>Convert a TRANSFAC matrix file to MEME format.</td>
+          </tr>
+          <tr>
+            <td><a href="uniprobe2meme.html">uniprobe2meme</a></td>                  
+            <td>Convert a UNIPROBE matrix file to MEME format.</td>
+          </tr>
+
+      </tbody>
+
+
+      <tbody>
+
+        <tr id="conversion_utilities">
+          <th colspan="3">File Format Conversion Utilities</th>
+        </tr>
+
+
 
           <tr>
             <td><a href="clustalw2fasta.html">clustalw2fasta</a></td>
@@ -250,15 +302,7 @@
             <td>Convert a Gene Ontology OBO file into a GO DAG file.</td>
           </tr>
 
-          <tr>
-            <td><a href="iupac2meme.html">iupac2meme</a></td>
-            <td>Convert an IUPAC string to MEME format.</td>
-          </tr>
 
-          <tr>
-            <td><a href="jaspar2meme.html">jaspar2meme</a></td>
-            <td>Convert a directory of JASPAR files to MEME format.</td>
-          </tr>
 
           <!-- Not currently supported
           <tr>
@@ -272,48 +316,17 @@
             <td>Convert MAST XML output into plain text.</td>
           </tr>
 
-          <tr>
-            <td><a href="meme2meme.html">meme2meme</a></td>
-            <td>Convert and merge multiple MEME formatted files.</td>
-          </tr>
-
-          <tr>
-            <td><a href="priority2meme.html">priority2meme</a></td>
-            <td>Convert a PRIORITY matrix file to MEME format.</td>
-          </tr>
 
           <tr>
             <td><a href="readseq.html">readseq</a></td>
             <td>Format conversion utility for sequence data.</td>
           </tr>
 
-          <tr>
-            <td><a href="rna2meme.html">rna2meme</a></td>
-            <td>Convert a FASTA file with short RNA sequences into motifs for DNA they might bind in MEME format.</td>
-          </tr>
-
-          <tr>
-            <td><a href="scpd2meme.html">scpd2meme</a></td>
-            <td>Convert an SCPD matrix file to MEME format.</td>
-          </tr>
-
-          <tr>
-            <td><a href="tamo2meme.html">tamo2meme</a></td>
-            <td>Convert a TAMO matrix file to MEME format.</td>
-          </tr>
-
-          <tr>
-            <td><a href="transfac2meme.html">transfac2meme</a></td>                  
-            <td>Convert a TRANSFAC matrix file to MEME format.</td>
-          </tr>
-
-          <tr>
-            <td><a href="uniprobe2meme.html">uniprobe2meme</a></td>                  
-            <td>Convert a UNIPROBE matrix file to MEME format.</td>
-          </tr>
+        </tbody>
+        <tbody>
 
         <tr id="assorted_utilities"></a>
-          <td colspan="4"><b>Other Utilities</b></td>
+          <th colspan="3">Other Utilities</th>
         </tr>
 
           <tr>
@@ -500,54 +513,62 @@
               tree.
             </td>
           </tr>
+        </tbody>
 
+        <tbody>
+          <tr><th colspan="3">File Formats</th></tr>
+          <tr>
+            <td><a href="meme-format.html">MEME Motif</a></td>
+            <td>The motif format which is supported by the MEME Suite.</td>
+          </tr>
+          <tr>
+            <td><a href="bfile-format.html">Background Model</a></td>
+            <td>Background frequencies for DNA or protein sequences.</td>
+          </tr>
+          <tr>
+            <td><a href="fasta-format.html">FASTA Sequence</a></td>
+            <td>DNA or protein sequences.</td>
+          </tr>
+          <tr>
+            <td><a href="clustalw-format.html">ClustalW Alignment</a></td>
+            <td>A multiple alignment of DNA or protein sequences.</td>
+          </tr>
+          <tr>
+            <td><a href="transfac-format.html">TRANSFAC Motif</a></td>
+            <td>A motif format which can be converted into MEME motifs.</td>
+          </tr>
+          <tr>
+            <td><a href="glam2_alphabet.html">GLAM2 Alphabet</a></td>
+            <td>A custom sequence alphabet for GLAM2. This can be used
+              to provide alternate alphabets other than the standard DNA and
+              protein.</td>
+          </tr>
+          <tr>
+            <td><a href="godag-format.html">GO DAG</a></td>
+            <td>A file format which stores the structure of the Gene Ontology so
+              it can be used to improve GOMO output.</td>
+          </tr>
+        </tbody>
+
+        <tbody>
+          <tr><th colspan="3">Guides and Tutorials</th></tr>
+          <tr>
+            <td><a href="scripting.html">Script Access</a></td>
+            <td>How to access MEME Suite web services from Perl or Python scripts.</td>
+          </tr>
+          <tr>
+            <td><a href="meme-install.html">Installation</a></td>
+            <td>How to install a local copy of the MEME Suite.</td>
+          </tr>
+          <tr>
+            <td><a href="release-notes.html">Release notes</a></td>
+            <td>A list of changes included in the latest release.</td>
+          </tr>
+        </tbody>
         </table>
 
-        <h2>File formats</h2>
+        <p>Visit the <a href="http://meme.nbcr.net">MEME Suite home page</a>.</p>
 
-        <ul>
-
-          <li>
-          <a href="fasta-format.html">FASTA sequence files</a></li>
-
-          <li>
-          <a href="clustalw-format.html">clustalw alignment files</a></li>
-
-          <li>
-          <a href="meme-format.html">motif files</a></li>
-
-          <li>
-          <a href="bfile-format.html">background files</a></li>
-
-          <li>
-          <a href="transfac-format.html">TRANSFAC files</a></li>
-
-          <li>
-          <a href="glam2_alphabet.html">GLAM2 alphabet files</a></li>
-
-          <li>
-          <a href="glam2_dirichlet.html">GLAM2 Dirichlet mixture files</a></li>
-
-          <li>
-          <a href="gomo-format.html">GOMO files</a></li>
-
-          <li>
-          <a href="godag-format.html">GO DAG files</a></li>
-
-        </ul>
-
-        <p/>
-          <a href="scripting.html">Accessing MEME Suite web applications from scripts</a>
-        <p>
-        <a href="meme-install.html">Installation instructions</a>.</p>
-
-        <p>
-        <a href="release-notes.html">Release notes</a>.</p>
-
-        <p>
-        Visit the <a href="http://meme.sdsc.edu">MEME Suite home page</a>.</p>
-
-      </ul>
       <hr/>
       <h3 style="font-weight: normal;">
         Maintenance and development of the MEME Suite is funded by the 
