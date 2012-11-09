@@ -5,6 +5,38 @@
  */
 
 var shared_doc = {
+
+  /* The options below are for format2meme conversion scripts, hence the 2meme prefix */
+
+  /* output description */
+  "2meme-output": [
+    "<p>Writes <a href=\"meme-format.html\">MEME motif format</a> to standard ",
+    "output.</p>",
+    "<p>A probability matrix and optionally a log-odds matrix are output for ",
+    "each motif in the file. ",
+    {"if": "meme", "no": [ "The probability matrix is computed using ",
+    "pseudo-counts consisting of the background frequency (see ",
+    "<span class=\"popt\">-bg</span>, below) multiplied by the total ",
+    "pseudocounts (see <span class=\"popt\">-pseudo</span>, below). "]},
+    "The log-odds matrix uses the background frequencies in the denominator ",
+    "and is log base 2.</p>"
+    ],
+
+  /* skip */
+  "2meme-skip-opt": ["skip"],
+  "2meme-skip-val": ["ID"],
+  "2meme-skip-desc": [
+    "Skip the motif identified by <span class=\"pdat\">ID</span>. ",
+    "This option can be repeated to skip more than one motif."
+    ],
+  "2meme-skip-def": ["Motifs are not skipped."],
+  /* numbers */
+  "2meme-numbers-opt": ["numbers"],
+  "2meme-numbers-desc": ["Use a number based on the position in the input ",
+    "instead of the ", {"key": "id_source", "def": "motif name"}, " as the ",
+    "motif identifier."],
+  "2meme-numbers-def": ["The ", {"key": "id_source", "def": "motif name"},
+    " is used as the motif identifier."],
   /* bg */
   "2meme-bg-opt": ["bg"],
   "2meme-bg-val": ["background file"],

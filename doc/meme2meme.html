@@ -41,7 +41,7 @@
 
       <h3>Output</h3>
       <div class="indent">
-        <p>Writes a MEME formatted motif to standard output.</p>
+        <script>wrdoc("2meme-output", {"meme": true});</script>
       </div>
       <h3>Options</h3>
       <div class="indent">
@@ -63,12 +63,8 @@
               <td>Numeric names are swapped for an IUPAC consensus.</td>
               <td>The original names are used.</td>
             </tr>
-            <tr>
-              <td class="popt">-numbers</td><td></td>
-              <td>Use numbers instead of text for motif names.</td>
-              <td>The original names are used.</td>
-            </tr>
             <script>
+              wropt("2meme-numbers", {"id_source": "original ID"});
               wropt("2meme-bg", {"meme": true});
               wropt("2meme-logodds");
               wropt("2meme-url", {"type": "motif ID", "example": "motif_id",

@@ -41,15 +41,7 @@
 
       <h3>Output</h3>
       <div class="indent">
-        <p>Writes <a href="meme-format.html">MEME motif format</a> to standard
-        output.</p>
-        <p>A probability matrix and optionally a log-odds matrix are output for
-        each motif in the file. The probability matrix is computed using
-        pseudo-counts consisting of the background frequency (see
-        <span class="popt">-bg</span>, below) multiplied by the total
-        pseudocounts (see <span class="popt">-pseudo</span>, below). The
-        log-odds matrix uses the background frequencies in the denominator and
-        is log base 2.</p>
+        <script>wrdoc("2meme-output");</script>
       </div>
       <h3>Options</h3>
       <div class="indent">
@@ -66,34 +58,25 @@
             <tr>
               <th colspan="4">General Options</th>
             </tr>
-            <tr>
-              <td class="popt">-numbers</td><td></td>
-              <td>Use numbers instead of the TRANSFAC IDs as motif names.</td>
-              <td>Use the TRANSFAC IDs as the motif names.</td>
-            </tr>
+            <script>wropt("2meme-numbers", {"id_source": "TRANSFAC ID"});</script>
             <tr>
               <td class="popt">-use_acc</td><td></td>
-              <td>Use the accession names instead of TRANSFAC IDs as motif names.</td>
-              <td>Use the TRANSFAC IDs as the motif names.</td>
+              <td>Use the accession name instead of the TRANSFAC ID as the motif identifier.</td>
+              <td><script>wrdoc("2meme-numbers-def", {"id_source": "TRANSFAC ID"});</script></td>
             </tr>
             <tr>
               <td class="popt">-ids</td><td><span class="pdat">ID file</span></td>
-              <td>Keep only motifs listed in the <span class="pdat">ID file</span>.</td>
+              <td>Keep only the motifs identified in the <span class="pdat">ID file</span>.</td>
               <td>Keep all motifs.</td>
             </tr>
             <tr>
               <td class="popt">-species</td><td><span class="pdat">species name</span></td>
-              <td>Keep only motifs for this species.</td>
-              <td>Keep all motifs.</td>
-            </tr>
-            <tr>
-              <td class="popt">-skip</td><td><span class="pdat">ID</span></td>
-              <td>Skip the motif identified by <span class="pdat">ID</span>.
-              This option can be repeated.</td>
+              <td>Keep only motifs with this <span class="pdat">species name</span>.</td>
               <td>Keep all motifs.</td>
             </tr>
             
             <script>
+              wropt("2meme-skip");
               wropt("2meme-bg");
               wropt("2meme-pseudo");
               wropt("2meme-logodds");
