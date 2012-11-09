@@ -8,6 +8,7 @@
     <link href="menu.css" rel="stylesheet" type="text/css">
     <script src="menu-data.js"></script>
     <script src="menu.js"></script>
+    <script src="shared-doc.js"></script>
   </head>
   <body>
     <div id="menu" class="menu_container"></div>
@@ -107,28 +108,12 @@
               create the motif.</td>
               <td>Defaults to reporting that both strands were scanned.</td>
             </tr>
-            <tr>
-              <td class="popt">-bg</td><td><span class="pdat">background file</span></td>
-              <td>A file with background frequencies of letters. This expects a
-                0-order <a href="bfile-format.html">markov background model</a>.</td>
-              <td>Uses a uniform background.</td>
-            </tr>
-            <tr>
-              <td class="popt">-pseudo</td><td><span class="pdat">total pseudocounts</span></td>
-              <td>Add <span class="pdat">total pseudocounts</span> times letter background to each frequency.</td>
-              <td>No pseudocount is added.</td>
-            </tr>
-            <tr>
-              <td class="popt">-logodds</td><td>&nbsp;</td>
-              <td>Include a log-odds matrix in the output. This is not required for versions of the MEME Suite &ge; 4.7.0.</td>
-              <td>The log-odds matrix is not included in the output.</td>
-            </tr>
-            <tr>
-              <td class="popt">-url</td><td><span class="pdat">website</span></td>
-              <td>The website for the motif. The motif name is substituted for the
-              keyword MOTIF_NAME in <span class="pdat">website</span>.</td>
-              <td>The output does not include a URL with the motifs.</td>
-            </tr>
+            <script>
+              wropt("2meme-bg");
+              wropt("2meme-pseudo");
+              wropt("2meme-logodds");
+              wropt("2meme-url", {"type": "motif name", "example": "MA0024"});
+            </script>
           </tbody>
         </table>
       </div>

@@ -8,6 +8,7 @@
     <link href="menu.css" rel="stylesheet" type="text/css">
     <script src="menu-data.js"></script>
     <script src="menu.js"></script>
+    <script src="shared-doc.js"></script>
   </head>
   <body>
     <div id="menu" class="menu_container"></div>
@@ -101,46 +102,12 @@
               <td>Skip any motifs with this <span class="pdat">ID</span> (may be repeated).</td>
               <td>Use all motifs.</td>
             </tr>
-            <tr>
-              <td class="popt">-bg</td><td><span class="pdat">background file</span></td>
-              <td>The <span class="pdat">background file</span> should be in 
-              <a href="bfile-format.html">MEME background file format</a>. It
-              contains the background frequencies of letters use for assigning
-              pseudocounts.</td>
-              <td>Use uniform background frequencies.</td>
-            </tr>
-            <tr>
-              <td class="popt">-pseudo</td><td><span class="pdat">total pseudocounts</span></td>
-              <td>Add <span class="pdat">total pseudocounts</span> times letter
-                background to each frequency.</td>
-              <td>No pseudocount is added.</td>
-            </tr>
-            <tr>
-              <td class="popt">-logodds</td><td>&nbsp;</td>
-              <td>Include a log-odds matrix in the output. The MEME Suite
-              version &ge; 4.7.0 does not require the log-odds matrix.</td>
-              <td>No log-odds matrix is included.</td>
-            </tr>
-            <tr>
-              <td class="popt">-url</td><td><span class="pdat">website</span></td>
-              <td>The provided website URL will be stored with the motif and
-                this can be used by MEME Suite programs to provide a
-                direct link to that information in their output. If
-                <span class="pdat">website</span> contains the
-                keyword MOTIF_NAME the motif ID is substituted in place of 
-                MOTIF_NAME in the output.
-                For example if the url is
-                <div class="indent cmd">
-                  http://big-box-of-motifs.com/motifs/MOTIF_NAME.html
-                </div>
-                and the motif ID is <code>NANOG</code>, the motif will contain a link to
-                <div class="indent cmd">
-                  http://big-box-of-motifs.com/motifs/NANOG.html
-                </div>
-
-              </td>
-              <td>The output does not include a URL with the motifs.</td>
-            </tr>
+            <script>
+              wropt("2meme-bg");
+              wropt("2meme-pseudo");
+              wropt("2meme-logodds");
+              wropt("2meme-url", {"type": "motif ID", "example": "NANOG"});
+            </script>
             <tr>
               <td class="popt">-h</td><td>&nbsp;</td>
               <td>Prints a usage message and exits.</td>

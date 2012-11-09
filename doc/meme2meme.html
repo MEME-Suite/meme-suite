@@ -8,6 +8,7 @@
     <link href="menu.css" rel="stylesheet" type="text/css">
     <script src="menu-data.js"></script>
     <script src="menu.js"></script>
+    <script src="shared-doc.js"></script>
   </head>
   <body>
     <div id="menu" class="menu_container"></div>
@@ -67,44 +68,13 @@
               <td>Use numbers instead of text for motif names.</td>
               <td>The original names are used.</td>
             </tr>
-            <tr>
-              <td class="popt">-bg</td><td><span class="pdat">background file</span></td>
-              <td>A file with background frequencies of letters. This expects a
-                0-order <a href="bfile-format.html">markov background model</a>.</td>
-              <td>Uses background in first specified motif file.</td>
-            </tr>
-            <tr>
-              <td class="popt">-logodds</td><td>&nbsp;</td>
-              <td>Include a log-odds matrix in the output. This is not required
-              for versions of the MEME Suite &ge; 4.7.0.</td>
-              <td>The log-odds matrix is not included in the output.</td>
-            </tr>
-            <tr>
-              <td class="popt">-url</td><td><span class="pdat">website</span></td>
-              <td>The website for the motif when it doesn't have a URL already.
-              The motif name is substituted for the keyword MOTIF_NAME in
-              <span class="pdat">website</span>.</td>
-              <td>Keep existing URLs but don't add any new URLs.</td>
-            </tr>
-            <tr>
-              <td class="popt">-url</td><td><span class="pdat">website</span></td>
-              <td>The provided website URL will be stored with the motif and
-                this can be used by MEME Suite programs to provide a
-                direct link to that information in their output. If
-                <span class="pdat">website</span> contains the
-                keyword MOTIF_NAME the motif ID is substituted in place of 
-                MOTIF_NAME in the output. For example if the url is
-                <div class="indent cmd">
-                  http://big-box-of-motifs.com/motifs/MOTIF_NAME.html
-                </div>
-                and the motif ID is <code>NANOG</code>, the motif will contain a link to
-                <div class="indent cmd">
-                  http://big-box-of-motifs.com/motifs/NANOG.html
-                </div>
+            <script>
+              wropt("2meme-bg", {"meme": true});
+              wropt("2meme-logodds");
+              wropt("2meme-url", {"type": "motif ID", "example": "motif_id",
+                "may_have_url": true});
+            </script>
 
-              </td>
-              <td>The output does not include a URL with the motifs.</td>
-            </tr>
             <tr>
               <td class="popt">-forceurl</td><td></td>
               <td>MEME motifs may already have URLs embedded but this option

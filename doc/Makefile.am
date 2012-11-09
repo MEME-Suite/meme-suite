@@ -118,6 +118,7 @@ COMMON_DOC = \
   scripting.html \
   sdsc.gif \
   shadow.html \
+  shared-doc.js \
   spamo.html \
   tamo2meme.html \
   tomtom.html \
