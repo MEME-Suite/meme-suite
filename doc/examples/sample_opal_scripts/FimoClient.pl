@@ -15,8 +15,8 @@ use File::Basename;
 use File::Spec::Functions;
 
 my ($location, $memeService, $result, $req, $commandline, $fh, $motif, $fasta,
-  $fastaFile, $motifFile, $fastaInputFile, $motifInputFile, $statuscode, $jobid,
-  $output_dir, $outfile);
+  $fastaFile, $motifFile, $fastaInputFile, $motifInputFile, $status, $statuscode,
+  $jobid, $output_dir, $output, $outfile);
 # Set the location of our service as well as the name of the FASTA file to input
 # A list of NBCR services can be found at http://ws.nbcr.net/opal2/dashboard?command=serviceList
 $location = "http://ws.nbcr.net/opal2/services/FIMO_4.9.0";
@@ -36,7 +36,7 @@ print $result->getInfo(), "\n";
 $result = $memeService->getAppConfig();
 print "\nApp Config:\n";
 print "\tBinary Location: ", $result->getBinaryLocation(),"\n";
-print "\tDefault Args: ", $result->getDefaultArgs(),"\n";
+print "\tDefault Args: ", (defined($result->getDefaultArgs()) ? $result->getDefaultArgs() : ""),"\n";
 
 # Instantiate a new job request
 $req = JobInputType->new();
@@ -56,7 +56,7 @@ $motifFile = "crp0.meme.xml";
 #    -norc             scan given strand only
 #    -help             brief help message
 # 
-$commandline = "--upseqs $fastaFile $motifFile";
+$commandline = "-upseqs $fastaFile $motifFile";
 # 
 # Alternatively, use a database like the preloaded
 # Saccaromyces cerevisiae genome.
@@ -68,7 +68,7 @@ $req->setArgs($commandline);
 sysopen($fh, $fastaFile, O_RDONLY);
 $fasta = do {local $/; <$fh>}; # slurp file
 close $fh;
-sysopen($fh, $fastaFile, O_RDONLY);
+sysopen($fh, $motifFile, O_RDONLY);
 $motif = do {local $/; <$fh>}; # slurp file
 close $fh;
 
@@ -106,6 +106,7 @@ while ($statuscode != 8) {
 $output_dir = "fimo_out";
 mkdir $output_dir;
 
+print "About to get outputs of job id: $jobid\n";
 # Retreive output object
 $output = $memeService->getOutputs($jobid);
 
@@ -116,7 +117,7 @@ print "Downloading standard out\n";
 $req = OutputsByNameInputType->new($jobid, "stdout.txt");
 $result = $memeService->getOutputAsBase64ByName($req);
 $outfile = $output_dir . "/stdout.txt";
-sysopen($fh, $outfile, O_WRONLY);
+sysopen($fh, $outfile, O_CREAT | O_TRUNC | O_WRONLY) or die("Failed to open file $outfile for writing.");
 print $fh $result;
 close $fh;
 
@@ -124,7 +125,7 @@ print "Downloading standard error\n";
 $req = OutputsByNameInputType->new($jobid, "stderr.txt");
 $result = $memeService->getOutputAsBase64ByName($req);
 $outfile = $output_dir . "/stderr.txt";
-sysopen($fh, $outfile, O_WRONLY);
+sysopen($fh, $outfile, O_CREAT | O_TRUNC | O_WRONLY) or die("Failed to open file $outfile for writing.");
 print $fh $result;
 close $fh;
 
@@ -136,7 +137,7 @@ foreach (@list) {
   $req = OutputsByNameInputType->new($jobid, $_->getName());
   $result = $memeService->getOutputAsBase64ByName($req);
   $outfile = catfile($output_dir, $_->getName());
-  sysopen($fh, $outfile, O_WRONLY);
+  sysopen($fh, $outfile, O_CREAT | O_TRUNC | O_WRONLY) or die("Failed to open file $outfile for writing.");
   print $fh $result;
   close $fh;
 }

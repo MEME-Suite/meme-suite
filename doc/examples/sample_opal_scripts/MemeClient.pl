@@ -9,10 +9,13 @@ use warnings;
 # Import the Opal libraries
 use OpalServices;
 use OpalTypes;
+
+use Fcntl;
 use File::Basename;
+use File::Spec::Functions qw(catfile);
 
 my ($location, $fastaFile, $memeService, $result, $req, $commandline, $fh,
-  $fasta, $inputFile, $statuscode, $jobid, $output_dir, $output, $outfile);
+  $fasta, $inputFile, $status, $statuscode, $jobid, $output_dir, $output, $outfile);
 
 # Set the location of our service as well as the name of the FASTA file to input
 # A list of NBCR services can be found at http://ws.nbcr.net/opal2/dashboard?command=serviceList
@@ -96,7 +99,7 @@ while ($statuscode != 8) {
 # Download the output files for the job.
 
 # Create output directory
-my $output_dir = "meme_out";
+$output_dir = "meme_out";
 mkdir $output_dir;
 
 # Retreive output object
@@ -109,7 +112,7 @@ print "Downloading standard out\n";
 $req = OutputsByNameInputType->new($jobid, "stdout.txt");
 $result = $memeService->getOutputAsBase64ByName($req);
 $outfile = catfile($output_dir, "stdout.txt");
-sysopen($fh, $outfile, O_WRONLY);
+sysopen($fh, $outfile, O_CREAT | O_TRUNC | O_WRONLY);
 print $fh $result;
 close $fh;
 
@@ -117,7 +120,7 @@ print "Downloading standard error\n";
 $req = OutputsByNameInputType->new($jobid, "stderr.txt");
 $result = $memeService->getOutputAsBase64ByName($req);
 $outfile = catfile($output_dir, "stderr.txt");
-sysopen($fh, $outfile, O_WRONLY);
+sysopen($fh, $outfile, O_CREAT | O_TRUNC | O_WRONLY);
 print $fh $result;
 close $fh;
 
@@ -130,7 +133,7 @@ foreach (@list) {
   $req = OutputsByNameInputType->new($jobid, $name);
   $result = $memeService->getOutputAsBase64ByName($req);
   $outfile = catfile($output_dir, $name);
-  sysopen($fh, $outfile, O_WRONLY);
+  sysopen($fh, $outfile, O_CREAT | O_TRUNC | O_WRONLY);
   print $fh $result;
   close $fh;
 }
