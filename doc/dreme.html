@@ -8,6 +8,7 @@
     <link href="menu.css" rel="stylesheet" type="text/css">
     <script src="menu-data.js"></script>
     <script src="menu.js"></script>
+    <script src="shared-doc.js"></script>
   </head>
   <body>
     <div id="menu" class="menu_container"></div>
@@ -79,21 +80,10 @@
             <tr>
               <th colspan="4">Output</th>
             </tr>
-            <tr>
-              <td class="popt">-o</td><td><span class="pdat">dir</span></td>
-              <td>Create a folder called <span class="pdat">dir</span> and write
-              output files in it. This option is not compatible with -oc as only one
-              output folder is allowed.</td>
-              <td>The program behaves as if <code>-oc dreme_out</code> had been specified.</td>
-            </tr>
-            <tr>
-              <td class="popt">-oc</td><td><span class="pdat">dir</span></td>
-              <td>Create a folder called <span class="pdat">dir</span> but if it
-              already exists allow overwriting the contents. This option is not
-              compatible with -o as only one output folder is allowed.</td>
-              <td>The program behaves as if <code>-oc dreme_out</code> had been
-              specified.</td>
-            </tr>
+            <script>
+              wropt("all-o", {"ddash": true, "dir": "dreme_out"});
+              wropt("all-oc", {"ddash": true, "dir": "dreme_out"});
+            </script>
             <tr>
               <td class="popt">-png</td><td>&nbsp;</td>
               <td>Output motif logo images in portable network graphics (png)
@@ -190,14 +180,7 @@
               <span class="pdat">desc file</span> in the HTML output.</td>
               <td>No description in the HTML output.</td>
             </tr>
-            <tr>
-              <td class="popt">-verbosity</td><td>1|2|3|4|5</td>
-              <td>A number that regulates the verbosity level of the output 
-              information messages. If set to 1 (quiet) then it will only 
-              output error messages whereas the other extreme 5 (dump) 
-              outputs lots of mostly useless information.</td>
-              <td>The verbosity level is set to 2 (normal).</td>
-            </tr>
+            <script>wropt("all-verbosity");</script>
             <tr>
               <td class="popt">-h</td><td>&nbsp;</td>
               <td>Display a usage message and exit.</td>

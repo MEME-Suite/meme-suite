@@ -8,6 +8,7 @@
     <link href="menu.css" rel="stylesheet" type="text/css">
     <script src="menu-data.js"></script>
     <script src="menu.js"></script>
+    <script src="shared-doc.js"></script>
   </head>
   <body>
     <div id="menu" class="menu_container"></div>
@@ -138,14 +139,7 @@
               <td>Set the seed value for the pseudo-random number generator.</td>
               <td>The seed value is set from the system clock.</td>
             </tr>
-            <tr>
-              <td class="popt">--verbosity</td><td>1|2|3|4|5</td>
-              <td>A number that regulates the verbosity level of the output 
-                information messages. If set to 1 (quiet) then it will only 
-                output error messages whereas the other extreme 5 (dump) 
-                outputs lots of mostly useless information.</td>
-              <td>The verbosity level is set to 2 (normal).</td>
-            </tr>
+            <script>wropt("all-verbosity", {"ddash": true});</script>
           </tbody>
         </table>
       </div>

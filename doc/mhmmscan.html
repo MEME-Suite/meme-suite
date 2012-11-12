@@ -8,6 +8,7 @@
     <link href="menu.css" rel="stylesheet" type="text/css">
     <script src="menu-data.js"></script>
     <script src="menu.js"></script>
+    <script src="shared-doc.js"></script>
     <style>
       .form {
         white-space: nowrap;
@@ -286,14 +287,7 @@
                 <span class="pdat">n</span> sequences.</td>
               <td></td>
             </tr>
-            <tr>
-              <td class="popt">--verbosity</td><td>1|2|3|4|5</td>
-              <td>A number that regulates the verbosity level of the output 
-                information messages. If set to 1 (quiet) then it will only 
-                output error messages whereas the other extreme 5 (dump) 
-                outputs lots of mostly useless information.</td>
-              <td>The verbosity level is set to 2 (normal).</td>
-            </tr>
+            <script>wropt("all-verbosity");</script>
             <tr>
               <td class="popt">--noheader</td><td></td>
               <td>Do not include a header in the output.</td>

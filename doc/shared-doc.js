@@ -1,12 +1,60 @@
 /*
  * This file defines documentation that is repeated in many files and so needs
  * to be centralized. This is the equalivent of the old options.xsl file except
- * it actually works with HTML5 and allows variable substitution.
+ * it actually works with HTML5 and allows variable substitution, conditional
+ * sections and lists.
  */
 
 var shared_doc = {
 
-  /* The options below are for format2meme conversion scripts, hence the 2meme prefix */
+  /* Fairly common options  */
+
+  /* verbosity */
+  "all-verbosity-opt": ["verbosity"],
+  "all-verbosity-itm": [{"lst": ["1", "2", "3", "4", "5"]}],
+  "all-verbosity-desc": ["A number that regulates the verbosity level of the ",
+    "output information messages. If set to <span class=\"popt\">1</span> ",
+    "(quiet) then it will only output error messages whereas the other ",
+    "extreme <span class=\"popt\">5</span> (dump) outputs lots of mostly ",
+    "useless information."],
+  "all-verbosity-def": ["The verbosity level is set to ",
+    "<span class=\"popt\">2</span> (normal)."],
+
+
+  /* output without clobber */
+  "all-o-opt": ["o"],
+  "all-o-val": ["dir"],
+  "all-o-desc": [
+    "Create a folder called <span class=\"pdat\">dir</span> and write output ",
+    "files in it. This option is not compatible with ",
+    "<span class=\"popt\">", {"if": "ddash", "yes": ["-"]} ,"-oc</span> as ",
+    "only one output folder is allowed."],
+  "all-o-def": [
+    {"if": "dir",
+      "no": ["The program writes to standard output."], 
+      "yes": ["The program behaves as if <code>",
+        {"if": "ddash", "yes": ["-"]} ,"-oc ", {"key": "dir", "def": "dir_out"},
+        "</code> had been specified."]
+    }],
+
+  /* output with clobber */
+  "all-oc-opt": ["oc"],
+  "all-oc-val": ["dir"],
+  "all-oc-desc": [
+    "Create a folder called <span class=\"pdat\">dir</span> but if it already ",
+    "exists allow overwriting the contents. This option is not compatible ",
+    "with <span class=\"popt\">", {"if": "ddash", "yes": ["-"]} ,"-o</span> ",
+    "as only one output folder is allowed."],
+  "all-oc-def": [
+    {"if": "dir",
+      "no": ["The program writes to standard output."],
+      "yes": ["The program behaves as if <code>",
+      {"if": "ddash", "yes": ["-"]}, "-oc ", {"key": "dir", "def": "dir_out"},
+      "</code> had been specified."]
+    }],
+
+
+  /* For format2meme conversion scripts, hence the 2meme prefix */
 
   /* output description */
   "2meme-output": [
@@ -92,6 +140,10 @@ var shared_doc = {
 
 function wrdoc2(doc, subs) {
   var i, part;
+  if (typeof doc === "string") {
+    document.write(doc);
+    return;
+  }
   for (i = 0; i < doc.length; i++) {
     part = doc[i];
     if (typeof part === "string") {
@@ -109,6 +161,48 @@ function wrdoc2(doc, subs) {
         } else {
           if (part.hasOwnProperty("no")) wrdoc2(part["no"], subs);
         }
+      } else if (part.hasOwnProperty("lst")) {
+        var list, lside, rside, sep, j;
+        // set defaults
+        list = [];
+        lside = "<span class=\"popt\">";
+        rside = "</span>";
+        sep = "|&#8203;";
+        if (typeof part["lst"] === "string") {
+          if (typeof subs === "object" && typeof subs[part["lst"]] === "object") {
+            list = subs[part["lst"]];
+          }
+        } else if (typeof part["lst"] === "object") {
+          list = part["lst"];
+        }
+        if (typeof part["lside"] === "string") {
+          if (typeof subs === "object" && typeof subs[part["lside"]] === "object") {
+            lside = subs[part["lside"]];
+          }
+        } else if (typeof part["lside"] === "object") {
+          lside = part["lside"];
+        }
+        if (typeof part["rside"] === "string") {
+          if (typeof subs === "object" && typeof subs[part["rside"]] === "object") {
+            rside = subs[part["rside"]];
+          }
+        } else if (typeof part["rside"] === "object") {
+          rside = part["rside"];
+        }
+        if (typeof part["sep"] === "string") {
+          if (typeof subs === "object" && typeof subs[part["sep"]] === "object") {
+            sep = subs[part["sep"]];
+          }
+        } else if (typeof part["sep"] === "object") {
+          sep = part["sep"];
+        }
+        for (j = 0; j < list.length; j++) {
+          if (j !== 0) wrdoc2(sep, subs);
+          wrdoc2(lside, subs);
+          wrdoc2(list[j], subs);
+          wrdoc2(rside, subs);
+        }
+
       }
     }
   }
@@ -133,6 +227,8 @@ function wropt(opt_key, subs) {
     document.write("<span class=\"pdat\">");
     wrdoc(opt_key + "-val", subs);
     document.write("</span>");
+  } else if (shared_doc.hasOwnProperty(opt_key + "-itm")) {
+    wrdoc(opt_key + "-itm", subs);
   }
   document.write("</td><td>");
   wrdoc(opt_key + "-desc", subs);

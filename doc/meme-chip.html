@@ -8,6 +8,7 @@
     <link href="menu.css" rel="stylesheet" type="text/css">
     <script src="menu-data.js"></script>
     <script src="menu.js"></script>
+    <script src="shared-doc.js"></script>
   </head>
   <body>
     <div id="menu" class="menu_container"></div>
@@ -82,21 +83,10 @@
             <tr>
               <th colspan="4">General Options</th>
             </tr>
-            <tr>
-              <td class="popt">-o</td><td><span class="pdat">dir</span></td>
-              <td>Create a folder called <span class="pdat">dir</span> and write
-              output files in it. This option is not compatible with -oc as only one
-              output folder is allowed.</td>
-              <td>The program behaves as if <code>-oc memechip_out</code> had been specified.</td>
-            </tr>
-            <tr>
-              <td class="popt">-oc</td><td><span class="pdat">dir</span></td>
-              <td>Create a folder called <span class="pdat">dir</span> but if it
-              already exists allow overwriting the contents. This option is not
-              compatible with -o as only one output folder is allowed.</td>
-              <td>The program behaves as if <code>-oc memechip_out</code> had been
-              specified.</td>
-            </tr>
+            <script>
+              wropt("all-o", {"dir": "memechip_out"});
+              wropt("all-oc", {"dir": "memechip_out"});
+            </script>
             <tr>
               <td class="popt">-index-name</td><td><span class="pdat">name</span></td>
               <td>Set the file name for the output summary to <span class="pdat"

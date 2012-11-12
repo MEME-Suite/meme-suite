@@ -8,6 +8,7 @@
     <link href="menu.css" rel="stylesheet" type="text/css">
     <script src="menu-data.js"></script>
     <script src="menu.js"></script>
+    <script src="shared-doc.js"></script>
   </head>
   <body>
     <div id="menu" class="menu_container"></div>
@@ -191,14 +192,11 @@
               compatible with -o as only one output folder is allowed.</td>
               <td>The program writes to standard out.</td>
             </tr>
-            <tr>
-              <td class="popt">-verbosity</td><td>1|2|3|4|5</td>
-              <td>A number that regulates the verbosity level of the output 
-                information messages. If set to 1 (quiet) then it will only 
-                output error messages whereas the other extreme 5 (dump) 
-                outputs lots of mostly useless information.</td>
-              <td>The verbosity level is set to 2 (normal).</td>
-            </tr>
+            <script>
+              wropt("all-o", {"ddash": true});
+              wropt("all-oc", {"ddash": true});
+              wropt("all-verbosity", {"ddash": true});
+            </script>
             <tr>
               <td class="popt">--max-seq-length</td><td><span class="pdat">max</span></td>
               <td>Set the maximum length allowed for input sequences to
