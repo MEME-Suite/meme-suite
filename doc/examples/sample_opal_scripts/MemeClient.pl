@@ -1,16 +1,22 @@
 # This script submits a FASTA file to the MEME web service at NBCR
 # and downloads the resulting output to the directory meme_out.
 # Based on the script pdb2pqrclient.pl included in the 1.92 Opal-Perl
-# toolkit, available at http://www.nbcr.net/software/opal/
+# toolkit, available at http://opal.nbcr.net/
+
+use strict;
+use warnings;
 
 # Import the Opal libraries
 use OpalServices;
 use OpalTypes;
 use File::Basename;
 
+my ($location, $fastaFile, $memeService, $result, $req, $commandline, $fh,
+  $fasta, $inputFile, $statuscode, $jobid, $output_dir, $output, $outfile);
+
 # Set the location of our service as well as the name of the FASTA file to input
 # A list of NBCR services can be found at http://ws.nbcr.net/opal2/dashboard?command=serviceList
-$location = "http://ws.nbcr.net/opal2/services/MEME_4.4.0";
+$location = "http://ws.nbcr.net/opal2/services/MEME_4.9.0";
 $fastaFile = "./crp0.fasta";
 
 # Instantiate a new service object to interact with.  Pass it the service location
@@ -34,15 +40,34 @@ print "\tDefault Args: ", $result->getDefaultArgs(),"\n";
 $req = JobInputType->new();
 
 # Set the command-line arguments for the job.
+#
+#meme_webservice [options] <sequences>
+#
+#  Options: 
+#    -alpha [dna|protein]      The alphabet of the sequences. Default: dna
+#    -mod [oops|zoops|anr]     The expected number of motif repeats per sequence.
+#                              Default: zoops
+#    -nmotifs <count>          The number of motif to find. Default: 3
+#    -minw <width>             The minimum width of the motif. Default: 6
+#    -maxw <width>             The maximum width of the motif. Default: 50
+#    -minsites <num>           The minimum number of sites per motif.
+#    -maxsites <num>           The maximum number of sites per motif.
+#    -bfile <file>             A background file.
+#    -neg <file>               A negative sequences set, for generating PSPs.
+#    -norevcomp                Restrict sites to only given strand.
+#    -pal                      Only find palindromes.
+#    -help                     Show this brief help message.
+#
 # Use DNA alphabet, and find 3 motifs.
-$commandline = "meme crp0.fasta -dna -nmotifs 3";
+$commandline = "-alpha dna -nmotifs 3 -mod zoops $fastaFile";
 $req->setArgs($commandline);
 
 # Set name and content of input file.
 # Only one input file is used, the FASTA file.
-open MYFILE, $fastaFile;
-my $file = do {local $/; <MYFILE>};
-$inputFile = InputFileType->new($fastaFile, $file);
+#open MYFILE, $fastaFile;
+sysopen($fh, $fastaFile, O_RDONLY);
+$fasta = do {local $/; <$fh>};
+$inputFile = InputFileType->new($fastaFile, $fasta);
 
 # Attache input file to job.
 $req->setInputFile($inputFile);
@@ -64,6 +89,7 @@ while ($statuscode != 8) {
   print "\tCode: ", $status->getCode(),"\n";
   print "\tMessage: ", $status->getMessage(),"\n";
   print "\tBase URL: ", $status->getBaseURL(),"\n";
+  last if $statuscode == 8;
   sleep(5);
 }
 
@@ -82,34 +108,31 @@ $output = $memeService->getOutputs($jobid);
 print "Downloading standard out\n";
 $req = OutputsByNameInputType->new($jobid, "stdout.txt");
 $result = $memeService->getOutputAsBase64ByName($req);
-$outfile = $output_dir . "/stdout.txt";
-open OUTFILE, "> $outfile";
-print OUTFILE $result;
-close OUTFILE;
+$outfile = catfile($output_dir, "stdout.txt");
+sysopen($fh, $outfile, O_WRONLY);
+print $fh $result;
+close $fh;
+
 print "Downloading standard error\n";
 $req = OutputsByNameInputType->new($jobid, "stderr.txt");
 $result = $memeService->getOutputAsBase64ByName($req);
-$outfile = $output_dir . "/stderr.txt";
-open OUTFILE, "> $outfile";
-print OUTFILE $result;
-close OUTFILE;
+$outfile = catfile($output_dir, "stderr.txt");
+sysopen($fh, $outfile, O_WRONLY);
+print $fh $result;
+close $fh;
 
 # Download all other output files
 print "\nDownloading output files - : \n";
-@list = $output->getFiles();
+my @list = $output->getFiles();
 foreach (@list) {
   my $name = $_->getName();
-  if ($name eq "bin" or $name eq "data") {
-    # Don't try to retreive "bin", or "data", there directories.
-    next;
-  }
   print "\t", $name, ": ", $_->getURL(),"\n";
   $req = OutputsByNameInputType->new($jobid, $name);
   $result = $memeService->getOutputAsBase64ByName($req);
-  $outfile = $output_dir . "/" . $name;
-  open OUTFILE, "> $outfile";
-  print OUTFILE $result;
-  close OUTFILE;
+  $outfile = catfile($output_dir, $name);
+  sysopen($fh, $outfile, O_WRONLY);
+  print $fh $result;
+  close $fh;
 }
 
 exit 0;

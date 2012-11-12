@@ -16,7 +16,7 @@ from ZSI.TC import String
 
 # Set the location of our service
 # A list of NBCR services can be found at http://ws.nbcr.net/opal2/dashboard?command=serviceList
-serviceURL = "http://ws.nbcr.net/opal2/services/FIMO_4.4.0"
+serviceURL = "http://ws.nbcr.net/opal2/services/FIMO_4.9.0"
 
 # Instantiate a new service object to interact with.  Pass it the service location
 appLocator = AppServiceLocator()
@@ -25,19 +25,21 @@ appServicePort = appLocator.getAppServicePort(serviceURL)
 # Instantiate a new blocking job request
 req = launchJobRequest()
 
-# Set the command-line arguments for the job.
-# The first two items must be the motif filename
-# and the sequence db filename. Note that the 
-# sequence db filename must be set to uploaded_db
-# The FIMO web service uses this to indicate that
-# The sequence db is being uploaded, rather then
-# using one of the preloaded databases.
-# the '--oc .' option is required for Opal
-# to see all the output files created by FIMO
-req._argList = "crp0.meme.xml uploaded_db --oc ."
+# Set the command-line arguments for the job. Note that all
+# the MEME Suite programs have a webservice program that invokes them.
+#
+# fimo_webservice [options] <motifs> <db seqs>
+#
+#  Options:
+#    -upseqs <file>    uploaded sequences
+#    -pvthresh <pv>    output p-value threshold
+#    -norc             scan given strand only
+#    -help             brief help message
+# 
+req._argList = "--upseqs crp0.fasta crp0.meme.xml"
 # Alternatively, use the argList setting below to scan the 
 # preloaded Saccaromyces cerevisiae genome.
-#req._argList = "crp0.meme.xml saccharomyces_cerevisiae.na  --oc ."
+#req._argList = "crp0.meme.xml saccharomyces_cerevisiae.na"
 
 # Get contents of local files to be used as input
 fastaFile = open("./crp0.fasta", "r")
@@ -117,11 +119,6 @@ if status._code == 8: # 8 = GramJob.STATUS_DONE
   output.close()
   # Loop for all the other output files.
   for outputFile in outputs._outputFile:
-    # List of output files include 'bin' directory which we should skip.
-    if outputFile._name == "bin" or outputFile._name == "data":
-      # Bin is a directory, and not of intereest
-      # so skip it
-      continue
     print "\t" + outputFile._name, ":", outputFile._url
     output = open(output_dir + '/' + outputFile._name, "w")
     req._jobID = jobID

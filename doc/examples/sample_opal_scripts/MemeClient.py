@@ -1,7 +1,7 @@
 # This script submits a FASTA file to the MEME web service at NBCR
 # and downloads the resulting output to the directory meme_out.
 # Based on the script pdb2pqrclient.pl included in the 2.0.0 Opal-Python
-# toolkit, available at http://www.nbcr.net/software/opal/
+# toolkit, available at http://opal.nbcr.net/
 
 # Import the Opal libraries
 from AppService_client import \
@@ -25,8 +25,26 @@ appServicePort = appLocator.getAppServicePort(serviceURL)
 req = launchJobRequest()
 
 # Set the command-line arguments for the job.
+#
+#meme_webservice [options] <sequences>
+#
+#  Options: 
+#    -alpha [dna|protein]      The alphabet of the sequences. Default: dna
+#    -mod [oops|zoops|anr]     The expected number of motif repeats per sequence.
+#                              Default: zoops
+#    -nmotifs <count>          The number of motif to find. Default: 3
+#    -minw <width>             The minimum width of the motif. Default: 6
+#    -maxw <width>             The maximum width of the motif. Default: 50
+#    -minsites <num>           The minimum number of sites per motif.
+#    -maxsites <num>           The maximum number of sites per motif.
+#    -bfile <file>             A background file.
+#    -neg <file>               A negative sequences set, for generating PSPs.
+#    -norevcomp                Restrict sites to only given strand.
+#    -pal                      Only find palindromes.
+#    -help                     Show this brief help message.
+#
 # Use DNA alphabet, and find 3 motifs.
-req._argList = "meme crp0.fasta -dna -mod zoops -nmotifs 3"
+req._argList = "-alpha dna -nmotifs 3 -mod zoops crp0.fasta";
 
 # Get contents of local file to be used as input
 fastaFile = open("./crp0.fasta", "r")

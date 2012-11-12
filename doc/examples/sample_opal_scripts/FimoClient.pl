@@ -3,14 +3,23 @@
 # Based on the script pdb2pqrclient.pl included in the 1.92 Opal-Perl
 # toolkit, available at http://www.nbcr.net/software/opal/
 
+use strict;
+use warnings;
+
 # Import the Opal libraries
 use OpalServices;
 use OpalTypes;
+# Import other libraries
+use Fcntl;
 use File::Basename;
+use File::Spec::Functions;
 
+my ($location, $memeService, $result, $req, $commandline, $fh, $motif, $fasta,
+  $fastaFile, $motifFile, $fastaInputFile, $motifInputFile, $statuscode, $jobid,
+  $output_dir, $outfile);
 # Set the location of our service as well as the name of the FASTA file to input
 # A list of NBCR services can be found at http://ws.nbcr.net/opal2/dashboard?command=serviceList
-$location = "http://ws.nbcr.net/opal2/services/FIMO_4.4.0";
+$location = "http://ws.nbcr.net/opal2/services/FIMO_4.9.0";
 
 # Instantiate a new service object to interact with.  Pass it the service location
 $memeService = OpalServices->new(service_url => $location);
@@ -32,30 +41,36 @@ print "\tDefault Args: ", $result->getDefaultArgs(),"\n";
 # Instantiate a new job request
 $req = JobInputType->new();
 
-# Set the command-line arguments for the job.
-# The first two items must be the motif filename
-# and the sequence db filename. Note that the 
-# sequence db filename must be set to uploaded_db
-# The FIMO web service uses this to indicate that
-# The sequence db is being uploaded, rather then
-# using one of the preloaded databases.
-# the '--oc .' option is required for Opal
-# to see all the output files created by FIMO
-$commandline = "crp0.meme.xml crp0.fasta --oc .";
-# Alternatively, use the argList setting below to scan the 
-# preloaded Saccaromyces cerevisiae genome.
-#$commandline = "crp0.meme.xml saccharomyces_cerevisiae.na  --oc ."
+# inputs
+$fastaFile = "crp0.fasta";
+$motifFile = "crp0.meme.xml";
+
+# Set the command-line arguments for the job. Note that all
+# the MEME Suite programs have a webservice program that invokes them.
+#
+# fimo_webservice [options] <motifs> <db seqs>
+#
+#  Options:
+#    -upseqs <file>    uploaded sequences
+#    -pvthresh <pv>    output p-value threshold
+#    -norc             scan given strand only
+#    -help             brief help message
+# 
+$commandline = "--upseqs $fastaFile $motifFile";
+# 
+# Alternatively, use a database like the preloaded
+# Saccaromyces cerevisiae genome.
+#
+#$commandline = "$motifFile saccharomyces_cerevisiae.na"
 $req->setArgs($commandline);
 
 # Get contents of local files to be used as input
-$fastaFile = "./crp0.fasta";
-$motifFile = "./crp0.meme.xml";
-open MYFILE, $fastaFile;
-my $fasta = do {local $/; <MYFILE>};
-close MYFILE;
-open MYFILE, $motifFile;
-my $motif = do {local $/; <MYFILE>};
-close MYFILE;
+sysopen($fh, $fastaFile, O_RDONLY);
+$fasta = do {local $/; <$fh>}; # slurp file
+close $fh;
+sysopen($fh, $fastaFile, O_RDONLY);
+$motif = do {local $/; <$fh>}; # slurp file
+close $fh;
 
 # Set name and content of remote input file.
 # Two input files are used, the motif file
@@ -81,51 +96,49 @@ while ($statuscode != 8) {
   print "\tCode: ", $status->getCode(),"\n";
   print "\tMessage: ", $status->getMessage(),"\n";
   print "\tBase URL: ", $status->getBaseURL(),"\n";
+  last if $statuscode == 8;
   sleep(5);
 }
 
 # Download the output files for the job.
 
 # Create output directory
-my $output_dir = "fimo_out";
+$output_dir = "fimo_out";
 mkdir $output_dir;
 
 # Retreive output object
 $output = $memeService->getOutputs($jobid);
 
-# The MEME services writes stdout and stderr to
+# The services writes stdout and stderr to
 # files that don't show up in the list of output
 # files, so we handle stdout and stderr separately.
 print "Downloading standard out\n";
 $req = OutputsByNameInputType->new($jobid, "stdout.txt");
 $result = $memeService->getOutputAsBase64ByName($req);
 $outfile = $output_dir . "/stdout.txt";
-open OUTFILE, "> $outfile";
-print OUTFILE $result;
-close OUTFILE;
+sysopen($fh, $outfile, O_WRONLY);
+print $fh $result;
+close $fh;
+
 print "Downloading standard error\n";
 $req = OutputsByNameInputType->new($jobid, "stderr.txt");
 $result = $memeService->getOutputAsBase64ByName($req);
 $outfile = $output_dir . "/stderr.txt";
-open OUTFILE, "> $outfile";
-print OUTFILE $result;
-close OUTFILE;
+sysopen($fh, $outfile, O_WRONLY);
+print $fh $result;
+close $fh;
 
 # Download all other output files
 print "\nDownloading output files - : \n";
-@list = $output->getFiles();
+my @list = $output->getFiles();
 foreach (@list) {
-  if ($_->getName() eq "bin") {
-    # Don't try to retreive "bin", it's a directory.
-    next;
-  }
   print "\t", $_->getName(), ": ", $_->getURL(),"\n";
   $req = OutputsByNameInputType->new($jobid, $_->getName());
   $result = $memeService->getOutputAsBase64ByName($req);
-  $outfile = $output_dir . "/" . $_->getName();
-  open OUTFILE, "> $outfile";
-  print OUTFILE $result;
-  close OUTFILE;
+  $outfile = catfile($output_dir, $_->getName());
+  sysopen($fh, $outfile, O_WRONLY);
+  print $fh $result;
+  close $fh;
 }
 
 exit 0;
