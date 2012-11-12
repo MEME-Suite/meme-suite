@@ -83,7 +83,6 @@ COMMON_DOC = \
   mast.html \
   mast2txt.html \
   mcast.html \
-  meme.dtd \
   meme.html \
   meme-chip.html \
   meme-format.html \
@@ -93,7 +92,8 @@ COMMON_DOC = \
   meme-suite.css \
   meme-suite-docs.css \
   meme2meme.html \
-  meta-meme.gif \
+  menu.css \
+  menu.js \
   mhmme.html \
   mhmm.html \
   mhmm2html.html \
@@ -116,7 +116,6 @@ COMMON_DOC = \
   rna2meme.html \
   scpd2meme.html \
   scripting.html \
-  sdsc.gif \
   shadow.html \
   shared-doc.js \
   spamo.html \

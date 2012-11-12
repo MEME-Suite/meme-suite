@@ -30,7 +30,6 @@ MEME_FILES = \
   documentation.html \
   downloads.html \
   fimo-intro.html \
-  general-faq.html \
   glam2-intro.html \
   glam2scan-intro.html \
   gomo-intro.html \
