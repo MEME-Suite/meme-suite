@@ -215,7 +215,7 @@ sub check_parameters {
   $d{DB_MULTI} = $utils->param_bool($q, 'multispecies');
 
   # get the database
-  if ($q->param('database')) {
+  if (defined scalar $q->param('database')) {
     my $dbid = $utils->param_require($q, 'database');
     if ($dbid =~ m/^\d+$/) {
       my @entry = load_entry($INDEX_PATH, $dbid);
