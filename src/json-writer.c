@@ -156,8 +156,9 @@ static void convert_string(STR_T* storage, const char* string) {
             "a following byte of a UTF-8 multibyte.");
         codepoint = codepoint | (((uint32_t)(byte & 0x3F)) << (6 * (bytes - i - 1)));
       }
-      // check for overlong representations
-      if (codepoint < (1 << (6 * (bytes - 1) + (7 - bytes)))) {
+      // check for overlong representations by seeing if we could have represented
+      // the number with one less byte
+      if (codepoint < (1 << (bytes == 2 ? 7 : (6 * (bytes - 2) + (8 - bytes))))) {
         die("The UTF-8 multibyte uses too many bytes for the codepoint it represents.");
       }
     } else { // ASCII byte
