@@ -10,6 +10,7 @@ from AppService_client import \
      launchJobBlockingRequest, getOutputAsBase64ByNameRequest
 from AppService_types import ns0
 from os import mkdir
+from subprocess import call
 from time import sleep
 from ZSI.TC import String
 
@@ -85,48 +86,10 @@ while 1:
   # Query job status
   status = appServicePort.queryStatus(queryStatusRequest(jobID))
 
-# If execution is successful retrieve job outputs. 
 if status._code == 8: # 8 = GramJob.STATUS_DONE
+  print "\nDownloading Outputs (using wget):\n\n";
+  output_dir = 'fimo_out'
+  index_url = status._baseURL + '/index.html'
+  call(["wget", "-r", "-nc", "-p", "-np", "-nH", "--cut-dirs=1", "-P",  output_dir, index_url])
 
-  # Create local directory to hold output files
-  output_dir = 'meme_out'
-  mkdir(output_dir);
-
-  # Instantiate a collection of outputs
-  outputs = appServicePort.getOutputs(getOutputsRequest(jobID))
-
-  # Instantiate a request object for retrieving output files
-  fileRequest = getOutputAsBase64ByNameRequest()
-
-  # Retreive each output file and save to local directory.
-  # MEME writes stdout and stderr to files that aren't listed
-  # in the response, so we handle those separately.
-  print "\tStandard Output:", outputs._stdOut
-  localOutput = open(output_dir + '/' + "stdout.txt", "w")
-  fileRequest._jobID = jobID
-  fileRequest._fileName = "stdout.txt"
-  content = appServicePort.getOutputAsBase64ByName(fileRequest)
-  print >>localOutput, content
-  localOutput.close()
-  print "\tStandard Error:", outputs._stdErr
-  localOutput = open(output_dir + '/' + "stderr.txt", "w")
-  fileRequest._jobID = jobID
-  fileRequest._fileName = "stderr.txt"
-  content = appServicePort.getOutputAsBase64ByName(fileRequest)
-  print >>localOutput, content
-  localOutput.close()
-  # Loop for all the other output files.
-  for outputFile in outputs._outputFile:
-    # List of output files include 'bin' directory which we should skip.
-    if outputFile._name == "bin":
-      # Bin is a directory, and not of intereest
-      # so skip it
-      continue
-    print "\t" + outputFile._name, ":", outputFile._url
-    localOutput = open(output_dir + '/' + outputFile._name, "w")
-    fileRequest._jobID = jobID
-    fileRequest._fileName = outputFile._name
-    content = appServicePort.getOutputAsBase64ByName(fileRequest)
-    print >>localOutput, content
-    localOutput.close()
-
+print "\nJob Complete\n\n";

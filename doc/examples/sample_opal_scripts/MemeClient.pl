@@ -15,7 +15,7 @@ use File::Basename;
 use File::Spec::Functions qw(catfile);
 
 my ($location, $fastaFile, $memeService, $result, $req, $commandline, $fh,
-  $fasta, $inputFile, $status, $statuscode, $jobid, $output_dir, $output, $outfile);
+  $fasta, $inputFile, $status, $statuscode, $jobid, $output_dir, $index_url);
 
 # Set the location of our service as well as the name of the FASTA file to input
 # A list of NBCR services can be found at http://ws.nbcr.net/opal2/dashboard?command=serviceList
@@ -27,17 +27,17 @@ $memeService = OpalServices->new(service_url => $location);
 
 # Make a remote invocation using the service object to retrieve the application metadata
 # including the usage statement.
-$result = $memeService->getAppMetadata();
 print "App Metadata:\n";
+$result = $memeService->getAppMetadata();
 print "\tUsage: ", $result->getUsage(),"\n";
 print "\tInfo:\n";
 print $result->getInfo(), "\n";
 
 # Similar invocation for getting the application configuration
-$result = $memeService->getAppConfig();
 print "\nApp Config:\n";
+$result = $memeService->getAppConfig();
 print "\tBinary Location: ", $result->getBinaryLocation(),"\n";
-print "\tDefault Args: ", $result->getDefaultArgs(),"\n";
+print "\tDefault Args: ", (defined($result->getDefaultArgs()) ? $result->getDefaultArgs() : ""),"\n";
 
 # Instantiate a new job request
 $req = JobInputType->new();
@@ -97,45 +97,13 @@ while ($statuscode != 8) {
 }
 
 # Download the output files for the job.
-
-# Create output directory
+print "\nDownloading Outputs (using wget):\n\n";
 $output_dir = "meme_out";
-mkdir $output_dir;
+$index_url = $status->getBaseURL() . "/index.html";
+# recursive, no clobber, no host directories, skip creating containing folder,
+# put everying in the $output_dir folder, download $index_url
+`wget -r -nc -p -np -nH --cut-dirs=1 -P $output_dir $index_url`;
 
-# Retreive output object
-$output = $memeService->getOutputs($jobid);
-
-# The MEME services writes stdout and stderr to
-# files that don't show up in the list of output
-# files, so we handle stdout and stderr separately.
-print "Downloading standard out\n";
-$req = OutputsByNameInputType->new($jobid, "stdout.txt");
-$result = $memeService->getOutputAsBase64ByName($req);
-$outfile = catfile($output_dir, "stdout.txt");
-sysopen($fh, $outfile, O_CREAT | O_TRUNC | O_WRONLY);
-print $fh $result;
-close $fh;
-
-print "Downloading standard error\n";
-$req = OutputsByNameInputType->new($jobid, "stderr.txt");
-$result = $memeService->getOutputAsBase64ByName($req);
-$outfile = catfile($output_dir, "stderr.txt");
-sysopen($fh, $outfile, O_CREAT | O_TRUNC | O_WRONLY);
-print $fh $result;
-close $fh;
-
-# Download all other output files
-print "\nDownloading output files - : \n";
-my @list = $output->getFiles();
-foreach (@list) {
-  my $name = $_->getName();
-  print "\t", $name, ": ", $_->getURL(),"\n";
-  $req = OutputsByNameInputType->new($jobid, $name);
-  $result = $memeService->getOutputAsBase64ByName($req);
-  $outfile = catfile($output_dir, $name);
-  sysopen($fh, $outfile, O_CREAT | O_TRUNC | O_WRONLY);
-  print $fh $result;
-  close $fh;
-}
+print "\nJob Complete\n\n";
 
 exit 0;
