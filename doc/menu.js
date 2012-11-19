@@ -86,6 +86,12 @@ function make_menu(e) {
   }
 }
 
+function version_string() {
+  if (typeof menu_data !== "object" || menu_data === null) return "VERSION";
+  return menu_data["version"];
+
+}
+
 function menu_toggle(e) {
   var subtopics;
   subtopics = this.nextSibling;

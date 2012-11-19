@@ -124,7 +124,7 @@ check_module("MIME::Base64"
 
 check_module("MyInterfaces::RSATWebServices::RSATWSPortType", 
   desc    => "Only required for get_db_csv and update_db.\n" .
-  "Avaliable from http://rsat.scmbb.ulb.ac.be/rsat/web_services/RSATWS.tar.gz ."
+  "Available from http://rsat.scmbb.ulb.ac.be/rsat/web_services/RSATWS.tar.gz ."
 ); # update_db and get_db_csv
 
 check_module("Net::FTP", 

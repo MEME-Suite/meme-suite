@@ -15,6 +15,7 @@
 
 
 var menu_data = {
+  "version": "@VERSION@",
   "server_url": "@URL@",
   "topics": [
     {

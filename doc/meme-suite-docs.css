@@ -51,6 +51,14 @@ table.options > tbody:nth-child(odd), table.dark > tbody {
   white-space: nowrap;
 }
 
+div.command_list {
+  white-space: pre-line;
+  font-family:monospace; 
+  border: 1px solid black;
+  margin: 5px;
+  padding: 5px;
+}
+
 div.usage {
   
 }

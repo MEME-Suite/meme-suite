@@ -1,202 +1,276 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
-                      "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"
->
-<html xmlns="http://www.w3.org/1999/xhtml">
+<!DOCTYPE html>
+<html>
   <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-    <title>Installing the MEME System</title>
-    <script src="../meme-suite-menu.js" type="text/javascript"></script>
-    <script src="../template-footer.js" type="text/javascript"></script>
-    <link href="meme-suite.css" rel="stylesheet" type="text/css" />
-    <link rel="icon" type="image/png" href="../images/memesuite_icon.png">
+    <meta charset="utf-8">
+    <title>Installation - MEME Suite</title>
+    <link rel="icon" type="image/png" href="images/memesuite_icon.png">
+    <link href="meme-suite-docs.css" rel="stylesheet" type="text/css">
+    <link href="menu.css" rel="stylesheet" type="text/css">
+    <script src="menu-data.js"></script>
+    <script src="menu.js"></script>
   </head>
-  <body class="body">
-    <table class="maintable">
-      <tr>
-        <td class='menubase'>
-          <div id='menu'>
-            <script type="text/javascript">make_menu('../');</script>
+  <body>
+    <div id="menu" class="menu_container"></div>
+    <div class="page_container">
+      <div class="memesuitelogo">
+        <h1>The MEME Suite</h1>
+        <h2>Motif-based sequence analysis tools</h2>
+      </div>
+      <h1 id="top">Installation of the MEME Suite</h1>
+      <p>
+      The MEME Suite consists of several command line programs and an optional
+      web site. The web site is implemented using static HTML pages,
+      CGI scripts, and <a href="http://www.w3.org/TR/soap/">SOAP</a> services.
+      The SOAP services are provided through
+      <a href="http://tomcat.apache.org/">Tomcat</a>,
+      and <a href="http://nbcr.net/software/opal/">Opal</a>.
+      Building and installing the command line programs is very straight-forward.
+      Installing the web site requires more detailed configuration information.
+      </p>
+
+      <h3>Table of Contents:</h3>
+      <ul>
+        <li><a href="#quick">Quick Install</a></li>
+        <li><a href="#prerequisite">Prerequisite software</a></li>
+        <li><a href="#getting">Getting the source</a></li>
+        <li><a href="#patch">Getting and installing the patches</a></li>
+        <li><a href="#sysrequirements">System requirements</a></li>
+        <li><a href="#directories">MEME Suite directories</a></li>
+        <li><a href="#installingtar">Installing from a tarball</a></li>
+        <li><a href="#installingsvn">Installing from an SVN repository</a></li>
+        <li><a href="#parallel">Parallel MEME</a></li>
+        <li><a href="#customconfig">Customizing configuration</a></li>
+        <li><a href="#installexample">Installation Examples</a></li>
+        <li><a href="#webapp">Setting up MEME Web Application Under Tomcat</a></li>
+        <li><a href="#uninstalling">Uninstalling</a></li>
+        <li><a href="#using">Using MEME Suite</a></li>
+        <li><a href="#regresstest">Running regression tests</a></li>
+        <li><a href="#fasta_db.csv">Installing sequence databases</a></li>
+        <li><a href="#gomo_db.csv">Installing GOMO databases</a></li>
+        <li><a href="#motif_db.csv">Installing motif databases</a></li>
+        <li><a href="#issues">Known issues</a></li>
+        <li><a href="#report">Reporting problems</a></li>
+      </ul>
+
+      <hr />
+
+      <h2 id="quick">Quick Install (for Linux, OS-X and Cygwin systems)</h2>
+      <p>
+
+      <ol>
+      <li>Type the following commands
+          <div class="command_list"
+           >tar zxf meme_<script>document.write(version_string())</script>.tar.gz
+            cd meme_<script>document.write(version_string())</script>
+            ./configure --prefix=$HOME/meme --with-url=http://meme.nbcr.net/meme
+            make
+            make test
+            make install
           </div>
-        </td>
-        <td class="maintablewidth">
-          <div id="main">
-            <script src="meme-suite-logo.js" type="text/javascript"></script>
-            <noscript>
-              <h1>MEME Suite</h1>
-              The MEME Suite web application requires the use of JavaScript
-              <br />
-              Javascript doesn't seem to be available on your browser.
-            </noscript>
-            <h1><a name="top">Installing MEME</a></h1>
-            <h1>(version 4.6.0 or later)</h1>
+      </li>
+      <li>Edit your shell configuration file to add <code>$HOME/meme/bin</code>
+      to your shell's path. This can often be done by editing the file named
+      <code>.profile</code> to add the following line:
+      <div class="command_list"
+       >export PATH=$HOME/meme/bin:$PATH      
+      </div>
+      </li>
+      </ol>
 
-            <h3>Table of Contents:</h3>
-            <ul>
-            <li><a href="#quick">Quick Install</a></li>
-            <li><a href="#introduction">Introduction</a></li>
-            <li><a href="#prerequisite">Prerequisite software</a></li>
-            <li><a href="#getting">Getting the source</a></li>
-            <li><a href="#patch">Getting and installing the patches</a></li>
-            <li><a href="#sysrequirements">System requirements</a></li>
-            <li><a href="#directories">MEME Suite directories</a></li>
-            <li><a href="#installingtar">Installing from a tarball</a></li>
-            <li><a href="#installingsvn">Installing from an SVN repository</a></li>
-            <li><a href="#parallel">Parallel MEME</a></li>
-            <li><a href="#customconfig">Customizing configuration</a></li>
-            <li><a href="#installexample">Installation Examples</a></li>
-            <li><a href="#webapp">Setting up MEME Web Application Under Tomcat</a></li>
-            <li><a href="#uninstalling">Uninstalling</a></li>
-            <li><a href="#using">Using MEME Suite</a></li>
-            <li><a href="#regresstest">Running regression tests</a></li>
-            <li><a href="#fasta_db.csv">Installing sequence databases</a></li>
-            <li><a href="#gomo_db.csv">Installing GOMO databases</a></li>
-            <li><a href="#motif_db.csv">Installing motif databases</a></li>
-            <li><a href="#issues">Known issues</a></li>
-            <li><a href="#report">Reporting problems</a></li>
-            </ul>
+      <p>
+      <b>Notes:</b>
+      </p>
+      <ul>
+      <li>
+      This installs only the command-line versions of programs. Refer
+      to <a href="#installingtar">Installing from a tarball</a> 
+      if you wish to install your own MEME Suite Web Application as well.
+      </li>
+      <li>
+      This will overwrite any previously existing 
+      <span class="command">$HOME/meme</span> directory
+      you may have.  You can set the directory to something different in
+      the <span class="command">configure</span> command using the 
+      <span class="command">--prefix</span> option.
+      </li>
+      <li>
+      The HTML output of programs will contain buttons that send your
+      data to 
+      <span class="command">http://meme.nbcr.net</span>
+      for additional processing when
+      clicked.  Refer to the <a href="#installingtar">Installing from a tarball</a>
+      if you do not want this feature.
+      </li>
+      </ul>
+      <div>[ <a href="#">Top</a> ]</div>
 
-            <hr />
-            <h2><a name="quick">Quick Install (for Linux, OS-X and Cygwin systems)</a></h2>
-            <p>
+      <hr />
 
-            <ol>
-            <li>Type the following commands and then follow the instructions
-                printed by the configure command.
-            <br /><span class="command">$ tar zxf meme_VERSION.tar.gz</span>
-            <br /><span class="command">$ cd meme_VERSION</span>
-            <br /><span class="command">$ ./configure --prefix=$HOME/meme --with-url=http://meme.nbcr.net/meme</span>
-            <br /><span class="command">$ make</span>
-            <br /><span class="command">$ make test</span>
-            <br /><span class="command">$ make install</span>
-            </li>
-            <li>Edit your shell configuration file to add
-            <br /><span class="command">$HOME/meme/bin</span>
-            to your shell's path.
-            </li>
-            </ol>
+      <h2 id="prerequisite">Prerequisite software</h2>
+      <div class="indent">
+        <p>Most of the software mentioned here is standard on many UNIX-like
+        systems. To build MEME Suite with just the command-line tools you will
+        need:</p>
+        <ul>
+          <li><a href="#prereq_perl">Perl</a></li>
+          <li><a href="#prereq_python">Python</a></li>
+          <li><a href="#prereq_commonutils">Assorted common utilities</a></li>
+        </ul>
+        <p>Additionally if you want to run a web server you will also need:</p>
+        <ul>
+          <li><a href="#prereq_tomcat">Apache Tomcat</a></li>
+          <li><a href="#prereq_opal">Opal</a></li>
+        </ul>
+        <p>Optional software includes:</p>
+        <ul>
+          <li><a href="#prereq_gs">Ghostscript</a> - for creating PNG files.</li>
+          <li><a href="#prereq_mpi">MPI implementation</a> - for running MEME in parallel.</li>
+        </ul>
 
-            <p>
-            <b>Notes:</b>
-            </p>
-            <ul>
-            <li>
-            This installs only the command-line versions of programs. Refer
-            to <a href="#installingtar">Installing from a tarball</a> 
-            if you wish to install your own MEME Suite Web Application as well.
-            </li>
-            <li>
-            This will overwrite any previously existing 
-            <span class="command">$HOME/meme</span> directory
-            you may have.  You can set the directory to something different in
-            the <span class="command">configure</span> command using the 
-            <span class="command">--prefix</span> option.
-            </li>
-            <li>
-            The HTML output of programs will contain buttons that send your
-            data to 
-            <span class="command">http://meme.nbcr.net</span>
-            for additional processing when
-            clicked.  Refer to the <a href="#installingtar">Installing from a tarball</a>
-            if you do not want this feature.
-            </li>
-            </ul>
 
-            <hr />
-            <h2><a name="introduction">Introduction</a></h2>
-            <p>
-            The MEME Suite consists of several command line programs and an optional
-            web site. The web site is implemented using static HTML pages,
-            CGI scripts, and <a href="http://www.w3.org/TR/soap/">SOAP</a> services.
-            The SOAP services are provided through
-            <a href="http://tomcat.apache.org/">Tomcat</a>,
-            and <a href="http://nbcr.net/software/opal/">Opal</a>.
-            Building and installing the command line programs is very straight-forward.
-            Installing the web site requires more detailed configuration information.
-            </p>
-            <h2><a name="prerequisite">Prerequisite software</a></h2>
-            <p>Most of the software mentioned here is standard on many UNIX systems.
-            To build MEME Suite you will need:</p>
-            <ul>
-            <li>Perl (v.5.10.1 or higher) is needed to run some scripts. 
-                See <a href="http://www.perl.org">http://www.perl.org </a> for download 
-                and installation instructions.
-            </li>
-            <li>The following perl modules: (there are others but they are typically already
-                available as part of the Perl installation.)</li>
-            <ul>
-            <li>HTML::PullParser</li>
-            <li>HTML::Template</li>
-            </ul>
-            <li>Python (v2.6 up to v2.7.x) is needed to run some scripts (including DREME).
-                See <a href="http://www.python.org">http://www.python.org</a> for download
-                and installation instructions. Pypy (<a href="http://pypy.org/">http://pypy.org/</a>)
-                is also compatible with MEME and may offer a speed boost.
-            </li>
+        <h3 id="prereq_perl">Perl (version 5.10.1 or higher)</h3>
+        <div class="indent">
+          <p>The MEME Suite makes heavy use of Perl, using it for stand-alone tools,
+          webservice wrappers and CGI pages.</p>
+          <p>Most UNIX-like systems will already have a modern version of Perl but
+          if that is not the case you can get Perl from
+          <a href="http://www.perl.org">www.perl.org</a>. If you
+          are working on a system where you don't have administrative rights to
+          install Perl the normal way, or you need to manage multiple versions
+          of Perl then you could also use
+          <a href="http://perlbrew.pl/">perlbrew</a>.</p>
+          <p>Once Perl is installed run the script
+          <span class="cmd">dependencies.pl</span> in the <code>scripts</code>
+          directory of the MEME Suite installation files.</p>
+          <div class="command_list"
+           >cd scripts
+            perl dependencies.pl
+          </div>
+          <p>This will check for the existence of the required and optional Perl
+          modules directly used by the MEME Suite. If it can't find a module
+          it will display a warning giving the module name and a description of
+          the tasks that require it. For example the output might look like this:</p>
+          <div class="command_list"
+           >Checking Required Perl Modules:
+            Math::CDF missing. Only required for fasta-enriched-center script (which is not called by the web scripts).
+
+            Checking Web and DB Modules:
+            Apache missing. Only required if running mod_perl.
+            MyInterfaces::RSATWebServices::RSATWSPortType missing. Only required for get_db_csv and update_db.
+            Available from http://rsat.scmbb.ulb.ac.be/rsat/web_services/RSATWS.tar.gz .
+            SOAP::WSDL missing. Only required for get_db_csv.
+            WWW::Mechanize missing. Only required for website smoke tests.
+
+            Checking Optional Modules:
+
+          </div>
+          <p>In this case all the modules required for running the MEME Suite
+          command line tools have already been installed with the minor
+          exception of Math::CDF which is only needed for a script which
+          probably won't be used anyway.</p>
+          <p>To install any missing modules simply run Perl's cpan program with
+          the name of the module following. If this is a system installation of
+          Perl you will also need to use sudo.</p>
+          <div class="command_list">sudo cpan Math::CDF</div>
+
+        </div>
+
+
+        <h3 id="prereq_python" style="margin-top:10px">Python (version 2.6 up to 2.7.x)</h3>
+        <div class="indent">
+          <p>The MEME Suite uses Python for a few tools and scripts like DREME
+          and fasta-dinucleotide-shuffle.</p>
+
+          <p>Most UNIX-like system will already have Python installed though it
+          possibly won't be the correct version. If you need to install Python
+          the official source is
+          <a href="http://www.python.org">www.python.org</a> however Pypy
+          available from <a href="http://pypy.org">pypy.org</a> is also
+          compatible with the MEME Suite and may offer a speed boost to long
+          running programs like DREME.</p>
+
+          <p>The MEME Suite will not work with Python version 3.</p>
+        </div>
+        
+        <h3 id="prereq_commonutils" style="margin-top:10px">Assorted Common Utilities</h3>
+        <div class="indent">
+          <p>The MEME suite makes use of a number of common utilities which will
+          most likely be already installed.</p>
+          <ul>
             <li>Bourne compatible shell</li>
             <li>C-shell compatible shell</li>
-            <li>Make utility</li>
-            <li>C compiler</li>
-            <li>Gzip/gunzip utilities</li>
-            </ul>
-            <p>
-              If you are installing the web site you will also need:
-            </p>
+            <li>configure</li>
+            <li>make</li>
+            <li>a C compiler (GCC and Clang are known to work)</li>
+            <li>tar</li>
+            <li>gzip/gunzip</li>
+          </ul>
+        </div>
+
+        <h3 id="prereq_tomcat">Apache Tomcat (version 5.5.25 or higher)</h3>
+        <div class="indent">
+          <p><a href="http://tomcat.apache.org/index.html">Apache Tomcat</a>
+          is used because it supports CGI which is used by the MEME Suite,
+          the servlet container which is used by Opal and it also acts as a
+          normal web server.</p>
+        </div>
+
+        <h3 id="prereq_opal">Opal (version 2)</h3>
+        <div class="indent">
+          <p><a href="http://opal.nbcr.net/">Opal</a> is used to provide web
+          services.</p>
+        </div>
+
+        <hr>
+<!--
+        <ul>
+        <li>A web server supporting CGI. <a href="http://www.apache.org">Apache</a>
+        is a common choice.</li>
+        <li>
+        Version 5.0.30 or later of the <a href="http://tomcat.apache.org/">Apache Tomcat</a> 
+        servlet container and web server. 
+        Version 5.5.25 is recommended because it supports CGI, and allows Tomcat to
+        host the entire MEME Suite web application. MEME Suite has not been tested
+        with version 6.</li>
+    -->
+        <li>Version 2 of <a href="http://nbcr.net/software/opal/">Opal</a> SOAP
+        wrapper servlet.</li>
+        </ul>
+        <p>
+        Optional software:
+        </p>
+        <ul>
+        <li>Version 2.6.0 or later of the <a href="http://xmlsoft.org">libxml2</a> library. 
+        If this library is not available
+        the MEME Suite will build a copy for its own use, but having this library already installed will
+        greatly speed up the build process.</li>
+        <li>Version 1.1 or later of the <a href="http://xmlsoft.org/XSLT/">libxslt</a> library. 
+        If this library is not available
+        the MEME Suite will build a copy for its own use, but having this library already installed will
+        greatly speed up the build process.</li>
+        <li>The convert program from the <a href="http://www.imagemagick.org">ImageMagick</a> package is needed to convert logograms
+        from EPS to PNG format .</li>
+        <li>
+        <li>A Linux cluster running  <b>Rocks </b>
+            (see <a href="http://www.rocksclusters.org">http:www.rocksclusters.org </a>) 
+            or similar cluster environment.  <b>Rocks</b> provides all the required and 
+            optional software.</li>
+        <li>If you want to run parallel version of MEME you will need an MPI
+        implementation and a batch scheduler. For MPI, one of the following: 
             <ul>
-            <li>A web server supporting CGI. <a href="http://www.apache.org">Apache</a>
-            is a common choice.</li>
-            <li>
-            Version 5.0.30 or later of the <a href="http://tomcat.apache.org/">Apache Tomcat</a> 
-            servlet container and web server. 
-            Version 5.5.25 is recommended because it supports CGI, and allows Tomcat to
-            host the entire MEME Suite web application. MEME Suite has not been tested
-            with version 6.</li>
-            <li>Version 2 of <a href="http://nbcr.net/software/opal/">Opal</a> SOAP
-            wrapper servlet.</li>
-            <li>The following perl modules: (there are others but they are typically already
-                available as part of the Perl installation.)</li>
+            <li>LAM from <a href="http://www.lam-mpi.org">http://www.lam-mpi.org</a></li>
+            <li>MPICH from <a href="http://www-unix.mcs.anl.gov/mpi/mpich">http://www-unix.mcs.anl.gov/mpi/mpich</a></li>
+            <li>OpenMPI from <a href="http://www.open-mpi.org/">http://www.open-mpi.org</a></li>
+            </ul>
+            For batch scheduler, one of the following:        
             <ul>
-            <li>HTTP</li>
-            <li>HTML::PullParser</li>
-            <li>HTML::Template</li>
-            <li>LWP</li>
-            <li>SOAP::Lite</li>
-            <li>XML::Simple</li>
+             <li>SGE from <a href="http://gridengine.sunsource.net">http://gridengine.sunsource.net</a></li>
+             <li>PBS from <a href="http://www.openpbs.org">http://www.openpbs.org</a></li>
             </ul>
-            </ul>
-            <p>
-            Optional software:
-            </p>
-            <ul>
-            <li>Version 2.6.0 or later of the <a href="http://xmlsoft.org">libxml2</a> library. 
-            If this library is not available
-            the MEME Suite will build a copy for its own use, but having this library already installed will
-            greatly speed up the build process.</li>
-            <li>Version 1.1 or later of the <a href="http://xmlsoft.org/XSLT/">libxslt</a> library. 
-            If this library is not available
-            the MEME Suite will build a copy for its own use, but having this library already installed will
-            greatly speed up the build process.</li>
-            <li>The convert program from the <a href="http://www.imagemagick.org">ImageMagick</a> package is needed to convert logograms
-            from EPS to PNG format .</li>
-            <li>
-            <li>A Linux cluster running  <b>Rocks </b>
-                (see <a href="http://www.rocksclusters.org">http:www.rocksclusters.org </a>) 
-                or similar cluster environment.  <b>Rocks</b> provides all the required and 
-                optional software.</li>
-            <li>If you want to run parallel version of MEME you will need an MPI
-            implementation and a batch scheduler. For MPI, one of the following: 
-                <ul>
-                <li>LAM from <a href="http://www.lam-mpi.org">http://www.lam-mpi.org</a></li>
-                <li>MPICH from <a href="http://www-unix.mcs.anl.gov/mpi/mpich">http://www-unix.mcs.anl.gov/mpi/mpich</a></li>
-                <li>OpenMPI from <a href="http://www.open-mpi.org/">http://www.open-mpi.org</a></li>
-                </ul>
-                For batch scheduler, one of the following:        
-                <ul>
-                 <li>SGE from <a href="http://gridengine.sunsource.net">http://gridengine.sunsource.net</a></li>
-                 <li>PBS from <a href="http://www.openpbs.org">http://www.openpbs.org</a></li>
-                </ul>
-            </li>
-            </ul>
-            <p>[<a href="#top"> Top </a>]</p>
+        </li>
+        </ul>
+        <p>[<a href="#top"> Top </a>]</p>
+      </div>
 
             <hr />
             <h2><a name="getting">Getting the source</a></h2>
@@ -1391,10 +1465,7 @@
 
             <p>[<a href="#top"> Top </a>]</p>
 
-            <script type="text/javascript">make_footer('../');</script>
-          </div>
-        </td>
-      </tr>
-    </table>
+    </div>
   </body>
 </html>
+
