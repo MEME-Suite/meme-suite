@@ -18,7 +18,7 @@ SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
           -e 's%\@CONTACT\@%$(CONTACT)%g' \
           -e 's%\@URL\@%$(URL)%g'
 
-menu-data.js: menu-data.js.in Makefile
+menu-configure.js: menu-configure.js.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
 
 copyright.html: copyright.html.in ../COPYING Makefile
@@ -27,11 +27,11 @@ copyright.html: copyright.html.in ../COPYING Makefile
 
 # Included in distribution, but not installed.
 COMMON_IN_FILES = \
-  menu-data.js.in
+  menu-configure.js.in
 
 # Not included in distribution, but installed.
 COMMON_BUILT_DOC = \
-  menu-data.js
+  menu-configure.js
 
 # Files Included in distribution and installed.
 COMMON_DOC = \
@@ -94,6 +94,7 @@ COMMON_DOC = \
   meme2meme.html \
   menu.css \
   menu.js \
+  menu-data.js \
   mhmme.html \
   mhmm.html \
   mhmm2html.html \

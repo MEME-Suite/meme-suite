@@ -1,10 +1,75 @@
 
-function make_menu(e) {
+// set defaults
+// configure defaults
+var menu_version = "VERSION";
+var menu_server_prefix = "";
+var menu_site_contact = "";
+// install directory defaults
+var menu_is_server = false;
+var menu_path_prefix = "";
+
+// external files loaded
+var menu_path_loaded = false;
+var menu_data_loaded = false;
+var menu_configure_loaded = false;
+var menu_created = false;
+
+// script base
+var menu_base = (
+  function (filename) {
+    var scripts, i, src, src_l, script_l;
+    // get all the scripts
+    scripts = document.getElementsByTagName('script');
+    // try the last script first, as unless this is
+    // deferred then it will be the correct one!
+    for (i = scripts.length - 1; i >= 0; --i) {
+      src = scripts[i].src;
+      src_l = src.length;
+      fn_l = filename.length;
+      if (src.substr(src_l - fn_l) === filename) {
+        return src.substr(0, src_l - fn_l);
+      }
+    }
+  }
+)("menu.js");
+
+function load_menu(e) {
+  // try to load menu_path.js to determine how to make relative links appear
+  var head = document.getElementsByTagName('head')[0];
+
+  // this should always exist
+  var path_script= document.createElement('script');
+  path_script.type= 'text/javascript';
+  path_script.src= 'menu-path.js';
+  head.appendChild(path_script);
+
+  var data_script = document.createElement('script');
+  data_script.type = 'text/javascript';
+  data_script.src = menu_base + 'menu-data.js';
+  head.appendChild(data_script);
+
+  // when configure has not been run, this may not yet exist
+  var subin_script = document.createElement('script');
+  subin_script.type = 'text/javascript';
+  subin_script.src = menu_base + 'menu-configure.js';
+  head.appendChild(subin_script);
+
+  // give up waiting and continue with the defaults after 2 seconds
+  setTimeout(function() { menu_configure_loaded = true;  menu_script_loaded();}, 2000);
+}
+
+function menu_script_loaded() {
+  if (menu_path_loaded && menu_data_loaded && menu_configure_loaded) make_menu();
+}
+
+function make_menu() {
   "use strict";
   var i, j;
   var container, topic, subtopics, measure_box, subtopic, link, popup, iframe;
   var closed_arrow, open_arrow;
   var data_topics, data_topic, data_subtopics, data_subtopic;
+  if (menu_created) return;
+  menu_created = true;
   // check for data
   if (typeof menu_data !== "object" || menu_data === null) return; 
   // get the container
@@ -58,6 +123,7 @@ function make_menu(e) {
 
     for (j = 0; j < data_subtopics.length; j++) {
       data_subtopic = data_subtopics[j];
+      if (data_subtopic["server"] && !menu_is_server) continue;
       // create the subtopic
       if (data_subtopic["divider"]) {
         subtopic = document.createElement("div");
@@ -65,7 +131,13 @@ function make_menu(e) {
       } else {
         if  (data_subtopic["url"]) {
           subtopic = document.createElement("a");
-          subtopic.href = data_subtopic["url"];
+          if (data_subtopic["absolute"]) {
+            subtopic.href = data_subtopic["url"];
+          } else if (data_subtopic["server"]) {
+
+          } else {
+            subtopic.href = menu_path_prefix + data_subtopic["url"];
+          }
           if (data_subtopic["target"]) {
             subtopic.target = data_subtopic["target"];
           }
@@ -87,8 +159,8 @@ function make_menu(e) {
 }
 
 function version_string() {
-  if (typeof menu_data !== "object" || menu_data === null) return "VERSION";
-  return menu_data["version"];
+  if (typeof menu_version !== "object" || menu_version === null) return "VERSION";
+  return menu_version;
 
 }
 
@@ -132,4 +204,4 @@ function menu_hide_info(e) {
   popup.style.visibility = "hidden";
 }
 
-window.addEventListener('load', make_menu, false);
+window.addEventListener('load', load_menu, false);
