@@ -230,7 +230,7 @@ menu_data = {
           "url": "doc/meme-install.html"
         }, {
           "title": "Copyright Notice",
-          "url": "doc/COPYRIGHT.html"
+          "url": "doc/copyright.html"
         }, {
           "title": "Commerical Licensing",
           "url": "http://invent.ucsd.edu/technology/cases/2010/SD2010-808.shtml",

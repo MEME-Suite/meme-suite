@@ -81,7 +81,6 @@ function menu_sub_replace(val, re) {
   re.lastIndex = 0;
   match = re.exec(val);
   if (match === null) return val;
-  alert(match[1]);
   result = "";
   while (match) {
     result += val.substring(offset, match.index);
@@ -213,7 +212,7 @@ function make_menu() {
           if (data_subtopic["absolute"]) {
             subtopic.href = data_subtopic["url"];
           } else if (data_subtopic["server"]) {
-            subtopic.href = (server_absolute ? menu_subs["URL"] : "") + data_subtopic["url"];
+            subtopic.href = (server_absolute ? menu_subs["URL"] + "/" : "") + data_subtopic["url"];
           } else {
             subtopic.href = menu_path_prefix + data_subtopic["url"];
           }

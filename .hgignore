@@ -26,43 +26,8 @@ syntax: regexp
 
 # dir: doc
 # generated html
-^doc/alphtype\.html$
-^doc/ama\.html$
-^doc/ame\.html$
-^doc/beadstring\.html$
-^doc/ceqlogo\.html$
-^doc/clustalw2phylip\.html$
-^doc/compute-prior-dist\.html$
 ^doc/copyright\.html$
-^doc/create-priors\.html$
-^doc/draw-mhmm\.html$
-^doc/dreme\.html$
-^doc/fasta-get-markov\.html$
-^doc/fasta-io\.html$
-^doc/fimo\.html$
-^doc/fitevd\.html$
-^doc/gendb\.html$
-^doc/getsize\.html$
-^doc/gomo\.html$
-^doc/log-hmm\.html$
-^doc/mcast\.html$
-^doc/meme-chip-tutorial\.html$
-^doc/meme-io\.html$
-^doc/menu-data\.js$
-^doc/mhmm\.html$
-^doc/mhmme\.html$
-^doc/mhmms\.html$
-^doc/miao\.html$
-^doc/modified-template-footer\.js$
-^doc/motiph\.html$
-^doc/pmp_bf\.html$
-^doc/psp-gen\.html$
-^doc/qvalue\.html$
-^doc/readseq\.html$
-^doc/reconcile-tree-alignment\.html$
-^doc/reduce-alignment\.html$
-^doc/remove-alignment-gaps\.html$
-^doc/shadow\.html$
+^doc/menu-configure\.js$
 
 # dir: etc
 # generated databases
@@ -196,7 +161,6 @@ logging.conf
 ^website/cgi-bin/OpalServices\.pm$
 ^website/cgi-bin/OpalTypes\.pm$
 ^website/html/cisml\.pattern\.html\.xsl$
-^website/html/COPYRIGHT\.html$
 ^website/html/meme-suite-menu\.js$
 ^website/html/metameme-help-format\.html$
 ^website/html/metameme-intro\.html$
