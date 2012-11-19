@@ -14,7 +14,7 @@
  */
 
 
-var menu_data = {
+menu_data = {
   "topics": [
     {
       "title": "Motif Discovery",
@@ -254,7 +254,6 @@ var menu_data = {
           "title": "Email Site Contact",
           "info": "Send the site owner an email. This link will open your email client",
           "url": "mailto:@CONTACT@",
-          "subin": true,
           "absolute": true
         }, {
           "title": "Email Developers",

@@ -1,17 +1,23 @@
 
 // set defaults
 // configure defaults
-var menu_version = "VERSION";
-var menu_server_prefix = "";
-var menu_site_contact = "";
+var menu_subs = {
+  "VERSION": "VERSION",
+  "URL": "",
+  "CONTACT": ""
+};
 // install directory defaults
 var menu_is_server = false;
 var menu_path_prefix = "";
+// menu data defaults
+var menu_data = null;
 
 // external files loaded
 var menu_path_loaded = false;
 var menu_data_loaded = false;
 var menu_configure_loaded = false;
+var menu_page_loaded = false;
+
 var menu_created = false;
 
 // script base
@@ -33,11 +39,18 @@ var menu_base = (
   }
 )("menu.js");
 
+
 function load_menu(e) {
   // try to load menu_path.js to determine how to make relative links appear
   var head = document.getElementsByTagName('head')[0];
 
-  // this should always exist
+  // these should always exist
+  var style = document.createElement('link');
+  style.rel = 'stylesheet';
+  style.type = 'text/css';
+  style.href = menu_base + 'menu.css';
+  head.appendChild(style);
+
   var path_script= document.createElement('script');
   path_script.type= 'text/javascript';
   path_script.src= 'menu-path.js';
@@ -59,19 +72,73 @@ function load_menu(e) {
 }
 
 function menu_script_loaded() {
-  if (menu_path_loaded && menu_data_loaded && menu_configure_loaded) make_menu();
+  if (menu_path_loaded && menu_data_loaded && menu_configure_loaded && menu_page_loaded) make_menu();
+}
+
+function menu_sub_replace(val, re) {
+  var match, i, result, offset;
+  offset = 0;
+  re.lastIndex = 0;
+  match = re.exec(val);
+  if (match === null) return val;
+  alert(match[1]);
+  result = "";
+  while (match) {
+    result += val.substring(offset, match.index);
+    if (typeof menu_subs[match[1]] === "string") {
+      result += menu_subs[match[1]];
+    } else {
+      result += match[0];
+    }
+    offset = re.lastIndex;
+    match = re.exec(val);
+  }
+  return result;
+}
+
+function menu_sub_data(val, re) {
+  var val2, property, i;
+  if (typeof re === "undefined") {
+    re = /@([A-Z_]+)@/g;
+  }
+  if (typeof val === "object") {
+    if (val instanceof Array) {
+      for (i = 0; i < val.length; i++) {
+        val2 = val[i];
+       if (typeof val2 === "string") {
+          val[i] = menu_sub_replace(val2, re);          
+        } else if (typeof val2 === "object") {
+          menu_sub_data(val2, re);
+        }
+      }
+    } else {
+      for (property in val) {
+        if (val.hasOwnProperty(property)) {
+          val2 = val[property];
+          if (typeof val2 === "string") {
+            val[property] = menu_sub_replace(val2, re);
+          } else if (typeof val2 === "object") {
+            menu_sub_data(val2, re);
+          }
+        }
+      }
+    }
+  }
 }
 
 function make_menu() {
   "use strict";
-  var i, j;
+  var i, j, allow_server, server_absolute;
   var container, topic, subtopics, measure_box, subtopic, link, popup, iframe;
   var closed_arrow, open_arrow;
   var data_topics, data_topic, data_subtopics, data_subtopic;
   if (menu_created) return;
   menu_created = true;
   // check for data
-  if (typeof menu_data !== "object" || menu_data === null) return; 
+  if (menu_data === null) return; 
+  // recursively iterate over menu data and make substutitions
+  menu_sub_data(menu_data);
+
   // get the container
   if (!(container = document.getElementById("menu"))) return;
   // clear out the container
@@ -88,10 +155,22 @@ function make_menu() {
   iframe.name = "_hidden";
   container.appendChild(iframe);
 
+  if (menu_is_server) {
+    allow_server = true;
+    server_absolute = false;
+  } else if (menu_subs["URL"] !== "") {
+    allow_server = true;
+    server_absolute = true;
+  } else {
+    allow_server = false;
+    server_absolute = true;
+  }
+
   // loop over topics
   data_topics = menu_data["topics"];
   for (i = 0; i < data_topics.length; i++) {
     data_topic = data_topics[i];
+    if (data_topic["server"] && !allow_server) continue;
     // make a menu item
     topic = document.createElement("div");
     topic.className = "menu_topic";
@@ -123,7 +202,7 @@ function make_menu() {
 
     for (j = 0; j < data_subtopics.length; j++) {
       data_subtopic = data_subtopics[j];
-      if (data_subtopic["server"] && !menu_is_server) continue;
+      if (data_subtopic["server"] && !allow_server) continue;
       // create the subtopic
       if (data_subtopic["divider"]) {
         subtopic = document.createElement("div");
@@ -134,7 +213,7 @@ function make_menu() {
           if (data_subtopic["absolute"]) {
             subtopic.href = data_subtopic["url"];
           } else if (data_subtopic["server"]) {
-
+            subtopic.href = (server_absolute ? menu_subs["URL"] : "") + data_subtopic["url"];
           } else {
             subtopic.href = menu_path_prefix + data_subtopic["url"];
           }
@@ -159,8 +238,7 @@ function make_menu() {
 }
 
 function version_string() {
-  if (typeof menu_version !== "object" || menu_version === null) return "VERSION";
-  return menu_version;
+  return menu_subs["VERSION"];
 
 }
 
@@ -204,4 +282,5 @@ function menu_hide_info(e) {
   popup.style.visibility = "hidden";
 }
 
-window.addEventListener('load', load_menu, false);
+load_menu();
+window.addEventListener('load', function() {menu_page_loaded = true; menu_script_loaded(); }, false);

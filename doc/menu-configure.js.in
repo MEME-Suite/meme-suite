@@ -1,7 +1,9 @@
 
-menu_version = "@VERSION@";
-menu_server_prefix = "@URL@";
-menu_site_contact = "@CONTACT@";
+var menu_subs = {
+  "VERSION": "@VERSION@",
+  "URL": "@URL@",
+  "CONTACT": "@CONTACT@"
+};
 // indicate to the caller that the file is loaded
 menu_configure_loaded = true;
 menu_script_loaded();
