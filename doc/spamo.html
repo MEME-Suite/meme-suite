@@ -7,6 +7,128 @@
     <link href="meme-suite-docs.css" rel="stylesheet" type="text/css">
     <script src="menu.js"></script>
     <script src="shared-doc.js"></script>
+    <script>
+
+      function draw_range(ctx, x, y, w, h, label) {
+        ctx.save();
+        
+        ctx.beginPath();
+        ctx.moveTo(x, Math.floor(y) + 0.5);
+        ctx.lineTo(x + w, Math.floor(y) + 0.5);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(Math.floor(x) + 0.5, y - (h / 2));
+        ctx.lineTo(Math.floor(x) + 0.5, y + (h / 2));
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(Math.ceil(x + w) - 0.5, y - (h / 2));
+        ctx.lineTo(Math.ceil(x + w) - 0.5, y + (h / 2));
+        ctx.stroke();
+
+        if (typeof label === "string") {
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+          ctx.fillText(label, x + (w / 2), y);
+        }
+
+        ctx.restore();
+      }
+
+      function draw_arrow_head(ctx, x, y) {
+        ctx.beginPath();
+        ctx.moveTo(x - 3, y + 5);
+        ctx.lineTo(Math.floor(x) + 0.5, y);
+        ctx.lineTo(x + 3, y + 5);
+        ctx.stroke();
+      }
+
+      function draw_diagram1() {
+        var diag, ctx, pad, seq_w, mar_w, pri_w;
+        diag = document.getElementById("primary_site_diagram");
+        if (!diag.getContext || !diag.getContext('2d')) return;
+        diag.width = 640;
+        diag.height = 70;
+        ctx = diag.getContext('2d');
+        pad = 10;
+        seq_w = diag.width - 2 * pad;
+        mar_w = 0.2 * seq_w;
+        pri_w = seq_w - 2 * mar_w;
+
+        draw_range(ctx, pad, 15, seq_w, 14, "Sequence");
+        draw_range(ctx, pad, 35, mar_w, 14, "Margin");
+        draw_range(ctx, diag.width - pad - mar_w, 35, mar_w, 14, "Margin");
+        draw_range(ctx, pad + mar_w, 55, pri_w, 14, "Area scanned for primary motif");
+      }
+      function draw_diagram2() {
+        var diag, ctx, pad, seq_w, mar_w, scan_max, pri_min, pri_max, pri_w, pri_x;
+        diag = document.getElementById("secondary_site_diagram");
+        if (!diag.getContext || !diag.getContext('2d')) return;
+        diag.width = 640;
+        diag.height = 80;
+        ctx = diag.getContext('2d');
+
+        pad = 10;
+        seq_w = diag.width - 2 * pad;
+        mar_w = 0.2 * seq_w;
+        draw_range(ctx, 10, 15, seq_w, 14, "Sequence");
+
+        scan_max = seq_w - (2 * mar_w);
+        pri_min = scan_max * 0.05;
+        pri_max = scan_max * 0.5;
+        pri_w = Math.floor((Math.random() * (pri_max - pri_min)) + pri_min);
+        pri_x = mar_w + Math.floor(Math.random() * (scan_max - pri_w));
+
+        ctx.fillRect(10 + pri_x, 16, pri_w, 6);
+
+        var primary_center = Math.floor(10 + pri_x + (pri_w / 2)) + 0.5;
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText("Primary motif site", primary_center, 45);
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.moveTo(primary_center, 24);
+        ctx.lineTo(primary_center, 44);
+        ctx.stroke();
+
+        draw_arrow_head(ctx, primary_center, 24);
+
+        draw_range(ctx, pad + pri_x - mar_w, 35, mar_w, 14, "Margin");
+        draw_range(ctx, pad + pri_x + pri_w, 35, mar_w, 14, "Margin");
+
+        var lmargin_center = Math.floor(pad + pri_x - (mar_w / 2)) + 0.5;
+        var rmargin_center = Math.floor(pad + pri_x + pri_w + (mar_w / 2)) + 0.5
+        ctx.beginPath();
+        ctx.moveTo(lmargin_center, 37);
+        ctx.lineTo(lmargin_center, 59.5);
+        ctx.lineTo(rmargin_center, 59.5);
+        ctx.lineTo(rmargin_center, 37);
+        ctx.stroke();
+
+        draw_arrow_head(ctx, lmargin_center, 37);
+        draw_arrow_head(ctx, rmargin_center, 37);
+
+        ctx.beginPath();
+        ctx.moveTo(Math.floor(pri_x) + 0.5, 60);
+        ctx.lineTo(Math.floor(pri_x) + 0.5, 65);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText("Area scanned for secondary motifs", pri_x, 65);
+        ctx.restore();
+      }
+
+      function draw_margin_diagrams() {
+        draw_diagram1();
+        draw_diagram2();
+      }
+      window.addEventListener('load', draw_margin_diagrams, false);
+    </script>
   </head>
   <body>
     <div id="menu" class="menu_container"></div>
@@ -40,6 +162,22 @@
         together and listed in order of significance on the secondary motif they
         were redundant to. If the bin size is one then an alignment for each of
         the similar secondary motifs is created.</p>
+
+        <p>It is important to note that the locations searched for the primary
+        and secondary motifs are dependant on the value passed to the
+        <span class="popt">-margin</span> option. The secondary motif must be
+        contained within an area limited by the margin size on either side of
+        the strongest primary motif site. Additionally the primary motif can not be found
+        closer than the margin size to the edge of the sequence.</p>
+        <figure>
+          <figcaption>Restrictions on primary motif locations.</figcaption>
+          <canvas id="primary_site_diagram"></canvas>
+        </figure>
+
+        <figure>
+          <figcaption>Restrictions on secondary motif locations.</figcaption>
+          <canvas id="secondary_site_diagram" onclick="draw_diagram2()"></canvas>
+        </figure>
       </div>
 
       <h3>Inputs</h3>
