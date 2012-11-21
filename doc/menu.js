@@ -129,7 +129,7 @@ function menu_sub_data(val, re) {
 function make_menu() {
   "use strict";
   var i, j, allow_server, server_absolute;
-  var container, header, topic, subtopics, measure_box, subtopic, link, popup, iframe;
+  var _body, container, header, topic, subtopics, measure_box, subtopic, link, popup, iframe;
   var closed_arrow, open_arrow;
   var data_header, data_topics, data_topic, data_subtopics, data_subtopic;
   if (menu_created) return;
@@ -140,10 +140,11 @@ function make_menu() {
   menu_sub_data(menu_data);
 
   // get the container
-  if (!(container = document.getElementById("menu"))) return;
-  // clear out the container
-  container.innerHTML = "";
+  _body = document.getElementsByTagName("body")[0];
+  container = document.createElement("div");
   container.className = "menu_container";
+  _body.insertBefore(container, _body.firstChild);
+
   // make a popup for displaying the information
   popup = document.createElement("div");
   popup.className = "menu_info";

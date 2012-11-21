@@ -8,39 +8,37 @@
     <script src="menu.js"></script>
   </head>
   <body>
-    <div id="menu" class="menu_container"></div>
-    <div class="page_container">
-      <div class="memesuitelogo">
-        <h1>The MEME Suite</h1>
-        <h2>Motif-based sequence analysis tools</h2>
-      </div>
-      <h2>Markov Background Model Format</h2>
-      <h3>Description</h3>
-      <div class="indent">
-        <p>This file format is used by many programs in the MEME Suite to model
-        background probabilities. Most of the MEME Suite programs only use the
-        0-order model though it doesn't matter if the higher order information
-        is in the file, it will be silently ignored.</p>
-      </div>
-      <h3>Format Specification</h3>
-      <div class="indent">
-        <p>The format for n-order Markov background models is as follows.</p>
-        <p>The file must contain one line for each combination of 1, 2, ..., n-1
-        letters in the alphabet. The DNA alphabet is <b>ACGT</b> and the protein
-        alphabet is <b>ACDEFGHIKLMNPQRSTVWY</b>.</p>
-        <p>Each line must contain the letter combination followed by the letter
-        combination's frequency (probability). All other lines in the file are
-        ignored, including comment lines starting with '#'.</p>
-        <p>For example, a 0-order Markov model file might contain:</p>
-        <pre class="indent">
+    <div class="memesuitelogo">
+      <h1>The MEME Suite</h1>
+      <h2>Motif-based sequence analysis tools</h2>
+    </div>
+    <h2>Markov Background Model Format</h2>
+    <h3>Description</h3>
+    <div class="indent">
+      <p>This file format is used by many programs in the MEME Suite to model
+      background probabilities. Most of the MEME Suite programs only use the
+      0-order model though it doesn't matter if the higher order information
+      is in the file, it will be silently ignored.</p>
+    </div>
+    <h3>Format Specification</h3>
+    <div class="indent">
+      <p>The format for n-order Markov background models is as follows.</p>
+      <p>The file must contain one line for each combination of 1, 2, ..., n-1
+      letters in the alphabet. The DNA alphabet is <b>ACGT</b> and the protein
+      alphabet is <b>ACDEFGHIKLMNPQRSTVWY</b>.</p>
+      <p>Each line must contain the letter combination followed by the letter
+      combination's frequency (probability). All other lines in the file are
+      ignored, including comment lines starting with '#'.</p>
+      <p>For example, a 0-order Markov model file might contain:</p>
+      <pre class="indent">
 # tuple   frequency_non_coding
 a       0.324
 c       0.176
 g       0.176
 t       0.324
-        </pre>
-        <p>A 1-order Markov model file might contain:</p>
-        <pre class="indent">
+      </pre>
+      <p>A 1-order Markov model file might contain:</p>
+      <pre class="indent">
 # tuple   frequency_non_coding
 a       0.324
 c       0.176
@@ -63,14 +61,13 @@ ta      0.091
 tc      0.056
 tg      0.058
 tt      0.119
-        </pre>
-      </div>
-      <h3>See Also</h3>
-      <div class="indent">
-        <p>A background model file can be created from any
-        <a href="fasta-format.html">FASTA sequence file</a> using the 
-        <a href="fasta-get-markov.html">fasta-get-markov</a> program.</p>
-      </div>
+      </pre>
+    </div>
+    <h3>See Also</h3>
+    <div class="indent">
+      <p>A background model file can be created from any
+      <a href="fasta-format.html">FASTA sequence file</a> using the 
+      <a href="fasta-get-markov.html">fasta-get-markov</a> program.</p>
     </div>
   </body>
 </html>

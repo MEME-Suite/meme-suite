@@ -47,240 +47,237 @@
     </script>
   </head>
   <body onload="update_pad()" onresize="update_pad()">
-    <div id="menu" class="menu_container"></div>
-    <div class="page_container">
-      <div class="memesuitelogo">
-        <h1>The MEME Suite</h1>
-        <h2>Motif-based sequence analysis tools</h2>
+    <div class="memesuitelogo">
+      <h1>The MEME Suite</h1>
+      <h2>Motif-based sequence analysis tools</h2>
+    </div>
+
+    <h2>MEME Motif</h2>
+
+    <h3>Description</h3>
+    <div class="indent">
+      <p>This file format is a minimal version of that used by many programs
+      in the MEME Suite to store motifs.</p>
+
+      <p>A motif is a sequence pattern that occurs repeatedly in a group
+      of related protein or DNA sequences. The MEME motif is represented as
+      position-dependent letter-probability matrices which describe the
+      probability of each possible letter at each position in the pattern.</p>
+
+      <p>Individual MEME motifs do not contain gaps. Patterns with
+      variable-length gaps are split by MEME into two or more separate
+      motifs.</p>
+
+      <p style="margin-bottom:0">The MEME and DREME motif discovery tools
+      both output valid MEME motifs though they all use differing formats to
+      do so.</p>
+      <ul>
+        <li>the <a href="examples/meme_example_output_files/meme.txt">original MEME text output</a>,</li>
+        <li>the <a href="examples/meme_example_output_files/meme.html">MEME HTML output</a>,</li>
+        <li>the <a href="examples/meme_example_output_files/meme.xml">MEME XML output</a>,</li>
+        <li>the <a href="examples/dreme_example_output_files/dreme.txt">DREME text output</a>,</a>
+        <li>the <a href="examples/dreme_example_output_files/dreme.html">DREME HTML output</a> and
+        <li>the <a href="examples/dreme_example_output_files/dreme.xml">DREME XML output</a>.</li>
+      </ul>
+      <p>However all of these formats are probably far more complex than you
+      want for any custom motifs, so below we describe a minimal form of the
+      MEME and DREME text format.</p>
+
+      <p>Before hand crafting any motifs you should first check if there are
+      any relevent <a href="#conversion_scripts">conversion scripts</a> that 
+      can do all the hard work for you.</p>
+      
+    </div>  
+
+    <h3>Format Specification</h3>
+    <div class="indent">
+      <p>The minimal MEME format contains following sections:</p>
+      <ol style="margin-bottom:0">
+        <li><a href="#min_ver">Version (required)</a></li>
+        <li><a href="#min_alph">Alphabet (recommended)</a></li>
+        <li><a href="#min_strands">Strands (optional)</a></li>
+        <li><a href="#min_bg">Background frequencies (recommended)</a></li>
+        <li><a href="#min_motif_name">Motifs (required)</a></li>
+      </ol>
+      <p>For each motif in the motifs section there are the sub-sections:</p>
+      <ol>
+        <li><a href="#min_motif_name">Motif name (required)</a></li>
+        <li><a href="#min_motif_pspm">Motif letter-probability matrix (required)</a></li>
+        <li><a href="#min_motif_url">Motif URL (optional)</a></li>
+      </ol>
+      <p>As well as the documentation you can also refer to these examples.</p> 
+      <ul>
+        <li><a href="examples/sample-dna-motif.meme-io">minimal DNA motif</a></li>
+        <li><a href="examples/sample-protein-motif.meme-io">minimal Protein motif</a></li>
+      </ul>
+
+      <h4 class="more_gap" id="min_ver">MEME version line (required)</h4>
+      <div class="indent compact">
+        <p>The MEME Suite requires this line to be certain that
+        it really is reading a MEME motif file and not just something that
+        looks slightly like it. This line must appear before any other
+        sections in the file.</p>
+        <div class="meme_line">MEME version <span class="meme_var">version number</span></div>
+        <p>The <span class="meme_var">version number</span> should be the MEME
+        Suite version you are targeting.</p> 
+        <p style="margin-bottom:0">For example to target MEME Suite version 4 and above:</p> 
+        <div class="meme_line">MEME version 4</div>
       </div>
 
-      <h2>MEME Motif</h2>
+      <h4 class="more_gap" id="min_alph">Alphabet line (recommended)</h4>
+      <div class="indent compact">
+        <p>The alphabet line tells the MEME Suite what alphabet to expect the
+        motifs to be in. If this line is not present then the MEME Suite can 
+        attempt to detect this from the background or the motifs themselves.</p>
+        <div class="meme_line">ALPHABET= <span class="meme_var">alphabet</span></div>
+        <p>The <span class="meme_var">alphabet</span> can be ACGT for DNA or 
+        ACDEFGHIKLMNPQRSTVWY for protein.</p>
+        <p>For example using a DNA alphabet:</p>
+        <div class="meme_line">ALPHABET= ACGT</div>
+      </div>
 
-      <h3>Description</h3>
-      <div class="indent">
-        <p>This file format is a minimal version of that used by many programs
-        in the MEME Suite to store motifs.</p>
+      <h4 class="more_gap" id="min_strands">Strands line (optional)</h4>
+      <div class="indent compact">
+        <p>The strands line only has meaning for DNA motifs and indicates if
+        motifs were created from sites on both the given and the reverse complement
+        strands of the DNA sequences. If this line is not supplied then the MEME
+        Suite will assume that DNA motifs were created from both strands.</p>
+        <div class="meme_line">strands: <span class="meme_var">which strands</span></div>
+        <p>The <span class="meme_var">which strands</span> can be replaced with + 
+        to indicate only the given strand and + - to indicate both strands.</p>
+        <p>For example to indicate only the given strand was used:</p>
+        <div class="meme_line">strands: +</div>
+      </div>
 
-        <p>A motif is a sequence pattern that occurs repeatedly in a group
-        of related protein or DNA sequences. The MEME motif is represented as
-        position-dependent letter-probability matrices which describe the
-        probability of each possible letter at each position in the pattern.</p>
-
-        <p>Individual MEME motifs do not contain gaps. Patterns with
-        variable-length gaps are split by MEME into two or more separate
-        motifs.</p>
-
-        <p style="margin-bottom:0">The MEME and DREME motif discovery tools
-        both output valid MEME motifs though they all use differing formats to
-        do so.</p>
-        <ul>
-          <li>the <a href="examples/meme_example_output_files/meme.txt">original MEME text output</a>,</li>
-          <li>the <a href="examples/meme_example_output_files/meme.html">MEME HTML output</a>,</li>
-          <li>the <a href="examples/meme_example_output_files/meme.xml">MEME XML output</a>,</li>
-          <li>the <a href="examples/dreme_example_output_files/dreme.txt">DREME text output</a>,</a>
-          <li>the <a href="examples/dreme_example_output_files/dreme.html">DREME HTML output</a> and
-          <li>the <a href="examples/dreme_example_output_files/dreme.xml">DREME XML output</a>.</li>
-        </ul>
-        <p>However all of these formats are probably far more complex than you
-        want for any custom motifs, so below we describe a minimal form of the
-        MEME and DREME text format.</p>
-
-        <p>Before hand crafting any motifs you should first check if there are
-        any relevent <a href="#conversion_scripts">conversion scripts</a> that 
-        can do all the hard work for you.</p>
-        
-      </div>  
-
-      <h3>Format Specification</h3>
-      <div class="indent">
-        <p>The minimal MEME format contains following sections:</p>
-        <ol style="margin-bottom:0">
-          <li><a href="#min_ver">Version (required)</a></li>
-          <li><a href="#min_alph">Alphabet (recommended)</a></li>
-          <li><a href="#min_strands">Strands (optional)</a></li>
-          <li><a href="#min_bg">Background frequencies (recommended)</a></li>
-          <li><a href="#min_motif_name">Motifs (required)</a></li>
-        </ol>
-        <p>For each motif in the motifs section there are the sub-sections:</p>
-        <ol>
-          <li><a href="#min_motif_name">Motif name (required)</a></li>
-          <li><a href="#min_motif_pspm">Motif letter-probability matrix (required)</a></li>
-          <li><a href="#min_motif_url">Motif URL (optional)</a></li>
-        </ol>
-        <p>As well as the documentation you can also refer to these examples.</p> 
-        <ul>
-          <li><a href="examples/sample-dna-motif.meme-io">minimal DNA motif</a></li>
-          <li><a href="examples/sample-protein-motif.meme-io">minimal Protein motif</a></li>
-        </ul>
-
-        <h4 class="more_gap" id="min_ver">MEME version line (required)</h4>
-        <div class="indent compact">
-          <p>The MEME Suite requires this line to be certain that
-          it really is reading a MEME motif file and not just something that
-          looks slightly like it. This line must appear before any other
-          sections in the file.</p>
-          <div class="meme_line">MEME version <span class="meme_var">version number</span></div>
-          <p>The <span class="meme_var">version number</span> should be the MEME
-          Suite version you are targeting.</p> 
-          <p style="margin-bottom:0">For example to target MEME Suite version 4 and above:</p> 
-          <div class="meme_line">MEME version 4</div>
+      <h4 class="more_gap" id="min_bg">Background frequencies lines (recommended)</h4>
+      <div class="indent compact">
+        <p>The background frequencies tell the MEME Suite how prevalent each
+        letter of the motif alphabet was in the source sequences which were used
+        to create the motifs. If the background frequencies are not supplied then
+        the MEME Suite will assume uniform background frequencies. The MEME Suite
+        uses this background to automatically create the log-odds matrices for MAST.</p>
+        <div class="meme_line">
+          Background letter frequencies (from <span class="meme_var">source</span>):<br>
+          <span class="meme_var">letter 1</span> <span class="meme_var">frequency 1</span>
+          <span class="meme_var">letter 2</span> <span class="meme_var">frequency 2</span>
+          <span class="meme_note">... (repeated) ...</span>
+          <span class="meme_var">letter n-1</span> <span class="meme_var">frequency n-1</span>
+          <span class="meme_var">letter n</span> <span class="meme_var">frequency n</span>
         </div>
-
-        <h4 class="more_gap" id="min_alph">Alphabet line (recommended)</h4>
-        <div class="indent compact">
-          <p>The alphabet line tells the MEME Suite what alphabet to expect the
-          motifs to be in. If this line is not present then the MEME Suite can 
-          attempt to detect this from the background or the motifs themselves.</p>
-          <div class="meme_line">ALPHABET= <span class="meme_var">alphabet</span></div>
-          <p>The <span class="meme_var">alphabet</span> can be ACGT for DNA or 
-          ACDEFGHIKLMNPQRSTVWY for protein.</p>
-          <p>For example using a DNA alphabet:</p>
-          <div class="meme_line">ALPHABET= ACGT</div>
+        <p>The <span class="meme_var">source</span> is not required and if you
+        wish you can leave off then end of the first line after &quot;Background 
+        letter frequencies&quot;. On the next line is listed each letter in the
+        alphabet followed by its frequency. The letters must be listed in the same
+        order as in the alphabet line and the frequencies should sum to 1.</p>
+        <p>An example of uniform DNA frequencies:</p>
+        <div class="meme_line" style="white-space:pre-line"
+          >Background letter frequencies
+          A 0.25 C 0.25 G 0.25 T 0.25
         </div>
-
-        <h4 class="more_gap" id="min_strands">Strands line (optional)</h4>
-        <div class="indent compact">
-          <p>The strands line only has meaning for DNA motifs and indicates if
-          motifs were created from sites on both the given and the reverse complement
-          strands of the DNA sequences. If this line is not supplied then the MEME
-          Suite will assume that DNA motifs were created from both strands.</p>
-          <div class="meme_line">strands: <span class="meme_var">which strands</span></div>
-          <p>The <span class="meme_var">which strands</span> can be replaced with + 
-          to indicate only the given strand and + - to indicate both strands.</p>
-          <p>For example to indicate only the given strand was used:</p>
-          <div class="meme_line">strands: +</div>
-        </div>
-
-        <h4 class="more_gap" id="min_bg">Background frequencies lines (recommended)</h4>
-        <div class="indent compact">
-          <p>The background frequencies tell the MEME Suite how prevalent each
-          letter of the motif alphabet was in the source sequences which were used
-          to create the motifs. If the background frequencies are not supplied then
-          the MEME Suite will assume uniform background frequencies. The MEME Suite
-          uses this background to automatically create the log-odds matrices for MAST.</p>
-          <div class="meme_line">
-            Background letter frequencies (from <span class="meme_var">source</span>):<br>
-            <span class="meme_var">letter 1</span> <span class="meme_var">frequency 1</span>
-            <span class="meme_var">letter 2</span> <span class="meme_var">frequency 2</span>
-            <span class="meme_note">... (repeated) ...</span>
-            <span class="meme_var">letter n-1</span> <span class="meme_var">frequency n-1</span>
-            <span class="meme_var">letter n</span> <span class="meme_var">frequency n</span>
-          </div>
-          <p>The <span class="meme_var">source</span> is not required and if you
-          wish you can leave off then end of the first line after &quot;Background 
-          letter frequencies&quot;. On the next line is listed each letter in the
-          alphabet followed by its frequency. The letters must be listed in the same
-          order as in the alphabet line and the frequencies should sum to 1.</p>
-          <p>An example of uniform DNA frequencies:</p>
-          <div class="meme_line" style="white-space:pre-line"
-            >Background letter frequencies
-            A 0.25 C 0.25 G 0.25 T 0.25
-          </div>
-          <p>An example of protein frequencies with a source listed:</p>
-          <div class="meme_line" style="white-space:pre-line"
-            >Background letter frequencies (from lipocalin.s):
-            A 0.071 C 0.029 D 0.069 E 0.077 F 0.043 G 0.057 H 0.026 I 0.048 K 0.085
-            L 0.087 M 0.018 N 0.053 P 0.032 Q 0.029 R 0.031 S 0.058 T 0.048 V 0.069
-            W 0.017 Y 0.050         
-          </div>
-        </div>
-
-        <h4 class="more_gap" id="min_motif_name">Motif name line (required)</h4>
-        <div class="indent compact">
-          <p>The motif name line indicates the start of a new motif and designates
-          an identifier for it which much be unique to the file. It also allows for
-          an alternate name which does not have to be unique.</p>
-          <div class="meme_line">MOTIF <span class="meme_var">identifier</span> <span class="meme_var">alternate name</span></div>
-          <p>For example:</p>
-          <div class="meme_line">MOTIF MA0002.1 RUNX1</div>
-        </div>
-
-        <h4 class="more_gap" id="min_motif_pspm">Motif letter-probability matrix lines (required)</h4>
-        <div class="indent compact">
-          <p>The letter probability matrix is a table of probabilities where the
-          rows are positions in the motif and the columns are letters in the 
-          alphabet. The columns are ordered alphabetically so for DNA the first 
-          column is A, the second is C, the third is G and the last is T. For 
-          protein motifs the columns come in the order A, C, D, E, F, G, H, I,
-          K, L, M, N, P, Q, R, S, T, V, W and Y. As each row contains the
-          probability of each letter in the alphabet the probabilities in the
-          row must sum to 1.</p>
-          <div class="meme_line">
-            letter-probability matrix: 
-            alength= <span class="meme_var">alphabet length</span> 
-            w= <span class="meme_var">motif length</span> 
-            nsites= <span class="meme_var">source sites</span> 
-            E= <span class="meme_var">source <i>E</i>-value</span><br>
-            <span class="meme_note">... (letter-probability matrix goes here) ...</span>
-          </div>
-          <p>All the &quot;key= value&quot; pairs after the &quot;letter-probability
-          matrix:&quot; text are optional. The &quot;alength= 
-          <span class="meme_var">alphabet length</span>&quot; and
-          &quot;w= <span class="meme_var">motif length</span>&quot; can be derived 
-          from the matrix if they are not specified, provided there is an empty line
-          following the letter probability matrix. The &quot;nsites= 
-          <span class="meme_var">source sites</span>&quot; will default to 20 if it 
-          is not provided and the &quot;E= 
-          <span class="meme_var">source <i>E</i>-value</span>&quot; will default to 
-          zero. The <span class="meme_var">source sites</span> is used to apply 
-          pseudocounts to the motif and the 
-          <span class="meme_var">source <i>E</i>-value</span> is used for filtering
-          the motifs input to some MEME Suite programs (see MAST's 
-          <span class="popt">-mev</span> option).</p>
-          <p>An example of a DNA motif's letter-probability matrix:</p>
-          <div class="meme_line" style="white-space:pre-line"
-            >letter-probability matrix: alength= 4 w= 18 nsites= 18 E= 1.1e-006
-            0.611111  0.000000  0.055556  0.333333
-            0.555556  0.000000  0.111111  0.333333
-            0.222222  0.166667  0.222222  0.388889
-            0.000000  0.111111  0.000000  0.888889
-            0.000000  0.055556  0.944444  0.000000
-            0.111111  0.000000  0.000000  0.888889
-            0.055556  0.000000  0.888889  0.055556
-            0.833333  0.111111  0.055556  0.000000
-            0.111111  0.388889  0.277778  0.222222
-            0.333333  0.055556  0.500000  0.111111
-            0.111111  0.222222  0.111111  0.555556
-            0.277778  0.222222  0.222222  0.277778
-            0.111111  0.055556  0.722222  0.111111
-            0.388889  0.166667  0.055556  0.388889
-            0.055556  0.000000  0.111111  0.833333
-            0.055556  0.777778  0.000000  0.166667
-            0.777778  0.000000  0.222222  0.000000
-            0.277778  0.611111  0.055556  0.055556
-          </div>
-        </div>
-
-        <h4 class="more_gap" id="min_motif_url">Motif URL line (optional)</h4>
-        <div class="indent compact">
-          <p>The URL line specifies a web-page to link to when mentioning the motif
-          in results.
-          <div class="meme_line">URL <span class="meme_var">web page URL</span></div>
-          <p>For example:</p>
-          <div class="meme_line">URL http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0002.1&amp;rm=present&amp;collection=CORE</div>
+        <p>An example of protein frequencies with a source listed:</p>
+        <div class="meme_line" style="white-space:pre-line"
+          >Background letter frequencies (from lipocalin.s):
+          A 0.071 C 0.029 D 0.069 E 0.077 F 0.043 G 0.057 H 0.026 I 0.048 K 0.085
+          L 0.087 M 0.018 N 0.053 P 0.032 Q 0.029 R 0.031 S 0.058 T 0.048 V 0.069
+          W 0.017 Y 0.050         
         </div>
       </div>
 
-      <h3 id="conversion_scripts">See Also</h3>
-      <div class="indent">
-        <p>The MEME Suite also contains many scripts for converting other
-        formats into MEME motifs. The formats that can be converted are listed
-        below:</p>
-        <ul>
-          <li><a href="beeml2meme.html">BEEML matrix file</a></li>
-          <li><a href="chen2meme.html">CHEN matrix file</a></li>
-          <li><a href="iupac2meme.html">IUPAC motifs (aka consensus sequences)</a></li>
-          <li><a href="jaspar2meme.html">JASPAR motif files</a></li>
-          <li><a href="meme2meme.html">Multiple MEME files</a></li>
-          <li><a href="nmica2meme.html">Nested MICA (Bio Tiffin/XMS) matrix file</a></li>
-          <li><a href="priority2meme.html">PRIORITY file</a></li>
-          <li><a href="rna2meme.html">RNA FASTA file</a></li>
-          <li><a href="scpd2meme.html">SCPD matrix file</a></li>
-          <li><a href="tamo2meme.html">TAMO file</a></li>
-          <li><a href="transfac2meme.html">TRANSFAC matrix file</a></li>
-          <li><a href="uniprobe2meme.html">UNIPROBE matrix file</a></li>
-        </ul>
+      <h4 class="more_gap" id="min_motif_name">Motif name line (required)</h4>
+      <div class="indent compact">
+        <p>The motif name line indicates the start of a new motif and designates
+        an identifier for it which much be unique to the file. It also allows for
+        an alternate name which does not have to be unique.</p>
+        <div class="meme_line">MOTIF <span class="meme_var">identifier</span> <span class="meme_var">alternate name</span></div>
+        <p>For example:</p>
+        <div class="meme_line">MOTIF MA0002.1 RUNX1</div>
       </div>
+
+      <h4 class="more_gap" id="min_motif_pspm">Motif letter-probability matrix lines (required)</h4>
+      <div class="indent compact">
+        <p>The letter probability matrix is a table of probabilities where the
+        rows are positions in the motif and the columns are letters in the 
+        alphabet. The columns are ordered alphabetically so for DNA the first 
+        column is A, the second is C, the third is G and the last is T. For 
+        protein motifs the columns come in the order A, C, D, E, F, G, H, I,
+        K, L, M, N, P, Q, R, S, T, V, W and Y. As each row contains the
+        probability of each letter in the alphabet the probabilities in the
+        row must sum to 1.</p>
+        <div class="meme_line">
+          letter-probability matrix: 
+          alength= <span class="meme_var">alphabet length</span> 
+          w= <span class="meme_var">motif length</span> 
+          nsites= <span class="meme_var">source sites</span> 
+          E= <span class="meme_var">source <i>E</i>-value</span><br>
+          <span class="meme_note">... (letter-probability matrix goes here) ...</span>
+        </div>
+        <p>All the &quot;key= value&quot; pairs after the &quot;letter-probability
+        matrix:&quot; text are optional. The &quot;alength= 
+        <span class="meme_var">alphabet length</span>&quot; and
+        &quot;w= <span class="meme_var">motif length</span>&quot; can be derived 
+        from the matrix if they are not specified, provided there is an empty line
+        following the letter probability matrix. The &quot;nsites= 
+        <span class="meme_var">source sites</span>&quot; will default to 20 if it 
+        is not provided and the &quot;E= 
+        <span class="meme_var">source <i>E</i>-value</span>&quot; will default to 
+        zero. The <span class="meme_var">source sites</span> is used to apply 
+        pseudocounts to the motif and the 
+        <span class="meme_var">source <i>E</i>-value</span> is used for filtering
+        the motifs input to some MEME Suite programs (see MAST's 
+        <span class="popt">-mev</span> option).</p>
+        <p>An example of a DNA motif's letter-probability matrix:</p>
+        <div class="meme_line" style="white-space:pre-line"
+          >letter-probability matrix: alength= 4 w= 18 nsites= 18 E= 1.1e-006
+          0.611111  0.000000  0.055556  0.333333
+          0.555556  0.000000  0.111111  0.333333
+          0.222222  0.166667  0.222222  0.388889
+          0.000000  0.111111  0.000000  0.888889
+          0.000000  0.055556  0.944444  0.000000
+          0.111111  0.000000  0.000000  0.888889
+          0.055556  0.000000  0.888889  0.055556
+          0.833333  0.111111  0.055556  0.000000
+          0.111111  0.388889  0.277778  0.222222
+          0.333333  0.055556  0.500000  0.111111
+          0.111111  0.222222  0.111111  0.555556
+          0.277778  0.222222  0.222222  0.277778
+          0.111111  0.055556  0.722222  0.111111
+          0.388889  0.166667  0.055556  0.388889
+          0.055556  0.000000  0.111111  0.833333
+          0.055556  0.777778  0.000000  0.166667
+          0.777778  0.000000  0.222222  0.000000
+          0.277778  0.611111  0.055556  0.055556
+        </div>
+      </div>
+
+      <h4 class="more_gap" id="min_motif_url">Motif URL line (optional)</h4>
+      <div class="indent compact">
+        <p>The URL line specifies a web-page to link to when mentioning the motif
+        in results.
+        <div class="meme_line">URL <span class="meme_var">web page URL</span></div>
+        <p>For example:</p>
+        <div class="meme_line">URL http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0002.1&amp;rm=present&amp;collection=CORE</div>
+      </div>
+    </div>
+
+    <h3 id="conversion_scripts">See Also</h3>
+    <div class="indent">
+      <p>The MEME Suite also contains many scripts for converting other
+      formats into MEME motifs. The formats that can be converted are listed
+      below:</p>
+      <ul>
+        <li><a href="beeml2meme.html">BEEML matrix file</a></li>
+        <li><a href="chen2meme.html">CHEN matrix file</a></li>
+        <li><a href="iupac2meme.html">IUPAC motifs (aka consensus sequences)</a></li>
+        <li><a href="jaspar2meme.html">JASPAR motif files</a></li>
+        <li><a href="meme2meme.html">Multiple MEME files</a></li>
+        <li><a href="nmica2meme.html">Nested MICA (Bio Tiffin/XMS) matrix file</a></li>
+        <li><a href="priority2meme.html">PRIORITY file</a></li>
+        <li><a href="rna2meme.html">RNA FASTA file</a></li>
+        <li><a href="scpd2meme.html">SCPD matrix file</a></li>
+        <li><a href="tamo2meme.html">TAMO file</a></li>
+        <li><a href="transfac2meme.html">TRANSFAC matrix file</a></li>
+        <li><a href="uniprobe2meme.html">UNIPROBE matrix file</a></li>
+      </ul>
     </div>
   </body>
 </html>

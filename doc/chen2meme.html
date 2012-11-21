@@ -9,30 +9,28 @@
     <script src="shared-doc.js"></script>
   </head>
   <body>
-    <div id="menu" class="menu_container"></div>
-    <div class="page_container">
-      <div class="memesuitelogo">
-        <h1>The MEME Suite</h1>
-        <h2>Motif-based sequence analysis tools</h2>
-      </div>
-      <h2>chen2meme</h2>
-      <div class="usage">
-        <h3>Usage:</h3>
-        <code>chen2meme [options]</code>
-      </div>
-      <h3>Description</h3>
-      <div class="indent">
-        <p>Read a CHEN matrix file and convert to MEME format. You may
-        concatenate files for more than one motif.</p>
-      </div>
-      <h3>Input</h3>
-      <div class="indent">
-        <p>Reads concatenated CHEN files from standard input.</p>
+    <div class="memesuitelogo">
+      <h1>The MEME Suite</h1>
+      <h2>Motif-based sequence analysis tools</h2>
+    </div>
+    <h2>chen2meme</h2>
+    <div class="usage">
+      <h3>Usage:</h3>
+      <code>chen2meme [options]</code>
+    </div>
+    <h3>Description</h3>
+    <div class="indent">
+      <p>Read a CHEN matrix file and convert to MEME format. You may
+      concatenate files for more than one motif.</p>
+    </div>
+    <h3>Input</h3>
+    <div class="indent">
+      <p>Reads concatenated CHEN files from standard input.</p>
 
-        <p>Concatenated CHEN files describe one or more motifs. Each motif has a
-        header line and a position-weight matrix.</p>
-        <h5>Sample Input</h5>
-        <pre class="indent">
+      <p>Concatenated CHEN files describe one or more motifs. Each motif has a
+      header line and a position-weight matrix.</p>
+      <h5>Sample Input</h5>
+      <pre class="indent">
 &gt;NANOG
 2       64      4       10
 1       66      1       12
@@ -66,45 +64,44 @@
 212     25      73      29
 294     8       23      14
 55      28      54      202
-        </pre>
-      </div>
-
-      <h3>Output</h3>
-      <div class="indent">
-        <script>wrdoc("2meme-output");</script>
-      </div>
-      <h3>Options</h3>
-      <div class="indent">
-        <table class="options">
-          <thead>
-            <tr>
-              <th>Option</th>
-              <th>Parameter</th>
-              <th>Description</th>
-              <th>Default Behaviour</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th colspan="4">General Options</th>
-            </tr>
-            <script>
-              wropt("2meme-skip");
-              wropt("2meme-bg");
-              wropt("2meme-pseudo");
-              wropt("2meme-logodds");
-              wropt("2meme-url", {"type": "motif ID", "example": "NANOG"});
-            </script>
-            <tr>
-              <td class="popt">-h</td><td>&nbsp;</td>
-              <td>Prints a usage message and exits.</td>
-              <td>The program runs as normal.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
+      </pre>
     </div>
+
+    <h3>Output</h3>
+    <div class="indent">
+      <script>wrdoc("2meme-output");</script>
+    </div>
+    <h3>Options</h3>
+    <div class="indent">
+      <table class="options">
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>Parameter</th>
+            <th>Description</th>
+            <th>Default Behaviour</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th colspan="4">General Options</th>
+          </tr>
+          <script>
+            wropt("2meme-skip");
+            wropt("2meme-bg");
+            wropt("2meme-pseudo");
+            wropt("2meme-logodds");
+            wropt("2meme-url", {"type": "motif ID", "example": "NANOG"});
+          </script>
+          <tr>
+            <td class="popt">-h</td><td>&nbsp;</td>
+            <td>Prints a usage message and exits.</td>
+            <td>The program runs as normal.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
   </body>
 </html>
 
