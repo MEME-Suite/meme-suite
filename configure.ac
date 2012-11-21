@@ -314,9 +314,9 @@ AM_CONDITIONAL(BUILD_LIBXSLT, test ["$build_libxslt" = yes])
 # set website url
 AC_ARG_WITH(
     url,
-    [  --with-url=URL	  Set url for the website. Default http://`hostname`/meme.],
+    [  --with-url=URL	  Set url for the website. Default is to have no website.],
     [URL=$withval],
-    [URL="http://$HOSTNAME/meme"])
+    [URL=""])
 
 # set BLOCKS server url
 AC_ARG_WITH(
