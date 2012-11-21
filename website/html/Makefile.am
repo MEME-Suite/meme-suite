@@ -50,6 +50,7 @@ MEME_FILES = \
   meme-input.html \
   memechip-intro.html \
   meme-intro.html \
+  menu-path.js \
   metameme-help-format.html \
   metameme-intro.html \
   metameme.css \

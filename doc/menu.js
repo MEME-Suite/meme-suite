@@ -7,14 +7,10 @@ var menu_subs = {
   "CONTACT": "",
   "DEV_CONTACT": "MEME Support<meme@nbcr.net>"
 };
-// install directory defaults
-var menu_is_server = false;
-var menu_path_prefix = "";
 // menu data defaults
 var menu_data = null;
 
 // external files loaded
-var menu_path_loaded = false;
 var menu_data_loaded = false;
 var menu_configure_loaded = false;
 var menu_page_loaded = false;
@@ -42,7 +38,8 @@ var menu_base = (
 
 
 function menu_script_loaded() {
-  if (menu_path_loaded && menu_data_loaded && menu_configure_loaded && menu_page_loaded) make_menu();
+  if (typeof menu_path_loaded === "boolean" && menu_data_loaded
+      && menu_configure_loaded && menu_page_loaded) make_menu();
 }
 
 function load_menu(e) {
@@ -56,10 +53,12 @@ function load_menu(e) {
   style.href = menu_base + 'menu.css';
   head.appendChild(style);
 
-  var path_script= document.createElement('script');
-  path_script.type= 'text/javascript';
-  path_script.src= 'menu-path.js';
-  head.appendChild(path_script);
+  if (typeof menu_path_loaded === "undefined") {
+    var path_script= document.createElement('script');
+    path_script.type= 'text/javascript';
+    path_script.src= 'menu-path.js';
+    head.appendChild(path_script);
+  }
 
   var data_script = document.createElement('script');
   data_script.type = 'text/javascript';
@@ -128,12 +127,24 @@ function menu_sub_data(val, re) {
 
 function make_menu() {
   "use strict";
-  var i, j, allow_server, server_absolute;
+  var i, j, allow_server, server_absolute, path_prefix, is_server;
   var _body, container, header, topic, subtopics, measure_box, subtopic, link, popup, iframe;
   var closed_arrow, open_arrow;
   var data_header, data_topics, data_topic, data_subtopics, data_subtopic;
   if (menu_created) return;
   menu_created = true;
+  // declare defaults for menu_path.js
+  if (typeof menu_path_prefix === "string") {
+    path_prefix = menu_path_prefix;
+  } else {
+    path_prefix = "";
+  }
+  if (typeof menu_is_server === "boolean") {
+    is_server = menu_is_server;
+  } else {
+    is_server = false;
+  }
+
   // check for data
   if (menu_data === null) return; 
   // recursively iterate over menu data and make substutitions
@@ -156,7 +167,7 @@ function make_menu() {
   iframe.name = "_hidden";
   container.appendChild(iframe);
 
-  if (menu_is_server) {
+  if (is_server) {
     allow_server = true;
     server_absolute = false;
   } else if (menu_subs["URL"] !== "") {
@@ -172,7 +183,7 @@ function make_menu() {
   header = document.createElement("a");
   header.className = "menu_header";
   header.appendChild(document.createTextNode(data_header["title"]));
-  header.href = menu_path_prefix + (menu_is_server ? data_header["web_url"] : data_header["doc_url"]);
+  header.href = path_prefix + (is_server ? data_header["web_url"] : data_header["doc_url"]);
   container.appendChild(header);
 
   // loop over topics
@@ -213,7 +224,7 @@ function make_menu() {
       data_subtopic = data_subtopics[j];
       if (data_subtopic["server"] && !allow_server) continue;
       if (typeof data_subtopic["show_test"] === "function") {
-        if (!data_subtopic["show_test"](menu_is_server, menu_subs)) continue;
+        if (!data_subtopic["show_test"](is_server, menu_subs)) continue;
       }
       // create the subtopic
       if (data_subtopic["divider"]) {
@@ -225,9 +236,9 @@ function make_menu() {
           if (data_subtopic["absolute"]) {
             subtopic.href = data_subtopic["url"];
           } else if (data_subtopic["server"]) {
-            subtopic.href = (server_absolute ? menu_subs["URL"] + "/" : menu_path_prefix) + data_subtopic["url"];
+            subtopic.href = (server_absolute ? menu_subs["URL"] + "/" : path_prefix) + data_subtopic["url"];
           } else {
-            subtopic.href = menu_path_prefix + data_subtopic["url"];
+            subtopic.href = path_prefix + data_subtopic["url"];
           }
           if (data_subtopic["target"]) {
             subtopic.target = data_subtopic["target"];
