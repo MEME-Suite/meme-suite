@@ -304,8 +304,23 @@ menu_data = {
           "absolute": true
         }
       ]
+    }, {
+      "title": "Authors & Citing",
+      "info": "Find out who contributed to the MEME Suite.",
+      "topics": [
+        {
+          "title": "Authors",
+          "info": "The authors of the MEME Suite.",
+          "url": "doc/authors.html"
+        }, {
+          "title": "Citing the MEME Suite",
+          "info": "How to cite the MEME Suite or individual tools from the MEME Suite.",
+          "url": "doc/cite.html"
+        }
+      ]
     }
-  ]
+  ],
+  "opal_site": "http://opal.nbcr.net/"
 };
 menu_data_loaded = true;
 menu_script_loaded();

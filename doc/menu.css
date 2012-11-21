@@ -24,12 +24,17 @@ a.menu_header {
   /* background failback */
   background: #A6C9CA;
   /* background gradient on modern browsers */ 
-  background: -webkit-linear-gradient(top, #A6C9CA, #E4ECEC); 
-  background: -moz-linear-gradient(top, #A6C9CA, #E4ECEC); 
-  background: -ms-linear-gradient(top, #A6C9CA, #E4ECEC); 
-  background: -o-linear-gradient(top, #A6C9CA, #E4ECEC);
+  background: -webkit-linear-gradient(top, #008F8F, #A6C9CA); 
+  background: -moz-linear-gradient(top, #008F8F, #A6C9CA); 
+  background: -ms-linear-gradient(top,  #008F8F, #A6C9CA); 
+  background: -o-linear-gradient(top,  #008F8F, #A6C9CA);
   text-decoration: none;
-  color: black;
+  color: white;
+  text-shadow:
+   -1px -1px 0 #555,  
+    1px -1px 0 #555,
+    -1px 1px 0 #555,
+     1px 1px 0 #555;
   display: block;
 }
 
@@ -151,6 +156,5 @@ div.menu_topic.open div.closed {
 
 div.menu_topic.open + div.menu_subtopics {
   visibility: visible;
-  border-top-width: 2px;
   border-bottom-width: 2px;
 }
