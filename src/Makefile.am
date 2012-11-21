@@ -1,9 +1,7 @@
+##
 ## Process this file with automake to produce Makefile.in
+##
 
-#####################################################################
-#
-#  $Id$
-#
 #####################################################################
 # Note:
 #
@@ -490,23 +488,6 @@ xsltproc_lite_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBEXSLT_CFLAGS) $(LIBXS
 xsltproc_lite_LDADD = $(LIBXML2_LIBS) $(LIBEXSLT_LIBS) $(LIBXSLT_LIBS) -lm
 xsltproc_lite_SOURCES = xsltproc_lite.c
 
-# If .svnignore file doesn't exist
-# create an empty one
-.svnignore:
-	if [ -e .svn ] ; then touch .svnignore ; fi
-
-# Update SVN svn:ignore property
-# If .svnignore exists and longer then 0 bytes.
-.svnignore.old:.svnignore
-	if [ -e .svn ] ; \
-  then \
-    if [ -s .svnignore ] ; \
-    then \
-      svn propset svn:ignore -F .svnignore .  ; \
-      cp .svnignore .svnignore.old; \
-    fi \
-  fi
-
 CLEANFILES = dir.h projrel.h
 DISTCLEANFILES = dir.h projrel.h
 
@@ -525,7 +506,7 @@ EXTRA_DIST = \
   beadstring.h \
   beadstring-xml.h \
   binary-search.h \
-	binomial.h \
+  binomial.h \
   buffer.h \
   build-hmm.h \
   calculate_p_y.h \
@@ -584,10 +565,10 @@ EXTRA_DIST = \
   heap.h \
   histogram.h \
   html-data.h \
-	html-monolith.h \
+  html-monolith.h \
   ic.h \
   io.h \
-	json-writer.h \
+  json-writer.h \
   karlin.h \
   linked-list.h \
   llr.h \
@@ -633,7 +614,7 @@ EXTRA_DIST = \
   partition.h \
   prior.h \
   prior-dist.h \
-	projrel.h \
+  projrel.h \
   data-block.h \
   data-block-reader.h \
   prior-reader-from-psp.h \

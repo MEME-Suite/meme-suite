@@ -1,6 +1,6 @@
-## $Id$
 ##
 ## Process this file with automake to produce Makefile.in
+##
 
 AUTOMAKE_OPTIONS = no-dependencies
 
@@ -39,7 +39,7 @@ clean-ac:
 test:
 	cd scripts; $(MAKE) check
 
-# Do not include .svn directories in the distribution
+# Do not include .hg directories in the distribution
 # Update the release version and date
 dist-hook:
 	rm -rf `find $(distdir) -name .hg`

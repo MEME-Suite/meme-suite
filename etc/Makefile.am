@@ -1,4 +1,3 @@
-## $Id$
 ##
 ## Process this file with automake to produce Makefile.in
 ##
@@ -209,24 +208,6 @@ DATABASE_FILES = \
 # index the database
 %_db.index: %_db.csv
 	$(PERL) -I ../scripts/ -MCatList -e 'CatList::index_catlist_csv("$?", "$@")'
-
-
-# If .svnignore file doesn't exist
-# create an empty one
-.svnignore:
-	if [ -e .svn ] ; then touch .svnignore ; fi
-
-# Update SVN svn:ignore property
-# If .svnignore exists and longer then 0 bytes.
-.svnignore.old:.svnignore
-	if [ -e .svn ] ; \
-  then \
-    if [ -s .svnignore ] ; \
-    then \
-      svn propset svn:ignore -F .svnignore .  ; \
-      cp .svnignore .svnignore.old; \
-    fi \
-  fi
 
 CLEANFILES = constants.js constants.xsl centrimo_config.xml delay_draw.js.xsl dreme-to-html.css.xsl \
              dreme-to-html.js.xsl dreme_config.xml fimo_config.xml \

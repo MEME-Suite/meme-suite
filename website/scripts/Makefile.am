@@ -1,4 +1,3 @@
-## $Id$
 ##
 ## Process this file with automake to produce Makefile.in
 ##
@@ -86,23 +85,6 @@ install-exec-hook:
 if WEBSITE
 	if test ! -e $(bindir)/convert; then ln -sf $(CONVERT) $(bindir)/convert; fi
 endif
-
-# If .svnignore file doesn't exist
-# create an empty one
-.svnignore:
-	if [ -e .svn ] ; then touch .svnignore ; fi
-
-# Update SVN svn:ignore property
-# If .svnignore exists and longer then 0 bytes.
-.svnignore.old:.svnignore
-	if [ -e .svn ] ; \
-  then \
-    if [ -s .svnignore ] ; \
-    then \
-      svn propset svn:ignore -F .svnignore .  ; \
-      cp .svnignore .svnignore.old; \
-    fi \
-  fi
 
 # These files should be deleted if the target is 'make clean'
 CLEANFILES = $(MEME_CLEANFILES)

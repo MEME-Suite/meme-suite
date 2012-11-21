@@ -1,7 +1,5 @@
-## $Id: Makefile.am 6037 2011-09-27 05:46:03Z james_johnson $
 ##
 ## Process this file with automake to produce Makefile.in
-##
 ##
 
 # Set installation location for doc files.
@@ -223,25 +221,6 @@ fasta-dinucleotide-shuffle.py: fasta-dinucleotide-shuffle
 TESTS_ENVIRONMENT = testdir=$(top_srcdir)/tests
 TESTS = $(MEME_TESTS) $(PARALLEL_TESTS)
 bin_SCRIPTS = $(UTILS) $(MEME_WEBUTILS) $(MEME_SERVICES)
-
-# If .svnignore file doesn't exist
-# create an empty one
-.svnignore:
-	if [ -e .svn ] ; then touch .svnignore ; fi
-
-# Update SVN svn:ignore property
-# If .svnignore exists and longer then 0 bytes.
-.svnignore.old:.svnignore
-	if [ -e .svn ] ; \
-  then \
-    if [ -s .svnignore ] ; \
-    then \
-      svn propset svn:ignore -F .svnignore .  ; \
-      cp .svnignore .svnignore.old; \
-    fi \
-  fi
-
-svndir=$(prefix)
 
 # Define which files to delete if target is 'make clean'.
 CLEANFILES = \
