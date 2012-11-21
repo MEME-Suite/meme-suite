@@ -10,8 +10,6 @@ SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
           -e 's%\@URL\@%$(URL)%g'
 
 SUFFIXES = html
-HEAD = head-copyright
-TAIL = tail-copyright
 
 COMMON_INSTALL = $(COMMON_BUILT_FILES)
 
@@ -31,7 +29,6 @@ MEME_FILES = \
   glam2-intro.html \
   glam2scan-intro.html \
   gomo-intro.html \
-  $(HEAD) \
   help_alphabet.html \
   help_distribution.html \
   help_email.html \
@@ -67,7 +64,6 @@ MEME_FILES = \
   site.css \
   site.js \
   spamo.js \
-  $(TAIL) \
   template-header.js \
   tomtom-intro.html \
   tomtom.js \
@@ -92,7 +88,6 @@ MEME_IN_FILES = \
 # and should not be included in the distribution.
 MEME_BUILT_FILES = \
   cisml.pattern.html.xsl \
-  COPYRIGHT.html \
   meme-suite-menu.js \
   metameme-help-format.html \
   metameme-intro.html \
@@ -108,9 +103,6 @@ MEME_BUILT_FILES = \
 
 cisml.pattern.html.xsl: cisml.pattern.html.xsl.in Makefile
 	$(SED) $(SEDSPEC) cisml.pattern.html.xsl.in > $@
-
-COPYRIGHT.html: $(HEAD) $(top_srcdir)/COPYING
-	/bin/cat $(HEAD) $(top_srcdir)/COPYING $(TAIL) > COPYRIGHT.html
 
 meme-suite-menu.js: meme-suite-menu.in Makefile
 	$(SED)  $(SEDSPEC) meme-suite-menu.in > $@
@@ -172,6 +164,4 @@ CLEANFILES = \
 
 EXTRA_DIST = \
   $(MEME_FILES) \
-  $(MEME_IN_FILES) \
-  $(HEAD) \
-  $(TAIL)
+  $(MEME_IN_FILES)

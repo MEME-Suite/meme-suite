@@ -41,6 +41,10 @@ var menu_base = (
 )("menu.js");
 
 
+function menu_script_loaded() {
+  if (menu_path_loaded && menu_data_loaded && menu_configure_loaded && menu_page_loaded) make_menu();
+}
+
 function load_menu(e) {
   // try to load menu_path.js to determine how to make relative links appear
   var head = document.getElementsByTagName('head')[0];
@@ -70,10 +74,6 @@ function load_menu(e) {
 
   // give up waiting and continue with the defaults after 2 seconds
   setTimeout(function() { menu_configure_loaded = true;  menu_script_loaded();}, 2000);
-}
-
-function menu_script_loaded() {
-  if (menu_path_loaded && menu_data_loaded && menu_configure_loaded && menu_page_loaded) make_menu();
 }
 
 function menu_sub_replace(val, re) {
