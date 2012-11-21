@@ -5,7 +5,7 @@
 ##
 
 AC_PREREQ(2.53)
-AC_INIT([meme], [4.9.0])
+AC_INIT([meme], [4.10.0])
 AM_CONFIG_HEADER([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
@@ -503,6 +503,7 @@ AC_CONFIG_FILES([Makefile \
     tests/tomtom/Makefile \
     tests/web/Makefile \
     website/Makefile \
+    website/doc/Makefile \
     website/cgi-bin/Makefile \
     website/html/Makefile \
     website/scripts/Makefile \

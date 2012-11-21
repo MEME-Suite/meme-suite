@@ -7,7 +7,7 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 if WEBSITE
-SUBDIRS = html cgi-bin images scripts
+SUBDIRS = doc html cgi-bin images scripts
 
 ## If we are building the web application, build each
 ## of the child subdirectories.
