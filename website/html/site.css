@@ -45,7 +45,7 @@ img {
   border-width:0px;
 }
 
-td.content_col {
+td.content_col, div.content_box {
   padding:8px;
   width:654px;
 }

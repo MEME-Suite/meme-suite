@@ -137,213 +137,215 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <noscript>
-      <h1>MEME Suite</h1>
-      <p>The MEME Suite web application requires the use of JavaScript<br />
-      Javascript doesn't seem to be available on your browser.</p>
-    </noscript>
-    <div class="header">
-      <div class="header_img">
-        <img src="../doc/images/centrimo_logo.png" alt="CentriMo logo">
-        <div class="header_ver">Version <!-- TMPL_VAR NAME=version --></div>
+    <div class="content_box"><!-- this compresses the content into a column -->
+      <noscript>
+        <h1>MEME Suite</h1>
+        <p>The MEME Suite web application requires the use of JavaScript<br />
+        Javascript doesn't seem to be available on your browser.</p>
+      </noscript>
+      <div class="header">
+        <div class="header_img">
+          <img src="../doc/images/centrimo_logo.png" alt="CentriMo logo">
+          <div class="header_ver">Version <!-- TMPL_VAR NAME=version --></div>
+        </div>
+        <p class="header_blurb">
+        Use this form to determine centrally/locally enriched motifs in a
+        set of sequences of the same length. To use central enrichment
+        mode, ideally the sequences should each be 500-bp long, and
+        centered on the position of "maximum confidence" (e.g., maximum tag
+        density) in a ChIP-seq peak.
+        </p>
       </div>
-      <p class="header_blurb">
-      Use this form to determine centrally/locally enriched motifs in a
-      set of sequences of the same length. To use central enrichment
-      mode, ideally the sequences should each be 500-bp long, and
-      centered on the position of "maximum confidence" (e.g., maximum tag
-      density) in a ChIP-seq peak.
-      </p>
-    </div>
-    <div class="meme">
-    <form enctype="multipart/form-data" method="POST" novalidate action="centrimo.cgi" 
-    onsubmit="return on_form_submit()" onreset="return on_form_reset()">
-      <fieldset>
-        <legend>Data Submission Form</legend>
-        <p class="meme">Determine central or localized enrichment of motifs.</p> 
+      <div class="meme">
+      <form enctype="multipart/form-data" method="POST" novalidate action="centrimo.cgi" 
+      onsubmit="return on_form_submit()" onreset="return on_form_reset()">
+        <fieldset>
+          <legend>Data Submission Form</legend>
+          <p class="meme">Determine central or localized enrichment of motifs.</p> 
 
-        <!-- enrichment location -->
-        <h2 class="meme">Select where to search for enrichment</h2>
-        <div class="subcontent">
-          <input type="radio" class="meme" name="local" id="local_off" value="0" checked>
-          <label for="local_off">Centrally</label>
-          <input type="radio" class="meme" name="local" id="local_on" value="1">
-          <label for="local_on">Any Localization</label>
-          <div class="help" onclick="help_popup(this, 'pop_local')"></div>
-        </div>
-        <!-- /enrichment location -->
-
-        <!-- enrichment method-->
-        <h2 class="meme">Select how enrichment is determined</h2>
-        <div class="subcontent">
-          <input type="radio" class="meme" name="discr" id="discr_off"
-            value="0" onclick="update_discr()" checked>
-          <label for="discr_off">Binomial Test</label>
-          <input type="radio" class="meme" name="discr" id="discr_on"
-            value="1" onclick="update_discr()">
-          <label for="discr_on">Fisher Exact Test (discriminative)</label>
-          <div class="help" onclick="help_popup(this, 'pop_discr')"></div>
-        </div>
-        <!-- /enrichment method -->
-
-        <!-- sequences -->
-        <h2 class="meme">Input the sequences</h2>
-        <div class="subcontent">
-          <h4 class="meme">Enter DNA sequences in which you want to analyse motif locality
-          <div class="help" onclick="help_popup(this, 'pop_sequences')"></div></h4>
-          <input type="file" class="meme" name="sequences" id="sequences"/>
-          or
-          <input type="checkbox" class="meme" name="use_pasted" id="use_pasted" value="1"
-          onclick="pasted_sequences_enable(this.checked)"/>
-          <label for="use_pasted">paste the sequences</label>
-          <textarea class="meme" rows="5" cols="60" style="padding-top:5px; display: none;" 
-              name="pasted_sequences" id="pasted_sequences"></textarea>
-        </div>
-        <!-- /sequences -->
-
-        <!-- comparative sequences -->
-        <div id="discr_sequences_area" style="display:none">
-        <h2 class="meme">Input the comparative sequences</h2>
-        <div class="subcontent">
-          <h4 class="meme">Enter DNA sequences for comparing motif locality
-          <div class="help" onclick="help_popup(this, 'pop_discr_sequences')"></div></h4>
-          <input type="file" class="meme" name="discr_sequences" id="discr_sequences"/>
-          or
-          <input type="checkbox" class="meme" name="use_discr_pasted" id="use_discr_pasted" value="1"
-          onclick="discr_pasted_sequences_enable(this.checked)"/>
-          <label for="use_discr_pasted">paste the sequences</label>
-          <textarea class="meme" rows="5" cols="60" style="padding-top:5px; display: none;" 
-              name="discr_pasted_sequences" id="discr_pasted_sequences"></textarea>
-        </div>
-        </div>
-        <!-- /comparative sequences -->
-
-        <!-- motifs -->
-        <h2 class="meme">Input the motifs</h2>
-        <div class="subcontent">
-          <select name="motif_db" id="motif_db" onchange="on_ch_db()">
-            <!-- TMPL_IF NAME=inline_motifs -->
-            <option value="inline" style="font-style:italic;" selected>Use Submitted Motifs</option>
-            <!-- /TMPL_IF -->
-            <option value="upload" style="font-style:italic;">Upload Your Own Database</option>
-            <!-- TMPL_LOOP NAME=dbs -->
-            <!-- TMPL_INCLUDE NAME="db.tmpl" -->
-            <!-- /TMPL_LOOP -->
-          </select> 
-          <div class="help" onclick="help_popup(this, 'pop_motifs')"></div><br>
-        </div>
-        <div id="db_upload_div" style="display:none">
-          <h2 class="meme">Input motifs to upload</h2>
+          <!-- enrichment location -->
+          <h2 class="meme">Select where to search for enrichment</h2>
           <div class="subcontent">
-            <h4 class="meme">Select a <a href="../doc/meme-format.html">MEME</a> motif database file.
-               <div class="help" onclick="help_popup(this, 'pop_motifs_file')"></div></h4>
-            <input type="file" name="motif_db_upload" id="db_upload" class="meme"><br>
+            <input type="radio" class="meme" name="local" id="local_off" value="0" checked>
+            <label for="local_off">Centrally</label>
+            <input type="radio" class="meme" name="local" id="local_on" value="1">
+            <label for="local_on">Any Localization</label>
+            <div class="help" onclick="help_popup(this, 'pop_local')"></div>
           </div>
-        </div>
-        <!-- /motifs -->
+          <!-- /enrichment location -->
 
-        <!-- job queue -->
-        <h2 class="meme">Input job queue details</h2>
-        <div class="subcontent">
-          <!-- email -->
-          <h4 class="meme">Enter your <a href="../help_email.html">email address</a>.
-            <div class="help" onclick="help_popup(this, 'pop_email')"></div></h4>
-          <input type="email" name="email" id="email" size="40"
-              class="meme"/>
-          <h4 class="meme">Re-enter your email address.</h4>
-          <input type="email" name="email_confirm" id="email_confirm" 
-              size="40" class="meme"/><br>
-          <!-- /email -->
-          <!-- description -->
-          <h4 class="meme" style="padding-top:10px;">Optionally enter a job description.
-            <div class="help" onclick="help_popup(this, 'pop_job_description')"></div></h4>
-          <textarea name="description" cols="60" rows="2" class="meme"></textarea>
-          <!-- /description -->
-        </div>
-        <!-- /job queue -->
-
-        <!-- Advanced Options -->
-        <div style="margin-top:5px; margin-bottom: 5px; width:80%;">
-          <div  id="adv_opts" class="more_opts" tabindex="0" 
-          onclick="more_opts(this, adv_changed)"
-          onkeypress="more_opts_key(event, this, adv_changed)">
-          <span class="collapsed">&#x25B6;</span>
-          <span class="expanded">&#x25BC;</span>
-          <span class="spacer">
-            Advanced options
-          </span>
-          <span class="modified">hidden modifications!</span>
-          <span class="reset" onclick="adv_reset(event)">[Reset]</span>
+          <!-- enrichment method-->
+          <h2 class="meme">Select how enrichment is determined</h2>
+          <div class="subcontent">
+            <input type="radio" class="meme" name="discr" id="discr_off"
+              value="0" onclick="update_discr()" checked>
+            <label for="discr_off">Binomial Test</label>
+            <input type="radio" class="meme" name="discr" id="discr_on"
+              value="1" onclick="update_discr()">
+            <label for="discr_on">Fisher Exact Test (discriminative)</label>
+            <div class="help" onclick="help_popup(this, 'pop_discr')"></div>
           </div>
-          <div>
-            
-            <h3 class="meme">Scan both DNA strands?</h3>
-            <input class="meme" type="radio" name="strands"
-                id="strands_both" value="both" checked>
-            <label for="strands_both">scan both</label>
-            <input class="meme" type="radio" name="strands"
-                id="strands_both_flip" value="both_flip">
-            <label for="strands_both_flip">scan both + flip RC position</label>
-            <input class="meme" type="radio" name="strands"
-                id="strands_given" value="given">
-            <label for="strands_given">scan given only</label>
-            <div class="help" onclick="help_popup(this, 'pop_strands')"></div>
-            
-            <h3 class="meme">Set a minimum acceptable match score (bits)</h3>
-            <label for="min_score">score &ge;</label>
-            <input class="meme" type="number" id="min_score"
-                name="min_score" size="3" value="5" step="any">
-            <input class="meme" type="checkbox" id="opt_score"
-                name="opt_score" value="1" style="margin-left:20px;">
-            <label for="opt_score">optimize score?</label>
-            <div class="help" onclick="help_popup(this, 'pop_score')"></div>
+          <!-- /enrichment method -->
 
-            <h3 class="meme">Set the maximum allowed width of region</h3>
-            <input class="meme" type="checkbox" id="use_max_region"
-                name="use_max_region" value="1"
-                onclick="$('max_region').disabled = !this.checked">
-            <label for="max_region" 
-                onclick="$('use_max_region').click()">region width &le;</label>
-            <input class="meme" type="number" id="max_region"
-                name="max_region" size="5" value="200" step="0.5"
-                onkeypress="num_key(event)">
-            <div class="help" onclick="help_popup(this, 'pop_max_region')"></div>
-            
-            <h3 class="meme">Set <i>E</i>-value threshold for reporting enriched regions</h3>
-            <label for="ethresh"><i>E</i>-value &le;</label>
-            <input class="meme" type="number" id="ethresh"
-                name="ethresh" size="5" value="10" min="0" step="any">
-            <div class="help" onclick="help_popup(this, 'pop_evalue_threshold')"></div>
-            
-            <h3 class="meme">Allow comparative sequences for binomial test?</h3>
-            <input class="meme" type="checkbox" id="negs_always"
-              name="negs_always" value="1" onclick="update_discr()">
-            <label for="negs_always">Always allow comparative sequences</label>
-            <div class="help" onclick="help_popup(this, 'pop_negs_always')"></div>
-            
-            <h3 class="meme">Include sequence IDs</h3>
-            <input class="meme" type="checkbox" name="store_ids" id="store_ids" value="1" checked>
-            <label for="store_ids">Include a list of matching sequence ids</label>
-            <div class="help" onclick="help_popup(this, 'pop_store_ids')"></div>
-
-            <h3 class="meme">Use a custom background?</h3>
-            <label for="bfile">Custom background:</label>
-            <input class="meme" type="file" name="bfile" id="bfile" 
-            onchange="on_ch_bfile()">
-            <input type="button" value="clear" onclick="$('bfile').value = '';">
-            <div class="help" onclick="help_popup(this, 'pop_bfile')"></div>
-
+          <!-- sequences -->
+          <h2 class="meme">Input the sequences</h2>
+          <div class="subcontent">
+            <h4 class="meme">Enter DNA sequences in which you want to analyse motif locality
+            <div class="help" onclick="help_popup(this, 'pop_sequences')"></div></h4>
+            <input type="file" class="meme" name="sequences" id="sequences"/>
+            or
+            <input type="checkbox" class="meme" name="use_pasted" id="use_pasted" value="1"
+            onclick="pasted_sequences_enable(this.checked)"/>
+            <label for="use_pasted">paste the sequences</label>
+            <textarea class="meme" rows="5" cols="60" style="padding-top:5px; display: none;" 
+                name="pasted_sequences" id="pasted_sequences"></textarea>
           </div>
-        </div>
-        <!-- Search and clear buttons -->
-        <div style="margin-left:auto; margin-right:auto; width:15em; clear:both;">
-          <input type="submit" name="search" value="Start search">
-          &nbsp;&nbsp;&nbsp;
-          <input type="reset" value="Clear Input" ><br>
-        </div>
-      </fieldset>
-    </form>
-    <!-- TMPL_INCLUDE NAME="footer.tmpl" -->
+          <!-- /sequences -->
+
+          <!-- comparative sequences -->
+          <div id="discr_sequences_area" style="display:none">
+          <h2 class="meme">Input the comparative sequences</h2>
+          <div class="subcontent">
+            <h4 class="meme">Enter DNA sequences for comparing motif locality
+            <div class="help" onclick="help_popup(this, 'pop_discr_sequences')"></div></h4>
+            <input type="file" class="meme" name="discr_sequences" id="discr_sequences"/>
+            or
+            <input type="checkbox" class="meme" name="use_discr_pasted" id="use_discr_pasted" value="1"
+            onclick="discr_pasted_sequences_enable(this.checked)"/>
+            <label for="use_discr_pasted">paste the sequences</label>
+            <textarea class="meme" rows="5" cols="60" style="padding-top:5px; display: none;" 
+                name="discr_pasted_sequences" id="discr_pasted_sequences"></textarea>
+          </div>
+          </div>
+          <!-- /comparative sequences -->
+
+          <!-- motifs -->
+          <h2 class="meme">Input the motifs</h2>
+          <div class="subcontent">
+            <select name="motif_db" id="motif_db" onchange="on_ch_db()">
+              <!-- TMPL_IF NAME=inline_motifs -->
+              <option value="inline" style="font-style:italic;" selected>Use Submitted Motifs</option>
+              <!-- /TMPL_IF -->
+              <option value="upload" style="font-style:italic;">Upload Your Own Database</option>
+              <!-- TMPL_LOOP NAME=dbs -->
+              <!-- TMPL_INCLUDE NAME="db.tmpl" -->
+              <!-- /TMPL_LOOP -->
+            </select> 
+            <div class="help" onclick="help_popup(this, 'pop_motifs')"></div><br>
+          </div>
+          <div id="db_upload_div" style="display:none">
+            <h2 class="meme">Input motifs to upload</h2>
+            <div class="subcontent">
+              <h4 class="meme">Select a <a href="../doc/meme-format.html">MEME</a> motif database file.
+                 <div class="help" onclick="help_popup(this, 'pop_motifs_file')"></div></h4>
+              <input type="file" name="motif_db_upload" id="db_upload" class="meme"><br>
+            </div>
+          </div>
+          <!-- /motifs -->
+
+          <!-- job queue -->
+          <h2 class="meme">Input job queue details</h2>
+          <div class="subcontent">
+            <!-- email -->
+            <h4 class="meme">Enter your <a href="../help_email.html">email address</a>.
+              <div class="help" onclick="help_popup(this, 'pop_email')"></div></h4>
+            <input type="email" name="email" id="email" size="40"
+                class="meme"/>
+            <h4 class="meme">Re-enter your email address.</h4>
+            <input type="email" name="email_confirm" id="email_confirm" 
+                size="40" class="meme"/><br>
+            <!-- /email -->
+            <!-- description -->
+            <h4 class="meme" style="padding-top:10px;">Optionally enter a job description.
+              <div class="help" onclick="help_popup(this, 'pop_job_description')"></div></h4>
+            <textarea name="description" cols="60" rows="2" class="meme"></textarea>
+            <!-- /description -->
+          </div>
+          <!-- /job queue -->
+
+          <!-- Advanced Options -->
+          <div style="margin-top:5px; margin-bottom: 5px; width:80%;">
+            <div  id="adv_opts" class="more_opts" tabindex="0" 
+            onclick="more_opts(this, adv_changed)"
+            onkeypress="more_opts_key(event, this, adv_changed)">
+            <span class="collapsed">&#x25B6;</span>
+            <span class="expanded">&#x25BC;</span>
+            <span class="spacer">
+              Advanced options
+            </span>
+            <span class="modified">hidden modifications!</span>
+            <span class="reset" onclick="adv_reset(event)">[Reset]</span>
+            </div>
+            <div>
+              
+              <h3 class="meme">Scan both DNA strands?</h3>
+              <input class="meme" type="radio" name="strands"
+                  id="strands_both" value="both" checked>
+              <label for="strands_both">scan both</label>
+              <input class="meme" type="radio" name="strands"
+                  id="strands_both_flip" value="both_flip">
+              <label for="strands_both_flip">scan both + flip RC position</label>
+              <input class="meme" type="radio" name="strands"
+                  id="strands_given" value="given">
+              <label for="strands_given">scan given only</label>
+              <div class="help" onclick="help_popup(this, 'pop_strands')"></div>
+              
+              <h3 class="meme">Set a minimum acceptable match score (bits)</h3>
+              <label for="min_score">score &ge;</label>
+              <input class="meme" type="number" id="min_score"
+                  name="min_score" size="3" value="5" step="any">
+              <input class="meme" type="checkbox" id="opt_score"
+                  name="opt_score" value="1" style="margin-left:20px;">
+              <label for="opt_score">optimize score?</label>
+              <div class="help" onclick="help_popup(this, 'pop_score')"></div>
+
+              <h3 class="meme">Set the maximum allowed width of region</h3>
+              <input class="meme" type="checkbox" id="use_max_region"
+                  name="use_max_region" value="1"
+                  onclick="$('max_region').disabled = !this.checked">
+              <label for="max_region" 
+                  onclick="$('use_max_region').click()">region width &le;</label>
+              <input class="meme" type="number" id="max_region"
+                  name="max_region" size="5" value="200" step="0.5"
+                  onkeypress="num_key(event)">
+              <div class="help" onclick="help_popup(this, 'pop_max_region')"></div>
+              
+              <h3 class="meme">Set <i>E</i>-value threshold for reporting enriched regions</h3>
+              <label for="ethresh"><i>E</i>-value &le;</label>
+              <input class="meme" type="number" id="ethresh"
+                  name="ethresh" size="5" value="10" min="0" step="any">
+              <div class="help" onclick="help_popup(this, 'pop_evalue_threshold')"></div>
+              
+              <h3 class="meme">Allow comparative sequences for binomial test?</h3>
+              <input class="meme" type="checkbox" id="negs_always"
+                name="negs_always" value="1" onclick="update_discr()">
+              <label for="negs_always">Always allow comparative sequences</label>
+              <div class="help" onclick="help_popup(this, 'pop_negs_always')"></div>
+              
+              <h3 class="meme">Include sequence IDs</h3>
+              <input class="meme" type="checkbox" name="store_ids" id="store_ids" value="1" checked>
+              <label for="store_ids">Include a list of matching sequence ids</label>
+              <div class="help" onclick="help_popup(this, 'pop_store_ids')"></div>
+
+              <h3 class="meme">Use a custom background?</h3>
+              <label for="bfile">Custom background:</label>
+              <input class="meme" type="file" name="bfile" id="bfile" 
+              onchange="on_ch_bfile()">
+              <input type="button" value="clear" onclick="$('bfile').value = '';">
+              <div class="help" onclick="help_popup(this, 'pop_bfile')"></div>
+
+            </div>
+          </div>
+          <!-- Search and clear buttons -->
+          <div style="margin-left:auto; margin-right:auto; width:15em; clear:both;">
+            <input type="submit" name="search" value="Start search">
+            &nbsp;&nbsp;&nbsp;
+            <input type="reset" value="Clear Input" ><br>
+          </div>
+        </fieldset>
+      </form>
+      <!-- TMPL_INCLUDE NAME="footer.tmpl" -->
+      </div>
     </div>
   </body>
 </html>
