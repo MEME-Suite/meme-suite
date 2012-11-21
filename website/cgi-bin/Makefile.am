@@ -67,6 +67,7 @@ WEBSITE_TEMPLATES = \
   meme_verify.tmpl \
   meme-chip.tmpl \
   meme-chip_verify.tmpl \
+  menu-path.js \
   motif_input.tmpl \
   spamo.tmpl \
   spamo_verify.tmpl \
