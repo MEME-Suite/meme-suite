@@ -18,6 +18,7 @@ MEME_IMAGES = \
   mcast_logo.png \
   meme_logo.png \
   memechip_logo.png \
+  memesuite_icon.ico \
   memesuite_icon.png \
   nbcr_logo_trans.gif \
   ncrr_logo.gif \
