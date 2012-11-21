@@ -198,11 +198,11 @@ function make_menu() {
     // add some arrows
     closed_arrow = document.createElement("div");
     closed_arrow.className = "menu_arrow closed";
-    closed_arrow.appendChild(document.createTextNode("▶"));
+    closed_arrow.appendChild(document.createTextNode("\u25B6"));
     topic.appendChild(closed_arrow);
     open_arrow = document.createElement("div");
     open_arrow.className = "menu_arrow open";
-    open_arrow.appendChild(document.createTextNode("▼"));
+    open_arrow.appendChild(document.createTextNode("\u25BC"));
     topic.appendChild(open_arrow);
     // add the title
     topic.appendChild(document.createTextNode(data_topic["title"]));
