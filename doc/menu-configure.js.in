@@ -2,7 +2,8 @@
 var menu_subs = {
   "VERSION": "@VERSION@",
   "URL": "@URL@",
-  "CONTACT": "@CONTACT@"
+  "CONTACT": "@CONTACT@",
+  "DEV_CONTACT": "@DEV_CONTACT@"
 };
 // indicate to the caller that the file is loaded
 menu_configure_loaded = true;

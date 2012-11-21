@@ -335,9 +335,16 @@ AC_ARG_WITH(
 # set contact for website
 AC_ARG_WITH(
     contact,
-    [  --with-contact=EMAIL    Set email of website administrator. Default `whoami`@`hostname`.],
+    [  --with-contact=EMAIL    Set email of website administrator. Default is to have no site contact.],
     [CONTACT=$withval],
-    [CONTACT="$MEME_USER@$HOSTNAME"])
+    [CONTACT=""])
+
+# set developer contact for website
+AC_ARG_WITH(
+    dev_contact,
+    [  --with-dev-contact=EMAIL    Set email of developers. Default meme@nbcr.net.],
+    [DEV_CONTACT=$withval],
+    [DEV_CONTACT="MEME Support<meme@nbcr.net>"])
 
 # set website location
 AC_ARG_WITH(
@@ -432,6 +439,7 @@ AC_SUBST(URL)
 AC_SUBST(BLOCKS_URL)
 AC_SUBST(GOSERVER_URL)
 AC_SUBST(CONTACT)
+AC_SUBST(DEV_CONTACT)
 AC_SUBST(MAIL)
 AC_SUBST(SENDMAIL)
 AC_SUBST(HOSTNAME)
@@ -542,7 +550,8 @@ echo \
   MPIRUN                      ${MPI_CMD}
   MEME URL:                   ${URL}
   MEME WEB DIRECTORY:         ${WEBDIR}
-  MEME CONTACT:               ${CONTACT}
+  SERVER CONTACT:             ${CONTACT}
+  DEVELOPER CONTACT:          ${DEV_CONTACT}
   BLOCKMAKER URL:             ${BLOCKS_URL}
   GO-SERVER URL:              ${GOSERVER_URL}
   PERL:                       ${PERL}

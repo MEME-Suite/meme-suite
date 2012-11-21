@@ -16,6 +16,7 @@ SUBDIRS = examples images .
 
 SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
           -e 's%\@CONTACT\@%$(CONTACT)%g' \
+          -e 's%\@DEV_CONTACT\@%$(DEV_CONTACT)%g' \
           -e 's%\@URL\@%$(URL)%g'
 
 menu-configure.js: menu-configure.js.in Makefile
@@ -129,12 +130,14 @@ COMMON_DOC = \
 # Set installation location for doc files.
 if WEBSITE
 MEME_DOC_DIR = $(WEBDIR)/doc
+MENU_PATH =
 else
 MEME_DOC_DIR = $(prefix)/doc
+MENU_PATH = menu-path.js
 endif
 
 memedocdir = $(MEME_DOC_DIR)
-memedoc_DATA =  $(COMMON_DOC) $(COMMON_BUILT_DOC)
+memedoc_DATA =  $(COMMON_DOC) $(MENU_PATH) $(COMMON_BUILT_DOC)
 
 CLEANFILES = $(COMMON_BUILT_DOC) 
-EXTRA_DIST = $(COMMON_IN_FILES) $(COMMON_DOC)
+EXTRA_DIST = $(COMMON_IN_FILES) $(COMMON_DOC) $(MENU_PATH)

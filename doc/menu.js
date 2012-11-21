@@ -4,7 +4,8 @@
 var menu_subs = {
   "VERSION": "VERSION",
   "URL": "",
-  "CONTACT": ""
+  "CONTACT": "",
+  "DEV_CONTACT": "MEME Support<meme@nbcr.net>"
 };
 // install directory defaults
 var menu_is_server = false;
@@ -128,9 +129,9 @@ function menu_sub_data(val, re) {
 function make_menu() {
   "use strict";
   var i, j, allow_server, server_absolute;
-  var container, topic, subtopics, measure_box, subtopic, link, popup, iframe;
+  var container, header, topic, subtopics, measure_box, subtopic, link, popup, iframe;
   var closed_arrow, open_arrow;
-  var data_topics, data_topic, data_subtopics, data_subtopic;
+  var data_header, data_topics, data_topic, data_subtopics, data_subtopic;
   if (menu_created) return;
   menu_created = true;
   // check for data
@@ -164,6 +165,14 @@ function make_menu() {
     allow_server = false;
     server_absolute = true;
   }
+
+  // create title
+  data_header = menu_data["header"];
+  header = document.createElement("a");
+  header.className = "menu_header";
+  header.appendChild(document.createTextNode(data_header["title"]));
+  header.href = menu_path_prefix + (menu_is_server ? data_header["web_url"] : data_header["doc_url"]);
+  container.appendChild(header);
 
   // loop over topics
   data_topics = menu_data["topics"];
@@ -202,6 +211,9 @@ function make_menu() {
     for (j = 0; j < data_subtopics.length; j++) {
       data_subtopic = data_subtopics[j];
       if (data_subtopic["server"] && !allow_server) continue;
+      if (typeof data_subtopic["show_test"] === "function") {
+        if (!data_subtopic["show_test"](menu_is_server, menu_subs)) continue;
+      }
       // create the subtopic
       if (data_subtopic["divider"]) {
         subtopic = document.createElement("div");
@@ -212,7 +224,7 @@ function make_menu() {
           if (data_subtopic["absolute"]) {
             subtopic.href = data_subtopic["url"];
           } else if (data_subtopic["server"]) {
-            subtopic.href = (server_absolute ? menu_subs["URL"] + "/" : "") + data_subtopic["url"];
+            subtopic.href = (server_absolute ? menu_subs["URL"] + "/" : menu_path_prefix) + data_subtopic["url"];
           } else {
             subtopic.href = menu_path_prefix + data_subtopic["url"];
           }

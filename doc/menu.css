@@ -2,11 +2,35 @@
 div.menu_container {
   float: left;
   width: 150px;
-  margin-top: 100px;
+  margin-top: 80px;
 }
 
 div.page_container {
   margin-left: 160px;
+}
+
+a.menu_header {
+  /* heading font styling */
+  font-size: 1em; 
+  font-style: normal;
+  font-family: Arial, serif;
+  font-weight: bold;
+  /* curved border */
+  border: 2px outset #02656A;
+  border-radius: 5px;
+  /* padding */
+  margin: 0;
+  padding: 8px 5px;
+  /* background failback */
+  background: #A6C9CA;
+  /* background gradient on modern browsers */ 
+  background: -webkit-linear-gradient(top, #A6C9CA, #E4ECEC); 
+  background: -moz-linear-gradient(top, #A6C9CA, #E4ECEC); 
+  background: -ms-linear-gradient(top, #A6C9CA, #E4ECEC); 
+  background: -o-linear-gradient(top, #A6C9CA, #E4ECEC);
+  text-decoration: none;
+  color: black;
+  display: block;
 }
 
 div.menu_topic {
@@ -21,7 +45,7 @@ div.menu_topic {
   border: 2px outset #02656A;
   border-radius: 5px;
   /* padding */
-  margin: 0;
+  margin: 2px 0 0 0;
   padding: 2px 5px;
   /* background failback */
   background: #A6C9CA;
@@ -39,6 +63,7 @@ div.menu_subtopics {
   visibility: hidden;
   overflow-y: hidden;
   border: 2px outset #02656A;
+  border-radius: 0 0 5px 5px;
   border-top-width: 0px;
   border-bottom-width: 0px;
   -moz-transition: max-height 0.2s, visibility 0.2s, border-bottom-width 0.2s; 
@@ -87,9 +112,11 @@ div.menu_arrow {
   display: inline-block;
   text-align:center;
   line-height: 1em;
+  font-size: 0.9em;
   width: 1em;
   height: 1em;
   text-indent:0;
+  color: #333;
 }
 
 div.menu_info {
@@ -109,6 +136,10 @@ div.menu_info {
 iframe.menu_frame {
   position: absolute;
   visibility: hidden;
+}
+
+div.menu_topic.open {
+  border-radius: 5px 5px 0 0;
 }
 
 div.menu_topic:not(.open) div.open {

@@ -15,6 +15,11 @@
 
 
 menu_data = {
+  "header": {
+    "title": "MEME Suite @VERSION@",
+    "doc_url": "doc/overview.html",
+    "web_url": "intro.html"
+  },
   "topics": [
     {
       "title": "Motif Discovery",
@@ -203,6 +208,7 @@ menu_data = {
       "title": "Download & Install",
       "info": "Download a copy of the MEME Suite for local installation.",
       "topics": [
+        /*
         {
           "title": "Download Latest Source Release",
           "info": "Download the most recently released version of the MEME Suite.",
@@ -225,14 +231,28 @@ menu_data = {
           "url": "http://meme.nbcr.net/downloads/databases/gomo_databases_current.html",
           "target": "_hidden",
           "absolute": true
+        }, */
+        {
+          "title": "Download MEME Suite Releases",
+          "info": "Download a copy of the MEME Suite for local installation, as well as motif databases and GOMO databases which can be used with it.",
+          "url": "ftp://ftp.ebi.edu.au/pub/software/MEME/",
+          "absolute": true
         }, {
           "title": "Installation Guide",
+          "info": "Learn how to install the MEME Suite.",
           "url": "doc/meme-install.html"
         }, {
+          "title": "Release Announcments Group",
+          "info": "Join this google group to be notified of new MEME Suite releases and patches.",
+          "url": "https://groups.google.com/forum/#!forum/meme-suite-releases",
+          "absolute": true
+        }, {
           "title": "Copyright Notice",
+          "info": "Read the copyright notice.",
           "url": "doc/copyright.html"
         }, {
           "title": "Commerical Licensing",
+          "info": "Acquire a licence for commercial use.",
           "url": "http://invent.ucsd.edu/technology/cases/2010/SD2010-808.shtml",
           "absolute": true
         }
@@ -246,19 +266,20 @@ menu_data = {
           "info": "A list of frequently asked questions and their answers.",
           "url": "doc/general-faq.html"
         }, {
-          "title": "User Forum",
+          "title": "Q&A Forum",
           "info": "Ask questions on the forums.",
-          "url": "https://www.nbcr.net/forum/viewforum.php?f=5",
+          "url": "https://groups.google.com/forum/#!forum/meme-suite",
           "absolute": true
         }, {
           "title": "Email Site Contact",
           "info": "Send the site owner an email. This link will open your email client",
           "url": "mailto:@CONTACT@",
+          "show_test": function(is_server, subs) {return subs["CONTACT"] !== ""},
           "absolute": true
         }, {
           "title": "Email Developers",
           "info": "Send the developers an email. This link will open your email client",
-          "url": "mailto:MEME Support<meme@nbcr.net>",
+          "url": "mailto:@DEV_CONTACT@",
           "absolute": true
         }
       ]
