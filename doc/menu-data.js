@@ -242,6 +242,10 @@ menu_data = {
           "info": "Learn how to install the MEME Suite.",
           "url": "doc/meme-install.html"
         }, {
+          "title": "Release Notes",
+          "info": "Find out what was added to the MEME Suite in this and previous releases.",
+          "url": "doc/release-notes.html"
+        }, {
           "title": "Release Announcments Group",
           "info": "Join this google group to be notified of new MEME Suite releases and patches.",
           "url": "https://groups.google.com/forum/#!forum/meme-suite-releases",
