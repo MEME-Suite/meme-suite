@@ -1,3 +1,8 @@
+div.content_box {
+  padding:8px;
+  width:654px;
+}
+
 #main, div.content_box {
 	font-size: 12px; 
 	font-family: Arial; 
@@ -177,11 +182,11 @@ DIV.Usage {
 }
 
 /* Rules for displaying the MEME Suite title with only html & css */
-.memesuitelogo {
+div.memesuitelogo {
   margin-bottom: 20px;
 }
 
-.memesuitelogo * {
+div.memesuitelogo * {
   font-style: normal;
   font-weight: bold;
   font-family: Arial;
@@ -189,11 +194,11 @@ DIV.Usage {
   padding: 0px;
 }
 
-.memesuitelogo h1 {
+div.memesuitelogo h1 {
   font-size: 36px;
   color: #008F8F;
 }
-.memesuitelogo h2 {
+div.memesuitelogo h2 {
   font-size: 22px;
   display: inline;
   padding-bottom: 5px;
