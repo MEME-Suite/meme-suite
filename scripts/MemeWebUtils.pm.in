@@ -1865,14 +1865,13 @@ sub make_form_header {
       $indent."<!DOCTYPE html>\n".
       $indent."<html>\n".
       $indent.$tab."<head>\n".
+      $indent.$tab.$tab."<meta charset=\"UTF-8\" />\n".
       $indent.$tab.$tab."<title>$program - $form_type </title>\n".
-      $indent.$tab.$tab."<!-- provide relative path to html directory (parent of cgi-bin) -->\n".
-      $indent.$tab.$tab."<script language=\"javascript\" type=\"text/javascript\">var html_path = \"../\"</script>\n".
-      $indent.$tab.$tab."<script src=\"../check-submission-form.js\" type=\"text/javascript\"></script>\n".
-      $indent.$tab.$tab."<script src=\"../tomtom.js\" type=\"text/javascript\"></script>\n".
+      $indent.$tab.$tab."<link rel=\"icon\" type=\"image/png\" href=\"../doc/images/memesuite_icon.png\">\n" .
+      $indent.$tab.$tab."<link rel=\"shortcut icon\" type=\"image/x-icon\" href=\"../doc/images/memesuite_icon.ico\">\n" .
       $indent.$tab.$tab."<link href=\"../doc/meme-suite.css\" rel=\"stylesheet\" type=\"text/css\" />\n".
-      $indent.$tab.$tab."<link rel=\"icon\" type=\"image/png\" href=\"../doc/images/memesuite_icon.png\">" .
-      $indent.$tab.$tab."<link rel=\"shortcut icon\" type=\"image/x-icon\" href=\"../doc/images/memesuite_icon.ico\">" .
+      $indent.$tab.$tab."<script src=\"../check-submission-form.js\"></script>\n".
+      $indent.$tab.$tab."<script src=\"../doc/menu.js\"></script>\n".
       $indent.$tab.$tab."<!-- provide function for clearing upload field -->\n".
       $indent.$tab.$tab."<script> function clearFileInputField(tagId) { document.getElementById(tagId).innerHTML = document.getElementById(tagId).innerHTML; } </script>\n";
   if ($optional_css) {
@@ -1909,14 +1908,7 @@ sub make_submission_form_tailer {
   $tab = "\t" unless $tab;
   my $indent = $tab x $indent_lvl;
   my $content = 
-      $indent.$tab.$tab.$tab.$tab.$tab.$tab.
-      "<script src=\"../template-footer.js\" type=\"text/javascript\" ></script>\n".
-      $indent.$tab.$tab.$tab.$tab.$tab.$tab.
-      "<script type=\"text/javascript\" >make_footer('../');</script>\n".
-      $indent.$tab.$tab.$tab.$tab.$tab."</div>\n".
-      $indent.$tab.$tab.$tab.$tab."</td>\n".
-      $indent.$tab.$tab.$tab."</tr>\n".
-      $indent.$tab.$tab."</table>\n".
+      $indent.$tab.$tab."</div>\n".
       $indent.$tab."</body>\n".
       $indent."</html>\n";
 
@@ -1949,40 +1941,29 @@ sub make_submission_form_top {
   my $indent = $tab x $indent_lvl;
 
   $content = 
-      $indent."<table class=\"maintable\">\n".
-      $indent.$tab."<tr>\n".
-      $indent.$tab.$tab."<td class=\"menubase\">\n".
-      $indent.$tab.$tab.$tab."<div id=\"menu\">\n".
-      $indent.$tab.$tab.$tab.$tab.
-      "<script src=\"../meme-suite-menu.js\" type=\"text/javascript\"></script>\n".
-      $indent.$tab.$tab.$tab.$tab.
-      "<script  type=\"text/javascript\">make_menu('../');</script>\n".
-      $indent.$tab.$tab.$tab."</div>\n".
-      $indent.$tab.$tab."</td>\n".
-      $indent.$tab.$tab."<td class=\"maintablewidth\">\n".
-      $indent.$tab.$tab.$tab."<div id=\"main\">\n".
-      $indent.$tab.$tab.$tab.$tab."<noscript>\n".
-      $indent.$tab.$tab.$tab.$tab.$tab."<h1>MEME Suite</h1>\n".
-      $indent.$tab.$tab.$tab.$tab.$tab."The MEME Suite web application requires the use of JavaScript<br />\n".
-      $indent.$tab.$tab.$tab.$tab.$tab."Javascript doesn't seem to be available on your browser.\n".
-      $indent.$tab.$tab.$tab.$tab."</noscript>\n".
-      $indent.$tab.$tab.$tab.$tab."<form enctype=\"multipart/form-data\" method=\"POST\" action=\"$action\">\n".
-      $indent.$tab.$tab.$tab.$tab.$tab."<table>\n".
-      $indent.$tab.$tab.$tab.$tab.$tab.$tab."<col width=\"20%\">\n".
-      $indent.$tab.$tab.$tab.$tab.$tab.$tab."<tr>\n".
-      $indent.$tab.$tab.$tab.$tab.$tab.$tab.$tab."<td width=\"350\" valign=\"top\">\n".
-      $indent.$tab.$tab.$tab.$tab.$tab.$tab.$tab.$tab."<img src=\"$logo\" alt=\"$alt\"><br />\n".
-      $indent.$tab.$tab.$tab.$tab.$tab.$tab.$tab.$tab."<center>\n".
-      $indent.$tab.$tab.$tab.$tab.$tab.$tab.$tab.$tab.$tab."Version @S_VERSION@\n".
-      $indent.$tab.$tab.$tab.$tab.$tab.$tab.$tab.$tab."</center>\n".
-      $indent.$tab.$tab.$tab.$tab.$tab.$tab.$tab."</td>\n".
-      $indent.$tab.$tab.$tab.$tab.$tab.$tab.$tab."<td align=\"left\" valign=\"bottom\">\n".
-      $indent.$tab.$tab.$tab.$tab.$tab.$tab.$tab.$tab."<p align=\"justify\">\n".
+      $indent."<div id=\"content_box\">\n".
+      $indent.$tab."<noscript>\n".
+      $indent.$tab.$tab."<h1>MEME Suite</h1>\n".
+      $indent.$tab.$tab."The MEME Suite web application requires the use of JavaScript<br />\n".
+      $indent.$tab.$tab."Javascript doesn't seem to be available on your browser.\n".
+      $indent.$tab."</noscript>\n".
+      $indent.$tab."<form enctype=\"multipart/form-data\" method=\"POST\" action=\"$action\">\n".
+      $indent.$tab.$tab."<table>\n".
+      $indent.$tab.$tab.$tab."<col width=\"20%\">\n".
+      $indent.$tab.$tab.$tab."<tr>\n".
+      $indent.$tab.$tab.$tab.$tab."<td width=\"350\" valign=\"top\">\n".
+      $indent.$tab.$tab.$tab.$tab.$tab."<img src=\"$logo\" alt=\"$alt\"><br />\n".
+      $indent.$tab.$tab.$tab.$tab.$tab."<center>\n".
+      $indent.$tab.$tab.$tab.$tab.$tab.$tab."Version @S_VERSION@\n".
+      $indent.$tab.$tab.$tab.$tab.$tab."</center>\n".
+      $indent.$tab.$tab.$tab.$tab."</td>\n".
+      $indent.$tab.$tab.$tab.$tab."<td align=\"left\" valign=\"bottom\">\n".
+      $indent.$tab.$tab.$tab.$tab.$tab."<p align=\"justify\">\n".
       $description.
-      $indent.$tab.$tab.$tab.$tab.$tab.$tab.$tab.$tab."</p>\n".
-      $indent.$tab.$tab.$tab.$tab.$tab.$tab.$tab."</td>\n".
-      $indent.$tab.$tab.$tab.$tab.$tab.$tab."</tr>\n".
-      $indent.$tab.$tab.$tab.$tab.$tab."</table>\n";
+      $indent.$tab.$tab.$tab.$tab.$tab."</p>\n".
+      $indent.$tab.$tab.$tab.$tab."</td>\n".
+      $indent.$tab.$tab.$tab."</tr>\n".
+      $indent.$tab.$tab."</table>\n";
 
   return($content);
 } # make_submission_form_top
