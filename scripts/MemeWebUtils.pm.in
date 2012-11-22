@@ -1871,6 +1871,7 @@ sub make_form_header {
       $indent.$tab.$tab."<link rel=\"shortcut icon\" type=\"image/x-icon\" href=\"../doc/images/memesuite_icon.ico\">\n" .
       $indent.$tab.$tab."<link href=\"../doc/meme-suite.css\" rel=\"stylesheet\" type=\"text/css\" />\n".
       $indent.$tab.$tab."<script src=\"../check-submission-form.js\"></script>\n".
+      $indent.$tab.$tab."<script src=\"../doc/menu-path.js\"></script>\n".
       $indent.$tab.$tab."<script src=\"../doc/menu.js\"></script>\n".
       $indent.$tab.$tab."<!-- provide function for clearing upload field -->\n".
       $indent.$tab.$tab."<script> function clearFileInputField(tagId) { document.getElementById(tagId).innerHTML = document.getElementById(tagId).innerHTML; } </script>\n";
@@ -1941,7 +1942,7 @@ sub make_submission_form_top {
   my $indent = $tab x $indent_lvl;
 
   $content = 
-      $indent."<div id=\"content_box\">\n".
+      $indent."<div class=\"content_box\">\n".
       $indent.$tab."<noscript>\n".
       $indent.$tab.$tab."<h1>MEME Suite</h1>\n".
       $indent.$tab.$tab."The MEME Suite web application requires the use of JavaScript<br />\n".
