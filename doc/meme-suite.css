@@ -1,91 +1,73 @@
-/*
- * $Id: meme-suite.css 2526 2008-03-28 19:22:52Z cegrant $
- *
- * $Log$
- * Revision 1.2  2006/03/07 23:30:20  nadya
- * merge branches v3_5_1 and v3_5_2 back to the trunk
- *
- * Revision 1.1.2.3  2006/02/23 21:28:58  nadya
- * change text color when hovering over
- *
- * Revision 1.1.2.2  2006/02/23 19:04:32  nadya
- * change copyright text attributes
- *
- * Revision 1.1.2.1  2006/02/22 20:47:48  nadya
- * initial revision. enabling styling with js and css
- *
- */
-
-#main {
+#main, div.content_box {
 	font-size: 12px; 
 	font-family: Arial; 
 	color: #000000;
 }
 
-#main h1 {
+#main h1, div.content_box h1 {
         font-size: 20px;
         font-family: Arial;
         color: #000000;
 }
-#main h2 {
+#main h2, div.content_box h2 {
         font-size: 18px;
         font-family: Arial;
         color: #000000;
 }
-#main h3 {
+#main h3, div.content_box h3 {
 	font-size: 16px; 
 	font-family: Arial; 
 	color: #000000;
 }
-#main h4 {
+#main h4, div.content_box h4 {
         font-size: 14px;
         font-family: Arial;
         color: #000000;
 }
-#main font {
+#main font, div.content_box font {
 	font-size: 14px; 
 	font-family: Arial; 
 	color: #000000;
 }
-#main p {
+#main p, div.content_box p {
 	font-size: 12px; 
 	font-family: Arial; 
 	color: #000000;
 }
-#main dt {
+#main dt, div.content_box dt {
 	font-size: 12px; 
 	font-family: Arial; 
 	color: #000000;
 }
-#main dd {
+#main dd, div.content_box dd {
 	font-size: 12px; 
 	font-family: Arial; 
 	color: #000000;
 }
-#main li {
+#main li, div.content_box li {
 	font-size: 14px; 
 	font-family: Arial; 
 	color: #000000;
 }
-#main a {
+#main a, div.content_box a {
     text-decoration: none;
     color: #02656A;
 }
-#main a:hover {
+#main a:hover, div.content_box a:hover {
     text-decoration: underline;
     color: #AA2244;
 }
-#main table {
+#main table, div.content_box table {
     border-collapse: collapse;
 }
-#main th {
+#main th, div.content_box th {
     margin: 0px; 
     padding: 5px;
     font-family: Arial; 
     font-size: 10pt;
     color: #000000;     
 }
-#main td {
+#main td, div.content_box td {
     margin: 0px;
     padding: 5px;
     border: 0px;
@@ -93,30 +75,30 @@
     font-size: 12px;
     color: #000000;
 }
-#main textarea {
+#main textarea, div.content_box textarea {
     background: #E4ECEC;	
     font-size: 12px;
     font-family: Arial;	
     color: #000000;
     border: #000000 solid 1px	
 }
-#main fieldset {
+#main fieldset, div.content_box fieldset {
     border: #000000 solid 1px;
 }
-#main legend{
+#main legend, div.content_box legend {
 	border: #000000 solid 1px;
 	padding: 1px 10px;
 	font-size: 14px;
         font-family: Arial;
 	font-weight: bold;
 }
-#main select {
+#main select, div.content_box select {
     background: #E4ECEC;
     font-size: 12px;
     color: #000000;
     border: #000000 solid 1px
 }
-#main select[disabled] { 
+#main select[disabled], div.content_box select[disabled] { 
     color:lightgray;
     background-color:gray;
 }
@@ -194,4 +176,27 @@ DIV.Usage {
   font-size: 10pt; 
 }
 
+/* Rules for displaying the MEME Suite title with only html & css */
+.memesuitelogo {
+  margin-bottom: 20px;
+}
 
+.memesuitelogo * {
+  font-style: normal;
+  font-weight: bold;
+  font-family: Arial;
+  margin: 0px;
+  padding: 0px;
+}
+
+.memesuitelogo h1 {
+  font-size: 36px;
+  color: #008F8F;
+}
+.memesuitelogo h2 {
+  font-size: 22px;
+  display: inline;
+  padding-bottom: 5px;
+  border-bottom-color: #008F8F; 
+  border-bottom-style: double;
+}
