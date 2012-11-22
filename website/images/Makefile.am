@@ -22,7 +22,6 @@ MEME_IMAGES = \
   joinbottom.gif \
   line.gif \
   logo_alignment.png \
-  mast.png \
   mcast-logo.fig \
   memesuite.png \
   memesuite.eps \

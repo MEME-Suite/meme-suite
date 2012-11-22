@@ -15,6 +15,7 @@ MEME_IMAGES = \
   glam2_logo.png \
   glam2scan_logo.png \
   gomo_logo.png \
+  mast_logo.png \
   mcast_logo.png \
   meme_logo.png \
   memechip_logo.png \
