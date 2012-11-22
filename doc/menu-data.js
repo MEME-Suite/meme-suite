@@ -65,12 +65,14 @@ menu_data = {
       "info": "Find enriched motifs.",
       "server": true,
       "topics": [
+         /*
         {
           "title": "AME",
           "info": "Find DNA motifs which are enriched in the input sequences.",
           "url": "cgi-bin/ame.cgi",
           "server": true
-        }, {
+        },*/
+        {
           "title": "CentriMo",
           "info": "Find DNA motifs which have a local enrichment in the input sequences.",
           "url": "cgi-bin/centrimo.cgi",
@@ -106,6 +108,11 @@ menu_data = {
           "title": "MCAST",
           "info": "Search for clusters of motifs.",
           "url": "cgi-bin/mcast.cgi",
+          "server": true
+        }, {
+          "title": "GLAM2Scan",
+          "info": "Search for GLAM2 motifs.",
+          "url": "cgi-bin/glam2scan.cgi",
           "server": true
         }
       ]
@@ -148,8 +155,12 @@ menu_data = {
     }, {
       "title": "Command-line Reference",
       "info": "Read about using the MEME Suite on the command line.",
-      "topics": [
+      "topics": [ 
         {
+          "title": "Overview",
+          "info": "See an overview listing of all the tools in the MEME Suite.",
+          "url": "doc/overview.html"
+        }, {
           "divider": true,
           "title": "Motif Discovery",
         }, {
@@ -200,13 +211,6 @@ menu_data = {
         }, {
           "title": "GLAM2Scan",
           "url": "doc/glam2scan.html"
-        }, {
-          "divider": true,
-          "title": "Other"
-        }, {
-          "title": "Overview",
-          "info": "See an overview listing of all the tools in the MEME Suite.",
-          "url": "doc/overview.html"
         }
       ]
     }, {
