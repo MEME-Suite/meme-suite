@@ -64,8 +64,9 @@ COMMON_DOC = \
   fasta-subsample.html \
   fimo.html \
   fitevd.html \
-  getsize.html \
+  general-faq.html \
   gendb.html \
+  getsize.html \
   glam2.html \
   glam2_tut.html \
   glam2format.html \
