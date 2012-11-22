@@ -102,6 +102,11 @@ menu_data = {
           "info": "Search for motif sites and order by best combined match in the output.",
           "url": "cgi-bin/mast.cgi",
           "server": true
+        }, {
+          "title": "MCAST",
+          "info": "Search for clusters of motifs.",
+          "url": "cgi-bin/mcast.cgi",
+          "server": true
         }
       ]
     }, {
