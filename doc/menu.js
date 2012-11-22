@@ -289,10 +289,15 @@ function menu_show_info(e) {
   popup.innerHTML = "";
   popup.appendChild(document.createTextNode(this["data_info"]));
   rect = this.getBoundingClientRect();
+  // see below for the explaination of the -5.
   myX = rect.left + ((typeof window.pageXOffset !== "undefined") ?
-      window.pageXOffset : document.body.scrollLeft);
+      window.pageXOffset : document.body.scrollLeft) - 5;
+  // I have no idea why, but by setting the element to be absolutely positioned
+  // 80px down the page it adds an extra 80px so it's now showing 160px from the
+  // original position. Needless to say the -80 is a hack which I intend
+  // to remove when I figure out why it's happening.
   myY = rect.top + ((typeof window.pageYOffset !== "undefined") ?
-      window.pageYOffset : document.body.scrollTop);
+      window.pageYOffset : document.body.scrollTop) - 80;
 
   popup.style.top = myY + "px";
   popup.style.left = (myX + this.clientWidth + 5) + "px";

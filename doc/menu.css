@@ -5,10 +5,10 @@ body {
 
 div.menu_container {
   position: absolute;
-  z-index: 1;
+  z-index: 0;
   width: 150px;
-  margin-top: 80px;
-  margin-left: -155px;
+  left: 5px;
+  top: 80px;
 }
 
 a.menu_header, a.menu_header:hover {
