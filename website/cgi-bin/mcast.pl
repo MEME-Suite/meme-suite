@@ -235,7 +235,7 @@ sub check_parameters {
     # get the sequences name
     $d{UPSEQS_ORIG_NAME} = fileparse($q->param('upload_db'));
     $d{UPSEQS_NAME} = get_safe_file_name($d{UPSEQS_ORIG_NAME}, 'uploaded', 2);
-  } elsif ($q->param('database')) {
+  } elsif (defined scalar $q->param('database')) {
     my $dbid = $utils->param_require($q, 'database');
     if ($dbid =~ m/^\d+$/) {
       $logger->trace("call load_entry") if $logger;

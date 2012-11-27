@@ -194,6 +194,7 @@ static int read_sequence_de(
                                    string will be appended */
 )
 {
+  static int seen_truncate_warning = 0;
   int length, real_length, c;
   char *de = *descriptor;
 
@@ -223,12 +224,14 @@ static int read_sequence_de(
   de[length] = '\0';
 
   *descriptor = de;
-  if (length != real_length) {
+  if (length != real_length && !seen_truncate_warning) {
     fprintf(stderr, "\nWarning: The sequence description was could not be "
         "completely stored. MEME stored %d characters but the description was "
         "%d characters long. To fix this problem increase the constant "
-        "MAXDELEN in the file read_sequence.h and recompile.\n", length, 
+        "MAXDELEN in the file read_sequence.h and recompile. This warning will "
+        "not be repeated for any further description truncations.\n", length, 
         real_length);
+    seen_truncate_warning = 1;
   }
 
   return length;
