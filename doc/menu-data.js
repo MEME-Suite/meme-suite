@@ -49,18 +49,6 @@ menu_data = {
         }
       ]
     }, {
-      "title": "Motif Comparison",
-      "info": "Compare motifs.",
-      "server": true,
-      "topics": [
-        {
-          "title": "Tomtom",
-          "info": "Compare motifs to existing motif databases.",
-          "url": "cgi-bin/tomtom.cgi",
-          "server": true
-        }
-      ]
-    }, {
       "title": "Motif Enrichment",
       "info": "Find enriched motifs.",
       "server": true,
@@ -90,7 +78,7 @@ menu_data = {
         }
       ]
     }, {
-      "title": "Motif Search",
+      "title": "Motif Scanning",
       "info": "Find motif binding sites.",
       "server": true,
       "topics": [
@@ -106,13 +94,25 @@ menu_data = {
           "server": true
         }, {
           "title": "MCAST",
-          "info": "Search for clusters of motifs.",
+          "info": "Search for clusters of DNA motifs.",
           "url": "cgi-bin/mcast.cgi",
           "server": true
         }, {
           "title": "GLAM2Scan",
           "info": "Search for GLAM2 motifs.",
           "url": "cgi-bin/glam2scan.cgi",
+          "server": true
+        }
+      ]
+    }, {
+      "title": "Motif Comparison",
+      "info": "Compare motifs.",
+      "server": true,
+      "topics": [
+        {
+          "title": "Tomtom",
+          "info": "Compare motifs to existing motif databases.",
+          "url": "cgi-bin/tomtom.cgi",
           "server": true
         }
       ]
@@ -140,16 +140,20 @@ menu_data = {
       "topics": [
         {
           "title": "FASTA Sequence",
+          "info": "FASTA sequence format is the main sequence format read by tools in the MEME Suite.",
           "url": "doc/fasta-format.html"
         }, {
           "title": "MEME Motif",
+          "info": "MEME motif format is the main motif format read by tools in the MEME Suite.",
           "url": "doc/meme-format.html"
         }, {
           "title": "Markov Background Model",
+          "info": "Background letter frequencies can be specified to MEME Suite tools using this Markov model based format.",
           "url": "doc/bfile-format.html"
         }, {
-          "title": "Clustal W Multiple Sequence Alignment",
-          "url": "doc/clustalw-format.html"
+          "title": "Rarer Used Formats",
+          "info": "See the complete list of formats that are documented in the MEME Suite.",
+          "url": "doc/overview.html#formats"
         }
       ]
     }, {
@@ -165,52 +169,65 @@ menu_data = {
           "title": "Motif Discovery",
         }, {
           "title": "MEME",
+          "info": "Read documentation on running MEME from the command-line.",
           "url": "doc/meme.html"
         }, {
           "title": "DREME",
+          "info": "Read documentation on running DREME from the command-line.",
           "url": "doc/dreme.html"
         }, {
           "title": "MEME-ChIP",
+          "info": "Read documentation on running MEME-ChIP from the command-line.",
           "url": "doc/meme-chip.html"
         }, {
           "title": "GLAM2",
+          "info": "Read documentation on running GLAM2 from the command-line.",
           "url": "doc/glam2.html"
-        }, {
-          "divider": true,
-          "title": "Motif Comparison"
-        }, {
-          "title": "Tomtom",
-          "url": "doc/tomtom.html"
         }, {
           "divider": true,
           "title": "Motif Enrichment"
         }, {
           "title": "AME",
+          "info": "Read documentation on running AME from the command-line.",
           "url": "doc/ame.html"
         }, {
           "title": "CentriMo",
+          "info": "Read documentation on running CentriMo from the command-line.",
           "url": "doc/centrimo.html"
         }, {
           "title": "SpaMo",
+          "info": "Read documentation on running SpaMo from the command-line.",
           "url": "doc/spamo.html"
         }, {
           "title": "GOMo",
+          "info": "Read documentation on running GOMo from the command-line.",
           "url": "doc/gomo.html"
         }, {
           "divider": true,
-          "title": "Motif Search"
+          "title": "Motif Scanning"
         }, {
           "title": "FIMO",
+          "info": "Read documentation on running FIMO from the command-line.",
           "url": "doc/fimo.html"
         }, {
           "title": "MAST",
+          "info": "Read documentation on running MAST from the command-line.",
           "url": "doc/mast.html"
         }, {
           "title": "MCAST",
+          "info": "Read documentation on running MCAST from the command-line.",
           "url": "doc/mcast.html"
         }, {
           "title": "GLAM2Scan",
+          "info": "Read documentation on running GLAM2Scan from the command-line.",
           "url": "doc/glam2scan.html"
+        }, {
+          "divider": true,
+          "title": "Motif Comparison"
+        }, {
+          "title": "Tomtom",
+          "info": "Read documentation on running Tomtom from the command-line.",
+          "url": "doc/tomtom.html"
         }
       ]
     }, {
