@@ -7,9 +7,55 @@
     <link href="doc/meme-suite.css" rel="stylesheet" type="text/css">
     <script src="doc/menu.js"></script>
     <style>
-      table.prog img {
+      img {
         border-style: none;
-        height: 50px;
+      }
+      img.schema {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      table.prog div.prog_logo {
+        font-size: 12px;
+      }
+      div.prog_logo {
+        border-bottom: 0.15em solid #0f5f60;
+        height: 4.5em;
+        width: 22em;
+        display:inline-block;
+      }
+      div.prog_logo img {
+        float:left;
+        width: 4em;
+        border-style: none;
+      }
+      div.prog_logo h1, div.prog_logo h1:hover, div.prog_logo h1:active, div.prog_logo h1:visited {
+        margin:0;
+        padding:0;
+        font-family: sans-serif;
+        font-size: 3.2em;
+        line-height: 1em;
+        vertical-align: top;
+        display: block;
+        color: #026666;
+        letter-spacing: -0.06em;
+        text-shadow: 0.04em 0.06em 0.05em #444;
+      }
+      div.prog_logo h2, div.prog_logo h2:hover, div.prog_logo h2:active, div.prog_logo h2:visited {
+        display: block;
+        margin:0;
+        padding:0;
+        font-family: sans-serif;
+        font-size: 0.9em;
+        line-height: 1em;
+        letter-spacing: -0.06em;
+        color: black;
+      }
+      table.logos {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      table.logos td {
+        margin: 0 20px;
       }
     </style>
   </head>
@@ -23,29 +69,29 @@
         The MEME Suite web application requires the use of JavaScript
         <br />
         Javascript doesn't seem to be available on your browser.
-      </noscript>            
-      <center>
-        <map name="webserver_schema_map">
-          <area shape="rect" coords="132,66,204,82" href="cgi-bin/meme.cgi" alt="MEME"/>
-          <area shape="rect" coords="132,82,204,99" href="cgi-bin/meme-chip.cgi" alt="MEMECHIP"/>
-          <area shape="rect" coords="132,99,204,115" href="cgi-bin/glam2.cgi" alt="GLAM2"/>
-          <area shape="rect" coords="370,51,442,82" href="cgi-bin/tomtom.cgi" alt="Tomtom"/>
-          <area shape="rect" coords="370,102,442,121" href="cgi-bin/fimo.cgi" alt="FIMO"/>
-          <area shape="rect" coords="370,121,442,135" href="cgi-bin/mast.cgi" alt="MAST"/>
-          <area shape="rect" coords="370,135,442,147" href="cgi-bin/mcast.cgi" alt="MCAST"/>
-          <area shape="rect" coords="370,147,442,172" href="cgi-bin/glam2scan.cgi" alt="GLAM2SCAN"/>
-          <area shape="rect" coords="370,194,442,224" href="cgi-bin/gomo.cgi" alt="GOMO"/>
-          <area shape="rect" coords="297,142,350,187"
-          href="cgi-bin/get_db_list.cgi?db_names=fasta_db.csv&mode=doc" alt="Sequence Databases"/>
-          <area shape="rect" coords="297,6,351,52" 
-          href="cgi-bin/get_db_list.cgi?db_names=motif_db.csv&mode=doc&is_motif_db=1" alt="Motif Databases"/>
-          <area shape="rect" coords="297,225,351,271"
-          href="http://www.geneontology.org/" alt="Gene Ontology Terms Database"/>
-        </map>
-        <img src="doc/images/webserver_schema.png" border="0" alt="[webserver schema]"
-        usemap="#webserver_schema_map" />
-            </center>
-      <h1 style="font-weight: normal;">The MEME Suite allows you to:</h1>
+      </noscript>
+      <map name="webserver_schema_map">
+      <!--
+        <area shape="rect" coords="132,66,204,82" href="cgi-bin/meme.cgi" alt="MEME"/>
+        <area shape="rect" coords="132,82,204,99" href="cgi-bin/meme-chip.cgi" alt="MEMECHIP"/>
+        <area shape="rect" coords="132,99,204,115" href="cgi-bin/glam2.cgi" alt="GLAM2"/>
+        <area shape="rect" coords="370,51,442,82" href="cgi-bin/tomtom.cgi" alt="Tomtom"/>
+        <area shape="rect" coords="370,102,442,121" href="cgi-bin/fimo.cgi" alt="FIMO"/>
+        <area shape="rect" coords="370,121,442,135" href="cgi-bin/mast.cgi" alt="MAST"/>
+        <area shape="rect" coords="370,135,442,147" href="cgi-bin/mcast.cgi" alt="MCAST"/>
+        <area shape="rect" coords="370,147,442,172" href="cgi-bin/glam2scan.cgi" alt="GLAM2SCAN"/>
+        <area shape="rect" coords="370,194,442,224" href="cgi-bin/gomo.cgi" alt="GOMO"/>
+        <area shape="rect" coords="297,142,350,187"
+        href="cgi-bin/get_db_list.cgi?db_names=fasta_db.csv&mode=doc" alt="Sequence Databases"/>
+        <area shape="rect" coords="297,6,351,52" 
+        href="cgi-bin/get_db_list.cgi?db_names=motif_db.csv&mode=doc&is_motif_db=1" alt="Motif Databases"/>
+        <area shape="rect" coords="297,225,351,271"
+        href="http://www.geneontology.org/" alt="Gene Ontology Terms Database"/>
+      -->
+      </map>
+      <img src="doc/images/webserver_schema.png" class="schema" alt="Web Tools Schema"
+      usemap="#webserver_schema_map" />
+      <p style="font-size: larger;">The MEME Suite allows you to:</p>
       <ul>
         <li>
           discover motifs using
@@ -77,90 +123,177 @@
           <a href="cgi-bin/centrimo.cgi">CentriMo</a>.
         </li>
       </ul>
-      <h1 style="font-weight: normal;">
-      To submit a query, click on one of the logos below or select
-      "Submit A Job" from the menu at the left.
-      </h1>
+      <p style="font-size: larger;">
+        To use one of the online tools either click on a logo below or select a
+        tool from the menu on the left side of the page.
+      </p>
       <hr/>
       <table class="prog">
         <tr>
-          <td><a href="cgi-bin/meme.cgi"><img src="doc/images/meme_logo.png" alt="MEME Logo"/></a></td>
-          <td><a href="cgi-bin/mast.cgi"><img src="doc/images/mast_logo.png" alt="MAST Logo"/></a></td>
-          <td><a href="cgi-bin/tomtom.cgi"><img src="doc/images/tomtom_logo.png" alt="TOMTOM Logo"/></a></td>
+          <td>
+            <a href="cgi-bin/meme.cgi">
+              <div class="prog_logo">
+                <img src="doc/images/meme_icon.png" alt="MEME Logo">
+                <h1>MEME</h1>
+                <h2>Multiple Em for Motif Elicitation</h2>
+              </div>
+            </a>
+          </td>
+          <td>
+            <a href="cgi-bin/mast.cgi">
+              <div class="prog_logo">
+                <img src="doc/images/mast_icon.png" alt="MAST Logo">
+                <h1>MAST</h1>
+                <h2>Motif Alignment &amp; Search Tool</h2>
+              </div>
+            </a>
+          </td>
+          <td>
+            <a href="cgi-bin/tomtom.cgi">
+              <div class="prog_logo">
+                <img src="doc/images/tomtom_icon.png" alt="Tomtom Logo">
+                <h1>Tomtom</h1>
+                <h2>Motif Comparison Tool</h2>
+              </div>
+            </a>
+          </td>
         </tr>
         <tr>
-          <td><a href="cgi-bin/gomo.cgi"><img src="doc/images/gomo_logo.png" alt="GOMO Logo"/></a></td>
-          <td><a href="cgi-bin/glam2.cgi"><img src="doc/images/glam2_logo.png" alt="GLAM2 Logo"/></a></td>
-          <td><a href="cgi-bin/glam2scan.cgi"><img src="doc/images/glam2scan_logo.png" alt="GLAM2SCAN Logo"/></a></td>
+          <td>
+            <a href="cgi-bin/gomo.cgi">
+              <div class="prog_logo">
+                <img src="doc/images/gomo_icon.png" alt="GOMo Logo">
+                <h1>GOMo</h1>
+                <h2>Gene Ontology for Motifs</h2>
+              </div>
+            </a>
+          </td>
+          <td>
+            <a href="cgi-bin/glam2.cgi">
+              <div class="prog_logo">
+                <img src="doc/images/glam2_icon.png" alt="GLAM2 Logo">
+                <h1>GLAM2</h1>
+                <h2>Gapped Local Alignment of Motifs</h2>
+              </div>
+            </a>
+          </td>
+          <td>
+            <a href="cgi-bin/glam2scan.cgi">
+              <div class="prog_logo">
+                <img src="doc/images/glam2scan_icon.png" alt="GLAM2Scan Logo">
+                <h1>GLAM2Scan</h1>
+                <h2>Scanning with Gapped Motifs</h2>
+              </div>
+            </a>
+          </td>
         </tr>
         <tr>
-          <td><a href="cgi-bin/fimo.cgi"><img src="doc/images/fimo_logo.png" alt="FIMO Logo"/></a></td>
-          <td><a href="cgi-bin/mcast.cgi"><img src="doc/images/mcast_logo.png" alt="MCAST Logo"/></a></td>
-          <td><a href="cgi-bin/meme-chip.cgi"><img src="doc/images/memechip_logo.png" alt="MEMECHiP Logo"/></a></td>
+          <td>
+            <a href="cgi-bin/fimo.cgi">
+              <div class="prog_logo">
+                <img src="doc/images/fimo_icon.png" alt="FIMO Logo">
+                <h1>FIMO</h1>
+                <h2>Find Individual Motif Occurences</h2>
+              </div>
+            </a>
+          </td>
+          <td>
+            <a href="cgi-bin/mcast.cgi">
+              <div class="prog_logo">
+                <img src="doc/images/mcast_icon.png" alt="MCAST Logo">
+                <h1>MCAST</h1>
+                <h2>Motif Cluster Alignment and Search Tool</h2>
+              </div>
+            </a>
+          </td>
+          <td>
+            <a href="cgi-bin/meme-chip.cgi">
+              <div class="prog_logo">
+                <img src="doc/images/memechip_icon.png" alt="MEME-ChIP Logo">
+                <h1>MEME-ChIP</h1>
+                <h2>Motif Analysis of Large DNA Datasets</h2>
+              </div>
+            </a>
+          </td>
         </tr>
         <tr>
-          <td><a href="cgi-bin/spamo.cgi"><img src="doc/images/spamo_logo.png" alt="SpaMo Logo"/></a></td>
-          <td><a href="cgi-bin/dreme.cgi"><img src="doc/images/dreme_logo.png" alt="DREME Logo"/></a></td>
-          <td><a href="cgi-bin/centrimo.cgi"><img src="doc/images/centrimo_logo.png" alt="CentriMo Logo"/></a></td>
-          <td>&nbsp;</td>
-          <td>&nbsp;</td>
+          <td>
+            <a href="cgi-bin/spamo.cgi">
+              <div class="prog_logo">
+                <img src="doc/images/spamo_icon.png" alt="SpaMo Logo">
+                <h1>SpaMo</h1>
+                <h2>Spaced Motif Analysis Tool</h2>
+              </div>
+            </a>
+          </td>
+          <td>
+            <a href="cgi-bin/dreme.cgi">
+              <div class="prog_logo">
+                <img src="doc/images/dreme_icon.png" alt="DREME Logo">
+                <h1>DREME</h1>
+                <h2>Discriminative DNA Motif Discovery</h2>
+              </div>
+            </a>
+          </td>
+          <td>
+            <a href="cgi-bin/centrimo.cgi">
+              <div class="prog_logo">
+                <img src="doc/images/centrimo_icon.png" alt="CentriMo Logo">
+                <h1>CentriMo</h1>
+                <h2>Central Motif Enrichment Analysis</h2>
+              </div>
+            </a>
+          </td>
         </tr>
       </table>
       <hr/>
-      <h3 style="font-weight: normal;">
+      <p style="font-size: large;">
         Maintenance and development of the MEME Suite is funded by the 
         National Center for Research Resources grant NIH/NCRR R01 RR021692.
         The MEME Suite web server is funded by the 
         <a href= "http://www.sdsc.edu/NBCR">National Biomedical Computation Resource</a>.
-      </h3>
+      </p>
       <hr/>
       <b><font>Developed and maintained by:</font></b>
-      <table align="center">
+      <table class="logos">
         <tr>
           <td>
             <a href="http://www.uq.edu.au">
-              <img style="border-style: none;" 
-                   src="doc/images/uq_logo.png" alt="[UQ logo]" hspace="20"/>
+              <img src="doc/images/uq_logo.png" alt="UQ logo">
             </a>
           </td>
           <td>
             <a href="http://www.washington.edu">
-              <img style="border-style: none;" 
-                   src="doc/images/UWlogo150p.gif" alt="[UW logo]" hspace="20"/>
+              <img src="doc/images/UWlogo150p.gif" alt="UW logo">
             </a>
           </td>
           <td>
             <a href="http://infopath.ucsd.edu">
-              <img style="border-style: none;" 
-                   src="doc/images/ucsd_logo.png" alt="[UCSD logo]" hspace="20"/>
+              <img src="doc/images/ucsd_logo.png" alt="UCSD logo">
             </a>
           </td>
           <td>
             <a href="http://www.sdsc.edu">
-              <img style="border-style: none;" 
-                   src="doc/images/sdsc_logo.png" alt="[SDSC logo]" hspace="20"/>
+              <img src="doc/images/sdsc_logo.png" alt="SDSC logo">
             </a>
           </td>
         </tr>
       </table>
-      <table align="center">
+      <table class="logos">
         <tr>
           <td>
             <a href="http://nbcr.net">
-              <img style="border-style: none;" 
-                   src="doc/images/nbcr_logo_trans.gif"  alt="[NBCR logo]" hspace="20"/>
+              <img src="doc/images/nbcr_logo_trans.gif" alt="NBCR logo">
             </a>
           </td>
           <td>
             <a href="http://www.cbrc.jp">
-              <img style="border-style: none;" 
-                   src="doc/images/cbrc_logo.png" alt="[CBRC logo]" hspace="20"/>
+              <img src="doc/images/cbrc_logo.png" alt="CBRC logo">
             </a>
           </td>
           <td>
             <a href="http://www.ncrr.nih.gov">
-              <img style="border-style: none;" 
-                   src="doc/images/ncrr_logo.gif" alt="[NCRR logo]" hspace="20"/>
+              <img src="doc/images/ncrr_logo.gif" alt="NCRR logo">
             </a>
           </td>
         </tr>
