@@ -160,3 +160,33 @@ div.menu_topic.open + div.menu_subtopics {
   visibility: visible;
   border-bottom-width: 2px;
 }
+
+div.notice_area {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+}
+
+div.notice {
+  margin: 1px;
+  padding: 10px;
+  z-index: 1;
+  border: 3px double black;
+  background-color: #FFC;
+}
+
+div.notice_dismiss_button {
+  border-radius: 5px;
+  margin: -5px;
+  padding: 5px;
+  background-color: #800;
+  color: white;
+  float: right;
+  cursor: pointer;
+}
+div.notice_dismiss_button:hover {
+  background-color: #B00;
+}

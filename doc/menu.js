@@ -310,5 +310,49 @@ function menu_hide_info(e) {
   popup.style.visibility = "hidden";
 }
 
+function make_notification(message) {
+  var _body, notice_area, notice_box, dismiss_button;
+  _body = document.getElementsByTagName("body")[0];
+  notice_area = document.createElement("div");
+  notice_area.className = "notice_area";
+  _body.appendChild(notice_area);
+  notice_box = document.createElement("div");
+  notice_box.className = "notice";
+  notice_area.appendChild(notice_box);
+  dismiss_button = document.createElement("div");
+  dismiss_button.className = "notice_dismiss_button";
+  dismiss_button.appendChild(document.createTextNode("Hide this message"));
+  dismiss_button.addEventListener("click", remove_notification, false);
+  notice_box.appendChild(dismiss_button);
+  process_markdown(notice_box, message);
+}
+
+function process_markdown(target, message) {
+  var re_url, lines, i, line, prev_index, match, link;
+  re_url = /\[(.*)\]\(([^\s\)]*)\)/g;
+  lines = message.split(/  +(?:\r\n|\r|\n)/g);
+  for (i = 0; i < lines.length; i++) {
+    if (i !== 0) target.appendChild(document.createElement("br"));
+    line = lines[i];
+    prev_index = re_url.lastIndex = 0;
+    while (match = re_url.exec(line)) {
+      target.appendChild(document.createTextNode(line.substring(prev_index, match.index)));
+      link = document.createElement('a');
+      link.href = match[2];
+      link.appendChild(document.createTextNode(match[1]));
+      target.appendChild(link);
+      prev_index = re_url.lastIndex;
+    }
+    target.appendChild(document.createTextNode(line.substring(prev_index)));
+  }
+}
+
+function remove_notification(e) {
+  var elem = this;
+  elem.removeEventListener("click", remove_notification, false);
+  while (elem && !/\bnotice_area\b/.test(elem.className)) elem = elem.parentNode;
+  if (elem && elem.parentNode) elem.parentNode.removeChild(elem);
+}
+
 load_menu();
 window.addEventListener('load', function() {menu_page_loaded = true; menu_script_loaded(); }, false);
