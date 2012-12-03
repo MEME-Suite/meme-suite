@@ -117,7 +117,7 @@ menu_data = {
         }
       ]
     }, {
-      "title": "Guides & Documentation",
+      "title": "Guides & Tutorials",
       "info": "Find out how to use the MEME Suite.",
       "topics": [
         {
@@ -127,7 +127,7 @@ menu_data = {
         }
       ]
     }, {
-      "title": "Sample Output",
+      "title": "Sample Outputs",
       "info": "See sample outputs for MEME Suite programs.",
       "topics": [
         {
