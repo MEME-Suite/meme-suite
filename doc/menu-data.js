@@ -117,21 +117,13 @@ menu_data = {
         }
       ]
     }, {
-      "title": "Guides",
+      "title": "Documentation",
       "info": "Find out how to use the MEME Suite.",
       "topics": [
         {
           "title": "Analyse ChIP-seq results"
         }, {
           "title": "Scan a genome"
-        }, {
-          "title": "Cite the MEME Suite",
-          "info": "How to cite programs in the MEME Suite.",
-          "url": "doc/cite.html"
-        }, {
-          "title": "Install the MEME Suite",
-          "info": "How to install the MEME Suite from source.",
-          "url": "doc/meme-install.html"
         }
       ]
     }, {
@@ -159,6 +151,7 @@ menu_data = {
     }, {
       "title": "Command-line Reference",
       "info": "Read about using the MEME Suite on the command line.",
+      "local": true,
       "topics": [ 
         {
           "title": "Overview",
@@ -268,6 +261,11 @@ menu_data = {
           "info": "Learn how to install the MEME Suite.",
           "url": "doc/meme-install.html"
         }, {
+          "title": "Command-line Reference",
+          "info": "Access an overview for using the command-line tools.",
+          "server": true,
+          "url": "doc/overview.html"
+        }, {
           "title": "Release Notes",
           "info": "Find out what was added to the MEME Suite in this and previous releases.",
           "url": "doc/release-notes.html"
@@ -288,7 +286,7 @@ menu_data = {
         }
       ]
     }, {
-      "title": "Support",
+      "title": "Help",
       "info": "Ask support questions.",
       "topics": [
         {

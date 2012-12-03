@@ -192,6 +192,7 @@ function make_menu() {
   for (i = 0; i < data_topics.length; i++) {
     data_topic = data_topics[i];
     if (data_topic["server"] && !allow_server) continue;
+    if (data_topic["local"] && is_server) continue;
     // make a menu item
     topic = document.createElement("div");
     topic.className = "menu_topic";
@@ -224,6 +225,7 @@ function make_menu() {
     for (j = 0; j < data_subtopics.length; j++) {
       data_subtopic = data_subtopics[j];
       if (data_subtopic["server"] && !allow_server) continue;
+      if (data_subtopic["local"] && is_server) continue;
       if (typeof data_subtopic["show_test"] === "function") {
         if (!data_subtopic["show_test"](is_server, menu_subs)) continue;
       }
