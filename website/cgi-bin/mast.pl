@@ -101,7 +101,7 @@ sub make_form {
   my ($utils, $q) = @_;
 
   my $action = "mast.cgi";
-  my $logo = "../images/mast.png";
+  my $logo = "../doc/images/mast_logo.png";
   my $alt = "$PROGRAM logo";
   my $form_description = "Use this form to submit motifs to <B>$PROGRAM</B> to be used in searching a sequence database.";
 
