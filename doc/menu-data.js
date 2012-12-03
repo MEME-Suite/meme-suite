@@ -117,13 +117,83 @@ menu_data = {
         }
       ]
     }, {
-      "title": "Documentation",
+      "title": "Guides & Documentation",
       "info": "Find out how to use the MEME Suite.",
       "topics": [
         {
           "title": "Analyse ChIP-seq results"
         }, {
           "title": "Scan a genome"
+        }
+      ]
+    }, {
+      "title": "Sample Output",
+      "info": "See sample outputs for MEME Suite programs.",
+      "topics": [
+        {
+          "divider": true,
+          "title": "Motif Discovery",
+        }, {
+          "title": "MEME Sample",
+          "info": "See sample output for MEME.",
+          "url": "doc/examples/meme_example_output_files/meme.html"
+        }, {
+          "title": "DREME Sample",
+          "info": "See sample output for DREME",
+          "url": "doc/examples/dreme_example_output_files/dreme.html"
+        }, {
+          "title": "MEME-ChIP Sample",
+          "info": "See sample output for MEME-ChIP.",
+          "url": "doc/examples/memechip_example_output_files/index.html"
+        }, {
+          "title": "GLAM2 Sample",
+          "info": "See sample output for GLAM2.",
+          "url": "doc/examples/glam2_example_output_files/glam2.html"
+        }, {
+          "divider": true,
+          "title": "Motif Enrichment"
+        },/* {
+          "title": "AME",
+          "info": "See sample output for AME.",
+          "url": "doc/examples/ame_example_output_files/ame.html"
+        },*/ {
+          "title": "CentriMo Sample",
+          "info": "See sample output for CentriMo.",
+          "url": "doc/examples/centrimo_example_output_files/centrimo.html"
+        }, {
+          "title": "SpaMo Sample",
+          "info": "See sample output for SpaMo",
+          "url": "doc/examples/spamo_example_output_files/spamo.html"
+        },/* {
+          "title": "GOMo",
+          "info": "See sample output for GOMo.",
+          "url": "doc/examples/gomo_example_output_files/gomo.html"
+        },*/ {
+          "divider": true,
+          "title": "Motif Scanning"
+        }, {
+          "title": "FIMO Sample",
+          "info": "See sample output for FIMO.",
+          "url": "doc/examples/fimo_example_output_files/fimo.html"
+        }, {
+          "title": "MAST Sample",
+          "info": "See sample output for MAST.",
+          "url": "doc/examples/mast_example_output_files/mast.html"
+        }, {
+          "title": "MCAST Sample",
+          "info": "See sample output files for MCAST.",
+          "url": "doc/examples/mcast_example_output_files/mcast.html"
+        }, {
+          "title": "GLAM2Scan Sample",
+          "info": "See sample output files for GLAM2Scan.",
+          "url": "doc/examples/glam2scan_example_output_files/glam2scan.html"
+        }, {
+          "divider": true,
+          "title": "Motif Comparison"
+        }, {
+          "title": "Tomtom Sample",
+          "info": "See sample output files for Tomtom.  ",
+          "url": "doc/examples/tomtom_example_output_files/tomtom.html"
         }
       ]
     }, {
@@ -270,7 +340,7 @@ menu_data = {
           "info": "Find out what was added to the MEME Suite in this and previous releases.",
           "url": "doc/release-notes.html"
         }, {
-          "title": "Release Announcments Group",
+          "title": "Release Announcement Group",
           "info": "Join this google group to be notified of new MEME Suite releases and patches.",
           "url": "https://groups.google.com/forum/#!forum/meme-suite-releases",
           "absolute": true
