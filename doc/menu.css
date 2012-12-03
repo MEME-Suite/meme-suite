@@ -173,6 +173,7 @@ div.notice_area {
 div.notice {
   margin: 1px;
   padding: 10px;
+  padding-bottom: 1.5em;
   z-index: 1;
   border: 3px double black;
   background-color: #FFC;
@@ -187,6 +188,17 @@ div.notice_dismiss_button {
   float: right;
   cursor: pointer;
 }
+
+div.notice_timestamp {
+  position: absolute;
+  width: 100%;
+  text-align:center;
+  bottom: 5px;
+  font-size:smaller;
+  font-family:monospace;
+  color:gray;
+}
+
 div.notice_dismiss_button:hover {
   background-color: #B00;
 }

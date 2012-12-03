@@ -336,11 +336,11 @@ function process_notification(last_updated_date, message) {
       return;
     }
   }
-  make_notification(message);
+  make_notification(last_updated_date, message);
 }
 
-function make_notification(message) {
-  var _body, notice_area, notice_box, dismiss_button;
+function make_notification(last_updated_date, message) {
+  var _body, notice_area, notice_box, dismiss_button, timestamp;
   _body = document.getElementsByTagName("body")[0];
   notice_area = document.createElement("div");
   notice_area.className = "notice_area";
@@ -353,6 +353,11 @@ function make_notification(message) {
   dismiss_button.appendChild(document.createTextNode("Hide this message"));
   dismiss_button.addEventListener("click", remove_notification, false);
   notice_box.appendChild(dismiss_button);
+  timestamp = document.createElement("div");
+  timestamp.className = "notice_timestamp";
+  timestamp.appendChild(document.createTextNode("Posted: "));
+  timestamp.appendChild(document.createTextNode(last_updated_date.toLocaleString()));
+  notice_box.appendChild(timestamp);
   process_markdown(notice_box, message);
 }
 
