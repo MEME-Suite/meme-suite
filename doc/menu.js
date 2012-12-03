@@ -4,7 +4,7 @@
 var menu_subs = {
   "VERSION": "VERSION",
   "URL": "",
-  "NOTICES_URL": "",
+  "NOTICES": "",
   "CONTACT": "",
   "DEV_CONTACT": "MEME Support<meme@nbcr.net>"
 };
@@ -266,13 +266,14 @@ function make_menu() {
     } catch (e) {
       return;
     }
-    notices_url = path_prefix + menu_subs["NOTICES_URL"];
+    notices_url = path_prefix + menu_subs["NOTICES"];
     xmlhttp.open("GET", notices_url, true);
     xmlhttp.onreadystatechange = function() {
       if (xmlhttp.readyState === 4 && xmlhttp.status === 200) {
         process_notification(new Date(xmlhttp.getResponseHeader("Last-Modified")), xmlhttp.responseText);
       }
-    }
+    };
+    xmlhttp.send(null);
   }
 }
 
@@ -328,7 +329,7 @@ function menu_hide_info(e) {
 
 function process_notification(last_updated_date, message) {
   var cookie_re, match, seen_and_dismissed_date;
-  cookie_re = /^(?:.*;)?\s*notice_dismiss_date\s*=([^;]*)(?:;.*)?$/;
+  cookie_re = /^(?:.*;)?\s*meme_notice_dismiss_date\s*=([^;]*)(?:;.*)?$/;
   if (match = cookie_re.exec(document.cookie)) {
     seen_and_dismissed_date = new Date(unescape(match[1]));
     if (seen_and_dismissed_date >= last_updated_date) {
@@ -381,7 +382,7 @@ function remove_notification(e) {
   while (elem && !/\bnotice_area\b/.test(elem.className)) elem = elem.parentNode;
   if (elem && elem.parentNode) elem.parentNode.removeChild(elem);
   var now = new Date();
-  document.cookie = "notice_dismiss_date="+escape(now.toUTCString());
+  document.cookie = "meme_notice_dismiss_date=" + escape(now.toUTCString()) + "; path=/";
 }
 
 load_menu();
