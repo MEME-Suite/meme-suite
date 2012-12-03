@@ -4,6 +4,7 @@
 var menu_subs = {
   "VERSION": "VERSION",
   "URL": "",
+  "NOTICES_URL": "",
   "CONTACT": "",
   "DEV_CONTACT": "MEME Support<meme@nbcr.net>"
 };
@@ -258,6 +259,21 @@ function make_menu() {
     subtopics.appendChild(measure_box);
     container.appendChild(subtopics);
   }
+  if (is_server) {
+    var xmlhttp, notices_url;
+    try {
+      xmlhttp = new XMLHttpRequest();
+    } catch (e) {
+      return;
+    }
+    notices_url = path_prefix + menu_subs["NOTICES_URL"];
+    xmlhttp.open("GET", notices_url, true);
+    xmlhttp.onreadystatechange = function() {
+      if (xmlhttp.readyState === 4 && xmlhttp.status === 200) {
+        process_notification(new Date(xmlhttp.getResponseHeader("Last-Modified")), xmlhttp.responseText);
+      }
+    }
+  }
 }
 
 function version_string() {
@@ -310,6 +326,18 @@ function menu_hide_info(e) {
   popup.style.visibility = "hidden";
 }
 
+function process_notification(last_updated_date, message) {
+  var cookie_re, match, seen_and_dismissed_date;
+  cookie_re = /^(?:.*;)?\s*notice_dismiss_date\s*=([^;]*)(?:;.*)?$/;
+  if (match = cookie_re.exec(document.cookie)) {
+    seen_and_dismissed_date = new Date(unescape(match[1]));
+    if (seen_and_dismissed_date >= last_updated_date) {
+      return;
+    }
+  }
+  make_notification(message);
+}
+
 function make_notification(message) {
   var _body, notice_area, notice_box, dismiss_button;
   _body = document.getElementsByTagName("body")[0];
@@ -352,6 +380,8 @@ function remove_notification(e) {
   elem.removeEventListener("click", remove_notification, false);
   while (elem && !/\bnotice_area\b/.test(elem.className)) elem = elem.parentNode;
   if (elem && elem.parentNode) elem.parentNode.removeChild(elem);
+  var now = new Date();
+  document.cookie = "notice_dismiss_date="+escape(now.toUTCString());
 }
 
 load_menu();
