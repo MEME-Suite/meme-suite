@@ -17,7 +17,8 @@ SUBDIRS = examples images .
 SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
           -e 's%\@CONTACT\@%$(CONTACT)%g' \
           -e 's%\@DEV_CONTACT\@%$(DEV_CONTACT)%g' \
-          -e 's%\@URL\@%$(URL)%g'
+          -e 's%\@URL\@%$(URL)%g' \
+          -e 's%\@NOTICES_URL\@%$(NOTICES_URL)%g'
 
 menu-configure.js: menu-configure.js.in Makefile
 	$(SED) $(SEDSPEC) $< > $@

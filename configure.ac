@@ -318,6 +318,14 @@ AC_ARG_WITH(
     [URL=$withval],
     [URL=""])
 
+# set notices url
+AC_ARG_WITH(
+    notices_url,
+    [  --with-notices=URL	  Set url for the website notices (a relative URL is preferred). Default is to check for notices.txt at the website URL.],
+    [NOTICES_URL=$withval],
+    [NOTICES_URL="./notices.txt"])
+
+
 # set BLOCKS server url
 AC_ARG_WITH(
     blocks_url,
@@ -436,6 +444,7 @@ AC_SUBST(VERSION)
 AC_SUBST(LD)
 AC_SUBST(LAMBIN)
 AC_SUBST(URL)
+AC_SUBST(NOTICES_URL)
 AC_SUBST(BLOCKS_URL)
 AC_SUBST(GOSERVER_URL)
 AC_SUBST(CONTACT)

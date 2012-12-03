@@ -2,6 +2,7 @@
 var menu_subs = {
   "VERSION": "@VERSION@",
   "URL": "@URL@",
+  "NOTICES": "@NOTICES_URL@",
   "CONTACT": "@CONTACT@",
   "DEV_CONTACT": "@DEV_CONTACT@"
 };
