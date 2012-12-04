@@ -25,9 +25,9 @@ install-data-local:
 
 else
 if WEBSERVICE
-SUBDIRS = scripts cgi-bin
+SUBDIRS = cgi-bin
 else
-SUBDIRS = scripts 
+SUBDIRS = 
 endif
 endif
 
