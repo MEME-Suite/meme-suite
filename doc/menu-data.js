@@ -28,22 +28,22 @@ menu_data = {
       "topics": [
         {
           "title": "MEME",
-          "info": "Discover new motifs with MEME.",
+          "info": "Discover new motifs with MEME. MEME supports unaligned DNA, RNA and protein datasets.",
           "url": "cgi-bin/meme.cgi",
           "server": true
         }, {
           "title": "DREME",
-          "info": "Discover new motifs with DREME.",
+          "info": "Discover new motifs with DREME. DREME supports unaligned DNA and RNA datasets.",
           "url": "cgi-bin/dreme.cgi",
           "server": true
         }, {
           "title": "MEME-ChIP",
-          "info": "Discover motifs in ChIP-seq datasets.",
+          "info": "Discover motifs in large datasets approximately centered on a feature of interest (eg. ChIP-seq peaks). MEME-ChIP supports unaligned DNA and RNA datasets but prefers all sequences to have the same length (around 500bp).",
           "url": "cgi-bin/meme-chip.cgi",
           "server": true
         }, {
           "title": "GLAM2",
-          "info": "Discover gapped motifs in unaliged sequences.",
+          "info": "Discover gapped motifs with GLAM2. GLAM2 supports unaligned DNA and protein datasets.",
           "url": "cgi-bin/glam2.cgi",
           "server": true
         }
@@ -84,22 +84,22 @@ menu_data = {
       "topics": [
         {
           "title": "FIMO",
-          "info": "Search for motif sites.",
+          "info": "Search for motif sites in DNA, RNA or protein sequences.",
           "url": "cgi-bin/fimo.cgi",
           "server": true
         }, {
           "title": "MAST",
-          "info": "Search for motif sites and order by best combined match in the output.",
+          "info": "Search for motif sites and order by best combined match in the output in DNA, RNA or protein sequences.",
           "url": "cgi-bin/mast.cgi",
           "server": true
         }, {
           "title": "MCAST",
-          "info": "Search for clusters of DNA motifs.",
+          "info": "Search for clusters of motifs in DNA or RNA sequences.",
           "url": "cgi-bin/mcast.cgi",
           "server": true
         }, {
           "title": "GLAM2Scan",
-          "info": "Search for GLAM2 motifs.",
+          "info": "Search for GLAM2 motifs in DNA or protein sequences.",
           "url": "cgi-bin/glam2scan.cgi",
           "server": true
         }
@@ -111,7 +111,7 @@ menu_data = {
       "topics": [
         {
           "title": "Tomtom",
-          "info": "Compare motifs to existing motif databases.",
+          "info": "Compare DNA motifs to existing DNA motif databases.",
           "url": "cgi-bin/tomtom.cgi",
           "server": true
         }
@@ -139,7 +139,7 @@ menu_data = {
           "url": "doc/examples/meme_example_output_files/meme.html"
         }, {
           "title": "DREME Sample",
-          "info": "See sample output for DREME",
+          "info": "See sample output for DREME.",
           "url": "doc/examples/dreme_example_output_files/dreme.html"
         }, {
           "title": "MEME-ChIP Sample",
