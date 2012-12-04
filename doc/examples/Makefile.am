@@ -34,3 +34,5 @@ other_exdir = $(exdir)
 endif
 
 nobase_dist_ex_DATA = $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES)
+
+EXTRA_DIST = examples.mk

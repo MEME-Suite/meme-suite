@@ -79,6 +79,30 @@ else
    exit 1
 fi
 echo "ltmain.sh was copied from $LTMAIN_PATH"
+
+# Create a unique temporary directory
+echo "Creating a temporary directory"
+tmp=${TMPDIR-/tmp}
+tmp=$tmp/somedir.$RANDOM.$RANDOM.$RANDOM.$$
+(umask 077 && mkdir $tmp) || {
+  echo "Could not create temporary directory! Exiting." 1>&2 
+  exit 1
+}
+# Download example files
+echo "Downloading sample output files"
+wget -nv -O $tmp/examples.tgz http://research.imb.uq.edu.au/~j.johnson/examples.tgz
+# Create a file to track the extracted files
+echo "Creating a Makefile to list all the sample output files"
+echo 'EXAMPLE_OUTPUT_FILES = \\' > doc/examples/examples.mk
+tar -tzf $tmp/examples.tgz | sed -e '/\/$/d' -e 's/^/  /;$q;s/$/ \\/' >> doc/examples/examples.mk
+# Extract example files and record a list of files in the tar (needed by the Makefile to install)
+echo "Extracting the sample output files"
+tar -xz -C doc/examples -f $tmp/examples.tgz
+# remove temporary directory
+echo "Removing the temporary directory"
+rm -r $tmp
+
+# create Makefile.in files
 autoheader
 automake -a -c 
 autoconf
@@ -92,19 +116,3 @@ if [ ! -e ARCHIVE_REVISION ]
 then
   hg id -i > ARCHIVE_REVISION
 fi
-
-# Create a unique temporary directory
-tmp=${TMPDIR-/tmp}
-tmp=$tmp/somedir.$RANDOM.$RANDOM.$RANDOM.$$
-(umask 077 && mkdir $tmp) || {
-  echo "Could not create temporary directory! Exiting." 1>&2 
-  exit 1
-}
-# Download example files
-wget -O $tmp/examples.tgz http://research.imb.uq.edu.au/~j.johnson/examples.tgz
-# Create a file to track the extracted files
-echo 'EXAMPLE_OUTPUT_FILES =' > doc/examples/examples.mk
-# Extract example files and record a list of files in the tar (needed by the Makefile to install)
-tar -xz -C doc/examples -f $tmp/examples.tgz --list | sed 's/^/  /;$q;s/$/ \\/' >> doc/examples/examples.mk
-# remove temporary directory
-rm -r $tmp
