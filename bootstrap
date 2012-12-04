@@ -72,3 +72,19 @@ if [ -e ARCHIVE_DATE ]
 then
   rm ARCHIVE_DATE
 fi
+
+# Create a unique temporary directory
+tmp=${TMPDIR-/tmp}
+tmp=$tmp/somedir.$RANDOM.$RANDOM.$RANDOM.$$
+(umask 077 && mkdir $tmp) || {
+  echo "Could not create temporary directory! Exiting." 1>&2 
+  exit 1
+}
+# Download example files
+wget -O $tmp/examples.tgz http://research.imb.uq.edu.au/~j.johnson/examples.tgz
+# Create a file to track the extracted files
+echo 'EXAMPLE_OUTPUT_FILES =' > doc/examples/examples.mk
+# Extract example files and record a list of files in the tar (needed by the Makefile to install)
+tar -xz -C doc/examples -f $tmp/examples.tgz --list | sed 's/^/  /;$q;s/$/ \\/' >> doc/examples/examples.mk
+# remove temporary directory
+rm -r $tmp
