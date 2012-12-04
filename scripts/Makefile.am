@@ -43,9 +43,10 @@ SEDSPEC = \
 	-e 's%@S_VERSION@%$(VERSION)%' \
 	-e 's%@SITE_URL@%$(URL)%' \
 	-e 's%@OPAL@%$(OPAL_URL)%' \
+	-e 's%@MAX_TIME@%$(MAXTIME)%' \
 	-e 's%@DOCDIR@%$(MEME_DOC_DIR)/%'
 
-BUILT_PERL_MOD = MemeWebUtils.pm convert2html.pl
+BUILT_PERL_MOD = Globals.pm MemeWebUtils.pm convert2html.pl
 
 perlmoddir=$(libdir)/perl
 perlmod_SCRIPTS = \
@@ -193,6 +194,8 @@ convert2html.pl: convert2html.pl.in
 	$(SED) $(SEDSPEC) $< > $@; \
 	chmod +x $@
 MemeWebUtils.pm: MemeWebUtils.pm.in Makefile
+	$(SED) $(SEDSPEC) $< > $@
+Globals.pm: Globals.pm.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
 
 # need these to allow use as a Python library or for command line

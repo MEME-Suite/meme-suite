@@ -4,147 +4,30 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
-          -e 's%\@CONTACT\@%$(CONTACT)%g' \
-          -e 's%\@METAMEME_CONTACT\@%$(METAMEME_CONTACT)%g' \
-          -e 's%\@URL\@%$(URL)%g'
-
-SUFFIXES = html
-
-COMMON_INSTALL = $(COMMON_BUILT_FILES)
-
 memehtmldir = $(WEBDIR)
 
-MEME_FILES = \
-  alternates.html \
+HTML_FILES = \
   canvas-test.html \
+  intro.html
+
+JS_FILES = \
   centrimo.js \
   check-submission-form.js \
-  cisml.css \
-  cisml.pattern.html.xsl \
   dreme.js \
-  documentation.html \
-  downloads.html \
-  fimo-intro.html \
-  glam2-intro.html \
-  glam2scan-intro.html \
-  gomo-intro.html \
-  help_alphabet.html \
-  help_distribution.html \
-  help_email.html \
-  help_filters.html \
-  help_format.html \
-  help_multiple_genomes.html \
-  help_psp.html \
-  help_sequences.html \
-  help_width.html \
-  intro.html \
-  mast-faq.html \
-  mast-input.html \
-  mast-intro.html \
-  mast-output.html \
-  mcast-intro.html \
   meme-chip.js \
-  meme-download.html \
-  meme-faq.html \
-  meme-input.html \
-  memechip-intro.html \
-  meme-intro.html \
   menu-path.js \
-  metameme-help-format.html \
-  metameme-intro.html \
-  metameme.css \
-  motif_discovery.html \
-  motif_input.css \
   motif_input.js \
-  motif_search.html \
-  sample.database \
-  sample.query \
   selectdb.js \
-  showhide.js \
-  site.css \
   site.js \
   spamo.js \
-  template-header.js \
-  tomtom-intro.html \
   tomtom.js \
   validate.js
 
-MEME_IN_FILES = \
-  cisml.pattern.html.xsl.in \
-  meme-suite-menu.in \
-  metameme-help-format.in \
-  metameme-intro.in \
-  mhmm-download.in \
-  mhmm-faq.in \
-  mhmm-links.in \
-  mhmm-options.in \
-  mhmm-overview.in \
-  mhmm-papers.in \
-  resources.in \
-  submit-verify.in \
-  template-footer.in
+CSS_FILES = \
+  motif_input.css \
+  site.css
 
-# These files must be built from the corresponding .in files
-# and should not be included in the distribution.
-MEME_BUILT_FILES = \
-  cisml.pattern.html.xsl \
-  meme-suite-menu.js \
-  metameme-help-format.html \
-  metameme-intro.html \
-  mhmm-download.html \
-  mhmm-faq.html \
-  mhmm-links.html \
-  mhmm-options.html \
-  mhmm-overview.html \
-  mhmm-papers.html \
-  submit-verify.html \
-  resources.html \
-  template-footer.js
-
-cisml.pattern.html.xsl: cisml.pattern.html.xsl.in Makefile
-	$(SED) $(SEDSPEC) cisml.pattern.html.xsl.in > $@
-
-meme-suite-menu.js: meme-suite-menu.in Makefile
-	$(SED)  $(SEDSPEC) meme-suite-menu.in > $@
-
-metameme-help-format.html: metameme-help-format.in Makefile
-	$(SED) $(SEDSPEC) metameme-help-format.in > $@
-
-metameme-intro.html: metameme-intro.in Makefile
-	$(SED) $(SEDSPEC) metameme-intro.in > $@
-
-mhmm-download.html: mhmm-download.in Makefile
-	$(SED) $(SEDSPEC) mhmm-download.in > $@
-
-mhmm-faq.html: mhmm-faq.in Makefile
-	$(SED) $(SEDSPEC) mhmm-faq.in > $@
-
-mhmm-links.html: mhmm-links.in Makefile
-	$(SED) $(SEDSPEC) mhmm-links.in > $@
-
-mhmm-options.html: mhmm-options.in Makefile
-	$(SED) $(SEDSPEC) mhmm-options.in > $@
-
-mhmm-overview.html: mhmm-overview.in Makefile
-	$(SED) $(SEDSPEC) mhmm-overview.in > $@
-
-mhmm-papers.html: mhmm-papers.in Makefile
-	$(SED) $(SEDSPEC) mhmm-papers.in > $@
-
-resources.html: resources.in Makefile
-	$(SED) $(SEDSPEC) resources.in > $@
-
-#search.html: search.in Makefile
-#	$(SED) $(SEDSPEC) search.in > $@
-
-submit-verify.html: submit-verify.in Makefile
-	$(SED) $(SEDSPEC) submit-verify.in > $@
-
-template-footer.js: template-footer.in Makefile
-	$(SED)  $(SEDSPEC) template-footer.in > $@
-
-MEME_INSTALL = $(MEME_FILES) $(MEME_BUILT_FILES) COPYRIGHT.html
+MEME_FILES = $(HTML_FILES) $(JS_FILES) $(CSS_FILES)
 
 
 if WEBSITE
@@ -157,12 +40,8 @@ install-data-hook:
 
 endif
 
-memehtml_DATA = $(MEME_FILES) $(MEME_BUILT_FILES)
+memehtml_DATA = $(MEME_FILES)
 
-CLEANFILES = \
-  $(MEME_BUILT_FILES) \
-  index.html
+CLEANFILES =
 
-EXTRA_DIST = \
-  $(MEME_FILES) \
-  $(MEME_IN_FILES)
+EXTRA_DIST = $(MEME_FILES)

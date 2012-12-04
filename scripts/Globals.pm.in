@@ -1,8 +1,4 @@
 ## Globals.pm - this file is created from Globals.txt
-##
-## $Id$
-##
-## $Log$
 
 # Author: Timothy Bailey
 
@@ -49,12 +45,12 @@ require Exporter;
          $MAXPSPW
 );
 
-our $SITE_MAINTAINER = '@SITE_CONTACT@';
+our $SITE_MAINTAINER = '@CONTACT@';
 our $SITE_URL = '@SITE_URL@';
 our $MEME_DIR = '@MEMEDIR@';
 our $MEME_LOGS = '@MEMELOGS@';
 our $MEME_DB = '@MEMEDB@';
-our $MEME_BIN = '@MEMEDIR@/bin';
+our $MEME_BIN = '@BINDIR@';
 our $MEME_WEB = '@WEB_DIR@';
 our $MAXTIME = '@MAX_TIME@';
 

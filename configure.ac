@@ -515,7 +515,6 @@ AC_CONFIG_FILES([Makefile \
     website/doc/Makefile \
     website/cgi-bin/Makefile \
     website/html/Makefile \
-    website/scripts/Makefile \
     website/images/Makefile])
 AC_OUTPUT
 
