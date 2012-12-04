@@ -63,7 +63,7 @@ echo "ltmain.sh was copied from $LTMAIN_PATH"
 # Create a unique temporary directory
 echo "Creating a temporary directory"
 tmp=${TMPDIR-/tmp}
-tmp=$tmp/somedir.$RANDOM.$RANDOM.$RANDOM.$$
+tmp=$tmp/meme_examples_download.$RANDOM.$RANDOM.$RANDOM.$$
 (umask 077 && mkdir $tmp) || {
   echo "Could not create temporary directory! Exiting." 1>&2 
   exit 1
