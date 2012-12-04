@@ -29,6 +29,11 @@ syntax: regexp
 ^doc/copyright\.html$
 ^doc/menu-configure\.js$
 
+# dir: doc/examples
+^doc/examples/examples.mk$
+^doc/examples/(centrimo|dreme|fimo|glam2|glam2scan|mast|mcast|meme|memechip|spamo|tomtom)_example_output_files/.*$
+^doc/examples/examples.tgz$
+
 # dir: etc
 # generated databases
 ^etc/(fasta|gomo|motif)_db\.(csv|index)$

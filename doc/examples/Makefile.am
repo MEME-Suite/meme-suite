@@ -22,18 +22,8 @@ EXAMPLES = \
   sample-dna-motif.meme-io \
   sample-protein-motif.meme-io
 
-EXAMPLES_TAR = \
-  centrimo_example_output_files.tgz \
-  dreme_example_output_files.tgz \
-  fimo_example_output_files.tgz \
-  glam2_example_output_files.tgz \
-  glam2scan_example_output_files.tgz \
-  mast_example_output_files.tgz \
-  mcast_example_output_files.tgz \
-  meme_example_output_files.tgz \
-  memechip_example_output_files.tgz \
-  spamo_example_output_files.tgz \
-  tomtom_example_output_files.tgz 
+# load the EXAMPLE_OUTPUT_FILES variable
+include examples.mk
 
 if WEBSITE
 exdir = $(WEBDIR)/examples
@@ -43,19 +33,4 @@ exdir = $(prefix)/doc/examples
 other_exdir = $(exdir)
 endif
 
-ex_DATA = $(EXAMPLES)
-
-install-data-hook:
-	tar xzvf centrimo_example_output_files.tgz -C $(other_exdir)
-	tar xzvf dreme_example_output_files.tgz -C $(other_exdir)
-	tar xzvf fimo_example_output_files.tgz -C $(other_exdir)
-	tar xzvf glam2_example_output_files.tgz -C $(other_exdir)
-	tar xzvf glam2scan_example_output_files.tgz -C $(other_exdir)
-	tar xzvf mast_example_output_files.tgz -C $(other_exdir)
-	tar xzvf mcast_example_output_files.tgz -C $(other_exdir)
-	tar xzvf meme_example_output_files.tgz -C $(other_exdir)
-	tar xzvf memechip_example_output_files.tgz -C $(other_exdir)
-	tar xzvf spamo_example_output_files.tgz -C $(other_exdir)
-	tar xzvf tomtom_example_output_files.tgz -C $(other_exdir)
-
-EXTRA_DIST = $(EXAMPLES) $(EXAMPLES_TAR)
+nobase_dist_ex_DATA = $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES)
