@@ -26,11 +26,9 @@ EXAMPLES = \
 include examples.mk
 
 if WEBSITE
-exdir = $(WEBDIR)/examples
-other_exdir = $(WEBDIR)/doc/examples
+exdir = $(WEBDIR)/doc/examples
 else
 exdir = $(prefix)/doc/examples
-other_exdir = $(exdir)
 endif
 
 nobase_dist_ex_DATA = $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES)
