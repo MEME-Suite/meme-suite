@@ -70,7 +70,7 @@ tmp=$tmp/meme_examples_download.$RANDOM.$RANDOM.$RANDOM.$$
 }
 # Download example files
 echo "Downloading sample output files"
-wget -nv -O $tmp/examples.tgz http://research.imb.uq.edu.au/~j.johnson/examples.tgz
+wget -nv -P $tmp http://research.imb.uq.edu.au/~j.johnson/examples.tgz
 # Create a file to track the extracted files
 echo "Creating a Makefile to list all the sample output files"
 echo 'EXAMPLE_OUTPUT_FILES = \' > doc/examples/examples.mk

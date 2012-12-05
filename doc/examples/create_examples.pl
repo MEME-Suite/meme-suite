@@ -3,42 +3,251 @@
 use strict;
 use warnings;
 
+use Cwd 'abs_path';
+use File::Basename qw(dirname fileparse);
+use File::Copy qw(move);
+use File::Path qw(remove_tree);
+use File::Spec::Functions qw(catfile catdir);
+use File::Temp qw(tempdir);
 use Getopt::Long;
 use Pod::Usage;
 
 
 =head1 SYNOPSIS
 
-create_examples [options]
+create_examples [options] [list of examples to generate]
+
+  If no examples are listed then all will be generated.
+
+  Possible examples to generate are:
+    centrimo
+    dreme
+    fimo
+    glam2
+    glam2scan
+    mast
+    mcast
+    meme
+    meme-chip
+    spamo
+    tomtom
 
   Options:
+    -not              generate examples not in the list
     -tar              generates examples.tgz for uploading
     -help             displays this help message.
 =cut
 
+my $negate_list = 0; #FALSE
 my $tar = 0; #FALSE
 my $help = 0; #FALSE
+my %listed_examples = ();
 
-GetOptions("tar" => \$tar, "help|?" => \$help) or pod2usage(2);
+GetOptions("not" => \$negate_list, "tar" => \$tar, "help|?" => \$help) or pod2usage(2);
 
+pod2usage(1) if $help;
 
-
-sub create_examples {
-  #
-  # centrimo -local -ethresh 1 mm9_tss_500bp_sampled.fa some_vertebrates.meme
-  # dreme -png -p sample-dna-Klf1.fa
-  # fimo --oc fimo_example_output_files ../../../tests/common/crp0.meme.html ../../../tests/common/crp0.fasta
-  # glam2 -Q -O . -M -A 'meme@nbcr.net' -X '' -z 2 -a 2 -b 50 -w 20 -r 10 -n 2000 -D 0.1 -E 2 -I 0.02 -J 1 p sequences
-  # glam2scan -n 25 p aln /home/tbailey/trunk/INSTALLED/db/fasta_databases/c_elegans.aa
-  # mast meme.adh.zoops adh.s
-  # mcast crp0.meme.html crp0.s
-  # meme-chip -db JASPAR_CORE_2009.meme sample-dna-Klf1.fa
-  # meme crp0.s -dna -mod zoops -nmotifs 3 -revcomp
-  # spamo  -png sample-dna-Klf1.fa dreme-Klf1.meme JASPAR_CORE_2009.meme
-  # tomtom -min-overlap 5 -mi 1 -dist pearson -evalue -thresh 10 -no-ssc STRGGTCAN.meme JASPAR_CORE_2009.meme
-  #
+$negate_list = 1 unless @ARGV;
+for (my $i = 0; $i < scalar(@ARGV); $i++) {
+  $listed_examples{$ARGV[$i]} = 1;
 }
 
-sub tar_upload_examples {
+create_examples($negate_list, \%listed_examples);
 
+sub create_examples {
+  my ($negate_list, $listed_examples) = @_;
+  my $data = "http://research.imb.uq.edu.au/~j.johnson/example_datasets/";
+  # centrimo
+  if ($negate_list xor $listed_examples->{"centrimo"}) {
+    create_example(
+      ["centrimo", "-oc", "centrimo_example_output_files", "-local",
+        "-ethresh", "1", "mm9_tss_500bp_sampled_1000.fa", "some_vertebrates.meme"],
+      "centrimo_example_output_files",
+      [{method => "wget", url => $data."mm9_tss_500bp_sampled_1000.fa"},
+        {method => "wget", url => $data."some_vertebrates.meme"}],
+      [\&test_html, "centrimo.html", \&test_exists, "centrimo.txt",
+        \&test_exists, "site_counts.txt"]);
+  }
+  # dreme
+  if ($negate_list xor $listed_examples->{"dreme"}) {
+    create_example(
+      ["dreme", "-oc", "dreme_example_output_files", "-png", "-p", "sample-dna-Klf1.fa"],
+      "dreme_example_output_files", ["sample-dna-Klf1.fa"],
+      [\&test_html, "dreme.html", \&test_exists, "dreme.txt",
+        \&test_exists, "dreme.xml"]);
+  }
+  # fimo
+  if ($negate_list xor $listed_examples->{"fimo"}) {
+    create_example(
+      ["fimo", "--oc", "fimo_example_output_files", "crp0.meme.html", "crp0.fasta"],
+      "fimo_example_output_files",
+      ["../../tests/common/crp0.meme.html", "../../tests/common/crp0.fasta"],
+      [\&test_html, "fimo.html", \&test_exists, "fimo.txt",
+        \&test_exists, "fimo.gff", \&test_exists, "fimo.xml",
+        \&test_exists, "fimo-to-html.xsl", \&test_exists, "cisml.xml",
+        \&test_exists, "cisml.css"]);
+  }
+  # glam2
+  if ($negate_list xor $listed_examples->{"glam2"}) {
+    create_example(
+      ["glam2", "-O", "glam2_example_output_files", "-M", "p", "At.fa"],
+      "glam2_example_output_files", ["At.fa"],
+      [\&test_html, "glam2.html", \&test_exists, "glam2.meme", \&test_exists, "glam2.txt"]);
+  }
+  # glam2scan -n 25 p aln /home/tbailey/trunk/INSTALLED/db/fasta_databases/c_elegans.aa
+  if ($negate_list xor $listed_examples->{"glam2scan"}) {
+    create_example(
+      [\&glam2scan_runner, "p", "At.glam2", "At.fa"],
+      "glam2scan_example_output_files",
+      [{method => "wget", url => $data."At.glam2"}, "At.fa"],
+      [\&test_html, "glam2scan.html", \&test_exists, "glam2scan.txt"]);
+  }
+  # mast
+  if ($negate_list xor $listed_examples->{"mast"}) {
+    create_example(
+      ["mast", "-oc", "mast_example_output_files", "meme.adh.zoops", "adh.s"],
+      "mast_example_output_files", ["../../tests/meme/meme.adh.zoops", "../../tests/adh.s"],
+      [\&test_html, "mast.html", \&test_exists, "mast.txt", \&test_exists, "mast.xml"]);
+  }
+  # mcast
+  if ($negate_list xor $listed_examples->{"mcast"}) {
+    create_example(
+      ["mcast", "-oc", "mcast_example_output_files", "crp0.meme.html", "crp0.s"],
+      "mcast_example_output_files",
+      ["../../tests/common/crp0.meme.html", "../../tests/crp0.s"],
+      [\&test_html, "mcast.html", \&test_exists, "mcast.txt",
+        \&test_exists, "mcast.xml", \&test_exists, "cisml.xml"]);
+  }
+  # meme-chip
+  if ($negate_list xor $listed_examples->{"meme-chip"}) {
+    create_example(
+      ["meme-chip", "-oc", "memechip_example_output_files",
+        "-db", "JASPAR_CORE_2009.meme", "sample-dna-Klf1.fa"],
+      "memechip_example_output_files",
+      [{method => "wget", url => $data."JASPAR_CORE_2009.meme"}, "sample-dna-Klf1.fa"],
+      [\&test_html, "index.html"]);
+  }
+  # meme
+  if ($negate_list xor $listed_examples->{"meme"}) {
+    create_example(
+      ["meme", "crp0.s", "-oc", "meme_example_output_files",
+        "-dna", "-mod", "zoops", "-nmotifs", "3", "-revcomp"],
+      "meme_example_output_files", ["../../tests/crp0.s"],
+      [\&test_html, "meme.html", \&test_exists, "meme.txt", \&test_exists, "meme.xml"]);
+  }
+  # spamo
+  if ($negate_list xor $listed_examples->{"spamo"}) {
+    create_example(
+      ["spamo", "-oc", "spamo_example_output_files", "-png", "-primary", "MA0039.2", "sample-dna-Klf1.fa", 
+        "JASPAR_CORE_2009.meme", "JASPAR_CORE_2009.meme"],
+      "spamo_example_output_files",
+      ["sample-dna-Klf1.fa", {method => "wget", url => $data."JASPAR_CORE_2009.meme"}],
+      [\&test_html, "spamo.html", \&test_exists, "spamo.xml"]);
+  }
+  # tomtom
+  if ($negate_list xor $listed_examples->{"tomtom"}) {
+    create_example(
+      ["tomtom", "-oc", "tomtom_example_output_files", "-min-overlap", "5",
+        "-dist", "pearson", "-evalue", "-thresh", "10", "-no-ssc",
+        "STRGGTCAN.meme", "JASPAR_CORE_2009.meme"],
+      "tomtom_example_output_files", 
+      [{method => "wget", url => $data."STRGGTCAN.meme"}, 
+        {method => "wget", url => $data."JASPAR_CORE_2009.meme"}],
+      [\&test_html, "tomtom.html", \&test_exists, "tomtom.txt", \&test_exists, "tomtom.xml"]);
+  }
+}
+
+sub create_example {
+  my ($cmd, $output_directory, $inputs, $validation_tests) = @_;
+
+  my $example_area = abs_path(dirname(__FILE__));
+  print "Using example area $example_area\n";
+  chdir($example_area);
+
+  # create a temporary folder
+  my $work_area = tempdir("create_examples_XXXXXXXXXX", TMPDIR => 1);
+  print "Created working area $work_area\n";
+
+  # copy all required files into the work area
+  print "Copying inputs to working area\n";
+  for (my $i = 0; $i < scalar(@{$inputs}); $i++) {
+    my $input = $inputs->[$i];
+    if (ref $input eq "HASH") {
+      die("Input method undefined!\n") unless defined $input->{method};
+      if ($input->{method} eq "wget") {
+        my $wget_status = system("wget", "-nv", "-P", $work_area, $input->{url});
+        die("Wget failed!") if ($wget_status != 0);
+      } else {
+        die("Unknown input method!\n");
+      }
+    } elsif (ref $input eq "") {
+      # assume this is a file name relative to the current directory
+      my ($input_name, $input_path) = fileparse($input);
+      link $input, catfile($work_area, $input_name);
+    } else {
+      die("Unknown input file type!\n");
+    }
+  }
+
+  # change to work area
+  chdir($work_area);
+
+  # run program
+  print "Running program\n";
+  my $status;
+  if (ref $cmd->[0] eq "CODE") {
+    my @args = @{$cmd};
+    my $fn = shift @args;
+    $status = $fn->($output_directory, @args);
+  } else {
+    $status = system(@{$cmd});
+  }
+
+  # change back to where the examples are
+  chdir($example_area);
+
+  #check outputs
+  goto cleanup if $status;
+  for (my $i = 1; $i < scalar(@{$validation_tests}); $i += 2) {
+    my $test = $validation_tests->[$i-1];
+    my $file_name = $validation_tests->[$i];
+    unless ($test->(catfile($work_area, $output_directory, $file_name))) {
+      warn("Test failed on $file_name\n");
+      goto cleanup;
+    }
+  }
+
+  # replace example
+  print "Output tests pass, replacing $output_directory\n";
+  remove_tree(catdir($example_area, $output_directory));
+  move(catdir($work_area, $output_directory), catdir($example_area, $output_directory));
+
+  cleanup:
+  print "Deleting work area\n";
+  remove_tree($work_area);
+}
+
+sub tar_examples {
+
+}
+
+sub glam2scan_runner {
+  my ($out, @args) = @_;
+  my $status;
+  mkdir($out);
+  $status = system(join(" ", "glam2scan", @args)." > ".catfile($out, "glam2scan.txt"));
+  return $status if $status;
+  $status = system("glam2scan2html ".catfile($out, "glam2scan.txt")." > ".catfile($out, "glam2scan.html"));
+  return $status;
+}
+
+sub test_exists {
+  my ($file) = @_;
+  return (-e $file);
+}
+
+sub test_html {
+  my ($file) = @_;
+  # we assume the html is correct if it has a closing tag.
+  return !! `grep "</html>" $file 2> /dev/null | wc -l`;
 }
