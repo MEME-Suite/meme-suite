@@ -17,7 +17,7 @@ use Pod::Usage;
 
 create_examples [options] [list of examples to generate]
 
-  If no examples are listed then all will be generated.
+  If no examples are listed then all will be generated and a tar file will be created.
 
   Possible examples to generate are:
     centrimo
@@ -38,27 +38,47 @@ create_examples [options] [list of examples to generate]
     -help             displays this help message.
 =cut
 
+my @example_dirs = (
+  'centrimo_example_output_files',
+  'dreme_example_output_files',
+  'fimo_example_output_files',
+  'glam2_example_output_files',
+  'glam2scan_example_output_files',
+  'mast_example_output_files',
+  'mcast_example_output_files',
+  'meme_example_output_files',
+  'memechip_example_output_files',
+  'spamo_example_output_files',
+  'tomtom_example_output_files'
+);
 my $negate_list = 0; #FALSE
 my $tar = 0; #FALSE
 my $help = 0; #FALSE
 my %listed_examples = ();
 
 GetOptions("not" => \$negate_list, "tar" => \$tar, "help|?" => \$help) or pod2usage(2);
-
 pod2usage(1) if $help;
-
-$negate_list = 1 unless @ARGV;
-for (my $i = 0; $i < scalar(@ARGV); $i++) {
-  $listed_examples{$ARGV[$i]} = 1;
+if (@ARGV) {
+  for (my $i = 0; $i < scalar(@ARGV); $i++) {
+    $listed_examples{$ARGV[$i]} = 1;
+  }
+} else {
+  # no examples specified, so generate everything and tar it
+  $negate_list = 1;
+  $tar = 1;
 }
 
 create_examples($negate_list, \%listed_examples);
+tar_examples() if $tar;
+update_makefile();
+exit(0);
 
 sub create_examples {
   my ($negate_list, $listed_examples) = @_;
   my $data = "http://research.imb.uq.edu.au/~j.johnson/example_datasets/";
   # centrimo
   if ($negate_list xor $listed_examples->{"centrimo"}) {
+    print "Creating CentriMo example\n";
     create_example(
       ["centrimo", "-oc", "centrimo_example_output_files", "-local",
         "-ethresh", "1", "mm9_tss_500bp_sampled_1000.fa", "some_vertebrates.meme"],
@@ -70,6 +90,7 @@ sub create_examples {
   }
   # dreme
   if ($negate_list xor $listed_examples->{"dreme"}) {
+    print "Creating DREME example\n";
     create_example(
       ["dreme", "-oc", "dreme_example_output_files", "-png", "-p", "sample-dna-Klf1.fa"],
       "dreme_example_output_files", ["sample-dna-Klf1.fa"],
@@ -78,6 +99,7 @@ sub create_examples {
   }
   # fimo
   if ($negate_list xor $listed_examples->{"fimo"}) {
+    print "Creating FIMO example\n";
     create_example(
       ["fimo", "--oc", "fimo_example_output_files", "crp0.meme.html", "crp0.fasta"],
       "fimo_example_output_files",
@@ -89,6 +111,7 @@ sub create_examples {
   }
   # glam2
   if ($negate_list xor $listed_examples->{"glam2"}) {
+    print "Creating GLAM2 example\n";
     create_example(
       ["glam2", "-O", "glam2_example_output_files", "-M", "p", "At.fa"],
       "glam2_example_output_files", ["At.fa"],
@@ -96,6 +119,7 @@ sub create_examples {
   }
   # glam2scan -n 25 p aln /home/tbailey/trunk/INSTALLED/db/fasta_databases/c_elegans.aa
   if ($negate_list xor $listed_examples->{"glam2scan"}) {
+    print "Creating GLAM2Scan example\n";
     create_example(
       [\&glam2scan_runner, "p", "At.glam2", "At.fa"],
       "glam2scan_example_output_files",
@@ -104,6 +128,7 @@ sub create_examples {
   }
   # mast
   if ($negate_list xor $listed_examples->{"mast"}) {
+    print "Creating MAST example\n";
     create_example(
       ["mast", "-oc", "mast_example_output_files", "meme.adh.zoops", "adh.s"],
       "mast_example_output_files", ["../../tests/meme/meme.adh.zoops", "../../tests/adh.s"],
@@ -111,6 +136,7 @@ sub create_examples {
   }
   # mcast
   if ($negate_list xor $listed_examples->{"mcast"}) {
+    print "Creating MCAST example\n";
     create_example(
       ["mcast", "-oc", "mcast_example_output_files", "crp0.meme.html", "crp0.s"],
       "mcast_example_output_files",
@@ -118,8 +144,18 @@ sub create_examples {
       [\&test_html, "mcast.html", \&test_exists, "mcast.txt",
         \&test_exists, "mcast.xml", \&test_exists, "cisml.xml"]);
   }
+  # meme
+  if ($negate_list xor $listed_examples->{"meme"}) {
+    print "Creating MEME example\n";
+    create_example(
+      ["meme", "crp0.s", "-oc", "meme_example_output_files",
+        "-dna", "-mod", "zoops", "-nmotifs", "3", "-revcomp"],
+      "meme_example_output_files", ["../../tests/crp0.s"],
+      [\&test_html, "meme.html", \&test_exists, "meme.txt", \&test_exists, "meme.xml"]);
+  }
   # meme-chip
   if ($negate_list xor $listed_examples->{"meme-chip"}) {
+    print "Creating MEME-ChIP example\n";
     create_example(
       ["meme-chip", "-oc", "memechip_example_output_files",
         "-db", "JASPAR_CORE_2009.meme", "sample-dna-Klf1.fa"],
@@ -127,16 +163,9 @@ sub create_examples {
       [{method => "wget", url => $data."JASPAR_CORE_2009.meme"}, "sample-dna-Klf1.fa"],
       [\&test_html, "index.html"]);
   }
-  # meme
-  if ($negate_list xor $listed_examples->{"meme"}) {
-    create_example(
-      ["meme", "crp0.s", "-oc", "meme_example_output_files",
-        "-dna", "-mod", "zoops", "-nmotifs", "3", "-revcomp"],
-      "meme_example_output_files", ["../../tests/crp0.s"],
-      [\&test_html, "meme.html", \&test_exists, "meme.txt", \&test_exists, "meme.xml"]);
-  }
   # spamo
   if ($negate_list xor $listed_examples->{"spamo"}) {
+    print "Creating SpaMo example\n";
     create_example(
       ["spamo", "-oc", "spamo_example_output_files", "-png", "-primary", "MA0039.2", "sample-dna-Klf1.fa", 
         "JASPAR_CORE_2009.meme", "JASPAR_CORE_2009.meme"],
@@ -146,6 +175,7 @@ sub create_examples {
   }
   # tomtom
   if ($negate_list xor $listed_examples->{"tomtom"}) {
+    print "Creating Tomtom example\n";
     create_example(
       ["tomtom", "-oc", "tomtom_example_output_files", "-min-overlap", "5",
         "-dist", "pearson", "-evalue", "-thresh", "10", "-no-ssc",
@@ -228,7 +258,21 @@ sub create_example {
 }
 
 sub tar_examples {
+  system('tar -czf examples.tgz ' . join(' ', @example_dirs));
+}
 
+sub update_makefile {
+  # update examples.mk which is included by Makefile.am
+  system('echo "EXAMPLE_OUTPUT_FILES = \\\\" > examples.mk');
+  my $cmd = 'find ' . join(' ', @example_dirs) . q( -type f | sed -e 's/^/  /' -e '$q;s/$/ \\\\/' >> examples.mk);
+  system($cmd);
+  # must run automake in top level dir
+  my $example_area = abs_path(dirname(__FILE__));
+  chdir(catdir($example_area, '..', '..'));
+  # regenerate Makefile.in
+  system('automake doc/examples/Makefile');
+  # change back to examples dir
+  chdir($example_area);
 }
 
 sub glam2scan_runner {
@@ -251,3 +295,5 @@ sub test_html {
   # we assume the html is correct if it has a closing tag.
   return !! `grep "</html>" $file 2> /dev/null | wc -l`;
 }
+
+1;
