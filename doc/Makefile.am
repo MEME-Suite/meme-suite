@@ -132,7 +132,11 @@ COMMON_DOC = \
 # Set installation location for doc files.
 if WEBSITE
 MEME_DOC_DIR = $(WEBDIR)/doc
-MENU_PATH =
+MENU_PATH = menu-path-web.js
+install-data-hook:
+	cd $(MENU_DOC_DIR); \
+	mv menu-path-web.js menu-path.js
+
 else
 MEME_DOC_DIR = $(prefix)/doc
 MENU_PATH = menu-path.js

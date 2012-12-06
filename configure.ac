@@ -512,7 +512,6 @@ AC_CONFIG_FILES([Makefile \
     tests/tomtom/Makefile \
     tests/web/Makefile \
     website/Makefile \
-    website/doc/Makefile \
     website/cgi-bin/Makefile \
     website/html/Makefile \
     website/images/Makefile])
