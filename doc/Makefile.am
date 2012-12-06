@@ -56,6 +56,7 @@ COMMON_DOC = \
   compute-prior-dist.html \
   copyright.html \
   create-priors.html \
+  dmix-format.html \
   draw-mhmm.html \
   dreme.html \
   dreme-tutorial.html \
@@ -65,15 +66,15 @@ COMMON_DOC = \
   fasta-subsample.html \
   fimo.html \
   fitevd.html \
-  general-faq.html \
   gendb.html \
+  general-faq.html \
   getsize.html \
   glam2.html \
-  glam2_tut.html \
   glam2format.html \
   glam2mask.html \
   glam2scan.html \
   glam2_alphabet.html \
+  glam2_tut.html \
   GLAM2_method.pdf \
   godag-format.html \
   gomo.html \
@@ -91,7 +92,6 @@ COMMON_DOC = \
   meme-format.html \
   meme-install.html \
   meme-rename.html \
-  meme-suite-logo.js \
   meme-suite.css \
   meme-suite-docs.css \
   meme2meme.html \
@@ -101,6 +101,7 @@ COMMON_DOC = \
   mhmme.html \
   mhmm.html \
   mhmm2html.html \
+  mhmm-format.html \
   mhmmscan.html \
   mhmmscan-format.html \
   mhmms.html \
@@ -109,6 +110,7 @@ COMMON_DOC = \
   overview.html \
   pmp_bf.html \
   priority2meme.html \
+  psp-format.html \
   psp-gen.html \
   purge.html \
   qvalue.html \
