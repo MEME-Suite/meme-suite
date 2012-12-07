@@ -574,17 +574,22 @@
           </tr>
           <tr>
             <td class="popt">-x_branch</td><td></td>
-            <td>Perform x-branching. See the
+            <td><span class="experimental">Experimental</span>
+              Perform x-branching. This does a <a 
+                href="http://en.wikipedia.org/wiki/Beam_search">BEAM search</a>
+              and tests the actual words in the input as well as words at
+              hamming distance 1 at each successsive level of branching.</td>
+            <td>Normal branching search is performed. See the
             <a href="#branching_search">branching search</a> section for more
             details.</td>
-            <td></td>
           </tr>
           <tr>
             <td class="popt">-w_branch</td><td></td>
-            <td>Perform width branching. See the 
+            <td><span class="experimental">Experimental</span>
+              Perform width branching. This is not optimised.</td>
+            <td>Normal branching search is performed. See the 
             <a href="#branching_search">branching search</a> section for more
             details.</td>
-            <td></td>
           </tr>
           <tr>
             <td class="popt">-bfactor</td><td><span class="pdat">bf</span></td>
@@ -753,8 +758,6 @@
       seeds in the resulting new heap are added to the heap of best EM starts.
       The new heap is then used as the branch_heap for the next iteration of
       branching search.</p>
-
-      <p>By default MEME does not perform x-branching.</p>
 
     </div>
 

@@ -81,6 +81,16 @@ span.pskp {
   color: #B8B8B8;
 }
 
+span.experimental {
+  display: inline-block;
+  font-variant: small-caps;
+  padding: 1px;
+  border: 1px solid red;
+  color: red;
+  font-size: xx-small;
+  vertical-align: middle;
+}
+
 *.citation { 
   color: #002E0F;
   font-family: "Book Antiqua", "Palatino Linotype", serif;
