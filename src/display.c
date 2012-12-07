@@ -1182,33 +1182,29 @@ char *get_consensus(
   for (i=0; i < w; i++) {   /* position in motif */
     int maxj[MAXDEPTH];     /* array of max indices in Theta */
 
-    /* find N letters at position i with highest probability (in order) */
-    for (n = 0; n < N; n++) {   /* current depth */
-      double max = LITTLE;    /* current max probability */
-      for (j=0; j < alength; j++) { /* letter */
-  if (theta(i, j) > max) {
-    max = theta(i, j);    /* maximum probability */
-    maxj[n] = j;      /* current letter with n-th best prob */
-  }
+    /* sort letters at position i */
+    maxj[0] = 0;
+    for (j = 1; j < alength; j++) {
+      n = j;
+      while (n > 0 && theta(i, maxj[n-1]) < theta(i, j)) {
+        maxj[n] = maxj[n-1];
+        n--;
       }
-      theta(i, maxj[n]) = -theta(i, maxj[n]); /* tag this position as used */
-    }
-
-    /* restore theta */
-    for (n = 0; n < N; n++) {   /* current depth */
-      theta(i, maxj[n]) = -theta(i, maxj[n]);   /* untag */
+      maxj[n] = j;
     }
 
     /* set up the consensus strings for position i */
     for (n = 0; n < N; n++) {       /* current depth */
-      if (theta(i, maxj[n]) < min_prob) {
-        string[(n*w)+i] = (n==0 ? 'x' : ' '); /* below cutoff */
-      } else {
-        string[(n*w)+i] = alphabet[maxj[n]];  /* set n'th consensus */
-      }
+      if (n < alength) {
+        if (theta(i, maxj[n]) < min_prob) {
+          string[(n*w)+i] = (n==0 ? 'x' : ' '); /* below cutoff */
+        } else {
+          string[(n*w)+i] = alphabet[maxj[n]];  /* set n'th consensus */
+        }
+      } else string[(n*w)+i] = ' ';      
     }
   }
-  string[((N-1)*w)+i] = '\0';     /* terminate string */
+  string[N*w] = '\0';     /* terminate string */
 
   return string;
 } /* get_consensus */
