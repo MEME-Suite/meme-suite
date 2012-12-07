@@ -18,6 +18,7 @@ JS_FILES = \
   menu-path.js \
   motif_input.js \
   selectdb.js \
+  seqs.js \
   site.js \
   spamo.js \
   tomtom.js \

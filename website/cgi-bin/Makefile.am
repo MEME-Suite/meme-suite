@@ -47,6 +47,7 @@ MEME_FILES = \
   querystatus.pl \
   OpalServices.pm.in \
   OpalTypes.pm.in \
+  seqs-test.pl \
   spamo.pl \
   tomtom.pl \
   tomtom_request.pl
@@ -69,6 +70,8 @@ WEBSITE_TEMPLATES = \
   meme-chip.tmpl \
   meme-chip_verify.tmpl \
   motif_input.tmpl \
+  seqs.tmpl \
+  seqs-test.tmpl \
   spamo.tmpl \
   spamo_verify.tmpl \
   tomtom.tmpl \
@@ -99,6 +102,7 @@ WEBSITE_CGI = \
   OpalTypes.pm \
   process_request.cgi \
   querystatus.cgi \
+  seqs-test.cgi \
   spamo.cgi \
   tomtom.cgi \
   tomtom_request.cgi

@@ -1,0 +1,35 @@
+
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Seqs Test</title>
+    <link rel="shortcut icon" type="image/x-icon" href="../doc/images/memesuite_icon.ico">
+    <link rel="icon" type="image/png" href="../doc/images/memesuite_icon.png">
+    <link href="../site.css" rel="stylesheet" type="text/css" />
+    <script src="../doc/menu-path.js"></script>
+    <script src="../doc/menu.js"></script>
+    <script src="../site.js"></script>
+  </head>
+  <body>
+    <!-- Page starts -->
+    <h1>Test the seqs template</h1>
+    <div class="content_box">
+      <div class="meme">
+      <form method="POST" action="seqs-test.cgi" novalidate>
+        <fieldset>
+          <legend>Data Submission Form</legend>
+          <p class="meme">Perform motif discovery and enrichment on large DNA datasets.</p> 
+          <!-- sequences -->
+          <h2 class="meme">Input the sequences</h2>
+          <div class="subcontent">
+            <h4 class="meme">Enter DNA sequences in which you want to find motifs
+            <div class="help" onclick="help_popup(this, 'pop_sequences')"></div></h4>
+            <!-- TMPL_INCLUDE NAME="seqs.tmpl" -->
+          </div>
+        </fieldset>
+      </form>
+      </div>
+    </div>
+  </body>
+</html>
