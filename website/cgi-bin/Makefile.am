@@ -39,6 +39,7 @@ MEME_FILES = \
   meme.pl \
   meme-chip.pl \
   get_db_list.pl \
+  get_rsat_organisms.pl \
   glam2.pl \
   glam2scan.pl \
   meme_request.pl \
@@ -91,6 +92,7 @@ WEBSITE_CGI = \
   meme-chip.cgi \
   meme_request.cgi \
   get_db_list.cgi \
+  get_rsat_organisms.cgi \
   glam2.cgi\
   glam2scan.cgi \
   OpalServices.pm \
