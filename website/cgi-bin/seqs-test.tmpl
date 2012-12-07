@@ -24,8 +24,14 @@
           <h2 class="meme">Input the sequences</h2>
           <div class="subcontent">
             <h4 class="meme">Enter DNA sequences in which you want to find motifs
-            <div class="help" onclick="help_popup(this, 'pop_sequences')"></div></h4>
-            <!-- TMPL_INCLUDE NAME="seqs.tmpl" -->
+            <div class="help"></div></h4>
+            <!-- TMPL_VAR NAME=seqs1 -->
+          </div>
+          <h2 class="meme">Input Different sequences</h2>
+          <div class="subcontent">
+            <h4 class="meme">Enter some more sequences, for some reason...
+            <div class="help"></div></h4>
+            <!-- TMPL_VAR NAME=seqs2 -->
           </div>
         </fieldset>
       </form>

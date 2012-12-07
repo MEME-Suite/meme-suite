@@ -6,6 +6,7 @@ use warnings;
 use lib qw(@PERLLIBDIR@);
 
 use CGI qw(:standard);
+use HTML::Template;
 
 # Setup logging
 my $logger = undef;
@@ -45,11 +46,16 @@ sub display_form {
   my ($q) = @_;
 
   #open the template
-  my $template = HTML::Template->new(filename => 'seqs-test.tmpl');
+  my $seqs_template = HTML::Template->new(filename => 'seqs.tmpl');
+  my $page_template = HTML::Template->new(filename => 'seqs-test.tmpl');
 
   #fill in parameters
+  $seqs_template->param(test => "Include 1");
+  $page_template->param(seqs1 => $seqs_template->output);
+  $seqs_template->param(test => "Include 2");
+  $page_template->param(seqs2 => $seqs_template->output);
 
   #output the html
-  print $q->header, $template->output;
+  print $q->header, $page_template->output;
 }
 
