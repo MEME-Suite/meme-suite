@@ -157,6 +157,7 @@ sub make_plots {
 
   # make the requested types of plots
   foreach $type (split(//, $types)) {
+    #print STDERR "plot-usage -name $pgm -$type\n";
     system("cat @files | plot-usage -name $pgm -$type");
   }
 
