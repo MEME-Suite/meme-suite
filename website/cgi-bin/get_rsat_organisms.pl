@@ -4,8 +4,8 @@ use strict;
 use warnings;
 
 use CGI;
-use SOAP::WSDL; ## Requires version 2.0 or later of SOAP::WSDL
-use MyInterfaces::RSATWebServices::RSATWSPortType;
+use HTML::Parser;
+use LWP::UserAgent;
 
 # Setup logging
 my $logger = undef;
@@ -34,32 +34,62 @@ $CGI::DISABLE_UPLOADS = 1; # Disallow file uploads
 $logger->trace("Done get_rsat_organisms CGI") if $logger;
 exit(0);
 
+sub start_elem {
+  my ($organisms_ref, $in_organisms_ref, $tagname, $attrs) = @_;
+  if ($tagname eq 'select') {
+    if ($attrs->{'name'} eq 'organism') {
+      ${$in_organisms_ref} = 1;
+    }
+  } elsif ($tagname eq 'option') {
+    if (${$in_organisms_ref}) {
+      push(@{$organisms_ref}, $attrs->{value});
+    }
+  }
+}
+
+sub end_elem {
+  my ($in_organisms_ref, $tagname) = @_;
+  if ($tagname eq 'select') {
+    ${$in_organisms_ref} = 0;
+  }
+}
 sub process_request {
   $logger->trace("call process_request") if $logger;
   my $cgi = CGI->new;
 
-  # WSDL location
-  my $server = 'http://rsat.scmbb.ulb.ac.be/rsat/web_services';
+  my $url = 'http://rsat.ulb.ac.be/rsat/retrieve-ensembl-seq_form.cgi';
 
-  # Service call
-  my $soap=MyInterfaces::RSATWebServices::RSATWSPortType->new();
+  my $in_organisms = 0;
+  my @organisms = ();
 
-  # Service arguments
-  my %args = (output => 'client', format => 'tab');
+  # Create a user agent object
+  my $ua = LWP::UserAgent->new;
 
-  # Send the request to the server
-  my $som = $soap->supported_organisms({'request' => \%args});
-
+  my $response = $ua->get($url);
+  die $response->status_line unless $response->is_success;
   # Respond with the result
-  unless ($som) {
-    $logger->error("Bad response from supported_organisms SOAP call. Fault code: ", 
-      $som->get_faultcode(), " Fault message: ", $som->get_faultstring()) if $logger;
+  unless ($response->is_success) {
+    $logger->error("Bad response from retrieve-ensembl-seq_form.cgi - " . $response->status_line) if $logger;
     print $cgi->header(-type=>'text/plain',-status=>'502 Bad Gateway',-charset=>'utf-8',-expires=>'now');
-    printf "A fault (%s) occured: %s\n", $som->get_faultcode(), $som->get_faultstring();
-  } else {
-    $logger->trace("Good response from supported_organisms SOAP call.") if $logger;
-    print $cgi->header(-type=>'text/plain',-expires=>'+1d',-charset=>'utf-8');
-    my $results = $som->get_response();
-    print $results->get_client();
+    print "Failed to read the list of Ensembl Organsims\n", $response->status_line, "\n";
+    return;
+  }
+  my $p = HTML::Parser->new(api_version => 3,
+    start_h => [sub {&start_elem(\@organisms, \$in_organisms, @_);}, 'tagname,attr'],
+    end_h => [sub {&end_elem(\$in_organisms, @_);}, 'tagname']);
+  $p->report_tags('select', 'option');
+  $p->parse($response->decoded_content);
+
+  unless(@organisms) {
+    $logger->error("Bad response from retrieve-ensembl-seq_form.cgi - No organisms parsed!") if $logger;
+    print $cgi->header(-type=>'text/plain',-status=>'502 Bad Gateway',-charset=>'utf-8',-expires=>'now');
+    print "Failed to read the list of Ensembl Organsims\nNo organisms parsed!\n";
+    return;
+  }
+  
+  $logger->trace("Good response from retrieve-ensembl-seq_form.cgi - " . scalar(@organisms) . " parsed!" ) if $logger;
+  print $cgi->header(-type=>'text/plain',-expires=>'+1d',-charset=>'utf-8');
+  for (my $i = 0; $i < scalar(@organisms); $i++) {
+    print $organisms[$i], "\n";
   }
 }
