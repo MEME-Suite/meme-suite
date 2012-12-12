@@ -24,27 +24,22 @@ struct data_block_reader {
   void *data; // Implementation specific data
 
   // Pointers to implementation specific functions
-  void (*free_data_block_reader)(DATA_BLOCK_READER_T *reader);
+  void (*free)(DATA_BLOCK_READER_T *reader);
 
-  BOOLEAN_T (*close_data_block_reader)(DATA_BLOCK_READER_T *reader);
+  BOOLEAN_T (*close)(DATA_BLOCK_READER_T *reader);
 
-  BOOLEAN_T (*reset_data_block_reader)(
-    DATA_BLOCK_READER_T *reader
-  );
+  BOOLEAN_T (*reset)(DATA_BLOCK_READER_T *reader);
 
-  BOOLEAN_T (*get_next_block_from_data_block_reader)(
+  BOOLEAN_T (*is_eof)(DATA_BLOCK_READER_T *reader);
+
+  BOOLEAN_T (*get_next_block)(
     DATA_BLOCK_READER_T *reader,
     DATA_BLOCK_T *data_block
   );
   
-  BOOLEAN_T (*go_to_next_sequence_in_data_block_reader)(
-    DATA_BLOCK_READER_T *reader
-  );
+  BOOLEAN_T (*go_to_next_sequence)(DATA_BLOCK_READER_T *reader);
 
-  BOOLEAN_T (*get_seq_name_from_data_block_reader)(
-    DATA_BLOCK_READER_T *reader,
-    char **sequence
-  );
+  BOOLEAN_T (*get_seq_name)( DATA_BLOCK_READER_T *reader, char **sequence);
 };
 
 /******************************************************************************
@@ -56,33 +51,26 @@ struct data_block_reader {
  *****************************************************************************/
 DATA_BLOCK_READER_T *new_data_block_reader(
   void *data,
-  void (*free_data_block_reader)(DATA_BLOCK_READER_T *reader),
-  BOOLEAN_T (*close_data_block_reader)(DATA_BLOCK_READER_T *reader),
-  BOOLEAN_T (*reset_data_block_reader)(
-    DATA_BLOCK_READER_T *reader
-  ),
-  BOOLEAN_T (*get_next_block_from_data_block_reader)(
+  void (*free)(DATA_BLOCK_READER_T *reader),
+  BOOLEAN_T (*close)(DATA_BLOCK_READER_T *reader),
+  BOOLEAN_T (*reset)(DATA_BLOCK_READER_T *reader),
+  BOOLEAN_T (*is_eof)(DATA_BLOCK_READER_T *reader),
+  BOOLEAN_T (*get_next_block)(
     DATA_BLOCK_READER_T *reader, 
     DATA_BLOCK_T *data_block 
   ),
-  BOOLEAN_T (*go_to_next_sequence_in_data_block_reader)(
-    DATA_BLOCK_READER_T *reader),
-  BOOLEAN_T (*get_seq_name_from_data_block_reader)(
-    DATA_BLOCK_READER_T *reader, 
-    char **sequence
-  )
+  BOOLEAN_T (*go_to_next_sequence)(DATA_BLOCK_READER_T *reader),
+  BOOLEAN_T (*get_seq_name)(DATA_BLOCK_READER_T *reader, char **sequence)
 ) {
   DATA_BLOCK_READER_T *reader = mm_malloc(sizeof(DATA_BLOCK_READER_T) * 1);
   reader->data = data;
-  reader->free_data_block_reader = free_data_block_reader;
-  reader->close_data_block_reader = close_data_block_reader;
-  reader->reset_data_block_reader = reset_data_block_reader;
-  reader->get_next_block_from_data_block_reader 
-    = get_next_block_from_data_block_reader;
-  reader->go_to_next_sequence_in_data_block_reader 
-    = go_to_next_sequence_in_data_block_reader;
-  reader->get_seq_name_from_data_block_reader 
-    = get_seq_name_from_data_block_reader;
+  reader->free = free;
+  reader->close = close;
+  reader->reset = reset;
+  reader->is_eof = is_eof;
+  reader->get_next_block = get_next_block;
+  reader->go_to_next_sequence = go_to_next_sequence;
+  reader->get_seq_name = get_seq_name;
   return reader;
 }
 
@@ -90,7 +78,7 @@ DATA_BLOCK_READER_T *new_data_block_reader(
  * This function frees an instanace of the data block reader UDT.
  *****************************************************************************/
 void free_data_block_reader(DATA_BLOCK_READER_T *reader) {
-  reader->free_data_block_reader(reader);
+  reader->free(reader);
   myfree(reader);
 }
 
@@ -100,10 +88,10 @@ void free_data_block_reader(DATA_BLOCK_READER_T *reader) {
  * Returns TRUE if successful, FALSE otherwize.
  *****************************************************************************/
 BOOLEAN_T close_data_block_reader(DATA_BLOCK_READER_T *reader) {
-  if (reader->close_data_block_reader == NULL) {
+  if (reader->close == NULL) {
     die("Data block reader doesn't support close!\n");
   }
-  return reader->close_data_block_reader(reader);
+  return reader->close(reader);
 }
 
 /******************************************************************************
@@ -115,10 +103,18 @@ BOOLEAN_T close_data_block_reader(DATA_BLOCK_READER_T *reader) {
  * Returns TRUE if successful, FALSE otherwize.
  *****************************************************************************/
 BOOLEAN_T reset_data_block_reader(DATA_BLOCK_READER_T *reader) {
-  if (reader->reset_data_block_reader == NULL) {
+  if (reader->reset == NULL) {
     die("Data block reader doesn't support reset!\n");
   }
-  return reader->reset_data_block_reader(reader);
+  return reader->reset(reader);
+}
+
+/******************************************************************************
+ * This function returns a boolean indicating whether the reader has reached
+ * the end of the data file.
+ *****************************************************************************/
+BOOLEAN_T *is_block_reader_eof(DATA_BLOCK_READER_T *reader) {
+  return reader->is_eof(reader);
 }
 
 /******************************************************************************
@@ -132,10 +128,10 @@ BOOLEAN_T reset_data_block_reader(DATA_BLOCK_READER_T *reader) {
 BOOLEAN_T go_to_next_sequence_in_data_block_reader(
   DATA_BLOCK_READER_T *reader
 ) {
-  if (reader->go_to_next_sequence_in_data_block_reader == NULL) {
+  if (reader->go_to_next_sequence == NULL) {
     die("Data block reader doesn't support go_to_next_sequence!\n");
   }
-  return reader->go_to_next_sequence_in_data_block_reader(reader);
+  return reader->go_to_next_sequence(reader);
 }
 
 /******************************************************************************
@@ -150,13 +146,13 @@ BOOLEAN_T get_seq_name_from_data_block_reader(
   DATA_BLOCK_READER_T *reader, 
   char **sequence // OUT
 ) {
-  if (reader->get_seq_name_from_data_block_reader == NULL) {
+  if (reader->get_seq_name == NULL) {
     die(
       "Data block reader doesn't support "
       "get_seq_name_from_data_block_reader_from_data_block_reader!\n"
     );
   }
-  return reader->get_seq_name_from_data_block_reader(reader, sequence);
+  return reader->get_seq_name(reader, sequence);
 }
 
 /******************************************************************************
@@ -170,10 +166,10 @@ BOOLEAN_T get_next_block_from_data_block_reader(
   DATA_BLOCK_READER_T *reader, 
   DATA_BLOCK_T *data_block // OUT
 ) {
-  if (reader->get_next_block_from_data_block_reader == NULL) {
+  if (reader->get_next_block == NULL) {
     die("Data block reader doesn't support get_next_data_block!\n");
   }
-  return reader->get_next_block_from_data_block_reader(reader, data_block);
+  return reader->get_next_block(reader, data_block);
 }
 
 /******************************************************************************
@@ -188,3 +184,4 @@ BOOLEAN_T get_next_block_from_data_block_reader(
 void *get_data_block_reader_data(DATA_BLOCK_READER_T *reader) {
   return reader->data;
 }
+

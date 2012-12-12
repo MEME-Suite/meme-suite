@@ -487,7 +487,7 @@ int main(int argc, char *argv[]) {
   }
 
   // Open the wiggle file as a wiggle file reader
-  WIGGLE_READER *reader = create_wiggle_reader(options.wiggle_filename);
+  WIGGLE_READER *reader = new_wiggle_reader(options.wiggle_filename);
 
   double min_value = NaN();
   double max_value = NaN();

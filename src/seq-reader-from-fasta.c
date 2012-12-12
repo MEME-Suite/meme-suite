@@ -39,8 +39,9 @@ typedef struct seq_reader_from_fasta {
 
 DATA_BLOCK_READER_T *new_seq_reader_from_fasta(ALPH_T alph, const char *filename);
 void free_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader);
-BOOLEAN_T close_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader);
+BOOLEAN_T seq_reader_from_fasta_is_eof(DATA_BLOCK_READER_T *reader);
 BOOLEAN_T reset_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader);
+BOOLEAN_T close_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader);
 BOOLEAN_T read_seq_header_from_seq_reader_from_fasta(
   SEQ_READER_FROM_FASTA_T *fasta_reader
 );
@@ -90,6 +91,7 @@ DATA_BLOCK_READER_T *new_seq_reader_from_fasta(ALPH_T alph, const char *filename
     free_seq_reader_from_fasta,
     close_seq_reader_from_fasta,
     reset_seq_reader_from_fasta,
+    seq_reader_from_fasta_is_eof,
     get_next_data_block_from_seq_reader_from_fasta,
     go_to_next_sequence_in_seq_reader_from_fasta,
     get_seq_name_from_seq_reader_from_fasta
@@ -152,6 +154,16 @@ BOOLEAN_T reset_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader) {
   fasta_reader->current_position = -1;
   fasta_reader->at_start_of_line = TRUE;
   return TRUE;
+}
+
+/******************************************************************************
+ * This function reports on whether a prior reader has reached EOF
+ * Returns TRUE if the reader is at EOF
+ *****************************************************************************/
+BOOLEAN_T seq_reader_from_fasta_is_eof(DATA_BLOCK_READER_T *reader) {
+  SEQ_READER_FROM_FASTA_T *fasta_reader 
+    = (SEQ_READER_FROM_FASTA_T *) get_data_block_reader_data(reader);
+  return feof(fasta_reader->fasta_file) ? TRUE : FALSE;
 }
 
 /******************************************************************************

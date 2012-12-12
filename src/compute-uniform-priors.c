@@ -48,7 +48,7 @@ int main(int argc, char *argv[]) {
     while (go_to_next_sequence_in_data_block_reader(prior_reader) != FALSE) {
       while (get_next_block_from_data_block_reader(prior_reader, prior_block) != FALSE) {
         num_priors += get_num_read_into_data_block(prior_block);
-        sum_priors += *get_prior_from_data_block(prior_block);
+        sum_priors += get_prior_from_data_block(prior_block);
       }
     }
     uniform_prior = sum_priors / num_priors;

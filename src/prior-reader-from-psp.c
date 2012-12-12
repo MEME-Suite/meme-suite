@@ -19,38 +19,32 @@
 
 typedef struct psp_data_block_reader {
   BOOLEAN_T at_start_of_line;
-  int current_position;
   char* filename;
   size_t filename_len; // Includes trailing '\0'
   size_t filename_buffer_len;
   char* sequence_header;
   size_t sequence_header_len; // Includes trailing '\0'
   size_t sequence_buffer_len;
-  char* sequence_name;
   size_t sequence_name_len;
   FILE *psp_file;
+  size_t current_position;
+  char* sequence_name;
 } PSP_DATA_BLOCK_READER_T;
 
 // Forward declarations
 
+// "Virtual" functions for DATA_BLOCK_READER
 DATA_BLOCK_READER_T *new_prior_reader_from_psp(const char *filename);
-void free_prior_reader_from_psp(DATA_BLOCK_READER_T *reader);
-BOOLEAN_T close_prior_reader_from_psp(DATA_BLOCK_READER_T *reader);
+BOOLEAN_T get_next_data_block_from_psp(DATA_BLOCK_READER_T *reader, DATA_BLOCK_T *data_block);
+BOOLEAN_T go_to_next_sequence_in_psp(DATA_BLOCK_READER_T *reader);
+BOOLEAN_T get_seq_name_from_psp(DATA_BLOCK_READER_T *reader, char **name /*OUT*/);
+BOOLEAN_T prior_reader_from_psp_is_eof(DATA_BLOCK_READER_T *reader);
 BOOLEAN_T reset_prior_reader_from_psp(DATA_BLOCK_READER_T *reader);
-BOOLEAN_T read_seq_header_from_prior_reader_from_psp(
-  PSP_DATA_BLOCK_READER_T *psp_reader
-);
-BOOLEAN_T get_seq_name_from_prior_reader_from_psp(
-  DATA_BLOCK_READER_T *reader, 
-  char **name // OUT
-);
-BOOLEAN_T go_to_next_sequence_in_prior_reader_from_psp(
-  DATA_BLOCK_READER_T *reader
-);
-BOOLEAN_T get_next_data_block_from_prior_reader_from_psp(
-  DATA_BLOCK_READER_T *reader, 
-  DATA_BLOCK_T *data_block
-);
+BOOLEAN_T close_prior_reader_from_psp(DATA_BLOCK_READER_T *reader);
+void free_prior_reader_from_psp(DATA_BLOCK_READER_T *reader);
+
+// Functions peculiar to PSP reader
+BOOLEAN_T read_seq_header_from_psp(PSP_DATA_BLOCK_READER_T *psp_reader);
 static BOOLEAN_T parse_genomic_coordinates(PSP_DATA_BLOCK_READER_T *psp_reader);
 static BOOLEAN_T parse_seq_name(PSP_DATA_BLOCK_READER_T *psp_reader);
 
@@ -77,14 +71,16 @@ DATA_BLOCK_READER_T *new_prior_reader_from_psp(const char *filename) {
     );
   }
 
+  // Setup "Virtual" function table
   DATA_BLOCK_READER_T *reader = new_data_block_reader(
     (void *) psp_reader,
     free_prior_reader_from_psp,
     close_prior_reader_from_psp,
     reset_prior_reader_from_psp,
-    get_next_data_block_from_prior_reader_from_psp,
-    go_to_next_sequence_in_prior_reader_from_psp,
-    get_seq_name_from_prior_reader_from_psp
+    prior_reader_from_psp_is_eof,
+    get_next_data_block_from_psp,
+    go_to_next_sequence_in_psp,
+    get_seq_name_from_psp
   );
   return reader;
 }
@@ -142,6 +138,16 @@ BOOLEAN_T reset_prior_reader_from_psp(DATA_BLOCK_READER_T *reader) {
 }
 
 /******************************************************************************
+ * This function reports on whether a prior reader has reached EOF
+ * Returns TRUE if the reader is at EOF
+ *****************************************************************************/
+BOOLEAN_T prior_reader_from_psp_is_eof(DATA_BLOCK_READER_T *reader) {
+  PSP_DATA_BLOCK_READER_T *psp_reader 
+    = (PSP_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
+  return feof(psp_reader->psp_file) ? TRUE : FALSE;
+}
+
+/******************************************************************************
  * Read from the current position to the end of the current line.
  * Current position is assumed to be start of a new sequence.
  *
@@ -149,7 +155,7 @@ BOOLEAN_T reset_prior_reader_from_psp(DATA_BLOCK_READER_T *reader) {
  * EOF reached before the terminal newline was found. Dies if other errors
  * are encountered.
  *****************************************************************************/
-BOOLEAN_T read_seq_header_from_prior_reader_from_psp(
+BOOLEAN_T read_seq_header_from_psp(
   PSP_DATA_BLOCK_READER_T *psp_reader
 ) {
 
@@ -219,7 +225,7 @@ BOOLEAN_T read_seq_header_from_prior_reader_from_psp(
  * Returns TRUE if successful, FALSE if there is no current sequence, as 
  * at the start of the file.
  *****************************************************************************/
-BOOLEAN_T get_seq_name_from_prior_reader_from_psp(
+BOOLEAN_T get_seq_name_from_psp(
   DATA_BLOCK_READER_T *reader, 
   char **name // OUT
 ) {
@@ -245,7 +251,7 @@ BOOLEAN_T get_seq_name_from_prior_reader_from_psp(
  * EOF reached before the next sequence was found. Dies if other errors
  * encountered.
  *****************************************************************************/
-BOOLEAN_T go_to_next_sequence_in_prior_reader_from_psp(
+BOOLEAN_T go_to_next_sequence_in_psp(
   DATA_BLOCK_READER_T *reader
 ) {
   BOOLEAN_T result = FALSE;
@@ -267,7 +273,7 @@ BOOLEAN_T go_to_next_sequence_in_prior_reader_from_psp(
   // At this point c is '>' or EOF
   if (c == '>') {
     BOOLEAN_T found_genomic_coordinates = FALSE;
-    result = read_seq_header_from_prior_reader_from_psp(psp_reader);
+    result = read_seq_header_from_psp(psp_reader);
     if (result == TRUE) {
       // Look for genomic coordinates in header
       found_genomic_coordinates = parse_genomic_coordinates(psp_reader);
@@ -301,7 +307,7 @@ BOOLEAN_T go_to_next_sequence_in_prior_reader_from_psp(
   return result;
 }
 
-BOOLEAN_T get_next_data_block_from_prior_reader_from_psp(
+BOOLEAN_T get_next_data_block_from_psp(
   DATA_BLOCK_READER_T *reader, 
   DATA_BLOCK_T *data_block
 ) {
@@ -313,9 +319,6 @@ BOOLEAN_T get_next_data_block_from_prior_reader_from_psp(
 
   PSP_DATA_BLOCK_READER_T *psp_reader 
     = (PSP_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
-
-  double *output_prior = get_prior_from_data_block(data_block);
-  *output_prior = NaN();
 
   int c = 0;
 
@@ -384,7 +387,7 @@ BOOLEAN_T get_next_data_block_from_prior_reader_from_psp(
       ) {
         die("File %s contains invalid prior value: %s\n", psp_reader->filename, buffer);
       }
-      *output_prior = prior;
+      set_prior_in_data_block(data_block, prior);
       num_read = 1;
       ++psp_reader->current_position;
       result = TRUE;

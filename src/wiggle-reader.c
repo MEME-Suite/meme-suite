@@ -368,7 +368,7 @@ static void parse_wiggle_value_line(
   }
 }
 
-WIGGLE_READER *create_wiggle_reader(const char *filename) {
+WIGGLE_READER *new_wiggle_reader(const char *filename) {
 
     // Allocate reader
     WIGGLE_READER *reader = mm_malloc(sizeof(WIGGLE_READER));
@@ -445,7 +445,7 @@ BOOLEAN_T get_next_wiggle_record(
 
     if (result == TRUE) {
       parse_wiggle_value_line(reader, line, start, value, *first_record);
-      *chrom = reader->chrom;
+      *chrom = strdup(reader->chrom);
       *step = reader->step;
       *span = reader->span;
       myfree(line);

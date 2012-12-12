@@ -19,7 +19,7 @@ typedef enum { FIXED_WIGGLE_FMT, VAR_WIGGLE_FMT, BIGWIG_FMT, INVALID_FMT } INPUT
 
 typedef struct wiggle_reader WIGGLE_READER;
 
-WIGGLE_READER *create_wiggle_reader(const char *filename);
+WIGGLE_READER *new_wiggle_reader(const char *filename);
 
 void free_wiggle_reader(WIGGLE_READER *reader);
 

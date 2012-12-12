@@ -28,17 +28,16 @@ typedef struct data_block_reader DATA_BLOCK_READER_T;
  *****************************************************************************/
 DATA_BLOCK_READER_T *new_data_block_reader(
   void *data,
-  void (*free_data_block_reader)(DATA_BLOCK_READER_T *reader),
-  BOOLEAN_T (*close_data_block_reader)(DATA_BLOCK_READER_T *reader),
-  BOOLEAN_T (*reset_data_block_reader)(DATA_BLOCK_READER_T *reader),
-  BOOLEAN_T (*get_next_block_from_data_block_reader)(
+  void (*free)(DATA_BLOCK_READER_T *reader),
+  BOOLEAN_T (*close)(DATA_BLOCK_READER_T *reader),
+  BOOLEAN_T (*reset)(DATA_BLOCK_READER_T *reader),
+  BOOLEAN_T (*is_eof)(DATA_BLOCK_READER_T *reader),
+  BOOLEAN_T (*get_next_block)(
     DATA_BLOCK_READER_T *reader, 
     DATA_BLOCK_T *data_block 
   ),
-  BOOLEAN_T (*go_to_next_sequence_data_block_reader)(
-    DATA_BLOCK_READER_T *reader
-  ),
-  BOOLEAN_T (*get_seq_name_from_data_block_reader)(
+  BOOLEAN_T (*go_to_next_sequence)(DATA_BLOCK_READER_T *reader),
+  BOOLEAN_T (*get_seq_name)(
     DATA_BLOCK_READER_T *reader, 
     char **sequence
   )
@@ -65,6 +64,12 @@ BOOLEAN_T close_data_block_reader(DATA_BLOCK_READER_T *reader);
  * Returns TRUE if successful, FALSE otherwize.
  *****************************************************************************/
 BOOLEAN_T reset_data_block_reader(DATA_BLOCK_READER_T *reader);
+
+/******************************************************************************
+ * This function returns a boolean indicating whether the reader has reached
+ * the end of the data file.
+ *****************************************************************************/
+BOOLEAN_T *is_block_reader_eof(DATA_BLOCK_READER_T *reader);
 
 /******************************************************************************
  * This function directs the data block reader to advance to the next

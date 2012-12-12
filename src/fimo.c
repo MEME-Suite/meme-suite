@@ -23,11 +23,13 @@
 #include "projrel.h"
 #include "pssm.h"
 #include "prior-reader-from-psp.h"
+#include "prior-reader-from-wig.h"
 #include "reservoir.h"
 #include "seq-reader-from-fasta.h"
 #include "simple-getopt.h"
 #include "string-list.h"
 #include "utils.h"
+#include "wiggle-reader.h"
 #include "xml-util.h"
 
 char* program_name = "fimo";
@@ -385,6 +387,114 @@ static void process_command_line(
 
 }
 
+/********************************************************
+* Read priors from the priors file.
+*
+* We read priors from the file until we find priors for
+* the named sequence. We continue reading priors until
+* we find one with position greater than or equal to
+* the given posiion. If we find a prior block which includes
+* the given position we return the value of that prior block.
+* otherwise we return NaN.
+*
+* If we reach the end of the prior file we set a flag
+* and short circuit all further calls to the function
+* so that the prior is always set to NaN.
+********************************************************/
+void get_prior_from_data_block_reader(
+  DATA_BLOCK_READER_T *psp_reader,
+  const char *seq_name,
+  size_t position,
+  double *prior
+) {
+
+  static DATA_BLOCK_T *psp_block = NULL;
+  static char *psp_seq_name = NULL;
+  static size_t starting_pos = 0;
+  static size_t ending_pos = 0;
+  static size_t block_size = 0;
+  static BOOLEAN_T reached_end_of_priors = FALSE;
+
+  if (psp_block == NULL) {
+
+    // Get first prior block
+    psp_block = new_prior_block();
+    if (get_next_block_from_data_block_reader(psp_reader, psp_block) == FALSE) {
+      die("Unable to retreive block of priors.");
+    }
+    else {
+      if (get_seq_name_from_data_block_reader(psp_reader, &psp_seq_name) == FALSE) {
+        die("Unable to retreive sequence name from priors input.");
+      }
+      starting_pos = get_start_pos_for_data_block(psp_block);
+      block_size = get_num_read_into_data_block(psp_block);
+      ending_pos = starting_pos + block_size - 1;
+    }
+
+  }
+
+  *prior = NaN();
+
+  if (reached_end_of_priors == FALSE) {
+
+    // Keep reading blocks until we find one for the current sequence.
+    while (strcmp(seq_name, psp_seq_name) != 0) {
+      if (get_next_block_from_data_block_reader(psp_reader, psp_block) == FALSE) {
+        // Ran out of priors
+        fprintf(
+          stderr,
+          "Reached end of priors while processing sequence %s.\n"
+          "All remaining priors will assumed to be NaN.\n",
+          seq_name
+        );
+        reached_end_of_priors = TRUE;
+        break;
+      }
+      else {
+        if (get_seq_name_from_data_block_reader(psp_reader, &psp_seq_name) == FALSE) {
+          die("Unable to retreive sequence name from priors input.");
+        }
+        starting_pos = get_start_pos_for_data_block(psp_block);
+        block_size = get_num_read_into_data_block(psp_block);
+        ending_pos = starting_pos + block_size - 1;
+      }
+    }
+  }
+
+  if (reached_end_of_priors == FALSE) {
+
+    // We've found the appropriate sequence, now find the correct position 
+    while (strcmp(seq_name, psp_seq_name) == 0 && (starting_pos < position)) {
+      if (get_next_block_from_data_block_reader(psp_reader, psp_block) == FALSE) {
+        // Ran out of priors
+        fprintf(
+          stderr,
+          "Reached end of priors while processing sequence %s.\n"
+          "All remaining priors will assumed to be NaN.\n",
+          seq_name
+        );
+        reached_end_of_priors = TRUE;
+        break;
+      }
+      else {
+        if (get_seq_name_from_data_block_reader(psp_reader, &psp_seq_name) == FALSE) {
+          die("Unable to retreive sequence name from priors input.");
+        }
+        starting_pos = get_start_pos_for_data_block(psp_block);
+        block_size = get_num_read_into_data_block(psp_block);
+        ending_pos = starting_pos + block_size - 1;
+      }
+    }
+
+    if (strcmp(seq_name, psp_seq_name) == 0 && starting_pos <= position && position <= ending_pos) {
+      // Found prior for position
+      *prior = get_prior_from_data_block(psp_block);
+    }
+
+  }
+
+}
+
 /**********************************************
 * Read the motifs from the motif file.
 **********************************************/
@@ -478,7 +588,7 @@ void fimo_record_score(
 static inline BOOLEAN_T score_motif_site(
   FIMO_OPTIONS_T *options,
   char *seq,
-  double *prior,
+  double prior,
   PSSM_T *pssm,
   double *pvalue, // OUT
   double *score // OUT
@@ -511,12 +621,12 @@ static inline BOOLEAN_T score_motif_site(
     int w = pssm->w;
     *score = get_unscaled_pssm_score(scaled_log_odds, pssm);
 
-    if (prior != NULL) {
+    if (!isnan(prior)) {
       // Use the prior to adjust the motif site score.
       // Using the log-odds prior increases the width
       // of the scaled score table by 1.
       ++w;
-      double prior_log_odds = (options->alpha) * (*prior);
+      double prior_log_odds = (options->alpha) * prior;
       prior_log_odds = my_log2(prior_log_odds / (1.0L - prior_log_odds));
       *score += prior_log_odds;
       scaled_log_odds = raw_to_scaled(*score, w, pssm->scale, pssm->offset);
@@ -606,16 +716,12 @@ static long fimo_score_sequence(
 
   // Score and record each possible motif site in the sequence
   DATA_BLOCK_T *seq_block = new_sequence_block(pssm->w);
-  DATA_BLOCK_T *psp_block = NULL;
-  if (psp_reader != NULL) {
-    psp_block = new_prior_block();
-  }
 
   while (get_next_block_from_data_block_reader(fasta_reader, seq_block) != FALSE) {
 
     FIMO_MATCH_T fwd_match;
     FIMO_MATCH_T rev_match;
-    double *prior = NULL;
+    double prior = NaN();
 
     // Track number of positions in sequence
     ++num_positions;
@@ -651,32 +757,14 @@ static long fimo_score_sequence(
     rev_match.pvalue = NaN();
 
     // Get corresponding prior.
-    if (psp_block != NULL) { 
-      if (get_next_block_from_data_block_reader(psp_reader, psp_block) == FALSE) {
-        die(
-          "Reached end of data for sequence %s in prior file %s before reaching end of\n"
-          "data in fasta file %s.\n",
-          fasta_seq_name,
-          options->psp_filename,
-          options->seq_filename
-        );
-      }
-      int psp_start = get_start_pos_for_data_block(psp_block);
-      if (fwd_match.start != psp_start) {
-        die(
-          "Mismatch betwen sequence position and priors position at "
-          "sequence coordinate %d and priors coordinate %d. \n",
-          fwd_match.start,
-          psp_start
-        );
-      }
-      prior = get_prior_from_data_block(psp_block);
+    if (psp_reader != NULL) { 
+      get_prior_from_data_block_reader(psp_reader, fasta_seq_name, fwd_match.start, &prior); 
     }
 
     BOOLEAN_T scoreable_site = FALSE;
     // Always score forward strand
     scoreable_site = score_motif_site(options, raw_seq, prior, pssm, &fwd_match.pvalue, &fwd_match.score);
-    if (rev_pssm != NULL) {
+    if (scoreable_site == TRUE && rev_pssm != NULL) {
       // Score reverse strand if reverse PSSM available.
       scoreable_site = score_motif_site(options, raw_seq, prior, rev_pssm, &rev_match.pvalue, &rev_match.score);
     }
@@ -708,11 +796,6 @@ static long fimo_score_sequence(
 
   // Count reminaing positions in the sequence.
   num_positions += get_num_read_into_data_block(seq_block);
-
-  if (psp_block != NULL) {
-    free_data_block(psp_block);
-  }
-  free_data_block(seq_block);
 
   myfree(fasta_seq_name);
 
@@ -1195,22 +1278,28 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  // Set up input files
+  // Set up motif input
   ARRAYLST_T *motifs = NULL;
   ARRAY_T *bg_freqs = NULL;
   int num_motif_names = 0;
   fimo_read_motifs(&options, &num_motif_names, &motifs, &bg_freqs);
 
+  // Set up sequence input
   DATA_BLOCK_READER_T *fasta_reader 
     = new_seq_reader_from_fasta(options.alphabet, options.seq_filename);
 
+  // Set up priors input
   DATA_BLOCK_READER_T *psp_reader = NULL;
-  if (options.psp_filename != NULL) {
-    psp_reader = new_prior_reader_from_psp(options.psp_filename);
-  }
-
   PRIOR_DIST_T *prior_dist = NULL;
-  if (options.prior_distribution_filename) {
+  if (options.psp_filename != NULL && options.prior_distribution_filename) {
+    // If suffix for file is '.wig' assume it's a wiggle file
+    size_t len = strlen(options.psp_filename);
+    if (strcmp(options.psp_filename + len - 4, ".wig") == 0) {
+      psp_reader = new_prior_reader_from_wig(options.psp_filename);
+    }
+    else {
+      psp_reader = new_prior_reader_from_psp(options.psp_filename);
+    }
     prior_dist = new_prior_dist(options.prior_distribution_filename);
   }
 
