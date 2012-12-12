@@ -67,7 +67,10 @@ my $help = 0; # FALSE
 GetOptions("m=i" => \$order, "p" => \$isprot, "norc" => \$norc,
   "pseudo=f" => \$pseudo, "nostatus" => \$nostatus,
   'help|?' => \$help) or pod2usage(2);
-$alphabet = $PROT_ALPHABET if $isprot;
+if ($isprot) {
+  $norc = 1;
+  $alphabet = $PROT_ALPHABET;
+}
 pod2usage(1) if $help;
 
 printf STDERR "Using %s alphabet...\n", $isprot ? "PROTEIN" : "DNA" unless $nostatus;
@@ -78,7 +81,7 @@ my $i = 0;
 my %tuple_counts = ();
 my @total_counts = ();
 while (($seq = &read_fasta_sequence()) ne "") {
-  $i++; printf STDERR "Seq: %d\r", $i unless $nostatus;
+  $i++; printf STDERR "Seq: %5d\r", $i unless $nostatus;
   # Convert U to T for DNA alphabet.
   $seq =~ s/U/T/g unless $isprot;
   # count the tuples
@@ -87,7 +90,7 @@ while (($seq = &read_fasta_sequence()) ne "") {
 
 if ($i > 0) {
   # print the tuple frequencies
-  &print_tuples($order, $alphabet, $pseudo, \%tuple_counts, \@total_counts);
+  &print_tuples($order, $alphabet, $norc, $pseudo, \%tuple_counts, \@total_counts);
 } else {
   pod2usage("No sequences found!"); 
 }
@@ -165,7 +168,7 @@ sub count_tuples {
 #
 ###############################################################################
 sub print_tuples {
-  my($order, $alph, $pseudo, $tuple_counts, $total_counts) = @_;
+  my($order, $alph, $norc, $pseudo, $tuple_counts, $total_counts) = @_;
   my($minw, $maxw, $w, @tuples, @new_tuples, @letters, $t, $a, $i, $tuple, $rc, $freq);
   my($sum, $pseudo_frac);
 
@@ -173,9 +176,7 @@ sub print_tuples {
   $maxw = $order+1;
   @letters = split(//, $alph);                # letters in alphabet
 
-  #
   # print tuple frequencies
-  #
   $tuples[0] = "";
   for ($w=$minw; $w<=$maxw; $w++) {                 # width of tuple
     printf("# order %d\n", $w-1);
@@ -188,7 +189,8 @@ sub print_tuples {
         $tuple = $t . $a;
         my $tc = (defined($tuple_counts->{$tuple}) ? $tuple_counts->{$tuple} : 0);
         if (!$norc) {
-          $rc = &rc($tuple);
+          $rc = reverse($tuple);
+          $rc =~ tr/ACGT/TGCA/;
           my $tc_rc = (defined($tuple_counts->{$rc}) ? $tuple_counts->{$rc} : 0);
           $freq = ($pseudo_frac + $tc + $tc_rc)/(2*$total_counts->[$w] + $pseudo);
         } else {
@@ -205,32 +207,6 @@ sub print_tuples {
   } # width
 
 } # print_tuples
-
-###############################################################################
-#
-#        rc
-#
-#         Get reverse complement of DNA string
-#
-###############################################################################
-sub rc {
-  my ($string) = @_;
-  my ($w, $i, $seq, $first);
-
-  $first = 0;
-  if ($string =~ /^\*/) {                        # handle Hamming-1 strings
-    $first = 1;
-    $seq = "*";                        
-  }
-  $w = length($string);
-  for ($i=$w-1; $i>=$first; $i--) {
-    $a = substr($string, $i, 1);
-    $a = ($a eq "A") ? "T" : ($a eq "C") ? "G" : ($a eq "G") ? "C" : 
-      ($a eq "T") ? "A" : $a;
-    $seq .= $a;
-  }
-  $seq;
-} # rc
  
 ###############################################################################
 #       quick_exit
