@@ -373,7 +373,10 @@ ARRAY_T* get_file_frequencies(ALPH_T *alph, char *bg_filename, ARRAY_T *freqs) {
   regcomp_or_die("bg freq", &bgfreq, BGFREQ_RE, REG_EXTENDED);
   letters = rbtree_create(rbtree_strcasecmp, rbtree_strcpy, free, rbtree_dblcpy, free);
   line = str_create(100);
-  fp = fopen(bg_filename, "r");
+  if (!(fp = fopen(bg_filename, "r"))) {
+    die("Unable to open background file \"%s\" for reading.\n", bg_filename);
+  }
+  
   terminate = feof(fp);
   while (!terminate) {
     size = fread(chunk, sizeof(char), BG_CHUNK_SIZE, fp);
@@ -410,7 +413,14 @@ ARRAY_T* get_file_frequencies(ALPH_T *alph, char *bg_filename, ARRAY_T *freqs) {
         // parse the letter and frequency value
         regex_strncpy(matches+1, str_internal(line), letter, 2);
         freq = regex_dbl(matches+2, str_internal(line));
-        // check the frequency is acceptable (0 to 1)
+        // check the frequency is acceptable
+        if (freq < 0 || freq > 1) {
+          die("The background file lists the illegal probability %g for "
+            "the letter %s.\n", freq, letter);
+        } else if (freq == 0) {
+          die("The background file lists a probability of zero for the "
+            "letter %s\n", letter);
+        }
         if (freq >= 0 && freq <= 1) rbtree_put(letters, letter, &freq);
       }
       str_clear(line);
@@ -451,6 +461,12 @@ ARRAY_T* get_file_frequencies(ALPH_T *alph, char *bg_filename, ARRAY_T *freqs) {
           "already listed letter.\n", key);
     }
     set_array_item(i, freq, freqs);
+  }
+  // check that all items were set
+  for (i = 0; i < alph_size(*alph, ALPH_SIZE); i++) {
+    if (get_array_item(i, freqs) == -1) {
+      die("Background is missing letter %c.\n", alph_char(*alph, i));
+    }
   }
   // disabled for backwards compatability (AMA test was failing)
   //normalize_subarray(0, ALPH_ASIZE[*alph], 0.0, freqs);
