@@ -176,6 +176,11 @@ double *read_markov_model(
     if (p<0 || p>1) {
       fprintf(stderr, "Illegal probability in file %s line %d: %s\n", 
         pfile, line_no, line);
+      exit(1);
+    } else if (p == 0) {
+      fprintf(stderr, "Zero probability state %s in Markov model file \"%s\" "
+          "on line %d.\n", tuple, pfile, line_no);
+      exit(1);
     }
     len = strlen(tuple);
     maxw = MAX(len, maxw);
