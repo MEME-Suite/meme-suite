@@ -349,9 +349,9 @@ menu_data = {
           "info": "Read the copyright notice.",
           "url": "doc/copyright.html"
         }, {
-          "title": "Commerical Licensing",
+          "title": "Commerical Licensing [PDF]",
           "info": "Acquire a licence for commercial use.",
-          "url": "http://invent.ucsd.edu/technology/cases/2010/SD2010-808.shtml",
+          "url": "http://invent.ucsd.edu/technology/cases/2010/documents/MEME4_0_Jun_28_2011.pdf",
           "absolute": true
         }
       ]
