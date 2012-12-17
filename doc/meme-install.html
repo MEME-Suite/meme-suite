@@ -120,7 +120,9 @@
       <p>Optional software includes:</p>
       <ul>
         <li><a href="#prereq_gs">Ghostscript</a> - for creating PNG files.</li>
-        <li><a href="#prereq_mpi">MPI implementation</a> - for running MEME in parallel.</li>
+        <li><a href="#prereq_mpi">MPI &amp; Batch Scheduler</a> - for
+         running MEME in parallel.</li>
+        <li><a href="#prereq_libxml">libxml, libxslt &amp; libexslt</a></li>
       </ul>
 
 
@@ -172,7 +174,7 @@
       </div>
 
 
-      <h3 id="prereq_python" style="margin-top:10px">Python (version 2.6 up to 2.7.x)</h3>
+      <h3 id="prereq_python" style="margin-top:10px">Python or Pypy (version 2.6 up to 2.7.x)</h3>
       <div class="indent">
         <p>The MEME Suite uses Python for a few tools and scripts like DREME
         and fasta-dinucleotide-shuffle.</p>
@@ -203,21 +205,59 @@
         </ul>
       </div>
 
-      <h3 id="prereq_tomcat">Apache Tomcat (version 5.5.25 or higher)</h3>
+      <h3 id="prereq_tomcat">Apache Tomcat (version 5.5.25 or higher) [website only]</h3>
       <div class="indent">
         <p><a href="http://tomcat.apache.org/index.html">Apache Tomcat</a>
-        is used because it supports CGI which is used by the MEME Suite,
-        the servlet container which is used by Opal and it also acts as a
-        normal web server.</p>
+        is used because it supports CGI, servlets and can also act as a normal web server.</p>
       </div>
 
-      <h3 id="prereq_opal">Opal (version 2)</h3>
+      <h3 id="prereq_opal">Opal (version 2) [website only]</h3>
       <div class="indent">
         <p><a href="http://opal.nbcr.net/">Opal</a> is used to provide web
-        services.</p>
+        services for the MEME Suite.</p>
       </div>
 
-      <hr>
+      <h3 id="prereq_gs">Ghostscript [optional]</h3>
+      <div class="indent">
+        <p>Ghostscript is used to create PNG (portable network graphic) images from EPS
+        (encapsulated postscript) images. Most of the more recent programs in the MEME
+        Suite have the capability to show images in their HTML output even when no PNG
+        images are avaliable.</p>
+        <p>Alternatively the MEME Suite can make use of the convert program from the
+        <a href="http://www.imagemagick.org">ImageMagick</a> package to convert
+        from EPS to PNG format.</p>
+      </div>
+
+      <h3 id="prereq_mpi">MPI &amp; Batch Scheduler [optional]</h3>
+      <div class="indent">
+        <p>If you want to run parallel version of MEME you will need an MPI
+          implementation and a batch scheduler.</p>
+          <p>For MPI, one of the following:</p>
+          <ul>
+          <li>LAM from <a href="http://www.lam-mpi.org">http://www.lam-mpi.org</a></li>
+          <li>MPICH from <a href="http://www-unix.mcs.anl.gov/mpi/mpich">http://www-unix.mcs.anl.gov/mpi/mpich</a></li>
+          <li>OpenMPI from <a href="http://www.open-mpi.org/">http://www.open-mpi.org</a></li>
+          </ul>
+          <p>For batch scheduler, one of the following:</p>
+          <ul>
+           <li>SGE from <a href="http://gridengine.sunsource.net">http://gridengine.sunsource.net</a></li>
+           <li>PBS from <a href="http://www.openpbs.org">http://www.openpbs.org</a></li>
+          </ul>
+      </div>
+
+      <h3 id="prereq_libxml">libxml2 (version 2.6.0 or later), libxslt (version 1.1 or later) &amp; 
+        libexslt [optional]</h3>
+      <div class="indent">
+        <p>The MEME Suite includes the code for <a href="http://xmlsoft.org/">libxml2</a>,
+        <a href="http://xmlsoft.org/XSLT.html">libxslt</a> and the extensions in
+        <a href="http://xmlsoft.org/XSLT/EXSLT/index.html">libexslt</a> however it can detect and
+        use these libaries if they are already installed on your computer and this will speed up
+        the build process.</p>
+        <p>Be warned that the libxslt library is dependant on features in the libxml
+        library and so linking errors will occur if you try to use two incompatible versions.
+        If this occurs simply use the configure flags "--enable-build-libxml" and
+         "--enable-build-libxslt".</p>
+      </div>
 <!--
       <ul>
       <li>A web server supporting CGI. <a href="http://www.apache.org">Apache</a>
@@ -229,6 +269,7 @@
       host the entire MEME Suite web application. MEME Suite has not been tested
       with version 6.</li>
   -->
+  <!--
       <li>Version 2 of <a href="http://nbcr.net/software/opal/">Opal</a> SOAP
       wrapper servlet.</li>
       </ul>
@@ -244,27 +285,13 @@
       If this library is not available
       the MEME Suite will build a copy for its own use, but having this library already installed will
       greatly speed up the build process.</li>
-      <li>The convert program from the <a href="http://www.imagemagick.org">ImageMagick</a> package is needed to convert logograms
-      from EPS to PNG format .</li>
-      <li>
       <li>A Linux cluster running  <b>Rocks </b>
           (see <a href="http://www.rocksclusters.org">http:www.rocksclusters.org </a>) 
           or similar cluster environment.  <b>Rocks</b> provides all the required and 
           optional software.</li>
-      <li>If you want to run parallel version of MEME you will need an MPI
-      implementation and a batch scheduler. For MPI, one of the following: 
-          <ul>
-          <li>LAM from <a href="http://www.lam-mpi.org">http://www.lam-mpi.org</a></li>
-          <li>MPICH from <a href="http://www-unix.mcs.anl.gov/mpi/mpich">http://www-unix.mcs.anl.gov/mpi/mpich</a></li>
-          <li>OpenMPI from <a href="http://www.open-mpi.org/">http://www.open-mpi.org</a></li>
-          </ul>
-          For batch scheduler, one of the following:        
-          <ul>
-           <li>SGE from <a href="http://gridengine.sunsource.net">http://gridengine.sunsource.net</a></li>
-           <li>PBS from <a href="http://www.openpbs.org">http://www.openpbs.org</a></li>
-          </ul>
-      </li>
+      
       </ul>
+    -->
       <p>[<a href="#top"> Top </a>]</p>
     </div>
 
