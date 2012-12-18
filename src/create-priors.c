@@ -197,7 +197,7 @@ static double score_sum_to_prior_sum(
 }
 
 static void get_wiggle_info(
-  WIGGLE_READER *reader,
+  WIGGLE_READER_T *reader,
   double* min_value,   // Smallest value in wiggle file, OUT
   double* max_value,   // Largest value in wiggile file, OUT
   double* total_score, // Sum of scores
@@ -220,7 +220,7 @@ static void get_wiggle_info(
   BOOLEAN_T first_record = FALSE;
   
   while (
-    get_next_wiggle_record(
+    get_next_data_block_from_wiggle(
       reader,
       &chrom,
       &start,
@@ -289,7 +289,7 @@ static void write_prior_dist(
 }
 
 static void create_priors(
-  WIGGLE_READER *reader,
+  WIGGLE_READER_T *reader,
   char* output_dir, 
   int min_value, 
   int max_value, 
@@ -355,7 +355,7 @@ static void create_priors(
   INPUT_FMT format = INVALID_FMT;
 
   while (
-    get_next_wiggle_record(
+    get_next_data_block_from_wiggle(
       reader,
       &chrom,
       &start,
@@ -487,7 +487,7 @@ int main(int argc, char *argv[]) {
   }
 
   // Open the wiggle file as a wiggle file reader
-  WIGGLE_READER *reader = new_wiggle_reader(options.wiggle_filename);
+  WIGGLE_READER_T *reader = new_wiggle_reader(options.wiggle_filename);
 
   double min_value = NaN();
   double max_value = NaN();

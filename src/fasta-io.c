@@ -333,14 +333,14 @@ void new_read_many_fastas
   /* Read the sequences one by one. */
   i_seq = 0;
   while (
-    go_to_next_sequence_in_data_block_reader(fasta_reader) != FALSE
+    fasta_reader->go_to_next_sequence(fasta_reader) != FALSE
   ) {
     char *fasta_seq_name = NULL;
     BOOLEAN_T fasta_result
-      = get_seq_name_from_data_block_reader(fasta_reader, &fasta_seq_name);
+      = fasta_reader->get_seq_name(fasta_reader, &fasta_seq_name);
     DATA_BLOCK_T *seq_block = new_sequence_block(max_seq);
     BOOLEAN_T more_to_read = 
-      get_next_block_from_data_block_reader(fasta_reader, seq_block);
+      fasta_reader->get_next_block(fasta_reader, seq_block);
     int start = get_start_pos_for_data_block(seq_block);
     if (more_to_read) {
       if (start != 1) {
@@ -364,7 +364,7 @@ void new_read_many_fastas
 				      sizeof(SEQ_T*) * num_allocated);
     }
   }
-  close_data_block_reader(fasta_reader);
+  fasta_reader->close(fasta_reader);
   free_data_block_reader(fasta_reader);
 
   /* Record the total number of sequences. */

@@ -307,6 +307,13 @@ BOOLEAN_T go_to_next_sequence_in_psp(
   return result;
 }
 
+/******************************************************************************
+ * Reads in the next data block for the priors. 
+ * 
+ * Returns TRUE if it was able to read the block, FALSE if it reaches
+ * the next sequence or if the EOF.
+ * Dies if other errors encountered.
+ *****************************************************************************/
 BOOLEAN_T get_next_data_block_from_psp(
   DATA_BLOCK_READER_T *reader, 
   DATA_BLOCK_T *data_block

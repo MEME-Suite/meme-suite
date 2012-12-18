@@ -17,7 +17,7 @@
 #include "wiggle-reader.h"
 
 typedef struct wig_data_block_reader {
-  WIGGLE_READER *raw_reader;
+  WIGGLE_READER_T *raw_reader;
   size_t current_position;
   char *sequence_name;
 } WIG_DATA_BLOCK_READER_T;
@@ -40,7 +40,7 @@ void free_prior_reader_from_wig(DATA_BLOCK_READER_T *reader);
  *****************************************************************************/
 DATA_BLOCK_READER_T *new_prior_reader_from_wig(const char *filename) {
 
-  WIGGLE_READER *raw_reader = new_wiggle_reader(filename);
+  WIGGLE_READER_T *raw_reader = new_wiggle_reader(filename);
   INPUT_FMT format = get_wiggle_format(raw_reader);
   if (format == INVALID_FMT) {
     free_wiggle_reader(raw_reader);
@@ -165,7 +165,15 @@ BOOLEAN_T go_to_next_sequence_in_wig(
   BOOLEAN_T first = FALSE;
   do {
     myfree(seq_name);
-    result = get_next_wiggle_record(wig_reader->raw_reader, &seq_name, &start, &step, &span, &value, &first);
+    result = get_next_data_block_from_wiggle(
+      wig_reader->raw_reader,
+      &seq_name,
+      &start,
+      &step,
+      &span,
+      &value,
+      &first
+    );
     if (result == FALSE || first == TRUE) {
       break;
     }
@@ -193,7 +201,7 @@ BOOLEAN_T get_next_data_block_from_wig(
   size_t span;
   double value;
   BOOLEAN_T first;
-  result = get_next_wiggle_record(
+  result = get_next_data_block_from_wiggle(
     wig_reader->raw_reader,
     &(wig_reader->sequence_name),
     &(wig_reader->current_position),

@@ -485,7 +485,7 @@ BOOLEAN_T get_seq_name_from_seq_reader_from_fasta(
 }
 
 /******************************************************************************
- * Read from the current position in the file to the first prior after the
+ * Read from the current position in the file to the first symbol after the
  * start of the next sequence. Set the value of the current sequence.
  *
  * Returns TRUE if it was able to advance to the next sequence, FALSE if 

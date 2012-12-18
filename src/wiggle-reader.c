@@ -99,14 +99,14 @@ static BOOLEAN_T is_format_line(const char *line) {
 }
 
 /********************************************************************
- * This function reads the next line from a WIGGLE_READER.
+ * This function reads the next line from a WIGGLE_READER_T.
  * If a line was read it is passed out in the line parameter.
  * Any IO problems other than EOF will be treated as a fatal error.
  *
  * Returns TRUE if the line was successfully read, FALSE if EOF
  * is reached.
  ********************************************************************/
-static BOOLEAN_T read_wiggle_line(WIGGLE_READER *reader, char **line) {
+static BOOLEAN_T read_wiggle_line(WIGGLE_READER_T *reader, char **line) {
 
   errno = 0;
   *line = getline2(reader->wiggle_file);
@@ -131,7 +131,7 @@ static BOOLEAN_T read_wiggle_line(WIGGLE_READER *reader, char **line) {
  * This function initializes the regular expressions used to parse
  * the elements of a wiggle file.
  ********************************************************************/
-static void setup_wiggle_regexp(WIGGLE_READER *reader) {
+static void setup_wiggle_regexp(WIGGLE_READER_T *reader) {
 
   int status;
 
@@ -210,7 +210,7 @@ static void setup_wiggle_regexp(WIGGLE_READER *reader) {
   }
 }
 
-static void parse_wiggle_format_line(WIGGLE_READER *reader, const char *line) {
+static void parse_wiggle_format_line(WIGGLE_READER_T *reader, const char *line) {
 
   reader->format = INVALID_FMT;
   int status = regexec(
@@ -311,7 +311,7 @@ static void parse_wiggle_format_line(WIGGLE_READER *reader, const char *line) {
 }
 
 static void parse_wiggle_value_line(
-  WIGGLE_READER *reader,
+  WIGGLE_READER_T *reader,
   char *line,
   size_t *start,
   double *value,
@@ -368,10 +368,10 @@ static void parse_wiggle_value_line(
   }
 }
 
-WIGGLE_READER *new_wiggle_reader(const char *filename) {
+WIGGLE_READER_T *new_wiggle_reader(const char *filename) {
 
     // Allocate reader
-    WIGGLE_READER *reader = mm_malloc(sizeof(WIGGLE_READER));
+    WIGGLE_READER_T *reader = mm_malloc(sizeof(WIGGLE_READER_T));
 
     // Open wiggle file
     errno = 0;
@@ -396,13 +396,13 @@ WIGGLE_READER *new_wiggle_reader(const char *filename) {
     return reader;
 }
 
-void free_wiggle_reader(WIGGLE_READER *reader) {
+void free_wiggle_reader(WIGGLE_READER_T *reader) {
   myfree(reader->filename);
   myfree(reader->chrom);
   myfree(reader);
 }
 
-void reset_wiggle_reader(WIGGLE_READER *reader) {
+void reset_wiggle_reader(WIGGLE_READER_T *reader) {
   errno = 0;
   rewind(reader->wiggle_file);
   if (errno) {
@@ -413,8 +413,49 @@ void reset_wiggle_reader(WIGGLE_READER *reader) {
   }
 }
 
-BOOLEAN_T get_next_wiggle_record(
-  WIGGLE_READER *reader,
+/******************************************************************************
+ * Read from the current position in the file to the first format line 
+ * containing a new sequence.  Update the value of the current sequence.
+ *
+ * Returns TRUE if it was able to advance to the next sequence, FALSE if 
+ * EOF reached before the next sequence was found. Dies if other errors
+ * encountered.
+ *****************************************************************************/
+BOOLEAN_T go_to_next_sequence_in_wiggle(
+  WIGGLE_READER_T *reader
+) {
+
+  char *line = NULL;
+  BOOLEAN_T result = FALSE;
+
+  while((result = read_wiggle_line(reader, &line)) == TRUE) {
+    if (is_format_line(line) == TRUE) {
+      // Parse format lines and move to next line
+      char *prev_chrom = strdup(reader->chrom);
+      parse_wiggle_format_line(reader, line);
+      int chrom_match = strcmp(prev_chrom, reader->chrom);
+      free(prev_chrom);
+      if (chrom_match != 0) {
+        // We've reached a new sequence
+        result = TRUE;
+        break;
+      }
+    }
+  }
+
+  myfree(line);
+  return result;
+}
+
+/******************************************************************************
+ * Reads in the next data block from the wiggle file
+ * 
+ * Returns TRUE if it was able to read the block, FALSE if it reaches
+ * the next sequence or if the EOF.
+ * Dies if other errors encountered.
+ *****************************************************************************/
+BOOLEAN_T get_next_data_block_from_wiggle(
+  WIGGLE_READER_T *reader,
   char **chrom,
   size_t *start,
   size_t *step,
@@ -455,15 +496,15 @@ BOOLEAN_T get_next_wiggle_record(
   return result;
 }
 
-int get_wiggle_eof(WIGGLE_READER *reader) {
+int get_wiggle_eof(WIGGLE_READER_T *reader) {
   return feof(reader->wiggle_file);
 }
 
-const char* get_wiggle_filename(WIGGLE_READER *reader) {
+const char* get_wiggle_filename(WIGGLE_READER_T *reader) {
   return reader->filename;
 }
 
-INPUT_FMT get_wiggle_format(WIGGLE_READER *reader) {
+INPUT_FMT get_wiggle_format(WIGGLE_READER_T *reader) {
   return reader->format;
 }
 

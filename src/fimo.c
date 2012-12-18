@@ -401,98 +401,58 @@ static void process_command_line(
 * and short circuit all further calls to the function
 * so that the prior is always set to NaN.
 ********************************************************/
-void get_prior_from_data_block_reader(
+void get_prior_from_reader(
   DATA_BLOCK_READER_T *psp_reader,
   const char *seq_name,
-  size_t position,
-  double *prior
+  size_t seq_position,
+  DATA_BLOCK_T **prior_block, // Out variable
+  double *prior // Out variable
 ) {
-
-  static DATA_BLOCK_T *psp_block = NULL;
-  static char *psp_seq_name = NULL;
-  static size_t starting_pos = 0;
-  static size_t ending_pos = 0;
-  static size_t block_size = 0;
-  static BOOLEAN_T reached_end_of_priors = FALSE;
-
-  if (psp_block == NULL) {
-
-    // Get first prior block
-    psp_block = new_prior_block();
-    if (get_next_block_from_data_block_reader(psp_reader, psp_block) == FALSE) {
-      die("Unable to retreive block of priors.");
-    }
-    else {
-      if (get_seq_name_from_data_block_reader(psp_reader, &psp_seq_name) == FALSE) {
-        die("Unable to retreive sequence name from priors input.");
-      }
-      starting_pos = get_start_pos_for_data_block(psp_block);
-      block_size = get_num_read_into_data_block(psp_block);
-      ending_pos = starting_pos + block_size - 1;
-    }
-
-  }
 
   *prior = NaN();
 
-  if (reached_end_of_priors == FALSE) {
-
-    // Keep reading blocks until we find one for the current sequence.
-    while (strcmp(seq_name, psp_seq_name) != 0) {
-      if (get_next_block_from_data_block_reader(psp_reader, psp_block) == FALSE) {
-        // Ran out of priors
-        fprintf(
-          stderr,
-          "Reached end of priors while processing sequence %s.\n"
-          "All remaining priors will assumed to be NaN.\n",
-          seq_name
-        );
-        reached_end_of_priors = TRUE;
-        break;
-      }
-      else {
-        if (get_seq_name_from_data_block_reader(psp_reader, &psp_seq_name) == FALSE) {
-          die("Unable to retreive sequence name from priors input.");
-        }
-        starting_pos = get_start_pos_for_data_block(psp_block);
-        block_size = get_num_read_into_data_block(psp_block);
-        ending_pos = starting_pos + block_size - 1;
-      }
+  if (*prior_block == NULL) {
+    // Allocate prior block if not we've not already done so
+    *prior_block = new_prior_block();
+    // Fill in first data for block 
+    BOOLEAN_T result = psp_reader->get_next_block(psp_reader, *prior_block);
+    if (result == FALSE) {
+      die("Failed to read first prior from sequence %s.", seq_name);
     }
   }
 
-  if (reached_end_of_priors == FALSE) {
-
-    // We've found the appropriate sequence, now find the correct position 
-    while (strcmp(seq_name, psp_seq_name) == 0 && (starting_pos < position)) {
-      if (get_next_block_from_data_block_reader(psp_reader, psp_block) == FALSE) {
-        // Ran out of priors
-        fprintf(
-          stderr,
-          "Reached end of priors while processing sequence %s.\n"
-          "All remaining priors will assumed to be NaN.\n",
-          seq_name
-        );
-        reached_end_of_priors = TRUE;
+  // Get prior for sequence postion
+  size_t block_position = get_start_pos_for_data_block(*prior_block);
+  size_t block_extent = get_num_read_into_data_block(*prior_block);
+  if (block_position > seq_position) {
+    // Sequence position is before current prior position
+    return;
+  }
+  else if (block_position <= seq_position && seq_position <= (block_position + block_extent - 1)) {
+    // Sequence position is contained in current prior block
+    *prior = get_prior_from_data_block(*prior_block);
+  }
+  else {
+    // Sequence position is after current prior position.
+    // Try reading the next prior block.
+    BOOLEAN_T priors_remaining = FALSE;
+    while ((priors_remaining = psp_reader->get_next_block(psp_reader, *prior_block)) != FALSE) {
+      block_position = get_start_pos_for_data_block(*prior_block);
+      block_extent = get_num_read_into_data_block(*prior_block);
+      if (block_position > seq_position) {
+        // Sequence position is before current prior position
+        return;
+      }
+      else if (block_position <= seq_position && seq_position <= (block_position + block_extent - 1)) {
+        // Sequence position is contained in current prior block
+        *prior = get_prior_from_data_block(*prior_block);
         break;
       }
-      else {
-        if (get_seq_name_from_data_block_reader(psp_reader, &psp_seq_name) == FALSE) {
-          die("Unable to retreive sequence name from priors input.");
-        }
-        starting_pos = get_start_pos_for_data_block(psp_block);
-        block_size = get_num_read_into_data_block(psp_block);
-        ending_pos = starting_pos + block_size - 1;
-      }
     }
-
-    if (strcmp(seq_name, psp_seq_name) == 0 && starting_pos <= position && position <= ending_pos) {
-      // Found prior for position
-      *prior = get_prior_from_data_block(psp_block);
+    if (priors_remaining == FALSE) {
+      fprintf(stderr, "Warning: reached end of priors for sequence %s.\n", seq_name);
     }
-
   }
-
 }
 
 /**********************************************
@@ -673,11 +633,11 @@ static long fimo_score_sequence(
 
   char *fasta_seq_name = NULL;
   BOOLEAN_T fasta_result 
-    = get_seq_name_from_data_block_reader(fasta_reader, &fasta_seq_name);
+    = fasta_reader->get_seq_name(fasta_reader, &fasta_seq_name);
 
   if (psp_reader != NULL) {
     // Go to what should be the corresponding sequence in the PSP
-    BOOLEAN_T psp_result = go_to_next_sequence_in_data_block_reader(psp_reader);
+    BOOLEAN_T psp_result = psp_reader->go_to_next_sequence(psp_reader);
     if (psp_result == FALSE) {
       die(
         "Reached end of sequences in prior file %s before reaching end of\n"
@@ -688,7 +648,7 @@ static long fimo_score_sequence(
     }
     char *psp_seq_name = NULL;
     psp_result 
-      = get_seq_name_from_data_block_reader(psp_reader, &psp_seq_name);
+      = psp_reader->get_seq_name(psp_reader, &psp_seq_name);
 
     // Sequences must be in the same order in the FASTA file and PSP file.
     if (strcmp(fasta_seq_name, psp_seq_name) != 0) {
@@ -702,6 +662,7 @@ static long fimo_score_sequence(
       );
     }
     myfree(psp_seq_name);
+
   }
 
   // Get at least the motif name.
@@ -715,9 +676,12 @@ static long fimo_score_sequence(
   }
 
   // Score and record each possible motif site in the sequence
-  DATA_BLOCK_T *seq_block = new_sequence_block(pssm->w);
 
-  while (get_next_block_from_data_block_reader(fasta_reader, seq_block) != FALSE) {
+  // Reserve memory for incoming sequence and prior data
+  DATA_BLOCK_T *seq_block = new_sequence_block(pssm->w);
+  DATA_BLOCK_T  *prior_block = NULL;
+
+  while (fasta_reader->get_next_block(fasta_reader, seq_block) != FALSE) {
 
     FIMO_MATCH_T fwd_match;
     FIMO_MATCH_T rev_match;
@@ -758,7 +722,7 @@ static long fimo_score_sequence(
 
     // Get corresponding prior.
     if (psp_reader != NULL) { 
-      get_prior_from_data_block_reader(psp_reader, fasta_seq_name, fwd_match.start, &prior); 
+      get_prior_from_reader(psp_reader, fasta_seq_name, fwd_match.start, &prior_block, &prior); 
     }
 
     BOOLEAN_T scoreable_site = FALSE;
@@ -797,6 +761,8 @@ static long fimo_score_sequence(
   // Count reminaing positions in the sequence.
   num_positions += get_num_read_into_data_block(seq_block);
 
+  myfree(seq_block);
+  myfree(prior_block);
   myfree(fasta_seq_name);
 
   return  num_positions;
@@ -916,7 +882,7 @@ static void fimo_score_each_motif(
 
       // Read the FASTA file one sequence at a time.
       while (
-        go_to_next_sequence_in_data_block_reader(fasta_reader) != FALSE
+        fasta_reader->go_to_next_sequence(fasta_reader) != FALSE
       ) {
 
         *num_scanned_positions += fimo_score_sequence(
@@ -970,9 +936,9 @@ static void fimo_score_each_motif(
       }
 
       // Reset to start of sequence data.
-      reset_data_block_reader(fasta_reader);
+      fasta_reader->reset(fasta_reader);
       if (psp_reader) {
-         reset_data_block_reader(psp_reader);
+         psp_reader->reset(psp_reader);
       }
 
       if (!options->text_only) {
@@ -1398,10 +1364,10 @@ int main(int argc, char *argv[]) {
   // Clean up.
 
   // Close input readers
-  close_data_block_reader(fasta_reader);
+  fasta_reader->close(fasta_reader);
   free_data_block_reader(fasta_reader);
   if (psp_reader != NULL) {
-    close_data_block_reader(psp_reader);
+    psp_reader->close(psp_reader);
     free_data_block_reader(psp_reader);
   }
 
