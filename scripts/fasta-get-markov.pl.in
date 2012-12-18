@@ -5,154 +5,137 @@
 
 # Copyright Timothy L. Bailey, 2002
 
-$PGM = $0;			# name of program
-$PGM =~ s#.*/##;                # remove part up to last slash
-@args = @ARGV;			# arguments to program
-$| = 1;				# flush after all prints
-$SIG{'INT'} = 'cleanup';	# interrupt handler
-# Note: so that interrupts work, always use for system calls:
-# 	if ($status = system($command)) {cleanup($status)}
+use strict;
+use warnings;
 
-# requires
-push(@INC, split(":", $ENV{'PATH'}));	# look in entire path
-#require 'beta.pl';
+use Getopt::Long;
+use Pod::Usage;
 
-# defaults
-$order = 0;			# order of Markov model to assume
-$DNA_ALPHABET = "ACGT";		# DNA sequence alphabet
-$PROT_ALPHABET = "ACDEFGHIKLMNPQRSTVWY";	# protein sequence alphabet
-$ALPHABET = $DNA_ALPHABET;	# sequence alphabet
-$USE_RC = 1;			# combine tuples and their reverse complements
-$NOSTATUS = 0;
+=head1 NAME
 
-$usage = <<USAGE;		# usage message
-  USAGE:
-	$PGM [-m <order>] [-p] [-norc]
+fasta-get-markov - Estimate a Markov model from a FASTA file of sequences.
 
-	[-m <order>]	order of Markov model to use; default $order
-	[-p]		use protein alphabet; default: use DNA alphabet
-	[-norc]		do not combine forward and reverse complement freqs;
-			this is highly recommended for RNA sequences.
-	[-nostatus]	do not print constant status messages.
+=head1 SYNOPSIS
 
-	Estimate a Markov model from a FASTA file of sequences.
+fasta-get-markov [-m <order>] [-p] [-norc]
 
-	Converts U to T for DNA alphabet for use with RNA sequences.
-	Skips tuples containing ambiguous characters.
-	Combines both strands of DNA unless -norc is set.
+  [-m <order>]        order of Markov model to use; default 0
+  
+  [-p]                use protein alphabet; default: use DNA alphabet
+  
+  [-norc]             do not combine forward and reverse complement freqs;
+                       this is highly recommended for RNA sequences.
 
-	Reads standard input.
-	Writes standard output.
+  [-pseudo <count>]   pseudocount added to avoid probabilities of zero;
+                       default: use a pseudocount of 0.1 .
+  
+  [-nostatus]         do not print constant status messages.
 
-        Author: Timothy L. Bailey
-USAGE
+  [-help]             display this help message.
 
-$nargs = 0;					# number of required args
-if ($#ARGV+1 < $nargs) { print_usage("$usage", 1); }
+  Estimate a Markov model from a FASTA file of sequences.
 
-# get input arguments
-while ($#ARGV >= 0) {
-  $_ = shift;
-  if ($_ eq "-h") {				# help
-    print_usage("$usage", 0);
-  } elsif ($_ eq "-m") {			# order of Markov model
-    $order = shift;
-  } elsif ($_ eq "-p") {			# use protein
-    $ALPHABET = $PROT_ALPHABET;
-    $USE_RC = 0;				# no reverse complements
-  } elsif ($_ eq "-norc") {			# don't combine for. & rc freqs
-    $USE_RC = 0;				# no reverse complements
-  } elsif ($_ eq "-nostatus") {
-    $NOSTATUS = 1;
-  } else {
-    print_usage("$usage", 1);
-  }
+  Converts U to T for DNA alphabet for use with RNA sequences.
+  Skips tuples containing ambiguous characters.
+  Combines both strands of DNA unless -norc is set.
+
+  Reads standard input.
+  Writes standard output.
+
+  Author: Timothy L. Bailey
+
+=cut
+
+# set special vars
+$| = 1; # flush after all prints
+$SIG{'INT'} = 'quick_exit'; # interrupt handler
+
+# constants
+my $DNA_ALPHABET = "ACGT"; # DNA sequence alphabet
+my $PROT_ALPHABET = "ACDEFGHIKLMNPQRSTVWY"; # protein sequence alphabet
+
+# option defaults
+my $alphabet = $DNA_ALPHABET;
+my $order = 0;
+my $pseudo = 0.1;
+my $isprot = 0; # FALSE
+my $norc = 0; # FALSE 
+my $nostatus = 0; # FALSE
+my $help = 0; # FALSE
+
+
+GetOptions("m=i" => \$order, "p" => \$isprot, "norc" => \$norc,
+  "pseudo=f" => \$pseudo, "nostatus" => \$nostatus,
+  'help|?' => \$help) or pod2usage(2);
+if ($isprot) {
+  $norc = 1;
+  $alphabet = $PROT_ALPHABET;
 }
+pod2usage(1) if $help;
 
-printf stderr "Using %s alphabet...\n", ($ALPHABET eq $DNA_ALPHABET) ? "DNA" : "PROTEIN" unless $NOSTATUS;
+printf STDERR "Using %s alphabet...\n", $isprot ? "PROTEIN" : "DNA" unless $nostatus;
 
-#
 # read FASTA file
-#
-while (($seq = read_fasta_sequence()) ne "") {
-
-  printf stderr "Seq: %d\r", ++$i unless $NOSTATUS;
-
+my $seq;
+my $i = 0;
+my %tuple_counts = ();
+my @total_counts = ();
+while (($seq = &read_fasta_sequence()) ne "") {
+  $i++; printf STDERR "Seq: %5d\r", $i unless $nostatus;
   # Convert U to T for DNA alphabet.
-  $seq =~ s/U/T/g if ($ALPHABET eq $DNA_ALPHABET);
-
+  $seq =~ s/U/T/g unless $isprot;
   # count the tuples
-  count_tuples($seq, $order, $ALPHABET);
-
+  &count_tuples($seq, $order, $alphabet, \%tuple_counts, \@total_counts);
 } # read next sequence
 
-# print the tuple frequencies
-print_tuples($order, $ALPHABET);
-
-# cleanup files
-cleanup($status);
+if ($i > 0) {
+  # print the tuple frequencies
+  &print_tuples($order, $alphabet, $norc, $pseudo, \%tuple_counts, \@total_counts);
+} else {
+  pod2usage("No sequences found!"); 
+}
+exit(0);
  
 ###############################################################################
 #                      Subroutines                                            #
 ###############################################################################
 
 ###############################################################################
-#	
-#	read_fasta_sequence
+#        
+#        read_fasta_sequence
 #
-#	Read a sequence from a FASTA file of sequences.
-#	Removes whitespace from the sequence.
+#        Read a sequence from a FASTA file of sequences.
+#        Removes whitespace from the sequence.
 #
-#	Returns the sequence (without the ID line) or "" if EOF.
+#        Returns the sequence (without the ID line) or "" if EOF.
 #
 ###############################################################################
 sub read_fasta_sequence {
   my($seq);
 
-  $seq = "";					# no sequence read yet
+  $seq = "";                                        # no sequence read yet
   while (<STDIN>) {
-    if (/^>/) {					# new sequence
-      if ($seq ne "") { return($seq); }		# sequence already read?
+    if (/^>/) {                                        # new sequence
+      if ($seq ne "") { return($seq); }                # sequence already read?
     } else {
-      s/\s*//g; 				# remove whitespace from string
-      tr/a-z/A-Z/;				# convert to uppercase
+      s/\s*//g;                                 # remove whitespace from string
+      tr/a-z/A-Z/;                                # convert to uppercase
       $seq .= $_;
     }
   }
-  return($seq);					# return the sequence
+  return($seq);                                        # return the sequence
 } # sub read_fasta_sequence
 
 ###############################################################################
-#	
-#	remove_ambigs
 #
-#	Remove all the ambiguous characters from a sequence.
-#	Works by removing all but those characters listed in the alph string.
+#        count_tuples
 #
-#	Returns the updated sequence.
-#
-###############################################################################
-sub remove_ambigs {
-  my($seq, $alph) = @_;
-  
-  $seq =~ s/[^$alph]//g; 
-  $seq;
-} # sub remove_ambigs
-
-###############################################################################
-#
-#	count_tuples
-#
-# 	Count the occurences of tuples of lengths 1 to order+1.
-#
-#	Sets global:
-#	$cnt{$tuple}			counts of tuples
-#	$total[$w]			total counts for width $w
+#         Count the occurences of tuples of lengths 1 to order+1.
 #
 ###############################################################################
 sub count_tuples {
-  my($seq, $order, $alphabet) = @_;
-  local($minw, $maxw, $length, $w, $i, $tuple);
+  my ($seq, $order, $alphabet, $tuple_counts, $total_counts) = @_;
+  my ($minw, $maxw, $length, $w, $i, $tuple);
 
   $minw = 1;
   $maxw = $order+1;
@@ -161,13 +144,13 @@ sub count_tuples {
   #
   # count tuples
   #
-  for ($w=$minw; $w<=$maxw; $w++) { 		# width of tuple
+  for ($w=$minw; $w<=$maxw; $w++) {                 # width of tuple
 
-    for ($i=0; $i<$length-$w+1; $i++) {		# start of tuple
-      $tuple = substr($seq, $i, $w);		# get the tuple
-      next if ($tuple =~ /[^$alphabet]/);	# skip tuples with ambigs
-      $cnt{$tuple}++;
-      $total[$w]++;
+    for ($i=0; $i<$length-$w+1; $i++) {                # start of tuple
+      $tuple = substr($seq, $i, $w);                # get the tuple
+      next if ($tuple =~ /[^$alphabet]/);        # skip tuples with ambigs
+      $tuple_counts->{$tuple}++;
+      $total_counts->[$w]++;
     } # start of tuple
 
   } # width of tuple
@@ -176,44 +159,42 @@ sub count_tuples {
 
 ###############################################################################
 #
-#	print_tuples
+#        print_tuples
 #
-# 	Print the frequency of tuples of lengths 1 to order+1.
-#	Prints all possible tuples, including unobserved ones.
-#	Combines the tuple with its reverse complement and uses average
-#	frequency.
-#
-#	Uses global:
-#	$cnt{$tuple}			counts of tuples
-#	$total[$w]			total counts for width $w
+#         Print the frequency of tuples of lengths 1 to order+1.
+#        Prints all possible tuples, including unobserved ones.
+#        Combines the tuple with its reverse complement and uses average
+#        frequency.
 #
 ###############################################################################
 sub print_tuples {
-  my($order, $alph) = @_;
+  my($order, $alph, $norc, $pseudo, $tuple_counts, $total_counts) = @_;
   my($minw, $maxw, $w, @tuples, @new_tuples, @letters, $t, $a, $i, $tuple, $rc, $freq);
-  my($sum);
+  my($sum, $pseudo_frac);
 
   $minw = 1;
   $maxw = $order+1;
-  @letters = split(//, $alph);		# letters in alphabet
+  @letters = split(//, $alph);                # letters in alphabet
 
-  #
   # print tuple frequencies
-  #
   $tuples[0] = "";
-  for ($w=$minw; $w<=$maxw; $w++) { 		# width of tuple
+  for ($w=$minw; $w<=$maxw; $w++) {                 # width of tuple
     printf("# order %d\n", $w-1);
+    $pseudo_frac = $pseudo / (scalar(@letters) ** $w);
     $sum = 0; 
     # add each letter in alphabet to each old tuple
     $i = 0;
     foreach $t (@tuples) {
       foreach $a (@letters) {
         $tuple = $t . $a;
-        if ($USE_RC) {
-	  $rc = rc($tuple);
-	  $freq = ($cnt{$tuple} + $cnt{$rc})/(2*$total[$w]);
+        my $tc = (defined($tuple_counts->{$tuple}) ? $tuple_counts->{$tuple} : 0);
+        if (!$norc) {
+          $rc = reverse($tuple);
+          $rc =~ tr/ACGT/TGCA/;
+          my $tc_rc = (defined($tuple_counts->{$rc}) ? $tuple_counts->{$rc} : 0);
+          $freq = ($pseudo_frac + $tc + $tc_rc)/(2*$total_counts->[$w] + $pseudo);
         } else {
-	  $freq = ($cnt{$tuple} / $total[$w]);
+          $freq = ($pseudo_frac + $tc) / ($total_counts->[$w] + $pseudo);
         }
         #$sum += $freq;
         printf("%s %9.3e\n", $tuple, $freq);
@@ -226,62 +207,13 @@ sub print_tuples {
   } # width
 
 } # print_tuples
-
-###############################################################################
-#
-#	rc
-#
-# 	Get reverse complement of DNA string
-#
-###############################################################################
-sub rc {
-  my($string) = @_;
-  my($w, $i, $seq, $first);
-
-  $first = 0;
-  if ($string =~ /^\*/) {			# handle Hamming-1 strings
-    $first = 1;
-    $seq = "*";			
-  }
-  $w = length($string);
-  for ($i=$w-1; $i>=$first; $i--) {
-    $a = substr($string, $i, 1);
-    $a = ($a eq "A") ? "T" : ($a eq "C") ? "G" : ($a eq "G") ? "C" : 
-      ($a eq "T") ? "A" : $a;
-    $seq .= $a;
-  }
-  $seq;
-} # rc
-
-###############################################################################
-#
-#       print_usage
-#
-#	Print the usage message and exit.
-#
-###############################################################################
-sub print_usage {
-  local ($usage, $status) = @_;
- 
-  if (-c STDOUT) {			# standard output is a terminal
-    open(C, "| more");
-    print C $usage;
-    close C;
-  } else {				# standard output not a terminal
-    print STDERR $usage;
-  }
-
-  exit $status;
-}
  
 ###############################################################################
-#       cleanup
+#       quick_exit
 #
-#       cleanup stuff
+#       Handle interrupt.
 #
 ###############################################################################
-sub cleanup {
-  local($status, $msg) = @_;
-  if ($status && "$msg") {print STDERR "$msg: $status\n";}
-  exit($status);
+sub quick_exit {
+  pod2usage("\nProgram interrupted!"); 
 }
