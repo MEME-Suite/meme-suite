@@ -2132,17 +2132,17 @@ void convert_matches(
  **************************************************************************/
 int bin_bsearch_compar(const void *key, const void *entry) {
   double score = *((double*)key);
-  double p_value = *((double*)entry);
-  if (score < p_value) {
+  double score2 = *((double*)entry);
+  if (score < score2) {
     return -1;
-  } else if (score == p_value) {
+  } else if (score == score2) {
     return 0;
   }
   return 1;
 }
 /**************************************************************************
- * binary search for Spamo the double to find a run that has the same score
- * or a score just larger.
+ * binary search for Spamo 2 to find a run that has the same score
+ * or a score just larger than the key in entry.
  **************************************************************************/
 int binary_search(double *key, ARRAY_T *array, int sizes, size_t size, int (*compar)(const void *, const void *)) {
   int low, high, mid, cmp;
@@ -2162,6 +2162,45 @@ int binary_search(double *key, ARRAY_T *array, int sizes, size_t size, int (*com
     return -(low + 1);
   }
 }
+/*
+int calculate_score_tested_correction(ARRAYLST_T **best_score){
+	double tmp_score=0.00;
+  int numscore1=0;
+	int numscore2=0;
+	int i=0;
+	int j=0;
+	for (; i < arraylst_size(best_score); ++i) {
+		int cpt=0;
+		j=0;
+	 	arraylst_qsort(arraylst_compar_score, (ARRAYLST_T*)arraylst_get(i,best_score));
+	 	for (; j < arraylst_size((ARRAYLST_T*)arraylst_get(i,best_score)); ++j) {
+	 		SEQUENCE_T *seq_tmp=(SEQUENCE_T*)arraylst_get(j,(ARRAYLST_T*)arraylst_get(i,best_score));
+		  	if (j!=0){
+		 			if (tmp_score!=seq_tmp->best_score){
+		 				cpt+=1;
+	  				tmp_score=seq_tmp->best_score;
+	  			}
+		  	}
+		  	else{
+		  		double tmp_score= seq_tmp->best_score;
+		  	}
+		  }
+		  if (i==0){
+		  	numscore1=cpt;
+		 	}
+		 	else{
+		 		numscore2=cpt;
+		 	}
+	  }
+	  int numscoretested=numscore1*numscore2;
+
+	  return numscoretested;
+
+
+}
+
+*/
+
 /***************************************************************************
  * arraylst_compar_double
  * Can be passed to arraylst_qsort  as a comparator when
@@ -2182,6 +2221,7 @@ int arraylst_compar_score(const void *v1, const void *v2) {
   }
 
 }
+
 /**************************************************************************
  * entry point for spamo
  **************************************************************************/
@@ -2228,22 +2268,48 @@ int main(int argc, char **argv) {
     load_motifs(&options, backgrounds, &motif_dbs, &motifs);
 	  calculate_filtered_sequences(&options, motifs, backgrounds, &sequence_dbs, &sequence_trees,&best_score);
 	  //start_clock = clock();
+	  int correction_score=0;
+	  //correction_score=calculate_score_tested_correction(&best_score);
+
+	  double tmp_score=0.00;
+	  int numscore1=0;
+	  int numscore2=0;
+	  //sort the list of sequence by match score
 	  for (; i < arraylst_size(best_score); ++i) {
+	  	int cpt=0;
 	  	j=0;
 	  	arraylst_qsort(arraylst_compar_score, (ARRAYLST_T*)arraylst_get(i,best_score));
+	  	//calculate the number of different score tested
 	  	for (; j < arraylst_size((ARRAYLST_T*)arraylst_get(i,best_score)); ++j) {
 	  		SEQUENCE_T *seq_tmp=(SEQUENCE_T*)arraylst_get(j,(ARRAYLST_T*)arraylst_get(i,best_score));
-	  		//printf("name %s\n",seq_tmp->desc);
+	  		if (j!=0){
+	  			if (tmp_score!=seq_tmp->best_score){
+	  				cpt+=1;
+	  				tmp_score=seq_tmp->best_score;
+	  			}
+	  		}
+	  		else{
+	  			double tmp_score= seq_tmp->best_score;
+	  		}
+	  	}
+	  	if (i==0){
+	  		numscore1=cpt;
+	  	}
+	  	else{
+	  		numscore2=cpt;
 	  	}
 	  }
+	  correction_score=numscore1*numscore2;
 
 	  int test_max = (int)(options.test_range / options.bin) + (options.test_range % options.bin ? 1 : 0);
+
+	  //keep only the best match in each sequence rather than all matches
 	  if(options.keep_best_match){
 	  	int *bin_tmp=&options.bin;
 	  	double *new_score1=&options.score_threshold;
 	  	double *new_score2=&options.score_threshold2;
 
-	  	smotif=process_distances_and_optimization(&sequence_dbs,&motifs,&motif_dbs,options.x_axis,bin_tmp,options.pvalue_cutoff,options.motif_evalue_cutoff,options.test_range,TRUE,best_score,options.optimize_binsize,options.optimize_scores,new_score1,new_score2);
+	  	smotif=process_distances_and_optimization(&sequence_dbs,&motifs,&motif_dbs,options.x_axis,bin_tmp,options.pvalue_cutoff,options.motif_evalue_cutoff,options.test_range,TRUE,best_score,options.optimize_binsize,options.optimize_scores,new_score1,new_score2,correction_score);
 	  	DEBUG_FMT(NORMAL_VERBOSE, "After optimization \nEliminated %d sequences in first set and %d sequences in second set\n", ((SEQUENCE_DB_T*)arraylst_get(0,sequence_dbs))->excluded_nomatch,((SEQUENCE_DB_T*)arraylst_get(1,sequence_dbs))->excluded_nomatch);
 	  	//printf("After optimization \n eliminated %d sequences in first set and %d sequences in second set",((SEQUENCE_DB_T*)arraylst_get(0,sequence_dbs))->excluded_nomatch,((SEQUENCE_DB_T*)arraylst_get(1,sequence_dbs))->excluded_nomatch);
 
@@ -2254,7 +2320,8 @@ int main(int argc, char **argv) {
 	  }
 
 
-
+	  //used as statistical test to see by random the matches how many times
+	  //we found a better p-value when option --keepbestmatch is not specified (default option).
     if (options.shuffle_matches != 0){
 
       prime_A=allocate_array(options.shuffle_matches);
@@ -2282,8 +2349,6 @@ int main(int argc, char **argv) {
 	  arraylst_destroy(free, sequence_trees);
 	  arraylst_destroy(free, sequence_dbs);
 	  arraylst_destroy(free, backgrounds);
-	  //arraylst_destroy(free, (ARRAYLST_T*)arraylst_get(0,best_score));
-	  //arraylst_destroy(free, (ARRAYLST_T*)arraylst_get(1,best_score));
 	  arraylst_destroy(free, best_score);
 	  //create the html
 	  output_html(&options);
@@ -2291,7 +2356,7 @@ int main(int argc, char **argv) {
 	  cleanup_options(&options);
 	  return EXIT_SUCCESS;
   }
-
+  //original version of SpaMo
   else{
     background = load_or_calculate_background(&options);
     load_primary_motif(&options, background, &primary_db, &primary_motif);

@@ -57,6 +57,7 @@ static inline int best_in_region(
     region_end = regions[region_index+1] - motif_length + 1;
     for (position_index = regions[region_index]; position_index <= region_end; ++position_index) {
       //scan a position
+
       success = TRUE; // assume success
       lo = 0; //reset sums to zero
       lo_rc = 0;
@@ -339,7 +340,7 @@ static inline int* best_matches_in_region(
         if (lo >= score_threshold) {
 
         	hits[hit_count++]=position_index + 1;
-        	//printf("sequence name %s-normal:score %f and position %d\n",sequence->name,lo,position_index+1);
+        	printf("sequence name %s-normal:score %f and position %d\n",sequence->name,lo,position_index+1);
 
 
         }

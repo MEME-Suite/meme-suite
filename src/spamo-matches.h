@@ -226,10 +226,11 @@ SECONDARY_MOTIF_T* process_distances_and_optimization(
   BOOLEAN_T optimize,
   BOOLEAN_T optimize_score,
   double *score1,
-  double *score2
+  double *score2,
+  int numscore
 );
 
-SECONDARY_MOTIF_T* calculate_distance(
+static SECONDARY_MOTIF_T* calculate_distance(
 	ARRAYLST_T *set1,
 	ARRAYLST_T *set2,
 	SECONDARY_MOTIF_T *smotif,
@@ -260,6 +261,7 @@ int optimize_bin_size(
 	double pvalue_cutoff,
 	double motif_evalue_cutoff,
 	int test_range,
+	int test_max,
 	ARRAYLST_T **motifs,
 	ARRAYLST_T **motifs_db,
 	int x_axis,
