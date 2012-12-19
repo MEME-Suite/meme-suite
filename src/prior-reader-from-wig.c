@@ -27,7 +27,7 @@ typedef struct wig_data_block_reader {
 // "Virtual" functions for DATA_BLOCK_READER
 DATA_BLOCK_READER_T *new_prior_reader_from_wig(const char *filename);
 BOOLEAN_T get_next_data_block_from_wig(DATA_BLOCK_READER_T *reader, DATA_BLOCK_T *data_block);
-BOOLEAN_T go_to_next_sequence_in_wig(DATA_BLOCK_READER_T *reader);
+BOOLEAN_T go_to_next_sequence_in_wiggle_reader(DATA_BLOCK_READER_T *reader);
 BOOLEAN_T get_seq_name_from_wig(DATA_BLOCK_READER_T *reader, char **name /*OUT*/);
 BOOLEAN_T prior_reader_from_wig_is_eof(DATA_BLOCK_READER_T *reader);
 BOOLEAN_T reset_prior_reader_from_wig(DATA_BLOCK_READER_T *reader);
@@ -59,7 +59,7 @@ DATA_BLOCK_READER_T *new_prior_reader_from_wig(const char *filename) {
     reset_prior_reader_from_wig,
     prior_reader_from_wig_is_eof,
     get_next_data_block_from_wig,
-    go_to_next_sequence_in_wig,
+    go_to_next_sequence_in_wiggle_reader,
     get_seq_name_from_wig
   );
 
@@ -109,7 +109,7 @@ BOOLEAN_T reset_prior_reader_from_wig(DATA_BLOCK_READER_T *reader) {
 BOOLEAN_T prior_reader_from_wig_is_eof(DATA_BLOCK_READER_T *reader) {
   WIG_DATA_BLOCK_READER_T *wig_reader 
     = (WIG_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
-  return get_wiggle_eof(wig_reader) ? TRUE : FALSE;
+  return get_wiggle_eof(wig_reader->raw_reader) ? TRUE : FALSE;
 }
 
 
@@ -149,40 +149,15 @@ BOOLEAN_T get_seq_name_from_wig(
  * EOF reached before the next sequence was found. Dies if other errors
  * encountered.
  *****************************************************************************/
-BOOLEAN_T go_to_next_sequence_in_wig(
+BOOLEAN_T go_to_next_sequence_in_wiggle_reader(
   DATA_BLOCK_READER_T *reader
 ) {
 
-  BOOLEAN_T result = FALSE;
   WIG_DATA_BLOCK_READER_T *wig_reader 
     = (WIG_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
-
-  char *seq_name = NULL;
-  size_t start = 0;
-  size_t step = 0;
-  size_t span = 0;
-  double value = NaN();
-  BOOLEAN_T first = FALSE;
-  do {
-    myfree(seq_name);
-    result = get_next_data_block_from_wiggle(
-      wig_reader->raw_reader,
-      &seq_name,
-      &start,
-      &step,
-      &span,
-      &value,
-      &first
-    );
-    if (result == FALSE || first == TRUE) {
-      break;
-    }
-  } while (strcmp(wig_reader->sequence_name, seq_name) == 0);
-
-  if (result == TRUE) {
-    wig_reader->sequence_name = seq_name;
-  }
-
+  BOOLEAN_T result = go_to_next_sequence_in_wiggle(wig_reader->raw_reader);
+  wig_reader->sequence_name = get_wiggle_seq_name(wig_reader->raw_reader);
+  wig_reader->current_position = 0;
   return result;
 }
 
@@ -200,15 +175,13 @@ BOOLEAN_T get_next_data_block_from_wig(
   size_t step;
   size_t span;
   double value;
-  BOOLEAN_T first;
   result = get_next_data_block_from_wiggle(
     wig_reader->raw_reader,
     &(wig_reader->sequence_name),
     &(wig_reader->current_position),
     &step,
     &span,
-    &value,
-    &first
+    &value
   );
   set_start_pos_for_data_block(data_block, wig_reader->current_position);
   set_num_read_into_data_block(data_block, span);

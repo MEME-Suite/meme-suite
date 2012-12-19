@@ -37,11 +37,10 @@ BOOLEAN_T go_to_next_sequence_in_wiggle(WIGGLE_READER_T *reader);
 
 
 /******************************************************************************
- * Reads in the next data block from the wiggle file
+ * Reads the next data block from the wiggle file
  * 
  * Returns TRUE if it was able to read the block, FALSE if it reaches
- * the next sequence or if the EOF.
- * Dies if other errors encountered.
+ * a new sequence sequence or EOF.  Dies if other errors encountered.
  *****************************************************************************/
 BOOLEAN_T get_next_data_block_from_wiggle(
   WIGGLE_READER_T *reader,
@@ -49,8 +48,7 @@ BOOLEAN_T get_next_data_block_from_wiggle(
   size_t *start,
   size_t *step,
   size_t *span,
-  double *value,
-  BOOLEAN_T *first_record
+  double *value
 );
 
 int get_wiggle_eof(WIGGLE_READER_T *reader);
@@ -58,5 +56,9 @@ int get_wiggle_eof(WIGGLE_READER_T *reader);
 const char* get_wiggle_filename(WIGGLE_READER_T *reader);
 
 INPUT_FMT get_wiggle_format(WIGGLE_READER_T *reader);
+
+size_t get_wiggle_span(WIGGLE_READER_T *reader);
+size_t get_wiggle_step(WIGGLE_READER_T *reader);
+char *get_wiggle_seq_name(WIGGLE_READER_T* reader);
 
 #endif

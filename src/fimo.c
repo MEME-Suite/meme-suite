@@ -390,16 +390,20 @@ static void process_command_line(
 /********************************************************
 * Read priors from the priors file.
 *
-* We read priors from the file until we find priors for
-* the named sequence. We continue reading priors until
-* we find one with position greater than or equal to
-* the given posiion. If we find a prior block which includes
-* the given position we return the value of that prior block.
-* otherwise we return NaN.
+* If *prior_block is NULL, a prior block will be allocated,
+* and the first block of priors will be read into it.
 *
-* If we reach the end of the prior file we set a flag
-* and short circuit all further calls to the function
-* so that the prior is always set to NaN.
+* If the seq. position is less than the current prior
+* position we leave the prior block in the current position
+* and set the prior to NaN.
+*
+* If the seq. position is within the extent of the current
+* prior block we set the prior to the value from the block.
+*
+* If the seq. position is past the extent of the current
+* prior block we read blocks until reach the seq. position
+* or we reach the end of the sequence.
+* 
 ********************************************************/
 void get_prior_from_reader(
   DATA_BLOCK_READER_T *psp_reader,
@@ -449,7 +453,7 @@ void get_prior_from_reader(
         break;
       }
     }
-    if (priors_remaining == FALSE) {
+    if (priors_remaining == FALSE && verbosity > NORMAL_VERBOSE) {
       fprintf(stderr, "Warning: reached end of priors for sequence %s.\n", seq_name);
     }
   }
