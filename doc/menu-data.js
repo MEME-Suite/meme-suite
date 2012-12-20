@@ -329,7 +329,7 @@ menu_data = {
         }, {
           "title": "Installation Guide",
           "info": "Learn how to install the MEME Suite.",
-          "url": "doc/meme-install.html"
+          "url": "doc/install.html"
         }, {
           "title": "Command-line Reference",
           "info": "Access an overview for using the command-line tools.",
