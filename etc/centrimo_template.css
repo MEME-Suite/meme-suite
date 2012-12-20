@@ -1,3 +1,17 @@
+div.graph_box {
+  position: relative;
+}
+div.pop_graph_peak {
+  position:absolute; 
+  left: 0;
+  top: 0; 
+  z-index: 5; 
+  width: 10px;
+  height: 10px; 
+  opacity: 0.2; 
+  background-color: #3333ff;
+  visibility: hidden;
+}
 table.inputs {
   margin-top: 20px;
   border-collapse:collapse;
@@ -18,20 +32,35 @@ table.motifs * td, table.motifs * th {
   padding-top: 1px;
   padding-bottom: 1px;
 }
-table.motifs * td.col_binwidth, table.motifs * td.col_bsites, table.motifs * td.col_tsites {
+table.motifs * td.col_blocation, table.motifs * td.col_bwidth, 
+table.motifs * td.col_bsites, table.motifs * td.col_tsites,
+table.motifs * td.col_maxprob, table.motifs * td.col_problocation,
+table.motifs * td.col_nbinstested, table.motifs * td.col_score {
   text-align: right;
   padding-right: 40px;
 }
-table.motifs tbody tr:hover { 
+table.motifs tbody:hover { 
+  background: #ddddff; 
+}
+table.motifs tbody tr:hover {
   background: #ccccff; 
 }
 table.hide_db .col_db {
   display: none;
 }
+table.hide_id .col_id {
+  display: none;
+}
 table.hide_name .col_name {
   display: none;
 }
+table.hide_evalue .col_evalue {
+  display: none;
+}
 table.hide_pvalue .col_pvalue {
+  display: none;
+}
+table.hide_MCC .col_MCC {
   display: none;
 }
 table.hide_maxprob .col_maxprob {
@@ -40,7 +69,34 @@ table.hide_maxprob .col_maxprob {
 table.hide_bsites .col_bsites {
   display: none;
 }
+table.hide_negbsites .col_negbsites {
+  display: none;
+}
+table.hide_blocation .col_blocation {
+  display: none;
+}
+table.hide_hpeak .col_problocation {
+  display: none;
+}
+table.hide_bwidth .col_bwidth {
+  display: none;
+}
 table.hide_tsites .col_tsites {
+  display: none;
+}
+table.hide_negtsites .col_negtsites {
+  display: none;
+}
+table.hide_nbinstested .col_nbinstested {
+  display: none;
+}
+table.hide_score .col_score {
+  display: none;
+}
+table.hide_negative_binomial .col_negative_binomial {
+  display: none;
+}
+table.hide_OEbins .col_OEbins {
   display: none;
 }
 div.graph_options_section {
@@ -91,6 +147,10 @@ div.swatch:active {
   font-size: 16px;
   border: 3px inset black;
 }
+span.expander {
+  cursor: pointer;
+  font-size: larger;
+}
 div.pop_logo {
   position:absolute;
   z-index:1;
@@ -124,12 +184,29 @@ div.pop_content {
   display:none;
 }
 
+span.arrow {
+  font-size: larger;
+  color: red;
+}
+
 #unused_colours div.swatch {
   display: inline-block;
   margin-right: 5px;
+}
+
+.no_swatch {
+  text-align: center;
+  font-size: larger;
 }
 
 input.error:enabled {
   background: #FF5555;
 }
 
+tr.sub_peak {
+  display: none;
+}
+
+tbody.more > tr.sub_peak {
+  display: table-row;
+}

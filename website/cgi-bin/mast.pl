@@ -251,7 +251,7 @@ sub check_parameters {
     # get the sequences name
     $d{SEQS_ORIG_NAME} = fileparse($q->param('upload_db'));
     $d{SEQS_NAME} = get_safe_file_name($d{SEQS_ORIG_NAME}, 'uploaded', 2);
-  } elsif ($q->param('database')) {
+  } elsif (defined scalar $q->param('database')) {
     my $dbid = $utils->param_require($q, 'database');
     if ($dbid =~ m/^\d+$/) {
       $logger->trace("call load_entry") if $logger;
@@ -388,7 +388,9 @@ sub submit_to_opal
     push(@infilelist, InputFileType->new($data->{SEQS_NAME}, $data->{SEQS_DATA}));
   }
   # Description
-  push(@infilelist, InputFileType->new("description", $data->{DESCRIPTION}));
+  if ($data->{DESCRIPTION} && $data->{DESCRIPTION} =~ m/\S/) {
+    push(@infilelist, InputFileType->new("description", $data->{DESCRIPTION}));
+  }
   # Email address file (for logging purposes only)
   push(@infilelist, InputFileType->new("address_file", $data->{EMAIL}));
   # Submit time file (for logging purposes only)

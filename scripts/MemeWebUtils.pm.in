@@ -787,9 +787,10 @@ sub get_sequence_data {
     # copy the file changing to UNIX EOL
     my $line;
     while ($line = <$file>) {
-      chomp($line);
-      print $raw_tmp $line, "\n";
-    }
+     $line =~ s/\r\n/\n/g;
+     $line =~ s/\r/\n/g;
+     print $raw_tmp $line, "\n";
+   }
   }
 
   # run GETSIZE on the raw sequences and see if it reports any errors
@@ -1817,7 +1818,7 @@ sub param_motif_db {
 }
 
 sub param_email {
-  $logger->trace('call MemeWebUtils->param_motif_db') if $logger;
+  $logger->trace('call MemeWebUtils->param_email') if $logger;
   my $self = shift;
   log_and_die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my ($q, %opts) = @_;

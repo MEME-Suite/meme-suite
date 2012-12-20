@@ -7,12 +7,10 @@
   <xsl:output method="text" />
 
   <!-- A stylesheet to create a GFF formated file from CisML.-->
-  <xsl:param name="alphabet" select="nucleotide"/>
 
   <xsl:template match="/*">
     <xsl:text>##gff-version 3&#10;</xsl:text>
     <xsl:apply-templates select="cis:pattern/cis:scanned-sequence/cis:matched-element">
-      <xsl:with-param name="alphabet" select="$alphabet"/>
       <xsl:sort order="ascending" data-type="text" select="../@name"/>
       <xsl:sort order="ascending" data-type="text" select="../../@name"/>
     </xsl:apply-templates>
@@ -78,9 +76,14 @@
    <xsl:value-of select="@pvalue"/>
    <xsl:text>;</xsl:text>
    <!-- attribute qvalue -->
-   <xsl:text>qvalue=</xsl:text>
-   <xsl:value-of select="./mem:qvalue"/>
-   <xsl:text>;</xsl:text>
+   <xsl:variable name="qvalue">
+     <xsl:value-of select="./mem:qvalue"/>
+   </xsl:variable>
+   <xsl:if test="$qvalue &gt; 0">
+     <xsl:text>qvalue=</xsl:text>
+     <xsl:value-of select="$qvalue"/>
+     <xsl:text>;</xsl:text>
+   </xsl:if>
    <!-- attribute sequence -->
    <xsl:text>sequence=</xsl:text>
    <xsl:value-of select="./cis:sequence"/>

@@ -44,7 +44,7 @@ struct meme_io_xml_callbacks {
   void (*handle_host)(void *, char *); //host
   void (*handle_type)(void *, int); //type - TODO investigate
   void (*handle_nmotifs)(void *, int); //nmotifs
-  void (*handle_evalue_threshold)(void *, double); //evalue threshold
+  void (*handle_evalue_threshold)(void *, double); //evalue threshold (in log base 10)
   void (*handle_object_function)(void *, char *); // object function - TODO investigate
   void (*handle_min_width)(void *, int); // min width of motifs
   void (*handle_max_width)(void *, int); // max width of motifs
@@ -83,7 +83,7 @@ struct meme_io_xml_callbacks {
   void (*end_motifs)(void *);
   //start motifs
   void (*start_motif)(void *, char *, char *, int, double, double, //id, name, width, sites, llr
-      double, double, double, double, double, char *); //ic, re TODO, bayes_threshold, e_value, elpased_time, url
+      double, double, double, double, double, char *); //ic, re TODO, bayes_threshold, e_value (in log10), elpased_time, url
   void (*end_motif)(void *);
   //start motif
   void (*start_scores)(void *);
@@ -116,7 +116,7 @@ struct meme_io_xml_callbacks {
   void (*start_contributing_sites)(void *);
   void (*end_contributing_sites)(void *);
   //start contributing sites
-  void (*start_contributing_site)(void *, char *, int, char, double); // sequence id, position, strand, pvalue
+  void (*start_contributing_site)(void *, char *, int, char, double); // sequence id, position, strand, pvalue (in log 10)
   void (*end_contributing_site)(void *);
   //start contributing site
   void (*handle_left_flank)(void *, char *);
@@ -133,10 +133,10 @@ struct meme_io_xml_callbacks {
   void (*start_scanned_sites_summary)(void *, double); // pvalue threshold for scanned sites
   void (*end_scanned_sites_summary)(void *);
   //start scanned_sites_summary
-  void (*start_scanned_sites)(void *, char *, double, int); // sequence id, pvalue, number of sites
+  void (*start_scanned_sites)(void *, char *, double, int); // sequence id, pvalue (in log 10), number of sites
   void (*end_scanned_sites)(void *);
   //start scanned_sites
-  void (*handle_scanned_site)(void *, char *, char, int, double); // motif id, strand, position, pvalue
+  void (*handle_scanned_site)(void *, char *, char, int, double); // motif id, strand, position, pvalue (in log 10)
   //end scanned_sites
   //end scanned_sites_summary
   //end meme

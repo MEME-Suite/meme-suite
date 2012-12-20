@@ -121,7 +121,7 @@ void combine_strands(
  * of int pointers, lmotif, so that each pointer points to an array in lmap.
  *
  */
-extern void create_lmotif (
+void create_lmotif (
   char *seed_str,    ///< The seed as a string
   int lmap[MAXALPH][MAXALPH], ///< Matrix representing a seq-to-theta mapping fn
   int *lmotif[MAXSITE], ///< The resulting lmotif - OUT
@@ -160,7 +160,7 @@ extern void create_lmotif (
  * Memory must be pre-allocated for theta_1.
  *
  */
-extern void init_lmotif (
+void init_lmotif (
   int w,             ///< width of site
   char *res,         ///< Integer encoded letters of subsequence
   int *theta_1[MAXSITE], ///< theta_1
@@ -189,7 +189,7 @@ extern void init_lmotif (
  * substring search, although this approach has not yet been implemented.
  *
  */
-extern void evaluate_seed_DP (
+void evaluate_seed_DP (
   char *new_seed,    ///< The string representing the new seed object.
   SEED_DIFFS *s_diffs, ///< An object representing the differences between the
                      ///< seed of interest and the "previous" seed.
@@ -300,7 +300,7 @@ extern void evaluate_seed_DP (
  * substring search, although this approach has not yet been implemented.
  *
  */
-extern void next_pY_branching(
+void next_pY_branching(
   int *lmotif_new[MAXSITE], ///< The lmotif corresponding to the new seed.
   SEED_DIFFS *s_diffs, ///< The differences between the new and old seeds.
   DATASET *dataset,  ///< The dataset of sequences. Contains the pY arrays.

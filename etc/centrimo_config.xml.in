@@ -1,6 +1,6 @@
 <appConfig xmlns="http://nbcr.sdsc.edu/opal/types" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
-  <metadata appName="CENTRIMO_@SERVICE_VERSION@">
-    <usage>Determine which motifs occur centrally in ChIP-seq output.</usage>
+  <metadata appName="CENTRIMO @SERVICE_VERSION@">
+    <usage>CENTRIMO: Determine which motifs occur centrally in ChIP-seq output.</usage>
     <info>
     <![CDATA[
       centrimo_webservice [options] <sequences file> <motif databases>

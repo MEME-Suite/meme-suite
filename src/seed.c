@@ -317,7 +317,7 @@ char *to_str_seed(
  * the length of the seed in the given parameter and returning the integer
  * array.
  */
-extern char *to_e_seed (
+char *to_e_seed (
   char *str_seed,    ///< ASCII representation
   int *seed_len      ///< The length of the resulting e_seed
 )

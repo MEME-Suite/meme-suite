@@ -217,7 +217,7 @@ sub check_parameters {
   my %d = ();
 
   # get motifs
-  $d{MOTIFS_DATA} = $utils->upload_motif_file($q->param('motifs'), $q->param('inline_motifs'));
+  $d{MOTIFS_DATA} = $utils->upload_motif_file(scalar $q->param('motifs'), scalar $q->param('inline_motifs'));
   $d{MOTIFS_ORIG_NAME} = fileparse($q->param('inline_motifs') ? $q->param('inline_name') : $q->param('motifs'));
   $d{MOTIFS_NAME} = get_safe_file_name($d{MOTIFS_ORIG_NAME}, 'motifs.meme', 2);
   
@@ -235,7 +235,7 @@ sub check_parameters {
     # get the sequences name
     $d{UPSEQS_ORIG_NAME} = fileparse($q->param('upload_db'));
     $d{UPSEQS_NAME} = get_safe_file_name($d{UPSEQS_ORIG_NAME}, 'uploaded', 2);
-  } elsif ($q->param('database')) {
+  } elsif (defined scalar $q->param('database')) {
     my $dbid = $utils->param_require($q, 'database');
     if ($dbid =~ m/^\d+$/) {
       $logger->trace("call load_entry") if $logger;

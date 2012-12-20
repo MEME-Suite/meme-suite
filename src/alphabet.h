@@ -12,6 +12,8 @@
 #include "array.h"
 #include "utils.h"
 
+#include <assert.h>
+
 /* Define a type and a global variable for the alphabet type. */
 typedef enum {INVALID_ALPH, PROTEIN_ALPH, DNA_ALPH} ALPH_T;
 
@@ -19,6 +21,8 @@ typedef enum {INVALID_SIZE, ALPH_SIZE, AMBIG_SIZE, ALL_SIZE} ALPH_SIZE_T;
 
 #define PROTEIN_ASIZE 20
 #define DNA_ASIZE 4
+
+extern short const * const ALPH_INDEX[];
 
 /*
  * Get the name of the alphabet - useful for error messages
@@ -32,8 +36,26 @@ int alph_size(ALPH_T alph, ALPH_SIZE_T which_size);
 
 /*
  * Get the alphabet index of a letter
+ *
+ * Declared in the header so it can be inlined
  */
-int alph_index(ALPH_T alph, char letter);
+static inline int alph_index(ALPH_T alph, char letter) {
+  assert(ALPH_INDEX[alph]);
+  letter = toupper(letter);
+  if (letter < 'A' || letter > 'Z') return -1;
+  return ALPH_INDEX[alph][(int)(letter - 'A')];
+}
+
+/*
+ * Get the alphabet index of a letter; assumes letter is already uppercase
+ *
+ * Declared in the header so it can be inlined
+ */
+static inline int alph_index_upper(ALPH_T alph, char letter) {
+  assert(ALPH_INDEX[alph]);
+  if (letter < 'A' || letter > 'Z') return -1;
+  return ALPH_INDEX[alph][(int)(letter - 'A')];
+}
 
 /*
  * Get the letter at an index of the alphabet

@@ -43,7 +43,7 @@ static BOOLEAN check_convergence(
 
 */
 /**********************************************************************/
-extern void em(
+void em(
   MODEL *model,			/* the model */
   DATASET *dataset 		/* the dataset */
 )

@@ -71,7 +71,7 @@ static int hash_keys(
 	Get the number of entries in the hash table.
 */
 /**********************************************************************/
-extern int get_num_entries(
+int get_num_entries(
   HASH_TABLE ht
 )
 {

@@ -37,6 +37,7 @@ struct mread {
 struct mformat {
   char *name;
   void *data;
+  BOOLEAN_T valid; // is the parser still valid
   void (*destroy)(void *data);
   void (*update)(void *data, const char *buffer, size_t size, short end);
   short (*match_score)(void *data); // larger number means better match
@@ -89,6 +90,7 @@ void add_format(
 
   format->name = name;
   format->data = init(mread->filename, mread->options);
+  format->valid = TRUE;
   format->destroy = destroy;
   format->update = update;
   format->match_score = match_score;
@@ -162,6 +164,7 @@ static void update_parser(MREAD_T *mread, MFORMAT_T *format,
   // reorganise the parser list
   if (format->has_error(format->data)) {
     // error occurred! parser not valid
+    format->valid = FALSE;
     if (format != mread->formats+(mread->valid - 1)) {
       // not the last valid in the list so we have to swap
       MFORMAT_T temp;
@@ -402,9 +405,9 @@ void mread_destroy(MREAD_T *mread) {
 
 static BOOLEAN_T motif_avaliable(MREAD_T *mread) {
   // check that we know the format
-  if (mread->valid == 1) {
+  if (mread->success) {
     MFORMAT_T *format = mread->formats;
-    return format->has_motif(format->data);
+    return format->valid && format->has_motif(format->data);
   }
   return FALSE;
 }

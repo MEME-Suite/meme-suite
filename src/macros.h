@@ -109,6 +109,9 @@ DEXTERN(char *, __crash_x__, NULL);
 /*
   rounding
 */
+/* simplest rounding
+*/
+#define ROUND(x) floor((x) + 0.5)
 /* macro to round to the nearest int value, except halfway cases are rounded
    to the int value larger in magnitude.
 */

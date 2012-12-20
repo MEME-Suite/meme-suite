@@ -521,22 +521,6 @@ int get_pattern_max_stored_matches(PATTERN_T *pattern);
 int get_pattern_num_stored_matches(PATTERN_T *pattern); 
 
 /**********************************************************************
-  get_pattern_has_all_pvalues
-
-  Returns the flag indicating whether or not all matched elements have 
-  been retained, or only those with the smallest p-values.
-**********************************************************************/
-BOOLEAN_T get_pattern_has_all_pvalues(PATTERN_T *pattern);
-
-/**********************************************************************
-  set_pattern_has_all_pvalues
-
-  Sets the flag indicating whether or not all matched elements have 
-  been retained, or only those with the smallest p-values.
-**********************************************************************/
-void set_pattern_has_all_pvalues(PATTERN_T *pattern, BOOLEAN_T has_all_pvalues);
-
-/**********************************************************************
   get_pattern_is_complete
 
   Returns a flag indicating whether or not all matched elements have 

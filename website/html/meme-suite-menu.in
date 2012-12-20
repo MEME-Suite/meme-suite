@@ -36,13 +36,13 @@ function make_items(html_path) {
         ['Commercial Licenses', 'http://invent.ucsd.edu/technology/cases/2010/SD2010-808.shtml']
       ],
       ['User Support', html_path+'resources.html',
-        ['User Forum', 'https://www.nbcr.net/forum/viewforum.php?f=5'],
-        ['MEME Suite E-mail Support', 'mailto:' + meme_contact],
-        ['GLAM/GLAM2SCAN E-mail Support', 'mailto:' + glam2_contact]
+        ['Q&A Forum', 'https://groups.google.com/forum/#!forum/meme-suite'],
+        ['Old User Forum', 'https://www-old.nbcr.net/forum/viewforum.php?f=5'],
+        ['MEME Suite E-mail Support', 'mailto:' + meme_contact]
       ],
       ['Alternate Servers',html_path+'alternates.html',
         ['NBCR', 'http://meme.nbcr.net'],
-        ['QFAB (Australia)', 'http://meme.qfab.org/index.html'],
+        ['EBI (Australia)', 'http://meme.ebi.edu.au/meme/intro.html'],
         ['GenOuest', 'http://tools.genouest.org/tools/meme/intro.html']
       ],
       ['Authors', html_path+'doc/authors.html'],

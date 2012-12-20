@@ -48,13 +48,13 @@ updating all files.
 =item B<-complete>
 
 Test additional scaffolding programs:
-clustalw2fasta, fasta-io, log-hmm, meme-io, mhmm-io
+clustalw2fasta, fasta-io, mhmm-io
 
 =back
 
 =head1 DESCRIPTION
 
-This script tests the programs ama, dreme, fasta-dinucleotide-shuffle, 
+This script tests the programs ama, create-priors, dreme, fasta-dinucleotide-shuffle, 
 fasta-center, fimo, gomo, mhmms, motiph, psp-gen, qvalue, rha, shadow, tomtom.
 
 =cut
@@ -120,6 +120,8 @@ sub main {
   $test_results += &test_ame($complete, $update, $continue, $cleanup);
   # Test CentriMo
   $test_results += &test_centrimo($complete, $update, $continue, $cleanup);
+  # Test create-priors
+  $test_results += &test_create_priors($complete, $update, $continue, $cleanup);  
   # Test clustalw2fasta
   $test_results += &test_clustalw2fasta($complete, $update, $continue, $cleanup);
   # Test DREME
@@ -134,8 +136,6 @@ sub main {
   $test_results += &test_fimo($complete, $update, $continue, $cleanup);
   # Test GOMO
   $test_results += &test_gomo($complete, $update, $continue, $cleanup);
-  # Test log-hmm
-  $test_results += &test_log_hmm($complete, $update, $continue, $cleanup);
   # Test MAST
   $test_results += &test_mast($complete, $update, $continue, $cleanup);
   # Test MCAST
@@ -365,20 +365,24 @@ sub test_ama {
 sub test_ame {
   my ($complete, $update, $continue, $cleanup) = @_;
   my $test_results = 0;
-  # combine dinuc output with sequences to make a background for AME:
-  # we should really slurp and dump to be non-UNIX-dependent
-  my $combined = "/var/tmp/sample-dna-Klf1-$$";
-  `cat Klf1-200-100.s Klf1-200-100-shuffled.s > $combined`;
+  #FIXME test produces different results on different systems,
+  # suspected random number generation problem.
+  if (0) {
+    # combine dinuc output with sequences to make a background for AME:
+    # we should really slurp and dump to be non-UNIX-dependent
+    my $combined = "/var/tmp/sample-dna-Klf1-$$";
+    `cat Klf1-200-100.s Klf1-200-100-shuffled.s > $combined`;
 
-  # Test AME
-  $test_results += &smoke_test($update, $continue, $cleanup,
-    'ame', '',
-    ['--oc', 'results/ame1', '--silent', '--verbose', 1, 
-      '--fix-partition', 169, '--bgformat', 0, $combined, 'Jaspar-subset.meme'],
-    [{output => 'results/ame1/ame.txt', reference => 'ame/ame.txt', type => 'text'}],
-    'results/ame1');
+    # Test AME
+    $test_results += &smoke_test($update, $continue, $cleanup,
+      'ame', '',
+      ['--oc', 'results/ame1', '--silent', '--verbose', 1, 
+        '--fix-partition', 169, '--bgformat', 0, $combined, 'Jaspar-subset.meme'],
+      [{output => 'results/ame1/ame.txt', reference => 'ame/ame.txt', type => 'text'}],
+      'results/ame1');
 
-  unlink $combined;
+    unlink $combined;
+  }
 
   return $test_results;
 }
@@ -390,7 +394,7 @@ sub test_centrimo {
   # centrimo smoke test
   $test_results += &smoke_test($update, $continue, $cleanup,
     'centrimo', '',
-    ['-verbosity', 1, '-oc', 'results/centrimo', 
+    ['-verbosity', 1, '-oc', 'results/centrimo', '-flip',
       '../doc/examples/sample-dna-Klf1.fa', 'centrimo/dreme-Klf1.txt'],
     [
       {
@@ -429,6 +433,36 @@ sub test_clustalw2fasta {
           reference => catfile('clustalw2fasta', 'test.consensus.fasta')}], 
       catdir('results', 'clustalw2fasta3'));
   }
+  return $test_results;
+}
+
+sub test_create_priors {
+  my ($complete, $update, $continue, $cleanup) = @_;
+  my $test_results = 0;
+  # Test wiggle output from create-priors
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'create-priors', '',
+    [ '-oc', 'results/create-priors_out', 'create-priors/DNaseHS_gm12878.wig'],
+    [
+      {
+        output => 'results/create-priors_out/priors.wig', 
+        reference => 'create-priors/priors.wig', 
+        type => 'text'
+      }
+    ],
+    'results/create-priors');
+  # Test prior dist output from create-priors
+  $test_results += &smoke_test($update, $continue, $cleanup,
+    'create-priors', '',
+    [ '-oc', 'results/create-priors_out', 'create-priors/DNaseHS_gm12878.wig'],
+    [
+      {
+        output => 'results/create-priors_out/priors.dist', 
+        reference => 'create-priors/priors.dist', 
+        type => 'text'
+      }
+    ],
+    'results/create-priors');
   return $test_results;
 }
 
@@ -544,7 +578,7 @@ sub test_fimo {
   # Test fimo with --motif option
   $test_results += &smoke_test($update, $continue, $cleanup,
     'fimo', '',
-    ['--text', '--motif', 2, '--motif', 3, '--output-pthresh', 0.01, 
+    ['--text', '--motif', 2, '--motif', 3, '--thresh', 0.01, 
       'common/crp0.meme.html', 'motiph/spiked.fasta'],
     [{output => '-', reference => 'fimo/fimo-motif23.txt', type => 'text'}],
     'results/fimo2');
@@ -589,30 +623,6 @@ sub test_gomo {
     [{output => '-', reference => 'gomo/gomo.multipeSpecies.txt', type => 'text'}],
     'results/gomo2');
 
-  return $test_results;
-}
-
-sub test_log_hmm {
-  my ($complete, $update, $continue, $cleanup) = @_;
-  my $test_results = 0;
-  # Test model log conversion.
-  if ($complete) {
-    my $ignore = ['^MHMM\s\s*v[1-9][0-9]*\.\{0,1\}[0-9]*\.\{0,1\}[0-9]*\s*$'];
-    my @datasets = ('crp0', 'lipo');
-    my $counter = 1;
-    foreach my $dset (@datasets) {
-      my $linear_model = catfile('mhmm', $dset.'.linear.mhmm');
-      my $complete_model = catfile('mhmm', $dset.'.complete.mhmm');
-      $test_results += &smoke_test($update, $continue, $cleanup,
-        'log-hmm', '', ['--verbosity', 1, $linear_model],
-        [{output => '-', reference => $linear_model, type => 'text', ignore => $ignore}],
-        catdir('results', 'mhmm_io'.($counter++)));
-      $test_results += &smoke_test($update, $continue, $cleanup,
-        'log-hmm', '', ['--verbosity', 1, $complete_model],
-        [{output => '-', reference => $complete_model, type => 'text', ignore => $ignore}],
-        catdir('results', 'mhmm_io'.($counter++)));
-    }
-  }
   return $test_results;
 }
 

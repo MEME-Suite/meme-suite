@@ -114,7 +114,7 @@ sub display_form {
   while ($iter->load_next()) { #auto closes
     my %row_data = (db_id => $iter->get_index(), 
       db_name => ($iter->get_entry())[CatList::DB_NAME],
-      db_selected => $first);
+      selected => $first);
     $first = 0; #FALSE
     push(@dbs_param, \%row_data);
   }
@@ -372,7 +372,9 @@ sub submit_to_opal {
   # Uploaded target database
   push(@infilelist, InputFileType->new($data->{UPTARGETS_NAME}, $data->{UPTARGETS_DATA})) if $data->{UPTARGETS_NAME};
   # Description
-  push(@infilelist, InputFileType->new('description', $data->{DESCRIPTION}));
+  if ($data->{DESCRIPTION} =~ m/\S/) {
+    push(@infilelist, InputFileType->new('description', $data->{DESCRIPTION}));
+  }
   # Email address file
   push(@infilelist, InputFileType->new("address_file", $data->{EMAIL}));
   # Submit time file

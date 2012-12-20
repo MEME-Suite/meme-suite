@@ -201,7 +201,7 @@ SCORE_SET read_scores ();
   for use in computing the score distribution.
 */
 /**********************************************************************/
-extern SCORE_SET *set_up_score_set(
+SCORE_SET *set_up_score_set(
   PROB_T p_threshold,       // P-value threshold for motif hits.
   PROB_T dp_threshold,      // Score threshold for DP.
   int    max_gap,           // Maximum gap length to allow in matches.
@@ -1110,7 +1110,8 @@ EVD get_est (
     double d = mu[bin] - score_set.scores[i].s;
     if (fabs(d/sd) >= 5) {       /* remove outlier */
       if (count[bin] > 1) {
-        mu[bin] = (mu[bin]*count[bin] - score_set.scores[i].s)/--count[bin];
+        mu[bin] = (mu[bin]*count[bin] - score_set.scores[i].s)/(count[bin] - 1);
+        count[bin] -= 1;
       } else {
         mu[bin] = count[bin] = 0;
       }
@@ -1440,7 +1441,7 @@ DERIV dH(
   Returns n, the number of non-outliers.
 */
 /******************************************************************************/
-extern int get_n(
+int get_n(
   SCORE_SET score_set,      /* the set of scores and lens/gcs */
   EVD_SET evd_set       // Distribution.
 ) 
@@ -1491,7 +1492,7 @@ extern int get_n(
   See fitexp() and ml_evd() for meanings of parameters.
 */
 /******************************************************************************/
-extern EVD_SET fit_score_distribution(
+EVD_SET fit_score_distribution(
   BOOLEAN_T exponential,      // Fit exponential distribution?
   SCORE_SET score_set,        /* the set of scores and lens */
   double H,          /* initial estimate for H */

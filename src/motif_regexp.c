@@ -4,9 +4,9 @@
  *  Created on: 22/09/2008
  *      Author: rob
  */
-
 #include "motif_regexp.h"
 #include "motif-spec.h"
+#include <math.h>
 
 /********************************************************************
   The nucleic acid codes supported are:
@@ -80,6 +80,9 @@ ARRAYLST_T* read_regexp_file(
     set_motif_id(motif_name, strlen(motif_name), m);
     set_motif_strand('+', m);
     m->length = strlen(motif_regexp);
+    /* Store the evalue of the motif. */
+    m->evalue = 0;
+    m->log_evalue = -HUGE_VAL;
     /* Store the alphabet size in the motif. */
     m->alph = alph;
     m->flags = MOTIF_HAS_AMBIGS | MOTIF_BOTH_STRANDS;

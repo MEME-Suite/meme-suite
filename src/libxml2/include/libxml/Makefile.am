@@ -1,8 +1,6 @@
 ## Process this file with automake to produce Makefile.in
 
-xmlincdir = $(includedir)/libxml2/libxml
-
-xmlinc_HEADERS = \
+EXTRA_DIST = \
 		SAX.h \
 		entities.h \
 		encoding.h \
@@ -51,7 +49,3 @@ xmlinc_HEADERS = \
 		xmlsave.h \
 		schematron.h
 
-install-exec-hook:
-	$(mkinstalldirs) $(DESTDIR)$(xmlincdir)
-
-EXTRA_DIST = xmlversion.h.in

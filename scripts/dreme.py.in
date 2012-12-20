@@ -6,7 +6,7 @@
 #
 # DREME -- Discriminative Regular Expression Motif Elicitation
 #
-import commands, copy, errno, os, os.path, random, re, socket, string 
+import commands, copy, errno, os, os.path, random, re, signal, socket, string 
 import subprocess, sys, time
 from re import findall, compile, finditer
 from math import log, pow, floor, exp
@@ -110,6 +110,7 @@ neg_freqs = None
 unerased_pos_seqs = None
 unerased_neg_seqs = None
 
+class TimeoutError(Exception): pass
 
 class MotifComponent(object):
     """Component of a motif.
@@ -228,7 +229,7 @@ class BothLogoWriter(LogoWriter):
             print >> sys.stderr, ("Failed to create PNG file. "
                     "Have you got ghostscript installed?")
 
-# gets the version of the ghostscript version
+# gets the version of the ghostscript program
 _gs_version = []
 def gs_version():
     global _gs_version
@@ -249,12 +250,12 @@ def gs_version():
             _gs_version = [-1]
     return _gs_version
 
-# returns if a version of ghostscript more modern than 9
+# returns if a version of ghostscript more modern than 8.15
 def gs_ok():
     ver = gs_version()
     if ver[0] > 8:
         return True
-    return len(ver) > 1 and ver[1] > 15
+    return ver[0] == 8 and len(ver) > 1 and ver[1] > 15
     
 
 # get array of int zeros (numpy is not standard)
@@ -323,6 +324,8 @@ def output_best_re(logo_out, xml_out, motif_num, re_pvalues, pos_seqs, minw, max
     # output the motif if significant
     if best_log_Evalue <= log(ethresh):
         pwm = make_pwm_from_re(best_re, pos_seqs, given_only)
+        # disable timeout as now printing
+        disable_timeout()
         # print the best RE
         write_xml_motif(xml_out, motif_num, best_re, pos, neg,
                 best_log_pvalue, best_log_Evalue, unerased_log_Evalue, pwm, 
@@ -1188,7 +1191,7 @@ def make_dna_re(iupac_re, given_only=False, complete=False):
     # return the python RE
     return compile(RE)
 
-def find_print_erase(logo_out, xml_out, motif_num, pos_seqs, neg_seqs, ngen, 
+def find_print(logo_out, xml_out, motif_num, pos_seqs, neg_seqs, ngen, 
         nref, minw, maxw, mink, maxk, log_add_pthresh, ethresh, use_consensus, given_only):
     """
     Find a motif, print it, erase it.
@@ -1221,16 +1224,7 @@ def find_print_erase(logo_out, xml_out, motif_num, pos_seqs, neg_seqs, ngen,
                "Unerased_E-value= {4:s}").format(best_word, rc_best_word, 
                         pv_string, ev_string, unerased_ev_string))
 
-    #
-    # Erase best RE from all sequences if significant
-    #
-    if (best_Evalue <= log(ethresh)):
-        if _verbosity >= NORMAL_VERBOSE:
-            print(("Erasing best word ({0:s} {1:s})...").format(
-                    best_word, rc_best_word))
-        erase_re(best_word, pos_seqs, neg_seqs)
-
-    return(best_pvalue, best_Evalue, re_pvalues)
+    return(best_word, rc_best_word, best_pvalue, best_Evalue, re_pvalues)
 
 def erase_re(re, pos_seqs, neg_seqs):
     ens = len(re) * 'N'
@@ -1520,6 +1514,19 @@ def run_xslt(outdir):
     else:
         print >> sys.stderr, "Failed to find program for transforming XML into HTML or text.\n"
 
+def timeout_handler(signum, frame):
+    raise TimeoutError()
+def enable_timeout(max_time, start_time):
+    if (max_time != None):
+        elapsed = time.time() - start_time
+        remaining = max_time - elapsed
+        if (remaining < 0):
+            raise TimeoutError();
+        else:
+            signal.alarm(int(remaining));
+def disable_timeout():
+    signal.alarm(0)
+
 def main():
     #
     # defaults
@@ -1611,6 +1618,16 @@ def main():
     set of sequences as the second set.
 
     DNA IUPAC letters in sequences are converted to N, except U-->T.
+
+    IMPORTANT: If a negative sequence file is given, the sequences
+    in it should have exactly the same length distribution as the 
+    sequences in the positive sequence file.  (E.g., all sequences
+    in both files could have the same length, or each sequence in
+    the positive file could have exactly N corresponding sequences with
+    the same length as it in in the negative file.)  
+    Failure to insure this will cause DREME to fail to find motifs or 
+    to report inaccurate E-values.
+
     """ % (sys.argv[0], ethresh, ngen, seed, maxk, maxk, mink, maxk)
 
     # Hide these switches---not supported.
@@ -1837,13 +1854,26 @@ def main():
         unerased_pos_seqs = copy.deepcopy(pos_seqs)
         unerased_neg_seqs = copy.deepcopy(neg_seqs)
         nmotifs = 0
+        if (max_time != None):
+            signal.signal(signal.SIGALRM, timeout_handler)
         while (True):
             if _verbosity >= NORMAL_VERBOSE:
                 print "Looking for motif {0:d}...".format(nmotifs+1)
-            (pvalue, Evalue, word_pvalues) = find_print_erase(
-                    logo_out, xml_out, nmotifs + 1,
-                    pos_seqs, neg_seqs, ngen, nref, minw, maxw, mink, 
-                    maxk, log(add_pthresh), ethresh, use_consensus, given_only)
+            word = ""
+            rc_word = ""
+            pvalue = 0
+            Evalue = 0
+            word_pvalues = {}
+            try:
+                enable_timeout(max_time, start_time)
+                (word, rc_word, pvalue, Evalue, word_pvalues) = find_print(
+                        logo_out, xml_out, nmotifs + 1,
+                        pos_seqs, neg_seqs, ngen, nref, minw, maxw, mink, 
+                        maxk, log(add_pthresh), ethresh, use_consensus, 
+                        given_only)
+            except TimeoutError:
+                stop_cause = "time"
+                break
             # save unerased (original) pvalues for printing later
             if nmotifs == 0:
                 unerased_word_pvalues = word_pvalues
@@ -1856,8 +1886,16 @@ def main():
             if nmotifs == max_motifs:
                 stop_cause = "count"
                 break
-            # stop if the running time has been exceeded
-            if (max_time != None and (time.time() - start_time) > max_time):
+            # Erase best RE from all sequences if significant
+            try:
+                enable_timeout(max_time, start_time)
+                if (Evalue <= log(ethresh)):
+                    if _verbosity >= NORMAL_VERBOSE:
+                        print(("Erasing best word ({0:s} {1:s})...").format(
+                                word, rc_word))
+                    erase_re(word, pos_seqs, neg_seqs)
+                disable_timeout()
+            except TimeoutError:
                 stop_cause = "time"
                 break
 

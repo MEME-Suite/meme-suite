@@ -165,6 +165,7 @@ void print_logo(glam2_aln *aln, data *d, int imotif) {
   motif.length     = width;
   motif.flags      = (both_strands ? MOTIF_BOTH_STRANDS : 0);
   motif.evalue     = 0.0;
+  motif.log_evalue = -HUGE_VAL;
   motif.complexity = 0.0;
   motif.trim_left = 0;
   motif.trim_right = 0;

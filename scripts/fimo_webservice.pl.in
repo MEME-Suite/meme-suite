@@ -141,7 +141,6 @@ $file_list = [
     {file => 'fimo.xml', desc => 'FIMO xml output'}, 
     {file => 'cisml.xml', desc => 'FIMO CISML output'},
     {file => 'fimo.gff', desc => 'FIMO GFF output'},
-    {file => 'fimo.wig', desc => 'FIMO wiggle track output'},
     {file => 'fimo.txt', desc => 'FIMO plain text output'},
     {file => $motifs, desc => 'Input Motifs'},
     {file => $upseqs, desc => 'Uploaded Sequence Database'}
@@ -165,7 +164,7 @@ unless ($opts_ok) {
 # Run FIMO
 my @fimo_args = ('--oc', '.', '--verbosity', 1);
 push(@fimo_args, '--bgfile', $bfile) if (defined($bfile));
-push(@fimo_args, '--output-pthresh', $pvthresh) if (defined($pvthresh));
+push(@fimo_args, '--thresh', $pvthresh) if (defined($pvthresh));
 push(@fimo_args, '--norc') if ($norc);
 push(@fimo_args, $motifs, $seqs);
 add_status_msg('Starting fimo<br><code>' . stringify_args('fimo', @fimo_args) . '</code>', $msg_list);

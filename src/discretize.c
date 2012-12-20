@@ -116,7 +116,7 @@ static int get_best_nsites (
 	Set the z to 1/0 using list of sites (maxima).
 */
 /***********************************************************************/
-extern void set_z (
+void set_z (
   MODEL *model,					/* the model */
   DATASET *dataset 				/* the dataset */
 )
@@ -243,7 +243,7 @@ static void set_pY(
 	Returns the optimum number of sites.
 */
 /***********************************************************************/
-extern double discretize(
+double discretize(
   MODEL *model,				/* the model */
   DATASET *dataset			/* the dataset */
 )

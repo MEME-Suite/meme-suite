@@ -305,6 +305,44 @@ const char*  boolean_to_string(BOOLEAN_T the_boolean);
 
 BOOLEAN_T boolean_from_string(char* true_or_false);
 
+/*************************************************************************
+ * MEME and DREME motifs can have very small E-values which are impossible
+ * to represent using a double. By converting to log values we lose 
+ * precision but the range possible becomes much greater.
+ *************************************************************************/
+double log10_evalue_from_string(const char *str);
+
+/*************************************************************************
+ * MEME and DREME motifs can have very small E-values which are impossible
+ * to represent using a double. Internally we represent such small evalues
+ * as log evalues. When outputting we have to convert those log values
+ * back into a string representation taking into account the possiblity
+ * that the user specified an e-value of zero (which we actually recommended
+ * in documentation for quite a while).
+ *
+ * This function writes the E-value to a string buffer in scientific
+ * notation.
+ *
+ * When the number fits in the buffer it returns the buffer, otherwise
+ * it returns NULL and sets extra to the extra space required.
+ *************************************************************************/
+char* log10_evalue_to_string(double log10_ev, int prec, char *buffer,
+    int buffer_size, int *extra);
+
+/*************************************************************************
+ * MEME and DREME motifs can have very small E-values which are impossible
+ * to represent using a double. Internally we represent such small evalues
+ * as log evalues. When outputting we have to convert those log values
+ * back into a string representation taking into account the possiblity
+ * that the user specified an e-value of zero (which we actually recommended
+ * in documentation for quite a while).
+ *
+ * This function writes the E-value to an expandable string buffer in scientific
+ * notation. The buffer, expanded to fit the number if required, is returned.
+ *************************************************************************/
+char* log10_evalue_to_string2(double log10_ev, int prec,
+    char **expandable_buffer, int *buffer_size, int offset);
+
 /**************************************************************************
  * Does a given character appear in a given string?
  **************************************************************************/
@@ -425,6 +463,22 @@ const char* get_meme_bin_dir();
  *
 ******************************************************************/
 char *get_command_line(int argc, char* argv[]);
+
+/******************************************************************
+ * Get a description from a file or a string.
+ *
+ * If there is a file containing the description then read up to
+ * 500 characters from the file.
+ * If there is a string, then copy it.
+ * If neither a file or string is avaliable then return null.
+ * Convert windows new lines (CRLF) into into line feed. Convert old mac
+ * new lines (CR) into line feed, note that LFCR is not supported. 
+ * Merge 3 or more contiguous line feeds into two line feeds.
+ * Remove leading and trailing space.
+ *
+ * The caller is responsible for freeing the returned string.
+******************************************************************/
+char *get_job_description(const char* desc_file, const char* desc_message);
 
 #endif
 

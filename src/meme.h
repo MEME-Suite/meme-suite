@@ -504,12 +504,14 @@ extern void copy_model(
   MODEL *m2,        /* destination */
   int alength       /* length of alphabet */
 );
+void free_model(
+    MODEL *model    /* model */
+);
 extern void init_meme(
   int argc,                /* number of input arguments */
   char **argv,             /* input arguments */
   MODEL **model_p,         /* the model OUT */
   MODEL **best_model_p,    /* the best model OUT */
-  MODEL **scratch_model_p, /* the best model OUT */
   MODEL **neg_model_p,     /* model of negative examples OUT */
   DATASET **dataset_p,     /* the dataset OUT */
   DATASET **neg_dataset_p, /* dataset of negative examples OUT */

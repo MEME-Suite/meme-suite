@@ -33,6 +33,7 @@ syntax: regexp
 ^doc/ceqlogo\.html$
 ^doc/clustalw2phylip\.html$
 ^doc/compute-prior-dist\.html$
+^doc/create-priors\.html$
 ^doc/draw-mhmm\.html$
 ^doc/dreme\.html$
 ^doc/fasta-get-markov\.html$
@@ -76,6 +77,8 @@ syntax: regexp
 ^etc/meme\.doc$
 # testing data files
 ^etc/.*_data.js$
+# logging configuration
+logging.conf
 
 # dir scripts
 ^scripts/.*_webservice$
@@ -93,6 +96,7 @@ syntax: regexp
 ^scripts/fasta-get-markov$
 ^scripts/fasta-hamming-enrich(\.py)?$
 ^scripts/fasta-make-index$
+^scripts/fasta-most$
 ^scripts/fasta-shuffle-letters$
 ^scripts/fasta-subsample$
 ^scripts/fasta-unique-names$
@@ -138,6 +142,7 @@ syntax: regexp
 ^src/clustalw2phylip$
 ^src/compute-prior-dist$
 ^src/compute-uniform-priors$
+^src/create-priors$
 ^src/draw-mhmm$
 ^src/fasta-io$
 ^src/filters/dust/dust$

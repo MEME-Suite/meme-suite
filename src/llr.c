@@ -93,7 +93,7 @@ static DISTR *distrs = NULL;	/* array of distributions for N = [1..ndistrs]*/
 
 */
 /************************************************************************/
-extern void init_llr_pv_tables(
+void init_llr_pv_tables(
   int min,				/* minimum number of sites */
   int max,				/* maximum number of sites */
   int alength,				/* alphabet length */
@@ -490,7 +490,7 @@ double *brute(
 	Returns the p-value.
 */
 /******************************************************************************/
-extern double get_llr_pv(
+double get_llr_pv(
   double llr,				/* log likelihood ratio */
   double n,				/* wgtd number sequences in alignment */
   int w,				/* width of alignment */
@@ -598,7 +598,7 @@ extern double get_llr_pv(
 	Assumes get_llr_pv has already been called.
 */
 /******************************************************************************/
-extern double get_llr_mean(
+double get_llr_mean(
   double n 				/* wgt. number sequences in alignment */
 )
 {
@@ -616,7 +616,7 @@ extern double get_llr_mean(
 	are used to speed the calculation.
 */
 /************************************************************************/
-extern int main(
+int main(
   int argc,
   char** argv
 )

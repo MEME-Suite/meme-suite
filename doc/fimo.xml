@@ -24,13 +24,13 @@
       treating each motif independently.  
       The program uses a dynamic programming algorithm to convert log-odds scores (in bits) into p-values,
       assuming a zero-order background model.
-      The program reports all motif occurrences that have p-values smaller than 
-      the output p-value threshold.  
-      The p-value threshold can be set using the <code>--outptu-pthresh</code> option.
-      The default p-value threshold is <code>1e-4</code>.
+      By default the program reports all motif occurrences with a p-value less than <code>1e-4</code>.
+      The threshold can be set using the <code>--thresh</code> option.
       The p-values for each motif occurence are converted to q-values following the method of
       Benjamini and Hochberg ("q-value" is defined as the minimal
       false discovery rate at which a given motif occurrence is deemed significant).
+      The <code>--qv-thresh</code> option directs the program to use q-values rather than p-values
+      for the threshold.
       If a motif has the <code>strand</code> feature set
       to <code>+/-</code> (rather than <code>+</code>), then
       <code>fimo</code> will search both strands for occurrences.
@@ -103,11 +103,6 @@
       <a href="http://www.sanger.ac.uk/resources/software/gff/">GFF format</a>
       named <code>fimo.gff</code>
       </li>
-      <li>
-      A plain text file in 
-      <a href="https://cgwb.nci.nih.gov/goldenPath/help/wiggle.html">wiggle track format</a>
-      named <code>fimo.wig</code>
-      </li>
       </ul>
       <p>
       The default output directory can be overridden using the <code>--o</code> or <code>--oc</code>
@@ -115,15 +110,21 @@
       </p>
       <p>
       The <code>--text</code> option will limit output to plain text sent to the standard output.
+      This will diable the calcualtion of q-values.
+      </p>
+      <p>
+      The score reported in the GFF output is <code>min(1000, -10*(log10(pvalue)))</code>.
       </p>
       <p>The HTML and plain text output contain the following columns:</p>
       <ul>
         <li>The motif identifier</li>
         <li>The sequence identiifer</li>
+        <li>The strand.
+        <code>+</code> indicates the motif matched the forward strand,
+        <code>-</code> the reverse strand,
+        and <code>.</code> indicates strand is not applicable (as for amino acid sequences).</li>
         <li>The start position of the motif occurence (closed, 1-based coordinates)</li>
         <li>The end position of the motif occurence (closed, 1-based coordinates). 
-        If the start position is larger then the end position,
-        the motif occurrence is on the reverse strand.
         </li>
         <li>The score for the motif occurence.
         The score is computed by by summing the appropriate entries from each column of
@@ -144,32 +145,14 @@
         </li>
       </ul>
       <p>The HTML and plain text output is sorted by increasing p-value.</p>
-      <p>The wiggle track output contains the following entries:</p>
-      <ul>
-        <li>A track line containing:</li>
-          <ul>
-            <li>The track type</li>
-            <li>The motif name</li>
-            <li>The source of the track (FIMO)</li>
-          </ul>
-        <li>A step size line containing:</li>
-          <ul>
-            <li>The sequence name</li>
-            <li>The width of the motif</li>
-          </ul>
-        <li>A data line containing:</li>
-          <ul>
-            <li>The start position of the motif occurence (closed, 1-based coordinates)</li>
-            <li>The motif occurrence score which is -log(<i>p</i>-value)</li>
-          </ul>
-      </ul>
-      <p>The wiggle track output is sorted by motif, sequence name, and position.</p>
       <p>
       <b>Options:</b> 
       </p>
       <ul>
+      <li><command-option name="alpha"/></li>
       <li><command-option name="bgfile"/></li>
       <li><command-option name="max-seq-length"/></li>
+      <li><command-option name="max-strand"/></li>
       <li><command-option name="max-stored-scores"/></li>
       <li><command-option name="motif"/></li>
       <li><command-option name="motif-pseudo"/></li>
@@ -177,11 +160,11 @@
       <li><command-option name="norc"/></li>
       <li><command-option name="o"/></li>
       <li><command-option name="oc"/></li>
-      <li><command-option name="output-pthresh"/></li>
-      <li><command-option name="output-qthresh"/></li>
-      <li><command-option prorgram="fimo" name="psp"/></li>
-      <li><command-option prorgram="fimo" name="prior-dist"/></li>
+      <li><command-option program="fimo" name="psp"/></li>
+      <li><command-option program="fimo" name="prior-dist"/></li>
+      <li><command-option name="qv-thresh"/></li>
       <li><command-option name="text"/></li>
+      <li><command-option name="thresh"/></li>
       <li><command-option name="verbosity"/></li>
       </ul>
     </div>

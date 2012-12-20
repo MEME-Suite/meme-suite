@@ -40,16 +40,25 @@ extern VERBOSE_T verbosity;
 #define SUM_ODDS 2
 #define TOTAL_HITS 3
 
-#define min(a,b)      (a<b)?a:b
-#define max(a,b)      (a>b)?a:b
+#define min(a,b) (a<b)?a:b
+#define max(a,b) (a>b)?a:b
 
 /*************************************************************************
  * Converts the motif frequency matrix into a odds matrix
  *************************************************************************/
 void convert_to_odds_matrix(
-	MOTIF_T* motif,		// motif to be converted
-	ARRAY_T* bg_freqs	// background frequencies to use
-);
+    MOTIF_T* motif,    // motif to be converted
+    ARRAY_T* bg_freqs  // background frequencies to use
+    );
+
+/*************************************************************************
+ * Copies the motif frequency matrix and converts it into a odds matrix.
+ * Caller is responsible for freeing memory.
+ *************************************************************************/
+MATRIX_T* create_odds_matrix(
+    MOTIF_T *motif,   // motif to copy the positional frequencies from
+    ARRAY_T* bg_freqs // background frequencies for converting into odds
+    );
 
 /**********************************************************************
   ramen_sequence_scan()
@@ -61,37 +70,20 @@ void convert_to_odds_matrix(
   The motif has to be converted to log odds in advance (in order
   to speed up the scanning). Use convert_to_odds_matrix() once for each
   motif.
-**********************************************************************/
+ **********************************************************************/
 double ramen_sequence_scan(
-	SEQ_T* sequence,	// the sequence to scan INPUT
-	MOTIF_T* motif,		// the motif to scan with (converted to odds matrix) INPUT
-	MOTIF_T* rev_motif,     // the reversed motif
-	PSSM_T* pssm,		// forward pssm - only for TOTALHITS
-	PSSM_T* rev_pssm,	// reversed pssm - only for TOTALHITS
-	int scoring,		// the scoring function to apply AVG_ODDS or MAX_ODDS INPUT
-	int zscoring,		// the number of shuffled sequences used for z-score computation INPUT
-	BOOLEAN_T scan_both_strands, //Should we scan with both motifs and combine scores
-	double threshold,	// Threshold to use in TOTAL_HITS mode with a PWM
-	ARRAY_T* bg_freqs 	//background model
-);
-
-/*************************************************************************
- * Calculate the odds score for each motif-sized window at each
- * site in the sequence using the given nucleotide frequencies.
- *
- * This function is a lightweight version based on the one contained in
- * motiph-scoring. Several calculations that are unnecessary for gomo
- * have been removed in order to speed up the process
- *************************************************************************/
-double score_sequence(
-		SEQ_T*        seq,			// sequence to scan (IN)
-		MOTIF_T*      motif,			// motif already converted to log odds values (IN)
-		PSSM_T*       pssm,			// motif pssm
-		char*         feature_type,		// motif name (IN)
-		char*         seq_name,			// sequence name (IN)
-		int	      method,			// method used for scoring (IN)
-		double threshold,			// Threshold to use in TOTAL_HITS mode with a PWM
-		ARRAY_T* bg_freqs 			//background model
-		);
+    SEQ_T* sequence,    // the sequence to scan INPUT
+    MOTIF_T* motif,     // the motif to scan with (converted to odds matrix) INPUT
+    MOTIF_T* rev_motif, // the reversed motif
+    PSSM_T* pssm,       // forward pssm - only for TOTALHITS
+    PSSM_T* rev_pssm,   // reversed pssm - only for TOTALHITS
+    MATRIX_T* odds,
+    MATRIX_T* rev_odds,
+    int scoring,        // the scoring function to apply AVG_ODDS or MAX_ODDS INPUT
+    int zscoring,       // the number of shuffled sequences used for z-score computation INPUT
+    BOOLEAN_T scan_both_strands, //Should we scan with both motifs and combine scores
+    double threshold,   // Threshold to use in TOTAL_HITS mode with a PWM
+    ARRAY_T* bg_freqs   //background model
+    );
 
 #endif /* RAMEN_SCAN_H_ */

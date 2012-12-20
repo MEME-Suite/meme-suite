@@ -70,8 +70,6 @@ struct pattern {
   int max_stored_matches;   // maximum number of matches to store for this pattern.
   double max_pvalue_retained; // Largest pvalue of retained records.
 
-  BOOLEAN_T has_all_pvalues;  // Has retained all matched elements, not just those
-                              // with best p-values.
   BOOLEAN_T qvalues_computed; // Have q-values been calcuatled for matched-elements
   BOOLEAN_T is_complete;     /// All matched elements have been added to pattern
   SCANNED_SEQUENCE_T **sequences; // Array of child scanned-sequence pointers.
@@ -966,7 +964,6 @@ PATTERN_T *allocate_pattern(char *accession, char *name) {
   pattern->num_stored_matches = 0;
   pattern->max_pvalue_retained = 1.0;
   pattern->qvalues_computed = FALSE;
-  pattern->has_all_pvalues = TRUE;
   pattern->is_complete = FALSE;
 
   // Set required fields
@@ -1024,31 +1021,6 @@ void free_pattern(PATTERN_T *pattern) {
   myfree(pattern->elements)
   myfree(pattern);
 
-}
-
-/**********************************************************************
-  get_pattern_has_all_pvalues
-
-  Returns the flag indicating whether or not all matched elements have
-  been retained, or only those with the smallest p-values.
-**********************************************************************/
-BOOLEAN_T get_pattern_has_all_pvalues(PATTERN_T *pattern) {
-
-  assert(pattern != NULL);
-
-  return pattern->has_all_pvalues;
-
-}
-
-/**********************************************************************
-  set_pattern_has_all_pvalues
-
-  Sets the flag indicating whether or not all matched elements have
-  been retained, or only those with the smallest p-values.
-**********************************************************************/
-void set_pattern_has_all_pvalues(PATTERN_T *pattern, BOOLEAN_T has_all_pvalues) {
-  assert(pattern != NULL);
-  pattern->has_all_pvalues = has_all_pvalues;
 }
 
 /**********************************************************************
@@ -1124,7 +1096,8 @@ void set_pattern_max_pvalue_retained(PATTERN_T *pattern, double max_pvalue) {
 /**********************************************************************
   get_pattern_name
 
-  Gets the program_name member from a cisml pattern object.
+  Gets the pattern name member from a cisml pattern object.
+  Caller should not free this string.
 **********************************************************************/
 char *get_pattern_name(PATTERN_T *pattern) {
   assert(pattern != NULL);
@@ -1582,7 +1555,7 @@ static void reduce_pattern_matched_elements(PATTERN_T *pattern) {
       stderr, 
       "Warning: Reached max stored scores (%d).\n" 
       "Motif matches with p-value >= %3.2g have been "
-      "deleted to reclaim memory.\n", 
+      "dropped to reclaim memory.\n", 
       pattern->max_stored_matches,
       min_pvalue_discarded
     );
@@ -1607,7 +1580,6 @@ static void reduce_pattern_matched_elements(PATTERN_T *pattern) {
       = get_next_smaller_double(min_pvalue_discarded);
   }
 
-  set_pattern_has_all_pvalues(pattern, FALSE);
 }
 
 /**********************************************************************
@@ -2743,7 +2715,7 @@ void print_cisml_multi_pattern_match(
     if (strlen(match->sequence) != (match->stop - match->start)) {
       fprintf(
         stderr, 
-        "Match sequence fault! seq start = %d seq stop = %d, seq_len = %ld\n",
+        "Match sequence fault! seq start = %d seq stop = %d, seq_len = %zd\n",
         match->start,
         match->stop,
         strlen(match->sequence)

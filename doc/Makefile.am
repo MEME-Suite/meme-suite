@@ -38,18 +38,15 @@ COMMON_XML = \
   ceqlogo.xml \
   clustalw2phylip.xml \
   compute-prior-dist.xml \
+  create-priors.xml \
   draw-mhmm.xml \
-  dreme.xml \
   fasta-get-markov.xml \
   fasta-io.xml \
   fimo.xml \
   fitevd.xml \
   gendb.xml \
   getsize.xml \
-  gomo.xml \
-  log-hmm.xml \
   mcast.xml \
-  meme-chip-tutorial.xml \
   meme-io.xml \
   mhmm.xml \
   mhmme.xml \
@@ -80,18 +77,15 @@ COMMON_BUILT_DOC = \
   ceqlogo.html \
   clustalw2phylip.html \
   compute-prior-dist.html \
+  create-priors.html \
   draw-mhmm.html \
-  dreme.html \
   fasta-get-markov.html \
   fasta-io.html \
   fimo.html \
   fitevd.html \
   gendb.html \
   getsize.html \
-  gomo.html \
-  log-hmm.html \
   mcast.html \
-  meme-chip-tutorial.html \
   meme-io.html \
   mhmm.html \
   mhmme.html \
@@ -121,6 +115,7 @@ COMMON_DOC = \
   clustalw2fasta.html \
   clustalw-format.html \
   copyright.html \
+  dreme.html \
   dreme-tutorial.html \
   fasta-format.html \
   fasta-subsample.html \
@@ -130,16 +125,15 @@ COMMON_DOC = \
   glam2scan_man.html \
   glam2_alphabet.html \
   glam2_dirichlet.html \
-  glam2_install.html \
   glam2_man.html \
   glam2-template-header.js \
   GLAM2_method.pdf \
   glam2_ref.html \
   glam2_tut.html \
   godag-format.html \
+  gomo.html \
   gomo-format.html \
   gomo_highlight.html \
-  install.html \
   iupac.html \
   iupac2meme.html \
   jaspar2meme.html \
@@ -155,9 +149,10 @@ COMMON_DOC = \
   meme-chip.html \
   meme-format.html \
   meme-install.html \
+  meme-rename.html \
   meme-suite-logo.js \
   meme-suite.css \
-  meme-suite-new.css \
+  meme-suite-docs.css \
   meme2meme.html \
   metameme.css \
   meta-meme.gif \

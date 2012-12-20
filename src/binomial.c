@@ -80,7 +80,11 @@ static double betacf(double a, double b, double x) {
     h *= del;
     if (fabs(del - 1.0) < EPS) break; // Are we done?
   }
-  if (m > MAXIT) fprintf(stderr, "a or b too big, or MAXIT too small in betacf");
+  if (m > MAXIT) {
+    fprintf(stderr, "a (%g) or b (%g) too big, or MAXIT (%d) too small in"
+        " betacf. Input x is %g. Returning %g.\n",
+        a, b, MAXIT, x, h);
+  }
   return h;
 }
 

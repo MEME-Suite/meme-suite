@@ -1,24 +1,20 @@
 if BUILD_LIBXSLT
 noinst_LTLIBRARIES = libexslt.la
 
-exsltincdir = $(includedir)/libexslt
-
-exsltinc_HEADERS = \
+libexslt_la_SOURCES = \
+	common.c \
+	date.c \
+	dynamic.c \
+	exslt.c \
 	exslt.h \
 	exsltconfig.h \
-	exsltexports.h
-
-libexslt_la_SOURCES = \
-	exslt.c \
-	common.c \
-	math.c \
-	sets.c \
+	exsltexports.h \
 	functions.c \
-	strings.c \
-	date.c \
-	saxon.c \
 	libexslt.h \
-	dynamic.c
+	math.c \
+	saxon.c \
+	sets.c \
+	strings.c
 
 libexslt_la_CFLAGS = \
 	$(AM_CFLAGS) \
@@ -31,6 +27,7 @@ libexslt_la_CFLAGS = \
 
 libexslt_la_LIBADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 
-EXTRA_DIST = 
+EXTRA_DIST = \
+	crypto.c
 
 endif

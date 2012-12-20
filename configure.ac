@@ -5,7 +5,7 @@
 ##
 
 AC_PREREQ(2.53)
-AC_INIT([meme], [4.8.1])
+AC_INIT([meme], [4.9.0])
 AM_CONFIG_HEADER([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
@@ -54,6 +54,10 @@ AC_CHECK_LIB([exslt],
              [exsltRegisterAll], 
              [], 
              [AC_MSG_WARN([EXSLT library not found])])
+AC_CHECK_LIB([z], 
+             [compress], 
+             [], 
+             [AC_MSG_WARN([Math library not found])])
 
 # Checks for header files.
 AC_HEADER_STDC
@@ -82,6 +86,10 @@ if test "${CC}" = "gcc"; then
   ac_cc_opt="-O3"
   ac_cc_warn="-Wall -Wno-unused"
   ac_cc_debug="-ggdb"
+  # Check for OS X llvm (clang) compiler
+  if `gcc --version |grep llvm >/dev/null`; then
+    ac_cc_debug="-g"
+  fi
   CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
 else
   ac_cc_opt="-O"
@@ -461,11 +469,13 @@ AC_CONFIG_FILES([Makefile \
     src/libxslt/Makefile \
     src/libexslt/Makefile \
     src/parallel/Makefile \
+    src/wiggle/Makefile \
     tests/Makefile \
     tests/ame/Makefile \
     tests/centrimo/Makefile \
     tests/clustalw2fasta/Makefile \
     tests/common/Makefile \
+    tests/create-priors/Makefile \
     tests/draw-mhmm/Makefile \
     tests/dreme/Makefile \
     tests/fasta-center/Makefile \
@@ -554,6 +564,8 @@ echo \
   Run the following commands to compile, test and install meme:
         make   
         make test
-        make install
-"
+        make install"
 
+if test "$OPAL_XML" != no; then
+echo "        make deploy"
+fi

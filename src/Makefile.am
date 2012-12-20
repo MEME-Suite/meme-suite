@@ -21,7 +21,7 @@ else
 PARALLEL_DIR =
 endif
 
-SUBDIRS = filters libxml2 libxslt libexslt . $(PARALLEL_DIR)
+SUBDIRS = filters libxml2 libxslt libexslt wiggle . $(PARALLEL_DIR)
 
 BUILT_SOURCES = dir.h projrel.h
 
@@ -46,6 +46,7 @@ PROGS = \
   clustalw2phylip \
   compute-prior-dist \
   compute-uniform-priors \
+  create-priors \
   draw-mhmm \
   fasta-io \
   fimo \
@@ -59,7 +60,6 @@ PROGS = \
   gomo \
   gomo_highlight \
   llr \
-  log-hmm \
   mast \
   mast2txt \
   mcast \
@@ -124,7 +124,6 @@ libcommon_la_SOURCES = \
   evomodel_with_loss.c \
   fasta-io.c \
   fisher_exact.c \
-  fisher_exact.h \
   fitevd.c \
   gendb.c \
   hash_alph.c \
@@ -161,6 +160,7 @@ libcommon_la_SOURCES = \
   data-block.c \
   data-block-reader.c \
   prior-reader-from-psp.c \
+  prior-reader-from-wig.c \
   prior-dist.c \
   pssm.c \
   pssm-distr.c \
@@ -190,6 +190,7 @@ libcommon_la_SOURCES = \
   transfac.c \
   tree.c \
   utils.c \
+  wiggle-reader.c \
   write-mhmm.c \
   xml-out.c \
   xml-util.c
@@ -206,7 +207,7 @@ ama_SOURCES = \
   ama_scan.c
 
 ame_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-ame_SOURCES = ame.c ramen_scan.c
+ame_SOURCES = ame.c ramen_scan.c html-monolith.c json-writer.c
 ame_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm 
 
 beadstring_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
@@ -240,6 +241,10 @@ compute_prior_dist_SOURCES = compute-prior-dist.c
 compute_uniform_priors_CFLAGS = $(AM_CFLAGS)
 compute_uniform_priors_LDADD = libcommon.la
 compute_uniform_priors_SOURCES = compute-uniform-priors.c
+
+create_priors_CFLAGS = $(AM_CFLAGS)
+create_priors_LDADD = libcommon.la wiggle/libwiggle.la -lz
+create_priors_SOURCES = create-priors.c
 
 draw_mhmm_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 draw_mhmm_LDADD = libcommon.la
@@ -329,10 +334,6 @@ gomo_SOURCES = \
 gomo_highlight_CFLAGS = -DMAIN $(AM_CFLAGS)
 gomo_highlight_LDADD = libcommon.la
 gomo_highlight_SOURCES = gomo_highlight.c
-
-log_hmm_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-log_hmm_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
-log_hmm_SOURCES = log-hmm.c
 
 mast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 mast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
@@ -548,6 +549,7 @@ EXTRA_DIST = \
   evomodel.h \
   evomodel_with_loss.h \
   fasta-io.h \
+  fisher_exact.h \
   fcodon.h \
   fitevd.h \
   gendb.h \
@@ -636,6 +638,7 @@ EXTRA_DIST = \
   data-block.h \
   data-block-reader.h \
   prior-reader-from-psp.h \
+  prior-reader-from-wig.h \
   psp.h \
   pssm-distr.h \
   pssm.h \
@@ -681,7 +684,8 @@ EXTRA_DIST = \
   user.h \
   utest.h \
   utils.h \
+  wiggle-reader.h \
   write-mhmm.h \
   xml-out.h \
   xml-util.h \
-	zscore.h
+  zscore.h

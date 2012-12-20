@@ -6,6 +6,7 @@
  * COPYRIGHT: 1997-2008 WSN
  * DESCRIPTION: Various useful generic utilities.
  ********************************************************************/
+#include <regex.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
@@ -609,6 +610,131 @@ BOOLEAN_T boolean_from_string
 }
 
 
+/*************************************************************************
+ * MEME and DREME motifs can have very small E-values which are impossible
+ * to represent using a double. By converting to log values we lose
+ * precision but the range possible becomes much greater.
+ *************************************************************************/
+double log10_evalue_from_string(const char *str) {
+  const char * EVALUE_RE = "^[+]?([0-9]*\\.?[0-9]+)([eE]([-+]?[0-9]+))?$";
+  const char * INF_RE = "^[+]?inf(inity)?$";
+  regex_t re_evalue, re_inf;
+  regmatch_t matches[4];
+  char *buffer;
+  int len_m, len_e, i, j, myerrno;
+  double m, e, log_ev;
+
+  myerrno = 0;
+  regcomp(&re_evalue, EVALUE_RE, REG_EXTENDED);
+  regcomp(&re_inf, INF_RE, REG_EXTENDED | REG_ICASE);
+  if (regexec(&re_evalue, str, 4, matches, 0) == 0) {
+    len_m = matches[1].rm_eo - matches[1].rm_so;
+    len_e = matches[3].rm_eo - matches[3].rm_so;
+    buffer = mm_malloc(sizeof(char) * (MAX(len_m, len_e) + 1));
+    for (i = 0, j = matches[1].rm_so; i < len_m; ++i, ++j) buffer[i] = str[j];
+    buffer[i] = '\0';
+    errno = 0; m = strtod(buffer, NULL); if (errno) myerrno = errno;
+    e = 0;
+    if (len_e) {
+      for (i = 0, j = matches[3].rm_so; i < len_e; ++i, ++j) buffer[i] = str[j];
+      buffer[i] = '\0';
+      errno = 0; e = strtod(buffer, NULL); if (errno) myerrno = errno;
+    }
+    free(buffer);
+    log_ev = log10(m) + e;
+  } else if (regexec(&re_inf, str, 0, matches, 0) == 0) {
+    log_ev = HUGE_VAL;
+  } else {
+    log_ev = 0; // seems safest
+    myerrno = EINVAL;
+  }
+  regfree(&re_evalue);
+  regfree(&re_inf);
+  errno = myerrno;
+  return log_ev;
+}
+
+/*************************************************************************
+ * MEME and DREME motifs can have very small E-values which are impossible
+ * to represent using a double. Internally we represent such small evalues
+ * as log evalues. When outputting we have to convert those log values
+ * back into a string representation taking into account the possiblity
+ * that the user specified an e-value of zero (which we actually recommended
+ * in documentation for quite a while).
+ *
+ * This function writes the E-value to a string buffer in scientific
+ * notation.
+ *
+ * When the number fits in the buffer it returns the buffer, otherwise
+ * it returns NULL and sets extra to the extra space required.
+ *************************************************************************/
+char* log10_evalue_to_string(double log10_ev, int prec, char *buffer,
+    int buffer_size, int *extra) {
+  int size_req;
+  double m, e;
+  if (log10_ev > -HUGE_VAL && log10_ev < HUGE_VAL) { // normal value
+    e = floor(log10_ev);
+    m = exp10(log10_ev - e);
+    // check that rounding up won't cause a 9.9999 to go to a 10
+    if (m + (.5 * pow(10,-prec)) >= 10) {
+      m = 1;
+      e += 1;
+    }
+    size_req = snprintf(buffer, buffer_size, "%.*fe%+04.0f", prec, m, e);
+  } else if (log10_ev >= HUGE_VAL) { // infinity
+    strncpy(buffer, "inf", buffer_size);
+    size_req = 3;
+  } else { // negative infinity
+    size_req = snprintf(buffer, buffer_size, "%.*fe+000", prec, 0.0);
+  }
+  if (size_req < buffer_size) {
+    if (extra) *extra = 0;
+    return buffer;
+  } else {
+    if (extra) *extra = (size_req + 1) - buffer_size;
+    return NULL;
+  }
+}
+
+/*************************************************************************
+ * MEME and DREME motifs can have very small E-values which are impossible
+ * to represent using a double. Internally we represent such small evalues
+ * as log evalues. When outputting we have to convert those log values
+ * back into a string representation taking into account the possiblity
+ * that the user specified an e-value of zero (which we actually recommended
+ * in documentation for quite a while).
+ *
+ * This function writes the E-value to an expandable string buffer in scientific
+ * notation. The buffer, expanded to fit the number if required, is returned.
+ *************************************************************************/
+char* log10_evalue_to_string2(double log10_ev, int prec,
+    char **expandable_buffer, int *buffer_size, int offset) {
+  char *expanded_buffer, *out;
+  int extra;
+  assert(*buffer_size >= 0);
+  assert(offset >= 0);
+  extra = 0;
+  out = log10_evalue_to_string(log10_ev, prec, (*expandable_buffer)+offset,
+      *buffer_size - offset, &extra);
+  if (extra) {
+    expanded_buffer = realloc(*expandable_buffer,
+        sizeof(char) * (*buffer_size + extra));
+    if (expanded_buffer) {
+      *expandable_buffer = expanded_buffer;
+      *buffer_size += extra;
+    } else {
+      //memory allocation failure
+      fprintf(stderr, "FATAL: log10_evalue_to_string2 - realloc failed to "
+          "expand buffer by %d bytes.\n", extra);
+      exit(1);
+    }
+    out = log10_evalue_to_string(log10_ev, prec, (*expandable_buffer)+offset, 
+        *buffer_size - offset, &extra);
+  }
+  assert(extra == 0);
+  return out;
+}
+
 /**************************************************************************
  * Does a given character appear in a given string?
  **************************************************************************/
@@ -708,14 +834,18 @@ const char* date_and_time
   static BOOLEAN_T first_time = TRUE;
 
   if (first_time) {
+    char *date_str;
     date_stream = (FILE *)popen("date", "r"); /* SGI needs cast. */
-    fgets(the_date, HOST_LENGTH, date_stream);
+    if (date_stream == NULL) die("Running date failed\n");
+    date_str = fgets(the_date, HOST_LENGTH, date_stream);
+    if (date_str == NULL) die("Read from date via pipe failed\n");
     pclose(date_stream);
+    /* Remove the EOL. */
+    assert(date_str[strlen(date_str)-1] == '\n');
+    date_str[strlen(date_str)-1] = '\0';
+    /* Use cached value next time */
+    first_time = FALSE;
   }
-
-  /* Remove the EOL. */
-  assert(the_date[strlen(the_date)-1] == '\n');
-  the_date[strlen(the_date)-1] = '\0';
 
   return(the_date);
 }
@@ -1021,6 +1151,82 @@ char *get_command_line(int argc, char* argv[]) {
   }
 
   return command_line;
+}
+
+/******************************************************************
+ * Get a description from a file or a string.
+ *
+ * If there is a file containing the description then read up to
+ * DESC_LIMIT characters from the file.
+ * If there is a string, then copy it.
+ * If neither a file or string is avaliable then return null.
+ * Convert windows new lines (CRLF) into into line feed. Convert old mac
+ * new lines (CR) into line feed, note that LFCR is not supported. 
+ * Merge 3 or more contiguous line feeds into two line feeds.
+ * Remove leading and trailing space.
+ *
+ * The caller is responsible for freeing the returned string.
+******************************************************************/
+static const size_t DESC_LIMIT = 500;
+char *get_job_description(const char* desc_file, const char* desc_message) {
+  char *desc;
+  int i, shift, found;
+  if (desc_file) {
+    FILE *fp;
+    size_t loaded;
+    desc = mm_malloc(sizeof(char) * (DESC_LIMIT + 1));
+    fp = fopen(desc_file, "r");
+    if (fp == NULL) {
+      fprintf(stderr, "Warning: Could not read job description file (%s).\n",
+          desc_file);
+      return NULL;
+    }
+    loaded = fread(desc, sizeof(char), DESC_LIMIT, fp);
+    fclose(fp);
+    desc[loaded] = '\0'; // null terminate
+  } else if (desc_message) {
+    // duplicate the command-line option so we can edit it
+    desc = strdup(desc_message);
+  } else {
+    return NULL;
+  }
+  // convert different new-line styles into line-feed
+  shift = 0;
+  for (i = 0; desc[i] != '\0'; i++) {
+    if (desc[i] == '\r') {
+      desc[i - shift] = '\n';
+      if (desc[i + 1] == '\n') {
+        i++;
+        shift++;
+      }
+    } else if (shift > 0) {
+      desc[i - shift] = desc[i];
+    }
+  }
+  desc[i - shift] = '\0';
+  // remove leading whitespace
+  shift = 0;
+  for (i = 0; desc[i] != '\0' && isspace(desc[i]); i++) {
+    shift++;
+  }
+  // merge 3 or more new lines into two
+  found = 0;
+  for (; desc[i] != '\0'; i++) {
+    if (desc[i] != '\n') found = 0;
+    else found++;
+    if (found > 2) {
+      shift++;
+      continue;
+    }
+    desc[i - shift] = desc[i];
+  }
+  desc[i - shift] = '\0';
+  // remove trailing whitespace
+  for (i = i - shift - 1; i >= 0 && isspace(desc[i]); i--) desc[i] = '\0';
+  // resize memory allocation
+  desc = mm_realloc(desc, sizeof(char) * (i + 1));
+  // return description
+  return desc;
 }
 
 /*

@@ -2471,7 +2471,7 @@ void CL_parse(int argc, char* argv[]) {
     }
   }
     if(params->l_num == 0)
-      CL_error("Input file is not specified!\n");
+      CL_error("No motifs loaded! Did you specify an input file?\n");
   CL_exit(params, outfile);
   LP_free(params);
 }

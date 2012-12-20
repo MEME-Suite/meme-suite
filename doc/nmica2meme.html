@@ -1,0 +1,57 @@
+<head>
+<title>nmica2meme</title>
+<link href="./meme-suite.css" rel="stylesheet" type="text/css" />
+    <link rel="icon" type="image/png" href="../images/memesuite_icon.png">
+</head>
+<body>
+<div id="main">
+<script src="./meme-suite-logo.js" type="text/javascript">></script>
+<h1>nmica2meme</h1>
+<p><b>Usage:</b> <code>nmica2meme [options] </code></p>
+<p><b>Description:</b></p>
+<p>
+Convert a nestedMICA (BioTiffin/XMS) matrix file into a MEME version 4 formatted file
+suitable for use with MAST and other MEME Suite programs.
+</p>
+
+<p><b>Input:</b></p>
+<p>Reads standard input.</p>
+<p>nestedMICA (BioTiffin/XMS) files describe one or more motifs using XML.</p>
+<p>A probability matrix and optionally a log-odds matrix are output for each
+motif provided on the command line. The probability matrix is computed using
+pseudo-counts consisting of the background frequency (see -bg, below)
+multiplied by the total pseudocounts (see -pseudo, below). The log-odds
+matrix uses the background frequencies in the denominator and is log
+base 2.</p>
+
+<p><b>Options:</b></p>
+<dl>
+  <dt>-skip &lt;ID&gt;</dt>
+  <dd>skip this ID (may be repeated)</dd>
+  <dt>-numseqs &lt;numseqs&gt;</dt>
+  <dd>assume frequencies based on this many sequences; default: 20</dd>
+  <dt>-truncate_names</dt>
+  <dd>truncate motif names at first underscore</dd>
+  <dt>-numbers</dt>
+  <dd>use numbers instead of strings as motif names</dd>
+  <dt>-bg &lt;background file&gt;</dt>
+  <dd>file with background frequencies of letters; default: uniform background</dd>
+  <dt>-pseudo &lt;total pseudocounts&gt;</dt>
+  <dd>add &lt;total pseudocounts&gt; times letter background to each frequency; default: 0</dd>
+  <dt>-logodds</dt><dd>print log-odds matrix, too; default: print frequency matrix only</dd>
+  <dt>-url &lt;website&gt;</dt>
+  <dd>website for the motif; website for the motif;
+      The untruncated ID is substituted for MOTIF_NAME; default: no url</dd>
+  <dt>-h</dt>
+  <dd>print usage message/dd>
+</dl>
+<p><b>Output:</b></p>
+<p>
+Writes MEME format to standard output.
+</p>
+<p><b>Sample Input:</b></p>
+<a href="http://www.benoslab.pitt.edu/stamp/examples/Abd-B.xms">
+Sample XMS file at Benos lab, University of Pittsburgh</a>
+</div>
+</body>
+</html>

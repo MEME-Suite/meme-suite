@@ -36,6 +36,24 @@
     matches.  <b>Note</b>:This switch only applies to p-value score mode.
   </xsl:template>
 
+  <xsl:template match="command-option[@name='alpha']"> 
+    <code>--alpha <i>&lt;float&gt;</i></code>
+    - The alpha parameter for calculating position specific priors.
+    Alpha represents the fraction of all transcription factor binding 
+    sites that are binding sites for the TF of interest.
+    Alpha must be between 0 and 1.
+    The default value is 1.0.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='beta']"> 
+    <code>--beta <i>&lt;float&gt;</i></code>
+    - The beta parameter for calculating position specific priors.
+    Beta represents an estimate of the total number of binding sites
+    for <em>all</em> transcription factors in the input data.
+    Beta must be greater than 0.
+    The default value is 10000.
+  </xsl:template>
+
   <xsl:template match="command-option[@name='bg']"> 
     <code>--bg <i>&lt;float&gt;</i></code>
     - The mutation rate for sites in the
@@ -60,6 +78,14 @@
     the corresponding letter counts in each motif when
     converting them to postion specific scoring matrices.
     The default value is 4.0.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='bigwig']"> 
+    <code>--bigwig</code>
+    - Directs <code>create-priors</code> to output the priors in
+      <a href="http://genome.ucsc.edu/goldenPath/help/bigWig.html">bigWig format</a>.
+      The name of the output file will be <code>create-priors.bwg</code>.
+      This format is more efficent when the size of the input file is large.
   </xsl:template>
 
   <xsl:template match="command-option[@name='blocksize']"> 
@@ -113,6 +139,16 @@
     the more gaps will be penalized. 
     This can only be used in conjunction with <code>--max-gap</code>. 
     This may not be used in conjunction with <code>--min-score</code>.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='est-seq-size']">
+    <code>--est-seq-size &lt;n&gt;</code>
+    - Estimated length of the full sequence represented by the wiggle input file.
+    The wiggle file may not contain scores for every position in the underlying sequence.
+    The sequence size is used to esimate the amount of missing data.
+    A rough guess is all that is required.
+    The default behavior is to estimate the sequence size by summing the maximum
+    coordinate of each sequence in the input wiggle file.
   </xsl:template>
 
   <xsl:template match="command-option[@name='e-thresh']">
@@ -268,6 +304,13 @@
     By default the maximum allowed length is 250000000.
   </xsl:template>
 
+  <xsl:template match="command-option[@name='max-strand']">
+    <code>--max-strand</code>
+    - If matches on both strands at a given position satisfy the output threshold,
+    only report the match for the strand with the higher score.
+    By default both matches are reported.
+  </xsl:template>
+
   <xsl:template match="command-option[@name='last']">
     <code>--last <code><i>&lt;max&gt;</i></code></code>
     - Use only scores of (up to) last &lt;n&gt; sequence
@@ -279,11 +322,11 @@
   <xsl:template match="command-option[@name='max-stored-scores']">
     <code>--max-stored-scores <code><i>&lt;max&gt;</i></code></code>
     - Set the maximum number of scores that will be stored.
-    Precise calculation of q-values depends on having a complete list of scores.
-    However, keeping a complete list of scores may exceed available memory.
-    Once the number of stored scores reaches the maximum allowed, 
-    the least significant 50% of scores will be dropped,
-    and approximate q-values will be calculated.
+    Keeping a complete list of scores may exceed available memory.
+    Once the number of stored scores reaches the maximum allowed,
+    the least significant 50% of scores will be dropped.
+    In this case, the list of reported motifs may be incomplete and 
+    the q-value calculation will be approximate.
     By default the maximum number of stored matches is 100,000.
   </xsl:template>
 
@@ -427,6 +470,12 @@
     insert states used to represent each spacer.
   </xsl:template>
 
+  <xsl:template match="command-option[@name='numbins']">
+    <code>--numbins &lt;n&gt;</code>
+    - Number of bins to use in prior distribution file.
+    The default value is 100.
+  </xsl:template>
+
   <xsl:template match="command-option[@name='numseqs']">
     <code>--numseqs &lt;n&gt;</code>
     - Number of sequences to generate. Default value: 10.
@@ -490,17 +539,15 @@
     will determine the effective output filter.
   </xsl:template>
 
-  <xsl:template match="command-option[@name='output-pthresh']">
+ <xsl:template match="command-option[@name='output-pthresh']">
     <code>--output-pthresh <i>&lt;float&gt;</i></code>
     - The p-value threshold for displaying search results.
     If the p-value of a match is greater than this value,
     then the match will not be printed. 
-    By default, a p-value threshold is not used.
-    If any combination of <code>--output-ethresh</code>, 
-    <code>--output-pthresh</code>,
-    or <code>--output-qthresh</code> is given,
-    whichever option occurs last on the command line
-    will determine the effective output filter.
+    If both the <code>--output-pthresh</code> and <code>--output-qthresh</code>
+    options appear on the command line, whichever appears later
+    on the command line will be applied.
+    The default p-value threshold is 1e-4.
   </xsl:template>
 
   <xsl:template match="command-option[@name='output-qthresh']">
@@ -508,12 +555,21 @@
     - The q-value threshold for displaying search results.
     If the q-value of a match is greater than this value,
     then the match will not be printed.
-    By default, a q-value threshold is not used.
-    If any combination of <code>--output-ethresh</code>, 
-    <code>--output-pthresh</code>,
-    or <code>--output-qthresh</code> is given,
-    whichever option occurs last on the command line
-    will determine the effective output filter.
+    By default, no q-value threshold is applied.
+  </xsl:template>
+
+ <xsl:template match="command-option[@name='thresh']">
+    <code>--thresh<i>&lt;float&gt;</i></code>
+    - The output threshold for displaying search results.
+    Only search results with a p-value less than the threshold will be output.
+    The default threshold is a p-value of 1e-4.
+    The threshold can be set to use q-values rather than p-values via the <code>--qv-thresh</code> option.
+  </xsl:template>
+
+ <xsl:template match="command-option[@name='qv-thresh']">
+    <code>--qv-thresh</code>
+    - Directs the program to use q-values for the output threshold.
+    The default is to use p-values.
   </xsl:template>
 
   <xsl:template match="command-option[@name='p-score']">
@@ -586,6 +642,14 @@
     <code><i>&lt;pv&gt;</i></code> will be considered in computing
     the match score. 
     The default value is 5e-4.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='create-priors' and @name='psp']"> 
+    <code>--psp</code>
+    - Directs <code>create-priors</code> to also output the priors in
+      <a href="http://meme.nbcr.net/meme/doc/meme.html#MEME-PSP">MEME PSP format</a>.
+      The name of the output file will be <code>create-priors.psp</code>.
+      This format is only suitable when the number of postions is relatively small.
   </xsl:template>
 
   <xsl:template match="command-option[@name='pur-pyr']">
@@ -1205,7 +1269,7 @@
   less verbose). Best placed first.
   </xsl:template>
 
-  <xsl:template match="command-option[@name='psp']"> 
+  <xsl:template match="command-option[@program='fimo' and @name='psp']"> 
     <code>--psp <i>&lt;file&gt;</i></code>
     - File containing position specific priors (PSP) in
     <a href="meme.html#MEME-PSP">MEME PSP format</a>.

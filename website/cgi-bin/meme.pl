@@ -196,7 +196,6 @@ for each motif within the limits you specify here:
   # optional right fields: bfile, shuffle, dna-only: strand, pal, PSP
 
   my $opt_right .= qq {
-<font style="background-color: yellow">NEW</font>
 Perform <A HREF="../help_psp.html#discriminative"><B>discriminative</B></A>
 motif discovery &ndash; Enter the name of a file containing
 &lsquo;<A HREF="../help_psp.html#negativeset"><B>negative sequences</B>&rsquo;</A>:
@@ -300,7 +299,7 @@ sub check_parameters {
   ($d{SEQS_DATA}, $alpha, $d{SEQS_COUNT}, $d{SEQS_MIN}, 
     $d{SEQS_MAX}, $d{SEQS_AVG}, $d{SEQS_TOTAL}) = 
   $utils->get_sequence_data(
-    $q->param('data'), $q->param('datafile'),
+    scalar $q->param('data'), scalar $q->param('datafile'),
     MAX => $MAXDATASET, SHUFFLE => $shuffle);
   # get the input sequences name
   $name = 'sequences';
@@ -339,11 +338,11 @@ sub check_parameters {
     # get the negative sequences
     ($d{NEGS_DATA}, undef, $d{NEGS_COUNT}, $d{NEGS_MIN}, 
       $d{NEGS_MAX}, $d{NEGS_AVG}, $d{NEGS_TOTAL}) = 
-    $utils->get_sequence_data(undef, $q->param('upload_negfile'), 
+    $utils->get_sequence_data(undef, scalar $q->param('upload_negfile'), 
       ALPHA => $alpha, MAX => $MAXDATASET*4, NAME => "negative dataset");
     # get the negative sequences name
     $d{NEGS_NAME} = get_safe_file_name(
-      $q->param('upload_negfile'), 'negative_sequences', 2);
+      scalar $q->param('upload_negfile'), 'negative_sequences', 2);
   }
 
   # check for optional background Markov model
@@ -353,7 +352,7 @@ sub check_parameters {
     $d{BFILE_DATA} =~ s/\r\n/\n/g; # Windows -> UNIX eol
     $d{BFILE_DATA} =~ s/\r/\n/g; # MacOS -> UNIX eol
     $d{BFILE_NAME} = get_safe_file_name(
-      $q->param('upload_bfile'), 'uploaded_bfile', 2);
+      scalar $q->param('upload_bfile'), 'uploaded_bfile', 2);
   }
 
   # check for DNA options

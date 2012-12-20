@@ -109,7 +109,7 @@ static TILING tile_sequence(
         Returns *scores[] : scores[i][j].ic = score on - strand
 */
 /**********************************************************************/
-extern SCORE **score_sequence(
+SCORE **score_sequence(
   STYPE stype,          /* how to treat different strands of DNA */
   BOOLEAN neg_strand,   /* the strand to score */
   BOOLEAN xlate_dna,    /* database is DNA and motifs protein */
@@ -316,7 +316,7 @@ static TILING tile_sequence(
                 weak            otherwise.
 */
 /**********************************************************************/
-extern char *create_diagram(
+char *create_diagram(
   BOOLEAN dna,                          /* database is DNA */
   STYPE stype,                          /* treatment of strands of DNA */
   BOOLEAN xlate_dna,                    /* database is DNA and motifs protein */
@@ -397,7 +397,7 @@ extern char *create_diagram(
         Print the motif block diagram.
 */
 /**********************************************************************/
-extern void print_diagram(
+void print_diagram(
   char *dia,                            /* motif diagram string */
   char *hdr,                            /* prefix for each line of diagram */
   FILE *file                            /* destination file */
@@ -567,7 +567,7 @@ static BOOLEAN best_hit(
                         (p)     p-value (optional)      
 */
 /**********************************************************************/
-extern void make_block(
+void make_block(
   int m,                        /* motif number */
   char *strand,                 /* strand */
   int f,                        /* frame number; f=0 not translating DNA */
@@ -612,7 +612,7 @@ extern void make_block(
         Caller is responsible for deallocating contents of TILING.
 */
 /**********************************************************************/
-extern TILING score_tile_diagram(
+TILING score_tile_diagram(
   FILE *mast_out,                       /* output */
   char *sequence,                       /* sequence to score and tile */
   long length,                          /* length of sequence */
@@ -737,7 +737,7 @@ extern TILING score_tile_diagram(
 
 */
 /**********************************************************************/
-extern double qfast(
+double qfast(
   int n,                        /* number of random variables in product */
   double k                      /* product of random variables */
 )
@@ -780,7 +780,7 @@ extern double qfast(
         Returns the background frequencies for the BLAST alphabet.
 */
 /**********************************************************************/
-extern double *init_mast_background(
+double *init_mast_background(
   char *bfile,                          /* name of background file */
   const char *alphabet,                 /* motif alphabet */
   STYPE stype,                          /* handling of DNA strands */
@@ -872,10 +872,11 @@ extern double *init_mast_background(
         Free a tiling structure.
 */
 /**********************************************************************/
-extern void free_tiling(
+void free_tiling(
   TILING tiling
 ) 
 {
+    myfree(tiling.hits);
     myfree(tiling.pvalues);
     myfree(tiling.svalues);
     myfree(tiling.diagram);

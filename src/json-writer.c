@@ -8,7 +8,10 @@
  * DESCRIPTION: Writes Javascript Object Notation.
  */
 #include <assert.h>
+#include <libgen.h> // for basename
 #include <stdarg.h>
+#include <stdint.h>
+#include <string.h> // for strdup
 
 #include "json-writer.h"
 #include "linked-list.h"
@@ -103,38 +106,97 @@ static void unwind_stack(JSONWR_T *jsonwr) {
 
 /*
  * converts a string into a JSON allowed string and stores it
- * in the storage string builder.
+ * in the storage string builder. The string may be UTF-8 or ASCII.
  */
 static void convert_string(STR_T* storage, const char* string) {
   const char *c;
+  unsigned char byte;
+  uint32_t codepoint;
+  int bytes;
   assert(storage != NULL);
   str_clear(storage);
   str_append(storage, "\"", 1);
-  for (c = string; *c != '\0'; c++) {
-    switch(*c) {
-    case '"':
-      str_append(storage, "\\\"", 2);
-      break;
-    case '\\':
-      str_append(storage, "\\\\", 2);
-      break;
-    case '/':
-      str_append(storage, "\\/", 2);
-      break;
-    case '\b':
+  for (c = string; *c != '\0'; c += bytes) {
+    byte = *c;
+    // check if the high bit is set
+    if (byte & 0x80) {// UTF-8 multibyte
+      int i;
+      // determine the number of bytes in the multibyte
+      if ((byte & 0xE0) == 0xC0) {
+        bytes = 2;
+        codepoint = ((uint32_t)(byte & 31)) << 6;
+      } else if ((byte & 0xF0) == 0xE0) {
+        bytes = 3;
+        codepoint = ((uint32_t)(byte & 15)) << 12;
+      } else if ((byte & 0xF8) == 0xF0) {
+        bytes = 4;
+        codepoint = ((uint32_t)(byte & 7)) << 18;
+      } else if ((byte & 0xFC) == 0xF8) {
+        bytes = 5;
+        codepoint = ((uint32_t)(byte & 3)) << 24;
+      } else if ((byte & 0xFE) == 0xFC) {
+        bytes = 6;
+        codepoint = ((uint32_t)(byte & 1)) << 30;
+      } else { // bad byte!
+        if ((byte & 0xC0) == 0x80) {
+          die("The bit pattern 10xxxxxx is illegal for the first byte of a UTF-8 multibyte.");
+        } else if (byte == 0xFE) {
+          die("The byte 0xFE is illegal for UTF-8.");
+        } else {
+          die("The byte 0xFF is illegal for UTF-8.");
+        } 
+        // stop compiler complaints
+        bytes = 1;
+        codepoint = 0;
+      }
+      // read the rest of the bytes
+      for (i = 1; i < bytes; i++) {
+        byte = c[i];
+        if ((byte & 0xC0) != 0x80) die("Expected the bit pattern 10xxxxxx for "
+            "a following byte of a UTF-8 multibyte.");
+        codepoint = codepoint | (((uint32_t)(byte & 0x3F)) << (6 * (bytes - i - 1)));
+      }
+      // check for overlong representations by seeing if we could have represented
+      // the number with one less byte
+      if (codepoint < (1 << (bytes == 2 ? 7 : (6 * (bytes - 2) + (8 - bytes))))) {
+        die("The UTF-8 multibyte uses too many bytes for the codepoint it represents.");
+      }
+    } else { // ASCII byte
+      bytes = 1;
+      codepoint = byte;
+    }
+    switch(codepoint) {
+    case 8: // backspace
       str_append(storage, "\\b", 2);
       break;
-    case '\f':
-      str_append(storage, "\\f", 2);
+    case 9: // tab
+      str_append(storage, "\\t", 2);
       break;
-    case '\n':
+    case 10: // line-feed (newline)
       str_append(storage, "\\n", 2);
       break;
-    case '\r':
+    case 12: // form-feed
+      str_append(storage, "\\f", 2);
+      break;
+    case 13: // carriage return
       str_append(storage, "\\r", 2);
       break;
+    case 34: // double quote
+      str_append(storage, "\\\"", 2);
+      break;
+    case 47: // slash
+      str_append(storage, "\\/", 2);
+      break;
+    case 92: // backslash
+      str_append(storage, "\\\\", 2);
+      break;
     default:
-      str_append(storage, c, 1);
+      // check if a control character
+      if (codepoint <= 0x1F || (codepoint >= 0x7F && codepoint <= 0x9F)) {
+        str_appendf(storage, "\\u%.04x", codepoint);
+      } else {
+        str_append(storage, c, bytes);
+      }
     }
   }
   str_append(storage, "\"", 1);
@@ -274,7 +336,7 @@ void jsonwr_close(JSONWR_T* jsonwr) {
  * jsonwr_property
  * Write a property. The next call must be a value.
  */
-void jsonwr_property(JSONWR_T* jsonwr, char* property) {
+void jsonwr_property(JSONWR_T* jsonwr, const char* property) {
   enforce_state(jsonwr->state, 2, JSON_EMPTY_OBJECT, JSON_OBJECT);
   if (jsonwr->state != JSON_EMPTY_OBJECT) fputs(",", jsonwr->file);
   write_nl_indent(jsonwr);
@@ -353,7 +415,7 @@ void jsonwr_null_value(JSONWR_T* jsonwr) {
  * jsonwr_str_value
  * Write a string value.
  */
-void jsonwr_str_value(JSONWR_T* jsonwr, char* value) {
+void jsonwr_str_value(JSONWR_T* jsonwr, const char* value) {
   convert_string(jsonwr->value_buf, value);
   write_value(jsonwr);
 }
@@ -362,7 +424,7 @@ void jsonwr_str_value(JSONWR_T* jsonwr, char* value) {
  * jsonwr_nstr_value
  * Write a string or a null value.
  */
-void jsonwr_nstr_value(JSONWR_T* jsonwr, char* value) {
+void jsonwr_nstr_value(JSONWR_T* jsonwr, const char* value) {
   if (value == NULL) jsonwr_null_value(jsonwr);
   else jsonwr_str_value(jsonwr, value);
 }
@@ -385,6 +447,37 @@ void jsonwr_dbl_value(JSONWR_T* jsonwr, double value) {
   str_clear(jsonwr->value_buf);
   str_appendf(jsonwr->value_buf, "%g", value);
   write_value(jsonwr);
+}
+
+/*
+ * jsonwr_log10num_value
+ * Write a number that has been converted into log base 10
+ * because it may be too small to represent.
+ */
+void jsonwr_log10num_value(JSONWR_T* jsonwr, double value, int prec) {
+  double m, e;
+  m = 0;
+  e = 0;
+  if (value > -HUGE_VAL && value < HUGE_VAL) { // normal value
+    e = floor(value);
+    m = exp10(value - e);
+    // check that rounding up won't cause a 9.9999 to go to a 10
+    if (m + (.5 * pow(10,-prec)) >= 10) {
+      m = 1;
+      e += 1;
+    }
+    str_clear(jsonwr->value_buf);
+    str_appendf(jsonwr->value_buf, "\"%.*fe%+04.0f\"", prec, m, e);
+    write_value(jsonwr);
+  } else if (value >= HUGE_VAL) { // infinity
+    str_clear(jsonwr->value_buf);
+    str_appendf(jsonwr->value_buf, "\"inf\"");
+    write_value(jsonwr);
+  } else { // negative infinity
+    str_clear(jsonwr->value_buf);
+    str_appendf(jsonwr->value_buf, "\"%.*fe%+04.0f\"", prec, 0, 0);
+    write_value(jsonwr);
+  }
 }
 
 /*
@@ -449,6 +542,17 @@ void jsonwr_dbl_array_value(JSONWR_T* jsonwr, double* values, int count) {
 }
 
 /*
+ * jsonwr_log10num_array_value
+ * Writes an array of doubles.
+ */
+void jsonwr_log10num_array_value(JSONWR_T* jsonwr, double* values, int prec, int count) {
+  int i;
+  jsonwr_start_array_value(jsonwr);
+  for (i = 0; i < count; i++) jsonwr_log10num_value(jsonwr, values[i], prec);
+  jsonwr_end_array_value(jsonwr);
+}
+
+/*
  * jsonwr_bool_array_value
  * Writes an array of booleans.
  */
@@ -462,7 +566,7 @@ void jsonwr_bool_array_value(JSONWR_T* jsonwr, int* values, int count) {
 /*
  * jsonwr_null_prop
  */
-void jsonwr_null_prop(JSONWR_T* jsonwr, char* property) {
+void jsonwr_null_prop(JSONWR_T* jsonwr, const char* property) {
   jsonwr_property(jsonwr, property);
   jsonwr_null_value(jsonwr);
 }
@@ -470,7 +574,7 @@ void jsonwr_null_prop(JSONWR_T* jsonwr, char* property) {
 /*
  * jsonwr_str_prop
  */
-void jsonwr_str_prop(JSONWR_T* jsonwr, char* property, char* value) {
+void jsonwr_str_prop(JSONWR_T* jsonwr, const char* property, const char* value) {
   jsonwr_property(jsonwr, property);
   jsonwr_str_value(jsonwr, value);
 }
@@ -478,7 +582,7 @@ void jsonwr_str_prop(JSONWR_T* jsonwr, char* property, char* value) {
 /*
  * jsonwr_nstr_prop
  */
-void jsonwr_nstr_prop(JSONWR_T* jsonwr, char* property, char* value) {
+void jsonwr_nstr_prop(JSONWR_T* jsonwr, const char* property, const char* value) {
   jsonwr_property(jsonwr, property);
   jsonwr_nstr_value(jsonwr, value);
 }
@@ -486,7 +590,7 @@ void jsonwr_nstr_prop(JSONWR_T* jsonwr, char* property, char* value) {
 /*
  * jsonwr_lng_prop
  */
-void jsonwr_lng_prop(JSONWR_T* jsonwr, char* property, long value) {
+void jsonwr_lng_prop(JSONWR_T* jsonwr, const char* property, long value) {
   jsonwr_property(jsonwr, property);
   jsonwr_lng_value(jsonwr, value);
 }
@@ -494,15 +598,23 @@ void jsonwr_lng_prop(JSONWR_T* jsonwr, char* property, long value) {
 /*
  * jsonwr_dbl_prop
  */
-void jsonwr_dbl_prop(JSONWR_T* jsonwr, char* property, double value) {
+void jsonwr_dbl_prop(JSONWR_T* jsonwr, const char* property, double value) {
   jsonwr_property(jsonwr, property);
   jsonwr_dbl_value(jsonwr, value);
 }
 
 /*
+ * jsonwr_log10num_prop
+ */
+void jsonwr_log10num_prop(JSONWR_T* jsonwr, const char* property, double value, int prec) {
+  jsonwr_property(jsonwr, property);
+  jsonwr_log10num_value(jsonwr, value, prec);
+}
+
+/*
  * jsonwr_bool_prop
  */
-void jsonwr_bool_prop(JSONWR_T* jsonwr, char* property, int value) {
+void jsonwr_bool_prop(JSONWR_T* jsonwr, const char* property, int value) {
   jsonwr_property(jsonwr, property);
   jsonwr_bool_value(jsonwr, value);
 }
@@ -510,7 +622,7 @@ void jsonwr_bool_prop(JSONWR_T* jsonwr, char* property, int value) {
 /*
  * jsonwr_str_array_prop
  */
-void jsonwr_str_array_prop(JSONWR_T* jsonwr, char* property, char** values, int count) {
+void jsonwr_str_array_prop(JSONWR_T* jsonwr, const char* property, char** values, int count) {
   jsonwr_property(jsonwr, property);
   jsonwr_str_array_value(jsonwr, values, count);
 }
@@ -518,7 +630,7 @@ void jsonwr_str_array_prop(JSONWR_T* jsonwr, char* property, char** values, int 
 /*
  * jsonwr_nstr_array_prop
  */
-void jsonwr_nstr_array_prop(JSONWR_T* jsonwr, char* property, char** values, int count) {
+void jsonwr_nstr_array_prop(JSONWR_T* jsonwr, const char* property, char** values, int count) {
   jsonwr_property(jsonwr, property);
   jsonwr_nstr_array_value(jsonwr, values, count);
 }
@@ -526,7 +638,7 @@ void jsonwr_nstr_array_prop(JSONWR_T* jsonwr, char* property, char** values, int
 /*
  * jsonwr_lng_array_prop
  */
-void jsonwr_lng_array_prop(JSONWR_T* jsonwr, char* property, long* values, int count) {
+void jsonwr_lng_array_prop(JSONWR_T* jsonwr, const char* property, long* values, int count) {
   jsonwr_property(jsonwr, property);
   jsonwr_lng_array_value(jsonwr, values, count);
 }
@@ -534,16 +646,63 @@ void jsonwr_lng_array_prop(JSONWR_T* jsonwr, char* property, long* values, int c
 /*
  * jsonwr_dbl_array_prop
  */
-void jsonwr_dbl_array_prop(JSONWR_T* jsonwr, char* property, double* values, int count) {
+void jsonwr_dbl_array_prop(JSONWR_T* jsonwr, const char* property, double* values, int count) {
   jsonwr_property(jsonwr, property);
   jsonwr_dbl_array_value(jsonwr, values, count);
 }
 
 /*
+ * jsonwr_log10num_array_prop
+ */
+void jsonwr_log10num_array_prop(JSONWR_T* jsonwr, const char* property, 
+    double* values, int prec, int count) {
+  jsonwr_property(jsonwr, property);
+  jsonwr_log10num_array_value(jsonwr, values, prec, count);
+}
+
+/*
  * jsonwr_bool_array_prop
  */
-void jsonwr_bool_array_prop(JSONWR_T* jsonwr, char* property, int* values, int count) {
+void jsonwr_bool_array_prop(JSONWR_T* jsonwr, const char* property, int* values, int count) {
   jsonwr_property(jsonwr, property);
   jsonwr_bool_array_value(jsonwr, values, count);
 }
 
+
+/*
+ * Bonus utilities
+ */
+
+/*
+ * jsonwr_arg_prop
+ *
+ * Outputs an argv array while removing the path from the program name
+ */
+void jsonwr_args_prop(JSONWR_T* jsonwr, const char* property, int argc, char** argv) {
+  char *prog;
+  int i;
+  jsonwr_property(jsonwr, property);
+  jsonwr_start_array_value(jsonwr);
+  prog = strdup(argv[0]);
+  jsonwr_str_value(jsonwr, basename(prog));
+  free(prog);
+  for (i = 1; i < argc; i++) {
+    jsonwr_str_value(jsonwr, argv[i]);
+  }
+  jsonwr_end_array_value(jsonwr);
+}
+
+/*
+ * jsonwr_arg_prop
+ *
+ * Outputs a job description.
+ */
+void jsonwr_desc_prop(JSONWR_T* jsonwr, const char* property, 
+    const char* desc_file, const char* desc_message) {
+  char *desc;
+  desc = get_job_description(desc_file, desc_message);
+  if (desc) {
+    jsonwr_str_prop(jsonwr, property, desc);
+    free(desc);
+  }
+}

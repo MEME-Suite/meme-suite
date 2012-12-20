@@ -73,7 +73,8 @@ while ($#ARGV >= 0) {
 
 # make file extension using date
 ($sec, $min, $hour, $mday, $mon, $year, @rest) = localtime(time);
-$date = sprintf "%4d.%02d", 1900+$year, $mon+1;
+#$date = sprintf "%4d.%02d", 1900+$year, $mon+1;
+$date = sprintf "%4d", 1900+$year;
 
 # make the plot postscript files
 for ($i=0; $i<=$#pgms; $i++) {
@@ -131,9 +132,9 @@ sub make_plots {
   $status = system("scp $log $tmpfile");
   #$status = system("cp $log $tmpfile");
   #$status = 1;
-  unless ($status) {                            # copy succeded
-    system("ssh $host \"/bin/rm -f $file\"");  # remove log file
-    #system("rm -f $file");                      # remove log file
+  unless ($status) {				# copy succeded
+    system("ssh $host \"/bin/rm -f $file\"");	# remove log file
+    #system("rm -f $file");			# remove log file
     if (-e $log_saved) {			# append to saved file
       system("cat $tmpfile >> $log_saved"); unlink($tmpfile);
     } else {
@@ -142,7 +143,8 @@ sub make_plots {
   }
 
   # get the log file names
-  $_ = `ls -1 $pgm-log.*`;
+  #$_ = `ls -1 $pgm-log.*`;
+  $_ = `ls -1 $pgm-log*`;
   @files0 = split;
   @files = @files0;
   if (0) {
@@ -157,6 +159,7 @@ sub make_plots {
 
   # make the requested types of plots
   foreach $type (split(//, $types)) {
+    #print STDERR "plot-usage -name $pgm -$type\n";
     system("cat @files | plot-usage -name $pgm -$type");
   }
 

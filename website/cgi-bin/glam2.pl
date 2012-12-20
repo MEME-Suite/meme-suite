@@ -284,7 +284,7 @@ sub check_parameters {
       ') must be &le; to the maximum number of aligned columns (' . 
       $d{MAX_COLS} .').');
   }
-  $d{INITIAL_COLS} = $utils->param_int($q, '-b', 'initial number of aligned columns', 
+  $d{INITIAL_COLS} = $utils->param_int($q, '-w', 'initial number of aligned columns', 
     (defined($d{MIN_COLS}) ? $d{MIN_COLS} : 2), 
     (defined($d{MAX_COLS}) ? $d{MAX_COLS} : 300));
   $d{RUNS} = $utils->param_int($q, '-r', 'number of alignment replicates', 1, 100);
@@ -388,7 +388,8 @@ sub submit_to_opal
   # Sequence file
   push(@infilelist, InputFileType->new($data->{SEQS_NAME}, $data->{SEQS_DATA}));
   # Description
-  push(@infilelist, InputFileType->new("description", $data->{DESCRIPTION}));
+  push(@infilelist, InputFileType->new("description", $data->{DESCRIPTION}))
+      if $data->{DESCRIPTION};
   # Email address file (for logging purposes only)
   push(@infilelist, InputFileType->new("address_file", $data->{EMAIL}));
   # Submit time file (for logging purposes only)

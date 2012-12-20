@@ -99,7 +99,7 @@ function check() {
   if (need_email()) {
     var email = document.getElementById('email').value;
     var email_confirm = document.getElementById('email_confirm').value;
-    if (email.indexOf('@') == -1) {
+    if (email.indexOf('@') === -1) {
       alert("Please enter an email address.");
       return false;
     } else if (email != email_confirm) {

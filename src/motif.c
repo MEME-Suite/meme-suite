@@ -125,6 +125,15 @@ double get_motif_evalue
 }
 
 /***********************************************************************
+ * Get the log E-value of a motif.
+ ***********************************************************************/
+double get_motif_log_evalue
+  (MOTIF_T* motif)
+{
+  return motif->log_evalue;
+}
+
+/***********************************************************************
  * Get the complexity of a motif.
  ***********************************************************************/
 double get_motif_complexity
@@ -252,6 +261,17 @@ void set_motif_url
 }
 
 /***********************************************************************
+ * Check if the motif has a URL
+ ***********************************************************************/
+BOOLEAN_T has_motif_url
+  (MOTIF_T *motif)
+{
+  if (!motif->url) return FALSE;
+  if (motif->url[0] == '\0') return FALSE;
+  return TRUE;
+}
+
+/***********************************************************************
  * Get the number of positions to trim from the left of the motif
  ***********************************************************************/
 int get_motif_trim_left
@@ -314,6 +334,7 @@ void copy_motif
   dest->alph = source->alph;
   dest->flags = source->flags;
   dest->evalue = source->evalue;
+  dest->log_evalue = source->log_evalue;
   dest->num_sites = source->num_sites;
   dest->complexity = source->complexity;
   dest->trim_left = source->trim_left;
@@ -808,6 +829,18 @@ char *get_best_possible_match(MOTIF_T *motif) {
   match_string[motif->length] = '\0';
 
   return match_string;
+}
+
+/***********************************************************************
+ * Duplicates the motif
+ ***********************************************************************/
+MOTIF_T* duplicate_motif
+  (MOTIF_T *motif)
+{
+  MOTIF_T *motif_copy;
+  motif_copy = mm_malloc(sizeof(MOTIF_T));
+  copy_motif(motif, motif_copy);
+  return motif_copy;
 }
 
 /***********************************************************************

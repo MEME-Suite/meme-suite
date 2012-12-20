@@ -19,6 +19,7 @@
 
 #include "array-list.h"
 #include "dir.h"
+#include "macros.h"
 #include "motif.h"       // Needed for complement_dna_freqs.
 #include "matrix.h"      // Routines for floating point matrices.
 #include "array.h"       // Routines for floating point arrays.
@@ -74,15 +75,15 @@ const char* tomtom_dtd =
 "<!ELEMENT when (#PCDATA)>\n"
 "<!-- each target is listed in order that the target was specified to the command line\n"
 "     the motifs are not listed in any particular order -->\n"
-"<!ELEMENT targets (target_file+)>\n"
+"<!ELEMENT targets (target_file*)>\n"
 "<!ELEMENT target_file (motif*)>\n"
 "<!ATTLIST target_file index CDATA #REQUIRED source CDATA #REQUIRED name CDATA #REQUIRED \n"
 "  loaded CDATA #REQUIRED excluded CDATA #REQUIRED last_mod_date CDATA #REQUIRED>\n"
 "<!-- currently there can only be one query file (but users should not assume this will always be true)\n"
 "     the query motifs are specified in the order that they appear in the file\n"
 "     the matches are ordered from best to worst -->\n"
-"<!ELEMENT queries (query_file+)>\n"
-"<!ELEMENT query_file (query+)>\n"
+"<!ELEMENT queries (query_file*)>\n"
+"<!ELEMENT query_file (query*)>\n"
 "<!ATTLIST query_file source CDATA #REQUIRED name CDATA #REQUIRED last_mod_date CDATA #REQUIRED>\n"
 "<!ELEMENT query (motif,match*)>\n"
 "<!ELEMENT match EMPTY>\n"
@@ -90,7 +91,7 @@ const char* tomtom_dtd =
 "  offset CDATA #REQUIRED pvalue CDATA #REQUIRED evalue CDATA #REQUIRED qvalue CDATA #REQUIRED>\n"
 "<!-- motif contains the probability of each of the nucleotide bases at each position;\n"
 "     i starts at 1; A, C, G and T are probabilities that sum to 1 -->\n"
-"<!ELEMENT motif (pos+)>\n"
+"<!ELEMENT motif (pos*)>\n"
 "<!ATTLIST motif id ID #REQUIRED name CDATA #REQUIRED alt CDATA #IMPLIED length CDATA #REQUIRED \n"
 "  nsites CDATA #IMPLIED evalue CDATA #IMPLIED url CDATA #IMPLIED>\n"
 "<!ELEMENT pos EMPTY>\n"
@@ -230,6 +231,8 @@ static char *create_logo(
   MOTIF_T* target,             // Target motif
   MOTIF_T* query,              // Query motif
   int offset,                  // Offset of target rel. to query
+  BOOLEAN_T png,	       // create PNG logo file
+  BOOLEAN_T eps,	       // create EPS logo file
   BOOLEAN_T ssc,               // Small sample correction
   char *output_dirname         // Output directory
 ) {
@@ -275,8 +278,8 @@ static char *create_logo(
     -offset,            // offset of second motif
     "Tomtom",           // program name
     logo_path,          // output file path
-    TRUE,               // output eps
-    TRUE                // output png
+    eps,                // output eps
+    png                 // output png
   );
   myfree(logo_path);
 
@@ -1424,20 +1427,27 @@ static void print_xml_motif(FILE *file, char *prefix, MOTIF_T *motif,
   int i, len;
   char *alt, *url;
   MATRIX_T *freqs;
-  double A, C, G, T;
+  double A, C, G, T, log_ev;
 
   alt = get_motif_id2(motif);
   len = get_motif_length(motif);
   url = get_motif_url(motif);
   freqs = get_motif_freqs(motif);
+  log_ev = get_motif_log_evalue(motif);
 
   //put the name in the buffer (as we're about to use it twice)
   replace_xml_chars2(get_motif_id(motif), buffer, buffer_len, 0, TRUE);
   fprintf(file, "%s<motif ", indent);
   fprintf(file, "id=\"%s%s\" name=\"%s\" ", prefix, *buffer, *buffer);
-  if (alt && alt[0] != '\0') fprintf(file, "alt=\"%s\" ", replace_xml_chars2(alt, buffer, buffer_len, 0,  TRUE));
-  fprintf(file, "length=\"%d\" nsites=\"%g\" evalue=\"%g\" ", len, get_motif_nsites(motif), get_motif_evalue(motif));
-  if (url && url[0] != '\0') fprintf(file, "url=\"%s\"", replace_xml_chars2(url, buffer, buffer_len, 0,  TRUE));
+  if (alt && alt[0] != '\0') fprintf(file, "alt=\"%s\" ",
+      replace_xml_chars2(alt, buffer, buffer_len, 0,  TRUE));
+  fprintf(file, "length=\"%d\" nsites=\"%g\" evalue=\"%s\" ", len,
+      get_motif_nsites(motif), log10_evalue_to_string2(log_ev, 1, buffer,
+        buffer_len, 0));
+  if (url && url[0] != '\0') {
+    fprintf(file, "url=\"%s\"", 
+        replace_xml_chars2(url, buffer, buffer_len, 0,  TRUE));
+  }
   fprintf(file, ">\n");
   for (i = 0; i < len; ++i) {
     //TODO check that the order is always ACGT
@@ -1955,6 +1965,8 @@ int main(int argc, char *argv[]) {
   float query_pseudocount = DEFAULT_QUERY_PSEUDO; 
   float target_pseudocount = DEFAULT_TARGET_PSEUDO; 
   char* columnwise_scores_filename = NULL;
+  BOOLEAN_T png = FALSE;	// don't generate PNG logo files
+  BOOLEAN_T eps = FALSE;	// don't generate EPS logo files
   BOOLEAN_T ssc = TRUE;                        // small sample correction in logos
   int seed = 1; // Seed for random number generator
   ALPH_T alph;
@@ -1962,7 +1974,7 @@ int main(int argc, char *argv[]) {
   /**********************************************
    * Command line parsing.
    **********************************************/
-  int option_count = 19;     // Must be updated if list below is
+  int option_count = 21;     // Must be updated if list below is
   cmdoption const motif_scan_options[] = {
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
@@ -1979,9 +1991,11 @@ int main(int argc, char *argv[]) {
     {"query-pseudo", REQUIRED_VALUE},
     {"target-pseudo", REQUIRED_VALUE},
     {"column-scores", REQUIRED_VALUE},//developer only
+    {"png", NO_VALUE},
+    {"eps", NO_VALUE},
     {"no-ssc", NO_VALUE},
     { "seed", REQUIRED_VALUE },
-	  {"incomplete-scores", NO_VALUE},
+    {"incomplete-scores", NO_VALUE},
     {"verbosity", REQUIRED_VALUE},
   };
 
@@ -2010,6 +2024,8 @@ int main(int argc, char *argv[]) {
   "      \n\t\t\t\tdefault: use complete set of columns\n"
   "     -target-pseudo <float>\tdefault: %.1f\n"
   "     -text\t\t\toutput in text format (default is HTML)\n"
+  "     -png\t\t\tcreate PNG logos\n\t\t\t\tdefault: don't create PNG logos\n"
+  "     -eps\t\t\tcreate EPS logos\n\t\t\t\tdefault: don't create EPS logos\n"
   "     -no-ssc\t\t\tdon't apply small-sample correction to logos\n\t\t\t\tdefault: use small-sample correction\n"
   "     -verbosity [1|2|3|4]\tdefault: %d\n"
   // The "--column-scores <file>" option is undocumented -- developers only.
@@ -2066,6 +2082,10 @@ int main(int argc, char *argv[]) {
       clobber = TRUE;
     } else if (strcmp(option_name, "text") == 0) {
       text_only = TRUE;
+    } else if (strcmp(option_name, "png") == 0) {
+      png = TRUE;
+    } else if (strcmp(option_name, "eps") == 0) {
+      eps = TRUE;
     } else if (strcmp(option_name, "no-ssc") == 0) {
       ssc = FALSE;
     } else if (strcmp(option_name, "m") == 0) {
@@ -2720,13 +2740,16 @@ int main(int argc, char *argv[]) {
 
         // Print XML output.
         if (!text_only) {
-          // create alignment logo
-          char *logo_filename 
-            = create_logo(target_db, target_motif, query_motif, my_match->offset, ssc, output_dirname);
+	  char *logo_filename = NULL;
+          if (png || eps) {
+	    // create alignment logo
+	    logo_filename 
+	      = create_logo(target_db, target_motif, query_motif, my_match->offset, png, eps, ssc, output_dirname);
+          }
 
           print_xml_query_match(match_output, my_match, &xml_convert_buffer, &xml_convert_buffer_len);
 
-          myfree(logo_filename);
+          if (png || eps) myfree(logo_filename);
         }
       }
 

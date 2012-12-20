@@ -52,7 +52,7 @@
 */
 /**********************************************************************/
 
-extern THETA init_map(
+THETA init_map(
   MAP_TYPE type,		/* type of mapping:
 					Uni	- add n prior
 					Pam	- pam matrix
@@ -235,7 +235,7 @@ extern THETA init_map(
  * a vector for mapping an "X" character to a vector of letter probabilities.
  * Those probabilities are uniform across all letters.
  */
-extern void convert_to_lmap (
+void convert_to_lmap (
   THETA map,
   int lmap[MAXALPH][MAXALPH],
   int alength
@@ -270,7 +270,7 @@ extern void convert_to_lmap (
 	  there is a row for 'X'.
 */
 /**********************************************************************/
-extern void init_theta(
+void init_theta(
   THETA theta,			/* theta */
   char *start,			/* integer encoded starting sequence */
   int w,			/* width of motif */
@@ -296,7 +296,7 @@ extern void init_theta(
  * Convert the entries in the specified matrix motif model from doubles to INT
  * LOG values.
  */
-extern void convert_to_ltheta (
+void convert_to_ltheta (
   double matrix_ds[MAXSITE][MAXALPH], ///< The input matrix of doubles
   int matrix_il[MAXSITE][MAXALPH], ///< The output matrix of int logs
   int nrows,

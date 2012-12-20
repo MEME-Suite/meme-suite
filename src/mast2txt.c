@@ -112,7 +112,7 @@ struct database {
   char *name;
   char *last_mod_date;
   int seq_count;
-  long residue_count;
+  long long residue_count;
   int is_dna;
 };
 
@@ -163,8 +163,8 @@ struct score {
 
 typedef struct hit HIT_T;
 struct hit {
-  long pos;
-  long gap;
+  long long pos;
+  long long gap;
   int strand;
   MAST_MOTIF_T *motif;
   double pvalue;
@@ -174,7 +174,7 @@ struct hit {
 
 typedef struct seg SEG_T;
 struct seg {
-  long start;
+  long long start;
   char *data;
   int length;
   HIT_T **hits;
@@ -188,7 +188,7 @@ struct sequence {
   int num;
   char *name;
   char *comment;
-  long length;
+  long long length;
   int known;
   int has_score1;
   SCORE_T score1; //for the forward strand or both
@@ -327,7 +327,7 @@ void output_mast_txt(PARSER_STATE_T * ps) {
     fprintf(mast_out,"\tDATABASE %s (%s)\n", db->name, dbtype);
     fprintf(mast_out,"\tLast updated on %s\n", db->last_mod_date);
     /* print number of sequences in database */
-    fprintf(mast_out,"\tDatabase contains %d sequences, %ld residues\n\n", db->seq_count, db->residue_count);
+    fprintf(mast_out,"\tDatabase contains %d sequences, %lld residues\n\n", db->seq_count, db->residue_count);
   }
   /* print handling of DNA strands */
   if (ps->strand_handling == Combine) {
@@ -740,7 +740,7 @@ char* make_diagram(int strand_handling, int translate_dna, double max_hit_pvalue
       MAST_MOTIF_T *m = h->motif;
       int ws = (translate_dna ? 3 * m->width : m->width);
       //the plus 1 is needed because pos counts from 1
-      printed = snprintf(tmp+pos, remaining, "_%ld", length - h->pos - ws + 1);
+      printed = snprintf(tmp+pos, remaining, "_%lld", length - h->pos - ws + 1);
       if (printed >= remaining) {
         if (pos == 0) die("make_diagram: tmp buffer too small\n");
         break;
@@ -762,7 +762,7 @@ char* make_diagram(int strand_handling, int translate_dna, double max_hit_pvalue
       m = h->motif;
       if (mode == -1) {
         if (h->gap == 0) continue;
-        printed = snprintf(tmp+pos, remaining, "_%ld", h->gap);
+        printed = snprintf(tmp+pos, remaining, "_%lld", h->gap);
       } else {
         char *strand = (strand_handling == Combine ? (h->strand == 1 ? "+" : "-") : "");
         int frame = translate_dna ? h->pos % 3 + 1 : 0;
@@ -820,7 +820,7 @@ void append_to_tables(PARSER_STATE_T *ps, SEQUENCE_T *seq, SCORE_T *score) {
     int il = (*st=='\0') ? MAXID : MAXID-2;		/* length of id */
     char *elipsis = strlen(seq->comment) > il ? "... " : "   ";
     if (*frame!='\0') il -= 2;
-    fprintf(ps->hit_file, "%s%-*.*s %-*.*s%3s%s%s  %8.2g %6ld\n", kp, nl, nl, 
+    fprintf(ps->hit_file, "%s%-*.*s %-*.*s%3s%s%s  %8.2g %6lld\n", kp, nl, nl, 
       seq->name, il, il, seq->comment, elipsis, st, frame, score->evalue, seq->length);
   } /* print hit */
 
@@ -859,7 +859,7 @@ void append_to_tables(PARSER_STATE_T *ps, SEQUENCE_T *seq, SCORE_T *score) {
       print the length, combined p-value and E-value 
     */
     fprintf(ps->note_file, 
-      "  LENGTH = %ld  COMBINED P-VALUE = %8.2e  E-VALUE = %8.2g\n",
+      "  LENGTH = %lld  COMBINED P-VALUE = %8.2e  E-VALUE = %8.2g\n",
       seq->length, score->combined_pvalue, score->evalue);
 
     /* 
@@ -972,7 +972,7 @@ void append_to_tables(PARSER_STATE_T *ps, SEQUENCE_T *seq, SCORE_T *score) {
           print_right_trimmed_string(ps->note_file, translated_line+j, line_width);
           putc('\n', ps->note_file);
         }
-        fprintf(ps->note_file, "%-5ld", seg->start + j);
+        fprintf(ps->note_file, "%-5lld", seg->start + j);
         fprintf(ps->note_file, "%.*s\n", line_width, seq_line+j);
         ++k;
       }
@@ -1276,14 +1276,16 @@ int ld_int(char *value, void *data) {
   return 0;
 }
 
-int ld_long(char *value, void *data) {
-  long parsed_value;
+
+
+int ld_llong(char *value, void *data) {
+  long long parsed_value;
   char *end_ptr;
   errno = 0;
-  parsed_value = strtol(value, &end_ptr, 10);
+  parsed_value = strtoll(value, &end_ptr, 10);
   if (end_ptr == value) return -1;
   if (errno) return errno;
-  *((long*)data) = parsed_value;
+  *((long long*)data) = parsed_value;
   return 0;
 }
 
@@ -1696,7 +1698,7 @@ void start_ele_database(PARSER_STATE_T *ps, const xmlChar **attrs) {
   MULTI_T multi_type = {.count = 2, .options = opts_type, .outputs = outs_type, .target = &(db->is_dna)};
 
   char *names[8] = {"id", "last_mod_date", "name", "num", "residue_count", "seq_count", "source", "type"};
-  int (*parsers[8])(char*, void*) = {ld_str, ld_str, ld_str, ld_int, ld_long, ld_int, ld_str, ld_multi};
+  int (*parsers[8])(char*, void*) = {ld_str, ld_str, ld_str, ld_int, ld_llong, ld_int, ld_str, ld_multi};
   void *data[8] = {&(db->id), &(db->last_mod_date), &(db->name), &(db->num), &(db->residue_count), &(db->seq_count), &(db->source), &multi_type};
   BOOLEAN_T required[8] = {TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE};
   parse_attributes(ps, "database", attrs, 8, names, parsers, data, required);
@@ -1719,7 +1721,7 @@ void start_ele_sequence(PARSER_STATE_T *ps, const xmlChar **attrs) {
   seq->has_score2 = FALSE;
 
   char *names[6] = {"comment","db","id","length","name", "num"};
-  int (*parsers[6])(char*, void*) = {ld_str, ld_str, ld_str, ld_long, ld_str, ld_int};
+  int (*parsers[6])(char*, void*) = {ld_str, ld_str, ld_str, ld_llong, ld_str, ld_int};
   void *data[6] = {&(seq->comment), &db_id, &(seq->id), &(seq->length), &(seq->name), &(seq->num)};
   BOOLEAN_T required[6] = {FALSE, TRUE, TRUE, TRUE, TRUE, TRUE};
   parse_attributes(ps, "sequence", attrs, 6, names, parsers, data, required);
@@ -1782,7 +1784,7 @@ void start_ele_seg(PARSER_STATE_T *ps, const xmlChar **attrs) {
   memset(seg, 0, sizeof(SEG_T));
   
   char *names[1] = {"start"};
-  int (*parsers[1])(char*, void*) = {ld_long};
+  int (*parsers[1])(char*, void*) = {ld_llong};
   void *data[1] = {&(seg->start)};
   BOOLEAN_T required[1] = {TRUE};
   parse_attributes(ps, "seg", attrs, 1, names, parsers, data, required);
@@ -1815,7 +1817,7 @@ void start_ele_hit(PARSER_STATE_T *ps, const xmlChar **attrs) {
 
   char *motif_id = NULL;
   char *names[7] = {"gap", "match", "motif", "pos", "pvalue", "strand", "translation"};
-  int (*parsers[7])(char*, void*) = {ld_long, ld_str, ld_str, ld_long, ld_double, ld_multi, ld_str};
+  int (*parsers[7])(char*, void*) = {ld_llong, ld_str, ld_str, ld_llong, ld_double, ld_multi, ld_str};
   void *data[7] = {&(hit->gap), &(hit->match), &(motif_id), &(hit->pos), &(hit->pvalue), &multi_strand, &(hit->translated)};
   BOOLEAN_T required[7] = {TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, ps->translate_dna};
   parse_attributes(ps, "hit", attrs, 7, names, parsers, data, required);
@@ -1828,7 +1830,7 @@ void start_ele_hit(PARSER_STATE_T *ps, const xmlChar **attrs) {
     } else if (hit->pos < seg->start) {
       //check that the position is within the bounds of the segment
       ps->state = PS_ERROR;
-      DEBUG_FMT(QUIET_VERBOSE, "hit::pos (%ld) is before the start (%ld) of the segment\n", hit->pos, seg->start);
+      DEBUG_FMT(QUIET_VERBOSE, "hit::pos (%lld) is before the start (%lld) of the segment\n", hit->pos, seg->start);
     } else if ((hit->pos - seg->start) + hit->motif->ws > seg->length) {
       //check that the hit ends before the bounds of the segment
       ps->state = PS_ERROR;

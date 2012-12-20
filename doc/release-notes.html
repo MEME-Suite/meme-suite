@@ -29,7 +29,97 @@
             <h2>MEME Suite System Release Notes </h2>
             <hr>
             <p>
-              <b>MEME version 4.8.1 -- Feburary 6, 2012</b>
+              <b>MEME version 4.9.0 -- October 2, 2012</b>
+            </p>
+            <ul>
+              <li><b>New Features and Enhancements</b>
+                <ul>
+                  <li>CentriMo
+                    <ul>
+                      <li>Added local mode for detecting uncentered enriched
+                      regions.</li>
+                      <li>Added discriminative mode which takes two datasets
+                      and uses the Fisher exact test to detect discriminatively
+                      enriched regions.</li>
+                      <li>Added listing of sequence IDs in output for best
+                      enriched regions.</li>
+                      <li>Added score threshold optimization mode.</li>
+                      <li>Updated website form to give access to local mode and
+                      discriminative mode.</li>
+                    </ul>
+                  </li>
+                  <li>FIMO
+                    <ul>
+                      <li>Simplified command line options controlling output threshold.</li>
+                      <li>FIMO no longer emits a wiggle format file.
+                      The wiggle file contained the same information as the GFF file,
+                      but was more verbose.
+                      </li>
+                      <li>Output of '--text' option now matches format of 'fimo.txt' file.</li>
+                      <li>Text file now provides explicit strand information.</li>
+                      <li>Text file now lists start and stop coordinates in increasing order relative to the positive strand
+                      for all matches.</li>
+                      <li>HTML output is now limited to the 1000 most significant matches.</li>
+                    </ul>
+                  </li>
+                  <li>MEME-ChIP
+                    <ul>
+                      <li>Complete rewrite of the MEME-ChIP program to run MEME,
+                      DREME, Tomtom and CentriMo.</li>
+                      <li>New output which collates all the motifs found by the
+                      called programs with links to their outputs.</li>
+                      <li>New website form allows choice of motif database and
+                      adds more options for DREME and CentriMo.</li>
+                    </ul>
+                  </li>
+                  <li>TOMTOM
+                    <ul>
+                      <li>Creation of EPS and PNG Logo files is now optional to 
+                      save disk space.
+                      Two new switches (-png and -eps) have been added to the 
+                      command line version of TOMTOM.</li>
+                    </ul>
+                  </li>
+                  <li>meme-rename
+                    <ul>
+                      <li>Added new script meme-rename for mass renaming of
+                      output html files so they can inhabit the same directory.</li>
+                    </ul>
+                  </li>
+                  <li>psp-gen
+                    <ul>
+                      <li>Added handling of ambiguous IUPAC alphabet 
+                      symbols for DNA bases.</li>
+                    </ul>
+                  </li>
+                  <li>New Motif Databases
+                    <ul>
+                      <li>Malaria transcription factor motifs from PBM experiments
+                          (Campbell et al., 2010 PLos Pathogens)</li>
+                      <li>New motifs derived from the original UniPROBE PBM data using 
+                          a different algorithm (Zhao and Stormo,
+                          2011 Nature Biotechnology)</li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <b>Bug fixes</b>
+                <ul>
+                  <li>Fixed FIMO bug--nucleotide motifs were labeled as polypeptide motifs in GFF output</li>
+                  <li>Fixed FIMO bug--both motifs and RC motifs were printing in list of best possible matches</li>
+                  <li>Fixed CentriMo bug--"--motif" option was not functional.
+                  <li>Fixed bug in gendb--was failing with higher-order models.
+                  <li>Fixed bug in gendb--was failing with higher-order models.
+                  <li>Updated the MEME installation guide</li>
+                  <li>Removed unused documents</li>
+                </ul>
+              </li>
+            </ul>
+
+            <hr>
+	          <p>
+              <b>MEME version 4.8.1 -- February 6, 2012</b>
             </p>
             <ul>
               <li><b>New Features and Enhancements</b>
@@ -55,6 +145,7 @@
                 </ul>
               </li>
             </ul>
+            <hr>
             <p>
               <b>MEME version 4.8.0 -- January 16, 2012</b>
             </p>

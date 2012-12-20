@@ -1,24 +1,36 @@
 <appConfig xmlns="http://nbcr.sdsc.edu/opal/types" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
-  <metadata appName="MEMECHIP_@SERVICE_VERSION@">
-    <usage>Run MEME, DREME, TOMTOM and some other MEME Suite programs on ChIP-seq data</usage>
+  <metadata appName="MEMECHIP @SERVICE_VERSION@">
+    <usage>MEMECHIP: Run MEME, DREME, TOMTOM and some other MEME Suite programs on ChIP-seq data</usage>
     <info xsd:type="xsd:string">
     <![CDATA[
-    meme-chip_webservice [options] <sequences> <motif db patterns>
+    meme-chip_webservice [options] <sequences file> <motif databases>
 
-     Options:
-      -run-mast                   run MAST - motif alignment & search tool
-      -run-ama                    run AMA - average motif affinity
-      -bfile            <bf>      background file
+      Options:
+        -upmotif <file>             uploaded motifs
+        -bfile <bg file>            specifiy a background file
+        -norc                       search the given strand only.
+        -help                       brief help message
 
-     MEME Specific Options:
-      -meme-mod [oops|zoops|anr]  sites used in a single sequence
-      -meme-minw        <num>     minimum motif width
-      -meme-maxw        <num>     maximum motif width
-      -meme-nmotifs     <num>     maximum number of motifs to find
-      -meme-minsites    <num>     minimum number of sites per motif
-      -meme-maxsites    <num>     maximum number of sites per motif
-      -meme-norevcomp             search given strand only
-      -meme-pal                   look for palindromes only
+      MEME Specific Options:
+        -meme-mod [oops|zoops|anr]  sites used in a single sequence
+        -meme-minw <num>            minimum motif width
+        -meme-maxw <num>            maximum motif width
+        -meme-nmotifs <num>         maximum number of motifs to find
+        -meme-minsites <num>        minimum number of sites per motif
+        -meme-maxsites <num>        maximum number of sites per motif
+        -meme-pal                   look for palindromes only
+
+      DREME Specific Options:
+        -dreme-e <num>              maximum motif E-value
+        -dreme-m <num>              maximum number of motifs to find
+
+      CentriMo Specific Options:
+        -centrimo-score <num>       minimum site score
+        -centrimo-maxwin <num>      maximum central enrichment window
+        -centrimo-ethresh <num>     threshold for reporting enrichment
+
+      Motif Databases
+        The motif databases may be specified as a pattern using * as a wildcard.
 
      Outputs to the directory that it is run in.
     ]]>
@@ -26,22 +38,10 @@
     <types>
       <flags>
         <flag>
-          <id>run-mast</id>
-          <tag>-run-mast</tag>
+          <id>norc</id>
+          <tag>-norc</tag>
           <default>false</default>
-          <textDesc>Run MAST</textDesc>
-        </flag>
-        <flag>
-          <id>run-ama</id>
-          <tag>-run-ama</tag>
-          <default>false</default>
-          <textDesc>Run AMA</textDesc>
-        </flag>
-        <flag>
-          <id>meme-norevcomp</id>
-          <tag>-meme-norevcomp</tag>
-          <default>false</default>
-          <textDesc>Runs MEME on given strand only</textDesc>
+          <textDesc>Runs MEME, DREME and CentriMo on given strand only</textDesc>
         </flag>
         <flag>
           <id>meme-pal</id>
@@ -59,6 +59,14 @@
           <ioType>INPUT</ioType>
           <required>false</required>
           <textDesc>Background File</textDesc>
+        </param>
+        <param>
+          <id>upmotif</id>
+          <tag>-upmotif</tag>
+          <paramType>FILE</paramType>
+          <ioType>INPUT</ioType>
+          <required>false</required>
+          <textDesc>Uploaded Motif Database File</textDesc>
         </param>
         <param>
           <id>meme-mod</id>
@@ -108,6 +116,43 @@
           <paramType>INT</paramType>
           <required>false</required>
           <textDesc>MEME maximum sites per motif</textDesc>
+        </param>
+        <param>
+          <id>dreme-e</id>
+          <tag>-dreme-e</tag>
+          <paramType>FLOAT</paramType>
+          <required>false</required>
+          <textDesc>DREME E-value threshold</textDesc>
+        </param>
+        <param>
+          <id>dreme-m</id>
+          <tag>-dreme-m</tag>
+          <paramType>INT</paramType>
+          <default>10</default>
+          <required>false</required>
+          <textDesc>DREME maximum number of motifs</textDesc>
+        </param>
+        <param>
+          <id>centrimo-score</id>
+          <tag>-centrimo-score</tag>
+          <paramType>FLOAT</paramType>
+          <required>false</required>
+          <textDesc>CentriMo minimum site score</textDesc>
+        </param>
+        <param>
+          <id>centrimo-maxwin</id>
+          <tag>-centrimo-maxwin</tag>
+          <paramType>INT</paramType>
+          <default>200</default>
+          <required>false</required>
+          <textDesc>Maximum central enrichment window size</textDesc>
+        </param>
+        <param>
+          <id>centrimo-ethresh</id>
+          <tag>-centrimo-ethresh</tag>
+          <paramType>FLOAT</paramType>
+          <required>false</required>
+          <textDesc>CentriMo E-value threshold</textDesc>
         </param>
       </taggedParams>
       <untaggedParams>

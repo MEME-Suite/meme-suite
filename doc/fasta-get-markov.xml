@@ -10,7 +10,7 @@
     <div id="main">
       <script src="./meme-suite-logo.js" type="text/javascript">></script>
       <h1>fasta-get-markov</h1>
-      <p><b>Usage:</b> fasta-get-markov &lt;<i>q</i>&gt; [options]</p>
+      <p><b>Usage:</b> fasta-get-markov [options]</p>
       <p><b>Description:</b></p>
       <p>
         <code>fasta-get-markov</code> 

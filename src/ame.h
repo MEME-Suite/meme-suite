@@ -29,87 +29,88 @@
  * Define ame constants
  */
 
-#define MEME_FORMAT 1 	// input format is meme
+#define MEME_FORMAT 1   // input format is meme
 
 #define UNIFORM_BG 0    //uniform.
-#define MOTIF_BG 1 		// background frequencies taken from motif file
-#define FILE_BG 2		// background frequencies taken from specified file
+#define MOTIF_BG 1      // background frequencies taken from motif file
+#define FILE_BG 2       // background frequencies taken from specified file
 
-#define QUICK_RS 0 //use my bodgy way of doing the ranksum
-#define BETTER_RS 1 //use fabian's correct way of doing the ranksum
+#define QUICK_RS 0      //use my bodgy way of doing the ranksum
+#define BETTER_RS 1     //use fabian's correct way of doing the ranksum
 
 #define POS_FL 0  //use the fluorescence sort as positive indicator
 #define POS_PWM 1 //use the PWM sort as positive indicator
 
-#define RANKSUM_METHOD 0 //use the ranksum test
-#define FISHER_METHOD  1 //use the fisher exact test
-#define MULTIHG_METHOD  2 //use the fisher exact test modified to label with 0,1, or 2.
-#define LONG_MULTIHG_METHOD  3 //use the fisher exact test modified to label with 0,1,2, or 3.
-#define LINREG_METHOD 4 //use linear regression test to minimise MSE.
-#define SPEARMAN_METHOD 5 //use the spearman rank correlation co-efficient to calculate a score.
+#define RANKSUM_METHOD 0        //use the ranksum test
+#define FISHER_METHOD  1        //use the fisher exact test
+#define MULTIHG_METHOD  2       //use the fisher exact test modified to label with 0,1, or 2.
+#define LONG_MULTIHG_METHOD  3  //use the fisher exact test modified to label with 0,1,2, or 3.
+#define LINREG_METHOD 4         //use linear regression test to minimise MSE.
+#define SPEARMAN_METHOD 5       //use the spearman rank correlation co-efficient to calculate a score.
 
 /*
  * Struct definitions
  */
 
 typedef struct  {
-	char* bg_filename; //file to get base freqs from
-    char* outputdir; // where to send outputs
-	int bg_format; //whether it's fasta, meme, etc.
-	char** motif_filenames; //filenames of the motif library
-    int number_motif_files; //how many files comprise motif library
-	char* sequence_filename; //input sequences in fasta format
-    char* commandline; // command line with path stripped from program name
-	float pseudocount; //add to the motif frequency counts
-	int scoring; //AVG_ODDS or MAX_ODDS
-	int verbose;
-	int rs_method; //QUICK_RS or BETTER_RS
-	int positive_list; //POS_FL or POS_PWM
-	int motif_mode; //MOTIF_PWM or MOTIF_REGEXP
-	int pvalue_method; //RANKSUM_METHOD or FISHER_METHOD
-	double fisher_pwm_threshold;
-	double fisher_fl_threshold;
-	double pvalue_threshold; //threshold for the mhg test with pwms.
-	double pvalue_report_threshold; //threshold for reporting a motif in output.
-	BOOLEAN_T length_correction;
-	BOOLEAN_T log_fscores;
-	BOOLEAN_T log_pwmscores;
-	BOOLEAN_T linreg_normalise;
-	BOOLEAN_T linreg_switchxy;
-    BOOLEAN_T clobber; // TRUE if we can replace existing output directory
-    BOOLEAN_T silent; // suppress version and command line output; for testing: discourage in normal use
-	char* linreg_dump_dir;
-	int fix_partition;
-    // derived from command line:
-    FILE *text_output;
-    FILE *html_output;
+  char* bg_filename; //file to get base freqs from
+  char* outputdir; // where to send outputs
+  int bg_format; //whether it's fasta, meme, etc.
+  char** motif_filenames; //filenames of the motif library
+  int number_motif_files; //how many files comprise motif library
+  char* sequence_filename; //input sequences in fasta format
+  char* commandline; // command line with path stripped from program name
+  float pseudocount; //add to the motif frequency counts
+  int scoring; //AVG_ODDS or MAX_ODDS
+  int verbose;
+  int rs_method; //QUICK_RS or BETTER_RS
+  int positive_list; //POS_FL or POS_PWM
+  int pvalue_method; //RANKSUM_METHOD or FISHER_METHOD
+  double fisher_pwm_threshold;
+  double fisher_fl_threshold;
+  double pvalue_threshold; //threshold for the mhg test with pwms.
+  double pvalue_report_threshold; //threshold for reporting a motif in output.
+  BOOLEAN_T length_correction;
+  BOOLEAN_T log_fscores;
+  BOOLEAN_T log_pwmscores;
+  BOOLEAN_T linreg_normalise;
+  BOOLEAN_T linreg_switchxy;
+  BOOLEAN_T clobber; // TRUE if we can replace existing output directory
+  BOOLEAN_T silent; // suppress version and command line output; for testing: discourage in normal use
+  char* linreg_dump_dir;
+  int fix_partition;
+  // derived from command line:
+  FILE *text_output;
+  HTMLWR_T *html_output;
+  JSONWR_T *json_output;
 } rsc_arg_t;
 
 typedef struct {
-	char* filename;
-	MOTIF_T* motifs;
-    PSSM_T* pssms;
-	ARRAY_T** pv_lookup;
-	int num;
-	ARRAY_T* bg_freqs;
+  char* filename;
+  MOTIF_T* motifs;
+  PSSM_T* pssms;
+  MATRIX_T** odds;
+  int* db_idx;
+  ARRAY_T** pv_lookup;
+  int num;
+  ARRAY_T* bg_freqs;
 } rsc_motifs_t;
 
 typedef struct {
-	char* motif_id;
-	char* motif_id_alt; // alternative motif name
-	char* motif_url; // URL or NULL
-	int split;
-	double pleft;
-	double pright;
-	double pboth;
-	double u;
+  int db_idx;
+  MOTIF_T *motif;
+  int split;
+  double pleft;
+  double pright;
+  double pboth;
+  double u;
 } rsc_result_t;
 
 typedef struct {
-	int f_rank;
-	int pwm_rank;
-	double pwm_score;
-	double f_score;
+  int f_rank;
+  int pwm_rank;
+  double pwm_score;
+  double f_score;
 } rsc_rank_t;
 
 

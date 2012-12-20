@@ -342,7 +342,8 @@ void mxml_end_background(void *ctx) {
  * Construct the skeleton of a motif.
  ****************************************************************************/
 void mxml_start_motif(void *ctx, char *id, char *name, int width, double sites, 
-    double llr, double ic, double re, double bayes_threshold, double e_value, double elapsed_time, char * url) {
+    double llr, double ic, double re, double bayes_threshold,
+    double log10_evalue, double elapsed_time, char * url) {
   CTX_T *data;
   MOTIF_T *motif;
   
@@ -356,7 +357,8 @@ void mxml_start_motif(void *ctx, char *id, char *name, int width, double sites,
   motif->length = width;
   motif->num_sites = sites;
   motif->url = strdup(url);
-  motif->evalue = e_value;
+  motif->log_evalue = log10_evalue;
+  motif->evalue = exp10(log10_evalue);
   // calculate alphabet size
   motif->alph = data->alph;
   motif->flags = (data->fscope.strands == 2 ? MOTIF_BOTH_STRANDS : 0);
@@ -576,7 +578,7 @@ void mxml_end_scanned_sites(void *ctx) {
 /*****************************************************************************
  * MEME > scanned_sites_summary > scanned_sites
  ****************************************************************************/
-void mxml_start_scanned_seq(void *ctx, char *seq_id, double pvalue, int site_count) {
+void mxml_start_scanned_seq(void *ctx, char *seq_id, double log10pvalue, int site_count) {
   CTX_T *data;
   int *length;
   struct seqinfo *seq;
@@ -588,14 +590,14 @@ void mxml_start_scanned_seq(void *ctx, char *seq_id, double pvalue, int site_cou
       local_error(data, "Scanned sites references unknown sequence \"%s\".\n", seq_id);
       return;
     }
-    arraylst_add(sseq_create(seq->name, seq->length, pvalue, site_count), data->fscope.scanned_sites);
+    arraylst_add(sseq_create(seq->name, seq->length, log10pvalue, site_count), data->fscope.scanned_sites);
   }
 }
 
 /*****************************************************************************
  * MEME > scanned_sites_summary > scanned_sites > scanned_site
  ****************************************************************************/
-void mxml_scanned_site(void *ctx, char *motif_id, char strand, int position, double pvalue) {
+void mxml_scanned_site(void *ctx, char *motif_id, char strand, int position, double log10pvalue) {
   CTX_T *data;
   SCANNED_SEQ_T *sseq;
   int *mindex;
@@ -608,7 +610,7 @@ void mxml_scanned_site(void *ctx, char *motif_id, char strand, int position, dou
       local_error(data, "Scanned site references unknown motif \"%s\".\n", motif_id);
       return;
     }
-    sseq_set(sseq, data->current_site++, (*mindex) + 1, strand, position, pvalue);
+    sseq_set(sseq, data->current_site++, (*mindex) + 1, strand, position, log10pvalue);
   }
 }
 

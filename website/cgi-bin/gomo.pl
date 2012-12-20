@@ -132,7 +132,7 @@ sub make_form {
   my ($utils, $q) = @_;
   my $tab = " ";
   my $action = "gomo.cgi";
-  my $logo = "../images/gomo.png";
+  my $logo = "../doc/images/gomo_logo.png";
   my $alt = "$PROGRAM logo";
   my $form_description = make_description_message(11, $tab); 
 
@@ -215,7 +215,7 @@ sub check_parameters {
   $d{DB_MULTI} = $utils->param_bool($q, 'multispecies');
 
   # get the database
-  if ($q->param('database')) {
+  if (defined scalar $q->param('database')) {
     my $dbid = $utils->param_require($q, 'database');
     if ($dbid =~ m/^\d+$/) {
       my @entry = load_entry($INDEX_PATH, $dbid);

@@ -53,9 +53,13 @@ SED_VER = -e 's%@SERVICE_VERSION@%$(VERSION)%'
 
 
 ETCFILES = \
+  ame_template.html \
+  ame_template.css \
+  ame_template.js \
   beadstring.xsl \
   bkg.jpg \
   block-diagram.xsl \
+  centrimo_graph.js \
   centrimo_template.html \
   centrimo_template.css \
   centrimo_template.js \
@@ -63,24 +67,25 @@ ETCFILES = \
   cisml-to-gff3.xsl \
   cisml-to-html.xsl \
   cisml-to-text.xsl \
+  delay_draw.js \
   dreme-to-html.xsl \
   dreme-to-text.xsl \
   eps_context.js \
-  fimo-to-wiggle.xsl \
   fimo-to-gff3.xsl \
   fimo-to-html.xsl \
   fimo-to-text.xsl \
   gomo-to-html.xsl \
   help.gif \
   hmm-text.xsl \
-  logging.conf \
   mast-to-html.xsl \
   mcast-to-gff3.xsl \
   mcast-to-html.xsl \
   mcast-to-text.xsl \
   mcast-to-wiggle.xsl \
   meme.css \
-  meme-chip.tmpl \
+  meme-chip_template.html \
+  meme-chip_template.css \
+  meme-chip_template.js \
   meme-to-html.xsl \
   meme.doc \
   motif_logo.js \
@@ -90,7 +95,8 @@ ETCFILES = \
   spamo-to-html.xsl \
   template.eps \
   template.svg \
-  tomtom-to-html.xsl
+  tomtom-to-html.xsl \
+  utilities.js
 
 meme.doc: ../doc/meme.html
 	elinks -dump ../doc/meme.html > meme.doc
@@ -99,37 +105,6 @@ mast.doc: ../doc/mast.html
 	elinks -dump ../doc/mast.html > mast.doc
 
 etcdir=$(sysconfdir)
-install-data-hook:
-if WEBSERVICE
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=CENTRIMO_${VERSION} -DappConfig=${sysconfdir}/centrimo_config.xml
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=DREME_${VERSION} -DappConfig=${sysconfdir}/dreme_config.xml
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=FIMO_${VERSION} -DappConfig=${sysconfdir}/fimo_config.xml
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=GOMO_${VERSION} -DappConfig=${sysconfdir}/gomo_config.xml
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=MAST_${VERSION} -DappConfig=${sysconfdir}/mast_config.xml
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=MCAST_${VERSION} -DappConfig=${sysconfdir}/mcast_config.xml
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=MEME_${VERSION} -DappConfig=${sysconfdir}/meme_config.xml
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=MEMECHIP_${VERSION} -DappConfig=${sysconfdir}/meme-chip_config.xml
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=GLAM2_${VERSION} -DappConfig=${sysconfdir}/glam2_config.xml
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=GLAM2SCAN_${VERSION} -DappConfig=${sysconfdir}/glam2scan_config.xml
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=TOMTOM_${VERSION} -DappConfig=${sysconfdir}/tomtom_config.xml
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=SPAMO_${VERSION} -DappConfig=${sysconfdir}/spamo_config.xml
-endif
-
-uninstall-hook:
-if WEBSERVICE
-	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=CENTRIMO_${VERSION} -DappConfig=${sysconfdir}/centrimo_config.xml
-	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=DREME_${VERSION} -DappConfig=${sysconfdir}/dreme_config.xml
-	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=FIMO_${VERSION} -DappConfig=${sysconfdir}/fimo_config.xml
-	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=GOMO_${VERSION} -DappConfig=${sysconfdir}/gomo_config.xml
-	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=MAST_${VERSION} -DappConfig=${sysconfdir}/mast_config.xml
-	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=MCAST_${VERSION} -DappConfig=${sysconfdir}/mcast_config.xml
-	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=MEME_${VERSION} -DappConfig=${sysconfdir}/meme_config.xml
-	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=MEMECHIP_${VERSION} -DappConfig=${sysconfdir}/meme-chip_config.xml
-	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=GLAM2_${VERSION} -DappConfig=${sysconfdir}/glam2_config.xml
-	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=GLAM2SCAN_${VERSION} -DappConfig=${sysconfdir}/glam2scan_config.xml
-	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=TOMTOM_${VERSION} -DappConfig=${sysconfdir}/tomtom_config.xml
-	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=SPAMO_${VERSION} -DappConfig=${sysconfdir}/spamo_config.xml
-endif
 
 etc_DATA = \
   $(DATABASE_FILES) \
@@ -145,6 +120,7 @@ etc_DATA = \
   glam2scan_config.xml \
   dreme_config.xml \
   gomo_config.xml \
+  logging.conf \
   mast_config.xml \
   mcast_config.xml \
   meme_config.xml \
@@ -169,6 +145,9 @@ constants.js: constants.js.in
 	$(SED) $(SEDSPEC) $? > $@
 
 constants.xsl: constants.xsl.in
+	$(SED) $(SEDSPEC) $? > $@
+
+logging.conf: logging.conf.in 
 	$(SED) $(SEDSPEC) $? > $@
 
 %.xsl: %
@@ -264,7 +243,7 @@ EXTRA_DIST = $(ETCFILES) \
              db_other_genomes.csv delay_draw.js \
              dreme_config.xml.in dreme-to-html.css dreme-to-html.js \
              fimo_config.xml.in glam2_config.xml.in glam2scan_config.xml.in \
-             gomo_config.xml.in logging.conf motif_logo.js mast_config.xml.in \
+             gomo_config.xml.in logging.conf.in motif_logo.js mast_config.xml.in \
              mcast_config.xml.in meme_config.xml.in  meme-chip_config.xml.in \
              meme.css spamo-to-html.css spamo-to-html.js spamo_graph.js \
              spamo_config.xml.in tomtom_config.xml.in \
