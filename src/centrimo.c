@@ -1591,7 +1591,7 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
   }
   motif_stats->n_tests = n_tests;
   motif_stats->n_bins = n_bins;
-  motif_stats->score_threshold = best_score_thresh;
+  motif_stats->score_threshold = options->optimize_score ? best_score_thresh : options->score_thresh;
   motif_stats->sites = best_total_sites;
   motif_stats->neg_sites = best_neg_total_sites;
   return motif_stats;
