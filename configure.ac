@@ -294,7 +294,7 @@ AM_CONDITIONAL(WEBSITE, test ["$OPAL_URL" != no])
 # enable building of included libxml2
 AC_ARG_ENABLE(
     build_libxml2,
-    [  --enable-build-libxml2   Build included version of libxml2. Default is to use localy insstalled copy.],
+    [  --enable-build-libxml2   Build included version of libxml2. Default is to use localy installed copy.],
     build_libxml2=$enableval; \
     LIBXML2_LIBS="\${top_builddir}/src/libxml2/libxml2.la"; \
     LIBXML2_CFLAGS="-I\${top_srcdir}/src/libxml2/include" , )
@@ -336,9 +336,9 @@ AC_ARG_WITH(
 # set go server url
 AC_ARG_WITH(
     goserver_url,
-    [  --with-goserver-url=URL Set url for the Gene Ontology website. Default http://amigo.geneontology.org],
+    [  --with-goserver-url=URL Set url for the Gene Ontology website GO term details page. Use GO_TERM_ID to indicate where the GO term identifer should be substituted. Default http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO_TERM_ID],
     [GOSERVER_URL=$withval],
-    [GOSERVER_URL="http://amigo.geneontology.org/cgi-bin/amigo/"])
+    [GOSERVER_URL="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO_TERM_ID"])
     
 # set contact for website
 AC_ARG_WITH(

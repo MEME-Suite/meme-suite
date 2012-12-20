@@ -2,7 +2,7 @@
 // set defaults
 // configure defaults
 var menu_subs = {
-  "VERSION": "VERSION",
+  "VERSION": "",
   "URL": "",
   "NOTICES": "",
   "CONTACT": "",
@@ -132,6 +132,7 @@ function make_menu() {
   var _body, container, header, topic, subtopics, measure_box, subtopic, link, popup, iframe;
   var closed_arrow, open_arrow;
   var data_header, data_topics, data_topic, data_subtopics, data_subtopic;
+  var all_spans
   if (menu_created) return;
   menu_created = true;
   // declare defaults for menu_path.js
@@ -150,6 +151,16 @@ function make_menu() {
   if (menu_data === null) return; 
   // recursively iterate over menu data and make substutitions
   menu_sub_data(menu_data);
+  // substitute in the version string
+  if (menu_subs["VERSION"] !== "") {
+    all_spans = document.getElementsByTagName("span");
+    for (i = 0; i < all_spans.length; i++) {
+      if (/\bversion_string\b/.test(all_spans[i].className)) {
+        all_spans[i].innerHTML = "";
+        all_spans[i].appendChild(document.createTextNode(menu_subs["VERSION"]));
+      }
+    }
+  }
 
   // get the container
   _body = document.getElementsByTagName("body")[0];
@@ -279,9 +290,13 @@ function make_menu() {
   }
 }
 
-function version_string() {
-  return menu_subs["VERSION"];
-
+function version_string(default_value) {
+  if (menu_subs["VERSION"] === "") {
+    if (typeof default_value === "undefined") default_value = "";
+    document.write('<span class="version_string">' + default_value + '</span>');
+  } else {
+    document.write(menu_subs["VERSION"]);
+  }
 }
 
 function menu_toggle(e) {

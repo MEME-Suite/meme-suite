@@ -19,8 +19,7 @@ SEDSPEC = -e 's%@sendmail@%$(SENDMAIL)%' \
 	  -e 's%@S_VERSION@%$(VERSION)%' \
 	  -e 's%@SITE_URL@%$(URL)%' \
 	  -e 's%@OPAL@%$(OPAL_URL)%' \
-	  -e 's%\@BLOCKS_URL\@%$(BLOCKS_URL)%' \
-	  -e 's%@AMIGO_URL@%$(GOSERVER_URL)%'
+	  -e 's%\@BLOCKS_URL\@%$(BLOCKS_URL)%'
 
 SUFFIXES= .pl .cgi
 %.cgi: %.pl Makefile

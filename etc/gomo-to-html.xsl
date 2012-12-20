@@ -297,8 +297,7 @@
     <xsl:param name="implied" />
     <tr valign="top" class="{$implied}">
       <td align="left">
-        <xsl:variable name="gotermid" select="@id" />
-        <a href="{$amigo_url}/term-details.cgi?term={$gotermid}" target="go_query"><xsl:value-of select="@id"/></a>
+        <a href="{replace($amigo_url, 'GO_TERM_ID', @id)}" target="go_query"><xsl:value-of select="@id"/></a>
       </td>
       <td align="center"><xsl:value-of select="@score"/></td>
       <td align="center"><xsl:value-of select="@pvalue"/></td>
