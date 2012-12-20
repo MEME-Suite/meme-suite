@@ -614,6 +614,7 @@ int bin_bsearch_compar_double(const void *key, const void *entry) {
   }
   return 1;
 }
+
 /**************************************************************************
  * binary search for Spamo 2 to find a run that has the same score
  * or a score just larger than the key in entry in ARRAY_T.
