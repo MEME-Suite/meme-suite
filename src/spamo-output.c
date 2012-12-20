@@ -316,7 +316,7 @@ void output_secondary_motif(FILE *xml_output, SECONDARY_MOTIF_T *smotif,
   fprintf(xml_output, "</secondary_motif>\n");
 }
 /**************************************************************************
- * Outputs xml for the histogram of the spacings
+ * Same as previously + param rank_pvalue--used in spaMo 2 version
  **************************************************************************/
 void output_secondary_motif2(FILE *xml_output, SECONDARY_MOTIF_T *smotif,
     int n_secondary_motifs, LINKLST_T *rmotifs,

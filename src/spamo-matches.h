@@ -90,6 +90,7 @@ struct SECONDARY_MOTIF {
   BOOLEAN passes_evalue_cutoff;
   int *seqs;       // the ids of the best sequences
   int seq_count;
+  double rank_pvalue ;
 };
 
 struct SECONDARY_KEY {
@@ -210,7 +211,8 @@ SECONDARY_MOTIF_T* process_distances(
   double pvalue_cutoff,
   double motif_evalue_cutoff,
   int test_max,
-  BOOLEAN_T test
+  BOOLEAN_T test,
+  int shuffle
 );
 SECONDARY_MOTIF_T* process_distances_and_optimization(
 	ARRAYLST_T **sequences_db,
@@ -226,8 +228,8 @@ SECONDARY_MOTIF_T* process_distances_and_optimization(
   BOOLEAN_T optimize,
   BOOLEAN_T optimize_score,
   double *score1,
-  double *score2,
-  int numscore
+  double *score2
+  //int numscore
 );
 
 static SECONDARY_MOTIF_T* calculate_distance(
