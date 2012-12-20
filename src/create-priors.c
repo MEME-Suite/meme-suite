@@ -197,7 +197,7 @@ static double score_sum_to_prior_sum(
 }
 
 static void get_wiggle_info(
-  WIGGLE_READER *reader,
+  WIGGLE_READER_T *reader,
   double* min_value,   // Smallest value in wiggle file, OUT
   double* max_value,   // Largest value in wiggile file, OUT
   double* total_score, // Sum of scores
@@ -211,53 +211,43 @@ static void get_wiggle_info(
   *est_seq_size = 0;
 
   char *chrom = NULL;
-  char *prev_chrom = NULL;
   size_t start = 0;
   size_t step = 0;
   size_t span = 0;
   size_t chrom_max_position = 0;
   double value = NaN();
-  BOOLEAN_T first_record = FALSE;
   
-  while (
-    get_next_wiggle_record(
-      reader,
-      &chrom,
-      &start,
-      &step,
-      &span,
-      &value,
-      &first_record
-    ) == TRUE
-  ) {
+  // Loop over all sequences
+  while (go_to_next_sequence_in_wiggle(reader) == TRUE) {
 
-    // Track min and max wiggle values
-    if (value <= *min_value) {
-      *min_value = value;
-    }
-    if (value >= *max_value) {
-      *max_value = value;
-    }
+    // Loop over all positions in the sequence
+    while (
+      get_next_data_block_from_wiggle(
+        reader,
+        &chrom,
+        &start,
+        &step,
+        &span,
+        &value
+      ) == TRUE
+    ) {
 
-    *total_score += (span * value);
-
-    // Check if we've reached a new chromosome
-    if (first_record == TRUE) {
-      //  We estimate the size of the underlying sequences
-      //  by summing the maximum positions for each sequence
-      //  seen in the wiggle file.
-      if (prev_chrom == NULL || strcmp(chrom, prev_chrom) != 0) {
-        myfree(prev_chrom);
-        prev_chrom = strdup(chrom);
-        *est_seq_size += chrom_max_position;
+      // Track min and max wiggle values
+      if (value <= *min_value) {
+        *min_value = value;
       }
-    }
-    chrom_max_position = start + span - 1;
-    *seq_covered += span;
-  }
+      if (value >= *max_value) {
+        *max_value = value;
+      }
+      *total_score += (span * value);
+      chrom_max_position = start + span - 1;
+      *seq_covered += span;
 
-  // Last update for estimated sequence size
-  *est_seq_size += chrom_max_position;
+    }
+
+    *est_seq_size += chrom_max_position;
+
+  }
 
 }
 
@@ -289,7 +279,7 @@ static void write_prior_dist(
 }
 
 static void create_priors(
-  WIGGLE_READER *reader,
+  WIGGLE_READER_T *reader,
   char* output_dir, 
   int min_value, 
   int max_value, 
@@ -349,88 +339,95 @@ static void create_priors(
   size_t step = 0;
   size_t span = 0;
   double value = NaN();
-  BOOLEAN_T first_record = FALSE;
   
   reset_wiggle_reader(reader);
   INPUT_FMT format = INVALID_FMT;
 
-  while (
-    get_next_wiggle_record(
-      reader,
-      &chrom,
-      &start,
-      &step,
-      &span,
-      &value,
-      &first_record
-    ) == TRUE
-  ) {
+  // Loop over all sequences
+  while (go_to_next_sequence_in_wiggle(reader) == TRUE) {
 
-    if (first_record == TRUE) {
-      // Print wiggle format line
-      format = get_wiggle_format(reader);
-      if (format == VAR_WIGGLE_FMT) {
-        fprintf(wig_out, "variableStep chrom=%s", chrom);
-        if (span != WIGGLE_DEFAULT_SPAN) {
-          fprintf(wig_out, " span=%zd", span);
-        }
-        fprintf(wig_out, "\n");
-      }
-      else if (get_wiggle_format(reader) == FIXED_WIGGLE_FMT) {
-        fprintf(wig_out, "fixedStep chrom=%s start=%zd step=%zd", chrom, start, step);
-        if (span != WIGGLE_DEFAULT_SPAN) {
-          fprintf(wig_out, " span=%zd", span);
-        }
-        fprintf(wig_out, "\n");
-      }
-      else {
-        die("Found unrecongized wiggle format when reading priors\n");
-      }
+    chrom = get_wiggle_seq_name(reader);
+    span = get_wiggle_span(reader);
+    step = get_wiggle_step(reader);
 
-      if (produce_psp == TRUE) {
-        // PSP requires a prior for each position so
-        // if step given it has to equal the span have
-        if (step && step != span) {
-          die(
-            "Creating PSP output requires that if step is specified in the input file\n"
-            "it must equal the span, but found step = %zd and span = %zd\n",
-            step,
-            span
-          );
-        }
-        fprintf(psp_out, ">%s\n", chrom);
-      }
-
-    }
-
-    prior = linear_transformation(value, min_value, max_value, seq_length, beta);
-    normalized_prior = (prior * beta) / sum_priors;
-
-    // Update prior distribution
-    size_t dist_index = raw_to_scaled(normalized_prior, 1, scale, offset);
-    ++prior_dist[dist_index];
-    ++num_priors;
-
+    // Print wiggle format line
+    format = get_wiggle_format(reader);
     if (format == VAR_WIGGLE_FMT) {
-      fprintf(wig_out, "%zd %0.10lf\n", start, normalized_prior);
+      fprintf(wig_out, "variableStep chrom=%s", chrom);
+      if (span != WIGGLE_DEFAULT_SPAN) {
+        fprintf(wig_out, " span=%zd", span);
+      }
+      fprintf(wig_out, "\n");
     }
     else if (get_wiggle_format(reader) == FIXED_WIGGLE_FMT) {
-      fprintf(wig_out, "%0.10lf\n", normalized_prior);
+      fprintf(wig_out, "fixedStep chrom=%s start=%zd step=%zd", chrom, start, step);
+      if (span != WIGGLE_DEFAULT_SPAN) {
+        fprintf(wig_out, " span=%zd", span);
+      }
+      fprintf(wig_out, "\n");
     }
     else {
-      die("Found unrecongized wiggle format when writing priors\n");
+      die("Found unrecongized wiggle format when reading priors\n");
     }
 
     if (produce_psp == TRUE) {
-      // PSP requires a prior for each position so repeatedly
-      // print the prior for each position in the span
-      int span_idx;
-      for (span_idx = 0; span_idx < span; ++span_idx) {
-        fprintf(psp_out, "%0.10lf ", normalized_prior);
+      // PSP requires a prior for each position so
+      // if step given it has to equal the span have
+      if (step && step != span) {
+        die(
+          "Creating PSP output requires that if step is specified in the input file\n"
+          "it must equal the span, but found step = %zd and span = %zd\n",
+          step,
+          span
+        );
       }
-      fputc('\n', psp_out);
+      fprintf(psp_out, ">%s\n", chrom);
     }
+
+    // Loop over all positions in the sequence
+    while (
+      get_next_data_block_from_wiggle(
+        reader,
+        &chrom,
+        &start,
+        &step,
+        &span,
+        &value
+      ) == TRUE
+    ) {
+
+      prior = linear_transformation(value, min_value, max_value, seq_length, beta);
+      normalized_prior = (prior * beta) / sum_priors;
+
+      // Update prior distribution
+      size_t dist_index = raw_to_scaled(normalized_prior, 1, scale, offset);
+      ++prior_dist[dist_index];
+      ++num_priors;
+
+      if (format == VAR_WIGGLE_FMT) {
+        fprintf(wig_out, "%zd %0.10lf\n", start, normalized_prior);
+      }
+      else if (get_wiggle_format(reader) == FIXED_WIGGLE_FMT) {
+        fprintf(wig_out, "%0.10lf\n", normalized_prior);
+      }
+      else {
+        die("Found unrecongized wiggle format when writing priors\n");
+      }
+
+      if (produce_psp == TRUE) {
+        // PSP requires a prior for each position so repeatedly
+        // print the prior for each position in the span
+        int span_idx;
+        for (span_idx = 0; span_idx < span; ++span_idx) {
+          fprintf(psp_out, "%0.10lf ", normalized_prior);
+        }
+        fputc('\n', psp_out);
+      }
+
+    }
+
   }
+
   fclose(wig_out);
   if (psp_out) {
     fclose(psp_out);
@@ -487,7 +484,7 @@ int main(int argc, char *argv[]) {
   }
 
   // Open the wiggle file as a wiggle file reader
-  WIGGLE_READER *reader = create_wiggle_reader(options.wiggle_filename);
+  WIGGLE_READER_T *reader = new_wiggle_reader(options.wiggle_filename);
 
   double min_value = NaN();
   double max_value = NaN();

@@ -16,9 +16,9 @@
 #include "utils.h"
 
 struct data_block {
-  int position;
-  int block_size;
-  int num_read;
+  size_t position;
+  size_t block_size;
+  size_t num_read;
   void *data;
 };
 
@@ -41,7 +41,7 @@ DATA_BLOCK_T *new_prior_block() {
  * This function creates and initializes a data block structure
  * which will contain a sequence segment of the given length.
  *****************************************************************************/
-DATA_BLOCK_T *new_sequence_block(int block_size) {
+DATA_BLOCK_T *new_sequence_block(size_t block_size) {
   DATA_BLOCK_T *data_block = NULL;
   data_block = mm_malloc(sizeof(DATA_BLOCK_T) * 1);
   data_block->position = 0;
@@ -69,7 +69,7 @@ void free_data_block(DATA_BLOCK_T *data_block) {
  * This function returns the coordinate of the first data element in 
  * this block of data.
  *****************************************************************************/
-int get_start_pos_for_data_block(DATA_BLOCK_T *data_block) {
+size_t get_start_pos_for_data_block(DATA_BLOCK_T *data_block) {
   return data_block->position;
 }
 
@@ -77,28 +77,28 @@ int get_start_pos_for_data_block(DATA_BLOCK_T *data_block) {
  * This function sets the coordinate of the first prior in 
  * this block of priors.
  *****************************************************************************/
-void set_start_pos_for_data_block(DATA_BLOCK_T *data_block, int start_pos) {
+void set_start_pos_for_data_block(DATA_BLOCK_T *data_block, size_t start_pos) {
   data_block->position = start_pos;
 }
 
 /******************************************************************************
  * This function returns the number of data items allowed in this data block
  *****************************************************************************/
-int get_block_size_from_data_block(DATA_BLOCK_T *data_block) {
+size_t get_block_size_from_data_block(DATA_BLOCK_T *data_block) {
   return data_block->block_size;
 }
 
 /******************************************************************************
  * This function returns the number of data items obtained in the last read
  *****************************************************************************/
-int get_num_read_into_data_block(DATA_BLOCK_T *data_block) {
+size_t get_num_read_into_data_block(DATA_BLOCK_T *data_block) {
   return data_block->num_read;
 }
 
 /******************************************************************************
  * This function the number of data items read in the last read
  *****************************************************************************/
-void set_num_read_into_data_block(DATA_BLOCK_T *data_block, int num_read) {
+void set_num_read_into_data_block(DATA_BLOCK_T *data_block, size_t num_read) {
   data_block->num_read = num_read;
 }
 
@@ -114,11 +114,15 @@ char *get_sequence_from_data_block(DATA_BLOCK_T *data_block) {
 }
 
 /******************************************************************************
- * This function returns a pointer to a single prior.
- *
- * The user should not free this array. It will be freed when the data block
- * is freed.
+ * This function returns a single prior from a data block.
  *****************************************************************************/
-double *get_prior_from_data_block(DATA_BLOCK_T *data_block) {
-  return (double *) data_block->data;
+void set_prior_in_data_block(DATA_BLOCK_T *data_block, double prior) {
+  *((double *) data_block->data) = prior;
+}
+
+/******************************************************************************
+ * This function set a single prior from a data block.
+ *****************************************************************************/
+double get_prior_from_data_block(DATA_BLOCK_T *data_block) {
+  return *((double *) data_block->data);
 }
