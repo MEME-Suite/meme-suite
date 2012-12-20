@@ -158,6 +158,7 @@ libcommon_la_SOURCES = \
   data-block.c \
   data-block-reader.c \
   prior-reader-from-psp.c \
+  prior-reader-from-wig.c \
   prior-dist.c \
   pssm.c \
   pssm-distr.c \
@@ -618,6 +619,7 @@ EXTRA_DIST = \
   data-block.h \
   data-block-reader.h \
   prior-reader-from-psp.h \
+  prior-reader-from-wig.h \
   psp.h \
   pssm-distr.h \
   pssm.h \

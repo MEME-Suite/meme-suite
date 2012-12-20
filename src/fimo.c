@@ -23,11 +23,13 @@
 #include "projrel.h"
 #include "pssm.h"
 #include "prior-reader-from-psp.h"
+#include "prior-reader-from-wig.h"
 #include "reservoir.h"
 #include "seq-reader-from-fasta.h"
 #include "simple-getopt.h"
 #include "string-list.h"
 #include "utils.h"
+#include "wiggle-reader.h"
 #include "xml-util.h"
 
 char* program_name = "fimo";
@@ -385,6 +387,78 @@ static void process_command_line(
 
 }
 
+/********************************************************
+* Read priors from the priors file.
+*
+* If *prior_block is NULL, a prior block will be allocated,
+* and the first block of priors will be read into it.
+*
+* If the seq. position is less than the current prior
+* position we leave the prior block in the current position
+* and set the prior to NaN.
+*
+* If the seq. position is within the extent of the current
+* prior block we set the prior to the value from the block.
+*
+* If the seq. position is past the extent of the current
+* prior block we read blocks until reach the seq. position
+* or we reach the end of the sequence.
+* 
+********************************************************/
+void get_prior_from_reader(
+  DATA_BLOCK_READER_T *psp_reader,
+  const char *seq_name,
+  size_t seq_position,
+  DATA_BLOCK_T **prior_block, // Out variable
+  double *prior // Out variable
+) {
+
+  *prior = NaN();
+
+  if (*prior_block == NULL) {
+    // Allocate prior block if not we've not already done so
+    *prior_block = new_prior_block();
+    // Fill in first data for block 
+    BOOLEAN_T result = psp_reader->get_next_block(psp_reader, *prior_block);
+    if (result == FALSE) {
+      die("Failed to read first prior from sequence %s.", seq_name);
+    }
+  }
+
+  // Get prior for sequence postion
+  size_t block_position = get_start_pos_for_data_block(*prior_block);
+  size_t block_extent = get_num_read_into_data_block(*prior_block);
+  if (block_position > seq_position) {
+    // Sequence position is before current prior position
+    return;
+  }
+  else if (block_position <= seq_position && seq_position <= (block_position + block_extent - 1)) {
+    // Sequence position is contained in current prior block
+    *prior = get_prior_from_data_block(*prior_block);
+  }
+  else {
+    // Sequence position is after current prior position.
+    // Try reading the next prior block.
+    BOOLEAN_T priors_remaining = FALSE;
+    while ((priors_remaining = psp_reader->get_next_block(psp_reader, *prior_block)) != FALSE) {
+      block_position = get_start_pos_for_data_block(*prior_block);
+      block_extent = get_num_read_into_data_block(*prior_block);
+      if (block_position > seq_position) {
+        // Sequence position is before current prior position
+        return;
+      }
+      else if (block_position <= seq_position && seq_position <= (block_position + block_extent - 1)) {
+        // Sequence position is contained in current prior block
+        *prior = get_prior_from_data_block(*prior_block);
+        break;
+      }
+    }
+    if (priors_remaining == FALSE && verbosity > NORMAL_VERBOSE) {
+      fprintf(stderr, "Warning: reached end of priors for sequence %s.\n", seq_name);
+    }
+  }
+}
+
 /**********************************************
 * Read the motifs from the motif file.
 **********************************************/
@@ -478,7 +552,7 @@ void fimo_record_score(
 static inline BOOLEAN_T score_motif_site(
   FIMO_OPTIONS_T *options,
   char *seq,
-  double *prior,
+  double prior,
   PSSM_T *pssm,
   double *pvalue, // OUT
   double *score // OUT
@@ -511,12 +585,12 @@ static inline BOOLEAN_T score_motif_site(
     int w = pssm->w;
     *score = get_unscaled_pssm_score(scaled_log_odds, pssm);
 
-    if (prior != NULL) {
+    if (!isnan(prior)) {
       // Use the prior to adjust the motif site score.
       // Using the log-odds prior increases the width
       // of the scaled score table by 1.
       ++w;
-      double prior_log_odds = (options->alpha) * (*prior);
+      double prior_log_odds = (options->alpha) * prior;
       prior_log_odds = my_log2(prior_log_odds / (1.0L - prior_log_odds));
       *score += prior_log_odds;
       scaled_log_odds = raw_to_scaled(*score, w, pssm->scale, pssm->offset);
@@ -563,11 +637,11 @@ static long fimo_score_sequence(
 
   char *fasta_seq_name = NULL;
   BOOLEAN_T fasta_result 
-    = get_seq_name_from_data_block_reader(fasta_reader, &fasta_seq_name);
+    = fasta_reader->get_seq_name(fasta_reader, &fasta_seq_name);
 
   if (psp_reader != NULL) {
     // Go to what should be the corresponding sequence in the PSP
-    BOOLEAN_T psp_result = go_to_next_sequence_in_data_block_reader(psp_reader);
+    BOOLEAN_T psp_result = psp_reader->go_to_next_sequence(psp_reader);
     if (psp_result == FALSE) {
       die(
         "Reached end of sequences in prior file %s before reaching end of\n"
@@ -578,7 +652,7 @@ static long fimo_score_sequence(
     }
     char *psp_seq_name = NULL;
     psp_result 
-      = get_seq_name_from_data_block_reader(psp_reader, &psp_seq_name);
+      = psp_reader->get_seq_name(psp_reader, &psp_seq_name);
 
     // Sequences must be in the same order in the FASTA file and PSP file.
     if (strcmp(fasta_seq_name, psp_seq_name) != 0) {
@@ -592,6 +666,7 @@ static long fimo_score_sequence(
       );
     }
     myfree(psp_seq_name);
+
   }
 
   // Get at least the motif name.
@@ -605,17 +680,16 @@ static long fimo_score_sequence(
   }
 
   // Score and record each possible motif site in the sequence
-  DATA_BLOCK_T *seq_block = new_sequence_block(pssm->w);
-  DATA_BLOCK_T *psp_block = NULL;
-  if (psp_reader != NULL) {
-    psp_block = new_prior_block();
-  }
 
-  while (get_next_block_from_data_block_reader(fasta_reader, seq_block) != FALSE) {
+  // Reserve memory for incoming sequence and prior data
+  DATA_BLOCK_T *seq_block = new_sequence_block(pssm->w);
+  DATA_BLOCK_T  *prior_block = NULL;
+
+  while (fasta_reader->get_next_block(fasta_reader, seq_block) != FALSE) {
 
     FIMO_MATCH_T fwd_match;
     FIMO_MATCH_T rev_match;
-    double *prior = NULL;
+    double prior = NaN();
 
     // Track number of positions in sequence
     ++num_positions;
@@ -651,32 +725,14 @@ static long fimo_score_sequence(
     rev_match.pvalue = NaN();
 
     // Get corresponding prior.
-    if (psp_block != NULL) { 
-      if (get_next_block_from_data_block_reader(psp_reader, psp_block) == FALSE) {
-        die(
-          "Reached end of data for sequence %s in prior file %s before reaching end of\n"
-          "data in fasta file %s.\n",
-          fasta_seq_name,
-          options->psp_filename,
-          options->seq_filename
-        );
-      }
-      int psp_start = get_start_pos_for_data_block(psp_block);
-      if (fwd_match.start != psp_start) {
-        die(
-          "Mismatch betwen sequence position and priors position at "
-          "sequence coordinate %d and priors coordinate %d. \n",
-          fwd_match.start,
-          psp_start
-        );
-      }
-      prior = get_prior_from_data_block(psp_block);
+    if (psp_reader != NULL) { 
+      get_prior_from_reader(psp_reader, fasta_seq_name, fwd_match.start, &prior_block, &prior); 
     }
 
     BOOLEAN_T scoreable_site = FALSE;
     // Always score forward strand
     scoreable_site = score_motif_site(options, raw_seq, prior, pssm, &fwd_match.pvalue, &fwd_match.score);
-    if (rev_pssm != NULL) {
+    if (scoreable_site == TRUE && rev_pssm != NULL) {
       // Score reverse strand if reverse PSSM available.
       scoreable_site = score_motif_site(options, raw_seq, prior, rev_pssm, &rev_match.pvalue, &rev_match.score);
     }
@@ -709,11 +765,8 @@ static long fimo_score_sequence(
   // Count reminaing positions in the sequence.
   num_positions += get_num_read_into_data_block(seq_block);
 
-  if (psp_block != NULL) {
-    free_data_block(psp_block);
-  }
-  free_data_block(seq_block);
-
+  myfree(seq_block);
+  myfree(prior_block);
   myfree(fasta_seq_name);
 
   return  num_positions;
@@ -833,7 +886,7 @@ static void fimo_score_each_motif(
 
       // Read the FASTA file one sequence at a time.
       while (
-        go_to_next_sequence_in_data_block_reader(fasta_reader) != FALSE
+        fasta_reader->go_to_next_sequence(fasta_reader) != FALSE
       ) {
 
         *num_scanned_positions += fimo_score_sequence(
@@ -887,9 +940,9 @@ static void fimo_score_each_motif(
       }
 
       // Reset to start of sequence data.
-      reset_data_block_reader(fasta_reader);
+      fasta_reader->reset(fasta_reader);
       if (psp_reader) {
-         reset_data_block_reader(psp_reader);
+         psp_reader->reset(psp_reader);
       }
 
       if (!options->text_only) {
@@ -1195,22 +1248,28 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  // Set up input files
+  // Set up motif input
   ARRAYLST_T *motifs = NULL;
   ARRAY_T *bg_freqs = NULL;
   int num_motif_names = 0;
   fimo_read_motifs(&options, &num_motif_names, &motifs, &bg_freqs);
 
+  // Set up sequence input
   DATA_BLOCK_READER_T *fasta_reader 
     = new_seq_reader_from_fasta(options.alphabet, options.seq_filename);
 
+  // Set up priors input
   DATA_BLOCK_READER_T *psp_reader = NULL;
-  if (options.psp_filename != NULL) {
-    psp_reader = new_prior_reader_from_psp(options.psp_filename);
-  }
-
   PRIOR_DIST_T *prior_dist = NULL;
-  if (options.prior_distribution_filename) {
+  if (options.psp_filename != NULL && options.prior_distribution_filename) {
+    // If suffix for file is '.wig' assume it's a wiggle file
+    size_t len = strlen(options.psp_filename);
+    if (strcmp(options.psp_filename + len - 4, ".wig") == 0) {
+      psp_reader = new_prior_reader_from_wig(options.psp_filename);
+    }
+    else {
+      psp_reader = new_prior_reader_from_psp(options.psp_filename);
+    }
     prior_dist = new_prior_dist(options.prior_distribution_filename);
   }
 
@@ -1309,10 +1368,10 @@ int main(int argc, char *argv[]) {
   // Clean up.
 
   // Close input readers
-  close_data_block_reader(fasta_reader);
+  fasta_reader->close(fasta_reader);
   free_data_block_reader(fasta_reader);
   if (psp_reader != NULL) {
-    close_data_block_reader(psp_reader);
+    psp_reader->close(psp_reader);
     free_data_block_reader(psp_reader);
   }
 

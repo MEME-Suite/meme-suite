@@ -45,23 +45,23 @@ int main(int argc, char *argv[]) {
     // Set uniform_prior to mean of all priors in the file
     int num_priors = 0;
     double sum_priors = 0.0L;
-    while (go_to_next_sequence_in_data_block_reader(prior_reader) != FALSE) {
-      while (get_next_block_from_data_block_reader(prior_reader, prior_block) != FALSE) {
+    while (prior_reader->go_to_next_sequence(prior_reader) != FALSE) {
+      while (prior_reader->get_next_block(prior_reader, prior_block) != FALSE) {
         num_priors += get_num_read_into_data_block(prior_block);
-        sum_priors += *get_prior_from_data_block(prior_block);
+        sum_priors += get_prior_from_data_block(prior_block);
       }
     }
     uniform_prior = sum_priors / num_priors;
   }
 
-  reset_data_block_reader(prior_reader);
+  prior_reader->reset(prior_reader);
 
   // Print the same sequences, but with uniform priors
-  while (go_to_next_sequence_in_data_block_reader(prior_reader) != FALSE) {
-    get_seq_name_from_data_block_reader(prior_reader, &seq_name);
+  while (prior_reader->go_to_next_sequence(prior_reader) != FALSE) {
+    prior_reader->get_seq_name(prior_reader, &seq_name);
     printf(">%s\n", seq_name);
     int prior_idx = 0;
-    while (get_next_block_from_data_block_reader(prior_reader, prior_block) != FALSE) {
+    while (prior_reader->get_next_block(prior_reader, prior_block) != FALSE) {
       ++prior_idx;
       // Print uniform prior
       printf("%5.4f", uniform_prior);

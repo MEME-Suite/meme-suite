@@ -40,18 +40,18 @@ int main(int argc, char *argv[]) {
   double min_prior = 1.0;
   double max_prior = 0.0;
 
-  while (go_to_next_sequence_in_data_block_reader(psp_reader) != FALSE) {
-    while (get_next_block_from_data_block_reader(psp_reader, psp_block) != FALSE) {
-      double *prior = get_prior_from_data_block(psp_block);
-      if (*prior == 0.0L) {
+  while (psp_reader->go_to_next_sequence(psp_reader) != FALSE) {
+    while (psp_reader->get_next_block(psp_reader, psp_block) != FALSE) {
+      double prior = get_prior_from_data_block(psp_block);
+      if (prior == 0.0L) {
         // Skip priors that are exactly 0.0L
         continue;
       }
-      if (*prior > max_prior) {
-        max_prior = *prior;
+      if (prior > max_prior) {
+        max_prior = prior;
       }
-      if (*prior < min_prior) {
-        min_prior = *prior;
+      if (prior < min_prior) {
+        min_prior = prior;
       }
     }
   }
@@ -71,7 +71,8 @@ int main(int argc, char *argv[]) {
   // Create the array of bins, intialized to 0.
   double *prior_dist = mm_calloc(num_bins, sizeof(double));
 
-  reset_data_block_reader(psp_reader);
+  psp_reader->reset(psp_reader);
+
   // Since we've reset the reader we need a new data block.
   free_data_block(psp_block);
   psp_block = new_prior_block();
@@ -79,10 +80,10 @@ int main(int argc, char *argv[]) {
   double offset = min_prior;
   size_t num_priors = 0;
   size_t dist_index = 0;
-  while (go_to_next_sequence_in_data_block_reader(psp_reader) != FALSE) {
-    while (get_next_block_from_data_block_reader(psp_reader, psp_block) != FALSE) {
-      double *prior = get_prior_from_data_block(psp_block);
-      dist_index = raw_to_scaled(*prior, 1, scale, offset);
+  while (psp_reader->go_to_next_sequence(psp_reader) != FALSE) {
+    while (psp_reader->get_next_block(psp_reader, psp_block) != FALSE) {
+      double prior = get_prior_from_data_block(psp_block);
+      dist_index = raw_to_scaled(prior, 1, scale, offset);
       ++prior_dist[dist_index];
       ++num_priors;
     }
