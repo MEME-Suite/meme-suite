@@ -718,12 +718,14 @@ function first_load_setup() {
     toggle_class($('motifs'), 'hide_OEbins', true);
   }
   if (!data['options']['neg_sequences']) {
+    $('show_pratio').checked = false;
     // no negative sites, so hide negative bin sites and total
     $('CB_show_negbsites').style.display= 'none';
     $('CB_show_negtsites').style.display= 'none';
     $('CB_show_negative_binomial').style.display='none';
     $('CB_filter_on_negbintest').style.display='none';
     $('cb_show_pratio').style.display = 'none';
+    $('cb_filter_on_pratio').style.display = 'none';
   }
   if (data['options']['disc']) {
     // negative data set was not used with a discriminative search
@@ -758,6 +760,7 @@ function post_load_setup() {
   toggle_class(tbl, "hide_db", !$("show_db").checked);
   toggle_class(tbl, "hide_id", !$("show_id").checked);
   toggle_class(tbl, "hide_name", !$("show_name").checked);
+  toggle_class(tbl, "hide_pratio", !$("show_pratio").checked);
   toggle_class(tbl, "hide_evalue", !$("show_evalue").checked);
   toggle_class(tbl, "hide_pvalue", !$("show_pvalue").checked);
   toggle_class(tbl, "hide_MCC", !$("show_MCC").checked);
