@@ -87,7 +87,11 @@ function pre_load_setup() {
   }
   s_count = 0;
   motifs = data["motifs"];
-  motifs.sort(sort_motif_evalue);
+  if (data["options"]["neg_sequences"]) {
+    motifs.sort(sort_motif_pratio);
+  } else {
+    motifs.sort(sort_motif_evalue);
+  }
   // put a copy of the best evalue in the motif
   for (i = 0; i < motifs.length; i++) {
     motif = motifs[i];
@@ -937,21 +941,21 @@ function motif_sort_cmp(index) {
     case 1:
       return sort_motif_alt;
     case 2:
-      return sort_motif_evalue;
-    case 3:
-      return sort_motif_mcc;
-    case 4:
-      return sort_motif_center;
-    case 5:
-      return sort_motif_spread;
-    case 6:
-      return sort_motif_sites;
-    case 7:
-      return sort_motif_total_sites;
-    case 8:
-      return sort_motif_probability;
-    case 9:
       return sort_motif_pratio;
+    case 3:
+      return sort_motif_evalue;
+    case 4:
+      return sort_motif_mcc;
+    case 5:
+      return sort_motif_center;
+    case 6:
+      return sort_motif_spread;
+    case 7:
+      return sort_motif_sites;
+    case 8:
+      return sort_motif_total_sites;
+    case 9:
+      return sort_motif_probability;
     default:
       return sort_motif_pratio;
   }
@@ -1034,21 +1038,21 @@ function peak_sort_cmp(index) {
   "use strict";
   switch (index) {
     case 0:
-      return sort_peak_evalue;
-    case 1:
-      return sort_peak_mcc;
-    case 2:
-      return sort_peak_center;
-    case 3:
-      return sort_peak_spread;
-    case 4:
-      return sort_peak_sites;
-    case 5:
-      return sort_peak_neg_pvalue;
-    case 6:
-      return sort_peak_neg_sites;
-    case 7:
       return sort_peak_pratio;
+    case 1:
+      return sort_peak_evalue;
+    case 2:
+      return sort_peak_mcc;
+    case 3:
+      return sort_peak_center;
+    case 4:
+      return sort_peak_spread;
+    case 5:
+      return sort_peak_sites;
+    case 6:
+      return sort_peak_neg_pvalue;
+    case 7:
+      return sort_peak_neg_sites;
     default:
       return sort_peak_pratio;
   }
@@ -1059,7 +1063,7 @@ function peak_sort_cmp(index) {
  *
  * Converts a log value into scientific notation.
  */
-function log2str(log_val, precision) {
+function log2str(log_val, precision, max) {
   var log10_val, e, m;
   if (log_val < 0) {
     log10_val = log_val / Math.log(10);
@@ -1070,8 +1074,10 @@ function log2str(log_val, precision) {
       e += 1;
     }
     return "" + m.toFixed(precision) + "e" + e;
-  } else {
+  } else if (typeof max !== "number" || Math.exp(log_val) < max) {
     return Math.exp(log_val).toFixed(precision);
+  } else {
+    return "limit";
   }
 }
 
@@ -1113,7 +1119,7 @@ function pvstr(peak) {
  * Gets the p-value ratio of the motif in string form.
  */
 function pratio_str(peak) {
-  return log2str(pratio(peak), 1);
+  return log2str(pratio(peak), 1, 100000);
 }
 
 /*
@@ -1388,7 +1394,7 @@ function make_CEM_table() {
 }
 
 function get_filter() {
-  var filter, id_pat, alt_pat, alt_re, log_evalue_max, spread, count;
+  var filter, id_pat, alt_pat, alt_re, log_pratio_max, log_evalue_max, spread, count;
   var neg_log_pvalue_min;
   filter = {};
   // get the db filter
@@ -1413,6 +1419,15 @@ function get_filter() {
   } catch (err) {
     filter["on_alt"] = false;
     $("filter_alt").className = "error";
+  }
+  // get the p-ratio filter
+  filter["on_pratio"] = $("filter_on_pratio").checked;
+  if ((log_pratio_max = str2log($("filter_pratio").value)) != null) {
+    filter["log_pratio"] = log_pratio_max;
+    $("filter_pratio").className = "";
+  } else {
+    filter["on_pratio"] = false;
+    $("filter_pratio").className = "error";
   }
   // get the evalue filter
   filter["on_pvalue"] = $("filter_on_evalue").checked;
@@ -1463,6 +1478,7 @@ function filter_motif(filter, motif) {
 }
 
 function filter_peak(filter, peak) {
+  if (filter["on_pratio"] && pratio(peak) > filter["log_pratio"]) return true;
   if (filter["on_pvalue"] && peak["log_adj_pvalue"] > filter["log_pvalue"]) return true;
   if (filter["on_spread"] && peak["spread"] > filter["spread"]) return true;
   if (filter["on_neg"] && peak["neg_log_adj_pvalue"] < filter["neg_log_pvalue"]) return true;
