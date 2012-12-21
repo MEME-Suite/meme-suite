@@ -977,8 +977,9 @@ static void output_motif_json(JSONWR_T* json, int sequence_length,
     jsonwr_dbl_prop(json, "log_adj_pvalue", window->log_adj_pvalue);
     if (negative_sequences) {
       jsonwr_dbl_prop(json, "neg_sites", window->neg_sites);
-      if (discriminative) jsonwr_dbl_prop(json, "neg_log_adj_pvalue",
-          window->neg_log_adj_pvalue);
+//FIXME: always print negative pvalue
+      //if (discriminative) jsonwr_dbl_prop(json, "neg_log_adj_pvalue",
+      jsonwr_dbl_prop(json, "neg_log_adj_pvalue", window->neg_log_adj_pvalue);
       if (mcc) jsonwr_dbl_prop(json, "mcc", window->mcc);
     }
     jsonwr_end_object_value(json);
@@ -1434,11 +1435,12 @@ static void test_window(CENTRIMO_OPTIONS_T* options, double log_pvalue_thresh,
   window->log_adj_pvalue = log_adj_pvalue;
   if (options->neg_sequences) {
     window->neg_sites = neg_sites;
-    if (options->disc) {
-      window->neg_log_pvalue = window_binomial(neg_sites, 
-          neg_c_counts->total_sites, bins, n_bins);
-      window->neg_log_adj_pvalue = LOGEV(log_n_tests, window->neg_log_pvalue);
-    }
+//FIXME: always compute negative p-value 
+    //if (options->disc) {
+    window->neg_log_pvalue = window_binomial(neg_sites, 
+      neg_c_counts->total_sites, bins, n_bins);
+    window->neg_log_adj_pvalue = LOGEV(log_n_tests, window->neg_log_pvalue);
+    //}
     if (options->mcc) {
       window->mcc = window_MCC(pve_sites, neg_sites, seqN, neg_seqN);
     }
