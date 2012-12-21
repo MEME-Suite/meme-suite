@@ -1277,7 +1277,7 @@ function make_CEM_table() {
   for (i = 0; i < s_motifs.length; i++) {
     if (s_motifs[i] == null) continue;
     for (j =0; j < filtered.length; j++) {
-      if (filtered[j]['id'] === s_motifs[i]['id']) {
+      if (filtered[j] === s_motifs[i]) {
         continue outer_loop;
       }
     }
