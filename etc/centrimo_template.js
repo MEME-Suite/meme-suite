@@ -1080,7 +1080,7 @@ function log2str(log_val, precision, max) {
   } else if (typeof max !== "number" || Math.exp(log_val) < max) {
     return Math.exp(log_val).toFixed(precision);
   } else {
-    return "limit";
+    return ">"+max;
   }
 }
 
@@ -1215,7 +1215,7 @@ function make_CEM_main_row(tbody, motif) {
     add_text_cell(row, '', "col_negbsites")
     add_text_cell(row, '', "col_negtsites");
   }
-  if (data['options']['disc']) {
+  if (data['options']['neg_sequences']) {
     add_text_cell(row, log2str(peak['neg_log_adj_pvalue'],1), "col_negative_binomial");
   } else {
     add_text_cell(row, '', "col_negative_binomial");
@@ -1263,7 +1263,7 @@ function make_CEM_sub_row(tbody, peak) {
     add_text_cell(row, '', "col_negbsites")
   }
   add_text_cell(row, '', "col_negtsites");
-  if (data['options']['disc']) {
+  if (data['options']['neg_sequences']) {
     add_text_cell(row, log2str(peak['neg_log_adj_pvalue'],1), "col_negative_binomial");
   } else {
     add_text_cell(row, '', "col_negative_binomial");
@@ -1452,7 +1452,7 @@ function get_filter() {
     $("filter_binwidth").className = "";
   }
   // get the negative binomial test filter
-  filter["on_neg"] = data['options']['disc'] && $("filter_on_negbintest").checked;
+  filter["on_neg"] = data['options']['neg_sequences'] && $("filter_on_negbintest").checked;
   if ((neg_log_pvalue_min = str2log($("filter_negbintest").value)) != null) {
     $("filter_negbintest").className = "";
     filter["neg_log_pvalue"] = neg_log_pvalue_min;
