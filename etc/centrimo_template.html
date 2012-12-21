@@ -427,6 +427,8 @@
                   onclick="help_popup(this, 'pop_id')"></div></th>
               <th class="col_name">Name&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_name')"></div></th>
+              <th class='col_pratio'><i>p</i>-value ratio&nbsp;<div class="help" 
+                    onclick="help_popup(this, 'pop_pratio')"></div></th>
               <th class='col_evalue'><i>E</i>-value&nbsp;<div class="help" 
                     onclick="help_popup(this, 'pop_evalue')"></div></th>
               <th class="col_pvalue"><i>p</i>-value&nbsp;<div class="help" 
@@ -555,6 +557,7 @@
             <div id="box_peak_sort">
               <label for="peak_sort">Regions: </label>
               <select id="peak_sort">
+                <option value="7"><i>p</i>-value ratio</option>
                 <option value="0" selected><i>E</i>-value (also <i>p</i>-value)</option>
                 <option value="1">Matthew's Correlation Coefficient </option>
                 <option value="2">Region Center</option>
@@ -570,6 +573,7 @@
               <select id="motif_sort">
                 <option value="0">ID</option>
                 <option value="1">Name</option>
+                <option value="9"><i>p</i>-value ratio</option>
                 <option value="2" selected><i>E</i>-value (also <i>p</i>-value)</option>
                 <option value="3">Matthew's Correlation Coefficient </option>
                 <option value="4">Region Center</option>
@@ -584,9 +588,18 @@
                 $('peak_sort')[1].style.display= 'none';
                 $('motif_sort')[3].style.display= 'none';
               }
-              if (!data['options']['disc']) {
+              if (!data['options']['neg_sequences']) {
                 $('peak_sort')[5].style.display = 'none';
                 $('peak_sort')[6].style.display = 'none';
+                $('peak_sort')[7].style.display = 'none';
+                $('motif_sort')[9].style.display = 'none';
+              } else {
+                //$('peak_sort')[7].selected = true;
+                //$('motif_sort')[9].selected = true;
+              }
+              if (data['options']['disc']) {
+                $('peak_sort')[7].style.display = 'none';
+                $('motif_sort')[9].style.display = 'none';
               }
             </script>
           </div>
@@ -608,6 +621,11 @@
             <input type="checkbox" id="show_name" value="1" 
             onclick="toggle_column('hide_name')" checked>
             <label for="show_name">Show Name</label>
+          </div>
+           <div id='cb_show_pratio'>
+            <input type="checkbox" id="show_pratio" value="1" 
+            onclick="toggle_column('hide_pratio')" checked>
+            <label for="show_pratio">Show <i>p</i>-value ratio</label>
           </div>
            <div >
             <input type="checkbox" id="show_evalue" value="1" 

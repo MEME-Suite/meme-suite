@@ -717,11 +717,13 @@ function first_load_setup() {
     // no negative sites, so hide negative bin sites and total
     $('CB_show_negbsites').style.display= 'none';
     $('CB_show_negtsites').style.display= 'none';
-  }
-  if (!data['options']['disc']) {
-    // negative data set was not used with a discriminative search
     $('CB_show_negative_binomial').style.display='none';
     $('CB_filter_on_negbintest').style.display='none';
+    $('cb_show_pratio').style.display = 'none';
+  }
+  if (data['options']['disc']) {
+    // negative data set was not used with a discriminative search
+    $('cb_show_pratio').style.display = 'none';
   }
   if (!data['options']['mcc']) {
     $('CB_show_MCC').style.display='none';
@@ -804,6 +806,22 @@ function sort_motif_alt(m1, m2) {
       return 1;
     }
   }
+}
+
+/*
+ * sort_motif_pratio
+ *
+ * Takes 2 motif objects and compares them based on the pratios.
+ */
+function sort_motif_pratio(m1, m2) {
+  var diff, p1, p2;
+  p1 = m1['peaks'][0];
+  p2 = m2['peaks'][0];
+  diff = pratio(p1) - pratio(p2);
+  if (diff != 0) return diff;
+  diff = p1['spread'] - p2['spread'];
+  if (diff != 0) return diff;
+  return sort_motif_id(m1, m2);
 }
 
 /*
@@ -932,9 +950,21 @@ function motif_sort_cmp(index) {
       return sort_motif_total_sites;
     case 8:
       return sort_motif_probability;
+    case 9:
+      return sort_motif_pratio;
     default:
-      return sort_motif_evalue;
+      return sort_motif_pratio;
   }
+}
+
+function sort_peak_pratio(p1, p2) {
+  var diff;
+  if (p1['filtered'] != p2['filtered']) return (p1['filtered'] ? 1 : -1);
+  diff = pratio(p1) - pratio(p2);
+  if (diff != 0) return diff;
+  diff = p1['spread'] - p2['spread'];
+  if (diff != 0) return diff;
+  return p1['center'] - p2['center']; 
 }
 
 function sort_peak_evalue(p1, p2) {
@@ -1017,8 +1047,10 @@ function peak_sort_cmp(index) {
       return sort_peak_neg_pvalue;
     case 6:
       return sort_peak_neg_sites;
+    case 7:
+      return sort_peak_pratio;
     default:
-      return sort_peak_evalue;
+      return sort_peak_pratio;
   }
 }
 
@@ -1073,6 +1105,24 @@ function str2log(str, default_value) {
  */
 function pvstr(peak) {
   return log2str(peak['log_adj_pvalue'], 1);
+}
+
+/*
+ * pratio_str
+ *
+ * Gets the p-value ratio of the motif in string form.
+ */
+function pratio_str(peak) {
+  return log2str(pratio(peak), 1);
+}
+
+/*
+ * pratio
+ *
+ * Gets the p-value ratio of the motif.
+ */
+function pratio(peak) {
+  return peak['log_adj_pvalue'] - peak['neg_log_adj_pvalue'] + Math.log(data['tested']);
 }
 
 /*
@@ -1137,6 +1187,7 @@ function make_CEM_main_row(tbody, motif) {
   add_text_cell(row, motif_dbs[motif['db']]['name'], 'col_db');
   add_cell(row, make_link(motif['id'], motif['url']), 'col_id');
   add_text_cell(row, motif['alt'], "col_name");
+  add_text_cell(row, pratio_str(peak), 'col_pratio');
   add_text_cell(row, evstr(peak), 'col_evalue');
   add_text_cell(row, pvstr(peak), 'col_pvalue');
   if (data['options']['mcc']) {
@@ -1185,6 +1236,7 @@ function make_CEM_sub_row(tbody, peak) {
   add_text_cell(row, '', 'col_db');
   add_text_cell(row, '', 'col_id');
   add_text_cell(row, '', 'col_name');
+  add_text_cell(row, pratio_str(peak), 'col_pratio');
   add_text_cell(row, evstr(peak), 'col_evalue');
   add_text_cell(row, pvstr(peak), 'col_pvalue');
   if (data['options']['mcc']) {
