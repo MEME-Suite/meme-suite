@@ -1131,7 +1131,7 @@ function pratio_str(peak) {
  * Gets the p-value ratio of the motif.
  */
 function pratio(peak) {
-  return peak['log_adj_pvalue'] - peak['neg_log_adj_pvalue'] + Math.log(data['tested']);
+  return peak['log_adj_pvalue'] - peak['neg_log_adj_pvalue']);
 }
 
 /*
