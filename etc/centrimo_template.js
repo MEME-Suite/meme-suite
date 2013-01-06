@@ -222,6 +222,11 @@ function update_filter(e) {
 }
 
 /*
+ * toggle_lock
+ *
+ */
+
+/*
  * clear_selection
  *
  * Called when the user clicks the X in the
@@ -702,7 +707,7 @@ function find_highest_peaks(smoothing_type) {
 /*
  * first_load_setup
  *
- * Setup state that is dependant on everything having been loaded already.
+ * Setup state that is dependent on everything having been loaded already.
  * On browsers which cache state this is only run once.
  */
 function first_load_setup() {
@@ -719,6 +724,7 @@ function first_load_setup() {
   }
   if (!data['options']['neg_sequences']) {
     $('show_pratio').checked = false;
+    $('show_negative_binomial').checked = false;
     // no negative sites, so hide negative bin sites and total
     $('CB_show_negbsites').style.display= 'none';
     $('CB_show_negtsites').style.display= 'none';
@@ -726,6 +732,8 @@ function first_load_setup() {
     $('CB_filter_on_negbintest').style.display='none';
     $('cb_show_pratio').style.display = 'none';
     $('cb_filter_on_pratio').style.display = 'none';
+  } else {
+    $('show_evalue').checked = false;
   }
   if (data['options']['disc']) {
     // negative data set was not used with a discriminative search
@@ -746,7 +754,7 @@ function first_load_setup() {
 /*
  * post_load_setup
  *
- * Setup state that is dependant on everything having been loaded already.
+ * Setup state that is dependent on everything having been loaded already.
  */
 function post_load_setup() {
   "use strict";
@@ -831,6 +839,29 @@ function sort_motif_pratio(m1, m2) {
   return sort_motif_id(m1, m2);
 }
 
+function sort_motif_neg_pvalue(m1, m2) {
+  var diff, p1, p2;
+  //return sort_motif_evalue(m1, m2);
+  p1 = m1['peaks'][0];
+  p2 = m2['peaks'][0];
+  diff = p1['neg_log_adj_pvalue'] - p2['neg_log_adj_pvalue'];
+  if (diff != 0) return diff;
+  diff = p2['neg_sites'] - p1['neg_sites'];
+  if (diff != 0) return diff;
+  return sort_motif_evalue(m1, m2);
+}
+
+function sort_motif_neg_sites(m1, m2) {
+  var diff, p1, p2;
+  p1 = m1['peaks'][0];
+  p2 = m2['peaks'][0];
+  diff = p2['neg_sites'] - p1['neg_sites'];
+  if (diff != 0) return diff;
+  diff = p1['neg_log_adj_pvalue'] - p2['neg_log_adj_pvalue'];
+  if (diff != 0) return diff;
+  return sort_motif_evalue(m1, m2);
+}
+
 /*
  * sort_motif_evalue
  *
@@ -870,7 +901,7 @@ function sort_motif_spread(m1, m2) {
  */
 function sort_motif_probability(m1, m2) {
   var diff;
-  diff = 0; //FIXME //m2['max_prob'] - m1['max_prob'];
+  diff = m2['max_prob'] - m1['max_prob'];
   if (diff != 0) return diff;
   return sort_motif_evalue(m1, m2);
 }
@@ -940,27 +971,31 @@ function motif_sort_cmp(index) {
   "use strict";
   switch (index) {
     case 0:
-      return sort_motif_id;
-    case 1:
-      return sort_motif_alt;
-    case 2:
-      return sort_motif_pratio;
-    case 3:
       return sort_motif_evalue;
-    case 4:
-      return sort_motif_mcc;
-    case 5:
+    case 1:
       return sort_motif_center;
-    case 6:
+    case 2:
       return sort_motif_spread;
-    case 7:
+    case 3:
       return sort_motif_sites;
+    case 4:
+      return sort_motif_neg_pvalue;
+    case 5:
+      return sort_motif_neg_sites;
+    case 6:
+      return sort_motif_pratio;
+    case 7:
+      return sort_motif_mcc;
     case 8:
       return sort_motif_total_sites;
     case 9:
       return sort_motif_probability;
+    case 10:
+      return sort_motif_id;
+    case 11:
+      return sort_motif_alt;
     default:
-      return sort_motif_pratio;
+      return sort_motif_evalue;
   }
 }
 
@@ -1018,9 +1053,7 @@ function sort_peak_sites(p1, p2) {
 function sort_peak_neg_pvalue(p1, p2) {
   var diff;
   if (p1['filtered'] != p2['filtered']) return (p1['filtered'] ? 1 : -1);
-  // sort largest to smallest as we want peaks that aren't
-  // enriched in the negative set
-  diff = p2['neg_log_adj_pvalue'] - p2['neg_log_adj_pvalue'];
+  diff = p1['neg_log_adj_pvalue'] - p2['neg_log_adj_pvalue'];
   if (diff != 0) return diff;
   diff = p2['neg_sites'] - p1['neg_sites'];
   if (diff != 0) return diff;
@@ -1032,7 +1065,7 @@ function sort_peak_neg_sites(p1, p2) {
   if (p1['filtered'] != p2['filtered']) return (p1['filtered'] ? 1 : -1);
   diff = p2['neg_sites'] - p1['neg_sites'];
   if (diff != 0) return diff;
-  diff = p2['neg_log_adj_pvalue'] - p2['neg_log_adj_pvalue'];
+  diff = p1['neg_log_adj_pvalue'] - p2['neg_log_adj_pvalue'];
   if (diff != 0) return diff;
   return sort_peak_evalue(p1, p2);
 }
@@ -1041,23 +1074,23 @@ function peak_sort_cmp(index) {
   "use strict";
   switch (index) {
     case 0:
-      return sort_peak_pratio;
-    case 1:
       return sort_peak_evalue;
-    case 2:
-      return sort_peak_mcc;
-    case 3:
+    case 1:
       return sort_peak_center;
-    case 4:
+    case 2:
       return sort_peak_spread;
-    case 5:
+    case 3:
       return sort_peak_sites;
-    case 6:
+    case 4:
       return sort_peak_neg_pvalue;
-    case 7:
+    case 5:
       return sort_peak_neg_sites;
-    default:
+    case 6:
       return sort_peak_pratio;
+    case 7:
+      return sort_peak_mcc;
+    default:
+      return sort_peak_evalue;
   }
 }
 
@@ -1131,7 +1164,7 @@ function pratio_str(peak) {
  * Gets the p-value ratio of the motif.
  */
 function pratio(peak) {
-  return peak['log_adj_pvalue'] - peak['neg_log_adj_pvalue']);
+  return (peak['log_adj_pvalue'] - peak['neg_log_adj_pvalue']);
 }
 
 /*
@@ -1196,9 +1229,14 @@ function make_CEM_main_row(tbody, motif) {
   add_text_cell(row, motif_dbs[motif['db']]['name'], 'col_db');
   add_cell(row, make_link(motif['id'], motif['url']), 'col_id');
   add_text_cell(row, motif['alt'], "col_name");
-  add_text_cell(row, pratio_str(peak), 'col_pratio');
   add_text_cell(row, evstr(peak), 'col_evalue');
+  add_text_cell(row, pratio_str(peak), 'col_pratio');
   add_text_cell(row, pvstr(peak), 'col_pvalue');
+  if (data['options']['neg_sequences']) {
+    add_text_cell(row, log2str(peak['neg_log_adj_pvalue'],1), "col_negative_binomial");
+  } else {
+    add_text_cell(row, '', "col_negative_binomial");
+  }
   if (data['options']['mcc']) {
     add_text_cell(row, peak['mcc'].toFixed(3), "col_MCC");
   } else {
@@ -1214,11 +1252,6 @@ function make_CEM_main_row(tbody, motif) {
   } else {
     add_text_cell(row, '', "col_negbsites")
     add_text_cell(row, '', "col_negtsites");
-  }
-  if (data['options']['neg_sequences']) {
-    add_text_cell(row, log2str(peak['neg_log_adj_pvalue'],1), "col_negative_binomial");
-  } else {
-    add_text_cell(row, '', "col_negative_binomial");
   }
   add_text_cell(row, motif["max_prob"].toFixed(4), "col_maxprob");
   add_text_cell(row, motif["max_prob_loc"], "col_problocation");
@@ -1245,9 +1278,14 @@ function make_CEM_sub_row(tbody, peak) {
   add_text_cell(row, '', 'col_db');
   add_text_cell(row, '', 'col_id');
   add_text_cell(row, '', 'col_name');
-  add_text_cell(row, pratio_str(peak), 'col_pratio');
   add_text_cell(row, evstr(peak), 'col_evalue');
+  add_text_cell(row, pratio_str(peak), 'col_pratio');
   add_text_cell(row, pvstr(peak), 'col_pvalue');
+  if (data['options']['neg_sequences']) {
+    add_text_cell(row, log2str(peak['neg_log_adj_pvalue'],1), "col_negative_binomial");
+  } else {
+    add_text_cell(row, '', "col_negative_binomial");
+  }
   if (data['options']['mcc']) {
     add_text_cell(row, peak['mcc'].toFixed(3), "col_MCC");
   } else {
@@ -1263,11 +1301,6 @@ function make_CEM_sub_row(tbody, peak) {
     add_text_cell(row, '', "col_negbsites")
   }
   add_text_cell(row, '', "col_negtsites");
-  if (data['options']['neg_sequences']) {
-    add_text_cell(row, log2str(peak['neg_log_adj_pvalue'],1), "col_negative_binomial");
-  } else {
-    add_text_cell(row, '', "col_negative_binomial");
-  }
   add_text_cell(row, '', "col_maxprob");
   add_text_cell(row, '', "col_problocation");
   add_text_cell(row, '', "col_nbinstested");
@@ -1407,7 +1440,7 @@ function get_filter() {
   filter["on_id"] = $("filter_on_id").checked;
   id_pat = $("filter_id").value;
   try {
-    filter["id"] = new RegExp(id_pat);
+    filter["id"] = new RegExp(id_pat, "i");
     $("filter_id").className = "";
   } catch (err) {
     $("filter_id").className = "error";
@@ -1417,7 +1450,7 @@ function get_filter() {
   filter["on_alt"] = $("filter_on_alt").checked;
   alt_pat = $("filter_alt").value;
   try {
-    filter["alt"] = new RegExp(alt_pat);
+    filter["alt"] = new RegExp(alt_pat, "i");
     $("filter_alt").className = "";
   } catch (err) {
     filter["on_alt"] = false;

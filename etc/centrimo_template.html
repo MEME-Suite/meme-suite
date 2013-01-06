@@ -97,16 +97,25 @@
     </div>
     <div class="pop_content" id="pop_sorting">
       <p>Sorting is applied after filtering where possible (the exception being
-      the "Top" filter) so the filters applied will effect the sort. If CentriMo
-      is searching for localized enriched regions then multiple regions may be
-      found per motif and the region sorting feature will be avaliable.</p>
-      <dl>
-        <dt>Region Sorting</dt>
-        <dd>The regions found for each motif are sorted on a per motif basis.
-        When there is only one region per motif this setting has no effect.</dd>
-        <dt>Motif Sorting</dt>
-        <dd>The motifs are sorted based on the values in the top ranked region
-        as choosen by the region sort.</dd>
+      the "Top" filter) so the filters applied will affect the sort.  You can
+      choose the motif sorting feature using the "Motifs:" menu.</p> 
+      <p>If CentriMo is searching for locally enriched regions (not just centrally
+      enriched regions), then multiple regions may be found per motif, and
+      the "Regions:" menu will also be displayed.  In this case, 
+      CentriMo first sorts all regions using the feature
+      shown in the "Regions:" menu, and then it sorts the highest-ranked
+      region of each motif according to the feature shown in the "Motifs:" menu.
+      </p>
+      <p>
+      Unless you check the box next to the "Regions:" menu, it will automatically 
+      show the same feature as the "Motifs:"
+      menu (or "<i>p</i>-value" if a motif-only feature is chosen in the "Motifs:" menu). 
+      </p>
+      <p>
+      <b>Note:</b>The motif <i>p</i>-value shown in the plot legend will always be for
+      the region with the lowest <i>p</i>-value, and therefore may not match the value
+      shown in the table when the "Regions:" menu is not set to "<i>p</i>-value".
+      </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -125,6 +134,13 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_pvratio">
+      <p>The ratio of the <i>p</i>-values of the reported region in the positive
+      and negative sequences, respectively.  <b>Small</b> values of the <i>p</i>-value
+      ratio indicate that the motif is <b>enriched in the positive sequences</b> relative to the negative sequences, in the given region.
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_pvalue">
       <p>The probability that any tested region would be as enriched for 
       best matches to this motif as the reported region is.</p>
@@ -136,7 +152,7 @@
       in the region is the region width divided by the number of
       places a motif can align in the sequence (sequence length minus motif
       width plus 1).</p>
-      <p>When CentriMo is run in discriminative mode with a negative set, the
+      <p>When CentriMo is run in discriminative mode with a negative set of sequences, the
       <i>p</i>-value of a region is calculated using the Fisher exact test
       on the enrichment of best matches in the positive sequences ("Region Matches")
       relative to the negative sequences ("Negative Region Matches"), 
@@ -168,7 +184,7 @@
         <dd>FN is the number of positive sequences without a best match in the reported region.</dd>
       </dl>
       <p>MCC ranges from -1 to +1, where a +1 result indicates that the occurrence
-      of a best match to the motif in the reported region perfectly discriminates positive
+      of the best match to the motif in the reported region perfectly discriminates positive
       sequences from negative sequences.
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -251,7 +267,7 @@
       <p>where <i>p</i> is the uncorrected <i>p</i>-value.
       The number of multiple tests is the number of regions considered times the
       number of score thresholds considered.  It depends on the motif length, sequence length, 
-      and the type of optimizations being done (central enrichment, local enrichemnt, score
+      and the type of optimizations being done (central enrichment, local enrichement, score
       optimization).</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -427,12 +443,14 @@
                   onclick="help_popup(this, 'pop_id')"></div></th>
               <th class="col_name">Name&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_name')"></div></th>
-              <th class='col_pratio'><i>p</i>-value ratio&nbsp;<div class="help" 
-                    onclick="help_popup(this, 'pop_pratio')"></div></th>
               <th class='col_evalue'><i>E</i>-value&nbsp;<div class="help" 
                     onclick="help_popup(this, 'pop_evalue')"></div></th>
+              <th class='col_pratio'><i>p</i>-value ratio&nbsp;<div class="help" 
+                    onclick="help_popup(this, 'pop_pvratio')"></div></th>
               <th class="col_pvalue"><i>p</i>-value&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_pvalue')"></div></th>
+              <th class="col_negative_binomial">Negative <i>p</i>-value&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_negative_binomial')"></div></th>
               <th class="col_MCC">MCC&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_MCC')"></div></th>
               <th class="col_blocation">Region Center&nbsp;<div class="help" 
@@ -447,8 +465,6 @@
                   onclick="help_popup(this, 'pop_neg_bin_sites')"></div></th>
               <th class="col_negtsites">Negative Total Matches&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_neg_total_sites')"></div></th>
-              <th class="col_negative_binomial">Negative <i>p</i>-value&nbsp;<div class="help" 
-                  onclick="help_popup(this, 'pop_negative_binomial')"></div></th>
               <th class="col_maxprob">Max Probability&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_prob')"></div></th>
               <th class="col_problocation">Max Probability Location&nbsp;<div class="help" 
@@ -563,54 +579,62 @@
           <div style="margin: 5px 0;">
             <h5>Sort&nbsp;<div class="help"
                 onclick="help_popup(this, 'pop_sorting')"></div></h5>
-            <div id="box_peak_sort">
-              <label for="peak_sort">Regions: </label>
-              <select id="peak_sort">
-                <option value="0"><i>p</i>-value ratio</option>
-                <option value="1" selected><i>E</i>-value (also <i>p</i>-value)</option>
-                <option value="2">Matthew's Correlation Coefficient </option>
-                <option value="3">Region Center</option>
-                <option value="4">Region Width</option>
-                <option value="5">Region Matches</option>
-                <option value="6"><i>p</i>-value in Negative Dataset</option>
-                <option value="7">Region Matches in Negative Dataset</option>
-              </select>
-              (per motif)
-            </div>
             <div>
               <label for="motif_sort">Motifs:&nbsp;&nbsp; </label>
-              <select id="motif_sort">
-                <option value="0">ID</option>
-                <option value="1">Name</option>
-                <option value="2"><i>p</i>-value ratio</option>
-                <option value="3" selected><i>E</i>-value (also <i>p</i>-value)</option>
-                <option value="4">Matthew's Correlation Coefficient </option>
-                <option value="5">Region Center</option>
-                <option value="6">Region Width</option>
-                <option value="7">Region Matches</option>
+              <select id="motif_sort" onclick="if (! $('allow_peak_sort').checked) {sel=parseInt($('motif_sort').value); if (sel>7) sel=0; $('peak_sort')[sel].selected = true;}">
+                <option value="0" selected><i>p</i>-value</option>
+                <option value="1">Region Center</option>
+                <option value="2">Region Width</option>
+                <option value="3">Region Matches</option>
+		<option value="4"><i>p</i>-value (Neg Data)</option>
+		<option value="5">Region Matches in (Neg Data)</option>
+                <option value="6"><i>p</i>-value ratio (Pos/Neg)</option>
+                <option value="7">Matthew's Correlation Coefficient </option>
+		<!-- Below here are per motif only -->
                 <option value="8">Total Matches</option>
                 <option value="9">Max Probability</option>
+                <option value="10">ID</option>
+                <option value="11">Name</option>
               </select>
             </div>
+            <div id="box_peak_sort">
+              <input type="checkbox" id="allow_peak_sort" value="1" 
+              onclick="toggle_filter(this, 'peak_sort')">
+              <label for="peak_sort" 
+                onclick="enable_filter('allow_peak_sort', 'peak_sort')"
+		>Regions: </label>
+		<select id="peak_sort" disabled>
+		  <option value="0" selected><i>p</i>-value</option>
+		  <option value="1">Region Center</option>
+		  <option value="2">Region Width</option>
+		  <option value="3">Region Matches</option>
+		  <option value="4"><i>p</i>-value (Neg Data)</option>
+		  <option value="5">Region Matches in (Neg Data)</option>
+		  <option value="6"><i>p</i>-value ratio (Pos/Neg)</option>
+		  <option value="7">Matthew's Correlation Coefficient </option>
+		</select>
+            </div>
             <script>
+	      // Remove irrelevant menu entries:
               // note the numbers below refer to the position in the list
-              // not the value property! They only match by coincdence
+              // not the value property! They only match by coincidence.
               if (!data['options']['mcc']) {
-                $('peak_sort')[2].style.display= 'none';//MCC
-                $('motif_sort')[4].style.display= 'none';//MCC
+                $('motif_sort')[7].style.display= 'none';//MCC
+                $('peak_sort')[7].style.display= 'none';//MCC
               }
               if (!data['options']['neg_sequences']) {
-                $('peak_sort')[6].style.display = 'none'; //pv in neg
-                $('peak_sort')[7].style.display = 'none'; //matches in neg
-                $('peak_sort')[0].style.display = 'none'; //pv ratio
-                $('motif_sort')[2].style.display = 'none'; //pv ratio
-              } else {
-                $('peak_sort')[0].selected = true; //pv ratio
-                $('motif_sort')[2].selected = true; //pv ratio
+                $('motif_sort')[4].style.display = 'none'; //pv in neg
+                $('motif_sort')[5].style.display = 'none'; //matches in neg
+                $('motif_sort')[6].style.display = 'none'; //pv ratio
+                $('peak_sort')[4].style.display = 'none'; //pv ratio
+                $('peak_sort')[5].style.display = 'none'; //pv in neg
+                $('peak_sort')[6].style.display = 'none'; //matches in neg
               }
-              if (data['options']['disc']) {
-                $('peak_sort')[0].style.display = 'none'; //pv ratio
-                $('motif_sort')[2].style.display = 'none'; //pv ratio
+              if (data['options']['neg_sequences'] && !data['options']['disc']) {
+                $('motif_sort')[6].selected = true; //pv ratio
+                $('peak_sort')[6].selected = true; //pv ratio
+                //$('peak_sort')[0].style.display = 'none'; //p-value
+                //$('motif_sort')[0].style.display = 'none'; //p-value
               }
             </script>
           </div>
@@ -633,20 +657,25 @@
             onclick="toggle_column('hide_name')" checked>
             <label for="show_name">Show Name</label>
           </div>
-           <div id='cb_show_pratio'>
-            <input type="checkbox" id="show_pratio" value="1" 
-            onclick="toggle_column('hide_pratio')" checked>
-            <label for="show_pratio">Show <i>p</i>-value ratio</label>
-          </div>
-           <div >
+          <div >
             <input type="checkbox" id="show_evalue" value="1" 
             onclick="toggle_column('hide_evalue')" checked>
             <label for="show_evalue">Show <i>E</i>-value</label>
+          </div>
+          <div id='cb_show_pratio'>
+            <input type="checkbox" id="show_pratio" value="1" 
+            onclick="toggle_column('hide_pratio')" checked>
+            <label for="show_pratio">Show <i>p</i>-value ratio</label>
           </div>
           <div >
             <input type="checkbox" id="show_pvalue" value="1" 
             onclick="toggle_column('hide_pvalue')" checked>
             <label for="show_pvalue">Show <i>p</i>-value</label>
+          </div>
+          <div id='CB_show_negative_binomial'>
+            <input type="checkbox" id="show_negative_binomial" value="1" 
+            onclick="toggle_column('hide_negative_binomial')" checked>
+            <label for="show_negative_binomial">Show Negative <i>p</i>-value</label>
           </div>
           <div id='CB_show_MCC'>
             <input type="checkbox" id="show_MCC" value="1" 
@@ -665,12 +694,12 @@
           </div>
           <div >
             <input type="checkbox" id="show_bsites" value="1" 
-            onclick="toggle_column('hide_bsites')" checked>
+            onclick="toggle_column('hide_bsites')" >
             <label for="show_bsites">Show Region Matches</label>
           </div>
           <div >
             <input type="checkbox" id="show_tsites" value="1" 
-            onclick="toggle_column('hide_tsites')" checked>
+            onclick="toggle_column('hide_tsites')" >
             <label for="show_tsites">Show Total Matches</label>
           </div>
           <div id='CB_show_negbsites'>
@@ -682,11 +711,6 @@
             <input type="checkbox" id="show_negtsites" value="1" 
             onclick="toggle_column('hide_negtsites')">
             <label for="show_negtsites">Show Negative Total Matches</label>
-          </div>
-          <div id='CB_show_negative_binomial'>
-            <input type="checkbox" id="show_negative_binomial" value="1" 
-            onclick="toggle_column('hide_negative_binomial')">
-            <label for="show_negative_binomial">Show Negative <i>p</i>-value</label>
           </div>
           <div >
             <input type="checkbox" id="show_maxprob" value="1" 
@@ -705,7 +729,7 @@
           </div>
           <div>
             <input type="checkbox" id="show_score" value="1" 
-            onclick="toggle_column('hide_score')" checked>
+            onclick="toggle_column('hide_score')" >
             <label for="show_score">Show Score Threshold</label>
           </div>
         </div>

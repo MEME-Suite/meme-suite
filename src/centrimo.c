@@ -80,7 +80,7 @@ const char* CENTRIMO_USAGE =
   "     --dfile <desc file>      use the file content as the description;\n"
   "                               default: no description\n"
   "     --local                  compute the enrichment of all regions;\n"
-  "                               default: compute enrichement of central regions only\n"
+  "                               default: compute enrichment of central regions only\n"
   "     --noseq                  do not store sequence IDs in HTML output;\n"
   "                               default: IDs are stored in the HTML output\n"
   "     --neg <fasta file>       plot a negative set of sequences against the\n"
