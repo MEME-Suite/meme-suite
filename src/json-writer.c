@@ -192,7 +192,11 @@ static void convert_string(STR_T* storage, const char* string) {
       break;
     default:
       // check if a control character
-      if (codepoint <= 0x1F || (codepoint >= 0x7F && codepoint <= 0x9F)) {
+      // or if line seperator (U+2028) or if paragraph separator (U+2029)
+      // the latter two are valid JSON but not valid Javascript as Javascript
+      // can't have unescaped newline characters in a string.
+      if (codepoint <= 0x1F || (codepoint >= 0x7F && codepoint <= 0x9F) || 
+          codepoint == 0x2028 || codepoint == 0x2029) {
         str_appendf(storage, "\\u%.04x", codepoint);
       } else {
         str_append(storage, c, bytes);
