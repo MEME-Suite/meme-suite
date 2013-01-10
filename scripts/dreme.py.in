@@ -323,7 +323,7 @@ def output_best_re(logo_out, xml_out, motif_num, re_pvalues, pos_seqs, minw, max
     unerased_log_Evalue = unerased_log_pvalue[4] + log(len(re_pvalues))
     # output the motif if significant
     if best_log_Evalue <= log(ethresh):
-        pwm = make_pwm_from_re(best_re, pos_seqs, given_only)
+        pwm = make_pwm_from_re(best_re, pos_seqs, given_only=given_only)
         # disable timeout as now printing
         disable_timeout()
         # print the best RE
@@ -911,7 +911,7 @@ def refine_from_re(re_pvalues, re, nref, pos_seqs, neg_seqs, given_only):
     index = min(re, get_rc(re))
     candidate_pvalues[index] = re_pvalues[index] = new_pvalue
     all_letters = _dna_alphabet + _dna_ambigs
-    new_re_pvalues = re_refine_all(re_pvalues, candidate_pvalues, nref, all_letters, pos_seqs, neg_seqs, given_only)
+    new_re_pvalues = re_refine_all(re_pvalues, candidate_pvalues, nref, all_letters, pos_seqs, neg_seqs, given_only=given_only)
     (new_pvalue, new_re) = min([ (new_re_pvalues[re][4],re) for re in new_re_pvalues] )
     if _verbosity >= NORMAL_VERBOSE:
         print "Refined RE is %s (p=%s)..." % (new_re,  sprint_logx(new_pvalue, 1, _pv_format))
@@ -931,7 +931,7 @@ def get_consensus_from_re(re, seqs, given_only):
     """
 
     # Convert REs to consensus strings and create combined consensus string.
-    (pwm, nsites) = make_pwm_from_re(re, seqs, given_only)
+    (pwm, nsites) = make_pwm_from_re(re, seqs, given_only=given_only)
     return pwm.consensus_sequence()
 
 
@@ -951,7 +951,7 @@ def specialize_using_consensus(re, seqs, given_only):
 
     new_re = ""
     inverse_map = inverse_dna_ambig_mapping()
-    (pwm, nsites) = make_pwm_from_re(re, seqs, given_only)
+    (pwm, nsites) = make_pwm_from_re(re, seqs, given_only=given_only)
     consensus = pwm.consensus()
     for matches in consensus:
         matches.sort()
