@@ -113,7 +113,6 @@ BUILT_UTILS = \
   fasta-center \
   fasta-dinucleotide-shuffle \
   fasta-fetch \
-  fasta-get-markov \
   fasta-hamming-enrich \
   fasta-make-index \
   fasta-most \

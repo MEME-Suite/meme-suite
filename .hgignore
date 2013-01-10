@@ -93,7 +93,6 @@ logging.conf
 ^scripts/fasta-center$
 ^scripts/fasta-dinucleotide-shuffle(\.py)?$
 ^scripts/fasta-fetch$
-^scripts/fasta-get-markov$
 ^scripts/fasta-hamming-enrich(\.py)?$
 ^scripts/fasta-make-index$
 ^scripts/fasta-most$
@@ -144,6 +143,7 @@ logging.conf
 ^src/compute-uniform-priors$
 ^src/create-priors$
 ^src/draw-mhmm$
+^src/fasta-get-markov$
 ^src/fasta-io$
 ^src/filters/dust/dust$
 ^src/filters/purge/purge$
