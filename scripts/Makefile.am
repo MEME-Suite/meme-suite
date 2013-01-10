@@ -90,7 +90,6 @@ BUILT_UTILS = \
   fasta-dinucleotide-shuffle \
   fasta-dinucleotide-shuffle.py \
   fasta-fetch \
-  fasta-get-markov \
   fasta-hamming-enrich \
   fasta-hamming-enrich.py \
   fasta-make-index \
