@@ -1,11 +1,26 @@
+#ifndef _LARGEFILE_SOURCE
+#define _LARGEFILE_SOURCE
+#endif
+#ifndef _LARGEFILE64_SOURCE
+#define _LARGEFILE64_SOURCE
+#endif
+#ifndef _FILE_OFFSET_BITS
+#define _FILE_OFFSET_BITS 64
+#endif
+
 #include <errno.h>
 #include <getopt.h>
 #include <inttypes.h>
+#include <signal.h>
 #include <stdarg.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/time.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <unistd.h>
 
 #define BAD -1
 #define SPECIAL -2
@@ -24,6 +39,7 @@ char * SPECIAL_PROT = "OoUuBbZzXx*-";
 
 int8_t ALPHA_RC_DNA[] = {3, 2, 1, 0};
 
+volatile bool update_status = false;
 
 typedef struct fmkv_options {
   char* fasta;
@@ -47,19 +63,21 @@ struct fmkv_count {
 };
 
 typedef struct fmkv_stats {
+  off_t fasta_size;
+  off_t fasta_proc;
   int64_t total_seqs;
   int64_t total_slen;
   int64_t slen_min;
   int64_t slen_max;
   FMKV_COUNT_T *letters;
   int64_t *totals; // totals for order groupings
+  bool bad; // bad characters detected
 } FMKV_STATS_T;
 
 typedef struct fmkv_state FMKV_STATE_T;
 
 struct fmkv_state {
   bool nl;
-  bool bad;
   int64_t slen;
   size_t (*routine)(FMKV_OPTIONS_T*, FMKV_STATS_T*, FMKV_STATE_T*, char*, size_t);
   int8_t hasher[128];
@@ -198,6 +216,19 @@ static void process_arguments(FMKV_OPTIONS_T *options, int argc, char **argv) {
   }
 }
 
+static void display_status_update(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
+  long double total, processed, fraction;
+  if (stats->fasta_size) {
+    total = stats->fasta_size;
+    processed = stats->fasta_proc;
+    fraction = (processed / total) * 100;
+    fprintf(stderr, "\rprocessed: %.1Lf%%", fraction);
+  } else {
+    fprintf(stderr, "\rsequences: %" PRId64, stats->total_seqs);
+  }
+  update_status = false;
+}
+
 // predeclare routines so they can reference each-other.
 static size_t routine_seq_data(FMKV_OPTIONS_T*, FMKV_STATS_T*, FMKV_STATE_T*, char*, size_t);
 static size_t routine_seq_name(FMKV_OPTIONS_T*, FMKV_STATS_T*, FMKV_STATE_T*, char*, size_t);
@@ -223,7 +254,7 @@ static size_t routine_seq_data(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats,
     // check that byte is ASCII before using the hasher
     switch ((pos = (buffer[i] & 0x80 ? -1 : state->hasher[buffer[i] - '\0']))) {
       case BAD: // illegal but just set flag and treat as a specal character
-        state->bad = true;
+        stats->bad = true;
         // fall through
       case SPECIAL: // special character
         // chain interrupted -> erase history
@@ -305,12 +336,16 @@ done_extend_chain:
 // routine to skip over the name/description line of the sequence
 static size_t routine_seq_name(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats,
     FMKV_STATE_T *state, char *buffer, size_t len) {
-  size_t i;
+  size_t i, j;
   for (i = 0; i < len; i++) {
     if (buffer[i] == '\n' || buffer[i] == '\r') {
       state->nl = true;
       state->routine = routine_seq_data;
       state->slen = 0;
+      // reset history
+      for (j = 0; j <= opts->order; j++) state->history[j] = NULL;
+      state->oldest = opts->order;
+      // increment sequence count
       stats->total_seqs++;
       return i + 1;
     }
@@ -375,11 +410,10 @@ static void process_fasta2(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats, FILE *fast
   size_t (*prev_routine)(FMKV_OPTIONS_T*, FMKV_STATS_T*, FMKV_STATE_T*, char*, size_t);
   // init state
   state.nl = true;
-  state.bad = false;
   state.routine = routine_find_start;
   setup_hasher(state.hasher, opts->alen, opts->alpha, opts->special);
   state.history = malloc(sizeof(FMKV_COUNT_T*) * (opts->order + 1));
-  for (i = 0; i < (opts->order + 1); i++) state.history[i] = NULL;
+  for (i = 0; i <= opts->order; i++) state.history[i] = NULL;
   state.oldest = opts->order;
   //load data into buffer
   while ((bytes_read = fread(buffer, sizeof(char), buffer_len, fasta_fh)) > 0) {
@@ -392,7 +426,19 @@ static void process_fasta2(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats, FILE *fast
         abort(); // we'd want to debug this so an abort makes more sense than exit.
       }
       offset += consumed;
+      stats->fasta_proc += consumed;
+      if (update_status) display_status_update(opts, stats);
     }
+  }
+  if (state.routine == routine_seq_name) {
+    stats->total_seqs++;
+    stats->slen_min = 0;
+  } else if (state.routine == routine_seq_data) {
+    if (state.slen < stats->slen_min) stats->slen_min = state.slen;
+    if (state.slen > stats->slen_max) stats->slen_max = state.slen;
+    stats->total_slen += state.slen;
+  } else if (state.routine == routine_find_start) {
+    stats->slen_min = 0;
   }
   free(state.history);
 }
@@ -401,20 +447,29 @@ static void process_fasta(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
   FILE *fasta_fh;
   size_t buffer_len, i;
   char *buffer;
+  struct stat fasta_stat;
+  off_t fasta_size;
   // get file handle
   if (strcmp(opts->fasta, "-") == 0) {
     // read from stdin
     fasta_fh = stdin;
+    fasta_size = 0;
   } else {
     // open file
     fasta_fh = fopen(opts->fasta, "r");
     // check it worked
     if (fasta_fh == NULL) {
       // report error and exit
-      fprintf(stderr, "Failed to open fasta file \"%s\": ", opts->fasta);
+      fprintf(stderr, "Failed to open fasta file \"%s\" for reading: ", opts->fasta);
       perror(NULL);
       exit(EXIT_FAILURE);
     }
+    // get the file size
+    if (fstat(fileno(fasta_fh), &fasta_stat) == -1) {
+      perror("Failed to get size of the fasta file");
+      exit(EXIT_FAILURE);
+    }
+    fasta_size = fasta_stat.st_size;
   }
   // allocate 1MB buffer
   buffer_len =  (1 << 20);
@@ -423,6 +478,9 @@ static void process_fasta(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
     exit(EXIT_FAILURE);
   }
   // init stats
+  stats->fasta_size = fasta_size;
+  stats->fasta_proc = 0;
+  stats->bad = false;
   stats->total_seqs = 0;
   stats->total_slen = 0;
   stats->slen_min = 0x7FFFFFFFFFFFFFFF;
@@ -439,6 +497,10 @@ static void process_fasta(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
   for (i = 0; i < (opts->order + 1); i++) stats->totals[i] = 0;
   // read and process sequences
   process_fasta2(opts, stats, fasta_fh, buffer, buffer_len);
+  if (opts->status) {
+    display_status_update(opts, stats);
+    fputs("\r\033[K", stderr);
+  }
   // clean up
   free(buffer);
   if (strcmp(opts->fasta, "-") != 0) {
@@ -468,7 +530,7 @@ static void rc_chain(int8_t *alpha_rc, int8_t *chain, int8_t *chain_rc, int orde
   }
 }
 
-static void output_chains(FMKV_COUNT_T *counts, int64_t total_counts, 
+static void output_chains(FILE *out_fh, FMKV_COUNT_T *counts, int64_t total_counts, 
     long double pseudo, long double pseudo_frac,
     int alen, char **alpha, int8_t *alpha_rc, bool do_rc,
     int order, int8_t *chain, int8_t *chain_rc_buf, char *tuple, int len) {
@@ -487,11 +549,15 @@ static void output_chains(FMKV_COUNT_T *counts, int64_t total_counts,
         count_rc = get_chain_count(counts, order, chain_rc_buf);
         prob = (pseudo_frac + count + count_rc) / (pseudo + (2 * total_counts));
       } else {
+        count_rc = 0;
         prob = (pseudo_frac + count) / (pseudo + total_counts);
       }
-      printf("%s %9.3Le\n", tuple, prob);
+#ifdef DEBUG
+      fprintf(out_fh, "# %15" PRId64 " %15" PRId64 "\n", count, count_rc);
+#endif
+      fprintf(out_fh, "%s %9.3Le\n", tuple, prob);
     } else {
-      output_chains(counts, total_counts, pseudo, pseudo_frac,
+      output_chains(out_fh, counts, total_counts, pseudo, pseudo_frac,
           alen, alpha, alpha_rc, do_rc,
           order, chain, chain_rc_buf, tuple, len + 1);
     }
@@ -500,14 +566,42 @@ static void output_chains(FMKV_COUNT_T *counts, int64_t total_counts,
 
 static void output_stats(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
   int level;
-  int8_t *chain, *chain_rc_buf, total_chains;
-  long double pseudo_frac;
+  int64_t total_chains;
+  int8_t *chain, *chain_rc_buf;
+  long double pseudo, pseudo_frac, avg;
   char *buffer;
-
-  fprintf(stdout, "# Count: %" PRId64 " Min: %" PRId64 " Max: %" PRId64 
-      " Avg: %" PRId64 " Total: %" PRId64"\n", stats->total_seqs,
-      stats->slen_min, stats->slen_max, stats->total_slen / stats->total_seqs,
-      stats->total_slen);
+  FILE *bg_fh;
+  
+  if (strcmp(opts->bg, "-") == 0) {
+    // write to stdout
+    bg_fh = stdout;
+  } else {
+    // open file
+    bg_fh = fopen(opts->bg, "w");
+    // check it worked
+    if (bg_fh == NULL) {
+      // report error and exit
+      fprintf(stderr, "Failed to open background file \"%s\" for writing: ", opts->bg);
+      perror(NULL);
+      exit(EXIT_FAILURE);
+    }
+  }
+  if (strcmp(opts->fasta, "-") != 0) {
+    fprintf(bg_fh, "# %d-order Markov frequencies from file %s\n", opts->order, opts->fasta);
+  } else {
+    fprintf(bg_fh, "# %d-order Markov frequencies\n", opts->order);
+  }
+  if (stats->bad) {
+    fputs("# Warning: unexpected characters were detected\n", bg_fh);
+  }
+  if (stats->total_seqs > 0) {
+    avg = (long double)stats->total_slen / (long double)stats->total_seqs;
+  } else {
+    avg = 0;
+  }
+  fprintf(bg_fh, "# seqs: %" PRId64 "    min: %" PRId64 "    max: %"
+      PRId64 "    avg: %.1Lf    sum: %" PRId64"\n", stats->total_seqs,
+      stats->slen_min, stats->slen_max, avg, stats->total_slen);
 
   if ((chain = malloc(sizeof(int8_t) * (opts->order + 1))) == NULL) {
     perror("Memory allocation for chain failed");
@@ -525,10 +619,15 @@ static void output_stats(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
 
   total_chains = opts->alen;
   for (level = 0; level <= opts->order; level++) {
-    fprintf(stdout, "# order %d\n", level);
-    pseudo_frac = opts->pseudo / total_chains;
-    output_chains(stats->letters, stats->totals[level],
-        opts->pseudo, pseudo_frac,
+    fprintf(bg_fh, "# order %d\n", level);
+    // when there are no entries for this level, force a pseudocount to avoid divide by zero
+    pseudo = (stats->totals[level] == 0 ?  1.0 : opts->pseudo);
+    pseudo_frac = pseudo / total_chains;
+#ifdef DEBUG
+    fprintf(bg_fh, "# %" PRId64 " %Le\n", stats->totals[level], pseudo_frac);
+#endif
+    output_chains(bg_fh, stats->letters, stats->totals[level],
+        pseudo, pseudo_frac,
         opts->alen, opts->alpha, opts->alpha_rc, !opts->norc, level,
         chain, chain_rc_buf, buffer, 0);
     total_chains *= opts->alen;
@@ -537,6 +636,48 @@ static void output_stats(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
   free(buffer);
   free(chain_rc_buf);
   free(chain);
+
+  if (strcmp(opts->bg, "-") != 0) {
+    fclose(bg_fh);
+    // when we don't have to print the background to stdout
+    // print a report like getsize except without the alphabet
+    printf("%" PRId64 " %" PRId64 " %" PRId64 " %.1Lf %" PRId64 "\n", 
+      stats->total_seqs, stats->slen_min, stats->slen_max, avg,
+      stats->total_slen);
+  }
+}
+
+void status_update_alarm(int signum) {
+  update_status = true;
+}
+
+static void setup_status_update_alarm() {
+  struct sigaction alarm_action;
+  struct itimerval msg;
+
+  alarm_action.sa_handler = status_update_alarm;
+  sigemptyset(&alarm_action.sa_mask);
+  alarm_action.sa_flags = SA_RESTART;
+
+  sigaction(SIGALRM, &alarm_action, NULL);
+
+  msg.it_interval.tv_usec = 500000; // half a second
+  msg.it_interval.tv_sec = 0;
+  msg.it_value.tv_usec = 500000; // half a second
+  msg.it_value.tv_sec = 0;
+
+  setitimer(ITIMER_REAL, &msg, NULL);
+
+  update_status = true;
+}
+
+static void stop_status_update_alarm() {
+  struct itimerval msg;
+  msg.it_interval.tv_usec = 0;
+  msg.it_interval.tv_sec = 0;
+  msg.it_value.tv_usec = 0;
+  msg.it_value.tv_sec = 0;
+  setitimer(ITIMER_REAL, &msg, NULL);
 }
 
 int main(int argc, char **argv) {
@@ -544,7 +685,9 @@ int main(int argc, char **argv) {
   FMKV_STATS_T stats;
 
   process_arguments(&opts, argc, argv);
+  if (opts.status) setup_status_update_alarm();
   process_fasta(&opts, &stats);
+  if (opts.status) stop_status_update_alarm();
   output_stats(&opts, &stats);
   
   cleanup_stats(&opts, &stats);
