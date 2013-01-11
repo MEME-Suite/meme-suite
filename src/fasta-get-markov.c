@@ -27,6 +27,7 @@
 #define NEWLINE -3
 #define WHITESPACE -4
 
+// GLOBAL CONSTANTS
 int ALEN_DNA = 4;
 int ALEN_PROT = 20;
 char * ALPHA_DNA[] = {"Aa", "Cc", "Gg", "TtUu"};
@@ -36,11 +37,12 @@ char * SPECIAL_DNA = "RrYyKkMmSsWwBbDdHhVvNnXx-";
 // note that O (Pyrrolysine) and U (Selenocysteine) are not supported by
 // MEME so I treat them as special characters 
 char * SPECIAL_PROT = "OoUuBbZzXx*-";
-
 int8_t ALPHA_RC_DNA[] = {3, 2, 1, 0};
 
+// GLOBAL VARIABLE
 volatile bool update_status = false;
 
+// STRUCTURES
 typedef struct fmkv_options {
   char* fasta;
   char* bg;
@@ -125,7 +127,9 @@ static void usage(FMKV_OPTIONS_T *options, char *format, ...) {
     "    Skips tuples containing ambiguous characters.\n"
     "    Combines both strands of DNA unless -norc is set.\n\n"
     "    Reads standard input if a sequence file is not specified.\n"
-    "    Writes standard output if a background file is not specified.\n\n";
+    "    Writes standard output if a background file is not specified.\n\n"
+    "    When the background file is specified the following report is made:\n"
+    "    <sequence count> <min length> <max length> <average length> <summed length>\n\n";
 
   if (format) {
     va_start(argp, format);
@@ -651,7 +655,7 @@ void status_update_alarm(int signum) {
   update_status = true;
 }
 
-static void setup_status_update_alarm() {
+static void start_status_update_alarm() {
   struct sigaction alarm_action;
   struct itimerval msg;
 
@@ -685,7 +689,7 @@ int main(int argc, char **argv) {
   FMKV_STATS_T stats;
 
   process_arguments(&opts, argc, argv);
-  if (opts.status) setup_status_update_alarm();
+  if (opts.status) start_status_update_alarm();
   process_fasta(&opts, &stats);
   if (opts.status) stop_status_update_alarm();
   output_stats(&opts, &stats);
