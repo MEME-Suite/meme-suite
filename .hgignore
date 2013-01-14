@@ -148,6 +148,7 @@ logging.conf
 ^src/filters/dust/dust$
 ^src/filters/purge/purge$
 ^src/fimo$
+^src/fisher_exact$
 ^src/fitevd$
 ^src/gendb$
 ^src/getsize$

@@ -616,7 +616,7 @@ static void set_up_pssm_and_pvalue(
   MHMM_T*  the_hmm     		// The HMM.
 )
 {
-  int i;
+  int i, len;
   int i_motif = the_hmm->states[i_state].i_motif;	// Name of motif.
   MHMM_STATE_T *start_state = the_hmm->states + i_state;// Starting state of motif.
   ALPH_T alph = the_hmm->alph;
@@ -673,7 +673,12 @@ static void set_up_pssm_and_pvalue(
       }
     }
     // Find minimum motif score whose p-value is < p_threshold.
-    for (i=0; get_array_item((int) i, start_state->pssm->pv) > p_threshold; i++);
+    len = get_array_length(start_state->pssm->pv);
+    for (i=0; i < len && get_array_item((int) i, start_state->pssm->pv) > p_threshold; i++);
+    if (i == len) {
+      fprintf(stderr, "Warning: Motif %s has no scores with p-value < p-value threshold (%.2g)\n",
+          the_hmm->states[i_state].motif_id, p_threshold);
+    }
     start_state->min_sig_score = i-1;
     free_array(background);
   }
