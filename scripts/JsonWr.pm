@@ -318,8 +318,13 @@ sub _convert_string {
       $storage .= "\\\\";
     } elsif ($letter eq '/') {
       $storage .= "\\/";
-    } elsif ($num >= 0 && $num <= 0x1F || $num >= 0x7F && $num <= 0x9F) {
+    } elsif ($num >= 0 && $num <= 0x1F || $num >= 0x7F && $num <= 0x9F ||
+      $num == 0x2028 || $num == 0x2029) {
       # control character, so encode
+      # Note that techinically U+2028 and U+2029 are valid JSON but they are
+      # not valid Javascript as they encode 'LINE SEPARATOR' (U+2028) and
+      # 'PARAGRAPH SEPARATOR' (U+2029) which are treated by Javascript as
+      # newline characters and are hence not valid in strings.
       if ($num == 8) { #backspace
         $storage .= "\\b";
       } elsif ($num == 9) { #tab
