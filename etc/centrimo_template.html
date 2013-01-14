@@ -109,12 +109,13 @@
       <p>
       Unless you check the box next to the "Regions:" menu, it will automatically 
       show the same feature as the "Motifs:"
-      menu (or "<i>p</i>-value" if a motif-only feature is chosen in the "Motifs:" menu). 
+      menu (or "<i>E</i>-value" if a motif-only feature is chosen in the "Motifs:" menu). 
       </p>
       <p>
       <b>Note:</b>The motif <i>p</i>-value shown in the plot legend will always be for
       the region with the lowest <i>p</i>-value, and therefore may not match the value
-      shown in the table when the "Regions:" menu is not set to "<i>p</i>-value".
+      shown in the table "<i>p</i>-value" column 
+      when the "Regions:" menu is not set to "<i>p</i>-value".
       </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -134,10 +135,26 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_pvratio">
-      <p>The ratio of the <i>p</i>-values of the reported region in the positive
-      and negative sequences, respectively.  <b>Small</b> values of the <i>p</i>-value
-      ratio indicate that the motif is <b>enriched in the positive sequences</b> relative to the negative sequences, in the given region.
+    <div class="pop_content" id="pop_fisherpv">
+      <p>The expected number motifs that would have least one 
+        region as <b>comparatively</b> enriched for 
+        best matches to the motif as the reported region in the
+        <b>positive</b> sequences compared with the <b>negative</b>
+        sequences.  
+      </p>
+      <p>
+        The Fisher <i>E</i>-value is the (one-sided) <i>p</i>-value of 
+	the Fisher exact test that <b>at least</b> as many best matches 
+	in the region in the positive sequences that contain at least 
+	one match, multiplied by the number of motifs in the input database(s).
+        The Fisher exact test <i>p</i>-value is corrected for the number
+	of regions and score thresholds tested ("Multiple Tests").
+      </p>
+      <p>
+        The Fisher exact test assumes that the probability that the best match 
+	(if any) falls into a given region is the same for all 
+	positive and negative sequences.
+      </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -157,8 +174,9 @@
       on the enrichment of best matches in the positive sequences ("Region Matches")
       relative to the negative sequences ("Negative Region Matches"), 
       corrected for the number of regions and score thresholds tested ("Multiple Tests").  
-      The test assumes that the probability that the best match falls into a given region is the same
-      for all positive and negative sequences.
+      The test assumes that the probability that the best match 
+      (if any) falls into a given region is the same for all 
+      positive and negative sequences.
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -445,8 +463,8 @@
                   onclick="help_popup(this, 'pop_name')"></div></th>
               <th class='col_evalue'><i>E</i>-value&nbsp;<div class="help" 
                     onclick="help_popup(this, 'pop_evalue')"></div></th>
-              <th class='col_pratio'><i>p</i>-value ratio&nbsp;<div class="help" 
-                    onclick="help_popup(this, 'pop_pvratio')"></div></th>
+              <th class='col_fisherpv'>Fisher <i>E</i>-value&nbsp;<div class="help" 
+                    onclick="help_popup(this, 'pop_fisherpv')"></div></th>
               <th class="col_pvalue"><i>p</i>-value&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_pvalue')"></div></th>
               <th class="col_negative_binomial">Negative <i>p</i>-value&nbsp;<div class="help" 
@@ -539,15 +557,6 @@
               <input type="text" id="filter_alt" value=".*" size="12" 
               onkeypress="update_filter(event)" disabled>
             </div>
-            <div id='cb_filter_on_pratio' >
-              <input type="checkbox" id="filter_on_pratio" value="1" 
-              onclick="toggle_filter(this, 'filter_pratio')">
-              <label for="filter_pratio"
-                onclick="enable_filter('filter_on_pratio', 'filter_pratio')"
-                ><i>p</i>-value ratio &le;</label>
-              <input type="text" id="filter_pratio" value="1" size="7" 
-              onkeypress="update_filter(event)" disabled>
-            </div>
             <div >
               <input type="checkbox" id="filter_on_evalue" value="1" 
               onclick="toggle_filter(this, 'filter_evalue')">
@@ -555,6 +564,15 @@
                 onclick="enable_filter('filter_on_evalue', 'filter_evalue')"
                 ><i>E</i>-value &le;</label>
               <input type="text" id="filter_evalue" value="1" size="7" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+            <div id='cb_filter_on_fisherpv' >
+              <input type="checkbox" id="filter_on_fisherpv" value="1" 
+              onclick="toggle_filter(this, 'filter_fisherpv')">
+              <label for="filter_fisherpv"
+                onclick="enable_filter('filter_on_fisherpv', 'filter_fisherpv')"
+                >Fisher <i>E</i>-value&le;</label>
+              <input type="text" id="filter_fisherpv" value="1" size="7" 
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
@@ -573,7 +591,7 @@
                 onclick="enable_filter('filter_on_negbintest', 'filter_negbintest')"
                 >Negative set <i>E</i>-value &ge;</label>
               <input type="text" id="filter_negbintest" value="1" size="7" 
-              min="1" onkeypress="num_keys(event); update_filter(event)" disabled>
+              onkeypress="update_filter(event)" disabled>
             </div>
           </div>
           <div style="margin: 5px 0;">
@@ -582,13 +600,13 @@
             <div>
               <label for="motif_sort">Motifs:&nbsp;&nbsp; </label>
               <select id="motif_sort" onclick="if (! $('allow_peak_sort').checked) {sel=parseInt($('motif_sort').value); if (sel>7) sel=0; $('peak_sort')[sel].selected = true;}">
-                <option value="0" selected><i>p</i>-value</option>
-                <option value="1">Region Center</option>
-                <option value="2">Region Width</option>
-                <option value="3">Region Matches</option>
-		<option value="4"><i>p</i>-value (Neg Data)</option>
-		<option value="5">Region Matches in (Neg Data)</option>
-                <option value="6"><i>p</i>-value ratio (Pos/Neg)</option>
+                <option value="0" selected><i>E</i>-value</option>
+                <option value="1">Fisher <i>E</i>-value</option>
+                <option value="2">Region Center</option>
+                <option value="3">Region Width</option>
+                <option value="4">Region Matches</option>
+		<option value="5"><i>p</i>-value (Neg Data)</option>
+		<option value="6">Region Matches in (Neg Data)</option>
                 <option value="7">Matthew's Correlation Coefficient </option>
 		<!-- Below here are per motif only -->
                 <option value="8">Total Matches</option>
@@ -604,13 +622,13 @@
                 onclick="enable_filter('allow_peak_sort', 'peak_sort')"
 		>Regions: </label>
 		<select id="peak_sort" disabled>
-		  <option value="0" selected><i>p</i>-value</option>
-		  <option value="1">Region Center</option>
-		  <option value="2">Region Width</option>
-		  <option value="3">Region Matches</option>
-		  <option value="4"><i>p</i>-value (Neg Data)</option>
-		  <option value="5">Region Matches in (Neg Data)</option>
-		  <option value="6"><i>p</i>-value ratio (Pos/Neg)</option>
+		  <option value="0" selected><i>E</i>-value</option>
+		  <option value="1">Fisher <i>E</i>-value</option>
+		  <option value="2">Region Center</option>
+		  <option value="3">Region Width</option>
+		  <option value="4">Region Matches</option>
+		  <option value="5"><i>p</i>-value (Neg Data)</option>
+		  <option value="6">Region Matches in (Neg Data)</option>
 		  <option value="7">Matthew's Correlation Coefficient </option>
 		</select>
             </div>
@@ -623,18 +641,16 @@
                 $('peak_sort')[7].style.display= 'none';//MCC
               }
               if (!data['options']['neg_sequences']) {
+                $('motif_sort')[1].style.display = 'none'; //Fisher pv
                 $('motif_sort')[4].style.display = 'none'; //pv in neg
                 $('motif_sort')[5].style.display = 'none'; //matches in neg
-                $('motif_sort')[6].style.display = 'none'; //pv ratio
-                $('peak_sort')[4].style.display = 'none'; //pv ratio
-                $('peak_sort')[5].style.display = 'none'; //pv in neg
-                $('peak_sort')[6].style.display = 'none'; //matches in neg
+                $('peak_sort')[1].style.display = 'none'; //Fisher pv
+                $('peak_sort')[4].style.display = 'none'; //pv in neg
+                $('peak_sort')[5].style.display = 'none'; //matches in neg
               }
               if (data['options']['neg_sequences'] && !data['options']['disc']) {
-                $('motif_sort')[6].selected = true; //pv ratio
-                $('peak_sort')[6].selected = true; //pv ratio
-                //$('peak_sort')[0].style.display = 'none'; //p-value
-                //$('motif_sort')[0].style.display = 'none'; //p-value
+                $('motif_sort')[1].selected = true; //Fisher pv
+                $('peak_sort')[1].selected = true; //Fisher pv
               }
             </script>
           </div>
@@ -662,20 +678,15 @@
             onclick="toggle_column('hide_evalue')" checked>
             <label for="show_evalue">Show <i>E</i>-value</label>
           </div>
-          <div id='cb_show_pratio'>
-            <input type="checkbox" id="show_pratio" value="1" 
-            onclick="toggle_column('hide_pratio')" checked>
-            <label for="show_pratio">Show <i>p</i>-value ratio</label>
-          </div>
           <div >
             <input type="checkbox" id="show_pvalue" value="1" 
-            onclick="toggle_column('hide_pvalue')" checked>
+            onclick="toggle_column('hide_pvalue')">
             <label for="show_pvalue">Show <i>p</i>-value</label>
           </div>
-          <div id='CB_show_negative_binomial'>
-            <input type="checkbox" id="show_negative_binomial" value="1" 
-            onclick="toggle_column('hide_negative_binomial')" checked>
-            <label for="show_negative_binomial">Show Negative <i>p</i>-value</label>
+          <div id='cb_show_fisherpv'>
+            <input type="checkbox" id="show_fisherpv" value="1" 
+            onclick="toggle_column('hide_fisherpv')" checked>
+            <label for="show_fisherpv">Show Fisher <i>E</i>-value</label>
           </div>
           <div id='CB_show_MCC'>
             <input type="checkbox" id="show_MCC" value="1" 
@@ -694,13 +705,18 @@
           </div>
           <div >
             <input type="checkbox" id="show_bsites" value="1" 
-            onclick="toggle_column('hide_bsites')" >
+            onclick="toggle_column('hide_bsites')">
             <label for="show_bsites">Show Region Matches</label>
           </div>
           <div >
             <input type="checkbox" id="show_tsites" value="1" 
-            onclick="toggle_column('hide_tsites')" >
+            onclick="toggle_column('hide_tsites')">
             <label for="show_tsites">Show Total Matches</label>
+          </div>
+          <div id='CB_show_negative_binomial'>
+            <input type="checkbox" id="show_negative_binomial" value="1" 
+            onclick="toggle_column('hide_negative_binomial')">
+            <label for="show_negative_binomial">Show Negative <i>p</i>-value</label>
           </div>
           <div id='CB_show_negbsites'>
             <input type="checkbox" id="show_negbsites" value="1" 
@@ -729,7 +745,7 @@
           </div>
           <div>
             <input type="checkbox" id="show_score" value="1" 
-            onclick="toggle_column('hide_score')" >
+            onclick="toggle_column('hide_score')">
             <label for="show_score">Show Score Threshold</label>
           </div>
         </div>

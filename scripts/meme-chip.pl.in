@@ -42,6 +42,7 @@ meme-chip [options] <sequences>
   -dreme-m          <num>   : stop searching after finding this many motifs
 
  CentriMo Specific Options:
+  -centrimo-local           : compute enrichment of all regions (not only central)
   -centrimo-score   <num>   : set the minimum allowed match score
   -centrimo-maxreg  <num>   : set the maximum region size to be considered
   -centrimo-ethresh <num>   : set the E-value threshold for reporting
@@ -194,7 +195,7 @@ sub arguments {
     MEME_MINW => undef, MEME_MAXW => undef, MEME_MOD => 'zoops', 
     MEME_NMOTIFS => 3, MEME_MINSITES => undef, MEME_MAXSITES => undef, 
     MEME_P => undef, MEME_PALINDROMES => 0, 
-    DREME_E => undef, DREME_M => undef, CENTRIMO_SCORE => undef, 
+    DREME_E => undef, DREME_M => undef, CENTRIMO_LOCAL => 0, CENTRIMO_SCORE => undef, 
     CENTRIMO_MAXREG => undef, CENTRIMO_ETHRESH => undef, CENTRIMO_NOSEQ => 0,
     SEQUENCES => '', DBS => []};
   # General Options
@@ -243,6 +244,7 @@ sub arguments {
     'meme-pal'          => \$options->{MEME_PALINDROMES},
     'dreme-e=f'         => \$options->{DREME_E},
     'dreme-m=i'         => \$options->{DREME_M},
+    'centrimo-local'    => \$options->{CENTRIMO_LOCAL},
     'centrimo-score=f'  => \$options->{CENTRIMO_SCORE},
     'centrimo-maxreg=i' => \$options->{CENTRIMO_MAXREG},
     'centrimo-ethresh=f'=> \$options->{CENTRIMO_ETHRESH},
@@ -735,6 +737,7 @@ sub centrimo {
   my $centrimo_dir = catdir($opts->{OUT_DIR}, 'centrimo_out');
   my @args = ('-noflip', '-seqlen', $seqs->{MOST_LEN}, '-verbosity', 
     $opts->{APP_VERBOSITY}, '-oc', $centrimo_dir, '-bgfile', $seqs->{BFILE});
+  push(@args, '-local') if $opts->{CENTRIMO_LOCAL};
   push(@args, '-score', $opts->{CENTRIMO_SCORE}) if (defined($opts->{CENTRIMO_SCORE}));
   push(@args, '-maxreg', $opts->{CENTRIMO_MAXREG}) if (defined($opts->{CENTRIMO_MAXREG}));
   push(@args, '-ethresh', $opts->{CENTRIMO_ETHRESH}) if (defined($opts->{CENTRIMO_ETHRESH}));

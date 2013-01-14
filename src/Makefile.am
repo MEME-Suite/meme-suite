@@ -50,6 +50,7 @@ PROGS = \
   draw-mhmm \
   fasta-io \
   fimo \
+  fisher_exact \
   fitevd \
   gendb \
   getsize \
@@ -123,7 +124,6 @@ libcommon_la_SOURCES = \
   evomodel.c \
   evomodel_with_loss.c \
   fasta-io.c \
-  fisher_exact.c \
   fitevd.c \
   gendb.c \
   hash_alph.c \
@@ -207,7 +207,7 @@ ama_SOURCES = \
   ama_scan.c
 
 ame_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-ame_SOURCES = ame.c ramen_scan.c html-monolith.c json-writer.c
+ame_SOURCES = ame.c ramen_scan.c html-monolith.c json-writer.c fisher_exact.c
 ame_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm 
 
 beadstring_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
@@ -216,7 +216,7 @@ beadstring_SOURCES = beadstring.c
 
 centrimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 centrimo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
-centrimo_SOURCES = centrimo.c html-monolith.c json-writer.c
+centrimo_SOURCES = centrimo.c html-monolith.c json-writer.c fisher_exact.c
 
 ceqlogo_CFLAGS = -DCL_MAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 ceqlogo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
@@ -259,6 +259,10 @@ fasta_io_SOURCES = fasta-io.c
 fimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 fimo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 fimo_SOURCES = fimo.c
+
+fisher_exact_CFLAGS = -DFE_MAIN $(AM_CFLAGS)
+fisher_exact_LDADD = libcommon.la 
+fisher_exact_SOURCES = fisher_exact.c
 
 fitevd_CFLAGS = -DMAIN $(AM_CFLAGS)
 fitevd_LDADD = libcommon.la

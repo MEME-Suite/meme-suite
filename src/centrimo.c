@@ -180,6 +180,9 @@ typedef struct win_stats {
   // significance of the same window in the negative set if it exists
   double neg_log_pvalue;
   double neg_log_adj_pvalue;
+  // Fisher Exact test p-value comparing positive and negative enrichment
+  double fisher_log_pvalue;
+  double fisher_log_adj_pvalue;
   // how different is the negative set?
   double mcc; // Matthews correlation coefficient
 } WIN_STATS_T;
@@ -977,9 +980,13 @@ static void output_motif_json(JSONWR_T* json, int sequence_length,
     jsonwr_dbl_prop(json, "log_adj_pvalue", window->log_adj_pvalue);
     if (negative_sequences) {
       jsonwr_dbl_prop(json, "neg_sites", window->neg_sites);
-//FIXME: always print negative pvalue
-      //if (discriminative) jsonwr_dbl_prop(json, "neg_log_adj_pvalue",
       jsonwr_dbl_prop(json, "neg_log_adj_pvalue", window->neg_log_adj_pvalue);
+      // Compute Fisher Exact Test for peak
+      window->fisher_log_pvalue = window_FET(window->sites, counts->total_sites, window->neg_sites,
+        neg_counts->total_sites); 
+      window->fisher_log_adj_pvalue = LOGEV(log(stats->n_tests), window->fisher_log_pvalue);
+      jsonwr_dbl_prop(json, "fisher_log_adj_pvalue", window->fisher_log_adj_pvalue);
+      jsonwr_dbl_prop(json, "fisher_adj_pvalue", window->fisher_log_adj_pvalue);
       if (mcc) jsonwr_dbl_prop(json, "mcc", window->mcc);
     }
     jsonwr_end_object_value(json);
@@ -1435,12 +1442,9 @@ static void test_window(CENTRIMO_OPTIONS_T* options, double log_pvalue_thresh,
   window->log_adj_pvalue = log_adj_pvalue;
   if (options->neg_sequences) {
     window->neg_sites = neg_sites;
-//FIXME: always compute negative p-value 
-    //if (options->disc) {
     window->neg_log_pvalue = window_binomial(neg_sites, 
       neg_c_counts->total_sites, bins, n_bins);
     window->neg_log_adj_pvalue = LOGEV(log_n_tests, window->neg_log_pvalue);
-    //}
     if (options->mcc) {
       window->mcc = window_MCC(pve_sites, neg_sites, seqN, neg_seqN);
     }
@@ -1710,8 +1714,6 @@ int main(int argc, char *argv[]) {
   motif = rev_motif = NULL;
   pos_pssm = rev_pssm = NULL;
   scores = neg_scores = NULL;
-  // initialize Fisher Exact Test global log values
-  if (options.disc) init_FET(); 
 
   // calculate and output the best windows for each motif
   for (db_i = 0, i = 1; db_i < arraylst_size(options.motif_sources); db_i++) {
