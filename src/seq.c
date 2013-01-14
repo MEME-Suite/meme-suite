@@ -417,7 +417,7 @@ void shift_sequence
   // Make a smaller copy of the raw sequence.
   assert(offset > 0);
   assert(offset <= sequence->length);
-  smaller_sequence = (char*)mm_malloc((offset + 1) * sizeof(char));
+  smaller_sequence = (char*)mm_malloc((sequence->length - offset + 1) * sizeof(char));
   strcpy(smaller_sequence, &(sequence->sequence[offset]));
   assert((int)strlen(smaller_sequence) == (sequence->length - offset));
 
