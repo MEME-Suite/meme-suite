@@ -24,12 +24,14 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_discr">
+    <div class="pop_content" id="pop_compar">
       <p>The binomial test compares the number of sequences that had their best
       matches in the region to the expected number of sequences under the assumption
       that matches would be randomly distributed.</p>
-      <p>The Fisher exact test compares the number of sequences which have their
-      best matches in the region to the number found in a discriminative set.</p>
+      <p>Adding a second comparative dataset allows use of the Fisher exact test
+      (FET) to sort the regions found by the binomial test. The FET compares the
+      number of sequences that have their best matches in the region to the
+      number found in the comparative set.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -42,7 +44,7 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_discr_sequences" >
+    <div class="pop_content" id="pop_compar_sequences" >
       <p>Select a file of <a href="../doc/fasta-format.html">FASTA formatted</a>
       DNA sequences or paste in actual <a href="../doc/fasta-format.html"
       >FASTA formatted</a> DNA sequences to compare to the other sequence set.</p>
@@ -124,12 +126,6 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_negs_always">
-      <p>This option enables you to graph a comparative set of sequences against
-      the set under test without using the Fisher exact test.</p>
-      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
-    </div>
-
     <div class="pop_content" id="pop_store_ids">
       <p>This option enables you to store the sequence identifies which have
       their best match in the best region for each motif. This option can
@@ -185,13 +181,13 @@
               <!-- enrichment method-->
               <h2 class="meme">Select how enrichment is determined</h2>
               <div class="subcontent">
-                <input type="radio" class="meme" name="discr" id="discr_off"
-                  value="0" onclick="update_discr()" checked>
-                <label for="discr_off">Binomial Test</label>
-                <input type="radio" class="meme" name="discr" id="discr_on"
-                  value="1" onclick="update_discr()">
-                <label for="discr_on">Fisher Exact Test (discriminative)</label>
-                <div class="help" onclick="help_popup(this, 'pop_discr')"></div>
+                <input type="radio" class="meme" name="compar" id="compar_off"
+                  value="0" onclick="update_compar()" checked>
+                <label for="compar_off">Binomial Test</label>
+                <input type="radio" class="meme" name="compar" id="compar_on"
+                  value="1" onclick="update_compar()">
+                <label for="compar_on">Binomial Test + Fisher Exact Test (comparative)</label>
+                <div class="help" onclick="help_popup(this, 'pop_compar')"></div>
               </div>
               <!-- /enrichment method -->
 
@@ -211,18 +207,18 @@
               <!-- /sequences -->
 
               <!-- comparative sequences -->
-              <div id="discr_sequences_area" style="display:none">
+              <div id="compar_sequences_area" style="display:none">
               <h2 class="meme">Input the comparative sequences</h2>
               <div class="subcontent">
                 <h4 class="meme">Enter DNA sequences for comparing motif locality
-                <div class="help" onclick="help_popup(this, 'pop_discr_sequences')"></div></h4>
-                <input type="file" class="meme" name="discr_sequences" id="discr_sequences"/>
+                <div class="help" onclick="help_popup(this, 'pop_compar_sequences')"></div></h4>
+                <input type="file" class="meme" name="compar_sequences" id="compar_sequences"/>
                 or
-                <input type="checkbox" class="meme" name="use_discr_pasted" id="use_discr_pasted" value="1"
-                onclick="discr_pasted_sequences_enable(this.checked)"/>
-                <label for="use_discr_pasted">paste the sequences</label>
+                <input type="checkbox" class="meme" name="use_compar_pasted" id="use_compar_pasted" value="1"
+                onclick="compar_pasted_sequences_enable(this.checked)"/>
+                <label for="use_compar_pasted">paste the sequences</label>
                 <textarea class="meme" rows="5" cols="60" style="padding-top:5px; display: none;" 
-                    name="discr_pasted_sequences" id="discr_pasted_sequences"></textarea>
+                    name="compar_pasted_sequences" id="compar_pasted_sequences"></textarea>
               </div>
               </div>
               <!-- /comparative sequences -->
@@ -323,12 +319,6 @@
                   <input class="meme" type="number" id="ethresh"
                       name="ethresh" size="5" value="10" min="0" step="any">
                   <div class="help" onclick="help_popup(this, 'pop_evalue_threshold')"></div>
-                  
-                  <h3 class="meme">Allow comparative sequences for binomial test?</h3>
-                  <input class="meme" type="checkbox" id="negs_always"
-                    name="negs_always" value="1" onclick="update_discr()">
-                  <label for="negs_always">Always allow comparative sequences</label>
-                  <div class="help" onclick="help_popup(this, 'pop_negs_always')"></div>
                   
                   <h3 class="meme">Include sequence IDs</h3>
                   <input class="meme" type="checkbox" name="store_ids" id="store_ids" value="1" checked>

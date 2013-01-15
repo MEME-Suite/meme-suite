@@ -76,11 +76,13 @@
   <tr><td class="table_label">Minimum Site Score</td>
   <td><!-- TMPL_VAR NAME=centrimo_score --></td></tr>
   <!-- TMPL_IF NAME=centrimo_maxreg -->
-  <tr><td class="table_label">Maximum Central Region</td>
+  <tr><td class="table_label">Maximum Region</td>
   <td><!-- TMPL_VAR NAME=centrimo_maxreg --></td></tr>
   <!-- /TMPL_IF -->
   <tr><td class="table_label">E-value Threshold</td>
   <td><!-- TMPL_VAR NAME=centrimo_ethresh --></td></tr>
+  <tr><td class="table_label">Allow Uncentered Regions</td>
+  <td><!-- TMPL_IF NAME=centrimo_local -->Enabled<!-- TMPL_ELSE -->Disabled<!-- /TMPL_IF --></td></tr>
   <tr><td class="table_label">Store Sequence IDs</td>
   <td><!-- TMPL_IF NAME=centrimo_store_ids -->Enabled<!-- TMPL_ELSE -->Disabled<!-- /TMPL_IF --></td></tr>
 </table>

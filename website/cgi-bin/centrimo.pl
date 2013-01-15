@@ -131,10 +131,8 @@ sub check_params {
   my %d = ();
   # get the local enrichment option
   $d{LOCAL} = $utils->param_bool($q, 'local');
-  # get the discriminative search option
-  $d{DISCR} = $utils->param_bool($q, 'discr');
-  # check if we should require the negative sequences
-  $d{NEGS_ALWAYS} = $utils->param_bool($q, 'negs_always');
+  # get the search option
+  $d{COMPAR} = $utils->param_bool($q, 'compar');
   # get the input sequences
   my $seqsfh = $q->upload('sequences');
   my $pasted = $utils->param_bool($q, 'use_pasted');
@@ -146,17 +144,17 @@ sub check_params {
   $d{SEQ_ORIG_NAME} = ($pasted ? $name : fileparse($q->param('sequences')));
   $d{SEQ_NAME} = get_safe_name($d{SEQ_ORIG_NAME}, $name, 2);
   # get the comparative sequences
-  if ($d{DISCR} || $d{NEGS_ALWAYS}) {
-    my $discr_seqs_fh = $q->upload('discr_sequences');
-    my $discr_pasted = $utils->param_bool($q, 'use_discr_pasted');
+  if ($d{COMPAR}) {
+    my $compar_seqs_fh = $q->upload('compar_sequences');
+    my $compar_pasted = $utils->param_bool($q, 'use_compar_pasted');
     ( $d{D_SEQ_DATA}, undef, $d{D_SEQ_COUNT}, $d{D_SEQ_MIN}, $d{D_SEQ_MAX},
       $d{D_SEQ_AVG}, $d{D_SEQ_TOTAL}
-    ) = $utils->get_sequence_data(scalar $q->param('discr_pasted_sequences'),
-          $discr_seqs_fh, PASTE => $discr_pasted);
+    ) = $utils->get_sequence_data(scalar $q->param('compar_pasted_sequences'),
+          $compar_seqs_fh, PASTE => $compar_pasted);
     # get the input sequences name
-    my $discr_name = 'neg_sequences';
-    $d{D_SEQ_ORIG_NAME} = ($pasted ? $name : fileparse($q->param('discr_sequences')));
-    $d{D_SEQ_NAME} = get_safe_name($d{SEQ_ORIG_NAME}, $discr_name, 2);
+    my $compar_name = 'neg_sequences';
+    $d{D_SEQ_ORIG_NAME} = ($pasted ? $name : fileparse($q->param('compar_sequences')));
+    $d{D_SEQ_NAME} = get_safe_name($d{SEQ_ORIG_NAME}, $compar_name, 2);
     if ($d{D_SEQ_NAME} eq $d{SEQ_NAME}) {
       $d{SEQ_NAME} .= '1';
       $d{D_SEQ_NAME} .= '2';
@@ -206,7 +204,6 @@ sub make_arguments {
   my ($data) = @_;
   my @args = ();
   push(@args, '--local') if ($data->{LOCAL});
-  push(@args, '--discr') if ($data->{DISCR});
   push(@args, '--score', $data->{MIN_SCORE}) if (defined($data->{MIN_SCORE}));
   push(@args, '--optsc') if ($data->{OPT_SCORE});
   push(@args, '--ethresh', $data->{ETHRESH}) if (defined($data->{ETHRESH}));
@@ -233,7 +230,7 @@ sub make_verification {
   #fill in parameters
   $template->param(description => $data->{DESCRIPTION});
   $template->param(local => $data->{LOCAL});
-  $template->param(discr => $data->{DISCR});
+  $template->param(compar => $data->{COMPAR});
   $template->param(norc => $data->{STRANDS} eq 'given');
   $template->param(flip => $data->{STRANDS} eq 'both_flip');
   $template->param(min_score => $data->{MIN_SCORE});
@@ -251,7 +248,7 @@ sub make_verification {
   $template->param(seq_avg => $data->{SEQ_AVG});
   $template->param(seq_total => $data->{SEQ_TOTAL});
 
-  # discriminative sequence information:
+  # comparative sequence information:
   if (defined($data->{D_SEQ_NAME})) {
     $template->param(d_seq_orig_name => $data->{D_SEQ_ORIG_NAME});
     $template->param(d_seq_name => $data->{D_SEQ_NAME});
@@ -298,7 +295,7 @@ sub submit_to_opal {
   my @infilelist = ();
   # Sequences file
   push(@infilelist, InputFileType->new($data->{SEQ_NAME}, $data->{SEQ_DATA}));
-  # Discriminative Sequences file
+  # Comparative Sequences file
   push(@infilelist, InputFileType->new($data->{D_SEQ_NAME}, $data->{D_SEQ_DATA})) if $data->{D_SEQ_NAME};
   # Uploaded database
   push(@infilelist, InputFileType->new($data->{UPMOT_NAME}, $data->{UPMOT_DATA})) if $data->{UPMOT_NAME};
