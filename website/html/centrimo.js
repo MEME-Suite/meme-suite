@@ -144,7 +144,6 @@ function adv_changed() {
   if ($("opt_score").checked) return true;
   if ($("use_max_region").checked) return true;
   if (!/^\s*10\s*$/.test($("ethresh").value)) return true;
-  if ($("negs_always").checked) return true;
   if (!$("store_ids").checked) return true;
   return false;
 }
@@ -162,7 +161,6 @@ function adv_reset(evt) {
   $("max_region").disabled = true;
   $("max_region").value = 200;
   $("ethresh").value = 10;
-  $("negs_always").checked = false;
   $("store_ids").checked = true;
   toggle_class($('adv_opts'), 'modified', false);
   update_compar();
