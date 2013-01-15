@@ -493,6 +493,25 @@
     If the directory already exists, the contents will be overwritten.
   </xsl:template>
 
+  <xsl:template match="command-option[@name='parse-genomic-coord']">
+    <code>--parse-genomic-coord</code>
+    When this option is specified each sequence header will be checked
+    for UCSC style genomic coordinates. 
+    These are of the form
+    <pre>
+      &gt;<i>seq-name</i>:<i>starting pos.</i>-<i>ending pos.</i>
+    </pre>
+    where <i>seq-name</i> is the name of the sequence,
+    <i>starting pos.</i> is the index of the first base,
+    and 
+    <i>ending pos.</i> is the index of the final base.
+    <i>seq-name</i> may not contain any white space.
+    If genomic coordinates are found they will be used
+    as the coordinates in the output.
+    If no coordinate are found, the first position in the 
+    sequence will assumed to be 1.
+  </xsl:template>
+
   <xsl:template match="command-option[@name='desc']">
     <code>--desc <i>&lt;description&gt;</i></code>
     - Specifies a description to be stored in the output.

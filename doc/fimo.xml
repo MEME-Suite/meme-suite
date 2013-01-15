@@ -119,12 +119,12 @@
       <ul>
         <li>The motif identifier</li>
         <li>The sequence identiifer</li>
-        <li>The strand.
+        <li>The strand
         <code>+</code> indicates the motif matched the forward strand,
         <code>-</code> the reverse strand,
         and <code>.</code> indicates strand is not applicable (as for amino acid sequences).</li>
-        <li>The start position of the motif occurence (closed, 1-based coordinates)</li>
-        <li>The end position of the motif occurence (closed, 1-based coordinates). 
+        <li>The start position of the motif occurence (closed, 1-based coordinates, unless genomic coordinates are provided)</li>
+        <li>The end position of the motif occurence (closed, 1-based coordinates, unless genomic coordinates are provided). 
         </li>
         <li>The score for the motif occurence.
         The score is computed by by summing the appropriate entries from each column of
@@ -160,6 +160,7 @@
       <li><command-option name="norc"/></li>
       <li><command-option name="o"/></li>
       <li><command-option name="oc"/></li>
+      <li><command-option name="parse-genomic-coord"/></li>
       <li><command-option program="fimo" name="psp"/></li>
       <li><command-option program="fimo" name="prior-dist"/></li>
       <li><command-option name="qv-thresh"/></li>

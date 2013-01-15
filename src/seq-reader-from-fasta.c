@@ -224,7 +224,7 @@ BOOLEAN_T parse_genomic_coordinates_helper(
     // Expected format is name:start-stop
     status = regcomp(
       &fasta_header_regex, 
-      "[[:space:]]*([^[:space:]:]+):([[:digit:]]+)-([[:digit:]]+)", 
+      "([^[:space:]:]+):([[:digit:]]+)-([[:digit:]]+)", 
       REG_EXTENDED | REG_ICASE | REG_NEWLINE
     );
 
