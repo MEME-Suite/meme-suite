@@ -27,6 +27,7 @@ meme-chip_webservice [options] <sequences file> <motif databases>
     -dreme-m <num>              maximum number of motifs to find
 
   CentriMo Specific Options:
+    -centrimo-local             compute enrichment of all regions (not only central)
     -centrimo-score <num>       minimum match score
     -centrimo-maxreg <num>      maximum central enrichment region
     -centrimo-ethresh <num>     threshold for reporting enrichment
@@ -98,7 +99,8 @@ my $refresh = 10;
 # option defaults
 my ($upmotif, $bfile, $norc, $meme_mod, $meme_minw, $meme_maxw, $meme_nmotifs, 
   $meme_minsites, $meme_maxsites, $meme_pal, $dreme_e, $dreme_m, 
-  $centrimo_score, $centrimo_maxreg, $centrimo_ethresh, $centrimo_noseq, $help);
+  $centrimo_score, $centrimo_maxreg, $centrimo_ethresh, $centrimo_noseq,
+  $centrimo_local, $help);
 my $sequences;
 my @dbmotifs;
 my @motifs;
@@ -130,6 +132,7 @@ $opts_ok = GetOptions(
   'centrimo-score=f'  => \$centrimo_score,
   'centrimo-maxreg=i' => \$centrimo_maxreg,
   'centrimo-ethresh=f'=> \$centrimo_ethresh,
+  'centrimo-local'    => \$centrimo_local,
   'centrimo-noseq'    => \$centrimo_noseq,
   'help|?'          => \$help
 );
@@ -245,6 +248,7 @@ push(@args, '-meme-maxsites', $meme_maxsites) if $meme_maxsites;
 push(@args, '-meme-pal') if $meme_pal;
 push(@args, '-dreme-e', $dreme_e) if defined($dreme_e);
 push(@args, '-dreme-m', $dreme_m) if defined($dreme_m);
+push(@args, '-centrimo-local') if $centrimo_local;
 push(@args, '-centrimo-score', $centrimo_score) if defined($centrimo_score);
 push(@args, '-centrimo-maxreg', $centrimo_maxreg) if defined($centrimo_maxreg);
 push(@args, '-centrimo-ethresh', $centrimo_ethresh) if defined($centrimo_ethresh);

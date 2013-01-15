@@ -6,9 +6,9 @@ function $(id) {
 
 function on_page_show() {
   pasted_sequences_enable($('use_pasted').checked);
-  discr_pasted_sequences_enable($('use_discr_pasted').checked);
+  compar_pasted_sequences_enable($('use_compar_pasted').checked);
   upload_secondaries_enable($('motif_db').value == 'upload');
-  update_discr();
+  update_compar();
   $("max_region").disabled = !$("use_max_region").checked;
   toggle_class($('adv_opts'), 'expanded', adv_changed());
 }
@@ -58,15 +58,13 @@ function pasted_sequences_enable(enable) {
   $('pasted_sequences').style.display = (enable ? 'block' : 'none');
 }
 
-function update_discr() {
-  var enable;
-  enable = $('negs_always').checked || $('discr_on').checked;
-  $('discr_sequences_area').style.display = (enable ? 'block' : 'none');
+function update_compar() {
+  $('compar_sequences_area').style.display = ($('compar_on').checked ? 'block' : 'none');
 }
 
-function discr_pasted_sequences_enable(enable) {
-  $('discr_sequences').disabled = enable;
-  $('discr_pasted_sequences').style.display = (enable ? 'block' : 'none');
+function compar_pasted_sequences_enable(enable) {
+  $('compar_sequences').disabled = enable;
+  $('compar_pasted_sequences').style.display = (enable ? 'block' : 'none');
 }
 
 function check() {
@@ -81,14 +79,14 @@ function check() {
       return false;
     }
   }
-  if ($("discr_on").checked || $("negs_always").checked) {
-    if (!$('use_discr_pasted').checked) {
-      if ($('discr_sequences').value == '') {
+  if ($("compar_on").checked) {
+    if (!$('use_compar_pasted').checked) {
+      if ($('compar_sequences').value == '') {
         alert("Please input a file of FASTA formatted sequences for the comparative set.\n");
         return false;
       }
     } else {
-      if ($('discr_pasted_sequences').value == '') {
+      if ($('compar_pasted_sequences').value == '') {
         alert("Please input FASTA formatted sequences for the comparative set.\n");
         return false;
       }
@@ -167,5 +165,5 @@ function adv_reset(evt) {
   $("negs_always").checked = false;
   $("store_ids").checked = true;
   toggle_class($('adv_opts'), 'modified', false);
-  update_discr();
+  update_compar();
 }

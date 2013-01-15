@@ -258,6 +258,16 @@ function on_ch_dist() {
   $("meme_sites").style.display = ($('meme_dist').value == 'oops' ? 'none' : 'block');
 }
 
+function on_ch_norc() {
+  var norc = $("norc").checked;
+  var centrimo_local = $("centrimo_local").checked;
+  if (norc && !centrimo_local) {
+    if (confirm("CentriMo's localized search works well with this option. Enable it now?")) {
+      $("centrimo_local").checked = true;
+    }
+  }
+}
+
 function on_ch_bfile() {
   if (window.File && window.FileReader && window.FileList) {
     var input = $("bfile");
