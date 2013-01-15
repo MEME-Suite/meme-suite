@@ -22,6 +22,7 @@
 
 typedef struct seq_reader_from_fasta {
   BOOLEAN_T at_start_of_line;
+  BOOLEAN_T parse_genomic_coord;
   int current_position;
   char* filename;
   size_t filename_len; // Includes trailing '\0'
@@ -37,7 +38,6 @@ typedef struct seq_reader_from_fasta {
 
 // Forward declarations
 
-DATA_BLOCK_READER_T *new_seq_reader_from_fasta(ALPH_T alph, const char *filename);
 void free_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader);
 BOOLEAN_T seq_reader_from_fasta_is_eof(DATA_BLOCK_READER_T *reader);
 BOOLEAN_T reset_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader);
@@ -61,9 +61,14 @@ BOOLEAN_T get_next_data_block_from_seq_reader_from_fasta(
  * This function creates an instance of a data block reader UDT for reading
  * sequence segments from a FASTA file.
  *****************************************************************************/
-DATA_BLOCK_READER_T *new_seq_reader_from_fasta(ALPH_T alph, const char *filename) {
+DATA_BLOCK_READER_T *new_seq_reader_from_fasta(
+  BOOLEAN_T parse_genomic_coord, 
+  ALPH_T alph, 
+  const char *filename
+) {
   SEQ_READER_FROM_FASTA_T *fasta_reader = mm_malloc(sizeof(SEQ_READER_FROM_FASTA_T) * 1);
   fasta_reader->at_start_of_line = TRUE;
+  fasta_reader->parse_genomic_coord = parse_genomic_coord;
   int filename_len = strlen(filename) + 1;
   fasta_reader->filename = mm_malloc(sizeof(char)* filename_len);
   fasta_reader->filename_len = filename_len;
@@ -513,7 +518,7 @@ BOOLEAN_T go_to_next_sequence_in_seq_reader_from_fasta(DATA_BLOCK_READER_T *read
   if (c == '>') {
     BOOLEAN_T found_genomic_coordinates = FALSE;
     result = read_seq_header_from_seq_reader_from_fasta(fasta_reader);
-    if (result == TRUE) {
+    if (result == TRUE && fasta_reader->parse_genomic_coord == TRUE) {
       // Look for genomic coordinates in header
       found_genomic_coordinates = parse_genomic_coordinates(fasta_reader);
     }

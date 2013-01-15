@@ -18,7 +18,11 @@
  * This function creates an instance of a data block reader UDT for reading
  * sequence segments from a FASTA file.
  *****************************************************************************/
-DATA_BLOCK_READER_T *new_seq_reader_from_fasta(ALPH_T alph, const char *filename);
+DATA_BLOCK_READER_T *new_seq_reader_from_fasta(
+  BOOLEAN_T parse_genomic_coord, 
+  ALPH_T alph, 
+  const char *filename
+);
 
 /******************************************************************************
  * This function parses a FASTA sequence header and returns the
