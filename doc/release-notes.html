@@ -29,43 +29,54 @@
             <h2>MEME Suite System Release Notes </h2>
             <hr>
             <p>
-              <b>MEME version x.x.x -- Month Day, Year</b>
+              <b>MEME version 4.9.0 patch 4 -- January 18, 2013</b>
             </p>
             <ul>
               <li><b>New Features and Enhancements</b>
                 <ul>
                   <li>CentriMo
                     <ul>
-                      <li>Added computation of <i>p-</i>value ratio whenever negative
-			sequences are given.  The <i>p-</i>value ratio seems to be
-			more useful than the discriminative <i>p-</i>value 
-			computed in the <code>--disc</code> mode, and is much faster to compute.
-			Motifs are now sorted by <i>p-</i>value ratio by default
-			when negative sequences are given and <code>--disc</code> is not.
-		      <li>The "region" sorting feature menu is now locked to the
-			same value as the "motifs" feature menu, unless a checkbox
-			is checked.  This helps prevent confusion.
-		      <li>Improved documentation popups.
-		      <li>Fixed bug in the Fisher Exact test (affected AME, too).
-		      <li>Added new standalone utility: fisher_exact 
+
+                      <li>Added computation of <i>p-</i>value ratio whenever
+                      negative sequences are given. The <i>p-</i>value ratio
+                      seems to be more useful than the discriminative
+                      <i>p-</i>value computed in the <code>--disc</code> mode,
+                      and is much faster to compute. Motifs are now sorted by
+                      <i>p-</i>value ratio by default when negative sequences
+                      are given and <code>--disc</code> is not.</li>
+
+                      <li>The "region" sorting feature menu is now locked to the
+                      same value as the "motifs" feature menu, unless a checkbox
+                      is checked.  This helps prevent confusion.</li>
+
+                      <li>Improved documentation popups.</li>
+
+                      <li>Fixed bug in the Fisher Exact test (affected AME,
+                      too).</li>
+
+                      <li>Added new standalone utility: fisher_exact</li>
+
                     </ul>
+                  </li>
                   <li>MEME-ChIP
                     <ul>
-		      <li>Added -centrimo-local switch to allow CentriMo to perform
-			local motif enrichment as part of MEME-ChIP.
+                      <li>Added -centrimo-local switch to allow CentriMo to perform
+                      local motif enrichment as part of MEME-ChIP.</li>
                     </ul>
                   <li>FIMO
                     <ul>
-		                  <li>Added <code>--parse-genomic-coords</code> option.
+                      <li>Added <code>--parse-genomic-coords</code> option.
                       This option turns on parsing of UCSC style genomic
-                      coordinates from sequence headers.
+                      coordinates from sequence headers.</li>
                     </ul>
+                  </li>
                 </ul>
-                </ul>
+              </li>
               <li>
                 <b>Bug fixes</b>
                 <ul>
                   <li>Fixed buffer overflow bug in shift_sequence().</li>
+
                   <li>Fixed bug in DREME: -norc option resulted in incorrect PSSM.</li>
                 </ul>
               </li>
@@ -161,7 +172,7 @@
             </ul>
 
             <hr>
-	          <p>
+            <p>
               <b>MEME version 4.8.1 -- February 6, 2012</b>
             </p>
             <ul>
