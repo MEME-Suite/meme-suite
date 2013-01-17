@@ -913,7 +913,7 @@ function sort_motif_sites(m1, m2) {
   var diff, p1, p2;
   p1 = m1['peaks'][0];
   p2 = m2['peaks'][0];
-  diff = p1['sites'] - p2['sites'];
+  diff = p2['sites'] - p1['sites'];
   if (diff != 0) return diff;
   return sort_motif_evalue(m1, m2);
 }
