@@ -853,7 +853,7 @@ function sort_motif_neg_sites(m1, m2) {
   var diff, p1, p2;
   p1 = m1['peaks'][0];
   p2 = m2['peaks'][0];
-  diff = p2['neg_sites'] - p1['neg_sites'];
+  diff = p1['neg_sites'] - p2['neg_sites'];
   if (diff != 0) return diff;
   diff = p1['neg_log_adj_pvalue'] - p2['neg_log_adj_pvalue'];
   if (diff != 0) return diff;
@@ -1048,7 +1048,7 @@ function sort_peak_spread(p1, p2) {
 function sort_peak_sites(p1, p2) {
   var diff;
   if (p1['filtered'] != p2['filtered']) return (p1['filtered'] ? 1 : -1);
-  diff = p1['sites'] - p2['sites'];
+  diff = p2['sites'] - p1['sites'];
   if (diff != 0) return diff;
   return sort_peak_evalue(p1, p2);
 }
@@ -1066,7 +1066,7 @@ function sort_peak_neg_pvalue(p1, p2) {
 function sort_peak_neg_sites(p1, p2) {
   var diff;
   if (p1['filtered'] != p2['filtered']) return (p1['filtered'] ? 1 : -1);
-  diff = p2['neg_sites'] - p1['neg_sites'];
+  diff = p1['neg_sites'] - p2['neg_sites'];
   if (diff != 0) return diff;
   diff = p1['neg_log_adj_pvalue'] - p2['neg_log_adj_pvalue'];
   if (diff != 0) return diff;
