@@ -25,9 +25,11 @@
         -dreme-m <num>              maximum number of motifs to find
 
       CentriMo Specific Options:
-        -centrimo-score <num>       minimum site score
-        -centrimo-maxwin <num>      maximum central enrichment window
+        -centrimo-local             compute enrichment of all regions (not only central)
+        -centrimo-score <num>       minimum match score
+        -centrimo-maxreg <num>      maximum central enrichment region
         -centrimo-ethresh <num>     threshold for reporting enrichment
+        -centrimo-noseq             don't store sequence ids in output
 
       Motif Databases
         The motif databases may be specified as a pattern using * as a wildcard.
@@ -48,6 +50,18 @@
           <tag>-meme-pal</tag>
           <default>false</default>
           <textDesc>MEME only looks for palindromes</textDesc>
+        </flag>
+        <flag>
+          <id>centrimo-local</id>
+          <tag>-centrimo-local</tag>
+          <default>false</default>
+          <textDesc>CentriMo tests all regions</textDesc>
+        </flag>
+        <flag>
+          <id>centrimo-noseq</id>
+          <tag>-centrimo-noseq</tag>
+          <default>false</default>
+          <textDesc>CentriMo does not include sequence list</textDesc>
         </flag>
       </flags>
       <taggedParams>
@@ -140,12 +154,12 @@
           <textDesc>CentriMo minimum site score</textDesc>
         </param>
         <param>
-          <id>centrimo-maxwin</id>
-          <tag>-centrimo-maxwin</tag>
+          <id>centrimo-maxreg</id>
+          <tag>-centrimo-maxreg</tag>
           <paramType>INT</paramType>
           <default>200</default>
           <required>false</required>
-          <textDesc>Maximum central enrichment window size</textDesc>
+          <textDesc>Maximum enrichment region size</textDesc>
         </param>
         <param>
           <id>centrimo-ethresh</id>
@@ -170,43 +184,6 @@
           <textDesc>Motif Databases Pattern</textDesc>
         </param>
       </untaggedParams>
-      <groups>
-        <group>
-          <name>sequence_file</name>
-          <elements>sequences meme-norevcomp</elements>
-          <textDesc>Sequences</textDesc>
-        </group>
-        <group>
-          <name>motif_width</name>
-          <elements>meme-minw meme-maxw</elements>
-          <textDesc>MEME Motif Width</textDesc>
-        </group>
-        <group>
-          <name>motif_sites</name>
-          <elements>meme-mod meme-minsites meme-maxsites</elements>
-          <textDesc>MEME Motif Sites</textDesc>
-        </group>
-        <group>
-          <name>motif_options</name>
-          <elements>meme-nmotifs meme-pal</elements>
-          <textDesc>MEME Motif Options</textDesc>
-        </group>
-        <group>
-          <name>optional_files</name>
-          <elements>bfile</elements>
-          <textDesc>Optional Files</textDesc>
-        </group>
-        <group>
-          <name>motif_dbs</name>
-          <elements>dbs</elements>
-          <textDesc>Motif Database</textDesc>
-        </group>
-        <group>
-          <name>programs</name>
-          <elements>run-mast run-ama</elements>
-          <textDesc>Optional Programs</textDesc>
-        </group>
-      </groups>
     </types>
   </metadata>
   <binaryLocation>@MEMECHIP_SERVICE@</binaryLocation>
