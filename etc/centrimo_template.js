@@ -984,13 +984,13 @@ function motif_sort_cmp(index) {
       return sort_motif_neg_sites;
     case 7:
       return sort_motif_mcc;
-    case 9:
+    case 8:
       return sort_motif_total_sites;
-    case 10:
+    case 9:
       return sort_motif_probability;
-    case 11:
+    case 10:
       return sort_motif_id;
-    case 12:
+    case 11:
       return sort_motif_alt;
     default:
       return sort_motif_evalue;
