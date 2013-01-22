@@ -1685,6 +1685,9 @@ int main(int argc, char *argv[]) {
   }
   // convert the evalue threshold into a pvalue threshold
   log_pvalue_thresh = log(options.evalue_thresh) - log(motifN);
+  // if p-value threshold would be 1.0, reduce it slightly to
+  // prevent jillions of absolutely non-significant peaks being printed
+  if (log_pvalue_thresh >= 0) log_pvalue_thresh = log(0.999999999);
 
   // Setup some things for double strand scanning
   if (options.scan_both_strands == TRUE) {
