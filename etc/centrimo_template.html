@@ -77,6 +77,11 @@
         <dt>Legend</dt>
         <dd><p>Choose to display/disable the on-graph legend. The legend can be 
         moved by clicking on the graph.</p></dd>
+        <dt>Negative Sequences</dt>
+        <dd><p>Choose whether to plot the motif probability curve(s) for the
+        negative sequences (if provided). The curve(s) are plotted as dashed
+        lines, using the same color as the corresponding curve for the positive
+        sequences.</p></dd>
         <dt>Download EPS</dt>
         <dd><p>Download the graph that you are currently viewing as an 
         encapsulated postscript (EPS) image. EPS images are scalable making them
@@ -427,6 +432,13 @@
             <select id="legend" onchange="make_MP_graph()">
               <option value="0">Disabled</option>
               <option value="1" selected>Enabled (click on graph to move)</option>
+            </select>
+          </div>
+          <div id=CB_show_plot_negative>
+            <label for="plot_negative">Negative sequences:</label>
+            <select id="plot_negative" onchange="make_MP_graph()">
+              <option value="0">Not plotted</option>
+              <option value="1" selected>Plotted as dashed line</option>
             </select>
           </div>
           <div style="margin-top:10px;"> 
@@ -837,7 +849,7 @@
         <h5>Reference</h5>
         <span class="citation">
           Timothy L. Bailey and Philip Machanick, 
-          &quot;Inferring direct DNA binding from ChIP-seq&quot;, submitted.
+          &quot;Inferring direct DNA binding from ChIP-seq&quot;, <i>Nucleic Acids Research</i>, <b>40</b>:e128, 2012.
         </span>
         <div class="subsection">
           <a name="command" />

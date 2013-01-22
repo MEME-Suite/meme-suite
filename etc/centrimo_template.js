@@ -726,6 +726,8 @@ function first_load_setup() {
     $('show_fisherpv').checked = false;
     $('show_negative_binomial').checked = false;
     // no negative sites, so hide negative bin sites and total
+    $('CB_show_plot_negative').style.display= 'none';
+    $('plot_negative').value = 0;
     $('CB_show_negbsites').style.display= 'none';
     $('CB_show_negtsites').style.display= 'none';
     $('CB_show_negative_binomial').style.display='none';
@@ -921,12 +923,14 @@ function sort_motif_sites(m1, m2) {
 /*
  * sort_motif_center
  *
- * Takes 2 motif objects and compares them based on the bin location.
+ * Takes 2 motif objects and compares them based on the abs(bin location).
  */
 function sort_motif_center(m1, m2) {
   var diff, p1, p2;
   p1 = m1['peaks'][0];
   p2 = m2['peaks'][0];
+  diff = Math.abs(p1['center']) - Math.abs(p2['center']);
+  if (diff != 0) return diff;
   diff = p1['center'] - p2['center'];
   if (diff != 0) return diff;
   return sort_motif_evalue(m1, m2);
@@ -1032,6 +1036,8 @@ function sort_peak_mcc(p1, p2) {
 
 function sort_peak_center(p1, p2) {
   if (p1['filtered'] != p2['filtered']) return (p1['filtered'] ? 1 : -1);
+  diff = Math.abs(p1['center']) - Math.abs(p2['center']); 
+  if (diff != 0) return diff;
   return p1['center'] - p2['center']; 
 }
 
@@ -1683,7 +1689,7 @@ function download_eps() {
 
 function make_MP_graph2(ctx, width, height) {
   "use strict";
-  var windo, type, legend, motifs, rset, i, motif;
+  var windo, type, legend, plot_negative, motifs, rset, i, motif;
   var name, sig, colour, weights, graph, peak_highlight;
   // get the graph settings
   windo = parseInt($("windo").value);
@@ -1693,6 +1699,7 @@ function make_MP_graph2(ctx, width, height) {
   }
   type = parseInt($("plot_type").value);
   legend = parseInt($("legend").value);
+  plot_negative = parseInt($("plot_negative").value);
   // get the selected motifs
   motifs = [];
   for (i = 0; i < s_motifs.length; i++) {
@@ -1708,8 +1715,13 @@ function make_MP_graph2(ctx, width, height) {
     if (motif["alt"]) name = motif["alt"] + " " + motif["id"];
     sig = "p=" + log2str(motif["best_log_adj_pvalue"], 1);
     colour = palate[motif["colouri"]];
-    rset.add(name, sig, colour, motif["len"], motif["total_sites"],
-        motif["sites"], motif["neg_total_sites"], motif["neg_sites"]);
+    if (plot_negative) {
+      rset.add(name, sig, colour, motif["len"], motif["total_sites"],
+	  motif["sites"], motif["neg_total_sites"], motif["neg_sites"]);
+    } else {
+      rset.add(name, sig, colour, motif["len"], motif["total_sites"],
+        motif["sites"], 0, 0);
+    }
   }
   // get the smoothing weights
   weights = (type == 1 ? triangular_weights(windo) : uniform_weights(windo));
