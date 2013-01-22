@@ -297,35 +297,10 @@ menu_data = {
       "title": "Download & Install",
       "info": "Download a copy of the MEME Suite for local installation.",
       "topics": [
-        /*
-        {
-          "title": "Download Latest Source Release",
-          "info": "Download the most recently released version of the MEME Suite.",
-          "url": "http://meme.nbcr.net/downloads/meme_current.html",
-          "target": "_hidden",
-          "absolute": true
-        }, {
-          "title": "Download Patches for Latest Release",
-          "info": "Patches are used to fix problems discovered with a release. You should install all patches as part of the installation process.",
-          "url": "patches.html"
-        }, {
-          "title": "Download Latest Motif Databases",
-          "info": "Download motif databases for use with Tomtom, CentriMo, MEME-ChIP, etc.",
-          "url": "http://meme.nbcr.net/downloads/databases/motif_databases_current.html",
-          "target": "_hidden",
-          "absolute": true
-        }, {
-          "title": "Download Latest GOMo Databases",
-          "info": "Download databases for use with GOMo.",
-          "url": "http://meme.nbcr.net/downloads/databases/gomo_databases_current.html",
-          "target": "_hidden",
-          "absolute": true
-        }, */
         {
           "title": "Download MEME Suite Releases",
           "info": "Download a copy of the MEME Suite for local installation, as well as motif databases and GOMO databases which can be used with it.",
-          "url": "ftp://ftp.ebi.edu.au/pub/software/MEME/",
-          "absolute": true
+          "url": "doc/download.html"
         }, {
           "title": "Installation Guide",
           "info": "Learn how to install the MEME Suite.",
