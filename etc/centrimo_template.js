@@ -17,6 +17,42 @@ var union_seq_ids = [];
 var intersect_seq_ids = [];
 var graph_metrics = new CentrimoGraphMetrics(null, 0, 0, 0, 0, 0, 0);
 
+var sort_table = {
+  "motif": [
+    {"name": "<i>E</i>-value", "fn": sort_motif_evalue, "priority": 1, "pair": "evalue"},
+    {"name": "Fisher <i>E</i>-value", "fn": sort_motif_fisherpv, "priority": 2, 
+      "show": data['options']['neg_sequences'], "pair": "fisherpv"},
+    {"name": "Region Center", "fn": sort_motif_center, "pair": "center"},
+    {"name": "Region Width", "fn": sort_motif_spread, "pair": "spread"},
+    {"name": "Region Matches", "fn": sort_motif_sites, "pair": "sites"},
+    {"name": "<i>p</i>-value (Neg Data)", "fn": sort_motif_neg_pvalue,
+      "show": data['options']['neg_sequences'], "pair": "neg_pvalue"},
+    {"name": "Region Matches in (Neg Data)", "fn": sort_motif_neg_sites, 
+      "show": data['options']['neg_sequences'], "pair": "neg_sites"},
+    {"name": "Matthew's Correlation Coefficient", "fn": sort_motif_mcc, 
+      "show": data['options']['mcc'], "pair": "mcc"},
+    {"name": "Total Matches", "fn": sort_motif_total_sites, "pair": "evalue"},
+    {"name": "Max Probability", "fn": sort_motif_probability, "pair": "evalue"},
+    {"name": "ID", "fn": sort_motif_id, "pair": "evalue"},
+    {"name": "Name", "fn": sort_motif_alt, "pair": "evalue"},
+  ],
+  "region": [
+    {"id": "evalue", "name": "<i>E</i>-value", "fn": sort_peak_evalue,
+      "priority": 1},
+    {"id": "fisherpv", "name": "Fisher <i>E</i>-value", "fn": sort_peak_fisherpv,
+      "priority": 2, "show": data['options']['neg_sequences']},
+    {"id": "center", "name": "Region Center", "fn": sort_peak_center},
+    {"id": "spread", "name": "Region Width", "fn": sort_peak_spread},
+    {"id": "sites", "name": "Region Matches", "fn": sort_peak_sites},
+    {"id": "neg_pvalue", "name": "<i>p</i>-value (Neg Data)",
+      "fn": sort_peak_neg_pvalue, "show": data['options']['neg_sequences']},
+    {"id": "neg_sites", "name": "Region Matches in (Neg Data)",
+      "fn": sort_peak_neg_sites, "show": data['options']['neg_sequences']},
+    {"id": "mcc", "name": "Matthew's Correlation Coefficient",
+      "fn": sort_peak_mcc, "show": data['options']['mcc']}
+  ],
+};
+
 pre_load_setup();
 
 
@@ -967,34 +1003,10 @@ function sort_motif_total_sites(m1, m2) {
  */
 function motif_sort_cmp(index) {
   "use strict";
-  switch (index) {
-    case 0:
-      return sort_motif_evalue;
-    case 1:
-      return sort_motif_fisherpv;
-    case 2:
-      return sort_motif_center;
-    case 3:
-      return sort_motif_spread;
-    case 4:
-      return sort_motif_sites;
-    case 5:
-      return sort_motif_neg_pvalue;
-    case 6:
-      return sort_motif_neg_sites;
-    case 7:
-      return sort_motif_mcc;
-    case 9:
-      return sort_motif_total_sites;
-    case 10:
-      return sort_motif_probability;
-    case 11:
-      return sort_motif_id;
-    case 12:
-      return sort_motif_alt;
-    default:
-      return sort_motif_evalue;
+  if (index > 0 && index < sort_table["motif"].length) {
+    return sort_table["motif"][index]["fn"];
   }
+  return sort_motif_evalue;
 }
 
 /*
@@ -1075,26 +1087,10 @@ function sort_peak_neg_sites(p1, p2) {
 
 function peak_sort_cmp(index) {
   "use strict";
-  switch (index) {
-    case 0:
-      return sort_peak_evalue;
-    case 1:
-      return sort_peak_fisherpv;
-    case 2:
-      return sort_peak_center;
-    case 3:
-      return sort_peak_spread;
-    case 4:
-      return sort_peak_sites;
-    case 5:
-      return sort_peak_neg_pvalue;
-    case 6:
-      return sort_peak_neg_sites;
-    case 7:
-      return sort_peak_mcc;
-    default:
-      return sort_peak_evalue;
+  if (index > 0 && index < sort_table["region"].length) {
+    return sort_table["region"][index]["fn"];
   }
+  return sort_peak_evalue;
 }
 
 /*
@@ -1721,3 +1717,67 @@ function make_MP_graph2(ctx, width, height) {
   peak_highlight.style.height = (graph_metrics.bottom_edge - graph_metrics.top_edge) + "px";
 }
 
+function sync_sort_selection () {
+  "use strict";
+  var i, mapper, motif_sort, region_sort;
+  motif_sort = $("motif_sort");
+  region_sort = $("peak_sort");
+  if (typeof sync_sort_selection.mapper === "undefined") {
+    var id2idx;
+    // first map region id to index
+    id2idx = {};
+    for (i = 0; i < region_sort.options.length; i++) {
+      id2idx[sort_table["region"][parseInt(region_sort.options[i].value, 10)]["id"]] = i;
+    }
+    // now generate a mapping of index in motif sort to index in region sort
+    mapper = [];
+    for (i = 0; i < motif_sort.options.length; i++) {
+      mapper[i] = id2idx[sort_table["motif"][parseInt(motif_sort.options[i].value, 10)]["pair"]];
+    }
+    sync_sort_selection.mapper = mapper;
+  } else {
+    mapper = sync_sort_selection.mapper;
+  }
+  if (!$('allow_peak_sort').checked) {
+    region_sort.selectedIndex = mapper[motif_sort.selectedIndex];
+  }
+}
+
+function populate_sort_list (sellist, items) {
+  var i, j, item, opt, priority, selected;
+  priority = 0;
+  selected = 0;
+  for (i = 0, j = 0; i < items.length; i++) {
+    item = items[i];
+    if (typeof item["show"] === 'undefined' || item["show"]) {
+      opt = document.createElement("option");
+      opt.innerHTML = item["name"];
+      opt.value = i;
+      sellist.add(opt, null);
+      if (typeof item["priority"] !== 'undefined' && item["priority"] > priority) {
+        selected = j;
+        priority = item["priority"];
+      }
+      j++;
+    }
+  }
+  sellist.selectedIndex = selected;
+}
+
+function populate_sort_lists() {
+  "use strict";
+  var i, motif_sort, region_sort, motif_sort_list, region_sort_list;
+  motif_sort = $("motif_sort");
+  region_sort = $("peak_sort");
+  try {motif_sort.removeEventListener("click", sync_sort_selection, false);} catch (e) {}
+  try {motif_sort.removeEventListener("change", sync_sort_selection, false);} catch (e) {}
+  for (i = motif_sort.options.length-1; i >= 0; i--) motif_sort.remove(i);
+  for (i = region_sort.options.length-1; i >= 0; i--) region_sort.remove(i);
+  motif_sort_list = sort_table["motif"];
+  region_sort_list = sort_table["region"];
+  populate_sort_list(motif_sort, motif_sort_list);
+  populate_sort_list(region_sort, region_sort_list);
+  sync_sort_selection();
+  motif_sort.addEventListener("click", sync_sort_selection, false);
+  motif_sort.addEventListener("change", sync_sort_selection, false);
+}

@@ -599,60 +599,17 @@
                 onclick="help_popup(this, 'pop_sorting')"></div></h5>
             <div>
               <label for="motif_sort">Motifs:&nbsp;&nbsp; </label>
-              <select id="motif_sort" onclick="if (! $('allow_peak_sort').checked) {sel=parseInt($('motif_sort').value); if (sel>7) sel=0; $('peak_sort')[sel].selected = true;}">
-                <option value="0" selected><i>E</i>-value</option>
-                <option value="1">Fisher <i>E</i>-value</option>
-                <option value="2">Region Center</option>
-                <option value="3">Region Width</option>
-                <option value="4">Region Matches</option>
-		<option value="5"><i>p</i>-value (Neg Data)</option>
-		<option value="6">Region Matches in (Neg Data)</option>
-                <option value="7">Matthew's Correlation Coefficient </option>
-		<!-- Below here are per motif only -->
-                <option value="8">Total Matches</option>
-                <option value="9">Max Probability</option>
-                <option value="10">ID</option>
-                <option value="11">Name</option>
-              </select>
+              <select id="motif_sort"></select>
             </div>
             <div id="box_peak_sort">
               <input type="checkbox" id="allow_peak_sort" value="1" 
               onclick="toggle_filter(this, 'peak_sort')">
               <label for="peak_sort" 
                 onclick="enable_filter('allow_peak_sort', 'peak_sort')"
-		>Regions: </label>
-		<select id="peak_sort" disabled>
-		  <option value="0" selected><i>E</i>-value</option>
-		  <option value="1">Fisher <i>E</i>-value</option>
-		  <option value="2">Region Center</option>
-		  <option value="3">Region Width</option>
-		  <option value="4">Region Matches</option>
-		  <option value="5"><i>p</i>-value (Neg Data)</option>
-		  <option value="6">Region Matches in (Neg Data)</option>
-		  <option value="7">Matthew's Correlation Coefficient </option>
-		</select>
+                >Regions: </label>
+		          <select id="peak_sort" disabled></select>
             </div>
-            <script>
-	      // Remove irrelevant menu entries:
-              // note the numbers below refer to the position in the list
-              // not the value property! They only match by coincidence.
-              if (!data['options']['mcc']) {
-                $('motif_sort')[7].style.display= 'none';//MCC
-                $('peak_sort')[7].style.display= 'none';//MCC
-              }
-              if (!data['options']['neg_sequences']) {
-                $('motif_sort')[1].style.display = 'none'; //Fisher pv
-                $('motif_sort')[5].style.display = 'none'; //pv in neg
-                $('motif_sort')[6].style.display = 'none'; //matches in neg
-                $('peak_sort')[1].style.display = 'none'; //Fisher pv
-                $('peak_sort')[5].style.display = 'none'; //pv in neg
-                $('peak_sort')[6].style.display = 'none'; //matches in neg
-              }
-              if (data['options']['neg_sequences'] && !data['options']['disc']) {
-                $('motif_sort')[1].selected = true; //Fisher pv
-                $('peak_sort')[1].selected = true; //Fisher pv
-              }
-            </script>
+            <script>populate_sort_lists();</script>
           </div>
           <div>
             <input type="button" value="Update" onclick="make_CEM_table()">
