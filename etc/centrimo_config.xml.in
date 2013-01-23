@@ -60,12 +60,10 @@
           <tag>-noseq</tag>
           <textDesc>Don't Store Seq IDs</textDesc>
           <default>false</default>
+        </flag>
       </flags>
       <taggedParams>
         <separator> </separator>
-        <param>
-          <id>local</id>
-        </param>
         <param>
           <id>score</id>
           <tag>-score</tag>
