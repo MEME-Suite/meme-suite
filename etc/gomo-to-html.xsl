@@ -105,7 +105,7 @@
   
   <xsl:template name="top">
     <div class="pad1">
-      <h1><img src="{$site_url}/images/gomo_logo.png" alt="GOMO" /></h1>
+      <h1><img src="{$site_url}/doc/images/gomo_logo.png" alt="GOMO" /></h1>
       <p>
         For further information on how to interpret these results or to get a 
         copy of the MEME software please access<a href="http://meme.sdsc.edu">
