@@ -56,6 +56,9 @@ my $url_pattern = "";
 my $use_descr_as_name = 0;
 my $help = 0;
 
+# duplicates
+my %dup_check = ();
+
 GetOptions("skip=s" => sub {$skips{$_[1]} = 1}, "bg=s" => \$bg_file, 
   "pseudo=f" => \$pseudo_total, "logodds" => \$print_logodds, 
   "url=s" => \$url_pattern, "id" => \$use_descr_as_name, "h" => \$help) or pod2usage(2);
@@ -116,7 +119,19 @@ sub conditional_motif_output {
       } else {
         $url =~ s/MOTIF_NAME/$motif_name/g;
       }
-      my ($motif, $errors) = matrix_to_intern(\%bg, $motif_matrix, 'row', $sites, $pseudo_total, id => $motif_name, alt => $motif_alt, url => $url);
+      # check for duplicate motif names
+      if ($dup_check{$motif_name}) {
+        my $seen = $dup_check{$motif_name};
+        while ($dup_check{$motif_name . "_" . ($seen + 1)}) {
+          $seen++;
+        }
+        $dup_check{$motif_name} = $seen + 1;
+        $motif_name .= "_" . ($seen + 1);
+      }
+      $dup_check{$motif_name} = 1;
+
+      my ($motif, $errors) = matrix_to_intern(\%bg, $motif_matrix, 'row', 
+        $sites, $pseudo_total, id => $motif_name, alt => $motif_alt, url => $url);
       print(STDERR join("\n", @{$errors}), "\n") if @{$errors};
       $motifs{$motif_name} = $motif if $motif;
     }

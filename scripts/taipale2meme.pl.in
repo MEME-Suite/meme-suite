@@ -26,9 +26,9 @@ taipale2meme - Process tab separated value files that have been exported from sp
 taipale2meme [options]
 
  Options:
-  [-nc <c>]*		  file columns from which to create motif names 
-			  by joining with "_"; default: first non-empty column
-  [-oc <c>]*		  omit PWM if this column not empty
+  [-nc <c>]*              file columns from which to create motif names 
+                          by joining with "_"; default: first non-empty column
+  [-oc <c>]*              omit PWM if this column not empty
   -postfix <append>       text to append to motif names.
   -strands 1|2            print '+ -' or '+' on the MEME strand line;
                           default: 2 (prints '+ -')
@@ -96,6 +96,8 @@ my $num_motifs = 0;
 # get the background model
 my %bg = &read_background_file($is_dna, $bg_file);
 
+my %dup_check = ();
+
 while (<>) {
   chomp;
   # skip blank lines
@@ -111,10 +113,10 @@ while (<>) {
     if (scalar(@name_cols)==0) {
       # name is first non-empty column
       foreach (split(/\t/,$l5l[0])) {
-	if ($_ =~ m/^(["']?)(.+)\1$/) {
-	  $name = $2;
-	  last;
-	}
+        if ($_ =~ m/^(["']?)(.+)\1$/) {
+          $name = $2;
+          last;
+        }
       } 
     } else {
       my $col = 0;
@@ -123,13 +125,23 @@ while (<>) {
       foreach my $col (@name_cols) {
         $_ = $fields[$col-1];
         if ($_ =~ m/^(["']?)(.+)\1$/) {
-	  $name .= $name ? "_$2" : $2;
+          $name .= $name ? "_$2" : $2;
         }
         #printf STDERR "col $col name $name\n";
       }
     }
     die("Missing motif name!\n") if ($name eq "");
     $name .= $postfix;
+
+    if ($dup_check{$name}) {
+      my $seen = $dup_check{$name};
+      while ($dup_check{$name . "_" . ($seen + 1)}) {
+        $seen++;
+      }
+      $dup_check{$name} = $seen + 1;
+      $name .= "_" . ($seen + 1);
+    }
+    $dup_check{$name} = 1;
 
     # check that "omit" fields are empty
     my $keep = 1;
@@ -147,11 +159,12 @@ while (<>) {
       # extract the PSPM and convert it
       my $matrix = "";
       for (my $i = 1; $i < 5; $i++) {
-	my $line = $l5l[$i];
-	$line =~ s/^(["']?)[aAcCgGtT]\1\t//;
-	$matrix .= $line . "\n";
+        my $line = $l5l[$i];
+        $line =~ s/^(["']?)[aAcCgGtT]\1\t//;
+        $matrix .= $line . "\n";
       }
-      my ($motif, $errors) = matrix_to_intern(\%bg, $matrix, 'col', $sites, $pseudo_total, rescale => 1, id => $name, url => $url);
+      my ($motif, $errors) = matrix_to_intern(\%bg, $matrix, 'col', $sites,
+      $pseudo_total, rescale => 1, id => $name, url => $url);
       print STDERR join("\n", @{$errors}), "\n" if @{$errors};
       print intern_to_meme($motif, $print_logodds, 1, !($num_motifs++)) if $motif;
     }
