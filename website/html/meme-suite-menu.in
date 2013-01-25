@@ -33,7 +33,7 @@ function make_items(html_path) {
       ['Downloads', html_path+'downloads.html',
         ['Download MEME Suite Software', html_path+'meme-download.html'],
         ['Copyright', html_path+'COPYRIGHT.html'],
-        ['Commercial Licenses', 'http://invent.ucsd.edu/technology/cases/2010/SD2010-808.shtml']
+        ['Commercial Licenses', 'http://invent.ucsd.edu/technology/cases/2010/documents/MEME4_0_Jun_28_2011.pdf']
       ],
       ['User Support', html_path+'resources.html',
         ['Q&A Forum', 'https://groups.google.com/forum/#!forum/meme-suite'],
