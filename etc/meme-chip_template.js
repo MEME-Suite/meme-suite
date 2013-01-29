@@ -256,7 +256,7 @@ function make_clustered_motifs(container) {
     tbl.appendChild(thead);
     var rhead = thead.insertRow(thead.rows.length);
     add_text_header_cell(rhead, "Motif Found");
-    add_text_header_cell(rhead, "Discovery/Enrichment Program", "pop_source");
+    add_text_header_cell(rhead, "Discovery/\u200BEnrichment Program", "pop_source");
     add_text_header_cell(rhead, "E-value", "pop_ev");
     add_text_header_cell(rhead, "Known or Similar Motifs", "pop_tomtom", "col_known_motifs");
     add_text_header_cell(rhead, "Distribution", "pop_centrimo", "col_distribution");
