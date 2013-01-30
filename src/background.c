@@ -16,6 +16,8 @@
 #include "background.h"
 #include "hash_alph.h"
 
+#include <assert.h>
+
 /* index from ASCII to integer and back */
 static int a2i_index[MAXASCII];
 static int i2a_index[MAXASCII];
@@ -71,53 +73,49 @@ static double *get_cond_prob (
 
 /***************************************************************************/
 /*
-	read_markov_model
+        read_markov_model
 
-	Read a file of tuple probabilities defining a Markov model.  
-	Check that all required tuples are present.  
+        Read a file of tuple probabilities defining a Markov model.  
+        Check that all required tuples are present.  
 
-	File must have format:
-		[<tuple> <p>]+
-	and may have comment lines beginning with "#" in column 1.
+        File must have format:
+                [<tuple> <p>]+
+        and may have comment lines beginning with "#" in column 1.
 
-	If the freq is not NULL, uses the 0-order
-	frequencies in freq as the model, after adding X if requested.
+        If the freq is not NULL, uses the 0-order
+        frequencies in freq as the model, after adding X if requested.
 
-	Sets the order of the model.
+        Sets the order of the model.
 
-	Returns array: 
-		cp[s2i(wa)] = Pr(a | w)
-	where "a" is a character and "w" is a string.
-	The 0-order probabilities are in positions 0..alength-1 of the
-	array.
+        Returns array: 
+                cp[s2i(wa)] = Pr(a | w)
+        where "a" is a character and "w" is a string.
+        The 0-order probabilities are in positions 0..alength-1 of the
+        array.
 
 */
 /***************************************************************************/
 double *read_markov_model( 
-  char *pfile, 					/* name of probability file */
-  double *freq,					/* letter frequencies */
-  char *alpha,					/* alphabet expected */
-  BOOLEAN add_x,				/* add x-tuples if TRUE */
-  BOOLEAN rc,					/* average reverse complements*/
-  int *order					/* order of model read */
+  char *pfile,                                         /* name of probability file */
+  double *freq,                                        /* letter frequencies */
+  char *alpha,                                        /* alphabet expected */
+  BOOLEAN add_x,                                /* add x-tuples if TRUE */
+  BOOLEAN rc,                                        /* average reverse complements*/
+  int *order                                        /* order of model read */
 ) 
 {
-  int i;					/* index into array */
-  double a_p[MAX_BACK_SIZE];			/* tuple-prob array */
-  double *a_cp; 				/* conditional prob. array */
-  FILE *pfilep;					/* file pointer to file */
-  char *line;					/* line buffer */
-  char **fields;				/* fields of line */
-  int nfields;					/* number of fields in line */
-  int line_no = 0;				/* line number */
-  char *tuple;					/* the tuple */
-  double p;					/* the probability */
-  int maxw = 0;					/* maximum tuple width */
-  int alen = strlen(alpha);			/* length of alphabet */
-  int ntuples;					/* number of tuples */
+  int i, nfields, line_no, maxw, alen, ntuples;
+  double *a_p, *a_cp, p;
+  FILE *pfilep;
+  char *line, **fields, *tuple;
+
+  line_no = 0;
+  maxw = 0;
+  alen = strlen(alpha);
   a_cp = NULL;
   line = NULL;
   fields = NULL;
+
   /* check input */
   if (!pfile && !freq) {
     fprintf(stderr, "read_markov_model error: specify pfile or freq\n");
@@ -138,10 +136,10 @@ double *read_markov_model(
   setup_index(alpha);
 
   /* use the frequencies if given */
-  if (freq) {					/* frequencies given */
+  if (freq) {                                        /* frequencies given */
     Resize(a_cp, alen, double);
     for (i=0; i<alen-add_x; i++) RND(freq[i], 8, a_cp[i]);
-    if (add_x) a_cp[i] = 1.0;			/* Pr(X) */
+    if (add_x) a_cp[i] = 1.0;                        /* Pr(X) */
     /* average reverse complement probabilities together if requested */
     if (rc) average_rc(add_x, a_cp, 1, "", 0, alpha); 
     // cleanup before return
@@ -150,7 +148,8 @@ double *read_markov_model(
   }
 
   /* initialize probability array */
-  for (i=0; i<MAX_BACK_SIZE; i++) a_p[i] = -1;
+  a_p = NULL;
+  ntuples = 0;
 
   /* read in the probabilities and save indexed by uppercase tuple name */
   if (!(pfilep = fopen(pfile, "r"))) {
@@ -158,14 +157,13 @@ double *read_markov_model(
     exit(1);
   }
 
-  /*fprintf(stderr, "Reading background probabilities...\n");*/
-  while (1) {					/* read file */
+  while (1) {                             /* read file */
     int len, index;
     line_no++;
-    Getline(pfilep, line, len);			/* read next line */
-    if (!line) break;				/* at EOF */
-    if (line[0] == '#') continue;		/* skip comments */
-    Split(line, fields, nfields);		/* get tuple and prob */
+    Getline(pfilep, line, len);           /* read next line */
+    if (!line) break;                     /* at EOF */
+    if (line[0] == '#') continue;         /* skip comments */
+    Split(line, fields, nfields);         /* get tuple and prob */
     if (nfields != 2) {
       fprintf(stderr, 
         "Formatting error in file %s line %d: %s\n", pfile, line_no, line);
@@ -182,20 +180,27 @@ double *read_markov_model(
           "on line %d.\n", tuple, pfile, line_no);
       exit(1);
     }
-    len = strlen(tuple);
-    maxw = MAX(len, maxw);
     index = s2i(tuple);
     if (index < 0) {
       fprintf(stderr, "Illegal character in word `%s' in file %s line %d: %s\n",
         tuple, pfile, line_no, line);
       exit(1);
     }
-    if (index >= MAX_BACK_SIZE) {
-      for (i=1, ntuples=0; i<=maxw; i++) ntuples+= pow(alen, i);
-      fprintf(stderr, "Background model too large.  Use smaller model or increase \nMAX_BACK_SIZE to at least %d in background.h and recompile.\n", ntuples);
-      exit(1);
+    // check if we need to expand the storage allocated
+    len = strlen(tuple);
+    if (len > maxw) {
+      int new_ntuples;
+      // calculate the new size needed
+      for (i = maxw+1, new_ntuples = ntuples; i <= len; i++) new_ntuples += pow(alen, i);
+      // resize and initilize new section to -1
+      Resize(a_p, new_ntuples, double);
+      for (i = ntuples; i < new_ntuples; i++) a_p[i] = -1;
+      // record the new sizes
+      maxw = len;
+      ntuples = new_ntuples;
     }
-    a_p[index] = p;				/* store probability */
+    assert(index < ntuples);
+    a_p[index] = p; // store probability
   }
   fclose(pfilep);
 
@@ -207,7 +212,7 @@ double *read_markov_model(
     exit(1);
   }
 
-  *order = maxw - 1;				/* order of Markov model */
+  *order = maxw - 1; /* order of Markov model */
 
   /* average reverse complement probabilities together if requested */
   if (rc) average_rc(add_x, a_p, maxw, "", 0, alpha); 
@@ -228,8 +233,9 @@ double *read_markov_model(
 
   // cleanup before return
   if (add_x) free(alpha);
+  free(a_p);
 
-  return(a_cp);					/* return conditionals */
+  return(a_cp);                                        /* return conditionals */
 } /* read_markov_model */
 
 /***************************************************************************/
