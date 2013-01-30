@@ -405,7 +405,7 @@ AC_ARG_WITH(
     maxtime,
     [  --with-maxtime=TIME     Set wall time limit (sec) a web-submitted job may use. Default 7200.],
     [MAXTIME=$withval],
-    [MAXTIME="7200"])
+    [MAXTIME="18000"])
 
 AM_CONDITIONAL(METAMEME_EXTERNAL, test ["$CONVERT" != "" -a "$DOT" != ""])
 CFLAGS="$CFLAGS $DEBUG_FLAGS $OPT_FLAGS"
