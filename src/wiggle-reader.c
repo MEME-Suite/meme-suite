@@ -446,6 +446,7 @@ BOOLEAN_T go_to_next_sequence_in_wiggle(
         break;
       }
     }
+    myfree(line);
   }
 
   myfree(line);

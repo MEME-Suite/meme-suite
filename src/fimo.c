@@ -772,8 +772,8 @@ static long fimo_score_sequence(
   // Count reminaing positions in the sequence.
   num_positions += get_num_read_into_data_block(seq_block);
 
-  myfree(seq_block);
-  myfree(prior_block);
+  free_data_block(seq_block);
+  free_data_block(prior_block);
   myfree(fasta_seq_name);
 
   return  num_positions;
