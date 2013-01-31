@@ -114,11 +114,7 @@ sub conditional_motif_output {
       $num_skipped++;
     } else {
       my $url = $url_pattern;
-      if ($motif_alt ne "") {
-        $url =~ s/MOTIF_NAME/$motif_alt/g;
-      } else {
-        $url =~ s/MOTIF_NAME/$motif_name/g;
-      }
+      $url =~ s/MOTIF_NAME/$motif_name/g;
       # check for duplicate motif names
       if ($dup_check{$motif_name}) {
         my $seen = $dup_check{$motif_name};
