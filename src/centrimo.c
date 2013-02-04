@@ -50,47 +50,51 @@ const char* CENTRIMO_USAGE =
   "   Options:\n"
   "     --o <output dir>         output directory; default: 'centrimo_out'\n"
   "     --oc <output dir>        allow overwriting; default: 'centrimo_out'\n"
+  "     --neg <fasta file>       plot motif distributions in this set as well\n"
+  "                                and compare enrichment of the best regions\n"
+  "                                in the <sequence file> (positive set) with\n"
+  "                                the same regions in these sequences\n"
+  "                                (negative set) using the Fisher exact test\n"
   "     --bgfile <background>    background frequency model for PWMs;\n"
-  "                               default: base frequencies in input sequences\n"
-  "     --seqlen <length>        use sequences with this length; default: use\n"
-  "                               sequences with the same length as the first\n"
-  "     --motif <ID>             only scan with this motif; options may be\n"
-  "                               repeated to specify more than one motif;\n"
-  "                               default: scan with all motifs\n"
-  "     --motif-pseudo <pseudo>  pseudo-count to use creating PWMs;\n"
-  "                               default: %.3g\n"
-  "     --score <S>              score threshold for PWMs, in bits;\n"
-  "                               sequences without a site with score >= <S>\n"
-  "                               are ignored;\n"
-  "                               default: %.1g\n"
-  "     --optimize_score         search for optimized score above the threshold\n"
-  "                               given by '--score' argument. Slow computation\n"
-  "                               due to multiple tests.\n"
-  "                               default: use fixed score threshold\n"
-  "     --ethresh <thresh>       evalue threshold for including in results;\n"
-  "                               default: %g\n"
-  "     --maxreg <width>         maximum width of any region to consider;\n"
-  "                               default: use the sequence length\n"
-  "     --norc                   do not scan with the reverse complement motif\n"
-  "     --flip                   'flip' of sequences so that matches on the \n"
-  "                               reverse strand are 'reflected' around center;\n"
-  "                               default: do not flip sequences\n"
-  "     --desc <description>     include the description in the output;\n"
-  "                               default: no description\n"
-  "     --dfile <desc file>      use the file content as the description;\n"
-  "                               default: no description\n"
+  "                                default: base frequencies in input sequences\n"
   "     --local                  compute the enrichment of all regions;\n"
-  "                               default: compute enrichment of central regions only\n"
+  "                                default: enrichment of central regions only\n"
+  "     --maxreg <width>         maximum width of any region to consider;\n"
+  "                                default: use the sequence length\n"
+  "     --score <S>              score threshold for PWMs, in bits;\n"
+  "                                sequences without a site with score >= <S>\n"
+  "                                are ignored;\n"
+  "                                default: %.1g\n"
+  "     --optimize_score         search for optimized score above the threshold\n"
+  "                                given by '--score' argument. Slow computation\n"
+  "                                due to multiple tests.\n"
+  "                                default: use fixed score threshold\n"
+  "     --norc                   do not scan with the reverse complement motif\n"
+  "     --sep                    scan separately with reverse complement motif;\n"
+  "                                (requires --norc)\n"
+  "     --flip                   'flip' of sequences so that matches on the \n"
+  "                                reverse strand are 'reflected' around center;\n"
+  "                                default: do not flip sequences\n"
+  "     --seqlen <length>        use sequences with this length; default: use\n"
+  "                                sequences with the same length as the first\n"
+  "     --motif <ID>             only scan with this motif; options may be\n"
+  "                                repeated to specify more than one motif;\n"
+  "                                default: scan with all motifs\n"
+  "     --motif-pseudo <pseudo>  pseudo-count to use creating PWMs;\n"
+  "                                default: %.3g\n"
+  "     --ethresh <thresh>       evalue threshold for including in results;\n"
+  "                                default: %g\n"
+  "     --desc <description>     include the description in the output;\n"
+  "                                default: no description\n"
+  "     --dfile <desc file>      use the file content as the description;\n"
+  "                                default: no description\n"
   "     --noseq                  do not store sequence IDs in HTML output;\n"
-  "                               default: IDs are stored in the HTML output\n"
-  "     --neg <fasta file>       plot a negative set of sequences against the\n"
-  "                               positive set\n"
+  "                                default: IDs are stored in the HTML output\n"
   "     --disc                   use the Fisher exact test instead of the\n"
-  "                               Binomial test to compare the control and\n"
-  "                               the treatment (requires --neg <fasta file>);\n"
-  "                               default: compute enrichment in positive sequences\n"
+  "                                binomial test to compare the control and\n"
+  "                                the treatment (requires --neg <fasta file>)\n"
   "     --verbosity [1|2|3|4]    verbosity of output: 1 (quiet) - 4 (dump);\n"
-  "                               default: %d\n"
+  "                                default: %d\n"
   "\n";
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
@@ -113,6 +117,7 @@ typedef struct options {
 
   BOOLEAN_T allow_clobber; // Allow overwriting of files in output directory.
   BOOLEAN_T scan_both_strands; // Scan forward and reverse strands.
+  BOOLEAN_T scan_separately; // Scan with reverse complement motif separately
   BOOLEAN_T flip; // score given and RC strand with given motif
   BOOLEAN_T local; // Compute the enrichment of all bins
   BOOLEAN_T noseq; // Do not store sequences in HTML output
@@ -294,7 +299,7 @@ static void cleanup_options(CENTRIMO_OPTIONS_T *options) {
 static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *options) {
 
   // Define command line options.
-  const int num_options = 20;
+  const int num_options = 21;
   cmdoption const centrimo_options[] = { 
     {"bgfile", REQUIRED_VALUE}, 
     {"o", REQUIRED_VALUE}, 
@@ -306,6 +311,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     {"ethresh", REQUIRED_VALUE},
     {"maxreg", REQUIRED_VALUE},
     {"norc", NO_VALUE},
+    {"sep", NO_VALUE},
     {"flip", NO_VALUE},
     {"noflip", NO_VALUE}, // do nothing, maintain backwards compatibility
     {"desc", REQUIRED_VALUE},
@@ -324,6 +330,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   options->alphabet = DNA_ALPH;
   options->allow_clobber = TRUE;
   options->scan_both_strands = TRUE;
+  options->scan_separately = FALSE;
   options->flip = FALSE;
   options->local = FALSE;
   options->noseq = FALSE;
@@ -389,6 +396,9 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     else if (strcmp(option_name, "norc") == 0) {
       options->scan_both_strands = FALSE;
     }
+    else if (strcmp(option_name, "sep") == 0) {
+      options->scan_separately = TRUE;
+    }
     else if (strcmp(option_name, "flip") == 0) {
       options->flip = TRUE;
     }
@@ -443,6 +453,12 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   // Must have sequence and motif file names
   if (argc < option_index + 2) {
     fputs("Sequences and motifs are both required\n", stderr);
+    fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
+        DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
+    exit(EXIT_FAILURE);
+  }
+  if (options->scan_separately && options->scan_both_strands) {
+    fputs("You must specify --norc when you specificify --sep.\n", stderr);
     fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
         DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
     exit(EXIT_FAILURE);
@@ -799,7 +815,7 @@ static void output_site_counts(FILE* fh, int sequence_length, MOTIF_DB_T* db,
   // vars
   int i, w, end;
   char *alt;
-  fprintf(fh, "DB %d MOTIF\t%s", db->id, get_motif_id(motif));
+  fprintf(fh, "DB %d MOTIF\t%s", db->id, get_motif_st_id(motif));
   alt = get_motif_id2(motif);
   if (alt[0]) fprintf(fh, "\t%s", alt);
   fprintf(fh, "\n");
@@ -852,6 +868,7 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
   jsonwr_lng_prop(json, "maxbin", options->max_win);
   jsonwr_bool_prop(json, "local", options->local);
   jsonwr_bool_prop(json, "norc", !options->scan_both_strands);
+  jsonwr_bool_prop(json, "sep", !options->scan_separately);
   jsonwr_bool_prop(json, "flip", options->flip);
   jsonwr_bool_prop(json, "noseq", options->noseq);
   jsonwr_bool_prop(json, "neg_sequences", options->neg_sequences);
@@ -912,7 +929,7 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
 static void output_motif_json(JSONWR_T* json, int sequence_length,
     MOTIF_STATS_T *stats, SITE_COUNTS_T* counts, SITE_COUNTS_T* neg_counts,
     BOOLEAN_T store_sequences, BOOLEAN_T negative_sequences,
-    BOOLEAN_T discriminative, BOOLEAN_T mcc) {
+    BOOLEAN_T discriminative, BOOLEAN_T mcc, BOOLEAN scan_separately) {
   WIN_STATS_T *window;
   MOTIF_T *motif;
   MATRIX_T *freqs;
@@ -923,7 +940,7 @@ static void output_motif_json(JSONWR_T* json, int sequence_length,
   asize = alph_size(get_motif_alph(motif), ALPH_SIZE);
   jsonwr_start_object_value(json);
   jsonwr_lng_prop(json, "db", stats->db->id);
-  jsonwr_str_prop(json, "id", get_motif_id(motif));
+  jsonwr_str_prop(json, "id", scan_separately ? get_motif_st_id(motif) : get_motif_id(motif));
   if (*(get_motif_id2(motif))) jsonwr_str_prop(json, "alt", get_motif_id2(motif));
   mlen = get_motif_length(motif);
   jsonwr_lng_prop(json, "len", mlen);
@@ -1080,7 +1097,7 @@ static void output_centrimo_text(FILE* text_file, MOTIF_STATS_T* stats,
   // write the motif DB
   fprintf(text_file, "%4d\t", db->id + 1);
   // write the motif name and alternate name, pad it so things nicely align
-  pad = 30 - strlen(get_motif_id(motif)) - 1;
+  pad = 30 - strlen(get_motif_st_id(motif)) - 1;
   if (pad < 0) pad = 0;
   fprintf(text_file, "%s %-*s\t", get_motif_id(motif), pad, get_motif_id2(motif));
   // write the best window E-value
@@ -1140,7 +1157,8 @@ static void read_sequences(ALPH_T alph, char *seq_file_name,
  * Read a motif database
  *************************************************************************/
 static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source,
-    ARRAY_T** bg, double pseudocount, RBTREE_T *selected, ALPH_T alph) {
+    ARRAY_T** bg, double pseudocount, RBTREE_T *selected, ALPH_T alph, 
+    BOOLEAN scan_separately) {
   // vars
   int read_motifs, i;
   MOTIF_DB_T* motifdb;
@@ -1185,6 +1203,9 @@ static MOTIF_DB_T* read_motifs(int id, char* motif_source, char* bg_source,
     }
   }
   rbtree_destroy(seen);
+
+  // Add reverse complements if scanning strands separately
+  if (scan_separately) add_reverse_complements(motifs);
 
   arraylst_fit(motifs);
   if (read_motifs > 0) {
@@ -1680,7 +1701,7 @@ int main(int argc, char *argv[]) {
     char* db_source;
     db_source = (char*) arraylst_get(i, options.motif_sources);
     dbs[i] = read_motifs(i, db_source, options.bg_source, &bg_freqs, 
-        options.pseudocount, options.selected_motifs, options.alphabet);
+        options.pseudocount, options.selected_motifs, options.alphabet, options.scan_separately);
     motifN += arraylst_size(dbs[i]->motifs);
   }
   // convert the evalue threshold into a pvalue threshold
@@ -1724,7 +1745,7 @@ int main(int argc, char *argv[]) {
     for (motif_i = 0; motif_i < arraylst_size(db->motifs); motif_i++, i++) {
       motif = (MOTIF_T *) arraylst_get(motif_i, db->motifs);
       DEBUG_FMT(NORMAL_VERBOSE, "Using motif %s (%d/%d) of width %d.\n", 
-          get_motif_id(motif), i, motifN, get_motif_length(motif));
+          options.scan_separately ? get_motif_st_id(motif) : get_motif_id(motif), i, motifN, get_motif_length(motif));
       // create the pssm
       pos_pssm = make_pssm(bg_freqs, motif);
       // If required, do the same for the reverse complement motif.
@@ -1753,7 +1774,7 @@ int main(int argc, char *argv[]) {
         if (json) {
           output_motif_json(json, seqlen, motif_stats, buffers.pos_counts, 
               buffers.neg_counts, !options.noseq, options.neg_sequences, 
-              options.disc, options.mcc); // Write values into HTML file
+              options.disc, options.mcc, options.scan_separately); // Write values into HTML file
         }
         output_site_counts(sites_file, seqlen, db, motif, buffers.pos_counts);
         output_centrimo_text(text_out, motif_stats, motifN, seqlen);
