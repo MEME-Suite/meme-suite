@@ -221,7 +221,10 @@ BOOLEAN_T parse_genomic_coordinates_helper(
 
   if (first_time == TRUE) {
     // Initialize regular express for extracting chromsome coordinates;
-    // Expected format is name:start-stop
+    // Expected format is based on fastaFromBed name:start-stop[(+|-)][_id]
+    // e.g., ">chr1:1000-1010(-)_xyz"
+    // FIXME: need to add Galaxy "Fetch sequence" format too: genome_name_start_stop_strand
+    // where strand is +|-.
     status = regcomp(
       &fasta_header_regex, 
       "([^[:space:]:]+):([[:digit:]]+)-([[:digit:]]+)", 
@@ -322,10 +325,14 @@ static BOOLEAN_T parse_seq_name(
 
   if (first_time == TRUE) {
     // Initialize regular express for extracting chromsome coordinates;
-    // Expected format is name:start-stop
+    // Expected format is based on fastaFromBed name:start-stop[(+|-)][_id]
+    // e.g., ">chr1:1000-1010(-)_xyz"
+    // FIXME: need to add Galaxy "Fetch sequence" format too: genome_name_start_stop_strand
+    // where strand is +|-.
     status = regcomp(
       &fasta_header_regex, 
       "([^[:space:]:]+)[[:space:]]*", 
+      "([^[:space:]:]+):([[:digit:]]+)-([[:digit:]]+)", 
       REG_EXTENDED | REG_ICASE | REG_NEWLINE
     );
 
