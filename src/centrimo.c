@@ -810,12 +810,13 @@ static void remove_redundant(ARRAYLST_T* windows) {
 /*************************************************************************
  * Output motif site counts
  *************************************************************************/
-static void output_site_counts(FILE* fh, int sequence_length, MOTIF_DB_T* db, 
-    MOTIF_T* motif, SITE_COUNTS_T* counts) {
+static void output_site_counts(FILE* fh, BOOLEAN_T scan_separately,
+    int sequence_length, MOTIF_DB_T* db, MOTIF_T* motif, SITE_COUNTS_T* counts) {
   // vars
   int i, w, end;
   char *alt;
-  fprintf(fh, "DB %d MOTIF\t%s", db->id, get_motif_st_id(motif));
+  fprintf(fh, "DB %d MOTIF\t%s", db->id, 
+      (scan_separately ? get_motif_st_id(motif) : get_motif_id(motif)));
   alt = get_motif_id2(motif);
   if (alt[0]) fprintf(fh, "\t%s", alt);
   fprintf(fh, "\n");
@@ -1075,15 +1076,17 @@ static FILE* start_centrimo_text(CENTRIMO_OPTIONS_T *options) {
 /*************************************************************************
  * CentriMo text (output motif stats)
  *************************************************************************/
-static void output_centrimo_text(FILE* text_file, MOTIF_STATS_T* stats,
-    int motifN, int sequence_length) {
+static void output_centrimo_text(FILE* text_file, BOOLEAN_T scan_separately,
+    MOTIF_STATS_T* stats, int motifN, int sequence_length) {
   //vars
   MOTIF_DB_T *db;
   MOTIF_T *motif;
   WIN_STATS_T *window;
   double log_motifN, actual_center, window_prob;
   int pad;
+  char* (*get_id)(MOTIF_T*);
 
+  get_id = (scan_separately ? get_motif_st_id : get_motif_id);
   log_motifN = log(motifN);
   motif = stats->motif;
   window = arraylst_get(0, stats->windows);
@@ -1097,9 +1100,9 @@ static void output_centrimo_text(FILE* text_file, MOTIF_STATS_T* stats,
   // write the motif DB
   fprintf(text_file, "%4d\t", db->id + 1);
   // write the motif name and alternate name, pad it so things nicely align
-  pad = 30 - strlen(get_motif_st_id(motif)) - 1;
+  pad = 30 - strlen(get_id(motif)) - 1;
   if (pad < 0) pad = 0;
-  fprintf(text_file, "%s %-*s\t", get_motif_id(motif), pad, get_motif_id2(motif));
+  fprintf(text_file, "%s %-*s\t", get_id(motif), pad, get_motif_id2(motif));
   // write the best window E-value
   print_log_value(text_file, window->log_adj_pvalue + log_motifN, 1);
   fputs("\t", text_file);
@@ -1776,8 +1779,8 @@ int main(int argc, char *argv[]) {
               buffers.neg_counts, !options.noseq, options.neg_sequences, 
               options.disc, options.mcc, options.scan_separately); // Write values into HTML file
         }
-        output_site_counts(sites_file, seqlen, db, motif, buffers.pos_counts);
-        output_centrimo_text(text_out, motif_stats, motifN, seqlen);
+        output_site_counts(sites_file, options.scan_separately, seqlen, db, motif, buffers.pos_counts);
+        output_centrimo_text(text_out, options.scan_separately, motif_stats, motifN, seqlen);
       }
       // Free memory associated with this motif.
       destroy_stats(motif_stats);
