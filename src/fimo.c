@@ -67,6 +67,7 @@ typedef struct options {
 
   BOOLEAN_T allow_clobber;      // Allow overwritting of files in output directory.
   BOOLEAN_T compute_qvalues;    // Compute q-values
+  BOOLEAN_T parse_genomic_coord;// Parse genomic coord. from seq. headers.
   BOOLEAN_T text_only;          // Generate only plain text output
   BOOLEAN_T max_strand;         // When scores available for both strands
                                 // print only the max of the two strands.
@@ -164,6 +165,7 @@ static void process_command_line(
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
     {"no-qvalue", NO_VALUE},
+    {"parse-genomic-coord", NO_VALUE},
     {"psp", REQUIRED_VALUE},
     {"prior-dist", REQUIRED_VALUE},
     {"qv-thresh", NO_VALUE},
@@ -190,6 +192,7 @@ static void process_command_line(
     "     --norc\n"
     "     --o <output dir> (default=fimo_out)\n"
     "     --oc <output dir> (default=fimo_out)\n"
+    "     --parse-genomic-coord\n"
     "     --psp <PSP filename> (default none)\n"
     "     --prior-dist <PSP distribution filename> (default none)\n"
     "     --qv-thresh\n"
@@ -207,6 +210,7 @@ static void process_command_line(
   options->allow_clobber = TRUE;
   options->compute_qvalues = TRUE;
   options->max_strand = FALSE;
+  options->parse_genomic_coord = FALSE;
   options->threshold_type = PV_THRESH;
   options->text_only = FALSE;
   options->scan_both_strands = TRUE;
@@ -295,6 +299,9 @@ static void process_command_line(
       // Set output directory with clobber
       options->output_dirname = option_value;
       options->allow_clobber = TRUE;
+    }
+    else if (strcmp(option_name, "parse-genomic-coord") == 0){
+      options->parse_genomic_coord = TRUE;
     }
     else if (strcmp(option_name, "thresh") == 0){
       options->output_threshold = atof(option_value);
@@ -765,8 +772,8 @@ static long fimo_score_sequence(
   // Count reminaing positions in the sequence.
   num_positions += get_num_read_into_data_block(seq_block);
 
-  myfree(seq_block);
-  myfree(prior_block);
+  free_data_block(seq_block);
+  if (prior_block) free_data_block(prior_block);
   myfree(fasta_seq_name);
 
   return  num_positions;
@@ -1013,6 +1020,12 @@ static  void print_settings_xml(
   fprintf(
     out,
     "<setting name=\"%s\">%s</setting>\n",
+    "parse genomic coord.",
+    boolean_to_string(options->parse_genomic_coord)
+  );
+  fprintf(
+    out,
+    "<setting name=\"%s\">%s</setting>\n",
     "text only",
     boolean_to_string(options->text_only)
   );
@@ -1255,8 +1268,11 @@ int main(int argc, char *argv[]) {
   fimo_read_motifs(&options, &num_motif_names, &motifs, &bg_freqs);
 
   // Set up sequence input
-  DATA_BLOCK_READER_T *fasta_reader 
-    = new_seq_reader_from_fasta(options.alphabet, options.seq_filename);
+  DATA_BLOCK_READER_T *fasta_reader = new_seq_reader_from_fasta(
+        options.parse_genomic_coord,
+        options.alphabet, 
+        options.seq_filename
+      );
 
   // Set up priors input
   DATA_BLOCK_READER_T *psp_reader = NULL;
@@ -1268,7 +1284,10 @@ int main(int argc, char *argv[]) {
       psp_reader = new_prior_reader_from_wig(options.psp_filename);
     }
     else {
-      psp_reader = new_prior_reader_from_psp(options.psp_filename);
+      psp_reader = new_prior_reader_from_psp(
+          options.parse_genomic_coord,
+          options.psp_filename
+        );
     }
     prior_dist = new_prior_dist(options.prior_distribution_filename);
   }

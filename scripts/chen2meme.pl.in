@@ -53,11 +53,15 @@ my $bg_file;
 my $pseudo_total = 0;
 my $print_logodds = 0;
 my $url_pattern = "";
+my $use_descr_as_name = 0;
 my $help = 0;
+
+# duplicates
+my %dup_check = ();
 
 GetOptions("skip=s" => sub {$skips{$_[1]} = 1}, "bg=s" => \$bg_file, 
   "pseudo=f" => \$pseudo_total, "logodds" => \$print_logodds, 
-  "url=s" => \$url_pattern, "h" => \$help) or pod2usage(2);
+  "url=s" => \$url_pattern, "id" => \$use_descr_as_name, "h" => \$help) or pod2usage(2);
 #check pseudo total
 pod2usage("Option -pseudo must have a positive value.") if ($pseudo_total < 0);
 #output help if requested
@@ -69,18 +73,21 @@ my %bg = &read_background_file($is_dna, $bg_file);
 # Read the input file.
 my $num_skipped = 0;
 my $num_motifs = 0;
-my (%motifs, $motif_name, $motif_matrix);
+my (%motifs, $motif_alt, $motif_name, $motif_matrix);
 while (<>) {
   chomp;
   # skip blank lines
   next if (/^\s*$/);
 
   if (/^>(\S+)/) {
-    my $next_id = $1;
+    my $next_name = $1;
+    my @fields = split;
+    my $next_alt = ($#fields > 0) ? $fields[1] : "";
     # create previous motif
     conditional_motif_output();
     # motif id line
-    $motif_name = $next_id;
+    $motif_name = $next_name;
+    $motif_alt = $next_alt;
     $motif_matrix = "";
   } else {
     $motif_matrix .= $_ . "\n";
@@ -103,12 +110,24 @@ print(STDERR "Skipped $num_skipped motifs.\n");
 
 sub conditional_motif_output {
   if ($motif_matrix) {
-    if ( defined($skips{$motif_name})) {
+    if (defined($skips{$motif_name})) {
       $num_skipped++;
     } else {
       my $url = $url_pattern;
       $url =~ s/MOTIF_NAME/$motif_name/g;
-      my ($motif, $errors) = matrix_to_intern(\%bg, $motif_matrix, 'row', $sites, $pseudo_total, id => $motif_name, url => $url);
+      # check for duplicate motif names
+      if ($dup_check{$motif_name}) {
+        my $seen = $dup_check{$motif_name};
+        while ($dup_check{$motif_name . "_" . ($seen + 1)}) {
+          $seen++;
+        }
+        $dup_check{$motif_name} = $seen + 1;
+        $motif_name .= "_" . ($seen + 1);
+      }
+      $dup_check{$motif_name} = 1;
+
+      my ($motif, $errors) = matrix_to_intern(\%bg, $motif_matrix, 'row', 
+        $sites, $pseudo_total, id => $motif_name, alt => $motif_alt, url => $url);
       print(STDERR join("\n", @{$errors}), "\n") if @{$errors};
       $motifs{$motif_name} = $motif if $motif;
     }

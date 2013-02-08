@@ -15,6 +15,12 @@
 #include <stdlib.h>
 #include "utils.h"
 
+//double _mm_nats;
+double _mm_nats = 0;
+double _log10;
+double _log0_99999999;
+double _log1_00000001;
+
 // Global constants for hypergeometric computation
 #define _log_zero (-1e10)		// Zero on the log scale.
 #define _log_small (-0.5e10)		// Threshold below which everything is zero
@@ -22,7 +28,7 @@
 
 // Routines for computing the logarithm of a sum in log space.
 #define my_exp(x) ( \
-  ((x) < _log_small) ? 0 : exp(x) \
+  ((x) < _log_small) ? 0.0 : exp(x) \
 )
 #define log_sum1(logx, logy) ( \
   ((logx) - (logy) > _mm_nats) ? (logx) : (logx) + log(1 + my_exp((logy) - (logx))) \
@@ -51,11 +57,6 @@ typedef struct fisher_val {
   double _log_sprob;
 } FISHER_VAL_T;
 
-double _log10;
-double _log0_99999999;
-double _log1_00000001;
-double _mm_nats;
-
 // Prototypes.
 double lngamm(int z);
 
@@ -80,7 +81,8 @@ double fet(int a, int b, int c, int d) {
   return exp(log_factorial[a + b] + log_factorial[c + d] + log_factorial[a + c] + log_factorial[b + d] - (log_factorial[a + b + c + d] + log_factorial[a] + log_factorial[b] + log_factorial[c] + log_factorial[d]));
 }
 
-void fisher_exact(int a, //x[0,0]
+void fisher_exact(
+    int a, //x[0,0]
     int b, //x[0,1]
     int c, //x[1,0]
     int d, //x[1,1]
@@ -109,7 +111,9 @@ void fisher_exact(int a, //x[0,0]
     tmpc++;
     tmpd--;
     tmpp = fet(tmpa, tmpb, tmpc, tmpd);
-    if (tmpp <= *p)
+    // FIXED tlb: want prob pos succ >= observed
+    //if (tmpp <= *p)
+    if (tmpp < *p)
       *left += tmpp;
   }
 
@@ -125,10 +129,13 @@ void fisher_exact(int a, //x[0,0]
     tmpc--;
     tmpd++;
     tmpp = fet(tmpa, tmpb, tmpc, tmpd);
-    if (tmpp <= *p)
+    // FIXED tlb: want prob pos succ <= observed
+    //if (tmpp <= *p)
+    if (tmpp < *p)
       *two += tmpp;
   }
 
+  // FIXED tlb: Now right is 1 - left - Pr(pos succ == observed)
   *right = 1 - *left + *p;
 }
 
@@ -155,12 +162,18 @@ double log_hyper0(int n11i, int n1_i, int n_1i, int ni, FISHER_VAL_T* f_vals) {
   if (!((n1_i | n_1i | ni) != 0)) {
     if (!(n11i % 10 == 0)) {
       if (n11i == f_vals->_sn11 + 1) {
-        f_vals->_log_sprob = f_vals->_log_sprob + log(((f_vals->_sn1_ - f_vals->_sn11) / n11i) * ((f_vals->_sn_1 - f_vals->_sn11) / (n11i + f_vals->_sn - f_vals->_sn1_ - f_vals->_sn_1)));
+        f_vals->_log_sprob += 
+        // log ( ((_sn1_-_sn11)/float(n11i))*((_sn_1-_sn11)/float(n11i+_sn-_sn1_-_sn_1)) )
+         log(((f_vals->_sn1_ - f_vals->_sn11) / n11i) * ((f_vals->_sn_1 - f_vals->_sn11) 
+           / (n11i + f_vals->_sn - f_vals->_sn1_ - f_vals->_sn_1)));
         f_vals->_sn11 = n11i;
         return f_vals->_log_sprob;
       }
       if (n11i == f_vals->_sn11 - 1) {
-        f_vals->_log_sprob = f_vals->_log_sprob + log(((f_vals->_sn11) / (f_vals->_sn1_ - n11i)) * ((f_vals->_sn11 + f_vals->_sn - f_vals->_sn1_ - f_vals->_sn_1) / (f_vals->_sn_1 - n11i)));
+        f_vals->_log_sprob += 
+          //  log ( ((_sn11)/float(_sn1_-n11i))*((_sn11+_sn-_sn1_-_sn_1)/float(_sn_1-n11i)) )
+          log(((f_vals->_sn11) / (f_vals->_sn1_ - n11i)) * ((f_vals->_sn11 + f_vals->_sn - f_vals->_sn1_ - f_vals->_sn_1) 
+           / (f_vals->_sn_1 - n11i)));
         f_vals->_sn11 = n11i;
         return f_vals->_log_sprob;
       }
@@ -193,13 +206,16 @@ void init_FET() {
  * Returns Pr(green balls drawn >= b2)
  */
 static double log_getFETprob(int a1, int a2, int b1, int b2) {
+
   // initialize values
+  if (_mm_nats == 0) init_FET();
   FISHER_VAL_T *fisher_values = mm_malloc(sizeof(FISHER_VAL_T));
   fisher_values->_log_sprob = 0;
   fisher_values->_sn = 0;
   fisher_values->_sn11 = 0;
   fisher_values->_sn1_ = 0;
   fisher_values->_sn_1 = 0;
+
   double log_sless = _log_zero;
   double log_sright = _log_zero;
   double log_sleft = _log_zero;
@@ -209,12 +225,15 @@ static double log_getFETprob(int a1, int a2, int b1, int b2) {
   int col1 = a1 + b1;
   int max = row1;
 
+  if (a1+a2 == 0 || b1+b2 == 0) return(0); // p-value == 1 if no positive/negative samples
+  if (a1+b1 == 0 || a2+b2 == 0) return(0); // p-value == 1 if no successes/failures samples
+
   if (col1 < max) {
     max = col1;
   }
   int min = row1 + col1 - n;
-  if (min < 0)
-    min = 0;
+  if (min < 0) min = 0;
+  if (min == max) return(_log_zero);
 
   double log_prob_fisher = log_hyper0(a1, row1, col1, n, fisher_values);
   log_sleft = _log_zero;
@@ -226,6 +245,7 @@ static double log_getFETprob(int a1, int a2, int b1, int b2) {
     log_p = log_hyper(i, fisher_values);
     i = i + 1;
   }
+
   i = i - 1;
   if (log_p < _log1_00000001 + log_prob_fisher) {
     log_sleft = log_sum(log_sleft, log_p);
@@ -243,6 +263,7 @@ static double log_getFETprob(int a1, int a2, int b1, int b2) {
     log_p = log_hyper(j, fisher_values);
     j = j - 1;
   }
+
   j = j + 1;
   if (log_p < _log1_00000001 + log_prob_fisher) {
     log_sright = log_sum(log_sright, log_p);
@@ -258,7 +279,7 @@ static double log_getFETprob(int a1, int a2, int b1, int b2) {
   }
   else {
     log_sless = log(1.0 - exp(log_sright));
-    log_sless = (log_sless, log_prob_fisher);
+    log_sless = log_sum(log_sless, log_prob_fisher);
     log_slarg = log_sright;
   }
   free(fisher_values);
@@ -269,10 +290,9 @@ static double log_getFETprob(int a1, int a2, int b1, int b2) {
  getLogFETPvalue
 
  Return log of hypergeometric pvalue of # pos successes >= p.
- Don't forget to call init_FET() to initialize parameters before
- running this function
  */
-double getLogFETPvalue(double p, // positive successes
+double getLogFETPvalue(
+    double p, // positive successes
     double P, // positives
     double n, // negative successes
     double N, // negatives
@@ -290,3 +310,43 @@ double getLogFETPvalue(double p, // positive successes
 
   return (log_pvalue);
 } // getLogFETPvalue
+
+
+#ifdef FE_MAIN
+#include "general.h"
+int main(
+  int argc,
+  char** argv
+) {
+  int i = 1; 
+  int pos_succ = 0;
+  int pos = 0;
+  int neg_succ = 0;
+  int neg = 0;
+
+  DO_STANDARD_COMMAND_LINE(2,
+    USAGE(<pos_succ> <pos> <neg_succ> <neg> [options]);
+    NON_SWITCH(1,\r,
+      switch (i++) {
+        case 1: pos_succ = atoi(_OPTION_); break;
+        case 2: pos = atoi(_OPTION_); break;
+        case 3: neg_succ = atoi(_OPTION_); break;
+        case 4: neg = atoi(_OPTION_); break;
+        default: COMMAND_LINE_ERROR;
+      }
+    );
+    USAGE(\n\tCompute the Fisher Exact test p-value:);
+    USAGE(\n\t\tPr(#pos_succ > pos_succ));
+  );
+
+  double log_pvalue = log_getFETprob(neg - neg_succ, neg_succ, pos - pos_succ, pos_succ);
+  printf("log_p %.2e p %.2e\n", log_pvalue, exp(log_pvalue));
+
+  //fisher_exact_init(pos+neg);
+  //double p1, p2, p3, p4;
+  //fisher_exact(neg - neg_succ, neg_succ, pos - pos_succ, pos_succ, &p1, &p2, &p3, &p4);
+  //printf("p1 %.2e p2 %.2e p3 %.2e p4 %.2e\n", p1, p2, p3, p4);
+
+  return(0);
+}
+#endif

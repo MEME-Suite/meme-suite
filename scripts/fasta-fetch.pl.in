@@ -123,7 +123,33 @@ foreach $id (@target) {
 	}
       }
     }
+    # parse genomic coordinates and adjust with offset and length
+    if ($off != 1 || $len != -1) {
+      if ($idline =~ /^>(\S+):(\d+)-(\d+)(\([+-]\))?/) {
+        $chr = $1;
+        $beg = $2;
+        $end = $3;
+        $str = $4;
+        $rest = $';
+        if ($off != 1) { 
+          if ($str ne "(-)") {
+            $beg += ($off - 1);
+          } else {
+            $end -= ($off - 1);
+          }
+        }
+        if ($len != -1) { 
+          if ($str ne "(-)") {
+            $end = $beg + $len - 1;
+          } else {
+            $beg = $end - ($len + 1);
+          }
+        }
+        $idline = ">$chr:$beg-$end$str$rest";
+      }
+    }
     print OUTPUT "$idline";		# print header
+
     $seq = "";
     while (<FASTA>) {			# read sequence lines
       if (/^>/) {last}			# start of next sequence

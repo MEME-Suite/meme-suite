@@ -118,6 +118,12 @@ typedef struct {
   char *id;
 } SORTED_SCORE;
 
+/* sortable letter value record */
+typedef struct {
+  char letter;
+  double value;
+} LETTER_VALUE;
+
 /* local functions */
 static void print_sites(
   DATASET *dataset, /* the dataset */
@@ -169,6 +175,10 @@ static double meme_score_sequence(
   LOGODDS logodds2    /* log-odds matrix: LOG2(m_ij/n_ij) */
 );
 static int s_compare(
+  const void *v1,
+  const void *v2
+);
+static int lv_compare(
   const void *v1,
   const void *v2
 );
@@ -1176,35 +1186,36 @@ char *get_consensus(
   int alength = dataset->alength;
   char *alphabet = dataset->alphabet;
   char *string = NULL;
+  LETTER_VALUE *letterv = NULL;
 
+  
+  Resize(letterv, alength, LETTER_VALUE);
   Resize(string, w*N+2, char);
 
   for (i=0; i < w; i++) {   /* position in motif */
     int maxj[MAXDEPTH];     /* array of max indices in Theta */
 
-    /* sort letters at position i */
-    maxj[0] = 0;
-    for (j = 1; j < alength; j++) {
-      n = j;
-      while (n > 0 && theta(i, maxj[n-1]) < theta(i, j)) {
-        maxj[n] = maxj[n-1];
-        n--;
-      }
-      maxj[n] = j;
+    /* sort letters at position i, largest first */
+    for (j = 0; j < alength; j++) {
+      letterv[j].letter = alphabet[j];
+      letterv[j].value = theta(i, j);
     }
+    qsort(letterv, alength, sizeof(LETTER_VALUE), lv_compare);
 
     /* set up the consensus strings for position i */
     for (n = 0; n < N; n++) {       /* current depth */
       if (n < alength) {
-        if (theta(i, maxj[n]) < min_prob) {
+        if (letterv[n].value < min_prob) {
           string[(n*w)+i] = (n==0 ? 'x' : ' '); /* below cutoff */
         } else {
-          string[(n*w)+i] = alphabet[maxj[n]];  /* set n'th consensus */
+          string[(n*w)+i] = letterv[n].letter;  /* set n'th consensus */
         }
       } else string[(n*w)+i] = ' ';      
     }
   }
   string[N*w] = '\0';     /* terminate string */
+  // cleanup
+  free(letterv);
 
   return string;
 } /* get_consensus */
@@ -1683,6 +1694,26 @@ static int s_compare(
   if (diff == 0) diff = (double) (s1->class - s2->class);
   return ((diff > 0) ? -1 : ( (diff < 0) ? 1 : 0) );
 } /* s_compare */
+
+/**********************************************************************/
+/*
+        lv_compare
+
+        Compare two letter values in decending order
+*/
+/**********************************************************************/
+static int lv_compare(
+  const void *v1,
+  const void *v2
+)
+{
+  const LETTER_VALUE *lv1, *lv2;
+  lv1 = (const LETTER_VALUE *) v1;
+  lv2 = (const LETTER_VALUE *) v2;
+  if (lv1->value == lv2->value) return 0;
+  if (lv1->value < lv2->value) return 1;
+  return -1;
+} /* lv_compare */
 
 
 /**********************************************************************/

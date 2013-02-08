@@ -328,7 +328,7 @@ void new_read_many_fastas
 
   // Allocate the DATA_BLOCK_READER
   DATA_BLOCK_READER_T *fasta_reader
-    = new_seq_reader_from_fasta(alph, fasta_filename);
+    = new_seq_reader_from_fasta(TRUE /*parse genomic coord.*/, alph, fasta_filename);
 
   /* Read the sequences one by one. */
   i_seq = 0;

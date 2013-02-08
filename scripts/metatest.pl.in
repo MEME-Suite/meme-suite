@@ -595,7 +595,7 @@ sub test_fimo {
   # with genomic coordinates provied in PSP and fasta files.
   $test_results += &smoke_test($update, $continue, $cleanup,
     'fimo', '',
-    ['--text', '--psp', 'fimo/GCN4_YPD-genomic.psp', '--prior-dist', 
+    ['--text', '--parse-genomic-coord', '--psp', 'fimo/GCN4_YPD-genomic.psp', '--prior-dist', 
       'fimo/prior.dist.txt', 'fimo/GCN4.meme', 'fimo/GCN4_YPD-genomic.fasta'],
     [{output => '-', reference => 'fimo/fimo-priors-genomic.txt', type => 'text'}],
     'results/fimo4');

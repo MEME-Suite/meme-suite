@@ -186,7 +186,8 @@
           </td>
           <tr>
             <td class="popt">-meme-nmotifs</td><td><span class="pdat">num</span></td>
-            <td>The number of motifs that MEME should search for.</td>
+            <td>The number of motifs that MEME should search for.  If 0, MEME will
+	    not be run.</td>
             <td>MEME will find 3 motifs.</td>
           </tr>
           <tr>
@@ -223,7 +224,7 @@
           <tr>
             <td class="popt">-dreme-m</td><td><span class="pdat">count</span></td>
             <td>Stop searching for more motifs if <span class="pdat">count</span> motifs have been
-              found.</td>
+              found.  If 0, DREME will not be run.</td>
             <td>There is no limit on the number of motifs.</td>
           </tr>
         </tbody>
@@ -232,17 +233,23 @@
             <th colspan="4">CentriMo Specific Options</th>
           </tr>
           <tr>
-            <td class="popt">-centrimo-score</td><td><span class="pdat">score</span></td>
-            <td>Set the minimum accepted score for a match.</td>
-            <td>A minimum score of 5 is used.</td>
-          </tr>
-          <tr>
-            <td class="popt">-centrimo-maxreg</td><td><span class="pdat">region</span></td>
-            <td>Set the size of the maximum region size tested.</td>
-            <td>CentriMo will test all valid region sizes.</td>
-          </tr>
-          <tr>
-            <td class="popt">-centrimo-ethresh</td><td><span class="pdat"><i>E</i>-value</span></td>
+            <td class="popt">-centrimo-local</td><td>&nbsp;</td>
+	  <td>CentriMo perform <i>local</i> motif enrichment analysis,
+	      computing enrichment in every possible sequence region.</td>
+	  <td>CentriMo will perform <i>central</i> motif enrichment analysis,
+              computing enrichment in centered regions only.</td>
+	<tr>
+	  <td class="popt">-centrimo-score</td><td><span class="pdat">score</span></td>
+	  <td>Set the minimum accepted score for a match.</td>
+	  <td>A minimum score of 5 is used.</td>
+	</tr>
+	<tr>
+	  <td class="popt">-centrimo-maxreg</td><td><span class="pdat">region</span></td>
+	  <td>Set the size of the maximum region size tested.</td>
+	  <td>CentriMo will test all valid region sizes.</td>
+	</tr>
+	<tr>
+	  <td class="popt">-centrimo-ethresh</td><td><span class="pdat"><i>E</i>-value</span></td>
             <td>Set the <i>E</i>-value threshold for reporting enriched central regions.</td>
             <td>An <i>E</i>-value threshold of 10 will be used.</td>
           </tr>

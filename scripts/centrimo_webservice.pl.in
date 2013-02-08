@@ -10,14 +10,13 @@ centrimo_webservice [options] <sequences file> <motif databases>
   Options:
     -local            compute the enrichment of all regions; 
                        default: central regions only
-    -discr            use the Fisher exact test instead of the Binomial
-                       function; requires the -neg <file> sequences
     -score <score>    minimum score counted as hit
     -optsc            search for optimized score above the threshold given by
                        '-score' argument. Slow computation due to multiple tests
     -ethresh <evalue> minimum E-value to report
     -maxreg <region>  maximum region size to test
     -neg <file>       plot a negative set of sequences against the default set
+                      and test each window with the Fisher Exact Test
     -upmotifs <file>  uploaded motifs
     -bfile <file>     background file (0-order)
     -norc             don't scan with the reverse complement motif
@@ -83,7 +82,6 @@ my $score;
 my $ethresh;
 my $maxreg;
 my $local = 0; #FALSE
-my $discr = 0; #FALSE
 my $optsc = 0; #FALSE
 my $flip = 0; #FALSE
 my $norc = 0; #FALSE
@@ -102,7 +100,6 @@ open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
 # parse options
 $opts_ok = GetOptions(
   'local' => \$local,
-  'discr' => \$discr,
   'score=f' => \$score,
   'optsc' => \$optsc,
   'ethresh=f' => \$ethresh,
@@ -126,11 +123,6 @@ while ($opts_msg = <$err_tmp>) {
   push(@arg_errors, $opts_msg);
 }
 close($err_tmp);
-
-# discriminative mode requres the negative sequences
-if ($discr && !defined($neg_sequences)) {
-  push(@arg_errors, "Discriminative mode requires negative sequences.\n");
-}
 
 # remove any path from the files to ensure they are in this directory
 unless (defined($sequences)) {
@@ -274,7 +266,6 @@ my @centrimo_args = ('--oc', '.', '--verbosity', 1);
 push(@centrimo_args, '--noseq') if ($noseq);
 push(@centrimo_args, '--norc') if ($norc);
 push(@centrimo_args, '--local') if ($local);
-push(@centrimo_args, '--disc') if ($discr);
 push(@centrimo_args, '--optimize_score') if ($optsc);
 push(@centrimo_args, '--score', $score) if (defined($score));
 push(@centrimo_args, '--ethresh', $ethresh) if (defined($ethresh));

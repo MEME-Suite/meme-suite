@@ -45,12 +45,11 @@ def getLogFETPvalue(p, P, n, N, log_pthresh):
 
 
 # Routines for computing the logarithm of a sum in log space.
-def log_sum(logx, logy):
-    """ Return the log(x+y) given log(x) and log(y). """
-    if logx > logy:
-        return log_sum1(logx, logy)
+def my_exp(x):
+    if x < _log_small:
+        return 0.0
     else:
-        return log_sum1(logy, logx)
+        return exp(x)
 
 def log_sum1(logx, logy):
     if (logx - logy) > _mm_nats:
@@ -58,11 +57,12 @@ def log_sum1(logx, logy):
     else:
         return logx + log(1 + my_exp(logy - logx))
 
-def my_exp(x):
-    if x < _log_small:
-        return 0.0
+def log_sum(logx, logy):
+    """ Return the log(x+y) given log(x) and log(y). """
+    if logx > logy:
+        return log_sum1(logx, logy)
     else:
-        return exp(x)
+        return log_sum1(logy, logx)
 
 # print very large or small numbers
 def sprint_logx(logx, prec, format):
@@ -104,6 +104,7 @@ def log_getFETprob(a1, a2, b1, b2):
         #rt = (prob, sless, sright, sleft, slarg) = (1.0,1.0,1.0,1.0,1.0)
         rt = (log_prob, log_sless, log_sright, log_sleft, log_slarg) = (0,0,0,0,0)
         return rt
+
     log_prob = log_hyper0(a1, row1, col1, n)
     log_sleft = _log_zero
     log_p = log_hyper(min)
@@ -137,11 +138,14 @@ def log_getFETprob(a1, a2, b1, b2):
 
     if abs(i - a1) < abs(j - a1):
         log_sless = log_sleft
-        log_slarg = log_sum(1.0, -log_sleft)
-        log_slarg = (log_slarg, log_prob)
+        #log_slarg = (log_slarg, log_prob)
+        log_slarg = log(1.0-exp(log_sleft))
+        log_slarg = log_sum(log_slarg, log_prob)
     else:
-        log_sless = log_sum(1.0, -log_sright)
-        log_sless = (log_sless, log_prob)
+        #log_sless = log_sum(1.0, -log_sright)
+        log_sless = log(1.0-exp(log_sright))
+        #log_sless = (log_sless, log_prob)
+        log_sless = log_sum(log_sless, log_prob)
         log_slarg = log_sright
     return (log_prob, log_sless, log_sright, log_sleft, log_slarg)
 
@@ -253,8 +257,11 @@ def main():
 
     # compute cumulative hypergeometric p-value
     log_pvalue = log_getFETprob(N-n, n, P-p, p)[4];
+    #log_less = log_getFETprob(N-n, n, P-p, p)[1];
     # print the pvalue
     pvalue = sprint_logx(log_pvalue, 3, "%6.3fe%-5.0f")
+    #pvalue2 = sprint_logx(log_less, 3, "%6.3fe%-5.0f")
+    #print >> sys.stdout, pvalue, pvalue2, p, P, n, N
     print >> sys.stdout, pvalue, p, P, n, N
 
     sys.exit(0)

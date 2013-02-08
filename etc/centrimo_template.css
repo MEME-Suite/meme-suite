@@ -54,7 +54,7 @@ table.hide_id .col_id {
 table.hide_name .col_name {
   display: none;
 }
-table.hide_pratio .col_pratio {
+table.hide_fisherpv .col_fisherpv {
   display: none;
 }
 table.hide_evalue .col_evalue {

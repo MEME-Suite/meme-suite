@@ -42,6 +42,7 @@ meme-chip [options] <sequences>
   -dreme-m          <num>   : stop searching after finding this many motifs
 
  CentriMo Specific Options:
+  -centrimo-local           : compute enrichment of all regions (not only central)
   -centrimo-score   <num>   : set the minimum allowed match score
   -centrimo-maxreg  <num>   : set the maximum region size to be considered
   -centrimo-ethresh <num>   : set the E-value threshold for reporting
@@ -194,7 +195,7 @@ sub arguments {
     MEME_MINW => undef, MEME_MAXW => undef, MEME_MOD => 'zoops', 
     MEME_NMOTIFS => 3, MEME_MINSITES => undef, MEME_MAXSITES => undef, 
     MEME_P => undef, MEME_PALINDROMES => 0, 
-    DREME_E => undef, DREME_M => undef, CENTRIMO_SCORE => undef, 
+    DREME_E => undef, DREME_M => undef, CENTRIMO_LOCAL => 0, CENTRIMO_SCORE => undef, 
     CENTRIMO_MAXREG => undef, CENTRIMO_ETHRESH => undef, CENTRIMO_NOSEQ => 0,
     SEQUENCES => '', DBS => []};
   # General Options
@@ -243,6 +244,7 @@ sub arguments {
     'meme-pal'          => \$options->{MEME_PALINDROMES},
     'dreme-e=f'         => \$options->{DREME_E},
     'dreme-m=i'         => \$options->{DREME_M},
+    'centrimo-local'    => \$options->{CENTRIMO_LOCAL},
     'centrimo-score=f'  => \$options->{CENTRIMO_SCORE},
     'centrimo-maxreg=i' => \$options->{CENTRIMO_MAXREG},
     'centrimo-ethresh=f'=> \$options->{CENTRIMO_ETHRESH},
@@ -316,8 +318,8 @@ sub arguments {
     $options->{MEME_MAXW} = max(30, $options->{MEME_MINW});
   }
   # check meme motif count
-  if ($options->{MEME_NMOTIFS} < 1) {
-    push(@errors, "Value $options->{MEME_NMOTIFS} invalid for option meme-nmotifs (must be >= 1)");
+  if ($options->{MEME_NMOTIFS} < 0) {
+    push(@errors, "Value $options->{MEME_NMOTIFS} invalid for option meme-nmotifs (must be >= 0)");
   }
   # check meme min sites
   if (defined($options->{MEME_MINSITES}) && 
@@ -342,8 +344,8 @@ sub arguments {
     push(@errors, "Value \"$options->{DREME_E}\" invalid for option dreme-e (must be a valid E-value)");
   }
   # check dreme m
-  if (defined($options->{DREME_M}) && $options->{DREME_M} < 1) {
-    push(@errors, "Value \"$options->{DREME_M}\" invalid for option dreme-m (must be >= 1)");
+  if (defined($options->{DREME_M}) && $options->{DREME_M} < 0) {
+    push(@errors, "Value \"$options->{DREME_M}\" invalid for option dreme-m (must be >= 0)");
   }
   # check centrimo score (How? As long as it's a float then it's valid)
   # check centrimo maxreg
@@ -583,10 +585,10 @@ sub sequences {
   &run_job($opts, $registry, 'shuffle_seqs', ['center_seqs'], {
       PROG => 'fasta-dinucleotide-shuffle', BIN => $bin_dir, 
       ARGS => ['-f', $seqs_centered, '-t', '-dinuc'], OUT_FILE => $seqs_shuffled}, 
-      0, [{FILE => $seqs_shuffled}]);
+      0, [{FILE => $seqs_shuffled}]) if ($opts->{DREME_M} > 0);
 
   # MEME will take too long if we give it too many sequences
-  if ($count > $opts->{NMEME}) {
+  if ($count > $opts->{NMEME} && $opts->{MEME_NMOTIFS} > 0) {
     # pick a random subsample of the sequences
     &run_job($opts, $registry, 'sample_seqs', ['center_seqs'], {
         PROG => 'fasta-subsample', BIN => $bin_dir, 
@@ -733,8 +735,9 @@ sub centrimo {
   return @db_counts unless @motif_inputs;
 
   my $centrimo_dir = catdir($opts->{OUT_DIR}, 'centrimo_out');
-  my @args = ('-noflip', '-seqlen', $seqs->{MOST_LEN}, '-verbosity', 
+  my @args = ('-seqlen', $seqs->{MOST_LEN}, '-verbosity', 
     $opts->{APP_VERBOSITY}, '-oc', $centrimo_dir, '-bgfile', $seqs->{BFILE});
+  push(@args, '-local') if $opts->{CENTRIMO_LOCAL};
   push(@args, '-score', $opts->{CENTRIMO_SCORE}) if (defined($opts->{CENTRIMO_SCORE}));
   push(@args, '-maxreg', $opts->{CENTRIMO_MAXREG}) if (defined($opts->{CENTRIMO_MAXREG}));
   push(@args, '-ethresh', $opts->{CENTRIMO_ETHRESH}) if (defined($opts->{CENTRIMO_ETHRESH}));
@@ -1168,8 +1171,8 @@ sub main {
   my $registry = {};
   my $seqs = &sequences($opts, $registry);
   my @motifs = ();
-  push(@motifs, &meme($opts, $registry, $seqs));
-  push(@motifs, &dreme($opts, $registry, $seqs));
+  push(@motifs, &meme($opts, $registry, $seqs)) if ($opts->{MEME_NMOTIFS} > 0);
+  push(@motifs, &dreme($opts, $registry, $seqs)) if ($opts->{DREME_M} > 0);
   my @db_counts = &centrimo($opts, $registry, $seqs, \@motifs);
   &tomtom($opts, $registry, $seqs, \@motifs, 'meme');
   &tomtom($opts, $registry, $seqs, \@motifs, 'dreme');

@@ -16,10 +16,6 @@
 #ifndef BACKGROUND_H
 #define BACKGROUND_H
 
-/* maximum size of background model */
-// 475254 is required for a third-order protein model
-#define MAX_BACK_SIZE  475254
-
 /* compute the log probability of a substring of a sequence given the log
    cumulative probability in lcb:
    log Pr(S_{i,...,i+w-1} | H_0) 

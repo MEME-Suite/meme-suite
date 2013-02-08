@@ -181,6 +181,13 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
+    <div class="pop_content" id="pop_centrimo_local">
+      <p>This option causes all regions up to the maximum region size to be
+      considered even if they are not in the center. This can be useful with
+      non-symetric data.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <div class="pop_content" id="pop_centrimo_store_ids">
       <p>This option enables you to store the sequence identifies which have
       their best match in the best region for each motif. This option can
@@ -282,7 +289,7 @@
           </div>
           <div>
             <h3 class="meme top">Scan both DNA strands?</h3>
-            <input class="meme" type="checkbox" 
+            <input class="meme" type="checkbox" onclick="on_ch_norc()"
             id="norc" name="norc" value="1">
             <label for="norc">scan given strand only</label>
             <div class="help" onclick="help_popup(this, 'pop_norc')"></div>
@@ -434,6 +441,12 @@
             id="centrimo_ethresh">
             <div class="help" onclick="help_popup(this, 'pop_centrimo_ethresh')"></div>
               
+                <h3 class="meme">Find uncentered regions</h3>
+                <input class="meme" type="checkbox" name="centrimo_local"
+                  id="centrimo_local" value="1">
+                <label for="centrimo_local">Run CentriMo in local mode to find uncentered regions</label>
+                <div class="help" onclick="help_popup(this, 'pop_centrimo_local')"></div>
+
             <h3 class="meme">Include sequence IDs</h3>
             <input class="meme" type="checkbox" name="centrimo_store_ids" 
                 id="centrimo_store_ids" value="1" checked>

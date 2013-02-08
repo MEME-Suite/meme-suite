@@ -19,6 +19,7 @@
 
 typedef struct psp_data_block_reader {
   BOOLEAN_T at_start_of_line;
+  BOOLEAN_T parse_genomic_coord;
   char* filename;
   size_t filename_len; // Includes trailing '\0'
   size_t filename_buffer_len;
@@ -34,7 +35,6 @@ typedef struct psp_data_block_reader {
 // Forward declarations
 
 // "Virtual" functions for DATA_BLOCK_READER
-DATA_BLOCK_READER_T *new_prior_reader_from_psp(const char *filename);
 BOOLEAN_T get_next_data_block_from_psp(DATA_BLOCK_READER_T *reader, DATA_BLOCK_T *data_block);
 BOOLEAN_T go_to_next_sequence_in_psp(DATA_BLOCK_READER_T *reader);
 BOOLEAN_T get_seq_name_from_psp(DATA_BLOCK_READER_T *reader, char **name /*OUT*/);
@@ -52,9 +52,10 @@ static BOOLEAN_T parse_seq_name(PSP_DATA_BLOCK_READER_T *psp_reader);
  * This function creates an instance of a data block reader UDT for reading
  * priors from a MEME PSP file.
  *****************************************************************************/
-DATA_BLOCK_READER_T *new_prior_reader_from_psp(const char *filename) {
+DATA_BLOCK_READER_T *new_prior_reader_from_psp(BOOLEAN_T parse_genomic_coord, const char *filename) {
   PSP_DATA_BLOCK_READER_T *psp_reader = mm_malloc(sizeof(PSP_DATA_BLOCK_READER_T) * 1);
   psp_reader->at_start_of_line = TRUE;
+  psp_reader->parse_genomic_coord = parse_genomic_coord;
   int filename_len = strlen(filename) + 1;
   psp_reader->filename = mm_malloc(sizeof(char)* filename_len);
   psp_reader->filename_len = filename_len;
@@ -274,7 +275,7 @@ BOOLEAN_T go_to_next_sequence_in_psp(
   if (c == '>') {
     BOOLEAN_T found_genomic_coordinates = FALSE;
     result = read_seq_header_from_psp(psp_reader);
-    if (result == TRUE) {
+    if (result == TRUE && psp_reader->parse_genomic_coord) {
       // Look for genomic coordinates in header
       found_genomic_coordinates = parse_genomic_coordinates(psp_reader);
     }

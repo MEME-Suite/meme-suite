@@ -17,6 +17,9 @@
  * This function creates an instance of a data block reader UDT for reading
  * priors from a MEME PSP file.
  *****************************************************************************/
-DATA_BLOCK_READER_T *new_prior_reader_from_psp(const char *filenae);
+DATA_BLOCK_READER_T *new_prior_reader_from_psp(
+  BOOLEAN_T parse_genomic_coord, 
+  const char *filename
+);
 
 #endif

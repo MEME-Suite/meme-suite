@@ -38,7 +38,7 @@ int main(int argc, char *argv[]) {
   char *seq_name = NULL;
 
   DATA_BLOCK_READER_T *prior_reader 
-    = new_prior_reader_from_psp(filename);
+    = new_prior_reader_from_psp(FALSE /* Don't parse genomic coord */, filename);
   DATA_BLOCK_T *prior_block = new_prior_block();
 
   if (uniform_prior < 0.0L) {

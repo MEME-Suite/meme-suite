@@ -41,11 +41,6 @@ void free_prior_reader_from_wig(DATA_BLOCK_READER_T *reader);
 DATA_BLOCK_READER_T *new_prior_reader_from_wig(const char *filename) {
 
   WIGGLE_READER_T *raw_reader = new_wiggle_reader(filename);
-  INPUT_FMT format = get_wiggle_format(raw_reader);
-  if (format == INVALID_FMT) {
-    free_wiggle_reader(raw_reader);
-    return NULL;
-  }
   WIG_DATA_BLOCK_READER_T *wig_reader = mm_malloc(sizeof(WIG_DATA_BLOCK_READER_T) * 1);
   wig_reader->raw_reader = raw_reader;
   wig_reader->current_position = 0;

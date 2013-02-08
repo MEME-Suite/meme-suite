@@ -198,6 +198,7 @@ function centrimo_changed() {
   if (!/^\s*5\s*$/.test($("centrimo_score").value)) return true;
   if ($("centrimo_maxreg_enable").checked) return true;
   if (!/^\s*10\s*$/.test($("centrimo_ethresh").value)) return true;
+  if ($("centrimo_local").checked) return true;
   if (!$("centrimo_store_ids").checked) return true;
   return false;
 }
@@ -211,7 +212,8 @@ function centrimo_reset(evt) {
   $("centrimo_maxreg").value = 200;
   $("centrimo_maxreg").disabled = true;
   $("centrimo_ethresh").value = 10;
-  $("centrimo_store_ids").checked = false;
+  $("centrimo_local").checked = false;
+  $("centrimo_store_ids").checked = true;
 
   toggle_class($('centrimo_opts'), 'modified', false);
 }
@@ -256,6 +258,17 @@ function on_ch_db() {
 
 function on_ch_dist() {
   $("meme_sites").style.display = ($('meme_dist').value == 'oops' ? 'none' : 'block');
+}
+
+function on_ch_norc() {
+  var norc = $("norc").checked;
+  var centrimo_local = $("centrimo_local").checked;
+  if (norc && !centrimo_local) {
+    if (confirm("CentriMo's localized search works well with this option. Enable it now?")) {
+      $("centrimo_local").checked = true;
+      toggle_class($('centrimo_opts'), 'expanded', true);
+    }
+  }
 }
 
 function on_ch_bfile() {
