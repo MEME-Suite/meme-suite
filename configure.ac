@@ -403,7 +403,7 @@ AC_DEFINE_UNQUOTED(GHOSTSCRIPT_PATH, "$GHOSTSCRIPT", [Path to ghostscript utilit
 # set wall time limit 
 AC_ARG_WITH(
     maxtime,
-    [  --with-maxtime=TIME     Set wall time limit (sec) a web-submitted job may use. Default 7200.],
+    [  --with-maxtime=TIME     Set wall time limit (sec) a web-submitted job may use. Default 18000.],
     [MAXTIME=$withval],
     [MAXTIME="18000"])
 
