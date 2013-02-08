@@ -7,6 +7,8 @@
     <script src="../doc/menu.js" type="text/javascript"></script>
     <script src="../site.js" type="text/javascript"></script>
     <link href="../site.css" rel="stylesheet" type="text/css" />
+    <script src="../fasta-debug.js" type="text/javascript"></script>
+    <link href="../fasta-debug.css" rel="stylesheet" type="text/css" />
     <link rel="shortcut icon" type="image/x-icon" href="../doc/images/memesuite_icon.ico">
     <link rel="icon" type="image/png" href="../doc/images/memesuite_icon.png">
     <script src="../dreme.js" type="text/javascript"></script>
@@ -99,6 +101,7 @@
             <div class="help" onclick="help_popup(this, 'pop_positives')"></div></h4>
             <input type="file" class="meme" name="pos_file" 
                 id="positive_sequences"/>
+            <script>setup_fasta_file_debug("positive_sequences");</script>
             or
             <input type="checkbox" class="meme" name="pos_use_pasted" 
                 id="pos_paste" value="1"
@@ -156,6 +159,7 @@
               <div class="subcontent">
                 <input type="file" class="meme" name="neg_file" 
                     id="negative_sequences"/>
+                <script>setup_fasta_file_debug("negative_sequences");</script>
                 or
                 <input type="checkbox" class="meme" name="neg_use_pasted" 
                     id="neg_paste" value="1" 

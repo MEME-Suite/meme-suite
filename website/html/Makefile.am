@@ -14,9 +14,9 @@ JS_FILES = \
   centrimo.js \
   check-submission-form.js \
   dreme.js \
+  fasta-debug.js \
   meme-chip.js \
   menu-path.js \
-  motif_input.js \
   selectdb.js \
   seqs.js \
   site.js \
@@ -25,7 +25,8 @@ JS_FILES = \
   validate.js
 
 CSS_FILES = \
-  motif_input.css \
+  fasta-debug.css \
+  tomtom.css \
   site.css
 
 MEME_FILES = $(HTML_FILES) $(JS_FILES) $(CSS_FILES)
