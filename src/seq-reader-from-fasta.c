@@ -332,7 +332,12 @@ static BOOLEAN_T parse_seq_name(
     status = regcomp(
       &fasta_header_regex, 
       "([^[:space:]:]+)[[:space:]]*", 
-      "([^[:space:]:]+):([[:digit:]]+)-([[:digit:]]+)", 
+      // FIXME @TLB I assume adding the following line was a mistake?
+      // It breaks compilation (due to the extra comma)
+      // and it also makes no sense in this context since this
+      // method is meant to test for the existance of a sequence ID
+      // not the existance of genome coordinates... JJ
+      //"([^[:space:]:]+):([[:digit:]]+)-([[:digit:]]+)",
       REG_EXTENDED | REG_ICASE | REG_NEWLINE
     );
 
