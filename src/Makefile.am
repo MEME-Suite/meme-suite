@@ -64,7 +64,6 @@ PROGS = \
   mast2txt \
   mcast \
   meme.bin \
-  meme-xml-html \
   meme2images \
   mhmm \
   mhmm-io \
@@ -383,7 +382,6 @@ meme_bin_SOURCES = \
   llr.c \
   logs.c \
   meme.c \
-  meme-print-html.c \
   meme_util.c \
   message.c \
   mp.c \
@@ -400,12 +398,6 @@ meme_bin_SOURCES = \
   subseq7.c \
   tcm.c \
   verbosity.c
-
-meme_xml_html_CFLAGS = ${meme_bin_CFLAGS}
-meme_xml_html_LDADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS) $(LIBEXSLT_LIBS) -lm
-meme_xml_html_SOURCES = \
-  meme-xml-html.c \
-  meme-print-html.c
 
 meme2images_CFLAGS = $(AM_CFLAGS)
 meme2images_LDADD = libcommon.la
@@ -592,7 +584,6 @@ EXTRA_DIST = \
   mcast_match.h \
   meme-dtd.h \
   meme.h \
-  meme-print-html.h \
   meme-sax.h \
   merger.h \
   message.h \

@@ -82,10 +82,12 @@ ETCFILES = \
   mcast-to-text.xsl \
   mcast-to-wiggle.xsl \
   meme.css \
+  meme_template.html \
+  meme_template.css \
+  meme_template.js \
   meme-chip_template.html \
   meme-chip_template.css \
   meme-chip_template.js \
-  meme-to-html.xsl \
   meme.doc \
   motif_logo.js \
   prior1.plib \

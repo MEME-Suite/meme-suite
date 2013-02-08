@@ -83,6 +83,7 @@ logging.conf
 ^scripts/meme$
 ^scripts/meme-chip$
 ^scripts/meme-get-motif$
+^scripts/meme_xml_to_html$
 ^scripts/metatest$
 ^scripts/mhmm2html$
 ^scripts/psp-gen$
@@ -136,8 +137,8 @@ logging.conf
 ^src/mast$
 ^src/mast2txt$
 ^src/mcast$
-^src/meme-xml-html$
 ^src/meme.bin$
+^src/meme-xml-html$
 ^src/meme2images$
 ^src/mhmm$
 ^src/mhmm-io$

@@ -68,6 +68,12 @@ my $ST_IN_MODEL = [
   {ELE => 'min_width', CHARS => 1, END => \&_end_ele_min_width},
   {ELE => 'max_width', CHARS => 1, END => \&_end_ele_max_width},
   {ELE => 'minic', CHARS => 1, END => \&_end_ele_minic},
+  {ELE => 'mask_type', RPT => $RPT_OPT},
+  {ELE => 'min_key', RPT => $RPT_OPT},
+  {ELE => 'max_key', RPT => $RPT_OPT},
+  {ELE => 'negfile', RPT => $RPT_OPT},
+  {ELE => 'kmer', RPT => $RPT_OPT},
+  {ELE => 'ncopies', RPT => $RPT_OPT},
   {ELE => 'wg', CHARS => 1, END => \&_end_ele_wg},
   {ELE => 'ws', CHARS => 1, END => \&_end_ele_ws},
   {ELE => 'endgaps', CHARS => 1, END => \&_end_ele_endgaps},
@@ -96,7 +102,7 @@ my $ST_IN_TRSET = [ # training set
   {ELE => 'ambigs', TO => $ST_IN_AMBIGS, START => \&_start_ele_ambigs, END => \&_end_ele_ambigs},
   {ELE => 'sequence', RPT => $RPT_ALO, START => \&_start_ele_sequence},
   {ELE => 'letter_frequencies', TO => $ST_IN_LFREQS, 
-    START => \&_start_ele_letter_frequencies, STOP => \&_end_ele_letter_frequencies}
+    START => \&_start_ele_letter_frequencies, END => \&_end_ele_letter_frequencies}
 ];
 my $ST_IN_MEME = [
   {ELE => 'training_set', TO => $ST_IN_TRSET, START => \&_start_ele_training_set, END => \&_end_ele_training_set},
@@ -117,6 +123,96 @@ sub new {
   return $self;
 }
 
+#
+# Callbacks are
+# start_meme
+# end_meme
+# start_training_set
+# end_training_set
+# start_alphabet
+# end_alphabet
+# handle_alphabet_letter
+# start_ambigs
+# end_ambigs
+# handle_ambigs_letter
+# handle_sequence
+# start_letter_frequencies
+# end_letter_frequencies
+# start_lf_alphabet_array
+# end_lf_alphabet_array
+# handle_lf_aa_value
+# start_model
+# end_model
+# handle_command_line
+# handle_host
+# handle_type
+# handle_nmotifs
+# handle_evalue_threshold
+# handle_object_function
+# handle_min_width
+# handle_max_width
+# handle_minic
+# handle_wg
+# handle_ws
+# handle_endgaps
+# handle_minsites
+# handle_maxsites
+# handle_wnsites
+# handle_prob
+# handle_spmap
+# handle_spfuzz
+# handle_prior
+# handle_beta
+# handle_maxiter
+# handle_distance
+# handle_num_sequences
+# handle_num_positions
+# handle_seed
+# handle_seqfrac
+# handle_strands
+# handle_priors_file
+# handle_reason_for_stopping
+# start_background_frequencies
+# end_background_frequencies
+# start_bf_alphabet_array
+# end_bf_alphabet_array
+# handle_bf_aa_value
+# start_motifs
+# end_motifs
+# start_motif
+# end_motif
+# start_scores
+# end_scores
+# start_sc_alphabet_matrix
+# end_sc_alphabet_matrix
+# start_sc_am_alphabet_array
+# end_sc_am_alphabet_array
+# handle_sc_am_aa_value
+# start_probabilities
+# end_probabilities
+# start_pr_alphabet_matrix
+# end_pr_alphabet_matrix
+# start_pr_am_alphabet_array
+# end_pr_am_alphabet_array
+# handle_pr_am_aa_value
+# handle_regular_expression
+# start_contributing_site
+# end_contributing_site
+# handle_left_flank
+# start_site
+# end_site
+# handle_letter_ref
+# handle_right_flank
+# start_scanned_sites_summary
+# end_scanned_sites_summary
+# start_scanned_sites
+# end_scanned_sites
+# handle_scanned_site
+# 
+#
+#
+#
+#
 sub setHandlers {
   my $self = shift;
   my %handlers = @_;

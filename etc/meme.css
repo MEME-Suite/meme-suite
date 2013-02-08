@@ -66,7 +66,7 @@
 
         div.pad3 { padding: 5px 0px 10px 30px;}
 
-        div.box { border: 2px solid #CCCCCC; padding:10px;}
+        div.box { border: 2px solid #CCCCCC; padding:10px; overflow: hidden;}
 
         div.bar { border-left: 7px solid #00666a; padding:5px; margin-top:25px; }
 
@@ -77,14 +77,6 @@
         th.majorth {text-align:left;}
         th.minorth {font-weight:normal; text-align:left; width:8em; padding: 3px 0px;}
         th.actionth {font-weight:normal; text-align:left;}
-
-        .strand_name {text-align:left;}
-        .strand_side {padding:0px 10px;}
-        .strand_start {padding:0px 10px;}
-        .strand_pvalue {text-align:center; padding:0px 10px;}
-        .strand_lflank {text-align:right; padding-right:5px; font-weight:bold; font-size:large; font-family: 'Courier New', Courier, monospace; color:gray;}
-        .strand_seq {text-align:center; font-weight:bold; font-size:large; font-family: 'Courier New', Courier, monospace;}
-        .strand_rflank {text-align:left; padding-left:5px; font-weight:bold; font-size:large; font-family: 'Courier New', Courier, monospace; color:gray;}
 
         .block_td {height:25px;}
         .block_container {position:relative; width:98%; height:25px; padding:0px; margin: 0px 0px 0px 1em;}
@@ -101,42 +93,6 @@
 
         div.doc {margin-left: 2em; margin-bottom: 3em;}
         
-        div.tabArea {
-          font-size: 80%;
-          font-weight: bold;
-        }
-
-        a.tab {
-          background-color: #ddddff;
-          border: 1px solid #000000;
-          padding: 2px 1em 2px 1em;
-          text-decoration: none;
-        }
-        div.tabArea.base a.tab {
-          border-top-width: 0px;
-        }
-        div.tabArea.top a.tab {
-          border-bottom-width: 0px;
-        }
-
-        a.tab, a.tab:visited {
-          color: #808080;
-        }
-
-        a.tab:hover {
-          background-color: #d0d0d0;
-          color: #606060;
-        }
-        a.tab.activeTab, a.tab.activeTab:hover, a.tab.activeTab:visited {
-          background-color: #f0f0f0;
-          color: #000000;
-        }
-        div.tabMain {
-          border: 1px solid #000000;
-          background-color: #ffffff;
-          padding: 5px;
-          margin-right: 5px;
-        }
         th.trainingset {
           border-bottom: thin dashed black; 
           font-weight:normal; 
@@ -158,4 +114,17 @@
         }
         .dna_T {
           color: rgb(0,128,0);
+        }
+        div.pop_content {
+          position:absolute;
+          z-index:50;
+          width:300px;
+          padding: 5px;
+          background: #E4ECEC;
+          font-size: 12px;
+          font-family: Arial;
+          border-style: double;
+          border-width: 3px;
+          border-color: #AA2244;
+          display:none;
         }

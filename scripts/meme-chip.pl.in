@@ -190,7 +190,7 @@ sub arguments {
   my $options = {ECHO => 1, APP_VERBOSITY => 1, 
     CLOBBER => 1, OUT_DIR => 'memechip_out', INDEX_NAME => 'index.html',
     DESCRIPTION => undef, NMEME => $MAXMEMESEQS, CCUT => $CMAX, BFILE => undef, 
-    GROUP_WEAK_THRESH => undef, GROUP_THRESH => 0.05, NOREVCOMP => 0, 
+    GROUP_WEAK_THRESH => undef, GROUP_THRESH => 0.05, NOREVCOMP => 0,
     TIME => undef,
     MEME_MINW => undef, MEME_MAXW => undef, MEME_MOD => 'zoops', 
     MEME_NMOTIFS => 3, MEME_MINSITES => undef, MEME_MAXSITES => undef, 
@@ -256,7 +256,7 @@ sub arguments {
   # reset STDERR
   open(STDERR, ">&", $olderr) or die("Can't reset STDERR: $!");
   # read argument parsing errors
-  seek($tmperr, SEEK_SET, 0);
+  seek($tmperr, 0, SEEK_SET);
   while (<$tmperr>) {chomp; push(@errors, $_);}
   close($tmperr);
   # by default make the weak threshold 10 times larger
@@ -457,7 +457,7 @@ sub run_job {
   # run the command
   my $time;
   my $oot; # out of time flag
-  my $status = &ExecUtils::invoke(%{$job}, %msg, TMPDIR => $temp_dir, 
+  my $status = &ExecUtils::invoke(%{$job}, %msg, TMPDIR => $temp_dir,
     TIME => \$time, OOT => \$oot); 
   $logger->debug("Finished invoke of $name with status $status") if $logger;
   print $progress_log "Finished invoke:\n".

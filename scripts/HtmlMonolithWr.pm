@@ -84,8 +84,10 @@ sub _init {
   my ($search_dir, $primary_source, $dest_path, %scripts_to_replace) = @_;
   $self->{search_dir} = $search_dir;
   my $primary_path = catfile($search_dir, $primary_source);
-  sysopen($self->{src}, $primary_path, O_RDONLY) or die("Failed to open file \"$primary_path\".");
-  sysopen($self->{dest}, $dest_path, O_WRONLY | O_CREAT | O_TRUNC) or die("Failed to open file \"$dest_path\".");
+  sysopen($self->{src}, $primary_path, O_RDONLY) or die("Failed to open HTML ".
+    "template file \"$primary_path\" for reading\n");
+  sysopen($self->{dest}, $dest_path, O_WRONLY | O_CREAT | O_TRUNC) or die(
+    "Failed to open HTML output file \"$dest_path\" for writing\n");
   binmode($self->{dest}, ":utf8");
   $self->{scripts} = \%scripts_to_replace;
 }
