@@ -136,8 +136,7 @@ if WEBSITE
 MEME_DOC_DIR = $(WEBDIR)/doc
 MENU_PATH = menu-path-web.js
 install-data-hook:
-	cd $(MENU_DOC_DIR); \
-	mv menu-path-web.js menu-path.js
+	mv $(WEBDIR)/doc/menu-path-web.js $(WEBDIR)/doc/menu-path.js
 
 else
 MEME_DOC_DIR = $(prefix)/doc
