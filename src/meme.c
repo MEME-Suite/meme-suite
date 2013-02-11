@@ -75,6 +75,10 @@
 
 
 #define DEFINE_GLOBALS
+
+#include <sys/types.h>
+#include <sys/wait.h>
+
 #include "dir.h"
 #include "meme.h"
 #include "calculate_p_y.h"
