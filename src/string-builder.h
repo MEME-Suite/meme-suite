@@ -156,4 +156,14 @@ void str_fit(STR_T *strb);
  */
 void str_ensure(STR_T *strb, int new_capacity);
 
+/*
+ * str_append_path
+ * Appends multiple path segments together separating them with / when the
+ * segments do not already end with a /. If the last segment ends with a /
+ * then it is removed, unless of course if the path is just /.
+ *
+ * Zero length segments are skipped.
+ */
+void str_append_path(STR_T *strb, int segments, ...);
+
 #endif

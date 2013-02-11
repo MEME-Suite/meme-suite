@@ -363,4 +363,34 @@ void str_ensure(STR_T *strb, int new_capacity) {
   strb->min = new_capacity;
 }
 
+/*
+ * str_append_path
+ * Appends multiple path segments together separating them with / when the
+ * segments do not already end with a /. If the last segment ends with a /
+ * then it is removed, unless of course if the path is just /.
+ *
+ * Zero length segments are skipped.
+ */
+void str_append_path(STR_T *strb, int segments, ...) {
+  int i, start_len, seg_len;
+  va_list ap;
+  char *path_seg;
+  start_len = str_len(strb);
+  va_start(ap, segments);
+  for (i = 0; i < segments; i++) {
+    path_seg = va_arg(ap, char*);
+    seg_len = strlen(path_seg);
+    if (seg_len == 0) continue; // skip zero length segment
+    if (i > 0) {
+      if (str_char(strb, -1) != '/') {
+        str_append(strb, "/", 1);
+      }
+    }
+    str_append(strb, path_seg, seg_len);
+  }
+  va_end(ap);
+  if (str_char(strb, -1) == '/' && str_len(strb) > (start_len + 1)) {
+    str_truncate(strb, -1);
+  }
+}
 

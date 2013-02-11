@@ -83,6 +83,7 @@
 #include "utils.h"
 #include "xml-util.h"
 #include "display_globals.h"
+#include "string-builder.h"
 
 /* FIXME ??? */
 #ifndef PARALLEL
@@ -142,6 +143,7 @@ int main(
 
   char * text_filename = "meme.txt";
   char * xml_filename = "meme.xml";
+  char * html_filename = "meme.html";
   FILE *text_output = NULL; /* File for text output */
 
 #ifdef PARALLEL
@@ -502,6 +504,26 @@ int main(
       free(motif_summaries[i].regexp);
     }
     free(motif_summaries);
+
+    // generate HTML
+    STR_T *cmd;
+    int ret;
+    cmd = str_create(0);
+    str_append_path(cmd, 2, get_meme_bin_dir(), "meme_xml_to_html");
+    str_append(cmd, " ", 1);
+    str_append_path(cmd, 2, output_dirname, xml_filename);
+    str_append(cmd, " ", 1);
+    str_append_path(cmd, 2, output_dirname, html_filename);
+
+    ret = system(str_internal(cmd));
+
+    if (!(WIFEXITED(ret) && WEXITSTATUS(ret) == 0)) {
+      fprintf(stderr, "Warning: meme_xml_to_html exited abnormally and may "
+          "have failed to create HTML output.\n");
+    }
+
+    str_destroy(cmd, FALSE);
+
   } // !no_print
 
   free_model(model);  
