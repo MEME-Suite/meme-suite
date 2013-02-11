@@ -38,17 +38,14 @@ meme_p_SOURCES = \
   ../llr.c \
   ../logs.c \
   ../meme.c \
-  ../meme-print-html.c \
   ../meme_util.c \
   ../message.c \
   ../mp.c \
   ../oops.c \
-	../partition.c \
+  ../partition.c \
   ../prior.c  \
   ../psp.c \
-  ../pssm-distr.c  \
   ../read_seq_file.c \
-  ../regress.c \
   ../seed.c \
   ../seed_diffs.c \
   ../seq2theta.c \
