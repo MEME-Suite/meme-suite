@@ -1,4 +1,3 @@
-
 var current_motif = 0;
 
 var DelayLogoTask = function(logo, canvas) {
@@ -191,11 +190,11 @@ function make_seq(alphabet, seq) {
   return sbox;
 }
 
-/*
- * make_pv_text
- *
- * Returns the string p-value, with the p italicised.
- */
+//
+// make_pv_text
+//
+// Returns the string p-value, with the p italicised.
+///
 function make_pv_text() {
   var pv_text = document.createElement("span");
   var pv_italic_text = document.createElement("span");
@@ -509,9 +508,9 @@ function make_expanded_motif(alphabet, ordinal, motif, less_x, submit_x, downloa
 }
 
 
-/*
- *
- */
+//
+//
+///
 function make_motifs() {
   "use strict";
   function pixel_value(str_in) {
@@ -910,11 +909,11 @@ function update_outpop_motif(index) {
   update_outpop_format(index);
 }
 
-/*
- * action_show_more
- *
- * Show more information on the motif.
- */
+//
+// action_show_more
+//
+// Show more information on the motif.
+///
 function action_show_more(e) {
   var node, tr, tbody, table, container, alphabet, motif, ordinal;
   var expanded_motif;
@@ -988,11 +987,11 @@ function action_show_more(e) {
   find_child(expanded_motif, "tvar_less").focus();
 }
 
-/*
- * action_show_less
- *
- * Show less information on the motif.
- */
+//
+// action_show_less
+//
+// Show less information on the motif.
+///
 function action_show_less(e) {
   var btn;
   var expanded_motif, container, motif, ordinal, colw, focus_target;
@@ -1131,6 +1130,8 @@ function action_show_outpop(e) {
   if (/\btvar_download\b/.test(this.className)) {
     
   } else if (/\btvar_submit\b/.test(this.className)) {
+  
+  }
 
   // load the motif logo
   node = this;
@@ -1304,29 +1305,29 @@ function action_outpop_format() {
   update_outpop_format(current_motif);
 }
 
-/*
- * page_loaded
- *
- * Called when the page has loaded for the first time.
- */
+//
+// page_loaded
+//
+// Called when the page has loaded for the first time.
+///
 function page_loaded() {
   post_load_setup();
 }
 
-/*
- * page_loaded
- *
- * Called when a cached page is reshown.
- */
+//
+// page_loaded
+//
+// Called when a cached page is reshown.
+///
 function page_shown(e) {
   if (e.persisted) post_load_setup();
 }
 
-/*
- * page_loaded
- *
- * Called when the page is resized
- */
+//
+// page_loaded
+//
+// Called when the page is resized
+///
 function page_resized() {
   var page, blocks_scroll;
   update_scroll_pad();
@@ -1337,11 +1338,11 @@ function page_resized() {
   }
 }
 
-/*
- * pre_load_setup
- *
- * Run before the page is displayed
- */
+//
+// pre_load_setup
+//
+// Run before the page is displayed
+///
 function pre_load_setup() {
   var hue, sat, light, step, jump, pos, cycle;
   var i, j, motifs, motif, sites, site, sequences, sequence;
@@ -1393,11 +1394,11 @@ function pre_load_setup() {
   }
 }
 
-/*
- * post_load_setup
- *
- * Run when the page has loaded, or been reloaded.
- */
+//
+// post_load_setup
+//
+// Run when the page has loaded, or been reloaded.
+//
 function post_load_setup() {
   update_scroll_pad();
   make_motifs();
