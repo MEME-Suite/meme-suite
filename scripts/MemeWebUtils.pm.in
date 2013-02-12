@@ -1869,7 +1869,7 @@ sub make_form_header {
       $indent.$tab.$tab."<title>$program - $form_type </title>\n".
       $indent.$tab.$tab."<link rel=\"icon\" type=\"image/png\" href=\"../doc/images/memesuite_icon.png\">\n" .
       $indent.$tab.$tab."<link rel=\"shortcut icon\" type=\"image/x-icon\" href=\"../doc/images/memesuite_icon.ico\">\n" .
-      $indent.$tab.$tab."<link href=\"../doc/meme-suite.css\" rel=\"stylesheet\" type=\"text/css\" />\n".
+      $indent.$tab.$tab."<link href=\"../doc/style.css\" rel=\"stylesheet\" type=\"text/css\" />\n".
       $indent.$tab.$tab."<script src=\"../check-submission-form.js\"></script>\n".
       $indent.$tab.$tab."<script src=\"../doc/menu-path.js\"></script>\n".
       $indent.$tab.$tab."<script src=\"../doc/menu.js\"></script>\n".
