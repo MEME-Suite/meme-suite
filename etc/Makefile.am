@@ -134,14 +134,6 @@ etc_DATA = \
   spamo_config.xml \
   tomtom_config.xml
 
-if WEBSITE
-memehtmldir = $(WEBDIR)
-# _DATA doesn't automaticaly include the file in the distribution so it needs to be in EXTRA_DIST too
-memehtml_DATA = \
-  motif_logo.js \
-  meme.css
-endif
-
 constants.js: constants.js.in
 	$(SED) $(SEDSPEC) $? > $@
 

@@ -7,27 +7,60 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 if WEBSITE
-SUBDIRS = html cgi-bin images
-
-## If we are building the web application, build each
-## of the child subdirectories.
-# Make some directories needed by the web application
-install-data-local:
-	mkdir -p $(WEBDIR)/output
-	chmod a+w $(WEBDIR)/output
-	touch $(WEBDIR)/output/index.html	# prevent dir listing
-	mkdir -p $(WEBDIR)/logs
-	chmod a+w $(WEBDIR)/logs
-	mkdir -p $(WEBDIR)/queue
-	chmod a+w $(WEBDIR)/queue
-	mkdir -p $(WEBDIR)/user-files
-	chmod a+w $(WEBDIR)/user-files
-
+SUBDIRS = cgi-bin images
 else
 if WEBSERVICE
+# needed for the templates
 SUBDIRS = cgi-bin
 else
 SUBDIRS = 
 endif
 endif
 
+
+HTML_FILES = \
+  canvas-test.html \
+  intro.html
+
+JS_FILES = \
+  centrimo.js \
+  check-submission-form.js \
+  dreme.js \
+  fasta-debug.js \
+  meme-chip.js \
+  menu-path.js \
+  selectdb.js \
+  seqs.js \
+  site.js \
+  spamo.js \
+  tomtom.js \
+  validate.js
+
+CSS_FILES = \
+  fasta-debug.css \
+  tomtom.css \
+  site.css
+
+
+
+if WEBSITE
+
+MEME_FILES = $(HTML_FILES) $(JS_FILES) $(CSS_FILES)
+
+install-data-hook:
+	cd $(WEBDIR); \
+	if [ ! -e index.html ]; then \
+		ln -s intro.html index.html; \
+	fi
+
+else
+
+MEME_FILES =
+
+endif
+
+memehtml_DATA = $(MEME_FILES)
+
+CLEANFILES =
+
+EXTRA_DIST = $(MEME_FILES)
