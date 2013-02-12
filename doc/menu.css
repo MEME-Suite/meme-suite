@@ -40,8 +40,7 @@ a.menu_header, a.menu_header:hover {
   display: block;
 }
 
-a.menu_previous {
-  /* heading font styling */
+a.menu_previous, a.menu_previous:visited{
   font-size: 0.7em; 
   font-style: normal;
   font-family: Arial, serif;
@@ -55,11 +54,14 @@ a.menu_previous {
   /* background */
   background-color: #E4ECEC;
   text-decoration: none;
+  color: #02656A;
   display: block;
 } 
 
 a.menu_previous:hover {
   border-color: #AA2244;
+  text-decoration: underline;
+  color: #AA2244;
 }
 
 div.menu_topic {
