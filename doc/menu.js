@@ -4,6 +4,8 @@
 var menu_subs = {
   "VERSION": "",
   "URL": "",
+  "PREV_VER": "",
+  "PREV_URL": "",
   "NOTICES": "",
   "CONTACT": "",
   "DEV_CONTACT": "MEME Support<meme@nbcr.net>"
@@ -129,7 +131,7 @@ function menu_sub_data(val, re) {
 function make_menu() {
   "use strict";
   var i, j, allow_server, server_absolute, path_prefix, is_server;
-  var _body, container, header, topic, subtopics, measure_box, subtopic, link, popup, iframe;
+  var _body, container, header, prev_link, topic, subtopics, measure_box, subtopic, link, popup, iframe;
   var closed_arrow, open_arrow;
   var data_header, data_topics, data_topic, data_subtopics, data_subtopic;
   var all_spans
@@ -272,6 +274,17 @@ function make_menu() {
     subtopics.appendChild(measure_box);
     container.appendChild(subtopics);
   }
+
+  
+  // add a link to the previous version
+  if (menu_subs["PREV_URL"] !== "" && menu_subs["PREV_VER"] !== "") {
+    prev_link = document.createElement("a");
+    prev_link.className = "menu_previous";
+    prev_link.appendChild(document.createTextNode("\u21AA Previous version " + menu_subs["PREV_VER"]));
+    prev_link.href = menu_subs["PREV_URL"];
+    container.appendChild(prev_link);
+  }
+
   if (is_server) {
     var xmlhttp, notices_url;
     try {

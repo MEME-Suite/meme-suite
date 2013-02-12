@@ -18,6 +18,8 @@ SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
           -e 's%\@CONTACT\@%$(CONTACT)%g' \
           -e 's%\@DEV_CONTACT\@%$(DEV_CONTACT)%g' \
           -e 's%\@URL\@%$(URL)%g' \
+          -e 's%\@PREV_URL\@%$(PREV_URL)%g' \
+          -e 's%\@PREV_VER\@%$(PREV_VER)%g' \
           -e 's%\@NOTICES_URL\@%$(NOTICES_URL)%g'
 
 menu-configure.js: menu-configure.js.in Makefile

@@ -318,9 +318,23 @@ AC_ARG_WITH(
     [URL=$withval],
     [URL=""])
 
+# set previous url
+AC_ARG_WITH(
+    prev_url,
+    [  --with-prev-url=URL	  Set url for the previous version link. Default is to have no link to a previous version.],
+    [PREV_URL=$withval],
+    [PREV_URL=""])
+
+# set previous version
+AC_ARG_WITH(
+    prev_ver,
+    [  --with-prev-ver=VERSION	  Set version for the previous version link. Default is to have no link to a previous version.],
+    [PREV_VER=$withval],
+    [PREV_VER=""])
+
 # set notices url
 AC_ARG_WITH(
-    notices_url,
+    notices,
     [  --with-notices=URL	  Set url for the website notices (a relative URL is preferred). Default is to check for notices.txt at the website URL.],
     [NOTICES_URL=$withval],
     [NOTICES_URL="./notices.txt"])
@@ -444,6 +458,8 @@ AC_SUBST(VERSION)
 AC_SUBST(LD)
 AC_SUBST(LAMBIN)
 AC_SUBST(URL)
+AC_SUBST(PREV_VER)
+AC_SUBST(PREV_URL)
 AC_SUBST(NOTICES_URL)
 AC_SUBST(BLOCKS_URL)
 AC_SUBST(GOSERVER_URL)
@@ -557,6 +573,7 @@ echo \
   MPIFLAGS                    ${MPIFLAGS}
   MPIRUN                      ${MPI_CMD}
   MEME URL:                   ${URL}
+  PREVIOUS VERSION URL:       ${PREV_URL}
   MEME WEB DIRECTORY:         ${WEBDIR}
   SERVER CONTACT:             ${CONTACT}
   DEVELOPER CONTACT:          ${DEV_CONTACT}
