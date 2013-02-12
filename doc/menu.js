@@ -358,7 +358,9 @@ function menu_hide_info(e) {
 }
 
 function process_notification(last_updated_date, message) {
-  var cookie_re, match, seen_and_dismissed_date;
+  var text_re, cookie_re, match, seen_and_dismissed_date;
+  text_re = /\S/;
+  if (!text_re.test(message)) return; // only whitespace
   cookie_re = /^(?:.*;)?\s*meme_notice_dismiss_date\s*=([^;]*)(?:;.*)?$/;
   if (match = cookie_re.exec(document.cookie)) {
     seen_and_dismissed_date = new Date(unescape(match[1]));
