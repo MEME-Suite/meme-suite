@@ -6,6 +6,8 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
+memehtmldir = $(WEBDIR)
+
 if WEBSITE
 SUBDIRS = cgi-bin images
 else
