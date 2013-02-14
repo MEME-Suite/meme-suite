@@ -84,8 +84,6 @@ INPUT_FILES = $(wildcard *.in)
 BUILT_UTILS = \
   ama-qvalues \
   beeml2meme \
-  cat_max \
-  compare_dates \
   dreme \
   fasta-center \
   fasta-dinucleotide-shuffle \
@@ -125,7 +123,6 @@ BUILT_UTILS = \
   update_db
 
 UTILS = \
-  download \
   hypergeometric.py \
   meme-rename \
   plotgen \

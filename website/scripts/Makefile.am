@@ -26,37 +26,24 @@ SUFFIXES= .txt .pm
 %.pm: %.txt Makefile
 	$(SED) $(SEDSPEC) $< > $@
 
-changetoweb: changetoweb.txt Makefile
-	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
-metameme: metameme.txt Makefile
-	sed -e 's%use lib qw(.)%use lib qw($(moduledir))%' \
-      -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
-oldmeme2meme: oldmeme2meme.txt Makefile
-	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
 
 
 MEME_FILES = \
   CGIutil.pm \
-  changetoweb.txt \
   Globals.txt \
   Log.txt \
-  metameme.txt \
   MetaGlobals.txt \
   mhmm_globals.txt \
-  oldmeme2meme.txt \
   Process.pm \
   Queue.pm \
   Submit.txt \
   UID.txt
 
 MEME_CLEANFILES = \
-  changetoweb \
   Globals.pm \
   Log.pm \
   MetaGlobals.pm \
-  metameme \
   mhmm_globals.pm \
-  oldmeme2meme \
   Submit.pm \
   UID.pm
 
@@ -75,7 +62,7 @@ else
 MODULES_MEME = Globals.pm
 endif
 
-SCRIPTS_METAMEME = changetoweb metameme oldmeme2meme
+SCRIPTS_METAMEME = 
 module_SCRIPTS = $(MODULES_MEME) $(MODULES_METAMEME)
 bin_SCRIPTS = $(SCRIPTS_METAMEME)
 
