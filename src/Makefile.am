@@ -34,21 +34,32 @@ projrel.h: ../ARCHIVE_REVISION ../ARCHIVE_DATE
 	echo "#define REVISION \"`cat ../ARCHIVE_REVISION`\"" > projrel.h
 	echo "#define ARCHIVE_DATE \"`cat ../ARCHIVE_DATE`\"" >> projrel.h
 
+OBSOLETE_PROGS = \
+  beadstring \
+  draw-mhmm \
+  mhmm \
+  mhmme \
+  mhmms \
+  mhmmscan \
+  shadow \
+  tree
+
+USELESS_PROGS = \
+  clustalw-io \
+  fasta-io \
+  mhmm-io
+
 PROGS = \
   alphtype \
   ama \
   ame \
-  beadstring \
   ceqlogo \
   centrimo \
-  clustalw-io \
   clustalw2fasta \
   clustalw2phylip \
   compute-prior-dist \
   compute-uniform-priors \
   create-priors \
-  draw-mhmm \
-  fasta-io \
   fimo \
   fisher_exact \
   fitevd \
@@ -67,19 +78,12 @@ PROGS = \
   meme.bin \
   meme-xml-html \
   meme2images \
-  mhmm \
-  mhmm-io \
-  mhmme \
-  mhmms \
-  mhmmscan \
   motiph \
   pmp_bf \
   ramen \
   readseq \
-  shadow \
   spamo \
   tomtom \
-  tree \
   qvalue \
   ranksum_test \
   reconcile-tree-alignment \
@@ -512,8 +516,10 @@ xsltproc_lite_SOURCES = xsltproc_lite.c
     fi \
   fi
 
-CLEANFILES = dir.h projrel.h
-DISTCLEANFILES = dir.h projrel.h
+CLEANFILES = dir.h projrel.h $(OBSOLETE_PROGS) $(USELESS_PROGS)
+DISTCLEANFILES = dir.h projrel.h $(OBSOLETE_PROGS) $(USELESS_PROGS)
+
+EXTRA_PROGRAMS = $(OBSOLETE_PROGS) $(USELESS_PROGS)
 
 #all the header files
 EXTRA_DIST = \

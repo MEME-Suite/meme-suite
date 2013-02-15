@@ -130,8 +130,10 @@ UTILS = \
   read_fasta_file.pl \
   sd \
   sequence.py \
-  update_meme_tests \
   $(BUILT_UTILS)
+
+DEV_UTILS = \
+  update_meme_tests 
 
 # services
 DUALUSE_SERVICES = \
@@ -247,6 +249,8 @@ CLEANFILES = \
   $(WEBSITE_BUILT_WEBUTILS) \
   $(MEME_SERVICES) \
   metatest
+
+EXTRA_SCRIPTS = $(DEV_UTILS)
 
 EXTRA_DIST = \
   CatList.pm \
