@@ -6,10 +6,14 @@
 # hypergeometric p-value, varying a window size for words considered
 # positive (those outside the window are considered negative).
 
-use Scalar::Util qw(looks_like_number);
 use strict;
-use Data::Dumper;
-use Math::CDF qw(:all);
+use warnings;
+
+use Math::CDF qw(pbinom);
+
+use lib ('@PERLLIBDIR@');
+use PriorUtils qw(check_numeric read_seq_file);
+use HypergeometricDynProg qw(hypergeometric_dp);
 
 my $PGM = $0;      # name of program
 $PGM =~ s#.*/##;                # remove part up to last slash
@@ -34,13 +38,6 @@ $| = 1;        # flush after all prints
 $SIG{'INT'} = \&cleanup;  # interrupt handler
 # Note: so that interrupts work, always use for system calls:
 #   if ($status = system("$command")) {&cleanup($status)}
-
-# requires
-push(@INC, split(":", $ENV{'PATH'}));  # look in entire path
-push(@INC, "@PERLLIBDIR@"); # add in location of installed libraries
-push(@INC, "@BINDIR@"); # add in location of installed binaries
-require 'prior_utils.pl';
-require 'hypergeometric-dynamicprog.pl';
 
 my ($w_min, $w_max) = (5,20);
 my ($C_min, $C_max) = (20, 200); # should be > $w_min

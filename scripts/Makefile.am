@@ -15,43 +15,43 @@ ARCHIVE_REVISION = $(shell cat ../ARCHIVE_REVISION)
 ARCHIVE_DATE = $(shell cat ../ARCHIVE_DATE)
 
 SEDSPEC = \
-	-e 's%@ARCHIVE_REVISION@%$(ARCHIVE_REVISION)%' \
-	-e 's%@ARCHIVE_DATE@%$(ARCHIVE_DATE)%' \
-	-e 's%@ARCHIVE_VERSION@%$(VERSION)%' \
-	-e 's%@WEB_DIR@%$(WEBDIR)%' \
-	-e 's%@TMP_DIR@%$(MEME_TEMP)%' \
-	-e 's%@WHICHPERL@%$(PERL)%' \
-	-e 's%@WHICHCONVERT@%$(CONVERT)%' \
-	-e 's%@WHICHGHOSTSCRIPT@%$(GHOSTSCRIPT)%' \
-	-e 's%@PERLMODDIR@%$(perlmoddir)%' \
-	-e 's%@PERLLIBDIR@%$(libdir)/perl%' \
-	-e 's%@WHICHPYTHON@%$(PYTHON)%' \
-	-e 's%@WHICHGHOSTSCRIPT@%$(GHOSTSCRIPT)%' \
-	-e 's%@MACH_ID@%$(MACHID)%' \
-	-e 's%@sendmail@%$(SENDMAIL)%' \
-	-e 's%@mail@%$(MAIL)%' \
-	-e 's%\@CONTACT\@%$(CONTACT)%' \
-	-e 's%@LAM_BIN@%$(LAMBIN)%' \
-	-e 's%@MPICMD@%$(MPI_CMD)%' \
-	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
-	-e 's%@MEME_ETC_DIR@%$(top_srcdir)/etc%' \
-	-e 's%@APPCONFIGDIR@%$(sysconfdir)%' \
-	-e 's%@BINDIR@%$(bindir)%' \
-	-e 's%@MEMELOGS@%$(MEME_LOGS)%' \
-	-e 's%@MEMEDB@%$(MEME_DB)%' \
-	-e 's%@HOST_NAME@%$(HOSTNAME)%' \
-	-e 's%@MEMEUSER@%$(MEME_USER)%' \
-	-e 's%@MPI_TYPE@%$(MPITYPE)%' \
-	-e 's%@S_VERSION@%$(VERSION)%' \
-	-e 's%@SITE_URL@%$(URL)%' \
-	-e 's%@OPAL@%$(OPAL_URL)%' \
-	-e 's%@DOCDIR@%$(MEME_DOC_DIR)/%'
+  -e 's%@ARCHIVE_REVISION@%$(ARCHIVE_REVISION)%' \
+  -e 's%@ARCHIVE_DATE@%$(ARCHIVE_DATE)%' \
+  -e 's%@ARCHIVE_VERSION@%$(VERSION)%' \
+  -e 's%@WEB_DIR@%$(WEBDIR)%' \
+  -e 's%@TMP_DIR@%$(MEME_TEMP)%' \
+  -e 's%@WHICHPERL@%$(PERL)%' \
+  -e 's%@WHICHCONVERT@%$(CONVERT)%' \
+  -e 's%@WHICHGHOSTSCRIPT@%$(GHOSTSCRIPT)%' \
+  -e 's%@PERLMODDIR@%$(perlmoddir)%' \
+  -e 's%@PERLLIBDIR@%$(libdir)/perl%' \
+  -e 's%@PYTHONLIBDIR@%$(libdir)/python%' \
+  -e 's%@WHICHPYTHON@%$(PYTHON)%' \
+  -e 's%@WHICHGHOSTSCRIPT@%$(GHOSTSCRIPT)%' \
+  -e 's%@MACH_ID@%$(MACHID)%' \
+  -e 's%@sendmail@%$(SENDMAIL)%' \
+  -e 's%@mail@%$(MAIL)%' \
+  -e 's%\@CONTACT\@%$(CONTACT)%' \
+  -e 's%@LAM_BIN@%$(LAMBIN)%' \
+  -e 's%@MPICMD@%$(MPI_CMD)%' \
+  -e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
+  -e 's%@MEME_ETC_DIR@%$(top_srcdir)/etc%' \
+  -e 's%@APPCONFIGDIR@%$(sysconfdir)%' \
+  -e 's%@BINDIR@%$(bindir)%' \
+  -e 's%@MEMELOGS@%$(MEME_LOGS)%' \
+  -e 's%@MEMEDB@%$(MEME_DB)%' \
+  -e 's%@HOST_NAME@%$(HOSTNAME)%' \
+  -e 's%@MEMEUSER@%$(MEME_USER)%' \
+  -e 's%@MPI_TYPE@%$(MPITYPE)%' \
+  -e 's%@S_VERSION@%$(VERSION)%' \
+  -e 's%@SITE_URL@%$(URL)%' \
+  -e 's%@OPAL@%$(OPAL_URL)%' \
+  -e 's%@DOCDIR@%$(MEME_DOC_DIR)/%'
 
-BUILT_PERL_MOD = MemeWebUtils.pm convert2html.pl
+BUILT_PERL_MOD = \
+  MemeWebUtils.pm
 
-perlmoddir=$(libdir)/perl
-perlmod_SCRIPTS = \
-  $(BUILT_PERL_MOD) \
+NORMAL_PERL_MOD = \
   CatList.pm \
   DremeSAX.pm \
   ExecUtils.pm \
@@ -61,7 +61,29 @@ perlmod_SCRIPTS = \
   MemeSAX.pm \
   MotifInDremeXML.pm \
   MotifInMemeXML.pm \
-  MotifUtils.pm
+  MotifUtils.pm \
+  PriorUtils.pm \
+  ReadFastaFile.pm 
+
+OTHER_PERL_MOD = \
+  CombDynProg.pm \
+  DiffXML.pm \
+  HypergeometricDynProg.pm
+
+perlmoddir=$(libdir)/perl
+perlmod_SCRIPTS = \
+  $(BUILT_PERL_MOD) \
+  $(NORMAL_PERL_MOD)
+
+NORMAL_PYTHON_LIB = \
+  fasta-dinucleotide-shuffle.py \
+  fasta-hamming-enrich.py \
+  hypergeometric.py \
+  sequence.py
+
+pythonlibdir=$(libdir)/python
+pythonlib_SCRIPTS = \
+  $(NORMAL_PYTHON_LIB)
 
 MEME_TESTS = runcheck metatest
 
@@ -87,11 +109,9 @@ BUILT_UTILS = \
   dreme \
   fasta-center \
   fasta-dinucleotide-shuffle \
-  fasta-dinucleotide-shuffle.py \
   fasta-fetch \
   fasta-get-markov \
   fasta-hamming-enrich \
-  fasta-hamming-enrich.py \
   fasta-make-index \
   fasta-most \
   fasta-shuffle-letters \
@@ -110,7 +130,6 @@ BUILT_UTILS = \
   meme-chip \
   meme-get-motif \
   meme2meme \
-  mhmm2html \
   nmica2meme \
   priority2meme \
   psp-gen \
@@ -123,14 +142,14 @@ BUILT_UTILS = \
   update_db
 
 UTILS = \
-  hypergeometric.py \
   meme-rename \
   plotgen \
-  prior_utils.pl \
-  read_fasta_file.pl \
   sd \
-  sequence.py \
   $(BUILT_UTILS)
+
+OBSOLETE_UTILS = \
+  fasta-enriched-center \
+  mhmm2html
 
 DEV_UTILS = \
   update_meme_tests 
@@ -190,9 +209,6 @@ endif
 # (substitute in local path to Perl).
 
 # input files with unusual build names
-convert2html.pl: convert2html.pl.in
-	$(SED) $(SEDSPEC) $< > $@; \
-	chmod +x $@
 MemeWebUtils.pm: MemeWebUtils.pm.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
 
@@ -223,25 +239,6 @@ TESTS_ENVIRONMENT = testdir=$(top_srcdir)/tests
 TESTS = $(MEME_TESTS) $(PARALLEL_TESTS)
 bin_SCRIPTS = $(UTILS) $(MEME_WEBUTILS) $(MEME_SERVICES)
 
-# If .svnignore file doesn't exist
-# create an empty one
-.svnignore:
-	if [ -e .svn ] ; then touch .svnignore ; fi
-
-# Update SVN svn:ignore property
-# If .svnignore exists and longer then 0 bytes.
-.svnignore.old:.svnignore
-	if [ -e .svn ] ; \
-  then \
-    if [ -s .svnignore ] ; \
-    then \
-      svn propset svn:ignore -F .svnignore .  ; \
-      cp .svnignore .svnignore.old; \
-    fi \
-  fi
-
-svndir=$(prefix)
-
 # Define which files to delete if target is 'make clean'.
 CLEANFILES = \
   $(BUILT_PERL_MOD) \
@@ -253,32 +250,17 @@ CLEANFILES = \
 EXTRA_SCRIPTS = $(DEV_UTILS)
 
 EXTRA_DIST = \
-  CatList.pm \
-  comb-dynamicprog.pl \
+  $(NORMAL_PERL_MOD) \
+  $(OTHER_PERL_MOD) \
+  $(NORMAL_PYTHON_LIB) \
   dependencies.pl \
-  DiffXML.pm \
-  download \
-  DremeSAX.pm \
-  ExecUtils.pm \
-  HtmlMonolithWr.pm \
-  hypergeometric.py \
-  hypergeometric-dynamicprog.pl \
-  JsonRdr.pm \
-  JsonWr.pm \
   meme-rename \
-  MemeSAX.pm \
-  MotifInDremeXML.pm \
-  MotifInMemeXML.pm \
-  MotifUtils.pm \
   obo2dag.jar \
   plotgen \
   plot-usage \
-  prior_utils.pl \
-  read_fasta_file.pl \
   runcheck \
   runtests \
   sd \
-  sequence.py \
   texit \
   update_meme_tests \
   usage-reports \

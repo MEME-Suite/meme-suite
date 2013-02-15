@@ -1,6 +1,8 @@
 #!@WHICHPYTHON@
 
 import sys, string, random
+# MEME Suite libraries
+sys.path.append('@PYTHONLIBDIR@')
 import sequence
 
 # 
