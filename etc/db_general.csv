@@ -3,6 +3,7 @@
 
 alu,yes,yes,yes,ALU,Alu repeats from REPBASE; suitable for masking Alu repeats from query sequences.  It is available by anonymous FTP from ncbi.nih.gov (under the /pub/jmc/alu directory). See "Alu alert" by Claverie and Makalowski; Nature vol. 371 page 752 (1994).,ftp.ncbi.nih.gov/blast/db/FASTA/alu.a.gz,ftp.ncbi.nih.gov/blast/db/FASTA/alu.n.gz
 
+epd,no,yes,yes,Eukaryotic Promoter Database (nucleotide only),<a href="http://epd.vital-it.ch">Eucaryotic Promoter Database</a>,,ccg.vital-it.ch/epd/views/epd???.seq
 epd,no,yes,yes,Eukaryotic Promoter Database,<a href=http://www.genome.ad.jp/dbget-bin/www_bfind?epd>Eucaryotic Promoter Database</a>,,ftp.epd.unil.ch/pub/databases/epd/views/epd??.seq
 
 nr,yes,no,yes,NCBI non-redundant protein database,NR: non-redundant protein sequence database with entries from GenPept+Swissprot+PIR+PDF+PDB+NCBI+RefSeq;,ftp.ncbi.nih.gov/blast/db/FASTA/nr.gz,

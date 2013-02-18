@@ -87,6 +87,7 @@ static double score_sequence(
   window_seq[get_motif_length(motif)] = '\0';
 
   int max_index = seq_length - get_motif_length(motif);
+  if (max_index < 0) max_index = 0;
   const int asize = alph_size(get_motif_alph(motif), ALPH_SIZE);
   double* odds =  (double*) mm_malloc(sizeof(double)*max_index);
   double* scaled_log_odds =  (double*) mm_malloc(sizeof(double)*max_index);

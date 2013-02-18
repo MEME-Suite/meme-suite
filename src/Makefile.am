@@ -1,7 +1,9 @@
-##
 ## Process this file with automake to produce Makefile.in
-##
 
+#####################################################################
+#
+#  $Id$
+#
 #####################################################################
 # Note:
 #
@@ -32,22 +34,33 @@ projrel.h: ../ARCHIVE_REVISION ../ARCHIVE_DATE
 	echo "#define REVISION \"`cat ../ARCHIVE_REVISION`\"" > projrel.h
 	echo "#define ARCHIVE_DATE \"`cat ../ARCHIVE_DATE`\"" >> projrel.h
 
+OBSOLETE_PROGS = \
+  beadstring \
+  draw-mhmm \
+  mhmm \
+  mhmme \
+  mhmms \
+  mhmmscan \
+  shadow \
+  tree
+
+USELESS_PROGS = \
+  clustalw-io \
+  fasta-io \
+  mhmm-io
+
 PROGS = \
   alphtype \
   ama \
   ame \
-  beadstring \
   ceqlogo \
   centrimo \
-  clustalw-io \
   clustalw2fasta \
   clustalw2phylip \
   compute-prior-dist \
   compute-uniform-priors \
   create-priors \
-  draw-mhmm \
-  fasta-get-markov \
-  fasta-io \
+  fasta-get-markov \  
   fimo \
   fisher_exact \
   fitevd \
@@ -65,19 +78,12 @@ PROGS = \
   mcast \
   meme.bin \
   meme2images \
-  mhmm \
-  mhmm-io \
-  mhmme \
-  mhmms \
-  mhmmscan \
   motiph \
   pmp_bf \
   ramen \
   readseq \
-  shadow \
   spamo \
   tomtom \
-  tree \
   qvalue \
   ranksum_test \
   reconcile-tree-alignment \
@@ -490,8 +496,10 @@ xsltproc_lite_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBEXSLT_CFLAGS) $(LIBXS
 xsltproc_lite_LDADD = $(LIBXML2_LIBS) $(LIBEXSLT_LIBS) $(LIBXSLT_LIBS) -lm
 xsltproc_lite_SOURCES = xsltproc_lite.c
 
-CLEANFILES = dir.h projrel.h
-DISTCLEANFILES = dir.h projrel.h
+CLEANFILES = dir.h projrel.h $(OBSOLETE_PROGS) $(USELESS_PROGS)
+DISTCLEANFILES = dir.h projrel.h $(OBSOLETE_PROGS) $(USELESS_PROGS)
+
+EXTRA_PROGRAMS = $(OBSOLETE_PROGS) $(USELESS_PROGS)
 
 #all the header files
 EXTRA_DIST = \
