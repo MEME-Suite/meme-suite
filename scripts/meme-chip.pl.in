@@ -153,32 +153,44 @@ sub time_allocate {
   # calculate how many seconds we have left
   my $r = $o - int(&tv_interval($t0, [&gettimeofday()]) + 0.5);
  
-  my $meme_ratio = 34;
-  my $dreme_ratio = 34;
-  my $centrimo_ratio = 17;
+  my $meme_ratio = 30;
+  my $dreme_ratio = 30;
+  my $centrimo_ratio = 20;
   my $tomtom_ratio = 5;
+  my $spamo_ratio = 5;
+  my $fimo_ratio = 5;
 
   my $left;
+  my $want;
 
   if ($stage eq 'meme') {
-    $left = $meme_ratio + $dreme_ratio + $centrimo_ratio + (3 * $tomtom_ratio);
-    return int($r * ($meme_ratio / $left));
+    $left = $meme_ratio + $dreme_ratio + $centrimo_ratio + (3 * $tomtom_ratio) + $spamo_ratio + $fimo_ratio;
+    $want = $meme_ratio;
   } elsif ($stage eq 'dreme') {
-    $left = $dreme_ratio + $centrimo_ratio + (3 * $tomtom_ratio);
-    return int($r * ($dreme_ratio / $left));
+    $left = $dreme_ratio + $centrimo_ratio + (3 * $tomtom_ratio) + $spamo_ratio + $fimo_ratio;
+    $want = $dreme_ratio;
   } elsif ($stage eq 'centrimo') {
-    $left = $centrimo_ratio + (3 * $tomtom_ratio);
-    return int($r * ($centrimo_ratio / $left));
+    $left = $centrimo_ratio + (3 * $tomtom_ratio) + $spamo_ratio + $fimo_ratio;
+    $want = $centrimo_ratio;
   } elsif ($stage eq 'meme_tomtom') {
-    $left = 3 * $tomtom_ratio;
-    return int($r * ($tomtom_ratio / $left));
+    $left = 3 * $tomtom_ratio + $spamo_ratio + $fimo_ratio;
+    $want = $tomtom_ratio;
   } elsif ($stage eq 'dreme_tomtom') {
-    $left = 2 * $tomtom_ratio;
-    return int($r * ($tomtom_ratio / $left));
-  }
+    $left = 2 * $tomtom_ratio + $spamo_ratio + $fimo_ratio;
+    $want = $tomtom_ratio;
+  } elsif ($stage eq 'spamo') {
+    $left = $spamo_ratio + $fimo_ratio;
+    $want = $spamo_ratio;
+  } elsif ($stage eq 'fimo') {
+    $left = $spamo_ratio + $fimo_ratio;
+    $want = $spamo_ratio;
+  } else {
   # note all other stages are essential so will be left to run
   # even if it looks like we will completely run out of time
-  return int($r); 
+    $left = 1;
+    $want = 1;
+  }
+  return int($r * ($want / $left));
 }
 
 #
@@ -1032,6 +1044,8 @@ sub align {
 sub spamo {
   $logger->trace("call spamo") if $logger;
   my ($opts, $registry, $seqs, $motifs, $align) = @_;
+  my $t_spamo_start = [&gettimeofday()];
+  my $full_timeout = &time_allocate($opts, "spamo");
 
   my @motif_files = ();
   foreach my $prog ('meme', 'dreme') {
@@ -1042,14 +1056,20 @@ sub spamo {
 
   for (my $i = 0; $i < @{$align}; $i++) {
     my $key_motif = $motifs->[$align->[$i]->[0]->{motif}];
+    my $timeout = undef;
+    if (defined($full_timeout)) {
+      $timeout = $full_timeout - int(&tv_interval($t_spamo_start, [&gettimeofday()]) + 0.5);
+      last if $timeout <= 0;
+    }
 
     my $job_id = 'spamo'.($i+1);
     my $spamo_dir = catdir($opts->{OUT_DIR}, 'spamo_out_'.($i+1));
-    my @args = ('-v', 1, '-oc', $spamo_dir, '-primary', $key_motif->{id},
-      $seqs->{ORIGINAL}, $key_motif->{file}, @motif_files);
+    my @args = ('-v', 1, '-oc', $spamo_dir, '-bgfile', $seqs->{BFILE},
+      '-primary', $key_motif->{id}, $seqs->{ORIGINAL},
+      $key_motif->{file}, @motif_files);
 
     &run_job($opts, $registry, $job_id, [], {
-        PROG => 'spamo', BIN => $bin_dir, ARGS => \@args}, 1, [
+        PROG => 'spamo', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [
           {FILE => catfile($spamo_dir, 'spamo.html'), NAME => 'SpaMo HTML'},
           {FILE => catfile($spamo_dir, 'spamo.xml'), NAME => 'SpaMo XML'}
         ]);
@@ -1057,6 +1077,36 @@ sub spamo {
     next unless &job_ok($registry, $job_id);
 
     $key_motif->{spamo} = catfile($spamo_dir, 'spamo.html');
+  }
+}
+
+sub fimo {
+  $logger->trace("call fimo") if $logger;
+  my ($opts, $registry, $seqs, $motifs, $align) = @_;
+  my $t_fimo_start = [&gettimeofday()];
+  my $full_timeout = &time_allocate($opts, "fimo");
+
+  for (my $i = 0; $i < @{$align}; $i++) {
+    my $key_motif = $motifs->[$align->[$i]->[0]->{motif}];
+    my $timeout = undef;
+    if (defined($full_timeout)) {
+      $timeout = $full_timeout - int(&tv_interval($t_fimo_start, [&gettimeofday()]) + 0.5);
+      last if $timeout <= 0;
+    }
+
+    my $job_id = 'fimo'.($i+1);
+    my $fimo_dir = catdir($opts->{OUT_DIR}, 'fimo_out_'.($i+1));
+    my @args = ('--verbosity', 1, '--oc', $fimo_dir, '--bgfile', $seqs->{BFILE},
+      '--motif', $key_motif->{id}, $key_motif->{file}, $seqs->{ORIGINAL});
+
+    &run_job($opts, $registry, $job_id, [], {
+        PROG => 'fimo', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [
+          {FILE => catfile($fimo_dir, 'fimo.html'), NAME => 'FIMO HTML'}
+        ]);
+    
+    next unless &job_ok($registry, $job_id);
+
+    $key_motif->{fimo} = catfile($fimo_dir, 'fimo.html');
   }
 
 }
@@ -1215,6 +1265,7 @@ sub main {
   &tomtom($opts, $registry, $seqs, \@motifs, 'dreme');
   my $align = &align($opts, $registry, \@motifs);
   &spamo($opts, $registry, $seqs, \@motifs, $align);
+  &fimo($opts, $registry, $seqs, \@motifs, $align);
   &output($opts, $registry, $seqs, \@db_counts, \@motifs, $align);
   print $progress_log "Done\n";
   close($progress_log);
