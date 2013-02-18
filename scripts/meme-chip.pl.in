@@ -585,7 +585,8 @@ sub sequences {
   &run_job($opts, $registry, 'shuffle_seqs', ['center_seqs'], {
       PROG => 'fasta-dinucleotide-shuffle', BIN => $bin_dir, 
       ARGS => ['-f', $seqs_centered, '-t', '-dinuc'], OUT_FILE => $seqs_shuffled}, 
-      0, [{FILE => $seqs_shuffled}]) if ($opts->{DREME_M} > 0);
+      0, [{FILE => $seqs_shuffled}]) unless (
+          defined($opts->{DREME_M}) && $opts->{DREME_M} <= 0);
 
   # MEME will take too long if we give it too many sequences
   if ($count > $opts->{NMEME} && $opts->{MEME_NMOTIFS} > 0) {
@@ -1037,14 +1038,14 @@ sub spamo {
     next unless &job_ok($registry, $prog);
     push(@motif_files, catfile($registry->{$prog}->{dir}, $prog.'.xml'));
   }
-  push(@motif_files, $opts->{DBS});
+  push(@motif_files, @{$opts->{DBS}});
 
   for (my $i = 0; $i < @{$align}; $i++) {
     my $key_motif = $motifs->[$align->[$i]->[0]->{motif}];
 
-    my $job_id = 'spamo'.$i;
-    my $spamo_dir = catdir($opts->{OUT_DIR}, 'spamo_out_'.$i);
-    my @args = ('-oc', $spamo_dir, '-primary', $key_motif->{id},
+    my $job_id = 'spamo'.($i+1);
+    my $spamo_dir = catdir($opts->{OUT_DIR}, 'spamo_out_'.($i+1));
+    my @args = ('-v', 1, '-oc', $spamo_dir, '-primary', $key_motif->{id},
       $seqs->{ORIGINAL}, $key_motif->{file}, @motif_files);
 
     &run_job($opts, $registry, $job_id, [], {
@@ -1207,7 +1208,8 @@ sub main {
   my $seqs = &sequences($opts, $registry);
   my @motifs = ();
   push(@motifs, &meme($opts, $registry, $seqs)) if ($opts->{MEME_NMOTIFS} > 0);
-  push(@motifs, &dreme($opts, $registry, $seqs)) if ($opts->{DREME_M} > 0);
+  push(@motifs, &dreme($opts, $registry, $seqs)) unless (
+    defined($opts->{DREME_M}) && $opts->{DREME_M} <= 0);
   my @db_counts = &centrimo($opts, $registry, $seqs, \@motifs);
   &tomtom($opts, $registry, $seqs, \@motifs, 'meme');
   &tomtom($opts, $registry, $seqs, \@motifs, 'dreme');
