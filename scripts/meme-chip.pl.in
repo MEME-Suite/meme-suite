@@ -628,6 +628,7 @@ sub parse_motifs {
   my @motifs = $parser->get_motifs();
   @motifs = grep {$_->{evalue} <= 1;} @motifs;
   foreach my $motif (@motifs) {
+    $motif->{file} = $file;
     $motif->{bg} = $bg;
     $motif->{db} = $db;
     $motif->{prog} = $prog;
@@ -786,6 +787,7 @@ sub centrimo {
       $motif = {
         prog => 'centrimo',
         bg => $seqs->{BG}, strands => 2, db => $db_map[$info_motif->{db}], 
+        file => $opts->{DBS}->[$db_map[$info_motif->{db}]],
         id => $info_motif->{id}, alt => $info_motif->{alt}, 
         url => $info_motif->{url}, width => $info_motif->{len}, 
         sites => $info_motif->{motif_nsites}, 
@@ -1026,6 +1028,38 @@ sub align {
   return \@groups;
 }
 
+sub spamo {
+  $logger->trace("call spamo") if $logger;
+  my ($opts, $registry, $seqs, $motifs, $align) = @_;
+
+  my @motif_files = ();
+  foreach my $prog ('meme', 'dreme') {
+    next unless &job_ok($registry, $prog);
+    push(@motif_files, catfile($registry->{$prog}->{dir}, $prog.'.xml'));
+  }
+  push(@motif_files, $opts->{DBS});
+
+  for (my $i = 0; $i < @{$align}; $i++) {
+    my $key_motif = $motifs->[$align->[$i]->[0]->{motif}];
+
+    my $job_id = 'spamo'.$i;
+    my $spamo_dir = catdir($opts->{OUT_DIR}, 'spamo_out_'.$i);
+    my @args = ('-oc', $spamo_dir, '-primary', $key_motif->{id},
+      $seqs->{ORIGINAL}, $key_motif->{file}, @motif_files);
+
+    &run_job($opts, $registry, $job_id, [], {
+        PROG => 'spamo', BIN => $bin_dir, ARGS => \@args}, 1, [
+          {FILE => catfile($spamo_dir, 'spamo.html'), NAME => 'SpaMo HTML'},
+          {FILE => catfile($spamo_dir, 'spamo.xml'), NAME => 'SpaMo XML'}
+        ]);
+    
+    next unless &job_ok($registry, $job_id);
+
+    $key_motif->{spamo} = catfile($spamo_dir, 'spamo.html');
+  }
+
+}
+
 sub output {
   $logger->trace("call output") if $logger;
   print $progress_log "Writing output\n";
@@ -1140,6 +1174,7 @@ sub output {
       $jsonwr->num_prop('centrimo_total_sites', $motif->{centrimo_total_sites});
       $jsonwr->num_array_prop('centrimo_sites', @{$motif->{centrimo_sites}});
     }
+    $jsonwr->str_prop('spamo_results', $motif->{spamo}) if $motif->{spamo};
     $jsonwr->end_object_value();
   }
   $jsonwr->end_array_value();
@@ -1177,6 +1212,7 @@ sub main {
   &tomtom($opts, $registry, $seqs, \@motifs, 'meme');
   &tomtom($opts, $registry, $seqs, \@motifs, 'dreme');
   my $align = &align($opts, $registry, \@motifs);
+  &spamo($opts, $registry, $seqs, \@motifs, $align);
   &output($opts, $registry, $seqs, \@db_counts, \@motifs, $align);
   print $progress_log "Done\n";
   close($progress_log);
