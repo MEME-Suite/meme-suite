@@ -9,7 +9,7 @@
 use strict;
 use warnings;
 
-use lib ('@PERLLIBDIR');
+use lib ('@PERLLIBDIR@');
 use PriorUtils qw(check_numeric read_seq_file);
 
 my $PGM = $0;      # name of program
