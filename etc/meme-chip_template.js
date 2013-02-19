@@ -289,10 +289,18 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
   add_cell(row, make_distribution(seq_len, motif), "col_distribution");
   // Other program links
   other_prog_list = document.createElement("ul");
-  if (motif["spamo_results"]) {
+  if (motif["spamo_html"]) {
     link = document.createElement("a");
     link.appendChild(document.createTextNode("Motif Spacing Analysis"));
-    link.href = motif["spamo_results"];
+    link.href = motif["spamo_html"];
+    other_prog = document.createElement("li");
+    other_prog.appendChild(link);
+    other_prog_list.appendChild(other_prog);
+  }
+  if (motif["fimo_gff"]) {
+    link = document.createElement("a");
+    link.appendChild(document.createTextNode("Motif Sites in GFF"));
+    link.href = motif["fimo_gff"];
     other_prog = document.createElement("li");
     other_prog.appendChild(link);
     other_prog_list.appendChild(other_prog);
