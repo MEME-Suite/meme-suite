@@ -62,3 +62,13 @@ echo "ltmain.sh was copied from $LTMAIN_PATH"
 autoheader
 automake -a -c 
 autoconf
+
+# remove the ARCHIVE_REVISION and ARCHIVE_DATE files so they are regenerated
+if [ -e ARCHIVE_REVISION ]
+then
+  rm ARCHIVE_REVISION
+fi
+if [ -e ARCHIVE_DATE ]
+then
+  rm ARCHIVE_DATE
+fi

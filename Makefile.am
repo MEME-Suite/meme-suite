@@ -9,12 +9,13 @@ SUBDIRS = src scripts tests website doc etc
 BUILT_SOURCES = ARCHIVE_REVISION ARCHIVE_DATE
 EXTRA_DIST = ARCHIVE_REVISION ARCHIVE_DATE
 
-# Note unlike the dist-hook we use the current revision and date
+# Set the archive revision and date to refer to the changeset tagged as
+# the original release or the current changeset if there is no such older tag.
 ARCHIVE_DATE:
-	date > ARCHIVE_DATE
+	hg log -r "min(present($(VERSION)_0) or .)" --template "{date|date}\n" > ARCHIVE_DATE
 
 ARCHIVE_REVISION:
-	hg log -r . --template "{node}\n" > ARCHIVE_REVISION
+	hg log -r "min(present($(VERSION)_0) or .)" --template "{node}\n" > ARCHIVE_REVISION
 
 install-data-hook: dbdir
 if WEBSERVICE
@@ -41,14 +42,13 @@ test:
 	cd scripts; $(MAKE) check
 
 # Do not include .hg directories in the distribution
-# Update the release version and date to be the branch creation date.
-# This works on the assumption that "make dist" will be run from a branch
-# specifically created for the release.
+# Update the archive revision and date to refer to the changeset tagged as
+# the original release. Hopefully they will already be set correctly.
 dist-hook:
 	rm -rf `find $(distdir) -name .hg`
 	chmod u+w $(distdir)/ARCHIVE_REVISION $(distdir)/ARCHIVE_DATE
-	hg log -r "min(branch(.))" --template "{node}\n" > $(distdir)/ARCHIVE_REVISION
-	hg log -r "min(branch(.))" --template "{date|date}\n" > $(distdir)/ARCHIVE_DATE
+	hg log -r "min(present($(VERSION)_0) or .)" --template "{date|date}\n" > $(distdir)/ARCHIVE_DATE
+	hg log -r "min(present($(VERSION)_0) or .)" --template "{node}\n" > $(distdir)/ARCHIVE_REVISION
 
 
 deploy:
