@@ -6,14 +6,15 @@ AUTOMAKE_OPTIONS = no-dependencies
 
 SUBDIRS = src scripts tests website doc etc
 
+BUILT_SOURCES = ARCHIVE_REVISION ARCHIVE_DATE
 EXTRA_DIST = ARCHIVE_REVISION ARCHIVE_DATE
 
-# Note these should be created by bootstrap
+# Note unlike the dist-hook we use the current revision and date
 ARCHIVE_DATE:
 	date > ARCHIVE_DATE
 
 ARCHIVE_REVISION:
-	hg id -i > ARCHIVE_REVISION
+	hg log -r . --template "{node}\n" > ARCHIVE_REVISION
 
 install-data-hook: dbdir
 if WEBSERVICE
@@ -39,12 +40,15 @@ clean-ac:
 test:
 	cd scripts; $(MAKE) check
 
-# Do not include .svn directories in the distribution
-# Update the release version and date
+# Do not include .hg directories in the distribution
+# Update the release version and date to be the branch creation date.
+# This works on the assumption that "make dist" will be run from a branch
+# specifically created for the release.
 dist-hook:
 	rm -rf `find $(distdir) -name .hg`
-	hg id -i > ARCHIVE_REVISION
-	date > ARCHIVE_DATE
+	chmod u+w $(distdir)/ARCHIVE_REVISION $(distdir)/ARCHIVE_DATE
+	hg log -r "min(branch(.))" --template "{node}\n" > $(distdir)/ARCHIVE_REVISION
+	hg log -r "min(branch(.))" --template "{date|date}\n" > $(distdir)/ARCHIVE_DATE
 
 
 deploy:

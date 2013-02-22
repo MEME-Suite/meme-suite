@@ -25,7 +25,6 @@ MEME_FILES = \
   centrimo.js \
   check-submission-form.js \
   cisml.css \
-  cisml.pattern.html.xsl \
   dreme.js \
   documentation.html \
   downloads.html \
@@ -56,8 +55,6 @@ MEME_FILES = \
   meme-input.html \
   memechip-intro.html \
   meme-intro.html \
-  metameme-help-format.html \
-  metameme-intro.html \
   metameme.css \
   motif_discovery.html \
   motif_input.css \
