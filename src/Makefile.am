@@ -31,8 +31,8 @@ dir.h: Makefile
 	echo '#define BIN_DIR "$(bindir)" ' >> $@
 
 projrel.h: ../ARCHIVE_REVISION ../ARCHIVE_DATE
-	echo "#define REVISION \"`cat ../ARCHIVE_REVISION`\"" > projrel.h
-	echo "#define ARCHIVE_DATE \"`cat ../ARCHIVE_DATE`\"" >> projrel.h
+	echo '#define REVISION "$(cat ../ARCHIVE_REVISION)"' > $@
+	echo '#define ARCHIVE_DATE "$(cat ../ARCHIVE_DATE)"' >> $@
 
 OBSOLETE_PROGS = \
   beadstring \
@@ -527,7 +527,6 @@ EXTRA_DIST = \
   clustalw-io.h \
   curves.h \
   diagram.h \
-  dir.h \
   display_globals.h \
   display.h \
   dpalign.h \
@@ -623,7 +622,6 @@ EXTRA_DIST = \
   partition.h \
   prior.h \
   prior-dist.h \
-  projrel.h \
   data-block.h \
   data-block-reader.h \
   prior-reader-from-psp.h \

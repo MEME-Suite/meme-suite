@@ -75,14 +75,17 @@ perlmod_SCRIPTS = \
   $(BUILT_PERL_MOD) \
   $(NORMAL_PERL_MOD)
 
-NORMAL_PYTHON_LIB = \
+BUILT_PYTHON_LIB = \
   fasta-dinucleotide-shuffle.py \
-  fasta-hamming-enrich.py \
+  fasta-hamming-enrich.py
+
+NORMAL_PYTHON_LIB = \
   hypergeometric.py \
   sequence.py
 
 pythonlibdir=$(libdir)/python
 pythonlib_SCRIPTS = \
+  $(BUILT_PYTHON_LIB) \
   $(NORMAL_PYTHON_LIB)
 
 MEME_TESTS = runcheck metatest
@@ -244,6 +247,7 @@ bin_SCRIPTS = $(UTILS) $(MEME_WEBUTILS) $(MEME_SERVICES)
 # Define which files to delete if target is 'make clean'.
 CLEANFILES = \
   $(BUILT_PERL_MOD) \
+  $(BUILT_PYTHON_LIB) \
   $(BUILT_UTILS) \
   $(WEBSITE_BUILT_WEBUTILS) \
   $(MEME_SERVICES) \
