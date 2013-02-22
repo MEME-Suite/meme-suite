@@ -12,10 +12,10 @@ EXTRA_DIST = ARCHIVE_REVISION ARCHIVE_DATE
 # Set the archive revision and date to refer to the changeset tagged as
 # the original release or the current changeset if there is no such older tag.
 ARCHIVE_DATE:
-	hg log -r "min(present($(VERSION)_0) or .)" --template "{date|date}\n" > ARCHIVE_DATE
+	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{date|date}\n" > ARCHIVE_DATE
 
 ARCHIVE_REVISION:
-	hg log -r "min(present($(VERSION)_0) or .)" --template "{node}\n" > ARCHIVE_REVISION
+	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{node}\n" > ARCHIVE_REVISION
 
 install-data-hook: dbdir
 if WEBSERVICE
@@ -47,8 +47,8 @@ test:
 dist-hook:
 	rm -rf `find $(distdir) -name .hg`
 	chmod u+w $(distdir)/ARCHIVE_REVISION $(distdir)/ARCHIVE_DATE
-	hg log -r "min(present($(VERSION)_0) or .)" --template "{date|date}\n" > $(distdir)/ARCHIVE_DATE
-	hg log -r "min(present($(VERSION)_0) or .)" --template "{node}\n" > $(distdir)/ARCHIVE_REVISION
+	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{date|date}\n" > $(distdir)/ARCHIVE_DATE
+	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{node}\n" > $(distdir)/ARCHIVE_REVISION
 
 
 deploy:
