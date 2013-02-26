@@ -208,7 +208,7 @@ BOOLEAN_T parse_genomic_coordinates_helper(
   int *  start_ptr,	  // start position of sequence (chr:(\d+)-)
   int *  end_ptr	  // end position of sequence (chr:\d+-(\d+))
 ) {
-  #define NUM_SUBMATCHES 4
+  #define NUM_SUBMATCHES 6
   #define ERROR_MESSAGE_SIZE 100
   #define BUFFER_SIZE 512
 
@@ -227,7 +227,7 @@ BOOLEAN_T parse_genomic_coordinates_helper(
     // where strand is +|-.
     status = regcomp(
       &fasta_header_regex, 
-      "([^[:space:]:]+):([[:digit:]]+)-([[:digit:]]+)", 
+      "([^[:space:]:]+):([[:digit:]]+)-([[:digit:]]+)(\\([+-]\\))?(_[^[:space:]]+)?", 
       REG_EXTENDED | REG_ICASE | REG_NEWLINE
     );
 
@@ -256,7 +256,7 @@ BOOLEAN_T parse_genomic_coordinates_helper(
     // The sequence header contains genomic coordinates
     found_coordinates = TRUE;
 
-    // Get chromosome name
+    // Get chromosome name (required)
     char buffer[BUFFER_SIZE];
     int chr_name_len = matches[1].rm_eo - matches[1].rm_so;
     strncpy(buffer, header + matches[1].rm_so, chr_name_len);
@@ -268,17 +268,31 @@ BOOLEAN_T parse_genomic_coordinates_helper(
     *chr_name_ptr = chr_name;
     *chr_name_len_ptr = chr_name_len;
 
-    // Get chromosome start position
+    // Get chromosome start position (required)
     size_t pos_len = matches[2].rm_eo - matches[2].rm_so;
     strncpy(buffer, header + matches[2].rm_so, pos_len);
     buffer[pos_len] = 0;
     *start_ptr = atol(buffer) - 1;
 
-    // Get chromosome end position
+    // Get chromosome end position (required)
     pos_len = matches[3].rm_eo - matches[3].rm_so;
     strncpy(buffer, header + matches[3].rm_so, pos_len);
     buffer[pos_len] = 0;
     *end_ptr = atol(buffer) - 1;
+
+    // Get the strand (optional)
+    if (matches[4].rm_so >= 0) {
+      pos_len = matches[4].rm_eo - matches[4].rm_so;
+      char strand = *(header + matches[4].rm_so + 1);
+    }
+
+    // Get the id tag (optional)
+    if (matches[5].rm_so >= 0) {
+      pos_len = matches[5].rm_eo - matches[5].rm_so;
+      strncpy(buffer, header + matches[5].rm_so + 1, pos_len);
+      buffer[pos_len] = 0;
+    }
+
   }
 
   else if(status != REG_NOMATCH ){
