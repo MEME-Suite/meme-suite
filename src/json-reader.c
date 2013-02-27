@@ -1,10 +1,13 @@
 
 #include <assert.h>
-#include <stdbool.h>
+#include <stdarg.h>
+#include <stddef.h>
 
+#include "json-reader.h"
 #include "red-black-tree.h"
+#include "string-builder.h"
 #include "string-match.h"
-
+#include "utils.h"
 
 enum parser_state {
   // When an error has occurred.
@@ -73,11 +76,7 @@ typedef enum parser_state PS_EN;
 enum tokenizer_state {
   TS_FIND_TOKEN,
   TS_FOUND_TOKEN,
-  TS_TRUE,
-  TS_FALSE,
-  TS_NULL,
-  TS_NUMBER,
-  TS_STRING
+  TS_IN_PROGRESS
 };
 typedef enum tokenizer_state TS_EN;
 
@@ -97,10 +96,7 @@ typedef enum number_state NS_EN;
 enum string_state {
   SS_NORMAL,
   SS_ESCAPE,
-  SS_U_ESC_START,
-  SS_U_ESC_1,
-  SS_U_ESC_2,
-  SS_U_ESC_3
+  SS_HEX_NUM
 };
 typedef enum string_state SS_EN;
 
@@ -113,7 +109,8 @@ enum token_type {
   TOK_COLON, // :
   TOK_COMMA, // ,
   TOK_NULL, // null
-  TOK_BOOLEAN, // false true
+  TOK_TRUE, // true
+  TOK_FALSE, // false
   TOK_NUMBER,
   TOK_STRING
 };
@@ -121,42 +118,43 @@ typedef enum token_type TT_EN;
 
 
 typedef struct history {
-  PS_EN *states;
-  int length;
   int used;
+  int length;
+  PS_EN *states;
 } HISTORY_T;
 
-typedef typedef struct token {
+typedef struct token {
   TS_EN state;
   TT_EN type;
+  bool value_bool;
   NS_EN num_state;
-  SS_EN str_state;
-  bool value_boolean;
   long double value_number;
+  SS_EN str_state;
   STR_T *value_string;
 } TOKEN_T;
 
 struct json_reader {
   PS_EN state;
-  HISTORY_T stack;
   RBTREE_T *prior_states;
   BMSTR_T *landmark;
   STR_T *buf;
-  TOKEN_T token;
   JSONRD_CALLBACKS_T *callbacks;
   void *user_data;
+  HISTORY_T stack;
+  TOKEN_T token;
 };
 
 /*
  * jsonrd_create
  * Creates a JSON parser that can extract data sections marked with the
- * landmark @JSON_DATA
+ * landmark @JSON_VAR
  */
 JSONRD_T* jsonrd_create(JSONRD_CALLBACKS_T *callbacks, void *user_data) {
   JSONRD_T *ctxt;
   ctxt = mm_malloc(sizeof(JSONRD_T));
+  ctxt->state = PS_FIND_LANDMARK;
   ctxt->prior_states = rbtree_create(rbtree_intcmp, rbtree_intcpy, free, NULL, NULL);
-  ctxt->landmark = bmstr_create("@JSON_DATA ");
+  ctxt->landmark = bmstr_create("@JSON_VAR ");
   ctxt->buf = str_create(0);
   ctxt->callbacks = callbacks;
   ctxt->user_data = user_data;
@@ -167,9 +165,31 @@ JSONRD_T* jsonrd_create(JSONRD_CALLBACKS_T *callbacks, void *user_data) {
   // setup token
   ctxt->token.state = TS_FIND_TOKEN;
   ctxt->token.type = TOK_STARTOBJ;
-  ctxt->token.value_boolean = false;
+  ctxt->token.value_bool = false;
+  ctxt->token.num_state = NS_BEGIN;
   ctxt->token.value_number = 0;
+  ctxt->token.str_state = SS_NORMAL;
   ctxt->token.value_string = str_create(0);
+}
+
+void jsonrd_destroy(JSONRD_T *ctxt) {
+  str_destroy(ctxt->token.value_string, false);
+  free(ctxt->stack.states);
+  str_destroy(ctxt->buf, false);
+  bmstr_destroy(ctxt->landmark);
+  rbtree_destroy(ctxt->prior_states);
+  memset(ctxt, 0, sizeof(JSONRD_T));
+  free(ctxt);
+}
+
+static void error(JSONRD_T *ctxt, char* fmt, ...) {
+  va_list argp;
+  if (ctxt->callbacks->error) {
+    va_start(argp, fmt);
+    ctxt->callbacks->error(ctxt->user_data, fmt, argp);
+    va_end(argp);
+  }
+  ctxt->state = PS_ERROR;
 }
 
 static void push_state(JSONRD_T *ctxt, PS_EN state) {
@@ -187,15 +207,12 @@ static void push_state(JSONRD_T *ctxt, PS_EN state) {
   stack->states[stack->used++] = state;
 }
 
-static PS_EN peak_state(JSONRD_T *ctxt) {
-  return ctxt->stack.states[ctxt->stack.used - 1];
-}
-
 static PS_EN pop_state(JSONRD_T *ctxt) {
   HISTORY_T *stack;
   stack = &(ctxt->stack);
   if (stack->used == 0) {
-    return PS_ERROR;
+    die("No states on stack!");
+    return PS_ERROR; // should not get here
   } else {
     stack->used--;
     return stack->states[stack->used];
@@ -211,7 +228,7 @@ static int find_landmark(JSONRD_T *ctxt, const char *chunk, size_t size) {
     // append up to landmark size -1 characters to the buffer
     str_append(ctxt->buf, chunk, (size < bmstr_length(ctxt->landmark) ? size : bmstr_length(ctxt->landmark) - 1));
     // now look for the landmark
-    pos = bmstr_substring(ctxt->landmark, str_internal(ctxt->buf), str_len(ctxt_buf));
+    pos = bmstr_substring(ctxt->landmark, str_internal(ctxt->buf), str_len(ctxt->buf));
     if (pos >= 0) { //match
       pos = pos + bmstr_length(ctxt->landmark) - len;
       ctxt->state = PS_READ_VAR;
@@ -233,7 +250,7 @@ static int find_landmark(JSONRD_T *ctxt, const char *chunk, size_t size) {
   }
   pos = bmstr_substring(ctxt->landmark, chunk, size);
   if (pos >= 0) {
-    pos = pos + bmstr_length(ctxt->landmark)
+    pos = pos + bmstr_length(ctxt->landmark);
     ctxt->state = PS_READ_VAR;
     return pos;
   }
@@ -269,8 +286,9 @@ static int find_start(JSONRD_T *ctxt, const char *chunk, size_t size) {
   int i;
   for (i = 0; i < size; i++) {
     if (chunk[i] == '{') {
+      push_state(ctxt, PS_FIND_LANDMARK);
       ctxt->state = PS_PROPERTY_OR_ENDOBJ;
-      if (ctxt->callbacks->start_data && ctxt->state != PS_ERROR) {
+      if (ctxt->callbacks->start_data) {
         ctxt->callbacks->start_data(ctxt->user_data, str_internal(ctxt->buf), str_len(ctxt->buf));
       }
       return i + 1;
@@ -279,10 +297,10 @@ static int find_start(JSONRD_T *ctxt, const char *chunk, size_t size) {
   return size;
 }
 
-static inline int check_token(JSONRD_T *ctxt, const char *chunk, size_t size,
+static inline int process_keyword_token(JSONRD_T *ctxt, const char *chunk, size_t size,
     size_t offset, char *want_str, size_t want_len) {
   int buf_size;
-  buf_size = buf_len(ctxt->buf);
+  buf_size = str_len(ctxt->buf);
   if ((buf_size + size - offset) >= want_len) {
     ctxt->token.state = TS_FOUND_TOKEN;
     str_append(ctxt->buf, chunk+offset, want_len - buf_size);
@@ -298,14 +316,284 @@ static inline int check_token(JSONRD_T *ctxt, const char *chunk, size_t size,
   }
 }
 
+static inline int process_number_token(JSONRD_T *ctxt, const char *chunk, size_t size, size_t offset) {
+  int i;
+  for (i = offset; i < size; i++) {
+    switch (ctxt->token.num_state) {
+      case NS_BEGIN:
+        if (chunk[i] == '-') {
+          ctxt->token.num_state = NS_LEADING_MINUS;
+        } else if (chunk[i] == '0') {
+          ctxt->token.num_state = NS_LEADING_ZERO;
+        } else if (chunk[i] > '0' && chunk[i] <= '9') {
+          ctxt->token.num_state = NS_LEADING_DIGITS;
+        } else {
+          ctxt->token.type = TOK_ILLEGAL;
+          ctxt->token.state = TS_FOUND_TOKEN;
+          return i + 1;
+        }
+        break;
+      case NS_LEADING_MINUS:
+        if (chunk[i] == '0') {
+          ctxt->token.num_state = NS_LEADING_ZERO;
+        } else if (chunk[i] > '0' && chunk[i] <= '9') {
+          ctxt->token.num_state = NS_LEADING_DIGITS;
+        } else {
+          ctxt->token.type = TOK_ILLEGAL;
+          ctxt->token.state = TS_FOUND_TOKEN;
+          return i + 1;
+        }
+        break;
+      case NS_LEADING_ZERO:
+        if (chunk[i] == '.') {
+          ctxt->token.num_state = NS_DECIMAL_PLACE;
+        } else if (chunk[i] == 'e' || chunk[i] == 'E') {
+          ctxt->token.num_state = NS_EXPONENT_CHAR;
+        } else {
+          ctxt->token.value_number = strtold(str_internal(ctxt->buf), NULL);
+          ctxt->token.state = TS_FOUND_TOKEN;
+          return i;
+        }
+        break;
+      case NS_LEADING_DIGITS:
+        if (chunk[i] >= '0' && chunk[i] <= '9') {
+          // keep current state
+        } else if (chunk[i] == '.') {
+          ctxt->token.num_state = NS_DECIMAL_PLACE;
+        } else if (chunk[i] == 'e' || chunk[i] == 'E') {
+          ctxt->token.num_state = NS_EXPONENT_CHAR;
+        } else {
+          ctxt->token.value_number = strtold(str_internal(ctxt->buf), NULL);
+          ctxt->token.state = TS_FOUND_TOKEN;
+          return i;
+        }
+        break;
+      case NS_DECIMAL_PLACE:
+        if (chunk[i] >= '0' && chunk[i] <= '9') {
+          ctxt->token.num_state = NS_DECIMAL_DIGITS;
+        } else {
+          ctxt->token.type = TOK_ILLEGAL;
+          ctxt->token.state = TS_FOUND_TOKEN;
+          return i + 1;
+        }
+        break;
+      case NS_DECIMAL_DIGITS:
+        if (chunk[i] >= '0' && chunk[i] <= '9') {
+          // keep current state
+        } else if (chunk[i] == 'e' || chunk[i] == 'E') {
+          ctxt->token.num_state = NS_EXPONENT_CHAR;
+        } else {
+          ctxt->token.value_number = strtold(str_internal(ctxt->buf), NULL);
+          ctxt->token.state = TS_FOUND_TOKEN;
+          return i;
+        }
+        break;
+      case NS_EXPONENT_CHAR:
+        if (chunk[i] == '+' || chunk[i] == '-') {
+          ctxt->token.num_state = NS_EXPONENT_SIGN;
+        } else if (chunk[i] >= '0' && chunk[i] <= '9') {
+          ctxt->token.num_state = NS_EXPONENT_DIGITS;
+        } else {
+          ctxt->token.type = TOK_ILLEGAL;
+          ctxt->token.state = TS_FOUND_TOKEN;
+          return i + 1;
+        }
+        break;
+      case NS_EXPONENT_SIGN:
+        if (chunk[i] >= '0' && chunk[i] <= '9') {
+          ctxt->token.num_state = NS_EXPONENT_DIGITS;
+        } else {
+          ctxt->token.type = TOK_ILLEGAL;
+          ctxt->token.state = TS_FOUND_TOKEN;
+          return i + 1;
+        }
+        break;
+      case NS_EXPONENT_DIGITS:
+        if (chunk[i] >= '0' && chunk[i] <= '9') {
+          // keep current state
+        } else {
+          ctxt->token.value_number = strtold(str_internal(ctxt->buf), NULL);
+          ctxt->token.state = TS_FOUND_TOKEN;
+          return i;
+        }
+        break;
+      default:
+        die("Illegal state");
+        return size;
+    }
+    str_append(ctxt->buf, chunk+i, 1);
+  }
+  return size;
+}
+
+static inline int process_string_token(JSONRD_T *ctxt, const char *chunk, size_t size, size_t offset) {
+  int i, bytes, bytes_needed;
+  int32_t code_point;
+  STR_T *str;
+  str = ctxt->token.value_string;
+  // check to see if there are any incomplete UTF-8 code units
+  if (str_len(ctxt->buf) > 0 && ctxt->token.str_state == SS_NORMAL) { // complete the code unit
+    // count the bytes needed for the complete code unit
+    unicode_from_string(str_internal(ctxt->buf), str_len(ctxt->buf), &bytes);
+    bytes_needed = bytes - str_len(ctxt->buf);
+    if ((size - offset) >= bytes_needed) { // got enough bytes to calculate the code point
+      str_append(ctxt->buf, chunk+offset, bytes_needed);
+      code_point = unicode_from_string(str_internal(ctxt->buf), str_len(ctxt->buf), &bytes);
+      if (code_point < 0) { // bad UTF-8
+        ctxt->token.type = TOK_ILLEGAL;
+        ctxt->token.state = TS_FOUND_TOKEN;
+        return offset + bytes_needed;
+      }
+      str_append(str, str_internal(ctxt->buf), str_len(ctxt->buf));
+      str_clear(ctxt->buf);
+      offset += bytes_needed;
+    } else { // incomplete code unit, need to buffer it
+      str_append(ctxt->buf, chunk+offset, size - offset);
+      return size;
+    }
+  }
+  // loop over buffer
+  for (i = offset; i < size; i += bytes) {
+    // check for valid UTF-8
+    code_point = unicode_from_string(chunk+i, size - i, &bytes);
+    // characters out of the ASCII range are not involved in ending
+    // the string or character escapes so they can be handled first
+    if (code_point > 0x7F) { // non-ASCII, complete UTF-8 code unit
+      if (ctxt->token.str_state != SS_NORMAL) { // only ASCII allowed for escape
+        ctxt->token.type = TOK_ILLEGAL;
+        ctxt->token.state = TS_FOUND_TOKEN;
+        return i + bytes;
+      }
+      str_append(str, chunk+i, bytes);
+    } else if (code_point == -2) { // incomplete code unit, need to buffer it
+      if (ctxt->token.str_state != SS_NORMAL) { // only ASCII allowed for escape
+        ctxt->token.type = TOK_ILLEGAL;
+        ctxt->token.state = TS_FOUND_TOKEN;
+        return i + bytes;        
+      }
+      str_clear(ctxt->buf);
+      str_append(ctxt->buf, chunk+i, size - i);
+      return size;
+    } else if (code_point < 0) { // error bad UTF-8!
+      ctxt->token.type = TOK_ILLEGAL;
+      ctxt->token.state = TS_FOUND_TOKEN;
+      return i + bytes;
+    } 
+    // now we handle the ASCII characters
+    switch (ctxt->token.str_state) {
+      case SS_NORMAL:
+        if (chunk[i] == '"') { // End of string
+          ctxt->token.state = TS_FOUND_TOKEN;
+          return i + 1;
+        } else if (chunk[i] == '\\') {
+          ctxt->token.state = SS_ESCAPE;
+        } else {
+          str_append(str, chunk+i, 1);
+        }
+        break;
+      case SS_ESCAPE:
+        if (chunk[i] == '"') {
+          str_append(str, "\"", 1);
+        } else if (chunk[i] == '\\') {
+          str_append(str, "\\", 1);
+        } else if (chunk[i] == '/') {
+          str_append(str, "/", 1);
+        } else if (chunk[i] == 'b') {
+          str_append(str, "\b", 1);
+        } else if (chunk[i] == 'f') {
+          str_append(str, "\f", 1);
+        } else if (chunk[i] == 'n') {
+          str_append(str, "\n", 1);
+        } else if (chunk[i] == 'r') {
+          str_append(str, "\r", 1);
+        } else if (chunk[i] == 't') {
+          str_append(str, "\t", 1);
+        } else if (chunk[i] == 'u') {
+          ctxt->token.str_state = SS_HEX_NUM;
+          str_clear(ctxt->buf);
+          break;
+        } else {
+          ctxt->token.type = TOK_ILLEGAL;
+          ctxt->token.state = TS_FOUND_TOKEN;
+          return i + 1;
+        }
+        ctxt->token.str_state = SS_NORMAL;
+        break;
+      case SS_HEX_NUM:
+        if ((chunk[i] >= 'a' && chunk[i] <= 'f') || 
+            (chunk[i] >= 'A' && chunk[i] <= 'F') || 
+            (chunk[i] >= '0' && chunk[i] <= '9')) {
+          str_append(ctxt->buf, chunk+i, 1);
+        } else {
+          ctxt->token.type = TOK_ILLEGAL;
+          ctxt->token.state = TS_FOUND_TOKEN;
+          return i + 1;
+        }
+        if (str_len(ctxt->buf) == 4) {
+          code_point = strtoll(str_internal(ctxt->buf), NULL, 16);
+          str_clear(ctxt->buf);
+          str_append_code(str, code_point);
+          ctxt->token.str_state = SS_NORMAL;
+        }
+        break;
+    }
+  }
+  return size;
+}
+
+static inline TT_EN guess_token(char c) {
+  switch (c) {
+    case '{':
+      return TOK_STARTOBJ;
+    case '}':
+      return TOK_ENDOBJ;
+    case '[':
+      return TOK_STARTLST;
+    case ']':
+      return TOK_ENDLST;
+    case ':':
+      return TOK_COLON;
+    case ',':
+      return TOK_COMMA;
+    case 't':
+      return TOK_TRUE;
+      break;
+    case 'f':
+      return TOK_FALSE;
+      break;
+    case 'n':
+      return TOK_NULL;
+      break;
+    case '"':
+      return TOK_STRING;
+    case '0':
+    case '1':
+    case '2':
+    case '3':
+    case '4':
+    case '5':
+    case '6':
+    case '7':
+    case '8':
+    case '9':
+    case '-':
+      return TOK_NUMBER;
+    default:
+      return TOK_ILLEGAL;
+  }
+}
+
 static int next_token(JSONRD_T *ctxt, const char *chunk, size_t size) {
-  int i, buf_size;
+  int i;
   // reset state
   if (ctxt->token.state == TS_FOUND_TOKEN) {
+    str_clear(ctxt->buf);
     ctxt->token.state = TS_FIND_TOKEN;
     ctxt->token.type = TOK_ILLEGAL;
-    ctxt->token.value_boolean = false;
+    ctxt->token.value_bool = false;
+    ctxt->token.num_state = NS_BEGIN;
     ctxt->token.value_number = 0;
+    ctxt->token.str_state = SS_NORMAL;
     str_clear(ctxt->token.value_string);
   }
   i = 0;
@@ -319,235 +607,240 @@ static int next_token(JSONRD_T *ctxt, const char *chunk, size_t size) {
       return size; 
     }
     // try to determine the type of token by the first letter
-    ctxt->token.state = TS_FOUND_TOKEN;
-    switch (chunk[i]) {
-      case '{':
-        ctxt->token.type = TOK_STARTOBJ;
-        return i+1;
-      case '}':
-        ctxt->token.type = TOK_ENDOBJ;
-        return i+1;
-      case '[':
-        ctxt->token.type = TOK_STARTLST;
-        return i+1;
-      case ']':
-        ctxt->token.type = TOK_ENDLST;
-        return i+1;
-      case ':':
-        ctxt->token.type = TOK_COLON;
-        return i+1;
-      case ',':
-        ctxt->token.type = TOK_COMMA;
-        return i+1;
-      case 't':
-        ctxt->token.state = TS_TRUE;
-        ctxt->token.type = TOK_BOOLEAN;
-        ctxt->token.value_boolean = true;
+    ctxt->token.type = guess_token(chunk[i]);
+    ctxt->token.state = TS_IN_PROGRESS;
+    switch (ctxt->token.type) {
+      case TOK_TRUE:
+        ctxt->token.value_bool = true;
+      case TOK_FALSE:
+      case TOK_NULL:
         break;
-      case 'f':
-        ctxt->token.state = TS_FALSE;
-        ctxt->token.type = TOK_BOOLEAN;
-        ctxt->token.value_boolean = false;
-        break;
-      case 'n':
-        ctxt->token.state = TS_NULL;
-        ctxt->token.type = TOK_NULL;
-        break;
-      case '"':
-        ctxt->token.state = TS_STRING;
-        ctxt->token.type = TOK_STRING;
+      case TOK_STRING:
         ctxt->token.str_state = SS_NORMAL;
         i++;
         break;
-      case '0':
-      case '1':
-      case '2':
-      case '3':
-      case '4':
-      case '5':
-      case '6':
-      case '7':
-      case '8':
-      case '9':
-      case '-':
-        ctxt->token.state = TS_NUMBER;
-        ctxt->token.type = TOK_NUMBER;
+      case TOK_NUMBER:
         ctxt->token.num_state = NS_BEGIN;
         break;
       default:
-        ctxt->token.type = TOK_ILLEGAL;
-        return size;
+        ctxt->token.state = TS_FOUND_TOKEN;
+        return i+1;
     }
   }
-  buf_size = str_len(ctxt->buf);
-  switch (ctxt->token.state) {
-    case TS_TRUE:
-      return check_token(ctxt, chunk, size, i, "true", 4);
-    case TS_FALSE:
-      return check_token(ctxt, chunk, size, i, "false", 5);
-    case TS_NULL:
-      return check_token(ctxt, chunk, size, i, "null", 4);
-    case TS_NUMBER:
-      for (; i < size; i++) {
-        switch (ctxt->token.num_state) {
-          case NS_BEGIN:
-            if (chunk[i] == '-') {
-              ctxt->token.num_state = NS_LEADING_MINUS;
-            } else if (chunk[i] == '0') {
-              ctxt->token.num_state = NS_LEADING_ZERO;
-            } else if (chunk[i] > '0' && chunk[i] <= '9') {
-              ctxt->token.num_state = NS_LEADING_DIGITS;
-            } else {
-              ctxt->token.type = TOK_ILLEGAL;
-              ctxt->token.state = TS_FOUND_TOKEN;
-              return i + 1;
-            }
-            break;
-          case NS_LEADING_MINUS:
-            if (chunk[i] == '0') {
-              ctxt->token.num_state = NS_LEADING_ZERO;
-            } else if (chunk[i] > '0' && chunk[i] <= '9') {
-              ctxt->token.num_state = NS_LEADING_DIGITS;
-            } else {
-              ctxt->token.type = TOK_ILLEGAL;
-              ctxt->token.state = TS_FOUND_TOKEN;
-              return i + 1;
-            }
-            break;
-          case NS_LEADING_ZERO:
-            if (chunk[i] == '.') {
-              ctxt->token.num_state = NS_DECIMAL_PLACE;
-            } else if (chunk[i] == 'e' || chunk[i] == 'E') {
-              ctxt->token.num_state = NS_EXPONENT_CHAR;
-            } else {
-              ctxt->token.value_number = strtold(str_internal(ctxt->buf), NULL);
-              ctxt->token.state = TS_FOUND_TOKEN;
-              return i;
-            }
-            break;
-          case NS_LEADING_DIGITS:
-            if (chunk[i] >= '0' && chunk[i] <= '9') {
-              // keep current state
-            } else if (chunk[i] == '.') {
-              ctxt->token.num_state = NS_DECIMAL_PLACE;
-            } else if (chunk[i] == 'e' || chunk[i] == 'E') {
-              ctxt->token.num_state = NS_EXPONENT_CHAR;
-            } else {
-              ctxt->token.value_number = strtold(str_internal(ctxt->buf), NULL);
-              ctxt->token.state = TS_FOUND_TOKEN;
-              return i;
-            }
-            break;
-          case NS_DECIMAL_PLACE:
-            if (chunk[i] >= '0' && chunk[i] <= '9') {
-              ctxt->token.num_state = NS_DECIMAL_DIGITS;
-            } else {
-              ctxt->token.type = TOK_ILLEGAL;
-              ctxt->token.state = TS_FOUND_TOKEN;
-              return i + 1;
-            }
-            break;
-          case NS_DECIMAL_DIGITS:
-            if (chunk[i] >= '0' && chunk[i] <= '9') {
-              // keep current state
-            } else if (chunk[i] == 'e' || chunk[i] == 'E') {
-              ctxt->token.num_state = NS_EXPONENT_CHAR;
-            } else {
-              ctxt->token.value_number = strtold(str_internal(ctxt->buf), NULL);
-              ctxt->token.state = TS_FOUND_TOKEN;
-              return i;
-            }
-            break;
-          case NS_EXPONENT_CHAR:
-            if (chunk[i] == '+' || chunk[i] == '-') {
-              ctxt->token.num_state = NS_EXPONENT_SIGN;
-            } else if (chunk[i] >= '0' && chunk[i] <= '9') {
-              ctxt->token.num_state = NS_EXPONENT_DIGITS;
-            } else {
-              ctxt->token.type = TOK_ILLEGAL;
-              ctxt->token.state = TS_FOUND_TOKEN;
-              return i + 1;
-            }
-            break;
-          case NS_EXPONENT_SIGN:
-            if (chunk[i] >= '0' && chunk[i] <= '9') {
-              ctxt->token.num_state = NS_EXPONENT_DIGITS;
-            } else {
-              ctxt->token.type = TOK_ILLEGAL;
-              ctxt->token.state = TS_FOUND_TOKEN;
-              return i + 1;
-            }
-            break;
-          case NS_EXPONENT_DIGITS:
-            if (chunk[i] >= '0' && chunk[i] <= '9') {
-              // keep current state
-            } else {
-              ctxt->token.value_number = strtold(str_internal(ctxt->buf), NULL);
-              ctxt->token.state = TS_FOUND_TOKEN;
-              return i;
-            }
-            break;
-          default:
-            die("Illegal state");
-            return size;
-        }
-        str_append(ctxt->buf, chunk+i, 1);
-      }
-      break;
-    case TS_STRING:
-      for (; i < size; i++) {
-        // need to validate that it is proper UTF-8 and convert the escape sequences
-        // so far I'm just assuming that it's UTF-8
-        switch (ctxt->token.str_state) {
-          case SS_NORMAL:
-            if (chunk[i] == '"') {
-              ctxt->token.state = TS_FOUND_TOKEN;
-              return i + 1;
-            }
-            break;
-          case SS_ESCAPE:
-            if (chunk[i] == '"') {
-              str_append(ctxt->buf, "\"", 1);
-            } else if (chunk[i] == '\\') {
-              str_append(ctxt->buf, "\\", 1);
-            } else if (chunk[i] == '/') {
-              str_append(ctxt->buf, "/", 1);
-            } else if (chunk[i] == 'b') {
-              str_append(ctxt->buf, "\b", 1);
-            } else if (chunk[i] == 'f') {
-              str_append(ctxt->buf, "\f", 1);
-            } else if (chunk[i] == 'n') {
-              str_append(ctxt->buf, "\n", 1);
-            } else if (chunk[i] == 'r') {
-              str_append(ctxt->buf, "\r", 1);
-            } else if (chunk[i] == 't') {
-              str_append(ctxt->buf, "\t", 1);
-            } else if (chunk[i] == 'u') {
-              ctxt->token.str_state = SS_U_ESC_START;
-              break;
-            } else {
-              ctxt->token.type = TOK_ILLEGAL;
-              ctxt->token.state = TS_FOUND_TOKEN;
-            }
-            str_token.str_state = SS_NORMAL;
-            break;
-        }
-      }
-      break;
-    case TS_FIND_TOKEN:
-    case TS_FOUND_TOKEN:
-      die("Unexpected state");
+  // in progress
+  assert(ctxt->token.state = TS_IN_PROGRESS);
+  switch (ctxt->token.type) {
+    case TOK_TRUE:
+      return process_keyword_token(ctxt, chunk, size, i, "true", 4);
+    case TOK_FALSE:
+      return process_keyword_token(ctxt, chunk, size, i, "false", 5);
+    case TOK_NULL:
+      return process_keyword_token(ctxt, chunk, size, i, "null", 4);
+    case TOK_NUMBER:
+      return process_number_token(ctxt, chunk, size, i);
+    case TOK_STRING:
+      return process_string_token(ctxt, chunk, size, i);
     default:
       die("Bad state");
+      return size; // should not get here
   }
-  // failed
-  ctxt->token.type = TOK_ILLEGAL;
-  ctxt->token.state = TS_FOUND_TOKEN;
-  return size;
 }
 
-static int propery_or_endobj(JSONRD_T *ctxt, const char *chunk, size_t size) {
-
+static void expect_property_or_endobj(JSONRD_T *ctxt) {
+  if (ctxt->token.type == TOK_STRING) {
+    STR_T *property;
+    property = ctxt->token.value_string;
+    if (ctxt->callbacks->property) {
+      ctxt->callbacks->property(ctxt->user_data, str_internal(property), str_len(property));
+    }
+    ctxt->state == PS_COLON;
+  } else if (ctxt->token.type == TOK_ENDOBJ) {
+    if (ctxt->callbacks->end_object) {
+      ctxt->callbacks->end_object(ctxt->user_data);
+    }
+    ctxt->state = pop_state(ctxt);
+  } else {
+    error(ctxt, "Expected a object property or the end of the object.");
+  }
+}
+static void expect_colon(JSONRD_T *ctxt) {
+  if (ctxt->token.type == TOK_COLON) {
+    ctxt->state = PS_PROPERTY_VALUE;
+  } else {
+    error(ctxt, "Expected a colon.");
+  }
+}
+static void expect_property_value(JSONRD_T *ctxt) {
+  switch (ctxt->token.type) {
+    case TOK_STRING:
+      if (ctxt->callbacks->atom_string) {
+        STR_T *value;
+        value = ctxt->token.value_string;
+        ctxt->callbacks->atom_string(ctxt->user_data, str_internal(value), str_len(value));
+      }
+      goto atom_value;
+    case TOK_NUMBER:
+      if (ctxt->callbacks->atom_number) {
+        ctxt->callbacks->atom_number(ctxt->user_data, ctxt->token.value_number);
+      }
+      goto atom_value;
+    case TOK_TRUE:
+    case TOK_FALSE:
+      if (ctxt->callbacks->atom_bool) {
+        ctxt->callbacks->atom_bool(ctxt->user_data, ctxt->token.value_bool);
+      }
+      goto atom_value;
+    case TOK_NULL:
+      if (ctxt->callbacks->atom_null) {
+        ctxt->callbacks->atom_null(ctxt->user_data);
+      }
+atom_value:
+      ctxt->state = PS_COMMA_OR_ENDOBJ;
+      break;
+    case TOK_STARTOBJ:
+      if (ctxt->callbacks->start_object) {
+        ctxt->callbacks->start_object(ctxt->user_data);
+      }
+      push_state(ctxt, PS_COMMA_OR_ENDOBJ);
+      ctxt->state = PS_PROPERTY_OR_ENDOBJ;
+      break;
+    case TOK_STARTLST:
+      if (ctxt->callbacks->start_list) {
+        ctxt->callbacks->start_list(ctxt->user_data);
+      }
+      push_state(ctxt, PS_COMMA_OR_ENDOBJ);
+      ctxt->state = PS_VALUE_OR_ENDLST;
+      break;
+    default:
+      error(ctxt, "Expected a property value.");
+  }
+}
+static void expect_comma_or_endobj(JSONRD_T *ctxt) {
+  if (ctxt->token.type == TOK_COMMA) {
+    ctxt->state = PS_PROPERTY;
+  } else if (ctxt->token.type == TOK_ENDOBJ) {
+    if (ctxt->callbacks->end_object) {
+      ctxt->callbacks->end_object(ctxt->user_data);
+    }
+    ctxt->state = pop_state(ctxt);
+  } else {
+    error(ctxt, "Expected a comma or the end of the object.");
+  }
+}
+static void expect_property(JSONRD_T *ctxt) {
+  if (ctxt->token.type == TOK_STRING) {
+    ctxt->state = PS_COLON;
+  } else {
+    error(ctxt, "Expected a property.");
+  }
+}
+static void expect_value_or_endlst(JSONRD_T *ctxt) {
+  switch (ctxt->token.type) {
+    case TOK_STRING:
+      if (ctxt->callbacks->atom_string) {
+        STR_T *value;
+        value = ctxt->token.value_string;
+        ctxt->callbacks->atom_string(ctxt->user_data, str_internal(value), str_len(value));
+      }
+      goto atom_value;
+    case TOK_NUMBER:
+      if (ctxt->callbacks->atom_number) {
+        ctxt->callbacks->atom_number(ctxt->user_data, ctxt->token.value_number);
+      }
+      goto atom_value;
+    case TOK_TRUE:
+    case TOK_FALSE:
+      if (ctxt->callbacks->atom_bool) {
+        ctxt->callbacks->atom_bool(ctxt->user_data, ctxt->token.value_bool);
+      }
+      goto atom_value;
+    case TOK_NULL:
+      if (ctxt->callbacks->atom_null) {
+        ctxt->callbacks->atom_null(ctxt->user_data);
+      }
+atom_value:
+      ctxt->state = PS_COMMA_OR_ENDLST;
+      break;
+    case TOK_STARTOBJ:
+      if (ctxt->callbacks->start_object) {
+        ctxt->callbacks->start_object(ctxt->user_data);
+      }
+      push_state(ctxt, PS_COMMA_OR_ENDLST);
+      ctxt->state = PS_PROPERTY_OR_ENDOBJ;
+      break;
+    case TOK_STARTLST:
+      if (ctxt->callbacks->start_list) {
+        ctxt->callbacks->start_list(ctxt->user_data);
+      }
+      push_state(ctxt, PS_COMMA_OR_ENDLST);
+      ctxt->state = PS_VALUE_OR_ENDLST;
+      break;
+    case TOK_ENDLST:
+      if (ctxt->callbacks->end_list) {
+        ctxt->callbacks->end_list(ctxt->user_data);
+      }
+      ctxt->state == pop_state(ctxt);
+      break;
+    default:
+      error(ctxt, "Expected a list value or the end of the list.");
+  }
+}
+static void expect_comma_or_endlst(JSONRD_T *ctxt) {
+  if (ctxt->token.type == TOK_COMMA) {
+    ctxt->state = PS_LIST_VALUE;
+  } else if (ctxt->token.type == TOK_ENDLST) {
+    if (ctxt->callbacks->end_list) {
+      ctxt->callbacks->end_list(ctxt->user_data);
+    }
+    ctxt->state = pop_state(ctxt);
+  } else {
+    error(ctxt, "Expected a comma or the end of the list.");
+  }
+}
+static void expect_list_value(JSONRD_T *ctxt) {
+  switch (ctxt->token.type) {
+    case TOK_STRING:
+      if (ctxt->callbacks->atom_string) {
+        STR_T *value;
+        value = ctxt->token.value_string;
+        ctxt->callbacks->atom_string(ctxt->user_data, str_internal(value), str_len(value));
+      }
+      goto atom_value;
+    case TOK_NUMBER:
+      if (ctxt->callbacks->atom_number) {
+        ctxt->callbacks->atom_number(ctxt->user_data, ctxt->token.value_number);
+      }
+      goto atom_value;
+    case TOK_TRUE:
+    case TOK_FALSE:
+      if (ctxt->callbacks->atom_bool) {
+        ctxt->callbacks->atom_bool(ctxt->user_data, ctxt->token.value_bool);
+      }
+      goto atom_value;
+    case TOK_NULL:
+      if (ctxt->callbacks->atom_null) {
+        ctxt->callbacks->atom_null(ctxt->user_data);
+      }
+atom_value:
+      ctxt->state = PS_COMMA_OR_ENDLST;
+      break;
+    case TOK_STARTOBJ:
+      if (ctxt->callbacks->start_object) {
+        ctxt->callbacks->start_object(ctxt->user_data);
+      }
+      push_state(ctxt, PS_COMMA_OR_ENDLST);
+      ctxt->state = PS_PROPERTY_OR_ENDOBJ;
+      break;
+    case TOK_STARTLST:
+      if (ctxt->callbacks->start_list) {
+        ctxt->callbacks->start_list(ctxt->user_data);
+      }
+      push_state(ctxt, PS_COMMA_OR_ENDLST);
+      ctxt->state = PS_VALUE_OR_ENDLST;
+      break;
+    default:
+      error(ctxt, "Expected a list value.");
+  }
 }
 
 /*
@@ -575,19 +868,33 @@ static int dispatch(JSONRD_T *ctxt, const char *chunk, size_t size) {
     }
   } else {
     consumed = next_token(ctxt, chunk, size);
-    if (ctxt->token.ready) {
+    if (ctxt->token.state == TS_FOUND_TOKEN) {
       switch (ctxt->state) {
         case PS_PROPERTY_OR_ENDOBJ:
+          expect_property_or_endobj(ctxt);
+          break;
         case PS_COLON:
+          expect_colon(ctxt);
+          break;
         case PS_PROPERTY_VALUE:
+          expect_property_value(ctxt);
+          break;
         case PS_COMMA_OR_ENDOBJ:
+          expect_comma_or_endobj(ctxt);
+          break;
         case PS_PROPERTY:
+          expect_property(ctxt);
+          break;
         case PS_VALUE_OR_ENDLST:
+          expect_value_or_endlst(ctxt);
+          break;
         case PS_COMMA_OR_ENDLST:
+          expect_comma_or_endlst(ctxt);
+          break;
         case PS_LIST_VALUE:
+          expect_list_value(ctxt);
           break;
         default:
-          consumed = 0;
           die("Bad state");
       }
     }
@@ -595,32 +902,6 @@ static int dispatch(JSONRD_T *ctxt, const char *chunk, size_t size) {
   assert(consumed >= 0);
   assert(consumed <= size);
   return consumed;
-}
-
-/*
- * When the file is correct html this function
- * is not called. However if there is some unfinished
- * data this tries to resove it to something sensible.
- */
-static void dispatch_end(JSONRD_T *ctxt) {
-  switch (ctxt->state) {
-    case PS_FIND_LANDMARK:
-    case PS_READ_VAR:
-    case PS_FIND_START:
-    case PS_PROPERTY_OR_ENDOBJ:
-    case PS_COLON:
-    case PS_PROPERTY_VALUE:
-    case PS_COMMA_OR_ENDOBJ:
-    case PS_PROPERTY:
-    case PS_VALUE_OR_ENDLST:
-    case PS_COMMA_OR_ENDLST:
-    case PS_LIST_VALUE:
-    case PS_ERROR:
-      ctx->state = PS_FIND_LANDMARK;
-      break;
-    default:
-      die("Bad state");
-  }
 }
 
 /*
@@ -650,7 +931,7 @@ static bool loop_check(JSONRD_T *ctxt, PS_EN prior_state, int consumed) {
   return false;
 }
 
-void jsonrd_update(JSONRD_T *ctxt, const char *chunk, size_t size, short end) {
+void jsonrd_update(JSONRD_T *ctxt, const char *chunk, size_t size, bool end) {
   assert(ctxt != NULL);
   assert(size >= 0);
   int offset, consumed;
@@ -669,11 +950,8 @@ void jsonrd_update(JSONRD_T *ctxt, const char *chunk, size_t size, short end) {
     }
   }
   if (end) {
-    while (ctxt->state != PS_FIND_LANDMARK) {
-      prior_state = ctxt->state;
-      dispatch_end(ctxt);
-      // check for parser problems
-      if (loop_check(ctxt, prior_state, 0)) die("Infinite loop detected at end.");
+    if (ctxt->state != PS_FIND_LANDMARK && ctxt->state != PS_ERROR) {
+      error(ctxt, "Missing end of data");
     }
   }
 }

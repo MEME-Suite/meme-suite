@@ -8,14 +8,16 @@
  ********************************************************************/
 #ifndef UTILS_H
 #define UTILS_H
+#include <stdbool.h>
 #include <stdio.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <math.h>
 #include "macros.h"
 
-#define FALSE 0
-#define TRUE 1
-typedef short BOOLEAN_T;
+#define FALSE false
+#define TRUE true
+typedef bool BOOLEAN_T;
 
 typedef int VERBOSE_T;
 #define INVALID_VERBOSE 0
@@ -304,6 +306,26 @@ BOOLEAN_T almost_equal
 const char*  boolean_to_string(BOOLEAN_T the_boolean);
 
 BOOLEAN_T boolean_from_string(char* true_or_false);
+
+/*************************************************************************
+ * Writes a unicode codepoint in UTF-8 encoding to the start of the buffer
+ * and return it, optionally record the length of the written code unit.
+ * The buffer must be at least 7 bytes long. The output is null terminated.
+ *************************************************************************/
+char* unicode_to_string(uint32_t code, char *buffer, int *code_unit_length);
+
+/*************************************************************************
+ * Returns the Unicode codepoint at the start of the string assuming UTF-8.
+ * This function handles NUL bytes!
+ *
+ * If something is wrong it will return one of these error codes:
+ * -1   If the string begins with a byte 10xxxxxx indicating a middle byte,
+ * -2   If the codepoint would go past the end of the string,
+ * -3   If the start byte is the illegal value 0xFE, or 0xFF
+ * -4   If there are too few middle bytes following the start byte,
+ * -5   If the codepoint uses more bytes than needed.
+ *************************************************************************/
+int32_t unicode_from_string(const char *str, size_t len, int *code_unit_length);
 
 /*************************************************************************
  * MEME and DREME motifs can have very small E-values which are impossible

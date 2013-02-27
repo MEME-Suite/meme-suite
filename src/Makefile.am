@@ -135,6 +135,7 @@ libcommon_la_SOURCES = \
   heap.c \
   html-data.c \
   io.c \
+  json-reader.c \
   karlin.c \
   linked-list.c \
   log-hmm.c \
@@ -577,6 +578,7 @@ EXTRA_DIST = \
   html-monolith.h \
   ic.h \
   io.h \
+  json-reader.h \
   json-writer.h \
   karlin.h \
   linked-list.h \
