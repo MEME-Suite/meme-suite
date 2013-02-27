@@ -173,23 +173,15 @@ void print_mhmmscan_xml_file(
   int num_seqs,
   long num_residues
 ) {
+  int i;
 
   fputs("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n", out);
   if (stylesheet != NULL) {
     fprintf(out, "<?xml-stylesheet type=\"text/xsl\" href=\"%s\"?>\n", stylesheet);
   }
   fputs("<!-- Begin document body -->\n", out);
-  const int head_skip = 18; // Skip SVN keyword
-  const int tail_skip = 2; // Skip close of SVN keyword
-  const char *archive_date = ARCHIVE_DATE + head_skip;
-  int i = strlen(archive_date) - tail_skip;
-  fprintf(out,
-    "<%s version=\"%s\" release=\"%.*s\">\n",
-    options->program,
-    VERSION,
-    i,
-    archive_date
-  );
+  fprintf(out, "<%s version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\">\n",
+      options->program);
   fputs("  xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"", out);
   fputs("\n", out);
   fputs("  xsi:schemaLocation=", out);

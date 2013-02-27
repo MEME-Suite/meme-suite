@@ -15,6 +15,10 @@
 #   make CFLAGS=" -ggdb -O0 -DDEBUG"
 #
 #####################################################################
+
+ARCHIVE_REVISION = $(shell cat ../ARCHIVE_REVISION)
+ARCHIVE_DATE = $(shell cat ../ARCHIVE_DATE)
+
 if PARALLEL
 PARALLEL_DIR = parallel
 else
@@ -31,8 +35,8 @@ dir.h: Makefile
 	echo '#define BIN_DIR "$(bindir)" ' >> $@
 
 projrel.h: ../ARCHIVE_REVISION ../ARCHIVE_DATE
-	echo '#define REVISION "$(cat ../ARCHIVE_REVISION)"' > $@
-	echo '#define ARCHIVE_DATE "$(cat ../ARCHIVE_DATE)"' >> $@
+	echo '#define REVISION "$(ARCHIVE_REVISION)"' > $@
+	echo '#define ARCHIVE_DATE "$(ARCHIVE_DATE)"' >> $@
 
 OBSOLETE_PROGS = \
   beadstring \

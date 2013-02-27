@@ -318,14 +318,9 @@ void write_mhmm_xml(
   fprintf(model_file, "%s", mhmm_dtd);
 
   // Start the document boduy.
-  const int head_skip = 18; // Skip SVN keyword
-  const int tail_skip = 2; // Skip close of SVN keyword
-  const char *release_date = ARCHIVE_DATE + head_skip;
-  const int release_date_width = strlen(release_date) - tail_skip;
-  fprintf(model_file, "<!-- Document Body -->\n");
-  fprintf(model_file, "<MEME_HMM");
-  fprintf(model_file, " version='%s'", VERSION);
-  fprintf(model_file, " release_date='%.*s'", release_date_width, release_date);
+  fputs("<!-- Document Body -->\n", model_file);
+  fputs("<MEME_HMM version='" VERSION "' release_date='" ARCHIVE_DATE "'",
+      model_file);
   fprintf(
     model_file, 
     " type='%s'", 
