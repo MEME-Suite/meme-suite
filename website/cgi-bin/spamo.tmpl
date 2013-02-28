@@ -17,6 +17,12 @@
       >FASTA formatted</a> DNA sequences to analyse motif spacings.</p>
       <p>See the <a href="../examples/sample-dna-Klf1.fa">sample sequences</a> 
       to get an idea of input that works well for SpaMo.</p>
+      <p>It is highly recommended that you mask repeats in your DNA sequences
+      by converting them to the letter 'N'.  This can be done using the 
+      <a href='http://www.repeatmasker.org'>repeat-masker program</a> and can
+      also be requested when genomic sequences are downloaded using the
+      <a href="http://genome.ucsc.edu">UCSC Genome Table Browser</a> or 
+      <a href="https://main.g2.bx.psu.edu">Galaxy</a>.
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -115,7 +121,7 @@
               <!-- sequences -->
               <h2 class="meme">Input the sequences</h2>
               <div class="subcontent">
-                <h4 class="meme">Enter DNA sequences in which you want to analyse motif spacings
+                <h4 class="meme">Enter repeat-masked DNA sequences in which you want to analyse motif spacings
                 <div class="help" onclick="help_popup(this, 'pop_sequences')"></div></h4>
                 <input type="file" class="meme" name="sequences" id="sequences"/>
                 or
