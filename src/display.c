@@ -1888,14 +1888,7 @@ void print_meme_file_xml(
   FILE* outfile = fopen(xml_filename, "w"); //FIXME CEG check for errors
   print_meme_header_xml(outfile);
 
-  const char *archive_date = ARCHIVE_DATE;
-  int i = strlen(archive_date);
-  fprintf(outfile,
-    "<MEME version=\"%s\" release=\"%.*s\">\n",
-    VERSION,
-    i,
-    archive_date
-  );
+  fputs("<MEME version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\">\n", outfile);
   print_meme_training_set_xml(dataset, nmotifs, outfile);
   print_meme_model_xml(model, dataset, stopping_reason, outfile);
   print_meme_motifs_xml(model, dataset, nmotifs, motif_summaries, outfile);

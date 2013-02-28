@@ -1,7 +1,9 @@
-##
 ## Process this file with automake to produce Makefile.in
-##
 
+#####################################################################
+#
+#  $Id$
+#
 #####################################################################
 # Note:
 #
@@ -13,6 +15,10 @@
 #   make CFLAGS=" -ggdb -O0 -DDEBUG"
 #
 #####################################################################
+
+ARCHIVE_REVISION = $(shell cat ../ARCHIVE_REVISION)
+ARCHIVE_DATE = $(shell cat ../ARCHIVE_DATE)
+
 if PARALLEL
 PARALLEL_DIR = parallel
 else
@@ -29,25 +35,36 @@ dir.h: Makefile
 	echo '#define BIN_DIR "$(bindir)" ' >> $@
 
 projrel.h: ../ARCHIVE_REVISION ../ARCHIVE_DATE
-	echo "#define REVISION \"`cat ../ARCHIVE_REVISION`\"" > projrel.h
-	echo "#define ARCHIVE_DATE \"`cat ../ARCHIVE_DATE`\"" >> projrel.h
+	echo '#define REVISION "$(ARCHIVE_REVISION)"' > $@
+	echo '#define ARCHIVE_DATE "$(ARCHIVE_DATE)"' >> $@
+
+OBSOLETE_PROGS = \
+  beadstring \
+  draw-mhmm \
+  mhmm \
+  mhmme \
+  mhmms \
+  mhmmscan \
+  shadow \
+  tree
+
+USELESS_PROGS = \
+  clustalw-io \
+  fasta-io \
+  mhmm-io
 
 PROGS = \
   alphtype \
   ama \
   ame \
-  beadstring \
   ceqlogo \
   centrimo \
-  clustalw-io \
   clustalw2fasta \
   clustalw2phylip \
   compute-prior-dist \
   compute-uniform-priors \
   create-priors \
-  draw-mhmm \
-  fasta-get-markov \
-  fasta-io \
+  fasta-get-markov \  
   fimo \
   fisher_exact \
   fitevd \
@@ -65,19 +82,12 @@ PROGS = \
   mcast \
   meme.bin \
   meme2images \
-  mhmm \
-  mhmm-io \
-  mhmme \
-  mhmms \
-  mhmmscan \
   motiph \
   pmp_bf \
   ramen \
   readseq \
-  shadow \
   spamo \
   tomtom \
-  tree \
   qvalue \
   ranksum_test \
   reconcile-tree-alignment \
@@ -129,6 +139,7 @@ libcommon_la_SOURCES = \
   heap.c \
   html-data.c \
   io.c \
+  json-reader.c \
   karlin.c \
   linked-list.c \
   log-hmm.c \
@@ -490,8 +501,10 @@ xsltproc_lite_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBEXSLT_CFLAGS) $(LIBXS
 xsltproc_lite_LDADD = $(LIBXML2_LIBS) $(LIBEXSLT_LIBS) $(LIBXSLT_LIBS) -lm
 xsltproc_lite_SOURCES = xsltproc_lite.c
 
-CLEANFILES = dir.h projrel.h
-DISTCLEANFILES = dir.h projrel.h
+CLEANFILES = dir.h projrel.h $(OBSOLETE_PROGS) $(USELESS_PROGS)
+DISTCLEANFILES = dir.h projrel.h $(OBSOLETE_PROGS) $(USELESS_PROGS)
+
+EXTRA_PROGRAMS = $(OBSOLETE_PROGS) $(USELESS_PROGS)
 
 #all the header files
 EXTRA_DIST = \
@@ -519,7 +532,6 @@ EXTRA_DIST = \
   clustalw-io.h \
   curves.h \
   diagram.h \
-  dir.h \
   display_globals.h \
   display.h \
   dpalign.h \
@@ -570,6 +582,7 @@ EXTRA_DIST = \
   html-monolith.h \
   ic.h \
   io.h \
+  json-reader.h \
   json-writer.h \
   karlin.h \
   linked-list.h \
@@ -615,7 +628,6 @@ EXTRA_DIST = \
   partition.h \
   prior.h \
   prior-dist.h \
-  projrel.h \
   data-block.h \
   data-block-reader.h \
   prior-reader-from-psp.h \

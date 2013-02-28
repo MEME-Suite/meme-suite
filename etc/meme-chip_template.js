@@ -170,6 +170,7 @@ function make_clustered_motifs(container) {
     add_text_header_cell(rhead, "E-value", "pop_ev");
     add_text_header_cell(rhead, "Known or Similar Motifs", "pop_tomtom", "col_known_motifs");
     add_text_header_cell(rhead, "Distribution", "pop_centrimo", "col_distribution");
+    add_text_header_cell(rhead, "SpaMo & FIMO", "pop_other_prog", "col_other_prog");
 
     // insert motifs in the table
     var centrimo_list = [];
@@ -211,17 +212,20 @@ function make_clustered_motifs(container) {
 }
 
 function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, more) {
+  "use strict";
+  var i, row, motif, pspm, cell, unaligned, aligned, link, matches, match, name;
+  var other_prog_list, other_prog;
   // create the row
-  var row = tbody.insertRow(tbody.rows.length);
+  row = tbody.insertRow(tbody.rows.length);
   if (more) row.className = "more_logo";
   // get the motif information
-  var motif = motifs[align["motif"]];
-  var pspm = new Pspm(motif["pwm"], motif["id"], 0, 0, 
+  motif = motifs[align["motif"]];
+  pspm = new Pspm(motif["pwm"], motif["id"], 0, 0, 
       motif["sites"], motif["evalue"]);
   // Motif Logos
-  var cell = document.createElement("td");
+  cell = document.createElement("td");
   if (!more) {// make unaligned logos
-    var unaligned = document.createElement("span");
+    unaligned = document.createElement("span");
     unaligned.className = "unaligned";
     unaligned.appendChild(make_logo(alphabet, pspm, false, 
           0, "normal_logo"));
@@ -229,7 +233,7 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
         0, "flipped_logo"));
     cell.appendChild(unaligned);
   }
-  var aligned = document.createElement("span");
+  aligned = document.createElement("span");
   aligned.className = "aligned";
   aligned.appendChild(make_logo(alphabet, pspm, align["rc"], 
         align["offset"], "normal_logo"));
@@ -238,7 +242,7 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
   cell.appendChild(aligned);
   row.appendChild(cell);
   // Motif Source
-  var link = document.createElement("a");
+  link = document.createElement("a");
   if (motif["prog"] == "meme") {
     link.appendChild(document.createTextNode("MEME"));
     link.title = "Click to view the MEME output";
@@ -259,12 +263,12 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
   cell = document.createElement("td");
   cell.className = "col_known_motifs";
   if (motif["prog"] != "centrimo") {
-    var matches = motif["tomtom_matches"];
-    for (var i = 0; i < matches.length && i < 3; i++) {
-      var match = matches[i];
-      var name = (match["alt"]? match["alt"] + " (" + match["id"] + ")" : match["id"]);
+    matches = motif["tomtom_matches"];
+    for (i = 0; i < matches.length && i < 3; i++) {
+      match = matches[i];
+      name = (match["alt"]? match["alt"] + " (" + match["id"] + ")" : match["id"]);
       if (i != 0) cell.appendChild(document.createElement("br"));
-      var link = document.createElement("a");
+      link = document.createElement("a");
       link.title = "Click to view the Tomtom alignment for this motif.";
       link.href = motif["prog"] + "_tomtom_out/tomtom.html#match_q_" + 
         encodeURIComponent(motif["id"]) + "_t_" + (match["db"] + 1) + "_" + 
@@ -273,16 +277,36 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
       cell.appendChild(link);
     }
   } else {
-    var link = document.createElement("a");
+    link = document.createElement("a");
     link.href = motif["url"];
     link.title = "Click to view motif website.";
-    var name = (motif["alt"]? motif["alt"] + " (" + motif["id"] + ")" : motif["id"]);
+    name = (motif["alt"]? motif["alt"] + " (" + motif["id"] + ")" : motif["id"]);
     link.appendChild(document.createTextNode(name));
     cell.appendChild(link);
   }
   row.appendChild(cell);
   // CentriMo Summary
   add_cell(row, make_distribution(seq_len, motif), "col_distribution");
+  // Other program links
+  other_prog_list = document.createElement("ul");
+  if (motif["spamo_html"]) {
+    link = document.createElement("a");
+    link.appendChild(document.createTextNode("Motif Spacing Analysis"));
+    link.href = motif["spamo_html"];
+    other_prog = document.createElement("li");
+    other_prog.appendChild(link);
+    other_prog_list.appendChild(other_prog);
+  }
+  if (motif["fimo_gff"]) {
+    link = document.createElement("a");
+    link.appendChild(document.createTextNode("Motif Sites in GFF"));
+    link.href = motif["fimo_gff"];
+    other_prog = document.createElement("li");
+    other_prog.appendChild(link);
+    other_prog_list.appendChild(other_prog);
+  }
+
+  add_cell(row, other_prog_list, "col_other_prog");
 }
 
 function make_program_listing(container) {

@@ -28,6 +28,14 @@ menu-configure.js: menu-configure.js.in Makefile
 copyright.html: copyright.html.in ../COPYING Makefile
 	$(SED) -e "/INSERT_COPYING_FILE/r ../COPYING" -e "/INSERT_COPYING_FILE/d" copyright.html.in > copyright.html
 
+# files linked from the etc directory
+SYMLINK_FILES = \
+ centrimo_graph.js \
+ delay_draw.js \
+ eps_context.js \
+ motif_logo.js \
+ spamo_graph.js \
+ utilities.js
 
 # Included in distribution, but not installed.
 COMMON_IN_FILES = \
@@ -134,6 +142,7 @@ COMMON_DOC = \
   uniprobe2meme.html
 
 # Set installation location for doc files.
+MENU_PATH_ALL = menu-path.js menu-path-web.js
 if WEBSITE
 MEME_DOC_DIR = $(WEBDIR)/doc
 MENU_PATH = menu-path-web.js
@@ -146,7 +155,7 @@ MENU_PATH = menu-path.js
 endif
 
 memedocdir = $(MEME_DOC_DIR)
-memedoc_DATA =  $(COMMON_DOC) $(MENU_PATH) $(COMMON_BUILT_DOC)
+memedoc_DATA =  $(COMMON_DOC) $(MENU_PATH) $(COMMON_BUILT_DOC) $(SYMLINK_FILES)
 
 CLEANFILES = $(COMMON_BUILT_DOC) 
-EXTRA_DIST = $(COMMON_IN_FILES) $(COMMON_DOC) $(MENU_PATH)
+EXTRA_DIST = $(COMMON_IN_FILES) $(COMMON_DOC) $(MENU_PATH_ALL) $(SYMLINK_FILES)

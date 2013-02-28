@@ -24,15 +24,9 @@ void write_header
    FILE*    outfile)     // Stream to write to.
 {
   time_t current_time;
-  const int head_skip = 18; // Skip SVN keyword
-  const int tail_skip = 2; // Skip close of SVN keyword
-  const char *release_date = ARCHIVE_DATE + head_skip;
-
   fprintf(outfile, "# The MEME Suite of motif-based sequence analysis tools.\n");
   fprintf(outfile, "# \n");
-  int i = strlen(release_date) - tail_skip;
-  fprintf(outfile, "# version %s (Release date: %.*s)\n", VERSION,
-	  i, release_date);
+  fputs("# version " VERSION " (Release date: " ARCHIVE_DATE ")\n", outfile);
   fprintf(outfile, "# \n");
   fprintf(outfile, "# Program: %s\n", program);
   fprintf(outfile, "# File contents: %s\n", contents);

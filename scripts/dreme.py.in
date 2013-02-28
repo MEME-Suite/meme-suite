@@ -11,9 +11,13 @@ import subprocess, sys, time
 from re import findall, compile, finditer
 from math import log, pow, floor, exp
 from xml.sax.saxutils import escape
+# MEME Suite libraries
+sys.path.append('@PYTHONLIBDIR@')
 import sequence
 from hypergeometric import log_getFETprob
-shuffle = __import__('fasta-dinucleotide-shuffle')
+# python doesn't support '-' characters in the name for
+# normal import statements, hence the __import__
+shuffle =  __import__('fasta-dinucleotide-shuffle')
 hamming = __import__('fasta-hamming-enrich')
 
 #

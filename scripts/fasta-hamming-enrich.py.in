@@ -1,8 +1,11 @@
 #!@WHICHPYTHON@
 
 import sys, string, copy, time
-import sequence
 from math import log, pow, floor, exp
+
+# MEME Suite libraries
+sys.path.append('@PYTHONLIBDIR@')
+import sequence
 from hypergeometric import getLogFETPvalue
 
 #

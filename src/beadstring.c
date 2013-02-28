@@ -553,6 +553,7 @@ static void print_beadstring_xml_file(
   ARRAY_T *background,
   char  *stylesheet
 ) {
+  int i;
 
   fputs("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n", out);
   if (stylesheet != NULL) {
@@ -560,14 +561,7 @@ static void print_beadstring_xml_file(
   }
   fputs("<!-- Begin document body -->\n", out);
 
-  const char *archive_date = ARCHIVE_DATE;
-  int i = strlen(archive_date);
-  fprintf(out,
-    "<beadstring version=\"%s\" release=\"%.*s\">\n",
-    VERSION,
-    i,
-    archive_date
-  );
+  fputs("<beadstring version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\">\n", out);
   fputs("  xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"", out);
   fputs("\n", out);
   fputs("  xsi:schemaLocation=", out);

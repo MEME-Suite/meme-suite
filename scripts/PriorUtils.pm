@@ -1,19 +1,31 @@
+# File: PriorUtils.pm
 # AUTHOR: Philip Machanick
-# CREATE DATE: 28 July 2009
-
+# CREATE DATE: 28 July 2009 (the original prior_utils.pl)
+# Description: common routines for creating priors
+#
 # FIXME: some hacks to work in this directory hierarchy
 # including removing hypergeometric prior
+#
+package PriorUtils;
 
-# common routines for creating priors
+use strict;
+use warnings;
+
+require Exporter;
+our @ISA = qw(Exporter);
+our @EXPORT_OK = qw(normalize_size log_background make_background
+    normalized_classifier_scores printScoreAsPrior print_scores scale_scores
+    class_prior_prob count_all_prob D_prior class_prior_norm hamming_prior
+    uncount_ambigs count_all_w_mers count_all_norm count_w_mer
+    count_w_mer_triples count_w_wide_triples count_present
+    score_w_mer_hypergeometric extend_w_mer score_discrim_w_mer score_w_mer
+    check_numeric reverse_complement roundup read_seq_file list_w_mers
+    wmer2pspm read_prior_file);
 
 use Scalar::Util qw(looks_like_number);
-use strict;
 use Data::Dumper;
 
-#requires
-push(@INC, split(":", $ENV{'PATH'}));  # look in entire path
-require "read_fasta_file.pl"; # for read_fasta_sequence
-#require "hypergeometric-dynamicprog.pl"; # for hypergeometric
+use ReadFastaFile qw(read_fasta_sequence);
 
 my ($NAMEPOS, $SEQPOS, $COMMENTPOS) = (0, 1, 2); # order in read_fasta_sequence
 my @ALLOWED_MODELS = ('oops', 'zoops', 'tcm');

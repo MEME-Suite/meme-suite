@@ -638,13 +638,9 @@ void start_xml_output(FILE *xml_output,
     char *gene_url
     )
 {
-  const char *archive_date = ARCHIVE_DATE;
-  int a = strlen(archive_date);
-
-  fprintf(xml_output, "%s", gomo_dts);
-  fprintf(xml_output,
-      "<gomo xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" version=\"%s\" release=\"%.*s\">\n",
-      VERSION, a, archive_date);
+  fputs(gomo_dts, xml_output);
+  fputs("<gomo xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" "
+      "version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\">\n", xml_output);
 
   // create command line
   char *command = NULL;

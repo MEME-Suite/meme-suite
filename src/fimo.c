@@ -1102,16 +1102,7 @@ static void print_fimo_xml_file(
     fprintf(out, "<?xml-stylesheet type=\"text/xsl\" href=\"%s\"?>\n", stylesheet);
   }
   fputs("<!-- Begin document body -->\n", out);
-  const int head_skip = 18; // Skip SVN keyword
-  const int tail_skip = 2; // Skip close of SVN keyword
-  const char *archive_date = ARCHIVE_DATE + head_skip;
-  int i = strlen(archive_date) - tail_skip;
-  fprintf(out,
-    "<fimo version=\"%s\" release=\"%.*s\">\n",
-    VERSION,
-    i,
-    archive_date
-  );
+  fputs("<fimo version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\">\n", out);
   fputs("  xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"", out);
   fputs("\n", out);
   fputs("  xsi:schemaLocation=", out);
@@ -1129,6 +1120,7 @@ static void print_fimo_xml_file(
     "<alphabet>%s</alphabet>\n",
     options->alphabet == DNA_ALPH ? "nucleotide" : "protein"
   );
+  int i;
   int num_motifs = arraylst_size(motifs);
   for (i = 0; i < num_motifs; i++) {
     MOTIF_T *motif = arraylst_get(i, motifs);

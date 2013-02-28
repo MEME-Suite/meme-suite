@@ -11,6 +11,8 @@
 #ifndef STRING_BUILDER_H
 #define STRING_BUILDER_H
 
+#include <stdint.h>
+
 typedef struct str STR_T;
 
 /*
@@ -41,6 +43,12 @@ void str_append(STR_T *strb, const char *str, int len);
 void str_appendf(STR_T *strb, const char *fmt, ...);
 
 /*
+ * str_append_code
+ * Appends a Unicode code point in UTF-8 encoding
+ */
+void str_append_code(STR_T *strb, int32_t code_point);
+
+/*
  * str_insert
  * Inserts a string at the offset to the string builder.
  */
@@ -51,6 +59,12 @@ void str_insert(STR_T *strb, int offset, const char *str, int len);
  * Inserts a formatted string at the offset to the string builder.
  */
 void str_insertf(STR_T *strb, int offset, const char *fmt, ...);
+
+/*
+ * str_insertf
+ * Inserts a UTF-8 code unit at the offset to the string builder.
+ */
+void str_insert_code(STR_T *strb, int offset, int32_t code_point);
 
 /*
  * str_replace

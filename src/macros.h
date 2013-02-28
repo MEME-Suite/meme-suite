@@ -15,6 +15,7 @@
 /* 7-12-99 tlb; add DELOG and INT_DELOG */
 /* 7-09-99 tlb; fix documentation for exp10_logx; added LOGZERO check to LOG_SUM
 */
+#include <stdbool.h>
 #include <unistd.h>
 
 #ifndef macros_h
@@ -282,9 +283,9 @@ DEXTERN(char *, __crash_x__, NULL);
 }
 
 /* Useful data types and constants */
-typedef int BOOLEAN;
-#define FALSE 0
-#define TRUE 1
+typedef bool BOOLEAN;
+#define FALSE false
+#define TRUE true
 
 /* macros to create and destroy an r x c array;
    avoids problems with multiply subscripted C array elements

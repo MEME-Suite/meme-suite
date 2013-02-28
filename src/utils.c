@@ -609,6 +609,93 @@ BOOLEAN_T boolean_from_string
   return(FALSE); /* Unreachable. */
 }
 
+/*************************************************************************
+ * Writes a unicode codepoint in UTF-8 encoding to the start of the buffer
+ * and return it, optionally record the length of the written code unit.
+ * The buffer must be at least 7 bytes long. The output is null terminated.
+ *************************************************************************/
+char* unicode_to_string(uint32_t code, char *buffer, int *code_unit_length) {
+  int bytes, i;
+  if (code <= 0x7F) { // 1 byte, max 7 bits
+    buffer[0] = code;
+    buffer[1] = '\0';
+    if (code_unit_length != NULL) *code_unit_length = 1;
+    return buffer;
+  } else if (code <= 0x7FF) { // 2 bytes, max 11 bits
+    bytes = 2;
+  } else if (code <= 0xFFFF) { // 3 bytes, max 16 bits
+    bytes = 3;
+  } else if (code <= 0x1FFFFF) { // 4 bytes, max 21 bits
+    bytes = 4;
+  } else if (code <= 0x3FFFFFF) { // 5 bytes, max 26 bits
+    bytes = 5;
+  } else if (code <= 0x7FFFFFFF) { // 6 bytes, max 31 bits
+    bytes = 6;
+  } else {
+    die("a unicode codepoint can be at maximum 31 bits.");
+  }
+  for (i = bytes-1; i > 0; i--) {
+    buffer[i] = 0x80 | (code & 0x3F);
+    code = code >> 6;
+  }
+  buffer[0] = ((0xFF << (8 - bytes)) & 0xFF) | code;
+  buffer[bytes] = '\0';
+  if (code_unit_length != NULL) *code_unit_length = code;
+  return buffer;
+}
+
+/*************************************************************************
+ * Returns the Unicode codepoint at the start of the string assuming UTF-8.
+ * This function handles NUL bytes!
+ *
+ * If something is wrong it will return one of these error codes:
+ * -1   If the string begins with a byte 10xxxxxx indicating a middle byte,
+ * -2   If the codepoint would go past the end of the string,
+ * -3   If the start byte is the illegal value 0xFE, or 0xFF
+ * -4   If there are too few middle bytes following the start byte,
+ * -5   If the codepoint uses more bytes than needed.
+ *************************************************************************/
+int32_t unicode_from_string(const char *str, size_t len, int *code_unit_length) {
+  int bytes, bytes_after, i;
+  int32_t codepoint, min;
+  if (code_unit_length != NULL) *code_unit_length = 1;
+  if ((str[0] & 0x80) == 0x00) {
+    codepoint = str[0];
+    return codepoint;
+  } else if ((str[0] & 0xC0) == 0x80) {
+    return -1;
+  } else if ((str[0] & 0xE0) == 0xC0) {
+    bytes = 2;
+    codepoint = (str[0] & 0x1F) << 6;
+  } else if ((str[0] & 0xF0) == 0xE0) {
+    bytes = 3;
+    codepoint = (str[0] & 0x0F) << 12;
+  } else if ((str[0] & 0xF8) == 0xF0) {
+    bytes = 4;
+    codepoint = (str[0] & 0x07) << 18;
+  } else if ((str[0] & 0xFC) == 0xF8) {
+    bytes = 5;
+    codepoint = (str[0] & 0x03) << 24;
+  } else if ((str[0] & 0xFE) == 0xFC) {
+    bytes = 6;
+    codepoint = (str[0] & 0x01) << 30;
+  } else if (str[0] == 0xFE || str[0] == 0xFF) {
+    return -3;
+  }
+  if (code_unit_length != NULL) *code_unit_length = bytes;
+  if (bytes > len) return -2;
+  for (i = 1, bytes_after = bytes - 2; bytes_after >= 0; i++, bytes_after--) {
+    if ((str[i] & 0xC0) != 0x80) return -4;
+    codepoint |= ((str[i] & 0x3F) << (6 * bytes_after));
+  }
+  if (bytes > 2) {
+    min = 1 << ((6 * (bytes - 2)) + (8 - bytes));
+  } else {
+    min = 0x80;
+  }
+  if (codepoint < min) return -5;
+  return codepoint;
+}
 
 /*************************************************************************
  * MEME and DREME motifs can have very small E-values which are impossible
