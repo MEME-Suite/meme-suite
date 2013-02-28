@@ -95,7 +95,6 @@ COMMON_DOC = \
   meme-format.html \
   meme-rename.html \
   meme-suite.css \
-  meme-suite-docs.css \
   meme2meme.html \
   menu.css \
   menu.js \
@@ -127,6 +126,7 @@ COMMON_DOC = \
   shadow.html \
   shared-doc.js \
   spamo.html \
+  style.css \
   tamo2meme.html \
   tomtom.html \
   transfac2meme.html \
