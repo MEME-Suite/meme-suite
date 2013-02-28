@@ -12,10 +12,13 @@
 #ifndef JSON_READER_H
 #define JSON_READER_H
 
+#include <stdarg.h>
 #include <stdbool.h>
+#include <stddef.h>
 
 typedef struct json_reader JSONRD_T;
 
+typedef struct json_reader_callbacks JSONRD_CALLBACKS_T;
 struct json_reader_callbacks {
   void (*error)(void *, char *, va_list);
   void (*start_data)(void *, char *, int); // data-name, strlen(data-name)
@@ -31,7 +34,6 @@ struct json_reader_callbacks {
   void (*atom_string)(void *, char *, int); // string, strlen(string)
 };
 
-typedef struct json_reader_callbacks JSONRD_CALLBACKS_T;
 
 /*
  * jsonrd_create

@@ -158,6 +158,7 @@ libcommon_la_SOURCES = \
   motif-in-common.c \
   motif-in-dreme-xml.c \
   motif-in-meme-html.c \
+  motif-in-meme-json.c \
   motif-in-meme-text.c \
   motif-in-meme-xml.c \
   motif.c \
@@ -613,6 +614,7 @@ EXTRA_DIST = \
   motif-in-dreme-xml.h \
   motif-in-flags.h \
   motif-in-meme-html.h \
+  motif-in-meme-json.h \
   motif-in-meme-text.h \
   motif-in-meme-xml.h \
   motif-spec.h \

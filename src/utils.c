@@ -633,6 +633,7 @@ char* unicode_to_string(uint32_t code, char *buffer, int *code_unit_length) {
     bytes = 6;
   } else {
     die("a unicode codepoint can be at maximum 31 bits.");
+    return NULL;
   }
   for (i = bytes-1; i > 0; i--) {
     buffer[i] = 0x80 | (code & 0x3F);
@@ -681,6 +682,9 @@ int32_t unicode_from_string(const char *str, size_t len, int *code_unit_length) 
     codepoint = (str[0] & 0x01) << 30;
   } else if (str[0] == 0xFE || str[0] == 0xFF) {
     return -3;
+  } else {
+    die("Impossible state!");
+    return -6; 
   }
   if (code_unit_length != NULL) *code_unit_length = bytes;
   if (bytes > len) return -2;

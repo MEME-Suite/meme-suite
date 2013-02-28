@@ -225,6 +225,26 @@ void str_replacef(STR_T *strb, int start, int end, const char *fmt, ...) {
   va_end(ap);
 }
 
+/*
+ * str_set
+ * Set the stored string to the passed string in
+ * the string builder.
+ */
+void str_set(STR_T *strb, const char *str, int len) {
+  str_replace(strb, 0, strb->size, str, len);
+}
+
+/*
+ * str_setf
+ * Set the stored string to the passed string in
+ * the string builder.
+ */
+void str_setf(STR_T *strb, const char *fmt, ...) {
+  va_list ap;
+  va_start(ap, fmt);
+  vreplacef(strb, 0, strb->size, fmt, ap);
+  va_end(ap);
+}
 
 
 /*

@@ -81,6 +81,20 @@ void str_replace(STR_T *strb, int start, int end, const char *str, int len);
 void str_replacef(STR_T *strb, int start, int end, const char *fmt, ...);
 
 /*
+ * str_set
+ * Set the stored string to the passed string in
+ * the string builder.
+ */
+void str_set(STR_T *strb, const char *str, int len);
+
+/*
+ * str_setf
+ * Set the stored string to the passed string in
+ * the string builder.
+ */
+void str_setf(STR_T *strb, const char *fmt, ...);
+
+/*
  * str_delete
  * Removes a string in the range specified from the string builder.
  */

@@ -6,6 +6,7 @@
 #include "motif-in-dreme-xml.h"
 #include "motif-in-meme-xml.h"
 #include "motif-in-meme-html.h"
+#include "motif-in-meme-json.h"
 #include "motif-in-meme-text.h"
 #include "motif-spec.h"
 #include "utils.h"
@@ -302,6 +303,10 @@ MREAD_T* mread_create(const char *filename, int options) {
       mhtml_has_format_match, mhtml_has_error, mhtml_next_error, 
       mhtml_has_motif, mhtml_next_motif, mhtml_get_alphabet, mhtml_get_strands,
       mhtml_get_bg, mhtml_motif_optional, mhtml_file_optional);
+  add_format(mread, "MEME HTML+JSON", mhtml2_create, mhtml2_destroy, mhtml2_update,
+      mhtml2_has_format_match, mhtml2_has_error, mhtml2_next_error, 
+      mhtml2_has_motif, mhtml2_next_motif, mhtml2_get_alphabet, mhtml2_get_strands,
+      mhtml2_get_bg, mhtml2_motif_optional, mhtml2_file_optional);
   add_format(mread, "MEME text", mtext_create, mtext_destroy, mtext_update,
       mtext_has_format_match, mtext_has_error, mtext_next_error, 
       mtext_has_motif, mtext_next_motif, mtext_get_alphabet, mtext_get_strands,
