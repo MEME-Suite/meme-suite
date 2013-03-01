@@ -135,6 +135,7 @@ COMMON_DOC = \
   shared-doc.js \
   spamo.html \
   style.css \
+  taipale2meme.html \
   tamo2meme.html \
   tomtom.html \
   transfac2meme.html \
