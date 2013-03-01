@@ -40,8 +40,7 @@ JS_FILES = \
 
 CSS_FILES = \
   fasta-debug.css \
-  tomtom.css \
-  site.css
+  tomtom.css
 
 
 
