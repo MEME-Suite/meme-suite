@@ -60,7 +60,11 @@ static int hash_keys(
     if (d >= two24) d = 1;		/* d<2**23 insures d*key1<2**31 */
     p += (d * key1[i]) % n;
   }
-  return p % n;
+  p = p % n;
+  // Used fix from:
+  // http://stackoverflow.com/questions/989943/weird-objective-c-mod-behavior-for-negative-numbers
+  if (p < 0) p += n;
+  return p;
 }
 
 
