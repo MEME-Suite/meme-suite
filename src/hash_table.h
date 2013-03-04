@@ -20,7 +20,8 @@
 
 // Data structures
 
-#define MAX_BINS 10000000 // 10 million
+// closest prime to 10 million
+#define MAX_BINS 9999991
 
 /* hash table entry */
 typedef struct hash_table_entry HASH_TABLE_ENTRY;

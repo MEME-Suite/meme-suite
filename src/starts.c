@@ -254,6 +254,9 @@ static void global_search (
   int max_novel =
     (dataset->total_res*n_central_w) +
     3*dataset->main_hs*bfactor*n_central_w*n_nsites*seeds_per_branch;
+  // make the number odd, in the hope of landing on a prime number
+  // because prime numbers apparently cause less hash collisions
+  if (max_novel % 2 == 0) max_novel += 1;
   /* Placing an upper limit on the amount of memory used by the hashtable bins.
    * Note that a dynamically-resized hashtable could also be used to deal with
    * memory usage concerns. This did not appear necessary in our studies. */
