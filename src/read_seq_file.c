@@ -86,7 +86,9 @@ static SAMPLE *create_sample(
 );
 
 /* local variables */
-#define DATA_HASH_SIZE 100000
+// JIJ: this was 100 000 but I changed it to 100 003 to make it prime because
+// apparently prime numbers are better for avoiding hash collisions.
+#define DATA_HASH_SIZE 100003
 /* 
    The hash table will be appended to if read_seq_file is called more
    than once.  This is so that positive sequences the negative sequence file

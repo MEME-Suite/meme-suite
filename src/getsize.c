@@ -29,7 +29,9 @@
 #include "hash_table.h"
 #include "hash_alph.h"
 
-#define DATA_HASH_SIZE 100000
+// JIJ: the hash size was 100000 but I changed it to 100003 to make it prime
+// as that should reduce hash collisions
+#define DATA_HASH_SIZE 100003
 #define LDNAB 30
 
 /**********************************************************************/

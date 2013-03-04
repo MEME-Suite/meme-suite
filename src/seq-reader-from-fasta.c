@@ -199,6 +199,13 @@ static BOOLEAN_T parse_genomic_coordinates(
  * current sequence header. If successful it will return the 
  * chromosome name, name length and starting position.
  *
+ * There are two supported formats.
+ * The first is the UCSC/fastaFromBed style: name:start-stop[(+|-)][_id]
+ * e.g., ">chr1:1000-1010(-)_xyz"
+ * The second is the Galaxy "Fetch sequence" style: genome_name_start_stop_strand
+ * where strand is +|-.
+ * e.g., ">mm9_chr18_75759530_7575972>mm9_chr18_75759530_757597299"
+ *
  * Returns TRUE if it was able to find genomic coordinates, FALSE otherwise.
  *****************************************************************************/
 BOOLEAN_T parse_genomic_coordinates_helper(
@@ -208,34 +215,49 @@ BOOLEAN_T parse_genomic_coordinates_helper(
   int *  start_ptr,	  // start position of sequence (chr:(\d+)-)
   int *  end_ptr	  // end position of sequence (chr:\d+-(\d+))
 ) {
+
   #define NUM_SUBMATCHES 6
   #define ERROR_MESSAGE_SIZE 100
   #define BUFFER_SIZE 512
 
   static BOOLEAN_T first_time = TRUE;
-  static regex_t fasta_header_regex;
+  static regex_t ucsc_header_regex;
+  static regex_t galaxy_header_regex;
   static regmatch_t matches[NUM_SUBMATCHES];
 
   char error_message[ERROR_MESSAGE_SIZE];
   int status = 0;
 
   if (first_time == TRUE) {
+
     // Initialize regular express for extracting chromsome coordinates;
-    // Expected format is based on fastaFromBed name:start-stop[(+|-)][_id]
-    // e.g., ">chr1:1000-1010(-)_xyz"
-    // FIXME: need to add Galaxy "Fetch sequence" format too: genome_name_start_stop_strand
-    // where strand is +|-.
+
     status = regcomp(
-      &fasta_header_regex, 
+      &ucsc_header_regex, 
       "([^[:space:]:]+):([[:digit:]]+)-([[:digit:]]+)(\\([+-]\\))?(_[^[:space:]]+)?", 
       REG_EXTENDED | REG_ICASE | REG_NEWLINE
     );
 
     if (status != 0) {
-      regerror(status, &fasta_header_regex, error_message, ERROR_MESSAGE_SIZE);
+      regerror(status, &ucsc_header_regex, error_message, ERROR_MESSAGE_SIZE);
       die(
         "Error while intitializing regular expression\n"
-        "for parsing genome coordinates from FASTA header: %s\n", 
+        "for parsing UCSC style genome coordinates from FASTA header: %s\n", 
+        error_message
+      );
+    }
+
+    status = regcomp(
+      &galaxy_header_regex, 
+      "([^[:space:]_]+_[^[:space:]_]+)_([[:digit:]]+)_([[:digit:]]+)(_[+-])?", 
+      REG_EXTENDED | REG_ICASE | REG_NEWLINE
+    );
+
+    if (status != 0) {
+      regerror(status, &galaxy_header_regex, error_message, ERROR_MESSAGE_SIZE);
+      die(
+        "Error while intitializing regular expression\n"
+        "for parsing Galaxy style genome coordinates from FASTA header: %s\n", 
         error_message
       );
     }
@@ -244,15 +266,33 @@ BOOLEAN_T parse_genomic_coordinates_helper(
   }
 
   BOOLEAN_T found_coordinates = FALSE;
-  status = regexec(
-    &fasta_header_regex, 
-    header,
-    NUM_SUBMATCHES, 
-    matches, 
-    0
-  );
+
+  // Try UCSC style first
+  status = regexec(&ucsc_header_regex, header, NUM_SUBMATCHES, matches, 0);
+  if(status && status != REG_NOMATCH ){
+    regerror(status, &ucsc_header_regex, error_message, 100);
+    die("Error trying to parse UCSC style genome coordinates from sequence header: %s\n"
+        "error message is %s\n",
+        header, 
+        error_message
+    );
+  }
+
+  if (status == REG_NOMATCH) {
+    // UCSC didn't work, try GALAXY style
+    status = regexec(&galaxy_header_regex, header, NUM_SUBMATCHES, matches, 0);
+    if(status && status != REG_NOMATCH ){
+      regerror(status, &ucsc_header_regex, error_message, 100);
+      die("Error trying to parse GALAXY style genome coordinates from sequence header: %s\n"
+          "error message is %s\n",
+          header, 
+          error_message
+      );
+    }
+  }
 
   if(!status) {
+
     // The sequence header contains genomic coordinates
     found_coordinates = TRUE;
 
@@ -295,19 +335,6 @@ BOOLEAN_T parse_genomic_coordinates_helper(
 
   }
 
-  else if(status != REG_NOMATCH ){
-    regerror(status, &fasta_header_regex, error_message, 100);
-    die("Error trying to parse genome coordinates from sequence header: %s\n"
-        "error message is %s\n",
-        header, 
-        error_message
-    );
-  }
-
-  else {
-    found_coordinates = FALSE;
-  }
-
   return found_coordinates;
 
   #undef NUM_SUBMATCHES
@@ -331,7 +358,7 @@ static BOOLEAN_T parse_seq_name(
   #define BUFFER_SIZE 512
 
   static BOOLEAN_T first_time = TRUE;
-  static regex_t fasta_header_regex;
+  static regex_t ucsc_header_regex;
   static regmatch_t matches[NUM_SUBMATCHES];
 
   char error_message[ERROR_MESSAGE_SIZE];
@@ -344,7 +371,7 @@ static BOOLEAN_T parse_seq_name(
     // FIXME: need to add Galaxy "Fetch sequence" format too: genome_name_start_stop_strand
     // where strand is +|-.
     status = regcomp(
-      &fasta_header_regex, 
+      &ucsc_header_regex, 
       "([^[:space:]:]+)[[:space:]]*", 
       // FIXME @TLB I assume adding the following line was a mistake?
       // It breaks compilation (due to the extra comma)
@@ -356,7 +383,7 @@ static BOOLEAN_T parse_seq_name(
     );
 
     if (status != 0) {
-      regerror(status, &fasta_header_regex, error_message, ERROR_MESSAGE_SIZE);
+      regerror(status, &ucsc_header_regex, error_message, ERROR_MESSAGE_SIZE);
       die(
         "Error while intitializing regular expression\n"
         "for parsing sequence name from FASTA header: %s\n", 
@@ -370,7 +397,7 @@ static BOOLEAN_T parse_seq_name(
   BOOLEAN_T found_name = FALSE;
   char* header = fasta_reader->sequence_header;
   status = regexec(
-    &fasta_header_regex, 
+    &ucsc_header_regex, 
     header,
     NUM_SUBMATCHES, 
     matches, 
@@ -396,7 +423,7 @@ static BOOLEAN_T parse_seq_name(
     fasta_reader->sequence_name_len = name_len;
   }
   else if(status != REG_NOMATCH ){
-    regerror(status, &fasta_header_regex, error_message, 100);
+    regerror(status, &ucsc_header_regex, error_message, 100);
     die("Error trying to parse name from sequence header: %s\n"
         "error message is %s\n",
         header, 
