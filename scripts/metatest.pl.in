@@ -55,7 +55,7 @@ clustalw2fasta, fasta-io, meme-io, mhmm-io
 =head1 DESCRIPTION
 
 This script tests the programs ama, create-priors, dreme, fasta-dinucleotide-shuffle, 
-fasta-center, fimo, gomo, mhmms, motiph, psp-gen, qvalue, rha, shadow, tomtom.
+fasta-center, fimo, gomo, mhmms, motiph, psp-gen, qvalue, rha, tomtom.
 
 =cut
 
@@ -145,7 +145,7 @@ sub main {
   # Test qvalue
   $test_results += &test_qvalue($complete, $update, $continue, $cleanup);
   # Test Shadow
-  $test_results += &test_shadow($complete, $update, $continue, $cleanup);
+  #$test_results += &test_shadow($complete, $update, $continue, $cleanup);
   # Test SpaMo
   $test_results += &test_spamo($complete, $update, $continue, $cleanup);
   # Test Tomtom
