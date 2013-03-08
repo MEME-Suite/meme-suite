@@ -196,10 +196,13 @@ static void update_parser(MREAD_T *mread, MFORMAT_T *format,
  */
 static void print_parser_errors(MFORMAT_T *format) {
   char *error;
+  size_t len;
 
   while (format->has_error(format->data)) {
     error = format->next_error(format->data);
+    len = strlen(error);
     fputs(error, stderr);
+    if (len > 0 && error[len - 1] != '\n') fputs("\n", stderr);
     free(error);
   }
 }

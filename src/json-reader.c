@@ -142,57 +142,6 @@ struct json_reader {
   TOKEN_T token;
 };
 
-/*
- * jsonrd_create
- * Creates a JSON parser that can extract data sections marked with the
- * landmark @JSON_VAR
- */
-JSONRD_T* jsonrd_create(JSONRD_CALLBACKS_T *callbacks, void *user_data) {
-  JSONRD_T *jsonrd;
-  jsonrd = mm_malloc(sizeof(JSONRD_T));
-  memset(jsonrd, 0, sizeof(JSONRD_T));
-  jsonrd->state = PS_FIND_LANDMARK;
-  jsonrd->prior_states = rbtree_create(rbtree_intcmp, rbtree_intcpy, free, NULL, NULL);
-  jsonrd->landmark = bmstr_create("@JSON_VAR ");
-  jsonrd->buf = str_create(0);
-  jsonrd->user_data = user_data;
-  // setup callbacks
-  jsonrd->callbacks.error = callbacks->error;
-  jsonrd->callbacks.start_data = callbacks->start_data;
-  jsonrd->callbacks.end_data = callbacks->end_data;
-  jsonrd->callbacks.property = callbacks->property;
-  jsonrd->callbacks.start_object = callbacks->start_object;
-  jsonrd->callbacks.end_object = callbacks->end_object;
-  jsonrd->callbacks.start_list = callbacks->start_list;
-  jsonrd->callbacks.end_list = callbacks->end_list;
-  jsonrd->callbacks.atom_null = callbacks->atom_null;
-  jsonrd->callbacks.atom_bool = callbacks->atom_bool;
-  jsonrd->callbacks.atom_number = callbacks->atom_number;
-  jsonrd->callbacks.atom_string = callbacks->atom_string;
-  // setup state stack
-  jsonrd->stack.used = 0;
-  jsonrd->stack.length = 4;
-  jsonrd->stack.states = mm_malloc(sizeof(PS_EN) * jsonrd->stack.length);
-  // setup token
-  jsonrd->token.state = TS_FIND_TOKEN;
-  jsonrd->token.type = TOK_STARTOBJ;
-  jsonrd->token.value_bool = false;
-  jsonrd->token.num_state = NS_BEGIN;
-  jsonrd->token.value_number = 0;
-  jsonrd->token.str_state = SS_NORMAL;
-  jsonrd->token.value_string = str_create(0);
-  return jsonrd;
-}
-
-void jsonrd_destroy(JSONRD_T *jsonrd) {
-  str_destroy(jsonrd->token.value_string, false);
-  free(jsonrd->stack.states);
-  str_destroy(jsonrd->buf, false);
-  bmstr_destroy(jsonrd->landmark);
-  rbtree_destroy(jsonrd->prior_states);
-  memset(jsonrd, 0, sizeof(JSONRD_T));
-  free(jsonrd);
-}
 
 static void error(JSONRD_T *jsonrd, char* fmt, ...) {
   va_list argp;
@@ -315,7 +264,7 @@ static int find_start(JSONRD_T *jsonrd, const char *chunk, size_t size) {
 
 static inline int process_keyword_token(JSONRD_T *jsonrd, const char *chunk, size_t size,
     size_t offset, char *want_str, size_t want_len) {
-  int buf_size;
+  size_t buf_size;
   buf_size = str_len(jsonrd->buf);
   if ((buf_size + size - offset) >= want_len) {
     jsonrd->token.state = TS_FOUND_TOKEN;
@@ -666,8 +615,8 @@ static void expect_property_or_endobj(JSONRD_T *jsonrd) {
   if (jsonrd->token.type == TOK_STRING) {
     STR_T *property;
     property = jsonrd->token.value_string;
-    if (jsonrd->callbacks.property) {
-      jsonrd->callbacks.property(jsonrd->user_data, str_internal(property), str_len(property));
+    if (jsonrd->callbacks.start_property) {
+      jsonrd->callbacks.start_property(jsonrd->user_data, str_internal(property), str_len(property));
     }
     jsonrd->state = PS_COLON;
   } else if (jsonrd->token.type == TOK_ENDOBJ) {
@@ -675,6 +624,9 @@ static void expect_property_or_endobj(JSONRD_T *jsonrd) {
       jsonrd->callbacks.end_object(jsonrd->user_data);
     }
     jsonrd->state = pop_state(jsonrd);
+    if (jsonrd->state == PS_COMMA_OR_ENDOBJ && jsonrd->callbacks.end_property) {
+      jsonrd->callbacks.end_property(jsonrd->user_data);
+    }
   } else {
     error(jsonrd, "Expected a object property or the end of the object.");
   }
@@ -712,6 +664,9 @@ static void expect_property_value(JSONRD_T *jsonrd) {
       }
 atom_value:
       jsonrd->state = PS_COMMA_OR_ENDOBJ;
+      if (jsonrd->callbacks.end_property) {
+        jsonrd->callbacks.end_property(jsonrd->user_data);
+      }
       break;
     case TOK_STARTOBJ:
       if (jsonrd->callbacks.start_object) {
@@ -739,6 +694,9 @@ static void expect_comma_or_endobj(JSONRD_T *jsonrd) {
       jsonrd->callbacks.end_object(jsonrd->user_data);
     }
     jsonrd->state = pop_state(jsonrd);
+    if (jsonrd->state == PS_COMMA_OR_ENDOBJ && jsonrd->callbacks.end_property) {
+      jsonrd->callbacks.end_property(jsonrd->user_data);
+    }
   } else {
     error(jsonrd, "Expected a comma or the end of the object.");
   }
@@ -747,8 +705,8 @@ static void expect_property(JSONRD_T *jsonrd) {
   if (jsonrd->token.type == TOK_STRING) {
     STR_T *property;
     property = jsonrd->token.value_string;
-    if (jsonrd->callbacks.property) {
-      jsonrd->callbacks.property(jsonrd->user_data, str_internal(property), str_len(property));
+    if (jsonrd->callbacks.start_property) {
+      jsonrd->callbacks.start_property(jsonrd->user_data, str_internal(property), str_len(property));
     }
     jsonrd->state = PS_COLON;
   } else {
@@ -801,6 +759,9 @@ atom_value:
         jsonrd->callbacks.end_list(jsonrd->user_data);
       }
       jsonrd->state = pop_state(jsonrd);
+      if (jsonrd->state == PS_COMMA_OR_ENDOBJ && jsonrd->callbacks.end_property) {
+        jsonrd->callbacks.end_property(jsonrd->user_data);
+      }
       break;
     default:
       error(jsonrd, "Expected a list value or the end of the list.");
@@ -814,6 +775,9 @@ static void expect_comma_or_endlst(JSONRD_T *jsonrd) {
       jsonrd->callbacks.end_list(jsonrd->user_data);
     }
     jsonrd->state = pop_state(jsonrd);
+    if (jsonrd->state == PS_COMMA_OR_ENDOBJ && jsonrd->callbacks.end_property) {
+      jsonrd->callbacks.end_property(jsonrd->user_data);
+    }
   } else {
     error(jsonrd, "Expected a comma or the end of the list.");
   }
@@ -952,6 +916,64 @@ static bool loop_check(JSONRD_T *jsonrd, PS_EN prior_state, int consumed) {
   return false;
 }
 
+/*****************************************************************************
+ * Creates a JSON reader that can extract data sections marked with the
+ * landmark @JSON_VAR
+ ****************************************************************************/
+JSONRD_T* jsonrd_create(JSONRD_CALLBACKS_T *callbacks, void *user_data) {
+  JSONRD_T *jsonrd;
+  jsonrd = mm_malloc(sizeof(JSONRD_T));
+  memset(jsonrd, 0, sizeof(JSONRD_T));
+  jsonrd->state = PS_FIND_LANDMARK;
+  jsonrd->prior_states = rbtree_create(rbtree_intcmp, rbtree_intcpy, free, NULL, NULL);
+  jsonrd->landmark = bmstr_create("@JSON_VAR ");
+  jsonrd->buf = str_create(0);
+  jsonrd->user_data = user_data;
+  // setup callbacks
+  jsonrd->callbacks.error = callbacks->error;
+  jsonrd->callbacks.start_data = callbacks->start_data;
+  jsonrd->callbacks.end_data = callbacks->end_data;
+  jsonrd->callbacks.start_property = callbacks->start_property;
+  jsonrd->callbacks.end_property = callbacks->end_property;
+  jsonrd->callbacks.start_object = callbacks->start_object;
+  jsonrd->callbacks.end_object = callbacks->end_object;
+  jsonrd->callbacks.start_list = callbacks->start_list;
+  jsonrd->callbacks.end_list = callbacks->end_list;
+  jsonrd->callbacks.atom_null = callbacks->atom_null;
+  jsonrd->callbacks.atom_bool = callbacks->atom_bool;
+  jsonrd->callbacks.atom_number = callbacks->atom_number;
+  jsonrd->callbacks.atom_string = callbacks->atom_string;
+  // setup state stack
+  jsonrd->stack.used = 0;
+  jsonrd->stack.length = 4;
+  jsonrd->stack.states = mm_malloc(sizeof(PS_EN) * jsonrd->stack.length);
+  // setup token
+  jsonrd->token.state = TS_FIND_TOKEN;
+  jsonrd->token.type = TOK_STARTOBJ;
+  jsonrd->token.value_bool = false;
+  jsonrd->token.num_state = NS_BEGIN;
+  jsonrd->token.value_number = 0;
+  jsonrd->token.str_state = SS_NORMAL;
+  jsonrd->token.value_string = str_create(0);
+  return jsonrd;
+}
+
+/*****************************************************************************
+ * Destroys a JSON reader.
+ ****************************************************************************/
+void jsonrd_destroy(JSONRD_T *jsonrd) {
+  str_destroy(jsonrd->token.value_string, false);
+  free(jsonrd->stack.states);
+  str_destroy(jsonrd->buf, false);
+  bmstr_destroy(jsonrd->landmark);
+  rbtree_destroy(jsonrd->prior_states);
+  memset(jsonrd, 0, sizeof(JSONRD_T));
+  free(jsonrd);
+}
+
+/*****************************************************************************
+ * Updates the JSON reader with a chunk of text to parse.
+ ****************************************************************************/
 void jsonrd_update(JSONRD_T *jsonrd, const char *chunk, size_t size, bool end) {
   assert(jsonrd != NULL);
   assert(size >= 0);
@@ -976,3 +998,4 @@ void jsonrd_update(JSONRD_T *jsonrd, const char *chunk, size_t size, bool end) {
     }
   }
 }
+
