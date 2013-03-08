@@ -95,6 +95,11 @@ LINK_T *linklst_push(void *item, LINKLST_T *linklst);
 void *linklst_pop(LINKLST_T *linklst);
 
 /*
+ * Returns the item at the front of the linked list
+ */
+void *linklst_peek(LINKLST_T *linklst);
+
+/*
  * linklst_remove
  * removes the passed link from the list
  * and returns a pointer to the item.
