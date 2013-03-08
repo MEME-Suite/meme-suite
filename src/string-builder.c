@@ -85,6 +85,7 @@ static void resize(STR_T *strb, int min) {
 static void vreplacef(STR_T *strb, int start, int end, const char *fmt, va_list ap) {
   va_list ap_copy;
   int len, needed;
+  char temp;
   assert(start <= end);
   assert(start >= 0);
   assert(end <= strb->size);
@@ -98,8 +99,11 @@ static void vreplacef(STR_T *strb, int start, int end, const char *fmt, va_list 
     if (end < strb->size) 
       memmove(strb->data+(end + needed), strb->data+end, strb->size - end);
   }
-  // drop in the replacement without null termination
-  vsnprintf(strb->data+start, len, fmt, ap);
+  // drop in the replacement without null termination, this requires storing
+  // the byte that vsnprintf overwrites with the null byte and then restoring it
+  temp = strb->data[start + len];
+  vsnprintf(strb->data+start, len + 1, fmt, ap);
+  strb->data[start + len] = temp;
   // update the size
   strb->size = strb->size + needed;
   // ensure null termination
@@ -286,7 +290,7 @@ void str_clear(STR_T *strb) {
  * str_len
  * Returns the length of the string under construction.
  */
-int str_len(STR_T *strb) {
+size_t str_len(STR_T *strb) {
   return strb->size;
 }
 

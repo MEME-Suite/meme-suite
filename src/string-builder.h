@@ -118,7 +118,7 @@ void str_clear(STR_T *strb);
  * str_len
  * Returns the length of the string under construction.
  */
-int str_len(STR_T *strb);
+size_t str_len(STR_T *strb);
 
 /*
  * str_internal
@@ -132,7 +132,7 @@ int str_len(STR_T *strb);
 char* str_internal(STR_T *strb);
 
 /*
- * str_len
+ * str_char
  * Returns the character at the given position. Negative positions
  * are counted from the end so a pos of -1 returns the character 
  * before the null byte.
