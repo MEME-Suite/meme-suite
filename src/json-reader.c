@@ -451,7 +451,7 @@ static inline int process_string_token(JSONRD_T *jsonrd, const char *chunk, size
           jsonrd->token.state = TS_FOUND_TOKEN;
           return i + 1;
         } else if (chunk[i] == '\\') {
-          jsonrd->token.state = SS_ESCAPE;
+          jsonrd->token.str_state = SS_ESCAPE;
         } else {
           str_append(str, chunk+i, 1);
         }

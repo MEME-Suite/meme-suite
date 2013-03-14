@@ -98,6 +98,7 @@ sub arguments {
 sub start_meme {
   my ($info, $major_ver, $minor_ver, $patch_ver, $release) = @_;
   my $wr = $info->{wr};
+  $wr->str_prop('program', 'MEME');
   $wr->str_prop('version', "$major_ver.$minor_ver.$patch_ver");
   # meme doesn't include the revision information in the XML
   $wr->str_prop('release', $release);
@@ -220,6 +221,7 @@ sub end_model {
   $wr->property("alphabet");
   $wr->start_object_value();
   $wr->str_prop("symbols", join('', @{$info->{letters}}));
+  $wr->str_prop("strands", $info->{model}->{strands});
   $wr->property("freqs");
   $wr->start_array_value();
   foreach my $sym (@{$info->{letters}}) {

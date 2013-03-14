@@ -50,6 +50,7 @@ struct json_obj_def {
 
 struct json_lst_def {
   int allowed_types; // bit field
+  int dimensions; // number of nested lists of the same definition
   // list callbacks
   JsonSetupFn setup;
   JsonFinalizeFn finalize;
@@ -68,7 +69,8 @@ struct json_lst_def {
   NT_EN parent_type;
   void* parent_node;
   // mutable data
-  int index;
+  int dimension;
+  int *index;
   void *data;
 };
 
@@ -112,6 +114,8 @@ static char* path(JSONCHK_T* doc) {
   STR_T *path;
   void *node;
   NT_EN type;
+  int i;
+  JSON_LST_DEF_T *list;
   path = doc->path_buf;
   str_clear(path);
   node = doc->current_node;
@@ -126,7 +130,10 @@ static char* path(JSONCHK_T* doc) {
         node = ((JSON_OBJ_DEF_T*)node)->parent_node;
         break;
       case NT_LST:
-        str_insertf(path, 0, "[%d]", ((JSON_LST_DEF_T*)node)->index);
+        list = (JSON_LST_DEF_T*)node;
+        for (i = list->dimension - 1; i >= 0; i--) {
+          str_insertf(path, 0, "[%d]", list->index[i]);
+        }
         type = ((JSON_LST_DEF_T*)node)->parent_type;
         node = ((JSON_LST_DEF_T*)node)->parent_node;
         break;
@@ -179,6 +186,8 @@ void jd_obj_destroy(void *obj) {
 void jd_lst_destroy(void *lst) {
   JSON_LST_DEF_T *l;
   l = (JSON_LST_DEF_T*)lst;
+  memset(l->index, 0, sizeof(int) * l->dimensions);
+  free(l->index);
   if (l->child_obj != NULL) jd_obj_destroy(l->child_obj);
   if (l->child_lst != NULL) jd_lst_destroy(l->child_lst);
   memset(l, 0, sizeof(JSON_LST_DEF_T));
@@ -304,49 +313,59 @@ JSON_PROP_DEF_T* jd_pobj(char *name, bool required,
 //****************************************************************************
 // Create a JSON list of numbers definition
 //****************************************************************************
-JSON_LST_DEF_T* jd_lnum(JsonSetupFn setup, JsonFinalizeFn finalize,
-    JsonAbortFn abort, JsonListNumberFn item_number) {
+JSON_LST_DEF_T* jd_lnum(int dimensions, JsonSetupFn setup,
+    JsonFinalizeFn finalize, JsonAbortFn abort, JsonListNumberFn item_number) {
   JSON_LST_DEF_T *lst;
+  assert(dimensions >= 1);
   lst = mm_malloc(sizeof(JSON_LST_DEF_T));
   memset(lst, 0, sizeof(JSON_LST_DEF_T));
+  lst->dimensions = dimensions;
   lst->setup = setup;
   lst->finalize = finalize;
   lst->abort = abort;
   lst->allowed_types = ALLOW_NUMBER;
   lst->item_number = item_number;
+  lst->index = mm_malloc(sizeof(int) * dimensions);
   return lst;
 }
 
 //****************************************************************************
 // Create a JSON list of strings definition
 //****************************************************************************
-JSON_LST_DEF_T* jd_lstr(JsonSetupFn setup, JsonFinalizeFn finalize,
-    JsonAbortFn abort, JsonListStringFn item_string) {
+JSON_LST_DEF_T* jd_lstr(int dimensions, JsonSetupFn setup,
+    JsonFinalizeFn finalize, JsonAbortFn abort, JsonListStringFn item_string) {
   JSON_LST_DEF_T *lst;
+  assert(dimensions >= 1);
   lst = mm_malloc(sizeof(JSON_LST_DEF_T));
   memset(lst, 0, sizeof(JSON_LST_DEF_T));
+  lst->dimensions = dimensions;
   lst->setup = setup;
   lst->finalize = finalize;
   lst->abort = abort;
   lst->allowed_types = ALLOW_STRING;
   lst->item_string = item_string;
+  lst->index = mm_malloc(sizeof(int) * dimensions);
   return lst;
 }
 
 //****************************************************************************
 // Create a JSON list of lists definition
 //****************************************************************************
-JSON_LST_DEF_T* jd_llst(JsonSetupFn setup, JsonFinalizeFn finalize,
-    JsonAbortFn abort, JsonListListFn item_list, JSON_LST_DEF_T *lst_def) {
+JSON_LST_DEF_T* jd_llst(int dimensions, JsonSetupFn setup,
+    JsonFinalizeFn finalize, JsonAbortFn abort, JsonListListFn item_list,
+    JSON_LST_DEF_T *lst_def) {
   JSON_LST_DEF_T *lst;
+  assert(dimensions >= 1);
   lst = mm_malloc(sizeof(JSON_LST_DEF_T));
   memset(lst, 0, sizeof(JSON_LST_DEF_T));
+  lst->dimensions = dimensions;
   lst->setup = setup;
   lst->finalize = finalize;
   lst->abort = abort;
   lst->allowed_types = ALLOW_LIST;
   lst->item_list = item_list;
   lst->child_lst = lst_def;
+  lst->index = mm_malloc(sizeof(int) * dimensions);
   lst_def->parent_node = lst;
   lst_def->parent_type = NT_LST;
   return lst;
@@ -355,17 +374,21 @@ JSON_LST_DEF_T* jd_llst(JsonSetupFn setup, JsonFinalizeFn finalize,
 //****************************************************************************
 // Create a JSON list of objects definition
 //****************************************************************************
-JSON_LST_DEF_T* jd_lobj(JsonSetupFn setup, JsonFinalizeFn finalize,
-    JsonAbortFn abort, JsonListObjectFn item_object, JSON_OBJ_DEF_T *obj_def) {
+JSON_LST_DEF_T* jd_lobj(int dimensions, JsonSetupFn setup,
+    JsonFinalizeFn finalize, JsonAbortFn abort, JsonListObjectFn item_object,
+    JSON_OBJ_DEF_T *obj_def) {
   JSON_LST_DEF_T *lst;
+  assert(dimensions >= 1);
   lst = mm_malloc(sizeof(JSON_LST_DEF_T));
   memset(lst, 0, sizeof(JSON_LST_DEF_T));
+  lst->dimensions = dimensions;
   lst->setup = setup;
   lst->finalize = finalize;
   lst->abort = abort;
   lst->allowed_types = ALLOW_OBJECT;
   lst->item_object = item_object;
   lst->child_obj = obj_def;
+  lst->index = mm_malloc(sizeof(int) * dimensions);
   obj_def->parent_node = lst;
   obj_def->parent_type = NT_LST;
   return lst;
@@ -458,6 +481,7 @@ void jsonchk_start_object(void *user_data) {
   JSON_PROP_DEF_T *prop_def;
   RBNODE_T *node;
   void *owner;
+  int *index;
   reader = (JSONCHK_T*)user_data;
   if (reader->has_error) return;
   if (reader->udepth > 0) {
@@ -468,16 +492,19 @@ void jsonchk_start_object(void *user_data) {
     case NT_NONE:
       child_def = reader->schema;
       owner = reader->user_data;
+      index = NULL;
       break;
     case NT_LST:
       lst_def = (JSON_LST_DEF_T*)reader->current_node;
-      if ((lst_def->allowed_types & ALLOW_OBJECT) == 0) {
+      if (lst_def->dimension != lst_def->dimensions || 
+          (lst_def->allowed_types & ALLOW_OBJECT) == 0) {
         error(reader, "List item %s should not be a object", path(reader));
         reader->udepth = 1;
         return;
       }
       child_def = lst_def->child_obj;
       owner = lst_def->data;
+      index = lst_def->index;
       break;
     case NT_PROP:
       prop_def = (JSON_PROP_DEF_T*)reader->current_node;
@@ -488,6 +515,7 @@ void jsonchk_start_object(void *user_data) {
       }
       child_def = prop_def->child_obj;
       owner = prop_def->parent_node->data;
+      index = NULL;
       break;
     case NT_OBJ:
       die("The node type OBJ should not occur for the parent of an object.");
@@ -496,7 +524,7 @@ void jsonchk_start_object(void *user_data) {
       return; // satisfy compiler
   }
   if (child_def->setup != NULL) {
-    child_def->data = child_def->setup(reader->user_data, owner);
+    child_def->data = child_def->setup(reader->user_data, owner, index);
     if (child_def->data == NULL) {
       reader->has_error = true;
       return;
@@ -565,7 +593,7 @@ void jsonchk_end_object(void *user_data) {
           return;
         }
       }
-      lst_def->index++;
+      lst_def->index[lst_def->dimension - 1]++;
       current_def->data = NULL;
       reader->current_node = lst_def;
       reader->current_type = NT_LST;
@@ -606,11 +634,15 @@ void jsonchk_start_list(void *user_data) {
   switch (reader->current_type) {
     case NT_LST:
       lst_def = (JSON_LST_DEF_T*)reader->current_node;
-      if ((lst_def->allowed_types & ALLOW_LIST) != 0) {
+      if (lst_def->dimension < lst_def->dimensions) {
+        lst_def->index[lst_def->dimension] = 0;
+        lst_def->dimension++;
+      } else if ((lst_def->allowed_types & ALLOW_LIST) != 0) {
         child_def = lst_def->child_lst;
-        child_def->index = 0;
+        child_def->index[0] = 0;
+        child_def->dimension = 1;
         if (child_def->setup != NULL) {
-          child_def->data = child_def->setup(reader->user_data, lst_def->data);
+          child_def->data = child_def->setup(reader->user_data, lst_def->data, lst_def->index);
           if (child_def->data == NULL) {
             reader->has_error = true;
             return;
@@ -629,9 +661,10 @@ void jsonchk_start_list(void *user_data) {
       prop_def = (JSON_PROP_DEF_T*)reader->current_node;
       if ((prop_def->allowed_types & ALLOW_LIST) != 0) {
         child_def = prop_def->child_lst;
-        child_def->index = 0;
+        child_def->index[0] = 0;
+        child_def->dimension = 1;
         if (child_def->setup != NULL) {
-          child_def->data = child_def->setup(reader->user_data, prop_def->parent_node->data);
+          child_def->data = child_def->setup(reader->user_data, prop_def->parent_node->data, NULL);
           if (child_def->data == NULL) {
             reader->has_error = true;
             return;
@@ -669,6 +702,11 @@ void jsonchk_end_list(void *user_data) {
     return;
   }
   current_def = (JSON_LST_DEF_T*)reader->current_node;
+  current_def->dimension--;
+  if (current_def->dimension > 0) {
+    current_def->index[current_def->dimension - 1]++; 
+    return;
+  }
   if (current_def->finalize != NULL) {
     temp = current_def->finalize(
         reader->user_data, get_owner_data(
@@ -689,7 +727,7 @@ void jsonchk_end_list(void *user_data) {
           return;
         }
       }
-      lst_def->index++;
+      lst_def->index[lst_def->dimension - 1]++;
       current_def->data = NULL;
       reader->current_node = lst_def;
       reader->current_type = NT_LST;
@@ -726,14 +764,15 @@ void jsonchk_null(void *user_data) {
   if (reader->udepth > 0) return;
   if (reader->current_type == NT_LST) {
     lst_def = (JSON_LST_DEF_T*)reader->current_node;
-    if ((lst_def->allowed_types & ALLOW_NULL) != 0) {
+    if (lst_def->dimension == lst_def->dimensions && 
+        (lst_def->allowed_types & ALLOW_NULL) != 0) {
       if (lst_def->item_null != NULL) {
         if (!(lst_def->item_null(reader->user_data, lst_def->data, lst_def->index))) {
           reader->has_error = true;
           return;
         }
       }
-      lst_def->index++;
+      lst_def->index[lst_def->dimension - 1]++;
     } else {
         error(reader, "List item %s should not be null", path(reader));
     }
@@ -764,14 +803,15 @@ void jsonchk_bool(void *user_data, bool value) {
   if (reader->udepth > 0) return;
   if (reader->current_type == NT_LST) {
     lst_def = (JSON_LST_DEF_T*)reader->current_node;
-    if ((lst_def->allowed_types & ALLOW_BOOL) != 0) {
+    if (lst_def->dimension == lst_def->dimensions && 
+        (lst_def->allowed_types & ALLOW_BOOL) != 0) {
       if (lst_def->item_bool != NULL) {
         if (!(lst_def->item_bool(reader->user_data, lst_def->data, lst_def->index, value))) {
           reader->has_error = true;
           return;
         }
       }
-      lst_def->index++;
+      lst_def->index[lst_def->dimension - 1]++;
     } else {
         error(reader, "List item %s should not be a boolean", path(reader));
     }
@@ -802,14 +842,15 @@ void jsonchk_number(void *user_data, long double value) {
   if (reader->udepth > 0) return;
   if (reader->current_type == NT_LST) {
     lst_def = (JSON_LST_DEF_T*)reader->current_node;
-    if ((lst_def->allowed_types & ALLOW_NUMBER) != 0) {
+    if (lst_def->dimension == lst_def->dimensions && 
+        (lst_def->allowed_types & ALLOW_NUMBER) != 0) {
       if (lst_def->item_number != NULL) {
         if (!(lst_def->item_number(reader->user_data, lst_def->data, lst_def->index, value))) {
           reader->has_error = true;
           return;
         }
       }
-      lst_def->index++;
+      lst_def->index[lst_def->dimension - 1]++;
     } else {
         error(reader, "List item %s should not be a number", path(reader));
     }
@@ -840,14 +881,15 @@ void jsonchk_string(void *user_data, char *value, size_t value_len) {
   if (reader->udepth > 0) return;
   if (reader->current_type == NT_LST) {
     lst_def = (JSON_LST_DEF_T*)reader->current_node;
-    if ((lst_def->allowed_types & ALLOW_STRING) != 0) {
+    if (lst_def->dimension == lst_def->dimensions &&
+        (lst_def->allowed_types & ALLOW_STRING) != 0) {
       if (lst_def->item_string != NULL) {
         if (!(lst_def->item_string(reader->user_data, lst_def->data, lst_def->index, value, value_len))) {
           reader->has_error = true;
           return;
         }
       }
-      lst_def->index++;
+      lst_def->index[lst_def->dimension - 1]++;
     } else {
         error(reader, "List item %s should not be a string", path(reader));
     }

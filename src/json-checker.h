@@ -25,12 +25,14 @@ typedef struct jsonchk JSONCHK_T;
 // Initilize whatever structure is need for the object or list. The returned
 // structure will be passed in as the owner for any properties/items. Returning
 // NULL indicates a error and will cause the parser to stop generating events.
-typedef void* (*JsonSetupFn)(void* user_data, void* owner);
+// The index parameter is only set when the parent is a list.
+typedef void* (*JsonSetupFn)(void* user_data, void* owner, const int *index);
 
 // Finish all checks on this object or list and convert the structure into the
 // form needed for returning it to the owner. Returning NULL indicates a error
 // and will cause the parser to stop generating events. Additionally the
 // object/list will not be considered finalized for the purposes of cleanup.
+// The index parameter is only set when the parent is a list.
 typedef void* (*JsonFinalizeFn)(void* user_data, void* owner, void* self);
 
 // Destroy a object or list created by setup if an error occurs before it is
@@ -41,12 +43,12 @@ typedef void (*JsonAbortFn)(void* self);
 // Handle a list item. Different functions are called depending on the type of
 // the list item. Returning false indicates a error and will cause the parser to
 // stop generating events.
-typedef bool (*JsonListNullFn)(void *user_data, void *list, int index);
-typedef bool (*JsonListBoolFn)(void *user_data, void *list, int index, bool value);
-typedef bool (*JsonListNumberFn)(void *user_data, void *list, int index, long double value);
-typedef bool (*JsonListStringFn)(void *user_data, void *list, int index, const char *value, size_t value_length);
-typedef bool (*JsonListObjectFn)(void *user_data, void *list, int index, void *value);
-typedef bool (*JsonListListFn)(void *user_data, void *list, int index, void *value);
+typedef bool (*JsonListNullFn)(void *user_data, void *list, const int *index);
+typedef bool (*JsonListBoolFn)(void *user_data, void *list, const int *index, bool value);
+typedef bool (*JsonListNumberFn)(void *user_data, void *list, const int *index, long double value);
+typedef bool (*JsonListStringFn)(void *user_data, void *list, const int *index, const char *value, size_t value_length);
+typedef bool (*JsonListObjectFn)(void *user_data, void *list, const int *index, void *value);
+typedef bool (*JsonListListFn)(void *user_data, void *list, const int *index, void *value);
 
 // Handle a property. Different functions are called depending on the type of
 // the property. Returning false indicates a error and will cause the parser to
@@ -101,16 +103,18 @@ JSON_PROP_DEF_T* jd_plst(char *name, bool required,
 JSON_PROP_DEF_T* jd_pobj(char *name, bool required,
     JsonPropObjectFn prop_object, JSON_OBJ_DEF_T *obj_def);
 // Create a JSON list of numbers definition
-JSON_LST_DEF_T* jd_lnum(JsonSetupFn setup, JsonFinalizeFn finalize,
-    JsonAbortFn abort, JsonListNumberFn item_number);
+JSON_LST_DEF_T* jd_lnum(int dimensions, JsonSetupFn setup,
+    JsonFinalizeFn finalize, JsonAbortFn abort, JsonListNumberFn item_number);
 // Create a JSON list of strings definition
-JSON_LST_DEF_T* jd_lstr(JsonSetupFn setup, JsonFinalizeFn finalize,
-    JsonAbortFn abort, JsonListStringFn item_string);
+JSON_LST_DEF_T* jd_lstr(int dimensions, JsonSetupFn setup,
+    JsonFinalizeFn finalize, JsonAbortFn abort, JsonListStringFn item_string);
 // Create a JSON list of lists definition
-JSON_LST_DEF_T* jd_llst(JsonSetupFn setup, JsonFinalizeFn finalize,
-    JsonAbortFn abort, JsonListListFn item_list, JSON_LST_DEF_T *lst_def);
+JSON_LST_DEF_T* jd_llst(int dimensions, JsonSetupFn setup,
+    JsonFinalizeFn finalize, JsonAbortFn abort, JsonListListFn item_list,
+    JSON_LST_DEF_T *lst_def);
 // Create a JSON list of objects definition
-JSON_LST_DEF_T* jd_lobj(JsonSetupFn setup, JsonFinalizeFn finalize,
-    JsonAbortFn abort, JsonListObjectFn item_object, JSON_OBJ_DEF_T *obj_def);
+JSON_LST_DEF_T* jd_lobj(int dimensions, JsonSetupFn setup,
+    JsonFinalizeFn finalize, JsonAbortFn abort, JsonListObjectFn item_object,
+    JSON_OBJ_DEF_T *obj_def);
 
 #endif
