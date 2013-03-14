@@ -6,7 +6,7 @@
 
 AC_PREREQ(2.53)
 AC_INIT([meme], [4.10.0])
-AM_CONFIG_HEADER([config.h])
+AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
 AM_INIT_AUTOMAKE([1.9 tar-pax])

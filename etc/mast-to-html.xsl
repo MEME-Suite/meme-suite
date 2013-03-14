@@ -1810,25 +1810,27 @@
           <xsl:value-of select="/mast/model/command_line"/>
         </textarea>
         <br />
-        <xsl:text>Background letter frequencies (from </xsl:text>
-        <xsl:choose>
-          <xsl:when test="/mast/alphabet/@bg_source = 'preset'">
-            <xsl:text>non-redundant database</xsl:text>
-          </xsl:when>
-          <xsl:when test="/mast/alphabet/@bg_source = 'sequence_composition'">
-            <xsl:text>sequence composition</xsl:text>
-          </xsl:when>
-          <xsl:when test="/mast/alphabet/@bg_source = 'file'">
-            <xsl:value-of select="/mast/alphabet/@bg_file"/>
-          </xsl:when>
-        </xsl:choose>
-        <xsl:text>):</xsl:text><br/>
-        <div style="margin-left:25px;">
-          <xsl:for-each select="/mast/alphabet/letter[not(@ambig) or @ambig = 'n']">
-            <xsl:value-of select="@symbol"/><xsl:text>:&nbsp;</xsl:text><xsl:value-of select="format-number(@bg_value, '0.000')" />
-            <xsl:if test="position() != last()"><xsl:text>&nbsp;&nbsp; </xsl:text></xsl:if>            
-          </xsl:for-each>
-        </div><br />
+        <xsl:if test="/mast/alphabet/@bg_source != 'sequence'">
+          <xsl:text>Background letter frequencies (from </xsl:text>
+          <xsl:choose>
+            <xsl:when test="/mast/alphabet/@bg_source = 'preset'">
+              <xsl:text>non-redundant database</xsl:text>
+            </xsl:when>
+            <xsl:when test="/mast/alphabet/@bg_source = 'file'">
+              <xsl:value-of select="/mast/alphabet/@bg_file"/>
+            </xsl:when>
+          </xsl:choose>
+          <xsl:text>):</xsl:text><br/>
+          <div style="margin-left:25px;">
+            <xsl:for-each select="/mast/alphabet/letter[not(@ambig) or @ambig = 'n']">
+              <xsl:value-of select="@symbol"/><xsl:text>:&nbsp;</xsl:text><xsl:value-of select="format-number(@bg_value, '0.000')" />
+              <xsl:if test="position() != last()"><xsl:text>&nbsp;&nbsp; </xsl:text></xsl:if>            
+            </xsl:for-each>
+          </div><br />
+        </xsl:if>
+        <xsl:if test="/mast/alphabet/@bg_source = 'sequence'">
+          <xsl:text>Using background model based on each target's sequence composition.</xsl:text><br />
+        </xsl:if>
         <xsl:text>Result calculation took </xsl:text><xsl:value-of select="/mast/runtime/@seconds"/><xsl:text> seconds</xsl:text>
         <br />
       </div>      

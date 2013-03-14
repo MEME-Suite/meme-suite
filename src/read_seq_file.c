@@ -202,7 +202,7 @@ DATASET *read_seq_file(
 
     /* ignore duplicate (same sample name) sequences */ 
     if (hash_lookup_str(sample_name, ht_seq_names) != NULL) {
-      fprintf(stderr, "Skipping sequence '%s'.\n", sample_name);
+      fprintf(stderr, "Duplicate sequence name. Skipping '%s'.\n", sample_name);
       myfree(sample_name);
       myfree(sample_de);
       myfree(sequence);

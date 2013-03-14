@@ -1446,7 +1446,7 @@ void end_ele_when(PARSER_STATE_T *ps) {
 
 /* parse alphabet {{{*/
 void start_ele_alphabet(PARSER_STATE_T *ps, const xmlChar **attrs) {
-  char* opts_bg_source[3] = {"file", "preset", "sequence_composition"};
+  char* opts_bg_source[3] = {"file", "preset", "sequence"};
   int outs_bg_source[3] = {BGFILE, PRESET, SEQCOMP};
   MULTI_T multi_bg_source = {.count = 3, .options = opts_bg_source, .outputs = outs_bg_source, .target = &(ps->alphabet.source)};
   char* opts_type[2] = {"amino-acid", "nucleotide"};
