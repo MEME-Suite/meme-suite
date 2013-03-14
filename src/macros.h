@@ -440,6 +440,7 @@ typedef int BOOLEAN;
 //#define fprintf fprintf(stderr, "node %d: ", mpMyID()); fflush(stderr); fprintf //
 #ifndef DEBUG_PARALLEL
 #define fprintf if (mpMyID() == 0) fprintf
+#define fputs if (mpMyID() == 0) fputs
 #else
 #endif
 
