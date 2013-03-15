@@ -75,7 +75,7 @@ var Alphabet = function (alphabet, freqs, colours) {
       this.is_dna_alph = has_letters("ACGT", ll);
       this.is_rna_alph = has_letters("ACGU", ll);
     } else if (this.alphabet.length == 20) {
-      this.aa = __has_letters("ACDEFGHIKLMNPQRSTVWY",ll);
+      this.is_aa_alph = has_letters("ACDEFGHIKLMNPQRSTVWY",ll);
     }
     for (i = 0; i < this.alphabet.length; i++) {
       this.alphabet_to_index[this.alphabet[i].toUpperCase()] = i;
@@ -1438,14 +1438,16 @@ function draw_logo_on_canvas(logo, canvas, show_names, scale) {
     }
   }
   // cache the raster based on the assumption that we will be drawing a lot
-  // of logos the same size
+  // of logos the same size and alphabet
   if (typeof draw_logo_on_canvas.raster_scale === "number" && 
-      Math.abs(draw_logo_on_canvas.raster_scale - scale) < 0.1) {
+      Math.abs(draw_logo_on_canvas.raster_scale - scale) < 0.1 &&
+      logo.alphabet == draw_logo_on_canvas.raster_alphabet) {
     raster = draw_logo_on_canvas.raster_cache;
   } else {
     raster = new RasterizedAlphabet(logo.alphabet, metrics.stack_font, metrics.stack_width * scale * 2);
     draw_logo_on_canvas.raster_cache = raster;
     draw_logo_on_canvas.raster_scale = scale;
+    draw_logo_on_canvas.raster_alphabet = logo.alphabet;
   }
   ctx = canvas.getContext('2d');
   ctx.save();//s1
