@@ -11,7 +11,7 @@ SEDSPEC = -e 's%@sendmail@%$(SENDMAIL)%' \
 	  -e 's%@WHICHPERL@%$(PERL)%' \
 	  -e 's%@WHICHGHOSTSCRIPT@%$(GHOSTSCRIPT)%' \
 	  -e 's%@PERLLIBDIR@%$(libdir)/perl%' \
-	  -e 's%@contact@%$(CONTACT)%g' \
+	  -e 's%@contact@%$(DEV_CONTACT)%g' \
 	  -e 's%@MEME_DIR@%$(MEME_DIRECTORY)%' \
 	  -e 's%@APPCONFIGDIR@%$(sysconfdir)%' \
 	  -e 's%@TMP_DIR@%$(MEME_TEMP)%' \

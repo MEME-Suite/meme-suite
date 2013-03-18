@@ -67,6 +67,7 @@ COMMON_DOC = \
   copyright.html \
   create-priors.html \
   dmix-format.html \
+  download.html \
   draw-mhmm.html \
   dreme.html \
   dreme-tutorial.html \
