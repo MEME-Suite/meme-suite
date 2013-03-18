@@ -564,12 +564,14 @@ void dump_sequence_matches(FILE *out, int margin, int bin, double sigthresh, BOO
     char *chr_name;
     size_t chr_name_len;
     int start_pos, end_pos;
+    char strand = '+';
     if (parse_genomic_coordinates_helper(
         sequence->name,
         &chr_name,
-	&chr_name_len,
-	&start_pos,
-        &end_pos))
+        &chr_name_len,
+        &start_pos,
+        &end_pos,
+        &strand))
      {
        // Get the start and end of the primary match in 
        // 0-relative, half-open genomic coordinates.

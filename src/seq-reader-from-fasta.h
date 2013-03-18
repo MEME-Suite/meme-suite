@@ -25,16 +25,26 @@ DATA_BLOCK_READER_T *new_seq_reader_from_fasta(
 );
 
 /******************************************************************************
- * This function parses a FASTA sequence header and returns the
- * the chromosome name and starting position if the header has the format
- *	"chrXX:start-end", where start and end are positive integers.
+ * This function attempts to parse genomic coordinates from the
+ * current sequence header. If successful it will return the 
+ * chromosome name, name length and starting position.
+ *
+ * There are two supported formats.
+ * The first is the UCSC/fastaFromBed style: name:start-stop[(+|-)][_id]
+ * e.g., ">chr1:1000-1010(-)_xyz"
+ * The second is the Galaxy "Fetch sequence" style: genome_name_start_stop_strand
+ * where strand is +|-.
+ * e.g., ">mm9_chr18_75759530_7575972>mm9_chr18_75759530_757597299"
+ *
+ * Returns TRUE if it was able to find genomic coordinates, FALSE otherwise.
  *****************************************************************************/
 BOOLEAN_T parse_genomic_coordinates_helper(
-  char* header,           // FASTA sequence header
-  char** chr_name,  	  // chromosome name ((chr[^:]))
-  size_t * chr_name_len_ptr, // number of characters in chromosome name
-  int * start_ptr,        // start position of sequence (chr:(\d+)-)
-  int * end_ptr           // end position of sequence (chr:\d+-(\d+))
+  char*  header,	  // sequence name 
+  char** chr_name_ptr,    // chromosome name ((chr[^:]))
+  size_t* chr_name_len_ptr,// number of characters in chromosome name
+  size_t*  start_ptr,	  // start position of sequence (chr:(\d+)-)
+  size_t*  end_ptr,	  // end position of sequence (chr:\d+-(\d+))
+  char* strand // strand of sequence
 );
 
 #endif

@@ -23,17 +23,20 @@
 typedef struct seq_reader_from_fasta {
   BOOLEAN_T at_start_of_line;
   BOOLEAN_T parse_genomic_coord;
-  int current_position;
+  ALPH_T alphabet;
+  char strand;
+  size_t starting_position;
+  size_t current_position;
+  size_t ending_position;
+  char* sequence_name;
+  size_t sequence_name_len;
   char* filename;
   size_t filename_len; // Includes trailing '\0'
   size_t filename_buffer_len;
   char* sequence_header;
   size_t sequence_header_len; // Includes trailing '\0'
   size_t sequence_buffer_len;
-  char* sequence_name;
-  size_t sequence_name_len;
   FILE *fasta_file;
-  ALPH_T alphabet;
 } SEQ_READER_FROM_FASTA_T;
 
 // Forward declarations
@@ -182,14 +185,14 @@ static BOOLEAN_T parse_genomic_coordinates(
   SEQ_READER_FROM_FASTA_T *fasta_reader
 ) {
   // Copy chromosome name and position to reader
-  int end_pos;
   return (
     parse_genomic_coordinates_helper(
       fasta_reader->sequence_header,
       &(fasta_reader->sequence_name),
       &(fasta_reader->sequence_name_len),
-      &(fasta_reader->current_position),
-      &end_pos
+      &(fasta_reader->starting_position),
+      &(fasta_reader->ending_position),
+      &(fasta_reader->strand)
     )
   );
 }
@@ -211,9 +214,10 @@ static BOOLEAN_T parse_genomic_coordinates(
 BOOLEAN_T parse_genomic_coordinates_helper(
   char*  header,	  // sequence name 
   char** chr_name_ptr,    // chromosome name ((chr[^:]))
-  size_t * chr_name_len_ptr,// number of characters in chromosome name
-  int *  start_ptr,	  // start position of sequence (chr:(\d+)-)
-  int *  end_ptr	  // end position of sequence (chr:\d+-(\d+))
+  size_t* chr_name_len_ptr,// number of characters in chromosome name
+  size_t*  start_ptr,	  // start position of sequence (chr:(\d+)-)
+  size_t*  end_ptr,	  // end position of sequence (chr:\d+-(\d+))
+  char* strand // strand of sequence
 ) {
 
   #define NUM_SUBMATCHES 6
@@ -321,17 +325,14 @@ BOOLEAN_T parse_genomic_coordinates_helper(
     *end_ptr = atol(buffer) - 1;
 
     // Get the strand (optional)
+    // Default to the forward strand
+    *strand = '+'; 
     if (matches[4].rm_so >= 0) {
       pos_len = matches[4].rm_eo - matches[4].rm_so;
-      char strand = *(header + matches[4].rm_so + 1);
+      *strand = *(header + matches[4].rm_so + 1);
     }
 
-    // Get the id tag (optional)
-    if (matches[5].rm_so >= 0) {
-      pos_len = matches[5].rm_eo - matches[5].rm_so;
-      strncpy(buffer, header + matches[5].rm_so + 1, pos_len);
-      buffer[pos_len] = 0;
-    }
+    // The id field is not used.
 
   }
 
