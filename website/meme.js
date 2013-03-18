@@ -8,11 +8,6 @@ function meme_check() {
   var minsites = +($('minsites').value);
   var maxsites_enabled = $('maxsites_enable').checked;
   var maxsites = +($('maxsites').value);
-  if (typeof nmotifs !== "number" || isNaN(nmotifs) || nmotifs < 1) {
-    alert('Please input a whole number \u2265 1 for the MEME motif count. ' +
-        'A typical value would be 3.\n');
-    return false;
-  }
   if (typeof minwidth !== "number" || isNaN(minwidth) || minwidth < 2) {
     alert('Please input a whole number \u2265 2 for the MEME motif ' +
         'minimum width. A typical value would be 6.\n');
