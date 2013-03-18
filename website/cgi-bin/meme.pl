@@ -102,18 +102,21 @@ sub check_parameters {
   my $alpha;
   my $name;
   my $shuffle;
+  my $use_pasted;
 
   $shuffle = $utils->param_bool($q, 'shuffle');
 
   # get the input sequences
+  $use_pasted = $utils->param_bool($q, 'use_pasted');
   ($d{SEQS_DATA}, $alpha, $d{SEQS_COUNT}, $d{SEQS_MIN}, 
     $d{SEQS_MAX}, $d{SEQS_AVG}, $d{SEQS_TOTAL}) = 
   $utils->get_sequence_data(
-    scalar $q->param('data'), scalar $q->param('datafile'),
-    MAX => $MAXDATASET, SHUFFLE => $shuffle);
+    scalar $q->param('pasted_sequences'), scalar $q->param('sequences'),
+    MAX => $MAXDATASET, SHUFFLE => $shuffle,
+    PASTE => $use_pasted);
   # get the input sequences name
   $name = 'sequences';
-  $d{SEQS_ORIG_NAME} = ($q->param('data') ? $name : fileparse($q->param('datafile')));
+  $d{SEQS_ORIG_NAME} = ($use_pasted ? $name : fileparse($q->param('sequences')));
   $d{SEQS_NAME} = get_safe_name($d{SEQS_ORIG_NAME}, $name, 2);
 
   # get the motif distribution mode
@@ -142,31 +145,34 @@ sub check_parameters {
   }
 
   # check for optional negative sequences
-  if ($q->param('upload_negfile')) {
+  if ($utils->param_bool($q, 'discr')) {
     $utils->whine("Any number of repetitions not allowed ".
               "for discriminative motif discovery") if($d{MODE} eq "anr");
     # get the negative sequences
+    $use_pasted = $utils->param_bool($q, 'use_discr_pasted');
     ($d{NEGS_DATA}, undef, $d{NEGS_COUNT}, $d{NEGS_MIN}, 
       $d{NEGS_MAX}, $d{NEGS_AVG}, $d{NEGS_TOTAL}) = 
-    $utils->get_sequence_data(undef, scalar $q->param('upload_negfile'), 
-      ALPHA => $alpha, MAX => $MAXDATASET*4, NAME => "negative dataset");
+    $utils->get_sequence_data(scalar $q->param('discr_pasted_sequences'),
+      scalar $q->param('discr_sequences'), ALPHA => $alpha, 
+      MAX => $MAXDATASET*4, NAME => "negative dataset", PASTE => $use_pasted);
     # get the negative sequences name
-    $d{NEGS_NAME} = get_safe_file_name(
-      scalar $q->param('upload_negfile'), 'negative_sequences', 2);
+    $name = 'negative_sequences';
+    $d{NEGS_ORIG_NAME} = ($use_pasted ? $name : fileparse($q->param('discr_sequences')));
+    $d{NEGS_NAME} = get_safe_name($d{SEQS_ORIG_NAME}, $name, 2);
   }
 
   # check for optional background Markov model
-  if ($q->param('upload_bfile')) {
-    my $file = $q->upload('upload_bfile');
+  if ($q->param('bfile')) {
+    my $file = $q->upload('bfile');
     $d{BFILE_DATA} = do {local $/; <$file>};
     $d{BFILE_DATA} =~ s/\r\n/\n/g; # Windows -> UNIX eol
     $d{BFILE_DATA} =~ s/\r/\n/g; # MacOS -> UNIX eol
     $d{BFILE_NAME} = get_safe_file_name(
-      scalar $q->param('upload_bfile'), 'uploaded_bfile', 2);
+      scalar $q->param('bfile'), 'uploaded_background', 2);
   }
 
   # check for DNA options
-  $d{POSONLY} = $utils->param_bool($q, 'posonly');
+  $d{POSONLY} = $utils->param_bool($q, 'norc');
   $d{PAL} = $utils->param_bool($q, 'pal');
   $d{SHUFFLE} = $shuffle;
 
