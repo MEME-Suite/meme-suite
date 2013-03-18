@@ -29,6 +29,7 @@ JS_FILES = \
   check-submission-form.js \
   dreme.js \
   fasta-debug.js \
+  meme.js \
   meme-chip.js \
   menu-path.js \
   selectdb.js \
