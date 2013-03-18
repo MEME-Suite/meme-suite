@@ -137,11 +137,20 @@ sub check_parameters {
   $d{DESCRIPTION} = $utils->param_require($q, 'description');
 
   # check for optional site bounds
-  $d{MINSITES} = $utils->param_int($q, 'minsites', 'minimum sites', $MINSITES, $MAXSITES);
-  $d{MAXSITES} = $utils->param_int($q, 'maxsites', 'maximum sites', $MINSITES, $MAXSITES);
-  if (defined($d{MINSITES}) && defined($d{MAXSITES}) && $d{MINSITES} > $d{MAXSITES}) {
-    $utils->whine("The minimum sites (" . $d{MINSITES} . ") must be less than ".
-      "or equal to the maximum sites (" . $d{MAXSITES} . ").");
+  unless ($d{MODE} eq 'oops') {
+    if ($utils->param_bool($q, 'minsites_enable')) {
+      $d{MINSITES} = $utils->param_int($q, 'minsites', 
+        'minimum sites', $MINSITES, $MAXSITES, 2);
+    }
+    if ($utils->param_bool($q, 'maxsites_enable')) {
+      $d{MAXSITES} = $utils->param_int($q, 'maxsites', 
+        'maximum sites', $MINSITES, $MAXSITES, 600);
+    }
+    if (defined($d{MINSITES}) && defined($d{MAXSITES}) && 
+      $d{MINSITES} > $d{MAXSITES}) {
+      $utils->whine("The minimum motif sites (" . $d{MINSITES} . ") must be ".
+        "less than or equal to the maximum motif sites (" . $d{MAXSITES} . ").");
+    }
   }
 
   # check for optional negative sequences
