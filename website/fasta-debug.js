@@ -1148,7 +1148,7 @@ FastaDBH.prototype.warn_space = function (byte_offset, line,
 
 function setup_fasta_debug(id_or_control, fasta_options) {
   "use strict";
-  var handler, control, surround, indicator, popup, change_handler, parser;
+  var handler, control, surround, bg, indicator, popup, change_handler, parser;
   var last_disabled_value, last_display_value, last_visibility_value;
 
   // get the control
@@ -1162,10 +1162,13 @@ function setup_fasta_debug(id_or_control, fasta_options) {
   surround.className = "fasta_file_box";
   indicator = document.createElement("span");
   indicator.className = "fasta_file_meter";
+  bg = document.createElement("span");
+  bg.className = "fasta_file_bg";
   popup = document.createElement("div");
   popup.className = "fasta_file_popup";
 
   control.parentNode.replaceChild(surround, control);
+  surround.appendChild(bg);
   surround.appendChild(indicator);
   surround.appendChild(control);
   surround.appendChild(popup);
