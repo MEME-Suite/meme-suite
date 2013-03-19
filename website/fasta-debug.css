@@ -28,6 +28,12 @@ span.fasta_file_box.warning span.fasta_file_meter {
 span.fasta_file_box.error span.fasta_file_meter {
   background-color: #FFC4C1;
 }
+span.fasta_file_box.no_trans span.fasta_file_meter {
+  transition: background-color 0s;
+  -moz-transition: background-color 0s; /* Firefox 4 */
+  -webkit-transition: background-color 0s; /* Safari and Chrome */
+  -o-transition: background-color 0s; /* Opera */
+}
 
 div.fasta_file_popup {
   display: none;

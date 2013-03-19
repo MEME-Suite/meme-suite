@@ -1,6 +1,6 @@
 
 
-var FastaDebug = function (handler, options) {
+var FastaDB = function (handler, options) {
   "use strict";
   // store a reference to the handler
   this.handler = handler;
@@ -23,12 +23,12 @@ var FastaDebug = function (handler, options) {
   this.space = (typeof options["space"] != "boolean") ? true : options["space"];
   this.chevrons = (typeof options["chevrons"] != "boolean") ? true : options["chevrons"];
   // setup a charCode mapping for the allowed characters in the sequence
-  this.alpha_map = FastaDebug.make_letter_map(this.dna, this.protein);
+  this.alpha_map = FastaDB.make_letter_map(this.dna, this.protein);
   // mask the allowed bit-set for alphabet characters
-  this.alpha_bitmask = (this.mask ? 0 : FastaDebug.FASTA_MASK) |
-      (this.ambigs ? 0 : FastaDebug.FASTA_AMBIG) | 
-      (this.gaps ? 0 : FastaDebug.FASTA_GAP) | 
-      (this.uc ? FastaDebug.FASTA_LC : 0);
+  this.alpha_bitmask = (this.mask ? 0 : FastaDB.FASTA_MASK) |
+      (this.ambigs ? 0 : FastaDB.FASTA_AMBIG) | 
+      (this.gaps ? 0 : FastaDB.FASTA_GAP) | 
+      (this.uc ? FastaDB.FASTA_LC : 0);
   // other
   this.byte_offset = 0;
   this.line = 0;
@@ -40,7 +40,7 @@ var FastaDebug = function (handler, options) {
   this.code_min = 0; // minimum value allowed for code-point based on length
   // single character buffer
   this.prev_data = 0x0; // char code of previous character
-  this.prev_type = FastaDebug.FASTA_UNDEFINED; // type of previous character
+  this.prev_type = FastaDB.FASTA_UNDEFINED; // type of previous character
   // current parsing function
   this.process = this._process_start;
   // other stuff
@@ -58,93 +58,93 @@ var FastaDebug = function (handler, options) {
 };
 
 //******************************************************************************
-// Static variables used by the FastaDebug object
+// Static variables used by the FastaDB object
 //******************************************************************************
-FastaDebug.FASTA_UNDEFINED = 0; // Undefined or unset
-FastaDebug.FASTA_NON_ALPHA = 1; // A character not in the alphabet and not whitespace
-FastaDebug.FASTA_ALPHA = 2; // A character that is in the current alphabet
-FastaDebug.FASTA_NUL = 3; // A character that should never appear (eg NUL)
+FastaDB.FASTA_UNDEFINED = 0; // Undefined or unset
+FastaDB.FASTA_NON_ALPHA = 1; // A character not in the alphabet and not whitespace
+FastaDB.FASTA_ALPHA = 2; // A character that is in the current alphabet
+FastaDB.FASTA_NUL = 3; // A character that should never appear (eg NUL)
 // the following 4 can be combined (OR-ed) with FASTA_ALPHA
-FastaDebug.FASTA_LC = 4; // In the alphabet but lowercase
-FastaDebug.FASTA_MASK = 8; // Ambiguous catch all character, used for masking.
-FastaDebug.FASTA_AMBIG = 16; // In the alphabet but ambiguous
-FastaDebug.FASTA_GAP = 32; // In the alphabet but gap, not valid with UC or AMBIG
+FastaDB.FASTA_LC = 4; // In the alphabet but lowercase
+FastaDB.FASTA_MASK = 8; // Ambiguous catch all character, used for masking.
+FastaDB.FASTA_AMBIG = 16; // In the alphabet but ambiguous
+FastaDB.FASTA_GAP = 32; // In the alphabet but gap, not valid with UC or AMBIG
 // other characters
-FastaDebug.FASTA_CHEVRON = 64; // NB a cheveron ('>') is also a FASTA_NON_ALPHA
-FastaDebug.FASTA_COMMENT = 128; // NB a comment (';') is also a FASTA_NON_ALPHA
-FastaDebug.FASTA_WHITESPACE = 256;
-FastaDebug.FASTA_NEWLINE = 512;
+FastaDB.FASTA_CHEVRON = 64; // NB a cheveron ('>') is also a FASTA_NON_ALPHA
+FastaDB.FASTA_COMMENT = 128; // NB a comment (';') is also a FASTA_NON_ALPHA
+FastaDB.FASTA_WHITESPACE = 256;
+FastaDB.FASTA_NEWLINE = 512;
 // As newlines can be made up of pairs of characters eg \r\n, this flag can be
 // OR-ed with FASTA_NEWLINE to indicate which is the first in a pair
-FastaDebug.FASTA_BEGIN_NL = 1024; 
+FastaDB.FASTA_BEGIN_NL = 1024; 
 
 // constants representing encoding errors
-FastaDebug.ENCODE_MISSING = 1; // missing an expected continuation character
-FastaDebug.ENCODE_NOT_COMPACT = 2; // code point uses more bytes than required
-FastaDebug.ENCODE_ILLEGAL = 3; // a byte of FE or FF
-FastaDebug.ENCODE_NUL = 4; // a NUL strongly suggests that it's not UTF-8
+FastaDB.ENCODE_MISSING = 1; // missing an expected continuation character
+FastaDB.ENCODE_NOT_COMPACT = 2; // code point uses more bytes than required
+FastaDB.ENCODE_ILLEGAL = 3; // a byte of FE or FF
+FastaDB.ENCODE_NUL = 4; // a NUL strongly suggests that it's not UTF-8
 
 // file formats/encodings
-FastaDebug.UTF_8 = 1;
-FastaDebug.UTF_16_BE = 2;
-FastaDebug.UTF_16_LE = 3;
-FastaDebug.UTF_32_BE = 4;
-FastaDebug.UTF_32_LE = 5;
-FastaDebug.RICH_TEXT = 6;
-FastaDebug.MS_WORD_DOC = 7;
-FastaDebug.MS_OOXML = 8;
-FastaDebug.ENCODINGS = ["Undefined", "UTF-8", "UTF-16 (big endian)", 
+FastaDB.UTF_8 = 1;
+FastaDB.UTF_16_BE = 2;
+FastaDB.UTF_16_LE = 3;
+FastaDB.UTF_32_BE = 4;
+FastaDB.UTF_32_LE = 5;
+FastaDB.RICH_TEXT = 6;
+FastaDB.MS_WORD_DOC = 7;
+FastaDB.MS_OOXML = 8;
+FastaDB.ENCODINGS = ["Undefined", "UTF-8", "UTF-16 (big endian)", 
   "UTF-16 (little endian)", "UTF-32 (big endian)", "UTF-32 (little endian)",
   "Rich Text", "Microsoft Word Document", "Microsoft Office File"];
 
 //******************************************************************************
-// Static functions used by the FastaDebug object
+// Static functions used by the FastaDB object
 //******************************************************************************
-FastaDebug.add_to_letter_map = function (map, letters, flags) {
+FastaDB.add_to_letter_map = function (map, letters, flags) {
   "use strict";
   var i, lc_letters;
   lc_letters = letters.toLowerCase();
   for (i = 0; i < letters.length; i++) {
     map[letters.charCodeAt(i)] = flags;
     if (letters[i] != lc_letters[i]) {
-      map[lc_letters.charCodeAt(i)] = flags | FastaDebug.FASTA_LC;
+      map[lc_letters.charCodeAt(i)] = flags | FastaDB.FASTA_LC;
     }
   }
 };
 
-FastaDebug.make_letter_map = function (dna, protein) {
+FastaDB.make_letter_map = function (dna, protein) {
   "use strict";
   var i, alpha_map;
   alpha_map = new Int16Array(128);
-  for (i = 0; i < alpha_map.length; i++) alpha_map[i] = FastaDebug.FASTA_NON_ALPHA;
+  for (i = 0; i < alpha_map.length; i++) alpha_map[i] = FastaDB.FASTA_NON_ALPHA;
   // mark some characters as illegal
-  alpha_map[0x0] = FastaDebug.FASTA_NUL; // NUL should not appear in UTF-8 FASTA files
+  alpha_map[0x0] = FastaDB.FASTA_NUL; // NUL should not appear in UTF-8 FASTA files
   if (dna) {
     // allow U for RNA as that's how the MEME Suite does it.
-    FastaDebug.add_to_letter_map(alpha_map, "ACGTU", FastaDebug.FASTA_ALPHA);
-    FastaDebug.add_to_letter_map(alpha_map, "N", FastaDebug.FASTA_ALPHA | FastaDebug.FASTA_MASK);
-    FastaDebug.add_to_letter_map(alpha_map, "RYKMSWBDHV", FastaDebug.FASTA_ALPHA | FastaDebug.FASTA_AMBIG);
+    FastaDB.add_to_letter_map(alpha_map, "ACGTU", FastaDB.FASTA_ALPHA);
+    FastaDB.add_to_letter_map(alpha_map, "N", FastaDB.FASTA_ALPHA | FastaDB.FASTA_MASK);
+    FastaDB.add_to_letter_map(alpha_map, "RYKMSWBDHV", FastaDB.FASTA_ALPHA | FastaDB.FASTA_AMBIG);
   } else if (protein) {
     //technically O and U are also in the protein alphabet, 
     //but they are unsupported by the MEME Suite.
-    FastaDebug.add_to_letter_map(alpha_map, "ACDEFGHIKLMNPQRSTVWY", FastaDebug.FASTA_ALPHA);
-    FastaDebug.add_to_letter_map(alpha_map, "X", FastaDebug.FASTA_ALPHA | FastaDebug.FASTA_MASK);
-    FastaDebug.add_to_letter_map(alpha_map, "BZ", FastaDebug.FASTA_ALPHA | FastaDebug.FASTA_AMBIG);
+    FastaDB.add_to_letter_map(alpha_map, "ACDEFGHIKLMNPQRSTVWY", FastaDB.FASTA_ALPHA);
+    FastaDB.add_to_letter_map(alpha_map, "X", FastaDB.FASTA_ALPHA | FastaDB.FASTA_MASK);
+    FastaDB.add_to_letter_map(alpha_map, "BZ", FastaDB.FASTA_ALPHA | FastaDB.FASTA_AMBIG);
   } else {
     // J is the only character not in the combined DNA + protein
     // the proteins O and U are not supported by the MEME Suite
     // but U stays because it's in RNA
-    FastaDebug.add_to_letter_map(alpha_map, "ABCDEFGHIKLMNPQRSTUVWXYZ", FastaDebug.FASTA_ALPHA);
+    FastaDB.add_to_letter_map(alpha_map, "ABCDEFGHIKLMNPQRSTUVWXYZ", FastaDB.FASTA_ALPHA);
   }
-  FastaDebug.add_to_letter_map(alpha_map, ".-", FastaDebug.FASTA_ALPHA | FastaDebug.FASTA_GAP);
-  FastaDebug.add_to_letter_map(alpha_map, " \t\f", FastaDebug.FASTA_WHITESPACE);
-  FastaDebug.add_to_letter_map(alpha_map, "\n\r", FastaDebug.FASTA_NEWLINE);
-  alpha_map[">".charCodeAt(0)] = FastaDebug.FASTA_CHEVRON | FastaDebug.FASTA_NON_ALPHA;
-  alpha_map[";".charCodeAt(0)] = FastaDebug.FASTA_COMMENT | FastaDebug.FASTA_NON_ALPHA;
+  FastaDB.add_to_letter_map(alpha_map, ".-", FastaDB.FASTA_ALPHA | FastaDB.FASTA_GAP);
+  FastaDB.add_to_letter_map(alpha_map, " \t\f", FastaDB.FASTA_WHITESPACE);
+  FastaDB.add_to_letter_map(alpha_map, "\n\r", FastaDB.FASTA_NEWLINE);
+  alpha_map[">".charCodeAt(0)] = FastaDB.FASTA_CHEVRON | FastaDB.FASTA_NON_ALPHA;
+  alpha_map[";".charCodeAt(0)] = FastaDB.FASTA_COMMENT | FastaDB.FASTA_NON_ALPHA;
   return alpha_map;
 };
 
-FastaDebug.check_magic = function (chunk, magic_no) {
+FastaDB.check_magic = function (chunk, magic_no) {
   "use strict";
   var i;
   if (chunk.length >= magic_no.length) {
@@ -165,7 +165,7 @@ FastaDebug.check_magic = function (chunk, magic_no) {
 //
 // Check for duplicate sequence names
 //
-FastaDebug.prototype._check_seq_name = function () {
+FastaDB.prototype._check_seq_name = function () {
   "use strict";
   var seqs_with_name, pos, dup_pos;
   if (this.seq_name.length === 0) {
@@ -201,7 +201,7 @@ FastaDebug.prototype._check_seq_name = function () {
 // Checks that the length of the last read sequence is at least equal to the
 // minimum length and at most equal to the maximum length
 //
-FastaDebug.prototype._check_seq_len = function () {
+FastaDB.prototype._check_seq_len = function () {
   "use strict";
   if (this.seq_offset < this.min) {
     if (typeof this.handler.bad_seq_len == "function") {
@@ -222,74 +222,74 @@ FastaDebug.prototype._check_seq_len = function () {
 // without BOM but it seems polite to tell the user that they have the wrong
 // format if possible.
 //
-FastaDebug.prototype._process_magic_number = function (chunk) {
+FastaDB.prototype._process_magic_number = function (chunk) {
   "use strict";
   if (chunk.length >= 2) {
     if (chunk[0] == 0xFE && chunk[1] == 0xFF) { 
       //UTF-16 big endian BOM
-      if (typeof this.handler.magic_no == "function") this.handler.magic_no(FastaDebug.UTF_16_BE);
+      if (typeof this.handler.magic_no == "function") this.handler.magic_no(FastaDB.UTF_16_BE);
       return 2;
     } else if (chunk[0] == 0xFF && chunk[1] == 0xFE && 
         (chunk.length < 4 || chunk[2] != 0x0 || chunk[3] != 0x0)) {
       //UTF-16 little endian BOM
-      if (typeof this.handler.magic_no == "function") this.handler.magic_no(FastaDebug.UTF_16_LE);
+      if (typeof this.handler.magic_no == "function") this.handler.magic_no(FastaDB.UTF_16_LE);
       return 2;
     }
   }
-  if (FastaDebug.check_magic(chunk, [0xEF, 0xBB, 0xBF])) {
+  if (FastaDB.check_magic(chunk, [0xEF, 0xBB, 0xBF])) {
     // evil!! UTF-8 BOM
-    if (typeof this.handler.magic_no == "function") this.handler.magic_no(FastaDebug.UTF_8);
+    if (typeof this.handler.magic_no == "function") this.handler.magic_no(FastaDB.UTF_8);
     return 3;
   }
-  if (FastaDebug.check_magic(chunk, [0xFF, 0xFE, 0x0, 0x0])) {
+  if (FastaDB.check_magic(chunk, [0xFF, 0xFE, 0x0, 0x0])) {
     // UTF-32 little endian BOM
-    if (typeof this.handler.magic_no == "function") this.handler.magic_no(FastaDebug.UTF_32_LE);
+    if (typeof this.handler.magic_no == "function") this.handler.magic_no(FastaDB.UTF_32_LE);
     return 4;
   }
-  if (FastaDebug.check_magic(chunk, [0x0, 0x0, 0xFE, 0xFF])) {
+  if (FastaDB.check_magic(chunk, [0x0, 0x0, 0xFE, 0xFF])) {
     // UTF-32 big endian BOM
-    if (typeof this.handler.magic_no == "function") this.handler.magic_no(FastaDebug.UTF_32_BE);
+    if (typeof this.handler.magic_no == "function") this.handler.magic_no(FastaDB.UTF_32_BE);
     return 4;
   }
   // test for rich text format
-  if (FastaDebug.check_magic(chunk, [0x7B, 0x5C, 0x72, 0x74, 0x66, 0x31])) {
-    if (typeof this.handler.magic_no == "function") this.handler.magic_no(FastaDebug.RICH_TEXT);
+  if (FastaDB.check_magic(chunk, [0x7B, 0x5C, 0x72, 0x74, 0x66, 0x31])) {
+    if (typeof this.handler.magic_no == "function") this.handler.magic_no(FastaDB.RICH_TEXT);
     throw "BadEncodingException";
   }
   // test for old MS Office, hoping to catch doc files here
-  if (FastaDebug.check_magic(chunk, [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1])) {
+  if (FastaDB.check_magic(chunk, [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1])) {
     // test for word document sub heading
-    if (chunk.length > 516 && FastaDebug.check_magic(chunk.subarray(512, 516), [0xEC, 0xA5, 0xC1, 0x00])) {
+    if (chunk.length > 516 && FastaDB.check_magic(chunk.subarray(512, 516), [0xEC, 0xA5, 0xC1, 0x00])) {
       // word document!
-      if (typeof this.handler.magic_no == "function") this.handler.magic_no(FastaDebug.MS_WORD_DOC);
+      if (typeof this.handler.magic_no == "function") this.handler.magic_no(FastaDB.MS_WORD_DOC);
       throw "BadEncodingException";
     }
   }
   // test for DOCX, PPTX, XLSX
-  if (FastaDebug.check_magic(chunk, [0x50, 0x4B, 0x03, 0x04])) {
-    if (typeof this.handler.magic_no == "function") this.handler.magic_no(FastaDebug.MS_OOXML);
+  if (FastaDB.check_magic(chunk, [0x50, 0x4B, 0x03, 0x04])) {
+    if (typeof this.handler.magic_no == "function") this.handler.magic_no(FastaDB.MS_OOXML);
     throw "BadEncodingException";
   }
   // no magic number found, this is good news
   return 0;
 };
 
-FastaDebug.prototype._process_start = function (char_code, char_type) {
+FastaDB.prototype._process_start = function (char_code, char_type) {
   "use strict";
-  if (this.column === 0 && ((char_type & FastaDebug.FASTA_CHEVRON) != 0)) {
+  if (this.column === 0 && ((char_type & FastaDB.FASTA_CHEVRON) != 0)) {
     this.process = this._process_name;
     this.seq_name = "";
     this.seq_offset = 0;
     this.seq_byte_offset = this.byte_offset;
     this.seq_line = this.line;
-  } else if (this.column === 0 && ((char_type & FastaDebug.FASTA_COMMENT) != 0)) {
+  } else if (this.column === 0 && ((char_type & FastaDB.FASTA_COMMENT) != 0)) {
     this.after_comment = this._process_start;
     this.process = this._process_comment;
     if (typeof this.handler.comment == "function") {
       this.handler.comment(this.byte_offset, this.line);
     }
-  } else if ((char_type & (FastaDebug.FASTA_ALPHA | FastaDebug.FASTA_NON_ALPHA)) != 0) {
-    if ((char_type & FastaDebug.FASTA_CHEVRON) != 0) {
+  } else if ((char_type & (FastaDB.FASTA_ALPHA | FastaDB.FASTA_NON_ALPHA)) != 0) {
+    if ((char_type & FastaDB.FASTA_CHEVRON) != 0) {
       // possible misplaced sequence start
       if (typeof this.handler.warn_chevron == "function") {
         this.handler.warn_chevron(this.byte_offset, this.line, this.column);
@@ -302,25 +302,25 @@ FastaDebug.prototype._process_start = function (char_code, char_type) {
   }
 };
 
-FastaDebug.prototype._process_comment = function (char_code, char_type) {
-  if ((char_type & FastaDebug.FASTA_NEWLINE) != 0) {
+FastaDB.prototype._process_comment = function (char_code, char_type) {
+  if ((char_type & FastaDB.FASTA_NEWLINE) != 0) {
     this.process = this.after_comment;
   }
 };
 
-FastaDebug.prototype._process_name = function (char_code, char_type) {
+FastaDB.prototype._process_name = function (char_code, char_type) {
   "use strict";
-  if ((char_type & (FastaDebug.FASTA_WHITESPACE | FastaDebug.FASTA_NEWLINE)) != 0) {
+  if ((char_type & (FastaDB.FASTA_WHITESPACE | FastaDB.FASTA_NEWLINE)) != 0) {
     // end of the sequence name
     this._check_seq_name();
-    if ((char_type & FastaDebug.FASTA_WHITESPACE) != 0) {
+    if ((char_type & FastaDB.FASTA_WHITESPACE) != 0) {
       this.seq_desc_len = 0;
       this.process = this._process_description;
     } else { //newline!
       this.process = this._process_sequence;
     }
   } else {
-    if (this.chevrons && ((char_type & FastaDebug.FASTA_CHEVRON) != 0)) {
+    if (this.chevrons && ((char_type & FastaDB.FASTA_CHEVRON) != 0)) {
       // possible misplaced sequence start
       if (typeof this.handler.warn_chevron == "function") {
         this.handler.warn_chevron(this.byte_offset, this.line, this.column);
@@ -330,9 +330,9 @@ FastaDebug.prototype._process_name = function (char_code, char_type) {
   }
 };
 
-FastaDebug.prototype._process_description = function (char_code, char_type) {
+FastaDB.prototype._process_description = function (char_code, char_type) {
   "use strict";
-  if ((char_type & FastaDebug.FASTA_NEWLINE) != 0) {
+  if ((char_type & FastaDB.FASTA_NEWLINE) != 0) {
     // end of the description
     if (this.desc_max > 0 && this.seq_desc_len > this.desc_max) {
       // a long description
@@ -344,7 +344,7 @@ FastaDebug.prototype._process_description = function (char_code, char_type) {
     this.process = this._process_sequence;
   } else {
     this.seq_desc_len++;
-    if ((char_type & FastaDebug.FASTA_CHEVRON) != 0 && this.chevrons) {
+    if ((char_type & FastaDB.FASTA_CHEVRON) != 0 && this.chevrons) {
       // possible misplaced sequence start
       if (typeof this.handler.warn_chevron == "function") {
         this.handler.warn_chevron(this.byte_offset, this.line, this.column);
@@ -357,9 +357,9 @@ FastaDebug.prototype._process_description = function (char_code, char_type) {
 // This is used when reading sequence data and hence only valid sequence
 // data or the start of a new sequence is allowed.
 //
-FastaDebug.prototype._process_sequence = function (char_code, char_type) {
+FastaDB.prototype._process_sequence = function (char_code, char_type) {
   "use strict";
-  if ((char_type & FastaDebug.FASTA_ALPHA) != 0) { // An alphabet character
+  if ((char_type & FastaDB.FASTA_ALPHA) != 0) { // An alphabet character
     if ((char_type & this.alpha_bitmask) != 0) {
       // though not allowed by current settings
       if (typeof this.handler.bad_seq_data == "function") {
@@ -369,7 +369,7 @@ FastaDebug.prototype._process_sequence = function (char_code, char_type) {
       }
     }
     this.seq_offset++;
-  } else if (this.column === 0 && (char_type & FastaDebug.FASTA_CHEVRON) != 0) {
+  } else if (this.column === 0 && (char_type & FastaDB.FASTA_CHEVRON) != 0) {
     // new sequence
     this._check_seq_len();
     this.process = this._process_name;
@@ -377,16 +377,16 @@ FastaDebug.prototype._process_sequence = function (char_code, char_type) {
     this.seq_offset = 0;
     this.seq_byte_offset = this.byte_offset;
     this.seq_line = this.line;
-  } else if (this.column === 0 && (char_type & FastaDebug.FASTA_COMMENT) != 0) {
+  } else if (this.column === 0 && (char_type & FastaDB.FASTA_COMMENT) != 0) {
     // comment
     this.after_comment = this._process_sequence;
     this.process = this._process_comment;
     if (typeof this.handler.comment == "function") {
       this.handler.comment(this.byte_offset, this.line);
     }
-  } else if ((char_type & FastaDebug.FASTA_NON_ALPHA) != 0) {
+  } else if ((char_type & FastaDB.FASTA_NON_ALPHA) != 0) {
     // non-alpha character, should not be in a sequence!
-    if ((char_type & FastaDebug.FASTA_CHEVRON) != 0) {
+    if ((char_type & FastaDB.FASTA_CHEVRON) != 0) {
       // possible misplaced sequence start
       if (typeof this.handler.warn_chevron == "function") {
         this.handler.warn_chevron(this.byte_offset, this.line, this.column);
@@ -406,7 +406,7 @@ FastaDebug.prototype._process_sequence = function (char_code, char_type) {
 // Public functions
 //******************************************************************************
 
-FastaDebug.prototype.process_chunk = function (chunk) {
+FastaDB.prototype.process_chunk = function (chunk) {
   "use strict";
   var i, code_len, code_read, code_data, code_min, code_type;
   // load state
@@ -426,7 +426,7 @@ FastaDebug.prototype.process_chunk = function (chunk) {
       if ((chunk[i] & 0xC0) != 0x80) {
         // bad UTF-8 character, should do some kind of recovery?
         if (typeof this.handler.invalid_encoding == "function") {
-          this.handler.invalid_encoding(this.byte_offset, FastaDebug.ENCODE_MISSING);
+          this.handler.invalid_encoding(this.byte_offset, FastaDB.ENCODE_MISSING);
         }
         // increment the byte offset past the character
         this.byte_offset += code_read;
@@ -441,17 +441,17 @@ FastaDebug.prototype.process_chunk = function (chunk) {
         if (code_data < code_min) {
           // bad UTF-8 character
           if (typeof this.handler.invalid_encoding == "function") {
-            this.handler.invalid_encoding(this.byte_offset, FastaDebug.ENCODE_NOT_COMPACT);
+            this.handler.invalid_encoding(this.byte_offset, FastaDB.ENCODE_NOT_COMPACT);
           }
         } else {
           // complete and valid UTF-8 character
-          if ((this.prev_type & FastaDebug.FASTA_NEWLINE) != 0) {
+          if ((this.prev_type & FastaDB.FASTA_NEWLINE) != 0) {
             this.line++;
             this.column = 0;
           }
-          this.process(this.handler, this, code_data, FastaDebug.FASTA_NON_ALPHA);
+          this.process(this.handler, this, code_data, FastaDB.FASTA_NON_ALPHA);
           this.prev_data = code_data;
-          this.prev_type = FastaDebug.FASTA_NON_ALPHA;
+          this.prev_type = FastaDB.FASTA_NON_ALPHA;
           this.column++;
         }
         // increment the byte offset past the character
@@ -484,7 +484,7 @@ FastaDebug.prototype.process_chunk = function (chunk) {
       } else { // 0xFE or 0xFF, both are invalid
         // bad UTF-8 character
         if (typeof this.handler.invalid_encoding == "function") {
-          this.handler.invalid_encoding(this.byte_offset, FastaDebug.ENCODE_ILLEGAL);
+          this.handler.invalid_encoding(this.byte_offset, FastaDB.ENCODE_ILLEGAL);
         }
         // increment the offset
         this.byte_offset++;
@@ -494,36 +494,36 @@ FastaDebug.prototype.process_chunk = function (chunk) {
     } else { // within ASCII range
       code_data = chunk[i];
       code_type = this.alpha_map[code_data];
-      if (code_type == FastaDebug.FASTA_NUL) {
+      if (code_type == FastaDB.FASTA_NUL) {
         // Control chars are valid UTF-8 but most should never appear in
         // a FASTA file (especially NUL) which leads me to suspect the file is not in
         // UTF-8 encoding...
         if (typeof this.handler.invalid_encoding == "function") {
-          this.handler.invalid_encoding(this.byte_offset, FastaDebug.ENCODE_NUL);
+          this.handler.invalid_encoding(this.byte_offset, FastaDB.ENCODE_NUL);
         }
       } else {
         // see if the previous was a newline
-        if ((this.prev_type & FastaDebug.FASTA_NEWLINE) != 0) {
+        if ((this.prev_type & FastaDB.FASTA_NEWLINE) != 0) {
           // see what the current char is
-          if ((code_type & FastaDebug.FASTA_NEWLINE) == 0) {
+          if ((code_type & FastaDB.FASTA_NEWLINE) == 0) {
             // not a newline, so line is incremented by previous newline
             this.line++;
             this.column = 0;
           } else {
             // current char is a newline, so line is only incremented if 
             // the previous is identical char or it is not a newline beginning
-            if (this.prev_data == code_data || ((this.prev_type & FastaDebug.FASTA_BEGIN_NL) == 0)) {
+            if (this.prev_data == code_data || ((this.prev_type & FastaDB.FASTA_BEGIN_NL) == 0)) {
               this.line++;
               this.column = 0;
               // so by deduction the current char is a newline beginning
-              code_type |= FastaDebug.FASTA_BEGIN_NL;
+              code_type |= FastaDB.FASTA_BEGIN_NL;
             }
           }
         } else {
           // previous char is not a newline
-          if ((code_type & FastaDebug.FASTA_NEWLINE) != 0) {
+          if ((code_type & FastaDB.FASTA_NEWLINE) != 0) {
             // so by deduction the current char is a newline beginning
-            code_type |= FastaDebug.FASTA_BEGIN_NL;
+            code_type |= FastaDB.FASTA_BEGIN_NL;
           }
         }
         this.process(code_data, code_type);
@@ -547,7 +547,7 @@ FastaDebug.prototype.process_chunk = function (chunk) {
   }
 };
 
-FastaDebug.prototype.process_end = function () {
+FastaDB.prototype.process_end = function () {
   "use strict";
   if (this.process === this._process_comment) {
     this.process = this.after_comment;
@@ -567,7 +567,7 @@ FastaDebug.prototype.process_end = function () {
   }
 };
 
-FastaDebug.prototype.process_blob = function (blob, offset, chunk_size) {
+FastaDB.prototype.process_blob = function (blob, offset, chunk_size) {
   "use strict";
   var reader, me;
   if (this.give_up) return;
@@ -620,13 +620,13 @@ FastaDebug.prototype.process_blob = function (blob, offset, chunk_size) {
   reader.readAsArrayBuffer(blob.slice(offset, offset + chunk_size));
 };
 
-FastaDebug.prototype.cancel = function () {
+FastaDB.prototype.cancel = function () {
   "use strict";
   this.give_up = true;
   this.handler = {};
 };
 
-var FastaFileDebugHandler = function (control, container, indicator, popup) {
+var FastaDBH = function (control, container, indicator, popup) {
   "use strict";
   this.control = control;
   this.container = container;
@@ -635,7 +635,7 @@ var FastaFileDebugHandler = function (control, container, indicator, popup) {
   this._reset();
 };
 
-FastaFileDebugHandler.prototype._reset = function () {
+FastaDBH.prototype._reset = function () {
   "use strict";
   this.popup.innerHTML = "";
   this.indicator.style.width = "0%";
@@ -689,7 +689,7 @@ FastaFileDebugHandler.prototype._reset = function () {
 
 };
 
-FastaFileDebugHandler.prototype._warn = function () {
+FastaDBH.prototype._warn = function () {
   "use strict";
   if (!this.file_warning) {
     this.container.className = "fasta_file_box warning";
@@ -697,7 +697,7 @@ FastaFileDebugHandler.prototype._warn = function () {
   }
 };
 
-FastaFileDebugHandler.prototype._error = function () {
+FastaDBH.prototype._error = function () {
   "use strict";
   if (!this.file_error) {
     this.container.className = "fasta_file_box error";
@@ -706,7 +706,7 @@ FastaFileDebugHandler.prototype._error = function () {
   }
 };
 
-FastaFileDebugHandler.prototype._add_message = function (message) {
+FastaDBH.prototype._add_message = function (message) {
   "use strict";
   //var line;
   //line = document.createElement("div");
@@ -714,7 +714,7 @@ FastaFileDebugHandler.prototype._add_message = function (message) {
   //this.popup.appendChild(line);
 };
 
-FastaFileDebugHandler.prototype._add_table_row = function (table, is_error, message, reasons) {
+FastaDBH.prototype._add_table_row = function (table, is_error, message, reasons) {
   "use strict";
   var row, cell, i, ul, li;
   row = table.insertRow(table.rows.length);
@@ -734,7 +734,7 @@ FastaFileDebugHandler.prototype._add_table_row = function (table, is_error, mess
   }
 };
 
-FastaFileDebugHandler.prototype._lines_to_str = function(lines, max_count, 
+FastaDBH.prototype._lines_to_str = function(lines, max_count, 
     format_single, format_many) {
   "use strict";
   var i, lines_str, out_str;
@@ -760,7 +760,7 @@ FastaFileDebugHandler.prototype._lines_to_str = function(lines, max_count,
   }
 };
 
-FastaFileDebugHandler.prototype._update_display = function () {
+FastaDBH.prototype._update_display = function () {
   "use strict";
   var table, row, cell, sum_enc_nul, enc_type, i, reasons, reason, help;
   var fasta_analysis;
@@ -778,23 +778,23 @@ FastaFileDebugHandler.prototype._update_display = function () {
   help = " - re-save as plain text; either Unicode UTF-8 (no Byte Order Mark) or ASCII";
   fasta_analysis = false;
   switch (this.file_type) {
-  case FastaDebug.UTF_16_LE:
-  case FastaDebug.UTF_16_BE:
-  case FastaDebug.UTF_32_LE:
-  case FastaDebug.UTF_32_BE:
-    this._add_table_row(table, true, "Bad encoding \"" + FastaDebug.ENCODINGS[this.file_type] + "\"" + help);
+  case FastaDB.UTF_16_LE:
+  case FastaDB.UTF_16_BE:
+  case FastaDB.UTF_32_LE:
+  case FastaDB.UTF_32_BE:
+    this._add_table_row(table, true, "Bad encoding \"" + FastaDB.ENCODINGS[this.file_type] + "\"" + help);
     fasta_analysis = true;
     break;
-  case FastaDebug.RICH_TEXT:
+  case FastaDB.RICH_TEXT:
     this._add_table_row(table, true, "Bad format \"Rich Text\"" + help);
     break;
-  case FastaDebug.MS_WORD_DOC:
+  case FastaDB.MS_WORD_DOC:
     this._add_table_row(table, true, "Bad format \"Microsoft Word Document\"" + help);
     break;
-  case FastaDebug.MS_OOXML:
+  case FastaDB.MS_OOXML:
     this._add_table_row(table, true, "Bad format \"Microsoft Office Document\"" + help);
     break;
-  case FastaDebug.UTF_8:
+  case FastaDB.UTF_8:
   default: 
     sum_enc_nul = this.enc_nul[0] + this.enc_nul[1] + this.enc_nul[2] + this.enc_nul[3];
     // first try to determin the encoding by the layout of null bytes
@@ -802,18 +802,18 @@ FastaFileDebugHandler.prototype._update_display = function () {
     if (sum_enc_nul > 10) {
       // cutoff to eliminate most false positives
       if (this.enc_nul[0] == 0 && this.enc_nul[1] > 0 && this.enc_nul[2] > 0 && this.enc_nul[3] > 0) {
-        enc_type = FastaDebug.UTF_32_LE;
+        enc_type = FastaDB.UTF_32_LE;
       } else if (this.enc_nul[0] > 0 && this.enc_nul[1] > 0 && this.enc_nul[2] > 0 && this.enc_nul[3] == 0) {
-        enc_type = FastaDebug.UTF_32_BE;
+        enc_type = FastaDB.UTF_32_BE;
       } else if (this.enc_nul[0] == 0 && this.enc_nul[1] > 0 && this.enc_nul[2] == 0 && this.enc_nul[3] > 0) {
-        enc_type = FastaDebug.UTF_16_LE;
+        enc_type = FastaDB.UTF_16_LE;
       } else if (this.enc_nul[0] > 0 && this.enc_nul[1] == 0 && this.enc_nul[2] > 0 && this.enc_nul[3] == 0) {
-        enc_type = FastaDebug.UTF_16_BE;
+        enc_type = FastaDB.UTF_16_BE;
       }
     }
     if (enc_type !== 0) {
       // we guessed this encoding from the null byte layout
-      this._add_table_row(table, true, "Bad encoding \"" + FastaDebug.ENCODINGS[enc_type] + "\"" + help);
+      this._add_table_row(table, true, "Bad encoding \"" + FastaDB.ENCODINGS[enc_type] + "\"" + help);
       fasta_analysis = true;
     } else if (sum_enc_nul > 0) {
       // we either had too little to guess about or none of the
@@ -843,7 +843,7 @@ FastaFileDebugHandler.prototype._update_display = function () {
       // report anything else that indicates it's not UTF-8
       this._add_table_row(table, true, "Bad encoding" + help, reasons);
       fasta_analysis = true;
-    } else if (this.file_type == FastaDebug.UTF_8) {
+    } else if (this.file_type == FastaDB.UTF_8) {
       // no UTF-8 encoding errors but we do have a byte order mark...
       this._add_table_row(table, true, "Unsupported UTF-8 byte order mark - " +
           "configure your editor to save without Byte Order Marks");
@@ -887,15 +887,15 @@ FastaFileDebugHandler.prototype._update_display = function () {
         "Found COUNT duplicated sequence identifiers on lines LINES");
       this._add_table_row(table, true, "Sequence identifier duplicated - identifiers must be unique", [reason]);
     }
-    if (this.long_seqs.length > 0 || this.short_seqs > 0) {
+    if (this.long_seqs.length > 0 || this.short_seqs.length > 0) {
       reasons = [];
-      if (this.short_seqs > 0) {
+      if (this.short_seqs.length > 0) {
         reason = this._lines_to_str(this.short_seqs, 10,
           "Found a sequence shorter than the minimum allowed length on line LINES",
           "Found COUNT sequences shorter than the minimum allowed length on lines LINES");
         reasons.push(reason);
       }
-      if (this.long_seqs > 0) {
+      if (this.long_seqs.length > 0) {
         reason = this._lines_to_str(this.long_seqs, 10,
           "Found a sequence longer than the maximum allowed length on line LINES",
           "Found COUNT sequences longer than the maximum allowed length on lines LINES");
@@ -907,15 +907,17 @@ FastaFileDebugHandler.prototype._update_display = function () {
       reasons = [];
       reasons.push("Total of " + this.data_err + " bad characters in " +
           this.data_err_seq + " sequences");
-      reasons.push("Found " + this.data_alpha + " instances of the disallowed " +
-        "alphabet characters \"" + this.data_alpha_chars + "\" on the lines " + 
-        this._lines_to_str(this.data_alpha_lines, 10));
+      if (this.data_alpha > 0) {
+        reasons.push("Found " + this.data_alpha + " instances of the disallowed " +
+          "alphabet characters \"" + this.data_alpha_chars + "\" on the lines " + 
+          this._lines_to_str(this.data_alpha_lines, 10));
+      }
       if (this.data_non_alpha > 0) {
         if (this.data_non_alpha == 1) {
-          reason = "Found a non-alphabetic characters on the ";
+          reason = "Found a non-alphabetic character on ";
         } else {
           reason = "Found " + this.data_non_alpha + " non-alphabetic " + 
-            "characters on the ";
+            "characters on ";
         }
         reason += this._lines_to_str(this.data_non_alpha_lines, 10,
             "line LINES", "lines LINES");
@@ -966,12 +968,12 @@ FastaFileDebugHandler.prototype._update_display = function () {
 
 };
 
-FastaFileDebugHandler.prototype.progress = function (frac_processed) {
+FastaDBH.prototype.progress = function (frac_processed) {
   "use strict";
   this.frac_processed = frac_processed;
 };
 
-FastaFileDebugHandler.prototype.begin = function () {
+FastaDBH.prototype.begin = function () {
   "use strict";
   var me;
   this._reset();
@@ -981,7 +983,7 @@ FastaFileDebugHandler.prototype.begin = function () {
   this.update_timer = setInterval(function () { me._update_display();}, 100);
 };
 
-FastaFileDebugHandler.prototype.end = function () {
+FastaDBH.prototype.end = function () {
   "use strict";
   if (this.update_timer) {
     clearInterval(this.update_timer);
@@ -993,28 +995,28 @@ FastaFileDebugHandler.prototype.end = function () {
   }
 };
 
-FastaFileDebugHandler.prototype.magic_no = function (file_type) {
+FastaDBH.prototype.magic_no = function (file_type) {
   "use strict";
   this._error();
   this.file_type = file_type;
   this.update_needed = true;
 };
 
-FastaFileDebugHandler.prototype.invalid_encoding = function (byte_offset,
+FastaDBH.prototype.invalid_encoding = function (byte_offset,
     error_type) {
   "use strict";
   this._error();
   switch(error_type) {
-    case FastaDebug.ENCODE_MISSING:
+    case FastaDB.ENCODE_MISSING:
       this.enc_missing++;
       break;
-    case FastaDebug.ENCODE_NOT_COMPACT:
+    case FastaDB.ENCODE_NOT_COMPACT:
       this.enc_not_compact++;
       break;
-    case FastaDebug.ENCODE_ILLEGAL:
+    case FastaDB.ENCODE_ILLEGAL:
       this.enc_illegal++;
       break;
-    case FastaDebug.ENCODE_NUL:
+    case FastaDB.ENCODE_NUL:
       this.enc_nul[byte_offset % 4]++;
       break;
   }
@@ -1022,7 +1024,7 @@ FastaFileDebugHandler.prototype.invalid_encoding = function (byte_offset,
   this.update_needed = true;
 };
 
-FastaFileDebugHandler.prototype.bad_pre_seqs = function (byte_offset, line,
+FastaDBH.prototype.bad_pre_seqs = function (byte_offset, line,
     column, character) {
   "use strict";
   this._error();
@@ -1032,14 +1034,14 @@ FastaFileDebugHandler.prototype.bad_pre_seqs = function (byte_offset, line,
   this.update_needed = true;
 };
 
-FastaFileDebugHandler.prototype.missing_seq_id = function (byte_offset, line) {
+FastaDBH.prototype.missing_seq_id = function (byte_offset, line) {
   "use strict";
   this._error();
   this.miss_ids.push(line);
   this.update_needed = true;
 }
 
-FastaFileDebugHandler.prototype.dup_seq_name = function (byte_offset, line,
+FastaDBH.prototype.dup_seq_name = function (byte_offset, line,
     seq_name, dup_byte_offset, dup_line) {
   "use strict";
   this._error();
@@ -1047,13 +1049,13 @@ FastaFileDebugHandler.prototype.dup_seq_name = function (byte_offset, line,
   this.update_needed = true;
 };
 
-FastaFileDebugHandler.prototype.bad_seq_data = function (byte_offset, line,
+FastaDBH.prototype.bad_seq_data = function (byte_offset, line,
     column, seq_line, seq_name, seq_offset, type, character) {
   "use strict";
   var lines;
   this._error();
   this.data_err++;
-  if ((type & FastaDebug.FASTA_ALPHA) !== 0) {
+  if ((type & FastaDB.FASTA_ALPHA) !== 0) {
     lines = this.data_alpha_lines;
     this.data_alpha++;
     if (!this.data_has_char[character]) {
@@ -1077,7 +1079,7 @@ FastaFileDebugHandler.prototype.bad_seq_data = function (byte_offset, line,
   }
 };
 
-FastaFileDebugHandler.prototype.bad_seq_len = function (byte_offset, line,
+FastaDBH.prototype.bad_seq_len = function (byte_offset, line,
     seq_name, seq_length, is_too_long) {
   "use strict";
   this._error();
@@ -1089,28 +1091,28 @@ FastaFileDebugHandler.prototype.bad_seq_len = function (byte_offset, line,
   this.update_needed = true;
 };
 
-FastaFileDebugHandler.prototype.comment = function (byte_offset, line) {
+FastaDBH.prototype.comment = function (byte_offset, line) {
   "use strict";
   this._error();
   this.comment_line.push(line);
   this.update_needed = true;
 };
 
-FastaFileDebugHandler.prototype.seq_count = function (count) {
+FastaDBH.prototype.seq_count = function (count) {
   "use strict";
   if (count === 0) this._error();
   this.sequence_count = count;
   this.update_needed = true;
 };
 
-FastaFileDebugHandler.prototype.warn_size = function (file_size) {
+FastaDBH.prototype.warn_size = function (file_size) {
   "use strict";
   this._warn();
   this.warned_file_size = file_size;
   this.update_needed = true;
 };
 
-FastaFileDebugHandler.prototype.warn_chevron = function (byte_offset, line,
+FastaDBH.prototype.warn_chevron = function (byte_offset, line,
     column) {
   "use strict";
   this._warn();
@@ -1120,21 +1122,21 @@ FastaFileDebugHandler.prototype.warn_chevron = function (byte_offset, line,
   this.update_needed = true;
 };
 
-FastaFileDebugHandler.prototype.warn_id_len = function (byte_offset, line,
+FastaDBH.prototype.warn_id_len = function (byte_offset, line,
     seq_name) {
   "use strict";
   this._warn();
   this.id_lines.push(line);
 };
 
-FastaFileDebugHandler.prototype.warn_desc_len = function (byte_offset, line,
+FastaDBH.prototype.warn_desc_len = function (byte_offset, line,
     seq_name, desc_len) {
   "use strict";
   this._warn();
   this.desc_lines.push(line);
 };
 
-FastaFileDebugHandler.prototype.warn_space = function (byte_offset, line,
+FastaDBH.prototype.warn_space = function (byte_offset, line,
     column, seq_line, seq_name, seq_offset) {
   "use strict";
   this._warn();
@@ -1144,15 +1146,18 @@ FastaFileDebugHandler.prototype.warn_space = function (byte_offset, line,
   this.update_needed = true;
 };
 
-function setup_fasta_file_debug(id_or_control, fasta_options) {
+function setup_fasta_debug(id_or_control, fasta_options) {
   "use strict";
   var handler, control, surround, indicator, popup, change_handler, parser;
+  var last_disabled_value, last_display_value, last_visibility_value;
 
+  // get the control
   if (typeof id_or_control === "string") {
     control = document.getElementById(id_or_control);
   } else {
     control = id_or_control;
   }
+  // wrap it in the feedback elements
   surround = document.createElement("span");
   surround.className = "fasta_file_box";
   indicator = document.createElement("span");
@@ -1165,20 +1170,67 @@ function setup_fasta_file_debug(id_or_control, fasta_options) {
   surround.appendChild(control);
   surround.appendChild(popup);
 
-  handler = new FastaFileDebugHandler(control, surround, indicator, popup);
+  // create a handler for generating feedback messages
+  handler = new FastaDBH(control, surround, indicator, popup);
   parser = null;
 
+  // setup the handler to be called when the content
+  // changes
   change_handler = function () {
     var file;
     if (parser){
       parser.cancel();
       parser = null;
     }
-    if (!(file = control.files[0])) return;
-    parser = new FastaDebug(handler, fasta_options);
+    surround.className = "fasta_file_box";
+    if (control.disabled || control.style.display == "none" || control.style.visibility == "hidden") {
+      surround.className = "fasta_file_box no_trans";
+      return;
+    }
+    if (control.nodeName == "INPUT" && control.type == "file") {
+      if (!(file = control.files[0])) return;
+    } else if (control.nodeName == "TEXTAREA") {
+      file = new Blob([control.value], {"type": "text\/plain"});
+    } else {
+      throw new Error("Unknown control type");
+    }
+    parser = new FastaDB(handler, fasta_options);
     parser.process_blob(file);
   };
 
+  // add handlers to check for content changes so the file 
+  // can be reparsed
+  if (control.nodeName == "INPUT" && control.type == "file") {
+    // do nothing
+  } else if (control.nodeName == "TEXTAREA") {
+    control.addEventListener("input", 
+        function() {
+          if (typeof this.timer != "undefined") window.clearTimeout(this.timer);
+          this.timer = window.setTimeout(change_handler, 1000);
+        },
+        false);
+  } else {
+    throw new Error("Unknown control type");
+  }
   control.addEventListener("change", change_handler, false);
   window.addEventListener("load", change_handler, false);
+
+  // poll for the disabling of the field, I tried to use
+  // mutation events but for some stupid reason they don't
+  // work on disabled fields... *GRRRH*
+  last_disabled_value = !control.disabled;
+  last_visibility_value = "";
+  last_display_value = "";
+  window.setInterval(
+      function () {
+        if (control.disabled != last_disabled_value ||
+          control.style.visibility != last_visibility_value ||
+          control.style.display != last_display_value) {
+          change_handler();
+          last_disabled_value = control.disabled;
+          last_visibility_value = control.style.visibility;
+          last_display_value = control.style.display;
+        }
+      },
+      200);
 }
