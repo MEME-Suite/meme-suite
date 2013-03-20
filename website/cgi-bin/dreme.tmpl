@@ -101,15 +101,16 @@
             <div class="help" onclick="help_popup(this, 'pop_positives')"></div></h4>
             <input type="file" class="meme" name="pos_file" 
                 id="positive_sequences"/>
-            <script>setup_fasta_file_debug("positive_sequences", {"dna": true});</script>
             or
             <input type="checkbox" class="meme" name="pos_use_pasted" 
                 id="pos_paste" value="1"
                 onclick="paste_pos_enable(this.checked)"/>
             <label for="pos_paste">paste the sequences</label>
-            <textarea class="meme" rows="5" cols="60" style="padding-top:5px;" 
+            <textarea class="meme" rows="5" cols="60" style="padding-top:5px; display:none;" 
                 name="pos_pasted" id="positive_pasted"></textarea>
           </div>
+          <script>setup_fasta_debug("positive_sequences", {"dna": true});
+            setup_fasta_debug("positive_pasted", {"dna": true});</script>
           <!-- job queue -->
           <h2 class="meme">Input job queue details</h2>
           <div class="subcontent">
@@ -159,16 +160,17 @@
               <div class="subcontent">
                 <input type="file" class="meme" name="neg_file" 
                     id="negative_sequences"/>
-                <script>setup_fasta_file_debug("negative_sequences", {"dna": true});</script>
                 or
                 <input type="checkbox" class="meme" name="neg_use_pasted" 
                     id="neg_paste" value="1" 
                     onclick="paste_neg_enable(this.checked)"/>
                 <label for="neg_paste">paste the sequences</label>
                 <div class="help" onclick="help_popup(this, 'pop_negatives')"></div><br>
-                <textarea class="meme" rows="5" cols="60" style="padding-top:5px;" 
+                <textarea class="meme" rows="5" cols="60" style="padding-top:5px; display:none;" 
                     name="neg_pasted" id="negative_pasted"></textarea>
               </div>
+              <script>setup_fasta_debug("negative_sequences", {"dna": true});
+                setup_fasta_debug("negative_pasted", {"dna": true});</script>
             </div>
             <!-- /negatives -->
             <!-- norc -->
