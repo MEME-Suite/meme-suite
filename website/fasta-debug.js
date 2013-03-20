@@ -380,11 +380,6 @@ FastaDB.prototype._process_description = function (char_code, char_type) {
 //
 FastaDB.prototype._process_sequence = function (char_code, char_type) {
   "use strict";
-  if (char_code < 128) {
-    this.letter_counts[this.letter_map[char_code]]++;
-  } else {
-    this.letter_counts[0]++;
-  }
   if ((char_type & FastaDB.FASTA_ALPHA) != 0) { // An alphabet character
     if ((char_type & this.alpha_bitmask) != 0) {
       // though not allowed by current settings
@@ -395,6 +390,7 @@ FastaDB.prototype._process_sequence = function (char_code, char_type) {
       }
     }
     this.seq_offset++;
+    this.letter_counts[this.letter_map[char_code]]++;
   } else if (this.column === 0 && (char_type & FastaDB.FASTA_CHEVRON) != 0) {
     // new sequence
     this._check_seq_len();
@@ -424,6 +420,11 @@ FastaDB.prototype._process_sequence = function (char_code, char_type) {
           String.fromCharCode(char_code));
     }
     this.seq_offset++;
+    if (char_code < 128) {
+      this.letter_counts[this.letter_map[char_code]]++;
+    } else {
+      this.letter_counts[0]++;
+    }
   }
   // white space is ignored...
 };
@@ -595,7 +596,7 @@ FastaDB.prototype.process_end = function () {
 
 FastaDB.prototype.process_blob = function (blob, offset, chunk_size) {
   "use strict";
-  var reader, me;
+  var reader, me, alphabet;
   if (this.give_up) return;
   // set default parameter values
   if (typeof offset === "undefined") offset = 0;
@@ -633,10 +634,11 @@ FastaDB.prototype.process_blob = function (blob, offset, chunk_size) {
     }
     if ((offset + chunk_size) >= blob.size) {
       me.process_end();
+      alphabet = me.guess_alphabet();
       if (typeof me.handler.progress == "function") {
-        me.handler.progress(1.0, me.guess_alphabet());
+        me.handler.progress(1.0, alphabet);
       }
-      if (typeof me.handler.end == "function") me.handler.end();
+      if (typeof me.handler.end == "function") me.handler.end(alphabet);
     } else {
       // start loading the next chunk
       me.process_blob(blob, offset + chunk_size, chunk_size);
@@ -656,10 +658,13 @@ FastaDB.prototype.guess_alphabet = function () {
   "use strict";
   var i, count_total, count_ACGTUN;
   // sum up all counts to get a total
+  count_total = 0;
   for (i = 0; i < this.letter_counts.length; i++) {
     count_total += this.letter_counts[i];
   }
-  if (count_total == 0) return FastaDB.ALPH_UNKNOWN;
+  if (count_total == 0) {
+    return FastaDB.ALPH_UNKNOWN;
+  }
   //sum up counts for A, C, G, T, N and U
   count_ACGTUN = this.letter_counts[1] + this.letter_counts[3] + 
     this.letter_counts[7] + this.letter_counts[20] + this.letter_counts[14] + 
@@ -1125,12 +1130,18 @@ FastaDBH.prototype.begin = function () {
   this.update_timer = setInterval(function () { me._update_display();}, 100);
 };
 
-FastaDBH.prototype.end = function () {
+FastaDBH.prototype.end = function (alphabet) {
   "use strict";
   if (this.update_timer) {
     clearInterval(this.update_timer);
     this.update_timer = null;
   }
+  if (this.expect_dna && alphabet == FastaDB.ALPH_PROTEIN) {
+    this._warn();
+  } else if (this.expect_protein && alphabet == FastaDB.ALPH_DNA) {
+    this._warn();
+  }
+  this.update_needed = true;
   this._update_display();
   if (!this.file_warning && !this.file_error) {
     this.container.className = "fasta_file_box";
