@@ -62,6 +62,10 @@ function check() {
     } else if ($('sequences').fasta_error) {
       alert("Please correct errors in the file of FASTA formatted sequences.");
       return false;
+    } else if ($('sequences').fasta_warning) {
+      if (!confirm("There are warnings for the file of FASTA formatted sequences. Continue anyway?")) {
+        return false;
+      }
     }
   } else {
     if ($('pasted_sequences').value == '') {
@@ -70,6 +74,10 @@ function check() {
     } else if ($('pasted_sequence').fasta_error) {
       alert("Please correct errors in the input FASTA formatted sequences.");
       return false;
+    } else if ($('pasted_sequence').fasta_warning) {
+      if (!confirm("There are warnings for the input FASTA formatted sequences. Continue anyway?")) {
+        return false;
+      }
     }
   }
   if ($('discr_on').checked) {
@@ -80,6 +88,10 @@ function check() {
       } else if ($('discr_sequences').fasta_error) {
         alert("Please correct errors in the control file of FASTA formatted sequences.");
         return false;
+      } else if ($('discr_sequences').fasta_warning) {
+        if (!confirm("There are warnings for the control file of FASTA formatted sequences. Continue anyway?")) {
+          return false;
+        }
       }
     } else {
       if ($('discr_pasted_sequences').value == '') {
@@ -88,6 +100,10 @@ function check() {
       } else if ($('discr_pasted_sequence').fasta_error) {
         alert("Please correct errors in the input control FASTA formatted sequences.");
         return false;
+      } else if ($('discr_pasted_sequence').fasta_warning) {
+        if (!confirm("There are warnings for the input control FASTA formatted sequences. Continue anyway?")) {
+          return false;
+        }
       }
     }
   }
@@ -227,11 +243,8 @@ function on_ch_bfile() {
           alert("Background file is not valid. " + 
               "Reason: " + info.reason + " on line " + info.line);
           input.value = ""; 
-        } else if (info.alphabet.toUpperCase() != "ACGT") {
-          alert("Background file is not valid. " + 
-              "Reason: alphabet is not DNA");
-          input.value = "";
-        }
+        } 
+        //TODO check alphabet matches sequences
       };
       reader.readAsText(input.files[0]);
     }
