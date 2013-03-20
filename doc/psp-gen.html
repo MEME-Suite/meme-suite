@@ -6,6 +6,11 @@
     <link rel="shortcut icon" type="images/x-icon" href="images/memesuite_icon.ico">
     <link href="style.css" rel="stylesheet" type="text/css">
     <script src="menu.js"></script>
+    <style>
+      tr.math td {
+        vertical-align: middle;
+      }
+    </style>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -34,13 +39,13 @@
 
     <h3>Input</h3>
     <div class="indent">
-      <h4>Positive Sequences File</h4>
+      <h4>Primary Sequences File</h4>
       <div class="indent">
         <p>A file containing <a href="fasta-format.html">FASTA formatted sequences</a>
         which are to be used as the primary set in PSP calculation.</p>
       </div>
 
-      <h4>Negative Sequence File</h4>
+      <h4>Control Sequence File</h4>
       <div class="indent">
         <p>A file containing <a href="fasta-format.html">FASTA formatted sequences</a>
         which are to be used as the control set in PSP calculation.</p>
@@ -54,7 +59,7 @@
       sequence in the primary set.</p>
     </div>
 
-    <h3>Options</h3>
+    <h3 id="options">Options</h3>
     <div class="indent">
       <table class="options">
         <thead>
@@ -244,47 +249,77 @@
       subsequence <i>w</i> wide starting at position <i>j</i> in sequence
       <i>X<sub>i</sub></i> of the primary set, and similarly
       count <i>Y</i><sub><i>i</i>,<i>j</i></sub>(<i>w</i>) in the control 
-      set, then calculate for each site:</p>
-      <!-- MATH ML, maybe in future I'll figure this out -->
-      <!--
-      <math xmlns="http://www.w3.org/1998/Math/MathML">
-        <mrow>
-          <mi>D</mi>
-          <mo>=</mo>
-          <mfrac>
-            <mrow>
-              <mi>X</mi>
-              <mo>&ApplyFunction;</mo>
-              <mfenced>
-              <mi>w</mi>
-              </mfenced>
-            </mrow>
-            <mrow><mi>X</mi><mo>+</mo><mi>Y</mi></mrow>
-          </mfrac>
-        </mrow>
-      </math>
-      -->
-
-
-      <!-- warning: equation as table mess follows -->
-      <table border="0">
-        <!-- LHS of equality lines up with middle of fraction-->
-        <tr><td rowspan="2">
-            <i>D</i><sub><i>i</i>,<i>j</i></sub></td><td rowspan="2"> =
-          </td>
-          <!-- underline the fraction -->
-          <td></td><td align="center" style="border-bottom:solid 1px">
-         <!-- denominator -->
-         <i>X</i><sub><i>i</i>,<i>j</i></sub>(<i>w</i>)
-         </td></tr>
-         <!-- enumerator -->
-         <tr><td></td><td align="center">
-             <i>X</i><sub><i>i</i>,<i>j</i></sub>(<i>w</i>) +
-             <i>Y</i><sub><i>i</i>,<i>j</i></sub>(<i>w</i>)
-         </td></tr>
-      </table>
-
-      <p>As pseudocounts, we add 1 to the enumerator, and 1 +
+      set, then calculate for each site
+<!-- begin MathToWeb -->
+<!-- (your LaTeX) \begin{equation*}
+D_{i,j} = \frac {X_{i,j}(w)} {X_{i,j}(w) + Y_{i,j}(w)}.
+\end{equation*} -->
+<math xmlns="http://www.w3.org/1998/Math/MathML">
+<mtable class="m-equation-starred" style="width: 98%; margin-top: 1.0em; margin-right: 1.0em; margin-bottom: 2.0em; margin-left: 2.0em" displaystyle="true">
+	<mtr>
+		<mtd columnalign="left">
+			<msub>
+				<mi>D</mi>
+				<mrow>
+					<mi>i</mi>
+					<mo>,</mo>
+					<mi>j</mi>
+				</mrow>
+			</msub>
+			<mo>=</mo>
+			<mfrac linethickness="1">
+				<mrow>
+					<msub>
+						<mi>X</mi>
+						<mrow>
+							<mi>i</mi>
+							<mo>,</mo>
+							<mi>j</mi>
+						</mrow>
+					</msub>
+					<mrow>
+						<mo maxsize="1.00em">(</mo>
+						<mi>w</mi>
+						<mo maxsize="1.00em">)</mo>
+					</mrow>
+				</mrow>
+				<mrow>
+					<msub>
+						<mi>X</mi>
+						<mrow>
+							<mi>i</mi>
+							<mo>,</mo>
+							<mi>j</mi>
+						</mrow>
+					</msub>
+					<mrow>
+						<mo maxsize="1.00em">(</mo>
+						<mi>w</mi>
+						<mo maxsize="1.00em">)</mo>
+					</mrow>
+					<mo>+</mo>
+					<msub>
+						<mi>Y</mi>
+						<mrow>
+							<mi>i</mi>
+							<mo>,</mo>
+							<mi>j</mi>
+						</mrow>
+					</msub>
+					<mrow>
+						<mo maxsize="1.00em">(</mo>
+						<mi>w</mi>
+						<mo maxsize="1.00em">)</mo>
+					</mrow>
+				</mrow>
+			</mfrac>
+			<mo>.</mo>
+		</mtd>
+	</mtr>
+</mtable>
+</math>
+<!-- end MathToWeb -->
+      As pseudocounts, we add 1 to the enumerator, and 1 +
       |<i>X</i>|/|<i>Y</i>| to the denominator. The purpose of the
       pseudocounts is to avoid giving a high score to infrequent
       subsequences that are not (or rarely) found in the control set.  Once
@@ -304,34 +339,81 @@
 
       <p>Once we have scored every available site and chosen a specific value
       of <code>w</code>, we convert the scores to probabilities, based on the
-      following proportionalities, where <i>Z<sub>i</sub></i> = <i>j</i> means
+      proportionalities
+<!-- begin MathToWeb -->
+<!-- (your LaTeX) \begin{equation*}
+\mbox{Pr}(Z_{i} = 0) \propto 1
+\mbox{and}
+\mbox{Pr}(Z_i = j) \propto \frac{D_{i,j}}{1-D_{i,j}},
+\end{equation*} -->
+<math xmlns="http://www.w3.org/1998/Math/MathML">
+<mtable class="m-equation" style="width: 98%; margin-top: 1.0em; margin-right: 1.0em; margin-bottom: 2.0em; margin-left: 2.0em" displaystyle="true">
+	<mtr>
+		<mtd columnalign="left">
+			<mtext>Pr</mtext>
+			<mrow>
+				<mo maxsize="1.00em">(</mo>
+				<msub>
+					<mi>Z</mi>
+					<mi>i</mi>
+				</msub>
+				<mo>=</mo>
+				<mn>0</mn>
+				<mo maxsize="1.00em">)</mo>
+			</mrow>
+			<mo>&prop;</mo>
+			<mn>1</mn>
+			<mtext>&nbsp; and &nbsp; </mtext>
+			<mtext>Pr</mtext>
+			<mrow>
+				<mo maxsize="1.00em">(</mo>
+				<msub>
+					<mi>Z</mi>
+					<mi>i</mi>
+				</msub>
+				<mo>=</mo>
+				<mi>j</mi>
+				<mo maxsize="1.00em">)</mo>
+			</mrow>
+			<mo>&prop;</mo>
+			<mfrac linethickness="1">
+				<mrow>
+					<msub>
+						<mi>D</mi>
+						<mrow>
+							<mi>i</mi>
+							<mo>,</mo>
+							<mi>j</mi>
+						</mrow>
+					</msub>
+				</mrow>
+				<mrow>
+					<mn>1</mn>
+					<mo>-</mo>
+					<msub>
+						<mi>D</mi>
+						<mrow>
+							<mi>i</mi>
+							<mo>,</mo>
+							<mi>j</mi>
+						</mrow>
+					</msub>
+				</mrow>
+			</mfrac>
+			<mo>,</mo>
+		</mtd>
+	</mtr>
+</mtable>
+</math>
+<!-- end MathToWeb -->
+      where <i>Z<sub>i</sub></i> = <i>j</i> means
       that the site for a motif in sequence <i>X<sub>i</sub></i> is found at
       location <i>j</i> (with <i>j</i> = 0
-      signifying there is no site in the given sequence)
+      signifying there is no site in the given sequence),
       and <i>D</i><sub><i>i</i>,<i>j</i></sub> is the score for
       sequence <i>X<sub>i</sub></i> at the site starting at
-      location <i>j</i>, numbered from 1:</p>
-
-      <table>
-        <tr>
-          <td valign="bottom"><i>P</i>(<i>Z<sub>i</sub></i> = 0)</td>
-          <td>∝</td> <!-- proportional -->
-          <td>1</td>
-        </tr>
-        <tr><td colspan="3" align="left">and</td></tr>
-        <tr><td rowspan="2" valign="center">
-          <i>P</i>(<i>Z<sub>i</sub></i> =<i>j</i>)
-        </td>
-        <td rowspan="2" valign="center">∝</td> <!-- proportional -->
-        <td align="center" style="border-bottom:solid 1px">
-          <i>D</i><sub><i>i</i>,<i>j</i></sub></td>
-        </tr>
-        <tr>
-          <td>1-<i>D</i><sub><i>i</i>,<i>j</i></sub></td>
-        </tr>
-      </table>
-
-      <p>We convert these proportionalities to a PSP by normalizing them to add
+      location <i>j</i>, numbered from 1.
+      We convert these proportionalities to a PSP by normalizing them to add
       up to 1 over each sequence.</p>
     </div>
 
@@ -416,7 +498,7 @@
           </li>
         </ul>
         </li>
-        <li><i>scaling variations</i> (<code>-scalemin</code> and
+        <li id="scaling"><i>scaling variations</i> (<code>-scalemin</code> and
         <code>-scalemax</code>): the scoring formula creates values in the
         range <code>[0,1]</code>, but the conversion to PSPs from scores
         requires values strictly less than 1. Choosing an option other than
@@ -473,7 +555,7 @@
       For triples, <code>psp-gen</code> scales linearly in each of
               |<i>X</i>| and |<i>Y</i>|, and quadratically
               in <i>w<sub>max</sub></i>, so run time is O((|<i>X</i>| +
-              |<i>Y</i>|)<i>w<sub>max</sub></i><sup>2</sup>).</p>
+              |<i>Y</i>|)<i>(w<sub>max</sub></i>)<sup>2</sup>).</p>
       <p>Extra memory in both cases scales linearly with |<i>X</i>| +
               |<i>Y</i>|.</p>
       <p>
