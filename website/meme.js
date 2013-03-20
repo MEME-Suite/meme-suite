@@ -53,16 +53,49 @@ function meme_check() {
 }
 
 function check() {
+  "use strict";
+  var nmotifs;
   if (!$('use_pasted').checked) {
     if ($('sequences').value == '') {
       alert("Please input a file of FASTA formatted sequences.\n");
+      return false;
+    } else if ($('sequences').fasta_error) {
+      alert("Please correct errors in the file of FASTA formatted sequences.");
       return false;
     }
   } else {
     if ($('pasted_sequences').value == '') {
       alert("Please input FASTA formatted sequences.\n");
       return false;
+    } else if ($('pasted_sequence').fasta_error) {
+      alert("Please correct errors in the input FASTA formatted sequences.");
+      return false;
     }
+  }
+  if ($('discr_on').checked) {
+    if (!$('use_discr_pasted').checked) {
+      if ($('discr_sequences').value == '') {
+        alert("Please input a control file of FASTA formatted sequences.\n");
+        return false;
+      } else if ($('discr_sequences').fasta_error) {
+        alert("Please correct errors in the control file of FASTA formatted sequences.");
+        return false;
+      }
+    } else {
+      if ($('discr_pasted_sequences').value == '') {
+        alert("Please input control FASTA formatted sequences.\n");
+        return false;
+      } else if ($('discr_pasted_sequence').fasta_error) {
+        alert("Please correct errors in the input control FASTA formatted sequences.");
+        return false;
+      }
+    }
+  }
+  nmotifs = +($('nmotifs').value);
+  if (typeof nmotifs !== "number" || isNaN(nmotifs) || nmotifs < 1) {
+    alert('Please input a whole number \u2265 1 for the MEME motif count. ' +
+        'A typical value would be 3.\n');
+    return false;
   }
   var email = $('email').value;
   var email_confirm = $('email_confirm').value;
@@ -137,6 +170,40 @@ function on_form_submit() {
 }
 
 function on_form_reset() {
+  pos_file = $("sequences");
+  pos_text = $("pasted_sequences");
+  neg_file = $("discr_sequences");
+  neg_text = $("discr_pasted_sequences");
+  window.setTimeout(function() {
+    if ("fireEvent" in pos_file) {
+      pos_file.fireEvent("onchange");
+    } else {
+      var evt = document.createEvent("HTMLEvents");
+      evt.initEvent("change", false, true);
+      pos_file.dispatchEvent(evt);
+    }
+    if ("fireEvent" in pos_text) {
+      pos_text.fireEvent("onchange");
+    } else {
+      var evt = document.createEvent("HTMLEvents");
+      evt.initEvent("change", false, true);
+      pos_text.dispatchEvent(evt);
+    }
+    if ("fireEvent" in neg_file) {
+      neg_file.fireEvent("onchange");
+    } else {
+      var evt = document.createEvent("HTMLEvents");
+      evt.initEvent("change", false, true);
+      neg_file.dispatchEvent(evt);
+    }
+    if ("fireEvent" in neg_text) {
+      neg_text.fireEvent("onchange");
+    } else {
+      var evt = document.createEvent("HTMLEvents");
+      evt.initEvent("change", false, true);
+      neg_text.dispatchEvent(evt);
+    }
+  }, 100);
   return true;
 }
 
@@ -184,8 +251,10 @@ function setup_fasta_checks() {
   setup_fasta_debug(neg_file, neg_data); 
   setup_fasta_debug(neg_text, neg_data);
   handler = function(evt) {
-    neg_data["dna"] = (evt.detail["alphabet"] == FastaDB.ALPH_DNA);
-    neg_data["protein"] = (evt.detail["alphabet"] == FastaDB.ALPH_PROTEIN);
+    var error;
+    error = evt.detail["error"];
+    neg_data["dna"] = error ? false : (evt.detail["alphabet"] == FastaDB.ALPH_DNA);
+    neg_data["protein"] = error ? false : (evt.detail["alphabet"] == FastaDB.ALPH_PROTEIN);
     if ("fireEvent" in neg_file) {
       neg_file.fireEvent("onchange");
     } else {

@@ -37,7 +37,7 @@
 
         <dt>Discriminative mode</dt>
         <dd>
-	<p>You provide <b>two</b> sets of sequences and MEME discovers motifs that 
+        <p>You provide <b>two</b> sets of sequences and MEME discovers motifs that 
         are enriched in the first (primary) set relative to the second (control) set.  
         In Discriminative mode, we first calculate a 
         <a href="javascript:help_popup(help_popup.activator, 'pop_psp')" 
@@ -47,7 +47,7 @@
         position-specific prior to inform the search.  This approach is based on the 
         discriminative prior devised by 
         <a href="http://www.springerlink.com/content/av526j7u275n1508/">Narlikar et al</a>.
-	We modify their approach to search for the "best" initial motif width, and 
+        We modify their approach to search for the "best" initial motif width, and 
         to handle protein sequences using
         <a href="javascript:help_popup(help_popup.activator, 'pop_spaced_triples')"
           >spaced triples</a>.</p>
@@ -76,10 +76,10 @@
       used in matches. For example, the subsequence MTFEKI contains the
       following triples:
       <pre>
-	  MT...I
-	  M.F..I
-	  M..E.I
-	  M...KI
+          MT...I
+          M.F..I
+          M..E.I
+          M...KI
       </pre>
       where "." matches anything. We use spaced triples for protein because the
       probability of exact matches is much lower than for DNA, with the much
@@ -107,12 +107,12 @@
 
     <div class="pop_content" id="pop_discr_sequences">
       <p>Please enter sequences that you believe contain patterns you wish to
-      avoid making motifs from. This is referred to as the negative set.</p>
+      avoid making motifs from. This is referred to as the control set.</p>
       
-      <p>The negative set should contain sequences that are in some sense a
+      <p>The control set should contain sequences that are in some sense a
       contrast to likely sites for motifs (e.g. sequences rejected as unlikely
       to contain a transcription factor binding site), but otherwise similar to
-      the positive set.</p>
+      the primary sequence set.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -298,7 +298,7 @@
           <!-- /sequences -->
           <!-- discriminative sequences -->
           <div id="discr_sequences_area" style="display:none">
-          <h2 class="meme">Input the discriminative sequences</h2>
+          <h2 class="meme">Input the control sequences</h2>
           <div class="subcontent">
             <h4 class="meme">Enter sequences containing motifs that should be avoided
             <div class="help" onclick="help_popup(this, 'pop_discr_sequences')"></div></h4>
@@ -329,60 +329,8 @@
           <div class="subcontent">
             <h4 class="meme">How many motifs should MEME find?
             <div class="help" onclick="help_popup(this, 'pop_nmotifs')"></div></h4>
-            <select class="meme number_align" name="nmotifs" id="nmotifs">
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3" selected>3</option>
-              <option value="4">4</option>
-              <option value="5">5</option>
-              <option value="6">6</option>
-              <option value="7">7</option>
-              <option value="8">8</option>
-              <option value="9">9</option>
-              <option value="10">10</option>
-              <option value="11">11</option>
-              <option value="12">12</option>
-              <option value="13">13</option>
-              <option value="14">14</option>
-              <option value="15">15</option>
-              <option value="16">16</option>
-              <option value="17">17</option>
-              <option value="18">18</option>
-              <option value="19">19</option>
-              <option value="20">20</option>
-              <!--
-              <option value="21">21</option>
-              <option value="22">22</option>
-              <option value="23">23</option>
-              <option value="24">24</option>
-              <option value="25">25</option>
-              <option value="26">26</option>
-              <option value="27">27</option>
-              <option value="28">28</option>
-              <option value="29">29</option>
-              <option value="30">30</option>
-              <option value="31">31</option>
-              <option value="32">32</option>
-              <option value="33">33</option>
-              <option value="34">34</option>
-              <option value="35">35</option>
-              <option value="36">36</option>
-              <option value="37">37</option>
-              <option value="38">38</option>
-              <option value="39">39</option>
-              <option value="40">40</option>
-              <option value="41">41</option>
-              <option value="42">42</option>
-              <option value="43">43</option>
-              <option value="44">44</option>
-              <option value="45">45</option>
-              <option value="46">46</option>
-              <option value="47">47</option>
-              <option value="48">48</option>
-              <option value="49">49</option>
-              <option value="50">50</option>
-              -->
-            </select> 
+            <input class="meme" type="number" name="nmotifs" value="3"
+            step="1" min="1" size="2" id="nmotifs" onkeypress="num_key(event)">
           </div>
 
           <!-- job queue -->
@@ -405,7 +353,7 @@
           </div>
           <!-- /job queue -->
           <!-- Advanced Options -->
-          <div style="margin-top:5px; margin-bottom: 5px; width:80%;">
+          <div style="margin-top:5px; margin-bottom: 5px; width:90%;">
           <div id="opts" class="more_opts" tabindex="0" 
             onclick="more_opts(this, meme_changed)"
             onkeypress="more_opts_key(event, this, meme_changed)">
