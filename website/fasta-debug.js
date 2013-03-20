@@ -679,18 +679,24 @@ FastaDB.prototype.guess_alphabet = function () {
 
 var FastaDBH = function (control, container, indicator, popup, options) {
   "use strict";
-  if (typeof options === "undefined") options = {};
   this.control = control;
   this.container = container;
   this.indicator = indicator;
   this.popup = popup;
+  this.configure(options);
+  this._reset();
+};
+
+FastaDBH.prototype.configure = function (options) {
+  if (typeof options === "undefined") {
+    options = {};
+  }
   this.expect_dna = (options["dna"] == true);
   this.expect_protein = (options["protein"] == true);
   this.allow_lc = (options["uc"] != true);
   this.allow_mask = (options["mask"] == true);
   this.allow_ambig = (options["ambigs"] == true);
   this.allow_gap = (options["gaps"] == true);
-  this._reset();
 };
 
 FastaDBH.prototype._reset = function () {
@@ -698,6 +704,8 @@ FastaDBH.prototype._reset = function () {
   this.popup.innerHTML = "";
   this.indicator.style.width = "0%";
   this.container.className = "fasta_file_box";
+  this.control.fasta_warning = false;
+  this.control.fasta_error = false;
   this.update_timer = null;
 
   this.frac_processed = 0;
@@ -765,6 +773,10 @@ FastaDBH.prototype._warn = function () {
   if (!this.file_warning) {
     this.container.className = "fasta_file_box warning";
     this.file_warning = true;
+    this.control.fasta_warning = true;
+    var evt = document.createEvent("CustomEvent");
+    evt.initCustomEvent("FastaWarnEvent", true, true, null);
+    this.control.dispatchEvent(evt);
   }
 };
 
@@ -774,18 +786,15 @@ FastaDBH.prototype._error = function () {
     this.container.className = "fasta_file_box error";
     this.file_warning = true;
     this.file_error = true;
+    this.control.fasta_warning = true;
+    this.control.fasta_error = true;
+    var evt = document.createEvent("CustomEvent");
+    evt.initCustomEvent("FastaErrorEvent", true, true, null);
+    this.control.dispatchEvent(evt);
   }
 };
 
-FastaDBH.prototype._add_message = function (message) {
-  "use strict";
-  //var line;
-  //line = document.createElement("div");
-  //line.appendChild(document.createTextNode(message));
-  //this.popup.appendChild(line);
-};
-
-FastaDBH.prototype._add_table_row = function (table, is_error, message, reasons) {
+FastaDBH.prototype._add_msg_row = function (table, is_error, message, reasons) {
   "use strict";
   var row, cell, i, ul, li;
   row = table.insertRow(table.rows.length);
@@ -843,7 +852,7 @@ FastaDBH.prototype._update_display = function () {
   table = document.createElement("table");
 
   if (this.warned_file_size > 0) {
-    this._add_table_row(table, false, "Large file size (" + 
+    this._add_msg_row(table, false, "Large file size (" + 
         (Math.round(this.warned_file_size / (1<<20) )) + "MB)");
   }
   help = " - re-save as plain text; either Unicode UTF-8 (no Byte Order Mark) or ASCII";
@@ -853,17 +862,17 @@ FastaDBH.prototype._update_display = function () {
   case FastaDB.UTF_16_BE:
   case FastaDB.UTF_32_LE:
   case FastaDB.UTF_32_BE:
-    this._add_table_row(table, true, "Bad encoding \"" + FastaDB.ENCODINGS[this.file_type] + "\"" + help);
+    this._add_msg_row(table, true, "Bad encoding \"" + FastaDB.ENCODINGS[this.file_type] + "\"" + help);
     fasta_analysis = true;
     break;
   case FastaDB.RICH_TEXT:
-    this._add_table_row(table, true, "Bad format \"Rich Text\"" + help);
+    this._add_msg_row(table, true, "Bad format \"Rich Text\"" + help);
     break;
   case FastaDB.MS_WORD_DOC:
-    this._add_table_row(table, true, "Bad format \"Microsoft Word Document\"" + help);
+    this._add_msg_row(table, true, "Bad format \"Microsoft Word Document\"" + help);
     break;
   case FastaDB.MS_OOXML:
-    this._add_table_row(table, true, "Bad format \"Microsoft Office Document\"" + help);
+    this._add_msg_row(table, true, "Bad format \"Microsoft Office Document\"" + help);
     break;
   case FastaDB.UTF_8:
   default: 
@@ -884,12 +893,12 @@ FastaDBH.prototype._update_display = function () {
     }
     if (enc_type !== 0) {
       // we guessed this encoding from the null byte layout
-      this._add_table_row(table, true, "Bad encoding \"" + FastaDB.ENCODINGS[enc_type] + "\"" + help);
+      this._add_msg_row(table, true, "Bad encoding \"" + FastaDB.ENCODINGS[enc_type] + "\"" + help);
       fasta_analysis = true;
     } else if (sum_enc_nul > 0) {
       // we either had too little to guess about or none of the
       // UTF multibyte patterns matched so it's probably some binary format
-      this._add_table_row(table, true, "Bad format \"unknown binary format\"" + help);
+      this._add_msg_row(table, true, "Bad format \"unknown binary format\"" + help);
     } else if (this.enc_error > 0) {
       // No null bytes so this is probably a text format, thing is it doesn't
       // look like UTF-8 encoding... let me count the ways...
@@ -912,11 +921,11 @@ FastaDBH.prototype._update_display = function () {
         reasons.push("Found an invalid UTF-8 byte, either 0xFE or 0xFF");
       }
       // report anything else that indicates it's not UTF-8
-      this._add_table_row(table, true, "Bad encoding" + help, reasons);
+      this._add_msg_row(table, true, "Bad encoding" + help, reasons);
       fasta_analysis = true;
     } else if (this.file_type == FastaDB.UTF_8) {
       // no UTF-8 encoding errors but we do have a byte order mark...
-      this._add_table_row(table, true, "Unsupported UTF-8 byte order mark - " +
+      this._add_msg_row(table, true, "Unsupported UTF-8 byte order mark - " +
           "configure your editor to save without Byte Order Marks");
       fasta_analysis = true;
     } else {
@@ -927,19 +936,19 @@ FastaDBH.prototype._update_display = function () {
 
   if (fasta_analysis) {
     if (this.sequence_count === 0) {
-      this._add_table_row(table, true, "No sequences found");
+      this._add_msg_row(table, true, "No sequences found");
     } else {
       switch (this.alphabet) {
         case FastaDB.ALPH_UNKNOWN:
           break;
         case FastaDB.ALPH_DNA:
           if (this.expect_protein) {
-            this._add_table_row(table, false, "Sequences look like DNA but protein was expected.");
+            this._add_msg_row(table, false, "Sequences look like DNA but protein was expected.");
           }
           break;
         case FastaDB.ALPH_PROTEIN:
           if (this.expect_dna) {
-            this._add_table_row(table, false, "Sequences look like protein but DNA was expected.");
+            this._add_msg_row(table, false, "Sequences look like protein but DNA was expected.");
           }
           break;
         default:
@@ -959,21 +968,21 @@ FastaDBH.prototype._update_display = function () {
       } else {
         reason = "Found a non-whitespace character on line " + (this.pre_start_line + 1); 
       }
-      this._add_table_row(table, true, "Text before sequences start", [reason]);
+      this._add_msg_row(table, true, "Text before sequences start", [reason]);
     }
 
     if (this.miss_ids.length > 0) {
       reason = this._lines_to_str(this.miss_ids, 10, 
           "Missed a sequence identifier on line LINES", 
           "Missed COUNT sequence identifiers on lines LINES");
-      this._add_table_row(table, true, "Sequence identifier missing - all sequences must have identifiers", [reason]);
+      this._add_msg_row(table, true, "Sequence identifier missing - all sequences must have identifiers", [reason]);
     }
 
     if (this.dup_ids.length > 0) {
       reason = this._lines_to_str(this.dup_ids, 10,
         "Found a duplicate sequence identifier on line LINES",
         "Found COUNT duplicated sequence identifiers on lines LINES");
-      this._add_table_row(table, true, "Sequence identifier duplicated - identifiers must be unique", [reason]);
+      this._add_msg_row(table, true, "Sequence identifier duplicated - identifiers must be unique", [reason]);
     }
     if (this.long_seqs.length > 0 || this.short_seqs.length > 0) {
       reasons = [];
@@ -989,7 +998,7 @@ FastaDBH.prototype._update_display = function () {
           "Found COUNT sequences longer than the maximum allowed length on lines LINES");
         reasons.push(reason);
       }
-      this._add_table_row(table, true, "Sequence length out of bounds", reasons);
+      this._add_msg_row(table, true, "Sequence length out of bounds", reasons);
     }
     if (this.data_err > 0) {
       reasons = [];
@@ -1067,14 +1076,14 @@ FastaDBH.prototype._update_display = function () {
         reasons.push(reason);
       }
 
-      this._add_table_row(table, true, "Sequence contains bad characters", reasons);
+      this._add_msg_row(table, true, "Sequence contains bad characters", reasons);
     }
 
     if (this.comment_line.length > 0) {
       reason = this._lines_to_str(this.comment_line, 10,
           "Found a comment on line LINES",
           "Found COUNT comments on lines LINES");
-      this._add_table_row(table, true, "Unsupported comments - comment lines " +
+      this._add_msg_row(table, true, "Unsupported comments - comment lines " +
           "must be removed", [reason]);
     }
 
@@ -1082,27 +1091,27 @@ FastaDBH.prototype._update_display = function () {
       reason = this._lines_to_str(this.chev_lines, 10, 
           "Found a line (LINES) containing a \">\" which is not at the begining",
           "Found COUNT lines containing a \">\" which is not at the beginning of the line, see lines LINES");
-      this._add_table_row(table, false, "Potential malformed sequence start", [reason]);
+      this._add_msg_row(table, false, "Potential malformed sequence start", [reason]);
     }
     if (this.spaced_lines.length > 0) {
       reason = this._lines_to_str(this.spaced_lines, 10, 
           "Found odd spacing in the middle of sequence data on line LINES",
           "Found odd spacing on COUNT lines in the middle of sequence data, see LINES");
-      this._add_table_row(table, false, "Malformed sequence", [reason]);
+      this._add_msg_row(table, false, "Malformed sequence", [reason]);
     }
 
     if (this.id_lines.length > 0) {
       reason = this._lines_to_str(this.id_lines, 10, 
           "Found a sequence with a long identifier on line LINES",
           "Found COUNT sequences with long identifiers, see LINES");
-      this._add_table_row(table, false, "Long sequence identifier", [reason]);
+      this._add_msg_row(table, false, "Long sequence identifier", [reason]);
     }
 
     if (this.desc_lines.length > 0) {
       reason = this._lines_to_str(this.desc_lines, 10, 
           "Found a sequence with a long description on line LINES",
           "Found COUNT sequences with long descriptions, see LINES");
-      this._add_table_row(table, false, "Long sequence description", [reason]);
+      this._add_msg_row(table, false, "Long sequence description", [reason]);
     }
   }
   
@@ -1128,6 +1137,9 @@ FastaDBH.prototype.begin = function () {
   if (this.update_timer) clearInterval(this.update_timer);
   me = this; // reference 'this' inside closure
   this.update_timer = setInterval(function () { me._update_display();}, 100);
+  var evt = document.createEvent("CustomEvent");
+  evt.initCustomEvent("FastaBeginCheckEvent", true, true, null);
+  this.control.dispatchEvent(evt);
 };
 
 FastaDBH.prototype.end = function (alphabet) {
@@ -1146,6 +1158,10 @@ FastaDBH.prototype.end = function (alphabet) {
   if (!this.file_warning && !this.file_error) {
     this.container.className = "fasta_file_box";
   }
+  var evt = document.createEvent("CustomEvent");
+  evt.initCustomEvent("FastaEndCheckEvent", true, true, 
+      {"warn": this.warn, "error": this.error, "alphabet": this.alphabet});
+  this.control.dispatchEvent(evt);
 };
 
 FastaDBH.prototype.magic_no = function (file_type) {
@@ -1359,6 +1375,7 @@ function setup_fasta_debug(id_or_control, fasta_options) {
     } else {
       throw new Error("Unknown control type");
     }
+    handler.configure(fasta_options);
     parser = new FastaDB(handler, fasta_options);
     parser.process_blob(file);
   };

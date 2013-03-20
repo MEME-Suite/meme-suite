@@ -171,3 +171,37 @@ function on_ch_bfile() {
   }
 }
 
+function setup_fasta_checks() {
+  var pos_file, pos_text, pos_data, neg_file, neg_text, neg_data, handler;
+  pos_file = $("sequences");
+  pos_text = $("pasted_sequences");
+  pos_data = {"dna": false, "protein": false};
+  neg_file = $("discr_sequences");
+  neg_text = $("discr_pasted_sequences");
+  neg_data = {"dna": false, "protein": false};
+  setup_fasta_debug(pos_file, pos_data);
+  setup_fasta_debug(pos_text, pos_data);
+  setup_fasta_debug(neg_file, neg_data); 
+  setup_fasta_debug(neg_text, neg_data);
+  handler = function(evt) {
+    neg_data["dna"] = (evt.detail["alphabet"] == FastaDB.ALPH_DNA);
+    neg_data["protein"] = (evt.detail["alphabet"] == FastaDB.ALPH_PROTEIN);
+    if ("fireEvent" in neg_file) {
+      neg_file.fireEvent("onchange");
+    } else {
+      var evt = document.createEvent("HTMLEvents");
+      evt.initEvent("change", false, true);
+      neg_file.dispatchEvent(evt);
+    }
+    if ("fireEvent" in neg_text) {
+      neg_text.fireEvent("onchange");
+    } else {
+      var evt = document.createEvent("HTMLEvents");
+      evt.initEvent("change", false, true);
+      neg_text.dispatchEvent(evt);
+    }
+  };
+
+  pos_file.addEventListener("FastaEndCheckEvent", handler, false);
+  pos_text.addEventListener("FastaEndCheckEvent", handler, false);
+}
