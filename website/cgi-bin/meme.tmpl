@@ -292,7 +292,7 @@
             <input type="checkbox" class="meme" name="use_pasted" id="use_pasted" value="1"
             onclick="pasted_sequences_enable(this.checked)"/>
             <label for="use_pasted">paste the sequences</label>
-            <textarea class="meme" rows="5" cols="60" style="padding-top:5px;" 
+            <textarea class="meme" rows="5" cols="60" style="padding-top:5px; display: none;" 
                 name="pasted_sequences" id="pasted_sequences"></textarea>
           </div>
           <script>setup_fasta_debug("sequences"); setup_fasta_debug("pasted_sequences");</script>

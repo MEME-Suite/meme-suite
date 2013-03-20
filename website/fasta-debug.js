@@ -23,12 +23,14 @@ var FastaDB = function (handler, options) {
   this.space = (typeof options["space"] != "boolean") ? true : options["space"];
   this.chevrons = (typeof options["chevrons"] != "boolean") ? true : options["chevrons"];
   // setup a charCode mapping for the allowed characters in the sequence
-  this.alpha_map = FastaDB.make_letter_map(this.dna, this.protein);
+  this.alpha_map = FastaDB.make_alpha_map(this.dna, this.protein);
   // mask the allowed bit-set for alphabet characters
   this.alpha_bitmask = (this.mask ? 0 : FastaDB.FASTA_MASK) |
       (this.ambigs ? 0 : FastaDB.FASTA_AMBIG) | 
       (this.gaps ? 0 : FastaDB.FASTA_GAP) | 
       (this.uc ? FastaDB.FASTA_LC : 0);
+  this.letter_map = FastaDB.make_letter_map();
+  this.letter_counts = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
   // other
   this.byte_offset = 0;
   this.line = 0;
@@ -97,6 +99,11 @@ FastaDB.ENCODINGS = ["Undefined", "UTF-8", "UTF-16 (big endian)",
   "UTF-16 (little endian)", "UTF-32 (big endian)", "UTF-32 (little endian)",
   "Rich Text", "Microsoft Word Document", "Microsoft Office File"];
 
+// Alphabets
+FastaDB.ALPH_UNKNOWN = 0;
+FastaDB.ALPH_DNA = 1;
+FastaDB.ALPH_PROTEIN = 2;
+
 //******************************************************************************
 // Static functions used by the FastaDB object
 //******************************************************************************
@@ -112,7 +119,7 @@ FastaDB.add_to_letter_map = function (map, letters, flags) {
   }
 };
 
-FastaDB.make_letter_map = function (dna, protein) {
+FastaDB.make_alpha_map = function (dna, protein) {
   "use strict";
   var i, alpha_map;
   alpha_map = new Int16Array(128);
@@ -143,6 +150,20 @@ FastaDB.make_letter_map = function (dna, protein) {
   alpha_map[";".charCodeAt(0)] = FastaDB.FASTA_COMMENT | FastaDB.FASTA_NON_ALPHA;
   return alpha_map;
 };
+
+FastaDB.make_letter_map = function () {
+  "use strict";
+  var i, start_lc, start_uc, index_map;
+  index_map = new Int8Array(128);
+  for (i = 0; i < index_map.length; i++) index_map[i] = 0;
+  start_lc = "a".charCodeAt(0);
+  start_uc = "A".charCodeAt(0);
+  for (i = 0; i < 26; i++) {
+    index_map[i + start_lc] = i+1;
+    index_map[i + start_uc] = i+1;
+  }
+  return index_map;
+}
 
 FastaDB.check_magic = function (chunk, magic_no) {
   "use strict";
@@ -359,6 +380,11 @@ FastaDB.prototype._process_description = function (char_code, char_type) {
 //
 FastaDB.prototype._process_sequence = function (char_code, char_type) {
   "use strict";
+  if (char_code < 128) {
+    this.letter_counts[this.letter_map[char_code]]++;
+  } else {
+    this.letter_counts[0]++;
+  }
   if ((char_type & FastaDB.FASTA_ALPHA) != 0) { // An alphabet character
     if ((char_type & this.alpha_bitmask) != 0) {
       // though not allowed by current settings
@@ -584,7 +610,7 @@ FastaDB.prototype.process_blob = function (blob, offset, chunk_size) {
     }
   }
   if (typeof this.handler.progress == "function") {
-    this.handler.progress(offset / blob.size);
+    this.handler.progress(offset / blob.size, this.guess_alphabet());
   }
   // setup the reader
   me = this; // so we can access 'this' inside the closure
@@ -597,7 +623,7 @@ FastaDB.prototype.process_blob = function (blob, offset, chunk_size) {
     } catch (e) {
       if (e == "BadEncodingException") {
         if (typeof me.handler.progress == "function") {
-          me.handler.progress(1.0);
+          me.handler.progress(1.0, me.guess_alphabet());
         }
         if (typeof me.handler.end == "function") me.handler.end();
         return;
@@ -608,7 +634,7 @@ FastaDB.prototype.process_blob = function (blob, offset, chunk_size) {
     if ((offset + chunk_size) >= blob.size) {
       me.process_end();
       if (typeof me.handler.progress == "function") {
-        me.handler.progress(1.0);
+        me.handler.progress(1.0, me.guess_alphabet());
       }
       if (typeof me.handler.end == "function") me.handler.end();
     } else {
@@ -626,12 +652,39 @@ FastaDB.prototype.cancel = function () {
   this.handler = {};
 };
 
-var FastaDBH = function (control, container, indicator, popup) {
+FastaDB.prototype.guess_alphabet = function () {
   "use strict";
+  var i, count_total, count_ACGTUN;
+  // sum up all counts to get a total
+  for (i = 0; i < this.letter_counts.length; i++) {
+    count_total += this.letter_counts[i];
+  }
+  if (count_total == 0) return FastaDB.ALPH_UNKNOWN;
+  //sum up counts for A, C, G, T, N and U
+  count_ACGTUN = this.letter_counts[1] + this.letter_counts[3] + 
+    this.letter_counts[7] + this.letter_counts[20] + this.letter_counts[14] + 
+    this.letter_counts[21];
+  // if the fraction of ACGTU and N is larger than 90 percent assume DNA, otherwise protein
+  if ((count_ACGTUN / count_total) > 0.9) {
+    return FastaDB.ALPH_DNA;
+  } else {
+    return FastaDB.ALPH_PROTEIN;
+  }
+};
+
+var FastaDBH = function (control, container, indicator, popup, options) {
+  "use strict";
+  if (typeof options === "undefined") options = {};
   this.control = control;
   this.container = container;
   this.indicator = indicator;
   this.popup = popup;
+  this.expect_dna = (options["dna"] == true);
+  this.expect_protein = (options["protein"] == true);
+  this.allow_lc = (options["uc"] != true);
+  this.allow_mask = (options["mask"] == true);
+  this.allow_ambig = (options["ambigs"] == true);
+  this.allow_gap = (options["gaps"] == true);
   this._reset();
 };
 
@@ -643,6 +696,7 @@ FastaDBH.prototype._reset = function () {
   this.update_timer = null;
 
   this.frac_processed = 0;
+  this.alphabet = FastaDB.ALPH_PROTEIN;
   this.file_warning = false;
   this.file_error = false;
 
@@ -671,12 +725,24 @@ FastaDBH.prototype._reset = function () {
   this.data_err = 0;
   this.data_err_seq = 0;
   this.data_seq_line = -1;
-  this.data_has_char = [];
-  this.data_alpha = 0;
-  this.data_alpha_chars = "";
-  this.data_alpha_lines = [];
+
+  this.data_gap_count = 0;
+  this.data_gap_letters = {};
+  this.data_gap_lines = [];
+
+  this.data_ambig_count = 0;
+  this.data_ambig_letters = {};
+  this.data_ambig_lines = [];
+
+  this.data_mask_count = 0;
+  this.data_mask_letters = {};
+  this.data_mask_lines = [];
+
+  this.data_lc_count = 0;
+  this.data_lc_letters = {};
+  this.data_lc_lines = [];
+
   this.data_non_alpha = 0;
-  this.data_non_alpha_chars = "";
   this.data_non_alpha_lines = [];
 
   this.comment_line = [];
@@ -744,7 +810,7 @@ FastaDBH.prototype._lines_to_str = function(lines, max_count,
       for (i = 1; i < lines.length - 1; i++) {
         lines_str += ", " + (lines[i] + 1);
       }
-      lines_str += " and " + lines[i];
+      lines_str += " and " + (lines[i] + 1);
     } else {
       for (i = 1; i < max_count; i++) {
         lines_str += ", " + (lines[i] + 1);
@@ -763,7 +829,7 @@ FastaDBH.prototype._lines_to_str = function(lines, max_count,
 FastaDBH.prototype._update_display = function () {
   "use strict";
   var table, row, cell, sum_enc_nul, enc_type, i, reasons, reason, help;
-  var fasta_analysis;
+  var fasta_analysis, alphabet_name, letters;
   
   this.indicator.style.width = (this.frac_processed * 100) + "%";
 
@@ -857,6 +923,23 @@ FastaDBH.prototype._update_display = function () {
   if (fasta_analysis) {
     if (this.sequence_count === 0) {
       this._add_table_row(table, true, "No sequences found");
+    } else {
+      switch (this.alphabet) {
+        case FastaDB.ALPH_UNKNOWN:
+          break;
+        case FastaDB.ALPH_DNA:
+          if (this.expect_protein) {
+            this._add_table_row(table, false, "Sequences look like DNA but protein was expected.");
+          }
+          break;
+        case FastaDB.ALPH_PROTEIN:
+          if (this.expect_dna) {
+            this._add_table_row(table, false, "Sequences look like protein but DNA was expected.");
+          }
+          break;
+        default:
+          throw new Error("Unknown alphabet!");
+      }
     }
 
     if (this.pre_count > 0) {
@@ -905,19 +988,74 @@ FastaDBH.prototype._update_display = function () {
     }
     if (this.data_err > 0) {
       reasons = [];
+      if (this.expect_dna) {
+        alphabet_name = "DNA alphabet";
+      } else if (this.expect_protein) {
+        alphabet_name = "protein alphabet";
+      } else {
+        alphabet_name = "DNA or protein alphabets";
+      }
+
       reasons.push("Total of " + this.data_err + " bad characters in " +
           this.data_err_seq + " sequences");
-      if (this.data_alpha > 0) {
-        reasons.push("Found " + this.data_alpha + " instances of the disallowed " +
-          "alphabet characters \"" + this.data_alpha_chars + "\" on the lines " + 
-          this._lines_to_str(this.data_alpha_lines, 10));
+      if (this.data_gap_count > 0) {
+        letters = Object.keys(this.data_gap_letters).join("");
+        letters = (letters.length > 1 ? "\"" + letters + "\"" : "'" + letters + "'");
+        if (this.data_gap_count == 1) {
+          reason = "Found a disallowed gap character " + letters +
+            " on line " + (this.data_gap_lines[0] + 1);
+        } else {
+          reason = "Found " + this.data_gap_count + " disallowed gap " +
+            "characters " + letters + " on " + this._lines_to_str(
+                this.data_gap_lines, 10, "line LINES", "lines LINES");
+        }
+        reasons.push(reason);
+      }
+      if (this.data_ambig_count > 0) {
+        letters = Object.keys(this.data_ambig_letters).join("");
+        letters = (letters.length > 1 ? "\"" + letters + "\"" : "'" + letters + "'");
+        if (this.data_ambig_count == 1) {
+          reason = "Found a disallowed ambiguous character " + letters + 
+            " on line " + (this.data_ambig_lines[0] + 1);
+        } else {
+          reason = "Found " + this.data_ambig_count + " disallowed ambiguous " +
+            "characters " + letters + " on " + this._lines_to_str(
+                this.data_mask_lines, 10, "line LINES", "lines LINES");
+        }
+        reasons.push(reason);
+      } 
+      if (this.data_mask_count > 0) {
+        letters = Object.keys(this.data_mask_letters).join("");
+        letters = (letters.length > 1 ? "\"" + letters + "\"" : "'" + letters + "'");
+        if (this.data_mask_count == 1) {
+          reason = "Found a disallowed masking character " + letters +
+            " on line " + (this.data_mask_lines[0] + 1);
+        } else {
+          reason = "Found " + this.data_mask_count + " disallowed masking " +
+            "characters " + letters + " on " + this._lines_to_str(
+                this.data_mask_lines, 10, "line LINES", "lines LINES");
+        }
+        reasons.push(reason);
+      }
+      if (this.data_lc_count > 0) {
+        letters = Object.keys(this.data_lc_letters).join("");
+        letters = (letters.length > 1 ? "\"" + letters + "\"" : "'" + letters + "'");
+        if (this.data_lc_count == 1) {
+          reason = "Found a disallowed lowercase character " + letters +
+            " on line " + (this.data_lc_lines[0] + 1);
+        } else {
+          reason = "Found " + this.data_lc_count + " disallowed lowercase " +
+            "characters " + letters + " on " + this._lines_to_str(
+                this.data_lc_lines, 10, "line LINES", "lines LINES");
+        }
+        reasons.push(reason);
       }
       if (this.data_non_alpha > 0) {
         if (this.data_non_alpha == 1) {
-          reason = "Found a non-alphabetic character on ";
+          reason = "Found a character not in the " + alphabet_name + " on ";
         } else {
-          reason = "Found " + this.data_non_alpha + " non-alphabetic " + 
-            "characters on ";
+          reason = "Found " + this.data_non_alpha + " characters not in the " + 
+            alphabet_name + " on ";
         }
         reason += this._lines_to_str(this.data_non_alpha_lines, 10,
             "line LINES", "lines LINES");
@@ -968,9 +1106,13 @@ FastaDBH.prototype._update_display = function () {
 
 };
 
-FastaDBH.prototype.progress = function (frac_processed) {
+FastaDBH.prototype.progress = function (frac_processed, alphabet) {
   "use strict";
   this.frac_processed = frac_processed;
+  if (this.alphabet != alphabet) {
+    this.alphabet = alphabet;
+    this.update_needed = true;
+  }
 };
 
 FastaDBH.prototype.begin = function () {
@@ -1056,19 +1198,28 @@ FastaDBH.prototype.bad_seq_data = function (byte_offset, line,
   this._error();
   this.data_err++;
   if ((type & FastaDB.FASTA_ALPHA) !== 0) {
-    lines = this.data_alpha_lines;
-    this.data_alpha++;
-    if (!this.data_has_char[character]) {
-      this.data_alpha_chars += character;
-      this.data_has_char[character] = true;
+    if (!this.allow_gap && (type & FastaDB.FASTA_GAP) != 0) {
+      this.data_gap_count++;
+      this.data_gap_letters[character] = true;
+      lines = this.data_gap_lines;
+    } else if (!this.allow_ambig && (type & FastaDB.FASTA_AMBIG) != 0) {
+      this.data_ambig_count++;
+      this.data_ambig_letters[character] = true;
+      lines = this.data_ambig_lines;
+    } else if (!this.allow_mask && (type & FastaDB.FASTA_MASK) != 0) {
+      this.data_mask_count++;
+      this.data_mask_letters[character] = true;
+      lines = this.data_mask_lines;
+    } else if (!this.allow_lc && (type & FastaDB.FASTA_LC) != 0) {
+      this.data_lc_count++;
+      this.data_lc_letters[character] = true;
+      lines = this.data_lc_lines;
+    } else {
+      throw new Error("Should not get here");
     }
   } else {
     lines = this.data_non_alpha_lines;
     this.data_non_alpha++;
-    if (!this.data_has_char[character]) {
-      this.data_non_alpha_chars += character;
-      this.data_has_char[character] = true;
-    }
   }
   if (lines.length === 0 || lines[lines.length-1] < line) {
     lines.push(line);
@@ -1174,7 +1325,7 @@ function setup_fasta_debug(id_or_control, fasta_options) {
   surround.appendChild(popup);
 
   // create a handler for generating feedback messages
-  handler = new FastaDBH(control, surround, indicator, popup);
+  handler = new FastaDBH(control, surround, indicator, popup, fasta_options);
   parser = null;
 
   // setup the handler to be called when the content
