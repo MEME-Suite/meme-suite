@@ -923,23 +923,23 @@ FastaDBH.prototype._update_display = function () {
   if (fasta_analysis) {
     if (this.sequence_count === 0) {
       this._add_table_row(table, true, "No sequences found");
-    }
-
-    switch (this.alphabet) {
-      case FastaDB.ALPH_UNKNOWN:
-        break;
-      case FastaDB.ALPH_DNA:
-        if (this.expect_protein) {
-          this._add_table_row(table, false, "Sequences look like DNA but protein was expected.");
-        }
-        break;
-      case FastaDB.ALPH_PROTEIN:
-        if (this.expect_dna) {
-          this._add_table_row(table, false, "Sequences look like protein but DNA was expected.");
-        }
-        break;
-      default:
-        throw new Error("Unknown alphabet!");
+    } else {
+      switch (this.alphabet) {
+        case FastaDB.ALPH_UNKNOWN:
+          break;
+        case FastaDB.ALPH_DNA:
+          if (this.expect_protein) {
+            this._add_table_row(table, false, "Sequences look like DNA but protein was expected.");
+          }
+          break;
+        case FastaDB.ALPH_PROTEIN:
+          if (this.expect_dna) {
+            this._add_table_row(table, false, "Sequences look like protein but DNA was expected.");
+          }
+          break;
+        default:
+          throw new Error("Unknown alphabet!");
+      }
     }
 
     if (this.pre_count > 0) {
