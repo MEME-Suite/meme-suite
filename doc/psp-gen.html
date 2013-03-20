@@ -16,7 +16,7 @@
     
     <div class="usage">
       <h3>Usage:</h3>
-      <code>psp-gen -pos &lt;positive sequences&gt; -neg &lt;negative sequences&gt; [options]</code>
+      <code>psp-gen -pos &lt;primary sequences&gt; -neg &lt;control sequences&gt; [options]</code>
     </div>
 
     <h3>Description</h3>
@@ -24,9 +24,9 @@
       <p>psp-gen is used to allow MEME to perform discriminative motif
       discovery—to find motifs overrepresented in one set of sequences
       compared to in another set. It takes two files as input—the sequence
-      file to be input to MEME, (the "positive" file) and a "negative"
+      file to be input to MEME, (the "primary" file) and a "control"
       sequence file of sequences believed not to contain the same motifs as
-      in the "positive" file. psp-gen creates a file for use by MEME that
+      in the "primary" file. psp-gen creates a file for use by MEME that
       encapsulates information about probable discriminative motifs. psp-gen
       records its chosen motif width in the file, and MEME is able to adjust
       the data when it tries different motif widths.</p>
@@ -37,13 +37,13 @@
       <h4>Positive Sequences File</h4>
       <div class="indent">
         <p>A file containing <a href="fasta-format.html">FASTA formatted sequences</a>
-        which are to be used as the positive set in PSP calculation.</p>
+        which are to be used as the primary set in PSP calculation.</p>
       </div>
 
       <h4>Negative Sequence File</h4>
       <div class="indent">
         <p>A file containing <a href="fasta-format.html">FASTA formatted sequences</a>
-        which are to be used as the negative set in PSP calculation.</p>
+        which are to be used as the control set in PSP calculation.</p>
       </div>
     </div>
 
@@ -51,7 +51,7 @@
     <div class="indent">
       <p>A FASTA-like <a href="psp-format.html">PSP format</a> is written to
       standard output, it contains a prior for every position of every
-      sequence in the positive set.</p>
+      sequence in the primary set.</p>
     </div>
 
     <h3>Options</h3>
@@ -148,7 +148,7 @@
           </tr>
           <tr>
             <td class="popt">-reportscores</td><td></td>
-            <td>Send to standard error positive and negative file names, min
+            <td>Send to standard error primary and control file names, min
               and max scores and min and max widths, tab-separated.</td>
             <td>Do not report scores to standard error.</td>
           </tr>
@@ -168,7 +168,7 @@
       for <code>psp-gen</code>. While there is no check that you have done
       this because MEME runs as a separate program (other than that the
       sequence names need to match, as do the number of sites), using a
-      positive set different to the sequence set MEME searches is unlikely
+      primary set different to the sequence set MEME searches is unlikely
       to be useful.</p>
 
       <p>Generate a discriminative prior for a DNA sequence set
@@ -212,11 +212,11 @@
       by <code>psp-gen</code> using two sequence sets, each
       in <a href="fasta-format.html">FASTA format</a>:
       <ul>
-        <li>the <i>positive set</i> (or <i>X</i>) contains the same
+        <li>the <i>primary set</i> (or <i>X</i>) contains the same
           sequences as you intend to search for a motif using MEME</li>
-        <li>the <i>negative set</i> (or <i>Y</i>) is a contrasting set of
+        <li>the <i>control set</i> (or <i>Y</i>) is a contrasting set of
           sequences that is unlikely to contain the motif or motifs of
-          interest, but is otherwise similar to the positive set.</li>
+          interest, but is otherwise similar to the primary set.</li>
       </ul>
       </p>
 
@@ -225,12 +225,12 @@
       <div class="indent">
         <p>What fraction of <i>all</i> instances of a <i>w</i>-wide
         subsequence (or <i>w</i>-mer) across both sequence sets occur <i>in the
-        positive set</i>?
+        primary set</i>?
         </p>
       </div>
 
       <p>The intuition is that any <i>w</i>-mer that is common
-      in the positive set but not the negative set could form part of motif
+      in the primary set but not the control set could form part of motif
       of interest, based on the way the two sets are chosen.
       </p>
 
@@ -242,8 +242,8 @@
       Discovery</a>". We count the number of instances 
       <i>X</i><sub><i>i</i>,<i>j</i></sub>(<i>w</i>) of the
       subsequence <i>w</i> wide starting at position <i>j</i> in sequence
-      <i>X<sub>i</sub></i> of the positive set, and similarly
-      count <i>Y</i><sub><i>i</i>,<i>j</i></sub>(<i>w</i>) in the negative
+      <i>X<sub>i</sub></i> of the primary set, and similarly
+      count <i>Y</i><sub><i>i</i>,<i>j</i></sub>(<i>w</i>) in the control 
       set, then calculate for each site:</p>
       <!-- MATH ML, maybe in future I'll figure this out -->
       <!--
@@ -287,7 +287,7 @@
       <p>As pseudocounts, we add 1 to the enumerator, and 1 +
       |<i>X</i>|/|<i>Y</i>| to the denominator. The purpose of the
       pseudocounts is to avoid giving a high score to infrequent
-      subsequences that are not (or rarely) found in the negative set.  Once
+      subsequences that are not (or rarely) found in the control set.  Once
       we have scored all sites for a given value of <code>w</code>, we scale
       scores to a range that can be <a href="#scaling">set on the command
       line</a>, with the default range <code>[0.1,0.9]</code>.</p>
@@ -338,7 +338,7 @@
     <h3 id="vsMEME">Running with MEME</h3>
     <div class="indent">
       <p>Since MEME runs as a separate program, there is no way to check that
-      the positive set is the same as the sequence set given to MEME. There
+      the primary set is the same as the sequence set given to MEME. There
       are however checks that every name in the PSP file matches a name in
       the MEME sequence set, and that the number of sites in the PSP file
       for a particular sequence name matches the number of sites in the
@@ -362,7 +362,7 @@
         have the option to score matches on both strands:
            <ul>
              <li><code>-revcomp</code> (the default is to score only the given
-             strand). This setting applies to both the positive and negative
+             strand). This setting applies to both the primary and control 
              sequences.
              </li>
            </ul>
@@ -524,8 +524,8 @@
         <li>
         Any letters in sequence represening ambiguous bases or amino acids
         result in a word (<i>w</i>-mer) containing that word (or triple in
-        the case of protein) being counted whether in the positive or
-        negative sets as if it occurred once, to minimize its score.
+        the case of protein) being counted whether in the primary or
+        control sets as if it occurred once, to minimize its score.
         </li>
       </ul>
     </div>

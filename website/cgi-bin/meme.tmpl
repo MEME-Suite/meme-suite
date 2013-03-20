@@ -28,30 +28,27 @@
     <div class="pop_content" id="pop_discr" style="width:500px">
       <dl>
         <dt>Normal mode</dt>
-        <dd>This is the normal approach used by MEME.</dd>
+        <dd>
+        <p>You provide <b>one</b> set of sequences and MEME discovers motifs enriched 
+        in this set. Enrichment is measured relative to a random model based on 
+        frequencies of the letters in your sequences, or relative to the frequencies 
+        given in a "Custom background model" that you may provide (see Advanced options).</p>
+        </dd>
 
         <dt>Discriminative mode</dt>
         <dd>
-        <p style="margin-top:0">An approach to motif discovery where you are
-        attempting to find a motif that is not only specific to sequences of
-        interest, but is not specific to other similar sequences.</p>
-        <p>An example is with finding a DNA transcription factor binding site,
-        where you may have some sequences that are likely to contain binding
-        sites, and other sequences that are unlikely to contain binding sites
-        (perhaps all found in one experiment). In this case, you want to use
-        the likely (‘positive’) sequences to search for the motif, while using
-        the unlikely (‘negative’) sequences to guide the search away from motifs
-        that are not only specific to the positive but also the negative
-        sequences.</p>
-        <p>The approach we use here is to calculate a
-        <a href="javascript:help_popup(help_popup.activator, 'pop_psp')"
-          >position-specific prior</a> that we use as an additional input to
-        MEME, to inform the search as to the probability of a motif starting at
-        any given starting point in the positive sequences. The approach we use
-        is based on the discriminative prior devised by
+	<p>You provide <b>two</b> sets of sequences and MEME discovers motifs that 
+        are enriched in the first (primary) set relative to the second (control) set.  
+        In Discriminative mode, we first calculate a 
+        <a href="javascript:help_popup(help_popup.activator, 'pop_psp')" 
+          >position-specific prior</a>
+        from the two sets of sequences.
+        MEME then searches the first set of sequences for motifs using the 
+        position-specific prior to inform the search.  This approach is based on the 
+        discriminative prior devised by 
         <a href="http://www.springerlink.com/content/av526j7u275n1508/">Narlikar et al</a>.
-        We modify their approach to search for the "best" initial motif width,
-        and to handle protein sequences, using 
+	We modify their approach to search for the "best" initial motif width, and 
+        to handle protein sequences using
         <a href="javascript:help_popup(help_popup.activator, 'pop_spaced_triples')"
           >spaced triples</a>.</p>
         <p>Refer to the <a href="../doc/psp-gen.html#detail">psp-gen</a>
@@ -62,17 +59,13 @@
     </div>
 
     <div class="pop_content" id="pop_psp" style="width:500px">
-      <a href="javascript:help_popup(help_popup.activator, 'pop_discr')">&lt;&lt; back to modes description</a>
+      <a href="javascript:help_popup(help_popup.activator, 'pop_discr')">&lt;&lt; back to discovery mode description</a>
       <p>Position-specific priors (PSPs) assign a probability that a motif
-      starts at each possible location in your sequence data. MEME uses PSPs to
+      starts at each possible location in your sequence data.  MEME uses PSPs to
       guide its search, biasing the search towards sites that have higher values
-      in the PSP file. PSPs in general assist MEME by increasing the probability
-      of start sites containing a subsequence that is commonly found in
-      sequences of interest, as well as taking lowering the probability of start
-      sites that are characteristic of sequences that are unlikely to contain 
-      the feature of interest. PSPs are calculated here using a combination of
-      the sequences you supply to MEME and an additional negative set of
-      sequences.</p>
+      in the PSP.  MEME creates a PSP when you use it in "Discriminative mode",
+      up-weighting words in the primary dataset that occur frequently there but
+      are infrequent in the negative dataset.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -83,29 +76,27 @@
       used in matches. For example, the subsequence MTFEKI contains the
       following triples:
       <pre>
-MT...I
-M.F..I
-M..E.I
-M...KI
+	  MT...I
+	  M.F..I
+	  M..E.I
+	  M...KI
       </pre>
       where "." matches anything. We use spaced triples for protein because the
       probability of exact matches is much lower than for DNA, with the much
-      larger amino acid alphabet we use to represent protein sequences. Any
-      triple containing an ambiguous letter is scored as zero.</p>
-
-      <p>To score a subsequence w wide using triples, we count how often each
-      triple contained in that subsequence occurs in the positive and negative
-      sets and use the maximum counts in the same formula as we use for scoring
-      a w-mer, but with the counts now referring to the highest count of triples
-      in the current location, rather than how many times the whole subsequence
-      occurs</p>
+      larger amino acid alphabet.</p>
+      <p>To score a word using spaced triples, we count how often each
+      triple contained in the word occurs in the primary and control sequence
+      sets, and use the maximum over all triples as the word count in the 
+      formula for scoring words described by 
+      <a href="http://www.springerlink.com/content/av526j7u275n1508/">Narlikar et al</a>.
+      </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_sequences">
-      <p>Please enter sequences which you believe share one or more
-      motifs. When running MEME in discriminative mode this is referred to as
-      the positive set.</p>
+      <p>Please enter sequences that you believe share one or more
+      motifs. When running MEME in "Discriminative mode", this set of sequences
+      is referred to as the "primary sequence set".</p>
       <p>The sequences may contain no more than <b>60,000 characters total</b>
       and must be in <a href="../doc/fasta-format.html">FASTA format</a>. You
       must not submit files larger than 10MB because the server will reject your
@@ -115,7 +106,7 @@ M...KI
     </div>
 
     <div class="pop_content" id="pop_discr_sequences">
-      <p>Please enter sequences which you believe contain patterns you wish to
+      <p>Please enter sequences that you believe contain patterns you wish to
       avoid making motifs from. This is referred to as the negative set.</p>
       
       <p>The negative set should contain sequences that are in some sense a
@@ -126,11 +117,11 @@ M...KI
     </div>
 
     <div class="pop_content" style="display:none" id="pop_email">
-      <p>Enter the e-mail address where you want the job notification email to
-      be sent. Please check that this is a valid e-mail address!</p>
-      <p>The notification email will include a link to view your job results
-      however most services will only store results for a couple of days so be
-      sure to download any results you wish to keep.</p>
+      <p>Enter the email address where you want the job notification email to
+      be sent. Please check that this is a valid email address!</p>
+      <p>The notification email will include a link to your job results.</p>
+      <p><b>Note:</b> Most MEME Suite servers only store results for a couple of days.
+      So be sure to download any results you wish to keep.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -141,10 +132,11 @@ M...KI
     </div>
 
     <div class="pop_content" id="pop_bfile">
-      <p>By default MEME will use a predetermined background model.
-      Alternately a file containing a <a 
-      href="../doc/bfile-format.html">background model</a> may be input here.</p>
-      <p>The downloadable version of the MEME Suite contains a program named
+      <p>By default MEME will use a the letter frequencies in the primary sequence
+      set to create a background model.
+      Alternately, you may specify here a file containing a <a 
+      href="../doc/bfile-format.html">background model</a> in a simple format.</p>
+      <p>The downloadable version of the MEME Suite also contains a program named
       <a href="../doc/fasta-get-markov.html">fasta-get-markov</a> that you can
       use to create background model files in the correct format from FASTA
       sequence files.</p>
@@ -167,8 +159,8 @@ M...KI
         <dt>One occurrence per sequence</dt>
         <dd>MEME assumes that each sequence in the dataset contains
         <b>exactly</b> one occurrence of each motif. This option is the fastest
-        and most sensitive but the motifs returned by MEME may be "blurry" if
-        any of the sequences is missing them.</dd>
+        and most sensitive but the motifs returned by MEME will be "blurry" (less specific) 
+        if they do not occur in every input sequence.</dd>
         <dt>Any number of repetitions</dt>
         <dd>MEME assumes each sequence may contain <b>any number</b> of
         non-overlapping occurrences of each motif. This option is useful when
@@ -177,17 +169,17 @@ M...KI
         of the other options. This option can also be used to discover repeats
         within a single sequence. This option takes much more computer time than
         the one occurrence per sequence option (about ten times as much) and is
-        somewhat less sensitive to weak motifs which do not repeat within a
+        somewhat less sensitive to weak motifs that do not repeat within a
         single sequence than the other two options.</dd>
       </dl>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_nmotifs">
-      <p>MEME will keep searching until it finds this many motifs or it hits
-      some other threshold like the maximum run time. Note that MEME does not
-      use an E-value threhold like DREME so you should always check the E-value
-      of any found motifs.</p>
+      <p>MEME will keep searching until it finds this many motifs or until it
+      excees one of its other thresholds (e.g., maximum run time). Note that 
+      unlike DREME, MEME does not use an <i>E</i>-value threshold, so you should always 
+      check the <i>E</i>-value of any motifs discovered by MEME.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -202,16 +194,18 @@ M...KI
     </div>
 
     <div class="pop_content" style="width:500px" id="pop_sites">
-      <p>This is the total number of sites in the training set where a single
+      <p>This is the total number of sites in the primary sequence set where a single
       motif occurs. You can choose different limits for the minimum and maximum
       number of occurrences that MEME will consider. If you have prior knowledge
-      about the number of occurrences that motifs have in your training set,
+      about the number of occurrences that motifs have in your primary sequence set,
       limiting MEME's search in this way can can increase the likelihood of
       MEME finding true motifs.</p>
       <p>MEME chooses the number of occurrences to report for each motif by
       optimizing a statistical heuristic function, restricting the number of
-      occurrences to the range you give here, or using defaults described below
-      if you leave these fields deselected.</p>
+      occurrences to the range you give here.</p>
+      <p>If you do not select one of these fields, MEME uses the following defaults
+      for the range of the number of motif sites, where "n" is the number of sequences in
+      the primary sequence set:</p>
       <table>
       <tr><th>Distribution</th><th>Minimum</th><th>Maximum</th></tr>
       <tr><td>Zero or one occurrence per sequence</td><td>sqrt(n)</td><td>n</td></tr>
@@ -225,7 +219,7 @@ M...KI
       <p>Checking this box instructs MEME to <b>NOT</b> check the reverse
       complement of the input sequences for motif sites when reading sequences
       using the DNA or RNA alphabet.</p>
-      <p>When using the RNA sequences you should select this option to ensure 
+      <p><b>Note:</b>When your sequences are RNA, you should select this option to ensure 
       that only the given strand is searched for motifs.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -242,9 +236,13 @@ M...KI
     </div>
 
     <div class="pop_content" id="pop_shuffle">
-      <p>Checking this box causes MEME to shuffle each of the sequences
+      <p>Checking this box causes MEME to shuffle each of the primary sequences
       individually. The sequences will still be the same length and have
       the same character frequencies but any existing patterns will be obliterated.</p>
+      <p>Using this option repeatedly you can get an idea of the <i>E</i>-values of motifs
+      discovered in "random" sequence datasets similar to your primary dataset.
+      This can help you determine a reasonable <i>E</i>-value cutoff
+      for motifs discovered in your unshuffled primary sequence dataset.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -261,9 +259,10 @@ M...KI
           <div class="header_ver">Version <!-- TMPL_VAR NAME=version --></div>
         </div>
         <p class="header_blurb">
-        Use this form to submit DNA or protein sequences to MEME. MEME will
-        analyze your sequences for similarities among them and produce a
-        description for each pattern it discovers.
+        Use this form to submit DNA, RNA or protein sequences to MEME. MEME will
+        discover motifs---patterns that occur repeatedly in your sequences. 
+        Individual MEME motifs do not contain gaps. Patterns with variable-length 
+        gaps are split by MEME into two or more separate motifs.
         </p>
       </div>
       <div class="meme">
@@ -272,9 +271,9 @@ M...KI
       onsubmit="return on_form_submit()" onreset="return on_form_reset()">
         <fieldset>
           <legend>Data Submission Form</legend>
-          <p class="meme">Perform motif discovery on DNA or protein datasets.</p> 
+          <p class="meme">Perform motif discovery on DNA, RNA or protein datasets.</p> 
           <!-- mode -->
-          <h2 class="meme">Select the search mode</h2>
+          <h2 class="meme">Select the motif discovery mode</h2>
           <div class="subcontent">
             <input type="radio" name="discr" id="discr_off" value="0" onclick="on_ch_discr()" checked>
             <label for="discr_off">Normal mode</label>
@@ -316,7 +315,7 @@ M...KI
           <script>setup_fasta_debug("discr_sequences"); setup_fasta_debug("discr_pasted_sequences");</script>
           <!-- /discriminative sequences -->
           <!-- distribution -->
-          <h2 class="meme">Select the expected distribution</h2>
+          <h2 class="meme">Select the site distribution</h2>
           <div class="subcontent">
             <h4 class="meme">How do you expect motif sites to be distributed in sequences?
             <div class="help" onclick="help_popup(this, 'pop_dist')"></div></h4>
@@ -388,7 +387,7 @@ M...KI
           </div>
 
           <!-- job queue -->
-          <h2 class="meme">Input job queue details</h2>
+          <h2 class="meme">Input job details</h2>
           <div class="subcontent">
             <!-- email -->
             <h4 class="meme">Enter your email address.
@@ -400,7 +399,7 @@ M...KI
                 size="40" class="meme"/><br>
             <!-- /email -->
             <!-- description -->
-            <h4 class="meme" style="padding-top:10px;">Optionally enter a job description.
+            <h4 class="meme" style="padding-top:10px;">Optional: Enter a job description.
               <div class="help" onclick="help_popup(this, 'pop_job_description')"></div></h4>
             <textarea name="description" cols="60" rows="2" class="meme"></textarea>
             <!-- /description -->
@@ -420,14 +419,14 @@ M...KI
             <span class="reset" onclick="meme_reset(event)">[Reset]</span>
           </div>
           <div>
-            <h3 class="meme">Use a custom background?</h3>
-            <label for="bfile">Custom background:</label>
+            <h3 class="meme">Use a custom background model?</h3>
+            <label for="bfile">Custom background model:</label>
             <input class="meme" type="file" name="bfile" id="bfile" 
             onchange="on_ch_bfile()">
             <input type="button" value="clear" onclick="$('bfile').value = '';">
             <div class="help" onclick="help_popup(this, 'pop_bfile')"></div>
 
-            <h3 class="meme">What width motifs should MEME find?</h3>
+            <h3 class="meme">How wide can motifs be?</h3>
             <span style="display:inline-block; min-width:12em;">
             <label for="minw">Minimum width:</label>
             <input class="meme" type="number" name="minw" value="6"
@@ -442,7 +441,7 @@ M...KI
             <div class="help" onclick="help_popup(this, 'pop_width')"></div>
 
             <div id="sites">
-              <h3 class="meme">How many sites per motif is acceptable?</h3>
+              <h3 class="meme">How many sites must each motif have?</h3>
               <span style="display:inline-block; min-width:12em;">
               <input type="checkbox" value="1"
               name="minsites_enable" id="minsites_enable"
@@ -464,7 +463,7 @@ M...KI
               <div class="help" onclick="help_popup(this, 'pop_sites')"></div>
             </div>
             
-            <h3 class="meme top">Search both strands? (DNA only)</h3>
+            <h3 class="meme top">Can motif sites be on both strands? (DNA/RNA only)</h3>
             <input class="meme" type="checkbox" id="norc" name="norc" value="1">
             <label for="norc">search given strand only</label>
             <div class="help" onclick="help_popup(this, 'pop_norc')"></div>
