@@ -22,6 +22,7 @@ var FastaDB = function (handler, options) {
   this.uc = (typeof options["uc"] != "boolean") ? false : options["uc"];
   this.space = (typeof options["space"] != "boolean") ? true : options["space"];
   this.chevrons = (typeof options["chevrons"] != "boolean") ? true : options["chevrons"];
+  this.weights = (typeof options["weights"] != "boolean") ? false : options["weights"];
   // setup a charCode mapping for the allowed characters in the sequence
   this.alpha_map = FastaDB.make_alpha_map(this.dna, this.protein);
   // mask the allowed bit-set for alphabet characters
@@ -55,6 +56,9 @@ var FastaDB = function (handler, options) {
   this.seq_offset = 0;
   this.sequences = 0;
   this.after_comment = null;
+  this.weight = "";
+  this.weight_byte_offset = 0;
+  this.weight_column = 0;
   // abort flag
   this.give_up = false;
 };
@@ -318,7 +322,7 @@ FastaDB.prototype._process_start = function (char_code, char_type) {
     }
     if (typeof this.handler.bad_pre_seqs == "function") {
       this.handler.bad_pre_seqs(this.byte_offset, this.line, this.column, 
-          String.fromCharCode(char_code));
+          char_type, String.fromCharCode(char_code));
     }
   }
 };
@@ -333,8 +337,24 @@ FastaDB.prototype._process_name = function (char_code, char_type) {
   "use strict";
   if ((char_type & (FastaDB.FASTA_WHITESPACE | FastaDB.FASTA_NEWLINE)) != 0) {
     // end of the sequence name
+    if (this.weights && this.seq_name == "WEIGHTS") {
+      if ((char_type & FastaDB.FASTA_NEWLINE) != 0) {
+        this.process = this._process_post_weights;
+      } else {
+        this.process = this._process_weights;
+        this.weight = "";
+        this.weight_byte_offset = this.byte_offset + 1;
+        this.weight_column = this.column + 1;
+      }
+      return;
+    }
     this._check_seq_name();
-    if ((char_type & FastaDB.FASTA_WHITESPACE) != 0) {
+    if (this.weights && this.seq_name == "WEIGHTS") {
+      this.process = this._process_weights;
+      this.weight = "";
+      this.weight_byte_offset = this.byte_offset + 1;
+      this.weight_column = this.column + 1;
+    } else if ((char_type & FastaDB.FASTA_WHITESPACE) != 0) {
       this.seq_desc_len = 0;
       this.process = this._process_description;
     } else { //newline!
@@ -370,6 +390,58 @@ FastaDB.prototype._process_description = function (char_code, char_type) {
       if (typeof this.handler.warn_chevron == "function") {
         this.handler.warn_chevron(this.byte_offset, this.line, this.column);
       }
+    }
+  }
+};
+
+FastaDB.prototype._process_weights = function (char_code, char_type) {
+  "use strict";
+  if ((char_type & (FastaDB.FASTA_WHITESPACE | FastaDB.FASTA_NEWLINE)) != 0) {
+    var is_weight = /^(:?[10](?:\.\d*)?)?$/;
+    var weight = parseFloat(this.weight);
+    if (!is_weight.test(this.weight) || weight > 1 || weight == 0) {
+      if (typeof this.handler.bad_weight == "function") {
+        this.handler.bad_weight(this.weight_byte_offset, this.line, this.weight_column, this.weight);
+      }
+    }
+    this.weight = "";
+    this.weight_byte_offset = this.byte_offst + 1;
+    this.weight_column = this.column + 1;
+    if ((char_type & FastaDB.FASTA_NEWLINE) != 0) {
+      this.process = this._process_post_weights;
+    }
+  } else {
+    this.weight += String.fromCharCode(char_code);
+  }
+};
+
+FastaDB.prototype._process_post_weights = function (char_code, char_type) {
+  "use strict";
+  if (this.column === 0 && (char_type & FastaDB.FASTA_CHEVRON) != 0) {
+    // new sequence
+    this.process = this._process_name;
+    this.seq_name = "";
+    this.seq_offset = 0;
+    this.seq_byte_offset = this.byte_offset;
+    this.seq_line = this.line;
+  } else if (this.column === 0 && (char_type & FastaDB.FASTA_COMMENT) != 0) {
+    // comment
+    this.after_comment = this._process_post_weights;
+    this.process = this._process_comment;
+    if (typeof this.handler.comment == "function") {
+      this.handler.comment(this.byte_offset, this.line);
+    }
+  } else if ((char_type & (FastaDB.FASTA_ALPHA | FastaDB.FASTA_NON_ALPHA)) != 0) {
+    // text before sequence
+    if ((char_type & FastaDB.FASTA_CHEVRON) != 0) {
+      // possible misplaced sequence start
+      if (typeof this.handler.warn_chevron == "function") {
+        this.handler.warn_chevron(this.byte_offset, this.line, this.column);
+      }
+    }
+    if (typeof this.handler.bad_post_weights == "function") {
+      this.handler.bad_post_weights(this.byte_offset, this.line, this.column, 
+          char_type, String.fromCharCode(char_code));
     }
   }
 };
@@ -766,6 +838,10 @@ FastaDBH.prototype._reset = function () {
   this.id_lines = [];
   this.desc_lines = [];
 
+  this.weights_count = 0;
+  this.weights_lines = [];
+  this.garbage_lines = [];
+
 };
 
 FastaDBH.prototype._warn = function () {
@@ -969,6 +1045,25 @@ FastaDBH.prototype._update_display = function () {
         reason = "Found a non-whitespace character on line " + (this.pre_start_line + 1); 
       }
       this._add_msg_row(table, true, "Text before sequences start", [reason]);
+    }
+
+    if (this.weights_count > 0) {
+      if (this.weights_count == 1) {
+        reason = "Found a sequence weight that was not in the correct " +
+          "range (0 < weight \u2264 1) on line " + (this.weights_lines[0] + 1);
+      } else {
+        reason = "Found " + this.weights_count + " sequences weights that " +
+          "were not in the correct range (0 < weight \u2264 1) on ";
+        reason += this._lines_to_str(this.weights_lines, 10, "line LINES", "lines LINES");
+      }
+      this._add_msg_row(table, true, "Sequence weights out of range", [reason]);
+    }
+
+    if (this.garbage_lines.length > 0) {
+      reason = this._lines_to_str(this.garbage_lines, 10, 
+          "Found text following sequence weights that was not part of a sequence on line LINES",
+          "Found COUNT lines of text following sequences weights that was not part of a sequence on lines LINES");
+      this._add_msg_row(table, true, "Text following sequence weights", [reason]);
     }
 
     if (this.miss_ids.length > 0) {
@@ -1194,7 +1289,7 @@ FastaDBH.prototype.invalid_encoding = function (byte_offset,
 };
 
 FastaDBH.prototype.bad_pre_seqs = function (byte_offset, line,
-    column, character) {
+    column, type, character) {
   "use strict";
   this._error();
   if (this.pre_start_line == -1) this.pre_start_line = line;
@@ -1265,6 +1360,25 @@ FastaDBH.prototype.bad_seq_len = function (byte_offset, line,
     this.long_seqs.push(line);
   } else {
     this.short_seqs.push(line);
+  }
+  this.update_needed = true;
+};
+
+FastaDBH.prototype.bad_weight = function (byte_offset, line, column, weight_text) {
+  "use strict";
+  this._error();
+  this.weights_count++;
+  if (this.weights_lines.length === 0 || this.weights_lines[this.weights_lines.length-1] < line) {
+    this.weights_lines.push(line);
+  }
+  this.update_needed = true;
+};
+
+FastaDBH.prototype.bad_post_weights = function (byte_offset, line, column, type, character) {
+  "use strict";
+  this._error();
+  if (this.garbage_lines.length === 0 || this.garbage_lines[this.garbage_lines.length-1] < line) {
+    this.garbage_lines.push(line);
   }
   this.update_needed = true;
 };

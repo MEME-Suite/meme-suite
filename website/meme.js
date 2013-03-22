@@ -255,7 +255,7 @@ function setup_fasta_checks() {
   var pos_file, pos_text, pos_data, neg_file, neg_text, neg_data, handler;
   pos_file = $("sequences");
   pos_text = $("pasted_sequences");
-  pos_data = {"dna": false, "protein": false};
+  pos_data = {"dna": false, "protein": false, "weights": true};
   neg_file = $("discr_sequences");
   neg_text = $("discr_pasted_sequences");
   neg_data = {"dna": false, "protein": false};
