@@ -34,7 +34,7 @@ All formats:
 			   than weights, the remainder are given weight one.
 			   Weights must be greater than zero and less than
 			   or equal to one.  Weights may be specified by
-			   more than one "WEIGHT" entry which may appear
+			   more than one "WEIGHTS" entry which may appear
 			   anywhere in the file.
 
 	<description>	:= <alpha>+
