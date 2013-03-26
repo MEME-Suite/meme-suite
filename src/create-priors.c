@@ -18,7 +18,7 @@
 
 #define WIGGLE_MAX_CHROM_NAME 500
 
-char* program_name = "createpriors";
+char* program_name = "create-priors";
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 // create-prior command line parameters.
@@ -67,7 +67,7 @@ static void process_command_line(
 
   // Define the usage message.
   options->usage =
-    "USAGE: createpriors [options] <wiggle file>\n"
+    "USAGE: create-priors [options] <wiggle file>\n"
     "\n"
     "   Options:\n"
     "     --alpha <double> (default 1.0)\n"
@@ -460,7 +460,7 @@ int main(int argc, char *argv[]) {
   process_command_line(argc, argv, &options);
 
   if (options.output_version) {
-    fprintf(stderr, "createpriors %s\n", PACKAGE_VERSION);
+    fprintf(stderr, "create-priors %s\n", PACKAGE_VERSION);
     return 0;
   }
 
