@@ -544,7 +544,7 @@ int main(
   free_2array(dataset->map, dataset->alength + 1);
   free_2array(dataset->lomap, dataset->alength + 1);
   free(dataset->command);
-  for (i = 0; i < dataset->p_point->c; i++) free(dataset->p_point->e_cons0);
+  for (i = 0; i < dataset->p_point->c; i++) myfree(dataset->p_point->e_cons0[i]);
   free(dataset->p_point);
   free_PriorLib(dataset->priors->plib);
   free(dataset->priors);
