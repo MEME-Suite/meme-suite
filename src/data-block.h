@@ -1,5 +1,5 @@
-#ifndef PRIOR_BLOCK_H
-#define PRIOR_BLOCK_H
+#ifndef DATA_BLOCK_H
+#define DATA_BLOCK_H
 
 /******************************************************************************
  * FILE: data-block.h
@@ -44,6 +44,16 @@ size_t get_start_pos_for_data_block(DATA_BLOCK_T *data_block);
  * this block of data.
  *****************************************************************************/
 void set_start_pos_for_data_block(DATA_BLOCK_T *data_block, size_t start_pos);
+
+/******************************************************************************
+ * This function returns the strand for this block of data.
+ *****************************************************************************/
+char get_strand_for_data_block(DATA_BLOCK_T *data_block);
+
+/******************************************************************************
+ * This function sets the strand for this block of data.
+ *****************************************************************************/
+void set_strand_for_data_block(DATA_BLOCK_T *data_block, char strand);
 
 /******************************************************************************
  * This function returns the number of data items allowed in this data block

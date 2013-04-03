@@ -76,12 +76,16 @@ DATA_BLOCK_READER_T *new_seq_reader_from_fasta(
   fasta_reader->filename = mm_malloc(sizeof(char)* filename_len);
   fasta_reader->filename_len = filename_len;
   strncpy(fasta_reader->filename, filename, filename_len);
-  fasta_reader->current_position = 0;
+  fasta_reader->alphabet = alph;
+  fasta_reader->strand = (DNA_ALPH == alph) ? '+' : '.';
+  fasta_reader->starting_position = 1;
+  fasta_reader->current_position = 1;
+  fasta_reader->ending_position = 1;
   fasta_reader->sequence_header = NULL;
   fasta_reader->sequence_header_len = 0;
   fasta_reader->sequence_name = NULL;
   fasta_reader->sequence_name_len = 0;
-  fasta_reader->alphabet = alph;
+
   if (
     open_file(
       filename, 
@@ -159,7 +163,7 @@ BOOLEAN_T reset_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader) {
   else {
     rewind(fasta_reader->fasta_file);
   }
-  fasta_reader->current_position = -1;
+  fasta_reader->current_position = 1;
   fasta_reader->at_start_of_line = TRUE;
   return TRUE;
 }
@@ -185,16 +189,24 @@ static BOOLEAN_T parse_genomic_coordinates(
   SEQ_READER_FROM_FASTA_T *fasta_reader
 ) {
   // Copy chromosome name and position to reader
-  return (
-    parse_genomic_coordinates_helper(
-      fasta_reader->sequence_header,
-      &(fasta_reader->sequence_name),
-      &(fasta_reader->sequence_name_len),
-      &(fasta_reader->starting_position),
-      &(fasta_reader->ending_position),
-      &(fasta_reader->strand)
-    )
+  BOOLEAN_T result = parse_genomic_coordinates_helper(
+    fasta_reader->sequence_header,
+    &(fasta_reader->sequence_name),
+    &(fasta_reader->sequence_name_len),
+    &(fasta_reader->starting_position),
+    &(fasta_reader->ending_position),
+    &(fasta_reader->strand)
   );
+  if (result == TRUE) {
+    // Update current position with genomic coord.
+    if (fasta_reader->strand == '-') {
+      fasta_reader->current_position = fasta_reader->ending_position;
+    }
+    else {
+      fasta_reader->current_position = fasta_reader->starting_position;
+    }
+  }
+  return result;
 }
 
 /******************************************************************************
@@ -207,7 +219,7 @@ static BOOLEAN_T parse_genomic_coordinates(
  * e.g., ">chr1:1000-1010(-)_xyz"
  * The second is the Galaxy "Fetch sequence" style: genome_name_start_stop_strand
  * where strand is +|-.
- * e.g., ">mm9_chr18_75759530_7575972>mm9_chr18_75759530_757597299"
+ * e.g., ">mm9_chr18_75759530_7575972_+"
  *
  * Returns TRUE if it was able to find genomic coordinates, FALSE otherwise.
  *****************************************************************************/
@@ -238,7 +250,7 @@ BOOLEAN_T parse_genomic_coordinates_helper(
 
     status = regcomp(
       &ucsc_header_regex, 
-      "([^[:space:]:]+):([[:digit:]]+)-([[:digit:]]+)(\\([+-]\\))?(_[^[:space:]]+)?", 
+      "([^[:space:]:]+):([0-9]+)-([0-9]+)(\\([+-]\\))?", 
       REG_EXTENDED | REG_ICASE | REG_NEWLINE
     );
 
@@ -253,7 +265,7 @@ BOOLEAN_T parse_genomic_coordinates_helper(
 
     status = regcomp(
       &galaxy_header_regex, 
-      "([^[:space:]_]+_[^[:space:]_]+)_([[:digit:]]+)_([[:digit:]]+)(_[+-])?", 
+      "([^[:space:]_]+_[^[:space:]_]+)_([0-9]+)_([0-9]+)(_[+-])?", 
       REG_EXTENDED | REG_ICASE | REG_NEWLINE
     );
 
@@ -316,13 +328,13 @@ BOOLEAN_T parse_genomic_coordinates_helper(
     size_t pos_len = matches[2].rm_eo - matches[2].rm_so;
     strncpy(buffer, header + matches[2].rm_so, pos_len);
     buffer[pos_len] = 0;
-    *start_ptr = atol(buffer) - 1;
+    *start_ptr = atol(buffer);
 
     // Get chromosome end position (required)
     pos_len = matches[3].rm_eo - matches[3].rm_so;
     strncpy(buffer, header + matches[3].rm_so, pos_len);
     buffer[pos_len] = 0;
-    *end_ptr = atol(buffer) - 1;
+    *end_ptr = atol(buffer);
 
     // Get the strand (optional)
     // Default to the forward strand
@@ -555,7 +567,7 @@ BOOLEAN_T go_to_next_sequence_in_seq_reader_from_fasta(DATA_BLOCK_READER_T *read
   BOOLEAN_T result = FALSE;
   SEQ_READER_FROM_FASTA_T *fasta_reader 
     = (SEQ_READER_FROM_FASTA_T *) get_data_block_reader_data(reader);
-  fasta_reader->current_position = 0;
+  fasta_reader->current_position = 1;
   int c = 0;
   while((c = fgetc(fasta_reader->fasta_file)) != EOF) {
     if (fasta_reader->at_start_of_line == TRUE && c == '>') {
@@ -629,7 +641,7 @@ BOOLEAN_T get_next_data_block_from_seq_reader_from_fasta(
     = (SEQ_READER_FROM_FASTA_T *) get_data_block_reader_data(reader);
 
   if (num_read == block_size) {
-    // Block is alread full, shift all elements in the block down by one position
+    // Block is already full, shift all elements in the block down by one position
     // FIXME CEG: Inefficient, replace with circular buffer.
     memmove(raw_seq, raw_seq + 1, block_size - 1);
     num_read = block_size - 1;
@@ -696,9 +708,16 @@ BOOLEAN_T get_next_data_block_from_seq_reader_from_fasta(
     );
   }
 
-  ++fasta_reader->current_position;
   set_start_pos_for_data_block(data_block, fasta_reader->current_position);
+  set_strand_for_data_block(data_block, fasta_reader->strand);
   set_num_read_into_data_block(data_block, num_read);
+
+  if (fasta_reader->strand == '-') {
+    --fasta_reader->current_position;
+  }
+  else {
+    ++fasta_reader->current_position;
+  }
   return result;
 
 }

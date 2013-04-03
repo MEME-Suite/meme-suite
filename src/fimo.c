@@ -714,18 +714,40 @@ static long fimo_score_sequence(
       invcomp_dna(invcomp_seq, get_motif_length(motif));
     }
 
-    fwd_match.start = get_start_pos_for_data_block(seq_block);
+    // Many of the match properties depend on whether the 
+    // sequence is on the forward or reverse strand.
+    // If the sequence is from the reverse strand we're
+    // actually looking at the RC of the sequence.
+    char seq_strand = get_strand_for_data_block(seq_block);
+    PSSM_T*  effective_pssm = NULL;
+    PSSM_T*  effective_rev_pssm = NULL;
+
+    if (seq_strand == '-') {
+      fwd_match.strand = '-';
+      rev_match.strand = '+';
+      effective_pssm = rev_pssm;
+      effective_rev_pssm = pssm;
+      fwd_match.stop = get_start_pos_for_data_block(seq_block);
+      fwd_match.start = fwd_match.stop - get_motif_length(motif) + 1;
+      fwd_match.raw_seq = invcomp_seq;
+      rev_match.raw_seq = raw_seq;
+    }
+    else {
+      fwd_match.strand = '+';
+      rev_match.strand = '-';
+      effective_pssm = pssm;
+      effective_rev_pssm = rev_pssm;
+      fwd_match.start = get_start_pos_for_data_block(seq_block);
+      fwd_match.stop = fwd_match.start + get_motif_length(motif) - 1;
+      fwd_match.raw_seq = raw_seq;
+      rev_match.raw_seq = invcomp_seq;
+    }
     rev_match.stop = fwd_match.start;
-    fwd_match.stop = fwd_match.start + get_motif_length(motif) - 1;
     rev_match.start = fwd_match.stop;
     fwd_match.motif_name = get_motif_id(motif);
     rev_match.motif_name = fwd_match.motif_name;
     fwd_match.seq_name = fasta_seq_name;
     rev_match.seq_name = fasta_seq_name;
-    fwd_match.raw_seq = raw_seq;
-    rev_match.raw_seq = invcomp_seq;
-    fwd_match.strand = '+';
-    rev_match.strand = '-';
     fwd_match.score = NaN();
     rev_match.score = NaN();
     fwd_match.pvalue = NaN();
@@ -738,10 +760,10 @@ static long fimo_score_sequence(
 
     BOOLEAN_T scoreable_site = FALSE;
     // Always score forward strand
-    scoreable_site = score_motif_site(options, raw_seq, prior, pssm, &fwd_match.pvalue, &fwd_match.score);
+    scoreable_site = score_motif_site(options, raw_seq, prior, effective_pssm, &fwd_match.pvalue, &fwd_match.score);
     if (scoreable_site == TRUE && rev_pssm != NULL) {
       // Score reverse strand if reverse PSSM available.
-      scoreable_site = score_motif_site(options, raw_seq, prior, rev_pssm, &rev_match.pvalue, &rev_match.score);
+      scoreable_site = score_motif_site(options, raw_seq, prior, effective_rev_pssm, &rev_match.pvalue, &rev_match.score);
     }
 
     if (scoreable_site == TRUE) {

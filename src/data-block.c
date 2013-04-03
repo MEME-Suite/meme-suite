@@ -19,6 +19,7 @@ struct data_block {
   size_t position;
   size_t block_size;
   size_t num_read;
+  char strand;
   void *data;
 };
 
@@ -30,6 +31,7 @@ DATA_BLOCK_T *new_prior_block() {
   DATA_BLOCK_T *data_block = NULL;
   data_block = mm_malloc(sizeof(DATA_BLOCK_T) * 1);
   data_block->position = 0;
+  data_block->strand = '.';
   data_block->block_size = 1;
   data_block->num_read = 0;
   double *prior = mm_malloc(sizeof(double) * 1);
@@ -45,6 +47,7 @@ DATA_BLOCK_T *new_sequence_block(size_t block_size) {
   DATA_BLOCK_T *data_block = NULL;
   data_block = mm_malloc(sizeof(DATA_BLOCK_T) * 1);
   data_block->position = 0;
+  data_block->strand = '.';
   data_block->block_size = block_size;
   data_block->num_read = 0;
   char *seq = mm_malloc(sizeof(char) * (block_size + 1));
@@ -79,6 +82,20 @@ size_t get_start_pos_for_data_block(DATA_BLOCK_T *data_block) {
  *****************************************************************************/
 void set_start_pos_for_data_block(DATA_BLOCK_T *data_block, size_t start_pos) {
   data_block->position = start_pos;
+}
+
+/******************************************************************************
+ * This function returns the strand for this block of data.
+ *****************************************************************************/
+char get_strand_for_data_block(DATA_BLOCK_T *data_block) {
+  return data_block->strand;
+}
+
+/******************************************************************************
+ * This function sets the strand for this block of data.
+ *****************************************************************************/
+void set_strand_for_data_block(DATA_BLOCK_T *data_block, char strand) {
+  data_block->strand= strand;
 }
 
 /******************************************************************************
