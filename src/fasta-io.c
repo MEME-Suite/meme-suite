@@ -15,7 +15,6 @@
 #include "io.h"
 #include "seq.h"
 #include "fasta-io.h"
-#include "seq-reader-from-fasta.h"
 
 /****************************************************************************
  * Find the beginning of the next sequence, and read the sequence name
@@ -261,6 +260,62 @@ BOOLEAN_T read_one_fasta_segment
   set_complete(is_complete, *sequence);
   myfree(name);
   myfree(desc);
+  myfree(new_sequence);
+
+  return(TRUE);
+}
+
+/****************************************************************************
+ * Read up to N letters of one sequence from a file in Fasta format.
+ * If the given sequence is NULL, start from the beginning of the next
+ * sequence.  Otherwise, append to the given sequence.
+ *
+ * Return: Was a sequence segment successfully read?
+ ****************************************************************************/
+BOOLEAN_T read_one_fasta_segment_from_reader(
+   ALPH_T    alph,
+   DATA_BLOCK_READER_T *fasta_reader,
+   int       max_chars,
+   SEQ_T**   sequence)
+{
+  char *name; // Just the sequence ID.
+  int   offset = 0; // Offset of this sequence.
+  char* new_sequence = NULL;
+  BOOLEAN_T has_more_seq;  // Is there more sequence remaining?
+
+  if (*sequence != NULL) {
+    // Extract information from the current sequence.
+    // FIXME CEG This is inefficient. We should really add a 
+    // method to allow setting the sequence in SEQ_T objects
+    char *old_name = get_seq_name(*sequence);
+    int len = strlen(old_name) + 1;
+    name = mm_malloc(sizeof(char) * len);
+    strcpy(name, old_name);
+    assert(get_seq_length(*sequence) < max_chars);
+    new_sequence = strdup(get_raw_sequence(*sequence));
+    offset = get_seq_offset(*sequence);
+    free_seq(*sequence);
+    *sequence = NULL;
+  }
+  else {
+    // Read sequence name.
+    if (!fasta_reader->get_seq_name(fasta_reader, &name)) {
+      myfree(new_sequence);
+      return(FALSE);
+    }
+  }
+
+  // Read until we run out of space.
+  // HERE YOU ARE CHARLES: replacing sequence reading with data_block interface
+  // is_complete = read_raw_sequence(alph, fasta_file, name, max_chars, new_sequence);
+  DATA_BLOCK_T *seq_block = new_sequence_block(max_chars);
+  has_more_seq = fasta_reader->get_next_block(fasta_reader, seq_block);
+
+  // Store the new sequence.
+  new_sequence = get_sequence_from_data_block(seq_block);
+  *sequence = allocate_seq(name, NULL, offset, new_sequence);
+  set_complete(!has_more_seq, *sequence);
+  myfree(name);
   myfree(new_sequence);
 
   return(TRUE);

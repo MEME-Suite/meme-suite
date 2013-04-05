@@ -1269,7 +1269,7 @@ int main(int argc, char *argv[]) {
   // Set up priors input
   DATA_BLOCK_READER_T *psp_reader = NULL;
   PRIOR_DIST_T *prior_dist = NULL;
-  if (options.psp_filename != NULL && options.prior_distribution_filename) {
+  if (options.psp_filename && options.prior_distribution_filename) {
     // If suffix for file is '.wig' assume it's a wiggle file
     size_t len = strlen(options.psp_filename);
     if (strcmp(options.psp_filename + len - 4, ".wig") == 0) {

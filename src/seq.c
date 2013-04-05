@@ -81,8 +81,11 @@ SEQ_T* allocate_seq
   }
 
   // Store the description, truncating if necessary.
-  strncpy(new_sequence->desc, description, MAX_SEQ_COMMENT);
-  new_sequence->desc[MAX_SEQ_COMMENT] = '\0';
+  new_sequence->desc[0] = '\0';
+  if (description) {
+    strncpy(new_sequence->desc, description, MAX_SEQ_COMMENT);
+    new_sequence->desc[MAX_SEQ_COMMENT] = '\0';
+  }
 
   // Store the sequence.
   copy_string(&(new_sequence->sequence), sequence);

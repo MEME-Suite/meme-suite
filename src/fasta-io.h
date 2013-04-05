@@ -9,6 +9,7 @@
 #ifndef FASTA_IO_H
 #define FASTA_IO_H
 #include "seq.h"
+#include "seq-reader-from-fasta.h"
 
 #define MAX_SEQ 250000000   // Default maximum sequence length
 
@@ -34,12 +35,26 @@ BOOLEAN_T read_one_fasta
  *
  * Return: Was a sequence segment successfully read?
  ****************************************************************************/
-BOOLEAN_T read_one_fasta_segment
-  (ALPH_T    alph,
-   FILE*     fasta_file,
-   int       max_chars,
-   SEQ_T**   sequence);
+BOOLEAN_T read_one_fasta_segment(
+   ALPH_T alph,
+   FILE* fasta_file,
+   int max_chars,
+   SEQ_T** sequence
+);
 
+/****************************************************************************
+ * Read up to N letters of one sequence from a file in Fasta format.
+ * If the given sequence is NULL, start from the beginning of the next
+ * sequence.  Otherwise, append to the given sequence.
+ *
+ * Return: Was a sequence segment successfully read?
+ ****************************************************************************/
+BOOLEAN_T read_one_fasta_segment_from_reader(
+  ALPH_T alph,
+  DATA_BLOCK_READER_T *fasta_reader,
+  int max_chars,
+  SEQ_T** sequence
+);
 
 /****************************************************************************
  * Read all the sequences from a file in Fasta format.
