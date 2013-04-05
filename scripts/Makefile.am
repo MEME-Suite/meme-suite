@@ -128,6 +128,7 @@ BUILT_UTILS = \
   hart2meme-bkg \
   hartemink2psp \
   iupac2meme \
+  matrix2meme \
   meme \
   meme-chip \
   meme-get-motif \
