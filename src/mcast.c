@@ -540,6 +540,9 @@ static void mcast_read_and_score(
   while (
     read_one_fasta_segment_from_reader(log_hmm->alph, fasta_reader, options->max_chars, &sequence)
   ) {
+
+    BOOLEAN_T is_complete_seq = is_complete(sequence);
+
     // Number of motifs x sequence length.
     MATRIX_T* motif_score_matrix = NULL;
 
@@ -611,7 +614,7 @@ static void mcast_read_and_score(
     // Find all matches in the matrix.
     while (
       find_next_match(
-        is_complete(sequence),
+        is_complete_seq,
         start_pos,
         dp_matrix, 
         log_hmm,
@@ -622,8 +625,7 @@ static void mcast_read_and_score(
 
       // If this match starts in the overlap region, put if off until
       // the next segment.
-      if (!is_complete(sequence) 
-        && (get_start_match(partial_match) 
+      if (!is_complete_seq && (get_start_match(partial_match) 
           > (get_seq_length(sequence) - OVERLAP_SIZE))
       ) {
         break;
@@ -804,7 +806,7 @@ static void mcast_read_and_score(
     }
 
     // Does the input file contain more of this sequence?
-    if (!is_complete(sequence)) {
+    if (!is_complete_seq) {
       int size_to_remove;
 
       // Compute the width of the buffer.
@@ -848,7 +850,7 @@ static void mcast_read_and_score(
       options->progress_every
     );
 
-    if (fasta_reader->go_to_next_sequence(fasta_reader) == FALSE) {
+    if (is_complete_seq && fasta_reader->go_to_next_sequence(fasta_reader) == FALSE) {
       break;
     }
   }
