@@ -25,6 +25,7 @@ use strict;
 use warnings;
 
 use Cwd qw(getcwd);
+use Encode;
 use Fcntl qw(SEEK_SET O_RDONLY);
 use File::Basename qw(fileparse);
 use File::Spec::Functions qw(catfile tmpdir);
@@ -112,8 +113,11 @@ while ($opts_msg = <$err_tmp>) {
 }
 close($err_tmp);
 
-# convert underscores to spaces (this was to bypass opals stupid argument parsing which can't handle quoted strings)
-$df =~ s/_/ /g if (defined($df));
+# decode URL and utf8 encoding, this is to work around Opal being stupid and not
+# understanding quoted strings and also disliking brackets or any number of things
+# that should work fine...
+$df =~ s/%([0-9A-Fa-f]{2})/chr(hex($1))/eg;
+$df = decode("utf8", $df);
 
 # remove any path from the files to ensure they are in this directory
 if (defined($motifs)) {

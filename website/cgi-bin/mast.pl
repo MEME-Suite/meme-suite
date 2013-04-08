@@ -12,6 +12,7 @@ use warnings;
 use lib qw(@PERLLIBDIR@);
 
 use CGI qw(:standard);
+use Encode;
 use File::Basename qw(fileparse);
 use MIME::Base64;
 use SOAP::Lite;
@@ -302,8 +303,10 @@ sub make_arguments {
   # to pass a string with spaces the spaces
   # must be encoded or they will end up at
   # the other end as seperate arguments
-  my $db_name_no_space = $data->{DB_NAME};
-  $db_name_no_space =~ s/ /_/g;
+  # to avoid that this does a URL encoding
+  my $db_name_encoded = $data->{DB_NAME};
+  $db_name_encoded = encode("utf8", $db_name_encoded); # convert to octets
+  $db_name_encoded =~ s/([^A-Za-z0-9\-\._~])/sprintf('%%%02x', ord($1))/eg;
 
   my @args = ();
   push(@args, '-dna') if ($data->{TRANSLATE});
@@ -313,7 +316,7 @@ sub make_arguments {
   push(@args, '-ev', $data->{EV});
   push(@args, '-mev', $data->{MEV}) if (defined($data->{MEV}));
   push(@args, '-upload_db', $data->{SEQS_NAME}) if (defined($data->{SEQS_NAME}));
-  push(@args, '-df', $db_name_no_space) unless (defined($data->{SEQS_NAME}));
+  push(@args, '-df', $db_name_encoded) unless (defined($data->{SEQS_NAME}));
   push(@args, $data->{MOTIFS_NAME});
   push(@args, $data->{DB}) unless (defined($data->{SEQS_NAME}));
 
