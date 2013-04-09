@@ -160,6 +160,64 @@ static BOOLEAN_T read_raw_sequence
 }
 
 /****************************************************************************
+ * Read raw sequence until a new sequence is encountered or too many letters
+ * are read.  The new sequence is appended to the end of the given
+ * sequence.
+ *
+ * Return: Was the sequence read completely?
+ ****************************************************************************/
+static BOOLEAN_T read_raw_sequence_from_reader(
+   ALPH_T alph, // Alphabet in use
+   DATA_BLOCK_READER_T *fasta_reader, // Sequence source
+   char* name, // Sequence ID (used in error messages).
+   int   max_chars, // Maximum number of allowed characters.
+   char* raw_sequence // Pre-allocated sequence.
+) {
+  // tlb; change a_char to integer so it will compile on SGI
+  int a_char;
+  int start_update;
+  BOOLEAN_T return_value = TRUE;
+
+  // Start at the end of the given sequence.
+  start_update = strlen(raw_sequence);
+  assert((int)strlen(raw_sequence) < max_chars);
+
+  // HERE YOU ARE CHARLES: replacing sequence reading with data_block interface
+  DATA_BLOCK_T *seq_block = new_sequence_block(max_chars - start_update);
+  return_value = !fasta_reader->get_next_block(fasta_reader, seq_block);
+
+  char *seq_buffer = get_sequence_from_data_block(seq_block);
+  size_t seq_buffer_size = get_num_read_into_data_block(seq_block);
+  int i;
+  for (i = 0; i < seq_buffer_size; ++i) {
+    a_char = seq_buffer[i];
+    // Skip non-alphabetic characters.
+    if (!isalpha(a_char)) {
+      if ((a_char != ' ') && (a_char != '\t') && (a_char != '\n') && (a_char != '\r')) {
+        fprintf(stderr, "Warning: Skipping character %c in sequence %s.\n",
+                a_char, name);
+      }
+    } else {
+      // Convert invalid characters to any_char.
+      a_char = toupper(a_char);
+      // skip check if invalid alph
+      if (alph != INVALID_ALPH && !alph_is_known(alph, (char)a_char)) {
+        fprintf(stderr, "Warning: Converting illegal character %c to %c ",
+                a_char, alph_wildcard(alph));
+        fprintf(stderr, "in sequence %s.\n", name);
+        a_char = alph_wildcard(alph);
+      }
+      raw_sequence[start_update] = (char) a_char;
+      ++start_update;
+    }
+  }
+
+  raw_sequence[start_update] = '\0';
+
+  return(return_value);
+}
+
+/****************************************************************************
  * Read one sequence from a file in Fasta format.
  *
  * Return: Was a sequence successfully read?
@@ -280,7 +338,7 @@ BOOLEAN_T read_one_fasta_segment_from_reader(
 {
   char *name; // Just the sequence ID.
   int   offset = 0; // Offset of this sequence.
-  char* new_sequence = NULL;
+  char* new_sequence = (char*)mm_calloc(max_chars + 1, sizeof(char));
   BOOLEAN_T has_more_seq;  // Is there more sequence remaining?
 
   if (*sequence != NULL) {
@@ -306,15 +364,17 @@ BOOLEAN_T read_one_fasta_segment_from_reader(
   }
 
   // Read until we run out of space.
-  // HERE YOU ARE CHARLES: replacing sequence reading with data_block interface
-  // is_complete = read_raw_sequence(alph, fasta_file, name, max_chars, new_sequence);
-  DATA_BLOCK_T *seq_block = new_sequence_block(max_chars);
-  has_more_seq = fasta_reader->get_next_block(fasta_reader, seq_block);
+  BOOLEAN_T is_complete = read_raw_sequence_from_reader(
+    alph, 
+    fasta_reader, 
+    name, 
+    max_chars,
+	  new_sequence
+  );
 
   // Store the new sequence.
-  new_sequence = get_sequence_from_data_block(seq_block);
   *sequence = allocate_seq(name, NULL, offset, new_sequence);
-  set_complete(!has_more_seq, *sequence);
+  set_complete(is_complete, *sequence);
   myfree(name);
   myfree(new_sequence);
 
