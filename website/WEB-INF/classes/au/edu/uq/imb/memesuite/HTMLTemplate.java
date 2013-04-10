@@ -19,9 +19,9 @@ import java.util.regex.*;
  * "<!--{name}--><!--{/name}-->"
  *
  * When subtemplate names are repeated in the same frame of reference only
- * the first instance is accessable by getSub and all latter instances
+ * the first instance is accessable by getSubtemplate and all later instances
  * must be empty templates. Any substitutions for that name will be made to all
- * replicates.
+ * instances.
  *
  * To avoid parsing problems template names must not contain '{', '/' or '}'
  * though it is strongly suggested that you stick to alpha-numeric names.
@@ -37,6 +37,9 @@ public final class HTMLTemplate {
   /** A lookup for all the sub templates */
   private Map<String,HTMLTemplate> subs;
 
+  /*
+   * Constructs an empty HTMLTemplate object
+   */
   private HTMLTemplate(String name, String data) {
     this.name = name;
     this.data = data;
@@ -44,6 +47,11 @@ public final class HTMLTemplate {
     this.subs = new TreeMap<String, HTMLTemplate>();
   }
 
+  /**
+   * Constructs a HTMLTemplate object from a string.
+   * @param data the source of the template
+   * @throws ParseException if there is something wrong with the source
+   */
   public HTMLTemplate(String data) throws ParseException {
     this("", data);
     // parse the template
@@ -61,7 +69,7 @@ public final class HTMLTemplate {
       boolean slashAfter = m.group(3).equals("/");
       boolean open = !slashBefore && !slashAfter;
       boolean close = slashBefore && !slashAfter;
-      positions.add(new SubPos(m.group(2), m.regionStart(), m.regionEnd(), open, close));
+      positions.add(new SubPos(m.group(2), m.start(), m.end(), open, close));
     }
     Collections.sort(positions);
     
@@ -119,18 +127,103 @@ public final class HTMLTemplate {
     }
   }
 
-  public HTMLTemplate getSub(String name) {
-    return subs.get(name);
+  /**
+   * Returns the subtemplate's name or empty string if this is the top-level
+   * template.
+   * @return the template's name.
+   */
+  public String getName() {
+    return this.name;
   }
 
+  /**
+   * Returns the string that was used to generate the template.
+   * @return the template source.
+   */
+  public String getSource() {
+    return this.data;
+  }
+
+  /**
+   * Returns a list containing objects of type String or HTMLTemplate
+   * that describe the complete template.
+   * @return list of component Strings and HTMLTemplates
+   */
   public List<Object> getParts() {
     return Collections.unmodifiableList(this.parts);
   }
 
   /**
-   * Loads the HTMLTemplate from the stream and closes the stream.
+   * Checks if the named subtemplate exists in this template.
+   * @param name the name of the subtemplate
+   * @return true iff the named subtemplate exists
    */
-  public static HTMLTemplate loadFromStream(InputStream stream) throws IOException, ParseException {
+  public boolean containsSubtemplate(String name) {
+    return this.subs.containsKey(name);
+  }
+
+  /**
+   * Gets the named subtemplate.
+   * @param name the name of the subtemplate
+   * @return the subtemplate with the given name
+   * @throws IllegalArgumentException if the subtemplate doesn't exist
+   */
+  public HTMLTemplate getSubtemplate(String name) {
+    HTMLTemplate subtemplate = this.subs.get(name);
+    if (subtemplate == null) {
+      throw new IllegalArgumentException("Unknown subtemplate {" + name + "}");
+    }
+    return subtemplate;
+  }
+
+  /**
+   * Convenience function for creating a HTMLSub object which allows 
+   * substituting in other values for the subtemplates.
+   * @return a mutable HTMLSub object wrapped around this template.
+   */
+  public HTMLSub toSub() {
+    return new HTMLSub(this);
+  }
+
+  /**
+   * Writes out the string components of the template and subtemplates.
+   * @param out the output writer used
+   * @throws IOException if problems occur while writing
+   */
+  public void output(Writer out) throws IOException {
+    for (int i = 0; i < this.parts.size(); i++) {
+      Object part = this.parts.get(i);
+      if (part instanceof HTMLTemplate) {
+        ((HTMLTemplate)part).output(out);
+      } else { // string
+        out.write((String)part);
+      }
+    }
+  }
+
+  /**
+   * Return the HTML as a string
+   * @return the HTML
+   */
+  public String toString() {
+    StringWriter out = new StringWriter();
+    try {
+      this.output(out);
+    } catch (IOException e) {
+      // this should not be possible
+      throw new Error(e);
+    }
+    return out.toString();
+  }
+
+  /**
+   * Loads the HTMLTemplate from the stream and closes the stream.
+   * @param stream the input stream to read the template from
+   * @return a HTMLTemplate constructed from the stream.
+   * @throws IOException if there is a problem reading the stream
+   * @throws ParseException if there is a problem constructing the HTMLTemplate
+   */
+  public static HTMLTemplate load(InputStream stream) throws IOException, ParseException {
     Reader reader = null;
     try {
       Charset cs = Charset.forName("UTF-8");
@@ -162,15 +255,37 @@ public final class HTMLTemplate {
     }
   }
 
+  /**
+   * Loads the HTMLTemplate from the file
+   * @param file the file to read the template from
+   * @return a HTMLTemplate constructed from the file.
+   * @throws IOException if there is a problem reading the file
+   * @throws ParseException if there is a problem constructing the HTMLTemplate
+   */
+  public static HTMLTemplate load(File file) throws IOException, ParseException {
+    return HTMLTemplate.load(new FileInputStream(file));
+  }
+
+  /**
+   * Loads the HTMLTemplate from the path
+   * @param path the file to read the template from
+   * @return a HTMLTemplate constructed from the file.
+   * @throws IOException if there is a problem reading the file
+   * @throws ParseException if there is a problem constructing the HTMLTemplate
+   */
+  public static HTMLTemplate load(String path) throws IOException, ParseException {
+    return HTMLTemplate.load(new FileInputStream(path));
+  }
+
   /*
    * This keeps track of the location of a parsing tag
    */
   private static class SubPos implements Comparable<SubPos> {
-    public final String name;
-    public final int start;
-    public final int end;
-    public final boolean open;
-    public final boolean close;
+    public final String name; // tag name
+    public final int start; // start offset inclusive
+    public final int end; // end offset exclusive
+    public final boolean open; // is it a open tag
+    public final boolean close; // is it a close tag
     public SubPos(String name, int start, int end, boolean open, boolean close) {
       this.name = name;
       this.start = start;
@@ -189,8 +304,8 @@ public final class HTMLTemplate {
    * the tag that started it.
    */
   private static class SubTemplate {
-    public final SubPos pos;
-    public final HTMLTemplate template;
+    public final SubPos pos; // starting position in the file
+    public final HTMLTemplate template; // the template
 
     public SubTemplate(SubPos pos) {
       this.pos = pos;
