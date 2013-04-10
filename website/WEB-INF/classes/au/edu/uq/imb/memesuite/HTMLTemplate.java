@@ -18,13 +18,18 @@ import java.util.regex.*;
  * Where "${name}" is shorthand for "<!--{name/}-->" which is shorthand for
  * "<!--{name}--><!--{/name}-->"
  *
- * Note that sub template names may not be repeated in the same template frame.
+ * When subtemplate names are repeated in the same frame of reference only
+ * the first instance is accessable by getSub and all latter instances
+ * must be empty templates. Any substitutions for that name will be made to all
+ * replicates.
  *
  * To avoid parsing problems template names must not contain '{', '/' or '}'
  * though it is strongly suggested that you stick to alpha-numeric names.
  * 
  */
 public final class HTMLTemplate {
+  /** The name given to a subtemplate or empty string for the top-level template */
+  private String name;
   /** The complete original template data */
   private String data;
   /** A list of strings and HTMLTemplate objects in the order they must be output */
@@ -32,16 +37,15 @@ public final class HTMLTemplate {
   /** A lookup for all the sub templates */
   private Map<String,HTMLTemplate> subs;
 
-  private HTMLTemplate() {
-    this.data = "";
+  private HTMLTemplate(String name, String data) {
+    this.name = name;
+    this.data = data;
     this.parts = new LinkedList<Object>();
     this.subs = new TreeMap<String, HTMLTemplate>();
   }
 
   public HTMLTemplate(String data) throws ParseException {
-    this.data = data;
-    this.parts = new LinkedList<Object>();
-    this.subs = new TreeMap<String,HTMLTemplate>();
+    this("", data);
     // parse the template
     List<SubPos> positions = new ArrayList<SubPos>();
     // find position indicators of different types
@@ -53,12 +57,10 @@ public final class HTMLTemplate {
     }
     m = Pattern.compile("<!--\\{(/?)([^\\{\\}/]+)(/?)\\}-->").matcher(this.data);
     while (m.find()) {
-      boolean open = m.group(1).equals("/");
-      boolean close = m.group(3).equals("/");
-      if (open && close) {
-        open = false;
-        close = false;
-      }
+      boolean slashBefore = m.group(1).equals("/");
+      boolean slashAfter = m.group(3).equals("/");
+      boolean open = !slashBefore && !slashAfter;
+      boolean close = slashBefore && !slashAfter;
       positions.add(new SubPos(m.group(2), m.regionStart(), m.regionEnd(), open, close));
     }
     Collections.sort(positions);
@@ -68,15 +70,11 @@ public final class HTMLTemplate {
     int offset = 0;
     for (int i = 0; i < positions.size(); i++) {
       SubPos pos = positions.get(i);
+      if (pos.start > offset) {
+        current.parts.add(data.substring(offset, pos.start));
+        offset = pos.end;
+      }
       if (pos.open) {
-        if (pos.start > offset) {
-          current.parts.add(data.substring(offset, pos.start));
-          offset = pos.end;
-        }
-        if (current.subs.containsKey(pos.name)) {
-          throw new ParseException("Duplicate subtemplate name {" +
-              pos.name + "}", pos.start);
-        }
         SubTemplate sub = new SubTemplate(pos);
         stack.push(sub);
         current = sub.template;
@@ -92,20 +90,23 @@ public final class HTMLTemplate {
         }
         sub.template.data = data.substring(sub.pos.end, pos.start);
         current = (stack.isEmpty() ? this : stack.peek().template);
-        current.parts.add(sub.template);
-        current.subs.put(sub.pos.name, sub.template);
+        HTMLTemplate template = current.subs.get(sub.pos.name);
+        if (template == null) {
+          template = sub.template;
+          current.subs.put(template.name, template);
+        } else if (sub.template.parts.size() > 0) {
+          throw new ParseException("Non-empty subtemplate with duplicate name {" +
+              sub.pos.name + "}", sub.pos.start);
+        }
+        current.parts.add(template);
       } else {
-        if (pos.start > offset) {
-          current.parts.add(data.substring(offset, pos.start));
-          offset = pos.end;
+        // only keep a reference to the first template of this name
+        HTMLTemplate template = current.subs.get(pos.name);
+        if (template == null) {
+          template = new HTMLTemplate(pos.name, "");
+          current.subs.put(pos.name, template);
         }
-        if (current.subs.containsKey(pos.name)) {
-          throw new ParseException("Duplicate subtemplate name {" +
-              pos.name + "}", pos.start);
-        }
-        HTMLTemplate emptyTemplate = new HTMLTemplate();
-        current.parts.add(emptyTemplate);
-        current.subs.put(pos.name, emptyTemplate);
+        current.parts.add(template);
       }
     }
     if (!stack.isEmpty()) {
@@ -193,7 +194,7 @@ public final class HTMLTemplate {
 
     public SubTemplate(SubPos pos) {
       this.pos = pos;
-      this.template = new HTMLTemplate();
+      this.template = new HTMLTemplate(pos.name, "");
     }
   }
 }
