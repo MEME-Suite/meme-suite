@@ -231,7 +231,7 @@ public class WebUtils {
         originalName = getPartFilename(filePart);
         reader = new BufferedReader(new InputStreamReader(filePart.getInputStream(), "UTF-8"));
       }
-      sequencesFile = File.createTempFile("uploaded_sequences", "fa");
+      sequencesFile = File.createTempFile("uploaded_sequences_", ".fa");
       writer = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(sequencesFile), "UTF-8"));
       FastaParser.parse(reader, new FastaWritingHandler(writer, 100, 0, 0, stats));
       writer.close();

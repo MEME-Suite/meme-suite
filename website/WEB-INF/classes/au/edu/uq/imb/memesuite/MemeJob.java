@@ -1,4 +1,6 @@
+package au.edu.uq.imb.memesuite;
+
+
 public class MemeJob {
-  boolean isDiscr;
-  InputStream sequences;
+  public boolean isDiscr;
 }

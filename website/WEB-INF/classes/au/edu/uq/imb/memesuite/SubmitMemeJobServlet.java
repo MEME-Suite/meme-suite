@@ -1,49 +1,19 @@
 package au.edu.uq.imb.memesuite;
 
-import java.io.File;
-import java.io.InputStream;
-import java.io.FileInputStream;
-import java.io.StringWriter;
-
+import java.io.*;
+import java.net.MalformedURLException;
 import java.net.URL;
+import java.util.*;
 
 import javax.servlet.*;
 import javax.servlet.http.*;
 
-import java.util.Vector;
-
-import javax.activation.DataHandler;
-import javax.activation.FileDataSource;
-
-import javax.xml.rpc.Stub;
-
-import org.apache.axis.client.Call;
-import org.apache.axis.client.AxisClient;
-import org.apache.axis.SimpleTargetedChain;
-import org.apache.axis.configuration.SimpleProvider;
-import org.apache.axis.description.TypeDesc;
-import org.apache.axis.encoding.SerializationContext;
-import org.apache.axis.MessageContext;
-import org.apache.axis.types.URI;
-
-import org.globus.gram.GramJob;
-import org.globus.axis.util.Util;
-import org.globus.axis.gsi.GSIConstants;
-import org.globus.axis.transport.GSIHTTPSender;
-import org.globus.axis.transport.HTTPSSender;
-import org.globus.axis.gsi.GSIConstants;
-import org.globus.gsi.gssapi.auth.IdentityAuthorization;
-
-import org.ietf.jgss.GSSCredential;
-import org.gridforum.jgss.ExtendedGSSManager;
-import org.gridforum.jgss.ExtendedGSSCredential;
-
-@MultipartConfig
 public class SubmitMemeJobServlet extends HttpServlet {
   private URL serviceURL;
   private boolean httpsInUse;
   private String serverDN;
 
+  @Override
   public void init() throws ServletException {
     Properties config = new Properties();
     InputStream inStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("MemeSuite.properties");
@@ -87,7 +57,14 @@ public class SubmitMemeJobServlet extends HttpServlet {
   }
 
   @Override
-  public void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
+  public void doPost(HttpServletRequest request, HttpServletResponse response) 
+      throws IOException, ServletException {
+
+  }
+
+  private void submitOpalJob() {
+    //TODO
+    /*
     AppServiceLocator asl = new AppServiceLocator();
     if (this.httpsInUse) {
       SimpleProvider provider = new SimpleProvider();        
@@ -184,8 +161,6 @@ public class SubmitMemeJobServlet extends HttpServlet {
                        "\tCode: " + status.getCode() + "\n" +
                        "\tMessage: " + status.getMessage() + "\n" +
                        "\tOutput Base URL: " + status.getBaseURL());
-
-
+    */
   }
-
 }

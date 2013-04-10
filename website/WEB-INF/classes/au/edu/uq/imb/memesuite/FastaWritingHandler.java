@@ -1,5 +1,6 @@
 package au.edu.uq.imb.memesuite;
 
+import java.io.Flushable;
 import java.io.Writer;
 import java.io.IOException;
 
@@ -13,6 +14,7 @@ public class FastaWritingHandler implements FastaHandler {
   private int outIdLen;
   private int outDescLen;
   private int outLineLen;
+  private boolean firstSequence;
 
   public FastaWritingHandler(Writer output, int sequenceLineLength,
       int maximumIdentifierLength, int maximumDescriptionLength, SequenceStat stats) {
@@ -21,9 +23,13 @@ public class FastaWritingHandler implements FastaHandler {
     this.idLen = maximumIdentifierLength;
     this.descLen = maximumDescriptionLength;
     this.stats = stats;
+    this.firstSequence = true;
   }
   
   public void identifier(char[] ch, int start, int length) throws FastaException {
+    if (ch == null) throw new IllegalArgumentException("Argument ch is null");
+    if (start < 0 || start > ch.length) throw new IllegalArgumentException("Argument start invalid.");
+    if (length < 0 || (start + length) > ch.length) throw new IllegalArgumentException("Argument length invalid.");
     try {
       int len = (this.idLen <= 0 ? length : Math.min(length, this.idLen - this.outIdLen));
       if (len > 0) {
@@ -36,12 +42,15 @@ public class FastaWritingHandler implements FastaHandler {
   }
 
   public void description(char[] ch, int start, int length) throws FastaException {
+    if (ch == null) throw new IllegalArgumentException("Argument ch is null");
+    if (start < 0 || start > ch.length) throw new IllegalArgumentException("Argument start invalid.");
+    if (length < 0 || (start + length) > ch.length) throw new IllegalArgumentException("Argument length invalid.");
     try {
       if (this.outDescLen == 0 && length > 0) this.out.write(' ');
       int len = (this.descLen <= 0 ? length : Math.min(length, this.descLen - this.outDescLen));
       if (len > 0) {
         this.out.write(ch, start, len);
-        this.outIdLen += len;
+        this.outDescLen += len;
       }
     } catch (IOException e) {
       throw new FastaException(e);
@@ -49,6 +58,9 @@ public class FastaWritingHandler implements FastaHandler {
   }
 
   public void sequence(char[] ch, int start, int length) throws FastaException {
+    if (ch == null) throw new IllegalArgumentException("Argument ch is null");
+    if (start < 0 || start > ch.length) throw new IllegalArgumentException("Argument start invalid.");
+    if (length < 0 || (start + length) > ch.length) throw new IllegalArgumentException("Argument length invalid.");
     if (this.stats != null) this.stats.addSeqPart(ch, start, length);
     try {
       if (!this.outSeqStart) {
@@ -85,6 +97,8 @@ public class FastaWritingHandler implements FastaHandler {
 
   public void startSequence() throws FastaException { 
     try {
+      if (!this.firstSequence) this.out.write('\n');
+      this.firstSequence = false;
       this.out.write('>');
       this.outIdLen = 0;
       this.outDescLen = 0;
@@ -106,5 +120,13 @@ public class FastaWritingHandler implements FastaHandler {
 
   // unused
   public void startFasta() throws FastaException { }
-  public void endFasta() throws FastaException { }
+  public void endFasta() throws FastaException { 
+    if (this.out instanceof Flushable) {
+      try {
+        ((Flushable)this.out).flush();
+      } catch (IOException e) {
+        throw new FastaException(e);
+      }
+    }
+  }
 }

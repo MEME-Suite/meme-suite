@@ -101,6 +101,10 @@ public class FastaParser {
   private class ProcessStart implements FastaState {
     private boolean errorCharsBeforeStart;
     public int process(char[] buffer, int start, int length) throws FastaException {
+      if (buffer == null) throw new IllegalArgumentException("Buffer was not defined");
+      if (start < 0 || start > buffer.length) throw new IllegalArgumentException("Bad start value");
+      if (length < 0) throw new IllegalArgumentException("Bad length value");
+      if ((start + length) > buffer.length) throw new IllegalArgumentException("Bad array range");
       int end = start + length;
       int i;
       for (i = start; i < end; i++) {
@@ -124,6 +128,10 @@ public class FastaParser {
 
   private class ProcessName implements FastaState {
     public int process(char[] buffer, int start, int length) throws FastaException {
+      if (buffer == null) throw new IllegalArgumentException("Buffer was not defined");
+      if (start < 0 || start > buffer.length) throw new IllegalArgumentException("Bad start value");
+      if (length < 0) throw new IllegalArgumentException("Bad length value");
+      if ((start + length) > buffer.length) throw new IllegalArgumentException("Bad array range");
       int end = start + length;
       int i;
       for (i = start; i < end; i++) {
@@ -132,7 +140,11 @@ public class FastaParser {
         if (Character.isWhitespace(buffer[i])) {
           // pass the final bit of the name to the callback
           if (i > start) FastaParser.this.fh.identifier(buffer, start, i - start);
-          FastaParser.this.state = FastaParser.this.STATE_DESCRIPTION;
+          if (FastaParser.this.prevNl) {
+            FastaParser.this.state = FastaParser.this.STATE_SEQUENCE;
+          } else {
+            FastaParser.this.state = FastaParser.this.STATE_DESCRIPTION;
+          }
           return i - start + 1;
         }
       }
@@ -144,12 +156,16 @@ public class FastaParser {
 
   private class ProcessDescription implements FastaState {
     public int process(char[] buffer, int start, int length) throws FastaException {
+      if (buffer == null) throw new IllegalArgumentException("Buffer was not defined");
+      if (start < 0 || start > buffer.length) throw new IllegalArgumentException("Bad start value");
+      if (length < 0) throw new IllegalArgumentException("Bad length value");
+      if ((start + length) > buffer.length) throw new IllegalArgumentException("Bad array range");
       int end = start + length;
       int i;
       for (i = start; i < end; i++) {
         FastaParser.this.updateColumn(buffer[i]);
         if (FastaParser.this.prevNl) {
-          if ((i - 1) > start) FastaParser.this.fh.description(buffer, start, i - start - 1);
+          if (i > start) FastaParser.this.fh.description(buffer, start, i - start);
           FastaParser.this.state = FastaParser.this.STATE_SEQUENCE;
           return i - start + 1;
         }
@@ -162,6 +178,11 @@ public class FastaParser {
   private class ProcessSequence implements FastaState {
     private boolean errorUnsupportedChars;
     public int process(char[] buffer, int start, int length) throws FastaException {
+      if (buffer == null) throw new IllegalArgumentException("Buffer was not defined");
+      if (start < 0 || start > buffer.length) throw new IllegalArgumentException("Bad start value");
+      if (length < 0) throw new IllegalArgumentException("Bad length value");
+      if ((start + length) > buffer.length) throw new IllegalArgumentException("Bad array range");
+
       int end = start + length;
       int i;
       int segStart = -1;
@@ -199,7 +220,7 @@ public class FastaParser {
         }
       }
       if (segStart != -1) {
-        FastaParser.this.fh.sequence(buffer, segStart, length - segStart);
+        FastaParser.this.fh.sequence(buffer, segStart, length - (segStart - start));
       }
       return length;
     }

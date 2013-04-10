@@ -11,6 +11,17 @@
       <servlet-class>HelloServlet</servlet-class>
    </servlet>
    -->
+  <servlet>
+    <servlet-name>SubmitMemeJob</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.SubmitMemeJobServlet</servlet-class>
+    <multipart-config>
+      <location>/tmp</location>
+      <max-file-size>2097152</max-file-size> <!-- 2MB -->
+      <max-request-size>5242880</max-request-size> <!-- 5MB -->
+      <file-size-threshold>5120</file-size-threshold> <!-- 5KB buffer -->
+    </multipart-config>
+  </servlet>
+
    <!-- Note: All <servlet> elements MUST be grouped together and
          placed IN FRONT of the <servlet-mapping> elements -->
 
@@ -20,4 +31,8 @@
       <url-pattern>/sayhello</url-pattern>
    </servlet-mapping>
    -->
+   <servlet-mapping>
+     <servlet-name>SubmitMemeJob</servlet-name>
+     <url-pattern>/meme.jsp</url-pattern>
+   </servlet-mapping>
 </web-app>
