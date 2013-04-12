@@ -15,21 +15,40 @@
   </target>
 
   <target name="build" depends="compile">
-    <war destfile="meme.war" webxml="${web.dir}/web.xml">
+    <war destfile="meme.war" webxml="website/web.xml">
       <fileset dir="website">
-        <include name="**/*.*"/>
-        <exclude name="web.xml"/>
-        <exclude name="src"/>
-        <exclude name="templates"/>
+        <include name="*.html"/>
+        <include name="*.js"/>
+        <include name="*.css"/>
+        <include name="images/*.png"/>
+        <include name="images/*.jpg"/>
       </fileset>
-      <fileset dir="." includes="doc/**/*.*"/>
+      <fileset dir="website/alternate">
+        <include name="doc/menu-path.js"/>
+      </fileset>
+      <fileset dir=".">
+        <include name="doc/*.pdf"/>
+        <include name="doc/*.html"/>
+        <include name="doc/*.js"/>
+        <include name="doc/*.css"/>
+        <include name="doc/images/*.png"/>
+        <include name="doc/images/*.jpg"/>
+        <include name="doc/images/*.gif"/>
+        <include name="doc/examples/*.fa"/>
+        <include name="doc/examples/*.dna"/>
+        <include name="doc/examples/*.protein"/>
+        <include name="doc/examples/*.seq"/>
+        <include name="doc/examples/*.meme-io"/>
+        <include name="doc/examples/*/*.*"/>
+        <exclude name="doc/menu-path.js"/>
+      </fileset>
       <classes dir="website/src">
         <include name="**/*.class"/>
         <include name="**/*.properties"/>
         <exclude name="**/Test*.class"/>
       </classes>
       <webinf dir="website">
-        <include name="templates/*.tmpl"/>
+        <include name="templates/*.*"/>
       </webinf>
     </war>
   </target>
@@ -44,6 +63,7 @@
       <include name="*.html"/>
       <include name="*.js"/>
       <include name="*.css"/>
+      <include name="alternate/**/*.*"/>
       <include name="images/*.png"/>
       <include name="images/*.jpg"/>
       <include name="src/**/*.java"/>

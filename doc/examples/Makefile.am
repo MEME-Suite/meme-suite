@@ -25,12 +25,9 @@ EXAMPLES = \
 # load the EXAMPLE_OUTPUT_FILES variable
 include examples.mk
 
-if WEBSITE
-exdir = $(WEBDIR)/doc/examples
-else
+if ! WEBSITE
 exdir = $(prefix)/doc/examples
+nobase_dist_ex_DATA = $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES)
 endif
 
-nobase_dist_ex_DATA = $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES)
-
-EXTRA_DIST = examples.mk
+EXTRA_DIST = examples.mk $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES)

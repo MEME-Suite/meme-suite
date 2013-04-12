@@ -24,9 +24,7 @@ ARCHIVE_REVISION:
 	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{node}\n" > ARCHIVE_REVISION
 
 install-data-hook: dbdir
-if WEBSITE
 	$(ANT) install
-endif
 if WEBSERVICE
 	@echo "*******************************************************************************"
 	@echo "*********** Remember to run 'make deploy' to deploy the webservice. ***********"
@@ -37,9 +35,7 @@ dbdir:
 	mkdir -p $(MEME_DB)
 
 all-local:
-if WEBSITE
 	$(ANT) build
-endif
 
 install-data-local:
 	mkdir -p $(MEME_LOGS)

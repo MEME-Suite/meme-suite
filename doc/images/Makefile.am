@@ -49,12 +49,9 @@ OTHER_IMAGES = \
 
 MEME_IMAGES = $(PROGRAM_ICONS) $(PROGRAM_LOGOS) $(OTHER_IMAGES)
 
-if WEBSITE
-memeimgdir = $(WEBDIR)/doc/images
-else
+if ! WEBSITE
 memeimgdir = $(prefix)/doc/images
-endif
-
 memeimg_DATA = $(MEME_IMAGES)
+endif
 
 EXTRA_DIST = $(MEME_IMAGES)

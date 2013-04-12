@@ -3,6 +3,7 @@ package au.edu.uq.imb.memesuite;
 import java.io.*;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.text.ParseException;
 import java.util.*;
 
 import javax.servlet.*;
@@ -10,6 +11,7 @@ import javax.servlet.http.*;
 
 public class SubmitMemeJobServlet extends HttpServlet {
   private HTMLTemplate template;
+  private String version;
   private URL serviceURL;
   private boolean httpsInUse;
   private String serverDN;
@@ -30,8 +32,8 @@ public class SubmitMemeJobServlet extends HttpServlet {
     } catch (IllegalArgumentException e) {
       throw new ServletException(e);
     }
-    String version = config.getProperty("version");
-    if (version == null) {
+    this.version = config.getProperty("version");
+    if (this.version == null) {
       throw new UnavailableException("The MEME Suite version string is " +
         "required by this servlet. It should be listed in the file " +
         "\"MemeSuite.properties\".");
@@ -43,25 +45,34 @@ public class SubmitMemeJobServlet extends HttpServlet {
         "\"MemeSuite.properties\".");
     }
     try {
-      this.serviceURL = new URL(new URL(services), "MEME_" + version);
+      this.serviceURL = new URL(new URL(services), "MEME_" + this.version);
     } catch (MalformedURLException e) {
       throw new ServletException("The service URL could not be constructed " +
         "from the provided parts.", e);
     }
     this.httpsInUse = this.serviceURL.getProtocol().equalsIgnoreCase("https");
     this.serverDN = config.getProperty("server_dn", "/C=US/O=nbcr/OU=sdsc/CN=apbs_service");
-    this.template = HTMLTemplate.load(this.getServletContext().getResourceAsStream("/templates/meme.tmpl"));
+    try {
+      this.template = HTMLTemplate.load(this.getServletContext().getResourceAsStream("/WEB-INF/templates/meme.tmpl"));
+    } catch (IOException e) {
+      throw new ServletException("Unable to read template file", e);
+    } catch (ParseException e) {
+      throw new ServletException("Template file contains errors.", e);
+    }
   }
 
   @Override
   public void doGet(HttpServletRequest request, HttpServletResponse response)
       throws IOException, ServletException {
+    response.setContentType("text/html");
+    this.template.toSub().set("version", this.version).output(response.getWriter());
   }
 
   @Override
   public void doPost(HttpServletRequest request, HttpServletResponse response) 
       throws IOException, ServletException {
-
+    response.setContentType("text/html");
+    this.template.toSub().set("version", this.version).output(response.getWriter());
   }
 
   private void submitOpalJob() {

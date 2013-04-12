@@ -33,6 +33,6 @@
    -->
    <servlet-mapping>
      <servlet-name>SubmitMemeJob</servlet-name>
-     <url-pattern>/meme.jsp</url-pattern>
+     <url-pattern>/tools/meme</url-pattern>
    </servlet-mapping>
 </web-app>

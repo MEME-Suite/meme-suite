@@ -11,8 +11,7 @@
 #####################################################################
 #  This is the Makefile for the documentation directory.
 #####################################################################
-
-SUBDIRS = examples images .
+SUBDIRS = examples images
 
 SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
           -e 's%\@CONTACT\@%$(CONTACT)%g' \
@@ -108,6 +107,7 @@ COMMON_DOC = \
   menu.css \
   menu.js \
   menu-data.js \
+  menu-path.js \
   mhmme.html \
   mhmm.html \
   mhmm2html.html \
@@ -143,21 +143,13 @@ COMMON_DOC = \
   transfac-format.html \
   uniprobe2meme.html
 
-# Set installation location for doc files.
-MENU_PATH_ALL = menu-path.js menu-path-web.js
-if WEBSITE
-MEME_DOC_DIR = $(WEBDIR)/doc
-MENU_PATH = menu-path-web.js
-install-data-hook:
-	mv $(WEBDIR)/doc/menu-path-web.js $(WEBDIR)/doc/menu-path.js
 
-else
-MEME_DOC_DIR = $(prefix)/doc
-MENU_PATH = menu-path.js
+BUILT_SOURCES = $(COMMON_BUILT_DOC)
+
+if ! WEBSITE
+memedocdir = $(prefix)/doc
+memedoc_DATA =  $(COMMON_DOC) $(COMMON_BUILT_DOC) $(SYMLINK_FILES)
 endif
 
-memedocdir = $(MEME_DOC_DIR)
-memedoc_DATA =  $(COMMON_DOC) $(MENU_PATH) $(COMMON_BUILT_DOC) $(SYMLINK_FILES)
-
 CLEANFILES = $(COMMON_BUILT_DOC) 
-EXTRA_DIST = $(COMMON_IN_FILES) $(COMMON_DOC) $(MENU_PATH_ALL) $(SYMLINK_FILES)
+EXTRA_DIST = $(COMMON_IN_FILES) $(COMMON_DOC) $(SYMLINK_FILES)
