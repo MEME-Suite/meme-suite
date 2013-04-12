@@ -9,6 +9,7 @@ import javax.servlet.*;
 import javax.servlet.http.*;
 
 public class SubmitMemeJobServlet extends HttpServlet {
+  private HTMLTemplate template;
   private URL serviceURL;
   private boolean httpsInUse;
   private String serverDN;
@@ -49,6 +50,7 @@ public class SubmitMemeJobServlet extends HttpServlet {
     }
     this.httpsInUse = this.serviceURL.getProtocol().equalsIgnoreCase("https");
     this.serverDN = config.getProperty("server_dn", "/C=US/O=nbcr/OU=sdsc/CN=apbs_service");
+    this.template = HTMLTemplate.load(this.getServletContext().getResourceAsStream("/templates/meme.tmpl"));
   }
 
   @Override

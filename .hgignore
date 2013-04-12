@@ -7,6 +7,7 @@ tags
 *.log
 *.pyc
 *.sed
+*.class
 
 syntax: regexp
 # dir: .
@@ -23,6 +24,7 @@ syntax: regexp
 ^libtool$
 ^meme_\d+\.\d+\.\d+\.tar\.gz$
 ^stamp-h1$
+^website\.mk$
 
 # dir: doc
 # generated html
@@ -165,7 +167,3 @@ logging.conf
 ^tests/results$
 
 # dir: website
-^website/cgi-bin/.*\.cgi$
-^website/cgi-bin/OpalServices\.pm$
-^website/cgi-bin/OpalTypes\.pm$
-^website/WEB-INF/classes/.*\.class$

@@ -526,10 +526,7 @@ AC_CONFIG_FILES([Makefile \
     tests/scaffold/Makefile \
     tests/spamo/Makefile \
     tests/tomtom/Makefile \
-    tests/web/Makefile \
-    website/Makefile \
-    website/cgi-bin/Makefile \
-    website/images/Makefile])
+    tests/web/Makefile])
 AC_OUTPUT
 
 # Raise warning if convert utility can't be found.

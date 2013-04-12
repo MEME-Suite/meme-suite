@@ -5,7 +5,8 @@ import java.io.StringWriter;
 import java.io.Writer;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
+import java.util.SortedMap;
+import java.util.Map.Entry;
 import java.util.TreeMap;
 
 /**
@@ -21,17 +22,17 @@ import java.util.TreeMap;
  *  List&lt;HTMLSub&gt; people = new ArrayList&lt;HTMLSub&gt;();
  *  HTMLSub person = tmpl.getSub("person");
  *  for (int i = 0; i &lt; people.length; i++) {
- *    people.add(person.set("name", names[i]).clone());
+ *    people.add(person.set("name", names[i]).copy());
  *  }
  *  tmpl.set("person", people);
  *  tmpl.output(new BufferedWriter(new OutputStreamWriter(System.out)));
  * </code>
  */
-public class HTMLSub {
+public class HTMLSub implements Cloneable {
   /** the template that substitutions are made into */
   protected HTMLTemplate template;
   /** the replacements for subtemplates */
-  protected Map<String,Object> replacements;
+  protected SortedMap<String,Object> replacements;
 
   /**
    * Construct a HTMLSub based on a HTMLTemplate so the output
@@ -41,6 +42,29 @@ public class HTMLSub {
   public HTMLSub(HTMLTemplate template) {
     this.template = template;
     this.replacements = new TreeMap<String,Object>();
+  }
+
+  /**
+   * Copy constructor, copies nested HTMLSub objects too.
+   */
+  public HTMLSub(HTMLSub sibling) {
+    this.template = sibling.template;
+    this.replacements = new TreeMap<String,Object>(sibling.replacements);
+    for (Entry<String,Object> item : sibling.replacements.entrySet()) {
+      Object oSub = item.getValue();
+      if (oSub instanceof HTMLSub) {
+        this.replacements.put(item.getKey(), ((HTMLSub)oSub).copy());
+      }
+      // any other types should be imutable
+    }
+  }
+
+  /**
+   * Copys all nested HTMLSub objects.
+   * @return a copy of the current object
+   */
+  public HTMLSub copy() {
+    return new HTMLSub(this);
   }
 
   /**

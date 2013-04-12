@@ -61,7 +61,7 @@ public final class HTMLTemplate {
     Matcher m;
     m = Pattern.compile("\\$\\{([^\\{\\}/]+)\\}").matcher(this.data);
     while (m.find()) {
-      positions.add(new SubPos(m.group(1), m.regionStart(), m.regionEnd(), false, false));
+      positions.add(new SubPos(m.group(1), m.start(), m.end(), false, false));
     }
     m = Pattern.compile("<!--\\{(/?)([^\\{\\}/]+)(/?)\\}-->").matcher(this.data);
     while (m.find()) {
@@ -80,8 +80,8 @@ public final class HTMLTemplate {
       SubPos pos = positions.get(i);
       if (pos.start > offset) {
         current.parts.add(data.substring(offset, pos.start));
-        offset = pos.end;
       }
+      offset = pos.end;
       if (pos.open) {
         SubTemplate sub = new SubTemplate(pos);
         stack.push(sub);
@@ -296,6 +296,26 @@ public final class HTMLTemplate {
 
     public int compareTo(SubPos other) {
       return this.start - other.start;
+    }
+
+    /*
+     * For debugging print out all the properties
+     */
+    @Override
+    public String toString() {
+      StringBuilder strb = new StringBuilder();
+      strb.append("SubPos.[name={");
+      strb.append(this.name);
+      strb.append("},start=");
+      strb.append(this.start);
+      strb.append(",end=");
+      strb.append(this.end);
+      strb.append(",open=");
+      strb.append(this.open);
+      strb.append(",close=");
+      strb.append(this.close);
+      strb.append("]");
+      return strb.toString();
     }
   }
 

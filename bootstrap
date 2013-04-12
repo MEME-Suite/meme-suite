@@ -81,7 +81,8 @@ tar -xz -C doc/examples -f $tmp/examples.tgz
 # remove temporary directory
 echo "Removing the temporary directory"
 rm -r $tmp
-
+# Create listing of website files
+ant generate-web-file-list
 # create Makefile.in files
 autoheader
 automake -a -c 

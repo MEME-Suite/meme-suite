@@ -1,10 +1,8 @@
 <div class="top_footer">
-  <div class="left_footer">Version <!-- TMPL_VAR NAME=version --></div>
-  <div class="right_footer">Powered by <a href="http://opal.nbcr.net/"
-  >Opal</a></div>
+  <div class="left_footer">Version <!--{version/}--></div>
+  <div class="right_footer">Powered by <a href="http://opal.nbcr.net/">Opal</a></div>
   <div class="middle_footer">Please send comments and questions to: 
-  <a href="mailto:<!-- TMPL_VAR NAME=help_email -->"
-  ><!-- TMPL_VAR NAME=help_email ESCAPE=HTML --></a></div>
+    <a href="mailto:${help_email}"><!--{help_email}--><!--{/help_email}--></a></div>
 </div>
 <hr>
 <div class="bottom_footer">
