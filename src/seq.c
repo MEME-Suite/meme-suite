@@ -23,8 +23,9 @@ const static long BG_CALC_CHUNK = LONG_MAX;
 struct seq {
   char  name[MAX_SEQ_NAME + 1];     // Sequence ID.
   char  desc[MAX_SEQ_COMMENT + 1];  // Sequence description.
-  int   length;                 // Sequence length.
-  int   offset;                 // Offset from the start of complete sequence.
+  unsigned int length;              // Sequence length.
+  unsigned int offset;              // Offset from the start of complete sequence.
+  unsigned int starting_coord;      // Starting coord of the start of complete sequence.
   float weight;                 // Sequence weight.
   char* sequence;               // The actual sequence.
   int*  intseq;                 // The sequence in integer format.
@@ -64,7 +65,7 @@ struct bgcalc {
 SEQ_T* allocate_seq
   (char* name,
    char* description,
-   int   offset,
+   unsigned int offset,
    char* sequence)
 {
   SEQ_T* new_sequence;
@@ -93,6 +94,7 @@ SEQ_T* allocate_seq
   // Fill in the remaining fields.
   new_sequence->length = strlen(sequence);
   new_sequence->offset = offset;
+  new_sequence->starting_coord = offset;
   new_sequence->weight = 1.0;
   new_sequence->intseq = NULL;
   new_sequence->gc = NULL;
@@ -118,18 +120,30 @@ char* get_seq_description
   return(a_sequence->desc);
 }
 
-int get_seq_length
+unsigned int get_seq_length
   (SEQ_T* a_sequence)
 {
   assert(a_sequence != NULL);
   return(a_sequence->length);
 }
 
-int get_seq_offset
+unsigned int get_seq_offset
   (SEQ_T* a_sequence)
 {
   assert(a_sequence != NULL);
   return(a_sequence->offset);
+}
+
+unsigned int_get_seq_starting_coord(
+  SEQ_T* a_sequence
+){
+  return a_sequence->starting_coord;
+}
+void set_seq_starting_coord(
+  unsigned int start,
+  SEQ_T* a_sequence
+) {
+  a_sequence->starting_coord = start;
 }
 
 float get_seq_weight

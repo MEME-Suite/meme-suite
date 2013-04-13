@@ -45,6 +45,9 @@ struct data_block_reader {
   BOOLEAN_T (*go_to_next_sequence)(DATA_BLOCK_READER_T *reader);
 
   BOOLEAN_T (*get_seq_name)( DATA_BLOCK_READER_T *reader, char **sequence);
+
+  unsigned int (*get_current_position)(DATA_BLOCK_READER_T *reader);
+
 };
 
 
@@ -69,7 +72,8 @@ DATA_BLOCK_READER_T *new_data_block_reader(
   BOOLEAN_T (*get_seq_name)(
     DATA_BLOCK_READER_T *reader, 
     char **sequence
-  )
+  ),
+  unsigned int (*get_current_position)(DATA_BLOCK_READER_T *reader);
 );
 
 /******************************************************************************

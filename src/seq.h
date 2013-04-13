@@ -25,7 +25,7 @@ typedef struct bgcalc BGCALC_T;
 SEQ_T* allocate_seq
   (char* name,
    char* description,
-   int   offset,
+   unsigned int offset,
    char* sequence);
 
 /****************************************************************************
@@ -35,10 +35,15 @@ char* get_seq_name
   (SEQ_T* a_sequence);
 char* get_seq_description
   (SEQ_T* a_sequence);
-int get_seq_length
+unsigned int get_seq_length
   (SEQ_T* a_sequence);
-int get_seq_offset
+unsigned int get_seq_offset
   (SEQ_T* a_sequence);
+unsigned int get_seq_starting_coord
+  (SEQ_T* a_sequence);
+void set_seq_starting_coord
+  (unsigned int start,
+  SEQ_T* a_sequence);
 float get_seq_weight
   (SEQ_T* a_sequence);
 void set_seq_weight

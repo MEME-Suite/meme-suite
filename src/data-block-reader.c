@@ -32,7 +32,8 @@ DATA_BLOCK_READER_T *new_data_block_reader(
     DATA_BLOCK_T *data_block 
   ),
   BOOLEAN_T (*go_to_next_sequence)(DATA_BLOCK_READER_T *reader),
-  BOOLEAN_T (*get_seq_name)(DATA_BLOCK_READER_T *reader, char **sequence)
+  BOOLEAN_T (*get_seq_name)(DATA_BLOCK_READER_T *reader, char **sequence),
+  unsigned int (*get_current_position(DATA_BLOCK_READER_T *reader))
 ) {
   DATA_BLOCK_READER_T *reader = mm_malloc(sizeof(DATA_BLOCK_READER_T) * 1);
   reader->data = data;
@@ -43,6 +44,7 @@ DATA_BLOCK_READER_T *new_data_block_reader(
   reader->get_next_block = get_next_block;
   reader->go_to_next_sequence = go_to_next_sequence;
   reader->get_seq_name = get_seq_name;
+  reader->get_current_position = get_current_position;
   return reader;
 }
 

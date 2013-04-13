@@ -49,6 +49,9 @@ BOOLEAN_T get_seq_name_from_seq_reader_from_fasta(
   DATA_BLOCK_READER_T *reader, 
   char **name // OUT
 );
+unsigned int get_current_pos_from_seq_reader_from_fasta(
+  DATA_BLOCK_READER_T *reader
+);
 BOOLEAN_T go_to_next_sequence_in_seq_reader_from_fasta(
   DATA_BLOCK_READER_T *reader
 );
@@ -99,7 +102,8 @@ DATA_BLOCK_READER_T *new_seq_reader_from_fasta(
     seq_reader_from_fasta_is_eof,
     get_next_data_block_from_seq_reader_from_fasta,
     go_to_next_sequence_in_seq_reader_from_fasta,
-    get_seq_name_from_seq_reader_from_fasta
+    get_seq_name_from_seq_reader_from_fasta,
+    get_current_pos_from_seq_reader_from_fasta
   );
   return reader;
 }
@@ -602,6 +606,16 @@ BOOLEAN_T go_to_next_sequence_in_seq_reader_from_fasta(DATA_BLOCK_READER_T *read
     }
   }
   return result;
+}
+
+unsigned int get_current_pos_from_seq_reader_from_fasta(
+  DATA_BLOCK_READER_T *reader
+) {
+
+  SEQ_READER_FROM_FASTA_T *fasta_reader 
+    = (SEQ_READER_FROM_FASTA_T *) get_data_block_reader_data(reader);
+
+  return fasta_reader->current_position;
 }
 
 /******************************************************************************

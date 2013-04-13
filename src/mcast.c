@@ -520,9 +520,9 @@ static void mcast_read_and_score(
   BOOLEAN_T negatives_only, // Stream contains only negative examples.
   MHMM_T*   log_hmm,    // The HMM, with probs converted to logs.
   MHMMSCAN_OPTIONS_T *options, // MHMMSCAN options
-  BOOLEAN_T got_evd,        // Have distribution?
-  EVD_SET   evd_set,        // EVD data structure.
-  int       *num_seqs       // Number of sequences read.
+  BOOLEAN_T got_evd, // Have distribution?
+  EVD_SET   evd_set, // EVD data structure.
+  int       *num_seqs // Number of sequences read.
 ) {
 
   SEQ_T *sequence = NULL;      // Used if seq_file is NULL.
@@ -536,9 +536,20 @@ static void mcast_read_and_score(
 
   *num_seqs = 0;
 
-  fasta_reader->go_to_next_sequence(fasta_reader);
+  BOOLEAN_T got_seq = fasta_reader->go_to_next_sequence(fasta_reader);
+  if (got_seq == FALSE) {
+    die("Unable to read first sequence");
+  }
+  if (psp_reader) {
+    psp_reader->go_to_next_sequence(psp_reader);
+  }
   while (
-    read_one_fasta_segment_from_reader(log_hmm->alph, fasta_reader, options->max_chars, &sequence)
+    read_one_fasta_segment_from_reader(
+      log_hmm->alph,
+      fasta_reader,
+      options->max_chars, 
+      &sequence
+    )
   ) {
 
     BOOLEAN_T is_complete_seq = is_complete(sequence);
@@ -850,9 +861,20 @@ static void mcast_read_and_score(
       options->progress_every
     );
 
-    if (is_complete_seq && fasta_reader->go_to_next_sequence(fasta_reader) == FALSE) {
-      break;
+    if (is_complete_seq) {
+      got_seq = fasta_reader->go_to_next_sequence(fasta_reader); 
+      if (!got_seq) {
+        // Reached end of sequence data
+        break;
+      }
+      if (psp_reader) {
+        got_seq = psp_reader->go_to_next_sequence(psp_reader);
+        if (!got_seq) {
+          die("Ran out of priors before running out of sequence");
+        }
+      }
     }
+
   }
 
   //
@@ -1018,7 +1040,8 @@ static void mcast(
   int num_motifs,
   MOTIF_T *motifs,
   DATA_BLOCK_READER_T *fasta_reader,
-  DATA_BLOCK_READER_T *psp_reader
+  DATA_BLOCK_READER_T *psp_reader,
+  PRIOR_DIST_T *prior_dist
 ) {
 
   MHMM_T*   log_hmm;                 // The HMM, with probs converted to logs. 
@@ -1244,7 +1267,17 @@ int main(int argc, char* argv[]) {
   }
 
   // Read and score the sequences.
-  mcast(argc, argv, &options, hmm, num_motifs, motifs, fasta_reader, psp_reader);
+  mcast(
+    argc, 
+    argv, 
+    &options, 
+    hmm, 
+    num_motifs, 
+    motifs, 
+    fasta_reader, 
+    psp_reader, 
+    prior_dist
+  );
 
   // Cleanup
 
@@ -1252,6 +1285,15 @@ int main(int argc, char* argv[]) {
   free_array(background);
   free_mhmm(hmm);
   fasta_reader->close(fasta_reader);
+  free_data_block_reader(fasta_reader);
+  if (psp_reader) {
+    psp_reader->close(psp_reader);
+    free_data_block_reader(psp_reader);
+  }
+
+  if (prior_dist != NULL) {
+    free_prior_dist(prior_dist);
+  }
 
   return 0;
 
