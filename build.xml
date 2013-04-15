@@ -7,7 +7,7 @@
   <!-- these properties should be passed to ant using the "-Dkey=value" system -->
   <property name="version" value=""/>
   <property name="bin" value=""/>
-  <property name="opal_url" value=""/>
+  <property name="services" value=""/>
   <property name="contact" value=""/>
   <property name="dev_contact" value=""/>
 
@@ -20,7 +20,7 @@
     <echo message="Generating Properties File"/>
     <echo file="website/src/MemeSuite.properties">#Auto generated file
 version = ${version}
-opal_url = ${opal_url}
+services = ${services}
 bin = ${bin}
 contact = ${contact}
 dev_contact = ${dev_contact}</echo>
@@ -39,19 +39,19 @@ dev_contact = ${dev_contact}</echo>
     <war destfile="meme.war" webxml="website/web.xml">
       <fileset dir="website">
         <include name="*.html"/>
-        <include name="*.js"/>
-        <include name="*.css"/>
+        <include name="js/*.js"/>
+        <include name="css/*.css"/>
         <include name="images/*.png"/>
         <include name="images/*.jpg"/>
       </fileset>
       <fileset dir="website/alternate">
-        <include name="doc/menu-path.js"/>
+        <include name="doc/js/menu-path.js"/>
       </fileset>
       <fileset dir=".">
         <include name="doc/*.pdf"/>
         <include name="doc/*.html"/>
-        <include name="doc/*.js"/>
-        <include name="doc/*.css"/>
+        <include name="doc/js/*.js"/>
+        <include name="doc/css/*.css"/>
         <include name="doc/images/*.png"/>
         <include name="doc/images/*.jpg"/>
         <include name="doc/images/*.gif"/>
@@ -61,7 +61,7 @@ dev_contact = ${dev_contact}</echo>
         <include name="doc/examples/*.seq"/>
         <include name="doc/examples/*.meme-io"/>
         <include name="doc/examples/*/*.*"/>
-        <exclude name="doc/menu-path.js"/>
+        <exclude name="doc/js/menu-path.js"/>
       </fileset>
       <classes dir="website/src">
         <include name="**/*.class"/>
@@ -79,11 +79,12 @@ dev_contact = ${dev_contact}</echo>
   </target>
 
   <target name="generate-web-file-list">
+    <echo message="Generating list of website files for Automake"/>
     <property name="website.dir" value="${basedir}${file.separator}website"/>
     <fileset id="web-dist-set" dir="website">
       <include name="*.html"/>
-      <include name="*.js"/>
-      <include name="*.css"/>
+      <include name="js/*.js"/>
+      <include name="css/*.css"/>
       <include name="alternate/**/*.*"/>
       <include name="images/*.png"/>
       <include name="images/*.jpg"/>
