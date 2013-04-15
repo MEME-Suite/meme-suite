@@ -11,41 +11,14 @@
 #####################################################################
 #  This is the Makefile for the documentation directory.
 #####################################################################
-SUBDIRS = examples images
-
-SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
-          -e 's%\@CONTACT\@%$(CONTACT)%g' \
-          -e 's%\@DEV_CONTACT\@%$(DEV_CONTACT)%g' \
-          -e 's%\@URL\@%$(URL)%g' \
-          -e 's%\@PREV_URL\@%$(PREV_URL)%g' \
-          -e 's%\@PREV_VER\@%$(PREV_VER)%g' \
-          -e 's%\@NOTICES_URL\@%$(NOTICES_URL)%g'
-
-menu-configure.js: menu-configure.js.in Makefile
-	$(SED) $(SEDSPEC) $< > $@
+SUBDIRS = examples images css js
 
 copyright.html: copyright.html.in ../COPYING Makefile
 	$(SED) -e "/INSERT_COPYING_FILE/r ../COPYING" -e "/INSERT_COPYING_FILE/d" copyright.html.in > copyright.html
 
-# files linked from the etc directory
-SYMLINK_FILES = \
- centrimo_graph.js \
- delay_draw.js \
- eps_context.js \
- motif_logo.js \
- spamo_graph.js \
- utilities.js
-
-# Included in distribution, but not installed.
-COMMON_IN_FILES = \
-  menu-configure.js.in
-
-# Not included in distribution, but installed.
-COMMON_BUILT_DOC = \
-  menu-configure.js
 
 # Files Included in distribution and installed.
-COMMON_DOC = \
+NORMAL_FILES = \
   alphabets.html \
   alphtype.html \
   ama.html \
@@ -102,12 +75,7 @@ COMMON_DOC = \
   meme-chip.html \
   meme-format.html \
   meme-rename.html \
-  meme-suite.css \
   meme2meme.html \
-  menu.css \
-  menu.js \
-  menu-data.js \
-  menu-path.js \
   mhmme.html \
   mhmm.html \
   mhmm2html.html \
@@ -133,9 +101,7 @@ COMMON_DOC = \
   scpd2meme.html \
   scripting.html \
   shadow.html \
-  shared-doc.js \
   spamo.html \
-  style.css \
   taipale2meme.html \
   tamo2meme.html \
   tomtom.html \
@@ -143,13 +109,9 @@ COMMON_DOC = \
   transfac-format.html \
   uniprobe2meme.html
 
-
-BUILT_SOURCES = $(COMMON_BUILT_DOC)
-
 if ! WEBSITE
 memedocdir = $(prefix)/doc
-memedoc_DATA =  $(COMMON_DOC) $(COMMON_BUILT_DOC) $(SYMLINK_FILES)
+memedoc_DATA =  $(NORMAL_FILES)
 endif
 
-CLEANFILES = $(COMMON_BUILT_DOC) 
-EXTRA_DIST = $(COMMON_IN_FILES) $(COMMON_DOC) $(SYMLINK_FILES)
+EXTRA_DIST = $(NORMAL_FILES)

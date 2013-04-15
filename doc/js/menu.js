@@ -53,13 +53,14 @@ function load_menu(e) {
   var style = document.createElement('link');
   style.rel = 'stylesheet';
   style.type = 'text/css';
-  style.href = menu_base + 'menu.css';
+  style.href = menu_base + '../css/menu.css';
   head.appendChild(style);
 
   if (typeof menu_path_loaded === "undefined") {
+    // unlike the other files this is relative to the html file
     var path_script= document.createElement('script');
     path_script.type= 'text/javascript';
-    path_script.src= 'menu-path.js';
+    path_script.src= 'js/menu-path.js';
     head.appendChild(path_script);
   }
 

@@ -1,1 +1,0 @@
-../etc/motif_logo.js

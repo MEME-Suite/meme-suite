@@ -30,12 +30,14 @@ syntax: regexp
 # dir: doc
 # generated html
 ^doc/copyright\.html$
-^doc/menu-configure\.js$
 
 # dir: doc/examples
 ^doc/examples/examples\.mk$
 ^doc/examples/(centrimo|dreme|fimo|glam2|glam2scan|mast|mcast|meme|memechip|spamo|tomtom)_example_output_files/.*$
 ^doc/examples/examples\.tgz$
+
+# dir: doc/js
+^doc/js/menu-configure\.js$
 
 # dir: etc
 # generated databases

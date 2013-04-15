@@ -486,10 +486,12 @@ AC_SUBST(OPAL_XML)
 
 AC_CONFIG_FILES([Makefile \
     doc/Makefile \
+    doc/css/Makefile \
     doc/examples/Makefile \
     doc/examples/compute_prior_dist_example_output_files/Makefile \
     doc/examples/sample_opal_scripts/Makefile \
     doc/images/Makefile \
+    doc/js/Makefile \
     etc/Makefile \
     src/filters/Makefile \
     src/filters/purge/Makefile \
