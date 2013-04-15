@@ -717,7 +717,7 @@
         <p>The parameter <span class='cmd'>enable-web</span> turns on installation of the MEME Suite
         web site. It can also be used to specify the URL for the MEME Suite SOAP services. The
         default URL for the MEME Suite SOAP services is
-        <a href="http://ws.nbcr.net/opal2/services">http://ws.nbcr.net/opal2/services</a>. 
+        <a href="http://nbcr-222.ucsd.edu/opal2/services">http://nbcr-222.ucsd.edu/opal2/services</a>. 
         For example,</p>
         <div class="command_list"
         >./configure --prefix=<span class="flat">$HOME/meme</span><span class="pdat" >your install path</span> --with-url=<span class="flat">"http://"</span><span class="pdat">URL for MEME Suite on your web server</span> --enable-web</div>
@@ -725,13 +725,13 @@
         <p>would install the MEME Suite command line tools and the web application under 
         <span class="pdat">your install path</span>. The web application would use
         the MEME Suite SOAP services at
-        <a href="http://ws.nbcr.net/opal2/services">http://ws.nbcr.net/opal2/services</a>
+        <a href="http://nbcr-222.ucsd.edu/opal2/services">http://nbcr-222.ucsd.edu/opal2/services</a>
         to process requests.</p>
 
         <p>An explicit value can also be passed for the <span class="cmd">enable-web</span> parameter.
         For example, to explicitly specify the value for the MEME Suite SOAP services on the NBCR
         server:</p>
-        <div class="command_list">./configure --prefix=<span class="flat">$HOME/meme</span><span class="pdat" >your install path</span> --with-url=<span class="flat">"http://"</span><span class="pdat">URL for MEME Suite on your web server</span> --enable-web="http://ws.nbcr.net/opal2/services/"</div>
+        <div class="command_list">./configure --prefix=<span class="flat">$HOME/meme</span><span class="pdat" >your install path</span> --with-url=<span class="flat">"http://"</span><span class="pdat">URL for MEME Suite on your web server</span> --enable-web="http://nbcr-222.ucsd.edu/opal2/services"</div>
 
         <p>The parameter <span class="cmd">with-webdir</span> configures the installation step so
         that the HTML pages and CGI scripts will be copied to a particular directory.
@@ -961,7 +961,7 @@
         <td><span class="popt">--enable-web</span><span class="poptional"><span class="popt">=</span>&#8203;<span class="pdat">Opal services URL</span></span></td>
         <td>Build web site applications.  
         Must point it to MEME Suite web services exposed via Opal.
-          Defaults to <span class="popt">http://ws.nbcr.net/opal2/services/</span> when the URL is not
+          Defaults to <span class="popt">http://nbcr-222.ucsd.edu/opal2/services</span> when the URL is not
           provided.</td> 
         <td>disabled</td>
       </tr>
@@ -1094,7 +1094,7 @@
         <p>Installing MEME command line programs and the HTML and CGI scripts, but not the SOAP
         services. The URL for the MEME web site will be <code>http://host/meme</code> and buttons in
         the MEME output will submit to that URL. This installation will use the MEME SOAP services on
-        <a href="http://ws.ncbr.net/opal2/services">http://ws.ncbr.net/opal2/services</a>.</p>
+        <a href="http://nbcr-222.ucsd.edu/opal2/services">http://nbcr-222.ucsd.edu/opal2/services</a>.</p>
         <div class="command_list"
          >tar zxf meme_<script>version_string("VERSION");</script>.tar.gz
           cd meme_<script>version_string("VERSION");</script>
