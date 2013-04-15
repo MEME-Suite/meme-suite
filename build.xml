@@ -4,17 +4,38 @@
     This is responsible for creating the meme.war file.
   </description>
 
+  <!-- these properties should be passed to ant using the "-Dkey=value" system -->
+  <property name="version" value=""/>
+  <property name="bin" value=""/>
+  <property name="opal_url" value=""/>
+  <property name="contact" value=""/>
+  <property name="dev_contact" value=""/>
+
   <target name="compile" description="compile the source">
     <javac srcdir="website/src" debug="true"/>
   </target>
 
+  <uptodate property="settingsUpToDate" srcfile="Makefile.am" targetfile="website/src/MemeSuite.properties"/>
+  <target name="configure" unless="settingsUpToDate">
+    <echo message="Generating Properties File"/>
+    <echo file="website/src/MemeSuite.properties">#Auto generated file
+version = ${version}
+opal_url = ${opal_url}
+bin = ${bin}
+contact = ${contact}
+dev_contact = ${dev_contact}</echo>
+  </target>
+
   <target name="clean" description="remove built files">
     <delete>
-      <fileset dir="website/src" includes="**/*.class"/>
+      <fileset dir="website/src">
+        <include name="**/*.class"/>
+        <include name="MemeSuite.properties"/>
+      </fileset>
     </delete>
   </target>
 
-  <target name="build" depends="compile">
+  <target name="build" depends="compile,configure">
     <war destfile="meme.war" webxml="website/web.xml">
       <fileset dir="website">
         <include name="*.html"/>

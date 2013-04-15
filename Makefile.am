@@ -24,7 +24,7 @@ ARCHIVE_REVISION:
 	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{node}\n" > ARCHIVE_REVISION
 
 install-data-hook: dbdir
-	$(ANT) install
+	$(ANT) install "-Dversion=$(VERSION)" "-Dbin=$(bindir)" "-Dopal_url=$(OPAL_URL)" "-Dcontact=$(CONTACT)" "-Ddev_contact=$(DEV_CONTACT)"
 if WEBSERVICE
 	@echo "*******************************************************************************"
 	@echo "*********** Remember to run 'make deploy' to deploy the webservice. ***********"
@@ -35,7 +35,7 @@ dbdir:
 	mkdir -p $(MEME_DB)
 
 all-local:
-	$(ANT) build
+	$(ANT) build "-Dversion=$(VERSION)" "-Dbin=$(bindir)" "-Dopal_url=$(OPAL_URL)" "-Dcontact=$(CONTACT)" "-Ddev_contact=$(DEV_CONTACT)"
 
 install-data-local:
 	mkdir -p $(MEME_LOGS)
@@ -45,7 +45,7 @@ distdir = $(PACKAGE)_$(VERSION)
 
 distclean-local: clean-local
 clean-local: clean-ac
-	$(ANT) clean
+	$(ANT) clean "-Dversion=$(VERSION)" "-Dbin=$(bindir)" "-Dopal_url=$(OPAL_URL)" "-Dcontact=$(CONTACT)" "-Ddev_contact=$(DEV_CONTACT)"
 clean-ac:
 	rm -rf autom4te.cache
 

@@ -168,3 +168,4 @@ logging.conf
 ^tests/results$
 
 # dir: website
+^website/src/MemeSuite\.properties$
