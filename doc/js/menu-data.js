@@ -18,7 +18,7 @@ menu_data = {
   "header": {
     "title": "MEME Suite @VERSION@",
     "doc_url": "doc/overview.html",
-    "web_url": "intro.html"
+    "web_url": "index.html"
   },
   "topics": [
     {
@@ -29,12 +29,12 @@ menu_data = {
         {
           "title": "MEME",
           "info": "Discover new motifs with MEME. MEME supports unaligned DNA, RNA and protein datasets.",
-          "url": "cgi-bin/meme.cgi",
+          "url": "tools/meme",
           "server": true
         }, {
           "title": "DREME",
           "info": "Discover new motifs with DREME. DREME supports unaligned DNA and RNA datasets.",
-          "url": "cgi-bin/dreme.cgi",
+          "url": "tools/dreme",
           "server": true
         }, {
           "title": "MEME-ChIP",
@@ -44,7 +44,7 @@ menu_data = {
         }, {
           "title": "GLAM2",
           "info": "Discover gapped motifs with GLAM2. GLAM2 supports unaligned DNA and protein datasets.",
-          "url": "cgi-bin/glam2.cgi",
+          "url": "tools/glam2",
           "server": true
         }
       ]
@@ -57,23 +57,23 @@ menu_data = {
         {
           "title": "AME",
           "info": "Find DNA motifs which are enriched in the input sequences.",
-          "url": "cgi-bin/ame.cgi",
+          "url": "tools/ame",
           "server": true
         },*/
         {
           "title": "CentriMo",
           "info": "Find DNA motifs which have a local enrichment in the input sequences.",
-          "url": "cgi-bin/centrimo.cgi",
+          "url": "tools/centrimo",
           "server": true
         }, {
           "title": "SpaMo",
           "info": "Find known motifs that occur with preferred spacings relative to a primary motif in a set of DNA sequences.",
-          "url": "cgi-bin/spamo.cgi",
+          "url": "tools/spamo",
           "server": true
         }, {
           "title": "GOMo",
           "info": "Identify possible roles (Gene Ontology terms) for DNA binding motifs.",
-          "url": "cgi-bin/gomo.cgi",
+          "url": "tools/gomo",
           "server": true
         }
       ]
@@ -85,22 +85,22 @@ menu_data = {
         {
           "title": "FIMO",
           "info": "Search for motif sites in DNA, RNA or protein sequences.",
-          "url": "cgi-bin/fimo.cgi",
+          "url": "tools/fimo",
           "server": true
         }, {
           "title": "MAST",
           "info": "Search for motif sites and order by best combined match in the output in DNA, RNA or protein sequences.",
-          "url": "cgi-bin/mast.cgi",
+          "url": "tools/mast",
           "server": true
         }, {
           "title": "MCAST",
           "info": "Search for clusters of motifs in DNA or RNA sequences.",
-          "url": "cgi-bin/mcast.cgi",
+          "url": "tools/mcast",
           "server": true
         }, {
           "title": "GLAM2Scan",
           "info": "Search for GLAM2 motifs in DNA or protein sequences.",
-          "url": "cgi-bin/glam2scan.cgi",
+          "url": "tools/glam2scan",
           "server": true
         }
       ]
@@ -112,7 +112,7 @@ menu_data = {
         {
           "title": "Tomtom",
           "info": "Compare DNA motifs to existing DNA motif databases.",
-          "url": "cgi-bin/tomtom.cgi",
+          "url": "tools/tomtom",
           "server": true
         }
       ]

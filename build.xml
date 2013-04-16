@@ -33,10 +33,11 @@ dev_contact = ${dev_contact}</echo>
         <include name="MemeSuite.properties"/>
       </fileset>
     </delete>
+    <delete file="meme_${version}.war"/>
   </target>
 
   <target name="build" depends="compile,configure">
-    <war destfile="meme.war" webxml="website/web.xml">
+    <war destfile="meme_${version}.war" webxml="website/web.xml">
       <fileset dir="website">
         <include name="*.html"/>
         <include name="js/*.js"/>

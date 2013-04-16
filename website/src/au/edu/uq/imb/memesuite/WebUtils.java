@@ -101,6 +101,26 @@ public class WebUtils {
   }
 
   /**
+   * Returns the parameters value if it is allowed but otherwise
+   * throws a exception.
+   * @param request The servlet request object
+   * @param param The parameter to check
+   * @param allowedValues The valid parameter values
+   * @return The mapping of the parameter value in the allowed values
+   * @throws ServletException If the parameter is not set or it does not
+   * map to any of the allowed values.
+   */
+  public static String paramChoice(HttpServletRequest request, String param,
+      String ... allowedValues) throws ServletException {
+    String data = paramRequire(request, param);
+    for (int i = 0; i < allowedValues.length; i++) {
+      if (allowedValues[i].equals(data)) return allowedValues[i];
+    }
+    throw new ServletException("Parameter " + param + " had a value that " +
+        "did not match any of the allowed values.");
+  }
+
+  /**
    * Returns the parameter value converted to a number.
    * If the parameter is not set then it throws a ServletException.
    * If the parameter value is empty or just whitespace it returns the default

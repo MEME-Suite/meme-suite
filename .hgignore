@@ -22,7 +22,7 @@ syntax: regexp
 ^config\.status$
 ^configure$
 ^libtool$
-^meme.war$
+^meme_\d+\.\d+\.\d+\.war$
 ^meme_\d+\.\d+\.\d+\.tar\.gz$
 ^stamp-h1$
 ^website\.mk$
