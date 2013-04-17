@@ -9,41 +9,21 @@ import javax.activation.FileDataSource;
  * to avoid collisions.
  */
 public class NamedFileDataSource extends FileDataSource {
-  protected String realSourceName;
-  protected String safeName;
+  protected FileCoord.Name name;
 
-  public NamedFileDataSource(File file, String realSourceName, String defaultName) {
+  public NamedFileDataSource(File file, FileCoord.Name name) {
     super(file);
-    this.realSourceName = realSourceName;
-    this.safeName = sanitizeName(realSourceName, defaultName);
+    this.name = name;
   }
 
-  public NamedFileDataSource(String name, String realSourceName, String defaultName) {
-    super(name);
-    this.realSourceName = realSourceName;
-    this.safeName = sanitizeName(realSourceName, defaultName);
-  }
-
-  /**
-   * Removes parts of a file name that may not be safe to use in the
-   * file-system or shell.
-   * @param name The file name to sanitize 
-   * @param defaultName The file name to use when the original is null or
-   * nothing is left after sanitizing.
-   */
-  protected static String sanitizeName(String name, String defaultName) {
-    if (name == null) return defaultName;
-    // convert spaces to underscores
-    String safeName = name.replaceAll("\\s", "_");
-    // remove 
-    safeName = safeName.replaceAll("[^a-zA-Z0-9_,\\.\\-]", "");
-    if (safeName.length() < 2) safeName = defaultName;
-    return safeName;
+  public NamedFileDataSource(String file, FileCoord.Name name) {
+    super(file);
+    this.name = name;
   }
 
   @Override
   public String getName() {
-    return this.safeName;
+    return this.name.getSafeName();
   }
 
   /**
@@ -51,6 +31,6 @@ public class NamedFileDataSource extends FileDataSource {
    * @return The real source name
    */
   public String getRealSourceName() {
-    return this.realSourceName;
+    return this.name.getOriginalName();
   }
 }

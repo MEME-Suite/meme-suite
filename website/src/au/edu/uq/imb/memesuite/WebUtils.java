@@ -1,16 +1,8 @@
 package au.edu.uq.imb.memesuite;
 
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.Closeable;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStreamReader;
-import java.io.IOException;
-import java.io.OutputStreamWriter;
-import java.io.Reader;
-import java.io.StringReader;
-import java.io.Writer;
+import java.io.*;
+
+import java.nio.charset.MalformedInputException;
 
 import java.text.NumberFormat;
 import java.text.ParseException;
@@ -51,6 +43,11 @@ public class WebUtils {
       }
     }
     return null;
+  }
+
+
+  public static String escapeHTML(String text) {
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;");
   }
 
   /**
@@ -141,8 +138,8 @@ public class WebUtils {
    * converted into a number within the supplied bounds
    * @throws ServletException If the parameter is not set
    */
-  public static Double paramNumber(FeedbackHandler feedback,
-      HttpServletRequest request, String param, String description,
+  public static Double paramNumber(FeedbackHandler feedback, String description,
+      HttpServletRequest request, String param,
       Double minValue, Double maxValue, Double defaultValue)
       throws ServletException {
     String data = paramRequire(request, param).trim();
@@ -184,8 +181,8 @@ public class WebUtils {
    * converted into a number within the supplied bounds
    * @throws ServletException If the parameter is not set
    */
-  public static Long paramInteger(FeedbackHandler feedback,
-      HttpServletRequest request, String param, String description,
+  public static Long paramInteger(FeedbackHandler feedback, String description,
+      HttpServletRequest request, String param,
       Long minValue, Long maxValue, Long defaultValue)
       throws ServletException {
     String data = paramRequire(request, param).trim();
@@ -214,64 +211,121 @@ public class WebUtils {
    * support multipart-config or used the <code>@MultipartConfig</code>
    * annotation on your servlet!
    * @param feedback A handler object for feedback intended for the end-user
-   * @param request The servlet request object
    * @param description A description of the sequences which identify it to
    * the end-user
-   * @param defaultFileName A file name to use when the sequences are pasted or
-   * the original file name is not suitable
+   * @param request The servlet request object
    * @param paramUsePasted A boolean parameter which sets the source
-   * @param paramPastedData A parameter which contains pasted sequence data
-   * @param partFileData A form part which contains a file of sequence data
+   * @param paramPasted A parameter which contains pasted sequence data
+   * @param partFile A form part which contains a file of sequence data
+   * @param name A name coordinated with all the other file names
    * @return A datasource with additional information about the contained
    * sequences or null if the sequences contain errors
    * @throws ServletException If needed data can't be accessed.
    */
-  public static SequenceDataSource paramSequences(FeedbackHandler feedback,
-      HttpServletRequest request, String description, String defaultFileName,
-      String paramUsePasted, String paramPastedData, String partFileData) 
-      throws ServletException, IOException, FastaException {
+  public static SequenceDataSource paramSequences(
+      FeedbackHandler feedback, String description, HttpServletRequest request,
+      String paramUsePasted, String paramPasted, String partFile,
+      FileCoord.Name name) throws ServletException, IOException {
     Reader reader = null;
     Writer writer = null;
-    String originalName = null;
     File sequencesFile = null;
-    boolean failed = false;
+    boolean error = true;
     SequenceStat stats = new SequenceStat();
     try {
       // check if we should be using the pasted sequences
       if (paramBool(request, paramUsePasted)) {
         // get the reader from the pasted sequences and use the default name
-        reader = new StringReader(paramRequire(request, paramPastedData));
+        reader = new StringReader(paramRequire(request, paramPasted));
       } else {
         // get the reader from the file part and use the file name if possible
-        Part filePart = request.getPart(partFileData);
-        if (filePart == null) {
-          feedback.whine("No file was provided for the " + description + ".");
+        Part filePart = request.getPart(partFile);
+        if (filePart == null || filePart.getSize() == 0) {
           return null;
         }
-        originalName = getPartFilename(filePart);
+        name.setOriginalName(getPartFilename(filePart));
         reader = new BufferedReader(new InputStreamReader(filePart.getInputStream(), "UTF-8"));
       }
       sequencesFile = File.createTempFile("uploaded_sequences_", ".fa");
       writer = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(sequencesFile), "UTF-8"));
-      FastaParser.parse(reader, new FastaWritingHandler(writer, 100, 0, 0, stats));
+      FastaWritingHandler handler = new FastaWritingHandler(feedback, description, writer, 100, 0, 0, stats);
+      try {
+        FastaParser.parse(reader, handler);
+      } catch (MalformedInputException e) {
+        feedback.whine("Bad encoding in the " + description + ": found byte sequence that is not valid UTF-8");
+      } catch (FastaException e) {
+        feedback.whine("FASTA format error in the " + description + ": " + e.getMessage());
+      }
       writer.close();
       reader.close();
-    } catch (FastaException e) {
-      failed = true;
-      throw e;
-    } catch (IOException e) {
-      failed = true;
-      throw e;
-    } catch (RuntimeException e) {
-      failed = true;
-      throw e;
+      error = false;
     } finally {
       closeQuietly(writer);
-      if (failed && sequencesFile != null) sequencesFile.delete();
       closeQuietly(reader);
+      if (error && sequencesFile != null) sequencesFile.delete();
     }
     // create the return value
-    return new SequenceDataSource(sequencesFile, originalName, defaultFileName, stats);
+    return new SequenceDataSource(sequencesFile, name, stats);
   }
 
+  /**
+   * Reads a file from the end user saves it locally and creates a datasource.
+   * <b>Warning</b> - this will only work if you have setup the web.xml to
+   * support multipart-config or used the <code>@MultipartConfig</code>
+   * annotation on your servlet!
+   * @param feedback A handler object for feedback intended for the end-user
+   * @param description A description of the file which identifies it to
+   * the end-user
+   * @param request The servlet request object
+   * @param partFile A form part which contains a file
+   * @param name A name coordinated with all the other file names
+   * @return A datasource or null if there are problems
+   */
+  public static NamedFileDataSource paramFile(HttpServletRequest request,
+      String partFile, FileCoord.Name name) throws ServletException, IOException {
+    InputStream in = null;
+    OutputStream out = null;
+    File file = null;
+    boolean error = true;
+    try {
+      // get the reader from the file part and use the file name if possible
+      Part filePart = request.getPart(partFile);
+      if (filePart == null || filePart.getSize() == 0) {
+        return null;
+      }
+      name.setOriginalName(getPartFilename(filePart));
+      // copy to a temporary file
+      in = filePart.getInputStream();
+      file = File.createTempFile("uploaded_", ".tmp");
+      out = new FileOutputStream(file);
+      byte[] buffer = new byte[10240]; // 10KB
+      int len;
+      while ((len = in.read(buffer)) != -1) {
+          out.write(buffer, 0, len);
+      }
+      out.close();
+      in.close();
+      error = false;
+    } finally {
+      closeQuietly(out);
+      closeQuietly(in);
+      if (error && file != null) file.delete();
+    }
+    return new NamedFileDataSource(file, name);
+  }
+
+}
+
+
+public static void checkSequences(FeedbackHandler feedback, String description, 
+    SequenceDataSource seqs, EnumSet<Alphabet> allowedAlphabets,
+    Long minLength, Long maxLength, Long maxTotal) {
+  if (seqs == null || seqs.getCount() == 0) {
+    feedback.whine("The " + description + " don't have any sequences.");
+  }
+  if (!allowedAlphabets.contains(seqs.getAlphabet())) {
+    feedback.whine("");
+  }
+  if (minLength != null && seqs.getMin() < minLength) {
+
+  }
 }

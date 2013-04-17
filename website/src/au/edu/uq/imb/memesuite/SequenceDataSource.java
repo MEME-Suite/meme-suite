@@ -18,9 +18,9 @@ public class SequenceDataSource extends NamedFileDataSource {
    * Create a sequence data source from a file, the name of the file that the
    * submitter used and some basic information about the sequences in the file.
    */
-  public SequenceDataSource(File file, String name, String defaultName,
+  public SequenceDataSource(File file, FileCoord.Name name,
       SequenceStat stats) {
-    super(file, name, defaultName);
+    super(file, name);
     this.alphabet = stats.guessAlphabet();
     this.count = stats.getCount();
     this.total = stats.getTotal();

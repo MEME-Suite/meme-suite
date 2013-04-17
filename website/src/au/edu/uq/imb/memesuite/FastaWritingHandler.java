@@ -5,6 +5,8 @@ import java.io.Writer;
 import java.io.IOException;
 
 public class FastaWritingHandler implements FastaHandler {
+  private FeedbackHandler feedback;
+  private String description;
   private Writer out;
   private SequenceStat stats;
   private int lineLen;
@@ -16,8 +18,11 @@ public class FastaWritingHandler implements FastaHandler {
   private int outLineLen;
   private boolean firstSequence;
 
-  public FastaWritingHandler(Writer output, int sequenceLineLength,
-      int maximumIdentifierLength, int maximumDescriptionLength, SequenceStat stats) {
+  public FastaWritingHandler(FeedbackHandler feedback, String description,
+      Writer output, int sequenceLineLength, int maximumIdentifierLength,
+      int maximumDescriptionLength, SequenceStat stats) {
+    this.feedback = feedback;
+    this.description = description;
     this.out = output;
     this.lineLen = sequenceLineLength;
     this.idLen = maximumIdentifierLength;
@@ -26,107 +31,83 @@ public class FastaWritingHandler implements FastaHandler {
     this.firstSequence = true;
   }
   
-  public void identifier(char[] ch, int start, int length) throws FastaException {
+  public void identifier(char[] ch, int start, int length) throws IOException {
     if (ch == null) throw new IllegalArgumentException("Argument ch is null");
     if (start < 0 || start > ch.length) throw new IllegalArgumentException("Argument start invalid.");
     if (length < 0 || (start + length) > ch.length) throw new IllegalArgumentException("Argument length invalid.");
-    try {
-      int len = (this.idLen <= 0 ? length : Math.min(length, this.idLen - this.outIdLen));
-      if (len > 0) {
-        this.out.write(ch, start, len);
-        this.outIdLen += len;
-      }
-    } catch (IOException e) {
-      throw new FastaException(e);
+    int len = (this.idLen <= 0 ? length : Math.min(length, this.idLen - this.outIdLen));
+    if (len > 0) {
+      this.out.write(ch, start, len);
+      this.outIdLen += len;
     }
   }
 
-  public void description(char[] ch, int start, int length) throws FastaException {
+  public void description(char[] ch, int start, int length) throws IOException {
     if (ch == null) throw new IllegalArgumentException("Argument ch is null");
     if (start < 0 || start > ch.length) throw new IllegalArgumentException("Argument start invalid.");
     if (length < 0 || (start + length) > ch.length) throw new IllegalArgumentException("Argument length invalid.");
-    try {
-      if (this.outDescLen == 0 && length > 0) this.out.write(' ');
-      int len = (this.descLen <= 0 ? length : Math.min(length, this.descLen - this.outDescLen));
-      if (len > 0) {
-        this.out.write(ch, start, len);
-        this.outDescLen += len;
-      }
-    } catch (IOException e) {
-      throw new FastaException(e);
+    if (this.outDescLen == 0 && length > 0) this.out.write(' ');
+    int len = (this.descLen <= 0 ? length : Math.min(length, this.descLen - this.outDescLen));
+    if (len > 0) {
+      this.out.write(ch, start, len);
+      this.outDescLen += len;
     }
   }
 
-  public void sequence(char[] ch, int start, int length) throws FastaException {
+  public void sequence(char[] ch, int start, int length) throws IOException {
     if (ch == null) throw new IllegalArgumentException("Argument ch is null");
     if (start < 0 || start > ch.length) throw new IllegalArgumentException("Argument start invalid.");
     if (length < 0 || (start + length) > ch.length) throw new IllegalArgumentException("Argument length invalid.");
     if (this.stats != null) this.stats.addSeqPart(ch, start, length);
-    try {
-      if (!this.outSeqStart) {
+    if (!this.outSeqStart) {
+      this.out.write('\n');
+      this.outSeqStart = true;
+    }
+    while (length > 0) {
+      int space = this.lineLen - this.outLineLen;
+      if (length < space) {
+        this.out.write(ch, start, length);
+        this.outLineLen += length;
+        start += length;
+        length = 0;
+      } else {
+        this.out.write(ch, start, space);
         this.out.write('\n');
-        this.outSeqStart = true;
+        this.outLineLen = 0;
+        start += space;
+        length -= space;
       }
-      while (length > 0) {
-        int space = this.lineLen - this.outLineLen;
-        if (length < space) {
-          this.out.write(ch, start, length);
-          this.outLineLen += length;
-          start += length;
-          length = 0;
-        } else {
-          this.out.write(ch, start, space);
-          this.out.write('\n');
-          this.outLineLen = 0;
-          start += space;
-          length -= space;
-        }
-      }
-    } catch (IOException e) {
-      throw new FastaException(e);
     }
   }
 
-  public void warning(FastaParseException e) throws FastaException {
+  public void warning(FastaParseException e) {
     // ignore
   }
 
-  public void error(FastaParseException e) throws FastaException {
-    throw e;
+  public void error(FastaParseException e) {
+    this.feedback.whine("FASTA format error in the " + this.description + ": " + e.getMessage());
   }
 
-  public void startSequence() throws FastaException { 
-    try {
-      if (!this.firstSequence) this.out.write('\n');
-      this.firstSequence = false;
-      this.out.write('>');
-      this.outIdLen = 0;
-      this.outDescLen = 0;
-      this.outLineLen = 0;
-      this.outSeqStart = false;
-    } catch (IOException e) {
-      throw new FastaException(e);
-    }
+  public void startSequence() throws IOException { 
+    if (!this.firstSequence) this.out.write('\n');
+    this.firstSequence = false;
+    this.out.write('>');
+    this.outIdLen = 0;
+    this.outDescLen = 0;
+    this.outLineLen = 0;
+    this.outSeqStart = false;
   }
 
-  public void endSequence() throws FastaException {
+  public void endSequence() throws IOException {
     if (this.stats != null) this.stats.endSeq();
-    try {
-      this.out.write('\n');
-    } catch (IOException e) {
-      throw new FastaException(e);
-    }
+    this.out.write('\n');
   }
 
   // unused
-  public void startFasta() throws FastaException { }
-  public void endFasta() throws FastaException { 
+  public void startFasta() { }
+  public void endFasta() throws IOException { 
     if (this.out instanceof Flushable) {
-      try {
-        ((Flushable)this.out).flush();
-      } catch (IOException e) {
-        throw new FastaException(e);
-      }
+      ((Flushable)this.out).flush();
     }
   }
 }

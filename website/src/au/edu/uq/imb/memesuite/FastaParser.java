@@ -2,6 +2,8 @@ package au.edu.uq.imb.memesuite;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 
 public class FastaParser {
   private FastaHandler fh;
@@ -95,12 +97,12 @@ public class FastaParser {
   }
 
   private interface FastaState {
-    int process(char[] buffer, int start, int length) throws FastaException;
+    int process(char[] buffer, int start, int length) throws FastaException, IOException;
   }
 
   private class ProcessStart implements FastaState {
     private boolean errorCharsBeforeStart;
-    public int process(char[] buffer, int start, int length) throws FastaException {
+    public int process(char[] buffer, int start, int length) throws FastaException, IOException {
       if (buffer == null) throw new IllegalArgumentException("Buffer was not defined");
       if (start < 0 || start > buffer.length) throw new IllegalArgumentException("Bad start value");
       if (length < 0) throw new IllegalArgumentException("Bad length value");
@@ -117,7 +119,7 @@ public class FastaParser {
         } else if (!Character.isWhitespace(buffer[i])) {
           // there shouldn't be anything but whitespace before the first sequence
           if (!this.errorCharsBeforeStart) {
-            FastaParser.this.fh.error(new FastaParseException("Detected characters before sequence start."));
+            FastaParser.this.fh.error(new FastaParseException("Characters before sequence start."));
             this.errorCharsBeforeStart = true;
           }
         }
@@ -127,7 +129,7 @@ public class FastaParser {
   }
 
   private class ProcessName implements FastaState {
-    public int process(char[] buffer, int start, int length) throws FastaException {
+    public int process(char[] buffer, int start, int length) throws FastaException, IOException {
       if (buffer == null) throw new IllegalArgumentException("Buffer was not defined");
       if (start < 0 || start > buffer.length) throw new IllegalArgumentException("Bad start value");
       if (length < 0) throw new IllegalArgumentException("Bad length value");
@@ -155,7 +157,7 @@ public class FastaParser {
   }
 
   private class ProcessDescription implements FastaState {
-    public int process(char[] buffer, int start, int length) throws FastaException {
+    public int process(char[] buffer, int start, int length) throws FastaException, IOException {
       if (buffer == null) throw new IllegalArgumentException("Buffer was not defined");
       if (start < 0 || start > buffer.length) throw new IllegalArgumentException("Bad start value");
       if (length < 0) throw new IllegalArgumentException("Bad length value");
@@ -176,8 +178,8 @@ public class FastaParser {
   }
 
   private class ProcessSequence implements FastaState {
-    private boolean errorUnsupportedChars;
-    public int process(char[] buffer, int start, int length) throws FastaException {
+    private boolean errorUnsupportedChars = false;
+    public int process(char[] buffer, int start, int length) throws FastaException, IOException {
       if (buffer == null) throw new IllegalArgumentException("Buffer was not defined");
       if (start < 0 || start > buffer.length) throw new IllegalArgumentException("Bad start value");
       if (length < 0) throw new IllegalArgumentException("Bad length value");

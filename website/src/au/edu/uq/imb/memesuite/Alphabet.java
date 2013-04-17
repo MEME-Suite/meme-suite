@@ -1,7 +1,17 @@
 package au.edu.uq.imb.memesuite;
 
 public enum Alphabet {
-  RNA, DNA, PROTEIN;
+  RNA("RNA"), DNA("DNA"), PROTEIN("Protein");
+  
+  private final String name;
+
+  private Alphabet(String name) {
+    this.name = name;
+  }
+
+  public String toString() {
+    return this.name;
+  }
 
   // just some indexes of letters
   private static final int A = 'A' - 'A';

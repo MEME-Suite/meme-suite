@@ -1,13 +1,15 @@
 package au.edu.uq.imb.memesuite;
 
+import java.io.IOException;
+
 public interface FastaHandler {
-  public void startFasta() throws FastaException;
-  public void endFasta() throws FastaException;
-  public void startSequence() throws FastaException;
-  public void endSequence() throws FastaException;
-  public void identifier(char[] ch, int start, int length) throws FastaException;
-  public void description(char[] ch, int start, int length) throws FastaException;
-  public void sequence(char[] ch, int start, int length) throws FastaException;
-  public void warning(FastaParseException e) throws FastaException;
-  public void error(FastaParseException e) throws FastaException;
+  public void startFasta() throws FastaException, IOException;
+  public void endFasta() throws FastaException, IOException;
+  public void startSequence() throws FastaException, IOException;
+  public void endSequence() throws FastaException, IOException;
+  public void identifier(char[] ch, int start, int length) throws FastaException, IOException;
+  public void description(char[] ch, int start, int length) throws FastaException, IOException;
+  public void sequence(char[] ch, int start, int length) throws FastaException, IOException;
+  public void warning(FastaParseException e) throws FastaException, IOException;
+  public void error(FastaParseException e) throws FastaException, IOException;
 }

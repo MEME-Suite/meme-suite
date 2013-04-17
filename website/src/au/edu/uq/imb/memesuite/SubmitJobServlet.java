@@ -17,6 +17,7 @@ public abstract class SubmitJobServlet extends HttpServlet {
   protected File bin;
   protected String contact;
   protected String devContact;
+  protected HTMLTemplate tmplWhine;
 
   public SubmitJobServlet(String serviceName) {
     this.serviceName = serviceName;
@@ -83,6 +84,15 @@ public abstract class SubmitJobServlet extends HttpServlet {
       throw new UnavailableException("The MEME Suite developer contact is " +
           "required by this servlet. It should be listed in the file " +
           "\"MemeSuite.properties\".");
+    }
+    // load the whine template
+    try {
+      this.tmplWhine = HTMLTemplate.load(this.getServletContext().getResourceAsStream(
+            "/WEB-INF/templates/whine.tmpl"));
+    } catch (IOException e) {
+      throw new ServletException("Unable to read template file", e);
+    } catch (ParseException e) {
+      throw new ServletException("Template file contains errors.", e);
     }
   }
 
@@ -186,6 +196,29 @@ public abstract class SubmitJobServlet extends HttpServlet {
                        "\tMessage: " + status.getMessage() + "\n" +
                        "\tOutput Base URL: " + status.getBaseURL());
     */
+  }
+
+  public class JobFeedback implements FeedbackHandler {
+    private HTMLTemplate tmplMessage;
+    private List<HTMLSub> feedback;
+
+    public JobFeedback() {
+      this.tmplMessage = SubmitJobServlet.this.tmplWhine.getSubtemplate("message");
+      this.feedback = new ArrayList<HTMLSub>();
+    }
+
+    public void whine(String message) {
+      feedback.add(this.tmplMessage.toSub().set("text", message));
+    }
+
+    public boolean hasErrors() {
+      return !feedback.isEmpty(); 
+    }
+
+    public void displayErrors(HttpServletResponse response) throws IOException {
+      SubmitJobServlet.this.tmplWhine.toSub().set("message", feedback).output(
+          response.getWriter());
+    }
   }
 }
 

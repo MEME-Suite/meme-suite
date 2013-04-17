@@ -124,6 +124,39 @@ public class HTMLSub implements Cloneable {
   }
 
   /**
+   * Set the subtemplate with the given name to the int value.
+   * @param name the name of a subtemplate.
+   * @param value the value to replace the subtemplate with.
+   * @return the current HTMLSub object so these can be chained.
+   * @throws IllegalArgumentException if no such subtemplate exists
+   */
+  public HTMLSub set(String name, int value) {
+    return this.set(name, Integer.toString(value));
+  }
+
+  /**
+   * Set the subtemplate with the given name to the long value.
+   * @param name the name of a subtemplate.
+   * @param value the value to replace the subtemplate with.
+   * @return the current HTMLSub object so these can be chained.
+   * @throws IllegalArgumentException if no such subtemplate exists
+   */
+  public HTMLSub set(String name, long value) {
+    return this.set(name, Long.toString(value));
+  }
+
+  /**
+   * Set the subtemplate with the given name to the double value.
+   * @param name the name of a subtemplate.
+   * @param value the value to replace the subtemplate with.
+   * @return the current HTMLSub object so these can be chained.
+   * @throws IllegalArgumentException if no such subtemplate exists
+   */
+  public HTMLSub set(String name, double value) {
+    return this.set(name, Double.toString(value));
+  }
+
+  /**
    * Set the subtemplate with the given name to the HTMLSub value.
    * @param name the name of a subtemplate.
    * @param value the value to replace the subtemplate with.
@@ -186,11 +219,7 @@ public class HTMLSub implements Cloneable {
    * @throws IllegalArgumentException if no such subtemplate exists
    */
   public HTMLSub empty(String name) {
-    if (name == null) throw new IllegalArgumentException("name is null");
-    if (!this.template.containsSubtemplate(name)) 
-      throw new IllegalArgumentException("No subtemplate with name {" + name + "}");
-    this.replacements.put(name, "");
-    return this;
+    return this.set(name, "");
   }
 
   /**
@@ -199,13 +228,7 @@ public class HTMLSub implements Cloneable {
    * @throws IllegalArgumentException if one of the subtemplates doesn't exist
    */
   public HTMLSub empty(String ... names) {
-    for (int i = 0; i < names.length; i++) {
-      if (names[i] == null) throw new IllegalArgumentException("name is null");
-      if (!this.template.containsSubtemplate(names[i]))
-          throw new IllegalArgumentException(
-            "No subtemplate with name {" + names[i] + "}");
-      this.replacements.put(names[i], "");
-    }
+    for (int i = 0; i < names.length; i++) this.empty(names[i]);
     return this;
   }
 
@@ -215,11 +238,7 @@ public class HTMLSub implements Cloneable {
    * @throws IllegalArgumentException if no such subtemplate exists
    */
   public HTMLSub reset(String name) {
-    if (name == null) throw new IllegalArgumentException("name is null");
-    if (!this.template.containsSubtemplate(name)) 
-      throw new IllegalArgumentException("No subtemplate with name {" + name + "}");
-    this.replacements.remove(name);
-    return this;
+    return this.set(name, (String)null);
   }
 
   /**
@@ -228,13 +247,7 @@ public class HTMLSub implements Cloneable {
    * @throws IllegalArgumentException if one of the subtemplates doesn't exist
    */
   public HTMLSub reset(String ... names) {
-    for (int i = 0; i < names.length; i++) {
-      if (names[i] == null) throw new IllegalArgumentException("name is null");
-      if (!this.template.containsSubtemplate(names[i])) 
-        throw new IllegalArgumentException(
-            "No subtemplate with name {" + names[i] + "}");
-      this.replacements.remove(names[i]);
-    }
+    for (int i = 0; i < names.length; i++) this.reset(names[i]);
     return this;
   }
   
