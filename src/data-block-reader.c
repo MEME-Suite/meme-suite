@@ -13,6 +13,8 @@
 
 #include <stdlib.h>
 #include "data-block-reader.h"
+#include "fasta-io.h"
+
 
 /******************************************************************************
  * This function creates an instance of the data block reader UDT.
@@ -33,7 +35,7 @@ DATA_BLOCK_READER_T *new_data_block_reader(
   ),
   BOOLEAN_T (*go_to_next_sequence)(DATA_BLOCK_READER_T *reader),
   BOOLEAN_T (*get_seq_name)(DATA_BLOCK_READER_T *reader, char **sequence),
-  unsigned int (*get_current_position(DATA_BLOCK_READER_T *reader))
+  unsigned int (*get_current_position)(DATA_BLOCK_READER_T *reader)
 ) {
   DATA_BLOCK_READER_T *reader = mm_malloc(sizeof(DATA_BLOCK_READER_T) * 1);
   reader->data = data;
@@ -67,5 +69,62 @@ void free_data_block_reader(DATA_BLOCK_READER_T *reader) {
  *****************************************************************************/
 void *get_data_block_reader_data(DATA_BLOCK_READER_T *reader) {
   return reader->data;
+}
+
+/******************************************************************************
+ * This function allocates and initializes a SEQ_T object from a FASTA and
+ * a PSP reader. The PSP reader is optional and may be null.
+ *
+ * Returns a pointer to a new SEQ_T object.
+ *****************************************************************************/
+SEQ_T *get_next_seq_from_readers(
+  DATA_BLOCK_READER_T *fasta_reader, 
+  DATA_BLOCK_READER_T *psp_reader,
+  unsigned int max_size
+) {
+
+  // Move to the next sequence in the fasta file.
+  BOOLEAN_T got_seq = fasta_reader->go_to_next_sequence(fasta_reader);
+  if (got_seq == FALSE) {
+    // Reached EOF
+    return NULL;
+  }
+  char *name = NULL;
+  fasta_reader->get_seq_name(fasta_reader, &name);
+  SEQ_T *sequence = allocate_seq(
+    name, 
+    NULL, // description
+    0, // offset
+    NULL // raw sequence
+  );
+  myfree(name);
+  // Read the first raw sequence segment into the sequence.
+  read_one_fasta_segment_from_reader(
+    fasta_reader,
+    max_size, 
+    sequence
+  );
+
+  // Move to the next sequence in the priors file.
+  BOOLEAN_T read_priors_segment = FALSE;
+  if (psp_reader) {
+    BOOLEAN_T got_priors_seq = psp_reader->go_to_next_sequence(psp_reader);
+    if (got_priors_seq == FALSE) {
+      die("Unable to read sequence from priors file.");
+    }
+    // Read the first segment of priors data into the sequence.
+    double priors[max_size];
+    read_priors_segment = read_one_priors_segment_from_reader(
+      psp_reader,
+      max_size, 
+      priors
+    );
+    if (read_priors_segment == FALSE) {
+      die("Unable to read priors from first sequence.");
+    }
+  }
+
+  return sequence;
+
 }
 

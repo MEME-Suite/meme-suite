@@ -12,6 +12,8 @@
 #include "pssm.h"
 
 
+VERBOSE_T verbosity = NORMAL_VERBOSE;
+
 /********************************************************************
  * This program reads a MEME PSP file and computes the binned
  * distribution of priors. The distribution is writen to stdout.

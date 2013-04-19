@@ -39,6 +39,9 @@ unsigned int get_seq_length
   (SEQ_T* a_sequence);
 unsigned int get_seq_offset
   (SEQ_T* a_sequence);
+void set_seq_offset
+  (unsigned int offset, 
+   SEQ_T* a_sequence);
 unsigned int get_seq_starting_coord
   (SEQ_T* a_sequence);
 void set_seq_starting_coord
@@ -62,8 +65,16 @@ int get_seq_int
 int get_seq_gc
   (int index,
    SEQ_T* a_sequence);
+
+/**************************************************************************
+ * Return a pointer to the raw sequence data in a SEQ_T object.
+ **************************************************************************/
 char* get_raw_sequence
-  (SEQ_T* a_sequence);
+ (SEQ_T* a_sequence);
+void set_raw_sequence
+  (char *raw_sequence,
+   BOOLEAN_T is_complete,
+   SEQ_T* a_sequence);
 int* get_int_sequence
   (SEQ_T* a_sequence);
 void allocate_int_sequence

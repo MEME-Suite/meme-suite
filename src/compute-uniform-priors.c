@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include "prior-reader-from-psp.h"
 
+VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 /********************************************************************
  * This program reads a MEME PSP file and computes a uniform prior

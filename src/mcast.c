@@ -90,6 +90,7 @@ static void process_command_line(
   // Set default values for options
   options->allow_clobber = TRUE;
   options->motif_format = MEME_FORMAT;
+  options->parse_genomic_coord = FALSE;
   options->bg_filename = NULL;
   options->motif_filename = NULL;
   options->output_dirname = "mcast_out";
@@ -525,7 +526,6 @@ static void mcast_read_and_score(
   int       *num_seqs // Number of sequences read.
 ) {
 
-  SEQ_T *sequence = NULL;      // Used if seq_file is NULL.
   int num_segments = 0; // Number of sequence segments processed.
   int num_matches = 0;  // Number of matches found.
   int start_pos = 0;    // Search from here.
@@ -536,21 +536,12 @@ static void mcast_read_and_score(
 
   *num_seqs = 0;
 
-  BOOLEAN_T got_seq = fasta_reader->go_to_next_sequence(fasta_reader);
-  if (got_seq == FALSE) {
-    die("Unable to read first sequence");
-  }
-  if (psp_reader) {
-    psp_reader->go_to_next_sequence(psp_reader);
-  }
-  while (
-    read_one_fasta_segment_from_reader(
-      log_hmm->alph,
-      fasta_reader,
-      options->max_chars, 
-      &sequence
-    )
-  ) {
+  SEQ_T *sequence = get_next_seq_from_readers(
+    fasta_reader,
+    psp_reader,
+    options->max_chars
+  );
+  while (sequence != NULL) {
 
     BOOLEAN_T is_complete_seq = is_complete(sequence);
 
@@ -820,19 +811,19 @@ static void mcast_read_and_score(
     if (!is_complete_seq) {
       int size_to_remove;
 
-      // Compute the width of the buffer.
-      size_to_remove = get_seq_length(sequence) - OVERLAP_SIZE;
-
       // Adjust the sequence accordingly.
       // remove_flanking_xs(sequence);
       remove_flanking_xs(sequence);
+
+      // Compute the width of the buffer.
+      size_to_remove = get_seq_length(sequence) - OVERLAP_SIZE;
       shift_sequence(size_to_remove, sequence);
       if (SHIFT_DEBUG) {
         fprintf(stderr, "Retained %d bases.\n", get_seq_length(sequence));
       }
 
       // Remove the left-over portion from the total database size.
-      score_set->total_length -= get_seq_length(sequence);
+      score_set->total_length += get_seq_length(sequence);
 
       // Next time, start looking for a match after the buffer.
       start_pos -= size_to_remove;
@@ -840,10 +831,16 @@ static void mcast_read_and_score(
         start_pos = 0;
       }
 
+      read_one_fasta_segment_from_reader(
+        fasta_reader,
+        options->max_chars, 
+        sequence
+      );
+
     } else {
 
       free_seq(sequence);
-      sequence = NULL;
+      sequence = get_next_seq_from_readers(fasta_reader, psp_reader, options->max_chars);
       start_pos = 0;
       *num_seqs += 1;
 
@@ -860,20 +857,6 @@ static void mcast_read_and_score(
       get_num_nodes(mcast_match_heap),
       options->progress_every
     );
-
-    if (is_complete_seq) {
-      got_seq = fasta_reader->go_to_next_sequence(fasta_reader); 
-      if (!got_seq) {
-        // Reached end of sequence data
-        break;
-      }
-      if (psp_reader) {
-        got_seq = psp_reader->go_to_next_sequence(psp_reader);
-        if (!got_seq) {
-          die("Ran out of priors before running out of sequence");
-        }
-      }
-    }
 
   }
 

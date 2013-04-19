@@ -16,6 +16,7 @@
 
 #include "data-block.h"
 #include "utils.h"
+#include "seq.h"
 
 typedef struct data_block_reader DATA_BLOCK_READER_T;
 
@@ -44,7 +45,7 @@ struct data_block_reader {
   
   BOOLEAN_T (*go_to_next_sequence)(DATA_BLOCK_READER_T *reader);
 
-  BOOLEAN_T (*get_seq_name)( DATA_BLOCK_READER_T *reader, char **sequence);
+  BOOLEAN_T (*get_seq_name)( DATA_BLOCK_READER_T *reader, char **name);
 
   unsigned int (*get_current_position)(DATA_BLOCK_READER_T *reader);
 
@@ -91,5 +92,17 @@ void free_data_block_reader(DATA_BLOCK_READER_T *reader);
  * will cast it to the appropriate type.
  *****************************************************************************/
 void *get_data_block_reader_data(DATA_BLOCK_READER_T *reader);
+
+/******************************************************************************
+ * This function allocates and initializes a SEQ_T object from a FASTA and
+ * a PSP reader. The PSP reader is optional and may be null.
+ *
+ * Returns a pointer to a new SEQ_T object.
+ *****************************************************************************/
+SEQ_T *get_next_seq_from_readers(
+  DATA_BLOCK_READER_T *fasta_reader, 
+  DATA_BLOCK_READER_T *psp_reader,
+  unsigned int max_size
+);
 
 #endif

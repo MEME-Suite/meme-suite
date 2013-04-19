@@ -12,9 +12,9 @@
 #include <assert.h>
 #include "utils.h"
 #include "alphabet.h"
+#include "fasta-io.h"
 #include "io.h"
 #include "seq.h"
-#include "fasta-io.h"
 
 /****************************************************************************
  * Find the beginning of the next sequence, and read the sequence name
@@ -167,10 +167,10 @@ static BOOLEAN_T read_raw_sequence
  * Return: Was the sequence read completely?
  ****************************************************************************/
 static BOOLEAN_T read_raw_sequence_from_reader(
-   ALPH_T alph, // Alphabet in use
    DATA_BLOCK_READER_T *fasta_reader, // Sequence source
    char* name, // Sequence ID (used in error messages).
    int   max_chars, // Maximum number of allowed characters.
+   ALPH_T alph, // Alphabet in use
    char* raw_sequence // Pre-allocated sequence.
 ) {
   // tlb; change a_char to integer so it will compile on SGI
@@ -182,7 +182,6 @@ static BOOLEAN_T read_raw_sequence_from_reader(
   start_update = strlen(raw_sequence);
   assert((int)strlen(raw_sequence) < max_chars);
 
-  // HERE YOU ARE CHARLES: replacing sequence reading with data_block interface
   DATA_BLOCK_T *seq_block = new_sequence_block(max_chars - start_update);
   return_value = !fasta_reader->get_next_block(fasta_reader, seq_block);
 
@@ -213,7 +212,7 @@ static BOOLEAN_T read_raw_sequence_from_reader(
   }
 
   raw_sequence[start_update] = '\0';
-
+  free_data_block(seq_block);
   return(return_value);
 }
 
@@ -324,59 +323,63 @@ BOOLEAN_T read_one_fasta_segment
 }
 
 /****************************************************************************
- * Read up to N letters of one sequence from a file in Fasta format.
- * If the given sequence is NULL, start from the beginning of the next
- * sequence.  Otherwise, append to the given sequence.
- *
- * Return: Was a sequence segment successfully read?
+ * Read up to max_chars letters of one sequence from a file in Fasta format.
+ * and append to the raw sequence in the SEQ_T object. 
  ****************************************************************************/
-BOOLEAN_T read_one_fasta_segment_from_reader(
-   ALPH_T    alph,
+void read_one_fasta_segment_from_reader(
    DATA_BLOCK_READER_T *fasta_reader,
-   int       max_chars,
-   SEQ_T**   sequence)
+   int max_chars,
+   SEQ_T* sequence
+) {
+
+  assert(sequence != NULL);
+  assert(get_seq_length(sequence) <= max_chars);
+
+  // Get the raw sequence buffer from the SEQ_T
+  char *raw_sequence = get_raw_sequence(sequence);
+  if (raw_sequence == NULL) {
+    // Allocate space for raw sequence if not done yet.
+    raw_sequence = mm_malloc(sizeof(char) * max_chars + 1);
+    raw_sequence[0] = 0;
+  }
+  set_seq_offset(strlen(raw_sequence), sequence);
+
+  // Read a block of sequence charaters into the
+  // raw sequence buffer for the SEQ_T.
+  char *name = get_seq_name(sequence);
+  BOOLEAN_T is_complete = read_raw_sequence_from_reader(
+    fasta_reader,
+    name,
+    max_chars,
+    DNA_ALPH,
+	  raw_sequence
+  );
+  set_raw_sequence(raw_sequence, is_complete, sequence);
+
+
+}
+
+/****************************************************************************
+ * Read up to N priors from a DATA_BLOCK_T reader.
+ * If the given buffer is NULL, start from the beginning of the next
+ * sequence.  Otherwise, append to the given buffer.
+ *
+ * Return: Was a block of priors segment successfully read?
+ ****************************************************************************/
+BOOLEAN_T read_one_priors_segment_from_reader(
+  DATA_BLOCK_READER_T *priors_reader,
+  int max_priors,
+  double*  priors)
 {
   char *name; // Just the sequence ID.
   int   offset = 0; // Offset of this sequence.
-  char* new_sequence = (char*)mm_calloc(max_chars + 1, sizeof(char));
-  BOOLEAN_T has_more_seq;  // Is there more sequence remaining?
+  double* new_priors = mm_calloc(max_priors + 1, sizeof(double));
+  BOOLEAN_T has_more_priors;  // Is there more sequence remaining?
 
-  if (*sequence != NULL) {
-    // Extract information from the current sequence.
-    // FIXME CEG This is inefficient. We should really add a 
-    // method to allow setting the sequence in SEQ_T objects
-    char *old_name = get_seq_name(*sequence);
-    int len = strlen(old_name) + 1;
-    name = mm_malloc(sizeof(char) * len);
-    strcpy(name, old_name);
-    assert(get_seq_length(*sequence) < max_chars);
-    new_sequence = strdup(get_raw_sequence(*sequence));
-    offset = get_seq_offset(*sequence);
-    free_seq(*sequence);
-    *sequence = NULL;
+  if (priors != NULL) {
   }
   else {
-    // Read sequence name.
-    if (!fasta_reader->get_seq_name(fasta_reader, &name)) {
-      myfree(new_sequence);
-      return(FALSE);
-    }
   }
-
-  // Read until we run out of space.
-  BOOLEAN_T is_complete = read_raw_sequence_from_reader(
-    alph, 
-    fasta_reader, 
-    name, 
-    max_chars,
-	  new_sequence
-  );
-
-  // Store the new sequence.
-  *sequence = allocate_seq(name, NULL, offset, new_sequence);
-  set_complete(is_complete, *sequence);
-  myfree(name);
-  myfree(new_sequence);
 
   return(TRUE);
 }

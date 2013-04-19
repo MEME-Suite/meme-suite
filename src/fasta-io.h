@@ -43,17 +43,26 @@ BOOLEAN_T read_one_fasta_segment(
 );
 
 /****************************************************************************
- * Read up to N letters of one sequence from a file in Fasta format.
- * If the given sequence is NULL, start from the beginning of the next
- * sequence.  Otherwise, append to the given sequence.
- *
- * Return: Was a sequence segment successfully read?
+ * Read up to max_chars letters of one sequence from a file in Fasta format.
+ * and append to the raw sequence in the SEQ_T object. 
  ****************************************************************************/
-BOOLEAN_T read_one_fasta_segment_from_reader(
-  ALPH_T alph,
+void read_one_fasta_segment_from_reader(
   DATA_BLOCK_READER_T *fasta_reader,
   int max_chars,
-  SEQ_T** sequence
+  SEQ_T* sequence
+);
+
+/****************************************************************************
+ * Read up to N priors from a DATA_BLOCK_T reader.
+ * If the given buffer is NULL, start from the beginning of the next
+ * sequence.  Otherwise, append to the given buffer.
+ *
+ * Return: Was a block of priors segment successfully read?
+ ****************************************************************************/
+BOOLEAN_T read_one_priors_segment_from_reader(
+  DATA_BLOCK_READER_T *priors_reader,
+  int max_priors,
+  double* priors
 );
 
 /****************************************************************************
