@@ -6,16 +6,17 @@ import java.net.URL;
 import java.text.ParseException;
 import java.util.*;
 
+import javax.activation.DataSource;
+import javax.activation.FileDataSource;
 import javax.servlet.*;
 import javax.servlet.http.*;
 
 import static au.edu.uq.imb.memesuite.WebUtils.*;
 
-public class SubmitMemeJobServlet extends SubmitJobServlet {
+public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.MemeJob> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplFoot;
   private HTMLTemplate tmplVerify;
-  private HTMLTemplate tmplVerify2;
 
   public SubmitMemeJobServlet() {
     super("MEME");
@@ -32,8 +33,6 @@ public class SubmitMemeJobServlet extends SubmitJobServlet {
             "/WEB-INF/templates/footer.tmpl"));
       this.tmplVerify = HTMLTemplate.load(this.getServletContext().getResourceAsStream(
             "/WEB-INF/templates/meme_verify.tmpl"));
-      this.tmplVerify2 = HTMLTemplate.load(this.getServletContext().getResourceAsStream(
-            "/WEB-INF/templates/verify.tmpl"));
     } catch (IOException e) {
       throw new ServletException("Unable to read template file", e);
     } catch (ParseException e) {
@@ -41,7 +40,7 @@ public class SubmitMemeJobServlet extends SubmitJobServlet {
     }
   }
 
-  private void displayForm(HttpServletResponse response) throws IOException {
+  protected void displayForm(HttpServletResponse response) throws IOException {
     HTMLSub foot = this.tmplFoot.toSub();
     foot.set("version", this.version);
     foot.set("help_email", this.devContact);
@@ -52,7 +51,7 @@ public class SubmitMemeJobServlet extends SubmitJobServlet {
     main.output(response.getWriter());
   }
 
-  private MemeJob checkParameters(FeedbackHandler feedback,
+  protected MemeJob checkParameters(FeedbackHandler feedback,
       HttpServletRequest request) throws IOException, ServletException {
     // setup default file names
     FileCoord namer = new FileCoord();
@@ -125,100 +124,60 @@ public class SubmitMemeJobServlet extends SubmitJobServlet {
       data.norc = paramBool(request, "norc");
       error = false;
     } finally {
-      if (error) deleteTempFiles(data);
+      if (error) this.cleanUp(data);
     }
     return data;
   }
 
-  private HTMLSub makeVerification(MemeJob data) {
+  protected HTMLSub generateMessage(MemeJob data) {
     HTMLSub verify = this.tmplVerify.toSub();
-    if (data.description != null) {
-      verify.getSub("description").set("value", escapeHTML(data.description));
-    } else {
-      verify.empty("description");
-    }
-    verify.set("seqs_name", data.posSeq.getName());
-    if (data.negSeq != null) {
-      verify.getSub("negs_name").set("value", data.negSeq.getName());
-    } else {
-      verify.empty("negs_name");
-    }
+    setOptionalValue(verify, "description", data.description);
+    verify.set("seqs_orig_name", data.posSeq.getOriginalName());
+    setOptionalValue(verify, "negs_orig_name", (data.negSeq != null ? data.negSeq.getOriginalName() : null));
     verify.empty("zoops", "oops", "anr").reset(data.mode);
     verify.set("nmotifs", data.nMotifs);
-    if (data.minSites != null) {
-      verify.getSub("minsites").set("value", data.minSites.toString());
-    } else {
-      verify.empty("minsites");
-    }
-    if (data.maxSites != null) {
-      verify.getSub("maxsites").set("value", data.maxSites.toString());
-    } else {
-      verify.empty("maxsites");
-    }
+    setOptionalValue(verify, "minsites", data.minSites);
+    setOptionalValue(verify, "maxsites", data.maxSites);
     verify.set("minw", data.minWidth);
     verify.set("maxw", data.maxWidth);
     if (!data.norc) verify.empty("norc");
     if (!data.palindrome) verify.empty("pal");
     if (!data.shuffle) verify.empty("shuffle");
-    if (data.bfile != null) {
-      verify.getSub("bfile_name").set("value", data.bfile.getName());
-    } else {
-      verify.empty("bfile_name");
-    }
-    verify.set("alpha", data.posSeq.getAlphabet().toString());
-    verify.set("seqs_count", data.posSeq.getCount());
-    verify.set("seqs_min", data.posSeq.getMin());
-    verify.set("seqs_max", data.posSeq.getMax());
-    verify.set("seqs_avg", data.posSeq.getAverage());
-    verify.set("seqs_total", data.posSeq.getTotal());
-    if (data.negSeq != null) {
-      HTMLSub negs_sect = verify.getSub("negs_section");
-      negs_sect.set("count", data.negSeq.getCount());
-      negs_sect.set("min", data.negSeq.getMin());
-      negs_sect.set("max", data.negSeq.getMax());
-      negs_sect.set("avg", data.negSeq.getAverage());
-      negs_sect.set("total", data.negSeq.getTotal());
-    } else {
-      verify.empty("negs_section");
-    }
+    setOptionalValue(verify, "bfile_orig_name", (data.bfile != null ? data.bfile.getOriginalName() : null));
+    setSequenceInfo(verify, "seqs_section", data.posSeq);
+    setSequenceInfo(verify, "negs_section", data.negSeq);
     return verify;
   }
 
-  private void submitToOpal(MemeJob data, HttpServletResponse response) throws IOException, ServletException {
-    response.setContentType("text/html");
-    this.tmplVerify2.toSub().set("job_details", this.makeVerification(data)).output(response.getWriter());
-  }
-
-  private static void deleteTempFiles(MemeJob data) {
+  protected void cleanUp(MemeJob data) {
     if (data.posSeq != null) data.posSeq.getFile().delete();
     if (data.negSeq != null) data.negSeq.getFile().delete();
     if (data.bfile != null) data.bfile.getFile().delete();
   }
 
-  @Override
-  public void doGet(HttpServletRequest request, HttpServletResponse response)
-      throws IOException, ServletException {
-    this.displayForm(response);
+  protected String generateCommand(MemeJob data) {
+    StringBuilder args = new StringBuilder();
+    addArgs(args, "-alpha", data.posSeq.getAlphabet(), "-mod", data.mode, 
+        "-nmotifs", data.nMotifs, "-minw", data.minWidth, "-maxw", data.maxWidth);
+    if (data.minSites != null) addArgs(args, "-minsites", data.minSites);
+    if (data.maxSites != null) addArgs(args, "-maxsites", data.maxSites);
+    if (data.bfile != null) addArgs(args, "-bfile", data.bfile.getName());
+    if (data.negSeq != null) addArgs(args, "-neg", data.negSeq.getName());
+    if (data.norc) addArgs(args, "-norevcomp");
+    if (data.palindrome) addArgs(args, "-pal");
+    addArgs(args, data.posSeq.getName());
+    return args.toString();
   }
 
-  @Override
-  public void doPost(HttpServletRequest request, HttpServletResponse response) 
-      throws IOException, ServletException {
-    if (request.getParameter("search") != null) {
-      SubmitJobServlet.JobFeedback feedback = this.new JobFeedback(); 
-      MemeJob data = checkParameters(feedback, request);
-      if (!feedback.hasErrors()) {
-        this.submitToOpal(data, response);
-      } else {
-        feedback.displayErrors(response);
-      }
-      deleteTempFiles(data);
-    } else {
-      this.displayForm(response);
-    }
+  protected List<FileDataSource> gatherSources(MemeJob data) {
+    List<FileDataSource> sources = new ArrayList<FileDataSource>();
+    if (data.posSeq != null) sources.add(data.posSeq);
+    if (data.negSeq != null) sources.add(data.negSeq);
+    if (data.bfile != null) sources.add(data.bfile);
+    return sources;
   }
 
-  private static class MemeJob {
+  protected static class MemeJob {
     public SequenceDataSource posSeq;
     public SequenceDataSource negSeq;
     public NamedFileDataSource bfile;

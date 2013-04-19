@@ -30,7 +30,7 @@ public class NamedFileDataSource extends FileDataSource {
    * gets the true un-sanitized source name.
    * @return The real source name
    */
-  public String getRealSourceName() {
+  public String getOriginalName() {
     return this.name.getOriginalName();
   }
 }

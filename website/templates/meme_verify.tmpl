@@ -18,11 +18,11 @@
 <h5 class="section_label">Settings</h5>
 <table class="info">
   <tr><td class="table_label">Sequence file</td>
-  <td><!--{seqs_name/}--></td></tr>
-  <!--{negs_name}-->
+  <td><!--{seqs_orig_name/}--></td></tr>
+  <!--{negs_orig_name}-->
   <tr><td class="table_label">Negative sequences file</td>
   <td><!--{value/}--></td></tr>
-  <!--{/negs_name}-->
+  <!--{/negs_orig_name}-->
   <tr><td class="table_label">Distribution of motif occurrences</td>
   <td>
   <!--{zoops}-->Zero or one per sequence<!--{/zoops}-->
@@ -54,29 +54,18 @@
   <tr><td class="table_label">Shuffling</td>
   <td>letters in input sequences</td></tr>
   <!--{/shuffle}-->
-  <!--{bfile_name}-->
+  <!--{bfile_orig_name}-->
   <tr><td class="table_label">Background model file</td>
   <td><!--{value/}--></td></tr>
-  <!--{/bfile_name}-->
+  <!--{/bfile_orig_name}-->
 </table>
+<!--{seqs_section}-->
 <h5 class="section_label">Sequences</h5>
 <table class="info">
+  <tr><td class="table_label">Command-line Safe Name</td>
+  <td><!--{name/}--></td></tr>
   <tr><td class="table_label">Type of Sequences</td>
-  <td><!--{alpha/}--></td></tr>
-  <tr><td class="table_label">Count of Sequences</td>
-  <td><!--{seqs_count/}--></td></tr>
-  <tr><td class="table_label">Shortest Sequence (residues)</td>
-  <td><!--{seqs_min/}--></td></tr>
-  <tr><td class="table_label">Longest Sequence (residues)</td>
-  <td><!--{seqs_max/}--></td></tr>
-  <tr><td class="table_label">Average Length (residues)</td>
-  <td><!--{seqs_avg/}--></td></tr>
-  <tr><td class="table_label">Total Length (residues)</td>
-  <td><!--{seqs_total/}--></td></tr>
-</table>
-<!--{negs_section}-->
-<h5 class="section_label">Negative Sequences</h5>
-<table class="info">
+  <td><!--{alphabet/}--></td></tr>
   <tr><td class="table_label">Count of Sequences</td>
   <td><!--{count/}--></td></tr>
   <tr><td class="table_label">Shortest Sequence (residues)</td>
@@ -84,7 +73,24 @@
   <tr><td class="table_label">Longest Sequence (residues)</td>
   <td><!--{max/}--></td></tr>
   <tr><td class="table_label">Average Length (residues)</td>
-  <td><!--{avg/}--></td></tr>
+  <td><!--{average/}--></td></tr>
+  <tr><td class="table_label">Total Length (residues)</td>
+  <td><!--{total/}--></td></tr>
+</table>
+<!--{/seqs_section}-->
+<!--{negs_section}-->
+<h5 class="section_label">Negative Sequences</h5>
+<table class="info">
+  <tr><td class="table_label">Command-line Safe Name</td>
+  <td><!--{name/}--></td></tr>
+  <tr><td class="table_label">Count of Sequences</td>
+  <td><!--{count/}--></td></tr>
+  <tr><td class="table_label">Shortest Sequence (residues)</td>
+  <td><!--{min/}--></td></tr>
+  <tr><td class="table_label">Longest Sequence (residues)</td>
+  <td><!--{max/}--></td></tr>
+  <tr><td class="table_label">Average Length (residues)</td>
+  <td><!--{average/}--></td></tr>
   <tr><td class="table_label">Total Length (residues)</td>
   <td><!--{total/}--></td></tr>
 </table>

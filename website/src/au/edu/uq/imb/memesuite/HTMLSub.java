@@ -68,6 +68,15 @@ public class HTMLSub implements Cloneable {
   }
 
   /**
+   * Checks if this template contains a subtemplate with the given name.
+   * @param name the name of the subtemplate to check exists
+   * @return true if a subtemplate with the given name exists
+   */
+  public boolean contains(String name) {
+    return this.template.containsSubtemplate(name);
+  }
+
+  /**
    * Get a HTMLSub object for the given template or return it if it already exists.
    *
    * If the replacement for the named subtemplate is already set to a HTMLSub object

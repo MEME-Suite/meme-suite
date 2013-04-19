@@ -5,22 +5,103 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.text.ParseException;
 import java.util.*;
+import java.util.regex.*;
 
+import javax.activation.DataHandler;
+import javax.activation.DataSource;
+import javax.activation.FileDataSource;
 import javax.servlet.*;
 import javax.servlet.http.*;
 
-public abstract class SubmitJobServlet extends HttpServlet {
+
+// Opal related imports
+import javax.xml.rpc.ServiceException;
+import javax.xml.rpc.Stub;
+
+import org.apache.axis.client.AxisClient;
+import org.apache.axis.SimpleTargetedChain;
+import org.apache.axis.configuration.SimpleProvider;
+
+import org.globus.axis.transport.HTTPSSender;
+import org.globus.axis.util.Util;
+import org.globus.axis.gsi.GSIConstants;
+import org.globus.gsi.gssapi.auth.IdentityAuthorization;
+
+import org.ietf.jgss.GSSCredential;
+import org.ietf.jgss.GSSException;
+import org.gridforum.jgss.ExtendedGSSManager;
+import org.gridforum.jgss.ExtendedGSSCredential;
+
+import edu.sdsc.nbcr.opal.AppServiceLocator;
+import edu.sdsc.nbcr.opal.AppServicePortType;
+import edu.sdsc.nbcr.opal.InputFileType;
+import edu.sdsc.nbcr.opal.JobInputType;
+import edu.sdsc.nbcr.opal.JobSubOutputType;
+import edu.sdsc.nbcr.opal.StatusOutputType;
+
+public abstract class SubmitJobServlet<E> extends HttpServlet {
   private String serviceName;
+  private HTMLTemplate tmplWhine;
+  private HTMLTemplate tmplVerify;
   protected String version;
   protected URL serviceURL;
   protected boolean httpsInUse;
+  protected String serverDN;
   protected File bin;
   protected String contact;
   protected String devContact;
-  protected HTMLTemplate tmplWhine;
 
   public SubmitJobServlet(String serviceName) {
     this.serviceName = serviceName;
+  }
+
+  /**
+   * This pattern checks that a argument should pass through Opal ok.
+   * Opal appears to split arguments based on spaces and ignore most
+   * standard space escaping techniques like quotes or backslash escaping.
+   * Sometimes Opal accepts the existence of brackets but it seems to depend on
+   * the job manager and EBI's configuration breaks when you give it brackets.
+   * I recommend using URL Encoding when there's a possibility that the input
+   * data could contain spaces or other odd characters.
+   */
+  protected static Pattern validArg = Pattern.compile("^[^\\s\\(\\)]*$");
+
+  /**
+   * Append one or more arguments to a command string for passing to Opal.
+   */
+  protected static void addArgs(StringBuilder cmd, Object ... args) {
+    for (int i = 0; i < args.length; i++) {
+      String arg = String.valueOf(args[i]);
+      if (!validArg.matcher(arg).matches()) {
+        throw new IllegalArgumentException("Argument contains characters " +
+            "that can't be passed to Opal (like spaces).");
+      }
+      if (cmd.length() > 0) cmd.append(" ");
+      cmd.append(arg);
+    }
+  }
+
+  protected static void setOptionalValue(HTMLSub target, String section, Object value) {
+    if (value != null) {
+      target.getSub(section).set("value", WebUtils.escapeHTML(String.valueOf(value)));
+    } else {
+      target.empty(section);
+    }
+  }
+
+  protected static void setSequenceInfo(HTMLSub target, String section, SequenceDataSource seq) {
+    if (seq != null) {
+      HTMLSub sect = target.getSub(section);
+      if (sect.contains("name")) sect.set("name", seq.getName());
+      if (sect.contains("alphabet")) sect.set("alphabet", seq.getAlphabet().toString());
+      if (sect.contains("count")) sect.set("count", seq.getCount());
+      if (sect.contains("min")) sect.set("min", seq.getMin());
+      if (sect.contains("max")) sect.set("max", seq.getMax());
+      if (sect.contains("average")) sect.set("average", seq.getAverage());
+      if (sect.contains("total")) sect.set("total", seq.getTotal());
+    } else {
+      target.empty(section);
+    }
   }
 
   @Override
@@ -63,6 +144,13 @@ public abstract class SubmitJobServlet extends HttpServlet {
     }
     // check if the URL uses HTTPS
     this.httpsInUse = this.serviceURL.getProtocol().equalsIgnoreCase("https");
+    // get the server DN property
+    this.serverDN = config.getProperty("serverDN");
+    if (this.serverDN == null) {
+      throw new UnavailableException("The MEME Suite services server DN " +
+        "is required by this servlet. It should be listed in the file " +
+        "\"MemeSuite.properties\".");
+    }
     // get the bin property
     String bin = config.getProperty("bin");
     if (bin == null) {
@@ -89,6 +177,8 @@ public abstract class SubmitJobServlet extends HttpServlet {
     try {
       this.tmplWhine = HTMLTemplate.load(this.getServletContext().getResourceAsStream(
             "/WEB-INF/templates/whine.tmpl"));
+      this.tmplVerify = HTMLTemplate.load(this.getServletContext().getResourceAsStream(
+            "/WEB-INF/templates/verify.tmpl"));
     } catch (IOException e) {
       throw new ServletException("Unable to read template file", e);
     } catch (ParseException e) {
@@ -96,9 +186,15 @@ public abstract class SubmitJobServlet extends HttpServlet {
     }
   }
 
-  private void submitOpalJob() {
-    //TODO
-    /*
+  protected abstract void displayForm(HttpServletResponse response) throws IOException;
+  protected abstract E checkParameters(FeedbackHandler feedback, HttpServletRequest request) throws  IOException, ServletException;
+  protected abstract String generateCommand(E data);
+  protected abstract HTMLSub generateMessage(E data);
+  protected abstract List<FileDataSource> gatherSources(E data);
+  protected abstract void cleanUp(E data);
+
+  protected void submitOpalJob(HTMLSub msg, String cmd, List<FileDataSource> sources,
+      HttpServletResponse response) throws ServletException, IOException {
     AppServiceLocator asl = new AppServiceLocator();
     if (this.httpsInUse) {
       SimpleProvider provider = new SimpleProvider();        
@@ -107,7 +203,12 @@ public abstract class SubmitJobServlet extends HttpServlet {
       asl.setEngine(new AxisClient(provider));
       Util.registerTransport();
     }
-    AppServicePortType appServicePort = asl.getAppServicePort(this.serviceURL);
+    AppServicePortType appServicePort;
+    try {
+      appServicePort = asl.getAppServicePort(this.serviceURL);
+    } catch (ServiceException e) {
+      throw new ServletException(e);
+    }
 
     // read credentials for the client
     GSSCredential proxy = null;
@@ -116,21 +217,32 @@ public abstract class SubmitJobServlet extends HttpServlet {
       if (proxyPath == null) {
         throw new UnavailableException("Required system property X509_USER_PROXY not set");
       }
-      File f = new File(proxyPath);
-      byte [] data = new byte[(int) f.length()];
-      FileInputStream in = new FileInputStream(f);
-      in.read(data);
-      in.close();
+      RandomAccessFile in = null;
+      byte[] data;
+      try {
+        in = new RandomAccessFile(proxyPath, "r");
+        long length = in.length();
+        if (length > Integer.MAX_VALUE) throw new IOException("File size >= 2 GB");
+        data = new byte[(int)length];
+        in.readFully(data);
+        in.close();
+      } finally {
+        WebUtils.closeQuietly(in);
+      }
       
       ExtendedGSSManager manager = (ExtendedGSSManager) ExtendedGSSManager.getInstance();
-      proxy = manager.createCredential(data,
-          ExtendedGSSCredential.IMPEXP_OPAQUE, GSSCredential.DEFAULT_LIFETIME, 
-          null, // use default mechanism - GSI
-          GSSCredential.INITIATE_AND_ACCEPT);
+      try {
+        proxy = manager.createCredential(data,
+            ExtendedGSSCredential.IMPEXP_OPAQUE, GSSCredential.DEFAULT_LIFETIME, 
+            null, // use default mechanism - GSI
+            GSSCredential.INITIATE_AND_ACCEPT);
+      } catch (GSSException e) {
+        throw new ServletException("Can't create proxy credentials.", e);
+      }
     }
 
     // set the GSI specific properties
-    IdentityAuthorization auth = new IdentityAuthorization(serverDN);
+    IdentityAuthorization auth = new IdentityAuthorization(this.serverDN);
     if (this.httpsInUse) {
       ((Stub) appServicePort)._setProperty(GSIConstants.GSI_AUTHORIZATION, auth);
       ((Stub) appServicePort)._setProperty(GSIConstants.GSI_CREDENTIALS, proxy);
@@ -138,64 +250,62 @@ public abstract class SubmitJobServlet extends HttpServlet {
 
     // launch job
     JobInputType in = new JobInputType();
-    in.setArgList(cmdArgs);
+    in.setArgList(cmd);
 
-    // initialize list of files
-    List<InputFileType> inputFiles = new ArrayList<InputFileType>();
-
-
-    // get list of input urls
-//    String[] inputURLs = line.getOptionValues("u");
-//    if (inputURLs != null) {
-//        for (int i = 0; i < inputURLs.length; i++) {
-//            String address = inputURLs[i];
-//            int lastSlashIndex = address.lastIndexOf('/');
-//            String fileName = null;
-//            if ((lastSlashIndex >= 0) &&
-//                (lastSlashIndex < address.length() - 1)) {
-//                fileName = address.substring(lastSlashIndex + 1);
-//            } else {
-//                System.err.println("Could not figure out local file name for " +
-//                                   address);
-//                System.exit(1);
-//            }
-//
-//            InputFileType infile = new InputFileType();
-//            infile.setName(fileName);
-//            infile.setLocation(new URI(address));
-//            inputFiles.add(infile);
-//        }
-//    }
-
-    // get list of attachments from command-line
-    String[] attachFiles = line.getOptionValues("b");
-    if (attachFiles != null) {
-        for (int i = 0; i < attachFiles.length; i++) {
-            DataHandler dh = new DataHandler(new FileDataSource(attachFiles[i]));
-            InputFileType infile = new InputFileType();
-            File f = new File(attachFiles[i]);
-            infile.setName(f.getName());
-            infile.setAttachment(dh);
-            inputFiles.add(infile);
-        }	
-    }
-
-    // add the files to the parameters
-    if (!inputFiles.isEmpty()) {
-      in.setInputFile(inputFiles.toArray(new InputFileArray[0]));
+    if (sources.size() > 0) {
+      InputFileType[] files = new InputFileType[sources.size()];
+      for (int i = 0; i < sources.size(); i++) {
+        FileDataSource src = sources.get(i);
+        InputFileType file = new InputFileType();
+        file.setAttachment(new DataHandler(new FileDataSource(src.getFile())));
+        file.setName(src.getName());
+        files[i] = file;
+      }
+      in.setInputFile(files);
     }
 
     // set up a non-blocking call
-    System.out.println("Making non-blocking invocation on Opal service -");
     JobSubOutputType subOut = appServicePort.launchJob(in);
-    System.out.println("Received jobID: " + subOut.getJobID());
-    
     StatusOutputType status = subOut.getStatus();
-    System.out.println("Current Status:\n" +
-                       "\tCode: " + status.getCode() + "\n" +
-                       "\tMessage: " + status.getMessage() + "\n" +
-                       "\tOutput Base URL: " + status.getBaseURL());
-    */
+
+    response.setContentType("text/html");
+    HTMLSub verify = this.tmplVerify.toSub();
+    verify.set("program", this.serviceName);
+    verify.set("job_id", subOut.getJobID());
+    verify.set("job_status_message", status.getMessage());
+    verify.set("job_status_code", status.getCode());
+    verify.set("job_details", msg);
+    verify.set("job_url", status.getBaseURL().toString());
+    verify.output(response.getWriter());
+  }
+
+  @Override
+  public void doGet(HttpServletRequest request, HttpServletResponse response)
+      throws IOException, ServletException {
+    this.displayForm(response);
+  }
+
+  @Override
+  public void doPost(HttpServletRequest request, HttpServletResponse response) 
+      throws IOException, ServletException {
+    if (request.getParameter("search") != null) {
+      SubmitJobServlet.JobFeedback feedback = this.new JobFeedback(); 
+      E data = checkParameters(feedback, request);
+      try {
+        if (!feedback.hasErrors()) {
+          HTMLSub msg = this.generateMessage(data);
+          String cmd = this.generateCommand(data);
+          List<FileDataSource> sources = this.gatherSources(data);
+          this.submitOpalJob(msg, cmd, sources, response);
+        } else {
+          feedback.displayErrors(response);
+        }
+      } finally {
+      this.cleanUp(data);
+      }
+    } else {
+      this.displayForm(response);
+    }
   }
 
   public class JobFeedback implements FeedbackHandler {

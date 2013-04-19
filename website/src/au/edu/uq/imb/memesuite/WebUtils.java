@@ -9,6 +9,7 @@ import java.text.ParseException;
 
 import java.util.Locale;
 import java.util.Map;
+import java.util.EnumSet;
 
 import javax.servlet.ServletException;
 
@@ -313,19 +314,18 @@ public class WebUtils {
     return new NamedFileDataSource(file, name);
   }
 
-}
-
-
-public static void checkSequences(FeedbackHandler feedback, String description, 
-    SequenceDataSource seqs, EnumSet<Alphabet> allowedAlphabets,
-    Long minLength, Long maxLength, Long maxTotal) {
-  if (seqs == null || seqs.getCount() == 0) {
-    feedback.whine("The " + description + " don't have any sequences.");
+  public static void checkSequences(FeedbackHandler feedback, String description, 
+      SequenceDataSource seqs, EnumSet<Alphabet> allowedAlphabets,
+      Long minLength, Long maxLength, Long maxTotal) {
+    if (seqs == null || seqs.getCount() == 0) {
+      feedback.whine("The " + description + " don't have any sequences.");
+    }
+    if (!allowedAlphabets.contains(seqs.getAlphabet())) {
+      feedback.whine("The alphabet " + seqs.getAlphabet() + " is not allowed for the " + description);
+    }
+    if (minLength != null && seqs.getMin() < minLength) {
+      feedback.whine("");
+    }
   }
-  if (!allowedAlphabets.contains(seqs.getAlphabet())) {
-    feedback.whine("");
-  }
-  if (minLength != null && seqs.getMin() < minLength) {
 
-  }
 }
