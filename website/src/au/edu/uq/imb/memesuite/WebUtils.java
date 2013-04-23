@@ -10,6 +10,8 @@ import java.text.ParseException;
 import java.util.Locale;
 import java.util.Map;
 import java.util.EnumSet;
+import java.util.regex.Pattern;
+import java.util.regex.Matcher;
 
 import javax.servlet.ServletException;
 
@@ -18,6 +20,33 @@ import javax.servlet.http.Part;
 
 
 public class WebUtils {
+  /*
+   * Email addresses are annoying complex as the local
+   * component can be practically anything. For that reason
+   * I've chosen to only check the host part. 
+   *
+   * Note that this does not support the IP address literal format for the
+   * domain but surely no legitimate user would use that?
+   *
+   * From Wikipedia http://en.wikipedia.org/wiki/Email_address
+   * The local part of the email address must be no more than 64 characters.
+   * The domain part of the email address must be no more than 253 characters.
+   * The total length must be no more than 254 characters.
+   *
+   * From Wikipedia http://en.wikipedia.org/wiki/Hostname
+   * Host names are a series of labels concatenated with dots.
+   * Each label must be between 1 and 63 characters long.
+   * The entire host name has a maximum of 255 characters.
+   * ASCII 'a' through 'z' (case insensitive) and digits '0' through '9' and the
+   * hyphen '-' are the only allowed characters.
+   * The labels may not begin or end with a hyphen.
+   *
+   * With the rise of Internationalized domain names we may have to change this
+   * http://en.wikipedia.org/wiki/Internationalized_domain_name
+   */
+  private static Pattern emailSplit = Pattern.compile(
+      "^.{1,64}@((?:[A-Za-z0-9](?:[A-Za-z0-9\\-]{0,61}[A-Za-z0-9])?\\.)+" + 
+      "[A-Za-z0-9](?:[A-Za-z0-9\\-]{0,61}[A-Za-z0-9])?)$");
   
   /**
    * Close a Closable and ignore IO exceptions.
@@ -119,6 +148,75 @@ public class WebUtils {
   }
 
   /**
+   * Returns the email address.
+   * If the parameters are not set then it throws a ServletException.
+   * Otherwise it attempts to validate the email address by checking:
+   *  - If the email address has content
+   *  - If the email address matches the confirmation field
+   *  - If the email address has a @ symbol followed by a host name
+   *  - If the host name is found by a nslookup
+   */
+  public static String paramEmail(FeedbackHandler feedback,
+      HttpServletRequest request, String paramEmail1, String paramEmail2) 
+      throws ServletException {
+    String email1 = paramRequire(request, paramEmail1).trim();
+    String email2 = paramRequire(request, paramEmail2).trim();
+    if (email1.isEmpty()) {
+      feedback.whine("You must include a return email address to receive your results.");
+    }
+    if (!email1.equals(email2)) {
+      feedback.whine("The return email address has different values for the input and confirmation fields.");
+      return null;
+    }
+    if (email1.length() > 254) {
+      feedback.whine("The return email address is longer than the standard allows.");
+    }
+    Matcher m = emailSplit.matcher(email1);
+    if (!m.matches() || m.group(1).length() > 253) {
+      feedback.whine("The return email address doesn't seem to contain a valid domain (everthing after the @).");
+      return null;
+    }
+    String domain = m.group(1);
+    // do a lookup on the host to check it exists
+    boolean foundDomain = false;
+    Pattern checkDomain = Pattern.compile("^" + domain.replace(".", "\\.") + 
+        ".*\\s(mail exchanger|internet address)\\s=");
+    ProcessBuilder pb = new ProcessBuilder("nslookup", "-q=mx", domain);
+    pb.redirectErrorStream(true);
+    try {
+      Process ps = pb.start();
+      BufferedReader in = null;
+      try {
+        in = new BufferedReader(new InputStreamReader(ps.getInputStream(), "UTF-8"));
+        String line;
+        while ((line = in.readLine()) != null) {
+          if (checkDomain.matcher(line).find()) {
+            foundDomain = true;
+          }
+        }
+        in.close();
+      } finally {
+        closeQuietly(in);
+      }
+    } catch (IOException e) {
+      throw new ServletException("Unable to lookup email domain", e);
+    }
+    if (!foundDomain) {
+      feedback.whine(
+        "There is an error in your return email address:<br>\n" +
+        "&nbsp;&nbsp;&nbsp;&nbsp; <span style=\"font-family: monospace;\">"
+        + escapeHTML(email1) + "</span><br>\n" +
+        "It is possible that your email address is correct, in which case\n" +
+        "the problem may be that your host is behind a firewall and\n" +
+        "is consequently not found by the nslookup routines. Consult with\n" +
+        "your systems people to see if you have an nslookup-visible email\n" +
+        "address.");
+      return null;
+    }
+    return email1;
+  }
+
+  /**
    * Returns the parameter value converted to a number.
    * If the parameter is not set then it throws a ServletException.
    * If the parameter value is empty or just whitespace it returns the default
@@ -131,8 +229,8 @@ public class WebUtils {
    * @param param The parameter to read as a number
    * @param description A description of the parameter that identifies it to
    * the end-user
-   * @param minValue The minimum value for the parameter value or null if the
-   * value should not have a minimum
+   * @param minValue The exclusive lower bound for the parameter value or null
+   * if the value should not have a minimum
    * @param maxValue The maximum value for the parameter value or null if the
    * value should not have a maximum
    * @param defaultValue The value returned when the parameter can not be
@@ -182,18 +280,18 @@ public class WebUtils {
    * converted into a number within the supplied bounds
    * @throws ServletException If the parameter is not set
    */
-  public static Long paramInteger(FeedbackHandler feedback, String description,
+  public static Integer paramInteger(FeedbackHandler feedback, String description,
       HttpServletRequest request, String param,
-      Long minValue, Long maxValue, Long defaultValue)
+      Integer minValue, Integer maxValue, Integer defaultValue)
       throws ServletException {
     String data = paramRequire(request, param).trim();
     if (!data.isEmpty()) {
       try {
         if (!data.matches("^\\s*[+-]?\\d+\\s*$")) throw new ParseException("Not an integer", 0);
-        long value = NumberFormat.getIntegerInstance(Locale.US).parse(data).longValue();
-        if (minValue != null && value <= minValue.longValue()) {
-          feedback.whine("The " + description + " (" + value + ") must be &gt; " + minValue + ".");
-        } else if (maxValue != null && value > maxValue.longValue()) {
+        int value = NumberFormat.getIntegerInstance(Locale.US).parse(data).intValue();
+        if (minValue != null && value < minValue.intValue()) {
+          feedback.whine("The " + description + " (" + value + ") must be &ge; " + minValue + ".");
+        } else if (maxValue != null && value > maxValue.intValue()) {
           feedback.whine("The " + description + " (" + value + ") must be &le; " + maxValue + ".");
         } else {
           return value;

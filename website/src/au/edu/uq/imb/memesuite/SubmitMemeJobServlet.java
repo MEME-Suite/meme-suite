@@ -44,6 +44,7 @@ public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.
     HTMLSub foot = this.tmplFoot.toSub();
     foot.set("version", this.version);
     foot.set("help_email", this.devContact);
+    foot.set("help_email_enc", escapeHTML(this.devContact));
     HTMLSub main = this.tmplMain.toSub();
     main.set("version", this.version);
     main.set("footer", foot);
@@ -62,6 +63,8 @@ public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.
     MemeJob data = new MemeJob();
     boolean error = true;
     try {
+      // get the email
+      data.email = paramEmail(feedback, request, "email", "email_confirm");
       // get the input sequences
       data.posSeq = paramSequences(feedback, "sequences", request,
           "use_pasted", "pasted_sequences", "sequences", posSeqName);
@@ -77,13 +80,13 @@ public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.
       data.mode = paramChoice(request, "dist", "zoops", "oops", "anr");
       // get the number of motifs
       data.nMotifs = paramInteger(feedback, "maximum motifs",
-          request, "nmotifs", 1l, null, 3l);
+          request, "nmotifs", 1, null, 3);
       // get the minimum motif width
       data.minWidth = paramInteger(feedback, "minimum width",
-          request, "minw", 2l, 300l, 6l);
+          request, "minw", 2, 300, 6);
       // get the maximum motif width
       data.maxWidth = paramInteger(feedback, "maximum width",
-          request, "maxw", 2l, 300l, 50l);
+          request, "maxw", 2, 300, 50);
       // check min width is smaller than max width
       if (data.minWidth > data.maxWidth) {
         feedback.whine("The minimum width (" + data.minWidth + ") must be " +
@@ -101,16 +104,16 @@ public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.
         // check min sites
         if (paramBool(request, "minsites_enable")) {
           data.minSites = paramInteger(feedback, "minimum sites",
-              request, "minsites", 2l, 600l, 2l);
+              request, "minsites", 2, 600, 2);
         }
         // check max sites
         if (paramBool(request, "maxsites_enable")) {
           data.maxSites = paramInteger(feedback, "maximum sites",
-              request, "maxsites", 2l, 600l, 600l);
+              request, "maxsites", 2, 600, 600);
         }
         // check min sites is smaller than max sites
         if (data.minSites != null && data.maxSites != null && 
-            data.minSites.longValue() > data.maxSites.longValue()) {
+            data.minSites.intValue() > data.maxSites.intValue()) {
           feedback.whine("The minimum motif sites (" + data.minSites +
               ") must be less than or equal to the maximum motif sites (" +
               data.maxSites + ").");
@@ -127,6 +130,10 @@ public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.
       if (error) this.cleanUp(data);
     }
     return data;
+  }
+
+  protected String getUserEmail(MemeJob data) {
+    return data.email;
   }
 
   protected HTMLSub generateMessage(MemeJob data) {
@@ -149,16 +156,11 @@ public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.
     return verify;
   }
 
-  protected void cleanUp(MemeJob data) {
-    if (data.posSeq != null) data.posSeq.getFile().delete();
-    if (data.negSeq != null) data.negSeq.getFile().delete();
-    if (data.bfile != null) data.bfile.getFile().delete();
-  }
-
   protected String generateCommand(MemeJob data) {
     StringBuilder args = new StringBuilder();
-    addArgs(args, "-alpha", data.posSeq.getAlphabet(), "-mod", data.mode, 
-        "-nmotifs", data.nMotifs, "-minw", data.minWidth, "-maxw", data.maxWidth);
+    addArgs(args, "-alpha", argAlpha(data.posSeq.getAlphabet()),
+        "-mod", data.mode, "-nmotifs", data.nMotifs, "-minw", data.minWidth,
+        "-maxw", data.maxWidth);
     if (data.minSites != null) addArgs(args, "-minsites", data.minSites);
     if (data.maxSites != null) addArgs(args, "-maxsites", data.maxSites);
     if (data.bfile != null) addArgs(args, "-bfile", data.bfile.getName());
@@ -169,25 +171,45 @@ public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.
     return args.toString();
   }
 
-  protected List<FileDataSource> gatherSources(MemeJob data) {
-    List<FileDataSource> sources = new ArrayList<FileDataSource>();
+  protected List<DataSource> getFileSources(MemeJob data) {
+    List<DataSource> sources = new ArrayList<DataSource>();
     if (data.posSeq != null) sources.add(data.posSeq);
     if (data.negSeq != null) sources.add(data.negSeq);
     if (data.bfile != null) sources.add(data.bfile);
     return sources;
   }
 
+  protected void cleanUp(MemeJob data) {
+    if (data.posSeq != null) data.posSeq.getFile().delete();
+    if (data.negSeq != null) data.negSeq.getFile().delete();
+    if (data.bfile != null) data.bfile.getFile().delete();
+  }
+
+  private static String argAlpha(Alphabet alph) {
+    if (alph == null) throw new IllegalArgumentException("Alphabet should not be null");
+    switch (alph) {
+      case DNA:
+      case RNA:
+        return "dna";
+      case PROTEIN:
+        return "protein";
+      default:
+        throw new Error("Unknown alphabet");
+    }
+  }
+
   protected static class MemeJob {
+    String email;
     public SequenceDataSource posSeq;
     public SequenceDataSource negSeq;
     public NamedFileDataSource bfile;
     public String mode;
     public String description;
-    public long nMotifs;
-    public long minWidth;
-    public long maxWidth;
-    public Long minSites;
-    public Long maxSites;
+    public int nMotifs;
+    public int minWidth;
+    public int maxWidth;
+    public Integer minSites;
+    public Integer maxSites;
     public boolean shuffle;
     public boolean palindrome;
     public boolean norc;

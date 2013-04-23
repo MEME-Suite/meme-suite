@@ -43,6 +43,7 @@ public abstract class SubmitJobServlet<E> extends HttpServlet {
   private String serviceName;
   private HTMLTemplate tmplWhine;
   private HTMLTemplate tmplVerify;
+  private AppServicePortType appServicePort;
   protected String version;
   protected URL serviceURL;
   protected boolean httpsInUse;
@@ -137,7 +138,8 @@ public abstract class SubmitJobServlet<E> extends HttpServlet {
     }
     // create a URL to the service
     try {
-      this.serviceURL = new URL(new URL(services), this.serviceName + "_" + this.version);
+      this.serviceURL = new URL(services + (!services.endsWith("/") ? "/" : "")
+          + this.serviceName + "_" + this.version);
     } catch (MalformedURLException e) {
       throw new ServletException("The service URL could not be constructed " +
         "from the provided parts.", e);
@@ -146,10 +148,11 @@ public abstract class SubmitJobServlet<E> extends HttpServlet {
     this.httpsInUse = this.serviceURL.getProtocol().equalsIgnoreCase("https");
     // get the server DN property
     this.serverDN = config.getProperty("serverDN");
-    if (this.serverDN == null) {
-      throw new UnavailableException("The MEME Suite services server DN " +
-        "is required by this servlet. It should be listed in the file " +
-        "\"MemeSuite.properties\".");
+    if (this.httpsInUse && this.serverDN == null) {
+      throw new UnavailableException("The server distinguished name (DN) " +
+        "is required by this servlet to enable a secure connection. It " +
+        "should be listed in the file \"MemeSuite.properties\" for the " +
+        "entry \"serverDN\".");
     }
     // get the bin property
     String bin = config.getProperty("bin");
@@ -184,17 +187,7 @@ public abstract class SubmitJobServlet<E> extends HttpServlet {
     } catch (ParseException e) {
       throw new ServletException("Template file contains errors.", e);
     }
-  }
-
-  protected abstract void displayForm(HttpServletResponse response) throws IOException;
-  protected abstract E checkParameters(FeedbackHandler feedback, HttpServletRequest request) throws  IOException, ServletException;
-  protected abstract String generateCommand(E data);
-  protected abstract HTMLSub generateMessage(E data);
-  protected abstract List<FileDataSource> gatherSources(E data);
-  protected abstract void cleanUp(E data);
-
-  protected void submitOpalJob(HTMLSub msg, String cmd, List<FileDataSource> sources,
-      HttpServletResponse response) throws ServletException, IOException {
+    // setup the Opal connection objects
     AppServiceLocator asl = new AppServiceLocator();
     if (this.httpsInUse) {
       SimpleProvider provider = new SimpleProvider();        
@@ -203,16 +196,13 @@ public abstract class SubmitJobServlet<E> extends HttpServlet {
       asl.setEngine(new AxisClient(provider));
       Util.registerTransport();
     }
-    AppServicePortType appServicePort;
     try {
-      appServicePort = asl.getAppServicePort(this.serviceURL);
+      this.appServicePort = asl.getAppServicePort(this.serviceURL);
     } catch (ServiceException e) {
       throw new ServletException(e);
     }
-
-    // read credentials for the client
-    GSSCredential proxy = null;
     if (this.httpsInUse) {
+      // read credentials for the client
       String proxyPath = System.getProperty("X509_USER_PROXY");
       if (proxyPath == null) {
         throw new UnavailableException("Required system property X509_USER_PROXY not set");
@@ -226,10 +216,13 @@ public abstract class SubmitJobServlet<E> extends HttpServlet {
         data = new byte[(int)length];
         in.readFully(data);
         in.close();
+      } catch (IOException e) {
+        throw new ServletException("Failed to read X509_USER_PROXY configuration.", e); 
       } finally {
         WebUtils.closeQuietly(in);
       }
       
+      GSSCredential proxy = null;
       ExtendedGSSManager manager = (ExtendedGSSManager) ExtendedGSSManager.getInstance();
       try {
         proxy = manager.createCredential(data,
@@ -239,15 +232,24 @@ public abstract class SubmitJobServlet<E> extends HttpServlet {
       } catch (GSSException e) {
         throw new ServletException("Can't create proxy credentials.", e);
       }
+      // set the GSI specific properties
+      IdentityAuthorization auth = new IdentityAuthorization(this.serverDN);
+      ((Stub) this.appServicePort)._setProperty(GSIConstants.GSI_AUTHORIZATION, auth);
+      ((Stub) this.appServicePort)._setProperty(GSIConstants.GSI_CREDENTIALS, proxy);
     }
+  }
 
-    // set the GSI specific properties
-    IdentityAuthorization auth = new IdentityAuthorization(this.serverDN);
-    if (this.httpsInUse) {
-      ((Stub) appServicePort)._setProperty(GSIConstants.GSI_AUTHORIZATION, auth);
-      ((Stub) appServicePort)._setProperty(GSIConstants.GSI_CREDENTIALS, proxy);
-    }
+  protected abstract void displayForm(HttpServletResponse response) throws IOException;
+  protected abstract E checkParameters(FeedbackHandler feedback, HttpServletRequest request) throws  IOException, ServletException;
+  protected abstract String getUserEmail(E data);
+  protected abstract List<DataSource> getFileSources(E data);
+  protected abstract String generateCommand(E data);
+  protected abstract HTMLSub generateMessage(E data);
+  protected abstract void cleanUp(E data);
 
+  protected void submitOpalJob(HTMLSub msg, String email,
+      String cmd, List<DataSource> sources,
+      HttpServletResponse response) throws ServletException, IOException {
     // launch job
     JobInputType in = new JobInputType();
     in.setArgList(cmd);
@@ -255,9 +257,9 @@ public abstract class SubmitJobServlet<E> extends HttpServlet {
     if (sources.size() > 0) {
       InputFileType[] files = new InputFileType[sources.size()];
       for (int i = 0; i < sources.size(); i++) {
-        FileDataSource src = sources.get(i);
+        DataSource src = sources.get(i);
         InputFileType file = new InputFileType();
-        file.setAttachment(new DataHandler(new FileDataSource(src.getFile())));
+        file.setAttachment(new DataHandler(src));
         file.setName(src.getName());
         files[i] = file;
       }
@@ -265,7 +267,7 @@ public abstract class SubmitJobServlet<E> extends HttpServlet {
     }
 
     // set up a non-blocking call
-    JobSubOutputType subOut = appServicePort.launchJob(in);
+    JobSubOutputType subOut = this.appServicePort.launchJob(in);
     StatusOutputType status = subOut.getStatus();
 
     response.setContentType("text/html");
@@ -295,8 +297,9 @@ public abstract class SubmitJobServlet<E> extends HttpServlet {
         if (!feedback.hasErrors()) {
           HTMLSub msg = this.generateMessage(data);
           String cmd = this.generateCommand(data);
-          List<FileDataSource> sources = this.gatherSources(data);
-          this.submitOpalJob(msg, cmd, sources, response);
+          String email = this.getUserEmail(data);
+          List<DataSource> sources = this.getFileSources(data);
+          this.submitOpalJob(msg, email, cmd, sources, response);
         } else {
           feedback.displayErrors(response);
         }
@@ -326,6 +329,7 @@ public abstract class SubmitJobServlet<E> extends HttpServlet {
     }
 
     public void displayErrors(HttpServletResponse response) throws IOException {
+      response.setContentType("text/html");
       SubmitJobServlet.this.tmplWhine.toSub().set("message", feedback).output(
           response.getWriter());
     }

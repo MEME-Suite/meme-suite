@@ -14,7 +14,7 @@
   <target name="compile" description="compile the source">
     <path id="lib-jars">
       <fileset dir="website/lib">
-        <include name="*.jar"/>
+        <include name="**/*.jar"/>
       </fileset>
     </path>
     <javac srcdir="website/src" debug="true">
@@ -101,7 +101,7 @@ dev_contact = ${dev_contact}</echo>
       <include name="alternate/**/*.*"/>
       <include name="images/*.png"/>
       <include name="images/*.jpg"/>
-      <include name="lib/*.jar"/>
+      <include name="lib/*.*"/>
       <include name="src/**/*.java"/>
       <include name="src/**/*.properties"/>
       <include name="templates/*.*"/>
