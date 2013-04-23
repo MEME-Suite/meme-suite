@@ -1,22 +1,36 @@
 package au.edu.uq.imb.memesuite;
 
 import java.io.*;
-import java.net.MalformedURLException;
-import java.net.URL;
 import java.text.ParseException;
 import java.util.*;
 
 import javax.activation.DataSource;
-import javax.activation.FileDataSource;
 import javax.servlet.*;
 import javax.servlet.http.*;
 
 import static au.edu.uq.imb.memesuite.WebUtils.*;
 
-public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.MemeJob> {
+public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplFoot;
   private HTMLTemplate tmplVerify;
+
+  protected static class Data {
+    public String email;
+    public SequenceDataSource posSeq;
+    public SequenceDataSource negSeq;
+    public NamedFileDataSource bfile;
+    public String mode;
+    public String description;
+    public int nMotifs;
+    public int minWidth;
+    public int maxWidth;
+    public Integer minSites;
+    public Integer maxSites;
+    public boolean shuffle;
+    public boolean palindrome;
+    public boolean norc;
+  }
 
   public SubmitMemeJobServlet() {
     super("MEME");
@@ -40,7 +54,8 @@ public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.
     }
   }
 
-  protected void displayForm(HttpServletResponse response) throws IOException {
+  @Override
+  protected void displayForm(HttpServletRequest request, HttpServletResponse response) throws IOException {
     HTMLSub foot = this.tmplFoot.toSub();
     foot.set("version", this.version);
     foot.set("help_email", this.devContact);
@@ -52,7 +67,8 @@ public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.
     main.output(response.getWriter());
   }
 
-  protected MemeJob checkParameters(FeedbackHandler feedback,
+  @Override
+  protected Data checkParameters(FeedbackHandler feedback,
       HttpServletRequest request) throws IOException, ServletException {
     // setup default file names
     FileCoord namer = new FileCoord();
@@ -60,7 +76,7 @@ public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.
     FileCoord.Name negSeqName = namer.createName("control_sequences.fa");
     FileCoord.Name bfileName = namer.createName("background.bkg");
     // create the job data
-    MemeJob data = new MemeJob();
+    Data data = new Data();
     boolean error = true;
     try {
       // get the email
@@ -132,11 +148,13 @@ public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.
     return data;
   }
 
-  protected String getUserEmail(MemeJob data) {
+  @Override
+  protected String getUserEmail(Data data) {
     return data.email;
   }
 
-  protected HTMLSub generateMessage(MemeJob data) {
+  @Override
+  protected HTMLSub generateMessage(Data data) {
     HTMLSub verify = this.tmplVerify.toSub();
     setOptionalValue(verify, "description", data.description);
     verify.set("seqs_orig_name", data.posSeq.getOriginalName());
@@ -156,7 +174,8 @@ public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.
     return verify;
   }
 
-  protected String generateCommand(MemeJob data) {
+  @Override
+  protected String generateCommand(Data data) {
     StringBuilder args = new StringBuilder();
     addArgs(args, "-alpha", argAlpha(data.posSeq.getAlphabet()),
         "-mod", data.mode, "-nmotifs", data.nMotifs, "-minw", data.minWidth,
@@ -171,7 +190,8 @@ public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.
     return args.toString();
   }
 
-  protected List<DataSource> getFileSources(MemeJob data) {
+  @Override
+  protected List<DataSource> getFileSources(Data data) {
     List<DataSource> sources = new ArrayList<DataSource>();
     if (data.posSeq != null) sources.add(data.posSeq);
     if (data.negSeq != null) sources.add(data.negSeq);
@@ -179,7 +199,8 @@ public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.
     return sources;
   }
 
-  protected void cleanUp(MemeJob data) {
+  @Override
+  protected void cleanUp(Data data) {
     if (data.posSeq != null) data.posSeq.getFile().delete();
     if (data.negSeq != null) data.negSeq.getFile().delete();
     if (data.bfile != null) data.bfile.getFile().delete();
@@ -197,22 +218,4 @@ public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.
         throw new Error("Unknown alphabet");
     }
   }
-
-  protected static class MemeJob {
-    String email;
-    public SequenceDataSource posSeq;
-    public SequenceDataSource negSeq;
-    public NamedFileDataSource bfile;
-    public String mode;
-    public String description;
-    public int nMotifs;
-    public int minWidth;
-    public int maxWidth;
-    public Integer minSites;
-    public Integer maxSites;
-    public boolean shuffle;
-    public boolean palindrome;
-    public boolean norc;
-  }
-
 }

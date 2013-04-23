@@ -78,7 +78,7 @@
         <div class="header_img" style="width:440px;">
           <img src="../doc/images/dreme_logo.png" alt="DREME logo">
           <!-- TODO logo is too big! --> 
-          <div class="header_ver">Version <!-- TMPL_VAR NAME=version --></div>
+          <div class="header_ver">Version <!--{version/}--></div>
         </div>
         <p class="header_blurb">
         Use this form to submit DNA sequences to DREME. DREME will analyze 
@@ -226,7 +226,7 @@
           </div>
         </fieldset>
       </form>
-      <!-- TMPL_INCLUDE NAME="footer.tmpl" -->
+      <!--{footer/}-->
       </div>
     </div>
   </body>

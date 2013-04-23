@@ -217,7 +217,7 @@
       <div class="header">
         <div class="header_img">
           <img src="../doc/images/tomtom_logo.png" alt="TOMTOM logo">
-          <div class="header_ver">Version <!-- TMPL_VAR NAME=version --></div>
+          <div class="header_ver">Version <!--{version/}--></div>
         </div>
         <p class="header_blurb">
         Use this form to submit one or more DNA motifs to <a href="../tomtom-intro.html">Tomtom</a>
@@ -255,7 +255,7 @@
           <h2 class="meme">Choose the type of motif</h2>
           <!-- motif format options -->
           <input type="radio" name="motif_src" id="type_s" value="consensus" 
-              onclick="motif_format('consensus')" <!-- TMPL_UNLESS NAME=inline_motifs -->checked<!-- /TMPL_UNLESS -->>
+              onclick="motif_format('consensus')" ${consensus_radio_tag}>
           <label for="type_s">IUPAC</label>
           <input type="radio" name="motif_src" id="type_f" value="matrix" 
               onclick="motif_format('matrix')" >
@@ -263,15 +263,15 @@
           <input type="radio" name="motif_src" id="type_m" value="meme" 
               onclick="motif_format('meme')" >
           <label for="type_m">MEME</label>
-          <!-- TMPL_IF NAME=inline_motifs -->
+          <!--{choose_inline_section}-->
           <input type="radio" name="motif_src" id="type_i" value="inline" 
               onclick="motif_format('inline')" checked>
           <label for="type_i">Submitted</label>
-          <!-- /TMPL_IF --><br>
+          <!--{/choose_inline_section}--><br>
           <!-- motif input-->
           <h2 class="meme">Input the motif</h2>
           <!-- Consensus Sequence -->
-          <div id="consensus" class="subcontent" style="display:<!-- TMPL_IF NAME=inline_motifs -->none<!-- TMPL_ELSE -->block<!-- /TMPL_IF -->">
+          <div id="consensus" class="subcontent" style="display:${consensus_div_display}">
             <h4 class="meme">Enter a <a href="../doc/alphabets.html">IUPAC</a> DNA motif. 
             <div class="help" onclick="help_popup(this, 'pop_motif_s')"></div></h4>
             <!-- I would just use onkeypress but some browsers (google chrome) don't send those events for backspace 
@@ -380,25 +380,23 @@
               <label for="m_all"> all motifs.</label><br>
             </div>
           </div>
-          <!-- TMPL_IF NAME=inline_motifs -->
+          <!--{inline_motifs_section}-->
           <!-- inline motif -->
           <div id="inline" class="subcontent" style="display:block">
             <h4 class="meme">Tomtom will use the submitted motifs.</h4>
             <!-- Note that this should be the pspm from the minimal meme format -->
-            <input type="hidden" name="inline_name" value="<!-- TMPL_VAR NAME=inline_name -->">
-            <input type="hidden" name="inline_motifs" id="motif_i" value="<!-- TMPL_VAR NAME=inline_motifs -->">
-            <input type="hidden" id="i_count" value="<!-- TMPL_VAR NAME=inline_count -->">
+            <input type="hidden" name="inline_name" value="${name}">
+            <input type="hidden" name="inline_motifs" id="motif_i" value="${motifs}">
+            <input type="hidden" id="i_count" value="${count}">
             <!-- TODO render the motif with javascript -->
           </div>
-          <!-- /TMPL_IF -->
+          <!--{/inline_motifs_section}-->
           <!-- motif database -->
           <h2 class="meme">Choose the motif database to search</h2>
           <div class="subcontent">
             <select name="motif_db" id="target_db" onchange="show_db_upload()">
               <option value="upload" style="font-style:italic;">Upload Your Own Database</option>
-              <!-- TMPL_LOOP NAME=dbs -->
-              <!-- TMPL_INCLUDE NAME="db.tmpl" -->
-              <!-- /TMPL_LOOP -->
+              <!--{dbs/}-->
             </select> <div class="help" onclick="help_popup(this, 'pop_target_db')"></div><br>
           </div>
           <div id="db_upload_div" style="display:none">
@@ -476,7 +474,7 @@
           </div>
         </fieldset>
       </form>
-      <!-- TMPL_INCLUDE NAME="footer.tmpl" -->
+      <!--{footer/}-->
       </div>
     </div>
   </body>

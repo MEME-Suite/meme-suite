@@ -39,7 +39,7 @@ menu_data = {
         }, {
           "title": "MEME-ChIP",
           "info": "Discover motifs in large datasets approximately centered on a feature of interest (eg. ChIP-seq peaks). MEME-ChIP supports unaligned DNA and RNA datasets but prefers all sequences to have the same length (around 500bp).",
-          "url": "cgi-bin/meme-chip.cgi",
+          "url": "tools/meme-chip",
           "server": true
         }, {
           "title": "GLAM2",

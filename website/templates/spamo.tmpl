@@ -99,7 +99,7 @@
       <div class="header">
         <div class="header_img">
           <img src="../doc/images/spamo_logo.png" alt="SpaMo logo">
-          <div class="header_ver">Version <!-- TMPL_VAR NAME=version --></div>
+          <div class="header_ver">Version <!--{version/}--></div>
         </div>
         <p class="header_blurb">
         Use this form to find enriched spacings between a <b>primary motif</b> 
@@ -133,22 +133,19 @@
             <h4 class="meme">Enter a motif to use as the primary
             <div class="help" onclick="help_popup(this, 'pop_primary')"></div></h4>
             <input type="file" class="meme" name="primary_motif" id="primary_motif">
-            <span id="inline_span" style="<!-- TMPL_UNLESS NAME=inline_motifs -->display:none<!-- /TMPL_UNLESS -->">
+            <span id="inline_span" style="display:${inline_span_display}">
               or
               <input type="checkbox" class="meme" name="use_inline" 
               id="use_inline" value="1"
-              onclick="submitted_motif_enable(this.checked)"
-              <!-- TMPL_IF NAME=inline_motifs -->checked="checked"<!-- /TMPL_IF -->>
+              onclick="submitted_motif_enable(this.checked)" 
+              ${inline_radio_checked}>
               <label for="use_inline">use submitted motif</label>
               <!-- Note that this should be the pspm from the minimal meme format -->
             </span>
             <br>
-            <input type="hidden" name="inline_name" 
-            value="<!-- TMPL_VAR NAME=inline_name -->">
-            <input type="hidden" name="inline_motifs" 
-            value="<!-- TMPL_VAR NAME=inline_motifs -->">
-            <input type="hidden" id="inline_count" 
-            value="<!-- TMPL_VAR NAME=inline_count -->">
+            <input type="hidden" name="inline_name" value="${inline_name}">
+            <input type="hidden" name="inline_motifs" value="${inline_motifs}">
+            <input type="hidden" id="inline_count" value="${inline_count}">
           </div>
           <!-- /primary motif -->
           <!-- secondary motifs -->
@@ -156,9 +153,7 @@
           <div class="subcontent">
             <select name="motif_db" id="secondary_db" onchange="on_ch_db()">
               <option value="upload" style="font-style:italic;">Upload Your Own Database</option>
-              <!-- TMPL_LOOP NAME=dbs -->
-              <!-- TMPL_INCLUDE NAME="db.tmpl" -->
-              <!-- /TMPL_LOOP -->
+              <!--{dbs/}-->
             </select> 
             <div class="help" onclick="help_popup(this, 'pop_secondaries')"></div><br>
           </div>
@@ -218,7 +213,7 @@
           </div>
         </fieldset>
       </form>
-      <!-- TMPL_INCLUDE NAME="footer.tmpl" -->
+      <!--{footer/}-->
       </div>
     </div>
   </body>

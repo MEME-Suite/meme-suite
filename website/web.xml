@@ -4,13 +4,6 @@
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_3_0.xsd">
  
-   <!-- To save as "hello\WEB-INF\web.xml" -->
-   <!--
-   <servlet>
-      <servlet-name>HelloWorld</servlet-name>
-      <servlet-class>HelloServlet</servlet-class>
-   </servlet>
-   -->
   <servlet>
     <servlet-name>SubmitMemeJob</servlet-name>
     <servlet-class>au.edu.uq.imb.memesuite.SubmitMemeJobServlet</servlet-class>
@@ -22,17 +15,203 @@
     </multipart-config>
   </servlet>
 
+  <servlet>
+    <servlet-name>SubmitMastJob</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.SubmitMastJobServlet</servlet-class>
+    <multipart-config>
+      <location>/tmp</location>
+      <max-file-size>2097152</max-file-size> <!-- 2MB -->
+      <max-request-size>5242880</max-request-size> <!-- 5MB -->
+      <file-size-threshold>5120</file-size-threshold> <!-- 5KB buffer -->
+    </multipart-config>
+  </servlet>
+
+  <servlet>
+    <servlet-name>SubmitTomtomJob</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.SubmitTomtomJobServlet</servlet-class>
+    <multipart-config>
+      <location>/tmp</location>
+      <max-file-size>2097152</max-file-size> <!-- 2MB -->
+      <max-request-size>5242880</max-request-size> <!-- 5MB -->
+      <file-size-threshold>5120</file-size-threshold> <!-- 5KB buffer -->
+    </multipart-config>
+  </servlet>
+
+  <servlet>
+    <servlet-name>SubmitGomoJob</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.SubmitGomoJobServlet</servlet-class>
+    <multipart-config>
+      <location>/tmp</location>
+      <max-file-size>2097152</max-file-size> <!-- 2MB -->
+      <max-request-size>5242880</max-request-size> <!-- 5MB -->
+      <file-size-threshold>5120</file-size-threshold> <!-- 5KB buffer -->
+    </multipart-config>
+  </servlet>
+
+  <servlet>
+    <servlet-name>SubmitGlam2Job</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.SubmitGlam2JobServlet</servlet-class>
+    <multipart-config>
+      <location>/tmp</location>
+      <max-file-size>2097152</max-file-size> <!-- 2MB -->
+      <max-request-size>5242880</max-request-size> <!-- 5MB -->
+      <file-size-threshold>5120</file-size-threshold> <!-- 5KB buffer -->
+    </multipart-config>
+  </servlet>
+
+  <servlet>
+    <servlet-name>SubmitGlam2scanJob</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.SubmitGlam2scanJobServlet</servlet-class>
+    <multipart-config>
+      <location>/tmp</location>
+      <max-file-size>2097152</max-file-size> <!-- 2MB -->
+      <max-request-size>5242880</max-request-size> <!-- 5MB -->
+      <file-size-threshold>5120</file-size-threshold> <!-- 5KB buffer -->
+    </multipart-config>
+  </servlet>
+
+  <servlet>
+    <servlet-name>SubmitFimoJob</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.SubmitFimoJobServlet</servlet-class>
+    <multipart-config>
+      <location>/tmp</location>
+      <max-file-size>2097152</max-file-size> <!-- 2MB -->
+      <max-request-size>5242880</max-request-size> <!-- 5MB -->
+      <file-size-threshold>5120</file-size-threshold> <!-- 5KB buffer -->
+    </multipart-config>
+  </servlet>
+
+  <servlet>
+    <servlet-name>SubmitMcastJob</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.SubmitMcastJobServlet</servlet-class>
+    <multipart-config>
+      <location>/tmp</location>
+      <max-file-size>2097152</max-file-size> <!-- 2MB -->
+      <max-request-size>5242880</max-request-size> <!-- 5MB -->
+      <file-size-threshold>5120</file-size-threshold> <!-- 5KB buffer -->
+    </multipart-config>
+  </servlet>
+
+  <servlet>
+    <servlet-name>SubmitMemechipJob</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.SubmitMemechipJobServlet</servlet-class>
+    <multipart-config>
+      <location>/tmp</location>
+      <max-file-size>2097152</max-file-size> <!-- 2MB -->
+      <max-request-size>5242880</max-request-size> <!-- 5MB -->
+      <file-size-threshold>5120</file-size-threshold> <!-- 5KB buffer -->
+    </multipart-config>
+  </servlet>
+
+  <servlet>
+    <servlet-name>SubmitSpamoJob</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.SubmitSpamoJobServlet</servlet-class>
+    <multipart-config>
+      <location>/tmp</location>
+      <max-file-size>2097152</max-file-size> <!-- 2MB -->
+      <max-request-size>5242880</max-request-size> <!-- 5MB -->
+      <file-size-threshold>5120</file-size-threshold> <!-- 5KB buffer -->
+    </multipart-config>
+  </servlet>
+
+  <servlet>
+    <servlet-name>SubmitDremeJob</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.SubmitDremeJobServlet</servlet-class>
+    <multipart-config>
+      <location>/tmp</location>
+      <max-file-size>2097152</max-file-size> <!-- 2MB -->
+      <max-request-size>5242880</max-request-size> <!-- 5MB -->
+      <file-size-threshold>5120</file-size-threshold> <!-- 5KB buffer -->
+    </multipart-config>
+  </servlet>
+
+  <servlet>
+    <servlet-name>SubmitCentrimoJob</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.SubmitCentrimoJobServlet</servlet-class>
+    <multipart-config>
+      <location>/tmp</location>
+      <max-file-size>2097152</max-file-size> <!-- 2MB -->
+      <max-request-size>5242880</max-request-size> <!-- 5MB -->
+      <file-size-threshold>5120</file-size-threshold> <!-- 5KB buffer -->
+    </multipart-config>
+  </servlet>
+
+  <servlet>
+    <servlet-name>SubmitAmeJob</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.SubmitAmeJobServlet</servlet-class>
+    <multipart-config>
+      <location>/tmp</location>
+      <max-file-size>2097152</max-file-size> <!-- 2MB -->
+      <max-request-size>5242880</max-request-size> <!-- 5MB -->
+      <file-size-threshold>5120</file-size-threshold> <!-- 5KB buffer -->
+    </multipart-config>
+  </servlet>
+
    <!-- Note: All <servlet> elements MUST be grouped together and
          placed IN FRONT of the <servlet-mapping> elements -->
 
-  <!--
-   <servlet-mapping>
-      <servlet-name>HelloWorld</servlet-name>
-      <url-pattern>/sayhello</url-pattern>
-   </servlet-mapping>
-   -->
    <servlet-mapping>
      <servlet-name>SubmitMemeJob</servlet-name>
      <url-pattern>/tools/meme</url-pattern>
+   </servlet-mapping>
+
+   <servlet-mapping>
+     <servlet-name>SubmitMastJob</servlet-name>
+     <url-pattern>/tools/mast</url-pattern>
+   </servlet-mapping>
+
+   <servlet-mapping>
+     <servlet-name>SubmitTomtomJob</servlet-name>
+     <url-pattern>/tools/tomtom</url-pattern>
+   </servlet-mapping>
+
+   <servlet-mapping>
+     <servlet-name>SubmitGomoJob</servlet-name>
+     <url-pattern>/tools/gomo</url-pattern>
+   </servlet-mapping>
+
+   <servlet-mapping>
+     <servlet-name>SubmitGlam2Job</servlet-name>
+     <url-pattern>/tools/glam2</url-pattern>
+   </servlet-mapping>
+
+   <servlet-mapping>
+     <servlet-name>SubmitGlam2scanJob</servlet-name>
+     <url-pattern>/tools/glam2scan</url-pattern>
+   </servlet-mapping>
+
+   <servlet-mapping>
+     <servlet-name>SubmitFimoJob</servlet-name>
+     <url-pattern>/tools/fimo</url-pattern>
+   </servlet-mapping>
+
+   <servlet-mapping>
+     <servlet-name>SubmitMcastJob</servlet-name>
+     <url-pattern>/tools/mcast</url-pattern>
+   </servlet-mapping>
+
+   <servlet-mapping>
+     <servlet-name>SubmitMemechipJob</servlet-name>
+     <url-pattern>/tools/meme-chip</url-pattern>
+   </servlet-mapping>
+
+   <servlet-mapping>
+     <servlet-name>SubmitSpamoJob</servlet-name>
+     <url-pattern>/tools/spamo</url-pattern>
+   </servlet-mapping>
+
+   <servlet-mapping>
+     <servlet-name>SubmitDremeJob</servlet-name>
+     <url-pattern>/tools/dreme</url-pattern>
+   </servlet-mapping>
+
+   <servlet-mapping>
+     <servlet-name>SubmitCentrimoJob</servlet-name>
+     <url-pattern>/tools/centrimo</url-pattern>
+   </servlet-mapping>
+
+   <servlet-mapping>
+     <servlet-name>SubmitAmeJob</servlet-name>
+     <url-pattern>/tools/ame</url-pattern>
    </servlet-mapping>
 </web-app>

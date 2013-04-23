@@ -8,6 +8,7 @@
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css" />
     <script src="../doc/js/menu-path.js" type="text/javascript"></script>
     <script src="../doc/js/menu.js" type="text/javascript"></script>
+    <script src="../doc/js/utilities.js" type="text/javascript"></script>
     <script src="../js/site.js" type="text/javascript"></script>
     <script src="../js/centrimo.js" type="text/javascript"></script>
   </head>
@@ -144,7 +145,7 @@
       <div class="header">
         <div class="header_img">
           <img src="../doc/images/centrimo_logo.png" alt="CentriMo logo">
-          <div class="header_ver">Version <!-- TMPL_VAR NAME=version --></div>
+          <div class="header_ver">Version <!--{version/}--></div>
         </div>
         <p class="header_blurb">
         Use this form to determine centrally/locally enriched motifs in a
@@ -221,13 +222,11 @@
           <h2 class="meme">Input the motifs</h2>
           <div class="subcontent">
             <select name="motif_db" id="motif_db" onchange="on_ch_db()">
-              <!-- TMPL_IF NAME=inline_motifs -->
+              <!--{inline_motifs_option}-->
               <option value="inline" style="font-style:italic;" selected>Use Submitted Motifs</option>
-              <!-- /TMPL_IF -->
+              <!--{/inline_motifs_option}-->
               <option value="upload" style="font-style:italic;">Upload Your Own Database</option>
-              <!-- TMPL_LOOP NAME=dbs -->
-              <!-- TMPL_INCLUDE NAME="db.tmpl" -->
-              <!-- /TMPL_LOOP -->
+              <!--{dbs/}-->
             </select> 
             <div class="help" onclick="help_popup(this, 'pop_motifs')"></div><br>
           </div>
@@ -336,7 +335,7 @@
           </div>
         </fieldset>
       </form>
-      <!-- TMPL_INCLUDE NAME="footer.tmpl" -->
+      <!--{footer/}-->
       </div>
     </div>
   </body>

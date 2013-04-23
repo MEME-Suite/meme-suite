@@ -239,7 +239,7 @@ public abstract class SubmitJobServlet<E> extends HttpServlet {
     }
   }
 
-  protected abstract void displayForm(HttpServletResponse response) throws IOException;
+  protected abstract void displayForm(HttpServletRequest request, HttpServletResponse response) throws IOException;
   protected abstract E checkParameters(FeedbackHandler feedback, HttpServletRequest request) throws  IOException, ServletException;
   protected abstract String getUserEmail(E data);
   protected abstract List<DataSource> getFileSources(E data);
@@ -284,7 +284,7 @@ public abstract class SubmitJobServlet<E> extends HttpServlet {
   @Override
   public void doGet(HttpServletRequest request, HttpServletResponse response)
       throws IOException, ServletException {
-    this.displayForm(response);
+    this.displayForm(request, response);
   }
 
   @Override
@@ -307,7 +307,7 @@ public abstract class SubmitJobServlet<E> extends HttpServlet {
       this.cleanUp(data);
       }
     } else {
-      this.displayForm(response);
+      this.displayForm(request, response);
     }
   }
 
