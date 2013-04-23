@@ -53,13 +53,12 @@ menu_data = {
       "info": "Find enriched motifs.",
       "server": true,
       "topics": [
-         /*
         {
           "title": "AME",
           "info": "Find DNA motifs which are enriched in the input sequences.",
           "url": "tools/ame",
           "server": true
-        },*/
+        },
         {
           "title": "CentriMo",
           "info": "Find DNA motifs which have a local enrichment in the input sequences.",
