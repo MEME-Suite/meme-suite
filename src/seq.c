@@ -29,6 +29,8 @@ struct seq {
   float weight;                 // Sequence weight.
   char* sequence;               // The actual sequence.
   int*  intseq;                 // The sequence in integer format.
+  unsigned int num_priors;      // Number of priors
+  unsigned int max_priors;      // Maximum number of priors allowed
   double* priors;               // The priors corresponding to the sequence.
   int*  gc;                     // Cumulative GC counts; note: 2Gb size limit.
   double total_gc;              // Total frequency of G and C in sequence; DNA only
@@ -81,6 +83,8 @@ SEQ_T* allocate_seq
   new_sequence->weight = 1.0;
   new_sequence->intseq = NULL;
   new_sequence->gc = NULL;
+  new_sequence->max_priors = 0;
+  new_sequence->num_priors = 0;
   new_sequence->is_complete = FALSE;
 
   // Store the name, truncating if necessary.
@@ -267,51 +271,6 @@ int* get_int_sequence
 }
 
 
-/**************************************************************************
- * Return a pointer to the priors associated with a SEQ_T object.
- * It may be a NULL pointer. If it is not NULL the number of priors
- * is the length member of the SEQ_T object.
- * Do not free this pointer! It will be freed when the containing
- * SEQ_T object is freed.
- **************************************************************************/
-double* get_priors
-  (SEQ_T* a_sequence)
-{
-  assert(a_sequence != NULL);
-  return(a_sequence->priors);
-}
-
-/**************************************************************************
- * Set the priors data for a SEQ_T object.
- * If the SEQ_T object alreay has priors data,
- * it will be freed and replaced with this data.
- * The priors data is not copied, so don't free it externally.
- **************************************************************************/
-void set_priors(
-  SEQ_T* a_sequence,
-  unsigned int num_priors,
-  unsigned int offset,
-  double *priors) 
-{
-  assert(a_sequence != NULL);
-  if (num_priors != a_sequence->length) {
-    die(
-      "Tried to set priors for a sequence, "
-      "but number of priors didn' match length of sequence."
-    );
-  }
-  if (offset != a_sequence->offset) {
-    die(
-      "Tried to set priors for a sequence, "
-      "but offset of priors didn' match offset of sequence."
-    );
-  }
-  if (a_sequence->priors != NULL) {
-    myfree(a_sequence->priors);
-  }
-  a_sequence->priors = priors;
-}
-
 int* get_gc_sequence
   (SEQ_T* a_sequence)
 {
@@ -331,6 +290,49 @@ void set_total_gc_sequence
 {
   assert(a_sequence != NULL);
   a_sequence->total_gc = gc;
+}
+
+/**************************************************************************
+ * Return the number of priors currently stored in the SEQ_T object
+ **************************************************************************/
+unsigned int get_seq_num_priors
+  (SEQ_T* a_sequence)
+{
+  assert(a_sequence != NULL);
+  return(a_sequence->num_priors);
+}
+
+/**************************************************************************
+ * Return a pointer to the priors associated with a SEQ_T object.
+ * It may be a NULL pointer. If it is not NULL the number of priors
+ * is the length member of the SEQ_T object.
+ **************************************************************************/
+double* get_seq_priors
+  (SEQ_T* a_sequence)
+{
+  assert(a_sequence != NULL);
+  return(a_sequence->priors);
+}
+
+/**************************************************************************
+ * Set the priors data for a SEQ_T object.
+ **************************************************************************/
+void set_seq_priors
+  (double *priors,
+  unsigned int num_priors,
+  unsigned int max_priors,
+  SEQ_T* a_sequence) 
+{
+  assert(a_sequence != NULL);
+  if (num_priors != a_sequence->length) {
+    die(
+      "Tried to set priors for a sequence, "
+      "but number of priors didn' match length of sequence."
+    );
+  }
+  a_sequence->priors = priors;
+  a_sequence->num_priors = num_priors;
+  a_sequence->max_priors = max_priors;
 }
 
 
@@ -509,17 +511,34 @@ void shift_sequence
   (int    offset,
    SEQ_T* sequence)
 {
-  char* new_sequence;
+  char *new_sequence = NULL;
+  double *new_priors = NULL;
 
   // Make a copy of the raw sequence for the overlap.
   assert(offset > 0);
   assert(offset <= sequence->length);
-  new_sequence = (char*)mm_malloc((sequence->length + 1) * sizeof(char));
-  strcpy(new_sequence, sequence->sequence + offset);
+  // new_sequence = mm_malloc((sequence->length + 1) * sizeof(char));
+  // strcpy(new_sequence, sequence->sequence + offset);
 
   // Put the new sequence into the sequence object.
-  myfree(sequence->sequence);
-  sequence->sequence = new_sequence;
+  // myfree(sequence->sequence);
+  // sequence->sequence = new_sequence;
+
+  memmove(
+    sequence->sequence,
+    sequence->sequence + offset,
+    sequence->length - offset + 1
+  );
+
+  // Shift priors if needed.
+  if (sequence->priors) {
+    memmove(
+      sequence->priors,
+      sequence->priors + offset,
+      (sequence->max_priors - offset) * sizeof(double)
+    );
+  }
+
   sequence->offset += offset;
 
   // Free the integer version.

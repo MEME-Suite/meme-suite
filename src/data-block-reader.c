@@ -89,15 +89,14 @@ SEQ_T *get_next_seq_from_readers(
     // Reached EOF
     return NULL;
   }
-  char *name = NULL;
-  fasta_reader->get_seq_name(fasta_reader, &name);
+  char *fasta_seq_name = NULL;
+  fasta_reader->get_seq_name(fasta_reader, &fasta_seq_name);
   SEQ_T *sequence = allocate_seq(
-    name, 
+    fasta_seq_name, 
     NULL, // description
     0, // offset
     NULL // raw sequence
   );
-  myfree(name);
   // Read the first raw sequence segment into the sequence.
   read_one_fasta_segment_from_reader(
     fasta_reader,
@@ -106,24 +105,30 @@ SEQ_T *get_next_seq_from_readers(
   );
 
   // Move to the next sequence in the priors file.
-  BOOLEAN_T read_priors_segment = FALSE;
   if (psp_reader) {
     BOOLEAN_T got_priors_seq = psp_reader->go_to_next_sequence(psp_reader);
     if (got_priors_seq == FALSE) {
       die("Unable to read sequence from priors file.");
     }
+    // Check that the sequence name from the FASTA reader matches
+    // the sequence name from the PSP reader.
+    char *psp_seq_name = NULL;
+    psp_reader->get_seq_name(psp_reader, &psp_seq_name);
+    if (strcmp(fasta_seq_name, psp_seq_name) != 0) {
+      die(
+        "Sequence named %s from PSP reader did not "
+        "match sequence name %s from fasta reader\n"
+      );
+    }
     // Read the first segment of priors data into the sequence.
-    double priors[max_size];
-    read_priors_segment = read_one_priors_segment_from_reader(
+    read_one_priors_segment_from_reader(
       psp_reader,
       max_size, 
-      priors
+      sequence 
     );
-    if (read_priors_segment == FALSE) {
-      die("Unable to read priors from first sequence.");
-    }
   }
 
+  myfree(fasta_seq_name);
   return sequence;
 
 }

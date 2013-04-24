@@ -836,6 +836,13 @@ static void mcast_read_and_score(
         options->max_chars, 
         sequence
       );
+      if (psp_reader) {
+        read_one_priors_segment_from_reader(
+          psp_reader,
+          options->max_chars, 
+          sequence
+        );
+      }
 
     } else {
 
