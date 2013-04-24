@@ -142,7 +142,7 @@ function meme_changed() {
 function meme_reset(evt) {
   stop_evt(evt);
   if (!meme_changed()) return;
-  if (!confirm("Reset the MEME options to the defaults?")) return;
+  if (!confirm("Reset the advanced options to the defaults?")) return;
   $("norc").checked = false;
   $("bfile").value = "";
   $("minw").value = 6;
