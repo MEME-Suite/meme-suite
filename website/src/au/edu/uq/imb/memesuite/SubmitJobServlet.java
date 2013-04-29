@@ -299,7 +299,15 @@ public abstract class SubmitJobServlet<E> extends HttpServlet {
           String cmd = this.generateCommand(data);
           String email = this.getUserEmail(data);
           List<DataSource> sources = this.getFileSources(data);
-          this.submitOpalJob(msg, email, cmd, sources, response);
+          if (msg != null && cmd != null && email != null && sources != null) {
+            this.submitOpalJob(msg, email, cmd, sources, response);
+          } else if (msg != null) {
+            // debug the verification message without submitting anything...
+            HTMLSub verify = this.tmplVerify.toSub();
+            verify.set("program", this.serviceName);
+            verify.set("job_details", msg);
+            verify.output(response.getWriter());
+          }
         } else {
           feedback.displayErrors(response);
         }

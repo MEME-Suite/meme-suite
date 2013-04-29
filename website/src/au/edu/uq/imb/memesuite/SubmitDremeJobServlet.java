@@ -18,6 +18,8 @@ public class SubmitDremeJobServlet extends SubmitJobServlet<SubmitDremeJobServle
   
   protected static class Data {
     public String email;
+    public SequenceDataSource posSeq;
+    public SequenceDataSource negSeq;
 
   }
 
@@ -59,7 +61,33 @@ public class SubmitDremeJobServlet extends SubmitJobServlet<SubmitDremeJobServle
   @Override
   protected Data checkParameters(FeedbackHandler feedback,
       HttpServletRequest request) throws IOException, ServletException {
-    return new Data(); //TODO stub
+    // setup default file names
+    FileCoord namer = new FileCoord();
+    FileCoord.Name posSeqName = namer.createName("sequences.fa");
+    FileCoord.Name negSeqName = namer.createName("control_sequences.fa");
+    FileCoord.Name descriptionName = namer.createName("description.txt");
+    SequenceSpec spec = new SequenceSpec();
+    spec.setAllowedAlphabets(EnumSet.of(Alphabet.DNA, Alphabet.RNA));
+    // create the job data
+    Data data =  new Data();
+    boolean error = true;
+    try {
+      data.posSeq = paramSequences(feedback, "sequences", request,
+          "use_pasted", "pasted_sequences", "sequences", posSeqName, spec);
+      // TODO check count and alphabet
+      // get the discriminative sequences
+      if (paramBool(request, "discr")) {
+        data.negSeq = paramSequences(feedback, "control sequences",
+            request, "use_discr_pasted", "discr_pasted_sequences",
+            "discr_sequences", negSeqName, spec);
+        // TODO check count and alphabet
+      }
+
+      error = false;
+    } finally {
+      if (error) this.cleanUp(data);
+    }
+    return data;
   }
 
   @Override
@@ -74,7 +102,7 @@ public class SubmitDremeJobServlet extends SubmitJobServlet<SubmitDremeJobServle
 
   @Override
   protected String generateCommand(Data data) {
-    return ""; //TODO stub
+    return null; //TODO stub
   }
 
   @Override

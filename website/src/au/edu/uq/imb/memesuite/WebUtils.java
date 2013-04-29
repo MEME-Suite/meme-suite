@@ -324,7 +324,7 @@ public class WebUtils {
   public static SequenceDataSource paramSequences(
       FeedbackHandler feedback, String description, HttpServletRequest request,
       String paramUsePasted, String paramPasted, String partFile,
-      FileCoord.Name name) throws ServletException, IOException {
+      FileCoord.Name name, SequenceSpec spec) throws ServletException, IOException {
     Reader reader = null;
     Writer writer = null;
     File sequencesFile = null;
@@ -334,11 +334,21 @@ public class WebUtils {
       // check if we should be using the pasted sequences
       if (paramBool(request, paramUsePasted)) {
         // get the reader from the pasted sequences and use the default name
-        reader = new StringReader(paramRequire(request, paramPasted));
+        String pastedData = paramRequire(request, paramPasted);
+        if (pastedData.length() == 0) {
+          if (spec.isRequired()) {
+            feedback.whine("No " + description + " provided.");
+          }
+          return null;
+        }
+        reader = new StringReader(pastedData);
       } else {
         // get the reader from the file part and use the file name if possible
         Part filePart = request.getPart(partFile);
         if (filePart == null || filePart.getSize() == 0) {
+          if (spec.isRequired()) {
+            feedback.whine("No " + description + " provided.");
+          }
           return null;
         }
         name.setOriginalName(getPartFilename(filePart));
@@ -346,7 +356,8 @@ public class WebUtils {
       }
       sequencesFile = File.createTempFile("uploaded_sequences_", ".fa");
       writer = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(sequencesFile), "UTF-8"));
-      FastaWritingHandler handler = new FastaWritingHandler(feedback, description, writer, 100, 0, 0, stats);
+      FastaWritingHandler handler = new FastaWritingHandler(
+          feedback, description, writer, 100, 0, 0, spec.isWeightable(), stats);
       try {
         FastaParser.parse(reader, handler);
       } catch (MalformedInputException e) {
@@ -361,6 +372,32 @@ public class WebUtils {
       closeQuietly(writer);
       closeQuietly(reader);
       if (error && sequencesFile != null) sequencesFile.delete();
+    }
+    // check the stats
+    if (spec.getMinSeqs() > stats.getCount()) {
+      feedback.whine("Too few sequences for " + description);
+    } else if (spec.getMaxSeqs() != null && spec.getMaxSeqs() < stats.getCount()) {
+      feedback.whine("Too many sequences for " + description);
+    }
+    if (spec.getMinLen() > stats.getMin()) {
+      feedback.whine(
+          "There are one or more sequences that are too short in the "
+          + description);
+    }
+    if (spec.getMaxLen() != null && spec.getMaxLen() < stats.getMax()) {
+      feedback.whine(
+          "There are one or more sequences that are too long in the "
+          + description);
+    }
+    if (spec.getMaxTotal() != null && spec.getMaxTotal() < stats.getTotal()) {
+      feedback.whine(
+          "The combined length of all the sequences is to long in the "
+          + description);
+    }
+    if (!spec.isAllowedAlphabet(stats.guessAlphabet())) {
+      feedback.whine(
+          "The alphabet of the sequences seems to be " + 
+          stats.guessAlphabet() + " but it is not one of the allowed alphabets");
     }
     // create the return value
     return new SequenceDataSource(sequencesFile, name, stats);
@@ -411,19 +448,4 @@ public class WebUtils {
     }
     return new NamedFileDataSource(file, name);
   }
-
-  public static void checkSequences(FeedbackHandler feedback, String description, 
-      SequenceDataSource seqs, EnumSet<Alphabet> allowedAlphabets,
-      Long minLength, Long maxLength, Long maxTotal) {
-    if (seqs == null || seqs.getCount() == 0) {
-      feedback.whine("The " + description + " don't have any sequences.");
-    }
-    if (!allowedAlphabets.contains(seqs.getAlphabet())) {
-      feedback.whine("The alphabet " + seqs.getAlphabet() + " is not allowed for the " + description);
-    }
-    if (minLength != null && seqs.getMin() < minLength) {
-      feedback.whine("");
-    }
-  }
-
 }

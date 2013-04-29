@@ -65,6 +65,7 @@ dev_contact = ${dev_contact}</echo>
         <include name="doc/images/*.png"/>
         <include name="doc/images/*.jpg"/>
         <include name="doc/images/*.gif"/>
+        <include name="doc/images/*.ico"/>
         <include name="doc/examples/*.fa"/>
         <include name="doc/examples/*.dna"/>
         <include name="doc/examples/*.protein"/>

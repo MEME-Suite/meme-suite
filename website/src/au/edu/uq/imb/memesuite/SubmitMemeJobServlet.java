@@ -75,6 +75,9 @@ public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.
     FileCoord.Name posSeqName = namer.createName("sequences.fa");
     FileCoord.Name negSeqName = namer.createName("control_sequences.fa");
     FileCoord.Name bfileName = namer.createName("background.bkg");
+    FileCoord.Name descriptionName = namer.createName("description.txt");
+    SequenceSpec spec = new SequenceSpec(true, true, 1, null, 8, null, 60000l,
+        EnumSet.allOf(Alphabet.class));
     // create the job data
     Data data = new Data();
     boolean error = true;
@@ -83,14 +86,19 @@ public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.
       data.email = paramEmail(feedback, request, "email", "email_confirm");
       // get the input sequences
       data.posSeq = paramSequences(feedback, "sequences", request,
-          "use_pasted", "pasted_sequences", "sequences", posSeqName);
-      if (data.posSeq == null) {
-      }
+          "use_pasted", "pasted_sequences", "sequences", posSeqName, spec);
       // get the discriminative sequences
       if (paramBool(request, "discr")) {
+        if (data.posSeq != null) {
+          if (data.posSeq.getAlphabet() == Alphabet.PROTEIN) {
+            spec.setAllowedAlphabets(EnumSet.of(Alphabet.PROTEIN));
+          } else {
+            spec.setAllowedAlphabets(EnumSet.of(Alphabet.DNA, Alphabet.RNA));
+          }
+        }
         data.negSeq = paramSequences(feedback, "control sequences",
             request, "use_discr_pasted", "discr_pasted_sequences",
-            "discr_sequences", negSeqName);
+            "discr_sequences", negSeqName, spec);
       }
       // get the site distribution mode
       data.mode = paramChoice(request, "dist", "zoops", "oops", "anr");

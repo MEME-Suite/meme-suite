@@ -3,6 +3,9 @@ package au.edu.uq.imb.memesuite;
 import java.io.Flushable;
 import java.io.Writer;
 import java.io.IOException;
+import java.nio.CharBuffer;
+import java.text.NumberFormat;
+import java.text.DecimalFormat;
 
 public class FastaWritingHandler implements FastaHandler {
   private FeedbackHandler feedback;
@@ -12,23 +15,28 @@ public class FastaWritingHandler implements FastaHandler {
   private int lineLen;
   private int idLen;
   private int descLen;
+  private boolean keepWeights;
   private boolean outSeqStart;
   private int outIdLen;
   private int outDescLen;
   private int outLineLen;
   private boolean firstSequence;
+  private NumberFormat wf;
 
   public FastaWritingHandler(FeedbackHandler feedback, String description,
       Writer output, int sequenceLineLength, int maximumIdentifierLength,
-      int maximumDescriptionLength, SequenceStat stats) {
+      int maximumDescriptionLength, boolean keepWeights, SequenceStat stats) {
     this.feedback = feedback;
     this.description = description;
     this.out = output;
     this.lineLen = sequenceLineLength;
     this.idLen = maximumIdentifierLength;
     this.descLen = maximumDescriptionLength;
+    this.keepWeights = keepWeights;
     this.stats = stats;
     this.firstSequence = true;
+    // weight format
+    this.wf = new DecimalFormat("#.###");
   }
   
   public void identifier(char[] ch, int start, int length) throws IOException {
@@ -101,6 +109,27 @@ public class FastaWritingHandler implements FastaHandler {
   public void endSequence() throws IOException {
     if (this.stats != null) this.stats.endSeq();
     this.out.write('\n');
+  }
+
+  public void startWeights() throws IOException {
+    if (this.keepWeights) {
+      if (!this.firstSequence) this.out.write('\n');
+      this.firstSequence = false;
+      this.out.write(">WEIGHTS");
+    }
+  }
+
+  public void endWeights() throws IOException {
+    if (this.keepWeights) {
+      this.out.write('\n');
+    }
+  }
+
+  public void weight(double value) throws IOException {
+    if (this.keepWeights) {
+      this.out.write(' ');
+      this.out.write(this.wf.format(value));
+    }
   }
 
   // unused
