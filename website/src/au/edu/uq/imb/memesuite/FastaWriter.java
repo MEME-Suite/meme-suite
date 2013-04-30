@@ -7,7 +7,7 @@ import java.nio.CharBuffer;
 import java.text.NumberFormat;
 import java.text.DecimalFormat;
 
-public class FastaWritingHandler implements FastaHandler {
+public class FastaWriter implements FastaHandler {
   private FeedbackHandler feedback;
   private String description;
   private Writer out;
@@ -16,14 +16,14 @@ public class FastaWritingHandler implements FastaHandler {
   private int idLen;
   private int descLen;
   private boolean keepWeights;
-  private boolean outSeqStart;
+  private NumberFormat weightFormat;
+  // state information
+  private boolean firstLine;
+  private int outLineLen;
   private int outIdLen;
   private int outDescLen;
-  private int outLineLen;
-  private boolean firstSequence;
-  private NumberFormat wf;
 
-  public FastaWritingHandler(FeedbackHandler feedback, String description,
+  public FastaWriter(FeedbackHandler feedback, String description,
       Writer output, int sequenceLineLength, int maximumIdentifierLength,
       int maximumDescriptionLength, boolean keepWeights, SequenceStat stats) {
     this.feedback = feedback;
@@ -34,9 +34,41 @@ public class FastaWritingHandler implements FastaHandler {
     this.descLen = maximumDescriptionLength;
     this.keepWeights = keepWeights;
     this.stats = stats;
-    this.firstSequence = true;
-    // weight format
-    this.wf = new DecimalFormat("#.###");
+    this.weightFormat = new DecimalFormat("#.###");
+  }
+
+  public void startFasta() { 
+    this.firstLine = true;
+  }
+
+  public void startWeights() throws IOException {
+    if (this.keepWeights) {
+      if (!this.firstLine) this.out.write('\n');
+      this.firstLine = false;
+      this.out.write(">WEIGHTS");
+    }
+  }
+
+  public void weight(double value) throws IOException {
+    if (this.keepWeights) {
+      this.out.write(' ');
+      this.out.write(this.weightFormat.format(value));
+    }
+  }
+
+  public void endWeights() throws IOException {
+    if (this.keepWeights) {
+      this.out.write('\n');
+    }
+  }
+
+  public void startSequence() throws IOException { 
+    if (!this.firstLine) this.out.write('\n');
+    this.firstLine = false;
+    this.out.write('>');
+    this.outIdLen = 0;
+    this.outDescLen = 0;
+    this.outLineLen = 0;
   }
   
   public void identifier(char[] ch, int start, int length) throws IOException {
@@ -67,11 +99,8 @@ public class FastaWritingHandler implements FastaHandler {
     if (start < 0 || start > ch.length) throw new IllegalArgumentException("Argument start invalid.");
     if (length < 0 || (start + length) > ch.length) throw new IllegalArgumentException("Argument length invalid.");
     if (this.stats != null) this.stats.addSeqPart(ch, start, length);
-    if (!this.outSeqStart) {
-      this.out.write('\n');
-      this.outSeqStart = true;
-    }
     while (length > 0) {
+      if (this.outLineLen == 0) this.out.write('\n');
       int space = this.lineLen - this.outLineLen;
       if (length < space) {
         this.out.write(ch, start, length);
@@ -80,11 +109,21 @@ public class FastaWritingHandler implements FastaHandler {
         length = 0;
       } else {
         this.out.write(ch, start, space);
-        this.out.write('\n');
         this.outLineLen = 0;
         start += space;
         length -= space;
       }
+    }
+  }
+
+  public void endSequence() throws IOException {
+    if (this.stats != null) this.stats.endSeq();
+    this.out.write('\n');
+  }
+
+  public void endFasta() throws IOException { 
+    if (this.out instanceof Flushable) {
+      ((Flushable)this.out).flush();
     }
   }
 
@@ -94,49 +133,5 @@ public class FastaWritingHandler implements FastaHandler {
 
   public void error(FastaParseException e) {
     this.feedback.whine("FASTA format error in the " + this.description + ": " + e.getMessage());
-  }
-
-  public void startSequence() throws IOException { 
-    if (!this.firstSequence) this.out.write('\n');
-    this.firstSequence = false;
-    this.out.write('>');
-    this.outIdLen = 0;
-    this.outDescLen = 0;
-    this.outLineLen = 0;
-    this.outSeqStart = false;
-  }
-
-  public void endSequence() throws IOException {
-    if (this.stats != null) this.stats.endSeq();
-    this.out.write('\n');
-  }
-
-  public void startWeights() throws IOException {
-    if (this.keepWeights) {
-      if (!this.firstSequence) this.out.write('\n');
-      this.firstSequence = false;
-      this.out.write(">WEIGHTS");
-    }
-  }
-
-  public void endWeights() throws IOException {
-    if (this.keepWeights) {
-      this.out.write('\n');
-    }
-  }
-
-  public void weight(double value) throws IOException {
-    if (this.keepWeights) {
-      this.out.write(' ');
-      this.out.write(this.wf.format(value));
-    }
-  }
-
-  // unused
-  public void startFasta() { }
-  public void endFasta() throws IOException { 
-    if (this.out instanceof Flushable) {
-      ((Flushable)this.out).flush();
-    }
   }
 }

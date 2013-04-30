@@ -18,9 +18,12 @@ public class SubmitDremeJobServlet extends SubmitJobServlet<SubmitDremeJobServle
   
   protected static class Data {
     public String email;
+    public String description;
     public SequenceDataSource posSeq;
     public SequenceDataSource negSeq;
-
+    public double ethresh;
+    public Integer nMotifs;
+    public boolean norc;
   }
 
   public SubmitDremeJobServlet() {
@@ -66,23 +69,37 @@ public class SubmitDremeJobServlet extends SubmitJobServlet<SubmitDremeJobServle
     FileCoord.Name posSeqName = namer.createName("sequences.fa");
     FileCoord.Name negSeqName = namer.createName("control_sequences.fa");
     FileCoord.Name descriptionName = namer.createName("description.txt");
-    SequenceSpec spec = new SequenceSpec();
-    spec.setAllowedAlphabets(EnumSet.of(Alphabet.DNA, Alphabet.RNA));
+    // require sequences but don't allow weighted sequences.
+    // require at least 2 sequences (not enough, but we have to start somewhere)
+    // require DNA or RNA
+    SequenceSpec spec = new SequenceSpec(true, false, 2, null, 8, null, null,
+        EnumSet.of(Alphabet.DNA, Alphabet.RNA));
     // create the job data
     Data data =  new Data();
     boolean error = true;
     try {
+      // get the email
+      data.email = paramEmail(feedback, request, "email", "email_confirm");
+      // get the description
+      data.description = paramDescription(request, "description");
+      // get the positive sequences
       data.posSeq = paramSequences(feedback, "sequences", request,
           "use_pasted", "pasted_sequences", "sequences", posSeqName, spec);
-      // TODO check count and alphabet
       // get the discriminative sequences
       if (paramBool(request, "discr")) {
         data.negSeq = paramSequences(feedback, "control sequences",
             request, "use_discr_pasted", "discr_pasted_sequences",
             "discr_sequences", negSeqName, spec);
-        // TODO check count and alphabet
       }
-
+      // E-value threshold
+      data.ethresh = paramNumber(feedback, "<i>E</i>-value threshold", request,
+          "ethresh", 0.0, null, 0.05);
+      // motif count
+      if (paramBool(request, "nmotifs_enable")) {
+        data.nMotifs = paramInteger(feedback, "Motif count", request, "nmotifs", 1, null, 10);
+      }
+      // no reverse complement
+      data.norc = paramBool(request, "norc");
       error = false;
     } finally {
       if (error) this.cleanUp(data);
@@ -97,22 +114,41 @@ public class SubmitDremeJobServlet extends SubmitJobServlet<SubmitDremeJobServle
 
   @Override
   protected HTMLSub generateMessage(Data data) {
-    return this.tmplVerify.toSub(); //TODO stub
+    HTMLSub verify = this.tmplVerify.toSub();
+    setOptionalValue(verify, "description", data.description);
+    verify.set("seqs_orig_name", escapeHTML(data.posSeq.getOriginalName()));
+    setOptionalValue(verify, "negs_orig_name", (data.negSeq != null ? escapeHTML(data.negSeq.getOriginalName()) : null));
+    verify.set("ethresh", data.ethresh);
+    setOptionalValue(verify, "nmotifs", data.nMotifs);
+    if (!data.norc) verify.empty("norc");
+    setSequenceInfo(verify, "seqs_section", data.posSeq);
+    setSequenceInfo(verify, "negs_section", data.negSeq);
+    return verify;
   }
 
   @Override
   protected String generateCommand(Data data) {
-    return null; //TODO stub
+    StringBuilder args = new StringBuilder();
+    if (data.norc) addArgs(args, "-norc");
+    addArgs(args, "-e", data.ethresh);
+    if (data.nMotifs != null) addArgs(args, "-m", data.nMotifs);
+    if (data.negSeq != null) addArgs(args, "-n", data.negSeq.getName());
+    addArgs(args, data.posSeq.getName());
+    return args.toString();
   }
 
   @Override
   protected List<DataSource> getFileSources(Data data) {
-    return new ArrayList<DataSource>(); //TODO stub
+    List<DataSource> sources = new ArrayList<DataSource>();
+    if (data.posSeq != null) sources.add(data.posSeq);
+    if (data.negSeq != null) sources.add(data.negSeq);
+    return sources;
   }
 
   @Override
   protected void cleanUp(Data data) {
-
+    if (data.posSeq != null) data.posSeq.getFile().delete();
+    if (data.negSeq != null) data.negSeq.getFile().delete();
   }
 }
 

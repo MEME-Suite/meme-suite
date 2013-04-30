@@ -17,11 +17,11 @@ public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.
 
   protected static class Data {
     public String email;
+    public String description;
     public SequenceDataSource posSeq;
     public SequenceDataSource negSeq;
     public NamedFileDataSource bfile;
     public String mode;
-    public String description;
     public int nMotifs;
     public int minWidth;
     public int maxWidth;
@@ -118,11 +118,7 @@ public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.
             ").");
       }
       // get the description
-      data.description = paramRequire(request, "description");
-      if (data.description.matches("^\\s*$")) {
-        // only whitespace, no point in including it
-        data.description = null;
-      }
+      data.description = paramDescription(request, "description");
       // check for optional site bounds
       if (!data.mode.equals("oops")) {
         // check min sites

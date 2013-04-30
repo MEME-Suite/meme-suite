@@ -155,6 +155,7 @@ public class WebUtils {
    *  - If the email address matches the confirmation field
    *  - If the email address has a @ symbol followed by a host name
    *  - If the host name is found by a nslookup
+   * @return The email address
    */
   public static String paramEmail(FeedbackHandler feedback,
       HttpServletRequest request, String paramEmail1, String paramEmail2) 
@@ -217,6 +218,24 @@ public class WebUtils {
   }
 
   /**
+   * Returns the description or null.
+   * @param request The servlet request object
+   * @param param The parameter to read as a description
+   * @throws ServletException If the parameter is not set
+   * @return The description
+   */
+  public static String paramDescription(HttpServletRequest request,
+      String param) throws ServletException {
+    String description;
+    description = paramRequire(request, "description");
+    if (description.matches("^\\s*$")) {
+      // only whitespace, no point in including it
+      description = null;
+    }
+    return description;
+  }
+
+  /**
    * Returns the parameter value converted to a number.
    * If the parameter is not set then it throws a ServletException.
    * If the parameter value is empty or just whitespace it returns the default
@@ -236,6 +255,7 @@ public class WebUtils {
    * @param defaultValue The value returned when the parameter can not be
    * converted into a number within the supplied bounds
    * @throws ServletException If the parameter is not set
+   * @return The number
    */
   public static Double paramNumber(FeedbackHandler feedback, String description,
       HttpServletRequest request, String param,
@@ -279,6 +299,7 @@ public class WebUtils {
    * @param defaultValue The value returned when the parameter can not be
    * converted into a number within the supplied bounds
    * @throws ServletException If the parameter is not set
+   * @return The number
    */
   public static Integer paramInteger(FeedbackHandler feedback, String description,
       HttpServletRequest request, String param,
@@ -356,7 +377,7 @@ public class WebUtils {
       }
       sequencesFile = File.createTempFile("uploaded_sequences_", ".fa");
       writer = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(sequencesFile), "UTF-8"));
-      FastaWritingHandler handler = new FastaWritingHandler(
+      FastaWriter handler = new FastaWriter(
           feedback, description, writer, 100, 0, 0, spec.isWeightable(), stats);
       try {
         FastaParser.parse(reader, handler);

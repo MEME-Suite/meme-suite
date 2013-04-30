@@ -46,6 +46,7 @@ public abstract class SubmitJobServlet<E> extends HttpServlet {
   private AppServicePortType appServicePort;
   protected String version;
   protected URL serviceURL;
+  protected URL statisticsURL;
   protected boolean httpsInUse;
   protected String serverDN;
   protected File bin;
@@ -153,6 +154,15 @@ public abstract class SubmitJobServlet<E> extends HttpServlet {
         "is required by this servlet to enable a secure connection. It " +
         "should be listed in the file \"MemeSuite.properties\" for the " +
         "entry \"serverDN\".");
+    }
+    // create a URL to the statistics
+    try {
+      this.statisticsURL = new URL(services + 
+          (!services.endsWith("/") ? "/" : "") + 
+          "../dashboard?command=statistics");
+    } catch (MalformedURLException e) {
+      throw new ServletException("The Opal statistics URL could not be " +
+          "constructed from the provided parts.", e);
     }
     // get the bin property
     String bin = config.getProperty("bin");
@@ -276,8 +286,10 @@ public abstract class SubmitJobServlet<E> extends HttpServlet {
     verify.set("job_id", subOut.getJobID());
     verify.set("job_status_message", status.getMessage());
     verify.set("job_status_code", status.getCode());
-    verify.set("job_details", msg);
     verify.set("job_url", status.getBaseURL().toString());
+    verify.set("opal_status_url", statisticsURL.toString());
+    verify.set("job_details", msg);
+    verify.set("job_email", email);
     verify.output(response.getWriter());
   }
 

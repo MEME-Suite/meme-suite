@@ -199,10 +199,12 @@ public class FastaParser {
           } else {
             FastaParser.this.weightsSeq = false;
           }
+          if (!FastaParser.this.weightsSeq) FastaParser.this.fh.startSequence();
         }
         FastaParser.this.idOffset += length;
-        if (!FastaParser.this.weightsSeq) 
+        if (!FastaParser.this.weightsSeq) {
           FastaParser.this.fh.identifier(buffer, start, length);
+        }
       }
       return length;
     }
