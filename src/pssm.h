@@ -72,20 +72,26 @@ typedef struct pssm_pair {
 } PSSM_PAIR_T;
 
 void set_up_pssms_and_pvalues (
-  BOOLEAN_T motif_scoring,		// Motif scoring?
-  double p_threshold,			// Scale/offset PSSM and create table if > 0
-  BOOLEAN_T use_both_strands,           // Compute PSSM for negative strand, too?
-  BOOLEAN_T allow_weak_motifs,		// Allow motifs with min p-value < p_threshold?
-  MHMM_T*  the_hmm                      // The HMM.
+  BOOLEAN_T motif_scoring, // Motif scoring?
+  double p_threshold, // Scale/offset PSSM and create table if > 0
+  BOOLEAN_T use_both_strands, // Compute PSSM for negative strand, too?
+  BOOLEAN_T allow_weak_motifs, // Allow motifs with min p-value < p_threshold?
+  MHMM_T *the_hmm, // The Hidden Markov Model
+  PRIOR_DIST_T *prior_dist, // Distribution of priors
+  double alpha // PSP alpha parameter
 );
 
-void compute_motif_score_matrix
-  (BOOLEAN_T  use_pvalues,	// Returns scores as p-values, not log-odds.
-   double     p_threshold,	// Divide p-values by this.
-   int*       int_sequence,
-   int        seq_length,
-   MHMM_T*    the_hmm,
-   MATRIX_T** motif_score_matrix);
+void compute_motif_score_matrix(
+  BOOLEAN_T use_pvalues, // Returns scores as p-values, not log-odds.
+  double p_threshold,	// Divide p-values by this.
+  int* int_sequence,	// Sequence as integer indices into alphabet.
+  size_t seq_length,	// Length of sequence.
+  double *priors, // Priors for sequence
+  size_t num_priors, // Number of priors
+  double alpha, // Alpha parameter for calculating prior log odds
+  MHMM_T*    the_hmm,		// The hmm.
+  MATRIX_T** motif_score_matrix
+);
 
 void scale_pssm(
   PSSM_T *pssm,		          // The PSSM. (IN/OUT)
@@ -137,10 +143,12 @@ PSSM_T* build_motif_pssm(
 );
 
 PSSM_T* build_matrix_pssm(
-  ALPH_T alph,          // alphabet (IN)
-  MATRIX_T* matrix,     // pssm matrix (IN)
-  ARRAY_T* bg_freqs,    // background frequencies b_a (IN)
-  int range             // range of scaled scores is [0..w*range] (IN)
+  ALPH_T alph, // alphabet (IN)
+  MATRIX_T* matrix, // pssm matrix (IN)
+  ARRAY_T* bg_freqs, // background frequencies b_a (IN)
+  PRIOR_DIST_T *prior_dist, // Prior distribution
+  double alpha, // PSP alpha parameter
+  int range // range of scaled scores is [0..w*range] (IN)
 );
 
 double get_ama_pv(

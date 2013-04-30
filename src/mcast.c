@@ -67,6 +67,7 @@ typedef struct mcast_options {
   int max_gap;
   int max_stored_scores;
 
+  double alpha;
   double motif_pthresh;
   double e_thresh;
   double p_thresh;
@@ -100,6 +101,7 @@ static void process_command_line(
   options->max_gap = 50;
   options->max_stored_scores = 100000;
   options->pseudo_weight = "4.0";
+  options->alpha = 1.0;
   options->e_thresh = 10.0;
   options->p_thresh = 1.0;
   options->q_thresh = 1.0;
@@ -121,6 +123,7 @@ static void process_command_line(
 		{"output-qthresh", REQUIRED_VALUE},
 		{"psp", REQUIRED_VALUE},
 		{"prior-dist", REQUIRED_VALUE},
+		{"alpha", REQUIRED_VALUE},
 		{"synth", NO_VALUE},
 		{"transfac", NO_VALUE},
 		{"verbosity", REQUIRED_VALUE}
@@ -153,6 +156,8 @@ static void process_command_line(
      "                                (default: not used).\n"
      "  [ --psp <value> ]             File containing position specific priors (default none)\n"
      "  [ --prior-dist <value> ]      File containing distribution of position specific priors (default none)\n"
+     "  [ --alpha <value> ]           The fraction of all TF binding sites that are binding sites\n"
+     "                                for the TF of interest. Used in the calcultion of PSP. (default 1.0)\n"
      "  [--synth]                     Use synthetic scores for distribution\n"
      "  [--transfac]                  Query is in TRANSFAC format (default: MEME format)\n"
      "  [--verbosity <value>]         Verbosity of error messagess, with <value> in the range 0-5.\n"
@@ -216,6 +221,11 @@ static void process_command_line(
         die("p-value threshold must be between 0.0 and 1.0!");
       }
       options->q_thresh = 1.0;
+    } else if (strcmp(option_name, "alpha") == 0) {
+      options->alpha = atof(option_value);
+      if (options->alpha < 0.0 || options->alpha > 1.0) {
+        die("alpha must be between 0.0 and 1.0!");
+      }
     } else if (strcmp(option_name, "output-qthresh") == 0) {
       options->e_thresh = 1.0;
       options->p_thresh = 1.0;
@@ -521,6 +531,7 @@ static void mcast_read_and_score(
   BOOLEAN_T negatives_only, // Stream contains only negative examples.
   MHMM_T*   log_hmm,    // The HMM, with probs converted to logs.
   MHMMSCAN_OPTIONS_T *options, // MHMMSCAN options
+  double alpha, // Alpha parmeter for calculation of log ratio priors
   BOOLEAN_T got_evd, // Have distribution?
   EVD_SET   evd_set, // EVD data structure.
   int       *num_seqs // Number of sequences read.
@@ -591,11 +602,16 @@ static void mcast_read_and_score(
         get_seq_length(sequence)
       );
 
+      double *priors = get_seq_priors(sequence);
+
       compute_motif_score_matrix(
         options->use_pvalues,
         options->motif_pthresh,
         get_int_sequence(sequence),
         get_seq_length(sequence),
+        get_seq_priors(sequence),
+        get_seq_num_priors(sequence),
+        alpha,
         log_hmm,
         &motif_score_matrix
       );
@@ -1119,7 +1135,9 @@ static void mcast(
     scan_options.motif_pthresh,
     scan_options.both_strands,
     scan_options.allow_weak_motifs,
-    log_hmm
+    log_hmm,
+    prior_dist,
+    mcast_options->alpha
   );
 
   // Set thow many characters to read in a block.
@@ -1163,6 +1181,7 @@ static void mcast(
     FALSE,      // Positives and negatives.
     log_hmm,
     &scan_options,
+    mcast_options->alpha,
     got_evd,
     evd_set,
     &num_seqs

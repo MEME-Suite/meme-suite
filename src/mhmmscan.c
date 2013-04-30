@@ -392,6 +392,9 @@ static SCORE_SET *read_and_score(
         motif_pthresh,
         get_int_sequence(sequence),
         get_seq_length(sequence),
+        NULL, /* Array of priors (no priors) */
+        0, /* Count of priors (no priors) */
+        1.0, /* Alpha parameter for calculating log-ratio priors (no priors) */
         log_hmm,
         &motif_score_matrix
       );
@@ -817,7 +820,9 @@ void mhmmscan(
     options->motif_pthresh,
     options->both_strands,
     options->allow_weak_motifs,
-    log_hmm
+    log_hmm,
+    NULL, // No priors
+    1.0 // Alpha not used
   );
 
   // Decide how many characters to read.

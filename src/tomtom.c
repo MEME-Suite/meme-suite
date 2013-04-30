@@ -2507,6 +2507,8 @@ int main(int argc, char *argv[]) {
         alph,
         all_columnwise_scores,  // matrix
         NULL,                   // don't compute pv lookup table
+        NULL,                   // no priors
+        1.0,                    // PSP alpha parameter not used
         BINS);                  // range
 
     // TODO Bad--exposing internals of PSSM object.

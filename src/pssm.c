@@ -609,11 +609,13 @@ void get_pv_lookup_pos_dep(
  *
  *************************************************************************/
 static void set_up_pssm_and_pvalue(
-  double p_threshold,		// Scale/offset PSSM and create table if > 0
+  double p_threshold,	// Scale/offset PSSM and create table if > 0
   BOOLEAN_T use_both_strands,	// Compute PSSM for negative strand, too?
-  BOOLEAN_T allow_weak_motifs,	// Allow motifs with min p-value < p_threshold?
-  int      i_state,      	// Index of starting state of motif.
-  MHMM_T*  the_hmm     		// The HMM.
+  BOOLEAN_T allow_weak_motifs, // Allow motifs with min p-value < p_threshold?
+  int i_state, // Index of starting state of motif.
+  MHMM_T *the_hmm, // The HMM.
+  PRIOR_DIST_T *prior_dist, // Distribution of priors
+  double alpha // PSP alpha parameter
 )
 {
   int i, len;
@@ -636,7 +638,7 @@ static void set_up_pssm_and_pvalue(
     }
   } // state
   // Created unscaled pssm with no p-valuve table.
-  start_state->pssm = build_matrix_pssm(alph, pssm_matrix, NULL, 0);
+  start_state->pssm = build_matrix_pssm(alph, pssm_matrix, NULL, prior_dist, alpha, 0);
 
   //
   // Scale PSSM and get p-value lookup table.
@@ -650,14 +652,15 @@ static void set_up_pssm_and_pvalue(
     // Scale pssm and get p-value table.
     scale_pssm(
       start_state->pssm, 
-      NULL, // No priors dist.
-      0.0L, // alpha not used
+      prior_dist,
+      alpha,
       PSSM_RANGE
     );
+    ARRAY_T *scaled_prior_dist = NULL;
     get_pv_lookup(
       start_state->pssm,
       background,
-      NULL // Dist. of priors not used
+      scaled_prior_dist
     );
 
     // Check that p_threshold is not too small.
@@ -688,7 +691,7 @@ static void set_up_pssm_and_pvalue(
   //
   if (use_both_strands) {
     reverse_complement_pssm(alph, pssm_matrix);
-    start_state->npssm = build_matrix_pssm(alph, pssm_matrix, NULL, 0);
+    start_state->npssm = build_matrix_pssm(alph, pssm_matrix, NULL, prior_dist, alpha, 0);
   }
   free_matrix(pssm_matrix);
 
@@ -709,7 +712,9 @@ void set_up_pssms_and_pvalues (
   double p_threshold,		// Scale/offset PSSM and create table if > 0
   BOOLEAN_T use_both_strands,	// Compute negative PSSM?
   BOOLEAN_T allow_weak_motifs,	// Allow motifs with min p-value < p_threshold?
-  MHMM_T*   the_hmm
+  MHMM_T *the_hmm,
+  PRIOR_DIST_T *prior_dist, // Distribution of priors
+  double alpha // PSP alpha parameter
 )
 {
   int i_state;
@@ -727,7 +732,10 @@ void set_up_pssms_and_pvalues (
           use_both_strands,
           allow_weak_motifs,
           i_state,
-          the_hmm);
+          the_hmm,
+          prior_dist,
+          alpha
+        );
       }
     }
   }
@@ -781,17 +789,20 @@ void set_up_pssms_and_pvalues (
  *
  **************************************************************************/
 static void compute_motif_scores (
-  BOOLEAN_T use_pvalues,   // Returns scores as p-values, not log-odds.
-  double    p_threshold,   // Divide p-values by this.
-  int       i_state,       // Index of the start state of the motif.
-  MHMM_T*   the_hmm,       // The HMM, in log form.
-  int*      int_sequence,  // The sequence, in integer format.
-  int       seq_length,    // The length of the sequence.
-  ARRAY_T*  score_array    // The scores (pre-allocated array).
+  BOOLEAN_T use_pvalues, // Returns scores as p-values, not log-odds.
+  double p_threshold, // Divide p-values by this.
+  int i_state, // Index of the start state of the motif.
+  MHMM_T* the_hmm, // The HMM, in log form.
+  int* int_sequence, // The sequence, in integer format.
+  size_t seq_length, // The length of the sequence.
+  double *priors, // Array of priors
+  size_t num_priors, // Number of priors
+  double alpha, // Alpha parameter for calculating prior log odds
+  ARRAY_T* score_array // The scores (pre-allocated array).
 )
 {
   int i, j, k;
-  int length = seq_length;				// Length of sequence.
+  size_t length = seq_length;				// Length of sequence.
   MATRIX_T* pssm_matrix = the_hmm->states[i_state].pssm->matrix;	// PSSM for motif.
   int w = the_hmm->states[i_state].w_motif;		// The motif width.
   ARRAY_T* pv = the_hmm->states[i_state].pssm->pv;	// Lookup table for p-values.
@@ -808,12 +819,18 @@ static void compute_motif_scores (
   for (i=1; i<length-w; i++) {	// motif start
     int* seq = int_sequence+i;			// Letter at current position.
     double score = 0;				// Score for match.
+    double prior_log_odds = 0.0;
     // i : position in original sequence.
     // j : position in hashed sequence.
     // k : position in hashed pssm.
     // seq[j] : letter in hashed sequence.
     for (j=k=0; j<w; j+=hash_n, k++, seq+=hash_n) {
       score += get_matrix_cell(k, *seq, pssm_matrix);
+    }
+    if (priors != NULL) {
+      double prior = alpha * priors[i];
+      prior_log_odds = my_log2(prior / (1.0L - prior));
+      score += prior_log_odds;
     }
     if (use_pvalues) {
       score = (score>min_sig_score) ? off-my_log2(get_array_item((int) score, pv)) : off;
@@ -832,10 +849,13 @@ static void compute_motif_scores (
  * grow if necessary.
  **************************************************************************/
 void compute_motif_score_matrix(
-  BOOLEAN_T  use_pvalues,   	// Returns scores as p-values, not log-odds.
-  double     p_threshold,	// Divide p-values by this.
-  int*       int_sequence,	// Sequence as integer indices into alphabet.
-  int        seq_length,	// Length of sequence.
+  BOOLEAN_T use_pvalues, // Returns scores as p-values, not log-odds.
+  double p_threshold,	// Divide p-values by this.
+  int* int_sequence,	// Sequence as integer indices into alphabet.
+  size_t seq_length,	// Length of sequence.
+  double *priors, // Priors for sequence
+  size_t num_priors, // Number of priors
+  double alpha, // Alpha parameter for calculating prior log odds
   MHMM_T*    the_hmm,		// The hmm.
   MATRIX_T** motif_score_matrix
 )
@@ -874,6 +894,9 @@ void compute_motif_score_matrix(
 			   the_hmm,
 			   hashed_sequence,
 			   seq_length,
+         priors,
+         num_priors,
+         alpha,
 			   get_matrix_row(this_state->i_motif,
 					  *motif_score_matrix));
     }
@@ -1010,9 +1033,11 @@ PSSM_T* build_motif_pssm(
  *
  ***********************************************************************/
 PSSM_T* build_matrix_pssm(
-  ALPH_T alph,          // alphabet (IN)
+  ALPH_T alphabet, // alphabet (IN)
   MATRIX_T* matrix,	// pssm matrix (IN)
-  ARRAY_T* bg_freqs,	// background frequencies b_a (IN)
+  ARRAY_T* bg_freqs, // background frequencies b_a (IN)
+  PRIOR_DIST_T *prior_dist, // Prior distribution
+  double alpha, // PSP alpha parameter
   int range 		// range of scaled scores is [0..w*range] (IN)
 )
 {
@@ -1022,7 +1047,7 @@ PSSM_T* build_matrix_pssm(
   int asize = get_num_cols(matrix);// could be hashed so no guarentee that it's the same size as alph_size(alph, ALPH_SIZE)
 
   // create the pssm
-  PSSM_T* pssm = allocate_pssm(alph, w, asize, 0);
+  PSSM_T* pssm = allocate_pssm(alphabet, w, asize, 0);
   pssm->matrix_is_log = TRUE;
   copy_matrix(matrix, pssm->matrix); //FIXME what if the matrix is too large because of ambiguous characters?!
 
@@ -1030,8 +1055,8 @@ PSSM_T* build_matrix_pssm(
   if (range > 0) {
     scale_pssm(
       pssm, 
-      NULL, // No priors dist.
-      0.0L, // alpha not used
+      prior_dist,
+      alpha,
       range
     );  
   }
