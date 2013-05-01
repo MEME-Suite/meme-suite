@@ -119,8 +119,8 @@
     <servlet-class>au.edu.uq.imb.memesuite.SubmitDremeJobServlet</servlet-class>
     <multipart-config>
       <location>/tmp</location>
-      <max-file-size>2097152</max-file-size> <!-- 2MB -->
-      <max-request-size>5242880</max-request-size> <!-- 5MB -->
+      <max-file-size>83886080</max-file-size> <!-- 80MB -->
+      <max-request-size>104857600</max-request-size> <!-- 100MB -->
       <file-size-threshold>5120</file-size-threshold> <!-- 5KB buffer -->
     </multipart-config>
   </servlet>
