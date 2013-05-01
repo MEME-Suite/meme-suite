@@ -591,3 +591,121 @@ static BOOLEAN_T parse_seq_name(
   #undef ERROR_MESSAGE_SIZE
   #undef BUFFER_SIZE
 }
+
+/********************************************************
+* Read priors from the priors file.
+*
+* If *prior_block is NULL, a prior block will be allocated,
+* and the first block of priors will be read into it.
+*
+* If the seq. position is less than the current prior
+* position we leave the prior block in the current position
+* and set the prior to NaN.
+*
+* If the seq. position is within the extent of the current
+* prior block we set the prior to the value from the block.
+*
+* If the seq. position is past the extent of the current
+* prior block we read blocks until reach the seq. position
+* or we reach the end of the sequence.
+* 
+********************************************************/
+void get_prior_from_reader(
+  DATA_BLOCK_READER_T *psp_reader,
+  const char *seq_name,
+  size_t seq_position,
+  DATA_BLOCK_T **prior_block, // Out variable
+  double *prior // Out variable
+) {
+
+  *prior = NaN();
+
+  if (*prior_block == NULL) {
+    // Allocate prior block if not we've not already done so
+    *prior_block = new_prior_block();
+    // Fill in first data for block 
+    BOOLEAN_T result = psp_reader->get_next_block(psp_reader, *prior_block);
+    if (result == FALSE) {
+      die("Failed to read first prior from sequence %s.", seq_name);
+    }
+  }
+
+  // Get prior for sequence postion
+  size_t block_position = get_start_pos_for_data_block(*prior_block);
+  size_t block_extent = get_num_read_into_data_block(*prior_block);
+  if (block_position > seq_position) {
+    // Sequence position is before current prior position
+    return;
+  }
+  else if (block_position <= seq_position && seq_position <= (block_position + block_extent - 1)) {
+    // Sequence position is contained in current prior block
+    *prior = get_prior_from_data_block(*prior_block);
+  }
+  else {
+    // Sequence position is after current prior position.
+    // Try reading the next prior block.
+    BOOLEAN_T priors_remaining = FALSE;
+    while ((priors_remaining = psp_reader->get_next_block(psp_reader, *prior_block)) != FALSE) {
+      block_position = get_start_pos_for_data_block(*prior_block);
+      block_extent = get_num_read_into_data_block(*prior_block);
+      if (block_position > seq_position) {
+        // Sequence position is before current prior position
+        return;
+      }
+      else if (block_position <= seq_position && seq_position <= (block_position + block_extent - 1)) {
+        // Sequence position is contained in current prior block
+        *prior = get_prior_from_data_block(*prior_block);
+        break;
+      }
+    }
+    if (priors_remaining == FALSE && verbosity > NORMAL_VERBOSE) {
+      fprintf(stderr, "Warning: reached end of priors for sequence %s.\n", seq_name);
+    }
+  }
+}
+
+/****************************************************************************
+ * Read priors until a new sequence is encountered or too many letters
+ * are read.  The new priors are appended to the priors buffer of the given
+ * sequence.
+ *
+ * Return: number of priors read.
+ ****************************************************************************/
+void read_one_priors_segment_from_reader(
+   DATA_BLOCK_READER_T *psp_reader, // priors source
+   unsigned int max_priors, // Maximum number of allowed priors.
+   SEQ_T *sequence
+) {
+
+  assert(sequence != NULL);
+  assert(get_seq_length(sequence) <= max_priors);
+
+  // Get the priors buffer from the SEQ_T
+  double *priors = get_seq_priors(sequence);
+  if (priors == NULL) {
+    // Priors buffer not yet allocated
+    priors = mm_malloc(max_priors * sizeof(double));
+  }
+  unsigned int offset = get_seq_num_priors(sequence);
+  char *seq_name = get_seq_name(sequence);
+
+  DATA_BLOCK_T *priors_block = NULL;
+
+  unsigned int i;
+  unsigned int num_read = 0;
+  for (i = offset; i < (max_priors - offset); ++i) {
+
+    double prior = 0.0;
+    get_prior_from_reader(psp_reader, seq_name, i + 1, &priors_block, &prior); 
+    priors[i] = prior;
+    ++num_read;
+
+  }
+
+  if (num_read) {
+    set_seq_priors(priors, offset + num_read, max_priors, sequence);
+    free_data_block(priors_block);
+  }
+
+}
+

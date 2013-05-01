@@ -14,6 +14,7 @@
 #include "alphabet.h"
 #include "fasta-io.h"
 #include "io.h"
+#include "prior-reader-from-psp.h"
 #include "seq.h"
 
 /****************************************************************************
@@ -217,44 +218,6 @@ static BOOLEAN_T read_raw_sequence_from_reader(
 }
 
 /****************************************************************************
- * Read priors until a new sequence is encountered or too many letters
- * are read.  The new priors are appended to the priors buffer of the given
- * sequence.
- *
- * Return: number of priors read.
- ****************************************************************************/
-static unsigned int read_priors_from_reader(
-   DATA_BLOCK_READER_T *psp_reader, // priors source
-   unsigned int offset, // Current position in raw_sequence.
-   unsigned int max_priors, // Maximum number of allowed priors.
-   double* priors // Pre-allocated priors buffer.
-) {
-
-  DATA_BLOCK_T *priors_block = new_prior_block();
-
-  unsigned int i = offset;
-  unsigned int num_read = 0;
-  unsigned int total_read = 0;
-  while (i < (max_priors - offset)) {
-    BOOLEAN_T end_of_seq = !psp_reader->get_next_block(psp_reader, priors_block);
-    if (end_of_seq == TRUE) {
-      break;
-    }
-    num_read = get_num_read_into_data_block(priors_block);
-    total_read += num_read;
-    double prior = get_prior_from_data_block(priors_block);
-    int j = 0;
-    for (j = 0; j < num_read; ++j) {
-      priors[i + j] = prior;
-    }
-    i += num_read;
-  }
-
-  free_data_block(priors_block);
-  return total_read;
-}
-
-/****************************************************************************
  * Read one sequence from a file in Fasta format.
  *
  * Return: Was a sequence successfully read?
@@ -395,41 +358,6 @@ void read_one_fasta_segment_from_reader(
   );
   set_raw_sequence(raw_sequence, is_complete, sequence);
 
-
-}
-
-/****************************************************************************
- * Read up to max_priors priors from a DATA_BLOCK_T reader.
- * and append them to the priors in the SEQ_T object. 
- ****************************************************************************/
-void read_one_priors_segment_from_reader(
-  DATA_BLOCK_READER_T *priors_reader,
-  unsigned int max_priors,
-  SEQ_T *sequence
-) {
-
-  assert(sequence != NULL);
-  assert(get_seq_length(sequence) <= max_priors);
-
-  // Get the priors buffer from the SEQ_T
-  double *priors = get_seq_priors(sequence);
-  if (priors == NULL) {
-    // Priors buffer not yet allocated
-    priors = mm_malloc(max_priors * sizeof(double));
-  }
-  unsigned int offset = get_seq_num_priors(sequence);
-
-  // Read a block of sequence charaters into the
-  // raw sequence buffer for the SEQ_T.
-  unsigned int num_priors_read = read_priors_from_reader(
-    priors_reader,
-    offset,
-    max_priors,
-	  priors
-  );
-  if (num_priors_read) {
-    set_seq_priors(priors, offset + num_priors_read, max_priors, sequence);
-  }
 
 }
 

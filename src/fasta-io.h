@@ -52,15 +52,6 @@ void read_one_fasta_segment_from_reader(
   SEQ_T* sequence
 );
 
-/****************************************************************************
- * Read up to max_priors priors from a DATA_BLOCK_T reader.
- * and append them to the priors in the SEQ_T object. 
- ****************************************************************************/
-void read_one_priors_segment_from_reader(
-  DATA_BLOCK_READER_T *priors_reader,
-  unsigned int max_priors,
-  SEQ_T *seq
-);
 
 /****************************************************************************
  * Read all the sequences from a file in Fasta format.
