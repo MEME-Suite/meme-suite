@@ -232,20 +232,26 @@ static unsigned int read_priors_from_reader(
 
   DATA_BLOCK_T *priors_block = new_prior_block();
 
-  unsigned int i = 0;
+  unsigned int i = offset;
   unsigned int num_read = 0;
-  for (i = offset; i < (max_priors - offset); ++i) {
+  unsigned int total_read = 0;
+  while (i < (max_priors - offset)) {
     BOOLEAN_T end_of_seq = !psp_reader->get_next_block(psp_reader, priors_block);
     if (end_of_seq == TRUE) {
       break;
     }
-    ++num_read;
+    num_read = get_num_read_into_data_block(priors_block);
+    total_read += num_read;
     double prior = get_prior_from_data_block(priors_block);
-    priors[i] = prior;
+    int j = 0;
+    for (j = 0; j < num_read; ++j) {
+      priors[i + j] = prior;
+    }
+    i += num_read;
   }
 
   free_data_block(priors_block);
-  return num_read;
+  return total_read;
 }
 
 /****************************************************************************
