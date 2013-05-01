@@ -172,7 +172,8 @@ function on_ch_discr() {
 }
 
 function setup_fasta_checks() {
-  var pos_file, pos_text, pos_data, neg_file, neg_text, neg_data, handler;
+  "use strict";
+  var pos_file, pos_text, neg_file, neg_text, data;
   pos_file = $("sequences");
   pos_text = $("pasted_sequences");
   neg_file = $("discr_sequences");
