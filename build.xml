@@ -76,6 +76,7 @@ dev_contact = ${dev_contact}</echo>
       </fileset>
       <lib dir="website/lib">
         <include name="*.*"/>
+        <exclude name="sqlite-jdbc*"/>
       </lib>
       <classes dir="website/src">
         <include name="**/*.class"/>
@@ -89,7 +90,16 @@ dev_contact = ${dev_contact}</echo>
   </target>
 
   <target name="install" depends="build">
-    <!-- TODO install to Tomcat -->
+    <!-- make sure that the catalina.home property exists -->
+    <available file="${catalina.home}" type="dir" property="catalina.present" />
+    <fail message="Make sure that catalina.home points to a valid Tomcat installation" unless="catalina.present"/>
+
+    <copy todir="${catalina.home}/lib" preservelastmodified="true">
+      <fileset dir="website/lib">
+        <include name="sqlite-jdbc*"/>
+      </fileset>
+    </copy>
+    <copy file="meme_${version}.war" todir="${catalina.home}/webapps" preservelastmodified="true"/>
   </target>
 
   <target name="generate-web-file-list">

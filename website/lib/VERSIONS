@@ -1,3 +1,5 @@
 The following jars have been extracted from the Globus Toolkit 4.0.6
 distribution: 
   - cog-axis.jar, cog-jglobus.jar
+Other Jars:
+sqlite-jdbc-3.7.2.jar sourced from https://bitbucket.org/xerial/sqlite-jdbc/downloads/sqlite-jdbc-3.7.2.jar on 2 May 2013
