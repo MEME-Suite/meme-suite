@@ -178,7 +178,6 @@ WEBSERVICE_SERVICES = \
 #utilities
 WEBSITE_BUILT_WEBUTILS = \
   lrun \
-  mailer \
   update-plot-usage
 
 WEBSITE_WEBUTILS = \
