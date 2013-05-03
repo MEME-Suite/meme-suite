@@ -656,7 +656,11 @@ static void set_up_pssm_and_pvalue(
       alpha,
       PSSM_RANGE
     );
-    ARRAY_T *scaled_prior_dist = NULL; // FIXME CEG we should create the actual scaled_prior_dist
+    ARRAY_T *scaled_prior_dist = NULL;
+    if (prior_dist != NULL) {
+      scaled_prior_dist 
+        = get_scaled_lo_prior_dist(prior_dist, alpha, PSSM_RANGE, start_state->pssm->scale, start_state->pssm->offset);
+    }
     get_pv_lookup(
       start_state->pssm,
       background,
@@ -815,9 +819,10 @@ static void compute_motif_scores (
 {
   int i, j, k;
   size_t length = seq_length;				// Length of sequence.
-  MATRIX_T* pssm_matrix = the_hmm->states[i_state].pssm->matrix;	// PSSM for motif.
+  PSSM_T *pssm = the_hmm->states[i_state].pssm;
+  MATRIX_T* pssm_matrix = pssm->matrix;	// PSSM for motif.
   int w = the_hmm->states[i_state].w_motif;		// The motif width.
-  ARRAY_T* pv = the_hmm->states[i_state].pssm->pv;	// Lookup table for p-values.
+  ARRAY_T* pv = pssm->pv;	// Lookup table for p-values.
   double min_sig_score = the_hmm->states[i_state].min_sig_score; // Smallest significant score.
   double off = use_pvalues? my_log2(p_threshold) : 0;	// Convert p_threshold to bits.
 
@@ -840,11 +845,11 @@ static void compute_motif_scores (
       score += get_matrix_cell(k, *seq, pssm_matrix);
     }
     if (priors != NULL) {
-      double unscaled_score = get_unscaled_pssm_score(score, the_hmm->states[i_state].pssm);
+      double unscaled_score = get_unscaled_pssm_score(score, pssm);
       double prior = alpha * priors[i];
       prior_log_odds = my_log2(prior / (1.0L - prior));
       unscaled_score += prior_log_odds;
-      score = get_scaled_pssm_score(unscaled_score,the_hmm->states[i_state].pssm);
+      score = get_scaled_pssm_score(unscaled_score, pssm);
     }
     if (use_pvalues) {
       score = (score>min_sig_score) ? off-my_log2(get_array_item((int) score, pv)) : off;
