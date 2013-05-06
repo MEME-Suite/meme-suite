@@ -1,15 +1,10 @@
 <project name="MEMESuite" default="compile" basedir=".">
   <description>
     A build file for the website components of the MEME Suite.
-    This is responsible for creating the meme.war file.
+    This is responsible for creating the meme war file.
   </description>
 
-  <!-- these properties should be passed to ant using the "-Dkey=value" system -->
-  <property name="version" value=""/>
-  <property name="bin" value=""/>
-  <property name="services" value=""/>
-  <property name="contact" value=""/>
-  <property name="dev_contact" value=""/>
+  <property file="MemeSuite.properties"/>
 
   <target name="compile" description="compile the source">
     <path id="lib-jars">
@@ -23,30 +18,37 @@
     </javac>
   </target>
 
-  <uptodate property="settingsUpToDate" srcfile="Makefile.am" targetfile="website/src/MemeSuite.properties"/>
-  <target name="configure" unless="settingsUpToDate">
-    <echo message="Generating Properties File"/>
-    <echo file="website/src/MemeSuite.properties">#Auto generated file
-version = ${version}
-services = ${services}
-serverDN = /C=US/O=nbcr/OU=sdsc/CN=apbs_service
-bin = ${bin}
-contact = ${contact}
-dev_contact = ${dev_contact}</echo>
-  </target>
-
-  <target name="clean" description="remove built files">
-    <delete>
-      <fileset dir="website/src">
-        <include name="**/*.class"/>
-        <include name="MemeSuite.properties"/>
-      </fileset>
-    </delete>
+  <target name="clean_war" description="remove war file" if="version">
     <delete file="meme_${version}.war"/>
   </target>
 
-  <target name="build" depends="compile,configure">
+  <target name="clean" depends="clean_war" description="remove built files">
+    <delete>
+      <fileset dir="website/src">
+        <include name="**/*.class"/>
+      </fileset>
+    </delete>
+    <delete file="MemeSuite.properties"/>
+  </target>
+
+  <target name="build" depends="compile">
+    <available file="MemeSuite.properties" type="file" property="configured"/>
+    <fail unless="configured" message="Can not build jar as the MemeSuite.properties file has not been generated. Please run make."/>
     <war destfile="meme_${version}.war" webxml="website/web.xml">
+      <metainf dir="website" file="context.xml"/>
+      <lib dir="website/lib">
+        <include name="*.*"/>
+        <exclude name="sqlite-jdbc*"/>
+      </lib>
+      <classes dir="website/src">
+        <include name="**/*.class"/>
+        <include name="**/*.properties"/>
+        <exclude name="**/Test*.class"/>
+      </classes>
+      <classes file="MemeSuite.properties"/>
+      <webinf dir="website">
+        <include name="templates/*.*"/>
+      </webinf>
       <fileset dir="website">
         <include name="*.html"/>
         <include name="js/*.js"/>
@@ -61,6 +63,7 @@ dev_contact = ${dev_contact}</echo>
         <include name="doc/*.pdf"/>
         <include name="doc/*.html"/>
         <include name="doc/js/*.js"/>
+        <exclude name="doc/js/menu-path.js"/>
         <include name="doc/css/*.css"/>
         <include name="doc/images/*.png"/>
         <include name="doc/images/*.jpg"/>
@@ -72,40 +75,40 @@ dev_contact = ${dev_contact}</echo>
         <include name="doc/examples/*.seq"/>
         <include name="doc/examples/*.meme-io"/>
         <include name="doc/examples/*/*.*"/>
-        <exclude name="doc/js/menu-path.js"/>
       </fileset>
-      <lib dir="website/lib">
-        <include name="*.*"/>
-        <exclude name="sqlite-jdbc*"/>
-      </lib>
-      <classes dir="website/src">
-        <include name="**/*.class"/>
-        <include name="**/*.properties"/>
-        <exclude name="**/Test*.class"/>
-      </classes>
-      <webinf dir="website">
-        <include name="templates/*.*"/>
-      </webinf>
     </war>
   </target>
 
   <target name="install" depends="build">
     <!-- make sure that the catalina.home property exists -->
-    <available file="${catalina.home}" type="dir" property="catalina.present" />
-    <fail message="Make sure that catalina.home points to a valid Tomcat installation" unless="catalina.present"/>
-
+    <fail message="Make sure that catalina.home points to a valid Tomcat installation">
+      <condition>
+        <not>
+          <and>
+            <isset property="catalina.home"/>
+            <length string="${catalina.home}" when="greater" length="0"/>
+            <available file="${catalina.home}/webapps" type="dir"/>
+            <available file="${catalina.home}/lib" type="dir"/>
+          </and>
+        </not>
+      </condition>
+    </fail>
+    <!-- install the SQLite library -->
     <copy todir="${catalina.home}/lib" preservelastmodified="true">
       <fileset dir="website/lib">
-        <include name="sqlite-jdbc*"/>
+        <include name="sqlite-jdbc-*.jar"/>
       </fileset>
     </copy>
+    <!-- install the WAR file -->
     <copy file="meme_${version}.war" todir="${catalina.home}/webapps" preservelastmodified="true"/>
   </target>
 
   <target name="generate-web-file-list">
-    <echo message="Generating list of website files for Automake"/>
+    <echo message="Generating list of website files for Automake" level="info"/>
     <property name="website.dir" value="${basedir}${file.separator}website"/>
     <fileset id="web-dist-set" dir="website">
+      <include name="web.xml"/>
+      <include name="context.xml.in"/>
       <include name="*.html"/>
       <include name="js/*.js"/>
       <include name="css/*.css"/>

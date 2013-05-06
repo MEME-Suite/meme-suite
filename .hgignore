@@ -24,6 +24,7 @@ syntax: regexp
 ^libtool$
 ^meme_\d+\.\d+\.\d+\.war$
 ^meme_\d+\.\d+\.\d+\.tar\.gz$
+^MemeSuite\.properties$
 ^stamp-h1$
 ^website\.mk$
 

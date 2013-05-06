@@ -1,0 +1,9 @@
+#Auto generated file
+catalina.home = @catalina.home@
+version = @version@
+site.services = @site.services@
+site.DN = @site.DN@
+site.contact = @site.contact@
+developer.contact = @developer.contact@
+bin.dir = @bin.dir@
+db.dir = @db.dir@

@@ -43,18 +43,10 @@ public class SubmitGlam2JobServlet extends SubmitJobServlet<SubmitGlam2JobServle
   public void init() throws ServletException {
     super.init();
     // load the template
-    try {
-      this.tmplMain = HTMLTemplate.load(this.getServletContext().getResourceAsStream(
-            "/WEB-INF/templates/glam2.tmpl"));
-      this.tmplFoot = HTMLTemplate.load(this.getServletContext().getResourceAsStream(
-            "/WEB-INF/templates/footer.tmpl"));
-      this.tmplVerify = HTMLTemplate.load(this.getServletContext().getResourceAsStream(
-            "/WEB-INF/templates/glam2_verify.tmpl"));
-    } catch (IOException e) {
-      throw new ServletException("Unable to read template file", e);
-    } catch (ParseException e) {
-      throw new ServletException("Template file contains errors.", e);
-    }
+    HTMLTemplateCache cache = (HTMLTemplateCache)this.getServletContext().getAttribute("au.edu.uq.imb.memesuite.cache");
+    this.tmplMain = cache.loadAndCache("/WEB-INF/templates/glam2.tmpl");
+    this.tmplFoot = cache.loadAndCache("/WEB-INF/templates/footer.tmpl");
+    this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/glam2_verify.tmpl");
   }
 
   @Override
