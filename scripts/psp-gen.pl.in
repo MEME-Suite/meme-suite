@@ -24,14 +24,23 @@ use warnings;
 
 use lib ('@PERLLIBDIR@');
 
-use PriorUtils qw(normalize_size normalized_classifier_scores printScoreAsPrior
+use Cwd qw(abs_path);
+use File::Basename qw(fileparse);
+
+# find the location of the script
+my ($script_name, $scripts_dir) = fileparse(__FILE__);
+$scripts_dir = abs_path($scripts_dir);
+
+# add script location to search path
+unshift(@INC, $scripts_dir);
+
+require PriorUtils;
+PriorUtils->import(qw(normalize_size normalized_classifier_scores printScoreAsPrior
     print_scores scale_scores D_prior class_prior_norm hamming_prior
-    extend_w_mer check_numeric read_seq_file);
+    extend_w_mer check_numeric read_seq_file));
 
 
-my $PGM = $0;      # name of program
-$PGM =~ s#.*/##;                # remove part up to last slash
-#@args = @ARGV;      # arguments to program
+my $PGM = $script_name;
 my @args = ("-pos filename", "-neg filename");
 
 #
