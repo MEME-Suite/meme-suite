@@ -529,7 +529,7 @@ static inline BOOLEAN_T score_motif_site(
       double prior_log_odds = (options->alpha) * prior;
       prior_log_odds = my_log2(prior_log_odds / (1.0L - prior_log_odds));
       *score += prior_log_odds;
-      scaled_log_odds = get_scaled_pssm_score(*score, pssm);
+      scaled_log_odds = raw_to_scaled(*score, w, pssm->scale, pssm->offset);
     }
 
     // Handle scores that are out of range

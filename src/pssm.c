@@ -849,7 +849,7 @@ static void compute_motif_scores (
       double prior = alpha * priors[i];
       prior_log_odds = my_log2(prior / (1.0L - prior));
       unscaled_score += prior_log_odds;
-      score = get_scaled_pssm_score(unscaled_score, pssm);
+      score = raw_to_scaled(unscaled_score, pssm->w + 1, pssm->scale, pssm->offset);
     }
     if (use_pvalues) {
       score = (score>min_sig_score) ? off-my_log2(get_array_item((int) score, pv)) : off;
