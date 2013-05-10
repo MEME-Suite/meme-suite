@@ -116,7 +116,7 @@ sub make_form {
 
   # required left side: address, motifs
   my $motif_doc = "../mast-input.html#motif-file";
-  my $motif_example = "../examples/sample-dna-motif.mast-io";
+  my $motif_example = "../examples/sample-dna-motif.meme-io";
   my $example_type = "DNA motifs";
   my $inline_descr = "MEME motifs from sequences in file <TT>'".(defined $inline_name ? $inline_name : "")."'</TT>.";
   my $req_left = $utils->make_address_field();
