@@ -1,0 +1,104 @@
+package au.edu.uq.imb.memesuite;
+
+public final class SQL {
+  // DROP tables
+  /** Drop the table of categories if it exists */
+  public static final String DROP_TBL_CATEGORY = 
+    "DROP TABLE IF EXISTS tlbCategory";
+  /** Drop the table of listings if it exists */
+  public static final String DROP_TBL_LISTING = 
+    "DROP TABLE IF EXISTS tblListing";
+  /** Drop the table of motif files if it exists */
+  public static final String DROP_TBL_MOTIF_FILE = 
+    "DROP TABLE IF EXISTS tblMotifFile";
+  /** Drop the table that links motif files to listings */
+  public static final String DROP_TBL_LISTING_MOTIF =
+    "DROP TABLE IF EXISTS tblListingMotif";
+  // CREATE tables
+  /** Create a table to store categories. */
+  public static final String CREATE_TBL_CATEGORY = 
+    "CREATE TABLE tblCategory (\n" +
+    "  id INTEGER PRIMARY KEY,\n" +
+    "  name TEXT UNIQUE NOT NULL\n" +
+    ")";
+  /** Create a table to store listings.
+   * The value isShort is a boolean (1|0) and is always
+   * true (1) for motifs and gomo dbs.
+   * The bitset used for allowedAlphabets defines
+   * 1 = RNA, 2 = DNA and 4 = Protein.
+   * Currently motifs and gomo dbs are always DNA.
+   */
+  public static final String CREATE_TBL_LISTING = 
+    "CREATE TABLE tblListing (\n" +
+    "  id INTEGER PRIMARY KEY,\n" +
+    "  categoryId INTEGER NOT NULL REFERENCES tblCategory (id),\n" +
+    "  name TEXT NOT NULL,\n" +
+    "  description TEXT NOT NULL,\n" +
+    "  isShort INTEGER NOT NULL,\n" +
+    "  allowedAlphabets INTEGER NOT NULL CHECK\n" +
+    "      (allowedAlphabets > 0 AND allowedAlphabets < 8)\n" +
+    ")";
+  /** Create a table to store information about a motif file */
+  public static final String CREATE_TBL_MOTIF_FILE =
+    "CREATE TABLE tblMotifFile (\n" +
+    "  id INTEGER PRIMARY KEY,\n" +
+    "  fileName TEXT UNIQUE NOT NULL,\n" +
+    "  motifCount INTEGER NOT NULL,\n" +
+    "  totalCols INTEGER NOT NULL,\n" +
+    "  minCols INTEGER NOT NULL,\n" +
+    "  maxCols INTEGER NOT NULL,\n" +
+    "  avgCols REAL NOT NULL,\n" +
+    "  stdDCols REAL NOT NULL\n" +
+    ")";
+  /** Create a table to store the links between a listing and a motif file */
+  public static final String CREATE_TBL_LISTING_MOTIF =
+    "CREATE TABLE tblListingMotif (\n" +
+    "  listingId INTEGER NOT NULL REFERENCES tblListing (id),\n" +
+    "  motifFileId INTEGER NOT NULL REFERENCES tblMotifFile (id),\n" +
+    "  PRIMARY KEY (listingId, motifFileId)\n" +
+    ")";
+  // INSERT rows
+  /** Insert a row describing a category */
+  public static final String INSERT_CATEGORY =
+    "INSERT INTO tblCategory (name) VALUES (?)";
+  /** Insert a row describing a listing */
+  public static final String INSERT_LISTING = 
+    "INSERT INTO tblListing\n" +
+    "    (categoryId, name, description, isShort, allowedAlphabets)\n" +
+    "    VALUES (?, ?, ?, ?, ?)";
+  /** Insert a row describing a motif file */
+  public static final String INSERT_MOTIF_FILE =
+    "INSERT INTO tblMotifFile\n" +
+    "    (fileName, motifCount, totalCols,\n" + 
+    "        minCols, maxCols, avgCols, stdDCols)\n" +
+    "    VALUES (?, ?, ?, ?, ?, ?, ?)";
+  /** Insert a row linking a motif file to a motif listing */
+  public static final String INSERT_LISTING_MOTIF =
+    "INSERT INTO tblListingMotif\n" +
+    "    (listingId, motifFileId)\n" +
+    "    VALUES (?, ?)";
+  // SELECT things
+  /** Select all categories */
+  public static final String SELECT_CATEGORIES =
+    "SELECT id, name FROM tblCategory";
+  /** Select listings of a category */
+  public static final String SELECT_LISTINGS_OF_CATEGORY =
+    "SELECT id, name, description\n" +
+    "    FROM tblListing where categoryId = ? AND (allowedAlphabets & ?) != 0";
+  /** Select listings of a category filtering by alphabet */
+  public static final String SELECT_LISTINGS_OF_CATEGORY2 =
+    "SELECT id, name, description\n" +
+    "    FROM tblListing where categoryId = ? AND isShort != 0 AND (allowedAlphabets & ?) != 0";
+  public static final String SELECT_LISTING =
+    "SELECT name, description\n" +
+    "    FROM tblListing where id = ?";
+  /** select motifs of a listing */
+  public static final String SELECT_MOTIFS_OF_LISTING =
+    "SELECT m.id, m.fileName, m.motifCount, m.totalCols,\n" +
+    "    m.minCols, m.maxCols, m.avgCols, m.stdDCols\n" +
+    "    FROM tblMotifFile AS m INNER JOIN tblListingMotif AS l\n" +
+    "    ON m.id = l.motifFileId\n" +
+    "    WHERE l.listingId = ?";
+
+  private SQL() {}
+}
