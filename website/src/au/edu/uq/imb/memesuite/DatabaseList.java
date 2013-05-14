@@ -29,11 +29,11 @@ public class DatabaseList {
     return new CategoryView();
   }
 
-  public ListingView getListings(int categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) {
+  public ListingView getListings(long categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) {
     return new ListingView(categoryId, shortOnly, allowedAlphabets);
   }
 
-  public ListingView getListings(int categoryId) {
+  public ListingView getListings(long categoryId) {
     return new ListingView(categoryId, false, EnumSet.allOf(Alphabet.class));
   }
 
@@ -188,7 +188,7 @@ public class DatabaseList {
     protected boolean shortOnly;
     protected int allowedAlphabets;
 
-    public ListingView(int categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) {
+    public ListingView(long categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) {
       this.categoryId = categoryId;
       this.shortOnly = shortOnly;
       this.allowedAlphabets = 0;

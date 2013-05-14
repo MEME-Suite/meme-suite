@@ -99,6 +99,8 @@ public final class SQL {
     "    FROM tblMotifFile AS m INNER JOIN tblListingMotif AS l\n" +
     "    ON m.id = l.motifFileId\n" +
     "    WHERE l.listingId = ?";
+  public static final String SELECT_MOTIF_FILE_ID = 
+    "SELECT id FROM tblMotifFile WHERE fileName = ?";
 
   private SQL() {}
 }

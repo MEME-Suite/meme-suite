@@ -1,9 +1,11 @@
 package au.edu.uq.imb.memesuite;
 
 import java.io.*;
+import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.EnumSet;
 import java.util.TreeSet;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.*;
@@ -16,12 +18,15 @@ import static au.edu.uq.imb.memesuite.SQL.*;
 public class MotifDBList extends DatabaseList {
   protected File csv;
   protected File[] csvPaths;
+  protected File motifsDir;
   protected long refresh;
   protected long lastRefresh;
 
-  protected MotifDBList(File db, File csv, File[] csvPaths, long lastRefresh, long refresh) throws ClassNotFoundException {
+  protected MotifDBList(File db, File csv, File[] csvPaths, File motifsDir,
+      long lastRefresh, long refresh) throws ClassNotFoundException {
     super(db);
     this.csvPaths = csvPaths;
+    this.motifsDir = motifsDir;
     this.lastRefresh = lastRefresh;
     this.refresh = refresh;
   }
@@ -37,7 +42,7 @@ public class MotifDBList extends DatabaseList {
         break;
       }
     }
-    loadMotifCSV(csv, this.db);
+    loadMotifCSV(csv, this.motifsDir, this.db);
     this.csv = csv;
   }
 
@@ -53,7 +58,7 @@ public class MotifDBList extends DatabaseList {
       // check for modifications
       try {
         if (csv != this.csv || (csv != null && csv.lastModified() > this.db.lastModified())) {
-          loadMotifCSV(csv, this.db);
+          loadMotifCSV(csv, this.motifsDir, this.db);
           this.csv = csv;
         }
         this.lastRefresh = System.currentTimeMillis();
@@ -72,12 +77,19 @@ public class MotifDBList extends DatabaseList {
   }
 
   @Override
-  public ListingView getListings(int categoryId) {
+  public ListingView getListings(long categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) {
+    this.refresh();
+    return super.getListings(categoryId, shortOnly, allowedAlphabets);
+  }
+
+  @Override
+  public ListingView getListings(long categoryId) {
     this.refresh();
     return super.getListings(categoryId);
   }
 
-  public MotifListing getMotifListing(int listingId) throws SQLException {
+  public MotifListing getMotifListing(long listingId) throws SQLException {
+    this.refresh();
     Connection connection = null;
     PreparedStatement stmt = null;
     ResultSet rset = null;
@@ -110,7 +122,8 @@ public class MotifDBList extends DatabaseList {
         int maxCols = rset.getInt(6);
         double avgCols = rset.getDouble(7);
         double stdDCols = rset.getDouble(8);
-        files.add(new MotifListingFile(id, fileName, motifCount, totalCols, minCols, maxCols, avgCols, stdDCols));
+        files.add(new MotifListingFile(id, fileName, motifCount, totalCols,
+              minCols, maxCols, avgCols, stdDCols));
       }
       rset.close();
       rset = null;
@@ -130,12 +143,9 @@ public class MotifDBList extends DatabaseList {
     return motifList;
   }
 
-  public static MotifDBList load() {
-    return null; //TODO stub
-  }
-
-  public static MotifDBList load(File[] csvPaths, long refreshRate,
-      TimeUnit refreshRateUnit) throws ClassNotFoundException, IOException, SQLException {
+  public static MotifDBList load(File[] csvPaths, File motifsDir,
+      long refreshRate, TimeUnit refreshRateUnit) throws ClassNotFoundException,
+         IOException, SQLException {
     File db = File.createTempFile("motif_db_", ".sqlite");
     db.deleteOnExit();
     File csv = null;
@@ -145,12 +155,12 @@ public class MotifDBList extends DatabaseList {
         break;
       }
     }
-    loadMotifCSV(csv, db);
-    return new MotifDBList(db, csv, csvPaths, System.currentTimeMillis(),
-        refreshRateUnit.toMillis(refreshRate));
+    loadMotifCSV(csv, motifsDir, db);
+    return new MotifDBList(db, csv, csvPaths, motifsDir,
+        System.currentTimeMillis(), refreshRateUnit.toMillis(refreshRate));
   }
 
-  protected static void loadMotifCSV(File csv, File db) throws IOException, SQLException {
+  protected static void loadMotifCSV(File csv, File motifsDir, File db) throws IOException, SQLException {
     Connection connection = null;
     SQLiteConfig config = new SQLiteConfig();
     config.enforceForeignKeys(true);
@@ -160,7 +170,7 @@ public class MotifDBList extends DatabaseList {
       ds.setUrl("jdbc:sqlite:" + db);
       connection = ds.getConnection();
       createSchema(connection);
-      if (csv != null) importMotifCSV(csv, connection);
+      if (csv != null) importMotifCSV(csv, motifsDir, connection);
       connection.close();
     } finally {
       try {
@@ -175,14 +185,29 @@ public class MotifDBList extends DatabaseList {
   protected static void createSchema(Connection connection) throws SQLException {
     Statement statement = connection.createStatement();
     statement.setQueryTimeout(30);  // set timeout to 30 sec.
+    statement.executeUpdate(DROP_TBL_LISTING_MOTIF);
+    statement.executeUpdate(DROP_TBL_MOTIF_FILE);
     statement.executeUpdate(DROP_TBL_LISTING);
     statement.executeUpdate(DROP_TBL_CATEGORY);
     statement.executeUpdate(CREATE_TBL_CATEGORY);
     statement.executeUpdate(CREATE_TBL_LISTING);
+    statement.executeUpdate(CREATE_TBL_MOTIF_FILE);
+    statement.executeUpdate(CREATE_TBL_LISTING_MOTIF);
     System.out.println("Generated tables");
   }
 
-  protected static void importMotifCSV(File csv, Connection connection) throws IOException, SQLException {
+  private static void closeSilently(Statement s) {
+    if (s != null) {
+      try {
+        s.close();
+      } catch (SQLException e) {
+        // ignore
+      }
+    }
+  }
+
+  protected static void importMotifCSV(File csv, File motifsDir,
+      Connection connection) throws IOException, SQLException {
     String line;
     Long categoryId = null;
     Pattern emptyLine = Pattern.compile("^\\s*$");
@@ -191,6 +216,10 @@ public class MotifDBList extends DatabaseList {
     BufferedReader in = null;
     PreparedStatement pstmtCategory = null;
     PreparedStatement pstmtListing = null;
+    PreparedStatement pstmtMotifFile = null;
+    PreparedStatement pstmtListingMotif = null;
+    PreparedStatement pstmtFindMotifFileId = null;
+    ResultSet rs = null;
     try {
       // turn off autocommit mode
       autoCommitMode = connection.getAutoCommit();
@@ -200,6 +229,9 @@ public class MotifDBList extends DatabaseList {
       // create the prepared statements
       pstmtCategory = connection.prepareStatement(INSERT_CATEGORY, Statement.RETURN_GENERATED_KEYS);
       pstmtListing = connection.prepareStatement(INSERT_LISTING, Statement.RETURN_GENERATED_KEYS);
+      pstmtMotifFile = connection.prepareStatement(INSERT_MOTIF_FILE, Statement.RETURN_GENERATED_KEYS);
+      pstmtListingMotif = connection.prepareStatement(INSERT_LISTING_MOTIF);
+      pstmtFindMotifFileId = connection.prepareStatement(SELECT_MOTIF_FILE_ID);
       // now read the csv file
       while ((line = in.readLine()) != null) {
         // skip any empty lines or comments
@@ -223,10 +255,11 @@ public class MotifDBList extends DatabaseList {
           pstmtCategory.setString(1, name);
           pstmtCategory.executeUpdate();
           // now get the category Id
-          ResultSet rs = pstmtCategory.getGeneratedKeys();
+          rs = pstmtCategory.getGeneratedKeys();
           if (!rs.next()) throw new SQLException("Failed to get Category Id.\n");
           categoryId = rs.getLong(1);
           rs.close();
+          rs = null;
         } else {
           // listing
           // check we have a category to store the listing under
@@ -235,10 +268,11 @@ public class MotifDBList extends DatabaseList {
             pstmtCategory.setString(1, "");
             pstmtCategory.executeUpdate();
             // now get the category Id
-            ResultSet rs = pstmtCategory.getGeneratedKeys();
+            rs = pstmtCategory.getGeneratedKeys();
             if (!rs.next()) throw new SQLException("Failed to get Category Id.\n");
             categoryId = rs.getLong(1);
             rs.close();
+            rs = null;
           }
           // now create the listing
           String filesPattern = values[0];
@@ -251,50 +285,95 @@ public class MotifDBList extends DatabaseList {
           pstmtListing.setInt(5, 3); // DNA / RNA
           pstmtListing.executeUpdate();
           // now get the listing Id
-          ResultSet rs = pstmtListing.getGeneratedKeys();
+          rs = pstmtListing.getGeneratedKeys();
           if (!rs.next()) throw new SQLException("Failed to get Listing Id.\n");
           long listingId = rs.getLong(1);
+          pstmtListingMotif.setLong(1, listingId);
           rs.close();
-
+          rs = null;
+          // get the list of files that match
+          File[] motifFiles = motifsDir.listFiles(new GlobFilter(filesPattern));
+          // add each file to the database
+          for (File motifFile : motifFiles) {
+            // see if the file was already added
+            pstmtFindMotifFileId.setString(1, motifFile.getName());
+            rs = pstmtFindMotifFileId.executeQuery();
+            Long motifFileId = null;
+            if (rs.next()) {
+              motifFileId = rs.getLong(1);
+            }
+            rs.close();
+            rs = null;
+            if (motifFileId == null) {
+              //get details about the motif
+              //TODO calculate details of motifs
+              int motifCount = 0;
+              int totalCols = 0;
+              int minCols = 0;
+              int maxCols = 0;
+              double avgCols = 0.0;
+              double stdDCols = 0.0;
+              // store details about the motif file
+              pstmtMotifFile.setString(1, motifFile.getName());
+              pstmtMotifFile.setInt(2, motifCount);
+              pstmtMotifFile.setInt(3, totalCols);
+              pstmtMotifFile.setInt(4, minCols);
+              pstmtMotifFile.setInt(5, maxCols);
+              pstmtMotifFile.setDouble(6, avgCols);
+              pstmtMotifFile.setDouble(7, stdDCols);
+              pstmtMotifFile.executeUpdate();
+              // now get the motif file id
+              rs = pstmtListing.getGeneratedKeys();
+              if (!rs.next()) throw new SQLException("Failed to get Motif File Id.\n");
+              motifFileId = rs.getLong(1);
+              rs.close();
+              rs = null;
+            }
+            // now link the listing to the motif file
+            pstmtListingMotif.setLong(2, motifFileId);
+            pstmtListingMotif.executeUpdate();
+          }
         }
       }
       // close the prepared statements
       pstmtCategory.close();
+      pstmtCategory = null;
       pstmtListing.close();
+      pstmtListing = null;
+      pstmtMotifFile.close();
+      pstmtMotifFile = null;
+      pstmtListingMotif.close();
+      pstmtListingMotif = null;
+      pstmtFindMotifFileId.close();
+      pstmtFindMotifFileId = null;
       // close the input file
       in.close();
+      in = null;
       // try to commit the results
       connection.commit();
       System.out.println("Commiting changes");
       // return the auto commit mode to the original value
       connection.setAutoCommit(autoCommitMode);
     } catch (SQLException e) {
+      e.printStackTrace();
       try {
         connection.rollback();
       } catch (SQLException e2) {
         // ignore
       }
     } catch (IOException e) {
+      e.printStackTrace();
       try {
         connection.rollback();
       } catch (SQLException e2) {
         // ignore
       }
     } finally {
-      if (pstmtCategory != null) {
-        try {
-          pstmtCategory.close();
-        } catch (SQLException e) {
-          // ignore
-        }
-      }
-      if (pstmtListing != null) {
-        try {
-          pstmtListing.close();
-        } catch (SQLException e) {
-          // ignore
-        }
-      }
+      closeSilently(pstmtCategory);
+      closeSilently(pstmtListing);
+      closeSilently(pstmtMotifFile);
+      closeSilently(pstmtListingMotif);
+      closeSilently(pstmtFindMotifFileId);
       if (in != null) {
         try {
           in.close();

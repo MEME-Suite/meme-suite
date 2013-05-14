@@ -18,6 +18,20 @@
     </javac>
   </target>
 
+  <target name="test" depends="compile">
+    <path id="lib-jars">
+      <fileset dir="website/lib">
+        <include name="**/*.jar"/>
+      </fileset>
+    </path>
+    <java classname="au.edu.uq.imb.memesuite.tests.TestAll">
+      <classpath>
+        <path refid="lib-jars"/>
+        <pathelement location="website/src"/>
+      </classpath>
+    </java>
+  </target>
+
   <target name="clean_war" description="remove war file" if="version">
     <delete file="meme_${version}.war"/>
   </target>
@@ -43,7 +57,7 @@
       <classes dir="website/src">
         <include name="**/*.class"/>
         <include name="**/*.properties"/>
-        <exclude name="**/Test*.class"/>
+        <exclude name="**/tests/*.*"/>
       </classes>
       <classes file="MemeSuite.properties"/>
       <webinf dir="website">
