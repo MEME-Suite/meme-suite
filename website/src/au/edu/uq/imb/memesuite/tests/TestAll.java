@@ -23,6 +23,7 @@ public class TestAll {
       System.out.println("SUCCESS");
     } else {
       System.out.println("FAILURE");
+      System.exit(1);
     }
   }
 }

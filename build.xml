@@ -18,13 +18,20 @@
     </javac>
   </target>
 
-  <target name="test" depends="compile">
+  <!-- The release distribution does not include the unit tests because
+       they need bulky files we don't want to keep around. -->
+  <target name="check_for_tests">
+    <available file="website/src/au/edu/uq/imb/memesuite/tests/TestAll.class"
+      type="file" property="testable"/>
+  </target>
+
+  <target name="test" depends="compile,check_for_tests" if="testable">
     <path id="lib-jars">
       <fileset dir="website/lib">
         <include name="**/*.jar"/>
       </fileset>
     </path>
-    <java classname="au.edu.uq.imb.memesuite.tests.TestAll">
+    <java classname="au.edu.uq.imb.memesuite.tests.TestAll" failonerror="true">
       <classpath>
         <path refid="lib-jars"/>
         <pathelement location="website/src"/>
