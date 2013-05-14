@@ -14,6 +14,7 @@ import java.sql.*;
 import org.sqlite.*;
 
 import static au.edu.uq.imb.memesuite.SQL.*;
+import static au.edu.uq.imb.memesuite.WebUtils.closeQuietly;
 
 public class MotifDBList extends DatabaseList {
   protected File csv;
@@ -193,7 +194,6 @@ public class MotifDBList extends DatabaseList {
     statement.executeUpdate(CREATE_TBL_LISTING);
     statement.executeUpdate(CREATE_TBL_MOTIF_FILE);
     statement.executeUpdate(CREATE_TBL_LISTING_MOTIF);
-    System.out.println("Generated tables");
   }
 
   private static void closeSilently(Statement s) {
@@ -220,6 +220,7 @@ public class MotifDBList extends DatabaseList {
     PreparedStatement pstmtListingMotif = null;
     PreparedStatement pstmtFindMotifFileId = null;
     ResultSet rs = null;
+    boolean success = false;
     try {
       // turn off autocommit mode
       autoCommitMode = connection.getAutoCommit();
@@ -351,36 +352,25 @@ public class MotifDBList extends DatabaseList {
       in = null;
       // try to commit the results
       connection.commit();
-      System.out.println("Commiting changes");
       // return the auto commit mode to the original value
       connection.setAutoCommit(autoCommitMode);
-    } catch (SQLException e) {
-      e.printStackTrace();
-      try {
-        connection.rollback();
-      } catch (SQLException e2) {
-        // ignore
-      }
-    } catch (IOException e) {
-      e.printStackTrace();
-      try {
-        connection.rollback();
-      } catch (SQLException e2) {
-        // ignore
-      }
+      success = true;
     } finally {
+      // rollback on failure
+      if (!success) {
+        try {
+          connection.rollback();
+        } catch (SQLException e) {
+          // ignore
+        }
+      }
       closeSilently(pstmtCategory);
       closeSilently(pstmtListing);
       closeSilently(pstmtMotifFile);
       closeSilently(pstmtListingMotif);
       closeSilently(pstmtFindMotifFileId);
-      if (in != null) {
-        try {
-          in.close();
-        } catch (IOException e) {
-          // ignore
-        }
-      }
+      closeQuietly(in);
+      // attempt to reset the autocommit mode
       try {
         connection.setAutoCommit(autoCommitMode);
       } catch (SQLException e) {

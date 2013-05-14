@@ -8,17 +8,18 @@ import org.junit.runners.Suite;
 import org.junit.runners.Suite.SuiteClasses;
 
 @RunWith(Suite.class)
-@SuiteClasses({ TestAlphabet.class, TestMotifDBList.class })
+@SuiteClasses({ TestAlphabet.class, TestMotifDBList.class, TestFastaParser.class })
 public class TestAll {
   public static void main(String[] args) {
     System.out.println("Running tests");
     Result result = JUnitCore.runClasses(TestAll.class);
-    System.out.println("[" + result.getRunCount() + " run | " + 
-        result.getIgnoreCount() + " ignored | " + result.getFailureCount() +
-        " failed]");
     for (Failure failure : result.getFailures()) {
       System.out.println(failure.toString());
     }
+    int succ = result.getRunCount() - result.getFailureCount();
+    System.out.println("Done [" + succ + " succeeded | " +
+        result.getFailureCount() + " failed | " +
+        result.getIgnoreCount() + " skipped]");
     if (result.wasSuccessful()) {
       System.out.println("SUCCESS");
     } else {

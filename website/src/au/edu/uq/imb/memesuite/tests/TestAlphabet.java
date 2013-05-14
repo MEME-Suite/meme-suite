@@ -41,21 +41,21 @@ public class TestAlphabet {
 
   @Test
   public void testNoCounts() {
-    assertSame(Alphabet.guess(noCounts), Alphabet.PROTEIN);
+    assertSame(Alphabet.PROTEIN, Alphabet.guess(noCounts));
   }
 
   @Test
   public void testRNACounts() {
-    assertSame(Alphabet.guess(rnaCounts), Alphabet.RNA);
+    assertSame(Alphabet.RNA, Alphabet.guess(rnaCounts));
   }
 
   @Test
   public void testDNACounts() {
-    assertSame(Alphabet.guess(dnaCounts), Alphabet.DNA);
+    assertSame(Alphabet.DNA, Alphabet.guess(dnaCounts));
   }
 
   @Test
   public void testProteinCounts() {
-    assertSame(Alphabet.guess(proteinCounts), Alphabet.PROTEIN);
+    assertSame(Alphabet.PROTEIN, Alphabet.guess(proteinCounts));
   }
 }

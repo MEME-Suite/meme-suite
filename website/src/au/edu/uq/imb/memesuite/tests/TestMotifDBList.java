@@ -35,7 +35,8 @@ public class TestMotifDBList {
   @Ignore
   @Test
   public void runTest() throws ClassNotFoundException, IOException, SQLException {
-    //TODO write a real test
+    //TODO write a real test, 
+    //this only runs on my computer and it doesn't actually check anything
     String path = "/home/james/baileysvn/databases/motif_databases";
     // first load the motifs
     MotifDBList list = MotifDBList.load(
