@@ -329,6 +329,7 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
   row.appendChild(cell);
   // Motif Source
   var link = document.createElement("a");
+  var links = link;
   if (motif["prog"] == "meme") {
     link.appendChild(document.createTextNode("MEME"));
     link.title = "Click to view the MEME output";
@@ -338,11 +339,28 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
     link.title = "Click to view the DREME output";
     link.href = "dreme_out/dreme.html?more=" + encodeURIComponent(motif["id"]);
   } else { // CentriMo
+    links = document.createElement("span");
     link.appendChild(document.createTextNode("CentriMo"));
     link.title = "Click to view the CentriMo output";
     link.href = centrimo_url([motif]);
+    links.appendChild(link);
+    if (motif["db"] == -1) { // from MEME
+      links.appendChild(document.createTextNode(" from "));
+      link = document.createElement("a");
+      link.appendChild(document.createTextNode("MEME"));
+      link.title = "Click to view the MEME output";
+      link.href = "meme_out/meme.html#motif_" + encodeURIComponent(motif["id"]);
+      links.appendChild(link);
+    } else if (motif["db"] == -2) { // from DREME
+      links.appendChild(document.createTextNode(" from "));
+      link = document.createElement("a");
+      link.appendChild(document.createTextNode("DREME"));
+      link.title = "Click to view the DREME output";
+      link.href = "dreme_out/dreme.html?more=" + encodeURIComponent(motif["id"]);
+      links.appendChild(link);
+    }
   }
-  add_cell(row, link);
+  add_cell(row, links);
   // Significance
   add_text_cell(row, motif["sig"]);
   // TOMTOM Summary
@@ -589,12 +607,12 @@ function centrimo_url(motifs) {
     var db = motif["db"];
     // If MEME or DREME were run we have to modify the db as it will be 
     // different to the db that CentriMo uses.
-    if (motif["prog"] == "meme") {
+    if (db == -1) {
       db = 0; // if meme finds motifs it is always specified first
-    } else if (motif["prog"] == "dreme") {
+    } else if (db == -2) {
       // dreme is normally specified second unless meme finds no motifs
       db = (data["motif_count"]["meme"] > 0 ? 1 : 0);
-    } else { // program is ame
+    } else { // program is centrimo
       // other databases always come after meme and dreme databases
       if (data["motif_count"]["meme"] > 0) db++;
       if (data["motif_count"]["dreme"] > 0) db++;

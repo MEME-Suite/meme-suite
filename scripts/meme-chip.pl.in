@@ -626,6 +626,7 @@ sub parse_motifs {
   close($fh);
   $parser->parse_done();
   my @motifs = $parser->get_motifs();
+  my $nmotifs = scalar(@motifs);
   @motifs = grep {$_->{evalue} <= 1;} @motifs;
   foreach my $motif (@motifs) {
     $motif->{bg} = $bg;
@@ -633,7 +634,7 @@ sub parse_motifs {
     $motif->{prog} = $prog;
     $motif->{sig} = &str_to_log_10($motif->{evalue});
   }
-  return @motifs;
+  return ($nmotifs, @motifs);
 }
 
 #
@@ -667,8 +668,8 @@ sub meme {
       ]);
 
   if (&job_ok($registry, 'meme')) {
-    my @motifs = &parse_motifs('meme', -1, $seqs->{BG}, new MotifInMemeXML(), catfile($meme_dir, 'meme.xml'));
-    $registry->{meme}->{NMOTIFS} = scalar(@motifs);
+    my ($nmotifs, @motifs) = &parse_motifs('meme', -1, $seqs->{BG}, new MotifInMemeXML(), catfile($meme_dir, 'meme.xml'));
+    $registry->{meme}->{NMOTIFS} = $nmotifs;
     return @motifs;
   }  
   return ();
@@ -699,8 +700,8 @@ sub dreme {
       ]);
 
   if (&job_ok($registry, 'dreme')) {
-    my @motifs = &parse_motifs('dreme', -2, $seqs->{BG}, new MotifInDremeXML(), catfile($dreme_dir, "dreme.xml"));
-    $registry->{dreme}->{NMOTIFS} = scalar(@motifs);
+    my ($nmotifs, @motifs) = &parse_motifs('dreme', -2, $seqs->{BG}, new MotifInDremeXML(), catfile($dreme_dir, "dreme.xml"));
+    $registry->{dreme}->{NMOTIFS} = $nmotifs;
     return @motifs;
   }
   return ();
