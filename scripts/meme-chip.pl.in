@@ -47,6 +47,7 @@ meme-chip [options] <sequences>
   -centrimo-maxreg  <num>   : set the maximum region size to be considered
   -centrimo-ethresh <num>   : set the E-value threshold for reporting
   -centrimo-noseq           : don't store sequence IDs in the output
+  -centrimo-flip            : reflect matches on reverse strand around center
 =cut
 
 use strict;
@@ -197,7 +198,7 @@ sub arguments {
     MEME_P => undef, MEME_PALINDROMES => 0, 
     DREME_E => undef, DREME_M => undef, CENTRIMO_LOCAL => 0, CENTRIMO_SCORE => undef, 
     CENTRIMO_MAXREG => undef, CENTRIMO_ETHRESH => undef, CENTRIMO_NOSEQ => 0,
-    SEQUENCES => '', DBS => []};
+    CENTRIMO_FLIP => undef, SEQUENCES => '', DBS => []};
   # General Options
   my $help = 0; # FALSE
   my @errors = ();
@@ -248,7 +249,8 @@ sub arguments {
     'centrimo-score=f'  => \$options->{CENTRIMO_SCORE},
     'centrimo-maxreg=i' => \$options->{CENTRIMO_MAXREG},
     'centrimo-ethresh=f'=> \$options->{CENTRIMO_ETHRESH},
-    'centrimo-noseq'    => \$options->{CENTRIMO_NOSEQ}
+    'centrimo-noseq'    => \$options->{CENTRIMO_NOSEQ},
+    'centrimo-flip'     => \$options->{CENTRIMO_FLIP}
   );
   ($options->{SEQUENCES}) = @ARGV;
   # display help
@@ -585,7 +587,7 @@ sub sequences {
   &run_job($opts, $registry, 'shuffle_seqs', ['center_seqs'], {
       PROG => 'fasta-dinucleotide-shuffle', BIN => $bin_dir, 
       ARGS => ['-f', $seqs_centered, '-t', '-dinuc'], OUT_FILE => $seqs_shuffled}, 
-      0, [{FILE => $seqs_shuffled}]) if ($opts->{DREME_M} > 0);
+      0, [{FILE => $seqs_shuffled}]) if (!defined($opts->{DREME_M}) || $opts->{DREME_M} > 0);
 
   # MEME will take too long if we give it too many sequences
   if ($count > $opts->{NMEME} && $opts->{MEME_NMOTIFS} > 0) {
@@ -744,6 +746,7 @@ sub centrimo {
   push(@args, '-ethresh', $opts->{CENTRIMO_ETHRESH}) if (defined($opts->{CENTRIMO_ETHRESH}));
   push(@args, '-norc') if $opts->{NOREVCOMP};
   push(@args, '-noseq') if $opts->{CENTRIMO_NOSEQ};
+  push(@args, '-flip') if $opts->{CENTRIMO_FLIP};
   push(@args, $seqs->{ORIGINAL}, @motif_inputs);
   &run_job($opts, $registry, 'centrimo', ['bg'], {
       PROG => 'centrimo', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
@@ -1173,7 +1176,7 @@ sub main {
   my $seqs = &sequences($opts, $registry);
   my @motifs = ();
   push(@motifs, &meme($opts, $registry, $seqs)) if ($opts->{MEME_NMOTIFS} > 0);
-  push(@motifs, &dreme($opts, $registry, $seqs)) if ($opts->{DREME_M} > 0);
+  push(@motifs, &dreme($opts, $registry, $seqs)) if (!defined($opts->{DREME_M}) || $opts->{DREME_M} > 0);
   my @db_counts = &centrimo($opts, $registry, $seqs, \@motifs);
   &tomtom($opts, $registry, $seqs, \@motifs, 'meme');
   &tomtom($opts, $registry, $seqs, \@motifs, 'dreme');

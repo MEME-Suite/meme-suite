@@ -17,36 +17,69 @@
     </div>
     <h3>Description</h3>
     <div class="indent">
-      <p>CentriMo evaluates if motifs are locally enriched in a set of 
-      sequences. By default CentriMo only looks for central enrichment but that
-      can be changed by supplying the <span class="popt">--local</span> option.</p>
+      <p>
+      <p>CentriMo takes a set of motifs and a set of equal-length DNA or RNA 
+      sequences and plots the positional distribution of the best match of each motif. 
+      </p>
+      <p>
+      The motifs are typically compendia of DNA- or RNA-binding motifs, and
+      the sequences might be: 500 bp sequences aligned on ChIP-seq peaks or summits; 
+      300 bp sequences centered on sets of transcription start sites or
+      translation start sites; sequences aligned on splice-junctions; etc.
+      </p>
+      <p>
+      CentriMo also computes the "local enrichment" of each motif by counting the
+      number of times its best match in each sequence occurs in a local region
+      and applying a statistical test to see if the local enrichment is signficant.
+      By default, CentriMo examines only regions <b>centered</b>, in the input sequences,
+      but CentriMo will compute the enrichment of <b>all</b> regions if you specify
+      the <span class="popt">--local</span> option.
+      CentriMo uses the binomial test to compute the
+      significance of the number of sequences where the best match occurs in
+      a given region, assuming a uniform prior over best match positions.
+      CentriMo reports the location and significance of the best region for each motif.
+      </p>
+      <p>
+      CentriMo can also perform comparative enrichment, reporting the relative
+      enrichment of the best region in a second, control set of sequences if
+      you specify the <span class="popt">--neg</span>.  CentriMo choses regions
+      based on their significance in the primary set of sequences, and then
+      it uses the Fisher exact test to evaluate the significance of the number 
+      of best matches in the region in the primary set compared with the number 
+      of best matches in the same region in the control set of sequences.
+      </p>
     </div>
 
     <h3>Inputs</h3>
     <div class="indent">
       <h4>Motif File</h4>
       <div class="indent">
-        <p>A file containing motifs. Outputs from MEME and DREME are supported 
-        along with minimal MEME format for which there are conversion scripts 
-        avaliable to support other formats. Input motifs that are likely to
-        appear in the sequences.</p>
+        <p>A file containing motifs. Outputs from MEME and DREME are supported,
+        as well as <a href=meme-format.html#min_format><b>minimal MEME format</b></a>. 
+        You can convert many other motif formats to minimal MEME format
+        using <a href="overview.html#conversion_utilities">conversion scripts</a>
+        available with the MEME Suite.
+        </p>
       </div>
 
       <h4>Sequence File</h4>
       <div class="indent">
-        <p>A file containing FASTA formatted sequences which are expected to 
-        have the most interesing motifs appearing frequently in center. 
-        Typically this will be sequences centered on ChIP-seq peaks.</p>
+        <p>A file containing FASTA formatted sequences, ideally all of the
+        same length.  The sequences in this file are referred to as the 
+        "positive sequences" when a second set of sequences is provided using the 
+        <span class="popt">--neg</span> option (see below).</p>
       </div>
     </div>
 
     <h3>Outputs</h3>
     <div class="indent">
-      <p>CentriMo outputs a html file which allows interactive searching and 
-      plotting of motifs which are most centrally enriched. CentriMo also
-      outputs two text files: centrimo.txt which is a basic tab delimitered
-      version of the results and site_counts.txt which lists the count of
-      motif matches at each offset.</p>
+      <p>CentriMo outputs an HTML file that allows interactive selection of
+      which motifs to plot the positional distribution for and control over
+      smoothing and other plotting parameters.  CentriMo also
+      outputs two text files: centrimo.txt, a tab delimited
+      version of the results, and site_counts.txt, which lists, for each motif
+      and each offset, the number of sequences where the best match of the motif
+      occurs at the given offset.</p>
     </div>
     <h3>Options</h3>
     <div class="indent">
@@ -66,7 +99,7 @@
         <tr>
           <td class="popt">--o</td><td><span class="pdat">name</span></td>
           <td>Create a folder called <span class="pdat">name</span> and write
-          output files in it. This option is not compatible with -oc as only one
+          output files in it. This option is not compatible with --oc as only one
           output folder is allowed.</td>
           <td>The program behaves as if <code>--oc&nbsp;centrimo_out</code> had been specified.</td>
         </tr>
@@ -74,16 +107,16 @@
           <td class="popt">--oc</td><td><span class="pdat">name</span></td>
           <td>Create a folder called <span class="pdat">name</span> but if it
           already exists allow overwriting the contents. This option is not
-          compatible with -o as only one output folder is allowed.</td>
+          compatible with --o as only one output folder is allowed.</td>
           <td>The program behaves as if <code>--oc&nbsp;centrimo_out</code> had been specified.</td>
         </tr>
         <tr>
           <td class="popt">--neg</td><td><span class="pdat">fasta file</span></td>
-          <td>Load the <span class="pdat">fasta file</span> sequences and scan
-          the motifs against them. The options <span class="popt">--disc</span>
-          and <span class="popt">--mcc</span> use this comparative sequence set.</td>
-          <td>The options <span class="popt">--disc</span> and <span 
-          class="popt">--mcc</span> are not avaliable.</td>
+          <td>Plot the motif distributions in this set (negative sequences) as well.
+          For each enriched region reported, based on enrichment in the the 
+          <Sequence File> (positive sequences), the signficance of the 
+          relative enrichment of that region in the positive sequences 
+          versus these negative sequences is evaluated using the Fisher exact test.</td>
         </tr>
         <tr>
           <td class="popt">--bgfile</td>
@@ -108,7 +141,8 @@
         <tr>
           <td class="popt">--seqlen</td><td><span class="pdat">length</span></td>
           <td>Use sequences with the length <span class="pdat">length</span>.</td>
-          <td>Use sequences with the same length as the first sequence</td>
+          <td>Use sequences with the same length as the first sequence,
+          ignoring all other sequences in the input file(s).</td>
         </tr>
       </tbody>
       <tbody>
@@ -130,9 +164,15 @@
         </tr>
         <tr>
           <td class="popt">--maxreg</td> 
-          <td><span class="pdat">width</span></td>   
-          <td>The maximum central region size to consider.</td> 
-          <td>Try all central region sizes up to the sequence width.</td>
+          <td><span class="pdat">maxreg</span></td>   
+          <td>The maximum region size to consider.</td> 
+          <td>Try all region sizes up to the sequence width.</td>
+        </tr>
+        <tr>
+          <td class="popt">--minreg</td> 
+          <td><span class="pdat">minreg</span></td>   
+          <td>The minimum region size to consider.  Must be less than <span class="pdat">maxreg</span>.</td> 
+          <td>Try regions 1 bp and larger.</td>
         </tr>
         <tr>
           <td class="popt">--norc</td> 
@@ -143,8 +183,8 @@
         <tr>
           <td class="popt">--flip</td> 
           <td>&nbsp;</td>   
-          <td>reverse complement matches appear 'reflected' around sequence centers</td>
-          <td>do not 'flip' the sequence; use rc of motif instead.</td>
+          <td>Reverse complement matches appear 'reflected' around sequence centers./td>
+          <td>Do not 'flip' the sequence; use rc of motif instead.</td>
         </tr>
         <tr>
           <td class="popt">--local</td>
@@ -168,7 +208,12 @@
         <tr>
           <td class="popt">--ethresh</td>
           <td><span class="pdat">thresh</span></td>
-          <td>Limit the results to including motifs with better <i>E</i>-values.</td>
+          <td>Limit the results to motifs with an enriched region whose
+          <i>E</i>-value is less than <span class="pdat">thresh</span>.
+          Enrichment <i>E</i>-values are computed by first adjusting the binomial
+          <i>p</i>-value of a region for the number of regions tested using the
+          Bonferroni correction, and then multiplying the adjusted <i>p</i>-value
+          by the number of motifs in the input to CentriMo.</td>  
           <td>Include motifs with <i>E</i>-values up to 10.</td>
         </tr>
       </tbody>

@@ -39,7 +39,12 @@
                       <li>Added the ability to scan with the reverse complement
                       of each motif separately (--sep).  This is useful when
 		      the sequences have strand information (e.g., TSSs) and the
-                      motif has a prefered orientation.
+                      motif has a prefered orientation.  Added the ability
+		      to limit the minimum size of regions whose significance
+		      is computed (--minreg).  This allows the user to restrict
+		      regions to a width range so that the significance
+		      levels of all motifs can be compared for regions of 
+		      the same size.
                       </li>
                     </ul>
                   <li>MEME-ChIP
@@ -50,10 +55,18 @@
 	              run.  CentriMo and the motif clustering algorithm will still
 		      be run, allowing MEME-ChIP to be used as a front-end to CentriMo.
                       </li>
+		      </li>Add -centrimo-flip option so that matches on reverse strand
+		      will be reflected around center of sequence.  This permits
+		      (non-palindromic) motifs with asymmetric binding to be detected.
                     </ul>
                   </li>
                 </ul> 
               </li> 
+              <li>
+                <b>Bug fixes</b>
+                <ul>
+                  <li>Removed non-functional -P switch from ceqlogo. Use "-d ''" to supress fineprint. </li>
+              </li>
             </ul>
             <hr>
             <p>
@@ -118,7 +131,6 @@
                 <b>Bug fixes</b>
                 <ul>
                   <li>Fixed buffer overflow bug in shift_sequence().</li>
-
                   <li>Fixed bug in DREME: -norc option resulted in incorrect PSSM.</li>
                 </ul>
               </li>

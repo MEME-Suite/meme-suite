@@ -52,15 +52,18 @@ const char* CENTRIMO_USAGE =
   "     --oc <output dir>        allow overwriting; default: 'centrimo_out'\n"
   "     --neg <fasta file>       plot motif distributions in this set as well\n"
   "                                and compare enrichment of the best regions\n"
-  "                                in the <sequence file> (positive set) with\n"
+  "                                in the <sequence file> (positive sequences) with\n"
   "                                the same regions in these sequences\n"
-  "                                (negative set) using the Fisher exact test\n"
+  "                                (negative sequences) using the Fisher exact test\n"
   "     --bgfile <background>    background frequency model for PWMs;\n"
   "                                default: base frequencies in input sequences\n"
   "     --local                  compute the enrichment of all regions;\n"
   "                                default: enrichment of central regions only\n"
-  "     --maxreg <width>         maximum width of any region to consider;\n"
+  "     --maxreg <maxreg>        maximum width of any region to consider;\n"
   "                                default: use the sequence length\n"
+  "     --minreg <minreg>        minimum width of any region to consider;\n"
+  "                                must be less than <maxreg>;\n"
+  "                                default: 1 bp\n"
   "     --score <S>              score threshold for PWMs, in bits;\n"
   "                                sequences without a site with score >= <S>\n"
   "                                are ignored;\n"
@@ -72,7 +75,7 @@ const char* CENTRIMO_USAGE =
   "     --norc                   do not scan with the reverse complement motif\n"
   "     --sep                    scan separately with reverse complement motif;\n"
   "                                (requires --norc)\n"
-  "     --flip                   'flip' of sequences so that matches on the \n"
+  "     --flip                   'flip' sequences so that matches on the \n"
   "                                reverse strand are 'reflected' around center;\n"
   "                                default: do not flip sequences\n"
   "     --seqlen <length>        use sequences with this length; default: use\n"
@@ -141,6 +144,7 @@ typedef struct options {
   double pseudocount; // Pseudocount added to motif PSPM.
   double evalue_thresh; // Don't report results with worse evalue
 
+  int min_win; // Minimum considered central window size
   int max_win; // Maximum considered central window size
 } CENTRIMO_OPTIONS_T;
 
@@ -299,7 +303,7 @@ static void cleanup_options(CENTRIMO_OPTIONS_T *options) {
 static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *options) {
 
   // Define command line options.
-  const int num_options = 21;
+  const int num_options = 22;
   cmdoption const centrimo_options[] = { 
     {"bgfile", REQUIRED_VALUE}, 
     {"o", REQUIRED_VALUE}, 
@@ -309,6 +313,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     {"motif", REQUIRED_VALUE}, 
     {"motif-pseudo", REQUIRED_VALUE},
     {"ethresh", REQUIRED_VALUE},
+    {"minreg", REQUIRED_VALUE},
     {"maxreg", REQUIRED_VALUE},
     {"norc", NO_VALUE},
     {"sep", NO_VALUE},
@@ -348,6 +353,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   options->score_thresh = DEFAULT_SCORE_THRESH;
   options->pseudocount = DEFAULT_PSEUDOCOUNT;
   options->evalue_thresh = DEFAULT_EVALUE_THRESH;
+  options->min_win = 0;
   options->max_win = 0;
 
   // no need to copy, as string is declared in argv array
@@ -381,6 +387,9 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     }
     else if (strcmp(option_name, "ethresh") == 0) {
       options->evalue_thresh = atof(option_value);
+    }
+    else if (strcmp(option_name, "minreg") == 0) {
+      options->min_win = atoi(option_value);
     }
     else if (strcmp(option_name, "maxreg") == 0) {
       // max_window is one less than the number of places a motif can align
@@ -473,6 +482,12 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   if (options->mcc && !options->neg_sequences) {
     fputs("You must supply a FASTA file with the negative dataset (--neg <fasta file>)"
         " to calculate Matthews correlation coefficient (--mcc).\n", stderr);
+    fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
+        DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
+    exit(EXIT_FAILURE);
+  }
+  if (options->max_win && options->min_win >= options->max_win) {
+    fputs("You must specify --minreg smaller than --maxreg.\n", stderr);
     fprintf(stderr, CENTRIMO_USAGE, DEFAULT_PSEUDOCOUNT, DEFAULT_SCORE_THRESH,
         DEFAULT_EVALUE_THRESH, NORMAL_VERBOSE);
     exit(EXIT_FAILURE);
@@ -866,6 +881,7 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
   jsonwr_dbl_prop(json, "score", options->score_thresh);
   jsonwr_bool_prop(json, "optimize_score", options->optimize_score);
   jsonwr_dbl_prop(json, "ethresh", options->evalue_thresh);
+  jsonwr_lng_prop(json, "minbin", options->min_win);
   jsonwr_lng_prop(json, "maxbin", options->max_win);
   jsonwr_bool_prop(json, "local", options->local);
   jsonwr_bool_prop(json, "norc", !options->scan_both_strands);
@@ -1484,7 +1500,7 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
     CENTRIMO_BUFFER_T* buffers, double log_pvalue_thresh, 
     MOTIF_DB_T *db, MOTIF_T* motif, int seq_len, 
     ARRAYLST_T* pve_scores, ARRAYLST_T* neg_scores, int seqN, int neg_seqN) {
-  int n_bins, n_minus, max_win, n_windows, n_scores, n_tests, n_actual_tests;
+  int n_bins, n_minus, min_win, max_win, n_windows, n_scores, n_tests, n_actual_tests;
   int spread, max_spread, pos_first, pos_last, pos;
   int i, pve_index, neg_index;
   long best_total_sites, best_neg_total_sites;
@@ -1501,18 +1517,48 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
     // no scores in the positive set, hence no best windows
     return NULL;
   }
+  //
   // calculate the multiple test correction
+  //
   n_bins = seq_len - get_motif_length(motif) + 1;
-  max_win = (options->max_win ? MIN(options->max_win, n_bins - 1) : n_bins - 1);
-  n_minus = n_bins - max_win;
+  // Insure that we have at least one "negative bin", max_win < n_bins
+  max_win = n_bins - 1;
+  if (options->max_win && options->max_win >= n_bins) {
+    fprintf(stderr, "--maxreg (%d) too large for motif; setting to %d\n", options->max_win, max_win);
+  } else if (options->max_win) {
+    max_win = options->max_win;
+  }
+  // Insure that min_win is less than max_win so that even/odd parity situations both work.
+  min_win = 1;
+  if (options->min_win && options->min_win >= max_win) {
+    fprintf(stderr, "--minreg (%d) too large; setting to %d\n", options->min_win, min_win);
+  } else if (options->min_win) {
+    min_win = options->min_win;
+  }
+  // If the sequence_length:motif_width parity is EVEN, then
+  // the allowable window sizes are ODD: 1, 3, 5, ...
+  // If the sequence_length:motif_width parity is ODD, then
+  // the allowable window sizes are EVEN: 2, 4, 6, ...
+  // So we adjust min_win UP and max_win DOWN so that they have correct ODD/EVENness.
+  int even = (n_bins % 2);
+  if (even == ((min_win+1) % 2)) min_win++;
+  if (even == ((max_win+1) % 2)) max_win--;
   n_scores = (options->optimize_score ? count_unique_scores(pve_scores, neg_scores) : 1);
   if (options->local) {
-    n_windows = ((n_bins * (n_bins + 1)) / 2) - ((n_minus * (n_minus + 1)) / 2);
+    // A_w = n_bins - w + 1
+    // n_windows = \sum_w={min_win}^{max_win} A_w
+    //  = \sum_w={1}^{max_win} A_w + \sum_w={min_win-1}^{max_win} A_w
+    // algebra gives the following:
+    n_windows = (n_bins+1)*(max_win-min_win+1) - (max_win*(max_win+1) - min_win*(min_win-1))/2;
   } else {
-    n_windows = ((max_win - (n_bins % 2)) / 2) + (n_bins % 2);
+    //n_windows = ((max_win - (n_bins % 2)) / 2) + (n_bins % 2);
+    // adjust max_win, min_win down if seq_length:motif_width parity is even
+    // add in central bin if parity is even and min_win == 1
+    n_windows = ((max_win - even) / 2) - ((min_win - 1 - even) / 2) + ((even && min_win==1) ? 1 : 0);
   }
   n_tests = n_windows * n_scores;
   log_n_tests = log(n_tests);
+  // fprintf(stderr, "w %d l %d min_win %d max_win %d n_windows %d n_scores %d n_tests %d\n", get_motif_length(motif), seq_len, min_win, max_win, n_windows, n_scores, n_tests);
   // reset vars
   pve_index = neg_index = 0;
   reset_site_counts(buffers->pos_counts);
@@ -1543,10 +1589,15 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
 
     if (options->local) {
       // calculate the first and last position for a window size of 1
-      pos_first = get_motif_length(motif) - 1;
-      pos_last = 2 * seq_len - get_motif_length(motif) - 1;
+      // pos_first = get_motif_length(motif) - 1;
+      // pos_last = 2 * seq_len - get_motif_length(motif) - 1;
+      // calculate the first and last position for a window size of min_win 
+      pos_first = get_motif_length(motif) - 1 + (min_win-1);
+      pos_last = 2 * seq_len - get_motif_length(motif) - 1 - (min_win-1);
       // loop over window sizes increasing
-      for (spread = 1; spread <= max_spread; spread += 2, pos_first++, pos_last--) {
+      //for (spread = 1; spread <= max_spread; spread += 2, pos_first++, pos_last--) {
+      //fprintf(stderr, "pos_first %d pos_last %d max_spread %d n_bins %d min_win %d max_win %d\n", pos_first, pos_last, max_spread, n_bins, min_win, max_win);
+      for (spread = 2*min_win-1; spread <= max_spread; spread += 2, pos_first++, pos_last--) {
         //loop over center positions
         for (pos = pos_first; pos <= pos_last; pos += 2) {
           test_window(options, log_pvalue_thresh, n_bins, log_n_tests,
@@ -1558,7 +1609,7 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
     } else {
       pos = seq_len - 1;
       // loop over centered window sizes increasing
-      for (spread = (n_bins % 2 ? 1 : 3); spread <= max_spread; spread += 4) {
+      for (spread=2*min_win-1; spread <= max_spread; spread += 4) {
         test_window(options, log_pvalue_thresh, n_bins, log_n_tests,
             buffers->pos_c_counts, buffers->neg_c_counts, pos, spread,
             &best_ignore_count, current_windows, seqN, neg_seqN);
@@ -1596,6 +1647,7 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
     }
     arraylst_clear(destroy_window, current_windows);
   }
+  // fprintf(stderr, "n_tests %d n_actual %d\n", n_tests, n_actual_tests);
   assert(n_tests == n_actual_tests);
   arraylst_destroy(destroy_window, current_windows);
   arraylst_qsort(window_stats_compare_pvalue, best_windows);
