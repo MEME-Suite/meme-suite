@@ -182,6 +182,7 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "                     tests; default: 150\n"
     "    -shared <fract>  fraction of shared trimmed sequence content that\n"
     "                     is required to exclude the sequence as redundant;\n"
+    "			  set <fract> to 0 to skip sequence redundancy check;"
     "                     default: 0.5\n"
     "    -cutoff <pvalue> cutoff for spacings to be considered significant;\n"
     "                     default: 0.05\n"
@@ -664,41 +665,44 @@ static void calculate_trimmed_filtered_sequences(
   DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences\n", nomatch_count);
   (*sequence_db)->excluded_nomatch = nomatch_count;
 
-  DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Similar Sequences\n");
-  duplicate_count = 0;
-  //remove sequences that are too similar to each other in the margin around the match
-  for (node = rbtree_first(seqs); node != NULL; node = rbtree_next(node)) {
-    sequence = (SEQUENCE_T*)rbtree_value(node);
-    match = sequence->primary_match;
-    if (match < 0) match = -match;
-    node2 = rbtree_next(node);
-    while (node2 != NULL) {
-      next = rbtree_next(node2);
-      sequence2 = (SEQUENCE_T*)rbtree_value(node2);
-      match2 = sequence->primary_match;
-      if (match2 < 0) match2 = -match2;
-      p1 = sequence->data+(match - options->margin - 1);
-      p2 = sequence2->data+(match2 - options->margin - 1);
-      similarity = 0;
-      for (i = 0; i < trim_len; ++i, ++p1, ++p2) {
-        if (*p1 == *p2) {
-          ++similarity;
-        } else if ((trim_len - i) < (max_similarity - similarity)) {
-          // even if the rest of the sequence is identical it will not be similar enough
-          break;
-        }
+  if (options->sequence_similarity > 0 && options->sequence_similarity <= 1 ) {
+    DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Similar Sequences\n");
+    duplicate_count = 0;
+    //remove sequences that are too similar to each other in the margin around the match
+    for (node = rbtree_first(seqs); node != NULL; node = rbtree_next(node)) {
+      sequence = (SEQUENCE_T*)rbtree_value(node);
+      match = sequence->primary_match;
+      if (match < 0) match = -match;
+      node2 = rbtree_next(node);
+      while (node2 != NULL) {
+	next = rbtree_next(node2);
+	sequence2 = (SEQUENCE_T*)rbtree_value(node2);
+	match2 = sequence->primary_match;
+	if (match2 < 0) match2 = -match2;
+	p1 = sequence->data+(match - options->margin - 1);
+	p2 = sequence2->data+(match2 - options->margin - 1);
+	similarity = 0;
+	for (i = 0; i < trim_len; ++i, ++p1, ++p2) {
+	  if (*p1 == *p2) {
+	    ++similarity;
+	  } else if ((trim_len - i) < (max_similarity - similarity)) {
+	    // even if the rest of the sequence is identical it will not be similar enough
+	    break;
+	  }
+	}
+	if (similarity > max_similarity) {
+	  DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": %d%% similarity to \"%s\".\n", sequence2->name, 
+	      (int)(((double)similarity / trim_len) * 100 + 0.5), sequence->name);
+	  rbtree_delete(seqs, node2, NULL, NULL);
+	  duplicate_count++;
+	}
+	node2 = next;
       }
-      if (similarity > max_similarity) {
-        DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": %d%% similarity to \"%s\".\n", sequence2->name, 
-            (int)(((double)similarity / trim_len) * 100 + 0.5), sequence->name);
-        rbtree_delete(seqs, node2, NULL, NULL);
-        duplicate_count++;
-      }
-      node2 = next;
     }
-  }
-  DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences\n", duplicate_count);
-  (*sequence_db)->excluded_similar = duplicate_count;
+    DEBUG_FMT(NORMAL_VERBOSE, "Eliminated %d Sequences\n", duplicate_count);
+    (*sequence_db)->excluded_similar = duplicate_count;
+  } // eliminate similar sequences
+  
 
   DEBUG_MSG(NORMAL_VERBOSE, "Trimming Sequences\n");
   //allocate space for the trimmed sequences (in sequential memory)
@@ -813,8 +817,8 @@ static void load_secondary_motifs(SPAMO_OPTIONS_T *options, ARRAY_T *background,
         if (options->primary_name) {
           if (strcmp(get_motif_id(motif), options->primary_name) == 0)
             goto destroy_motif;
-        } else {
-          if (index == options->primary_index) goto destroy_motif;
+        } else if (index == options->primary_index) {
+          goto destroy_motif;
         }
       }
       //check for inclusion
