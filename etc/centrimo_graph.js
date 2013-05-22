@@ -487,69 +487,88 @@ CentrimoGraph.prototype.draw_graph = function (ctx, w, h, draw_legend, legend_x,
 /*
  * draw_x_axis
  *
- * TODO this currently only supports symmetrical graphs
- * and needs to be updated.
  */
 CentrimoGraph.prototype.draw_x_axis = function(ctx, w, h) {
   "use strict";
-  var length, tick_max, nticks, tick_inc, scale_x, i, x;
-  ctx.save();
-  ctx.translate(w / 2, 0);
+  var scale_x, length, tic_inc, tic_min, tic_max, i, x;
+  // pixels per unit
+  scale_x = w / (this.end - this.start);
+  // calcuate a good tic increment
   length = this.end - this.start;
-  tick_max = length / 2;
-  nticks = 5;
-  tick_inc = Math.max(1, Math.round(tick_max / (10*nticks))) * 10;
-  scale_x = w / length;
-  ctx.beginPath();
-  ctx.moveTo(0.5, -5);
-  ctx.lineTo(0.5, 3);
-  ctx.stroke();
+  if (length > 50) {
+    // multiple of 10
+    tic_inc = Math.max(1, Math.round(length / 100)) * 10;
+  } else if (length > 25) {
+    tic_inc = 5;
+  } else {
+    tic_inc = 1;
+  }
+  // work out the min and max values within the start and end
+  tic_min = Math.round(this.start / tic_inc) * tic_inc;
+  if (tic_min < this.start) {
+    tic_min += tic_inc;
+  }
+  tic_max = Math.round(this.end / tic_inc) * tic_inc;
+  if (tic_max > this.end) {
+    tic_max -= tic_inc;
+  }
+  // draw the tics
+  ctx.save();
   ctx.font = "14pt Helvetica";
   ctx.textBaseline = "top";
   ctx.textAlign = "center";
-  ctx.fillText("0", 0, 5);
-  for (i = tick_inc; i < tick_max; i += tick_inc) {
-    x = Math.round(i * scale_x) + 0.5;
+  for (i = tic_min; i <= tic_max; i+= tic_inc) {
+    x = Math.round((i - this.start) * scale_x) + 0.5;
+    ctx.fillText(""+i, x, 5);
+    if (i == this.start || i == this.end) continue;
     ctx.beginPath();
     ctx.moveTo(x, -5);
     ctx.lineTo(x, 3);
     ctx.stroke();
-    ctx.fillText(""+i, x, 5);
-    ctx.beginPath();
-    ctx.moveTo(-x, -5);
-    ctx.lineTo(-x, 3);
-    ctx.stroke();
-    ctx.fillText(""+(-i), -x, 5);
   }
+  
   ctx.restore();
 };
 
 /*
  * draw_top_axis
  *
- * TODO this currently only supports symmetrical graphs.
  */
 CentrimoGraph.prototype.draw_top_axis = function(ctx, w, h) {
   "use strict";
-  var length, tick_max, scale_x, i, x;
-  ctx.save();
-  ctx.translate(w / 2, 0);
+  var scale_x, length, tic_inc, tic_min, tic_max, i, x;
+  // pixels per unit
+  scale_x = w / (this.end - this.start);
+  // calcuate a good tic increment
   length = this.end - this.start;
-  tick_max = length / 2;
-  scale_x = w / length;
-  ctx.beginPath();
-  ctx.moveTo(0.5, 0);
-  ctx.lineTo(0.5, 8);
-  ctx.stroke();
-  for (i = 50; i < tick_max; i += 50) {
-    x = Math.round(i * scale_x) + 0.5;
+  if (length > 50) {
+    // multiple of 10
+    tic_inc = Math.max(1, Math.round(length / 100)) * 10;
+  } else if (length > 25) {
+    tic_inc = 5;
+  } else {
+    tic_inc = 1;
+  }
+  // work out the min and max values within the start and end
+  tic_min = Math.round(this.start / tic_inc) * tic_inc;
+  if (tic_min < this.start) {
+    tic_min += tic_inc;
+  }
+  tic_max = Math.round(this.end / tic_inc) * tic_inc;
+  if (tic_max > this.end) {
+    tic_max -= tic_inc;
+  }
+  // draw the tics
+  ctx.save();
+  ctx.font = "14pt Helvetica";
+  ctx.textBaseline = "top";
+  ctx.textAlign = "center";
+  for (i = tic_min; i <= tic_max; i+= tic_inc) {
+    if (i == this.start || i == this.end) continue;
+    x = Math.round((i - this.start) * scale_x) + 0.5;
     ctx.beginPath();
     ctx.moveTo(x, 0);
     ctx.lineTo(x, 8);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(-x, 0);
-    ctx.lineTo(-x, 8);
     ctx.stroke();
   }
   ctx.restore();
@@ -629,14 +648,18 @@ CentrimoGraph.prototype.draw_lines = function(ctx, w, h, tic_size) {
   }
   scale_y = h / this.scale.max;
   scale_x = w / (this.end - this.start);
-  ctx.save();
-  ctx.translate((-this.start) * scale_x, 0);
-  ctx.strokeStyle = '#DDD';
-  ctx.beginPath();
-  ctx.moveTo(0.5, tic_size);
-  ctx.lineTo(0.5, h - tic_size);
-  ctx.stroke();
-  ctx.restore();
+  // draw the central line
+  if (0 > this.start && 0 < this.end) {
+    ctx.save();
+    ctx.translate((-this.start) * scale_x, 0);
+    ctx.strokeStyle = '#DDD';
+    ctx.beginPath();
+    ctx.moveTo(0.5, tic_size);
+    ctx.lineTo(0.5, h - tic_size);
+    ctx.stroke();
+    ctx.restore();
+  }
+  // draw the lines
   ctx.save();
   ctx.lineJoin = "bevel";
   ctx.miterLimit = 0;

@@ -16,6 +16,8 @@ var legend_y = 1000;
 var union_seq_ids = [];
 var intersect_seq_ids = [];
 var graph_metrics = new CentrimoGraphMetrics(null, 0, 0, 0, 0, 0, 0);
+var graph_click = {"start": 0, "stop": 0};
+var zooms = [];
 
 var sort_table = {
   "motif": [
@@ -398,9 +400,24 @@ function highlight_peak(e) {
   var d = graph_metrics.right_val - graph_metrics.left_val;
   var unit = w / d;
 
-  pop.style.width = (peak["spread"] * unit) + "px";
-  pop.style.left = (l + (((peak["center"] - (peak["spread"] / 2)) - graph_metrics.left_val) * unit)) + "px";
-  pop.style.visibility = "visible";
+  var peak_width = peak["spread"];
+  var peak_left = peak["center"] - (peak["spread"] / 2);
+  var peak_offscreen = 0;
+  if (peak_left < graph_metrics.left_val) {
+    peak_offscreen = graph_metrics.left_val - peak_left;
+    peak_width = Math.max(0, peak_width - peak_offscreen);
+    peak_left = graph_metrics.left_val;
+  } else if ((peak_left + peak_width) > graph_metrics.right_val) {
+    peak_offscreen = (peak_left + peak_width) - graph_metrics.right_val;
+    peak_width = Math.max(0, peak_width - peak_offscreen);
+    peak_left = Math.min(peak_left, graph_metrics.right_val);
+  }
+  
+  if (peak_width > 0) {
+    pop.style.width = (peak_width * unit) + "px";
+    pop.style.left = (l + ((peak_left - graph_metrics.left_val) * unit)) + "px";
+    pop.style.visibility = "visible";
+  }
 }
 
 function dehighlight_peak(e) {
@@ -822,6 +839,7 @@ function post_load_setup() {
   make_PM_table();
   make_CEM_table();
   make_MP_graph();
+  add_MP_graph_listeners();
   if (!data['options']['noseq']) display_seq_ids();
 }
 
@@ -1669,6 +1687,117 @@ function make_MP_graph() {
   }
 }
 
+function handle_MP_graph_mousemove(e) {
+  "use strict";
+  var graph, start, stop, left, width, pop;
+  graph = $("graph");
+  graph_click["stop"] = e.pageX - graph.getBoundingClientRect().left;
+  // constrain stop and start to the graph
+  start = graph_click["start"];
+  if (start < graph_metrics.left_mark) {
+    start = graph_metrics.left_mark;
+  } else if (start > graph_metrics.right_mark) {
+    start = graph_metrics.right_mark;
+  }
+  stop = graph_click["stop"];
+  if (stop < graph_metrics.left_mark) {
+    stop = graph_metrics.left_mark;
+  } else if (stop > graph_metrics.right_mark) {
+    stop = graph_metrics.right_mark;
+  }
+  // pick the smaller to be the left
+  if (start < stop) {
+    left = start;
+    width = stop - start;
+  } else {
+    left = stop;
+    width = start - stop;
+  }
+  // visualize the selected range 
+  pop = $("pop_peak");
+  if (width > 10) {
+    pop.style.width = width + "px";
+    pop.style.left = left + "px";
+    pop.style.visibility = "visible";
+  } else {
+    pop.style.visibility = "hidden";
+  }
+}
+
+function handle_MP_graph_mouseup(e) {
+  "use strict";
+  var graph, start, stop, left, right, left_val, right_val, pop, l, w, d, unit;
+  document.removeEventListener("mouseup", handle_MP_graph_mouseup, false);
+  document.removeEventListener("mousemove", handle_MP_graph_mousemove, false);
+  graph = $("graph");
+  graph_click["stop"] = e.pageX - graph.getBoundingClientRect().left;
+  // hide the range preview
+  pop = $("pop_peak");
+  pop.style.visibility = "hidden";
+  // constrain stop and start to the graph
+  start = graph_click["start"];
+  if (start < graph_metrics.left_mark) {
+    start = graph_metrics.left_mark;
+  } else if (start > graph_metrics.right_mark) {
+    start = graph_metrics.right_mark;
+  }
+  stop = graph_click["stop"];
+  if (stop < graph_metrics.left_mark) {
+    stop = graph_metrics.left_mark;
+  } else if (stop > graph_metrics.right_mark) {
+    stop = graph_metrics.right_mark;
+  }
+  // pick the smaller to be the left
+  if (start < stop) {
+    left = start;
+    right = stop;
+  } else {
+    left = stop;
+    right = start;
+  }
+  l = graph_metrics.left_mark;
+  w = graph_metrics.right_mark - graph_metrics.left_mark;
+  d = graph_metrics.right_val - graph_metrics.left_val;
+  unit = w / d;
+  // convert into graph values
+  left_val = graph_metrics.left_val + Math.round((left - l) / unit);
+  right_val =  graph_metrics.left_val + Math.round((right - l) / unit);
+  // check if we're doing a legend move and not a zoom
+  if ((right - left) < 10 || left_val == right_val) {
+    move_legend(e);
+    return;
+  }
+  // add a zoom to the stack
+  zooms.push({"left_val": left_val, "right_val": right_val});
+  make_MP_graph();
+}
+
+function handle_MP_graph_mousedown(e) {
+  "use strict";
+  var graph;
+  document.addEventListener("mouseup", handle_MP_graph_mouseup, false);
+  document.addEventListener("mousemove", handle_MP_graph_mousemove, false);
+  graph = $("graph");
+  graph_click["start"] = e.pageX - graph.getBoundingClientRect().left;
+  
+}
+
+function handle_zoom_out_click() {
+  if (zooms.length > 0) {
+    zooms.pop();
+    make_MP_graph();
+  }
+}
+
+function add_MP_graph_listeners() {
+  "use strict";
+  var graph, zoom_out;
+  graph = $("graph");
+  graph.addEventListener("mousedown", handle_MP_graph_mousedown, false);
+  zoom_out = $("zoom_out");
+  zoom_out.addEventListener("click", handle_zoom_out_click, false);
+}
+
 function download_eps() {
   var canvas = $("graph");
   canvas.width = canvas.width;
@@ -1721,8 +1850,16 @@ function make_MP_graph2(ctx, width, height) {
   }
   // get the smoothing weights
   weights = (type == 1 ? triangular_weights(windo) : uniform_weights(windo));
+  // get the zoom
+  var range_left;
+  var range_right;
+  if (zooms.length > 0) {
+    var zoom = zooms[zooms.length - 1];
+    range_left = zoom["left_val"];
+    range_right = zoom["right_val"];
+  }
   // now make a new graph from the result set and smoothing weights
-  graph = new CentrimoGraph(rset, weights, "CentriMo " + data["version"]);
+  graph = new CentrimoGraph(rset, weights, "CentriMo " + data["version"], range_left, range_right);
   graph_metrics = graph.draw_graph(ctx, width, height, legend, legend_x, legend_y);
   peak_highlight = $("pop_peak");
   peak_highlight.style.top = graph_metrics.top_edge + "px";
