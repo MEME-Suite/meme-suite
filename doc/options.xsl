@@ -496,20 +496,36 @@
   <xsl:template match="command-option[@name='parse-genomic-coord']">
     <code>--parse-genomic-coord</code>
     When this option is specified each sequence header will be checked
-    for UCSC style genomic coordinates. 
-    These are of the form
+    for <a href="http://genome.ucsc.edu/cgi-bin/hgGateway">UCSC Genome Browser</a> or 
+    <a href="https://main.g2.bx.psu.edu">Galaxy</a> style genomic coordinates.
+    <br />UCSC coordinates are of the form:
     <pre>
-      &gt;<i>seq-name</i>:<i>starting pos.</i>-<i>ending pos.</i>
-    </pre>
-    where <i>seq-name</i> is the name of the sequence,
-    <i>starting pos.</i> is the index of the first base,
-    and 
-    <i>ending pos.</i> is the index of the final base.
-    <i>seq-name</i> may not contain any white space.
-    If genomic coordinates are found they will be used
-    as the coordinates in the output.
-    If no coordinate are found, the first position in the 
-    sequence will assumed to be 1.
+      &gt;<i>name</i>:<i>start</i>-<i>end</i>(<i>strand</i>)</pre>
+    where <i>name</i> is the name of the sequence and
+    may not contain any white spaces,
+    <i>start</i> is the index of the first base,
+    and
+    <i>end</i> is the index of the final base, and
+    '(<i>strand</i>)' is optional and <i>strand</i> is either '+' or '-'.
+    For text output to be easily converted to BED format for use with the
+    <a href="http://genome.ucsc.edu/cgi-bin/hgTables">UCSC Genome Table Browser</a>,
+    <i>name</i> must be the name of a chromosome or scaffold supported by the UCSC
+    Genome Browser.
+    <br />Galaxy coordinates are of the form:
+    <pre>
+      &gt;<i>genome</i>_<i>chromosome</i>_<i>start</i>_<i>end</i>_<i>strand</i></pre>
+    where <i>genome</i> is the name of the genome assembly,
+    <i>chromosome</i> is the name of the chromosome,
+    <i>start</i> is the index of the first base,
+    <i>end</i> is the index of the final base, and
+    <i>strand</i> is either '+' or '-'.
+    <br />If genomic coordinates are found, the offsets of reported motif
+    occurrences will be added to the start coordinate and <i>name</i>
+    (UCSC coordinates) or <i>chromosome</i> (Galaxy coordinates)
+    will be used as the sequence name.
+    If no coordinates are found, the first position in the
+    sequence will assumed to be 1, and the sequence name is the
+    entire string from the initial '>' up to the first white space character.
   </xsl:template>
 
   <xsl:template match="command-option[@name='desc']">
@@ -737,7 +753,7 @@
 
   <xsl:template match="command-option[@name='text']">
     <code>--text</code>
-    Limits output to plain text sent to standard out.  For FIMO, the
+    Limits output to plain text sent to standard out.  For <code>FIMO</code>, the
     text output is unsorted, and q-values are not reported.  This mode
     allows the program to search an arbitrarily large database,
     because results are not stored in memory.

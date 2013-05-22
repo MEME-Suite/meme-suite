@@ -265,7 +265,7 @@ BOOLEAN_T parse_genomic_coordinates_helper(
 
     status = regcomp(
       &galaxy_header_regex, 
-      "([^[:space:]_]+_[^[:space:]_]+)_([0-9]+)_([0-9]+)(_[+-])?", 
+      "[^[:space:]_]+_([^[:space:]_]+)_([0-9]+)_([0-9]+)(_[+-])?", 
       REG_EXTENDED | REG_ICASE | REG_NEWLINE
     );
 
@@ -383,15 +383,14 @@ static BOOLEAN_T parse_seq_name(
     // e.g., ">chr1:1000-1010(-)_xyz"
     // FIXME: need to add Galaxy "Fetch sequence" format too: genome_name_start_stop_strand
     // where strand is +|-.
+    // FIXME @CG: I added the following logic. It seems like
+    // a mistake to truncate names after the ":" if the user has
+    // *not* requested genomic coord parsing.
+    char *regexp_str = fasta_reader->parse_genomic_coord ? 
+      "([^[:space:]:]+)[[:space:]]*" : "([^[:space:]]+)[[:space:]]*";
     status = regcomp(
       &ucsc_header_regex, 
-      "([^[:space:]:]+)[[:space:]]*", 
-      // FIXME @TLB I assume adding the following line was a mistake?
-      // It breaks compilation (due to the extra comma)
-      // and it also makes no sense in this context since this
-      // method is meant to test for the existance of a sequence ID
-      // not the existance of genome coordinates... JJ
-      //"([^[:space:]:]+):([[:digit:]]+)-([[:digit:]]+)",
+      regexp_str,
       REG_EXTENDED | REG_ICASE | REG_NEWLINE
     );
 

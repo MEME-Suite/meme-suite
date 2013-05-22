@@ -26,7 +26,7 @@
       assuming a zero-order background model.
       By default the program reports all motif occurrences with a p-value less than <code>1e-4</code>.
       The threshold can be set using the <code>--thresh</code> option.
-      The p-values for each motif occurence are converted to q-values following the method of
+      The p-values for each motif occurrence are converted to q-values following the method of
       Benjamini and Hochberg ("q-value" is defined as the minimal
       false discovery rate at which a given motif occurrence is deemed significant).
       The <code>--qv-thresh</code> option directs the program to use q-values rather than p-values
@@ -40,14 +40,14 @@
       occurrences that will be retained in memory.
       It defaults to 100,000.
       If the number of matches found reaches the maximum value allowed, 
-      FIMO will discard 50% of the least significant matches,
+      <code>FIMO</code> will discard 50% of the least significant matches,
       and new matches falling below the significance level of the retained matches
       will also be discarded.
       </p>
       <p>
       <code>FIMO</code> can make use of position specific priors (PSP) to improve its
       identification of true motif occurrences.
-      To take advantage of PSP in FIMO you use must provide two command line options.
+      To take advantage of PSP in <code>FIMO</code> you use must provide two command line options.
       The <code>--psp</code> option is  used to set the name of a 
       <a href="meme.html#MEME-PSP">MEME PSP file</a>,
       and the <code>--prior-dist</code> option is used to set the name of a file
@@ -73,17 +73,13 @@
       <p>
       The FASTA header lines are used as the source of sequence names.
       The sequence name is the string following the initial '&gt;' up
-      to the first white space character.
-      If the sequence name is of the form: <code>text:number-number</code>,
-      the text portion will be used as the sequence name.
-      The numbers will be used as genomic coordinates,
-      and the first number will be used as the coordinate of the first position of the sequence.
-      In all other cases the coordinate of the first postion of the sequence is
-      take as 1.
+      to the first white space character.  The sequence name may
+      optionally contain the genomic coordinates of the sequence
+      (see <code>--parse-genomic-coord</code>, below).
       </p>
       <p><b>Output:</b></p>
       <p>
-      FIMO will create a directory, named <code>fimo_out</code> by default.
+      <code>FIMO</code> will create a directory, named <code>fimo_out</code> by default.
       Any existing output files in the directory will be overwritten.
       The directory will contain:
       </p>
@@ -100,7 +96,7 @@
       </li>
       <li>
       A plain text file in 
-      <a href="http://www.sanger.ac.uk/resources/software/gff/">GFF format</a>
+      <a href="http://www.sanger.ac.uk/resources/software/gff/">GFF3 format</a>
       named <code>fimo.gff</code>
       </li>
       </ul>
@@ -113,7 +109,7 @@
       This will diable the calcualtion of q-values.
       </p>
       <p>
-      The score reported in the GFF output is <code>min(1000, -10*(log10(pvalue)))</code>.
+      The score reported in the GFF3 output is <code>min(1000, -10*(log10(pvalue)))</code>.
       </p>
       <p>The HTML and plain text output contain the following columns:</p>
       <ul>
@@ -123,18 +119,19 @@
         <code>+</code> indicates the motif matched the forward strand,
         <code>-</code> the reverse strand,
         and <code>.</code> indicates strand is not applicable (as for amino acid sequences).</li>
-        <li>The start position of the motif occurence (closed, 1-based coordinates, unless genomic coordinates are provided)</li>
-        <li>The end position of the motif occurence (closed, 1-based coordinates, unless genomic coordinates are provided). 
-        </li>
-        <li>The score for the motif occurence.
+        <li>The start position of the motif occurrence (closed, 1-based coordinates; open, 0-based
+        coordinates if <code>--parse-genomic-coord</code> is specified).</li>
+        <li>The end position of the motif occurrence  (closed, 1-based coordinates; open, 0-based
+        coordinates if <code>--parse-genomic-coord</code> is specified).</li>
+        <li>The score for the motif occurrence.
         The score is computed by by summing the appropriate entries from each column of
         the position-dependent scoring matrix that represents the motif.</li>
-        <li>The p-value of the motif occurence. 
+        <li>The p-value of the motif occurrence. 
         The p-value is the
         probability of a random sequence of the same length as the motif
         matching that position of the sequence with a score at least as good.
         </li>
-        <li>The q-value of the motif occurence.
+        <li>The q-value of the motif occurrence.
         The q-value is the estimated
         false discovery rate if the occurrence is accepted as significant.
         See Storey JD, Tibshirani R. Statistical significance for genome-wide studies. 

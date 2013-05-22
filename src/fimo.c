@@ -103,7 +103,7 @@ typedef struct options {
   char *html_path; // Path to FIMO HTML output file
   char *text_path; // Path to FIMO plain-text output file
   char *gff_path; // Path to FIMO GFF output file
-  char *fimo_path; // Pathe to FIMO XML output file
+  char *fimo_path; // Path to FIMO XML output file
   char *cisml_path; // Path to CisML XML output file
 
   const char* HTML_STYLESHEET;  // Name of HTML XSLT stylesheet.
@@ -123,7 +123,7 @@ typedef struct options {
 /***********************************************************************
   Print plain text record for motif site to standard output.
  ***********************************************************************/
-static void print_site_as_text(FIMO_MATCH_T *match);
+static void print_site_as_text(FIMO_MATCH_T *match, BOOLEAN open);
 
 /***********************************************************************
   Free memory allocated in options processing
@@ -530,11 +530,11 @@ void fimo_record_score(
 
   if (match->pvalue <= options->output_threshold) {
     if (options->text_only == TRUE) {
-        print_site_as_text(match);
+        print_site_as_text(match, options->parse_genomic_coord);
     } else {
       MATCHED_ELEMENT_T *element = allocate_matched_element_with_score(
-        match->start,
-        match->stop,
+        match->start + ((options->parse_genomic_coord && match->start > match->stop) ? 1 : 0),
+        match->stop + ((options->parse_genomic_coord && match->start < match->stop) ? 1 : 0),
         match->score,
         match->pvalue,
         scanned_seq
@@ -997,14 +997,14 @@ static void fimo_score_each_motif(
 
 }
 
-static void print_site_as_text(FIMO_MATCH_T *match) {
+static void print_site_as_text(FIMO_MATCH_T *match, BOOLEAN open) {
   fprintf(
     stdout, 
     "%s\t%s\t%d\t%d\t%c\t%g\t%.3g\t\t%s\n", 
     match->motif_name,
     match->seq_name,
     match->stop > match->start ? match->start : match->stop,
-    match->stop > match->start ? match->stop : match->start,
+    (match->stop > match->start ? match->stop : match->start) + (open ? 1 : 0),
     match->strand,
     match->score,
     match->pvalue,
