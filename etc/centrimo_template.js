@@ -1789,6 +1789,16 @@ function handle_zoom_out_click() {
   }
 }
 
+function handle_zoom_center_click() {
+  var zoom, reach;
+  if (zooms.length > 0) {
+    zoom = zooms.pop();
+    reach = Math.max(1, Math.round((zoom["right_val"] - zoom["left_val"]) / 2));
+    zooms.push({"left_val": -reach, "right_val": reach});
+    make_MP_graph();
+  }
+}
+
 function add_MP_graph_listeners() {
   "use strict";
   var graph, zoom_out;
@@ -1796,6 +1806,8 @@ function add_MP_graph_listeners() {
   graph.addEventListener("mousedown", handle_MP_graph_mousedown, false);
   zoom_out = $("zoom_out");
   zoom_out.addEventListener("click", handle_zoom_out_click, false);
+  zoom_center = $("zoom_center");
+  zoom_center.addEventListener("click", handle_zoom_center_click, false);
 }
 
 function download_eps() {

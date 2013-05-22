@@ -406,7 +406,7 @@ CentrimoGraph.prototype.draw_graph = function (ctx, w, h, draw_legend, legend_x,
   l_margin = gap + 30 + 10 * (2 + this.scale.digits);
   t_margin = 20;
   b_margin = 60;
-  r_margin = 10;
+  r_margin = 30;
   legend_metrics = this.measure_legend(ctx);
   // setting global
   legend_width = legend_metrics.width;
