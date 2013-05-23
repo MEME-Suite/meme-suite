@@ -496,9 +496,11 @@
   <xsl:template match="command-option[@name='parse-genomic-coord']">
     <code>--parse-genomic-coord</code>
     When this option is specified each sequence header will be checked
-    for <a href="http://genome.ucsc.edu/cgi-bin/hgGateway">UCSC Genome Browser</a> or 
+    for <a href="http://code.google.com/p/bedtools/">Bedtools</a> or 
     <a href="https://main.g2.bx.psu.edu">Galaxy</a> style genomic coordinates.
-    <br />UCSC coordinates are of the form:
+    Bedtools coordinates, output by the command <code>bedtools -getfasta</code>
+    and the command <code>fastaFromBed</code>, are of the form:
+    <br />
     <pre>
       &gt;<i>name</i>:<i>start</i>-<i>end</i>(<i>strand</i>)</pre>
     where <i>name</i> is the name of the sequence and
@@ -510,8 +512,11 @@
     For text output to be easily converted to BED format for use with the
     <a href="http://genome.ucsc.edu/cgi-bin/hgTables">UCSC Genome Table Browser</a>,
     <i>name</i> must be the name of a chromosome or scaffold supported by the UCSC
-    Genome Browser.
-    <br />Galaxy coordinates are of the form:
+    Genome Browser.  
+    <br />
+    Galaxy coordinates, output by the Galaxy <code>Fetch Sequences</code>
+    tool, are of the form:
+    <br />
     <pre>
       &gt;<i>genome</i>_<i>chromosome</i>_<i>start</i>_<i>end</i>_<i>strand</i></pre>
     where <i>genome</i> is the name of the genome assembly,
@@ -519,10 +524,11 @@
     <i>start</i> is the index of the first base,
     <i>end</i> is the index of the final base, and
     <i>strand</i> is either '+' or '-'.
-    <br />If genomic coordinates are found, the offsets of reported motif
-    occurrences will be added to the start coordinate and <i>name</i>
-    (UCSC coordinates) or <i>chromosome</i> (Galaxy coordinates)
-    will be used as the sequence name.
+    <br />If genomic coordinates are found, they are assumed to be
+    close, 0-based, and the offsets of motif occurrences will be 
+    added to the start coordinate of the sequence,
+    and <i>name</i> (Bedtools coordinates) or <i>chromosome</i> 
+    (Galaxy coordinates) will be used as the sequence name.
     If no coordinates are found, the first position in the
     sequence will assumed to be 1, and the sequence name is the
     entire string from the initial '>' up to the first white space character.
