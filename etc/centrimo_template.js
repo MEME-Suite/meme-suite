@@ -1770,6 +1770,8 @@ function handle_MP_graph_mouseup(e) {
   // add a zoom to the stack
   zooms.push({"left_val": left_val, "right_val": right_val});
   make_MP_graph();
+  $("zoom_out").disabled = false;
+  $("zoom_center").disabled = false;
 }
 
 function handle_MP_graph_mousedown(e) {
@@ -1786,6 +1788,10 @@ function handle_zoom_out_click() {
   if (zooms.length > 0) {
     zooms.pop();
     make_MP_graph();
+    if (zooms.length == 0) {
+      $("zoom_out").disabled = true;
+      $("zoom_center").disabled = true;
+    }
   }
 }
 
@@ -1805,9 +1811,11 @@ function add_MP_graph_listeners() {
   graph = $("graph");
   graph.addEventListener("mousedown", handle_MP_graph_mousedown, false);
   zoom_out = $("zoom_out");
+  zoom_out.disabled = true;
   zoom_out.addEventListener("click", handle_zoom_out_click, false);
   zoom_center = $("zoom_center");
   zoom_center.addEventListener("click", handle_zoom_center_click, false);
+  zoom_center.disabled = true;
 }
 
 function download_eps() {
@@ -1863,8 +1871,8 @@ function make_MP_graph2(ctx, width, height) {
   // get the smoothing weights
   weights = (type == 1 ? triangular_weights(windo) : uniform_weights(windo));
   // get the zoom
-  var range_left;
-  var range_right;
+  var range_left = null;
+  var range_right = null;
   if (zooms.length > 0) {
     var zoom = zooms[zooms.length - 1];
     range_left = zoom["left_val"];
