@@ -8,7 +8,12 @@ import org.junit.runners.Suite;
 import org.junit.runners.Suite.SuiteClasses;
 
 @RunWith(Suite.class)
-@SuiteClasses({ TestAlphabet.class, TestMotifDBList.class, TestFastaParser.class })
+@SuiteClasses({
+  TestAlphabet.class,
+  TestBMString.class,
+  TestFastaParser.class,
+  TestMotifDBList.class
+})
 public class TestAll {
   public static void main(String[] args) {
     System.out.println("Running tests");
