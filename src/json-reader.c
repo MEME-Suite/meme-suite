@@ -624,8 +624,14 @@ static void expect_property_or_endobj(JSONRD_T *jsonrd) {
       jsonrd->callbacks.end_object(jsonrd->user_data);
     }
     jsonrd->state = pop_state(jsonrd);
-    if (jsonrd->state == PS_COMMA_OR_ENDOBJ && jsonrd->callbacks.end_property) {
-      jsonrd->callbacks.end_property(jsonrd->user_data);
+    if (jsonrd->state == PS_COMMA_OR_ENDOBJ) {
+      if (jsonrd->callbacks.end_property) {
+        jsonrd->callbacks.end_property(jsonrd->user_data);
+      }
+    } else if (jsonrd->state == PS_FIND_LANDMARK) {
+      if (jsonrd->callbacks.end_data) {
+        jsonrd->callbacks.end_data(jsonrd->user_data);
+      }
     }
   } else {
     error(jsonrd, "Expected a object property or the end of the object.");
@@ -694,9 +700,16 @@ static void expect_comma_or_endobj(JSONRD_T *jsonrd) {
       jsonrd->callbacks.end_object(jsonrd->user_data);
     }
     jsonrd->state = pop_state(jsonrd);
-    if (jsonrd->state == PS_COMMA_OR_ENDOBJ && jsonrd->callbacks.end_property) {
-      jsonrd->callbacks.end_property(jsonrd->user_data);
+    if (jsonrd->state == PS_COMMA_OR_ENDOBJ) {
+      if (jsonrd->callbacks.end_property) {
+        jsonrd->callbacks.end_property(jsonrd->user_data);
+      }
+    } else if (jsonrd->state == PS_FIND_LANDMARK) {
+      if (jsonrd->callbacks.end_data) {
+        jsonrd->callbacks.end_data(jsonrd->user_data);
+      }
     }
+
   } else {
     error(jsonrd, "Expected a comma or the end of the object.");
   }
