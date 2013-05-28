@@ -182,7 +182,7 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "                     tests; default: 150\n"
     "    -shared <fract>  fraction of shared trimmed sequence content that\n"
     "                     is required to exclude the sequence as redundant;\n"
-    "			  set <fract> to 0 to skip sequence redundancy check;"
+    "                     set <fract> to 0 to skip sequence redundancy check;\n"
     "                     default: 0.5\n"
     "    -cutoff <pvalue> cutoff for spacings to be considered significant;\n"
     "                     default: 0.05\n"

@@ -496,7 +496,7 @@ void process_matches(
 ) {
   bin_matches(margin, bin, sequences, primary_motif, secondary_motif, secondary_matches);
   compute_spacing_pvalues(margin, bin, n_secondary_motifs, test_max, significance_threshold,
-    motif_evalue_cutoff,secondary_motif);
+    motif_evalue_cutoff, secondary_motif);
   compute_idset(margin, bin, sequences, primary_motif, secondary_motif, secondary_matches);
   secondary_motif->loaded = TRUE; 
 }
