@@ -157,6 +157,7 @@ var CentrimoLine = function(name, sig, colour, dash, thickness, show_on_legend, 
 CentrimoLine.prototype.trim = function(left, right) {
   "use strict";
   var lefti, righti, gradient, gap, left_y, right_y;
+  if (this.xlist.length == 0) return;
   if (typeof left !== "number"|| isNaN(left)) {
     throw new Error("left trim is not a number");
   }
@@ -169,7 +170,7 @@ CentrimoLine.prototype.trim = function(left, right) {
     }
   }
   if (lefti === 0 && this.xlist[0] !== left) {
-    throw new Error("Attempt to undertrim line.");
+    throw new Error("Attempt to undertrim line on the left.");
   }
   for (righti = this.xlist.length - 1; righti >= 0; righti--) {
     if (this.xlist[righti] <= right) {
@@ -177,7 +178,7 @@ CentrimoLine.prototype.trim = function(left, right) {
     }
   }
   if (righti === (this.xlist.length - 1) && this.xlist[righti] !== right) {
-    throw new Error("Attempt to undertrim line.");
+    throw new Error("Attempt to undertrim line on the right.");
   }
   if (lefti == this.xlist.length || righti == -1) {
     // all points outside of drawable region
@@ -273,6 +274,7 @@ var CentrimoScale = function(max_prob) {
   while (max - inc_plus > max_prob) {
     max -= inc;
   }
+  max = Math.min(max, 1.0);
   this.max = max;
   this.inc = inc;
   this.digits = decimals+1;
@@ -327,7 +329,7 @@ var CentrimoGraph = function(rset, window_weights, fine_text, start, end) {
     if (result.has_neg) {
       y_neg = [];
     }
-    xpos = (result.motif_length - rset.seq_len() + window_weights.length) / 2;
+    xpos = (result.motif_length - rset.seq_len() + (window_weights.length - 1)) / 2;
     if (typeof trim_left === "undefined") {
       trim_left = xpos;
     } else if (trim_left < xpos) {
@@ -357,19 +359,21 @@ var CentrimoGraph = function(rset, window_weights, fine_text, start, end) {
         y_neg.push(ypos_neg);
       }
     }
+    // subtract 1 from xpos because for loop will increment it one more than needed.
+    xpos -= 1;
     this.lines.push(new CentrimoLine(result.name, result.sig, result.colour, [], line_thickness, true, x, y));
     if (result.has_neg) {
       this.lines.push(new CentrimoLine(result.name, result.sig, result.colour, [6,4], 2, false, x.slice(0), y_neg));
     }
     if (positions > 0) {
       if (typeof trim_right === "undefined") {
-        trim_right = xpos - 1;
-      } else if (trim_right > (xpos - 1)) {
-        trim_right = xpos - 1;
+        trim_right = xpos;
+      } else if (trim_right > xpos) {
+        trim_right = xpos;
       }
     }
   }
-  if (typeof start !== "undefined") {
+  if (typeof start !== "undefined" && start != null) {
     if (start > trim_left) {
       trim_left = start;
     }
@@ -377,7 +381,7 @@ var CentrimoGraph = function(rset, window_weights, fine_text, start, end) {
   } else {
     this.start = -Math.ceil(rset.seq_len() / 2);
   }
-  if (typeof end !== "undefined") {
+  if (typeof end !== "undefined" && end != null) {
     if (end < trim_right) {
       trim_right = end;
     }
@@ -500,6 +504,8 @@ CentrimoGraph.prototype.draw_x_axis = function(ctx, w, h) {
     tic_inc = Math.max(1, Math.round(length / 100)) * 10;
   } else if (length > 25) {
     tic_inc = 5;
+  } else if (length > 10) {
+    tic_inc = 2;
   } else {
     tic_inc = 1;
   }
@@ -668,24 +674,39 @@ CentrimoGraph.prototype.draw_lines = function(ctx, w, h, tic_size) {
     ctx.lineWidth = line.thickness;
     x_points = line.xlist;
     y_points = line.ylist;
-    ctx.strokeStyle = line.colour;
-    ctx.beginPath();
-    for (j = 0; j < x_points.length; j++) {
-      if (isNaN(x_points[j])) {
+    if (x_points.length > 1) {
+      ctx.strokeStyle = line.colour;
+      ctx.beginPath();
+      for (j = 0; j < x_points.length; j++) {
+        if (isNaN(x_points[j])) {
+          throw new Error("X NaN!");
+        }
+        if (isNaN(y_points[j])) {
+          throw new Error("Y NaN!");
+        }
+        x = (x_points[j] - this.start) * scale_x;
+        y = h - y_points[j] * scale_y;
+        if (j === 0) {
+          dasher = new Dasher(ctx, x, y, line.dash);
+        } else {
+          dasher.dashTo(x, y);
+        }
+      }
+      ctx.stroke();
+    } else if (x_points.length == 1) {
+      if (isNaN(x_points[0])) {
         throw new Error("X NaN!");
       }
-      if (isNaN(y_points[j])) {
+      if (isNaN(y_points[0])) {
         throw new Error("Y NaN!");
       }
-      x = (x_points[j] - this.start) * scale_x;
-      y = h - y_points[j] * scale_y;
-      if (j === 0) {
-        dasher = new Dasher(ctx, x, y, line.dash);
-      } else {
-        dasher.dashTo(x, y);
-      }
+      x = (x_points[0] - this.start) * scale_x;
+      y = h - y_points[0] * scale_y;
+      ctx.fillStyle = line.colour;
+      ctx.beginPath();
+      ctx.arc(x, y, 2, 0, 2*Math.PI, false);
+      ctx.fill();
     }
-    ctx.stroke();
   }
   ctx.restore();
 };

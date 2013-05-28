@@ -82,6 +82,11 @@
         negative sequences (if provided). The curve(s) are plotted as dashed
         lines, using the same color as the corresponding curve for the positive
         sequences.</p></dd>
+        <dt>Zoom</dt>
+        <dd>Drag a range on the graph to zoom into that section. Clicking
+        "Undo Zoom" will return the view to the preiously displayed part of the
+        graph and clicking "Center on 0" will move the view so 0 is in the
+        center.</dd>
         <dt>Download EPS</dt>
         <dd><p>Download the graph that you are currently viewing as an 
         encapsulated postscript (EPS) image. EPS images are scalable making them
@@ -441,8 +446,11 @@
               <option value="1" selected>Plotted as dashed line</option>
             </select>
           </div>
-          <input type="button" id="zoom_out" value="Zoom Out"/>
-          <input type="button" id="zoom_center" value="Center"/>
+          <div>
+            <label>Zoom:</label>
+            <input type="button" id="zoom_out" value="Undo Zoom"/>
+            <input type="button" id="zoom_center" value="Center on 0"/>
+          </div>
           <div style="margin-top:10px;"> 
             <form id="eps_form" method="post" action="">
               <script>$("eps_form").action = site_url + "/cgi-bin/echo.cgi";</script>
