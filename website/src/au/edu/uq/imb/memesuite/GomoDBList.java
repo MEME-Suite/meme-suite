@@ -3,6 +3,7 @@ package au.edu.uq.imb.memesuite;
 import java.io.*;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.*;
+import java.util.EnumSet;
 import java.sql.*;
 
 import org.sqlite.*;
@@ -68,7 +69,13 @@ public class GomoDBList extends DatabaseList {
   }
 
   @Override
-  public ListingView getListings(int categoryId) {
+  public ListingView getListings(long categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) {
+    this.refresh();
+    return super.getListings(categoryId, shortOnly, allowedAlphabets);
+  }
+
+  @Override
+  public ListingView getListings(long categoryId) {
     this.refresh();
     return super.getListings(categoryId);
   }
