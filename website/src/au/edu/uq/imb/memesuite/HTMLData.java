@@ -1,5 +1,11 @@
 package au.edu.uq.imb.memesuite;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.IOException;
+import java.io.Reader;
 import java.nio.BufferUnderflowException;
 import java.nio.CharBuffer;
 import java.util.TreeMap;
@@ -23,12 +29,11 @@ public class HTMLData {
   private final ScriptState SCRIPT = new ScriptState();
   private final VarNameState VAR_NAME = new VarNameState();
   private final FindStartobjState FIND_STARTOBJ = new FindStartobjState();
-  private final JsonTokenizerState JSON_TOKENIZER = new JsonTokenizerState();
-
+  private final JsonState JSON = new JsonState();
   // value handlers
-  private final InputType VALUE_INPUT_TYPE;
-  private final InputName VALUE_INPUT_NAME;
-  private final InputValue VALUE_INPUT_VALUE;
+  private final InputType VALUE_INPUT_TYPE = new InputType();
+  private final InputName VALUE_INPUT_NAME = new InputName();
+  private final InputValue VALUE_INPUT_VALUE = new InputValue();
   // state
   private HTMLState state;
   private ValueHandler valueHandler;
@@ -80,8 +85,10 @@ public class HTMLData {
     // state
     this.state = this.READY;
     this.valueHandler = null;
+    this.tag = null;
     this.leadingSlash = false;
     this.trailingSlash = false;
+    this.escapeChar = false;
     this.isAttrStart = false;
     this.escapeChar = false;
     this.attrName = null;
@@ -91,7 +98,11 @@ public class HTMLData {
     this.inputName = null;
     this.inputValue = null;
     // json vars
+    this.jsonVarName = null;
     this.jsonData = new JsonData();
+    // handler
+    this.handler = new HDataHandlerAdapter();
+    this.jsonData.setHandler(this.handler);
   }
 
   /**
@@ -99,7 +110,7 @@ public class HTMLData {
    *  @param handler the object implementing the callbacks.
    */
   public void setHandler(HDataHandler handler) {
-    this.handler = handler;
+    this.handler = (handler == null ? new HDataHandlerAdapter() : handler);
     this.jsonData.setHandler(this.handler);
   }
 
@@ -173,28 +184,6 @@ public class HTMLData {
   }
 
   /*
-   * Found the close of the tag.
-   */
-  private void completeTag() {
-    // update the tallies
-    if (this.leadingSlash) {
-      this.tag.lastClose();
-    } else if (this.trailingSlash) {
-      this.tag.lastSelfClose();
-    } else {
-      this.tag.lastOpen();
-    }
-    //hidden input callback
-    this.handler.htmlHiddenData(this.inputName, this.inputValue);
-    // reset vars
-    this.leadingSlash = false;
-    this.trailingSlash = false;
-    this.inputName = null;
-    this.inputValue = null;
-    this.inputTypeIsHidden = false;
-  }
-
-  /*
    * Fire the value handler callbacks for an attribute without
    * a stated value. The value is assumed to be the attribute name.
    */
@@ -206,12 +195,25 @@ public class HTMLData {
     }
   }
 
+  /**
+   * An implementation of HDataHandler which does nothing.
+   */
+  public class HDataHandlerAdapter extends JsonData.JsonHandlerAdapter implements HDataHandler {
+    public void htmlHiddenData(String name, String value) {}
+  }
+
+  /*
+   * Enumeration of tag open/close status
+   */
   private enum TagType {
     OPEN,
     CLOSE,
     SELF_CLOSE;
   }
 
+  /*
+   * Store stats about a tag.
+   */
   private class TagInfo {
     private String name;
     private boolean skip;
@@ -348,7 +350,22 @@ public class HTMLData {
           continue;
         } else if (c == '>' || c == '<') {
           if (c == '<') data.position(data.position()-1);
-          HTMLData.this.completeTag();
+          // update the tallies
+          if (HTMLData.this.leadingSlash) {
+            HTMLData.this.tag.lastClose();
+          } else if (HTMLData.this.trailingSlash) {
+            HTMLData.this.tag.lastSelfClose();
+          } else {
+            HTMLData.this.tag.lastOpen();
+          }
+          //hidden input callback
+          HTMLData.this.handler.htmlHiddenData(HTMLData.this.inputName, HTMLData.this.inputValue);
+          // reset vars
+          HTMLData.this.leadingSlash = false;
+          HTMLData.this.trailingSlash = false;
+          HTMLData.this.inputName = null;
+          HTMLData.this.inputValue = null;
+          HTMLData.this.inputTypeIsHidden = false;
           // check if we need to ignore stuff
           TagInfo tag = HTMLData.this.tag;
           if (tag.getLastSeen() == TagType.OPEN && !tag.hasHTMLContent()) {
@@ -790,6 +807,9 @@ public class HTMLData {
     }
   }
 
+  /*
+   * Find the start of the JSON
+   */
   private class FindStartobjState implements HTMLState {
     public void process(CharBuffer data) {
       if (!data.hasRemaining()) throw new BufferUnderflowException();
@@ -797,7 +817,7 @@ public class HTMLData {
       while (data.hasRemaining()) {
         if (data.get() == '{') {
           data.position(data.position() - 1); // unget
-          HTMLData.this.state = HTMLData.this.JSON_TOKENIZER;
+          HTMLData.this.state = HTMLData.this.JSON;
           HTMLData.this.jsonData.begin(HTMLData.this.jsonVarName);
           break;
         }
@@ -805,153 +825,16 @@ public class HTMLData {
     }
   }
 
-  private class JsonTokenizerState implements HTMLState {
-    private Pattern numberEnd = Pattern.compile("[\\s,\\]\\}]");
-    private Pattern numberPattern = Pattern.compile("^(-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][\\+\\-]?\\d+)?)[\\s,\\]\\}]");
-    public static JsonType guess_type(char c) {
-      switch (c) {
-        case '{':
-          return JsonType.STARTOBJ;
-        case '}':
-          return JsonType.ENDOBJ;
-        case '[':
-          return JsonType.STARTLST;
-        case ']':
-          return JsonType.ENDLST;
-        case ':':
-          return JsonType.COLON;
-        case ',':
-          return JsonType.COMMA;
-        case 't':
-          return JsonType.TRUE;
-          break;
-        case 'f':
-          return JsonType.FALSE;
-          break;
-        case 'n':
-          return JsonType.NULL;
-          break;
-        case '"':
-          return JsonType.STRING;
-        case '0':
-        case '1':
-        case '2':
-        case '3':
-        case '4':
-        case '5':
-        case '6':
-        case '7':
-        case '8':
-        case '9':
-        case '-':
-          return JsonType.NUMBER;
-        default:
-          return JsonType.ILLEGAL;
-      }
-    }
-
-    public static boolean hasWord(CharSequence data, String word) {
-      if (data.length() <= word.length()) throw new BufferUnderflowException();
-      for (int i = 0; i < word.length(); i++) {
-        if (data.charAt(i) != word.charAt(i)) return false;
-      }
-      char c = data.charAt(word.length());
-      if (Character.isWhitespace(c) || c == ',' || c == ']' || c == '}') {
-        return true;
-      } else {
-        return false;
-      }
-    }
-
+  /*
+   * Process the JSON
+   */
+  private class JsonState implements HTMLState {
     public void process(CharBuffer data) {
-      if (!data.hasRemaining()) throw new BufferUnderflowException();
-      while (data.hasRemaining()) {
-        // skip whitespace
-        while (data.hasRemaining()) {
-          if (!Character.isWhitespace(data.get())) {
-            data.position(data.position()-1);//unget
-            break;
-          }
-        }
-        // guess the token type
-        JsonType type = guess_type(data.charAt(0));
-        String word = null;
-        switch (type) {
-          case ILLEGAL:
-          case STARTOBJ:
-          case ENDOBJ:
-          case STARTLST:
-          case ENDLST:
-          case COLON:
-          case COMMA:
-            data.get(); //consume single character
-            break;
-          case NULL:
-            word = "null";
-            break;
-          case TRUE:
-            word = "true";
-            break;
-          case FALSE:
-            word = "false";
-            break;
-          case NUMBER:
-            if (numberEnd.matcher(data).find()) {
-              Matcher m = numberPattern.matcher(data);
-              if (m.find()) {
-                //extract the number
-                double value = Double.parseDouble(m.group(1));
-                // skip over the number
-                data.position(data.position() + m.end(1));
-                // process token and check for errors
-                if (!HTMLData.this.jsonData.process(new JsonToken(value))) {
-                  // error occured so cancel parsing of JSON and resume parsing of script tag
-                  HTMLData.this.state = HTMLData.this.SCRIPT;
-                  return;
-                }
-                continue
-              } else {
-                // does not match a number
-                type = JsonType.ILLEGAL;
-              }
-            } else {
-              if (data.position() == 0) {
-                // buffer is full and still no end in sight so declare it illegal
-                type = JsonType.ILLEGAL;
-              } else {
-                // not enough data
-                return;
-              }
-            }
-            break;
-          case STRING:
-            HTMLData.this.state = HTMLData.this.STRING_TOKEN;
-            return;
-          default:
-            throw new Error("Unknown token type");
-        }
-        if (word != null) {
-          if (data.remaining() <= word.length()) return;
-          if (!hasWord(data, word)) {
-            type = JsonType.ILLEGAL;
-          } else {
-            data.position(data.position() + word.length());
-          }
-        }
-        // process token and check for errors
-        if (!HTMLData.this.jsonData.process(new JsonToken(type))) {
-          // error occured so cancel parsing of JSON and resume parsing of script tag
-          HTMLData.this.state = HTMLData.this.SCRIPT;
-          return;
-        }
-
+      if (!HTMLData.this.jsonData.process(data)) {
+        // either end of JSON or error in JSON
+        HTMLData.this.state = HTMLData.this.SCRIPT;
       }
     }
   }
 
-  public class StringTokenState implements HTMLState {
-    public void process(CharBuffer data) {
-
-    }
-  }
 }

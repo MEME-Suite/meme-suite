@@ -1,3 +1,4 @@
+package au.edu.uq.imb.memesuite;
 /*
  * An enumeration of the different types of tokens.
  */
