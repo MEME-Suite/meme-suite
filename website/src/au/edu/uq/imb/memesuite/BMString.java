@@ -53,7 +53,7 @@ public class BMString {
    */
   public int indexIn(CharSequence haystack, int fromIndex) {
     if (fromIndex < 0) throw new IndexOutOfBoundsException("The fromIndex must be larger than zero");
-    if (this.needle1.length == 0) return 0;
+    if (this.needle1.length == 0) return fromIndex;
     if (this.ignoreCase) {
       int i;
       for (i = fromIndex + this.needle1.length - 1; i < haystack.length();) {
@@ -96,7 +96,7 @@ public class BMString {
           i += this.needle1.length; 
         }
       }
-      return -(noOverlap + 1);
+      return -(haystack.length() + 1);
     } else {
       int i;
       for (i = fromIndex + this.needle1.length - 1; i < haystack.length();) {
@@ -139,7 +139,7 @@ public class BMString {
           i += this.needle1.length; 
         }
       }
-      return -(noOverlap + 1);
+      return -(haystack.length() + 1);
     }
   }
 
