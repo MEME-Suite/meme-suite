@@ -183,6 +183,30 @@ public class HTMLData {
     this.parse(new FileInputStream(inputFileName));
   }
 
+  public static void parse(Reader inReader, HDataHandler handler) throws IOException {
+    HTMLData parser = new HTMLData();
+    parser.setHandler(handler);
+    parser.parse(inReader);
+  }
+
+  public static void parse(InputStream inStream, HDataHandler handler) throws IOException {
+    HTMLData parser = new HTMLData();
+    parser.setHandler(handler);
+    parser.parse(inStream);
+  }
+
+  public static void parse(File inFile, HDataHandler handler) throws IOException {
+    HTMLData parser = new HTMLData();
+    parser.setHandler(handler);
+    parser.parse(inFile);
+  }
+
+  public static void parse(String inFilename, HDataHandler handler) throws IOException {
+    HTMLData parser = new HTMLData();
+    parser.setHandler(handler);
+    parser.parse(inFilename);
+  }
+
   /*
    * Fire the value handler callbacks for an attribute without
    * a stated value. The value is assumed to be the attribute name.
@@ -198,7 +222,7 @@ public class HTMLData {
   /**
    * An implementation of HDataHandler which does nothing.
    */
-  public class HDataHandlerAdapter extends JsonData.JsonHandlerAdapter implements HDataHandler {
+  public static class HDataHandlerAdapter extends JsonData.JsonHandlerAdapter implements HDataHandler {
     public void htmlHiddenData(String name, String value) {}
   }
 
@@ -235,6 +259,9 @@ public class HTMLData {
       this.closed = 0;
       this.selfClosed = 0;
       this.closePattern = null;
+    }
+    public String getName() {
+      return this.name;
     }
     public boolean hasHTMLContent() {
       return !skip;
@@ -285,6 +312,7 @@ public class HTMLData {
       while (data.hasRemaining()) {
         if (data.get() == '<') {
           HTMLData.this.state = HTMLData.this.TAG_NAME;
+          return;
         }
       }
     }
@@ -305,6 +333,7 @@ public class HTMLData {
           // Consume everything, and go back to the ready state.
           data.position(data.limit());
           HTMLData.this.state = HTMLData.this.READY;
+          //System.out.println("State READY");
         }
         return;
       }
@@ -313,17 +342,21 @@ public class HTMLData {
       if (comment) { // comment
         data.position(data.position() + 3);
         HTMLData.this.state = HTMLData.this.COMMENT;
+          //System.out.println("State COMMENT");
         return;
       } else {
-        // consume up to the tailing forward slash
-        data.position(data.position() + m.start(4));
         // check what we found
         HTMLData.this.leadingSlash = m.group(2).equals("/");
         HTMLData.this.tag = HTMLData.this.tags.get(m.group(3));
+        // consume up to the tailing forward slash, this breaks
+        // the matcher so we can't use it past this point
+        data.position(data.position() + m.start(4));
         if (HTMLData.this.tag == null) {
           HTMLData.this.state = HTMLData.this.READY;
+          //System.out.println("State READY");
         } else {
           HTMLData.this.state = HTMLData.this.IN_TAG;
+          //System.out.println("State IN_TAG");
         }
       }
     }
@@ -358,8 +391,15 @@ public class HTMLData {
           } else {
             HTMLData.this.tag.lastOpen();
           }
-          //hidden input callback
-          HTMLData.this.handler.htmlHiddenData(HTMLData.this.inputName, HTMLData.this.inputValue);
+          // check for required values for callback
+          if (HTMLData.this.tag.isInputTag() && 
+              HTMLData.this.inputTypeIsHidden && 
+              HTMLData.this.inputName != null &&
+              HTMLData.this.inputValue != null) {
+            //hidden input callback
+            HTMLData.this.handler.htmlHiddenData(HTMLData.this.inputName,
+                HTMLData.this.inputValue);
+          }
           // reset vars
           HTMLData.this.leadingSlash = false;
           HTMLData.this.trailingSlash = false;
@@ -371,18 +411,22 @@ public class HTMLData {
           if (tag.getLastSeen() == TagType.OPEN && !tag.hasHTMLContent()) {
             if (tag.isScriptTag()) {
               HTMLData.this.state = HTMLData.this.SCRIPT;
+              //System.out.println("State SCRIPT");
             } else {
               HTMLData.this.state = HTMLData.this.SKIP;
+              //System.out.println("State SKIP");
             }
           } else {
             HTMLData.this.tag = null;
             HTMLData.this.state = HTMLData.this.READY;
+            //System.out.println("State READY");
           }
         } else {
           data.position(data.position()-1);
           HTMLData.this.trailingSlash = false;
           HTMLData.this.isAttrStart = true;
           HTMLData.this.state = HTMLData.this.ATTR_NAME;
+          //System.out.println("State ATTR_NAME");
         }
         break;
       }
@@ -394,7 +438,7 @@ public class HTMLData {
    */
   private class AttrNameState implements HTMLState {
     private Pattern attrNamePattern = Pattern.compile(
-        "^([^=<>/\\s]{0,10})[^=<>/\\s]*(?:([=<>/\\s]).*)?$");
+        "^([^=<>/\\s]{0,10})[^=<>/\\s]*(?:([=<>/\\s])[\\s\\S]*)?$");
     public void process(CharBuffer data) {
       if (!data.hasRemaining()) throw new BufferUnderflowException();
       if (HTMLData.this.tag.isInputTag() && data.remaining() <= 5) {
@@ -426,6 +470,7 @@ public class HTMLData {
       } else {
         data.position(data.position() + m.start(2));
         HTMLData.this.state = HTMLData.this.ATTR_EQUALS;
+        //System.out.println("State ATTR_EQUALS");
       }
     }
   }
@@ -447,12 +492,14 @@ public class HTMLData {
       char c = data.get();
       if (c == '=') {
         HTMLData.this.state = HTMLData.this.ATTR_VALUE;
+        //System.out.println("State ATTR_VALUE");
       } else {
         data.position(data.position()-1);//unget
         // No equals sign, so value is equal to the attribute name
         HTMLData.this.emptyAttributeValue();
         // go back to looking for attributes
         HTMLData.this.state = HTMLData.this.IN_TAG;
+        //System.out.println("State IN_TAG");
       }
     }
   }
@@ -555,10 +602,12 @@ public class HTMLData {
           data.position(data.position()-1);//unget
           HTMLData.this.emptyAttributeValue();
           HTMLData.this.state = HTMLData.this.IN_TAG;
+          //System.out.println("State IN_TAG");
           break;
         case '"':
           HTMLData.this.escapeChar = false;
           HTMLData.this.state = HTMLData.this.DOUBLE_QUOTE;
+          //System.out.println("State DOUBLE_QUOTE");
           if (HTMLData.this.valueHandler != null) {
             HTMLData.this.valueHandler.start();
           }
@@ -566,6 +615,7 @@ public class HTMLData {
         case '\'':
           HTMLData.this.escapeChar = false;
           HTMLData.this.state = HTMLData.this.SINGLE_QUOTE;
+          //System.out.println("State SINGLE_QUOTE");
           if (HTMLData.this.valueHandler != null) {
             HTMLData.this.valueHandler.start();
           }
@@ -578,9 +628,11 @@ public class HTMLData {
             // string as its value
             HTMLData.this.emptyAttributeValue();
             HTMLData.this.state = HTMLData.this.IN_TAG;
+            //System.out.println("State IN_TAG");
           } else {
             HTMLData.this.escapeChar = false;
             HTMLData.this.state = HTMLData.this.NO_QUOTE;
+            //System.out.println("State NO_QUOTE");
             if (HTMLData.this.valueHandler != null) {
               HTMLData.this.valueHandler.start();
             }
@@ -626,6 +678,7 @@ public class HTMLData {
           HTMLData.this.valueHandler.end();
         }
         HTMLData.this.state = HTMLData.this.IN_TAG;
+        //System.out.println("State IN_TAG");
       }
     }
   }
@@ -667,8 +720,10 @@ public class HTMLData {
       if (!data.hasRemaining()) throw new BufferUnderflowException();
       BMString closeStr = HTMLData.this.tag.getCloseString();
       while (true) {
+        //System.out.println("Finding string " + closeStr.toString() + " in:\n" + data.toString());
         int pos = closeStr.indexIn(data);
         if (pos >= 0) {
+          //System.out.println("Full match, skipping " + pos);
           // found a full match, skip over the preceeding data
           data.position(data.position() + pos);
           // we need to know what the next character is to be sure
@@ -679,11 +734,13 @@ public class HTMLData {
           if (Character.isWhitespace(c) || c == '>' || c == '<' || c == '/') {
             data.position(data.position() - 1); //unget
             HTMLData.this.state = HTMLData.this.IN_TAG;
+            //System.out.println("State IN_TAG");
             HTMLData.this.leadingSlash = true;
             HTMLData.this.trailingSlash = false;
             return;
           }
-        } else { 
+        } else {
+          //System.out.println("Partial match, skipping " + (-(pos + 1)));
           // only a partial match, skip over anything that doesn't match
           data.position(data.position() + (-(pos + 1)));
           return;
@@ -706,6 +763,7 @@ public class HTMLData {
         data.position(data.position() + pos + commentStr.length());
         // return to the ready state
         HTMLData.this.state = HTMLData.this.READY;
+        //System.out.println("State READY");
       } else {
         // only a partial match, skip over anything that doesn't match
         data.position(data.position() + (-(pos + 1)));
@@ -746,11 +804,13 @@ public class HTMLData {
           data.position(data.position() + jsonPos + this.jsonStr.length());
           HTMLData.this.store.setLength(0);
           HTMLData.this.state = HTMLData.this.VAR_NAME;
+          //System.out.println("State VAR_NAME");
           return;
         } else if (data.remaining() < (-(jsonPos + 1) + this.jsonStr.length())) {
           // the data ends with an incomplete @JSON_VAR string and no </script string
           //skip up to the start of the incomplete @JSON_VAR string
           data.position(data.position() + -(jsonPos + 1));
+          return;
         } else if (closePos >= 0) {
           // found a full match to the </script string, skip over the preceeding data
           data.position(data.position() + closePos);
@@ -762,6 +822,7 @@ public class HTMLData {
           if (Character.isWhitespace(c) || c == '>' || c == '<' || c == '/') {
             data.position(data.position() - 1); //unget
             HTMLData.this.state = HTMLData.this.IN_TAG;
+            //System.out.println("State IN_TAG");
             HTMLData.this.leadingSlash = true;
             HTMLData.this.trailingSlash = false;
             return;
@@ -800,6 +861,7 @@ public class HTMLData {
         if (Character.isWhitespace(c)) {
           HTMLData.this.jsonVarName = HTMLData.this.store.toString();
           HTMLData.this.state = HTMLData.this.FIND_STARTOBJ;
+          //System.out.println("State FIND_STARTOBJ");
           break;
         }
         HTMLData.this.store.append(c);
@@ -818,6 +880,7 @@ public class HTMLData {
         if (data.get() == '{') {
           data.position(data.position() - 1); // unget
           HTMLData.this.state = HTMLData.this.JSON;
+          //System.out.println("State JSON");
           HTMLData.this.jsonData.begin(HTMLData.this.jsonVarName);
           break;
         }
@@ -833,6 +896,7 @@ public class HTMLData {
       if (!HTMLData.this.jsonData.process(data)) {
         // either end of JSON or error in JSON
         HTMLData.this.state = HTMLData.this.SCRIPT;
+        //System.out.println("State SCRIPT");
       }
     }
   }

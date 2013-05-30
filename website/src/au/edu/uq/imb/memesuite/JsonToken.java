@@ -60,6 +60,15 @@ public class JsonToken {
   }
 
   /**
+   * Construct a number token.
+   * @param value a numeric value.
+   */
+  public JsonToken(long value) {
+    this.type = JsonType.NUMBER;
+    this.value = value;
+  }
+
+  /**
    * Construct a string token.
    * @param value a string value.
    */
@@ -98,8 +107,8 @@ public class JsonToken {
    */
   public double getNumber() {
     if (this.type != JsonType.NUMBER) throw new IllegalStateException("The type of the token is not 'NUMBER'.");
-    if (this.value instanceof Double) {
-      return ((Double)this.value).doubleValue();
+    if (this.value instanceof Number) {
+      return ((Number)this.value).doubleValue();
     } else {
       throw new Error("Impossible!");
     }

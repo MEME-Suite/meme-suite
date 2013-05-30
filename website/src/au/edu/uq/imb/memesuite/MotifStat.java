@@ -47,4 +47,10 @@ public class MotifStat {
   public double getStandardDeviationCols() {
     return this.stdDCols;
   }
+
+  public String toString() {
+    return "MotifStat[ Alphabet:" + this.alphabet + 
+      ", Count:" + this.motifCount + ", Min-Columns:" + this.minCols + 
+      ", Max-Columns:" + this.maxCols + ", Average-Columns:" + this.avgCols + " ]";
+  }
 }

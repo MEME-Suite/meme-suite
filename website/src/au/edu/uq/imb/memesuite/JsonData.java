@@ -180,6 +180,7 @@ public class JsonData {
             break;
           }
         }
+        if (!data.hasRemaining()) return;
         // guess the token type
         JsonType type = guess_type(data.charAt(0));
         String word = null;
@@ -218,20 +219,27 @@ public class JsonData {
   private class NumberTokenizer implements Tokenizer {
     private Pattern numberEnd = Pattern.compile("[\\s,\\]\\}]");
     private Pattern numberPattern = Pattern.compile(
-        "^(-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][\\+\\-]?\\d+)?)[\\s,\\]\\}]");
+        "^(-?(?:0|[1-9]\\d*)(\\.\\d+)?(?:[eE][\\+\\-]?\\d+)?)[\\s,\\]\\}]");
     public void process(CharBuffer data) {
       // look to see if there is something that could end a number in the buffer
       if (numberEnd.matcher(data).find()) {
         Matcher m = numberPattern.matcher(data);
         if (m.find()) {
+          JsonToken token;
           // found the complete number! Read it!
-          double value = Double.parseDouble(m.group(1));
+          if (m.group(2) == null) {
+            long value = Long.parseLong(m.group(1));
+            token = new JsonToken(value);
+          } else {
+            double value = Double.parseDouble(m.group(1));
+            token = new JsonToken(value);
+          }
           // skip over the number
           data.position(data.position() + m.end(1));
           // set to general tokenizer
           JsonData.this.tokenizer = JsonData.this.GENERAL;
           // process token
-          JsonData.this.process(new JsonToken(value));
+          JsonData.this.process(token);
           return;
         } 
       } else if (data.position() > 0) {
@@ -330,6 +338,7 @@ public class JsonData {
   private class StartobjState implements JsonState {
     public void process(JsonToken token) {
       if (token.getType() == JsonType.STARTOBJ) {
+        JsonData.this.stateStack.addFirst(JsonData.this.IDLE);
         JsonData.this.state = PROPERTY_OR_ENDOBJ;
         JsonData.this.handler.jsonStartData(JsonData.this.name);
         JsonData.this.handler.jsonStartObject();
@@ -367,7 +376,7 @@ public class JsonData {
   private class ColonState implements JsonState {
     public void process(JsonToken token) {
       if (token.getType() == JsonType.COLON) {
-        JsonData.this.state = JsonData.this.COLON;
+        JsonData.this.state = JsonData.this.PROPERTY_VALUE;
       } else {
         // parsing failure!
         JsonData.this.stateStack.addFirst(JsonData.this.state);
@@ -519,6 +528,7 @@ public class JsonData {
           JsonData.this.stateStack.addFirst(JsonData.this.COMMA_OR_ENDLST);
           JsonData.this.state = JsonData.this.VALUE_OR_ENDLST;
           JsonData.this.handler.jsonStartList();
+          break;
         default:
           // parsing failure!
           JsonData.this.stateStack.addFirst(JsonData.this.state);
