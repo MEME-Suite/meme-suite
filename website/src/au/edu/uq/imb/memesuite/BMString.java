@@ -52,7 +52,8 @@ public class BMString {
    * @throws IndexOutOfBoundsException if the fromIndex is negative.
    */
   public int indexIn(CharSequence haystack, int fromIndex) {
-    if (fromIndex < 0) throw new IndexOutOfBoundsException("The fromIndex must be larger than zero");
+    if (fromIndex < 0 || fromIndex > haystack.length()) 
+        throw new IndexOutOfBoundsException("The fromIndex must be a index in the haystack");
     if (this.needle1.length == 0) return fromIndex;
     if (this.ignoreCase) {
       int i;
@@ -90,7 +91,7 @@ public class BMString {
         // so using the suffix table doens't make sense
         if (h >= 0 && h < ASCII_SIZE) {
           // within ASCII range
-          i += charTable[h];
+          i += Math.max(this.needle1.length - j, charTable[h]);
         } else {
           // definitely not in needle as outside ASCII range
           i += this.needle1.length; 
@@ -133,7 +134,7 @@ public class BMString {
         // so using the suffix table doens't make sense
         if (h >= 0 && h < ASCII_SIZE) {
           // within ASCII range
-          i += charTable[h];
+          i += Math.max(this.needle1.length - j, charTable[h]);
         } else {
           // definitely not in needle as outside ASCII range
           i += this.needle1.length; 
@@ -171,6 +172,10 @@ public class BMString {
    */
   public boolean isIgnoringCase() {
     return this.ignoreCase;
+  }
+  
+  public String toString() {
+    return new String(this.needle1);
   }
 
   /*
