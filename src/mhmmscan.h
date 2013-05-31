@@ -11,6 +11,7 @@
 #include "matrix.h"
 #include "alphabet.h"
 #include "array-list.h"
+#include "fitevd.h"
 #include "match.h"
 
 // Total size of DP matrix.
@@ -133,6 +134,8 @@ void cleanup_mhmmscan_options(MHMMSCAN_OPTIONS_T *options);
 void print_mhmmscan_xml_file(
   FILE *out,
   MHMMSCAN_OPTIONS_T *options,
+  SCORE_SET *score_set,
+  EVD_SET evd_set,
   ALPH_T alph,
   int num_motifs,
   MOTIF_T *motifs,

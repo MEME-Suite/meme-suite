@@ -801,7 +801,8 @@ static void mcast_read_and_score(
       match_seq[match_length] = 0;
       set_mcast_match_seq_name(seq_name, mcast_match);
       set_mcast_match_sequence(match_seq, mcast_match);
-      set_mcast_match_score(viterbi_score, mcast_match);
+      // Add the minimum score back into the viterbi score
+      set_mcast_match_score(viterbi_score + options->dp_thresh, mcast_match);
       set_mcast_match_start(seq_offset + start_match, mcast_match);
       set_mcast_match_stop(seq_offset + end_match, mcast_match);
       int num_nodes = get_num_nodes(mcast_match_heap);
@@ -900,20 +901,17 @@ static void mcast_read_and_score(
  * and uses that to calculate p-values, q-values, and e-values for the
  * observed scores.
  **************************************************************************/
-static BOOLEAN_T calculate_statistics(
+static EVD_SET calculate_statistics(
   MHMMSCAN_OPTIONS_T *options,
   int num_matches,
   MCAST_MATCH_T **mcast_matches,
   SCORE_SET *score_set
 ) {
 
-  BOOLEAN_T stats_available = FALSE;
-  EVD_SET evd_set;
-
   /***********************************************
    * Calculate the E-values and store them as the keys.
    ***********************************************/
-  evd_set = calc_distr(
+   EVD_SET evd_set = calc_distr(
     *score_set, // Set of scores.
     options->use_pvalues,  // Use exponential distribution?
     TRUE // Use match E-values.
@@ -942,12 +940,19 @@ static BOOLEAN_T calculate_statistics(
       t = score_set->total_length/score_set->n;  // average length
     }
 
-    calc_pq_values(num_matches, mcast_matches, &evd_set, score_set, N, q, t);
-    stats_available = TRUE;
+    calc_pq_values(
+      num_matches, 
+      mcast_matches, 
+      &evd_set, 
+      score_set, 
+      options->dp_thresh,
+      N, 
+      q, 
+      t
+    );
   }
 
-  myfree(evd_set.evds);
-  return stats_available;
+  return evd_set;
 }
 
 /******************************************************************************
@@ -958,10 +963,10 @@ static BOOLEAN_T calculate_statistics(
 ******************************************************************************/
 static void write_mcast_results(
   MHMMSCAN_OPTIONS_T *options, 
-  BOOLEAN_T stats_available,
+  SCORE_SET *score_set, 
+  EVD_SET evd_set,
   int num_matches,
   MCAST_MATCH_T **mcast_matches,
-  SCORE_SET *score_set, 
   MHMM_T *hmm, 
   int num_motifs, 
   MOTIF_T *motifs,
@@ -987,6 +992,8 @@ static void write_mcast_results(
   print_mhmmscan_xml_file(
     mhmmscan_file,
     options,
+    score_set,
+    evd_set,
     hmm->alph,
     num_motifs,
     motifs,
@@ -1004,6 +1011,7 @@ static void write_mcast_results(
   }
 
   // Print the CisML XML
+  BOOLEAN stats_available = evd_set.n > 0 ? TRUE : FALSE;
   print_mcast_matches_as_cisml(cisml_file, stats_available, num_matches, mcast_matches, options);
   fclose(cisml_file);
 
@@ -1199,16 +1207,16 @@ static void mcast(
   }
   destroy_heap(mcast_match_heap);
 
-  BOOLEAN_T stats_available = calculate_statistics(&scan_options, num_matches, mcast_matches, score_set);
+  evd_set = calculate_statistics(&scan_options, num_matches, mcast_matches, score_set);
 
   end_time = myclock();
 
   write_mcast_results(
     &scan_options, 
-    stats_available,
+    score_set, 
+    evd_set,
     num_matches,
     mcast_matches, 
-    score_set, 
     hmm, 
     num_motifs, 
     motifs, 

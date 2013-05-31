@@ -165,6 +165,8 @@ void cleanup_mhmmscan_options(MHMMSCAN_OPTIONS_T *options) {
 void print_mhmmscan_xml_file(
   FILE *out,
   MHMMSCAN_OPTIONS_T *options,
+  SCORE_SET *score_set,
+  EVD_SET evd_set,
   ALPH_T alph,
   int num_motifs,
   MOTIF_T *motifs,
@@ -249,6 +251,27 @@ void print_mhmmscan_xml_file(
   }
   fputs("</background>\n", out);
   fputs("<cisml-file>cisml.xml</cisml-file>\n", out);
+  fputs("<mcast-parmaeters>\n", out);
+  fprintf(out, "<min-match-score>%1.3f</min-match-score>\n", options->dp_thresh);
+  fprintf(out, "<e-thresh>%1.3f</e-thresh>\n", options->e_thresh);
+  fprintf(out, "<p-thresh>%1.3f</p-thresh>\n", options->p_thresh);
+  fprintf(out, "<q-thresh>%1.3f</q-thresh>\n", options->q_thresh);
+  fprintf(out, "<max-gap>%d</max-gap>\n", options->max_gap);
+  fprintf(out, "<cost-factor>%.3g</cost-factor>\n", options->egcost);
+  fprintf(out, "<gap-open-cost>%.3g</gap-open-cost>\n", options->gap_open);
+  fprintf(out, "<gap-extend-cost>%.3g</gap-extend-cost>\n", options->gap_extend);
+  fputs("</mcast-parmaeters>\n", out);
+  fputs("<e-value-parmaeters>\n", out);
+  fprintf(out, "<distribution>exponential</distribution>\n");
+  fprintf(out, "<status>%s</status>\n", evd_set.msg);
+  fprintf(out, "<mu1>%.3g</mu1>\n", evd_set.evds[0].mu1);
+  fprintf(out, "<mu2>%.3g</mu2>\n", evd_set.evds[0].mu2);
+  fprintf(out, "<sigma2>%.3g</sigma2>\n", evd_set.evds[0].sigma2);
+  fprintf(out, "<c>%.3g</c>\n", evd_set.evds[0].c);
+  fprintf(out, "<num-scores-used>%d</num-scores-used>\n", evd_set.evds[0].n);
+  fprintf(out, "<num-matches>%d</num-matches>\n", score_set->n);
+  fprintf(out, "<db-length>%d</db-length>\n", score_set->total_length);
+  fputs("</e-value-parmaeters>\n", out);
   fprintf(out, "</%s>\n", options->program);
 }
 

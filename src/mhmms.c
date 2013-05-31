@@ -1265,6 +1265,7 @@ void calc_pq_values (
   MCAST_MATCH_T **matches, // Sorted array storing retained matches
   EVD_SET *evd_set, 	           // EVD parameters.
   SCORE_SET *score_set,          // Score collection
+  double dp_thresh, // Mininum allowed score
   int n, 		// Number of sequences or matches.
   int q,		// Length of query.
   int t		 	// Use as length of targets if non-zero.
@@ -1295,7 +1296,11 @@ void calc_pq_values (
   ARRAY_T *pvalues = allocate_array(num_matches);
   for (i = 0; i < num_matches; ++i) {
     if (matches[i]) {
-      double score = get_mcast_match_score(matches[i]);
+      // We fit the score distribution using (score - dp_thresh)
+      // but the scores reported in the match are not adusted,
+      // so when evaluating p-values and E-values we have
+      // subtract the dp_thresh (minimum allowed score).
+      double score = get_mcast_match_score(matches[i]) - dp_thresh;
       double pvalue = evd_set_pvalue(score, t, q, *evd_set);
       set_mcast_match_pvalue(pvalue, matches[i]);
       set_mcast_match_evalue(n * pvalue, matches[i]);
