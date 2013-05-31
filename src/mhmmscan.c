@@ -263,12 +263,23 @@ void print_mhmmscan_xml_file(
   fputs("</mcast-parmaeters>\n", out);
   fputs("<e-value-parmaeters>\n", out);
   fprintf(out, "<distribution>exponential</distribution>\n");
-  fprintf(out, "<status>%s</status>\n", evd_set.msg);
-  fprintf(out, "<mu1>%.3g</mu1>\n", evd_set.evds[0].mu1);
-  fprintf(out, "<mu2>%.3g</mu2>\n", evd_set.evds[0].mu2);
-  fprintf(out, "<sigma2>%.3g</sigma2>\n", evd_set.evds[0].sigma2);
-  fprintf(out, "<c>%.3g</c>\n", evd_set.evds[0].c);
-  fprintf(out, "<num-scores-used>%d</num-scores-used>\n", evd_set.evds[0].n);
+  if (evd_set.evds != NULL) {
+    fprintf(out, "<status>%s</status>\n", evd_set.msg);
+    fprintf(out, "<mu1>%.3g</mu1>\n", evd_set.evds[0].mu1);
+    fprintf(out, "<mu2>%.3g</mu2>\n", evd_set.evds[0].mu2);
+    fprintf(out, "<sigma2>%.3g</sigma2>\n", evd_set.evds[0].sigma2);
+    fprintf(out, "<c>%.3g</c>\n", evd_set.evds[0].c);
+    fprintf(out, "<num-scores-used>%d</num-scores-used>\n", evd_set.evds[0].n);
+  }
+  else {
+    // Not enough scores to produce fit
+    fputs("<status>To few scores to estimate fit</status>\n", out);
+    fputs("<mu1>NaN</mu1>\n", out);
+    fputs("<mu2>NaN</mu2>\n", out);
+    fputs("<sigma2>NaN</sigma2>\n", out);
+    fputs("<c>NaN</c>\n", out);
+    fputs("<num-scores-used>0</num-scores-used>\n", out);
+  }
   fprintf(out, "<num-matches>%d</num-matches>\n", score_set->n);
   fprintf(out, "<db-length>%d</db-length>\n", score_set->total_length);
   fputs("</e-value-parmaeters>\n", out);
