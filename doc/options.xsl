@@ -69,7 +69,8 @@
     The default is to use frequencies
     embedded in the application from the non-redundant database.  If the
     argument is the keyword <code>motif-file</code>, then the frequencies
-    will be taken from the motif file.
+    will be taken from the motif file. If the argument is the keyword
+    <code>--motif-file--</code>, uniform background frequencies will be used.
   </xsl:template>
 
   <xsl:template match="command-option[@name='bgweight']"> 

@@ -20,10 +20,10 @@
       </p>
       <p>
       The name <code>FIMO</code> stands for "Find Individual Motif Occurences."  
-      The program searches a sequence database for occurrences of known motifs,
+      The program searches a database of DNA or protein sequences for occurrences of known motifs,
       treating each motif independently.  
-      The program uses a dynamic programming algorithm to convert log-odds scores (in bits) into p-values,
-      assuming a zero-order background model.
+      The program uses a dynamic programming algorithm to convert log-odds scores 
+      (in bits) into p-values, assuming a zero-order background model.
       By default the program reports all motif occurrences with a p-value less than <code>1e-4</code>.
       The threshold can be set using the <code>--thresh</code> option.
       The p-values for each motif occurence are converted to q-values following the method of

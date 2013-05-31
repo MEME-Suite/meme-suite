@@ -1531,6 +1531,7 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
   // Insure that min_win is less than max_win so that even/odd parity situations both work.
   min_win = 1;
   if (options->min_win && options->min_win >= max_win) {
+    min_win = max_win - 1;
     fprintf(stderr, "--minreg (%d) too large; setting to %d\n", options->min_win, min_win);
   } else if (options->min_win) {
     min_win = options->min_win;
