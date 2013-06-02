@@ -139,6 +139,22 @@ void set_mcast_match_score(double score, MCAST_MATCH_T *match);
 double get_mcast_match_score(MCAST_MATCH_T *match);
 
 /***********************************************************************
+ * set_mcast_match_gc
+ *
+ * This function sets the gc value for an MCAST match object.
+ *
+ ***********************************************************************/
+void set_mcast_match_gc(double gc, MCAST_MATCH_T *match);
+
+/***********************************************************************
+ * get_mcast_match_gc
+ *
+ * This function returns the gc value from an MCAST match object.
+ *
+ ***********************************************************************/
+double get_mcast_match_gc(MCAST_MATCH_T *match);
+
+/***********************************************************************
  * set_mcast_match_evalue
  *
  * This function sets the evalue for an MCAST match object.

@@ -733,7 +733,7 @@ static void mcast_read_and_score(
        * descriptions of low-scoring sequences not to be stored.  The
        * distribution will be recomputed using all scores when all
        * sequences have been read.  */
-      if (score_set->n == EVD_NUM_SEQS && got_evd == FALSE) {
+      if (score_set->n == 2 * MIN_SCORES && got_evd == FALSE) {
         evd_set = calc_distr(
           *score_set,   // Set of scores.  
           options->use_pvalues,  // Use exponential distribution?
@@ -764,6 +764,8 @@ static void mcast_read_and_score(
       int i_match = 0;
       int start_match = get_start_match(partial_match);
       int end_match = get_end_match(partial_match) + 1;
+
+      // Find all the motif hits in the match
       for (i_match = start_match; i_match < end_match; i_match++) {
 
         int i_state = get_trace_item(i_match, partial_match);
@@ -799,10 +801,13 @@ static void mcast_read_and_score(
       char* match_seq = mm_malloc((match_length + 1) * sizeof(char));
       strncpy(match_seq, raw_seq + start_match - 1, match_length);
       match_seq[match_length] = 0;
+
+      // Build the mcast match object
       set_mcast_match_seq_name(seq_name, mcast_match);
       set_mcast_match_sequence(match_seq, mcast_match);
       // Add the minimum score back into the viterbi score
       set_mcast_match_score(viterbi_score + options->dp_thresh, mcast_match);
+      set_mcast_match_gc(t_or_gc, mcast_match);
       set_mcast_match_start(seq_offset + start_match, mcast_match);
       set_mcast_match_stop(seq_offset + end_match, mcast_match);
       int num_nodes = get_num_nodes(mcast_match_heap);

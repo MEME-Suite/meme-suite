@@ -281,7 +281,7 @@ void print_mhmmscan_xml_file(
     fputs("<num-scores-used>0</num-scores-used>\n", out);
   }
   fprintf(out, "<num-matches>%d</num-matches>\n", score_set->n);
-  fprintf(out, "<db-length>%d</db-length>\n", score_set->total_length);
+  fprintf(out, "<db-length>%g</db-length>\n", score_set->total_length);
   fputs("</e-value-parmaeters>\n", out);
   fprintf(out, "</%s>\n", options->program);
 }

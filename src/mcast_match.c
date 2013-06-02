@@ -19,6 +19,7 @@ struct mcast_match_t {
   char *seq_name;
   char *sequence;
   double score;
+  double gc;
   double evalue;
   double pvalue;
   double qvalue;
@@ -43,6 +44,7 @@ MCAST_MATCH_T *allocate_mcast_match() {
   mcast_match->seq_name = NULL;
   mcast_match->sequence = NULL;
   mcast_match->score = -1.0;
+  mcast_match->gc = NaN();
   mcast_match->evalue = NaN();
   mcast_match->pvalue = NaN();
   mcast_match->qvalue = NaN();
@@ -251,6 +253,26 @@ void set_mcast_match_score(double score, MCAST_MATCH_T *match) {
  ***********************************************************************/
 double get_mcast_match_score(MCAST_MATCH_T *match) {
   return match->score;
+}
+
+/***********************************************************************
+ * set_mcast_match_gc
+ *
+ * This function sets the gc value for an MCAST match object.
+ *
+ ***********************************************************************/
+void set_mcast_match_gc(double gc, MCAST_MATCH_T *match) {
+  match->gc = gc;
+}
+
+/***********************************************************************
+ * get_mcast_match_gc
+ *
+ * This function returns the gc value from an MCAST match object.
+ *
+ ***********************************************************************/
+double get_mcast_match_gc(MCAST_MATCH_T *match) {
+  return match->gc;
 }
 
 /***********************************************************************

@@ -1286,7 +1286,8 @@ void calc_pq_values (
   ARRAY_T *sampled_pvalues = allocate_array(score_set->n);
   for (i = 0; i < score_set->n; ++i) {
     double score = score_set->scores[i].s;
-    double pvalue = evd_set_pvalue(score, t, q, *evd_set);
+    t_or_gc = score_set->scores[i].gc;
+    double pvalue = evd_set_pvalue(score, t_or_gc, q, *evd_set);
     set_array_item(i, pvalue, sampled_pvalues);
   }
   sort_array(FALSE, sampled_pvalues);
@@ -1301,7 +1302,8 @@ void calc_pq_values (
       // so when evaluating p-values and E-values we have
       // subtract the dp_thresh (minimum allowed score).
       double score = get_mcast_match_score(matches[i]) - dp_thresh;
-      double pvalue = evd_set_pvalue(score, t, q, *evd_set);
+      double t_or_gc = get_mcast_match_gc(matches[i]);
+      double pvalue = evd_set_pvalue(score, t_or_gc, q, *evd_set);
       set_mcast_match_pvalue(pvalue, matches[i]);
       set_mcast_match_evalue(n * pvalue, matches[i]);
       set_array_item(i, pvalue, pvalues);
@@ -1309,6 +1311,8 @@ void calc_pq_values (
   }
 
   // Calculate q-values.
+  /* FIXME CEG turn q-values back on when done debugging pvalues! */
+  /*
   compute_qvalues(
     FALSE, // Don't stop with FDR
     TRUE, // Try to esimate pi0
@@ -1321,6 +1325,7 @@ void calc_pq_values (
     pvalues,
     sampled_pvalues
   );
+  */
 
   // The pvalues array now contains the qvalues
   // Transfer them to the matches.
