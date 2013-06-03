@@ -60,11 +60,20 @@
 		      (non-palindromic) motifs with asymmetric binding to be detected.
                     </ul>
                   </li>
+		  <li>MCAST
+                     <ul>
+		       <li>Move "display more" arrow in HTML output to left (same as MAST output).</li>
+		       <li></li>
+                     </ul>
+		  </li>
                 </ul> 
               </li> 
               <li>
                 <b>Bug fixes</b>
                 <ul>
+		  <li>Fix MCAST bug: wasn't printing motif match threshold.
+		  <li>Fix FIMO bug--was truncating FASTA sequence IDs at ":" if they looked 
+			like BED format.
                   <li>Removed non-functional -P switch from ceqlogo. Use "-d ''" to supress fineprint. </li>
                   <li>Fixed bug with all "N" motifs causing crash with FIMO.</li>
                   <li>Fixed bug causing log-odds scores of "N" columns to be non-zero in FIMO, CentriMo.</li>

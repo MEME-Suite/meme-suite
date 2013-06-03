@@ -368,17 +368,11 @@ static BOOLEAN_T parse_seq_name(
     // Initialize regular express for extracting chromsome coordinates;
     // Expected format is based on fastaFromBed name:start-stop[(+|-)][_id]
     // e.g., ">chr1:1000-1010(-)_xyz"
-    // FIXME: need to add Galaxy "Fetch sequence" format too: genome_name_start_stop_strand
-    // where strand is +|-.
+    char *regexp_str = fasta_reader->parse_genomic_coord ?
+      "([^[:space:]:]+)[[:space:]]*" : "([^[:space:]]+)[[:space:]]*";
     status = regcomp(
-      &ucsc_header_regex, 
-      "([^[:space:]:]+)[[:space:]]*", 
-      // FIXME @TLB I assume adding the following line was a mistake?
-      // It breaks compilation (due to the extra comma)
-      // and it also makes no sense in this context since this
-      // method is meant to test for the existance of a sequence ID
-      // not the existance of genome coordinates... JJ
-      //"([^[:space:]:]+):([[:digit:]]+)-([[:digit:]]+)",
+      &ucsc_header_regex,
+      regexp_str,
       REG_EXTENDED | REG_ICASE | REG_NEWLINE
     );
 

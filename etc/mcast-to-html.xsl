@@ -1252,17 +1252,18 @@
            select="count(document('cisml.xml')/cis:cis-element-search/cis:multi-pattern-scan)"/> matches 
           has a <i>q</i>-value less than 
           <xsl:value-of
-          select="document('cisml.xml')/cis:cis-element-search/cis:parameters/cis:site-pvalue-cutoff/text()"/>.
+          select="document('cisml.xml')/cis:cis-element-search/cis:parameters/cis:sequence-pvalue-cutoff/text()"/>.
           <br />
           The motif matches shown have a position p-value less than 
           <xsl:value-of
-          select="document('cisml.xml')/cis:cis-element-search/cis:parameters/cis:site-pvalue-cutoff/text()"/>.<br />
+          select="document('cisml.xml')/cis:cis-element-search/cis:parameters/cis:pattern-pvalue-cutoff/text()"/>.<br />
           <b>Click on the arrow</b> (&more;) next to the block diagram to view more information about a sequence.
         </p>
         <xsl:call-template name="mcast_legend"/>
         <table id="tbl_sequences" style="width:100%; table-layout:fixed;" border="0">
           <thead>
             <tr>
+              <th class="col_more">&nbsp;</th>
               <th class="col_seq">Sequence</th>
               <th class="col_start">Start</th>
               <th class="col_stop">Stop</th>
@@ -1280,6 +1281,7 @@
               <xsl:variable name="match_start" select="mem:match/@start" />
               <xsl:variable name="cluster_id" select="mem:match/@cluster-id" />
               <tr>
+                <td class="col_more">&nbsp;</td>
                 <td class="col_seq"><xsl:value-of select="./mem:match/@seq-name" /></td>
                 <td class="col_start"><xsl:value-of select="./mem:match/@start" /></td>
                 <td class="col_stop"><xsl:value-of select="./mem:match/@stop" /></td>
@@ -1314,10 +1316,9 @@
                     </xsl:otherwise>
                   </xsl:choose>
                 </td>
-                <td class="col_extra">&nbsp;</td>
-                <td class="col_more">&nbsp;</td>
               </tr>
               <tr class="col_bd" id="{$cluster_id}_blocks">
+                <td class="col_more"><a href="javascript:show_more('{./mem:match/@cluster-id}')" class="more_arrow" title="Toggle additional information">&more;</a></td>
                 <td class="block_td" colspan="8">
                   <div class="block_container" id="{./mem:match/@cluster-id}_block_container" >
                     <xsl:if test="$seq_is_dna">
@@ -1381,7 +1382,6 @@
                     </xsl:for-each>
                   </div>
                 </td>
-                <td class="col_more"><a href="javascript:show_more('{./mem:match/@cluster-id}')" class="more_arrow" title="Toggle additional information">&more;</a></td>
               </tr>
             </xsl:for-each>
           </tbody>
