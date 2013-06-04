@@ -12,7 +12,7 @@
         <include name="**/*.jar"/>
       </fileset>
     </path>
-    <javac srcdir="website/src" debug="true">
+    <javac srcdir="website/src" debug="true" includeantruntime="false">
       <compilerarg value="-Xlint:unchecked"/>
       <classpath refid="lib-jars"/>
     </javac>
