@@ -43,6 +43,7 @@ public final class SQL {
     "CREATE TABLE tblMotifFile (\n" +
     "  id INTEGER PRIMARY KEY,\n" +
     "  fileName TEXT UNIQUE NOT NULL,\n" +
+    "  alphabet INTEGER NOT NULL CHECK (alphabet IN (1, 2, 4)),\n" +
     "  motifCount INTEGER NOT NULL,\n" +
     "  totalCols INTEGER NOT NULL,\n" +
     "  minCols INTEGER NOT NULL,\n" +
@@ -69,9 +70,9 @@ public final class SQL {
   /** Insert a row describing a motif file */
   public static final String INSERT_MOTIF_FILE =
     "INSERT INTO tblMotifFile\n" +
-    "    (fileName, motifCount, totalCols,\n" + 
+    "    (fileName, alphabet, motifCount, totalCols,\n" + 
     "        minCols, maxCols, avgCols, stdDCols)\n" +
-    "    VALUES (?, ?, ?, ?, ?, ?, ?)";
+    "    VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
   /** Insert a row linking a motif file to a motif listing */
   public static final String INSERT_LISTING_MOTIF =
     "INSERT INTO tblListingMotif\n" +
@@ -94,7 +95,7 @@ public final class SQL {
     "    FROM tblListing where id = ?";
   /** select motifs of a listing */
   public static final String SELECT_MOTIFS_OF_LISTING =
-    "SELECT m.id, m.fileName, m.motifCount, m.totalCols,\n" +
+    "SELECT m.id, m.fileName, m.alphabet, m.motifCount, m.totalCols,\n" +
     "    m.minCols, m.maxCols, m.avgCols, m.stdDCols\n" +
     "    FROM tblMotifFile AS m INNER JOIN tblListingMotif AS l\n" +
     "    ON m.id = l.motifFileId\n" +

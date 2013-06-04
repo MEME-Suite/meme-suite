@@ -13,6 +13,10 @@ public enum Alphabet {
     return this.name;
   }
 
+  public int toInt() {
+    return (1 << this.ordinal());
+  }
+
   // just some indexes of letters
   private static final int A = 'A' - 'A';
   private static final int B = 'B' - 'A';
@@ -73,5 +77,13 @@ public enum Alphabet {
       }
     }
     return PROTEIN;
+  }
+
+  /**
+   * Convert from a bit representation to the Enum value.
+   */
+  public static Alphabet fromInt(int alphaBit) {
+    int pos = Integer.numberOfTrailingZeros(alphaBit);
+    return Alphabet.values()[pos];
   }
 }

@@ -117,13 +117,15 @@ public class MotifDBList extends DatabaseList {
       while (rset.next()) {
         long id = rset.getLong(1);
         String fileName = rset.getString(2);
-        int motifCount = rset.getInt(3);
-        int totalCols = rset.getInt(4);
-        int minCols = rset.getInt(5);
-        int maxCols = rset.getInt(6);
-        double avgCols = rset.getDouble(7);
-        double stdDCols = rset.getDouble(8);
-        files.add(new MotifListingFile(id, fileName, motifCount, totalCols,
+        Alphabet alphabet = Alphabet.fromInt(rset.getInt(3));
+        int motifCount = rset.getInt(4);
+        int totalCols = rset.getInt(5);
+        int minCols = rset.getInt(6);
+        int maxCols = rset.getInt(7);
+        double avgCols = rset.getDouble(8);
+        double stdDCols = rset.getDouble(9);
+        files.add(new MotifListingFile(id, fileName,
+              alphabet, motifCount, totalCols,
               minCols, maxCols, avgCols, stdDCols));
       }
       rset.close();
@@ -194,6 +196,7 @@ public class MotifDBList extends DatabaseList {
     statement.executeUpdate(CREATE_TBL_LISTING);
     statement.executeUpdate(CREATE_TBL_MOTIF_FILE);
     statement.executeUpdate(CREATE_TBL_LISTING_MOTIF);
+    statement.close();
   }
 
   private static void closeSilently(Statement s) {
@@ -283,7 +286,7 @@ public class MotifDBList extends DatabaseList {
           pstmtListing.setString(2, name);
           pstmtListing.setString(3, description);
           pstmtListing.setInt(4, 1); // short
-          pstmtListing.setInt(5, 3); // DNA / RNA
+          pstmtListing.setInt(5, Alphabet.DNA.toInt() | Alphabet.RNA.toInt());
           pstmtListing.executeUpdate();
           // now get the listing Id
           rs = pstmtListing.getGeneratedKeys();
@@ -307,21 +310,24 @@ public class MotifDBList extends DatabaseList {
             rs = null;
             if (motifFileId == null) {
               //get details about the motif
-              //TODO calculate details of motifs
-              int motifCount = 0;
-              int totalCols = 0;
-              int minCols = 0;
-              int maxCols = 0;
-              double avgCols = 0.0;
-              double stdDCols = 0.0;
+              MotifStat stats = null;
+              try {
+                stats = MotifValidator.validate(motifFile);
+              } catch (IOException e) {}
+              if (stats == null) {
+                System.err.println("Failed to validate motifs in file: " +
+                    motifFile.toString());
+                continue;
+              }
               // store details about the motif file
               pstmtMotifFile.setString(1, motifFile.getName());
-              pstmtMotifFile.setInt(2, motifCount);
-              pstmtMotifFile.setInt(3, totalCols);
-              pstmtMotifFile.setInt(4, minCols);
-              pstmtMotifFile.setInt(5, maxCols);
-              pstmtMotifFile.setDouble(6, avgCols);
-              pstmtMotifFile.setDouble(7, stdDCols);
+              pstmtMotifFile.setInt(2, stats.getAlphabet().toInt());
+              pstmtMotifFile.setInt(3, stats.getMotifCount());
+              pstmtMotifFile.setInt(4, stats.getTotalCols());
+              pstmtMotifFile.setInt(5, stats.getMinCols());
+              pstmtMotifFile.setInt(6, stats.getMaxCols());
+              pstmtMotifFile.setDouble(7, stats.getAverageCols());
+              pstmtMotifFile.setDouble(8, stats.getStandardDeviationCols());
               pstmtMotifFile.executeUpdate();
               // now get the motif file id
               rs = pstmtListing.getGeneratedKeys();
@@ -489,5 +495,37 @@ public class MotifDBList extends DatabaseList {
       return this.globPattern.matcher(name).matches();
     }
   }
-  
+
+  /*
+  public static void main(String[] args) throws ClassNotFoundException, IOException, SQLException {
+    String path = "/home/james/baileysvn/databases/motif_databases";
+    // first load the motifs
+    MotifDBList list = MotifDBList.load(
+        new File[]{new File(path + "/motif_db.csv")}, //path to csv file
+        new File(path), // path to motifs mentioned in csv file
+        30, // refresh time
+        TimeUnit.SECONDS // refresh unit
+        );
+    // now get the categories
+    CategoryView categoryView = list.getCategories();
+    while (categoryView.hasNext()) {
+      Category category = categoryView.next();
+      System.out.println("Category: " + category.getName());
+      ListingView listingView = list.getListings(category.getID());
+      while (listingView.hasNext()) {
+        Listing listing = listingView.next();
+        System.out.println(listing.getName());
+        MotifListing motifListing = list.getMotifListing(listing.getID());
+        for (MotifListingFile motifFile : motifListing.getMotifFiles()) {
+          System.out.printf("[%2d]  %-35s  %-8s  %4d  %6d\n", 
+              motifFile.getID(), motifFile.getFileName(), 
+              motifFile.getAlphabet().toString(), motifFile.getMotifCount(),
+              motifFile.getTotalCols());
+        }
+      }
+      listingView.close();
+    }
+    categoryView.close();
+  }
+  */
 }
