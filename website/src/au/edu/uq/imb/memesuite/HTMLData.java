@@ -54,7 +54,28 @@ public class HTMLData {
   //handlers
   private HDataHandler handler;
 
-  private static final int MAX_TAG_LEN = 20;
+  private static String[] tagNames = { //TODO add HTML5 tag names
+    "a", "abbr", "acronym", "address", "applet", "area", "b", "base",
+    "basefont", "bdo", "big", "blockquote", "body", "br", "button", "caption",
+    "center", "cite", "code", "col", "colgroup", "dd", "del", "dfn", "dir",
+    "div", "dl", "dt", "em", "fieldset", "font", "form", "frame", "frameset",
+    "h1", "h2", "h3", "h4", "h5", "h6", "head", "hr", "html", "i", "iframe",
+    "img", "ins", "isindex", "kbd", "label", "legend", "li", "link", "map",
+    "menu", "meta", "noframes", "noscript", "object", "ol", "optgroup",
+    "option", "p", "param", "pre", "q", "s", "samp", "select", "small",
+    "span", "strike", "strong", "sub", "sup", "table", "tbody", "td",
+    "textarea", "tfoot", "th", "thead", "title", "tr", "tt", "u", "ul",
+    "var", "xmp"
+  };
+  private static final int MAX_TAG_LEN;
+
+  static {
+    int len = 0;
+    for (int i = 0; i < tagNames.length; i++) {
+      if (tagNames[i].length() > len) len = tagNames[i].length();
+    }
+    MAX_TAG_LEN = len + 1;
+  }
 
   /**
    * Construct a parser to extract data from a HTML file.
@@ -63,19 +84,6 @@ public class HTMLData {
   public HTMLData() {
     // tag lookup
     this.tags = new TreeMap<String,TagInfo>(String.CASE_INSENSITIVE_ORDER);
-    String[] tagNames = { //TODO add HTML5 tag names
-      "a", "abbr", "acronym", "address", "applet", "area", "b", "base",
-      "basefont", "bdo", "big", "blockquote", "body", "br", "button", "caption",
-      "center", "cite", "code", "col", "colgroup", "dd", "del", "dfn", "dir",
-      "div", "dl", "dt", "em", "fieldset", "font", "form", "frame", "frameset",
-      "h1", "h2", "h3", "h4", "h5", "h6", "head", "hr", "html", "i", "iframe",
-      "img", "ins", "isindex", "kbd", "label", "legend", "li", "link", "map",
-      "menu", "meta", "noframes", "noscript", "object", "ol", "optgroup",
-      "option", "p", "param", "pre", "q", "s", "samp", "select", "small",
-      "span", "strike", "strong", "sub", "sup", "table", "tbody", "td",
-      "textarea", "tfoot", "th", "thead", "title", "tr", "tt", "u", "ul",
-      "var", "xmp"
-    };
     for (String tagName : tagNames) {
       this.tags.put(tagName, new TagInfo(tagName, false, false, false));
     }
@@ -133,13 +141,14 @@ public class HTMLData {
    * @throws IOException if an IO error occurs.
    */
   public void parse(Reader in) throws IOException {
-    CharBuffer buf = CharBuffer.allocate(100);
+    CharBuffer buf = CharBuffer.allocate(4096);
     try {
       while (in.read(buf) != -1) {
         buf.flip();
         this.process(buf);
         buf.compact();
       }
+      System.out.println();
       in.close();
       in = null;
     } finally {
@@ -322,42 +331,66 @@ public class HTMLData {
    * Read a tag name
    */
   private class TagNameState implements HTMLState {
-    private Pattern tagNamePattern = Pattern.compile("^(?:(!--)|(?:(\\/?)([^<>\\s]{0,20})[^<>\\s]*(\\/?)[<>\\s]))");
+    private Pattern tagNamePattern = Pattern.compile(
+        "^(?:(!--)|(?:(\\/?)([^<>\\s]{0,20})[^<>\\s]*(\\/?)[<>\\s]))");
     public void process(CharBuffer data) {
       if (!data.hasRemaining()) throw new BufferUnderflowException();
-      Matcher m = tagNamePattern.matcher(data);
-      if (!m.find()) {
-        if (data.remaining() > MAX_TAG_LEN) {
-          // we have enough data to know for sure so its not a tag, 
-          // maybe it's some formula or something?
-          // Consume everything, and go back to the ready state.
-          data.position(data.limit());
-          HTMLData.this.state = HTMLData.this.READY;
-          //System.out.println("State READY");
-        }
-        return;
-      }
-      // check if we found a comment or a tag
-      boolean comment = m.group(1) != null;
-      if (comment) { // comment
+      // check for a comment
+      if (data.remaining() >= 3 && data.charAt(0) == '!' && 
+          data.charAt(1) == '-' && data.charAt(2) == '-') {
         data.position(data.position() + 3);
         HTMLData.this.state = HTMLData.this.COMMENT;
-          //System.out.println("State COMMENT");
         return;
-      } else {
-        // check what we found
-        HTMLData.this.leadingSlash = m.group(2).equals("/");
-        HTMLData.this.tag = HTMLData.this.tags.get(m.group(3));
-        // consume up to the tailing forward slash, this breaks
-        // the matcher so we can't use it past this point
-        data.position(data.position() + m.start(4));
-        if (HTMLData.this.tag == null) {
-          HTMLData.this.state = HTMLData.this.READY;
-          //System.out.println("State READY");
-        } else {
-          HTMLData.this.state = HTMLData.this.IN_TAG;
-          //System.out.println("State IN_TAG");
+      }
+      // see how many of the leading characters might be part of a tag name
+      int check = Math.min(MAX_TAG_LEN, data.remaining());
+      int i;
+    outer:
+      for (i = 0; i < check; i++) {
+        switch (data.charAt(i)) {
+          case '<':
+          case '>':
+          case ' ':
+          case '\f':
+          case '\n':
+          case '\r':
+          case '\t':
+          case '\013'://vertical tab
+            break outer;
         }
+      }
+      // check if we found anything
+      if (i == MAX_TAG_LEN) {
+        // we have enough data to know for sure so its not a tag, 
+        // maybe it's some formula or something?
+        // Consume everything, and go back to the ready state.
+        data.position(data.limit());
+        HTMLData.this.state = HTMLData.this.READY;
+        return;
+      } else if (i == check) {
+        // try for more data
+        return;
+      }
+      int start = 0;
+      int end = i;
+      // check for leading or trailing slashes
+      if (start < end && data.charAt(start) == '/') {
+        HTMLData.this.leadingSlash = true;
+        start++;
+      }
+      if (start < end && data.charAt(end-1) == '/') {
+        end--;
+      }
+      // grab the tag name
+      String tagName = data.subSequence(start, end).toString();
+      //skip over the data we've used
+      data.position(data.position() + end);
+      // look up the tag
+      HTMLData.this.tag = HTMLData.this.tags.get(tagName);
+      if (HTMLData.this.tag == null) {
+        HTMLData.this.state = HTMLData.this.READY;
+      } else {
+        HTMLData.this.state = HTMLData.this.IN_TAG;
       }
     }
   }
@@ -438,7 +471,7 @@ public class HTMLData {
    */
   private class AttrNameState implements HTMLState {
     private Pattern attrNamePattern = Pattern.compile(
-        "^([^=<>/\\s]{0,10})[^=<>/\\s]*(?:([=<>/\\s])[\\s\\S]*)?$");
+        "^([^=<>/\\s]{0,6})[^=<>/\\s]*([=<>/\\s])?");
     public void process(CharBuffer data) {
       if (!data.hasRemaining()) throw new BufferUnderflowException();
       if (HTMLData.this.tag.isInputTag() && data.remaining() <= 5) {
