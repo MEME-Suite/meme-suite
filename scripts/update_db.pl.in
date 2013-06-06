@@ -127,22 +127,45 @@ sub check_file ($) {
 
 # create the bfile and nseqs file for a given fasta file
 sub create_bfile_and_nseqs ($$$) {
-  my ($dest, $type, $check) = @_;
-  my $file;
-
-  $file = $dest . ".nseqs";
-  if (!$check || (-z $file || (! -e $file))) {
-    print "Creating file $file.\n" if ($check);
-    `grep -c '^>' $dest > $file`;
+  my ($fasta, $type, $check) = @_;
+  my ($nseqs, $bg, $nseqs_part, $bg_part);
+  my $message = "";
+  my $error_status = 0;
+  # create the paths to the output files
+  $nseqs = $fasta . ".nseqs";
+  $bg = $fasta . ".bfile";
+  # see if the caller wants us to run the background calculation
+  # even when the files already exist
+  if ($check) {
+    # don't bother if the files exist and are non-zero size
+    return if (-e $nseqs && -s $nseqs && -e $bg && -s $bg); 
   }
-  $file = $dest . ".bfile";
-  if (!$check || (-z $file || (! -e $file))) {
-    print "Creating file $file.\n" if ($check);
-    if ($type eq "p") {
-      `@MEMEDIR@/bin/getsize -prot $dest > $file 2> /dev/null`;
-    } else {
-      `@MEMEDIR@/bin/getsize -dna $dest > $file 2> /dev/null`;
+  # create the paths to temp files
+  $nseqs_part = $nseqs . ".part";
+  $bg_part = $bg . ".part";
+  # program arguments
+  my $prog = '@MEMEDIR@/bin/fasta-get-markov';
+  my @args = ();
+  push(@args, '-p') if ($type eq 'p');
+  push(@args, '-nostatus', '-nosummary', '-seqc', $nseqs_part, $fasta, $bg_part);
+  # run the background calculation 
+  system($prog, @args);
+  # check the status
+  if ($? == 0) {
+    # replace the originals
+    if (!rename($nseqs_part, $nseqs)) {
+      print STDERR "Could not rename nseqs file '$nseqs_part' to '$nseqs'.";   
+      unlink $nseqs_part;
     }
+    if (!rename($bg_part, $bg)) {
+      print STDERR "Could not rename bg file '$bg_part' to '$bg'.";   
+      unlink $bg_part;
+    }
+  } elsif (($? & 127) == 3 || ($? & 127) == 6) {
+    # sigint or sigquit, propogate the signal
+    kill($? & 127, $$);
+  } else {
+    print STDERR "'system $prog @args' failed: $?";
   }
 } # create_bfile_and_nseqs
 
@@ -439,8 +462,7 @@ my $usage = <<USAGE;            # usage message
 	Reads the MEME database configuration file fasta_db.csv
 	(over the web) and downloads the listed sequence databases into 
 	@MEMEDIR@/db.  
-        For each file, ".bfile" and ".nseqs" files using "grep"
-        and "fasta-get-markov" are created.
+        For each file, ".bfile" and ".nseqs" files using "fasta-get-markov".
 
 	FTP is used for "normal" databases. 
 

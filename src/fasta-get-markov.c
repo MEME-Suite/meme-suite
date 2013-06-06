@@ -46,11 +46,13 @@ volatile bool update_status = false;
 typedef struct fmkv_options {
   char* fasta;
   char* bg;
+  char* seqc; // sequence count output file
   int order;
   double pseudo;
   bool prot;
   bool norc;
   bool status;
+  bool summary;
   int alen; // number of entries in the alphabet
   char **alpha; // array of strings, each string contains all the different symbols for one letter
   char *special; // string containing valid special characters
@@ -74,6 +76,7 @@ typedef struct fmkv_stats {
   FMKV_COUNT_T *letters;
   int64_t *totals; // totals for order groupings
   bool bad; // bad characters detected
+  off_t bad_pos;
 } FMKV_STATS_T;
 
 typedef struct fmkv_state FMKV_STATE_T;
@@ -151,14 +154,18 @@ static void usage(FMKV_OPTIONS_T *options, char *format, ...) {
 #define NORC 2
 #define PSDO 3
 #define NSTA 4
-#define HELP 5
+#define NSUM 5
+#define HELP 6
+#define SEQC 7
 static void process_arguments(FMKV_OPTIONS_T *options, int argc, char **argv) {
   struct option fmkv_options[] = {
     {"m", required_argument, NULL, MRKV},
+    {"seqc", required_argument, NULL, SEQC}, // sequence count, undocumented
     {"p", no_argument, NULL, PROT},
     {"norc", no_argument, NULL, NORC},
     {"pseudo", required_argument, NULL, PSDO},
     {"nostatus", no_argument, NULL, NSTA},
+    {"nosummary", no_argument, NULL, NSUM},
     {"help", no_argument, NULL, HELP},
     {NULL, 0, NULL, 0} //boundary indicator
   };
@@ -166,11 +173,13 @@ static void process_arguments(FMKV_OPTIONS_T *options, int argc, char **argv) {
 
   options->bg = "-";
   options->fasta = "-";
+  options->seqc = NULL;
   options->order = 0;
   options->pseudo = 0.1;
   options->prot = false;
   options->norc = false;
   options->status = true;
+  options->summary = true;
 
   while (1) {
     int opt = getopt_long_only(argc, argv, "", fmkv_options, NULL);
@@ -178,6 +187,9 @@ static void process_arguments(FMKV_OPTIONS_T *options, int argc, char **argv) {
     switch (opt) {
       case MRKV: //-m <order>
         options->order = atoi(optarg);
+        break;
+      case SEQC: //-seqc <nseqs file>
+        options->seqc = optarg;
         break;
       case PROT: //-p
         options->prot = true;
@@ -190,6 +202,9 @@ static void process_arguments(FMKV_OPTIONS_T *options, int argc, char **argv) {
         break;
       case NSTA: //-nostatus
         options->status = false;
+        break;
+      case NSUM: //-nosummary
+        options->summary = false;
         break;
       case HELP: //-help
         usage(options, NULL); // does not return
@@ -257,6 +272,10 @@ static size_t routine_seq_data(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats,
     // check that byte is ASCII before using the hasher
     switch ((pos = (buffer[i] & 0x80 ? -1 : state->hasher[buffer[i] - '\0']))) {
       case BAD: // illegal but just set flag and treat as a specal character
+        if (!stats->bad) {
+          // record the position of the first bad character sighted
+          stats->bad_pos = stats->fasta_proc + i;
+        }
         stats->bad = true;
         // fall through
       case SPECIAL: // special character
@@ -573,7 +592,7 @@ static void output_stats(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
   int8_t *chain, *chain_rc_buf;
   long double pseudo, pseudo_frac, avg;
   char *buffer;
-  FILE *bg_fh;
+  FILE *bg_fh, *seqc_fh;
   
   if (strcmp(opts->bg, "-") == 0) {
     // write to stdout
@@ -595,7 +614,8 @@ static void output_stats(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
     fprintf(bg_fh, "# %d-order Markov frequencies\n", opts->order);
   }
   if (stats->bad) {
-    fputs("# Warning: unexpected characters were detected\n", bg_fh);
+    fprintf(bg_fh, "# Warning: unexpected characters were detected, "
+        "first instance at byte offset %jd\n", (intmax_t)stats->bad_pos);
   }
   if (stats->total_seqs > 0) {
     avg = (long double)stats->total_slen / (long double)stats->total_seqs;
@@ -640,7 +660,23 @@ static void output_stats(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
   free(chain_rc_buf);
   free(chain);
 
-  if (strcmp(opts->bg, "-") != 0) {
+  if (opts->seqc != NULL) {
+    // open file
+    seqc_fh = fopen(opts->seqc, "w");
+    // check it worked
+    if (seqc_fh == NULL) {
+      // report error and exit
+      fprintf(stderr, "Failed to open sequence count file \"%s\" for writing: ", opts->seqc);
+      perror(NULL);
+      exit(EXIT_FAILURE);
+    }
+    // write out the sequence count
+    fprintf(seqc_fh, "%" PRId64 "\n", stats->total_seqs);
+    // close the file
+    fclose(seqc_fh);
+  }
+
+  if (strcmp(opts->bg, "-") != 0 && opts->summary) {
     fclose(bg_fh);
     // when we don't have to print the background to stdout
     // print a report like getsize except without the alphabet
