@@ -19,6 +19,8 @@ meme-chip [options] <sequences>
   -ccut             <num>   : maximum size of a sequence before it is cut down 
                               to a centered section; a value of 0 indicates the
                               sequences should not be cut down; default: 100
+  -group-thresh     <gthr>  : primary threshold for clustering motifs; default: 0.05
+  -group-weak       <gwk>   : secondary threshold for clustering motifs; default: 2*gthr
   -time          <minutes>  : maximum time that this program has to run and 
                               create output in; default: no limit
   -desc             <text>  : description of the job
@@ -261,8 +263,8 @@ sub arguments {
   seek($tmperr, SEEK_SET, 0);
   while (<$tmperr>) {chomp; push(@errors, $_);}
   close($tmperr);
-  # by default make the weak threshold 10 times larger
-  $options->{GROUP_WEAK_THRESH} = $options->{GROUP_THRESH} * 10 unless $options->{GROUP_WEAK_THRESH};
+  # by default make the weak threshold to 2 times the strong threshold
+  $options->{GROUP_WEAK_THRESH} = $options->{GROUP_THRESH} * 2 unless $options->{GROUP_WEAK_THRESH};
   # check sequence
   unless (defined($options->{SEQUENCES})) {
     push(@errors, "No sequences provided.");
