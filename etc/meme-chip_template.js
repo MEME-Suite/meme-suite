@@ -380,7 +380,7 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
       link.appendChild(document.createTextNode(name));
       cell.appendChild(link);
     }
-  } else { // database motif
+  } else if (typeof motif["url"] === "string") { // database motif
     var link = document.createElement("a");
     link.href = motif["url"];
     link.title = "Click to view motif website.";
