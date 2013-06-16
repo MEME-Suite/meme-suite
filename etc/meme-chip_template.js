@@ -366,7 +366,7 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
   // TOMTOM Summary
   cell = document.createElement("td");
   cell.className = "col_known_motifs";
-  if (motif["prog"] != "centrimo") {
+  if (motif["db"] < 0) { // meme or dreme motif
     var matches = motif["tomtom_matches"];
     for (var i = 0; i < matches.length && i < 3; i++) {
       var match = matches[i];
@@ -380,7 +380,7 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
       link.appendChild(document.createTextNode(name));
       cell.appendChild(link);
     }
-  } else {
+  } else { // database motif
     var link = document.createElement("a");
     link.href = motif["url"];
     link.title = "Click to view motif website.";
