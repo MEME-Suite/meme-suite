@@ -152,7 +152,7 @@ if ($db ne "UPSTREAM") {		# use ftp
 	$message = "Unable to cd to $path on $host.";
       }
     }
-    my @name_list = $ftp->ls();
+    my @name_list = eval {$ftp->ls()};
     print "$header\n";
     print ",$prot,$nuc,$short_only,-----$db $class $title1-----,,,,\n";
     foreach $_ (sort @name_list) {
@@ -162,14 +162,14 @@ if ($db ne "UPSTREAM") {		# use ftp
       $id .= $suffix;
       if ($nuc eq "no") {
         # check that peptide file exists
-        my @result = $ftp->ls("$_/$pep_template");
+        my @result = eval {$ftp->ls("$_/$pep_template")};
         my $found = @result;
 	if ($found) {
           print "$id,$prot,$nuc,$short_only,$name$extra,$title2 from $db for <I>$name</I>.,$host/$path/$_/$pep_template,\n";
 	}
       } else {
         # check that nucleotide file exists
-        my @result = $ftp->ls("$_/$dna_template");
+        my @result = eval {$ftp->ls("$_/$dna_template")};
         my $found = @result;
 	if ($found) {
 	  print "$id,$prot,$nuc,$short_only,$name$extra,$title2 from $db for <I>$name</I>.,$host/$path/$_/$pep_template,$host/$path/$_/$dna_template\n";
