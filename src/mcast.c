@@ -335,6 +335,13 @@ static void build_scan_options_from_mcast_options(
     = make_path_to_file(mcast_options->output_dirname, TEXT_STYLESHEET);
   scan_options->text_path
     = make_path_to_file(mcast_options->output_dirname, "mcast.txt");
+  const char* BED_STYLESHEET = "mcast-to-bed.xsl";
+  scan_options->bed_stylesheet_path 
+    = make_path_to_file(etc_dir, BED_STYLESHEET);
+  scan_options->bed_stylesheet_local_path
+    = make_path_to_file(mcast_options->output_dirname, BED_STYLESHEET);
+  scan_options->bed_path
+    = make_path_to_file(mcast_options->output_dirname, "mcast.bed");
   const char* WIGGLE_STYLESHEET = "mcast-to-wiggle.xsl";
   scan_options->wiggle_stylesheet_path 
     = make_path_to_file(etc_dir, WIGGLE_STYLESHEET);
@@ -1040,6 +1047,16 @@ static void write_mcast_results(
     options->cisml_path,
     options->text_stylesheet_local_path,
     options->text_path
+  );
+
+  // Copy CisML to text stylesheets to output directory
+  copy_file(options->bed_stylesheet_path, options->bed_stylesheet_local_path);
+
+  // Output BED
+  print_xml_filename_to_filename_using_stylesheet(
+    options->cisml_path,
+    options->bed_stylesheet_local_path,
+    options->bed_path
   );
 }
 

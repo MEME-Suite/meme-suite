@@ -118,6 +118,7 @@ void init_mhmmscan_options(MHMMSCAN_OPTIONS_T *options) {
   options->TEXT_STYLESHEET = "mcast-to-text.xsl";
   options->HTML_FILENAME = "mhmmscan.html";
   options->TEXT_FILENAME = "mhmmscan.txt";
+  options->BED_FILENAME = "mhmmscan.bed";
   options->GFF_FILENAME = "mhmmscan.gff";
   options->WIGGLE_FILENAME = "mhmmscan.wig";
   options->mhmmscan_filename = "mhmmscan.xml";
@@ -129,6 +130,8 @@ void init_mhmmscan_options(MHMMSCAN_OPTIONS_T *options) {
   options->diagram_stylesheet_local_path = NULL;
   options->gff_stylesheet_path = NULL;
   options->gff_stylesheet_local_path = NULL;
+  options->bed_stylesheet_path = NULL;
+  options->bed_stylesheet_local_path = NULL;
   options->html_stylesheet_path = NULL;
   options->html_stylesheet_local_path = NULL;
   options->text_stylesheet_path = NULL;
@@ -154,6 +157,9 @@ void cleanup_mhmmscan_options(MHMMSCAN_OPTIONS_T *options) {
   myfree(options->text_path);
   myfree(options->text_stylesheet_path);
   myfree(options->text_stylesheet_local_path);
+  myfree(options->bed_path);
+  myfree(options->bed_stylesheet_path);
+  myfree(options->bed_stylesheet_local_path);
   myfree(options->wiggle_path);
   myfree(options->wiggle_stylesheet_path);
   myfree(options->wiggle_stylesheet_local_path);

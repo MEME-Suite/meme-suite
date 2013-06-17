@@ -81,6 +81,7 @@ ETCFILES = \
   mcast-to-gff3.xsl \
   mcast-to-html.xsl \
   mcast-to-text.xsl \
+  mcast-to-bed.xsl \
   mcast-to-wiggle.xsl \
   meme.css \
   meme-chip_template.html \

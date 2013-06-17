@@ -42,18 +42,6 @@ AC_CHECK_LIB([m],
              [isnan, sqrt, log, exp, fabs, pow, floor, ceil], 
              [], 
              [AC_MSG_WARN([Math library not found])])
-AC_CHECK_LIB([xml2], 
-             [xmlParseFile], 
-             [], 
-             [AC_MSG_WARN([XML2 library not found])])
-AC_CHECK_LIB([xslt], 
-             [xsltParseStylesheetFile], 
-             [], 
-             [AC_MSG_WARN([XSLT library not found])])
-AC_CHECK_LIB([exslt], 
-             [exsltRegisterAll], 
-             [], 
-             [AC_MSG_WARN([EXSLT library not found])])
 AC_CHECK_LIB([z], 
              [compress], 
              [], 
