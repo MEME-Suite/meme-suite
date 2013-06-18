@@ -1293,8 +1293,6 @@ void calc_pq_values (
   sort_array(FALSE, sampled_pvalues);
 
   // Calculate p-values for the stored scores.
-  // This array does come to us sorted.
-  ARRAY_T *pvalues = allocate_array(num_matches);
   for (i = 0; i < num_matches; ++i) {
     if (matches[i]) {
       // We fit the score distribution using (score - dp_thresh)
@@ -1306,13 +1304,26 @@ void calc_pq_values (
       double pvalue = evd_set_pvalue(score, t_or_gc, q, *evd_set);
       set_mcast_match_pvalue(pvalue, matches[i]);
       set_mcast_match_evalue(n * pvalue, matches[i]);
+    }
+  }
+
+
+  // The matches came sorted by score, but because we're stratifying scores
+  // by GC content we may not be in p-value order so we have to explicitly
+  // sort by p-values.
+  qsort(matches, num_matches, sizeof(MCAST_MATCH_T*), rev_compare_mcast_match_pvalues);
+
+  // Create a simple array of pvalues in the same order as the matches.
+  ARRAY_T *pvalues = allocate_array(num_matches);
+  for (i = 0; i < num_matches; ++i) {
+    if (matches[i]) {
+      double pvalue = get_mcast_match_pvalue(matches[i]);
       set_array_item(i, pvalue, pvalues);
     }
   }
 
   // Calculate q-values.
   /* FIXME CEG turn q-values back on when done debugging pvalues! */
-  /*
   compute_qvalues(
     FALSE, // Don't stop with FDR
     TRUE, // Try to esimate pi0
@@ -1325,7 +1336,6 @@ void calc_pq_values (
     pvalues,
     sampled_pvalues
   );
-  */
 
   // The pvalues array now contains the qvalues
   // Transfer them to the matches.
