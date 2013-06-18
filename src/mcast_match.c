@@ -323,16 +323,16 @@ double get_mcast_match_pvalue(MCAST_MATCH_T *match) {
  * less than, equal to, or greater than the p-value of the 2nd argument.
  *
  ***********************************************************************/
-int rev_compare_mcast_match_pvalues(void *param1, void *param2) {
+int rev_compare_mcast_match_pvalues(const void *param1, const void *param2) {
 
-  MCAST_MATCH_T *match1 = (MCAST_MATCH_T *) param1;
-  MCAST_MATCH_T *match2 = (MCAST_MATCH_T *) param2;
+  MCAST_MATCH_T *match1 = *((MCAST_MATCH_T **) param1);
+  MCAST_MATCH_T *match2 = *((MCAST_MATCH_T **) param2);
 
   if (match1->pvalue < match2->pvalue) {
-    return 1;
+    return -1;
   }
   else if (match1->pvalue > match2->pvalue) {
-    return -1;
+    return 1;
   }
   else {
     return 0;

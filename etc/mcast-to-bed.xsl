@@ -24,6 +24,12 @@
    <xsl:text>&#9;</xsl:text>
    <!-- end -->
    <xsl:value-of select="@stop"/>
+   <xsl:text>&#9;</xsl:text>
+   <!-- name -->
+   <xsl:value-of select="@cluster-id"/>
+   <xsl:text>&#9;</xsl:text>
+   <!-- 1000 * q-value -->
+   <xsl:value-of select="1000 * number(@qvalue)"/>
    <xsl:text>&#10;</xsl:text>
   </xsl:template>
 
