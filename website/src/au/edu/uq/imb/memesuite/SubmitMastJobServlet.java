@@ -15,6 +15,7 @@ public class SubmitMastJobServlet extends SubmitJobServlet<SubmitMastJobServlet.
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplFoot;
   private HTMLTemplate tmplVerify;
+  private HTMLTemplate tmplInputMotifs;
   
   protected static class Data {
     public String email;
@@ -33,10 +34,18 @@ public class SubmitMastJobServlet extends SubmitJobServlet<SubmitMastJobServlet.
     this.tmplMain = cache.loadAndCache("/WEB-INF/templates/mast.tmpl");
     this.tmplFoot = cache.loadAndCache("/WEB-INF/templates/footer.tmpl");
     this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/mast_verify.tmpl");
+    this.tmplInputMotifs = cache.loadAndCache("/WEB-INF/templates/input_motifs.tmpl");
   }
 
   @Override
   protected void displayForm(HttpServletRequest request, HttpServletResponse response) throws IOException {
+    HTMLSub motifs = this.tmplInputMotifs.getSubtemplate("input").toSub();
+    motifs.set("prefix", "motifs");
+    motifs.empty("text_option_selected");
+    motifs.set("file_option_selected", "selected");
+    motifs.empty("db_options"); // don't show databases
+    motifs.empty("embed_option");// for now hide embed option
+    motifs.empty("embed_section");
     HTMLSub foot = this.tmplFoot.toSub();
     foot.set("version", this.version);
     foot.set("help_email", this.devContact);
@@ -44,6 +53,8 @@ public class SubmitMastJobServlet extends SubmitJobServlet<SubmitMastJobServlet.
     HTMLSub main = this.tmplMain.toSub();
     main.set("version", this.version);
     main.set("footer", foot);
+    main.set("motifs", motifs);
+    main.set("motif_help", this.tmplInputMotifs.getSubtemplate("help"));
     response.setContentType("text/html");
     main.output(response.getWriter());
   }

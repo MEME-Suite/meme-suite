@@ -1,0 +1,176 @@
+
+/* motif input rules */
+
+.pop_logo {
+  position:absolute;
+  z-index:1;
+  top:0px;
+  left:0px;
+  /* normally hide */
+  display: none;
+}
+
+/* show when the mouse is over the textarea and a logo exists to show */
+.pop_logo.mouseover.logo_exists {
+  display: block;
+}
+
+div.motif_input > select.motif_alphabet, 
+div.motif_input > div.editor,
+div.motif_input > input.motif_file, 
+div.motif_input > div.motif_embed {
+  /* hide until active */
+  display: none;
+}
+
+div.motif_input.text > select.motif_alphabet {
+  display: inline;
+}
+
+div.motif_input.text > div.editor {
+  display: block;
+}
+
+div.motif_input.file > input.motif_file {
+  display: inline;
+}
+
+div.motif_input.embed > div.motif_embed {
+  display: block;
+}
+
+
+/* motif editor rules */
+.editor {
+  overflow-y: auto;
+  border: 1px solid #999;
+  border-radius: 4px;
+  width: 400px;
+  max-height: 300px;
+  /* hide until active */
+  visibility: none;
+  background: #E4ECEC;
+}
+.editor.active {
+  visibility: visible;
+}
+span.editor {
+  display: inline-block;
+}
+div.editor {
+  margin-top: 1px;
+  display: block;
+}
+.editor > div {
+  position: relative;
+  display: inline-block;
+  min-width: 100%;
+  background: #E4ECEC;
+}
+.editor > div > textarea, .editor > div > pre {
+  margin: 0;
+  outline: 0;
+  border: 0;
+  padding: 5px 10px;
+  padding-bottom: 13px;
+  background: transparent;
+  font: 400 13px/16px monospace;
+  text-transform: uppercase;
+  /* turn off wrap as it doesn't make sense for motifs */
+  white-space: pre;
+  word-wrap: normal;
+}
+.editor > div > textarea {
+  /* The border-box box model is used to allow
+   * padding whilst still keeping the overall width
+   * at exactly that of the containing element.
+   */
+  -webkit-box-sizing: border-box;
+     -moz-box-sizing: border-box;
+      -ms-box-sizing: border-box;
+          box-sizing: border-box;
+  width: 100%;
+  /* Hide any scrollbars */
+  overflow: hidden;
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  /* Remove WebKit user-resize widget */
+  resize: none;
+}
+.editor > div > pre {
+  display: block;
+  /* Hide the text; just using it for sizing */
+  color: rgba(0, 255, 0, 0);
+}
+/*
+ * this box surrounds a motif, unfortunately we can't give it a border directly
+ * as it will throw off the layout of the hidden pre
+ */
+div.motif_box {
+  position: relative;
+  margin: 0;
+  outline: 0;
+  border: 0;
+  padding: 0;
+  display: inline-block;
+}
+
+div.motif_bracket_left {
+  position: absolute;
+  top: -1px;
+  padding: 1px;
+  left: -6px;
+  width: 3px;
+  height: 100%;
+  border: 1px solid #008F8F;
+  border-right-style: none;
+}
+
+div.motif_bracket_right {
+  position: absolute;
+  top: -1px;
+  padding: 1px;
+  right: -10px;
+  width: 3px;
+  height: 100%;
+  border: 1px solid #008F8F;
+  border-left-style: none;
+}
+
+span.token {
+  position: relative;
+  margin: 0;
+  outline: 0;
+  border: 0;
+  padding: 0;
+}
+
+span.token.error {
+  background: red;
+}
+
+span.token.warn {
+  background: yellow;
+}
+
+div.indicator {
+  position: absolute;
+  font-size: 8px;
+  color: red;
+  font-family: sans-serif;
+}
+
+div.indicator.east {
+  top: 0;
+  left: 100%;
+  margin-left: 11px;
+}
+
+div.indicator.south {
+  top: 100%;
+  margin-top: -5px;
+  right: 0;
+}
+

@@ -622,6 +622,87 @@ Pspm.prototype.as_pssm = function(alphabet, pseudo) {
   return out;
 };
 
+Pspm.prototype.as_meme = function(options) {
+  var with_header, with_pspm, with_pssm, version, alphabet, bg_source, pseudocount, strands;
+  var out, alen, i;
+  // get the options
+  if (typeof options !== "object" || options === null) {
+    options = {};
+  }
+  with_header = (typeof options["with_header"] === "boolean" ? options["with_header"] : false);
+  with_pspm = (typeof options["with_pspm"] === "boolean" ? options["with_pspm"] : false);
+  with_pssm = (typeof options["with_pssm"] === "boolean" ? options["with_pssm"] : false);
+  if (!with_pspm && !with_pssm) with_pspm = true;
+  if (with_header) {
+    if (typeof options["version"] === "string" && /^\d+(?:\.\d+){0,2}$/.test(options["version"])) {
+      version = options["version"];
+    } else if (typeof options["version"] === "number") {
+      version = options["version"].toFixed(0);
+    } else {
+      version = "4";
+    }
+    if (typeof options["strands"] === "number" && options["strands"] === 1) {
+      strands = 1;
+    } else {
+      strands = 2;
+    }
+    if (typeof options["bg_source"] === "string") {
+      bg_source = options["bg_source"];
+    } else {
+      bg_source = "unknown source";
+    }
+  }
+  if (with_header || with_pssm) {
+    if (typeof options["alphabet"] === "object" && options["alphabet"] != null
+        && options["alphabet"] instanceof Alphabet) {
+      alphabet = options["alphabet"];
+    } else {
+      alphabet = (this.get_alph_length() == 4 ? 
+          new Alphabet("ACGT") : new Alphabet("ACDEFGHIKLMNPQRSTVWY"));
+      bg_source = "uniform distribution";
+    }
+  }
+  if (with_pssm) {
+    if (typeof options["pseudocount"] === "number") {
+      pseudocount = options["pseudocount"];
+    } else {
+      pseudocount = 0.01; // used by MEME to generate PSSMs from PSPMs
+    }
+  }
+  // now create the output
+  out = "";
+  if (with_header) {
+    out = "MEME version " + version + "\n\n";
+    out += "ALPHABET= " + alphabet.get_letters().toUpperCase() + "\n\n";
+    if (alphabet.is_dna()) { // assume DNA has both strands unless otherwise specified
+      out += "strands: " + (strands === 1 ? "+" : "+ -") + "\n\n";
+    }
+    out += "Background letter frequencies (from " + bg_source + "):\n";
+    alen = alphabet.get_size();
+    for (i = 0; i < alen; i++) {
+      if (i !== 0) {
+        if (i % 9 === 0) { // maximum of nine entries per line
+          out += "\n";
+        } else {
+          out += " ";
+        }
+      }
+      out += alphabet.get_letter(i) + " " + alphabet.get_bg_freq(i).toFixed(3);
+    }
+  }
+  out += "\n\n";
+  out += "MOTIF " + this.name;
+  if (with_pspm) {
+    out += "\n\n";
+    out += this.as_pspm();
+  }
+  if (with_pssm) {
+    out += "\n\n";
+    out += this.as_pssm(alphabet, pseudocount);
+  }
+  return out;
+}
+
 Pspm.prototype.as_minimal_meme = function(version, alphabet, options) {
   "use strict";
   function format_matrix(matrix, pad) {

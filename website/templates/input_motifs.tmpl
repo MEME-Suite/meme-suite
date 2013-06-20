@@ -1,0 +1,77 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Motif Input Template</title>
+    <link href="../doc/css/style.css" rel="stylesheet" type="text/css">
+    <link href="../css/input_motifs.css" rel="stylesheet" type="text/css">
+    <script src="../doc/js/utilities.js"></script>
+    <script src="../doc/js/motif_logo.js"></script>
+    <script src="../js/input_motifs.js"></script>
+  </head>
+  <body>
+    <div class="pop_content" id="pop_${prefix}">
+      <p>Information about the motif field would be displayed here.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <!--{help}-->
+    <div class="pop_content" id="pop_input_motifs">
+      <p>This input accepts motifs.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <!--{/help}-->
+    <!--{input}-->
+          <!-- ${prefix} -->
+          <h2 class="meme"><!--{title}-->Input the motifs<!--{/title}--></h2>
+          <div class="subcontent">
+            <h4 class="meme"><!--{subtitle}-->Enter motifs you wish to find<!--{/subtitle}-->
+            <div class="help" onclick="help_popup(this, 'pop_${prefix}')"></div></h4>
+            <div class="motif_input">
+              <select class="motif_source" name="${prefix}_source">
+                <optgroup label="User supplied">
+                  <option value="text" ${text_option_selected}>Type in motifs</option>
+                  <option value="file" ${file_option_selected}>Upload motifs</option>
+                  <!--{embed_option}-->
+                  <option value="embed">Submitted motifs</option>
+                  <!--{/embed_option}-->
+                </optgroup>
+                <!--{db_options}-->
+                <optgroup label="Databases">
+                  <!--{db_option}-->
+                  <option value="${id}" ${selected}>${name}</option>
+                  <!--{/db_option}-->
+                </optgroup>
+                <!--{/db_options}-->
+              </select>
+              <select class="motif_alphabet" name="${prefix}_alphabet">
+                <!--{alphabet_dna_option}-->
+                <option value="dna">DNA / RNA</option>
+                <!--{/alphabet_dna_option}-->
+                <!--{alphabet_protein_option}-->
+                <option value="protein">Protein</option>
+                <!--{/alphabet_protein_option}-->
+              </select>
+              <input class="motif_file meme" type="file" name="${prefix}_file">
+              <div class="help" onclick="help_popup(this, 'pop_input_motifs')"></div>
+              <div class="editor">
+                <input type="hidden" name="${prefix}_text">
+                <div>
+                  <pre><span></span><br></pre>
+                  <textarea spellcheck="false" wrap="off"></textarea>
+                </div>
+              </div>
+              <!--{embed_section}-->
+              <div class="motif_embed">
+                <input type="hidden" name="${prefix}_embed">
+              </div>
+              <!--{/embed_section}-->
+            </div>
+          </div>
+          <!-- /${prefix} -->
+    <!--{/input}-->
+    <!--{activator}-->
+    <script>MotifInput.activate_all();</script>
+    <!--{/activator}-->
+  </body>
+</html>
+
