@@ -3,11 +3,10 @@ package au.edu.uq.imb.memesuite.tests;
 import static org.junit.Assert.*;
 
 import org.junit.Test;
-import org.junit.Ignore;
 import org.junit.runner.RunWith;
 import org.junit.runners.JUnit4;
 
-import au.edu.uq.imb.memesuite.BMString;
+import au.edu.uq.imb.memesuite.util.BMString;
 
 import java.util.Random;
 

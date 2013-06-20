@@ -21,6 +21,7 @@ syntax: regexp
 ^config\.h\.in$
 ^config\.status$
 ^configure$
+^\.idea/.*
 ^libtool$
 ^meme_\d+\.\d+\.\d+\.war$
 ^meme_\d+\.\d+\.\d+\.tar\.gz$

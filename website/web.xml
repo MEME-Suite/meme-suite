@@ -5,12 +5,12 @@
   xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_3_0.xsd">
 
   <listener>
-    <listener-class>au.edu.uq.imb.memesuite.ConfigurationLoader</listener-class>
+    <listener-class>au.edu.uq.imb.memesuite.servlet.ConfigurationLoader</listener-class>
   </listener>
 
   <servlet>
     <servlet-name>SubmitMemeJob</servlet-name>
-    <servlet-class>au.edu.uq.imb.memesuite.SubmitMemeJobServlet</servlet-class>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.SubmitMemeJobServlet</servlet-class>
     <multipart-config>
       <location>/tmp</location>
       <max-file-size>2097152</max-file-size> <!-- 2MB -->
@@ -21,7 +21,7 @@
 
   <servlet>
     <servlet-name>SubmitMastJob</servlet-name>
-    <servlet-class>au.edu.uq.imb.memesuite.SubmitMastJobServlet</servlet-class>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.SubmitMastJobServlet</servlet-class>
     <multipart-config>
       <location>/tmp</location>
       <max-file-size>2097152</max-file-size> <!-- 2MB -->
@@ -32,7 +32,7 @@
 
   <servlet>
     <servlet-name>SubmitTomtomJob</servlet-name>
-    <servlet-class>au.edu.uq.imb.memesuite.SubmitTomtomJobServlet</servlet-class>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.SubmitTomtomJobServlet</servlet-class>
     <multipart-config>
       <location>/tmp</location>
       <max-file-size>2097152</max-file-size> <!-- 2MB -->
@@ -43,7 +43,7 @@
 
   <servlet>
     <servlet-name>SubmitGomoJob</servlet-name>
-    <servlet-class>au.edu.uq.imb.memesuite.SubmitGomoJobServlet</servlet-class>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.SubmitGomoJobServlet</servlet-class>
     <multipart-config>
       <location>/tmp</location>
       <max-file-size>2097152</max-file-size> <!-- 2MB -->
@@ -54,7 +54,7 @@
 
   <servlet>
     <servlet-name>SubmitGlam2Job</servlet-name>
-    <servlet-class>au.edu.uq.imb.memesuite.SubmitGlam2JobServlet</servlet-class>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.SubmitGlam2JobServlet</servlet-class>
     <multipart-config>
       <location>/tmp</location>
       <max-file-size>2097152</max-file-size> <!-- 2MB -->
@@ -65,7 +65,7 @@
 
   <servlet>
     <servlet-name>SubmitGlam2scanJob</servlet-name>
-    <servlet-class>au.edu.uq.imb.memesuite.SubmitGlam2scanJobServlet</servlet-class>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.SubmitGlam2scanJobServlet</servlet-class>
     <multipart-config>
       <location>/tmp</location>
       <max-file-size>2097152</max-file-size> <!-- 2MB -->
@@ -76,7 +76,7 @@
 
   <servlet>
     <servlet-name>SubmitFimoJob</servlet-name>
-    <servlet-class>au.edu.uq.imb.memesuite.SubmitFimoJobServlet</servlet-class>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.SubmitFimoJobServlet</servlet-class>
     <multipart-config>
       <location>/tmp</location>
       <max-file-size>2097152</max-file-size> <!-- 2MB -->
@@ -87,7 +87,7 @@
 
   <servlet>
     <servlet-name>SubmitMcastJob</servlet-name>
-    <servlet-class>au.edu.uq.imb.memesuite.SubmitMcastJobServlet</servlet-class>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.SubmitMcastJobServlet</servlet-class>
     <multipart-config>
       <location>/tmp</location>
       <max-file-size>2097152</max-file-size> <!-- 2MB -->
@@ -98,7 +98,7 @@
 
   <servlet>
     <servlet-name>SubmitMemechipJob</servlet-name>
-    <servlet-class>au.edu.uq.imb.memesuite.SubmitMemechipJobServlet</servlet-class>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.SubmitMemechipJobServlet</servlet-class>
     <multipart-config>
       <location>/tmp</location>
       <max-file-size>2097152</max-file-size> <!-- 2MB -->
@@ -109,7 +109,7 @@
 
   <servlet>
     <servlet-name>SubmitSpamoJob</servlet-name>
-    <servlet-class>au.edu.uq.imb.memesuite.SubmitSpamoJobServlet</servlet-class>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.SubmitSpamoJobServlet</servlet-class>
     <multipart-config>
       <location>/tmp</location>
       <max-file-size>2097152</max-file-size> <!-- 2MB -->
@@ -120,7 +120,7 @@
 
   <servlet>
     <servlet-name>SubmitDremeJob</servlet-name>
-    <servlet-class>au.edu.uq.imb.memesuite.SubmitDremeJobServlet</servlet-class>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.SubmitDremeJobServlet</servlet-class>
     <multipart-config>
       <location>/tmp</location>
       <max-file-size>83886080</max-file-size> <!-- 80MB -->
@@ -131,7 +131,7 @@
 
   <servlet>
     <servlet-name>SubmitCentrimoJob</servlet-name>
-    <servlet-class>au.edu.uq.imb.memesuite.SubmitCentrimoJobServlet</servlet-class>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.SubmitCentrimoJobServlet</servlet-class>
     <multipart-config>
       <location>/tmp</location>
       <max-file-size>2097152</max-file-size> <!-- 2MB -->
@@ -142,7 +142,7 @@
 
   <servlet>
     <servlet-name>SubmitAmeJob</servlet-name>
-    <servlet-class>au.edu.uq.imb.memesuite.SubmitAmeJobServlet</servlet-class>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.SubmitAmeJobServlet</servlet-class>
     <multipart-config>
       <location>/tmp</location>
       <max-file-size>2097152</max-file-size> <!-- 2MB -->

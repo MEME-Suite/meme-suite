@@ -3,11 +3,10 @@ package au.edu.uq.imb.memesuite.tests;
 import static org.junit.Assert.*;
 
 import org.junit.Test;
-import org.junit.Ignore;
 import org.junit.runner.RunWith;
 import org.junit.runners.JUnit4;
 
-import au.edu.uq.imb.memesuite.Alphabet;
+import au.edu.uq.imb.memesuite.data.Alphabet;
 
 @RunWith(JUnit4.class)
 public class TestAlphabet {

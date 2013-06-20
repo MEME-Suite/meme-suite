@@ -10,18 +10,16 @@ import java.io.IOException;
 import java.io.Reader;
 import java.io.StringReader;
 import java.io.StringWriter;
-import java.io.Writer;
 import java.util.List;
 import java.util.ArrayList;
 
 
-import au.edu.uq.imb.memesuite.Alphabet;
-import au.edu.uq.imb.memesuite.FastaException;
-import au.edu.uq.imb.memesuite.FastaHandler;
-import au.edu.uq.imb.memesuite.FastaParser;
-import au.edu.uq.imb.memesuite.FastaWriter;
-import au.edu.uq.imb.memesuite.FeedbackHandler;
-import au.edu.uq.imb.memesuite.SequenceStat;
+import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.io.fasta.FastaException;
+import au.edu.uq.imb.memesuite.io.fasta.FastaParser;
+import au.edu.uq.imb.memesuite.io.fasta.FastaWriter;
+import au.edu.uq.imb.memesuite.servlet.util.FeedbackHandler;
+import au.edu.uq.imb.memesuite.data.SequenceStats;
 
 
 @RunWith(JUnit4.class)
@@ -34,7 +32,7 @@ public class TestFastaParser {
     Reader source = new StringReader(EMPTY_FASTA_IN);
     StringWriter sink = new StringWriter();
     FeedbackRecorder feedback = new FeedbackRecorder();
-    SequenceStat stat = new SequenceStat();
+    SequenceStats stat = new SequenceStats();
     FastaWriter writer = new FastaWriter(feedback, "test", sink, 100, 0, 0, false, stat);
     // now do the parsing
     FastaParser.parse(source, writer);
@@ -64,7 +62,7 @@ public class TestFastaParser {
     Reader source = new StringReader(SINGLE_FASTA_IN);
     StringWriter sink = new StringWriter();
     FeedbackRecorder feedback = new FeedbackRecorder();
-    SequenceStat stat = new SequenceStat();
+    SequenceStats stat = new SequenceStats();
     FastaWriter writer = new FastaWriter(feedback, "test", sink, 100, 0, 0, false, stat);
     // now do the parsing
     FastaParser.parse(source, writer);
