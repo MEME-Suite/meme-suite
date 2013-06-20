@@ -19,6 +19,7 @@ import au.edu.uq.imb.memesuite.io.fasta.FastaException;
 import au.edu.uq.imb.memesuite.io.fasta.FastaParser;
 import au.edu.uq.imb.memesuite.io.fasta.FastaWriter;
 import au.edu.uq.imb.memesuite.servlet.util.FeedbackHandler;
+import au.edu.uq.imb.memesuite.servlet.util.helper.FeedbackFastaWriter;
 import au.edu.uq.imb.memesuite.data.SequenceStats;
 
 
@@ -33,7 +34,7 @@ public class TestFastaParser {
     StringWriter sink = new StringWriter();
     FeedbackRecorder feedback = new FeedbackRecorder();
     SequenceStats stat = new SequenceStats();
-    FastaWriter writer = new FastaWriter(feedback, "test", sink, 100, 0, 0, false, stat);
+    FeedbackFastaWriter writer = new FeedbackFastaWriter(feedback, "test", sink, 100, 0, 0, false, stat);
     // now do the parsing
     FastaParser.parse(source, writer);
     // now test the outputs
@@ -63,7 +64,7 @@ public class TestFastaParser {
     StringWriter sink = new StringWriter();
     FeedbackRecorder feedback = new FeedbackRecorder();
     SequenceStats stat = new SequenceStats();
-    FastaWriter writer = new FastaWriter(feedback, "test", sink, 100, 0, 0, false, stat);
+    FeedbackFastaWriter writer = new FeedbackFastaWriter(feedback, "test", sink, 100, 0, 0, false, stat);
     // now do the parsing
     FastaParser.parse(source, writer);
     // now test the outputs

@@ -2,7 +2,7 @@ package au.edu.uq.imb.memesuite.data;
 
 import au.edu.uq.imb.memesuite.util.SampleStats;
 
-public class MotifStats {
+public class MotifStats implements MotifInfo {
   private boolean frozen;
   private Alphabet alphabet;
   private SampleStats stats;
