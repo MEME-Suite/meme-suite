@@ -15,7 +15,7 @@ import javax.servlet.http.*;
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
 
-public class SubmitAmeJobServlet extends SubmitJobServlet<SubmitAmeJobServlet.Data> {
+public class Ame extends SubmitJob<Ame.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplFoot;
   private HTMLTemplate tmplVerify;
@@ -25,7 +25,7 @@ public class SubmitAmeJobServlet extends SubmitJobServlet<SubmitAmeJobServlet.Da
 
   }
 
-  public SubmitAmeJobServlet() {
+  public Ame() {
     super("AME");
   }
 

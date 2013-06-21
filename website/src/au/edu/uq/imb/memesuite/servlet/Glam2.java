@@ -19,7 +19,7 @@ import javax.servlet.http.*;
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
 
-public class SubmitGlam2JobServlet extends SubmitJobServlet<SubmitGlam2JobServlet.Data> {
+public class Glam2 extends SubmitJob<Glam2.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplFoot;
   private HTMLTemplate tmplVerify;
@@ -43,7 +43,7 @@ public class SubmitGlam2JobServlet extends SubmitJobServlet<SubmitGlam2JobServle
     public boolean embed;
   }
 
-  public SubmitGlam2JobServlet() {
+  public Glam2() {
     super("GLAM2");
   }
 

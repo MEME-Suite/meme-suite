@@ -19,7 +19,7 @@ import javax.servlet.http.*;
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
 
-public class SubmitDremeJobServlet extends SubmitJobServlet<SubmitDremeJobServlet.Data> {
+public class Dreme extends SubmitJob<Dreme.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplFoot;
   private HTMLTemplate tmplVerify;
@@ -34,7 +34,7 @@ public class SubmitDremeJobServlet extends SubmitJobServlet<SubmitDremeJobServle
     public boolean norc;
   }
 
-  public SubmitDremeJobServlet() {
+  public Dreme() {
     super("DREME");
   }
 

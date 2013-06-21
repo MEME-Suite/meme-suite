@@ -43,7 +43,7 @@ import edu.sdsc.nbcr.opal.JobInputType;
 import edu.sdsc.nbcr.opal.JobSubOutputType;
 import edu.sdsc.nbcr.opal.StatusOutputType;
 
-public abstract class SubmitJobServlet<E> extends HttpServlet {
+public abstract class SubmitJob<E> extends HttpServlet {
   private String serviceName;
   private HTMLTemplate tmplWhine;
   private HTMLTemplate tmplVerify;
@@ -57,7 +57,7 @@ public abstract class SubmitJobServlet<E> extends HttpServlet {
   protected String contact;
   protected String devContact;
 
-  public SubmitJobServlet(String serviceName) {
+  public SubmitJob(String serviceName) {
     this.serviceName = serviceName;
   }
 
@@ -300,7 +300,7 @@ public abstract class SubmitJobServlet<E> extends HttpServlet {
   public void doPost(HttpServletRequest request, HttpServletResponse response) 
       throws IOException, ServletException {
     if (request.getParameter("search") != null) {
-      SubmitJobServlet.JobFeedback feedback = this.new JobFeedback(); 
+      SubmitJob.JobFeedback feedback = this.new JobFeedback();
       E data = checkParameters(feedback, request);
       try {
         if (!feedback.hasErrors()) {
@@ -333,7 +333,7 @@ public abstract class SubmitJobServlet<E> extends HttpServlet {
     private List<HTMLSub> feedback;
 
     public JobFeedback() {
-      this.tmplMessage = SubmitJobServlet.this.tmplWhine.getSubtemplate("message");
+      this.tmplMessage = SubmitJob.this.tmplWhine.getSubtemplate("message");
       this.feedback = new ArrayList<HTMLSub>();
     }
 
@@ -347,7 +347,7 @@ public abstract class SubmitJobServlet<E> extends HttpServlet {
 
     public void displayErrors(HttpServletResponse response) throws IOException {
       response.setContentType("text/html");
-      SubmitJobServlet.this.tmplWhine.toSub().set("message", feedback).output(
+      SubmitJob.this.tmplWhine.toSub().set("message", feedback).output(
           response.getWriter());
     }
   }

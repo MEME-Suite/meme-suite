@@ -15,7 +15,7 @@ import javax.servlet.http.*;
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
 
-public class SubmitFimoJobServlet extends SubmitJobServlet<SubmitFimoJobServlet.Data> {
+public class Spamo extends SubmitJob<Spamo.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplFoot;
   private HTMLTemplate tmplVerify;
@@ -25,8 +25,8 @@ public class SubmitFimoJobServlet extends SubmitJobServlet<SubmitFimoJobServlet.
 
   }
 
-  public SubmitFimoJobServlet() {
-    super("FIMO");
+  public Spamo() {
+    super("SPAMO");
   }
 
   @Override
@@ -34,9 +34,9 @@ public class SubmitFimoJobServlet extends SubmitJobServlet<SubmitFimoJobServlet.
     super.init();
     // load the template
     HTMLTemplateCache cache = (HTMLTemplateCache)this.getServletContext().getAttribute("au.edu.uq.imb.memesuite.cache");
-    this.tmplMain = cache.loadAndCache("/WEB-INF/templates/fimo.tmpl");
+    this.tmplMain = cache.loadAndCache("/WEB-INF/templates/spamo.tmpl");
     this.tmplFoot = cache.loadAndCache("/WEB-INF/templates/footer.tmpl");
-    this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/fimo_verify.tmpl");
+    this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/spamo_verify.tmpl");
   }
 
   @Override

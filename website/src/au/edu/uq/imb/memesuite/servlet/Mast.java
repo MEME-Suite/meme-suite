@@ -15,18 +15,19 @@ import javax.servlet.http.*;
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
 
-public class SubmitTomtomJobServlet extends SubmitJobServlet<SubmitTomtomJobServlet.Data> {
+public class Mast extends SubmitJob<Mast.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplFoot;
   private HTMLTemplate tmplVerify;
+  private HTMLTemplate tmplInputMotifs;
   
   protected static class Data {
     public String email;
 
   }
 
-  public SubmitTomtomJobServlet() {
-    super("TOMTOM");
+  public Mast() {
+    super("MAST");
   }
 
   @Override
@@ -34,42 +35,30 @@ public class SubmitTomtomJobServlet extends SubmitJobServlet<SubmitTomtomJobServ
     super.init();
     // load the template
     HTMLTemplateCache cache = (HTMLTemplateCache)this.getServletContext().getAttribute("au.edu.uq.imb.memesuite.cache");
-    this.tmplMain = cache.loadAndCache("/WEB-INF/templates/tomtom.tmpl");
+    this.tmplMain = cache.loadAndCache("/WEB-INF/templates/mast.tmpl");
     this.tmplFoot = cache.loadAndCache("/WEB-INF/templates/footer.tmpl");
-    this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/tomtom_verify.tmpl");
+    this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/mast_verify.tmpl");
+    this.tmplInputMotifs = cache.loadAndCache("/WEB-INF/templates/input_motifs.tmpl");
   }
 
   @Override
   protected void displayForm(HttpServletRequest request, HttpServletResponse response) throws IOException {
-    //TODO parse inline motifs
-    int inlineCount = 0;
-    String inlineName = "";
-    String inlineMotifs = "";
-
+    HTMLSub motifs = this.tmplInputMotifs.getSubtemplate("input").toSub();
+    motifs.set("prefix", "motifs");
+    motifs.empty("text_option_selected");
+    motifs.set("file_option_selected", "selected");
+    motifs.empty("db_options"); // don't show databases
+    motifs.empty("embed_option");// for now hide embed option
+    motifs.empty("embed_section");
     HTMLSub foot = this.tmplFoot.toSub();
     foot.set("version", this.version);
     foot.set("help_email", this.devContact);
     foot.set("help_email_enc", escapeHTML(this.devContact));
-
     HTMLSub main = this.tmplMain.toSub();
     main.set("version", this.version);
     main.set("footer", foot);
-
-    if (inlineCount > 0) {
-      main.set("consensus_div_display", "none");
-      HTMLSub inline = main.getSub("inline_motifs_section");
-      inline.set("count", inlineCount);
-      inline.set("name", inlineName);
-      inline.set("motifs", inlineMotifs);
-    } else {
-      main.empty("choose_inline_section", "inline_motifs_section");
-      main.set("consensus_radio_tag", "checked");
-      main.set("consensus_div_display", "block");
-    }
-
-    //TODO load/set motif dbs
-    main.set("dbs", "");
-
+    main.set("motifs", motifs);
+    main.set("motif_help", this.tmplInputMotifs.getSubtemplate("help"));
     response.setContentType("text/html");
     main.output(response.getWriter());
   }
@@ -105,4 +94,3 @@ public class SubmitTomtomJobServlet extends SubmitJobServlet<SubmitTomtomJobServ
 
   }
 }
-

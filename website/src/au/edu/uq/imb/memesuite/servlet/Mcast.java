@@ -15,7 +15,7 @@ import javax.servlet.http.*;
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
 
-public class SubmitMcastJobServlet extends SubmitJobServlet<SubmitMcastJobServlet.Data> {
+public class Mcast extends SubmitJob<Mcast.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplFoot;
   private HTMLTemplate tmplVerify;
@@ -25,7 +25,7 @@ public class SubmitMcastJobServlet extends SubmitJobServlet<SubmitMcastJobServle
 
   }
 
-  public SubmitMcastJobServlet() {
+  public Mcast() {
     super("MCAST");
   }
 

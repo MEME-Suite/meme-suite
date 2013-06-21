@@ -15,7 +15,7 @@ import javax.servlet.http.*;
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
 
-public class SubmitCentrimoJobServlet extends SubmitJobServlet<SubmitCentrimoJobServlet.Data> {
+public class Glam2scan extends SubmitJob<Glam2scan.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplFoot;
   private HTMLTemplate tmplVerify;
@@ -25,8 +25,8 @@ public class SubmitCentrimoJobServlet extends SubmitJobServlet<SubmitCentrimoJob
 
   }
 
-  public SubmitCentrimoJobServlet() {
-    super("CENTRIMO");
+  public Glam2scan() {
+    super("GLAM2SCAN");
   }
 
   @Override
@@ -34,9 +34,9 @@ public class SubmitCentrimoJobServlet extends SubmitJobServlet<SubmitCentrimoJob
     super.init();
     // load the template
     HTMLTemplateCache cache = (HTMLTemplateCache)this.getServletContext().getAttribute("au.edu.uq.imb.memesuite.cache");
-    this.tmplMain = cache.loadAndCache("/WEB-INF/templates/centrimo.tmpl");
+    this.tmplMain = cache.loadAndCache("/WEB-INF/templates/glam2scan.tmpl");
     this.tmplFoot = cache.loadAndCache("/WEB-INF/templates/footer.tmpl");
-    this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/centrimo_verify.tmpl");
+    this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/glam2scan_verify.tmpl");
   }
 
   @Override

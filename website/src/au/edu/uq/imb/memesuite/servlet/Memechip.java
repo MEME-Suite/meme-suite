@@ -15,7 +15,7 @@ import javax.servlet.http.*;
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
 
-public class SubmitMemechipJobServlet extends SubmitJobServlet<SubmitMemechipJobServlet.Data> {
+public class Memechip extends SubmitJob<Memechip.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplFoot;
   private HTMLTemplate tmplVerify;
@@ -25,7 +25,7 @@ public class SubmitMemechipJobServlet extends SubmitJobServlet<SubmitMemechipJob
 
   }
 
-  public SubmitMemechipJobServlet() {
+  public Memechip() {
     super("MEMECHIP");
   }
 

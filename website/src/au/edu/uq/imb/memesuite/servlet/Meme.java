@@ -19,7 +19,7 @@ import javax.servlet.http.*;
 
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
-public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.Data> {
+public class Meme extends SubmitJob<Meme.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplFoot;
   private HTMLTemplate tmplVerify;
@@ -41,7 +41,7 @@ public class SubmitMemeJobServlet extends SubmitJobServlet<SubmitMemeJobServlet.
     public boolean norc;
   }
 
-  public SubmitMemeJobServlet() {
+  public Meme() {
     super("MEME");
   }
 
