@@ -29,10 +29,14 @@
             <div class="motif_input">
               <select class="motif_source" name="${prefix}_source">
                 <optgroup label="User supplied">
-                  <option value="text" ${text_option_selected}>Type in motifs</option>
-                  <option value="file" ${file_option_selected}>Upload motifs</option>
+                  <!--{text_option}-->
+                  <option value="text" ${selected}>Type in motifs</option>
+                  <!--{/text_option}-->
+                  <!--{file_option}-->
+                  <option value="file" ${selected}>Upload motifs</option>
+                  <!--{/file_option}-->
                   <!--{embed_option}-->
-                  <option value="embed">Submitted motifs</option>
+                  <option value="embed" ${selected}>Submitted motifs</option>
                   <!--{/embed_option}-->
                 </optgroup>
                 <!--{db_options}-->
@@ -62,7 +66,7 @@
               </div>
               <!--{embed_section}-->
               <div class="motif_embed">
-                <input type="hidden" name="${prefix}_embed">
+                <input type="hidden" name="${prefix}_embed" value="${data}">
               </div>
               <!--{/embed_section}-->
             </div>

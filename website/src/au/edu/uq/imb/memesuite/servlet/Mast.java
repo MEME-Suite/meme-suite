@@ -1,9 +1,7 @@
 package au.edu.uq.imb.memesuite.servlet;
 
-import au.edu.uq.imb.memesuite.servlet.util.FeedbackHandler;
-import au.edu.uq.imb.memesuite.template.HTMLSub;
-import au.edu.uq.imb.memesuite.template.HTMLTemplate;
-import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
+import au.edu.uq.imb.memesuite.servlet.util.*;
+import au.edu.uq.imb.memesuite.template.*;
 
 import java.io.*;
 import java.util.*;
