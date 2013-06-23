@@ -28,6 +28,7 @@ syntax: regexp
 ^MemeSuite\.properties$
 ^stamp-h1$
 ^website\.mk$
+.*\.iml$
 
 # dir: doc
 # generated html
