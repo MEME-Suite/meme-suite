@@ -13,20 +13,24 @@ import java.util.Iterator;
 public class ListingTemplate implements Iterable<HTMLSub> {
   private DBList db;
   private HTMLTemplate template;
+  private boolean selectFirst;
   private long categoryId;
   private boolean shortOnly;
   private EnumSet<Alphabet> allowedAlphabets;
-  boolean setId;
-  boolean setName;
-  boolean setDesc;
+  boolean selectable;
+  boolean identifiable;
+  boolean nameable;
+  boolean descriable;
 
-  public ListingTemplate(DBList db, HTMLTemplate template,
-      long categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) {
+  public ListingTemplate(DBList db, HTMLTemplate template, boolean selectFirst,
+      long categoryId, boolean shortOnly,
+      EnumSet<Alphabet> allowedAlphabets) {
     this.db = db;
     this.template = template;
-    setId = template.containsSubtemplate("id");
-    setName = template.containsSubtemplate("name");
-    setDesc = template.containsSubtemplate("description");
+    selectable = template.containsSubtemplate("selected");
+    identifiable = template.containsSubtemplate("id");
+    nameable = template.containsSubtemplate("name");
+    descriable = template.containsSubtemplate("description");
   }
 
   @Override
@@ -36,9 +40,11 @@ public class ListingTemplate implements Iterable<HTMLSub> {
 
   private class ListingTemplateIterator implements Iterator<HTMLSub> {
     private DBList.ListingView view;
+    private boolean first;
 
     public ListingTemplateIterator() {
       view = db.getListings(categoryId, shortOnly, allowedAlphabets);
+      first = true;
     }
 
     @Override
@@ -51,10 +57,14 @@ public class ListingTemplate implements Iterable<HTMLSub> {
       HTMLSub listing = template.toSub();
       Listing data = view.next();
       if (data != null) {
-        if (setId) listing.set("id", data.getID());
-        if (setName) listing.set("name", data.getName());
-        if (setDesc) listing.set("description", data.getDescription());
+        if (selectFirst && first && selectable) {
+          listing.set("selected", "selected");
+        }
+        if (identifiable) listing.set("id", data.getID());
+        if (nameable) listing.set("name", data.getName());
+        if (descriable) listing.set("description", data.getDescription());
       }
+      first = false;
       return listing;
     }
 

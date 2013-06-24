@@ -107,6 +107,7 @@ public class InputMotifs {
   }
 
   public HTMLSub getInput(String prefix) {
+    boolean selectFirstDB = false;
     HTMLSub motifs = tmplInputMotifs.getSubtemplate("input").toSub();
     motifs.set("prefix", prefix);
     if (title != null) motifs.set("title", title);
@@ -134,13 +135,13 @@ public class InputMotifs {
         if (textMotifs != null) motifs.getSub("embed_option").set("selected", "selected");
         break;
       case DATABASE:
-        //TODO
+        selectFirstDB = true;
     }
     Long categoryId = getCategoryId();
     if (loadDBs && categoryId != null) {
       HTMLTemplate db_opt = tmplInputMotifs.getSubtemplate("input").
           getSubtemplate("db_options").getSubtemplate("db_option");
-      ListingTemplate listings = new ListingTemplate(db, db_opt,
+      ListingTemplate listings = new ListingTemplate(db, db_opt, selectFirstDB,
           categoryId, false, alphabets);
       motifs.getSub("db_options").set("db_option", listings);
     } else {
