@@ -182,26 +182,9 @@ spamo_config.xml: spamo_config.xml.in
 tomtom_config.xml: tomtom_config.xml.in
 	$(SED) $(SED_TOMTOM_OPAL) $(SED_VER) $? > $@
 
-DATABASE_INDEXES = \
-  fasta_db.index \
-  gomo_db.index \
-  motif_db.index
-
 DATABASE_FILES = \
   db_general.csv \
-  db_other_genomes.csv \
-  fasta_db.csv \
-  gomo_db.csv \
-  motif_db.csv \
-  $(DATABASE_INDEXES)
-
-# if database does not exist, create an empty one.
-%_db.csv:
-	touch $@
-
-# index the database
-%_db.index: %_db.csv
-	$(PERL) -I ../scripts/ -MCatList -e 'CatList::index_catlist_csv("$?", "$@")'
+  db_other_genomes.csv
 
 CLEANFILES = constants.js constants.xsl centrimo_config.xml delay_draw.js.xsl dreme-to-html.css.xsl \
              dreme-to-html.js.xsl dreme_config.xml fimo_config.xml \
@@ -210,8 +193,7 @@ CLEANFILES = constants.js constants.xsl centrimo_config.xml delay_draw.js.xsl dr
              mcast_config.xml meme.css.xsl meme_config.xml meme-chip_config.xml \
              motif_logo.js.xsl spamo-to-html.css.xsl \
              spamo-to-html.js.xsl spamo_config.xml spamo_graph.js.xsl \
-             tomtom_config.xml \
-             $(DATABASE_INDEXES)
+             tomtom_config.xml
 
 EXTRA_DIST = $(ETCFILES) \
              constants.js.in constants.xsl.in centrimo_config.xml.in db_general.csv \
