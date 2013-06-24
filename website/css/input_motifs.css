@@ -39,6 +39,9 @@ div.motif_input.embed > div.motif_embed {
   display: block;
 }
 
+div.motif_input.text > select.motif_source, div.motif_input.file > select.motif_source {
+  max-width: 10em;
+}
 
 /* motif editor rules */
 .editor {
