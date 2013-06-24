@@ -40,6 +40,7 @@ public class Mast extends SubmitJob<Mast.Data> {
     tmplFoot = cache.loadAndCache("/WEB-INF/templates/footer.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/mast_verify.tmpl");
     motifs = new InputMotifs(cache, db);
+    motifs.enableDBs(false);
   }
 
   @Override
