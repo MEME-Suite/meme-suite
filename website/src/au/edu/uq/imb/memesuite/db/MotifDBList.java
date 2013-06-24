@@ -2,16 +2,17 @@ package au.edu.uq.imb.memesuite.db;
 
 import java.io.*;
 import java.util.ArrayList;
-import java.util.Set;
 import java.util.EnumSet;
-import java.util.TreeSet;
 import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.regex.*;
 import java.sql.*;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.data.MotifStats;
 import au.edu.uq.imb.memesuite.servlet.util.helper.MotifValidator;
+import au.edu.uq.imb.memesuite.util.GlobFilter;
 import org.sqlite.*;
 
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.closeQuietly;
@@ -23,9 +24,12 @@ public class MotifDBList extends DBList {
   protected long refresh;
   protected volatile long lastRefresh;
 
+  protected static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.motifdb");
+
   protected MotifDBList(File db, File csv, File[] csvPaths, File motifsDir,
       long lastRefresh, long refresh) throws ClassNotFoundException {
     super(db);
+    this.csv = csv;
     this.csvPaths = csvPaths;
     this.motifsDir = motifsDir;
     this.lastRefresh = lastRefresh;
@@ -96,10 +100,10 @@ public class MotifDBList extends DBList {
   public MotifListing getMotifListing(long listingId) throws SQLException {
     this.refresh();
     Connection connection = null;
-    PreparedStatement stmt = null;
-    ResultSet rset = null;
     MotifListing motifList;
     try {
+      PreparedStatement stmt;
+      ResultSet rset;
       // create a database connection
       connection = ds.getConnection();
       // get the name and description
@@ -110,9 +114,7 @@ public class MotifDBList extends DBList {
       String name = rset.getString(1);
       String description = rset.getString(2);
       rset.close();
-      rset = null;
       stmt.close();
-      stmt = null;
       // get the motif files
       stmt = connection.prepareStatement(SQL.SELECT_MOTIFS_OF_LISTING);
       stmt.setLong(1, listingId);
@@ -133,9 +135,7 @@ public class MotifDBList extends DBList {
               minCols, maxCols, avgCols, stdDCols));
       }
       rset.close();
-      rset = null;
       stmt.close();
-      stmt = null;
       connection.close();
       connection = null;
       motifList = new MotifListing(name, description, files);
@@ -144,7 +144,7 @@ public class MotifDBList extends DBList {
         if(connection != null) connection.close();
       } catch(SQLException e) {
         // connection close failed.
-        System.err.println(e);
+        logger.log(Level.SEVERE, "Cleanup (after error) failed to close the DB connection", e);
       }
     }
     return motifList;
@@ -155,6 +155,7 @@ public class MotifDBList extends DBList {
          IOException, SQLException {
     File db = File.createTempFile("motif_db_", ".sqlite");
     db.deleteOnExit();
+    logger.log(Level.INFO, "Creating temporary DB at: " + db);
     File csv = null;
     for (int i = 0; i < csvPaths.length; i++) {
       if (csvPaths[i].isFile()) {
@@ -168,6 +169,7 @@ public class MotifDBList extends DBList {
   }
 
   protected static void loadMotifCSV(File csv, File motifsDir, File db) throws IOException, SQLException {
+    if (csv == null) logger.log(Level.WARNING, "No motif database csv file found!");
     Connection connection = null;
     SQLiteConfig config = new SQLiteConfig();
     config.enforceForeignKeys(true);
@@ -179,12 +181,13 @@ public class MotifDBList extends DBList {
       createSchema(connection);
       if (csv != null) importMotifCSV(csv, motifsDir, connection);
       connection.close();
+      connection = null;
     } finally {
       try {
         if(connection != null) connection.close();
       } catch(SQLException e) {
         // connection close failed.
-        System.err.println(e);
+        logger.log(Level.SEVERE, "Cleanup (after error) failed to close the DB connection", e);
       }
     }
   }
@@ -215,6 +218,8 @@ public class MotifDBList extends DBList {
 
   protected static void importMotifCSV(File csv, File motifsDir,
       Connection connection) throws IOException, SQLException {
+    logger.log(Level.INFO, "Importing motif csv from \"" + csv +
+        "\" expecting motifs to be in \"" + motifsDir + "\"");
     String line;
     Long categoryId = null;
     Pattern emptyLine = Pattern.compile("^\\s*$");
@@ -226,9 +231,9 @@ public class MotifDBList extends DBList {
     PreparedStatement pstmtMotifFile = null;
     PreparedStatement pstmtListingMotif = null;
     PreparedStatement pstmtFindMotifFileId = null;
-    ResultSet rs = null;
     boolean success = false;
     try {
+      ResultSet rs;
       // turn off autocommit mode
       autoCommitMode = connection.getAutoCommit();
       connection.setAutoCommit(false);
@@ -248,12 +253,12 @@ public class MotifDBList extends DBList {
         // check we have enough items on the line to do something
         String[] values = line.split(",");
         if (values.length < 5) {
-          System.err.println("CSV line has " + values.length + " values but expected at least 5.");
+          logger.severe("CSV line has " + values.length + " values but expected at least 5.");
           continue;
         }
         // check that a name was supplied
         if (emptyLine.matcher(values[4]).find()) {
-          System.err.println("CSV line has no entry for name column.");
+          logger.severe("CSV line has no entry for name column.");
           continue;
         }
         // test to see if we have a category or a selectable listing
@@ -262,12 +267,12 @@ public class MotifDBList extends DBList {
           String name = values[4];
           pstmtCategory.setString(1, name);
           pstmtCategory.executeUpdate();
+          logger.log(Level.INFO, "Added Category: " + name);
           // now get the category Id
           rs = pstmtCategory.getGeneratedKeys();
           if (!rs.next()) throw new SQLException("Failed to get Category Id.\n");
           categoryId = rs.getLong(1);
           rs.close();
-          rs = null;
         } else {
           // listing
           // check we have a category to store the listing under
@@ -280,7 +285,6 @@ public class MotifDBList extends DBList {
             if (!rs.next()) throw new SQLException("Failed to get Category Id.\n");
             categoryId = rs.getLong(1);
             rs.close();
-            rs = null;
           }
           // now create the listing
           String filesPattern = values[0];
@@ -292,13 +296,13 @@ public class MotifDBList extends DBList {
           pstmtListing.setInt(4, 1); // short
           pstmtListing.setInt(5, Alphabet.DNA.toInt() | Alphabet.RNA.toInt());
           pstmtListing.executeUpdate();
+          logger.log(Level.INFO, "Added Listing: " + name);
           // now get the listing Id
           rs = pstmtListing.getGeneratedKeys();
           if (!rs.next()) throw new SQLException("Failed to get Listing Id.\n");
           long listingId = rs.getLong(1);
           pstmtListingMotif.setLong(1, listingId);
           rs.close();
-          rs = null;
           // get the list of files that match
           File[] motifFiles = motifsDir.listFiles(new GlobFilter(filesPattern));
           // add each file to the database
@@ -311,16 +315,14 @@ public class MotifDBList extends DBList {
               motifFileId = rs.getLong(1);
             }
             rs.close();
-            rs = null;
             if (motifFileId == null) {
               //get details about the motif
               MotifStats stats = null;
               try {
                 stats = MotifValidator.validate(motifFile);
-              } catch (IOException e) {}
+              } catch (IOException ignored) { }
               if (stats == null) {
-                System.err.println("Failed to validate motifs in file: " +
-                    motifFile.toString());
+                logger.severe("Failed to validate motifs in file: " + motifFile);
                 continue;
               }
               // store details about the motif file
@@ -333,12 +335,12 @@ public class MotifDBList extends DBList {
               pstmtMotifFile.setDouble(7, stats.getAverageCols());
               pstmtMotifFile.setDouble(8, stats.getStandardDeviationCols());
               pstmtMotifFile.executeUpdate();
+              logger.log(Level.INFO, "Added Motif File: " + motifFile.getName());
               // now get the motif file id
               rs = pstmtListing.getGeneratedKeys();
               if (!rs.next()) throw new SQLException("Failed to get Motif File Id.\n");
               motifFileId = rs.getLong(1);
               rs.close();
-              rs = null;
             }
             // now link the listing to the motif file
             pstmtListingMotif.setLong(2, motifFileId);
@@ -389,147 +391,4 @@ public class MotifDBList extends DBList {
     }
   }
 
-  /**
-   * This implements a file filter that supports glob syntax.
-   * The motif_db.csv file can list motifs using glob syntax.
-   * The original Perl implementation could handle this easily
-   * but Java does not have a default way of filtering files
-   * using globs.
-   */
-  protected static class GlobFilter implements FilenameFilter {
-    private Pattern globPattern;
-    public GlobFilter(String glob) {
-      // Turn a list of whitespace separated globs into a regular expression.
-      // Globs follow the following rules:
-      // 1) '\' escapes the next character
-      // 2) '?' matches exactly 1 unknown character
-      // 3) '*' matches any number of unknown characters
-      // 4) [characters] matches one of the characters
-      //
-      // I am not aware of any standard error handling rules so I'm going to do
-      // the following:
-      // 1) When '\' is the last character with no following character to
-      //    escape it will be ignored.
-      // 2) When '[', '*' or '?' is used inside brackets unescaped it will be
-      //    treated as if escaped.
-      // 3) When a opening bracket '[' is found but there is no closing
-      //    bracket ']' then the opening bracket will be treated as if escaped.
-      // 4) When a closing bracket ']' is found but there is no opening
-      //    bracket '[' then the closing bracket will be treated as if escaped.
-      // 5) When a character within brackets '[' ']' is repeated the second
-      //    occurence will be ignored.
-      //
-      StringBuilder re = new StringBuilder(glob.length()*2);
-      StringBuilder part = new StringBuilder(glob.length());
-      Set<Character> chars = new TreeSet<Character>();
-      boolean bracket = false;
-      boolean escape = false;
-      boolean space = true;
-      int pipePos = 0;
-      re.append("^(?:");
-      for (int i = 0; i < glob.length(); i++) {
-        char c = glob.charAt(i);
-        if (space) {
-          if (Character.isWhitespace(c)) continue;
-          space = false;
-        }
-        if (escape) {
-          if (bracket) {
-            chars.add(c);
-          }
-          part.append(c);
-          escape = false;
-        } else {
-          if (c == '\\') {
-            escape = true;
-          } if (Character.isWhitespace(c)) {
-            // finish pattern
-            re.append(Pattern.quote(part.toString()));
-            re.append("|");
-            pipePos = re.length();
-            // reset to begin new pattern
-            space = true;
-            bracket = false;
-            escape = false;
-            part.setLength(0);
-          } else if (bracket) {
-            if (c == ']') {
-              part.setLength(0);
-              for (Character ch : chars) part.append(ch);
-              re.append('[');
-              re.append(Pattern.quote(part.toString()));
-              re.append(']');
-              bracket = false;
-              part.setLength(0);
-              continue;
-            } else {
-              chars.add(c);
-            }
-          } else {
-            if (c == '[') {
-              re.append(Pattern.quote(part.toString()));
-              part.setLength(0);
-              part.append('[');
-              chars.clear();
-              bracket = true;
-            } else if (c == '?') {
-              re.append(Pattern.quote(part.toString()));
-              re.append('.');
-              part.setLength(0);
-            } else if (c == '*') {
-              re.append(Pattern.quote(part.toString()));
-              re.append(".*");
-              part.setLength(0);
-            } else {
-              part.append(c);
-            }
-          }
-        }
-      }
-      re.append(Pattern.quote(part.toString()));
-      if (re.length() == pipePos) {
-        // remove last pipe character
-        re.deleteCharAt(re.length() - 1);
-      }
-      re.append(")$");
-      this.globPattern = Pattern.compile(re.toString());
-    }
-
-    public boolean accept(File dir, String name) {
-      return this.globPattern.matcher(name).matches();
-    }
-  }
-
-  /*
-  public static void main(String[] args) throws ClassNotFoundException, IOException, SQLException {
-    String path = "/home/james/baileysvn/databases/motif_databases";
-    // first load the motifs
-    MotifDBList list = MotifDBList.load(
-        new File[]{new File(path + "/motif_db.csv")}, //path to csv file
-        new File(path), // path to motifs mentioned in csv file
-        30, // refresh time
-        TimeUnit.SECONDS // refresh unit
-        );
-    // now get the categories
-    CategoryView categoryView = list.getCategories();
-    while (categoryView.hasNext()) {
-      Category category = categoryView.next();
-      System.out.println("Category: " + category.getName());
-      ListingView listingView = list.getListings(category.getID());
-      while (listingView.hasNext()) {
-        Listing listing = listingView.next();
-        System.out.println(listing.getName());
-        MotifListing motifListing = list.getMotifListing(listing.getID());
-        for (MotifListingFile motifFile : motifListing.getMotifFiles()) {
-          System.out.printf("[%2d]  %-35s  %-8s  %4d  %6d\n", 
-              motifFile.getID(), motifFile.getFileName(), 
-              motifFile.getAlphabet().toString(), motifFile.getMotifCount(),
-              motifFile.getTotalCols());
-        }
-      }
-      listingView.close();
-    }
-    categoryView.close();
-  }
-  */
 }

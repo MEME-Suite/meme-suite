@@ -25,8 +25,19 @@ public class ListingTemplate implements Iterable<HTMLSub> {
   public ListingTemplate(DBList db, HTMLTemplate template, boolean selectFirst,
       long categoryId, boolean shortOnly,
       EnumSet<Alphabet> allowedAlphabets) {
+    if (allowedAlphabets == null) {
+      throw new NullPointerException("Parameter allowedAlphabets must not be null.");
+    }
+    if (allowedAlphabets.isEmpty()) {
+      throw new IllegalArgumentException(
+          "Parameter allowedAlphabets must contain at least one alphabet");
+    }
     this.db = db;
     this.template = template;
+    this.selectFirst = selectFirst;
+    this.categoryId = categoryId;
+    this.shortOnly = shortOnly;
+    this.allowedAlphabets = allowedAlphabets;
     selectable = template.containsSubtemplate("selected");
     identifiable = template.containsSubtemplate("id");
     nameable = template.containsSubtemplate("name");

@@ -1,5 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet;
 
+import au.edu.uq.imb.memesuite.db.MotifDBList;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.*;
 
@@ -17,7 +18,7 @@ public class Mast extends SubmitJob<Mast.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplFoot;
   private HTMLTemplate tmplVerify;
-  private HTMLTemplate tmplInputMotifs;
+  private InputMotifs motifs;
   
   protected static class Data {
     public String email;
@@ -31,32 +32,27 @@ public class Mast extends SubmitJob<Mast.Data> {
   @Override
   public void init() throws ServletException {
     super.init();
-    // load the template
-    HTMLTemplateCache cache = (HTMLTemplateCache)this.getServletContext().getAttribute("au.edu.uq.imb.memesuite.cache");
-    this.tmplMain = cache.loadAndCache("/WEB-INF/templates/mast.tmpl");
-    this.tmplFoot = cache.loadAndCache("/WEB-INF/templates/footer.tmpl");
-    this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/mast_verify.tmpl");
-    this.tmplInputMotifs = cache.loadAndCache("/WEB-INF/templates/input_motifs.tmpl");
+    ServletContext context = this.getServletContext();
+    HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute("au.edu.uq.imb.memesuite.cache");
+    MotifDBList db = (MotifDBList)context.getAttribute("au.edu.uq.imb.memesuite.motifdb");
+    // load the templates
+    tmplMain = cache.loadAndCache("/WEB-INF/templates/mast.tmpl");
+    tmplFoot = cache.loadAndCache("/WEB-INF/templates/footer.tmpl");
+    tmplVerify = cache.loadAndCache("/WEB-INF/templates/mast_verify.tmpl");
+    motifs = new InputMotifs(cache, db);
   }
 
   @Override
   protected void displayForm(HttpServletRequest request, HttpServletResponse response) throws IOException {
-    HTMLSub motifs = this.tmplInputMotifs.getSubtemplate("input").toSub();
-    motifs.set("prefix", "motifs");
-    motifs.empty("text_option_selected");
-    motifs.set("file_option_selected", "selected");
-    motifs.empty("db_options"); // don't show databases
-    motifs.empty("embed_option");// for now hide embed option
-    motifs.empty("embed_section");
-    HTMLSub foot = this.tmplFoot.toSub();
-    foot.set("version", this.version);
-    foot.set("help_email", this.devContact);
-    foot.set("help_email_enc", escapeHTML(this.devContact));
-    HTMLSub main = this.tmplMain.toSub();
-    main.set("version", this.version);
+    HTMLSub foot = tmplFoot.toSub();
+    foot.set("version", version);
+    foot.set("help_email", devContact);
+    foot.set("help_email_enc", escapeHTML(devContact));
+    HTMLSub main = tmplMain.toSub();
+    main.set("version", version);
     main.set("footer", foot);
-    main.set("motifs", motifs);
-    main.set("motif_help", this.tmplInputMotifs.getSubtemplate("help"));
+    main.set("motifs", motifs.getInput("motifs"));
+    main.set("motif_help", motifs.getHelp());
     response.setContentType("text/html");
     main.output(response.getWriter());
   }

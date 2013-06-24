@@ -28,7 +28,12 @@ public class DBList {
     return new CategoryView();
   }
 
-  public ListingView getListings(long categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) {
+  public ListingView getListings(long categoryId, boolean shortOnly,
+      EnumSet<Alphabet> allowedAlphabets) {
+    if (allowedAlphabets == null) throw new NullPointerException(
+        "Parameter allowedAlphabets must not be null.");
+    if (allowedAlphabets.isEmpty()) throw new IllegalArgumentException(
+        "At least one allowed alphabet must be supplied.");
     return new ListingView(categoryId, shortOnly, allowedAlphabets);
   }
 

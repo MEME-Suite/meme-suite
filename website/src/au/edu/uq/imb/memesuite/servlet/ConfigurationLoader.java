@@ -44,7 +44,7 @@ public class ConfigurationLoader implements ServletContextListener {
     }
     File db_dir = new File(db_path);
     File etc_dir = new File(etc_path);
-    File motifs_dir = new File(db_dir, "motif_db");
+    File motifs_dir = new File(db_dir, "motif_databases");
     // locations that the csv file could be, in order of preference
     File motif_csv1 = new File(motifs_dir, "motif_db.csv");
     File motif_csv2 = new File(db_dir, "motif_db.csv");

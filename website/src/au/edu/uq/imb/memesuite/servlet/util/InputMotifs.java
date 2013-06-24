@@ -10,7 +10,8 @@ import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 
 import javax.servlet.ServletException;
 import java.util.EnumSet;
-import java.util.Iterator;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class InputMotifs {
   private HTMLTemplate tmplInputMotifs;
@@ -22,6 +23,7 @@ public class InputMotifs {
   private boolean loadDBs;
   private DefaultOption defaultOption;
 
+  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.input.motif");
 
   public static enum DefaultOption {
     TEXT,
@@ -96,14 +98,15 @@ public class InputMotifs {
   protected Long getCategoryId() {
     DBList.CategoryView categoryView = db.getCategories();
     Category category = null;
-    if (!categoryView.hasNext()) return null;
-    category = categoryView.next();
+    if (categoryView.hasNext()) category = categoryView.next();
     categoryView.close();
-    categoryView = null;
     if (category != null) {
+      logger.log(Level.INFO, "Found motif category \"" + category.getName() + "\"");
       return category.getID();
+    } else {
+      logger.log(Level.WARNING, "Unable to find a category in the motif database.");
+      return null;
     }
-    return null;
   }
 
   public HTMLSub getInput(String prefix) {
