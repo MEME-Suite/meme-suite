@@ -3,11 +3,8 @@ package au.edu.uq.imb.memesuite.template;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.io.Writer;
-import java.util.Iterator;
-import java.util.List;
-import java.util.SortedMap;
+import java.util.*;
 import java.util.Map.Entry;
-import java.util.TreeMap;
 
 /**
  * This provides a mechanism for storing substitutions that need to be made
@@ -200,6 +197,18 @@ public class HTMLSub implements Cloneable {
     } else {
       this.replacements.remove(name);
     }
+    return this;
+  }
+
+  /**
+   * Set the subtemplate with the given name to the array of HTMLSub values.
+   * @param name the name of a subtemplate.
+   * @param value the value to replace the subtemplate with.
+   * @return the current HTMLSub object so these can be chained.
+   * @throws IllegalArgumentException if no such subtemplate exists
+   */
+  public HTMLSub set(String name, HTMLSub[] value) {
+    set(name, Arrays.asList(value));
     return this;
   }
 

@@ -1,15 +1,56 @@
-          <!--{sequence_input}-->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Motif Input Template</title>
+    <link href="../doc/css/style.css" rel="stylesheet" type="text/css">
+    <link href="../css/input_motifs.css" rel="stylesheet" type="text/css">
+    <script src="../doc/js/utilities.js"></script>
+    <script src="../js/fasta-debug.js"></script>
+    <script src="../js/input_sequences.js"></script>
+  </head>
+  <body>
+    <div class="pop_content" id="pop_${prefix}">
+      <p>Information about the sequences field would be displayed here.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <!--{help}-->
+    <div class="pop_content" id="pop_input_motifs">
+      <p>This input accepts motifs.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <!--{/help}-->
+    <!--{input}-->
           <h2 class="meme">Input the sequences</h2>
           <div class="subcontent">
-            <h4 class="meme">Enter sequences in which you want to find motifs
-            <div class="help" onclick="help_popup(this, 'pop_sequences')"></div></h4>
-            <input type="file" class="meme" name="sequences" id="sequences"/>
-            or
-            <input type="checkbox" class="meme" name="use_pasted" id="use_pasted" value="1"
-            onclick="pasted_sequences_enable(this.checked)"/>
-            <label for="use_pasted">paste the sequences</label>
-            <textarea class="meme" rows="5" cols="60" style="padding-top:5px; display: none;" 
-                name="pasted_sequences" id="pasted_sequences"></textarea>
+            <h4 class="meme">Enter sequences you wish to search
+            <div class="help" onclick="help_popup(this, 'pop_${prefix}')"></div></h4>
+            <div class="sequence_input">
+              <select class="motif_source" name="${prefix}_source">
+                <optgroup label="User supplied">
+                  <!--{text_option}-->
+                  <option value="text" ${selected}>Type in sequences</option>
+                  <!--{/text_option}-->
+                  <!--{file_option}-->
+                  <option value="file" ${selected}>Upload sequences</option>
+                  <!--{/file_option}-->
+                  <!--{embed_option}-->
+                  <option value="embed" ${selected}>Submitted sequences</option>
+                  <!--{/embed_option}-->
+                </optgroup>
+                <!--{cat_options}-->
+                <optgroup label="Database Categories">
+                  <!--{cat_option}-->
+                  <option value="${id}" ${selected}>${name}</option>
+                  <!--{/cat_option}-->
+                </optgroup>
+                <!--{/cat_options}-->
+              </select>
+            </div>
           </div>
-          <!--{/sequence_input}-->
+    <!--{/input}-->
+    <!--{activator}-->
+    <!--{/activator}-->
+  </body>
+</html>
 

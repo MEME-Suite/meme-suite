@@ -18,6 +18,7 @@ public class Mast extends SubmitJob<Mast.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplFoot;
   private HTMLTemplate tmplVerify;
+  private HTMLTemplate tmplQueue;
   private InputMotifs motifs;
   
   protected static class Data {
@@ -39,12 +40,14 @@ public class Mast extends SubmitJob<Mast.Data> {
     tmplMain = cache.loadAndCache("/WEB-INF/templates/mast.tmpl");
     tmplFoot = cache.loadAndCache("/WEB-INF/templates/footer.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/mast_verify.tmpl");
+    tmplQueue = cache.loadAndCache("/WEB-INF/templates/input_queue.tmpl");
     motifs = new InputMotifs(cache, db);
     motifs.enableDBs(false);
   }
 
   @Override
   protected void displayForm(HttpServletRequest request, HttpServletResponse response) throws IOException {
+
     HTMLSub foot = tmplFoot.toSub();
     foot.set("version", version);
     foot.set("help_email", devContact);
@@ -53,7 +56,8 @@ public class Mast extends SubmitJob<Mast.Data> {
     main.set("version", version);
     main.set("footer", foot);
     main.set("motifs", motifs.getInput("motifs"));
-    main.set("motif_help", motifs.getHelp());
+    main.set("queue", tmplQueue.getSubtemplate("input").toSub());
+    main.set("help", new HTMLSub[]{motifs.getHelp(), tmplQueue.getSubtemplate("help").toSub()});
     response.setContentType("text/html");
     main.output(response.getWriter());
   }
