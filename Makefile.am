@@ -14,6 +14,7 @@ SEDSPEC = \
   -e 's%@site.contact@%$(CONTACT)%' \
   -e 's%@developer.contact@%$(DEV_CONTACT)%' \
   -e 's%@bin.dir@%$(bindir)%' \
+  -e 's%@etc.dir@%$(sysconfdir)%' \
   -e 's%@db.dir@%$(MEME_DB)%'
 
 BUILT_SOURCES = ARCHIVE_REVISION ARCHIVE_DATE MemeSuite.properties
