@@ -21,7 +21,7 @@ public class MotifDBList extends DBList {
   protected File[] csvPaths;
   protected File motifsDir;
   protected long refresh;
-  protected long lastRefresh;
+  protected volatile long lastRefresh;
 
   protected MotifDBList(File db, File csv, File[] csvPaths, File motifsDir,
       long lastRefresh, long refresh) throws ClassNotFoundException {
@@ -35,7 +35,7 @@ public class MotifDBList extends DBList {
   /**
    * Forces the reloading of the CSV file
    */
-  public void reload() throws IOException, SQLException {
+  public synchronized void reload() throws IOException, SQLException {
     File csv = null;
     for (int i = 0; i < this.csvPaths.length; i++) {
       if (this.csvPaths[i].isFile()) {
@@ -45,28 +45,32 @@ public class MotifDBList extends DBList {
     }
     loadMotifCSV(csv, this.motifsDir, this.db);
     this.csv = csv;
+    this.lastRefresh = System.currentTimeMillis();
   }
 
   protected void refresh() {
-    if (System.currentTimeMillis() > (this.lastRefresh + this.refresh)) {
-      File csv = null;
-      for (int i = 0; i < this.csvPaths.length; i++) {
-        if (this.csvPaths[i].isFile()) {
-          csv = this.csvPaths[i];
-          break;
+    if (System.currentTimeMillis() < (this.lastRefresh + this.refresh)) return;
+    synchronized (this) {
+      if (System.currentTimeMillis() > (this.lastRefresh + this.refresh)) {
+        File csv = null;
+        for (int i = 0; i < this.csvPaths.length; i++) {
+          if (this.csvPaths[i].isFile()) {
+            csv = this.csvPaths[i];
+            break;
+          }
         }
-      }
-      // check for modifications
-      try {
-        if (csv != this.csv || (csv != null && csv.lastModified() > this.db.lastModified())) {
-          loadMotifCSV(csv, this.motifsDir, this.db);
-          this.csv = csv;
+        // check for modifications
+        try {
+          if (csv != this.csv || (csv != null && csv.lastModified() > this.db.lastModified())) {
+            loadMotifCSV(csv, this.motifsDir, this.db);
+            this.csv = csv;
+          }
+          this.lastRefresh = System.currentTimeMillis();
+        } catch (IOException e) {
+          // ignore
+        } catch (SQLException e) {
+          // ignore
         }
-        this.lastRefresh = System.currentTimeMillis();
-      } catch (IOException e) {
-        // ignore
-      } catch (SQLException e) {
-        // ignore
       }
     }
   }
