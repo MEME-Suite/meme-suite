@@ -1,0 +1,15 @@
+          <!--{sequence_input}-->
+          <h2 class="meme">Input the sequences</h2>
+          <div class="subcontent">
+            <h4 class="meme">Enter sequences in which you want to find motifs
+            <div class="help" onclick="help_popup(this, 'pop_sequences')"></div></h4>
+            <input type="file" class="meme" name="sequences" id="sequences"/>
+            or
+            <input type="checkbox" class="meme" name="use_pasted" id="use_pasted" value="1"
+            onclick="pasted_sequences_enable(this.checked)"/>
+            <label for="use_pasted">paste the sequences</label>
+            <textarea class="meme" rows="5" cols="60" style="padding-top:5px; display: none;" 
+                name="pasted_sequences" id="pasted_sequences"></textarea>
+          </div>
+          <!--{/sequence_input}-->
+
