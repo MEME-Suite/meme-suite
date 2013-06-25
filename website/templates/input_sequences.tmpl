@@ -2,9 +2,9 @@
 <html>
   <head>
     <meta charset="utf-8">
-    <title>Motif Input Template</title>
+    <title>Sequence Input Template</title>
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css">
-    <link href="../css/input_motifs.css" rel="stylesheet" type="text/css">
+    <link href="../css/input_sequences.css" rel="stylesheet" type="text/css">
     <script src="../doc/js/utilities.js"></script>
     <script src="../js/fasta-debug.js"></script>
     <script src="../js/input_sequences.js"></script>
@@ -15,18 +15,18 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <!--{help}-->
-    <div class="pop_content" id="pop_input_motifs">
-      <p>This input accepts motifs.</p>
+    <div class="pop_content" id="pop_input_sequences">
+      <p>This input accepts sequences.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <!--{/help}-->
     <!--{input}-->
-          <h2 class="meme">Input the sequences</h2>
+          <h2 class="meme"><!--{title}-->Input the sequences<!--{/title}--></h2>
           <div class="subcontent">
-            <h4 class="meme">Enter sequences you wish to search
+            <h4 class="meme"><!--{subtitle}-->Enter sequences you wish to search<!--{/subtitle}-->
             <div class="help" onclick="help_popup(this, 'pop_${prefix}')"></div></h4>
             <div class="sequence_input">
-              <select class="motif_source" name="${prefix}_source">
+              <select class="sequence_source" name="${prefix}_source">
                 <optgroup label="User supplied">
                   <!--{text_option}-->
                   <option value="text" ${selected}>Type in sequences</option>
@@ -39,17 +39,36 @@
                   <!--{/embed_option}-->
                 </optgroup>
                 <!--{cat_options}-->
-                <optgroup label="Database Categories">
+                <optgroup label="Databases (select category)">
                   <!--{cat_option}-->
                   <option value="${id}" ${selected}>${name}</option>
                   <!--{/cat_option}-->
                 </optgroup>
                 <!--{/cat_options}-->
               </select>
+              <input type="file" class="sequence_file meme" name="${prefix}_file"/>
+              <div class="help" onclick="help_popup(this, 'pop_input_sequences')"></div>
+              <div class="editor">
+                <div>
+                  <pre><span></span><br></pre>
+                  <textarea name="${prefix}_text" spellcheck="false"></textarea>
+                </div>
+              </div>
+              <!--{db_section}-->
+              <select class="sequence_db" disabled>
+                <optgroup label="Databases">
+                <option value="">loading</option>
+                </optgroup>
+              </select>
+              <!--{/db_section}-->
+              <!--{embed_section}-->
+              <input type="hidden" name="${prefix}_embed" value="${data}">
+              <!--{/embed_section}-->
             </div>
           </div>
     <!--{/input}-->
     <!--{activator}-->
+    <script>SequenceInput.activate_all();</script>
     <!--{/activator}-->
   </body>
 </html>
