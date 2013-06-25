@@ -36,7 +36,7 @@ public class InputMotifs {
     this.db = db;
     tmplInputMotifs = cache.loadAndCache("/WEB-INF/templates/input_motifs.tmpl");
     alphabets = EnumSet.allOf(Alphabet.class);
-    defaultOption = DefaultOption.TEXT;
+    defaultOption = DefaultOption.FILE;
     title = null;
     subtitle = null;
     textMotifs = null;
