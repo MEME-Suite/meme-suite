@@ -57,11 +57,14 @@ public final class HTMLTemplate {
     // parse the template
     List<SubPos> positions = new ArrayList<SubPos>();
     // find position indicators of different types
-    Pattern subPosPattern2 = Pattern.compile("<!--\\{(/?)([^\\{\\}/]+)(/?)\\}-->");
     Matcher m;
     m = Pattern.compile("\\$\\{([^\\{\\}/]+)\\}").matcher(this.data);
     while (m.find()) {
       positions.add(new SubPos(m.group(1), m.start(), m.end(), false, false));
+    }
+    m = Pattern.compile("(?:[^X]|\\b)(XXXX([a-zA-WYZ_]{1,20})XXXX)(?:[^X]|\\b)").matcher(this.data);
+    while (m.find()) {
+      positions.add(new SubPos(m.group(2), m.start(1), m.end(1), false, false));
     }
     m = Pattern.compile("<!--\\{(/?)([^\\{\\}/]+)(/?)\\}-->").matcher(this.data);
     while (m.find()) {
