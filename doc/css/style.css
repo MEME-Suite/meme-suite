@@ -445,6 +445,7 @@ div.bottom_footer ul li {
   margin: 0;
 }
 
+/* These styles are for the Advanced Options buttons */
 div.more_opts {
   /* make it behave like a link */
   cursor: pointer;
@@ -480,6 +481,9 @@ div.more_opts:hover {
 div.more_opts:active {
   border-style: inset;
   color: #884466;
+}
+div.more_opts.expanded {
+  border-radius: 5px 5px 0 0;
 }
 div.more_opts > span.expanded {
   display: none;
@@ -531,6 +535,7 @@ div.more_opts.expanded > span.reset {
 div.more_opts + div {
   display:none;
   border: 2px solid #A6C9CA;
+  border-radius: 0 0 5px 5px;
   background: white;
   margin-top: 0;
   padding: 5px;
