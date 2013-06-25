@@ -8,6 +8,7 @@
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css" />
     <link href="../css/fasta-debug.css" rel="stylesheet" type="text/css" />
     <link href="../css/input_motifs.css" rel="stylesheet" type="text/css">
+    <link href="../css/input_sequences.css" rel="stylesheet" type="text/css">
     <script src="../doc/js/menu-path.js"></script>
     <script src="../doc/js/menu.js"></script>
     <script src="../doc/js/motif_logo.js"></script>
@@ -15,11 +16,16 @@
     <script src="../js/site.js"></script>
     <script src="../js/fasta-debug.js" type="text/javascript"></script>
     <script src="../js/input_motifs.js"></script>
+    <script src="../js/input_sequences.js"></script>
     <!-- <script src="../js/meme.js"></script> -->
   </head>
   <body>
     <div class="pop_content" id="pop_motifs">
       <p>Information about the motif field would be displayed here.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sequences">
+      <p>Information about the sequence field would be displayed here.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <!--{help/}-->
@@ -53,6 +59,10 @@
           <!--{motifs/}-->
           <!--{sequences/}-->
           <!--{queue/}-->
+          <!--{adv_btn/}-->
+          <div>
+
+          </div>
           <!-- Search and clear buttons -->
           <div style="margin-left:auto; margin-right:auto; width:15em; clear:both;">
             <input type="submit" name="search" value="Start search">
@@ -64,6 +74,6 @@
       <!--{footer/}-->
       </div>
     </div>
-    <script>MotifInput.activate_all();</script>
+    <script>MotifInput.activate_all(); SequenceInput.activate_all();</script>
   </body>
 </html>

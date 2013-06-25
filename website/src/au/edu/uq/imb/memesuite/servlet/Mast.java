@@ -18,8 +18,9 @@ public class Mast extends SubmitJob<Mast.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplFoot;
   private HTMLTemplate tmplVerify;
-  private HTMLTemplate tmplQueue;
   private InputMotifs motifs;
+  private InputSequences sequences;
+  private InputJobDetails jobDetails;
   
   protected static class Data {
     public String email;
@@ -40,9 +41,10 @@ public class Mast extends SubmitJob<Mast.Data> {
     tmplMain = cache.loadAndCache("/WEB-INF/templates/mast.tmpl");
     tmplFoot = cache.loadAndCache("/WEB-INF/templates/footer.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/mast_verify.tmpl");
-    tmplQueue = cache.loadAndCache("/WEB-INF/templates/input_queue.tmpl");
     motifs = new InputMotifs(cache, db);
     motifs.enableDBs(false);
+    sequences = new InputSequences(cache);
+    jobDetails = new InputJobDetails(cache);
   }
 
   @Override
@@ -56,8 +58,9 @@ public class Mast extends SubmitJob<Mast.Data> {
     main.set("version", version);
     main.set("footer", foot);
     main.set("motifs", motifs.getInput("motifs"));
-    main.set("queue", tmplQueue.getSubtemplate("input").toSub());
-    main.set("help", new HTMLSub[]{motifs.getHelp(), tmplQueue.getSubtemplate("help").toSub()});
+    main.set("sequences", sequences.getInput("sequences"));
+    main.set("queue", jobDetails.getInput());
+    main.set("help", new HTMLSub[]{motifs.getHelp(), sequences.getHelp(), jobDetails.getHelp()});
     response.setContentType("text/html");
     main.output(response.getWriter());
   }
