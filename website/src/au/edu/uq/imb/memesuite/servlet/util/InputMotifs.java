@@ -101,7 +101,6 @@ public class InputMotifs {
     if (categoryView.hasNext()) category = categoryView.next();
     categoryView.close();
     if (category != null) {
-      logger.log(Level.INFO, "Found motif category \"" + category.getName() + "\"");
       return category.getID();
     } else {
       logger.log(Level.WARNING, "Unable to find a category in the motif database.");
