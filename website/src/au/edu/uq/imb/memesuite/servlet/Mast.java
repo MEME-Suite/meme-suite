@@ -21,6 +21,7 @@ public class Mast extends SubmitJob<Mast.Data> {
   private InputMotifs motifs;
   private InputSequences sequences;
   private InputJobDetails jobDetails;
+  private ComponentAdvBtn advBtn;
   
   protected static class Data {
     public String email;
@@ -45,11 +46,11 @@ public class Mast extends SubmitJob<Mast.Data> {
     motifs.enableDBs(false);
     sequences = new InputSequences(cache);
     jobDetails = new InputJobDetails(cache);
+    advBtn = new ComponentAdvBtn(cache);
   }
 
   @Override
   protected void displayForm(HttpServletRequest request, HttpServletResponse response) throws IOException {
-
     HTMLSub foot = tmplFoot.toSub();
     foot.set("version", version);
     foot.set("help_email", devContact);
@@ -60,7 +61,9 @@ public class Mast extends SubmitJob<Mast.Data> {
     main.set("motifs", motifs.getInput("motifs"));
     main.set("sequences", sequences.getInput("sequences"));
     main.set("queue", jobDetails.getInput());
-    main.set("help", new HTMLSub[]{motifs.getHelp(), sequences.getHelp(), jobDetails.getHelp()});
+    main.set("adv_btn", advBtn.getComponent());
+    main.set("help", new HTMLSub[]{motifs.getHelp(), sequences.getHelp(),
+        jobDetails.getHelp(), advBtn.getHelp()});
     response.setContentType("text/html");
     main.output(response.getWriter());
   }
