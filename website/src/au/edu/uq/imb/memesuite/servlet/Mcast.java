@@ -1,5 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet;
 
+import au.edu.uq.imb.memesuite.servlet.util.ComponentFooter;
 import au.edu.uq.imb.memesuite.servlet.util.FeedbackHandler;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
@@ -17,8 +18,8 @@ import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
 public class Mcast extends SubmitJob<Mcast.Data> {
   private HTMLTemplate tmplMain;
-  private HTMLTemplate tmplFoot;
   private HTMLTemplate tmplVerify;
+  private ComponentFooter footer;
   
   protected static class Data {
     public String email;
@@ -35,19 +36,15 @@ public class Mcast extends SubmitJob<Mcast.Data> {
     // load the template
     HTMLTemplateCache cache = (HTMLTemplateCache)this.getServletContext().getAttribute("au.edu.uq.imb.memesuite.cache");
     this.tmplMain = cache.loadAndCache("/WEB-INF/templates/mcast.tmpl");
-    this.tmplFoot = cache.loadAndCache("/WEB-INF/templates/footer.tmpl");
     this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/mcast_verify.tmpl");
+    footer = new ComponentFooter(cache, version, contact, devContact);
   }
 
   @Override
   protected void displayForm(HttpServletRequest request, HttpServletResponse response) throws IOException {
-    HTMLSub foot = this.tmplFoot.toSub();
-    foot.set("version", this.version);
-    foot.set("help_email", this.devContact);
-    foot.set("help_email_enc", escapeHTML(this.devContact));
     HTMLSub main = this.tmplMain.toSub();
     main.set("version", this.version);
-    main.set("footer", foot);
+    main.set("footer", footer.getComponent());
     response.setContentType("text/html");
     main.output(response.getWriter());
   }
