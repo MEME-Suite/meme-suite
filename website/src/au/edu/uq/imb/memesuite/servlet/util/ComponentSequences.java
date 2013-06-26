@@ -13,8 +13,8 @@ import java.util.logging.Logger;
 /**
  * TODO input description
  */
-public class InputSequences {
-  private HTMLTemplate tmplInputSequences;
+public class ComponentSequences {
+  private HTMLTemplate tmplSequences;
   private SequenceDBList db;
   private EnumSet<Alphabet> alphabets;
   private String title;
@@ -23,7 +23,7 @@ public class InputSequences {
   private boolean loadDBs;
   private DefaultOption defaultOption;
 
-  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.input.sequence");
+  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.component.sequence");
 
   public static enum DefaultOption {
     TEXT,
@@ -32,9 +32,9 @@ public class InputSequences {
     DATABASE
   }
 
-  public InputSequences(HTMLTemplateCache cache, SequenceDBList db) throws ServletException{
+  public ComponentSequences(HTMLTemplateCache cache, SequenceDBList db) throws ServletException{
     this.db = db;
-    tmplInputSequences = cache.loadAndCache("/WEB-INF/templates/input_sequences.tmpl");
+    tmplSequences = cache.loadAndCache("/WEB-INF/templates/component_sequences.tmpl");
     alphabets = EnumSet.allOf(Alphabet.class);
     title = null;
     subtitle = null;
@@ -43,65 +43,65 @@ public class InputSequences {
     defaultOption = DefaultOption.FILE;
   }
 
-  public InputSequences(HTMLTemplateCache cache) throws ServletException {
+  public ComponentSequences(HTMLTemplateCache cache) throws ServletException {
     this(cache, null);
   }
 
-  public InputSequences setAlphabets(EnumSet<Alphabet> alphabets) {
+  public ComponentSequences setAlphabets(EnumSet<Alphabet> alphabets) {
     if (alphabets.isEmpty()) throw new IllegalArgumentException("Expected at least one allowed alphabet");
     this.alphabets = alphabets;
     return this;
   }
 
-  public InputSequences setTitle(String title, String subtitle) {
+  public ComponentSequences setTitle(String title, String subtitle) {
     this.title = title;
     return this;
   }
 
-  public InputSequences setSubtitle(String subtitle) {
+  public ComponentSequences setSubtitle(String subtitle) {
     this.subtitle = subtitle;
     return this;
   }
 
-  public InputSequences setEmbed(String embedSeqs) {
+  public ComponentSequences setEmbed(String embedSeqs) {
     this.embedSeqs = embedSeqs;
     defaultOption = DefaultOption.EMBED;
     return this;
   }
 
-  public InputSequences enableDBs(boolean enable) {
+  public ComponentSequences enableDBs(boolean enable) {
     this.loadDBs = enable;
     return this;
   }
 
-  public InputSequences setDefaultOption(DefaultOption defaultOption) {
+  public ComponentSequences setDefaultOption(DefaultOption defaultOption) {
     this.defaultOption = defaultOption;
     return this;
   }
 
-  public InputSequences defaultToText() {
+  public ComponentSequences defaultToText() {
     this.defaultOption = DefaultOption.TEXT;
     return this;
   }
 
-  public InputSequences defaultToFile() {
+  public ComponentSequences defaultToFile() {
     this.defaultOption = DefaultOption.FILE;
     return this;
   }
 
-  public InputSequences defaultToEmbed() {
+  public ComponentSequences defaultToEmbed() {
     this.defaultOption = DefaultOption.EMBED;
     return this;
   }
 
-  public InputSequences defaultToDatabase() {
+  public ComponentSequences defaultToDatabase() {
     this.defaultOption = DefaultOption.DATABASE;
     return this;
   }
 
-  public HTMLSub getInput(String prefix) {
+  public HTMLSub getComponent(String prefix) {
     boolean selectFirstDB = false;
-    HTMLSub sequences = tmplInputSequences.getSubtemplate("input").toSub();
+    HTMLSub sequences = tmplSequences.getSubtemplate("component").toSub();
     sequences.set("prefix", prefix);
     if (title != null) sequences.set("title", title);
     if (subtitle != null) sequences.set("subtitle", subtitle);
@@ -125,7 +125,7 @@ public class InputSequences {
         selectFirstDB = true;
     }
     if (loadDBs && db != null) {
-      HTMLTemplate cat_opt = tmplInputSequences.getSubtemplate("input").
+      HTMLTemplate cat_opt = tmplSequences.getSubtemplate("component").
           getSubtemplate("cat_options").getSubtemplate("cat_option");
       CategoryTemplate categories = new CategoryTemplate(db, cat_opt, selectFirstDB);
       sequences.getSub("cat_options").set("cat_option", categories);
@@ -137,6 +137,6 @@ public class InputSequences {
   }
 
   public HTMLSub getHelp() {
-    return tmplInputSequences.getSubtemplate("help").toSub();
+    return tmplSequences.getSubtemplate("help").toSub();
   }
 }

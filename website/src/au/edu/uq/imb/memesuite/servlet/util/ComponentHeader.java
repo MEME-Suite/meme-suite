@@ -39,7 +39,7 @@ public class ComponentHeader {
   }
 
   public HTMLSub getComponent() {
-    HTMLSub sub = tmplHeader.getSubtemplate("input").toSub();
+    HTMLSub sub = tmplHeader.getSubtemplate("component").toSub();
     sub.set("version", version);
     sub.set("title", tmplTitle);
     sub.set("subtitle", tmplSubtitle);

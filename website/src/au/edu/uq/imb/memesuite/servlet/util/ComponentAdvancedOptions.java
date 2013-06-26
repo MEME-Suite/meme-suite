@@ -9,14 +9,14 @@ import javax.servlet.ServletException;
 /**
  * TODO input description
  */
-public class ComponentAdvBtn {
+public class ComponentAdvancedOptions {
   private HTMLTemplate tmplAdvBtn;
   private String id;
   private String title;
   private String change_fn;
   private String reset_fn;
 
-  public ComponentAdvBtn(HTMLTemplateCache cache) throws ServletException {
+  public ComponentAdvancedOptions(HTMLTemplateCache cache) throws ServletException {
     tmplAdvBtn = cache.loadAndCache("/WEB-INF/templates/component_adv_btn.tmpl");
     id = "options_btn";
     title = null;
@@ -25,7 +25,7 @@ public class ComponentAdvBtn {
   }
 
   public HTMLSub getComponent() {
-    HTMLSub sub = tmplAdvBtn.getSubtemplate("input").toSub();
+    HTMLSub sub = tmplAdvBtn.getSubtemplate("component").toSub();
     sub.set("id", id);
     sub.set("title", title);
     sub.set("change_fn", change_fn);

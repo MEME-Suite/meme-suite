@@ -21,7 +21,7 @@ public class ComponentSubmitReset {
   }
 
   public HTMLSub getComponent() {
-    HTMLSub sub = tmplSubmitReset.getSubtemplate("input").toSub();
+    HTMLSub sub = tmplSubmitReset.getSubtemplate("component").toSub();
     sub.set("submit_title", submitTitle);
     sub.set("reset_title", resetTitle);
     return sub;

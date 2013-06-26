@@ -19,10 +19,10 @@ public class Mast extends SubmitJob<Mast.Data> {
   private HTMLTemplate tmplFoot;
   private HTMLTemplate tmplVerify;
   private ComponentHeader header;
-  private InputMotifs motifs;
-  private InputSequences sequences;
-  private InputJobDetails jobDetails;
-  private ComponentAdvBtn advBtn;
+  private ComponentMotifs motifs;
+  private ComponentSequences sequences;
+  private ComponentJobDetails jobDetails;
+  private ComponentAdvancedOptions advBtn;
   private ComponentSubmitReset submitReset;
   
   protected static class Data {
@@ -45,11 +45,11 @@ public class Mast extends SubmitJob<Mast.Data> {
     tmplFoot = cache.loadAndCache("/WEB-INF/templates/footer.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/mast_verify.tmpl");
     header = new ComponentHeader(cache, tmplMain.getSubtemplate("header"), version);
-    motifs = new InputMotifs(cache, db);
+    motifs = new ComponentMotifs(cache, db);
     motifs.enableDBs(false);
-    sequences = new InputSequences(cache);
-    jobDetails = new InputJobDetails(cache);
-    advBtn = new ComponentAdvBtn(cache);
+    sequences = new ComponentSequences(cache);
+    jobDetails = new ComponentJobDetails(cache);
+    advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);
   }
 
@@ -62,9 +62,9 @@ public class Mast extends SubmitJob<Mast.Data> {
     HTMLSub main = tmplMain.toSub();
     main.set("header", header.getComponent());
     main.set("footer", foot);
-    main.set("motifs", motifs.getInput("motifs"));
-    main.set("sequences", sequences.getInput("sequences"));
-    main.set("job_details", jobDetails.getInput());
+    main.set("motifs", motifs.getComponent("motifs"));
+    main.set("sequences", sequences.getComponent("sequences"));
+    main.set("job_details", jobDetails.getComponent());
     main.set("adv_btn", advBtn.getComponent());
     main.set("submit_reset", submitReset.getComponent());
     main.set("help", new HTMLSub[]{header.getHelp(), motifs.getHelp(),

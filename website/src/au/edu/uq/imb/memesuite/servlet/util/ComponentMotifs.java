@@ -13,8 +13,8 @@ import java.util.EnumSet;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-public class InputMotifs {
-  private HTMLTemplate tmplInputMotifs;
+public class ComponentMotifs {
+  private HTMLTemplate tmplMotifs;
   private MotifDBList db;
   private EnumSet<Alphabet> alphabets;
   private String title;
@@ -23,7 +23,7 @@ public class InputMotifs {
   private boolean loadDBs;
   private DefaultOption defaultOption;
 
-  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.input.motif");
+  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.component.motif");
 
   public static enum DefaultOption {
     TEXT,
@@ -32,9 +32,9 @@ public class InputMotifs {
     DATABASE
   }
 
-  public InputMotifs(HTMLTemplateCache cache, MotifDBList db) throws ServletException {
+  public ComponentMotifs(HTMLTemplateCache cache, MotifDBList db) throws ServletException {
     this.db = db;
-    tmplInputMotifs = cache.loadAndCache("/WEB-INF/templates/input_motifs.tmpl");
+    tmplMotifs = cache.loadAndCache("/WEB-INF/templates/component_motifs.tmpl");
     alphabets = EnumSet.allOf(Alphabet.class);
     defaultOption = DefaultOption.FILE;
     title = null;
@@ -43,54 +43,54 @@ public class InputMotifs {
     loadDBs = true;
   }
 
-  public InputMotifs setAlphabets(EnumSet<Alphabet> alphabets) {
+  public ComponentMotifs setAlphabets(EnumSet<Alphabet> alphabets) {
     if (alphabets.isEmpty()) throw new IllegalArgumentException("Expected at least one allowed alphabet");
     this.alphabets = alphabets;
     return this;
   }
 
-  public InputMotifs setTitle(String title, String subtitle) {
+  public ComponentMotifs setTitle(String title, String subtitle) {
     this.title = title;
     return this;
   }
 
-  public InputMotifs setSubtitle(String subtitle) {
+  public ComponentMotifs setSubtitle(String subtitle) {
     this.subtitle = subtitle;
     return this;
   }
 
-  public InputMotifs setEmbed(String textMotifs) {
+  public ComponentMotifs setEmbed(String textMotifs) {
     this.textMotifs = textMotifs;
     defaultOption = DefaultOption.EMBED;
     return this;
   }
 
-  public InputMotifs enableDBs(boolean enable) {
+  public ComponentMotifs enableDBs(boolean enable) {
     this.loadDBs = enable;
     return this;
   }
 
-  public InputMotifs setDefaultOption(DefaultOption defaultOption) {
+  public ComponentMotifs setDefaultOption(DefaultOption defaultOption) {
     this.defaultOption = defaultOption;
     return this;
   }
 
-  public InputMotifs defaultToText() {
+  public ComponentMotifs defaultToText() {
     this.defaultOption = DefaultOption.TEXT;
     return this;
   }
 
-  public InputMotifs defaultToFile() {
+  public ComponentMotifs defaultToFile() {
     this.defaultOption = DefaultOption.FILE;
     return this;
   }
 
-  public InputMotifs defaultToEmbed() {
+  public ComponentMotifs defaultToEmbed() {
     this.defaultOption = DefaultOption.EMBED;
     return this;
   }
 
-  public InputMotifs defaultToDatabase() {
+  public ComponentMotifs defaultToDatabase() {
     this.defaultOption = DefaultOption.DATABASE;
     return this;
   }
@@ -108,9 +108,9 @@ public class InputMotifs {
     }
   }
 
-  public HTMLSub getInput(String prefix) {
+  public HTMLSub getComponent(String prefix) {
     boolean selectFirstDB = false;
-    HTMLSub motifs = tmplInputMotifs.getSubtemplate("input").toSub();
+    HTMLSub motifs = tmplMotifs.getSubtemplate("component").toSub();
     motifs.set("prefix", prefix);
     if (title != null) motifs.set("title", title);
     if (subtitle != null) motifs.set("subtitle", subtitle);
@@ -141,7 +141,7 @@ public class InputMotifs {
     }
     Long categoryId = getCategoryId();
     if (loadDBs && categoryId != null) {
-      HTMLTemplate db_opt = tmplInputMotifs.getSubtemplate("input").
+      HTMLTemplate db_opt = tmplMotifs.getSubtemplate("component").
           getSubtemplate("db_options").getSubtemplate("db_option");
       ListingTemplate listings = new ListingTemplate(db, db_opt, selectFirstDB,
           categoryId, false, alphabets);
@@ -153,7 +153,7 @@ public class InputMotifs {
   }
 
   public HTMLSub getHelp() {
-    return this.tmplInputMotifs.getSubtemplate("help").toSub();
+    return this.tmplMotifs.getSubtemplate("help").toSub();
   }
 
 }
