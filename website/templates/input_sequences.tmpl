@@ -25,7 +25,7 @@
           <div class="subcontent">
             <h4 class="meme"><!--{subtitle}-->Enter sequences you wish to search<!--{/subtitle}-->
             <div class="help" onclick="help_popup(this, 'pop_${prefix}')"></div></h4>
-            <div class="sequence_input">
+            <div class="sequence_input" id="${prefix}">
               <select class="sequence_source" name="${prefix}_source">
                 <optgroup label="User supplied">
                   <!--{text_option}-->
@@ -64,12 +64,17 @@
               <!--{embed_section}-->
               <input type="hidden" name="${prefix}_embed" value="${data}">
               <!--{/embed_section}-->
+              <script>
+                (function() {
+                  "use strict";
+                  var seq_in;
+                  seq_in = document.getElementById("${prefix}");
+                  SequenceInput.activate(seq_in);
+                })();
+              </script>
             </div>
           </div>
     <!--{/input}-->
-    <!--{activator}-->
-    <script>SequenceInput.activate_all();</script>
-    <!--{/activator}-->
   </body>
 </html>
 

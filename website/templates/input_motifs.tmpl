@@ -26,7 +26,7 @@
           <div class="subcontent">
             <h4 class="meme"><!--{subtitle}-->Enter motifs you wish to find<!--{/subtitle}-->
             <div class="help" onclick="help_popup(this, 'pop_${prefix}')"></div></h4>
-            <div class="motif_input">
+            <div class="motif_input" id="${prefix}">
               <select class="motif_source" name="${prefix}_source">
                 <optgroup label="User supplied">
                   <!--{text_option}-->
@@ -69,13 +69,18 @@
                 <input type="hidden" name="${prefix}_embed" value="${data}">
               </div>
               <!--{/embed_section}-->
+              <script>
+                (function() {
+                  "use strict";
+                  var motif_in;
+                  motif_in = document.getElementById("${prefix}");
+                  MotifInput.activate(motif_in);
+                })();
+              </script>
             </div>
           </div>
           <!-- /${prefix} -->
     <!--{/input}-->
-    <!--{activator}-->
-    <script>MotifInput.activate_all();</script>
-    <!--{/activator}-->
   </body>
 </html>
 
