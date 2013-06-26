@@ -18,10 +18,12 @@ public class Mast extends SubmitJob<Mast.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplFoot;
   private HTMLTemplate tmplVerify;
+  private ComponentHeader header;
   private InputMotifs motifs;
   private InputSequences sequences;
   private InputJobDetails jobDetails;
   private ComponentAdvBtn advBtn;
+  private ComponentSubmitReset submitReset;
   
   protected static class Data {
     public String email;
@@ -42,11 +44,13 @@ public class Mast extends SubmitJob<Mast.Data> {
     tmplMain = cache.loadAndCache("/WEB-INF/templates/mast.tmpl");
     tmplFoot = cache.loadAndCache("/WEB-INF/templates/footer.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/mast_verify.tmpl");
+    header = new ComponentHeader(cache, tmplMain.getSubtemplate("header"), version);
     motifs = new InputMotifs(cache, db);
     motifs.enableDBs(false);
     sequences = new InputSequences(cache);
     jobDetails = new InputJobDetails(cache);
     advBtn = new ComponentAdvBtn(cache);
+    submitReset = new ComponentSubmitReset(cache);
   }
 
   @Override
@@ -56,14 +60,16 @@ public class Mast extends SubmitJob<Mast.Data> {
     foot.set("help_email", devContact);
     foot.set("help_email_enc", escapeHTML(devContact));
     HTMLSub main = tmplMain.toSub();
-    main.set("version", version);
+    main.set("header", header.getComponent());
     main.set("footer", foot);
     main.set("motifs", motifs.getInput("motifs"));
     main.set("sequences", sequences.getInput("sequences"));
-    main.set("queue", jobDetails.getInput());
+    main.set("job_details", jobDetails.getInput());
     main.set("adv_btn", advBtn.getComponent());
-    main.set("help", new HTMLSub[]{motifs.getHelp(), sequences.getHelp(),
-        jobDetails.getHelp(), advBtn.getHelp()});
+    main.set("submit_reset", submitReset.getComponent());
+    main.set("help", new HTMLSub[]{header.getHelp(), motifs.getHelp(),
+        sequences.getHelp(), jobDetails.getHelp(), advBtn.getHelp(),
+        submitReset.getHelp()});
     response.setContentType("text/html");
     main.output(response.getWriter());
   }

@@ -236,7 +236,33 @@ div.help {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAANAQMAAACn5x0BAAAAAXNSR0IArs4c6QAAAAZQTFRFAAAAnp6eqp814gAAAAF0Uk5TAEDm2GYAAAABYktHRACIBR1IAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH2gMJBQgGYqhNZQAAACZJREFUCNdj+P+BoUGAoV+AYeYEEGoWYGgTYGgRAAm2gRGQ8f8DAOnhC2lYnqs6AAAAAElFTkSuQmCC");
 }
 
+div.no_script {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.1);
+}
+div.no_script_warning {
+  width: 400px;
+  min-height: 50px;
+  margin-top: 5px;
+  margin-left: auto;
+  margin-right: auto;
+  border: 3px double black;
+  background-color: #FFC;
+  padding: 5px;
+}
+div.no_script_warning h1 {
+  margin-top: 0;
+}
+
 div.header {
+}
+
+div.header.pad {
+  margin-bottom: 10px;
 }
 
 div.header_img {
@@ -264,6 +290,10 @@ p.header_blurb {
   font-family: Arial;
   color: #000000;
   text-align:justify;
+}
+
+div.header_end {
+  clear: both;
 }
 
 div.meme {
@@ -544,3 +574,7 @@ div.more_opts.expanded + div {
   display: block;
 }
 
+/* These styles create are for the centered submit buttons */
+div.submit_buttons {
+  text-align: center;
+}

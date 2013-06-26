@@ -30,26 +30,16 @@
     </div>
     <!--{help/}-->
     <div class="content_box">
-      <noscript>
-        <h1>MEME Suite</h1>
-        <p>The MEME Suite web application requires the use of JavaScript<br />
-        Javascript doesn't seem to be available on your browser.</p>
-      </noscript>
-      <div class="header">
-        <div class="header_logo">
-          <div class="prog_logo">
-            <img src="../doc/images/mast_icon.png" alt="MAST Logo">
-            <h1>MAST</h1>
-            <h2>Motif Alignment &amp; Search Tool</h2>
-          </div>
-          <div class="header_ver">Version <!--{version/}--></div>
-        </div>
-        <p class="header_blurb">
-        Use this form to submit motifs to <b>MAST</b> to be used in searching a
-        sequence database.
-        </p>
-      </div>
-      <div class="meme">
+      <!--{header}-->
+      <p>
+      <!--{title}-->MAST<!--{/title}--> - <!--{subtitle}-->Motif Alignment &amp; Search Tool<!--{/subtitle}--><br>
+      <!--{logo}-->../doc/images/mast_icon.png<!--{/logo}-->: <!--{alt}-->MAST Logo<!--{/alt}--><br>
+      <!--{blurb}-->
+      Use this form to submit motifs to <b>MAST</b> to be used in searching a
+      sequence database.
+      <!--{/blurb}-->
+      </p>
+      <!--{/header}-->
       <form enctype="multipart/form-data" accept-charset="utf-8" 
       method="POST" action="meme" novalidate 
       onsubmit="return on_form_submit()" onreset="return on_form_reset()">
@@ -58,23 +48,17 @@
           <p class="meme">Description here.</p> 
           <!--{motifs/}-->
           <!--{sequences/}-->
-          <!--{queue/}-->
+          <!--{job_details/}-->
           <div style="margin-top: 5px; margin-bottom: 5px; width: 80%">
             <!--{adv_btn/}-->
             <div>
               <p>content</p>
             </div>
           </div>
-          <!-- Search and clear buttons -->
-          <div style="margin-left:auto; margin-right:auto; width:15em; clear:both;">
-            <input type="submit" name="search" value="Start search">
-            &nbsp;&nbsp;&nbsp;
-            <input type="reset" value="Clear Input" ><br>
-          </div>
+          <!--{submit_reset/}-->
         </fieldset>
       </form>
       <!--{footer/}-->
-      </div>
     </div>
     <script>MotifInput.activate_all(); SequenceInput.activate_all();</script>
   </body>
