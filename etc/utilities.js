@@ -163,6 +163,28 @@ function update_scroll_pad() {
   pad.style.height = Math.abs(page.clientHeight - 100) + "px";
 }
 
+function substitute_classes(node, remove, add) {
+  "use strict";
+  var list, all, i, cls, classes;
+  list = node.className.split(/\s+/);
+  all = {};
+  for (i = 0; i < list.length; i++) {
+    if (list[i].length > 0) all[list[i]] = true;
+  }
+  for (i = 0; i < remove.length; i++) {
+    if (all.hasOwnProperty(remove[i])) {
+      delete all[remove[i]];
+    }
+  }
+  for (i = 0; i < add.length; i++) {
+    all[add[i]] = true;
+  }
+  classes = "";
+  for (cls in all) {
+    classes += cls + " ";
+  }
+  node.className = classes;
+}
 
 /*
  * toggle_class
@@ -195,6 +217,7 @@ function toggle_class(node, cls, enabled) {
  *
  * Searches child nodes in depth first order and returns the first it finds
  * with the className specified.
+ * TODO replace with querySelector
  */
 function find_child(node, className) {
   var pattern;
@@ -333,29 +356,4 @@ function add_text_header_cell(row, text, help_topic, cls) {
     }
   }
   add_header_cell(row, node, help_topic, cls);
-}
-
-/*
- * From
- * http://stackoverflow.com/questions/263743/how-to-get-caret-position-in-textarea
- */
-function getCaret(el) { 
-  if (el.selectionStart) { 
-    return el.selectionStart; 
-  } else if (document.selection) { 
-    el.focus(); 
-
-    var r = document.selection.createRange(); 
-    if (r == null) { 
-      return 0; 
-    } 
-
-    var re = el.createTextRange(), 
-        rc = re.duplicate(); 
-    re.moveToBookmark(r.getBookmark()); 
-    rc.setEndPoint('EndToStart', re); 
-
-    return rc.text.length; 
-  }  
-  return 0; 
 }

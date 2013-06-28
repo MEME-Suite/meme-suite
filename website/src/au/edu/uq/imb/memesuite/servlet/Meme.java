@@ -3,13 +3,11 @@ package au.edu.uq.imb.memesuite.servlet;
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.data.NamedFileDataSource;
 import au.edu.uq.imb.memesuite.data.SequenceDataSource;
-import au.edu.uq.imb.memesuite.servlet.util.ComponentFooter;
+import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import au.edu.uq.imb.memesuite.util.FileCoord;
-import au.edu.uq.imb.memesuite.servlet.util.FeedbackHandler;
-import au.edu.uq.imb.memesuite.servlet.util.SequenceSpec;
 
 import java.io.*;
 import java.util.*;
@@ -23,6 +21,12 @@ import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 public class Meme extends SubmitJob<Meme.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplVerify;
+  private ComponentHeader header;
+  private ComponentSequences sequences;
+  private ComponentSequences control;
+  private ComponentJobDetails jobDetails;
+  private ComponentAdvancedOptions advancedOptions;
+  private ComponentSubmitReset submitReset;
   private ComponentFooter footer;
 
   protected static class Data {
@@ -53,13 +57,27 @@ public class Meme extends SubmitJob<Meme.Data> {
     HTMLTemplateCache cache = (HTMLTemplateCache)this.getServletContext().getAttribute("au.edu.uq.imb.memesuite.cache");
     this.tmplMain = cache.loadAndCache("/WEB-INF/templates/meme.tmpl");
     this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/meme_verify.tmpl");
+    header = new ComponentHeader(cache, version, tmplMain.getSubtemplate("header"));
+    sequences = new ComponentSequences(cache, tmplMain.getSubtemplate("sequences"), null);
+    control = new ComponentSequences(cache, tmplMain.getSubtemplate("control"), null);
+    jobDetails = new ComponentJobDetails(cache);
+    advancedOptions = new ComponentAdvancedOptions(cache);
+    submitReset = new ComponentSubmitReset(cache);
     footer = new ComponentFooter(cache, version, contact, devContact);
   }
 
   @Override
   protected void displayForm(HttpServletRequest request, HttpServletResponse response) throws IOException {
     HTMLSub main = this.tmplMain.toSub();
-    main.set("version", this.version);
+    main.set("help", new HTMLSub[]{header.getHelp(), sequences.getHelp(),
+        jobDetails.getHelp(), advancedOptions.getHelp(), submitReset.getHelp(),
+        footer.getHelp()});
+    main.set("header", header.getComponent());
+    main.set("sequences", sequences.getComponent("sequences"));
+    main.set("control", control.getComponent("control_sequences"));
+    main.set("job_details", jobDetails.getComponent());
+    main.set("advanced_options", advancedOptions.getComponent());
+    main.set("submit_reset", submitReset.getComponent());
     main.set("footer", footer.getComponent());
     response.setContentType("text/html");
     main.output(response.getWriter());

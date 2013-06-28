@@ -17,9 +17,9 @@ public class ComponentMotifs {
   private HTMLTemplate tmplMotifs;
   private MotifDBList db;
   private EnumSet<Alphabet> alphabets;
-  private String title;
-  private String subtitle;
-  private String textMotifs;
+  private HTMLTemplate title;
+  private HTMLTemplate subtitle;
+  private String embedMotifs;
   private boolean loadDBs;
   private DefaultOption defaultOption;
 
@@ -32,67 +32,41 @@ public class ComponentMotifs {
     DATABASE
   }
 
-  public ComponentMotifs(HTMLTemplateCache cache, MotifDBList db) throws ServletException {
+  public ComponentMotifs(HTMLTemplateCache cache, HTMLTemplate info, MotifDBList db) throws ServletException {
     this.db = db;
     tmplMotifs = cache.loadAndCache("/WEB-INF/templates/component_motifs.tmpl");
-    alphabets = EnumSet.allOf(Alphabet.class);
-    defaultOption = DefaultOption.FILE;
-    title = null;
-    subtitle = null;
-    textMotifs = null;
-    loadDBs = true;
-  }
-
-  public ComponentMotifs setAlphabets(EnumSet<Alphabet> alphabets) {
-    if (alphabets.isEmpty()) throw new IllegalArgumentException("Expected at least one allowed alphabet");
-    this.alphabets = alphabets;
-    return this;
-  }
-
-  public ComponentMotifs setTitle(String title, String subtitle) {
-    this.title = title;
-    return this;
-  }
-
-  public ComponentMotifs setSubtitle(String subtitle) {
-    this.subtitle = subtitle;
-    return this;
-  }
-
-  public ComponentMotifs setEmbed(String textMotifs) {
-    this.textMotifs = textMotifs;
-    defaultOption = DefaultOption.EMBED;
-    return this;
-  }
-
-  public ComponentMotifs enableDBs(boolean enable) {
-    this.loadDBs = enable;
-    return this;
-  }
-
-  public ComponentMotifs setDefaultOption(DefaultOption defaultOption) {
-    this.defaultOption = defaultOption;
-    return this;
-  }
-
-  public ComponentMotifs defaultToText() {
-    this.defaultOption = DefaultOption.TEXT;
-    return this;
-  }
-
-  public ComponentMotifs defaultToFile() {
-    this.defaultOption = DefaultOption.FILE;
-    return this;
-  }
-
-  public ComponentMotifs defaultToEmbed() {
-    this.defaultOption = DefaultOption.EMBED;
-    return this;
-  }
-
-  public ComponentMotifs defaultToDatabase() {
-    this.defaultOption = DefaultOption.DATABASE;
-    return this;
+    title = info.containsSubtemplate("title") ? info.getSubtemplate("title") : null;
+    subtitle = info.containsSubtemplate("subtitle") ? info.getSubtemplate("subtitle") : null;
+    if (info.containsSubtemplate("alphabets")) {
+      String[] alphabetStrs = info.getSubtemplate("alphabets").getSource().split("\\s");
+      alphabets = EnumSet.noneOf(Alphabet.class);
+      for (String alphabetStr : alphabetStrs) {
+        Alphabet alphabet;
+        try {
+          alphabet = Alphabet.valueOf(alphabetStr);
+        } catch (IllegalArgumentException e) {
+          throw new ServletException("Unable to parse the allowed alphabets from the template.", e);
+        }
+        alphabets.add(alphabet);
+      }
+      if (alphabets.isEmpty()) {
+        throw new ServletException("No alphabets were allowed by the template.");
+      }
+    } else {
+      alphabets = EnumSet.allOf(Alphabet.class);
+    }
+    loadDBs = (db != null && info.containsSubtemplate("enable_db"));
+    if (info.containsSubtemplate("default")) {
+      String defaultOptStr = info.getSubtemplate("default").getSource();
+      try {
+        defaultOption = DefaultOption.valueOf(defaultOptStr);
+      } catch (IllegalArgumentException e) {
+        throw new ServletException("Unable to parse the default selected option from the template.", e);
+      }
+    } else {
+      defaultOption = DefaultOption.FILE;
+    }
+    embedMotifs = null;
   }
 
   protected Long getCategoryId() {
@@ -120,8 +94,8 @@ public class ComponentMotifs {
     if (!alphabets.contains(Alphabet.PROTEIN)) {
       motifs.empty("alphabet_protein_option");
     }
-    if (textMotifs != null) {
-      motifs.getSub("embed_section").set("prefix", prefix).set("data", textMotifs);
+    if (embedMotifs != null) {
+      motifs.getSub("embed_section").set("prefix", prefix).set("data", embedMotifs);
     } else {
       motifs.empty("embed_option");
       motifs.empty("embed_section");
@@ -134,13 +108,13 @@ public class ComponentMotifs {
         motifs.getSub("file_option").set("selected", "selected");
         break;
       case EMBED:
-        if (textMotifs != null) motifs.getSub("embed_option").set("selected", "selected");
+        if (embedMotifs != null) motifs.getSub("embed_option").set("selected", "selected");
         break;
       case DATABASE:
         selectFirstDB = true;
     }
-    Long categoryId = getCategoryId();
-    if (loadDBs && categoryId != null) {
+    Long categoryId;
+    if (loadDBs && (categoryId = getCategoryId()) != null) {
       HTMLTemplate db_opt = tmplMotifs.getSubtemplate("component").
           getSubtemplate("db_options").getSubtemplate("db_option");
       ListingTemplate listings = new ListingTemplate(db, db_opt, selectFirstDB,

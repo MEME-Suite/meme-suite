@@ -16,8 +16,8 @@ public class ComponentSubmitReset {
 
   public ComponentSubmitReset(HTMLTemplateCache cache) throws ServletException {
     tmplSubmitReset = cache.loadAndCache("/WEB-INF/templates/component_submit_reset.tmpl");
-    submitTitle = "Search";
-    resetTitle = "Clear";
+    submitTitle = "Start Search";
+    resetTitle = "Clear Input";
   }
 
   public HTMLSub getComponent() {

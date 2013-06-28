@@ -18,7 +18,8 @@ public class ComponentHeader {
   private HTMLTemplate tmplBlurb;
   private String version;
 
-  public ComponentHeader(HTMLTemplateCache cache, HTMLTemplate fillIn, String version) throws ServletException {
+  public ComponentHeader(HTMLTemplateCache cache, String version,
+      HTMLTemplate fillIn) throws ServletException {
     tmplHeader = cache.loadAndCache("/WEB-INF/templates/component_header.tmpl");
     if (fillIn.containsSubtemplate("title")) {
       tmplTitle = fillIn.getSubtemplate("title");

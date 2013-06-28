@@ -324,4 +324,8 @@ public class HTMLSub implements Cloneable {
     return out.toString();
   }
 
+  public HTMLTemplate base() {
+    return template;
+  }
+
 }

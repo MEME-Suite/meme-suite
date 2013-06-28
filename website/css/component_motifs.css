@@ -43,9 +43,24 @@ div.motif_input.text > select.motif_source, div.motif_input.file > select.motif_
   max-width: 10em;
 }
 
+/* until we have validation on motif inputs like the fasta_debug this 2px margin
+ * makes the fields look similar */
+
+div.motif_input > select.motif_source {
+  margin: 2px;
+}
+
+div.motif_input > input.motif_file {
+  margin: 2px;
+}
+
+div.motif_input > select.motif_alphabet {
+  margin: 2px;
+}
+
 /* motif editor rules */
-div.motif_input > div.editor {
-  margin-top: 1px;
+div.motif_input div.editor {
+  margin: 2px;
   overflow-y: auto;
   border: 1px solid #999;
   border-radius: 4px;
@@ -54,13 +69,13 @@ div.motif_input > div.editor {
   /* hide until active */
   background: #E4ECEC;
 }
-div.motif_input > div.editor > div {
+div.motif_input div.editor > div {
   position: relative;
   display: inline-block;
   min-width: 100%;
   background: #E4ECEC;
 }
-div.motif_input > div.editor > div > textarea, div.motif_input > div.editor > div > pre {
+div.motif_input div.editor > div > textarea, div.motif_input > div.editor > div > pre {
   margin: 0;
   outline: 0;
   border: 0;
@@ -73,7 +88,7 @@ div.motif_input > div.editor > div > textarea, div.motif_input > div.editor > di
   white-space: pre;
   word-wrap: normal;
 }
-div.motif_input > div.editor > div > textarea {
+div.motif_input div.editor > div > textarea {
   /* The border-box box model is used to allow
    * padding whilst still keeping the overall width
    * at exactly that of the containing element.
@@ -92,7 +107,7 @@ div.motif_input > div.editor > div > textarea {
   /* Remove WebKit user-resize widget */
   resize: none;
 }
-div.motif_input > div.editor > div > pre {
+div.motif_input div.editor > div > pre {
   display: block;
   /* Hide the text; just using it for sizing */
   color: rgba(0, 255, 0, 0);
@@ -101,7 +116,7 @@ div.motif_input > div.editor > div > pre {
  * this box surrounds a motif, unfortunately we can't give it a border directly
  * as it will throw off the layout of the hidden pre
  */
-div.motif_box {
+div.motif_input div.editor > div > pre div.motif_box {
   position: relative;
   margin: 0;
   outline: 0;
@@ -110,7 +125,7 @@ div.motif_box {
   display: inline-block;
 }
 
-div.motif_bracket_left {
+div.motif_input div.editor > div > pre div.motif_box > div.motif_bracket_left {
   position: absolute;
   top: -1px;
   padding: 1px;
@@ -121,7 +136,7 @@ div.motif_bracket_left {
   border-right-style: none;
 }
 
-div.motif_bracket_right {
+div.motif_input div.editor > div > pre div.motif_box > div.motif_bracket_right {
   position: absolute;
   top: -1px;
   padding: 1px;
@@ -132,7 +147,7 @@ div.motif_bracket_right {
   border-left-style: none;
 }
 
-span.token {
+div.motif_input div.editor > div > pre div.motif_box span.token {
   position: relative;
   margin: 0;
   outline: 0;
@@ -140,28 +155,28 @@ span.token {
   padding: 0;
 }
 
-span.token.error {
+div.motif_input div.editor > div > pre div.motif_box span.token.error {
   background: red;
 }
 
-span.token.warn {
+div.motif_input div.editor > div > pre div.motif_box span.token.warn {
   background: yellow;
 }
 
-div.indicator {
+div.motif_input div.editor > div > pre div.motif_box span.token > div.indicator {
   position: absolute;
   font-size: 8px;
   color: red;
   font-family: sans-serif;
 }
 
-div.indicator.east {
+div.motif_input div.editor > div > pre div.motif_box span.token > div.indicator.east {
   top: 0;
   left: 100%;
   margin-left: 11px;
 }
 
-div.indicator.south {
+div.motif_input div.editor > div > pre div.motif_box span.token > div.indicator.south {
   top: 100%;
   margin-top: -5px;
   right: 0;

@@ -11,8 +11,6 @@ import javax.activation.DataSource;
 import javax.servlet.*;
 import javax.servlet.http.*;
 
-import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
-
 
 public class Mast extends SubmitJob<Mast.Data> {
   private HTMLTemplate tmplMain;
@@ -43,10 +41,9 @@ public class Mast extends SubmitJob<Mast.Data> {
     // load the templates
     tmplMain = cache.loadAndCache("/WEB-INF/templates/mast.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/mast_verify.tmpl");
-    header = new ComponentHeader(cache, tmplMain.getSubtemplate("header"), version);
-    motifs = new ComponentMotifs(cache, db);
-    motifs.enableDBs(false);
-    sequences = new ComponentSequences(cache);
+    header = new ComponentHeader(cache, version, tmplMain.getSubtemplate("header"));
+    motifs = new ComponentMotifs(cache, tmplMain.getSubtemplate("motifs"), db);
+    sequences = new ComponentSequences(cache, tmplMain.getSubtemplate("sequences"), null);
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);

@@ -4,10 +4,15 @@
     <meta charset="utf-8">
     <title>Sequence Input Template</title>
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css">
-    <link href="../css/input_sequences.css" rel="stylesheet" type="text/css">
+    <link href="../css/component_sequences.css" rel="stylesheet" type="text/css">
     <script src="../doc/js/utilities.js"></script>
     <script src="../js/fasta-debug.js"></script>
-    <script src="../js/input_sequences.js"></script>
+    <script src="../js/component_sequences.js"></script>
+    <script>
+      function XXXXregister_componentXXXX(uid, component) {
+
+      }
+    </script>
   </head>
   <body>
     <div class="pop_content" id="pop_${prefix}">
@@ -26,7 +31,7 @@
             <h4 class="meme"><!--{subtitle}-->Enter sequences you wish to search<!--{/subtitle}-->
             <div class="help" onclick="help_popup(this, 'pop_${prefix}')"></div></h4>
             <div class="sequence_input" id="${prefix}">
-              <select class="sequence_source" name="${prefix}_source">
+              <select class="sequence_source meme" name="${prefix}_source">
                 <optgroup label="User supplied">
                   <!--{text_option}-->
                   <option value="text" ${selected}>Type in sequences</option>
@@ -46,16 +51,27 @@
                 </optgroup>
                 <!--{/cat_options}-->
               </select>
-              <input type="file" class="sequence_file meme" name="${prefix}_file"/>
+              <span class="sequence_file fasta_debug">
+                <span class="background"></span>
+                <span class="indicator"></span>
+                <input type="file" class="meme" name="${prefix}_file"/>
+                <div class="popup"></div>
+              </span>
               <div class="help" onclick="help_popup(this, 'pop_input_sequences')"></div>
-              <div class="editor">
-                <div>
-                  <pre><span></span><br></pre>
-                  <textarea name="${prefix}_text" spellcheck="false"></textarea>
+              <br>
+              <div class="sequence_text fasta_debug">
+                <span class="background"></span>
+                <span class="indicator"></span>
+                <div class="editor">
+                  <div>
+                    <pre><span></span><br></pre>
+                    <textarea name="${prefix}_text" spellcheck="false"></textarea>
+                  </div>
                 </div>
+                <div class="popup"></div>
               </div>
               <!--{db_section}-->
-              <select class="sequence_db" disabled>
+              <select class="sequence_db meme" disabled>
                 <optgroup label="Databases">
                 <option value="">loading</option>
                 </optgroup>
@@ -67,9 +83,9 @@
               <script>
                 (function() {
                   "use strict";
-                  var seq_in;
-                  seq_in = document.getElementById("${prefix}");
-                  SequenceInput.activate(seq_in);
+                  var control;
+                  control = SequenceInput.activate(document.getElementById("${prefix}"));
+                  XXXXregister_componentXXXX("${prefix}", control);
                 })();
               </script>
             </div>

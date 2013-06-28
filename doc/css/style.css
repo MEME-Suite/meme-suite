@@ -385,21 +385,21 @@ legend {
 label {
   font-size: 0.9em;
 }
-select {
+select.meme {
   background-color: #E4ECEC;
-  font-size: 12px;
-  border: #000000 solid 1px;
-  color: #000000;
+  font-size: 13px;
+  border: black solid 1px;
+  color: black;
 }
 
-select[disabled] {
+select.meme[disabled] {
   color:lightgray;
   background-color:gray;
 }
 
 input.meme, textarea.meme {
   font-family: Arial;
-  font-size: 12px;
+  font-size: 13px;
   color: #000000;
   border: #000000 solid 1px;
   background-color: #E4ECEC;
@@ -409,6 +409,12 @@ input.meme:disabled, textarea.meme:disabled {
   color:lightgray;
   background-color: gray;
 }
+
+input.meme[type="file"] {
+  border: none;
+  font-size: 11px;
+}
+
 
 div.tabs {
   font-size: 80%;

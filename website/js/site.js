@@ -69,8 +69,8 @@ function num_key(evt) {
   var code = (evt.keyCode ? evt.keyCode : evt.which);
   var keychar = String.fromCharCode(code);
   var numre = /\d/;
-  // only allow 0-9 and various control characters (Enter, backspace, delete)
-  if (code != 8 && code != 13 && code != 46 && !numre.test(keychar)) {
+  // only allow 0-9 and various control characters (Enter, backspace, delete, tab)
+  if (code != 8 && code != 9 && code != 13 && code != 46 && !numre.test(keychar)) {
     evt.preventDefault();
   }
 }
@@ -184,4 +184,63 @@ function validate_background(bg_str) {
       (indexes.length - 1) + " markov model background"};
   }
   return {ok: true, alphabet: alphabet.join("")};
+}
+
+function setup_help() {
+  "use strict";
+  function _helper(button) {
+    "use strict";
+    if (button.dataset.hasOwnProperty("topic")) {
+      button.addEventListener("click", function() {
+        help_popup(button, button.dataset.topic);
+      }, false);
+    }
+  }
+  var help_buttons, i;
+  help_buttons = document.querySelectorAll(".help");
+  for (i = 0; i < help_buttons.length; i++) {
+    _helper(help_buttons[i]);
+  }
+}
+
+function setup_enabopt() {
+  "use strict";
+  function _helper(target) {
+    "use strict";
+    var checkbox, label, input;
+    // check if this has already been activated
+    if (/\bactive\b/.test(target.className)) return;
+    // get the components
+    checkbox = target.querySelector("input[type=checkbox]");
+    if (checkbox == null) return;
+    label = target.querySelector("label");
+    if (label == null) return;
+    input = document.getElementById(label.htmlFor);
+    if (input == null) return;
+    // add listeners
+    checkbox.addEventListener("click", function() {
+      input.disabled = !checkbox.checked;
+    }, false);
+    label.addEventListener("click", function() {
+      checkbox.click();
+    }, false);
+    // set to current state
+    input.disabled = !checkbox.checked;
+    // mark this as active
+    target.className += " active";
+  }
+  var targets, i;
+  targets = document.querySelectorAll(".enabopt");
+  for (i = 0; i < targets.length; i++) {
+    _helper(targets[i]);
+  }
+}
+
+function setup_intonly() {
+  "use strict";
+  var targets, i;
+  targets = document.querySelectorAll("input.intonly");
+  for (i = 0; i < targets.length; i++) {
+    targets[i].addEventListener("keypress", num_key, false); 
+  }
 }

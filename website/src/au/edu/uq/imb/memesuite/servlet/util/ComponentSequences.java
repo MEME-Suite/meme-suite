@@ -16,11 +16,12 @@ import java.util.logging.Logger;
 public class ComponentSequences {
   private HTMLTemplate tmplSequences;
   private SequenceDBList db;
-  private EnumSet<Alphabet> alphabets;
-  private String title;
-  private String subtitle;
+  private EnumSet<Alphabet> alphabets; //TODO pass to javascript somehow
+  private HTMLTemplate title;
+  private HTMLTemplate subtitle;
   private String embedSeqs;
   private boolean loadDBs;
+  private String registerFn;
   private DefaultOption defaultOption;
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.component.sequence");
@@ -32,77 +33,54 @@ public class ComponentSequences {
     DATABASE
   }
 
-  public ComponentSequences(HTMLTemplateCache cache, SequenceDBList db) throws ServletException{
+  public ComponentSequences(HTMLTemplateCache cache, HTMLTemplate info, SequenceDBList db) throws ServletException {
     this.db = db;
     tmplSequences = cache.loadAndCache("/WEB-INF/templates/component_sequences.tmpl");
-    alphabets = EnumSet.allOf(Alphabet.class);
-    title = null;
-    subtitle = null;
+    title = info.containsSubtemplate("title") ? info.getSubtemplate("title") : null;
+    subtitle = info.containsSubtemplate("subtitle") ? info.getSubtemplate("subtitle") : null;
+    if (info.containsSubtemplate("alphabets")) {
+      String[] alphabetStrs = info.getSubtemplate("alphabets").getSource().split("\\s");
+      alphabets = EnumSet.noneOf(Alphabet.class);
+      for (String alphabetStr : alphabetStrs) {
+        Alphabet alphabet;
+        try {
+          alphabet = Alphabet.valueOf(alphabetStr);
+        } catch (IllegalArgumentException e) {
+          throw new ServletException("Unable to parse the allowed alphabets from the template.", e);
+        }
+        alphabets.add(alphabet);
+      }
+      if (alphabets.isEmpty()) {
+        throw new ServletException("No alphabets were allowed by the template.");
+      }
+    } else {
+      alphabets = EnumSet.allOf(Alphabet.class);
+    }
+    loadDBs = (db != null && info.containsSubtemplate("enable_db"));
+    if (info.containsSubtemplate("default")) {
+      String defaultOptStr = info.getSubtemplate("default").getSource();
+      try {
+        defaultOption = DefaultOption.valueOf(defaultOptStr);
+      } catch (IllegalArgumentException e) {
+        throw new ServletException("Unable to parse the default selected option from the template.", e);
+      }
+    } else {
+      defaultOption = DefaultOption.FILE;
+    }
     embedSeqs = null;
-    loadDBs = (db != null);
-    defaultOption = DefaultOption.FILE;
+    registerFn = "register_component";
   }
 
-  public ComponentSequences(HTMLTemplateCache cache) throws ServletException {
-    this(cache, null);
-  }
-
-  public ComponentSequences setAlphabets(EnumSet<Alphabet> alphabets) {
-    if (alphabets.isEmpty()) throw new IllegalArgumentException("Expected at least one allowed alphabet");
-    this.alphabets = alphabets;
-    return this;
-  }
-
-  public ComponentSequences setTitle(String title, String subtitle) {
-    this.title = title;
-    return this;
-  }
-
-  public ComponentSequences setSubtitle(String subtitle) {
-    this.subtitle = subtitle;
-    return this;
-  }
-
-  public ComponentSequences setEmbed(String embedSeqs) {
+  public void setEmbed(String embedSeqs) {
     this.embedSeqs = embedSeqs;
     defaultOption = DefaultOption.EMBED;
-    return this;
-  }
-
-  public ComponentSequences enableDBs(boolean enable) {
-    this.loadDBs = enable;
-    return this;
-  }
-
-  public ComponentSequences setDefaultOption(DefaultOption defaultOption) {
-    this.defaultOption = defaultOption;
-    return this;
-  }
-
-  public ComponentSequences defaultToText() {
-    this.defaultOption = DefaultOption.TEXT;
-    return this;
-  }
-
-  public ComponentSequences defaultToFile() {
-    this.defaultOption = DefaultOption.FILE;
-    return this;
-  }
-
-  public ComponentSequences defaultToEmbed() {
-    this.defaultOption = DefaultOption.EMBED;
-    return this;
-  }
-
-  public ComponentSequences defaultToDatabase() {
-    this.defaultOption = DefaultOption.DATABASE;
-    return this;
   }
 
   public HTMLSub getComponent(String prefix) {
     boolean selectFirstDB = false;
     HTMLSub sequences = tmplSequences.getSubtemplate("component").toSub();
     sequences.set("prefix", prefix);
+    sequences.set("register_component", registerFn);
     if (title != null) sequences.set("title", title);
     if (subtitle != null) sequences.set("subtitle", subtitle);
     if (embedSeqs != null) {

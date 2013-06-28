@@ -1,4 +1,8 @@
 
+function register_component(name, component) {
+
+}
+
 function meme_check() {
   var dist = $("dist");
   var minwidth = +($('minw').value);
@@ -127,7 +131,7 @@ function check() {
 }
 
 
-function meme_changed() {
+function options_changed() {
   if ($("norc").checked) return true;
   if ($("bfile").value != "") return true;
   if (!/^\s*6\s*$/.test($("minw").value)) return true;
@@ -139,9 +143,9 @@ function meme_changed() {
   return false;
 }
 
-function meme_reset(evt) {
+function options_reset(evt) {
   stop_evt(evt);
-  if (!meme_changed()) return;
+  if (!options_changed()) return;
   if (!confirm("Reset the advanced options to the defaults?")) return;
   $("norc").checked = false;
   $("bfile").value = "";
@@ -156,29 +160,14 @@ function meme_reset(evt) {
   $("maxsites").disabled = true;
   $("pal").checked = false;
   $("shuffle").checked = false;
-  toggle_class($('opts'), 'modified', false);
 }
 
-function pasted_sequences_enable(enable) {
-  $('sequences').disabled = enable;
-  $('pasted_sequences').style.display = (enable ? 'block' : 'none');
-}
-
-function discr_pasted_sequences_enable(enable) {
-  $('discr_sequences').disabled = enable;
-  $('discr_pasted_sequences').style.display = (enable ? 'block' : 'none');
-}
 
 function on_page_show() {
-  pasted_sequences_enable($('use_pasted').checked);
-  discr_pasted_sequences_enable($('use_discr_pasted').checked);
-  toggle_class($('opts'), 'expanded', meme_changed());
-
   $("minsites").disabled = !$("minsites_enable").checked;
   $("maxsites").disabled = !$("maxsites_enable").checked;
   $("sites").style.display = ($('dist').value == 'oops' ? 'none' : 'block');
   $('discr_sequences_area').style.display = ($('discr_on').checked ? 'block' : 'none');
-
 }
 
 function on_form_submit() {
@@ -251,6 +240,7 @@ function on_ch_bfile() {
   }
 }
 
+/*
 function setup_fasta_checks() {
   var pos_file, pos_text, pos_data, neg_file, neg_text, neg_data, handler;
   pos_file = $("sequences");
@@ -287,3 +277,15 @@ function setup_fasta_checks() {
   pos_file.addEventListener("FastaEndCheckEvent", handler, false);
   pos_text.addEventListener("FastaEndCheckEvent", handler, false);
 }
+*/
+
+// anon function to avoid poluting global scope
+(function() {
+  "use strict";
+  window.addEventListener("load", function load(evt) {
+    window.removeEventListener("load", load, false);
+    setup_help();
+    setup_enabopt();
+    setup_intonly();
+  }, false);
+})();
