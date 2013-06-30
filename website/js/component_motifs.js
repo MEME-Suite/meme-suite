@@ -664,7 +664,6 @@ MotifInput.activate = function(container) {
     controler.set_source(source.value);
   }, false);
   editor_div.addEventListener("mousemove", function(e) {
-    if (window.event) e = window.event;
     popup.style.left = (e.pageX + 5) + "px";
     popup.style.top = (e.pageY) + "px";
     controler.update_popup(e.clientX, e.clientY);
