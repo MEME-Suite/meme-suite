@@ -579,7 +579,7 @@ void print_mcast_match_as_cisml(
     out, 
     "<mem:match cluster-id=\"cluster-%d\" "
     "seq-name=\"%s\" start=\"%d\" stop=\"%d\" "
-    "evalue=\"%3.1g\" qvalue=\"%3.1g\""
+    "evalue=\"%.3g\" qvalue=\"%.3g\""
     ">",
     cluster_id,
     seq_name,
