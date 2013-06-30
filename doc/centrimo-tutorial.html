@@ -1,0 +1,96 @@
+<html>
+  <head>
+    <title>CentriMo Tutorial</title>
+    <link href="./meme-suite.css" rel="stylesheet" type="text/css" />
+  </head>
+  <body>
+    <script src="./meme-suite-logo.js" type="text/javascript"></script>
+    <h1>CentriMo Tutorial</h1>
+    <h2>Overview</h2>
+    <p>CentriMo is a tool for quantifying and visualising central motif enrichment
+    in DNA sequences typically representing known or putative transcription factor
+    binding sites (TFBSs). CentriMo also has the capability of using two DNA datasets to
+    find motifs that are enriched in one when compared to the other. All DNA sequences
+    in a given set should be the same length; sequences a different length than the first
+    sequence in the set are rejected. In addition, CentriMo requires one or more motif
+    databases.
+    <h2>How CentriMo works</h2>
+    <p>Note the following refers to the sequence set in which you are finding
+    motifs as the positive sequences and to the comparative sequence
+    set as the negative sequences. In all cases, an <i>E</i>-value refers to a
+    <i>p</i>-value corrected for multiple tests by multiplying by the number of motifs
+    in all the databases used.
+    Central enrichment is determined by finding the highest likelihood ('best') site
+    for each motif in each sequence in a given set. Central enrichment is quantified by
+    a binomial <i>p</i>-value based on the a uniform distribution of best sites within or
+    outside a central bin. The distribution of 'best' sites is also plotted.
+    <ol>
+      <li>If there are no negative sequences provided then only the positive sequences
+      are scanned, and only a <i>E</i>-value for central enrichment is calculated</li>
+      <li>For each motif, scan each sequence and record the 'best' site; in the event
+      of <i>k</i> ties for the 'best' score in a sequence, <i>k</i> &gt; 1, count each
+      tie as 1/<i>k</i> sites rather than 1</li>
+      <li>For each bin size (increased in steps of 2 to maintain symmetry), calculate
+      the binomial <i>p</i>-value</li>
+      <li>Select the bin size with lowest <i>p</i>-value, and plot the site probability
+      for the distribution of location of 'best' sites</li>
+      <li>if negative sequences are provided, repeat the motif scan for the negative set
+      and for each motif report and <i>E</i>-value for a Fisher's exact test comparing the
+      positive set with the negative set (hypothesis: positive set is no more significant
+      than the negative set) using the bin size producing the minimum <i>E</i>-value for
+      the positive set</li>
+    </ol>
+    <h2>Sequence set</h2>
+    <p>
+    CentriMo requires sequences derived using a method with a bias of sites likely to
+    represent binding towards the centre, as is typical of the ChIP-seq method.
+    Sequences should have sufficient flanking data around the likely binding site to
+    achieve statistical significance. In our experiments we use a width of 500.
+    </p>
+    <h2>Motif database</h2>
+    <p>
+    CentriMo is fast enough to use a large database for general motif enrichment studies.
+    For more specific examples, e.g., comparing the quality of competing motifs for the
+    same TF, use a more specific database. Using a large database may produce a large
+    numbers of spurious results from similar examples (e.g., a common motif pattern like
+    GATA or Eb-box).
+    </p>
+    <h2>Negative Sequence Sets</h2>
+    A typical use case is comparing different ChIP-seq cell lines that may differ in one
+    or more variables (e.g., karotype, development stage, tissue type). It is best to run
+    this sort of study twice as a reality check, reversing the roles of the positive and
+    negative set, since it is possible that statistical significance arising from the
+    comparison of the positive and negative sets could be an artefact of the two sequence
+    sets achieving their highest central enrichment with different central bin widths.
+    </p>
+    <h2>Interpreting Results</h2>
+    <p>
+    The primary basis for determining central enrichment is the central enrichment
+    <i>E</i>-value. It is also useful to examine the shape of the site probability
+    plot and the width of the bin with lowest <i>E</i>-value.
+    </p>
+    <p>If the plot peaks off-centre, that may indicate an offset inherent in the peak-calling
+    method used in the ChIP-seq experiment. If the primary binding TF's motif is sharply
+    centred with other motifs with less clearly centred peaks that may indicate binding
+    partners. If there is no clear central enrichment, that may indicate a failure of
+    the ChIP-seq method, absence of a motif in the databases used that accurately
+    represents binding, or indirect binding.
+    <p>
+    The width of the bin with lowest <i>E</i>-value is also an indication of a tendency
+    to central enrichment; typically a best bin width of about 100 bases indicates
+    direct binding, especially if the <i>E</i>-value is low and the plot has a clear
+    peak.
+    </p>
+    <p>
+    The shape of the graph and the best bin width are subjective, so we prefer to use
+    the <i>E</i>-value as a discriminator between different degrees of central enrichment.
+    </p>
+    <p>
+    In a case using a negative sequence set, running CentriMo on different sequence
+    sets may give what appear to be significantly different results. Using CentriMo
+    to quantify this difference is a more rigorous approach than noting the difference
+    in <i>E</i>-values, or observing the difference in site probability plots.
+    </p>
+    </p>
+  </body>
+</html>
