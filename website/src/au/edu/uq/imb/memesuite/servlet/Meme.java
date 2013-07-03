@@ -73,8 +73,8 @@ public class Meme extends SubmitJob<Meme.Data> {
         jobDetails.getHelp(), advancedOptions.getHelp(), submitReset.getHelp(),
         footer.getHelp()});
     main.set("header", header.getComponent());
-    main.set("sequences", sequences.getComponent("sequences"));
-    main.set("control", control.getComponent("control_sequences"));
+    main.set("sequences", sequences.getComponent());
+    main.set("control", control.getComponent());
     main.set("job_details", jobDetails.getComponent());
     main.set("advanced_options", advancedOptions.getComponent());
     main.set("submit_reset", submitReset.getComponent());
@@ -149,7 +149,7 @@ public class Meme extends SubmitJob<Meme.Data> {
         }
         // check min sites is smaller than max sites
         if (data.minSites != null && data.maxSites != null && 
-            data.minSites.intValue() > data.maxSites.intValue()) {
+            data.minSites > data.maxSites) {
           feedback.whine("The minimum motif sites (" + data.minSites +
               ") must be less than or equal to the maximum motif sites (" +
               data.maxSites + ").");

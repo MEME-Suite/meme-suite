@@ -130,4 +130,8 @@ public class ComponentMotifs {
     return this.tmplMotifs.getSubtemplate("help").toSub();
   }
 
+  public void process() {
+
+  }
+
 }

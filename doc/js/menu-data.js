@@ -16,7 +16,7 @@
 
 menu_data = {
   "header": {
-    "title": "MEME Suite @VERSION@",
+    "title": "MEME Suite @SCHEMA_VERSION@",
     "doc_url": "doc/overview.html",
     "web_url": "index.html"
   },

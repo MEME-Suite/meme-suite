@@ -1,0 +1,262 @@
+package au.edu.uq.imb.memesuite.db;
+
+import com.martiansoftware.jsap.*;
+import com.martiansoftware.jsap.stringparsers.FileStringParser;
+import org.sqlite.SQLiteConfig;
+import org.sqlite.SQLiteDataSource;
+
+import java.io.File;
+import java.io.IOException;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.logging.FileHandler;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import java.util.logging.SimpleFormatter;
+
+import static au.edu.uq.imb.memesuite.db.SQL.*;
+
+/**
+ * TODO input description
+ */
+public class UpdateSequenceDB {
+  protected Logger logger;
+  private File db_dir;
+
+
+  public UpdateSequenceDB(File db_dir, String logPattern, Level level) throws IOException {
+    FileHandler handler = new FileHandler(logPattern);
+    handler.setFormatter(new SimpleFormatter());
+    logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb");
+    logger.addHandler(handler);
+    logger.setLevel(level);
+    //logger.setUseParentHandlers(false);
+    this.db_dir = db_dir;
+  }
+
+  private static SQLiteDataSource getDBSource(File db_file) throws ClassNotFoundException {
+    SQLiteDataSource ds;
+    Class.forName("org.sqlite.JDBC");
+    SQLiteConfig config = new SQLiteConfig();
+    config.enforceForeignKeys(true);
+    config.setReadOnly(false);
+    ds = new SQLiteDataSource(config);
+    ds.setUrl("jdbc:sqlite:" + db_file);
+    return ds;
+  }
+
+  private static void setupTables(Logger logger, SQLiteDataSource ds) throws SQLException {
+    logger.log(Level.INFO, "Creating database tables.");
+    Connection connection = null;
+    try {
+      connection = ds.getConnection();
+      Statement statement = connection.createStatement();
+      logger.log(Level.INFO, "Creating category table");
+      statement.executeUpdate(CREATE_TBL_CATEGORY);
+      logger.log(Level.INFO, "Creating listing table");
+      statement.executeUpdate(CREATE_TBL_LISTING);
+      logger.log(Level.INFO, "Creating sequence table");
+      statement.executeUpdate(CREATE_TBL_SEQUENCE_FILE);
+      logger.log(Level.INFO, "Declaring the schema version");
+      statement.executeUpdate(DECLARE_VERSION);
+      statement.close();
+      connection.close();
+      connection = null;
+    } finally {
+      if (connection != null) {
+        try {
+          connection.close();
+        } catch (SQLException e) {
+          logger.log(Level.WARNING, "Failed to close connection to database.");
+        }
+      }
+    }
+    logger.log(Level.INFO, "Successfully created database tables.");
+  }
+
+  private static class TableSchema {
+    private String name;
+    private Map<String,String> columns;
+    public TableSchema(String name) {
+      this.name = name;
+      columns = new TreeMap<String, String>();
+    }
+    public TableSchema addCol(String name, String type) {
+      columns.put(name, type);
+      return this;
+    }
+    public boolean validate(Logger logger, Connection connection) throws SQLException {
+      Statement statement = connection.createStatement();
+      ResultSet resultSet = statement.executeQuery("PRAGMA table_info(" + this.name + ")");
+      int columnCount = 0;
+      boolean ok = true;
+      while (resultSet.next()) {
+        String col_name = resultSet.getString(2);
+        String col_type = resultSet.getString(3);
+        if (columns.containsKey(col_name)) {
+          if (!columns.get(col_name).equals(col_type)) {
+            ok = false;
+            logger.log(Level.WARNING, "Table " + name + " column " + col_name +
+                " has unexpected type. Expected " + columns.get(col_name) + " but got " + col_type);
+          }
+          columnCount++;
+        }
+      }
+      if (columnCount < this.columns.size()) {
+        logger.log(Level.WARNING, "Table " + name + " is missing expected columns.");
+        ok = false;
+      }
+      return ok;
+    }
+  }
+
+  private static int queryDbVersion(Connection connection) throws SQLException{
+    int version = 0;
+    Statement statement = connection.createStatement();
+    ResultSet resultSet = statement.executeQuery(QUERY_VERSION);
+    if (resultSet.next()) {
+      version = resultSet.getInt(1);
+    }
+    resultSet.close();
+    statement.close();
+    return version;
+  }
+
+  private static boolean validateTables(Logger logger, SQLiteDataSource ds) throws SQLException {
+    boolean ok = true;
+    TableSchema[] schemas = new TableSchema[] {
+        new TableSchema("tblCategory").addCol("id", "INTEGER").addCol("name", "TEXT"),
+        new TableSchema("tblListing").addCol("id", "INTEGER").
+            addCol("categoryId", "INTEGER").addCol("name", "TEXT").
+            addCol("description", "TEXT").addCol("isShort", "INTEGER").
+            addCol("allowedAlphabets", "INTEGER"),
+        new TableSchema("tblSequenceFile").addCol("id", "INTEGER").
+            addCol("retriever", "INTEGER").addCol("listingId", "INTEGER").
+            addCol("alphabet", "INTEGER").addCol("edition", "INTEGER").
+            addCol("version", "TEXT").addCol("fileSeq", "TEXT").
+            addCol("fileBg", "TEXT").addCol("sequenceCount", "INTEGER").
+            addCol("totalLen", "INTEGER").addCol("minLen", "INTEGER").
+            addCol("maxLen", "INTEGER").addCol("avgLen", "REAL").
+            addCol("stdDLen", "REAL")
+    };
+    Connection connection = null;
+    try {
+      connection = ds.getConnection();
+      int version = queryDbVersion(connection);
+      if (version <= 0) {
+        logger.log(Level.SEVERE, "The database schema version is missing.");
+        ok = false;
+      } else if (version < SCHEMA_VERSION) {
+        // upgrade
+        logger.log(Level.SEVERE, "The database schema is older than handled by this program.");
+        ok = false;
+      } else if (version > SCHEMA_VERSION) {
+        // panic!
+        logger.log(Level.SEVERE, "The database schema is newer than handled by this program.");
+        ok = false;
+      }
+      // check that at least the fields we require are present
+      for (TableSchema schema : schemas) {
+        ok &= schema.validate(logger, connection);
+      }
+      connection.close();
+      connection = null;
+    } finally {
+      if (connection != null) {
+        try {
+          connection.close();
+        } catch (SQLException e) {
+          logger.log(Level.WARNING, "Failed to close connection to database.");
+        }
+      }
+    }
+    return ok;
+  }
+
+  public void run() throws IOException, ClassNotFoundException, SQLException {
+    boolean newDB = false;
+    logger.log(Level.INFO, "Commencing update of sequence databases in " + db_dir);
+    File db_file = new File(db_dir, "fasta_db.sqlite");
+    if ((newDB = db_file.createNewFile())) {
+      logger.log(Level.INFO, "Creating a new sqlite database");
+    }
+    SQLiteDataSource ds = getDBSource(db_file);
+    if (newDB) {
+      setupTables(logger, ds);
+    } else {
+      if (!validateTables(logger, ds)) {
+        logger.log(Level.SEVERE, "Aborted update of sequence databases due to invalid database.");
+        return;
+      }
+    }
+
+
+    logger.log(Level.INFO, "Finished update of sequence databases in " + db_dir);
+  }
+
+  private static Level getLevel(int log_level) {
+    switch (log_level) {
+      case 1: return Level.SEVERE;
+      case 2: return Level.WARNING;
+      case 3: return Level.INFO;
+      case 4: return Level.CONFIG;
+      case 5: return Level.FINE;
+      case 6: return Level.FINER;
+      case 7: return Level.FINEST;
+    }
+    return log_level <= 0 ? Level.OFF : Level.ALL;
+  }
+
+  private static String getLogPattern(File db_dir) {
+    DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+    String today = dateFormat.format(new Date());
+    return new File(db_dir, "update_" + today + "_").toPath() + "%u.log";
+  }
+
+  public static void main(String[] args) throws JSAPException, IOException, ClassNotFoundException, SQLException {
+    StringParser FILE_PARSER = FileStringParser.getParser().setMustBeFile(true);
+    StringParser DIR_PARSER = FileStringParser.getParser().setMustBeDirectory(true);
+    SimpleJSAP jsap = new SimpleJSAP(
+      "UpdateSequenceDB",
+      "Update sequence databases; optionally remove old databases.",
+      new Parameter[] {
+        new UnflaggedOption("db_dir").setStringParser(DIR_PARSER).setRequired(true)
+            .setHelp("Specify the directory containing the databases."),
+        new FlaggedOption("log_file").setStringParser(FILE_PARSER)
+            .setLongFlag("log").setShortFlag('l')
+            .setHelp("Specify the file that logging should be written to, " +
+                "otherwise create a log file in db directory."),
+         new FlaggedOption("log_level").setStringParser(JSAP.INTEGER_PARSER)
+             .setLongFlag("verbosity").setShortFlag('v').setDefault("3")
+             .setHelp("Specify the logging level.")
+      }
+    );
+    JSAPResult config = jsap.parse(args);
+    if ( jsap.messagePrinted() ) System.exit(1);
+
+    File db_dir = config.getFile("db_dir");
+    // create the database directory if it doesn't exist
+    if (!db_dir.exists() && !db_dir.mkdirs()) {
+      System.err.println("Unable to create database directory!");
+      System.exit(1);
+    }
+
+    Level level = getLevel(config.getInt("log_level"));
+    String logPattern;
+    if (config.contains("log_file")) {
+      logPattern = config.getFile("log_file").getPath();
+    } else {
+      logPattern = getLogPattern(db_dir);
+    }
+
+    UpdateSequenceDB updater = new UpdateSequenceDB(db_dir, logPattern, level);
+    updater.run();
+  }
+}

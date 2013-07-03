@@ -1,6 +1,15 @@
 package au.edu.uq.imb.memesuite.db;
 
 public final class SQL {
+  // DB version queries
+  /** the version of the database schema */
+  public static final int SCHEMA_VERSION = 1;
+  /** Set the database version */
+  public static final String DECLARE_VERSION =
+    "PRAGMA user_version = " + SCHEMA_VERSION;
+  /** Get the database schema version */
+  public static final String QUERY_VERSION =
+    "PRAGMA user_version";
   // DROP tables
   /** Drop the table of categories if it exists */
   public static final String DROP_TBL_CATEGORY = 
@@ -14,6 +23,9 @@ public final class SQL {
   /** Drop the table that links motif files to listings */
   public static final String DROP_TBL_LISTING_MOTIF =
     "DROP TABLE IF EXISTS tblListingMotif";
+  /** Drop the table of sequence files if it exists */
+  public static final String DROP_TBL_SEQUENCE_FILE =
+    "DROP TABLE IF EXISTS tblSequenceFile";
   // CREATE tables
   /** Create a table to store categories. */
   public static final String CREATE_TBL_CATEGORY = 
@@ -36,7 +48,8 @@ public final class SQL {
     "  description TEXT NOT NULL,\n" +
     "  isShort INTEGER NOT NULL,\n" +
     "  allowedAlphabets INTEGER NOT NULL CHECK\n" +
-    "      (allowedAlphabets > 0 AND allowedAlphabets < 8)\n" +
+    "      (allowedAlphabets > 0 AND allowedAlphabets < 8),\n" +
+    "  UNIQUE (categoryId, name)\n" +
     ")";
   /** Create a table to store information about a motif file */
   public static final String CREATE_TBL_MOTIF_FILE =
@@ -58,6 +71,26 @@ public final class SQL {
     "  motifFileId INTEGER NOT NULL REFERENCES tblMotifFile (id),\n" +
     "  PRIMARY KEY (listingId, motifFileId)\n" +
     ")";
+  /** Create a table to store information about a sequence file */
+  public static final String CREATE_TBL_SEQUENCE_FILE =
+    "CREATE TABLE tblSequenceFile (\n" +
+    "  id INTEGER PRIMARY KEY,\n" +
+    "  retriever INTEGER NOT NULL,\n" +
+    "  listingId INTEGER NOT NULL REFERENCES tblListing (id),\n" +
+    "  alphabet INTEGER NOT NULL CHECK (alphabet IN (1, 2, 4)),\n" +
+    "  edition INTEGER NOT NULL,\n" +
+    "  version TEXT NOT NULL,\n" +
+    "  fileSeq TEXT UNIQUE NOT NULL,\n" +
+    "  fileBg TEXT UNIQUE NOT NULL,\n" +
+    "  sequenceCount INTEGER NOT NULL,\n" +
+    "  totalLen INTEGER NOT NULL,\n" +
+    "  minLen INTEGER NOT NULL,\n" +
+    "  maxLen INTEGER NOT NULL,\n" +
+    "  avgLen REAL NOT NULL,\n" +
+    "  stdDLen REAL NOT NULL,\n" +
+    "  UNIQUE (listingId, alphabet, edition)\n" +
+    ")";
+
   // INSERT rows
   /** Insert a row describing a category */
   public static final String INSERT_CATEGORY =

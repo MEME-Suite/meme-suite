@@ -58,7 +58,7 @@ public class Mast extends SubmitJob<Mast.Data> {
         submitReset.getHelp(), footer.getHelp()});
     main.set("header", header.getComponent());
     main.set("motifs", motifs.getComponent("motifs"));
-    main.set("sequences", sequences.getComponent("sequences"));
+    main.set("sequences", sequences.getComponent());
     main.set("job_details", jobDetails.getComponent());
     main.set("advanced_options", advBtn.getComponent());
     main.set("submit_reset", submitReset.getComponent());
