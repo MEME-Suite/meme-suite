@@ -1,12 +1,14 @@
 package au.edu.uq.imb.memesuite.db;
 
+import au.edu.uq.imb.memesuite.util.SemanticVersion;
+
 public final class SQL {
   // DB version queries
   /** the version of the database schema */
-  public static final int SCHEMA_VERSION = 1;
+  public static final SemanticVersion SCHEMA_VERSION = new SemanticVersion(1, 0, 0);
   /** Set the database version */
   public static final String DECLARE_VERSION =
-    "PRAGMA user_version = " + SCHEMA_VERSION;
+    "PRAGMA user_version = '" + SCHEMA_VERSION + "'";
   /** Get the database schema version */
   public static final String QUERY_VERSION =
     "PRAGMA user_version";
@@ -135,6 +137,14 @@ public final class SQL {
     "    WHERE l.listingId = ?";
   public static final String SELECT_MOTIF_FILE_ID = 
     "SELECT id FROM tblMotifFile WHERE fileName = ?";
+
+  /* Only used for an existance check currently */
+  public static final String SELECT_SEQUENCE_FILE_BY_INFO =
+      "SELECT c.id, l.id, s.id\n" +
+      "    FROM tblSequenceFile as s\n" +
+      "    INNER JOIN tblListing AS l ON s.listingId = l.id\n" +
+      "    INNER JOIN tblCategory AS c ON l.categoryId = c.id\n" +
+      "    WHERE c.name = ? AND l.name = ? AND s.alphabet & ? != 0 AND s.edition = ?";
 
   private SQL() {}
 }

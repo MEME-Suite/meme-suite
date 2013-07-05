@@ -1,5 +1,6 @@
 package au.edu.uq.imb.memesuite.db;
 
+import au.edu.uq.imb.memesuite.util.SemanticVersion;
 import com.martiansoftware.jsap.*;
 import com.martiansoftware.jsap.stringparsers.FileStringParser;
 import org.sqlite.SQLiteConfig;
@@ -37,7 +38,8 @@ public class UpdateSequenceDB {
     logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb");
     logger.addHandler(handler);
     logger.setLevel(level);
-    //logger.setUseParentHandlers(false);
+    logger.setUseParentHandlers(false);
+    Logger.getLogger("").setLevel(Level.WARNING);
     this.db_dir = db_dir;
   }
 
@@ -117,16 +119,20 @@ public class UpdateSequenceDB {
     }
   }
 
-  private static int queryDbVersion(Connection connection) throws SQLException{
-    int version = 0;
+  private static SemanticVersion queryDbVersion(Connection connection) throws SQLException {
+    String version = "";
     Statement statement = connection.createStatement();
     ResultSet resultSet = statement.executeQuery(QUERY_VERSION);
     if (resultSet.next()) {
-      version = resultSet.getInt(1);
+      version = resultSet.getString(1);
     }
     resultSet.close();
     statement.close();
-    return version;
+    try {
+      return SemanticVersion.parse(version);
+    } catch (IllegalArgumentException e) {
+      return null;
+    }
   }
 
   private static boolean validateTables(Logger logger, SQLiteDataSource ds) throws SQLException {
@@ -149,16 +155,15 @@ public class UpdateSequenceDB {
     Connection connection = null;
     try {
       connection = ds.getConnection();
-      int version = queryDbVersion(connection);
-      if (version <= 0) {
-        logger.log(Level.SEVERE, "The database schema version is missing.");
+      SemanticVersion version = queryDbVersion(connection);
+      if (version == null) {
+        logger.log(Level.SEVERE, "The database schema version is missing or invalid.");
         ok = false;
-      } else if (version < SCHEMA_VERSION) {
-        // upgrade
+      } else if (version.compareTo(SCHEMA_VERSION) < 0) {
+        // In future this is where we will upgrade old versions
         logger.log(Level.SEVERE, "The database schema is older than handled by this program.");
         ok = false;
-      } else if (version > SCHEMA_VERSION) {
-        // panic!
+      } else if (version.compareTo(SCHEMA_VERSION) > 0) {
         logger.log(Level.SEVERE, "The database schema is newer than handled by this program.");
         ok = false;
       }
@@ -181,7 +186,7 @@ public class UpdateSequenceDB {
   }
 
   public void run() throws IOException, ClassNotFoundException, SQLException {
-    boolean newDB = false;
+    boolean newDB;
     logger.log(Level.INFO, "Commencing update of sequence databases in " + db_dir);
     File db_file = new File(db_dir, "fasta_db.sqlite");
     if ((newDB = db_file.createNewFile())) {
@@ -192,11 +197,12 @@ public class UpdateSequenceDB {
       setupTables(logger, ds);
     } else {
       if (!validateTables(logger, ds)) {
-        logger.log(Level.SEVERE, "Aborted update of sequence databases due to invalid database.");
+        logger.log(Level.SEVERE, "Aborted update of sequence databases due to incompatible or invalid database.");
         return;
       }
     }
-
+    UCSCGenomeUpdater updater1 = new UCSCGenomeUpdater(ds);
+    updater1.run();
 
     logger.log(Level.INFO, "Finished update of sequence databases in " + db_dir);
   }
