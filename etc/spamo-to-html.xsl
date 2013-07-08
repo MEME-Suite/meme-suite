@@ -19,6 +19,7 @@
   <xsl:include href="meme.css.xsl"/>
   <xsl:include href="spamo-to-html.css.xsl"/>
   <!-- js includes -->
+  <xsl:include href="utilities.js.xsl"/>
   <xsl:include href="delay_draw.js.xsl"/>
   <xsl:include href="motif_logo.js.xsl"/>
   <xsl:include href="spamo_graph.js.xsl"/>
@@ -53,6 +54,7 @@
 
   <xsl:template name="html-script">
     <script type="text/javascript">
+      <xsl:call-template name="utilities.js"/>
       <xsl:call-template name="delay_draw.js"/>
       <xsl:call-template name="motif_logo.js"/>
       <xsl:call-template name="spamo_graph.js"/>
