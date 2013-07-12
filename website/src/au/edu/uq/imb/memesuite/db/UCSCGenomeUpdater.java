@@ -17,11 +17,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * TODO input description
+ * Query and download available genomes from UCSC's Genome Browser
  */
 public class UCSCGenomeUpdater extends  SequenceUpdater {
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.ucsc");
-  private static Pattern spacePattern = Pattern.compile("^[\\p{Z}\\s]]*$");
+  private static Pattern spacePattern = Pattern.compile("^[\\p{Z}\\s]*$");
   private static final String HOST = "hgdownload.cse.ucsc.edu";
   private static final int UCSC_RETRIEVER_ID = 1;
 
