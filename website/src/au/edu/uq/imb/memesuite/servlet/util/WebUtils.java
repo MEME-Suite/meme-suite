@@ -402,22 +402,22 @@ public class WebUtils {
       if (error && sequencesFile != null) sequencesFile.delete();
     }
     // check the stats
-    if (spec.getMinSeqs() > stats.getCount()) {
+    if (spec.getMinSeqs() > stats.getSequenceCount()) {
       feedback.whine("Too few sequences for " + description);
-    } else if (spec.getMaxSeqs() != null && spec.getMaxSeqs() < stats.getCount()) {
+    } else if (spec.getMaxSeqs() != null && spec.getMaxSeqs() < stats.getSequenceCount()) {
       feedback.whine("Too many sequences for " + description);
     }
-    if (spec.getMinLen() > stats.getMin()) {
+    if (spec.getMinLen() > stats.getMinLength()) {
       feedback.whine(
           "There are one or more sequences that are too short in the "
           + description);
     }
-    if (spec.getMaxLen() != null && spec.getMaxLen() < stats.getMax()) {
+    if (spec.getMaxLen() != null && spec.getMaxLen() < stats.getMaxLength()) {
       feedback.whine(
           "There are one or more sequences that are too long in the "
           + description);
     }
-    if (spec.getMaxTotal() != null && spec.getMaxTotal() < stats.getTotal()) {
+    if (spec.getMaxTotal() != null && spec.getMaxTotal() < stats.getTotalLength()) {
       feedback.whine(
           "The combined length of all the sequences is to long in the "
           + description);

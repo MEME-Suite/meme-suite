@@ -293,8 +293,6 @@ public class MotifDBList extends DBList {
           pstmtListing.setLong(1, categoryId);
           pstmtListing.setString(2, name);
           pstmtListing.setString(3, description);
-          pstmtListing.setInt(4, 1); // short
-          pstmtListing.setInt(5, Alphabet.DNA.toInt() | Alphabet.RNA.toInt());
           pstmtListing.executeUpdate();
           logger.log(Level.INFO, "Added Listing: " + name);
           // now get the listing Id

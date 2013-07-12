@@ -33,7 +33,7 @@ public class SequenceDataSource extends NamedFileDataSource {
    * @return The number of sequences
    */
   public long getCount() {
-    return this.stats.getCount();
+    return this.stats.getSequenceCount();
   }
 
   /**
@@ -41,7 +41,7 @@ public class SequenceDataSource extends NamedFileDataSource {
    * @return The total number of bases
    */
   public long getTotal() {
-    return this.stats.getTotal();
+    return this.stats.getTotalLength();
   }
 
   /**
@@ -49,7 +49,7 @@ public class SequenceDataSource extends NamedFileDataSource {
    * @return The length of the shortest sequence
    */
   public long getMin() {
-    return this.stats.getMin();
+    return this.stats.getMinLength();
   }
 
   /**
@@ -57,7 +57,7 @@ public class SequenceDataSource extends NamedFileDataSource {
    * @return The length of the longest sequence
    */
   public long getMax() {
-    return this.stats.getMax();
+    return this.stats.getMaxLength();
   }
 
   /**
@@ -65,7 +65,7 @@ public class SequenceDataSource extends NamedFileDataSource {
    * @return The average sequence length
    */
   public double getAverage() {
-    return this.stats.getAverage();
+    return this.stats.getAverageLength();
   }
 
   /**
@@ -73,6 +73,6 @@ public class SequenceDataSource extends NamedFileDataSource {
    * @return The standard deviation from the average length
    */
   public double getStandardDeviation() {
-    return this.stats.getStandardDeviation();
+    return this.stats.getStandardDeviationLength();
   }
 }

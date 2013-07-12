@@ -8,6 +8,7 @@ import org.sqlite.SQLiteDataSource;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -16,6 +17,7 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Map;
+import java.util.Properties;
 import java.util.TreeMap;
 import java.util.logging.FileHandler;
 import java.util.logging.Level;
@@ -29,10 +31,11 @@ import static au.edu.uq.imb.memesuite.db.SQL.*;
  */
 public class UpdateSequenceDB {
   protected Logger logger;
+  private File bin_dir;
   private File db_dir;
 
 
-  public UpdateSequenceDB(File db_dir, String logPattern, Level level) throws IOException {
+  public UpdateSequenceDB(File bin_dir, File db_dir, String logPattern, Level level) throws IOException {
     FileHandler handler = new FileHandler(logPattern);
     handler.setFormatter(new SimpleFormatter());
     logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb");
@@ -40,6 +43,7 @@ public class UpdateSequenceDB {
     logger.setLevel(level);
     logger.setUseParentHandlers(false);
     Logger.getLogger("").setLevel(Level.WARNING);
+    this.bin_dir = bin_dir;
     this.db_dir = db_dir;
   }
 
@@ -201,7 +205,7 @@ public class UpdateSequenceDB {
         return;
       }
     }
-    UCSCGenomeUpdater updater1 = new UCSCGenomeUpdater(ds);
+    UCSCGenomeUpdater updater1 = new UCSCGenomeUpdater(ds, bin_dir, db_dir);
     updater1.run();
 
     logger.log(Level.INFO, "Finished update of sequence databases in " + db_dir);
@@ -233,19 +237,61 @@ public class UpdateSequenceDB {
       "UpdateSequenceDB",
       "Update sequence databases; optionally remove old databases.",
       new Parameter[] {
+          new FlaggedOption("bin_dir").setStringParser(DIR_PARSER).
+              setLongFlag("bin").setShortFlag('b').
+              setHelp("Specify the path to the bin directory where the " +
+                  "fasta-get-markov tool can be located."),
+          new FlaggedOption("log_file").setStringParser(FILE_PARSER)
+              .setLongFlag("log").setShortFlag('l')
+              .setHelp("Specify the file that logging should be written to, " +
+                  "otherwise create a log file in db directory."),
+          new FlaggedOption("log_level").setStringParser(JSAP.INTEGER_PARSER)
+              .setLongFlag("verbosity").setShortFlag('v').setDefault("3")
+              .setHelp("Specify the logging level [1-8]."),
         new UnflaggedOption("db_dir").setStringParser(DIR_PARSER).setRequired(true)
-            .setHelp("Specify the directory containing the databases."),
-        new FlaggedOption("log_file").setStringParser(FILE_PARSER)
-            .setLongFlag("log").setShortFlag('l')
-            .setHelp("Specify the file that logging should be written to, " +
-                "otherwise create a log file in db directory."),
-         new FlaggedOption("log_level").setStringParser(JSAP.INTEGER_PARSER)
-             .setLongFlag("verbosity").setShortFlag('v').setDefault("3")
-             .setHelp("Specify the logging level.")
+            .setHelp("Specify the directory containing the databases.")
       }
     );
     JSAPResult config = jsap.parse(args);
-    if ( jsap.messagePrinted() ) System.exit(1);
+    if (jsap.messagePrinted()) System.exit(1);
+    // determine bin dir
+    File bin_dir = null;
+    if (config.contains("bin_dir")) {
+      bin_dir = config.getFile("bin_dir");
+    } else if (System.getenv("MEME_BIN_DIR") != null) {
+      bin_dir = new File(System.getenv("MEME_BIN_DIR"));
+    } else {
+      // look for MemeSuite.properties
+      InputStream inStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("MemeSuite.properties");
+      if (inStream != null) {
+        Properties properties = new Properties();
+        properties.load(inStream);
+        if (properties.containsKey("bin.dir")) {
+          bin_dir = new File(properties.getProperty("bin.dir"));
+        }
+      }
+    }
+    found:
+    if (bin_dir == null) {
+      // search path
+      String path_var = System.getenv("PATH");
+      String[] exe_paths = path_var.split(File.pathSeparator);
+      for (String exe_path : exe_paths) {
+        File fastaGetMarkov = new File(exe_path, "fasta-get-markov");
+        if (fastaGetMarkov.exists() && fastaGetMarkov.canExecute()) {
+          bin_dir = new File(exe_path);
+          break found;
+        }
+      }
+      System.err.println("Can not find runnable fasta-get-markov program in path.");
+      System.exit(1);
+    } else {
+      File fastaGetMarkov = new File(bin_dir, "fasta-get-markov");
+      if (!fastaGetMarkov.exists() || !fastaGetMarkov.canExecute()) {
+        System.err.println("Can not find runnable fasta-get-markov program at location " + bin_dir);
+        System.exit(1);
+      }
+    }
 
     File db_dir = config.getFile("db_dir");
     // create the database directory if it doesn't exist
@@ -262,7 +308,7 @@ public class UpdateSequenceDB {
       logPattern = getLogPattern(db_dir);
     }
 
-    UpdateSequenceDB updater = new UpdateSequenceDB(db_dir, logPattern, level);
+    UpdateSequenceDB updater = new UpdateSequenceDB(bin_dir, db_dir, logPattern, level);
     updater.run();
   }
 }

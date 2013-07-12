@@ -17,7 +17,6 @@ import java.util.ArrayList;
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.io.fasta.FastaException;
 import au.edu.uq.imb.memesuite.io.fasta.FastaParser;
-import au.edu.uq.imb.memesuite.io.fasta.FastaWriter;
 import au.edu.uq.imb.memesuite.servlet.util.FeedbackHandler;
 import au.edu.uq.imb.memesuite.servlet.util.helper.FeedbackFastaWriter;
 import au.edu.uq.imb.memesuite.data.SequenceStats;
@@ -39,12 +38,12 @@ public class TestFastaParser {
     FastaParser.parse(source, writer);
     // now test the outputs
     assertEquals(0, feedback.msgs.size());
-    assertEquals(0l, stat.getCount());
-    assertEquals(0l, stat.getTotal());
-    assertEquals(0l, stat.getMin());
-    assertEquals(0l, stat.getMax());
-    assertEquals(0.0, stat.getAverage(), 0.0);
-    assertEquals(0.0, stat.getStandardDeviation(), 0.0);
+    assertEquals(0l, stat.getSequenceCount());
+    assertEquals(0l, stat.getTotalLength());
+    assertEquals(0l, stat.getMinLength());
+    assertEquals(0l, stat.getMaxLength());
+    assertEquals(0.0, stat.getAverageLength(), 0.0);
+    assertEquals(0.0, stat.getStandardDeviationLength(), 0.0);
     assertEquals(Alphabet.PROTEIN, stat.guessAlphabet());
     assertEquals(EMPTY_FASTA_OUT, sink.toString());
   }
@@ -69,12 +68,12 @@ public class TestFastaParser {
     FastaParser.parse(source, writer);
     // now test the outputs
     assertEquals(0, feedback.msgs.size());
-    assertEquals(1l, stat.getCount());
-    assertEquals(105l, stat.getTotal());
-    assertEquals(105l, stat.getMin());
-    assertEquals(105l, stat.getMax());
-    assertEquals(105.0, stat.getAverage(), 0.0);
-    assertEquals(0.0, stat.getStandardDeviation(), 0.0);
+    assertEquals(1l, stat.getSequenceCount());
+    assertEquals(105l, stat.getTotalLength());
+    assertEquals(105l, stat.getMinLength());
+    assertEquals(105l, stat.getMaxLength());
+    assertEquals(105.0, stat.getAverageLength(), 0.0);
+    assertEquals(0.0, stat.getStandardDeviationLength(), 0.0);
     assertEquals(Alphabet.DNA, stat.guessAlphabet());
     assertEquals(SINGLE_FASTA_OUT, sink.toString());
   }

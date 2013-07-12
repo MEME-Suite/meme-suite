@@ -35,22 +35,13 @@ public final class SQL {
     "  id INTEGER PRIMARY KEY,\n" +
     "  name TEXT UNIQUE NOT NULL\n" +
     ")";
-  /** Create a table to store listings.
-   * The value isShort is a boolean (1|0) and is always
-   * true (1) for motifs and gomo dbs.
-   * The bitset used for allowedAlphabets defines
-   * 1 = RNA, 2 = DNA and 4 = Protein.
-   * Currently motifs and gomo dbs are always DNA.
-   */
+  /** Create a table to store listings. */
   public static final String CREATE_TBL_LISTING = 
     "CREATE TABLE tblListing (\n" +
     "  id INTEGER PRIMARY KEY,\n" +
     "  categoryId INTEGER NOT NULL REFERENCES tblCategory (id),\n" +
     "  name TEXT NOT NULL,\n" +
     "  description TEXT NOT NULL,\n" +
-    "  isShort INTEGER NOT NULL,\n" +
-    "  allowedAlphabets INTEGER NOT NULL CHECK\n" +
-    "      (allowedAlphabets > 0 AND allowedAlphabets < 8),\n" +
     "  UNIQUE (categoryId, name)\n" +
     ")";
   /** Create a table to store information about a motif file */
@@ -92,6 +83,13 @@ public final class SQL {
     "  stdDLen REAL NOT NULL,\n" +
     "  UNIQUE (listingId, alphabet, edition)\n" +
     ")";
+  //
+  public static final String IS_SEQUENCE_DB =
+      "SELECT name FROM sqlite_master\n" +
+      "WHERE type='table' AND name='tblSequenceFile'";
+  public static final String IS_MOTIF_DB =
+      "SELECT name FROM sqlite_master\n" +
+      "WHERE type='table' AND name='tblMotifFile'";
 
   // INSERT rows
   /** Insert a row describing a category */
@@ -100,8 +98,8 @@ public final class SQL {
   /** Insert a row describing a listing */
   public static final String INSERT_LISTING = 
     "INSERT INTO tblListing\n" +
-    "    (categoryId, name, description, isShort, allowedAlphabets)\n" +
-    "    VALUES (?, ?, ?, ?, ?)";
+    "    (categoryId, name, description)\n" +
+    "    VALUES (?, ?, ?)";
   /** Insert a row describing a motif file */
   public static final String INSERT_MOTIF_FILE =
     "INSERT INTO tblMotifFile\n" +
@@ -113,21 +111,40 @@ public final class SQL {
     "INSERT INTO tblListingMotif\n" +
     "    (listingId, motifFileId)\n" +
     "    VALUES (?, ?)";
+  public static final String INSERT_SEQUENCE_FILE =
+    "INSERT INTO tblSequenceFile\n" +
+    "    (retriever, listingId, alphabet, edition, version, fileSeq, fileBg,\n" +
+    "        sequenceCount, totalLen, minLen, maxLen, avgLen, stdDLen)\n" +
+    "    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
   // SELECT things
   /** Select all categories */
   public static final String SELECT_CATEGORIES =
     "SELECT id, name FROM tblCategory";
-  /** Select listings of a category */
+  public static final String SELECT_CATEGORY_BY_NAME =
+     "SELECT id FROM tblCategory WHERE name = ?";
+  /** Select listings of a sequence category */
   public static final String SELECT_LISTINGS_OF_CATEGORY =
-    "SELECT id, name, description\n" +
-    "    FROM tblListing where categoryId = ? AND (allowedAlphabets & ?) != 0";
-  /** Select listings of a category filtering by alphabet */
-  public static final String SELECT_LISTINGS_OF_CATEGORY2 =
-    "SELECT id, name, description\n" +
-    "    FROM tblListing where categoryId = ? AND isShort != 0 AND (allowedAlphabets & ?) != 0";
+      "SELECT id, name, description FROM tblListing WHERE categoryId = ?";
+  /** Select listings of a motif category */
+  public static final String SELECT_MOTIF_LISTINGS_OF_CATEGORY =
+    "SELECT DISTINCT l.id, l.name, l.description\n" +
+    "    FROM tblListing AS l\n" +
+    "    INNER JOIN tblListingMotif AS lm ON l.id = lm.listingId\n" +
+    "    INNER JOIN tblMotifFile AS m ON m.id = lm.motifFileId\n" +
+    "    WHERE l.categoryId = ? AND (m.alphabet & ?) != 0";
+  /** Select listings of a sequence category */
+  public static final String SELECT_SEQUENCE_LISTINGS_OF_CATEGORY =
+    "SELECT DISTINCT l.id, l.name, l.description\n" +
+    "    FROM tblListing AS l\n" +
+    "    INNER JOIN tblSequenceFile as s ON l.id = s.listingId\n" +
+    "    WHERE l.categoryId = ? AND (s.alphabet & ?) != 0 AND (NOT ? OR s.maxLen < 1000)";
   public static final String SELECT_LISTING =
     "SELECT name, description\n" +
     "    FROM tblListing where id = ?";
+  public static final String SELECT_LISTING_BY_NAME =
+    "SELECT id, name, description\n" +
+    "    FROM tblListing where categoryId = ? AND name = ?";
   /** select motifs of a listing */
   public static final String SELECT_MOTIFS_OF_LISTING =
     "SELECT m.id, m.fileName, m.alphabet, m.motifCount, m.totalCols,\n" +
@@ -145,6 +162,7 @@ public final class SQL {
       "    INNER JOIN tblListing AS l ON s.listingId = l.id\n" +
       "    INNER JOIN tblCategory AS c ON l.categoryId = c.id\n" +
       "    WHERE c.name = ? AND l.name = ? AND s.alphabet & ? != 0 AND s.edition = ?";
+
 
   private SQL() {}
 }

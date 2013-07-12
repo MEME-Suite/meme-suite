@@ -9,10 +9,13 @@ import java.sql.*;
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import org.sqlite.*;
 
+import static au.edu.uq.imb.memesuite.db.SQL.*;
 
 public class DBList {
   protected File db;
   protected SQLiteDataSource ds;
+  private boolean isSequenceDb;
+  private boolean isMotifDb;
 
   public DBList(File db) throws ClassNotFoundException {
     Class.forName("org.sqlite.JDBC");
@@ -22,6 +25,34 @@ public class DBList {
     this.ds = new SQLiteDataSource(config);
     this.ds.setUrl("jdbc:sqlite:" + db);
     this.db = db;
+    isSequenceDb = false;
+    isMotifDb = false;
+    Connection connection = null;
+    try {
+      Statement st;
+      ResultSet rs;
+      connection = ds.getConnection();
+      st = connection.createStatement();
+      rs = st.executeQuery(IS_SEQUENCE_DB);
+      isSequenceDb = rs.next();
+      rs.close();
+      rs = st.executeQuery(IS_MOTIF_DB);
+      isMotifDb = rs.next();
+      rs.close();
+      st.close();
+      connection.close();
+      connection = null;
+    } catch (SQLException e) {
+      // ignore exception
+    } finally {
+      if (connection != null) {
+        try {
+          connection.close();
+        } catch (SQLException e) {
+          // ignore exception
+        }
+      }
+    }
   }
 
   public CategoryView getCategories() {
@@ -172,7 +203,7 @@ public class DBList {
   public class CategoryView extends View<Category> {
 
     public CategoryView() {
-      this.connect();
+      connect();
     }
 
     protected ResultSet query(Connection conn) throws SQLException {
@@ -199,16 +230,25 @@ public class DBList {
       for (Alphabet alph : allowedAlphabets) {
         this.allowedAlphabets |= (1 << alph.ordinal());
       }
-      this.connect();
+      connect();
     }
 
     protected ResultSet query(Connection conn) throws SQLException {
-      PreparedStatement pstmt = this.conn.prepareStatement(
-        this.shortOnly ? SQL.SELECT_LISTINGS_OF_CATEGORY2 : SQL.SELECT_LISTINGS_OF_CATEGORY
-      );
-      pstmt.setLong(1, this.categoryId);
-      pstmt.setInt(2, this.allowedAlphabets);
-      return pstmt.executeQuery();
+      PreparedStatement ps;
+      if (isMotifDb) {
+        ps = this.conn.prepareStatement(SELECT_MOTIF_LISTINGS_OF_CATEGORY);
+        ps.setLong(1, categoryId);
+        ps.setInt(2, allowedAlphabets);
+      } else if (isSequenceDb) {
+        ps = this.conn.prepareStatement(SELECT_SEQUENCE_LISTINGS_OF_CATEGORY);
+        ps.setLong(1, categoryId);
+        ps.setInt(2, allowedAlphabets);
+        ps.setBoolean(3, shortOnly);
+      } else {
+        ps = this.conn.prepareStatement(SELECT_LISTINGS_OF_CATEGORY);
+        ps.setLong(1, categoryId);
+      }
+      return ps.executeQuery();
     }
 
     protected Listing constructData(ResultSet rset) throws SQLException {

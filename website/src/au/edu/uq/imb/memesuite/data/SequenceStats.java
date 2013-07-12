@@ -5,7 +5,7 @@ import au.edu.uq.imb.memesuite.util.SampleStats;
 /**
  * Calculate statistics on the sequences
  */
-public final class SequenceStats {
+public final class SequenceStats implements SequenceInfo {
   private boolean frozen;
   private SampleStats stats;
   private long seqLength;
@@ -115,7 +115,7 @@ public final class SequenceStats {
    * Return the total count of sequences
    * @return The total count of sequences
    */
-  public long getCount() {
+  public long getSequenceCount() {
     return this.stats.getCount();
   }
 
@@ -123,7 +123,7 @@ public final class SequenceStats {
    * Return the total length of the sequence data
    * @return The total length of the sequence data
    */
-  public long getTotal() {
+  public long getTotalLength() {
     return this.stats.getTotal().longValueExact();
   }
 
@@ -131,7 +131,7 @@ public final class SequenceStats {
    * Return the length of the smallest sequence seen or 0 when none have been seen.
    * @return The length of the smallest sequence
    */
-  public long getMin() {
+  public long getMinLength() {
     return (long)this.stats.getSmallest();
   }
 
@@ -139,7 +139,7 @@ public final class SequenceStats {
    * Return the length of the largest sequence seen or 0 when none have been seen.
    * @return The length of the largest sequence
    */
-  public long getMax() {
+  public long getMaxLength() {
     return (long)this.stats.getLargest();
   }
 
@@ -148,7 +148,7 @@ public final class SequenceStats {
    * been seen.
    * @return The average sequence length
    */
-  public double getAverage() {
+  public double getAverageLength() {
     return this.stats.getMean();
   }
 
@@ -157,7 +157,7 @@ public final class SequenceStats {
    * less than 2 sequence lengths have been seen.
    * @return The standard deviation of all sequence lengths
    */
-  public double getStandardDeviation() {
+  public double getStandardDeviationLength() {
     return this.stats.getStandardDeviation();
   }
 
