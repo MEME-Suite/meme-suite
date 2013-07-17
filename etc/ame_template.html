@@ -26,33 +26,51 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_split">
+      <p>For statistical test methods, splitting the sorted input sequences into two partitions at this rank gives the optimal <i>p</i>-value.
+      Sequences at and above this rank were treated as "positives", and sequences with larger rank
+      were treated as "negatives" when applying the statistical test that gives the optimal <i>p</i>-value.
+      For regression methods (spearman and linreg), the optimal split is the one that yields
+      the maximum value of Spearman's rho (spearman) or the minimum mean squared error (linreg).
+      </p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_pvalue">
-      <p>Help message goes here.</p>
+      <p>The (optimal) enrichment <i>p</i>-value of the motif according to the statistical test.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_cpvalue">
-      <p>Help message goes here.</p>
+      <p>The corrected (optimal) enrichment <i>p</i>-value of the motif according to the statistical test.
+      This is the (optimal) enrichment <i>p</i>-value adjusted for multiple tests using a Bonferroni
+	correction.  The number of multiple tests is given at the start of this section.  If the 
+	<i>p</i>-value is <i>p</i> and the number of multiple tests is <i>n</i>, then the corrected
+	<i>p</i>-value is 1 - (1-<i>p</i>)**<i>n</i>.
+	
+      </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_rho">
-      <p>Help message goes here.</p>
+      <p>The value of Spearman's correlation coefficient.  It varies between +1 and -1.
+      These values occur when the two ranks are perfectly correlated (+1) or anti-correlated (-1).
+      </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_mse">
-      <p>Help message goes here.</p>
+      <p>The value of the mean squared error of the linear regression of X vs Y.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_m">
-      <p>Help message goes here.</p>
+      <p>The slope of the regression line: Y = mX + b.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_b">
-      <p>Help message goes here.</p>
+      <p>The Y-intercept of the regression line: Y = mX + b.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -105,18 +123,66 @@
       <script>
         if (!data['options']['fix_partition']) {
           document.write('In partition maximisation mode.<br>');
+        } else {
+          document.write('Fixed partition size: ' + data['options']['partition'] + '<br>');
         }
-        document.write('Threshold <i>p</i>-value for reporting results: ' + 
-            data['options']['pvalue_report_threshold'] + '<br>');
-        if (data['options']['pvalue_method'] != "linreg" && 
-            data['options']['pvalue_method'] != "spearman") {
+
+        document.write('Sequence motif score: ' + data['options']['scoring'] + '<br>');
+
+        // method-specific defaults
+        if (data['options']['pvalue_method'] != 'linreg' && data['options']['pvalue_method'] != 'spearman') {
+          document.write('Statistical test: ' + data['options']['pvalue_method'] + '<br>');
+          document.write('poslist: ' + data['options']['positive_list'] + '<br>');
+        } else {
+          document.write('Optimization function: ' + data['options']['pvalue_method'] + '<br>');
+        }
+        if (data['options']['pvalue_method'] == 'fisher' && (
+	    data['options']['scoring'] == 'avg_odds' ||
+	    data['options']['scoring'] == 'max_odds'
+          )
+        ) {
+          if (data['options']['positive_list'] == 'fluorescence') {
+            document.write('fl-threshold: ' + data['options']['fisher_fl_threshold'] + '<br>');
+          } else {
+	    document.write('pwm-threshold: ' + data['options']['fisher_pwm_threshold'] + '<br>');
+          }
+        }
+        if (data['options']['scoring'] == 'total_hits' && (
+	    data['options']['pvalue_method'] == 'fisher' ||
+	    data['options']['pvalue_method'] == 'mhg' ||
+	    data['options']['pvalue_method'] == '4dmhg' ||
+	    data['options']['pvalue_method'] == 'ranksum'
+            )
+          ) {
+          document.write('Motif hit threshold: ' + data['options']['pvalue_threshold'] + '<br>');
+          document.write('Correct for sequence length bias by subracting expected number of hits: ' + 
+            data['options']['length_correction'] + '<br>');
+        }
+        if (data['options']['pvalue_method'] == 'ranksum') {
+          document.write('rsmethod: ' + data['options']['rs_method'] + '<br>');
+        }
+        if (data['options']['pvalue_method'] == 'linreg' || data['options']['pvalue_method'] == 'spearman') {
+          document.write('Normalize motif scores to be comparable: ' + data['options']['linreg_normalise'] + '<br>');
+          var f = data['options']['log_fscores'] ? 'log(FASTA ID value)' : 'FASTA ID value';
+          var m = data['options']['log_pwmscores'] ? 'log(sequence motif score)' : 'sequence motif score';
+          if (data['options']['linreg_switchxy']) {
+            document.write('X: ' + m + '<br>');
+            document.write('Y: ' + f + '<br>');
+          } else {
+            document.write('X: ' + f + '<br>');
+            document.write('Y: ' + m + '<br>');
+          }
+        }
+        if (data['options']['pvalue_method'] != 'linreg' && 
+          data['options']['pvalue_method'] != 'spearman') {
+	  document.write('Threshold <i>p</i>-value for reporting results: ' + 
+	    data['options']['pvalue_report_threshold'] + '<br>');
           var t = (data['options']['fix_partition'] ? 1 : data['sequence_db']['count']);
-          document.write('Motif p-values are corrected by #Motifs &times;' + 
-              ' #ThresholdsTested &#8211; (' + data['motif_dbs']['count'] + 
-              ' &times; ' + t + ' = ' + (t * data['motif_dbs']['count']) + ')');
-        } else if (data['pvalue_method'] == "linreg") {
-          document.write("Except for very specific cases, RAMEN is highly " + 
-              "recommended instead for linear regression.");
+          document.write('Number of multiple tests for Bonferroni correction: #Motifs &times;' + 
+            ' #PartitionsTested = ' + data['motif_dbs']['count'] + 
+            ' &times; ' + t + ' = ' + (t * data['motif_dbs']['count']));
+        } else if (data['pvalue_method'] == 'linreg') {
+          document.write('Except for very specific cases, RAMEN is highly recommended instead for linear regression.');
         }
       </script>
       </p>
