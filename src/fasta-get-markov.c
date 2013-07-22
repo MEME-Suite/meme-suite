@@ -52,6 +52,7 @@ typedef struct fmkv_options {
   bool prot;
   bool norc;
   bool status;
+  bool machine;
   bool summary;
   int alen; // number of entries in the alphabet
   char **alpha; // array of strings, each string contains all the different symbols for one letter
@@ -157,6 +158,7 @@ static void usage(FMKV_OPTIONS_T *options, char *format, ...) {
 #define NSUM 5
 #define HELP 6
 #define SEQC 7
+#define MECH 8
 static void process_arguments(FMKV_OPTIONS_T *options, int argc, char **argv) {
   struct option fmkv_options[] = {
     {"m", required_argument, NULL, MRKV},
@@ -165,6 +167,7 @@ static void process_arguments(FMKV_OPTIONS_T *options, int argc, char **argv) {
     {"norc", no_argument, NULL, NORC},
     {"pseudo", required_argument, NULL, PSDO},
     {"nostatus", no_argument, NULL, NSTA},
+    {"machine", no_argument, NULL, MECH}, // machine readable status, undocumented
     {"nosummary", no_argument, NULL, NSUM},
     {"help", no_argument, NULL, HELP},
     {NULL, 0, NULL, 0} //boundary indicator
@@ -179,6 +182,7 @@ static void process_arguments(FMKV_OPTIONS_T *options, int argc, char **argv) {
   options->prot = false;
   options->norc = false;
   options->status = true;
+  options->machine = false;
   options->summary = true;
 
   while (1) {
@@ -202,6 +206,9 @@ static void process_arguments(FMKV_OPTIONS_T *options, int argc, char **argv) {
         break;
       case NSTA: //-nostatus
         options->status = false;
+        break;
+      case MECH: //-machine (machine readable status)
+        options->machine = true;
         break;
       case NSUM: //-nosummary
         options->summary = false;
@@ -236,7 +243,9 @@ static void process_arguments(FMKV_OPTIONS_T *options, int argc, char **argv) {
 
 static void display_status_update(FMKV_OPTIONS_T *opts, FMKV_STATS_T *stats) {
   long double total, processed, fraction;
-  if (stats->fasta_size) {
+  if (opts->machine) {
+    fprintf(stderr, "%jd\n", (intmax_t)stats->fasta_proc);
+  } else if (stats->fasta_size) {
     total = stats->fasta_size;
     processed = stats->fasta_proc;
     fraction = (processed / total) * 100;

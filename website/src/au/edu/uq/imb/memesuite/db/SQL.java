@@ -73,6 +73,7 @@ public final class SQL {
     "  alphabet INTEGER NOT NULL CHECK (alphabet IN (1, 2, 4)),\n" +
     "  edition INTEGER NOT NULL,\n" +
     "  version TEXT NOT NULL,\n" +
+    "  description TEXT NOT NULL,\n" +
     "  fileSeq TEXT UNIQUE NOT NULL,\n" +
     "  fileBg TEXT UNIQUE NOT NULL,\n" +
     "  sequenceCount INTEGER NOT NULL,\n" +
@@ -113,9 +114,10 @@ public final class SQL {
     "    VALUES (?, ?)";
   public static final String INSERT_SEQUENCE_FILE =
     "INSERT INTO tblSequenceFile\n" +
-    "    (retriever, listingId, alphabet, edition, version, fileSeq, fileBg,\n" +
-    "        sequenceCount, totalLen, minLen, maxLen, avgLen, stdDLen)\n" +
-    "    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    "    (retriever, listingId, alphabet, edition, version, description,\n" +
+    "        fileSeq, fileBg, sequenceCount, totalLen, minLen, maxLen,\n" +
+    "        avgLen, stdDLen)\n" +
+    "    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
   // SELECT things
   /** Select all categories */

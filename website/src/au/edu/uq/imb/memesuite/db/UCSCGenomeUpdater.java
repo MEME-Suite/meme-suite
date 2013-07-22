@@ -2,6 +2,7 @@ package au.edu.uq.imb.memesuite.db;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.data.SequenceInfo;
+import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
 import org.apache.commons.net.ftp.*;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -10,7 +11,11 @@ import org.jsoup.select.Elements;
 import org.sqlite.SQLiteDataSource;
 
 import java.io.*;
+import java.sql.SQLException;
 import java.util.*;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Matcher;
@@ -19,14 +24,16 @@ import java.util.regex.Pattern;
 /**
  * Query and download available genomes from UCSC's Genome Browser
  */
-public class UCSCGenomeUpdater extends  SequenceUpdater {
+public class UCSCGenomeUpdater extends SequenceUpdater {
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.ucsc");
   private static Pattern spacePattern = Pattern.compile("^[\\p{Z}\\s]*$");
   private static final String HOST = "hgdownload.cse.ucsc.edu";
   private static final int UCSC_RETRIEVER_ID = 1;
 
-  public UCSCGenomeUpdater(SQLiteDataSource dataSource, File binDir, File dbDir) {
-    super(dataSource, binDir, dbDir);
+  public UCSCGenomeUpdater(SQLiteDataSource dataSource,
+      ReentrantReadWriteLock dbLock, File binDir, File dbDir,
+      ExecutorService worker, MultiSourceStatus statusManager) {
+    super("UCSC Genome Downloader", dataSource, dbLock, binDir, dbDir, worker, statusManager);
   }
 
   private static boolean isSpace(String value) {
@@ -34,6 +41,7 @@ public class UCSCGenomeUpdater extends  SequenceUpdater {
   }
 
   protected List<UCSCGenome> scrapeAvailableGenomes() {
+    progress.setTask("Querying Avaliable Genomes", 0, -1);
     List<UCSCGenome> genomes = new ArrayList<UCSCGenome>();
     // get a listing of species
     try {
@@ -63,48 +71,34 @@ public class UCSCGenomeUpdater extends  SequenceUpdater {
         genomes.add(new UCSCGenome(group, species, version, releaseDate, releaseName));
       }
     } catch (IOException e) {
-      logger.log(Level.SEVERE, "Unable to get species listing");
+      logger.log(Level.SEVERE, "Problem reading page for genome listing", e);
     }
     return genomes;
   }
 
   protected boolean determineFtpSource(FTPClient ftp, UCSCGenome genome) throws IOException {
+    progress.setTask("Determining full URL for " + genome, 0, -1);
     SequenceFileFilter filter = new SequenceFileFilter(genome.getSequenceVersion());
-    String genomePath = "/goldenPath/" + genome.getSequenceVersion() + "/bigZips";
-    logger.log(Level.INFO, "Looking for " + genome.getSequenceVersion() + " sequences at " + genomePath);
-    FTPFile[] files = ftp.mlistDir(genomePath, filter);
-    if (files.length == 0) {
-      logger.log(Level.WARNING, "Skipping " + genome.getSequenceVersion() + " as no sequence found.");
+    String genomePath = "/goldenPath/" + genome.getSequenceVersion() + "/bigZips/";
+    logger.log(Level.INFO, "Looking for " + genome + " sequences at " + genomePath);
+    FTPFile sequenceFile = filter.best(ftp.mlistDir(genomePath, filter));
+    if (sequenceFile == null) {
+      logger.log(Level.WARNING, "Skipping " + genome + " as no sequence found.");
       return false;
     }
-    FTPFile sequenceFile;
-    if (files.length == 1) {
-      sequenceFile = files[0];
-    } else {
-      int priority, bestPriority;
-      bestPriority = 4;
-      sequenceFile = files[0];
-      for (FTPFile file : files) {
-        priority = filter.priority(file.getName());
-        if (priority < bestPriority) {
-          sequenceFile = file;
-          bestPriority = priority;
-        }
-      }
-    }
-    logger.log(Level.INFO, "Using file " + sequenceFile.getName() + " for " + genome.getSequenceVersion());
     genome.setRemoteInfo(genomePath, sequenceFile.getName(), sequenceFile.getSize());
+    logger.log(Level.INFO, "Decided URL of " + genome + " is " + genome.getRemoteUrl());
     return true;
   }
 
   @Override
-  public void run() {
+  public Void call() throws Exception {
+    FTPClient ftp = null;
     try {
-      // FTP URL: ftp://hgdownload.cse.ucsc.edu/goldenPath/
       List<UCSCGenome> genomes = scrapeAvailableGenomes();
       if (genomes.isEmpty()) {
         logger.log(Level.SEVERE, "Failed parsing the genome releases from the FAQ... No genomes found!");
-        return;
+        return null;
       }
       // query the database to see which genomes we already have
       // and remove them so we don't download them again
@@ -116,21 +110,60 @@ public class UCSCGenomeUpdater extends  SequenceUpdater {
           logger.log(Level.INFO, "Already have " + genome.generateLocalName());
         }
       }
-      if (genomes.isEmpty()) return;
-      FTPClient ftp = new FTPClient();
-      if (!loginFtp(ftp, HOST)) return;
+      if (genomes.isEmpty()) return null;
+      ftp = new FTPClient();
+      if (!loginFtp(ftp, HOST)) return null;
+      int counter = 0; //TODO testing
       for (UCSCGenome genome : genomes) {
+        checkWorkerTasks();
         if (!determineFtpSource(ftp, genome)) continue;
-        if (!downloadFtpSource(ftp, genome)) continue;
-        if (!unpackSequences(genome)) continue;
-        if (!processSequences(genome)) continue;
-        recordSequences(genome);
-        break; //TODO testing
+        checkWorkerTasks();
+        if (!downloadFtpSource(ftp, genome, true)) continue;
+        enqueueSequences(new UCSCSequenceProcessor(genome));
+        if (++counter >= 2) break; //TODO testing
       }
       ftp.logout();
       ftp.disconnect();
-    } catch (Exception e) {
-      logger.log(Level.SEVERE, "Abandoning Update!", e);
+      progress.complete();
+      waitForWorkerTasks();
+    } catch (ExecutionException e) { // only thrown by sequence processor
+      cancelWorkerTasks();
+      logger.log(Level.SEVERE, "Abandoning Ensembl update due to failure to process sequences!", e);
+    } catch (SQLException e) {
+      logger.log(Level.SEVERE, "Abandoning Ensembl update! Already downloaded sequences will still be processed", e);
+    } catch (IOException e) {
+      logger.log(Level.SEVERE, "Abandoning Ensembl update!", e);
+    } catch (InterruptedException e) {
+      logger.log(Level.WARNING, "Ensembl update interrupted!");
+    } catch (RuntimeException e) {
+      logger.throwing("EnsemblUpdater", "call", e);
+      throw e;
+    } catch (Error e) {
+      logger.throwing("EnsemblUpdater", "call", e);
+    } finally {
+      if (ftp != null && ftp.isConnected()) {
+        try {
+          ftp.disconnect();
+        } catch (IOException e) { /* ignore */ }
+      }
+      progress.complete();
+    }
+    return null;
+  }
+
+  private class UCSCSequenceProcessor extends SequenceProcessor {
+    private UCSCGenome genome;
+
+    private UCSCSequenceProcessor(UCSCGenome genome) {
+      super(dataSource, dbLock, binDir, dbDir, multiStatus);
+      this.genome = genome;
+    }
+
+    @Override
+    public void process() throws IOException, SQLException, InterruptedException {
+      if (!unpackSequences(genome)) return;
+      if (!processSequences(genome)) return;
+      recordSequences(genome);
     }
   }
 
@@ -167,6 +200,10 @@ public class UCSCGenomeUpdater extends  SequenceUpdater {
       this.edition = Integer.parseInt(m.group(1), 10);
     }
 
+    public String toString() {
+      return "UCSC " + version;
+    }
+
     @Override
     public int getRetrieverId() {
       return UCSC_RETRIEVER_ID;
@@ -180,6 +217,11 @@ public class UCSCGenomeUpdater extends  SequenceUpdater {
     @Override
     public String getListingName() {
       return species;
+    }
+
+    @Override
+    public String getListingDescription() {
+      return "UCSC Genome Browser - " + group + " - " + species + " - " + version;
     }
 
     @Override
@@ -197,6 +239,13 @@ public class UCSCGenomeUpdater extends  SequenceUpdater {
       return version;
     }
 
+    @Override
+    public String getSequenceDescription() {
+      return "Sequences from <a href=\"" + getRemoteUrl() + "\">" +
+          getRemoteUrl() + "</a>. Originally released as " + releaseName + " in " +
+          releaseDate + ".";
+    }
+
     public void setRemoteInfo(String ftpDir, String ftpName, long ftpSize) {
       this.ftpDir = ftpDir;
       this.ftpName = ftpName;
@@ -204,22 +253,22 @@ public class UCSCGenomeUpdater extends  SequenceUpdater {
     }
 
     @Override
-    String getRemoteHost() {
+    public String getRemoteHost() {
       return HOST;
     }
 
     @Override
-    String getRemoteDir() {
+    public String getRemoteDir() {
       return ftpDir;
     }
 
     @Override
-    String getRemoteName() {
+    public String getRemoteName() {
       return ftpName;
     }
 
     @Override
-    long getRemoteSize() {
+    public long getRemoteSize() {
       return ftpSize;
     }
 
@@ -292,55 +341,29 @@ public class UCSCGenomeUpdater extends  SequenceUpdater {
     public String generateLocalName() {
       return "ucsc_" + version;
     }
-
-    @Override
-    public String generateDescription() {
-      return "Dataset as used in UCSC Genome Browser " + group + " > " +
-          species + " > " + version + " from <a href=\"" + getRemoteUrl() + "\">" +
-          getRemoteUrl() + "</a>. Originally released as " + releaseName + " in " +
-          releaseDate + ".";
-    }
   }
 
-  private static class SequenceFileFilter implements FTPFileFilter {
-    private Pattern priority1;
-    private Pattern priority2;
-    private Pattern priority3;
-
+  private static class SequenceFileFilter extends PatternFileFilter {
     public SequenceFileFilter(String version) {
-      priority1 = Pattern.compile(
-          "^(?:" +
-          "chromFa\\.(?:tar\\.gz|zip)|" +
-          Pattern.quote(version) + "\\.(?:fa\\.gz|tar\\.gz|zip)" +
-          ")$"
-      );
-      priority2 = Pattern.compile(
-          "^(?:" +
-          Pattern.quote(version) + "\\.softmask\\.fa\\.gz|" +
-          "soft[mM]ask2?\\.(?:fa\\.gz|zip)|"+
-          "allFa\\.tar\\.gz|" +
-          "GroupFa\\.zip" +
-          ")$"
-      );
-      priority3 = Pattern.compile(
-          "^[sS]caffoldFa\\.(?:zip|gz)$"
-      );
-    }
-
-    public int priority(String name) {
-      if (priority1.matcher(name).matches()) {
-        return 1;
-      } else if (priority2.matcher(name).matches()) {
-        return 2;
-      } else if (priority3.matcher(name).matches()) {
-        return 3;
-      }
-      return 0;
-    }
-
-    @Override
-    public boolean accept(FTPFile ftpFile) {
-      return ftpFile != null && !ftpFile.isDirectory() && priority(ftpFile.getName()) > 0;
+      super(new Pattern[]{
+          Pattern.compile(
+              "^(?:" +
+              "chromFa\\.(?:tar\\.gz|zip)|" +
+              Pattern.quote(version) + "\\.(?:fa\\.gz|tar\\.gz|zip)" +
+              ")$"
+          ),
+          Pattern.compile(
+              "^(?:" +
+              Pattern.quote(version) + "\\.softmask\\.fa\\.gz|" +
+              "soft[mM]ask2?\\.(?:fa\\.gz|zip)|"+
+              "allFa\\.tar\\.gz|" +
+              "GroupFa\\.zip" +
+              ")$"
+          ),
+          Pattern.compile(
+              "^[sS]caffoldFa\\.(?:zip|gz)$"
+          )
+      });
     }
   }
 }

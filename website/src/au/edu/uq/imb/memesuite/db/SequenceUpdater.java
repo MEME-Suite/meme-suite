@@ -1,88 +1,101 @@
 package au.edu.uq.imb.memesuite.db;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
-import au.edu.uq.imb.memesuite.data.SequenceInfo;
+import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
+import au.edu.uq.imb.memesuite.util.Progress;
 import org.apache.commons.net.ftp.FTP;
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPReply;
 import org.sqlite.SQLiteDataSource;
-import org.xeustechnologies.jtar.TarEntry;
-import org.xeustechnologies.jtar.TarInputStream;
 
 import java.io.*;
+import java.net.SocketTimeoutException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.ListIterator;
+import java.util.concurrent.*;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.zip.GZIPInputStream;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 import static au.edu.uq.imb.memesuite.db.SQL.*;
 
 /**
  * This is the base class of the sequence updaters. It implements shared functionality.
  */
-public abstract class SequenceUpdater implements Runnable {
+public abstract class SequenceUpdater implements Callable<Void> {
   protected SQLiteDataSource dataSource;
+  protected ReentrantReadWriteLock dbLock;
   protected File binDir;
   protected File dbDir;
+  protected ExecutorService worker;
+  protected CompletionService<Void> workerEcs;
+  protected List<Future<Void>> workerTasks;
+  protected Progress progress;
+  protected Exception workerException;
+  protected MultiSourceStatus multiStatus;
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.updater");
-  private static Pattern statsPattern = Pattern.compile("^(\\d+) (\\d+) (\\d+) (\\d+\\.\\d+) (\\d+)$");
+  private static final int CONNECT_TIMEOUT = (int)TimeUnit.SECONDS.toMillis(30);
+  private static final int REPLY_TIMEOUT = (int)TimeUnit.SECONDS.toMillis(30);
+  private static final long KEEP_ALIVE_TIMEOUT = TimeUnit.MINUTES.toMillis(4);
 
-  public SequenceUpdater(SQLiteDataSource dataSource, File binDir, File dbDir) {
+
+  public SequenceUpdater(String name, SQLiteDataSource dataSource,
+      ReentrantReadWriteLock dbLock, File binDir, File dbDir,
+      ExecutorService worker, MultiSourceStatus multiStatus) {
+    if (binDir == null) throw new NullPointerException("binDir is null");
+    if (dbDir == null) throw new NullPointerException("dbDir is null");
     this.dataSource = dataSource;
+    this.dbLock = dbLock;
     this.binDir = binDir;
     this.dbDir = dbDir;
+    this.worker = worker;
+    this.multiStatus = multiStatus;
+    workerEcs = new ExecutorCompletionService<Void>(this.worker);
+    workerTasks = new LinkedList<Future<Void>>();
+    progress = new Progress(multiStatus, name);
   }
 
-  public interface Source extends SequenceInfo {
-    int getRetrieverId();
-    String getCategoryName();
-    String getListingName();
-    Alphabet getSequenceAlphabet();
-    int getSequenceEdition();
-    String getSequenceVersion();
-    String generateLocalName();
-    String generateDescription();
-    void setPackedFile(File file);
-    File getPackedFile();
-    void setSequenceFile(File file);
-    File getSequenceFile();
-    void setBgFile(File file);
-    File getBgFile();
-    void setStats(long count, long minLen, long maxLen, double avgLen, double stdDLen, long totalLen);
-  }
-
-  public static abstract class FtpSource implements Source {
-    abstract String getRemoteHost();
-    abstract String getRemoteDir();
-    abstract String getRemoteName();
-    abstract long getRemoteSize();
-    public String getRemotePath() {
-      return getRemoteDir() + "/" + getRemoteName();
+  private class FtpCopier extends Thread {
+    private InputStream in;
+    private OutputStream out;
+    private Throwable throwable;
+    public FtpCopier(InputStream in, OutputStream out) {
+      this.in = in;
+      this.out = out;
     }
-    public String getRemoteUrl() {
-      return "ftp://" + getRemoteHost() + getRemotePath();
-    }
-    public String getRemoteExt() {
-      String name = getRemoteName();
-      int firstDot = name.indexOf('.');
-      if (firstDot != -1) {
-        return name.substring(firstDot);
+    @Override
+    public void run() {
+      int read;
+      byte[] buffer = new byte[2048];
+      try {
+        while ((read = in.read(buffer)) != -1) {
+          out.write(buffer, 0, read);
+          progress.addTaskPartDone(read);
+        }
+      } catch (Throwable e) {
+        this.throwable = e;
       }
-      return "";
+    }
+
+    public void check() throws IOException {
+      if (throwable != null) {
+        if (throwable instanceof IOException) {
+          throw (IOException)throwable;
+        } else {
+          throw new Error(throwable);
+        }
+      }
     }
   }
-
 
   protected boolean sourceExists(Source genome) throws SQLException {
     boolean exists = false;
     Connection connection = null;
+    dbLock.readLock().lock();
     try {
       connection = dataSource.getConnection();
       PreparedStatement statement = connection.prepareStatement(SELECT_SEQUENCE_FILE_BY_INFO);
@@ -106,30 +119,36 @@ public abstract class SequenceUpdater implements Runnable {
           logger.log(Level.SEVERE, "Unable to close database connection after error.");
         }
       }
+      dbLock.readLock().unlock();
     }
     return exists;
   }
 
   protected boolean loginFtp(FTPClient ftp, String host) throws IOException {
     int reply;
+    ftp.setConnectTimeout(CONNECT_TIMEOUT);
+    ftp.setDefaultTimeout(REPLY_TIMEOUT);
     ftp.setAutodetectUTF8(true);
-    logger.log(Level.INFO, "Attempting connection to " + host + ".");
+    logger.log(Level.INFO, "Attempting connection (" + host + ").");
+    progress.setTask("Attempting connection to " + host, 0, -1);
     ftp.connect(host);
     reply = ftp.getReplyCode();
     if (!FTPReply.isPositiveCompletion(reply)) {
-      logger.log(Level.SEVERE, "Connection attempt failed.");
+      logger.log(Level.SEVERE, "Connection attempt failed (" + host + ").");
       ftp.disconnect();
       return false;
     }
-    logger.log(Level.INFO, "Logging in.");
+    logger.log(Level.INFO, "Logging in (" + host + ").");
+    progress.setTask("Logging in", 0, -1);
     if (!ftp.login("anonymous", "meme@nbcr.net")) {
-      logger.log(Level.SEVERE, "Log in attempt failed.");
+      logger.log(Level.SEVERE, "Log in attempt failed (" + host + ").");
       ftp.disconnect();
       return false;
     }
-    logger.log(Level.INFO, "Setting file type to binary.");
+    logger.log(Level.INFO, "Setting file type to binary (" + host + ").");
+    progress.setTask("Setting file type to binary", 0, -1);
     if (!ftp.setFileType(FTP.BINARY_FILE_TYPE)) {
-      logger.log(Level.SEVERE, "Unable to set file type to binary.");
+      logger.log(Level.SEVERE, "Unable to set file type to binary (" + host + ").");
       ftp.disconnect();
       return false;
     }
@@ -137,7 +156,11 @@ public abstract class SequenceUpdater implements Runnable {
     return true;
   }
 
-  protected boolean downloadFtpSource(FTPClient ftp, FtpSource genome) throws IOException {
+
+  protected boolean downloadFtpSource(FTPClient ftp, FtpSource source, boolean supportResume)
+      throws IOException, ExecutionException, InterruptedException {
+    checkWorkerTasks();
+    progress.setTask("Downloading " + source, 0, source.getRemoteSize());
     // create the downloads directory if it does not exist
     File download_dir = new File(dbDir, "downloads");
     if (download_dir.exists()) {
@@ -149,30 +172,40 @@ public abstract class SequenceUpdater implements Runnable {
       throw new IOException("Unable to create download directory \"" +
           download_dir + "\" as the mkdirs command failed!");
     }
-    File target = new File(download_dir, genome.generateLocalName() +
-        genome.getRemoteExt());
+    File target = new File(download_dir, source.generateLocalName() +
+        source.getRemoteExt());
+    logger.log(Level.INFO, "Downloading " + source + " from " +
+        source.getRemoteUrl() + " to \"" + target + "\".");
 
+    long lastCommandTime;
     FileOutputStream out = null;
     InputStream in = null;
+    boolean reconnectAfterTransfer = false;
     try {
-      long downloaded_size = (target.exists() ? target.length() : 0);
-      logger.log(Level.INFO, "Downloading " + genome.getRemoteUrl());
-      out = new FileOutputStream(target, true);
-      ftp.setRestartOffset(downloaded_size);
-      in = ftp.retrieveFileStream(genome.getRemotePath());
-      long lastUpdateTime = System.currentTimeMillis();
-      int read;
-      byte[] buffer = new byte[2048];
-      while ((read = in.read(buffer)) != -1) {
-        out.write(buffer, 0, read);
-        downloaded_size += read;
-        long now = System.currentTimeMillis();
-        if (now - lastUpdateTime > 500) {
-          System.out.print("\r\033[KDownloading " + genome.getRemoteUrl() + " " +
-              downloaded_size + "/" + genome.getRemoteSize());
-          lastUpdateTime = now;
+      long downloaded = (target.exists() && supportResume ? target.length() : 0);
+      progress.setTaskPartDone(downloaded);
+      out = new FileOutputStream(target, supportResume);
+      if (supportResume) ftp.setRestartOffset(downloaded);
+      in = ftp.retrieveFileStream(source.getRemotePath());
+      lastCommandTime = System.currentTimeMillis();
+      FtpCopier copier = new FtpCopier(in, out);
+      copier.start();
+      while (copier.isAlive()) {
+        if (System.currentTimeMillis() - lastCommandTime > KEEP_ALIVE_TIMEOUT) {
+          lastCommandTime = System.currentTimeMillis();
+          try {
+            logger.log(Level.FINE, "Sending Keep-alive NOOP to " + source.getRemoteHost());
+            ftp.sendNoOp();
+            logger.log(Level.FINE, "Keep-alive NOOP to " + source.getRemoteHost() + " acknowledged.");
+          } catch (SocketTimeoutException e) {
+            reconnectAfterTransfer = true;
+            logger.log(Level.FINE, "Keep-alive NOOP to " + source.getRemoteHost() + " ignored!", e);
+          }
         }
+        checkWorkerTasks();
+        copier.join(TimeUnit.SECONDS.toMillis(1));
       }
+      copier.check();
       out.close();
       out = null;
       in.close();
@@ -193,223 +226,84 @@ public abstract class SequenceUpdater implements Runnable {
         }
       }
     }
-    if (!ftp.completePendingCommand()) {
-      logger.log(Level.WARNING, "File transfer command failed.");
+    boolean isReplying = false;
+    boolean transferOk = true; // assume true until told otherwise
+    try {
+      transferOk = ftp.completePendingCommand();
+      isReplying = true;
+    } catch (SocketTimeoutException e) { /* ignore */
+      reconnectAfterTransfer = true;
+      logger.log(Level.FINE, "Handling Socket Timeout from completePendingCommand", e);
+    }
+    if (reconnectAfterTransfer) {
+      // Unfortunately our command channel will probably have been closed...
+      logger.log(Level.INFO, "Disconnecting to recreate closed control channel");
+      if (isReplying) ftp.logout();
+      if (ftp.isConnected()) {
+        try {
+          ftp.disconnect();
+        } catch (IOException e) {
+          logger.log(Level.FINE, "Disconnecting caused exception", e);
+        }
+      }
+      // try to recreate the connection
+      loginFtp(ftp, source.getRemoteHost());
+    }
+    // check for success, if we somehow kept the connection
+    if (!transferOk) {
+      logger.log(Level.WARNING, "Transfer command failed (" + source + ").");
       return false;
     }
-    logger.log(Level.INFO, "Download complete");
-    genome.setPackedFile(target);
+    // check the file size
+    if (target.length() != source.getRemoteSize()) {
+      logger.log(Level.WARNING, "Transfered file size does not match remote (" + source + ").");
+      return false;
+    }
+    logger.log(Level.INFO, "Download of " + source + " complete.");
+    source.setPackedFile(target);
     return true;
   }
 
-  private static boolean isZip(File file) {
-    return file.getName().endsWith(".zip");
-  }
-
-  private static boolean isGzipTar(File file) {
-    return file.getName().endsWith(".tar.gz");
-  }
-
-  private static String ext(Alphabet alphabet) {
-    switch (alphabet) {
-      case RNA:
-        return ".fra";
-      case DNA:
-        return ".fna";
-      case PROTEIN:
-        return ".faa";
-    }
-    return ".fa";
-  }
-
-  protected boolean unpackSequences(Source genome) throws IOException {
-    byte[] buffer = new byte[2048];
-    int read;
-    logger.log(Level.INFO, "Unpacking sequence data in \"" + genome.getPackedFile() + "\".");
-    File sequenceFile = new File(dbDir, genome.generateLocalName() + ext(genome.getSequenceAlphabet()));
-    OutputStream sequenceOut = new BufferedOutputStream(new FileOutputStream(sequenceFile));
-    if (isZip(genome.getPackedFile())) {
-      logger.log(Level.INFO, "Treating \"" + genome.getPackedFile() + "\" as ZIP.");
-      ZipInputStream zis = new ZipInputStream(new FileInputStream(genome.getPackedFile()));
-      ZipEntry entry;
-      while ((entry = zis.getNextEntry()) != null) {
-        String fileName = entry.getName();
-        if (!entry.isDirectory() && fileName.endsWith(".fa")) {
-          while ((read = zis.read(buffer)) != -1) {
-            sequenceOut.write(buffer, 0, read);
-          }
-          sequenceOut.write('\n'); // just in case the sequence doesn't end with a newline
-        }
+  public synchronized void checkWorkerTasks() throws ExecutionException, InterruptedException {
+    if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
+    Future task;
+    while ((task = workerEcs.poll()) != null) {
+      // tasks should be returned in roughly queue order so this operation shouldn't be as time intensive as it looks...
+      if (!workerTasks.remove(task)) {
+        throw new Error("An task was returned that we don't own!");
       }
-      zis.closeEntry();
-      zis.close();
-
-    } else if (isGzipTar(genome.getPackedFile())) {
-      logger.log(Level.INFO, "Treating \"" + genome.getPackedFile() + "\" as GZIPed TAR.");
-      TarInputStream tis = new TarInputStream(new BufferedInputStream(new GZIPInputStream(new FileInputStream(genome.getPackedFile()))));
-      TarEntry entry;
-      while ((entry = tis.getNextEntry()) != null) {
-        String fileName = entry.getName();
-        if (!entry.isDirectory() && fileName.endsWith(".fa")) {
-          while ((read = tis.read(buffer)) != -1) {
-            sequenceOut.write(buffer, 0, read);
-          }
-          sequenceOut.write('\n');
-        }
-      }
-      sequenceOut.flush();
-      tis.close();
-    } else { // assume a GZIPed FASTA file
-      logger.log(Level.INFO, "Treating \"" + genome.getPackedFile() + "\" as GZIPed FASTA.");
-      GZIPInputStream gis = new GZIPInputStream(new FileInputStream(genome.getPackedFile()));
-      while ((read = gis.read(buffer)) != -1) {
-        sequenceOut.write(buffer, 0, read);
-      }
-      gis.close();
-    }
-    sequenceOut.close();
-    genome.setSequenceFile(sequenceFile);
-    if (!genome.getPackedFile().delete()) {
-      logger.log(Level.WARNING, "Unable to delete packed sequences \"" + genome.getPackedFile() + "\"");
-    }
-    genome.setPackedFile(null);
-    return true;
-  }
-
-  protected boolean processSequences(Source genome) throws IOException {
-    logger.log(Level.INFO, "Calculating sequence background and statistics");
-    String prog = new File(binDir, "fasta-get-markov").getPath();
-    String seqs = genome.getSequenceFile().getName();
-    String bg = seqs + ".bfile";
-    File bgFile = new File(dbDir, bg);
-    ProcessBuilder builder;
-    builder = new ProcessBuilder(prog, "-nostatus", "-m", "1", seqs, bg);
-    builder.directory(dbDir);
-    builder.redirectErrorStream(true);
-    Process process = builder.start();
-    process.getOutputStream().close();// we don't want to send anything to the process
-    BufferedReader in = new BufferedReader(new InputStreamReader(process.getInputStream()));
-    long seqCount = 0l, seqMinLen = 0l, seqMaxLen = 0l, seqTotalLen = 0l;
-    double seqAvgLen = 0.0, seqStdDLen = 0.0;
-    boolean foundSummary = false;
-    String line;
-    while ((line = in.readLine()) != null) {
-      Matcher m = statsPattern.matcher(line);
-      if (m.matches()) {
-        try {
-          seqCount = Long.parseLong(m.group(1), 10);
-          seqMinLen = Long.parseLong(m.group(2), 10);
-          seqMaxLen = Long.parseLong(m.group(3), 10);
-          seqAvgLen = Double.parseDouble(m.group(4));
-          seqStdDLen = 0.0;//TODO need to modifiy fasta-get-markov to calculate standard deviation
-          seqTotalLen = Long.parseLong(m.group(5), 10);
-        } catch (NumberFormatException e) {
-          throw new IOException("Unable to parse " + prog + " summary", e);
-        }
-        foundSummary = true;
-      }
-    }
-    in.close();
-    // wait for process to exit
-    while (true) {
       try {
-        process.waitFor();
-        break;
-      } catch (InterruptedException e) {
-        // ignore, spurious interrupted exceptions can occur
+        task.get();
+      } catch (CancellationException e) {
+        // ignore
       }
     }
-    if (process.exitValue() != 0) {
-      throw new IOException("Command (" +
-          builder.toString() + ") failed with exit status " + process.exitValue() );
-    }
-    if (!foundSummary) {
-      throw new IOException("Expected " + prog + " to print summary statistics but none was found!");
-    }
-    genome.setBgFile(bgFile);
-    genome.setStats(seqCount, seqMinLen, seqMaxLen, seqAvgLen, seqStdDLen, seqTotalLen);
-    return true;
   }
 
-  protected void recordSequences(Source genome) throws SQLException {
-    logger.log(Level.INFO, "Creating database record");
-    Connection connection = null;
-    try {
-      PreparedStatement ps;
-      ResultSet rs;
-      Long categoryId = null, listingId = null;
-      connection = dataSource.getConnection();
-      // get or create the category
-      ps = connection.prepareStatement(SELECT_CATEGORY_BY_NAME);
-      ps.setString(1, genome.getCategoryName());
-      rs = ps.executeQuery();
-      if (rs.next()) {
-        categoryId = rs.getLong(1);
+  public synchronized void enqueueSequences(SequenceProcessor sequenceProcessor) {
+    Future<Void> future =  workerEcs.submit(sequenceProcessor);
+    workerTasks.add(future);
+  }
+
+  public synchronized void cancelWorkerTasks() {
+    ListIterator<Future<Void>> iterator = workerTasks.listIterator(workerTasks.size());
+    while (iterator.hasPrevious()) iterator.previous().cancel(true);
+  }
+
+  public synchronized void waitForWorkerTasks() throws ExecutionException, InterruptedException {
+    if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
+    Future task;
+    while (!workerTasks.isEmpty() && (task = workerEcs.take()) != null) {
+      // tasks should be returned in roughly queue order so this operation shouldn't be as time intensive as it looks...
+      if (!workerTasks.remove(task)) {
+        throw new Error("A task was returned that we don't own!");
       }
-      rs.close();
-      ps.close();
-      if (categoryId == null) {
-        ps = connection.prepareStatement(INSERT_CATEGORY);
-        ps.setString(1, genome.getCategoryName());
-        ps.executeUpdate();
-        rs = ps.getGeneratedKeys();
-        if (!rs.next()) throw new SQLException("Failed to get generated keys");
-        categoryId = rs.getLong(1);
-        rs.close();
-        ps.close();
-      }
-      // get or create the listing
-      ps = connection.prepareStatement(SELECT_LISTING_BY_NAME);
-      ps.setLong(1, categoryId);
-      ps.setString(2, genome.getListingName());
-      rs = ps.executeQuery();
-      if (rs.next()) {
-        listingId = rs.getLong(1);
-      }
-      rs.close();
-      ps.close();
-      if (listingId == null) {
-        ps = connection.prepareStatement(INSERT_LISTING);
-        ps.setLong(1, categoryId);
-        ps.setString(2, genome.getListingName());
-        ps.setString(3, genome.generateDescription());
-        ps.executeUpdate();
-        rs = ps.getGeneratedKeys();
-        if (!rs.next()) throw new SQLException("Failed to get generated keys");
-        listingId = rs.getLong(1);
-        rs.close();
-        ps.close();
-      }
-      // create the sequence file entry
-      ps = connection.prepareStatement(INSERT_SEQUENCE_FILE);
-      ps.setInt(1, genome.getRetrieverId());
-      ps.setLong(2, listingId);
-      ps.setInt(3, genome.getSequenceAlphabet().toInt());
-      ps.setInt(4, genome.getSequenceEdition());
-      ps.setString(5, genome.getSequenceVersion());
-      ps.setString(6, genome.getSequenceFile().getName());
-      ps.setString(7, genome.getBgFile().getName());
-      ps.setLong(8, genome.getSequenceCount());
-      ps.setLong(9, genome.getTotalLength());
-      ps.setLong(10, genome.getMinLength());
-      ps.setLong(11, genome.getMaxLength());
-      ps.setDouble(12, genome.getAverageLength());
-      ps.setDouble(13, genome.getStandardDeviationLength());
-      ps.executeUpdate();
-      ps.close();
-      connection.close();
-      connection = null;
-    } catch (SQLException e) {
-      logger.throwing("UCSCGenomeUpdater", "create_db_record", e);
-      throw e;
-    } finally {
-      if (connection != null) {
-        try {
-          connection.close();
-        } catch (SQLException e) {
-          logger.log(Level.SEVERE, "Unable to close database connection.");
-        }
+      try {
+        task.get();
+      } catch (CancellationException e) {
+        // ignore
       }
     }
   }
+
 }

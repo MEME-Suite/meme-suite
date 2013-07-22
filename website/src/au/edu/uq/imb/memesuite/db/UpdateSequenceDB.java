@@ -1,5 +1,6 @@
 package au.edu.uq.imb.memesuite.db;
 
+import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
 import au.edu.uq.imb.memesuite.util.SemanticVersion;
 import com.martiansoftware.jsap.*;
 import com.martiansoftware.jsap.stringparsers.FileStringParser;
@@ -15,10 +16,9 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Map;
-import java.util.Properties;
-import java.util.TreeMap;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.logging.FileHandler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -30,22 +30,8 @@ import static au.edu.uq.imb.memesuite.db.SQL.*;
  * TODO input description
  */
 public class UpdateSequenceDB {
-  protected Logger logger;
-  private File bin_dir;
-  private File db_dir;
 
-
-  public UpdateSequenceDB(File bin_dir, File db_dir, String logPattern, Level level) throws IOException {
-    FileHandler handler = new FileHandler(logPattern);
-    handler.setFormatter(new SimpleFormatter());
-    logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb");
-    logger.addHandler(handler);
-    logger.setLevel(level);
-    logger.setUseParentHandlers(false);
-    Logger.getLogger("").setLevel(Level.WARNING);
-    this.bin_dir = bin_dir;
-    this.db_dir = db_dir;
-  }
+  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb");
 
   private static SQLiteDataSource getDBSource(File db_file) throws ClassNotFoundException {
     SQLiteDataSource ds;
@@ -145,16 +131,15 @@ public class UpdateSequenceDB {
         new TableSchema("tblCategory").addCol("id", "INTEGER").addCol("name", "TEXT"),
         new TableSchema("tblListing").addCol("id", "INTEGER").
             addCol("categoryId", "INTEGER").addCol("name", "TEXT").
-            addCol("description", "TEXT").addCol("isShort", "INTEGER").
-            addCol("allowedAlphabets", "INTEGER"),
+            addCol("description", "TEXT"),
         new TableSchema("tblSequenceFile").addCol("id", "INTEGER").
             addCol("retriever", "INTEGER").addCol("listingId", "INTEGER").
             addCol("alphabet", "INTEGER").addCol("edition", "INTEGER").
-            addCol("version", "TEXT").addCol("fileSeq", "TEXT").
-            addCol("fileBg", "TEXT").addCol("sequenceCount", "INTEGER").
-            addCol("totalLen", "INTEGER").addCol("minLen", "INTEGER").
-            addCol("maxLen", "INTEGER").addCol("avgLen", "REAL").
-            addCol("stdDLen", "REAL")
+            addCol("version", "TEXT").addCol("description", "TEXT").
+            addCol("fileSeq", "TEXT").addCol("fileBg", "TEXT").
+            addCol("sequenceCount", "INTEGER").addCol("totalLen", "INTEGER").
+            addCol("minLen", "INTEGER").addCol("maxLen", "INTEGER").
+            addCol("avgLen", "REAL").addCol("stdDLen", "REAL")
     };
     Connection connection = null;
     try {
@@ -189,25 +174,61 @@ public class UpdateSequenceDB {
     return ok;
   }
 
-  public void run() throws IOException, ClassNotFoundException, SQLException {
+  public static void update(File bin_dir, File db_dir) throws IOException, ClassNotFoundException, SQLException {
     boolean newDB;
     logger.log(Level.INFO, "Commencing update of sequence databases in " + db_dir);
     File db_file = new File(db_dir, "fasta_db.sqlite");
     if ((newDB = db_file.createNewFile())) {
       logger.log(Level.INFO, "Creating a new sqlite database");
     }
+    ReentrantReadWriteLock dbLock = new ReentrantReadWriteLock();
     SQLiteDataSource ds = getDBSource(db_file);
-    if (newDB) {
-      setupTables(logger, ds);
-    } else {
-      if (!validateTables(logger, ds)) {
-        logger.log(Level.SEVERE, "Aborted update of sequence databases due to incompatible or invalid database.");
-        return;
+    dbLock.writeLock().lock();
+    try {
+      if (newDB) {
+        setupTables(logger, ds);
+      } else {
+        if (!validateTables(logger, ds)) {
+          logger.log(Level.SEVERE, "Aborted update of sequence databases due to incompatible or invalid database.");
+          return;
+        }
+      }
+    } finally {
+      dbLock.writeLock().unlock();
+    }
+    MultiSourceStatus multiStatus = new MultiSourceStatus(500, 5000);
+    ExecutorService sequenceWorker = Executors.newSingleThreadExecutor();
+    ExecutorService downloadWorkers = Executors.newFixedThreadPool(2);
+    List<Callable<Void>> downloaders = new ArrayList<Callable<Void>>();
+    //downloaders.add(new UCSCGenomeUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, multiStatus));
+    //downloaders.add(new EnsemblUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, multiStatus));
+    downloaders.add(new GenbankUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, multiStatus,
+        Arrays.asList("Bacteria", "Fungi")));
+    List<Future<Void>> downloaderTasks = new ArrayList<Future<Void>>();
+    for (Callable<Void> callable : downloaders) {
+      downloaderTasks.add(downloadWorkers.submit(callable));
+    }
+    downloadWorkers.shutdown();
+    for (Future<Void> future : downloaderTasks) {
+      try {
+        future.get();
+      } catch (InterruptedException e) {
+        break;
+      } catch (CancellationException e) { /* ignore */
+      } catch (ExecutionException e) { /* ignore */ }
+    }
+    downloadWorkers.shutdownNow();
+    sequenceWorker.shutdownNow();
+    // we want to be the last thread to exit so wait for all the others
+    while (true) {
+      try {
+        if (sequenceWorker.awaitTermination(1, TimeUnit.DAYS) && downloadWorkers.awaitTermination(1, TimeUnit.DAYS)) {
+          break;
+        }
+      } catch (InterruptedException e) {
+        // ignore
       }
     }
-    UCSCGenomeUpdater updater1 = new UCSCGenomeUpdater(ds, bin_dir, db_dir);
-    updater1.run();
-
     logger.log(Level.INFO, "Finished update of sequence databases in " + db_dir);
   }
 
@@ -299,16 +320,26 @@ public class UpdateSequenceDB {
       System.err.println("Unable to create database directory!");
       System.exit(1);
     }
+    File log_dir = new File(db_dir, "logs");
+    if (!log_dir.exists() && !log_dir.mkdir()) {
+      System.err.println("Unable to create log directory!");
+      System.exit(1);
+    }
 
+    // configure the logger
     Level level = getLevel(config.getInt("log_level"));
     String logPattern;
     if (config.contains("log_file")) {
       logPattern = config.getFile("log_file").getPath();
     } else {
-      logPattern = getLogPattern(db_dir);
+      logPattern = getLogPattern(log_dir);
     }
+    FileHandler handler = new FileHandler(logPattern);
+    handler.setFormatter(new SimpleFormatter());
+    logger.addHandler(handler);
+    logger.setLevel(level);
+    logger.setUseParentHandlers(false);
 
-    UpdateSequenceDB updater = new UpdateSequenceDB(bin_dir, db_dir, logPattern, level);
-    updater.run();
+    update(bin_dir, db_dir);
   }
 }
