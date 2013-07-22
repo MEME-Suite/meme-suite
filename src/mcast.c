@@ -609,8 +609,6 @@ static void mcast_read_and_score(
         get_seq_length(sequence)
       );
 
-      double *priors = get_seq_priors(sequence);
-
       compute_motif_score_matrix(
         options->use_pvalues,
         options->motif_pthresh,

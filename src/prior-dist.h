@@ -60,4 +60,19 @@ double get_prior_dist_offset(PRIOR_DIST_T *prior_dist);
  ***********************************************************************/
 double get_prior_dist_scale(PRIOR_DIST_T *prior_dist);
 
+/**************************************************************************
+*	get_min_lo_priors
+*
+*	Returns the minimum log-odds prior from the disbtribution of priors.
+*
+**************************************************************************/
+double get_min_lo_prior(PRIOR_DIST_T *prior_dist, double alpha);
+
+/**************************************************************************
+*	get_max_lo_priors
+*
+*	Returns the maximum log-odds prior from the disbtribution of priors.
+*
+**************************************************************************/
+double get_max_lo_prior(PRIOR_DIST_T *prior_dist, double alpha);
 #endif

@@ -95,3 +95,26 @@ double get_prior_dist_offset(PRIOR_DIST_T *prior_dist) {
 double get_prior_dist_scale(PRIOR_DIST_T *prior_dist) {
   return prior_dist->scale;
 }
+
+/**************************************************************************
+*	get_min_lo_priors
+*
+*	Returns the minimum log-odds prior from the disbtribution of priors.
+*
+**************************************************************************/
+double get_min_lo_prior(PRIOR_DIST_T *prior_dist, double alpha) {
+  double min_prior = prior_dist->min;
+  return my_log2((alpha * min_prior) / (1.0L - alpha * min_prior));
+}
+
+/**************************************************************************
+*	get_max_lo_priors
+*
+*	Returns the maximum log-odds prior from the disbtribution of priors.
+*
+**************************************************************************/
+double get_max_lo_prior(PRIOR_DIST_T *prior_dist, double alpha) {
+  double max_prior = prior_dist->max;
+  return my_log2((alpha * max_prior) / (1.0L - alpha * max_prior));
+}
+
