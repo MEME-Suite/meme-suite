@@ -222,6 +222,18 @@
             <td>&nbsp;</td>
           </tr>
           <tr>
+            <td class="popt">-meme-maxsize</td><td><span class="pdat">size</span></td>
+            <td>Change the largest allowed dataset to be
+              <span class="pdat">size</span>. Note that the default maximum
+              size exists to warn users that their dataset is possibly too
+              large to process in a reasonable time so please consider
+              carefully before increasing this value.</td>
+            <td>The maximum dataset size is 100000. This should be fine with the
+              default settings for <span class="popt">-nmeme</span> and
+              <span class="popt">-ccut</span> as the largest possible dataset
+              size would be 60000.</td>
+          </tr>
+          <tr>
             <td class="popt">-meme-pal</td><td>&nbsp;</td>
             <td>Restrict MEME to searching for palindromes only.</td>
             <td>MEME searches for any motif not just palindromes.</td>
