@@ -198,12 +198,13 @@ public class UpdateSequenceDB {
     }
     MultiSourceStatus multiStatus = new MultiSourceStatus(500, 5000);
     ExecutorService sequenceWorker = Executors.newSingleThreadExecutor();
-    ExecutorService downloadWorkers = Executors.newFixedThreadPool(2);
+    ExecutorService downloadWorkers = Executors.newFixedThreadPool(3);
     List<Callable<Void>> downloaders = new ArrayList<Callable<Void>>();
-    //downloaders.add(new UCSCGenomeUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, multiStatus));
-    //downloaders.add(new EnsemblUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, multiStatus));
+    downloaders.add(new UCSCGenomeUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, multiStatus));
+    downloaders.add(new EnsemblUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, multiStatus));
     downloaders.add(new GenbankUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, multiStatus,
         Arrays.asList("Bacteria", "Fungi")));
+    downloaders.add(new RsatUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, multiStatus, 30, -1000, 200));
     List<Future<Void>> downloaderTasks = new ArrayList<Future<Void>>();
     for (Callable<Void> callable : downloaders) {
       downloaderTasks.add(downloadWorkers.submit(callable));

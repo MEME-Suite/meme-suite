@@ -4,7 +4,6 @@ import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPFile;
-import org.apache.commons.net.ftp.FTPFileFilter;
 import org.sqlite.SQLiteDataSource;
 
 import java.io.ByteArrayOutputStream;
@@ -12,6 +11,8 @@ import java.io.File;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -22,13 +23,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * TODO input description
+ * Downloads genomes from GenBank in the specified groupings.
  */
 public class GenbankUpdater extends SequenceUpdater {
   private List<String> groups;
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.genbank");
   private static final String HOST = "ftp.ncbi.nih.gov";
-  private static final int GENBANK_RETRIEVER_ID = 2;
+  private static final int GENBANK_RETRIEVER_ID = 3;
   private static Pattern releaseNumPattern = Pattern.compile("^\\s*(\\d+)\\s*$");
 
   public GenbankUpdater(SQLiteDataSource dataSource,
@@ -69,11 +70,12 @@ public class GenbankUpdater extends SequenceUpdater {
   }
 
   protected List<GenbankGenome> queryAvailableGenomes(FTPClient ftp) throws IOException {
+    Pattern dna = Pattern.compile("^.*\\.fna$");
+    Pattern protein = Pattern.compile("^.*\\.faa$");
     progress.setTask("Querying Avaliable Genomes", 0, -1);
     int releaseNumber = queryReleaseNumber(ftp);
     logger.log(Level.INFO, "Got release number " + releaseNumber);
     List<GenbankGenome> genomes = new ArrayList<GenbankGenome>();
-    FTPFileFilter filter = new PatternFileFilter(new Pattern[]{Pattern.compile("^.*\\.f[na]a$")});
     for (String group : groups) {
       logger.log(Level.INFO, "Looking for class " + group);
       String genomesPath = "/genbank/genomes/" + group;
@@ -81,10 +83,27 @@ public class GenbankUpdater extends SequenceUpdater {
       for (FTPFile genomeDir : genomeDirs) {
         if (!genomeDir.isDirectory() || genomeDir.getName().equals(".") || genomeDir.getName().equals("..")) continue;
         String id = genomeDir.getName();
-        String genomePath = genomesPath + "/" + id;
+        String genomePath = genomesPath + "/" + id + "/";
+        genomes.add(new GenbankGenome(releaseNumber, group, id, Alphabet.DNA, genomePath, dna));
+        genomes.add(new GenbankGenome(releaseNumber, group, id, Alphabet.PROTEIN, genomePath, protein));
       }
     }
     return genomes;
+  }
+
+  protected boolean determineFtpSource(FTPClient ftp, GenbankGenome genome) throws IOException {
+    progress.setTask("Determining full URLs for " + genome, 0, -1);
+    PatternFileFilter filter = new PatternFileFilter(genome.getFtpPattern());
+    logger.log(Level.INFO, "Looking for " + genome + " sequences at " + genome.getFtpDir());
+    FTPFile[] sequenceFiles = ftp.mlistDir(genome.getFtpDir(), filter);
+    if (sequenceFiles.length == 0) {
+      logger.log(Level.WARNING, "Skipping " + genome + " as no sequence found.");
+      return false;
+    }
+    for (FTPFile file : sequenceFiles) {
+      genome.addRemoteSource(file.getName(), file.getSize());
+    }
+    return true;
   }
 
   @Override
@@ -96,29 +115,54 @@ public class GenbankUpdater extends SequenceUpdater {
       ftp = new FTPClient();
       if (!loginFtp(ftp, HOST)) return null;
       List<GenbankGenome> genomes = queryAvailableGenomes(ftp);
+      if (genomes.isEmpty()) {
+        logger.log(Level.SEVERE, "Failed parsing the genome releases from the FAQ... No genomes found!");
+        return null;
+      }
+      progress.setTask("Excluding Pre-exisiting Genomes", 0, -1);
+      // query the database to see which genomes we already have
+      // and remove them so we don't download them again
+      Iterator<GenbankGenome> iterator = genomes.iterator();
+      while (iterator.hasNext()) {
+        GenbankGenome genome = iterator.next();
+        if (sourceExists(genome)) {
+          iterator.remove();
+          logger.log(Level.INFO, "Already have " + genome);
+        }
+      }
+      if (genomes.isEmpty()) return null;
+      int counter = 0; //TODO testing
+      genome_loop:
       for (GenbankGenome genome : genomes) {
-        logger.log(Level.INFO, "Found source " + genome);
+        checkWorkerTasks();
+        if (!determineFtpSource(ftp, genome)) continue;
+        checkWorkerTasks();
+        for (FtpSource source : genome.getRemoteSources()) {
+          if (!downloadFtpSource(ftp, source, true)) continue genome_loop;
+        }
+        enqueueSequences(new GenbankSequenceProcessor(genome));
+        if (++counter >= 2) break; //TODO testing
       }
       ftp.logout();
       ftp.disconnect();
+      progress.complete();
       waitForWorkerTasks();
       logger.log(Level.INFO, "Finished Genbank update");
     } catch (ExecutionException e) { // only thrown by sequence processor
       cancelWorkerTasks();
       logger.log(Level.SEVERE, "Abandoning GenBank update due to failure to process sequences!", e);
-    }
-//    catch (SQLException e) {
-//      logger.log(Level.SEVERE, "Abandoning GenBank update! Already downloaded sequences will still be processed", e);
-//    }
-    catch (IOException e) {
-      logger.log(Level.SEVERE, "Abandoning GenBank update!", e);
+    } catch (SQLException e) {
+      logger.log(Level.SEVERE, "Abandoning GenBank update! Already downloaded sequences will still be processed", e);
+    } catch (IOException e) {
+      logger.log(Level.SEVERE, "Abandoning GenBank update! Already do", e);
     } catch (InterruptedException e) {
       logger.log(Level.WARNING, "GenBank update interrupted!");
     } catch (RuntimeException e) {
-      logger.throwing("GenbankUpdater", "call", e);
+      logger.log(Level.SEVERE, "RuntimeException!", e);
       throw e;
     } catch (Error e) {
-      logger.throwing("GenbankUpdater", "call", e);
+      logger.log(Level.SEVERE, "Error!", e);
+      throw e;
     } finally {
       if (ftp != null && ftp.isConnected()) {
         try {
@@ -128,8 +172,8 @@ public class GenbankUpdater extends SequenceUpdater {
           ftp.disconnect();
         } catch (IOException e) { /* ignore */ }
       }
+      progress.complete();
     }
-
     return null;  //To change body of implemented methods use File | Settings | File Templates.
   }
 
@@ -143,19 +187,21 @@ public class GenbankUpdater extends SequenceUpdater {
 
     @Override
     public void process() throws IOException, SQLException, InterruptedException {
-      //To change body of implemented methods use File | Settings | File Templates.
+      if (!unpackSequences(source)) return;
+      if (!processSequences(source)) return;
+      recordSequences(source);
     }
   }
 
-  private class GenbankGenome extends FtpSource {
+  private class GenbankGenome implements Source {
     private int version;
     private String group;
     private String id;
     private Alphabet alphabet;
     private String ftpPath;
-    private String ftpName;
-    private long ftpSize;
-    private File packedFile;
+    private Pattern[] ftpPattern;
+    private List<RemoteSource> ftpSources;
+    private List<File> packedFiles;
     private File sequenceFile;
     private File bgFile;
     private long seqCount;
@@ -166,38 +212,36 @@ public class GenbankUpdater extends SequenceUpdater {
     private long seqTotalLen;
 
     public GenbankGenome(int version, String group, String id,
-        Alphabet alphabet, String path, String name, long size) {
+        Alphabet alphabet, String path, Pattern ftpPattern) {
       this.version = version;
       this.group = group;
       this.id = id;
       this.alphabet = alphabet;
       this.ftpPath = path;
-      this.ftpName = name;
-      this.ftpSize = size;
+      this.ftpPattern = new Pattern[]{ftpPattern};
+      this.ftpSources = new ArrayList<RemoteSource>();
+      this.packedFiles = new ArrayList<File>();
     }
 
-    public String toString() {
-      return "GenBank v" + version + " " + id + " (" + alphabet + ")";
+    public Pattern[] getFtpPattern() {
+      return ftpPattern;
     }
 
-    @Override
-    public String getRemoteHost() {
-      return HOST;
-    }
-
-    @Override
-    public String getRemoteDir() {
+    public String getFtpDir() {
       return ftpPath;
     }
 
-    @Override
-    public String getRemoteName() {
-      return ftpName;
+    public void addRemoteSource(String name, long size) {
+      packedFiles.add(null);
+      ftpSources.add(new RemoteSource(ftpSources.size(), name, size));
     }
 
-    @Override
-    public long getRemoteSize() {
-      return ftpSize;
+    public List<? extends FtpSource> getRemoteSources() {
+      return Collections.unmodifiableList(ftpSources);
+    }
+
+    public String toString() {
+      return "GenBank v" + version + " " + id.replace('_', ' ') + " (" + alphabet + ")";
     }
 
     @Override
@@ -226,7 +270,7 @@ public class GenbankUpdater extends SequenceUpdater {
     }
 
     @Override
-    public int getSequenceEdition() {
+    public long getSequenceEdition() {
       return version;
     }
 
@@ -237,25 +281,34 @@ public class GenbankUpdater extends SequenceUpdater {
 
     @Override
     public String getSequenceDescription() {
-      return "Sequences from <a href=\"" + getRemoteUrl() + "\">" +
-          getRemoteUrl() + "</a>.";
+      StringBuilder builder = new StringBuilder();
+      builder.append("Sequences from ");
+      for (int i = 0; i < ftpSources.size(); i++) {
+        RemoteSource source = ftpSources.get(i);
+        builder.append("<a href=\"").append(source.getRemoteUrl()).append("\">");
+        builder.append(source.getRemoteUrl());
+        builder.append("</a>");
+        if (i < (ftpSources.size() - 2)) {
+          builder.append(", ");
+        } else if (i == (ftpSources.size() - 2)) {
+          builder.append(" and ");
+        } else {
+          builder.append(".");
+        }
+      }
+      return builder.toString();
     }
 
     @Override
-    public String generateLocalName() {
+    public String getNamePrefix() {
       String name = id;
       name = name.replaceAll("[^a-zA-Z0-9\\p{Z}\\s_\\.-]", "");
       name = name.replaceAll("[\\p{Z}\\s]+", "_");
       return "genbank_" + name + "_" + version;
     }
 
-
-    public void setPackedFile(File packedFile) {
-      this.packedFile = packedFile;
-    }
-
-    public File getPackedFile() {
-      return packedFile;
+    public List<File> getSourceFiles() {
+      return Collections.unmodifiableList(packedFiles);
     }
 
     public void setSequenceFile(File sequenceFile) {
@@ -313,6 +366,71 @@ public class GenbankUpdater extends SequenceUpdater {
     @Override
     public double getStandardDeviationLength() {
       return seqStdDLen;
+    }
+
+    private class RemoteSource implements FtpSource {
+      private int ordinal;
+      private String name;
+      private long size;
+
+      public RemoteSource(int ordinal, String name, long size) {
+        this.ordinal = ordinal;
+        this.name = name;
+        this.size = size;
+      }
+
+      public String toString() {
+        return GenbankGenome.this.toString() + " [file " + (ordinal + 1) + " of " + ftpSources.size() + "]";
+      }
+
+      @Override
+      public String getRemoteHost() {
+        return HOST;
+      }
+
+      @Override
+      public String getRemoteDir() {
+        return ftpPath;
+      }
+
+      @Override
+      public String getRemoteName() {
+        return name;
+      }
+
+      @Override
+      public long getRemoteSize() {
+        return size;
+      }
+
+      @Override
+      public String getRemotePath() {
+        return getRemoteDir() + getRemoteName();  //To change body of implemented methods use File | Settings | File Templates.
+      }
+
+      @Override
+      public String getRemoteUrl() {
+        return "ftp://" + getRemoteHost() + getRemotePath();
+      }
+
+      public String getRemoteExt() {
+        String name = getRemoteName();
+        int firstDot = name.indexOf('.');
+        if (firstDot != -1) {
+          return name.substring(firstDot);
+        }
+        return "";
+      }
+
+      @Override
+      public String getLocalName() {
+        return getNamePrefix() + "." + (ordinal + 1) + getRemoteExt();
+      }
+
+      @Override
+      public void setSourceFile(File file) {
+        packedFiles.set(ordinal, file);
+      }
     }
   }
 }

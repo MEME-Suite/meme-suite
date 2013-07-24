@@ -4,6 +4,7 @@ import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.data.SequenceInfo;
 
 import java.io.File;
+import java.util.List;
 
 /**
  * TODO input description
@@ -14,12 +15,11 @@ public interface Source extends SequenceInfo {
   public String getListingName();
   public String getListingDescription();
   public Alphabet getSequenceAlphabet();
-  public int getSequenceEdition();
+  public long getSequenceEdition();
   public String getSequenceVersion();
   public String getSequenceDescription();
-  public String generateLocalName();
-  public void setPackedFile(File file);
-  public File getPackedFile();
+  public String getNamePrefix();
+  public List<File> getSourceFiles();
   public void setSequenceFile(File file);
   public File getSequenceFile();
   public void setBgFile(File file);

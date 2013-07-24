@@ -164,7 +164,13 @@ public final class SQL {
       "    INNER JOIN tblListing AS l ON s.listingId = l.id\n" +
       "    INNER JOIN tblCategory AS c ON l.categoryId = c.id\n" +
       "    WHERE c.name = ? AND l.name = ? AND s.alphabet & ? != 0 AND s.edition = ?";
-
+  /* Used when we only want the latest  */
+  public static final String SELECT_SEQUENCE_FILES_BY_INFO_NEWER =
+      "SELECT c.id, l.id, s.id\n" +
+      "    FROM tblSequenceFile as s\n" +
+      "    INNER JOIN tblListing AS l ON s.listingId = l.id\n" +
+      "    INNER JOIN tblCategory AS c ON l.categoryId = c.id\n" +
+      "    WHERE c.name = ? AND l.name = ? AND s.alphabet & ? != 0 AND s.edition > ?";
 
   private SQL() {}
 }

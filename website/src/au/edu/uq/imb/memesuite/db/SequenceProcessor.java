@@ -13,6 +13,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Enumeration;
+import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
@@ -41,6 +42,7 @@ public abstract class SequenceProcessor implements Callable<Void> {
 
   private static Pattern statsPattern = Pattern.compile("^(\\d+) (\\d+) (\\d+) (\\d+\\.\\d+) (\\d+)$");
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.processor");
+  private static final int BUFFER_SIZE = 8192; // 8KB
 
   public SequenceProcessor(SQLiteDataSource dataSource,
       ReentrantReadWriteLock dbLock, File binDir, File dbDir,
@@ -160,6 +162,15 @@ public abstract class SequenceProcessor implements Callable<Void> {
     return file.getName().endsWith(".tar.gz");
   }
 
+  private boolean isGzip(File file) {
+    return file.getName().endsWith(".gz");
+  }
+
+  private boolean isPlainFasta(File file) {
+    return file.getName().endsWith(".fa") || file.getName().endsWith(".fna") ||
+        file.getName().endsWith(".faa");
+  }
+
   private String ext(Alphabet alphabet) {
     switch (alphabet) {
       case RNA:
@@ -172,16 +183,16 @@ public abstract class SequenceProcessor implements Callable<Void> {
     return ".fa";
   }
 
-  private void unpackZip(Source genome, OutputStream sequenceOut) throws IOException, InterruptedException {
-    logger.log(Level.INFO, "Treating \"" + genome.getPackedFile() + "\" as ZIP.");
+  private void unpackZip(File sourceFile, OutputStream sequenceOut) throws IOException, InterruptedException {
+    logger.log(Level.INFO, "Treating \"" + sourceFile + "\" as ZIP.");
     ZipInputStream zis = null;
     ZipEntry entry;
     int read;
-    byte[] buffer = new byte[2048];
+    byte[] buffer = new byte[BUFFER_SIZE];
     try {
       // calculate the total output size
       long totalSize = 0;
-      ZipFile zipFile = new ZipFile(genome.getPackedFile());
+      ZipFile zipFile = new ZipFile(sourceFile);
       Enumeration<? extends ZipEntry> zipEntries = zipFile.entries();
       while (zipEntries.hasMoreElements()) {
         entry = zipEntries.nextElement();
@@ -191,7 +202,7 @@ public abstract class SequenceProcessor implements Callable<Void> {
       }
       // unzip the files
       progress.setTaskProgress(0, totalSize);
-      zis = new ZipInputStream(new FileInputStream(genome.getPackedFile()));
+      zis = new ZipInputStream(new FileInputStream(sourceFile));
       while ((entry = zis.getNextEntry()) != null) {
         if (Thread.interrupted()) throw new InterruptedException();
         if (!entry.isDirectory() && entry.getName().endsWith(".fa")) {
@@ -217,15 +228,16 @@ public abstract class SequenceProcessor implements Callable<Void> {
     }
   }
 
-  private void unpackTarGzip(Source genome, OutputStream sequenceOut) throws IOException, InterruptedException {
-    logger.log(Level.INFO, "Treating \"" + genome.getPackedFile() + "\" as GZIPed TAR.");
+  private void unpackTarGzip(File sourceFile, OutputStream sequenceOut) throws IOException, InterruptedException {
+    logger.log(Level.INFO, "Treating \"" + sourceFile + "\" as GZIPed TAR.");
     TarInputStream tis = null;
     TarEntry entry;
     int read;
-    byte[] buffer = new byte[2048];
+    byte[] buffer = new byte[BUFFER_SIZE];
     try {
       // untar the files
-      tis = new TarInputStream(new BufferedInputStream(new GZIPInputStream(new FileInputStream(genome.getPackedFile()))));
+      progress.setTaskProgress(0, -1);
+      tis = new TarInputStream(new BufferedInputStream(new GZIPInputStream(new FileInputStream(sourceFile))));
       while ((entry = tis.getNextEntry()) != null) {
         if (Thread.interrupted()) throw new InterruptedException();
         if (!entry.isDirectory() && entry.getName().endsWith(".fa")) {
@@ -251,13 +263,14 @@ public abstract class SequenceProcessor implements Callable<Void> {
     }
   }
 
-  private void unpackGzip(Source genome, OutputStream sequenceOut) throws IOException, InterruptedException {
-    logger.log(Level.INFO, "Treating \"" + genome.getPackedFile() + "\" as GZIPed FASTA.");
+  private void unpackGzip(File sourceFile, OutputStream sequenceOut) throws IOException, InterruptedException {
+    logger.log(Level.INFO, "Treating \"" + sourceFile + "\" as GZIPed FASTA.");
     GZIPInputStream gis = null;
     int read;
-    byte[] buffer = new byte[2048];
+    byte[] buffer = new byte[BUFFER_SIZE];
     try {
-      gis = new GZIPInputStream(new FileInputStream(genome.getPackedFile()));
+      progress.setTaskProgress(0, -1);
+      gis = new GZIPInputStream(new FileInputStream(sourceFile));
       while ((read = gis.read(buffer)) != -1) {
         if (Thread.interrupted()) throw new InterruptedException();
         sequenceOut.write(buffer, 0, read);
@@ -276,24 +289,70 @@ public abstract class SequenceProcessor implements Callable<Void> {
     }
   }
 
+  private void appendFasta(File sourceFile, OutputStream sequenceOut) throws IOException, InterruptedException {
+    logger.log(Level.INFO, "Treating \"" + sourceFile + "\" as FASTA.");
+    InputStream in = null;
+    int read;
+    byte[] buffer = new byte[BUFFER_SIZE];
+    try {
+      progress.setTaskProgress(0, sourceFile.length());
+      in = new FileInputStream(sourceFile);
+      while ((read = in.read(buffer)) != -1) {
+        if (Thread.interrupted()) throw new InterruptedException();
+        sequenceOut.write(buffer, 0, read);
+        progress.addTaskPartDone(read);
+      }
+      in.close();
+      in = null;
+    } finally {
+      if (in != null) {
+        try {
+          in.close();
+        } catch (IOException e) {
+          //ignore
+        }
+      }
+    }
+  }
+
   protected boolean unpackSequences(Source genome) throws IOException, InterruptedException {
-    logger.log(Level.INFO, "Unpacking sequence data for " + genome +  " in \"" + genome.getPackedFile() + "\".");
-    progress.setTask("Decompressing sequences for " + genome, 0, -1);
-    File sequenceFile = new File(dbDir, genome.generateLocalName() + ext(genome.getSequenceAlphabet()));
-    OutputStream sequenceOut = new BufferedOutputStream(new FileOutputStream(sequenceFile));
-    if (isZip(genome.getPackedFile())) {
-      unpackZip(genome, sequenceOut);
-    } else if (isGzipTar(genome.getPackedFile())) {
-      unpackTarGzip(genome, sequenceOut);
-    } else { // assume a GZIPed FASTA file
-      unpackGzip(genome, sequenceOut);
+    logger.log(Level.INFO, "Unpacking sequences for " + genome);
+    progress.setTask("Unpacking sequences for " + genome, 0, -1);
+    File sequenceFile = new File(dbDir, genome.getNamePrefix() + ext(genome.getSequenceAlphabet()));
+    OutputStream sequenceOut = null;
+    try {
+      sequenceOut = new BufferedOutputStream(new FileOutputStream(sequenceFile));
+      List<File> sourceFiles = genome.getSourceFiles();
+      for (int i = 0; i < sourceFiles.size(); i++) {
+        progress.setTask("Unpacking file " + (i + 1) + " of " + sourceFiles.size() + " for " + genome, 0, -1);
+        File sourceFile = sourceFiles.get(i);
+        if (isZip(sourceFile)) {
+          unpackZip(sourceFile, sequenceOut);
+        } else if (isGzipTar(sourceFile)) {
+          unpackTarGzip(sourceFile, sequenceOut);
+        } else if (isGzip(sourceFile)) { // assume a GZIPed FASTA file
+          unpackGzip(sourceFile, sequenceOut);
+        } else if (isPlainFasta(sourceFile)) {
+          appendFasta(sourceFile, sequenceOut);
+        } else {
+          throw new IOException("Unable to identify file type of source \"" +
+              sourceFile + "\" from file extension.");
+        }
+        sequenceOut.flush();
+        if (!sourceFile.delete()) {
+          logger.log(Level.WARNING, "Unable to delete packed sequences \"" + sourceFile + "\"");
+        }
+      }
+      sequenceOut.close();
+      sequenceOut = null;
+    } finally {
+      if (sequenceOut != null) {
+        try {
+          sequenceOut.close();
+        } catch (IOException e) { /* ignored */ }
+      }
     }
-    sequenceOut.close();
     genome.setSequenceFile(sequenceFile);
-    if (!genome.getPackedFile().delete()) {
-      logger.log(Level.WARNING, "Unable to delete packed sequences \"" + genome.getPackedFile() + "\"");
-    }
-    genome.setPackedFile(null);
     return true;
   }
 
@@ -402,7 +461,7 @@ public abstract class SequenceProcessor implements Callable<Void> {
       ps.setInt(1, genome.getRetrieverId());
       ps.setLong(2, listingId);
       ps.setInt(3, genome.getSequenceAlphabet().toInt());
-      ps.setInt(4, genome.getSequenceEdition());
+      ps.setLong(4, genome.getSequenceEdition());
       ps.setString(5, genome.getSequenceVersion());
       ps.setString(6, genome.getSequenceDescription());
       ps.setString(7, genome.getSequenceFile().getName());

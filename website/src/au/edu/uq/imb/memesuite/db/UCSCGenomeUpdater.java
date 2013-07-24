@@ -95,11 +95,13 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
   public Void call() throws Exception {
     FTPClient ftp = null;
     try {
+      logger.log(Level.INFO, "Starting UCSC update");
       List<UCSCGenome> genomes = scrapeAvailableGenomes();
       if (genomes.isEmpty()) {
         logger.log(Level.SEVERE, "Failed parsing the genome releases from the FAQ... No genomes found!");
         return null;
       }
+      progress.setTask("Excluding Pre-exisiting Genomes", 0, -1);
       // query the database to see which genomes we already have
       // and remove them so we don't download them again
       Iterator<UCSCGenome> iterator = genomes.iterator();
@@ -107,7 +109,7 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
         UCSCGenome genome = iterator.next();
         if (sourceExists(genome)) {
           iterator.remove();
-          logger.log(Level.INFO, "Already have " + genome.generateLocalName());
+          logger.log(Level.INFO, "Already have " + genome.getNamePrefix());
         }
       }
       if (genomes.isEmpty()) return null;
@@ -126,22 +128,27 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
       ftp.disconnect();
       progress.complete();
       waitForWorkerTasks();
+      logger.log(Level.INFO, "Finished UCSC update");
     } catch (ExecutionException e) { // only thrown by sequence processor
       cancelWorkerTasks();
-      logger.log(Level.SEVERE, "Abandoning Ensembl update due to failure to process sequences!", e);
+      logger.log(Level.SEVERE, "Abandoning UCSC update due to failure to process sequences!", e);
     } catch (SQLException e) {
-      logger.log(Level.SEVERE, "Abandoning Ensembl update! Already downloaded sequences will still be processed", e);
+      logger.log(Level.SEVERE, "Abandoning UCSC update! Already downloaded sequences will still be processed", e);
     } catch (IOException e) {
-      logger.log(Level.SEVERE, "Abandoning Ensembl update!", e);
+      logger.log(Level.SEVERE, "Abandoning UCSC update!", e);
     } catch (InterruptedException e) {
-      logger.log(Level.WARNING, "Ensembl update interrupted!");
+      logger.log(Level.WARNING, "UCSC update interrupted!");
     } catch (RuntimeException e) {
-      logger.throwing("EnsemblUpdater", "call", e);
+      logger.log(Level.SEVERE, "RuntimeException!", e);
       throw e;
     } catch (Error e) {
-      logger.throwing("EnsemblUpdater", "call", e);
+      logger.log(Level.SEVERE, "Error!", e);
+      throw e;
     } finally {
       if (ftp != null && ftp.isConnected()) {
+        try {
+          ftp.logout();
+        } catch (IOException e) { /* ignore */ }
         try {
           ftp.disconnect();
         } catch (IOException e) { /* ignore */ }
@@ -167,7 +174,7 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
     }
   }
 
-  private static class UCSCGenome extends FtpSource implements SequenceInfo {
+  private static class UCSCGenome extends AbstractFtpSource implements SequenceInfo {
     private String group;
     private String species;
     private String version;
@@ -230,7 +237,7 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
     }
 
     @Override
-    public int getSequenceEdition() {
+    public long getSequenceEdition() {
       return edition;
     }
 
@@ -272,12 +279,12 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
       return ftpSize;
     }
 
-    public void setPackedFile(File packedFile) {
+    public void setSourceFile(File packedFile) {
       this.packedFile = packedFile;
     }
 
-    public File getPackedFile() {
-      return packedFile;
+    public List<File> getSourceFiles() {
+      return Collections.singletonList(packedFile);
     }
 
     public void setSequenceFile(File sequenceFile) {
@@ -338,7 +345,7 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
     }
 
     @Override
-    public String generateLocalName() {
+    public String getNamePrefix() {
       return "ucsc_" + version;
     }
   }

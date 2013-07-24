@@ -18,6 +18,7 @@ import java.io.PrintWriter;
 import java.net.URL;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
@@ -137,17 +138,21 @@ public class EnsemblUpdater extends SequenceUpdater {
     } catch (InterruptedException e) {
       logger.log(Level.WARNING, "Ensembl update interrupted!");
     } catch (RuntimeException e) {
-      logger.throwing("EnsemblUpdater", "call", e);
+      logger.log(Level.SEVERE, "RuntimeException!", e);
       throw e;
     } catch (Error e) {
-      logger.throwing("EnsemblUpdater", "call", e);
+      logger.log(Level.SEVERE, "Error!", e);
       throw e;
     } finally {
       if (ftp != null && ftp.isConnected()) {
         try {
+          ftp.logout();
+        } catch (IOException e) { /* ignore */ }
+        try {
           ftp.disconnect();
         } catch (IOException e) { /* ignore */ }
       }
+      progress.complete();
     }
     return null;
   }
@@ -168,7 +173,7 @@ public class EnsemblUpdater extends SequenceUpdater {
     }
   }
 
-  private static class EnsemblGenome extends FtpSource {
+  private static class EnsemblGenome extends AbstractFtpSource {
     private String commonName;
     private String scientificName;
     private Alphabet alphabet;
@@ -276,7 +281,7 @@ public class EnsemblUpdater extends SequenceUpdater {
     }
 
     @Override
-    public int getSequenceEdition() {
+    public long getSequenceEdition() {
       return edition;
     }
 
@@ -294,7 +299,7 @@ public class EnsemblUpdater extends SequenceUpdater {
     }
 
     @Override
-    public String generateLocalName() {
+    public String getNamePrefix() {
       String name = scientificName;
       name = name.replaceAll("[^a-zA-Z0-9\\p{Z}\\s_\\.-]", "");
       name = name.replaceAll("[\\p{Z}\\s]+", "_");
@@ -303,17 +308,17 @@ public class EnsemblUpdater extends SequenceUpdater {
 
     @Override
     public String getListingDescription() {
-      return "ENSEMBL Genome - " + commonName; //TODO
+      return "ENSEMBL Genome - " + commonName + " (<i>" + scientificName + "</i>) - " + version;
     }
 
-    @Override
-    public void setPackedFile(File file) {
+
+    public void setSourceFile(File file) {
       packedFile = file;
     }
 
     @Override
-    public File getPackedFile() {
-      return packedFile;
+    public List<File> getSourceFiles() {
+      return Collections.singletonList(packedFile);
     }
 
     @Override

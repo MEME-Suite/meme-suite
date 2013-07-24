@@ -85,6 +85,10 @@ public abstract class SequenceUpdater implements Callable<Void> {
       if (throwable != null) {
         if (throwable instanceof IOException) {
           throw (IOException)throwable;
+        } else if (throwable instanceof RuntimeException) {
+          throw (RuntimeException)throwable;
+        } else if (throwable instanceof Error) {
+          throw (Error)throwable;
         } else {
           throw new Error(throwable);
         }
@@ -92,17 +96,18 @@ public abstract class SequenceUpdater implements Callable<Void> {
     }
   }
 
-  protected boolean sourceExists(Source genome) throws SQLException {
+  protected boolean sourceExists(Source genome, boolean exact, long delta) throws SQLException {
     boolean exists = false;
     Connection connection = null;
     dbLock.readLock().lock();
     try {
       connection = dataSource.getConnection();
-      PreparedStatement statement = connection.prepareStatement(SELECT_SEQUENCE_FILE_BY_INFO);
+      PreparedStatement statement = connection.prepareStatement(
+          exact ? SELECT_SEQUENCE_FILE_BY_INFO : SELECT_SEQUENCE_FILES_BY_INFO_NEWER);
       statement.setString(1, genome.getCategoryName());
       statement.setString(2, genome.getListingName());
       statement.setInt(3, genome.getSequenceAlphabet().toInt());
-      statement.setInt(4, genome.getSequenceEdition());
+      statement.setLong(4, genome.getSequenceEdition() - delta);
       ResultSet resultSet = statement.executeQuery();
       if (resultSet.next()) {
         exists = true;
@@ -122,6 +127,10 @@ public abstract class SequenceUpdater implements Callable<Void> {
       dbLock.readLock().unlock();
     }
     return exists;
+  }
+
+  protected boolean sourceExists(Source genome) throws SQLException {
+    return sourceExists(genome, true, 0);
   }
 
   protected boolean loginFtp(FTPClient ftp, String host) throws IOException {
@@ -172,8 +181,7 @@ public abstract class SequenceUpdater implements Callable<Void> {
       throw new IOException("Unable to create download directory \"" +
           download_dir + "\" as the mkdirs command failed!");
     }
-    File target = new File(download_dir, source.generateLocalName() +
-        source.getRemoteExt());
+    File target = new File(download_dir, source.getLocalName());
     logger.log(Level.INFO, "Downloading " + source + " from " +
         source.getRemoteUrl() + " to \"" + target + "\".");
 
@@ -260,7 +268,7 @@ public abstract class SequenceUpdater implements Callable<Void> {
       return false;
     }
     logger.log(Level.INFO, "Download of " + source + " complete.");
-    source.setPackedFile(target);
+    source.setSourceFile(target);
     return true;
   }
 
