@@ -71,7 +71,7 @@ public final class MultiSourceStatus extends TimerTask {
       }
     }
     if (updated) {
-      System.out.print("\r" + displayed.getStatus());
+      System.out.print("\r\033[K\r" + displayed.getStatus());
       updated = false;
     }
   }

@@ -1,4 +1,4 @@
-package au.edu.uq.imb.memesuite.db;
+package au.edu.uq.imb.memesuite.updatedb;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.data.SequenceInfo;

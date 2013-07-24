@@ -1,4 +1,4 @@
-package au.edu.uq.imb.memesuite.db;
+package au.edu.uq.imb.memesuite.updatedb;
 
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
 import au.edu.uq.imb.memesuite.util.SemanticVersion;
@@ -27,7 +27,7 @@ import java.util.logging.SimpleFormatter;
 import static au.edu.uq.imb.memesuite.db.SQL.*;
 
 /**
- * TODO input description
+ * Updates sequence databases
  */
 public class UpdateSequenceDB {
 
@@ -198,7 +198,7 @@ public class UpdateSequenceDB {
     }
     MultiSourceStatus multiStatus = new MultiSourceStatus(500, 5000);
     ExecutorService sequenceWorker = Executors.newSingleThreadExecutor();
-    ExecutorService downloadWorkers = Executors.newFixedThreadPool(3);
+    ExecutorService downloadWorkers = Executors.newFixedThreadPool(4);
     List<Callable<Void>> downloaders = new ArrayList<Callable<Void>>();
     downloaders.add(new UCSCGenomeUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, multiStatus));
     downloaders.add(new EnsemblUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, multiStatus));
@@ -231,6 +231,7 @@ public class UpdateSequenceDB {
       }
     }
     logger.log(Level.INFO, "Finished update of sequence databases in " + db_dir);
+    System.out.println();
   }
 
   private static Level getLevel(int log_level) {
@@ -275,7 +276,9 @@ public class UpdateSequenceDB {
       }
     );
     JSAPResult config = jsap.parse(args);
-    if (jsap.messagePrinted()) System.exit(1);
+    if (jsap.messagePrinted()) {
+      System.exit(1);
+    }
     // determine bin dir
     File bin_dir = null;
     if (config.contains("bin_dir")) {

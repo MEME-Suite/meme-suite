@@ -27,6 +27,7 @@ syntax: regexp
 ^meme_\d+\.\d+\.\d+\.tar\.gz$
 ^MemeSuite\.properties$
 ^stamp-h1$
+^updatedb.jar$
 ^website\.mk$
 .*\.iml$
 

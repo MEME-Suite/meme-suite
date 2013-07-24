@@ -1,4 +1,4 @@
-package au.edu.uq.imb.memesuite.db;
+package au.edu.uq.imb.memesuite.updatedb;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
@@ -114,14 +114,12 @@ public class EnsemblUpdater extends SequenceUpdater {
       ftp = new FTPClient();
       ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(new FileOutputStream("/home/james/ftp_debug.txt")), true));
       if (!loginFtp(ftp, HOST)) return null;
-      int counter = 0; //TODO testing
       for (EnsemblGenome genome : genomes) {
         checkWorkerTasks();
         if (!determineFtpSource(ftp, genome)) continue;
         checkWorkerTasks();
         if (!downloadFtpSource(ftp, genome, true)) continue;
         enqueueSequences(new EnsemblSequenceProcessor(genome));
-        if (++counter >= 2) break; //TODO testing
       }
       ftp.logout();
       ftp.disconnect();

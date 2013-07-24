@@ -1,4 +1,4 @@
-package au.edu.uq.imb.memesuite.db;
+package au.edu.uq.imb.memesuite.updatedb;
 
 import org.apache.commons.net.ftp.FTPFile;
 import org.apache.commons.net.ftp.FTPFileFilter;

@@ -1,4 +1,4 @@
-package au.edu.uq.imb.memesuite.db;
+package au.edu.uq.imb.memesuite.updatedb;
 
 import RSATWS.*;
 import au.edu.uq.imb.memesuite.data.Alphabet;
@@ -126,13 +126,11 @@ public class RsatUpdater extends SequenceUpdater {
       }
       if (genomes.isEmpty()) return null;
 
-      int counter = 0; //TODO testing
       for (RsatSource source : genomes) {
         if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
         checkWorkerTasks();
         downloadSequence(source);
         enqueueSequences(new RsatSequenceProcessor(source));
-        if (++counter >= 2) break; //TODO testing
       }
       progress.complete();
       waitForWorkerTasks();

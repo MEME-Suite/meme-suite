@@ -52,6 +52,45 @@
     <delete file="MemeSuite.properties"/>
   </target>
 
+  <target name="tool_updatedb" depends="compile">
+    <available file="MemeSuite.properties" type="file" property="configured"/>
+    <fail unless="configured" message="Can not build jar as the MemeSuite.properties file has not been generated. Please run make."/>
+    <jar destfile="updatedb.jar">
+      <fileset file="MemeSuite.properties"/>
+      <fileset dir="website/src">
+        <include name="au/edu/uq/imb/memesuite/data/Alphabet.class"/>
+        <include name="au/edu/uq/imb/memesuite/data/Alphabet$*.class"/>
+        <include name="au/edu/uq/imb/memesuite/data/SequenceInfo.class"/>
+        <include name="au/edu/uq/imb/memesuite/data/SequenceInfo$*.class"/>
+        <include name="au/edu/uq/imb/memesuite/db/SQL.class"/>
+        <include name="au/edu/uq/imb/memesuite/db/SQL$*.class"/>
+        <include name="au/edu/uq/imb/memesuite/updatedb/*.class"/>
+        <include name="au/edu/uq/imb/memesuite/util/MultiSourceStatus.class"/>
+        <include name="au/edu/uq/imb/memesuite/util/MultiSourceStatus$*.class"/>
+        <include name="au/edu/uq/imb/memesuite/util/Progress.class"/>
+        <include name="au/edu/uq/imb/memesuite/util/Progress$*.class"/>
+        <include name="au/edu/uq/imb/memesuite/util/SemanticVersion.class"/>
+        <include name="au/edu/uq/imb/memesuite/util/SemanticVersion$*.class"/>
+      </fileset>
+      <zipgroupfileset dir="website/lib">
+        <include name="axis.jar"/> <!-- used by RSATWS -->
+        <include name="commons-discovery-0.2.jar"/> <!-- used by commons-logging -->
+        <include name="commons-logging-1.0.4.jar"/> <!-- used by axis -->
+        <include name="commons-net-3.3.jar"/> <!-- ftp -->
+        <include name="jaxrpc.jar"/> <!-- remote procedure calls -->
+        <include name="JSAP-2.1.jar"/> <!-- command line processing -->
+        <include name="jsoup-1.7.2.jar"/> <!-- html scraping -->
+        <include name="sqlite-jdbc-3.7.2.jar"/> <!-- database -->
+        <include name="jtar-1.1.jar"/> <!-- untar files -->
+        <include name="RSATWS.jar"/> <!-- RSA Tools webservices -->
+        <include name="wsdl4j-1.5.1.jar"/> <!-- used by RSATWS -->
+      </zipgroupfileset>
+      <manifest>
+        <attribute name="Main-Class" value="au.edu.uq.imb.memesuite.updatedb.UpdateSequenceDB"/>
+      </manifest>
+    </jar>
+  </target>
+
   <target name="build" depends="compile">
     <available file="MemeSuite.properties" type="file" property="configured"/>
     <fail unless="configured" message="Can not build jar as the MemeSuite.properties file has not been generated. Please run make."/>

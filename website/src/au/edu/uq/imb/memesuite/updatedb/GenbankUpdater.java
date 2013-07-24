@@ -1,4 +1,4 @@
-package au.edu.uq.imb.memesuite.db;
+package au.edu.uq.imb.memesuite.updatedb;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
@@ -131,7 +131,6 @@ public class GenbankUpdater extends SequenceUpdater {
         }
       }
       if (genomes.isEmpty()) return null;
-      int counter = 0; //TODO testing
       genome_loop:
       for (GenbankGenome genome : genomes) {
         checkWorkerTasks();
@@ -141,7 +140,6 @@ public class GenbankUpdater extends SequenceUpdater {
           if (!downloadFtpSource(ftp, source, true)) continue genome_loop;
         }
         enqueueSequences(new GenbankSequenceProcessor(genome));
-        if (++counter >= 2) break; //TODO testing
       }
       ftp.logout();
       ftp.disconnect();

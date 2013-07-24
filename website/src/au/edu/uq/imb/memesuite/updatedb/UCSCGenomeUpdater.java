@@ -1,4 +1,4 @@
-package au.edu.uq.imb.memesuite.db;
+package au.edu.uq.imb.memesuite.updatedb;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.data.SequenceInfo;
@@ -115,14 +115,12 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
       if (genomes.isEmpty()) return null;
       ftp = new FTPClient();
       if (!loginFtp(ftp, HOST)) return null;
-      int counter = 0; //TODO testing
       for (UCSCGenome genome : genomes) {
         checkWorkerTasks();
         if (!determineFtpSource(ftp, genome)) continue;
         checkWorkerTasks();
         if (!downloadFtpSource(ftp, genome, true)) continue;
         enqueueSequences(new UCSCSequenceProcessor(genome));
-        if (++counter >= 2) break; //TODO testing
       }
       ftp.logout();
       ftp.disconnect();
