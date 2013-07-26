@@ -1,6 +1,8 @@
 package au.edu.uq.imb.memesuite.servlet;
 
+import au.edu.uq.imb.memesuite.db.GomoDBList;
 import au.edu.uq.imb.memesuite.db.MotifDBList;
+import au.edu.uq.imb.memesuite.db.SequenceDBList;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 
 import javax.servlet.ServletContextListener;
@@ -36,22 +38,22 @@ public class ConfigurationLoader implements ServletContextListener {
 
   private MotifDBList getMotifDB(Properties config) {
     MotifDBList motifDB = null;
-    String etc_path = config.getProperty("etc.dir");
-    String db_path = config.getProperty("db.dir");
-    if (etc_path == null || db_path == null) {
+    String etcPath = config.getProperty("etc.dir");
+    String dbPath = config.getProperty("db.dir");
+    if (etcPath == null || dbPath == null) {
       logger.log(Level.SEVERE, "Unable to find expected keys (etc.dir, db.dir) in configuration.");
       return null;
     }
-    File db_dir = new File(db_path);
-    File etc_dir = new File(etc_path);
-    File motifs_dir = new File(db_dir, "motif_databases");
+    File dbDir = new File(dbPath);
+    File etcDir = new File(etcPath);
+    File motifsDir = new File(dbDir, "motif_databases");
     // locations that the csv file could be, in order of preference
-    File motif_csv1 = new File(motifs_dir, "motif_db.csv");
-    File motif_csv2 = new File(db_dir, "motif_db.csv");
-    File motif_csv3 = new File(etc_dir, "motif_db.csv");
+    File motif_csv1 = new File(motifsDir, "motif_db.csv");
+    File motif_csv2 = new File(dbDir, "motif_db.csv");
+    File motif_csv3 = new File(etcDir, "motif_db.csv");
     File[] csv_locations = new File[]{motif_csv1, motif_csv2, motif_csv3};
     try {
-      motifDB = MotifDBList.load(csv_locations, motifs_dir, 1l, TimeUnit.MINUTES);
+      motifDB = MotifDBList.load(csv_locations, motifsDir, 1l, TimeUnit.MINUTES);
     } catch (IOException e) {
       logger.log(Level.SEVERE, "Error loading motif database", e);
     } catch (ClassNotFoundException e) {
@@ -60,6 +62,37 @@ public class ConfigurationLoader implements ServletContextListener {
       logger.log(Level.SEVERE, "Error loading motif database", e);
     }
     return motifDB;
+  }
+
+  private SequenceDBList getSequenceDB(Properties config) {
+    SequenceDBList sequenceDB = null;
+    String db_path = config.getProperty("db.dir");
+    if (db_path == null) {
+      logger.log(Level.SEVERE, "Unable to find expected keys (db.dir) in configuration.");
+    }
+    File db_dir = new File(db_path);
+    File sequencesDir = new File(db_dir, "fasta_databases");
+    File db;
+    if (sequencesDir.exists() && sequencesDir.isDirectory()) {
+      db = new File(sequencesDir, "fasta_db.sqlite");
+    } else {
+      db = new File(db_dir, "fasta_db.sqlite");
+    }
+    if (db.exists() && db.isFile()) {
+      try {
+        sequenceDB = new SequenceDBList(db);
+      } catch (ClassNotFoundException e) {
+        logger.log(Level.SEVERE, "Error loading sequence database", e);
+      }
+    } else {
+      logger.log(Level.SEVERE, "Unable to find sequence database");
+    }
+    return sequenceDB;
+  }
+
+  private GomoDBList getGomoDB(Properties config) {
+    GomoDBList gomoDB = null; //TODO
+    return gomoDB;
   }
 
   private HTMLTemplateCache getTemplateCache(ServletContext context) {
@@ -71,6 +104,7 @@ public class ConfigurationLoader implements ServletContextListener {
     ServletContext context = sce.getServletContext();
     context.setAttribute("au.edu.uq.imb.memesuite.cache", getTemplateCache(context));
     context.setAttribute("au.edu.uq.imb.memesuite.motifdb", getMotifDB(config));
+    context.setAttribute("au.edu.uq.imb.memesuite.sequencedb", getSequenceDB(config));
   }
 
   public void contextDestroyed(ServletContextEvent sce) {
