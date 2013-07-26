@@ -155,12 +155,12 @@ function make_menu() {
   // recursively iterate over menu data and make substutitions
   menu_sub_data(menu_data);
   // substitute in the version string
-  if (menu_subs["SCHEMA_VERSION"] !== "") {
+  if (menu_subs["VERSION"] !== "") {
     all_spans = document.getElementsByTagName("span");
     for (i = 0; i < all_spans.length; i++) {
       if (/\bversion_string\b/.test(all_spans[i].className)) {
         all_spans[i].innerHTML = "";
-        all_spans[i].appendChild(document.createTextNode(menu_subs["SCHEMA_VERSION"]));
+        all_spans[i].appendChild(document.createTextNode(menu_subs["VERSION"]));
       }
     }
   }
@@ -305,11 +305,11 @@ function make_menu() {
 }
 
 function version_string(default_value) {
-  if (menu_subs["SCHEMA_VERSION"] === "") {
+  if (menu_subs["VERSION"] === "") {
     if (typeof default_value === "undefined") default_value = "";
     document.write('<span class="version_string">' + default_value + '</span>');
   } else {
-    document.write(menu_subs["SCHEMA_VERSION"]);
+    document.write(menu_subs["VERSION"]);
   }
 }
 
