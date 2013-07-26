@@ -95,7 +95,8 @@ public abstract class SubmitJob<E> extends HttpServlet {
     }
   }
 
-  protected static void setSequenceInfo(HTMLSub target, String section, SequenceDataSource seq) {
+  protected static void setSequenceInfo(HTMLSub target, String section,
+      SequenceDataSource seq) {
     if (seq != null) {
       HTMLSub sect = target.getSub(section);
       if (sect.contains("name")) sect.set("name", seq.getName());
@@ -113,12 +114,14 @@ public abstract class SubmitJob<E> extends HttpServlet {
   @Override
   public void init() throws ServletException {
     // load the common templates 
-    HTMLTemplateCache cache = (HTMLTemplateCache)this.getServletContext().getAttribute("au.edu.uq.imb.memesuite.cache");
+    HTMLTemplateCache cache = (HTMLTemplateCache)this.getServletContext().
+        getAttribute("au.edu.uq.imb.memesuite.cache");
     this.tmplWhine = cache.loadAndCache("/WEB-INF/templates/whine.tmpl");
     this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/verify.tmpl");
     // load the properties file
     Properties config = new Properties();
-    InputStream inStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("MemeSuite.properties");
+    InputStream inStream = Thread.currentThread().getContextClassLoader().
+        getResourceAsStream("MemeSuite.properties");
     if (inStream == null) {
       throw new ServletException("The properties file " +
         "\"MemeSuite.properties\" is required by this servlet but it " +
@@ -246,8 +249,10 @@ public abstract class SubmitJob<E> extends HttpServlet {
     }
   }
 
-  protected abstract void displayForm(HttpServletRequest request, HttpServletResponse response) throws IOException;
-  protected abstract E checkParameters(FeedbackHandler feedback, HttpServletRequest request) throws  IOException, ServletException;
+  protected abstract void displayForm(HttpServletRequest request,
+      HttpServletResponse response) throws IOException;
+  protected abstract E checkParameters(FeedbackHandler feedback,
+      HttpServletRequest request) throws  IOException, ServletException;
   protected abstract String getUserEmail(E data);
   protected abstract List<DataSource> getFileSources(E data);
   protected abstract String generateCommand(E data);
