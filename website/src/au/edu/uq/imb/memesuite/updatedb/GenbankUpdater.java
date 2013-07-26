@@ -186,7 +186,7 @@ public class GenbankUpdater extends SequenceUpdater {
     @Override
     public void process() throws IOException, SQLException, InterruptedException {
       if (!unpackSequences(source)) return;
-      if (!processSequences(source)) return;
+      processSequences(source);
       recordSequences(source);
     }
   }

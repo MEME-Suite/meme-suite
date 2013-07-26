@@ -66,7 +66,17 @@ public class RsatUpdater extends SequenceUpdater {
   protected void downloadSequence(RsatSource source) throws ServiceException, IOException {
     progress.setTask("Downloading " + source, 0, -1);
     // create the downloads directory if it does not exist
-    File target = new File(dbDir, source.getLocalName());
+    File downloadDir = new File(dbDir, "downloads");
+    if (downloadDir.exists()) {
+      if (!downloadDir.isDirectory()) {
+        throw new IOException("Unable to create download directory \"" +
+            downloadDir + "\" as a file with that name already exists!");
+      }
+    } else if (!downloadDir.mkdirs()) {
+      throw new IOException("Unable to create download directory \"" +
+          downloadDir + "\" as the mkdirs command failed!");
+    }
+    File target = new File(downloadDir, source.getLocalName());
     logger.log(Level.INFO, "Retrieving " + source + " from RSAT web services to \"" + target + "\".");
     RSATWebServicesLocator service = new RSATWebServicesLocator();
     RSATWSPortType proxy = service.getRSATWSPortType();
@@ -100,7 +110,7 @@ public class RsatUpdater extends SequenceUpdater {
         } catch (IOException e) { /* ignore */ }
       }
     }
-    source.setSequenceFile(target);
+    source.setSourceFile(target);
   }
 
   @Override
@@ -164,9 +174,20 @@ public class RsatUpdater extends SequenceUpdater {
       this.source = source;
     }
 
+    private void moveSequence(RsatSource source) throws IOException {
+      File sourceFile = source.getSourceFiles().get(0);
+      File sequenceFile = new File(dbDir, source.getLocalName());
+      if (!sourceFile.renameTo(sequenceFile)) {
+        throw new IOException("Failed to rename \"" + sourceFile +
+            "\" to \"" + sequenceFile + "\"");
+      }
+      source.setSequenceFile(sequenceFile);
+    }
+
     @Override
     public void process() throws IOException, SQLException, InterruptedException {
-      if (!processSequences(source)) return;
+      moveSequence(source);
+      processSequences(source);
       recordSequences(source);
     }
   }
@@ -176,6 +197,7 @@ public class RsatUpdater extends SequenceUpdater {
     private int start;
     private int end;
     private long timestamp;
+    private File sourceFile;
     private File sequenceFile;
     private File bgFile;
     private long seqCount;
@@ -258,9 +280,13 @@ public class RsatUpdater extends SequenceUpdater {
       return "rsat_" + organism + "_" + when;
     }
 
+    public void setSourceFile(File file) {
+      this.sourceFile = file;
+    }
+
     @Override
     public List<File> getSourceFiles() {
-      return Collections.emptyList(); // we download right to the sequence file
+      return Collections.singletonList(sourceFile);
     }
 
     public String getLocalName() {

@@ -356,7 +356,7 @@ public abstract class SequenceProcessor implements Callable<Void> {
     return true;
   }
 
-  protected boolean processSequences(Source genome) throws IOException, InterruptedException {
+  protected void processSequences(Source genome) throws IOException, InterruptedException {
     logger.log(Level.INFO, "Calculating background and statistics of the " +
         "sequences in the file \"" + genome.getSequenceFile() + "\"");
     progress.setTask("Calculating background and statistics for " + genome, 0, genome.getSequenceFile().length());
@@ -401,7 +401,6 @@ public abstract class SequenceProcessor implements Callable<Void> {
     }
     genome.setBgFile(bgFile);
     summaryMonitor.storeSummary(genome);
-    return true;
   }
 
   protected void recordSequences(Source genome) throws SQLException {

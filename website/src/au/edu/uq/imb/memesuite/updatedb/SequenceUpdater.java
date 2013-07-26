@@ -166,22 +166,23 @@ public abstract class SequenceUpdater implements Callable<Void> {
   }
 
 
-  protected boolean downloadFtpSource(FTPClient ftp, FtpSource source, boolean supportResume)
+  protected boolean downloadFtpSource(FTPClient ftp, FtpSource source,
+      boolean supportResume)
       throws IOException, ExecutionException, InterruptedException {
     checkWorkerTasks();
     progress.setTask("Downloading " + source, 0, source.getRemoteSize());
     // create the downloads directory if it does not exist
-    File download_dir = new File(dbDir, "downloads");
-    if (download_dir.exists()) {
-      if (!download_dir.isDirectory()) {
+    File downloadDir = new File(dbDir, "downloads");
+    if (downloadDir.exists()) {
+      if (!downloadDir.isDirectory()) {
         throw new IOException("Unable to create download directory \"" +
-            download_dir + "\" as a file with that name already exists!");
+            downloadDir + "\" as a file with that name already exists!");
       }
-    } else if (!download_dir.mkdirs()) {
+    } else if (!downloadDir.mkdirs()) {
       throw new IOException("Unable to create download directory \"" +
-          download_dir + "\" as the mkdirs command failed!");
+          downloadDir + "\" as the mkdirs command failed!");
     }
-    File target = new File(download_dir, source.getLocalName());
+    File target = new File(downloadDir, source.getLocalName());
     logger.log(Level.INFO, "Downloading " + source + " from " +
         source.getRemoteUrl() + " to \"" + target + "\".");
 
@@ -204,10 +205,12 @@ public abstract class SequenceUpdater implements Callable<Void> {
           try {
             logger.log(Level.FINE, "Sending Keep-alive NOOP to " + source.getRemoteHost());
             ftp.sendNoOp();
-            logger.log(Level.FINE, "Keep-alive NOOP to " + source.getRemoteHost() + " acknowledged.");
+            logger.log(Level.FINE, "Keep-alive NOOP to " + source.getRemoteHost() +
+                " acknowledged.");
           } catch (SocketTimeoutException e) {
             reconnectAfterTransfer = true;
-            logger.log(Level.FINE, "Keep-alive NOOP to " + source.getRemoteHost() + " ignored!", e);
+            logger.log(Level.FINE, "Keep-alive NOOP to " + source.getRemoteHost() +
+                " ignored!", e);
           }
         }
         checkWorkerTasks();
