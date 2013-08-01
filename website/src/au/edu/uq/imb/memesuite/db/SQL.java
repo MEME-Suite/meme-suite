@@ -2,8 +2,13 @@ package au.edu.uq.imb.memesuite.db;
 
 import au.edu.uq.imb.memesuite.util.SemanticVersion;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 public final class SQL {
   // DB version queries
+  /** max length allowed in short sequence category */
+  private static final int SML = 1000;
   /** the version of the database schema */
   public static final SemanticVersion SCHEMA_VERSION = new SemanticVersion(1, 0, 0);
   /** Set the database version */
@@ -121,26 +126,32 @@ public final class SQL {
 
   // SELECT things
   /** Select all categories */
-  public static final String SELECT_CATEGORIES =
+  public static final String SELECT_UNSORTED_CATEGORIES =
     "SELECT id, name FROM tblCategory";
+  public static final String SELECT_SORTED_CATEGORIES =
+    "SELECT id, name FROM tblCategory ORDER BY name ASC";
   public static final String SELECT_CATEGORY_BY_NAME =
      "SELECT id FROM tblCategory WHERE name = ?";
   /** Select listings of a sequence category */
   public static final String SELECT_LISTINGS_OF_CATEGORY =
-      "SELECT id, name, description FROM tblListing WHERE categoryId = ?";
+      "SELECT id, name, description, 7 AS alphabets FROM tblListing WHERE categoryId = ?";
   /** Select listings of a motif category */
   public static final String SELECT_MOTIF_LISTINGS_OF_CATEGORY =
-    "SELECT DISTINCT l.id, l.name, l.description\n" +
+    "SELECT l.id, l.name, l.description,\n" +
+    "    MAX(m.alphabet & 1) + MAX(m.alphabet & 2) + MAX(m.alphabet & 4) AS alphabets\n" +
     "    FROM tblListing AS l\n" +
     "    INNER JOIN tblListingMotif AS lm ON l.id = lm.listingId\n" +
     "    INNER JOIN tblMotifFile AS m ON m.id = lm.motifFileId\n" +
-    "    WHERE l.categoryId = ? AND (m.alphabet & ?) != 0";
+    "    WHERE l.categoryId = ? AND (m.alphabet & ?) != 0\n" +
+    "    GROUP BY l.id";
   /** Select listings of a sequence category */
   public static final String SELECT_SEQUENCE_LISTINGS_OF_CATEGORY =
-    "SELECT DISTINCT l.id, l.name, l.description\n" +
+    "SELECT l.id, l.name, l.description,\n" +
+    "    MAX(s.alphabet & 1) + MAX(s.alphabet & 2) + MAX(s.alphabet & 4) AS alphabets\n" +
     "    FROM tblListing AS l\n" +
     "    INNER JOIN tblSequenceFile as s ON l.id = s.listingId\n" +
-    "    WHERE l.categoryId = ? AND (s.alphabet & ?) != 0 AND (NOT ? OR s.maxLen < 1000)";
+    "    WHERE l.categoryId = ? AND (s.alphabet & ?) != 0 AND (NOT ? OR s.maxLen < "+SML+")\n" +
+    "    GROUP BY l.id";
   public static final String SELECT_LISTING =
     "SELECT name, description\n" +
     "    FROM tblListing where id = ?";
@@ -157,6 +168,13 @@ public final class SQL {
   public static final String SELECT_MOTIF_FILE_ID = 
     "SELECT id FROM tblMotifFile WHERE fileName = ?";
 
+  public static final String SELECT_SEQUENCE_FILES_OF_LISTING =
+    "SELECT id, alphabet, edition, version, description, fileSeq, fileBg,\n" +
+    "    sequenceCount, totalLen, minLen, maxLen, avgLen, stdDLen\n" +
+    "    FROM tblSequenceFile\n" +
+    "    WHERE listingId = ? AND (alphabet & ?) != 0 AND (NOT ? OR maxLen < "+SML+")\n" +
+    "    ORDER BY edition DESC, alphabet ASC";
+
   /* Only used for an existance check currently */
   public static final String SELECT_SEQUENCE_FILE_BY_INFO =
       "SELECT c.id, l.id, s.id\n" +
@@ -171,6 +189,44 @@ public final class SQL {
       "    INNER JOIN tblListing AS l ON s.listingId = l.id\n" +
       "    INNER JOIN tblCategory AS c ON l.categoryId = c.id\n" +
       "    WHERE c.name = ? AND l.name = ? AND s.alphabet & ? != 0 AND s.edition > ?";
+
+
+  /**
+   * Converts a EnumSet into a integer bitmask suitable for storing in a database.
+   * Uses the ordinal position of each enum as the bit position.
+   * @param set the EnumSet to convert.
+   * @return a bitmask with a 1 set at the ordinal of each enum in the set.
+   * @see Enum#ordinal() ordinal
+   */
+  public static <E extends Enum<E>> int enumsToInt(Set<E> set) {
+    int bitmask = 0;
+    for (Enum e : set) {
+      if (e.ordinal() > 31) throw new IndexOutOfBoundsException(
+          "Can not set more than 31 bits in an integer bitmask");
+      bitmask |= (1 << e.ordinal());
+    }
+    return bitmask;
+  }
+
+  /**
+   * Creates a EnumSet populated with Enum constants that have an ordinal equal
+   * to set bit positions in a bitmask. The sign bit of the mask can not be used
+   * so this is limited to enumerations with 31 or less components.
+   * @param enumClass the class of the enumeration.
+   * @param bitmask the bitmask to convert.
+   * @param <E> the type of the enumeration.
+   * @return a enumeration conversion of the bitmask.
+   */
+  public static <E extends Enum<E>> EnumSet<E> intToEnums(Class<E> enumClass, int bitmask) {
+    if (bitmask < 0) throw new IllegalArgumentException("Negative bitmasks are not allowed.");
+    E[] values = enumClass.getEnumConstants();
+    EnumSet<E> set = EnumSet.noneOf(enumClass);
+    int max = Integer.highestOneBit(bitmask);
+    for (int i = 0, bit = 1; i < values.length && bit <= max; i++, bit *= 2) {
+      if ((bitmask & bit) != 0) set.add(values[i]);
+    }
+    return set;
+  }
 
   private SQL() {}
 }

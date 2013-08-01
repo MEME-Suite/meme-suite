@@ -62,19 +62,20 @@ public class GomoDBList extends DBList {
   }
 
   @Override
-  public CategoryView getCategories() {
+  public View<Category> getCategories() {
     this.refresh();
     return super.getCategories();
   }
 
   @Override
-  public ListingView getListings(long categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets) {
+  public View<Listing> getListings(long categoryId, boolean shortOnly,
+      EnumSet<Alphabet> allowedAlphabets) {
     this.refresh();
     return super.getListings(categoryId, shortOnly, allowedAlphabets);
   }
 
   @Override
-  public ListingView getListings(long categoryId) {
+  public View<Listing> getListings(long categoryId) {
     this.refresh();
     return super.getListings(categoryId);
   }

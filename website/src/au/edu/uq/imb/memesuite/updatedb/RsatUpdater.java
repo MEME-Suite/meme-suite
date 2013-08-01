@@ -215,7 +215,7 @@ public class RsatUpdater extends SequenceUpdater {
     }
 
     public String toString() {
-      return "RSAT " + organism + " (Upstream " + start + " to " + end + ")";
+      return "RSAT " + organism.replace('_', ' ') + " (Upstream " + start + " to " + end + ")";
     }
 
     public String getOrganism() {

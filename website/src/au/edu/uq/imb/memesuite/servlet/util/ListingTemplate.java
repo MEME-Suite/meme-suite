@@ -50,7 +50,7 @@ public class ListingTemplate implements Iterable<HTMLSub> {
   }
 
   private class ListingTemplateIterator implements Iterator<HTMLSub> {
-    private DBList.ListingView view;
+    private DBList.View<Listing> view;
     private boolean first;
 
     public ListingTemplateIterator() {

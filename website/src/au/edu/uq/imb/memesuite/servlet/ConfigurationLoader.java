@@ -37,6 +37,7 @@ public class ConfigurationLoader implements ServletContextListener {
   }
 
   private MotifDBList getMotifDB(Properties config) {
+    logger.log(Level.INFO, "Getting motif databases");
     MotifDBList motifDB = null;
     String etcPath = config.getProperty("etc.dir");
     String dbPath = config.getProperty("db.dir");
@@ -65,10 +66,12 @@ public class ConfigurationLoader implements ServletContextListener {
   }
 
   private SequenceDBList getSequenceDB(Properties config) {
+    logger.log(Level.INFO, "Getting sequence databases");
     SequenceDBList sequenceDB = null;
     String db_path = config.getProperty("db.dir");
     if (db_path == null) {
       logger.log(Level.SEVERE, "Unable to find expected keys (db.dir) in configuration.");
+      return null;
     }
     File db_dir = new File(db_path);
     File sequencesDir = new File(db_dir, "fasta_databases");
@@ -80,12 +83,13 @@ public class ConfigurationLoader implements ServletContextListener {
     }
     if (db.exists() && db.isFile()) {
       try {
+        logger.log(Level.INFO, "Loading sequence databases from \"" + db + "\"");
         sequenceDB = new SequenceDBList(db);
       } catch (ClassNotFoundException e) {
         logger.log(Level.SEVERE, "Error loading sequence database", e);
       }
     } else {
-      logger.log(Level.SEVERE, "Unable to find sequence database");
+      logger.log(Level.WARNING, "Unable to find sequence database");
     }
     return sequenceDB;
   }

@@ -40,6 +40,22 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
     return spacePattern.matcher(value).matches();
   }
 
+  /**
+   * Converts to title case (leading capital only) and converts to singular by
+   * removing a trailing s.
+   * @param group the group name to prepare.
+   * @return a prepared group name.
+   */
+  private String prepareGroupName(String group) {
+    StringBuilder builder = new StringBuilder(group.toLowerCase());
+    builder.setCharAt(0, Character.toTitleCase(group.charAt(0)));
+    if (group.endsWith("S") || group.endsWith("s")) {
+      builder.deleteCharAt(builder.length()-1);
+    }
+    return builder.toString();
+  }
+
+
   protected List<UCSCGenome> scrapeAvailableGenomes() {
     progress.setTask("Querying Avaliable Genomes", 0, -1);
     List<UCSCGenome> genomes = new ArrayList<UCSCGenome>();
@@ -49,26 +65,30 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
       Elements rows = doc.select("table.descTbl tr");
       String group = null;
       String species = null;
+      boolean speciesItalic = false;
       for (int i = 0; i < rows.size(); i++) {
         Element row = rows.get(i);
         Elements rowItems = row.select("td");
         if (rowItems.size() != 5) continue;
         String speciesOrGroup, version, releaseDate, releaseName, status;
+        boolean speciesOrGroupItalic;
         speciesOrGroup = rowItems.get(0).text();
+        speciesOrGroupItalic = !rowItems.get(0).select("em").isEmpty();
         version = rowItems.get(1).text();
         releaseDate = rowItems.get(2).text();
         releaseName = rowItems.get(3).text();
         status = rowItems.get(4).text();
         if (!isSpace(speciesOrGroup)) {
           if (isSpace(version) &&  isSpace(releaseDate) && isSpace(releaseName) && isSpace(status)) {
-            group = speciesOrGroup;
+            group = prepareGroupName(speciesOrGroup);
             continue;
           } else {
             species = speciesOrGroup;
+            speciesItalic = speciesOrGroupItalic;
           }
         }
         if (!status.equals("Available") || group == null || species == null) continue;
-        genomes.add(new UCSCGenome(group, species, version, releaseDate, releaseName));
+        genomes.add(new UCSCGenome(group, species, speciesItalic, version, releaseDate, releaseName));
       }
     } catch (IOException e) {
       logger.log(Level.SEVERE, "Problem reading page for genome listing", e);
@@ -175,6 +195,7 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
   private static class UCSCGenome extends AbstractFtpSource implements SequenceInfo {
     private String group;
     private String species;
+    private boolean speciesItalic;
     private String version;
     private String releaseDate;
     private String releaseName;
@@ -194,11 +215,12 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
 
     private static Pattern editionPattern = Pattern.compile("^[a-zA-Z]+(\\d+)$");
 
-    public UCSCGenome(String group, String species, String version, String releaseDate, String releaseName) {
+    public UCSCGenome(String group, String species, boolean speciesItalic, String version, String releaseDate, String releaseName) {
       Matcher m = editionPattern.matcher(version);
       if (!m.matches()) throw new IllegalArgumentException("UCSC version does not match expected pattern");
       this.group = group;
       this.species = species;
+      this.speciesItalic = speciesItalic;
       this.version = version;
       this.releaseDate = releaseDate;
       this.releaseName = releaseName;
@@ -216,7 +238,7 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
 
     @Override
     public String getCategoryName() {
-      return "UCSC " + group;
+      return "UCSC " + group + " Genomes";
     }
 
     @Override
@@ -226,7 +248,8 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
 
     @Override
     public String getListingDescription() {
-      return "UCSC Genome Browser - " + group + " - " + species + " - " + version;
+      return "Sequences from UCSC Genome Browser for " +
+          (speciesItalic ? "<i>" + species + "</i>" : species) + ".";
     }
 
     @Override
@@ -246,7 +269,7 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
 
     @Override
     public String getSequenceDescription() {
-      return "Sequences from <a href=\"" + getRemoteUrl() + "\">" +
+      return "Downloaded from <a href=\"" + getRemoteUrl() + "\">" +
           getRemoteUrl() + "</a>. Originally released as " + releaseName + " in " +
           releaseDate + ".";
     }

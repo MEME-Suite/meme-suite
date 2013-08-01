@@ -5,6 +5,8 @@ import java.io.File;
 import java.util.EnumSet;
 import java.util.Iterator;
 import java.sql.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import org.sqlite.*;
@@ -16,6 +18,7 @@ public class DBList {
   protected SQLiteDataSource ds;
   private boolean isSequenceDb;
   private boolean isMotifDb;
+  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web");
 
   public DBList(File db) throws ClassNotFoundException {
     Class.forName("org.sqlite.JDBC");
@@ -43,7 +46,7 @@ public class DBList {
       connection.close();
       connection = null;
     } catch (SQLException e) {
-      // ignore exception
+      logger.log(Level.WARNING, "Problem detecting db type", e);
     } finally {
       if (connection != null) {
         try {
@@ -55,11 +58,11 @@ public class DBList {
     }
   }
 
-  public CategoryView getCategories() {
+  public View<Category> getCategories() {
     return new CategoryView();
   }
 
-  public ListingView getListings(long categoryId, boolean shortOnly,
+  public View<Listing> getListings(long categoryId, boolean shortOnly,
       EnumSet<Alphabet> allowedAlphabets) {
     if (allowedAlphabets == null) throw new NullPointerException(
         "Parameter allowedAlphabets must not be null.");
@@ -68,15 +71,22 @@ public class DBList {
     return new ListingView(categoryId, shortOnly, allowedAlphabets);
   }
 
-  public ListingView getListings(long categoryId) {
+  public View<Listing> getListings(long categoryId) {
     return new ListingView(categoryId, false, EnumSet.allOf(Alphabet.class));
+  }
+
+
+  public interface View<E> extends Iterator<E>, Closeable, AutoCloseable {
+    public void close();
+    public boolean hasError();
+    public SQLException getError();
   }
 
   /**
    * Class for providing an iterator view of a list of objects retrieved from a 
    * database
    */
-  protected abstract class View<E> implements Iterator<E>, Closeable {
+  protected abstract class AbstractView<E> implements View<E> {
     /** Connection to the database. */
     protected Connection conn;
     /** Result set to be iterated over.
@@ -91,7 +101,7 @@ public class DBList {
      * Construct a view.
      * Subclasses should call connect after doing their initialisation.
      */
-    public View() {
+    public AbstractView() {
     }
 
     /**
@@ -113,6 +123,7 @@ public class DBList {
         error = false;
       } catch (SQLException e) {
         if (this.firstError == null) this.firstError = e;
+        logger.log(Level.WARNING, "Problem accessing db", e);
       } finally {
         if (error && conn != null) {
           try {
@@ -142,6 +153,7 @@ public class DBList {
           this.close();
         }
       } catch (SQLException e) {
+        logger.log(Level.WARNING, "Problem loading next entry from db", e);
         if (this.firstError == null) this.firstError = e;
       }
     }
@@ -179,6 +191,7 @@ public class DBList {
           this.conn.close();
           this.conn = null;
         } catch (SQLException e) {
+          logger.log(Level.WARNING, "Problem closing connection to db", e);
           if (this.firstError == null) this.firstError = e;
         }
       }
@@ -200,15 +213,20 @@ public class DBList {
 
   }
 
-  public class CategoryView extends View<Category> {
+  public class CategoryView extends AbstractView<Category> {
 
     public CategoryView() {
       connect();
     }
 
     protected ResultSet query(Connection conn) throws SQLException {
-      PreparedStatement pstmt = this.conn.prepareStatement(SQL.SELECT_CATEGORIES);
-      return pstmt.executeQuery();
+      PreparedStatement ps;
+      if (isSequenceDb) {
+        ps = this.conn.prepareStatement(SQL.SELECT_SORTED_CATEGORIES);
+      } else {
+        ps = this.conn.prepareStatement(SQL.SELECT_UNSORTED_CATEGORIES);
+      }
+      return ps.executeQuery();
     }
 
     protected Category constructData(ResultSet rset) throws SQLException {
@@ -218,7 +236,7 @@ public class DBList {
     }
   }
 
-  public class ListingView extends View<Listing> {
+  public class ListingView extends AbstractView<Listing> {
     protected long categoryId;
     protected boolean shortOnly;
     protected int allowedAlphabets;
@@ -255,7 +273,13 @@ public class DBList {
       long id = rset.getLong(1);
       String name = rset.getString(2);
       String description = rset.getString(3);
-      return new Listing(id, name, description);
+      int alphabetsBitset = rset.getInt(4);
+      EnumSet<Alphabet> alphabets = EnumSet.noneOf(Alphabet.class);
+      int max = Integer.highestOneBit(alphabetsBitset);
+      for (int i = 1; i <= max; i *= 2) {
+        if ((alphabetsBitset & i) != 0) alphabets.add(Alphabet.fromInt(i));
+      }
+      return new Listing(id, name, description, alphabets);
     }
   }
 

@@ -40,18 +40,18 @@ public class EnsemblUpdater extends SequenceUpdater {
   private static Pattern abinitioFilePattern = Pattern.compile("^.*\\.pep\\.abinitio\\.fa\\.gz$");
   private static Pattern releasePattern = Pattern.compile("/release-(\\d+)/");
   private static final String HOST = "ftp.ensembl.org";
-  private static final String GENOMES = "ENSEMBL Genomes";
-  private static final String AB_INITIO = "ENSEMBL Ab Initio Predicted Proteins";
+  private static final String GENOMES = "Ensembl Genomes";
+  private static final String AB_INITIO = "Ensembl Ab Initio Predicted Proteins";
   private static final int ENSEMBL_RETRIEVER_ID = 2;
 
   public EnsemblUpdater(SQLiteDataSource dataSource,
       ReentrantReadWriteLock dbLock, File binDir, File dbDir,
       ExecutorService worker, MultiSourceStatus statusManager) {
-    super("ENSEMBL Genome Downloader", dataSource, dbLock, binDir, dbDir, worker, statusManager);
+    super("Ensembl Genome Downloader", dataSource, dbLock, binDir, dbDir, worker, statusManager);
   }
 
   protected List<EnsemblGenome> scrapeAvailableGenomes() {
-    progress.setTask("Querying Avaliable Genomes", 0, -1);
+    progress.setTask("Querying available genomes", 0, -1);
     List<EnsemblGenome> genomes = new ArrayList<EnsemblGenome>();
     // get a listing of species
     try {
@@ -291,7 +291,7 @@ public class EnsemblUpdater extends SequenceUpdater {
     @Override
     public String getSequenceDescription() {
       String readmeURL = "ftp://" + getRemoteHost() + getRemoteDir() + "README";
-      return "Sequences from <a href=\"" + getRemoteUrl() + "\">" +
+      return "Downloaded from <a href=\"" + getRemoteUrl() + "\">" +
           getRemoteUrl() + "</a>. Refer to the dataset <a href=\"" +
           readmeURL + "\">README</a> for further details.";
     }
@@ -306,7 +306,7 @@ public class EnsemblUpdater extends SequenceUpdater {
 
     @Override
     public String getListingDescription() {
-      return "ENSEMBL Genome - " + commonName + " (<i>" + scientificName + "</i>) - " + version;
+      return "Ensembl Genome - " + commonName + " (<i>" + scientificName + "</i>) - " + version;
     }
 
 

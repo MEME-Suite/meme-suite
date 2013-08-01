@@ -151,6 +151,11 @@
     </multipart-config>
   </servlet>
 
+  <servlet>
+    <servlet-name>ShowSequenceDbs</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.ShowSequenceDBs</servlet-class>
+  </servlet>
+
    <!-- Note: All <servlet> elements MUST be grouped together and
          placed IN FRONT of the <servlet-mapping> elements -->
 
@@ -218,4 +223,9 @@
      <servlet-name>SubmitAmeJob</servlet-name>
      <url-pattern>/tools/ame</url-pattern>
    </servlet-mapping>
+
+    <servlet-mapping>
+      <servlet-name>ShowSequenceDbs</servlet-name>
+      <url-pattern>/db/sequences</url-pattern>
+    </servlet-mapping>
 </web-app>

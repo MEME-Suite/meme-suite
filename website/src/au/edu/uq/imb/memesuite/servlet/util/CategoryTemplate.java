@@ -33,7 +33,7 @@ public class CategoryTemplate implements Iterable<HTMLSub> {
   }
 
   private class CategoryTemplateIterator implements Iterator<HTMLSub> {
-    private DBList.CategoryView view;
+    private DBList.View<Category> view;
     private boolean first;
 
     public CategoryTemplateIterator() {

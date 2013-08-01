@@ -174,7 +174,9 @@ public class UpdateSequenceDB {
     return ok;
   }
 
-  public static void update(File bin_dir, File db_dir) throws IOException, ClassNotFoundException, SQLException {
+  public static void update(File bin_dir, File db_dir,
+      boolean ensembl, boolean genbank, boolean rsat, boolean ucsc)
+      throws IOException, ClassNotFoundException, SQLException {
     boolean newDB;
     logger.log(Level.INFO, "Commencing update of sequence databases in " + db_dir);
     File db_file = new File(db_dir, "fasta_db.sqlite");
@@ -196,15 +198,18 @@ public class UpdateSequenceDB {
     } finally {
       dbLock.writeLock().unlock();
     }
-    MultiSourceStatus multiStatus = new MultiSourceStatus(500, 5000);
+    MultiSourceStatus multiStatus = new MultiSourceStatus(250, 5000, 500);
     ExecutorService sequenceWorker = Executors.newSingleThreadExecutor();
-    ExecutorService downloadWorkers = Executors.newFixedThreadPool(4);
     List<Callable<Void>> downloaders = new ArrayList<Callable<Void>>();
-    downloaders.add(new UCSCGenomeUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, multiStatus));
-    downloaders.add(new EnsemblUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, multiStatus));
-    downloaders.add(new GenbankUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, multiStatus,
-        Arrays.asList("Bacteria", "Fungi")));
-    downloaders.add(new RsatUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, multiStatus, 30, -1000, 200));
+    if (ucsc) downloaders.add(new UCSCGenomeUpdater(ds, dbLock, bin_dir, db_dir,
+        sequenceWorker, multiStatus));
+    if (ensembl) downloaders.add(new EnsemblUpdater(ds, dbLock, bin_dir, db_dir,
+        sequenceWorker, multiStatus));
+    if (genbank) downloaders.add(new GenbankUpdater(ds, dbLock, bin_dir, db_dir,
+        sequenceWorker, multiStatus, Arrays.asList("Bacteria", "Fungi")));
+    if (rsat) downloaders.add(new RsatUpdater(ds, dbLock, bin_dir, db_dir,
+        sequenceWorker, multiStatus, 30, -1000, 200));
+    ExecutorService downloadWorkers = Executors.newFixedThreadPool(downloaders.size());
     List<Future<Void>> downloaderTasks = new ArrayList<Future<Void>>();
     for (Callable<Void> callable : downloaders) {
       downloaderTasks.add(downloadWorkers.submit(callable));
@@ -260,17 +265,25 @@ public class UpdateSequenceDB {
       "UpdateSequenceDB",
       "Update sequence databases; optionally remove old databases.",
       new Parameter[] {
-          new FlaggedOption("bin_dir").setStringParser(DIR_PARSER).
-              setLongFlag("bin").setShortFlag('b').
-              setHelp("Specify the path to the bin directory where the " +
-                  "fasta-get-markov tool can be located."),
-          new FlaggedOption("log_file").setStringParser(FILE_PARSER)
-              .setLongFlag("log").setShortFlag('l')
-              .setHelp("Specify the file that logging should be written to, " +
-                  "otherwise create a log file in db directory."),
-          new FlaggedOption("log_level").setStringParser(JSAP.INTEGER_PARSER)
-              .setLongFlag("verbosity").setShortFlag('v').setDefault("3")
-              .setHelp("Specify the logging level [1-8]."),
+        new Switch("disable_ensembl").setLongFlag("no_ensembl").
+            setHelp("Disable downloading genomes from Ensembl."),
+        new Switch("disable_genbank").setLongFlag("no_genbank").
+            setHelp("Disable downloading genomes from GenBank."),
+        new Switch("disable_rsat").setLongFlag("no_rsat").
+            setHelp("Disable downloading upstream sequences from RSAT."),
+        new Switch("disable_ucsc").setLongFlag("no_ucsc").
+            setHelp("Disable downloading genomes from UCSC"),
+        new FlaggedOption("bin_dir").setStringParser(DIR_PARSER).
+            setLongFlag("bin").setShortFlag('b').
+            setHelp("Specify the path to the bin directory where the " +
+                "fasta-get-markov tool can be located."),
+        new FlaggedOption("log_file").setStringParser(FILE_PARSER)
+            .setLongFlag("log").setShortFlag('l')
+            .setHelp("Specify the file that logging should be written to, " +
+                "otherwise create a log file in db directory."),
+        new FlaggedOption("log_level").setStringParser(JSAP.INTEGER_PARSER)
+            .setLongFlag("verbosity").setShortFlag('v').setDefault("3")
+            .setHelp("Specify the logging level [1-8]."),
         new UnflaggedOption("db_dir").setStringParser(DIR_PARSER).setRequired(true)
             .setHelp("Specify the directory containing the databases.")
       }
@@ -344,6 +357,10 @@ public class UpdateSequenceDB {
     logger.setLevel(level);
     logger.setUseParentHandlers(false);
 
-    update(bin_dir, db_dir);
+    update(bin_dir, db_dir,
+        !config.getBoolean("disable_ensembl"),
+        !config.getBoolean("disable_genbank"),
+        !config.getBoolean("disable_rsat"),
+        !config.getBoolean("disable_ucsc"));
   }
 }

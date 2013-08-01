@@ -70,7 +70,7 @@ public class ComponentMotifs {
   }
 
   protected Long getCategoryId() {
-    DBList.CategoryView categoryView = db.getCategories();
+    DBList.View<Category> categoryView = db.getCategories();
     Category category = null;
     if (categoryView.hasNext()) category = categoryView.next();
     categoryView.close();

@@ -81,7 +81,7 @@ public class Progress {
     }
     if (lastSeenDone != taskDone) {
       lastSeenDone = taskDone;
-      ticker = (ticker + 1) % 3;
+      ticker = (ticker + 1) % 4;
     }
     return builder.toString();
   }

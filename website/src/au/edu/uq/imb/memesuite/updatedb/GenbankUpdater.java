@@ -249,7 +249,7 @@ public class GenbankUpdater extends SequenceUpdater {
 
     @Override
     public String getCategoryName() {
-      return "GenBank " + group;
+      return "GenBank " + group + " Genomes";
     }
 
     @Override
@@ -259,7 +259,7 @@ public class GenbankUpdater extends SequenceUpdater {
 
     @Override
     public String getListingDescription() {
-      return "GenBank Genome - " + group + " - " + id.replace('_', ' ') + " - " + version;
+      return "Sequences from GenBank for <i>" + id.replace('_', ' ') + "</i>.";
     }
 
     @Override
@@ -280,7 +280,7 @@ public class GenbankUpdater extends SequenceUpdater {
     @Override
     public String getSequenceDescription() {
       StringBuilder builder = new StringBuilder();
-      builder.append("Sequences from ");
+      builder.append("Downloaded from ");
       for (int i = 0; i < ftpSources.size(); i++) {
         RemoteSource source = ftpSources.get(i);
         builder.append("<a href=\"").append(source.getRemoteUrl()).append("\">");
