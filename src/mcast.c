@@ -121,6 +121,7 @@ static void process_command_line(
 		{"output-ethresh", REQUIRED_VALUE},
 		{"output-pthresh", REQUIRED_VALUE},
 		{"output-qthresh", REQUIRED_VALUE},
+		{"parse-genomic-coord", NO_VALUE},
 		{"psp", REQUIRED_VALUE},
 		{"prior-dist", REQUIRED_VALUE},
 		{"alpha", REQUIRED_VALUE},
@@ -154,6 +155,7 @@ static void process_command_line(
      "                                (default: not used).\n"
      "  [--output-qthresh <value>]    Print only results with q-values less than <value>\n"
      "                                (default: not used).\n"
+     "  [ --parse-genomic-coord ]     Parse genomic coord. found in sequence headers\n"
      "  [ --psp <value> ]             File containing position specific priors (default none)\n"
      "  [ --prior-dist <value> ]      File containing distribution of position specific priors (default none)\n"
      "  [ --alpha <value> ]           The fraction of all TF binding sites that are binding sites\n"
@@ -233,6 +235,8 @@ static void process_command_line(
       if (options->q_thresh < 0.0 || options->q_thresh > 1.0) {
         die("q-value threshold must be between 0.0 and 1.0!");
       }
+    } else if (strcmp(option_name, "parse-genomic-coord") == 0) {
+      options->parse_genomic_coord = TRUE;
     } else if (strcmp(option_name, "psp") == 0) {
       options->psp_filename = option_value;
     } else if (strcmp(option_name, "prior-dist") == 0) {
@@ -576,7 +580,7 @@ static void mcast_read_and_score(
         "Scoring %s (length=%d) at position %d.\n",
         get_seq_name(sequence), 
         get_seq_length(sequence),
-        start_pos
+        get_seq_offset(sequence)
       );
     }
 
@@ -866,7 +870,6 @@ static void mcast_read_and_score(
       if (psp_reader) {
         read_one_priors_segment_from_reader(
           psp_reader,
-          options->max_chars, 
           sequence
         );
       }

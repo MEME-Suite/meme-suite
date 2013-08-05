@@ -7,8 +7,9 @@
  * This file contains the declarations for the data structures and functions used 
  * for the data_block_reader. This is the interface wrapper for reading position
  * specific priors and sequences from files. Concrete implemenations exist for 
- * reading priors from MEME PSP files (prior-reader-from-psp.c), and for
- * reading sequence segments from FASTA files (seq-reader-from-fasta.c).
+ * reading priors from MEME PSP files (prior-reader-from-psp.c), 
+ * WIG files (prior-reader-from-wig.c), and for reading sequence segments 
+ * from FASTA files (seq-reader-from-fasta.c).
  *****************************************************************************/
 
 #ifndef DATA_BLOCK_READER_H
@@ -95,14 +96,49 @@ void *get_data_block_reader_data(DATA_BLOCK_READER_T *reader);
 
 /******************************************************************************
  * This function allocates and initializes a SEQ_T object from a FASTA and
- * a PSP reader. The PSP reader is optional and may be null.
+ * a prior reader. The prior reader is optional and may be null.
  *
  * Returns a pointer to a new SEQ_T object.
  *****************************************************************************/
 SEQ_T *get_next_seq_from_readers(
   DATA_BLOCK_READER_T *fasta_reader, 
-  DATA_BLOCK_READER_T *psp_reader,
+  DATA_BLOCK_READER_T *prior_reader,
   unsigned int max_size
+);
+
+/********************************************************
+* Read priors from the priors file.
+*
+* If *prior_block is NULL, a prior block will be allocated,
+* and the first block of priors will be read into it.
+*
+* If the seq. position is less than the current prior
+* position we leave the prior block in the current position
+* and set the prior to NaN.
+*
+* If the seq. position is within the extent of the current
+* prior block we set the prior to the value from the block.
+*
+* If the seq. position is past the extent of the current
+* prior block we read blocks until reach the seq. position
+* or we reach the end of the sequence.
+* 
+********************************************************/
+void get_prior_from_reader(
+  DATA_BLOCK_READER_T *prior_reader,
+  const char *seq_name,
+  size_t seq_position,
+  DATA_BLOCK_T **prior_block, // Out variable
+  double *prior // Out variable
+);
+
+/****************************************************************************
+ * Read up to max_priors priors from a DATA_BLOCK_T reader.
+ * and append them to the priors in the SEQ_T object. 
+ ****************************************************************************/
+void read_one_priors_segment_from_reader(
+  DATA_BLOCK_READER_T *priors_reader,
+  SEQ_T *seq
 );
 
 #endif

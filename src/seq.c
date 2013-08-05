@@ -30,7 +30,6 @@ struct seq {
   char* sequence;               // The actual sequence.
   int*  intseq;                 // The sequence in integer format.
   unsigned int num_priors;      // Number of priors
-  unsigned int max_priors;      // Maximum number of priors allowed
   double* priors;               // The priors corresponding to the sequence.
   int*  gc;                     // Cumulative GC counts; note: 2Gb size limit.
   double total_gc;              // Total frequency of G and C in sequence; DNA only
@@ -83,7 +82,6 @@ SEQ_T* allocate_seq
   new_sequence->weight = 1.0;
   new_sequence->intseq = NULL;
   new_sequence->gc = NULL;
-  new_sequence->max_priors = 0;
   new_sequence->num_priors = 0;
   new_sequence->is_complete = FALSE;
 
@@ -156,7 +154,7 @@ void set_seq_offset
   a_sequence->offset = offset;
 }
 
-unsigned int_get_seq_starting_coord
+unsigned int get_seq_starting_coord
   (SEQ_T* a_sequence)
 {
   return a_sequence->starting_coord;
@@ -320,7 +318,6 @@ double* get_seq_priors
 void set_seq_priors
   (double *priors,
   unsigned int num_priors,
-  unsigned int max_priors,
   SEQ_T* a_sequence) 
 {
   assert(a_sequence != NULL);
@@ -332,7 +329,6 @@ void set_seq_priors
   }
   a_sequence->priors = priors;
   a_sequence->num_priors = num_priors;
-  a_sequence->max_priors = max_priors;
 }
 
 
@@ -517,12 +513,6 @@ void shift_sequence
   // Make a copy of the raw sequence for the overlap.
   assert(offset > 0);
   assert(offset <= sequence->length);
-  // new_sequence = mm_malloc((sequence->length + 1) * sizeof(char));
-  // strcpy(new_sequence, sequence->sequence + offset);
-
-  // Put the new sequence into the sequence object.
-  // myfree(sequence->sequence);
-  // sequence->sequence = new_sequence;
 
   memmove(
     sequence->sequence,
@@ -535,7 +525,7 @@ void shift_sequence
     memmove(
       sequence->priors,
       sequence->priors + offset,
-      (sequence->max_priors - offset) * sizeof(double)
+      (sequence->length - offset) * sizeof(double)
     );
   }
 

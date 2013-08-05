@@ -7,8 +7,9 @@
  * This file contains the implementation for the data structures and functions used 
  * for the data_block_reader. This is the interface wrapper for reading position
  * specific priors and sequences from files. Concrete implemenations exist for 
- * reading priors from MEME PSP files (prior-reader-from-psp.c), and for
- * reading sequence segments from FASTA files (seq-reader-from-fasta.c).
+ * reading priors from MEME PSP files (prior-reader-from-psp.c), 
+ * WIG files (prior-reader-from-wig.c), and for reading sequence segments 
+ * from FASTA files (seq-reader-from-fasta.c).
  *****************************************************************************/
 
 #include <stdlib.h>
@@ -71,15 +72,65 @@ void *get_data_block_reader_data(DATA_BLOCK_READER_T *reader) {
   return reader->data;
 }
 
+/****************************************************************************
+ * Read priors until a new sequence is encountered or too many letters
+ * are read.  The new priors are appended to the priors buffer of the given
+ * sequence.
+ *
+ * Return: number of priors read.
+ ****************************************************************************/
+void read_one_priors_segment_from_reader(
+   DATA_BLOCK_READER_T *prior_reader, // priors source
+   SEQ_T *sequence
+) {
+
+  assert(sequence != NULL);
+  unsigned int max_priors = get_seq_length(sequence);
+  assert(max_priors > 0);
+
+  // Get the priors buffer from the SEQ_T
+  double *priors = get_seq_priors(sequence);
+  if (priors == NULL) {
+    // Priors buffer not yet allocated
+    priors = mm_malloc(max_priors * sizeof(double));
+  }
+  unsigned int offset = get_seq_offset(sequence);
+  unsigned int num_priors = get_seq_num_priors(sequence);
+  unsigned int start = num_priors - offset;
+  char *seq_name = get_seq_name(sequence);
+
+  static DATA_BLOCK_T *priors_block = NULL;
+
+  unsigned int i;
+  unsigned int num_read = 0;
+  for (i = start; i < max_priors; ++i) {
+
+    double prior = 0.0;
+    get_prior_from_reader(prior_reader, seq_name, i + offset + 1, &priors_block, &prior); 
+    priors[i] = prior;
+    ++num_read;
+
+  }
+  // FIXME CEG 
+  fprintf(stderr, "Read %d sequence priors\n", i - offset);
+
+
+  if (num_read) {
+    set_seq_priors(priors, offset + num_read, sequence);
+    // free_data_block(priors_block);
+  }
+
+}
+
 /******************************************************************************
  * This function allocates and initializes a SEQ_T object from a FASTA and
- * a PSP reader. The PSP reader is optional and may be null.
+ * a prior reader. The prior reader is optional and may be null.
  *
  * Returns a pointer to a new SEQ_T object.
  *****************************************************************************/
 SEQ_T *get_next_seq_from_readers(
   DATA_BLOCK_READER_T *fasta_reader, 
-  DATA_BLOCK_READER_T *psp_reader,
+  DATA_BLOCK_READER_T *prior_reader,
   unsigned int max_size
 ) {
 
@@ -91,6 +142,7 @@ SEQ_T *get_next_seq_from_readers(
   }
   char *fasta_seq_name = NULL;
   fasta_reader->get_seq_name(fasta_reader, &fasta_seq_name);
+  unsigned int offset = fasta_reader->get_current_position(fasta_reader);
   SEQ_T *sequence = allocate_seq(
     fasta_seq_name, 
     NULL, // description
@@ -105,25 +157,24 @@ SEQ_T *get_next_seq_from_readers(
   );
 
   // Move to the next sequence in the priors file.
-  if (psp_reader) {
-    BOOLEAN_T got_priors_seq = psp_reader->go_to_next_sequence(psp_reader);
+  if (prior_reader) {
+    BOOLEAN_T got_priors_seq = prior_reader->go_to_next_sequence(prior_reader);
     if (got_priors_seq == FALSE) {
       die("Unable to read sequence from priors file.");
     }
     // Check that the sequence name from the FASTA reader matches
-    // the sequence name from the PSP reader.
-    char *psp_seq_name = NULL;
-    psp_reader->get_seq_name(psp_reader, &psp_seq_name);
-    if (strcmp(fasta_seq_name, psp_seq_name) != 0) {
+    // the sequence name from the prior reader.
+    char *prior_seq_name = NULL;
+    prior_reader->get_seq_name(prior_reader, &prior_seq_name);
+    if (strcmp(fasta_seq_name, prior_seq_name) != 0) {
       die(
-        "Sequence named %s from PSP reader did not "
+        "Sequence named %s from prior reader did not "
         "match sequence name %s from fasta reader\n"
       );
     }
     // Read the first segment of priors data into the sequence.
     read_one_priors_segment_from_reader(
-      psp_reader,
-      max_size, 
+      prior_reader,
       sequence 
     );
   }
@@ -133,3 +184,147 @@ SEQ_T *get_next_seq_from_readers(
 
 }
 
+/********************************************************
+* Read priors from the priors file.
+*
+* If *prior_block is NULL, a prior block will be allocated,
+* and the first block of priors will be read into it.
+*
+* If the seq. position is less than the current prior
+* position we leave the prior block in the current position
+* and set the prior to NaN.
+*
+* If the seq. position is within the extent of the current
+* prior block we set the prior to the value from the block.
+*
+* If the seq. position is past the extent of the current
+* prior block we read blocks until reach the seq. position
+* or we reach the end of the sequence.
+* 
+********************************************************/
+void get_prior_from_reader(
+  DATA_BLOCK_READER_T *prior_reader,
+  const char *seq_name,
+  size_t seq_position,
+  DATA_BLOCK_T **prior_block, // Out variable
+  double *prior // Out variable
+) {
+
+  *prior = 0.5;
+
+  if (*prior_block == NULL) {
+    // Allocate prior block if not we've not already done so
+    *prior_block = new_prior_block();
+    // Fill in first data for block 
+    BOOLEAN_T result = prior_reader->get_next_block(prior_reader, *prior_block);
+    if (result == FALSE) {
+      die("Failed to read first prior from sequence %s.", seq_name);
+    }
+  }
+
+  // Get prior for sequence postion
+  size_t block_position = get_start_pos_for_data_block(*prior_block);
+  size_t block_extent = get_num_read_into_data_block(*prior_block);
+  if (block_position > seq_position) {
+    // Sequence position is before current prior position
+    return;
+  }
+  else if (block_position <= seq_position && seq_position <= (block_position + block_extent - 1)) {
+    // Sequence position is contained in current prior block
+    *prior = get_prior_from_data_block(*prior_block);
+  }
+  else {
+    // Sequence position is after current prior position.
+    // Try reading the next prior block.
+    BOOLEAN_T priors_remaining = FALSE;
+    while ((priors_remaining = prior_reader->get_next_block(prior_reader, *prior_block)) != FALSE) {
+      block_position = get_start_pos_for_data_block(*prior_block);
+      block_extent = get_num_read_into_data_block(*prior_block);
+      if (block_position > seq_position) {
+        // Sequence position is before current prior position
+        return;
+      }
+      else if (block_position <= seq_position && seq_position <= (block_position + block_extent - 1)) {
+        // Sequence position is contained in current prior block
+        *prior = get_prior_from_data_block(*prior_block);
+        break;
+      }
+    }
+    if (priors_remaining == FALSE && verbosity > NORMAL_VERBOSE) {
+      fprintf(stderr, "Warning: reached end of priors for sequence %s.\n", seq_name);
+    }
+  }
+}
+
+/********************************************************
+* Read an array of priors from the priors file.
+*
+* If no prior for in the sequence and coordinate given 
+* is found in the prior file, the priors will be set to 0.5
+*
+* If the seq. position is within the extent of the current
+* prior block we set the prior to the value from the block.
+*
+* If the seq. position is past the extent of the current
+* prior block we read blocks until reach the seq. position
+* or we reach the end of the sequence.
+*
+* Sequences must occur in the same order as the FASTA file
+* Positions in sequence must be in increasing order
+* 
+********************************************************/
+void get_prior_array_from_reader(
+  DATA_BLOCK_READER_T *prior_reader,
+  const char *seq_name,
+  size_t start_pos,
+  size_t length,
+  double *priors // Out variable
+) {
+
+  double default_prior = 0.5; // Default prior value;
+  DATA_BLOCK_T *prior_block new_prior_block();
+  BOOLEAN_T result = prior_reader->get_next_block(prior_reader, *prior_block);
+  if (result == FALSE) {
+    die("Failed to read first prior block for sequence %s.", seq_name);
+  }
+  const char *prior_seq_name = get_seq_name_for_data_block(prior_block);
+  size_t block_position = get_start_pos_for_data_block(prior_block);
+  size_t block_extent = get_num_read_into_data_block(prior_block);
+
+  while (result) {
+    result = prior_reader->get_next_block(prior_reader, *prior_block);
+  }
+
+  // Get prior for sequence postion
+  size_t block_position = get_start_pos_for_data_block(*prior_block);
+  size_t block_extent = get_num_read_into_data_block(*prior_block);
+  if (block_position > seq_position) {
+    // Sequence position is before current prior position
+    return;
+  }
+  else if (block_position <= seq_position && seq_position <= (block_position + block_extent - 1)) {
+    // Sequence position is contained in current prior block
+    *prior = get_prior_from_data_block(*prior_block);
+  }
+  else {
+    // Sequence position is after current prior position.
+    // Try reading the next prior block.
+    BOOLEAN_T priors_remaining = FALSE;
+    while ((priors_remaining = prior_reader->get_next_block(prior_reader, *prior_block)) != FALSE) {
+      block_position = get_start_pos_for_data_block(*prior_block);
+      block_extent = get_num_read_into_data_block(*prior_block);
+      if (block_position > seq_position) {
+        // Sequence position is before current prior position
+        return;
+      }
+      else if (block_position <= seq_position && seq_position <= (block_position + block_extent - 1)) {
+        // Sequence position is contained in current prior block
+        *prior = get_prior_from_data_block(*prior_block);
+        break;
+      }
+    }
+    if (priors_remaining == FALSE && verbosity > NORMAL_VERBOSE) {
+      fprintf(stderr, "Warning: reached end of priors for sequence %s.\n", seq_name);
+    }
+  }
+}
