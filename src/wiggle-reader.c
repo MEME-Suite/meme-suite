@@ -23,12 +23,12 @@
 struct wiggle_reader {
   INPUT_FMT format;
   FILE *wiggle_file;
+  long prev_block_position;
   char* filename;
   char *chrom;
   size_t start;
   size_t step;
   size_t span;
-  double value;
 };
 
 #define ERROR_MESSAGE_SIZE 500
@@ -327,7 +327,6 @@ static void parse_wiggle_value_line(
       die("Unable to parse line as floating point number:\n%s", line);
     } 
     *start = reader->start;
-    reader->value = *value;
     reader->start = reader->start + reader->step;
   }
   else if (reader->format == VAR_WIGGLE_FMT) {
@@ -358,7 +357,6 @@ static void parse_wiggle_value_line(
       die("Unable to parse line as two numbers:\n%s", line);
     }
     reader->start = *start;
-    reader->value = *value;
   }
 }
 
@@ -380,6 +378,7 @@ WIGGLE_READER_T *new_wiggle_reader(const char *filename) {
 
     // Initialize members
     reader->filename = strdup(filename);
+    reader->prev_block_position = 0;
     reader->chrom = NULL;
     reader->start = 0;
     reader->step = 0;
@@ -482,7 +481,15 @@ BOOLEAN_T get_next_data_block_from_wiggle(
     else if (is_format_line(line) == TRUE) {
       // We've reached a new sequence, back up one line
       // FIXME CEG add error handling
-      fseek(reader->wiggle_file, save_pos, SEEK_SET);
+      errno = 0;
+      int e = fseek(reader->wiggle_file, save_pos, SEEK_SET);
+      if (e) {
+        die(
+          "Error when trying to get block in wiggle file: %s.\nError message: %s.\n", 
+          reader->filename, 
+          strerror(errno)
+        );
+      }
       myfree(line);
       result = FALSE;
     }
@@ -491,7 +498,39 @@ BOOLEAN_T get_next_data_block_from_wiggle(
       *chrom = strdup(reader->chrom);
       *step = reader->step;
       *span = reader->span;
+      reader->prev_block_position = save_pos;
       myfree(line);
+      result = TRUE;
+    }
+  }
+
+  return result;
+}
+
+/******************************************************************************
+ * Sets the state of the reader to the positon before the last data block was
+ * read. Only the immediately previous get_next_data_block() can be undone.
+ * 
+ * Returns TRUE if it was able to undo the get_next_block(), FALSE otherwise.
+ * Dies if other errors encountered.
+ *****************************************************************************/
+BOOLEAN_T unget_data_block_from_wiggle(WIGGLE_READER_T *reader) {
+
+  BOOLEAN_T result = FALSE;
+
+  if (reader->prev_block_position) {
+    errno = 0;
+    int e = fseek(reader->wiggle_file, reader->prev_block_position, SEEK_SET);
+    if (e) {
+      die(
+        "Error when trying to unget data block in prio wiggle file: "
+        "%s.\nError message: %s.\n", 
+        reader->filename, 
+        strerror(errno)
+      );
+    }
+    else {
+      reader->prev_block_position = 0;
       result = TRUE;
     }
   }

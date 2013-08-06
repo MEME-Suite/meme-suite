@@ -33,6 +33,7 @@ typedef struct seq_reader_from_fasta {
   char* sequence_name;
   size_t sequence_name_len;
   FILE *fasta_file;
+  long prev_block_position; 
   ALPH_T alphabet;
 } SEQ_READER_FROM_FASTA_T;
 
@@ -59,6 +60,9 @@ BOOLEAN_T get_next_data_block_from_seq_reader_from_fasta(
   DATA_BLOCK_READER_T *reader, 
   DATA_BLOCK_T *data_block
 );
+BOOLEAN_T unget_data_block_from_seq_reader_from_fasta(
+  DATA_BLOCK_READER_T *reader
+);
 
 /******************************************************************************
  * This function creates an instance of a data block reader UDT for reading
@@ -76,6 +80,7 @@ DATA_BLOCK_READER_T *new_seq_reader_from_fasta(
   fasta_reader->filename = mm_malloc(sizeof(char)* filename_len);
   fasta_reader->filename_len = filename_len;
   strncpy(fasta_reader->filename, filename, filename_len);
+  fasta_reader->prev_block_position = 0;
   fasta_reader->current_position = 0;
   fasta_reader->sequence_header = NULL;
   fasta_reader->sequence_header_len = 0;
@@ -101,6 +106,7 @@ DATA_BLOCK_READER_T *new_seq_reader_from_fasta(
     reset_seq_reader_from_fasta,
     seq_reader_from_fasta_is_eof,
     get_next_data_block_from_seq_reader_from_fasta,
+    unget_data_block_from_seq_reader_from_fasta,
     go_to_next_sequence_in_seq_reader_from_fasta,
     get_seq_name_from_seq_reader_from_fasta,
     get_current_pos_from_seq_reader_from_fasta
@@ -649,7 +655,9 @@ BOOLEAN_T get_next_data_block_from_seq_reader_from_fasta(
     raw_seq[num_read] = 0;
   }
 
+  long save_pos = ftell(fasta_reader->fasta_file);
   int c = 0;
+
   while((c = fgetc(fasta_reader->fasta_file)) != EOF) {
     if (isspace(c)) {
       // Skip over white space
@@ -710,8 +718,45 @@ BOOLEAN_T get_next_data_block_from_seq_reader_from_fasta(
   }
 
   ++fasta_reader->current_position;
+  fasta_reader->prev_block_position = save_pos;
   set_start_pos_for_data_block(data_block, fasta_reader->current_position);
   set_num_read_into_data_block(data_block, num_read);
+  return result;
+
+}
+
+/******************************************************************************
+ * Sets the state of the reader to the positon before the last data block was
+ * read
+ * 
+ * Returns TRUE if it was able to rewind the reader, FALSE otherwise.
+ * Dies if other errors encountered.
+ *****************************************************************************/
+BOOLEAN_T unget_data_block_from_seq_reader_from_fasta(
+  DATA_BLOCK_READER_T *reader
+) {
+
+  BOOLEAN_T result = FALSE;
+  SEQ_READER_FROM_FASTA_T *fasta_reader 
+    = (SEQ_READER_FROM_FASTA_T *) get_data_block_reader_data(reader);
+
+  if (fasta_reader->prev_block_position) {
+    errno = 0;
+    int e = fseek(fasta_reader->fasta_file, fasta_reader->prev_block_position, SEEK_SET);
+    if (e) {
+      die(
+        "Error when trying to unget data block in prior PSP file: "
+        "%s.\nError message: %s.\n", 
+        fasta_reader->filename, 
+        strerror(errno)
+      );
+    }
+    else {
+      --fasta_reader->current_position;
+      fasta_reader->prev_block_position = 0;
+      result = TRUE;
+    }
+  }
   return result;
 
 }

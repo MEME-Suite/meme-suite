@@ -51,6 +51,15 @@ BOOLEAN_T get_next_data_block_from_wiggle(
   double *value
 );
 
+/******************************************************************************
+ * Sets the state of the reader to the positon before the last data block was
+ * read
+ * 
+ * Returns TRUE if it was able to rewind the reader, FALSE otherwise.
+ * Dies if other errors encountered.
+ *****************************************************************************/
+BOOLEAN_T unget_data_block_from_wiggle(WIGGLE_READER_T *reader);
+
 int get_wiggle_eof(WIGGLE_READER_T *reader);
 
 const char* get_wiggle_filename(WIGGLE_READER_T *reader);

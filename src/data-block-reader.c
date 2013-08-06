@@ -34,6 +34,7 @@ DATA_BLOCK_READER_T *new_data_block_reader(
     DATA_BLOCK_READER_T *reader, 
     DATA_BLOCK_T *data_block 
   ),
+  BOOLEAN_T (*unget_block)(DATA_BLOCK_READER_T *reader),
   BOOLEAN_T (*go_to_next_sequence)(DATA_BLOCK_READER_T *reader),
   BOOLEAN_T (*get_seq_name)(DATA_BLOCK_READER_T *reader, char **sequence),
   unsigned int (*get_current_position)(DATA_BLOCK_READER_T *reader)
@@ -45,6 +46,7 @@ DATA_BLOCK_READER_T *new_data_block_reader(
   reader->reset = reset;
   reader->is_eof = is_eof;
   reader->get_next_block = get_next_block;
+  reader->unget_block = unget_block;
   reader->go_to_next_sequence = go_to_next_sequence;
   reader->get_seq_name = get_seq_name;
   reader->get_current_position = get_current_position;
@@ -276,55 +278,73 @@ void get_prior_from_reader(
 void get_prior_array_from_reader(
   DATA_BLOCK_READER_T *prior_reader,
   const char *seq_name,
-  size_t start_pos,
+  size_t start_seq_pos,
   size_t length,
   double *priors // Out variable
 ) {
 
-  double default_prior = 0.5; // Default prior value;
-  DATA_BLOCK_T *prior_block new_prior_block();
-  BOOLEAN_T result = prior_reader->get_next_block(prior_reader, *prior_block);
+  const double DEFAULT_PRIOR = 0.5; // Default prior value;
+  size_t max_seq_pos = start_seq_pos + length;
+  char *prior_seq_name = NULL;
+  prior_reader->get_seq_name(prior_reader, &prior_seq_name);
+
+  // Default to filling array with default prior
+  int i;
+  for (i = 0; i < length; ++i) {
+    priors[i] = DEFAULT_PRIOR;
+  }
+
+  DATA_BLOCK_T *prior_block = new_prior_block();
+  BOOLEAN_T result = prior_reader->get_next_block(prior_reader, prior_block);
   if (result == FALSE) {
-    die("Failed to read first prior block for sequence %s.", seq_name);
-  }
-  const char *prior_seq_name = get_seq_name_for_data_block(prior_block);
-  size_t block_position = get_start_pos_for_data_block(prior_block);
-  size_t block_extent = get_num_read_into_data_block(prior_block);
-
-  while (result) {
-    result = prior_reader->get_next_block(prior_reader, *prior_block);
-  }
-
-  // Get prior for sequence postion
-  size_t block_position = get_start_pos_for_data_block(*prior_block);
-  size_t block_extent = get_num_read_into_data_block(*prior_block);
-  if (block_position > seq_position) {
-    // Sequence position is before current prior position
+    // Reached the end of priors for this sequence
+    free_data_block(prior_block);
     return;
   }
-  else if (block_position <= seq_position && seq_position <= (block_position + block_extent - 1)) {
-    // Sequence position is contained in current prior block
-    *prior = get_prior_from_data_block(*prior_block);
-  }
-  else {
-    // Sequence position is after current prior position.
-    // Try reading the next prior block.
-    BOOLEAN_T priors_remaining = FALSE;
-    while ((priors_remaining = prior_reader->get_next_block(prior_reader, *prior_block)) != FALSE) {
-      block_position = get_start_pos_for_data_block(*prior_block);
-      block_extent = get_num_read_into_data_block(*prior_block);
-      if (block_position > seq_position) {
-        // Sequence position is before current prior position
-        return;
-      }
-      else if (block_position <= seq_position && seq_position <= (block_position + block_extent - 1)) {
-        // Sequence position is contained in current prior block
-        *prior = get_prior_from_data_block(*prior_block);
-        break;
-      }
+  size_t start_prior_pos = get_start_pos_for_data_block(prior_block);
+  size_t prior_extent = get_num_read_into_data_block(prior_block);
+  size_t max_prior_pos = start_prior_pos + prior_extent;
+
+  // Skip priors occuring before starting position
+  while (max_prior_pos < start_seq_pos) {
+    result = prior_reader->get_next_block(prior_reader, prior_block);
+    if (result == FALSE) {
+      // Reached the end of priors for this sequence
+      free_data_block(prior_block);
+      return;
     }
-    if (priors_remaining == FALSE && verbosity > NORMAL_VERBOSE) {
-      fprintf(stderr, "Warning: reached end of priors for sequence %s.\n", seq_name);
-    }
+    start_prior_pos = get_start_pos_for_data_block(prior_block);
+    prior_extent = get_num_read_into_data_block(prior_block);
+    max_prior_pos = start_prior_pos + prior_extent;
   }
+
+  if (start_prior_pos > max_seq_pos) {
+      // We've overshot, no priors in the range of interest
+      // so use default prior.
+      prior_reader->unget_block(prior_reader);
+      free_data_block(prior_block);
+      return;
+  }
+
+  // Fill in prior values from block
+  for (i = 0; i < length; ++i) {
+  }
+
+    if (
+      start_prior_pos <= start_seq_pos 
+      && start_seq_pos < (start_prior_pos + prior_extent)
+    ) {
+      // Sequence position is contained in current prior block
+      int j;
+      double prior = get_prior_from_data_block(prior_block);
+      for (j = 0; j < prior_extent; ++j) {
+        priors[i + j] = prior;
+      }
+      i += prior_extent;
+    }
+
+  // Get prior for sequence postion
+  double prior = DEFAULT_PRIOR;
+  start_prior_pos = get_start_pos_for_data_block(prior_block);
+  prior_extent = get_num_read_into_data_block(prior_block);
 }

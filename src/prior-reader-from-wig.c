@@ -25,8 +25,8 @@ typedef struct wig_data_block_reader {
 // Forward declarations
 
 // "Virtual" functions for DATA_BLOCK_READER
-DATA_BLOCK_READER_T *new_prior_reader_from_wig(const char *filename);
 BOOLEAN_T get_next_data_block_from_wig(DATA_BLOCK_READER_T *reader, DATA_BLOCK_T *data_block);
+BOOLEAN_T unget_data_block_from_wig(DATA_BLOCK_READER_T *reader);
 BOOLEAN_T go_to_next_sequence_in_wiggle_reader(DATA_BLOCK_READER_T *reader);
 BOOLEAN_T get_seq_name_from_wig(DATA_BLOCK_READER_T *reader, char **name /*OUT*/);
 BOOLEAN_T prior_reader_from_wig_is_eof(DATA_BLOCK_READER_T *reader);
@@ -54,6 +54,7 @@ DATA_BLOCK_READER_T *new_prior_reader_from_wig(const char *filename) {
     reset_prior_reader_from_wig,
     prior_reader_from_wig_is_eof,
     get_next_data_block_from_wig,
+    unget_data_block_from_wig,
     go_to_next_sequence_in_wiggle_reader,
     get_seq_name_from_wig
   );
@@ -185,3 +186,14 @@ BOOLEAN_T get_next_data_block_from_wig(
   return result;
 }
 
+BOOLEAN_T unget_data_block_from_wig(DATA_BLOCK_READER_T *reader) {
+
+  BOOLEAN_T result = FALSE;
+
+  WIG_DATA_BLOCK_READER_T *wig_reader 
+    = (WIG_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
+
+  result = unget_data_block_from_wiggle(wig_reader->raw_reader);
+
+  return result;
+}
