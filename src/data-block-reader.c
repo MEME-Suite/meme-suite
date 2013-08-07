@@ -37,7 +37,7 @@ DATA_BLOCK_READER_T *new_data_block_reader(
   BOOLEAN_T (*unget_block)(DATA_BLOCK_READER_T *reader),
   BOOLEAN_T (*go_to_next_sequence)(DATA_BLOCK_READER_T *reader),
   BOOLEAN_T (*get_seq_name)(DATA_BLOCK_READER_T *reader, char **sequence),
-  unsigned int (*get_current_position)(DATA_BLOCK_READER_T *reader)
+  size_t (*get_current_position)(DATA_BLOCK_READER_T *reader)
 ) {
   DATA_BLOCK_READER_T *reader = mm_malloc(sizeof(DATA_BLOCK_READER_T) * 1);
   reader->data = data;
@@ -76,33 +76,36 @@ void *get_data_block_reader_data(DATA_BLOCK_READER_T *reader) {
 
 /****************************************************************************
  * Read priors until a new sequence is encountered or too many letters
- * are read.  The new priors are appended to the priors buffer of the given
- * sequence.
- *
- * Return: number of priors read.
+ * are read.  The new priors are copied to the priors buffer of the given
+ * sequence starting at buffer_offset.
  ****************************************************************************/
 void read_one_priors_segment_from_reader(
-   DATA_BLOCK_READER_T *prior_reader, // priors source
+   DATA_BLOCK_READER_T *prior_reader,
+   size_t max_size,
+   size_t buffer_offset,
    SEQ_T *sequence
 ) {
 
   assert(sequence != NULL);
-  unsigned int max_priors = get_seq_length(sequence);
-  assert(max_priors > 0);
 
+  char *seq_name = get_seq_name(sequence);
+  size_t seq_start = get_seq_offset(sequence);
   // Get the priors buffer from the SEQ_T
   double *priors = get_seq_priors(sequence);
   if (priors == NULL) {
     // Priors buffer not yet allocated
-    priors = mm_malloc(max_priors * sizeof(double));
+    priors = mm_malloc(max_size * sizeof(double));
   }
-  unsigned int offset = get_seq_offset(sequence);
-  unsigned int num_priors = get_seq_num_priors(sequence);
-  unsigned int start = num_priors - offset;
-  char *seq_name = get_seq_name(sequence);
 
-  get_prior_array_from_reader(prior_reader, seq_name, offset, num_priors, priors);
-  set_seq_priors(priors, offset + num_priors, sequence);
+  get_prior_array_from_reader(
+    prior_reader, 
+    seq_name, 
+    seq_start, 
+    max_size, 
+    buffer_offset,
+    priors
+  );
+  set_seq_priors(priors, sequence);
 
 }
 
@@ -115,7 +118,7 @@ void read_one_priors_segment_from_reader(
 SEQ_T *get_next_seq_from_readers(
   DATA_BLOCK_READER_T *fasta_reader, 
   DATA_BLOCK_READER_T *prior_reader,
-  unsigned int max_size
+  size_t max_size
 ) {
 
   // Move to the next sequence in the fasta file.
@@ -126,17 +129,18 @@ SEQ_T *get_next_seq_from_readers(
   }
   char *fasta_seq_name = NULL;
   fasta_reader->get_seq_name(fasta_reader, &fasta_seq_name);
-  unsigned int offset = fasta_reader->get_current_position(fasta_reader);
+  size_t seq_offset = get_current_pos_from_seq_reader_from_fasta(fasta_reader);
   SEQ_T *sequence = allocate_seq(
     fasta_seq_name, 
     NULL, // description
-    0, // offset
+    seq_offset,
     NULL // raw sequence
   );
   // Read the first raw sequence segment into the sequence.
   read_one_fasta_segment_from_reader(
     fasta_reader,
     max_size, 
+    0, // No buffer offset on first segment
     sequence
   );
 
@@ -159,6 +163,8 @@ SEQ_T *get_next_seq_from_readers(
     // Read the first segment of priors data into the sequence.
     read_one_priors_segment_from_reader(
       prior_reader,
+      max_size,
+      0, // No buffer offset on first segment
       sequence 
     );
   }
@@ -255,14 +261,14 @@ void get_prior_from_reader(
 *
 * Sequences must occur in the same order as the FASTA file
 * Positions in sequence must be in increasing order
-* 
 ********************************************************/
 void get_prior_array_from_reader(
   DATA_BLOCK_READER_T *prior_reader,
   const char *seq_name,
   size_t seq_start,
   size_t num_priors,
-  double *priors // Out variable
+  size_t buffer_offset,
+  double *priors
 ) {
 
   const double DEFAULT_PRIOR = 0.5; // Default prior value;
@@ -270,9 +276,12 @@ void get_prior_array_from_reader(
   char *prior_seq_name = NULL;
   prior_reader->get_seq_name(prior_reader, &prior_seq_name);
 
-  // Fill the array with default prior
+  assert(strcmp(seq_name, prior_seq_name) == 0);
+
+  // Fill the array with the default prior 
+  // starting at the buffer offset
   size_t i;
-  for (i = 0; i < num_priors; ++i) {
+  for (i = buffer_offset; i < num_priors; ++i) {
     priors[i] = DEFAULT_PRIOR;
   }
 
@@ -305,9 +314,10 @@ void get_prior_array_from_reader(
     BOOLEAN_T overlap = (end_intersect > start_intersect);
     if (overlap == TRUE) {
       size_t num_to_copy = end_intersect - start_intersect;
-      size_t array_offset =  start_intersect - seq_start;
+      size_t intersect_offset =  start_intersect - seq_start;
+      assert(intersect_offset > buffer_offset);
       for (i = 0; i < num_to_copy; ++i) {
-        priors[i + array_offset] = get_prior_from_data_block(prior_block);
+        priors[intersect_offset + i] = get_prior_from_data_block(prior_block);
       }
     }
 

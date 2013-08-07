@@ -50,7 +50,7 @@ struct data_block_reader {
 
   BOOLEAN_T (*get_seq_name)( DATA_BLOCK_READER_T *reader, char **name);
 
-  unsigned int (*get_current_position)(DATA_BLOCK_READER_T *reader);
+  size_t (*get_current_position)(DATA_BLOCK_READER_T *reader);
 
 };
 
@@ -78,7 +78,7 @@ DATA_BLOCK_READER_T *new_data_block_reader(
     DATA_BLOCK_READER_T *reader, 
     char **sequence
   ),
-  unsigned int (*get_current_position)(DATA_BLOCK_READER_T *reader);
+  size_t (*get_current_position)(DATA_BLOCK_READER_T *reader);
 );
 
 /******************************************************************************
@@ -106,7 +106,7 @@ void *get_data_block_reader_data(DATA_BLOCK_READER_T *reader);
 SEQ_T *get_next_seq_from_readers(
   DATA_BLOCK_READER_T *fasta_reader, 
   DATA_BLOCK_READER_T *prior_reader,
-  unsigned int max_size
+  size_t max_size
 );
 
 /********************************************************
@@ -136,12 +136,15 @@ void get_prior_from_reader(
 );
 
 /****************************************************************************
- * Read up to max_priors priors from a DATA_BLOCK_T reader.
- * and append them to the priors in the SEQ_T object. 
+ * Read priors until a new sequence is encountered or too many letters
+ * are read.  The new priors are copied to the priors buffer of the given
+ * sequence starting at buffer_offset.
  ****************************************************************************/
 void read_one_priors_segment_from_reader(
-  DATA_BLOCK_READER_T *priors_reader,
-  SEQ_T *seq
+   DATA_BLOCK_READER_T *prior_reader,
+   size_t max_size,
+   size_t buffer_offset,
+   SEQ_T *sequence
 );
 
 /********************************************************
@@ -159,13 +162,13 @@ void read_one_priors_segment_from_reader(
 *
 * Sequences must occur in the same order as the FASTA file
 * Positions in sequence must be in increasing order
-* 
 ********************************************************/
 void get_prior_array_from_reader(
   DATA_BLOCK_READER_T *prior_reader,
   const char *seq_name,
   size_t seq_start,
   size_t num_priors,
+  size_t buffer_offset,
   double *priors // Out variable
 );
 

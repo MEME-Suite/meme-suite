@@ -317,18 +317,10 @@ double* get_seq_priors
  **************************************************************************/
 void set_seq_priors
   (double *priors,
-  unsigned int num_priors,
   SEQ_T* a_sequence) 
 {
   assert(a_sequence != NULL);
-  if (num_priors != a_sequence->length) {
-    die(
-      "Tried to set priors for a sequence, "
-      "but number of priors didn' match length of sequence."
-    );
-  }
   a_sequence->priors = priors;
-  a_sequence->num_priors = num_priors;
 }
 
 

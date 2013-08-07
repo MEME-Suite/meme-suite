@@ -865,11 +865,14 @@ static void mcast_read_and_score(
       read_one_fasta_segment_from_reader(
         fasta_reader,
         options->max_chars, 
+        OVERLAP_SIZE,
         sequence
       );
       if (psp_reader) {
         read_one_priors_segment_from_reader(
           psp_reader,
+          options->max_chars, 
+          OVERLAP_SIZE,
           sequence
         );
       }

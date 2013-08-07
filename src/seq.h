@@ -105,7 +105,6 @@ double* get_seq_priors
  **************************************************************************/
 void set_seq_priors
   (double *priors,
-  unsigned int num_priors,
   SEQ_T* a_sequence);
 
 /**************************************************************************

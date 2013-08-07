@@ -325,25 +325,26 @@ BOOLEAN_T read_one_fasta_segment
 
 /****************************************************************************
  * Read up to max_chars letters of one sequence from a DATA_BLOCK_T readder
- * and append them to the raw sequence in the SEQ_T object. 
+ * and copy them in to the raw sequence in the SEQ_T object starting at the
+ * given buffer offset. 
  ****************************************************************************/
 void read_one_fasta_segment_from_reader(
    DATA_BLOCK_READER_T *fasta_reader,
-   int max_chars,
+   size_t max_size,
+   size_t buffer_offset,
    SEQ_T *sequence
 ) {
 
   assert(sequence != NULL);
-  assert(get_seq_length(sequence) <= max_chars);
+  assert(get_seq_length(sequence) <= max_size);
 
   // Get the raw sequence buffer from the SEQ_T
   char *raw_sequence = get_raw_sequence(sequence);
   if (raw_sequence == NULL) {
     // Allocate space for raw sequence if not done yet.
-    raw_sequence = mm_malloc(sizeof(char) * max_chars + 1);
+    raw_sequence = mm_malloc(sizeof(char) * max_size + 1);
     raw_sequence[0] = 0;
   }
-  unsigned int offset = strlen(raw_sequence);
 
   // Read a block of sequence charaters into the
   // raw sequence buffer for the SEQ_T.
@@ -352,12 +353,11 @@ void read_one_fasta_segment_from_reader(
     fasta_reader,
     name,
     DNA_ALPH,
-    offset,
-    max_chars,
+    buffer_offset,
+    max_size,
 	  raw_sequence
   );
   set_raw_sequence(raw_sequence, is_complete, sequence);
-
 
 }
 
