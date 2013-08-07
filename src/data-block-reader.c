@@ -101,26 +101,8 @@ void read_one_priors_segment_from_reader(
   unsigned int start = num_priors - offset;
   char *seq_name = get_seq_name(sequence);
 
-  static DATA_BLOCK_T *priors_block = NULL;
-
-  unsigned int i;
-  unsigned int num_read = 0;
-  for (i = start; i < max_priors; ++i) {
-
-    double prior = 0.0;
-    get_prior_from_reader(prior_reader, seq_name, i + offset + 1, &priors_block, &prior); 
-    priors[i] = prior;
-    ++num_read;
-
-  }
-  // FIXME CEG 
-  fprintf(stderr, "Read %d sequence priors\n", i - offset);
-
-
-  if (num_read) {
-    set_seq_priors(priors, offset + num_read, sequence);
-    // free_data_block(priors_block);
-  }
+  get_prior_array_from_reader(prior_reader, seq_name, offset, num_priors, priors);
+  set_seq_priors(priors, offset + num_priors, sequence);
 
 }
 
@@ -278,73 +260,66 @@ void get_prior_from_reader(
 void get_prior_array_from_reader(
   DATA_BLOCK_READER_T *prior_reader,
   const char *seq_name,
-  size_t start_seq_pos,
-  size_t length,
+  size_t seq_start,
+  size_t num_priors,
   double *priors // Out variable
 ) {
 
   const double DEFAULT_PRIOR = 0.5; // Default prior value;
-  size_t max_seq_pos = start_seq_pos + length;
+  size_t seq_end = seq_start + num_priors;
   char *prior_seq_name = NULL;
   prior_reader->get_seq_name(prior_reader, &prior_seq_name);
 
-  // Default to filling array with default prior
-  int i;
-  for (i = 0; i < length; ++i) {
+  // Fill the array with default prior
+  size_t i;
+  for (i = 0; i < num_priors; ++i) {
     priors[i] = DEFAULT_PRIOR;
   }
 
+  BOOLEAN_T result;
+  size_t prior_start;
+  size_t prior_length;
+  size_t prior_end;
   DATA_BLOCK_T *prior_block = new_prior_block();
-  BOOLEAN_T result = prior_reader->get_next_block(prior_reader, prior_block);
-  if (result == FALSE) {
-    // Reached the end of priors for this sequence
-    free_data_block(prior_block);
-    return;
-  }
-  size_t start_prior_pos = get_start_pos_for_data_block(prior_block);
-  size_t prior_extent = get_num_read_into_data_block(prior_block);
-  size_t max_prior_pos = start_prior_pos + prior_extent;
 
-  // Skip priors occuring before starting position
-  while (max_prior_pos < start_seq_pos) {
+  // Read and copy prior blocks until we've filled in the array
+  while (TRUE) {
+
     result = prior_reader->get_next_block(prior_reader, prior_block);
     if (result == FALSE) {
       // Reached the end of priors for this sequence
-      free_data_block(prior_block);
-      return;
+      break;
     }
-    start_prior_pos = get_start_pos_for_data_block(prior_block);
-    prior_extent = get_num_read_into_data_block(prior_block);
-    max_prior_pos = start_prior_pos + prior_extent;
-  }
+    prior_start = get_start_pos_for_data_block(prior_block);
+    prior_length = get_num_read_into_data_block(prior_block);
+    prior_end = prior_start + prior_length;
 
-  if (start_prior_pos > max_seq_pos) {
-      // We've overshot, no priors in the range of interest
-      // so use default prior.
-      prior_reader->unget_block(prior_reader);
-      free_data_block(prior_block);
-      return;
-  }
+    if (prior_end < seq_start) {
+      // Skip prior blocks before region of interest
+      continue;
+    }
 
-  // Fill in prior values from block
-  for (i = 0; i < length; ++i) {
-  }
-
-    if (
-      start_prior_pos <= start_seq_pos 
-      && start_seq_pos < (start_prior_pos + prior_extent)
-    ) {
-      // Sequence position is contained in current prior block
-      int j;
-      double prior = get_prior_from_data_block(prior_block);
-      for (j = 0; j < prior_extent; ++j) {
-        priors[i + j] = prior;
+    // Copy the priors into the array
+    size_t start_intersect = MAX(prior_start, seq_start);
+    size_t end_intersect = MIN(prior_end, seq_end);
+    BOOLEAN_T overlap = (end_intersect > start_intersect);
+    if (overlap == TRUE) {
+      size_t num_to_copy = end_intersect - start_intersect;
+      size_t array_offset =  start_intersect - seq_start;
+      for (i = 0; i < num_to_copy; ++i) {
+        priors[i + array_offset] = get_prior_from_data_block(prior_block);
       }
-      i += prior_extent;
     }
 
-  // Get prior for sequence postion
-  double prior = DEFAULT_PRIOR;
-  start_prior_pos = get_start_pos_for_data_block(prior_block);
-  prior_extent = get_num_read_into_data_block(prior_block);
+    if (prior_end > seq_end) {
+      // We're done filling the array, but have some priors left over
+      // Rewind the reader to before the last block read
+      prior_reader->unget_block(prior_reader);
+      break;
+    }
+
+  }
+
+  free_data_block(prior_block);
+  return;
 }

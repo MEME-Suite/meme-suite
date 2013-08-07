@@ -144,4 +144,29 @@ void read_one_priors_segment_from_reader(
   SEQ_T *seq
 );
 
+/********************************************************
+* Read an array of priors from the priors file.
+*
+* If no prior for in the sequence and coordinate given 
+* is found in the prior file, the priors will be set to 0.5
+*
+* If the seq. position is within the extent of the current
+* prior block we set the prior to the value from the block.
+*
+* If the seq. position is past the extent of the current
+* prior block we read blocks until reach the seq. position
+* or we reach the end of the sequence.
+*
+* Sequences must occur in the same order as the FASTA file
+* Positions in sequence must be in increasing order
+* 
+********************************************************/
+void get_prior_array_from_reader(
+  DATA_BLOCK_READER_T *prior_reader,
+  const char *seq_name,
+  size_t seq_start,
+  size_t num_priors,
+  double *priors // Out variable
+);
+
 #endif
