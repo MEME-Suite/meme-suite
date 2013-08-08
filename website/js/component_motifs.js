@@ -125,7 +125,7 @@ TextMotif.find_codes = function(matrix, search_space) {
 TextMotif.parse_iupac = function(is_dna, tokens, start, motif_num) {
   "use strict";
   var i, j, k, token, map, search, any, alen, lines, line, group_start, group_value, value;
-  var expected, last, name;
+  var expected, last, name, site_counts;
   if (is_dna) {
     map = TextMotif.dna_map; any = map["N"]; alen = 4; search = TextMotif.dna_search;
   } else {
@@ -244,8 +244,10 @@ TextMotif.parse_iupac = function(is_dna, tokens, start, motif_num) {
       pwm[i][j] /= counts;
     }
   }
+  site_counts = lines.length;
+  if (site_counts == 1) site_counts = 20;
   name = motif_num + " " + TextMotif.find_codes(pwm, search);
-  return new Pspm(pwm, name, 0, 0, lines.length, 0);
+  return new Pspm(pwm, name, 0, 0, site_counts, 0);
 };
 
 TextMotif.row_alen = function(lines, entry_pos) {
@@ -280,7 +282,7 @@ TextMotif.parse_matrix = function(is_dna, tokens, start, motif_num) {
   "use strict";
   var i, j, token, lines, line, alen, row_matrix, get_alen, get_entry;
   var size, entry_alen, full, pwm, counts, expected_counts, diff_counts, delta;
-  var search, name;
+  var search, name, site_counts;
   // sort matrix tokens into lines
   lines = [];
   line = [];
@@ -397,7 +399,10 @@ TextMotif.parse_matrix = function(is_dna, tokens, start, motif_num) {
     }
   }
   name = motif_num + " " + TextMotif.find_codes(pwm, search);
-  return new Pspm(pwm, name, 0, 0, Math.max(1, Math.round(expected_counts)), 0);
+  site_counts = Math.max(1, Math.round(expected_counts));
+  // assume 20 sites for a probability matrix
+  if (site_counts == 1) site_counts = 20;
+  return new Pspm(pwm, name, 0, 0, site_counts, 0);
 };
 
 TextMotif.prototype.get_pspm = function() {
