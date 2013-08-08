@@ -83,9 +83,9 @@ function num_key(evt) {
  * on error it is false. On error it has the additional properties: line and
  * reason. On success it has the property alphabet.
  */
-function validate_background(bg_str) {
+function validate_background(bg_str, delta) {
   var lines, items, i, fields, prob, j, alphabet;
-  var indexes, letters, prob_sum, overflowed;
+  var indexes, letters, prob_sum;
   if (typeof delta !== "number") delta = 0.01;
   lines = bg_str.split(/\r\n|\r|\n/g);
   items = [];
