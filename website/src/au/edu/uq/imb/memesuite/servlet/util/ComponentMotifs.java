@@ -9,9 +9,12 @@ import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 
 import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
 import java.util.EnumSet;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
 public class ComponentMotifs {
   private HTMLTemplate tmplMotifs;
@@ -130,8 +133,7 @@ public class ComponentMotifs {
     return this.tmplMotifs.getSubtemplate("help").toSub();
   }
 
-  public void process() {
-
+  public void process(HttpServletRequest request) {
   }
 
 }

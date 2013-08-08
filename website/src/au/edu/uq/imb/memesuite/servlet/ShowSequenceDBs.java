@@ -119,11 +119,16 @@ public class ShowSequenceDBs extends HttpServlet {
       long categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets)
       throws IOException {
     response.setContentType("application/xml");
+    // turn off caching
+//    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate"); // HTTP 1.1.
+//    response.setHeader("Pragma", "no-cache"); // HTTP 1.0.
+//    response.setDateHeader("Expires", 0); // Proxies.
     View<Listing> listingView = null;
     PrintWriter out = null;
     try {
       listingView = sequenceDBList.getListings(categoryId, shortOnly, allowedAlphabets);
       out = response.getWriter();
+      out.println("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
       out.println("<listings category=\"" + categoryId + "\" short=\"" +
           (shortOnly ? "1" : "0") +"\" alphabets=\"" +
           SQL.enumsToInt(allowedAlphabets) + "\">");

@@ -2,11 +2,12 @@ package au.edu.uq.imb.memesuite.db;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.data.SequenceInfo;
+import au.edu.uq.imb.memesuite.data.SequenceSource;
 
 /**
  * TODO input description
  */
-public class SequenceFile implements SequenceInfo {
+public class SequenceFile implements SequenceSource {
   private long id;
   private long edition;
   private String version;
@@ -95,5 +96,10 @@ public class SequenceFile implements SequenceInfo {
   @Override
   public double getStandardDeviationLength() {
     return stdDLen;
+  }
+
+  @Override
+  public boolean isDatabase() {
+    return true;
   }
 }

@@ -13,6 +13,8 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import static au.edu.uq.imb.memesuite.db.SQL.*;
+
 /**
  * TODO input description
  */
@@ -30,6 +32,61 @@ public class SequenceDBList extends DBList {
   public SequenceVersionView getVersions(long listingId, boolean shortOnly,
       EnumSet<Alphabet> allowedAlphabets) {
     return new SequenceVersionView(listingId, shortOnly, allowedAlphabets);
+  }
+
+  public SequenceFile getSequenceFile(long listingId, long edition, Alphabet alphabet)
+      throws SQLException {
+    Connection conn = null;
+    PreparedStatement pstmt = null;
+    ResultSet rset = null;
+    SequenceFile sequenceFile = null;
+    try {
+      conn = ds.getConnection();
+      pstmt = conn.prepareStatement(SELECT_SEQUENCE_FILE_OF_LISTING);
+      pstmt.setLong(1, listingId);
+      pstmt.setLong(2, edition);
+      pstmt.setInt(3, alphabet.toInt());
+      rset = pstmt.executeQuery();
+      if (rset.next()) {
+        long sequenceId = rset.getLong(1);
+        String version = rset.getString(2);
+        String description = rset.getString(3);
+        String fileSeq = rset.getString(4);
+        String fileBg = rset.getString(5);
+        long sequenceCount = rset.getLong(6);
+        long totalLen = rset.getLong(7);
+        long minLen = rset.getLong(8);
+        long maxLen = rset.getLong(9);
+        double avgLen = rset.getDouble(10);
+        double stdDLen = rset.getDouble(11);
+        sequenceFile = new SequenceFile(sequenceId, alphabet, edition, version,
+            description, fileSeq, fileBg, sequenceCount, totalLen,
+            minLen, maxLen, avgLen, stdDLen);
+      }
+      rset.close();
+      rset = null;
+      pstmt.close();
+      pstmt = null;
+      conn.close();
+      conn = null;
+    } finally {
+      if (rset != null) {
+        try {
+          rset.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+      if (pstmt != null) {
+        try {
+          pstmt.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+      if (conn != null) {
+        try {
+          conn.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+    }
+    return sequenceFile;
   }
 
   public class SequenceVersionView implements View<SequenceVersion> {
@@ -55,7 +112,7 @@ public class SequenceDBList extends DBList {
 
     private ResultSet query() throws SQLException {
       PreparedStatement ps;
-      ps = conn.prepareStatement(SQL.SELECT_SEQUENCE_FILES_OF_LISTING);
+      ps = conn.prepareStatement(SELECT_SEQUENCE_FILES_OF_LISTING);
       ps.setLong(1, listingId);
       ps.setInt(2, SQL.enumsToInt(allowedAlphabets));
       ps.setBoolean(3, shortOnly);

@@ -1,7 +1,12 @@
 package au.edu.uq.imb.memesuite.servlet.util;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.SequenceSource;
 import au.edu.uq.imb.memesuite.db.SequenceDBList;
+import au.edu.uq.imb.memesuite.db.SequenceFile;
+import au.edu.uq.imb.memesuite.io.fasta.FastaException;
+import au.edu.uq.imb.memesuite.io.fasta.FastaParser;
+import au.edu.uq.imb.memesuite.servlet.util.helper.FeedbackFastaWriter;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
@@ -11,6 +16,8 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.Part;
 import java.io.*;
+import java.nio.charset.MalformedInputException;
+import java.sql.SQLException;
 import java.util.EnumSet;
 import java.util.logging.Logger;
 
@@ -41,35 +48,74 @@ public class ComponentSequences {
     DATABASE
   }
 
-  public ComponentSequences(HTMLTemplateCache cache, HTMLTemplate info, SequenceDBList db) throws ServletException {
-    this.db = db;
-    tmplSequences = cache.loadAndCache("/WEB-INF/templates/component_sequences.tmpl");
-    prefix = info.containsSubtemplate("prefix") ?
-        info.getSubtemplate("prefix").toString() : "sequences";
-    description = info.containsSubtemplate("description") ?
-        info.getSubtemplate("description").toString() : "sequences";
-    title = info.containsSubtemplate("title") ?
-        info.getSubtemplate("title") : null;
-    subtitle = info.containsSubtemplate("subtitle") ? info.getSubtemplate("subtitle") : null;
+  /**
+   * Get the text of a subtemplate or a default if it does not exist.
+   * @param info the template containing the subtemplate.
+   * @param name the name of the subtemplate.
+   * @param defVal the default value to return if the subtemplate does not exist.
+   * @return the text of a subtemplate or a specified default value.
+   */
+  private static String getText(HTMLTemplate info, String name, String defVal) {
+    if (info.containsSubtemplate(name)) {
+      return info.getSubtemplate(name).toString();
+    } else {
+      return defVal;
+    }
+  }
+
+  /**
+   * Get a subtemplate or a default if it does not exist.
+   * @param info the template containing the subtemplate.
+   * @param name the name of the subtemplate.
+   * @param defVal the default template to return if the subtemplate does not exist.
+   * @return the subtemplate or a specified default template.
+   */
+  private static HTMLTemplate getTemplate(HTMLTemplate info, String name, HTMLTemplate defVal) {
+    if (info.containsSubtemplate(name)) {
+      return info.getSubtemplate(name);
+    } else {
+      return defVal;
+    }
+  }
+
+  /**
+   * Get an enumeration of the alphabets listed in the "alphabets" subtemplate or
+   * an enumeration containing all alphabets if the "alphabets" subtemplate is missing.
+   * @param info the template containing the alphabets subtemplate.
+   * @return the enumeration of alphabets listed in the "alphabets" subtemplate.
+   * @throws ServletException if no alphabets are listed or if an unrecognised
+   * alphabet is listed.
+   */
+  private static EnumSet<Alphabet> getAlphabets(HTMLTemplate info) throws ServletException {
+    EnumSet<Alphabet> alphabets;
     if (info.containsSubtemplate("alphabets")) {
-      String[] alphabetStrs = info.getSubtemplate("alphabets").getSource().split("\\s");
       alphabets = EnumSet.noneOf(Alphabet.class);
-      for (String alphabetStr : alphabetStrs) {
-        Alphabet alphabet;
-        try {
-          alphabet = Alphabet.valueOf(alphabetStr);
-        } catch (IllegalArgumentException e) {
-          throw new ServletException("Unable to parse the allowed alphabets from the template.", e);
+      String[] alphabetStrs = info.getSubtemplate("alphabets").getSource().split("\\s");
+      try {
+        for (String alphabetStr : alphabetStrs) {
+          alphabets.add(Alphabet.valueOf(alphabetStr));
         }
-        alphabets.add(alphabet);
+      } catch (IllegalArgumentException e) {
+        throw new ServletException("Unrecognised alphabet", e);
       }
       if (alphabets.isEmpty()) {
-        throw new ServletException("No alphabets were allowed by the template.");
+        throw new ServletException("No alphabets specified!");
       }
     } else {
       alphabets = EnumSet.allOf(Alphabet.class);
     }
-    loadDBs = (db != null && info.containsSubtemplate("enable_db"));
+    return alphabets;
+  }
+
+  /**
+   * Determines what should be selected by default by checking the value of the
+   * subtemplate named "default".
+   * @param info the template which contains the subtemplate.
+   * @return the default to be selected.
+   * @throws ServletException if the value specified for the default is unrecognised.
+   */
+  private static DefaultOption getDefaultSelection(HTMLTemplate info) throws ServletException {
+    DefaultOption defaultOption;
     if (info.containsSubtemplate("default")) {
       String defaultOptStr = info.getSubtemplate("default").getSource();
       try {
@@ -80,6 +126,19 @@ public class ComponentSequences {
     } else {
       defaultOption = DefaultOption.FILE;
     }
+    return defaultOption;
+  }
+
+  public ComponentSequences(HTMLTemplateCache cache, HTMLTemplate info, SequenceDBList db) throws ServletException {
+    this.db = db;
+    tmplSequences = cache.loadAndCache("/WEB-INF/templates/component_sequences.tmpl");
+    prefix = getText(info, "prefix", "sequences");
+    description = getText(info, "description", "sequences");
+    title = getTemplate(info, "title", null);
+    subtitle = getTemplate(info, "subtitle", null);
+    alphabets = getAlphabets(info);
+    loadDBs = (db != null && info.containsSubtemplate("enable_db"));
+    defaultOption = getDefaultSelection(info);
     embedSeqs = null;
     registerFn = "register_component";
   }
@@ -131,8 +190,64 @@ public class ComponentSequences {
     return tmplSequences.getSubtemplate("help").toSub();
   }
 
-  public void process(FeedbackHandler feedback, HttpServletRequest request,
-      FileCoord.Name name, SequenceSpec specification) throws ServletException, IOException {
+  private SequenceSource parseFasta(SequenceSpec specification,
+      FileCoord.Name name, Reader reader, FeedbackHandler feedback)
+      throws ServletException, IOException {
+    File sequencesFile = null;
+    Writer writer = null;
+    try {
+      // read the sequences
+      sequencesFile = File.createTempFile("uploaded_sequences_", ".fa");
+      writer = new BufferedWriter(new OutputStreamWriter(
+          new FileOutputStream(sequencesFile), "UTF-8"));
+      FeedbackFastaWriter handler = new FeedbackFastaWriter(
+          feedback, description, writer, 100, 0, 0, specification.isWeightable(), stats);
+      try {
+        FastaParser.parse(reader, handler);
+      } catch (MalformedInputException e) {
+        feedback.whine("Bad encoding in the " + description + ": found byte sequence that is not valid UTF-8");
+      } catch (FastaException e) {
+        feedback.whine("FASTA format error in the " + description + ": " + e.getMessage());
+      }
+
+    } finally {
+
+    }
+    return null;
+  }
+
+  /**
+   * Sequences come from 3 sources.
+   * They can be typed, uploaded or be a pre-existing database.
+   * Typed sequences and uploaded sequences need to be preprocessed to calculate
+   * statistics and to ensure they are valid.
+   *
+   * So what should happen if...
+   * 1) An expected field is missing
+   *    throw an exception and stop processing the request
+   * 2) Sequences have not been sent but they are required
+   *    whine complaining about the missing sequences
+   *    return null
+   * 3) Sequences contain a syntax error
+   *    whine complaining about the syntax error
+   *    return null
+   * 4) Sequences violate some constraint
+   *    whine complaining about the failed constraint
+   *    return null
+   * 5) Sequences are valid, pass all constraints
+   *    return a sequence source
+   *
+   *
+   * @param specification specifies what the output file should look like.
+   * @param name manages the name of user supplied sequences and avoids clashes.
+   * @param request all the information sent to the webserver.
+   * @param feedback an interface for providing error messages to the user.
+   * @return a sequence source and return null when a source is not available.
+   * @throws ServletException if request details are incorrect (like missing form fields).
+   * @throws IOException if storing a parsed version of the sequences to file fails.
+   */
+  public SequenceSource process(SequenceSpec specification, FileCoord.Name name,
+      HttpServletRequest request, FeedbackHandler feedback) throws ServletException, IOException {
     Reader reader;
     String source = paramRequire(request, prefix + "_source");
     if (source.equals("text")) {
@@ -141,9 +256,9 @@ public class ComponentSequences {
         if (specification.isRequired()) {
           feedback.whine("No " + description + " provided.");
         }
-        return; //TODO return null on failure
+        return null; // no sequences submitted
       }
-      reader = new StringReader(typedSequences);
+      return parseFasta(specification, name, new StringReader(typedSequences), feedback);
     } else if (source.equals("file")) {
       // get the reader from the file part and use the file name if possible
       Part filePart = request.getPart(prefix + "_file");
@@ -151,27 +266,48 @@ public class ComponentSequences {
         if (specification.isRequired()) {
           feedback.whine("No " + description + " provided.");
         }
-        return; //TODO return  null on failure
+        return null; // no sequences submitted
       }
       name.setOriginalName(getPartFilename(filePart));
-      reader = new BufferedReader(new InputStreamReader(filePart.getInputStream(), "UTF-8"));
+      return parseFasta(specification, name, new BufferedReader(
+          new InputStreamReader(filePart.getInputStream(), "UTF-8")), feedback);
     } else if (source.equals("embed")) {
-      String embededSequences = paramRequire(request, prefix + "_embed");
-      if (embededSequences.length() == 0) {
+      String embeddedSequences = paramRequire(request, prefix + "_embed");
+      if (embeddedSequences.length() == 0) {
         if (specification.isRequired()) {
           feedback.whine("No " + description + " provided.");
         }
-        return; //TODO return null on failure
+        return null; //no sequences submitted
       }
-      reader = new StringReader(embededSequences);
+      return parseFasta(specification, name, new StringReader(embeddedSequences), feedback);
     } else { // database
-      Long db_id;
-      try {
-        db_id = Long.parseLong(paramRequire(request, prefix + "_db"), 10);
-      } catch (NumberFormatException e) {
-        throw new ServletException("Expected the database ID to be a number", e);
+      long listingId, edition;
+      Alphabet alphabet;
+      if (alphabets.size() != 1) {
+        throw new ServletException("Expected only one allowed alphabet!");
       }
-
+      alphabet = alphabets.iterator().next();
+      try {
+        listingId = Long.parseLong(paramRequire(request, prefix + "_db_listing"), 10);
+      } catch (NumberFormatException e) {
+        throw new ServletException("Expected the listing ID to be a number", e);
+      }
+      try {
+        edition = Long.parseLong(paramRequire(request, prefix + "_db_version"), 10);
+      } catch (NumberFormatException e) {
+        throw new ServletException("Expected the version ID to be a number", e);
+      }
+      // now get a sequence database that matches the listing, version and alphabet
+      SequenceFile dbFile = null;
+      try {
+        dbFile = db.getSequenceFile(listingId, edition, alphabet);
+      } catch (SQLException e) {
+        throw new ServletException(e);
+      }
+      if (dbFile == null) {
+        feedback.whine("There is no " + alphabet + " variant of that database");
+      }
+      return dbFile;
     }
   }
 }

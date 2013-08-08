@@ -174,22 +174,27 @@ public final class SQL {
     "    FROM tblSequenceFile\n" +
     "    WHERE listingId = ? AND (alphabet & ?) != 0 AND (NOT ? OR maxLen < "+SML+")\n" +
     "    ORDER BY edition DESC, alphabet ASC";
+  /* used to return a sequence file result */
+  public static final String SELECT_SEQUENCE_FILE_OF_LISTING =
+      "SELECT id, version, description, fileSeq, fileBg,\n" +
+      "    sequenceCount, totalLen, minLen, maxLen, avgLen, stdDLen\n" +
+      "    FROM tblSequenceFile\n" +
+      "    WHERE listingId = ? AND edition = ? AND alphabet = ?";
 
   /* Only used for an existance check currently */
   public static final String SELECT_SEQUENCE_FILE_BY_INFO =
-      "SELECT c.id, l.id, s.id\n" +
-      "    FROM tblSequenceFile as s\n" +
-      "    INNER JOIN tblListing AS l ON s.listingId = l.id\n" +
-      "    INNER JOIN tblCategory AS c ON l.categoryId = c.id\n" +
-      "    WHERE c.name = ? AND l.name = ? AND s.alphabet & ? != 0 AND s.edition = ?";
+    "SELECT c.id, l.id, s.id\n" +
+    "    FROM tblSequenceFile as s\n" +
+    "    INNER JOIN tblListing AS l ON s.listingId = l.id\n" +
+    "    INNER JOIN tblCategory AS c ON l.categoryId = c.id\n" +
+    "    WHERE c.name = ? AND l.name = ? AND s.alphabet & ? != 0 AND s.edition = ?";
   /* Used when we only want the latest  */
   public static final String SELECT_SEQUENCE_FILES_BY_INFO_NEWER =
-      "SELECT c.id, l.id, s.id\n" +
-      "    FROM tblSequenceFile as s\n" +
-      "    INNER JOIN tblListing AS l ON s.listingId = l.id\n" +
-      "    INNER JOIN tblCategory AS c ON l.categoryId = c.id\n" +
-      "    WHERE c.name = ? AND l.name = ? AND s.alphabet & ? != 0 AND s.edition > ?";
-
+    "SELECT c.id, l.id, s.id\n" +
+    "    FROM tblSequenceFile as s\n" +
+    "    INNER JOIN tblListing AS l ON s.listingId = l.id\n" +
+    "    INNER JOIN tblCategory AS c ON l.categoryId = c.id\n" +
+    "    WHERE c.name = ? AND l.name = ? AND s.alphabet & ? != 0 AND s.edition > ?";
 
   /**
    * Converts a EnumSet into a integer bitmask suitable for storing in a database.

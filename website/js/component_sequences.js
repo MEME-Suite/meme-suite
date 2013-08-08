@@ -141,7 +141,7 @@ FastaDBH.prototype._add_msg_row = function (table, is_error, message, reasons) {
 FastaDBH.prototype._lines_to_str = function(lines, max_count, 
     format_single, format_many) {
   "use strict";
-  var i, lines_str, out_str;
+  var i, lines_str;
   lines_str = (lines[0] + 1);
   if (lines.length > 1) {
     if (lines.length <= max_count) {
@@ -166,7 +166,7 @@ FastaDBH.prototype._lines_to_str = function(lines, max_count,
 
 FastaDBH.prototype._update_display = function () {
   "use strict";
-  var table, row, cell, sum_enc_nul, enc_type, i, reasons, reason, help;
+  var table, sum_enc_nul, enc_type, reasons, reason, help;
   var fasta_analysis, alphabet_name, letters;
   
   this.indicator.style.width = (this.frac_processed * 100) + "%";
@@ -182,9 +182,9 @@ FastaDBH.prototype._update_display = function () {
   help = " - re-save as plain text; either Unicode UTF-8 (no Byte Order Mark) or ASCII";
   fasta_analysis = false;
   switch (this.file_type) {
-  case FastaDB.UTF_16_LE:
-  case FastaDB.UTF_16_BE:
-  case FastaDB.UTF_32_LE:
+  case FastaDB.UTF_16_LE:// fall through
+  case FastaDB.UTF_16_BE:// fall through
+  case FastaDB.UTF_32_LE: // fall through
   case FastaDB.UTF_32_BE:
     this._add_msg_row(table, true, "Bad encoding \"" + FastaDB.ENCODINGS[this.file_type] + "\"" + help);
     fasta_analysis = true;
@@ -198,7 +198,7 @@ FastaDBH.prototype._update_display = function () {
   case FastaDB.MS_OOXML:
     this._add_msg_row(table, true, "Bad format \"Microsoft Office Document\"" + help);
     break;
-  case FastaDB.UTF_8:
+  case FastaDB.UTF_8: // fall through
   default: 
     sum_enc_nul = this.enc_nul[0] + this.enc_nul[1] + this.enc_nul[2] + this.enc_nul[3];
     // first try to determin the encoding by the layout of null bytes
@@ -551,7 +551,7 @@ FastaDBH.prototype.missing_seq_id = function (byte_offset, line) {
   this._error();
   this.miss_ids.push(line);
   this.update_needed = true;
-}
+};
 
 FastaDBH.prototype.dup_seq_name = function (byte_offset, line,
     seq_name, dup_byte_offset, dup_line) {
@@ -679,6 +679,7 @@ FastaDBH.prototype.warn_desc_len = function (byte_offset, line,
   this.desc_lines.push(line);
 };
 
+
 FastaDBH.prototype.warn_space = function (byte_offset, line,
     column, seq_line, seq_name, seq_offset) {
   "use strict";
@@ -689,102 +690,8 @@ FastaDBH.prototype.warn_space = function (byte_offset, line,
   this.update_needed = true;
 };
 
-/*
-function setup_fasta_debug(id_or_control, fasta_options) {
-  "use strict";
-  var handler, control, surround, bg, indicator, popup, change_handler, parser;
-  var last_disabled_value, last_display_value, last_visibility_value;
-
-  // get the control
-  if (typeof id_or_control === "string") {
-    control = document.getElementById(id_or_control);
-  } else {
-    control = id_or_control;
-  }
-  // wrap it in the feedback elements
-  surround = document.createElement("span");
-  surround.className = "fasta_debug";
-  indicator = document.createElement("span");
-  indicator.className = "fasta_file_meter";
-  bg = document.createElement("span");
-  bg.className = "fasta_file_bg";
-  popup = document.createElement("div");
-  popup.className = "fasta_file_popup";
-
-  control.parentNode.replaceChild(surround, control);
-  surround.appendChild(bg);
-  surround.appendChild(indicator);
-  surround.appendChild(control);
-  surround.appendChild(popup);
-
-  // create a handler for generating feedback messages
-  handler = new FastaDBH(control, surround, indicator, popup, fasta_options);
-  parser = null;
-
-  // setup the handler to be called when the content
-  // changes
-  change_handler = function () {
-    var file;
-    if (parser){
-      parser.cancel();
-      parser = null;
-    }
-    surround.className = "fasta_debug";
-    if (control.disabled || control.style.display == "none" || control.style.visibility == "hidden") {
-      surround.className = "fasta_debug no_trans";
-      return;
-    }
-    if (control.nodeName == "INPUT" && control.type == "file") {
-      if (!(file = control.files[0])) return;
-    } else if (control.nodeName == "TEXTAREA") {
-      file = new Blob([control.value], {"type": "text\/plain"});
-    } else {
-      throw new Error("Unknown control type");
-    }
-    handler.configure(fasta_options);
-    parser = new FastaDB(handler, fasta_options);
-    parser.process_blob(file);
-  };
-
-  // add handlers to check for content changes so the file 
-  // can be reparsed
-  if (control.nodeName == "INPUT" && control.type == "file") {
-    // do nothing
-  } else if (control.nodeName == "TEXTAREA") {
-    control.addEventListener("input", 
-        function() {
-          if (typeof this.timer != "undefined") window.clearTimeout(this.timer);
-          this.timer = window.setTimeout(change_handler, 1000);
-        },
-        false);
-  } else {
-    throw new Error("Unknown control type");
-  }
-  control.addEventListener("change", change_handler, false);
-  window.addEventListener("load", change_handler, false);
-
-  // poll for the disabling of the field, I tried to use
-  // mutation events but for some stupid reason they don't
-  // work on disabled fields... *GRRRH*
-  last_disabled_value = !control.disabled;
-  last_visibility_value = "";
-  last_display_value = "";
-  window.setInterval(
-      function () {
-        if (control.disabled != last_disabled_value ||
-          control.style.visibility != last_visibility_value ||
-          control.style.display != last_display_value) {
-          change_handler();
-          last_disabled_value = control.disabled;
-          last_visibility_value = control.style.visibility;
-          last_display_value = control.style.display;
-        }
-      },
-      200);
-}
-*/
-
-var SequenceInput = function(container, text_area, text_backdrop, text_dbh, file_input, file_dbh) {
+var SequenceInput = function(container, text_area, text_backdrop, text_dbh,
+    file_input, file_dbh, db_listing, db_version) {
   "use strict";
   this.container = container;
   this.text_area = text_area;
@@ -792,6 +699,8 @@ var SequenceInput = function(container, text_area, text_backdrop, text_dbh, file
   this.text_dbh = text_dbh;
   this.file_input = file_input;
   this.file_dbh = file_dbh;
+  this.db_listing = db_listing;
+  this.db_version = db_version;
   this.source = "file";
   this.parser = null;
   this.timer = null;
@@ -799,7 +708,11 @@ var SequenceInput = function(container, text_area, text_backdrop, text_dbh, file
 
 SequenceInput.prototype.set_source = function(source) {
   "use strict";
-  if (source != "text" && source != "file" && source != "embed") source = "db";
+  var id;
+  if (/^\d+$/.test(source)) {
+    id = parseInt(source, 10);
+    source = "db";
+  }
   substitute_classes(this.container, ["text", "file", "embed", "db"], [source]);
   this.source = source;
   if (this.parser) this.parser.cancel();
@@ -807,6 +720,8 @@ SequenceInput.prototype.set_source = function(source) {
     this.text_validate();
   } else if (source == "file") {
     this.file_validate();
+  } else if (source == "db") {
+    this.load_listings(id);
   }
 };
 
@@ -822,7 +737,7 @@ SequenceInput.prototype.text_validate = function() {
   this.text_dbh.configure(fasta_options);
   this.parser = new FastaDB(this.text_dbh, fasta_options);
   this.parser.process_blob(file);
-}
+};
 
 SequenceInput.prototype.text_update = function() {
   "use strict";
@@ -854,13 +769,87 @@ SequenceInput.prototype.file_validate = function() {
   this.file_dbh.configure(fasta_options);
   this.parser = new FastaDB(this.file_dbh, fasta_options);
   this.parser.process_blob(file);
-}
+};
 
 SequenceInput.prototype.file_update = function() {
   "use strict";
   if (this.source == "file") {
     this.file_validate();
   }
+};
+
+SequenceInput.prototype.load_listings = function(category_id) {
+  "use strict";
+  var request, url, i, self, list, optgroup;
+  // so we can access in the inner function
+  self = this;
+  list = this.db_listing;
+  // disable until update completes
+  list.disabled = true;
+  optgroup = list.getElementsByTagName("optgroup")[0];
+  // clear previous values
+  while (optgroup.childNodes.length > 0) {
+    optgroup.removeChild(optgroup.lastChild);
+  }
+  // now send the request
+  url = "../db/sequences?category=" + category_id;
+  request = new XMLHttpRequest();
+  request.addEventListener("load", function(evt) {
+    var xml_doc, listings, all_l, listing, i, id, name, alphabets;
+    xml_doc = request.responseXML;
+    listings = xml_doc.firstChild;
+    // add the other options
+    all_l = listings.getElementsByTagName("l");
+    for (i = 0; i < all_l.length; i++) {
+      listing = all_l[i];
+      id = listing.getAttribute("i");
+      name = listing.getAttribute("n");
+      //alphabets = listing.getAttribute("a");
+      optgroup.appendChild(new Option(name, id));
+    }
+    // re-enable the list
+    list.disabled = false;
+    if (list.value) {
+      self.load_versions(parseInt(list.value, 10));
+    }
+  }, false);
+  request.open("GET", url, true);
+  request.send();
+};
+
+SequenceInput.prototype.load_versions = function(listing_id) {
+  "use strict";
+  var request, url, i, list, optgroup;
+  // so we can access in the inner function
+  list = this.db_version;
+  // disable until update completes
+  list.disabled = true;
+  optgroup = list.getElementsByTagName("optgroup")[0];
+  // clear previous values
+  while (optgroup.childNodes.length > 0) {
+    optgroup.removeChild(optgroup.lastChild);
+  }
+  // now send the request
+  url = "../db/sequences?listing=" + listing_id;
+  request = new XMLHttpRequest();
+  request.addEventListener("load", function(evt) {
+    var xml_doc, versions, all_v, version, i, id, name, alphabets;
+    xml_doc = request.responseXML;
+    versions = xml_doc.firstChild;
+    // add the other options
+    all_v = versions.getElementsByTagName("v");
+    for (i = 0; i < all_v.length; i++) {
+      version = all_v[i];
+      id = version.getAttribute("i");
+      name = version.getAttribute("n");
+      //alphabets = version.getAttribute("a");
+      optgroup.appendChild(new Option(name, id));
+    }
+    // re-enable the list
+    list.disabled = false;
+  }, false);
+  request.open("GET", url, true);
+  request.send();
 };
 
 SequenceInput.prototype.validate = function() {
@@ -873,9 +862,10 @@ SequenceInput.activate = function(container) {
   var text_surround, text_indicator, text_control, text_area, text_backdrop, text_popup;
   var file_surround, file_indicator, file_input, file_popup;
   var text_dbh, file_dbh;
+  var db_listing, db_version;
   var controler;
   // make sure this hasn't been activated yet
-  if (/\bactive\b/.test(container.className)) return;
+  if (/\bactive\b/.test(container.className)) throw new Error("Already activated!");
   // lookup relevent components
   source = container.querySelector(".sequence_source");
   // get the text related parts
@@ -890,11 +880,15 @@ SequenceInput.activate = function(container) {
   file_indicator = file_surround.querySelector("span.indicator");
   file_input = file_surround.querySelector("input");
   file_popup = file_surround.querySelector("div.popup");
+  // get the database related parts
+  db_listing = container.querySelector("select.sequence_db.listing");
+  db_version = container.querySelector("select.sequence_db.version");
   // setup
   text_dbh = new FastaDBH(text_surround, text_indicator, text_popup, fasta_options);
   file_dbh = new FastaDBH(file_surround, file_indicator, file_popup, fasta_options);
 
-  controler = new SequenceInput(container, text_area, text_backdrop, text_dbh, file_input, file_dbh);
+  controler = new SequenceInput(container, text_area, text_backdrop, text_dbh,
+      file_input, file_dbh, db_listing, db_version);
   controler.set_source(source.value);
   controler.text_update();
   controler.file_update();
@@ -910,5 +904,11 @@ SequenceInput.activate = function(container) {
   file_input.addEventListener('change', function() {
     controler.file_update();
   }, false);
+  // detect db changes
+  if (db_listing != null) {
+    db_listing.addEventListener('change', function() {
+      controler.load_versions(parseInt(db_listing.value, 10));
+    }, false);
+  }
   return controler;
 };
