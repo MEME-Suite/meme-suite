@@ -318,7 +318,7 @@ public abstract class SequenceProcessor implements Callable<Void> {
   protected boolean unpackSequences(Source genome) throws IOException, InterruptedException {
     logger.log(Level.INFO, "Unpacking sequences for " + genome);
     progress.setTask("Unpacking sequences for " + genome, 0, -1);
-    File sequenceFile = new File(dbDir, genome.getNamePrefix() + ext(genome.getSequenceAlphabet()));
+    File sequenceFile = new File(dbDir, genome.getNamePrefix() + ext(genome.guessAlphabet()));
     OutputStream sequenceOut = null;
     try {
       sequenceOut = new BufferedOutputStream(new FileOutputStream(sequenceFile));
@@ -459,7 +459,7 @@ public abstract class SequenceProcessor implements Callable<Void> {
       ps = connection.prepareStatement(INSERT_SEQUENCE_FILE);
       ps.setInt(1, genome.getRetrieverId());
       ps.setLong(2, listingId);
-      ps.setInt(3, genome.getSequenceAlphabet().toInt());
+      ps.setInt(3, genome.guessAlphabet().toInt());
       ps.setLong(4, genome.getSequenceEdition());
       ps.setString(5, genome.getSequenceVersion());
       ps.setString(6, genome.getSequenceDescription());

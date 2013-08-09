@@ -14,7 +14,6 @@ public interface Source extends SequenceInfo {
   public String getCategoryName();
   public String getListingName();
   public String getListingDescription();
-  public Alphabet getSequenceAlphabet();
   public long getSequenceEdition();
   public String getSequenceVersion();
   public String getSequenceDescription();

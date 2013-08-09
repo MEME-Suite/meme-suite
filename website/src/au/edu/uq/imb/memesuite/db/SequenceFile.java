@@ -1,7 +1,6 @@
 package au.edu.uq.imb.memesuite.db;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
-import au.edu.uq.imb.memesuite.data.SequenceInfo;
 import au.edu.uq.imb.memesuite.data.SequenceSource;
 
 /**
@@ -52,10 +51,6 @@ public class SequenceFile implements SequenceSource {
     return version;
   }
 
-  public Alphabet getAlphabet() {
-    return alphabet;
-  }
-
   public String getDescription() {
     return description;
   }
@@ -66,6 +61,11 @@ public class SequenceFile implements SequenceSource {
 
   public String getBackgroundName() {
     return fileBg;
+  }
+
+  @Override
+  public Alphabet guessAlphabet() {
+    return alphabet;
   }
 
   @Override

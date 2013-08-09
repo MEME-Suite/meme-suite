@@ -17,7 +17,7 @@ public class SequenceVersion {
     this.edition = edition;
     this.version = version;
     for (SequenceFile file : sequenceFiles) {
-      sequenceFileMap.put(file.getAlphabet(), file);
+      sequenceFileMap.put(file.guessAlphabet(), file);
     }
   }
 

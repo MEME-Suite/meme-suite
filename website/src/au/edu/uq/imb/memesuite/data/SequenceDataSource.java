@@ -7,7 +7,7 @@ import java.io.File;
 /**
  * This class describes a sequence file as a data source
  */
-public class SequenceDataSource extends NamedFileDataSource {
+public class SequenceDataSource extends NamedFileDataSource implements SequenceSource {
   private SequenceStats stats;
 
   /**
@@ -20,59 +20,43 @@ public class SequenceDataSource extends NamedFileDataSource {
     this.stats = stats;
   }
 
-  /**
-   * Return the alphabet used by the sequences in the file.
-   * @return The alphabet used by the sequences
-   */
-  public Alphabet getAlphabet() {
+  @Override
+  public Alphabet guessAlphabet() {
     return this.stats.guessAlphabet();
   }
 
-  /**
-   * Return the number of sequences in the file.
-   * @return The number of sequences
-   */
-  public long getCount() {
+  @Override
+  public long getSequenceCount() {
     return this.stats.getSequenceCount();
   }
 
-  /**
-   * Return the total number of bases (nucleotides or peptides) in the file.
-   * @return The total number of bases
-   */
-  public long getTotal() {
+  @Override
+  public long getTotalLength() {
     return this.stats.getTotalLength();
   }
 
-  /**
-   * Return the length of the shortest sequence in the file.
-   * @return The length of the shortest sequence
-   */
-  public long getMin() {
+  @Override
+  public long getMinLength() {
     return this.stats.getMinLength();
   }
 
-  /**
-   * Return the length of the longest sequence in the file.
-   * @return The length of the longest sequence
-   */
-  public long getMax() {
+  @Override
+  public long getMaxLength() {
     return this.stats.getMaxLength();
   }
 
-  /**
-   * Return the average sequence length
-   * @return The average sequence length
-   */
-  public double getAverage() {
+  @Override
+  public double getAverageLength() {
     return this.stats.getAverageLength();
   }
 
-  /**
-   * Return the standard deviation from the average length
-   * @return The standard deviation from the average length
-   */
-  public double getStandardDeviation() {
+  @Override
+  public double getStandardDeviationLength() {
     return this.stats.getStandardDeviationLength();
+  }
+
+  @Override
+  public boolean isDatabase() {
+    return false;
   }
 }

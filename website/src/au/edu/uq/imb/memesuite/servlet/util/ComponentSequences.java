@@ -1,7 +1,9 @@
 package au.edu.uq.imb.memesuite.servlet.util;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.SequenceDataSource;
 import au.edu.uq.imb.memesuite.data.SequenceSource;
+import au.edu.uq.imb.memesuite.data.SequenceStats;
 import au.edu.uq.imb.memesuite.db.SequenceDBList;
 import au.edu.uq.imb.memesuite.db.SequenceFile;
 import au.edu.uq.imb.memesuite.io.fasta.FastaException;
@@ -16,10 +18,8 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.Part;
 import java.io.*;
-import java.nio.charset.MalformedInputException;
 import java.sql.SQLException;
 import java.util.EnumSet;
-import java.util.logging.Logger;
 
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
@@ -38,8 +38,6 @@ public class ComponentSequences {
   private boolean loadDBs;
   private String registerFn;
   private DefaultOption defaultOption;
-
-  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.component.sequence");
 
   public static enum DefaultOption {
     TEXT,
@@ -190,30 +188,40 @@ public class ComponentSequences {
     return tmplSequences.getSubtemplate("help").toSub();
   }
 
-  private SequenceSource parseFasta(SequenceSpec specification,
-      FileCoord.Name name, Reader reader, FeedbackHandler feedback)
-      throws ServletException, IOException {
-    File sequencesFile = null;
-    Writer writer = null;
-    try {
-      // read the sequences
-      sequencesFile = File.createTempFile("uploaded_sequences_", ".fa");
-      writer = new BufferedWriter(new OutputStreamWriter(
-          new FileOutputStream(sequencesFile), "UTF-8"));
-      FeedbackFastaWriter handler = new FeedbackFastaWriter(
-          feedback, description, writer, 100, 0, 0, specification.isWeightable(), stats);
-      try {
-        FastaParser.parse(reader, handler);
-      } catch (MalformedInputException e) {
-        feedback.whine("Bad encoding in the " + description + ": found byte sequence that is not valid UTF-8");
-      } catch (FastaException e) {
-        feedback.whine("FASTA format error in the " + description + ": " + e.getMessage());
-      }
-
-    } finally {
-
+  private boolean checkSpec(SequenceSpec spec, SequenceStats stats, FeedbackHandler feedback) {
+    boolean ok = true;
+    if (spec.getMinSeqs() > stats.getSequenceCount()) {
+      feedback.whine("Too few sequences for " + description);
+      ok = false;
+    } else if (spec.getMaxSeqs() != null && spec.getMaxSeqs() < stats.getSequenceCount()) {
+      feedback.whine("Too many sequences for " + description);
+      ok = false;
     }
-    return null;
+    if (spec.getMinLen() > stats.getMinLength()) {
+      feedback.whine(
+          "There are one or more sequences that are too short in the "
+          + description);
+      ok = false;
+    }
+    if (spec.getMaxLen() != null && spec.getMaxLen() < stats.getMaxLength()) {
+      feedback.whine(
+          "There are one or more sequences that are too long in the "
+          + description);
+      ok = false;
+    }
+    if (spec.getMaxTotal() != null && spec.getMaxTotal() < stats.getTotalLength()) {
+      feedback.whine(
+          "The combined length of all the sequences is to long in the "
+          + description);
+      ok = false;
+    }
+    if (!spec.isAllowedAlphabet(stats.guessAlphabet())) {
+      feedback.whine(
+          "The alphabet of the sequences seems to be " +
+          stats.guessAlphabet() + " but it is not one of the allowed alphabets");
+      ok = false;
+    }
+    return ok;
   }
 
   /**
@@ -225,7 +233,7 @@ public class ComponentSequences {
    * So what should happen if...
    * 1) An expected field is missing
    *    throw an exception and stop processing the request
-   * 2) Sequences have not been sent but they are required
+   * 2) Sequences have not been sent
    *    whine complaining about the missing sequences
    *    return null
    * 3) Sequences contain a syntax error
@@ -248,40 +256,45 @@ public class ComponentSequences {
    */
   public SequenceSource process(SequenceSpec specification, FileCoord.Name name,
       HttpServletRequest request, FeedbackHandler feedback) throws ServletException, IOException {
-    Reader reader;
     String source = paramRequire(request, prefix + "_source");
-    if (source.equals("text")) {
-      String typedSequences = paramRequire(request, prefix + "_text");
-      if (typedSequences.length() == 0) {
-        if (specification.isRequired()) {
-          feedback.whine("No " + description + " provided.");
-        }
+    if (source.equals("text") || source.equals("file") || source.equals("embed")) {
+      // get the reader from the part and use the file name if possible
+      Part part = request.getPart(prefix + "_" + source);
+      if (part == null || part.getSize() == 0) {
+        feedback.whine("No " + description + " provided.");
         return null; // no sequences submitted
       }
-      return parseFasta(specification, name, new StringReader(typedSequences), feedback);
-    } else if (source.equals("file")) {
-      // get the reader from the file part and use the file name if possible
-      Part filePart = request.getPart(prefix + "_file");
-      if (filePart == null || filePart.getSize() == 0) {
-        if (specification.isRequired()) {
-          feedback.whine("No " + description + " provided.");
+      if (source.equals("file")) name.setOriginalName(getPartFilename(part));
+      SequenceStats statistics = null;
+      InputStream in = null;
+      File file = null;
+      OutputStream out = null;
+      boolean success = false;
+      try {
+        in  = new BufferedInputStream(part.getInputStream());
+        file = File.createTempFile("uploaded_sequences_", ".fa");
+        out = new BufferedOutputStream(new FileOutputStream(file));
+        FeedbackFastaWriter handler = new FeedbackFastaWriter(feedback, description, out);
+        FastaParser.parse(in, handler);
+        try {out.close();} finally {out = null;}
+        try {in.close();} finally {in = null;}
+        // check the statistics
+        statistics = handler.getStatsRecorder();
+        success = checkSpec(specification, statistics, feedback);
+      } catch (FastaException e) {
+        // ignore
+      } finally {
+        closeQuietly(in);
+        closeQuietly(out);
+        if (file != null && !success) {
+          if (!file.delete()) file.deleteOnExit();
         }
-        return null; // no sequences submitted
       }
-      name.setOriginalName(getPartFilename(filePart));
-      return parseFasta(specification, name, new BufferedReader(
-          new InputStreamReader(filePart.getInputStream(), "UTF-8")), feedback);
-    } else if (source.equals("embed")) {
-      String embeddedSequences = paramRequire(request, prefix + "_embed");
-      if (embeddedSequences.length() == 0) {
-        if (specification.isRequired()) {
-          feedback.whine("No " + description + " provided.");
-        }
-        return null; //no sequences submitted
-      }
-      return parseFasta(specification, name, new StringReader(embeddedSequences), feedback);
+      if (success) return new SequenceDataSource(file, name, statistics);
+      return null;
     } else { // database
       long listingId, edition;
+      EnumSet<Alphabet> alphabets = specification.getAllowedAlphabets();
       Alphabet alphabet;
       if (alphabets.size() != 1) {
         throw new ServletException("Expected only one allowed alphabet!");
@@ -298,14 +311,14 @@ public class ComponentSequences {
         throw new ServletException("Expected the version ID to be a number", e);
       }
       // now get a sequence database that matches the listing, version and alphabet
-      SequenceFile dbFile = null;
+      SequenceFile dbFile;
       try {
         dbFile = db.getSequenceFile(listingId, edition, alphabet);
       } catch (SQLException e) {
         throw new ServletException(e);
       }
       if (dbFile == null) {
-        feedback.whine("There is no " + alphabet + " variant of that database");
+        feedback.whine("There is no " + alphabet + " variant of that database for the " + description);
       }
       return dbFile;
     }

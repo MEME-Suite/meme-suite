@@ -2,13 +2,11 @@ package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.data.SequenceDataSource;
-import au.edu.uq.imb.memesuite.servlet.util.ComponentFooter;
+import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import au.edu.uq.imb.memesuite.util.FileCoord;
-import au.edu.uq.imb.memesuite.servlet.util.FeedbackHandler;
-import au.edu.uq.imb.memesuite.servlet.util.SequenceSpec;
 
 import java.io.*;
 import java.util.*;
@@ -23,6 +21,12 @@ import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 public class Dreme extends SubmitJob<Dreme.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplVerify;
+  private ComponentHeader header;
+  private ComponentSequences sequences;
+  private ComponentSequences control;
+  private ComponentJobDetails jobDetails;
+  private ComponentAdvancedOptions advancedOptions;
+  private ComponentSubmitReset submitReset;
   private ComponentFooter footer;
   
   protected static class Data {
@@ -43,16 +47,31 @@ public class Dreme extends SubmitJob<Dreme.Data> {
   public void init() throws ServletException {
     super.init();
     // load the template
-    HTMLTemplateCache cache = (HTMLTemplateCache)this.getServletContext().getAttribute("au.edu.uq.imb.memesuite.cache");
+    ServletContext context = this.getServletContext();
+    HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute("au.edu.uq.imb.memesuite.cache");
     this.tmplMain = cache.loadAndCache("/WEB-INF/templates/dreme.tmpl");
     this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/dreme_verify.tmpl");
+    header = new ComponentHeader(cache, version, tmplMain.getSubtemplate("header"));
+    sequences = new ComponentSequences(cache, tmplMain.getSubtemplate("sequences"), null);
+    control = new ComponentSequences(cache, tmplMain.getSubtemplate("control"), null);
+    jobDetails = new ComponentJobDetails(cache);
+    advancedOptions = new ComponentAdvancedOptions(cache);
+    submitReset = new ComponentSubmitReset(cache);
     footer = new ComponentFooter(cache, version, contact, devContact);
   }
 
   @Override
   protected void displayForm(HttpServletRequest request, HttpServletResponse response) throws IOException {
     HTMLSub main = this.tmplMain.toSub();
-    main.set("version", this.version);
+    main.set("help", new HTMLSub[]{header.getHelp(), sequences.getHelp(),
+        jobDetails.getHelp(), advancedOptions.getHelp(), submitReset.getHelp(),
+        footer.getHelp()});
+    main.set("header", header.getComponent());
+    main.set("sequences", sequences.getComponent());
+    main.set("control", control.getComponent());
+    main.set("job_details", jobDetails.getComponent());
+    main.set("advanced_options", advancedOptions.getComponent());
+    main.set("submit_reset", submitReset.getComponent());
     main.set("footer", footer.getComponent());
     response.setContentType("text/html");
     main.output(response.getWriter());
@@ -80,13 +99,10 @@ public class Dreme extends SubmitJob<Dreme.Data> {
       // get the description
       data.description = paramDescription(request, "description");
       // get the positive sequences
-      data.posSeq = paramSequences(feedback, "sequences", request,
-          "use_pasted", "pasted_sequences", "sequences", posSeqName, spec);
+      data.posSeq = (SequenceDataSource)sequences.process(spec, posSeqName, request, feedback);
       // get the discriminative sequences
       if (paramBool(request, "discr")) {
-        data.negSeq = paramSequences(feedback, "control sequences",
-            request, "use_discr_pasted", "discr_pasted_sequences",
-            "discr_sequences", negSeqName, spec);
+        data.negSeq = (SequenceDataSource)control.process(spec, negSeqName, request, feedback);
       }
       // E-value threshold
       data.ethresh = paramNumber(feedback, "<i>E</i>-value threshold", request,

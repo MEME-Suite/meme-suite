@@ -2,13 +2,11 @@ package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.data.SequenceDataSource;
-import au.edu.uq.imb.memesuite.servlet.util.ComponentFooter;
+import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import au.edu.uq.imb.memesuite.util.FileCoord;
-import au.edu.uq.imb.memesuite.servlet.util.FeedbackHandler;
-import au.edu.uq.imb.memesuite.servlet.util.SequenceSpec;
 
 import java.io.*;
 import java.util.*;
@@ -23,6 +21,11 @@ import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 public class Glam2 extends SubmitJob<Glam2.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplVerify;
+  private ComponentHeader header;
+  private ComponentSequences sequences;
+  private ComponentJobDetails jobDetails;
+  private ComponentAdvancedOptions advancedOptions;
+  private ComponentSubmitReset submitReset;
   private ComponentFooter footer;
   
   protected static class Data {
@@ -52,16 +55,29 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
   public void init() throws ServletException {
     super.init();
     // load the template
-    HTMLTemplateCache cache = (HTMLTemplateCache)this.getServletContext().getAttribute("au.edu.uq.imb.memesuite.cache");
+    ServletContext context = this.getServletContext();
+    HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute("au.edu.uq.imb.memesuite.cache");
     this.tmplMain = cache.loadAndCache("/WEB-INF/templates/glam2.tmpl");
     this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/glam2_verify.tmpl");
+    header = new ComponentHeader(cache, version, tmplMain.getSubtemplate("header"));
+    sequences = new ComponentSequences(cache, tmplMain.getSubtemplate("sequences"), null);
+    jobDetails = new ComponentJobDetails(cache);
+    advancedOptions = new ComponentAdvancedOptions(cache);
+    submitReset = new ComponentSubmitReset(cache);
     footer = new ComponentFooter(cache, version, contact, devContact);
   }
 
   @Override
   protected void displayForm(HttpServletRequest request, HttpServletResponse response) throws IOException {
     HTMLSub main = this.tmplMain.toSub();
-    main.set("version", this.version);
+    main.set("help", new HTMLSub[]{header.getHelp(), sequences.getHelp(),
+        jobDetails.getHelp(), advancedOptions.getHelp(), submitReset.getHelp(),
+        footer.getHelp()});
+    main.set("header", header.getComponent());
+    main.set("sequences", sequences.getComponent());
+    main.set("job_details", jobDetails.getComponent());
+    main.set("advanced_options", advancedOptions.getComponent());
+    main.set("submit_reset", submitReset.getComponent());
     main.set("footer", footer.getComponent());
     response.setContentType("text/html");
     main.output(response.getWriter());
@@ -90,8 +106,7 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
       // get the description
       data.description = paramDescription(request, "description");
       // get the positive sequences
-      data.seq = paramSequences(feedback, "sequences", request,
-          "use_pasted", "pasted_sequences", "sequences", posSeqName, spec);
+      data.seq = (SequenceDataSource)sequences.process(spec, posSeqName, request, feedback);
       // get the minimum aligned sequences
       data.minAlignedSeqs = paramInteger(feedback, "minimum aligned sequences",
           request, "min_seqs", 2, null, 2);
@@ -179,7 +194,7 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
   @Override
   protected String generateCommand(Data data) {
     StringBuilder args = new StringBuilder();
-    addArgs(args, "-alpha", argAlpha(data.seq.getAlphabet()),
+    addArgs(args, "-alpha", argAlpha(data.seq.guessAlphabet()),
         "-min_seqs", data.minAlignedSeqs,
         "-min_cols", data.minAlignedCols,
         "-max_cols", data.maxAlignedCols,
@@ -190,7 +205,7 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
         "-no_del_pseudo", data.noDeletePseudo,
         "-ins_pseudo", data.insertPseudo,
         "-no_ins_pseudo", data.noInsertPseudo);
-    if (!data.norc && data.seq.getAlphabet() != Alphabet.PROTEIN) {
+    if (!data.norc && data.seq.guessAlphabet() != Alphabet.PROTEIN) {
       addArgs(args, "-rev_comp");
     }
     if (data.embed) addArgs(args, "-embed");

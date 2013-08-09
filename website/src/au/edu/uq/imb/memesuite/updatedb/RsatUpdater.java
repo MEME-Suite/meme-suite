@@ -252,7 +252,7 @@ public class RsatUpdater extends SequenceUpdater {
     }
 
     @Override
-    public Alphabet getSequenceAlphabet() {
+    public Alphabet guessAlphabet() {
       return Alphabet.DNA;
     }
 

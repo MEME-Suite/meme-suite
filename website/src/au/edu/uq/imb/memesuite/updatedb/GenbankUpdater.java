@@ -263,7 +263,7 @@ public class GenbankUpdater extends SequenceUpdater {
     }
 
     @Override
-    public Alphabet getSequenceAlphabet() {
+    public Alphabet guessAlphabet() {
       return alphabet;  //To change body of implemented methods use File | Settings | File Templates.
     }
 

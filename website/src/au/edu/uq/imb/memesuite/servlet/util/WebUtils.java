@@ -1,29 +1,18 @@
 package au.edu.uq.imb.memesuite.servlet.util;
 
-import au.edu.uq.imb.memesuite.servlet.util.helper.FeedbackFastaWriter;
 import au.edu.uq.imb.memesuite.data.NamedFileDataSource;
-import au.edu.uq.imb.memesuite.data.SequenceDataSource;
-import au.edu.uq.imb.memesuite.data.SequenceStats;
-import au.edu.uq.imb.memesuite.io.fasta.FastaException;
-import au.edu.uq.imb.memesuite.io.fasta.FastaParser;
 import au.edu.uq.imb.memesuite.util.FileCoord;
 
-import java.io.*;
-
-import java.nio.charset.MalformedInputException;
-
-import java.text.NumberFormat;
-import java.text.ParseException;
-
-import java.util.Locale;
-import java.util.Map;
-import java.util.regex.Pattern;
-import java.util.regex.Matcher;
-
 import javax.servlet.ServletException;
-
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.Part;
+import java.io.*;
+import java.text.NumberFormat;
+import java.text.ParseException;
+import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 
 public class WebUtils {
@@ -329,106 +318,6 @@ public class WebUtils {
       }
     }
     return defaultValue;
-  }
-
-  /**
-   * Reads sequences from the end user, validates them, calculates statistics,
-   * saves them locally and creates a datasource.
-   * <b>Warning</b> - this will only work if you have setup the web.xml to
-   * support multipart-config or used the <code>@MultipartConfig</code>
-   * annotation on your servlet!
-   * @param feedback A handler object for feedback intended for the end-user
-   * @param description A description of the sequences which identify it to
-   * the end-user
-   * @param request The servlet request object
-   * @param paramUsePasted A boolean parameter which sets the source
-   * @param paramPasted A parameter which contains pasted sequence data
-   * @param partFile A form part which contains a file of sequence data
-   * @param name A name coordinated with all the other file names
-   * @return A datasource with additional information about the contained
-   * sequences or null if the sequences contain errors
-   * @throws ServletException If needed data can't be accessed.
-   */
-  public static SequenceDataSource paramSequences(
-      FeedbackHandler feedback, String description, HttpServletRequest request,
-      String paramUsePasted, String paramPasted, String partFile,
-      FileCoord.Name name, SequenceSpec spec) throws ServletException, IOException {
-    Reader reader = null;
-    Writer writer = null;
-    File sequencesFile = null;
-    boolean error = true;
-    SequenceStats stats = new SequenceStats();
-    try {
-      // check if we should be using the pasted sequences
-      if (paramBool(request, paramUsePasted)) {
-        // get the reader from the pasted sequences and use the default name
-        String pastedData = paramRequire(request, paramPasted);
-        if (pastedData.length() == 0) {
-          if (spec.isRequired()) {
-            feedback.whine("No " + description + " provided.");
-          }
-          return null;
-        }
-        reader = new StringReader(pastedData);
-      } else {
-        // get the reader from the file part and use the file name if possible
-        Part filePart = request.getPart(partFile);
-        if (filePart == null || filePart.getSize() == 0) {
-          if (spec.isRequired()) {
-            feedback.whine("No " + description + " provided.");
-          }
-          return null;
-        }
-        name.setOriginalName(getPartFilename(filePart));
-        reader = new BufferedReader(new InputStreamReader(filePart.getInputStream(), "UTF-8"));
-      }
-      sequencesFile = File.createTempFile("uploaded_sequences_", ".fa");
-      writer = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(sequencesFile), "UTF-8"));
-      FeedbackFastaWriter handler = new FeedbackFastaWriter(
-          feedback, description, writer, 100, 0, 0, spec.isWeightable(), stats);
-      try {
-        FastaParser.parse(reader, handler);
-      } catch (MalformedInputException e) {
-        feedback.whine("Bad encoding in the " + description + ": found byte sequence that is not valid UTF-8");
-      } catch (FastaException e) {
-        feedback.whine("FASTA format error in the " + description + ": " + e.getMessage());
-      }
-      writer.close();
-      reader.close();
-      error = false;
-    } finally {
-      closeQuietly(writer);
-      closeQuietly(reader);
-      if (error && sequencesFile != null) sequencesFile.delete();
-    }
-    // check the stats
-    if (spec.getMinSeqs() > stats.getSequenceCount()) {
-      feedback.whine("Too few sequences for " + description);
-    } else if (spec.getMaxSeqs() != null && spec.getMaxSeqs() < stats.getSequenceCount()) {
-      feedback.whine("Too many sequences for " + description);
-    }
-    if (spec.getMinLen() > stats.getMinLength()) {
-      feedback.whine(
-          "There are one or more sequences that are too short in the "
-          + description);
-    }
-    if (spec.getMaxLen() != null && spec.getMaxLen() < stats.getMaxLength()) {
-      feedback.whine(
-          "There are one or more sequences that are too long in the "
-          + description);
-    }
-    if (spec.getMaxTotal() != null && spec.getMaxTotal() < stats.getTotalLength()) {
-      feedback.whine(
-          "The combined length of all the sequences is to long in the "
-          + description);
-    }
-    if (!spec.isAllowedAlphabet(stats.guessAlphabet())) {
-      feedback.whine(
-          "The alphabet of the sequences seems to be " + 
-          stats.guessAlphabet() + " but it is not one of the allowed alphabets");
-    }
-    // create the return value
-    return new SequenceDataSource(sequencesFile, name, stats);
   }
 
   /**

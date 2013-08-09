@@ -3,6 +3,8 @@ package au.edu.uq.imb.memesuite.servlet;
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.data.NamedFileDataSource;
 import au.edu.uq.imb.memesuite.data.SequenceDataSource;
+import au.edu.uq.imb.memesuite.data.SequenceSource;
+import au.edu.uq.imb.memesuite.db.SequenceDBList;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
@@ -54,7 +56,8 @@ public class Meme extends SubmitJob<Meme.Data> {
   public void init() throws ServletException {
     super.init();
     // load the template
-    HTMLTemplateCache cache = (HTMLTemplateCache)this.getServletContext().getAttribute("au.edu.uq.imb.memesuite.cache");
+    ServletContext context = this.getServletContext();
+    HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute("au.edu.uq.imb.memesuite.cache");
     this.tmplMain = cache.loadAndCache("/WEB-INF/templates/meme.tmpl");
     this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/meme_verify.tmpl");
     header = new ComponentHeader(cache, version, tmplMain.getSubtemplate("header"));
@@ -101,20 +104,17 @@ public class Meme extends SubmitJob<Meme.Data> {
       // get the email
       data.email = paramEmail(feedback, request, "email", "email_confirm");
       // get the input sequences
-      data.posSeq = paramSequences(feedback, "sequences", request,
-          "use_pasted", "pasted_sequences", "sequences", posSeqName, spec);
+      data.posSeq = (SequenceDataSource)sequences.process(spec, posSeqName, request, feedback);
       // get the discriminative sequences
       if (paramBool(request, "discr")) {
         if (data.posSeq != null) {
-          if (data.posSeq.getAlphabet() == Alphabet.PROTEIN) {
+          if (data.posSeq.guessAlphabet() == Alphabet.PROTEIN) {
             spec.setAllowedAlphabets(EnumSet.of(Alphabet.PROTEIN));
           } else {
             spec.setAllowedAlphabets(EnumSet.of(Alphabet.DNA, Alphabet.RNA));
           }
         }
-        data.negSeq = paramSequences(feedback, "control sequences",
-            request, "use_discr_pasted", "discr_pasted_sequences",
-            "discr_sequences", negSeqName, spec);
+        data.negSeq = (SequenceDataSource)control.process(spec, negSeqName, request, feedback);
       }
       // get the site distribution mode
       data.mode = paramChoice(request, "dist", "zoops", "oops", "anr");
@@ -177,8 +177,10 @@ public class Meme extends SubmitJob<Meme.Data> {
   protected HTMLSub generateMessage(Data data) {
     HTMLSub verify = this.tmplVerify.toSub();
     setOptionalValue(verify, "description", data.description);
-    verify.set("seqs_orig_name", data.posSeq.getOriginalName());
-    setOptionalValue(verify, "negs_orig_name", (data.negSeq != null ? data.negSeq.getOriginalName() : null));
+      verify.set("seqs_orig_name", data.posSeq.getOriginalName());
+    if (data.negSeq != null) {
+      setOptionalValue(verify, "negs_orig_name", data.negSeq.getOriginalName());
+    }
     verify.empty("zoops", "oops", "anr").reset(data.mode);
     verify.set("nmotifs", data.nMotifs);
     setOptionalValue(verify, "minsites", data.minSites);
@@ -197,7 +199,7 @@ public class Meme extends SubmitJob<Meme.Data> {
   @Override
   protected String generateCommand(Data data) {
     StringBuilder args = new StringBuilder();
-    addArgs(args, "-alpha", argAlpha(data.posSeq.getAlphabet()),
+    addArgs(args, "-alpha", argAlpha(data.posSeq.guessAlphabet()),
         "-mod", data.mode, "-nmotifs", data.nMotifs, "-minw", data.minWidth,
         "-maxw", data.maxWidth);
     if (data.minSites != null) addArgs(args, "-minsites", data.minSites);

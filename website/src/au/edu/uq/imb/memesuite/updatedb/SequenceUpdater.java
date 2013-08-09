@@ -106,7 +106,7 @@ public abstract class SequenceUpdater implements Callable<Void> {
           exact ? SELECT_SEQUENCE_FILE_BY_INFO : SELECT_SEQUENCE_FILES_BY_INFO_NEWER);
       statement.setString(1, genome.getCategoryName());
       statement.setString(2, genome.getListingName());
-      statement.setInt(3, genome.getSequenceAlphabet().toInt());
+      statement.setInt(3, genome.guessAlphabet().toInt());
       statement.setLong(4, genome.getSequenceEdition() - delta);
       ResultSet resultSet = statement.executeQuery();
       if (resultSet.next()) {

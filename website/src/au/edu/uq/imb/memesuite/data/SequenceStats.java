@@ -34,14 +34,14 @@ public final class SequenceStats implements SequenceInfo {
 
   /**
    * Process the sequence and update the statistics
-   * @param buffer a character buffer containing the complete sequence
+   * @param data a raw UTF-8 encoded buffer containing the complete sequence
    * @param start the start index of the sequence in the buffer
    * @param length the length of the sequence in the buffer
-   * @see #addSeqPart(char[], int, int)
+   * @see #addSeqPart(byte[], int, int)
    * @see #endSeq()
    */
-  public void addSeq(char[] buffer, int start, int length) {
-    this.addSeqPart(buffer, start, length);
+  public void addSeq(byte[] data, int start, int length) {
+    this.addSeqPart(data, start, length);
     this.endSeq();
   }
 
@@ -69,17 +69,17 @@ public final class SequenceStats implements SequenceInfo {
   /**
    * Add part of a sequence to be processed.
    * When the full sequence has been process with this method endSeq should be called.
-   * @param buffer a character buffer containing part of a sequence
-   * @param start the start index of the part of the sequence in the character buffer
+   * @param data a raw UTF-8 encoded buffer containing part of a sequence
+   * @param start the start index of the part of the sequence in the buffer
    * @param length the length of the sequence part in the buffer
    * @see #endSeq()
    */
-  public void addSeqPart(char[] buffer, int start, int length) {
+  public void addSeqPart(byte[] data, int start, int length) {
     if (this.frozen) throw new IllegalStateException("SequenceStats is frozen.");
     this.seqLength += length;
     int end = start + length;
     for (int i = start; i < end; i++) {
-      char l = buffer[i];
+      byte l = data[i];
       if (l >= 'A' && l <= 'Z') {
         this.lnum[l - 'A']++;
       } else if (l >= 'a' && l <= 'z') {
@@ -91,7 +91,7 @@ public final class SequenceStats implements SequenceInfo {
   }
 
   /**
-   * Complete processing of a sequence and update the stastics to include the sequence.
+   * Complete processing of a sequence and update the statistics to include the sequence.
    */
   public void endSeq() {
     if (this.frozen) throw new IllegalStateException("SequenceStats is frozen.");

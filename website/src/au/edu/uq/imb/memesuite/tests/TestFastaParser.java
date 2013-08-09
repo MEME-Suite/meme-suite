@@ -6,10 +6,7 @@ import org.junit.*;
 import org.junit.runner.RunWith;
 import org.junit.runners.JUnit4;
 
-import java.io.IOException;
-import java.io.Reader;
-import java.io.StringReader;
-import java.io.StringWriter;
+import java.io.*;
 import java.util.List;
 import java.util.ArrayList;
 
@@ -29,11 +26,11 @@ public class TestFastaParser {
 
   @Test
   public void testEmptyFasta() throws IOException, FastaException {
-    Reader source = new StringReader(EMPTY_FASTA_IN);
-    StringWriter sink = new StringWriter();
+    InputStream source = new ByteArrayInputStream(EMPTY_FASTA_IN.getBytes("UTF-8"));
+    ByteArrayOutputStream sink = new ByteArrayOutputStream();
     FeedbackRecorder feedback = new FeedbackRecorder();
     SequenceStats stat = new SequenceStats();
-    FeedbackFastaWriter writer = new FeedbackFastaWriter(feedback, "test", sink, 100, 0, 0, false, stat);
+    FeedbackFastaWriter writer = new FeedbackFastaWriter(feedback, "test", sink);
     // now do the parsing
     FastaParser.parse(source, writer);
     // now test the outputs
@@ -45,7 +42,7 @@ public class TestFastaParser {
     assertEquals(0.0, stat.getAverageLength(), 0.0);
     assertEquals(0.0, stat.getStandardDeviationLength(), 0.0);
     assertEquals(Alphabet.PROTEIN, stat.guessAlphabet());
-    assertEquals(EMPTY_FASTA_OUT, sink.toString());
+    assertEquals(EMPTY_FASTA_OUT, sink.toString("UTF-8"));
   }
 
   private final String SINGLE_FASTA_IN = 
@@ -59,11 +56,11 @@ public class TestFastaParser {
 
   @Test
   public void testSingleFasta() throws IOException, FastaException {
-    Reader source = new StringReader(SINGLE_FASTA_IN);
-    StringWriter sink = new StringWriter();
+    InputStream source = new ByteArrayInputStream(SINGLE_FASTA_IN.getBytes("UTF-8"));
+    ByteArrayOutputStream sink = new ByteArrayOutputStream();
     FeedbackRecorder feedback = new FeedbackRecorder();
-    SequenceStats stat = new SequenceStats();
-    FeedbackFastaWriter writer = new FeedbackFastaWriter(feedback, "test", sink, 100, 0, 0, false, stat);
+    FeedbackFastaWriter writer = new FeedbackFastaWriter(feedback, "test", sink);
+    SequenceStats stat = writer.getStatsRecorder();
     // now do the parsing
     FastaParser.parse(source, writer);
     // now test the outputs
@@ -75,7 +72,7 @@ public class TestFastaParser {
     assertEquals(105.0, stat.getAverageLength(), 0.0);
     assertEquals(0.0, stat.getStandardDeviationLength(), 0.0);
     assertEquals(Alphabet.DNA, stat.guessAlphabet());
-    assertEquals(SINGLE_FASTA_OUT, sink.toString());
+    assertEquals(SINGLE_FASTA_OUT, sink.toString("UTF-8"));
   }
 
   private static class FeedbackRecorder implements FeedbackHandler {

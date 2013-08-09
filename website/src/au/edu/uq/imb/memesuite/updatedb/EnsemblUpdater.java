@@ -274,7 +274,7 @@ public class EnsemblUpdater extends SequenceUpdater {
     }
 
     @Override
-    public Alphabet getSequenceAlphabet() {
+    public Alphabet guessAlphabet() {
       return alphabet;
     }
 

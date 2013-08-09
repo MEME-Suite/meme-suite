@@ -17,6 +17,8 @@ import javax.xml.rpc.ServiceException;
 import javax.xml.rpc.Stub;
 
 import au.edu.uq.imb.memesuite.data.SequenceDataSource;
+import au.edu.uq.imb.memesuite.data.SequenceSource;
+import au.edu.uq.imb.memesuite.db.SequenceFile;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
@@ -96,16 +98,23 @@ public abstract class SubmitJob<E> extends HttpServlet {
   }
 
   protected static void setSequenceInfo(HTMLSub target, String section,
-      SequenceDataSource seq) {
+      SequenceSource seq) {
     if (seq != null) {
       HTMLSub sect = target.getSub(section);
-      if (sect.contains("name")) sect.set("name", seq.getName());
-      if (sect.contains("alphabet")) sect.set("alphabet", seq.getAlphabet().toString());
-      if (sect.contains("count")) sect.set("count", seq.getCount());
-      if (sect.contains("min")) sect.set("min", seq.getMin());
-      if (sect.contains("max")) sect.set("max", seq.getMax());
-      if (sect.contains("average")) sect.set("average", seq.getAverage());
-      if (sect.contains("total")) sect.set("total", seq.getTotal());
+      if (sect.contains("name")) {
+        if (seq instanceof SequenceDataSource) {
+          sect.set("name", ((SequenceDataSource)seq).getName());
+        } else if (seq instanceof SequenceFile) {
+           //TODO this would make more sense if it was the listing name
+          sect.set("name", ((SequenceFile)seq).getSequenceName());
+        }
+      }
+      if (sect.contains("alphabet")) sect.set("alphabet", seq.guessAlphabet().toString());
+      if (sect.contains("count")) sect.set("count", seq.getSequenceCount());
+      if (sect.contains("min")) sect.set("min", seq.getMinLength());
+      if (sect.contains("max")) sect.set("max", seq.getMaxLength());
+      if (sect.contains("average")) sect.set("average", seq.getAverageLength());
+      if (sect.contains("total")) sect.set("total", seq.getTotalLength());
     } else {
       target.empty(section);
     }
@@ -232,7 +241,7 @@ public abstract class SubmitJob<E> extends HttpServlet {
         WebUtils.closeQuietly(in);
       }
       
-      GSSCredential proxy = null;
+      GSSCredential proxy;
       ExtendedGSSManager manager = (ExtendedGSSManager) ExtendedGSSManager.getInstance();
       try {
         proxy = manager.createCredential(data,

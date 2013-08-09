@@ -1,11 +1,13 @@
 package au.edu.uq.imb.memesuite.io.fasta;
 
 import java.io.IOException;
-import java.io.Reader;
+import java.io.InputStream;
+
+import static au.edu.uq.imb.memesuite.io.fasta.FastaParseException.Reason.*;
 
 public class FastaParser {
-  private FastaHandler fh;
-  private Reader rd;
+  private FastaHandler out;
+  private InputStream in;
   // states
   private final ProcessStart STATE_START;
   private final ProcessName STATE_NAME;
@@ -16,18 +18,31 @@ public class FastaParser {
   // newline calculation
   private boolean prevNl;
   private boolean prevBegin;
-  private char prevChar;
+  private byte prevByte;
+  private int cLen; // codepoint length
+  private int cPos; // position in codepoint, first is 0
+  private int cVal; // codepoint
   // position in file
-  private int line;
-  private int column;
+  private long pos; // byte position, first byte is byte 0
+  private long line;
+  private long column;
   // current state
   private FastaState state;
   private int idOffset;
   private boolean weightsSeq;
+  
+  private static final int[] minimumCodepointValue = {
+      -1, // padding value, not used
+      0, // 1 byte used so no minimum 
+      0x7F, // 2 bytes, must use more than 7 bits 
+      0x7FF, // 3 bytes, must use more than 11 bits
+      0xFFFF, // 4 bytes, must use more than 16 bits 
+      0x1FFFFF, // 5 bytes, must use more than 21 bits
+      0x3FFFFFF}; // 6 bytes, must use more than 26 bits
 
-  protected FastaParser(Reader rd, FastaHandler fh) {
-    this.fh = fh;
-    this.rd = rd;
+  protected FastaParser(InputStream in, FastaHandler out) {
+    this.out = out;
+    this.in = in;
     this.STATE_START = new ProcessStart();
     this.STATE_NAME = new ProcessName();
     this.STATE_DESCRIPTION = new ProcessDescription();
@@ -37,80 +52,162 @@ public class FastaParser {
   }
 
   private void doParse() throws IOException, FastaException {
-    char[] data = new char[100];
+    byte[] data = new byte[100];
     int readCount;
     int offset;
     // setup so first character is at column 0 of line 0
-    this.prevNl = true;
-    this.prevBegin = false;
-    this.prevChar = '\000';
-    this.line = -1;
-    this.column = 0; // this could be anything, it will be reset to zero
-    // set the starting state
-    this.fh.startFasta();
-    this.state = this.STATE_START;
+    prevNl = true;
+    prevBegin = false;
+    prevByte = 0x0;
+    cLen = 0;
+    cPos = 1;
+    pos = -1;
+    line = -1;
+    column = 0; // this could be anything, it will be reset to zero
+    state = this.STATE_START;
     while (true) {
       offset = 0;
-      readCount = this.rd.read(data);
+      readCount = in.read(data);
       if (readCount == -1) break;
       while (offset < readCount) {
-        offset += this.state.process(data, offset, readCount - offset);
+        offset += state.process(data, offset, readCount - offset);
       }
     }
-    if (this.state != this.STATE_START) this.fh.endSequence();
-    this.fh.endFasta();
+    // Note: if your static code analysis tells you this is always false then it's wrong...
+    if (state != STATE_START) out.endSequence();
   }
 
-  public static void parse(Reader rd, FastaHandler fh) throws IOException, FastaException {
-    FastaParser fp = new FastaParser(rd, fh);
-    fp.doParse();
+  public static void parse(InputStream in, FastaHandler out) throws IOException, FastaException {
+    try {
+      // notify the handler that we're starting
+      out.startFasta();
+      // parse the file
+      FastaParser fp = new FastaParser(in, out);
+      fp.doParse();
+      // notify the handler that we're stopping
+      try { out.endFasta(); } finally { out = null; }
+      // close the file
+      try { in.close(); } finally { in = null; }
+    } finally {
+      // ensure everything is closed.
+      if (out != null) {
+        try {
+          out.endFasta();
+        } catch (IOException e) {/* ignore */
+        } catch (FastaException e) {/* ignore */ }
+      }
+      if (in != null) {
+        try {
+          in.close();
+        } catch (IOException e) { /* ignore */ }
+      }
+    }
   }
 
-  private void updateColumn(char currChar) {
-    boolean currNl = (currChar == '\r' || currChar == '\n');
-    boolean currBegin = false;
-    // see if the previous character was a newline
-    if (this.prevNl) {
-      // the previous character is a newline
-      // see what the current character is
-      if (!currNl) {
-        // not a newline, so line is incremented by previous newline
-        this.line++;
-        this.column = 0;
+  private void updateColumn(byte currByte) throws FastaException, IOException {
+    pos++;
+    if (cPos >= cLen) {
+      // update the line and column
+      boolean currNl = (currByte == '\r' || currByte == '\n');
+      boolean currBegin = false;
+      // see if the previous character was a newline
+      if (prevNl) {
+        // the previous character is a newline
+        // see what the current character is
+        if (!currNl) {
+          // not a newline, so line is incremented by previous newline
+          line++;
+          column = 0;
+        } else {
+          // current character is a newline, so line is only incremented if
+          // the previous is an identical newline or is not a newline beginning
+          if (currByte == prevByte || !prevBegin) {
+            line++;
+            column = 0;
+            // so by deduction the current character is a newline beginning
+            currBegin = true;
+          }
+        }
       } else {
-        // current character is a newline, so line is only increment if
-        // the previous is an identical character or is not a newline beginning
-        if (currChar == this.prevChar || !this.prevBegin) {
-          this.line++;
-          this.column = 0;
-          // so by deduction the current character is a newline begining
+        // previous character is not a newline so we can increment the column
+        column++;
+        if (currNl) {
+          // so by deduction the current character is a newline beginning
           currBegin = true;
         }
       }
+      prevByte = currByte;
+      prevNl = currNl;
+      prevBegin = currBegin;
+
+      //check the encoding
+      cPos = 1;
+      // should be a start byte
+      if ((currByte & 0x80) == 0) { // 0xxx xxxx  == ASCII == 7 bits
+        cLen = 1;
+        cVal = currByte & 0x7F;
+      } else if ((currByte & 0xE0) == 0xC0) { // 110x xxxx == 2 byte == 11 bits
+        cLen = 2;
+        cVal = (currByte & 0x1F) << 6;
+      } else if ((currByte & 0xF0) == 0xE0) { // 1110 xxxx == 3 bytes == 16 bits
+        cLen = 3;
+        cVal = (currByte & 0x0F) << 12;
+      } else if ((currByte & 0xF8) == 0xF0) { // 1111 0xxx == 4 bytes == 21 bits
+        cLen = 4;
+        cVal = (currByte & 0x07) << 18;
+      } else if ((currByte & 0xFC) == 0xF8) { // 1111 10xx == 5 bytes == 26 bits
+        cLen = 5;
+        cVal = (currByte & 0x03) << 24;
+      } else if ((currByte & 0xFE) == 0xFC) { // 1111 110x == 6 bytes == 31 bits
+        cLen = 6;
+        cVal = (currByte & 0x01) << 30;
+      } else { // Illegal Encoding!
+        cLen = 0;
+        if ((currByte & 0xC0) == 0x80) { // 10xx xxxx (not allowed here!)
+          out.error(new FastaParseException(pos, line, column, BAD_UTF8_ORPHAN_CONTINUATION_BYTE));
+        } else if (currByte == 0xFE || currByte == 0xFF) { // 1111 111x (not allowed!)
+          out.error(new FastaParseException(pos, line, column, BAD_UTF8_FE_OR_FF_BYTE));
+        }
+      }
     } else {
-      // previous character is not a newline so we can increment the column
-      this.column++;
-      if (currNl) {
-        // so by deduction the current character is a newline begining
-        currBegin = true;
+      cPos++;
+      // should be a continuation byte
+      if ((currByte & 0xC0) == 0x80) { // 10xx xxxx
+        // found a continuation byte
+        cVal |= (currByte & 0x3F) << (6 * (cLen - cPos - 1));
+        if (cPos == cLen && cVal <= minimumCodepointValue[cLen]) {
+          // codepoint uses more bytes than needed
+          out.error(new FastaParseException(pos - cLen + 1, line, column, BAD_UTF8_OVERLONG_ENCODING));
+        }
+      } else {
+        // non-continuation byte is encoding error!
+        out.error(new FastaParseException(pos - cPos + 1, line, column, BAD_UTF8_INCOMPLETE_ENCODING));
+        cPos = 1;
+        cLen = 0;
       }
     }
-    this.prevChar = currChar;
-    this.prevNl = currNl;
-    this.prevBegin = currBegin;
+  }
+
+  private boolean isASCIISpace(byte c) {
+    // this aims to match the isspace function in c
+    return (c == ' ' || c == '\f' || c == '\n' || c == '\r' || c == '\t' || c== '\013');
+  }
+
+  private void paramCheck(byte[] buffer, int start, int length) {
+    assert(buffer != null);
+    assert(start >= 0 && start <= buffer.length);
+    assert(length >= 0);
+    assert(start + length <= buffer.length);
   }
 
   private interface FastaState {
-    int process(char[] buffer, int start, int length) throws FastaException, IOException;
+    int process(byte[] buffer, int start, int length) throws FastaException, IOException;
   }
 
   private class ProcessStart implements FastaState {
     private boolean errorCharsBeforeStart;
-    public int process(char[] buffer, int start, int length) throws FastaException, IOException {
-      if (buffer == null) throw new NullPointerException("Buffer was not defined");
-      if (start < 0 || start > buffer.length) throw new IndexOutOfBoundsException("Bad start value");
-      if (length < 0) throw new IndexOutOfBoundsException("Bad length value");
-      if ((start + length) > buffer.length) throw new IndexOutOfBoundsException("Bad array range");
+    public int process(byte[] buffer, int start, int length) throws FastaException, IOException {
+      paramCheck(buffer, start, length);
       int end = start + length;
       int i;
       for (i = start; i < end; i++) {
@@ -121,10 +218,10 @@ public class FastaParser {
           FastaParser.this.idOffset = 0;
           FastaParser.this.weightsSeq = true; // start by assuming it is and disprove
           return i - start + 1;
-        } else if (!Character.isWhitespace(buffer[i])) {
+        } else if (!isASCIISpace(buffer[i])) {
           // there shouldn't be anything but whitespace before the first sequence
           if (!this.errorCharsBeforeStart) {
-            FastaParser.this.fh.error(new FastaParseException("Characters before sequence start."));
+            FastaParser.this.out.error(new FastaParseException(pos, line, column, TEXT_BEFORE_SEQUENCES));
             this.errorCharsBeforeStart = true;
           }
         }
@@ -135,17 +232,14 @@ public class FastaParser {
 
   private class ProcessName implements FastaState {
     public static final String WEIGHTS_ID = "WEIGHTS";
-    public int process(char[] buffer, int start, int length) throws FastaException, IOException {
-      if (buffer == null) throw new NullPointerException("Buffer was not defined");
-      if (start < 0 || start > buffer.length) throw new IndexOutOfBoundsException("Bad start value");
-      if (length < 0) throw new IndexOutOfBoundsException("Bad length value");
-      if ((start + length) > buffer.length) throw new IndexOutOfBoundsException("Bad array range");
+    public int process(byte[] buffer, int start, int length) throws FastaException, IOException {
+      paramCheck(buffer, start, length);
       int end = start + length;
       int i;
       for (i = start; i < end; i++) {
         FastaParser.this.updateColumn(buffer[i]);
         // look for the end of the name
-        if (Character.isWhitespace(buffer[i])) {
+        if (isASCIISpace(buffer[i])) {
           // pass the final bit of the name to the callback
           int len = i - start;
           // check to see if it is really a WEIGHTS section
@@ -160,23 +254,23 @@ public class FastaParser {
             }
 
             if (FastaParser.this.weightsSeq) {
-              FastaParser.this.fh.startWeights();
+              FastaParser.this.out.startWeights();
             } else {
-              FastaParser.this.fh.startSequence();
-              if (FastaParser.this.idOffset > 0) FastaParser.this.fh.identifier(
-                  WEIGHTS_ID.toCharArray(), 0, FastaParser.this.idOffset);
+              FastaParser.this.out.startSequence();
+              if (FastaParser.this.idOffset > 0) FastaParser.this.out.identifier(
+                  WEIGHTS_ID.getBytes("UTF-8"), 0, FastaParser.this.idOffset);
             }
           }
           FastaParser.this.idOffset += len;
           if (FastaParser.this.weightsSeq) {
             if (FastaParser.this.prevNl) {
-              FastaParser.this.fh.endWeights();
+              FastaParser.this.out.endWeights();
               FastaParser.this.state = FastaParser.this.STATE_POST_WEIGHTS;
             } else {
               FastaParser.this.state = FastaParser.this.STATE_WEIGHTS;
             }
           } else {
-            if (len > 0) FastaParser.this.fh.identifier(buffer, start, len);
+            if (len > 0) FastaParser.this.out.identifier(buffer, start, len);
             if (FastaParser.this.prevNl) {
               FastaParser.this.state = FastaParser.this.STATE_SEQUENCE;
             } else {
@@ -197,11 +291,11 @@ public class FastaParser {
           } else {
             FastaParser.this.weightsSeq = false;
           }
-          if (!FastaParser.this.weightsSeq) FastaParser.this.fh.startSequence();
+          if (!FastaParser.this.weightsSeq) FastaParser.this.out.startSequence();
         }
         FastaParser.this.idOffset += length;
         if (!FastaParser.this.weightsSeq) {
-          FastaParser.this.fh.identifier(buffer, start, length);
+          FastaParser.this.out.identifier(buffer, start, length);
         }
       }
       return length;
@@ -209,22 +303,19 @@ public class FastaParser {
   }
 
   private class ProcessDescription implements FastaState {
-    public int process(char[] buffer, int start, int length) throws FastaException, IOException {
-      if (buffer == null) throw new NullPointerException("Buffer was not defined");
-      if (start < 0 || start > buffer.length) throw new IndexOutOfBoundsException("Bad start value");
-      if (length < 0) throw new IndexOutOfBoundsException("Bad length value");
-      if ((start + length) > buffer.length) throw new IndexOutOfBoundsException("Bad array range");
+    public int process(byte[] buffer, int start, int length) throws FastaException, IOException {
+      paramCheck(buffer, start, length);
       int end = start + length;
       int i;
       for (i = start; i < end; i++) {
         FastaParser.this.updateColumn(buffer[i]);
         if (FastaParser.this.prevNl) {
-          if (i > start) FastaParser.this.fh.description(buffer, start, i - start);
+          if (i > start) FastaParser.this.out.description(buffer, start, i - start);
           FastaParser.this.state = FastaParser.this.STATE_SEQUENCE;
           return i - start + 1;
         }
       }
-      if (length > 0) FastaParser.this.fh.description(buffer, start, length);
+      if (length > 0) FastaParser.this.out.description(buffer, start, length);
       return length;
     }
   }
@@ -241,17 +332,14 @@ public class FastaParser {
       this.weightNaN = false;
       this.weightOutOfRange = false;
     }
-    public int process(char[] buffer, int start, int length) throws FastaException, IOException {
-      if (buffer == null) throw new NullPointerException("Buffer was not defined");
-      if (start < 0 || start > buffer.length) throw new IndexOutOfBoundsException("Bad start value");
-      if (length < 0) throw new IndexOutOfBoundsException("Bad length value");
-      if ((start + length) > buffer.length) throw new IndexOutOfBoundsException("Bad array range");
+    public int process(byte[] buffer, int start, int length) throws FastaException, IOException {
+      paramCheck(buffer, start, length);
       int end = start + length;
       int i;
       for (i = start; i < end; i++) {
         FastaParser.this.updateColumn(buffer[i]);
         // look for the end of the number
-        if (Character.isWhitespace(buffer[i])) {
+        if (isASCIISpace(buffer[i])) {
           if (this.numberBuffer.length() > 0) {
             double weight = 1;
             if (this.numberBuffer.length() <= 20) {
@@ -259,28 +347,28 @@ public class FastaParser {
                 weight = Double.valueOf(this.numberBuffer.toString());
                 if (weight <= 0 || weight > 1) {
                   if (!this.weightOutOfRange) {
-                    FastaParser.this.fh.error(new FastaParseException(
-                          "Sequence weights must be > 0 and <= 1."));
+                    FastaParser.this.out.error(
+                        new FastaParseException(pos, line, column, WEIGHTS_OUT_OF_RANGE));
                     this.weightOutOfRange = true;
                   }
                   weight = 1;
                 }
               } catch (NumberFormatException e) {
                 if (!this.weightNaN) {
-                  FastaParser.this.fh.error(new FastaParseException(
-                        "Sequence weights must be numbers.", e));
+                  FastaParser.this.out.error(
+                      new FastaParseException(pos, line, column, WEIGHTS_NAN, e));
                   this.weightNaN = true;
                 }
               }
             } else {
               if (!this.weightTooLong) {
-                FastaParser.this.fh.error(new FastaParseException(
-                      "Sequence weights must be less than 20 characters long."));
+                FastaParser.this.out.error(
+                    new FastaParseException(pos, line, column, WEIGHTS_BUFFER_OVERFLOW));
                 this.weightTooLong = true;
               }
             }
             // when there is something wrong with a weight it is set to 1
-            FastaParser.this.fh.weight(weight);
+            FastaParser.this.out.weight(weight);
             // clear the number
             this.numberBuffer.setLength(0);
           }
@@ -291,7 +379,7 @@ public class FastaParser {
           }
         }
         if (FastaParser.this.prevNl) {
-          if (i > start) FastaParser.this.fh.endWeights();
+          if (i > start) FastaParser.this.out.endWeights();
           FastaParser.this.state = FastaParser.this.STATE_POST_WEIGHTS;
           return i - start + 1;
         }
@@ -302,11 +390,8 @@ public class FastaParser {
 
   private class ProcessPostWeights implements FastaState {
     private boolean errorCharsPostWeights;
-    public int process(char[] buffer, int start, int length) throws FastaException, IOException {
-      if (buffer == null) throw new NullPointerException("Buffer was not defined");
-      if (start < 0 || start > buffer.length) throw new IndexOutOfBoundsException("Bad start value");
-      if (length < 0) throw new IndexOutOfBoundsException("Bad length value");
-      if ((start + length) > buffer.length) throw new IndexOutOfBoundsException("Bad array range");
+    public int process(byte[] buffer, int start, int length) throws FastaException, IOException {
+      paramCheck(buffer, start, length);
       int end = start + length;
       int i;
       for (i = start; i < end; i++) {
@@ -317,10 +402,11 @@ public class FastaParser {
           FastaParser.this.idOffset = 0;
           FastaParser.this.weightsSeq = true;
           return i - start + 1;
-        } else if (!Character.isWhitespace(buffer[i])) {
+        } else if (!isASCIISpace(buffer[i])) {
           // there shouldn't be anything but whitespace before the first sequence
           if (!this.errorCharsPostWeights) {
-            FastaParser.this.fh.error(new FastaParseException("Characters between weights and next sequence."));
+            FastaParser.this.out.error(
+                new FastaParseException(pos, line, column, WEIGHTS_HAVE_SEQUENCE));
             this.errorCharsPostWeights = true;
           }
         }
@@ -331,33 +417,28 @@ public class FastaParser {
 
   private class ProcessSequence implements FastaState {
     private boolean errorUnsupportedChars = false;
-    public int process(char[] buffer, int start, int length) throws FastaException, IOException {
-      if (buffer == null) throw new NullPointerException("Buffer was not defined");
-      if (start < 0 || start > buffer.length) throw new IndexOutOfBoundsException("Bad start value");
-      if (length < 0) throw new IndexOutOfBoundsException("Bad length value");
-      if ((start + length) > buffer.length) throw new IndexOutOfBoundsException("Bad array range");
+    public int process(byte[] buffer, int start, int length) throws FastaException, IOException {
+      paramCheck(buffer, start, length);
 
       int end = start + length;
       int i;
       int segStart = -1;
       for (i = start; i < end; i++) {
         FastaParser.this.updateColumn(buffer[i]);
-        char c = buffer[i];
+        byte c = buffer[i];
         if (FastaParser.this.column == 0 && c == '>') {
           // end this sequence and start a new one.
-          FastaParser.this.fh.endSequence();
+          FastaParser.this.out.endSequence();
           FastaParser.this.state = FastaParser.this.STATE_NAME;
           FastaParser.this.idOffset = 0;
           FastaParser.this.weightsSeq = true;
           return i - start + 1;
-        } else if (Character.isWhitespace(c)) {
+        } else if (isASCIISpace(c)) {
           if (segStart != -1) {
-            FastaParser.this.fh.sequence(buffer, segStart, i - segStart);
+            FastaParser.this.out.sequence(buffer, segStart, i - segStart);
             segStart = -1;
           }
-        } else if ((c >= 'a' && c <= 'z' && c != 'j') || 
-            (c >= 'A' && c <= 'Z' && c != 'J') || 
-            buffer[i] == '.' || buffer[i] == '-') {
+        } else if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '.' || c == '-') {
           // sequence data
           if (segStart == -1) {
             segStart = i;
@@ -365,17 +446,18 @@ public class FastaParser {
         } else {
           // unsupported characters
           if (segStart != -1) {
-            FastaParser.this.fh.sequence(buffer, segStart, i - segStart);
+            FastaParser.this.out.sequence(buffer, segStart, i - segStart);
             segStart = -1;
           }
           if (!this.errorUnsupportedChars) {
-            FastaParser.this.fh.error(new FastaParseException("Sequence data contains unsupported characters."));
+            FastaParser.this.out.error(
+                new FastaParseException(pos, line, column, SEQUENCE_UNSUPPORTED));
             this.errorUnsupportedChars = true;
           }
         }
       }
       if (segStart != -1) {
-        FastaParser.this.fh.sequence(buffer, segStart, length - (segStart - start));
+        FastaParser.this.out.sequence(buffer, segStart, length - (segStart - start));
       }
       return length;
     }

@@ -7,11 +7,13 @@
     <link rel="icon" type="image/png" href="../doc/images/memesuite_icon.png">
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css" />
     <link href="../css/fasta-debug.css" rel="stylesheet" type="text/css" />
+    <link href="../css/component_sequences.css" rel="stylesheet" type="text/css">
     <script src="../doc/js/menu-path.js"></script>
     <script src="../doc/js/menu.js"></script>
     <script src="../doc/js/utilities.js"></script>
     <script src="../js/site.js"></script>
     <script src="../js/fasta-debug.js"></script>
+    <script src="../js/component_sequences.js"></script>
     <script src="../js/dreme.js"></script>
   </head>
   <body onload="on_page_show();" onpageshow="if (event.persisted) on_page_show();">
@@ -87,30 +89,19 @@
     </div>
     <!-- Content Starts -->
     <div class="content_box">
-      <noscript>
-        <h1>MEME Suite</h1>
-        <p>The MEME Suite web application requires the use of JavaScript<br />
-        Javascript doesn't seem to be available on your browser.</p>
-      </noscript>
-      <div class="header">
-        <div class="header_logo">
-          <div class="prog_logo">
-            <img src="../doc/images/dreme_icon.png" alt="DREME Logo">
-            <h1>DREME</h1>
-            <h2>Discriminative DNA Motif Discovery</h2>
-          </div>
-          <div class="header_ver">Version <!--{version/}--></div>
-        </div>
-        <p class="header_blurb">
-        Use this form to submit DNA sequences to DREME. DREME will analyze 
+      <!--{header}-->
+      <p>
+      <!--{title}-->DREME<!--{/title}--> - <!--{subtitle}-->Discriminative DNA Motif Discovery<!--{/subtitle}--><br>
+      <!--{logo}-->../doc/images/dreme_icon.png<!--{/logo}-->: <!--{alt}-->DREME Logo<!--{/alt}--><br>
+      <!--{blurb}-->
+        Use this form to submit DNA sequences to DREME. DREME will analyze
         your sequences for repeated patterns that are enriched when compared
-        to a discriminative set and produce a description (motif) for each 
-        pattern it discovers. For more information about DREME, 
-        <span style="color:red; font-weight:bold;">see this
-        <a href="../doc/dreme-tutorial.html">Tutorial</a></span> .
-        </p>
-      </div>
-      <div class="meme">
+        to a discriminative set and produce a description (motif) for each
+        pattern it discovers. For more information about DREME,
+        <span style="color:red; font-weight:bold;">see this <a href="../doc/dreme-tutorial.html">Tutorial</a></span> .
+      <!--{/blurb}-->
+      </p>
+      <!--{/header}-->
       <form enctype="multipart/form-data" accept-charset="utf-8" 
       method="POST" action="dreme" novalidate 
       onsubmit="return on_form_submit()" onreset="return on_form_reset()">
@@ -127,69 +118,32 @@
             <div class="help" onclick="help_popup(this, 'pop_discr')"></div>
           </div>
           <!-- /mode -->
-          <!-- sequences -->
-          <h2 class="meme">Input the sequences</h2>
-          <div class="subcontent">
-            <h4 class="meme">Enter sequences in which you want to find motifs
-            <div class="help" onclick="help_popup(this, 'pop_sequences')"></div></h4>
-            <input type="file" class="meme" name="sequences" id="sequences"/>
-            or
-            <input type="checkbox" class="meme" name="use_pasted" id="use_pasted" value="1"
-            onclick="pasted_sequences_enable(this.checked)"/>
-            <label for="use_pasted">paste the sequences</label>
-            <textarea class="meme" rows="5" cols="60" style="padding-top:5px; display: none;" 
-                name="pasted_sequences" id="pasted_sequences"></textarea>
-          </div>
-          <!-- /sequences -->
-          <!-- discriminative sequences -->
+          <!--{sequences}-->
+          <p style="border: 1px solid black">
+          <!--{prefix}-->sequences<!--{/prefix}--><br>
+          <!--{description}-->sequences<!--{/description}-->
+          <!--{title}-->Input the sequences<!--{/title}--><br>
+          <!--{subtitle}-->Enter sequences in which you want to find motifs<!--{/subtitle}--><br>
+          <!--{default}-->FILE<!--{/default}-->
+          </p>
+          <!--{/sequences}-->
           <div id="discr_sequences_area" style="display:none">
-          <h2 class="meme">Input the control sequences</h2>
-          <div class="subcontent">
-            <h4 class="meme">Enter sequences containing motifs that should be avoided
-            <div class="help" onclick="help_popup(this, 'pop_discr_sequences')"></div></h4>
-            <input type="file" class="meme" name="discr_sequences" id="discr_sequences"/>
-            or
-            <input type="checkbox" class="meme" name="use_discr_pasted" id="use_discr_pasted" value="1"
-            onclick="discr_pasted_sequences_enable(this.checked)"/>
-            <label for="use_discr_pasted">paste the sequences</label>
-            <textarea class="meme" rows="5" cols="60" style="padding-top:5px; display: none;" 
-                name="discr_pasted_sequences" id="discr_pasted_sequences"></textarea>
+            <!--{control}-->
+            <p style="border: 1px solid black">
+            <!--{prefix}-->control_sequences<!--{/prefix}--><br>
+            <!--{description}-->control sequences<!--{/description}-->
+            <!--{title}-->Input the control sequences<!--{/title}--><br>
+            <!--{subtitle}-->Enter sequences containing motifs that should be avoided<!--{/subtitle}--><br>
+            <!--{default}-->FILE<!--{/default}-->
+            </p>
+            <!--{/control}-->
           </div>
-          </div>
-          <script>setup_fasta_checks();</script>
-          <!-- /discriminative sequences -->
-          <!-- job queue -->
-          <h2 class="meme">Input job queue details</h2>
-          <div class="subcontent">
-            <!-- email -->
-            <h4 class="meme">Enter your email address.
-              <div class="help" onclick="help_popup(this, 'pop_email')"></div></h4>
-            <input type="email" name="email" id="email" size="40"
-                class="meme"/>
-            <h4 class="meme">Re-enter your email address.</h4>
-            <input type="email" name="email_confirm" id="email_confirm" 
-                size="40" class="meme"/><br>
-            <!-- /email -->
-            <!-- description -->
-            <h4 class="meme" style="padding-top:10px;">Optional: Enter a job description.
-              <div class="help" onclick="help_popup(this, 'pop_job_description')"></div></h4>
-            <textarea name="description" cols="60" rows="2" class="meme"></textarea>
-            <!-- /description -->
-          </div>
-          <!-- /job queue -->
+
+          <!--{job_details/}-->
+
           <!-- Advanced Options -->
           <div style="margin-top:5px; margin-bottom: 5px; width:90%;">
-          <div id="opts" class="more_opts" tabindex="0" 
-            onclick="more_opts(this, opts_changed)"
-            onkeypress="more_opts_key(event, this, opts_changed)">
-            <span class="collapsed">&#x25B6;</span>
-            <span class="expanded">&#x25BC;</span>
-            <span class="spacer">
-              Advanced options
-            </span>
-            <span class="modified">hidden modifications!</span>
-            <span class="reset" onclick="opts_reset(event)">[Reset]</span>
-          </div>
+          <!--{advanced_options/}-->
           <div>
             <!-- limits -->
             <h3 class="meme top">How should the search be limited?</h3>
@@ -222,15 +176,10 @@
           </div>
           
           <!-- Search and clear buttons -->
-          <div style="margin-left:auto; margin-right:auto; width:15em; clear:both;">
-            <input type="submit" name="search" value="Start search">
-            &nbsp;&nbsp;&nbsp;
-            <input type="reset" value="Clear Input" onclick="on_form_reset()"><br>
-          </div>
+          <!--{submit_reset/}-->
         </fieldset>
       </form>
       <!--{footer/}-->
-      </div>
     </div>
   </body>
 </html>
