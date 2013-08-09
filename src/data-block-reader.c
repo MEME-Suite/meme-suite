@@ -301,7 +301,7 @@ void get_prior_array_from_reader(
     }
     prior_start = get_start_pos_for_data_block(prior_block);
     prior_length = get_num_read_into_data_block(prior_block);
-    prior_end = prior_start + prior_length;
+    prior_end = prior_start + prior_length - 1;
 
     if (prior_end < seq_start) {
       // Skip prior blocks before region of interest
