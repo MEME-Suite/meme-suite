@@ -42,7 +42,7 @@ double one_minus_binomial_cdf(double probability, int successful_trials, int tot
  *
  * See "Numerical Recipes in C" section 6.4 page 226.
  **************************************************************************/
-static const int MAXIT = 100;
+static const int MAXIT = 1000; // upped from 100: needed in rare low p-val cases
 static const double EPS = 3.0e-7;
 static const double FPMIN = 1.0e-300; // note original used 1.0e-30
 static double betacf(double a, double b, double x) {
