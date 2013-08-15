@@ -54,6 +54,7 @@ typedef struct mcast_options {
   BOOLEAN_T allow_clobber; // Allow overwritting of files in output directory.
   BOOLEAN_T parse_genomic_coord; // Parse genomic coord. from seq. headers.
   BOOLEAN_T use_synth; // Generate synthetic sequence if needed to calc. E-values.
+  BOOLEAN_T text_only; // Don't generate XML/HTML
 
   char *bg_filename; // Name of file file containg background freq.
   char *motif_filename; // Name of file containg motifs.
@@ -92,6 +93,7 @@ static void process_command_line(
   options->allow_clobber = TRUE;
   options->motif_format = MEME_FORMAT;
   options->parse_genomic_coord = FALSE;
+  options->text_only = FALSE;
   options->bg_filename = NULL;
   options->motif_filename = NULL;
   options->output_dirname = "mcast_out";
@@ -126,6 +128,7 @@ static void process_command_line(
 		{"prior-dist", REQUIRED_VALUE},
 		{"alpha", REQUIRED_VALUE},
 		{"synth", NO_VALUE},
+		{"text", NO_VALUE},
 		{"transfac", NO_VALUE},
 		{"verbosity", REQUIRED_VALUE}
   };
@@ -161,6 +164,7 @@ static void process_command_line(
      "  [ --alpha <value> ]           The fraction of all TF binding sites that are binding sites\n"
      "                                for the TF of interest. Used in the calcultion of PSP. (default 1.0)\n"
      "  [--synth]                     Use synthetic scores for distribution\n"
+     "  [--text]                      Plain text output only\n"
      "  [--transfac]                  Query is in TRANSFAC format (default: MEME format)\n"
      "  [--verbosity <value>]         Verbosity of error messagess, with <value> in the range 0-5.\n"
      "                                (default = 3).\n";
@@ -243,6 +247,8 @@ static void process_command_line(
       options->prior_distribution_filename = option_value;
     } else if (strcmp(option_name, "synth") == 0) {
       options->use_synth = TRUE;
+    } else if (strcmp(option_name, "text") == 0) {
+      options->text_only = TRUE;
     } else if (strcmp(option_name, "transfac") == 0) {
       options->motif_format = TRANSFAC_FORMAT;
     } else if (strcmp(option_name, "verbosity") == 0) {
@@ -365,6 +371,7 @@ static void build_scan_options_from_mcast_options(
   scan_options->e_thresh = mcast_options->e_thresh;
   scan_options->p_thresh = mcast_options->p_thresh;
   scan_options->q_thresh = mcast_options->q_thresh;
+  scan_options->text_output = mcast_options->text_only;
   scan_options->use_pvalues = TRUE;
   scan_options->use_synth = mcast_options->use_synth;
 
@@ -989,6 +996,8 @@ static void write_mcast_results(
   int num_seqs
 ) {
 
+  BOOLEAN stats_available = evd_set.n > 0 ? TRUE : FALSE;
+
   // Create output directory
   if (create_output_directory(
        options->output_dirname,
@@ -1000,13 +1009,13 @@ static void write_mcast_results(
     die("Couldn't create output directory %s.\n", options->output_dirname);
   }
 
-  // Open the MHMMSCAN XML file for output
-  FILE *mhmmscan_file = fopen(options->mhmmscan_path, "w");
-  if (!mhmmscan_file) {
-    die("Couldn't open file %s for output.\n", options->mhmmscan_path);
+  if (options->text_output == TRUE) {
+    print_mcast_matches_as_text(stats_available, num_matches, mcast_matches, options);
+    return;
   }
+
+  // Open the MHMMSCAN XML file for output
   print_mhmmscan_xml_file(
-    mhmmscan_file,
     options,
     score_set,
     evd_set,
@@ -1018,21 +1027,19 @@ static void write_mcast_results(
     num_seqs,
     score_set->total_length
   );
-  fclose(mhmmscan_file);
-
-  // Open the CisML XML file for output
-  FILE *cisml_file = fopen(options->cisml_path, "w");
-  if (!cisml_file) {
-    die("Couldn't open file %s for output.\n", options->cisml_path);
-  }
 
   // Print the CisML XML
-  BOOLEAN stats_available = evd_set.n > 0 ? TRUE : FALSE;
-  print_mcast_matches_as_cisml(cisml_file, stats_available, num_matches, mcast_matches, options);
-  fclose(cisml_file);
+  print_mcast_matches_as_cisml(
+    stats_available,
+    num_matches,
+    mcast_matches,
+    options
+  );
 
   // Copy XML to HTML and CSS stylesheets to output directory
   copy_file(options->html_stylesheet_path, options->html_stylesheet_local_path);
+  copy_file(options->bed_stylesheet_path, options->bed_stylesheet_local_path);
+  copy_file(options->text_stylesheet_path, options->text_stylesheet_local_path);
   copy_file(options->css_stylesheet_path, options->css_stylesheet_local_path);
   copy_file(options->diagram_stylesheet_path, options->diagram_stylesheet_local_path);
 

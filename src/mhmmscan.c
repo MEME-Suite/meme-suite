@@ -169,7 +169,6 @@ void cleanup_mhmmscan_options(MHMMSCAN_OPTIONS_T *options) {
  * Print MHMMSCAN specific information to an XML file
  ***********************************************************************/
 void print_mhmmscan_xml_file(
-  FILE *out,
   MHMMSCAN_OPTIONS_T *options,
   SCORE_SET *score_set,
   EVD_SET evd_set,
@@ -183,6 +182,12 @@ void print_mhmmscan_xml_file(
 ) {
   int i;
 
+  assert(options != NULL);
+
+  FILE *out = fopen(options->mhmmscan_path, "w");
+  if (!out) {
+    die("Couldn't open file %s for output.\n", options->mhmmscan_path);
+  }
   fputs("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n", out);
   if (stylesheet != NULL) {
     fprintf(out, "<?xml-stylesheet type=\"text/xsl\" href=\"%s\"?>\n", stylesheet);
@@ -290,6 +295,8 @@ void print_mhmmscan_xml_file(
   fprintf(out, "<db-length>%g</db-length>\n", score_set->total_length);
   fputs("</e-value-parmaeters>\n", out);
   fprintf(out, "</%s>\n", options->program);
+
+  fclose(out);
 }
 
 /**************************************************************************

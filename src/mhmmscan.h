@@ -136,7 +136,6 @@ void cleanup_mhmmscan_options(MHMMSCAN_OPTIONS_T *options);
  * Print MHMMSCAN specific information to an XML file
  ***********************************************************************/
 void print_mhmmscan_xml_file(
-  FILE *out,
   MHMMSCAN_OPTIONS_T *options,
   SCORE_SET *score_set,
   EVD_SET evd_set,
