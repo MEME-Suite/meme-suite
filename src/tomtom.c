@@ -918,8 +918,8 @@ void pearson_scores(
 ) {
 
   /*   Define the average values */
-  double x_bar = 1 / get_motif_alph_size(query_motif);
-  double y_bar = 1 / get_motif_alph_size(target_motif);
+  double x_bar = 1.0 / get_motif_alph_size(query_motif);
+  double y_bar = 1.0 / get_motif_alph_size(target_motif);
 
   /*   Recurse pairwise over the columns */
   int index_query;
