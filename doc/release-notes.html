@@ -94,9 +94,15 @@
                   </li>
                   <li>Other
                     <ul>
+                      <li>The utility fasta-get-markov is now implemented in c
+                      and is much faster than before. It is backwards compatible
+                      with the Perl implementation but now has some new features
+                      like the ability to specify input and output files, 
+                      a progress display and summary of the sequence
+                      counts/sizes like from getsize.</li>
                       <li>Implemented a better hashing function for use by the 
                       hash table datastructure which should improve performance
-                      and also resolve an overflow bug that was present in the
+                      and also fix an overflow bug that was present in the
                       old function.</li>
                       <li>Script fasta-fetch now handles sources with genomic coordinates that list negative strands.</li>
                       <li>Disabled building of obsolete programs and made an effort to remove unused "fossil" code.</li>
