@@ -29,81 +29,167 @@
             <h2>MEME Suite System Release Notes </h2>
             <hr>
             <p>
-              <b>MEME version ??? -- Month Day, Year</b>
+              <b>MEME version 4.9.1 -- August 19, 2013</b>
             </p>
             <ul>
               <li><b>New Features and Enhancements</b>
                 <ul>
+                  <li>AME
+                     <ul>
+                       <li>Make "overwrite directory ame_out" default behavior like other MEME Suite programs.</li>
+                       <li>Change test on --pvalue-report-threshold from "&lt;" to "&le;".</li>
+                       <li>Add help popups for Split, p-value and Corrected p-value.</li>
+                     </ul>
+                  </li>
                   <li>CentriMo
                     <ul>
                       <li>Added the ability to scan with the reverse complement
                       of each motif separately (--sep).  This is useful when
-		      the sequences have strand information (e.g., TSSs) and the
-                      motif has a prefered orientation.  Added the ability
-		      to limit the minimum size of regions whose significance
-		      is computed (--minreg).  This allows the user to restrict
-		      regions to a width range so that the significance
-		      levels of all motifs can be compared for regions of 
-		      the same size.
+                      the sequences have strand information (e.g., TSSs) and the
+                      motif has a prefered orientation.</li>
+                      <li>Added the ability to limit the minimum size of regions
+                      whose significance is computed (--minreg).  This allows
+                      the user to restrict regions to a width range so that the
+                      significance levels of all motifs can be compared for
+                      regions of the same size.
                       </li>
-                    </ul>
-                  <li>MEME-ChIP
-                    <ul>
-		      <li>Documented the -group-thresh and -group-weak switches; changed
-			default -group-weak threshold to be only 2 times (not 10 times)
-			the -group-thresh to avoid excessive merging of motif clusters.
-                      </li>
-                      <li>The number of motifs to be found by MEME or DREME may
-		      now be set to zero on the command line 
-                      to prevent either of the programs from being
-	              run.  CentriMo and the motif clustering algorithm will still
-		      be run, allowing MEME-ChIP to be used as a front-end to CentriMo.
-                      </li>
-		      </li>Add -centrimo-flip option so that matches on reverse strand
-		      will be reflected around center of sequence.  This permits
-		      (non-palindromic) motifs with asymmetric binding to be detected.
+                      <li>Added the ability to zoom-in on a section of the output graph.</li>
                     </ul>
                   </li>
-		  <li>MCAST
+                  <li>DREME
                      <ul>
-		       <li>Move "display more" arrow in HTML output to left (same as MAST output).</li>
-		       <li></li>
+                       <li>Add "Time" to end of text output file.</li>
                      </ul>
-		  </li>
-		  <li>DREME
+                  </li>
+                  <li>MCAST
                      <ul>
-		       <li>Add "Time" to end of text output file.</li>
-		       <li></li>
+                       <li>Move "display more" arrow in HTML output to left (same as MAST output).</li>
                      </ul>
-		  </li>
-		  <li>AME
-                     <ul>
-		       <li>Fixed usage message to include defaults.</li>
-		       <li>Make "overwrite directory ame_out" default behavior like other MEME Suite programs.</li>
-		       <li>Change test on --pvalue-report-threshold from "&lt;" to "&le;".</li>
-		       <li>Add help popups for Split, p-value and Corrected p-value.</li>
-		       <li>Fix bug in computation of corrected p-value (LOGEV).
-		       <li></li>
-                     </ul>
-		  </li>
+                  </li>
+                  <li>MEME-ChIP
+                    <ul>
+                      <li>Documented the -group-thresh and -group-weak switches; changed
+                        default -group-weak threshold to be only 2 times (not 10 times)
+                        the -group-thresh to avoid excessive merging of motif clusters.
+                      </li>
+                      <li>The number of motifs to be found by MEME or DREME may
+                      now be set to zero on the command line 
+                      to prevent either of the programs from being
+                      run.  CentriMo and the motif clustering algorithm will still
+                      be run, allowing MEME-ChIP to be used as a front-end to CentriMo.
+                      </li>
+                      <li>Add -centrimo-flip option so that matches on reverse strand
+                      will be reflected around center of sequence.  This permits
+                      (non-palindromic) motifs with asymmetric binding to be detected.</li>
+                      <li>Added -meme-maxsize option to expose MEME's maxsize option.</li>
+                    </ul>
+                  </li>
+                  <li>SpaMo
+                    <ul>
+                      <li>The (slow) sequence redundancy step can now be skipped
+                      by setting the --shared option to zero.</li>
+                      <li>Added extra documentation recommending the use of a
+                      repeat-masker before running SpaMo.</li>
+                    </ul>
+                  </li>
+                  <li>Other
+                    <ul>
+                      <li>Implemented a better hashing function for use by the 
+                      hash table datastructure which should improve performance
+                      and also resolve an overflow bug that was present in the
+                      old function.</li>
+                      <li>Script fasta-fetch now handles sources with genomic coordinates that list negative strands.</li>
+                      <li>Disabled building of obsolete programs and made an effort to remove unused "fossil" code.</li>
+                      <li>Enforced separation of library and program code so Python and Perl libraries
+                      should no longer be installed into the bin directory.</li>
+                      <li>Added a link to the MEME Suite's Google Scholar page from the citing page.</li>
+                      <li>Improved resiliency of get_db_csv to poorly behaved FTP servers.</li>
+                    </ul>
+                  </li>
                 </ul> 
               </li> 
-              <li>
-                <b>Bug fixes</b>
-                <ul>
-      <li>Fixed bug in TomTom's pearson_scores(): replaced integer division with floating point.</li>
-      <li>Replaced broken link to old user forum with link to new Q&A site.</li>
-      <li>Fixed URL for link to example motif file.</li>
-      <li>Fixed memeory link and double free when <code>-cons</code> option was used.</li>
-		  <li>Fix MCAST bug: wasn't printing motif match threshold.
-		  <li>Fix FIMO bug--was truncating FASTA sequence IDs at ":" if they looked 
-			like BED format.
-                  <li>Removed non-functional -P switch from ceqlogo. Use "-d ''" to supress fineprint. </li>
-                  <li>Fixed bug with all "N" motifs causing crash with FIMO.</li>
-                  <li>Fixed bug causing log-odds scores of "N" columns to be non-zero in FIMO, CentriMo.</li>
-                  <li>Increased accuracy of log-odds scores in FIMO, CentriMo by upping PSSM_RANGE.</li>
-                  <li>Added documentaion of "--uniform--" keyword for "--bgfile" switch.</li>
-                </ul>
+              <li><b>Bug fixes</b>
+              <ul>
+                <li>AME
+                  <ul>
+                    <li>Fixed usage message to include defaults.</li>
+                    <li>Fix bug in computation of corrected p-value (LOGEV).</li>
+                    <li>Fixed a bug where short sequences combined being scanned
+                    with long motifs could cause the program to attempting
+                    scanning before the sequence start and into unallocated
+                    memory.</li>
+                  </ul>
+                </li>
+                <li>CentriMo
+                  <ul>
+                    <li>Fixed bug causing log-odds scores of "N" columns to be non-zero in CentriMo.</li>
+                    <li>Increased accuracy of log-odds scores in CentriMo by upping PSSM_RANGE.</li>
+                    <li>Fixed off by 0.5 error in output graph where the graph was shifted right by half a unit. 
+                    This error wasn't noticeable until we added the zooming feature.</li>
+                    <li>Now only creates links to motifs that have URLs.</li>
+                  </ul>
+                </li>
+                <li>DREME
+                  <ul>
+                    <li>Fixed a bug where DREME would crash when it couldn't find Ghostscript.</li>
+                  </ul>
+                </li>
+                <li>FIMO
+                  <ul>
+                    <li>Fixed bug where FASTA sequence IDs were truncated at ":" if they looked like BED format.</li>
+                    <li>Fixed bug with all "N" motifs causing crash.</li>
+                    <li>Fixed bug causing log-odds scores of "N" columns to be non-zero in FIMO.</li>
+                    <li>Fixed bug causing free of unallocated memory.</li>
+                    <li>Fixed bug where the release date would be truncated in output.</li>
+                    <li>Increased accuracy of log-odds scores in FIMO by upping PSSM_RANGE.</li>
+                  </ul>
+                </li>
+                <li>MAST
+                  <ul>
+                    <li>Fixed the output's display of the background model when the sequence composition was used.</li>
+                    <li>Corrected a link to an example motif file on the job submission form.</li>
+                  </ul>
+                </li>
+                <li>MCAST
+                  <ul>
+                    <li>Fix MCAST bug: wasn't printing motif match threshold.</li>
+                  </ul>
+                </li>
+                <li>MEME
+                  <ul>
+                    <li>Fixed memory link and double free when <code>-cons</code> option was used.</li>
+                  </ul>
+                </li>
+                <li>MEME-ChIP
+                  <ul>
+                    <li>Fixed a bug where a motif could be discovered by MEME but excluded by MEME-ChIP due to a large E-value
+                    and then be rediscovered by CentriMo by being centrally enriched. This sequence of events would cause the
+                    output to break as the Javascript made assumptions that were incorrect.</li>
+                    <li>Fixed a bug where on some Perl installations the timeout would not be caught and handled correctly.</li>
+                  </ul>
+                </li>
+                <li>SpaMo
+                  <ul>
+                    <li>Corrected a link to an example motif file on the job submission form.</li>
+                  </ul>
+                </li>
+                <li>Tomtom
+                  <ul>
+                    <li>Fixed bug in Tomtom's pearson_scores(): replaced integer division with floating point.</li>
+                  </ul>
+                </li>
+                <li>Other 
+                  <ul>
+                    <li>When sequences are skipped due to a duplicate name the warning message is not generic anymore.</li>
+                    <li>Replaced broken link to old user forum with link to new Q&amp;A site.</li>
+                    <li>Removed non-functional -P switch from ceqlogo. Use "-d ''" to supress fineprint. </li>
+                    <li>Added documentation of "--uniform--" keyword for "--bgfile" switch.</li>
+                    <li>Updated source for Eukaryotic Promoter Database (listed in etc/db_general.csv).</li>
+                    <li>Fixed a bug where the release date was being truncated by some older programs in the MEME Suite.</li>
+                    <li>Fixed usage message of create-priors.</li>
+                  </ul>
+                </li>
+              </ul>
               </li>
             </ul>
             <hr>
@@ -124,12 +210,12 @@
                       <i>p-</i>value ratio by default when negative sequences
                       are given and <code>--disc</code> is not.</li>
 
-		      <li>Added feature to supress plotting of negative sequence
-			enrichment curves so a single run can be used for
-			comparative and absolute enrichment analysis.
+                      <li>Added feature to supress plotting of negative sequence
+                        enrichment curves so a single run can be used for
+                        comparative and absolute enrichment analysis.
 
-		      <li>Sorting on Region Center now sorts by increasing
-			absolute value (centrality) of the location of the region.</li>
+                      <li>Sorting on Region Center now sorts by increasing
+                        absolute value (centrality) of the location of the region.</li>
 
                       <li>The "region" sorting feature menu is now locked to the
                       same value as the "motifs" feature menu, unless a checkbox
@@ -158,10 +244,10 @@
                     </ul>
                   </li>
                   <li>taipale2meme
-		    <ul>
+                    <ul>
                        <li>Add options [-nc <c>]+ and [-oc <c>] to accomodate
-			   format of Jolma2013 Cell paper.
-		    </ul>
+                           format of Jolma2013 Cell paper.
+                    </ul>
                   </li>
                 </ul>
               </li>
