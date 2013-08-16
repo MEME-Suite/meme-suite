@@ -1807,7 +1807,7 @@ function handle_zoom_center_click() {
 
 function add_MP_graph_listeners() {
   "use strict";
-  var graph, zoom_out;
+  var graph, zoom_out, zoom_center;
   graph = $("graph");
   graph.addEventListener("mousedown", handle_MP_graph_mousedown, false);
   zoom_out = $("zoom_out");
