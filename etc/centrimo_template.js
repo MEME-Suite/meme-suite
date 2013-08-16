@@ -777,6 +777,8 @@ function first_load_setup() {
   }
   if (!data['options']['neg_sequences']) {
     $('show_fisherpv').checked = false;
+    $('show_negtsites').checked = false;
+    $('show_negbsites').checked = false;
     $('show_negative_binomial').checked = false;
     // no negative sites, so hide negative bin sites and total
     $('CB_show_plot_negative').style.display= 'none';
