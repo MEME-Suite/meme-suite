@@ -156,6 +156,7 @@ void init_meme(
   double evt = BIG;   /* no E-value cutoff */
   BOOLEAN no_print = FALSE;     /* turn off printing if parallel and not main */
   char *plib_name = NULL;  /* use default library */
+  BOOLEAN show_version = FALSE;
 
 #ifdef PARALLEL
   /* turn off printing if parallel and not the main processor */
@@ -277,6 +278,7 @@ void init_meme(
      FLAG_OPTN(2, check_syntax, \t\tcheck input syntax and exit,
        check_syntax = TRUE);
      FLAG_OPTN(1, V, \t\t\tverbose mode, VERBOSE = TRUE);
+     FLAG_OPTN(1, version, \t\tdisplay the version number and exit, show_version = TRUE);
      DATA_OPTN(EXP, mfile, <mfile>, \tfile of known motifs, mfile = _OPTION_);
      DATA_OPTN(EXP, seed, <seed>, \t\tseed for random numbers in sampling,
        seed = atoi(_OPTION_));
@@ -297,6 +299,11 @@ void init_meme(
 
   /* exit if check_syntax is on */
   if (check_syntax) exit(0);
+
+  if (show_version) {
+    fprintf(stdout, VERSION "\n");
+    exit(EXIT_SUCCESS);
+  }
 
   /* set random number generator */
   srand48(seed);

@@ -1607,6 +1607,8 @@ int main (int argc, char *argv[])
   /*{{{*/
   /* defaults */
 
+  BOOLEAN show_version = FALSE;
+
   char *out_dir = default_out_dir;      /* the output directory */
   BOOLEAN clobber = TRUE;               /* should output directory be overwritten */
   char *xml_path = NULL;                /* the xml output path  */
@@ -1763,12 +1765,19 @@ int main (int argc, char *argv[])
     FLAG_OPTN(1, nostatus, \tdo not print progress report, status = FALSE);
     FLAG_OPTN(1, notext, \tdo not generate text output, mast2txt = FALSE);
     FLAG_OPTN(1, nohtml, \tdo not generate html output, html = FALSE);
+    // VERSION
+    FLAG_OPTN(1, version, \tprint the version and exit, show_version = TRUE);
     // DEBUG AND EXPERIMENTAL OPTIONS
     FLAG_OPTN(EXP, shuffle, \tshuffle columns of motifs, shuffle = TRUE);
     FLAG_OPTN(EXP, sonly, \tuse only spacing p-values in product, sonly = TRUE);
     FLAG_OPTN(EXP, lump, \t\tcombine spacings into one p-value, lump = TRUE);
   );
   /*}}}*/
+  // check for version request
+  if (show_version) {
+    fprintf(stdout, VERSION "\n");
+    exit(EXIT_SUCCESS);
+  }
   // check that the two required parameters have been specified
   if (i != 3) {
     die("The meme file and sequences file are both required.\n");

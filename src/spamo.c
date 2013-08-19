@@ -219,6 +219,7 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "    -help            print this usage message\n"
     "    -verbosity <v>   set the verbosity of the output: 1 (quiet) - 5 (dump);\n"
     "                     default: 2 (normal)\n"
+    "    -version         print the version and exit\n"
     "Description:\n"
     "    SpaMo looks for significant spacings between a primary motif and\n"
     "    each motif in a library of secondary motifs.\n";
@@ -250,6 +251,7 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
 #define DEV_PEAKS 507
 #define MINSCORE 508
 #define DEV_NOXSLT 509
+#define SHOW_VERSION 510
 
 /**************************************************************************
  * Checks the consistency of arguments and loads them into the options 
@@ -290,6 +292,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     {"verbosity", required_argument, NULL, 'v'},
     {"znoxslt", no_argument, NULL, DEV_NOXSLT},
     {"zpeaks", no_argument, NULL, DEV_PEAKS},
+    {"version", no_argument, NULL, SHOW_VERSION},
     {NULL, 0, NULL, 0} //boundary indicator
   };
 
@@ -437,6 +440,10 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
         break;
       case DEV_PEAKS:     //-zpeaks
         options->output_peak_sets = TRUE;
+        break;
+      case SHOW_VERSION:
+        fprintf(stdout, VERSION "\n");
+        exit(EXIT_SUCCESS);
         break;
       case '?':           //unrecognised or ambiguous argument
         bad_argument = TRUE;

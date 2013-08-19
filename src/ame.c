@@ -265,7 +265,7 @@ static void final_print_results () {
 
 
 void rsc_getopt(int argc, char *argv[]) {
-  const int num_options = 23; // change this if the number of options changes
+  const int num_options = 24; // change this if the number of options changes
   cmdoption const motif_scan_options[] = {
     {"bgfile", REQUIRED_VALUE},
     {"bgformat", REQUIRED_VALUE},
@@ -290,6 +290,7 @@ void rsc_getopt(int argc, char *argv[]) {
     {"normalise-affinity", NO_VALUE},
     {"fix-partition", REQUIRED_VALUE},
     {"help", NO_VALUE},
+    {"version", NO_VALUE}
   };
 
   int option_index = 0;
@@ -425,6 +426,9 @@ void rsc_getopt(int argc, char *argv[]) {
     } else if (strcmp(option_name, "help") == 0) {
       fprintf(stderr, "%s",rsc_get_usage()); //was not to stderr
       rsc_terminate(0);
+    } else if (strcmp(option_name, "version") == 0) {
+      fprintf(stdout, VERSION "\n");
+      exit(EXIT_SUCCESS);
     } else {
       fprintf(stderr, "Error: %s is not a recognised switch.\n", option_name);
       rsc_usage();
@@ -600,6 +604,7 @@ const char* rsc_get_usage() {
     "     --pseudocount <float, default = 0.25> Pseudocount for motif affinity scan\n"
     "     --verbose     <1...5>                 Integer describing verbosity. Best used as first argument in list.\n"
     "     --help                                Show this message again\n"
+    "     --version                             Print the version and exit.\n"
     "\n"
     "   Notes:\n"
     "     By default, this tool performs unconstrained partition maximisation. With verbose set to 3, however, it will\n"

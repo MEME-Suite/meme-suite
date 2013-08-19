@@ -28,6 +28,7 @@ meme-chip [options] <sequences>
   -norc                     : search given strand only
   -noecho                   : don't echo the commands run
   -help                     : display this help message
+  -version                  : print the version and exit
 
  MEME Specific Options:
   -meme-mod [oops|zoops|anr]: sites used in a single sequence
@@ -210,6 +211,7 @@ sub arguments {
     CENTRIMO_FLIP => undef, SEQUENCES => '', DBS => []};
   # General Options
   my $help = 0; # FALSE
+  my $show_version = 0; # FALSE
   my @errors = ();
   my @dbs = ();
 
@@ -224,6 +226,7 @@ sub arguments {
   # parse options
   $options_success = GetOptions(
     'help|?'          => \$help,
+    'version'         => \$show_version,
     'noecho'          => sub {$options->{ECHO} = 0},
     'o=s'             => sub {$options->{CLOBBER} = 0; shift; $options->{OUT_DIR} = shift},
     'oc=s'            => \$options->{OUT_DIR},
@@ -263,6 +266,11 @@ sub arguments {
     'centrimo-flip'     => \$options->{CENTRIMO_FLIP}
   );
   ($options->{SEQUENCES}) = @ARGV;
+  # display version
+  if ($show_version) {
+    print STDOUT $version, "\n";
+    exit(0);
+  }
   # display help
   pod2usage(1) if $help;
   # reset STDERR

@@ -101,7 +101,7 @@ int main(int argc, char *argv[]) {
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  const int num_options = 15;
+  const int num_options = 16;
   cmdoption const motif_scan_options[] = {
     { "max-seq-length", REQUIRED_VALUE },
     { "motif", REQUIRED_VALUE },
@@ -117,7 +117,8 @@ int main(int argc, char *argv[]) {
     { "scoring", REQUIRED_VALUE },
     { "verbosity", REQUIRED_VALUE },
     { "gcbins", REQUIRED_VALUE },
-    { "last", REQUIRED_VALUE }
+    { "last", REQUIRED_VALUE },
+    { "version", NO_VALUE }
   };
 
   int option_index = 0;
@@ -173,6 +174,7 @@ int main(int argc, char *argv[]) {
     "       \t\t\t\t\tinput sequences. (default: %d)\n"
     "     --last <int>\t\t\tUse only scores of (up to) last <n>\n"
     "       \t\t\t\t\tsequence positions to compute AMA.\n"
+    "     --version   \t\t\tPrint version and exit.\n"
     "\n";
 
   // Parse the command line.
@@ -274,6 +276,10 @@ int main(int argc, char *argv[]) {
       if (last < 0) {
         die("Specified parameter 'last' had negative value (%d) when only postive or zero values are allowed \n", last);
       }
+    }
+    else if (strcmp(option_name, "version") == 0) {
+      fprintf(stdout, VERSION "\n");
+      exit(EXIT_SUCCESS);
     }
   }
 

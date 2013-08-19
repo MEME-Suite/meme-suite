@@ -1773,6 +1773,9 @@ def main():
             print_all = True
         elif (arg == "-h"):
             print >> sys.stderr, usage; sys.exit(1)
+        elif (arg == "-version"):
+            print >> sys.stdout, "@ARCHIVE_VERSION@";
+            sys.exit(0);
         else:
             print >> sys.stderr, "Unknown command line argument: " + arg
             sys.exit(1)

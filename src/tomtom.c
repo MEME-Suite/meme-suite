@@ -1974,7 +1974,7 @@ int main(int argc, char *argv[]) {
   /**********************************************
    * Command line parsing.
    **********************************************/
-  int option_count = 21;     // Must be updated if list below is
+  int option_count = 22;     // Must be updated if list below is
   cmdoption const motif_scan_options[] = {
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
@@ -1997,6 +1997,7 @@ int main(int argc, char *argv[]) {
     { "seed", REQUIRED_VALUE },
     {"incomplete-scores", NO_VALUE},
     {"verbosity", REQUIRED_VALUE},
+    {"version", NO_VALUE}
   };
 
   int option_index = 0;
@@ -2028,6 +2029,7 @@ int main(int argc, char *argv[]) {
   "     -eps\t\t\tcreate EPS logos\n\t\t\t\tdefault: don't create EPS logos\n"
   "     -no-ssc\t\t\tdon't apply small-sample correction to logos\n\t\t\t\tdefault: use small-sample correction\n"
   "     -verbosity [1|2|3|4]\tdefault: %d\n"
+  "     -version\t\t\tprint the version and exit\n"
   // The "--column-scores <file>" option is undocumented -- developers only.
   "\n";
 
@@ -2149,6 +2151,9 @@ int main(int argc, char *argv[]) {
       }
     } else if (strcmp(option_name, "column-scores") == 0) {
       columnwise_scores_filename = option_value;
+    } else if (strcmp(option_name, "version") == 0) {
+      fprintf(stdout, VERSION "\n");
+      exit(EXIT_SUCCESS);
     }
   }
   if (sig_type_q) {

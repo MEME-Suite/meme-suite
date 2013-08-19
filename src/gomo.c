@@ -1536,7 +1536,7 @@ void process_cmd_line(
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  const int num_options = 13;
+  const int num_options = 14;
   cmdoption const motif_scan_options[] = {
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
@@ -1550,7 +1550,8 @@ void process_cmd_line(
     {"min_gene_count", REQUIRED_VALUE},
     {"gs", NO_VALUE},
     {"nostatus", NO_VALUE},
-    {"verbosity", REQUIRED_VALUE}
+    {"verbosity", REQUIRED_VALUE},
+    {"version", NO_VALUE}
   };
 
   int option_index = 0;
@@ -1573,6 +1574,7 @@ void process_cmd_line(
     "     --gs\t\t\t"                   "FLAG Use gene scores rather than p-values for the calculations.\n"
     "     --nostatus\t\t\t"             "FLAG Prevent reporting of progress updates to stderr.\n"
     "     --verbosity [1|2|3|4]\t"      "1 = Quiet, 2 = Normal, 3 = High, 4 = Very High. (default 2)\n"
+    "     --version\t\t\t"              "print the version and exit\n"
     "\n";
 
   // Parse the command line.
@@ -1716,6 +1718,11 @@ void process_cmd_line(
         die ("The option verbosity was set to %d, it requires a "
             "number between 1 and 4 inclusive.\n", n);
       verbosity = n; 
+    }
+    // print version and exit
+    else if (strcmp(option_name, "version") == 0) {
+      fprintf(stdout, VERSION "\n");
+      exit(EXIT_SUCCESS);
     }
   }
 

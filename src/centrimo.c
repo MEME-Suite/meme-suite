@@ -98,6 +98,7 @@ const char* CENTRIMO_USAGE =
   "                                the treatment (requires --neg <fasta file>)\n"
   "     --verbosity [1|2|3|4]    verbosity of output: 1 (quiet) - 4 (dump);\n"
   "                                default: %d\n"
+  "     --version                print the version and exit\n"
   "\n";
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
@@ -303,7 +304,7 @@ static void cleanup_options(CENTRIMO_OPTIONS_T *options) {
 static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *options) {
 
   // Define command line options.
-  const int num_options = 22;
+  const int num_options = 23;
   cmdoption const centrimo_options[] = { 
     {"bgfile", REQUIRED_VALUE}, 
     {"o", REQUIRED_VALUE}, 
@@ -326,7 +327,8 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     {"neg", REQUIRED_VALUE},
     {"disc", NO_VALUE},
     {"verbosity", REQUIRED_VALUE},
-    {"optimize_score", NO_VALUE} 
+    {"optimize_score", NO_VALUE},
+    {"version", NO_VALUE}
   };
 
   int option_index = 0;
@@ -457,6 +459,10 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     }
     else if (strcmp(option_name, "verbosity") == 0) {
       verbosity = atoi(option_value);
+    }
+    else if (strcmp(option_name, "version") == 0) {
+      fprintf(stdout, VERSION "\n");
+      exit(EXIT_SUCCESS);
     }
   }
   // Must have sequence and motif file names

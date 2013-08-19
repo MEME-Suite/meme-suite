@@ -172,6 +172,7 @@ static void process_command_line(
     {"text", NO_VALUE},
     {"thresh", REQUIRED_VALUE},
     {"verbosity", REQUIRED_VALUE},
+    {"version", NO_VALUE},
     {"pval-lookup", REQUIRED_VALUE} // This option is hidden from users.
   };
   const int num_options = sizeof(fimo_options) / sizeof(cmdoption);
@@ -199,6 +200,7 @@ static void process_command_line(
     "     --text\n"
     "     --thresh <float> (default = 1e-4)\n"
     "     --verbosity [1|2|3|4] (default 2)\n"
+    "     --version (print the version and exit)\n"
     "\n"
     "   Use \'-\' for <sequence file> to read the database from standard input.\n"
     "   Use \'--bgfile motif-file\' to read the background from the motif file.\n"
@@ -317,6 +319,10 @@ static void process_command_line(
     }
     else if (strcmp(option_name, "verbosity") == 0){
       verbosity = atoi(option_value);
+    }
+    else if (strcmp(option_name, "version") == 0) {
+      fprintf(stdout, VERSION "\n");
+      exit(EXIT_SUCCESS);
     }
     else if (strcmp(option_name, "pval-lookup") == 0) {
       options->pval_lookup_filename = option_value;
