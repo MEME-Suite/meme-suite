@@ -186,7 +186,7 @@ static void output_bins(FILE *xml_output, SPACING_T *spacings, int bin_count, ch
   int i;
   for (i = 0; i < bin_count; ++i) {
     output_indent(xml_output, tab, indent);
-    if (spacings->pvalues[i] <= 1) { 
+    if (spacings->pvalues[i] <= 1 && spacings->bins[i] > 0) { 
       fprintf(xml_output, "<bin i=\"%d\" n=\"%d\" p=\"%.2g\"/>\n", i+1, spacings->bins[i], spacings->pvalues[i]);
     } else {
       fprintf(xml_output, "<bin i=\"%d\" n=\"%d\"/>\n", i+1, spacings->bins[i]);
