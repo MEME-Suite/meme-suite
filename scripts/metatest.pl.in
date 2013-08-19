@@ -728,11 +728,11 @@ sub test_spamo {
   # test spamo with data at the limits of the scan
   $test_results += &smoke_test($update, $continue, $cleanup,
     'spamo', '',
-    ['-oc', 'results/spamo', '-v', 1, '-znoxslt', '-margin', 20, '-shared', 1, 
+    ['-oc', 'results/spamo1', '-verbosity', 1, '-znoxslt', '-margin', 20, '-shared', 1, 
       'spamo/limits.fasta', 'spamo/primary.meme', 'spamo/secondary.meme'],
     [
       {
-        output => 'results/spamo/spamo.xml',
+        output => 'results/spamo1/spamo.xml',
         reference => 'spamo/limits.xml',
         type => 'xml', ignore => $spamo_xml_ignore
       }
@@ -741,11 +741,11 @@ sub test_spamo {
   # test spamo with a random (but unambiguous test)
   $test_results += &smoke_test($update, $continue, $cleanup,
     'spamo', '',
-    ['-oc', 'results/spamo', '-v', 1, '-znoxslt', '-margin', 20, '-shared', 1, 
+    ['-oc', 'results/spamo2', '-verbosity', 1, '-znoxslt', '-margin', 20, '-shared', 1, 
       'spamo/random.fasta', 'spamo/primary.meme', 'spamo/secondary.meme'],
     [
       {
-        output => 'results/spamo/spamo.xml',
+        output => 'results/spamo2/spamo.xml',
         reference => 'spamo/random.xml',
         type => 'xml', ignore => $spamo_xml_ignore
       }

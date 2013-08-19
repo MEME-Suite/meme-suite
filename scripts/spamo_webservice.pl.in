@@ -196,7 +196,7 @@ unless ($opts_ok) {
 symlink($db_dir, "db");
 
 #build the command that needs to run
-my @spamo_args = ('-v', 1, '-oc', '.', '-png', '-numgen', 1);
+my @spamo_args = ('-verbosity', 1, '-oc', '.', '-png', '-numgen', 1);
 push(@spamo_args, ('-margin', $margin)) if $margin;
 push(@spamo_args, '-dumpseqs') if $dumpseqs;
 push(@spamo_args, ($sequences, $primary_motif));
