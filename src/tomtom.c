@@ -959,7 +959,7 @@ void pearson_scores(
         = SCORE_SQ_DENOMINATOR_1 * SCORE_SQ_DENOMINATOR_2;
       double SCORE_DENOMINATOR = sqrt(SCORE_SQ_DENOMINATOR);
 
-      SCORE_F = SCORE_NUMERATOR / SCORE_DENOMINATOR;
+      SCORE_F = SCORE_DENOMINATOR != 0 ? (SCORE_NUMERATOR / SCORE_DENOMINATOR) : 0;
       set_matrix_cell(index_query, index_target, SCORE_F, *score);
     } /* Target motif */
   } /* Query motif */
