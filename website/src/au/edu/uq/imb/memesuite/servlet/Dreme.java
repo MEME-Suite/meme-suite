@@ -99,10 +99,10 @@ public class Dreme extends SubmitJob<Dreme.Data> {
       // get the description
       data.description = paramDescription(request, "description");
       // get the positive sequences
-      data.posSeq = (SequenceDataSource)sequences.process(spec, posSeqName, request, feedback);
+      data.posSeq = (SequenceDataSource)sequences.getSequences(spec, posSeqName, request, feedback);
       // get the discriminative sequences
       if (paramBool(request, "discr")) {
-        data.negSeq = (SequenceDataSource)control.process(spec, negSeqName, request, feedback);
+        data.negSeq = (SequenceDataSource)control.getSequences(spec, negSeqName, request, feedback);
       }
       // E-value threshold
       data.ethresh = paramNumber(feedback, "<i>E</i>-value threshold", request,

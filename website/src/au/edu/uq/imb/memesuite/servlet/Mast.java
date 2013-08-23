@@ -26,6 +26,7 @@ public class Mast extends SubmitJob<Mast.Data> {
   
   protected static class Data {
     public String email;
+    public String description;
 
   }
 
@@ -59,7 +60,7 @@ public class Mast extends SubmitJob<Mast.Data> {
         sequences.getHelp(), jobDetails.getHelp(), advBtn.getHelp(),
         submitReset.getHelp(), footer.getHelp()});
     main.set("header", header.getComponent());
-    main.set("motifs", motifs.getComponent("motifs"));
+    main.set("motifs", motifs.getComponent());
     main.set("sequences", sequences.getComponent());
     main.set("job_details", jobDetails.getComponent());
     main.set("advanced_options", advBtn.getComponent());
@@ -72,7 +73,14 @@ public class Mast extends SubmitJob<Mast.Data> {
   @Override
   protected Data checkParameters(FeedbackHandler feedback,
       HttpServletRequest request) throws IOException, ServletException {
-    return new Data(); //TODO stub
+    Data data = new Data();
+    // get the job details
+    data.email = jobDetails.getEmail(request, feedback);
+    data.description = jobDetails.getDescription(request);
+    // get the motifs
+    motifs.getMotifs(request, feedback);
+
+    return data;
   }
 
   @Override

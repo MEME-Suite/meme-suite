@@ -106,7 +106,7 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
       // get the description
       data.description = paramDescription(request, "description");
       // get the positive sequences
-      data.seq = (SequenceDataSource)sequences.process(spec, posSeqName, request, feedback);
+      data.seq = (SequenceDataSource)sequences.getSequences(spec, posSeqName, request, feedback);
       // get the minimum aligned sequences
       data.minAlignedSeqs = paramInteger(feedback, "minimum aligned sequences",
           request, "min_seqs", 2, null, 2);

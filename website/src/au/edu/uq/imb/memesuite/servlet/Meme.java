@@ -3,8 +3,6 @@ package au.edu.uq.imb.memesuite.servlet;
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.data.NamedFileDataSource;
 import au.edu.uq.imb.memesuite.data.SequenceDataSource;
-import au.edu.uq.imb.memesuite.data.SequenceSource;
-import au.edu.uq.imb.memesuite.db.SequenceDBList;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
@@ -102,9 +100,11 @@ public class Meme extends SubmitJob<Meme.Data> {
     boolean error = true;
     try {
       // get the email
-      data.email = paramEmail(feedback, request, "email", "email_confirm");
+      data.email = jobDetails.getEmail(request, feedback);
+      // get the description
+      data.description = jobDetails.getDescription(request);
       // get the input sequences
-      data.posSeq = (SequenceDataSource)sequences.process(spec, posSeqName, request, feedback);
+      data.posSeq = (SequenceDataSource)sequences.getSequences(spec, posSeqName, request, feedback);
       // get the discriminative sequences
       if (paramBool(request, "discr")) {
         if (data.posSeq != null) {
@@ -114,7 +114,7 @@ public class Meme extends SubmitJob<Meme.Data> {
             spec.setAllowedAlphabets(EnumSet.of(Alphabet.DNA, Alphabet.RNA));
           }
         }
-        data.negSeq = (SequenceDataSource)control.process(spec, negSeqName, request, feedback);
+        data.negSeq = (SequenceDataSource)control.getSequences(spec, negSeqName, request, feedback);
       }
       // get the site distribution mode
       data.mode = paramChoice(request, "dist", "zoops", "oops", "anr");
@@ -133,8 +133,6 @@ public class Meme extends SubmitJob<Meme.Data> {
             "less than or equal to the maximum motif width (" + data.maxWidth +
             ").");
       }
-      // get the description
-      data.description = paramDescription(request, "description");
       // check for optional site bounds
       if (!data.mode.equals("oops")) {
         // check min sites

@@ -39,6 +39,9 @@ public class ComponentSequences {
   private String registerFn;
   private DefaultOption defaultOption;
 
+  /**
+   * Enum of the initial selection state.
+   */
   public static enum DefaultOption {
     TEXT,
     FILE,
@@ -254,7 +257,8 @@ public class ComponentSequences {
    * @throws ServletException if request details are incorrect (like missing form fields).
    * @throws IOException if storing a parsed version of the sequences to file fails.
    */
-  public SequenceSource process(SequenceSpec specification, FileCoord.Name name,
+  public SequenceSource getSequences(SequenceSpec specification,
+      FileCoord.Name name,
       HttpServletRequest request, FeedbackHandler feedback) throws ServletException, IOException {
     String source = paramRequire(request, prefix + "_source");
     if (source.equals("text") || source.equals("file") || source.equals("embed")) {

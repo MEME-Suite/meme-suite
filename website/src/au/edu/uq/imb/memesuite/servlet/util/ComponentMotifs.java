@@ -13,6 +13,8 @@ import javax.servlet.http.HttpServletRequest;
 import java.util.EnumSet;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
@@ -20,12 +22,14 @@ public class ComponentMotifs {
   private HTMLTemplate tmplMotifs;
   private MotifDBList db;
   private EnumSet<Alphabet> alphabets;
+  private String prefix;
   private HTMLTemplate title;
   private HTMLTemplate subtitle;
   private String embedMotifs;
   private boolean loadDBs;
   private DefaultOption defaultOption;
 
+  private static final Pattern DB_ID_PATTERN = Pattern.compile("^\\d+$");
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.component.motif");
 
   public static enum DefaultOption {
@@ -33,6 +37,36 @@ public class ComponentMotifs {
     FILE,
     EMBED,
     DATABASE
+  }
+
+  /**
+   * Get the text of a subtemplate or a default if it does not exist.
+   * @param info the template containing the subtemplate.
+   * @param name the name of the subtemplate.
+   * @param defVal the default value to return if the subtemplate does not exist.
+   * @return the text of a subtemplate or a specified default value.
+   */
+  private static String getText(HTMLTemplate info, String name, String defVal) {
+    if (info.containsSubtemplate(name)) {
+      return info.getSubtemplate(name).toString();
+    } else {
+      return defVal;
+    }
+  }
+
+  /**
+   * Get a subtemplate or a default if it does not exist.
+   * @param info the template containing the subtemplate.
+   * @param name the name of the subtemplate.
+   * @param defVal the default template to return if the subtemplate does not exist.
+   * @return the subtemplate or a specified default template.
+   */
+  private static HTMLTemplate getTemplate(HTMLTemplate info, String name, HTMLTemplate defVal) {
+    if (info.containsSubtemplate(name)) {
+      return info.getSubtemplate(name);
+    } else {
+      return defVal;
+    }
   }
 
   public ComponentMotifs(HTMLTemplateCache cache, HTMLTemplate info, MotifDBList db) throws ServletException {
@@ -85,7 +119,7 @@ public class ComponentMotifs {
     }
   }
 
-  public HTMLSub getComponent(String prefix) {
+  public HTMLSub getComponent() {
     boolean selectFirstDB = false;
     HTMLSub motifs = tmplMotifs.getSubtemplate("component").toSub();
     motifs.set("prefix", prefix);
@@ -133,7 +167,25 @@ public class ComponentMotifs {
     return this.tmplMotifs.getSubtemplate("help").toSub();
   }
 
-  public void process(HttpServletRequest request) {
+  public void getMotifs(HttpServletRequest request, FeedbackHandler feedback) throws ServletException {
+    // determine the source
+    String source = paramRequire(request, prefix + "_source");
+    if (source.equals("text") || source.equals("file") || source.equals("embed")) {
+
+    } else {
+      Matcher m = DB_ID_PATTERN.matcher(source);
+      if (!m.matches()) {
+        throw new ServletException("Parameter " + prefix + "_source had a " +
+            "value that did not match any of the allowed values.");
+      }
+      long dbId;
+      try {
+        dbId = Long.parseLong(source, 10);
+      } catch (NumberFormatException e) {
+        throw new ServletException(e);
+      }
+      //db.getMotifListing(dbId);
+    }
   }
 
 }
