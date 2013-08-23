@@ -76,7 +76,7 @@ $logger->trace("Starting meme-chip service") if $logger;
 my $tempdir = '@TMP_DIR@';
 # use the perl default if none is supplied or the replace fails
 $tempdir = tmpdir() if ($tempdir eq '' || $tempdir =~ m/^\@TMP[_]DIR\@$/);
-my $dbdir = '@MEMEDIR@/db/motif_databases';
+my $dbdir = '@MEMEDB@/motif_databases';
 my $workdir = getcwd;
 
 # variables for the service invocation log

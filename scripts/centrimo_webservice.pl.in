@@ -52,7 +52,7 @@ my $tmpdir = '@TMP_DIR@';
 my $bin_dir = '@BINDIR@';
 # use the perl default if none is supplied or the replace fails
 $tmpdir = &tmpdir() if ($tmpdir eq '' || $tmpdir =~ m/^\@TMP[_]DIR\@$/);
-my $dbdir = '@MEMEDIR@/db/motif_databases';
+my $dbdir = '@MEMEDB@/motif_databases';
 my $workdir = getcwd;
 
 # variables for the service invocation log
