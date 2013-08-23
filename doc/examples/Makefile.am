@@ -33,6 +33,7 @@ exdir = $(prefix)/doc/examples
 other_exdir = $(exdir)
 endif
 
-nobase_dist_ex_DATA = $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES)
+nobase_dist_ex_DATA = $(EXAMPLES)
+nobase_dist_other_ex_DATA = $(EXAMPLE_OUTPUT_FILES)
 
 EXTRA_DIST = examples.mk
