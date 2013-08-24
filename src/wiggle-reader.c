@@ -21,7 +21,7 @@
  * This structure is the UDT for reading data from wiggle files.
  *****************************************************************************/
 struct wiggle_reader {
-  INPUT_FMT format;
+  INPUT_FMT_T format;
   FILE *wiggle_file;
   long prev_block_position;
   char* filename;
@@ -468,43 +468,96 @@ BOOLEAN_T get_next_data_block_from_wiggle(
 ) {
 
   char *line = NULL;
-  // Mark current position
+  BOOLEAN_T done_looking = FALSE;
+  BOOLEAN_T found_data = FALSE;
+
+  // Save current reader state
+  INPUT_FMT_T prev_format = reader->format;
+  long prev_prev_block_position = reader->prev_block_position;
+  size_t prev_start = reader->start;
+  size_t prev_step = reader->step;
+  size_t prev_span = reader->span;
+  char *prev_chrom = NULL;
+  if (reader->chrom) {
+    prev_chrom = strdup(reader->chrom);
+  }
   long save_pos = ftell(reader->wiggle_file);
-  BOOLEAN_T result = read_wiggle_line(reader, &line);
-  if (result == TRUE) {
+
+  // Keep trying until we've read a data line or reached a new sequence
+  while (done_looking == FALSE) {
+
+    BOOLEAN_T read_line = read_wiggle_line(reader, &line);
+
+    if (read_line != TRUE) {
+      // We've reached EOF
+      found_data = FALSE;
+      done_looking = TRUE;
+      break;
+    }
+
+    // A wiggle file line is either a track line, 
+    // a format line, or a data line.
 
     if (is_track_line(line) == TRUE) {
       // Skip track lines
-      myfree(line);
-      result = FALSE;
+      continue;
     }
     else if (is_format_line(line) == TRUE) {
-      // We've reached a new sequence, back up one line
-      // FIXME CEG add error handling
-      errno = 0;
-      int e = fseek(reader->wiggle_file, save_pos, SEEK_SET);
-      if (e) {
-        die(
-          "Error when trying to get block in wiggle file: %s.\nError message: %s.\n", 
-          reader->filename, 
-          strerror(errno)
-        );
+
+      // A format line may indicate a new sequence
+      // or simply be setting the start, span or step.
+      // If it's a new sequence we should just back up
+      // and return FALSE since no more data blocs are
+      // available for this sequence.
+      
+      parse_wiggle_format_line(reader, line);
+
+      // Check to see if we've reached a new sequence 
+      int chrom_match = -1;
+      if (prev_chrom) {
+        chrom_match = strcmp(prev_chrom, reader->chrom);
       }
-      myfree(line);
-      result = FALSE;
+
+      if (chrom_match != 0) {
+        // We've reached a new sequence. Back up one and return FALSE
+        errno = 0;
+        int e = fseek(reader->wiggle_file, save_pos, SEEK_SET);
+        if (e) {
+          die(
+            "Error when trying to get block in wiggle file: %s.\nError message: %s.\n", 
+            reader->filename, 
+            strerror(errno)
+          );
+        }
+        // Restore reader values
+        reader->format = prev_format;
+        reader->prev_block_position = prev_prev_block_position;
+        reader->start = prev_start;
+        reader->step = prev_step;
+        reader->span = prev_span;
+        myfree(reader->chrom);
+        reader->chrom = strdup(prev_chrom);
+        found_data = FALSE;
+        done_looking = TRUE;
+      }
     }
     else {
+      // We've reached a data line
       parse_wiggle_value_line(reader, line, start, value);
       *chrom = strdup(reader->chrom);
       *step = reader->step;
       *span = reader->span;
       reader->prev_block_position = save_pos;
-      myfree(line);
-      result = TRUE;
+      found_data = TRUE;
+      done_looking = TRUE;
     }
+
+    myfree(line);
+
   }
 
-  return result;
+  myfree(prev_chrom);
+  return found_data;
 }
 
 /******************************************************************************
@@ -546,7 +599,7 @@ const char* get_wiggle_filename(WIGGLE_READER_T *reader) {
   return reader->filename;
 }
 
-INPUT_FMT get_wiggle_format(WIGGLE_READER_T *reader) {
+INPUT_FMT_T get_wiggle_format(WIGGLE_READER_T *reader) {
   return reader->format;
 }
 

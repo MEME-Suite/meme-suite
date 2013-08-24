@@ -341,7 +341,7 @@ static void create_priors(
   double value = NaN();
   
   reset_wiggle_reader(reader);
-  INPUT_FMT format = INVALID_FMT;
+  INPUT_FMT_T format = INVALID_FMT;
 
   // Loop over all sequences
   while (go_to_next_sequence_in_wiggle(reader) == TRUE) {
