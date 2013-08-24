@@ -315,7 +315,6 @@ void get_prior_array_from_reader(
     if (overlap == TRUE) {
       size_t num_to_copy = end_intersect - start_intersect;
       size_t intersect_offset =  start_intersect - seq_start;
-      assert(intersect_offset > buffer_offset);
       for (i = 0; i < num_to_copy; ++i) {
         priors[intersect_offset + i] = get_prior_from_data_block(prior_block);
       }
