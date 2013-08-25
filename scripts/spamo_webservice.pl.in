@@ -55,7 +55,7 @@ my $page = 'index.html';
 my $refresh = 60;
 
 # paths
-my $db_dir = '@MEMEDIR@/db/motif_databases';
+my $db_dir = '@MEMEDB@/motif_databases';
 my $work_dir = getcwd;
 
 # letters allowed in names
