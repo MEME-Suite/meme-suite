@@ -29,7 +29,7 @@
    <xsl:value-of select="@cluster-id"/>
    <xsl:text>&#9;</xsl:text>
    <!-- 1000 * q-value -->
-   <xsl:value-of select="1000 * number(@qvalue)"/>
+   <xsl:value-of select="1000 * (1.0 - number(@qvalue))"/>
    <xsl:text>&#10;</xsl:text>
   </xsl:template>
 

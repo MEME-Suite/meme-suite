@@ -13,7 +13,7 @@
 
 #include "utils.h"
 
-typedef enum { FIXED_WIGGLE_FMT, VAR_WIGGLE_FMT, BIGWIG_FMT, INVALID_FMT } INPUT_FMT;
+typedef enum { FIXED_WIGGLE_FMT, VAR_WIGGLE_FMT, BIGWIG_FMT, INVALID_FMT } INPUT_FMT_T;
 
 #define WIGGLE_DEFAULT_SPAN 1
 
@@ -64,7 +64,7 @@ int get_wiggle_eof(WIGGLE_READER_T *reader);
 
 const char* get_wiggle_filename(WIGGLE_READER_T *reader);
 
-INPUT_FMT get_wiggle_format(WIGGLE_READER_T *reader);
+INPUT_FMT_T get_wiggle_format(WIGGLE_READER_T *reader);
 
 size_t get_wiggle_span(WIGGLE_READER_T *reader);
 size_t get_wiggle_step(WIGGLE_READER_T *reader);
