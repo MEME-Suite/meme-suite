@@ -55,7 +55,7 @@ clustalw2fasta, fasta-io, mhmm-io
 =head1 DESCRIPTION
 
 This script tests the programs ama, create-priors, dreme, fasta-dinucleotide-shuffle, 
-fasta-center, fimo, gomo, mhmms, motiph, psp-gen, qvalue, rha, tomtom.
+fasta-center, fimo, gomo, motiph, psp-gen, qvalue, rha, tomtom.
 
 =cut
 
@@ -145,9 +145,9 @@ sub main {
   # Test MHMM IO
   $test_results += &test_mhmm_io($complete, $update, $continue, $cleanup);
   # Test MHMMS
-  $test_results += &test_mhmms($complete, $update, $continue, $cleanup);
+  #$test_results += &test_mhmms($complete, $update, $continue, $cleanup);
   # Test MHMMScan
-  $test_results += &test_mhmmscan($complete, $update, $continue, $cleanup);
+  #$test_results += &test_mhmmscan($complete, $update, $continue, $cleanup);
   # Test Motiph
   $test_results += &test_motiph($complete, $update, $continue, $cleanup);
   # Test psp-gen
@@ -929,11 +929,11 @@ sub test_spamo {
   # test spamo with data at the limits of the scan
   $test_results += &smoke_test($update, $continue, $cleanup,
     'spamo', '',
-    ['-oc', 'results/spamo', '-v', 1, '-znoxslt', '-margin', 20, '-shared', 1, 
+    ['-oc', 'results/spamo1', '-verbosity', 1, '-znoxslt', '-margin', 20, '-shared', 1, 
       'spamo/limits.fasta', 'spamo/primary.meme', 'spamo/secondary.meme'],
     [
       {
-        output => 'results/spamo/spamo.xml',
+        output => 'results/spamo1/spamo.xml',
         reference => 'spamo/limits.xml',
         type => 'xml', ignore => $spamo_xml_ignore
       }
@@ -942,11 +942,11 @@ sub test_spamo {
   # test spamo with a random (but unambiguous test)
   $test_results += &smoke_test($update, $continue, $cleanup,
     'spamo', '',
-    ['-oc', 'results/spamo', '-v', 1, '-znoxslt', '-margin', 20, '-shared', 1, 
+    ['-oc', 'results/spamo2', '-verbosity', 1, '-znoxslt', '-margin', 20, '-shared', 1, 
       'spamo/random.fasta', 'spamo/primary.meme', 'spamo/secondary.meme'],
     [
       {
-        output => 'results/spamo/spamo.xml',
+        output => 'results/spamo2/spamo.xml',
         reference => 'spamo/random.xml',
         type => 'xml', ignore => $spamo_xml_ignore
       }
@@ -959,7 +959,9 @@ sub test_tomtom {
   my ($complete, $update, $continue, $cleanup) = @_;
   my $test_results = 0;
 
-  my @mode = ("allr", "ed", "kullback", "pearson", "sandelin", "blic1", "blic5");
+  my @mode = ("allr", "ed", "kullback",
+    #"pearson",
+    "sandelin", "blic1", "blic5");
 
   # tomtom test is failing on some platforms. Issue with platfrom variation
   # in random number generators? FIXME

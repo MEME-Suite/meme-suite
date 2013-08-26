@@ -17,7 +17,7 @@
     
     <div class="usage">
       <h3>Usage:</h3>
-      <code>fasta-get-markov [options]</code>
+      <code>fasta-get-markov [options] [sequence file] [background file]</code>
     </div>
 
     <h3>Description</h3>
@@ -31,13 +31,13 @@
     <h3>Input</h3>
     <div class="indent">
       <p>Sequences in <a href="fasta-format.html">FASTA format</a> from
-      standard input.</p>
+      standard input or optionally specified as a file.</p>
     </div>
 
     <h3>Output</h3>
     <div class="indent">
       <p>Writes a <a href="bfile-format.html">Markov background model</a> to
-      standard output.</p>
+      standard output or optionally to a file.</p>
     </div>
 
     <h3>Options</h3>
@@ -69,6 +69,21 @@
             <td class="popt">-p</td><td>&nbsp;</td>
             <td>Use protein alphabet.</td>
             <td>Use DNA alphabet.</td>
+          </tr>
+          <tr>
+            <td class="popt">-pseudo</td><td><span class="pdat">count</span></td>
+            <td>Pseudocount added to avoid probabilities of zero.</td>
+            <td>Adds a pseudocount of 0.1.</td>
+          </tr>
+          <tr>
+            <td class="popt">-nostatus</td><td>&nbsp;</td>
+            <td>Do not display progress messages to standard error.</td>
+            <td>Displays a progress message every half a second.</td>
+          </tr>
+          <tr>
+            <td class="popt">-help</td><td>&nbsp;</td>
+            <td>Print a help message and exit.</td>
+            <td>Runs as normal.</td>
           </tr>
         </tbody>
       </table>

@@ -141,6 +141,10 @@
       <xsl:call-template name="motif"/>
     </xsl:for-each>
 
+    <xsl:text>&nl;Time </xsl:text>
+    <xsl:value-of select="/dreme/run_time/@real"/>
+    <xsl:text> secs.&nl;</xsl:text>
+
   </xsl:template>
 
   <xsl:template name="description">

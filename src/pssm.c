@@ -340,12 +340,11 @@ void scale_pssm(
   
   // Find offset and scale factors so that PSSM scores for words is in the 
   // range: [0..w*range]
-  // To avoid error if entire matrix has equal values (SG, 25th June 2006).
-  if (large == small) {
-    small = large - large;
-  }
-  scale = range/(large-small);
-  offset = small;
+  // To make LO=0 map back to 0, need offset*scale to be an integer.
+  // So we make offset and scale integers. (TLB 31 May 2013)
+  if (large == small) { small = large - 1; }	// In case all motif entries are the same.
+  offset = small = floor(small);		// Make offset an integer.
+  scale = floor(range/(large-small));		// Ensure scaled scores are <= range.
 
   // Scale and round the PSSM entries.
   for (i=0; i<r; i++) {

@@ -99,22 +99,23 @@ static void process_command_line(
   options->use_synth = FALSE;
 
   // Define command line options.
-  int option_count = 13;
+  int option_count = 14;
   int option_index = 0;
   cmdoption const cmdoptions[] = {
-		{"bgfile", REQUIRED_VALUE},
-		{"bgweight", REQUIRED_VALUE},
-		{"max-gap", REQUIRED_VALUE},
+    {"bgfile", REQUIRED_VALUE},
+    {"bgweight", REQUIRED_VALUE},
+    {"max-gap", REQUIRED_VALUE},
     {"max-stored-scores", REQUIRED_VALUE},
-		{"motif-pthresh", REQUIRED_VALUE},
-		{"o", REQUIRED_VALUE},
-		{"oc", REQUIRED_VALUE},
-		{"output-ethresh", REQUIRED_VALUE},
-		{"output-pthresh", REQUIRED_VALUE},
-		{"output-qthresh", REQUIRED_VALUE},
-		{"synth", NO_VALUE},
-		{"transfac", NO_VALUE},
-		{"verbosity", REQUIRED_VALUE}
+    {"motif-pthresh", REQUIRED_VALUE},
+    {"o", REQUIRED_VALUE},
+    {"oc", REQUIRED_VALUE},
+    {"output-ethresh", REQUIRED_VALUE},
+    {"output-pthresh", REQUIRED_VALUE},
+    {"output-qthresh", REQUIRED_VALUE},
+    {"synth", NO_VALUE},
+    {"transfac", NO_VALUE},
+    {"verbosity", REQUIRED_VALUE},
+    {"version", NO_VALUE}
   };
   simple_setopt(argc, argv, option_count, cmdoptions);
 
@@ -144,7 +145,8 @@ static void process_command_line(
      "  [--synth]                     Use synthetic scores for distribution\n"
      "  [--transfac]                  Query is in TRANSFAC format (default: MEME format)\n"
      "  [--verbosity <value>]         Verbosity of error messagess, with <value> in the range 0-5.\n"
-     "                                (default = 3).\n";
+     "                                (default = 3).\n"
+     "  [--version]                   Print version and exit.\n";
 
   // Parse the command line.
   while (1) { 
@@ -217,7 +219,10 @@ static void process_command_line(
       options->motif_format = TRANSFAC_FORMAT;
     } else if (strcmp(option_name, "verbosity") == 0) {
       verbosity = (VERBOSE_T) atoi(option_value);
-    } 
+    } else if (strcmp(option_name, "version") == 0) {
+      fprintf(stdout, VERSION "\n");
+      exit(EXIT_SUCCESS);
+    }
   }
 
   // Read and verify the two required arguments.

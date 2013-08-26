@@ -158,7 +158,7 @@ sub invoke {
       alarm(0); # clear the alarm
     };
     if ($@) {
-      if ($@ eq "Timeout!\n") {
+      if ($@ =~ /Timeout!/) {
         $oot = 1;#TRUE
         # tell child process to terminate
         my $SIGTERM = 15;

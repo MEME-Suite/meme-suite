@@ -1242,11 +1242,11 @@ void calc_evalues (
     t_or_gc = evd_set->exponential ? stored_gcs[i] : (t ? t : stored_lengths[i]); 
     evalue = stored_keys[i] 
       = Evd_set_evalue(
-            n, 
-				    stored_keys[i], 
-      			t_or_gc,
-      			q, 
-				    *evd_set
+			n, 
+			stored_keys[i], 
+			t_or_gc,
+			q, 
+			*evd_set
           );
     if (evalue < evd_set->min_e) evd_set->min_e = evalue;
     if (evalue < 1) {

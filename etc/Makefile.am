@@ -132,7 +132,8 @@ etc_DATA = \
   spamo-to-html.js.xsl \
   spamo_graph.js.xsl \
   spamo_config.xml \
-  tomtom_config.xml
+  tomtom_config.xml \
+  utilities.js.xsl
 
 constants.js: constants.js.in
 	$(SED) $(SEDSPEC) $? > $@
@@ -193,7 +194,7 @@ CLEANFILES = constants.js constants.xsl centrimo_config.xml delay_draw.js.xsl dr
              mcast_config.xml meme.css.xsl meme_config.xml meme-chip_config.xml \
              motif_logo.js.xsl spamo-to-html.css.xsl \
              spamo-to-html.js.xsl spamo_config.xml spamo_graph.js.xsl \
-             tomtom_config.xml
+             tomtom_config.xml utilities.js.xsl
 
 EXTRA_DIST = $(ETCFILES) \
              constants.js.in constants.xsl.in centrimo_config.xml.in db_general.csv \

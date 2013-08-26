@@ -35,7 +35,7 @@ use Globals;
 my $tmpdir = '@TMP_DIR@';
 # use the perl default if none is supplied or the replace fails
 $tmpdir = &tmpdir() if ($tmpdir eq '' || $tmpdir =~ m/^\@TMP[_]DIR\@$/);
-my $dbdir = '@MEMEDIR@/db/fasta_databases';
+my $dbdir = '@MEMEDB@/fasta_databases';
 
 # variables for the service invocation log
 my $log_args = stringify_args(@ARGV);

@@ -327,7 +327,6 @@ static void CL_usage() {
    "  -B       Toggle bar ends  \n"
    "  -E       Toggle error bar  \n"
    "  -O       Toggle outlining of characters \n"
-   "  -P       Toggle fineprint \n"
    "  -N       Toggle numbering of x-axis  \n"
    "  -X       Toggle boxing of characters  \n"
    "  -Y       Toggle y-axis \n"

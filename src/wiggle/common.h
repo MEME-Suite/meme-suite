@@ -56,7 +56,7 @@
 #endif
 
 #ifdef __CYGWIN32__
-#include <mingw/math.h>
+/*#include <mingw/math.h>*/
 #endif
 
 #ifndef NAN

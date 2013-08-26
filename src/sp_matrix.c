@@ -259,21 +259,12 @@ void free_sp_matrix (
  * allocated to the spoint struct itself. Nor does is free the
  * e_cons0 or the cons0 referenced by the S_POINT.
  *
- * It assumes that "destroy_heap" will free the s_point's e_cons0 and cons0.
- * This is a valid assumption if the seed representation (for the s_point)
- * is from one of the seeds in the heap (eg. the "best" seed in the heap).
- * However if this assumption is violated, then the e_cons0 and cons0 for
- * this spoint WILL NOT BE FREED. This could potentially result in a
- * memory leak.
- *
  */
 void free_s_point (
   S_POINT *sp        ///< The item being destroyed.
 ) {
   destroy_heap(sp->seed_heap);
   if (sp->cons0) info_cons0_alloc--;
-  // In an attempt to remove memory leaks I'm going to copy the 
-  // e_cons0 and cons0 every time so I can free it here.
   free(sp->e_cons0);
   free(sp->cons0);
   memset(sp, 0, sizeof(S_POINT));
@@ -369,6 +360,7 @@ void transfer_final_scores (
         curr_sp->iseq = -1; // Seed does not correspond to a location in the dataset.
         curr_sp->ioff = -1; // Seed does not correspond to a location in the dataset.
         curr_sp->e_cons0 = get_e_seed(best_seed);
+        free(curr_sp->cons0);
         curr_sp->cons0 = strdup(get_str_seed(best_seed));
       }
 

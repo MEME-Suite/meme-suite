@@ -21,7 +21,7 @@
 <!ELEMENT bin_max (#PCDATA)>
 <!ELEMENT host (#PCDATA)>
 <!ELEMENT when (#PCDATA)>
-<!ELEMENT files (sequence_db, motif_db+)>
+<!ELEMENT files (sequence_db, motif_db*)>
 <!ELEMENT sequence_db EMPTY>
 <!ATTLIST sequence_db name CDATA #REQUIRED loaded CDATA #REQUIRED
   excluded_too_short CDATA #REQUIRED excluded_no_match CDATA #REQUIRED
@@ -33,7 +33,7 @@
   last_modified CDATA #REQUIRED source CDATA #REQUIRED
   cisml CDATA #IMPLIED>
 <!ELEMENT primary_motif (motif, secondary_motif*)>
-<!ELEMENT secondary_motif (spacing+, motif, histogram, redundant?)>
+<!ELEMENT secondary_motif (spacing*, motif, histogram, redundant?)>
 <!ATTLIST secondary_motif evalue CDATA #REQUIRED>
 <!ELEMENT spacing EMPTY>
 <!ATTLIST spacing strand (same|opposite) #REQUIRED
@@ -43,16 +43,16 @@
 <!ATTLIST histogram total CDATA #REQUIRED max CDATA #REQUIRED>
 <!ELEMENT same_strand (left_side, right_side)>
 <!ELEMENT opposite_strand (left_side, right_side)>
-<!ELEMENT left_side (bin+)>
-<!ELEMENT right_side (bin+)>
+<!ELEMENT left_side (bin*)>
+<!ELEMENT right_side (bin*)>
 <!ELEMENT bin EMPTY>
 <!-- i: index, n: number in bin, p: pvalue (only supplied when bin
   is tested) -->
 <!ATTLIST bin i CDATA #REQUIRED n CDATA #REQUIRED p CDATA #IMPLIED>
-<!ELEMENT redundant (secondary_motif+)>
+<!ELEMENT redundant (secondary_motif*)>
 <!-- motif contains the probability of each of the nucleotide bases at each
   position; i starts at 1; A, C, G and T are probabilities that sum to 1 -->
-<!ELEMENT motif (pos+)>
+<!ELEMENT motif (pos*)>
 <!ATTLIST motif db IDREF #REQUIRED name CDATA #REQUIRED alt CDATA #IMPLIED 
   length CDATA #REQUIRED nsites CDATA #IMPLIED evalue CDATA #IMPLIED
   ltrim CDATA #IMPLIED rtrim CDATA #IMPLIED url CDATA #IMPLIED>
@@ -63,7 +63,7 @@
 <!ELEMENT run_time EMPTY>
 <!ATTLIST run_time cpu CDATA #REQUIRED real CDATA #REQUIRED>
 ]>
-<spamo version="4.7.0" release="Tue Jan 10 15:39:13 EST 2012">
+<spamo version="4.9.0" release="Wed Oct 03 10:59:07 2012 +1000">
   <model>
     <command_line>spamo  -oc results/spamo -v 1 -znoxslt -margin 20 -shared 1 spamo/random.fasta spamo/primary.meme spamo/secondary.meme</command_line>
     <seed>1</seed>
@@ -79,16 +79,16 @@
     <motif_pseudocount>0.1</motif_pseudocount>
     <motif_trim>0.25</motif_trim>
     <bin_max>14</bin_max>
-    <host>tlb-squirrel</host>
-    <when>Tue Jan 10 16:22:50 2012</when>
+    <host>d-69-91-147-143.dhcp4.washington.edu</host>
+    <when>Thu Aug 15 13:47:41 2013</when>
   </model>
   <files>
     <sequence_db name="random" loaded="210" excluded_too_short="0"
-        excluded_no_match="0" excluded_similar="0" last_modified="Wed Nov  9 18:52:43 2011"
+        excluded_no_match="0" excluded_similar="0" last_modified="Thu Aug 15 10:57:23 2013"
         source="spamo/random.fasta"/>
-    <motif_db id="primary_file" name="primary" loaded="1" excluded="0" last_modified="Wed Nov  9 18:52:43 2011"
+    <motif_db id="primary_file" name="primary" loaded="1" excluded="0" last_modified="Thu Aug 15 10:57:23 2013"
         source="spamo/primary.meme"/>
-    <motif_db id="db1" name="secondary" loaded="1" excluded="0" last_modified="Wed Nov  9 18:52:43 2011"
+    <motif_db id="db1" name="secondary" loaded="1" excluded="0" last_modified="Thu Aug 15 10:57:23 2013"
         source="spamo/secondary.meme"/>
   </files>
   <primary_motif>
@@ -128,7 +128,7 @@
             <bin i="9" n="3" p="1"/>
             <bin i="10" n="3" p="1"/>
             <bin i="11" n="14" p="0.0035"/>
-            <bin i="12" n="8" p="0.93"/>
+            <bin i="12" n="8" p="0.94"/>
             <bin i="13" n="2" p="1"/>
           </left_side>
           <right_side>
@@ -140,7 +140,7 @@
             <bin i="6" n="3" p="1"/>
             <bin i="7" n="5" p="1"/>
             <bin i="8" n="4" p="1"/>
-            <bin i="9" n="8" p="0.93"/>
+            <bin i="9" n="8" p="0.94"/>
             <bin i="10" n="6" p="1"/>
             <bin i="11" n="4" p="1"/>
             <bin i="12" n="4" p="1"/>
@@ -159,7 +159,7 @@
             <bin i="8" n="4" p="1"/>
             <bin i="9" n="3" p="1"/>
             <bin i="10" n="3" p="1"/>
-            <bin i="11" n="8" p="0.93"/>
+            <bin i="11" n="8" p="0.94"/>
             <bin i="12" n="1" p="1"/>
             <bin i="13" n="4" p="1"/>
           </left_side>

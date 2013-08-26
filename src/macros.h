@@ -188,10 +188,15 @@ DEXTERN(char *, __crash_x__, NULL);
 
 /*
   Compute the log p-value of the extreme value of n independent observations
-  given the single-trial probability p of the observed extreme;
-  	if (n*p < 1e-6) pv = n*p
-        else if (n*p > A) pv = 1.0
-        else pv = 1 - (1-A)**(n*p/A)
+  given the single-trial probability p of the observed extreme.
+  	f(n,p) = 1 - (1-p)**n
+
+        A = 1e-6
+        B = 100
+  	if (n*p < A) pv = n*p	// error < 0.5*(np)**2; rel.error < np/(2*(1-np/2)) ~ 0.5*A
+        else if (n*p > B) pv = 1.0
+        else if (n > B) pv = 1 - (1-A)**(n*p/A)
+        else pv = 1 - (1-p)**n	// p > A/B, n <= B
 */
 #define _A_ 1e-6
 #define LOGMINPROD -13.8155105579643	/* log(1e-6) */
@@ -199,7 +204,8 @@ DEXTERN(char *, __crash_x__, NULL);
 #define LOGEV(logn, logp)						\
   ( ((logn)+(logp) < LOGMINPROD) ? (logn)+(logp) :			\
     ( ((logn)+(logp) > LOGMAXPROD) ? 0 :				\
-     log(1 - pow((1-_A_), exp((logn)+(logp)-LOGMINPROD))) ) )
+      ( ((logn) > LOGMAXPROD) ? log(1 - pow((1-_A_), exp((logn)+(logp)-LOGMINPROD))) : \
+        ( log(1 - pow((1-exp(logp)), exp(logn))) ) ) ) )
 
 /*
 	Malloc stuff for improved debugging

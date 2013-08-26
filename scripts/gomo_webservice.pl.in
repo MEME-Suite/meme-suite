@@ -36,7 +36,7 @@ use Globals;
 my $tmpdir = '@TMP_DIR@';
 # use the perl default if none is supplied or the replace fails
 $tmpdir = &tmpdir() if ($tmpdir eq '' || $tmpdir =~ m/^\@TMP[_]DIR\@$/);
-my $dbdir = '@MEMEDIR@/db/gomo_databases';
+my $dbdir = '@MEMEDB@/gomo_databases';
 my $workdir = getcwd;
 
 # variables for the service invocation log

@@ -336,8 +336,9 @@ static void use_input_cons(
       int curr_ns = central_ns[n_idx];
       // get the spoint with width=curr_w nsites=curr_ns
       S_POINT *curr_sp = get_s_point(sp_matrix, curr_w, curr_ns);
-      // set the spoint encoded consensus
-      curr_sp->e_cons0 = e_cons;
+      // copy the spoint encoded consensus
+      curr_sp->e_cons0 =  mymalloc(MAXSITE);
+      memcpy(curr_sp->e_cons0, e_cons, MAXSITE);
       // set the score to an abitrary value
       curr_sp->score = 1.0;
       // set up human readable consensus sequence cons0

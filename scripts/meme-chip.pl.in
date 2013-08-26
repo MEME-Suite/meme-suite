@@ -19,6 +19,8 @@ meme-chip [options] <sequences>
   -ccut             <num>   : maximum size of a sequence before it is cut down 
                               to a centered section; a value of 0 indicates the
                               sequences should not be cut down; default: 100
+  -group-thresh     <gthr>  : primary threshold for clustering motifs; default: 0.05
+  -group-weak       <gwk>   : secondary threshold for clustering motifs; default: 2*gthr
   -time          <minutes>  : maximum time that this program has to run and 
                               create output in; default: no limit
   -desc             <text>  : description of the job
@@ -26,6 +28,7 @@ meme-chip [options] <sequences>
   -norc                     : search given strand only
   -noecho                   : don't echo the commands run
   -help                     : display this help message
+  -version                  : print the version and exit
 
  MEME Specific Options:
   -meme-mod [oops|zoops|anr]: sites used in a single sequence
@@ -36,6 +39,13 @@ meme-chip [options] <sequences>
   -meme-maxsites    <num>   : maximum number of sites per motif
   -meme-p           <np>    : use parallel version with <np> processors
   -meme-pal                 : look for palindromes only
+  -meme-maxsize     <num>   : change the maximum dataset size; note that the
+                              default maximum size exists to warn users that
+                              their dataset is possibly too large to process
+                              in a reasonable time so please consider carefully
+                              before increasing this value. It should not be
+                              required to change this value unless you are
+                              changing -ccut or -nmeme options.
 
  DREME Specific Options:
   -dreme-e          <num>   : stop searching after reaching this E-value threshold
@@ -47,6 +57,7 @@ meme-chip [options] <sequences>
   -centrimo-maxreg  <num>   : set the maximum region size to be considered
   -centrimo-ethresh <num>   : set the E-value threshold for reporting
   -centrimo-noseq           : don't store sequence IDs in the output
+  -centrimo-flip            : reflect matches on reverse strand around center
 =cut
 
 use strict;
@@ -206,12 +217,13 @@ sub arguments {
     TIME => undef,
     MEME_MINW => undef, MEME_MAXW => undef, MEME_MOD => 'zoops', 
     MEME_NMOTIFS => 3, MEME_MINSITES => undef, MEME_MAXSITES => undef, 
-    MEME_P => undef, MEME_PALINDROMES => 0, 
+    MEME_P => undef, MEME_PALINDROMES => 0, MEME_MAXSIZE => undef,
     DREME_E => undef, DREME_M => undef, CENTRIMO_LOCAL => 0, CENTRIMO_SCORE => undef, 
     CENTRIMO_MAXREG => undef, CENTRIMO_ETHRESH => undef, CENTRIMO_NOSEQ => 0,
-    SEQUENCES => '', DBS => []};
+    CENTRIMO_FLIP => undef, SEQUENCES => '', DBS => []};
   # General Options
   my $help = 0; # FALSE
+  my $show_version = 0; # FALSE
   my @errors = ();
   my @dbs = ();
 
@@ -226,6 +238,7 @@ sub arguments {
   # parse options
   $options_success = GetOptions(
     'help|?'          => \$help,
+    'version'         => \$show_version,
     'noecho'          => sub {$options->{ECHO} = 0},
     'o=s'             => sub {$options->{CLOBBER} = 0; shift; $options->{OUT_DIR} = shift},
     'oc=s'            => \$options->{OUT_DIR},
@@ -254,15 +267,22 @@ sub arguments {
     'meme-maxsites=i'   => \$options->{MEME_MAXSITES},
     'meme-p=s'          => \$options->{MEME_P},
     'meme-pal'          => \$options->{MEME_PALINDROMES},
+    'meme-maxsize=i'    => \$options->{MEME_MAXSIZE},
     'dreme-e=f'         => \$options->{DREME_E},
     'dreme-m=i'         => \$options->{DREME_M},
     'centrimo-local'    => \$options->{CENTRIMO_LOCAL},
     'centrimo-score=f'  => \$options->{CENTRIMO_SCORE},
     'centrimo-maxreg=i' => \$options->{CENTRIMO_MAXREG},
     'centrimo-ethresh=f'=> \$options->{CENTRIMO_ETHRESH},
-    'centrimo-noseq'    => \$options->{CENTRIMO_NOSEQ}
+    'centrimo-noseq'    => \$options->{CENTRIMO_NOSEQ},
+    'centrimo-flip'     => \$options->{CENTRIMO_FLIP}
   );
   ($options->{SEQUENCES}) = @ARGV;
+  # display version
+  if ($show_version) {
+    print STDOUT $version, "\n";
+    exit(0);
+  }
   # display help
   pod2usage(1) if $help;
   # reset STDERR
@@ -271,8 +291,8 @@ sub arguments {
   seek($tmperr, 0, SEEK_SET);
   while (<$tmperr>) {chomp; push(@errors, $_);}
   close($tmperr);
-  # by default make the weak threshold 10 times larger
-  $options->{GROUP_WEAK_THRESH} = $options->{GROUP_THRESH} * 10 unless $options->{GROUP_WEAK_THRESH};
+  # by default make the weak threshold to 2 times the strong threshold
+  $options->{GROUP_WEAK_THRESH} = $options->{GROUP_THRESH} * 2 unless $options->{GROUP_WEAK_THRESH};
   # check sequence
   unless (defined($options->{SEQUENCES})) {
     push(@errors, "No sequences provided.");
@@ -346,6 +366,10 @@ sub arguments {
     ($options->{MEME_MAXSITES} < $MS || 
       $options->{MEME_MAXSITES} > $MAXSITES)) {
     push(@errors, "Value $options->{MEME_MAXSITES} invalid for option meme-maxsites (must be >= $MS and <= $MAXSITES)");
+  }
+  # check meme maxsize
+  if (defined($options->{MEME_MAXSIZE}) && $options->{MEME_MAXSIZE} <= 0) {
+    push(@errors, "Value $options->{MEME_MAXSIZE} invalid for option meme-maxsize (must be > 0)");
   }
   # check meme p
   if (defined($options->{MEME_P}) && $options->{MEME_P} !~ m/^\s*[1-9]\d*(?:\s.*)?$/) {
@@ -597,8 +621,7 @@ sub sequences {
   &run_job($opts, $registry, 'shuffle_seqs', ['center_seqs'], {
       PROG => 'fasta-dinucleotide-shuffle', BIN => $bin_dir, 
       ARGS => ['-f', $seqs_centered, '-t', '-dinuc'], OUT_FILE => $seqs_shuffled}, 
-      0, [{FILE => $seqs_shuffled}]) unless (
-          defined($opts->{DREME_M}) && $opts->{DREME_M} <= 0);
+      0, [{FILE => $seqs_shuffled}]) if (!defined($opts->{DREME_M}) || $opts->{DREME_M} > 0);
 
   # MEME will take too long if we give it too many sequences
   if ($count > $opts->{NMEME} && $opts->{MEME_NMOTIFS} > 0) {
@@ -639,6 +662,7 @@ sub parse_motifs {
   close($fh);
   $parser->parse_done();
   my @motifs = $parser->get_motifs();
+  my $nmotifs = scalar(@motifs);
   @motifs = grep {$_->{evalue} <= 1;} @motifs;
   foreach my $motif (@motifs) {
     $motif->{file} = $file;
@@ -647,7 +671,7 @@ sub parse_motifs {
     $motif->{prog} = $prog;
     $motif->{sig} = &str_to_log_10($motif->{evalue});
   }
-  return @motifs;
+  return ($nmotifs, @motifs);
 }
 
 #
@@ -667,6 +691,7 @@ sub meme {
   );
   push(@args, '-minsites', $opts->{MEME_MINSITES}) if (defined($opts->{MEME_MINSITES}));
   push(@args, '-maxsites', $opts->{MEME_MAXSITES}) if (defined($opts->{MEME_MAXSITES}));
+  push(@args, '-maxsize', $opts->{MEME_MAXSIZE}) if (defined($opts->{MEME_MAXSIZE}));
   # try to give MEME 60 seconds to finish before the timeout
   push(@args, '-time', ($timeout > 60 ? $timeout - 60 : 1)) if ($timeout);
   push(@args, '-p', $opts->{MEME_P}) if (defined($opts->{MEME_P}));
@@ -681,8 +706,8 @@ sub meme {
       ]);
 
   if (&job_ok($registry, 'meme')) {
-    my @motifs = &parse_motifs('meme', -1, $seqs->{BG}, new MotifInMemeXML(), catfile($meme_dir, 'meme.xml'));
-    $registry->{meme}->{NMOTIFS} = scalar(@motifs);
+    my ($nmotifs, @motifs) = &parse_motifs('meme', -1, $seqs->{BG}, new MotifInMemeXML(), catfile($meme_dir, 'meme.xml'));
+    $registry->{meme}->{NMOTIFS} = $nmotifs;
     return @motifs;
   }  
   return ();
@@ -713,8 +738,8 @@ sub dreme {
       ]);
 
   if (&job_ok($registry, 'dreme')) {
-    my @motifs = &parse_motifs('dreme', -2, $seqs->{BG}, new MotifInDremeXML(), catfile($dreme_dir, "dreme.xml"));
-    $registry->{dreme}->{NMOTIFS} = scalar(@motifs);
+    my ($nmotifs, @motifs) = &parse_motifs('dreme', -2, $seqs->{BG}, new MotifInDremeXML(), catfile($dreme_dir, "dreme.xml"));
+    $registry->{dreme}->{NMOTIFS} = $nmotifs;
     return @motifs;
   }
   return ();
@@ -757,6 +782,7 @@ sub centrimo {
   push(@args, '-ethresh', $opts->{CENTRIMO_ETHRESH}) if (defined($opts->{CENTRIMO_ETHRESH}));
   push(@args, '-norc') if $opts->{NOREVCOMP};
   push(@args, '-noseq') if $opts->{CENTRIMO_NOSEQ};
+  push(@args, '-flip') if $opts->{CENTRIMO_FLIP};
   push(@args, $seqs->{ORIGINAL}, @motif_inputs);
   &run_job($opts, $registry, 'centrimo', ['bg'], {
       PROG => 'centrimo', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
@@ -1261,8 +1287,7 @@ sub main {
   my $seqs = &sequences($opts, $registry);
   my @motifs = ();
   push(@motifs, &meme($opts, $registry, $seqs)) if ($opts->{MEME_NMOTIFS} > 0);
-  push(@motifs, &dreme($opts, $registry, $seqs)) unless (
-    defined($opts->{DREME_M}) && $opts->{DREME_M} <= 0);
+  push(@motifs, &dreme($opts, $registry, $seqs)) if (!defined($opts->{DREME_M}) || $opts->{DREME_M} > 0);
   my @db_counts = &centrimo($opts, $registry, $seqs, \@motifs);
   &tomtom($opts, $registry, $seqs, \@motifs, 'meme');
   &tomtom($opts, $registry, $seqs, \@motifs, 'dreme');

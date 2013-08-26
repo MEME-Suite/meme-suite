@@ -262,7 +262,7 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
   // TOMTOM Summary
   cell = document.createElement("td");
   cell.className = "col_known_motifs";
-  if (motif["prog"] != "centrimo") {
+  if (motif["db"] < 0) { // meme or dreme motif
     matches = motif["tomtom_matches"];
     for (i = 0; i < matches.length && i < 3; i++) {
       match = matches[i];
@@ -276,7 +276,7 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
       link.appendChild(document.createTextNode(name));
       cell.appendChild(link);
     }
-  } else {
+  } else if (typeof motif["url"] === "string") { // database motif
     link = document.createElement("a");
     link.href = motif["url"];
     link.title = "Click to view motif website.";
@@ -523,12 +523,12 @@ function centrimo_url(motifs) {
     var db = motif["db"];
     // If MEME or DREME were run we have to modify the db as it will be 
     // different to the db that CentriMo uses.
-    if (motif["prog"] == "meme") {
+    if (db == -1) {
       db = 0; // if meme finds motifs it is always specified first
-    } else if (motif["prog"] == "dreme") {
+    } else if (db == -2) {
       // dreme is normally specified second unless meme finds no motifs
       db = (data["motif_count"]["meme"] > 0 ? 1 : 0);
-    } else { // program is ame
+    } else { // program is centrimo
       // other databases always come after meme and dreme databases
       if (data["motif_count"]["meme"] > 0) db++;
       if (data["motif_count"]["dreme"] > 0) db++;

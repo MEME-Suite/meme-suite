@@ -201,10 +201,15 @@ class PNGLogoWriter(LogoWriter):
             args = _convert_args[:]
             args.append(eps_file)
             args.append(png_file)
-        png_maker = subprocess.Popen(args)
-        if (png_maker.wait() != 0):
+        try:
+            png_maker = subprocess.Popen(args)
+            if (png_maker.wait() != 0):
+                print >> sys.stderr, ("Failed to create PNG file. "
+                        "Have you got ghostscript installed?")
+        except OSError:
             print >> sys.stderr, ("Failed to create PNG file. "
                     "Have you got ghostscript installed?")
+
         os.remove(eps_file)
 
 
@@ -228,10 +233,15 @@ class BothLogoWriter(LogoWriter):
             args = _convert_args[:]
             args.append(eps_file)
             args.append(png_file)
-        png_maker = subprocess.Popen(args)
-        if (png_maker.wait() != 0):
+        try:
+            png_maker = subprocess.Popen(args)
+            if (png_maker.wait() != 0):
+                print >> sys.stderr, ("Failed to create PNG file. "
+                        "Have you got ghostscript installed?")
+        except OSError:
             print >> sys.stderr, ("Failed to create PNG file. "
                     "Have you got ghostscript installed?")
+
 
 # gets the version of the ghostscript program
 _gs_version = []
@@ -244,13 +254,13 @@ def gs_version():
         _gs_version = [-1]
     else:
         args = [gs_path, '--version']
-        gs = subprocess.Popen(args, stdout=subprocess.PIPE)
-        line = gs.stdout.readline()
-        gs.stdout.close()
-        gs.wait()
         try:
+            gs = subprocess.Popen(args, stdout=subprocess.PIPE)
+            line = gs.stdout.readline()
+            gs.stdout.close()
+            gs.wait()
             _gs_version = map(int, line.split('.'))
-        except TypeError, ValueError:
+        except (OSError, TypeError, ValueError):
             _gs_version = [-1]
     return _gs_version
 
@@ -1356,8 +1366,8 @@ def write_xml_dtd(fh):
         "<!ELEMENT host (#PCDATA)>\n"
         "<!ELEMENT when (#PCDATA)>\n"
         "<!ELEMENT description (#PCDATA)>\n"
-        "<!ELEMENT motifs (motif+)>\n"
-        "<!ELEMENT motif (pos+, match+)>\n"
+        "<!ELEMENT motifs (motif*)>\n"
+        "<!ELEMENT motif (pos*, match*)>\n"
         "<!ATTLIST motif\n"
         "  id CDATA #REQUIRED seq CDATA #REQUIRED length CDATA #REQUIRED \n"
         "  nsites CDATA #REQUIRED p CDATA #REQUIRED n CDATA #REQUIRED\n"
@@ -1763,6 +1773,9 @@ def main():
             print_all = True
         elif (arg == "-h"):
             print >> sys.stderr, usage; sys.exit(1)
+        elif (arg == "-version"):
+            print >> sys.stdout, "@ARCHIVE_VERSION@";
+            sys.exit(0);
         else:
             print >> sys.stderr, "Unknown command line argument: " + arg
             sys.exit(1)
