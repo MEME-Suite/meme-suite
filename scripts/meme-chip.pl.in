@@ -276,7 +276,7 @@ sub arguments {
   # reset STDERR
   open(STDERR, ">&", $olderr) or die("Can't reset STDERR: $!");
   # read argument parsing errors
-  seek($tmperr, SEEK_SET, 0);
+  seek($tmperr, 0, SEEK_SET);
   while (<$tmperr>) {chomp; push(@errors, $_);}
   close($tmperr);
   # by default make the weak threshold to 2 times the strong threshold
