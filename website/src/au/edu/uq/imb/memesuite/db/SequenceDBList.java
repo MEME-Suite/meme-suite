@@ -25,6 +25,22 @@ public class SequenceDBList extends DBList {
     super(db);
   }
 
+  @Override
+  protected ResultSet queryCategories(Connection connection) throws SQLException {
+    PreparedStatement ps = connection.prepareStatement(SQL.SELECT_SORTED_CATEGORIES);
+    return ps.executeQuery();
+  }
+
+  @Override
+  protected ResultSet queryListings(Connection conn, long categoryId,
+      int allowedAlphabets, boolean shortOnly) throws SQLException {
+    PreparedStatement ps = conn.prepareStatement(SELECT_SEQUENCE_LISTINGS_OF_CATEGORY);
+    ps.setLong(1, categoryId);
+    ps.setInt(2, allowedAlphabets);
+    ps.setBoolean(3, shortOnly);
+    return ps.executeQuery();
+  }
+
   public SequenceVersionView getVersions(long listingId) {
     return new SequenceVersionView(listingId, false, EnumSet.allOf(Alphabet.class));
   }

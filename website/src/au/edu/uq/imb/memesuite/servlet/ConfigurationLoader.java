@@ -45,16 +45,17 @@ public class ConfigurationLoader implements ServletContextListener {
       logger.log(Level.SEVERE, "Unable to find expected keys (etc.dir, db.dir) in configuration.");
       return null;
     }
-    File dbDir = new File(dbPath);
-    File etcDir = new File(etcPath);
-    File motifsDir = new File(dbDir, "motif_databases");
+    File motifsDir = new File(dbPath, "motif_databases");
     // locations that the csv file could be, in order of preference
-    File motif_csv1 = new File(motifsDir, "motif_db.csv");
-    File motif_csv2 = new File(dbDir, "motif_db.csv");
-    File motif_csv3 = new File(etcDir, "motif_db.csv");
-    File[] csv_locations = new File[]{motif_csv1, motif_csv2, motif_csv3};
+    File[] csvLocations = new File[]{new File(motifsDir, "motif_db.csv"),
+        new File(dbPath, "motif_db.csv"), new File(etcPath, "motif_db.csv")};
     try {
-      motifDB = MotifDBList.load(csv_locations, motifsDir, 1l, TimeUnit.MINUTES);
+      for (File csv : csvLocations) {
+        if (csv.exists()) {
+          motifDB = new MotifDBList(csv, motifsDir);
+          break;
+        }
+      }
     } catch (IOException e) {
       logger.log(Level.SEVERE, "Error loading motif database", e);
     } catch (ClassNotFoundException e) {
@@ -95,7 +96,32 @@ public class ConfigurationLoader implements ServletContextListener {
   }
 
   private GomoDBList getGomoDB(Properties config) {
-    GomoDBList gomoDB = null; //TODO
+    logger.log(Level.INFO, "Getting gomo databases");
+    GomoDBList gomoDB = null;
+    String etcPath = config.getProperty("etc.dir");
+    String dbPath = config.getProperty("db.dir");
+    if (etcPath == null || dbPath == null) {
+      logger.log(Level.SEVERE, "Unable to find expected keys (etc.dir, db.dir) in configuration.");
+      return null;
+    }
+    File gomoDir = new File(dbPath, "gomo_databases");
+    // locations that the csv file could be, in order of preference
+    File[] csvLocations = new File[]{new File(gomoDir, "gomo_db.csv"),
+        new File(dbPath, "gomo_db.csv"), new File(etcPath, "gomo_db.csv")};
+    try {
+      for (File csv : csvLocations) {
+        if (csv.exists()) {
+          gomoDB = new GomoDBList(csv);
+          break;
+        }
+      }
+    } catch (IOException e) {
+      logger.log(Level.SEVERE, "Error loading gomo database", e);
+    } catch (ClassNotFoundException e) {
+      logger.log(Level.SEVERE, "Error loading gomo database", e);
+    } catch (SQLException e) {
+      logger.log(Level.SEVERE, "Error loading gomo database", e);
+    }
     return gomoDB;
   }
 
@@ -109,6 +135,7 @@ public class ConfigurationLoader implements ServletContextListener {
     context.setAttribute("au.edu.uq.imb.memesuite.cache", getTemplateCache(context));
     context.setAttribute("au.edu.uq.imb.memesuite.motifdb", getMotifDB(config));
     context.setAttribute("au.edu.uq.imb.memesuite.sequencedb", getSequenceDB(config));
+    context.setAttribute("au.edu.uq.imb.memesuite.gomodb", getGomoDB(config));
   }
 
   public void contextDestroyed(ServletContextEvent sce) {

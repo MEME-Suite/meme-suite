@@ -13,7 +13,7 @@ import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.paramEmail;
 /**
  * This component contains the email and description fields.
  */
-public class ComponentJobDetails {
+public class ComponentJobDetails extends PageComponent {
   private HTMLTemplate tmplJobDetails;
 
   public ComponentJobDetails(HTMLTemplateCache cache) throws ServletException {

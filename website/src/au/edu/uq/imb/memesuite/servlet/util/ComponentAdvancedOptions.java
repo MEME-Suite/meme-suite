@@ -9,7 +9,7 @@ import javax.servlet.ServletException;
 /**
  * TODO input description
  */
-public class ComponentAdvancedOptions {
+public class ComponentAdvancedOptions extends PageComponent {
   private HTMLTemplate tmplAdvBtn;
   private String id;
   private String title;

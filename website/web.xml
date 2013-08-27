@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
 <web-app version="3.0"
-  xmlns="http://java.sun.com/xml/ns/javaee"
-  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-  xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_3_0.xsd">
+    xmlns="http://java.sun.com/xml/ns/javaee"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_3_0.xsd">
+
+  <display-name>MEME Suite</display-name>
 
   <listener>
-    <listener-class>au.edu.uq.imb.memesuite.servlet.ConfigurationLoader</listener-class>
+    <listener-class>au.edu.uq.imb.memesuite.servlet.ConfigurationLoader
+    </listener-class>
   </listener>
 
   <servlet>
@@ -153,79 +156,100 @@
 
   <servlet>
     <servlet-name>ShowSequenceDbs</servlet-name>
-    <servlet-class>au.edu.uq.imb.memesuite.servlet.ShowSequenceDBs</servlet-class>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.ShowSequenceDBs
+    </servlet-class>
   </servlet>
 
-   <!-- Note: All <servlet> elements MUST be grouped together and
-         placed IN FRONT of the <servlet-mapping> elements -->
+  <servlet>
+    <servlet-name>ShowMotifDbs</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.ShowMotifDBs</servlet-class>
+  </servlet>
+  
+  <servlet>
+    <servlet-name>ShowGomoDbs</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.ShowGomoDBs</servlet-class>
+  </servlet>
 
-   <servlet-mapping>
-     <servlet-name>SubmitMemeJob</servlet-name>
-     <url-pattern>/tools/meme</url-pattern>
-   </servlet-mapping>
+  <!-- Note: All <servlet> elements MUST be grouped together and
+        placed IN FRONT of the <servlet-mapping> elements -->
 
-   <servlet-mapping>
-     <servlet-name>SubmitMastJob</servlet-name>
-     <url-pattern>/tools/mast</url-pattern>
-   </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>SubmitMemeJob</servlet-name>
+    <url-pattern>/tools/meme</url-pattern>
+  </servlet-mapping>
 
-   <servlet-mapping>
-     <servlet-name>SubmitTomtomJob</servlet-name>
-     <url-pattern>/tools/tomtom</url-pattern>
-   </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>SubmitMastJob</servlet-name>
+    <url-pattern>/tools/mast</url-pattern>
+  </servlet-mapping>
 
-   <servlet-mapping>
-     <servlet-name>SubmitGomoJob</servlet-name>
-     <url-pattern>/tools/gomo</url-pattern>
-   </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>SubmitTomtomJob</servlet-name>
+    <url-pattern>/tools/tomtom</url-pattern>
+  </servlet-mapping>
 
-   <servlet-mapping>
-     <servlet-name>SubmitGlam2Job</servlet-name>
-     <url-pattern>/tools/glam2</url-pattern>
-   </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>SubmitGomoJob</servlet-name>
+    <url-pattern>/tools/gomo</url-pattern>
+  </servlet-mapping>
 
-   <servlet-mapping>
-     <servlet-name>SubmitGlam2scanJob</servlet-name>
-     <url-pattern>/tools/glam2scan</url-pattern>
-   </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>SubmitGlam2Job</servlet-name>
+    <url-pattern>/tools/glam2</url-pattern>
+  </servlet-mapping>
 
-   <servlet-mapping>
-     <servlet-name>SubmitFimoJob</servlet-name>
-     <url-pattern>/tools/fimo</url-pattern>
-   </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>SubmitGlam2scanJob</servlet-name>
+    <url-pattern>/tools/glam2scan</url-pattern>
+  </servlet-mapping>
 
-   <servlet-mapping>
-     <servlet-name>SubmitMcastJob</servlet-name>
-     <url-pattern>/tools/mcast</url-pattern>
-   </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>SubmitFimoJob</servlet-name>
+    <url-pattern>/tools/fimo</url-pattern>
+  </servlet-mapping>
 
-   <servlet-mapping>
-     <servlet-name>SubmitMemechipJob</servlet-name>
-     <url-pattern>/tools/meme-chip</url-pattern>
-   </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>SubmitMcastJob</servlet-name>
+    <url-pattern>/tools/mcast</url-pattern>
+  </servlet-mapping>
 
-   <servlet-mapping>
-     <servlet-name>SubmitSpamoJob</servlet-name>
-     <url-pattern>/tools/spamo</url-pattern>
-   </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>SubmitMemechipJob</servlet-name>
+    <url-pattern>/tools/meme-chip</url-pattern>
+  </servlet-mapping>
 
-   <servlet-mapping>
-     <servlet-name>SubmitDremeJob</servlet-name>
-     <url-pattern>/tools/dreme</url-pattern>
-   </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>SubmitSpamoJob</servlet-name>
+    <url-pattern>/tools/spamo</url-pattern>
+  </servlet-mapping>
 
-   <servlet-mapping>
-     <servlet-name>SubmitCentrimoJob</servlet-name>
-     <url-pattern>/tools/centrimo</url-pattern>
-   </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>SubmitDremeJob</servlet-name>
+    <url-pattern>/tools/dreme</url-pattern>
+  </servlet-mapping>
 
-   <servlet-mapping>
-     <servlet-name>SubmitAmeJob</servlet-name>
-     <url-pattern>/tools/ame</url-pattern>
-   </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>SubmitCentrimoJob</servlet-name>
+    <url-pattern>/tools/centrimo</url-pattern>
+  </servlet-mapping>
 
-    <servlet-mapping>
-      <servlet-name>ShowSequenceDbs</servlet-name>
-      <url-pattern>/db/sequences</url-pattern>
-    </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>SubmitAmeJob</servlet-name>
+    <url-pattern>/tools/ame</url-pattern>
+  </servlet-mapping>
+
+  <servlet-mapping>
+    <servlet-name>ShowSequenceDbs</servlet-name>
+    <url-pattern>/db/sequences</url-pattern>
+  </servlet-mapping>
+
+  <servlet-mapping>
+    <servlet-name>ShowMotifDbs</servlet-name>
+    <url-pattern>/db/motifs</url-pattern>
+  </servlet-mapping>
+
+  <servlet-mapping>
+    <servlet-name>ShowGomoDbs</servlet-name>
+    <url-pattern>/db/gomo</url-pattern>
+  </servlet-mapping>
 </web-app>

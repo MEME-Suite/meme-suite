@@ -9,7 +9,7 @@ import javax.servlet.ServletException;
 /**
  * TODO input description
  */
-public class ComponentHeader {
+public class ComponentHeader extends PageComponent {
   private HTMLTemplate tmplHeader;
   private HTMLTemplate tmplTitle;
   private HTMLTemplate tmplSubtitle;

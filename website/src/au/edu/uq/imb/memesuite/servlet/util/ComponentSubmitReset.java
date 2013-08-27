@@ -9,7 +9,7 @@ import javax.servlet.ServletException;
 /**
  * TODO input description
  */
-public class ComponentSubmitReset {
+public class ComponentSubmitReset extends PageComponent {
   private HTMLTemplate tmplSubmitReset;
   private String submitTitle;
   private String resetTitle;

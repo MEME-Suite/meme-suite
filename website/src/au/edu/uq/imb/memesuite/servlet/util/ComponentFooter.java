@@ -11,7 +11,7 @@ import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.escapeHTML;
 /**
  * TODO input description
  */
-public class ComponentFooter {
+public class ComponentFooter extends PageComponent {
   private HTMLTemplate tmplFooter;
   private String version;
   private String contact;

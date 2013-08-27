@@ -17,7 +17,7 @@ import java.io.PrintWriter;
 import java.util.EnumSet;
 
 /**
- * TODO input description
+ * Display the available sequence databases.
  */
 public class ShowSequenceDBs extends HttpServlet {
   private HTMLTemplate template;

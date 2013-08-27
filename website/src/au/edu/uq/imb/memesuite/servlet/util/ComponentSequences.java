@@ -26,7 +26,7 @@ import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 /**
  * TODO input description
  */
-public class ComponentSequences {
+public class ComponentSequences extends PageComponent {
   private HTMLTemplate tmplSequences;
   private SequenceDBList db;
   private EnumSet<Alphabet> alphabets; //TODO pass to javascript somehow
@@ -49,87 +49,6 @@ public class ComponentSequences {
     DATABASE
   }
 
-  /**
-   * Get the text of a subtemplate or a default if it does not exist.
-   * @param info the template containing the subtemplate.
-   * @param name the name of the subtemplate.
-   * @param defVal the default value to return if the subtemplate does not exist.
-   * @return the text of a subtemplate or a specified default value.
-   */
-  private static String getText(HTMLTemplate info, String name, String defVal) {
-    if (info.containsSubtemplate(name)) {
-      return info.getSubtemplate(name).toString();
-    } else {
-      return defVal;
-    }
-  }
-
-  /**
-   * Get a subtemplate or a default if it does not exist.
-   * @param info the template containing the subtemplate.
-   * @param name the name of the subtemplate.
-   * @param defVal the default template to return if the subtemplate does not exist.
-   * @return the subtemplate or a specified default template.
-   */
-  private static HTMLTemplate getTemplate(HTMLTemplate info, String name, HTMLTemplate defVal) {
-    if (info.containsSubtemplate(name)) {
-      return info.getSubtemplate(name);
-    } else {
-      return defVal;
-    }
-  }
-
-  /**
-   * Get an enumeration of the alphabets listed in the "alphabets" subtemplate or
-   * an enumeration containing all alphabets if the "alphabets" subtemplate is missing.
-   * @param info the template containing the alphabets subtemplate.
-   * @return the enumeration of alphabets listed in the "alphabets" subtemplate.
-   * @throws ServletException if no alphabets are listed or if an unrecognised
-   * alphabet is listed.
-   */
-  private static EnumSet<Alphabet> getAlphabets(HTMLTemplate info) throws ServletException {
-    EnumSet<Alphabet> alphabets;
-    if (info.containsSubtemplate("alphabets")) {
-      alphabets = EnumSet.noneOf(Alphabet.class);
-      String[] alphabetStrs = info.getSubtemplate("alphabets").getSource().split("\\s");
-      try {
-        for (String alphabetStr : alphabetStrs) {
-          alphabets.add(Alphabet.valueOf(alphabetStr));
-        }
-      } catch (IllegalArgumentException e) {
-        throw new ServletException("Unrecognised alphabet", e);
-      }
-      if (alphabets.isEmpty()) {
-        throw new ServletException("No alphabets specified!");
-      }
-    } else {
-      alphabets = EnumSet.allOf(Alphabet.class);
-    }
-    return alphabets;
-  }
-
-  /**
-   * Determines what should be selected by default by checking the value of the
-   * subtemplate named "default".
-   * @param info the template which contains the subtemplate.
-   * @return the default to be selected.
-   * @throws ServletException if the value specified for the default is unrecognised.
-   */
-  private static DefaultOption getDefaultSelection(HTMLTemplate info) throws ServletException {
-    DefaultOption defaultOption;
-    if (info.containsSubtemplate("default")) {
-      String defaultOptStr = info.getSubtemplate("default").getSource();
-      try {
-        defaultOption = DefaultOption.valueOf(defaultOptStr);
-      } catch (IllegalArgumentException e) {
-        throw new ServletException("Unable to parse the default selected option from the template.", e);
-      }
-    } else {
-      defaultOption = DefaultOption.FILE;
-    }
-    return defaultOption;
-  }
-
   public ComponentSequences(HTMLTemplateCache cache, HTMLTemplate info, SequenceDBList db) throws ServletException {
     this.db = db;
     tmplSequences = cache.loadAndCache("/WEB-INF/templates/component_sequences.tmpl");
@@ -137,9 +56,9 @@ public class ComponentSequences {
     description = getText(info, "description", "sequences");
     title = getTemplate(info, "title", null);
     subtitle = getTemplate(info, "subtitle", null);
-    alphabets = getAlphabets(info);
+    alphabets = getEnums(info, "alphabets", Alphabet.class, EnumSet.allOf(Alphabet.class));
     loadDBs = (db != null && info.containsSubtemplate("enable_db"));
-    defaultOption = getDefaultSelection(info);
+    defaultOption = getEnum(info, "default", DefaultOption.class, DefaultOption.FILE);
     embedSeqs = null;
     registerFn = "register_component";
   }

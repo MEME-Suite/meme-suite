@@ -18,11 +18,12 @@ import java.util.regex.Pattern;
 
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
-public class ComponentMotifs {
+public class ComponentMotifs extends PageComponent {
   private HTMLTemplate tmplMotifs;
   private MotifDBList db;
   private EnumSet<Alphabet> alphabets;
   private String prefix;
+  private String description;
   private HTMLTemplate title;
   private HTMLTemplate subtitle;
   private String embedMotifs;
@@ -39,70 +40,16 @@ public class ComponentMotifs {
     DATABASE
   }
 
-  /**
-   * Get the text of a subtemplate or a default if it does not exist.
-   * @param info the template containing the subtemplate.
-   * @param name the name of the subtemplate.
-   * @param defVal the default value to return if the subtemplate does not exist.
-   * @return the text of a subtemplate or a specified default value.
-   */
-  private static String getText(HTMLTemplate info, String name, String defVal) {
-    if (info.containsSubtemplate(name)) {
-      return info.getSubtemplate(name).toString();
-    } else {
-      return defVal;
-    }
-  }
-
-  /**
-   * Get a subtemplate or a default if it does not exist.
-   * @param info the template containing the subtemplate.
-   * @param name the name of the subtemplate.
-   * @param defVal the default template to return if the subtemplate does not exist.
-   * @return the subtemplate or a specified default template.
-   */
-  private static HTMLTemplate getTemplate(HTMLTemplate info, String name, HTMLTemplate defVal) {
-    if (info.containsSubtemplate(name)) {
-      return info.getSubtemplate(name);
-    } else {
-      return defVal;
-    }
-  }
-
   public ComponentMotifs(HTMLTemplateCache cache, HTMLTemplate info, MotifDBList db) throws ServletException {
     this.db = db;
     tmplMotifs = cache.loadAndCache("/WEB-INF/templates/component_motifs.tmpl");
-    title = info.containsSubtemplate("title") ? info.getSubtemplate("title") : null;
-    subtitle = info.containsSubtemplate("subtitle") ? info.getSubtemplate("subtitle") : null;
-    if (info.containsSubtemplate("alphabets")) {
-      String[] alphabetStrs = info.getSubtemplate("alphabets").getSource().split("\\s");
-      alphabets = EnumSet.noneOf(Alphabet.class);
-      for (String alphabetStr : alphabetStrs) {
-        Alphabet alphabet;
-        try {
-          alphabet = Alphabet.valueOf(alphabetStr);
-        } catch (IllegalArgumentException e) {
-          throw new ServletException("Unable to parse the allowed alphabets from the template.", e);
-        }
-        alphabets.add(alphabet);
-      }
-      if (alphabets.isEmpty()) {
-        throw new ServletException("No alphabets were allowed by the template.");
-      }
-    } else {
-      alphabets = EnumSet.allOf(Alphabet.class);
-    }
+    prefix = getText(info, "prefix", "motifs");
+    description = getText(info, "description", "motifs");
+    title = getTemplate(info, "title", null);
+    subtitle = getTemplate(info, "subtitle", null);
+    alphabets = getEnums(info, "alphabets", Alphabet.class, EnumSet.allOf(Alphabet.class));
     loadDBs = (db != null && info.containsSubtemplate("enable_db"));
-    if (info.containsSubtemplate("default")) {
-      String defaultOptStr = info.getSubtemplate("default").getSource();
-      try {
-        defaultOption = DefaultOption.valueOf(defaultOptStr);
-      } catch (IllegalArgumentException e) {
-        throw new ServletException("Unable to parse the default selected option from the template.", e);
-      }
-    } else {
-      defaultOption = DefaultOption.FILE;
-    }
+    defaultOption = getEnum(info, "default", DefaultOption.class, DefaultOption.FILE);
     embedMotifs = null;
   }
 

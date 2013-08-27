@@ -16,8 +16,6 @@ import static au.edu.uq.imb.memesuite.db.SQL.*;
 public class DBList {
   protected File db;
   protected SQLiteDataSource ds;
-  private boolean isSequenceDb;
-  private boolean isMotifDb;
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web");
 
   public DBList(File db) throws ClassNotFoundException {
@@ -28,34 +26,6 @@ public class DBList {
     this.ds = new SQLiteDataSource(config);
     this.ds.setUrl("jdbc:sqlite:" + db);
     this.db = db;
-    isSequenceDb = false;
-    isMotifDb = false;
-    Connection connection = null;
-    try {
-      Statement st;
-      ResultSet rs;
-      connection = ds.getConnection();
-      st = connection.createStatement();
-      rs = st.executeQuery(IS_SEQUENCE_DB);
-      isSequenceDb = rs.next();
-      rs.close();
-      rs = st.executeQuery(IS_MOTIF_DB);
-      isMotifDb = rs.next();
-      rs.close();
-      st.close();
-      connection.close();
-      connection = null;
-    } catch (SQLException e) {
-      logger.log(Level.WARNING, "Problem detecting db type", e);
-    } finally {
-      if (connection != null) {
-        try {
-          connection.close();
-        } catch (SQLException e) {
-          // ignore exception
-        }
-      }
-    }
   }
 
   public View<Category> getCategories() {
@@ -75,6 +45,17 @@ public class DBList {
     return new ListingView(categoryId, false, EnumSet.allOf(Alphabet.class));
   }
 
+  protected ResultSet queryCategories(Connection connection) throws SQLException {
+    PreparedStatement ps = connection.prepareStatement(SQL.SELECT_UNSORTED_CATEGORIES);
+    return ps.executeQuery();
+  }
+
+  protected ResultSet queryListings(Connection conn, long categoryId,
+      int allowedAlphabets, boolean shortOnly) throws SQLException {
+    PreparedStatement ps = conn.prepareStatement(SELECT_LISTINGS_OF_CATEGORY);
+    ps.setLong(1, categoryId);
+    return ps.executeQuery();
+  }
 
   public interface View<E> extends Iterator<E>, Closeable, AutoCloseable {
     public void close();
@@ -220,13 +201,7 @@ public class DBList {
     }
 
     protected ResultSet query(Connection conn) throws SQLException {
-      PreparedStatement ps;
-      if (isSequenceDb) {
-        ps = this.conn.prepareStatement(SQL.SELECT_SORTED_CATEGORIES);
-      } else {
-        ps = this.conn.prepareStatement(SQL.SELECT_UNSORTED_CATEGORIES);
-      }
-      return ps.executeQuery();
+      return queryCategories(conn);
     }
 
     protected Category constructData(ResultSet rset) throws SQLException {
@@ -252,21 +227,7 @@ public class DBList {
     }
 
     protected ResultSet query(Connection conn) throws SQLException {
-      PreparedStatement ps;
-      if (isMotifDb) {
-        ps = this.conn.prepareStatement(SELECT_MOTIF_LISTINGS_OF_CATEGORY);
-        ps.setLong(1, categoryId);
-        ps.setInt(2, allowedAlphabets);
-      } else if (isSequenceDb) {
-        ps = this.conn.prepareStatement(SELECT_SEQUENCE_LISTINGS_OF_CATEGORY);
-        ps.setLong(1, categoryId);
-        ps.setInt(2, allowedAlphabets);
-        ps.setBoolean(3, shortOnly);
-      } else {
-        ps = this.conn.prepareStatement(SELECT_LISTINGS_OF_CATEGORY);
-        ps.setLong(1, categoryId);
-      }
-      return ps.executeQuery();
+      return queryListings(conn, categoryId, allowedAlphabets, shortOnly);
     }
 
     protected Listing constructData(ResultSet rset) throws SQLException {
