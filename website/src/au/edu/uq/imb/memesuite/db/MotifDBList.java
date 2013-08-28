@@ -88,7 +88,7 @@ public class MotifDBList extends DBList {
     // load the JDBC needed
     Class.forName("org.sqlite.JDBC");
     // create the file to contain the database
-    File db = File.createTempFile("gomo_db_", ".sqlite");
+    File db = File.createTempFile("motif_db_", ".sqlite");
     db.deleteOnExit();
     // configure the database
     SQLiteConfig config = new SQLiteConfig();
@@ -97,7 +97,6 @@ public class MotifDBList extends DBList {
     ds.setUrl("jdbc:sqlite:" + db);
     // open a connection
     Connection connection = null;
-    boolean success = false;
     try {
       connection = ds.getConnection();
       Statement statement = connection.createStatement();
@@ -117,16 +116,6 @@ public class MotifDBList extends DBList {
     }
     logger.log(Level.INFO, "Loaded Motif CSV \"" + csv + "\" into \"" + db + "\"");
     return db;
-  }
-
-  private static void closeSilently(Statement s) {
-    if (s != null) {
-      try {
-        s.close();
-      } catch (SQLException e) {
-        // ignore
-      }
-    }
   }
 
   protected static void importMotifCSV(File csv, File motifsDir, Connection connection) throws IOException, SQLException {

@@ -29,7 +29,6 @@ public class GomoDBList extends DBList {
     ds.setUrl("jdbc:sqlite:" + db);
     // open a connection
     Connection connection = null;
-    boolean success = false;
     try {
       connection = ds.getConnection();
       Statement statement = connection.createStatement();

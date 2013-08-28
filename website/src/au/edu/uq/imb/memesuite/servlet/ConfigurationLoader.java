@@ -115,11 +115,7 @@ public class ConfigurationLoader implements ServletContextListener {
           break;
         }
       }
-    } catch (IOException e) {
-      logger.log(Level.SEVERE, "Error loading gomo database", e);
-    } catch (ClassNotFoundException e) {
-      logger.log(Level.SEVERE, "Error loading gomo database", e);
-    } catch (SQLException e) {
+    } catch (Exception e) { // ClassNotFoundException, IOException, SQLException
       logger.log(Level.SEVERE, "Error loading gomo database", e);
     }
     return gomoDB;

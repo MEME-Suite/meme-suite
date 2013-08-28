@@ -181,7 +181,7 @@ public final class SQL {
       "    FROM tblSequenceFile\n" +
       "    WHERE listingId = ? AND edition = ? AND alphabet = ?";
 
-  /* Only used for an existance check currently */
+  /* Only used for an existence check currently */
   public static final String SELECT_SEQUENCE_FILE_BY_INFO =
     "SELECT c.id, l.id, s.id\n" +
     "    FROM tblSequenceFile as s\n" +
