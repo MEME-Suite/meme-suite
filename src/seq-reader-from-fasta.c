@@ -50,9 +50,6 @@ BOOLEAN_T get_seq_name_from_seq_reader_from_fasta(
   DATA_BLOCK_READER_T *reader, 
   char **name // OUT
 );
-unsigned int get_current_pos_from_seq_reader_from_fasta(
-  DATA_BLOCK_READER_T *reader
-);
 BOOLEAN_T go_to_next_sequence_in_seq_reader_from_fasta(
   DATA_BLOCK_READER_T *reader
 );
@@ -614,7 +611,7 @@ BOOLEAN_T go_to_next_sequence_in_seq_reader_from_fasta(DATA_BLOCK_READER_T *read
   return result;
 }
 
-unsigned int get_current_pos_from_seq_reader_from_fasta(
+size_t get_current_pos_from_seq_reader_from_fasta(
   DATA_BLOCK_READER_T *reader
 ) {
 

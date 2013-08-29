@@ -123,10 +123,11 @@ static double get_min_pvalue(
 
   if (prior_dist) {
     // Get raw score before adding log-odds prior
+    // We add 1 to the width of the motif to account for the prior
     max_score = scaled_to_raw(max_score, pssm->w, pssm->scale, pssm->offset);
     double max_lo_prior = get_max_lo_prior(prior_dist, alpha);
     max_score += max_lo_prior;
-    // Back to scaled score, but range should account for adding priors
+    // Back to scaled score
     max_score = raw_to_scaled(max_score, pssm->w + 1, pssm->scale, pssm->offset);
   }
 
@@ -481,13 +482,10 @@ static ARRAY_T* get_pdf_table(
   // Compute the pdf recursively.
   for (i=0; i<w; i++) {
 
-    int max;
-    if (scaled_lo_prior_dist == NULL) {
-      max = i * range;
-    }
-    else {
+    int max = i * range;
+    if (scaled_lo_prior_dist != NULL) {
       // Having priors expands the range of possible scores
-      max = (i + 1) * range;
+      max += range;
     }
 
     // get position dependent background model
@@ -582,9 +580,9 @@ void get_pv_lookup_pos_dep(
   int i;
   int w = pssm->w;		// PSSM width.
   int range = pssm->range;	// Maximum score in PSSM.
-  int size = scaled_lo_prior_dist == NULL 
+  int size = (scaled_lo_prior_dist == NULL 
     ?  w * range + 1 
-    :  (w + 1) * range + 1;
+    :  (w + 1) * range + 1);
 
   // Free any old pv array.
   if (pssm->pv != NULL) { free_array(pssm->pv); }
@@ -827,7 +825,8 @@ static void compute_motif_scores (
   ARRAY_T* score_array // The scores (pre-allocated array).
 )
 {
-  int i, j, k;
+  int j, k;
+  size_t i;
   size_t length = seq_length;				// Length of sequence.
   PSSM_T *pssm = the_hmm->states[i_state].pssm;
   MATRIX_T* pssm_matrix = pssm->matrix;	// PSSM for motif.
@@ -854,20 +853,34 @@ static void compute_motif_scores (
     for (j=k=0; j<w; j+=hash_n, k++, seq+=hash_n) {
       score += get_matrix_cell(k, *seq, pssm_matrix);
     }
-    double unscaled_score = scaled_to_raw(score, pssm->w, pssm->scale, pssm->offset);
+    double prior = 0.0L;
     if (priors != NULL) {
-      double prior = alpha * priors[i];
+      prior = alpha * priors[i];
       if (!isnan(prior)) {
         prior_log_odds = my_log2(prior / (1.0L - prior));
-        unscaled_score += prior_log_odds;
-        score = raw_to_scaled(unscaled_score, pssm->w + 1, pssm->scale, pssm->offset);
+        double scaled_prior_log_odds = raw_to_scaled(prior_log_odds, 1, pssm->scale, pssm->offset);
+        if (prior_log_odds >= 0.0L) {
+          score += scaled_prior_log_odds;
+        }
+        else {
+          score -= scaled_prior_log_odds;
+        }
       }
     }
     double motif_score;
-    double pvalue;
+    double log2_pvalue;
     if (use_pvalues) {
-      pvalue = get_array_item((int) score, pv);
-      motif_score = (score>min_sig_score) ? off-my_log2(pvalue) : off;
+      double pvalue = get_array_item((int) score, pv);
+      double log2_pvalue = my_log2(pvalue);
+      motif_score = (score>min_sig_score) ? off-log2_pvalue : off;
+      if(motif_score > pssm->max_score) {
+        // Missing priors where we assume 0.5 as the prior
+        // may screw up our prior distribution and results
+        // in unexpectedly large scores, if we end up
+        // with a motif score that's too big, reset it to 
+        // the maximum.
+        motif_score = pssm->max_score;
+      }
     }
     set_array_item(i, motif_score, score_array);
   } // motif start

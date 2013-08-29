@@ -157,7 +157,9 @@ SEQ_T *get_next_seq_from_readers(
     if (strcmp(fasta_seq_name, prior_seq_name) != 0) {
       die(
         "Sequence named %s from prior reader did not "
-        "match sequence name %s from fasta reader\n"
+        "match sequence name %s from fasta reader\n",
+        prior_seq_name,
+        fasta_seq_name
       );
     }
     // Read the first segment of priors data into the sequence.
@@ -299,7 +301,7 @@ void get_prior_array_from_reader(
       // Reached the end of priors for this sequence
       break;
     }
-    prior_start = get_start_pos_for_data_block(prior_block);
+    prior_start = get_start_pos_for_data_block(prior_block) - 1;
     prior_length = get_num_read_into_data_block(prior_block);
     prior_end = prior_start + prior_length - 1;
 
@@ -313,7 +315,7 @@ void get_prior_array_from_reader(
     size_t end_intersect = MIN(prior_end, seq_end);
     BOOLEAN_T overlap = (end_intersect > start_intersect);
     if (overlap == TRUE) {
-      size_t num_to_copy = end_intersect - start_intersect;
+      size_t num_to_copy = end_intersect - start_intersect + 1;
       size_t intersect_offset =  start_intersect - seq_start;
       for (i = 0; i < num_to_copy; ++i) {
         priors[intersect_offset + i] = get_prior_from_data_block(prior_block);

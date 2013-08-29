@@ -37,4 +37,5 @@ BOOLEAN_T parse_genomic_coordinates_helper(
   int * end_ptr           // end position of sequence (chr:\d+-(\d+))
 );
 
+size_t get_current_pos_from_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader);
 #endif
