@@ -77,6 +77,31 @@ public class WebUtils {
   }
 
   /**
+   * Escape an arbitrary string so it passes through Opal's argument parsing as a single argument
+   * and doesn't break anything...
+   * This converts the string into a series of UTF-8 bytes then proceeds to URL
+   * encode the bytes.
+   */
+  public static String escapeOpal(String text) {
+    byte[] utf8text;
+    try {
+      utf8text = text.getBytes("UTF-8");
+    } catch (UnsupportedEncodingException e) {
+      throw new Error(e); //should never happen
+    }
+    StringBuilder builder = new StringBuilder();
+    for (int i = 0; i < utf8text.length; i++) {
+      int c = utf8text[i] & 0xFF;
+      if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '.' || c == '_' || c == '~') {
+        builder.append((char)c);
+      } else {
+        builder.append(String.format("%%%02x", c));
+      }
+    }
+    return builder.toString();
+  }
+
+  /**
    * Reads the parameter and converts it to a boolean value.
    * @param request The servlet request object
    * @param param The get parameter or form field name in a posted form

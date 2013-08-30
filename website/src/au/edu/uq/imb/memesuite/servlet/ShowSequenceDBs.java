@@ -308,22 +308,22 @@ public class ShowSequenceDBs extends HttpServlet {
 
       @Override
       public HTMLSub next() {
-        SequenceFile sequenceFile;
+        SequenceDB sequenceDB;
         SequenceVersion listing = versionView.next();
         HTMLSub out = versionTemplate.toSub();
         out.set("name", listing.getVersion());
-        if ((sequenceFile = listing.getSequenceFile(Alphabet.DNA)) != null) {
-          out.getSub("dna").set("description", sequenceFile.getDescription());
+        if ((sequenceDB = listing.getSequenceFile(Alphabet.DNA)) != null) {
+          out.getSub("dna").set("description", sequenceDB.getDescription());
         } else {
           out.empty("dna");
         }
-        if ((sequenceFile = listing.getSequenceFile(Alphabet.RNA)) != null) {
-          out.getSub("rna").set("description", sequenceFile.getDescription());
+        if ((sequenceDB = listing.getSequenceFile(Alphabet.RNA)) != null) {
+          out.getSub("rna").set("description", sequenceDB.getDescription());
         } else {
           out.empty("rna");
         }
-        if ((sequenceFile = listing.getSequenceFile(Alphabet.PROTEIN)) != null) {
-          out.getSub("protein").set("description", sequenceFile.getDescription());
+        if ((sequenceDB = listing.getSequenceFile(Alphabet.PROTEIN)) != null) {
+          out.getSub("protein").set("description", sequenceDB.getDescription());
         } else {
           out.empty("protein");
         }

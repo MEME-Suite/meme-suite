@@ -17,8 +17,8 @@ import javax.xml.rpc.ServiceException;
 import javax.xml.rpc.Stub;
 
 import au.edu.uq.imb.memesuite.data.SequenceDataSource;
-import au.edu.uq.imb.memesuite.data.SequenceSource;
-import au.edu.uq.imb.memesuite.db.SequenceFile;
+import au.edu.uq.imb.memesuite.data.SequenceInfo;
+import au.edu.uq.imb.memesuite.db.SequenceDB;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
@@ -98,15 +98,15 @@ public abstract class SubmitJob<E> extends HttpServlet {
   }
 
   protected static void setSequenceInfo(HTMLSub target, String section,
-      SequenceSource seq) {
+      SequenceInfo seq) {
     if (seq != null) {
       HTMLSub sect = target.getSub(section);
       if (sect.contains("name")) {
         if (seq instanceof SequenceDataSource) {
           sect.set("name", ((SequenceDataSource)seq).getName());
-        } else if (seq instanceof SequenceFile) {
+        } else if (seq instanceof SequenceDB) {
            //TODO this would make more sense if it was the listing name
-          sect.set("name", ((SequenceFile)seq).getSequenceName());
+          sect.set("name", ((SequenceDB)seq).getSequenceName());
         }
       }
       if (sect.contains("alphabet")) sect.set("alphabet", seq.guessAlphabet().toString());
@@ -263,26 +263,34 @@ public abstract class SubmitJob<E> extends HttpServlet {
   protected abstract E checkParameters(FeedbackHandler feedback,
       HttpServletRequest request) throws  IOException, ServletException;
   protected abstract String getUserEmail(E data);
+  protected abstract String getUserDescription(E data);
   protected abstract List<DataSource> getFileSources(E data);
   protected abstract String generateCommand(E data);
   protected abstract HTMLSub generateMessage(E data);
   protected abstract void cleanUp(E data);
 
-  protected void submitOpalJob(HTMLSub msg, String email,
+  protected void submitOpalJob(HTMLSub msg, String email, String description,
       String cmd, List<DataSource> sources,
       HttpServletResponse response) throws ServletException, IOException {
     // launch job
     JobInputType in = new JobInputType();
     in.setArgList(cmd);
 
-    if (sources.size() > 0) {
-      InputFileType[] files = new InputFileType[sources.size()];
+    if (sources.size() > 0 || description != null) {
+      int fileCount = sources.size() + (description != null ? 1 : 0);
+      InputFileType[] files = new InputFileType[fileCount];
       for (int i = 0; i < sources.size(); i++) {
         DataSource src = sources.get(i);
         InputFileType file = new InputFileType();
         file.setAttachment(new DataHandler(src));
         file.setName(src.getName());
         files[i] = file;
+      }
+      if (description != null) {
+        InputFileType file = new InputFileType();
+        file.setContents(description.getBytes("UTF-8"));
+        file.setName("description");
+        files[sources.size()] = file;
       }
       in.setInputFile(files);
     }
@@ -321,9 +329,10 @@ public abstract class SubmitJob<E> extends HttpServlet {
           HTMLSub msg = this.generateMessage(data);
           String cmd = this.generateCommand(data);
           String email = this.getUserEmail(data);
+          String description = this.getUserDescription(data);
           List<DataSource> sources = this.getFileSources(data);
           if (msg != null && cmd != null && email != null && sources != null) {
-            this.submitOpalJob(msg, email, cmd, sources, response);
+            this.submitOpalJob(msg, email, description, cmd, sources, response);
           } else if (msg != null) {
             // debug the verification message without submitting anything...
             HTMLSub verify = this.tmplVerify.toSub();

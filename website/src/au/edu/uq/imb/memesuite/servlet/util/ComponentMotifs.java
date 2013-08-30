@@ -1,15 +1,22 @@
 package au.edu.uq.imb.memesuite.servlet.util;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.MotifDataSource;
+import au.edu.uq.imb.memesuite.data.MotifInfo;
+import au.edu.uq.imb.memesuite.data.MotifStats;
 import au.edu.uq.imb.memesuite.db.Category;
 import au.edu.uq.imb.memesuite.db.DBList;
 import au.edu.uq.imb.memesuite.db.MotifDBList;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
+import au.edu.uq.imb.memesuite.util.FileCoord;
 
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.Part;
+import java.io.*;
+import java.sql.SQLException;
 import java.util.EnumSet;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -114,11 +121,49 @@ public class ComponentMotifs extends PageComponent {
     return this.tmplMotifs.getSubtemplate("help").toSub();
   }
 
-  public void getMotifs(HttpServletRequest request, FeedbackHandler feedback) throws ServletException {
+  public MotifInfo getMotifs(FileCoord.Name name, HttpServletRequest request,
+      FeedbackHandler feedback) throws ServletException, IOException {
     // determine the source
     String source = paramRequire(request, prefix + "_source");
     if (source.equals("text") || source.equals("file") || source.equals("embed")) {
-
+      // get the reader from the part and use the file name if possible
+      Part part = request.getPart(prefix + "_" + source);
+      if (part == null || part.getSize() == 0) {
+        feedback.whine("No " + description + " provided.");
+        return null; // no sequences submitted
+      }
+      if (source.equals("file")) name.setOriginalName(getPartFilename(part));
+      MotifStats statistics = null;
+      InputStream in = null;
+      File file = null;
+      OutputStream out = null;
+      boolean success = false;
+      try {
+        in  = new BufferedInputStream(part.getInputStream());
+        file = File.createTempFile("uploaded_motifs_", ".fa");
+        out = new BufferedOutputStream(new FileOutputStream(file));
+        // copy to a temporary file
+        byte[] buffer = new byte[10240]; // 10KB
+        int len;
+        while ((len = in.read(buffer)) != -1) {
+            out.write(buffer, 0, len);
+        }
+        try {out.close();} finally {out = null;}
+        try {in.close();} finally {in = null;}
+        statistics = MotifValidator.validate(file);
+        if (statistics == null) {
+          feedback.whine("Unable to find any supplied motifs");
+        }
+        success = (statistics != null);
+      } finally {
+        closeQuietly(in);
+        closeQuietly(out);
+        if (file != null && !success) {
+          if (!file.delete()) file.deleteOnExit();
+        }
+      }
+      if (success) return new MotifDataSource(file, name, statistics);
+      return null;
     } else {
       Matcher m = DB_ID_PATTERN.matcher(source);
       if (!m.matches()) {
@@ -131,7 +176,11 @@ public class ComponentMotifs extends PageComponent {
       } catch (NumberFormatException e) {
         throw new ServletException(e);
       }
-      //db.getMotifListing(dbId);
+      try {
+        return  db.getMotifListing(dbId);
+      } catch (SQLException e) {
+        throw new ServletException(e);
+      }
     }
   }
 

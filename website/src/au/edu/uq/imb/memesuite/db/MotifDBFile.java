@@ -3,7 +3,7 @@ package au.edu.uq.imb.memesuite.db;
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.data.MotifInfo;
 
-public class MotifListingFile implements MotifInfo {
+public class MotifDBFile implements MotifInfo {
   private long id;
   private String fileName;
   private Alphabet alphabet;
@@ -14,7 +14,7 @@ public class MotifListingFile implements MotifInfo {
   private double avgCols;
   private double stdDCols;
 
-  public MotifListingFile(long id, String fileName, 
+  public MotifDBFile(long id, String fileName,
       Alphabet alphabet, int motifCount, int totalCols,
       int minCols, int maxCols, double avgCols, double stdDCols) {
     this.id = id;

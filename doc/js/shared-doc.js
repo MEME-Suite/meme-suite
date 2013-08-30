@@ -27,18 +27,18 @@ var shared_doc = {
   "all-o-desc": [
     "Create a folder called <span class=\"pdat\">dir</span> and write output ",
     "files in it. This option is not compatible with ",
-    "<span class=\"popt\">", {"if": "ddash", "yes": ["-"]} ,"-oc</span> as ",
+    "<span class=\"popt\">", {"if": "ddash", "yes": ["-"]} ,"-", {"if": "glam2", "yes": "O", "no": "oc"}, "</span> as ",
     "only one output folder is allowed."],
   "all-o-def": [
     {"if": "dir",
       "no": ["The program writes to standard output."], 
       "yes": ["The program behaves as if <code>",
-        {"if": "ddash", "yes": ["-"]} ,"-oc ", {"key": "dir", "def": "dir_out"},
+        {"if": "ddash", "yes": ["-"]} ,"-", {"if": "glam2", "yes": "O", "no": "oc"}, " ", {"key": "dir", "def": "dir_out"},
         "</code> had been specified."]
     }],
 
   /* output with clobber */
-  "all-oc-opt": ["oc"],
+  "all-oc-opt": [{"if": "glam2", "yes": "O", "no": "oc"}],
   "all-oc-val": ["dir"],
   "all-oc-desc": [
     "Create a folder called <span class=\"pdat\">dir</span> but if it already ",
@@ -49,7 +49,7 @@ var shared_doc = {
     {"if": "dir",
       "no": ["The program writes to standard output."],
       "yes": ["The program behaves as if <code>",
-      {"if": "ddash", "yes": ["-"]}, "-oc ", {"key": "dir", "def": "dir_out"},
+      {"if": "ddash", "yes": ["-"]}, "-", {"if": "glam2", "yes": "O", "no": "oc"}, " ", {"key": "dir", "def": "dir_out"},
       "</code> had been specified."]
     }],
 

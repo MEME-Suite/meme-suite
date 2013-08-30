@@ -92,7 +92,7 @@ public class Meme extends SubmitJob<Meme.Data> {
     FileCoord.Name posSeqName = namer.createName("sequences.fa");
     FileCoord.Name negSeqName = namer.createName("control_sequences.fa");
     FileCoord.Name bfileName = namer.createName("background.bkg");
-    FileCoord.Name descriptionName = namer.createName("description.txt");
+    namer.createName("description.txt");
     SequenceSpec spec = new SequenceSpec(true, true, 1, null, 8, null, 60000l,
         EnumSet.allOf(Alphabet.class));
     // create the job data
@@ -169,6 +169,11 @@ public class Meme extends SubmitJob<Meme.Data> {
   @Override
   protected String getUserEmail(Data data) {
     return data.email;
+  }
+
+  @Override
+  protected String getUserDescription(Data data) {
+    return data.description;
   }
 
   @Override

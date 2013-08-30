@@ -1,14 +1,10 @@
 package au.edu.uq.imb.memesuite.servlet.util;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
-import au.edu.uq.imb.memesuite.data.SequenceDataSource;
-import au.edu.uq.imb.memesuite.data.SequenceSource;
-import au.edu.uq.imb.memesuite.data.SequenceStats;
+import au.edu.uq.imb.memesuite.data.*;
 import au.edu.uq.imb.memesuite.db.SequenceDBList;
-import au.edu.uq.imb.memesuite.db.SequenceFile;
+import au.edu.uq.imb.memesuite.db.SequenceDB;
 import au.edu.uq.imb.memesuite.io.fasta.FastaException;
 import au.edu.uq.imb.memesuite.io.fasta.FastaParser;
-import au.edu.uq.imb.memesuite.servlet.util.helper.FeedbackFastaWriter;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
@@ -176,7 +172,7 @@ public class ComponentSequences extends PageComponent {
    * @throws ServletException if request details are incorrect (like missing form fields).
    * @throws IOException if storing a parsed version of the sequences to file fails.
    */
-  public SequenceSource getSequences(SequenceSpec specification,
+  public SequenceInfo getSequences(SequenceSpec specification,
       FileCoord.Name name,
       HttpServletRequest request, FeedbackHandler feedback) throws ServletException, IOException {
     String source = paramRequire(request, prefix + "_source");
@@ -234,7 +230,7 @@ public class ComponentSequences extends PageComponent {
         throw new ServletException("Expected the version ID to be a number", e);
       }
       // now get a sequence database that matches the listing, version and alphabet
-      SequenceFile dbFile;
+      SequenceDB dbFile;
       try {
         dbFile = db.getSequenceFile(listingId, edition, alphabet);
       } catch (SQLException e) {

@@ -61,6 +61,11 @@ public class Ame extends SubmitJob<Ame.Data> {
   }
 
   @Override
+  protected String getUserDescription(Data data) {
+    return null;  // generated code
+  }
+
+  @Override
   protected HTMLSub generateMessage(Data data) {
     return this.tmplVerify.toSub(); //TODO stub
   }

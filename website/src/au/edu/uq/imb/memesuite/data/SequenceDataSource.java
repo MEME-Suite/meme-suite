@@ -7,7 +7,7 @@ import java.io.File;
 /**
  * This class describes a sequence file as a data source
  */
-public class SequenceDataSource extends NamedFileDataSource implements SequenceSource {
+public class SequenceDataSource extends NamedFileDataSource implements SequenceInfo {
   private SequenceStats stats;
 
   /**
@@ -53,10 +53,5 @@ public class SequenceDataSource extends NamedFileDataSource implements SequenceS
   @Override
   public double getStandardDeviationLength() {
     return this.stats.getStandardDeviationLength();
-  }
-
-  @Override
-  public boolean isDatabase() {
-    return false;
   }
 }

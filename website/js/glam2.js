@@ -1,5 +1,5 @@
 
-function opts_changed() {
+function options_changed() {
   if (!/^\s*2\s*$/.test($("min_seqs").value)) return true;
   if (!/^\s*20\s*$/.test($("initial_cols").value)) return true;
   if (!/^\s*2\s*$/.test($("min_cols").value)) return true;
@@ -16,9 +16,9 @@ function opts_changed() {
   return false;
 }
 
-function opts_reset(evt) {
+function options_reset(evt) {
   stop_evt(evt);
-  if (!opts_changed()) return;
+  if (!options_changed()) return;
   if (!confirm("Reset the advanced options to the defaults?")) return;
   $("min_seqs").value = 2;
   $("initial_cols").value = 20;
@@ -33,10 +33,9 @@ function opts_reset(evt) {
   $("norc").checked = false;
   $("shuffle").checked = false;
   $("embed").checked = true;
-  toggle_class($('opts'), 'modified', false);
 }
 
-function opts_check() {
+function options_check() {
   //TODO check values
   var min_seqs = +($('min_seqs').value);
   var initial_cols = +($('initial_cols').value);
@@ -112,8 +111,14 @@ function opts_check() {
   return true;
 }
 
+function register_component(name, component) {
+
+}
+
 function check() {
   "use strict";
+  /*
+  //TODO integrate with component to check
   if (!$('use_pasted').checked) {
     if ($('sequences').value == '') {
       alert("Please input a file of FASTA formatted sequences.\n");
@@ -149,16 +154,16 @@ function check() {
     alert("The confirmation email does not match. Please check the email entered.\n");
     return false;
   }
-  return opts_check();
+  */
+  return options_check();
 }
 function pasted_sequences_enable(enable) {
-  $('sequences').disabled = enable;
-  $('pasted_sequences').style.display = (enable ? 'block' : 'none');
+  //$('sequences').disabled = enable;
+ // $('pasted_sequences').style.display = (enable ? 'block' : 'none');
 }
 
 function on_page_show() {
-  pasted_sequences_enable($('use_pasted').checked);
-  toggle_class($('opts'), 'expanded', opts_changed());
+  //pasted_sequences_enable($('use_pasted').checked);
 }
 
 function on_form_submit() {
@@ -166,6 +171,7 @@ function on_form_submit() {
 }
 
 function on_form_reset() {
+  /*
   pos_file = $("sequences");
   pos_text = $("pasted_sequences");
   setTimeout(function() {
@@ -184,18 +190,20 @@ function on_form_reset() {
       pos_text.dispatchEvent(evt);
     }
     pasted_sequences_enable($('use_pasted').checked);
-    toggle_class($('opts'), 'expanded', opts_changed());
   }, 100);
+  */
   return true;
 }
 
 function setup_fasta_checks() {
   "use strict";
+  /*
   var pos_file, pos_text, data;
   pos_file = $("sequences");
   pos_text = $("pasted_sequences");
   data = {};
   setup_fasta_debug(pos_file, data);
   setup_fasta_debug(pos_text, data);
+  */
 }
 

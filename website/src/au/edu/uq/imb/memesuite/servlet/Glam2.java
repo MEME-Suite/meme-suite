@@ -89,7 +89,8 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
     // setup default file names
     FileCoord namer = new FileCoord();
     FileCoord.Name posSeqName = namer.createName("sequences.fa");
-    FileCoord.Name descriptionName = namer.createName("description.txt");
+    namer.createName("description");
+    namer.createName("address_file");
     // require sequences but don't allow weighted sequences.
     // require at least 2 sequences
     // require the sequence to be at least 8 characters long
@@ -170,10 +171,15 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
   }
 
   @Override
+  protected String getUserDescription(Data data) {
+    return data.description;
+  }
+
+  @Override
   protected HTMLSub generateMessage(Data data) {
     HTMLSub verify = this.tmplVerify.toSub();
     setOptionalValue(verify, "description", data.description);
-    verify.set("seqs_orig_name", escapeHTML(data.seq.getOriginalName()));
+    //verify.set("seqs_orig_name", escapeHTML(data.seq.getOriginalName())); //FIXME
     verify.set("min_seqs", data.minAlignedSeqs);
     verify.set("min_cols", data.minAlignedCols);
     verify.set("max_cols", data.maxAlignedCols);

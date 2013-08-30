@@ -7,51 +7,58 @@
     <link rel="icon" type="image/png" href="../doc/images/memesuite_icon.png">
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css" />
     <link href="../css/fasta-debug.css" rel="stylesheet" type="text/css" />
+    <link href="../css/component_sequences.css" rel="stylesheet" type="text/css">
     <script src="../doc/js/menu-path.js"></script>
     <script src="../doc/js/menu.js"></script>
     <script src="../doc/js/utilities.js"></script>
     <script src="../js/site.js"></script>
     <script src="../js/fasta-debug.js" type="text/javascript"></script>
-    <!-- <script src="../js/meme.js"></script> -->
+    <script src="../js/component_sequences.js"></script>
+    <script src="../js/glam2scan.js"></script>
   </head>
   <body>
+  <!--{help/}-->
     <div class="content_box">
-      <noscript>
-        <h1>MEME Suite</h1>
-        <p>The MEME Suite web application requires the use of JavaScript<br />
-        Javascript doesn't seem to be available on your browser.</p>
-      </noscript>
-      <div class="header">
-        <div class="header_logo">
-          <div class="prog_logo">
-            <img src="../doc/images/glam2scan_icon.png" alt="GLAM2Scan Logo">
-            <h1>GLAM2Scan</h1>
-            <h2>Scanning with Gapped Motifs</h2>
-          </div>
-          <div class="header_ver">Version <!--{version/}--></div>
-        </div>
-        <p class="header_blurb">
-        Use this form to submit a GLAM2 motif to <b>GLAM2SCAN</b> to be used in
-        searching a sequence database. 
-        </p>
-      </div>
-      <div class="meme">
-      <form enctype="multipart/form-data" accept-charset="utf-8" 
-      method="POST" action="meme" novalidate 
-      onsubmit="return on_form_submit()" onreset="return on_form_reset()">
+      <!--{header}-->
+      <p>
+      <!--{title}-->GLAM2Scan<!--{/title}--> - <!--{subtitle}-->Scanning with Gapped Motifs<!--{/subtitle}--><br>
+      <!--{logo}-->../doc/images/glam2scan_icon.png<!--{/logo}-->: <!--{alt}-->GLAM2Scan Logo<!--{/alt}--><br>
+      <!--{blurb}-->
+      Use this form to submit a GLAM2 motif to <b>GLAM2Scan</b> to be used in
+      searching a sequence database.
+      <!--{/blurb}-->
+      </p>
+      <!--{/header}-->
+      <form enctype="multipart/form-data" accept-charset="utf-8" method="POST" action="mast">
         <fieldset>
           <legend>Data Submission Form</legend>
           <p class="meme">Description here.</p> 
-          <!-- Search and clear buttons -->
-          <div style="margin-left:auto; margin-right:auto; width:15em; clear:both;">
-            <input type="submit" name="search" value="Start search">
-            &nbsp;&nbsp;&nbsp;
-            <input type="reset" value="Clear Input" ><br>
+
+          <h2 class="meme">Input the GLAM2 motifs</h2>
+          <div class="subcontent">
+            <h4 class="meme">Enter GLAM2 motifs you wish to find
+            <div class="help" onclick="help_popup(this, 'pop_motifs')"></div></h4>
+            <input class="meme" type="file" name="motifs_file">
           </div>
+
+          <!--{sequences}-->
+          <!--{prefix}-->sequences<!--{/prefix}-->
+          <!--{title}-->Input the sequences<!--{/title}-->
+          <!--{subtitle}-->Enter sequences in which you want to find motifs<!--{/subtitle}-->
+          <!--{default}-->FILE<!--{/default}-->
+          <!--{enable_db/}-->
+          <!--{/sequences}-->
+          <!--{job_details/}-->
+          <div style="margin-top: 5px; margin-bottom: 5px; width: 80%">
+            <!--{advanced_options/}-->
+            <div>
+              <p>content</p>
+            </div>
+          </div>
+          <!--{submit_reset/}-->
         </fieldset>
       </form>
       <!--{footer/}-->
-      </div>
     </div>
   </body>
 </html>

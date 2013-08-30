@@ -1,11 +1,15 @@
 package au.edu.uq.imb.memesuite.servlet.util;
 
+import au.edu.uq.imb.memesuite.data.NamedFileDataSource;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
+import au.edu.uq.imb.memesuite.util.FileCoord;
 
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
+
+import java.io.*;
 
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.paramDescription;
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.paramEmail;
@@ -53,7 +57,7 @@ public class ComponentJobDetails extends PageComponent {
    * @return a handler for user feedback.
    * @throws ServletException if the expected fields are missing.
    */
-  public String getDescription(HttpServletRequest request) throws ServletException {
+  public String getDescription(HttpServletRequest request) throws ServletException, IOException {
     return paramDescription(request, "description");
   }
 }

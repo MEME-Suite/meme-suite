@@ -15,7 +15,7 @@ import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.io.fasta.FastaException;
 import au.edu.uq.imb.memesuite.io.fasta.FastaParser;
 import au.edu.uq.imb.memesuite.servlet.util.FeedbackHandler;
-import au.edu.uq.imb.memesuite.servlet.util.helper.FeedbackFastaWriter;
+import au.edu.uq.imb.memesuite.servlet.util.FeedbackFastaWriter;
 import au.edu.uq.imb.memesuite.data.SequenceStats;
 
 

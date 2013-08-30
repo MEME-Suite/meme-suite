@@ -50,14 +50,23 @@ public class SequenceDBList extends DBList {
     return new SequenceVersionView(listingId, shortOnly, allowedAlphabets);
   }
 
-  public SequenceFile getSequenceFile(long listingId, long edition, Alphabet alphabet)
+  public SequenceDB getSequenceFile(long listingId, long edition, Alphabet alphabet)
       throws SQLException {
     Connection conn = null;
     PreparedStatement pstmt = null;
     ResultSet rset = null;
-    SequenceFile sequenceFile = null;
+    SequenceDB sequenceDB = null;
     try {
       conn = ds.getConnection();
+      // get the name and description
+      pstmt = conn.prepareStatement(SQL.SELECT_LISTING);
+      pstmt.setLong(1, listingId);
+      rset = pstmt.executeQuery();
+      if (!rset.next()) throw new SQLException("No listing by that ID");
+      String listingName = rset.getString(1);
+      String listingDescription = rset.getString(2);
+      rset.close();
+      pstmt.close();
       pstmt = conn.prepareStatement(SELECT_SEQUENCE_FILE_OF_LISTING);
       pstmt.setLong(1, listingId);
       pstmt.setLong(2, edition);
@@ -75,7 +84,8 @@ public class SequenceDBList extends DBList {
         long maxLen = rset.getLong(9);
         double avgLen = rset.getDouble(10);
         double stdDLen = rset.getDouble(11);
-        sequenceFile = new SequenceFile(sequenceId, alphabet, edition, version,
+        sequenceDB = new SequenceDB(listingName, listingDescription,
+            sequenceId, alphabet, edition, version,
             description, fileSeq, fileBg, sequenceCount, totalLen,
             minLen, maxLen, avgLen, stdDLen);
       }
@@ -102,11 +112,13 @@ public class SequenceDBList extends DBList {
         } catch (SQLException e) { /* ignore */ }
       }
     }
-    return sequenceFile;
+    return sequenceDB;
   }
 
   public class SequenceVersionView implements View<SequenceVersion> {
     private long listingId;
+    private String listingName;
+    private String listingDescription;
     private boolean shortOnly;
     private EnumSet<Alphabet> allowedAlphabets;
     protected Connection conn;
@@ -123,7 +135,44 @@ public class SequenceDBList extends DBList {
       rset = null;
       storage = null;
       firstError = null;
-      connect();
+      boolean error = true;
+      try {
+        PreparedStatement ps = null;
+        conn = ds.getConnection();
+        try {
+          ps = conn.prepareStatement(SELECT_LISTING);
+          ps.setLong(1, listingId);
+          rset = ps.executeQuery();
+          if (!rset.next()) return;
+          listingName = rset.getString(1);
+          listingDescription = rset.getString(2);
+        } finally {
+          if (rset != null) {
+            try {
+              rset.close();
+            } catch (SQLException e) { /* ignore */ }
+            rset = null;
+          }
+          if (ps != null) {
+            try {
+              ps.close();
+            } catch (SQLException e) { /* ignore */ }
+          }
+        }
+        ps = conn.prepareStatement(SELECT_SEQUENCE_FILES_OF_LISTING);
+        ps.setLong(1, listingId);
+        ps.setInt(2, SQL.enumsToInt(allowedAlphabets));
+        ps.setBoolean(3, shortOnly);
+        rset =  ps.executeQuery();
+        if (!rset.next()) return;
+        storage = loadNext();
+        error = false;
+      } catch (SQLException e) {
+        logger.log(Level.WARNING, "Problem accessing db", e);
+        if (firstError == null) firstError = e;
+      } finally {
+        if (error) close();
+      }
     }
 
     private ResultSet query() throws SQLException {
@@ -136,7 +185,7 @@ public class SequenceDBList extends DBList {
       return ps.executeQuery();
     }
 
-    private SequenceFile loadSequenceFile() throws SQLException {
+    private SequenceDB loadSequenceFile() throws SQLException {
       long id = rset.getLong(1);
       Alphabet alphabet = Alphabet.fromInt(rset.getInt(2));
       long edition = rset.getLong(3);
@@ -150,45 +199,29 @@ public class SequenceDBList extends DBList {
       long maxLen = rset.getLong(11);
       double avgLen = rset.getDouble(12);
       double stdDLen = rset.getDouble(13);
-      return new SequenceFile(id, alphabet, edition, version, description,
-          fileSeq, fileBg, sequenceCount, totalLen, minLen, maxLen, avgLen,
-          stdDLen);
+      return new SequenceDB(listingName, listingDescription, id, alphabet,
+          edition, version, description, fileSeq, fileBg, sequenceCount,
+          totalLen, minLen, maxLen, avgLen, stdDLen);
     }
 
     private SequenceVersion loadNext() throws SQLException {
       boolean hasRow;
       long edition;
       String version;
-      SequenceFile sequenceFile = loadSequenceFile();
-      edition = sequenceFile.getEdition();
-      version = sequenceFile.getVersion();
-      List<SequenceFile> files = new ArrayList<SequenceFile>(3);
-      files.add(sequenceFile);
+      SequenceDB sequenceDB = loadSequenceFile();
+      edition = sequenceDB.getEdition();
+      version = sequenceDB.getVersion();
+      List<SequenceDB> files = new ArrayList<SequenceDB>(3);
+      files.add(sequenceDB);
       while ((hasRow = rset.next())) {
-        sequenceFile = loadSequenceFile();
-        if (sequenceFile.getEdition() != edition) break;
-        files.add(sequenceFile);
+        sequenceDB = loadSequenceFile();
+        if (sequenceDB.getEdition() != edition) break;
+        files.add(sequenceDB);
       }
       if (!hasRow) {
         close();
       }
       return new SequenceVersion(edition, version, files);
-    }
-
-    private void connect() {
-      boolean error = true;
-      try {
-        conn = ds.getConnection();
-        rset = query();
-        if (!rset.next()) return;
-        storage = loadNext();
-        error = false;
-      } catch (SQLException e) {
-        logger.log(Level.WARNING, "Problem accessing db", e);
-        if (firstError == null) firstError = e;
-      } finally {
-        if (error) close();
-      }
     }
 
     @Override
@@ -205,7 +238,6 @@ public class SequenceDBList extends DBList {
       if (conn != null) {
         try {
           conn.close();
-          conn = null;
         } catch (SQLException e) {
           logger.log(Level.WARNING, "Problem closing connection to db", e);
           if (firstError == null) firstError = e;

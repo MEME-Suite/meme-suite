@@ -76,6 +76,7 @@ ETCFILES = \
   gomo-to-html.xsl \
   help.gif \
   hmm-text.xsl \
+  job_status.tmpl \
   mast-to-html.xsl \
   mcast-to-gff3.xsl \
   mcast-to-html.xsl \

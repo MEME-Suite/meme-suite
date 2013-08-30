@@ -84,7 +84,8 @@ public class Dreme extends SubmitJob<Dreme.Data> {
     FileCoord namer = new FileCoord();
     FileCoord.Name posSeqName = namer.createName("sequences.fa");
     FileCoord.Name negSeqName = namer.createName("control_sequences.fa");
-    FileCoord.Name descriptionName = namer.createName("description.txt");
+    namer.createName("description");
+    namer.createName("address_file");
     // require sequences but don't allow weighted sequences.
     // require at least 2 sequences (not enough, but we have to start somewhere)
     // require DNA or RNA
@@ -123,6 +124,11 @@ public class Dreme extends SubmitJob<Dreme.Data> {
   @Override
   protected String getUserEmail(Data data) {
     return data.email;
+  }
+
+  @Override
+  protected String getUserDescription(Data data) {
+    return data.description;  // generated code
   }
 
   @Override

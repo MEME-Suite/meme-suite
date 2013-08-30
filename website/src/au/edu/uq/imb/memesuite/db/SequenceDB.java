@@ -1,12 +1,12 @@
 package au.edu.uq.imb.memesuite.db;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
-import au.edu.uq.imb.memesuite.data.SequenceSource;
+import au.edu.uq.imb.memesuite.data.SequenceInfo;
 
 /**
  * TODO input description
  */
-public class SequenceFile implements SequenceSource {
+public class SequenceDB implements SequenceInfo {
   private long id;
   private long edition;
   private String version;
@@ -21,7 +21,8 @@ public class SequenceFile implements SequenceSource {
   private double avgLen;
   private double stdDLen;
 
-  public SequenceFile(long id, Alphabet alphabet, long edition, String version,
+  public SequenceDB(String listingName, String listingDescription,
+      long id, Alphabet alphabet, long edition, String version,
       String description, String fileSeq, String fileBg, long sequenceCount,
       long totalLen, long minLen, long maxLen, double avgLen, double stdDLen) {
     this.id = id;
@@ -96,10 +97,5 @@ public class SequenceFile implements SequenceSource {
   @Override
   public double getStandardDeviationLength() {
     return stdDLen;
-  }
-
-  @Override
-  public boolean isDatabase() {
-    return true;
   }
 }

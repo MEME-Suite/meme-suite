@@ -1,4 +1,4 @@
-package au.edu.uq.imb.memesuite.servlet.util.helper;
+package au.edu.uq.imb.memesuite.servlet.util;
 
 import au.edu.uq.imb.memesuite.io.fasta.FastaParseException;
 import au.edu.uq.imb.memesuite.io.fasta.FastaWriter;

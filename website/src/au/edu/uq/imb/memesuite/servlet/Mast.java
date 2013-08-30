@@ -1,17 +1,23 @@
 package au.edu.uq.imb.memesuite.servlet;
 
+import au.edu.uq.imb.memesuite.data.*;
 import au.edu.uq.imb.memesuite.db.MotifDBList;
 import au.edu.uq.imb.memesuite.db.SequenceDBList;
+import au.edu.uq.imb.memesuite.db.SequenceDB;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.*;
+import au.edu.uq.imb.memesuite.util.FileCoord;
 
 import java.io.*;
 import java.util.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import javax.activation.DataSource;
 import javax.servlet.*;
 import javax.servlet.http.*;
 
+import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.escapeOpal;
 
 public class Mast extends SubmitJob<Mast.Data> {
   private HTMLTemplate tmplMain;
@@ -23,11 +29,14 @@ public class Mast extends SubmitJob<Mast.Data> {
   private ComponentAdvancedOptions advBtn;
   private ComponentSubmitReset submitReset;
   private ComponentFooter footer;
+
+  private static Logger logger;
   
   protected static class Data {
     public String email;
     public String description;
-
+    public MotifDataSource motifs;
+    public SequenceInfo sequences;
   }
 
   public Mast() {
@@ -73,12 +82,22 @@ public class Mast extends SubmitJob<Mast.Data> {
   @Override
   protected Data checkParameters(FeedbackHandler feedback,
       HttpServletRequest request) throws IOException, ServletException {
+    // setup default file names
+    FileCoord namer = new FileCoord();
+    FileCoord.Name sequencesName = namer.createName("sequences.fa");
+    FileCoord.Name motifsName = namer.createName("motifs.txt");
+    namer.createName("description");
+    namer.createName("address_file");
+    SequenceSpec spec = new SequenceSpec(true, false, 1, null, 1, null, null,
+        EnumSet.allOf(Alphabet.class));
     Data data = new Data();
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);
     data.description = jobDetails.getDescription(request);
     // get the motifs
-    motifs.getMotifs(request, feedback);
+    data.motifs =  (MotifDataSource)motifs.getMotifs(motifsName, request, feedback);
+    // get the sequences
+    data.sequences = sequences.getSequences(spec, sequencesName, request, feedback);
 
     return data;
   }
@@ -89,22 +108,69 @@ public class Mast extends SubmitJob<Mast.Data> {
   }
 
   @Override
+  protected String getUserDescription(Data data) {
+    return data.description;  // generated code
+  }
+
+  @Override
   protected HTMLSub generateMessage(Data data) {
     return this.tmplVerify.toSub(); //TODO stub
   }
 
   @Override
   protected String generateCommand(Data data) {
-    return ""; //TODO stub
+
+//    mast_webservice [options] <motifs file> [<sequence database>]
+//
+//      Options:
+//        -dna              search nucleotide database with protein motifs
+//        -seqp             Scale motif display threshold by sequence length
+//        -comp             Use individual sequence composition in E-value and p-value calculation
+//        -sep              treat the rc strand as a seperate sequence; not compatible with -norc
+//        -norc             don't process the rc strand; not compatible with -sep
+//        -ev <thresh>      display sequences with evalue below this threshold
+//        -mev <thresh>     Ignore motifs with evalue above this threshold
+//        -upload_db <file> uploaded sequence database
+//        -df <name>        Name to show for sequence database; underscores are converted to spaces
+//        -help             brief help message
+
+
+    StringBuilder args = new StringBuilder();
+    if (data.sequences instanceof SequenceDB) {
+      addArgs(args, "-df", escapeOpal(((SequenceDB) data.sequences).getSequenceName()));
+    } else {
+      addArgs(args, "-upload_db", ((SequenceDataSource) data.sequences).getName());
+    }
+    addArgs(args, data.motifs.getName());
+    if (data.sequences instanceof SequenceDB) {
+      addArgs(args, ((SequenceDB) data.sequences).getSequenceName());
+    }
+    return args.toString();
   }
 
   @Override
   protected List<DataSource> getFileSources(Data data) {
-    return new ArrayList<DataSource>(); //TODO stub
+    ArrayList<DataSource> list = new ArrayList<DataSource>();
+    if (data.motifs != null) list.add(data.motifs);
+    if (data.sequences != null && data.sequences instanceof SequenceDataSource) {
+      list.add((SequenceDataSource) data.sequences);
+    }
+    return list;
   }
 
   @Override
   protected void cleanUp(Data data) {
-
+    if (data.sequences != null && data.sequences instanceof SequenceDataSource) {
+      if (!((SequenceDataSource) data.sequences).getFile().delete()) {
+        logger.log(Level.WARNING, "Unable to delete temporary file " +
+            ((SequenceDataSource) data.sequences).getFile());
+      }
+    }
+    if (data.motifs != null) {
+      if (!data.motifs.getFile().delete()) {
+        logger.log(Level.WARNING, "Unable to delete temporary file " +
+            data.motifs.getFile());
+      }
+    }
   }
 }

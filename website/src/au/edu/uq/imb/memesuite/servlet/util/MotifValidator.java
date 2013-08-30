@@ -1,4 +1,4 @@
-package au.edu.uq.imb.memesuite.servlet.util.helper;
+package au.edu.uq.imb.memesuite.servlet.util;
 
 import java.io.*;
 import java.util.*;

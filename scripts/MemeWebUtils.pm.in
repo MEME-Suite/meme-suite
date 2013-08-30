@@ -42,7 +42,6 @@ unless ($@) {
 }
 
 my $MOTIF_DB_INDEX = '@APPCONFIGDIR@/motif_db.index';
-my $template_dir = '@WEB_DIR@/cgi-bin';
 my $service_invocation_log_dir = '@MEMELOGS@';
 my $tmpdir = '@TMP_DIR@';
 # use the perl default if none is supplied or the replace fails
@@ -294,7 +293,7 @@ sub update_status {
 
   my $fh;
   sysopen($fh, $output_file, O_CREAT | O_WRONLY | O_TRUNC) or log_and_die("Failed to open \"$output_file\".");
-  my $template = HTML::Template->new(filename => "$template_dir/job_status.tmpl");
+  my $template = HTML::Template->new(filename => '@APPCONFIGDIR@/job_status.tmpl');
   $template->param(program => $program, refresh => $refresh, files => \@found_files, msgs => $msg_list, status => $status);
   print $fh $template->output;
   close($fh) or log_and_die("Failed to close \"$output_file\".");

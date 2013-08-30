@@ -8,15 +8,15 @@ import java.util.*;
  * TODO input description
  */
 public class SequenceVersion {
-  private EnumMap<Alphabet,SequenceFile> sequenceFileMap;
+  private EnumMap<Alphabet,SequenceDB> sequenceFileMap;
   private long edition;
   private String version;
 
-  public SequenceVersion(long edition, String version, Collection<SequenceFile> sequenceFiles) {
-    this.sequenceFileMap = new EnumMap<Alphabet, SequenceFile>(Alphabet.class);
+  public SequenceVersion(long edition, String version, Collection<SequenceDB> sequenceDBs) {
+    this.sequenceFileMap = new EnumMap<Alphabet, SequenceDB>(Alphabet.class);
     this.edition = edition;
     this.version = version;
-    for (SequenceFile file : sequenceFiles) {
+    for (SequenceDB file : sequenceDBs) {
       sequenceFileMap.put(file.guessAlphabet(), file);
     }
   }
@@ -33,7 +33,7 @@ public class SequenceVersion {
     return version;
   }
 
-  public SequenceFile getSequenceFile(Alphabet alphabet) {
+  public SequenceDB getSequenceFile(Alphabet alphabet) {
     return sequenceFileMap.get(alphabet);
   }
 

@@ -9,7 +9,7 @@ import java.sql.*;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.data.MotifStats;
-import au.edu.uq.imb.memesuite.servlet.util.helper.MotifValidator;
+import au.edu.uq.imb.memesuite.servlet.util.MotifValidator;
 import au.edu.uq.imb.memesuite.util.GlobFilter;
 import org.sqlite.*;
 
@@ -32,9 +32,9 @@ public class MotifDBList extends DBList {
     return ps.executeQuery();
   }
 
-  public MotifListing getMotifListing(long listingId) throws SQLException {
+  public MotifDB getMotifListing(long listingId) throws SQLException {
     Connection connection = null;
-    MotifListing motifList;
+    MotifDB motifList;
     try {
       PreparedStatement stmt;
       ResultSet rset;
@@ -53,7 +53,7 @@ public class MotifDBList extends DBList {
       stmt = connection.prepareStatement(SQL.SELECT_MOTIFS_OF_LISTING);
       stmt.setLong(1, listingId);
       rset = stmt.executeQuery();
-      ArrayList<MotifListingFile> files = new ArrayList<MotifListingFile>();
+      ArrayList<MotifDBFile> files = new ArrayList<MotifDBFile>();
       while (rset.next()) {
         long id = rset.getLong(1);
         String fileName = rset.getString(2);
@@ -64,7 +64,7 @@ public class MotifDBList extends DBList {
         int maxCols = rset.getInt(7);
         double avgCols = rset.getDouble(8);
         double stdDCols = rset.getDouble(9);
-        files.add(new MotifListingFile(id, fileName,
+        files.add(new MotifDBFile(id, fileName,
               alphabet, motifCount, totalCols,
               minCols, maxCols, avgCols, stdDCols));
       }
@@ -72,7 +72,7 @@ public class MotifDBList extends DBList {
       stmt.close();
       connection.close();
       connection = null;
-      motifList = new MotifListing(name, description, files);
+      motifList = new MotifDB(name, description, files);
     } finally {
       try {
         if(connection != null) connection.close();
