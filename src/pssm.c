@@ -857,6 +857,8 @@ static void compute_motif_scores (
     if (priors != NULL) {
       prior = alpha * priors[i];
       if (!isnan(prior)) {
+        // CEG FIXME
+        if (prior < 0.8) fprintf(stderr, "prior = %g\n", prior);
         prior_log_odds = my_log2(prior / (1.0L - prior));
         double scaled_prior_log_odds = raw_to_scaled(prior_log_odds, 1, pssm->scale, pssm->offset);
         if (prior_log_odds >= 0.0L) {

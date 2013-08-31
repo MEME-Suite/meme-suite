@@ -279,6 +279,11 @@ void get_prior_array_from_reader(
   prior_reader->get_seq_name(prior_reader, &prior_seq_name);
 
   assert(strcmp(seq_name, prior_seq_name) == 0);
+  fprintf(
+    stderr, 
+    "name = %s start = %ld num_priors = %ld buffer offset %ld\n", 
+    seq_name, seq_start, num_priors, buffer_offset
+  );
 
   // Fill the array with the default prior 
   // starting at the buffer offset
@@ -304,6 +309,7 @@ void get_prior_array_from_reader(
     prior_start = get_start_pos_for_data_block(prior_block) - 1;
     prior_length = get_num_read_into_data_block(prior_block);
     prior_end = prior_start + prior_length - 1;
+    fprintf(stderr, "name = %s prior start = %ld prior end = %ld\n", prior_seq_name, prior_start, prior_end);
 
     if (prior_end < seq_start) {
       // Skip prior blocks before region of interest
@@ -313,7 +319,7 @@ void get_prior_array_from_reader(
     // Copy the priors into the array
     size_t start_intersect = MAX(prior_start, seq_start);
     size_t end_intersect = MIN(prior_end, seq_end);
-    BOOLEAN_T overlap = (end_intersect > start_intersect);
+    BOOLEAN_T overlap = (end_intersect >= start_intersect);
     if (overlap == TRUE) {
       size_t num_to_copy = end_intersect - start_intersect + 1;
       size_t intersect_offset =  start_intersect - seq_start;
