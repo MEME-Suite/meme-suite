@@ -315,7 +315,9 @@ void get_prior_array_from_reader(
     size_t end_intersect = MIN(prior_end, seq_end);
     BOOLEAN_T overlap = (end_intersect >= start_intersect);
     if (overlap == TRUE) {
-      size_t num_to_copy = end_intersect - start_intersect + 1;
+      // FIXEME CEG
+      // size_t num_to_copy = end_intersect - start_intersect + 1;
+      size_t num_to_copy = end_intersect - start_intersect;
       size_t intersect_offset =  start_intersect - seq_start;
       for (i = 0; i < num_to_copy; ++i) {
         priors[intersect_offset + i] = get_prior_from_data_block(prior_block);
