@@ -279,11 +279,6 @@ void get_prior_array_from_reader(
   prior_reader->get_seq_name(prior_reader, &prior_seq_name);
 
   assert(strcmp(seq_name, prior_seq_name) == 0);
-  fprintf(
-    stderr, 
-    "name = %s start = %ld num_priors = %ld buffer offset %ld\n", 
-    seq_name, seq_start, num_priors, buffer_offset
-  );
 
   // Fill the array with the default prior 
   // starting at the buffer offset
@@ -309,7 +304,6 @@ void get_prior_array_from_reader(
     prior_start = get_start_pos_for_data_block(prior_block) - 1;
     prior_length = get_num_read_into_data_block(prior_block);
     prior_end = prior_start + prior_length - 1;
-    fprintf(stderr, "name = %s prior start = %ld prior end = %ld\n", prior_seq_name, prior_start, prior_end);
 
     if (prior_end < seq_start) {
       // Skip prior blocks before region of interest
