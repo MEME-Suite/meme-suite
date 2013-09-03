@@ -17,7 +17,11 @@
     <script src="../js/glam2scan.js"></script>
   </head>
   <body>
-  <!--{help/}-->
+    <div class="pop_content" id="pop_glam2motifs">
+      <p>Input GLAM2 motifs.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <!--{help/}-->
     <div class="content_box">
       <!--{header}-->
       <p>
@@ -29,23 +33,26 @@
       <!--{/blurb}-->
       </p>
       <!--{/header}-->
-      <form enctype="multipart/form-data" accept-charset="utf-8" method="POST" action="mast">
+      <form enctype="multipart/form-data" accept-charset="utf-8" method="POST" action="glam2scan">
         <fieldset>
           <legend>Data Submission Form</legend>
           <p class="meme">Description here.</p> 
 
-          <h2 class="meme">Input the GLAM2 motifs</h2>
-          <div class="subcontent">
-            <h4 class="meme">Enter GLAM2 motifs you wish to find
-            <div class="help" onclick="help_popup(this, 'pop_motifs')"></div></h4>
-            <input class="meme" type="file" name="motifs_file">
-          </div>
+          <!--{motifs}-->
+          <p style="border: 1px solid black">
+          <!--{prefix}-->glam2motifs<!--{/prefix}--><br>
+          <!--{description}-->GLAM2 motifs<!--{/description}-->
+          <!--{title}-->Input the GLAM2 motifs<!--{/title}--><br>
+          <!--{subtitle}-->Enter GLAM2 motifs you wish to find<!--{/subtitle}--><br>
+          <!--{default}-->FILE<!--{/default}-->
+          </p>
+          <!--{/motifs}-->
 
           <!--{sequences}-->
           <!--{prefix}-->sequences<!--{/prefix}-->
           <!--{title}-->Input the sequences<!--{/title}-->
           <!--{subtitle}-->Enter sequences in which you want to find motifs<!--{/subtitle}-->
-          <!--{default}-->FILE<!--{/default}-->
+          <!--{default}-->DATABASE<!--{/default}-->
           <!--{enable_db/}-->
           <!--{/sequences}-->
           <!--{job_details/}-->

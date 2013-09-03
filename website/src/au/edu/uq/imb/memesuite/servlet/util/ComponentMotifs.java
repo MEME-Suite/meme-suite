@@ -33,7 +33,6 @@ public class ComponentMotifs extends PageComponent {
   private String description;
   private HTMLTemplate title;
   private HTMLTemplate subtitle;
-  private String embedMotifs;
   private boolean loadDBs;
   private DefaultOption defaultOption;
 
@@ -57,7 +56,6 @@ public class ComponentMotifs extends PageComponent {
     alphabets = getEnums(info, "alphabets", Alphabet.class, EnumSet.allOf(Alphabet.class));
     loadDBs = (db != null && info.containsSubtemplate("enable_db"));
     defaultOption = getEnum(info, "default", DefaultOption.class, DefaultOption.FILE);
-    embedMotifs = null;
   }
 
   protected Long getCategoryId() {
@@ -73,7 +71,12 @@ public class ComponentMotifs extends PageComponent {
     }
   }
 
+  @Override
   public HTMLSub getComponent() {
+    return getComponent(null);
+  }
+
+  public HTMLSub getComponent(String embedMotifs) {
     boolean selectFirstDB = false;
     HTMLSub motifs = tmplMotifs.getSubtemplate("component").toSub();
     motifs.set("prefix", prefix);
@@ -141,6 +144,7 @@ public class ComponentMotifs extends PageComponent {
       try {
         in  = new BufferedInputStream(part.getInputStream());
         file = File.createTempFile("uploaded_motifs_", ".fa");
+        file.deleteOnExit();
         out = new BufferedOutputStream(new FileOutputStream(file));
         // copy to a temporary file
         byte[] buffer = new byte[10240]; // 10KB
@@ -152,14 +156,17 @@ public class ComponentMotifs extends PageComponent {
         try {in.close();} finally {in = null;}
         statistics = MotifValidator.validate(file);
         if (statistics == null) {
-          feedback.whine("Unable to find any supplied motifs");
+          feedback.whine("The " + description + " did not pass validation.");
         }
         success = (statistics != null);
       } finally {
         closeQuietly(in);
         closeQuietly(out);
         if (file != null && !success) {
-          if (!file.delete()) file.deleteOnExit();
+          if (!file.delete()) {
+            logger.log(Level.WARNING, "Failed to delete temporary file \"" + file +
+                "\". A second attempt will be made at exit.");
+          }
         }
       }
       if (success) return new MotifDataSource(file, name, statistics);

@@ -85,7 +85,9 @@ public class ComponentSequences extends PageComponent {
         sequences.getSub("file_option").set("selected", "selected");
         break;
       case EMBED:
-        if (embedSeqs != null) sequences.getSub("embed_option").set("selected", "selected");
+        if (embedSeqs != null) {
+          sequences.getSub("embed_option").set("selected", "selected");
+        }
         break;
       case DATABASE:
         selectFirstDB = true;
@@ -95,6 +97,7 @@ public class ComponentSequences extends PageComponent {
           getSubtemplate("cat_options").getSubtemplate("cat_option");
       CategoryTemplate categories = new CategoryTemplate(db, cat_opt, selectFirstDB);
       sequences.getSub("cat_options").set("cat_option", categories);
+      sequences.getSub("db_section").set("prefix", prefix);
     } else {
       sequences.empty("cat_options");
       sequences.empty("db_section");
@@ -192,6 +195,7 @@ public class ComponentSequences extends PageComponent {
       try {
         in  = new BufferedInputStream(part.getInputStream());
         file = File.createTempFile("uploaded_sequences_", ".fa");
+        file.deleteOnExit();
         out = new BufferedOutputStream(new FileOutputStream(file));
         FeedbackFastaWriter handler = new FeedbackFastaWriter(feedback, description, out);
         FastaParser.parse(in, handler);
