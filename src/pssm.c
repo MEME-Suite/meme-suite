@@ -845,7 +845,7 @@ static void compute_motif_scores (
   for (i=1; i<length-w; i++) {	// motif start
     int* seq = int_sequence+i;			// Letter at current position.
     double score = 0;				// Score for match.
-    double prior_log_odds = 0.0;
+    double log_prior_odds_score = 0.0;
     // i : position in original sequence.
     // j : position in hashed sequence.
     // k : position in hashed pssm.
@@ -859,9 +859,9 @@ static void compute_motif_scores (
       // the priors don't
       prior = alpha * priors[i - 1];
       if (!isnan(prior)) {
-        prior_log_odds = my_log2(prior / (1.0L - prior));
-        double scaled_prior_log_odds = raw_to_scaled(prior_log_odds, 1, pssm->scale, pssm->offset);
-        if (prior_log_odds >= 0.0L) {
+        log_prior_odds_score = my_log2(prior / (1.0L - prior));
+        double scaled_prior_log_odds = raw_to_scaled(log_prior_odds_score, 1, pssm->scale, pssm->offset);
+        if (log_prior_odds_score >= 0.0L) {
           score += scaled_prior_log_odds;
         }
         else {

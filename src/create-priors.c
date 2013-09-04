@@ -54,7 +54,7 @@ static void process_command_line(
     {"beta", REQUIRED_VALUE},
     {"bigiwg", NO_VALUE},
     {"est-seq-size", REQUIRED_VALUE},
-    {"numbins", REQUIRED_VALUE},
+    {"num-bins", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
     {"psp", NO_VALUE},
@@ -242,6 +242,7 @@ static void get_wiggle_info(
       *total_score += (span * value);
       chrom_max_position = start + span - 1;
       *seq_covered += span;
+
 
     }
 
@@ -530,7 +531,7 @@ int main(int argc, char *argv[]) {
     "The estimated sequence size is %zd bases.\n"
     "Scores were observed for %zd bases.\n"
     "The minimum score is %f\n"
-    "The maxmum score is %f\n"
+    "The maximum score is %f\n"
     "The score sum is %f\n"
     "The prior sum is %f\n",
     est_sequence_size,
