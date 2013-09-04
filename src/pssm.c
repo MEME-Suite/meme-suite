@@ -591,6 +591,7 @@ void get_pv_lookup_pos_dep(
   ARRAY_T* pv = pssm->pv 
     = get_pdf_table(pssm, background_matrix, scaled_lo_prior_dist);
 
+
   // Get 1-cdf from the pdf.
   for (i=size-2; i>=0; i--) {
     double p_iplus1 = get_array_item(i+1, pv);
@@ -845,7 +846,6 @@ static void compute_motif_scores (
   for (i=1; i<length-w; i++) {	// motif start
     int* seq = int_sequence+i;			// Letter at current position.
     double score = 0;				// Score for match.
-    double log_prior_odds_score = 0.0;
     // i : position in original sequence.
     // j : position in hashed sequence.
     // k : position in hashed pssm.
@@ -853,36 +853,21 @@ static void compute_motif_scores (
     for (j=k=0; j<w; j+=hash_n, k++, seq+=hash_n) {
       score += get_matrix_cell(k, *seq, pssm_matrix);
     }
-    double prior = 0.0L;
     if (priors != NULL) {
       // The sequence has 1 char of padding at begining and end
       // the priors don't
-      prior = alpha * priors[i - 1];
+      double prior = alpha * priors[i - 1];
       if (!isnan(prior)) {
-        log_prior_odds_score = my_log2(prior / (1.0L - prior));
-        double scaled_prior_log_odds = raw_to_scaled(log_prior_odds_score, 1, pssm->scale, pssm->offset);
-        if (log_prior_odds_score >= 0.0L) {
-          score += scaled_prior_log_odds;
-        }
-        else {
-          score -= scaled_prior_log_odds;
-        }
+        double log_prior_odds_score = my_log2(prior / (1.0L - prior));
+        double scaled_log_prior_odds_score = raw_to_scaled(log_prior_odds_score, 1, pssm->scale, pssm->offset);
+        score += scaled_log_prior_odds_score;
       }
     }
-    double motif_score;
-    double log2_pvalue;
+    double motif_score = 0.0L;
     if (use_pvalues) {
       double pvalue = get_array_item((int) score, pv);
       double log2_pvalue = my_log2(pvalue);
       motif_score = (score>min_sig_score) ? off-log2_pvalue : off;
-      if(motif_score > pssm->max_score) {
-        // Missing priors where we assume 0.5 as the prior
-        // may screw up our prior distribution and results
-        // in unexpectedly large scores, if we end up
-        // with a motif score that's too big, reset it to 
-        // the maximum.
-        motif_score = pssm->max_score;
-      }
     }
     set_array_item(i, motif_score, score_array);
   } // motif start

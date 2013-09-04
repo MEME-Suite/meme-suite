@@ -202,7 +202,8 @@ void get_prior_from_reader(
   double *prior // Out variable
 ) {
 
-  *prior = 0.5;
+  //*prior = 0.5;
+  *prior = 0.00011;
 
   if (*prior_block == NULL) {
     // Allocate prior block if not we've not already done so
@@ -273,7 +274,8 @@ void get_prior_array_from_reader(
   double *priors
 ) {
 
-  const double DEFAULT_PRIOR = 0.5; // Default prior value;
+  // const double DEFAULT_PRIOR = 0.5; // Default prior value;
+  const double DEFAULT_PRIOR = 0.00011; // Default prior value;
   size_t seq_end = seq_start + num_priors;
   char *prior_seq_name = NULL;
   prior_reader->get_seq_name(prior_reader, &prior_seq_name);
