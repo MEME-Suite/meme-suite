@@ -1090,7 +1090,7 @@ sub spamo {
 
     my $job_id = 'spamo'.($i+1);
     my $spamo_dir = catdir($opts->{OUT_DIR}, 'spamo_out_'.($i+1));
-    my @args = ('-v', 1, '-oc', $spamo_dir, '-bgfile', $seqs->{BFILE},
+    my @args = ('-verbosity', 1, '-oc', $spamo_dir, '-bgfile', $seqs->{BFILE},
       '-primary', $key_motif->{id}, $seqs->{ORIGINAL},
       $key_motif->{file}, @motif_files);
 

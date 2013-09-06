@@ -50,7 +50,7 @@ public class SequenceDBList extends DBList {
     return new SequenceVersionView(listingId, shortOnly, allowedAlphabets);
   }
 
-  public SequenceDB getSequenceFile(long listingId, long edition, Alphabet alphabet)
+  public SequenceDB getSequenceFile(long listingId, long edition, EnumSet<Alphabet> alphabets)
       throws SQLException {
     Connection conn = null;
     PreparedStatement pstmt = null;
@@ -70,20 +70,21 @@ public class SequenceDBList extends DBList {
       pstmt = conn.prepareStatement(SELECT_SEQUENCE_FILE_OF_LISTING);
       pstmt.setLong(1, listingId);
       pstmt.setLong(2, edition);
-      pstmt.setInt(3, alphabet.toInt());
+      pstmt.setInt(3, SQL.enumsToInt(alphabets));
       rset = pstmt.executeQuery();
       if (rset.next()) {
         long sequenceId = rset.getLong(1);
-        String version = rset.getString(2);
-        String description = rset.getString(3);
-        String fileSeq = rset.getString(4);
-        String fileBg = rset.getString(5);
-        long sequenceCount = rset.getLong(6);
-        long totalLen = rset.getLong(7);
-        long minLen = rset.getLong(8);
-        long maxLen = rset.getLong(9);
-        double avgLen = rset.getDouble(10);
-        double stdDLen = rset.getDouble(11);
+        Alphabet alphabet = Alphabet.fromInt(rset.getInt(2));
+        String version = rset.getString(3);
+        String description = rset.getString(4);
+        String fileSeq = rset.getString(5);
+        String fileBg = rset.getString(6);
+        long sequenceCount = rset.getLong(7);
+        long totalLen = rset.getLong(8);
+        long minLen = rset.getLong(9);
+        long maxLen = rset.getLong(10);
+        double avgLen = rset.getDouble(11);
+        double stdDLen = rset.getDouble(12);
         sequenceDB = new SequenceDB(listingName, listingDescription,
             sequenceId, alphabet, edition, version,
             description, fileSeq, fileBg, sequenceCount, totalLen,

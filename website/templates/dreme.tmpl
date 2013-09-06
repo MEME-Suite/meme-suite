@@ -105,9 +105,7 @@
       <!--{/blurb}-->
       </p>
       <!--{/header}-->
-      <form enctype="multipart/form-data" accept-charset="utf-8" 
-      method="POST" action="dreme" novalidate 
-      onsubmit="return on_form_submit()" onreset="return on_form_reset()">
+      <form enctype="multipart/form-data" accept-charset="utf-8" method="POST" action="dreme">
         <fieldset>
           <legend>Data Submission Form</legend>
           <p class="meme">Perform motif discovery on DNA or RNA datasets for short regular expression motifs.</p> 
@@ -128,6 +126,7 @@
           <!--{title}-->Input the sequences<!--{/title}--><br>
           <!--{subtitle}-->Enter sequences in which you want to find motifs<!--{/subtitle}--><br>
           <!--{default}-->FILE<!--{/default}-->
+          <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           </p>
           <!--{/sequences}-->
           <div id="discr_sequences_area" style="display:none">
@@ -138,6 +137,7 @@
             <!--{title}-->Input the control sequences<!--{/title}--><br>
             <!--{subtitle}-->Enter sequences containing motifs that should be avoided<!--{/subtitle}--><br>
             <!--{default}-->FILE<!--{/default}-->
+            <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
             </p>
             <!--{/control}-->
           </div>

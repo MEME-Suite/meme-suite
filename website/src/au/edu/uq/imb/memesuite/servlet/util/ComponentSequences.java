@@ -110,6 +110,8 @@ public class ComponentSequences extends PageComponent {
   }
 
   private boolean checkSpec(SequenceSpec spec, SequenceStats stats, FeedbackHandler feedback) {
+    EnumSet<Alphabet> allowedAlphabets = EnumSet.copyOf(alphabets);
+    allowedAlphabets.retainAll(spec.getAllowedAlphabets());
     boolean ok = true;
     if (spec.getMinSeqs() > stats.getSequenceCount()) {
       feedback.whine("Too few sequences for " + description);
@@ -126,19 +128,17 @@ public class ComponentSequences extends PageComponent {
     }
     if (spec.getMaxLen() != null && spec.getMaxLen() < stats.getMaxLength()) {
       feedback.whine(
-          "There are one or more sequences that are too long in the "
-          + description);
+          "There are one or more " + description + " that are too long");
       ok = false;
     }
     if (spec.getMaxTotal() != null && spec.getMaxTotal() < stats.getTotalLength()) {
       feedback.whine(
-          "The combined length of all the sequences is to long in the "
-          + description);
+          "The combined length of all the " + description + " is to long.");
       ok = false;
     }
-    if (!spec.isAllowedAlphabet(stats.guessAlphabet())) {
+    if (!allowedAlphabets.contains(stats.guessAlphabet())) {
       feedback.whine(
-          "The alphabet of the sequences seems to be " +
+          "The alphabet of the " + description + " seems to be " +
           stats.guessAlphabet() + " but it is not one of the allowed alphabets");
       ok = false;
     }
@@ -216,13 +216,9 @@ public class ComponentSequences extends PageComponent {
       if (success) return new SequenceDataSource(file, name, statistics);
       return null;
     } else { // database
+      EnumSet<Alphabet> allowedAlphabets = EnumSet.copyOf(alphabets);
+      allowedAlphabets.retainAll(specification.getAllowedAlphabets());
       long listingId, edition;
-      EnumSet<Alphabet> alphabets = specification.getAllowedAlphabets();
-      Alphabet alphabet;
-      if (alphabets.size() != 1) {
-        throw new ServletException("Expected only one allowed alphabet!");
-      }
-      alphabet = alphabets.iterator().next();
       try {
         listingId = Long.parseLong(paramRequire(request, prefix + "_db_listing"), 10);
       } catch (NumberFormatException e) {
@@ -236,12 +232,23 @@ public class ComponentSequences extends PageComponent {
       // now get a sequence database that matches the listing, version and alphabet
       SequenceDB dbFile;
       try {
-        dbFile = db.getSequenceFile(listingId, edition, alphabet);
+        dbFile = db.getSequenceFile(listingId, edition, allowedAlphabets);
       } catch (SQLException e) {
         throw new ServletException(e);
       }
       if (dbFile == null) {
-        feedback.whine("There is no " + alphabet + " variant of that database for the " + description);
+        StringBuilder alphabetText = new StringBuilder();
+        Alphabet[] alphabetList = allowedAlphabets.toArray(new Alphabet[allowedAlphabets.size()]);
+        alphabetText.append(alphabetList[0]);
+        for (int i = 1; i < alphabetList.length - 1; i++) {
+          alphabetText.append(", ");
+          alphabetText.append(alphabetList[i]);
+        }
+        if (alphabetList.length > 1) {
+          alphabetText.append(" or ");
+          alphabetText.append(alphabetList[alphabetList.length - 1]);
+        }
+          feedback.whine("There is no " + alphabetText + " variant of that database for the " + description);
       }
       return dbFile;
     }

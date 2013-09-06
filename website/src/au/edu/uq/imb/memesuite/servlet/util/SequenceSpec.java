@@ -17,6 +17,8 @@ public class SequenceSpec {
   public SequenceSpec(boolean required, boolean weightable, int minSeqs,
       Long maxSeqs, int minLen, Long maxLen, Long maxTotal,
       EnumSet<Alphabet> allowedAlphabets) {
+    if (allowedAlphabets.isEmpty()) throw new IllegalArgumentException(
+        "Required at least one allowed alphabet.");
     this.required = required;
     this.weightable = weightable;
     this.minSeqs = minSeqs;
@@ -88,6 +90,8 @@ public class SequenceSpec {
   }
 
   public void setAllowedAlphabets(EnumSet<Alphabet> allowedAlphabets) {
+    if (allowedAlphabets.isEmpty()) throw new IllegalArgumentException(
+        "Required at least one allowed alphabet.");
     this.allowedAlphabets = EnumSet.copyOf(allowedAlphabets);
   }
 

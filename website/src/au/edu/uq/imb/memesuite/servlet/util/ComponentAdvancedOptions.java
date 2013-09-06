@@ -13,23 +13,31 @@ public class ComponentAdvancedOptions extends PageComponent {
   private HTMLTemplate tmplAdvBtn;
   private String id;
   private String title;
-  private String change_fn;
-  private String reset_fn;
+  private String changeFn;
+  private String resetFn;
 
   public ComponentAdvancedOptions(HTMLTemplateCache cache) throws ServletException {
     tmplAdvBtn = cache.loadAndCache("/WEB-INF/templates/component_adv_btn.tmpl");
     id = "options_btn";
     title = null;
-    change_fn = "options_changed";
-    reset_fn = "options_reset";
+    changeFn = "options_changed";
+    resetFn = "options_reset";
+  }
+
+  public ComponentAdvancedOptions(HTMLTemplateCache cache, HTMLTemplate info) throws ServletException {
+    tmplAdvBtn = cache.loadAndCache("/WEB-INF/templates/component_adv_btn.tmpl");
+    id = getText(info, "prefix", "options_btn");
+    title = getText(info, "title", null);
+    changeFn = getText(info, "change_fn", "options_changed");
+    resetFn = getText(info, "reset_fn", "options_reset");
   }
 
   public HTMLSub getComponent() {
     HTMLSub sub = tmplAdvBtn.getSubtemplate("component").toSub();
     sub.set("id", id);
     sub.set("title", title);
-    sub.set("change_fn", change_fn);
-    sub.set("reset_fn", reset_fn);
+    sub.set("change_fn", changeFn);
+    sub.set("reset_fn", resetFn);
     return sub;
   }
 

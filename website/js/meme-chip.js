@@ -1,4 +1,8 @@
 
+function register_component(name, component) {
+
+}
+
 function adv_check() {
   return true;
 }
@@ -101,33 +105,6 @@ function centrimo_check() {
 }
 
 function check() {
-  if (!$('use_pasted').checked) {
-    if ($('sequences').value == '') {
-      alert("Please input a file of FASTA formatted sequences.\n");
-      return false;
-    }
-  } else {
-    if ($('pasted_sequences').value == '') {
-      alert("Please input FASTA formatted sequences.\n");
-      return false;
-    }
-  }
-  if ($('motif_db').value == 'upload') {
-    if ($('db_upload').value == '') {
-      alert("Please input a secondary motif file.\n");
-      return false;
-    }
-  }
-  var email = $('email').value;
-  var email_confirm = $('email_confirm').value;
-  if (email.indexOf("@") === -1) {
-    alert("Please input an email to send the job details to.\n");
-    return false;
-  }
-  if (email != email_confirm) {
-    alert("The confirmation email does not match. Please check the email entered.\n");
-    return false;
-  }
   return adv_check() && meme_check() && dreme_check() && centrimo_check();
 }
 
@@ -143,7 +120,6 @@ function adv_reset(evt) {
   if (!confirm("Reset the Universal options to the defaults?")) return;
   $("norc").checked = false;
   $("bfile").value = "";
-  toggle_class($('adv_opts'), 'modified', false);
 }
 
 function meme_changed() {
@@ -174,7 +150,6 @@ function meme_reset(evt) {
   $("meme_maxsites").value = 600;
   $("meme_maxsites").disabled = true;
   $("meme_pal").checked = false;
-  toggle_class($('meme_opts'), 'modified', false);
 }
 
 function dreme_changed() {
@@ -191,7 +166,6 @@ function dreme_reset(evt) {
   $("dreme_nmotifs_enable").checked = false;
   $("dreme_nmotifs").value = 10;
   $("dreme_nmotifs").disabled = true;
-  toggle_class($('dreme_opts'), 'modified', false);
 }
 
 function centrimo_changed() {
@@ -214,46 +188,6 @@ function centrimo_reset(evt) {
   $("centrimo_ethresh").value = 10;
   $("centrimo_local").checked = false;
   $("centrimo_store_ids").checked = true;
-
-  toggle_class($('centrimo_opts'), 'modified', false);
-}
-
-function upload_secondaries_enable(enable) {
-  $('db_upload_div').style.display = (enable ? 'block' : 'none');
-}
-
-function pasted_sequences_enable(enable) {
-  $('sequences').disabled = enable;
-  $('pasted_sequences').style.display = (enable ? 'block' : 'none');
-}
-
-function on_page_show() {
-  pasted_sequences_enable($('use_pasted').checked);
-  upload_secondaries_enable($('motif_db').value == 'upload');
-  toggle_class($('adv_opts'), 'expanded', adv_changed());
-  toggle_class($('meme_opts'), 'expanded', meme_changed());
-  toggle_class($('dreme_opts'), 'expanded', dreme_changed());
-  toggle_class($('centrimo_opts'), 'expanded', centrimo_changed());
-
-  $("meme_minsites").disabled = !$("meme_minsites_enable").checked;
-  $("meme_maxsites").disabled = !$("meme_maxsites_enable").checked;
-  $("meme_sites").style.display = ($('meme_dist').value == 'oops' ? 'none' : 'block');
-
-  $("dreme_nmotifs").disabled = !$("dreme_nmotifs_enable").checked;
-
-  $("centrimo_maxreg").disabled = !$("centrimo_maxreg_enable").checked;
-}
-
-function on_form_submit() {
-  return check();
-}
-
-function on_form_reset() {
-  return true;
-}
-
-function on_ch_db() {
-  upload_secondaries_enable($('motif_db').value == 'upload');
 }
 
 function on_ch_dist() {

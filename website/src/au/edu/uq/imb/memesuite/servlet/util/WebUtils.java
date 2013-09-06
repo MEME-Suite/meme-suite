@@ -371,6 +371,7 @@ public class WebUtils {
       // copy to a temporary file
       in = filePart.getInputStream();
       file = File.createTempFile("uploaded_", ".tmp");
+      file.deleteOnExit();
       out = new FileOutputStream(file);
       byte[] buffer = new byte[10240]; // 10KB
       int len;

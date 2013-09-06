@@ -30,7 +30,7 @@ public class Mast extends SubmitJob<Mast.Data> {
   private ComponentSubmitReset submitReset;
   private ComponentFooter footer;
 
-  private static Logger logger;
+  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.mast");
   
   protected static class Data {
     public String email;
@@ -85,7 +85,7 @@ public class Mast extends SubmitJob<Mast.Data> {
     // setup default file names
     FileCoord namer = new FileCoord();
     FileCoord.Name sequencesName = namer.createName("sequences.fa");
-    FileCoord.Name motifsName = namer.createName("motifs.txt");
+    FileCoord.Name motifsName = namer.createName("motifs.meme");
     namer.createName("description");
     namer.createName("address_file");
     SequenceSpec spec = new SequenceSpec(true, false, 1, null, 1, null, null,
@@ -96,6 +96,9 @@ public class Mast extends SubmitJob<Mast.Data> {
     data.description = jobDetails.getDescription(request);
     // get the motifs
     data.motifs =  (MotifDataSource)motifs.getMotifs(motifsName, request, feedback);
+    if (data.motifs != null) {
+      spec.setAllowedAlphabets(EnumSet.of(data.motifs.getAlphabet()));
+    }
     // get the sequences
     data.sequences = sequences.getSequences(spec, sequencesName, request, feedback);
 

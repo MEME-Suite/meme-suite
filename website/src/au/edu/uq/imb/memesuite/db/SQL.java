@@ -176,10 +176,10 @@ public final class SQL {
     "    ORDER BY edition DESC, alphabet ASC";
   /* used to return a sequence file result */
   public static final String SELECT_SEQUENCE_FILE_OF_LISTING =
-      "SELECT id, version, description, fileSeq, fileBg,\n" +
+      "SELECT id, alphabet, version, description, fileSeq, fileBg,\n" +
       "    sequenceCount, totalLen, minLen, maxLen, avgLen, stdDLen\n" +
       "    FROM tblSequenceFile\n" +
-      "    WHERE listingId = ? AND edition = ? AND alphabet = ?";
+      "    WHERE listingId = ? AND edition = ? AND (alphabet & ?) != 0";
 
   /* Only used for an existence check currently */
   public static final String SELECT_SEQUENCE_FILE_BY_INFO =
