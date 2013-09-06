@@ -8,6 +8,7 @@ AUTOMAKE_OPTIONS = no-dependencies
 	fig2dev -L png -S 4 $< > $@
 
 PROGRAM_ICONS = \
+  ame_icon.png \
   centrimo_icon.png \
   dreme_icon.png \
   fimo_icon.png \
