@@ -122,7 +122,7 @@ static const char * RELEASE_RE ="[[:space:]]+\\(Release[[:space:]]+date:"
 static const char * DATAFILE_RE = "^[[:space:]]*DATAFILE[[:space:]]*="
     "[[:space:]]*([^[:space:]].*)$";
 static const char * ALPHABET_RE = "^[[:space:]]*ALPHABET[[:space:]]*="
-    "[[:space:]]*(.*)[[:space:]]*$";
+    "[[:space:]]*([^[:space:]]*)[[:space:]]*$";
 static const char * STRANDS_RE = "^[[:space:]]*strands[[:space:]]*:"
     "([-+[:space:]]*)$";
 static const char * POS_STRAND_RE = "\\+";
