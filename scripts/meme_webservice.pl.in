@@ -28,6 +28,7 @@ use strict;
 use warnings;
 
 use Fcntl qw(SEEK_SET);
+use File::Basename qw(fileparse);
 use File::Spec::Functions qw(tmpdir);
 use File::Temp qw(tempfile);
 use Getopt::Long;
@@ -36,7 +37,7 @@ use Pod::Usage;
 use lib qw(@PERLLIBDIR@);
 
 use ExecUtils qw(stringify_args invoke);
-use MemeWebUtils qw(add_status_msg update_status loggable_date write_invocation_log);
+use MemeWebUtils qw(is_safe_name add_status_msg update_status loggable_date write_invocation_log);
 use Globals;
 
 # constants
@@ -113,8 +114,13 @@ close($err_tmp);
 # test the arguments
 unless (defined($sequences)) {
   push(@arg_errors, "No sequences provided");
-} elsif (not -e $sequences) {
-  push(@arg_errors, "Sequences file \"$sequences\" does not exist");
+} else {
+  $sequences = fileparse($sequences);
+  if (not is_safe_name($sequences)) {
+    push(@arg_errors, "Sequences \"$sequences\" does not fit allowed file name pattern.");
+  } elsif (not -e $sequences) {
+    push(@arg_errors, "Sequences \"$sequences\" does not exist.");
+  } 
 }
 unless ($alphabet eq 'dna' || $alphabet eq 'protein') {
   push(@arg_errors, "Value \"$alphabet\" invalid for option alpha (dna or protein expected)");
@@ -142,14 +148,20 @@ if (defined($maxsites)) {
   }
 }
 if (defined($bfile)) {
-  unless (-e $bfile) {
+  $bfile = fileparse($bfile);
+  if (not is_safe_name($bfile)) {
+    push(@arg_errors, "Value \"$bfile\" invalid for option bfile (does not fit allowed file name pattern)");
+  } elsif (not -e $bfile) {
     push(@arg_errors, "Value \"$bfile\" invalid for option bfile (file does not exist)");
-  }
+  } 
 }
 if (defined($negfile)) {
-  unless (-e $negfile) {
-    push(@arg_errors, "Value \"$negfile\" invalid for option neg (file does not exist)")
-  }
+  $negfile = fileparse($negfile);
+  if (not is_safe_name($negfile)) {
+    push(@arg_errors, "Value \"$negfile\" invalid for option neg (does not fit allowed file name pattern)");
+  } elsif (not -e $negfile) {
+    push(@arg_errors, "Value \"$negfile\" invalid for option neg (file does not exist)");
+  } 
 }
 $opts_ok = 0 if (scalar(@arg_errors) > 0);
 foreach my $arg_error (@arg_errors) {
