@@ -242,11 +242,6 @@ void start_ele_multi_pattern_scan(CISML_PARSER_T *ps, const xmlChar **attrs) {
 
 void start_ele_pattern(CISML_PARSER_T *ps, const xmlChar **attrs) {
   if (ps->multi == MP_UNDECIDED) ps->multi = MP_SINGLE_PATTERN;
-  else if (ps->multi == MP_MULTI_PATTERN) {
-    DEBUG_MSG(HIGH_VERBOSE, "CISML parser error: when multi-pattern-scan is used, pattern must not be a child of cis-element-search\n");
-    ps->state = PS_ERROR;
-    return;
-  }
   char *accession = NULL;
   char *name = NULL;
   char *db = NULL;

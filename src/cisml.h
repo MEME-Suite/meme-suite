@@ -1260,59 +1260,6 @@ void print_cisml_as_text(CISML_T *cisml);
 
   Reads in a CisML XML file and create the cisml_t data structure
 **********************************************************************/
-CISML_T* read_cisml(
-	const char* 		cisml_filename // name of the cisml file
-);
-
-/**********************************************************************
-  read_multiple_patterns_from_cisml
-
-  reads a multi-pattern-scan from a CisML xml file
-**********************************************************************/
-void read_multiple_patterns_from_cisml(
-		xmlXPathContextPtr 	xpath_ctxt,    	// cisml XPath context.
-		int* 				num_patterns,	// cisml number of pattern in the file
-		CISML_T* 			cisml			// the retrieved cisml struct
-);
-
-/**********************************************************************
-  read_patterns_from_cisml
-
-  reads the patterns from a CisML xml file
-**********************************************************************/
-void read_patterns_from_cisml(
-		xmlXPathContextPtr 	xpath_ctxt,    	// cisml XPath context.
-		int* 				num_patterns,	// cisml number of pattern in the file
-		CISML_T* 			cisml			// the retrieved cisml struct
-);
-
-/**********************************************************************
-  get_pattern_from_xmlnode
-
-  returns a pattern from a specified xml Node
-**********************************************************************/
-PATTERN_T* get_pattern_from_xmlnode(xmlNodePtr currPatternNode);
-
-/**********************************************************************
-  read_scanned_sequences_from_cisml
-
-  Reads in the sequences for a pattern
-**********************************************************************/
-void read_scanned_sequences_from_cisml(
-  CISML_T* 				cisml,			// the retrieved cisml struct
-  PATTERN_T*			pattern, 		// the pattern of interest
-  xmlNode*				first_sequence	// first child of the pattern node
-);
-
-/**********************************************************************
-  read_matched_elements_from_cisml
-
-  Reads in sequences matches from a cisml file
-**********************************************************************/
-void  read_matched_elements_from_cisml(
-  CISML_T* 				cisml,			// the retrieved cisml struct
-  SCANNED_SEQUENCE_T*	scanned_seq,	// the pattern of interest
-  xmlNode*				firstmatch		// first child of the pattern node
-);
+CISML_T* read_cisml(const char* cisml_filename);
 
 #endif
