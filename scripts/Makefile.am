@@ -163,6 +163,7 @@ DUALUSE_SERVICES = \
   tomtom_webservice
 
 WEBSERVICE_SERVICES = \
+  ame_webservice \
   centrimo_webservice \
   dreme_webservice \
   fimo_webservice \
