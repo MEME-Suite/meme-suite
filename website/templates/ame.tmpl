@@ -20,6 +20,11 @@
     <script src="../js/ame.js"></script>
   </head>
   <body>
+    <div class="pop_content" id="pop_generate">
+      <p>Generate the control sequences by shuffling the input sequences.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <!--{help/}-->
     <div class="content_box">
       <!--{header}-->
@@ -41,9 +46,9 @@
           <h2 class="meme">Select the control sequences source</h2>
           <div class="subcontent">
             <input type="radio" name="generate" id="generate_on" value="1" onclick="on_ch_generate()" checked>
-            <label for="generate_off">Use shuffled control sequences</label>
+            <label for="generate_on">Use shuffled control sequences</label>
             <input type="radio" name="generate" id="generate_off" value="0" onclick="on_ch_generate()">
-            <label for="generate_on">Supply control sequences</label>
+            <label for="generate_off">Supply control sequences</label>
             <div class="help" onclick="help_popup(this, 'pop_generate')"></div>
           </div>
           <!-- /mode -->
@@ -59,7 +64,7 @@
           <!--{control}-->
           <!--{prefix}-->control<!--{/prefix}-->
           <!--{title}-->Input the control sequences<!--{/title}-->
-          <!--{subtitle}-->Enter control in which you want to find enriched motifs<!--{/subtitle}-->
+          <!--{subtitle}-->Enter control sequences which you want to contrast to your sequences<!--{/subtitle}-->
           <!--{default}-->FILE<!--{/default}-->
           <!--{/control}-->
           </div>
@@ -77,6 +82,7 @@
             <!--{advanced_options/}-->
             <div>
               <p>content</p>
+
             </div>
           </div>
           <!--{submit_reset/}-->

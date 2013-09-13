@@ -78,6 +78,7 @@ dist-hook:
 
 deploy:
 if WEBSERVICE
+	$(ANT) -f $(OPAL_XML) deploy -DserviceName=AME_${VERSION} -DappConfig=${sysconfdir}/ame_config.xml
 	$(ANT) -f $(OPAL_XML) deploy -DserviceName=CENTRIMO_${VERSION} -DappConfig=${sysconfdir}/centrimo_config.xml
 	$(ANT) -f $(OPAL_XML) deploy -DserviceName=DREME_${VERSION} -DappConfig=${sysconfdir}/dreme_config.xml
 	$(ANT) -f $(OPAL_XML) deploy -DserviceName=FIMO_${VERSION} -DappConfig=${sysconfdir}/fimo_config.xml
@@ -96,6 +97,7 @@ endif
 
 undeploy:
 if WEBSERVICE
+	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=AME_${VERSION} -DappConfig=${sysconfdir}/ame_config.xml
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=CENTRIMO_${VERSION} -DappConfig=${sysconfdir}/centrimo_config.xml
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=DREME_${VERSION} -DappConfig=${sysconfdir}/dreme_config.xml
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=FIMO_${VERSION} -DappConfig=${sysconfdir}/fimo_config.xml

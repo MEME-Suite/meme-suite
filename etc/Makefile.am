@@ -4,6 +4,7 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
+AME_SERVICE = $(bindir)/ame_webservice
 CENTRIMO_SERVICE = $(bindir)/centrimo_webservice
 DREME_SERVICE = $(bindir)/dreme_webservice
 FIMO_SERVICE = $(bindir)/fimo_webservice
@@ -36,6 +37,7 @@ SEDBIN = \
 	-e 's%@APPCONFIGDIR@%$(sysconfdir)%' \
 	-e 's%@SITE_URL@%$(URL)%'
 
+SED_AME_OPAL = -e 's%@AME_SERVICE@%$(AME_SERVICE)%'
 SED_CENTRIMO_OPAL = -e 's%@CENTRIMO_SERVICE@%$(CENTRIMO_SERVICE)%'
 SED_DREME_OPAL = -e 's%@DREME_SERVICE@%$(DREME_SERVICE)%'
 SED_FIMO_OPAL = -e 's%@FIMO_SERVICE@%$(FIMO_SERVICE)%'
@@ -111,6 +113,7 @@ etcdir=$(sysconfdir)
 etc_DATA = \
   $(DATABASE_FILES) \
   $(ETCFILES) \
+  ame_config.xml \
   constants.js \
   constants.xsl \
   delay_draw.js.xsl \
@@ -147,6 +150,9 @@ logging.conf: logging.conf.in
 
 %.xsl: %
 	$(SED) 's/tname/$?/' xsl-wrapper.in | $(SED) '5r $?' > $@
+
+ame_config.xml: ame_config.xml.in
+	$(SED) $(SED_AME_OPAL) $(SED_VER) $? > $@
 
 centrimo_config.xml: centrimo_config.xml.in
 	$(SED) $(SED_CENTRIMO_OPAL) $(SED_VER) $? > $@
@@ -188,7 +194,8 @@ DATABASE_FILES = \
   db_general.csv \
   db_other_genomes.csv
 
-CLEANFILES = constants.js constants.xsl centrimo_config.xml delay_draw.js.xsl dreme-to-html.css.xsl \
+CLEANFILES = ame_config.xml constants.js constants.xsl centrimo_config.xml \
+             delay_draw.js.xsl dreme-to-html.css.xsl \
              dreme-to-html.js.xsl dreme_config.xml fimo_config.xml \
              glam2_config.xml glam2scan_config.xml \
              gomo_config.xml gomo_db.index mast_config.xml \
@@ -198,7 +205,8 @@ CLEANFILES = constants.js constants.xsl centrimo_config.xml delay_draw.js.xsl dr
              tomtom_config.xml utilities.js.xsl
 
 EXTRA_DIST = $(ETCFILES) \
-             constants.js.in constants.xsl.in centrimo_config.xml.in db_general.csv \
+             ame_config.xml.in constants.js.in constants.xsl.in \
+             centrimo_config.xml.in db_general.csv \
              db_other_genomes.csv delay_draw.js \
              dreme_config.xml.in dreme-to-html.css dreme-to-html.js \
              fimo_config.xml.in glam2_config.xml.in glam2scan_config.xml.in \

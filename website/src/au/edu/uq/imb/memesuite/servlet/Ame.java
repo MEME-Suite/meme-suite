@@ -1,14 +1,22 @@
 package au.edu.uq.imb.memesuite.servlet;
 
+import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.MotifDataSource;
+import au.edu.uq.imb.memesuite.data.MotifInfo;
+import au.edu.uq.imb.memesuite.data.SequenceDataSource;
+import au.edu.uq.imb.memesuite.db.MotifDB;
+import au.edu.uq.imb.memesuite.db.MotifDBFile;
 import au.edu.uq.imb.memesuite.db.MotifDBList;
 import au.edu.uq.imb.memesuite.db.SequenceDBList;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
+import au.edu.uq.imb.memesuite.util.FileCoord;
 
 import java.io.*;
 import java.util.*;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import javax.activation.DataSource;
@@ -34,7 +42,10 @@ public class Ame extends SubmitJob<Ame.Data> {
   
   protected static class Data {
     public String email;
-
+    public String description;
+    public SequenceDataSource sequences;
+    public SequenceDataSource control;
+    public MotifInfo motifs;
   }
 
   public Ame() {
@@ -82,7 +93,28 @@ public class Ame extends SubmitJob<Ame.Data> {
   @Override
   protected Data checkParameters(FeedbackHandler feedback,
       HttpServletRequest request) throws IOException, ServletException {
-    return new Data(); //TODO stub
+    // setup default file names
+    FileCoord namer = new FileCoord();
+    FileCoord.Name sequencesName = namer.createName("sequences.fa");
+    FileCoord.Name controlName = namer.createName("control.fa");
+    FileCoord.Name motifsName = namer.createName("motifs.meme");
+    namer.createName("description");
+    namer.createName("address_file");
+    SequenceSpec spec = new SequenceSpec(true, false, 1, null, 1, null, null,
+        EnumSet.of(Alphabet.DNA, Alphabet.RNA));
+    Data data = new Data();
+    // get the job details
+    data.email = jobDetails.getEmail(request, feedback);
+    data.description = jobDetails.getDescription(request);
+    // get the sequences
+    data.sequences = (SequenceDataSource)sequences.getSequences(spec, sequencesName, request, feedback);
+    if (!paramBool(request, "generate")) {
+      data.control = (SequenceDataSource)control.getSequences(spec, controlName, request, feedback);
+    } else {
+      data.control = null;
+    }
+    data.motifs = motifs.getMotifs(motifsName, request, feedback);
+    return data;
   }
 
   @Override
@@ -92,27 +124,62 @@ public class Ame extends SubmitJob<Ame.Data> {
 
   @Override
   protected String getUserDescription(Data data) {
-    return null;  // generated code
+    return data.description;
   }
 
   @Override
   protected HTMLSub generateMessage(Data data) {
-    return this.tmplVerify.toSub(); //TODO stub
+    return this.tmplVerify.toSub();
   }
 
   @Override
   protected String generateCommand(Data data) {
-    return ""; //TODO stub
+    StringBuilder args = new StringBuilder();
+    if (data.control != null) {
+      addArgs(args, "-control", data.control.getName());
+    }
+    addArgs(args, data.sequences.getName());
+    if (data.motifs instanceof MotifDataSource) {
+      addArgs(args, ((MotifDataSource) data.motifs).getName());
+    } else if (data.motifs instanceof MotifDB){
+      for (MotifDBFile file : ((MotifDB) data.motifs).getMotifFiles()) {
+        addArgs(args, "db/" + file.getFileName());
+      }
+    }
+    return args.toString();
   }
 
   @Override
   protected List<DataSource> getFileSources(Data data) {
-    return new ArrayList<DataSource>(); //TODO stub
+    ArrayList<DataSource> list = new ArrayList<DataSource>();
+    list.add(data.sequences);
+    if (data.control != null) list.add(data.control);
+    if (data.motifs instanceof MotifDataSource) {
+      list.add((MotifDataSource) data.motifs);
+    }
+    return list;
   }
 
   @Override
   protected void cleanUp(Data data) {
-
+    if (data.sequences != null) {
+      if (!data.sequences.getFile().delete()) {
+        logger.log(Level.WARNING, "Unable to delete temporary file " +
+            data.sequences.getFile());
+      }
+    }
+    if (data.control != null) {
+      if (!data.control.getFile().delete()) {
+        logger.log(Level.WARNING, "Unable to delete temporary file " +
+            data.control.getFile());
+      }
+    }
+    if (data.motifs != null && data.motifs instanceof MotifDataSource) {
+      if (!((MotifDataSource) data.motifs).getFile().delete()) {
+        logger.log(Level.WARNING, "Unable to delete temporary file " +
+            ((MotifDataSource) data.motifs).getFile());
+      }
+    }
   }
 }
 
