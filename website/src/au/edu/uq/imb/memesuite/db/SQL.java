@@ -17,22 +17,6 @@ public final class SQL {
   /** Get the database schema version */
   public static final String QUERY_VERSION =
     "PRAGMA user_version";
-  // DROP tables
-  /** Drop the table of categories if it exists */
-  public static final String DROP_TBL_CATEGORY = 
-    "DROP TABLE IF EXISTS tlbCategory";
-  /** Drop the table of listings if it exists */
-  public static final String DROP_TBL_LISTING = 
-    "DROP TABLE IF EXISTS tblListing";
-  /** Drop the table of motif files if it exists */
-  public static final String DROP_TBL_MOTIF_FILE = 
-    "DROP TABLE IF EXISTS tblMotifFile";
-  /** Drop the table that links motif files to listings */
-  public static final String DROP_TBL_LISTING_MOTIF =
-    "DROP TABLE IF EXISTS tblListingMotif";
-  /** Drop the table of sequence files if it exists */
-  public static final String DROP_TBL_SEQUENCE_FILE =
-    "DROP TABLE IF EXISTS tblSequenceFile";
   // CREATE tables
   /** Create a table to store categories. */
   public static final String CREATE_TBL_CATEGORY = 
@@ -89,13 +73,29 @@ public final class SQL {
     "  stdDLen REAL NOT NULL,\n" +
     "  UNIQUE (listingId, alphabet, edition)\n" +
     ")";
-  //
-  public static final String IS_SEQUENCE_DB =
-      "SELECT name FROM sqlite_master\n" +
-      "WHERE type='table' AND name='tblSequenceFile'";
-  public static final String IS_MOTIF_DB =
-      "SELECT name FROM sqlite_master\n" +
-      "WHERE type='table' AND name='tblMotifFile'";
+
+  /** Create a table to store information about a GOMO database */
+  public static final String CREATE_TBL_GOMO_PRIMARY =
+    "CREATE TABLE tblGomoPrimary (\n" +
+    "  listingId INTEGER REFERENCES tblListing (id),\n" +
+    "  fileGoMap TEXT UNIQUE NOT NULL,\n" +
+    "  fileSeq TEXT UNIQUE NOT NULL,\n" +
+    "  fileBg TEXT UNIQUE NOT NULL,\n" +
+    "  promoterStart INTEGER NOT NULL,\n" +
+    "  promoterStop INTEGER NOT NULL,\n" +
+    "  PRIMARY KEY (listingId)\n" +
+    ")";
+
+  public static final String CREATE_TBL_GOMO_SECONDARY =
+    "CREATE TABLE tblGomoSecondary (\n" +
+    "  listingId INTEGER REFERENCES tblListing (id),\n" +
+    "  rank INTEGER NOT NULL,\n" +
+    "  fileSeq TEXT UNIQUE NOT NULL,\n" +
+    "  fileBg TEXT UNIQUE NOT NULL,\n" +
+    "  description TEXT NOT NULL,\n" +
+    "  PRIMARY KEY (listingId, rank)\n" +
+    ")";
+
 
   // INSERT rows
   /** Insert a row describing a category */
@@ -104,25 +104,36 @@ public final class SQL {
   /** Insert a row describing a listing */
   public static final String INSERT_LISTING = 
     "INSERT INTO tblListing\n" +
-    "    (categoryId, name, description)\n" +
-    "    VALUES (?, ?, ?)";
+    "  (categoryId, name, description)\n" +
+    "  VALUES (?, ?, ?)";
   /** Insert a row describing a motif file */
   public static final String INSERT_MOTIF_FILE =
     "INSERT INTO tblMotifFile\n" +
-    "    (fileName, alphabet, motifCount, totalCols,\n" + 
-    "        minCols, maxCols, avgCols, stdDCols)\n" +
-    "    VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+    "  (fileName, alphabet, motifCount, totalCols,\n" +
+    "      minCols, maxCols, avgCols, stdDCols)\n" +
+    "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
   /** Insert a row linking a motif file to a motif listing */
   public static final String INSERT_LISTING_MOTIF =
-    "INSERT INTO tblListingMotif\n" +
-    "    (listingId, motifFileId)\n" +
-    "    VALUES (?, ?)";
+    "INSERT INTO tblListingMotif (listingId, motifFileId)\n" +
+    "VALUES (?, ?)";
   public static final String INSERT_SEQUENCE_FILE =
     "INSERT INTO tblSequenceFile\n" +
-    "    (retriever, listingId, alphabet, edition, version, description,\n" +
-    "        fileSeq, fileBg, sequenceCount, totalLen, minLen, maxLen,\n" +
-    "        avgLen, stdDLen)\n" +
-    "    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    "  (retriever, listingId, alphabet, edition, version, description,\n" +
+    "      fileSeq, fileBg, sequenceCount, totalLen, minLen, maxLen,\n" +
+    "      avgLen, stdDLen)\n" +
+    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+  /** Insert a row describing gomo input files */
+  public static final String INSERT_GOMO_PRIMARY =
+    "INSERT INTO tblGomoPrimary\n" +
+    "  (listingId, fileGoMap, fileSeq, fileBg,\n" +
+    "      promoterStart, promoterStop)\n" +
+    "VALUES (?, ?, ?, ?, ?, ?)";
+
+  public static final String INSERT_GOMO_SECONDARY =
+    "INSERT INTO tblGomoSecondary\n" +
+    "  (listingId, rank, fileSeq, fileBg, description)\n" +
+    "VALUES (?, ?, ?, ?, ?)";
+
 
   // SELECT things
   /** Select all categories */
@@ -139,62 +150,74 @@ public final class SQL {
   public static final String SELECT_MOTIF_LISTINGS_OF_CATEGORY =
     "SELECT l.id, l.name, l.description,\n" +
     "    MAX(m.alphabet & 1) + MAX(m.alphabet & 2) + MAX(m.alphabet & 4) AS alphabets\n" +
-    "    FROM tblListing AS l\n" +
-    "    INNER JOIN tblListingMotif AS lm ON l.id = lm.listingId\n" +
-    "    INNER JOIN tblMotifFile AS m ON m.id = lm.motifFileId\n" +
-    "    WHERE l.categoryId = ? AND (m.alphabet & ?) != 0\n" +
-    "    GROUP BY l.id";
+    "FROM tblListing AS l\n" +
+    "  INNER JOIN tblListingMotif AS lm ON l.id = lm.listingId\n" +
+    "  INNER JOIN tblMotifFile AS m ON m.id = lm.motifFileId\n" +
+    "WHERE l.categoryId = ? AND (m.alphabet & ?) != 0\n" +
+    "  GROUP BY l.id";
   /** Select listings of a sequence category */
   public static final String SELECT_SEQUENCE_LISTINGS_OF_CATEGORY =
     "SELECT l.id, l.name, l.description,\n" +
     "    MAX(s.alphabet & 1) + MAX(s.alphabet & 2) + MAX(s.alphabet & 4) AS alphabets\n" +
-    "    FROM tblListing AS l\n" +
-    "    INNER JOIN tblSequenceFile as s ON l.id = s.listingId\n" +
-    "    WHERE l.categoryId = ? AND (s.alphabet & ?) != 0 AND (NOT ? OR s.maxLen < "+SML+")\n" +
-    "    GROUP BY l.id";
+    "FROM tblListing AS l\n" +
+    "  INNER JOIN tblSequenceFile as s ON l.id = s.listingId\n" +
+    "WHERE l.categoryId = ? AND (s.alphabet & ?) != 0 AND (NOT ? OR s.maxLen < "+SML+")\n" +
+    "  GROUP BY l.id";
   public static final String SELECT_LISTING =
     "SELECT name, description\n" +
-    "    FROM tblListing where id = ?";
+    "FROM tblListing WHERE id = ?";
   public static final String SELECT_LISTING_BY_NAME =
     "SELECT id, name, description\n" +
-    "    FROM tblListing where categoryId = ? AND name = ?";
+    "FROM tblListing WHERE categoryId = ? AND name = ?";
   /** select motifs of a listing */
   public static final String SELECT_MOTIFS_OF_LISTING =
     "SELECT m.id, m.fileName, m.alphabet, m.motifCount, m.totalCols,\n" +
     "    m.minCols, m.maxCols, m.avgCols, m.stdDCols\n" +
-    "    FROM tblMotifFile AS m INNER JOIN tblListingMotif AS l\n" +
+    "FROM tblMotifFile AS m INNER JOIN tblListingMotif AS l\n" +
     "    ON m.id = l.motifFileId\n" +
-    "    WHERE l.listingId = ?";
+    "WHERE l.listingId = ?";
   public static final String SELECT_MOTIF_FILE_ID = 
     "SELECT id FROM tblMotifFile WHERE fileName = ?";
 
   public static final String SELECT_SEQUENCE_FILES_OF_LISTING =
     "SELECT id, alphabet, edition, version, description, fileSeq, fileBg,\n" +
     "    sequenceCount, totalLen, minLen, maxLen, avgLen, stdDLen\n" +
-    "    FROM tblSequenceFile\n" +
-    "    WHERE listingId = ? AND (alphabet & ?) != 0 AND (NOT ? OR maxLen < "+SML+")\n" +
-    "    ORDER BY edition DESC, alphabet ASC";
+    "FROM tblSequenceFile\n" +
+    "WHERE listingId = ? AND (alphabet & ?) != 0 AND (NOT ? OR maxLen < "+SML+")\n" +
+    "  ORDER BY edition DESC, alphabet ASC";
   /* used to return a sequence file result */
   public static final String SELECT_SEQUENCE_FILE_OF_LISTING =
       "SELECT id, alphabet, version, description, fileSeq, fileBg,\n" +
       "    sequenceCount, totalLen, minLen, maxLen, avgLen, stdDLen\n" +
-      "    FROM tblSequenceFile\n" +
-      "    WHERE listingId = ? AND edition = ? AND (alphabet & ?) != 0";
+      "FROM tblSequenceFile\n" +
+      "WHERE listingId = ? AND edition = ? AND (alphabet & ?) != 0";
 
   /* Only used for an existence check currently */
   public static final String SELECT_SEQUENCE_FILE_BY_INFO =
     "SELECT c.id, l.id, s.id\n" +
-    "    FROM tblSequenceFile as s\n" +
-    "    INNER JOIN tblListing AS l ON s.listingId = l.id\n" +
-    "    INNER JOIN tblCategory AS c ON l.categoryId = c.id\n" +
-    "    WHERE c.name = ? AND l.name = ? AND s.alphabet & ? != 0 AND s.edition = ?";
+    "FROM tblSequenceFile as s\n" +
+    "  INNER JOIN tblListing AS l ON s.listingId = l.id\n" +
+    "  INNER JOIN tblCategory AS c ON l.categoryId = c.id\n" +
+    "WHERE c.name = ? AND l.name = ? AND s.alphabet & ? != 0 AND s.edition = ?";
   /* Used when we only want the latest  */
   public static final String SELECT_SEQUENCE_FILES_BY_INFO_NEWER =
     "SELECT c.id, l.id, s.id\n" +
-    "    FROM tblSequenceFile as s\n" +
-    "    INNER JOIN tblListing AS l ON s.listingId = l.id\n" +
-    "    INNER JOIN tblCategory AS c ON l.categoryId = c.id\n" +
-    "    WHERE c.name = ? AND l.name = ? AND s.alphabet & ? != 0 AND s.edition > ?";
+    "FROM tblSequenceFile as s\n" +
+    "  INNER JOIN tblListing AS l ON s.listingId = l.id\n" +
+    "  INNER JOIN tblCategory AS c ON l.categoryId = c.id\n" +
+    "WHERE c.name = ? AND l.name = ? AND s.alphabet & ? != 0 AND s.edition > ?";
+
+  public static final String SELECT_GOMO_PRIMARY_OF_LISTING =
+    "SELECT l.name, l.description, g.promoterStart, g.promoterStop,\n" +
+    "    g.fileGoMap, g.fileSeq, g.fileBg\n" +
+    "FROM tblListing as l\n" +
+    "  INNER JOIN tblGomoPrimary AS g ON l.id = g.listingId\n" +
+    "WHERE l.id = ?";
+
+  public static final String SELECT_GOMO_SECONDARIES_OF_LISTING =
+    "SELECT description, fileSeq, fileBg\n" +
+    "FROM tblGomoSecondary\n" +
+    "WHERE listingId = ? ORDER BY rank ASC";
 
   /**
    * Converts a EnumSet into a integer bitmask suitable for storing in a database.

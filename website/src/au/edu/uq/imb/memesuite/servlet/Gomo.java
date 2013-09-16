@@ -23,6 +23,7 @@ public class Gomo extends SubmitJob<Gomo.Data> {
   
   protected static class Data {
     public String email;
+    public String description;
 
   }
 

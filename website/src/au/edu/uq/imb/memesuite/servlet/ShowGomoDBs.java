@@ -12,6 +12,11 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Show the databases available to the GOMO program.
@@ -21,7 +26,10 @@ public class ShowGomoDBs extends HttpServlet {
   private HTMLTemplate categoryLiTemplate;
   private HTMLTemplate categoryTemplate;
   private HTMLTemplate listingTemplate;
-  private GomoDBList sequenceDBList;
+  private HTMLTemplate secondaryTemplate;
+  private GomoDBList gomoDBList;
+
+  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web");
 
   public ShowGomoDBs() { }
 
@@ -34,7 +42,8 @@ public class ShowGomoDBs extends HttpServlet {
     categoryLiTemplate = template.getSubtemplate("content").getSubtemplate("category_li");
     categoryTemplate = template.getSubtemplate("content").getSubtemplate("category");
     listingTemplate = categoryTemplate.getSubtemplate("listing");
-    sequenceDBList = (GomoDBList)context.getAttribute("au.edu.uq.imb.memesuite.gomodb");
+    secondaryTemplate = listingTemplate.getSubtemplate("secondaries").getSubtemplate("secondary");
+    gomoDBList = (GomoDBList)context.getAttribute("au.edu.uq.imb.memesuite.gomodb");
   }
 
   @Override
@@ -57,7 +66,7 @@ public class ShowGomoDBs extends HttpServlet {
       throws IOException, ServletException {
     response.setContentType("text/html");
     HTMLSub out = template.toSub();
-    if (sequenceDBList != null) {
+    if (gomoDBList != null) {
       out.getSub("content").set("category_li", new AllCategoryList());
       out.getSub("content").set("category", new AllCategories());
     } else {
@@ -90,7 +99,7 @@ public class ShowGomoDBs extends HttpServlet {
     DBList.View<Listing> listingView = null;
     PrintWriter out = null;
     try {
-      listingView = sequenceDBList.getListings(categoryId);
+      listingView = gomoDBList.getListings(categoryId);
       out = response.getWriter();
       out.println("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
       out.println("<listings category=\"" + categoryId + "\">");
@@ -114,7 +123,7 @@ public class ShowGomoDBs extends HttpServlet {
     private class Iterator implements java.util.Iterator<HTMLSub> {
       private DBList.View<Category> categoryView;
       public Iterator() {
-        categoryView = sequenceDBList.getCategories();
+        categoryView = gomoDBList.getCategories();
       }
 
       @Override
@@ -147,7 +156,7 @@ public class ShowGomoDBs extends HttpServlet {
     private class Iterator implements java.util.Iterator<HTMLSub> {
       private DBList.View<Category> categoryView;
       public Iterator() {
-        categoryView = sequenceDBList.getCategories();
+        categoryView = gomoDBList.getCategories();
       }
 
       @Override
@@ -188,7 +197,7 @@ public class ShowGomoDBs extends HttpServlet {
       private DBList.View<Listing> listingView;
 
       public Iterator() {
-        listingView = sequenceDBList.getListings(id);
+        listingView = gomoDBList.getListings(id);
       }
 
       @Override
@@ -202,6 +211,22 @@ public class ShowGomoDBs extends HttpServlet {
         HTMLSub out = listingTemplate.toSub();
         out.set("name", listing.getName());
         out.set("description", listing.getDescription());
+        try {
+          GomoDB gomoDB = gomoDBList.getGomoListing(listing.getID());
+          List<GomoDBSecondary> secondaries = gomoDB.getSecondaries();
+          if (!secondaries.isEmpty()) {
+            List<HTMLSub> list = new ArrayList<HTMLSub>();
+            for (GomoDBSecondary secondary : secondaries) {
+              list.add(secondaryTemplate.toSub().set("description", secondary.getDescription()));
+            }
+            out.getSub("secondaries").set("secondary", list);
+          } else {
+            out.empty("secondaries");
+          }
+        } catch (SQLException e) {
+          out.set("secondaries", e.getMessage());
+          logger.log(Level.WARNING, "Failed to query GOMO database",  e);
+        }
         return out;
       }
 
