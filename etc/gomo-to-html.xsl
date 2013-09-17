@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<!DOCTYPE xsl:stylesheet [<!ENTITY nbsp "&#160;">]><!-- define nbsp as it is not defined in xml, only lt, gt and amp are defined by default -->
+<!DOCTYPE xsl:stylesheet [<!ENTITY nbsp "&#160;"> <!ENTITY eacute "&#233;">]>
+<!-- define nbsp & eacute as it is not defined in xml, only lt, gt and amp are defined by default -->
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
   <xsl:variable name="show_details" select="not (/gomo/motif[goterm][1]/goterm[1]/@name = '')" />
   <xsl:variable name="show_logos" select="/gomo/motif[@logo][1]/@logo" />
@@ -16,6 +17,8 @@
   />
   <!-- contains constant site_url and amigo_url -->
   <xsl:include href="constants.xsl"/>
+  <xsl:variable name="amigo_url_before" select="substring-before($amigo_url, 'GO_TERM_ID')"/>
+  <xsl:variable name="amigo_url_after" select="substring-after($amigo_url, 'GO_TERM_ID')"/>
 
   <xsl:strip-space elements="*"/>
 
@@ -297,7 +300,7 @@
     <xsl:param name="implied" />
     <tr valign="top" class="{$implied}">
       <td align="left">
-        <a href="{replace($amigo_url, 'GO_TERM_ID', @id)}" target="go_query"><xsl:value-of select="@id"/></a>
+        <a href="{concat($amigo_url_before, @id, $amigo_url_after)}" target="go_query"><xsl:value-of select="@id"/></a>
       </td>
       <td align="center"><xsl:value-of select="@score"/></td>
       <td align="center"><xsl:value-of select="@pvalue"/></td>
