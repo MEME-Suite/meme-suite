@@ -801,9 +801,6 @@ function first_load_setup() {
     // per motif score optimisation turned off, so hide column
     $('show_score').checked = false;
   }
-  // rebrand centrimo
-  $('title_img').alt = data['program'];
-  document.title = data['program'];
 }
 
 /*

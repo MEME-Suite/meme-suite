@@ -32,6 +32,7 @@
 
   <xsl:template name="html-head">
     <head>
+      <meta charset="UTF-8">
       <title>TOMTOM</title>
       <xsl:call-template name="html-css"/>
       <xsl:call-template name="html-script"/>
@@ -325,8 +326,12 @@
 
   <xsl:template name="top">
     <a name="top"/>
-    <div class="pad1"><!-- TODO find out true acronym for TOMTOM -->
-      <h1><img src="http://meme.nbcr.net/meme/doc/images/tomtom_logo.png" alt="TOol for Motif TO Motif comparison (TOMTOM)" /></h1>
+    <div class="pad1">
+      <div class="prog_logo big">
+        <img src="{$site_url}/doc/images/tomtom_icon.png" alt="Tomtom Logo"/>
+        <h1>Tomtom</h1>
+        <h2>Motif Comparison Tool</h2>
+      </div>
       <p>
         For further information on how to interpret these results or to get a 
         copy of the MEME software please access 

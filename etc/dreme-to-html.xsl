@@ -43,6 +43,7 @@
 
   <xsl:template name="html-head">
     <head>
+      <meta charset="UTF-8">
       <title>DREME</title>
       <xsl:call-template name="html-css"/>
       <xsl:call-template name="html-js"/>
@@ -584,8 +585,11 @@
   <xsl:template name="top">
     <a name="top"/>
     <div class="pad1">
-      <h1><img src="{$site_url}/doc/images/dreme_logo.png" 
-          alt="Discriminative Regular Expression Motif Elicitation (DREME)" /></h1>
+      <div class="prog_logo big">
+        <img src="{$site_url}/doc/images/dreme_icon.png" alt="DREME Logo"/>
+        <h1>DREME</h1>
+        <h2>Discriminative DNA Motif Discovery</h2>
+      </div>
       <p class="spaced">
         For further information on how to interpret these results or to get a 
         copy of the MEME software please access 

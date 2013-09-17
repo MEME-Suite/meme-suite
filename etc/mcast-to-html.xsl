@@ -16,6 +16,7 @@
     doctype-public="-//W3C//DTD HTML 4.01 Transitional//EN"
     doctype-system="http://www.w3.org/TR/html4/loose.dtd"
     />
+  <xsl:include href="constants.xsl"/>
   <xsl:include href="meme.css.xsl"/>
   <xsl:include href="block-diagram.xsl"/>
 
@@ -1102,9 +1103,11 @@
   <xsl:template name="top">
     <a name="top"/>
     <div class="pad1">
-      <h1><img src="http://meme.nbcr.net/meme/doc/images/mcast_logo.png" 
-               alt="Motif ClusterAlignment and Search Tool (MCAST)" />
-      </h1>
+      <div class="prog_logo big">
+        <img src="{$site_url}/doc/images/mcast_icon.png" alt="MCAST Logo"/>
+        <h1>MCAST</h1>
+        <h2>Motif Cluster Alignment and Search Tool</h2>
+      </div>
       <p class="spaced">
         For further information on how to interpret these results or to get a 
         copy of the MEME software please access 

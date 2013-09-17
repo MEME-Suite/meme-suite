@@ -280,6 +280,11 @@ static void build_scan_options_from_mcast_options(
     = make_path_to_file(etc_dir, CSS_STYLESHEET);
   scan_options->css_stylesheet_local_path
     = make_path_to_file(mcast_options->output_dirname, CSS_STYLESHEET);
+  const char* CONSTANTS_STYLESHEET = "constants.xsl";
+  scan_options->constants_stylesheet_path
+    = make_path_to_file(etc_dir, CONSTANTS_STYLESHEET);
+  scan_options->constants_stylesheet_local_path
+    = make_path_to_file(mcast_options->output_dirname, CONSTANTS_STYLESHEET);
   const char* BLOCK_DIAGRAM_STYLESHEET = "block-diagram.xsl";
   scan_options->diagram_stylesheet_path 
     = make_path_to_file(etc_dir, BLOCK_DIAGRAM_STYLESHEET);
@@ -959,6 +964,7 @@ static void write_mcast_results(
   // Copy XML to HTML and CSS stylesheets to output directory
   copy_file(options->html_stylesheet_path, options->html_stylesheet_local_path);
   copy_file(options->css_stylesheet_path, options->css_stylesheet_local_path);
+  copy_file(options->constants_stylesheet_path, options->constants_stylesheet_local_path);
   copy_file(options->diagram_stylesheet_path, options->diagram_stylesheet_local_path);
 
   // Output HTML

@@ -8,7 +8,7 @@
 <!-- 
   This file is automatically built from gomo.xsl.in at MAKE time.
 
-  This stylesheet transforms the XML output of GOMO into HTML.
+  This stylesheet transforms the XML output of GOMo into HTML.
 -->
 
   <xsl:output method="html" indent="yes" 
@@ -17,6 +17,7 @@
   />
   <!-- contains constant site_url and amigo_url -->
   <xsl:include href="constants.xsl"/>
+  <xsl:include href="meme.css.xsl"/>
   <xsl:variable name="amigo_url_before" select="substring-before($amigo_url, 'GO_TERM_ID')"/>
   <xsl:variable name="amigo_url_after" select="substring-after($amigo_url, 'GO_TERM_ID')"/>
 
@@ -40,9 +41,10 @@
   <xsl:template name="html-head">
     <!-- This template prints the HTML head block, including the document level CSS. -->
     <head>
-      <meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1"/>
-      <title>GOMO Results</title>
+      <meta charset="UTF-8">
+      <title>GOMo Results</title>
       <style type="text/css">
+        <xsl:call-template name="meme.css"/>
         body { font-size: 12px; font-family: Verdana, Arial, Helvetica, sans-serif;}
 
         a.jump { margin: 15px 0 0; font-style: normal; font-variant: small-caps;
@@ -108,13 +110,17 @@
   
   <xsl:template name="top">
     <div class="pad1">
-      <h1><img src="{$site_url}/doc/images/gomo_logo.png" alt="GOMO" /></h1>
+      <div class="prog_logo big">
+        <img src="{$site_url}/doc/images/gomo_icon.png" alt="GOMo Logo"/>
+        <h1>GOMo</h1>
+        <h2>Gene Ontology for Motifs</h2>
+      </div>
       <p>
         For further information on how to interpret these results or to get a 
         copy of the MEME software please access<a href="http://meme.sdsc.edu">
         http://meme.sdsc.edu</a>.<br />
       </p>
-      <p>If you use GOMO in your research, please cite the following paper:<br />
+      <p>If you use GOMo in your research, please cite the following paper:<br />
         <span class="citation">
           Fabian A. Buske, Mikael Bod&eacute;n, Denis C. Bauer and Timothy L. Bailey,
           &quot;Assigning roles to DNA regulatory motifs using comparative genomics&quot;,
@@ -144,11 +150,11 @@
         <table border="0" cellspacing="5" cellpadding="0" bgcolor="#ffffff">
           <thead>
           <tr>
-            <th>Motif <a href="#motif" class="help"><img src="res/help.gif" alt="help"/></a></th>
-            <xsl:if test="$show_logos"><th>Logo <a href="#logo" class="help"><img src="res/help.gif" alt="help"/></a></th></xsl:if>
-            <th>Predictions <a href="#predictions" class="help"><img src="res/help.gif" alt="help"/></a></th>
-            <th>Top <xsl:value-of select="$pred-display" /> 
-              <xsl:if test="$show_details"> specific</xsl:if> predictions <a href="#bestpred" class="help"><img src="res/help.gif" alt="help"/></a></th>
+            <th>Motif&nbsp;<a href="#motif" class="help"><img src="res/help.gif" alt="help"/></a></th>
+            <xsl:if test="$show_logos"><th>Logo&nbsp;<a href="#logo" class="help"><img src="res/help.gif" alt="help"/></a></th></xsl:if>
+            <th>Predictions&nbsp;<a href="#predictions" class="help"><img src="res/help.gif" alt="help"/></a></th>
+            <th>Top&nbsp;<xsl:value-of select="$pred-display" /> 
+              <xsl:if test="$show_details">&nbsp;specific</xsl:if>&nbsp;predictions&nbsp;<a href="#bestpred" class="help"><img src="res/help.gif" alt="help"/></a></th>
           </tr>
           </thead>
           <tbody>
@@ -257,15 +263,15 @@
           <col />
           <thead>
             <tr bgcolor="#ffffff" valign="top">
-              <th>GO term <a href="#goterm" class="help"><img src="res/help.gif" alt="help"/></a></th>
-              <th>GOMO score <a href="#gscore" class="help"><img src="res/help.gif" alt="help"/></a></th>
-              <th><i>p</i>-value <a href="#epvalue" class="help"><img src="res/help.gif" alt="help"/></a></th>
-              <th><i>q</i>-value <a href="#eqvalue" class="help"><img src="res/help.gif" alt="help"/></a></th>
+              <th>GO&nbsp;term&nbsp;<a href="#goterm" class="help"><img src="res/help.gif" alt="help"/></a></th>
+              <th>GOMo&nbsp;score&nbsp;<a href="#gscore" class="help"><img src="res/help.gif" alt="help"/></a></th>
+              <th><i>p</i>-value&nbsp;<a href="#epvalue" class="help"><img src="res/help.gif" alt="help"/></a></th>
+              <th><i>q</i>-value&nbsp;<a href="#eqvalue" class="help"><img src="res/help.gif" alt="help"/></a></th>
               <xsl:if test="$show_details" >
-                <th>Specificity <a href="#specif" class="help"><img src="res/help.gif" alt="help"/></a></th>
-                <th colspan="2" >GO name <a href="#goname" class="help"><img src="res/help.gif" alt="help"/></a></th>
+                <th>Specificity&nbsp;<a href="#specif" class="help"><img src="res/help.gif" alt="help"/></a></th>
+                <th colspan="2" >GO&nbsp;name&nbsp;<a href="#goname" class="help"><img src="res/help.gif" alt="help"/></a></th>
               </xsl:if>
-              <th>Gene ID / Rank (<xsl:value-of select="@genecount"/> genes in total) 
+              <th>Gene&nbsp;ID&nbsp;/&nbsp;Rank (<xsl:value-of select="@genecount"/> genes in total) 
                 <a href="#generank" class="help"><img src="res/help.gif" alt="help" /></a>
               </th>
             </tr>
@@ -362,7 +368,7 @@
   <xsl:template name="info">
     <div class="bar">
       <a name="version"/>
-      <b>Gomo version:</b><br />
+      <b>GOMo version:</b><br />
       <xsl:value-of select="/gomo/@version" /> (Release date: <xsl:value-of select="/gomo/@release" />)<br />
       <br />
       <a name="reference"/>
@@ -391,7 +397,7 @@
       <a name="command"/>
       <b>Command line summary:</b><br />
       This information can also be useful in the event you wish to report
-      a problem with the GOMO software.<br />
+      a problem with the GOMo software.<br />
       <br />
       Command:<br />
       <textarea rows="2" class="cmd" readonly="readonly" >
@@ -405,9 +411,9 @@
   <xsl:template name="explanation">
     <span class="explain">
     <a name="explanation"></a>
-    <h2>Explanation of Gomo results</h2>
+    <h2>Explanation of GOMo results</h2>
     <div class="box">
-      <h4>The GOMO results consist of</h4>
+      <h4>The GOMo results consist of</h4>
       <ul style="margin-left: 2em; padding-left: .5em;">
         <li>
           The result of the <a href="#overview"><b>Motifs</b></a> used to search
@@ -415,11 +421,11 @@
         </li>
         <li>
           The <a href="#version"><b>version</b></a>
-           of GOMO.
+           of GOMo.
         </li>
         <li>
           The <a href="#reference"><b>reference</b></a>
-          to cite if you use GOMO in your research.
+          to cite if you use GOMo in your research.
         </li>
         <li>
           The list of <a href="#sequences"><b>input data</b></a> used for the 
@@ -427,7 +433,7 @@
         </li>
         <li>
           The <a href="#command"><b>command line summary</b></a> 
-          detailing the parameters with which you ran GOMO.
+          detailing the parameters with which you ran GOMo.
         </li>
       </ul>
       <h4>Motif Overview Column Descriptions</h4>
@@ -443,7 +449,7 @@
       <h4>Motif Results Column Descriptions</h4>
       <h5><a name="goterm">GO term</a></h5>
       <p>The Gene Ontology Consortium term for a specific role or locality. Used for annotating genes with their purposes.</p>
-      <h5><a name="gscore">GOMO score</a></h5>
+      <h5><a name="gscore">GOMo score</a></h5>
       <p>A score generated as the <a href="http://en.wikipedia.org/wiki/Geometric_mean" >geometric mean</a> 
         of <a href="http://en.wikipedia.org/wiki/Mann%E2%80%93Whitney_U" >rank-sum test(s)</a> for the particular Gene Ontology term.
         The two groups compared by the rank-sum test are scores of genes annotated with the GO term and scores of genes
