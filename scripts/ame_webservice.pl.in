@@ -140,6 +140,8 @@ unless (scalar(@motifs)) {
     }
     if (not is_safe_name($name)) {
       push(@arg_errors, "Motifs \"". $motifs[$i] . "\" does not fit allowed file name pattern.");
+    } elsif (not -e $motifs[$i]) {
+      push(@arg_errors, "Motifs \"". $motifs[$i] . "\" does not exist.");
     }
   }
 }
