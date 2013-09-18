@@ -7,6 +7,8 @@ import au.edu.uq.imb.memesuite.data.SequenceInfo;
  * TODO input description
  */
 public class SequenceDB implements SequenceInfo {
+  private String listingName;
+  private String listingDescription;
   private long id;
   private long edition;
   private String version;
@@ -25,6 +27,8 @@ public class SequenceDB implements SequenceInfo {
       long id, Alphabet alphabet, long edition, String version,
       String description, String fileSeq, String fileBg, long sequenceCount,
       long totalLen, long minLen, long maxLen, double avgLen, double stdDLen) {
+    this.listingName = listingName;
+    this.listingDescription = listingDescription;
     this.id = id;
     this.alphabet = alphabet;
     this.edition = edition;
@@ -38,6 +42,14 @@ public class SequenceDB implements SequenceInfo {
     this.maxLen = maxLen;
     this.avgLen = avgLen;
     this.stdDLen = stdDLen;
+  }
+
+  public String getListingName() {
+    return listingName;
+  }
+
+  public String getListingDescription() {
+    return listingDescription;
   }
 
   public long getId() {
