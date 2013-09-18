@@ -4,11 +4,9 @@ import au.edu.uq.imb.memesuite.data.MotifDataSource;
 import au.edu.uq.imb.memesuite.data.MotifInfo;
 import au.edu.uq.imb.memesuite.db.MotifDB;
 import au.edu.uq.imb.memesuite.db.MotifDBFile;
-import au.edu.uq.imb.memesuite.db.MotifDBList;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
-import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import au.edu.uq.imb.memesuite.util.FileCoord;
 
 import java.io.*;
@@ -53,20 +51,16 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
   @Override
   public void init() throws ServletException {
     super.init();
-    ServletContext context = this.getServletContext();
-    HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute("au.edu.uq.imb.memesuite.cache");
-    MotifDBList motifDb = (MotifDBList)context.getAttribute("au.edu.uq.imb.memesuite.motifdb");
     // load the template
     this.tmplMain = cache.loadAndCache("/WEB-INF/templates/tomtom.tmpl");
     this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/tomtom_verify.tmpl");
-    footer = new ComponentFooter(cache, version, contact, devContact);
-    header = new ComponentHeader(cache, version, tmplMain.getSubtemplate("header"));
-    query = new ComponentMotifs(cache, tmplMain.getSubtemplate("query_motifs"), motifDb);
-    target = new ComponentMotifs(cache, tmplMain.getSubtemplate("target_motifs"), motifDb);
+    header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
+    query = new ComponentMotifs(cache, tmplMain.getSubtemplate("query_motifs"), motifDBList);
+    target = new ComponentMotifs(cache, tmplMain.getSubtemplate("target_motifs"), motifDBList);
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);
-    footer = new ComponentFooter(cache, version, contact, devContact);
+    footer = new ComponentFooter(cache, msp);
   }
 
   @Override

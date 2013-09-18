@@ -3,12 +3,9 @@ package au.edu.uq.imb.memesuite.servlet;
 import au.edu.uq.imb.memesuite.data.*;
 import au.edu.uq.imb.memesuite.db.MotifDB;
 import au.edu.uq.imb.memesuite.db.MotifDBFile;
-import au.edu.uq.imb.memesuite.db.MotifDBList;
-import au.edu.uq.imb.memesuite.db.SequenceDBList;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
-import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import au.edu.uq.imb.memesuite.util.FileCoord;
 
 import java.io.*;
@@ -61,21 +58,17 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
   @Override
   public void init() throws ServletException {
     super.init();
-    ServletContext context = this.getServletContext();
-    HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute("au.edu.uq.imb.memesuite.cache");
-    MotifDBList motifDb = (MotifDBList)context.getAttribute("au.edu.uq.imb.memesuite.motifdb");
-    SequenceDBList sequenceDB = (SequenceDBList)context.getAttribute("au.edu.uq.imb.memesuite.sequencedb");
     // load the templates
     tmplMain = cache.loadAndCache("/WEB-INF/templates/centrimo.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/centrimo_verify.tmpl");
-    header = new ComponentHeader(cache, version, tmplMain.getSubtemplate("header"));
-    motifs = new ComponentMotifs(cache, tmplMain.getSubtemplate("motifs"), motifDb);
-    sequences = new ComponentSequences(cache, tmplMain.getSubtemplate("sequences"), sequenceDB);
-    comparative = new ComponentSequences(cache, tmplMain.getSubtemplate("comparative"), sequenceDB);
+    header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
+    motifs = new ComponentMotifs(cache, tmplMain.getSubtemplate("motifs"), motifDBList);
+    sequences = new ComponentSequences(cache, tmplMain.getSubtemplate("sequences"), sequenceDBList);
+    comparative = new ComponentSequences(cache, tmplMain.getSubtemplate("comparative"), sequenceDBList);
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);
-    footer = new ComponentFooter(cache, version, contact, devContact);
+    footer = new ComponentFooter(cache, msp);
   }
 
   @Override

@@ -1,5 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet;
 
+import au.edu.uq.imb.memesuite.data.MemeSuiteProperties;
 import au.edu.uq.imb.memesuite.db.GomoDBList;
 import au.edu.uq.imb.memesuite.db.MotifDBList;
 import au.edu.uq.imb.memesuite.db.SequenceDBList;
@@ -17,6 +18,7 @@ import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.prefs.BackingStoreException;
 
 public class ConfigurationLoader implements ServletContextListener {
 
@@ -125,9 +127,19 @@ public class ConfigurationLoader implements ServletContextListener {
     return new HTMLTemplateCache(context);
   }
 
+  private MemeSuiteProperties getMemeSuiteProperties() {
+    try {
+      return new MemeSuiteProperties();
+    } catch (BackingStoreException e) {
+      logger.log(Level.SEVERE, "Error loading configuration properties!", e);
+      return null;
+    }
+  }
+
   public void contextInitialized(ServletContextEvent sce) {
     Properties config = loadConfig();
     ServletContext context = sce.getServletContext();
+    context.setAttribute("au.edu.uq.imb.memesuite.config", getMemeSuiteProperties());
     context.setAttribute("au.edu.uq.imb.memesuite.cache", getTemplateCache(context));
     context.setAttribute("au.edu.uq.imb.memesuite.motifdb", getMotifDB(config));
     context.setAttribute("au.edu.uq.imb.memesuite.sequencedb", getSequenceDB(config));

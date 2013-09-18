@@ -1,8 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.data.*;
-import au.edu.uq.imb.memesuite.db.MotifDBList;
-import au.edu.uq.imb.memesuite.db.SequenceDBList;
 import au.edu.uq.imb.memesuite.db.SequenceDB;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.*;
@@ -46,20 +44,16 @@ public class Mast extends SubmitJob<Mast.Data> {
   @Override
   public void init() throws ServletException {
     super.init();
-    ServletContext context = this.getServletContext();
-    HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute("au.edu.uq.imb.memesuite.cache");
-    MotifDBList motifDb = (MotifDBList)context.getAttribute("au.edu.uq.imb.memesuite.motifdb");
-    SequenceDBList sequenceDB = (SequenceDBList)context.getAttribute("au.edu.uq.imb.memesuite.sequencedb");
     // load the templates
     tmplMain = cache.loadAndCache("/WEB-INF/templates/mast.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/mast_verify.tmpl");
-    header = new ComponentHeader(cache, version, tmplMain.getSubtemplate("header"));
-    motifs = new ComponentMotifs(cache, tmplMain.getSubtemplate("motifs"), motifDb);
-    sequences = new ComponentSequences(cache, tmplMain.getSubtemplate("sequences"), sequenceDB);
+    header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
+    motifs = new ComponentMotifs(cache, tmplMain.getSubtemplate("motifs"), motifDBList);
+    sequences = new ComponentSequences(cache, tmplMain.getSubtemplate("sequences"), sequenceDBList);
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);
-    footer = new ComponentFooter(cache, version, contact, devContact);
+    footer = new ComponentFooter(cache, msp);
   }
 
   @Override

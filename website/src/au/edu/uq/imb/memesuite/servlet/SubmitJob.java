@@ -1,9 +1,8 @@
 package au.edu.uq.imb.memesuite.servlet;
 
 import java.io.*;
-import java.net.MalformedURLException;
-import java.net.URL;
 import java.util.*;
+import java.util.prefs.BackingStoreException;
 import java.util.regex.*;
 
 import javax.activation.DataHandler;
@@ -11,34 +10,18 @@ import javax.activation.DataSource;
 import javax.servlet.*;
 import javax.servlet.http.*;
 
-
-// Opal related imports
-import javax.xml.rpc.ServiceException;
-import javax.xml.rpc.Stub;
-
+import au.edu.uq.imb.memesuite.data.MemeSuiteProperties;
 import au.edu.uq.imb.memesuite.data.SequenceDataSource;
 import au.edu.uq.imb.memesuite.data.SequenceInfo;
+import au.edu.uq.imb.memesuite.db.GomoDBList;
+import au.edu.uq.imb.memesuite.db.MotifDBList;
 import au.edu.uq.imb.memesuite.db.SequenceDB;
+import au.edu.uq.imb.memesuite.db.SequenceDBList;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import au.edu.uq.imb.memesuite.servlet.util.FeedbackHandler;
 import au.edu.uq.imb.memesuite.servlet.util.WebUtils;
-import org.apache.axis.client.AxisClient;
-import org.apache.axis.SimpleTargetedChain;
-import org.apache.axis.configuration.SimpleProvider;
-
-import org.globus.axis.transport.HTTPSSender;
-import org.globus.axis.util.Util;
-import org.globus.axis.gsi.GSIConstants;
-import org.globus.gsi.gssapi.auth.IdentityAuthorization;
-
-import org.ietf.jgss.GSSCredential;
-import org.ietf.jgss.GSSException;
-import org.gridforum.jgss.ExtendedGSSManager;
-import org.gridforum.jgss.ExtendedGSSCredential;
-
-import edu.sdsc.nbcr.opal.AppServiceLocator;
 import edu.sdsc.nbcr.opal.AppServicePortType;
 import edu.sdsc.nbcr.opal.InputFileType;
 import edu.sdsc.nbcr.opal.JobInputType;
@@ -50,14 +33,11 @@ public abstract class SubmitJob<E> extends HttpServlet {
   private HTMLTemplate tmplWhine;
   private HTMLTemplate tmplVerify;
   private AppServicePortType appServicePort;
-  protected String version;
-  protected URL serviceURL;
-  protected URL statisticsURL;
-  protected boolean httpsInUse;
-  protected String serverDN;
-  protected File bin;
-  protected String contact;
-  protected String devContact;
+  protected MemeSuiteProperties msp;
+  protected HTMLTemplateCache cache;
+  protected MotifDBList motifDBList;
+  protected SequenceDBList sequenceDBList;
+  protected GomoDBList gomoDBList;
 
   public SubmitJob(String serviceName) {
     this.serviceName = serviceName;
@@ -78,8 +58,8 @@ public abstract class SubmitJob<E> extends HttpServlet {
    * Append one or more arguments to a command string for passing to Opal.
    */
   protected static void addArgs(StringBuilder cmd, Object ... args) {
-    for (int i = 0; i < args.length; i++) {
-      String arg = String.valueOf(args[i]);
+    for (Object objArg : args) {
+      String arg = String.valueOf(objArg);
       if (!validArg.matcher(arg).matches()) {
         throw new IllegalArgumentException("Argument contains characters " +
             "that can't be passed to Opal (like spaces).");
@@ -105,8 +85,7 @@ public abstract class SubmitJob<E> extends HttpServlet {
         if (seq instanceof SequenceDataSource) {
           sect.set("name", ((SequenceDataSource)seq).getName());
         } else if (seq instanceof SequenceDB) {
-           //TODO this would make more sense if it was the listing name
-          sect.set("name", ((SequenceDB)seq).getSequenceName());
+          sect.set("name", ((SequenceDB)seq).getListingName());
         }
       }
       if (sect.contains("alphabet")) sect.set("alphabet", seq.guessAlphabet().toString());
@@ -120,142 +99,20 @@ public abstract class SubmitJob<E> extends HttpServlet {
     }
   }
 
+
   @Override
   public void init() throws ServletException {
-    // load the common templates 
-    HTMLTemplateCache cache = (HTMLTemplateCache)this.getServletContext().
-        getAttribute("au.edu.uq.imb.memesuite.cache");
+    // load the common templates
+    ServletContext context = this.getServletContext();
+    msp = (MemeSuiteProperties)context.getAttribute("au.edu.uq.imb.memesuite.config");
+    if (msp == null) throw new ServletException("Failed to get MEME Suite properties");
+    cache = (HTMLTemplateCache)context.getAttribute("au.edu.uq.imb.memesuite.cache");
+    motifDBList = (MotifDBList)context.getAttribute("au.edu.uq.imb.memesuite.motifdb");
+    sequenceDBList = (SequenceDBList)context.getAttribute("au.edu.uq.imb.memesuite.sequencedb");
+    gomoDBList = (GomoDBList)context.getAttribute("au.edu.uq.imb.memesuite.gomodb");
     this.tmplWhine = cache.loadAndCache("/WEB-INF/templates/whine.tmpl");
     this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/verify.tmpl");
-    // load the properties file
-    Properties config = new Properties();
-    InputStream inStream = Thread.currentThread().getContextClassLoader().
-        getResourceAsStream("MemeSuite.properties");
-    if (inStream == null) {
-      throw new ServletException("The properties file " +
-        "\"MemeSuite.properties\" is required by this servlet but it " +
-        "could not be found in the classpath.");
-    }
-    try {
-      config.load(inStream);
-    } catch (IOException e) {
-      throw new ServletException(e);
-    } catch (IllegalArgumentException e) {
-      throw new ServletException(e);
-    }
-    // get the version property
-    this.version = config.getProperty("version");
-    if (this.version == null) {
-      throw new ServletException("The MEME Suite version string is " +
-        "required by this servlet. It should be listed in the file " +
-        "\"MemeSuite.properties\".");
-    }
-    // get the services property
-    String services = config.getProperty("site.services");
-    if (services == null) {
-      throw new ServletException("The URL to the MEME Suite services " +
-        "is required by this servlet. It should be listed in the file " +
-        "\"MemeSuite.properties\".");
-    }
-    // create a URL to the service
-    try {
-      this.serviceURL = new URL(services + (!services.endsWith("/") ? "/" : "")
-          + this.serviceName + "_" + this.version);
-    } catch (MalformedURLException e) {
-      throw new ServletException("The service URL could not be constructed " +
-        "from the provided parts.", e);
-    }
-    // check if the URL uses HTTPS
-    this.httpsInUse = this.serviceURL.getProtocol().equalsIgnoreCase("https");
-    // get the server DN property
-    this.serverDN = config.getProperty("site.DN");
-    if (this.httpsInUse && this.serverDN == null) {
-      throw new ServletException("The server distinguished name (DN) " +
-        "is required by this servlet to enable a secure connection. It " +
-        "should be listed in the file \"MemeSuite.properties\" for the " +
-        "entry \"serverDN\".");
-    }
-    // create a URL to the statistics
-    try {
-      this.statisticsURL = new URL(services + 
-          (!services.endsWith("/") ? "/" : "") + 
-          "../dashboard?command=statistics");
-    } catch (MalformedURLException e) {
-      throw new ServletException("The Opal statistics URL could not be " +
-          "constructed from the provided parts.", e);
-    }
-    // get the contact property
-    this.contact = config.getProperty("site.contact");
-    if (this.contact == null) {
-      throw new ServletException("The MEME Suite contact is " +
-          "required by this servlet. It should be listed in the file " +
-          "\"MemeSuite.properties\".");
-    }
-    // get the developer contact property
-    this.devContact = config.getProperty("developer.contact");
-    if (this.devContact == null) {
-      throw new ServletException("The MEME Suite developer contact is " +
-          "required by this servlet. It should be listed in the file " +
-          "\"MemeSuite.properties\".");
-    }
-    // get the bin property
-    String bin = config.getProperty("bin.dir");
-    if (bin == null) {
-      throw new ServletException("The MEME Suite bin folder is " +
-          "required by this servlet. It should be listed in the file " +
-          "\"MemeSuite.properties\".");
-    }
-    this.bin = new File(bin);
-    // setup the Opal connection objects
-    AppServiceLocator asl = new AppServiceLocator();
-    if (this.httpsInUse) {
-      SimpleProvider provider = new SimpleProvider();        
-      SimpleTargetedChain c = new SimpleTargetedChain(new HTTPSSender());
-      provider.deployTransport("https", c);
-      asl.setEngine(new AxisClient(provider));
-      Util.registerTransport();
-    }
-    try {
-      this.appServicePort = asl.getAppServicePort(this.serviceURL);
-    } catch (ServiceException e) {
-      throw new ServletException(e);
-    }
-    if (this.httpsInUse) {
-      // read credentials for the client
-      String proxyPath = System.getProperty("X509_USER_PROXY");
-      if (proxyPath == null) {
-        throw new ServletException("Required system property X509_USER_PROXY not set");
-      }
-      RandomAccessFile in = null;
-      byte[] data;
-      try {
-        in = new RandomAccessFile(proxyPath, "r");
-        long length = in.length();
-        if (length > Integer.MAX_VALUE) throw new IOException("File size >= 2 GB");
-        data = new byte[(int)length];
-        in.readFully(data);
-        in.close();
-      } catch (IOException e) {
-        throw new ServletException("Failed to read X509_USER_PROXY configuration.", e); 
-      } finally {
-        WebUtils.closeQuietly(in);
-      }
-      
-      GSSCredential proxy;
-      ExtendedGSSManager manager = (ExtendedGSSManager) ExtendedGSSManager.getInstance();
-      try {
-        proxy = manager.createCredential(data,
-            ExtendedGSSCredential.IMPEXP_OPAQUE, GSSCredential.DEFAULT_LIFETIME, 
-            null, // use default mechanism - GSI
-            GSSCredential.INITIATE_AND_ACCEPT);
-      } catch (GSSException e) {
-        throw new ServletException("Can't create proxy credentials.", e);
-      }
-      // set the GSI specific properties
-      IdentityAuthorization auth = new IdentityAuthorization(this.serverDN);
-      ((Stub) this.appServicePort)._setProperty(GSIConstants.GSI_AUTHORIZATION, auth);
-      ((Stub) this.appServicePort)._setProperty(GSIConstants.GSI_CREDENTIALS, proxy);
-    }
+    appServicePort = WebUtils.getOpal(msp, serviceName);
   }
 
   protected abstract void displayForm(HttpServletRequest request,
@@ -306,7 +163,7 @@ public abstract class SubmitJob<E> extends HttpServlet {
     verify.set("job_status_message", status.getMessage());
     verify.set("job_status_code", status.getCode());
     verify.set("job_url", status.getBaseURL().toString());
-    verify.set("opal_status_url", statisticsURL.toString());
+    verify.set("opal_status_url", msp.getStatisticsURL().toString());
     verify.set("job_details", msg);
     verify.set("job_email", email);
     verify.output(response.getWriter());

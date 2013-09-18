@@ -2,13 +2,10 @@ package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.data.MotifDataSource;
 import au.edu.uq.imb.memesuite.db.GomoDB;
-import au.edu.uq.imb.memesuite.db.GomoDBList;
 import au.edu.uq.imb.memesuite.db.GomoDBSecondary;
-import au.edu.uq.imb.memesuite.db.MotifDBList;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
-import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import au.edu.uq.imb.memesuite.util.FileCoord;
 
 import java.io.*;
@@ -53,20 +50,16 @@ public class Gomo extends SubmitJob<Gomo.Data> {
   @Override
   public void init() throws ServletException {
     super.init();
-    ServletContext context = this.getServletContext();
-    HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute("au.edu.uq.imb.memesuite.cache");
-    MotifDBList motifDb = (MotifDBList)context.getAttribute("au.edu.uq.imb.memesuite.motifdb");
-    GomoDBList gomoDb = (GomoDBList)context.getAttribute("au.edu.uq.imb.memesuite.gomodb");
     // load the templates
     tmplMain = cache.loadAndCache("/WEB-INF/templates/gomo.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/gomo_verify.tmpl");
-    header = new ComponentHeader(cache, version, tmplMain.getSubtemplate("header"));
-    motifs = new ComponentMotifs(cache, tmplMain.getSubtemplate("motifs"), motifDb);
-    gomoSequences = new ComponentGomo(cache, tmplMain.getSubtemplate("gomo_sequences"), gomoDb);
+    header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
+    motifs = new ComponentMotifs(cache, tmplMain.getSubtemplate("motifs"), motifDBList);
+    gomoSequences = new ComponentGomo(cache, tmplMain.getSubtemplate("gomo_sequences"), gomoDBList);
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);
-    footer = new ComponentFooter(cache, version, contact, devContact);
+    footer = new ComponentFooter(cache, msp);
   }
 
   @Override

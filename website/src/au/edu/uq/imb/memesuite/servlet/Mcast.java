@@ -4,13 +4,10 @@ import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.data.MotifDataSource;
 import au.edu.uq.imb.memesuite.data.SequenceDataSource;
 import au.edu.uq.imb.memesuite.data.SequenceInfo;
-import au.edu.uq.imb.memesuite.db.MotifDBList;
 import au.edu.uq.imb.memesuite.db.SequenceDB;
-import au.edu.uq.imb.memesuite.db.SequenceDBList;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
-import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import au.edu.uq.imb.memesuite.util.FileCoord;
 
 import java.io.*;
@@ -21,9 +18,6 @@ import java.util.logging.Logger;
 import javax.activation.DataSource;
 import javax.servlet.*;
 import javax.servlet.http.*;
-
-import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
-
 
 public class Mcast extends SubmitJob<Mcast.Data> {
   private HTMLTemplate tmplMain;
@@ -56,20 +50,16 @@ public class Mcast extends SubmitJob<Mcast.Data> {
   @Override
   public void init() throws ServletException {
     super.init();
-    ServletContext context = this.getServletContext();
-    HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute("au.edu.uq.imb.memesuite.cache");
-    MotifDBList motifDb = (MotifDBList)context.getAttribute("au.edu.uq.imb.memesuite.motifdb");
-    SequenceDBList sequenceDB = (SequenceDBList)context.getAttribute("au.edu.uq.imb.memesuite.sequencedb");
     // load the templates
     tmplMain = cache.loadAndCache("/WEB-INF/templates/mcast.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/mcast_verify.tmpl");
-    header = new ComponentHeader(cache, version, tmplMain.getSubtemplate("header"));
-    motifs = new ComponentMotifs(cache, tmplMain.getSubtemplate("motifs"), motifDb);
-    sequences = new ComponentSequences(cache, tmplMain.getSubtemplate("sequences"), sequenceDB);
+    header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
+    motifs = new ComponentMotifs(cache, tmplMain.getSubtemplate("motifs"), motifDBList);
+    sequences = new ComponentSequences(cache, tmplMain.getSubtemplate("sequences"), sequenceDBList);
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);
-    footer = new ComponentFooter(cache, version, contact, devContact);
+    footer = new ComponentFooter(cache, msp);
   }
 
   @Override

@@ -56,21 +56,17 @@ public class Spamo extends SubmitJob<Spamo.Data> {
   @Override
   public void init() throws ServletException {
     super.init();
-    ServletContext context = this.getServletContext();
-    HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute("au.edu.uq.imb.memesuite.cache");
-    MotifDBList motifDb = (MotifDBList)context.getAttribute("au.edu.uq.imb.memesuite.motifdb");
-    SequenceDBList sequenceDB = (SequenceDBList)context.getAttribute("au.edu.uq.imb.memesuite.sequencedb");
     // load the templates
     tmplMain = cache.loadAndCache("/WEB-INF/templates/spamo.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/spamo_verify.tmpl");
-    header = new ComponentHeader(cache, version, tmplMain.getSubtemplate("header"));
-    sequences = new ComponentSequences(cache, tmplMain.getSubtemplate("sequences"), sequenceDB);
-    primary = new ComponentMotifs(cache, tmplMain.getSubtemplate("primary"), motifDb);
-    secondaries = new ComponentMotifs(cache, tmplMain.getSubtemplate("secondaries"), motifDb);
+    header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
+    sequences = new ComponentSequences(cache, tmplMain.getSubtemplate("sequences"), sequenceDBList);
+    primary = new ComponentMotifs(cache, tmplMain.getSubtemplate("primary"), motifDBList);
+    secondaries = new ComponentMotifs(cache, tmplMain.getSubtemplate("secondaries"), motifDBList);
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);
-    footer = new ComponentFooter(cache, version, contact, devContact);
+    footer = new ComponentFooter(cache, msp);
   }
 
   @Override

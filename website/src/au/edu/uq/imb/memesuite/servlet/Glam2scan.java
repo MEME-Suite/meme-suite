@@ -5,11 +5,9 @@ import au.edu.uq.imb.memesuite.data.MotifDataSource;
 import au.edu.uq.imb.memesuite.data.SequenceDataSource;
 import au.edu.uq.imb.memesuite.data.SequenceInfo;
 import au.edu.uq.imb.memesuite.db.SequenceDB;
-import au.edu.uq.imb.memesuite.db.SequenceDBList;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
-import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import au.edu.uq.imb.memesuite.util.FileCoord;
 
 import java.io.*;
@@ -18,8 +16,6 @@ import java.util.*;
 import javax.activation.DataSource;
 import javax.servlet.*;
 import javax.servlet.http.*;
-
-import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
 
 public class Glam2scan extends SubmitJob<Glam2scan.Data> {
@@ -50,18 +46,15 @@ public class Glam2scan extends SubmitJob<Glam2scan.Data> {
   public void init() throws ServletException {
     super.init();
     // load the template
-    ServletContext context = this.getServletContext();
-    HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute("au.edu.uq.imb.memesuite.cache");
-    SequenceDBList sequenceDB = (SequenceDBList)context.getAttribute("au.edu.uq.imb.memesuite.sequencedb");
     this.tmplMain = cache.loadAndCache("/WEB-INF/templates/glam2scan.tmpl");
     this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/glam2scan_verify.tmpl");
-    header = new ComponentHeader(cache, version, tmplMain.getSubtemplate("header"));
+    header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
     glam2Motifs = new ComponentGlam2Motifs(cache, tmplMain.getSubtemplate("motifs"));
-    sequences = new ComponentSequences(cache, tmplMain.getSubtemplate("sequences"), sequenceDB);
+    sequences = new ComponentSequences(cache, tmplMain.getSubtemplate("sequences"), sequenceDBList);
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);
-    footer = new ComponentFooter(cache, version, contact, devContact);
+    footer = new ComponentFooter(cache, msp);
   }
 
   @Override

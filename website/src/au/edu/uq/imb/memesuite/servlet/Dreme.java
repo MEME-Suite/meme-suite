@@ -5,7 +5,6 @@ import au.edu.uq.imb.memesuite.data.SequenceDataSource;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
-import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import au.edu.uq.imb.memesuite.util.FileCoord;
 
 import java.io.*;
@@ -47,17 +46,15 @@ public class Dreme extends SubmitJob<Dreme.Data> {
   public void init() throws ServletException {
     super.init();
     // load the template
-    ServletContext context = this.getServletContext();
-    HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute("au.edu.uq.imb.memesuite.cache");
     this.tmplMain = cache.loadAndCache("/WEB-INF/templates/dreme.tmpl");
     this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/dreme_verify.tmpl");
-    header = new ComponentHeader(cache, version, tmplMain.getSubtemplate("header"));
+    header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
     sequences = new ComponentSequences(cache, tmplMain.getSubtemplate("sequences"), null);
     control = new ComponentSequences(cache, tmplMain.getSubtemplate("control"), null);
     jobDetails = new ComponentJobDetails(cache);
     advancedOptions = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);
-    footer = new ComponentFooter(cache, version, contact, devContact);
+    footer = new ComponentFooter(cache, msp);
   }
 
   @Override
