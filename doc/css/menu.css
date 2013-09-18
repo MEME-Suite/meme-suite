@@ -89,13 +89,15 @@ div.menu_topic {
 }
 
 div.menu_subtopics {
-  max-height: 0;
   visibility: hidden;
   overflow-y: hidden;
   border: 2px outset #02656A;
   border-radius: 0 0 5px 5px;
   border-top-width: 0px;
   border-bottom-width: 0px;
+}
+
+div.menu_subtopics.animate {
   -moz-transition: max-height 0.2s, visibility 0.2s, border-bottom-width 0.2s; 
   -webkit-transition: max-height 0.2s, visibility 0.2s, border-bottom-width 0.2s; 
   -ms-transition: max-height 0.2s, visibility 0.2s, border-bottom-width 0.2s; 

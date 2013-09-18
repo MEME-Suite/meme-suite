@@ -131,11 +131,11 @@ function menu_sub_data(val, re) {
 
 function make_menu() {
   "use strict";
-  var i, j, allow_server, server_absolute, path_prefix, is_server;
+  var i, j, allow_server, server_absolute, path_prefix, is_server, open_topic, is_open;
   var _body, container, header, prev_link, topic, subtopics, measure_box, subtopic, link, popup, iframe;
   var closed_arrow, open_arrow;
   var data_header, data_topics, data_topic, data_subtopics, data_subtopic;
-  var all_spans
+  var all_spans;
   if (menu_created) return;
   menu_created = true;
   // declare defaults for menu_path.js
@@ -164,6 +164,9 @@ function make_menu() {
       }
     }
   }
+
+  // check cookies for open topics
+  open_topic = read_open_menu_topics();
 
   // get the container
   _body = document.getElementsByTagName("body")[0];
@@ -205,12 +208,14 @@ function make_menu() {
   data_topics = menu_data["topics"];
   for (i = 0; i < data_topics.length; i++) {
     data_topic = data_topics[i];
+    is_open = open_topic[""+i];
     if (data_topic["server"] && !allow_server) continue;
     if (data_topic["local"] && is_server) continue;
     // make a menu item
     topic = document.createElement("div");
-    topic.className = "menu_topic";
-    topic["data_info"] = data_topic["info"];
+    topic.className = "menu_topic" + (is_open ? " open" : "");
+    topic.setAttribute("data-info", data_topic["info"]);
+    topic.setAttribute("data-id", ""+i);
     // add some arrows
     closed_arrow = document.createElement("div");
     closed_arrow.className = "menu_arrow closed";
@@ -234,6 +239,7 @@ function make_menu() {
     // process sub-topics
     subtopics = document.createElement("div");
     subtopics.className = "menu_subtopics";
+    if (!is_open) subtopics.style.maxHeight = 0;
     measure_box = document.createElement("div");
 
     for (j = 0; j < data_subtopics.length; j++) {
@@ -264,7 +270,7 @@ function make_menu() {
           subtopic = document.createElement("div");
         }
         subtopic.className = "menu_subtopic";
-        subtopic["data_info"] = data_subtopic["info"];
+        subtopic.setAttribute("data-info", data_subtopic["info"]);
         subtopic.addEventListener('mouseover', menu_show_info, false);
         subtopic.addEventListener('mouseout', menu_hide_info, false);
       }
@@ -274,6 +280,9 @@ function make_menu() {
     }
     subtopics.appendChild(measure_box);
     container.appendChild(subtopics);
+    if (is_open) {
+      subtopics.style.maxHeight = (subtopics.firstChild.clientHeight + 1) + "px";
+    }
   }
 
   
@@ -314,28 +323,35 @@ function version_string(default_value) {
 }
 
 function menu_toggle(e) {
-  var subtopics;
+  var subtopics, id, open_topics;
+  open_topics = read_open_menu_topics();
+  id = this.getAttribute("data-id");
   subtopics = this.nextSibling;
   if (subtopics && !/\bmenu_subtopics\b/.test(subtopics.className)) {
     subtopics = null;
   }
+  if (subtopics && !/\banimate\b/.test(subtopics.className)) {
+    subtopics.className += " animate";
+  }
   if (/\bopen\b/.test(this.className)) {
+    open_topics[id] = false;
     this.className = this.className.replace(/\s*\bopen\b/, "");
     if (subtopics) subtopics.style.maxHeight = "0";
   } else {
+    open_topics[id] = true;
     this.className += " open";
     if (subtopics) subtopics.style.maxHeight = (subtopics.firstChild.clientHeight + 1) + "px";
   }
-  
+  write_open_menu_topics(open_topics);
 }
 
 function menu_show_info(e) {
   var popup, rect, myX, myY;
   popup = document.getElementById("menu_info");
   if (!popup) return;
-  if (typeof this["data_info"] !== "string") return;
+  if (typeof this.getAttribute("data-info") !== "string") return;
   popup.innerHTML = "";
-  popup.appendChild(document.createTextNode(this["data_info"]));
+  popup.appendChild(document.createTextNode(this.getAttribute("data-info")));
   rect = this.getBoundingClientRect();
   // see below for the explaination of the -5.
   myX = rect.left + ((typeof window.pageXOffset !== "undefined") ?
@@ -356,6 +372,30 @@ function menu_hide_info(e) {
   popup = document.getElementById("menu_info");
   if (!popup) return;
   popup.style.visibility = "hidden";
+}
+
+function read_open_menu_topics() {
+  var cookie_re, match, open_topics, topics, i;
+  cookie_re = /^(?:.*;)?\s*meme_open_menu_topics\s*=([^;]*)(?:;.*)?$/;
+  open_topics = {};
+  if (match = cookie_re.exec(document.cookie)) {
+    topics = unescape(match[1]).split(/\s+/);
+    for (i = 0; i < topics.length; i++) {
+      open_topics[topics[i]] = true;
+    }
+  }
+  return open_topics;
+}
+
+function write_open_menu_topics(open_topics) {
+  var topics, topic;
+  topics = [];
+  for (topic in open_topics) {
+    if (open_topics.hasOwnProperty(topic) && open_topics[topic]) {
+      topics.push(topic);
+    }
+  }
+  document.cookie = "meme_open_menu_topics=" + escape(topics.join(" ")) + "; path=/";
 }
 
 function process_notification(last_updated_date, message) {
