@@ -99,7 +99,6 @@ public abstract class SubmitJob<E> extends HttpServlet {
     }
   }
 
-
   @Override
   public void init() throws ServletException {
     // load the common templates
@@ -159,6 +158,20 @@ public abstract class SubmitJob<E> extends HttpServlet {
     response.setContentType("text/html");
     HTMLSub verify = this.tmplVerify.toSub();
     verify.set("program", this.serviceName);
+    verify.empty("self_test");
+    verify.set("version", this.msp.getVersion());
+    Date now = new Date();
+    Date expiry = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    verify.set("data",
+      "{\n" +
+      "  \"service\": \"" + this.serviceName + "\",\n" +
+      "  \"id\": \"" + subOut.getJobID() + "\",\n" +
+      "  \"program\": \"" + this.serviceName + "\",\n" + //TODO get program name
+      "  \"when\": \"" + now.toString() + "\",\n" +
+      "  \"expiry\": \"" + expiry.toString() + "\"\n" +
+//      "  \"description\": \"" + description + "\"\n" + //TODO JSON encode string
+      "}"
+    );
     verify.set("job_id", subOut.getJobID());
     verify.set("job_status_message", status.getMessage());
     verify.set("job_status_code", status.getCode());

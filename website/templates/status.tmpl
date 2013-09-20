@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Job Status - MEME Suite</title>
+    <link rel="shortcut icon" type="image/x-icon" href="../doc/images/memesuite_icon.ico">
+    <link rel="icon" type="image/png" href="../doc/images/memesuite_icon.png">
+    <link href="../doc/css/style.css" rel="stylesheet" type="text/css" />
+    <script src="../doc/js/menu-path.js"></script>
+    <script src="../doc/js/menu.js"></script>
+    <script src="../doc/js/utilities.js"></script>
+    <script src="../js/site.js"></script>
+    <script src="../js/status.js"></script>
+    <style>
+      #preview {
+        width: 100%;
+        height: 500px;
+        border-style:none;
+        margin: 0;
+        padding:0;
+      }
+    </style>
+  </head>
+  <body>
+    <noscript>
+      <div class="no_script">
+        <div class="no_script_warning">
+        <h1>Javascript is disabled! &#9785;</h1>
+        <p>The MEME Suite web application requires the use of JavaScript but
+        Javascript doesn't seem to be available on your browser.</p>
+        <p>Please re-enable Javascript to use the MEME Suite.</p>
+        </div>
+      </div>
+    </noscript>
+    <div class="memesuitelogo">
+      <h1>The MEME Suite</h1>
+      <h2>Motif-based sequence analysis tools</h2>
+    </div>
+    <div id="info">
+      <h3>${service_name} job ${job_id} is ${status_message}</h3>
+    </div>
+    <script>display_job_information("XXXXservice_nameXXXX", "XXXXjob_idXXXX", XXXXstatus_codeXXXX);</script>
+    <!--{preview}-->
+    <iframe id="preview" src="XXXXurlXXXX" style="width:100%"></iframe>
+    <!--{/preview}-->
+  </body>
+</html>

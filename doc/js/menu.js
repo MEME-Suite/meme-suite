@@ -136,6 +136,7 @@ function make_menu() {
   var closed_arrow, open_arrow;
   var data_header, data_topics, data_topic, data_subtopics, data_subtopic;
   var all_spans;
+  var jobs, job_topics, job, job_date;
   if (menu_created) return;
   menu_created = true;
   // declare defaults for menu_path.js
@@ -206,6 +207,33 @@ function make_menu() {
 
   // loop over topics
   data_topics = menu_data["topics"];
+  // add jobs
+  if (is_server) {
+    jobs = read_recent_jobs(menu_subs["VERSION"]);
+    job_topics = [];
+    for (j = 0; j < jobs.length; j++) {
+      job = jobs[j];
+      job_topics.push(
+        {
+          "title": "" + (j + 1) + ". " + job["program"],
+          "info": job["program"] + " job which was submitted on " + 
+            new Date(job["when"]).toLocaleString() + " and will expire on " + 
+            new Date(job["expiry"]).toLocaleString() + ".",
+          "url": "info/status?service=" + job["service"] + "&jobid=" + job["id"],
+          "server": true
+        }
+      );
+    }
+    if (jobs.length > 0) {
+      data_topics.push(
+        {
+          "title": "Recent Jobs", 
+          "info": "The recent jobs you have run from this web browser.", 
+          "topics": job_topics
+        }
+      );
+    }
+  }
   for (i = 0; i < data_topics.length; i++) {
     data_topic = data_topics[i];
     is_open = open_topic[""+i];
@@ -284,7 +312,6 @@ function make_menu() {
       subtopics.style.maxHeight = (subtopics.firstChild.clientHeight + 1) + "px";
     }
   }
-
   
   // add a link to the previous version
   if (menu_subs["PREV_URL"] !== "" && menu_subs["PREV_VER"] !== "") {
@@ -396,6 +423,68 @@ function write_open_menu_topics(open_topics) {
     }
   }
   document.cookie = "meme_open_menu_topics=" + escape(topics.join(" ")) + "; path=/";
+}
+
+/*
+ * Looks up the local storage key "jobs" which should contain the
+ * following json structure:
+ * {
+ *  "version_str_1": [
+ *   {
+ *    "service": "Service name",
+ *    "id": "job identifier",
+ *    "program": "Human readable program name"
+ *    "when": "UTC date string",
+ *    "expiry": "UTC date string",
+ *   }, {
+ *    ... as above ..
+ *   }
+ *  ],
+ *  "version_str_2": ...as above...
+ * }
+ *
+ */
+function read_recent_jobs(target_version) {
+  var jobs_json, jobs_all, jobs_version, version, i, job, now, updated;
+  // check for local storage support
+  try {
+    if (!('localStorage' in window && window['localStorage'] !== null)) return [];
+  } catch (e) {
+    return [];
+  }
+  // check for JSON support
+  if (!window.JSON) return [];
+  // get the jobs for all versions as a JSON string
+  jobs_json = localStorage.getItem("jobs");
+  if (jobs_json === null) return [];
+  // convert to javascript object
+  jobs_all = JSON.parse(jobs_json);
+  // eliminate all expired jobs
+  updated = false;
+  now = new Date();
+  for (version in jobs_all) {
+    if (jobs_all.hasOwnProperty(version)) {
+      jobs_version = jobs_all[version];
+      for (i = 0; i < jobs_version.length; i++) {
+        job = jobs_version[i];
+        expiryDate = new Date(job["expiry"]);
+        if (expiryDate < now) {
+          updated = true;
+          localStorage.removeItem(job["id"]);
+          jobs_version.splice(i, 1);
+          i--; // reprocess this index
+        }
+      }
+      // MDN says I can do this for the current property of the iteration
+      if (jobs_version.length === 0) delete jobs_all[version];
+    }
+  }
+  if (updated) {
+    localStorage.setItem("jobs", JSON.stringify(jobs_all));
+  }
+  // get the jobs for this version
+  jobs_version = jobs_all[target_version];
+  return (jobs_version ? jobs_version : []);
 }
 
 function process_notification(last_updated_date, message) {

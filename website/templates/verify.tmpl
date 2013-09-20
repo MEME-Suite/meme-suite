@@ -3,6 +3,104 @@
 <head>
   <meta charset="UTF-8" />
   <title><!--{program/}--> - Verification</title>
+  <!--{self_test}-->
+  <script>
+    var XXXXdataXXXX = {
+      "service": "SPAMO",
+      "id": "appSPAMO_4.10.013783577592031130120451",
+      "program": "SpaMo",
+      "when": (new Date()).toUTCString(),
+      "expiry": (new Date((new Date()).getTime() + 1000 * 60)).toUTCString(),
+      "description": "A SpaMo job",
+      "inputs": [
+        {
+          "type": "sequence", // "sequence", "motif", "file", "flag", "select" or "number"
+          "name": "Sequences",
+          "description": "Repeat-masked DNA sequences in which you want to analyse motif spacings.",
+          "source": "file", // "file", "db" or "text"
+          "safe-name": "a_file_name.fa", // only for file
+          "orig-name": "a file name.fa", // only for file
+          "alphabet": "dna", // "dna", "rna" or "protein"
+          "count": 10,
+          "min": 50,
+          "max": 500,
+          "avg": 300,
+          "total": 3000
+        },
+        {
+          "type": "motif",
+          "name": "Primary motif",
+          "description": "A DNA motif to use as the anchor point for spacing calculations.",
+          "source": "text", // "file", "db" or "text"
+          "text": "NTRGGTCAN", // raw user query
+          "alphabet": "dna",
+          "count": 1,
+          "min": 12,
+          "max": 12,
+          "avg": 12,
+          "total": 12
+        },
+        {
+          "type": "motif",
+          "name": "Secondary motifs",
+          "description": "DNA motifs to be found relative to the primary motif.",
+          "source": "db", // "file", "db" or "text"
+          "db_name": "JASPAR and UniPROBE", // db only
+          "db_description": "Searches JASPAR CORE and Mouse (UniPROBE).", // db only
+          "alphabet": "dna",
+          "count": (386 + 476),
+          "min": 4,
+          "max": 30,
+          "avg": ((6295 + 4720) / (386 + 476)),
+          "total": (6295 + 4720)
+        },
+        {
+          "type": "flag",
+          "name": "Dump matches to file",
+          "description": "Write out a match information for every primary-secondary pairing that has at least one significant spacing.",
+          "value": true
+        }
+      ]
+    };
+  </script>
+  <!--{/self_test}-->
+  <script>
+    (function() {
+      "use strict";
+      var version = "XXXXversionXXXX";
+      var data = XXXXdataXXXX;
+      // check for local storage support
+      try {
+        if (!('localStorage' in window && window['localStorage'] !== null)) return;
+      } catch (e) {
+        return;
+      }
+      // check for JSON support
+      if (!window.JSON) return;
+      // check to see if we have stored data for this job ID yet
+      if (localStorage.getItem(data["id"]) !== null) return;
+      // store the full data
+      localStorage.setItem(data["id"], JSON.stringify(data));
+      // add entry to meme_jobs listing
+      var jobs_json = localStorage.getItem("jobs");
+      var jobs_all = (jobs_json != null ? JSON.parse(jobs_json) : {});
+      var jobs_version = jobs_all[version];
+      if (jobs_version == null) {
+        jobs_version = [];
+        jobs_all[version] = jobs_version;
+      }
+      jobs_version.unshift({
+      "service": data["service"],
+      "id": data["id"],
+      "program": data["program"],
+      "when": data["when"],
+      "expiry": data["expiry"],
+      "description": data["description"]});
+      // store the updated jobs listing
+      localStorage.setItem("jobs", JSON.stringify(jobs_all));
+    })();
+
+  </script>
 </head>
 <body>
 <hr>
