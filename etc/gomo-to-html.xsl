@@ -41,7 +41,7 @@
   <xsl:template name="html-head">
     <!-- This template prints the HTML head block, including the document level CSS. -->
     <head>
-      <meta charset="UTF-8">
+      <meta charset="UTF-8"/>
       <title>GOMo Results</title>
       <style type="text/css">
         <xsl:call-template name="meme.css"/>

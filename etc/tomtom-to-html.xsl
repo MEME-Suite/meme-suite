@@ -32,7 +32,7 @@
 
   <xsl:template name="html-head">
     <head>
-      <meta charset="UTF-8">
+      <meta charset="UTF-8"/>
       <title>TOMTOM</title>
       <xsl:call-template name="html-css"/>
       <xsl:call-template name="html-script"/>

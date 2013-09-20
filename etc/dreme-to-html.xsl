@@ -43,7 +43,7 @@
 
   <xsl:template name="html-head">
     <head>
-      <meta charset="UTF-8">
+      <meta charset="UTF-8"/>
       <title>DREME</title>
       <xsl:call-template name="html-css"/>
       <xsl:call-template name="html-js"/>

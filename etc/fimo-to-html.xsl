@@ -48,7 +48,7 @@
   <xsl:template name="html_head">
     <!-- This template prints the HTML head block, including the document level CSS. -->
     <head>
-      <meta charset="UTF-8">
+      <meta charset="UTF-8"/>
       <title>FIMO Results</title>
       <style type="text/css">
         td.left {text-align: left;}
