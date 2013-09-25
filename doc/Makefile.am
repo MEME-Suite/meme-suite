@@ -158,6 +158,7 @@ COMMON_DOC = \
   meta-meme.gif \
   mhmm-output.html \
   mhmmscan.html \
+  motif_conversion.html \
   overview.html \
   priority2meme.html \
   purge.html \
