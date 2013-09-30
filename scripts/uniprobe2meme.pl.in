@@ -88,7 +88,7 @@ while (my $line = <>) {
   next if ($line =~ /^\s*$/); # skip blank lines
 
   # Split the line into name and everything else.
-  my ($first, $rest) = split('\t', $line, 2);
+  my ($first, $rest) = split('\s+', $line, 2);
   if ($first =~ /^\s*([ACGT]):$/i) { # frequency line
     my $base = uc($1);
     $rows{$base} = $rest;

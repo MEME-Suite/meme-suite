@@ -83,6 +83,7 @@ NORMAL_FILES = \
   mhmmscan.html \
   mhmmscan-format.html \
   mhmms.html \
+  motif_conversion.html \
   motiph.html \
   nmica2meme.html \
   overview.html \

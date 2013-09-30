@@ -3,6 +3,7 @@ package JsonWr;
 use strict;
 use warnings;
 
+use Carp qw(cluck confess);
 use Data::Dumper;
 use Scalar::Util qw(looks_like_number);
 
@@ -38,6 +39,7 @@ sub property {
   my $self = shift;
   $self->{logger}->trace('call JsonWr::property( '. Dumper(@_) . ' )') if $self->{logger};
   my ($property) = @_;
+  confess("JSON property name was not defined!") unless (defined($property));
   my $dest = $self->{dest};
   $self->_enforce_state($STATE_EMPTY_OBJECT, $STATE_OBJECT);
   if ($self->{state} != $STATE_EMPTY_OBJECT) {
@@ -116,6 +118,10 @@ sub str_value {
   my $self = shift;
   $self->{logger}->trace("call JsonWr::str_value( ". Dumper(@_).' )') if $self->{logger};
   my ($value) = @_;
+  unless (defined($value)) {
+    cluck("JSON string value was not defined!");
+    $value = "";
+  }
   $self->_write_value($self->_convert_string($value));
 }
 

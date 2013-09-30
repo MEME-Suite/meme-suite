@@ -1244,7 +1244,7 @@ sub output {
         $jsonwr->start_object_value();
         $jsonwr->num_prop('db', $match->{db});
         $jsonwr->str_prop('id', $match->{id});
-        $jsonwr->str_prop('alt', $match->{alt});
+        $jsonwr->str_prop('alt', $match->{alt}) if ($match->{alt});
         $jsonwr->end_object_value();
       }
     }
