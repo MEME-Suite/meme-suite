@@ -3,7 +3,6 @@ package au.edu.uq.imb.memesuite.util;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.io.Writer;
-import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -25,6 +24,13 @@ public class JsonWr {
   private Deque<JsonState> stack;
   private StringWriter line;
 
+  public interface JsonValue {
+    /**
+     * Writes out the object as a JSON value.
+     * @param out the writer to use.
+     */
+    public void outputJson(JsonWr out) throws IOException;
+  }
 
   private enum JsonState {
     READY,
@@ -335,7 +341,6 @@ public class JsonWr {
     state = JsonState.PROPERTY;
   }
 
-
   /**
    * Write out the start of an object.
    * @throws IOException if an output error occurs.
@@ -464,6 +469,19 @@ public class JsonWr {
   }
 
   /**
+   * Write out a object.
+   * @param value the object to write as JSON.
+   * @throws IOException if an output error occurs.
+   */
+  public void value(JsonValue value) throws IOException {
+    if (value == null) {
+      writeValue("null");
+      return;
+    }
+    value.outputJson(this);
+  }
+
+  /**
    * Write out an array of CharSequence values.
    * @param values the values to write.
    * @throws IOException if an error occurs
@@ -529,13 +547,39 @@ public class JsonWr {
   }
 
   /**
+   * Write out an array of JsonValue objects.
+   * @param values the values to write.
+   * @throws IOException
+   */
+  public void array(JsonValue[] values) throws IOException {
+    startArray();
+    for (JsonValue value : values) {
+      value(value);
+    }
+    endArray();
+  }
+
+  /**
+   * Write out an array of JsonValue objects
+   * @param values
+   * @throws IOException
+   */
+  public void array(Iterable<JsonValue> values) throws IOException {
+    startArray();
+    for (JsonValue value: values) {
+      value(value);
+    }
+    endArray();
+  }
+
+  /**
    * Write out all the values in an iterable converting
    * to strings when they can't be converted to one of
    * the other formats.
    * @param values the values to write.
    * @throws IOException if a output error occurs.
    */
-  public void array(Iterable values) throws IOException{
+  public void arrayAny(Iterable values) throws IOException{
     startArray();
     for (Object value : values) {
       if (value != null) {
@@ -554,11 +598,13 @@ public class JsonWr {
           value(((AtomicBoolean)value).get());
         } else if (value instanceof CharSequence) {
           value((CharSequence)value);
+        } else if (value instanceof JsonValue) {
+          value((JsonValue)value);
         } else {
           value(value.toString());
         }
       } else {
-        value(null);
+        value((CharSequence)null);
       }
     }
     endArray();
@@ -596,6 +642,11 @@ public class JsonWr {
     value(value);
   }
 
+  public void property(CharSequence property, JsonValue value) throws  IOException {
+    property(property);
+    value(value);
+  }
+
   public void property(CharSequence property, CharSequence[] values) throws IOException {
     property(property);
     array(values);
@@ -621,9 +672,14 @@ public class JsonWr {
     array(values);
   }
 
-  public void property(CharSequence property, Iterable values) throws IOException {
+  public void property(CharSequence property, JsonValue[] values) throws IOException {
     property(property);
     array(values);
+  }
+
+  public void propertyAny(CharSequence property, Iterable values) throws IOException {
+    property(property);
+    arrayAny(values);
   }
 
 }
