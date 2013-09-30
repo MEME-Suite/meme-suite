@@ -218,13 +218,23 @@ function make_menu() {
           "title": "" + (j + 1) + ". " + job["program"],
           "info": job["program"] + " job which was submitted on " + 
             new Date(job["when"]).toLocaleString() + " and will expire on " + 
-            new Date(job["expiry"]).toLocaleString() + ".",
-          "url": "info/status?service=" + job["service"] + "&jobid=" + job["id"],
+            new Date(job["expiry"]).toLocaleString() + "." + 
+            (job["description"] ? "\n" + job["description"]: ""),
+          "url": "info/status?service=" + job["service"] + "&id=" + job["id"],
           "server": true
         }
       );
     }
     if (jobs.length > 0) {
+      job_topics.push(
+        {
+          "title": "Clear all",
+          "info": "Clear the list of jobs.",
+          "url": "javascript:clear_jobs()",
+          "server": true,
+          "absolute": true
+        }
+      );
       data_topics.push(
         {
           "title": "Recent Jobs", 
@@ -485,6 +495,16 @@ function read_recent_jobs(target_version) {
   // get the jobs for this version
   jobs_version = jobs_all[target_version];
   return (jobs_version ? jobs_version : []);
+}
+
+function clear_jobs() {
+  // check for local storage support
+  try {
+    if (!('localStorage' in window && window['localStorage'] !== null)) return [];
+  } catch (e) {
+    return [];
+  }
+  localStorage.clear();
 }
 
 function process_notification(last_updated_date, message) {
