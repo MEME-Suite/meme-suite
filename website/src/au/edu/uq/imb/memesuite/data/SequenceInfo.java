@@ -1,9 +1,11 @@
 package au.edu.uq.imb.memesuite.data;
 
+import au.edu.uq.imb.memesuite.util.JsonWr;
+
 /**
  * Information about a group of sequences.
  */
-public interface SequenceInfo {
+public interface SequenceInfo extends JsonWr.JsonValue {
 
   /**
    * Return the alphabet of the sequences.

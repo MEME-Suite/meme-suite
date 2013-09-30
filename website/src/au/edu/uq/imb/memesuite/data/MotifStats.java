@@ -1,6 +1,9 @@
 package au.edu.uq.imb.memesuite.data;
 
+import au.edu.uq.imb.memesuite.util.JsonWr;
 import au.edu.uq.imb.memesuite.util.SampleStats;
+
+import java.io.IOException;
 
 public class MotifStats implements MotifInfo {
   private boolean frozen;
@@ -59,5 +62,18 @@ public class MotifStats implements MotifInfo {
     return "MotifStats[ Alphabet:" + this.alphabet +
       ", Count:" + this.getMotifCount() + ", Min-Columns:" + this.getMinCols() +
       ", Max-Columns:" + this.getMaxCols() + ", Average-Columns:" + this.getAverageCols() + " ]";
+  }
+
+  @Override
+  public void outputJson(JsonWr out) throws IOException {
+    out.startObject();
+    out.property("type", "motif");
+    out.property("alphabet", getAlphabet().name());
+    out.property("count", getMotifCount());
+    out.property("min", getMinCols());
+    out.property("max", getMaxCols());
+    out.property("avg", getAverageCols());
+    out.property("total", getTotalCols());
+    out.endObject();
   }
 }

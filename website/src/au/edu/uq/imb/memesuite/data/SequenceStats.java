@@ -1,6 +1,9 @@
 package au.edu.uq.imb.memesuite.data;
 
+import au.edu.uq.imb.memesuite.util.JsonWr;
 import au.edu.uq.imb.memesuite.util.SampleStats;
+
+import java.io.IOException;
 
 /**
  * Calculate statistics on the sequences
@@ -169,5 +172,18 @@ public final class SequenceStats implements SequenceInfo {
   public Alphabet guessAlphabet() {
     if (this.frozen) return this.alphabetGuess;
     return Alphabet.guess(this.lnum);
+  }
+
+  @Override
+  public void outputJson(JsonWr out) throws IOException {
+    out.startObject();
+    out.property("type", "sequence");
+    out.property("alphabet", guessAlphabet().name());
+    out.property("count", getSequenceCount());
+    out.property("min", getMinLength());
+    out.property("max", getMaxLength());
+    out.property("avg", getAverageLength());
+    out.property("total", getTotalLength());
+    out.endObject();
   }
 }

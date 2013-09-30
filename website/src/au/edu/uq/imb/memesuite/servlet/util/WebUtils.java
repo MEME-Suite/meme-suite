@@ -59,7 +59,9 @@ public class WebUtils {
   private static Pattern emailSplit = Pattern.compile(
       "^.{1,64}@((?:[A-Za-z0-9](?:[A-Za-z0-9\\-]{0,61}[A-Za-z0-9])?\\.)+" + 
       "[A-Za-z0-9](?:[A-Za-z0-9\\-]{0,61}[A-Za-z0-9])?)$");
-  
+
+  private static Pattern dosNewline = Pattern.compile("\r\n");
+
   /**
    * Close a Closable and ignore IO exceptions.
    * For use in finally blocks where Exceptions should be avoided.
@@ -323,6 +325,9 @@ public class WebUtils {
     if (description.matches("^\\s*$")) {
       // only whitespace, no point in including it
       description = null;
+    } else {
+      // convert to unix end of line
+      description = description.replace("\r\n", "\n");
     }
     return description;
   }
@@ -416,18 +421,26 @@ public class WebUtils {
     return defaultValue;
   }
 
+  public static NamedFileDataSource paramBg(HttpServletRequest request,
+      String partFile, FileCoord.Name name) throws ServletException, IOException {
+    return paramFile(request, partFile, name, "Background", "A background file.");
+  }
+
   /**
    * Reads a file from the end user saves it locally and creates a datasource.
    * <b>Warning</b> - this will only work if you have setup the web.xml to
    * support multipart-config or used the <code>@MultipartConfig</code>
    * annotation on your servlet!
+   *
    * @param request The servlet request object
    * @param partFile A form part which contains a file
    * @param name A name coordinated with all the other file names
-   * @return A datasource or null if there are problems
+   * @param shortDescription
+   *@param longDescription @return A datasource or null if there are problems
    */
   public static NamedFileDataSource paramFile(HttpServletRequest request,
-      String partFile, FileCoord.Name name) throws ServletException, IOException {
+      String partFile, FileCoord.Name name, String shortDescription,
+      String longDescription) throws ServletException, IOException {
     InputStream in = null;
     OutputStream out = null;
     File file = null;
@@ -457,6 +470,6 @@ public class WebUtils {
       closeQuietly(in);
       if (error && file != null) file.delete();
     }
-    return new NamedFileDataSource(file, name);
+    return new NamedFileDataSource(file, name, null, null);
   }
 }

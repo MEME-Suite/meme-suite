@@ -9,6 +9,7 @@ import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.util.FileCoord;
+import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import java.io.*;
 import java.util.*;
@@ -29,13 +30,79 @@ public class Glam2scan extends SubmitJob<Glam2scan.Data> {
   private ComponentSubmitReset submitReset;
   private ComponentFooter footer;
   
-  protected static class Data {
+  protected class Data extends SubmitJob.JobData {
     public String email;
     public String description;
     public MotifDataSource motifs;
     public SequenceInfo sequences;
     public int alignments;
     public boolean scanBothStrands;
+
+
+    @Override
+    public String getUserEmail() {
+      return email;
+    }
+  
+    @Override
+    public String getUserDescription() {
+      return description;  // generated code
+    }
+  
+    @Override
+    public HTMLSub generateMessage() {
+      return tmplVerify.toSub(); //TODO stub
+    }
+  
+    @Override
+    public String generateCommand() {
+  //    glam2scan_webservice [options] <glam2 alignment> <db sequences>
+  //
+  //      Options:
+  //        -alpha [DNA|PROTEIN]  alphabet
+  //        -aligns <n>           number of alignments to report
+  //        -up_seqs <file>       uploaded sequences
+  //        -revcomp              examine both strands
+  //        -help                 brief help message
+      StringBuilder args = new StringBuilder();
+      addArgs(args, "-alpha", motifs.getAlphabet().name());
+      addArgs(args, "-aligns", alignments);
+      if (sequences instanceof SequenceDataSource) {
+        addArgs(args, "-up_seqs", ((SequenceDataSource) sequences).getName());
+      }
+      if (scanBothStrands) addArgs(args, "-revcomp");
+      addArgs(args, motifs.getName());
+      if (sequences instanceof SequenceDB) {
+        addArgs(args, ((SequenceDB) sequences).getSequenceName());
+      }
+      return args.toString();
+    }
+  
+    @Override
+    public List<DataSource> getFileSources() {
+      List<DataSource> sources = new ArrayList<DataSource>();
+      if (motifs != null) sources.add(motifs);
+      if (sequences != null && sequences instanceof SequenceDataSource) {
+        sources.add((SequenceDataSource)sequences);
+      }
+      return sources;
+    }
+  
+    @Override
+    public void cleanUp() {
+      if (motifs != null) motifs.getFile().delete();
+      if (sequences != null && sequences instanceof SequenceDataSource) {
+        ((SequenceDataSource) sequences).getFile().delete();
+      }
+    }
+
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.startArray();
+      out.value(motifs);
+      // TODO
+      out.endArray();
+    }
   }
 
   public Glam2scan() {
@@ -92,63 +159,6 @@ public class Glam2scan extends SubmitJob<Glam2scan.Data> {
     data.alignments = 25; //TODO
     data.scanBothStrands = (data.motifs == null || data.motifs.getAlphabet() == Alphabet.DNA); //TODO
     return data;
-  }
-
-  @Override
-  protected String getUserEmail(Data data) {
-    return data.email;
-  }
-
-  @Override
-  protected String getUserDescription(Data data) {
-    return data.description;  // generated code
-  }
-
-  @Override
-  protected HTMLSub generateMessage(Data data) {
-    return this.tmplVerify.toSub(); //TODO stub
-  }
-
-  @Override
-  protected String generateCommand(Data data) {
-//    glam2scan_webservice [options] <glam2 alignment> <db sequences>
-//
-//      Options:
-//        -alpha [DNA|PROTEIN]  alphabet
-//        -aligns <n>           number of alignments to report
-//        -up_seqs <file>       uploaded sequences
-//        -revcomp              examine both strands
-//        -help                 brief help message
-    StringBuilder args = new StringBuilder();
-    addArgs(args, "-alpha", data.motifs.getAlphabet().name());
-    addArgs(args, "-aligns", data.alignments);
-    if (data.sequences instanceof SequenceDataSource) {
-      addArgs(args, "-up_seqs", ((SequenceDataSource) data.sequences).getName());
-    }
-    if (data.scanBothStrands) addArgs(args, "-revcomp");
-    addArgs(args, data.motifs.getName());
-    if (data.sequences instanceof SequenceDB) {
-      addArgs(args, ((SequenceDB) data.sequences).getSequenceName());
-    }
-    return args.toString();
-  }
-
-  @Override
-  protected List<DataSource> getFileSources(Data data) {
-    List<DataSource> sources = new ArrayList<DataSource>();
-    if (data.motifs != null) sources.add(data.motifs);
-    if (data.sequences != null && data.sequences instanceof SequenceDataSource) {
-      sources.add((SequenceDataSource)data.sequences);
-    }
-    return sources;
-  }
-
-  @Override
-  protected void cleanUp(Data data) {
-    if (data.motifs != null) data.motifs.getFile().delete();
-    if (data.sequences != null && data.sequences instanceof SequenceDataSource) {
-      ((SequenceDataSource) data.sequences).getFile().delete();
-    }
   }
 }
 

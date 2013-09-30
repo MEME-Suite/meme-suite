@@ -10,6 +10,7 @@ import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.util.FileCoord;
+import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import java.io.*;
 import java.util.*;
@@ -37,12 +38,87 @@ public class Ame extends SubmitJob<Ame.Data> {
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.mast");
   
-  protected static class Data {
+  protected class Data extends SubmitJob.JobData {
     public String email;
     public String description;
     public SequenceDataSource sequences;
     public SequenceDataSource control;
     public MotifInfo motifs;
+
+
+    @Override
+    public String getUserEmail() {
+      return email;
+    }
+  
+    @Override
+    public String getUserDescription() {
+      return description;
+    }
+  
+    @Override
+    public HTMLSub generateMessage() {
+      return tmplVerify.toSub();
+    }
+  
+    @Override
+    public String generateCommand() {
+      StringBuilder args = new StringBuilder();
+      if (control != null) {
+        addArgs(args, "-control", control.getName());
+      }
+      addArgs(args, sequences.getName());
+      if (motifs instanceof MotifDataSource) {
+        addArgs(args, ((MotifDataSource) motifs).getName());
+      } else if (motifs instanceof MotifDB){
+        for (MotifDBFile file : ((MotifDB) motifs).getMotifFiles()) {
+          addArgs(args, "db/" + file.getFileName());
+        }
+      }
+      return args.toString();
+    }
+  
+    @Override
+    public List<DataSource> getFileSources() {
+      ArrayList<DataSource> list = new ArrayList<DataSource>();
+      list.add(sequences);
+      if (control != null) list.add(control);
+      if (motifs instanceof MotifDataSource) {
+        list.add((MotifDataSource) motifs);
+      }
+      return list;
+    }
+  
+    @Override
+    public void cleanUp() {
+      if (sequences != null) {
+        if (!sequences.getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              sequences.getFile());
+        }
+      }
+      if (control != null) {
+        if (!control.getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              control.getFile());
+        }
+      }
+      if (motifs != null && motifs instanceof MotifDataSource) {
+        if (!((MotifDataSource) motifs).getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              ((MotifDataSource) motifs).getFile());
+        }
+      }
+    }
+
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.startArray();
+      out.value(sequences);
+      if (control != null) out.value(control);
+      out.value(motifs);
+      out.endArray();
+    }
   }
 
   public Ame() {
@@ -107,71 +183,6 @@ public class Ame extends SubmitJob<Ame.Data> {
     }
     data.motifs = motifs.getMotifs(motifsName, request, feedback);
     return data;
-  }
-
-  @Override
-  protected String getUserEmail(Data data) {
-    return data.email;
-  }
-
-  @Override
-  protected String getUserDescription(Data data) {
-    return data.description;
-  }
-
-  @Override
-  protected HTMLSub generateMessage(Data data) {
-    return this.tmplVerify.toSub();
-  }
-
-  @Override
-  protected String generateCommand(Data data) {
-    StringBuilder args = new StringBuilder();
-    if (data.control != null) {
-      addArgs(args, "-control", data.control.getName());
-    }
-    addArgs(args, data.sequences.getName());
-    if (data.motifs instanceof MotifDataSource) {
-      addArgs(args, ((MotifDataSource) data.motifs).getName());
-    } else if (data.motifs instanceof MotifDB){
-      for (MotifDBFile file : ((MotifDB) data.motifs).getMotifFiles()) {
-        addArgs(args, "db/" + file.getFileName());
-      }
-    }
-    return args.toString();
-  }
-
-  @Override
-  protected List<DataSource> getFileSources(Data data) {
-    ArrayList<DataSource> list = new ArrayList<DataSource>();
-    list.add(data.sequences);
-    if (data.control != null) list.add(data.control);
-    if (data.motifs instanceof MotifDataSource) {
-      list.add((MotifDataSource) data.motifs);
-    }
-    return list;
-  }
-
-  @Override
-  protected void cleanUp(Data data) {
-    if (data.sequences != null) {
-      if (!data.sequences.getFile().delete()) {
-        logger.log(Level.WARNING, "Unable to delete temporary file " +
-            data.sequences.getFile());
-      }
-    }
-    if (data.control != null) {
-      if (!data.control.getFile().delete()) {
-        logger.log(Level.WARNING, "Unable to delete temporary file " +
-            data.control.getFile());
-      }
-    }
-    if (data.motifs != null && data.motifs instanceof MotifDataSource) {
-      if (!((MotifDataSource) data.motifs).getFile().delete()) {
-        logger.log(Level.WARNING, "Unable to delete temporary file " +
-            ((MotifDataSource) data.motifs).getFile());
-      }
-    }
   }
 }
 

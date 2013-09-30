@@ -15,7 +15,6 @@ import java.io.*;
 import java.util.EnumSet;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import java.util.regex.Pattern;
 
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.closeQuietly;
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.getPartFilename;
@@ -27,7 +26,8 @@ import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.paramRequire;
 public class ComponentGlam2Motifs extends PageComponent {
   private HTMLTemplate tmplGlam2Motifs;
   private String prefix;
-  private String description;
+  private String shortDescription;
+  private String longDescription;
   private HTMLTemplate title;
   private HTMLTemplate subtitle;
   private DefaultOption defaultOption;
@@ -43,7 +43,8 @@ public class ComponentGlam2Motifs extends PageComponent {
   public ComponentGlam2Motifs(HTMLTemplateCache cache, HTMLTemplate info) throws ServletException {
     tmplGlam2Motifs = cache.loadAndCache("/WEB-INF/templates/component_glam2motifs.tmpl");
     prefix = getText(info, "prefix", "motifs");
-    description = getText(info, "description", "glam2motifs");
+    shortDescription = getText(info, "description", "GLAM2 Motifs");
+    longDescription = getText(info, "long_description", "A set of GLAM2 motifs.");
     title = getTemplate(info, "title", null);
     subtitle = getTemplate(info, "subtitle", null);
     defaultOption = getEnum(info, "default", DefaultOption.class, DefaultOption.FILE);
@@ -90,7 +91,7 @@ public class ComponentGlam2Motifs extends PageComponent {
     String source = paramRequire(request, prefix + "_source");
     Part part = request.getPart(prefix + "_" + source);
     if (part == null || part.getSize() == 0) {
-      feedback.whine("No " + description + " provided.");
+      feedback.whine("No " + shortDescription + " provided.");
       return null; // no sequences submitted
     }
     if (source.equals("file")) name.setOriginalName(getPartFilename(part));
@@ -114,7 +115,7 @@ public class ComponentGlam2Motifs extends PageComponent {
       try {in.close();} finally {in = null;}
       statistics = Glam2Validator.validate(file);
       if (statistics == null) {
-        feedback.whine("The " + description + " did not pass validation.");
+        feedback.whine("The " + shortDescription + " did not pass validation.");
       }
       success = (statistics != null);
     } finally {
@@ -127,7 +128,7 @@ public class ComponentGlam2Motifs extends PageComponent {
         }
       }
     }
-    if (success) return new MotifDataSource(file, name, statistics);
+    if (success) return new MotifDataSource(file, name, statistics, shortDescription, longDescription);
     return null;
 
   }

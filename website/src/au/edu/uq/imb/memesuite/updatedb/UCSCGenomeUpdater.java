@@ -192,7 +192,7 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
     }
   }
 
-  private static class UCSCGenome extends AbstractFtpSource implements SequenceInfo {
+  private static class UCSCGenome extends AbstractFtpSource {
     private String group;
     private String species;
     private boolean speciesItalic;

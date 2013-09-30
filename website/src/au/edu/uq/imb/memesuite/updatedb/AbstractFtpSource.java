@@ -1,5 +1,9 @@
 package au.edu.uq.imb.memesuite.updatedb;
 
+import au.edu.uq.imb.memesuite.util.JsonWr;
+
+import java.io.IOException;
+
 /**
  * TODO input description
  */
@@ -24,5 +28,10 @@ public abstract class AbstractFtpSource implements Source, FtpSource {
   }
   public String getLocalName() {
     return getNamePrefix() + getRemoteExt();
+  }
+
+  @Override
+  public void outputJson(JsonWr out) throws IOException {
+    out.value((JsonWr.JsonValue)null);
   }
 }

@@ -2,6 +2,9 @@ package au.edu.uq.imb.memesuite.db;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.data.MotifInfo;
+import au.edu.uq.imb.memesuite.util.JsonWr;
+
+import java.io.IOException;
 
 public class MotifDBFile implements MotifInfo {
   private long id;
@@ -68,5 +71,18 @@ public class MotifDBFile implements MotifInfo {
     return "MotifListingFile[ Alphabet:" + this.alphabet +
       ", Count:" + this.getMotifCount() + ", Min-Columns:" + this.getMinCols() +
       ", Max-Columns:" + this.getMaxCols() + ", Average-Columns:" + this.getAverageCols() + " ]";
+  }
+
+  @Override
+  public void outputJson(JsonWr out) throws IOException {
+    out.startObject();
+    out.property("type", "motif");
+    out.property("alphabet", getAlphabet().name());
+    out.property("count", getMotifCount());
+    out.property("min", getMinCols());
+    out.property("max", getMaxCols());
+    out.property("avg", getAverageCols());
+    out.property("total", getTotalCols());
+    out.endObject();
   }
 }

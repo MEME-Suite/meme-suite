@@ -1,8 +1,10 @@
 package au.edu.uq.imb.memesuite.data;
 
 import au.edu.uq.imb.memesuite.util.FileCoord;
+import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import java.io.File;
+import java.io.IOException;
 
 /**
  * TODO input description
@@ -10,8 +12,9 @@ import java.io.File;
 public class MotifDataSource extends NamedFileDataSource implements MotifInfo {
   private MotifStats statistics;
 
-  public MotifDataSource(File file, FileCoord.Name name, MotifStats statistics) {
-    super(file, name);
+  public MotifDataSource(File file, FileCoord.Name name, MotifStats statistics,
+      String shortDescription, String longDescription) {
+    super(file, name, shortDescription, longDescription);
     this.statistics = statistics;
   }
 
@@ -48,5 +51,27 @@ public class MotifDataSource extends NamedFileDataSource implements MotifInfo {
   @Override
   public double getStandardDeviationCols() {
     return statistics.getStandardDeviationCols();  // generated code
+  }
+
+  @Override
+  public void outputJson(JsonWr out) throws IOException {
+    out.startObject();
+    out.property("type", "motif");
+    out.property("name", getShortDescription());
+    out.property("description", getLongDescription());
+    if (getOriginalName() != null) {
+      out.property("source", "file");
+      out.property("safe-file", getName());
+      out.property("orig-file", getOriginalName());
+    } else {
+      out.property("source", "text");
+    }
+    out.property("alphabet", getAlphabet().name());
+    out.property("count", getMotifCount());
+    out.property("min", getMinCols());
+    out.property("max", getMaxCols());
+    out.property("avg", getAverageCols());
+    out.property("total", getTotalCols());
+    out.endObject();
   }
 }

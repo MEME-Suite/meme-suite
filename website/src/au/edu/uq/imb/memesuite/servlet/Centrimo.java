@@ -7,6 +7,7 @@ import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.util.FileCoord;
+import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import java.io.*;
 import java.util.*;
@@ -34,7 +35,7 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.centrimo");
   
-  protected static class Data {
+  protected class Data extends SubmitJob.JobData {
     public String email;
     public String description;
     public boolean local;
@@ -49,6 +50,121 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     public double evalueThreshold;
     public boolean storeIds;
     public NamedFileDataSource background;
+
+    @Override
+    public String getUserEmail() {
+      return email;
+    }
+  
+    @Override
+    public String getUserDescription() {
+      return description;
+    }
+  
+    @Override
+    public HTMLSub generateMessage() {
+      return tmplVerify.toSub(); //TODO stub
+    }
+  
+    @Override
+    public String generateCommand() {
+  //    centrimo_webservice [options] <sequences file> <motif databases>
+  //
+  //      Options:
+  //        -local            compute the enrichment of all regions;
+  //                           default: central regions only
+  //        -score <score>    minimum score counted as hit
+  //        -optsc            search for optimized score above the threshold given by
+  //                           '-score' argument. Slow computation due to multiple tests
+  //        -ethresh <evalue> minimum E-value to report
+  //        -maxreg <region>  maximum region size to test
+  //        -neg <file>       plot a negative set of sequences against the default set
+  //                          and test each window with the Fisher Exact Test
+  //        -upmotifs <file>  uploaded motifs
+  //        -bfile <file>     background file (0-order)
+  //        -norc             don't scan with the reverse complement motif
+  //        -flip             allow 'fliping' of sequences causing rc matches to appear
+  //                           'reflected' around center
+  //        -noseq            don't store sequence ids in the output
+  //        -help             brief help message
+  
+      StringBuilder args = new StringBuilder();
+      if (local) addArgs(args, "-local");
+      addArgs(args, "-score", minScore);
+      if (optScore) addArgs(args, "-optsc");
+      addArgs(args, "-ethresh", evalueThreshold);
+      if (maxRegion != null) addArgs(args, "-maxreg", maxRegion);
+      if (compare) {
+        addArgs(args, "-neg", comparative.getName());
+      }
+      if (motifs instanceof MotifDataSource) {
+        addArgs(args, "-upmotifs", ((MotifDataSource) motifs).getName());
+      }
+      if (background != null) {
+        addArgs(args, "-bfile", background.getName());
+      }
+      if (strands.equals("given")) addArgs(args, "-norc");
+      else if (strands.equals("both_flip")) addArgs(args, "-flip");
+      if (!storeIds) addArgs(args, "-noseq");
+      addArgs(args, sequences.getName());
+      if (motifs instanceof MotifDB) {
+        for (MotifDBFile file : ((MotifDB) motifs).getMotifFiles()) {
+          addArgs(args, file.getFileName());
+        }
+      }
+      return args.toString();
+    }
+  
+    @Override
+    public List<DataSource> getFileSources() {
+      ArrayList<DataSource> list = new ArrayList<DataSource>();
+      if (sequences != null) list.add(sequences);
+      if (comparative != null) list.add(comparative);
+      if (motifs != null && motifs instanceof MotifDataSource)  {
+        list.add((MotifDataSource) motifs);
+      }
+      if (background != null) list.add(background);
+      return list;
+    }
+  
+    @Override
+    public void cleanUp() {
+      if (sequences != null) {
+        if (!sequences.getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              sequences.getFile());
+        }
+      }
+      if (comparative != null) {
+        if (!comparative.getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              comparative.getFile());
+        }
+      }
+      if (motifs != null && motifs instanceof MotifDataSource) {
+        if (!((MotifDataSource) motifs).getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              ((MotifDataSource) motifs).getFile());
+        }
+      }
+      if (background != null) {
+        if (!background.getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              background.getFile());
+        }
+      }
+    }
+
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.startArray();
+      out.value(sequences);
+      if (comparative != null) out.value(comparative);
+      out.value(motifs);
+      out.value(background);
+      jsonForFlag(out, "Local Search", "", local);
+      out.endArray();
+    }
   }
 
   public Centrimo() {
@@ -129,112 +245,8 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     }
     data.evalueThreshold = paramNumber(feedback, "evalue threshold", request, "evalue_threshold", 0.0, null, 10.0);
     data.storeIds = paramBool(request, "store_ids");
-    data.background = paramFile(request, "background", backgroundName);
+    data.background = paramBg(request, "background", backgroundName);
     return data;
-  }
-
-  @Override
-  protected String getUserEmail(Data data) {
-    return data.email;
-  }
-
-  @Override
-  protected String getUserDescription(Data data) {
-    return data.description;
-  }
-
-  @Override
-  protected HTMLSub generateMessage(Data data) {
-    return this.tmplVerify.toSub(); //TODO stub
-  }
-
-  @Override
-  protected String generateCommand(Data data) {
-//    centrimo_webservice [options] <sequences file> <motif databases>
-//
-//      Options:
-//        -local            compute the enrichment of all regions;
-//                           default: central regions only
-//        -score <score>    minimum score counted as hit
-//        -optsc            search for optimized score above the threshold given by
-//                           '-score' argument. Slow computation due to multiple tests
-//        -ethresh <evalue> minimum E-value to report
-//        -maxreg <region>  maximum region size to test
-//        -neg <file>       plot a negative set of sequences against the default set
-//                          and test each window with the Fisher Exact Test
-//        -upmotifs <file>  uploaded motifs
-//        -bfile <file>     background file (0-order)
-//        -norc             don't scan with the reverse complement motif
-//        -flip             allow 'fliping' of sequences causing rc matches to appear
-//                           'reflected' around center
-//        -noseq            don't store sequence ids in the output
-//        -help             brief help message
-
-    StringBuilder args = new StringBuilder();
-    if (data.local) addArgs(args, "-local");
-    addArgs(args, "-score", data.minScore);
-    if (data.optScore) addArgs(args, "-optsc");
-    addArgs(args, "-ethresh", data.evalueThreshold);
-    if (data.maxRegion != null) addArgs(args, "-maxreg", data.maxRegion);
-    if (data.compare) {
-      addArgs(args, "-neg", data.comparative.getName());
-    }
-    if (data.motifs instanceof MotifDataSource) {
-      addArgs(args, "-upmotifs", ((MotifDataSource) data.motifs).getName());
-    }
-    if (data.background != null) {
-      addArgs(args, "-bfile", data.background.getName());
-    }
-    if (data.strands.equals("given")) addArgs(args, "-norc");
-    else if (data.strands.equals("both_flip")) addArgs(args, "-flip");
-    if (!data.storeIds) addArgs(args, "-noseq");
-    addArgs(args, data.sequences.getName());
-    if (data.motifs instanceof MotifDB) {
-      for (MotifDBFile file : ((MotifDB) data.motifs).getMotifFiles()) {
-        addArgs(args, file.getFileName());
-      }
-    }
-    return args.toString();
-  }
-
-  @Override
-  protected List<DataSource> getFileSources(Data data) {
-    ArrayList<DataSource> list = new ArrayList<DataSource>();
-    if (data.sequences != null) list.add(data.sequences);
-    if (data.comparative != null) list.add(data.comparative);
-    if (data.motifs != null && data.motifs instanceof MotifDataSource)  {
-      list.add((MotifDataSource) data.motifs);
-    }
-    if (data.background != null) list.add(data.background);
-    return list;
-  }
-
-  @Override
-  protected void cleanUp(Data data) {
-    if (data.sequences != null) {
-      if (!data.sequences.getFile().delete()) {
-        logger.log(Level.WARNING, "Unable to delete temporary file " +
-            data.sequences.getFile());
-      }
-    }
-    if (data.comparative != null) {
-      if (!data.comparative.getFile().delete()) {
-        logger.log(Level.WARNING, "Unable to delete temporary file " +
-            data.comparative.getFile());
-      }
-    }
-    if (data.motifs != null && data.motifs instanceof MotifDataSource) {
-      if (!((MotifDataSource) data.motifs).getFile().delete()) {
-        logger.log(Level.WARNING, "Unable to delete temporary file " +
-            ((MotifDataSource) data.motifs).getFile());
-      }
-    }
-    if (data.background != null) {
-      if (!data.background.getFile().delete()) {
-        logger.log(Level.WARNING, "Unable to delete temporary file " +
-            data.background.getFile());
-      }
-    }
   }
 }
 

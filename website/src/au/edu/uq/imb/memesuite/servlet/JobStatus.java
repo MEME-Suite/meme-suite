@@ -7,8 +7,9 @@ import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 
 import edu.sdsc.nbcr.opal.AppServicePortType;
+import edu.sdsc.nbcr.opal.FaultType;
 import edu.sdsc.nbcr.opal.StatusOutputType;
-import org.apache.axis.types.URI;
+import org.globus.gram.GramJob;
 
 import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
@@ -17,9 +18,9 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.HttpURLConnection;
-import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLConnection;
+import java.rmi.RemoteException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -65,24 +66,108 @@ public class JobStatus extends HttpServlet {
   @Override
   protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
     HTMLSub page = this.tmplStatus.toSub();
+    // info is not needed client side, so empty
+    page.empty("info");
+    // look up parameters
     String serviceName = req.getParameter("service");
     String jobId = req.getParameter("id");
-    if (serviceName != null && jobId != null) {
-      AppServicePortType app = WebUtils.getOpal(msp, serviceName);
-      StatusOutputType status = app.queryStatus(jobId);
-      String baseURL = status.getBaseURL().toString();
-      String fullURL = baseURL + (baseURL.endsWith("/") ? "" : "/") + "index.html";
-      page.set("service_name", serviceName);
-      page.set("job_id", jobId);
-      page.set("status_message", status.getMessage());
-      page.set("status_code", status.getCode());
-      if (urlExists(fullURL)) {
-        page.getSub("preview").set("url", fullURL);
+    // try to get info for service
+    HTMLTemplate servicesInfo = tmplStatus.getSubtemplate("info").getSubtemplate("service");
+    HTMLTemplate serviceInfo = (servicesInfo.containsSubtemplate(serviceName) ?
+        servicesInfo.getSubtemplate(serviceName) : null);
+    if (serviceInfo != null) {
+      // Yay, I've heard about this service!
+      // setup page header
+      page.empty("suite_header");
+      page.getSub("program_header").
+          set("title", serviceInfo.getSubtemplate("title")).
+          set("subtitle", serviceInfo.getSubtemplate("subtitle")).
+          set("logo", serviceInfo.getSubtemplate("logo")).
+          set("alt", serviceInfo.getSubtemplate("alt"));
+      page.set("service", serviceName);
+
+      // see if we can discover information about the job
+      StatusOutputType status = null;
+      if (jobId != null) {
+        try {
+          AppServicePortType app = WebUtils.getOpal(msp, serviceName);
+          status = app.queryStatus(jobId);
+        } catch (RemoteException e) { /* ignore */  }
+      }
+      if (status != null) {
+        // Yay, I know about this job!
+        page.set("id", jobId);
+        // determine the path to the index
+        String baseURL = status.getBaseURL().toString();
+        String fullURL = baseURL + (baseURL.endsWith("/") ? "" : "/") + "index.html";
+        // check to see if we need to refresh the page
+        if (status.getCode() == GramJob.STATUS_DONE ||
+            status.getCode() == GramJob.STATUS_FAILED) {
+          // don't refresh
+          page.empty("refresh");
+        } else {
+          // refresh every 20 seconds
+          page.getSub("refresh").set("service", serviceName).set("id", jobId).
+              set("time", 20);
+        }
+        // set the message to display
+        HTMLSub message;
+        switch (status.getCode()) {
+          case GramJob.STATUS_UNSUBMITTED:
+          case GramJob.STATUS_PENDING:
+          case GramJob.STATUS_STAGE_IN:
+            message = tmplStatus.getSubtemplate("info").
+                getSubtemplate("pending").toSub();
+            break;
+          case GramJob.STATUS_ACTIVE:
+          case GramJob.STATUS_STAGE_OUT:
+            message = tmplStatus.getSubtemplate("info").
+                getSubtemplate("active").toSub();
+            break;
+          case GramJob.STATUS_SUSPENDED:
+            message = tmplStatus.getSubtemplate("info").
+                getSubtemplate("suspended").toSub();
+            break;
+          case GramJob.STATUS_FAILED:
+            message = tmplStatus.getSubtemplate("info").
+                getSubtemplate("failed").toSub();
+            break;
+          case GramJob.STATUS_DONE:
+            message = tmplStatus.getSubtemplate("info").
+                getSubtemplate("done").toSub();
+            break;
+          default:
+            message = tmplStatus.getSubtemplate("info").
+                getSubtemplate("unknown").toSub();
+        }
+        if (message.contains("title")) {
+          message.set("title", serviceInfo.getSubtemplate("title"));
+        }
+        page.set("message", message);
+        // tell the javascript what the status code was
+        page.set("status", status.getCode());
+        // display the output index if it has been created
+        if (urlExists(fullURL)) {
+          page.getSub("preview").set("url", fullURL);
+        } else {
+          page.empty("preview");
+          page.set("expanded", "expanded");
+        }
       } else {
+        // don't know about this job!
+        page.empty("refresh");
+        page.set("message",
+            tmplStatus.getSubtemplate("info").getSubtemplate("expired"));
+        page.set("status", -1);
         page.empty("preview");
       }
     } else {
-      page.set("status_code", -1);
+      // don't know about this service!
+      page.empty("program_header");
+      page.empty("refresh");
+      page.set("message",
+          tmplStatus.getSubtemplate("info").getSubtemplate("expired"));
+      page.set("status", -1);
       page.empty("preview");
     }
     resp.setContentType("text/html");

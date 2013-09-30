@@ -1,6 +1,8 @@
 package au.edu.uq.imb.memesuite.data;
 
-public interface MotifInfo {
+import au.edu.uq.imb.memesuite.util.JsonWr;
+
+public interface MotifInfo extends JsonWr.JsonValue {
   Alphabet getAlphabet();
   int getMotifCount();
   int getTotalCols();

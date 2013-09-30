@@ -5,6 +5,7 @@ import au.edu.uq.imb.memesuite.db.SequenceDB;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.*;
 import au.edu.uq.imb.memesuite.util.FileCoord;
+import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import java.io.*;
 import java.util.*;
@@ -30,11 +31,92 @@ public class Mast extends SubmitJob<Mast.Data> {
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.mast");
   
-  protected static class Data {
+  protected class Data extends SubmitJob.JobData {
     public String email;
     public String description;
     public MotifDataSource motifs;
     public SequenceInfo sequences;
+
+
+    @Override
+    public String getUserEmail() {
+      return email;
+    }
+  
+    @Override
+    public String getUserDescription() {
+      return description;  // generated code
+    }
+  
+    @Override
+    public HTMLSub generateMessage() {
+      return tmplVerify.toSub(); //TODO stub
+    }
+  
+    @Override
+    public String generateCommand() {
+  
+  //    mast_webservice [options] <motifs file> [<sequence database>]
+  //
+  //      Options:
+  //        -dna              search nucleotide database with protein motifs
+  //        -seqp             Scale motif display threshold by sequence length
+  //        -comp             Use individual sequence composition in E-value and p-value calculation
+  //        -sep              treat the rc strand as a seperate sequence; not compatible with -norc
+  //        -norc             don't process the rc strand; not compatible with -sep
+  //        -ev <thresh>      display sequences with evalue below this threshold
+  //        -mev <thresh>     Ignore motifs with evalue above this threshold
+  //        -upload_db <file> uploaded sequence database
+  //        -df <name>        Name to show for sequence database; underscores are converted to spaces
+  //        -help             brief help message
+  
+  
+      StringBuilder args = new StringBuilder();
+      if (sequences instanceof SequenceDB) {
+        addArgs(args, "-df", escapeOpal(((SequenceDB) sequences).getSequenceName()));
+      } else {
+        addArgs(args, "-upload_db", ((SequenceDataSource) sequences).getName());
+      }
+      addArgs(args, motifs.getName());
+      if (sequences instanceof SequenceDB) {
+        addArgs(args, ((SequenceDB) sequences).getSequenceName());
+      }
+      return args.toString();
+    }
+  
+    @Override
+    public List<DataSource> getFileSources() {
+      ArrayList<DataSource> list = new ArrayList<DataSource>();
+      if (motifs != null) list.add(motifs);
+      if (sequences != null && sequences instanceof SequenceDataSource) {
+        list.add((SequenceDataSource) sequences);
+      }
+      return list;
+    }
+  
+    @Override
+    public void cleanUp() {
+      if (sequences != null && sequences instanceof SequenceDataSource) {
+        if (!((SequenceDataSource) sequences).getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              ((SequenceDataSource) sequences).getFile());
+        }
+      }
+      if (motifs != null) {
+        if (!motifs.getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              motifs.getFile());
+        }
+      }
+    }
+
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.startArray();
+      out.value(motifs);
+      out.value(sequences);
+      out.endArray();
+    }
   }
 
   public Mast() {
@@ -97,77 +179,5 @@ public class Mast extends SubmitJob<Mast.Data> {
     data.sequences = sequences.getSequences(spec, sequencesName, request, feedback);
 
     return data;
-  }
-
-  @Override
-  protected String getUserEmail(Data data) {
-    return data.email;
-  }
-
-  @Override
-  protected String getUserDescription(Data data) {
-    return data.description;  // generated code
-  }
-
-  @Override
-  protected HTMLSub generateMessage(Data data) {
-    return this.tmplVerify.toSub(); //TODO stub
-  }
-
-  @Override
-  protected String generateCommand(Data data) {
-
-//    mast_webservice [options] <motifs file> [<sequence database>]
-//
-//      Options:
-//        -dna              search nucleotide database with protein motifs
-//        -seqp             Scale motif display threshold by sequence length
-//        -comp             Use individual sequence composition in E-value and p-value calculation
-//        -sep              treat the rc strand as a seperate sequence; not compatible with -norc
-//        -norc             don't process the rc strand; not compatible with -sep
-//        -ev <thresh>      display sequences with evalue below this threshold
-//        -mev <thresh>     Ignore motifs with evalue above this threshold
-//        -upload_db <file> uploaded sequence database
-//        -df <name>        Name to show for sequence database; underscores are converted to spaces
-//        -help             brief help message
-
-
-    StringBuilder args = new StringBuilder();
-    if (data.sequences instanceof SequenceDB) {
-      addArgs(args, "-df", escapeOpal(((SequenceDB) data.sequences).getSequenceName()));
-    } else {
-      addArgs(args, "-upload_db", ((SequenceDataSource) data.sequences).getName());
-    }
-    addArgs(args, data.motifs.getName());
-    if (data.sequences instanceof SequenceDB) {
-      addArgs(args, ((SequenceDB) data.sequences).getSequenceName());
-    }
-    return args.toString();
-  }
-
-  @Override
-  protected List<DataSource> getFileSources(Data data) {
-    ArrayList<DataSource> list = new ArrayList<DataSource>();
-    if (data.motifs != null) list.add(data.motifs);
-    if (data.sequences != null && data.sequences instanceof SequenceDataSource) {
-      list.add((SequenceDataSource) data.sequences);
-    }
-    return list;
-  }
-
-  @Override
-  protected void cleanUp(Data data) {
-    if (data.sequences != null && data.sequences instanceof SequenceDataSource) {
-      if (!((SequenceDataSource) data.sequences).getFile().delete()) {
-        logger.log(Level.WARNING, "Unable to delete temporary file " +
-            ((SequenceDataSource) data.sequences).getFile());
-      }
-    }
-    if (data.motifs != null) {
-      if (!data.motifs.getFile().delete()) {
-        logger.log(Level.WARNING, "Unable to delete temporary file " +
-            data.motifs.getFile());
-      }
-    }
   }
 }

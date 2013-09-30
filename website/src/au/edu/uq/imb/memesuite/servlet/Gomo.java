@@ -7,6 +7,7 @@ import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.util.FileCoord;
+import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import java.io.*;
 import java.util.*;
@@ -33,7 +34,7 @@ public class Gomo extends SubmitJob<Gomo.Data> {
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.gomo");
   
-  protected static class Data {
+  protected class Data extends SubmitJob.JobData {
     public String email;
     public String description;
     public MotifDataSource motifs;
@@ -41,6 +42,73 @@ public class Gomo extends SubmitJob<Gomo.Data> {
     public Double threshold;
     public Integer shuffleRounds;
     public boolean multiGenome;
+
+
+    @Override
+    public String getUserEmail() {
+      return email;
+    }
+  
+    @Override
+    public String getUserDescription() {
+      return description;
+    }
+  
+    @Override
+    public HTMLSub generateMessage() {
+      return tmplVerify.toSub(); //TODO stub
+    }
+  
+    @Override
+    public String generateCommand() {
+  //    gomo_webservice [options] <motif> <GO map> (<sequences> <background>)+
+  //
+  //      Options:
+  //        -shuffle_scores <times> shuffle scores
+  //        -t <threshold>          q-value threshold
+  //        -help                   brief help message
+  //
+  //      Files present in the server gomo databases can be specified by appending 'db/'
+  //      to the file name.
+      StringBuilder args = new StringBuilder();
+      if (shuffleRounds != null) addArgs(args, "-shuffle_scores", shuffleRounds);
+      if (threshold != null) addArgs(args, "-t", threshold);
+      addArgs(args, motifs.getName());
+      addArgs(args, "db/" + gomoSequences.getGoMapFileName());
+      addArgs(args, "db/" + gomoSequences.getSequenceFileName());
+      addArgs(args, "db/" + gomoSequences.getBackgroundFileName());
+      if (multiGenome) {
+        for (GomoDBSecondary secondary : gomoSequences.getSecondaries()) {
+          addArgs(args, "db/" + secondary.getSequenceFileName());
+          addArgs(args, "db/" + secondary.getBackgroundFileName());
+        }
+      }
+      return args.toString();
+    }
+  
+    @Override
+    public List<DataSource> getFileSources() {
+      ArrayList<DataSource> list = new ArrayList<DataSource>();
+      if (motifs != null) list.add(motifs);
+      return list;
+    }
+  
+    @Override
+    public void cleanUp() {
+      if (motifs != null) {
+        if (!motifs.getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              motifs.getFile());
+        }
+      }
+    }
+
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.startArray();
+      out.value(motifs);
+      out.endArray();
+    }
   }
 
   public Gomo() {
@@ -99,65 +167,6 @@ public class Gomo extends SubmitJob<Gomo.Data> {
     data.shuffleRounds = paramInteger(feedback, "shuffle rounds", request, "shuffle_rounds", 1, null, 10);
     data.multiGenome = paramBool(request, "multi_genome");
     return data;
-  }
-
-  @Override
-  protected String getUserEmail(Data data) {
-    return data.email;
-  }
-
-  @Override
-  protected String getUserDescription(Data data) {
-    return data.description;
-  }
-
-  @Override
-  protected HTMLSub generateMessage(Data data) {
-    return this.tmplVerify.toSub(); //TODO stub
-  }
-
-  @Override
-  protected String generateCommand(Data data) {
-//    gomo_webservice [options] <motif> <GO map> (<sequences> <background>)+
-//
-//      Options:
-//        -shuffle_scores <times> shuffle scores
-//        -t <threshold>          q-value threshold
-//        -help                   brief help message
-//
-//      Files present in the server gomo databases can be specified by appending 'db/'
-//      to the file name.
-    StringBuilder args = new StringBuilder();
-    if (data.shuffleRounds != null) addArgs(args, "-shuffle_scores", data.shuffleRounds);
-    if (data.threshold != null) addArgs(args, "-t", data.threshold);
-    addArgs(args, data.motifs.getName());
-    addArgs(args, "db/" + data.gomoSequences.getGoMapFileName());
-    addArgs(args, "db/" + data.gomoSequences.getSequenceFileName());
-    addArgs(args, "db/" + data.gomoSequences.getBackgroundFileName());
-    if (data.multiGenome) {
-      for (GomoDBSecondary secondary : data.gomoSequences.getSecondaries()) {
-        addArgs(args, "db/" + secondary.getSequenceFileName());
-        addArgs(args, "db/" + secondary.getBackgroundFileName());
-      }
-    }
-    return args.toString();
-  }
-
-  @Override
-  protected List<DataSource> getFileSources(Data data) {
-    ArrayList<DataSource> list = new ArrayList<DataSource>();
-    if (data.motifs != null) list.add(data.motifs);
-    return list;
-  }
-
-  @Override
-  protected void cleanUp(Data data) {
-    if (data.motifs != null) {
-      if (!data.motifs.getFile().delete()) {
-        logger.log(Level.WARNING, "Unable to delete temporary file " +
-            data.motifs.getFile());
-      }
-    }
   }
 }
 

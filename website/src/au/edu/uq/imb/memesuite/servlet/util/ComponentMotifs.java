@@ -30,7 +30,8 @@ public class ComponentMotifs extends PageComponent {
   private MotifDBList db;
   private EnumSet<Alphabet> alphabets;
   private String prefix;
-  private String description;
+  private String fieldName;
+  private String fieldDescription;
   private HTMLTemplate title;
   private HTMLTemplate subtitle;
   private boolean loadDBs;
@@ -50,7 +51,8 @@ public class ComponentMotifs extends PageComponent {
     this.db = db;
     tmplMotifs = cache.loadAndCache("/WEB-INF/templates/component_motifs.tmpl");
     prefix = getText(info, "prefix", "motifs");
-    description = getText(info, "description", "motifs");
+    fieldName = getText(info, "description", "motifs");
+    fieldDescription = getText(info, "long_description", "A set of MEME formatted motifs.");
     title = getTemplate(info, "title", null);
     subtitle = getTemplate(info, "subtitle", null);
     alphabets = getEnums(info, "alphabets", Alphabet.class, EnumSet.allOf(Alphabet.class));
@@ -124,6 +126,12 @@ public class ComponentMotifs extends PageComponent {
     return this.tmplMotifs.getSubtemplate("help").toSub();
   }
 
+  private String cap(String input) {
+    return (input.length() == 0 ?
+        input :
+        input.substring(0,1).toUpperCase() + input.substring(1));
+  }
+
   public MotifInfo getMotifs(FileCoord.Name name, HttpServletRequest request,
       FeedbackHandler feedback) throws ServletException, IOException {
     // determine the source
@@ -132,7 +140,7 @@ public class ComponentMotifs extends PageComponent {
       // get the reader from the part and use the file name if possible
       Part part = request.getPart(prefix + "_" + source);
       if (part == null || part.getSize() == 0) {
-        feedback.whine("No " + description + " provided.");
+        feedback.whine("No " + fieldName + " provided.");
         return null; // no sequences submitted
       }
       if (source.equals("file")) name.setOriginalName(getPartFilename(part));
@@ -156,7 +164,7 @@ public class ComponentMotifs extends PageComponent {
         try {in.close();} finally {in = null;}
         statistics = MotifValidator.validate(file);
         if (statistics == null) {
-          feedback.whine("The " + description + " did not pass validation.");
+          feedback.whine("The " + fieldName + " did not pass validation.");
         }
         success = (statistics != null);
       } finally {
@@ -169,7 +177,7 @@ public class ComponentMotifs extends PageComponent {
           }
         }
       }
-      if (success) return new MotifDataSource(file, name, statistics);
+      if (success) return new MotifDataSource(file, name, statistics, cap(fieldName), fieldDescription);
       return null;
     } else {
       Matcher m = DB_ID_PATTERN.matcher(source);
@@ -184,7 +192,7 @@ public class ComponentMotifs extends PageComponent {
         throw new ServletException(e);
       }
       try {
-        return  db.getMotifListing(dbId);
+        return  db.getMotifListing(dbId, cap(fieldName), fieldDescription);
       } catch (SQLException e) {
         throw new ServletException(e);
       }

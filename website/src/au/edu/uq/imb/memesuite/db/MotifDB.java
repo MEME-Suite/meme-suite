@@ -2,12 +2,16 @@ package au.edu.uq.imb.memesuite.db;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.data.MotifInfo;
+import au.edu.uq.imb.memesuite.util.JsonWr;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Collections;
 
 public class MotifDB implements MotifInfo {
+  private String fieldName;
+  private String fieldDescription;
   private String name;
   private String description;
   private List<MotifDBFile> files;
@@ -18,7 +22,10 @@ public class MotifDB implements MotifInfo {
   private int maxCols;
   private double standardDeviationCols;
 
-  public MotifDB(String name, String description, List<MotifDBFile> files) {
+  public MotifDB(String name, String description, List<MotifDBFile> files,
+      String fieldName, String fieldDescription) {
+    this.fieldName = fieldName;
+    this.fieldDescription = fieldDescription;
     this.name = name;
     this.description = description;
     this.files = Collections.unmodifiableList(new ArrayList<MotifDBFile>(files));
@@ -41,6 +48,7 @@ public class MotifDB implements MotifInfo {
       sumVariance += Math.pow(file.getStandardDeviationCols(), 2);
     }
     standardDeviationCols = Math.pow(sumVariance, 0.5);
+
   }
 
   public String getName() {
@@ -88,6 +96,24 @@ public class MotifDB implements MotifInfo {
   @Override
   public double getStandardDeviationCols() {
     return standardDeviationCols;
+  }
+
+  @Override
+  public void outputJson(JsonWr out) throws IOException {
+    out.startObject();
+    out.property("type", "motif");
+    out.property("name", fieldName);
+    out.property("description", fieldDescription);
+    out.property("source", "db");
+    out.property("db_name", getName());
+    out.property("db_description", getDescription());
+    out.property("alphabet", getAlphabet().name());
+    out.property("count", getMotifCount());
+    out.property("min", getMinCols());
+    out.property("max", getMaxCols());
+    out.property("avg", getAverageCols());
+    out.property("total", getTotalCols());
+    out.endObject();
   }
 }
 

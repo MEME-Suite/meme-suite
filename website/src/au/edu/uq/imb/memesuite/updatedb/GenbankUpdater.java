@@ -1,6 +1,7 @@
 package au.edu.uq.imb.memesuite.updatedb;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.util.JsonWr;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPFile;
@@ -366,6 +367,11 @@ public class GenbankUpdater extends SequenceUpdater {
       return seqStdDLen;
     }
 
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.value((JsonWr.JsonValue)null);
+    }
+
     private class RemoteSource implements FtpSource {
       private int ordinal;
       private String name;
@@ -431,4 +437,5 @@ public class GenbankUpdater extends SequenceUpdater {
       }
     }
   }
+
 }

@@ -7,6 +7,7 @@ import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.util.FileCoord;
+import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import java.io.*;
 import java.util.*;
@@ -36,7 +37,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.memechip");
   
-  protected static class Data {
+  protected class Data extends SubmitJob.JobData {
     public String email;
     public String description;
     public SequenceDataSource sequences;
@@ -61,6 +62,131 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     double centrimoOptEThresh;
     boolean centrimoOptLocal;
     boolean centrimoOptStoreIds;
+    
+    
+    @Override
+    public String getUserEmail() {
+      return email;
+    }
+  
+    @Override
+    public String getUserDescription() {
+      return description;  // generated code
+    }
+  
+    @Override
+    public HTMLSub generateMessage() {
+      return tmplVerify.toSub(); //TODO stub
+    }
+  
+    @Override
+    public String generateCommand() {
+  //    meme-chip_webservice [options] <sequences file> <motif databases>
+  //
+  //      Options:
+  //        -upmotif <file>             uploaded motifs
+  //        -bfile <bg file>            specifiy a background file
+  //        -norc                       search the given strand only.
+  //        -help                       brief help message
+  //
+  //      MEME Specific Options:
+  //        -meme-mod [oops|zoops|anr]  sites used in a single sequence
+  //        -meme-minw <num>            minimum motif width
+  //        -meme-maxw <num>            maximum motif width
+  //        -meme-nmotifs <num>         maximum number of motifs to find
+  //        -meme-minsites <num>        minimum number of sites per motif
+  //        -meme-maxsites <num>        maximum number of sites per motif
+  //        -meme-pal                   look for palindromes only
+  //
+  //      DREME Specific Options:
+  //        -dreme-e <num>              maximum motif E-value
+  //        -dreme-m <num>              maximum number of motifs to find
+  //
+  //      CentriMo Specific Options:
+  //        -centrimo-local             compute enrichment of all regions (not only central)
+  //        -centrimo-score <num>       minimum match score
+  //        -centrimo-maxreg <num>      maximum central enrichment region
+  //        -centrimo-ethresh <num>     threshold for reporting enrichment
+  //        -centrimo-noseq             don't store sequence ids in output
+      StringBuilder args = new StringBuilder();
+      if (motifs instanceof MotifDataSource) {
+        addArgs(args, "-upmotif", ((MotifDataSource) motifs).getName());
+      }
+      if (background != null) {
+        addArgs(args, "-bfile", background.getName());
+      }
+      if (norc) addArgs(args, "-norc");
+      // MEME specific arguments
+      addArgs(args, "-meme-mod", memeOptMode);
+      addArgs(args, "-meme-minw", memeOptMinW);
+      addArgs(args, "-meme-maxw", memeOptMaxW);
+      addArgs(args, "-meme-nmotifs", memeOptNMotifs);
+      if (memeOptMinSites != null) addArgs(args, "-meme-minsites", memeOptMinSites);
+      if (memeOptMaxSites != null) addArgs(args, "-meme-maxsites", memeOptMaxSites);
+      if (memeOptPal) addArgs(args, "-meme-pal");
+      // DREME specific options
+      addArgs(args, "-dreme-e", dremeOptE);
+      if (dremeOptM != null) addArgs(args, "-dreme-m", dremeOptM);
+      // CentriMo specific options
+      if (centrimoOptLocal) addArgs(args, "-centrimo-local");
+      addArgs(args, "-centrimo-score", centrimoOptScore);
+      if (centrimoOptMaxReg != null) addArgs(args, "-centrimo-maxreg", centrimoOptMaxReg);
+      addArgs(args, "-centrimo-ethresh", centrimoOptEThresh);
+      if (!centrimoOptStoreIds) addArgs(args, "-centrimo-noseq");
+      // sequences
+      addArgs(args, sequences.getName());
+      // motif databases
+      if (motifs instanceof MotifDB) {
+        for (MotifDBFile dbFile : ((MotifDB) motifs).getMotifFiles()) {
+          addArgs(args, dbFile.getFileName());
+        }
+      }
+      return args.toString();
+    }
+  
+    @Override
+    public List<DataSource> getFileSources() {
+      ArrayList<DataSource> list = new ArrayList<DataSource>();
+      list.add(sequences);
+      if (motifs instanceof MotifDataSource) {
+        list.add((MotifDataSource) motifs);
+      }
+      if (background != null) {
+        list.add(background);
+      }
+      return list;
+    }
+  
+    @Override
+    public void cleanUp() {
+      if (sequences != null) {
+        if (!sequences.getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              sequences.getFile());
+        }
+      }
+      if (motifs != null && motifs instanceof MotifDataSource) {
+        if (!((MotifDataSource) motifs).getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              ((MotifDataSource) motifs).getFile());
+        }
+      }
+      if (background != null) {
+        if (!background.getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              background.getFile());
+        }
+      }
+    }
+
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.startArray();
+      out.value(sequences);
+      if (background != null) out.value(background);
+      //TODO
+      out.endArray();
+    }
   }
 
   public Memechip() {
@@ -127,7 +253,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     data.sequences = (SequenceDataSource)sequences.getSequences(spec, sequencesName, request, feedback);
     // get the universal options
     data.norc = paramBool(request, "norc");
-    data.background = paramFile(request, "bfile", backgroundName);
+    data.background = paramBg(request, "bfile", backgroundName);
     // get the MEME options
     data.memeOptMode = paramChoice(request, "meme_dist", "zoops", "oops", "anr");
     data.memeOptNMotifs = paramInteger(feedback, "MEME number of motifs", request, "meme_nmotifs", 1, null, 3);
@@ -170,119 +296,5 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     return data;
   }
 
-  @Override
-  protected String getUserEmail(Data data) {
-    return data.email;
-  }
-
-  @Override
-  protected String getUserDescription(Data data) {
-    return data.description;  // generated code
-  }
-
-  @Override
-  protected HTMLSub generateMessage(Data data) {
-    return this.tmplVerify.toSub(); //TODO stub
-  }
-
-  @Override
-  protected String generateCommand(Data data) {
-//    meme-chip_webservice [options] <sequences file> <motif databases>
-//
-//      Options:
-//        -upmotif <file>             uploaded motifs
-//        -bfile <bg file>            specifiy a background file
-//        -norc                       search the given strand only.
-//        -help                       brief help message
-//
-//      MEME Specific Options:
-//        -meme-mod [oops|zoops|anr]  sites used in a single sequence
-//        -meme-minw <num>            minimum motif width
-//        -meme-maxw <num>            maximum motif width
-//        -meme-nmotifs <num>         maximum number of motifs to find
-//        -meme-minsites <num>        minimum number of sites per motif
-//        -meme-maxsites <num>        maximum number of sites per motif
-//        -meme-pal                   look for palindromes only
-//
-//      DREME Specific Options:
-//        -dreme-e <num>              maximum motif E-value
-//        -dreme-m <num>              maximum number of motifs to find
-//
-//      CentriMo Specific Options:
-//        -centrimo-local             compute enrichment of all regions (not only central)
-//        -centrimo-score <num>       minimum match score
-//        -centrimo-maxreg <num>      maximum central enrichment region
-//        -centrimo-ethresh <num>     threshold for reporting enrichment
-//        -centrimo-noseq             don't store sequence ids in output
-    StringBuilder args = new StringBuilder();
-    if (data.motifs instanceof MotifDataSource) {
-      addArgs(args, "-upmotif", ((MotifDataSource) data.motifs).getName());
-    }
-    if (data.background != null) {
-      addArgs(args, "-bfile", data.background.getName());
-    }
-    if (data.norc) addArgs(args, "-norc");
-    // MEME specific arguments
-    addArgs(args, "-meme-mod", data.memeOptMode);
-    addArgs(args, "-meme-minw", data.memeOptMinW);
-    addArgs(args, "-meme-maxw", data.memeOptMaxW);
-    addArgs(args, "-meme-nmotifs", data.memeOptNMotifs);
-    if (data.memeOptMinSites != null) addArgs(args, "-meme-minsites", data.memeOptMinSites);
-    if (data.memeOptMaxSites != null) addArgs(args, "-meme-maxsites", data.memeOptMaxSites);
-    if (data.memeOptPal) addArgs(args, "-meme-pal");
-    // DREME specific options
-    addArgs(args, "-dreme-e", data.dremeOptE);
-    if (data.dremeOptM != null) addArgs(args, "-dreme-m", data.dremeOptM);
-    // CentriMo specific options
-    if (data.centrimoOptLocal) addArgs(args, "-centrimo-local");
-    addArgs(args, "-centrimo-score", data.centrimoOptScore);
-    if (data.centrimoOptMaxReg != null) addArgs(args, "-centrimo-maxreg", data.centrimoOptMaxReg);
-    addArgs(args, "-centrimo-ethresh", data.centrimoOptEThresh);
-    if (!data.centrimoOptStoreIds) addArgs(args, "-centrimo-noseq");
-    // sequences
-    addArgs(args, data.sequences.getName());
-    // motif databases
-    if (data.motifs instanceof MotifDB) {
-      for (MotifDBFile dbFile : ((MotifDB) data.motifs).getMotifFiles()) {
-        addArgs(args, dbFile.getFileName());
-      }
-    }
-    return args.toString();
-  }
-
-  @Override
-  protected List<DataSource> getFileSources(Data data) {
-    ArrayList<DataSource> list = new ArrayList<DataSource>();
-    list.add(data.sequences);
-    if (data.motifs instanceof MotifDataSource) {
-      list.add((MotifDataSource) data.motifs);
-    }
-    if (data.background != null) {
-      list.add(data.background);
-    }
-    return list;
-  }
-
-  @Override
-  protected void cleanUp(Data data) {
-    if (data.sequences != null) {
-      if (!data.sequences.getFile().delete()) {
-        logger.log(Level.WARNING, "Unable to delete temporary file " +
-            data.sequences.getFile());
-      }
-    }
-    if (data.motifs != null && data.motifs instanceof MotifDataSource) {
-      if (!((MotifDataSource) data.motifs).getFile().delete()) {
-        logger.log(Level.WARNING, "Unable to delete temporary file " +
-            ((MotifDataSource) data.motifs).getFile());
-      }
-    }
-    if (data.background != null) {
-      if (!data.background.getFile().delete()) {
-        logger.log(Level.WARNING, "Unable to delete temporary file " +
-            data.background.getFile());
-      }
-    }
-  }
 }
 

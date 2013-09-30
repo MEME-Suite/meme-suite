@@ -3,6 +3,7 @@ package au.edu.uq.imb.memesuite.updatedb;
 import RSATWS.*;
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.data.SequenceInfo;
+import au.edu.uq.imb.memesuite.util.JsonWr;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
 import org.sqlite.SQLiteDataSource;
 
@@ -192,7 +193,7 @@ public class RsatUpdater extends SequenceUpdater {
     }
   }
 
-  private static class RsatSource implements Source, SequenceInfo {
+  private static class RsatSource implements Source {
     private String organism;
     private int start;
     private int end;
@@ -348,6 +349,11 @@ public class RsatUpdater extends SequenceUpdater {
     @Override
     public double getStandardDeviationLength() {
       return seqStdDLen;
+    }
+
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.value((JsonWr.JsonValue)null);
     }
   }
 }

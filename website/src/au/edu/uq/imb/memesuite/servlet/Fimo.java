@@ -1,14 +1,12 @@
 package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.data.*;
-import au.edu.uq.imb.memesuite.db.MotifDBList;
 import au.edu.uq.imb.memesuite.db.SequenceDB;
-import au.edu.uq.imb.memesuite.db.SequenceDBList;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
-import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import au.edu.uq.imb.memesuite.util.FileCoord;
+import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import java.io.*;
 import java.util.*;
@@ -18,8 +16,6 @@ import java.util.logging.Logger;
 import javax.activation.DataSource;
 import javax.servlet.*;
 import javax.servlet.http.*;
-
-import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
 
 public class Fimo extends SubmitJob<Fimo.Data> {
@@ -35,13 +31,85 @@ public class Fimo extends SubmitJob<Fimo.Data> {
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.fimo");
   
-  protected static class Data {
+  protected class Data extends SubmitJob.JobData {
     public String email;
     public String description;
     public MotifDataSource motifs;
     public SequenceInfo sequences;
     public double pthresh;
     public boolean norc;
+
+
+    @Override
+    public String getUserEmail() {
+      return email;
+    }
+  
+    @Override
+    public String getUserDescription() {
+      return description;  // generated code
+    }
+  
+    @Override
+    public HTMLSub generateMessage() {
+      return tmplVerify.toSub(); //TODO stub
+    }
+  
+    @Override
+    public String generateCommand() {
+  //    fimo_webservice [options] <motifs> <db seqs>
+  //
+  //      Options:
+  //        -upseqs <file>    uploaded sequences
+  //        -pvthresh <pv>    output p-value threshold
+  //        -norc             scan given strand only
+  //        -help             brief help message
+      StringBuilder args = new StringBuilder();
+      if (sequences instanceof SequenceDataSource) {
+        addArgs(args, "-upseqs", ((SequenceDataSource) sequences).getName());
+      }
+      addArgs(args, "-pvthresh", pthresh);
+      if (norc) addArgs(args, "-norc");
+      addArgs(args, motifs.getName());
+      if (sequences instanceof SequenceDB) {
+        addArgs(args, ((SequenceDB) sequences).getSequenceName());
+      }
+      return args.toString();
+    }
+  
+    @Override
+    public List<DataSource> getFileSources() {
+      ArrayList<DataSource> list = new ArrayList<DataSource>();
+      if (motifs != null) list.add(motifs);
+      if (sequences != null && sequences instanceof SequenceDataSource) {
+        list.add((SequenceDataSource) sequences);
+      }
+      return list;
+    }
+  
+    @Override
+    public void cleanUp() {
+      if (sequences != null && sequences instanceof SequenceDataSource) {
+        if (!((SequenceDataSource) sequences).getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              ((SequenceDataSource) sequences).getFile());
+        }
+      }
+      if (motifs != null) {
+        if (!motifs.getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              motifs.getFile());
+        }
+      }
+    }
+
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.startArray();
+      out.value(motifs);
+      //TODO
+      out.endArray();
+    }
   }
 
   public Fimo() {
@@ -104,69 +172,6 @@ public class Fimo extends SubmitJob<Fimo.Data> {
     data.pthresh = 1e-4;
     data.norc = false;
     return data;
-  }
-
-  @Override
-  protected String getUserEmail(Data data) {
-    return data.email;
-  }
-
-  @Override
-  protected String getUserDescription(Data data) {
-    return data.description;  // generated code
-  }
-
-  @Override
-  protected HTMLSub generateMessage(Data data) {
-    return this.tmplVerify.toSub(); //TODO stub
-  }
-
-  @Override
-  protected String generateCommand(Data data) {
-//    fimo_webservice [options] <motifs> <db seqs>
-//
-//      Options:
-//        -upseqs <file>    uploaded sequences
-//        -pvthresh <pv>    output p-value threshold
-//        -norc             scan given strand only
-//        -help             brief help message
-    StringBuilder args = new StringBuilder();
-    if (data.sequences instanceof SequenceDataSource) {
-      addArgs(args, "-upseqs", ((SequenceDataSource) data.sequences).getName());
-    }
-    addArgs(args, "-pvthresh", data.pthresh);
-    if (data.norc) addArgs(args, "-norc");
-    addArgs(args, data.motifs.getName());
-    if (data.sequences instanceof SequenceDB) {
-      addArgs(args, ((SequenceDB) data.sequences).getSequenceName());
-    }
-    return args.toString();
-  }
-
-  @Override
-  protected List<DataSource> getFileSources(Data data) {
-    ArrayList<DataSource> list = new ArrayList<DataSource>();
-    if (data.motifs != null) list.add(data.motifs);
-    if (data.sequences != null && data.sequences instanceof SequenceDataSource) {
-      list.add((SequenceDataSource) data.sequences);
-    }
-    return list;
-  }
-
-  @Override
-  protected void cleanUp(Data data) {
-    if (data.sequences != null && data.sequences instanceof SequenceDataSource) {
-      if (!((SequenceDataSource) data.sequences).getFile().delete()) {
-        logger.log(Level.WARNING, "Unable to delete temporary file " +
-            ((SequenceDataSource) data.sequences).getFile());
-      }
-    }
-    if (data.motifs != null) {
-      if (!data.motifs.getFile().delete()) {
-        logger.log(Level.WARNING, "Unable to delete temporary file " +
-            data.motifs.getFile());
-      }
-    }
   }
 }
 

@@ -20,14 +20,15 @@ import java.util.EnumSet;
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
 /**
- * TODO input description
+ * A component that is used for inputting FASTA sequences.
  */
 public class ComponentSequences extends PageComponent {
   private HTMLTemplate tmplSequences;
   private SequenceDBList db;
   private EnumSet<Alphabet> alphabets; //TODO pass to javascript somehow
   private String prefix;
-  private String description; // for feedback
+  private String fieldName; // for feedback
+  private String fieldDescription;
   private HTMLTemplate title;
   private HTMLTemplate subtitle;
   private String embedSeqs;
@@ -49,7 +50,8 @@ public class ComponentSequences extends PageComponent {
     this.db = db;
     tmplSequences = cache.loadAndCache("/WEB-INF/templates/component_sequences.tmpl");
     prefix = getText(info, "prefix", "sequences");
-    description = getText(info, "description", "sequences");
+    fieldName = getText(info, "description", "sequences");
+    fieldDescription = getText(info, "long_description", "A set of FASTA formatted sequences.");
     title = getTemplate(info, "title", null);
     subtitle = getTemplate(info, "subtitle", null);
     alphabets = getEnums(info, "alphabets", Alphabet.class, EnumSet.allOf(Alphabet.class));
@@ -114,35 +116,41 @@ public class ComponentSequences extends PageComponent {
     allowedAlphabets.retainAll(spec.getAllowedAlphabets());
     boolean ok = true;
     if (spec.getMinSeqs() > stats.getSequenceCount()) {
-      feedback.whine("Too few sequences for " + description);
+      feedback.whine("Too few sequences for " + fieldName);
       ok = false;
     } else if (spec.getMaxSeqs() != null && spec.getMaxSeqs() < stats.getSequenceCount()) {
-      feedback.whine("Too many sequences for " + description);
+      feedback.whine("Too many sequences for " + fieldName);
       ok = false;
     }
     if (spec.getMinLen() > stats.getMinLength()) {
       feedback.whine(
           "There are one or more sequences that are too short in the "
-          + description);
+          + fieldName);
       ok = false;
     }
     if (spec.getMaxLen() != null && spec.getMaxLen() < stats.getMaxLength()) {
       feedback.whine(
-          "There are one or more " + description + " that are too long");
+          "There are one or more " + fieldName + " that are too long");
       ok = false;
     }
     if (spec.getMaxTotal() != null && spec.getMaxTotal() < stats.getTotalLength()) {
       feedback.whine(
-          "The combined length of all the " + description + " is to long.");
+          "The combined length of all the " + fieldName + " is to long.");
       ok = false;
     }
     if (!allowedAlphabets.contains(stats.guessAlphabet())) {
       feedback.whine(
-          "The alphabet of the " + description + " seems to be " +
+          "The alphabet of the " + fieldName + " seems to be " +
           stats.guessAlphabet() + " but it is not one of the allowed alphabets");
       ok = false;
     }
     return ok;
+  }
+
+  private String cap(String input) {
+    return (input.length() == 0 ?
+        input :
+        input.substring(0,1).toUpperCase() + input.substring(1));
   }
 
   /**
@@ -183,7 +191,7 @@ public class ComponentSequences extends PageComponent {
       // get the reader from the part and use the file name if possible
       Part part = request.getPart(prefix + "_" + source);
       if (part == null || part.getSize() == 0) {
-        feedback.whine("No " + description + " provided.");
+        feedback.whine("No " + fieldName + " provided.");
         return null; // no sequences submitted
       }
       if (source.equals("file")) name.setOriginalName(getPartFilename(part));
@@ -197,7 +205,7 @@ public class ComponentSequences extends PageComponent {
         file = File.createTempFile("uploaded_sequences_", ".fa");
         file.deleteOnExit();
         out = new BufferedOutputStream(new FileOutputStream(file));
-        FeedbackFastaWriter handler = new FeedbackFastaWriter(feedback, description, out);
+        FeedbackFastaWriter handler = new FeedbackFastaWriter(feedback, fieldName, out);
         FastaParser.parse(in, handler);
         try {out.close();} finally {out = null;}
         try {in.close();} finally {in = null;}
@@ -213,7 +221,7 @@ public class ComponentSequences extends PageComponent {
           if (!file.delete()) file.deleteOnExit();
         }
       }
-      if (success) return new SequenceDataSource(file, name, statistics);
+      if (success) return new SequenceDataSource(file, name, statistics, cap(fieldName), fieldDescription);
       return null;
     } else { // database
       EnumSet<Alphabet> allowedAlphabets = EnumSet.copyOf(alphabets);
@@ -232,7 +240,7 @@ public class ComponentSequences extends PageComponent {
       // now get a sequence database that matches the listing, version and alphabet
       SequenceDB dbFile;
       try {
-        dbFile = db.getSequenceFile(listingId, edition, allowedAlphabets);
+        dbFile = db.getSequenceFile(listingId, edition, allowedAlphabets, cap(fieldName), fieldDescription);
       } catch (SQLException e) {
         throw new ServletException(e);
       }
@@ -248,7 +256,7 @@ public class ComponentSequences extends PageComponent {
           alphabetText.append(" or ");
           alphabetText.append(alphabetList[alphabetList.length - 1]);
         }
-          feedback.whine("There is no " + alphabetText + " variant of that database for the " + description);
+          feedback.whine("There is no " + alphabetText + " variant of that database for the " + fieldName);
       }
       return dbFile;
     }

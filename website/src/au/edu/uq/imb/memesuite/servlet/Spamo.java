@@ -6,13 +6,11 @@ import au.edu.uq.imb.memesuite.data.MotifInfo;
 import au.edu.uq.imb.memesuite.data.SequenceDataSource;
 import au.edu.uq.imb.memesuite.db.MotifDB;
 import au.edu.uq.imb.memesuite.db.MotifDBFile;
-import au.edu.uq.imb.memesuite.db.MotifDBList;
-import au.edu.uq.imb.memesuite.db.SequenceDBList;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
-import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import au.edu.uq.imb.memesuite.util.FileCoord;
+import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import java.io.*;
 import java.util.*;
@@ -39,7 +37,7 @@ public class Spamo extends SubmitJob<Spamo.Data> {
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.spamo");
   
-  protected static class Data {
+  protected class Data extends SubmitJob.JobData {
     public String email;
     public String description;
     public SequenceDataSource sequences;
@@ -47,6 +45,89 @@ public class Spamo extends SubmitJob<Spamo.Data> {
     public MotifInfo secondaries;
     public boolean dumpseqs;
     public Integer margin;
+
+
+    @Override
+    public String getUserEmail() {
+      return email;
+    }
+  
+    @Override
+    public String getUserDescription() {
+      return description;
+    }
+  
+    @Override
+    public HTMLSub generateMessage() {
+      return tmplVerify.toSub(); //TODO stub
+    }
+  
+    @Override
+    public String generateCommand() {
+  //    spamo_webservice [options] <sequences file> <primary motif> <secondary db patterns>
+  //
+  //      Options:
+  //        -uploaded <file>  file containing uploaded secondary motif database
+  //        -margin <margin>  margin parameter passed to spamo
+  //        -dumpseqs         dump the sequence matches to a file for each significant primary/secondary
+  //        -help             brief help message
+      StringBuilder args = new StringBuilder();
+      if (secondaries instanceof MotifDataSource) {
+        addArgs(args, "-uploaded", ((MotifDataSource) secondaries).getName());
+      }
+      if (margin != null) addArgs(args, "-margin", margin);
+      if (dumpseqs) addArgs(args, "-dumpseqs");
+      addArgs(args, sequences.getName());
+      addArgs(args, primary.getName());
+      if (secondaries instanceof MotifDB) {
+        for (MotifDBFile file : ((MotifDB) secondaries).getMotifFiles()) {
+          addArgs(args, file.getFileName());
+        }
+      }
+      return args.toString();
+    }
+  
+    @Override
+    public List<DataSource> getFileSources() {
+      ArrayList<DataSource> list = new ArrayList<DataSource>();
+      if (sequences != null) list.add(sequences);
+      if (primary != null) list.add(primary);
+      if (secondaries != null && secondaries instanceof MotifDataSource) {
+        list.add((MotifDataSource) secondaries);
+      }
+      return list;
+    }
+  
+    @Override
+    public void cleanUp() {
+      if (sequences != null) {
+        if (!sequences.getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              sequences.getFile());
+        }
+      }
+      if (primary != null) {
+        if (!primary.getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              primary.getFile());
+        }
+      }
+      if (secondaries != null && secondaries instanceof MotifDataSource) {
+        if (!((MotifDataSource) secondaries).getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              ((MotifDataSource) secondaries).getFile());
+        }
+      }
+    }
+
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.startArray();
+      out.value(sequences);
+      if (primary != null) out.value(primary);
+
+      out.endArray();
+    }
   }
 
   public Spamo() {
@@ -114,77 +195,5 @@ public class Spamo extends SubmitJob<Spamo.Data> {
     return data;
   }
 
-  @Override
-  protected String getUserEmail(Data data) {
-    return data.email;
-  }
-
-  @Override
-  protected String getUserDescription(Data data) {
-    return data.description;
-  }
-
-  @Override
-  protected HTMLSub generateMessage(Data data) {
-    return this.tmplVerify.toSub(); //TODO stub
-  }
-
-  @Override
-  protected String generateCommand(Data data) {
-//    spamo_webservice [options] <sequences file> <primary motif> <secondary db patterns>
-//
-//      Options:
-//        -uploaded <file>  file containing uploaded secondary motif database
-//        -margin <margin>  margin parameter passed to spamo
-//        -dumpseqs         dump the sequence matches to a file for each significant primary/secondary
-//        -help             brief help message
-    StringBuilder args = new StringBuilder();
-    if (data.secondaries instanceof MotifDataSource) {
-      addArgs(args, "-uploaded", ((MotifDataSource) data.secondaries).getName());
-    }
-    if (data.margin != null) addArgs(args, "-margin", data.margin);
-    if (data.dumpseqs) addArgs(args, "-dumpseqs");
-    addArgs(args, data.sequences.getName());
-    addArgs(args, data.primary.getName());
-    if (data.secondaries instanceof MotifDB) {
-      for (MotifDBFile file : ((MotifDB) data.secondaries).getMotifFiles()) {
-        addArgs(args, file.getFileName());
-      }
-    }
-    return args.toString();
-  }
-
-  @Override
-  protected List<DataSource> getFileSources(Data data) {
-    ArrayList<DataSource> list = new ArrayList<DataSource>();
-    if (data.sequences != null) list.add(data.sequences);
-    if (data.primary != null) list.add(data.primary);
-    if (data.secondaries != null && data.secondaries instanceof MotifDataSource) {
-      list.add((MotifDataSource) data.secondaries);
-    }
-    return list;
-  }
-
-  @Override
-  protected void cleanUp(Data data) {
-    if (data.sequences != null) {
-      if (!data.sequences.getFile().delete()) {
-        logger.log(Level.WARNING, "Unable to delete temporary file " +
-            data.sequences.getFile());
-      }
-    }
-    if (data.primary != null) {
-      if (!data.primary.getFile().delete()) {
-        logger.log(Level.WARNING, "Unable to delete temporary file " +
-            data.primary.getFile());
-      }
-    }
-    if (data.secondaries != null && data.secondaries instanceof MotifDataSource) {
-      if (!((MotifDataSource) data.secondaries).getFile().delete()) {
-        logger.log(Level.WARNING, "Unable to delete temporary file " +
-            ((MotifDataSource) data.secondaries).getFile());
-      }
-    }
-  }
 }
 

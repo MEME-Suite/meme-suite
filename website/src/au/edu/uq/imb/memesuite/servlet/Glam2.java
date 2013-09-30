@@ -6,6 +6,7 @@ import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.util.FileCoord;
+import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import java.io.*;
 import java.util.*;
@@ -27,7 +28,7 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
   private ComponentSubmitReset submitReset;
   private ComponentFooter footer;
   
-  protected static class Data {
+  protected class Data extends SubmitJob.JobData {
     public String email;
     public String description;
     public SequenceDataSource seq;
@@ -44,6 +45,79 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
     public boolean norc;
     public boolean shuffle;
     public boolean embed;
+
+      @Override
+      public String getUserEmail() {
+        return email;
+      }
+    
+      @Override
+      public String getUserDescription() {
+        return description;
+      }
+    
+      @Override
+      public HTMLSub generateMessage() {
+        HTMLSub verify = tmplVerify.toSub();
+        setOptionalValue(verify, "description", description);
+        //verify.set("seqs_orig_name", escapeHTML(seq.getOriginalName())); //FIXME
+        verify.set("min_seqs", minAlignedSeqs);
+        verify.set("min_cols", minAlignedCols);
+        verify.set("max_cols", maxAlignedCols);
+        verify.set("initial_cols", initialAlignedCols);
+        verify.set("runs", replicates);
+        verify.set("iter_no_impr", iterations);
+        verify.set("del_pseudo", deletePseudo);
+        verify.set("no_del_pseudo", noDeletePseudo);
+        verify.set("ins_pseudo", insertPseudo);
+        verify.set("no_ins_pseudo", noInsertPseudo);
+        if (!norc) verify.empty("norc");
+        if (!shuffle) verify.empty("shuffle");
+        if (!embed) verify.empty("embed");
+        setSequenceInfo(verify, "seqs_section", seq);
+        return verify;
+      }
+    
+      @Override
+      public String generateCommand() {
+        StringBuilder args = new StringBuilder();
+        addArgs(args, "-alpha", argAlpha(seq.guessAlphabet()),
+            "-min_seqs", minAlignedSeqs,
+            "-min_cols", minAlignedCols,
+            "-max_cols", maxAlignedCols,
+            "-initial_cols", initialAlignedCols,
+            "-runs", replicates,
+            "-run_no_impr", iterations,
+            "-del_pseudo", deletePseudo,
+            "-no_del_pseudo", noDeletePseudo,
+            "-ins_pseudo", insertPseudo,
+            "-no_ins_pseudo", noInsertPseudo);
+        if (!norc && seq.guessAlphabet() != Alphabet.PROTEIN) {
+          addArgs(args, "-rev_comp");
+        }
+        if (embed) addArgs(args, "-embed");
+        addArgs(args, seq.getName());
+        return args.toString();
+      }
+    
+      @Override
+      public List<DataSource> getFileSources() {
+        List<DataSource> sources = new ArrayList<DataSource>();
+        if (seq != null) sources.add(seq);
+        return sources;
+      }
+    
+      @Override
+      public void cleanUp() {
+        if (seq != null) seq.getFile().delete();
+      }
+
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.startArray();
+      out.value(seq);
+      out.endArray();
+    }
   }
 
   public Glam2() {
@@ -157,75 +231,9 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
       data.embed = paramBool(request, "embed");
       error = false;
     } finally {
-      if (error) this.cleanUp(data);
+      if (error) data.cleanUp();
     }
     return data;
-  }
-
-  @Override
-  protected String getUserEmail(Data data) {
-    return data.email;
-  }
-
-  @Override
-  protected String getUserDescription(Data data) {
-    return data.description;
-  }
-
-  @Override
-  protected HTMLSub generateMessage(Data data) {
-    HTMLSub verify = this.tmplVerify.toSub();
-    setOptionalValue(verify, "description", data.description);
-    //verify.set("seqs_orig_name", escapeHTML(data.seq.getOriginalName())); //FIXME
-    verify.set("min_seqs", data.minAlignedSeqs);
-    verify.set("min_cols", data.minAlignedCols);
-    verify.set("max_cols", data.maxAlignedCols);
-    verify.set("initial_cols", data.initialAlignedCols);
-    verify.set("runs", data.replicates);
-    verify.set("iter_no_impr", data.iterations);
-    verify.set("del_pseudo", data.deletePseudo);
-    verify.set("no_del_pseudo", data.noDeletePseudo);
-    verify.set("ins_pseudo", data.insertPseudo);
-    verify.set("no_ins_pseudo", data.noInsertPseudo);
-    if (!data.norc) verify.empty("norc");
-    if (!data.shuffle) verify.empty("shuffle");
-    if (!data.embed) verify.empty("embed");
-    setSequenceInfo(verify, "seqs_section", data.seq);
-    return verify;
-  }
-
-  @Override
-  protected String generateCommand(Data data) {
-    StringBuilder args = new StringBuilder();
-    addArgs(args, "-alpha", argAlpha(data.seq.guessAlphabet()),
-        "-min_seqs", data.minAlignedSeqs,
-        "-min_cols", data.minAlignedCols,
-        "-max_cols", data.maxAlignedCols,
-        "-initial_cols", data.initialAlignedCols,
-        "-runs", data.replicates,
-        "-run_no_impr", data.iterations,
-        "-del_pseudo", data.deletePseudo,
-        "-no_del_pseudo", data.noDeletePseudo,
-        "-ins_pseudo", data.insertPseudo,
-        "-no_ins_pseudo", data.noInsertPseudo);
-    if (!data.norc && data.seq.guessAlphabet() != Alphabet.PROTEIN) {
-      addArgs(args, "-rev_comp");
-    }
-    if (data.embed) addArgs(args, "-embed");
-    addArgs(args, data.seq.getName());
-    return args.toString();
-  }
-
-  @Override
-  protected List<DataSource> getFileSources(Data data) {
-    List<DataSource> sources = new ArrayList<DataSource>();
-    if (data.seq != null) sources.add(data.seq);
-    return sources;
-  }
-
-  @Override
-  protected void cleanUp(Data data) {
-    if (data.seq != null) data.seq.getFile().delete();
   }
 
   private static String argAlpha(Alphabet alph) {

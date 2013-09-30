@@ -8,6 +8,7 @@ import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.util.FileCoord;
+import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import java.io.*;
 import java.util.*;
@@ -30,7 +31,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
   private ComponentSubmitReset submitReset;
   private ComponentFooter footer;
   
-  protected static class Data {
+  protected class Data extends SubmitJob.JobData {
     public String email;
     public String description;
     public MotifDataSource queryMotifs;
@@ -42,6 +43,87 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     public boolean sendToOpal;
     private List<Integer> motifIndexes;
     private List<String> motifIds;
+
+
+    @Override
+    public String getUserEmail() {
+      return email;
+    }
+  
+    @Override
+    public String getUserDescription() {
+      return description;
+    }
+  
+    @Override
+    public HTMLSub generateMessage() {
+      return tmplVerify.toSub(); //TODO stub
+    }
+  
+    @Override
+    public String generateCommand() {
+  //    tomtom_webservice [options] <query motifs> <motif databases>
+  //
+  //      Options:
+  //        -dist (pearson|ed|sandelin)   distance function to use; default pearson
+  //        -ev <evalue>                  evalue threshold; default 10; not usable with -qv
+  //        -qv <qvalue>                  qvalue threshold; not usable with -ev
+  //        -m <name>                     filter query motifs by name (id); repeatable
+  //        -mi <index>                   filter query motifs by file order; repeatable
+  //        -uptargets <file>             uploaded target motifs
+  //        -incomplete_scores            don't included unaligned parts of the motif in scoring
+  //        -niced                        run tomtom niced
+  //        -help                         brief help message
+      StringBuilder args = new StringBuilder();
+      addArgs(args, "-dist", comparisonFunction,
+          (isEvalueThreshold ? "-ev" : "-qv"), threshold);
+      for (String id : motifIds) {
+        addArgs(args, "-m", id);
+      }
+      for (Integer index : motifIndexes) {
+        addArgs(args, "-mi", index);
+      }
+      if (targetMotifs instanceof MotifDataSource) {
+        addArgs(args, "-uptargets", ((MotifDataSource) targetMotifs).getName());
+      }
+      if (!completeScoring) addArgs(args, "-incomplete_scores");
+      if (!sendToOpal) addArgs(args, "-niced");
+      addArgs(args, queryMotifs.getName());
+      if (targetMotifs instanceof MotifDB) {
+        for (MotifDBFile dbFile : ((MotifDB) targetMotifs).getMotifFiles()) {
+          addArgs(args, dbFile.getFileName());
+        }
+      }
+      return args.toString();
+    }
+  
+    @Override
+    public List<DataSource> getFileSources() {
+      List<DataSource> sources = new ArrayList<DataSource>();
+      if (queryMotifs != null) sources.add(queryMotifs);
+      if (targetMotifs != null && targetMotifs instanceof MotifDataSource) {
+        sources.add((MotifDataSource) targetMotifs);
+      }
+      return sources;
+    }
+  
+    @Override
+    public void cleanUp() {
+      if (queryMotifs != null) {
+        queryMotifs.getFile().delete();
+      }
+      if (targetMotifs != null && targetMotifs instanceof MotifDataSource) {
+        ((MotifDataSource) targetMotifs).getFile().delete();
+      }
+    }
+
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.startArray();
+      out.value(queryMotifs);
+      out.value(targetMotifs);
+      out.endArray();
+    }
   }
 
   public Tomtom() {
@@ -110,78 +192,6 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     data.motifIds = Collections.emptyList();
     data.motifIndexes = Collections.emptyList();
     return data;
-  }
-
-  @Override
-  protected String getUserEmail(Data data) {
-    return data.email;
-  }
-
-  @Override
-  protected String getUserDescription(Data data) {
-    return data.description;
-  }
-
-  @Override
-  protected HTMLSub generateMessage(Data data) {
-    return this.tmplVerify.toSub(); //TODO stub
-  }
-
-  @Override
-  protected String generateCommand(Data data) {
-//    tomtom_webservice [options] <query motifs> <motif databases>
-//
-//      Options:
-//        -dist (pearson|ed|sandelin)   distance function to use; default pearson
-//        -ev <evalue>                  evalue threshold; default 10; not usable with -qv
-//        -qv <qvalue>                  qvalue threshold; not usable with -ev
-//        -m <name>                     filter query motifs by name (id); repeatable
-//        -mi <index>                   filter query motifs by file order; repeatable
-//        -uptargets <file>             uploaded target motifs
-//        -incomplete_scores            don't included unaligned parts of the motif in scoring
-//        -niced                        run tomtom niced
-//        -help                         brief help message
-    StringBuilder args = new StringBuilder();
-    addArgs(args, "-dist", data.comparisonFunction,
-        (data.isEvalueThreshold ? "-ev" : "-qv"), data.threshold);
-    for (String id : data.motifIds) {
-      addArgs(args, "-m", id);
-    }
-    for (Integer index : data.motifIndexes) {
-      addArgs(args, "-mi", index);
-    }
-    if (data.targetMotifs instanceof MotifDataSource) {
-      addArgs(args, "-uptargets", ((MotifDataSource) data.targetMotifs).getName());
-    }
-    if (!data.completeScoring) addArgs(args, "-incomplete_scores");
-    if (!data.sendToOpal) addArgs(args, "-niced");
-    addArgs(args, data.queryMotifs.getName());
-    if (data.targetMotifs instanceof MotifDB) {
-      for (MotifDBFile dbFile : ((MotifDB) data.targetMotifs).getMotifFiles()) {
-        addArgs(args, dbFile.getFileName());
-      }
-    }
-    return args.toString();
-  }
-
-  @Override
-  protected List<DataSource> getFileSources(Data data) {
-    List<DataSource> sources = new ArrayList<DataSource>();
-    if (data.queryMotifs != null) sources.add(data.queryMotifs);
-    if (data.targetMotifs != null && data.targetMotifs instanceof MotifDataSource) {
-      sources.add((MotifDataSource) data.targetMotifs);
-    }
-    return sources;
-  }
-
-  @Override
-  protected void cleanUp(Data data) {
-    if (data.queryMotifs != null) {
-      data.queryMotifs.getFile().delete();
-    }
-    if (data.targetMotifs != null && data.targetMotifs instanceof MotifDataSource) {
-      ((MotifDataSource) data.targetMotifs).getFile().delete();
-    }
   }
 }
 

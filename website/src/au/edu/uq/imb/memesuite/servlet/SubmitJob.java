@@ -2,7 +2,6 @@ package au.edu.uq.imb.memesuite.servlet;
 
 import java.io.*;
 import java.util.*;
-import java.util.prefs.BackingStoreException;
 import java.util.regex.*;
 
 import javax.activation.DataHandler;
@@ -22,13 +21,13 @@ import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import au.edu.uq.imb.memesuite.servlet.util.FeedbackHandler;
 import au.edu.uq.imb.memesuite.servlet.util.WebUtils;
+import au.edu.uq.imb.memesuite.util.JsonWr;
 import edu.sdsc.nbcr.opal.AppServicePortType;
 import edu.sdsc.nbcr.opal.InputFileType;
 import edu.sdsc.nbcr.opal.JobInputType;
 import edu.sdsc.nbcr.opal.JobSubOutputType;
-import edu.sdsc.nbcr.opal.StatusOutputType;
 
-public abstract class SubmitJob<E> extends HttpServlet {
+public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet {
   private String serviceName;
   private HTMLTemplate tmplWhine;
   private HTMLTemplate tmplVerify;
@@ -38,6 +37,24 @@ public abstract class SubmitJob<E> extends HttpServlet {
   protected MotifDBList motifDBList;
   protected SequenceDBList sequenceDBList;
   protected GomoDBList gomoDBList;
+  
+  public abstract class JobData implements JsonWr.JsonValue {
+    public abstract String getUserEmail();
+    public abstract String getUserDescription();
+    public abstract List<DataSource> getFileSources();
+    public abstract String generateCommand();
+    public abstract HTMLSub generateMessage();
+    public abstract void cleanUp();
+    public void jsonForFlag(JsonWr out, String fieldName, String fieldDesc,
+        boolean value) throws IOException {
+      out.startObject();
+      out.property("type", "flag");
+      out.property("name", fieldName);
+      out.property("description", fieldDesc);
+      out.property("value", value);
+      out.endObject();
+    }
+  }
 
   public SubmitJob(String serviceName) {
     this.serviceName = serviceName;
@@ -118,67 +135,65 @@ public abstract class SubmitJob<E> extends HttpServlet {
       HttpServletResponse response) throws IOException;
   protected abstract E checkParameters(FeedbackHandler feedback,
       HttpServletRequest request) throws  IOException, ServletException;
-  protected abstract String getUserEmail(E data);
-  protected abstract String getUserDescription(E data);
-  protected abstract List<DataSource> getFileSources(E data);
-  protected abstract String generateCommand(E data);
-  protected abstract HTMLSub generateMessage(E data);
-  protected abstract void cleanUp(E data);
 
-  protected void submitOpalJob(HTMLSub msg, String email, String description,
-      String cmd, List<DataSource> sources,
-      HttpServletResponse response) throws ServletException, IOException {
+  protected void submitOpalJob(E data, HttpServletResponse response)
+      throws ServletException, IOException {
     // launch job
     JobInputType in = new JobInputType();
-    in.setArgList(cmd);
+    in.setArgList(data.generateCommand());
 
-    if (sources.size() > 0 || description != null) {
-      int fileCount = sources.size() + (description != null ? 1 : 0);
-      InputFileType[] files = new InputFileType[fileCount];
-      for (int i = 0; i < sources.size(); i++) {
+    //this line gives a warning and I have no idea why!
+    @SuppressWarnings("unchecked")
+    List<DataSource> sources = data.getFileSources();
+    int fileCount = sources.size() + (data.getUserDescription() != null ? 1 : 0) + 1;
+    InputFileType[] files = new InputFileType[fileCount];
+    {
+      int i;
+      for (i = 0; i < sources.size(); i++) {
         DataSource src = sources.get(i);
         InputFileType file = new InputFileType();
         file.setAttachment(new DataHandler(src));
         file.setName(src.getName());
         files[i] = file;
       }
-      if (description != null) {
+      if (data.getUserDescription() != null) {
         InputFileType file = new InputFileType();
-        file.setContents(description.getBytes("UTF-8"));
+        file.setContents(data.getUserDescription().getBytes("UTF-8"));
         file.setName("description");
-        files[sources.size()] = file;
+        files[i++] = file;
       }
-      in.setInputFile(files);
+      {
+        InputFileType file = new InputFileType();
+        file.setContents(data.getUserEmail().getBytes("UTF-8"));
+        file.setName("address_file");
+        files[i] = file;
+      }
     }
+    in.setInputFile(files);
 
     // set up a non-blocking call
     JobSubOutputType subOut = this.appServicePort.launchJob(in);
-    StatusOutputType status = subOut.getStatus();
 
     response.setContentType("text/html");
     HTMLSub verify = this.tmplVerify.toSub();
-    verify.set("program", this.serviceName);
-    verify.empty("self_test");
-    verify.set("version", this.msp.getVersion());
+    verify.set("service", this.serviceName);
+    verify.set("id", subOut.getJobID());
+    StringWriter json = new StringWriter();
+    JsonWr dataOut = new JsonWr(json, 6);
     Date now = new Date();
     Date expiry = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-    verify.set("data",
-      "{\n" +
-      "  \"service\": \"" + this.serviceName + "\",\n" +
-      "  \"id\": \"" + subOut.getJobID() + "\",\n" +
-      "  \"program\": \"" + this.serviceName + "\",\n" + //TODO get program name
-      "  \"when\": \"" + now.toString() + "\",\n" +
-      "  \"expiry\": \"" + expiry.toString() + "\"\n" +
-//      "  \"description\": \"" + description + "\"\n" + //TODO JSON encode string
-      "}"
-    );
-    verify.set("job_id", subOut.getJobID());
-    verify.set("job_status_message", status.getMessage());
-    verify.set("job_status_code", status.getCode());
-    verify.set("job_url", status.getBaseURL().toString());
-    verify.set("opal_status_url", msp.getStatisticsURL().toString());
-    verify.set("job_details", msg);
-    verify.set("job_email", email);
+    dataOut.begin();
+    dataOut.property("service", this.serviceName);
+    dataOut.property("id", subOut.getJobID());
+    dataOut.property("program", this.serviceName);//TODO get program name
+    dataOut.property("when", now.getTime());
+    dataOut.property("expiry", expiry.getTime());
+    if (data.getUserDescription() != null)
+      dataOut.property("description", data.getUserDescription());
+    dataOut.property("inputs", data);
+    dataOut.end();
+    verify.set("version", this.msp.getVersion());
+    verify.set("data", json.toString());
     verify.output(response.getWriter());
   }
 
@@ -196,25 +211,12 @@ public abstract class SubmitJob<E> extends HttpServlet {
       E data = checkParameters(feedback, request);
       try {
         if (!feedback.hasErrors()) {
-          HTMLSub msg = this.generateMessage(data);
-          String cmd = this.generateCommand(data);
-          String email = this.getUserEmail(data);
-          String description = this.getUserDescription(data);
-          List<DataSource> sources = this.getFileSources(data);
-          if (msg != null && cmd != null && email != null && sources != null) {
-            this.submitOpalJob(msg, email, description, cmd, sources, response);
-          } else if (msg != null) {
-            // debug the verification message without submitting anything...
-            HTMLSub verify = this.tmplVerify.toSub();
-            verify.set("program", this.serviceName);
-            verify.set("job_details", msg);
-            verify.output(response.getWriter());
-          }
+          this.submitOpalJob(data, response);
         } else {
           feedback.displayErrors(response);
         }
       } finally {
-      this.cleanUp(data);
+        data.cleanUp();
       }
     } else {
       this.displayForm(request, response);

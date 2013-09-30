@@ -1,8 +1,10 @@
 package au.edu.uq.imb.memesuite.data;
 
 import au.edu.uq.imb.memesuite.util.FileCoord;
+import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import java.io.File;
+import java.io.IOException;
 
 /**
  * This class describes a sequence file as a data source
@@ -15,8 +17,8 @@ public class SequenceDataSource extends NamedFileDataSource implements SequenceI
    * submitter used and some basic information about the sequences in the file.
    */
   public SequenceDataSource(File file, FileCoord.Name name,
-      SequenceStats stats) {
-    super(file, name);
+      SequenceStats stats, String shortDescription, String longDescription) {
+    super(file, name, shortDescription, longDescription);
     this.stats = stats;
   }
 
@@ -53,5 +55,27 @@ public class SequenceDataSource extends NamedFileDataSource implements SequenceI
   @Override
   public double getStandardDeviationLength() {
     return this.stats.getStandardDeviationLength();
+  }
+
+  @Override
+  public void outputJson(JsonWr out) throws IOException {
+    out.startObject();
+    out.property("type", "sequence");
+    out.property("name", getShortDescription());
+    out.property("description", getLongDescription());
+    if (getOriginalName() != null) {
+      out.property("source", "file");
+      out.property("safe-file", getName());
+      out.property("orig-file", getOriginalName());
+    } else {
+      out.property("source", "text");
+    }
+    out.property("alphabet", guessAlphabet().name());
+    out.property("count", getSequenceCount());
+    out.property("min", getMinLength());
+    out.property("max", getMaxLength());
+    out.property("avg", getAverageLength());
+    out.property("total", getTotalLength());
+    out.endObject();
   }
 }

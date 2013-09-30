@@ -6,6 +6,7 @@ import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.util.FileCoord;
+import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import java.io.*;
 import java.util.*;
@@ -28,7 +29,7 @@ public class Dreme extends SubmitJob<Dreme.Data> {
   private ComponentSubmitReset submitReset;
   private ComponentFooter footer;
   
-  protected static class Data {
+  protected class Data extends SubmitJob.JobData {
     public String email;
     public String description;
     public SequenceDataSource posSeq;
@@ -36,6 +37,63 @@ public class Dreme extends SubmitJob<Dreme.Data> {
     public double ethresh;
     public Integer nMotifs;
     public boolean norc;
+
+    @Override
+    public String getUserEmail() {
+      return email;
+    }
+  
+    @Override
+    public String getUserDescription() {
+      return description;  // generated code
+    }
+  
+    @Override
+    public HTMLSub generateMessage() {
+      HTMLSub verify = tmplVerify.toSub();
+      setOptionalValue(verify, "description", description);
+      verify.set("seqs_orig_name", escapeHTML(posSeq.getOriginalName()));
+      setOptionalValue(verify, "negs_orig_name", (negSeq != null ? escapeHTML(negSeq.getOriginalName()) : null));
+      verify.set("ethresh", ethresh);
+      setOptionalValue(verify, "nmotifs", nMotifs);
+      if (!norc) verify.empty("norc");
+      setSequenceInfo(verify, "seqs_section", posSeq);
+      setSequenceInfo(verify, "negs_section", negSeq);
+      return verify;
+    }
+  
+    @Override
+    public String generateCommand() {
+      StringBuilder args = new StringBuilder();
+      if (norc) addArgs(args, "-norc");
+      addArgs(args, "-e", ethresh);
+      if (nMotifs != null) addArgs(args, "-m", nMotifs);
+      if (negSeq != null) addArgs(args, "-n", negSeq.getName());
+      addArgs(args, posSeq.getName());
+      return args.toString();
+    }
+  
+    @Override
+    public List<DataSource> getFileSources() {
+      List<DataSource> sources = new ArrayList<DataSource>();
+      if (posSeq != null) sources.add(posSeq);
+      if (negSeq != null) sources.add(negSeq);
+      return sources;
+    }
+  
+    @Override
+    public void cleanUp() {
+      if (posSeq != null) posSeq.getFile().delete();
+      if (negSeq != null) negSeq.getFile().delete();
+    }
+
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.startArray();
+      out.value(posSeq);
+      if (negSeq != null) out.value(negSeq);
+      out.endArray();
+    }
   }
 
   public Dreme() {
@@ -113,58 +171,10 @@ public class Dreme extends SubmitJob<Dreme.Data> {
       data.norc = paramBool(request, "norc");
       error = false;
     } finally {
-      if (error) this.cleanUp(data);
+      if (error) data.cleanUp();
     }
     return data;
   }
 
-  @Override
-  protected String getUserEmail(Data data) {
-    return data.email;
-  }
-
-  @Override
-  protected String getUserDescription(Data data) {
-    return data.description;  // generated code
-  }
-
-  @Override
-  protected HTMLSub generateMessage(Data data) {
-    HTMLSub verify = this.tmplVerify.toSub();
-    setOptionalValue(verify, "description", data.description);
-    verify.set("seqs_orig_name", escapeHTML(data.posSeq.getOriginalName()));
-    setOptionalValue(verify, "negs_orig_name", (data.negSeq != null ? escapeHTML(data.negSeq.getOriginalName()) : null));
-    verify.set("ethresh", data.ethresh);
-    setOptionalValue(verify, "nmotifs", data.nMotifs);
-    if (!data.norc) verify.empty("norc");
-    setSequenceInfo(verify, "seqs_section", data.posSeq);
-    setSequenceInfo(verify, "negs_section", data.negSeq);
-    return verify;
-  }
-
-  @Override
-  protected String generateCommand(Data data) {
-    StringBuilder args = new StringBuilder();
-    if (data.norc) addArgs(args, "-norc");
-    addArgs(args, "-e", data.ethresh);
-    if (data.nMotifs != null) addArgs(args, "-m", data.nMotifs);
-    if (data.negSeq != null) addArgs(args, "-n", data.negSeq.getName());
-    addArgs(args, data.posSeq.getName());
-    return args.toString();
-  }
-
-  @Override
-  protected List<DataSource> getFileSources(Data data) {
-    List<DataSource> sources = new ArrayList<DataSource>();
-    if (data.posSeq != null) sources.add(data.posSeq);
-    if (data.negSeq != null) sources.add(data.negSeq);
-    return sources;
-  }
-
-  @Override
-  protected void cleanUp(Data data) {
-    if (data.posSeq != null) data.posSeq.getFile().delete();
-    if (data.negSeq != null) data.negSeq.getFile().delete();
-  }
 }
 
