@@ -207,7 +207,7 @@
             info_row = tbl.insertRow(seq_row.rowIndex + 1);
             info_row.id = seqid + "_info";
             var cell = info_row.insertCell(0);
-            cell.colSpan = 8;
+            cell.colSpan = 9;
             cell.style.verticalAlign = "top";
             var width = Math.min(sequence.length, wrap); 
             var start = 1;
@@ -1490,7 +1490,7 @@
         <a name="databases_doc"/>
         <h5>Sequence Databases</h5>
         <div class="doc">
-          <p>This table summarises the sequence databases specified to MAST.</p>
+          <p>This table summarises the sequence databases specified to MCAST.</p>
           <dl>
             <dt>Database</dt>
             <dd>The name of the database file.</dd>
@@ -1503,13 +1503,13 @@
         <a name="motifs_doc"/>
         <h5>Motifs</h5>
         <div class="doc">
-          <p>Summary of the motifs specified to MAST.</p>
+          <p>Summary of the motifs specified to MCAST.</p>
           <dl>
             <dt>Name</dt>
             <dd>The name of the motif. If the motif has been removed or removal is recommended to avoid highly similar motifs 
               then it will be displayed in red text.</dd>
             <dt>Width</dt>
-            <dd>The width of the motif. No gaps are allowed in motifs supplied to MAST as it only works for motifs of a fixed width.</dd>
+            <dd>The width of the motif. No gaps are allowed in motifs supplied to MCAST as it only works for motifs of a fixed width.</dd>
             <dt>Best possible match</dt>
             <dd>The sequence that would achieve the best possible match score and its reverse complement for nucleotide motifs.</dd>
           </dl>

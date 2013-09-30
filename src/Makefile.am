@@ -124,6 +124,7 @@ libcommon_la_SOURCES = \
   buffer.c \
   ceqlogo.c \
   cisml.c \
+  cisml-sax.c \
   clustalw-io.c \
   dp.c \
   dreme-sax.c \
