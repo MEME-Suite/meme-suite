@@ -18,6 +18,7 @@
   <!-- contains constant site_url and amigo_url -->
   <xsl:include href="constants.xsl"/>
   <xsl:include href="meme.css.xsl"/>
+  <xsl:include href="utilities.js.xsl"/>
   <xsl:variable name="amigo_url_before" select="substring-before($amigo_url, 'GO_TERM_ID')"/>
   <xsl:variable name="amigo_url_after" select="substring-after($amigo_url, 'GO_TERM_ID')"/>
 
@@ -29,11 +30,11 @@
       <xsl:call-template name="html-head"/>
       <body bgcolor="#ffffff">
         <!-- Create the various sub-sections of the document -->
+        <xsl:call-template name="help-popups"/>
         <xsl:call-template name="top"/>
         <xsl:call-template name="overview"/>
         <xsl:call-template name="motifs"/>
         <xsl:call-template name="info"/>
-        <xsl:call-template name="explanation"/>
       </body>
     </html>
   </xsl:template>
@@ -43,7 +44,13 @@
     <head>
       <meta charset="UTF-8"/>
       <title>GOMo Results</title>
-      <style type="text/css">
+      <xsl:call-template name="html-css"/>
+      <xsl:call-template name="html-js"/>
+    </head>
+  </xsl:template>
+  
+  <xsl:template name="html-css">
+    <style type="text/css">
         <xsl:call-template name="meme.css"/>
         body { font-size: 12px; font-family: Verdana, Arial, Helvetica, sans-serif;}
 
@@ -104,8 +111,74 @@
 
         .explain p {margin-left: 2em;}
 
-      </style>
-    </head>
+    </style>
+  </xsl:template>
+
+  <xsl:template name="html-js">
+    <script type="text/javascript">
+      <xsl:call-template name="utilities.js" />
+    </script>
+  </xsl:template>
+
+  <xsl:template name="help-popups">
+    <div class="pop_content" id="pop_motif">
+      <p>The name (or number) identifying the motif in the input files.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_logo">
+      <p>The visual representation of the position weight matrix otherwise known as the motif logo.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_predictions">
+      <p>The number of term predictions.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_bestpred">
+      <p>If specificity data is avaliable then this displays the top 5 specific predictions, otherwise it just
+        displays the top 5 predictions.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_goterm">
+      <p>The Gene Ontology Consortium term for a specific role or locality. Used for annotating genes with their purposes.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_gscore">
+      <p>A score generated as the <a href="http://en.wikipedia.org/wiki/Geometric_mean" >geometric mean</a> 
+        of <a href="http://en.wikipedia.org/wiki/Mann%E2%80%93Whitney_U" >rank-sum test(s)</a> for the particular Gene Ontology term.
+        The two groups compared by the rank-sum test are scores of genes annotated with the GO term and scores of genes
+        not annotated with the GO term.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_epvalue">
+      <p>An empirically generated <i>p</i>-value. The null hypothesis is that by shuffling the labels on gene scores, 
+        any possible association between the set of genes that a GO term annotates is destroyed. A large number of scores
+        are generated using the null hypothesis and the number of null hypotheis scores that are better than each of the 
+        real scores is summed and then divided by the total null hypothesis scores generated to calculate a <i>p</i>-value.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_eqvalue">
+      <p>An empirically generated <i>q</i>-value. The <i>q</i>-values are calculated from the <i>p</i>-values using the 
+        method proposed by Benjamini &amp; Hochberg (1995).</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_specif">
+      <p>A measure of the relative position in the GO hierarchy showing how specific a term is. A value of 100% implies that
+        the GO term is the most specific form whereas a value of 0% implies that the GO term is one of the three roots of
+        the Gene Ontology with only terms below it. A tilda (~) infront of the percentage implies that the value shown has 
+        been rounded and is not exact.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_goname">
+      <p>The Gene Ontology hierarchy and Gene Ontology name of the term. The hierarchy is specified by the abbreviations 
+        <span class="bp">BP</span> for biological process,
+        <span class="cc">CC</span> for cellular component and
+        <span class="mf">MF</span> for molecular function.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_generank">
+      <p>Gene name and rank of (up to) top 10 genes annotated with the GO term for the primary species.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
   </xsl:template>
   
   <xsl:template name="top">
@@ -150,11 +223,11 @@
         <table border="0" cellspacing="5" cellpadding="0" bgcolor="#ffffff">
           <thead>
           <tr>
-            <th>Motif&nbsp;<a href="#motif" class="help"><div class="help"></div></a></th>
-            <xsl:if test="$show_logos"><th>Logo&nbsp;<a href="#logo" class="help"><div class="help"></div></a></th></xsl:if>
-            <th>Predictions&nbsp;<a href="#predictions" class="help"><div class="help"></div></a></th>
+            <th>Motif&nbsp;<div class="help" onclick="help_popup(this,'pop_motif')"></div></th>
+            <xsl:if test="$show_logos"><th>Logo&nbsp;<div class="help" onclick="help_popup(this,'pop_logo')"></div></th></xsl:if>
+            <th>Predictions&nbsp;<div class="help" onclick="help_popup(this,'pop_predictions')"></div></th>
             <th>Top&nbsp;<xsl:value-of select="$pred-display" /> 
-              <xsl:if test="$show_details">&nbsp;specific</xsl:if>&nbsp;predictions&nbsp;<a href="#bestpred" class="help"><div class="help"></div></a></th>
+              <xsl:if test="$show_details">&nbsp;specific</xsl:if>&nbsp;predictions&nbsp;<div class="help" onclick="help_popup(this,'pop_bestpred')"></div></th>
           </tr>
           </thead>
           <tbody>
@@ -263,16 +336,16 @@
           <col />
           <thead>
             <tr bgcolor="#ffffff" valign="top">
-              <th>GO&nbsp;term&nbsp;<a href="#goterm" class="help"><div class="help"></div></a></th>
-              <th>GOMo&nbsp;score&nbsp;<a href="#gscore" class="help"><div class="help"></div></a></th>
-              <th><i>p</i>-value&nbsp;<a href="#epvalue" class="help"><div class="help"></div></a></th>
-              <th><i>q</i>-value&nbsp;<a href="#eqvalue" class="help"><div class="help"></div></a></th>
+              <th>GO&nbsp;term&nbsp;<div class="help" onclick="help_popup(this,'pop_goterm')"></div></th>
+              <th>score&nbsp;<div class="help" onclick="help_popup(this,'pop_gscore')"></div></th>
+              <th><i>p</i>-value&nbsp;<div class="help" onclick="help_popup(this,'pop_epvalue')"></div></th>
+              <th><i>q</i>-value&nbsp;<div class="help" onclick="help_popup(this,'pop_eqvalue')"></div></th>
               <xsl:if test="$show_details" >
-                <th>Specificity&nbsp;<a href="#specif" class="help"><div class="help"></div></a></th>
-                <th colspan="2" >GO&nbsp;name&nbsp;<a href="#goname" class="help"><div class="help"></div></a></th>
+                <th nowrap="nowrap">Specificity&nbsp;<div class="help" onclick="help_popup(this,'pop_specif')"></div></th>
+                <th colspan="2" >GO&nbsp;name&nbsp;<div class="help" onclick="help_popup(this,'pop_goname')"></div></th>
               </xsl:if>
               <th>Gene&nbsp;ID&nbsp;/&nbsp;Rank (<xsl:value-of select="@genecount"/> genes in total) 
-                <a href="#generank" class="help"><div class="help"></div></a>
+                <div class="help" onclick="help_popup(this,'pop_generank')"></div>
               </th>
             </tr>
           </thead>
