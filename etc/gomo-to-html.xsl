@@ -150,11 +150,11 @@
         <table border="0" cellspacing="5" cellpadding="0" bgcolor="#ffffff">
           <thead>
           <tr>
-            <th>Motif&nbsp;<a href="#motif" class="help"><img src="res/help.gif" alt="help"/></a></th>
-            <xsl:if test="$show_logos"><th>Logo&nbsp;<a href="#logo" class="help"><img src="res/help.gif" alt="help"/></a></th></xsl:if>
-            <th>Predictions&nbsp;<a href="#predictions" class="help"><img src="res/help.gif" alt="help"/></a></th>
+            <th>Motif&nbsp;<a href="#motif" class="help"><div class="help"></div></a></th>
+            <xsl:if test="$show_logos"><th>Logo&nbsp;<a href="#logo" class="help"><div class="help"></div></a></th></xsl:if>
+            <th>Predictions&nbsp;<a href="#predictions" class="help"><div class="help"></div></a></th>
             <th>Top&nbsp;<xsl:value-of select="$pred-display" /> 
-              <xsl:if test="$show_details">&nbsp;specific</xsl:if>&nbsp;predictions&nbsp;<a href="#bestpred" class="help"><img src="res/help.gif" alt="help"/></a></th>
+              <xsl:if test="$show_details">&nbsp;specific</xsl:if>&nbsp;predictions&nbsp;<a href="#bestpred" class="help"><div class="help"></div></a></th>
           </tr>
           </thead>
           <tbody>
@@ -263,16 +263,16 @@
           <col />
           <thead>
             <tr bgcolor="#ffffff" valign="top">
-              <th>GO&nbsp;term&nbsp;<a href="#goterm" class="help"><img src="res/help.gif" alt="help"/></a></th>
-              <th>GOMo&nbsp;score&nbsp;<a href="#gscore" class="help"><img src="res/help.gif" alt="help"/></a></th>
-              <th><i>p</i>-value&nbsp;<a href="#epvalue" class="help"><img src="res/help.gif" alt="help"/></a></th>
-              <th><i>q</i>-value&nbsp;<a href="#eqvalue" class="help"><img src="res/help.gif" alt="help"/></a></th>
+              <th>GO&nbsp;term&nbsp;<a href="#goterm" class="help"><div class="help"></div></a></th>
+              <th>GOMo&nbsp;score&nbsp;<a href="#gscore" class="help"><div class="help"></div></a></th>
+              <th><i>p</i>-value&nbsp;<a href="#epvalue" class="help"><div class="help"></div></a></th>
+              <th><i>q</i>-value&nbsp;<a href="#eqvalue" class="help"><div class="help"></div></a></th>
               <xsl:if test="$show_details" >
-                <th>Specificity&nbsp;<a href="#specif" class="help"><img src="res/help.gif" alt="help"/></a></th>
-                <th colspan="2" >GO&nbsp;name&nbsp;<a href="#goname" class="help"><img src="res/help.gif" alt="help"/></a></th>
+                <th>Specificity&nbsp;<a href="#specif" class="help"><div class="help"></div></a></th>
+                <th colspan="2" >GO&nbsp;name&nbsp;<a href="#goname" class="help"><div class="help"></div></a></th>
               </xsl:if>
               <th>Gene&nbsp;ID&nbsp;/&nbsp;Rank (<xsl:value-of select="@genecount"/> genes in total) 
-                <a href="#generank" class="help"><img src="res/help.gif" alt="help" /></a>
+                <a href="#generank" class="help"><div class="help"></div></a>
               </th>
             </tr>
           </thead>

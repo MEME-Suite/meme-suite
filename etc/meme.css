@@ -9,25 +9,11 @@
           height: 13px;
           cursor: pointer;
           background-image: url("help.gif");
-          background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAANAQMAAACn5x0BAAAAAXNSR0IArs4c6QAAAAZQTFRFAAAAnp6eqp814gAAAAF0Uk5TAEDm2GYAAAABYktHRACIBR1IAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH2gMJBQgGYqhNZQAAACZJREFUCNdj+P+BoUGAoV+AYeYEEGoWYGgTYGgRAAm2gRGQ8f8DAOnhC2lYnqs6AAAAAElFTkSuQmCC");
+          background-image: url(data:image/gif;base64,R0lGODlhDAANAIABANR0AP///yH5BAEAAAEALAAAAAAMAA0AAAIdhI8Xy22MIFgv1DttrrJ7mlGNNo4c+aFg6SQuUAAAOw==);
         }
 
-        div.help2 {
-          color: #999;
-          display: inline-block;
-          width: 12px;
-          height: 12px;
-          border: 1px solid #999;
-          font-size: 13px;
-          line-height:12px;
-          font-family: Helvetica, sans-serif;
-          font-weight: bold;
-          font-style: normal;
-          cursor: pointer;
-        }
-        div.help2:hover {
-          color: #000;
-          border-color: #000;
+        div.help:hover {
+          background-image: url(data:image/gif;base64,R0lGODlhDAANAKEAANR0AP///9R0ANR0ACH+EUNyZWF0ZWQgd2l0aCBHSU1QACH5BAEAAAIALAAAAAAMAA0AAAIdDGynCe3PgoxONntvwqz2/z2K2ImjR0KhmSIZUgAAOw==);
         }
         
         p.spaced { line-height: 1.8em;}

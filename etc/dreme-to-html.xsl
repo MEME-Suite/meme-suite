@@ -655,14 +655,14 @@
         <thead>
         <tr class="motif_head">
           <td>&nbsp;</td>
-          <th>Motif <div class="help2" onclick="help(this,'pop_motifs_name')">?</div></th>
-          <th>Logo <div class="help2" onclick="help(this,'pop_motifs_logo')">?</div></th>
-          <th>RC Logo <div class="help2" onclick="help(this,'pop_motifs_rc_logo')">?</div></th>
-          <th>E-value <div class="help2" onclick="help(this,'pop_motifs_evalue')">?</div></th>
-          <th>Unerased E-value <div class="help2" onclick="help(this,'pop_motifs_uevalue')">?</div></th>
-          <th>More <div class="help2" onclick="help(this,'pop_more')">?</div></th>
-          <th>Submit <div class="help2" onclick="help(this,'pop_submit')">?</div></th>
-          <th>Download <div class="help2" onclick="help(this,'pop_download')">?</div></th>
+          <th>Motif <div class="help" onclick="help(this,'pop_motifs_name')"></div></th>
+          <th>Logo <div class="help" onclick="help(this,'pop_motifs_logo')"></div></th>
+          <th>RC Logo <div class="help" onclick="help(this,'pop_motifs_rc_logo')"></div></th>
+          <th>E-value <div class="help" onclick="help(this,'pop_motifs_evalue')"></div></th>
+          <th>Unerased E-value <div class="help" onclick="help(this,'pop_motifs_uevalue')"></div></th>
+          <th>More <div class="help" onclick="help(this,'pop_more')"></div></th>
+          <th>Submit <div class="help" onclick="help(this,'pop_submit')"></div></th>
+          <th>Download <div class="help" onclick="help(this,'pop_download')"></div></th>
         </tr>
         </thead>
         <tbody>
@@ -762,11 +762,11 @@
         <table class="details">
           <thead>
             <tr>
-              <th>Positives <div class="help2" onclick="help(this,'pop_motif_positives')">?</div></th>
-              <th>Negatives <div class="help2" onclick="help(this,'pop_motif_negatives')">?</div></th>
-              <th>P-value <div class="help2" onclick="help(this,'pop_motif_pvalue')">?</div></th>
-              <th>E-value <div class="help2" onclick="help(this,'pop_motif_evalue')">?</div></th>
-              <th>Unerased E-value <div class="help2" onclick="help(this,'pop_motif_uevalue')">?</div></th>
+              <th>Positives <div class="help" onclick="help(this,'pop_motif_positives')"></div></th>
+              <th>Negatives <div class="help" onclick="help(this,'pop_motif_negatives')"></div></th>
+              <th>P-value <div class="help" onclick="help(this,'pop_motif_pvalue')"></div></th>
+              <th>E-value <div class="help" onclick="help(this,'pop_motif_evalue')"></div></th>
+              <th>Unerased E-value <div class="help" onclick="help(this,'pop_motif_uevalue')"></div></th>
             </tr>
           </thead>
           <tbody>
@@ -795,31 +795,31 @@
                 <a href="javascript:;" 
                   onclick="sort_table(this, compare_strings)">
                   <span class="sort_dir"></span>Word</a>&nbsp;
-                <div class="help2" onclick="help(this,'pop_match_word')">?</div>
+                <div class="help" onclick="help(this,'pop_match_word')"></div>
               </th>
               <th>
                 <a href="javascript:;" 
                   onclick="sort_table(this, compare_counts)">
                   <span class="sort_dir"></span>Positives</a>&nbsp;
-                <div class="help2" onclick="help(this,'pop_match_pos')">?</div>
+                <div class="help" onclick="help(this,'pop_match_pos')"></div>
               </th>
               <th>
                 <a href="javascript:;" 
                   onclick="sort_table(this, compare_counts)">
                   <span class="sort_dir"></span>Negatives</a>&nbsp;
-                <div class="help2" onclick="help(this,'pop_match_neg')">?</div>
+                <div class="help" onclick="help(this,'pop_match_neg')"></div>
               </th>
               <th>
                 <a href="javascript:;" 
                   onclick="sort_table(this, compare_numbers)">
                   <span class="sort_dir"></span>P-value</a>&nbsp;
-                <div class="help2" onclick="help(this,'pop_match_pval')">?</div>
+                <div class="help" onclick="help(this,'pop_match_pval')"></div>
               </th>
               <th>
                 <a href="javascript:;" 
                   onclick="sort_table(this, compare_numbers)">
                   <span class="sort_dir">&asc;</span>E-value</a>&nbsp;
-                <div class="help2" onclick="help(this,'pop_match_eval')">?</div>
+                <div class="help" onclick="help(this,'pop_match_eval')"></div>
               </th>
             </tr>
           </thead>
