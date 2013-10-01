@@ -200,8 +200,8 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     tmplMain = cache.loadAndCache("/WEB-INF/templates/meme-chip.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/meme-chip_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
-    motifs = new ComponentMotifs(cache, tmplMain.getSubtemplate("motifs"), motifDBList);
-    sequences = new ComponentSequences(cache, tmplMain.getSubtemplate("sequences"), sequenceDBList);
+    motifs = new ComponentMotifs(context, tmplMain.getSubtemplate("motifs"));
+    sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
     jobDetails = new ComponentJobDetails(cache);
     universalOpts = new ComponentAdvancedOptions(cache, tmplMain.getSubtemplate("adv_opts"));
     memeOpts = new ComponentAdvancedOptions(cache, tmplMain.getSubtemplate("meme_opts"));

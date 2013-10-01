@@ -12,26 +12,28 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
+import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
+import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.MOTIF_DB_KEY;
+
+
 /**
  * Display the available motif databases
  */
 public class ShowMotifDBs extends HttpServlet {
+  private ServletContext context;
   private HTMLTemplate template;
   private HTMLTemplate categoryTemplate;
   private HTMLTemplate listingTemplate;
-  private MotifDBList motifDBList;
 
   public ShowMotifDBs() { }
 
   @Override
   public void init() throws ServletException {
-    ServletContext context = this.getServletContext();
-    HTMLTemplateCache cache = (HTMLTemplateCache)context.
-        getAttribute("au.edu.uq.imb.memesuite.cache");
+    context = this.getServletContext();
+    HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
     template = cache.loadAndCache("/WEB-INF/templates/show_motif_dbs.tmpl");
     categoryTemplate = template.getSubtemplate("content").getSubtemplate("category");
     listingTemplate = categoryTemplate.getSubtemplate("listing");
-    motifDBList = (MotifDBList)context.getAttribute("au.edu.uq.imb.memesuite.motifdb");
   }
 
   @Override
@@ -48,10 +50,11 @@ public class ShowMotifDBs extends HttpServlet {
 
   private void display(HttpServletResponse response)
       throws IOException, ServletException {
+    MotifDBList motifDBList = (MotifDBList)context.getAttribute(MOTIF_DB_KEY);
     response.setContentType("text/html");
     HTMLSub out = template.toSub();
     if (motifDBList != null) {
-      out.getSub("content").set("category", new AllCategories());
+      out.getSub("content").set("category", new AllCategories(motifDBList));
     } else {
       out.empty("content");
     }
@@ -59,6 +62,12 @@ public class ShowMotifDBs extends HttpServlet {
   }
 
   private class AllCategories implements Iterable<HTMLSub> {
+    private MotifDBList motifDBList;
+
+    private AllCategories(MotifDBList motifDBList) {
+      this.motifDBList = motifDBList;
+    }
+
     @Override
     public java.util.Iterator<HTMLSub> iterator() {
       return new Iterator();
@@ -79,7 +88,7 @@ public class ShowMotifDBs extends HttpServlet {
       public HTMLSub next() {
         Category category = categoryView.next();
         HTMLSub out = categoryTemplate.toSub();
-        out.set("listing", new AllListingsOfCategory(category.getID()));
+        out.set("listing", new AllListingsOfCategory(motifDBList, category.getID()));
         return out;
       }
 
@@ -91,9 +100,11 @@ public class ShowMotifDBs extends HttpServlet {
   }
 
   private class AllListingsOfCategory implements Iterable<HTMLSub> {
+    private MotifDBList motifDBList;
     private long id;
 
-    public AllListingsOfCategory(long id) {
+    public AllListingsOfCategory(MotifDBList motifDBList, long id) {
+      this.motifDBList = motifDBList;
       this.id = id;
     }
 

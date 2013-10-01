@@ -117,7 +117,7 @@ public class Glam2scan extends SubmitJob<Glam2scan.Data> {
     this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/glam2scan_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
     glam2Motifs = new ComponentGlam2Motifs(cache, tmplMain.getSubtemplate("motifs"));
-    sequences = new ComponentSequences(cache, tmplMain.getSubtemplate("sequences"), sequenceDBList);
+    sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);

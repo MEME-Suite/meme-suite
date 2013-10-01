@@ -141,9 +141,9 @@ public class Spamo extends SubmitJob<Spamo.Data> {
     tmplMain = cache.loadAndCache("/WEB-INF/templates/spamo.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/spamo_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
-    sequences = new ComponentSequences(cache, tmplMain.getSubtemplate("sequences"), sequenceDBList);
-    primary = new ComponentMotifs(cache, tmplMain.getSubtemplate("primary"), motifDBList);
-    secondaries = new ComponentMotifs(cache, tmplMain.getSubtemplate("secondaries"), motifDBList);
+    sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
+    primary = new ComponentMotifs(context, tmplMain.getSubtemplate("primary"));
+    secondaries = new ComponentMotifs(context, tmplMain.getSubtemplate("secondaries"));
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);

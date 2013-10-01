@@ -12,10 +12,7 @@ import javax.servlet.http.*;
 import au.edu.uq.imb.memesuite.data.MemeSuiteProperties;
 import au.edu.uq.imb.memesuite.data.SequenceDataSource;
 import au.edu.uq.imb.memesuite.data.SequenceInfo;
-import au.edu.uq.imb.memesuite.db.GomoDBList;
-import au.edu.uq.imb.memesuite.db.MotifDBList;
 import au.edu.uq.imb.memesuite.db.SequenceDB;
-import au.edu.uq.imb.memesuite.db.SequenceDBList;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
@@ -27,6 +24,9 @@ import edu.sdsc.nbcr.opal.InputFileType;
 import edu.sdsc.nbcr.opal.JobInputType;
 import edu.sdsc.nbcr.opal.JobSubOutputType;
 
+import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CONFIG_KEY;
+import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
+
 public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet {
   private String serviceName;
   private HTMLTemplate tmplWhine;
@@ -34,9 +34,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
   private AppServicePortType appServicePort;
   protected MemeSuiteProperties msp;
   protected HTMLTemplateCache cache;
-  protected MotifDBList motifDBList;
-  protected SequenceDBList sequenceDBList;
-  protected GomoDBList gomoDBList;
+  protected ServletContext context;
   
   public abstract class JobData implements JsonWr.JsonValue {
     public abstract String getUserEmail();
@@ -119,13 +117,10 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
   @Override
   public void init() throws ServletException {
     // load the common templates
-    ServletContext context = this.getServletContext();
-    msp = (MemeSuiteProperties)context.getAttribute("au.edu.uq.imb.memesuite.config");
+    context = this.getServletContext();
+    msp = (MemeSuiteProperties)context.getAttribute(CONFIG_KEY);
     if (msp == null) throw new ServletException("Failed to get MEME Suite properties");
-    cache = (HTMLTemplateCache)context.getAttribute("au.edu.uq.imb.memesuite.cache");
-    motifDBList = (MotifDBList)context.getAttribute("au.edu.uq.imb.memesuite.motifdb");
-    sequenceDBList = (SequenceDBList)context.getAttribute("au.edu.uq.imb.memesuite.sequencedb");
-    gomoDBList = (GomoDBList)context.getAttribute("au.edu.uq.imb.memesuite.gomodb");
+    cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
     this.tmplWhine = cache.loadAndCache("/WEB-INF/templates/whine.tmpl");
     this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/verify.tmpl");
     appServicePort = WebUtils.getOpal(msp, serviceName);

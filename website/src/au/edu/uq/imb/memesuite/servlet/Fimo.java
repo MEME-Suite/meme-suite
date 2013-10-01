@@ -123,8 +123,8 @@ public class Fimo extends SubmitJob<Fimo.Data> {
     tmplMain = cache.loadAndCache("/WEB-INF/templates/fimo.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/fimo_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
-    motifs = new ComponentMotifs(cache, tmplMain.getSubtemplate("motifs"), motifDBList);
-    sequences = new ComponentSequences(cache, tmplMain.getSubtemplate("sequences"), sequenceDBList);
+    motifs = new ComponentMotifs(context, tmplMain.getSubtemplate("motifs"));
+    sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);

@@ -137,8 +137,8 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     this.tmplMain = cache.loadAndCache("/WEB-INF/templates/tomtom.tmpl");
     this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/tomtom_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
-    query = new ComponentMotifs(cache, tmplMain.getSubtemplate("query_motifs"), motifDBList);
-    target = new ComponentMotifs(cache, tmplMain.getSubtemplate("target_motifs"), motifDBList);
+    query = new ComponentMotifs(context, tmplMain.getSubtemplate("query_motifs"));
+    target = new ComponentMotifs(context, tmplMain.getSubtemplate("target_motifs"));
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);

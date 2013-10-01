@@ -122,8 +122,8 @@ public class Gomo extends SubmitJob<Gomo.Data> {
     tmplMain = cache.loadAndCache("/WEB-INF/templates/gomo.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/gomo_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
-    motifs = new ComponentMotifs(cache, tmplMain.getSubtemplate("motifs"), motifDBList);
-    gomoSequences = new ComponentGomo(cache, tmplMain.getSubtemplate("gomo_sequences"), gomoDBList);
+    motifs = new ComponentMotifs(context, tmplMain.getSubtemplate("motifs"));
+    gomoSequences = new ComponentGomo(context, tmplMain.getSubtemplate("gomo_sequences"));
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);

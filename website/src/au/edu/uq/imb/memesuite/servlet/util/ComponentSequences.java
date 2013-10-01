@@ -10,6 +10,7 @@ import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import au.edu.uq.imb.memesuite.util.FileCoord;
 
+import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.Part;
@@ -18,13 +19,16 @@ import java.sql.SQLException;
 import java.util.EnumSet;
 
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
+import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
+import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.SEQUENCE_DB_KEY;
+
 
 /**
  * A component that is used for inputting FASTA sequences.
  */
 public class ComponentSequences extends PageComponent {
+  private ServletContext context;
   private HTMLTemplate tmplSequences;
-  private SequenceDBList db;
   private EnumSet<Alphabet> alphabets; //TODO pass to javascript somehow
   private String prefix;
   private String fieldName; // for feedback
@@ -46,8 +50,9 @@ public class ComponentSequences extends PageComponent {
     DATABASE
   }
 
-  public ComponentSequences(HTMLTemplateCache cache, HTMLTemplate info, SequenceDBList db) throws ServletException {
-    this.db = db;
+  public ComponentSequences(ServletContext context, HTMLTemplate info) throws ServletException {
+    this.context = context;
+    HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
     tmplSequences = cache.loadAndCache("/WEB-INF/templates/component_sequences.tmpl");
     prefix = getText(info, "prefix", "sequences");
     fieldName = getText(info, "description", "sequences");
@@ -55,7 +60,7 @@ public class ComponentSequences extends PageComponent {
     title = getTemplate(info, "title", null);
     subtitle = getTemplate(info, "subtitle", null);
     alphabets = getEnums(info, "alphabets", Alphabet.class, EnumSet.allOf(Alphabet.class));
-    loadDBs = (db != null && info.containsSubtemplate("enable_db"));
+    loadDBs = info.containsSubtemplate("enable_db");
     defaultOption = getEnum(info, "default", DefaultOption.class, DefaultOption.FILE);
     embedSeqs = null;
     registerFn = "register_component";
@@ -94,6 +99,7 @@ public class ComponentSequences extends PageComponent {
       case DATABASE:
         selectFirstDB = true;
     }
+    SequenceDBList db = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);
     if (loadDBs && db != null) {
       HTMLTemplate cat_opt = tmplSequences.getSubtemplate("component").
           getSubtemplate("cat_options").getSubtemplate("cat_option");
@@ -238,6 +244,10 @@ public class ComponentSequences extends PageComponent {
         throw new ServletException("Expected the version ID to be a number", e);
       }
       // now get a sequence database that matches the listing, version and alphabet
+      SequenceDBList db = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);
+      if (db == null) {
+        throw new ServletException("Unable to access the sequence database.");
+      }
       SequenceDB dbFile;
       try {
         dbFile = db.getSequenceFile(listingId, edition, allowedAlphabets, cap(fieldName), fieldDescription);

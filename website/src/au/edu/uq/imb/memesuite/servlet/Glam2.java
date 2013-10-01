@@ -131,7 +131,7 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
     this.tmplMain = cache.loadAndCache("/WEB-INF/templates/glam2.tmpl");
     this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/glam2_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
-    sequences = new ComponentSequences(cache, tmplMain.getSubtemplate("sequences"), null);
+    sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
     jobDetails = new ComponentJobDetails(cache);
     advancedOptions = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);

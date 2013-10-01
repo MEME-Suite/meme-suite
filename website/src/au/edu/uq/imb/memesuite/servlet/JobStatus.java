@@ -24,6 +24,9 @@ import java.rmi.RemoteException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CONFIG_KEY;
+import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
+
 /**
  * Displays the status of a job
  */
@@ -36,9 +39,9 @@ public class JobStatus extends HttpServlet {
   @Override
   public void init() throws ServletException {
     ServletContext context = this.getServletContext();
-    msp = (MemeSuiteProperties)context.getAttribute("au.edu.uq.imb.memesuite.config");
+    msp = (MemeSuiteProperties)context.getAttribute(CONFIG_KEY);
     if (msp == null) throw new ServletException("Failed to get MEME Suite properties");
-    HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute("au.edu.uq.imb.memesuite.cache");
+    HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
     tmplStatus = cache.loadAndCache("/WEB-INF/templates/status.tmpl");
   }
 

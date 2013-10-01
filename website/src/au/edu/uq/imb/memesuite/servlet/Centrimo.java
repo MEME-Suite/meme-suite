@@ -178,9 +178,9 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     tmplMain = cache.loadAndCache("/WEB-INF/templates/centrimo.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/centrimo_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
-    motifs = new ComponentMotifs(cache, tmplMain.getSubtemplate("motifs"), motifDBList);
-    sequences = new ComponentSequences(cache, tmplMain.getSubtemplate("sequences"), sequenceDBList);
-    comparative = new ComponentSequences(cache, tmplMain.getSubtemplate("comparative"), sequenceDBList);
+    motifs = new ComponentMotifs(context, tmplMain.getSubtemplate("motifs"));
+    sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
+    comparative = new ComponentSequences(context, tmplMain.getSubtemplate("comparative"));
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);

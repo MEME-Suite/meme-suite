@@ -18,16 +18,19 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
+import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.GOMO_DB_KEY;
+
 /**
  * Show the databases available to the GOMO program.
  */
 public class ShowGomoDBs extends HttpServlet {
+  private ServletContext context;
   private HTMLTemplate template;
   private HTMLTemplate categoryLiTemplate;
   private HTMLTemplate categoryTemplate;
   private HTMLTemplate listingTemplate;
   private HTMLTemplate secondaryTemplate;
-  private GomoDBList gomoDBList;
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web");
 
@@ -35,15 +38,13 @@ public class ShowGomoDBs extends HttpServlet {
 
   @Override
   public void init() throws ServletException {
-    ServletContext context = this.getServletContext();
-    HTMLTemplateCache cache = (HTMLTemplateCache)context.
-        getAttribute("au.edu.uq.imb.memesuite.cache");
+    context = this.getServletContext();
+    HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
     template = cache.loadAndCache("/WEB-INF/templates/show_gomo_dbs.tmpl");
     categoryLiTemplate = template.getSubtemplate("content").getSubtemplate("category_li");
     categoryTemplate = template.getSubtemplate("content").getSubtemplate("category");
     listingTemplate = categoryTemplate.getSubtemplate("listing");
     secondaryTemplate = listingTemplate.getSubtemplate("secondaries").getSubtemplate("secondary");
-    gomoDBList = (GomoDBList)context.getAttribute("au.edu.uq.imb.memesuite.gomodb");
   }
 
   @Override
@@ -64,11 +65,12 @@ public class ShowGomoDBs extends HttpServlet {
 
   private void display(HttpServletResponse response)
       throws IOException, ServletException {
+    GomoDBList gomoDBList = (GomoDBList)context.getAttribute(GOMO_DB_KEY);
     response.setContentType("text/html");
     HTMLSub out = template.toSub();
     if (gomoDBList != null) {
-      out.getSub("content").set("category_li", new AllCategoryList());
-      out.getSub("content").set("category", new AllCategories());
+      out.getSub("content").set("category_li", new AllCategoryList(gomoDBList));
+      out.getSub("content").set("category", new AllCategories(gomoDBList));
     } else {
       out.empty("content");
     }
@@ -91,6 +93,7 @@ public class ShowGomoDBs extends HttpServlet {
 
   private void outputXmlListingsOfCategory(HttpServletResponse response, long categoryId)
       throws IOException {
+    GomoDBList gomoDBList = (GomoDBList)context.getAttribute(GOMO_DB_KEY);
     response.setContentType("application/xml");
     // turn off caching
 //    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate"); // HTTP 1.1.
@@ -115,6 +118,12 @@ public class ShowGomoDBs extends HttpServlet {
   }
 
   private class AllCategoryList implements Iterable<HTMLSub> {
+    private GomoDBList gomoDBList;
+
+    private AllCategoryList(GomoDBList gomoDBList) {
+      this.gomoDBList = gomoDBList;
+    }
+
     @Override
     public java.util.Iterator<HTMLSub> iterator() {
       return new Iterator();
@@ -148,6 +157,12 @@ public class ShowGomoDBs extends HttpServlet {
   }
 
   private class AllCategories implements Iterable<HTMLSub> {
+    private GomoDBList gomoDBList;
+
+    private AllCategories(GomoDBList gomoDBList) {
+      this.gomoDBList = gomoDBList;
+    }
+
     @Override
     public java.util.Iterator<HTMLSub> iterator() {
       return new Iterator();
@@ -170,7 +185,7 @@ public class ShowGomoDBs extends HttpServlet {
         HTMLSub out = categoryTemplate.toSub();
         out.set("id", category.getID());
         out.set("name", category.getName());
-        out.set("listing", new AllListingsOfCategory(category.getID()));
+        out.set("listing", new AllListingsOfCategory(gomoDBList, category.getID()));
         return out;
       }
 
@@ -182,9 +197,11 @@ public class ShowGomoDBs extends HttpServlet {
   }
 
   private class AllListingsOfCategory implements Iterable<HTMLSub> {
+    private GomoDBList gomoDBList;
     private long id;
 
-    public AllListingsOfCategory(long id) {
+    public AllListingsOfCategory(GomoDBList gomoDBList, long id) {
+      this.gomoDBList = gomoDBList;
       this.id = id;
     }
 

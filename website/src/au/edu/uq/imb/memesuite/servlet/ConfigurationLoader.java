@@ -9,12 +9,7 @@ import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import javax.servlet.ServletContextListener;
 import javax.servlet.ServletContextEvent;
 import javax.servlet.ServletContext;
-import javax.servlet.ServletException;
 import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import java.sql.SQLException;
-import java.util.Properties;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -28,6 +23,7 @@ public class ConfigurationLoader implements ServletContextListener {
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web");
   public static final String CONFIG_KEY = "au.edu.uq.imb.memesuite.config";
+  public static final String CACHE_KEY = "au.edu.uq.imb.memesuite.cache";
   public static final String SEQUENCE_DB_KEY = "au.edu.uq.imb.memesuite.sequencedb";
   public static final String MOTIF_DB_KEY = "au.edu.uq.imb.memesuite.motifdb";
   public static final String GOMO_DB_KEY = "au.edu.uq.imb.memesuite.gomodb";
@@ -72,7 +68,7 @@ public class ConfigurationLoader implements ServletContextListener {
 
   public void contextInitialized(ServletContextEvent sce) {
     ServletContext context = sce.getServletContext();
-    context.setAttribute("au.edu.uq.imb.memesuite.cache", new HTMLTemplateCache(context));
+    context.setAttribute(CACHE_KEY, new HTMLTemplateCache(context));
     MemeSuiteProperties config;
     try {
       config =  new MemeSuiteProperties();

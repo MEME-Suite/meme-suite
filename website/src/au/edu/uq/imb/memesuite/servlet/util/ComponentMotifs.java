@@ -12,6 +12,7 @@ import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import au.edu.uq.imb.memesuite.util.FileCoord;
 
+import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.Part;
@@ -24,10 +25,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
+import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
+import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.MOTIF_DB_KEY;
 
 public class ComponentMotifs extends PageComponent {
+  private ServletContext context;
   private HTMLTemplate tmplMotifs;
-  private MotifDBList db;
   private EnumSet<Alphabet> alphabets;
   private String prefix;
   private String fieldName;
@@ -47,8 +50,9 @@ public class ComponentMotifs extends PageComponent {
     DATABASE
   }
 
-  public ComponentMotifs(HTMLTemplateCache cache, HTMLTemplate info, MotifDBList db) throws ServletException {
-    this.db = db;
+  public ComponentMotifs(ServletContext context, HTMLTemplate info) throws ServletException {
+    this.context = context;
+    HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
     tmplMotifs = cache.loadAndCache("/WEB-INF/templates/component_motifs.tmpl");
     prefix = getText(info, "prefix", "motifs");
     fieldName = getText(info, "description", "motifs");
@@ -56,11 +60,11 @@ public class ComponentMotifs extends PageComponent {
     title = getTemplate(info, "title", null);
     subtitle = getTemplate(info, "subtitle", null);
     alphabets = getEnums(info, "alphabets", Alphabet.class, EnumSet.allOf(Alphabet.class));
-    loadDBs = (db != null && info.containsSubtemplate("enable_db"));
+    loadDBs = info.containsSubtemplate("enable_db");
     defaultOption = getEnum(info, "default", DefaultOption.class, DefaultOption.FILE);
   }
 
-  protected Long getCategoryId() {
+  protected Long getCategoryId(MotifDBList db) {
     DBList.View<Category> categoryView = db.getCategories();
     Category category = null;
     if (categoryView.hasNext()) category = categoryView.next();
@@ -109,8 +113,9 @@ public class ComponentMotifs extends PageComponent {
       case DATABASE:
         selectFirstDB = true;
     }
+    MotifDBList db = (MotifDBList)context.getAttribute(MOTIF_DB_KEY);
     Long categoryId;
-    if (loadDBs && (categoryId = getCategoryId()) != null) {
+    if (loadDBs && db != null && (categoryId = getCategoryId(db)) != null) {
       HTMLTemplate db_opt = tmplMotifs.getSubtemplate("component").
           getSubtemplate("db_options").getSubtemplate("db_option");
       ListingTemplate listings = new ListingTemplate(db, db_opt, selectFirstDB,
@@ -191,8 +196,12 @@ public class ComponentMotifs extends PageComponent {
       } catch (NumberFormatException e) {
         throw new ServletException(e);
       }
+      MotifDBList db = (MotifDBList)context.getAttribute(MOTIF_DB_KEY);
+      if (db == null) {
+        throw new ServletException("Unable to access the motif database.");
+      }
       try {
-        return  db.getMotifListing(dbId, cap(fieldName), fieldDescription);
+        return db.getMotifListing(dbId, cap(fieldName), fieldDescription);
       } catch (SQLException e) {
         throw new ServletException(e);
       }

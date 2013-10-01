@@ -16,30 +16,31 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.EnumSet;
 
+import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
+import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.SEQUENCE_DB_KEY;
+
 /**
  * Display the available sequence databases.
  */
 public class ShowSequenceDBs extends HttpServlet {
+  private ServletContext context;
   private HTMLTemplate template;
   private HTMLTemplate categoryLiTemplate;
   private HTMLTemplate categoryTemplate;
   private HTMLTemplate listingTemplate;
   private HTMLTemplate versionTemplate;
-  private SequenceDBList sequenceDBList;
 
   public ShowSequenceDBs() { }
 
   @Override
   public void init() throws ServletException {
-    ServletContext context = this.getServletContext();
-    HTMLTemplateCache cache = (HTMLTemplateCache)context.
-        getAttribute("au.edu.uq.imb.memesuite.cache");
+    this.context = this.getServletContext();
+    HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
     template = cache.loadAndCache("/WEB-INF/templates/show_sequence_dbs.tmpl");
     categoryLiTemplate = template.getSubtemplate("content").getSubtemplate("category_li");
     categoryTemplate = template.getSubtemplate("content").getSubtemplate("category");
     listingTemplate = categoryTemplate.getSubtemplate("listing");
     versionTemplate = listingTemplate.getSubtemplate("version");
-    sequenceDBList = (SequenceDBList)context.getAttribute("au.edu.uq.imb.memesuite.sequencedb");
   }
 
   @Override
@@ -64,11 +65,12 @@ public class ShowSequenceDBs extends HttpServlet {
 
   private void display(HttpServletResponse response)
       throws IOException, ServletException {
+    SequenceDBList sequenceDBList = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);
     response.setContentType("text/html");
     HTMLSub out = template.toSub();
     if (sequenceDBList != null) {
-      out.getSub("content").set("category_li", new AllCategoryList());
-      out.getSub("content").set("category", new AllCategories());
+      out.getSub("content").set("category_li", new AllCategoryList(sequenceDBList));
+      out.getSub("content").set("category", new AllCategories(sequenceDBList));
     } else {
       out.empty("content");
     }
@@ -118,6 +120,7 @@ public class ShowSequenceDBs extends HttpServlet {
   private void outputXmlListingsOfCategory(HttpServletResponse response,
       long categoryId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets)
       throws IOException {
+    SequenceDBList sequenceDBList = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);
     response.setContentType("application/xml");
     // turn off caching
 //    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate"); // HTTP 1.1.
@@ -147,6 +150,7 @@ public class ShowSequenceDBs extends HttpServlet {
   private void outputXmlVersionsOfListing(HttpServletResponse response,
       long listingId, boolean shortOnly, EnumSet<Alphabet> allowedAlphabets)
       throws IOException {
+    SequenceDBList sequenceDBList = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);
     response.setContentType("application/xml");
     View<SequenceVersion> versionView = null;
     PrintWriter out = null;
@@ -171,6 +175,12 @@ public class ShowSequenceDBs extends HttpServlet {
   }
 
   private class AllCategoryList implements Iterable<HTMLSub> {
+    private SequenceDBList sequenceDBList;
+
+    private AllCategoryList(SequenceDBList sequenceDBList) {
+      this.sequenceDBList = sequenceDBList;
+    }
+
     @Override
     public java.util.Iterator<HTMLSub> iterator() {
       return new Iterator();
@@ -204,6 +214,12 @@ public class ShowSequenceDBs extends HttpServlet {
   }
 
   private class AllCategories implements Iterable<HTMLSub> {
+    private SequenceDBList sequenceDBList;
+
+    private AllCategories(SequenceDBList sequenceDBList) {
+      this.sequenceDBList = sequenceDBList;
+    }
+
     @Override
     public java.util.Iterator<HTMLSub> iterator() {
       return new Iterator();
@@ -226,7 +242,7 @@ public class ShowSequenceDBs extends HttpServlet {
         HTMLSub out = categoryTemplate.toSub();
         out.set("id", category.getID());
         out.set("name", category.getName());
-        out.set("listing", new AllListingsOfCategory(category.getID()));
+        out.set("listing", new AllListingsOfCategory(sequenceDBList, category.getID()));
         return out;
       }
 
@@ -238,9 +254,11 @@ public class ShowSequenceDBs extends HttpServlet {
   }
 
   private class AllListingsOfCategory implements Iterable<HTMLSub> {
+    private SequenceDBList sequenceDBList;
     private long id;
 
-    public AllListingsOfCategory(long id) {
+    public AllListingsOfCategory(SequenceDBList sequenceDBList, long id) {
+      this.sequenceDBList = sequenceDBList;
       this.id = id;
     }
 
@@ -267,7 +285,7 @@ public class ShowSequenceDBs extends HttpServlet {
         HTMLSub out = listingTemplate.toSub();
         out.set("name", listing.getName());
         out.set("description", listing.getDescription());
-        out.set("version", new AllVersionsOfListing(listing.getID()));
+        out.set("version", new AllVersionsOfListing(sequenceDBList, listing.getID()));
         EnumSet<Alphabet> alphabets = listing.getAlphabets();
         if (!alphabets.contains(Alphabet.RNA)) out.empty("rna");
         if (!alphabets.contains(Alphabet.DNA)) out.empty("dna");
@@ -283,9 +301,11 @@ public class ShowSequenceDBs extends HttpServlet {
   }
 
   private class AllVersionsOfListing implements Iterable<HTMLSub> {
+    private SequenceDBList sequenceDBList;
     private long listingId;
 
-    private AllVersionsOfListing(long listingId) {
+    private AllVersionsOfListing(SequenceDBList sequenceDBList, long listingId) {
+      this.sequenceDBList = sequenceDBList;
       this.listingId = listingId;
     }
 

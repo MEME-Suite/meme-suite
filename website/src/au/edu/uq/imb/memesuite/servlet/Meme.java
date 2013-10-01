@@ -125,8 +125,8 @@ public class Meme extends SubmitJob<Meme.Data> {
     this.tmplMain = cache.loadAndCache("/WEB-INF/templates/meme.tmpl");
     this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/meme_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
-    sequences = new ComponentSequences(cache, tmplMain.getSubtemplate("sequences"), null);
-    control = new ComponentSequences(cache, tmplMain.getSubtemplate("control"), null);
+    sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
+    control = new ComponentSequences(context, tmplMain.getSubtemplate("control"));
     jobDetails = new ComponentJobDetails(cache);
     advancedOptions = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);

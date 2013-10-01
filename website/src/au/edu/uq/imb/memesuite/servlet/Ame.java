@@ -131,9 +131,9 @@ public class Ame extends SubmitJob<Ame.Data> {
     tmplMain = cache.loadAndCache("/WEB-INF/templates/ame.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/ame_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
-    motifs = new ComponentMotifs(cache, tmplMain.getSubtemplate("motifs"), motifDBList);
-    sequences = new ComponentSequences(cache, tmplMain.getSubtemplate("sequences"), sequenceDBList);
-    control = new ComponentSequences(cache, tmplMain.getSubtemplate("control"), sequenceDBList);
+    motifs = new ComponentMotifs(context, tmplMain.getSubtemplate("motifs"));
+    sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
+    control = new ComponentSequences(context, tmplMain.getSubtemplate("control"));
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);
