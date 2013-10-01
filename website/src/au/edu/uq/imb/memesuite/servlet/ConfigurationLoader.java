@@ -15,6 +15,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.sql.SQLException;
 import java.util.Properties;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -22,67 +24,23 @@ import java.util.prefs.BackingStoreException;
 
 public class ConfigurationLoader implements ServletContextListener {
 
+  private ScheduledExecutorService scheduler;
+
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web");
+  public static final String CONFIG_KEY = "au.edu.uq.imb.memesuite.config";
+  public static final String SEQUENCE_DB_KEY = "au.edu.uq.imb.memesuite.sequencedb";
+  public static final String MOTIF_DB_KEY = "au.edu.uq.imb.memesuite.motifdb";
+  public static final String GOMO_DB_KEY = "au.edu.uq.imb.memesuite.gomodb";
 
-  private Properties loadConfig() {
-    // load the properties file
-    Properties config = new Properties();
-    try {
-      config.load(Thread.currentThread().getContextClassLoader().
-          getResourceAsStream("MemeSuite.properties"));
-    } catch (IOException e) {
-      logger.log(Level.SEVERE, "Unable to load configuration properties", e);
-    } catch (IllegalArgumentException e) {
-      logger.log(Level.SEVERE, "Unable to load configuration properties", e);
-    }
-    return config;
-  }
-
-  private MotifDBList getMotifDB(Properties config) {
-    logger.log(Level.INFO, "Getting motif databases");
-    MotifDBList motifDB = null;
-    String etcPath = config.getProperty("etc.dir");
-    String dbPath = config.getProperty("db.dir");
-    if (etcPath == null || dbPath == null) {
-      logger.log(Level.SEVERE, "Unable to find expected keys (etc.dir, db.dir) in configuration.");
-      return null;
-    }
-    File motifsDir = new File(dbPath, "motif_databases");
-    // locations that the csv file could be, in order of preference
-    File[] csvLocations = new File[]{new File(motifsDir, "motif_db.csv"),
-        new File(dbPath, "motif_db.csv"), new File(etcPath, "motif_db.csv")};
-    try {
-      for (File csv : csvLocations) {
-        if (csv.exists()) {
-          motifDB = new MotifDBList(csv, motifsDir);
-          break;
-        }
-      }
-    } catch (IOException e) {
-      logger.log(Level.SEVERE, "Error loading motif database", e);
-    } catch (ClassNotFoundException e) {
-      logger.log(Level.SEVERE, "Error loading motif database", e);
-    } catch (SQLException e) {
-      logger.log(Level.SEVERE, "Error loading motif database", e);
-    }
-    return motifDB;
-  }
-
-  private SequenceDBList getSequenceDB(Properties config) {
+  private SequenceDBList getSequenceDB(MemeSuiteProperties config) {
     logger.log(Level.INFO, "Getting sequence databases");
     SequenceDBList sequenceDB = null;
-    String db_path = config.getProperty("db.dir");
-    if (db_path == null) {
-      logger.log(Level.SEVERE, "Unable to find expected keys (db.dir) in configuration.");
-      return null;
-    }
-    File db_dir = new File(db_path);
-    File sequencesDir = new File(db_dir, "fasta_databases");
+    File sequencesDir = new File(config.getDbDir(), "fasta_databases");
     File db;
     if (sequencesDir.exists() && sequencesDir.isDirectory()) {
       db = new File(sequencesDir, "fasta_db.sqlite");
     } else {
-      db = new File(db_dir, "fasta_db.sqlite");
+      db = new File(config.getDbDir(), "fasta_db.sqlite");
     }
     if (db.exists() && db.isFile()) {
       try {
@@ -97,58 +55,102 @@ public class ConfigurationLoader implements ServletContextListener {
     return sequenceDB;
   }
 
-  private GomoDBList getGomoDB(Properties config) {
-    logger.log(Level.INFO, "Getting gomo databases");
-    GomoDBList gomoDB = null;
-    String etcPath = config.getProperty("etc.dir");
-    String dbPath = config.getProperty("db.dir");
-    if (etcPath == null || dbPath == null) {
-      logger.log(Level.SEVERE, "Unable to find expected keys (etc.dir, db.dir) in configuration.");
-      return null;
-    }
-    File gomoDir = new File(dbPath, "gomo_databases");
+  private static File findCsv(MemeSuiteProperties config, String dirName, String csvName) {
     // locations that the csv file could be, in order of preference
-    File[] csvLocations = new File[]{new File(gomoDir, "gomo_db.csv"),
-        new File(dbPath, "gomo_db.csv"), new File(etcPath, "gomo_db.csv")};
-    try {
-      for (File csv : csvLocations) {
-        if (csv.exists()) {
-          gomoDB = new GomoDBList(csv);
-          break;
-        }
+    File[] csvLocations = new File[]{
+        new File(new File(config.getDbDir(), dirName), csvName),
+        new File(config.getDbDir(), csvName),
+        new File(config.getEtcDir(), csvName)};
+    for (File csv : csvLocations) {
+      if (csv.exists()) {
+        return csv;
       }
-    } catch (Exception e) { // ClassNotFoundException, IOException, SQLException
-      logger.log(Level.SEVERE, "Error loading gomo database", e);
     }
-    return gomoDB;
-  }
-
-  private HTMLTemplateCache getTemplateCache(ServletContext context) {
-    return new HTMLTemplateCache(context);
-  }
-
-  private MemeSuiteProperties getMemeSuiteProperties() {
-    try {
-      return new MemeSuiteProperties();
-    } catch (BackingStoreException e) {
-      logger.log(Level.SEVERE, "Error loading configuration properties!", e);
-      return null;
-    }
+    logger.log(Level.WARNING, "Unable to find " + csvName);
+    return null;
   }
 
   public void contextInitialized(ServletContextEvent sce) {
-    Properties config = loadConfig();
     ServletContext context = sce.getServletContext();
-    context.setAttribute("au.edu.uq.imb.memesuite.config", getMemeSuiteProperties());
-    context.setAttribute("au.edu.uq.imb.memesuite.cache", getTemplateCache(context));
-    context.setAttribute("au.edu.uq.imb.memesuite.motifdb", getMotifDB(config));
-    context.setAttribute("au.edu.uq.imb.memesuite.sequencedb", getSequenceDB(config));
-    context.setAttribute("au.edu.uq.imb.memesuite.gomodb", getGomoDB(config));
+    context.setAttribute("au.edu.uq.imb.memesuite.cache", new HTMLTemplateCache(context));
+    MemeSuiteProperties config;
+    try {
+      config =  new MemeSuiteProperties();
+    } catch (BackingStoreException e) {
+      logger.log(Level.SEVERE, "Error loading configuration properties!", e);
+      return;
+    }
+    context.setAttribute(CONFIG_KEY, config);
+    context.setAttribute(SEQUENCE_DB_KEY, getSequenceDB(config));
+    CsvWatcher watcher = new CsvWatcher(context, config);
+    watcher.run();
+    // setup a regular check of the motif database
+    scheduler = Executors.newSingleThreadScheduledExecutor();
+    scheduler.scheduleAtFixedRate(watcher, 5, 5, TimeUnit.MINUTES);
+
   }
 
   public void contextDestroyed(ServletContextEvent sce) {
     HTMLTemplateCache cache = (HTMLTemplateCache)sce.getServletContext().
         getAttribute("au.edu.uq.imb.memesuite.cache");
     cache.clear();
+    scheduler.shutdownNow();
+    try {
+      scheduler.awaitTermination(1, TimeUnit.MINUTES);
+    } catch (InterruptedException e) { /* ignore */ }
+  }
+
+  public static class CsvWatcher implements Runnable {
+    private ServletContext context;
+    private MemeSuiteProperties config;
+
+    public void updateMotifDb() {
+      MotifDBList db = (MotifDBList)context.getAttribute(MOTIF_DB_KEY);
+      File currentCsv = (db == null ? null : db.getCSV());
+      File foundCsv = findCsv(config, "motif_databases", "motif_db.csv");
+      if (foundCsv == null) return;
+      if (currentCsv == null || !foundCsv.equals(currentCsv) ||
+          db.lastModified() != foundCsv.lastModified()) {
+        if (currentCsv != null) logger.log(Level.INFO, "Found a changed motif database csv at " + foundCsv);
+        MotifDBList db2;
+        try {
+           db2 = new MotifDBList(foundCsv, new File(config.getDbDir(), "motif_databases"));
+        } catch (Exception e) {
+          logger.log(Level.SEVERE, "Error loading motif database", e);
+          return;
+        }
+        context.setAttribute(MOTIF_DB_KEY, db2);
+      }
+    }
+
+    public void updateGomoDb() {
+      GomoDBList db = (GomoDBList)context.getAttribute(GOMO_DB_KEY);
+      File currentCsv = (db == null ? null : db.getCSV());
+      File foundCsv = findCsv(config, "gomo_databases", "gomo_db.csv");
+      if (foundCsv == null) return;
+      if (currentCsv == null || !foundCsv.equals(currentCsv) ||
+          db.lastModified() != foundCsv.lastModified()) {
+        if (currentCsv != null) logger.log(Level.INFO, "Found a changed gomo database csv at " + foundCsv);
+        GomoDBList db2;
+        try {
+           db2 = new GomoDBList(foundCsv);
+        } catch (Exception e) {
+          logger.log(Level.SEVERE, "Error loading gomo database", e);
+          return;
+        }
+        context.setAttribute(GOMO_DB_KEY, db2);
+      }
+    }
+
+    public CsvWatcher(ServletContext context, MemeSuiteProperties config) {
+      this.context = context;
+      this.config = config;
+    }
+
+    @Override
+    public void run() {
+      updateMotifDb();
+      updateGomoDb();
+    }
   }
 }
