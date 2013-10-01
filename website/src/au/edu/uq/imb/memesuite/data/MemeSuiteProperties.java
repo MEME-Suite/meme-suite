@@ -19,6 +19,8 @@ public class MemeSuiteProperties {
   private String siteContact;
   private String developerContact;
   private File binDir;
+  private File etcDir;
+  private File dbDir;
   
   public MemeSuiteProperties() throws BackingStoreException {
     // load the properties file
@@ -59,6 +61,22 @@ public class MemeSuiteProperties {
           "\"MemeSuite.properties\" for the entry \"bin.dir\".");
     }
     this.binDir = new File(bin);
+    // get the etc.dir property
+    String etc = config.getProperty("etc.dir");
+    if (etc == null) {
+      throw new BackingStoreException("The MEME Suite etc folder is " +
+          "required. It should be listed in the file " +
+          "\"MemeSuite.properties\" for the entry \"etc.dir\".");
+    }
+    this.etcDir = new File(etc);
+    // get the db.dir property
+    String db = config.getProperty("db.dir");
+    if (db == null) {
+      throw new BackingStoreException("The MEME Suite etc folder is " +
+          "required. It should be listed in the file " +
+          "\"MemeSuite.properties\" for the entry \"etc.dir\".");
+    }
+    this.dbDir = new File(db);
     // get the services property
     if ((servicesBase = config.getProperty("site.services")) == null) {
       throw new BackingStoreException("The URL to the MEME Suite services " +
@@ -96,6 +114,14 @@ public class MemeSuiteProperties {
 
   public File getBinDir() {
     return binDir;
+  }
+
+  public File getDbDir() {
+    return dbDir;
+  }
+
+  public File getEtcDir() {
+    return etcDir;
   }
 
   public boolean isHttpsInUse() {
