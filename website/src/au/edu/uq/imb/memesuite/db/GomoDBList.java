@@ -11,11 +11,21 @@ import java.sql.*;
 import org.sqlite.*;
 
 public class GomoDBList extends DBList {
+  private File csv;
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web");
 
   public GomoDBList(File csv) throws ClassNotFoundException, IOException, SQLException {
     super(loadGomoCSV(csv));
+    this.csv = csv;
+  }
+
+  /**
+   * Get the source file that the database was created from.
+   * @return the csv file that was loaded to create the database.
+   */
+  public File getCSV() {
+    return csv;
   }
 
   public GomoDB getGomoListing(long listingId) throws SQLException {
@@ -96,6 +106,9 @@ public class GomoDBList extends DBList {
           connection.close();
         } catch (SQLException e) { /* ignore */ }
       }
+    }
+    if (!db.setLastModified(csv.lastModified())) {
+      logger.log(Level.WARNING, "Failed to set last modified date on " + db);
     }
     logger.log(Level.INFO, "Loaded GOMO CSV \"" + csv + "\" into \"" + db + "\"");
     return db;

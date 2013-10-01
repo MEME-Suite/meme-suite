@@ -28,6 +28,14 @@ public class DBList {
     this.db = db;
   }
 
+  /**
+   * Return the last modified date of the database.
+   * @return the last modified date of the database.
+   */
+  public long lastModified() {
+    return db.lastModified();
+  }
+
   public View<Category> getCategories() {
     return new CategoryView();
   }

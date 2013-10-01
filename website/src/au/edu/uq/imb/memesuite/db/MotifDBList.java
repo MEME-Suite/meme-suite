@@ -16,13 +16,32 @@ import org.sqlite.*;
 import static au.edu.uq.imb.memesuite.db.SQL.SELECT_MOTIF_LISTINGS_OF_CATEGORY;
 
 public class MotifDBList extends DBList {
+  private File csv;
 
   protected static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.motifdb");
 
   public MotifDBList(File csv, File motifsDir) throws ClassNotFoundException, IOException, SQLException {
     super(loadMotifCSV(csv, motifsDir));
+    this.csv = csv;
   }
 
+  /**
+   * Get the source file that the database was created from.
+   * @return the csv file that was loaded to create the database.
+   */
+  public File getCSV() {
+    return csv;
+  }
+
+  /**
+   * Does a search for motif listings.
+   * @param conn the connection.
+   * @param categoryId the category.
+   * @param allowedAlphabets the allowed alphabets.
+   * @param shortOnly this option is ignored for motifs.
+   * @return a result set of motif listings.
+   * @throws SQLException
+   */
   @Override
   protected ResultSet queryListings(Connection conn, long categoryId,
       int allowedAlphabets, boolean shortOnly) throws SQLException {
@@ -114,6 +133,9 @@ public class MotifDBList extends DBList {
           connection.close();
         } catch (SQLException e) { /* ignore */ }
       }
+    }
+    if (!db.setLastModified(csv.lastModified())) {
+      logger.log(Level.WARNING, "Failed to set last modified date on " + db);
     }
     logger.log(Level.INFO, "Loaded Motif CSV \"" + csv + "\" into \"" + db + "\"");
     return db;
