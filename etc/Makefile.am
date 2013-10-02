@@ -44,6 +44,7 @@ SOURCE_ETC_FILES = \
   dreme-to-html.css \
   dreme-to-html.js \
   logging.conf.in \
+  mast-to-html.css \
   mast-to-html.js \
   spamo-to-html.css \
   spamo-to-html.js \
@@ -106,6 +107,7 @@ BUILT_ETC_FILES = \
   dreme-to-html.css.xsl \
   dreme-to-html.js.xsl \
   logging.conf \
+  mast-to-html.css.xsl \
   mast-to-html.js.xsl \
   meme.css.xsl \
   motif_logo.js.xsl \

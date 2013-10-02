@@ -14,6 +14,8 @@
     />
   <xsl:include href="constants.xsl"/>
   <xsl:include href="meme.css.xsl"/>
+  <xsl:include href="mast-to-html.css.xsl"/>
+  <xsl:include href="utilities.js.xsl"/>
   <xsl:include href="mast-to-html.js.xsl"/>
   <xsl:include href="block-diagram.xsl"/>
 
@@ -28,6 +30,7 @@
       </xsl:if>
     </xsl:for-each>
   </xsl:variable>
+
   <xsl:variable name="max_log_pvalue">
     <xsl:call-template name="ln-approx">
       <xsl:with-param name="base" select="0.0000000001"/>
@@ -71,42 +74,13 @@
   <xsl:template name="html-css">
       <style type="text/css">
         <xsl:call-template name="meme.css" />
-        .more_arrow {
-          font-family:Arial,Serif;
-          font-size: larger;
-          font-weight: bold;
-          text-decoration:none; 
-        }
-        div.infobox {
-          background-color:#ddddff;
-          margin-top: 1.6em;
-          margin-bottom: 1em;
-        }
-        .sequence {font-family:Monospace;}
-        .sequence_labels {position:relative; width:100%; height:2.5em; 
-            padding:0px; margin:0px;}
-        .sequence_label {font-family:Serif; position:absolute; z-index:2; 
-            height:1em; text-align:center; vertical-align:middle;}
-        .sequence_label_top {top:0px;}
-        .sequence_label_bottom {top:1.25em;}
-        .inlineTitle {display:inline;}
-        .block_needle {position:absolute; z-index:4; height:30px; width:1px; 
-            top:-2px; background-color:gray;}
-        .block_handle {position:absolute; z-index:5; height:1.1em; width:3em; 
-            top:30px; left:-1.5em; text-align:center; vertical-align:middle;
-            background-color: LightGrey; border:3px outset grey;}
-        .label_container {position:relative; width:100%; height:25px; padding:0px; margin: 0px;}
-        table.padded-table td { padding:0px 10px; }
-        table.padded-table th { padding:0px 5px; }
-        td.tnum {text-align:right;}
-        tr.highlight {background:#aaffaa;}
-        td.dim {color: gray;}
-        span.dim {color: gray;}
+        <xsl:call-template name="mast-to-html.css"/>
       </style>
   </xsl:template>
 
   <xsl:template name="html-js">
       <script type="text/javascript">
+      <xsl:call-template name="utilities.js" />
         var motifs = new Array();<xsl:text>&newline;</xsl:text>
         <xsl:for-each select="/mast/motifs/motif">
           <xsl:text>        motifs[&quot;</xsl:text><xsl:value-of select='@id'/><xsl:text>&quot;] = new Motif(&quot;</xsl:text>
