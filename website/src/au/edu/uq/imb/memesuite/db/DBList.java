@@ -15,10 +15,11 @@ import static au.edu.uq.imb.memesuite.db.SQL.*;
 
 public class DBList {
   protected File db;
+  protected boolean deleteOnCleanup;
   protected SQLiteDataSource ds;
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web");
 
-  public DBList(File db) throws ClassNotFoundException {
+  public DBList(File db, boolean deleteOnCleanup) throws ClassNotFoundException {
     Class.forName("org.sqlite.JDBC");
     SQLiteConfig config = new SQLiteConfig();
     config.enforceForeignKeys(true);
@@ -26,6 +27,20 @@ public class DBList {
     this.ds = new SQLiteDataSource(config);
     this.ds.setUrl("jdbc:sqlite:" + db);
     this.db = db;
+    this.deleteOnCleanup = deleteOnCleanup;
+  }
+
+  /**
+   * Deletes the database file if the deleteOnCleanup flag is set.
+   * Obviously you should only call this if you no-longer need the database!
+   */
+  public void cleanup() {
+    if (deleteOnCleanup) {
+      logger.log(Level.INFO, "Deleting unused database file \"" + this.db + "\".");
+      if (!db.delete()) {
+        logger.log(Level.WARNING, "Failed to delete database file \"" + this.db + "\".");
+      }
+    }
   }
 
   /**

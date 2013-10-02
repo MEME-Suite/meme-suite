@@ -16,7 +16,7 @@ public class GomoDBList extends DBList {
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web");
 
   public GomoDBList(File csv) throws ClassNotFoundException, IOException, SQLException {
-    super(loadGomoCSV(csv));
+    super(loadGomoCSV(csv), true);
     this.csv = csv;
   }
 

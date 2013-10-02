@@ -21,7 +21,7 @@ public class MotifDBList extends DBList {
   protected static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.motifdb");
 
   public MotifDBList(File csv, File motifsDir) throws ClassNotFoundException, IOException, SQLException {
-    super(loadMotifCSV(csv, motifsDir));
+    super(loadMotifCSV(csv, motifsDir), true);
     this.csv = csv;
   }
 

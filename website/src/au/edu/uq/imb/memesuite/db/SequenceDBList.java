@@ -22,7 +22,7 @@ public class SequenceDBList extends DBList {
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web");
 
   public SequenceDBList(File db) throws ClassNotFoundException {
-    super(db);
+    super(db, false);
   }
 
   @Override

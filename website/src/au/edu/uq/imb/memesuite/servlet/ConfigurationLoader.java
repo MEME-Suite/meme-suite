@@ -1,6 +1,7 @@
 package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.data.MemeSuiteProperties;
+import au.edu.uq.imb.memesuite.db.DBList;
 import au.edu.uq.imb.memesuite.db.GomoDBList;
 import au.edu.uq.imb.memesuite.db.MotifDBList;
 import au.edu.uq.imb.memesuite.db.SequenceDBList;
@@ -10,7 +11,9 @@ import javax.servlet.ServletContextListener;
 import javax.servlet.ServletContextEvent;
 import javax.servlet.ServletContext;
 import java.io.File;
+import java.util.Queue;
 import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
@@ -20,6 +23,7 @@ import java.util.prefs.BackingStoreException;
 public class ConfigurationLoader implements ServletContextListener {
 
   private ScheduledExecutorService scheduler;
+  private volatile Queue<DBList> delayedCleanup;
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web");
   public static final String CONFIG_KEY = "au.edu.uq.imb.memesuite.config";
@@ -27,6 +31,10 @@ public class ConfigurationLoader implements ServletContextListener {
   public static final String SEQUENCE_DB_KEY = "au.edu.uq.imb.memesuite.sequencedb";
   public static final String MOTIF_DB_KEY = "au.edu.uq.imb.memesuite.motifdb";
   public static final String GOMO_DB_KEY = "au.edu.uq.imb.memesuite.gomodb";
+
+  public ConfigurationLoader() {
+    delayedCleanup = new LinkedBlockingQueue<DBList>();
+  }
 
   private SequenceDBList getSequenceDB(MemeSuiteProperties config) {
     logger.log(Level.INFO, "Getting sequence databases");
@@ -67,40 +75,65 @@ public class ConfigurationLoader implements ServletContextListener {
   }
 
   public void contextInitialized(ServletContextEvent sce) {
-    ServletContext context = sce.getServletContext();
-    context.setAttribute(CACHE_KEY, new HTMLTemplateCache(context));
-    MemeSuiteProperties config;
     try {
-      config =  new MemeSuiteProperties();
-    } catch (BackingStoreException e) {
-      logger.log(Level.SEVERE, "Error loading configuration properties!", e);
-      return;
+      ServletContext context = sce.getServletContext();
+      context.setAttribute(CACHE_KEY, new HTMLTemplateCache(context));
+      MemeSuiteProperties config;
+      try {
+        config =  new MemeSuiteProperties();
+      } catch (BackingStoreException e) {
+        logger.log(Level.SEVERE, "Error loading configuration properties!", e);
+        return;
+      }
+      context.setAttribute(CONFIG_KEY, config);
+      context.setAttribute(SEQUENCE_DB_KEY, getSequenceDB(config));
+      CsvWatcher watcher = new CsvWatcher(context, config);
+      watcher.run();
+      // setup a regular check of the motif database
+      scheduler = Executors.newSingleThreadScheduledExecutor();
+      scheduler.scheduleAtFixedRate(watcher, 5, 5, TimeUnit.MINUTES);
+    } catch (Error e) {
+      logger.log(Level.SEVERE, "Configuration Initialisation Error!", e);
+      throw e;
+    } catch (RuntimeException e) {
+      logger.log(Level.SEVERE, "Configuration Initialisation RuntimeException!", e);
+      throw e;
     }
-    context.setAttribute(CONFIG_KEY, config);
-    context.setAttribute(SEQUENCE_DB_KEY, getSequenceDB(config));
-    CsvWatcher watcher = new CsvWatcher(context, config);
-    watcher.run();
-    // setup a regular check of the motif database
-    scheduler = Executors.newSingleThreadScheduledExecutor();
-    scheduler.scheduleAtFixedRate(watcher, 5, 5, TimeUnit.MINUTES);
-
   }
 
   public void contextDestroyed(ServletContextEvent sce) {
-    HTMLTemplateCache cache = (HTMLTemplateCache)sce.getServletContext().
-        getAttribute("au.edu.uq.imb.memesuite.cache");
-    cache.clear();
-    scheduler.shutdownNow();
     try {
-      scheduler.awaitTermination(1, TimeUnit.MINUTES);
-    } catch (InterruptedException e) { /* ignore */ }
+      ServletContext context = sce.getServletContext();
+      HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
+      cache.clear();
+      // stop the csv watcher
+      scheduler.shutdownNow();
+      try {
+        scheduler.awaitTermination(1, TimeUnit.MINUTES);
+      } catch (InterruptedException e) { /* ignore */ }
+      // attempt to delete the generated databases
+      MotifDBList motifDBList = (MotifDBList)context.getAttribute(MOTIF_DB_KEY);
+      motifDBList.cleanup();
+      GomoDBList gomoDBList = (GomoDBList)context.getAttribute(GOMO_DB_KEY);
+      gomoDBList.cleanup();
+      DBList db;
+      while ((db = delayedCleanup.poll()) != null) {
+        db.cleanup();
+      }
+    } catch (Error e) {
+      logger.log(Level.SEVERE, "Configuration Cleanup Error!", e);
+      throw e;
+    } catch (RuntimeException e) {
+      logger.log(Level.SEVERE, "Configuration Cleanup RuntimeException!", e);
+      throw e;
+    }
   }
 
-  public static class CsvWatcher implements Runnable {
+  public class CsvWatcher implements Runnable {
     private ServletContext context;
     private MemeSuiteProperties config;
 
-    public void updateMotifDb() {
+    private void updateMotifDb() {
       MotifDBList db = (MotifDBList)context.getAttribute(MOTIF_DB_KEY);
       File currentCsv = (db == null ? null : db.getCSV());
       File foundCsv = findCsv(config, "motif_databases", "motif_db.csv");
@@ -116,10 +149,11 @@ public class ConfigurationLoader implements ServletContextListener {
           return;
         }
         context.setAttribute(MOTIF_DB_KEY, db2);
+        if (db != null) delayedCleanup.offer(db);
       }
     }
 
-    public void updateGomoDb() {
+    private void updateGomoDb() {
       GomoDBList db = (GomoDBList)context.getAttribute(GOMO_DB_KEY);
       File currentCsv = (db == null ? null : db.getCSV());
       File foundCsv = findCsv(config, "gomo_databases", "gomo_db.csv");
@@ -135,6 +169,7 @@ public class ConfigurationLoader implements ServletContextListener {
           return;
         }
         context.setAttribute(GOMO_DB_KEY, db2);
+        if (db != null) delayedCleanup.offer(db);
       }
     }
 
@@ -145,6 +180,12 @@ public class ConfigurationLoader implements ServletContextListener {
 
     @Override
     public void run() {
+      // as this should only be run every 5 minutes it minimises the possibility
+      // that we're deleting a db that is still in use
+      DBList db;
+      while ((db = delayedCleanup.poll()) != null) {
+        db.cleanup();
+      }
       updateMotifDb();
       updateGomoDb();
     }
