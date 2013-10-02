@@ -70,6 +70,6 @@
       </groups>
     </types>
   </metadata>
-  <binaryLocation>@GLAM2SCAN_SERVICE@</binaryLocation>
+  <binaryLocation>@SERVICE_DIR@/glam2scan_webservice</binaryLocation>
   <parallel>false</parallel>
 </appConfig>

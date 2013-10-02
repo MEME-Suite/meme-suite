@@ -86,6 +86,6 @@
       </groups>
     </types>
   </metadata>
-  <binaryLocation>@MCAST_SERVICE@</binaryLocation>
+  <binaryLocation>@SERVICE_DIR@/mcast_webservice</binaryLocation>
   <parallel>false</parallel>
 </appConfig>

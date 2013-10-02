@@ -186,6 +186,6 @@
       </untaggedParams>
     </types>
   </metadata>
-  <binaryLocation>@MEMECHIP_SERVICE@</binaryLocation>
+  <binaryLocation>@SERVICE_DIR@/meme-chip_webservice</binaryLocation>
   <parallel>false</parallel>
 </appConfig>

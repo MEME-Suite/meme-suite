@@ -63,7 +63,7 @@
       </groups>
     </types>
   </metadata>
-  <binaryLocation>@DREME_SERVICE@</binaryLocation>
+  <binaryLocation>@SERVICE_DIR@/dreme_webservice</binaryLocation>
   <parallel>false</parallel>
 </appConfig>
 

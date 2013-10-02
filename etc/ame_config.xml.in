@@ -13,6 +13,6 @@ ame_webservice [options] <sequences> <motifs>+
     ]]>
     </info>
   </metadata>
-  <binaryLocation>@AME_SERVICE@</binaryLocation>
+  <binaryLocation>@SERVICE_DIR@/ame_webservice</binaryLocation>
   <parallel>false</parallel>
 </appConfig>

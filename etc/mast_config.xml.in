@@ -120,6 +120,6 @@
       </groups>
     </types>
   </metadata>
-  <binaryLocation>@MAST_SERVICE@</binaryLocation>
+  <binaryLocation>@SERVICE_DIR@/mast_webservice</binaryLocation>
   <parallel>false</parallel>
 </appConfig>

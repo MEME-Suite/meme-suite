@@ -75,6 +75,6 @@
       </groups>
     </types>
   </metadata>
-  <binaryLocation>@SPAMO_SERVICE@</binaryLocation>
+  <binaryLocation>@SERVICE_DIR@/spamo_webservice</binaryLocation>
   <parallel>false</parallel>
 </appConfig>

@@ -4,56 +4,52 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-AME_SERVICE = $(bindir)/ame_webservice
-CENTRIMO_SERVICE = $(bindir)/centrimo_webservice
-DREME_SERVICE = $(bindir)/dreme_webservice
-FIMO_SERVICE = $(bindir)/fimo_webservice
-GLAM2_SERVICE = $(bindir)/glam2_webservice
-GLAM2SCAN_SERVICE = $(bindir)/glam2scan_webservice
-GOMO_SERVICE = $(bindir)/gomo_webservice
-MAST_SERVICE = $(bindir)/mast_webservice
-MCAST_SERVICE = $(bindir)/mcast_webservice
-MEME_SERVICE = $(bindir)/meme_webservice
-MEMECHIP_SERVICE = $(bindir)/meme-chip_webservice
-SPAMO_SERVICE = $(bindir)/spamo_webservice
-TOMTOM_SERVICE = $(bindir)/tomtom_webservice
+DATABASE_FILES = \
+  db_general.csv \
+  db_other_genomes.csv
 
-SEDSPEC = \
-	-e 's%@MEMEDIR@%$(prefix)%' \
-	-e 's%@MEMEDB@%$(MEME_DB)%' \
-	-e 's%@MEMELOGS@%$(MEME_LOGS)%' \
-	-e 's%@SITE_URL@%$(URL)%' \
-	-e 's%@METAMEME_URL@%$(URL)%' \
-	-e 's%@AMIGO_URL@%$(GOSERVER_URL)%'
-	
-SEDBIN = \
-	-e 's%@WHICHPERL@%$(PERL)%' \
-	-e 's%@PERLMODDIR@%$(perlmoddir)%' \
-	-e 's%@PERLLIBDIR@%$(libdir)/perl%' \
-	-e 's%@MEMEDIR@%$(prefix)%' \
-	-e 's%@MEMEDB@%$(MEME_DB)%' \
-	-e 's%@MEMELOGS@%$(MEME_LOGS)%' \
-	-e 's%@BINARYDIR@%$(bindir)%' \
-	-e 's%@APPCONFIGDIR@%$(sysconfdir)%' \
-	-e 's%@SITE_URL@%$(URL)%'
+SOURCE_CONFIG_FILES = \
+  ame_config.xml.in \
+  centrimo_config.xml.in \
+  dreme_config.xml.in \
+  fimo_config.xml.in \
+  glam2_config.xml.in \
+  glam2scan_config.xml.in \
+  gomo_config.xml.in \
+  mast_config.xml.in \
+  mcast_config.xml.in \
+  meme-chip_config.xml.in \
+  meme_config.xml.in \
+  spamo_config.xml.in \
+  tomtom_config.xml.in
 
-SED_AME_OPAL = -e 's%@AME_SERVICE@%$(AME_SERVICE)%'
-SED_CENTRIMO_OPAL = -e 's%@CENTRIMO_SERVICE@%$(CENTRIMO_SERVICE)%'
-SED_DREME_OPAL = -e 's%@DREME_SERVICE@%$(DREME_SERVICE)%'
-SED_FIMO_OPAL = -e 's%@FIMO_SERVICE@%$(FIMO_SERVICE)%'
-SED_GLAM2_OPAL = -e 's%@GLAM2_SERVICE@%$(GLAM2_SERVICE)%'
-SED_GLAM2SCAN_OPAL = -e 's%@GLAM2SCAN_SERVICE@%$(GLAM2SCAN_SERVICE)%'
-SED_GOMO_OPAL = -e 's%@GOMO_SERVICE@%$(GOMO_SERVICE)%'
-SED_MAST_OPAL = -e 's%@MAST_SERVICE@%$(MAST_SERVICE)%'
-SED_MCAST_OPAL = -e 's%@MCAST_SERVICE@%$(MCAST_SERVICE)%'
-SED_MEME_OPAL = -e 's%@MEME_SERVICE@%$(MEME_SERVICE)%'
-SED_MEMECHIP_OPAL = -e 's%@MEMECHIP_SERVICE@%$(MEMECHIP_SERVICE)%'
-SED_SPAMO_OPAL = -e 's%@SPAMO_SERVICE@%$(SPAMO_SERVICE)%'
-SED_TOMTOM_OPAL = -e 's%@TOMTOM_SERVICE@%$(TOMTOM_SERVICE)%'
-SED_VER = -e 's%@SERVICE_VERSION@%$(VERSION)%'
+BUILT_CONFIG_FILES = \
+  ame_config.xml \
+  centrimo_config.xml \
+  dreme_config.xml \
+  fimo_config.xml \
+  glam2_config.xml \
+  glam2scan_config.xml \
+  gomo_config.xml \
+  mast_config.xml \
+  mcast_config.xml \
+  meme-chip_config.xml \
+  meme_config.xml \
+  spamo_config.xml \
+  tomtom_config.xml
 
+SOURCE_ETC_FILES = \
+  constants.js.in \
+  constants.xsl.in \
+  dreme-to-html.css \
+  dreme-to-html.js \
+  logging.conf.in \
+  spamo-to-html.css \
+  spamo-to-html.js \
+  spamo_graph.js \
+  xsl-wrapper.in
 
-ETCFILES = \
+NORMAL_ETC_FILES = \
   ame_template.html \
   ame_template.css \
   ame_template.js \
@@ -102,118 +98,43 @@ ETCFILES = \
   tomtom-to-html.xsl \
   utilities.js
 
-meme.doc: ../doc/meme.html
-	elinks -dump ../doc/meme.html > meme.doc
-
-mast.doc: ../doc/mast.html
-	elinks -dump ../doc/mast.html > mast.doc
-
-etcdir=$(sysconfdir)
-
-etc_DATA = \
-  $(DATABASE_FILES) \
-  $(ETCFILES) \
-  ame_config.xml \
+BUILT_ETC_FILES = \
   constants.js \
   constants.xsl \
   delay_draw.js.xsl \
   dreme-to-html.css.xsl \
   dreme-to-html.js.xsl \
-  centrimo_config.xml \
-  fimo_config.xml \
-  glam2_config.xml \
-  glam2scan_config.xml \
-  dreme_config.xml \
-  gomo_config.xml \
   logging.conf \
-  mast_config.xml \
-  mcast_config.xml \
-  meme_config.xml \
-  meme-chip_config.xml \
   meme.css.xsl \
   motif_logo.js.xsl \
   spamo-to-html.css.xsl \
   spamo-to-html.js.xsl \
   spamo_graph.js.xsl \
-  spamo_config.xml \
-  tomtom_config.xml \
   utilities.js.xsl
-
-constants.js: constants.js.in
-	$(SED) $(SEDSPEC) $? > $@
-
-constants.xsl: constants.xsl.in
-	$(SED) $(SEDSPEC) $? > $@
-
-logging.conf: logging.conf.in 
-	$(SED) $(SEDSPEC) $? > $@
 
 %.xsl: %
 	$(SED) 's/tname/$?/' xsl-wrapper.in | $(SED) '5r $?' > $@
 
-ame_config.xml: ame_config.xml.in
-	$(SED) $(SED_AME_OPAL) $(SED_VER) $? > $@
+%_config.xml: %_config.xml.in
+	$(SED) -e 's%@SERVICE_VERSION@%$(VERSION)%' -e 's%@SERVICE_DIR@%$(bindir)%' $? > $@
 
-centrimo_config.xml: centrimo_config.xml.in
-	$(SED) $(SED_CENTRIMO_OPAL) $(SED_VER) $? > $@
+SED_URLS = -e 's%@SITE_URL@%$(URL)%' -e 's%@AMIGO_URL@%$(GOSERVER_URL)%'
 
-dreme_config.xml: dreme_config.xml.in
-	$(SED) $(SED_DREME_OPAL) $(SED_VER) $? > $@
+constants.js: constants.js.in
+	$(SED) $(SED_URLS) $? > $@
 
-fimo_config.xml: fimo_config.xml.in
-	$(SED) $(SED_FIMO_OPAL) $(SED_VER) $? > $@
+constants.xsl: constants.xsl.in
+	$(SED) $(SED_URLS) $? > $@
 
-glam2_config.xml: glam2_config.xml.in
-	$(SED) $(SED_GLAM2_OPAL) $(SED_VER) $? > $@
+logging.conf: logging.conf.in 
+	$(SED) $(SED_URLS) $? > $@
 
-glam2scan_config.xml: glam2scan_config.xml.in
-	$(SED) $(SED_GLAM2SCAN_OPAL) $(SED_VER) $? > $@
+etcdir=$(sysconfdir)
 
-gomo_config.xml: gomo_config.xml.in
-	$(SED) $(SED_GOMO_OPAL) $(SED_VER) $? > $@
+etc_DATA = $(DATABASE_FILES) $(BUILT_CONFIG_FILES) $(NORMAL_ETC_FILES) $(BUILT_ETC_FILES)
+ 
+CLEANFILES = $(BUILT_CONFIG_FILES) $(BUILT_ETC_FILES)
 
-mast_config.xml: mast_config.xml.in
-	$(SED) $(SED_MAST_OPAL) $(SED_VER) $? > $@
-
-mcast_config.xml: mcast_config.xml.in
-	$(SED) $(SED_MCAST_OPAL) $(SED_VER) $? > $@
-
-meme_config.xml: meme_config.xml.in
-	$(SED) $(SED_MEME_OPAL) $(SED_VER) $? > $@
-
-meme-chip_config.xml: meme-chip_config.xml.in
-	$(SED) $(SED_MEMECHIP_OPAL) $(SED_VER) $? > $@
-
-spamo_config.xml: spamo_config.xml.in
-	$(SED) $(SED_SPAMO_OPAL) $(SED_VER) $? > $@
-
-tomtom_config.xml: tomtom_config.xml.in
-	$(SED) $(SED_TOMTOM_OPAL) $(SED_VER) $? > $@
-
-DATABASE_FILES = \
-  db_general.csv \
-  db_other_genomes.csv
-
-CLEANFILES = ame_config.xml constants.js constants.xsl centrimo_config.xml \
-             delay_draw.js.xsl dreme-to-html.css.xsl \
-             dreme-to-html.js.xsl dreme_config.xml fimo_config.xml \
-             glam2_config.xml glam2scan_config.xml \
-             gomo_config.xml gomo_db.index mast_config.xml \
-             mcast_config.xml meme.css.xsl meme_config.xml meme-chip_config.xml \
-             motif_logo.js.xsl spamo-to-html.css.xsl \
-             spamo-to-html.js.xsl spamo_config.xml spamo_graph.js.xsl \
-             tomtom_config.xml utilities.js.xsl
-
-EXTRA_DIST = $(ETCFILES) \
-             ame_config.xml.in constants.js.in constants.xsl.in \
-             centrimo_config.xml.in db_general.csv \
-             db_other_genomes.csv delay_draw.js \
-             dreme_config.xml.in dreme-to-html.css dreme-to-html.js \
-             fimo_config.xml.in glam2_config.xml.in glam2scan_config.xml.in \
-             gomo_config.xml.in logging.conf.in motif_logo.js mast_config.xml.in \
-             mcast_config.xml.in meme_config.xml.in  meme-chip_config.xml.in \
-             meme.css spamo-to-html.css spamo-to-html.js spamo_graph.js \
-             spamo_config.xml.in tomtom_config.xml.in \
-             xsl-wrapper.in
+EXTRA_DIST = $(DATABASE_FILES) $(SOURCE_ETC_FILES) $(NORMAL_ETC_FILES) $(SOURCE_CONFIG_FILES)
 
 

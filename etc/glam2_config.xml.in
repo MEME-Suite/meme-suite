@@ -141,6 +141,6 @@
       </groups>
     </types>
   </metadata>
-  <binaryLocation>@GLAM2_SERVICE@</binaryLocation>
+  <binaryLocation>@SERVICE_DIR@/glam2_webservice</binaryLocation>
   <parallel>false</parallel>
 </appConfig>

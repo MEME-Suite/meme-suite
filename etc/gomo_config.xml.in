@@ -63,6 +63,6 @@
       </groups>
     </types>
   </metadata>
-  <binaryLocation>@GOMO_SERVICE@</binaryLocation>
+  <binaryLocation>@SERVICE_DIR@/gomo_webservice</binaryLocation>
   <parallel>false</parallel>
 </appConfig>

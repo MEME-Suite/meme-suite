@@ -144,7 +144,7 @@
       </groups>
     </types>
   </metadata>
-  <binaryLocation>@CENTRIMO_SERVICE@</binaryLocation>
+  <binaryLocation>@SERVICE_DIR@/centrimo_webservice</binaryLocation>
   <parallel>false</parallel>
 </appConfig>
 

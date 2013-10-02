@@ -149,6 +149,6 @@
       </groups>
     </types>
   </metadata>
-  <binaryLocation>@MEME_SERVICE@</binaryLocation>
+  <binaryLocation>@SERVICE_DIR@/meme_webservice</binaryLocation>
   <parallel>false</parallel>
 </appConfig>

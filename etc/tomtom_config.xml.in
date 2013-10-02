@@ -130,6 +130,6 @@
       </groups>
     </types>
   </metadata>
-  <binaryLocation>@TOMTOM_SERVICE@</binaryLocation>
+  <binaryLocation>@SERVICE_DIR@/tomtom_webservice</binaryLocation>
   <parallel>false</parallel>
 </appConfig>

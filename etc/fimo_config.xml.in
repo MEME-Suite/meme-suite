@@ -69,6 +69,6 @@
       </groups>
     </types>
   </metadata>
-  <binaryLocation>@FIMO_SERVICE@</binaryLocation>
+  <binaryLocation>@SERVICE_DIR@/fimo_webservice</binaryLocation>
   <parallel>false</parallel>
 </appConfig>
