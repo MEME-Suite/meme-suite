@@ -10,7 +10,7 @@ typedef struct pssm PSSM_T;
 //
 // Range of integral score values for a PSSM column.
 //
-#define PSSM_RANGE 100
+#define PSSM_RANGE 1000
 
 //
 // Macros to convert between scaled score and raw score.

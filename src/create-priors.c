@@ -267,13 +267,13 @@ static void write_prior_dist(
   if (!dist_out) {
     die("Can't open %s to write: %s\n", prior_dist_path, strerror(errno));
   }
-  fprintf(dist_out, "%6.5f\n", min_prior);
-  fprintf(dist_out, "%6.5f\n", max_prior);
+  fprintf(dist_out, "%g\n", min_prior);
+  fprintf(dist_out, "%g\n", max_prior);
   size_t dist_index = 0;
   for (dist_index = 0; dist_index < num_bins; ++dist_index) {
     // Print normalized bin counts
     prior_dist[dist_index] /= num_priors;
-    fprintf(dist_out, "%6.5f\n", prior_dist[dist_index]);
+    fprintf(dist_out, "%g\n", prior_dist[dist_index]);
   }
   fclose(dist_out);
   myfree(prior_dist_path);
