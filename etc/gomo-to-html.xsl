@@ -207,8 +207,6 @@
       <a class="jump" href="#overview">Investigated Motifs</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#version">Program information</a>
-      &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="#explanation">Explanation</a>
     </div>
   </xsl:template>
 
