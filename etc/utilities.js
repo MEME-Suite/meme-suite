@@ -278,7 +278,7 @@ function __toggle_help(e) {
     e.preventDefault();
   }
 
-  help_popup(this, this.topic);
+  help_popup(this, this.getAttribute("data-topic"));
 }
 
 /*
@@ -289,7 +289,7 @@ function __toggle_help(e) {
 function help_button(topic) {
   var btn = document.createElement("div");
   btn.className = "help";
-  btn.topic = topic;
+  btn.setAttribute("data-topic", topic);
   btn.tabIndex = "0";
   btn.addEventListener("click", __toggle_help, false);
   btn.addEventListener("keydown", __toggle_help, false);
