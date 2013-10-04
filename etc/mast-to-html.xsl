@@ -48,6 +48,17 @@
     </xsl:for-each>
   </xsl:variable>
 
+  <xsl:variable name="seq_name_col_size">
+    <xsl:choose>
+      <xsl:when test="$longest_seq_name &lt; 10">
+        <xsl:text>8</xsl:text>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:value-of select="round($longest_seq_name * 0.8)"/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:variable>
+
 
   <!-- Stylesheet processing starts here -->
   <xsl:template match="/">
@@ -100,6 +111,7 @@
 
   <xsl:template name="html-body">
     <body onload="javascript:setup()" >
+      <xsl:call-template name="help-popups"/>
       <xsl:call-template name="top"/>
       <xsl:call-template name="navigation"/>
       <xsl:call-template name="inputs"/>
@@ -112,9 +124,125 @@
     </body>
   </xsl:template>
 
+  <xsl:template name="help-popups">
+    <div class="pop_content" id="pop_db_name">
+      <p>The name of the sequence database file.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_db_seqs">
+      <p>The number of sequences in the database.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_db_residues">
+      <p>The number of residues in the sequence database.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_db_lastmod">
+      <p>The date of the last modification to the sequence database.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_motif_id">
+      <p>The name of the motif. If the motif has been removed or removal is 
+        recommended to avoid highly similar motifs then it will be displayed
+        in red text.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_motif_width">
+      <p>The width of the motif. No gaps are allowed in motifs supplied to MAST
+        as it only works for motifs of a fixed width.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_motif_bmatch">
+      <p>The sequence that would achieve the best possible match score and its
+        reverse complement for nucleotide motifs.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_motif_similarity">
+      <p>MAST computes the pairwise correlations between each pair of motifs. 
+        The correlation between two motifs is the maximum sum of Pearson's 
+        correlation coefficients for aligned columns divided by the width of 
+        the shorter motif. The maximum is found by trying all alignments of the
+        two motifs. Motifs with correlations below 0.60 have little effect on
+        the accuracy of the combined scores. Pairs of motifs with higher
+        correlations should be removed from the query. Correlations above the
+        supplied threshold are shown in red text. </p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_nos">
+      <p>This diagram shows the normal spacing of the motifs specified to MAST.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sequence">
+      <p>The name of the sequence. This maybe be linked to search a sequence database for the sequence name.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_evalue">
+      <p>
+        The <a href="#evalue_doc"><i>E</i>-value</a> of the sequence. For DNA
+        only; if strands were scored seperately then there will be two 
+        <i>E</i>-values for the sequence seperated by a "/". The score for the
+        provided sequence will be first and the score for the reverse-complement
+        will be second.
+      </p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_diagram" style="width:500px;">
+      <p>The block diagram shows the best non-overlapping tiling of motif matches on the sequence.</p>
+      <ul style="padding-left: 1em; margin-top:5px;">
+        <li>The length of the line shows the length of a sequence relative to all the other sequences.</li>
+        <li>A block is shown where the <a href="#pos_pvalue_doc" >positional <i>p</i>-value</a>
+          of a motif is less (more significant) than the significance threshold which is 0.0001 by default.</li>
+        <li>If a significant motif match (as specified above) overlaps other significant motif matches then 
+          it is only displayed as a block if its <a href="#pos_pvalue_doc" >positional <i>p</i>-value</a> 
+          is less (more significant) then the product of the <a href="#pos_pvalue_doc" >positional 
+          <i>p</i>-values</a> of the significant matches that it overlaps.</li>
+        <li>The position of a block shows where a motif has matched the sequence.</li>
+        <li>The width of a block shows the width of the motif relative to the length of the sequence.</li>
+        <li>The colour and border of a block identifies the matching motif as in the legend.</li>
+        <li>The height of a block gives an indication of the significance of the match as 
+          taller blocks are more significant. The height is calculated to be proportional 
+          to the negative logarithm of the <a href="#pos_pvalue_doc" >positional <i>p</i>-value</a>, 
+          truncated at the height for a <i>p</i>-value of 1e-10.</li>
+          <li>Hovering the mouse cursor over the block causes the display of the motif name 
+            and other details in the hovering text.</li>
+        <li>DNA only; blocks displayed above the line are a match on the given DNA, whereas blocks 
+          displayed below the line are matches to the reverse-complement of the given DNA.</li>
+        <li>DNA only; when strands are scored separately then blocks may overlap on opposing strands.</li>
+      </ul>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sequence_description">
+      <p>The description appearing after the identifier in the fasta file used to specify the sequence.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_combined_pvalue">
+      <p>The <a href="#combined_pvalue_doc">combined <i>p</i>-value</a> of the
+        sequence. DNA only; if strands were scored seperately then there will be
+        two <i>p</i>-values for the sequence seperated by a "/". The score for
+        the provided sequence will be first and the score for the
+        reverse-complement will be second.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_frame">
+      <p>This indicates the offset used for translation of the DNA.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_annotated_sequence">
+      <p>The annotated sequence shows a portion of the sequence with the
+        matching motif sequences displayed above. The displayed portion of the
+        sequence can be modified by sliding the two buttons below the sequence
+        block diagram so that the portion you want to see is between the two
+        needles attached to the buttons. By default the two buttons move
+        together but you can drag one individually by holding shift before you
+        start the drag. If the strands were scored seperately then they can't
+        be both displayed at once due to overlaps and so a radio button offers
+        the choice of strand to display.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+  </xsl:template>
+
   <xsl:template name="top">
-    <a name="top"/>
-    <div class="pad1">
+    <div id="top" class="pad1">
       <div class="prog_logo big">
         <img src="{$site_url}/doc/images/mast_icon.png" alt="MAST Logo"/>
         <h1>MAST</h1>
@@ -136,15 +264,14 @@
   </xsl:template>
 
   <xsl:template name="navigation">
-    <a name="navigation"/>
-    <div class="pad2">
+    <div id="navigation" class="pad2">
       <a class="jump" href="#inputs">Inputs</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#results">Search Results</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#program">Program information</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="#doc">Documentation</a>
+      <a class="jump" href="#doc">Explanation</a>
     </div>    
   </xsl:template>
 
@@ -154,8 +281,7 @@
     <xsl:param name="prev" select="''" />
     <xsl:param name="next" select="''" />
 
-    <a name="{$self}"/>
-    <table width="100%" border="0" cellspacing="1" cellpadding="4" bgcolor="#FFFFFF">
+    <table id="{$self}" width="100%" border="0" cellspacing="1" cellpadding="4" bgcolor="#FFFFFF">
       <tr>
         <td>
           <h2 class="mainh"><xsl:value-of select="$title"/></h2>
@@ -175,8 +301,7 @@
       <xsl:with-param name="self" select="'inputs'"/>
     </xsl:call-template>
     <div class="box">
-      <a name="databases"/>
-      <h4>Sequence Databases <a href="#databases_doc" class="help"><div class="help"/></a></h4>
+      <h4 id="databases">Sequence Databases</h4>
       <div class="pad">
         <p>
           <xsl:text>The following sequence database</xsl:text>
@@ -196,10 +321,10 @@
           <col />
           <thead>
             <tr>
-              <th style="text-align:left;" >Database</th>
-              <th>Sequence Count</th>
-              <th>Residue Count</th>
-              <th>Last Modified</th>
+              <th style="text-align:left;" >Database <div class="help" onclick="help_popup(this,'pop_db_name')"></div></th>
+              <th>Sequence Count <div class="help" onclick="help_popup(this,'pop_db_seqs')"></div></th>
+              <th>Residue Count <div class="help" onclick="help_popup(this,'pop_db_residues')"></div></th>
+              <th>Last Modified <div class="help" onclick="help_popup(this,'pop_db_lastmod')"></div></th>
             </tr>
           </thead>
           <tbody>
@@ -222,8 +347,7 @@
           </tfoot>
         </table>
       </div>
-      <a name="motifs" />
-      <h4>Motifs <a href="#motifs_doc" class="help"><div class="help"/></a></h4>
+      <h4 id="motifs">Motifs</h4>
       <div class="pad">
         <p>The following motifs were supplied to MAST from &quot;<xsl:value-of select="/mast/motifs/@name" />&quot; last modified on <xsl:value-of 
             select="/mast/motifs/@last_mod_date"/>.
@@ -261,24 +385,24 @@
               <th>&nbsp;</th>
               <xsl:choose>
                 <xsl:when test="/mast/alphabet/@type = 'nucleotide'">
-                  <th colspan="2">Best possible match</th>
+                  <th colspan="2">Best possible match <div class="help" onclick="help_popup(this,'pop_motif_bmatch')"></div></th>
                 </xsl:when>
                 <xsl:otherwise>
                   <th>&nbsp;</th>
                 </xsl:otherwise>
               </xsl:choose>
-              <th colspan="{count(/mast/motifs/motif)}">Similarity</th>
+              <th colspan="{count(/mast/motifs/motif)}">Similarity <div class="help" onclick="help_popup(this,'pop_motif_similarity')"></div></th>
             </tr>
             <tr>
-              <th>Motif</th>
-              <th>Width</th>
+              <th>Motif <div class="help" onclick="help_popup(this,'pop_motif_id')"></div></th>
+              <th>Width <div class="help" onclick="help_popup(this,'pop_motif_width')"></div></th>
               <xsl:choose>
                 <xsl:when test="/mast/alphabet/@type = 'nucleotide'">
                   <th>(+)</th>
                   <th>(-)</th>
                 </xsl:when>
                 <xsl:otherwise>
-                  <th>Best possible match</th>
+                  <th>Best possible match <div class="help" onclick="help_popup(this,'pop_motif_bmatch')"></div></th>
                 </xsl:otherwise>
               </xsl:choose>
               <xsl:for-each select="/mast/motifs/motif">
@@ -350,8 +474,7 @@
             <xsl:otherwise>1</xsl:otherwise>
           </xsl:choose>
         </xsl:variable>
-        <a name="nos"/>
-        <h4>Nominal Order and Spacing <a href="#nos_doc" class="help"><div class="help"/></a></h4>
+        <h4 id="nos">Nominal Order and Spacing <div class="help" onclick="help_popup(this, 'pop_nos')"></div></h4>
         <div class="pad">
           <p>The expected order and spacing of the motifs.</p>
           <table style="width:100%;">
@@ -397,7 +520,7 @@
       <xsl:with-param name="self" select="'results'"/>
     </xsl:call-template>
     <div class="box">
-      <h4>Top Scoring Sequences <a href="#sequences_doc" class="help"><div class="help"/></a></h4>
+      <h4>Top Scoring Sequences</h4>
       <div class="pad">
         <p>
           Each of the following <xsl:value-of select="count(/mast/sequences/sequence)"/> sequences has an <i>E</i>-value less than 
@@ -410,7 +533,7 @@
         </p>
         <xsl:call-template name="mast_legend"/>
         <table id="tbl_sequences" style="width:100%; table-layout:fixed;" border="0">
-          <col style="width:{$longest_seq_name*0.8}em;" />
+          <col style="width:{$seq_name_col_size}em;" />
           <xsl:choose>
             <xsl:when test="/mast/model/strand_handling/@value = 'separate'">
               <col style="width:5em;" />
@@ -418,23 +541,23 @@
               <col style="width:5em;" />
             </xsl:when>
             <xsl:otherwise>
-              <col style="width:5em;" />
+              <col style="width:6em;" />
             </xsl:otherwise>
           </xsl:choose>
           <col style="width:3em;" />
           <col />
           <thead>
-            <th>Sequence</th>
+            <th>Sequence <div class="help" onclick="help_popup(this,'pop_sequence')"></div></th>
           <xsl:choose>
             <xsl:when test="/mast/model/strand_handling/@value = 'separate'">
-              <th colspan="3"><i>E</i>-value</th>
+              <th colspan="3"><i>E</i>-value <div class="help" onclick="help_popup(this,'pop_evalue')"></div></th>
             </xsl:when>
             <xsl:otherwise>
-              <th><i>E</i>-value</th>
+              <th><i>E</i>-value <div class="help" onclick="help_popup(this,'pop_evalue')"></div></th>
             </xsl:otherwise>
           </xsl:choose>
             <th>&nbsp;</th>
-            <th>Block Diagram</th>
+            <th>Block Diagram <div class="help" onclick="help_popup(this,'pop_diagram')"></div></th>
           </thead>
           <tfoot>
             <tr>
@@ -589,17 +712,14 @@
   </xsl:template>
 
   <xsl:template name="program">
-    <a name="program"/>
-    <div class="bar">
+    <div id="program" class="bar">
       <div style="text-align:right;"><a href="#top">Top</a></div>
       <div class="subsection">
-        <a name="version"/>
-        <h5>MAST version</h5>
+        <h5 id="version">MAST version</h5>
         <xsl:value-of select="/mast/@version"/> (Release date: <xsl:value-of select="/mast/@release"/>)
       </div>
       <div class="subsection">
-        <a name="reference"/>
-        <h5>Reference</h5>
+        <h5 id="reference">Reference</h5>
         <span class="citation">
           Timothy L. Bailey and Michael Gribskov,
           &quot;Combining evidence using p-values: application to sequence homology searches&quot;,
@@ -607,8 +727,7 @@
         </span>
       </div>
       <div class="subsection">
-        <a name="command" />
-        <h5>Command line summary</h5>
+        <h5 id="command">Command line summary</h5>
         <textarea rows="1" style="width:100%;" readonly="readonly">
           <xsl:value-of select="/mast/model/command_line"/>
         </textarea>
@@ -705,11 +824,9 @@
           </li>
           <li>This <b>explanation</b> of how to interpret MAST results.</li>
         </ul>
-        <a name="input_motifs_doc"/>
-        <h4>Inputs</h4>
+        <h4 id="input_motifs_doc">Inputs</h4>
         <p>MAST received the following inputs.</p>
-        <a name="databases_doc"/>
-        <h5>Sequence Databases</h5>
+        <h5 id="databases_doc">Sequence Databases</h5>
         <div class="doc">
           <p>This table summarises the sequence databases specified to MAST.</p>
           <dl>
@@ -721,8 +838,7 @@
             <dd>The number of residues in the database.</dd>
           </dl>
         </div>
-        <a name="motifs_doc"/>
-        <h5>Motifs</h5>
+        <h5 id="motifs_doc">Motifs</h5>
         <div class="doc">
           <p>Summary of the motifs specified to MAST.</p>
           <dl>
@@ -743,13 +859,11 @@
             </dd>
           </dl>
         </div>
-        <a name="nos_doc"/>
-        <h5>Nominal Order and Spacing</h5>
+        <h5 id="nos_doc">Nominal Order and Spacing</h5>
         <div class="doc">
           <p>This diagram shows the normal spacing of the motifs specified to MAST.</p>
         </div>
-        <a name="sequences_doc"/>
-        <h4>Search Results</h4>
+        <h4 id="sequences_doc">Search Results</h4>
         <p>MAST provides the following motif search results.</p>
         <h5>Top Scoring Sequences</h5>
         <div class="doc">
@@ -799,8 +913,7 @@
             </dd>
           </dl>
         </div>
-        <a name="additional_seq_doc"/>
-        <h5>Additional Sequence Information</h5>
+        <h5 id="additional_seq_doc">Additional Sequence Information</h5>
         <div class="doc">
           <p>
             Clicking on the &more; link expands a box below the sequence with additional information and adds two dragable buttons 
@@ -813,8 +926,7 @@
             <dd>The <a href="#combined_pvalue_doc">combined <i>p</i>-value</a> of the sequence. DNA only; if strands were scored 
               seperately then there will be two <i>p</i>-values for the sequence seperated by a "/". The score for the provided sequence 
               will be first and the score for the reverse-complement will be second.</dd>
-            <a name="anno_doc"/>
-            <dt>Annotated Sequence</dt>
+            <dt id="anno_doc">Annotated Sequence</dt>
             <dd>
               The annotated sequence shows a portion of the sequence with the matching motif sequences displayed above. 
               The displayed portion of the sequence can be modified by sliding the two buttons below the sequence block diagram
@@ -827,8 +939,7 @@
         </div>
         <h4>Scoring</h4>
         <p>MAST scores sequences using the following measures.</p>
-        <a name="score_doc" />
-        <h5>Position score calculation</h5>
+        <h5 id="score_doc">Position score calculation</h5>
         <div class="doc">
           <p>
             The score for the match of a position in a sequence to a motif is computed by by summing the appropriate entry 
@@ -836,24 +947,21 @@
             one or more of the motifs are skipped.
           </p>
         </div>
-        <a name="pos_pvalue_doc" />
-        <h5>Position <i>p</i>-value</h5>
+        <h5 id="pos_pvalue_doc">Position <i>p</i>-value</h5>
         <div class="doc">
           <p>
             The position p-value of a match is the probability of a single random subsequence of the length of the motif 
             scoring at least as well as the observed match.
           </p>
         </div>
-        <a name="seq_pvalue_doc" />
-        <h5>Sequence <i>p</i>-value</h5>
+        <h5 id="seq_pvalue_doc">Sequence <i>p</i>-value</h5>
         <div class="doc">
           <p>
             The sequence p-value of a score is defined as the probability of a random sequence of the same length containing 
             some match with as good or better a score.
           </p>
         </div>
-        <a name="combined_pvalue_doc" />
-        <h5>Combined <i>p</i>-value</h5>
+        <h5 id="combined_pvalue_doc">Combined <i>p</i>-value</h5>
         <div class="doc">
           <p>The combined p-value of a sequence measures the strength of the match of the sequence to all the motifs and is calculated by</p>
           <ol>
@@ -863,8 +971,7 @@
             <li>taking the p-value of the product.</li>
           </ol>
         </div>
-        <a name="evalue_doc" />
-        <h5>Sequence <i>E</i>-value</h5>
+        <h5 id="evalue_doc">Sequence <i>E</i>-value</h5>
         <div class="doc">
           <p>
             The E-value of a sequence is the expected number of sequences in a random database of the same size that would match 

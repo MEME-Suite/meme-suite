@@ -80,7 +80,9 @@
             create_seq_handle(blockCont, seqid, false, start + width-1, SEQ_MAX);
           }
         }
+
         function create_info_section(cell, sequence, seqid, start, width, is_neg_strand) {
+          var help;
           var box = document.createElement('div');
           box.className = "box infobox";
           //generic info
@@ -96,7 +98,8 @@
           descTitle.appendChild(document.createTextNode("Comment:"));
           descTitle.className = "inlineTitle";
           box.appendChild(descTitle);
-          box.appendChild(document.createTextNode(" " + sequence.desc));
+          box.appendChild(document.createTextNode(" " + sequence.desc + " "));
+          box.appendChild(help_button("pop_sequence_description"));
           box.appendChild(document.createElement('br'));
           box.appendChild(document.createElement('br'));
           var cpvalueTitle = document.createElement('h5');
@@ -141,6 +144,9 @@
           } else {
             box.appendChild(document.createTextNode(" " + sequence.cpvalue));
           }
+          box.appendChild(document.createTextNode(" "));
+          box.appendChild(help_button("pop_combined_pvalue"));
+          
           if (TRANSLATE_DNA === 'y') {
             box.appendChild(document.createElement('br'));
             box.appendChild(document.createElement('br'));
@@ -182,12 +188,15 @@
             } else {
               box.appendChild(document.createTextNode(" " + sequence.frame));
             }
+            box.appendChild(document.createTextNode(" "));
+            box.appendChild(help_button("pop_frame"));
           }
           box.appendChild(document.createElement('br'));
           box.appendChild(document.createElement('br'));
           //sequence display
           var seqDispTitle = document.createElement('h5');
-          seqDispTitle.appendChild(document.createTextNode("Annotated Sequence"));
+          seqDispTitle.appendChild(document.createTextNode("Annotated Sequence "));
+          seqDispTitle.appendChild(help_button("pop_annotated_sequence"));
           box.appendChild(seqDispTitle);
           var show_rc_only = undefined;
           if (STRAND_HANDLING === 'separate') {
