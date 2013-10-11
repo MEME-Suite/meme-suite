@@ -204,7 +204,7 @@ static BOOLEAN_T parse_genomic_coordinates(
  * e.g., ">chr1:1000-1010(-)_xyz"
  * The second is the Galaxy "Fetch sequence" style: genome_name_start_stop_strand
  * where strand is +|-.
- * e.g., ">mm9_chr18_75759530_7575972>mm9_chr18_75759530_757597299"
+ * e.g., ">mm9_chr18_75759530_7575972_-"
  *
  * Returns TRUE if it was able to find genomic coordinates, FALSE otherwise.
  *****************************************************************************/
