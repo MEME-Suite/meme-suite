@@ -240,9 +240,9 @@
     </xsl:choose>
     <xsl:value-of select="/fimo/settings/setting[@name='output threshold']"/>.
     <xsl:if test="$match_count &gt; $max_match_count">
-       Only the most significant 
+       <b>Only the most significant 
        <xsl:value-of select="$max_match_count"/>
-       are shown here.
+       are shown here.</b>
        The full set of motif occurences can be seen in the
        tab-delimited plain text output file:
        <a href="fimo.txt">fimo.txt</a>
