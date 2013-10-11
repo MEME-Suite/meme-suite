@@ -368,8 +368,8 @@ static size_t state_tagname(HDATA_T *ctxt, const char *chunk, size_t size) {
   if (str_len(ctxt->strb) > 0 && str_char(ctxt->strb, -1) == '/') {
     // remove the trailing /
     str_truncate(ctxt->strb, -1);
-    // keep it unparsed
-    i--;
+    // set the trailing slash mode, this is mostly handled by state_intag
+    ctxt->trailing_slash = TRUE;
   }
   // find the tag (if it exists)
   ctxt->tag = (TAG_T*)rbtree_get(ctxt->tags, str_internal(ctxt->strb));
@@ -399,7 +399,7 @@ static size_t state_intag(HDATA_T *ctxt, const char *chunk, size_t size) {
   }
   if (i >= size) return size; // all space, need more chunks!
   if (chunk[i] == '/') {
-    ctxt->trailing_slash = TRUE;
+    ctxt->trailing_slash = TRUE; // note that this might also be set by state_tagname
   } else if (chunk[i] == '>' || chunk[i] == '<') {
     complete_tag(ctxt);
     // check if we need to ignore stuff
