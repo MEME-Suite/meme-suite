@@ -51,8 +51,7 @@ public class MotifDBList extends DBList {
     return ps.executeQuery();
   }
 
-  public MotifDB getMotifListing(long listingId, String fieldName,
-      String fieldDescription) throws SQLException {
+  public MotifDB getMotifListing(long listingId) throws SQLException {
     Connection connection = null;
     MotifDB motifList;
     try {
@@ -92,7 +91,7 @@ public class MotifDBList extends DBList {
       stmt.close();
       connection.close();
       connection = null;
-      motifList = new MotifDB(name, description, files, fieldName, fieldDescription);
+      motifList = new MotifDB(name, description, files);
     } finally {
       try {
         if(connection != null) connection.close();

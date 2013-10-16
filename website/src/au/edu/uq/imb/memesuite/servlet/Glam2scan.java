@@ -38,24 +38,28 @@ public class Glam2scan extends SubmitJob<Glam2scan.Data> {
     public int alignments;
     public boolean scanBothStrands;
 
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.startObject();
+      out.property("motifs", motifs);
+      out.property("sequences", sequences);
+      out.property("alignments", alignments);
+      out.property("scanBothStrands", scanBothStrands);
+      out.endObject();
+    }
 
     @Override
-    public String getUserEmail() {
+    public String email() {
       return email;
     }
   
     @Override
-    public String getUserDescription() {
+    public String description() {
       return description;  // generated code
     }
   
     @Override
-    public HTMLSub generateMessage() {
-      return tmplVerify.toSub(); //TODO stub
-    }
-  
-    @Override
-    public String generateCommand() {
+    public String cmd() {
   //    glam2scan_webservice [options] <glam2 alignment> <db sequences>
   //
   //      Options:
@@ -79,7 +83,7 @@ public class Glam2scan extends SubmitJob<Glam2scan.Data> {
     }
   
     @Override
-    public List<DataSource> getFileSources() {
+    public List<DataSource> files() {
       List<DataSource> sources = new ArrayList<DataSource>();
       if (motifs != null) sources.add(motifs);
       if (sequences != null && sequences instanceof SequenceDataSource) {
@@ -94,14 +98,6 @@ public class Glam2scan extends SubmitJob<Glam2scan.Data> {
       if (sequences != null && sequences instanceof SequenceDataSource) {
         ((SequenceDataSource) sequences).getFile().delete();
       }
-    }
-
-    @Override
-    public void outputJson(JsonWr out) throws IOException {
-      out.startArray();
-      out.value(motifs);
-      // TODO
-      out.endArray();
     }
   }
 

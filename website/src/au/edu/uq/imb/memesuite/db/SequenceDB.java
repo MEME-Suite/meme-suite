@@ -10,8 +10,6 @@ import java.io.IOException;
  * TODO input description
  */
 public class SequenceDB implements SequenceInfo {
-  private String fieldName;
-  private String fieldDescription;
   private String listingName;
   private String listingDescription;
   private long id;
@@ -31,8 +29,7 @@ public class SequenceDB implements SequenceInfo {
   public SequenceDB(String listingName, String listingDescription,
       long id, Alphabet alphabet, long edition, String version,
       String description, String fileSeq, String fileBg, long sequenceCount,
-      long totalLen, long minLen, long maxLen, double avgLen, double stdDLen,
-      String fieldName, String fieldDescription) {
+      long totalLen, long minLen, long maxLen, double avgLen, double stdDLen) {
     this.listingName = listingName;
     this.listingDescription = listingDescription;
     this.id = id;
@@ -48,8 +45,6 @@ public class SequenceDB implements SequenceInfo {
     this.maxLen = maxLen;
     this.avgLen = avgLen;
     this.stdDLen = stdDLen;
-    this.fieldName = fieldName;
-    this.fieldDescription = fieldDescription;
   }
 
   public String getListingName() {
@@ -122,9 +117,6 @@ public class SequenceDB implements SequenceInfo {
   @Override
   public void outputJson(JsonWr out) throws IOException {
     out.startObject();
-    out.property("type", "sequence");
-    if (fieldName != null) out.property("name", fieldName);
-    if (fieldDescription != null) out.property("description", fieldDescription);
     out.property("source", "db");
     out.property("db_name", listingName);
     out.property("db_description", listingDescription);

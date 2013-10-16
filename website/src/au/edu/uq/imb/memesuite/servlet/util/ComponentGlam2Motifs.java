@@ -27,7 +27,6 @@ public class ComponentGlam2Motifs extends PageComponent {
   private HTMLTemplate tmplGlam2Motifs;
   private String prefix;
   private String shortDescription;
-  private String longDescription;
   private HTMLTemplate title;
   private HTMLTemplate subtitle;
   private DefaultOption defaultOption;
@@ -44,7 +43,6 @@ public class ComponentGlam2Motifs extends PageComponent {
     tmplGlam2Motifs = cache.loadAndCache("/WEB-INF/templates/component_glam2motifs.tmpl");
     prefix = getText(info, "prefix", "motifs");
     shortDescription = getText(info, "description", "GLAM2 Motifs");
-    longDescription = getText(info, "long_description", "A set of GLAM2 motifs.");
     title = getTemplate(info, "title", null);
     subtitle = getTemplate(info, "subtitle", null);
     defaultOption = getEnum(info, "default", DefaultOption.class, DefaultOption.FILE);
@@ -128,7 +126,7 @@ public class ComponentGlam2Motifs extends PageComponent {
         }
       }
     }
-    if (success) return new MotifDataSource(file, name, statistics, shortDescription, longDescription);
+    if (success) return new MotifDataSource(file, name, statistics);
     return null;
 
   }

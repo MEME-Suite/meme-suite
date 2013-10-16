@@ -32,7 +32,6 @@ public class ComponentSequences extends PageComponent {
   private EnumSet<Alphabet> alphabets; //TODO pass to javascript somehow
   private String prefix;
   private String fieldName; // for feedback
-  private String fieldDescription;
   private HTMLTemplate title;
   private HTMLTemplate subtitle;
   private String embedSeqs;
@@ -56,7 +55,6 @@ public class ComponentSequences extends PageComponent {
     tmplSequences = cache.loadAndCache("/WEB-INF/templates/component_sequences.tmpl");
     prefix = getText(info, "prefix", "sequences");
     fieldName = getText(info, "description", "sequences");
-    fieldDescription = getText(info, "long_description", "A set of FASTA formatted sequences.");
     title = getTemplate(info, "title", null);
     subtitle = getTemplate(info, "subtitle", null);
     alphabets = getEnums(info, "alphabets", Alphabet.class, EnumSet.allOf(Alphabet.class));
@@ -153,12 +151,6 @@ public class ComponentSequences extends PageComponent {
     return ok;
   }
 
-  private String cap(String input) {
-    return (input.length() == 0 ?
-        input :
-        input.substring(0,1).toUpperCase() + input.substring(1));
-  }
-
   /**
    * Sequences come from 3 sources.
    * They can be typed, uploaded or be a pre-existing database.
@@ -227,7 +219,7 @@ public class ComponentSequences extends PageComponent {
           if (!file.delete()) file.deleteOnExit();
         }
       }
-      if (success) return new SequenceDataSource(file, name, statistics, cap(fieldName), fieldDescription);
+      if (success) return new SequenceDataSource(file, name, statistics);
       return null;
     } else { // database
       EnumSet<Alphabet> allowedAlphabets = EnumSet.copyOf(alphabets);
@@ -250,7 +242,7 @@ public class ComponentSequences extends PageComponent {
       }
       SequenceDB dbFile;
       try {
-        dbFile = db.getSequenceFile(listingId, edition, allowedAlphabets, cap(fieldName), fieldDescription);
+        dbFile = db.getSequenceFile(listingId, edition, allowedAlphabets);
       } catch (SQLException e) {
         throw new ServletException(e);
       }

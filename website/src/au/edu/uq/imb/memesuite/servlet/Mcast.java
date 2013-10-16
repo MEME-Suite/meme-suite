@@ -43,24 +43,31 @@ public class Mcast extends SubmitJob<Mcast.Data> {
     public double outputEvThresh;
     public double pseudocountWeight;
 
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.startObject();
+      out.property("motifs", motifs);
+      out.property("sequences", sequences);
+      out.property("motifPvThresh", motifPvThresh);
+      out.property("maxGap", maxGap);
+      out.property("outputEvThresh", outputEvThresh);
+      out.property("pseudocountWeight", pseudocountWeight);
+      out.endObject();
+    }
+
 
     @Override
-    public String getUserEmail() {
+    public String email() {
       return email;
     }
   
     @Override
-    public String getUserDescription() {
+    public String description() {
       return description;  // generated code
     }
   
     @Override
-    public HTMLSub generateMessage() {
-      return tmplVerify.toSub(); //TODO stub
-    }
-  
-    @Override
-    public String generateCommand() {
+    public String cmd() {
       assert(sequences != null);
       assert(motifs != null);
   //    mcast_webservice [options] <motifs> <sequence db>
@@ -88,7 +95,7 @@ public class Mcast extends SubmitJob<Mcast.Data> {
     }
   
     @Override
-    public List<DataSource> getFileSources() {
+    public List<DataSource> files() {
       ArrayList<DataSource> list = new ArrayList<DataSource>();
       if (motifs != null) list.add(motifs);
       if (sequences != null && sequences instanceof SequenceDataSource) {
@@ -111,14 +118,6 @@ public class Mcast extends SubmitJob<Mcast.Data> {
               motifs.getFile());
         }
       }
-    }
-
-    @Override
-    public void outputJson(JsonWr out) throws IOException {
-      out.startArray();
-      out.value(motifs);
-      // TODO
-      out.endArray();
     }
   }
 

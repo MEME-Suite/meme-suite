@@ -17,8 +17,8 @@ public class SequenceDataSource extends NamedFileDataSource implements SequenceI
    * submitter used and some basic information about the sequences in the file.
    */
   public SequenceDataSource(File file, FileCoord.Name name,
-      SequenceStats stats, String shortDescription, String longDescription) {
-    super(file, name, shortDescription, longDescription);
+      SequenceStats stats) {
+    super(file, name);
     this.stats = stats;
   }
 
@@ -60,9 +60,6 @@ public class SequenceDataSource extends NamedFileDataSource implements SequenceI
   @Override
   public void outputJson(JsonWr out) throws IOException {
     out.startObject();
-    out.property("type", "sequence");
-    out.property("name", getShortDescription());
-    out.property("description", getLongDescription());
     if (getOriginalName() != null) {
       out.property("source", "file");
       out.property("safe-file", getName());

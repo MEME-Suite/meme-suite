@@ -45,37 +45,33 @@ public class Meme extends SubmitJob<Meme.Data> {
     public boolean palindrome;
     public boolean norc;
 
-    public String getUserEmail() {
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.startObject();
+      out.property("posSeq", posSeq);
+      if (negSeq != null) out.property("negSeq", negSeq);
+      if (bfile != null) out.property("bfile", bfile);
+      out.property("mode", mode);
+      out.property("nMotifs", nMotifs);
+      out.property("minWidth", minWidth);
+      out.property("maxWidth", maxWidth);
+      if (minSites != null) out.property("minSites", minSites);
+      if (maxSites != null) out.property("maxSites", maxSites);
+      out.property("shuffle", shuffle);
+      out.property("palindrome", palindrome);
+      out.property("norc", norc);
+      out.endObject();
+    }
+
+    public String email() {
       return email;
     }
   
-    public String getUserDescription() {
+    public String description() {
       return description;
     }
   
-    public HTMLSub generateMessage() {
-      HTMLSub verify = tmplVerify.toSub();
-      setOptionalValue(verify, "description", description);
-        verify.set("seqs_orig_name", posSeq.getOriginalName());
-      if (negSeq != null) {
-        setOptionalValue(verify, "negs_orig_name", negSeq.getOriginalName());
-      }
-      verify.empty("zoops", "oops", "anr").reset(mode);
-      verify.set("nmotifs", nMotifs);
-      setOptionalValue(verify, "minsites", minSites);
-      setOptionalValue(verify, "maxsites", maxSites);
-      verify.set("minw", minWidth);
-      verify.set("maxw", maxWidth);
-      if (!norc) verify.empty("norc");
-      if (!palindrome) verify.empty("pal");
-      if (!shuffle) verify.empty("shuffle");
-      setOptionalValue(verify, "bfile_orig_name", (bfile != null ? bfile.getOriginalName() : null));
-      setSequenceInfo(verify, "seqs_section", posSeq);
-      setSequenceInfo(verify, "negs_section", negSeq);
-      return verify;
-    }
-  
-    public String generateCommand() {
+    public String cmd() {
       StringBuilder args = new StringBuilder();
       addArgs(args, "-alpha", argAlpha(posSeq.guessAlphabet()),
           "-mod", mode, "-nmotifs", nMotifs, "-minw", minWidth,
@@ -90,7 +86,7 @@ public class Meme extends SubmitJob<Meme.Data> {
       return args.toString();
     }
   
-    public List<DataSource> getFileSources() {
+    public List<DataSource> files() {
       List<DataSource> sources = new ArrayList<DataSource>();
       if (posSeq != null) sources.add(posSeq);
       if (negSeq != null) sources.add(negSeq);
@@ -102,15 +98,6 @@ public class Meme extends SubmitJob<Meme.Data> {
       if (posSeq != null) posSeq.getFile().delete();
       if (negSeq != null) negSeq.getFile().delete();
       if (bfile != null) bfile.getFile().delete();
-    }
-
-    @Override
-    public void outputJson(JsonWr out) throws IOException {
-      out.startArray();
-      out.value(posSeq);
-      if (negSeq != null) out.value(negSeq);
-      if (bfile != null) out.value(bfile);
-      out.endArray();
     }
   }
 

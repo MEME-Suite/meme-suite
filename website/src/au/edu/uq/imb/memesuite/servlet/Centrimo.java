@@ -52,22 +52,35 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     public NamedFileDataSource background;
 
     @Override
-    public String getUserEmail() {
+    public void outputJson(JsonWr out) throws IOException {
+      out.startObject();
+      out.property("local", local);
+      out.property("compare", compare);
+      out.property("sequences", sequences);
+      if (comparative != null) out.property("comparative", comparative);
+      out.property("motifs", motifs);
+      out.property("strands", strands);
+      out.property("minScore", minScore);
+      out.property("optScore", optScore);
+      if (maxRegion != null) out.property("maxRegion", maxRegion);
+      out.property("evalueThreshold", evalueThreshold);
+      out.property("storeIds", storeIds);
+      if (background != null) out.property("background", background);
+      out.endObject();
+    }
+
+    @Override
+    public String email() {
       return email;
     }
   
     @Override
-    public String getUserDescription() {
+    public String description() {
       return description;
     }
   
     @Override
-    public HTMLSub generateMessage() {
-      return tmplVerify.toSub(); //TODO stub
-    }
-  
-    @Override
-    public String generateCommand() {
+    public String cmd() {
   //    centrimo_webservice [options] <sequences file> <motif databases>
   //
   //      Options:
@@ -116,7 +129,7 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     }
   
     @Override
-    public List<DataSource> getFileSources() {
+    public List<DataSource> files() {
       ArrayList<DataSource> list = new ArrayList<DataSource>();
       if (sequences != null) list.add(sequences);
       if (comparative != null) list.add(comparative);
@@ -153,17 +166,6 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
               background.getFile());
         }
       }
-    }
-
-    @Override
-    public void outputJson(JsonWr out) throws IOException {
-      out.startArray();
-      out.value(sequences);
-      if (comparative != null) out.value(comparative);
-      out.value(motifs);
-      out.value(background);
-      jsonForFlag(out, "Local Search", "", local);
-      out.endArray();
     }
   }
 

@@ -1,146 +1,129 @@
-<hr/>
-<style type="text/css">
-  td.table_label {
-    width:20em;
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"/>
+<title>CentriMo verification</title>
+<link href="../css/status.css" rel="stylesheet" type="text/css" />
+<script src="../doc/js/utilities.js"></script>
+<script src="../js/status.js"></script>
+<script>
+var verify = 
+<!--{message}-->
+{
+  "items": [
+    {
+      "type": "sequences",
+      "name": "Sequences",
+      "key": "sequences"
+    },
+    {
+      "type": "sequences",
+      "name": "Comparative Sequences",
+      "key": "comparative"
+    },
+    {
+      "type": "motifs",
+      "name": "Motifs",
+      "key": "motifs"
+    }, 
+    {
+      "type": "file",
+      "name": "Background",
+      "key": "background",
+      "normal": "The background will be read from !!SAFE-NAME!!.",
+      "rename": "The background will be read from !!ORIG-NAME!! which was renamed to !!SAFE-NAME!!."
+    },
+    {
+      "type": "choice",
+      "name": "No RC",
+      "key": "strands",
+      "options": {
+        "given": "Motif sites will only be considered if they are on the given strand."
+      }
+    },
+    {
+      "type": "choice",
+      "name": "Flip",
+      "key": "strands",
+      "options": {
+        "both_flip": "Motif sites found on the reverse strand will have their position mirrored around the center of the sequence."
+      }
+    },
+    {
+      "type": "number",
+      "name": "Match Score",
+      "key": "minScore",
+      "any": "Motif sites will only be considered if they have a match score \u2265 !!VALUE!!."
+    },
+    {
+      "type": "flag",
+      "name": "Optimize Score",
+      "key": "optScore",
+      "on": "All distinct scores for matches that did better than the minimum score will be tested as alternative minimum score thresholds."
+    },
+    {
+      "type": "number",
+      "name": "Region Width",
+      "key": "maxRegion",
+      "any": "Regions are only considered if they are \u2264 !!VALUE!! in width."
+    },
+    {
+      "type": "flag",
+      "name": "Store IDs",
+      "key": "storeIds",
+      "on": "The sequence identifiers and their mapping to the best region of all significant motifs will be stored."
+    }
+  ]
+}<!--{/message}-->;
+
+var data = {
+  "when":1381207216291,
+  "expiry": 1381812016291,
+  "description": "This is a test of CentriMo.",
+  "inputs": {
+    "local": false,
+    "compare": false,
+    "sequences": {
+      "source": "file",
+      "safe-file": "a_file.fa",
+      "orig-file": "a file.fa",
+      "alphabet": "DNA",
+      "count": 18,
+      "min": 105,
+      "max": 105,
+      "avg": 105.0,
+      "total": 1890
+    },
+    "motifs": {
+      "source": "db",
+      "db_name": "Human and Mouse (Jolma2013)",
+      "db_description": "Human and Mouse high-throughput SELEX motifs from <a href=\"http://dx.doi.org/10.1016/j.cell.2012.12.009\"> Cell 2013. 152(1-2):327-339</a>.",
+      "alphabet": "DNA",
+      "count": 738,
+      "min": 7,
+      "max": 23,
+      "avg": 12.423,
+      "total": 9168
+    },
+    "strands": "both",
+    "minScore": 5.0,
+    "optScore": false,
+    "maxRegion": 200,
+    "evalueThreshold": 10.0,
+    "storeIds": true,
+    "background": {
+      "safe-file": "a_file.fa.bg",
+      "orig-file": "a file.fa.bg"
+    }
   }
-  h5.section_label {
-    margin-top:5px;
-    margin-bottom:5px;
-  }
-  table.info {
-    margin-bottom:20px;
-  }
-</style>
+};
+</script>
+</head>
+<body>
+<!--{title}-->CentriMo<!--{/title}--> - <!--{subtitle}-->Central Motif Enrichment Analysis<!--{/subtitle}--><br>
+<!--{logo}-->../doc/images/centrimo_icon.png<!--{/logo}-->: <!--{alt}-->CentriMo Logo<!--{/alt}--><br>
+<div id="info"></div>
+<script>display_job_information($("info"), verify["items"], data);</script>
+</body>
+</html>
 
-<!-- TMPL_IF NAME=description -->
-<h5 class="section_label">Description</h5>
-<pre><!-- TMPL_VAR ESCAPE=HTML NAME=description --></pre>
-<!-- /TMPL_IF -->
-
-<h5 class="section_label">Settings</h5>
-<table class="info">
-  <!-- TMPL_IF NAME=local -->
-  <tr><td class="table_label">Searching</td>
-  <td>All regions</td></tr>
-  <!-- TMPL_ELSE -->
-  <tr><td class="table_label">Searching</td>
-  <td>Central regions</td></tr>
-  <!-- /TMPL_IF -->
-
-  <!-- TMPL_IF NAME=compar -->
-  <tr><td class="table_label">Enrichment Test</td>
-  <td>Binomial Test + Fisher Exact Test (comparative)</td></tr>
-  <!-- TMPL_ELSE -->
-  <tr><td class="table_label">Enrichment Test</td>
-  <td>Binomial Test</td></tr>
-  <!-- /TMPL_IF -->
-
-  <!-- TMPL_IF NAME=d_seq_name -->
-  <tr><td class="table_label">Positive Sequences</td>
-  <td><!-- TMPL_VAR ESCAPE=HTML NAME=seq_orig_name --></td></tr>
-  <tr><td class="table_label">Negative Sequences</td>
-  <td><!-- TMPL_VAR ESCAPE=HTML NAME=d_seq_orig_name --></td></tr>
-  <!-- TMPL_ELSE -->
-  <tr><td class="table_label">Sequences</td>
-  <td><!-- TMPL_VAR ESCAPE=HTML NAME=seq_orig_name --></td></tr>
-  <!-- /TMPL_IF -->
-
-  <!-- TMPL_IF NAME=dbmot_name -->
-  <tr><td class="table_label">Motif Database</td>
-  <td><!-- TMPL_VAR ESCAPE=HTML NAME=dbmot_name --></td></tr>
-  <!-- TMPL_ELSE -->
-  <tr><td class="table_label">Uploaded Motif Database</td>
-  <td><!-- TMPL_VAR ESCAPE=HTML NAME=upmot_orig_name --></td></tr>
-  <!-- /TMPL_IF -->
-
-  <!-- TMPL_IF NAME=bfile_orig_name -->
-  <tr><td class="table_label">Uploaded Background</td>
-  <td><!-- TMPL_VAR ESCAPE=HTML NAME=bfile_orig_name --></td></tr>
-  <!-- /TMPL_IF -->
-
-  <tr><td class="table_label">Scanning</td>
-  <td>
-  <!-- TMPL_IF NAME=norc -->
-  Given Strand
-  <!-- TMPL_ELSE -->
-  <!-- TMPL_IF NAME=flip -->
-  Both Strands + flip RC position
-  <!-- TMPL_ELSE -->
-  Both Strands
-  <!-- /TMPL_IF -->
-  <!-- /TMPL_IF -->
-  </td></tr>
-
-  <tr><td class="table_label">Minimum Match Score</td>
-  <td><!-- TMPL_VAR NAME=min_score --></td></tr>
-  
-  <tr><td class="table_label">Score Optimization</td>
-  <td><!-- TMPL_IF NAME=opt_score -->Enabled<!-- TMPL_ELSE -->Disabled<!-- /TMPL_IF --></td></tr>
-
-  <!-- TMPL_IF NAME=max_region -->
-  <tr><td class="table_label">Maximum Region Width</td>
-  <td><!-- TMPL_VAR NAME=max_region --></td></tr>
-  <!-- /TMPL_IF -->
-
-  <tr><td class="table_label">E-value threshold</td>
-  <td><!-- TMPL_VAR NAME=ethresh --></td></tr>
-
-  <tr><td class="table_label">Store Sequence IDs</td>
-  <td><!-- TMPL_IF NAME=store_ids -->Enabled<!-- TMPL_ELSE -->Disabled<!-- /TMPL_IF --></td></tr>
-
-</table>
-
-<h5 class="section_label"><!-- TMPL_IF NAME=d_seq_name -->Positive
-<!-- /TMPL_IF -->Sequences Details</h5>
-<table class="info">
-  <tr><td class="table_label">Command-line Safe Name</td>
-  <td><!-- TMPL_VAR NAME=seq_name --></td></tr>
-  <tr><td class="table_label">Count of Sequences</td>
-  <td><!-- TMPL_VAR NAME=seq_count --></td></tr>
-  <tr><td class="table_label">Shortest Sequence (residues)</td>
-  <td><!-- TMPL_VAR NAME=seq_min --></td></tr>
-  <tr><td class="table_label">Longest Sequence (residues)</td>
-  <td><!-- TMPL_VAR NAME=seq_max --></td></tr>
-  <tr><td class="table_label">Average Length (residues)</td>
-  <td><!-- TMPL_VAR NAME=seq_avg --></td></tr>
-  <tr><td class="table_label">Total Length (residues)</td>
-  <td><!-- TMPL_VAR NAME=seq_total --></td></tr>
-</table>
-
-<!-- TMPL_IF NAME=d_seq_name -->
-<h5 class="section_label">Negative Sequences Details</h5>
-<table class="info">
-  <tr><td class="table_label">Command-line Safe Name</td>
-  <td><!-- TMPL_VAR NAME=d_seq_name --></td></tr>
-  <tr><td class="table_label">Count of Sequences</td>
-  <td><!-- TMPL_VAR NAME=d_seq_count --></td></tr>
-  <tr><td class="table_label">Shortest Sequence (residues)</td>
-  <td><!-- TMPL_VAR NAME=d_seq_min --></td></tr>
-  <tr><td class="table_label">Longest Sequence (residues)</td>
-  <td><!-- TMPL_VAR NAME=d_seq_max --></td></tr>
-  <tr><td class="table_label">Average Length (residues)</td>
-  <td><!-- TMPL_VAR NAME=d_seq_avg --></td></tr>
-  <tr><td class="table_label">Total Length (residues)</td>
-  <td><!-- TMPL_VAR NAME=d_seq_total --></td></tr>
-</table>
-<!-- /TMPL_IF -->
-
-<!-- TMPL_IF NAME=upmot_name -->
-<h5 class="section_label">Uploaded Motifs Details</h5>
-<table class="info">
-  <tr><td class="table_label">Command-line Safe Name</td>
-  <td><!-- TMPL_VAR NAME=upmot_name --></td></tr>
-  <tr><td class="table_label">Count of Motifs</td>
-  <td><!-- TMPL_VAR NAME=upmot_count --></td></tr>
-  <tr><td class="table_label">Summed Motifs Lengths</td>
-  <td><!-- TMPL_VAR NAME=upmot_cols --></td></tr>
-</table>
-<!-- /TMPL_IF -->
-
-<!-- TMPL_IF NAME=bfile_name -->
-<h5 class="section_label">Uploaded Background Details</h5>
-<table class="info">
-  <tr><td class="table_label">Command-line Safe Name</td>
-  <td><!-- TMPL_VAR NAME=bfile_name --></td></tr>
-</table>
-<!-- /TMPL_IF -->

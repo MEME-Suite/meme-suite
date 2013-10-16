@@ -1,52 +1,81 @@
-<hr/>
-<style type="text/css">
-  td.table_label {
-    width:20em;
-    vertical-align:top;
-  }
-  h5.section_label {
-    margin-top:5px;
-    margin-bottom:5px;
-  }
-  table.info {
-    margin-bottom:20px;
-  }
-</style>
-<!-- TMPL_IF NAME=description -->
-<h5 class="section_label">Description</h5>
-<pre><!-- TMPL_VAR ESCAPE=HTML NAME=description --></pre>
-<!-- /TMPL_IF -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"/>
+<title>GOMo verification</title>
+<link href="../css/status.css" rel="stylesheet" type="text/css" />
+<script src="../doc/js/utilities.js"></script>
+<script src="../js/status.js"></script>
+<script>
+var verify = 
+<!--{message}-->
+{
+  "items": [
+    {
+      "type": "motifs",
+      "name": "Motifs",
+      "key": "motifs"
+    }, 
+    {
+      "type": "gomo",
+      "name": "Database",
+      "key": "gomoSequences"
+    },
+    {
+      "type": "number",
+      "name": "Threshold",
+      "key": "threshold",
+      "any": "Reports GO terms where the <i>q</i>-value &lt; !!VALUE!!."
+    },
+    {
+      "type": "count",
+      "name": "Rounds",
+      "key": "shuffleRounds",
+      "any": "The score-sequence association will be shuffled !!VALUE!! times while calculating the empirical <i>p</i>-value."
+    },
+    {
+      "type": "flag",
+      "name": "Multiple Genomes?",
+      "key": "multiGenome",
+      "on": "When multiple genomes are available they will be used.",
+      "off": "Only the main genome will be used."
+    }
+  ]
+}<!--{/message}-->;
 
-<h5 class="section_label">Settings</h5>
-<table class="info">
-  <tr><td class="table_label">Motifs File</td>
-  <td><!-- TMPL_VAR ESCAPE=HTML NAME=motifs_orig_name --></td></tr>
-  <tr><td class="table_label">Primary Database</td>
-  <td><!-- TMPL_VAR NAME=db_name --></td></tr>
-  <!-- TMPL_IF NAME=db_multi -->
-  <tr><td class="table_label">Comparative Databases</td>
-  <td>
-  <ul>
-    <!-- TMPL_LOOP NAME=cdb_names -->
-    <li><!-- TMPL_VAR NAME=cdb_name --></li>
-    <!-- /TMPL_LOOP -->
-  </ul>
-  </td>
-  <!-- /TMPL_IF -->
-  <tr><td class="table_label">Significance threshold</td>
-  <td>&lt; <!-- TMPL_VAR ESCAPE=HTML NAME=qv_sig_threshold --></td></tr>
-</table>
+var data = {
+  "when":1381207216291,
+  "expiry": 1381812016291,
+  "description": "This is a test of GOMo",
+  "inputs": {
+    "motifs": {
+      "source": "file",
+      "safe-file": "meme.html",
+      "orig-file": "meme.html",
+      "alphabet": "DNA",
+      "count": 2,
+      "min": 14,
+      "max": 18,
+      "avg": 16.0,
+      "total": 32
+    },
+    "gomoSequences": {
+      "db_name": "Danio rerio (Zebrafish)",
+      "db_description": "1000 bps upstream - 200 bps downstream (-1000 to 199) for <i>Danio rerio</i>."
+    },
+    "threshold": 0.05,
+    "shuffleRounds": 10,
+    "multiGenome": true
+  }
+};
+</script>
+</head>
+<body>
+<!--{title}-->GOMo<!--{/title}--> - <!--{subtitle}-->Gene Ontology for Motifs<!--{/subtitle}--><br>
+<!--{logo}-->../doc/images/gomo_icon.png<!--{/logo}-->: <!--{alt}-->GOMo Logo<!--{/alt}--><br>
+<div id="info"></div>
+<script>display_job_information($("info"), verify["items"], data);</script>
+</body>
+</html>
 
-<h5 class="section_label">Motifs Details</h5>
-<table class="info">
-  <!-- TMPL_IF NAME=motifs_safe_name -->
-  <tr><td class="table_label">Command-line Safe Name</td>
-  <td><!-- TMPL_VAR NAME=motifs_name --></td></tr>
-  <!-- /TMPL_IF -->
-  <tr><td class="table_label">Type of Motifs</td>
-  <td><!-- TMPL_VAR NAME=motifs_alpha --></td></tr>
-  <tr><td class="table_label">Count of Motifs</td>
-  <td><!-- TMPL_VAR NAME=motifs_count --></td></tr>
-  <tr><td class="table_label">Summed Motifs Lengths</td>
-  <td><!-- TMPL_VAR NAME=motifs_cols --></td></tr>
-</table>
+

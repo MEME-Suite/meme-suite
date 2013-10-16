@@ -37,24 +37,27 @@ public class Mast extends SubmitJob<Mast.Data> {
     public MotifDataSource motifs;
     public SequenceInfo sequences;
 
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.startObject();
+      out.property("motifs", motifs);
+      out.property("sequences", sequences);
+      out.endObject();
+    }
+
 
     @Override
-    public String getUserEmail() {
+    public String email() {
       return email;
     }
   
     @Override
-    public String getUserDescription() {
+    public String description() {
       return description;  // generated code
     }
   
     @Override
-    public HTMLSub generateMessage() {
-      return tmplVerify.toSub(); //TODO stub
-    }
-  
-    @Override
-    public String generateCommand() {
+    public String cmd() {
   
   //    mast_webservice [options] <motifs file> [<sequence database>]
   //
@@ -85,7 +88,7 @@ public class Mast extends SubmitJob<Mast.Data> {
     }
   
     @Override
-    public List<DataSource> getFileSources() {
+    public List<DataSource> files() {
       ArrayList<DataSource> list = new ArrayList<DataSource>();
       if (motifs != null) list.add(motifs);
       if (sequences != null && sequences instanceof SequenceDataSource) {
@@ -108,14 +111,6 @@ public class Mast extends SubmitJob<Mast.Data> {
               motifs.getFile());
         }
       }
-    }
-
-    @Override
-    public void outputJson(JsonWr out) throws IOException {
-      out.startArray();
-      out.value(motifs);
-      out.value(sequences);
-      out.endArray();
     }
   }
 

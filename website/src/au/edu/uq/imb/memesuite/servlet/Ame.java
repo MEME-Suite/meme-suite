@@ -45,24 +45,28 @@ public class Ame extends SubmitJob<Ame.Data> {
     public SequenceDataSource control;
     public MotifInfo motifs;
 
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.startObject();
+      out.property("sequences", sequences);
+      if (control != null) out.property("control", control);
+      out.property("motifs", motifs);
+      out.endObject();
+    }
+
 
     @Override
-    public String getUserEmail() {
+    public String email() {
       return email;
     }
   
     @Override
-    public String getUserDescription() {
+    public String description() {
       return description;
     }
   
     @Override
-    public HTMLSub generateMessage() {
-      return tmplVerify.toSub();
-    }
-  
-    @Override
-    public String generateCommand() {
+    public String cmd() {
       StringBuilder args = new StringBuilder();
       if (control != null) {
         addArgs(args, "-control", control.getName());
@@ -79,7 +83,7 @@ public class Ame extends SubmitJob<Ame.Data> {
     }
   
     @Override
-    public List<DataSource> getFileSources() {
+    public List<DataSource> files() {
       ArrayList<DataSource> list = new ArrayList<DataSource>();
       list.add(sequences);
       if (control != null) list.add(control);
@@ -109,15 +113,6 @@ public class Ame extends SubmitJob<Ame.Data> {
               ((MotifDataSource) motifs).getFile());
         }
       }
-    }
-
-    @Override
-    public void outputJson(JsonWr out) throws IOException {
-      out.startArray();
-      out.value(sequences);
-      if (control != null) out.value(control);
-      out.value(motifs);
-      out.endArray();
     }
   }
 

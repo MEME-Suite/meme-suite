@@ -14,23 +14,10 @@ import javax.activation.FileDataSource;
  */
 public class NamedFileDataSource extends FileDataSource implements JsonWr.JsonValue {
   protected FileCoord.Name name;
-  protected String shortDescription;
-  protected String longDescription;
 
-  public NamedFileDataSource(File file, FileCoord.Name name,
-      String shortDescription, String longDescription) {
+  public NamedFileDataSource(File file, FileCoord.Name name) {
     super(file);
     this.name = name;
-    this.shortDescription = shortDescription;
-    this.longDescription = longDescription;
-  }
-
-  public String getShortDescription() {
-    return shortDescription;
-  }
-
-  public String getLongDescription() {
-    return longDescription;
   }
 
   @Override
@@ -49,9 +36,6 @@ public class NamedFileDataSource extends FileDataSource implements JsonWr.JsonVa
   @Override
   public void outputJson(JsonWr out) throws IOException {
     out.startObject();
-    out.property("type", "file");
-    out.property("name", shortDescription);
-    out.property("description", longDescription);
     out.property("safe-file", getName());
     out.property("orig-file", getOriginalName());
     out.endObject();

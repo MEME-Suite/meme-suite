@@ -44,24 +44,32 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     private List<Integer> motifIndexes;
     private List<String> motifIds;
 
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.startObject();
+      out.property("queryMotifs", queryMotifs);
+      out.property("targetMotifs", targetMotifs);
+      out.property("comparisonFunction", comparisonFunction);
+      out.property("isEvalueThreshold", isEvalueThreshold);
+      out.property("threshold", threshold);
+      out.property("completeScoring", completeScoring);
+      out.property("sendToOpal", sendToOpal);
+      out.endObject();
+    }
+
 
     @Override
-    public String getUserEmail() {
+    public String email() {
       return email;
     }
   
     @Override
-    public String getUserDescription() {
+    public String description() {
       return description;
     }
   
     @Override
-    public HTMLSub generateMessage() {
-      return tmplVerify.toSub(); //TODO stub
-    }
-  
-    @Override
-    public String generateCommand() {
+    public String cmd() {
   //    tomtom_webservice [options] <query motifs> <motif databases>
   //
   //      Options:
@@ -98,7 +106,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     }
   
     @Override
-    public List<DataSource> getFileSources() {
+    public List<DataSource> files() {
       List<DataSource> sources = new ArrayList<DataSource>();
       if (queryMotifs != null) sources.add(queryMotifs);
       if (targetMotifs != null && targetMotifs instanceof MotifDataSource) {
@@ -115,14 +123,6 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
       if (targetMotifs != null && targetMotifs instanceof MotifDataSource) {
         ((MotifDataSource) targetMotifs).getFile().delete();
       }
-    }
-
-    @Override
-    public void outputJson(JsonWr out) throws IOException {
-      out.startArray();
-      out.value(queryMotifs);
-      out.value(targetMotifs);
-      out.endArray();
     }
   }
 

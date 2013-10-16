@@ -62,25 +62,44 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     double centrimoOptEThresh;
     boolean centrimoOptLocal;
     boolean centrimoOptStoreIds;
+
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.startObject();
+      out.property("sequences", sequences);
+      out.property("motifs", motifs);
+      out.property("norc", norc);
+      if (background != null) out.property("background", background);
+      out.property("memeOptMode", memeOptMode);
+      out.property("memeOptNMotifs", memeOptNMotifs);
+      out.property("memeOptMinW", memeOptMinW);
+      out.property("memeOptMaxW", memeOptMaxW);
+      if (memeOptMinSites != null) out.property("memeOptMinSites", memeOptMinSites);
+      if (memeOptMaxSites != null) out.property("memeOptMaxSites", memeOptMaxSites);
+      out.property("memeOptPal", memeOptPal);
+      out.property("dremeOptE", dremeOptE);
+      out.property("dremeOptM", dremeOptM);
+      out.property("centrimoOptScore", centrimoOptScore);
+      out.property("centrimoOptMaxReg", centrimoOptMaxReg);
+      out.property("centrimoOptEThresh", centrimoOptEThresh);
+      out.property("centrimoOptLocal", centrimoOptLocal);
+      out.property("centrimoOptStoreIds", centrimoOptStoreIds);
+      out.endObject();
+    }
     
     
     @Override
-    public String getUserEmail() {
+    public String email() {
       return email;
     }
   
     @Override
-    public String getUserDescription() {
+    public String description() {
       return description;  // generated code
     }
   
     @Override
-    public HTMLSub generateMessage() {
-      return tmplVerify.toSub(); //TODO stub
-    }
-  
-    @Override
-    public String generateCommand() {
+    public String cmd() {
   //    meme-chip_webservice [options] <sequences file> <motif databases>
   //
   //      Options:
@@ -145,7 +164,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     }
   
     @Override
-    public List<DataSource> getFileSources() {
+    public List<DataSource> files() {
       ArrayList<DataSource> list = new ArrayList<DataSource>();
       list.add(sequences);
       if (motifs instanceof MotifDataSource) {
@@ -177,15 +196,6 @@ public class Memechip extends SubmitJob<Memechip.Data> {
               background.getFile());
         }
       }
-    }
-
-    @Override
-    public void outputJson(JsonWr out) throws IOException {
-      out.startArray();
-      out.value(sequences);
-      if (background != null) out.value(background);
-      //TODO
-      out.endArray();
     }
   }
 

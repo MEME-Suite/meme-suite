@@ -1,12 +1,15 @@
 package au.edu.uq.imb.memesuite.db;
 
+import au.edu.uq.imb.memesuite.util.JsonWr;
+
+import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 
 /**
  * A gomo database entry.
  */
-public class GomoDB {
+public class GomoDB implements JsonWr.JsonValue {
   private long listingId;
   private String name;
   private String description;
@@ -66,5 +69,13 @@ public class GomoDB {
 
   public List<GomoDBSecondary> getSecondaries() {
     return secondaries;
+  }
+
+  @Override
+  public void outputJson(JsonWr out) throws IOException {
+    out.startObject();
+    out.property("db_name", getName());
+    out.property("db_description", getDescription());
+    out.endObject();
   }
 }

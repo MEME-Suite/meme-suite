@@ -9,144 +9,22 @@
     <link rel="shortcut icon" type="image/x-icon" href="../doc/images/memesuite_icon.ico">
     <link rel="icon" type="image/png" href="../doc/images/memesuite_icon.png">
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css" />
+    <link href="../css/status.css" rel="stylesheet" type="text/css" />
     <script src="../doc/js/menu-path.js"></script>
     <script src="../doc/js/menu.js"></script>
     <script src="../doc/js/utilities.js"></script>
     <script src="../js/site.js"></script>
     <script src="../js/status.js"></script>
-    <style>
-      #preview {
-        width: 100%;
-        height: 500px;
-        border-style:none;
-        margin: 0;
-        padding:0;
-      }
-      /* These styles are for the details expansion */
-      div.details h3 {
-        display: inline;
-        margin: 0;
-      }
-      div.details {
-        /* make it behave like a link */
-        cursor: pointer;
-        /* padding */
-        margin: 0;
-        margin-left: 5px;
-        padding: 2px 5px;
-      }
-      div.details:hover {
-        color: #AA2244;
-      }
-      div.details:active {
-        color: #884466;
-      }
-      div.details > span {
-        /* heading font styling */
-        font-size: 0.8em; 
-        font-style: normal;
-        font-family: Arial, serif;
-        font-weight: bold;
-      }
-      div.details > span.expanded {
-        display: none;
-      }
-      div.details > span.collapsed {
-        display: inline;
-      }
-      div.details.expanded > span.expanded {
-        display:inline;
-      }
-      div.details.expanded > span.collapsed {
-        display:none;
-      }
-      div.details + div {
-        display:none;
-        margin-top: 0;
-        margin-left: 5px;
-        padding: 5px;
-      }
-      div.details.expanded + div {
-        display: block;
-      }
-
-      table.job_details {
-        width: 100%;
-      }
-
-      table.job_details tr.odd {
-        background-color: #b6e4cd;
-      }
-
-      table.job_details tr.even {
-        background-color: #E4ECEC;
-      }
-
-      table.job_details span.file {
-        font-family: monospace;
-        white-space: pre;
-        padding: 2px;
-        border: 1px solid black;
-      }
-    </style>
+    <script>
+      var service = "XXXXserviceXXXX";
+      var id = "XXXXidXXXX";
+      var code = XXXXcodeXXXX;
+      var report = XXXXreportXXXX;
+    </script>
   </head>
   <body>
     <!--{info}-->
     <div style="display:none">
-      <!--{service}-->
-        <!--{MEME}-->
-          <!--{title}-->MEME<!--{/title}--> - <!--{subtitle}-->Multiple Em for Motif Elicitation<!--{/subtitle}--><br>
-          <!--{logo}-->../doc/images/meme_icon.png<!--{/logo}-->: <!--{alt}-->MEME Logo<!--{/alt}--><br>
-        <!--{/MEME}-->
-        <!--{MAST}-->
-          <!--{title}-->MAST<!--{/title}--> - <!--{subtitle}-->Motif Alignment &amp; Search Tool<!--{/subtitle}--><br>
-          <!--{logo}-->../doc/images/mast_icon.png<!--{/logo}-->: <!--{alt}-->MAST Logo<!--{/alt}--><br>
-        <!--{/MAST}-->
-        <!--{TOMTOM}-->
-          <!--{title}-->Tomtom<!--{/title}--> - <!--{subtitle}-->Motif Comparison Tool<!--{/subtitle}--><br>
-          <!--{logo}-->../doc/images/tomtom_icon.png<!--{/logo}-->: <!--{alt}-->Tomtom Logo<!--{/alt}--><br>
-        <!--{/TOMTOM}-->
-        <!--{GOMO}-->
-          <!--{title}-->GOMo<!--{/title}--> - <!--{subtitle}-->Gene Ontology for Motifs<!--{/subtitle}--><br>
-          <!--{logo}-->../doc/images/gomo_icon.png<!--{/logo}-->: <!--{alt}-->GOMo Logo<!--{/alt}--><br>
-        <!--{/GOMO}-->
-        <!--{GLAM2}-->
-          <!--{title}-->GLAM2<!--{/title}--> - <!--{subtitle}-->Gapped Local Alignment of Motifs<!--{/subtitle}--><br>
-          <!--{logo}-->../doc/images/glam2_icon.png<!--{/logo}-->: <!--{alt}-->GLAM2 Logo<!--{/alt}--><br>
-        <!--{/GLAM2}-->
-        <!--{GLAM2SCAN}-->
-          <!--{title}-->GLAM2Scan<!--{/title}--> - <!--{subtitle}-->Scanning with Gapped Motifs<!--{/subtitle}--><br>
-          <!--{logo}-->../doc/images/glam2scan_icon.png<!--{/logo}-->: <!--{alt}-->GLAM2Scan Logo<!--{/alt}--><br>
-        <!--{/GLAM2SCAN}-->
-        <!--{FIMO}-->
-          <!--{title}-->FIMO<!--{/title}--> - <!--{subtitle}-->Find Individual Motif Occurences<!--{/subtitle}--><br>
-          <!--{logo}-->../doc/images/fimo_icon.png<!--{/logo}-->: <!--{alt}-->FIMO Logo<!--{/alt}--><br>
-        <!--{/FIMO}-->
-        <!--{MCAST}-->
-          <!--{title}-->MCAST<!--{/title}--> - <!--{subtitle}-->Motif Cluster Alignment and Search Tool<!--{/subtitle}--><br>
-          <!--{logo}-->../doc/images/mcast_icon.png<!--{/logo}-->: <!--{alt}-->MCAST Logo<!--{/alt}--><br>
-        <!--{/MCAST}-->
-        <!--{MEMECHIP}-->
-          <!--{title}-->MEME-ChIP<!--{/title}--> - <!--{subtitle}-->Motif Analysis of Large DNA Datasets<!--{/subtitle}--><br>
-          <!--{logo}-->../doc/images/memechip_icon.png<!--{/logo}-->: <!--{alt}-->MEME-ChIP Logo<!--{/alt}--><br>
-        <!--{/MEMECHIP}-->
-        <!--{SPAMO}-->
-          <!--{title}-->SpaMo<!--{/title}--> - <!--{subtitle}-->Spaced Motif Analysis Tool<!--{/subtitle}--><br>
-          <!--{logo}-->../doc/images/spamo_icon.png<!--{/logo}-->: <!--{alt}-->SpaMo Logo<!--{/alt}--><br>
-        <!--{/SPAMO}-->
-        <!--{DREME}-->
-          <!--{title}-->DREME<!--{/title}--> - <!--{subtitle}-->Discriminative DNA Motif Discovery<!--{/subtitle}--><br>
-          <!--{logo}-->../doc/images/dreme_icon.png<!--{/logo}-->: <!--{alt}-->DREME Logo<!--{/alt}--><br>
-        <!--{/DREME}-->
-        <!--{CENTRIMO}-->
-          <!--{title}-->CentriMo<!--{/title}--> - <!--{subtitle}-->Central Motif Enrichment Analysis<!--{/subtitle}--><br>
-          <!--{logo}-->../doc/images/centrimo_icon.png<!--{/logo}-->: <!--{alt}-->CentriMo Logo<!--{/alt}--><br>
-        <!--{/CENTRIMO}-->
-        <!--{AME}-->
-          <!--{title}-->AME<!--{/title}--> - <!--{subtitle}-->Analysis of Motif Enrichment<!--{/subtitle}--><br>
-          <!--{logo}-->../doc/images/ame_icon.png<!--{/logo}-->: <!--{alt}-->AME Logo<!--{/alt}--><br>
-        <!--{/AME}-->
-      <!--{/service}-->
       <!--{expired}-->The job you requested could not be found. If you have 
       followed a link in your verification email it is probable that the job has
       expired and the output has been deleted to clear up resources.<!--{/expired}-->
@@ -210,7 +88,16 @@
     <div id="info">
       <p>No job details available to display.</p>
     </div>
-    <script>display_job_information("XXXXserviceXXXX", "XXXXidXXXX", XXXXstatusXXXX);</script>
+    <script>
+    (function() {
+      "use strict";
+       var job, container;
+       container = $("info");
+       if ((job = get_job(id)) != null) {
+         display_job_information(container, report["items"], job);
+       }
+    })();
+    </script>
     <!--{preview}-->
     <iframe id="preview" src="XXXXurlXXXX" style="width:100%"></iframe>
     <!--{/preview}-->

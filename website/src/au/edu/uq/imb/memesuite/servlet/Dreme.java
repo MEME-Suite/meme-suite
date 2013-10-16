@@ -39,31 +39,28 @@ public class Dreme extends SubmitJob<Dreme.Data> {
     public boolean norc;
 
     @Override
-    public String getUserEmail() {
+    public void outputJson(JsonWr out) throws IOException {
+      out.startObject();
+      out.property("posSeq", posSeq);
+      if (negSeq != null) out.property("negSeq", negSeq);
+      out.property("ethresh", ethresh);
+      if (nMotifs != null) out.property("nMotifs", nMotifs);
+      out.property("norc", norc);
+      out.endObject();
+    }
+
+    @Override
+    public String email() {
       return email;
     }
   
     @Override
-    public String getUserDescription() {
+    public String description() {
       return description;  // generated code
     }
   
     @Override
-    public HTMLSub generateMessage() {
-      HTMLSub verify = tmplVerify.toSub();
-      setOptionalValue(verify, "description", description);
-      verify.set("seqs_orig_name", escapeHTML(posSeq.getOriginalName()));
-      setOptionalValue(verify, "negs_orig_name", (negSeq != null ? escapeHTML(negSeq.getOriginalName()) : null));
-      verify.set("ethresh", ethresh);
-      setOptionalValue(verify, "nmotifs", nMotifs);
-      if (!norc) verify.empty("norc");
-      setSequenceInfo(verify, "seqs_section", posSeq);
-      setSequenceInfo(verify, "negs_section", negSeq);
-      return verify;
-    }
-  
-    @Override
-    public String generateCommand() {
+    public String cmd() {
       StringBuilder args = new StringBuilder();
       if (norc) addArgs(args, "-norc");
       addArgs(args, "-e", ethresh);
@@ -74,7 +71,7 @@ public class Dreme extends SubmitJob<Dreme.Data> {
     }
   
     @Override
-    public List<DataSource> getFileSources() {
+    public List<DataSource> files() {
       List<DataSource> sources = new ArrayList<DataSource>();
       if (posSeq != null) sources.add(posSeq);
       if (negSeq != null) sources.add(negSeq);
@@ -85,14 +82,6 @@ public class Dreme extends SubmitJob<Dreme.Data> {
     public void cleanUp() {
       if (posSeq != null) posSeq.getFile().delete();
       if (negSeq != null) negSeq.getFile().delete();
-    }
-
-    @Override
-    public void outputJson(JsonWr out) throws IOException {
-      out.startArray();
-      out.value(posSeq);
-      if (negSeq != null) out.value(negSeq);
-      out.endArray();
     }
   }
 

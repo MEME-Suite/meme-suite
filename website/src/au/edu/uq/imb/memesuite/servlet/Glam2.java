@@ -46,40 +46,38 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
     public boolean shuffle;
     public boolean embed;
 
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.startObject();
+      out.property("seq", seq);
+      out.property("minAlignedSeqs", minAlignedSeqs);
+      out.property("initialAlignedCols", initialAlignedCols);
+      out.property("minAlignedCols", minAlignedCols);
+      out.property("maxAlignedCols", maxAlignedCols);
+      out.property("deletePseudo", deletePseudo);
+      out.property("noDeletePseudo", noDeletePseudo);
+      out.property("insertPseudo", insertPseudo);
+      out.property("noInsertPseudo", noInsertPseudo);
+      out.property("replicates", replicates);
+      out.property("iterations", iterations);
+      out.property("norc", norc);
+      out.property("shuffle", shuffle);
+      out.property("embed", embed);
+      out.endObject();
+    }
+
       @Override
-      public String getUserEmail() {
+      public String email() {
         return email;
       }
     
       @Override
-      public String getUserDescription() {
+      public String description() {
         return description;
       }
     
       @Override
-      public HTMLSub generateMessage() {
-        HTMLSub verify = tmplVerify.toSub();
-        setOptionalValue(verify, "description", description);
-        //verify.set("seqs_orig_name", escapeHTML(seq.getOriginalName())); //FIXME
-        verify.set("min_seqs", minAlignedSeqs);
-        verify.set("min_cols", minAlignedCols);
-        verify.set("max_cols", maxAlignedCols);
-        verify.set("initial_cols", initialAlignedCols);
-        verify.set("runs", replicates);
-        verify.set("iter_no_impr", iterations);
-        verify.set("del_pseudo", deletePseudo);
-        verify.set("no_del_pseudo", noDeletePseudo);
-        verify.set("ins_pseudo", insertPseudo);
-        verify.set("no_ins_pseudo", noInsertPseudo);
-        if (!norc) verify.empty("norc");
-        if (!shuffle) verify.empty("shuffle");
-        if (!embed) verify.empty("embed");
-        setSequenceInfo(verify, "seqs_section", seq);
-        return verify;
-      }
-    
-      @Override
-      public String generateCommand() {
+      public String cmd() {
         StringBuilder args = new StringBuilder();
         addArgs(args, "-alpha", argAlpha(seq.guessAlphabet()),
             "-min_seqs", minAlignedSeqs,
@@ -101,7 +99,7 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
       }
     
       @Override
-      public List<DataSource> getFileSources() {
+      public List<DataSource> files() {
         List<DataSource> sources = new ArrayList<DataSource>();
         if (seq != null) sources.add(seq);
         return sources;
@@ -111,13 +109,6 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
       public void cleanUp() {
         if (seq != null) seq.getFile().delete();
       }
-
-    @Override
-    public void outputJson(JsonWr out) throws IOException {
-      out.startArray();
-      out.value(seq);
-      out.endArray();
-    }
   }
 
   public Glam2() {

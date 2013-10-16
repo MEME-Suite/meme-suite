@@ -1,70 +1,68 @@
-<hr/>
-<style type="text/css">
-  td.table_label {
-    width:20em;
-  }
-  h5.section_label {
-    margin-top:5px;
-    margin-bottom:5px;
-  }
-  table.info {
-    margin-bottom:20px;
-  }
-</style>
-<!-- TMPL_IF NAME=description -->
-<h5 class="section_label">Description</h5>
-<pre><!-- TMPL_VAR ESCAPE=HTML NAME=description --></pre>
-<!-- /TMPL_IF -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"/>
+<title>GLAM2Scan verification</title>
+<link href="../css/status.css" rel="stylesheet" type="text/css" />
+<script src="../doc/js/utilities.js"></script>
+<script src="../js/status.js"></script>
+<script>
+var verify = 
+<!--{message}-->
+{
+  "items": [
+    {
+      "type": "motifs",
+      "name": "Motifs",
+      "key": "motifs"
+    }, 
+    {
+      "type": "sequences",
+      "name": "Sequences",
+      "key": "sequences"
+    }
+  ]
+}<!--{/message}-->;
 
-<h5 class="section_label">Settings</h5>
-<table class="info">
-  <tr><td class="table_label">GLAM2 File</td>
-  <td><!-- TMPL_VAR ESCAPE=HTML NAME=aln_orig_name --></td></tr>
-  <!-- TMPL_IF NAME=upseqs_name -->
-  <tr><td class="table_label">Uploaded Sequence File</td>
-  <td><!-- TMPL_VAR ESCAPE=HTML NAME=upseqs_orig_name --></td></tr>
-  <!-- TMPL_ELSE -->
-  <tr><td class="table_label">Sequence Database</td>
-  <td><!-- TMPL_VAR NAME=dbseqs_name --></td></tr>
-  <!-- /TMPL_IF -->
-  <!-- TMPL_IF NAME=aligns -->
-  <tr><td class="table_label">Alignments to Report</td>
-  <td><!-- TMPL_VAR ESCAPE=HTML NAME=aligns --></td></tr>
-  <!-- /TMPL_IF -->
-  <!-- TMPL_IF NAME=is_dna -->
-  <tr><td class="table_label">Examine Both Strands</td>
-  <td><!-- TMPL_IF NAME=revcomp -->Yes<!-- TMPL_ELSE -->No<!-- /TMPL_IF --></td></tr>
-  <!-- /TMPL_IF -->
-</table>
-
-<!-- TMPL_IF NAME=aln_safe_name -->
-<h5 class="section_label">GLAM2 File Details</h5>
-<table class="info">
-  <tr><td class="table_label">Command-line Safe Name</td>
-  <td><!-- TMPL_VAR NAME=aln_name --></td></tr>
-</table>
-<!-- /TMPL_IF -->
-
-<!-- TMPL_IF NAME=upseqs_name -->
-<h5 class="section_label">Uploaded Sequences Details</h5>
-<table class="info">
-  <!-- TMPL_IF NAME=upseqs_safe_name -->
-  <tr><td class="table_label">Command-line Safe Name</td>
-  <td><!-- TMPL_VAR NAME=upseqs_name --></td></tr>
-  <!-- /TMPL_IF -->
-  <tr><td class="table_label">Type of Sequences</td>
-  <td><!-- TMPL_VAR NAME=upseqs_alpha --></td></tr>
-  <tr><td class="table_label">Count of Sequences</td>
-  <td><!-- TMPL_VAR NAME=upseqs_count --></td></tr>
-  <tr><td class="table_label">Shortest Sequence (residues)</td>
-  <td><!-- TMPL_VAR NAME=upseqs_min --></td></tr>
-  <tr><td class="table_label">Longest Sequence (residues)</td>
-  <td><!-- TMPL_VAR NAME=upseqs_max --></td></tr>
-  <tr><td class="table_label">Average Length (residues)</td>
-  <td><!-- TMPL_VAR NAME=upseqs_avg --></td></tr>
-  <tr><td class="table_label">Total Length (residues)</td>
-  <td><!-- TMPL_VAR NAME=upseqs_total --></td></tr>
-</table>
-<!-- /TMPL_IF -->
+var data = {
+  "when":1381207216291,
+  "expiry": 1381812016291,
+  "description": "This is a test of GLAM2Scan",
+  "inputs": {
+    "motifs": {
+      "source": "db",
+      "db_name": "Human and Mouse (Jolma2013)",
+      "db_description": "Human and Mouse high-throughput SELEX motifs from <a href=\"http://dx.doi.org/10.1016/j.cell.2012.12.009\"> Cell 2013. 152(1-2):327-339</a>.",
+      "alphabet": "DNA",
+      "count": 738,
+      "min": 7,
+      "max": 23,
+      "avg": 12.423,
+      "total": 9168
+    },
+    "sequences": {
+      "source": "file",
+      "safe-file": "a_file.fa",
+      "orig-file": "a file.fa",
+      "alphabet": "DNA",
+      "count": 18,
+      "min": 105,
+      "max": 105,
+      "avg": 105.0,
+      "total": 1890
+    },
+    "alignments": 25,
+    "scanBothStrands": true
+  }
+};
+</script>
+</head>
+<body>
+<!--{title}-->GLAM2Scan<!--{/title}--> - <!--{subtitle}-->Scanning with Gapped Motifs<!--{/subtitle}--><br>
+<!--{logo}-->../doc/images/glam2scan_icon.png<!--{/logo}-->: <!--{alt}-->GLAM2Scan Logo<!--{/alt}--><br>
+<div id="info"></div>
+<script>display_job_information2($("info"), verify["items"], data);</script>
+</body>
+</html>
 
 

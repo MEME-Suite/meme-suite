@@ -12,9 +12,8 @@ import java.io.IOException;
 public class MotifDataSource extends NamedFileDataSource implements MotifInfo {
   private MotifStats statistics;
 
-  public MotifDataSource(File file, FileCoord.Name name, MotifStats statistics,
-      String shortDescription, String longDescription) {
-    super(file, name, shortDescription, longDescription);
+  public MotifDataSource(File file, FileCoord.Name name, MotifStats statistics) {
+    super(file, name);
     this.statistics = statistics;
   }
 
@@ -56,9 +55,6 @@ public class MotifDataSource extends NamedFileDataSource implements MotifInfo {
   @Override
   public void outputJson(JsonWr out) throws IOException {
     out.startObject();
-    out.property("type", "motif");
-    out.property("name", getShortDescription());
-    out.property("description", getLongDescription());
     if (getOriginalName() != null) {
       out.property("source", "file");
       out.property("safe-file", getName());

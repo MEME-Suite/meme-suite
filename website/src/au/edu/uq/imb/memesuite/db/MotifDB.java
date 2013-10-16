@@ -10,8 +10,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 
 public class MotifDB implements MotifInfo {
-  private String fieldName;
-  private String fieldDescription;
   private String name;
   private String description;
   private List<MotifDBFile> files;
@@ -22,10 +20,7 @@ public class MotifDB implements MotifInfo {
   private int maxCols;
   private double standardDeviationCols;
 
-  public MotifDB(String name, String description, List<MotifDBFile> files,
-      String fieldName, String fieldDescription) {
-    this.fieldName = fieldName;
-    this.fieldDescription = fieldDescription;
+  public MotifDB(String name, String description, List<MotifDBFile> files) {
     this.name = name;
     this.description = description;
     this.files = Collections.unmodifiableList(new ArrayList<MotifDBFile>(files));
@@ -101,9 +96,6 @@ public class MotifDB implements MotifInfo {
   @Override
   public void outputJson(JsonWr out) throws IOException {
     out.startObject();
-    out.property("type", "motif");
-    out.property("name", fieldName);
-    out.property("description", fieldDescription);
     out.property("source", "db");
     out.property("db_name", getName());
     out.property("db_description", getDescription());

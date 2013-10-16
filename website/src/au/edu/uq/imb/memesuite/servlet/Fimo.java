@@ -39,24 +39,29 @@ public class Fimo extends SubmitJob<Fimo.Data> {
     public double pthresh;
     public boolean norc;
 
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.startObject();
+      out.property("motifs", motifs);
+      out.property("sequences", sequences);
+      out.property("pthresh", pthresh);
+      out.property("norc", norc);
+      out.endObject();
+    }
+
 
     @Override
-    public String getUserEmail() {
+    public String email() {
       return email;
     }
   
     @Override
-    public String getUserDescription() {
+    public String description() {
       return description;  // generated code
     }
   
     @Override
-    public HTMLSub generateMessage() {
-      return tmplVerify.toSub(); //TODO stub
-    }
-  
-    @Override
-    public String generateCommand() {
+    public String cmd() {
   //    fimo_webservice [options] <motifs> <db seqs>
   //
   //      Options:
@@ -78,7 +83,7 @@ public class Fimo extends SubmitJob<Fimo.Data> {
     }
   
     @Override
-    public List<DataSource> getFileSources() {
+    public List<DataSource> files() {
       ArrayList<DataSource> list = new ArrayList<DataSource>();
       if (motifs != null) list.add(motifs);
       if (sequences != null && sequences instanceof SequenceDataSource) {
@@ -101,14 +106,6 @@ public class Fimo extends SubmitJob<Fimo.Data> {
               motifs.getFile());
         }
       }
-    }
-
-    @Override
-    public void outputJson(JsonWr out) throws IOException {
-      out.startArray();
-      out.value(motifs);
-      //TODO
-      out.endArray();
     }
   }
 

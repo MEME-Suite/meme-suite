@@ -46,24 +46,30 @@ public class Spamo extends SubmitJob<Spamo.Data> {
     public boolean dumpseqs;
     public Integer margin;
 
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.startObject();
+      out.property("sequences", sequences);
+      out.property("primary", primary);
+      out.property("secondaries", secondaries);
+      out.property("dumpseqs", dumpseqs);
+      if (margin != null) out.property("margin", margin);
+      out.endObject();
+    }
+
 
     @Override
-    public String getUserEmail() {
+    public String email() {
       return email;
     }
   
     @Override
-    public String getUserDescription() {
+    public String description() {
       return description;
     }
   
     @Override
-    public HTMLSub generateMessage() {
-      return tmplVerify.toSub(); //TODO stub
-    }
-  
-    @Override
-    public String generateCommand() {
+    public String cmd() {
   //    spamo_webservice [options] <sequences file> <primary motif> <secondary db patterns>
   //
   //      Options:
@@ -88,7 +94,7 @@ public class Spamo extends SubmitJob<Spamo.Data> {
     }
   
     @Override
-    public List<DataSource> getFileSources() {
+    public List<DataSource> files() {
       ArrayList<DataSource> list = new ArrayList<DataSource>();
       if (sequences != null) list.add(sequences);
       if (primary != null) list.add(primary);
@@ -118,15 +124,6 @@ public class Spamo extends SubmitJob<Spamo.Data> {
               ((MotifDataSource) secondaries).getFile());
         }
       }
-    }
-
-    @Override
-    public void outputJson(JsonWr out) throws IOException {
-      out.startArray();
-      out.value(sequences);
-      if (primary != null) out.value(primary);
-
-      out.endArray();
     }
   }
 

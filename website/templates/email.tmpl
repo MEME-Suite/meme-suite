@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>${program} Job Verification</title>
+    <style>
+      table.job_details {
+        width: 100%;
+      }
+
+      table.job_details tr.odd {
+        background-color: #b6e4cd;
+      }
+
+      table.job_details tr.even {
+        background-color: #E4ECEC;
+      }
+
+      table.job_details span.file {
+        font-family: monospace;
+        white-space: pre;
+        padding: 2px;
+        border: 1px solid black;
+      }
+      tr.preformatted td {
+        white-space: pre-line;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="prog_logo">
+      <img src="${logo}" alt="${alt}">
+      <h1>${title}</h1>
+      <h2>${subtitle}</h2>
+    </div>
+    <p>This is an auto-generated response to your job submission.</p>
+    <p>Your job ID is: <b>${id}</b></p>
+    <p>You can view your job results at: <a href="${url}">${url}</a></p>
+
+    <h3>Job Details</h3>
+    <table class="job_details">
+      <!--{details}-->
+      <tr class="XXXXclassXXXX">
+        <th>${name}</th><td>${value}</td>
+      </tr>
+      <!--{/details}-->
+    </table>
+  </body>
+</html>
+

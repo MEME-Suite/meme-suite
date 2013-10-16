@@ -190,9 +190,9 @@ function setup_help() {
   "use strict";
   function _helper(button) {
     "use strict";
-    if (button.dataset.hasOwnProperty("topic")) {
+    if (button.hasAttribute("data-topic")) {
       button.addEventListener("click", function() {
-        help_popup(button, button.dataset.topic);
+        help_popup(button, button.getAttribute("data-topic"));
       }, false);
     }
   }

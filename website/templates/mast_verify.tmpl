@@ -1,83 +1,66 @@
-<hr/>
-<style type="text/css">
-  td.table_label {
-    width:20em;
-  }
-  h5.section_label {
-    margin-top:5px;
-    margin-bottom:5px;
-  }
-  table.info {
-    margin-bottom:20px;
-  }
-</style>
-<!-- TMPL_IF NAME=description -->
-<h5 class="section_label">Description</h5>
-<pre><!-- TMPL_VAR ESCAPE=HTML NAME=description --></pre>
-<!-- /TMPL_IF -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"/>
+<title>MAST verification</title>
+<link href="../css/status.css" rel="stylesheet" type="text/css" />
+<script src="../doc/js/utilities.js"></script>
+<script src="../js/status.js"></script>
+<script>
+var verify = 
+<!--{message}-->
+{
+  "items": [
+    {
+      "type": "motifs",
+      "name": "Motifs",
+      "key": "motifs"
+    }, 
+    {
+      "type": "sequences",
+      "name": "Sequences",
+      "key": "sequences"
+    }
+  ]
+}<!--{/message}-->;
 
-<h5 class="section_label">Settings</h5>
-<table class="info">
-  <tr><td class="table_label">Motifs File</td>
-  <td><!-- TMPL_VAR ESCAPE=HTML NAME=motifs_orig_name --></td></tr>
-  <!-- TMPL_IF NAME=seqs_name -->
-  <tr><td class="table_label">Uploaded Sequence File</td>
-  <td><!-- TMPL_VAR ESCAPE=HTML NAME=seqs_orig_name --></td></tr>
-  <!-- TMPL_ELSE -->
-  <tr><td class="table_label">Sequence Database</td>
-  <td><!-- TMPL_VAR NAME=db_name --></td></tr>
-  <!-- /TMPL_IF -->
-  <!-- TMPL_IF NAME=strand_treatment -->
-  <tr><td class="table_label">Reverse complement strand</td>
-  <td><!-- TMPL_VAR NAME=strand_treatment --></td></tr>
-  <!-- /TMPL_IF -->
-  <tr><td class="table_label">Display Sequences with E-value</td>
-  <td>&lt; <!-- TMPL_VAR ESCAPE=HTML NAME=ev --></td></tr>
-  <!-- TMPL_IF NAME=mev -->
-  <tr><td class="table_label">Ignore Motifs with E-value</td>
-  <td>&gt; <!-- TMPL_VAR ESCAPE=HTML NAME=mev --></td></tr>
-  <!-- /TMPL_IF -->
-  <tr><td class="table_label">Per Sequence Background</td>
-  <td><!-- TMPL_IF NAME=comp -->Yes<!-- TMPL_ELSE -->No<!-- /TMPL_IF --></td></tr>
-  <tr><td class="table_label">Motif Display Threshold Scaling</td>
-  <td><!-- TMPL_IF NAME=seqp -->Yes<!-- TMPL_ELSE -->No<!-- /TMPL_IF --></td></tr>
-  <tr><td class="table_label">DNA to AA Translation</td>
-  <td><!-- TMPL_IF NAME=translate -->Yes<!-- TMPL_ELSE -->No<!-- /TMPL_IF --></td></tr>
-</table>
+var data = {
+  "when":1381207216291,
+  "expiry": 1381812016291,
+  "description": "This is a test of MAST",
+  "inputs": {
+    "motifs": {
+      "source": "file",
+      "safe-file": "meme.html",
+      "orig-file": "meme.html",
+      "alphabet": "DNA",
+      "count": 2,
+      "min": 14,
+      "max": 18,
+      "avg": 16.0,
+      "total": 32
+    },
+    "sequences": {
+      "source": "file",
+      "safe-file": "a_file.fa",
+      "orig-file": "a file.fa",
+      "alphabet": "DNA",
+      "count": 18,
+      "min": 105,
+      "max": 105,
+      "avg": 105.0,
+      "total": 1890
+    }
+  }
+};
+</script>
+</head>
+<body>
+<!--{title}-->MAST<!--{/title}--> - <!--{subtitle}-->Motif Alignment &amp; Search Tool<!--{/subtitle}--><br>
+<!--{logo}-->../doc/images/mast_icon.png<!--{/logo}-->: <!--{alt}-->MAST Logo<!--{/alt}--><br>
+<div id="info"></div>
+<script>display_job_information($("info"), verify["items"], data);</script>
+</body>
+</html>
 
-<h5 class="section_label">Motifs Details</h5>
-<table class="info">
-  <!-- TMPL_IF NAME=motifs_safe_name -->
-  <tr><td class="table_label">Command-line Safe Name</td>
-  <td><!-- TMPL_VAR NAME=motifs_name --></td></tr>
-  <!-- /TMPL_IF -->
-  <tr><td class="table_label">Type of Motifs</td>
-  <td><!-- TMPL_VAR NAME=motifs_alpha --></td></tr>
-  <tr><td class="table_label">Count of Motifs</td>
-  <td><!-- TMPL_VAR NAME=motifs_count --></td></tr>
-  <tr><td class="table_label">Summed Motifs Lengths</td>
-  <td><!-- TMPL_VAR NAME=motifs_cols --></td></tr>
-</table>
-
-<!-- TMPL_IF NAME=seqs_name -->
-<h5 class="section_label">Uploaded Sequences Details</h5>
-<table class="info">
-  <!-- TMPL_IF NAME=seqs_safe_name -->
-  <tr><td class="table_label">Command-line Safe Name</td>
-  <td><!-- TMPL_VAR NAME=seqs_name --></td></tr>
-  <!-- /TMPL_IF -->
-  <tr><td class="table_label">Type of Sequences</td>
-  <td><!-- TMPL_VAR NAME=seqs_alpha --></td></tr>
-  <tr><td class="table_label">Count of Sequences</td>
-  <td><!-- TMPL_VAR NAME=seqs_count --></td></tr>
-  <tr><td class="table_label">Shortest Sequence (residues)</td>
-  <td><!-- TMPL_VAR NAME=seqs_min --></td></tr>
-  <tr><td class="table_label">Longest Sequence (residues)</td>
-  <td><!-- TMPL_VAR NAME=seqs_max --></td></tr>
-  <tr><td class="table_label">Average Length (residues)</td>
-  <td><!-- TMPL_VAR NAME=seqs_avg --></td></tr>
-  <tr><td class="table_label">Total Length (residues)</td>
-  <td><!-- TMPL_VAR NAME=seqs_total --></td></tr>
-</table>
-<!-- /TMPL_IF -->
 

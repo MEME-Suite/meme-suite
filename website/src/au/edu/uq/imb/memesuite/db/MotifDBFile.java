@@ -76,7 +76,6 @@ public class MotifDBFile implements MotifInfo {
   @Override
   public void outputJson(JsonWr out) throws IOException {
     out.startObject();
-    out.property("type", "motif");
     out.property("alphabet", getAlphabet().name());
     out.property("count", getMotifCount());
     out.property("min", getMinCols());

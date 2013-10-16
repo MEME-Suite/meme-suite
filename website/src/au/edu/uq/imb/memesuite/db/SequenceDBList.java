@@ -51,7 +51,7 @@ public class SequenceDBList extends DBList {
   }
 
   public SequenceDB getSequenceFile(long listingId, long edition,
-      EnumSet<Alphabet> alphabets, String fieldName, String fieldDescription)
+      EnumSet<Alphabet> alphabets)
       throws SQLException {
     Connection conn = null;
     PreparedStatement pstmt = null;
@@ -89,7 +89,7 @@ public class SequenceDBList extends DBList {
         sequenceDB = new SequenceDB(listingName, listingDescription,
             sequenceId, alphabet, edition, version,
             description, fileSeq, fileBg, sequenceCount, totalLen,
-            minLen, maxLen, avgLen, stdDLen, fieldName, fieldDescription);
+            minLen, maxLen, avgLen, stdDLen);
       }
       rset.close();
       rset = null;
@@ -203,7 +203,7 @@ public class SequenceDBList extends DBList {
       double stdDLen = rset.getDouble(13);
       return new SequenceDB(listingName, listingDescription, id, alphabet,
           edition, version, description, fileSeq, fileBg, sequenceCount,
-          totalLen, minLen, maxLen, avgLen, stdDLen, null, null);
+          totalLen, minLen, maxLen, avgLen, stdDLen);
     }
 
     private SequenceVersion loadNext() throws SQLException {

@@ -423,7 +423,7 @@ public class WebUtils {
 
   public static NamedFileDataSource paramBg(HttpServletRequest request,
       String partFile, FileCoord.Name name) throws ServletException, IOException {
-    return paramFile(request, partFile, name, "Background", "A background file.");
+    return paramFile(request, partFile, name);
   }
 
   /**
@@ -435,12 +435,9 @@ public class WebUtils {
    * @param request The servlet request object
    * @param partFile A form part which contains a file
    * @param name A name coordinated with all the other file names
-   * @param shortDescription
-   *@param longDescription @return A datasource or null if there are problems
    */
   public static NamedFileDataSource paramFile(HttpServletRequest request,
-      String partFile, FileCoord.Name name, String shortDescription,
-      String longDescription) throws ServletException, IOException {
+      String partFile, FileCoord.Name name) throws ServletException, IOException {
     InputStream in = null;
     OutputStream out = null;
     File file = null;
@@ -470,6 +467,6 @@ public class WebUtils {
       closeQuietly(in);
       if (error && file != null) file.delete();
     }
-    return new NamedFileDataSource(file, name, null, null);
+    return new NamedFileDataSource(file, name);
   }
 }

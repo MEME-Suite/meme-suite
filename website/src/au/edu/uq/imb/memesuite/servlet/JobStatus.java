@@ -7,7 +7,6 @@ import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 
 import edu.sdsc.nbcr.opal.AppServicePortType;
-import edu.sdsc.nbcr.opal.FaultType;
 import edu.sdsc.nbcr.opal.StatusOutputType;
 import org.globus.gram.GramJob;
 
@@ -21,6 +20,8 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLConnection;
 import java.rmi.RemoteException;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -33,6 +34,7 @@ import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
 public class JobStatus extends HttpServlet {
   private HTMLTemplate tmplStatus;
   private MemeSuiteProperties msp;
+  private Map<String, HTMLTemplate> reports;
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.status");
 
@@ -43,6 +45,20 @@ public class JobStatus extends HttpServlet {
     if (msp == null) throw new ServletException("Failed to get MEME Suite properties");
     HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
     tmplStatus = cache.loadAndCache("/WEB-INF/templates/status.tmpl");
+    reports = new TreeMap<String, HTMLTemplate>();
+    reports.put("AME", cache.loadAndCache("/WEB-INF/templates/ame_verify.tmpl"));
+    reports.put("CENTRIMO", cache.loadAndCache("/WEB-INF/templates/centrimo_verify.tmpl"));
+    reports.put("DREME", cache.loadAndCache("/WEB-INF/templates/dreme_verify.tmpl"));
+    reports.put("FIMO", cache.loadAndCache("/WEB-INF/templates/fimo_verify.tmpl"));
+    reports.put("GLAM2", cache.loadAndCache("/WEB-INF/templates/glam2_verify.tmpl"));
+    reports.put("GLAM2SCAN", cache.loadAndCache("/WEB-INF/templates/glam2scan_verify.tmpl"));
+    reports.put("GOMO", cache.loadAndCache("/WEB-INF/templates/gomo_verify.tmpl"));
+    reports.put("MAST", cache.loadAndCache("/WEB-INF/templates/mast_verify.tmpl"));
+    reports.put("MCAST", cache.loadAndCache("/WEB-INF/templates/mcast_verify.tmpl"));
+    reports.put("MEME", cache.loadAndCache("/WEB-INF/templates/meme_verify.tmpl"));
+    reports.put("MEMECHIP", cache.loadAndCache("/WEB-INF/templates/meme-chip_verify.tmpl"));
+    reports.put("SPAMO", cache.loadAndCache("/WEB-INF/templates/spamo_verify.tmpl"));
+    reports.put("TOMTOM", cache.loadAndCache("/WEB-INF/templates/tomtom_verify.tmpl"));
   }
 
   protected static boolean urlExists(String url) {
@@ -75,11 +91,11 @@ public class JobStatus extends HttpServlet {
     String serviceName = req.getParameter("service");
     String jobId = req.getParameter("id");
     // try to get info for service
-    HTMLTemplate servicesInfo = tmplStatus.getSubtemplate("info").getSubtemplate("service");
-    HTMLTemplate serviceInfo = (servicesInfo.containsSubtemplate(serviceName) ?
-        servicesInfo.getSubtemplate(serviceName) : null);
+    HTMLTemplate serviceInfo = reports.get(serviceName);
     if (serviceInfo != null) {
       // Yay, I've heard about this service!
+      // input report information
+      page.set("report", serviceInfo.getSubtemplate("message"));
       // setup page header
       page.empty("suite_header");
       page.getSub("program_header").
@@ -148,7 +164,7 @@ public class JobStatus extends HttpServlet {
         }
         page.set("message", message);
         // tell the javascript what the status code was
-        page.set("status", status.getCode());
+        page.set("code", status.getCode());
         // display the output index if it has been created
         if (urlExists(fullURL)) {
           page.getSub("preview").set("url", fullURL);
@@ -161,16 +177,17 @@ public class JobStatus extends HttpServlet {
         page.empty("refresh");
         page.set("message",
             tmplStatus.getSubtemplate("info").getSubtemplate("expired"));
-        page.set("status", -1);
+        page.set("code", -1);
         page.empty("preview");
       }
     } else {
       // don't know about this service!
+      page.set("code", -1);
+      page.set("report", "{}");
       page.empty("program_header");
       page.empty("refresh");
       page.set("message",
           tmplStatus.getSubtemplate("info").getSubtemplate("expired"));
-      page.set("status", -1);
       page.empty("preview");
     }
     resp.setContentType("text/html");

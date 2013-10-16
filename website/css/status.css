@@ -1,0 +1,76 @@
+#preview {
+  width: 100%;
+  height: 500px;
+  border-style:none;
+  margin: 0;
+  padding:0;
+}
+/* These styles are for the details expansion */
+div.details h3 {
+  display: inline;
+  margin: 0;
+}
+div.details {
+  /* make it behave like a link */
+  cursor: pointer;
+  /* padding */
+  margin: 0;
+  padding: 2px;
+}
+div.details:hover {
+  color: #AA2244;
+}
+div.details:active {
+  color: #884466;
+}
+div.details > span {
+  /* heading font styling */
+  font-size: 0.8em; 
+  font-style: normal;
+  font-family: Arial, serif;
+  font-weight: bold;
+}
+div.details > span.expanded {
+  display: none;
+}
+div.details > span.collapsed {
+  display: inline;
+}
+div.details.expanded > span.expanded {
+  display:inline;
+}
+div.details.expanded > span.collapsed {
+  display:none;
+}
+div.details + div {
+  display:none;
+  margin-top: 0;
+  margin-left: 5px;
+  padding: 5px;
+}
+div.details.expanded + div {
+  display: block;
+}
+
+table.job_details {
+  width: 100%;
+}
+
+table.job_details tr th {
+  text-align: left;
+}
+
+table.job_details tr.odd {
+  background-color: #b6e4cd;
+}
+
+table.job_details tr.even {
+  background-color: #E4ECEC;
+}
+
+table.job_details span.file {
+  font-family: monospace;
+  white-space: pre;
+  padding: 2px;
+  border: 1px solid black;
+}

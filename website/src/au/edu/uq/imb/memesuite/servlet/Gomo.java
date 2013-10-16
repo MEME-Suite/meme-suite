@@ -43,24 +43,30 @@ public class Gomo extends SubmitJob<Gomo.Data> {
     public Integer shuffleRounds;
     public boolean multiGenome;
 
+    @Override
+    public void outputJson(JsonWr out) throws IOException {
+      out.startObject();
+      out.property("motifs", motifs);
+      out.property("gomoSequences", gomoSequences);
+      if (threshold != null) out.property("threshold", threshold);
+      if (shuffleRounds != null) out.property("shuffleRounds", shuffleRounds);
+      out.property("multiGenome", multiGenome);
+      out.endObject();
+    }
+
 
     @Override
-    public String getUserEmail() {
+    public String email() {
       return email;
     }
   
     @Override
-    public String getUserDescription() {
+    public String description() {
       return description;
     }
   
     @Override
-    public HTMLSub generateMessage() {
-      return tmplVerify.toSub(); //TODO stub
-    }
-  
-    @Override
-    public String generateCommand() {
+    public String cmd() {
   //    gomo_webservice [options] <motif> <GO map> (<sequences> <background>)+
   //
   //      Options:
@@ -87,7 +93,7 @@ public class Gomo extends SubmitJob<Gomo.Data> {
     }
   
     @Override
-    public List<DataSource> getFileSources() {
+    public List<DataSource> files() {
       ArrayList<DataSource> list = new ArrayList<DataSource>();
       if (motifs != null) list.add(motifs);
       return list;
@@ -101,13 +107,6 @@ public class Gomo extends SubmitJob<Gomo.Data> {
               motifs.getFile());
         }
       }
-    }
-
-    @Override
-    public void outputJson(JsonWr out) throws IOException {
-      out.startArray();
-      out.value(motifs);
-      out.endArray();
     }
   }
 
