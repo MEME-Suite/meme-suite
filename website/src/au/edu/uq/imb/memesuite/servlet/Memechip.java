@@ -78,9 +78,9 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       if (memeOptMaxSites != null) out.property("memeOptMaxSites", memeOptMaxSites);
       out.property("memeOptPal", memeOptPal);
       out.property("dremeOptE", dremeOptE);
-      out.property("dremeOptM", dremeOptM);
+      if (dremeOptM != null) out.property("dremeOptM", dremeOptM);
       out.property("centrimoOptScore", centrimoOptScore);
-      out.property("centrimoOptMaxReg", centrimoOptMaxReg);
+      if (centrimoOptMaxReg != null) out.property("centrimoOptMaxReg", centrimoOptMaxReg);
       out.property("centrimoOptEThresh", centrimoOptEThresh);
       out.property("centrimoOptLocal", centrimoOptLocal);
       out.property("centrimoOptStoreIds", centrimoOptStoreIds);
