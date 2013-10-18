@@ -146,6 +146,10 @@
     <div class="box">
       <p>The motifs found by the programs MEME, DREME and CentriMo; 
       clustered by similarity and ordered by E-value.</p>
+      <div class="motifbox">
+        <span class="action" onclick="show_all(true)">Expand All Clusters</span>
+        <span class="action" onclick="show_all(false)">Collapse All Clusters</span>
+      </div>
       <div id="logos"></div>
       <script>make_clustered_motifs($("logos"));</script>
     </div>

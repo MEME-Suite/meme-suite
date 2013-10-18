@@ -59,8 +59,11 @@ div.flipped_logos * canvas.flipped_logo {
   -webkit-user-select: none;  
   -ms-user-select: none;
 }
+*.action:hover {
+  color: #AA2244;
+}
 *.action a {
-  color: black;
+  color: inherit;
   text-decoration:none;
 }
 *.more_logos * span.more_action {

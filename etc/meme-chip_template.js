@@ -552,6 +552,20 @@ function flip_logos() {
   toggle_class(this.flip_target, "flipped_logos");
 }
 
+function show_all(show) {
+  "use strict";
+  var buttonList, i, button, target, cbtn;
+  // find all expansion buttons
+  buttonList = document.querySelectorAll("span.more_action");
+  for (i = 0; i < buttonList.length; i++) {
+    button = buttonList[i];
+    target = button.expand_target;
+    toggle_class(target, "more_logos", show);
+    cbtn = target.compact_btn;
+    if (cbtn) cbtn.style.top = "20px";
+  }
+}
+
 function make_expand(target, nmotifs, grow_box, grow_table) {
   var control = document.createElement('span');
   control.className = "action";
