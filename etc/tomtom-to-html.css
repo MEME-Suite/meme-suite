@@ -52,3 +52,22 @@ td.ml {
   line-height: 1.8em;
 }
 
+table.match_summary {
+  width: 100%;
+}
+
+table.match_summary th {
+  min-width: 10em;
+}
+
+table.match_summary div.help {
+  opacity: 0.0;
+    -moz-transition: opacity 0.5s;
+    -webkit-transition: opacity 0.5s;
+    -o-transition: opacity 0.5s;
+    transition: opacity 0.5s;
+}
+
+table.match_summary tr:hover div.help {
+  opacity: 1.0;
+}

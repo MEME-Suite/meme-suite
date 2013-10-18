@@ -100,7 +100,7 @@ function show_more(query_index, match_index, query_id, target_id, offset, rc) {
   cell.style.verticalAlign = "top";
   //create the download options
   box = document.createElement("div");
-  box.appendChild(create_title("Create custom LOGO", "#download_logo_doc"));
+  box.appendChild(create_title("Create custom LOGO", "pop_match_download"));
   form = create_form(target_url, "post");
   add_hfield(form, "mode", "logo");
   add_hfield(form, "version", version);
@@ -115,12 +115,12 @@ function show_more(query_index, match_index, query_id, target_id, offset, rc) {
   add_hfield(form, "query_offset", offset);
   tbl = document.createElement("table");
   row = tbl.insertRow(tbl.rows.length);
-  add_label(row.insertCell(-1),"Image Type");
-  add_label(row.insertCell(-1), "Error bars");
-  add_label(row.insertCell(-1), "SSC");
-  add_label(row.insertCell(-1), "Flip");
-  add_label(row.insertCell(-1), "Width");
-  add_label(row.insertCell(-1), "Height");
+  add_label(row.insertCell(-1),"Image Type", "pop_dl_type");
+  add_label(row.insertCell(-1), "Error bars", "pop_dl_err");
+  add_label(row.insertCell(-1), "SSC", "pop_dl_ssc");
+  add_label(row.insertCell(-1), "Flip", "pop_dl_flip");
+  add_label(row.insertCell(-1), "Width", "pop_dl_width");
+  add_label(row.insertCell(-1), "Height", "pop_dl_height");
   row.insertCell(-1).appendChild(document.createTextNode("\u00A0"));
   row = tbl.insertRow(tbl.rows.length);
   add_combo(row.insertCell(-1), "image_type", {"png" : "PNG (for web)", "eps" : "EPS (for publication)"}, "png");
@@ -134,20 +134,14 @@ function show_more(query_index, match_index, query_id, target_id, offset, rc) {
   box.appendChild(form);
   cell.appendChild(box);
 }
-function create_title(title, help_link) {
+function create_title(title, help_topic) {
   "use strict";
   var title_ele, words, link, helpdiv;
   title_ele = document.createElement("h4");
   words = document.createTextNode(title + "\u00A0"); // non-breaking space
   title_ele.appendChild(words);
-  if (help_link) {
-    link = document.createElement("a");
-    link.className = "help"
-    link.href = help_link;
-    helpdiv = document.createElement("div");
-    helpdiv.className = "help";
-    link.appendChild(helpdiv);
-    title_ele.appendChild(link);
+  if (help_topic) {
+    title_ele.appendChild(help_button(help_topic));
   }
   return title_ele;
 }
@@ -160,13 +154,17 @@ function add_hfield(form, name, value) {
   hidden.value = value;
   form.appendChild(hidden);
 }
-function add_label(ele,label) {
+function add_label(ele, label, help_topic) {
   "use strict";
   var label_b;
   ele.className = "downloadTd";
   label_b = document.createElement("b");
   label_b.appendChild(document.createTextNode(label));
   ele.appendChild(label_b);
+  if (help_topic) {
+    ele.appendChild(document.createTextNode("\u00A0"));
+    ele.appendChild(help_button(help_topic));
+  }
 }
 function add_tfield(ele, name, value, size) {
   "use strict";
