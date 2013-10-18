@@ -4,16 +4,20 @@ var task_delay = 100;
 var my_alphabet;
 var query_pspm;
 function LoadQueryTask(target_id, query_name) {
+  "use strict";
   this.target_id = target_id;
   this.query_name = query_name;
   this.run = LoadQueryTask_run;
 }
 function LoadQueryTask_run() {
-  var alpha = new Alphabet("ACGT");
-  var query_pspm = new Pspm(document.getElementById('q_' + this.query_name).value, this.query_name);
+  "use strict";
+  var alpha, query_pspm;
+  alpha = new Alphabet("ACGT");
+  query_pspm = new Pspm(document.getElementById('q_' + this.query_name).value, this.query_name);
   replace_logo(logo_1(alpha, "Tomtom", query_pspm), this.target_id, 0.5, "Preview of " + this.query_name, "block");
 }
 function FixLogoTask(image_id, query_name, target_db_id, target_name, target_rc, target_offset) {
+  "use strict";
   this.image_id = image_id;
   this.query_name = query_name;
   this.target_db_id = target_db_id;
@@ -23,51 +27,65 @@ function FixLogoTask(image_id, query_name, target_db_id, target_name, target_rc,
   this.run = FixLogoTask_run;
 }
 function FixLogoTask_run() {
-  var image = document.getElementById(this.image_id);
-  var canvas = create_canvas(image.width, image.height, image.id, image.title, image.style.display);
+  "use strict";
+  var image, canvas, alpha, query_pspm, target_pspm, logo;
+  // create a logo
+  image = document.getElementById(this.image_id);
+  canvas = create_canvas(image.width, image.height, image.id, image.title, image.style.display);
   if (canvas == null) return;
-  var alpha = new Alphabet("ACGT");
-  var query_pspm = new Pspm(document.getElementById('q_' + this.query_name).value, this.query_name);
-  var target_pspm = new Pspm(document.getElementById('t_' + this.target_db_id + '_' + this.target_name).value, this.target_name);
+  alpha = new Alphabet("ACGT");
+  query_pspm = new Pspm(document.getElementById('q_' + this.query_name).value, this.query_name);
+  target_pspm = new Pspm(document.getElementById('t_' + this.target_db_id + '_' + this.target_name).value, this.target_name);
   if (this.target_rc) target_pspm.reverse_complement(alpha);
-  var logo = logo_2(alpha, "Tomtom", target_pspm, query_pspm, this.target_offset);
+  logo = logo_2(alpha, "Tomtom", target_pspm, query_pspm, this.target_offset);
   draw_logo_on_canvas(logo, canvas, true, 1);
   image.parentNode.replaceChild(canvas, image);
 }
 function push_task(task) {
+  "use strict";
   task_queue.push(task);
   if (task_queue.length == 1) {
     window.setTimeout("process_tasks()", task_delay);
   }
 }
 function process_tasks() {
+  "use strict";
+  var task;
   if (task_queue.length == 0) return; //no more tasks
   //get next task
-  var task = task_queue.shift();
+  task = task_queue.shift();
   task.run();
   //allow UI updates between tasks
   window.setTimeout("process_tasks()", task_delay);
 }
 function showHidden(prefix) {
+  "use strict";
   document.getElementById(prefix + '_activator').style.display = 'none';
   document.getElementById(prefix + '_deactivator').style.display = 'block';
   document.getElementById(prefix + '_data').style.display = 'block';
 }
 function hideShown(prefix) {
+  "use strict";
   document.getElementById(prefix + '_activator').style.display = 'block';
   document.getElementById(prefix + '_deactivator').style.display = 'none';
   document.getElementById(prefix + '_data').style.display = 'none';
 }
 function show_more(query_index, match_index, query_id, target_id, offset, rc) {
-  var link = document.getElementById("show_" + query_index + "_" + match_index);
-  var match_table = document.getElementById("table_" + query_index);
-  var match_row = document.getElementById("tr_" + query_index + "_" + match_index);
-  var query_pspm = document.getElementById(query_id).value;
-  var query_length = (new Pspm(query_pspm)).get_motif_length();
-  var target_pspm = document.getElementById(target_id).value;
-  var target_length = (new Pspm(target_pspm)).get_motif_length();
-  var total_length = (offset < 0 ? Math.max(query_length, target_length - offset) : Math.max(query_length + offset, target_length));
-  var download_row = document.getElementById("tr_download");
+  "use strict";
+  var link, match_table, match_row, query_pspm, query_length, target_pspm;
+  var target_length, total_length, download_row, cell, box, form, tbl, row;
+  // create the download logo buttons
+  link = document.getElementById("show_" + query_index + "_" + match_index);
+  match_table = document.getElementById("table_" + query_index);
+  match_row = document.getElementById("tr_" + query_index + "_" + match_index);
+  query_pspm = document.getElementById(query_id).value;
+  query_length = (new Pspm(query_pspm)).get_motif_length();
+  target_pspm = document.getElementById(target_id).value;
+  target_length = (new Pspm(target_pspm)).get_motif_length();
+  total_length = (offset < 0 ? 
+      Math.max(query_length, target_length - offset) : 
+      Math.max(query_length + offset, target_length));
+  download_row = document.getElementById("tr_download");
   if (download_row) {
     //remove existing
     match_table.deleteRow(download_row.rowIndex);
@@ -77,13 +95,13 @@ function show_more(query_index, match_index, query_id, target_id, offset, rc) {
   show_opts_link.style.visibility = "hidden";
   download_row = match_table.insertRow(match_row.rowIndex + 1);
   download_row.id = "tr_download";
-  var cell = download_row.insertCell(0);
+  cell = download_row.insertCell(0);
   cell.colSpan = 2;
   cell.style.verticalAlign = "top";
   //create the download options
-  var box = document.createElement("div");
+  box = document.createElement("div");
   box.appendChild(create_title("Create custom LOGO", "#download_logo_doc"));
-  var form = create_form(target_url, "post");
+  form = create_form(target_url, "post");
   add_hfield(form, "mode", "logo");
   add_hfield(form, "version", version);
   add_hfield(form, "background", background);
@@ -95,8 +113,8 @@ function show_more(query_index, match_index, query_id, target_id, offset, rc) {
   add_hfield(form, "query_length", query_length);
   add_hfield(form, "query_pspm", query_pspm);
   add_hfield(form, "query_offset", offset);
-  var tbl = document.createElement("table");
-  var row = tbl.insertRow(tbl.rows.length);
+  tbl = document.createElement("table");
+  row = tbl.insertRow(tbl.rows.length);
   add_label(row.insertCell(-1),"Image Type");
   add_label(row.insertCell(-1), "Error bars");
   add_label(row.insertCell(-1), "SSC");
@@ -117,14 +135,16 @@ function show_more(query_index, match_index, query_id, target_id, offset, rc) {
   cell.appendChild(box);
 }
 function create_title(title, help_link) {
-  var title_ele = document.createElement("h4");
-  var words = document.createTextNode(title + "\u00A0");
+  "use strict";
+  var title_ele, words, link, helpdiv;
+  title_ele = document.createElement("h4");
+  words = document.createTextNode(title + "\u00A0"); // non-breaking space
   title_ele.appendChild(words);
   if (help_link) {
-    var link = document.createElement("a");
+    link = document.createElement("a");
     link.className = "help"
     link.href = help_link;
-    var helpdiv = document.createElement("div");
+    helpdiv = document.createElement("div");
     helpdiv.className = "help";
     link.appendChild(helpdiv);
     title_ele.appendChild(link);
@@ -132,21 +152,27 @@ function create_title(title, help_link) {
   return title_ele;
 }
 function add_hfield(form, name, value) {
-  var hidden = document.createElement("input");
+  "use strict";
+  var hidden;
+  hidden = document.createElement("input");
   hidden.type = "hidden";
   hidden.name = name;
   hidden.value = value;
   form.appendChild(hidden);
 }
 function add_label(ele,label) {
+  "use strict";
+  var label_b;
   ele.className = "downloadTd";
-  var label_b = document.createElement("b");
+  label_b = document.createElement("b");
   label_b.appendChild(document.createTextNode(label));
   ele.appendChild(label_b);
 }
 function add_tfield(ele, name, value, size) {
+  "use strict";
+  var field;
   ele.className = "downloadTd";
-  var field = document.createElement("input");
+  field = document.createElement("input");
   field.type = "text";
   field.style.marginLeft = "5px";
   field.name = name;
@@ -155,15 +181,17 @@ function add_tfield(ele, name, value, size) {
   ele.appendChild(field);
 }
 function add_combo(ele, name, options, selected) {
+  "use strict";
+  var combo, value, display, option;
   ele.className = "downloadTd";
-  var combo = document.createElement("select");
+  combo = document.createElement("select");
   combo.name = name;
-  for (var value in options) {
-    combo.style.marginLeft = "5px";
+  combo.style.marginLeft = "5px";
+  for (value in options) {
     //exclude inherited properties and undefined properties
     if (!options.hasOwnProperty(value) || options[value] === undefined) continue;
-    var display = options[value];
-    var option = document.createElement("option");
+    display = options[value];
+    option = document.createElement("option");
     option.value = value;
     if (value == selected) option.selected = true;
     option.appendChild(document.createTextNode(display));
@@ -172,16 +200,19 @@ function add_combo(ele, name, options, selected) {
   ele.appendChild(combo);
 }
 function add_submit(ele, value) {
+  "use strict";
+  var submit;
   ele.className = "downloadTd";
-  var submit = document.createElement("input");
+  submit = document.createElement("input");
   submit.type = "submit";
   submit.value = value;
   ele.appendChild(submit);
 }
 function create_form(path,method) {
+  "use strict";
+  var form;
   method = method || "post";
-
-  var form = document.createElement("form");
+  form = document.createElement("form");
   form.method = method;
   form.action = path;
   return form;
