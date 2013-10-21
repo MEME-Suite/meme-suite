@@ -118,7 +118,7 @@
     </div>
     <div class="pop_content" id="pop_targets_count">
       <p>The number of motifs read from the motif database minus the number that
-        had to be discarded due to conflicting ids.</p>
+        had to be discarded due to conflicting IDs.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_targets_matched">
@@ -781,7 +781,7 @@
             <dd>The database name.</dd>
             <a name="tdb_contains_doc"/>
             <dt>Number of Motifs</dt>
-            <dd>The number of motifs read from the motif database minus the number that had to be discarded due to conflicting ids.</dd>
+            <dd>The number of motifs read from the motif database minus the number that had to be discarded due to conflicting IDs.</dd>
             <a name="tdb_matched_doc"/>
             <dt>Motifs Matched</dt>
             <dd>The number of motifs that had a match with at least one of the query motifs.</dd>
