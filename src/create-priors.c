@@ -192,7 +192,8 @@ static double score_sum_to_prior_sum(
   );
   // The score_to_prior_transform() is actually affine
   // not linear, so we need to add (n - 1) copies
-  // of the constant a, 
+  // of the constant a and subtract (n - 1) copies of
+  // the y_min terms. 
   prior_sum += ((covered_sequence - 1) * a);
   prior_sum -= ((covered_sequence - 1) * (1 - a) * y_min) / (y_max - y_min);
 
@@ -205,6 +206,12 @@ static double score_sum_to_prior_sum(
     beta
   );
   prior_sum += (est_sequence_size - covered_sequence) * median_prior;
+  // The score_to_prior_transform() is actually affine
+  // not linear, so we need to add (n - 1) copies
+  // of the constant a and subtract (n - 1) copies of
+  // the y_min terms. 
+  prior_sum += ((est_sequence_size - covered_sequence - 1) * a);
+  prior_sum -= ((est_sequence_size - covered_sequence - 1) * (1 - a) * y_min) / (y_max - y_min);
 
   return prior_sum;
 }
