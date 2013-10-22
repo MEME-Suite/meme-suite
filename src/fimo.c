@@ -522,8 +522,8 @@ static inline BOOLEAN_T score_motif_site(
     *score = get_unscaled_pssm_score(scaled_log_odds, pssm);
 
     if (!isnan(prior)) {
-      // Use the prior to adjust the motif site score.
-      // Using the log-odds prior increases the width
+    // Use the prior to adjust the motif site score.
+    // Using the log-odds prior increases the width
       // of the scaled score table by 1.
       ++w;
       double prior_log_odds = (options->alpha) * prior;
@@ -662,7 +662,13 @@ static long fimo_score_sequence(
 
     // Get corresponding prior.
     if (psp_reader != NULL) { 
-      get_prior_from_reader(psp_reader, fasta_seq_name, fwd_match.start, &prior_block, &prior); 
+      get_prior_from_reader(
+        psp_reader, 
+        fasta_seq_name, 
+        fwd_match.start,
+        &prior_block,
+        &prior
+      ); 
     }
 
     BOOLEAN_T scoreable_site = FALSE;
@@ -1199,10 +1205,12 @@ int main(int argc, char *argv[]) {
   DATA_BLOCK_READER_T *psp_reader = NULL;
   PRIOR_DIST_T *prior_dist = NULL;
   if (options.psp_filename && options.prior_distribution_filename) {
+    prior_dist = new_prior_dist(options.prior_distribution_filename);
+    double default_prior = get_prior_dist_median(prior_dist);
     // If suffix for file is '.wig' assume it's a wiggle file
     size_t len = strlen(options.psp_filename);
     if (strcmp(options.psp_filename + len - 4, ".wig") == 0) {
-      psp_reader = new_prior_reader_from_wig(options.psp_filename);
+      psp_reader = new_prior_reader_from_wig(options.psp_filename, default_prior);
     }
     else {
       psp_reader = new_prior_reader_from_psp(
@@ -1210,7 +1218,6 @@ int main(int argc, char *argv[]) {
           options.psp_filename
         );
     }
-    prior_dist = new_prior_dist(options.prior_distribution_filename);
   }
 
   // Set up output files

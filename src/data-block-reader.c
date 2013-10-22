@@ -14,6 +14,7 @@
 
 #include <stdlib.h>
 #include "data-block-reader.h"
+#include "prior-reader-from-wig.h"
 #include "fasta-io.h"
 
 
@@ -202,8 +203,8 @@ void get_prior_from_reader(
   double *prior // Out variable
 ) {
 
-  //*prior = 0.5;
-  *prior = 0.00011;
+  double default_prior = get_default_prior_from_reader(prior_reader);
+  *prior = default_prior;
 
   if (*prior_block == NULL) {
     // Allocate prior block if not we've not already done so
@@ -274,8 +275,6 @@ void get_prior_array_from_reader(
   double *priors
 ) {
 
-  // const double DEFAULT_PRIOR = 0.5; // Default prior value;
-  const double DEFAULT_PRIOR = 0.00011; // Default prior value;
   size_t seq_end = seq_start + num_priors;
   char *prior_seq_name = NULL;
   prior_reader->get_seq_name(prior_reader, &prior_seq_name);
@@ -284,9 +283,10 @@ void get_prior_array_from_reader(
 
   // Fill the array with the default prior 
   // starting at the buffer offset
+  double default_prior = get_default_prior_from_reader(prior_reader);
   size_t i;
   for (i = buffer_offset; i < num_priors; ++i) {
-    priors[i] = DEFAULT_PRIOR;
+    priors[i] = default_prior;
   }
 
   BOOLEAN_T result;
@@ -338,3 +338,13 @@ void get_prior_array_from_reader(
   free_data_block(prior_block);
   return;
 }
+
+/********************************************************
+* Get the default prior from the prior reader
+********************************************************/
+double get_default_prior_from_reader(DATA_BLOCK_READER_T *prior_reader) {
+
+    WIG_DATA_BLOCK_READER_T* wig_reader = (WIG_DATA_BLOCK_READER_T *) prior_reader->data;
+    return get_default_prior_from_wig(wig_reader);
+}
+

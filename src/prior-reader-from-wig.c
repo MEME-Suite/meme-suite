@@ -19,6 +19,7 @@
 typedef struct wig_data_block_reader {
   WIGGLE_READER_T *raw_reader;
   size_t current_position;
+  double default_prior;
   char *sequence_name;
 } WIG_DATA_BLOCK_READER_T;
 
@@ -38,12 +39,16 @@ void free_prior_reader_from_wig(DATA_BLOCK_READER_T *reader);
  * This function creates an instance of a data block reader UDT for reading
  * priors from a wiggle file.
  *****************************************************************************/
-DATA_BLOCK_READER_T *new_prior_reader_from_wig(const char *filename) {
+DATA_BLOCK_READER_T *new_prior_reader_from_wig(
+  const char *filename,
+  double default_prior
+) {
 
   WIGGLE_READER_T *raw_reader = new_wiggle_reader(filename);
   WIG_DATA_BLOCK_READER_T *wig_reader = mm_malloc(sizeof(WIG_DATA_BLOCK_READER_T) * 1);
   wig_reader->raw_reader = raw_reader;
   wig_reader->current_position = 0;
+  wig_reader->default_prior = default_prior;
   wig_reader->sequence_name = NULL;
 
   // Setup "Virtual" function table
@@ -196,4 +201,12 @@ BOOLEAN_T unget_data_block_from_wig(DATA_BLOCK_READER_T *reader) {
   result = unget_data_block_from_wiggle(wig_reader->raw_reader);
 
   return result;
+}
+
+
+/******************************************************************************
+ * This function returns the value of the default prior for a WIGGLE_READER_T
+ *****************************************************************************/
+double get_default_prior_from_wig(WIG_DATA_BLOCK_READER_T *prior_reader) {
+  return prior_reader->default_prior;
 }

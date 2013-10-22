@@ -172,4 +172,9 @@ void get_prior_array_from_reader(
   double *priors // Out variable
 );
 
+/********************************************************
+* Get the default prior from the prior reader
+********************************************************/
+double get_default_prior_from_reader(DATA_BLOCK_READER_T *prior_reader);
+
 #endif

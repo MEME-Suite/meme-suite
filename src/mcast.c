@@ -1302,10 +1302,12 @@ int main(int argc, char* argv[]) {
   DATA_BLOCK_READER_T *psp_reader = NULL;
   PRIOR_DIST_T *prior_dist = NULL;
   if (options.psp_filename && options.prior_distribution_filename) {
+    prior_dist = new_prior_dist(options.prior_distribution_filename);
+    double default_prior = get_prior_dist_median(prior_dist);
     // If suffix for file is '.wig' assume it's a wiggle file
     size_t len = strlen(options.psp_filename);
     if (strcmp(options.psp_filename + len - 4, ".wig") == 0) {
-      psp_reader = new_prior_reader_from_wig(options.psp_filename);
+      psp_reader = new_prior_reader_from_wig(options.psp_filename, default_prior);
     }
     else {
       psp_reader = new_prior_reader_from_psp(
@@ -1313,7 +1315,6 @@ int main(int argc, char* argv[]) {
           options.psp_filename
         );
     }
-    prior_dist = new_prior_dist(options.prior_distribution_filename);
   }
 
   // Read and score the sequences.

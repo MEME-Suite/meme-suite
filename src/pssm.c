@@ -335,7 +335,12 @@ void scale_pssm(
   if (large == small) {
     small = large - large;
   }
-  scale = range/(large-small);
+  if ((large - small) == 0.0L) {
+    scale = 1.0;
+  }
+  else {
+    scale = range/(large-small);
+  }
   offset = small;
 
   // Scale and round the PSSM entries.

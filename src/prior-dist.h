@@ -35,6 +35,11 @@ double get_prior_dist_minimum(PRIOR_DIST_T *prior_dist);
 double get_prior_dist_maximum(PRIOR_DIST_T *prior_dist);
 
 /***********************************************************************
+ * Get median prior from PRIOR_DIST_T object.
+ ***********************************************************************/
+double get_prior_dist_median(PRIOR_DIST_T *prior_dist);
+
+/***********************************************************************
  * Get the array containing distribution from PRIOR_DIST_T object.
  * The caller should not free this array. It will be freed when
  * the PRIOR_DIST_T is freed.
