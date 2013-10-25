@@ -1,0 +1,888 @@
+
+var BMSearchArray = function (needle, ignore_case) {
+  "use strict";
+  var i, code;
+  if (typeof ignore_case !== "boolean") ignore_case = false;
+  this.ignore_case = ignore_case;
+  this.needle1 = new Uint8Array(needle.length);
+  this.needle2 = null;
+  if (ignore_case) this.needle2 = new Uint8Array(needle.length);
+  for (i = 0; i < needle.length; i++) {
+    code = needle.charCodeAt(i);
+    if (code >= 0 && code < 128) {
+      if (ignore_case) {
+        if (code >= 65 && code <= 90) {
+          this.needle1[i] = code;
+          this.needle2[i] = code + 32;
+        } else if (code >= 97 && code <= 122) {
+          this.needle1[i] = code - 32;
+          this.needle2[i] = code;
+        } else {
+          this.needle1[i] = code;
+          this.needle2[i] = code;
+        }
+        this.needle1
+      } else {
+        this.needle1[i] = code;
+      }
+    } else {
+      throw new Error("Search string contains a character outside the ASCII range.");
+    }
+  }
+  this.char_table = this._make_char_table();
+  this.offset_table = this._make_offset_table();
+};
+
+/*
+ * Searches the haystack from the specified index. If the index is
+ * negative it assumes that the needle was previously partially matched
+ * by that amount prior to the current haystack.
+ *
+ * Will return an object containing the property "index" and property "complete"
+ * where "index" is the match index and "complete" is true if a full match
+ * was found (including previous partial match).
+ */
+BMSearchArray.prototype.indexIn = function (haystack, from_index) {
+  "use strict";
+  var i, j, h, no_overlap, overhang;
+  if (typeof from_index !== "number") from_index = 0;
+  if (from_index < -(this.needle1.length - 1) || from_index > haystack.length) 
+    throw new Error("The from_index must be a index in the haystack");
+  if (this.needle1.length == from_index) return from_index;
+  if (this.ignore_case) {
+    for (i = from_index + this.needle1.length - 1; i < haystack.length;) {
+      j = this.needle1.length - 1;
+      h = (i >= 0 ? haystack[i] : this.needle1[i - from_index]);
+      while (this.needle1[j] == h || this.needle2[j] == h) {
+        if (j == 0) return {"index": i, "complete": true};
+        --i; --j;
+        h = (i >= 0 ? haystack[i] : this.needle1[i - from_index]);
+      }
+      if (h >= 0 && h < 128) {
+        // within ASCII range
+        i += Math.max(this.offset_table[this.needle1.length - 1 - j], this.char_table[h]);
+      } else {
+        // definitely not in needle as outside ASCII range
+        i += this.needle1.length;
+      }
+    }
+    // try to find a partial match
+    no_overlap = (haystack.length - 1) + this.needle1.length;
+    while (i < no_overlap) {
+      j = this.needle1.length - 1;
+      // treat the overhanging portion as a match
+      overhang = i - (haystack.length - 1);
+      j -= overhang;
+      i -= overhang;
+      // continue testing the overlapping bit as normal
+      h = (i >= 0 ? haystack[i] : this.needle1[i - from_index]);
+      while (this.needle1[j] == h || this.needle2[j] == h) {
+        if (j == 0) return {"index": i, "complete": false};
+        --i; --j;
+        h = (i >= 0 ? haystack[i] : this.needle1[i - from_index]);
+      }
+      // now with the mismatch we can only use the charTable
+      // because we don't really know what's past the end
+      // so using the suffix table doesn't make sense
+      if (h >= 0 && h < 128) {
+        // within ASCII range
+        i += Math.max(this.needle1.length - j, this.char_table[h]);
+      } else {
+        // definitely not in needle as outside ASCII range
+        i += this.needle1.length;
+      }
+    }
+    return null;
+  } else {
+    for (i = from_index + this.needle1.length - 1; i < haystack.length;) {
+      j = this.needle1.length - 1;
+      h = (i >= 0 ? haystack[i] : this.needle1[i - from_index]);
+      while (this.needle1[j] == h) {
+        if (j == 0) return {"index": i, "complete": true};
+        --i; --j;
+        h = (i >= 0 ? haystack[i] : this.needle1[i - from_index]);
+      }
+      if (h >= 0 && h < 128) {
+        // within ASCII range
+        i += Math.max(this.offset_table[this.needle1.length - 1 -j], this.char_table[h]);
+      } else {
+        // definately not in needle as outside ASCII range
+        i += this.needle1.length;
+      }
+    }
+    // try to find a partial match
+    no_overlap = (haystack.length - 1) + this.needle1.length;
+    while (i < no_overlap) {
+      j = this.needle1.length - 1;
+      // treat the overhanging portion as a match
+      overhang = i - (haystack.length - 1);
+      i -= overhang;
+      j -= overhang;
+      // continue testing the overlapping bit as normal
+      h = (i >= 0 ? haystack[i] : this.needle1[i - from_index]);
+      while (this.needle1[i] == h) {
+        if (j == 0) return {"index": i, "complete": false};
+        --i; --j;
+        h = (i >= 0 ? haystack[i] : this.needle1[i - from_index]);
+      }
+      // now with the mismatch we can only use the char_table
+      // because we don't really know what's past the end
+      // so using the suffix table doesn't make sense
+      if (h >= 0 && h < 128) {
+        i += Math.max(this.needle1.length - j, this.char_table[h]);
+      } else {
+        // definately not in needle as outside ASCII range
+        i += this.needle1.length;
+      }
+    }
+    return null;
+  }
+};
+
+BMSearchArray.prototype.length = function() {
+  return this.needle1.length;
+};
+
+BMSearchArray.prototype.is_ignoring_case = function() {
+  return this.ignore_case;
+};
+
+BMSearchArray.prototype.toString = function() {
+  return String.fromCharCode.apply(null, this.needle1);
+};
+
+BMSearchArray.prototype._make_char_table = function () {
+  "use strict";
+  var table, i;
+  table = new Int32Array(128);
+  for (i = 0; i < table.length; i++) {
+    table[i] = this.needle1.length;
+  }
+  for (i = 0; i < this.needle1.length - 1; ++i) {
+    if (this.ignore_case) {
+      table[this.needle1[i]] = this.needle1.length - 1 - i;
+      table[this.needle2[i]] = this.needle1.length - 1 - i;
+    } else {
+      table[this.needle1[i]] = this.needle1.length - 1 - i;
+    }
+  }
+  return table;
+};
+
+BMSearchArray.prototype._make_offset_table = function () {
+  "use strict";
+  var table, i, last_prefix_position, slen;
+  table = new Int32Array(this.needle1.length);
+  last_prefix_position = this.needle1.length;
+  for (i = this.needle1.length - 1; i >= 0; --i) {
+    if (this._is_prefix(i + 1)) {
+      last_prefix_position = i + 1;
+    }
+    table[this.needle1.length - 1 - i] = last_prefix_position - i + this.needle1.length - 1;
+  }
+  for (i = 0; i < this.needle1.length - 1; ++i) {
+    slen = this._suffix_length(i);
+    table[slen] = this.needle1.length - 1 - i + slen;
+  }
+  return table;
+};
+
+BMSearchArray.prototype._is_prefix = function(pos) {
+  "use strict";
+  var i, j;
+  for (i = pos, j = 0; i < this.needle1.length; ++i, ++j) {
+    if (this.needle1[i] != this.needle1[j]) {
+      return false;
+    }
+  }
+  return true;
+};
+
+BMSearchArray.prototype._suffix_length = function(pos) {
+  "use strict";
+  var len, i, j;
+  len = 0;
+  for (i = pos, j = this.needle1.length - 1; 
+      i >= 0 && this.needle1[i] == this.needle1[j]; --i, --j) {
+    len++;
+  }
+  return len;
+};
+
+var TagInfo = function (name, skip, input, script) {
+  "use strict";
+  this.name = name;
+  this.skip = skip;
+  this.input = input;
+  this.script = script;
+  this.count = 0;
+  this.end_tag = null;
+};
+
+TagInfo.prototype.get_end_tag = function() {
+  if (this.end_tag == null) {
+    this.end_tag = new BMSearchArray("</" + this.name, true);
+  }
+  return this.end_tag;
+}
+
+var Utf8Decoder = function () {
+  this.source = null;
+  this.pos = 0;
+  this.code_len = 0;
+  this.code_read = 0;
+  this.code_data = 0;
+  this.code_min = 0;
+};
+
+Utf8Decoder.prototype.reset = function () {
+  this.source = null;
+  this.pos = 0;
+  this.code_len = 0;
+  this.code_read = 0;
+  this.code_data = 0;
+  this.code_min = 0;
+};
+
+Utf8Decoder.prototype.position = function () {
+  return this.pos;
+};
+
+Utf8Decoder.prototype.set_source = function (ab) {
+  if (this.source != null && this.pos < this.source.length)
+    throw new Error("Not finished with the current source yet!");
+  this.source = ab;
+  this.pos = 0;
+};
+
+Utf8Decoder.prototype.next = function() {
+  "use strict";
+  var bite, i;
+  if (this.source == null || this.pos >= this.source.length) return null;
+  if (this.code_len == 0) {
+    bite = this.source[this.pos++];
+    if (bite <= 127) return bite;
+    // outside of ASCII range
+    if ((bite & 0xE0) == 0xC0) { // 110xxxxx = 2 bytes
+      this.code_len = 2;
+      this.code_data = bite & 0x1F;
+      this.code_min = 0x7F; // must need more than 7 bits
+    } else if ((bite & 0xF0) == 0xE0) { // 1110xxxx = 3 bytes
+      this.code_len = 3;
+      this.code_data = bite & 0x0F;
+      this.code_min = 0x7FF; // must need more than 11 bits
+    } else if ((bite & 0xF8) == 0xF0) { // 11110xxx = 4 bytes
+      this.code_len = 4;
+      this.code_data = bite & 0x07;
+      this.code_min = 0xFFFF; // must need more than 16 bits
+    } else if ((bite & 0xFC) == 0xF8) { // 111110xx = 5 bytes
+      this.code_len = 5;
+      this.code_data = bite & 0x03;
+      this.code_min = 0x1FFFFF; // must need more than 21 bits
+    } else if ((bite & 0xFE) == 0xFC) { // 1111110x = 6 bytes
+      this.code_len = 6;
+      this.code_data = bite & 0x01;
+      this.code_min = 0x3FFFFFF; // must need more than 26 bits
+    } else { // may be 10xxxxxx or the invalid bytes 0xFE or 0xFF
+      throw new Error("Invalid UTF-8 start byte 0x" + bite.toString(16) + ".");
+    }
+    this.code_read = 1;
+  }
+  // read each continuation byte
+  for (; this.pos < this.source.length && this.code_read < this.code_len; this.code_read++) {
+    bite = this.source[this.pos++];
+    if ((bite & 0xC0) == 0x80) {
+      this.code_data = ((this.code_data << 6) | (bite & 0x3F));
+    } else { // not 10xxxxxx
+      throw new Error("Invalid UTF-8 continuation byte 0x" + bite.toString(16) + ".");
+    }
+  }
+  if (this.code_read == this.code_len) {
+    // check that the encoding is in minimal form
+    if (this.code_data < this.code_min) {
+      throw new Error("Invalid UTF-8 overlong encoding.");
+    }
+    this.code_len = 0;
+    return this.code_data;
+  } else {
+    return null;
+  }
+};
+
+var HtmlMotif = function (handler, options) {
+  "use strict";
+  var tag_names, i;
+  this.give_up = false;
+  this.handler = handler;
+  this.process = this._html_ready; // the current state
+  this.tag_max = 0; // set below
+  this.buf = ""; // temporary storage for bits of text
+  this.leading_slash = false; // current tag has a leading slash
+  this.trailing_slash = false; // current tag has a trailing slash
+  this.partial_match = 0; // current search has a partial match in the previous chunk
+  this.partial_match2 = 0; // need a second partial match for finding @JSON_VAR
+  this.store = 0; // should a attribute value be stored, 1 = type, 2 = name, 3 = value
+  this.gap = false; // is there a gap between the equals and a attribute value
+  this.decoder = new Utf8Decoder();
+  this.is_end = this._html_is_no_quote; // method to check if a char ends a attribute value when not escaped
+  this.input_hidden = false;
+  this.input_name = "";
+  this.input_value = "";
+  this.tags = { }; // lookup for html tags, set below.
+  this.tag = null; // current tag
+  tag_names = [ //TODO add HTML5 tag names
+    "a", "abbr", "acronym", "address", "applet", "area", "b", "base",
+    "basefont", "bdo", "big", "blockquote", "body", "br", "button", "caption",
+    "center", "cite", "code", "col", "colgroup", "dd", "del", "dfn", "dir",
+    "div", "dl", "dt", "em", "fieldset", "font", "form", "frame", "frameset",
+    "h1", "h2", "h3", "h4", "h5", "h6", "head", "hr", "html", "i", "iframe",
+    "img", "ins", "isindex", "kbd", "label", "legend", "li", "link", "map",
+    "menu", "meta", "noframes", "noscript", "object", "ol", "optgroup",
+    "option", "p", "param", "pre", "q", "s", "samp", "select", "small",
+    "span", "strike", "strong", "sub", "sup", "table", "tbody", "td",
+    "textarea", "tfoot", "th", "thead", "title", "tr", "tt", "u", "ul",
+    "var", "xmp"];
+  for (i = 0; i < tag_names.length; i++) {
+    this.tags[tag_names[i]] = new TagInfo(tag_names[i], false, false, false);
+    if (this.tag_max < tag_names[i].length) this.tag_max = tag_names[i].length;
+  }
+  this.tags["script"] = new TagInfo("script", true, false, true);
+  this.tags["style"] = new TagInfo("style", true, false, false);
+  this.tags["input"] = new TagInfo("input", false, true, false);
+  this.tag_max = Math.max(this.tag_max, 6) + 2; // one extra for the '/' and one after to confirm the end
+  this.entities = { // list of html entities and their unicode equalivent
+    "nbsp": 160, "iexcl": 161, "cent": 162, "pound": 163, "curren": 164,
+    "yen": 165, "brvbar": 166, "sect": 167, "uml": 168, "copy": 169, 
+    "ordf": 170, "laquo": 171, "not": 172, "shy": 173, "reg": 174, "macr": 175,
+    "deg": 176, "plusmn": 177, "sup2": 178, "sup3": 179, "acute": 180,
+    "micro": 181, "para": 182, "middot": 183, "cedil": 184, "sup1": 185,
+    "ordm": 186, "raquo": 187, "frac14": 188, "frac12": 189, "frac34": 190,
+    "iquest": 191, "Agrave": 192, "Aacute": 193, "Acirc": 194, "Atilde": 195,
+    "Auml": 196, "Aring": 197, "AElig": 198, "Ccedil": 199, "Egrave": 200, 
+    "Eacute": 201, "Ecirc": 202, "Euml": 203, "Igrave": 204, "Iacute": 205,
+    "Icirc": 206, "Iuml": 207, "ETH": 208, "Ntilde": 209, "Ograve": 210,
+    "Oacute": 211, "Ocirc": 212, "Otilde": 213, "Ouml": 214, "times": 215,
+    "Oslash": 216, "Ugrave": 217, "Uacute": 218, "Ucirc": 219, "Uuml": 220,
+    "Yacute": 221, "THORN": 222, "szlig": 223, "agrave": 224, "aacute": 225,
+    "acirc": 226, "atilde": 227, "auml": 228, "aring": 229, "aelig": 230,
+    "ccedil": 231, "egrave": 232, "eacute": 233, "ecirc": 234, "euml": 235,
+    "igrave": 236, "iacute": 237, "icirc": 238, "iuml": 239, "eth": 240,
+    "ntilde": 241, "ograve": 242, "oacute": 243, "ocirc": 244, "otilde": 245,
+    "ouml": 246, "divide": 247, "oslash": 248, "ugrave": 249, "uacute": 250,
+    "ucirc": 251, "uuml": 252, "yacute": 253, "thorn": 254, "yuml": 255,
+    "fnof": 402, "Alpha": 913, "Beta": 914, "Gamma": 915, "Delta": 916,
+    "Epsilon": 917, "Zeta": 918, "Eta": 919, "Theta": 920, "Iota": 921,
+    "Kappa": 922, "Lambda": 923, "Mu": 924, "Nu": 925, "Xi": 926,
+    "Omicron": 927, "Pi": 928, "Rho": 929, "Sigma": 931, "Tau": 932,
+    "Upsilon": 933, "Phi": 934, "Chi": 935, "Psi": 936, "Omega": 937,
+    "alpha": 945, "beta": 946, "gamma": 947, "delta": 948, "epsilon": 949,
+    "zeta": 950, "eta": 951, "theta": 952, "iota": 953, "kappa": 954,
+    "lambda": 955, "mu": 956, "nu": 957, "xi": 958, "omicron": 959, "pi": 960,
+    "rho": 961, "sigmaf": 962, "sigma": 963, "tau": 964, "upsilon": 965,
+    "phi": 966, "chi": 967, "psi": 968, "omega": 969, "thetasym": 977,
+    "upsih": 978, "piv": 982, "bull": 8226, "hellip": 8230, "prime": 8242,
+    "Prime": 8243, "oline": 8254, "frasl": 8260, "weierp": 8472, "image": 8465,
+    "real": 8476, "trade": 8482, "alefsym": 8501, "larr": 8592, "uarr": 8593,
+    "rarr": 8594, "darr": 8595, "harr": 8596, "crarr": 8629, "lArr": 8656,
+    "uArr": 8657, "rArr": 8658, "dArr": 8659, "hArr": 8660, "forall": 8704,
+    "part": 8706, "exist": 8707, "empty": 8709, "nabla": 8711, "isin": 8712,
+    "notin": 8713, "ni": 8715, "prod": 8719, "sum": 8721, "minus": 8722,
+    "lowast": 8727, "radic": 8730, "prop": 8733, "infin": 8734, "ang": 8736,
+    "and": 8743, "or": 8744, "cap": 8745, "cup": 8746, "int": 8747,
+    "there4": 8756, "sim": 8764, "cong": 8773, "asymp": 8776, "ne": 8800,
+    "equiv": 8801, "le": 8804, "ge": 8805, "sub": 8834, "sup": 8835,
+    "nsub": 8836, "sube": 8838, "supe": 8839, "oplus": 8853, "otimes": 8855,
+    "perp": 8869, "sdot": 8901, "lceil": 8968, "rceil": 8969, "lfloor": 8970,
+    "rfloor": 8971, "lang": 9001, "rang": 9002, "loz": 9674, "spades": 9824,
+    "clubs": 9827, "hearts": 9829, "diams": 9830, "quot": 34, "amp": 38,
+    "lt": 60, "gt": 62, "OElig": 338, "oelig": 339, "Scaron": 352,
+    "scaron": 353, "Yuml": 376, "circ": 710, "tilde": 732, "ensp": 8194,
+    "emsp": 8195, "thinsp": 8201, "zwnj": 8204, "zwj": 8205, "lrm": 8206,
+    "rlm": 8207, "ndash": 8211, "mdash": 8212, "lsquo": 8216, "rsquo": 8217,
+    "sbquo": 8218, "ldquo": 8220, "rdquo": 8221, "bdquo": 8222, "dagger": 8224,
+    "Dagger": 8225, "permil": 8240, "lsaquo": 8249, "rsaquo": 8250, "euro": 8364
+  };
+};
+
+
+HtmlMotif.prototype._html_ready = function (chunk) {
+  "use strict";
+  var i;
+  for (i = 0; i < chunk.length; i++) {
+    if (chunk[i] == '<'.charCodeAt(0)) {
+      this.process = this._html_tagname;
+      return i+1;
+    }
+  }
+};
+
+HtmlMotif.prototype._html_tagname = function (chunk) {
+  "use strict";
+  var i, existing;
+  existing = this.buf.length;
+  for (i = 0; i < chunk.length; i++) {
+    // whitespace = 9 to 13 or 32, '<' = 60, '>' = 62
+    if ((chunk[i] >= 9 && chunk[i] <= 13) || chunk[i] == 32 || 
+        chunk[i] == 60 || chunk[i] == 62) break;
+    // Note that we also only allow ASCII
+    if (chunk[i] > 127) {
+      // this can't be a tag so go back to scanning for tags
+      this.buf = "";
+      this.process = this._html_ready;
+      return 0;
+    }
+  }
+  // store up to the max tag name length
+  if (existing < this.tag_max) {
+    this.buf += String.fromCharCode.apply(null, 
+        chunk.subarray(0, Math.min(i, this.tag_max - existing)));
+  }
+  // when more than 3 chars, check if it's a comment
+  if (existing < 3 && this.buf.length >= 3 && this.buf.lastIndexOf("!--", 0) === 0) {
+    // found a comment
+    this.process = this._html_comment;
+    this.buf = "";
+    return 3 - existing;
+  }
+  // check if we found the end of the name
+  if (i == chunk.length) return chunk.length;
+  // check for leading slash
+  if (this.buf.charAt(0) == '/') {
+    this.leading_slash = true;
+    this.buf = this.buf.substring(1);
+  } else {
+    this.leading_slash = false;
+  }
+  // check for a trailing slash
+  if (this.buf.charAt(this.buf.length -1) == '/') {
+    this.trailing_slash = true;
+    this.buf = this.buf.substring(0, this.buf.length - 1);
+  } else {
+    this.trailing_slash = false;
+  }
+  // find the tag (if it exists)
+  if ((this.tag = this.tags[this.buf.toLowerCase()]) == null) {
+    this.process = this._html_ready;
+  } else {
+    this.process = this._html_intag;
+    this.tag.count++;
+  }
+  // cleanup
+  this.buf = "";
+  return i;
+};
+
+HtmlMotif.prototype._html_intag = function (chunk) {
+  "use strict";
+  var i;
+  // skip whitespace
+  for (i = 0; i < chunk.length; i++) {
+    if (!(chunk[i] == 32 || (chunk[i] >= 9 && chunk[i] <= 13))) break;
+  }
+  if (i >= chunk.length) return chunk.length; // all space
+  if (chunk[i] == 47) { // check for /
+    this.trailing_slash = true;
+  } else if (chunk[i] == 60 || chunk[i] == 62) { // 60 = '<', 62 = '>'
+    if (this.tag.input && this.input_hidden && this.input_name != "" && this.input_value != "") {
+      this._html_hidden_input(this.input_name, this.input_value);
+    }
+    this.input_hidden = false;
+    this.input_name = "";
+    this.input_value = "";
+    //TODO complete tag
+    if (this.tag.skip && !(this.leading_slash || this.trailing_slash)) {
+      this.partial_match = 0;
+      this.process = this._html_skip;
+    } else {
+      this.tag = null;
+      this.process = this._html_ready;
+    }
+    if (chunk[i] == 60) return i; // 60 = '<'
+  } else {
+    this.trailing_slash = false;
+    this.process = this._html_attr_name;
+    return i;
+  }
+  return i+1;
+};
+
+HtmlMotif.prototype._html_attr_name = function (chunk) {
+  "use strict";
+  var i, existing;
+  existing = this.buf.length;
+  for (i = 0; i < chunk.length; i++) {
+    // '/' = 47, '<' = 60, '=' = 61, '>' = 62
+    if ((chunk[i] >= 9 && chunk[i] <= 13) || chunk[i] == 32 || // whitespace
+        chunk[i] == 47 || (chunk[i] >= 60 && chunk[i] <= 62)) {
+      break;
+    }
+    if (chunk[i] > 127) {
+      // this can't be an attribute (at least not in any html I'd write)
+      // so go back to scanning for tags
+      this.process = this._html_ready;
+      this.buf = "";
+      return 0;
+    }
+  }
+  if (this.tag.input) {
+    // store just enough of the attribute to tell if it's "type", "name" or "value"
+    if (existing < 6) {
+      this.buf += String.fromCharCode.apply(null, 
+          chunk.subarray(0, Math.min(i, this.tag_max - existing)));
+    }
+  }
+  // read more to find the end of the attribute
+  if (i >= chunk.length) return chunk.length;
+  // found the end, now test if it is of interest
+  if (this.tag.input) {
+    this.store = (this.buf === "type" ? 1 : this.buf === "name" ? 2 : this.buf === "value" ? 3 : 0);
+  } else {
+    this.store = 0;
+  }
+  // clean up
+  this.buf = "";
+  // now search for the equals between the attribute and value
+  this.process = this._html_attr_equals;
+  return i;
+};
+
+HtmlMotif.prototype._html_attr_equals = function (chunk) {
+  "use strict";
+  var i;
+  // skip whitespace
+  for (i = 0; i < chunk.length; i++) {
+    if (!(chunk[i] == 32 || (chunk[i] >= 9 && chunk[i] <= 13))) break;
+  }
+  if (i >= chunk.length) return chunk.length; // all space
+  // now check to see if we got an equals
+  if (chunk[i] == 61) {
+    this.process = this._html_attr_value;
+    this.gap = false;
+    return i + 1;
+  } else {
+    //TODO set attribute value to empty
+    this.process = this._html_intag;
+    return i;
+  }
+};
+
+HtmlMotif.prototype._html_attr_value = function (chunk) {
+  "use strict";
+  var i;
+  // skip whitespace
+  for (i = 0; i < chunk.length; i++) {
+    if (!(chunk[i] == 32 || (chunk[i] >= 9 && chunk[i] <= 13))) break;
+    this.gap = true;
+  }
+  if (i >= chunk.length) return chunk.length; // all space
+  // get ready to read value
+  this.escaped = false;
+  this.decoder.reset();
+  this.buf = "";
+  // check type of quote
+  switch (chunk[i]) {
+    case 62: // '>'
+      //TODO set attribute value to empty
+      this.process = this._html_intag;
+      return i;
+    case 34: // '"'
+      this.process = this._html_in_value;
+      this.is_end = this._html_is_double_quote;
+      return i + 1;
+    case 39: // '\''
+      this.process = this._html_in_value;
+      this.is_end = this._html_is_single_quote;
+      return i + 1;
+    default:
+      if (this.gap) {
+        //TODO set attribute value to empty
+        this.process = this._html_intag;
+      } else {
+        this.process = this._html_in_value;
+        this.is_end = this._html_is_no_quote;
+      }
+      return i;
+  }
+};
+
+HtmlMotif.prototype._html_in_value = function (chunk) {
+  "use strict";
+  var code, letter;
+  this.decoder.set_source(chunk);
+  while ((code = this.decoder.next()) != null) {
+    if (this.is_end(code)) break;
+    if (this.store != 0) this.buf += String.fromCharCode(code);
+  }
+  if (code == null) return chunk.length;
+  if (this.store != 0) {
+    // search for the escaped html entities
+    this.buf.replace(/&(?:#([1-9][0-9]*)|([a-zA-Z][a-zA-Z0-9]*));/g, 
+      function(m) {
+        "use strict";
+        var entity_code = null;
+        if (typeof m[1] === "string" && m[1].length > 0) {
+          entity_code = parseInt(m[1], 10);
+        } else {
+          entity_code = this.entities[m[2]];
+        }
+        if (typeof entity_code === "number") {
+          return String.fromCharCode(entity_code);
+        } else {
+          return m[0];
+        }
+      }
+    );
+    if (this.store == 1) {
+      this.input_hidden = (this.buf === "hidden");
+    } else if (this.store == 2) {
+      this.input_name = this.buf;
+    } else if (this.store == 3) {
+      this.input_value = this.buf;
+    }
+  }
+  this.buf = "";
+  this.process = this._html_intag;
+  return this.decoder.position();
+};
+
+HtmlMotif.prototype._html_is_single_quote = function (code) {
+  "use strict";
+  return (code === 39);
+};
+
+HtmlMotif.prototype._html_is_double_quote = function (code) {
+  "use strict";
+  return (code === 34);
+};
+
+HtmlMotif.prototype._html_is_no_quote = function (code) {
+  "use strict";
+  return ((code >= 9 && code <= 13) || code === 32 || code === 60 || code === 62);
+};
+
+HtmlMotif.prototype._html_comment = function (chunk) {
+  "use strict";
+  var search, match;
+  if (typeof this._html_comment.search === "undefined") {
+    this._html_comment.search = new BMSearchArray("-->");
+  }
+  search = this._html_comment.search;
+  match = search.indexIn(chunk, -this.partial_match);
+  this.partial_match = 0;
+  if (match != null) {
+    if (match.complete) {
+      this.process = this._html_ready;
+      return match.index + search.length();
+    } else {
+      this.partial_match = chunk.length - match.index;
+    }
+  }
+  return chunk.length;
+};
+
+HtmlMotif.prototype._html_json = function (chunk, end) {
+  "use strict";
+  var search, match;
+  if (typeof this._html_json.json_search === "undefined") {
+    this._html_json.json_search = new BMSearchArray("@JSON_VAR");
+  }
+  search = this._html_json.json_search;
+  match =  search.indexIn(chunk, -this.partial_match2);
+  this.partial_match2 = 0;
+  if (match != null) {
+    if (match.complete) {
+      this.process = this._html_json_match;
+      return match.index + search.length();
+    } else if (!end) {
+      this.partial_match2 = chunk.length - match.index;
+    }
+  }
+  return null;
+};
+
+HtmlMotif.prototype._html_json_match = function (chunk) {
+  "use strict";
+  // check for whitespace
+  if (chunk[0] == 32 || (chunk[0] >= 9 && chunk[0] <= 13)) {
+    this.process = this._html_json_var1;
+  } else {
+    this.process = this._html_skip;
+  }
+  return 0;
+};
+
+HtmlMotif.prototype._html_skip = function (chunk) {
+  "use strict";
+  var search, match, alt_exit;
+  search = this.tag.get_end_tag();
+  match = search.indexIn(chunk, -this.partial_match);
+  this.partial_match = 0; // reset partial match for next search
+  if (match != null) {
+    // I can only do the search this way because I know any partial match to
+    // "</script" can never also be a partial match to "@JSON_VAR" because
+    // the first character is different. If I was working with two strings
+    // that started the same I would have to do this in a more careful way.
+    if (this.tag.script && match.index > 0) {
+      alt_exit = this._html_json(chunk.subarray(0, match.index), true);
+      if (alt_exit != null) return alt_exit;
+    }
+    if (match.complete) {
+      this.process = this._html_skip_match;
+      return match.index + search.length();
+    } else {
+      this.partial_match = chunk.length - match.index;
+    }
+  } else if (this.tag.script) {
+    alt_exit = this._html_json(chunk, false);
+    if (alt_exit != null) return alt_exit;
+  }
+  return chunk.length;
+};
+
+HtmlMotif.prototype._html_skip_match = function (chunk) {
+  "use strict";
+  // check for whitespace, < or >
+  if (chunk[0] == 32 || (chunk[0] >= 9 && chunk[0] <= 13) || chunk[0] == 60 || chunk[0] == 62) {
+    this.leading_slash = true;
+    this.trailing_slash = false;
+    this.process = this._html_intag;
+  } else {
+    this.process = this._html_skip;
+  }
+  return 0;
+};
+
+HtmlMotif.prototype._html_json_var1 = function (chunk) {
+  "use strict";
+  var i;
+  // skip until '{'
+  for (i = 0; i < chunk.length; i++) {
+    if (chunk[i] === 123) break;
+  }
+  if (i >= chunk.length) return chunk.length; // no '{' found
+  this.decoder.reset();
+  this.buf = "";
+  this.in_json_string = false;
+  this.in_json_escape = false;
+  this.json_nesting = 0;
+  this.process = this._html_json_var2;
+  return i; 
+};
+
+HtmlMotif.prototype._html_json_var2 = function (chunk) {
+  "use strict";
+  var code;
+  this.decoder.set_source(chunk);
+  while ((code = this.decoder.next()) != null) {
+    if (this.in_json_string) {
+      if (this.in_json_escape) {
+        this.in_json_escape = false;
+      } else {
+        if (code === 92) { // '\\'
+          this.in_json_escape = true;
+        } else if (code === 34) { // '"'
+          this.in_json_string = false;
+        }
+      }
+    } else {
+      if (code === 123) { // '{'
+        this.json_nesting++;
+      } else if (code === 125) { // '}'
+        this.json_nesting--;
+      } else if (code === 34) { // '"'
+        this.in_json_string = true;
+      }
+    }
+    this.buf += String.fromCharCode(code);
+    if (this.json_nesting === 0) {
+      try {
+        this._html_data(JSON.parse(this.buf));
+      } catch (e) {
+        // ignore error
+      }
+      this.partial_match = 0;
+      this.process = this._html_skip;
+      return this.decoder.position();
+    }
+  }
+  return chunk.length;
+};
+
+
+
+HtmlMotif.prototype._html_hidden_input = function (name, value) {
+  // other unused data fields: name, combinedbloack, nmotifs, motifblock_, pssm_, BLOCKS_
+  if (name === "version") {
+
+  } else if (name === "alphabet") {
+
+  } else if (name === "strands") {
+
+  } else if (name === "bgfreq") {
+
+  } else if (name.lastIndexOf("pspm", 0) === 0) {
+    console.log(value);
+  }
+};
+
+HtmlMotif.prototype._html_data = function (data) {
+  console.log(JSON.stringify(data));
+};
+
+HtmlMotif.prototype.process_chunk = function (chunk) {
+  "use strict";
+  var offset, consumed;
+  offset = 0;
+  while (offset < chunk.length) {
+    consumed = this.process(chunk.subarray(offset));
+    if (consumed < 0) throw new Error("Can not consume a negative amount!");
+    offset += consumed;
+  }
+};
+
+HtmlMotif.prototype.process_end = function() {
+  "use strict";
+};
+
+HtmlMotif.prototype.process_blob = function (blob, offset, chunk_size) {
+  "use strict";
+  var reader, me, alphabet, had_error;
+  if (this.give_up) return;
+  // set default parameter values
+  if (typeof offset === "undefined") offset = 0;
+  if (typeof chunk_size === "undefined") chunk_size = 1 << 12;
+  // update the progress
+  if (offset === 0 && typeof this.handler.begin == "function")
+    this.handler.begin(blob.size);
+  if (typeof this.handler.progress == "function")
+    this.handler.progress(offset / blob.size);
+  // setup the reader
+  me = this; // so we can access 'this' inside the closure
+  reader = new FileReader();
+  reader.onload = function(evt) {
+    if (this.give_up) return;
+    try {
+      // process the loaded chunk
+      me.process_chunk(new Uint8Array(reader.result));
+    } catch (e) {
+      //if (typeof this.handler.end == "function") this.handler.end(true);
+      throw e;
+    }
+    if ((offset + chunk_size) >= blob.size) {
+      me.process_end();
+      if (typeof me.handler.progress == "function") me.handler.progress(1.0);
+      if (typeof me.handler.end == "function") me.handler.end(false);
+    } else {
+      // start loading the next chunk
+      me.process_blob(blob, offset + chunk_size, chunk_size);
+    }
+  };
+  // read the next chunk
+  reader.readAsArrayBuffer(blob.slice(offset, offset + chunk_size));
+};
+
+HtmlMotif.prototype.cancel = function () {
+  "use strict";
+  this.give_up = true;
+  this.handler = {};
+};
