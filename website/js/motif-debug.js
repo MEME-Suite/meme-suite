@@ -328,7 +328,9 @@ var HtmlMotif = function (handler, options) {
   this.input_hidden = false;
   this.input_name = "";
   this.input_value = "";
-  this.tags = { }; // lookup for html tags, set below.
+  this.info = {};
+  this.motif = {};
+  this.tags = {}; // lookup for html tags, set below.
   this.tag = null; // current tag
   tag_names = [ //TODO add HTML5 tag names
     "a", "abbr", "acronym", "address", "applet", "area", "b", "base",
@@ -680,18 +682,18 @@ HtmlMotif.prototype._html_comment = function (chunk) {
   return chunk.length;
 };
 
-HtmlMotif.prototype._html_json = function (chunk, end) {
+HtmlMotif.prototype._html_jsonvar = function (chunk, end) {
   "use strict";
   var search, match;
-  if (typeof this._html_json.json_search === "undefined") {
-    this._html_json.json_search = new BMSearchArray("@JSON_VAR");
+  if (typeof this._html_jsonvar.json_search === "undefined") {
+    this._html_jsonvar.json_search = new BMSearchArray("@JSON_VAR");
   }
-  search = this._html_json.json_search;
+  search = this._html_jsonvar.json_search;
   match =  search.indexIn(chunk, -this.partial_match2);
   this.partial_match2 = 0;
   if (match != null) {
     if (match.complete) {
-      this.process = this._html_json_match;
+      this.process = this._html_jsonvar_match;
       return match.index + search.length();
     } else if (!end) {
       this.partial_match2 = chunk.length - match.index;
@@ -700,11 +702,11 @@ HtmlMotif.prototype._html_json = function (chunk, end) {
   return null;
 };
 
-HtmlMotif.prototype._html_json_match = function (chunk) {
+HtmlMotif.prototype._html_jsonvar_match = function (chunk) {
   "use strict";
   // check for whitespace
   if (chunk[0] == 32 || (chunk[0] >= 9 && chunk[0] <= 13)) {
-    this.process = this._html_json_var1;
+    this.process = this._html_json_start;
   } else {
     this.process = this._html_skip;
   }
@@ -723,7 +725,7 @@ HtmlMotif.prototype._html_skip = function (chunk) {
     // the first character is different. If I was working with two strings
     // that started the same I would have to do this in a more careful way.
     if (this.tag.script && match.index > 0) {
-      alt_exit = this._html_json(chunk.subarray(0, match.index), true);
+      alt_exit = this._html_jsonvar(chunk.subarray(0, match.index), true);
       if (alt_exit != null) return alt_exit;
     }
     if (match.complete) {
@@ -733,7 +735,7 @@ HtmlMotif.prototype._html_skip = function (chunk) {
       this.partial_match = chunk.length - match.index;
     }
   } else if (this.tag.script) {
-    alt_exit = this._html_json(chunk, false);
+    alt_exit = this._html_jsonvar(chunk, false);
     if (alt_exit != null) return alt_exit;
   }
   return chunk.length;
@@ -752,24 +754,25 @@ HtmlMotif.prototype._html_skip_match = function (chunk) {
   return 0;
 };
 
-HtmlMotif.prototype._html_json_var1 = function (chunk) {
+HtmlMotif.prototype._html_json_start = function (chunk) {
   "use strict";
   var i;
   // skip until '{'
   for (i = 0; i < chunk.length; i++) {
-    if (chunk[i] === 123) break;
+    if (chunk[i] === 123) {
+      this.decoder.reset();
+      this.buf = "";
+      this.in_json_string = false;
+      this.in_json_escape = false;
+      this.json_nesting = 0;
+      this.process = this._html_json;
+      return i; 
+    }
   }
-  if (i >= chunk.length) return chunk.length; // no '{' found
-  this.decoder.reset();
-  this.buf = "";
-  this.in_json_string = false;
-  this.in_json_escape = false;
-  this.json_nesting = 0;
-  this.process = this._html_json_var2;
-  return i; 
+  return chunk.length; // no '{' found
 };
 
-HtmlMotif.prototype._html_json_var2 = function (chunk) {
+HtmlMotif.prototype._html_json = function (chunk) {
   "use strict";
   var code;
   this.decoder.set_source(chunk);
@@ -811,22 +814,256 @@ HtmlMotif.prototype._html_json_var2 = function (chunk) {
 
 
 HtmlMotif.prototype._html_hidden_input = function (name, value) {
-  // other unused data fields: name, combinedbloack, nmotifs, motifblock_, pssm_, BLOCKS_
+  "use strict";
+  var parts, freqs, letters, i, j, sum, lines, index, is_pssm, keyvals, key, num, matrix;
+  // other unused data fields: name, combinedbloack, nmotifs, motifblock_, BLOCKS_
   if (name === "version") {
-
+    if ((parts = /(?:^|\s)MEME\s+version\s+(\d+(?:\.\d+){0,2})(?:\s|$)/.exec(value)) != null) {
+      this.info["version"] = parts[1];
+    } else {
+      throw new Error("Bad version value.");
+    }
   } else if (name === "alphabet") {
-
+    if (typeof this.info["version"] !== "string") throw new Error("Expected version before alphabet");
+    if (value == "ACGT" || value === "ACDEFGHIKLMNPQRSTVWY") {
+      this.info["alphabet"] = value;
+    } else {
+      throw new Error("Bad alphabet value.");
+    }
   } else if (name === "strands") {
-
+    if (typeof this.info["version"] !== "string") throw new Error("Expected version before strands");
+    if (typeof this.info["alphabet"] !== "string") throw new Error("Expected alphabet before strands");
+    if (this.info["alphabet"] === "ACGT") {
+      if (value == "+ -") { // DREME HTML does this though it was probably intended to copy MEME
+        this.info["strands"] = "both";
+      } else if (value === "both" || value === "forward") {
+        this.info["strands"] = value;
+      } else {
+        throw new Error("DNA motifs must have 'both', 'forward' or '+ -' for strands");
+      }
+    } else {
+      if (value !== "none") {
+        throw new Error("Protein motifs must have 'none' value for strands.");
+      }
+    }
   } else if (name === "bgfreq") {
-
-  } else if (name.lastIndexOf("pspm", 0) === 0) {
-    console.log(value);
+    if (typeof this.info["version"] !== "string") throw new Error("Expected version before bgfreq");
+    if (typeof this.info["alphabet"] !== "string") throw new Error("Expected alphabet before bgfreq");
+    if (typeof this.info["strands"] !== "string") throw new Error("Expected strands before bgfreq");
+    letters = this.info["alphabet"];
+    if ((parts = value.match(/\S+/g)) === null || parts.length !== (2 * letters.length)) {
+      throw new Error("Incorrect number of parts in bgfreq.");
+    }
+    freqs = [];
+    sum = 0.0;
+    for (i = 0; i < letters.length; i++) {
+      if (letters.charAt(i) !== parts[i*2]) {
+        throw new Error("Expected bgfreq alphabet letter " + letters.charAt(i) +
+            " but got \"" + parts[i*2] + "\".");
+      }
+      if (!/^\d(?:\.\d+)?(?:[eE]\d+)?$/.test(parts[i*2 + 1])) {
+        throw new Error("Expected bgfreq probability for letter " + 
+            letter.charAt(i) + " but got \"" + parts[i*2 + 1] + "\".");
+      }
+      freqs[i] = +parts[i*2 + 1];
+      if (freqs[i] > 1.0) {
+        throw new Error("Expected bgfreq probability for letter " + 
+            letter.charAt(i) + " but got " + freqs[i] + " which is out of range.");
+      }
+      sum += freqs[i];
+    }
+    if (Math.abs(sum - 1.0) > 0.01) {
+      throw new Error("Probabilities in bgfreq don't sum to 1.0");
+    }
+    this.info["background"] = freqs;
+    if (typeof this.handler.meta == "function") {
+      this.handler.meta(this.info);
+    }
+  } else if (name.lastIndexOf("motifname", 0) === 0) {
+    if (typeof this.info["version"] !== "string") throw new Error("Expected version before matrix");
+    if (typeof this.info["alphabet"] !== "string") throw new Error("Expected alphabet before matrix");
+    if (typeof this.info["strands"] !== "string") throw new Error("Expected strands before matrix");
+    if (!(this.info["background"] != null && this.info["background"] instanceof Array)) {
+      throw new Error("Expected bgfreq before matrix");
+    }
+    index = name.substring(9);
+    // if this is a new motif then report the previous one
+    if (typeof this.motif["index"] !== "string") {
+      // no previous motif
+      this.motif = {"index": index};
+    } else if (this.motif["index"] !== index) {
+      // TODO generate pssm when missing (from DREME)
+      if (typeof this.motif["id"] !== "string") {
+        this.motif["id"] = this.motif["index"];
+      }
+      // report previous motif
+      if (typeof this.handler.motif == "function") {
+        this.handler.motif(this.motif);
+      }
+      this.motif = {"index": index};
+    }
+    this.motif["id"] = value;
+  } else if ((is_pssm = (name.lastIndexOf("pssm", 0) === 0)) || name.lastIndexOf("pspm", 0) === 0) {
+    if (typeof this.info["version"] !== "string") throw new Error("Expected version before matrix");
+    if (typeof this.info["alphabet"] !== "string") throw new Error("Expected alphabet before matrix");
+    if (typeof this.info["strands"] !== "string") throw new Error("Expected strands before matrix");
+    if (!(this.info["background"] != null && this.info["background"] instanceof Array)) {
+      throw new Error("Expected bgfreq before matrix");
+    }
+    index = name.substring(4);
+    // if this is a new motif then report the previous one
+    if (typeof this.motif["index"] !== "string") {
+      // no previous motif
+      this.motif = {"index": index};
+    } else if (this.motif["index"] !== index) {
+      // TODO generate pssm when missing (from DREME)
+      if (typeof this.motif["id"] !== "string") {
+        this.motif["id"] = this.motif["index"];
+      }
+      // report previous motif
+      if (typeof this.handler.motif == "function") {
+        this.handler.motif(this.motif);
+      }
+      this.motif = {"index": index};
+    }
+    if (typeof this.motif[(is_pssm ? "psm" : "pwm")] !== "undefined") {
+      throw new Error("Already seen " + (is_pssm ? "PSSM" : "PSPM") + " for this motif.");
+    }
+    // split into lines
+    if ((lines = value.match(/[^\r\n]+/g)) == null) lines = [];
+    // filter out lines of only space
+    lines = lines.filter(function(item) {return /\S+/.test(item);});
+    if (lines.length < 2) {
+      throw new Error("Insufficient lines to define a motif.");
+    }
+    // check first line
+    if (is_pssm) {
+      if (!/^\s*log-odds\s+matrix:/.test(lines[0])) {
+        throw new Error("First line of PSSM should begin with \"log-odds matrix:\"");
+      }
+    } else {
+      if (!/^\s*letter-probability\s+matrix:/.test(lines[0])) {
+        throw new Error("First line of PSPM should begin with \"letter-probability matrix:\"");
+      }
+    }
+    // get values out of first line
+    keyvals = lines[0].substring(lines[0].indexOf(":")).match(/[a-zA-Z]+\s*=\s*[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g);
+    if (keyvals != null) {
+      for (i = 0; i < keyvals.length; i++) {
+        parts = /([a-zA-Z]+)\s*=\s*([\d\.eE+-]+)/.exec(keyvals[i]);
+        key = parts[1];
+        num = +parts[2];
+        if (key == "alength") {
+          if (num != this.info["alphabet"].length) {
+            throw new Error("Matrix header value 'alength' does not match alphabet.");
+          }
+        } else if (key == "w") {
+          if (num % 1 !== 0) {
+            throw new Error("Matrix header value 'w' should be a whole number.");
+          }
+          if (num != (lines.length - 1)) {
+            throw new Error("Matrix header value 'w' does not match the number of remaining non-empty lines.");
+          }
+          if (typeof this.motif["len"] === "number") {
+            if (this.motif["len"] !== num) {
+              throw new Error("Matrix header value 'w' does not match previously read values.");
+            }
+          } else {
+            this.motif["len"] = num;
+          }
+        } else if (key == "nsites") {
+          // for some reason lost in the mysts of time we allow non-integers here
+          if (typeof this.motif["nsites"] === "number") {
+            if (this.motif["nsites"] !== num) {
+              throw new Error("Matrix header value 'nsites' does not match previously read values.");
+            }
+          } else {
+            this.motif["nsites"] = num;
+          }
+        } else if (key == "E") {
+          if (typeof this.motif["evalue"] === "number") {
+            if (this.motif["evalue"] !== num) {
+              throw new Error("Matrix header value 'E' does not match previously read values.");
+            }
+          } else {
+            this.motif["evalue"] = num;
+          }
+        }
+      }
+    }
+    // now read the grid of numbers
+    matrix = [];
+    for (i = 1; i < lines.length; i++) {
+      parts = lines[i].match(/\S+/g);
+      if (parts == null || parts.length != this.info["alphabet"].length) {
+        throw new Error("Matrix row does not have enough entries for the alphabet.");
+      }
+      sum = 0;
+      for (j = 0; j < parts.length; j++) {
+        if (!/[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/.test(parts[j])) {
+          throw new Error("Matrix row contains an entry \"" + parts[j] + "\" that is not a number.");
+        }
+        num = +parts[j];
+        if (!is_pssm) {
+          if (num < 0 || num > 1) {
+            throw new Error("Matrix row for PSPM contains an entry that is not a probability.");
+          }
+          sum += num;
+        }
+        parts[j] = num;
+      }
+      if (!is_pssm && Math.abs(sum - 1.0) > 0.00001) { // the output uses 6 digits of precision
+        throw new Error("Matrix row for PSPM does not sum to 1.");
+      }
+      matrix[i-1] = parts;
+    }
+    if (typeof this.motif["len"] !== "number") {
+      this.motif["len"] = matrix.length;
+    }
+    // store
+    if (is_pssm) {
+      this.motif["psm"] = matrix;
+    } else {
+      this.motif["pwm"] = matrix;
+    }
+    // now if we have both then report the motif
+    if (typeof this.motif["psm"] !== "undefined" && typeof this.motif["pwm"] !== "undefined") {
+      //TODO check things
+      if (typeof this.motif["id"] !== "string") {
+        this.motif["id"] = this.motif["index"];
+      }
+      // report motif
+      if (typeof this.handler.motif == "function") {
+        this.handler.motif(this.motif);
+      }
+      this.motif = {};
+    }
+  } else if (name === "nmotifs") {
+    console.log("# motifs: " + value);
   }
 };
 
 HtmlMotif.prototype._html_data = function (data) {
-  console.log(JSON.stringify(data));
+  "use strict";
+  var motifs, i, motif;
+  console.log("Got data");
+
+  if (typeof this.handler.meta == "function") {
+    this.handler.meta({
+      "version": data["version"], 
+      "alphabet": data["alphabet"]["symbols"], 
+      "strands": data["alphabet"]["strands"],
+      "background": data["alphabet"]["freqs"]
+    });
+  }
+
+  if (typeof this.handler.motif == "function") {
+    motifs = data["motifs"];
+    for (i = 0; i < motifs.length; i++) {
+      motif = motifs[i];
+      this.handler.motif(motif);
+    }
+  }
 };
 
 HtmlMotif.prototype.process_chunk = function (chunk) {
@@ -842,6 +1079,17 @@ HtmlMotif.prototype.process_chunk = function (chunk) {
 
 HtmlMotif.prototype.process_end = function() {
   "use strict";
+  if (typeof this.motif["index"] !== "undefined") {
+    //TODO check everything set properly
+    if (typeof this.motif["id"] !== "string") {
+      this.motif["id"] = this.motif["index"];
+    }
+    // report motif
+    if (typeof this.handler.motif == "function") {
+      this.handler.motif(this.motif);
+    }
+    this.motif = {};
+  }
 };
 
 HtmlMotif.prototype.process_blob = function (blob, offset, chunk_size) {
