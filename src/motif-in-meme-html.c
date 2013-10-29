@@ -751,7 +751,8 @@ void meme_motif_intro(CTX_T *ctx, const char *intro) {
   if (regexec_or_die("motif intro", &(ctx->re.motif_name), intro, 4, matches, 0)) {
     set_motif_id(intro+(matches[2].rm_so), 
         matches[2].rm_eo - matches[2].rm_so, ctx->mscope.motif);
-    set_motif_id2("", 0, ctx->mscope.motif);
+    // DREME html motifs don't have this section so we assume it's MEME
+    set_motif_id2("MEME", 4, ctx->mscope.motif);
     set_motif_strand('+', ctx->mscope.motif);
     ctx->mscope.has_name = TRUE;
   } else {
@@ -764,7 +765,8 @@ void meme_motif_intro(CTX_T *ctx, const char *intro) {
  ****************************************************************************/
 void meme_motif_name(CTX_T *ctx, const char *motif_name) {
   set_motif_id(motif_name, strlen(motif_name), ctx->mscope.motif);
-  set_motif_id2("", 0, ctx->mscope.motif);
+  // MEME html motifs don't have this section so we assume it's DREME
+  set_motif_id2("DREME", 5, ctx->mscope.motif);
   set_motif_strand('+', ctx->mscope.motif);
   ctx->mscope.has_name = TRUE;
 }

@@ -176,10 +176,15 @@
         <xsl:value-of select="@seq"/>
       </xsl:otherwise>
     </xsl:choose>
-    <xsl:if test="@alt">
-      <xsl:text> </xsl:text>
-      <xsl:value-of select="@alt"/>
-    </xsl:if>
+    <xsl:choose>
+      <xsl:when test="@alt">
+        <xsl:text> </xsl:text>
+        <xsl:value-of select="@alt"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:text> DREME</xsl:text>
+      </xsl:otherwise>
+    </xsl:choose>
     <xsl:text>&nl;&nl;</xsl:text>
     <xsl:variable name="spaces" select="'          '"/>
     <xsl:text>#             Word    RC Word        Pos        Neg    P-value    E-value&nl;</xsl:text>

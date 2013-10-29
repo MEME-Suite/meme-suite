@@ -449,13 +449,13 @@ void print_results(
   /* print the results for the model as a whole */
   fprintf(
     outfile,
-    "\n\n%s\nMOTIF%3d\twidth = %4d   sites = %3d   ",
+    "\n\n%s\nMOTIF %2d MEME\twidth = %3d  sites = %3d  ",
     stars, model->imotif, w, nsites_dis
   );
 
   fprintf(
     outfile,
-    "llr = %.0f   E-value = %3.1fe%+04.0f\n%s\n",
+    "llr = %.0f  E-value = %3.1fe%+04.0f\n%s\n",
     model->llr, m2, e2, stars
   );
 

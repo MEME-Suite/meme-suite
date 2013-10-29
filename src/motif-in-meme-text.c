@@ -843,6 +843,9 @@ static BOOLEAN_T state_in_motif(MTEXT_T *parser, const char *line) {
       // copy of the second id
       set_motif_id2(substr+(matches[1].rm_so), matches[1].rm_eo - matches[1].rm_so, motif);
       substr = substr+(matches[1].rm_eo);
+    } else if (parser->fscope.is_html) {
+      // only really old MEME html files
+      set_motif_id2("MEME", 4, motif);
     }
     // should I bother with the key/value arguments?
   } else if (regexec_or_die("motif pspm", &(parser->re.motif_pspm), line, 2, matches, 0)) {
