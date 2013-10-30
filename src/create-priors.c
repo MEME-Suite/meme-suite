@@ -28,7 +28,7 @@ typedef struct options {
   BOOLEAN_T allow_clobber;
   double alpha;
   double beta;
-  size_t est_size;
+  size_t seq_size;
   size_t num_bins;
   char *command_line;
   char *output_dirname;
@@ -54,7 +54,7 @@ static void process_command_line(
     {"alpha", REQUIRED_VALUE},
     {"beta", REQUIRED_VALUE},
     {"bigiwg", NO_VALUE},
-    {"est-seq-size", REQUIRED_VALUE},
+    {"seq-size", REQUIRED_VALUE},
     {"num-bins", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
@@ -68,13 +68,12 @@ static void process_command_line(
 
   // Define the usage message.
   options->usage =
-    "USAGE: create-priors [options] <wiggle file>\n"
+    "USAGE: create-priors [options] --seq-size <size> <wiggle file>\n"
     "\n"
     "   Options:\n"
     "     --alpha <double> (default 1.0)\n"
     "     --beta <double> (default 10000.0)\n"
     "     --bigwig\n"
-    "     --est-seq-size <postive integer>\n"
     "     --num-bins <int> (default 100)\n"
     "     --o <output dir> (default=createpriors_out)\n"
     "     --oc <output dir> (default=createpriors_out)\n"
@@ -87,7 +86,7 @@ static void process_command_line(
   options->allow_clobber = TRUE;
   options->alpha = 1.0;
   options->beta = 10000.0;
-  options->est_size = 0;
+  options->seq_size = -1;
   options->num_bins = 100;
   options->output_dirname = "create-priors_out";
   options->output_bigwig = FALSE;
@@ -122,8 +121,8 @@ static void process_command_line(
     else if (strcmp(option_name, "bigwig") == 0){
       options->output_bigwig = TRUE;
     }
-    else if (strcmp(option_name, "est-seq-size") == 0){
-      options->est_size = strtol(option_value, NULL, 10);
+    else if (strcmp(option_name, "seq-size") == 0){
+      options->seq_size = strtol(option_value, NULL, 10);
     }
     else if (strcmp(option_name, "num-bins") == 0) {
       options->num_bins = strtol(option_value, NULL, 10);
@@ -149,6 +148,13 @@ static void process_command_line(
     }
   }
 
+  if (options->seq_size <= 0) {
+    die(
+      "The estimated sequence size must be set to a\n"
+      "value greater than 0 using the --seq-size flag\n"
+    );
+  }
+
   // Record the command line
   options->command_line = get_command_line(argc, argv);
 
@@ -170,24 +176,77 @@ static double score_to_prior_transform(
   return (y_i - y_min) * (1.0 - a) / (y_max - y_min) + a;
 }
 
+static double sum_priors(
+  WIGGLE_READER_T *reader,
+  double y_min,
+  double y_max,
+  double y_median,
+  size_t covered_sequence,
+  size_t seq_size,
+  double beta
+) {
+
+  char *chrom = NULL;
+  size_t start = 0;
+  size_t step = 0;
+  size_t span = 0;
+  size_t chrom_max_position = 0;
+  double value = NaN();
+  double prior_sum = 0.0;
+
+  reset_wiggle_reader(reader);
+  INPUT_FMT_T format = INVALID_FMT;
+
+  // Loop over all sequences
+  while (go_to_next_sequence_in_wiggle(reader) == TRUE) {
+
+    // Loop over all positions in the sequence
+    while (
+      get_next_data_block_from_wiggle(
+        reader,
+        &chrom,
+        &start,
+        &step,
+        &span,
+        &value
+      ) == TRUE
+    ) {
+      double prior = score_to_prior_transform(value, y_min, y_max, seq_size, beta);
+      prior_sum += (span * prior);
+    }
+  }
+
+  // Adjust for positions with no data
+  double median_prior = score_to_prior_transform(
+    y_median, 
+    y_min,
+    y_max,
+    seq_size,
+    beta
+  );
+  prior_sum += (seq_size - covered_sequence) * median_prior;
+
+  return prior_sum;
+}
+
 static double score_sum_to_prior_sum(
   double score_sum,
   double y_min,
   double y_max,
   double y_median,
   size_t covered_sequence,
-  size_t est_sequence_size,
+  size_t seq_size,
   double beta
 ) {
 
-  y_min = 0.0; // Deliberately overridding y_min
-  double a = (beta - 1.0) / (est_sequence_size - 1);
+  y_min = 0.0; // Deliberately overriding y_min
+  double a = (beta - 1.0) / (seq_size - 1);
 
   double prior_sum = score_to_prior_transform(
     score_sum, 
     y_min, 
     y_max, 
-    est_sequence_size,
+    seq_size,
     beta
   );
   // The score_to_prior_transform() is actually affine
@@ -202,34 +261,26 @@ static double score_sum_to_prior_sum(
     y_median, 
     y_min,
     y_max,
-    est_sequence_size,
+    seq_size,
     beta
   );
-  prior_sum += (est_sequence_size - covered_sequence) * median_prior;
-  // The score_to_prior_transform() is actually affine
-  // not linear, so we need to add (n - 1) copies
-  // of the constant a and subtract (n - 1) copies of
-  // the y_min terms. 
-  prior_sum += ((est_sequence_size - covered_sequence - 1) * a);
-  prior_sum -= ((est_sequence_size - covered_sequence - 1) * (1 - a) * y_min) / (y_max - y_min);
+  prior_sum += (seq_size - covered_sequence) * median_prior;
 
   return prior_sum;
 }
 
-static void get_wiggle_info(
+static void get_score_stats(
   WIGGLE_READER_T *reader,
   double* min_value,   // Smallest value in wiggle file, OUT
   double* max_value,   // Largest value in wiggile file, OUT
   double* median_value,// Median of values in wiggle file, OUT
-  double* total_score, // Sum of scores
-  size_t* seq_covered, // Number of postions covered by wiggle file, OUT
-  size_t* est_seq_size  // Estmated size of underlying sequences, OUT
+  double* score_sum, // Sum of scores
+  size_t* seq_covered  // Number of postions covered by wiggle file, OUT
 ) {
 
   *min_value = DBL_MAX;
   *max_value = -DBL_MAX;
   *seq_covered = 0;
-  *est_seq_size = 0;
 
   char *chrom = NULL;
   size_t start = 0;
@@ -264,9 +315,8 @@ static void get_wiggle_info(
       if (value >= *max_value) {
         *max_value = value;
       }
-      *total_score += (span * value);
-      chrom_max_position = start + span - 1;
       *seq_covered += span;
+      *score_sum += (span * value);
       int i;
       for (i = 0; i < span; ++i) {
         // Sample the score at each position in the span
@@ -274,9 +324,6 @@ static void get_wiggle_info(
       }
 
     }
-
-    *est_seq_size += chrom_max_position;
-
   }
 
   size_t num_samples = get_reservoir_num_samples_retained(sampler);
@@ -292,7 +339,6 @@ static void get_wiggle_info(
 static void write_prior_dist(
   const char *output_dir,
   size_t seq_length,
-  size_t num_priors,
   double min_prior,
   double max_prior,
   double median_prior,
@@ -310,11 +356,14 @@ static void write_prior_dist(
   fprintf(dist_out, "%g\n", max_prior);
   fprintf(dist_out, "%g\n", median_prior);
   size_t dist_index = 0;
+  double sum = 0.0;
   for (dist_index = 0; dist_index < num_bins; ++dist_index) {
     // Print normalized bin counts
     prior_dist[dist_index] /= seq_length;
+    sum += prior_dist[dist_index];
     fprintf(dist_out, "%g\n", prior_dist[dist_index]);
   }
+  fprintf(stderr, "Sum of prior distribution = %g\n", sum);
   fclose(dist_out);
   myfree(prior_dist_path);
 }
@@ -375,6 +424,7 @@ static void create_priors(
   size_t step = 0;
   size_t span = 0;
   double value = NaN();
+  double sum_normalized_priors = 0.0;
   
   reset_wiggle_reader(reader);
   INPUT_FMT_T format = INVALID_FMT;
@@ -434,17 +484,18 @@ static void create_priors(
 
       prior = score_to_prior_transform(value, min_value, max_value, seq_length, beta);
       normalized_prior = (prior * beta) / sum_priors;
+      sum_normalized_priors += (span * normalized_prior);
 
       // Update prior distribution
       size_t dist_index = raw_to_scaled(normalized_prior, 1, scale, offset);
-      ++prior_dist[dist_index];
+      prior_dist[dist_index] += span;
       num_priors += span;
 
       if (format == VAR_WIGGLE_FMT) {
-        fprintf(wig_out, "%zd %0.10lf\n", start, normalized_prior);
+        fprintf(wig_out, "%zd %g\n", start, normalized_prior);
       }
       else if (get_wiggle_format(reader) == FIXED_WIGGLE_FMT) {
-        fprintf(wig_out, "%0.10lf\n", normalized_prior);
+        fprintf(wig_out, "%g\n", normalized_prior);
       }
       else {
         die("Found unrecongized wiggle format when writing priors\n");
@@ -470,8 +521,11 @@ static void create_priors(
   size_t num_missing = seq_length - num_priors;
   if (num_missing) {
     prior_dist[dist_index] += num_missing;
-    num_priors += span;
+    num_priors += num_missing;
+    sum_normalized_priors += (num_missing * median_normalized_prior);
   }
+
+  fprintf(stderr, "Sum of normalized priors = %g\n", sum_normalized_priors);
 
 
   fclose(wig_out);
@@ -485,7 +539,6 @@ static void create_priors(
   write_prior_dist(
     output_dir,
     seq_length,
-    num_priors,
     min_normalized_prior,
     max_normalized_prior,
     median_normalized_prior,
@@ -542,59 +595,52 @@ int main(int argc, char *argv[]) {
   double min_value = NaN();
   double max_value = NaN();
   double median_value = NaN();
-  double total_score = 0.0;
+  double score_sum = 0.0;
   size_t seq_covered = 0;
-  size_t est_sequence_size = 0;
   size_t step_size = 0;
 
   // To calculate the prior_sum we need range information and an estimate of
   // the size of the full sequences.
-  get_wiggle_info(
+  get_score_stats(
     reader, 
     &min_value, 
     &max_value,
     &median_value,
-    &total_score,
-    &seq_covered,
-    &est_sequence_size
+    &score_sum,
+    &seq_covered
   );
 
   if (max_value <= 0.0) {
     die("The maximum observed score was 0.0. Unable to compute priors\n");
   }
 
-  // If est-seq-size option has been set, override the estimate we just calculated
-  // with the value provided by the user
-  if (options.est_size > 0) {
-    est_sequence_size = options.est_size;
-  }
-
+  // Convert the sum of scores into the sum of priors
   double prior_sum = 
     score_sum_to_prior_sum(
-      total_score,
+      score_sum,
       min_value,
       max_value,
       median_value,
       seq_covered,
-      est_sequence_size,
+      options.seq_size,
       options.beta
     );
 
   fprintf(
     stderr,
-    "The estimated sequence size is %zd bases.\n"
+    "Sequence size is %zd bases.\n"
     "Scores were observed for %zd bases.\n"
-    "The minimum score is %f\n"
-    "The median score is %f\n"
-    "The maximum score is %f\n"
-    "The score sum is %f\n"
-    "The prior sum is %f\n",
-    est_sequence_size,
+    "Minimum score is %g\n"
+    "Median score is %g\n"
+    "Maximum score is %g\n"
+    "Sum of scores is %g\n"
+    "Sum of un-normalized priors is %g\n",
+    options.seq_size,
     seq_covered,
     min_value,
     median_value,
     max_value,
-    total_score,
+    score_sum,
     prior_sum
   );
 
@@ -604,7 +650,7 @@ int main(int argc, char *argv[]) {
     min_value, 
     max_value, 
     median_value,
-    est_sequence_size, 
+    options.seq_size, 
     options.num_bins,
     prior_sum,
     options.alpha, 
