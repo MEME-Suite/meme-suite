@@ -136,6 +136,7 @@
         <include name="doc/examples/*.seq"/>
         <include name="doc/examples/*.meme-io"/>
         <include name="doc/examples/*/*.*"/>
+        <include name="doc/examples/*/**/*.*"/>
       </fileset>
     </war>
   </target>
