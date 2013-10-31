@@ -888,21 +888,9 @@ HtmlMotif.prototype._html_hidden_input = function (name, value) {
     }
     index = name.substring(9);
     // if this is a new motif then report the previous one
-    if (typeof this.motif["index"] !== "string") {
-      // no previous motif
-      this.motif = {"index": index};
-    } else if (this.motif["index"] !== index) {
-      // TODO generate pssm when missing (from DREME)
-      if (typeof this.motif["id"] !== "string") {
-        this.motif["id"] = this.motif["index"];
-      }
-      // report previous motif
-      if (typeof this.handler.motif == "function") {
-        this.handler.motif(this.motif);
-      }
-      this.motif = {"index": index};
-    }
+    this._report_motif(index);
     this.motif["id"] = value;
+    this.motif["alt"] = "DREME"; // only DREME motifs have this section
   } else if ((is_pssm = (name.lastIndexOf("pssm", 0) === 0)) || name.lastIndexOf("pspm", 0) === 0) {
     if (typeof this.info["version"] !== "string") throw new Error("Expected version before matrix");
     if (typeof this.info["alphabet"] !== "string") throw new Error("Expected alphabet before matrix");
@@ -912,20 +900,7 @@ HtmlMotif.prototype._html_hidden_input = function (name, value) {
     }
     index = name.substring(4);
     // if this is a new motif then report the previous one
-    if (typeof this.motif["index"] !== "string") {
-      // no previous motif
-      this.motif = {"index": index};
-    } else if (this.motif["index"] !== index) {
-      // TODO generate pssm when missing (from DREME)
-      if (typeof this.motif["id"] !== "string") {
-        this.motif["id"] = this.motif["index"];
-      }
-      // report previous motif
-      if (typeof this.handler.motif == "function") {
-        this.handler.motif(this.motif);
-      }
-      this.motif = {"index": index};
-    }
+    this._report_motif(index);
     if (typeof this.motif[(is_pssm ? "psm" : "pwm")] !== "undefined") {
       throw new Error("Already seen " + (is_pssm ? "PSSM" : "PSPM") + " for this motif.");
     }
@@ -1027,19 +1002,35 @@ HtmlMotif.prototype._html_hidden_input = function (name, value) {
       this.motif["pwm"] = matrix;
     }
     // now if we have both then report the motif
-    if (typeof this.motif["psm"] !== "undefined" && typeof this.motif["pwm"] !== "undefined") {
-      //TODO check things
-      if (typeof this.motif["id"] !== "string") {
-        this.motif["id"] = this.motif["index"];
-      }
-      // report motif
-      if (typeof this.handler.motif == "function") {
-        this.handler.motif(this.motif);
-      }
-      this.motif = {};
+    if (typeof this.motif["psm"] !== "undefined" &&
+        typeof this.motif["pwm"] !== "undefined") {
+      this._report_motif();
     }
   } else if (name === "nmotifs") {
     console.log("# motifs: " + value);
+  }
+};
+
+HtmlMotif.prototype._report_motif = function(new_index) {
+  if (typeof new_index !== "string") new_index = null;
+  if (typeof this.motif["index"] !== "string") {
+    // no motif to report
+    if (new_index != null) this.motif = {"index": new_index};
+  } else if (this.motif["index"] !== new_index) {
+    //TODO check things, generate psm when missing?
+    if (typeof this.motif["id"] !== "string") {
+      this.motif["id"] = this.motif["index"];
+      this.motif["alt"] = "MEME";
+    }
+    // report motif
+    if (typeof this.handler.motif == "function") {
+      this.handler.motif(this.motif);
+    }
+    if (new_index != null) {
+      this.motif = {"index": new_index};
+    } else {
+      this.motif = {};
+    }
   }
 };
 
@@ -1080,21 +1071,249 @@ HtmlMotif.prototype.process_chunk = function (chunk) {
 HtmlMotif.prototype.process_end = function() {
   "use strict";
   if (typeof this.motif["index"] !== "undefined") {
-    //TODO check everything set properly
-    if (typeof this.motif["id"] !== "string") {
-      this.motif["id"] = this.motif["index"];
-    }
-    // report motif
-    if (typeof this.handler.motif == "function") {
-      this.handler.motif(this.motif);
-    }
-    this.motif = {};
+    this._report_motif();
   }
 };
 
-HtmlMotif.prototype.process_blob = function (blob, offset, chunk_size) {
+var TextMotif = function(handler, options) {
   "use strict";
-  var reader, me, alphabet, had_error;
+  this.handler = handler;
+};
+
+TextMotif.prototype.process_chunk = function(chunk) {
+  "use strict";
+
+};
+
+TextMotif.prototype.process_end = function() {
+  "use strict";
+
+};
+
+var XmlMotif = function(handler, options) {
+  "use strict";
+  this.handler = handler;
+  this.version = null;
+  this.alphabet = null;
+  this.strands = null;
+  this.background = null;
+};
+
+XmlMotif.prototype._meme_alphabet_array = function (doc, node, id_order, isPWA) {
+  "use strict";
+  var i, query, num, sum, array;
+  sum = 0;
+  array = [];
+  for (i = 0; i < id_order.length; i++) {
+    query = doc.evaluate("value[@letter_id = '" + 
+        id_order[i] + "']", node, null, XPathResult.STRING_TYPE, null);
+    if (!/^[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(query.stringValue)) {
+      throw new Error("MEME alphabet_array contains a value that is not a number \"" + query.stringValue + "\".");
+    }
+    num = +query.stringValue;
+    if (isPWA) {
+      if (num < 0 || num > 1) {
+        throw new Error("MEME alphabet_array contains a value that is not a probability.");
+      }
+      sum += num;
+    }
+    array.push(num);
+  }
+  if (isPWA && Math.abs(sum - 1.0) > 0.01) {
+    throw new Error("MEME alphabet_array contains probabilities that do not sum to 1.0.");
+  }
+  return array;
+};
+
+XmlMotif.prototype._meme_alphabet_matrix = function (doc, node, id_order, isPWA) {
+  "use strict";
+  var query, subnode, matrix;
+  matrix = [];
+  query = doc.evaluate('alphabet_array', node, null, XPathResult.ORDERED_NODE_ITERATOR_TYPE, null);
+  while ((subnode = query.iterateNext()) != null) {
+    matrix.push(this._meme_alphabet_array(doc, subnode, id_order, isPWA));
+  }
+  return matrix;
+};
+
+XmlMotif.prototype._process_meme_motif = function (doc, node, symbol_ids) {
+  "use strict";
+  var id, alt, len, nsites, evalue, psm, pwm
+  var query;
+  // read the name
+  query = doc.evaluate('@name', node, null, XPathResult.STRING_TYPE, null);
+  if (query.stringValue === "") {
+    throw new Error("MEME XML motif does not have a name attribute.");
+  }
+  id = query.stringValue;
+  alt = "MEME";
+  // read the width
+  query = doc.evaluate('@width', node, null, XPathResult.STRING_TYPE, null);
+  if (!/^\d+$/.test(query.stringValue)) {
+    throw new Error("MEME XML motif does not have a numeric width attribute.");
+  }
+  len = +query.stringValue;
+  if (len < 1) {
+    throw new Error("MEME XML motif specifies a width less than 1.");
+  }
+  // read the nsites
+  query = doc.evaluate('@sites', node, null, XPathResult.STRING_TYPE, null);
+  if (!/^\d+$/.test(query.stringValue)) {
+    throw new Error("MEME XML motif does not have a numeric sites attribute.");
+  }
+  nsites = +query.stringValue;
+  if (nsites < 2) {
+    throw new Error("MEME XML motif specifies a site count less than 2.");
+  }
+  // read the evalue
+  query = doc.evaluate('@e_value', node, null, XPathResult.STRING_TYPE, null);
+  if (!/^[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(query.stringValue)) {
+    throw new Error("MEME XML motif does not have valid e_value attribute.");
+  }
+  evalue +query.stringValue;
+  // read the score matrix
+  query = doc.evaluate('scores/alphabet_matrix', node, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
+  psm = this._meme_alphabet_matrix(doc, query.singleNodeValue, symbol_ids, false);
+  // read the probability matrix
+  query = doc.evaluate('probabilities/alphabet_matrix', node, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
+  pwm = this._meme_alphabet_matrix(doc, query.singleNodeValue, symbol_ids, true);
+  // send the motif data
+  if (typeof this.handler.motif == "function") {
+    this.handler.motif({
+      "id": id,
+      "alt": alt,
+      "len": len,
+      "nsites": nsites,
+      "evalue": evalue,
+      "psm": psm,
+      "pwm": pwm
+    });
+  }
+};
+
+XmlMotif.prototype.process_meme_doc = function (doc) {
+  "use strict";
+  var version, alphabet, strands, background, query, node, background, i, symbol_ids, num, sum;
+  // get the version
+  query = doc.evaluate('/MEME/@version', doc, null, XPathResult.STRING_TYPE, null);
+  if (!/^\d+(\.\d+){0,2}$/.test(query.stringValue)) {
+    throw new Error("MEME XML contains bad version format \"" + query.stringValue + "\".");
+  }
+  version = query.stringValue;
+  // get the alphabet
+  query = doc.evaluate('/MEME/training_set/alphabet/@id', doc, null, XPathResult.STRING_TYPE, null);
+  if (query.stringValue == "nucleotide") {
+    alphabet = "ACGT";
+  } else if (query.stringValue == "amino-acid") {
+    alphabet = "ACDEFGHIKLMNPQRSTVWY";
+  } else {
+    throw new Error("MEME XML contains an unrecognised alphabet \"" + query.stringValue + "\".");
+  }
+  // make a list of the letter_ids in order of the alphabet
+  symbol_ids = [];
+  for (i = 0; i < alphabet.length; i++) {
+    // lookup symbol ID
+    query = doc.evaluate("/MEME/training_set/alphabet/letter[@symbol = '" + 
+        alphabet.charAt(i) + "']/@id", doc, null, XPathResult.STRING_TYPE, null); 
+    if (query.stringValue == "") {
+      throw new Error("No ID found for the symbol \"" + alphabet.charAt(i) + "\".");
+    }
+    symbol_ids.push(query.stringValue);
+  }
+
+  // get the strands
+  query = doc.evaluate('/MEME/model/strands', doc, null, XPathResult.STRING_TYPE, null);
+  if (query.stringValue == "both" || query.stringValue == "forward" || query.stringValue == "none") {
+    if (alphabet == "ACGT") {
+      if (query.stringValue == "none") throw new Error(
+          "Strand type \"none\" is not allowed to be used for DNA.");
+    } else {
+      if (query.stringValue != "none") throw new Error(
+          "Strand type \"" + query.stringValue + 
+          "\" is not allowed to be used for protein.");
+    }
+    strands = query.stringValue;
+  } else {
+    throw new Error("MEME XML contains an unrecognised strand type \"" + query.stringValue + "\".");
+  }
+  // get the background
+  query = doc.evaluate('/MEME/model/background_frequencies/alphabet_array', doc, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
+  background = this._meme_alphabet_array(doc, query.singleNodeValue, symbol_ids, true);
+  // send the meta data
+  if (typeof this.handler.meta == "function") {
+    this.handler.meta({
+      "version": version,
+      "alphabet": alphabet,
+      "strands": strands,
+      "background": background
+    });
+  }
+  // now iterate over motifs
+  query = doc.evaluate("/MEME/motifs/motif", doc, null, XPathResult.ORDERED_NODE_ITERATOR_TYPE, null);
+  while ((node = query.iterateNext()) != null) {
+    this._process_meme_motif(doc, node, symbol_ids);
+  }
+};
+
+XmlMotif.prototype.process_dreme_doc = function (doc) {
+  var query;
+
+};
+
+XmlMotif.prototype.process_doc = function (doc) {
+  "use strict";
+  if (doc.evaluate('count(/MEME)', doc, null, XPathResult.NUMBER_TYPE, null).numberValue !== 0) {
+    this.process_meme_doc(doc);
+  } else if (doc.evaluate('count(/dreme)', doc, null, XPathResult.NUMBER_TYPE, null).numberValue !== 0) {
+    this.process_dreme_doc(doc);
+  }
+};
+
+var AllMotif = function(handler, options) {
+  "use strict";
+  var me, h2;
+  this.handler = handler;
+  this.found = false;
+  me = this;
+  h2 = {
+    "meta": function (info) {
+      me.handler.meta(info);
+    },
+    "motif": function (motif_data) {
+      me.found = true;
+      me.handler.motif(motif_data);
+    }
+  };
+  this.html_parser = new HtmlMotif(h2, options);
+  this.text_parser = new TextMotif(h2, options);
+  this.xml_parser = new XmlMotif(h2, options);
+};
+
+/*
+ * If we fail to find motif by the streaming method
+ * then try to load the full file in as XML.
+ */
+AllMotif.prototype._process_blob2 = function (blob) {
+  "use strict";
+  var me, reader;
+  me = this;
+  reader = new FileReader();
+  reader.onload = function(e) {
+    "use strict";
+    var parser, doc;
+    console.log("File is loaded, now attempting to parse as XML");
+    parser = new DOMParser();
+    doc = parser.parseFromString(e.target.result, "application/xml");
+    me.xml_parser.process_doc(doc);
+    if (typeof me.handler.progress == "function") me.handler.progress(1.0);
+    if (typeof me.handler.end == "function") me.handler.end(false);
+  };
+  reader.readAsText(blob, "UTF-8");
+};
+
+AllMotif.prototype.process_blob = function (blob, offset, chunk_size) {
+  "use strict";
+  var reader, me, alphabet, had_error, chunk;
   if (this.give_up) return;
   // set default parameter values
   if (typeof offset === "undefined") offset = 0;
@@ -1111,15 +1330,22 @@ HtmlMotif.prototype.process_blob = function (blob, offset, chunk_size) {
     if (this.give_up) return;
     try {
       // process the loaded chunk
-      me.process_chunk(new Uint8Array(reader.result));
+      chunk = new Uint8Array(reader.result);
+      me.html_parser.process_chunk(chunk);
+      me.text_parser.process_chunk(chunk);
     } catch (e) {
       //if (typeof this.handler.end == "function") this.handler.end(true);
       throw e;
     }
     if ((offset + chunk_size) >= blob.size) {
-      me.process_end();
-      if (typeof me.handler.progress == "function") me.handler.progress(1.0);
-      if (typeof me.handler.end == "function") me.handler.end(false);
+      me.html_parser.process_end();
+      me.text_parser.process_end();
+      if (me.found) {
+        if (typeof me.handler.progress == "function") me.handler.progress(1.0);
+        if (typeof me.handler.end == "function") me.handler.end(false);
+      } else {
+        me._process_blob2(blob);
+      }
     } else {
       // start loading the next chunk
       me.process_blob(blob, offset + chunk_size, chunk_size);
@@ -1129,7 +1355,7 @@ HtmlMotif.prototype.process_blob = function (blob, offset, chunk_size) {
   reader.readAsArrayBuffer(blob.slice(offset, offset + chunk_size));
 };
 
-HtmlMotif.prototype.cancel = function () {
+AllMotif.prototype.cancel = function () {
   "use strict";
   this.give_up = true;
   this.handler = {};
