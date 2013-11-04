@@ -1770,7 +1770,11 @@ int main(int argc, char *argv[]) {
   log_pvalue_thresh = log(options.evalue_thresh) - log(motifN);
   // if p-value threshold would be 1.0, reduce it slightly to
   // prevent jillions of absolutely non-significant peaks being printed
-  if (log_pvalue_thresh >= 0) log_pvalue_thresh = log(0.999999999);
+  //if (log_pvalue_thresh >= 0) log_pvalue_thresh = log(0.999999999);
+  // The above made things really confusing if E=1 and there was one
+  // motif with a p-value=1.  Nothing got printed.  So I changed it
+  // to allow the pvalue_thresh to be 1.0.
+  if (log_pvalue_thresh > 0) log_pvalue_thresh = 0;
 
   // Setup some things for double strand scanning
   if (options.scan_both_strands == TRUE) {
