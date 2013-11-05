@@ -1078,16 +1078,454 @@ HtmlMotif.prototype.process_end = function() {
 var TextMotif = function(handler, options) {
   "use strict";
   this.handler = handler;
+  this.decoder = new Utf8Decoder();
+  this.line = "";
+  this.process = this._find_version;
+  this.stop = false;
+  this.sent_meta = false;
+  this.is_html = false;
+  this.started_with_bl_line = null;
+  this.counter = 0;
+  this.freq_array_ref;
+  this.sum = 0;
+  this.version = null;
+  this.data_file = null;
+  this.alphabet = null;
+  this.strands = null;
+  this.background_source = null;
+  this.letter_freqs = null;
+  this.background = null;
+  this.motif_id = null;
+  this.motif_alt = null;
+  this.motif_len = null;
+  this.motif_sites = null;
+  this.motif_evalue = null;
+  this.motif_url = null;
+  this.motif_pspm = null;
+  this.motif_pssm = null;
+};
+
+TextMotif.prototype._find_version = function (line) {
+  "use strict";
+  var match, ver;
+  if (/<html>/i.test(line)) this.is_html = true;
+  if ((match = /^\s*MEME\s+version\s+(\d+(?:\.\d+){0,2}).*$/.exec(line)) != null) {
+    if (this.is_html) {
+      ver = match[1].split(".").map(function(val){return +val;});
+      while (ver.length < 3) ver.push(0);
+      if (ver[0] > 4 || (ver[0] == 4 && ver[1] > 3) || 
+          (ver[0] == 4 && ver[1] == 3 && ver[2] > 2)) {
+        this.stop = true;
+        return;
+      }
+    }
+    this.version = match[1];
+    this.process = this._pre_motif;
+  }
+  return true;
+};
+
+TextMotif.prototype._pre_motif = function (line) {
+  "use strict";
+  var match, line_part;
+  if ((match = /^\s*ALPHABET\s*=\s*(\S*)\s*$/i.exec(line)) != null) {
+    if (match[1] == "ACGT" || match[1] == "ACDEFGHIKLMNPQRSTVWY") {
+      this.alphabet = match[1];
+    } else {
+      throw new Error("Invalid alphabet " + match[1]);
+    }
+  } else if ((match = /^\s*strands\s*:([\s\+\-]*)$/i.exec(line)) != null) {
+    if (match[1].indexOf("+") != -1) {
+      if (match[1].indexOf("-") != -1) {
+        this.strands = "both";
+      } else {
+        this.strands = "forward";
+      }
+    }
+  } else if (/^Letter frequencies in dataset:$/i.test(line)) {
+    this.counter = 0;
+    this.sum = 0;
+    this.letter_freqs = [];
+    this.freq_array_ref = this.letter_freqs;
+    this.process = this._in_freqs;
+  } else if ((match = /^\s*Background\s+letter\s+frequencies(\s.*)?$/i.exec(line)) != null) {
+    if ((match = /^\s+\(from\s+(.*)\):.*$/i.exec(match[1])) != null) {
+      this.background_source = match[1];
+    }
+    this.counter = 0;
+    this.sum = 0;
+    this.background = [];
+    this.freq_array_ref = this.background;
+    this.process = this._in_freqs;
+  } else if ((match = /^\s*(BL\s+)?MOTIF\s*(\S+)(\s.*)?$/.exec(line)) != null) {
+    /*
+    */
+    this.process = this._in_motif;
+    return false;
+  }
+  return true;
+};
+
+TextMotif.prototype._alphabet_test = function (index, letter) {
+  if (letter.length != 1) throw new Error("Letter value should be only one character");
+  if (this.alphabet == null) {
+    switch (index) {
+      case 0:
+        return (letter == "A");
+      case 1:
+        return (letter == "C");
+      case 2:
+        if (letter == "D") {
+          this.alphabet = "ACDEFGHIKLMNPQRSTVWY";
+          return true;
+        }
+        return (letter == "G");
+      case 3:
+        if (letter == "T") {
+          this.alphabet = "ACGT";
+        } else if (letter == "U") {
+          this.alphabet = "ACGT"; // need RNA but substitute DNA for now
+        } else {
+          return false;
+        }
+        return true;
+      default:
+        throw new Error("Should not still be attempting to guess by the 5th letter (index = " + index + ").");
+    }
+  } else {
+    if (index >= this.alphabet.length) return false;
+    return (this.alphabet.charAt(index) == letter);
+  }
+};
+
+TextMotif.prototype._in_freqs = function (line) {
+  "use strict";
+  var parts, i, letter, freq;
+  // split into words separated by spaces
+  parts = line.match(/\S+/g);
+  if (parts == null) parts = [];
+  if (parts.length % 2 != 0) {
+    throw new Error("Expected letter and frequency pairs. Got \"" + line + "\".");
+  }
+  for (i = 0; i < parts.length; i += 2) {
+    letter = parts[i];
+    if (!this._alphabet_test(this.counter, letter)) {
+      throw new Error("Unrecognised alphabet letter \"" + letter + "\" at position " + this.counter + ".");
+    }
+    if (!/^[\+]?\d*\.?\d+(?:[eE][\-\+]?\d+)?$/.test(parts[i + 1])) {
+      throw new Error("Letter frequency is not the accepted number format \"" + parts[i + 1] + "\" at position " + this.counter + ".");
+    }
+    freq = +parts[i + 1];
+    this.freq_array_ref[this.counter] = freq;
+    this.sum += freq;
+    this.counter++;
+  }
+  if (this.alphabet != null && this.counter >= this.alphabet.length) {
+    if (Math.abs(this.sum - 1.0) > 0.1) {
+      throw new Error("The letter frequencies do not sum to 1.");
+    }
+    this.process = this._pre_motif;
+  }
+  return true;
+};
+
+TextMotif.prototype._convert_scores_into_freqs = function (scores, background, site_count, pseudo_count) {
+  "use strict";
+  var total_count, col, row, freq, bg_freq, freqs, freqs_row;
+  total_count = site_count + pseudo_count;
+  freqs = [];
+  for (row = 0; row < scores.length; row++) {
+    freqs_row = [];
+    for (col = 0; col < background.length; col++) {
+      bg_freq = background[col];
+      // convert to a probability
+      freq = Math.pow(2.0, scores[row][col] / 100.0) * bg_freq;
+      // remove the pseudo count
+      freq = ((freq * total_count) - (bg_freq * pseudo_count)) / site_count;
+      // correct for rounding errors
+      if (freq < 0) freq = 0;
+      else if (freq > 1) freq = 1;
+      freqs_row.push(freq);
+    }
+    freqs.push(freqs_row);
+  }
+  return freqs;
+};
+
+TextMotif.prototype._convert_freqs_into_scores = function (freqs, background, site_count, pseudo_count) {
+  "use strict";
+  var total_count, col, row, freq, score, scores, scores_row, bg_freq;
+  total_count = site_count + pseudo_count;
+  scores = [];
+  for (row = 0; row < freqs.length; row++) {
+    scores_row = [];
+    for (col = 0; col < background.length; col++) {
+      bg_freq = background[col];
+      freq = freqs[row][col];
+      // apply a pseudo count
+      freq = ((pseudo_count * bg_freq) + (freq * site_count)) / total_count;
+      // if the background is correct this shouldn't happen
+      if (freq <= 0) freq = 0.0000005;
+      // convert to a score
+      score = (Math.log(freq / bg_freq) / Math.LN2) * 100;
+      scores_row.push(score);
+    }
+    scores.push(scores_row);
+  }
+  return scores;
+};
+
+TextMotif.prototype._enqueue_motif = function() {
+  "use strict";
+  var i, uniform, pseudo_count;
+  pseudo_count = 0.01;
+  if (this.motif_id == null) return;
+  if (!this.sent_meta) {
+    // generate missing fields
+    if (this.alphabet == null) throw new Error("Expected to have worked out the alphabet by now!");
+    if (this.strands == null) {
+      this.strands = (this.alphabet == "ACGT" ? "both" : "none");
+    }
+    if (this.background == null) {
+      this.background = [];
+      uniform = 1.0 / this.alphabet.length;
+      for (i = 0; i < this.alphabet.length; i++) {
+        this.background[i] = uniform;
+      }
+    }
+    if (typeof this.handler.meta == "function") {
+      this.handler.meta({
+        "version": this.version,
+        "alphabet": this.alphabet,
+        "strands": this.strands,
+        "background": this.background
+      });
+    }
+    this.sent_meta = true;
+  }
+  // check all motif fields are available
+  if (this.motif_pspm == null && this.motif_pssm == null) throw new Error("Missing motif score and probability matrix");
+  // set defaults when not available
+  if (this.motif_sites == null) this.motif_sites = 20;
+  if (this.motif_evalue == null) this.motif_evalue = 0;
+  // convert 
+  if (this.motif_pspm == null) {
+    this.motif_pspm = this._convert_scores_into_freqs(
+        this.motif_pssm, this.background, this.motif_sites, pseudo_count);
+  } else if (this.motif_pssm == null) {
+    this.motif_pssm = this._convert_freqs_into_scores(
+        this.motif_pspm, this.background, this.motif_sites, pseudo_count);
+  }
+  // send motif
+  if (typeof this.handler.motif == "function") {
+    this.handler.motif({
+      "id": this.motif_id,
+      "alt": this.motif_alt,
+      "len": this.motif_len,
+      "nsites": this.motif_sites,
+      "evalue": this.motif_evalue,
+      "psm": this.motif_pssm,
+      "pwm": this.motif_pspm 
+    });
+  }
+
+  // reset everything
+  this.motif_id = null;
+  this.motif_alt = null;
+  this.motif_len = null;
+  this.motif_sites = null;
+  this.motif_evalue = null;
+  this.motif_url = null;
+  this.motif_pspm = null;
+  this.motif_pssm = null;
+};
+
+TextMotif.prototype._parse_keyvals = function(text, alpha_key, width_key, sites_key, evalue_key) {
+  "use strict";
+  var parts, keyval_re, i, keyval, key, value;
+  keyval_re = /([a-zA-Z]+)\s*=\s*([\+]?\d*\.?\d+(?:[eE][\-\+]?\d+)?)/g;
+  parts = text.match(keyval_re);
+  for (i = 0; i < parts.length; i++) {
+    keyval_re.lastIndex = 0; // as RE is global, need to reset it
+    keyval = keyval_re.exec(parts[i]);
+    key = keyval[1];
+    value = +keyval[2];
+    if (key === alpha_key) {
+      if (value != 4 && value != 20) throw new Error("Alphabet length can only be 4 or 20.");
+      if (this.alphabet == null) {
+        this.alphabet = (value == 4 ? "ACGT" : "ACDEFGHIKLMNPQRSTVWY");
+      } else if (this.alphabet.length != value) {
+        throw new Error("Alphabet length does not match previously specified alphabet.");
+      }
+    } else if (key === width_key) {
+      if (value % 1 != 0 || value < 1) throw new Error("Motif width must be a positive whole number.");
+      this.motif_len = value;
+    } else if (key === sites_key) {
+      if (value <= 0) throw new Error("Motif sites must be positive.");
+      this.motif_sites = value;
+    } else if (key === evalue_key) {
+      if (value < 0) throw new Error("Motif evalue must be positive.");
+      this.motif_evalue = value;
+    }
+  }
+};
+
+TextMotif.prototype._in_motif = function (line) {
+  "use strict";
+  var match, bl_line;
+  if ((match = /^\s*(BL\s+)?MOTIF\s*(\S+)(\s.*)?$/.exec(line)) != null) {
+    bl_line = (match[1] != null && match[1].length > 2);
+    if (this.motif_id != null && match[2] == this.motif_id) {
+      // check if we've seen this motif intro before as the old html format 
+      // has a nasty habit of repeating the intro
+      if (this.is_html) return true;
+      // Additionally it's possible to have one or both of:
+      // MOTIF 1 width=18 seqs=18
+      // BL    MOTIF 1 width=18 seqs=18
+      // So only conclude this is a new motif if we see the same type twice
+      if (this.started_with_bl_line != bl_line) return true;
+    }
+    // enqueue existing motif
+    this._enqueue_motif();
+    // create a new motif
+    this.started_with_bl_line = bl_line;
+    this.motif_id = match[2];
+    // try to find a alternative name
+    if (!this.is_html) {
+      if (match[3] != null && match[3].length > 1 && 
+          (match = /^\s+([^\s=]+)(?:\s+(?:[^\s=].*)?)?$/.exec(match[3])) != null) {
+        this.motif_alt = match[1];
+      }
+    } else { // only really old HTML files
+      this.motif_alt = "MEME";
+    }
+  } else if ((match = /^\s*letter\s*-\s*probability\s+matrix\s*:(.*)$/.exec(line)) != null) {
+    // assert that we've seen a motif id
+    if (this.motif_id == null) throw new Error("Impossible state");
+    // check this is not a repeat
+    if (this.motif_pspm != null) {
+      throw new Error("Repeated \"letter-probability matrix\" section in motif " + this.motif_id + ".");
+    }
+    this._parse_keyvals(match[1], "alength", "w", "nsites", "E");
+    this.process = this._in_pspm;
+  } else if ((match = /^\s*log\s*-\s*odds\s+matrix\s*:(.*)$/.exec(line)) != null) {
+    // assert that we've seen a motif id
+    if (this.motif_id == null) throw new Error("Impossible state");
+    // check this is not a repeat
+    if (this.motif_pssm != null) {
+      throw new Error("Repeated \"log-odds matrix\" section in motif " + this.motif_id + ".");
+    }
+    this._parse_keyvals(match[1], "alength", "w", null, "E");
+    this.process = this._in_pssm;
+  } else if ((match = /^\s*URL\s*(\S*)\s*/.exec(line)) != null) {
+    this.motif_url = match[1];
+  } else if (/^\tCombined block diagrams: non-overlapping sites with p-value < [\+]?\d*\.?\d+(?:[eE][\-\+]?\d+)?$/.test(line)) {
+    // end of motifs
+    this._enqueue_motif();
+    this.process = this._after_motifs;
+  }
+  return true;
+};
+
+TextMotif.prototype._parse_nums = function (line, is_prob) {
+  "use strict";
+  var parts, i, sum;
+  parts = line.match(/\S+/g);
+  if (parts == null || parts.length == 0) return null;
+  sum = 0;
+  for (i = 0; i < parts.length; i++) {
+    if (!/^[\-\+]?\d*\.?\d+(?:[eE][\-\+]?\d+)?$/.test(parts[i])) {
+      throw new Error("Value is not a number.");
+    }
+    parts[i] = +parts[i];
+    if (is_prob) {
+      if (parts[i] < 0 || parts[i] > 1) throw new Error("Value is not a probability.");
+      sum += parts[i];
+    }
+  }
+  if (is_prob && Math.abs(sum - 1.0) > 0.1) {
+    throw new Error("Array of probabilitys do not sum to 1.");
+  }
+  // check the column count, determine alphabet if we haven't already
+  if (this.alphabet != null) {
+    if (this.alphabet.length != parts.length) {
+      throw new Error("Expected row to have " + this.alphabet.length + " columns.");
+    }
+  } else {
+    if (parts.length != 4 && parts.length != 20) 
+      throw new Error("Expected the row to have either 4 or 20 columns.");
+    this.alphabet = (parts.length == 4 ? "ACGT" : "ACDEFGHIKLMNPQRSTVWY");
+  }
+  return parts;
+};
+
+TextMotif.prototype._in_pspm = function (line) {
+  "use strict";
+  var row;
+  if (this.motif_pspm == null) this.motif_pspm = [];
+  // parse the row
+  if ((row = this._parse_nums(line, true)) != null) {
+    this.motif_pspm.push(row);
+  } else if (this.motif_len == null && this.motif_pspm.length > 0) {
+    this.motif_len = this.motif_pspm.length;
+  }
+  if (this.motif_len != null && this.motif_pspm.length >= this.motif_len) {
+    this.process = this._in_motif;
+  }
+  return true;
+};
+
+TextMotif.prototype._in_pssm = function (line) {
+  "use strict";
+  var row;
+  if (this.motif_pssm == null) this.motif_pssm = [];
+  // parse the row
+  if ((row = this._parse_nums(line, false)) != null) {
+    this.motif_pssm.push(row);
+  } else if (this.motif_len == null && this.motif_pssm.length > 0) {
+    this.motif_len = this.motif_pssm.length;
+  }
+  if (this.motif_len != null && this.motif_pssm.length >= this.motif_len) {
+    this.process = this._in_motif;
+  }
+  return true;
+};
+
+TextMotif.prototype._after_motifs = function (line) {
+  "use strict";
 };
 
 TextMotif.prototype.process_chunk = function(chunk) {
   "use strict";
+  var code, letter, done;
+  if (this.stop) return;
+  this.decoder.set_source(chunk);
+  while ((code = this.decoder.next()) != null) {
+    letter = String.fromCharCode(code);
+    if (letter == '\n') {
+      // return the line - first remove any leading or trailing carrage return chars
+      // as I'm assuming that they're part of the newline
+      if (this.line.charAt(0) == '\r') {
+        this.line = this.line.slice(1);
+      }
+      if (this.line.charAt(this.line.length - 1) == '\r') {
+        this.line = this.line.slice(0, -1);
+      }
+      do {
+        done = this.process(this.line);
+      } while (!done);
+      this.line = "";
+      continue;
+    }
+    // add a letter to the line
+    this.line += letter;
+  }
 
 };
 
 TextMotif.prototype.process_end = function() {
   "use strict";
-
+  this._enqueue_motif();
 };
 
 var XmlMotif = function(handler, options) {
@@ -1136,7 +1574,7 @@ XmlMotif.prototype._meme_alphabet_matrix = function (doc, node, id_order, isPWA)
   return matrix;
 };
 
-XmlMotif.prototype._process_meme_motif = function (doc, node, symbol_ids) {
+XmlMotif.prototype._meme_motif = function (doc, node, symbol_ids) {
   "use strict";
   var id, alt, len, nsites, evalue, psm, pwm
   var query;
@@ -1251,13 +1689,136 @@ XmlMotif.prototype.process_meme_doc = function (doc) {
   // now iterate over motifs
   query = doc.evaluate("/MEME/motifs/motif", doc, null, XPathResult.ORDERED_NODE_ITERATOR_TYPE, null);
   while ((node = query.iterateNext()) != null) {
-    this._process_meme_motif(doc, node, symbol_ids);
+    this._meme_motif(doc, node, symbol_ids);
+  }
+};
+
+XmlMotif.prototype._dreme_probability_array = function (doc, node, elements) {
+  "use strict";
+  var query, i, num, sum, array;
+  array = [];
+  for (i = 0; i < elements.length; i++) {
+    query = doc.evaluate('@' + elements[i], node, null, XPathResult.STRING_TYPE, null);
+    if (!/^[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(query.stringValue)) {
+      throw new Error("DREME probability attribute " + elements[i] + 
+          " contains a value that is not a number \"" + query.stringValue + "\".");
+    }
+    num = +query.stringValue;
+    if (num < 0 || num > 1) {
+      throw new Error("DREME probability attribute " + elements[i] + 
+          " contains a value that is not a probabilty \"" + query.stringValue + "\".");
+    }
+    sum += num;
+    array.push(num);
+  }
+  if (Math.abs(sum - 1.0) > 0.01) {
+    throw new Error("MEME alphabet_array contains probabilities that do not sum to 1.0.");
+  }
+  return array;
+}
+
+XmlMotif.prototype._dreme_motif = function (doc, node) {
+  "use strict";
+  var id, alt, len, nsites, evalue, pwm;
+  var query, i, subnode;
+  // read the id
+  query = doc.evaluate('@seq', node, null, XPathResult.STRING_TYPE, null);
+  id = query.stringValue;
+  alt = "DREME";
+  // read the length
+  query = doc.evaluate('@length', node, null, XPathResult.STRING_TYPE, null);
+  if (!/^\d+$/.test(query.stringValue)) {
+    throw new Error("DREME XML motif length attribute is not a number.");
+  }
+  len = +query.stringValue;
+  if (len < 1) {
+    throw new Error("DREME XML motif length attribute should be at least 1.");
+  }
+  // read the nsites
+  query = doc.evaluate('@nsites', node, null, XPathResult.STRING_TYPE, null);
+  if (!/^\d+$/.test(query.stringValue)) {
+    throw new Error("DREME XML motif nsites attribute is not a number.");
+  }
+  nsites = +query.stringValue;
+  if (nsites < 2) {
+    throw new Error("DREME XML motif nsites attribute should be at least 2.");
+  }
+  // read the evalue
+  query = doc.evaluate('@evalue', node, null, XPathResult.STRING_TYPE, null);
+  if (!/^[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(query.stringValue)) {
+    throw new Error("DREME XML motif does not have valid evalue attribute.");
+  }
+  evalue = +query.stringValue;
+  // read the pwm
+  pwm = [];
+  query = doc.evaluate('pos', node, null, XPathResult.ORDERED_NODE_ITERATOR_TYPE, null);
+  while ((subnode = query.iterateNext()) != null) {
+    pwm.push(this._dreme_probability_array(doc, subnode, ['A', 'C', 'G', 'T']));
+  }
+  if (pwm.length != len) {
+    throw new Error("Expected length of pwm to match the stated length of the motif.");
+  }
+  // send the motif data
+  if (typeof this.handler.motif == "function") {
+    this.handler.motif({
+      "id": id,
+      "alt": alt,
+      "len": len,
+      "nsites": nsites,
+      "evalue": evalue,
+      "pwm": pwm
+    });
   }
 };
 
 XmlMotif.prototype.process_dreme_doc = function (doc) {
-  var query;
-
+  "use strict";
+  var version, alphabet, strands, background;
+  var query, node;
+  // get the version
+  query = doc.evaluate('/dreme/@version', doc, null, XPathResult.STRING_TYPE, null);
+  if (!/^\d+(?:\.\d+){0,2}$/.test(query.stringValue)) {
+    throw new Error("DREME XML contains bad version format \"" + query.stringValue + "\".");
+  }
+  version = query.stringValue;
+  // get the alphabet
+  query = doc.evaluate('/dreme/model/background/@type', doc, null, XPathResult.STRING_TYPE, null);
+  if (query.stringValue == "dna") {
+    alphabet = "ACGT";
+  } else {
+    throw new Error("DREME XML contains an unrecognised alphabet type \"" + query.stringValue + "\".");
+  }
+  // get the strands
+  // early versions of DREME did not have norc so check it exists first
+  if (doc.evaluate('count(/dreme/model/norc)', doc, null, XPathResult.NUMBER_TYPE, null) == 0) {
+    strands = "both";
+  } else {
+    query = doc.evaluate('/dreme/model/norc', doc, null, XPathResult.STRING_TYPE, null);
+    if (query.stringValue == "FALSE") {
+      strands = "both";
+    } else if (query.stringValue == "TRUE") {
+      strands = "forward";
+    } else {
+      throw new Error("DREME XML contains an unrecognised value for the norc \"" + query.stringValue + "\".");
+    }
+  }
+  // get the background
+  query = doc.evaluate('/dreme/model/background', doc, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
+  background = this._dreme_probability_array(doc, query.singleNodeValue, ['A', 'C', 'G', 'T']);
+  // send the meta data
+  if (typeof this.handler.meta == "function") {
+    this.handler.meta({
+      "version": version,
+      "alphabet": alphabet,
+      "strands": strands,
+      "background": background
+    });
+  }
+  // now iterate over motifs
+  query = doc.evaluate("/dreme/motifs/motif", doc, null, XPathResult.ORDERED_NODE_ITERATOR_TYPE, null);
+  while ((node = query.iterateNext()) != null) {
+    this._dreme_motif(doc, node);
+  }
 };
 
 XmlMotif.prototype.process_doc = function (doc) {
