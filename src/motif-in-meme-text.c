@@ -150,8 +150,8 @@ static const char * MOTIF_PSPM_RE = "^[[:space:]]*letter[[:space:]]*-"
 static const char * MOTIF_PSSM_RE = "^[[:space:]]*log[[:space:]]*-"
     "[[:space:]]*odds[[:space:]]+matrix[[:space:]]*:(.*)$";
 static const char * MOTIF_NUM_RE = "^[[:space:]]*" NUM_RE "([[:space:]].*)?$";
-static const char * MOTIF_URL_RE = "^[[:space:]]*URL[[:space:]]*[[:space:]]*"
-    "(.*)[[:space:]]*$";
+static const char * MOTIF_URL_RE = "^[[:space:]]*URL[[:space:]]*"
+    "([^[:space:]]*)[[:space:]]*$";
 // as this only really comes up in MEME output then require an exact match
 static const char * C_SITES_HEADER_RE = "^\tCombined block diagrams: "
     "non-overlapping sites with p-value < " POS_NUM_RE "$";
