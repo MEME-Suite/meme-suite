@@ -27,12 +27,16 @@ use File::Spec::Functions qw(tmpdir catfile);
 use File::Temp qw(tempfile);
 use Getopt::Long;
 use Pod::Usage;
+use Time::HiRes qw(gettimeofday tv_interval);
 
 use lib qw(@PERLLIBDIR@);
 
 use ExecUtils qw(stringify_args invoke);
 use MemeWebUtils qw(add_status_msg update_status loggable_date write_invocation_log);
+use Globals;
 
+# Globals
+my $t0 = [&gettimeofday()];
 # constants
 my $dump_seqs_dir = 'dumpseqs';
 my $dump_seqs_tar = 'dumpseqs.tar.gz';
@@ -45,6 +49,10 @@ $tmpdir = &tmpdir() if ($tmpdir eq '' || $tmpdir =~ m/^\@TMP[_]DIR\@$/);
 my $log_args = stringify_args(@ARGV);
 my $log_date = loggable_date();
 my $log_file = 'spamo-log';
+
+# timeout vars
+my $timeout = $Globals::MAXTIME; # updated just before use
+my $oot = 0; #FALSE
 
 #status page
 my $file_list;
@@ -208,12 +216,15 @@ update_status($page, $program, $refresh, $file_list, $msg_list, "Starting");
 
 # run the program
 my $time = 0;
+$timeout = $Globals::MAXTIME - int(&tv_interval($t0, [&gettimeofday()]) + 0.5);
 my $status_code = invoke(
   PROG => 'spamo', 
   ARGS => \@spamo_args,
   BIN => '@BINDIR@', 
   ALL_FILE => $messages, 
-  TIME => \$time
+  TIME => \$time,
+  TIMEOUT => $timeout,
+  OOT => \$oot
 );
 my $elapsed = int($time * 100 + 0.5) / 100;
 
@@ -244,7 +255,12 @@ if ($dumpseqs) {
 
 # check the result for errors
 my $error_msg = '';
-if ($status_code != 0) {
+if ($oot) {
+    $error_msg = "Ran out of time! Stopping spamo.";
+    add_status_msg($error_msg, $msg_list);
+    print STDERR $error_msg;
+}
+if ($status_code != 0 || $oot) {
   if ($status_code == -1) {
     $error_msg = "Spamo failed to run";
   } elsif ($status_code & 127) {
@@ -267,6 +283,6 @@ update_status($page, $program, 0, $file_list, $msg_list, ($status_code ? "Error"
 
 write_invocation_log($log_file, $log_date, $log_args);
 # exit if there was an error running spamo
-exit(1) if ($status_code);
+exit(1) if ($status_code || $oot);
 
 1;
