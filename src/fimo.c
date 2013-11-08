@@ -527,16 +527,26 @@ static inline BOOLEAN_T score_motif_site(
       // of the scaled score table by 1.
       ++w;
       double prior_log_odds = (options->alpha) * prior;
-      prior_log_odds = my_log2(prior_log_odds / (1.0L - prior_log_odds));
+      prior_log_odds = my_log2(prior_log_odds / (1.0 - prior_log_odds));
       *score += prior_log_odds;
       scaled_log_odds = raw_to_scaled(*score, w, pssm->scale, pssm->offset);
     }
 
     // Handle scores that are out of range
-    if ((int) scaled_log_odds >= get_array_length(pv_lookup)) {
-      scaled_log_odds = (float)(get_array_length(pv_lookup) - 1);
-      *score = scaled_to_raw(scaled_log_odds, w, pssm->scale, pssm->offset);
+    // This should never happen and indicates a bug has been
+    // introduced in the code if it does.
+    int max_log_odds = get_array_length(pv_lookup) - 1;
+    if (scaled_log_odds < 0.0 ) {
+      fprintf(stderr, "Scaled log-odds score below range: %d\n", (int) scaled_log_odds);
+      fprintf(stderr, "Assigning 0 to scaled log-odds score.\n");
+      scaled_log_odds = 0.0;
     }
+    else if ((int) scaled_log_odds > max_log_odds) {
+      fprintf(stderr, "Scaled log-odds score above range: %d\n", (int) scaled_log_odds);
+      fprintf(stderr, "Assigning %d to scaled log-odds score.\n", max_log_odds);
+      scaled_log_odds = (float) max_log_odds;
+    }
+    *score = scaled_to_raw(scaled_log_odds, w, pssm->scale, pssm->offset);
     *pvalue = get_array_item((int) scaled_log_odds, pv_lookup);
 
   }
