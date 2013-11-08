@@ -16,12 +16,12 @@
 #include "prior-reader-from-wig.h"
 #include "wiggle-reader.h"
 
-typedef struct wig_data_block_reader {
+struct wig_data_block_reader {
   WIGGLE_READER_T *raw_reader;
   size_t current_position;
   double default_prior;
   char *sequence_name;
-} WIG_DATA_BLOCK_READER_T;
+};
 
 // Forward declarations
 

@@ -223,7 +223,8 @@ void get_prior_from_reader(
     // Sequence position is before current prior position
     return;
   }
-  else if (block_position <= seq_position && seq_position <= (block_position + block_extent - 1)) {
+  else if (block_position <= seq_position 
+           && seq_position <= (block_position + block_extent - 1)) {
     // Sequence position is contained in current prior block
     *prior = get_prior_from_data_block(*prior_block);
   }
