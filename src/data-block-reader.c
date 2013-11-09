@@ -345,7 +345,7 @@ void get_prior_array_from_reader(
 ********************************************************/
 double get_default_prior_from_reader(DATA_BLOCK_READER_T *prior_reader) {
 
-    WIG_DATA_BLOCK_READER_T* wig_reader = (WIG_DATA_BLOCK_READER_T *) prior_reader->data;
+    WIG_PRIOR_BLOCK_READER_T* wig_reader = (WIG_PRIOR_BLOCK_READER_T *) prior_reader->data;
     return get_default_prior_from_wig(wig_reader);
 }
 

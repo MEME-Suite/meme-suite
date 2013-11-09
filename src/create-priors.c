@@ -202,7 +202,7 @@ static double sum_priors(
 
     // Loop over all positions in the sequence
     while (
-      get_next_data_block_from_wiggle(
+      get_next_data_line_from_wiggle(
         reader,
         &chrom,
         &start,
@@ -298,7 +298,7 @@ static void get_score_stats(
 
     // Loop over all positions in the sequence
     while (
-      get_next_data_block_from_wiggle(
+      get_next_data_line_from_wiggle(
         reader,
         &chrom,
         &start,
@@ -472,7 +472,7 @@ static void create_priors(
 
     // Loop over all positions in the sequence
     while (
-      get_next_data_block_from_wiggle(
+      get_next_data_line_from_wiggle(
         reader,
         &chrom,
         &start,

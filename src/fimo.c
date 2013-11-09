@@ -537,12 +537,12 @@ static inline BOOLEAN_T score_motif_site(
     // introduced in the code if it does.
     int max_log_odds = get_array_length(pv_lookup) - 1;
     if (scaled_log_odds < 0.0 ) {
-      fprintf(stderr, "Scaled log-odds score below range: %d\n", (int) scaled_log_odds);
+      fprintf(stderr, "Scaled log-odds score out of range: %d\n", (int) scaled_log_odds);
       fprintf(stderr, "Assigning 0 to scaled log-odds score.\n");
       scaled_log_odds = 0.0;
     }
     else if ((int) scaled_log_odds > max_log_odds) {
-      fprintf(stderr, "Scaled log-odds score above range: %d\n", (int) scaled_log_odds);
+      fprintf(stderr, "Scaled log-odds score out of range: %d\n", (int) scaled_log_odds);
       fprintf(stderr, "Assigning %d to scaled log-odds score.\n", max_log_odds);
       scaled_log_odds = (float) max_log_odds;
     }

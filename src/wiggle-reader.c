@@ -23,7 +23,7 @@
 struct wiggle_reader {
   INPUT_FMT_T format;
   FILE *wiggle_file;
-  long prev_block_position;
+  long prev_line_position;
   char* filename;
   char *chrom;
   size_t start;
@@ -378,7 +378,7 @@ WIGGLE_READER_T *new_wiggle_reader(const char *filename) {
 
     // Initialize members
     reader->filename = strdup(filename);
-    reader->prev_block_position = 0;
+    reader->prev_line_position = 0;
     reader->chrom = NULL;
     reader->start = 0;
     reader->step = 0;
@@ -453,12 +453,12 @@ BOOLEAN_T go_to_next_sequence_in_wiggle(
 }
 
 /******************************************************************************
- * Reads the next data block from the wiggle file
+ * Reads the next data line from the wiggle file
  * 
- * Returns TRUE if it was able to read the block, FALSE if it reaches
+ * Returns TRUE if it was able to read the line, FALSE if it reaches
  * a new sequence sequence or EOF.  Dies if other errors encountered.
  *****************************************************************************/
-BOOLEAN_T get_next_data_block_from_wiggle(
+BOOLEAN_T get_next_data_line_from_wiggle(
   WIGGLE_READER_T *reader,
   char **chrom,
   size_t *start,
@@ -473,7 +473,7 @@ BOOLEAN_T get_next_data_block_from_wiggle(
 
   // Save current reader state
   INPUT_FMT_T prev_format = reader->format;
-  long prev_prev_block_position = reader->prev_block_position;
+  long prev_prev_line_position = reader->prev_line_position;
   size_t prev_start = reader->start;
   size_t prev_step = reader->step;
   size_t prev_span = reader->span;
@@ -524,14 +524,14 @@ BOOLEAN_T get_next_data_block_from_wiggle(
         int e = fseek(reader->wiggle_file, save_pos, SEEK_SET);
         if (e) {
           die(
-            "Error when trying to get block in wiggle file: %s.\nError message: %s.\n", 
+            "Error when trying to get data line in wiggle file: %s.\nError message: %s.\n", 
             reader->filename, 
             strerror(errno)
           );
         }
         // Restore reader values
         reader->format = prev_format;
-        reader->prev_block_position = prev_prev_block_position;
+        reader->prev_line_position = prev_prev_line_position;
         reader->start = prev_start;
         reader->step = prev_step;
         reader->span = prev_span;
@@ -547,7 +547,7 @@ BOOLEAN_T get_next_data_block_from_wiggle(
       *chrom = strdup(reader->chrom);
       *step = reader->step;
       *span = reader->span;
-      reader->prev_block_position = save_pos;
+      reader->prev_line_position = save_pos;
       found_data = TRUE;
       done_looking = TRUE;
     }
@@ -561,29 +561,29 @@ BOOLEAN_T get_next_data_block_from_wiggle(
 }
 
 /******************************************************************************
- * Sets the state of the reader to the positon before the last data block was
- * read. Only the immediately previous get_next_data_block() can be undone.
+ * Sets the state of the reader to the positon before the last data line was
+ * read. Only the immediately previous get_next_data_line() can be undone.
  * 
- * Returns TRUE if it was able to undo the get_next_block(), FALSE otherwise.
+ * Returns TRUE if it was able to undo the get_next_line(), FALSE otherwise.
  * Dies if other errors encountered.
  *****************************************************************************/
-BOOLEAN_T unget_data_block_from_wiggle(WIGGLE_READER_T *reader) {
+BOOLEAN_T unget_data_line_from_wiggle(WIGGLE_READER_T *reader) {
 
   BOOLEAN_T result = FALSE;
 
-  if (reader->prev_block_position) {
+  if (reader->prev_line_position) {
     errno = 0;
-    int e = fseek(reader->wiggle_file, reader->prev_block_position, SEEK_SET);
+    int e = fseek(reader->wiggle_file, reader->prev_line_position, SEEK_SET);
     if (e) {
       die(
-        "Error when trying to unget data block in prio wiggle file: "
+        "Error when trying to unget data line in prio wiggle file: "
         "%s.\nError message: %s.\n", 
         reader->filename, 
         strerror(errno)
       );
     }
     else {
-      reader->prev_block_position = 0;
+      reader->prev_line_position = 0;
       result = TRUE;
     }
   }

@@ -37,12 +37,12 @@ BOOLEAN_T go_to_next_sequence_in_wiggle(WIGGLE_READER_T *reader);
 
 
 /******************************************************************************
- * Reads the next data block from the wiggle file
+ * Reads the next data line from the wiggle file
  * 
- * Returns TRUE if it was able to read the block, FALSE if it reaches
+ * Returns TRUE if it was able to read the line, FALSE if it reaches
  * a new sequence sequence or EOF.  Dies if other errors encountered.
  *****************************************************************************/
-BOOLEAN_T get_next_data_block_from_wiggle(
+BOOLEAN_T get_next_data_line_from_wiggle(
   WIGGLE_READER_T *reader,
   char **chrom,
   size_t *start,
@@ -58,7 +58,7 @@ BOOLEAN_T get_next_data_block_from_wiggle(
  * Returns TRUE if it was able to rewind the reader, FALSE otherwise.
  * Dies if other errors encountered.
  *****************************************************************************/
-BOOLEAN_T unget_data_block_from_wiggle(WIGGLE_READER_T *reader);
+BOOLEAN_T unget_data_line_from_wiggle(WIGGLE_READER_T *reader);
 
 int get_wiggle_eof(WIGGLE_READER_T *reader);
 
