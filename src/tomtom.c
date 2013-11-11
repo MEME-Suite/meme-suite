@@ -2297,6 +2297,7 @@ int main(int argc, char *argv[]) {
   {
     //for each target database
     for (i = 0; i < arraylst_size(target_dbs); ++i) {
+      ALPH_T target_alph;
       BOOLEAN_T printed_warning = FALSE;
       MOTIF_T *motif;
       RBTREE_T *ids;
@@ -2310,6 +2311,13 @@ int main(int argc, char *argv[]) {
       mread = mread_create(db->source, OPEN_MFILE);
       mread_set_bg_source(mread, bg_file);
       mread_set_pseudocount(mread, target_pseudocount);
+
+      // check the alphabet
+      target_alph = mread_get_alphabet(mread);
+      if (mread_has_motif(mread) && target_alph != alph) {
+        die("The target motifs in \"%s\" have the %s alphabet which is not "
+            "the same as the query motifs.", db->name, alph_name(target_alph));
+      }
 
       //for duplicate checking within the database
       ids = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL);
@@ -2349,7 +2357,16 @@ int main(int argc, char *argv[]) {
         }
       }
       db->list_entries = db->loaded - db->excluded;
+      if (db->list_entries == 0) {
+        fprintf(stderr, "Warning: Target database \"%s\" did not contain ANY "
+            "loadable motifs!\n", db->name);
+      }
     }//for each target db
+    if (!bg_freqs_target) bg_freqs_target = get_uniform_frequencies(alph, NULL);
+    // check we got something
+    if (arraylst_size(target_motifs) == 0) {
+      fprintf(stderr, "Warning: No target motifs loaded!\n");
+    }
   }//end loading motifs
 
   /**********************************************
@@ -2670,7 +2687,7 @@ int main(int argc, char *argv[]) {
       free_matrix(pairwise_subset);
     } // Scores computed for all targets.
 
-    if (complete_scores) {
+    if (complete_scores && target_count > 0) {
       // Calculates the p-values and e-values of the shifted scores
       calc_shifted_scores_pvalues_per_query(
         query_motif,
