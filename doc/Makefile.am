@@ -115,4 +115,7 @@ memedocdir = $(prefix)/doc
 memedoc_DATA =  $(NORMAL_FILES)
 endif
 
+# force the generation of copyright.html when making a website
+BUILT_SOURCES = copyright.html
+
 EXTRA_DIST = $(NORMAL_FILES)
