@@ -91,7 +91,6 @@ NORMAL_ETC_FILES = \
   meme-chip_template.html \
   meme-chip_template.css \
   meme-chip_template.js \
-  meme.doc \
   motif_logo.js \
   prior1.plib \
   prior30.plib \
