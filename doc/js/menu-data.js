@@ -116,111 +116,8 @@ menu_data = {
         }
       ]
     }, {
-      "title": "Guides & Tutorials",
-      "info": "Find out how to use the MEME Suite.",
-      "topics": [
-        {
-          "title": "Analyse ChIP-seq results"
-        }, {
-          "title": "Scan a genome"
-        }
-      ]
-    }, {
-      "title": "Sample Outputs",
-      "info": "See sample outputs for MEME Suite programs.",
-      "topics": [
-        {
-          "divider": true,
-          "title": "Motif Discovery",
-        }, {
-          "title": "MEME Sample",
-          "info": "See sample output for MEME.",
-          "url": "doc/examples/meme_example_output_files/meme.html"
-        }, {
-          "title": "DREME Sample",
-          "info": "See sample output for DREME.",
-          "url": "doc/examples/dreme_example_output_files/dreme.html"
-        }, {
-          "title": "MEME-ChIP Sample",
-          "info": "See sample output for MEME-ChIP.",
-          "url": "doc/examples/memechip_example_output_files/index.html"
-        }, {
-          "title": "GLAM2 Sample",
-          "info": "See sample output for GLAM2.",
-          "url": "doc/examples/glam2_example_output_files/glam2.html"
-        }, {
-          "divider": true,
-          "title": "Motif Enrichment"
-        },/* {
-          "title": "AME",
-          "info": "See sample output for AME.",
-          "url": "doc/examples/ame_example_output_files/ame.html"
-        },*/ {
-          "title": "CentriMo Sample",
-          "info": "See sample output for CentriMo.",
-          "url": "doc/examples/centrimo_example_output_files/centrimo.html"
-        }, {
-          "title": "SpaMo Sample",
-          "info": "See sample output for SpaMo",
-          "url": "doc/examples/spamo_example_output_files/spamo.html"
-        },/* {
-          "title": "GOMo",
-          "info": "See sample output for GOMo.",
-          "url": "doc/examples/gomo_example_output_files/gomo.html"
-        },*/ {
-          "divider": true,
-          "title": "Motif Scanning"
-        }, {
-          "title": "FIMO Sample",
-          "info": "See sample output for FIMO.",
-          "url": "doc/examples/fimo_example_output_files/fimo.html"
-        }, {
-          "title": "MAST Sample",
-          "info": "See sample output for MAST.",
-          "url": "doc/examples/mast_example_output_files/mast.html"
-        }, {
-          "title": "MCAST Sample",
-          "info": "See sample output files for MCAST.",
-          "url": "doc/examples/mcast_example_output_files/mcast.html"
-        }, {
-          "title": "GLAM2Scan Sample",
-          "info": "See sample output files for GLAM2Scan.",
-          "url": "doc/examples/glam2scan_example_output_files/glam2scan.html"
-        }, {
-          "divider": true,
-          "title": "Motif Comparison"
-        }, {
-          "title": "Tomtom Sample",
-          "info": "See sample output files for Tomtom.  ",
-          "url": "doc/examples/tomtom_example_output_files/tomtom.html"
-        }
-      ]
-    }, {
-      "title": "File Format Reference",
-      "info": "Read about the file formats that the MEME Suite uses.",
-      "topics": [
-        {
-          "title": "FASTA Sequence",
-          "info": "FASTA sequence format is the main sequence format read by tools in the MEME Suite.",
-          "url": "doc/fasta-format.html"
-        }, {
-          "title": "MEME Motif",
-          "info": "MEME motif format is the main motif format read by tools in the MEME Suite.",
-          "url": "doc/meme-format.html"
-        }, {
-          "title": "Markov Background Model",
-          "info": "Background letter frequencies can be specified to MEME Suite tools using this Markov model based format.",
-          "url": "doc/bfile-format.html"
-        }, {
-          "title": "Rarer Used Formats",
-          "info": "See the complete list of formats that are documented in the MEME Suite.",
-          "url": "doc/overview.html#formats"
-        }
-      ]
-    }, {
-      "title": "Command-line Reference",
-      "info": "Read about using the MEME Suite on the command line.",
-      "local": true,
+      "title": "Tool Details",
+      "info": "Read about using tools in the MEME Suite.",
       "topics": [ 
         {
           "title": "Overview",
@@ -293,6 +190,115 @@ menu_data = {
         }
       ]
     }, {
+      "title": "Guides & Tutorials",
+      "info": "Find out how to use the MEME Suite.",
+      "topics": [
+        {
+          "title": "Analyse ChIP-seq results",
+          "info": "This article will tell you how to analyse ChIP-seq results."
+          //TODO write article
+        }, {
+          "title": "Scan a genome",
+          "info": "This article will tell you how to scan genomic sized sequence sets."
+          //TODO write article
+        }
+      ]
+    }, {
+      "title": "Sample Outputs",
+      "info": "See sample outputs for MEME Suite programs.",
+      "topics": [
+        {
+          "divider": true,
+          "title": "Motif Discovery",
+        }, {
+          "title": "MEME Sample",
+          "info": "See sample output for MEME.",
+          "url": "doc/examples/meme_example_output_files/meme.html"
+        }, {
+          "title": "DREME Sample",
+          "info": "See sample output for DREME.",
+          "url": "doc/examples/dreme_example_output_files/dreme.html"
+        }, {
+          "title": "MEME-ChIP Sample",
+          "info": "See sample output for MEME-ChIP.",
+          "url": "doc/examples/memechip_example_output_files/index.html"
+        }, {
+          "title": "GLAM2 Sample",
+          "info": "See sample output for GLAM2.",
+          "url": "doc/examples/glam2_example_output_files/glam2.html"
+        }, {
+          "divider": true,
+          "title": "Motif Enrichment"
+        },/* {
+          "title": "AME",
+          "info": "See sample output for AME.",
+          "url": "doc/examples/ame_example_output_files/ame.html"
+          //TODO Generate sample output for AME
+        },*/ {
+          "title": "CentriMo Sample",
+          "info": "See sample output for CentriMo.",
+          "url": "doc/examples/centrimo_example_output_files/centrimo.html"
+        }, {
+          "title": "SpaMo Sample",
+          "info": "See sample output for SpaMo",
+          "url": "doc/examples/spamo_example_output_files/spamo.html"
+        },/* {
+          "title": "GOMo",
+          "info": "See sample output for GOMo.",
+          "url": "doc/examples/gomo_example_output_files/gomo.html"
+          //TODO Generate sample output for GOMo
+        },*/ {
+          "divider": true,
+          "title": "Motif Scanning"
+        }, {
+          "title": "FIMO Sample",
+          "info": "See sample output for FIMO.",
+          "url": "doc/examples/fimo_example_output_files/fimo.html"
+        }, {
+          "title": "MAST Sample",
+          "info": "See sample output for MAST.",
+          "url": "doc/examples/mast_example_output_files/mast.html"
+        }, {
+          "title": "MCAST Sample",
+          "info": "See sample output files for MCAST.",
+          "url": "doc/examples/mcast_example_output_files/mcast.html"
+        }, {
+          "title": "GLAM2Scan Sample",
+          "info": "See sample output files for GLAM2Scan.",
+          "url": "doc/examples/glam2scan_example_output_files/glam2scan.html"
+        }, {
+          "divider": true,
+          "title": "Motif Comparison"
+        }, {
+          "title": "Tomtom Sample",
+          "info": "See sample output files for Tomtom.  ",
+          "url": "doc/examples/tomtom_example_output_files/tomtom.html"
+        }
+      ]
+    }, {
+      "title": "File Format Reference",
+      "info": "Read about the file formats that the MEME Suite uses.",
+      "topics": [
+        {
+          "title": "FASTA Sequence",
+          "info": "FASTA sequence format is the main sequence format read by tools in the MEME Suite.",
+          "url": "doc/fasta-format.html"
+        }, {
+          "title": "MEME Motif",
+          "info": "MEME motif format is the main motif format read by tools in the MEME Suite.",
+          "url": "doc/meme-format.html"
+        }, {
+          "title": "Markov Background Model",
+          "info": "Background letter frequencies can be specified to MEME Suite tools using this Markov model based format.",
+          "url": "doc/bfile-format.html"
+        }, {
+          "title": "Rarer Used Formats",
+          "info": "See the complete list of formats that are documented in the MEME Suite.",
+          "url": "doc/overview.html#formats"
+        }
+      ]
+    }, 
+      {
       "title": "Download & Install",
       "info": "Download a copy of the MEME Suite for local installation.",
       "topics": [
@@ -333,18 +339,22 @@ menu_data = {
       "title": "Help",
       "info": "Ask support questions.",
       "topics": [
+        /*
         {
           "title": "Frequently Asked Questions",
           "info": "A list of frequently asked questions and their answers.",
           "url": "doc/general-faq.html"
-        }, {
+          // This has been replaced by the Q&A forum
+        },
+        */
+        {
           "title": "Q&A Forum",
           "info": "Ask questions on the forums.",
           "url": "https://groups.google.com/forum/#!forum/meme-suite",
           "absolute": true
         }, {
-          "title": "Email Site Contact",
-          "info": "Send the site owner an email. This link will open your email client",
+          "title": "Email Webmaster",
+          "info": "Send the webmaster an email. This link will open your email client",
           "url": "mailto:@CONTACT@",
           "show_test": function(is_server, subs) {return subs["CONTACT"] !== ""},
           "absolute": true
@@ -358,6 +368,7 @@ menu_data = {
     }, {
       "title": "Alternate Servers",
       "info": "List of other places that run the MEME Suite.",
+      "server": true,
       "topics": [
         {
           "title": "NBCR",
