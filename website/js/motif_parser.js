@@ -1,3 +1,5 @@
+// enable XPath for IE using Wicked-Good-XPath library
+wgxpath.install();
 
 var BMSearchArray = function (needle, ignore_case) {
   "use strict";
@@ -224,7 +226,16 @@ TagInfo.prototype.get_end_tag = function() {
     this.end_tag = new BMSearchArray("</" + this.name, true);
   }
   return this.end_tag;
-}
+};
+
+// Custom error
+var MotifError = function(message) {
+  "use strict";
+  this.name = "MotifError";
+  this.message = message || "The motif file contains some unspecifed error.";
+};
+MotifError.prototype = new Error();
+MotifError.prototype.constructor = MotifError;
 
 var Utf8Decoder = function () {
   this.source = null;
@@ -309,11 +320,14 @@ Utf8Decoder.prototype.next = function() {
   }
 };
 
-var HtmlMotif = function (handler, options) {
+var HtmlMotifParser = function (handler) {
   "use strict";
   var tag_names, i;
   this.give_up = false;
+  this.stop = false;
   this.handler = handler;
+  this.error_list = [];
+  this.rating = 1;
   this.process = this._html_ready; // the current state
   this.tag_max = 0; // set below
   this.buf = ""; // temporary storage for bits of text
@@ -406,8 +420,16 @@ var HtmlMotif = function (handler, options) {
   };
 };
 
+HtmlMotifParser.prototype.get_errors = function() {
+  return this.error_list;
+};
 
-HtmlMotif.prototype._html_ready = function (chunk) {
+HtmlMotifParser.prototype.parser_rating = function() {
+  return this.rating;
+};
+
+
+HtmlMotifParser.prototype._html_ready = function (chunk) {
   "use strict";
   var i;
   for (i = 0; i < chunk.length; i++) {
@@ -418,7 +440,7 @@ HtmlMotif.prototype._html_ready = function (chunk) {
   }
 };
 
-HtmlMotif.prototype._html_tagname = function (chunk) {
+HtmlMotifParser.prototype._html_tagname = function (chunk) {
   "use strict";
   var i, existing;
   existing = this.buf.length;
@@ -466,6 +488,7 @@ HtmlMotif.prototype._html_tagname = function (chunk) {
   if ((this.tag = this.tags[this.buf.toLowerCase()]) == null) {
     this.process = this._html_ready;
   } else {
+    if (this.rating < 2 && this.tag.name === "html") this.rating = 2;
     this.process = this._html_intag;
     this.tag.count++;
   }
@@ -474,7 +497,7 @@ HtmlMotif.prototype._html_tagname = function (chunk) {
   return i;
 };
 
-HtmlMotif.prototype._html_intag = function (chunk) {
+HtmlMotifParser.prototype._html_intag = function (chunk) {
   "use strict";
   var i;
   // skip whitespace
@@ -508,7 +531,7 @@ HtmlMotif.prototype._html_intag = function (chunk) {
   return i+1;
 };
 
-HtmlMotif.prototype._html_attr_name = function (chunk) {
+HtmlMotifParser.prototype._html_attr_name = function (chunk) {
   "use strict";
   var i, existing;
   existing = this.buf.length;
@@ -548,7 +571,7 @@ HtmlMotif.prototype._html_attr_name = function (chunk) {
   return i;
 };
 
-HtmlMotif.prototype._html_attr_equals = function (chunk) {
+HtmlMotifParser.prototype._html_attr_equals = function (chunk) {
   "use strict";
   var i;
   // skip whitespace
@@ -568,7 +591,7 @@ HtmlMotif.prototype._html_attr_equals = function (chunk) {
   }
 };
 
-HtmlMotif.prototype._html_attr_value = function (chunk) {
+HtmlMotifParser.prototype._html_attr_value = function (chunk) {
   "use strict";
   var i;
   // skip whitespace
@@ -607,7 +630,7 @@ HtmlMotif.prototype._html_attr_value = function (chunk) {
   }
 };
 
-HtmlMotif.prototype._html_in_value = function (chunk) {
+HtmlMotifParser.prototype._html_in_value = function (chunk) {
   "use strict";
   var code, letter;
   this.decoder.set_source(chunk);
@@ -647,22 +670,22 @@ HtmlMotif.prototype._html_in_value = function (chunk) {
   return this.decoder.position();
 };
 
-HtmlMotif.prototype._html_is_single_quote = function (code) {
+HtmlMotifParser.prototype._html_is_single_quote = function (code) {
   "use strict";
   return (code === 39);
 };
 
-HtmlMotif.prototype._html_is_double_quote = function (code) {
+HtmlMotifParser.prototype._html_is_double_quote = function (code) {
   "use strict";
   return (code === 34);
 };
 
-HtmlMotif.prototype._html_is_no_quote = function (code) {
+HtmlMotifParser.prototype._html_is_no_quote = function (code) {
   "use strict";
   return ((code >= 9 && code <= 13) || code === 32 || code === 60 || code === 62);
 };
 
-HtmlMotif.prototype._html_comment = function (chunk) {
+HtmlMotifParser.prototype._html_comment = function (chunk) {
   "use strict";
   var search, match;
   if (typeof this._html_comment.search === "undefined") {
@@ -682,7 +705,7 @@ HtmlMotif.prototype._html_comment = function (chunk) {
   return chunk.length;
 };
 
-HtmlMotif.prototype._html_jsonvar = function (chunk, end) {
+HtmlMotifParser.prototype._html_jsonvar = function (chunk, end) {
   "use strict";
   var search, match;
   if (typeof this._html_jsonvar.json_search === "undefined") {
@@ -702,7 +725,7 @@ HtmlMotif.prototype._html_jsonvar = function (chunk, end) {
   return null;
 };
 
-HtmlMotif.prototype._html_jsonvar_match = function (chunk) {
+HtmlMotifParser.prototype._html_jsonvar_match = function (chunk) {
   "use strict";
   // check for whitespace
   if (chunk[0] == 32 || (chunk[0] >= 9 && chunk[0] <= 13)) {
@@ -713,7 +736,7 @@ HtmlMotif.prototype._html_jsonvar_match = function (chunk) {
   return 0;
 };
 
-HtmlMotif.prototype._html_skip = function (chunk) {
+HtmlMotifParser.prototype._html_skip = function (chunk) {
   "use strict";
   var search, match, alt_exit;
   search = this.tag.get_end_tag();
@@ -741,7 +764,7 @@ HtmlMotif.prototype._html_skip = function (chunk) {
   return chunk.length;
 };
 
-HtmlMotif.prototype._html_skip_match = function (chunk) {
+HtmlMotifParser.prototype._html_skip_match = function (chunk) {
   "use strict";
   // check for whitespace, < or >
   if (chunk[0] == 32 || (chunk[0] >= 9 && chunk[0] <= 13) || chunk[0] == 60 || chunk[0] == 62) {
@@ -754,7 +777,7 @@ HtmlMotif.prototype._html_skip_match = function (chunk) {
   return 0;
 };
 
-HtmlMotif.prototype._html_json_start = function (chunk) {
+HtmlMotifParser.prototype._html_json_start = function (chunk) {
   "use strict";
   var i;
   // skip until '{'
@@ -772,7 +795,7 @@ HtmlMotif.prototype._html_json_start = function (chunk) {
   return chunk.length; // no '{' found
 };
 
-HtmlMotif.prototype._html_json = function (chunk) {
+HtmlMotifParser.prototype._html_json = function (chunk) {
   "use strict";
   var code;
   this.decoder.set_source(chunk);
@@ -813,7 +836,7 @@ HtmlMotif.prototype._html_json = function (chunk) {
 
 
 
-HtmlMotif.prototype._html_hidden_input = function (name, value) {
+HtmlMotifParser.prototype._html_hidden_input = function (name, value) {
   "use strict";
   var parts, freqs, letters, i, j, sum, lines, index, is_pssm, keyvals, key, num, matrix;
   // other unused data fields: name, combinedbloack, nmotifs, motifblock_, BLOCKS_
@@ -821,70 +844,74 @@ HtmlMotif.prototype._html_hidden_input = function (name, value) {
     if ((parts = /(?:^|\s)MEME\s+version\s+(\d+(?:\.\d+){0,2})(?:\s|$)/.exec(value)) != null) {
       this.info["version"] = parts[1];
     } else {
-      throw new Error("Bad version value.");
+      throw new MotifError("Bad version value.");
     }
+    if (this.rating < 3) this.rating = 3;
   } else if (name === "alphabet") {
-    if (typeof this.info["version"] !== "string") throw new Error("Expected version before alphabet");
+    if (typeof this.info["version"] !== "string") throw new MotifError("Expected version before alphabet");
     if (value == "ACGT" || value === "ACDEFGHIKLMNPQRSTVWY") {
       this.info["alphabet"] = value;
     } else {
-      throw new Error("Bad alphabet value.");
+      throw new MotifError("Bad alphabet value.");
     }
+    if (this.rating < 4) this.rating = 4;
   } else if (name === "strands") {
-    if (typeof this.info["version"] !== "string") throw new Error("Expected version before strands");
-    if (typeof this.info["alphabet"] !== "string") throw new Error("Expected alphabet before strands");
+    if (typeof this.info["version"] !== "string") throw new MotifError("Expected version before strands");
+    if (typeof this.info["alphabet"] !== "string") throw new MotifError("Expected alphabet before strands");
     if (this.info["alphabet"] === "ACGT") {
       if (value == "+ -") { // DREME HTML does this though it was probably intended to copy MEME
         this.info["strands"] = "both";
       } else if (value === "both" || value === "forward") {
         this.info["strands"] = value;
       } else {
-        throw new Error("DNA motifs must have 'both', 'forward' or '+ -' for strands");
+        throw new MotifError("DNA motifs must have 'both', 'forward' or '+ -' for strands");
       }
     } else {
       if (value !== "none") {
-        throw new Error("Protein motifs must have 'none' value for strands.");
+        throw new MotifError("Protein motifs must have 'none' value for strands.");
       }
     }
+    if (this.rating < 5) this.rating = 5;
   } else if (name === "bgfreq") {
-    if (typeof this.info["version"] !== "string") throw new Error("Expected version before bgfreq");
-    if (typeof this.info["alphabet"] !== "string") throw new Error("Expected alphabet before bgfreq");
-    if (typeof this.info["strands"] !== "string") throw new Error("Expected strands before bgfreq");
+    if (typeof this.info["version"] !== "string") throw new MotifError("Expected version before bgfreq");
+    if (typeof this.info["alphabet"] !== "string") throw new MotifError("Expected alphabet before bgfreq");
+    if (typeof this.info["strands"] !== "string") throw new MotifError("Expected strands before bgfreq");
     letters = this.info["alphabet"];
     if ((parts = value.match(/\S+/g)) === null || parts.length !== (2 * letters.length)) {
-      throw new Error("Incorrect number of parts in bgfreq.");
+      throw new MotifError("Incorrect number of parts in bgfreq.");
     }
     freqs = [];
     sum = 0.0;
     for (i = 0; i < letters.length; i++) {
       if (letters.charAt(i) !== parts[i*2]) {
-        throw new Error("Expected bgfreq alphabet letter " + letters.charAt(i) +
+        throw new MotifError("Expected bgfreq alphabet letter " + letters.charAt(i) +
             " but got \"" + parts[i*2] + "\".");
       }
       if (!/^\d(?:\.\d+)?(?:[eE]\d+)?$/.test(parts[i*2 + 1])) {
-        throw new Error("Expected bgfreq probability for letter " + 
+        throw new MotifError("Expected bgfreq probability for letter " + 
             letter.charAt(i) + " but got \"" + parts[i*2 + 1] + "\".");
       }
       freqs[i] = +parts[i*2 + 1];
       if (freqs[i] > 1.0) {
-        throw new Error("Expected bgfreq probability for letter " + 
+        throw new MotifError("Expected bgfreq probability for letter " + 
             letter.charAt(i) + " but got " + freqs[i] + " which is out of range.");
       }
       sum += freqs[i];
     }
     if (Math.abs(sum - 1.0) > 0.01) {
-      throw new Error("Probabilities in bgfreq don't sum to 1.0");
+      throw new MotifError("Probabilities in bgfreq don't sum to 1.0");
     }
     this.info["background"] = freqs;
+    if (this.rating < 6) this.rating = 6;
     if (typeof this.handler.meta == "function") {
       this.handler.meta(this.info);
     }
   } else if (name.lastIndexOf("motifname", 0) === 0) {
-    if (typeof this.info["version"] !== "string") throw new Error("Expected version before matrix");
-    if (typeof this.info["alphabet"] !== "string") throw new Error("Expected alphabet before matrix");
-    if (typeof this.info["strands"] !== "string") throw new Error("Expected strands before matrix");
+    if (typeof this.info["version"] !== "string") throw new MotifError("Expected version before matrix");
+    if (typeof this.info["alphabet"] !== "string") throw new MotifError("Expected alphabet before matrix");
+    if (typeof this.info["strands"] !== "string") throw new MotifError("Expected strands before matrix");
     if (!(this.info["background"] != null && this.info["background"] instanceof Array)) {
-      throw new Error("Expected bgfreq before matrix");
+      throw new MotifError("Expected bgfreq before matrix");
     }
     index = name.substring(9);
     // if this is a new motif then report the previous one
@@ -892,33 +919,33 @@ HtmlMotif.prototype._html_hidden_input = function (name, value) {
     this.motif["id"] = value;
     this.motif["alt"] = "DREME"; // only DREME motifs have this section
   } else if ((is_pssm = (name.lastIndexOf("pssm", 0) === 0)) || name.lastIndexOf("pspm", 0) === 0) {
-    if (typeof this.info["version"] !== "string") throw new Error("Expected version before matrix");
-    if (typeof this.info["alphabet"] !== "string") throw new Error("Expected alphabet before matrix");
-    if (typeof this.info["strands"] !== "string") throw new Error("Expected strands before matrix");
+    if (typeof this.info["version"] !== "string") throw new MotifError("Expected version before matrix");
+    if (typeof this.info["alphabet"] !== "string") throw new MotifError("Expected alphabet before matrix");
+    if (typeof this.info["strands"] !== "string") throw new MotifError("Expected strands before matrix");
     if (!(this.info["background"] != null && this.info["background"] instanceof Array)) {
-      throw new Error("Expected bgfreq before matrix");
+      throw new MotifError("Expected bgfreq before matrix");
     }
     index = name.substring(4);
     // if this is a new motif then report the previous one
     this._report_motif(index);
     if (typeof this.motif[(is_pssm ? "psm" : "pwm")] !== "undefined") {
-      throw new Error("Already seen " + (is_pssm ? "PSSM" : "PSPM") + " for this motif.");
+      throw new MotifError("Already seen " + (is_pssm ? "PSSM" : "PSPM") + " for this motif.");
     }
     // split into lines
     if ((lines = value.match(/[^\r\n]+/g)) == null) lines = [];
     // filter out lines of only space
     lines = lines.filter(function(item) {return /\S+/.test(item);});
     if (lines.length < 2) {
-      throw new Error("Insufficient lines to define a motif.");
+      throw new MotifError("Insufficient lines to define a motif.");
     }
     // check first line
     if (is_pssm) {
       if (!/^\s*log-odds\s+matrix:/.test(lines[0])) {
-        throw new Error("First line of PSSM should begin with \"log-odds matrix:\"");
+        throw new MotifError("First line of PSSM should begin with \"log-odds matrix:\"");
       }
     } else {
       if (!/^\s*letter-probability\s+matrix:/.test(lines[0])) {
-        throw new Error("First line of PSPM should begin with \"letter-probability matrix:\"");
+        throw new MotifError("First line of PSPM should begin with \"letter-probability matrix:\"");
       }
     }
     // get values out of first line
@@ -930,18 +957,18 @@ HtmlMotif.prototype._html_hidden_input = function (name, value) {
         num = +parts[2];
         if (key == "alength") {
           if (num != this.info["alphabet"].length) {
-            throw new Error("Matrix header value 'alength' does not match alphabet.");
+            throw new MotifError("Matrix header value 'alength' does not match alphabet.");
           }
         } else if (key == "w") {
           if (num % 1 !== 0) {
-            throw new Error("Matrix header value 'w' should be a whole number.");
+            throw new MotifError("Matrix header value 'w' should be a whole number.");
           }
           if (num != (lines.length - 1)) {
-            throw new Error("Matrix header value 'w' does not match the number of remaining non-empty lines.");
+            throw new MotifError("Matrix header value 'w' does not match the number of remaining non-empty lines.");
           }
           if (typeof this.motif["len"] === "number") {
             if (this.motif["len"] !== num) {
-              throw new Error("Matrix header value 'w' does not match previously read values.");
+              throw new MotifError("Matrix header value 'w' does not match previously read values.");
             }
           } else {
             this.motif["len"] = num;
@@ -950,7 +977,7 @@ HtmlMotif.prototype._html_hidden_input = function (name, value) {
           // for some reason lost in the mysts of time we allow non-integers here
           if (typeof this.motif["nsites"] === "number") {
             if (this.motif["nsites"] !== num) {
-              throw new Error("Matrix header value 'nsites' does not match previously read values.");
+              throw new MotifError("Matrix header value 'nsites' does not match previously read values.");
             }
           } else {
             this.motif["nsites"] = num;
@@ -958,7 +985,7 @@ HtmlMotif.prototype._html_hidden_input = function (name, value) {
         } else if (key == "E") {
           if (typeof this.motif["evalue"] === "number") {
             if (this.motif["evalue"] !== num) {
-              throw new Error("Matrix header value 'E' does not match previously read values.");
+              throw new MotifError("Matrix header value 'E' does not match previously read values.");
             }
           } else {
             this.motif["evalue"] = num;
@@ -971,24 +998,24 @@ HtmlMotif.prototype._html_hidden_input = function (name, value) {
     for (i = 1; i < lines.length; i++) {
       parts = lines[i].match(/\S+/g);
       if (parts == null || parts.length != this.info["alphabet"].length) {
-        throw new Error("Matrix row does not have enough entries for the alphabet.");
+        throw new MotifError("Matrix row does not have enough entries for the alphabet.");
       }
       sum = 0;
       for (j = 0; j < parts.length; j++) {
         if (!/[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/.test(parts[j])) {
-          throw new Error("Matrix row contains an entry \"" + parts[j] + "\" that is not a number.");
+          throw new MotifError("Matrix row contains an entry \"" + parts[j] + "\" that is not a number.");
         }
         num = +parts[j];
         if (!is_pssm) {
           if (num < 0 || num > 1) {
-            throw new Error("Matrix row for PSPM contains an entry that is not a probability.");
+            throw new MotifError("Matrix row for PSPM contains an entry that is not a probability.");
           }
           sum += num;
         }
         parts[j] = num;
       }
       if (!is_pssm && Math.abs(sum - 1.0) > 0.00001) { // the output uses 6 digits of precision
-        throw new Error("Matrix row for PSPM does not sum to 1.");
+        throw new MotifError("Matrix row for PSPM does not sum to 1.");
       }
       matrix[i-1] = parts;
     }
@@ -1011,7 +1038,7 @@ HtmlMotif.prototype._html_hidden_input = function (name, value) {
   }
 };
 
-HtmlMotif.prototype._report_motif = function(new_index) {
+HtmlMotifParser.prototype._report_motif = function(new_index) {
   if (typeof new_index !== "string") new_index = null;
   if (typeof this.motif["index"] !== "string") {
     // no motif to report
@@ -1026,6 +1053,7 @@ HtmlMotif.prototype._report_motif = function(new_index) {
     if (typeof this.handler.motif == "function") {
       this.handler.motif(this.motif);
     }
+    if (this.rating < 10) this.rating = 10;
     if (new_index != null) {
       this.motif = {"index": new_index};
     } else {
@@ -1034,48 +1062,77 @@ HtmlMotif.prototype._report_motif = function(new_index) {
   }
 };
 
-HtmlMotif.prototype._html_data = function (data) {
+HtmlMotifParser.prototype._html_data = function (data) {
   "use strict";
   var motifs, i, motif;
+  var version, alphabet, strands, background;
   console.log("Got data");
-
+  version = data["version"];
+  if (!/^\d+(?:\.\d+){0,2}$/.test(version)) {
+    throw new MotifError("Invalid version string \"" + version + "\".");
+  }
+  this.rating = 3;
+  alphabet = data["alphabet"]["symbols"];
+  if (alphabet !== "ACGT" && alphabet !== "ACDEFGHIKLMNPQRSTVWY") {
+    throw new MotifError("Unrecognised alphabet string \"" + alphabet + "\".");
+  }
+  this.rating = 4;
+  strands = data["alphabet"]["strands"];
+  if (alphabet === "ACGT" && (strands != "both" && strands !== "forward")) {
+    throw new MotifError("Bad strand value \"" + strands + "\" for alphabet \"" + alphabet + "\".");
+  } else if (alphabet === "ACDEFGHIKLMNPQRSTVWY" && strands !== "none") {
+    throw new MotifError("Bad strand value \"" + strands + "\" for alphabet \"" + alphabet + "\".");
+  }
+  this.rating = 5;
+  background = data["alphabet"]["freqs"];
+  //TODO test background
+  this.rating = 6;
   if (typeof this.handler.meta == "function") {
     this.handler.meta({
-      "version": data["version"], 
-      "alphabet": data["alphabet"]["symbols"], 
-      "strands": data["alphabet"]["strands"],
-      "background": data["alphabet"]["freqs"]
+      "version": version, 
+      "alphabet": alphabet, 
+      "strands": strands,
+      "background": background
     });
   }
-
-  if (typeof this.handler.motif == "function") {
-    motifs = data["motifs"];
-    for (i = 0; i < motifs.length; i++) {
-      motif = motifs[i];
-      this.handler.motif(motif);
-    }
+  motifs = data["motifs"];
+  for (i = 0; i < motifs.length; i++) {
+    motif = motifs[i];
+    // TODO test motif
+    if (typeof this.handler.motif == "function") this.handler.motif(motif);
+    this.rating = 10;
   }
 };
 
-HtmlMotif.prototype.process_chunk = function (chunk) {
+HtmlMotifParser.prototype.process_chunk = function (chunk) {
   "use strict";
   var offset, consumed;
+  if (this.stop) return;
   offset = 0;
   while (offset < chunk.length) {
-    consumed = this.process(chunk.subarray(offset));
+    try {
+      consumed = this.process(chunk.subarray(offset));
+    } catch (e) {
+      if (e instanceof MotifError) {
+        this.error_list.push(e.message);
+        this.stop = true;
+        return;
+      }
+      throw e;
+    }
     if (consumed < 0) throw new Error("Can not consume a negative amount!");
     offset += consumed;
   }
 };
 
-HtmlMotif.prototype.process_end = function() {
+HtmlMotifParser.prototype.process_end = function() {
   "use strict";
   if (typeof this.motif["index"] !== "undefined") {
     this._report_motif();
   }
 };
 
-var TextMotif = function(handler, options) {
+var TextMotifParser = function(handler) {
   "use strict";
   this.handler = handler;
   this.decoder = new Utf8Decoder();
@@ -1103,9 +1160,19 @@ var TextMotif = function(handler, options) {
   this.motif_url = null;
   this.motif_pspm = null;
   this.motif_pssm = null;
+  this.error_list = [];
+  this.rating = 1;
 };
 
-TextMotif.prototype._find_version = function (line) {
+TextMotifParser.prototype.get_errors = function() {
+  return this.error_list;
+};
+
+TextMotifParser.prototype.parser_rating = function() {
+  return this.rating;
+};
+
+TextMotifParser.prototype._find_version = function (line) {
   "use strict";
   var match, ver;
   if (/<html>/i.test(line)) this.is_html = true;
@@ -1121,19 +1188,21 @@ TextMotif.prototype._find_version = function (line) {
     }
     this.version = match[1];
     this.process = this._pre_motif;
+    this.rating = 3;
   }
   return true;
 };
 
-TextMotif.prototype._pre_motif = function (line) {
+TextMotifParser.prototype._pre_motif = function (line) {
   "use strict";
   var match, line_part;
   if ((match = /^\s*ALPHABET\s*=\s*(\S*)\s*$/i.exec(line)) != null) {
     if (match[1] == "ACGT" || match[1] == "ACDEFGHIKLMNPQRSTVWY") {
       this.alphabet = match[1];
     } else {
-      throw new Error("Invalid alphabet " + match[1]);
+      throw new MotifError("Invalid alphabet " + match[1]);
     }
+    if (this.rating < 4) this.rating = 4;
   } else if ((match = /^\s*strands\s*:([\s\+\-]*)$/i.exec(line)) != null) {
     if (match[1].indexOf("+") != -1) {
       if (match[1].indexOf("-") != -1) {
@@ -1141,6 +1210,9 @@ TextMotif.prototype._pre_motif = function (line) {
       } else {
         this.strands = "forward";
       }
+      if (this.rating < 5) this.rating = 5;
+    } else {
+      throw new MotifError("Invalid strands value \"" + match[1] + "\"."); 
     }
   } else if (/^Letter frequencies in dataset:$/i.test(line)) {
     this.counter = 0;
@@ -1166,8 +1238,8 @@ TextMotif.prototype._pre_motif = function (line) {
   return true;
 };
 
-TextMotif.prototype._alphabet_test = function (index, letter) {
-  if (letter.length != 1) throw new Error("Letter value should be only one character");
+TextMotifParser.prototype._alphabet_test = function (index, letter) {
+  if (letter.length != 1) throw new MotifError("Letter value should be only one character");
   if (this.alphabet == null) {
     switch (index) {
       case 0:
@@ -1198,22 +1270,22 @@ TextMotif.prototype._alphabet_test = function (index, letter) {
   }
 };
 
-TextMotif.prototype._in_freqs = function (line) {
+TextMotifParser.prototype._in_freqs = function (line) {
   "use strict";
   var parts, i, letter, freq;
   // split into words separated by spaces
   parts = line.match(/\S+/g);
   if (parts == null) parts = [];
   if (parts.length % 2 != 0) {
-    throw new Error("Expected letter and frequency pairs. Got \"" + line + "\".");
+    throw new MotifError("Expected letter and frequency pairs. Got \"" + line + "\".");
   }
   for (i = 0; i < parts.length; i += 2) {
     letter = parts[i];
     if (!this._alphabet_test(this.counter, letter)) {
-      throw new Error("Unrecognised alphabet letter \"" + letter + "\" at position " + this.counter + ".");
+      throw new MotifError("Unrecognised alphabet letter \"" + letter + "\" at position " + this.counter + ".");
     }
     if (!/^[\+]?\d*\.?\d+(?:[eE][\-\+]?\d+)?$/.test(parts[i + 1])) {
-      throw new Error("Letter frequency is not the accepted number format \"" + parts[i + 1] + "\" at position " + this.counter + ".");
+      throw new MotifError("Letter frequency is not the accepted number format \"" + parts[i + 1] + "\" at position " + this.counter + ".");
     }
     freq = +parts[i + 1];
     this.freq_array_ref[this.counter] = freq;
@@ -1222,14 +1294,15 @@ TextMotif.prototype._in_freqs = function (line) {
   }
   if (this.alphabet != null && this.counter >= this.alphabet.length) {
     if (Math.abs(this.sum - 1.0) > 0.1) {
-      throw new Error("The letter frequencies do not sum to 1.");
+      throw new MotifError("The letter frequencies do not sum to 1.");
     }
     this.process = this._pre_motif;
   }
+  if (this.rating < 6) this.rating = 6;
   return true;
 };
 
-TextMotif.prototype._convert_scores_into_freqs = function (scores, background, site_count, pseudo_count) {
+TextMotifParser.prototype._convert_scores_into_freqs = function (scores, background, site_count, pseudo_count) {
   "use strict";
   var total_count, col, row, freq, bg_freq, freqs, freqs_row;
   total_count = site_count + pseudo_count;
@@ -1252,7 +1325,7 @@ TextMotif.prototype._convert_scores_into_freqs = function (scores, background, s
   return freqs;
 };
 
-TextMotif.prototype._convert_freqs_into_scores = function (freqs, background, site_count, pseudo_count) {
+TextMotifParser.prototype._convert_freqs_into_scores = function (freqs, background, site_count, pseudo_count) {
   "use strict";
   var total_count, col, row, freq, score, scores, scores_row, bg_freq;
   total_count = site_count + pseudo_count;
@@ -1275,7 +1348,7 @@ TextMotif.prototype._convert_freqs_into_scores = function (freqs, background, si
   return scores;
 };
 
-TextMotif.prototype._enqueue_motif = function() {
+TextMotifParser.prototype._enqueue_motif = function() {
   "use strict";
   var i, uniform, pseudo_count;
   pseudo_count = 0.01;
@@ -1304,7 +1377,9 @@ TextMotif.prototype._enqueue_motif = function() {
     this.sent_meta = true;
   }
   // check all motif fields are available
-  if (this.motif_pspm == null && this.motif_pssm == null) throw new Error("Missing motif score and probability matrix");
+  if (this.motif_pspm == null && this.motif_pssm == null) {
+    throw new MotifError("Missing motif score and probability matrix");
+  }
   // set defaults when not available
   if (this.motif_sites == null) this.motif_sites = 20;
   if (this.motif_evalue == null) this.motif_evalue = 0;
@@ -1328,6 +1403,7 @@ TextMotif.prototype._enqueue_motif = function() {
       "pwm": this.motif_pspm 
     });
   }
+  if (this.rating < 10) this.rating = 10;
 
   // reset everything
   this.motif_id = null;
@@ -1340,7 +1416,7 @@ TextMotif.prototype._enqueue_motif = function() {
   this.motif_pssm = null;
 };
 
-TextMotif.prototype._parse_keyvals = function(text, alpha_key, width_key, sites_key, evalue_key) {
+TextMotifParser.prototype._parse_keyvals = function(text, alpha_key, width_key, sites_key, evalue_key) {
   "use strict";
   var parts, keyval_re, i, keyval, key, value;
   keyval_re = /([a-zA-Z]+)\s*=\s*([\+]?\d*\.?\d+(?:[eE][\-\+]?\d+)?)/g;
@@ -1351,26 +1427,26 @@ TextMotif.prototype._parse_keyvals = function(text, alpha_key, width_key, sites_
     key = keyval[1];
     value = +keyval[2];
     if (key === alpha_key) {
-      if (value != 4 && value != 20) throw new Error("Alphabet length can only be 4 or 20.");
+      if (value != 4 && value != 20) throw new MotifError("Alphabet length can only be 4 or 20.");
       if (this.alphabet == null) {
         this.alphabet = (value == 4 ? "ACGT" : "ACDEFGHIKLMNPQRSTVWY");
       } else if (this.alphabet.length != value) {
-        throw new Error("Alphabet length does not match previously specified alphabet.");
+        throw new MotifError("Alphabet length does not match previously specified alphabet.");
       }
     } else if (key === width_key) {
-      if (value % 1 != 0 || value < 1) throw new Error("Motif width must be a positive whole number.");
+      if (value % 1 != 0 || value < 1) throw new MotifError("Motif width must be a positive whole number.");
       this.motif_len = value;
     } else if (key === sites_key) {
-      if (value <= 0) throw new Error("Motif sites must be positive.");
+      if (value <= 0) throw new MotifError("Motif sites must be positive.");
       this.motif_sites = value;
     } else if (key === evalue_key) {
-      if (value < 0) throw new Error("Motif evalue must be positive.");
+      if (value < 0) throw new MotifError("Motif evalue must be positive.");
       this.motif_evalue = value;
     }
   }
 };
 
-TextMotif.prototype._in_motif = function (line) {
+TextMotifParser.prototype._in_motif = function (line) {
   "use strict";
   var match, bl_line;
   if ((match = /^\s*(BL\s+)?MOTIF\s*(\S+)(\s.*)?$/.exec(line)) != null) {
@@ -1404,7 +1480,7 @@ TextMotif.prototype._in_motif = function (line) {
     if (this.motif_id == null) throw new Error("Impossible state");
     // check this is not a repeat
     if (this.motif_pspm != null) {
-      throw new Error("Repeated \"letter-probability matrix\" section in motif " + this.motif_id + ".");
+      throw new MotifError("Repeated \"letter-probability matrix\" section in motif " + this.motif_id + ".");
     }
     this._parse_keyvals(match[1], "alength", "w", "nsites", "E");
     this.process = this._in_pspm;
@@ -1413,7 +1489,7 @@ TextMotif.prototype._in_motif = function (line) {
     if (this.motif_id == null) throw new Error("Impossible state");
     // check this is not a repeat
     if (this.motif_pssm != null) {
-      throw new Error("Repeated \"log-odds matrix\" section in motif " + this.motif_id + ".");
+      throw new MotifError("Repeated \"log-odds matrix\" section in motif " + this.motif_id + ".");
     }
     this._parse_keyvals(match[1], "alength", "w", null, "E");
     this.process = this._in_pssm;
@@ -1427,7 +1503,7 @@ TextMotif.prototype._in_motif = function (line) {
   return true;
 };
 
-TextMotif.prototype._parse_nums = function (line, is_prob) {
+TextMotifParser.prototype._parse_nums = function (line, is_prob) {
   "use strict";
   var parts, i, sum;
   parts = line.match(/\S+/g);
@@ -1435,31 +1511,31 @@ TextMotif.prototype._parse_nums = function (line, is_prob) {
   sum = 0;
   for (i = 0; i < parts.length; i++) {
     if (!/^[\-\+]?\d*\.?\d+(?:[eE][\-\+]?\d+)?$/.test(parts[i])) {
-      throw new Error("Value is not a number.");
+      throw new MotifError("Value is not a number.");
     }
     parts[i] = +parts[i];
     if (is_prob) {
-      if (parts[i] < 0 || parts[i] > 1) throw new Error("Value is not a probability.");
+      if (parts[i] < 0 || parts[i] > 1) throw new MotifError("Value is not a probability.");
       sum += parts[i];
     }
   }
   if (is_prob && Math.abs(sum - 1.0) > 0.1) {
-    throw new Error("Array of probabilitys do not sum to 1.");
+    throw new MotifError("Array of probabilitys do not sum to 1.");
   }
   // check the column count, determine alphabet if we haven't already
   if (this.alphabet != null) {
     if (this.alphabet.length != parts.length) {
-      throw new Error("Expected row to have " + this.alphabet.length + " columns.");
+      throw new MotifError("Expected row to have " + this.alphabet.length + " columns.");
     }
   } else {
     if (parts.length != 4 && parts.length != 20) 
-      throw new Error("Expected the row to have either 4 or 20 columns.");
+      throw new MotifError("Expected the row to have either 4 or 20 columns.");
     this.alphabet = (parts.length == 4 ? "ACGT" : "ACDEFGHIKLMNPQRSTVWY");
   }
   return parts;
 };
 
-TextMotif.prototype._in_pspm = function (line) {
+TextMotifParser.prototype._in_pspm = function (line) {
   "use strict";
   var row;
   if (this.motif_pspm == null) this.motif_pspm = [];
@@ -1475,7 +1551,7 @@ TextMotif.prototype._in_pspm = function (line) {
   return true;
 };
 
-TextMotif.prototype._in_pssm = function (line) {
+TextMotifParser.prototype._in_pssm = function (line) {
   "use strict";
   var row;
   if (this.motif_pssm == null) this.motif_pssm = [];
@@ -1491,13 +1567,14 @@ TextMotif.prototype._in_pssm = function (line) {
   return true;
 };
 
-TextMotif.prototype._after_motifs = function (line) {
+TextMotifParser.prototype._after_motifs = function (line) {
   "use strict";
+  return true;
 };
 
-TextMotif.prototype.process_chunk = function(chunk) {
+TextMotifParser.prototype.process_chunk = function(chunk) {
   "use strict";
-  var code, letter, done;
+  var code, letter, done, loop_check;
   if (this.stop) return;
   this.decoder.set_source(chunk);
   while ((code = this.decoder.next()) != null) {
@@ -1511,8 +1588,19 @@ TextMotif.prototype.process_chunk = function(chunk) {
       if (this.line.charAt(this.line.length - 1) == '\r') {
         this.line = this.line.slice(0, -1);
       }
+      loop_check = 0;
       do {
-        done = this.process(this.line);
+        if (loop_check++ > 6) throw new Error("Infinite Loop");
+        try {
+          done = this.process(this.line);
+        } catch (e) {
+          if (e instanceof MotifError) {
+            this.error_list.push(e.message);
+            this.stop = true;
+            return;
+          }
+          throw e;
+        }
       } while (!done);
       this.line = "";
       continue;
@@ -1523,21 +1611,32 @@ TextMotif.prototype.process_chunk = function(chunk) {
 
 };
 
-TextMotif.prototype.process_end = function() {
+TextMotifParser.prototype.process_end = function() {
   "use strict";
   this._enqueue_motif();
 };
 
-var XmlMotif = function(handler, options) {
+var XmlMotifParser = function(handler) {
   "use strict";
   this.handler = handler;
   this.version = null;
   this.alphabet = null;
   this.strands = null;
   this.background = null;
+  this.error_list = [];
+  this.rating = 1;
 };
 
-XmlMotif.prototype._meme_alphabet_array = function (doc, node, id_order, isPWA) {
+XmlMotifParser.prototype.get_errors = function() {
+  return this.error_list;
+};
+
+XmlMotifParser.prototype.parser_rating = function() {
+  return this.rating;
+};
+
+
+XmlMotifParser.prototype._meme_alphabet_array = function (doc, node, id_order, isPWA) {
   "use strict";
   var i, query, num, sum, array;
   sum = 0;
@@ -1546,24 +1645,24 @@ XmlMotif.prototype._meme_alphabet_array = function (doc, node, id_order, isPWA) 
     query = doc.evaluate("value[@letter_id = '" + 
         id_order[i] + "']", node, null, XPathResult.STRING_TYPE, null);
     if (!/^[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(query.stringValue)) {
-      throw new Error("MEME alphabet_array contains a value that is not a number \"" + query.stringValue + "\".");
+      throw new MotifError("MEME alphabet_array contains a value that is not a number \"" + query.stringValue + "\".");
     }
     num = +query.stringValue;
     if (isPWA) {
       if (num < 0 || num > 1) {
-        throw new Error("MEME alphabet_array contains a value that is not a probability.");
+        throw new MotifError("MEME alphabet_array contains a value that is not a probability.");
       }
       sum += num;
     }
     array.push(num);
   }
   if (isPWA && Math.abs(sum - 1.0) > 0.01) {
-    throw new Error("MEME alphabet_array contains probabilities that do not sum to 1.0.");
+    throw new MotifError("MEME alphabet_array contains probabilities that do not sum to 1.0.");
   }
   return array;
 };
 
-XmlMotif.prototype._meme_alphabet_matrix = function (doc, node, id_order, isPWA) {
+XmlMotifParser.prototype._meme_alphabet_matrix = function (doc, node, id_order, isPWA) {
   "use strict";
   var query, subnode, matrix;
   matrix = [];
@@ -1574,39 +1673,39 @@ XmlMotif.prototype._meme_alphabet_matrix = function (doc, node, id_order, isPWA)
   return matrix;
 };
 
-XmlMotif.prototype._meme_motif = function (doc, node, symbol_ids) {
+XmlMotifParser.prototype._meme_motif = function (doc, node, symbol_ids) {
   "use strict";
   var id, alt, len, nsites, evalue, psm, pwm
   var query;
   // read the name
   query = doc.evaluate('@name', node, null, XPathResult.STRING_TYPE, null);
   if (query.stringValue === "") {
-    throw new Error("MEME XML motif does not have a name attribute.");
+    throw new MotifError("MEME XML motif does not have a name attribute.");
   }
   id = query.stringValue;
   alt = "MEME";
   // read the width
   query = doc.evaluate('@width', node, null, XPathResult.STRING_TYPE, null);
   if (!/^\d+$/.test(query.stringValue)) {
-    throw new Error("MEME XML motif does not have a numeric width attribute.");
+    throw new MotifError("MEME XML motif does not have a numeric width attribute.");
   }
   len = +query.stringValue;
   if (len < 1) {
-    throw new Error("MEME XML motif specifies a width less than 1.");
+    throw new MotifError("MEME XML motif specifies a width less than 1.");
   }
   // read the nsites
   query = doc.evaluate('@sites', node, null, XPathResult.STRING_TYPE, null);
   if (!/^\d+$/.test(query.stringValue)) {
-    throw new Error("MEME XML motif does not have a numeric sites attribute.");
+    throw new MotifError("MEME XML motif does not have a numeric sites attribute.");
   }
   nsites = +query.stringValue;
   if (nsites < 2) {
-    throw new Error("MEME XML motif specifies a site count less than 2.");
+    throw new MotifError("MEME XML motif specifies a site count less than 2.");
   }
   // read the evalue
   query = doc.evaluate('@e_value', node, null, XPathResult.STRING_TYPE, null);
   if (!/^[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(query.stringValue)) {
-    throw new Error("MEME XML motif does not have valid e_value attribute.");
+    throw new MotifError("MEME XML motif does not have valid e_value attribute.");
   }
   evalue +query.stringValue;
   // read the score matrix
@@ -1627,17 +1726,19 @@ XmlMotif.prototype._meme_motif = function (doc, node, symbol_ids) {
       "pwm": pwm
     });
   }
+  if (this.rating < 10) this.rating = 10;
 };
 
-XmlMotif.prototype.process_meme_doc = function (doc) {
+XmlMotifParser.prototype.process_meme_doc = function (doc) {
   "use strict";
   var version, alphabet, strands, background, query, node, background, i, symbol_ids, num, sum;
   // get the version
   query = doc.evaluate('/MEME/@version', doc, null, XPathResult.STRING_TYPE, null);
   if (!/^\d+(\.\d+){0,2}$/.test(query.stringValue)) {
-    throw new Error("MEME XML contains bad version format \"" + query.stringValue + "\".");
+    throw new MotifError("MEME XML contains bad version format \"" + query.stringValue + "\".");
   }
   version = query.stringValue;
+  this.rating = 2;
   // get the alphabet
   query = doc.evaluate('/MEME/training_set/alphabet/@id', doc, null, XPathResult.STRING_TYPE, null);
   if (query.stringValue == "nucleotide") {
@@ -1645,8 +1746,9 @@ XmlMotif.prototype.process_meme_doc = function (doc) {
   } else if (query.stringValue == "amino-acid") {
     alphabet = "ACDEFGHIKLMNPQRSTVWY";
   } else {
-    throw new Error("MEME XML contains an unrecognised alphabet \"" + query.stringValue + "\".");
+    throw new MotifError("MEME XML contains an unrecognised alphabet \"" + query.stringValue + "\".");
   }
+  this.rating = 3;
   // make a list of the letter_ids in order of the alphabet
   symbol_ids = [];
   for (i = 0; i < alphabet.length; i++) {
@@ -1654,29 +1756,30 @@ XmlMotif.prototype.process_meme_doc = function (doc) {
     query = doc.evaluate("/MEME/training_set/alphabet/letter[@symbol = '" + 
         alphabet.charAt(i) + "']/@id", doc, null, XPathResult.STRING_TYPE, null); 
     if (query.stringValue == "") {
-      throw new Error("No ID found for the symbol \"" + alphabet.charAt(i) + "\".");
+      throw new MotifError("No ID found for the symbol \"" + alphabet.charAt(i) + "\".");
     }
     symbol_ids.push(query.stringValue);
   }
-
   // get the strands
   query = doc.evaluate('/MEME/model/strands', doc, null, XPathResult.STRING_TYPE, null);
   if (query.stringValue == "both" || query.stringValue == "forward" || query.stringValue == "none") {
     if (alphabet == "ACGT") {
-      if (query.stringValue == "none") throw new Error(
+      if (query.stringValue == "none") throw new MotifError(
           "Strand type \"none\" is not allowed to be used for DNA.");
     } else {
-      if (query.stringValue != "none") throw new Error(
+      if (query.stringValue != "none") throw new MotifError(
           "Strand type \"" + query.stringValue + 
           "\" is not allowed to be used for protein.");
     }
     strands = query.stringValue;
   } else {
-    throw new Error("MEME XML contains an unrecognised strand type \"" + query.stringValue + "\".");
+    throw new MotifError("MEME XML contains an unrecognised strand type \"" + query.stringValue + "\".");
   }
+  this.rating = 4;
   // get the background
   query = doc.evaluate('/MEME/model/background_frequencies/alphabet_array', doc, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
   background = this._meme_alphabet_array(doc, query.singleNodeValue, symbol_ids, true);
+  this.rating = 5;
   // send the meta data
   if (typeof this.handler.meta == "function") {
     this.handler.meta({
@@ -1693,31 +1796,31 @@ XmlMotif.prototype.process_meme_doc = function (doc) {
   }
 };
 
-XmlMotif.prototype._dreme_probability_array = function (doc, node, elements) {
+XmlMotifParser.prototype._dreme_probability_array = function (doc, node, elements) {
   "use strict";
   var query, i, num, sum, array;
   array = [];
   for (i = 0; i < elements.length; i++) {
     query = doc.evaluate('@' + elements[i], node, null, XPathResult.STRING_TYPE, null);
     if (!/^[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(query.stringValue)) {
-      throw new Error("DREME probability attribute " + elements[i] + 
+      throw new MotifError("DREME probability attribute " + elements[i] + 
           " contains a value that is not a number \"" + query.stringValue + "\".");
     }
     num = +query.stringValue;
     if (num < 0 || num > 1) {
-      throw new Error("DREME probability attribute " + elements[i] + 
+      throw new MotifError("DREME probability attribute " + elements[i] + 
           " contains a value that is not a probabilty \"" + query.stringValue + "\".");
     }
     sum += num;
     array.push(num);
   }
   if (Math.abs(sum - 1.0) > 0.01) {
-    throw new Error("MEME alphabet_array contains probabilities that do not sum to 1.0.");
+    throw new MotifError("MEME alphabet_array contains probabilities that do not sum to 1.0.");
   }
   return array;
 }
 
-XmlMotif.prototype._dreme_motif = function (doc, node) {
+XmlMotifParser.prototype._dreme_motif = function (doc, node) {
   "use strict";
   var id, alt, len, nsites, evalue, pwm;
   var query, i, subnode;
@@ -1728,25 +1831,25 @@ XmlMotif.prototype._dreme_motif = function (doc, node) {
   // read the length
   query = doc.evaluate('@length', node, null, XPathResult.STRING_TYPE, null);
   if (!/^\d+$/.test(query.stringValue)) {
-    throw new Error("DREME XML motif length attribute is not a number.");
+    throw new MotifError("DREME XML motif length attribute is not a number.");
   }
   len = +query.stringValue;
   if (len < 1) {
-    throw new Error("DREME XML motif length attribute should be at least 1.");
+    throw new MotifError("DREME XML motif length attribute should be at least 1.");
   }
   // read the nsites
   query = doc.evaluate('@nsites', node, null, XPathResult.STRING_TYPE, null);
   if (!/^\d+$/.test(query.stringValue)) {
-    throw new Error("DREME XML motif nsites attribute is not a number.");
+    throw new MotifError("DREME XML motif nsites attribute is not a number.");
   }
   nsites = +query.stringValue;
   if (nsites < 2) {
-    throw new Error("DREME XML motif nsites attribute should be at least 2.");
+    throw new MotifError("DREME XML motif nsites attribute should be at least 2.");
   }
   // read the evalue
   query = doc.evaluate('@evalue', node, null, XPathResult.STRING_TYPE, null);
   if (!/^[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(query.stringValue)) {
-    throw new Error("DREME XML motif does not have valid evalue attribute.");
+    throw new MotifError("DREME XML motif does not have valid evalue attribute.");
   }
   evalue = +query.stringValue;
   // read the pwm
@@ -1756,7 +1859,7 @@ XmlMotif.prototype._dreme_motif = function (doc, node) {
     pwm.push(this._dreme_probability_array(doc, subnode, ['A', 'C', 'G', 'T']));
   }
   if (pwm.length != len) {
-    throw new Error("Expected length of pwm to match the stated length of the motif.");
+    throw new MotifError("Expected length of pwm to match the stated length of the motif.");
   }
   // send the motif data
   if (typeof this.handler.motif == "function") {
@@ -1769,25 +1872,28 @@ XmlMotif.prototype._dreme_motif = function (doc, node) {
       "pwm": pwm
     });
   }
+  if (this.rating < 10) this.rating = 10;
 };
 
-XmlMotif.prototype.process_dreme_doc = function (doc) {
+XmlMotifParser.prototype.process_dreme_doc = function (doc) {
   "use strict";
   var version, alphabet, strands, background;
   var query, node;
   // get the version
   query = doc.evaluate('/dreme/@version', doc, null, XPathResult.STRING_TYPE, null);
   if (!/^\d+(?:\.\d+){0,2}$/.test(query.stringValue)) {
-    throw new Error("DREME XML contains bad version format \"" + query.stringValue + "\".");
+    throw new MotifError("DREME XML contains bad version format \"" + query.stringValue + "\".");
   }
   version = query.stringValue;
+  this.rating = 2;
   // get the alphabet
   query = doc.evaluate('/dreme/model/background/@type', doc, null, XPathResult.STRING_TYPE, null);
   if (query.stringValue == "dna") {
     alphabet = "ACGT";
   } else {
-    throw new Error("DREME XML contains an unrecognised alphabet type \"" + query.stringValue + "\".");
+    throw new MotifError("DREME XML contains an unrecognised alphabet type \"" + query.stringValue + "\".");
   }
+  this.rating = 3;
   // get the strands
   // early versions of DREME did not have norc so check it exists first
   if (doc.evaluate('count(/dreme/model/norc)', doc, null, XPathResult.NUMBER_TYPE, null) == 0) {
@@ -1799,12 +1905,14 @@ XmlMotif.prototype.process_dreme_doc = function (doc) {
     } else if (query.stringValue == "TRUE") {
       strands = "forward";
     } else {
-      throw new Error("DREME XML contains an unrecognised value for the norc \"" + query.stringValue + "\".");
+      throw new MotifError("DREME XML contains an unrecognised value for the norc \"" + query.stringValue + "\".");
     }
+    this.rating = 4;
   }
   // get the background
   query = doc.evaluate('/dreme/model/background', doc, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
   background = this._dreme_probability_array(doc, query.singleNodeValue, ['A', 'C', 'G', 'T']);
+  this.rating = 5;
   // send the meta data
   if (typeof this.handler.meta == "function") {
     this.handler.meta({
@@ -1821,60 +1929,198 @@ XmlMotif.prototype.process_dreme_doc = function (doc) {
   }
 };
 
-XmlMotif.prototype.process_doc = function (doc) {
+XmlMotifParser.prototype.process_doc = function (doc) {
   "use strict";
-  if (doc.evaluate('count(/MEME)', doc, null, XPathResult.NUMBER_TYPE, null).numberValue !== 0) {
-    this.process_meme_doc(doc);
-  } else if (doc.evaluate('count(/dreme)', doc, null, XPathResult.NUMBER_TYPE, null).numberValue !== 0) {
-    this.process_dreme_doc(doc);
+  try {
+    if (doc.evaluate('count(/MEME)', doc, null, XPathResult.NUMBER_TYPE, null).numberValue !== 0) {
+      this.process_meme_doc(doc);
+    } else if (doc.evaluate('count(/dreme)', doc, null, XPathResult.NUMBER_TYPE, null).numberValue !== 0) {
+      this.process_dreme_doc(doc);
+    } else {
+      throw new MotifError("Not a recognised XML motif format.");
+    }
+  } catch (e) {
+    if (e instanceof MotifError) {
+      this.error_list.push(e.message);
+    } else {
+      throw e;
+    }
   }
 };
 
-var AllMotif = function(handler, options) {
+var MotifParser = function(handler) {
   "use strict";
   var me, h2;
   this.handler = handler;
-  this.found = false;
+  this.stop_xml = false;
   me = this;
   h2 = {
     "meta": function (info) {
       me.handler.meta(info);
     },
     "motif": function (motif_data) {
-      me.found = true;
+      me.stop_xml = true;
       me.handler.motif(motif_data);
     }
   };
-  this.html_parser = new HtmlMotif(h2, options);
-  this.text_parser = new TextMotif(h2, options);
-  this.xml_parser = new XmlMotif(h2, options);
+  this.html_parser = new HtmlMotifParser(h2);
+  this.text_parser = new TextMotifParser(h2);
+  this.xml_parser = new XmlMotifParser(h2);
+  this.streamers = [this.html_parser, this.text_parser];
+};
+
+MotifParser.prototype.get_errors = function () {
+  "use strict";
+  var i, parsers, best_rating, messages;
+  best_rating = 0;
+  messages = ["The file did not match any supported motif formats."];
+  parsers = [this.html_parser, this.text_parser, this.xml_parser];
+  for (i = 0; i < parsers.length; i++) {
+    if (parsers[i].parser_rating() <= 1) continue;
+    if (parsers[i].parser_rating() > best_rating) {
+      messages = parsers[i].get_errors();
+    }
+  }
+  return messages;
+};
+
+MotifParser.prototype._is_bytes = function (chunk, byte_list) {
+  "use strict";
+  var i;
+  if (chunk.length < byte_list.length) return false;
+  for (i = 0; i < byte_list.length; i++) {
+    if (chunk[i] != byte_list[i]) return false;
+  }
+  return true;
+};
+
+/*
+ * Looks at the first few bytes and tries to identify the file
+ * encoding. Also looks for common file formats like rich text
+ * format.
+ */
+MotifParser.prototype._check_magic_numbers = function (chunk, file_name) {
+  "use strict";
+  var i, nulls, extension;
+  extension = file_name.substring(file_name.lastIndexOf(".") + 1).toLowerCase();
+  if (chunk.length >= 2) {
+    if (chunk[0] == 0xFE && chunk[1] == 0xFF) { 
+      //UTF-16 big endian BOM
+      return "UTF-16 encoded file";
+
+    } else if (chunk[0] == 0xFF && chunk[1] == 0xFE && 
+        (chunk.length < 4 || chunk[2] != 0x0 || chunk[3] != 0x0)) {
+      //UTF-16 little endian BOM
+      return "UTF-16 encoded file";
+    }
+  }
+  if (this._is_bytes(chunk, [0xEF, 0xBB, 0xBF])) {
+    // evil!! UTF-8 BOM
+    return "UTF-8 encoded file with a byte order mark";
+  }
+  if (this._is_bytes(chunk, [0xFF, 0xFE, 0x0, 0x0])) {
+    // UTF-32 little endian BOM
+    return "UTF-32 encoded file";
+  }
+  if (this._is_bytes(chunk, [0x0, 0x0, 0xFE, 0xFF])) {
+    // UTF-32 big endian BOM
+    return "UTF-32 encoded file";
+  }
+  // test for rich text format
+  if (this._is_bytes(chunk, [0x7B, 0x5C, 0x72, 0x74, 0x66, 0x31])) {
+    return "Rich Text Format file";
+  }
+  // test for old MS Office, hoping to catch doc files here
+  if (this._is_bytes(chunk, [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1])) {
+    // test for word document sub heading
+    if (chunk.length > 516 && this._is_bytes(chunk.subarray(512, 516), [0xEC, 0xA5, 0xC1, 0x00])) {
+      // word document!
+      return "MS Office DOC file";
+    }
+    return "MS Office file";
+  }
+  // test for DOCX, PPTX, XLSX (any zip, but we test extension)
+  if (this._is_bytes(chunk, [0x50, 0x4B, 0x03, 0x04])) {
+    if (extension === "docx") {
+      return "MS Office DOCX file";
+    } else if (extension === "pptx") {
+      return "MS Office PPTX file";
+    } else if (extension === "xslx") {
+      return "MS Office XSLX file";
+    } else if (extension === "zip") {
+      return "ZIP file";
+    }
+  }
+  // test for GZIP
+  if (this._is_bytes(chunk, [0x1F, 0x8B, 0x08])) {
+    return "GZIP archive file";
+  }
+  // no magic number found, this is good news
+  // assuming that this should be mostly ASCII (without U+0000)
+  // do a scan for null bytes to see if there's a pattern
+  // that indicates UTF-16 or UTF-32
+  nulls = [0, 0, 0, 0];
+  for (i = 0; i < chunk.length; i++) {
+    nulls[i % 4] += (chunk[i] === 0x0) ? 1 : 0;
+  }
+  if (nulls[0] + nulls[1] + nulls[2] + nulls[3] > 0) {
+    if (nulls[0] != 0 && nulls[1] != 0 && nulls[2] != 0 && nulls[3] == 0) {
+      // UTF-32 big endian
+      return "UTF-32 encoded file";
+    } else if (nulls[0] == 0 && nulls[1] != 0 && nulls[2] != 0 && nulls[3] != 0) {
+      // UTF-32 little endian
+      return "UTF-32 encoded file";
+    } else if ((nulls[0] + nulls[2]) != 0 && (nulls[1] + nulls[3]) == 0) {
+      // UTF-16 big endian
+      return "UTF-16 encoded file";
+    } else if ((nulls[0] + nulls[2]) == 0 && (nulls[1] + nulls[3]) != 0) {
+      // UTF-16 little endian
+      return "UTF-16 encoded file";
+    } else {
+      // binary format
+      return "unknown binary file";
+    }
+  }
+};
+
+MotifParser.prototype._check_nulls = function (chunk) {
+  "use strict";
+  var i;
+  for (i = 0; i < chunk.length; i++) {
+    if (chunk[i] == 0x0) return true;
+  }
+  return false;
 };
 
 /*
  * If we fail to find motif by the streaming method
- * then try to load the full file in as XML.
+ * and we don't encounter anything that indicates 
+ * it is binary then try to load the full file in as XML.
  */
-AllMotif.prototype._process_blob2 = function (blob) {
+MotifParser.prototype._process_blob2 = function (blob) {
   "use strict";
   var me, reader;
   me = this;
   reader = new FileReader();
   reader.onload = function(e) {
     "use strict";
-    var parser, doc;
+    var parser, parseErrorNS, doc;
     console.log("File is loaded, now attempting to parse as XML");
     parser = new DOMParser();
+    // this produces a warning about invalid XML, it can be safely ignored.
+    parseErrorNS = parser.parseFromString('INVALID', 'text/xml').childNodes[0].namespaceURI;
     doc = parser.parseFromString(e.target.result, "application/xml");
-    me.xml_parser.process_doc(doc);
-    if (typeof me.handler.progress == "function") me.handler.progress(1.0);
-    if (typeof me.handler.end == "function") me.handler.end(false);
+    if (doc.getElementsByTagNameNS(parseErrorNS, 'parsererror').length == 0) {
+      me.xml_parser.process_doc(doc);
+    }
+    if (typeof me.handler.end == "function") me.handler.end(me.get_errors());
   };
   reader.readAsText(blob, "UTF-8");
 };
 
-AllMotif.prototype.process_blob = function (blob, offset, chunk_size) {
+MotifParser.prototype.process_blob = function (blob, offset, chunk_size) {
   "use strict";
-  var reader, me, alphabet, had_error, chunk;
+  var reader, me;
   if (this.give_up) return;
   // set default parameter values
   if (typeof offset === "undefined") offset = 0;
@@ -1888,35 +2134,68 @@ AllMotif.prototype.process_blob = function (blob, offset, chunk_size) {
   me = this; // so we can access 'this' inside the closure
   reader = new FileReader();
   reader.onload = function(evt) {
+    "use strict";
+    var chunk, i, file_name, file_type, message;
     if (this.give_up) return;
-    try {
-      // process the loaded chunk
-      chunk = new Uint8Array(reader.result);
-      me.html_parser.process_chunk(chunk);
-      me.text_parser.process_chunk(chunk);
-    } catch (e) {
-      //if (typeof this.handler.end == "function") this.handler.end(true);
-      throw e;
+    // process the loaded chunk
+    chunk = new Uint8Array(reader.result);
+    if (offset == 0) {
+      // check magic numbers
+      file_name = (typeof blob.name !== "undefined" ? blob.name : null);
+      file_type = me._check_magic_numbers(chunk, file_name);
+      if (file_type != null) {
+        message = "This is a " + file_type + " which is not parsable as a motif.";
+        if (typeof me.handler.progress == "function") me.handler.progress(1.0);
+        if (typeof me.handler.end == "function") me.handler.end([message]);
+        return;
+      }
+    } else if (me._check_nulls(chunk)) {
+        message = "This is a unknown binary file which is not parsable as a motif.";
+        if (typeof me.handler.progress == "function") me.handler.progress(1.0);
+        if (typeof me.handler.end == "function") me.handler.end([message]);
+        return;
+    }
+    for (i = 0; i < me.streamers.length; i++) {
+      try { me.streamers[i].process_chunk(chunk); } catch (e) {
+        // remove the parser which errored
+        me.streamers.splice(i, 1); i--;
+      }
     }
     if ((offset + chunk_size) >= blob.size) {
-      me.html_parser.process_end();
-      me.text_parser.process_end();
-      if (me.found) {
-        if (typeof me.handler.progress == "function") me.handler.progress(1.0);
-        if (typeof me.handler.end == "function") me.handler.end(false);
+      // at the end, notify all remaining parsers
+      for (i = 0; i < me.streamers.length; i++) {
+        try { me.streamers[i].process_end(); } catch (e) {
+          // remove the parser which errored
+          me.streamers.splice(i, 1); i--;
+        }
+      }
+      // update the streaming progress
+      if (typeof me.handler.progress == "function") me.handler.progress(1.0);
+      // if we've ruled out xml then finish, otherwise call the xml parser
+      if (me.stop_xml) {
+        if (typeof me.handler.end == "function") me.handler.end(me.get_errors());
       } else {
+        // try parsing as XML
         me._process_blob2(blob);
       }
     } else {
-      // start loading the next chunk
-      me.process_blob(blob, offset + chunk_size, chunk_size);
+      // check if any of the parser still work
+      if (me.streamers.length > 0) {
+        // start loading the next chunk
+        me.process_blob(blob, offset + chunk_size, chunk_size);
+      } else {
+        // all the streaming parsers ran into errors 
+        if (typeof me.handler.progress == "function") me.handler.progress(1.0);
+        // try parsing as XML
+        if (!me.stop_xml) me._process_blob2(blob);
+      }
     }
   };
   // read the next chunk
   reader.readAsArrayBuffer(blob.slice(offset, offset + chunk_size));
 };
 
-AllMotif.prototype.cancel = function () {
+MotifParser.prototype.cancel = function () {
   "use strict";
   this.give_up = true;
   this.handler = {};

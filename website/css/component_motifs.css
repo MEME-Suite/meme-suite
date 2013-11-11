@@ -17,7 +17,7 @@
 
 div.motif_input > select.motif_alphabet, 
 div.motif_input > div.editor,
-div.motif_input > input.motif_file, 
+div.motif_input > span.motif_file, 
 div.motif_input > div.motif_embed {
   /* hide until active */
   display: none;
@@ -31,8 +31,8 @@ div.motif_input.text > div.editor {
   display: block;
 }
 
-div.motif_input.file > input.motif_file {
-  display: inline;
+div.motif_input.file > span.motif_file {
+  display: inline-block;
 }
 
 div.motif_input.embed > div.motif_embed {
@@ -47,10 +47,6 @@ div.motif_input.text > select.motif_source, div.motif_input.file > select.motif_
  * makes the fields look similar */
 
 div.motif_input > select.motif_source {
-  margin: 2px;
-}
-
-div.motif_input > input.motif_file {
   margin: 2px;
 }
 
@@ -181,4 +177,101 @@ div.motif_input div.editor > div > pre div.motif_box span.token > div.indicator.
   margin-top: -5px;
   right: 0;
 }
+.motif_debug {
+  /* note that this must be block or inline block */
+  position: relative;
+  padding: 2px;
+}
+
+.motif_debug span.background {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 100%;
+  z-index: -2;
+}
+
+.motif_debug span.indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 0%;
+  z-index: -1;
+  transition: background-color 0.5s;
+  -moz-transition: background-color 0.5s; /* Firefox 4 */
+  -webkit-transition: background-color 0.5s; /* Safari and Chrome */
+  -o-transition: background-color 0.5s; /* Opera */
+}
+
+.motif_debug input[type="file"] {
+  transition: background-color 0.5s;
+  -moz-transition: background-color 0.5s; /* Firefox 4 */
+  -webkit-transition: background-color 0.5s; /* Safari and Chrome */
+  -o-transition: background-color 0.5s; /* Opera */
+}
+
+.motif_debug.good input[type="file"],
+.motif_debug.warning input[type="file"],
+.motif_debug.error input[type="file"] {
+  background-color: transparent;
+}
+
+.motif_debug.good span.indicator {
+  background-color: #00c800;
+}
+
+.motif_debug.warning span.indicator {
+  background-color: #d1bf00; 
+}
+
+.motif_debug.error span.indicator {
+  background-color: #d00a00;
+}
+
+.motif_debug.good span.background {
+  background-color: #d9ecd9;
+}
+
+.motif_debug.warning span.background {
+  background-color: #EEE8AA; /*#eeecd6;*/
+}
+
+.motif_debug.error span.background {
+  background-color:  #FFC4C1;/*#ffeceb;*/
+}
+
+.motif_debug div.popup {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 100%;
+  width: 500px;
+  padding: 5px;
+  border-style: double;
+  border-width: 3px;
+}
+
+.motif_debug.warning:hover div.popup {
+  display: block;
+  background-color: #EEE8AA;
+}
+
+.motif_debug.error:hover div.popup {
+  display: block;
+  background-color: #FFE4E1;
+  border-color: #AA2244;
+}
+
+.motif_debug div.popup table td {
+  vertical-align: top;
+}
+
+.motif_debug div.popup table td ul {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
 

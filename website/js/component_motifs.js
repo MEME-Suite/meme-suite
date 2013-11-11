@@ -441,14 +441,25 @@ TextMotif.prototype.backdrop = function() {
   return all;
 };
 
-var MotifInput = function(container, editor_hin, editor_div, editor_area, editor_backdrop, popup) {
+var MotifInput = function(container, popup, 
+    text_hin, text_div, text_area, text_backdrop,
+    file_surround, file_indicator, file_input, file_popup) {
   "use strict";
+  // the div that surrounds the motif input
   this.container = container;
-  this.editor_hin = editor_hin;
-  this.editor_div = editor_div;
-  this.editor_area = editor_area;
-  this.editor_backdrop = editor_backdrop;
+  // the canvas used for displaying a motif logo popup
   this.popup = popup;
+  // text editor components
+  this.text_hin = text_hin; // hidden input field where the motifs are written
+  this.text_div = text_div; // the div that constrains the editor
+  this.text_area = text_area; // the text input
+  this.text_backdrop = text_backdrop; // the span where the text is replicated with additional formatting
+  // file input components
+  this.file_surround = file_surround;
+  this.file_indicator = file_indicator;
+  this.file_input = file_input;
+  this.file_popup = file_popup;
+  // other settings
   this.is_dna = true;
   this.alphabet = new Alphabet("ACGT");
   this.motif_limits = [];
@@ -456,6 +467,70 @@ var MotifInput = function(container, editor_hin, editor_div, editor_area, editor
   this.displayed_motif = null;
   this.last_x = 0;
   this.last_y = 0;
+  this.file_parser = null;
+};
+
+MotifInput.prototype.file_update = function () {
+  var file, me, handler, options;
+  // cancel previous parsing operation
+  if (this.file_parser) {
+    this.file_parser.cancel();
+    this.file_parser = null;
+  }
+  // check for a file to load
+  if (!(file = this.file_input.files[0])) {
+    // no file to load! Clear the status. 
+    substitute_classes(this.file_surround, ["good", "warning", "error"], []);
+    this.file_indicator.style.width = "0%";
+    this.file_popup.innerHTML = "";
+    return;
+  }
+  me = this;
+  handler = {
+    "begin": function(size) { me.file_begin(size); },
+    "end": function (error_list) { me.file_end(error_list); },
+    "progress": function (fraction) { me.file_progress(fraction); },
+    "meta": function (info) { me.file_motif_meta(info); },
+    "motif": function (motif) { me.file_motif(motif); }
+  };
+  this.file_parser = new MotifParser(handler);
+  this.file_parser.process_blob(file);
+};
+
+MotifInput.prototype.file_begin = function (size) {
+  substitute_classes(this.file_surround, ["warning", "error"], ["good"]);
+  this.file_indicator.style.width = "0%";
+};
+
+MotifInput.prototype.file_end = function (error_list) {
+  "use strict";
+  var i, ul, li;
+  this.file_indicator.style.width = "100%";
+  if (error_list && error_list.length > 0) {
+    substitute_classes(this.file_surround, ["good", "warning"], ["error"]);
+    this.file_popup.innerHTML = "";
+    ul = document.createElement("ul");
+    for (i = 0; i < error_list.length; i++) {
+      li = document.createElement("li");
+      li.appendChild(document.createTextNode(error_list[i]));
+      ul.appendChild(li);
+    }
+    this.file_popup.appendChild(ul);
+  } else {
+    substitute_classes(this.file_surround, ["good", "warning", "error"], []);
+  }
+};
+
+MotifInput.prototype.file_progress = function (fraction) {
+  this.file_indicator.style.width = (fraction * 100) + "%";
+};
+
+MotifInput.prototype.file_motif_meta = function (info) {
+
+};
+
+MotifInput.prototype.file_motif = function (motif) {
+
 };
 
 MotifInput.prototype.set_alphabet = function(alphabet) {
@@ -472,7 +547,7 @@ MotifInput.prototype.update = function() {
   "use strict";
   var nodes, text, line_starts, part, i, last, groups, box, bracket;
   // get the text
-  text = this.editor_area.value;
+  text = this.text_area.value;
   // 1) find positions of line starts
   line_starts = [0];
   for (i = text.indexOf('\n'); i != -1; i = text.indexOf('\n', i + 1)) {
@@ -528,12 +603,12 @@ MotifInput.prototype.update = function() {
   } else if (groups[groups.length - 1].end < text.length) {
     nodes.appendChild(document.createTextNode(text.substring(groups[groups.length - 1].end)));
   }
-  if (this.editor_backdrop.firstChild) {
-    this.editor_backdrop.replaceChild(nodes, this.editor_backdrop.firstChild);
+  if (this.text_backdrop.firstChild) {
+    this.text_backdrop.replaceChild(nodes, this.text_backdrop.firstChild);
   } else {
-    this.editor_backdrop.appendChild(nodes);
+    this.text_backdrop.appendChild(nodes);
   }
-  this.editor_hin.value = this.as_meme();
+  this.text_hin.value = this.as_meme();
   this.index_active_regions();
   this.update_popup();
 };
@@ -558,13 +633,13 @@ MotifInput.prototype.set_source = function(source) {
 MotifInput.prototype.index_active_regions = function() {
   var error_boxes, motif_boxes, i, node;
   var y, prev_end_y, limits;
-  motif_boxes = this.editor_backdrop.querySelectorAll(".motif_box");
+  motif_boxes = this.text_backdrop.querySelectorAll(".motif_box");
 
   this.motif_limits = [];
   for (i = 0; i < motif_boxes.length; i++) {
     node = motif_boxes[i];
     y = 0;
-    while (node != null && node != this.editor_div) {
+    while (node != null && node != this.text_div) {
       y += node.offsetTop;
       node = node.offsetParent;
     }
@@ -587,7 +662,7 @@ MotifInput.prototype.update_popup = function(x, y) {
     y = this.last_y;
   }
   // calculate relative to the editor box
-  rel_box = this.editor_div.getBoundingClientRect();
+  rel_box = this.text_div.getBoundingClientRect();
   rel_y = y - rel_box.top;
   // check to see if we have any choice
   if (this.motifs.length == 0) {
@@ -632,31 +707,39 @@ MotifInput.prototype.as_meme = function() {
 
 MotifInput.activate = function(container) {
   "use strict";
-  var source, alphabet, editor, editor_hin, editor_div, editor_area, editor_backdrop;
+  var source, alphabet, text_surround, text_hin, text_div, text_area, text_backdrop;
   var popup, controler;
+  var file_surround, file_indicator, file_input, file_popup;
   // make sure this hasn't been activated yet
   if (/\bactive\b/.test(container.className)) return;
   // lookup relevent components
   source = container.querySelector(".motif_source");
   alphabet = container.querySelector(".motif_alphabet");
-  editor = container.querySelector(".editor");
-  editor_hin = editor.querySelector("input"); // hidden input field
-  editor_div = editor.querySelector("div");
-  editor_area = editor.querySelector("textarea");
-  editor_backdrop = editor.querySelector("span");
+  text_surround = container.querySelector(".editor");
+  text_hin = text_surround.querySelector("input");
+  text_div = text_surround.querySelector("div");
+  text_area = text_surround.querySelector("textarea");
+  text_backdrop = text_surround.querySelector("span");
+  // get the file related parts
+  file_surround = container.querySelector("span.motif_file");
+  file_indicator = file_surround.querySelector("span.indicator");
+  file_input = file_surround.querySelector("input");
+  file_popup = file_surround.querySelector("div.popup");
   // create the popup
   popup = document.createElement("canvas");
   popup.className = "pop_logo";
   document.getElementsByTagName("body")[0].appendChild(popup);
   // activate motif editor
-  controler = new MotifInput(container, editor_hin, editor_div, editor_area, editor_backdrop, popup);
+  controler = new MotifInput(container, popup, 
+      text_hin, text_div, text_area, text_backdrop,
+      file_surround, file_indicator, file_input, file_popup);
   controler.set_source(source.value);
   controler.set_alphabet(alphabet.value);
-  editor_backdrop.innerHTML = "";
+  text_backdrop.innerHTML = "";
   controler.update();
   // add event listeners
   // detect typing or pasting into motif text area
-  editor_area.addEventListener('input', function() {
+  text_area.addEventListener('input', function() {
     controler.update(); 
   }, false);
   // detect changes in the alphabet selection
@@ -668,18 +751,21 @@ MotifInput.activate = function(container) {
   source.addEventListener("change", function() {
     controler.set_source(source.value);
   }, false);
-  editor_div.addEventListener("mousemove", function(e) {
+  text_div.addEventListener("mousemove", function(e) {
     popup.style.left = (e.pageX + 5) + "px";
     popup.style.top = (e.pageY) + "px";
     controler.update_popup(e.clientX, e.clientY);
   }, false);
-  editor_div.addEventListener("mouseover", function(e) {
+  text_div.addEventListener("mouseover", function(e) {
     toggle_class(popup, "mouseover", true);
   }, false);
-  editor_div.addEventListener("mouseout", function (e) {
+  text_div.addEventListener("mouseout", function (e) {
     toggle_class(popup, "mouseover", false);
   }, false);
-  editor.className += " active";
+  text_surround.className += " active";
+  file_input.addEventListener("change", function(e) {
+    controler.file_update();
+  }, false);
   container.className += " active";
 };
 

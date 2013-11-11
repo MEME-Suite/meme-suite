@@ -7,6 +7,9 @@
     <link href="../css/component_motifs.css" rel="stylesheet" type="text/css">
     <script src="../doc/js/utilities.js"></script>
     <script src="../doc/js/motif_logo.js"></script>
+    <!-- wicked-good-xpath library: http://code.google.com/p/wicked-good-xpath/ -->
+    <script src="../js/wgxpath.install.js"></script>
+    <script src="../js/motif_parser.js"></script>
     <script src="../js/component_motifs.js"></script>
   </head>
   <body>
@@ -258,7 +261,13 @@ TAGGTCACA</textarea>
                 <option value="protein">Protein</option>
                 <!--{/alphabet_protein_option}-->
               </select>
-              <input class="motif_file meme" type="file" name="${prefix}_file">
+              <span class="motif_file motif_debug">
+                <span class="background"></span>
+                <span class="indicator"></span>
+                <input type="file" class="meme" name="${prefix}_file"/>
+                <div class="popup"></div>
+              </span>              
+              <!--<input class="motif_file meme" type="file" name="${prefix}_file">-->
               <div class="help" onclick="help_popup(this, 'pop_input_motifs')"></div>
               <div class="editor">
                 <input type="hidden" name="${prefix}_text">
