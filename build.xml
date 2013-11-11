@@ -99,7 +99,7 @@
       <metainf dir="website" file="context.xml"/>
       <lib dir="website/lib">
         <include name="*.*"/>
-        <exclude name="sqlite-jdbc*"/>
+        <!--<exclude name="sqlite-jdbc*"/>-->
       </lib>
       <classes dir="website/src">
         <include name="**/*.class"/>
@@ -156,11 +156,13 @@
       </condition>
     </fail>
     <!-- install the SQLite library -->
+    <!--
     <copy todir="${catalina.home}/lib" preservelastmodified="true">
       <fileset dir="website/lib">
         <include name="sqlite-jdbc-*.jar"/>
       </fileset>
     </copy>
+    -->
     <!-- install the WAR file -->
     <copy file="meme_${version}.war" todir="${catalina.home}/webapps" preservelastmodified="true"/>
   </target>
