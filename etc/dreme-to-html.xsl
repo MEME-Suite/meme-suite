@@ -642,85 +642,92 @@
       <xsl:with-param name="prev" select="$desc"/>
     </xsl:call-template>
     <div class="box">
-      <p> 
-        <b>Click on the &more;</b> under the <b>More</b> column to show more 
-        information about the motif.<br/>
-        <b>Click on the &upload;</b> under the <b>Submit</b> column to send the 
-        motif to another MEME suite program. Eg. Tomtom<br/>
-        <b>Click on the &download;</b> under the <b>Download</b> column to get 
-        the position weight matrix of a motif or to download the logo image with
-        your chosen options.
-      </p>
-      <table id="dreme_motifs" class="dreme_motifs">
-        <thead>
-        <tr class="motif_head">
-          <td>&nbsp;</td>
-          <th>Motif <div class="help" onclick="help(this,'pop_motifs_name')"></div></th>
-          <th>Logo <div class="help" onclick="help(this,'pop_motifs_logo')"></div></th>
-          <th>RC Logo <div class="help" onclick="help(this,'pop_motifs_rc_logo')"></div></th>
-          <th>E-value <div class="help" onclick="help(this,'pop_motifs_evalue')"></div></th>
-          <th>Unerased E-value <div class="help" onclick="help(this,'pop_motifs_uevalue')"></div></th>
-          <th>More <div class="help" onclick="help(this,'pop_more')"></div></th>
-          <th>Submit <div class="help" onclick="help(this,'pop_submit')"></div></th>
-          <th>Download <div class="help" onclick="help(this,'pop_download')"></div></th>
-        </tr>
-        </thead>
-        <tbody>
-        <xsl:for-each select="/dreme/motifs/motif">
-          <xsl:variable name="rcseq">
-            <xsl:call-template name="util-rc">
-              <xsl:with-param name="input" select="@seq"/>
-            </xsl:call-template>
-          </xsl:variable>
-          <tr class="motif_row" id="motif_row_{position()}">
-            <td><xsl:value-of select="position()"/>.</td>
-            <td><xsl:value-of select="@seq"/></td>
-            <td><img src="{@id}nc_{@seq}.png" id="small_logo_{position()}" 
-                width="{@length*15}" height="50"
-                onerror="add_draw_task(this, 
-                    new FixLogoTask({position()}, false))" />
-            </td>
-            <td><img src="{@id}rc_{$rcseq}.png" id="small_rc_logo_{position()}" 
-                width="{@length*15}" height="50"
-                onerror="add_draw_task(this, 
-                    new FixLogoTask({position()}, true)); true" />
-            </td>
-            <td><xsl:value-of select="@evalue"/></td>
-            <td><xsl:value-of select="@unerased_evalue"/></td>
-            <td class="symaction">
-              <a href="javascript:expand({position()})">&more;</a></td>
-            <td class="symaction">
-              <a href="javascript:send_to_popup({position()})">&upload;</a>
-            </td>
-            <td class="symaction">
-              <a href="javascript:download_popup({position()})">&download;</a>
-            </td>
-          </tr>
-        </xsl:for-each>
-        </tbody>
-        <tfoot>
-          <tr class="rule">
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-          </tr>
-        </tfoot>
-      </table>
-      <div style="float:left">
-        <div onclick="send_to_popup(0);" class="actionbutton"
-          title="Submit all motifs to another program.">
-          <div style="float:left; margin-right:1em;">Submit All</div>
-          <div style="float:right">&upload;</div>
+      <xsl:choose>
+        <xsl:when test="count(/dreme/motifs/motif) = 0">
+          <p><b>No motifs were discovered!</b></p>
+        </xsl:when>
+        <xsl:otherwise>
+          <p> 
+            <b>Click on the &more;</b> under the <b>More</b> column to show more 
+            information about the motif.<br/>
+            <b>Click on the &upload;</b> under the <b>Submit</b> column to send the 
+            motif to another MEME suite program. Eg. Tomtom<br/>
+            <b>Click on the &download;</b> under the <b>Download</b> column to get 
+            the position weight matrix of a motif or to download the logo image with
+            your chosen options.
+          </p>
+          <table id="dreme_motifs" class="dreme_motifs">
+            <thead>
+            <tr class="motif_head">
+              <td>&nbsp;</td>
+              <th>Motif <div class="help" onclick="help(this,'pop_motifs_name')"></div></th>
+              <th>Logo <div class="help" onclick="help(this,'pop_motifs_logo')"></div></th>
+              <th>RC Logo <div class="help" onclick="help(this,'pop_motifs_rc_logo')"></div></th>
+              <th>E-value <div class="help" onclick="help(this,'pop_motifs_evalue')"></div></th>
+              <th>Unerased E-value <div class="help" onclick="help(this,'pop_motifs_uevalue')"></div></th>
+              <th>More <div class="help" onclick="help(this,'pop_more')"></div></th>
+              <th>Submit <div class="help" onclick="help(this,'pop_submit')"></div></th>
+              <th>Download <div class="help" onclick="help(this,'pop_download')"></div></th>
+            </tr>
+            </thead>
+            <tbody>
+            <xsl:for-each select="/dreme/motifs/motif">
+              <xsl:variable name="rcseq">
+                <xsl:call-template name="util-rc">
+                  <xsl:with-param name="input" select="@seq"/>
+                </xsl:call-template>
+              </xsl:variable>
+              <tr class="motif_row" id="motif_row_{position()}">
+                <td><xsl:value-of select="position()"/>.</td>
+                <td><xsl:value-of select="@seq"/></td>
+                <td><img src="{@id}nc_{@seq}.png" id="small_logo_{position()}" 
+                    width="{@length*15}" height="50"
+                    onerror="add_draw_task(this, 
+                        new FixLogoTask({position()}, false))" />
+                </td>
+                <td><img src="{@id}rc_{$rcseq}.png" id="small_rc_logo_{position()}" 
+                    width="{@length*15}" height="50"
+                    onerror="add_draw_task(this, 
+                        new FixLogoTask({position()}, true)); true" />
+                </td>
+                <td><xsl:value-of select="@evalue"/></td>
+                <td><xsl:value-of select="@unerased_evalue"/></td>
+                <td class="symaction">
+                  <a href="javascript:expand({position()})">&more;</a></td>
+                <td class="symaction">
+                  <a href="javascript:send_to_popup({position()})">&upload;</a>
+                </td>
+                <td class="symaction">
+                  <a href="javascript:download_popup({position()})">&download;</a>
+                </td>
+              </tr>
+            </xsl:for-each>
+            </tbody>
+            <tfoot>
+              <tr class="rule">
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+              </tr>
+            </tfoot>
+          </table>
+          <div style="float:left">
+            <div onclick="send_to_popup(0);" class="actionbutton"
+              title="Submit all motifs to another program.">
+              <div style="float:left; margin-right:1em;">Submit All</div>
+              <div style="float:right">&upload;</div>
+              <div style="clear:both;"></div>
+            </div>
+          </div>
           <div style="clear:both;"></div>
-        </div>
-      </div>
-      <div style="clear:both;"></div>
+        </xsl:otherwise>
+      </xsl:choose>
     </div>
   </xsl:template>
 
