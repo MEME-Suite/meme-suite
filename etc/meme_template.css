@@ -68,10 +68,11 @@ div.sym_btn {
   text-align: center;
   width: 20px;
   height: 20px;
+  color: blue;
 }
 div.sym_btn:hover {
-  color:#FFF;
-  background-color:#000; 
+  color: white;
+  background-color: blue;
 }
 
 div.sym_btn.positioned {

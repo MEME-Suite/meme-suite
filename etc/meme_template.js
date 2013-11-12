@@ -524,10 +524,11 @@ function make_motifs() {
   }
   var container, alphabet, tbl;
   var colw, r, row, c, cell, cell_style, pad_left, pad_right;
+
+  // make the motifs table
   container = $("motifs");
   container.innerHTML = ""; // clear content
 
-  // make the motifs table
   alphabet = new Alphabet(data["alphabet"]["symbols"], data["alphabet"]["freqs"]);
   tbl = make_motifs_table(alphabet, 1, data["motifs"]);
   container.appendChild(tbl);
@@ -1401,8 +1402,8 @@ function pre_load_setup() {
 //
 function post_load_setup() {
   update_scroll_pad();
-  make_motifs();
   if (data["motifs"].length > 0) {
+    make_motifs();
     make_blocks();
   }
 }
