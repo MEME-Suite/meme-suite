@@ -231,7 +231,7 @@ TAGGTCACA</textarea>
           <h2 class="meme"><!--{title}-->Input the motifs<!--{/title}--></h2>
           <div class="subcontent">
             <h4 class="meme"><!--{subtitle}-->Enter motifs you wish to find<!--{/subtitle}-->
-            <div class="help" onclick="help_popup(this, 'pop_${prefix}')"></div></h4>
+            <div class="help" data-topic="pop_${prefix}"></div></h4>
             <div class="motif_input" id="${prefix}">
               <select class="motif_source meme" name="${prefix}_source">
                 <optgroup label="User supplied">
@@ -268,7 +268,7 @@ TAGGTCACA</textarea>
                 <div class="popup"></div>
               </span>              
               <!--<input class="motif_file meme" type="file" name="${prefix}_file">-->
-              <div class="help" onclick="help_popup(this, 'pop_input_motifs')"></div>
+              <div class="help" data-topic="pop_input_motifs"></div>
               <div class="editor">
                 <input type="hidden" name="${prefix}_text">
                 <div>

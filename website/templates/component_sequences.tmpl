@@ -8,6 +8,7 @@
     <script src="../doc/js/utilities.js"></script>
     <script src="../js/fasta-debug.js"></script>
     <script src="../js/component_sequences.js"></script>
+    <script src="../js/site.js"></script>
     <script>
       function XXXXregister_componentXXXX(uid, component) {
 
@@ -47,7 +48,7 @@
           <h2 class="meme"><!--{title}-->Input the sequences<!--{/title}--></h2>
           <div class="subcontent">
             <h4 class="meme"><!--{subtitle}-->Enter sequences you wish to search<!--{/subtitle}-->
-            <div class="help" onclick="help_popup(this, 'pop_${prefix}')"></div></h4>
+            <div class="help" data-topic="pop_${prefix}"></div></h4>
             <div class="sequence_input" id="${prefix}">
               <select class="sequence_source meme" name="${prefix}_source">
                 <optgroup label="User supplied">
@@ -75,7 +76,7 @@
                 <input type="file" class="meme" name="${prefix}_file"/>
                 <div class="popup"></div>
               </span>
-              <div class="help" onclick="help_popup(this, 'pop_input_sequences')"></div>
+              <div class="help" data-topic="pop_input_sequences"></div>
               <br>
               <div class="sequence_text fasta_debug">
                 <span class="background"></span>

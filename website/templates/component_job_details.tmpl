@@ -5,6 +5,7 @@
     <title>Job Queue Input Template</title>
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css">
     <script src="../doc/js/utilities.js"></script>
+    <script src="../js/site.js"></script>
   </head>
   <body>
     <!--{help}-->
@@ -29,7 +30,7 @@
           <div class="subcontent">
             <!-- email -->
             <h4 class="meme">Enter your email address.
-              <div class="help" onclick="help_popup(this, 'pop_email')"></div></h4>
+              <div class="help" data-topic="pop_email"></div></h4>
             <input type="email" name="email" id="email" size="40"
                 class="meme"/>
             <h4 class="meme">Re-enter your email address.</h4>
@@ -38,7 +39,7 @@
             <!-- /email -->
             <!-- description -->
             <h4 class="meme" style="padding-top:10px;">Optional: Enter a job description.
-              <div class="help" onclick="help_popup(this, 'pop_job_description')"></div></h4>
+              <div class="help" data-topic="pop_job_description"></div></h4>
             <textarea name="description" cols="60" rows="2" class="meme"></textarea>
             <!-- /description -->
           </div>

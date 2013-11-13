@@ -278,14 +278,3 @@ function setup_fasta_checks() {
   pos_text.addEventListener("FastaEndCheckEvent", handler, false);
 }
 */
-
-// anon function to avoid poluting global scope
-(function() {
-  "use strict";
-  window.addEventListener("load", function load(evt) {
-    window.removeEventListener("load", load, false);
-    setup_help();
-    setup_enabopt();
-    setup_intonly();
-  }, false);
-})();

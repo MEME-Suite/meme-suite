@@ -152,7 +152,7 @@
             <label for="local_off">Centrally</label>
             <input type="radio" class="meme" name="local" id="local_on" value="1">
             <label for="local_on">Any Localization</label>
-            <div class="help" onclick="help_popup(this, 'pop_local')"></div>
+            <div class="help" data-topic="pop_local"></div>
           </div>
           <!-- /enrichment location -->
 
@@ -165,7 +165,7 @@
             <input type="radio" class="meme" name="compare" id="compare_on"
               value="1" onclick="update_compare()">
             <label for="compare_on">Binomial Test + Fisher Exact Test (comparative)</label>
-            <div class="help" onclick="help_popup(this, 'pop_compare')"></div>
+            <div class="help" data-topic="pop_compare"></div>
           </div>
           <!-- /enrichment method -->
 
@@ -213,7 +213,7 @@
               <input class="meme" type="radio" name="strands"
                   id="strands_given" value="given">
               <label for="strands_given">scan given only</label>
-              <div class="help" onclick="help_popup(this, 'pop_strands')"></div>
+              <div class="help" data-topic="pop_strands"></div>
               
               <h3 class="meme">Set a minimum acceptable match score (bits)</h3>
               <label for="min_score">score &ge;</label>
@@ -222,7 +222,7 @@
               <input class="meme" type="checkbox" id="opt_score"
                   name="opt_score" value="1" style="margin-left:20px;">
               <label for="opt_score">optimize score?</label>
-              <div class="help" onclick="help_popup(this, 'pop_score')"></div>
+              <div class="help" data-topic="pop_score"></div>
 
               <h3 class="meme">Set the maximum allowed width of region</h3>
               <input class="meme" type="checkbox" id="use_max_region"
@@ -233,25 +233,25 @@
               <input class="meme" type="number" id="max_region"
                   name="max_region" size="5" value="200" step="0.5"
                   onkeypress="num_key(event)">
-              <div class="help" onclick="help_popup(this, 'pop_max_region')"></div>
+              <div class="help" data-topic="pop_max_region"></div>
               
               <h3 class="meme">Set <i>E</i>-value threshold for reporting enriched regions</h3>
               <label for="evalue_threshold"><i>E</i>-value &le;</label>
               <input class="meme" type="number" id="evalue_threshold"
                   name="evalue_threshold" size="5" value="10" min="0" step="any">
-              <div class="help" onclick="help_popup(this, 'pop_evalue_threshold')"></div>
+              <div class="help" data-topic="pop_evalue_threshold"></div>
               
               <h3 class="meme">Include sequence IDs</h3>
               <input class="meme" type="checkbox" name="store_ids" id="store_ids" value="1" checked>
               <label for="store_ids">Include a list of matching sequence ids</label>
-              <div class="help" onclick="help_popup(this, 'pop_store_ids')"></div>
+              <div class="help" data-topic="pop_store_ids"></div>
 
               <h3 class="meme">Use a custom background?</h3>
               <label for="background">Custom background:</label>
               <input class="meme" type="file" name="background" id="background" 
               onchange="on_ch_background()">
               <input type="button" value="clear" onclick="$('background').value = '';">
-              <div class="help" onclick="help_popup(this, 'pop_background')"></div>
+              <div class="help" data-topic="pop_background"></div>
             </div>
           </div>
           <!--{submit_reset/}-->

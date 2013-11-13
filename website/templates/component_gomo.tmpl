@@ -6,6 +6,7 @@
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css">
     <script src="../doc/js/utilities.js"></script>
     <script src="../js/component_gomo.js"></script>
+    <script src="../js/site.js"></script>
     <script>
       function XXXXregister_componentXXXX(uid, component) {
 
@@ -23,7 +24,7 @@
           <h2 class="meme"><!--{title}-->Select the species<!--{/title}--></h2>
           <div class="subcontent">
             <h4 class="meme"><!--{subtitle}-->Choose a species to find GO terms for your motifs<!--{/subtitle}-->
-            <div class="help" onclick="help_popup(this, 'pop_${prefix}')"></div></h4>
+            <div class="help" data-topic="pop_${prefix}"></div></h4>
             <div class="gomo_input" id="${prefix}">
               <select class="gomo_source meme" name="${prefix}_source">
                 <!--{category}-->

@@ -116,7 +116,7 @@
             <label for="discr_off">Normal mode</label>
             <input type="radio" name="discr" id="discr_on" value="1" onclick="on_ch_discr()">
             <label for="discr_on">Discriminative mode</label>
-            <div class="help" onclick="help_popup(this, 'pop_discr')"></div>
+            <div class="help" data-topic="pop_discr"></div>
           </div>
           <!-- /mode -->
           <!--{sequences}-->
@@ -167,13 +167,13 @@
             value="10" step="1" min="1" size="2"
             id="nmotifs" onkeypress="num_key(event)">
             <!-- /nmotifs -->
-            <div class="help" onclick="help_popup(this, 'pop_limit')"></div>
+            <div class="help" data-topic="pop_limit"></div>
             <!-- /limits -->
             <!-- norc -->
             <h3 class="meme top">Can motif sites be on both strands?</h3>
             <input class="meme" type="checkbox" id="norc" name="norc" value="1">
             <label for="norc">search given strand only</label>
-            <div class="help" onclick="help_popup(this, 'pop_norc')"></div>
+            <div class="help" data-topic="pop_norc"></div>
             <!-- /norc -->
           </div>
           </div>

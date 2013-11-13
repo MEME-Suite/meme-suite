@@ -87,21 +87,21 @@
               <div class="subcontent">
                 <label for="threshold"><i>q</i>-value &lt;</label>
                 <input type="number" name="threshold" id="threshold" class="meme" value="0.05" min="0" max="0.5" size="4"> 
-                <div class="help" onclick="help_popup(this, 'pop_threshold')"></div><br>
+                <div class="help" data-topic="pop_threshold"></div><br>
               </div>
               <!-- score shuffling rounds -->
               <h2 class="meme">Set the number of score shuffling rounds</h2>
               <div class="subcontent">
                 <label for="shuffle_rounds">rounds:</label>
                 <input type="number" name="shuffle_rounds" id="shuffle_rounds" class="meme" value="10" min="1" step="1" size="3"> 
-                <div class="help" onclick="help_popup(this, 'pop_shuffle_rounds')"></div><br>
+                <div class="help" data-topic="pop_shuffle_rounds"></div><br>
               </div>
               <!-- enable multi-genome mode -->
               <h2 class="meme">Use multiple genomes?</h2>
               <div class="subcontent">
                 <input class="meme" type="checkbox" name="multi_genome" value="1" id="multi_genome" checked>
                 <label for="multi_genome">Use multiple genomes when available</label>
-                <div class="help" onclick="help_popup(this, 'pop_multi_genome')"></div>
+                <div class="help" data-topic="pop_multi_genome"></div>
               </div>
             </div>
           </div>

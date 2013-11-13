@@ -79,13 +79,13 @@
             <input class="meme" type="checkbox" onclick="on_ch_norc()"
             id="norc" name="norc" value="1">
             <label for="norc">scan given strand only</label>
-            <div class="help" onclick="help_popup(this, 'pop_norc')"></div>
+            <div class="help" data-topic="pop_norc"></div>
             <h3 class="meme">Use a custom background?</h3>
             <label for="bfile">Custom background:</label>
             <input class="meme" type="file" name="bfile" id="bfile" 
             onchange="on_ch_bfile()">
             <input type="button" value="clear" onclick="$('bfile').value = '';">
-            <div class="help" onclick="help_popup(this, 'pop_bfile')"></div>
+            <div class="help" data-topic="pop_bfile"></div>
           </div>
           <!--{meme_opts}-->
             <!--{prefix}-->meme_opts<!--{/prefix}-->
@@ -100,14 +100,14 @@
               <option value="oops" ><b>One</b> occurrence per sequence</option>
               <option value="anr" ><b>Any number</b> of repetitions</option>
             </select> 
-            <div class="help" onclick="help_popup(this, 'pop_meme_dist')"></div>
+            <div class="help" data-topic="pop_meme_dist"></div>
 
             <h3 class="meme">How many motifs should MEME find?</h3>
             <label for="meme_nmotifs">Count of motifs:</label>
             <input class="meme" type="number" name="meme_nmotifs" value="3"
             step="1" min="1" size="2" id="meme_nmotifs"
             onkeypress="num_key(event)">
-            <div class="help" onclick="help_popup(this, 'pop_meme_nmotifs')"></div>
+            <div class="help" data-topic="pop_meme_nmotifs"></div>
 
             <h3 class="meme">What width motifs should MEME find?</h3>
             <span style="display:inline-block; min-width:12em;">
@@ -121,7 +121,7 @@
             <input class="meme" type="number" name="meme_maxw" value="30"
             step="1" min="2" max="300"  size="2" id="meme_maxw"
             onkeypress="num_key(event)">
-            <div class="help" onclick="help_popup(this, 'pop_meme_width')"></div>
+            <div class="help" data-topic="pop_meme_width"></div>
 
             <div id="meme_sites">
               <h3 class="meme">How many sites per motif is acceptable?</h3>
@@ -143,13 +143,13 @@
               <input class="meme" type="number" name="meme_maxsites"
               value="600" step="1" min="2" max="600" size="3"
               id="meme_maxsites" onkeypress="num_key(event)">
-              <div class="help" onclick="help_popup(this, 'pop_meme_sites')"></div>
+              <div class="help" data-topic="pop_meme_sites"></div>
             </div>
             
             <h3 class="meme">Should MEME restrict the search to palindromes?</h3>
             <input class="meme" type="checkbox" name="meme_pal" value="1" id="meme_pal">
             <label for="meme_pal">look for palindromes only</label>
-            <div class="help" onclick="help_popup(this, 'pop_meme_pal')"></div>
+            <div class="help" data-topic="pop_meme_pal"></div>
           </div>
           <!--{dreme_opts}-->
             <!--{prefix}-->dreme_opts<!--{/prefix}-->
@@ -173,7 +173,7 @@
             <input class="meme" type="number" name="dreme_nmotifs"
             value="10" step="1" min="1" size="2"
             id="dreme_nmotifs" onkeypress="num_key(event)">
-            <div class="help" onclick="help_popup(this, 'pop_dreme_limits')"></div>
+            <div class="help" data-topic="pop_dreme_limits"></div>
           </div>
           <!--{centrimo_opts}-->
             <!--{prefix}-->centrimo_opts<!--{/prefix}-->
@@ -186,7 +186,7 @@
             <label for="centrimo_score">score &ge;</label>
             <input class="meme" type="number" name="centrimo_score" 
             size="3" value="5" step="any" id="centrimo_score">
-            <div class="help" onclick="help_popup(this, 'pop_centrimo_score')"></div>
+            <div class="help" data-topic="pop_centrimo_score"></div>
 
             <h3 class="meme">Set the maximum allowed width of central region</h3>
             <input class="meme" type="checkbox" name="centrimo_maxreg_enable" 
@@ -198,26 +198,26 @@
             <input class="meme" type="number" name="centrimo_maxreg" 
             size="5" value="200" step="0.5" min="1" 
             id="centrimo_maxreg" onkeypress="num_key(event)">
-            <div class="help" onclick="help_popup(this, 'pop_centrimo_maxreg')"></div>
+            <div class="help" data-topic="pop_centrimo_maxreg"></div>
 
             <h3 class="meme">Set <i>E</i>-value threshold for reporting centrally enriched regions</h3>
             <label for="centrimo_ethresh"><i>E</i>-value &le;</label>
             <input class="meme" type="number" name="centrimo_ethresh" 
             size="5" value="10" step="any" min="0.00000001" 
             id="centrimo_ethresh">
-            <div class="help" onclick="help_popup(this, 'pop_centrimo_ethresh')"></div>
+            <div class="help" data-topic="pop_centrimo_ethresh"></div>
               
                 <h3 class="meme">Find uncentered regions</h3>
                 <input class="meme" type="checkbox" name="centrimo_local"
                   id="centrimo_local" value="1">
                 <label for="centrimo_local">Run CentriMo in local mode to find uncentered regions</label>
-                <div class="help" onclick="help_popup(this, 'pop_centrimo_local')"></div>
+                <div class="help" data-topic="pop_centrimo_local"></div>
 
             <h3 class="meme">Include sequence IDs</h3>
             <input class="meme" type="checkbox" name="centrimo_store_ids" 
                 id="centrimo_store_ids" value="1" checked>
             <label for="centrimo_store_ids">Include a list of matching sequence ids</label>
-            <div class="help" onclick="help_popup(this, 'pop_centrimo_store_ids')"></div>
+            <div class="help" data-topic="pop_centrimo_store_ids"></div>
           </div>
           </div>
           <!-- /Advanced Options -->
