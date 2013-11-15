@@ -556,7 +556,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     JsonWr dataOut = new JsonWr(json, 6);
     Date now = new Date();
     Date expiry = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-    dataOut.begin();
+    dataOut.start();
     dataOut.property("service", this.serviceName);
     dataOut.property("id", subOut.getJobID());
     dataOut.property("program", this.serviceName);//TODO get program name

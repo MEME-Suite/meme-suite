@@ -294,7 +294,7 @@ public class JsonWr {
    * Begin writing the outermost object.
    * @throws IOException if an output error occurs.
    */
-  public void begin() throws IOException {
+  public void start() throws IOException {
     enforceState(state, ALLOWED_BEGIN_STATES);
     out.append('{');
     indent = minCols + tabCols;
