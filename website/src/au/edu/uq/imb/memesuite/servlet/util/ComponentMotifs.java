@@ -11,6 +11,7 @@ import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import au.edu.uq.imb.memesuite.util.FileCoord;
+import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
@@ -34,6 +35,7 @@ public class ComponentMotifs extends PageComponent {
   private EnumSet<Alphabet> alphabets;
   private String prefix;
   private String fieldName;
+  private String registerFn;
   private HTMLTemplate title;
   private HTMLTemplate subtitle;
   private boolean loadDBs;
@@ -55,6 +57,7 @@ public class ComponentMotifs extends PageComponent {
     tmplMotifs = cache.loadAndCache("/WEB-INF/templates/component_motifs.tmpl");
     prefix = getText(info, "prefix", "motifs");
     fieldName = getText(info, "description", "motifs");
+    registerFn = getText(info, "register", "nop");
     title = getTemplate(info, "title", null);
     subtitle = getTemplate(info, "subtitle", null);
     alphabets = getEnums(info, "alphabets", Alphabet.class, EnumSet.allOf(Alphabet.class));
@@ -86,12 +89,6 @@ public class ComponentMotifs extends PageComponent {
     motifs.set("prefix", prefix);
     if (title != null) motifs.set("title", title);
     if (subtitle != null) motifs.set("subtitle", subtitle);
-    if (!alphabets.contains(Alphabet.DNA) && !alphabets.contains(Alphabet.RNA)) {
-      motifs.empty("alphabet_dna_option");
-    }
-    if (!alphabets.contains(Alphabet.PROTEIN)) {
-      motifs.empty("alphabet_protein_option");
-    }
     if (embedMotifs != null) {
       motifs.getSub("embed_section").set("prefix", prefix).set("data", embedMotifs);
     } else {
@@ -122,6 +119,23 @@ public class ComponentMotifs extends PageComponent {
     } else {
       motifs.empty("db_options");
     }
+
+    StringWriter buf = new StringWriter();
+    JsonWr jsonWr = new JsonWr(buf, 18);
+    try {
+      jsonWr.start();
+      jsonWr.property("alphabets");
+      jsonWr.startObject();
+      for (Alphabet alphabet : this.alphabets)
+        jsonWr.property(alphabet.name(), true);
+      jsonWr.endObject();
+      jsonWr.end();
+    } catch (IOException e) {
+      // no IO exceptions should occur as this uses a StringBuffer
+      throw new Error(e);
+    }
+    motifs.set("options", buf.toString());
+    motifs.set("register_component", registerFn);
     return motifs;
   }
 

@@ -1,3 +1,10 @@
+
+/*
+ * nop
+ * Do nothing
+ */
+function nop() { }
+
 /*
  * stop_evt
  *
@@ -245,7 +252,7 @@ function setup_intonly() {
   }
 }
 
-// anon function to avoid poluting global scope
+// anon function to avoid polluting global scope
 (function() {
   "use strict";
   window.addEventListener("load", function load(evt) {

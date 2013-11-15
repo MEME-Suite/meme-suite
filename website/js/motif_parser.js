@@ -266,6 +266,185 @@ Utf8Decoder.prototype.set_source = function (ab) {
   this.pos = 0;
 };
 
+var MotifUtils = {};
+
+MotifUtils.DEFAULT_SITECOUNT = 20;
+
+MotifUtils.DEFAULT_PSEUDOCOUNT = 0.01;
+
+MotifUtils.DNA_LEN = 4;
+
+MotifUtils.CODON_LEN = 20;
+
+MotifUtils.uniform_freqs = function (length) {
+  "use strict";
+  var i, freq, freqs;
+  freq = 1.0 / length;
+  freqs = [];
+  for (i = 0; i < length; i++) {
+    freqs[i] = freq;
+  }
+  return freqs;
+};
+
+MotifUtils.scores_to_freqs = function (scores, site_count, background, pseudo_count) {
+  "use strict";
+  var total_count, col, row, freq, bg_freq, freqs, freqs_row;
+  if (site_count == null) site_count = MotifUtils.DEFAULT_SITECOUNT;
+  if (background == null) background = MotifUtils.uniform_freqs(scores[0].length);
+  if (pseudo_count == null) pseudo_count = MotifUtils.DEFAULT_PSEUDOCOUNT;
+  total_count = site_count + pseudo_count;
+  freqs = [];
+  for (row = 0; row < scores.length; row++) {
+    freqs_row = [];
+    for (col = 0; col < background.length; col++) {
+      bg_freq = background[col];
+      // convert to a probability
+      freq = Math.pow(2.0, scores[row][col] / 100.0) * bg_freq;
+      // remove the pseudo count
+      freq = ((freq * total_count) - (bg_freq * pseudo_count)) / site_count;
+      // correct for rounding errors
+      if (freq < 0) freq = 0;
+      else if (freq > 1) freq = 1;
+      freqs_row.push(freq);
+    }
+    freqs.push(freqs_row);
+  }
+  return freqs;
+};
+
+MotifUtils.freqs_to_scores = function (freqs, site_count, background, pseudo_count) {
+  "use strict";
+  var total_count, col, row, freq, score, scores, scores_row, bg_freq;
+  if (site_count == null) site_count = MotifUtils.DEFAULT_SITECOUNT;
+  if (background == null) background = MotifUtils.uniform_freqs(freqs[0].length);
+  if (pseudo_count == null) pseudo_count = MotifUtils.DEFAULT_PSEUDOCOUNT;
+  total_count = site_count + pseudo_count;
+  scores = [];
+  for (row = 0; row < freqs.length; row++) {
+    scores_row = [];
+    for (col = 0; col < background.length; col++) {
+      bg_freq = background[col];
+      freq = freqs[row][col];
+      // apply a pseudo count
+      freq = ((pseudo_count * bg_freq) + (freq * site_count)) / total_count;
+      // if the background is correct this shouldn't happen
+      if (freq <= 0) freq = 0.0000005;
+      // convert to a score
+      score = (Math.log(freq / bg_freq) / Math.LN2) * 100;
+      scores_row.push(score);
+    }
+    scores.push(scores_row);
+  }
+  return scores;
+};
+
+/*
+ * Static function
+ * Takes a mapping from code to a list of alphabet indexes as well as the length
+ * of the alphabet.
+ * Generates a list of pairs containg the a code and the set of frequencies
+ * that it implies.
+ */
+MotifUtils._code_freqs = function(map, alen) {
+  var code, cols, freqs, freq, i, indexes;
+  cols = [];
+  for (code in map) {
+    if (!map.hasOwnProperty(code)) continue;
+    freqs = [];
+    for (i = 0; i < alen; i++) {
+      freqs[i] = 0;
+    }
+    indexes = map[code];
+    freq = 1.0 / indexes.length;
+    for (i = 0; i < indexes.length; i++) {
+      freqs[indexes[i]] += freq;
+    }
+    cols.push({"code": code, "freqs": freqs});
+  }
+  return cols;
+};
+
+/*
+ * Static Constant
+ * A mapping of DNA codes to their alphabet indexes.
+ */
+MotifUtils.DNA_MAP = {
+  "A": [0], "C": [1], "G": [2], "T": [3], "U": [3],
+  "W": [0,3], "S": [1,2], "M": [0,1], "K": [2,3], "R": [0,2], "Y": [1,3],
+  "B": [1,2,3], "D": [0,2,3], "H": [0,1,3], "V": [0,1,2],
+  "N": [0,1,2,3]
+};
+
+/*
+ * Static Constant
+ * A list of DNA codes and their alphabet frequencies
+ */
+MotifUtils.DNA_SEARCH = MotifUtils._code_freqs(MotifUtils.DNA_MAP, MotifUtils.DNA_LEN);
+
+/*
+ * Static Constant
+ * A mapping of Protein codes to their alphabet indexes
+ */
+MotifUtils.CODON_MAP = {
+  "A": [0], "C": [1], "D": [2], "E": [3], "F": [4], "G": [5], "H": [6],
+  "I": [7], "K": [8], "L": [9], "M": [10], "N": [11], "P": [12], "Q": [13],
+  "R": [14], "S": [15], "T": [16], "V": [17], "W": [18], "Y": [19],
+  "B": [2,11], "Z": [3,13], "J": [7,9],
+  "X": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+};
+
+/*
+ * Static Constant
+ * A list of Protein codes and their alphabet frequencies.
+ */
+MotifUtils.CODON_SEARCH = MotifUtils._code_freqs(MotifUtils.CODON_MAP, MotifUtils.CODON_LEN);
+
+/*
+ * Static Function
+ * Determine the best matching code to a set of alphabet frequencies by
+ * euclidean distance.
+ */
+MotifUtils.find_code = function(column, search_space) {
+  "use strict";
+  var s, i, column2, diff, sum, best, code;
+  code = search_space[0].code;
+  best = Number.MAX_VALUE;
+  // calculate the sum of squares difference
+  // to each standard code and pick the best
+  for (s = 0; s < search_space.length; s++) {
+    column2 = search_space[s].freqs;
+    sum = 0;
+    for (i = 0; i < column.length; i++) {
+      diff = column[i] - column2[i];
+      sum += diff*diff;
+    }
+    if (sum < best) {
+      code = search_space[s].code;
+      best = sum;
+    }
+  }
+  return code;
+};
+
+/*
+ * Static Function
+ * Convert a pwm into the closest codes.
+ */
+MotifUtils.find_codes = function(matrix, search_space) {
+  var i, codes;
+  codes = "";
+  for (i = 0; i < matrix.length; i++) {
+    codes += MotifUtils.find_code(matrix[i], search_space);
+  }
+  return codes;
+};
+
+MotifUtils.as_pspm = function(motif) {
+  "use strict";
+  return new Pspm(motif.pwm, motif.id, 0, 0, motif.nsites, motif.evalue);
+};
+
 Utf8Decoder.prototype.next = function() {
   "use strict";
   var bite, i;
@@ -1302,56 +1481,9 @@ TextMotifParser.prototype._in_freqs = function (line) {
   return true;
 };
 
-TextMotifParser.prototype._convert_scores_into_freqs = function (scores, background, site_count, pseudo_count) {
-  "use strict";
-  var total_count, col, row, freq, bg_freq, freqs, freqs_row;
-  total_count = site_count + pseudo_count;
-  freqs = [];
-  for (row = 0; row < scores.length; row++) {
-    freqs_row = [];
-    for (col = 0; col < background.length; col++) {
-      bg_freq = background[col];
-      // convert to a probability
-      freq = Math.pow(2.0, scores[row][col] / 100.0) * bg_freq;
-      // remove the pseudo count
-      freq = ((freq * total_count) - (bg_freq * pseudo_count)) / site_count;
-      // correct for rounding errors
-      if (freq < 0) freq = 0;
-      else if (freq > 1) freq = 1;
-      freqs_row.push(freq);
-    }
-    freqs.push(freqs_row);
-  }
-  return freqs;
-};
-
-TextMotifParser.prototype._convert_freqs_into_scores = function (freqs, background, site_count, pseudo_count) {
-  "use strict";
-  var total_count, col, row, freq, score, scores, scores_row, bg_freq;
-  total_count = site_count + pseudo_count;
-  scores = [];
-  for (row = 0; row < freqs.length; row++) {
-    scores_row = [];
-    for (col = 0; col < background.length; col++) {
-      bg_freq = background[col];
-      freq = freqs[row][col];
-      // apply a pseudo count
-      freq = ((pseudo_count * bg_freq) + (freq * site_count)) / total_count;
-      // if the background is correct this shouldn't happen
-      if (freq <= 0) freq = 0.0000005;
-      // convert to a score
-      score = (Math.log(freq / bg_freq) / Math.LN2) * 100;
-      scores_row.push(score);
-    }
-    scores.push(scores_row);
-  }
-  return scores;
-};
-
 TextMotifParser.prototype._enqueue_motif = function() {
   "use strict";
-  var i, uniform, pseudo_count;
-  pseudo_count = 0.01;
+  var i, uniform;
   if (this.motif_id == null) return;
   if (!this.sent_meta) {
     // generate missing fields
@@ -1359,13 +1491,8 @@ TextMotifParser.prototype._enqueue_motif = function() {
     if (this.strands == null) {
       this.strands = (this.alphabet == "ACGT" ? "both" : "none");
     }
-    if (this.background == null) {
-      this.background = [];
-      uniform = 1.0 / this.alphabet.length;
-      for (i = 0; i < this.alphabet.length; i++) {
-        this.background[i] = uniform;
-      }
-    }
+    if (this.background == null)
+      this.background = MotifUtils.uniform_freqs(this.alphabet.length);
     if (typeof this.handler.meta == "function") {
       this.handler.meta({
         "version": this.version,
@@ -1385,11 +1512,11 @@ TextMotifParser.prototype._enqueue_motif = function() {
   if (this.motif_evalue == null) this.motif_evalue = 0;
   // convert 
   if (this.motif_pspm == null) {
-    this.motif_pspm = this._convert_scores_into_freqs(
-        this.motif_pssm, this.background, this.motif_sites, pseudo_count);
+    this.motif_pspm = MotifUtils.scores_to_freqs(this.motif_pssm, 
+        this.motif_sites, this.background);
   } else if (this.motif_pssm == null) {
-    this.motif_pssm = this._convert_freqs_into_scores(
-        this.motif_pspm, this.background, this.motif_sites, pseudo_count);
+    this.motif_pssm = MotifUtils.freqs_to_scores(this.motif_pspm,
+        this.motif_sites, this.background);
   }
   // send motif
   if (typeof this.handler.motif == "function") {
@@ -2199,4 +2326,367 @@ MotifParser.prototype.cancel = function () {
   "use strict";
   this.give_up = true;
   this.handler = {};
+};
+
+/*
+ * An enumeration of attributes a token in a simple motif can have.
+ *
+ * SPACE - the token contains only whitespace
+ * LINE - the token contains newline characters (often combined with SPACE)
+ * MATRIX - the token is a number and probably part of a matrix motif
+ * IUPAC - the token is a IUPAC code and probably part of a IUPAC motif
+ * WARN - the token should be highlighted to signify a warning
+ * ERROR - the token should be highlighted to signify an error
+ * EAST - the token's indicator text should be shown on the east side of the token
+ * SOUTH - the token's indicator text should be shown on the south side of the token
+ */
+var SimpleMotifTokEn = {"SPACE":1, "LINE":2, "MATRIX":4, "IUPAC":8,
+  "WARN":16, "ERROR":32, "EAST": 64, "SOUTH" : 128};
+if (Object.freeze) Object.freeze(SimpleMotifTokEn);
+
+/*
+ * Stores a chunk of text that makes up a simple motif along with the type of
+ * content and a optional indicator to give hints about problems.
+ */
+var SimpleMotifToken = function(text, type) {
+  this.text = text;
+  this.type = type;
+  this.indicator = "";
+};
+
+var SimpleMotif = function(text, is_dna, motif_num) {
+  "use strict";
+  var i, j, k, token_re, match, last, has_nl, is_num;
+  var alpha_map, alpha_search, alpha_len, pair;
+  // initilize object vars
+  this.text = text;
+  this.is_dna = is_dna;
+  this.tokens = [];
+  // generic motif values
+  this.id = "" + motif_num;
+  this.alt = null;
+  this.len = null;
+  this.nsites = null;
+  this.evalue = 0; // we can't determine an E-value for a simple motif
+  this.pwm = null;
+  this.psm = null;
+  // get the alphabet lookups
+  alpha_map = (is_dna ? MotifUtils.DNA_MAP : MotifUtils.CODON_MAP);
+  alpha_search = (is_dna ? MotifUtils.DNA_SEARCH : MotifUtils.CODON_SEARCH);
+  alpha_len = (is_dna ? MotifUtils.DNA_LEN : MotifUtils.CODON_LEN);
+  // match a token, anything skipped is considered an illegal token
+  token_re = /(?:(\s+)|([+]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|([a-zA-Z\[\]]))/g;
+  last = 0;
+  while ((match = token_re.exec(text)) !== null) {
+    if (match.index > last) { // illegal token!
+      this.tokens.push(new SimpleMotifToken(text.substring(last, match.index),
+            SimpleMotifTokEn.ERROR));
+    }
+    if (match[1] != null && match[1].length > 0) { // space
+      has_nl = (match[0].indexOf('\n') != -1);
+      this.tokens.push(new SimpleMotifToken(match[0],
+          SimpleMotifTokEn.SPACE | (has_nl ? SimpleMotifTokEn.LINE : 0)));
+    } else if (match[2] != null && match[2].length > 0) { // matrix
+      this.tokens.push(new SimpleMotifToken(match[0], SimpleMotifTokEn.MATRIX));
+    } else if (match[3] != null && match[3].length > 0) { // iupac
+      this.tokens.push(new SimpleMotifToken(match[0], SimpleMotifTokEn.IUPAC));
+    }
+    last = token_re.lastIndex;
+  }
+  if (last < text.length) {
+    this.tokens.push(new SimpleMotifToken(text.substring(last),
+        SimpleMotifTokEn.ERROR));
+  }
+  // guess the type of the motif by the first interesting token
+  for (i = 0; i < this.tokens.length; i++) {
+    if (this.tokens[i].type == SimpleMotifTokEn.MATRIX) { // looks like MATRIX
+      pair = SimpleMotif._parse_matrix(alpha_len, this.tokens, i);
+      break;
+    } else if (this.tokens[i].type == SimpleMotifTokEn.IUPAC) { // looks like IUPAC
+      pair = SimpleMotif._parse_iupac(alpha_map, alpha_len, this.tokens, i);
+      break;
+    }
+  }
+  this.pwm = pair["pwm"];
+  this.nsites = pair["nsites"];
+  this.len = this.pwm.length;
+  this.alt = MotifUtils.find_codes(this.pwm, alpha_search);
+  this.psm = MotifUtils.freqs_to_scores(this.pwm, this.nsites);
+};
+
+
+/*
+ * Static Function
+ * Convert a set of tokens into a pwm and a site count.
+ */
+SimpleMotif._parse_iupac = function(map, alen, tokens, start) {
+  "use strict";
+  var i, j, k, token, any, lines, line, group_start, group_value, value;
+  var expected, last;
+  // make a value for any
+  any = [];
+  for (i = 0; i < alen; i++) any.push(i);
+  // convert into a matrix of positions
+  lines = [];
+  line = [];
+  group_start = -1;
+  expected = -1;
+  last = -1;
+  for (i = start; i < tokens.length; i++) {
+    token = tokens[i];
+    if ((token.type & SimpleMotifTokEn.LINE) != 0) {
+      if (group_start != -1) {
+        if (group_value.length > 0) line.push(group_value);
+        // a group was started but not finished
+        tokens[group_start].type |= SimpleMotifTokEn.ERROR;
+        // reset
+        group_start = -1;
+      }
+      if (lines.length == 0) {
+        expected = line.length;
+      } else if (line.length < expected) {
+        tokens[last].indicator = "\u2605"; // filled 5 point star
+        tokens[last].type |= SimpleMotifTokEn.EAST;
+      }
+      lines.push(line);
+      line = [];
+      continue;
+    } else if ((token.type & SimpleMotifTokEn.MATRIX) != 0) {
+      token.type |= SimpleMotifTokEn.ERROR;
+    }
+    if ((token.type & SimpleMotifTokEn.IUPAC) == 0) continue;
+    // an IUPAC token or a bracket past this point
+    last = i;
+    // mark anything past the expected size as an error
+    if (expected != -1 && line.length >= expected) {
+      token.type |= SimpleMotifTokEn.ERROR;
+    }
+    if (token.text == '[') {
+      if (group_start == -1) {
+        group_start = i;
+        group_value = [];
+      } else {
+        token.type |= SimpleMotifTokEn.ERROR;
+      }
+    } else if (token.text == ']') {
+      if (group_start != -1) {
+        group_start = -1;
+        if (group_value.length > 0) line.push(group_value);
+      } else {
+        token.type |= SimpleMotifTokEn.ERROR;
+      }
+    } else {
+      value = map[token.text.toUpperCase()];
+      if (typeof value === "undefined") { // treat as any
+        token.type |= SimpleMotifTokEn.ERROR;
+        value = any;
+      }
+      if (group_start == -1) {
+        line.push(value);
+      } else {
+        // merge with group value
+        j = 0; k = 0;
+        while (j < group_value.length && k < value.length) {
+          if (group_value[j] < value[k]) {
+            j++;
+          } else if (group_value[j] > value[k]) {
+            group_value.splice(j, 0, value[k]);
+            j++; k++;
+          } else {
+            j++; k++;
+          }
+        }
+        for (;k < value.length; k++) {
+          group_value.push(value[k]);
+        }
+      }
+    }
+  }
+  if (group_start != -1) {
+    if (group_value.length > 0) line.push(group_value);
+    // a group was started but not finished
+    tokens[group_start].type |= SimpleMotifTokEn.ERROR;
+  }
+  if (lines.length > 0 && line.length < expected && last != -1) {
+    tokens[last].indicator = "\u2605"; // filled 5 point star
+    tokens[last].type |= SimpleMotifTokEn.EAST;
+  }
+  lines.push(line);
+  // convert into a probability matrix
+  var size = lines[0].length;
+  var pwm = [];
+  for (i = 0; i < size; i++) {
+    pwm[i] = [];
+    // initialise pwm with pseudocount
+    for (j = 0; j < alen; j++) {
+      pwm[i][j] = 0;
+    }
+    // sum up counts from each line
+    var counts = 0;
+    for (j = 0; j < lines.length; j++) {
+      line = lines[j];
+      if (line.length <= i) continue;
+      value = line[i];
+      var count = 1.0 / value.length;
+      for (k = 0; k < value.length; k++) {
+        pwm[i][value[k]] += count;
+      }
+      counts++;
+    }
+    // normalise
+    for (j = 0; j < alen; j++) {
+      pwm[i][j] /= counts;
+    }
+  }
+  return {"pwm": pwm, "nsites": lines.length};
+};
+
+SimpleMotif._parse_matrix = function(alen, tokens, start) {
+  "use strict";
+  var i, j, token, lines, line, alen, row_matrix, get_alen, get_entry;
+  var size, entry_alen, full, pwm, counts, expected_counts, diff_counts, delta;
+  var site_counts;
+  // sort matrix tokens into lines
+  lines = [];
+  line = [];
+  for (i = start; i < tokens.length; i++) {
+    token = tokens[i];
+    if ((token.type & SimpleMotifTokEn.LINE) != 0) {
+      lines.push(line);
+      line = [];
+    } else if ((token.type & SimpleMotifTokEn.IUPAC) != 0) {
+      token.type |= SimpleMotifTokEn.ERROR; // mark IUPAC tokens as illegal
+    }
+    if ((token.type & SimpleMotifTokEn.MATRIX) == 0) continue;
+    // matrix tokens only past here
+    line.push(token);
+  }
+  lines.push(line);
+
+  // determine the orientation
+  if (lines[0].length == alen) {
+    // row matricies are preferred
+    row_matrix = true;
+  } else if (lines.length == alen) {
+    row_matrix = false;
+  } else {
+    // uhoh, it doesn't seem to match the alphabet...
+    // pick the closest orientation that is still smaller, 
+    // if they're equal then assume it's a column matrix
+    // because they're more likely to be typing more rows
+    // then more columns.
+    if (lines[0].length < alen && lines.length < alen) {
+      if (lines[0].length > lines.length) {
+        row_matrix = true;
+      } else {
+        row_matrix = false;
+      }
+    } else if (lines[0].length < alen) {
+      row_matrix = true;
+    } else if (lines.length < alen) {
+      row_matrix = false;
+    } else {
+      // well there goes the theory that they're still typing it...
+      // maybe they have the wrong alphabet selected?
+      row_matrix = true;
+    }
+  }
+
+  // generate pwm
+  get_alen = (row_matrix ? SimpleMotif._row_alen : SimpleMotif._col_alen);
+  get_entry = (row_matrix ? SimpleMotif._row_accessor : SimpleMotif._col_accessor);
+  size = (row_matrix ? lines.length : lines[0].length);
+  pwm = [];
+  expected_counts = -1;
+  delta = 0.1;
+  for (i = 0; i < size; i++) {
+    pwm[i] = [];
+    counts = 0;
+    // copy counts
+    full = true;
+    for (j = 0; j < alen; j++) {
+      token = get_entry(lines, i, j);
+      if (token != null) {
+        pwm[i][j] = +(token.text);
+      } else {
+        pwm[i][j] = 0;
+        full = false;
+      }
+      counts += pwm[i][j];
+    }
+    entry_alen = get_alen(lines, i);
+    if (full && entry_alen == alen) {
+      // check that the counts are the same
+      if (expected_counts == -1) {
+        expected_counts = counts;
+      } else if (Math.abs(expected_counts - counts) > delta) {
+        for (j = 0; j < alen; j++) {
+          get_entry(lines, i, j).type |= SimpleMotifTokEn.WARN;
+        }
+        token = get_entry(lines, i, alen-1);
+        token.indicator = SimpleMotif._count_format(expected_counts - counts);
+        token.type |= (row_matrix ? SimpleMotifTokEn.EAST : SimpleMotifTokEn.SOUTH);
+      }
+    } else if (entry_alen > alen) {
+      // check for extra numbers
+      for (j = alen; j < entry_alen; j++) {
+        token = get_entry(lines, i, j);
+        if (token != null) token.type |= SimpleMotifTokEn.ERROR;
+      }
+    } else {
+      token = get_entry(lines, i, entry_alen-1);
+      token.indicator = "\u2605"; // filled 5 point star
+      token.type |= (row_matrix ? SimpleMotifTokEn.EAST : SimpleMotifTokEn.SOUTH);
+    }
+    // check for zero counts
+    if (counts == 0) {
+      // evenly distribute a pseudocount
+      // to ensure the pspm is not zero
+      for (j = 0; j < alen; j++) {
+        pwm[i][j] = 1.0 / alen;
+      }
+    } else {
+      // normalise
+      for (j = 0; j < alen; j++) {
+        pwm[i][j] /= counts;
+      }
+    }
+  }
+  if (!row_matrix) {
+    for (i = 1; i < lines.length; i++) {
+      for (j = size; j < lines[i].length; j++) {
+        lines[i][j].type |= SimpleMotifTokEn.ERROR;
+      }
+    }
+  }
+  site_counts = Math.max(1, Math.round(expected_counts));
+  return {"pwm": pwm, "nsites": site_counts};
+};
+
+SimpleMotif._row_alen = function(lines, entry_pos) {
+  return lines[entry_pos].length;
+};
+
+SimpleMotif._col_alen = function(lines, entry_pos) {
+  var i;
+  for (i = lines.length -1; i >= 0; i--) {
+    if (lines[i].length > entry_pos) break;
+  }
+  return i+1;
+};
+
+SimpleMotif._row_accessor = function(lines, entry_pos, alpha_pos) {
+  if (entry_pos >= lines.length) return null;
+  if (alpha_pos >= lines[entry_pos].length) return null;
+  return lines[entry_pos][alpha_pos];
+};
+
+SimpleMotif._col_accessor = function(lines, entry_pos, alpha_pos) {
+  if (alpha_pos >= lines.length) return null;
+  if (entry_pos >= lines[alpha_pos].length) return null;
+  return lines[alpha_pos][entry_pos];
+};
+
+SimpleMotif._count_format = function(difference) {
+   return (difference > 0 ? "+" : "") + difference.toFixed(1);
 };

@@ -11,6 +11,18 @@
     <script src="../js/wgxpath.install.js"></script>
     <script src="../js/motif_parser.js"></script>
     <script src="../js/component_motifs.js"></script>
+    <script>
+      var XXXXoptionsXXXX = {
+        "alphabets": {
+          "DNA": true,
+          "RNA": true,
+          "PROTEIN": true
+        }
+      };
+      function XXXXregister_componentXXXX(uid, component) {
+
+      }
+    </script>
   </head>
   <body>
     <div class="pop_content" id="pop_${prefix}">
@@ -232,7 +244,7 @@ TAGGTCACA</textarea>
           <div class="subcontent">
             <h4 class="meme"><!--{subtitle}-->Enter motifs you wish to find<!--{/subtitle}-->
             <div class="help" data-topic="pop_${prefix}"></div></h4>
-            <div class="motif_input" id="${prefix}">
+            <div class="motif_input text" id="${prefix}">
               <select class="motif_source meme" name="${prefix}_source">
                 <optgroup label="User supplied">
                   <!--{text_option}-->
@@ -253,23 +265,18 @@ TAGGTCACA</textarea>
                 </optgroup>
                 <!--{/db_options}-->
               </select>
-              <select class="motif_alphabet meme" name="${prefix}_alphabet">
-                <!--{alphabet_dna_option}-->
-                <option value="dna">DNA / RNA</option>
-                <!--{/alphabet_dna_option}-->
-                <!--{alphabet_protein_option}-->
-                <option value="protein">Protein</option>
-                <!--{/alphabet_protein_option}-->
-              </select>
               <span class="motif_file motif_debug">
                 <span class="background"></span>
                 <span class="indicator"></span>
                 <input type="file" class="meme" name="${prefix}_file"/>
                 <div class="popup"></div>
               </span>              
-              <!--<input class="motif_file meme" type="file" name="${prefix}_file">-->
+              <select class="motif_text_alphabet meme" name="${prefix}_alphabet">
+                <option value="DNA">DNA / RNA</option>
+                <option value="PROTEIN">Protein</option>
+              </select>
               <div class="help" data-topic="pop_input_motifs"></div>
-              <div class="editor">
+              <div class="motif_text">
                 <input type="hidden" name="${prefix}_text">
                 <div>
                   <pre><span></span><br></pre>
@@ -284,7 +291,10 @@ TAGGTCACA</textarea>
               <script>
                 (function() {
                   "use strict";
-                  MotifInput.activate(document.getElementById("${prefix}"));
+                  var options = XXXXoptionsXXXX;
+                  XXXXregister_componentXXXX("${prefix}", 
+                      new MotifInput(document.getElementById("${prefix}"), 
+                      options));
                 })();
               </script>
             </div>
