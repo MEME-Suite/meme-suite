@@ -1091,7 +1091,11 @@ static FILE* start_centrimo_text(CENTRIMO_OPTIONS_T *options) {
       "# db\tmotif                         \t"
       " E-value\tadj_p-value\tlog_adj_p-value\t"
       "bin_location\tbin_width\ttotal_width\tsites_in_bin\ttotal_sites\t"
-      "p_success\t p-value\tmult_tests\n", text_file);
+      "p_success\t p-value\tmult_tests", text_file);
+  if (options->neg_sequences) {
+    fputs("\tneg_sites\tneg_adj_pvalue\tlog_neg_adj_pvalue\tfisher_adj_pvalue\tlog_fisher_adj_pvalue", text_file);
+  }
+  fputs("\n", text_file);
   return text_file;
 }
 
@@ -1099,7 +1103,7 @@ static FILE* start_centrimo_text(CENTRIMO_OPTIONS_T *options) {
  * CentriMo text (output motif stats)
  *************************************************************************/
 static void output_centrimo_text(FILE* text_file, BOOLEAN_T scan_separately,
-    MOTIF_STATS_T* stats, int motifN, int sequence_length) {
+   BOOLEAN_T negative_sequences, MOTIF_STATS_T* stats, int motifN, int sequence_length) {
   //vars
   MOTIF_DB_T *db;
   MOTIF_T *motif;
@@ -1143,7 +1147,19 @@ static void output_centrimo_text(FILE* text_file, BOOLEAN_T scan_separately,
   print_log_value(text_file, window->log_pvalue, 1);
   fputs("\t", text_file);
   // write the number of windows tested
-  fprintf(text_file, "%10d\n", stats->n_tests);
+  fprintf(text_file, "%10d", stats->n_tests);
+  if (negative_sequences) {
+    fprintf(text_file, "\t%12.0f\t", window->neg_sites);
+    // write adjusted p-value and its log
+    print_log_value(text_file, window->neg_log_adj_pvalue, 1);
+    fputs("\t", text_file);
+    fprintf(text_file, "%15.2f\t\t", window->neg_log_adj_pvalue);
+    // write adjusted Fisher p-value and its log
+    print_log_value(text_file, window->fisher_log_adj_pvalue, 1);
+    fputs("\t", text_file);
+    fprintf(text_file, "%15.2f\t", window->fisher_log_adj_pvalue);
+  }
+  fprintf(text_file, "\n");
 }
 
 /*************************************************************************
@@ -1843,7 +1859,9 @@ int main(int argc, char *argv[]) {
               options.disc, options.mcc, options.scan_separately); // Write values into HTML file
         }
         output_site_counts(sites_file, options.scan_separately, seqlen, db, motif, buffers.pos_counts);
-        output_centrimo_text(text_out, options.scan_separately, motif_stats, motifN, seqlen);
+        // Note: Fisher stuff is computed in output_motif_json so it better be called!
+        output_centrimo_text(text_out, options.scan_separately, options.neg_sequences,
+          motif_stats, motifN, seqlen);
       }
       // Free memory associated with this motif.
       destroy_stats(motif_stats);
