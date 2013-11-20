@@ -1088,8 +1088,8 @@ static FILE* start_centrimo_text(CENTRIMO_OPTIONS_T *options) {
   text_file = fopen(file_path, "w");
   free(file_path);
   fputs("# WARNING: this file is not sorted!\n"
-      "# db\tmotif                         \t"
-      " E-value\tadj_p-value\tlog_adj_p-value\t"
+      "# db\tmotif_name            motif_id\t"
+      "E-value\tadj_p-value\tlog_adj_p-value\t"
       "bin_location\tbin_width\ttotal_width\tsites_in_bin\ttotal_sites\t"
       "p_success\t p-value\tmult_tests", text_file);
   if (options->neg_sequences) {
@@ -1128,7 +1128,8 @@ static void output_centrimo_text(FILE* text_file, BOOLEAN_T scan_separately,
   // write the motif name and alternate name, pad it so things nicely align
   pad = 30 - strlen(get_id(motif)) - 1;
   if (pad < 0) pad = 0;
-  fprintf(text_file, "%s %-*s\t", get_id(motif), pad, get_motif_id2(motif));
+  char *alt = get_motif_id2(motif);
+  fprintf(text_file, "%s %*s\t", get_id(motif), pad, alt[0] ? alt : get_motif_id(motif));
   // write the best window E-value
   print_log_value(text_file, window->log_adj_pvalue + log_motifN, 1);
   fputs("\t", text_file);
