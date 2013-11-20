@@ -229,10 +229,11 @@ TagInfo.prototype.get_end_tag = function() {
 };
 
 // Custom error
-var MotifError = function(message) {
+var MotifError = function(message, reasons) {
   "use strict";
   this.name = "MotifError";
   this.message = message || "The motif file contains some unspecifed error.";
+  this.reasons = reasons;
 };
 MotifError.prototype = new Error();
 MotifError.prototype.constructor = MotifError;
@@ -363,6 +364,18 @@ MotifUtils._code_freqs = function(map, alen) {
     cols.push({"code": code, "freqs": freqs});
   }
   return cols;
+};
+
+MotifUtils.alphabet_2_name = {
+  "ACGT": "DNA",
+  "ACGU": "RNA",
+  "ACDEFGHIKLMNPQRSTVWY": "PROTEIN"
+};
+
+MotifUtils.name_2_alphabet = {
+  "DNA": "ACGT",
+  "RNA": "ACGU",
+  "PROTEIN": "ACDEFGHIKLMNPQRSTVWY"
 };
 
 /*
@@ -1293,7 +1306,7 @@ HtmlMotifParser.prototype.process_chunk = function (chunk) {
       consumed = this.process(chunk.subarray(offset));
     } catch (e) {
       if (e instanceof MotifError) {
-        this.error_list.push(e.message);
+        this.error_list.push({"is_error": true, "message": e.message, "reasons": e.reasons});
         this.stop = true;
         return;
       }
@@ -1722,7 +1735,7 @@ TextMotifParser.prototype.process_chunk = function(chunk) {
           done = this.process(this.line);
         } catch (e) {
           if (e instanceof MotifError) {
-            this.error_list.push(e.message);
+            this.error_list.push({"is_error": true, "message": e.message, "reasons": e.reasons});
             this.stop = true;
             return;
           }
@@ -2068,7 +2081,7 @@ XmlMotifParser.prototype.process_doc = function (doc) {
     }
   } catch (e) {
     if (e instanceof MotifError) {
-      this.error_list.push(e.message);
+      this.error_list.push({"is_error": true, "message": e.message, "reasons": e.reasons});
     } else {
       throw e;
     }
@@ -2080,6 +2093,7 @@ var MotifParser = function(handler) {
   var me, h2;
   this.handler = handler;
   this.stop_xml = false;
+  this.motif_count = 0;
   me = this;
   h2 = {
     "meta": function (info) {
@@ -2087,6 +2101,7 @@ var MotifParser = function(handler) {
     },
     "motif": function (motif_data) {
       me.stop_xml = true;
+      me.motif_count++;
       me.handler.motif(motif_data);
     }
   };
@@ -2100,13 +2115,24 @@ MotifParser.prototype.get_errors = function () {
   "use strict";
   var i, parsers, best_rating, messages;
   best_rating = 0;
-  messages = ["The file did not match any supported motif formats."];
+  messages = [{
+    "is_error": true, 
+    "message": "The file did not match any supported motif formats.", 
+    "reasons": []
+  }];
   parsers = [this.html_parser, this.text_parser, this.xml_parser];
   for (i = 0; i < parsers.length; i++) {
     if (parsers[i].parser_rating() <= 1) continue;
     if (parsers[i].parser_rating() > best_rating) {
       messages = parsers[i].get_errors();
     }
+  }
+  if (this.motif_count == 0) {
+    messages.push({
+      "is_error": true,
+      "message": "No motifs found.",
+      "reasons": []
+    });
   }
   return messages;
 };
@@ -2129,7 +2155,11 @@ MotifParser.prototype._is_bytes = function (chunk, byte_list) {
 MotifParser.prototype._check_magic_numbers = function (chunk, file_name) {
   "use strict";
   var i, nulls, extension;
-  extension = file_name.substring(file_name.lastIndexOf(".") + 1).toLowerCase();
+  if (file_name != null) {
+    extension = file_name.substring(file_name.lastIndexOf(".") + 1).toLowerCase();
+  } else {
+    extension = "";
+  }
   if (chunk.length >= 2) {
     if (chunk[0] == 0xFE && chunk[1] == 0xFF) { 
       //UTF-16 big endian BOM
@@ -2219,6 +2249,16 @@ MotifParser.prototype._check_nulls = function (chunk) {
   return false;
 };
 
+MotifParser.prototype._report_errors = function (error_list) {
+  "use strict";
+  var i, error;
+  if (typeof this.handler.error !== "function") return;
+  for (i = 0; i < error_list.length; i++) {
+    error = error_list[i];
+    this.handler.error(error["is_error"], error["message"], error["reasons"]);
+  }
+};
+
 /*
  * If we fail to find motif by the streaming method
  * and we don't encounter anything that indicates 
@@ -2240,7 +2280,8 @@ MotifParser.prototype._process_blob2 = function (blob) {
     if (doc.getElementsByTagNameNS(parseErrorNS, 'parsererror').length == 0) {
       me.xml_parser.process_doc(doc);
     }
-    if (typeof me.handler.end == "function") me.handler.end(me.get_errors());
+    me._report_errors(me.get_errors());
+    if (typeof me.handler.end == "function") me.handler.end();
   };
   reader.readAsText(blob, "UTF-8");
 };
@@ -2273,13 +2314,15 @@ MotifParser.prototype.process_blob = function (blob, offset, chunk_size) {
       if (file_type != null) {
         message = "This is a " + file_type + " which is not parsable as a motif.";
         if (typeof me.handler.progress == "function") me.handler.progress(1.0);
-        if (typeof me.handler.end == "function") me.handler.end([message]);
+        if (typeof me.handler.error == "function") me.handler.error(true, message);
+        if (typeof me.handler.end == "function") me.handler.end();
         return;
       }
     } else if (me._check_nulls(chunk)) {
         message = "This is a unknown binary file which is not parsable as a motif.";
         if (typeof me.handler.progress == "function") me.handler.progress(1.0);
-        if (typeof me.handler.end == "function") me.handler.end([message]);
+        if (typeof me.handler.error == "function") me.handler.error(true, message);
+        if (typeof me.handler.end == "function") me.handler.end();
         return;
     }
     for (i = 0; i < me.streamers.length; i++) {

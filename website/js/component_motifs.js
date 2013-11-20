@@ -2,6 +2,7 @@
 var MotifInput = function(container, options) {
   "use strict";
   var me, i, alphabet, alphabet_enabled;
+  me = this;
   // parameters
   this.container = container;
   this.options = options;
@@ -19,7 +20,17 @@ var MotifInput = function(container, options) {
   this.last_y = 0;
   // file parsing related stuff
   this.file_parser = null;
-  this.file_error_list = [];
+  this.file_motifs = [];
+  this.file_meta = null;
+  this.file_warning = false;
+  this.file_error = false;
+  // embed parsing related stuff
+  this.embed_motifs = [];
+  this.embed_meta = null;
+  this.embed_error = false;
+  // db related 
+  this.db_alphabet = null;
+  this.db_motif_count = 0;
   // get the source selector
   this.source = this.container.querySelector("select.motif_source");
   // get the text related parts
@@ -41,6 +52,9 @@ var MotifInput = function(container, options) {
   this.file_indicator = this.file_surround.querySelector("span.indicator");
   this.file_input = this.file_surround.querySelector("input");
   this.file_popup = this.file_surround.querySelector("div.popup");
+  // get the embed related parts
+  this.embed_surround = this.container.querySelector("span.motif_embed");
+  this.embed_hin = (this.embed_surround != null ? this.embed_surround.querySelector("input") : null);
   // disable alphabets that are not allowed
   for (i = 0; i < this.text_alphabet.options.length; i++) {
     alphabet_enabled = this.options["alphabets"][this.text_alphabet.options[i].value];
@@ -62,6 +76,17 @@ var MotifInput = function(container, options) {
       throw new Error("No alphabets were allowed!");
     }
   }
+  // parse the embeded motifs
+  if (this.embed_hin) {
+    (new MotifParser({
+      "error": function(is_error, message, reasons) {
+        me._embed_error(is_error, message, reasons); },
+      "begin": function(size) { me._embed_begin(size); },
+      "end": function () { me._embed_end(); },
+      "meta": function (info) { me._embed_motif_meta(info); },
+      "motif": function (motif) { me._embed_motif(motif); }
+    })).process_blob(new Blob([this.embed_hin.value]));
+  }
 
   // create the popup
   this.popup = document.createElement("canvas");
@@ -71,7 +96,6 @@ var MotifInput = function(container, options) {
   this._source_update();
   this._text_alphabet_update();
   // add event listeners
-  me = this;
   // detect changes in the motif source selection
   this.source.addEventListener("change", function() { me._source_update(); }, false);
   // detect changing of the uploaded file
@@ -86,6 +110,49 @@ var MotifInput = function(container, options) {
   this.text_div.addEventListener("mouseover", function(e) { me._text_mouseover(e); }, false);
   // hide the logo popup when mouse is not over the text box
   this.text_div.addEventListener("mouseout", function (e) { me._text_mouseout(e); }, false);
+};
+
+/*
+ * Returns the alphabet of the current motifs
+ */
+MotifInput.prototype.get_alphabet = function () {
+  "use strict";
+  var source;
+  // determine the source
+  source = this.source.value;
+  if (source == "text") {
+    return this.text_alphabet.value;
+  } else if (source == "file") {
+    if (this.file_meta) {
+      return MotifUtils.alphabet_to_name[this.file_meta["alphabet"]];
+    }
+  } else if (source == "embed") {
+    if (this.embed_meta) {
+      return MotifUtils.alphabet_to_name[this.embed_meta["alphabet"]];
+    }
+  } else { // db
+    return this.db_alphabet;
+  }
+  return null;
+};
+
+/*
+ * returns the number of motifs 
+ */
+MotifInput.prototype.get_motif_count = function () {
+  "use strict";
+  var source;
+  source = this.source.value;
+  if (source == "text") {
+    return this.text_motifs.length;
+  } else if (source == "file") {
+    return this.file_motifs.length;
+  } else if (source == "embed") {
+    return this.embed_motifs.length;
+  } else { // db
+    return this.db_motif_count;
+  }
+  return 0;
 };
 
 MotifInput.prototype._text_mousemove = function(e) {
@@ -107,7 +174,7 @@ MotifInput.prototype._text_mouseout = function (e) {
 };
 
 MotifInput.prototype._file_update = function () {
-  var file, me, handler, options;
+  var file, me;
   // cancel previous parsing operation
   if (this.file_parser) {
     this.file_parser.cancel();
@@ -122,40 +189,94 @@ MotifInput.prototype._file_update = function () {
     return;
   }
   me = this;
-  handler = {
+  this.file_parser = new MotifParser({
+    "error": function(is_error, message, reasons) {
+      me._file_error(is_error, message, reasons); },
     "begin": function(size) { me._file_begin(size); },
     "end": function (error_list) { me._file_end(error_list); },
     "progress": function (fraction) { me._file_progress(fraction); },
     "meta": function (info) { me._file_motif_meta(info); },
     "motif": function (motif) { me._file_motif(motif); }
-  };
-  this.file_parser = new MotifParser(handler);
+  });
   this.file_parser.process_blob(file);
 };
 
-MotifInput.prototype._file_begin = function (size) {
-  substitute_classes(this.file_surround, ["warning", "error"], ["good"]);
-  this.file_indicator.style.width = "0%";
-  this.file_error_list = [];
+MotifInput.prototype._embed_error = function (is_error, message, reasons) {
+  this.embed_error |= is_error;
 };
 
-MotifInput.prototype._file_end = function (error_list) {
+MotifInput.prototype._embed_begin = function (size) {
+};
+
+MotifInput.prototype._embed_end = function () {
+  if (this.source.value == "embed") {
+    this.container.dispatchEvent(new CustomEvent("motifs_loaded", {"controler": this}));
+  }
+};
+
+MotifInput.prototype._embed_motif_meta = function (info) {
+  "use strict";
+  this.embed_meta = info;
+};
+
+MotifInput.prototype._embed_motif = function (motif) {
+  "use strict";
+  this.embed_motifs.push(motif);
+};
+
+MotifInput.prototype._file_error = function (is_error, message, reasons) {
+  "use strict";
+  var table, row, cell, i, ul, li;
+  table = this.file_popup.querySelector("table");
+  if (table == null) {
+    table = document.createElement("table");
+    this.file_popup.innerHTML = "";
+    this.file_popup.appendChild(table);
+  }
+  row = table.insertRow(table.rows.length);
+  row.className = (is_error ? "error" : "warning");
+  cell = row.insertCell(row.cells.length);
+  cell.appendChild(document.createTextNode(is_error ? "\u2718" : "\u26A0"));
+  cell = row.insertCell(row.cells.length);
+  cell.appendChild(document.createTextNode(message));
+  if (typeof reasons !== "undefined") {
+    ul = document.createElement("ul");
+    for (i = 0; i < reasons.length; i++) {
+      li = document.createElement("li");
+      li.appendChild(document.createTextNode(reasons[i]));
+      ul.appendChild(li);
+    }
+    cell.appendChild(ul);
+  }
+  this.file_warning = true;
+  this.file_error |= is_error;
+  if (this.file_error) {
+    substitute_classes(this.file_surround, ["good", "warning"], ["error"]);
+  } else {
+    substitute_classes(this.file_surround, ["good"], ["warning"]);
+  }
+};
+
+MotifInput.prototype._file_begin = function (size) {
+  "use strict";
+  substitute_classes(this.file_surround, ["warning", "error"], ["good"]);
+  this.file_indicator.style.width = "0%";
+  this.file_popup.innerHTML = "";
+  this.file_warning = false;
+  this.file_error = false;
+  if (typeof this.options["max_size"] === "number" && size > this.options["max_size"]) {
+    this._file_error(true, "The file is larger than the maximum accepted size.",
+        ["" + size + " > " +  this.options["max_size"]]);
+  }
+};
+
+MotifInput.prototype._file_end = function () {
   "use strict";
   var i, ul, li;
   this.file_indicator.style.width = "100%";
-  if (error_list) this.file_error_list = this.file_error_list.concat(error_list);
-  if (this.file_error_list.length > 0) {
-    substitute_classes(this.file_surround, ["good", "warning"], ["error"]);
-    this.file_popup.innerHTML = "";
-    ul = document.createElement("ul");
-    for (i = 0; i < this.file_error_list.length; i++) {
-      li = document.createElement("li");
-      li.appendChild(document.createTextNode(this.file_error_list[i]));
-      ul.appendChild(li);
-    }
-    this.file_popup.appendChild(ul);
-  } else {
-    substitute_classes(this.file_surround, ["good", "warning", "error"], []);
+  if (!(this.file_warning || this.file_error)) substitute_classes(this.file_surround, ["good"], []);
+  if (this.source.value == "file") {
+    this.container.dispatchEvent(new CustomEvent("motifs_loaded", {"controler": this}));
   }
 };
 
@@ -164,16 +285,14 @@ MotifInput.prototype._file_progress = function (fraction) {
 };
 
 MotifInput.prototype._file_motif_meta = function (info) {
-  console.log(JSON.stringify(info));
+  this.file_meta = info;
   if (info["alphabet"] === "ACGT") {
     if (!this.options["alphabets"]["DNA"]) {
-      this.file_error_list.push("DNA motifs are not allowed");
-      substitute_classes(this.file_surround, ["good", "warning"], ["error"]);
+      this._file_error(true, "DNA motifs are not accepted by this tool.");
     }
   } else if (info["alphabet"] === "ACDEFGHIKLMNPQRSTVWY") {
     if (!this.options["alphabets"]["PROTEIN"]) {
-      this.file_error_list.push("Protein motifs are not allowed");
-      substitute_classes(this.file_surround, ["good", "warning"], ["error"]);
+      this._file_error(true, "Protein motifs are not accepted by this tool.");
     }
   } else {
     throw new Error("Unknown alphabet");
@@ -181,7 +300,7 @@ MotifInput.prototype._file_motif_meta = function (info) {
 };
 
 MotifInput.prototype._file_motif = function (motif) {
-
+  this.file_motifs.push(motif);
 };
 
 MotifInput.prototype._text_alphabet_update = function() {
@@ -308,14 +427,49 @@ MotifInput.prototype._text_update = function() {
   }
 };
 
+MotifInput.prototype._db_update2 = function (doc) {
+  "use strict";
+  var query, alphabet, name, description, file, src, count, cols, min, max;
+  this.db_alphabet = doc.evaluate("/motif_db/@alphabet", doc, null, XPathResult.STRING_TYPE, null).stringValue;
+  name = doc.evaluate("/motif_db/name", doc, null, XPathResult.STRING_TYPE, null).stringValue;
+  description = doc.evaluate("/motif_db/description", doc, null, XPathResult.STRING_TYPE, null).stringValue;
+  query = doc.evaluate("/motif_db/file", doc, null, XPathResult.ORDERED_NODE_ITERATOR_TYPE, null);
+  this.db_motif_count = 0;
+  while ((file = query.iterateNext()) != null) {
+    src = doc.evaluate("@src", file, null, XPathResult.STRING_TYPE, null).stringValue;
+    count = doc.evaluate("@count", file, null, XPathResult.NUMBER_TYPE, null).numberValue;
+    this.db_motif_count += count;
+    cols = doc.evaluate("@cols", file, null, XPathResult.NUMBER_TYPE, null).numberValue;
+    min = doc.evaluate("@min", file, null, XPathResult.NUMBER_TYPE, null).numberValue;
+    max = doc.evaluate("@max", file, null, XPathResult.NUMBER_TYPE, null).numberValue;
+  }
+  this.container.dispatchEvent(new CustomEvent("motifs_loaded", {"controler": this}));
+};
+
+MotifInput.prototype._db_update = function (listing_id) {
+  "use strict";
+  var request, url, i, me;
+  // so we can access in the inner function
+  me = this;
+  // now send the request
+  url = "../db/motifs?listing=" + listing_id;
+  request = new XMLHttpRequest();
+  request.addEventListener("load", function(evt) { me._db_update2(request.responseXML); }, false);
+  request.open("GET", url, true);
+  request.send();
+};
+
 MotifInput.prototype._source_update = function() {
   "use strict";
-  var match, classes;
+  var source, match, classes;
   classes = this.container.className;
-  if (/^(text|file|embed)$/.test(this.source.value)) {
+  source = this.source.value;
+  if (/^(text|file|embed)$/.test(source)) {
     this.container.className = classes.replace(/(text|file|embed|db)/, this.source.value);
   } else { // db
     this.container.className = classes.replace(/(text|file|embed|db)/, "db");
+    // do a remote request for more details on this database
+    this._db_update(source);
   }
 };
 
