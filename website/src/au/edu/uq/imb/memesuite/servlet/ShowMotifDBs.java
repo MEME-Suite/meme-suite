@@ -1,6 +1,8 @@
 package au.edu.uq.imb.memesuite.servlet;
 
+import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.db.*;
+import au.edu.uq.imb.memesuite.servlet.util.WebUtils;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
@@ -11,9 +13,13 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.sql.SQLException;
+import java.util.EnumSet;
 
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.MOTIF_DB_KEY;
+import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.SEQUENCE_DB_KEY;
 
 
 /**
@@ -39,7 +45,11 @@ public class ShowMotifDBs extends HttpServlet {
   @Override
   public void doGet(HttpServletRequest request, HttpServletResponse response)
       throws IOException, ServletException {
-    display(response);
+    if (request.getParameter("listing") != null) {
+      outputXmlListing(response, getId(request, "listing"));
+    } else {
+      display(response);
+    }
   }
 
   @Override
@@ -59,6 +69,54 @@ public class ShowMotifDBs extends HttpServlet {
       out.empty("content");
     }
     out.output(response.getWriter());
+  }
+
+  private long getId(HttpServletRequest request, String name) throws ServletException {
+    String value = request.getParameter(name);
+    if (value == null) {
+      throw new ServletException("Parameter '" + name + "' was not set.");
+    }
+    long id;
+    try {
+      id = Long.parseLong(value, 10);
+    } catch (NumberFormatException e) {
+      throw new ServletException("Parameter '" + name + "' is not a integer value.", e);
+    }
+    return id;
+  }
+
+
+  private void outputXmlListing(HttpServletResponse response, long listingId)
+      throws IOException {
+    MotifDBList motifDBList = (MotifDBList)context.getAttribute(MOTIF_DB_KEY);
+    response.setContentType("application/xml");
+    PrintWriter out = null;
+    try {
+      MotifDB motifDB = motifDBList.getMotifListing(listingId);
+      out = response.getWriter();
+      out.print("<motif_db id=\"" + listingId + "\" alphabet=\"" +
+          motifDB.getAlphabet().name() + "\">");
+      // name contains HTML, hence can't be escaped or it becomes useless
+      out.print("<name><![CDATA[");
+      out.print(motifDB.getName());
+      out.println("]]></name>");
+      // description contains HTML, hence can't be escaped or it becomes useless
+      out.print("<description><![CDATA[");
+      out.print(motifDB.getDescription());
+      out.println("]]></description>");
+      for (MotifDBFile file : motifDB.getMotifFiles()) {
+        out.println("<file src=\"" +WebUtils.escapeHTML(file.getFileName()) +
+            "\" count=\"" + file.getMotifCount() + "\" cols=\"" +
+            file.getTotalCols() + "\" min=\"" + file.getMinCols() +
+            "\" max=\"" + file.getMaxCols() + "\" />");
+      }
+      out.println("</motif_db>");
+    } catch (SQLException e) {
+      throw new IOException(e);
+    } finally {
+      if (out != null) out.close();
+    }
+
   }
 
   private class AllCategories implements Iterable<HTMLSub> {
