@@ -335,9 +335,16 @@ AC_ARG_WITH(
 # set notices url
 AC_ARG_WITH(
     notices,
-    [  --with-notices=URL	  Set url for the website notices (a relative URL is preferred). Default is to check for notices.txt at the website URL.],
+    [  --with-notices=URL	  Set url for important website notices (a relative URL is preferred). Default is to check for notices.txt at the website URL.],
     [NOTICES_URL=$withval],
     [NOTICES_URL="./notices.txt"])
+
+# set news url
+AC_ARG_WITH(
+    notices,
+    [  --with-news=URL	  Set url for unimportant website news (a relative URL is preferred). Default is to check for news.txt at the website URL.],
+    [NEWS_URL=$withval],
+    [NEWS_URL="./news.txt"])
 
 
 # set BLOCKS server url
@@ -461,6 +468,7 @@ AC_SUBST(URL)
 AC_SUBST(PREV_VER)
 AC_SUBST(PREV_URL)
 AC_SUBST(NOTICES_URL)
+AC_SUBST(NEWS_URL)
 AC_SUBST(BLOCKS_URL)
 AC_SUBST(GOSERVER_URL)
 AC_SUBST(CONTACT)

@@ -5,6 +5,7 @@ var menu_subs = {
   "PREV_VER": "@PREV_VER@",
   "PREV_URL": "@PREV_URL@",
   "NOTICES": "@NOTICES_URL@",
+  "NEWS": "@NEWS_URL@",
   "CONTACT": "@CONTACT@",
   "DEV_CONTACT": "@DEV_CONTACT@"
 };

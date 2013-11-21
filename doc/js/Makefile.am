@@ -5,7 +5,8 @@ SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
           -e 's%\@URL\@%$(URL)%g' \
           -e 's%\@PREV_URL\@%$(PREV_URL)%g' \
           -e 's%\@PREV_VER\@%$(PREV_VER)%g' \
-          -e 's%\@NOTICES_URL\@%$(NOTICES_URL)%g'
+          -e 's%\@NOTICES_URL\@%$(NOTICES_URL)%g' \
+          -e 's%\@NEWS_URL\@%$(NEWS_URL)%g'
 
 menu-configure.js: menu-configure.js.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
@@ -21,6 +22,8 @@ SYMLINK_FILES = \
  utilities.js
 
 NORMAL_FILES = \
+  Markdown.Converter.js \
+  Markdown.Converter.LICENSE \
   menu-data.js \
   menu.js \
   menu-path.js \

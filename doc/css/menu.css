@@ -201,17 +201,41 @@ div.notice {
   padding-bottom: 1.5em;
   z-index: 2;
   border: 3px double black;
+  background-color: #E4ECEC;
+}
+
+div.notice_area.important div.notice {
   background-color: #FFC;
+}
+
+div.notice p {
+  margin: 0;
+}
+
+div.notice p + p {
+  margin-top: 1ex;
 }
 
 div.notice_dismiss_button {
   border-radius: 5px;
   margin: -5px;
   padding: 5px;
-  background-color: #800;
   color: white;
   float: right;
   cursor: pointer;
+  background-color: #02656A;
+}
+
+div.notice_dismiss_button:hover {
+  background-color: #B00;
+}
+
+div.notice_area.important div.notice_dismiss_button {
+  background-color: #800;
+}
+
+div.notice_area.important div.notice_dismiss_button:hover {
+  background-color: #B00;
 }
 
 div.notice_timestamp {
@@ -222,8 +246,4 @@ div.notice_timestamp {
   font-size:smaller;
   font-family:monospace;
   color:gray;
-}
-
-div.notice_dismiss_button:hover {
-  background-color: #B00;
 }

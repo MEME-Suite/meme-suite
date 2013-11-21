@@ -7,6 +7,7 @@ var menu_subs = {
   "PREV_VER": "",
   "PREV_URL": "",
   "NOTICES": "",
+  "NEWS": "",
   "CONTACT": "",
   "DEV_CONTACT": "MEME Support<meme@nbcr.net>"
 };
@@ -42,7 +43,8 @@ var menu_base = (
 
 function menu_script_loaded() {
   if (typeof menu_path_loaded === "boolean" && menu_data_loaded
-      && menu_configure_loaded && menu_page_loaded) make_menu();
+      && menu_configure_loaded && menu_page_loaded && 
+      typeof Markdown !== "undefined") make_menu();
 }
 
 function load_menu(e) {
@@ -63,6 +65,11 @@ function load_menu(e) {
     path_script.src= 'js/menu-path.js';
     head.appendChild(path_script);
   }
+
+  var markdown_script = document.createElement('script');
+  markdown_script.type = 'text/javascript';
+  markdown_script.src = menu_base + 'Markdown.Converter.js';
+  head.appendChild(markdown_script);
 
   var data_script = document.createElement('script');
   data_script.type = 'text/javascript';
@@ -333,20 +340,15 @@ function make_menu() {
   }
 
   if (is_server) {
-    var xmlhttp, notices_url;
-    try {
-      xmlhttp = new XMLHttpRequest();
-    } catch (e) {
-      return;
-    }
-    notices_url = path_prefix + menu_subs["NOTICES"];
-    xmlhttp.open("GET", notices_url, true);
-    xmlhttp.onreadystatechange = function() {
-      if (xmlhttp.readyState === 4 && xmlhttp.status === 200) {
-        process_notification(new Date(xmlhttp.getResponseHeader("Last-Modified")), xmlhttp.responseText);
-      }
-    };
-    xmlhttp.send(null);
+    check_notices([{
+          "url": path_prefix + menu_subs["NOTICES"],
+          "cookie": "meme_notice_dismiss_date",
+          "important": true
+        }, {
+          "url": path_prefix + menu_subs["NEWS"],
+          "cookie": "meme_news_dismiss_date",
+          "important": false
+        }]);
   }
 }
 
@@ -507,25 +509,55 @@ function clear_jobs() {
   localStorage.clear();
 }
 
-function process_notification(last_updated_date, message) {
-  var text_re, cookie_re, match, seen_and_dismissed_date;
-  text_re = /\S/;
-  if (!text_re.test(message)) return; // only whitespace
-  cookie_re = /^(?:.*;)?\s*meme_notice_dismiss_date\s*=([^;]*)(?:;.*)?$/;
-  if (match = cookie_re.exec(document.cookie)) {
-    seen_and_dismissed_date = new Date(unescape(match[1]));
-    if (seen_and_dismissed_date >= last_updated_date) {
+function check_notices(sources) {
+  "use strict";
+    var xmlhttp, source, url, cookie_name, important;
+    source = sources.shift();
+    url = source["url"];
+    cookie_name = source["cookie"];
+    important = source["important"];
+    console.log(url);
+    console.log(cookie_name);
+    console.log(important);
+    try {
+      xmlhttp = new XMLHttpRequest();
+    } catch (e) {
       return;
     }
-  }
-  make_notification(last_updated_date, message);
+    xmlhttp.open("GET", url, true);
+    xmlhttp.onreadystatechange = function() {
+      "use strict";
+      var cookie_re, match, last_modified, seen_and_dismissed;
+      if (xmlhttp.readyState === 4) {
+        if (xmlhttp.status === 200) {
+          last_modified = new Date(xmlhttp.getResponseHeader("Last-Modified"));
+          cookie_re = RegExp("^(?:.*;)?\\s*"+cookie_name+"\\s*=([^;]*)(?:;.*)?$");
+          if ((match = cookie_re.exec(document.cookie)) !== null) {
+            seen_and_dismissed = new Date(parseInt(match[1], 10));
+            if (seen_and_dismissed >= last_modified) {
+              // try next source
+              if (sources.length > 0) check_notices(sources);
+              return;
+            }
+          }
+          // found a source to show
+          make_notification(last_modified, xmlhttp.responseText, cookie_name, important);
+        } else {
+          // try next source
+          if (sources.length > 0) check_notices(sources);
+        }
+      }
+    };
+    xmlhttp.send(null);
+
 }
 
-function make_notification(last_updated_date, message) {
-  var _body, notice_area, notice_box, dismiss_button, timestamp;
+function make_notification(last_updated_date, message, cookie_name, important) {
+  var _body, notice_area, notice_box, dismiss_button, notice, timestamp, converter;
   _body = document.getElementsByTagName("body")[0];
   notice_area = document.createElement("div");
-  notice_area.className = "notice_area";
+  notice_area.className = "notice_area" + (important ? " important" : "");
+  notice_area.setAttribute("data-cookie-name", cookie_name);
   _body.appendChild(notice_area);
   notice_box = document.createElement("div");
   notice_box.className = "notice";
@@ -540,36 +572,27 @@ function make_notification(last_updated_date, message) {
   timestamp.appendChild(document.createTextNode("Posted: "));
   timestamp.appendChild(document.createTextNode(last_updated_date.toLocaleString()));
   notice_box.appendChild(timestamp);
-  process_markdown(notice_box, message);
-}
-
-function process_markdown(target, message) {
-  var re_url, lines, i, line, prev_index, match, link;
-  re_url = /\[(.*)\]\(([^\s\)]*)\)/g;
-  lines = message.split(/  +(?:\r\n|\r|\n)/g);
-  for (i = 0; i < lines.length; i++) {
-    if (i !== 0) target.appendChild(document.createElement("br"));
-    line = lines[i];
-    prev_index = re_url.lastIndex = 0;
-    while (match = re_url.exec(line)) {
-      target.appendChild(document.createTextNode(line.substring(prev_index, match.index)));
-      link = document.createElement('a');
-      link.href = match[2];
-      link.appendChild(document.createTextNode(match[1]));
-      target.appendChild(link);
-      prev_index = re_url.lastIndex;
-    }
-    target.appendChild(document.createTextNode(line.substring(prev_index)));
-  }
+  converter = new Markdown.Converter();
+  notice = document.createElement("span");
+  notice.innerHTML = converter.makeHtml(message);
+  notice_box.appendChild(notice);
 }
 
 function remove_notification(e) {
-  var elem = this;
+  "use strict";
+  var elem, important, cookie_name, now, expiry;
+  elem = this;
   elem.removeEventListener("click", remove_notification, false);
   while (elem && !/\bnotice_area\b/.test(elem.className)) elem = elem.parentNode;
   if (elem && elem.parentNode) elem.parentNode.removeChild(elem);
-  var now = new Date();
-  document.cookie = "meme_notice_dismiss_date=" + escape(now.toUTCString()) + "; path=/";
+  important = /\bimportant\b/.test(elem.className);
+  cookie_name = elem.getAttribute("data-cookie-name");
+  now = new Date();
+  // date when unimportant messages are shown again.
+  expiry = new Date(now.getTime() + (30 * 24 * 60 * 60 * 1000)); // 1 month
+  // note that cookies for important messages always expire with the session
+  document.cookie = cookie_name + "=" + now.getTime() + 
+    (important ? "" : "; expires=" + expiry.toGMTString()) +  "; path=/";
 }
 
 load_menu();
