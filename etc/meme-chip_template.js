@@ -71,29 +71,6 @@ function post_load_setup() {
   delayed_process_draw_tasks();
 }
 
-function make_tar_link(container) {
-  "use strict";
-  var tar_file, p, link;
-  // This URL is replaced by the webservice after a tar has been created
-  // it is a string 50 characters long so it can be rewritten in-place
-  tar_file = "TAR_FILE                                          "; 
-  tar_file = tar_file.replace(/\s+$/,"");
-  container.innerHTML = "";
-  if (tar_file.substr(0, 4) != "TAR_" || tar_file.substr(4) != "FILE") {
-    p = document.createElement("p");
-    p.className = "tar";
-    p.appendChild(document.createTextNode(
-    "The full MEME-ChIP analysis can be downloaded as a gzipped tar file from "
-    ));
-    link = document.createElement("a");
-    link.href = tar_file;
-    link.appendChild(document.createTextNode("here"));
-    p.appendChild(link);
-    p.appendChild(document.createTextNode("."));
-    container.appendChild(p);
-  }
-}
-
 function make_description(container, description) {
   "use strict";
   var header, box, paragraphs, p, lines, i, j;

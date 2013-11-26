@@ -126,6 +126,9 @@ sub initialise {
     $logger->trace("call initialise");
   };
 
+  # disable buffering on stdout (it should be selected by default)
+  $| = 1;
+
   # setup binary directory
   $bin_dir = '@BINDIR@';
 
@@ -489,7 +492,7 @@ sub run_job {
   # echo the command
   $logger->debug("About to invoke: $cmd") if $logger;
   print $progress_log "Invoking:\n  $cmd\n";
-  print $cmd, "\n" if ($opts->{ECHO});
+  print "Starting $job->{PROG}: $cmd\n" if ($opts->{ECHO});
   # run the command
   my $time;
   my $oot; # out of time flag
@@ -499,12 +502,31 @@ sub run_job {
   print $progress_log "Finished invoke:\n".
       "  name: $name  status: $status  time: $time" . 
       ($oot ? "  (ran out of time!)\n" : "\n");
-  # echo messages
-  if (-s $msg_file && $opts->{ECHO} && !$suppress_messages) {
-    my $fh;
-    sysopen($fh, $msg_file, O_RDONLY);
-    while (<$fh>) { print $_ };
-    close($fh);
+  if ($opts->{ECHO}) {
+    # echo program messages
+    if (-s $msg_file && $opts->{ECHO} && !$suppress_messages) {
+      my $fh;
+      sysopen($fh, $msg_file, O_RDONLY);
+      while (<$fh>) { print $_ };
+      close($fh);
+    }
+    # print timeout warnings
+    if ($oot) {
+      print "Ran out of time! Stopping $job->{PROG}\n"
+    }
+    # print sucess or failure to stdout
+    if ($status == 0) {
+      print "$job->{PROG} ran successfully in $time seconds\n"
+    } else {
+      if ($status == -1) {
+        print "$job->{PROG} failed to run\n";
+      } elsif ($status & 127) {
+        print "$job->{PROG} process died with signal " . ($status & 127) . 
+            ", " . (($status & 128) ? 'with' : 'without') . " coredump\n";
+      } else {
+        print "$job->{PROG} exited with error code " . ($status >> 8);
+      }
+    }
   }
   # remove messages file if it's empty
   unlink($msg_file) unless (-s $msg_file);
