@@ -27,6 +27,8 @@ meme-chip [options] <sequences>
   -fdesc            <file>  : file containing plain text description of the job
   -norc                     : search given strand only
   -noecho                   : don't echo the commands run
+  -newcluster               : prefentially select a MEME or DREME motif to form
+                              a cluster around
   -help                     : display this help message
   -version                  : print the version and exit
 
@@ -213,7 +215,7 @@ sub time_allocate {
 sub arguments {
   $logger->trace("call arguments") if $logger;
   # Set Option Defaults
-  my $options = {ECHO => 1, APP_VERBOSITY => 1, 
+  my $options = {OLD_CLUSTERING => 0, ECHO => 1, APP_VERBOSITY => 1, 
     CLOBBER => 1, OUT_DIR => 'memechip_out', INDEX_NAME => 'index.html',
     DESCRIPTION => undef, NMEME => $MAXMEMESEQS, CCUT => $CMAX, BFILE => undef, 
     GROUP_WEAK_THRESH => undef, GROUP_THRESH => 0.05, NOREVCOMP => 0,
@@ -242,6 +244,7 @@ sub arguments {
   $options_success = GetOptions(
     'help|?'          => \$help,
     'version'         => \$show_version,
+    'old-clustering'  => \$options->{OLD_CLUSTERING},
     'noecho'          => sub {$options->{ECHO} = 0},
     'o=s'             => sub {$options->{CLOBBER} = 0; shift; $options->{OUT_DIR} = shift},
     'oc=s'            => \$options->{OUT_DIR},
@@ -1008,17 +1011,34 @@ sub align {
   }
   close($fh);
 
+  my @seeds;
+  if (!$opts->{OLD_CLUSTERING}) {
+    # sort the seeds so MEME and DREME motifs are first
+    my @buffer = ();
+    for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
+      if ($motifs->[$i]->{prog} eq 'centrimo') {
+        push(@buffer, $i);
+      } else {
+        push(@seeds, $i);
+      }
+    }
+    push(@seeds, @buffer);
+  } else {
+    # keep ordered by evalue
+    my $max_seed = scalar(@{$motifs}) - 1;
+    @seeds = (0..$max_seed);
+  }
   # use a greedy algorithm to group the motifs
   # under their best examples
   my @groups = ();
   my %motif_group = ();
-  for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
+  foreach my $i (@seeds) {
     next if $used[$i];
     # mark self as used
     $used[$i] = 1;
     $motif_group{$i} = scalar(@groups);
     # add self to the group
-    my @group = ({motif => $i, offset => 0, rc => 0});
+    my @group = ({motif => $i, offset => 0, rc => 0, is_seed => 1});
     # add all aligned motifs to the group
     while (my ($m, $align) = each %{$aligns[$i]}) {
       next if $used[$m];
@@ -1069,8 +1089,8 @@ sub align {
   for (my $g = 0; $g < scalar(@groups); $g++) {
     my $group = $groups[$g];
 
-    # sort the group
-    @{$group} = sort {$a->{motif} <=> $b->{motif}} @{$group};
+    # sort the group, ensure the seed is first but others are in order of significance
+    @{$group} = sort {$a->{is_seed} ? -1 : ($b->{is_seed} ? 1 : ($a->{motif} <=> $b->{motif}))} @{$group};
 
     #calculate leftmost extreme
     my $left_extreme = 0;
