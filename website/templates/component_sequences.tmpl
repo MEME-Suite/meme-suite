@@ -10,7 +10,13 @@
     <script src="../js/component_sequences.js"></script>
     <script src="../js/site.js"></script>
     <script>
-      function XXXXregister_componentXXXX(uid, component) {
+      var XXXXoptionsXXXX = {
+        "alphabets": {
+          "DNA": false,
+          "PROTEIN": true
+        }
+      };
+      function XXXXregister_componentXXXX(id, element, controler) {
 
       }
     </script>
@@ -108,9 +114,10 @@
               <script>
                 (function() {
                   "use strict";
-                  var control;
-                  control = SequenceInput.activate(document.getElementById("${prefix}"));
-                  XXXXregister_componentXXXX("${prefix}", control);
+                  var options = XXXXoptionsXXXX;
+                  var element = document.getElementById("${prefix}");
+                  var controler = new SequenceInput(element, options);
+                  XXXXregister_componentXXXX("${prefix}", element, controler);
                 })();
               </script>
             </div>

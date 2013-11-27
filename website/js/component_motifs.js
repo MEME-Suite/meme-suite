@@ -85,7 +85,7 @@ var MotifInput = function(container, options) {
       "end": function () { me._embed_end(); },
       "meta": function (info) { me._embed_motif_meta(info); },
       "motif": function (motif) { me._embed_motif(motif); }
-    })).process_blob(new Blob([this.embed_hin.value]));
+    })).process_blob(new Blob([this.embed_hin.value], {"type": "text\/plain"}));
   }
 
   // create the popup

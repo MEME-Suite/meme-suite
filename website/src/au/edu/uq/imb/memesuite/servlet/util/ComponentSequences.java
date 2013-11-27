@@ -9,6 +9,7 @@ import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import au.edu.uq.imb.memesuite.util.FileCoord;
+import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
@@ -55,13 +56,13 @@ public class ComponentSequences extends PageComponent {
     tmplSequences = cache.loadAndCache("/WEB-INF/templates/component_sequences.tmpl");
     prefix = getText(info, "prefix", "sequences");
     fieldName = getText(info, "description", "sequences");
+    registerFn = getText(info, "register", "nop");
     title = getTemplate(info, "title", null);
     subtitle = getTemplate(info, "subtitle", null);
     alphabets = getEnums(info, "alphabets", Alphabet.class, EnumSet.allOf(Alphabet.class));
     loadDBs = info.containsSubtemplate("enable_db");
     defaultOption = getEnum(info, "default", DefaultOption.class, DefaultOption.FILE);
     embedSeqs = null;
-    registerFn = "register_component";
   }
 
   public void setEmbed(String embedSeqs) {
@@ -73,7 +74,6 @@ public class ComponentSequences extends PageComponent {
     boolean selectFirstDB = false;
     HTMLSub sequences = tmplSequences.getSubtemplate("component").toSub();
     sequences.set("prefix", prefix);
-    sequences.set("register_component", registerFn);
     if (title != null) sequences.set("title", title);
     if (subtitle != null) sequences.set("subtitle", subtitle);
     if (embedSeqs != null) {
@@ -108,6 +108,23 @@ public class ComponentSequences extends PageComponent {
       sequences.empty("cat_options");
       sequences.empty("db_section");
     }
+
+    StringWriter buf = new StringWriter();
+    JsonWr jsonWr = new JsonWr(buf, 18);
+    try {
+      jsonWr.start();
+      jsonWr.property("alphabets");
+      jsonWr.startObject();
+      for (Alphabet alphabet : this.alphabets)
+        jsonWr.property(alphabet.name(), true);
+      jsonWr.endObject();
+      jsonWr.end();
+    } catch (IOException e) {
+      // no IO exceptions should occur as this uses a StringBuffer
+      throw new Error(e);
+    }
+    sequences.set("options", buf.toString());
+    sequences.set("register_component", registerFn);
     return sequences;
   }
 
