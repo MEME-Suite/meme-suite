@@ -486,10 +486,13 @@ function popup_logo() {
   var canvas = $("logo_popup_canvas");
   var logo = logo_1(dna_alphabet, "", pspm);
   draw_logo_on_canvas(logo, canvas, false, 0.5);
-  var pspm_rc = pspm.copy().reverse_complement(dna_alphabet);
-  var canvas_rc = $("logo_popup_canvas_rc");
-  var logo_rc = logo_1(dna_alphabet, "", pspm_rc);
-  draw_logo_on_canvas(logo_rc, canvas_rc, false, 0.5);
+  if (!data["options"]["norc"]) {
+    // draw RC motif
+    var canvas_rc = $("logo_popup_canvas_rc");
+    var pspm_rc = pspm.copy().reverse_complement(dna_alphabet);
+    var logo_rc = logo_1(dna_alphabet, "", pspm_rc);
+    draw_logo_on_canvas(logo_rc, canvas_rc, false, 0.5);
+  }
 
   var popup = $("logo_popup");
   popup.style.display = "block";
@@ -811,6 +814,7 @@ function first_load_setup() {
 function post_load_setup() {
   "use strict";
   var tbl, i;
+  if (data["options"]["norc"]) $("logo_popup_canvas_rc").style.display = "none";
   $("filter_id").disabled = !($("filter_on_id").checked);
   $("filter_alt").disabled = !($("filter_on_alt").checked);
   $("filter_evalue").disabled = !($("filter_on_evalue").checked);
