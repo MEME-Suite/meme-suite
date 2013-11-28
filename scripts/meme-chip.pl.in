@@ -26,9 +26,12 @@ meme-chip [options] <sequences>
   -desc             <text>  : description of the job
   -fdesc            <file>  : file containing plain text description of the job
   -norc                     : search given strand only
-  -noecho                   : don't echo the commands run
-  -newcluster               : prefentially select a MEME or DREME motif to form
+  -old-clustering           : pick cluster seed motifs based only on significance;
+                              default: preferentially select discovered motifs as
+                              clustering seeds even if there is a library motif
+                              that appears more enriched
                               a cluster around
+  -noecho                   : don't echo the commands run
   -help                     : display this help message
   -version                  : print the version and exit
 
