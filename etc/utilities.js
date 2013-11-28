@@ -204,7 +204,7 @@ function toggle_class(node, cls, enabled) {
       found = true;
     }
   }
-  if (enabled === undefined) {
+  if (typeof enabled == "undefined") {
     if (!found) list.push(cls);
   } else {
     if (enabled) list.push(cls);
