@@ -443,6 +443,13 @@
               <option value="1" selected>Enabled (click on graph to move)</option>
             </select>
           </div>
+          <div>
+            <label for="plot_distance">X-axis:</label>
+            <select id="plot_distance" onchange="make_MP_graph()">
+              <option value="0">Position of Best Site in Sequence</option>
+              <option value="1">Distance of Best Site from Sequence Center</option>
+            </select>
+          </div>
           <div id="CB_show_plot_negative">
             <label for="plot_negative">Negative sequences:</label>
             <select id="plot_negative" onchange="make_MP_graph()">

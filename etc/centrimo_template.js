@@ -1837,7 +1837,7 @@ function download_eps() {
 
 function make_MP_graph2(ctx, width, height) {
   "use strict";
-  var windo, type, legend, plot_negative, motifs, rset, i, motif;
+  var windo, type, legend, plot_negative, plot_distance, motifs, rset, i, motif;
   var name, sig, colour, weights, graph, peak_highlight;
   // get the graph settings
   windo = parseInt($("windo").value);
@@ -1848,6 +1848,7 @@ function make_MP_graph2(ctx, width, height) {
   type = parseInt($("plot_type").value);
   legend = parseInt($("legend").value);
   plot_negative = parseInt($("plot_negative").value);
+  plot_distance = parseInt($("plot_distance").value) != 0;
   // get the selected motifs
   motifs = [];
   for (i = 0; i < s_motifs.length; i++) {
@@ -1882,7 +1883,7 @@ function make_MP_graph2(ctx, width, height) {
     range_right = zoom["right_val"];
   }
   // now make a new graph from the result set and smoothing weights
-  graph = new CentrimoGraph(rset, weights, "CentriMo " + data["version"], range_left, range_right);
+  graph = new CentrimoGraph(rset, weights, "CentriMo " + data["version"], range_left, range_right, plot_distance);
   graph_metrics = graph.draw_graph(ctx, width, height, legend, legend_x, legend_y);
   peak_highlight = $("pop_peak");
   peak_highlight.style.top = graph_metrics.top_edge + "px";
