@@ -16,6 +16,7 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLConnection;
@@ -82,14 +83,74 @@ public class JobStatus extends HttpServlet {
     }
   }
 
+  private static String jobStatus(StatusOutputType status) {
+    switch (status.getCode()) {
+      case GramJob.STATUS_UNSUBMITTED:
+      case GramJob.STATUS_PENDING:
+      case GramJob.STATUS_STAGE_IN:
+        return "pending";
+      case GramJob.STATUS_ACTIVE:
+      case GramJob.STATUS_STAGE_OUT:
+        return "active";
+      case GramJob.STATUS_SUSPENDED:
+        return "suspended";
+      case GramJob.STATUS_FAILED:
+        return "failed";
+      case GramJob.STATUS_DONE:
+        return "done";
+      default:
+        return "unknown";
+    }
+  }
+
+  private static String jobUrl(StatusOutputType status) {
+    String baseURL = status.getBaseURL().toString();
+    return baseURL + (baseURL.endsWith("/") ? "" : "/") + "index.html";
+  }
+
   @Override
   protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-    HTMLSub page = this.tmplStatus.toSub();
-    // info is not needed client side, so empty
-    page.empty("info");
-    // look up parameters
     String serviceName = req.getParameter("service");
     String jobId = req.getParameter("id");
+    if (req.getParameter("xml") == null) {
+      generateHtml(serviceName, jobId, resp);
+    } else {
+      generateXml(serviceName, jobId, resp);
+    }
+  }
+
+  protected void generateXml(String serviceName, String jobId, HttpServletResponse resp) throws ServletException, IOException {
+    StatusOutputType status = null;
+    if (reports.containsKey(serviceName) && jobId != null) {
+      try {
+        AppServicePortType app = WebUtils.getOpal(msp, serviceName);
+        status = app.queryStatus(jobId);
+      } catch (RemoteException e) { /* ignore */  }
+    }
+    resp.setContentType("application/xml");
+    PrintWriter out = resp.getWriter();
+    if (status != null) {
+      String url = jobUrl(status);
+      out.println("<job>");
+      out.print("<status>");
+      out.print(jobStatus(status));
+      out.println("</status>");
+      if (urlExists(url)) {
+        out.print("<url>");
+        out.print(url);
+        out.println("</url>");
+      }
+      out.println("</job>");
+    } else {
+      out.println("<job>");
+      out.println("<status>unknown</status>");
+      out.println("</job>");
+    }
+  }
+
+  protected void generateHtml(String serviceName, String jobId, HttpServletResponse resp) throws ServletException, IOException {
+    HTMLSub page = this.tmplStatus.toSub();
+    // look up parameters
     // try to get info for service
     HTMLTemplate serviceInfo = reports.get(serviceName);
     if (serviceInfo != null) {
@@ -116,79 +177,26 @@ public class JobStatus extends HttpServlet {
       if (status != null) {
         // Yay, I know about this job!
         page.set("id", jobId);
-        // determine the path to the index
-        String baseURL = status.getBaseURL().toString();
-        String fullURL = baseURL + (baseURL.endsWith("/") ? "" : "/") + "index.html";
-        // check to see if we need to refresh the page
-        if (status.getCode() == GramJob.STATUS_DONE ||
-            status.getCode() == GramJob.STATUS_FAILED) {
-          // don't refresh
-          page.empty("refresh");
-        } else {
-          // refresh every 20 seconds
-          page.getSub("refresh").set("service", serviceName).set("id", jobId).
-              set("time", 20);
-        }
-        // set the message to display
-        HTMLSub message;
-        switch (status.getCode()) {
-          case GramJob.STATUS_UNSUBMITTED:
-          case GramJob.STATUS_PENDING:
-          case GramJob.STATUS_STAGE_IN:
-            message = tmplStatus.getSubtemplate("info").
-                getSubtemplate("pending").toSub();
-            break;
-          case GramJob.STATUS_ACTIVE:
-          case GramJob.STATUS_STAGE_OUT:
-            message = tmplStatus.getSubtemplate("info").
-                getSubtemplate("active").toSub();
-            break;
-          case GramJob.STATUS_SUSPENDED:
-            message = tmplStatus.getSubtemplate("info").
-                getSubtemplate("suspended").toSub();
-            break;
-          case GramJob.STATUS_FAILED:
-            message = tmplStatus.getSubtemplate("info").
-                getSubtemplate("failed").toSub();
-            break;
-          case GramJob.STATUS_DONE:
-            message = tmplStatus.getSubtemplate("info").
-                getSubtemplate("done").toSub();
-            break;
-          default:
-            message = tmplStatus.getSubtemplate("info").
-                getSubtemplate("unknown").toSub();
-        }
-        if (message.contains("title")) {
-          message.set("title", serviceInfo.getSubtemplate("title"));
-        }
-        page.set("message", message);
-        // tell the javascript what the status code was
-        page.set("code", status.getCode());
+        // set the displayed status message
+        page.set("status", jobStatus(status));
+        page.set("title", serviceInfo.getSubtemplate("title"));
         // display the output index if it has been created
+        String fullURL = jobUrl(status);
+        page.set("url", fullURL);
         if (urlExists(fullURL)) {
-          page.getSub("preview").set("url", fullURL);
+          page.set("preview", "expanded");
         } else {
-          page.empty("preview");
-          page.set("expanded", "expanded");
+          page.set("details", "expanded");
         }
       } else {
         // don't know about this job!
-        page.empty("refresh");
-        page.set("message",
-            tmplStatus.getSubtemplate("info").getSubtemplate("expired"));
-        page.set("code", -1);
-        page.empty("preview");
+        page.set("status", "expired");
       }
     } else {
       // don't know about this service!
-      page.set("code", -1);
       page.set("report", "{}");
       page.empty("program_header");
-      page.empty("refresh");
-      page.set("message",
-          tmplStatus.getSubtemplate("info").getSubtemplate("expired"));
-      page.empty("preview");
+      page.set("status", "expired");
     }
     resp.setContentType("text/html");
     page.output(resp.getWriter());

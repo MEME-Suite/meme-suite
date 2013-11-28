@@ -2,9 +2,6 @@
 <html>
   <head>
     <meta charset="utf-8">
-    <!--{refresh}-->
-    <meta http-equiv="refresh" content="XXXXtimeXXXX;URL='../info/status?service=XXXXserviceXXXX&id=XXXXidXXXX'" />
-    <!--{/refresh}-->
     <title>Job Status - MEME Suite</title>
     <link rel="shortcut icon" type="image/x-icon" href="../doc/images/memesuite_icon.ico">
     <link rel="icon" type="image/png" href="../doc/images/memesuite_icon.png">
@@ -18,24 +15,10 @@
     <script>
       var service = "XXXXserviceXXXX";
       var id = "XXXXidXXXX";
-      var code = XXXXcodeXXXX;
       var report = XXXXreportXXXX;
     </script>
   </head>
   <body>
-    <!--{info}-->
-    <div style="display:none">
-      <!--{expired}-->The job you requested could not be found. If you have 
-      followed a link in your verification email it is probable that the job has
-      expired and the output has been deleted to clear up resources.<!--{/expired}-->
-      <!--{pending}-->Please wait. Your ${title} job is in a queue awaiting available resources.<!--{/pending}-->
-      <!--{active}-->Please wait. Your ${title} job is now running. Further details may be available below.<!--{/active}-->
-      <!--{suspended}-->Please wait. Your ${title} job has been temporally suspended and is awaiting resources to continue.<!--{/suspended}-->
-      <!--{failed}-->An error occurred running your ${title} job. Further details may be available below.<!--{/failed}-->
-      <!--{done}-->Your ${title} job is complete. The results should be displayed below.<!--{/done}-->
-      <!--{unknown}-->The status code received is unknown.<!--{/unknown}-->
-    </div>
-    <!--{/info}-->
     <!-- page begins -->
     <noscript>
       <div class="no_script">
@@ -60,9 +43,25 @@
       <h2>${subtitle}</h2>
     </div>
     <!--{/program_header}-->
-    <p>${message}</p>
+    <p class="XXXXstatusXXXX" id="message">
+    <span class="info expired">The job you requested could not be found. If you
+    have followed a link in your verification email it is probable that the
+    job has expired and the output has been deleted to clear up
+    resources.</span>
+    <span class="info pending">Please wait. Your ${title} job is in a queue
+    awaiting available resources.</span>
+    <span class="info active">Please wait. Your ${title} job is now running.
+    Further details may be available below.</span>
+    <span class="info suspended">Please wait. Your ${title} job has been temporally
+    suspended and is awaiting resources to continue.</span>
+    <span class="info failed">An error occurred running your ${title} job. Further
+    details may be available below.</span>
+    <span class="info done">Your ${title} job is complete. The results should be
+    displayed below.</span>
+    <span class="info unknown">The status code received is unknown.</span>
+    </p>
     
-    <div class="details XXXXexpandedXXXX" tabindex="0" id="job_details">
+    <div class="XXXXdetailsXXXX" tabindex="0" id="details">
       <h3>Job Details</h3>
       <span class="collapsed"> ...</span>
       <span class="expanded"> &#x25BC;</span>
@@ -71,7 +70,7 @@
       (function() {
         "use strict";
         var btn;
-        btn = $("job_details");
+        btn = $("details");
         btn.addEventListener("click", function() {
           toggle_class(btn, 'expanded');
           resize_preview();
@@ -98,8 +97,6 @@
        }
     })();
     </script>
-    <!--{preview}-->
-    <iframe id="preview" src="XXXXurlXXXX" style="width:100%"></iframe>
-    <!--{/preview}-->
+    <iframe id="preview" src="XXXXurlXXXX" class="XXXXpreviewXXXX"></iframe>
   </body>
 </html>
