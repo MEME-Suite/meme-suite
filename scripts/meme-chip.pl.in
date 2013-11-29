@@ -1109,6 +1109,10 @@ sub align {
     }
   }
 
+  # sort the groups so they are in order of seed motif significance
+  # this is only required with the new clustering method
+  @groups = sort {$a->[0]->{motif} <=> $b->[0]->{motif}} @groups;
+
   return \@groups;
 }
 
