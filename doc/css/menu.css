@@ -165,6 +165,10 @@ div.menu_info {
   visibility: hidden;
 }
 
+div.menu_info th {
+  vertical-align: text-top;
+}
+
 iframe.menu_frame {
   position: absolute;
   visibility: hidden;

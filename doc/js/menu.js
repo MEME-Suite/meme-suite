@@ -217,18 +217,31 @@ function make_menu() {
   // add jobs
   if (is_server) {
     jobs = read_recent_jobs(menu_subs["VERSION"]);
+    var locale = "en";
+    if (navigator.language) {
+      locale = navigator.language; // standard way
+    } else if (navigator.userLanguage) {
+      locale = navigator.userLanguage; // IE way
+    }
+    var last_date = new Date(); last_date.setHours(0,0,0,0);
     job_topics = [];
     for (j = 0; j < jobs.length; j++) {
       job = jobs[j];
+      var when = new Date(job["when"]);
+      var job_date = new Date(job["when"]); job_date.setHours(0,0,0,0);
+      if (job_date.getTime() != last_date.getTime()) {
+        job_topics.push({
+          "title": when.toLocaleDateString(locale, {weekday: "long", month: "long", day: "numeric"}),
+          "divider": true
+        });
+        last_date = job_date;
+      }
       job_topics.push(
         {
-          "title": "" + (j + 1) + ". " + job["program"],
-          "info": job["program"] + " job which was submitted on " + 
-            new Date(job["when"]).toLocaleString() + " and will expire on " + 
-            new Date(job["expiry"]).toLocaleString() + "." + 
-            (job["description"] ? "\n" + job["description"]: ""),
+          "title": job["program"] + " (" + when.toLocaleTimeString(locale, {hour: "numeric", minute: "numeric"}) + ")",
           "url": "info/status?service=" + job["service"] + "&id=" + job["id"],
-          "server": true
+          "server": true,
+          "job": job
         }
       );
     }
@@ -315,7 +328,18 @@ function make_menu() {
           subtopic = document.createElement("div");
         }
         subtopic.className = "menu_subtopic";
-        subtopic.setAttribute("data-info", data_subtopic["info"]);
+        
+        if (data_subtopic["job"]) {
+          var job = data_subtopic["job"];
+          subtopic.setAttribute("data-program", job["program"]);
+          subtopic.setAttribute("data-when", job["when"]);
+          subtopic.setAttribute("data-expiry", job["expiry"]);
+          if (job["description"]) {
+            subtopic.setAttribute("data-description", job["description"]);
+          }
+        } else if (data_subtopic["info"]) {
+          subtopic.setAttribute("data-info", data_subtopic["info"]);
+        }
         subtopic.addEventListener('mouseover', menu_show_info, false);
         subtopic.addEventListener('mouseout', menu_hide_info, false);
       }
@@ -386,11 +410,60 @@ function menu_toggle(e) {
 
 function menu_show_info(e) {
   var popup, rect, myX, myY;
+  var program, date_when, date_expiry, description;
+  var table, row, cell;
   popup = document.getElementById("menu_info");
   if (!popup) return;
-  if (typeof this.getAttribute("data-info") !== "string") return;
   popup.innerHTML = "";
-  popup.appendChild(document.createTextNode(this.getAttribute("data-info")));
+  if (this.hasAttribute("data-info")) {
+    popup.appendChild(document.createTextNode(this.getAttribute("data-info")));
+  } else if (this.hasAttribute("data-program") && this.hasAttribute("data-when") && this.hasAttribute("data-expiry")) {
+    program = this.getAttribute("data-program"); 
+    date_when = new Date(parseInt(this.getAttribute("data-when"), 10));
+    date_expiry = new Date(parseInt(this.getAttribute("data-expiry"), 10));
+    description = null;
+    if (this.hasAttribute("data-description")) {
+      description = this.getAttribute("data-description");
+    }
+    table = document.createElement("table");
+    // add program row
+    row = table.insertRow(-1);
+    cell = document.createElement("th");
+    cell.appendChild(document.createTextNode("Program:"));
+    row.appendChild(cell);
+    cell = document.createElement("td");
+    cell.appendChild(document.createTextNode(program));
+    row.appendChild(cell);
+    // add program row
+    row = table.insertRow(-1);
+    cell = document.createElement("th");
+    cell.appendChild(document.createTextNode("Started:"));
+    row.appendChild(cell);
+    cell = document.createElement("td");
+    cell.appendChild(document.createTextNode(date_when.toLocaleString()));
+    row.appendChild(cell);
+    // add program row
+    row = table.insertRow(-1);
+    cell = document.createElement("th");
+    cell.appendChild(document.createTextNode("Expires:"));
+    row.appendChild(cell);
+    cell = document.createElement("td");
+    cell.appendChild(document.createTextNode(date_expiry.toLocaleString()));
+    row.appendChild(cell);
+    if (description != null) {
+      // add program row
+      row = table.insertRow(-1);
+      cell = document.createElement("th");
+      cell.appendChild(document.createTextNode("Description:"));
+      row.appendChild(cell);
+      cell = document.createElement("td");
+      cell.appendChild(document.createTextNode(description));
+      row.appendChild(cell);
+    }
+    popup.appendChild(table);
+  } else {
+    return;
+  }
   rect = this.getBoundingClientRect();
   // see below for the explaination of the -5.
   myX = rect.left + ((typeof window.pageXOffset !== "undefined") ?
