@@ -190,7 +190,7 @@ function make_clustered_motifs(container) {
 
 function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, more) {
   "use strict";
-  var i, row, motif, pspm, cell, unaligned, aligned, link, matches, match, name;
+  var i, row, motif, pspm, cell, unaligned, aligned, link, links, matches, match, name;
   var other_prog_list, other_prog;
   // create the row
   row = tbody.insertRow(tbody.rows.length);
@@ -220,6 +220,7 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
   row.appendChild(cell);
   // Motif Source
   link = document.createElement("a");
+  links = link;
   if (motif["prog"] == "meme") {
     link.appendChild(document.createTextNode("MEME"));
     link.title = "Click to view the MEME output";
@@ -229,11 +230,28 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
     link.title = "Click to view the DREME output";
     link.href = "dreme_out/dreme.html?more=" + encodeURIComponent(motif["id"]);
   } else { // CentriMo
+    links = document.createElement("span");
     link.appendChild(document.createTextNode("CentriMo"));
     link.title = "Click to view the CentriMo output";
     link.href = centrimo_url([motif]);
+    links.appendChild(link);
+    if (motif["db"] == -1) { // from MEME
+      links.appendChild(document.createTextNode(" from "));
+      link = document.createElement("a");
+      link.appendChild(document.createTextNode("MEME"));
+      link.title = "Click to view the MEME output";
+      link.href = "meme_out/meme.html#motif_" + encodeURIComponent(motif["id"]);
+      links.appendChild(link);
+    } else if (motif["db"] == -2) { // from DREME
+      links.appendChild(document.createTextNode(" from "));
+      link = document.createElement("a");
+      link.appendChild(document.createTextNode("DREME"));
+      link.title = "Click to view the DREME output";
+      link.href = "dreme_out/dreme.html?more=" + encodeURIComponent(motif["id"]);
+      links.appendChild(link);
+    }
   }
-  add_cell(row, link);
+  add_cell(row, links);
   // Significance
   add_text_cell(row, motif["sig"]);
   // TOMTOM Summary

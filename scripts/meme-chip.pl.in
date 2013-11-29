@@ -21,6 +21,7 @@ meme-chip [options] <sequences>
                               sequences should not be cut down; default: 100
   -group-thresh     <gthr>  : primary threshold for clustering motifs; default: 0.05
   -group-weak       <gwk>   : secondary threshold for clustering motifs; default: 2*gthr
+  -filter-thresh    <fthr>  : E-value threshold for including motifs; default: 0.05
   -time          <minutes>  : maximum time that this program has to run and 
                               create output in; default: no limit
   -desc             <text>  : description of the job
@@ -221,8 +222,8 @@ sub arguments {
   my $options = {OLD_CLUSTERING => 0, ECHO => 1, APP_VERBOSITY => 1, 
     CLOBBER => 1, OUT_DIR => 'memechip_out', INDEX_NAME => 'index.html',
     DESCRIPTION => undef, NMEME => $MAXMEMESEQS, CCUT => $CMAX, BFILE => undef, 
-    GROUP_WEAK_THRESH => undef, GROUP_THRESH => 0.05, NOREVCOMP => 0,
-    TIME => undef,
+    GROUP_WEAK_THRESH => undef, GROUP_THRESH => 0.05, FILTER_THRESH => 0.05,
+    NOREVCOMP => 0, TIME => undef,
     MEME_MINW => undef, MEME_MAXW => undef, MEME_MOD => 'zoops', 
     MEME_NMOTIFS => 3, MEME_MINSITES => undef, MEME_MAXSITES => undef, 
     MEME_P => undef, MEME_PALINDROMES => 0, MEME_MAXSIZE => undef,
@@ -267,6 +268,7 @@ sub arguments {
     'bfile=s'           => \$options->{BFILE},
     'group-thresh=f'    => \$options->{GROUP_THRESH},
     'group-weak=f'      => \$options->{GROUP_WEAK_THRESH},
+    'filter-thresh=f'   => \$options->{FILTER_THRESH},
     'norc'              => \$options->{NOREVCOMP},
     'meme-mod=s'        => \$options->{MEME_MOD},
     'meme-minw=i'       => \$options->{MEME_MINW}, 
@@ -691,7 +693,6 @@ sub parse_motifs {
   $parser->parse_done();
   my @motifs = $parser->get_motifs();
   my $nmotifs = scalar(@motifs);
-  @motifs = grep {$_->{evalue} <= 1;} @motifs;
   foreach my $motif (@motifs) {
     $motif->{file} = $file;
     $motif->{bg} = $bg;
@@ -840,17 +841,22 @@ sub centrimo {
     $db_counts[$db_map[$i]] = $info_dbs->[$i]->{count};
   }
   my $log_tested = log($info->{data}->{tested});
-  my $log_thresh = log(0.05);
+  my $log10_thresh = log($opts->{FILTER_THRESH}) / log(10);
   my $info_motifs = $info->{data}->{motifs};
   for (my $i = 0; $i < scalar(@{$info_motifs}); $i++) {
     my $info_motif = $info_motifs->[$i];
     my $info_peak = $info_motif->{peaks}->[0];
+    my $log10_evalue = ($info_peak->{log_adj_pvalue} + $log_tested) / log(10);
     my $motif = $m_map{$db_map[$info_motif->{db}]}->{$info_motif->{id}};
     if ($motif) {
       $motif->{centrimo_sites} = $info_motif->{sites};
       $motif->{centrimo_total_sites} = $info_motif->{total_sites};
-      $motif->{centrimo_log_pvalue} = $info_peak->{log_adj_pvalue};
-    } elsif (($info_peak->{log_adj_pvalue} + $log_tested) <= $log_thresh) {
+      # check if CentriMo thinks the motif is better than MEME/DREME does
+      if ($motif->{sig} > $log10_evalue) {
+        $motif->{prog} = 'centrimo';
+        $motif->{sig} = $log10_evalue;
+      }
+    } elsif ($log10_evalue <= $log10_thresh) {
       $motif = {
         prog => 'centrimo',
         bg => $seqs->{BG}, strands => 2, db => $db_map[$info_motif->{db}], 
@@ -861,8 +867,7 @@ sub centrimo {
         pseudo => 0.1, evalue => $info_motif->{motif_evalue},
         pspm => {}, centrimo_sites => $info_motif->{sites},
         centrimo_total_sites => $info_motif->{total_sites},
-        centrimo_log_pvalue => $info_peak->{log_adj_pvalue},
-        sig => ($info_peak->{log_adj_pvalue} + $log_tested) / log(10)
+        sig => $log10_evalue 
       };
       for (my $a = 0; $a < scalar(@alphabet); $a++) {
         my @column = ();
@@ -883,7 +888,7 @@ sub centrimo {
 #
 sub tomtom {
   $logger->trace("call tomtom") if $logger;
-  my ($opts, $registry, $seqs, $motifs, $prog) = @_;
+  my ($opts, $registry, $seqs, $motifs, $prog, $db) = @_;
   return unless @{$opts->{DBS}};
   return unless &nmotifs($registry, $prog) > 0;
 
@@ -939,15 +944,12 @@ sub tomtom {
   # iterate over the motif objects and add the non-self matches
   for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
     my $motif = $motifs->[$i];
-    next if ($motif->{prog} ne $prog);
+    next if ($motif->{db} ne $db);
     $motif->{matches} = [];
     my $targets = $motif_targets{$motif->{id}};
     next unless $targets;
     for (my $j = 0; $j < scalar(@{$targets}); $j++) {
       my $match = $tid{$targets->[$j]};
-      if ($prog eq 'centrimo') { # check for self
-        next if ($motif->{db} == $match->{db} && $motif->{id} eq $match->{id});
-      }
       push(@{$motif->{matches}}, $match);
     }
   }
@@ -1019,7 +1021,7 @@ sub align {
     # sort the seeds so MEME and DREME motifs are first
     my @buffer = ();
     for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
-      if ($motifs->[$i]->{prog} eq 'centrimo') {
+      if ($motifs->[$i]->{db} >= 0) {
         push(@buffer, $i);
       } else {
         push(@seeds, $i);
@@ -1338,8 +1340,11 @@ sub main {
   push(@motifs, &meme($opts, $registry, $seqs)) if ($opts->{MEME_NMOTIFS} > 0);
   push(@motifs, &dreme($opts, $registry, $seqs)) if (!defined($opts->{DREME_M}) || $opts->{DREME_M} > 0);
   my @db_counts = &centrimo($opts, $registry, $seqs, \@motifs);
-  &tomtom($opts, $registry, $seqs, \@motifs, 'meme');
-  &tomtom($opts, $registry, $seqs, \@motifs, 'dreme');
+  &tomtom($opts, $registry, $seqs, \@motifs, 'meme', -1);
+  &tomtom($opts, $registry, $seqs, \@motifs, 'dreme', -2);
+  # filter motifs by E-value
+  my $log10_thresh = log($opts->{FILTER_THRESH}) / log(10);
+  @motifs = grep {$_->{sig} < $log10_thresh} @motifs;
   my $align = &align($opts, $registry, \@motifs);
   &spamo($opts, $registry, $seqs, \@motifs, $align);
   &fimo($opts, $registry, $seqs, \@motifs, $align);
