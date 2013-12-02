@@ -255,7 +255,7 @@ public class UpdateSequenceDB {
   private static String getLogPattern(File db_dir) {
     DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
     String today = dateFormat.format(new Date());
-    return new File(db_dir, "update_" + today + "_").toPath() + "%u.log";
+    return new File(db_dir, "update_" + today + "_").getPath() + "%u.log";
   }
 
   public static void main(String[] args) throws JSAPException, IOException, ClassNotFoundException, SQLException {

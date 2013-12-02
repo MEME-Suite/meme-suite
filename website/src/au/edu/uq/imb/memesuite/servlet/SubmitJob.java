@@ -502,7 +502,9 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
         detailRows.add(row);
         rowEven = !rowEven;
       }
-    } catch (ReflectiveOperationException e) {
+    } catch (NoSuchFieldException e) {
+      throw new ServletException(e);
+    } catch (IllegalAccessException e) {
       throw new ServletException(e);
     } catch (ClassCastException e) {
       throw new ServletException(e);

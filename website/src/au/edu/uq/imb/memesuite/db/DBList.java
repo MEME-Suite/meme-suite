@@ -80,7 +80,7 @@ public class DBList {
     return ps.executeQuery();
   }
 
-  public interface View<E> extends Iterator<E>, Closeable, AutoCloseable {
+  public interface View<E> extends Iterator<E>, Closeable {
     public void close();
     public boolean hasError();
     public SQLException getError();
