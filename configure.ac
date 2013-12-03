@@ -19,7 +19,6 @@ AC_PROG_INSTALL
 AC_PROG_MAKE_SET
 AC_PATH_PROG(LD, ld)
 AC_PATH_PROG(SED, sed)
-AC_PATH_PROG(MPICC, mpicc mpcc)
 AC_PATH_PROG(MAIL, mail)
 AC_PATH_PROG(SENDMAIL, sendmail, [/usr/lib/sendmail], [$PATH:/usr/lib:/usr/sbin])
 AC_PATH_PROG(PERL, perl)
@@ -29,11 +28,6 @@ AC_PATH_PROG(GHOSTSCRIPT, gs)
 AC_PATH_PROG(XML2_CONFIG, xml2-config)
 AC_PATH_PROG(XSLT_CONFIG, xslt-config)
 AC_PATH_PROG(ANT, ant)
-
-AC_CHECK_PROG(HAVE_ELINKS, elinks, yes, no)
-if test "x$HAVE_ELINKS" = "xno"; then
-	AC_MSG_WARN([Developers only: elinks is required to build meme docs.]);
-fi
 
 AC_DEFINE_UNQUOTED(HOSTNAME, "`hostname`", [Build host name])
 
@@ -79,24 +73,6 @@ AC_FUNC_STAT
 AC_CHECK_FUNCS([floor getcwd gethostbyname isascii memset pow rint socket sqrt strchr strcspn strdup strspn strstr])
 AC_CHECK_FUNCS([strlcpy], [have_strlcpy=yes], [have_strlcpy=no])
 AM_CONDITIONAL(WANT_STRLCPY, test ["$have_strlcpy" = no])
-
-# Check for compiler-specific settings
-LARGE_FILE_SUPPORT=`getconf LFS_CFLAGS`
-if test "${CC}" = "gcc"; then
-  ac_cc_opt="-O3"
-  ac_cc_warn="-Wall -Wno-unused"
-  ac_cc_debug="-ggdb"
-  # Check for OS X llvm (clang) compiler
-  if `gcc --version |grep llvm >/dev/null`; then
-    ac_cc_debug="-g"
-  fi
-  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
-else
-  ac_cc_opt="-O"
-  ac_cc_warn=""
-  ac_cc_debug="-g"
-  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
-fi
 
 # Set up default libxml2 settings
 # check for installed copy of libxml2
@@ -215,21 +191,21 @@ AC_ARG_ENABLE(
 
 # get mpi info, and check if parallel version can be compiled
 AC_ARG_WITH(
-    mpicc,
-    [  --with-mpicc=MPICC      Set MPICC to use. Default is found mpicc.],
-    [MPICC="$withval"],
-    [MPICC="$MPICC"])
-    
-AC_ARG_WITH(
     mpidir,
     [  --with-mpidir=MPIDIR    Set MPI installation path. Default is path of found mpicc.],
     [mpidir="$withval";
-     MPICC=$mpidir/bin/mpicc;
+     MPICC="";
+     MPIRUN="";
+     AC_PATH_PROGS(MPICC, mpicc openmpicc mpcc, [], [$mpidir/bin])
+     AC_PATH_PROGS(MPIRUN, mpirun openmpirun, [], [$mpidir/bin])
      MPILIBDIR=$mpidir/lib;
      MPIINC="-DMPI -I$mpidir/include";
      AC_CHECK_LIB([mpi], [MPI_Comm_rank])
      parallel="yes";],
-    [if test "$MPICC" = ""; then
+    [
+     AC_PATH_PROGS(MPICC, mpicc openmpicc mpcc)
+     AC_PATH_PROGS(MPIRUN, mpirun openmpirun)
+     if test "$MPICC" = ""; then
         MPILIBDIR="";
         MPIINC="";
         parallel="no";
@@ -250,17 +226,44 @@ if test "$serial" = "yes"; then
     parallel="no";
 fi
 
+# Check for compiler-specific settings
+LARGE_FILE_SUPPORT=`getconf LFS_CFLAGS`
+if test "${CC}" = "gcc"; then
+  ac_cc_opt="-O3"
+  ac_cc_warn="-Wall -Wno-unused"
+  ac_cc_debug="-ggdb"
+  # Check for OS X llvm (clang) compiler
+  if `gcc --version |grep llvm >/dev/null`; then
+    ac_cc_debug="-g"
+  fi
+  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
+else
+  ac_cc_opt="-O"
+  ac_cc_warn=""
+  ac_cc_debug="-g"
+  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
+fi
+
+# For potentially parallel programs, the correct version (serial or parallel)
+# is built in the /parallel directory.  That is why MPICC is set to CC below.
 if test "$parallel" = "yes"; then
+   MPIFLAGS="-DPARALLEL $ac_mpicc_flags"
    lammpi=`strings $MPICC | grep liblam`;
    if test -n "$lammpi" ; then
       MPI_CMD="\${prefix}/bin/lrun -n";
       MPITYPE="lam"
       LAMBIN="$mpidir/bin"
    else
-      MPI_CMD="$mpidir/bin/mpirun -np";
+      MPI_CMD="${MPIRUN} -np";
       MPITYPE="mpich"
    fi
+else
+  MPICC=${CC}
+  MPIINC=""
+  MPILIBDIR=""
+  MPIFLAGS=""
 fi
+
 AM_CONDITIONAL(PARALLEL, test ["$parallel" != no])
 AM_CONDITIONAL(PARALLEL_IS_LAM, test -n ["$lammpi"]) 
 
@@ -445,7 +448,6 @@ AC_ARG_WITH(
 
 AM_CONDITIONAL(METAMEME_EXTERNAL, test ["$CONVERT" != "" -a "$DOT" != ""])
 CFLAGS="$CFLAGS $DEBUG_FLAGS $OPT_FLAGS"
-MPIFLAGS="-DPARALLEL $ac_mpicc_flags"
 MEME_DIRECTORY="\${prefix}"
 
 AC_SUBST(MEME_DIRECTORY)
@@ -456,6 +458,7 @@ AC_SUBST(DEBUG_FLAGS)
 AC_SUBST(OPT_FLAGS)
 AC_SUBST(LIBS)
 AC_SUBST(MPICC)
+AC_SUBST(MPIRUN)
 AC_SUBST(MPIINC)
 AC_SUBST(MPI_CMD)
 AC_SUBST(MPILIBDIR)
@@ -575,10 +578,11 @@ echo \
   Linker:                     ${LD}
   Special Libs:               ${LIBS}
   MPICC                       ${MPICC}
+  MPIRUN                      ${MPIRUN}
+  MPI_CMD                     ${MPI_CMD}
   MPIINC                      ${MPIINC}
   MPILIBDIR                   ${MPILIBDIR}
   MPIFLAGS                    ${MPIFLAGS}
-  MPIRUN                      ${MPI_CMD}
   MEME URL:                   ${URL}
   PREVIOUS VERSION URL:       ${PREV_URL}
   MEME WEB DIRECTORY:         ${WEBDIR}

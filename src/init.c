@@ -157,6 +157,7 @@ void init_meme(
   BOOLEAN no_print = FALSE;     /* turn off printing if parallel and not main */
   char *plib_name = NULL;  /* use default library */
   BOOLEAN show_version = FALSE;
+  char *np = NULL;
 
 #ifdef PARALLEL
   /* turn off printing if parallel and not the main processor */
@@ -271,7 +272,7 @@ void init_meme(
        maxsize = atoi(_OPTION_));
      FLAG_OPTN(1, nostatus, \t\tdo not print progress reports to terminal,
        NO_STATUS = TRUE);
-     DATA_OPTN(1, p, <np>, \t\tuse parallel version with <np> processors, i=i);
+     DATA_OPTN(1, p, <np>, \t\tuse parallel version with <np> processors, np = _OPTION_);
      DATA_OPTN(1, time, <t>, \t\tquit before <t> CPU seconds consumed,
        max_time = atof(_OPTION_));
      DATA_OPTN(1, sf, <sf>, \t\tprint <sf> as name of sequence file, sf = _OPTION_);
@@ -295,6 +296,14 @@ void init_meme(
      FLAG_OPTN(EXP, print_starts, \t\tprint starting points, 
        PRINT_STARTS = TRUE);
   )
+#endif
+
+#ifndef PARALLEL
+  /* check input arguments */
+  if (np != NULL) {
+    fprintf(stderr, "-p <np> given but Parallel MEME not configured. Refer to doc/install.html.\n");
+    exit(1);
+  }
 #endif
 
   /* exit if check_syntax is on */

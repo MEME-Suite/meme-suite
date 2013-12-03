@@ -129,7 +129,6 @@ BUILT_UTILS = \
   hartemink2psp \
   iupac2meme \
   matrix2meme \
-  meme \
   meme-chip \
   meme-get-motif \
   meme_xml_to_html \

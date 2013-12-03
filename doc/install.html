@@ -79,13 +79,19 @@
     <h1 id="top">Installation of the MEME Suite</h1>
     <p>
     The MEME Suite consists of several command line programs and an optional
-    web site. The web site is implemented using static HTML pages,
+    web server.  Building and installing the command line programs is very straight-forward.
+    See the 'Quick Install' link below to get started.
+    </p>
+    <p>
+    Installing the web server requires more detailed configuration information.
+    The MEME Suite web server is implemented using static HTML pages,
     CGI scripts, and <a href="http://www.w3.org/TR/soap/">SOAP</a> services.
     The SOAP services are provided through
     <a href="http://tomcat.apache.org/">Tomcat</a>,
-    and <a href="http://opal.nbcr.net/">Opal</a>.
-    Building and installing the command line programs is very straight-forward.
-    Installing the web site requires more detailed configuration information.
+    and <a href="http://opal.nbcr.net/">Opal</a> and you should
+    consult the Tomcat and Opal documentation if you wish to install a MEME Suite webserver.
+    In addition, the web server requires that a batch scheduler be installed, 
+    and SGE and PBS are known to work.
     </p>
 
     <h3>Table of Contents:</h3>
@@ -147,7 +153,7 @@
     <li>
     This will overwrite any previously existing 
     <span class="cmd">$HOME/meme</span> directory
-    you may have.  You can set the directory to something different in
+    you already may have installed.  You can set the directory to something different in
     the <span class="cmd">configure</span> command using the 
     <span class="cmd">--prefix</span> option.
     </li>
@@ -158,6 +164,12 @@
     for additional processing when
     clicked.  Refer to the <a href="#installingtar">Installing from a tarball</a>
     if you do not want this feature.
+    </li>
+    <li>
+    <b>TROUBLESHOOTING:</b> If you get errors during this install it is probably due to your computer
+    not having the <a href="#prerequisite">Prerequisite software</a> installed.
+    You will want to read that section of this manual and run the <code>dependencies.pl</code>
+    script as described there to see what you may be missing.
     </li>
     </ul>
     <div>[ <a href="#">Top</a> ]</div>
@@ -174,7 +186,7 @@
         <li><a href="#prereq_python">Python</a></li>
         <li><a href="#prereq_commonutils">Assorted common utilities</a></li>
       </ul>
-      <p>Additionally if you want to run a web server you will also need:</p>
+      <p>Additionally if you want to install MEME Suite web server you will also need:</p>
       <ul>
         <li><a href="#prereq_tomcat">Apache Tomcat</a></li>
         <li><a href="#prereq_opal">Opal</a></li>
@@ -293,14 +305,15 @@
       <h3 id="prereq_mpi">MPI &amp; Batch Scheduler [optional]</h3>
       <div class="indent">
         <p>If you want to run parallel version of MEME you will need an MPI
-          implementation and a batch scheduler.</p>
+          implementation.</p>
           <p>For MPI, one of the following:</p>
           <ul>
           <li>LAM from <a href="http://www.lam-mpi.org">http://www.lam-mpi.org</a></li>
           <li>MPICH from <a href="http://www-unix.mcs.anl.gov/mpi/mpich">http://www-unix.mcs.anl.gov/mpi/mpich</a></li>
           <li>OpenMPI from <a href="http://www.open-mpi.org/">http://www.open-mpi.org</a></li>
           </ul>
-          <p>For batch scheduler, one of the following:</p>
+          <p>If you are also setting up a MEME Suite web server, you will need to install
+          one of the following batch schedulers:</p>
           <ul>
            <li>SGE from <a href="http://gridengine.sunsource.net">http://gridengine.sunsource.net</a></li>
            <li>PBS from <a href="http://www.openpbs.org">http://www.openpbs.org</a></li>
@@ -315,8 +328,8 @@
         <a href="http://xmlsoft.org/XSLT/EXSLT/index.html">libexslt</a> however it can detect and
         use these libaries if they are already installed on your computer and this will speed up
         the build process.</p>
-        <p>Be warned that the libxslt library is dependant on features in the libxml
-        library and so linking errors will occur if you try to use two incompatible versions.
+        <p>Be warned that the libxslt library is dependent on features in the libxml
+        library, so linking errors will occur if you try to use two incompatible versions.
         If this occurs simply use the configure flags "--enable-build-libxml" and
          "--enable-build-libxslt".</p>
       </div>
@@ -742,45 +755,40 @@
     <h2 id="parallel">Parallel MEME</h2>
     <div class="indent">
       <p>By default, <code>configure</code> will establish if your system has the right software to
-      produce parallel version of MEME. Parallel compilation is disabled if mpicc is not found or if
-      queue status program <code>qstat</code> (part of the SGE or PGS scheduler) is not found. Both
-      must be present on the system. Please see section
-      <a href="#prerequisite">Prerequisite software </a> for information where to get the software.
-      Currently, the parallel version of MEME is known to work with:</p>
+      produce parallel version of MEME. Parallel compilation is disabled if MPI is not found or if
+      you specify the <code>--enable-serial</code> option.
+      </p>
+      <p>To compile the parallel version of MEME, 'configure' looks for <code>mpicc</code>, 
+      <code>openmpicc</code> or <code>mpcc</code>.  For running the parallel version of MEME,
+      configure' looks on your PATH for MPI programs <code>mpirun</code> or <code>openmpirun</code>.
+      </p>
+      <p>
+      If your MPI is installed in non-standard place, use 
+      <code>--with-mpidir=<span class="pdat">MPI directory</span></code> option when
+      running 'configure' to specify the MPI installation directory.
+      </p>
+      <p>
+      The parallel version of MEME is compiled and installed automatically via
+      commands <code>make</code> and <code>make install</code>.
+      </p>
 
+      Please see section <a href="#prerequisite">Prerequisite software </a> for information where to get 
+      the MPI software.  Currently, the parallel version of MEME is known to work with:</p>
       <table class="mpi_software_table">
         <tr>
           <th>MPI distributions</th>
-          <th>Batch Schedulers</th>
         </tr>
         <tr>
           <td>LAM MPI</td>
-          <td>SGE</td>
         </tr>
         <tr>
           <td>MPICH</td>
-          <td>PBS</td>
         </tr>
         <tr>
           <td>OpenMPI</td>
-          <td>&nbsp;</td>
         </tr>
       </table>
 
-      <ul>
-        <li>If your <code>mpicc</code> is installed in non-standard place, use 
-        <code>--with-mpidir=<span class="pdat">MPI directory</span></code> option when
-        running 'configure' to specify the MPI installation directory.</li>
-        <li>If you have a custom version of <code>mpicc</code> (for example, one from 
-        Sun HPC ClusterTools) that provides wrappers use 
-        <code>--with-mpicc=<span class="pdat">MPICC</span></code> option to specify <code>mpicc</code>
-        or its wrapper by full path. The configure looks by default only for names '<code>mpicc</code>'
-        and '<code>mpcc</code>'.</li>
-      </ul>
-
-      <p>Once <code>mpicc</code> and <code>qsub</code> are located by configure, the parallel
-      version of MEME, called <code>meme_p</code> is compiled and installed automatically via
-      commands <code>make</code> and <code>make install</code>.</p>
 
       <p>[<a href="#top"> Top </a>]</p>
     </div>
@@ -897,11 +905,6 @@
         <td><span class="popt">--with-maxtime=</span>&#8203;<span class="pdat">Max job time</span></td>
         <td>Set wall time limit (sec) a web-submitted job started by the web server may use.</td>
         <td class="popt">7200</td>
-      </tr>
-     <tr>
-        <td><span class="popt">--with-mpicc=</span>&#8203;<span class="pdat">MPICC</span></td>
-        <td>Set MPICC to use. See <a href="#parallel"> Parallel MEME</a> section.</td>
-        <td>Found mpicc</td>
       </tr>
       <tr>
         <td><span class="popt">--with-mpidir=</span>&#8203;<span class="pdat">MPI directory</span></td>
