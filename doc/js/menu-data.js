@@ -14,7 +14,7 @@
  */
 
 
-menu_data = {
+MemeMenu.data = {
   "header": {
     "title": "MEME Suite @VERSION@",
     "doc_url": "doc/overview.html",
@@ -116,8 +116,8 @@ menu_data = {
         }
       ]
     }, {
-      "title": "Tool Details",
-      "info": "Read about using tools in the MEME Suite.",
+      "title": "Tool Documentation",
+      "info": "Read about using the tools in the MEME Suite.",
       "topics": [ 
         {
           "title": "Overview",
@@ -405,5 +405,4 @@ menu_data = {
   ],
   "opal_site": "http://opal.nbcr.net/"
 };
-menu_data_loaded = true;
-menu_script_loaded();
+MemeMenu.script_loaded();

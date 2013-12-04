@@ -1,7 +1,11 @@
 
+var MemeMenu = function() {
+
+};
+
 // set defaults
 // configure defaults
-var menu_subs = {
+MemeMenu.config = {
   "VERSION": "",
   "URL": "",
   "PREV_VER": "",
@@ -12,17 +16,16 @@ var menu_subs = {
   "DEV_CONTACT": "MEME Support<meme@nbcr.net>"
 };
 // menu data defaults
-var menu_data = null;
+MemeMenu.data = null;
+MemeMenu.config_loaded = false;
+MemeMenu.page_loaded = false;
+MemeMenu.created = false;
+MemeMenu.is_server = false;
+MemeMenu.path_prefix = "";
+MemeMenu.online_prefix = "";
 
-// external files loaded
-var menu_data_loaded = false;
-var menu_configure_loaded = false;
-var menu_page_loaded = false;
-
-var menu_created = false;
-
-// script base
-var menu_base = (
+// calculate the path to this script
+MemeMenu.base = (
   function (filename) {
     var scripts, i, src, src_l, script_l;
     // get all the scripts
@@ -40,14 +43,25 @@ var menu_base = (
   }
 )("menu.js");
 
+MemeMenu.locale = (
+  function () {
+    if (navigator.language) return navigator.language; // standard way
+    else if (navigator.userLanguage) return navigator.userLanguage; // IE way
+    return "en"; // provide a default
+  })();
 
-function menu_script_loaded() {
-  if (typeof menu_path_loaded === "boolean" && menu_data_loaded
-      && menu_configure_loaded && menu_page_loaded && 
-      typeof Markdown !== "undefined") make_menu();
-}
 
-function load_menu(e) {
+// Called when a component is loaded to check if we're ready to create the menu.
+MemeMenu.script_loaded = function() {
+  if (typeof menu_path_prefix === "string" && // check path loaded
+      MemeMenu.config_loaded && // check configuration loaded
+      MemeMenu.data != null && // check data loaded
+      MemeMenu.page_loaded && // check page loaded
+      typeof Markdown !== "undefined"
+  ) MemeMenu.make_menu();
+};
+
+MemeMenu.load = function (e) {
   // try to load menu_path.js to determine how to make relative links appear
   var head = document.getElementsByTagName('head')[0];
 
@@ -55,7 +69,7 @@ function load_menu(e) {
   var style = document.createElement('link');
   style.rel = 'stylesheet';
   style.type = 'text/css';
-  style.href = menu_base + '../css/menu.css';
+  style.href = MemeMenu.base + '../css/menu.css';
   head.appendChild(style);
 
   if (typeof menu_path_loaded === "undefined") {
@@ -68,25 +82,25 @@ function load_menu(e) {
 
   var markdown_script = document.createElement('script');
   markdown_script.type = 'text/javascript';
-  markdown_script.src = menu_base + 'Markdown.Converter.js';
+  markdown_script.src = MemeMenu.base + 'Markdown.Converter.js';
   head.appendChild(markdown_script);
 
   var data_script = document.createElement('script');
   data_script.type = 'text/javascript';
-  data_script.src = menu_base + 'menu-data.js';
+  data_script.src = MemeMenu.base + 'menu-data.js';
   head.appendChild(data_script);
 
   // when configure has not been run, this may not yet exist
   var subin_script = document.createElement('script');
   subin_script.type = 'text/javascript';
-  subin_script.src = menu_base + 'menu-configure.js';
+  subin_script.src = MemeMenu.base + 'menu-configure.js';
   head.appendChild(subin_script);
 
   // give up waiting and continue with the defaults after 2 seconds
-  setTimeout(function() { menu_configure_loaded = true;  menu_script_loaded();}, 2000);
-}
+  setTimeout(function() {MemeMenu.configure_loaded = true; MemeMenu.script_loaded();}, 2000);
+};
 
-function menu_sub_replace(val, re) {
+MemeMenu.sub_replace = function (val, re) {
   var match, i, result, offset;
   offset = 0;
   re.lastIndex = 0;
@@ -95,8 +109,8 @@ function menu_sub_replace(val, re) {
   result = "";
   while (match) {
     result += val.substring(offset, match.index);
-    if (typeof menu_subs[match[1]] === "string") {
-      result += menu_subs[match[1]];
+    if (typeof MemeMenu.config[match[1]] === "string") {
+      result += MemeMenu.config[match[1]];
     } else {
       result += match[0];
     }
@@ -104,9 +118,9 @@ function menu_sub_replace(val, re) {
     match = re.exec(val);
   }
   return result;
-}
+};
 
-function menu_sub_data(val, re) {
+MemeMenu.sub_data = function (val, re) {
   var val2, property, i;
   if (typeof re === "undefined") {
     re = /@([A-Z_]+)@/g;
@@ -116,9 +130,9 @@ function menu_sub_data(val, re) {
       for (i = 0; i < val.length; i++) {
         val2 = val[i];
        if (typeof val2 === "string") {
-          val[i] = menu_sub_replace(val2, re);          
+          val[i] = MemeMenu.sub_replace(val2, re);          
         } else if (typeof val2 === "object") {
-          menu_sub_data(val2, re);
+          MemeMenu.sub_data(val2, re);
         }
       }
     } else {
@@ -126,227 +140,234 @@ function menu_sub_data(val, re) {
         if (val.hasOwnProperty(property)) {
           val2 = val[property];
           if (typeof val2 === "string") {
-            val[property] = menu_sub_replace(val2, re);
+            val[property] = MemeMenu.sub_replace(val2, re);
           } else if (typeof val2 === "object") {
-            menu_sub_data(val2, re);
+            MemeMenu.sub_data(val2, re);
           }
         }
       }
     }
   }
-}
+};
 
-function make_menu() {
+MemeMenu.make_topic = function (is_open, title, info, id) {
   "use strict";
-  var i, j, allow_server, server_absolute, path_prefix, is_server, open_topic, is_open;
-  var _body, container, header, prev_link, topic, subtopics, measure_box, subtopic, link, popup, iframe;
+  var topic, closed_arrow, open_arrow;
+  // make a menu item
+  topic = document.createElement("div");
+  topic.className = "menu_topic" + (is_open ? " open" : "");
+  topic.setAttribute("data-info", info);
+  topic.setAttribute("data-id", id);
+  // add some arrows
+  closed_arrow = document.createElement("div");
+  closed_arrow.className = "menu_arrow closed";
+  closed_arrow.appendChild(document.createTextNode("\u25B6"));
+  topic.appendChild(closed_arrow);
+  open_arrow = document.createElement("div");
+  open_arrow.className = "menu_arrow open";
+  open_arrow.appendChild(document.createTextNode("\u25BC"));
+  topic.appendChild(open_arrow);
+  // add the title
+  topic.appendChild(document.createTextNode(title));
+  // add the click handler
+  topic.addEventListener('click', MemeMenu.toggle, false);
+  topic.addEventListener('mouseover', MemeMenu.show_info, false);
+  topic.addEventListener('mouseout', MemeMenu.hide_info, false);
+  return topic;
+};
+
+MemeMenu.make_divider = function (title) {
+  var divider;
+  divider = document.createElement("div");
+  divider.className = "menu_divider";
+  divider.appendChild(document.createTextNode(title));
+  return divider;
+};
+
+MemeMenu.make_subtopic = function (title, info, url, is_absolute_link, is_online_link) {
+  "use strict";
+  var subtopic, job, link, program, when, time, close;
+  // create the subtopic
+  if (url) {
+    subtopic = document.createElement("a");
+    if (is_absolute_link) {
+      subtopic.href = url;
+    } else if (is_online_link) {
+      subtopic.href = MemeMenu.online_prefix + url;
+    } else {
+      subtopic.href = MemeMenu.path_prefix + url;
+    }
+  } else {
+    subtopic = document.createElement("div");
+  }
+  subtopic.className = "menu_subtopic";
+  subtopic.appendChild(document.createTextNode(title));
+  if (info) subtopic.setAttribute("data-info", info);
+  subtopic.addEventListener('mouseover', MemeMenu.show_info, false);
+  subtopic.addEventListener('mouseout', MemeMenu.hide_info, false);
+  return subtopic;
+};
+
+MemeMenu.make_recent_job = function(service, id, program, when, expiry, description) {
+  "use strict";
+  var timestamp, recent_job, link, prog, time, close;
+  timestamp = new Date(when);
+  recent_job = document.createElement("div");
+  recent_job.className = "menu_recent_job";
+  close = document.createElement("span");
+  close.className = "close";
+  close.appendChild(document.createTextNode("\u2715"));
+  close.setAttribute("data-id", id);
+  close.addEventListener("click", MemeMenu.clear_job, false);
+  recent_job.appendChild(close);
+  link = document.createElement("a");
+  link.href = MemeMenu.online_prefix + "info/status?service=" + service + "&id=" + id;
+  prog = document.createElement("span");
+  prog.appendChild(document.createTextNode(program));
+  prog.className = "program";
+  link.appendChild(prog);
+  time = document.createElement("span");
+  time.appendChild(document.createTextNode(
+        timestamp.toLocaleTimeString(MemeMenu.locale, {hour: "numeric", minute: "numeric"})));
+  time.className = "time";
+  link.appendChild(time);
+  recent_job.appendChild(link);
+  recent_job.setAttribute("data-program", program);
+  recent_job.setAttribute("data-when", when);
+  recent_job.setAttribute("data-expiry", expiry);
+  if (description) recent_job.setAttribute("data-description", description);
+  recent_job.addEventListener('mouseover', MemeMenu.show_info, false);
+  recent_job.addEventListener('mouseout', MemeMenu.hide_info, false);
+  return recent_job;
+};
+
+MemeMenu.make_clear_jobs = function() {
+  "use strict";
+  var clear_jobs_btn;
+  clear_jobs_btn = document.createElement("div");
+  clear_jobs_btn.className = "menu_clear_jobs";
+  clear_jobs_btn.appendChild(document.createTextNode("Clear All"));
+  clear_jobs_btn.addEventListener("click", MemeMenu.clear_jobs, false);
+  return clear_jobs_btn;
+};
+
+MemeMenu.make_menu = function () {
+  "use strict";
+  var i, j, allow_server, open_topic, is_open;
+  var _body, container, header, prev_link, topic, subtopics, measure_box;
+  var subtopic, link, popup;
   var closed_arrow, open_arrow;
-  var data_header, data_topics, data_topic, data_subtopics, data_subtopic;
+  var data_header, data_topics, data_topic, data_sts, data_st;
   var all_spans;
   var jobs, job_topics, job, job_date;
-  if (menu_created) return;
-  menu_created = true;
-  // declare defaults for menu_path.js
-  if (typeof menu_path_prefix === "string") {
-    path_prefix = menu_path_prefix;
-  } else {
-    path_prefix = "";
-  }
-  if (typeof menu_is_server === "boolean") {
-    is_server = menu_is_server;
-  } else {
-    is_server = false;
-  }
-
+  if (MemeMenu.created) return;
+  MemeMenu.created = true;
+  // get path information which is hopefully provided by menu-path.js
+  if (typeof menu_path_prefix === "string") MemeMenu.path_prefix = menu_path_prefix;
+  if (typeof menu_is_server === "boolean") MemeMenu.is_server = menu_is_server;
+  // derive some secondary information
+  MemeMenu.online_prefix = (!MemeMenu.is_server ? MemeMenu.config["URL"] + "/" : MemeMenu.path_prefix);
+  allow_server = (MemeMenu.is_server || MemeMenu.config["URL"] !== "");
   // check for data
-  if (menu_data === null) return; 
+  if (MemeMenu.data === null) return; 
   // recursively iterate over menu data and make substutitions
-  menu_sub_data(menu_data);
+  MemeMenu.sub_data(MemeMenu.data);
   // substitute in the version string
-  if (menu_subs["VERSION"] !== "") {
-    all_spans = document.getElementsByTagName("span");
+  if (MemeMenu.config["VERSION"] !== "") {
+    all_spans = document.querySelectorAll("span.version_string");
     for (i = 0; i < all_spans.length; i++) {
-      if (/\bversion_string\b/.test(all_spans[i].className)) {
-        all_spans[i].innerHTML = "";
-        all_spans[i].appendChild(document.createTextNode(menu_subs["VERSION"]));
-      }
+      all_spans[i].innerHTML = "";
+      all_spans[i].appendChild(document.createTextNode(MemeMenu.config["VERSION"]));
     }
   }
-
   // check cookies for open topics
-  open_topic = read_open_menu_topics();
-
+  open_topic = MemeMenu.get_open_topics();
   // get the container
   _body = document.getElementsByTagName("body")[0];
   container = document.createElement("div");
   container.className = "menu_container";
   _body.insertBefore(container, _body.firstChild);
-
   // make a popup for displaying the information
   popup = document.createElement("div");
   popup.className = "menu_info";
   popup.id = "menu_info";
   container.appendChild(popup);
-  // make an iframe for loading download links
-  iframe = document.createElement("iframe");
-  iframe.className = "menu_frame";
-  iframe.name = "_hidden";
-  container.appendChild(iframe);
-
-  if (is_server) {
-    allow_server = true;
-    server_absolute = false;
-  } else if (menu_subs["URL"] !== "") {
-    allow_server = true;
-    server_absolute = true;
-  } else {
-    allow_server = false;
-    server_absolute = true;
-  }
-
   // create title
-  data_header = menu_data["header"];
+  data_header = MemeMenu.data["header"];
   header = document.createElement("a");
   header.className = "menu_header";
   header.appendChild(document.createTextNode(data_header["title"]));
-  header.href = path_prefix + (is_server ? data_header["web_url"] : data_header["doc_url"]);
+  header.href = MemeMenu.path_prefix + (MemeMenu.is_server ? data_header["web_url"] : data_header["doc_url"]);
   container.appendChild(header);
-
   // loop over topics
-  data_topics = menu_data["topics"];
-  // add jobs
-  if (is_server) {
-    jobs = read_recent_jobs(menu_subs["VERSION"]);
-    var locale = "en";
-    if (navigator.language) {
-      locale = navigator.language; // standard way
-    } else if (navigator.userLanguage) {
-      locale = navigator.userLanguage; // IE way
-    }
-    var last_date = new Date(); last_date.setHours(0,0,0,0);
-    job_topics = [];
-    for (j = 0; j < jobs.length; j++) {
-      job = jobs[j];
-      var when = new Date(job["when"]);
-      var job_date = new Date(job["when"]); job_date.setHours(0,0,0,0);
-      if (job_date.getTime() != last_date.getTime()) {
-        job_topics.push({
-          "title": when.toLocaleDateString(locale, {weekday: "long", month: "long", day: "numeric"}),
-          "divider": true
-        });
-        last_date = job_date;
-      }
-      job_topics.push(
-        {
-          "title": job["program"] + " (" + when.toLocaleTimeString(locale, {hour: "numeric", minute: "numeric"}) + ")",
-          "url": "info/status?service=" + job["service"] + "&id=" + job["id"],
-          "server": true,
-          "job": job
-        }
-      );
-    }
-    if (jobs.length > 0) {
-      job_topics.push(
-        {
-          "title": "Clear all",
-          "info": "Clear the list of jobs.",
-          "url": "javascript:clear_jobs()",
-          "server": true,
-          "absolute": true
-        }
-      );
-      data_topics.push(
-        {
-          "title": "Recent Jobs", 
-          "info": "The recent jobs you have run from this web browser.", 
-          "topics": job_topics
-        }
-      );
-    }
-  }
+  data_topics = MemeMenu.data["topics"];
   for (i = 0; i < data_topics.length; i++) {
-    data_topic = data_topics[i];
     is_open = open_topic[""+i];
+    data_topic = data_topics[i];
     if (data_topic["server"] && !allow_server) continue;
-    if (data_topic["local"] && is_server) continue;
-    // make a menu item
-    topic = document.createElement("div");
-    topic.className = "menu_topic" + (is_open ? " open" : "");
-    topic.setAttribute("data-info", data_topic["info"]);
-    topic.setAttribute("data-id", ""+i);
-    // add some arrows
-    closed_arrow = document.createElement("div");
-    closed_arrow.className = "menu_arrow closed";
-    closed_arrow.appendChild(document.createTextNode("\u25B6"));
-    topic.appendChild(closed_arrow);
-    open_arrow = document.createElement("div");
-    open_arrow.className = "menu_arrow open";
-    open_arrow.appendChild(document.createTextNode("\u25BC"));
-    topic.appendChild(open_arrow);
-    // add the title
-    topic.appendChild(document.createTextNode(data_topic["title"]));
-    // add the click handler
-    topic.addEventListener('click', menu_toggle, false);
-    topic.addEventListener('mouseover', menu_show_info, false);
-    topic.addEventListener('mouseout', menu_hide_info, false);
+    if (data_topic["local"] && MemeMenu.is_server) continue;
     // add the topic
-    container.appendChild(topic);
-    // get subtopics
-    data_subtopics = data_topic["topics"];
-    if (typeof data_subtopics !== "object") continue;
+    container.appendChild(MemeMenu.make_topic(is_open, data_topic["title"], data_topic["info"], i));
     // process sub-topics
     subtopics = document.createElement("div");
     subtopics.className = "menu_subtopics";
     if (!is_open) subtopics.style.maxHeight = 0;
     measure_box = document.createElement("div");
-
-    for (j = 0; j < data_subtopics.length; j++) {
-      data_subtopic = data_subtopics[j];
-      if (data_subtopic["server"] && !allow_server) continue;
-      if (data_subtopic["local"] && is_server) continue;
-      if (typeof data_subtopic["show_test"] === "function") {
-        if (!data_subtopic["show_test"](is_server, menu_subs)) continue;
+    // get subtopics
+    data_sts = data_topic["topics"];
+    for (j = 0; j < data_sts.length; j++) {
+      data_st = data_sts[j];
+      if (data_st["server"] && !allow_server) continue;
+      if (data_st["local"] && MemeMenu.is_server) continue;
+      if (typeof data_st["show_test"] === "function") {
+        if (!data_st["show_test"](MemeMenu.is_server, MemeMenu.config)) continue;
       }
-      // create the subtopic
-      if (data_subtopic["divider"]) {
-        subtopic = document.createElement("div");
-        subtopic.className = "menu_divider";
-      } else {
-        if  (data_subtopic["url"]) {
-          subtopic = document.createElement("a");
-          if (data_subtopic["absolute"]) {
-            subtopic.href = data_subtopic["url"];
-          } else if (data_subtopic["server"]) {
-            subtopic.href = (server_absolute ? menu_subs["URL"] + "/" : path_prefix) + data_subtopic["url"];
-          } else {
-            subtopic.href = path_prefix + data_subtopic["url"];
-          }
-          if (data_subtopic["target"]) {
-            subtopic.target = data_subtopic["target"];
-          }
-        } else {
-          subtopic = document.createElement("div");
-        }
-        subtopic.className = "menu_subtopic";
-        
-        if (data_subtopic["job"]) {
-          var job = data_subtopic["job"];
-          subtopic.setAttribute("data-program", job["program"]);
-          subtopic.setAttribute("data-when", job["when"]);
-          subtopic.setAttribute("data-expiry", job["expiry"]);
-          if (job["description"]) {
-            subtopic.setAttribute("data-description", job["description"]);
-          }
-        } else if (data_subtopic["info"]) {
-          subtopic.setAttribute("data-info", data_subtopic["info"]);
-        }
-        subtopic.addEventListener('mouseover', menu_show_info, false);
-        subtopic.addEventListener('mouseout', menu_hide_info, false);
-      }
-      subtopic.appendChild(document.createTextNode(data_subtopic["title"]));
       // add the subtopic
-      measure_box.appendChild(subtopic);
+      if (data_st["divider"]) {
+        measure_box.appendChild(MemeMenu.make_divider(data_st["title"]));
+      } else {
+        measure_box.appendChild(MemeMenu.make_subtopic(
+              data_st["title"], data_st["info"],
+              data_st["url"], data_st["absolute"], data_st["server"]));
+      }
     }
+    subtopics.appendChild(measure_box);
+    container.appendChild(subtopics);
+    if (is_open) {
+      subtopics.style.maxHeight = (subtopics.firstChild.clientHeight + 1) + "px";
+    }
+  }
+  // add recent jobs
+  if (MemeMenu.is_server) {
+    var last_date, job_date, date_str;
+    is_open = open_topic["" + data_topics.length];
+    // add the Recent Jobs topic
+    container.appendChild(
+        MemeMenu.make_topic(is_open, "Recent Jobs", 
+          "The recent jobs you have run from this web browser.",
+          data_topics.length));
+    // process sub-topics
+    subtopics = document.createElement("div");
+    subtopics.className = "menu_subtopics";
+    if (!is_open) subtopics.style.maxHeight = 0;
+    measure_box = document.createElement("div");
+    jobs = MemeMenu.read_recent_jobs(MemeMenu.config["VERSION"]);
+    (last_date = new Date()).setHours(0,0,0,0);
+    for (j = 0; j < jobs.length; j++) {
+      job = jobs[j];
+      (job_date = new Date(job["when"])).setHours(0,0,0,0);
+      if (job_date.getTime() != last_date.getTime()) {
+        // add date divider
+        date_str = job_date.toLocaleDateString(MemeMenu.locale,
+            {weekday: "long", month: "long", day: "numeric"});
+        measure_box.appendChild(MemeMenu.make_divider(date_str));
+        last_date = job_date;
+      }
+      // add job entry
+      measure_box.appendChild(MemeMenu.make_recent_job(job["service"], job["id"],
+            job["program"], job["when"], job["expiry"], job["description"]));
+    }
+    measure_box.appendChild(MemeMenu.make_clear_jobs());
     subtopics.appendChild(measure_box);
     container.appendChild(subtopics);
     if (is_open) {
@@ -355,39 +376,39 @@ function make_menu() {
   }
   
   // add a link to the previous version
-  if (menu_subs["PREV_URL"] !== "" && menu_subs["PREV_VER"] !== "") {
+  if (MemeMenu.config["PREV_URL"] !== "" && MemeMenu.config["PREV_VER"] !== "") {
     prev_link = document.createElement("a");
     prev_link.className = "menu_previous";
-    prev_link.appendChild(document.createTextNode("\u21AA Previous version " + menu_subs["PREV_VER"]));
-    prev_link.href = menu_subs["PREV_URL"];
+    prev_link.appendChild(document.createTextNode("\u21AA Previous version " + MemeMenu.config["PREV_VER"]));
+    prev_link.href = MemeMenu.config["PREV_URL"];
     container.appendChild(prev_link);
   }
 
-  if (is_server) {
-    check_notices([{
-          "url": path_prefix + menu_subs["NOTICES"],
+  if (MemeMenu.is_server) {
+    MemeMenu.check_notices([{
+          "url": MemeMenu.path_prefix + MemeMenu.config["NOTICES"],
           "cookie": "meme_notice_dismiss_date",
           "important": true
         }, {
-          "url": path_prefix + menu_subs["NEWS"],
+          "url": MemeMenu.path_prefix + MemeMenu.config["NEWS"],
           "cookie": "meme_news_dismiss_date",
           "important": false
         }]);
   }
-}
+};
 
 function version_string(default_value) {
-  if (menu_subs["VERSION"] === "") {
+  if (MemeMenu.config["VERSION"] === "") {
     if (typeof default_value === "undefined") default_value = "";
     document.write('<span class="version_string">' + default_value + '</span>');
   } else {
-    document.write(menu_subs["VERSION"]);
+    document.write(MemeMenu.config["VERSION"]);
   }
 }
 
-function menu_toggle(e) {
+MemeMenu.toggle = function(e) {
   var subtopics, id, open_topics;
-  open_topics = read_open_menu_topics();
+  open_topics = MemeMenu.get_open_topics();
   id = this.getAttribute("data-id");
   subtopics = this.nextSibling;
   if (subtopics && !/\bmenu_subtopics\b/.test(subtopics.className)) {
@@ -405,10 +426,10 @@ function menu_toggle(e) {
     this.className += " open";
     if (subtopics) subtopics.style.maxHeight = (subtopics.firstChild.clientHeight + 1) + "px";
   }
-  write_open_menu_topics(open_topics);
-}
+  MemeMenu.set_open_topics(open_topics);
+};
 
-function menu_show_info(e) {
+MemeMenu.show_info = function (e) {
   var popup, rect, myX, myY;
   var program, date_when, date_expiry, description;
   var table, row, cell;
@@ -478,15 +499,15 @@ function menu_show_info(e) {
   popup.style.top = myY + "px";
   popup.style.left = (myX + this.clientWidth + 5) + "px";
   popup.style.visibility = "visible";
-}
+};
 
-function menu_hide_info(e) {
+MemeMenu.hide_info = function(e) {
   popup = document.getElementById("menu_info");
   if (!popup) return;
   popup.style.visibility = "hidden";
 }
 
-function read_open_menu_topics() {
+MemeMenu.get_open_topics = function() {
   var cookie_re, match, open_topics, topics, i;
   cookie_re = /^(?:.*;)?\s*meme_open_menu_topics\s*=([^;]*)(?:;.*)?$/;
   open_topics = {};
@@ -499,7 +520,7 @@ function read_open_menu_topics() {
   return open_topics;
 }
 
-function write_open_menu_topics(open_topics) {
+MemeMenu.set_open_topics = function(open_topics) {
   var topics, topic;
   topics = [];
   for (topic in open_topics) {
@@ -529,7 +550,7 @@ function write_open_menu_topics(open_topics) {
  * }
  *
  */
-function read_recent_jobs(target_version) {
+MemeMenu.read_recent_jobs = function(target_version) {
   var jobs_json, jobs_all, jobs_version, version, i, job, now, updated;
   // check for local storage support
   try {
@@ -572,60 +593,137 @@ function read_recent_jobs(target_version) {
   return (jobs_version ? jobs_version : []);
 }
 
-function clear_jobs() {
+MemeMenu.clear_jobs = function() {
+  "use strict";
+  var clear_btn, prev, jobs_json, jobs_all, jobs_ver, i;
+  clear_btn = this;
+  // remove the entries
+  while ((prev = clear_btn.previousSibling) != null) {
+    prev.parentNode.removeChild(prev);
+  }
+  // hide the popup
+  MemeMenu.hide_info();
   // check for local storage support
   try {
-    if (!('localStorage' in window && window['localStorage'] !== null)) return [];
+    if (!('localStorage' in window && window['localStorage'] !== null)) return;
   } catch (e) {
-    return [];
+    return;
   }
-  localStorage.clear();
-}
-
-function check_notices(sources) {
-  "use strict";
-    var xmlhttp, source, url, cookie_name, important;
-    source = sources.shift();
-    url = source["url"];
-    cookie_name = source["cookie"];
-    important = source["important"];
-    console.log(url);
-    console.log(cookie_name);
-    console.log(important);
-    try {
-      xmlhttp = new XMLHttpRequest();
-    } catch (e) {
-      return;
+  // get the jobs for all versions as a JSON string
+  jobs_json = localStorage.getItem("jobs");
+  if (jobs_json === null) return [];
+  // convert to javascript object
+  jobs_all = JSON.parse(jobs_json);
+  // remove jobs for this version
+  jobs_ver = jobs_all[MemeMenu.config["VERSION"]];
+  if (typeof jobs_ver !== "undefined") {
+    for (i = 0; i < jobs_ver.length; i++) {
+      localStorage.removeItem(jobs_ver[i]["id"]);
     }
-    xmlhttp.open("GET", url, true);
-    xmlhttp.onreadystatechange = function() {
-      "use strict";
-      var cookie_re, match, last_modified, seen_and_dismissed;
-      if (xmlhttp.readyState === 4) {
-        if (xmlhttp.status === 200) {
-          last_modified = new Date(xmlhttp.getResponseHeader("Last-Modified"));
-          cookie_re = RegExp("^(?:.*;)?\\s*"+cookie_name+"\\s*=([^;]*)(?:;.*)?$");
-          if ((match = cookie_re.exec(document.cookie)) !== null) {
-            seen_and_dismissed = new Date(parseInt(match[1], 10));
-            if (seen_and_dismissed >= last_modified) {
-              // try next source
-              if (sources.length > 0) check_notices(sources);
-              return;
-            }
-          }
-          // found a source to show
-          make_notification(last_modified, xmlhttp.responseText, cookie_name, important);
-        } else {
-          // try next source
-          if (sources.length > 0) check_notices(sources);
-        }
-      }
-    };
-    xmlhttp.send(null);
+    delete jobs_all[MemeMenu.config["VERSION"]];
+    localStorage.setItem("jobs", JSON.stringify(jobs_all));
+  }
+};
 
+MemeMenu.clear_job = function() {
+  "use strict";
+  function is_divider(elem) {
+    return elem != null && /\bmenu_divider\b/.test(elem.className);
+  }
+  function is_btn(elem) {
+    return elem != null && /\bmenu_clear_jobs\b/.test(elem.className);
+  }
+  var close_btn, item, prev, next, id, jobs_json, jobs_all, jobs_ver, updated, i, job;
+  // get the button and menu item
+  close_btn = this;
+  id = close_btn.getAttribute("data-id");
+  item = close_btn.parentNode;
+  // check if there is a heading that should be removed
+  prev = item.previousSibling;
+  next = item.nextSibling;
+  if (is_divider(prev) && (is_divider(next) || is_btn(next))) {
+    // remove the heading
+    prev.parentNode.removeChild(prev);
+  }
+  // remove the menu item
+  item.parentNode.removeChild(item);
+  // hide the popup
+  MemeMenu.hide_info();
+  // check for local storage support
+  try {
+    if (!('localStorage' in window && window['localStorage'] !== null)) return;
+  } catch (e) {
+    return;
+  }
+  // get the jobs for all versions as a JSON string
+  jobs_json = localStorage.getItem("jobs");
+  if (jobs_json === null) return [];
+  // convert to javascript object
+  jobs_all = JSON.parse(jobs_json);
+  // remove a job from this version
+  updated = false;
+  jobs_ver = jobs_all[MemeMenu.config["VERSION"]];
+  if (typeof jobs_ver !== "undefined") {
+    for (i = 0; i < jobs_ver.length; i++) {
+      job = jobs_ver[i];
+      if (job["id"] === id) {
+        localStorage.removeItem(id);
+        jobs_ver.splice(i, 1);
+        updated = true;
+        break;
+      }
+    }
+    // MDN says I can do this for the current property of the iteration
+    if (jobs_ver.length === 0) delete jobs_all[MemeMenu.config["VERSION"]];
+  }
+  if (updated) {
+    localStorage.setItem("jobs", JSON.stringify(jobs_all));
+  }
+};
+
+MemeMenu.check_notices = function(sources) {
+  "use strict";
+  var xmlhttp, source, url, cookie_name, important;
+  source = sources.shift();
+  url = source["url"];
+  cookie_name = source["cookie"];
+  important = source["important"];
+  console.log(url);
+  console.log(cookie_name);
+  console.log(important);
+  try {
+    xmlhttp = new XMLHttpRequest();
+  } catch (e) {
+    return;
+  }
+  xmlhttp.open("GET", url, true);
+  xmlhttp.onreadystatechange = function() {
+    "use strict";
+    var cookie_re, match, last_modified, seen_and_dismissed;
+    if (xmlhttp.readyState === 4) {
+      if (xmlhttp.status === 200) {
+        last_modified = new Date(xmlhttp.getResponseHeader("Last-Modified"));
+        cookie_re = RegExp("^(?:.*;)?\\s*"+cookie_name+"\\s*=([^;]*)(?:;.*)?$");
+        if ((match = cookie_re.exec(document.cookie)) !== null) {
+          seen_and_dismissed = new Date(parseInt(match[1], 10));
+          if (seen_and_dismissed >= last_modified) {
+            // try next source
+            if (sources.length > 0) MemeMenu.check_notices(sources);
+            return;
+          }
+        }
+        // found a source to show
+        MemeMenu.make_notification(last_modified, xmlhttp.responseText, cookie_name, important);
+      } else {
+        // try next source
+        if (sources.length > 0) MemeMenu.check_notices(sources);
+      }
+    }
+  };
+  xmlhttp.send(null);
 }
 
-function make_notification(last_updated_date, message, cookie_name, important) {
+MemeMenu.make_notification = function(last_updated_date, message, cookie_name, important) {
   var _body, notice_area, notice_box, dismiss_button, notice, timestamp, converter;
   _body = document.getElementsByTagName("body")[0];
   notice_area = document.createElement("div");
@@ -638,7 +736,7 @@ function make_notification(last_updated_date, message, cookie_name, important) {
   dismiss_button = document.createElement("div");
   dismiss_button.className = "notice_dismiss_button";
   dismiss_button.appendChild(document.createTextNode("Hide this message"));
-  dismiss_button.addEventListener("click", remove_notification, false);
+  dismiss_button.addEventListener("click", MemeMenu.remove_notification, false);
   notice_box.appendChild(dismiss_button);
   timestamp = document.createElement("div");
   timestamp.className = "notice_timestamp";
@@ -651,7 +749,7 @@ function make_notification(last_updated_date, message, cookie_name, important) {
   notice_box.appendChild(notice);
 }
 
-function remove_notification(e) {
+MemeMenu.remove_notification = function(e) {
   "use strict";
   var elem, important, cookie_name, now, expiry;
   elem = this;
@@ -668,5 +766,5 @@ function remove_notification(e) {
     (important ? "" : "; expires=" + expiry.toGMTString()) +  "; path=/";
 }
 
-load_menu();
-window.addEventListener('load', function() {menu_page_loaded = true; menu_script_loaded(); }, false);
+MemeMenu.load();
+window.addEventListener('load', function() {MemeMenu.page_loaded = true; MemeMenu.script_loaded(); }, false);
