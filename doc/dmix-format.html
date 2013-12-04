@@ -14,7 +14,7 @@
       <h2>Motif-based sequence analysis tools</h2>
     </div>
 
-    <h2>Dirichlet Mixtures Format</h2>
+    <h2>MEME Dirichlet Mixtures Format</h2>
 
     <h3>Description</h3>
     <div class="indent">
@@ -30,23 +30,25 @@
       Dirichlet mixtures</a>.</p>
     </div>
 
-    <p>The GLAM2 programs only read lines beginning with Mixture= or
-    Alpha=. Mixture= is followed by a number giving the weight of that
-    mixture component: these weights should sum to 1. Alpha= is followed by
-    a list of numbers giving the pseudocounts for that mixture component, as
-    many as there are symbols in the alphabet. The first number after Alpha=
-    is the sum of the pseudocounts, and is in fact ignored by the GLAM2
-    programs.</p>
+    <h2>GLAM2 Dirichlet Mixtures Format</h2>
+    <div class="indent">
+      <p>The GLAM2 programs use the same format as MEME but
+      only read lines beginning with Mixture= or
+      Alpha=. Mixture= is followed by a number giving the weight of that
+      mixture component: these weights should sum to 1. Alpha= is followed by
+      a list of numbers giving the pseudocounts for that mixture component, as
+      many as there are symbols in the alphabet. The first number after Alpha=
+      is the sum of the pseudocounts, and is in fact ignored by the GLAM2
+      programs.</p>
 
-    <p>The pseudocounts should be in the same order as the alphabet
-    symbols. For the n (nucleotide) alphabet, this is: acgt. For the p
-    (protein) alphabet, this is: ACDEFGHIKLMNPQRSTVWY.</p>
+      <p>The pseudocounts should be in the same order as the alphabet
+      symbols. For the n (nucleotide) alphabet, this is: acgt. For the p
+      (protein) alphabet, this is: ACDEFGHIKLMNPQRSTVWY.</p>
 
-    <h2>Built-in Dirichlet mixtures</h2>
-
-    <p>If no Dirichlet mixture file is specified, the default is to use
-    recode3.20comp for the p (protein) alphabet, glam_tfbs.1comp for the n
-    (nucleotide) alphabet, and a uniform prior for user-specified alphabets.</p>
+      <p>If no Dirichlet mixture file is specified, the GLAM2 programs
+      use recode3.20comp for the p (protein) alphabet, glam_tfbs.1comp for the n
+      (nucleotide) alphabet, and a uniform prior for user-specified alphabets.</p>
+    </div>
   </body>
 </html>
 

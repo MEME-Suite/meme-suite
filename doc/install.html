@@ -186,17 +186,18 @@
         <li><a href="#prereq_python">Python</a></li>
         <li><a href="#prereq_commonutils">Assorted common utilities</a></li>
       </ul>
-      <p>Additionally if you want to install MEME Suite web server you will also need:</p>
+      <p>Optional software includes:</p>
+      <ul>
+        <li><a href="#prereq_mpi">MacPorts</a> - (Apple computers only) for easily installing prerequisite software.</li>
+        <li><a href="#prereq_mpi">MPI</a> - for creating the high-speed, parallel version of MEME.</li>
+        <li><a href="#prereq_gs">Ghostscript</a> - for creating PNG files.</li>
+        <li><a href="#prereq_libxml">libxml, libxslt &amp; libexslt</a></li>
+      </ul>
+      <p>Additionally if you want to install MEME Suite <b>web server</b> you will also need:</p>
       <ul>
         <li><a href="#prereq_tomcat">Apache Tomcat</a></li>
         <li><a href="#prereq_opal">Opal</a></li>
-      </ul>
-      <p>Optional software includes:</p>
-      <ul>
-        <li><a href="#prereq_gs">Ghostscript</a> - for creating PNG files.</li>
-        <li><a href="#prereq_mpi">MPI &amp; Batch Scheduler</a> - for
-         running MEME in parallel.</li>
-        <li><a href="#prereq_libxml">libxml, libxslt &amp; libexslt</a></li>
+        <li><a href="#prereq_bs">Batch Scheduler</a></li>
       </ul>
 
 
@@ -231,7 +232,7 @@
           MyInterfaces::RSATWebServices::RSATWSPortType missing. Only required for get_db_csv and update_db.
           Available from http://rsat.scmbb.ulb.ac.be/rsat/web_services/RSATWS.tar.gz .
           SOAP::WSDL missing. Only required for get_db_csv.
-          WWW::Mechanize missing. Only required for website smoke tests.
+          WWW::Mechanize missing. Only required for web server smoke tests.
 
           Checking Optional Modules:
 
@@ -261,7 +262,7 @@
         compatible with the MEME Suite and may offer a speed boost to long
         running programs like DREME.</p>
 
-        <p>The MEME Suite will not work with Python version 3.</p>
+        <p><b>TROUBLESHOOTING:</b> The MEME Suite will not work with Python version 3.</p>
       </div>
       
       <h3 id="prereq_commonutils" style="margin-top:10px">Assorted Common Utilities</h3>
@@ -279,16 +280,16 @@
         </ul>
       </div>
 
-      <h3 id="prereq_tomcat">Apache Tomcat (version 5.5.25 or higher) [website only]</h3>
+      <h3 id="prereq_macports">MacPorts [optional]</h3>
       <div class="indent">
-        <p><a href="http://tomcat.apache.org/index.html">Apache Tomcat</a>
-        is used because it supports CGI, servlets and can also act as a normal web server.</p>
-      </div>
-
-      <h3 id="prereq_opal">Opal (version 2) [website only]</h3>
-      <div class="indent">
-        <p><a href="http://opal.nbcr.net/">Opal</a> is used to provide web
-        services for the MEME Suite.</p>
+        <p>If you are installing the MEME Suite on an Apple computer, you may want to install the 
+	MacPorts software.  MacPorts will make it much easier to install many other software 
+        packages such as Ghostscript, OpenMPI and Tomcat. You can get MacPorts from 
+        <a href="https://www.macports.org">https://www.macports.org</a>.
+	To see if MacPorts can install a package for you, just enter a command like 
+        <div class="command_list"> port list 'tomcat*'</div>
+        and MacPorts will tell you if it can install the package.
+        </p>
       </div>
 
       <h3 id="prereq_gs">Ghostscript [optional]</h3>
@@ -297,27 +298,31 @@
         (encapsulated postscript) images. Most of the more recent programs in the MEME
         Suite have the capability to show images in their HTML output even when no PNG
         images are avaliable.</p>
+        If you are installing the MEME Suite on an Apple computer and have installed MacPorts (see above),
+        to install Ghostscript you would simply use the following command and MacPorts
+	would do all the work:
+        <div class="command_list"> sudo port install ghostscript</div>
         <p>Alternatively the MEME Suite can make use of the convert program from the
         <a href="http://www.imagemagick.org">ImageMagick</a> package to convert
         from EPS to PNG format.</p>
       </div>
 
-      <h3 id="prereq_mpi">MPI &amp; Batch Scheduler [optional]</h3>
+      <h3 id="prereq_mpi">MPI [optional]</h3>
       <div class="indent">
-        <p>If you want to run parallel version of MEME you will need an MPI
+        <p>If you want to run the high-speed, parallel version of MEME you will need an MPI
           implementation.</p>
           <p>For MPI, one of the following:</p>
           <ul>
+          <li>OpenMPI from <a href="http://www.open-mpi.org/">http://www.open-mpi.org</a></li>
           <li>LAM from <a href="http://www.lam-mpi.org">http://www.lam-mpi.org</a></li>
           <li>MPICH from <a href="http://www-unix.mcs.anl.gov/mpi/mpich">http://www-unix.mcs.anl.gov/mpi/mpich</a></li>
-          <li>OpenMPI from <a href="http://www.open-mpi.org/">http://www.open-mpi.org</a></li>
           </ul>
-          <p>If you are also setting up a MEME Suite web server, you will need to install
-          one of the following batch schedulers:</p>
-          <ul>
-           <li>SGE from <a href="http://gridengine.sunsource.net">http://gridengine.sunsource.net</a></li>
-           <li>PBS from <a href="http://www.openpbs.org">http://www.openpbs.org</a></li>
-          </ul>
+        <p>
+        If you are installing the MEME Suite on an Apple computer and have installed MacPorts (see above),
+        to install OpenMPI you would simply use the following command and MacPorts
+	would do all the work:
+        <div class="command_list"> sudo port install openmpi </div>
+        </p>
       </div>
 
       <h3 id="prereq_libxml">libxml2 (version 2.6.0 or later), libxslt (version 1.1 or later) &amp; 
@@ -332,6 +337,31 @@
         library, so linking errors will occur if you try to use two incompatible versions.
         If this occurs simply use the configure flags "--enable-build-libxml" and
          "--enable-build-libxslt".</p>
+      </div>
+
+      <h3 id="prereq_tomcat">Apache Tomcat (version 5.5.25 or higher) [for web server only]</h3>
+      <div class="indent">
+        <p><a href="http://tomcat.apache.org/index.html">Apache Tomcat</a>
+        is used because it supports CGI, servlets and can also act as a normal web server.</p>
+      </div>
+
+      <h3 id="prereq_opal">Opal (version 2) [for web server only]</h3>
+      <div class="indent">
+        <p>The Opal toolkit is used to provide web services for the MEME Suite.  
+        You should download and install the latest version
+        of <a href="http://sourceforge.net/projects/opaltoolkit/files/">Opal</a>.</p>
+      </div>
+
+      <h3 id="prereq_mpi">Batch Scheduler [for web server on a compute cluster]</h3>
+      <div class="indent">
+          <p>A MEME Suite web server will work withot a Batch Scheduler but
+          if too many jobs are submitted performance will be very poor.
+          To avoid this problem, you can install a MEME Suite web server on a <b>compute
+	  cluster</b>, which requires one of following batch schedulers:</p>
+          <ul>
+           <li>PBS from <a href="http://www.openpbs.org">http://www.openpbs.org</a></li>
+           <li>SGE from <a href="http://gridengine.sunsource.net">http://gridengine.sunsource.net</a></li>
+          </ul>
       </div>
 <!--
       <ul>
@@ -370,7 +400,7 @@
       <p>The releases are listed with the most recent at the top. For each
       release we make avaliable:</p>
       <ul>
-        <li>a readme describing the release and patches,</li>
+        <li>a README file describing the release and patches,</li>
         <li>a pre-patched distribution so you don't have to apply the patches,</li>
         <li>the original distribution, and</li>
         <li>all of the released patches.</li>
@@ -661,7 +691,7 @@
         <p>The parameter <span class="cmd">enable-webservice</span> is used to specify the location
         of the ANT build file for <a href="http://opal.nbcr.net/">Opal</a>.</p>
 
-        <p>For example, to install the website and build and provide using your own MEME Suite SOAP
+        <p>For example, to install the web server and build and provide using your own MEME Suite SOAP
         services:</p>
         <div class="command_list">./configure --prefix=<span class="flat">$HOME/meme</span><span class="pdat">your install path</span> --enable-web=<span class="pdat">Opal installation base URL</span> --enable-webservice=<span class="pdat">path to Opal's ANT build XML</span></div>
       </div>
@@ -1324,7 +1354,7 @@
           <li>Attach any files required to recreate the problem if they are small enough
           to email (&le; 5MB in total).</li>
         </ul>
-        <p>If you are reporting a problem with the website you should also tell us:</p>
+        <p>If you are reporting a problem with the web server you should also tell us:</p>
         <ul>
           <li>The Web browser you are using (eg. Firefox, Chrome, Safari, Opera or Internet Explorer)
             including the version.</li>

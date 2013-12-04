@@ -221,8 +221,11 @@
           </tr>
           <tr>
             <td class="popt">-meme-p</td><td><span class="pdat">np</span></td>
-            <td>Use parallel version of meme with <span class="pdat">np</span> processors</td>
-            <td>&nbsp;</td>
+            <td>Use faster, parallel version of MEME with <span class="pdat">np</span> processors.
+		The parameter <span class="pdat">np</span> may be a number or it
+                may be a quoted string <b>starting</b> with a number and followed by arguments
+                to the particular MPI run command for your installation (e.g., <code>mpirun</code>).</td>
+            <td>Use a single processor.</td>
           </tr>
           <tr>
             <td class="popt">-meme-maxsize</td><td><span class="pdat">size</span></td>
