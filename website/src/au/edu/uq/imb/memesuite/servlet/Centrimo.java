@@ -170,7 +170,7 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
   }
 
   public Centrimo() {
-    super("CENTRIMO");
+    super("CENTRIMO", "CentriMo");
   }
 
   @Override

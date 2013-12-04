@@ -102,7 +102,7 @@ public class Meme extends SubmitJob<Meme.Data> {
   }
 
   public Meme() {
-    super("MEME");
+    super("MEME", "MEME");
   }
 
   @Override

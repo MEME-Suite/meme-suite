@@ -112,7 +112,7 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
   }
 
   public Glam2() {
-    super("GLAM2");
+    super("GLAM2", "GLAM2");
   }
 
   @Override

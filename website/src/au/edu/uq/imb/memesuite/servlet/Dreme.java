@@ -86,7 +86,7 @@ public class Dreme extends SubmitJob<Dreme.Data> {
   }
 
   public Dreme() {
-    super("DREME");
+    super("DREME", "DREME");
   }
 
   @Override

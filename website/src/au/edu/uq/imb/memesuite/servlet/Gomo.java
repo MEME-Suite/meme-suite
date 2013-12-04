@@ -111,7 +111,7 @@ public class Gomo extends SubmitJob<Gomo.Data> {
   }
 
   public Gomo() {
-    super("GOMO");
+    super("GOMO", "GOMo");
   }
 
   @Override

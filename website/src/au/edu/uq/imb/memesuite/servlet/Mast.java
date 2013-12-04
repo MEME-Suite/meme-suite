@@ -115,7 +115,7 @@ public class Mast extends SubmitJob<Mast.Data> {
   }
 
   public Mast() {
-    super("MAST");
+    super("MAST", "MAST");
   }
 
   @Override

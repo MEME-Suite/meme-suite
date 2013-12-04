@@ -31,6 +31,7 @@ import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
 
 public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet {
   private String serviceName;
+  private String programName;
   private HTMLTemplate tmplWhine;
   private HTMLTemplate tmplVerify;
   private AppServicePortType appServicePort;
@@ -46,8 +47,9 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     public abstract void cleanUp();
   }
 
-  public SubmitJob(String serviceName) {
+  public SubmitJob(String serviceName, String programName) {
     this.serviceName = serviceName;
+    this.programName = programName;
   }
 
   /**
@@ -561,7 +563,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     dataOut.start();
     dataOut.property("service", this.serviceName);
     dataOut.property("id", subOut.getJobID());
-    dataOut.property("program", this.serviceName);//TODO get program name
+    dataOut.property("program", this.programName);
     dataOut.property("when", now.getTime());
     dataOut.property("expiry", expiry.getTime());
     if (data.description() != null)
