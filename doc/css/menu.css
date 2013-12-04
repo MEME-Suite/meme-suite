@@ -114,7 +114,7 @@ div.menu_divider {
   text-decoration: underline;
 }
 
-div.menu_subtopic, a.menu_subtopic {
+div.menu_subtopic, a.menu_subtopic, div.menu_recent_job, div.menu_clear_jobs {
   margin: 0;
   padding: 2px 5px;
   font-size: 0.8em; 
@@ -125,17 +125,45 @@ div.menu_subtopic, a.menu_subtopic {
   padding-left:15px;
 }
 
-a.menu_subtopic {
+a.menu_subtopic, div.menu_recent_job a, div.menu_clear_jobs {
   text-decoration: none;
   color: #02656A;
   display: block;
+  cursor: pointer;
 }
 
-div.menu_subtopic:hover, a.menu_subtopic:hover {
+div.menu_recent_job a span.time {
+  font-size: 0.9em;
+  font-family: monospace;
+  margin-right: 5px;
+  float:right;
+  color: black;
+}
+
+div.menu_recent_job span.close {
+  display: block;
+  float:right;
+  width: 0.9em;
+  height: 0.9em;
+  text-align: center;
+  line-height: 0.9em;
+  text-indent: 0;
+  color: #444;
+  border: 1px solid #444;
+  background-color: white;
+  cursor: pointer;
+}
+
+div.menu_recent_job span.close:hover {
+  border-color: #AA2244;
+  color: #AA2244;
+}
+
+div.menu_subtopic:hover, a.menu_subtopic:hover, div.menu_recent_job:hover, div.menu_clear_jobs:hover {
   background-color: #E4ECEC;
 }
 
-a.menu_subtopic:hover {
+a.menu_subtopic:hover, div.menu_recent_job a:hover, div.menu_clear_jobs:hover {
   text-decoration: underline;
   color: #AA2244;
 }
