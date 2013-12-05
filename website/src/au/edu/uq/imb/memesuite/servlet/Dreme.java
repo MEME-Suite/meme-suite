@@ -140,9 +140,9 @@ public class Dreme extends SubmitJob<Dreme.Data> {
     boolean error = true;
     try {
       // get the email
-      data.email = paramEmail(feedback, request, "email", "email_confirm");
+      data.email = jobDetails.getEmail(request, feedback);
       // get the description
-      data.description = paramDescription(request, "description");
+      data.description = jobDetails.getDescription(request);
       // get the positive sequences
       data.posSeq = (SequenceDataSource)sequences.getSequences(spec, posSeqName, request, feedback);
       // get the discriminative sequences

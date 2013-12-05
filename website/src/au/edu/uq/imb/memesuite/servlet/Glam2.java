@@ -165,9 +165,9 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
     boolean error = true;
     try {
       // get the email
-      data.email = paramEmail(feedback, request, "email", "email_confirm");
+      data.email = jobDetails.getEmail(request, feedback);
       // get the description
-      data.description = paramDescription(request, "description");
+      data.description = jobDetails.getDescription(request);
       // get the positive sequences
       data.seq = (SequenceDataSource)sequences.getSequences(spec, posSeqName, request, feedback);
       // get the minimum aligned sequences
