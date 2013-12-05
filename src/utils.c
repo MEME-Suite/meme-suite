@@ -3,7 +3,7 @@
  * AUTHOR: William Stafford Noble
  * CREATE DATE: 9-8-97
  * PROJECT: shared
- * COPYRIGHT: 1997-2008 WSN
+ * COPYRIGHT: 1997-2013 WSN, TLB
  * DESCRIPTION: Various useful generic utilities.
  ********************************************************************/
 #include <regex.h>
