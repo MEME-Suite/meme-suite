@@ -150,7 +150,6 @@ logging.conf
 ^src/mast$
 ^src/mast2txt$
 ^src/mcast$
-^src/meme.bin$
 ^src/meme-xml-html$
 ^src/meme2images$
 ^src/mhmm$
@@ -159,7 +158,7 @@ logging.conf
 ^src/mhmms$
 ^src/mhmmscan$
 ^src/motiph$
-^src/parallel/meme_p$
+^src/parallel/meme$
 ^src/pmp_bf$
 ^src/qvalue$
 ^src/ramen$

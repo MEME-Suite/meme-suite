@@ -719,14 +719,10 @@ sub test_meme {
     'Release date', 'http:', 'MOTIFS', 'Time', 'CPU:', 'DATAFILE=', 'DATABASE',
     'command: ', 'Background letter frequencies', 'Last updated', '^LAM', '^$',
     '^mast '];
-  my $meme = 'meme.bin';
-  my $meme_dir = $src_dir;
+  my $meme = 'meme';
+  my $meme_dir = catdir($src_dir, 'parallel');
   my @pargs = ();
-  if ($parallel_cores) {
-    $meme = 'meme_p';
-    $meme_dir = catdir($src_dir, 'parallel');
-    @pargs = ('-p', $parallel_cores);
-  }
+  @pargs = ('-p', $parallel_cores) if ($parallel_cores);
 
   my $counter = 1;
   foreach my $dset (@datasets) {
