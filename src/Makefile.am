@@ -58,7 +58,7 @@ PROGS = \
   compute-prior-dist \
   compute-uniform-priors \
   create-priors \
-  fasta-get-markov \  
+  fasta-get-markov \
   fimo \
   fisher_exact \
   fitevd \

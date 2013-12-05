@@ -130,7 +130,7 @@ int exec_parallel(
       args[n] = resolved_path;				// put real path to parallel program here
       for (i=0; i < n; i++) args[i] = mpi_args[i];	// put in mpi_cmd arguments
       args[iargs+n] = NULL;				// required by execvp
-      for(i=0;i<new_iargs;i++){fputs(args[i], stderr); fputs("\n", stderr);}
+      //for(i=0;i<new_iargs;i++){fputs(args[i], stderr); fputs("\n", stderr);}
     }
 
     // Run via MPI.
