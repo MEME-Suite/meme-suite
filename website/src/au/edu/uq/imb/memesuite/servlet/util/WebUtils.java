@@ -252,21 +252,16 @@ public class WebUtils {
    * @return The email address
    */
   public static String paramEmail(FeedbackHandler feedback,
-      HttpServletRequest request, String paramEmail1, String paramEmail2) 
+      HttpServletRequest request, String paramEmail)
       throws ServletException {
-    String email1 = paramRequire(request, paramEmail1).trim();
-    String email2 = paramRequire(request, paramEmail2).trim();
-    if (email1.isEmpty()) {
+    String email = paramRequire(request, paramEmail).trim();
+    if (email.isEmpty()) {
       feedback.whine("You must include a return email address to receive your results.");
     }
-    if (!email1.equals(email2)) {
-      feedback.whine("The return email address has different values for the input and confirmation fields.");
-      return null;
-    }
-    if (email1.length() > 254) {
+    if (email.length() > 254) {
       feedback.whine("The return email address is longer than the standard allows.");
     }
-    Matcher m = emailSplit.matcher(email1);
+    Matcher m = emailSplit.matcher(email);
     if (!m.matches() || m.group(1).length() > 253) {
       feedback.whine("The return email address doesn't seem to contain a valid domain (everthing after the @).");
       return null;
@@ -300,7 +295,7 @@ public class WebUtils {
       feedback.whine(
         "There is an error in your return email address:<br>\n" +
         "&nbsp;&nbsp;&nbsp;&nbsp; <span style=\"font-family: monospace;\">"
-        + escapeHTML(email1) + "</span><br>\n" +
+        + escapeHTML(email) + "</span><br>\n" +
         "It is possible that your email address is correct, in which case\n" +
         "the problem may be that your host is behind a firewall and\n" +
         "is consequently not found by the nslookup routines. Consult with\n" +
@@ -308,7 +303,7 @@ public class WebUtils {
         "address.");
       return null;
     }
-    return email1;
+    return email;
   }
 
   /**
