@@ -19,13 +19,7 @@
 ARCHIVE_REVISION = $(shell cat ../ARCHIVE_REVISION)
 ARCHIVE_DATE = $(shell cat ../ARCHIVE_DATE)
 
-if PARALLEL
-PARALLEL_DIR = parallel
-else
-PARALLEL_DIR =
-endif
-
-SUBDIRS = filters libxml2 libxslt libexslt wiggle . $(PARALLEL_DIR)
+SUBDIRS = filters libxml2 libxslt libexslt wiggle . parallel
 
 BUILT_SOURCES = dir.h projrel.h
 
@@ -80,7 +74,6 @@ PROGS = \
   mast \
   mast2txt \
   mcast \
-  meme.bin \
   meme2images \
   motiph \
   pmp_bf \
@@ -369,49 +362,6 @@ mast2txt_SOURCES = \
 mcast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 mcast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 mcast_SOURCES = mcast.c
-
-meme_bin_CFLAGS = \
-	$(AM_CFLAGS) \
-	$(LIBXML2_CFLAGS) \
-	$(LIBXSLT_CFLAGS) \
-	$(LIBEXSLT_CFLAGS)
-
-meme_bin_LDADD = \
-	libcommon.la \
-	$(LIBXML2_LIBS) \
-	$(LIBXSLT_LIBS) \
-	$(LIBEXSLT_LIBS)
-
-meme_bin_SOURCES = \
-  banner.c \
-  branching_search.c \
-  calculate_p_y.c \
-  discretize.c \
-  display.c  \
-  dpalign.c  \
-  em.c  \
-  init.c  \
-  justlike.c \
-  likelihood.c \
-  llr.c \
-  logs.c \
-  meme.c \
-  meme_util.c \
-  message.c \
-  mp.c \
-  oops.c \
-  partition.c \
-  prior.c \
-  psp.c \
-  read_seq_file.c \
-  seed.c \
-  seed_diffs.c \
-  seq2theta.c \
-  sp_matrix.c \
-  starts.c \
-  subseq7.c \
-  tcm.c \
-  verbosity.c
 
 meme2images_CFLAGS = $(AM_CFLAGS)
 meme2images_LDADD = libcommon.la

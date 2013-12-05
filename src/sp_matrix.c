@@ -936,17 +936,17 @@ void reduce_across_heaps(
     block_lengths[3] = MAXSITE;	// the maximum length of a seed
 
     // calculate the displacements
-    MPI_Address(&seed_packet.score, &address[0]);
-    MPI_Address(&seed_packet.width, &address[1]);
-    MPI_Address(&seed_packet.num_seed_packets, &address[2]);
-    MPI_Address(&seed_packet.seed, &address[3]);
+    MPI_Get_address(&seed_packet.score, &address[0]);
+    MPI_Get_address(&seed_packet.width, &address[1]);
+    MPI_Get_address(&seed_packet.num_seed_packets, &address[2]);
+    MPI_Get_address(&seed_packet.seed, &address[3]);
     displacements[0]=0;
     displacements[1]=address[1]-address[0];
     displacements[2]=address[2]-address[0];
     displacements[3]=address[3]-address[0];
 
     // create the derived type
-    MPI_Type_struct(4, block_lengths, displacements, typelist, &seed_packet_type);
+    MPI_Type_create_struct(4, block_lengths, displacements, typelist, &seed_packet_type);
 
     // commit the derived type
     MPI_Type_commit(&seed_packet_type);

@@ -1,29 +1,10 @@
-/*
- * $Id$
- *
- * $Log$
- * Revision 1.3  2006/03/08 20:50:11  nadya
- * merge chamges from v3_5_2 branch
- *
- * Revision 1.2.4.1  2006/01/25 08:06:03  tbailey
- * Print "CPU: " even if UNIX not defined so output file will pass automatic
- * tests.
- *
- * Revision 1.2  2005/10/25 19:06:39  nadya
- * rm old macro for Header, all info is taken care of by Id and Log.
- *
- * Revision 1.1.1.1  2005/07/29 17:19:58  nadya
- * Importing from meme-3.0.14, and adding configure/make
- *
- */
-
 /************************************************************************
 *								       	*
 *	MEME							       	*
 *	Author: Timothy L. Bailey				       	*
 *									*
 *	Copyright							*
-*	(1994 - 2000) The Regents of the University of California.	*
+*	(1994 - 2013) The Regents of the University of California.	*
 *	All Rights Reserved.						*
 *									*
 *	Permission to use, copy, modify, and distribute any part of 	*
@@ -152,6 +133,7 @@ int main(
 
 #ifdef PARALLEL
   int start_start, incr;
+  (void) exec_parallel(argc, argv);	// Relaunch using MPI if -p <np> given.
   /* Initialize MPI. */
   mpInit(&argc, &argv);
   /* turn off printing if parallel and not the main processor */

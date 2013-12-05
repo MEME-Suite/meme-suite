@@ -57,7 +57,7 @@
         from the sequences so you should specify it with the
         <span class="popt">-dna</span> or <span class="popt">-protein</span>
         options.
-        MEME also supports an modification to the FASTA format for
+        MEME also supports a modification to the FASTA format for
         <a href="fasta-format.html#weights">weighting the sequences</a>. Large
         datasets will need to be <a href="fasta-subsample.html">sub-sampled</a>
         to allow MEME to run in <a href="#running_time">reasonable times</a>.</p>
@@ -607,28 +607,34 @@
           </tr>
           <tr>
             <td class="popt">-maxsize</td><td><span class="pdat">max size</span></td>
-            <td>maximum dataset size in characters</td>
-            <td></td>
+            <td>Maximum allowed dataset size (in characters).</td>
+            <td>Maximum allowed dataset size 100000 characters.  Note that the default maximum
+              size exists to warn users that their dataset is possibly too
+              large to process in a reasonable time so please consider
+              carefully before increasing this value.</td>
           </tr>
           <tr>
             <td class="popt">-nostatus</td><td></td>
-            <td>do not print progress reports to terminal</td>
-            <td></td>
+            <td>Print no status messages to terminal.</td>
+            <td>Print minimal status messages to terminal.</td>
           </tr>
           <tr>
             <td class="popt">-p</td><td><span class="pdat">np</span></td>
-            <td>use parallel version with <span class="pdat">np</span> processors</td>
-            <td></td>
+            <td>Use faster, parallel version of MEME with <span class="pdat">np</span> processors.
+		The parameter <span class="pdat">np</span></td> may be an number or it 
+		may be a quoted string <b>starting</b> with a number and followed by arguments
+		to the particular MPI run command for your installation (e.g., <code>mpirun</code>).</td>
+            <td>Use a single processor.</td>
           </tr>
           <tr>
             <td class="popt">-sf</td><td><span class="pdat">sf</span></td>
-            <td>print <span class="pdat">sf</span> as name of sequence file</td>
-            <td></td>
+            <td>Print <span class="pdat">sf</span> as name of sequence file.</td>
+            <td>Print actual file name.</td>
           </tr>
           <tr>
             <td class="popt">-V</td><td></td>
-            <td>verbose mode</td>
-            <td></td>
+            <td>Print extensive status messages to terminal.</td>
+            <td>Print minimal status messages to terminal.</td>
           </tr>
           <tr>
             <td class="popt">-h</td><td></td>
