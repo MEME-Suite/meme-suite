@@ -127,7 +127,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
   }
 
   public Tomtom() {
-    super("TOMTOM");
+    super("TOMTOM", "Tomtom");
   }
 
   @Override

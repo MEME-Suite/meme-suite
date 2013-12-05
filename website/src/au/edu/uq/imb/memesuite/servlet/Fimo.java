@@ -110,7 +110,7 @@ public class Fimo extends SubmitJob<Fimo.Data> {
   }
 
   public Fimo() {
-    super("FIMO");
+    super("FIMO", "FIMO");
   }
 
   @Override

@@ -128,7 +128,7 @@ public class Spamo extends SubmitJob<Spamo.Data> {
   }
 
   public Spamo() {
-    super("SPAMO");
+    super("SPAMO", "SpaMo");
   }
 
   @Override

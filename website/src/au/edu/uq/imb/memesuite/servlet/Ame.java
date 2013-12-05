@@ -117,7 +117,7 @@ public class Ame extends SubmitJob<Ame.Data> {
   }
 
   public Ame() {
-    super("AME");
+    super("AME", "AME");
   }
 
   @Override

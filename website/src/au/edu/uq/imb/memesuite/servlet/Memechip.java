@@ -200,7 +200,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
   }
 
   public Memechip() {
-    super("MEMECHIP");
+    super("MEMECHIP", "MEME-ChIP");
   }
 
   @Override

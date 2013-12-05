@@ -102,7 +102,7 @@ public class Glam2scan extends SubmitJob<Glam2scan.Data> {
   }
 
   public Glam2scan() {
-    super("GLAM2SCAN");
+    super("GLAM2SCAN", "GLAM2Scan");
   }
 
   @Override

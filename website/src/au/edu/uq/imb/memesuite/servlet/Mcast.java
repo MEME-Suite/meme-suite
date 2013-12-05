@@ -122,7 +122,7 @@ public class Mcast extends SubmitJob<Mcast.Data> {
   }
 
   public Mcast() {
-    super("MCAST");
+    super("MCAST", "MCAST");
   }
 
   @Override
