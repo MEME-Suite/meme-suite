@@ -293,6 +293,8 @@ AC_ARG_ENABLE(
 			fi
 		],OPAL_URL=no)
 AM_CONDITIONAL(WEBSITE, test ["$OPAL_URL" != no])
+AM_CONDITIONAL(WEBEITHER, test ["$OPAL_XML" != no || "$OPAL_URL" != no])
+#AM_CONDITIONAL(WEBEITHER, test ["$OPAL_URL" != no])
 
 # enable building of included libxml2
 AC_ARG_ENABLE(

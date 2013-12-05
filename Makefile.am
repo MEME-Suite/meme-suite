@@ -38,7 +38,13 @@ MemeSuite.properties: MemeSuite.properties.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
 
 install-data-hook: dbdir
+if WEBSITE
 	$(ANT) install
+else 
+if WEBSERVICE
+	$(ANT) install
+endif
+endif
 if WEBSERVICE
 	@echo "*******************************************************************************"
 	@echo "*********** Remember to run 'make deploy' to deploy the webservice. ***********"
@@ -49,7 +55,13 @@ dbdir:
 	mkdir -p $(MEME_DB)
 
 all-local:
+if WEBSITE
 	$(ANT) build
+else 
+if WEBSERVICE
+	$(ANT) build
+endif
+endif
 
 install-data-local:
 	mkdir -p $(MEME_LOGS)
@@ -59,7 +71,13 @@ distdir = $(PACKAGE)_$(VERSION)
 
 distclean-local: clean-local
 clean-local: clean-ac
+if WEBSITE
 	$(ANT) clean
+else 
+if WEBSERVICE
+	$(ANT) clean
+endif
+endif
 clean-ac:
 	rm -rf autom4te.cache
 
