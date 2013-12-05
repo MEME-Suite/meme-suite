@@ -49,8 +49,8 @@ int exec_parallel(
   char *resolved_path = call_realpath(argv[0]);
   // don't use printf here!
   //fputs("argv: \n",stderr); for(i=0;i<argc;i++){fputs(argv[i], stderr); fputs("\n", stderr);}
-  //fputs("Program called as: ", stderr); fputs(argv[0], stderr); fputs("\n", stderr); 
-  //fputs("Real path is: ", stderr); fputs(resolved_path, stderr); fputs("\n", stderr); 
+  fputs("Program called as: ", stderr); fputs(argv[0], stderr); fputs("\n", stderr); 
+  fputs("Real path is: ", stderr); fputs(resolved_path, stderr); fputs("\n", stderr); 
 
   // Scan args for -p so we can launch using MPI.
   char **args = (char **)calloc(argc, sizeof(char *));	// args to MPI run command
