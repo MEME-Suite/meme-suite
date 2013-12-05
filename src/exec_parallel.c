@@ -18,18 +18,58 @@
 
 /*
   Get the real path of the current executable.
-  FIXME: Check on Cygwin and Linux?
 */
-char *call_realpath (char *argv0)
-{
+char *get_exe_path(char *argv0) {
+  char *path = NULL;
+  size_t size = 0;
+
+#ifdef _WIN64
+  printf("Windows 64-bit is not supported in exec_parallel.c\n");
+  exit(1);
+#elif _WIN32
+  printf("Windows 32-bit is not supported in exec_parallel.c\n");
+  exit(1);
+#elif __APPLE__ || __linux || __unix || __posix
+  //printf("I'm Apple\n");
+  //(void) _NSGetExecutablePath(NULL, &size);
+  //path = (void *) malloc(size);
+  //if (_NSGetExecutablePath(path, &size) != 0) path = NULL;
+  //printf("I'm Linux\n");
+  //#include<unistd.h>
+  //size_t bufsize = 1;
+  //while (size <= bufsize+1) {
+  //  size += 1024;
+  //  if (path) free(path);
+  //  path = (void *) malloc(size);
+  //  bufsize = readlink("/proc/self/exe", path, size-1);
+  //  if (bufsize == -1) { path = NULL; break;}
+  //  path[bufsize] = '\0';
+  // }
+  int cmd_len = strlen(argv0) + 6;
+  char *cmd = (void *) malloc(cmd_len+1);
+  sprintf(cmd, "which %s", argv0);
+  FILE *file = popen(cmd, "r");
+  size = 1024;
+  path = (void *) malloc(size);
+  path = fgets(path, size, file);
+  if (path) path[strlen(path)-1] = '\0'; // Remove the \n
+  pclose(file);
+#else
+  fputs("Not sure how to find path to current executable in exec_parallel.c. Using argv[0]...\n");
+  path = argv0;				// Might work sometimes!
+#endif
+  //fputs("Executable path is: ", stderr); fputs(path, stderr); fputs("\n", stderr);
+
+  // Now resolve links--probably isn't really necessary.
   char *resolved_path = malloc(PATH_MAX*sizeof(char)+1);
-  if (realpath (argv0, resolved_path) == 0) { 
+  if (realpath(path, resolved_path) == 0) { 
     fputs("realpath failed in exec_parallel.c\n", stderr);
     exit(1);
   } else {
     return(resolved_path);
   }
-}
+
+} // get_exe_path
 
 
 /*
@@ -46,11 +86,11 @@ int exec_parallel(
   int i;
 
   // Get the real path to the current executable.
-  char *resolved_path = call_realpath(argv[0]);
+  char *resolved_path = get_exe_path(argv[0]);
   // don't use printf here!
   //fputs("argv: \n",stderr); for(i=0;i<argc;i++){fputs(argv[i], stderr); fputs("\n", stderr);}
-  fputs("Program called as: ", stderr); fputs(argv[0], stderr); fputs("\n", stderr); 
-  fputs("Real path is: ", stderr); fputs(resolved_path, stderr); fputs("\n", stderr); 
+  //fputs("Program called as: ", stderr); fputs(argv[0], stderr); fputs("\n", stderr); 
+  //fputs("Real path is: ", stderr); fputs(resolved_path, stderr); fputs("\n", stderr); 
 
   // Scan args for -p so we can launch using MPI.
   char **args = (char **)calloc(argc, sizeof(char *));	// args to MPI run command
