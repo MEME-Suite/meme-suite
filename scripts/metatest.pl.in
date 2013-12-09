@@ -534,6 +534,11 @@ sub test_fasta_io {
   my $test_results = 0;
   # Test fasta IO
   if ($complete) {
+    unless (-e catfile($src_dir, 'fasta-io')) {
+      printf('*' x 79 . "\n");
+      printf("Skipping fasta-io tests as it was not compiled. . . \n");
+      return 0;
+    }
     my @datasets = ('crp0', 'lipo');
     my %darg_set = ('crp0' => ['--dna'], 'lipo' => []);
     my $counter = 1;
@@ -757,6 +762,11 @@ sub test_mhmm_io {
   my $test_results = 0;
   # Test model IO
   if ($complete) {
+    unless (-e catfile($src_dir, 'mhmm-io')) {
+      printf('*' x 79 . "\n");
+      printf("Skipping mhmm-io tests as it was not compiled. . . \n");
+      return 0;
+    }
     my @datasets = ('crp0', 'lipo');
     my $counter = 1;
     my $ignore = ['^MHMM\s\s*v[1-9][0-9]*\.\{0,1\}[0-9]*\.\{0,1\}[0-9]*\s*$'];

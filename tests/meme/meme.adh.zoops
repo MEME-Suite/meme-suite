@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.8.1 (Release date: Wed Feb 22 11:51:06 EST 2012)
+MEME version 4.10.0 (Release date: Thu Dec 05 19:34:37 2013 +1000)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/james/dist/scripts/../tests/common/adh.s
+DATAFILE= common/adh.s
 ALPHABET= ACDEFGHIKLMNPQRSTVWY
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -57,7 +57,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /home/james/dist/scripts/../tests/common/adh.s -text -mod zoops -protein -nostatus -nmotifs 2 -minw 8 
+command: meme common/adh.s -text -mod zoops -protein -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -84,7 +84,7 @@ W 0.010 Y 0.027
 
 
 ********************************************************************************
-MOTIF  1	width =   21   sites =  31   llr = 887   E-value = 7.1e-135
+MOTIF  1 MEME	width =  21  sites =  31  llr = 887  E-value = 7.1e-135
 ********************************************************************************
 --------------------------------------------------------------------------------
 	Motif 1 Description
@@ -307,13 +307,13 @@ GKV[AV][LI][VI]TG[AG][AGS]SG[IL]GKA[TI]AKx[LF]
 
 
 
-Time 25.96 secs.
+Time 53.12 secs.
 
 ********************************************************************************
 
 
 ********************************************************************************
-MOTIF  2	width =   29   sites =  31   llr = 1107   E-value = 2.9e-168
+MOTIF  2 MEME	width =  29  sites =  31  llr = 1107  E-value = 2.9e-168
 ********************************************************************************
 --------------------------------------------------------------------------------
 	Motif 2 Description
@@ -552,7 +552,7 @@ letter-probability matrix: alength= 20 w= 29 nsites= 31 E= 2.9e-168
 
 
 
-Time 50.08 secs.
+Time 98.96 secs.
 
 ********************************************************************************
 
@@ -638,6 +638,6 @@ YURA_MYXXA                       6.41e-14  157_[2(1.46e-17)]_72
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: tlb-squirrel
+CPU: tbl-squirrel
 
 ********************************************************************************
