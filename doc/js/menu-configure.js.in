@@ -1,5 +1,5 @@
 
-var menu_subs = {
+MemeMenu.config = {
   "VERSION": "@VERSION@",
   "URL": "@URL@",
   "PREV_VER": "@PREV_VER@",
@@ -10,5 +10,5 @@ var menu_subs = {
   "DEV_CONTACT": "@DEV_CONTACT@"
 };
 // indicate to the caller that the file is loaded
-menu_configure_loaded = true;
-menu_script_loaded();
+MemeMenu.config_loaded = true;
+MemeMenu.script_loaded();
