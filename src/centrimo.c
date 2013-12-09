@@ -832,11 +832,12 @@ static void remove_redundant(ARRAYLST_T* windows) {
  * Output motif site counts
  *************************************************************************/
 static void output_site_counts(FILE* fh, BOOLEAN_T scan_separately,
-    int sequence_length, MOTIF_DB_T* db, MOTIF_T* motif, SITE_COUNTS_T* counts) {
+    int sequence_length, MOTIF_DB_T* db, MOTIF_T* motif, SITE_COUNTS_T* counts,
+    SITE_COUNTS_T* neg_counts) {
   // vars
   int i, w, end;
   char *alt;
-  fprintf(fh, "DB %d MOTIF\t%s", db->id, 
+  fprintf(fh, "# DB %d MOTIF\t%s", db->id, 
       (scan_separately ? get_motif_st_id(motif) : get_motif_id(motif)));
   alt = get_motif_id2(motif);
   if (alt[0]) fprintf(fh, "\t%s", alt);
@@ -844,7 +845,11 @@ static void output_site_counts(FILE* fh, BOOLEAN_T scan_separately,
   w = get_motif_length(motif);
   end = counts->allocated - (w - 1);
   for (i = (w - 1); i < end; i += 2) {
-    fprintf(fh, "% 6.1f\t%g\n", ((double) (i - sequence_length + 1)) / 2.0, counts->sites[i]);
+    if (neg_counts) {
+      fprintf(fh, "% 6.1f\t%g\t%g\n", ((double) (i - sequence_length + 1)) / 2.0, counts->sites[i], neg_counts->sites[i]);
+    } else {
+      fprintf(fh, "% 6.1f\t%g\n", ((double) (i - sequence_length + 1)) / 2.0, counts->sites[i]);
+    }
   }
 }
 
@@ -1088,10 +1093,14 @@ static FILE* start_centrimo_text(CENTRIMO_OPTIONS_T *options) {
   text_file = fopen(file_path, "w");
   free(file_path);
   fputs("# WARNING: this file is not sorted!\n"
-      "# db\tmotif                         \t"
-      " E-value\tadj_p-value\tlog_adj_p-value\t"
+      "# db\tmotif_name            motif_id\t"
+      "E-value\tadj_p-value\tlog_adj_p-value\t"
       "bin_location\tbin_width\ttotal_width\tsites_in_bin\ttotal_sites\t"
-      "p_success\t p-value\tmult_tests\n", text_file);
+      "p_success\t p-value\tmult_tests", text_file);
+  if (options->neg_sequences) {
+    fputs("\tneg_sites_in_bin\tneg_sites\tneg_adj_pvalue\tlog_neg_adj_pvalue\tfisher_adj_pvalue\tlog_fisher_adj_pvalue", text_file);
+  }
+  fputs("\n", text_file);
   return text_file;
 }
 
@@ -1099,7 +1108,7 @@ static FILE* start_centrimo_text(CENTRIMO_OPTIONS_T *options) {
  * CentriMo text (output motif stats)
  *************************************************************************/
 static void output_centrimo_text(FILE* text_file, BOOLEAN_T scan_separately,
-    MOTIF_STATS_T* stats, int motifN, int sequence_length) {
+   BOOLEAN_T negative_sequences, MOTIF_STATS_T* stats, int motifN, int sequence_length) {
   //vars
   MOTIF_DB_T *db;
   MOTIF_T *motif;
@@ -1124,7 +1133,8 @@ static void output_centrimo_text(FILE* text_file, BOOLEAN_T scan_separately,
   // write the motif name and alternate name, pad it so things nicely align
   pad = 30 - strlen(get_id(motif)) - 1;
   if (pad < 0) pad = 0;
-  fprintf(text_file, "%s %-*s\t", get_id(motif), pad, get_motif_id2(motif));
+  char *alt = get_motif_id2(motif);
+  fprintf(text_file, "%s %*s\t", get_id(motif), pad, alt[0] ? alt : get_motif_id(motif));
   // write the best window E-value
   print_log_value(text_file, window->log_adj_pvalue + log_motifN, 1);
   fputs("\t", text_file);
@@ -1143,7 +1153,19 @@ static void output_centrimo_text(FILE* text_file, BOOLEAN_T scan_separately,
   print_log_value(text_file, window->log_pvalue, 1);
   fputs("\t", text_file);
   // write the number of windows tested
-  fprintf(text_file, "%10d\n", stats->n_tests);
+  fprintf(text_file, "%10d", stats->n_tests);
+  if (negative_sequences) {
+    fprintf(text_file, "\t%12.0f\t%11ld\t", window->neg_sites, stats->neg_sites);
+    // write adjusted p-value and its log
+    print_log_value(text_file, window->neg_log_adj_pvalue, 1);
+    fputs("\t", text_file);
+    fprintf(text_file, "%15.2f\t\t", window->neg_log_adj_pvalue);
+    // write adjusted Fisher p-value and its log
+    print_log_value(text_file, window->fisher_log_adj_pvalue, 1);
+    fputs("\t", text_file);
+    fprintf(text_file, "%15.2f\t", window->fisher_log_adj_pvalue);
+  }
+  fprintf(text_file, "\n");
 }
 
 /*************************************************************************
@@ -1770,7 +1792,11 @@ int main(int argc, char *argv[]) {
   log_pvalue_thresh = log(options.evalue_thresh) - log(motifN);
   // if p-value threshold would be 1.0, reduce it slightly to
   // prevent jillions of absolutely non-significant peaks being printed
-  if (log_pvalue_thresh >= 0) log_pvalue_thresh = log(0.999999999);
+  //if (log_pvalue_thresh >= 0) log_pvalue_thresh = log(0.999999999);
+  // The above made things really confusing if E=1 and there was one
+  // motif with a p-value=1.  Nothing got printed.  So I changed it
+  // to allow the pvalue_thresh to be 1.0.
+  if (log_pvalue_thresh > 0) log_pvalue_thresh = 0;
 
   // Setup some things for double strand scanning
   if (options.scan_both_strands == TRUE) {
@@ -1838,8 +1864,10 @@ int main(int argc, char *argv[]) {
               buffers.neg_counts, !options.noseq, options.neg_sequences, 
               options.disc, options.mcc, options.scan_separately); // Write values into HTML file
         }
-        output_site_counts(sites_file, options.scan_separately, seqlen, db, motif, buffers.pos_counts);
-        output_centrimo_text(text_out, options.scan_separately, motif_stats, motifN, seqlen);
+        output_site_counts(sites_file, options.scan_separately, seqlen, db, motif, buffers.pos_counts, buffers.neg_counts);
+        // Note: Fisher stuff is computed in output_motif_json so it better be called!
+        output_centrimo_text(text_out, options.scan_separately, options.neg_sequences,
+          motif_stats, motifN, seqlen);
       }
       // Free memory associated with this motif.
       destroy_stats(motif_stats);

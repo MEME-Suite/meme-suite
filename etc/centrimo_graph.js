@@ -82,11 +82,12 @@ var CentrimoResult = function(name, sig, colour, motif_length,
   this.neg_site_counts = neg_site_counts;
 };
 
-CentrimoResult.prototype.get_site_count = function (index, mirror) {
+CentrimoResult.prototype.get_site_count = function (index, mirror, neg) {
+  count = neg ? this.neg_site_counts[index] : this.site_counts[index];
   if (mirror) {
-    return (this.site_counts[index] + this.site_counts[this.site_counts.length - 1 - index]);
+    return (count + this.site_counts[this.site_counts.length - 1 - index]);
   } else {
-    return this.site_counts[index];
+    return count;
   }
 };
 
@@ -358,7 +359,7 @@ var CentrimoGraph = function(rset, window_weights, fine_text, start, end, mirror
       // avoid division by zero when no sites are found
       if (result.total_sites > 0) {
         for (k = 0; k < window_weights.length; k++) {
-          ypos += window_weights[k] * result.get_site_count(j + k, mirror);
+          ypos += window_weights[k] * result.get_site_count(j + k, mirror, 0);
         }
         ypos /= result.total_sites;
       }
@@ -369,7 +370,7 @@ var CentrimoGraph = function(rset, window_weights, fine_text, start, end, mirror
         ypos_neg = 0;
         if (result.neg_total_sites > 0) {
           for (k = 0; k < window_weights.length; k++) {
-            ypos_neg += window_weights[k] * result.neg_site_counts[j + k];
+            ypos_neg += window_weights[k] * result.get_site_count(j + k, mirror, 1);
           }
           ypos_neg /= result.neg_total_sites;
         }
