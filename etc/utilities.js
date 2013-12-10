@@ -221,7 +221,7 @@ function toggle_class(node, cls, enabled) {
  */
 function find_child(node, className) {
   var pattern;
-  if (typeof node !== "object") {
+  if (node == null || typeof node !== "object") {
     return null;
   }
   if (typeof className === "string") {

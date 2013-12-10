@@ -161,6 +161,9 @@ table.sites_tbl {
   padding:0px 5px; 
   text-align:center;
 }
+.norc .site_strand, .norc .site_strand_title {
+  display: none;
+}
 .site_start {
   padding:0px 15px; 
   text-align: right;
@@ -261,6 +264,10 @@ div.tabArea {
   font-weight: bold;
 }
 
+.norc div.tabArea {
+  display: none;
+}
+
 span.tab, span.tab:visited {
   cursor: pointer;
   color: #888;
@@ -295,13 +302,13 @@ div.tabMain {
   padding: 10px;
 }
 div.tabMain.base {
-  margin-top: 20px;
+  margin-top: 5px;
   display: inline-block;
   max-width: 98%;
 }
 
 div.tabMain.top {
-  margin-bottom: 20px;
+  margin-bottom: 5px;
 }
 
 div.tabCenter {
@@ -420,9 +427,12 @@ div.preview_btn_box {
 }
 
 div.preview_logo_box {
-  margin-left: 25px;
   height: 50px;
   overflow-y: hidden;
+}
+
+div.preview_btn_box + div.preview_logo_box {
+  margin-left: 25px;
 }
 
 div.preview_box {

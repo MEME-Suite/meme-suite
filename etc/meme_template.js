@@ -88,10 +88,20 @@ function motif_raw(index) {
 }
 
 function clone_template(template) {
-  var node;
+  "use strict";
+  var node, help_btns, i, button;
   node = $(template).cloneNode(true);
   toggle_class(node, "template", false);
   node.id = "";
+  help_btns = node.querySelectorAll(".help");
+  for (i = 0; i < help_btns.length; i++) {
+    button = help_btns[i];
+    if (button.hasAttribute("data-topic")) {
+      button.tabIndex = "0";
+      button.addEventListener("click", __toggle_help, false);
+      button.addEventListener("keydown", __toggle_help, false);
+    }
+  }
   return node;
 }
 
@@ -107,19 +117,6 @@ function set_tvar(template, tvar, value) {
   } else {
     node.appendChild(value);
   }
-}
-
-function set_hvar(template, hvar, topic) {
-  var btn;
-  btn = find_child(template, hvar);
-  if (btn === null) {
-    throw new Error("Template does not contain help btn " + hvar);
-  }
-
-  btn.topic = topic;
-  btn.tabIndex = "0";
-  btn.addEventListener("click", __toggle_help, false);
-  btn.addEventListener("keydown", __toggle_help, false);
 }
 
 function make_logo(alphabet, pspm, rc, offset, className) {
@@ -256,7 +253,7 @@ function make_site_entries() {
 
 function make_sites(motif) {
   "use strict";
-  function add_site_header(row, title, nopad, help_topic) {
+  function add_site_header(row, title, nopad, help_topic, tag_class) {
     var div, divcp, th;
     th = document.createElement("th");
     div = document.createElement("div");
@@ -275,6 +272,9 @@ function make_sites(motif) {
     th.appendChild(divcp);
     if (nopad) {
       th.className = "nopad";
+    }
+    if (tag_class) {
+      th.className += " " + tag_class;
     }
     row.appendChild(th);
   }
@@ -299,7 +299,7 @@ function make_sites(motif) {
   rhead = thead.insertRow(thead.rows.length);
   add_site_header(rhead, "", true);
   add_site_header(rhead, "Name", false, "pop_seq_name");
-  add_site_header(rhead, "Strand", false, "pop_site_strand");
+  add_site_header(rhead, "Strand", false, "pop_site_strand", "site_strand_title");
   add_site_header(rhead, "Start", false, "pop_site_start");
   add_site_header(rhead, make_pv_text(), false, "pop_site_pvalue");
   add_site_header(rhead, "", false);
@@ -343,39 +343,45 @@ function make_motif_table_entry(row, alphabet, ordinal, motif, colw) {
     } else {
       pspm = new Pspm(motif["pwm"]);
       preview = make_logo(alphabet, pspm);
-      preview_rc = make_logo(alphabet, pspm, true, 0, "logo_rc");
       motif["preview_logo"] = preview;
-      motif["preview_logo_rc"] = preview_rc;
+      if (alphabet.is_dna()) {
+        preview_rc = make_logo(alphabet, pspm, true, 0, "logo_rc");
+        motif["preview_logo_rc"] = preview_rc;
+      }
     }
-    btn_plus = document.createElement("div");
-    btn_plus.appendChild(document.createTextNode("+"));
-    btn_plus.className = "preview_btn plus";
-    btn_plus.tabIndex = "0";
-    btn_plus.addEventListener("click", action_btn_rc, false);
-    btn_plus.addEventListener("keydown", action_btn_rc, false);
-    btn_minus = document.createElement("div");
-    btn_minus.appendChild(document.createTextNode("-"));
-    btn_minus.className = "preview_btn minus";
-    btn_minus.tabIndex = "0";
-    btn_minus.addEventListener("click", action_btn_rc, false);
-    btn_minus.addEventListener("keydown", action_btn_rc, false);
-    btn_box = document.createElement("div");
-    btn_box.className = "preview_btn_box";
-    btn_box.appendChild(btn_plus);
-    btn_box.appendChild(btn_minus);
+    if (preview_rc) {
+      btn_plus = document.createElement("div");
+      btn_plus.appendChild(document.createTextNode("+"));
+      btn_plus.className = "preview_btn plus";
+      btn_plus.tabIndex = "0";
+      btn_plus.addEventListener("click", action_btn_rc, false);
+      btn_plus.addEventListener("keydown", action_btn_rc, false);
+      btn_minus = document.createElement("div");
+      btn_minus.appendChild(document.createTextNode("-"));
+      btn_minus.className = "preview_btn minus";
+      btn_minus.tabIndex = "0";
+      btn_minus.addEventListener("click", action_btn_rc, false);
+      btn_minus.addEventListener("keydown", action_btn_rc, false);
+      btn_box = document.createElement("div");
+      btn_box.className = "preview_btn_box";
+      btn_box.appendChild(btn_plus);
+      btn_box.appendChild(btn_minus);
+    }
     logo_box = document.createElement("div");
     logo_box.className = "preview_logo_box";
     logo_box.appendChild(preview);
-    logo_box.appendChild(preview_rc);
+    if (preview_rc) logo_box.appendChild(preview_rc);
     box = document.createElement("div");
     box.className = "preview_box";
-    box.appendChild(btn_box);
+    if (preview_rc) box.appendChild(btn_box);
     box.appendChild(logo_box);
-    if (motif["rc"]) {
-      btn_minus.className += " active";
-      logo_box.className += " show_rc_logo";
-    } else {
-      btn_plus.className += " active";
+    if (preview_rc) {
+      if (motif["rc"]) {
+        btn_minus.className += " active";
+        logo_box.className += " show_rc_logo";
+      } else {
+        btn_plus.className += " active";
+      }
     }
     return box;
   }
@@ -392,11 +398,11 @@ function make_motif_table_entry(row, alphabet, ordinal, motif, colw) {
   add_text_cell(row, motif["len"], "motif_width");
   add_cell(row, make_sym_btn("\u21A7", "Show more information.", 
         action_show_more), "motif_more");
-  add_cell(row, make_sym_btn("\u21E2", 
-        "Submit the motif to another MEME Suite program.", action_show_outpop), 
+  add_cell(row, 
+      make_sym_btn("\u21E2", 
+        "Submit the motif to another MEME Suite program or download it.",
+        action_show_outpop), 
       "motif_submit");
-  add_cell(row, make_sym_btn("\u27F1", "Download the motif in various forms.", 
-        action_show_outpop), "motif_download");
   if (colw) {
     for (c = 0; c < row.cells.length; c++) {
       row.cells[c].style.minWidth = colw[c] + "px";
@@ -423,8 +429,7 @@ function make_motifs_table(alphabet, start_ordinal, motifs, colw) {
   add_text_header_cell(row, "Sites", "pop_sites", "motif_nsites");
   add_text_header_cell(row, "Width", "pop_width", "motif_width");
   add_text_header_cell(row, "More", "pop_more", "motif_more");
-  add_text_header_cell(row, "Submit", "pop_submit", "motif_submit");
-  add_text_header_cell(row, "Download", "pop_download", "motif_download");
+  add_text_header_cell(row, "Submit/Download", "pop_submit_dl", "motif_submit");
 
 
   for (i = 0; i < motifs.length; i++) {
@@ -435,10 +440,10 @@ function make_motifs_table(alphabet, start_ordinal, motifs, colw) {
   return tbl;
 }
 
-function make_expanded_motif(alphabet, ordinal, motif, less_x, submit_x, download_x) {
+function make_expanded_motif(alphabet, ordinal, motif, less_x, submit_x) {
   "use strict";
   var box, pspm, logo_box, large_logo, large_logo_rc, tab_logo, tab_logo_rc;
-  var btn, offset;
+  var btn, offset, norc;
 
   box = clone_template("tmpl_motif_expanded");
   box.data_motif = motif;
@@ -454,12 +459,17 @@ function make_expanded_motif(alphabet, ordinal, motif, less_x, submit_x, downloa
   } else {
     large_logo = make_large_logo(alphabet, pspm, false, 0);
     motif["large_logo"] = large_logo;
-    large_logo_rc = make_large_logo(alphabet, pspm, true, 0, "logo_rc");
-    motif["large_logo_rc"] = large_logo_rc;
+    if (alphabet.is_dna()) {
+      large_logo_rc = make_large_logo(alphabet, pspm, true, 0, "logo_rc");
+      motif["large_logo_rc"] = large_logo_rc;
+    }
   }
+  norc = (large_logo_rc == null);
+  toggle_class(box, "norc", norc);
+
   logo_box = find_child(box, "tvar_logo");
   logo_box.appendChild(large_logo);
-  logo_box.appendChild(large_logo_rc);
+  if (large_logo_rc) logo_box.appendChild(large_logo_rc);
   toggle_class(logo_box, "show_rc_logo", motif["rc"]);
 
   tab_logo = find_child(box, "tvar_tab");
@@ -475,19 +485,12 @@ function make_expanded_motif(alphabet, ordinal, motif, less_x, submit_x, downloa
 
   set_tvar(box, "tvar_ordinal", ordinal); 
   set_tvar(box, "tvar_evalue", motif["evalue"]);
-  set_hvar(box, "hvar_evalue", "pop_ev");
   set_tvar(box, "tvar_width", motif["len"]);
-  set_hvar(box, "hvar_width", "pop_width");
   set_tvar(box, "tvar_site_count", motif["nsites"]);
-  set_hvar(box, "hvar_site_count", "pop_sites");
   set_tvar(box, "tvar_llr", motif["llr"]);
-  set_hvar(box, "hvar_llr", "pop_llr");
   set_tvar(box, "tvar_ic", motif["ic"]);
-  set_hvar(box, "hvar_ic", "pop_ic");
   set_tvar(box, "tvar_re", motif["re"]);
-  set_hvar(box, "hvar_re", "pop_re");
   set_tvar(box, "tvar_bt", motif["bt"]);
-  set_hvar(box, "hvar_bt", "pop_bt");
   set_tvar(box, "tvar_sites", make_sites(motif));
 
   offset = 32; // 1* 5px padding + 2 * 10px padding + 2 * 2px border + 3px ??
@@ -498,10 +501,6 @@ function make_expanded_motif(alphabet, ordinal, motif, less_x, submit_x, downloa
   btn.addEventListener('keydown', action_show_less, false);
   btn = find_child(box, "tvar_submit");
   btn.style.left = (submit_x - offset) + "px";
-  btn.addEventListener('click', action_show_outpop, false);
-  btn.addEventListener('keydown', action_show_outpop, false);
-  btn = find_child(box, "tvar_download");
-  btn.style.left = (download_x - offset) + "px";
   btn.addEventListener('click', action_show_outpop, false);
   btn.addEventListener('keydown', action_show_outpop, false);
   return box;
@@ -563,7 +562,6 @@ function make_motifs() {
   row = tbl.tBodies[0].rows[0];
   container.data_more_x = coords(find_child(find_child(row, "motif_more"), "sym_btn"))[0];
   container.data_submit_x = coords(find_child(find_child(row, "motif_submit"), "sym_btn"))[0];
-  container.data_download_x = coords(find_child(find_child(row, "motif_download"), "sym_btn"))[0];
 
   draw_on_screen();
 }
@@ -621,13 +619,14 @@ function append_blocks_entries(tbody, seq_index, count) {
   var i, end, j;
   var max_pvalue, max_block_height, max_seq_len, sequences, alphabet;
   var sequence, sites, scans, scan, scan_sites;
-  var container, plus, minus, rule, row;
+  var container, plus, minus, rule, row, show_strands;
   // define some constants
   max_pvalue = 1e-10;
   max_block_height = 12;
   max_seq_len = data["sequence_db"]["max_length"];
   sequences = data["sequence_db"]["sequences"];
   scans = data["scan"];
+  show_strands = data["alphabet"]["strands"];
   alphabet = new Alphabet(data["alphabet"]["symbols"], data["alphabet"]["freqs"]);
   // determine how many to load
   end = Math.min(seq_index + count, sequences.length);
@@ -641,14 +640,18 @@ function append_blocks_entries(tbody, seq_index, count) {
     // make the containers for the block diagram
     container = document.createElement("div");
     container.className = "block_container";
-    plus = document.createElement("div");
-    plus.appendChild(document.createTextNode("+"));
-    plus.className = "block_plus_sym";
-    container.appendChild(plus);
-    minus = document.createElement("div");
-    minus.appendChild(document.createTextNode("-"));
-    minus.className = "block_minus_sym";
-    container.appendChild(minus);
+    if (show_strands != "none") {
+      plus = document.createElement("div");
+      plus.appendChild(document.createTextNode("+"));
+      plus.className = "block_plus_sym";
+      container.appendChild(plus);
+      if (show_strands == "both") {
+        minus = document.createElement("div");
+        minus.appendChild(document.createTextNode("-"));
+        minus.className = "block_minus_sym";
+        container.appendChild(minus);
+      }
+    }
     rule = document.createElement("div");
     rule.className = "block_rule";
     rule.style.width = ((sequence["length"] / max_seq_len) * 100) + "%";
@@ -899,11 +902,13 @@ function update_outpop_motif(index) {
   canvas = $("outpop_logo");
   canvas.width = canvas.width; // clear canvas
   draw_logo_on_canvas(logo, canvas, false);
-  pspm.reverse_complement(alphabet);
-  logo = new Logo(alphabet, "");
-  canvas = $("outpop_logo_rc");
-  canvas.width = canvas.width; // clear canvas
-  draw_logo_on_canvas(logo, canvas, false);
+  if (alphabet.is_dna()) {
+    pspm.reverse_complement(alphabet);
+    logo = new Logo(alphabet, "");
+    canvas = $("outpop_logo_rc");
+    canvas.width = canvas.width; // clear canvas
+    draw_logo_on_canvas(logo, canvas, false);
+  }
   num = $("outpop_num");
   num.innerHTML = "";
   num.appendChild(document.createTextNode("" + (index + 1)));
@@ -955,7 +960,7 @@ function action_show_more(e) {
   // make a expanded motif
   motif["expanded"] = true;
   expanded_motif = make_expanded_motif(alphabet, ordinal, motif, 
-      container.data_more_x, container.data_submit_x, container.data_download_x);
+      container.data_more_x, container.data_submit_x);
   // now determine how to place it
   if (tbody.rows.length === 1) {
     // only us in the table so the table can be replaced
@@ -1112,6 +1117,8 @@ function action_show_outpop(e) {
     format_list.addEventListener("change", action_outpop_format, false);
   }
   var node;
+  // store the focused element
+  action_hide_outpop.last_active = document.activeElement;
   if (!e) e = window.event;
   if (e.type === "keydown") {
     if (e.keyCode !== 13 && e.keyCode !== 32) {
@@ -1127,13 +1134,6 @@ function action_show_outpop(e) {
     init();
     action_show_outpop.ready = true;
   }
-  // set the tab based on the type of the button pressed
-  if (/\btvar_download\b/.test(this.className)) {
-    
-  } else if (/\btvar_submit\b/.test(this.className)) {
-  
-  }
-
   // load the motif logo
   node = this;
   do {
@@ -1158,6 +1158,9 @@ function action_hide_outpop(e) {
   }
   $("download").style.display = "none";
   $("grey_out_page").style.display = "none";
+  if (typeof action_hide_outpop.last_active !== "undefined") {
+    action_hide_outpop.last_active.focus();
+  }
 }
 
 function action_outpop_next(e) {
