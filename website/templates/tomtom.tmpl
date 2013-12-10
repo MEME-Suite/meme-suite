@@ -20,6 +20,22 @@
   </head>
   <body>
     <!--{help/}-->
+    <!-- Help Popups -->
+    <div class="pop_content" id="pop_query_motifs">
+      <p>TOMTOM will compare each of the query motifs to each of
+	the target motifs.  If you enter a single motif your job
+	will run immediately, otherwise you must also enter your
+	email address and your job will be submitted like other MEME Suite jobs.
+      </p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_target_motifs">
+      <p>TOMTOM will compare each of the query motifs to each of
+	the target motifs.
+      </p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <div class="content_box">
       <!--{header}-->
       <p>
@@ -41,7 +57,7 @@
           <!--{query_motifs}-->
           <!--{prefix}-->query_motifs<!--{/prefix}-->
           <!--{title}-->Input query motifs<!--{/title}-->
-          <!--{subtitle}-->Enter a few motifs you wish to find<!--{/subtitle}-->
+          <!--{subtitle}-->Enter the motif(s) to compare to known motifs.<!--{/subtitle}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{default}-->TEXT<!--{/default}-->
           <!--{/query_motifs}-->
@@ -56,7 +72,7 @@
           <!--{target_motifs}-->
           <!--{prefix}-->target_motifs<!--{/prefix}-->
           <!--{title}-->Select target motifs<!--{/title}-->
-          <!--{subtitle}-->Choose the motifs you wish to search<!--{/subtitle}-->
+          <!--{subtitle}-->Choose a <a href="../db/motifs">motif database</a> or upload motifs to compare with.<!--{/subtitle}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{default}-->DATABASE<!--{/default}-->
           <!--{enable_db/}-->
