@@ -85,12 +85,14 @@ public class ComponentMotifs extends PageComponent {
 
   public HTMLSub getComponent(String embedMotifs) {
     boolean selectFirstDB = false;
+    DefaultOption defaultOption = this.defaultOption;
     HTMLSub motifs = tmplMotifs.getSubtemplate("component").toSub();
     motifs.set("prefix", prefix);
     if (title != null) motifs.set("title", title);
     if (subtitle != null) motifs.set("subtitle", subtitle);
     if (embedMotifs != null) {
       motifs.getSub("embed_section").set("prefix", prefix).set("data", embedMotifs);
+      defaultOption = DefaultOption.EMBED;
     } else {
       motifs.empty("embed_option");
       motifs.empty("embed_section");

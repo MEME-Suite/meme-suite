@@ -12,6 +12,8 @@ import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import java.io.*;
 import java.util.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import javax.activation.DataSource;
 import javax.servlet.*;
@@ -30,6 +32,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
   private ComponentAdvancedOptions advBtn;
   private ComponentSubmitReset submitReset;
   private ComponentFooter footer;
+  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.servlets.tomtom");
   
   protected class Data extends SubmitJob.JobData {
     public String email;
@@ -152,7 +155,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
         jobDetails.getHelp(), advBtn.getHelp(),
         submitReset.getHelp(), footer.getHelp()});
     main.set("header", header.getComponent());
-    main.set("query_motifs", query.getComponent());
+    main.set("query_motifs", query.getComponent(request.getParameter("embed_motifs")));
     main.set("target_motifs", target.getComponent());
     main.set("job_details", jobDetails.getComponent());
     main.set("advanced_options", advBtn.getComponent());
@@ -168,29 +171,35 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     FileCoord namer = new FileCoord();
     FileCoord.Name queryName = namer.createName("query_motifs");
     FileCoord.Name targetName = namer.createName("target_motifs");
+    boolean error = true; // detect errors
     Data data = new Data();
-    // get the job details
-    data.email = jobDetails.getEmail(request, feedback);
-    data.description = jobDetails.getDescription(request);
-    // get the query motifs
-    data.queryMotifs =  (MotifDataSource)query.getMotifs(queryName, request, feedback);
-    // get the target motifs
-    data.targetMotifs =  target.getMotifs(targetName, request, feedback);
-    // get the comparison function
-    data.comparisonFunction = paramChoice(request, "comparison_function", "pearson", "ed", "sandelin");
-    // get the cut-off threshold
-    data.isEvalueThreshold = paramBool(request, "thresh_type");
-    data.threshold = paramNumber(feedback,
-        (data.isEvalueThreshold ? "E-value threshold" : "q-value threshold"),
-        request, "thresh", 0.0,
-        (data.isEvalueThreshold ? null : 1.0 - Math.ulp(1.0)), //don't allow q-value of 1 because it's silly
-        (data.isEvalueThreshold ? 10 : 0.1));
-    // should overlaps be ignored or included in scoring?
-    data.completeScoring = paramBool(request, "complete_scoring");
-    // decide if the job should be sent to Opal
-    data.sendToOpal = true; //TODO implement running instantly
-    data.motifIds = Collections.emptyList();
-    data.motifIndexes = Collections.emptyList();
+    try {
+      // get the job details
+      data.email = jobDetails.getEmail(request, feedback);
+      data.description = jobDetails.getDescription(request);
+      // get the query motifs
+      data.queryMotifs =  (MotifDataSource)query.getMotifs(queryName, request, feedback);
+      // get the target motifs
+      data.targetMotifs =  target.getMotifs(targetName, request, feedback);
+      // get the comparison function
+      data.comparisonFunction = paramChoice(request, "comparison_function", "pearson", "ed", "sandelin");
+      // get the cut-off threshold
+      data.isEvalueThreshold = paramBool(request, "thresh_type");
+      data.threshold = paramNumber(feedback,
+          (data.isEvalueThreshold ? "E-value threshold" : "q-value threshold"),
+          request, "thresh", 0.0,
+          (data.isEvalueThreshold ? null : 1.0 - Math.ulp(1.0)), //don't allow q-value of 1 because it's silly
+          (data.isEvalueThreshold ? 10 : 0.1));
+      // should overlaps be ignored or included in scoring?
+      data.completeScoring = paramBool(request, "complete_scoring");
+      // decide if the job should be sent to Opal
+      data.sendToOpal = true; //TODO implement running instantly
+      data.motifIds = Collections.emptyList();
+      data.motifIndexes = Collections.emptyList();
+      error = false;
+    } finally {
+      if (error) data.cleanUp();
+    }
     return data;
   }
 }

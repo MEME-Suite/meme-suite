@@ -12,6 +12,11 @@
   </listener>
 
   <servlet>
+    <servlet-name>ActionRequest</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.ActionRequest</servlet-class>
+  </servlet>
+
+  <servlet>
     <servlet-name>SubmitMemeJob</servlet-name>
     <servlet-class>au.edu.uq.imb.memesuite.servlet.Meme</servlet-class>
     <multipart-config>
@@ -177,6 +182,12 @@
 
   <!-- Note: All <servlet> elements MUST be grouped together and
         placed IN FRONT of the <servlet-mapping> elements -->
+
+  <!-- pretend to be a CGI script to maintain backwards compatibility -->
+  <servlet-mapping>
+    <servlet-name>ActionRequest</servlet-name>
+    <url-pattern>/cgi-bin/meme_request.cgi</url-pattern>
+  </servlet-mapping>
 
   <servlet-mapping>
     <servlet-name>SubmitMemeJob</servlet-name>
