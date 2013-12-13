@@ -10,7 +10,6 @@
 
 ------------------------------------------------------------------------ */
 
-
 /* ---------------------------- Includes ------------------------------- */
 #include <ctype.h>
 #include <errno.h>
@@ -40,7 +39,36 @@
 
 #include "ceqlogo.h"
 
+/* ----------------------- Global Types -------------------------------- */
 
+/** Set of logo line specific parameters */
+typedef struct {
+  MATRIX_T* mat;      /* PWM of the logo */
+  ALPH_T    alphabet; /* Alphabet used by the PWM */
+  int       snum;     /* Number of samples the PWM is derived from. Can be 0 */
+  int       ltrim;    /* Number of positions from the left to display trimmed */
+  int       rtrim;   /* Number of positions from the right to display trimmed */
+  int       shift;    /* horizontal shift of a logo line */
+  char*     label;    /* label for the logo line */
+} LP_LINE_T;
+
+/** Set of general logo parameters that get replaced within the template file*/
+typedef struct {
+  int             initialized;   /* Flag that the parameters are initialized */
+  int             is_nucleotide; /* Nucleotide or amino acid logo */
+  int             is_reversecomp;/* Reverse complement or normal logo */
+  char**          names;         /* parameter names */
+  char**          values;        /* parameter values */
+  int             p_num;         /* number of parameters (names, values) */
+  LP_LINE_T*      lines;         /* logo line specific parameters */
+  int             l_num;         /* number of logo lines */
+} LP_PARAMS_T;
+
+/** Describes a letter and its height within the letter stack of a logo */
+typedef struct {
+  double height;
+  char   letter;
+} LSTACK_T;
 
 /* ----------------------- Global Constants ---------------------------- */
 /* Path to the template file */
@@ -55,40 +83,7 @@
 /* Flags to pass to convert when a modern version of Ghostscript is unavaliable */
 #define CONVERT_FLAGS ""
 
-/* ----------------------- Global Types -------------------------------- */
-
-/** Set of logo line specific parameters */
-typedef struct
-{
-  MATRIX_T* mat;      /* PWM of the logo */
-  ALPH_T    alphabet; /* Alphabet used by the PWM */
-  int       snum;     /* Number of samples the PWM is derived from. Can be 0 */
-  int       ltrim;    /* Number of positions from the left to display trimmed */
-  int       rtrim;   /* Number of positions from the right to display trimmed */
-  int       shift;    /* horizontal shift of a logo line */
-  char*     label;    /* label for the logo line */
-} LP_LINE_T;
-
-/** Set of general logo parameters that get replaced within the template file*/
-typedef struct
-{
-  int             initialized;   /* Flag that the parameters are initialized */
-  int             is_nucleotide; /* Nucleotide or amino acid logo */
-  int             is_reversecomp;/* Reverse complement or normal logo */
-  char**          names;         /* parameter names */
-  char**          values;        /* parameter values */
-  int             p_num;         /* number of parameters (names, values) */
-  LP_LINE_T*      lines;         /* logo line specific parameters */
-  int             l_num;         /* number of logo lines */
-} LP_PARAMS_T;
-
-/** Describes a letter and its heigth within the letter stack of a logo */
-typedef struct lstack_t {
-  double height;
-  char   letter;
-} LSTACK_T;
-
-/* -------------------------- Testing Local Variables -------------------------- */
+/* -------------------------- Global Variables -------------------------- */
 /* Number of failed tests. */
 static int T_failed;
 
@@ -97,6 +92,9 @@ static int T_counter;
 
 /* Level of verbosity 0..3 */
 static int T_verbose = 1;
+
+/* Number of open files */
+static size_t F_counter = 0;
 
 /* ------------------------- Testing Functions -------------------------- */
 
@@ -355,7 +353,7 @@ static char *STR_append(char **str, char* append) {
 }
 
 /*
-  Description   : Tests the functions of the module.
+  Description   : Tests the string functions.
 */
 static void STR_test() {
   T_start();
@@ -376,9 +374,6 @@ static void STR_test() {
   }
   T_end();
 }
-
-/* -------------------------- File Access Variables -------------------------- */
-static size_t F_counter = 0;
 
 /* ------------------------- File Access Functions -------------------------- */
 
@@ -447,7 +442,7 @@ static int F_check() {
 }
 
 /*
-  Description   : Tests the functions of the module.
+  Description   : Tests the file functions.
 */
 static void F_test() {
   T_start();
@@ -528,17 +523,14 @@ static void _E_system(char* format, ...) {
 }
 
 /*
-  Description   : Tests the functions of the module.
+  Description   : Tests the error functions.
 */
 static void E_test() {
   T_start();
   T_end();
 }
 
-/* ----------------------- Logo Params -----------------------------
-
-  Module name   : logoparam.c
-  Module prefix : LP_
+/* ----------------------- Logo Params Functions -----------------------------
 
   Description: Describes the parameters of logo. Two types of parameters
     are distinguished. General parameters which concern the entire logo/diagram
@@ -806,8 +798,6 @@ static LP_PARAMS_T* LP_create() {
   return params;
 }
 
-/*.......................................................................*/
-
 /*
   Description   : Frees a parameter set.
   Parameter     :
@@ -859,8 +849,6 @@ static LP_LINE_T* LP_get_line(LP_PARAMS_T* params, int line) {
     E_system("Invalid line number %d!\n", line);
   return(&(params->lines[line]));
 }
-
-/*.......................................................................*/
 
 /*
   Description   : Getter for the parameters of the last logo line.
@@ -1391,7 +1379,7 @@ static void LP_file_replace(LP_PARAMS_T* params, FILE *fin, FILE *fout, size_t l
 }
 
 /*
-  Description   : Tests the functions of the module.
+  Description   : Tests the logo params functions.
 */
 static void LP_test() {
   T_start();
@@ -1471,10 +1459,7 @@ static void LP_test() {
 }
 
 
-/* ----------------------- Implementation -----------------------------
-
-  Module name   : lstack.c
-  Module prefix : LS_
+/* ----------------------- Letter Stack Functions ----------------------------
 
   Description: Implements a letter stack to generate a logo.
                The stack is calculated on base of a Position Weight Matrix
@@ -1521,8 +1506,6 @@ static void LP_test() {
 
 */
 
-/* ------------------------- Global Functions -------------------------- */
-
 /*
   Description   : Creates a letter stack data structure.
                   Don't forget to free the letter stack: LS_free().
@@ -1538,8 +1521,6 @@ static void LP_test() {
 static LSTACK_T* LS_create(size_t size) {
   return( (LSTACK_T*)mymalloc(sizeof(LSTACK_T)*size) );
 }
-
-/*.......................................................................*/
 
 /*
   Description   : Frees the letter stack.
@@ -1711,7 +1692,7 @@ static void LS_calc(int row, size_t n, MATRIX_T* mat, ALPH_T alphabet,
 }
 
 /*
-  Description   : Tests the functions of the module.
+  Description   : Tests the letter stack functions.
 */
 static void LS_test() {
   T_start();
@@ -1743,6 +1724,8 @@ static void LS_test() {
   }
   T_end();
 }
+
+/* ------------------------- SVG Output Functions ------------------------- */
 
 /*
   Description   : Getter for a DNA symbol color.
@@ -2042,6 +2025,8 @@ static void SVG_test() {
   T_end();
 }
 
+/* ------------------------- EPS Output Functions ------------------------- */
+
 /*
   Description   : Initializes the calculation of a logo in EPS format.
                   EPS_exit() must be called later.
@@ -2243,6 +2228,8 @@ static void EPS_test() {
   T_start();
   T_end();
 }
+
+/* ------------------------- CeqLogo Functions ------------------------- */
 
 /*
   Description   : Initializes the calculation of a logo.
@@ -2500,7 +2487,7 @@ void CL_create1(
 }
 
 /*
-  Description   : Tests the functions of the module.
+  Description   : Tests the functions of ceqlogo.
 */
 static void CL_test() {
   T_start();
