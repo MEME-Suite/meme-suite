@@ -57,9 +57,7 @@ typedef struct {
   int             initialized;   /* Flag that the parameters are initialized */
   int             is_nucleotide; /* Nucleotide or amino acid logo */
   int             is_reversecomp;/* Reverse complement or normal logo */
-  char**          names;         /* parameter names */
-  char**          values;        /* parameter values */
-  int             p_num;         /* number of parameters (names, values) */
+  RBTREE_T*       tokens;
   LP_LINE_T*      lines;         /* logo line specific parameters */
   int             l_num;         /* number of logo lines */
 } LP_PARAMS_T;
@@ -666,112 +664,6 @@ static char* LP_AAcolordict() {
 }
 
 /*
-  Description   : Initializes a parameter. Note that the parameter name and
-                  value are copied.
-  Parameter     :
-    params      : Parameter set.
-    index       : Index of the parameter to init.
-    name        : Parameter name.
-    value       : Parameter value.
-  Example       :
-    LOP_PARAMS_T* params = LP_create();
-      LP_init(params, 0, "TICBITS", "3.14");
-    LP_free(params);
-*/
-static void LP_init(LP_PARAMS_T* params, int index, char* name, char *value) {
-  assert(index < params->p_num);
-  params->names[index]  = STR_copy(name);
-  params->values[index] = STR_copy(value);
-}
-
-/*
-  Description   : Initializes the entire set of parameters with default values.
-                The following parametes are initialized:
-
-                $CREATOR : Description string of output creator        
-                $CREATIONDATE : Date of creation  
-                $LOGOTYPE : Type of logo: NN, NA       
-                $LOGOHEIGHT : Hight in cm    
-                $LOGOWIDTH  : Width in cm    
-                $FONTSIZE   : Font size for labels    
-                $TITLEFONTSIZE : Font size for title 
-                $SMALLFONTSIZE  : Font size for fineprint
-                $TOPMARGIN  : Top margin in cm    
-                $BOTTOMMARGIN : Bottom margin in cm  
-                $FINEPRINT : Fine print, any text you like     
-                $YAXIS     : Toggles y-axis: "true" or "false"     
-                $YAXISLABEL  : Label for y-axis   
-                $XAXISLABEL  : Label for x-axis   
-                $TITLE : Label for title         
-                $SSC : Toggles small sample correction : "true" or "false"
-                $ERRBAR : Toggles error bars:  "true" or "false"        
-                $ERRORBARFRACTION : Length of error bars [0..1]
-                $SHOWINGBOX : Toggles box around logo letters:  "true" or "false"    
-                $BARBITS : Max. Bits on y-axis (e.g. "2.0" or "4.3.")        
-                $TICBITS : Tics on y-axis       
-                $COLORDEF : Colordefintion table (only EPS)      
-                $COLORDICT : Color dictionary (only EPS)     
-                $SHOWENDS : Toggles end descr. of x-axis:  "true" or "false"     
-                $NUMBERING  : Toggles numbering of x-axis:  "true" or "false"    
-                $OUTLINE : Toggles outlining of logo letters:  "true" or "false"        
-                $CHARSPERLINE : Letter stacks per line. Don't touch this.   
-                $BOUNDINGHEIGHT : Bounding box around logo. Don't touch this.
-                $BOUNDINGWIDTH  : Bounding box around logo. Don't touch this.
-                $LOGOLINEHEIGHT : Hight of a logo line. Don't touch this.
-                $DATA  : Letter stack data. Don't touch this.         
-                $FORMAT : EPS or SVG        
-    
-  Parameter     :
-    params      : Parameter set.
-  Return Values :
-    params      : Parameter set will be modified.
-  Example       :
-    LP_init_all(params);
-*/  
-static void LP_init_all(LP_PARAMS_T* params) {
-  int n = 0;
-  /* CAVEAT: Increase number of parameters in LP_create()
-     when adding parameters to the following list and also
-     adapt the assert statement at the end of the list. */
-  LP_init(params, n++, "$CREATOR",             "Ceqlogo");
-  LP_init(params, n++, "$CREATIONDATE",        STR_time("%d.%m.%y %H:%M:%S"));
-  LP_init(params, n++, "$LOGOTYPE",            "NA");              /* NA, AA */
-  LP_init(params, n++, "$LOGOHEIGHT",          "20");              /* in cm */
-  LP_init(params, n++, "$LOGOWIDTH",           "20");              /* in cm */
-  LP_init(params, n++, "$FONTSIZE",            "12");              /* in pts */
-  LP_init(params, n++, "$TITLEFONTSIZE",       "12");              /* in pts */
-  LP_init(params, n++, "$SMALLFONTSIZE",       "6");               /* in pts */
-  LP_init(params, n++, "$TOPMARGIN",           "0.9");             /* in cm */
-  LP_init(params, n++, "$BOTTOMMARGIN",        "0.9");             /* in cm */
-  LP_init(params, n++, "$FINEPRINT",           STR_time("CEQLOGO %d.%m.%y %H:%M"));
-  LP_init(params, n++, "$YAXIS",               "true");
-  LP_init(params, n++, "$YAXISLABEL",          "bits");
-  LP_init(params, n++, "$XAXISLABEL",          "Position");
-  LP_init(params, n++, "$TITLE",               "Logo");
-  LP_init(params, n++, "$SSC",                 "true");
-  LP_init(params, n++, "$ERRBAR",              "true");             /* curr. only EPS */
-  LP_init(params, n++, "$ERRORBARFRACTION",    "1.0");              /* curr. only EPS */
-  LP_init(params, n++, "$SHOWINGBOX",          "false");
-  LP_init(params, n++, "$BARBITS",             "4.3");              /* 2.0, 4.3 */
-  LP_init(params, n++, "$TICBITS",             "1");                /* curr. only EPS */
-  LP_init(params, n++, "$COLORDEF",            LP_colordef());      /* only EPS */
-  LP_init(params, n++, "$COLORDICT",           LP_DNAcolordict());  /* only EPS */
-  LP_init(params, n++, "$SHOWENDS",            "false");            /* curr. only EPS */
-  LP_init(params, n++, "$NUMBERING",           "true");             /* x-axis numbering */
-  LP_init(params, n++, "$OUTLINE",             "false");            /* letters outlined */
-  LP_init(params, n++, "$CHARSPERLINE",        "");                 /* calculated */
-  LP_init(params, n++, "$BOUNDINGHEIGHT",      "");                 /* calculated */
-  LP_init(params, n++, "$BOUNDINGWIDTH",       "");                 /* calculated */
-  LP_init(params, n++, "$LOGOLINEHEIGHT",      "");                 /* calculated */
-  LP_init(params, n++, "$DATA",                "");                 /* calculated, stack data */
-  LP_init(params, n++, "$FORMAT",              "EPS");              /* output format EPS,SVG */
-  params->is_reversecomp = FALSE;                                   /* initilize reverse complement to false,
-                                                                       this is only really used for the
-                                                                       command line version */
-  assert(n == params->p_num);  /* last index must match param. number! See LP_create() */
-}
-
-/*
   Description   : Creates a and inits the parameter set.
   Return Values :
     function    : Pointer to the created parameter set. Must be freed!
@@ -784,16 +676,76 @@ static LP_PARAMS_T* LP_create() {
 
   params->initialized   = 0;
   params->is_nucleotide = 1;
-  params->is_reversecomp = 0;
-
-  params->p_num         = 32;
-  params->names         = (char**)mymalloc(sizeof(char*)*params->p_num);
-  params->values        = (char**)mymalloc(sizeof(char*)*params->p_num);
+  params->is_reversecomp = FALSE;
 
   params->l_num         = 0;
   params->lines         = NULL;
-
-  LP_init_all(params);
+                                                    
+  params->tokens = rbtree_create(rbtree_strcmp, NULL, NULL, rbtree_strcpy, free);
+  // Description string of output creator        
+  rbtree_put(params->tokens, "$CREATOR", "Ceqlogo");
+  // Date of creation
+  rbtree_put(params->tokens, "$CREATIONDATE", STR_time("%d.%m.%y %H:%M:%S"));
+  // Type of logo: NN, NA
+  rbtree_put(params->tokens, "$LOGOTYPE", "NA");
+  // Height in cm
+  rbtree_put(params->tokens, "$LOGOHEIGHT", "20");
+  // Width in cm
+  rbtree_put(params->tokens, "$LOGOWIDTH", "20");
+  // Font size for labels (in pts)
+  rbtree_put(params->tokens, "$FONTSIZE", "12");
+  // Font size for title (in pts)
+  rbtree_put(params->tokens, "$TITLEFONTSIZE", "12");
+  // Font size for fineprint (in pts)
+  rbtree_put(params->tokens, "$SMALLFONTSIZE", "6");
+  // Top margin in cm
+  rbtree_put(params->tokens, "$TOPMARGIN", "0.9");
+  // Bottom margin in cm
+  rbtree_put(params->tokens, "$BOTTOMMARGIN", "0.9");
+  // Fine print, any text you like
+  rbtree_put(params->tokens, "$FINEPRINT", STR_time("CEQLOGO %d.%m.%y %H:%M"));
+  // Toggles y-axis: "true" or "false"
+  rbtree_put(params->tokens, "$YAXIS", "true");
+  // Label for y-axis
+  rbtree_put(params->tokens, "$YAXISLABEL", "bits");
+  // Label for x-axis
+  rbtree_put(params->tokens, "$XAXISLABEL", "Position");
+  // Label for title
+  rbtree_put(params->tokens, "$TITLE", "Logo");
+  // Toggles small sample correction : "true" or "false"
+  rbtree_put(params->tokens, "$SSC", "true");
+  // Toggles error bars:  "true" or "false" (EPS only)
+  rbtree_put(params->tokens, "$ERRBAR", "true");
+  // Length of error bars [0..1] (EPS only)
+  rbtree_put(params->tokens, "$ERRORBARFRACTION", "1.0");
+  // Toggles box around logo letters:  "true" or "false"
+  rbtree_put(params->tokens, "$SHOWINGBOX", "false");
+  // Max. Bits on y-axis (e.g. "2.0" or "4.3.")
+  rbtree_put(params->tokens, "$BARBITS", "4.3");
+  // Tics on y-axis (EPS only)
+  rbtree_put(params->tokens, "$TICBITS", "1");
+  // Colordefintion table (only EPS)
+  rbtree_put(params->tokens, "$COLORDEF", LP_colordef());
+  // Color dictionary (only EPS)
+  rbtree_put(params->tokens, "$COLORDICT", LP_DNAcolordict());
+  // Toggles end descr. of x-axis:  "true" or "false" (only EPS)
+  rbtree_put(params->tokens, "$SHOWENDS", "false");
+  // Toggles numbering of x-axis:  "true" or "false"
+  rbtree_put(params->tokens, "$NUMBERING", "true");
+  // Toggles outlining of logo letters:  "true" or "false"
+  rbtree_put(params->tokens, "$OUTLINE", "false");
+  // Letter stacks per line. This is calculated.
+  rbtree_put(params->tokens, "$CHARSPERLINE", "");
+  // Bounding box around logo. This is calculated.
+  rbtree_put(params->tokens, "$BOUNDINGHEIGHT", "");
+  // Bounding box around logo. This is calculated.
+  rbtree_put(params->tokens, "$BOUNDINGWIDTH", "");
+  // Hight of a logo line. This is calculated.
+  rbtree_put(params->tokens, "$LOGOLINEHEIGHT", "");
+  // Letter stack data. This is calculated.
+  rbtree_put(params->tokens, "$DATA", "");
+  // EPS or SVG
+  rbtree_put(params->tokens, "$FORMAT", "EPS");
 
   return params;
 }
@@ -810,11 +762,7 @@ static void LP_free(LP_PARAMS_T* params) {
   int i;
 
   /* free all parameter names and values */
-  for(i=0; i<params->p_num; i++) {
-    myfree(params->names[i]);
-    myfree(params->values[i]);
-  }
-  params->p_num = 0;
+  rbtree_destroy(params->tokens);
 
   /* free all logo line specific parameters */
   for(i=0; i<params->l_num; i++) {
@@ -824,8 +772,6 @@ static void LP_free(LP_PARAMS_T* params) {
   }
   params->l_num = 0;
 
-  myfree(params->names);
-  myfree(params->values);
   myfree(params->lines);
   myfree(params);
 }
@@ -930,36 +876,13 @@ static void LP_add_line(LP_PARAMS_T* params, MATRIX_T* mat, int snum, int ltrim,
     LP_free(params);
 */
 static size_t LP_max_valuelen(LP_PARAMS_T* params) {
-  int maxlen = 0;
-  int i;
-  for(i=0; i<params->p_num; i++) {
-    int len = strlen(params->values[i]);
-    if(len > maxlen)
-      maxlen = len;
+  RBNODE_T *node;
+  size_t len, max_len = 0;
+  for (node = rbtree_first(params->tokens); node != NULL; node = rbtree_next(node)) {
+    len = strlen((char*)rbtree_value(node));
+    if (len > max_len) max_len = len;
   }
-  return(maxlen);
-}
-
-/*
-  Description   : Getter for the array index of a parameter.
-  Parameter     :
-    params      : Parameter set.
-    name        : Parameter name.
-  Return Values :
-    function    : index of the parameter or -1 if the no parameter with
-                  such a name exists.
-  See           : See LP_init_all() for parameter names.
-  Example       :
-    LP_PARAMS_T* params = LP_create();
-      int index = LP_get_index(params, "$TICBITS");
-    LP_free(params);
-*/
-static int LP_get_index(LP_PARAMS_T* params, char* name) {
-  int i;
-  for(i=0; i<params->p_num; i++)
-    if(!strcmp(name, params->names[i]))
-      return(i);
-  return(-1);
+  return max_len;
 }
 
 /*
@@ -978,8 +901,7 @@ static int LP_get_index(LP_PARAMS_T* params, char* name) {
     LP_free(params);
 */
 static char* LP_get_value(LP_PARAMS_T* params, char* name) {
-  int index = LP_get_index(params, name);
-  return index<0 ? NULL : params->values[index];
+  return (char*)rbtree_get(params->tokens, name);
 }
 
 /*
@@ -1040,13 +962,13 @@ static double LP_get_doublevalue(LP_PARAMS_T* params, char* name) {
     LP_free(params);
 
 */
-static void LP_set_value(LP_PARAMS_T* params, char* name, char *value) {
-  int index = LP_get_index(params, name);
-  if(index < 0)
+static void LP_set_value(LP_PARAMS_T* params, char* name, char* value) {
+  RBNODE_T *node;
+  node = rbtree_lookup(params->tokens, name, FALSE, NULL);
+  if (node == NULL) {
     E_system("Invalid parameter name: %s", name);
-  else {
-    myfree(params->values[index]);
-    params->values[index] = STR_copy(value);
+  } else {
+    rbtree_set(params->tokens, node, value);
   }
 }
 
@@ -1385,10 +1307,6 @@ static void LP_test() {
   T_start();
   {
     LP_PARAMS_T* params = LP_create();
-    {
-      T_int(-1, LP_get_index(params, "$FOO"));
-      T_int(3, LP_get_index(params, "$LOGOHEIGHT"));
-    }
     {
       T_is_null(LP_get_value(params, "$FOO"));
       T_string("20", LP_get_value(params, "$LOGOHEIGHT"));
@@ -2006,7 +1924,11 @@ static void SVG_exit(LP_PARAMS_T* params, FILE *fout) {
     SVG_write_line(&data, params, lnr, ow, oh+lnr*lh, w, lh-fs*2);
   }
 
-  params->values[LP_get_index(params,"$DATA")] = data;
+  rbtree_alter_value_copy(params->tokens, NULL);
+  rbtree_alter_value_free(params->tokens, NULL);
+  rbtree_put(params->tokens, "$DATA", data);
+  rbtree_alter_value_copy(params->tokens, rbtree_strcpy);
+  rbtree_alter_value_free(params->tokens, free);
 
   template = make_path_to_file(get_meme_etc_dir(), TEMPLATE_SVG);
   FILE *fin  = F_open(template, "r");
@@ -2205,7 +2127,12 @@ static void EPS_exit(LP_PARAMS_T* params, FILE *fout) {
       STR_append(&data, "EndLine\n");
     LS_free(lstack);
 
-    params->values[LP_get_index(params,"$DATA")] = data;
+    rbtree_alter_value_copy(params->tokens, NULL);
+    rbtree_alter_value_free(params->tokens, NULL);
+    rbtree_put(params->tokens, "$DATA", data);
+    rbtree_alter_value_copy(params->tokens, rbtree_strcpy);
+    rbtree_alter_value_free(params->tokens, free);
+
     if(mat->num_rows+line->shift > maxcharnum)
       maxcharnum = mat->num_rows+line->shift;
   }
@@ -2214,7 +2141,7 @@ static void EPS_exit(LP_PARAMS_T* params, FILE *fout) {
 
   template = make_path_to_file(get_meme_etc_dir(), TEMPLATE_EPS);
   FILE *fin  = F_open(template, "r");
-    LP_file_replace(params, fin, fout, 1000);
+  LP_file_replace(params, fin, fout, 1000);
   F_close(fin);
   free(template);
 
