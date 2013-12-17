@@ -479,6 +479,16 @@ const char* get_meme_etc_dir();
 const char* get_meme_bin_dir();
 
 /******************************************************************
+ * This function checks the environment for a variable pointing
+ * to where the MEME temporary files should be placed. If the environment
+ * variable is not found it returns the definition from the configuration
+ * and if that is not given then it searches the environment variables
+ * TMPDIR, TMP, TEMP and TEMPDIR. If none of those exist it defaults
+ * to "/tmp"
+******************************************************************/
+const char* get_meme_temp_dir();
+
+/******************************************************************
  *
  * This function creates a string from the command-line arguments.
  * Caller is responsible for freeing the string returned.

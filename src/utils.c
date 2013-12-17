@@ -1169,25 +1169,15 @@ BOOLEAN_T copy_file(char *from_filename, char *to_filename) {
 
 }
 
-
 /******************************************************************
  * This function checks the environment for a variable pointing
  * to where the MEME etc files are installed. If the environment
  * variable is not found, it returns the definitions from the configuration.
 ******************************************************************/
 const char* get_meme_etc_dir() {
-  extern char **environ;
-  char **var = environ;
-  const char *var_name = "MEME_ETC_DIR=";
-  const size_t var_name_length = strlen(var_name);
-  while(*var != NULL) {
-    // Look for MEME_ETC_DIR variable
-    if (strncmp(*var, var_name, var_name_length) == 0) {
-      return *var + var_name_length;
-    }
-    var++;
-  }
-  return ETC_DIR;
+  const char *etc_dir;
+  etc_dir = getenv("MEME_ETC_DIR");
+  return etc_dir != NULL ? etc_dir : ETC_DIR;
 }
 
 /******************************************************************
@@ -1196,18 +1186,34 @@ const char* get_meme_etc_dir() {
  * variable is not found it returns the definition from the configuration.
 ******************************************************************/
 const char* get_meme_bin_dir() {
-  extern char **environ;
-  char **var = environ;
-  const char *var_name = "MEME_BIN_DIR=";
-  const size_t var_name_length = strlen(var_name);
-  while(*var != NULL) {
-    // Look for MEME_BIN_DIR variable
-    if (strncmp(*var, var_name, var_name_length) == 0) {
-      return *var + var_name_length;
-    }
-    var++;
-  }
-  return BIN_DIR;
+  const char *bin_dir;
+  bin_dir = getenv("MEME_BIN_DIR");
+  return bin_dir != NULL ? bin_dir : BIN_DIR;
+}
+
+/******************************************************************
+ * This function checks the environment for a variable pointing
+ * to where the MEME temporary files should be placed. If the environment
+ * variable is not found it returns the definition from the configuration
+ * and if that is not given then it searches the environment variables
+ * TMPDIR, TMP, TEMP and TEMPDIR. If none of those exist it defaults
+ * to "/tmp"
+******************************************************************/
+const char* get_meme_temp_dir() {
+  const char *temp_dir;
+  // first check the MEME_TEMP_DIR environment variable
+  temp_dir = getenv("MEME_TEMP_DIR");
+  if (temp_dir != NULL) return temp_dir;
+  // second check if a temporary directory was configured
+  if (TEMP_DIR[0] != '\0') return TEMP_DIR;
+  // finally search other environment variable options, 
+  // apparently this is the order checked by the C++ boost::filesystem library
+  if ((temp_dir = getenv("TMPDIR")) != NULL) return temp_dir;
+  if ((temp_dir = getenv("TMP")) != NULL) return temp_dir;
+  if ((temp_dir = getenv("TEMP")) != NULL) return temp_dir;
+  if ((temp_dir = getenv("TEMPDIR")) != NULL) return temp_dir;
+  // when all else fails default to "/tmp"
+  return "/tmp";
 }
 
 /******************************************************************
