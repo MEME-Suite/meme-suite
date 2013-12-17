@@ -27,6 +27,7 @@ dir.h: Makefile
 	echo '#define MEME_DIR "$(prefix)"' >$@
 	echo '#define ETC_DIR "$(sysconfdir)" ' >> $@  
 	echo '#define BIN_DIR "$(bindir)" ' >> $@
+	echo '#define TEMP_DIR "$(MEME_TEMP)" ' >> $@
 
 projrel.h: ../ARCHIVE_REVISION ../ARCHIVE_DATE
 	echo '#define REVISION "$(ARCHIVE_REVISION)"' > $@
