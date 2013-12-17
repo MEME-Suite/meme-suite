@@ -41,6 +41,11 @@
 
 /* ----------------------- Global Types -------------------------------- */
 
+typedef enum {
+  EPS,
+  PNG
+} FORMAT_T;
+
 /** Set of logo line specific parameters */
 typedef struct {
   MATRIX_T* mat;      /* PWM of the logo */
@@ -54,12 +59,14 @@ typedef struct {
 
 /** Set of general logo parameters that get replaced within the template file*/
 typedef struct {
-  int             initialized;   /* Flag that the parameters are initialized */
-  int             is_nucleotide; /* Nucleotide or amino acid logo */
-  int             is_reversecomp;/* Reverse complement or normal logo */
-  RBTREE_T*       tokens;
-  LP_LINE_T*      lines;         /* logo line specific parameters */
-  int             l_num;         /* number of logo lines */
+  int             initialized;   // Flag that the parameters are initialized
+  FORMAT_T        format; // format of logo
+  ALPH_T          alphabet; // alphabet of logo
+  int             is_reversecomp;// Reverse complement or normal logo
+  double          pseudocount; // pseudocount applied to motifs in logo
+  RBTREE_T*       tokens; // tokens to substitute
+  LP_LINE_T*      lines; // logo line specific parameters
+  int             l_num; // number of logo lines
 } LP_PARAMS_T;
 
 /** Describes a letter and its height within the letter stack of a logo */
@@ -69,17 +76,9 @@ typedef struct {
 } LSTACK_T;
 
 /* ----------------------- Global Constants ---------------------------- */
-/* Path to the template file */
-#define TEMPLATE_SVG "template.svg"
-/* Path to the template file */
+// Path to the template file
 #define TEMPLATE_EPS "template.eps"
-/* Flags to pass to Ghostscript */
-#define GHOSTSCRIPT_FLAGS " -q -r100 -dSAFER -dBATCH -dNOPAUSE " \
-  "-dDOINTERPOLATE -sDEVICE=pngalpha -dBackgroundColor=16#FFFFFF " \
-  "-dTextAlphaBits=4 -dGraphicsAlphaBits=4 -dEPSCrop -sOutputFile="
-
-/* Flags to pass to convert when a modern version of Ghostscript is unavaliable */
-#define CONVERT_FLAGS ""
+#define TEMPORARY_EPS 
 
 /* -------------------------- Global Variables -------------------------- */
 /* Number of failed tests. */
@@ -382,7 +381,7 @@ static void STR_test() {
     type        : File type, e.g. "r"
   Return Values :
     function    : Returns a file handle or prints out an error message and
-                  return NULL if the file couldn't be opened.
+                  exits if the file couldn't be opened.
   Example       :
     FILE *f = F_open("mytext.txt","r");
     F_close(f);
@@ -391,8 +390,23 @@ static void STR_test() {
 static FILE* _F_open(const char *name, const char *type, int line, const char *file) {
   FILE *fp = fopen(name, type);
   if(fp == NULL) {
-    fprintf(stderr,"Cannot open file '%s'\n(line: %d, file: %s)\n", name, line, file);
-    return(NULL);
+    die("Cannot open file '%s'\n(line: %d, file: %s)\n", name, line, file);
+  }
+  F_counter++;
+  return(fp);
+}
+
+#define F_temp(name, type) _F_temp((name), (type), __LINE__, __FILE__)
+static FILE* _F_temp(char *name, const char *type, int line, const char *file) {
+  int fd;
+  FILE *fp;
+  fd = mkstemp(name);
+  if (fd == -1)  {
+    die("Cannot generate temporary file '%s'\n(line: %d, file: %s)\n", name, line, file);
+  }
+  fp = fdopen(fd, type);
+  if(fp == NULL) {
+    die("Cannot open file '%s'\n(line: %d, file: %s)\n", name, line, file);
   }
   F_counter++;
   return(fp);
@@ -414,6 +428,22 @@ static void _F_close(FILE *fp, int line, const char *file) {
     fprintf(stderr,"File with NULL handle closed!\n(line: %d, file: %s)\n",line, file);
   }
   F_counter--;
+}
+
+/*
+  Description   : Copies a file to stdout.
+  Parameter     :
+    file_path   : The file to copy to stdout.
+*/
+static void F_copy_to_stdout(const char *file_path) {
+  int n;
+  char buffer[4096];
+  FILE *file;
+  file = F_open(file_path, "r");
+  while ((n = fread(buffer, 1, sizeof(buffer), file))) {
+    fwrite(buffer, 1, n, stdout);
+  }
+  F_close(file);
 }
 
 /*
@@ -518,14 +548,6 @@ static void _E_system(char* format, ...) {
     vfprintf(stderr, format, argptr);
   va_end(argptr);
   exit(-1);
-}
-
-/*
-  Description   : Tests the error functions.
-*/
-static void E_test() {
-  T_start();
-  T_end();
 }
 
 /* ----------------------- Logo Params Functions -----------------------------
@@ -675,8 +697,10 @@ static LP_PARAMS_T* LP_create() {
   LP_PARAMS_T* params = (LP_PARAMS_T*)mymalloc(sizeof(LP_PARAMS_T));
 
   params->initialized   = 0;
-  params->is_nucleotide = 1;
+  params->alphabet = DNA_ALPH;
   params->is_reversecomp = FALSE;
+  params->format = EPS;
+  params->pseudocount = 0.0;
 
   params->l_num         = 0;
   params->lines         = NULL;
@@ -744,8 +768,6 @@ static LP_PARAMS_T* LP_create() {
   rbtree_put(params->tokens, "$LOGOLINEHEIGHT", "");
   // Letter stack data. This is calculated.
   rbtree_put(params->tokens, "$DATA", "");
-  // EPS or SVG
-  rbtree_put(params->tokens, "$FORMAT", "EPS");
 
   return params;
 }
@@ -825,7 +847,7 @@ static LP_LINE_T* LP_get_lastline(LP_PARAMS_T* params) {
     ltrim       : Number of positions from the left to display trimmed.
     rtrim       : Number of positions from the right to display trimmed.
     alphabet    : Alphabet used by the PWM.
-                  Must match with the type of the logo (see EPS_init()).
+                  Must match with the type of the logo.
     shift       : Shifting of the logo. Can be negative.
     label       : label for the logo line. Can be NULL.
 
@@ -843,8 +865,7 @@ static void LP_add_line(LP_PARAMS_T* params, MATRIX_T* mat, int snum, int ltrim,
         int rtrim, ALPH_T alphabet, int shift, char* label) {
   if(!params->initialized)
     E_system("Parameter set is not initialized!\n");
-  if((alphabet == PROTEIN_ALPH && params->is_nucleotide) ||
-     (alphabet == DNA_ALPH && !params->is_nucleotide))
+  if (params->alphabet != alphabet)
     E_system("Alphabet and logo type (DNA,RNA,AA) do not match!\n");
   if(alph_size(alphabet, ALPH_SIZE) > mat->num_cols)
     E_system("Alphabet size and matrix dimensions do not match!\n");
@@ -864,25 +885,6 @@ static void LP_add_line(LP_PARAMS_T* params, MATRIX_T* mat, int snum, int ltrim,
   line->shift     = shift;
   line->alphabet  = alphabet;
   line->label     = label==NULL ? NULL : STR_copy(label);
-}
-
-/*
-  Description   : Determines the maximum value length.
-  Parameter     :
-    params      : Parameter set.
-  Example       :
-    LP_PARAMS_T* params = LP_create();
-      size_t maxlen = LP_max_valuelen(params);
-    LP_free(params);
-*/
-static size_t LP_max_valuelen(LP_PARAMS_T* params) {
-  RBNODE_T *node;
-  size_t len, max_len = 0;
-  for (node = rbtree_first(params->tokens); node != NULL; node = rbtree_next(node)) {
-    len = strlen((char*)rbtree_value(node));
-    if (len > max_len) max_len = len;
-  }
-  return max_len;
 }
 
 /*
@@ -1212,40 +1214,6 @@ static void LP_translate_boolean(LP_PARAMS_T* params, char* param,
 }
 
 /*
-  Description   : Translates the arguments of a command line in
-                  settings of the logo parameters.
-  Parameter     :
-    params      : Parameter set.
-    argc        : Number of arguments within the command line.
-    argv        : An array that contains the arguments of the command line.
-  Example       :
-    LP_PARAMS_T* params = LP_create();
-      char *argv[] = {"-w", "100", "-a"};
-      int argc = 3;
-      LP_translate_cmdline(params, argc, argv);
-    LP_free(params);
-*/
-static void LP_translate_cmdline(LP_PARAMS_T* params, int argc, char* argv[]) {
-  LP_translate_choices(params, "$LOGOTYPE",         "-k", "AA NA", argc, argv);
-  LP_translate_numeric(params, "$BARBITS",          "-b", 0.1,  4.3,   argc, argv);
-  LP_translate_numeric(params, "$ERRORBARFRACTION", "-e", 0.01, 1.0,   argc, argv);
-  LP_translate_numeric(params, "$TICBITS",          "-c", 0.1,  4.3,   argc, argv);
-  LP_translate_numeric(params, "$LOGOHEIGHT",       "-h", 0.01, 100.0, argc, argv);
-  LP_translate_numeric(params, "$LOGOWIDTH",        "-w", 0.01, 100.0, argc, argv);
-  LP_translate_option(params,  "$TITLE",            "-t", argc, argv);
-  LP_translate_option(params,  "$FINEPRINT",        "-d", argc, argv);
-  LP_translate_option(params,  "$XAXISLABEL",       "-x", argc, argv);
-  LP_translate_option(params,  "$YAXISLABEL",       "-y", argc, argv);
-  LP_translate_boolean(params, "$SSC",              "-S", argc, argv);
-  LP_translate_boolean(params, "$YAXIS",            "-Y", argc, argv);
-  LP_translate_boolean(params, "$SHOWENDS",         "-B", argc, argv);
-  LP_translate_boolean(params, "$ERRBAR",           "-E", argc, argv);
-  LP_translate_boolean(params, "$OUTLINE",          "-O", argc, argv);
-  LP_translate_boolean(params, "$NUMBERING",        "-N", argc, argv);
-  LP_translate_boolean(params, "$SHOWINGBOX",       "-X", argc, argv);
-}
-
-/*
   Description   : Reads an input file line by line, replaces all parameter
                   names by their values and writes the result to the given
                   output file.
@@ -1340,39 +1308,6 @@ static void LP_test() {
     T_string("-opt3", LP_get_option("-opt3", argc, argv));
     T_string("val4", LP_get_option("-opt4", argc, argv));
   }
-  {
-    LP_PARAMS_T* params = LP_create();
-      char *argv[] = {"-b", "3.14", "-e", "0.2", "-c", "2",
-                      "-h", "79", "-w", "95",
-                      "-t", "mytitle", "-x", "xlabel", "-y", "ylabel",
-                      "-Y", "-B", "-E", "-O", "-N", "-X"};
-      int argc =22;
-      LP_translate_cmdline(params, argc, argv);
-      T_string("3.14", LP_get_value(params, "$BARBITS"));
-      T_string("0.2", LP_get_value(params, "$ERRORBARFRACTION"));
-      T_string("2", LP_get_value(params, "$TICBITS"));
-      T_string("79", LP_get_value(params, "$LOGOHEIGHT"));
-      T_string("95", LP_get_value(params, "$LOGOWIDTH"));
-      T_string("mytitle", LP_get_value(params, "$TITLE"));
-      T_string("xlabel", LP_get_value(params, "$XAXISLABEL"));
-      T_string("ylabel", LP_get_value(params, "$YAXISLABEL"));
-      T_string("true", LP_get_value(params, "$YAXIS"));
-      T_string("true", LP_get_value(params, "$SHOWENDS"));
-      T_string("true", LP_get_value(params, "$ERRBAR"));
-      T_string("true", LP_get_value(params, "$OUTLINE"));
-      T_string("true", LP_get_value(params, "$NUMBERING"));
-      T_string("true", LP_get_value(params, "$SHOWINGBOX"));
-    LP_free(params);
-  }
-  /*{
-    FILE *fin  = F_open("etc/template.eps", "r");
-    FILE *fout = F_open("test.test", "w");
-    LP_PARAMS_T* params = LP_create();
-      LP_file_replace(params, fin, fout, 1000);
-    LP_free(params);
-    F_close(fin);
-    F_close(fout);
-  }*/
   T_end();
 }
 
@@ -1643,426 +1578,17 @@ static void LS_test() {
   T_end();
 }
 
-/* ------------------------- SVG Output Functions ------------------------- */
-
-/*
-  Description   : Getter for a DNA symbol color.
-  Parameter     : DNA symbol.
-  Return Values :
-    function    : Returns a string that describes the color of the given
-                  DNA symbol.
-  Example       :
-    SVG_DNAcolor('A') -> "green"
-*/
-static char *SVG_DNAcolor(char ch) {
-  switch(toupper(ch)) {
-    case 'A': return("green");
-    case 'C': return("blue");
-    case 'T': return("red");
-    case 'G': return("orange");
-    case 'U': return("red");
-  }
-  return("black");
-}
-
-/*
-  Description   : Getter for a Amino Acid symbol color.
-  Parameter     : Amino Acid symbol.
-  Return Values :
-    function    : Returns a string that describes the color of the given
-                  Amino Acid symbol.
-  Example       :
-    SVG_AAcolor('V') -> "green"
-*/
-static char *SVG_AAcolor(char ch) {
-  switch(toupper(ch)) {
-    case 'A':
-    case 'F':
-    case 'I':
-    case 'L':
-    case 'M':
-    case 'V':
-    case 'W':
-    case 'C': return("blue");
-    case 'S':
-    case 'T':
-    case 'N':
-    case 'Q': return("green");
-    case 'D':
-    case 'E': return("magenta");
-    case 'K':
-    case 'R': return("red");
-    case 'H': return("pink");
-    case 'G': return("orange");
-    case 'P': return("yellow");
-    case 'Y': return("turquoise");
-  }
-  return("black");
-}
-
-/*
-  Description   : Initializes the calculation of a logo in SVG format.
-                  SVG_exit() must be called later.
-
-  Parameter     :
-    params      : Parameter set.
-    type        : Type of the logo: NA or AA. (Nuclic Acid, Amino Acid).
-
-  Return Values :
-    params      : Some parameters of the set will be modified.
-
-  Example       :
-    SVG_init(params, "NC");
-     ...
-    SVG_exit(params, fout);
-*/
-static void SVG_init(LP_PARAMS_T* params, char* type) {
-  int    is_nucleotide = !strcmp(type, "NA");
-  double height        = atof(LP_get_value(params, "$LOGOHEIGHT"));
-  double width         = atof(LP_get_value(params, "$LOGOWIDTH"));
-  double c             = 72/2.54;   /* conversion cm to pts */
-
-  if(params->initialized)
-    E_system("Parameter set is already initialized!\n");
-  params->initialized   = 1;
-  params->is_nucleotide = is_nucleotide;
-
-
-  LP_set_value(params,    "$DATA", "");
-  LP_set_value(params,    "$LOGOTYPE", type);
-  LP_set_value(params,    "$BARBITS", is_nucleotide ? "2.0" : "4.3");
-  LP_set_intvalue(params, "$BOUNDINGHEIGHT", (int)(height*c));
-  LP_set_intvalue(params, "$BOUNDINGWIDTH", (int)(width*c));
-}
-
-/*
-  Description   : Adds a PWM and therefore an additional line to the logo.
-                  SVG_init() must have been called at some stage.
-                  Multiple calls of SVG_add() between the braceing
-                  SVG_init() and SVG_exit() calls are possible.
-
-  Parameter     :
-    params      : Parameter set.
-    mat         : PWM. The number of matrix columns must be greater than or equal
-                  to the size of the alphabet.
-    snum        : Number of samples the PWM was derived from. Can be 0 and is
-                  only used to calc. a small sample correction and error bars.
-    ltrim       : Number of positions to display trimmed from the left.
-    rtrim       : Number of positions to display trimmed from the right.
-    alphabet    : Alphabet used by the PWM.
-                  Must match with the type of the logo (see SVG_init()).
-    shift       : Shifting of the logo. Can be negative.
-    label       : label for the logo line. Can be NULL.
-
-  Return Values :
-    params      : Some parameters of the set will be modified.
-
-  Example       :
-    SVG_init(params, "NA");
-      SVG_add(params, mat1, 0, 0, 0, "ACTG", 0, NULL);
-      SVG_add(params, mat2, 0, 0, 0, "ACTG", 0, "label");
-      SVG_add(params, mat3, 1, 0, 0, "ACTG", 2, NULL);
-    SVG_exit(params, fout);
-*/
-static void SVG_add(LP_PARAMS_T* params, MATRIX_T* mat, int snum, 
-    int ltrim, int rtrim, ALPH_T alphabet, int shift, char* label) {
-  LP_add_line(params, mat, snum, ltrim, rtrim, alphabet, shift, label);
-}
-
-/*
-  Description   : Appends a formatted string to a given string.
-                  ATTENTION: The formatted string must not be longer than
-                  1000 characters!
-  Parameter     :
-    str         : Address of the string to extend. Must be dynamically
-                  allocated.
-    format      : Format string, see printf()
-    ...         : Variable argument list.
-  Return Values :
-    str         : Updates the pointer to the extended string.
-  Example       :
-    char *str = (char*)mymalloc(20);
-    strcpy(str, "var");
-    SVG_append(&str, "=%d", 5);   ->  "var=5"
-    myfree(str);
-*/
-static void SVG_append(char**str, char* format, ...) {
-  static char buffer[1000];
-  va_list argptr;
-
-  va_start(argptr, format);
-    vsprintf(buffer, format, argptr);
-  va_end(argptr);
-
-  STR_append(str, buffer);
-}
-
-/*
-  Description   : Write a SVG logo line.
-*/
-static void SVG_write_line(char**data, LP_PARAMS_T* params, int lnr, double ow, double oh, double w, double h) {
-  int        row;
-  int        col;
-  LP_LINE_T* line     = LP_get_line(params, lnr);
-  MATRIX_T*  mat      = line->mat;
-  int        shift    = line->shift;
-  ALPH_T     alphabet = line->alphabet;
-  int        asize    = alph_size(alphabet, ALPH_SIZE);
-  int        fs       = LP_get_doublevalue(params, "$FONTSIZE");
-  int        num      = !strcmp("true", LP_get_value(params, "$NUMBERING"));
-  int        otl      = !strcmp("true", LP_get_value(params, "$OUTLINE"));
-  int        box      = !strcmp("true", LP_get_value(params, "$SHOWINGBOX"));
-  int        tlen     = fs/2;              /* tic length */
-  double     bits     = atof(LP_get_value(params, "$BARBITS"));
-  double     ch       = h/bits;            /* cell heigth */
-  double     cw       = w/mat->num_rows;   /* cell width */
-  double     d        = 1;           /* Distance between letters in pixel */
-  double     cf       = 73.0;        /* Letter size correction factor, depends on font */
-  BOOLEAN_T  ssc      = !strcmp("true", LP_get_value(params, "$SSC"));
-
-  if(!strcmp("true", LP_get_value(params, "$YAXIS"))) {
-    SVG_append(data,
-            "<path class=\"axes\" d=\"M%f,%f v%f\"/>\n", ow, oh, h);
-    SVG_append(data,
-            "<path class=\"axes\" d=\"M%f,%f h%d M%f,%f h%d\"/>\n\n",
-             ow, oh, -tlen, ow, oh+h, -tlen);
-    SVG_append(data,
-            "<text class=\"ylabel\" transform=\"translate(%f,%f) rotate(-90)\" >%s</text>\n",
-            ow-2*fs, oh+h/2, LP_get_value(params, "$YAXISLABEL"));
-    SVG_append(data,
-            "<text class=\"yticlabel\" transform=\"translate(%f,%f)\" >%1.1g</text>\n",
-            ow-fs/2, oh+fs/2, bits);
-    SVG_append(data,
-            "<text class=\"yticlabel\" transform=\"translate(%f,%f)\" >%.1g</text>\n\n",
-            ow-tlen, oh+h+fs/2, 0.0);
-  }
-
-  LSTACK_T* lstack = LS_create(mat->num_cols);
-  {
-    /* Over all positions */
-    for(row=0; row<mat->num_rows; row++) {
-       LS_calc(row,0,mat,alphabet,lstack,ssc);
-       double sh = 0;
-
-      /* over all letters */
-      for(col=0; col<asize; col++) {
-        if(lstack[col].height > 0) {
-          char   letter = lstack[col].letter;
-          double lh     = ch*lstack[col].height;
-          char*  color  = asize==4 ? SVG_DNAcolor(letter) : SVG_AAcolor(letter);
-          char*  fill   = otl ? "none" : color;
-          char*  stroke = otl ? color : "none";
-          SVG_append(data,
-              "<text class=\"letter\" transform=\"translate(%f,%f)"
-              " scale(%f,%f)\" style=\"fill:%s;stroke:%s\" >%c</text>\n",
-              ow+cw/2+cw*(shift+row), oh+h-sh, cw/cf, lh/cf, fill, stroke, letter);
-          if(box)  /* boxing is on */
-             SVG_append(data,
-                 "<rect class=\"boxing\" x=\"%f\" y=\"%f\" width=\"%f\" height=\"%f\"/>\n",
-                 ow+cw*(shift+row), oh+h-sh-lh, cw, lh);
-          sh += lh+d;
-        }
-      }
-
-      if(num) {  /* Numbering of x-axis enables */
-        SVG_append(data,
-            "<text class=\"xticlabel\" transform=\"translate(%f,%f) rotate(-90)\" >%d</text>\n\n",
-            ow+cw*(shift+row)+cw/2+fs/2, oh+h+3, row+1);
-      }
-    }
-  }
-  LS_free(lstack);
-}
-
-/*
-  Description   : Writes the logo described by the given parameter set
-                  in SVG format to the given output file.
-                  SVG_init() and  SVG_add() must have been called beforehand.
-  Parameter     :
-    params      : Parameter set.
-    fout        : File pointer to open output file.
-
-  Example       :
-    FILE* fout = F_open("output.eps", "w");
-      SVG_init(params, "NA");
-        SVG_add(params, mat1, 0, 0, 0, "ACTG", 0, NULL);
-      SVG_exit(params, fout);
-    F_close(fout);
-*/
-static void SVG_exit(LP_PARAMS_T* params, FILE *fout) {
-  int    lnr;
-  char*  template;
-  char*  data     = LP_get_value(params, "$DATA");
-  double fs       = LP_get_doublevalue(params, "$FONTSIZE");
-  double tfs      = LP_get_doublevalue(params, "$TITLEFONTSIZE");
-  double h        = LP_get_doublevalue(params, "$LOGOHEIGHT")*20;
-  double w        = LP_get_doublevalue(params, "$LOGOWIDTH")*15;
-  double tm       = LP_get_doublevalue(params, "$TOPMARGIN")*10;
-  double bm       = LP_get_doublevalue(params, "$BOTTOMMARGIN")*10;
-  double ow       = fs*3;              /* offset width */
-  double oh       = 1.1*tfs+tm;        /* offset height */
-
-  if(!params->l_num)
-    E_system("No lines added to the logo!\n");
-
-  SVG_append(&data,
-      "<text class=\"title\" transform=\"translate(%f,%f)\" >%s</text>\n\n",
-       ow+w/2, oh, LP_get_value(params, "$TITLE"));
-
-  SVG_append(&data,
-      "<text class=\"xlabel\" transform=\"translate(%f,%f)\" >%s</text>\n\n",
-      ow+w/2, h-oh-2*fs+bm, LP_get_value(params, "$XAXISLABEL"));
-
-  SVG_append(&data,
-       "<text class=\"fineprint\" transform=\"translate(%f,%f)\" >%s</text>\n\n",
-       ow+w, h-1.1*tfs, LP_get_value(params, "$FINEPRINT"));
-
-
-  LP_correct_shift(params);
-  double lh = (h-tm-bm)/params->l_num;
-  for(lnr=0; lnr<params->l_num; lnr++) {         /* Over all logo lines */
-    SVG_write_line(&data, params, lnr, ow, oh+lnr*lh, w, lh-fs*2);
-  }
-
-  rbtree_alter_value_copy(params->tokens, NULL);
-  rbtree_alter_value_free(params->tokens, NULL);
-  rbtree_put(params->tokens, "$DATA", data);
-  rbtree_alter_value_copy(params->tokens, rbtree_strcpy);
-  rbtree_alter_value_free(params->tokens, free);
-
-  template = make_path_to_file(get_meme_etc_dir(), TEMPLATE_SVG);
-  FILE *fin  = F_open(template, "r");
-    LP_file_replace(params, fin, fout, 1000);
-  F_close(fin);
-  free(template);
-
-  params->initialized = 0;
-}
-
-/*
-  Description   : Tests the functions of the module.
-*/
-static void SVG_test() {
-  T_start();
-  T_end();
-}
-
 /* ------------------------- EPS Output Functions ------------------------- */
 
-/*
-  Description   : Initializes the calculation of a logo in EPS format.
-                  EPS_exit() must be called later.
-
-  Parameter     :
-    params      : Parameter set.
-    type        : Type of the logo: NA or AA. (Nuclic Acid, Amino Acid).
-
-  Return Values :
-    params      : Some parameters of the set will be modified.
-
-  Example       :
-    EPS_init(params, "NA");
-     ...
-    EPS_exit(params, fout);
-*/
-static void EPS_init(LP_PARAMS_T* params, char* type) {
-  int    is_nucleotide = !strcmp(type, "NA");
-  char*  color         = is_nucleotide ? LP_DNAcolordict() : LP_AAcolordict();
-  double height        = atof(LP_get_value(params, "$LOGOHEIGHT"));
-  double width         = atof(LP_get_value(params, "$LOGOWIDTH"));
-  double c             = 72/2.54;   /* conversion cm to pts */
-
-  if(params->initialized)
-    E_system("Parameter set is already initialized!\n");
-  params->initialized   = 1;
-  params->is_nucleotide = is_nucleotide;
-
-  LP_set_value(params,    "$DATA", "");
-  LP_set_value(params,    "$LOGOTYPE", type);
-  LP_set_value(params,    "$COLORDICT", color);
-  LP_set_value(params,    "$BARBITS", is_nucleotide ? "2.0" : "4.3");
-  LP_set_intvalue(params, "$BOUNDINGHEIGHT", (int)(height*c));
-  LP_set_intvalue(params, "$BOUNDINGWIDTH", (int)(width*c));
-}
-
-/*
-  Description   : Adds a PWM and therefore an additional line to the logo.
-                  EPS_init() must have been called at some stage.
-                  Multiple calls of EPS_add() between the braceing
-                  EPS_init() and EPS_exit() calls are possible.
-
-  Parameter     :
-    params      : Parameter set.
-    mat         : PWM. The number of matrix columns must be greater than or equal
-                  to the size of the alphabet.
-    snum        : Number of samples the PWM was derived from. Can be 0 and is
-                  only used to calc. a small sample correction and error bars.
-    ltrim       : Number of positions to display trimmed from the left.
-    rtrim       : Number of positions to display trimmed from the right.
-    alphabet    : Alphabet used by the PWM.
-                  Must match with the type of the logo (see EPS_init()).
-    shift       : Shifting of the logo. Can be negative.
-    label       : label for the logo line. Can be NULL.
-
-  Return Values :
-    params      : Some parameters of the set will be modified.
-
-  Example       :
-    EPS_init(params, "NA");
-      EPS_add(params, mat1, 0, 0, 0, "ACTG", 0, NULL);
-      EPS_add(params, mat2, 0, 0, 0, "ACTG", 0, "Query");
-      EPS_add(params, mat3, 0, 0, 0, "ACTG", 1, "Target");
-    EPS_exit(params, fout);
-*/
-static void EPS_add(LP_PARAMS_T* params, MATRIX_T* mat, int snum, int ltrim, 
-             int rtrim, ALPH_T alphabet, int shift, char* label) {
-  LP_add_line(params, mat, snum, ltrim, rtrim, alphabet, shift, label);
-}
-
-/*
-  Description   : Adds a set of motifs to the logo.
-                  EPS_init() must have been called at some stage.
-                  Multiple calls of EPS_add_motifs() between the braceing
-                  EPS_init() and EPS_exit() calls are possible.
-
-  Parameter     :
-    params      : Parameter set.
-    motifs      : Array with motifs.
-    num_motifs  : Number of motifs within the array to add.
-    alphabet    : Alphabet used by the PWM.
-                  Must match with the type of the logo (see EPS_init()).
-
-  Return Values :
-    params      : Some parameters of the set will be modified.
-
-*/
-static void EPS_add_motifs(LP_PARAMS_T* params, MOTIF_T* motifs, int num_motifs, ALPH_T alphabet) {
-  int i;
-  MOTIF_T *motif;
-  for(i = 0; i < num_motifs; i++) {
-    motif = motif_at(motifs, i);
-    EPS_add(params, get_motif_freqs(motif), get_motif_nsites(motif), 
-        get_motif_trim_left(motif), get_motif_trim_right(motif), 
-        alphabet, 0, get_motif_id(motif));
-  }
-}
 
 /*
   Description   : Writes the logo described by the given parameter set
                   in EPS format to the given output path.
-                  EPS_init() and  EPS_add() must have been called beforehand.
   Parameter     :
     params      : Parameter set.
     fout        : File pointer to open output file.
-
-  Example       :
-    FILE* fout = F_open("output.eps", "w");
-      EPS_init(params, "NA");
-        EPS_add(params, mat, 0, 0, 0, "ACTG", 0, NULL);
-      EPS_exit(params, fout);
-    F_close(fout);
 */
-static void EPS_exit(LP_PARAMS_T* params, FILE *fout) {
+static void EPS_output(LP_PARAMS_T* params, FILE *fout) {
   char*  template;
   char   buffer[1000];
   int    lnr;
@@ -2148,48 +1674,87 @@ static void EPS_exit(LP_PARAMS_T* params, FILE *fout) {
   params->initialized = 0;
 }
 
-/*
-  Description   : Tests the functions of the module.
-*/
-static void EPS_test() {
-  T_start();
-  T_end();
+static void PNG_output(LP_PARAMS_T* params, const char *outpath) {
+  FILE *file;
+  char *temp_eps_path, *temp_png_path;
+  // make a temporary file to save the EPS
+  temp_eps_path = make_path_to_file(get_meme_temp_dir(), "temp_eps_XXXXXX");
+  file = F_temp(temp_eps_path, "w");
+  // output the EPS to the temporary file
+  EPS_output(params, file);
+  // close the temporary file to ensure content is flushed
+  F_close(file);
+  // write the png
+  if (outpath == NULL) {
+    // create a temporary file for the PNG
+    temp_png_path = make_path_to_file(get_meme_temp_dir(), "temp_png_XXXXXX");
+    file = F_temp(temp_png_path, "w");
+    F_close(file);
+    // make the PNG
+    eps_to_png2(temp_eps_path, temp_png_path);
+    // output the PNG
+    F_copy_to_stdout(temp_png_path);
+    // delete the temporary PNG
+    if (unlink(temp_png_path)) {
+      fprintf(stderr, "Warning: failed to delete temporary PNG: %s\n", strerror(errno));
+    }
+    free(temp_png_path);
+  } else {
+    // make the png
+    eps_to_png2(temp_eps_path, outpath);
+  }
+  // delete the temporary EPS
+  if (unlink(temp_eps_path)) {
+    fprintf(stderr, "Warning: failed to delete temporary PNG: %s\n", strerror(errno));
+  }
+  free(temp_eps_path);
 }
 
 /* ------------------------- CeqLogo Functions ------------------------- */
 
 /*
   Description   : Initializes the calculation of a logo.
-                  CL_exit() must be called to finish the calculation.
+                  CL_output() must be called to finish the calculation.
 
   Parameter     :
     params      : Parameter set.
     type        : Type of the logo: NA or AA. (Nuclic Acid, Amino Acid).
-    format      : output format: EPS, SVG
+    format      : output format: EPS
 
   Return Values :
     params      : Some parameters of the set will be modified.
 
   Example       :
-    CL_init(params, "NA", "EPS");
+    CL_init(params);
      ...
-    CL_exit(params, "logo.eps");
+    CL_output(params, "logo.eps");
 */
-static void CL_init(LP_PARAMS_T* params, char* type, char* format) {
-  LP_set_value(params, "$FORMAT", format);
-  if(!strcmp(format, "EPS"))
-    EPS_init(params, type);
-  else if(!strcmp(format, "SVG"))
-    SVG_init(params, type);
-  else
-    E_system("Invalid output format: %s\n", format);
+static void CL_init(LP_PARAMS_T* params) {
+  double height, width, c;
+  if(params->initialized) E_system("Parameter set is already initialized!\n");
+  // calculate init parameters
+  if (params->alphabet == DNA_ALPH) {
+    LP_set_value(params, "$BARBITS", "2.0");
+    LP_set_value(params, "$LOGOTYPE", "NA");
+    LP_set_value(params, "$COLORDICT", LP_DNAcolordict());
+  } else if (params->alphabet == PROTEIN_ALPH) {
+    LP_set_value(params, "$BARBITS", "4.3");
+    LP_set_value(params, "$LOGOTYPE", "AA");
+    LP_set_value(params, "$COLORDICT", LP_AAcolordict());
+  }
+  height = LP_get_doublevalue(params, "$LOGOHEIGHT");
+  width = LP_get_doublevalue(params, "$LOGOWIDTH");
+  c = 72/2.54; // conversion cm to pts
+  LP_set_intvalue(params, "$BOUNDINGHEIGHT", (int)(height*c));
+  LP_set_intvalue(params, "$BOUNDINGWIDTH", (int)(width*c));
+  params->initialized = 1;
 }
 
 /*
   Description   : Adds a motif and therefore an additional line to the logo.
                   CL_init() must have been called before.
                   Multiple calls of CL_add_motifs() between the braceing
-                  CL_init() and CL_exit() calls are possible.
+                  CL_init() and CL_output() calls are possible.
 
   Parameter     :
     params      : Parameter set.
@@ -2203,28 +1768,19 @@ static void CL_init(LP_PARAMS_T* params, char* type, char* format) {
 
   Example       :
     LP_PARAMS_T* params = LP_create();
-      CL_init(params, "NA", "EPS");
-        CL_add(params, mat1, "ACTG", 0, NULL);
-        CL_add(params, mat2, "ACTG", 0, "Query");
-        CL_add(params, mat3, "ACTG", 1, "Target");
-      CL_exit(params, "logo.eps");
+      CL_init(params);
+        CL_add_motif(params, motif1, 0, NULL);
+        CL_add_motif(params, motif2, 0, "Query");
+        CL_add_motif(params, motif3, 1, "Target");
+      CL_output(params, "logo.eps");
     LP_free(params);
 */
 static void CL_add_motif(LP_PARAMS_T* params, MOTIF_T *motif, int shift, char* label) {
-  char* format = LP_get_value(params, "$FORMAT");
-  assert(params->is_nucleotide || !(params->is_reversecomp));
+  assert(params->alphabet == DNA_ALPH || !(params->is_reversecomp));
   if (params->is_reversecomp) reverse_complement_motif(motif);
-  if(!strcmp(format, "EPS")) {
-    EPS_add(params, get_motif_freqs(motif), get_motif_nsites(motif), 
-        get_motif_trim_left(motif), get_motif_trim_right(motif), 
-        get_motif_alph(motif), shift, label);
-  } else if(!strcmp(format, "SVG")) {
-    SVG_add(params, get_motif_freqs(motif), get_motif_nsites(motif), 
-        get_motif_trim_left(motif), get_motif_trim_right(motif), 
-        get_motif_alph(motif), shift, label);
-  } else {
-    E_system("Invalid output format: %s\n", format);
-  }
+  LP_add_line(params, get_motif_freqs(motif), get_motif_nsites(motif), 
+      get_motif_trim_left(motif), get_motif_trim_right(motif), 
+      get_motif_alph(motif), shift, label);
 }
 
 /*
@@ -2237,23 +1793,19 @@ static void CL_add_motif(LP_PARAMS_T* params, MOTIF_T *motif, int shift, char* l
                   Can be NULL, in this case the output is written to stdout.
 
   Example       :
-    CL_init(params, "NA", "EPS");
-      CL_add(params, mat, "ACTG", 0, NULL);
-    CL_exit(params, "logo.eps");
+    CL_init(params);
+      CL_add_motif( ... );
+    CL_output(params, "logo.eps");
 */
-static void CL_exit(LP_PARAMS_T* params, const char* outpath) {
-  FILE* fout   = outpath == NULL ? stdout : F_open(outpath, "w");
-  char* format = LP_get_value(params, "$FORMAT");
-
-  if(!strcmp(format, "EPS"))
-    EPS_exit(params, fout);
-  else if(!strcmp(format, "SVG"))
-    SVG_exit(params, fout);
-  else
-    E_system("Invalid output format: %s\n", format);
-
-  if(fout != stdout)
-    F_close(fout);
+static void CL_output(LP_PARAMS_T* params, const char* outpath) {
+  FILE *fout;
+  if (params->format == EPS) {
+    fout = outpath == NULL ? stdout : F_open(outpath, "w");
+    EPS_output(params, fout);
+    if (fout != stdout) F_close(fout);
+  } else if (params->format == PNG) {
+    PNG_output(params, outpath);
+  }
 }
 
 /*
@@ -2307,8 +1859,7 @@ void CL_create2(
   str_appendf(eps_path, "%s.eps", path);
 
   LP_PARAMS_T* params = LP_create();
-  /* see LP_init_all() for more parameters */
-
+  /* see LP_create() for more parameters */
   if (label1 != NULL) LP_set_value(params, "$TITLE", label1);
   if (label2 != NULL) LP_set_value(params, "$XAXISLABEL", label2);
   LP_set_value(params, "$ERRBAR", errbars ? "true" : "false");
@@ -2321,16 +1872,20 @@ void CL_create2(
   sprintf(fineprint, "%s %s", program, time);
   LP_set_value(params, "$FINEPRINT", fineprint);
   myfree(fineprint);
+  // set alphabet
+  params->alphabet = get_motif_alph(motif1);
+  // set format
+  params->format = EPS;
     
   // Make the EPS format LOGO
-  CL_init(params, (get_motif_alph(motif1) == DNA_ALPH ? "NA" : "AA"), "EPS");
+  CL_init(params);
   if (motif1 != NULL) {
     CL_add_motif(params, motif1, shift, label1);
   }
   if (motif2 != NULL) {
     CL_add_motif(params, motif2, 0, label2);
   }
-  CL_exit(params, str_internal(eps_path));
+  CL_output(params, str_internal(eps_path));
   LP_free(params);
 
   // Create PNG format of LOGO if possible and requested
@@ -2344,34 +1899,6 @@ void CL_create2(
     }
 
   }
-
-  // FIXME: Make the SVG format LOGO
-  /*
-  if (0) {
-    char* svgpath = (char*)mymalloc(sizeof(char)*(strlen(path)+10));
-    sprintf(svgpath, "%s.svg", path);
-    LP_PARAMS_T* params = LP_create();
-    // see LP_init_all() for more parameters 
-
-    if (label1 != NULL) LP_set_value(params, "$TITLE", label1);
-    if (label2 != NULL) LP_set_value(params, "$XAXISLABEL", label2);
-    LP_set_value(params, "$ERRBAR", errbars ? "true" : "false");
-    if (height) LP_set_doublevalue(params, "$LOGOHEIGHT", height);
-    if (width) LP_set_doublevalue(params, "$LOGOWIDTH", width);
-
-    CL_init(params, (motif1->alph == DNA_ALPH ? "NA" : "AA"), "SVG");
-    if (motif1 != NULL) {
-      CL_add_motif(params, motif1, shift, label1);
-    }
-    if (motif2 != NULL) {
-      CL_add_motif(params, motif2, 0,     label2);
-    }
-    CL_exit(params, svgpath);
-    LP_free(params);
-    myfree(svgpath);
-  }
-  */
-
   str_destroy(eps_path, FALSE);
 }
 
@@ -2413,14 +1940,8 @@ void CL_create1(
       make_eps, make_png);
 }
 
-/*
-  Description   : Tests the functions of ceqlogo.
-*/
-static void CL_test() {
-  T_start();
-    T_is_true(F_check());
-  T_end();
-}
+/* ------------------------------ Main --------------------------------- */
+#ifdef CL_MAIN
 
 /*
   Description   : Runs all unit tests of the software.
@@ -2436,19 +1957,12 @@ static void CL_run_test(int argc, char* argv[]) {
   char* verbose = LP_get_option_default("-test", "1", argc,argv);
   T_set_verbose(verbose[0]=='-' ? 1 : atoi(verbose));
 
-  E_test();
   F_test();
   STR_test();
   LP_test();
   LS_test();
-  EPS_test();
-  SVG_test();
-  CL_test();
 
 }
-
-/* ------------------------------ Main --------------------------------- */
-#ifdef CL_MAIN
 
 /*
   Description   : Prints the usage information.
@@ -2473,8 +1987,7 @@ static void CL_usage() {
    "  -b <bar bits>              Number of bits in bar (real # > 0). \n"
    "  -c <tic bits>              Number of bits between tic marks. \n"
    "  -e <error bar fraction>    Fraction of error bar to show (real # > 0). \n"
-   "  -f <format>                Format of output (EPS, SVG); default: EPS\n"
-   "                             Note: SVG not supported yet. \n"
+   "  -f <format>                Format of output (EPS, PNG); default: EPS\n"
    "  -h <logo height>           Height of output logo in cm (real # > 0). \n"
    "  -k <kind of data>          AA for amino acid, NA for nucleic acid. \n"
    "  -o <output file>           Output file path. Default is stdout. \n"
@@ -2523,6 +2036,65 @@ static void CL_error(char* format, ...) {
 }
 
 /*
+  Description   : Translates the arguments of a command line in
+                  settings of the logo parameters.
+  Parameter     :
+    params      : Parameter set.
+    argc        : Number of arguments within the command line.
+    argv        : An array that contains the arguments of the command line.
+  Example       :
+    LP_PARAMS_T* params = LP_create();
+      char *argv[] = {"-w", "100", "-a"};
+      int argc = 3;
+      LP_translate_cmdline(params, argc, argv);
+    LP_free(params);
+*/
+static void CL_translate_cmdline(LP_PARAMS_T* params, int argc, char* argv[]) {
+  char *format, *type, *pseudocounts, *endptr;
+  double pseudo;
+  LP_translate_choices(params, "$LOGOTYPE",         "-k", "AA NA", argc, argv);
+  LP_translate_numeric(params, "$BARBITS",          "-b", 0.1,  4.3,   argc, argv);
+  LP_translate_numeric(params, "$ERRORBARFRACTION", "-e", 0.01, 1.0,   argc, argv);
+  LP_translate_numeric(params, "$TICBITS",          "-c", 0.1,  4.3,   argc, argv);
+  LP_translate_numeric(params, "$LOGOHEIGHT",       "-h", 0.01, 100.0, argc, argv);
+  LP_translate_numeric(params, "$LOGOWIDTH",        "-w", 0.01, 100.0, argc, argv);
+  LP_translate_option(params,  "$TITLE",            "-t", argc, argv);
+  LP_translate_option(params,  "$FINEPRINT",        "-d", argc, argv);
+  LP_translate_option(params,  "$XAXISLABEL",       "-x", argc, argv);
+  LP_translate_option(params,  "$YAXISLABEL",       "-y", argc, argv);
+  LP_translate_boolean(params, "$SSC",              "-S", argc, argv);
+  LP_translate_boolean(params, "$YAXIS",            "-Y", argc, argv);
+  LP_translate_boolean(params, "$SHOWENDS",         "-B", argc, argv);
+  LP_translate_boolean(params, "$ERRBAR",           "-E", argc, argv);
+  LP_translate_boolean(params, "$OUTLINE",          "-O", argc, argv);
+  LP_translate_boolean(params, "$NUMBERING",        "-N", argc, argv);
+  LP_translate_boolean(params, "$SHOWINGBOX",       "-X", argc, argv);
+  format = LP_get_option_default("-f", "EPS", argc, argv);
+  if (strcmp(format, "EPS") == 0) {
+    params->format = EPS;
+  } else if (strcmp(format, "PNG") == 0) {
+    params->format = PNG;
+  } else {
+    E_error("Value of option -f is invalid: %s\n", format);
+  }
+  type = LP_get_option_default("-k", "NA", argc, argv);
+  if (strcmp(type, "NA") == 0) {
+    params->alphabet = DNA_ALPH;
+  } else if (strcmp(type, "AA") == 0) {
+    params->alphabet = PROTEIN_ALPH;
+  } else {
+    E_error("Value of option -k is invalid: %s\n", type);
+  }
+  pseudocounts = LP_get_option_default("-p", "0", argc,argv);
+  pseudo = strtod(pseudocounts, &endptr);
+  if (endptr != pseudocounts && *endptr == '\0') {
+    params->pseudocount = pseudo;
+  } else {
+    E_error("Value of option -p is invalid: %s\n", pseudocounts);
+  }
+}
+
+/*
   Description   : Loads motifs from a MEME file and add the contained
                   PWMs to the parameter set.
                   CL_init() and  CL_add() must have been called beforehand.
@@ -2544,16 +2116,16 @@ static void CL_error(char* format, ...) {
     LP_PARAMS_T* params = LP_create();
       CL_init(params, "NA", "EPS");
         CL_load_motifs(params, "-i2", "output.meme", 1.0);
-      CL_exit(params, "logo.eps");
+      CL_output(params, "logo.eps");
     LP_free(params);
 */
-static void CL_load_motifs(LP_PARAMS_T* params, char* mode, char *filename, float pseudocounts) {
+static void CL_load_motifs(LP_PARAMS_T* params, char* mode, char *filename) {
   int i, index;
   MOTIF_T *motif;
   MREAD_T *mread;
 
   mread = mread_create(filename, OPEN_MFILE);
-  mread_set_pseudocount(mread, pseudocounts);
+  mread_set_pseudocount(mread, params->pseudocount);
 
   /* load all motifs (-1), or load a specific one */
   index = atoi(mode+2)-1;
@@ -2581,38 +2153,37 @@ static void CL_load_motifs(LP_PARAMS_T* params, char* mode, char *filename, floa
 */
 static void CL_parse(int argc, char* argv[]) {
   int   i;
-  char* outfile      = LP_get_option_default("-o", NULL, argc,argv);
-  char* format       = LP_get_option_default("-f", "EPS", argc,argv);
-  char* type         = LP_get_option_default("-k", "NA", argc,argv);
-  char* pseudocounts = LP_get_option_default("-p", "0", argc,argv);
+  char* outfile = LP_get_option_default("-o", NULL, argc,argv);
 
   LP_PARAMS_T* params = LP_create();
-  LP_translate_cmdline(params, argc, argv);
-  CL_init(params, type, format);
+  CL_translate_cmdline(params, argc, argv);
+  CL_init(params);
   for(i=0; i<argc-1; i++) {
-    if(!strncmp("-i", argv[i], 2)) {               /* Load motifs */
-      CL_load_motifs(params, argv[i], argv[i+1], atof(pseudocounts));
-      params->is_reversecomp = FALSE;              /* Clear the reverse complement flag */
+    if(!strncmp("-i", argv[i], 2)) { // Load motifs
+      CL_load_motifs(params, argv[i], argv[i+1]);
+      params->is_reversecomp = FALSE; // Clear the reverse complement flag
     } else if (!strcmp("-r", argv[i])) {
-      if (strcmp(type, "NA") == 0) {
-        params->is_reversecomp = TRUE;               /* Reverse complement next set of input motifs */
+      if (params->alphabet == DNA_ALPH) {
+        params->is_reversecomp = TRUE; // Reverse complement next set of input motifs
       } else {
         CL_error("Can not reverse complement non-nuclotide motifs. The \"-r\" flag was ignored.\n");
       }
-    } else if(params->l_num > 0) {                 /* There is a motif loaded */
-      LP_LINE_T* line = LP_get_lastline(params);   /* Logo line spec. params */
-      if(!strcmp("-s", argv[i]))                   /* motif shift */
+    } else if(params->l_num > 0) { // There is a motif loaded
+      LP_LINE_T* line = LP_get_lastline(params); // Logo line spec. params
+      if(!strcmp("-s", argv[i])) { // motif shift
         line->shift = atoi(argv[i+1]);
-      else if(!strcmp("-l", argv[i]))              /* motif label */
+      } else if(!strcmp("-l", argv[i])) { // motif label
         E_error("Sorry, label option -l is not supported yet\n");
       // line->label = STR_copy(argv[i+1]);
-      else if(!strcmp("-n", argv[i]))              /* sample number for motif */
+      } else if(!strcmp("-n", argv[i])) { // sample number for motif
         line->snum = atoi(argv[i+1]);
+      }
     }
   }
-    if(params->l_num == 0)
-      CL_error("No motifs loaded! Did you specify an input file?\n");
-  CL_exit(params, outfile);
+  if(params->l_num == 0) {
+    CL_error("No motifs loaded! Did you specify an input file?\n");
+  }
+  CL_output(params, outfile);
   LP_free(params);
 }
 
