@@ -16,4 +16,9 @@ BOOLEAN_T eps_to_png_possible();
  **************************************************************************/
 void eps_to_png(char *path);
 
+/**************************************************************************
+ * Convert a eps file to a png file.
+ **************************************************************************/
+void eps_to_png2(const char *eps_path, const char *png_path);
+
 #endif

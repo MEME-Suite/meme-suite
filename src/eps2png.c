@@ -81,16 +81,15 @@ BOOLEAN_T eps_to_png_possible() {
 }
 
 /**************************************************************************
- * Convert an EPS to a PNG. Assumes you have an EPS file at path.eps and
- * want a png file at path.png
+ * Convert a eps file to a png file.
  **************************************************************************/
-void eps_to_png(char *path) {
+void eps_to_png2(const char *eps_path, const char *png_path) {
   STR_T *cmd;
   int ret;
   cmd = str_create(0);
   if (ghostscript_version() > 9) {
-    str_appendf(cmd, "%s%s%s.png %s.eps", GHOSTSCRIPT_PATH, GHOSTSCRIPT_FLAGS,
-        path, path);
+    str_appendf(cmd, "%s%s%s %s", GHOSTSCRIPT_PATH, GHOSTSCRIPT_FLAGS,
+        png_path, eps_path);
 
     ret = system(str_internal(cmd));
 
@@ -99,8 +98,8 @@ void eps_to_png(char *path) {
           "failed.\n");
     }
   } else if (convert_avaliable()) {
-    str_appendf(cmd, "%s%s %s.eps %s.png", CONVERT_PATH, CONVERT_FLAGS,
-        path, path);
+    str_appendf(cmd, "%s%s %s %s", CONVERT_PATH, CONVERT_FLAGS,
+        eps_path, png_path);
 
     ret = system(str_internal(cmd));
 
@@ -113,4 +112,17 @@ void eps_to_png(char *path) {
         "of Image Magick or Ghostscript is usable.\n");
   }
   str_destroy(cmd, FALSE);
+}
+
+/**************************************************************************
+ * Convert an EPS to a PNG. Assumes you have an EPS file at path.eps and
+ * want a png file at path.png
+ **************************************************************************/
+void eps_to_png(char *path) {
+  STR_T *eps_path, *png_path;
+  eps_path = str_create(0); str_appendf(eps_path, "%s.eps", path);
+  png_path = str_create(0); str_appendf(png_path, "%s.png", path);
+  eps_to_png2(str_internal(eps_path), str_internal(png_path));
+  str_destroy(eps_path, FALSE);
+  str_destroy(png_path, FALSE);
 }
