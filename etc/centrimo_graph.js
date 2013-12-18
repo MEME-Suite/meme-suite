@@ -85,7 +85,8 @@ var CentrimoResult = function(name, sig, colour, motif_length,
 CentrimoResult.prototype.get_site_count = function (index, mirror, neg) {
   count = neg ? this.neg_site_counts[index] : this.site_counts[index];
   if (mirror) {
-    return (count + this.site_counts[this.site_counts.length - 1 - index]);
+    i_mirror = this.site_counts.length - 1 - index;
+    return (count + (neg ? this.neg_site_counts[i_mirror] : this.site_counts[i_mirror]));
   } else {
     return count;
   }
