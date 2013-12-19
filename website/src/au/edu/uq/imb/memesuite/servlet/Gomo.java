@@ -136,7 +136,7 @@ public class Gomo extends SubmitJob<Gomo.Data> {
         gomoSequences.getHelp(), jobDetails.getHelp(), advBtn.getHelp(),
         submitReset.getHelp(), footer.getHelp()});
     main.set("header", header.getComponent());
-    main.set("motifs", motifs.getComponent());
+    main.set("motifs", motifs.getComponent(request.getParameter("embed_motifs")));
     main.set("gomo_sequences", gomoSequences.getComponent());
     main.set("job_details", jobDetails.getComponent());
     main.set("advanced_options", advBtn.getComponent());
