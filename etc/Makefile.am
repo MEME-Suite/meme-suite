@@ -97,7 +97,6 @@ NORMAL_ETC_FILES = \
   spamo_template.eps \
   spamo-to-html.xsl \
   template.eps \
-  template.svg \
   tomtom-to-html.xsl \
   utilities.js
 
