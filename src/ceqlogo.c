@@ -88,10 +88,12 @@ typedef struct {
 /* Stores a motif load command */
 typedef struct {
   char* file;
-  int index;
+  char* id;
   int samples;
   int shift;
   bool rc;
+  MOTIF_T* motif_by_id;
+  MOTIF_T* motif_by_pos;
 } INPUT_T;
 
 /* stores processed command-line options */
@@ -99,6 +101,7 @@ typedef struct {
   char* output_file;
   char* format;
   double pseudocount; // pseudocount applied to motifs in logo
+  bool prefer_ids;
   bool run_tests;
   INPUT_T *inputs;
   int input_num;
@@ -1258,17 +1261,28 @@ static void run_test() {
 static void usage() {
   printf(
    "USAGE: ceqlogo -i <filename> [options]\n"
-   "  1. Example: Load all motifs within a MEME motif file\n"
-   "     ceqlogo -i meme.motifs -o logo.eps -f EPS\n"
+   "  1. Example: Load a motif called MA0036.1 within a MEME motif file\n"
+   "     ceqlogo -i meme.motifs -m MA0036.1 -o logo.eps\n"
    "  2. Example: Load second motif from each of two files and shift the first one\n"
-   "     ceqlogo -i2 meme1.motifs -s 2 -i2 meme2.motifs -o logo.eps -f EPS\n"
+   "     ceqlogo -i2 meme1.motifs -s 2 -i2 meme2.motifs -o logo.png -f PNG\n"
    "\n"
    "Motif loading options:\n"
-   "  -i <input filename>        Loads all motifs within the file.\n"
-   "  -i<n> <input filename>     Loads the n-th motif within the file.\n"
-   "  -n <sample number>         Number of samples for previously loaded motif (-i).\n"
-   "  -s <shift>                 Shift for previously loaded motif (-i).\n"
-   "  -r                         Reverse complement previously loaded motif (-i).\n"
+   "  -i <input filename>        Loads motifs within the file as specified by\n"
+   "                              the following -m options.\n"
+   "  -i<id/n> <input filename>  Loads the specified motif (n-th position or ID)\n"
+   "                              within the file. Can also be combined with the\n"
+   "                              -m option.\n"
+   "  -m <id/n>                  Loads a motif from the file specified by the\n"
+   "                              previous -i option. The motif ID or position\n"
+   "                              can be used.\n"
+   "  -n <sample number>         Number of samples for previously loaded motif\n"
+   "                              (-m or -i).\n"
+   "  -s <shift>                 Shift for previously loaded motif (-m or -i).\n"
+   "  -r                         Reverse complement previously loaded motif\n"
+   "                              (-m or -i).\n"
+   "  -p <pseudocounts>          Pseudocounts for loaded motifs; default: 0.\n"
+   "  -l                         Prefentially lookup motifs by position;\n"
+   "                              default: prefer the ID.\n"
    "\n"
    "Logo options:\n"
    "  -o <output file>           Output file path. Default is stdout.\n"
@@ -1279,18 +1293,17 @@ static void usage() {
    "  -d <fine print>            Descriptive fine print.\n"
    "  -x <x-axis label>          Label for x-axis.\n"
    "  -y <y-axis label>          Label for y-axis.\n"
-   "  -p <pseudocounts>          Pseudocounts for motifs. Default: 0.\n"
    "  -c <tic bits>              Number of bits between tic marks.\n"
    "  -e <error bar fraction>    Fraction of error bar to show (real # > 0).\n"
    "\n"
    "Logo toggles (all uppercase) \n"
-   "  -S       Turn on small sample correction.\n"
-   "  -B       Turn on bar ends.\n"
-   "  -E       Turn on error bars.\n"
-   "  -O       Turn on outlining of characters.\n"
-   "  -X       Turn on boxing of characters  \n"
-   "  -N       Turn off numbering of x-axis.\n"
-   "  -Y       Turn off y-axis \n"
+   "  -S   ...................   Turn on small sample correction.\n"
+   "  -B   ...................   Turn on bar ends.\n"
+   "  -E   ...................   Turn on error bars.\n"
+   "  -O   ...................   Turn on outlining of characters.\n"
+   "  -X   ...................   Turn on boxing of characters  \n"
+   "  -N   ...................   Turn off numbering of x-axis.\n"
+   "  -Y   ...................   Turn off y-axis \n"
   );
 }
 
@@ -1311,7 +1324,7 @@ static void usage_error(char* format, ...) {
   va_start(argptr, format);
     vfprintf(stderr, format, argptr);
   va_end(argptr);
-  fprintf(stderr, "\n\n");
+  fprintf(stderr, "\n");
   usage();
   exit(-1);
 }
@@ -1330,11 +1343,11 @@ static double num_arg(const char *opt, const char *value, double min, double max
   num = strtod(value, &endptr);
   // check that the full value was parsed
   if (endptr == value || *endptr != '\0') {
-    usage_error("Option %s must specify a number: %s\n", opt, value);
+    usage_error("Option %s must specify a number: %s", opt, value);
   }
   // check that the number is within bounds
   if (num < min || num > max) {
-    usage_error("Option %s must be between %g and %g: %s\n", opt, min, max, value);
+    usage_error("Option %s must be between %g and %g: %s", opt, min, max, value);
   }
   return num;
 }
@@ -1353,11 +1366,11 @@ static int int_arg(const char *opt, const char *value, int min, int max) {
   num = strtol(value, &endptr, 10);
   // check that the full value was parsed
   if (endptr == value || *endptr != '\0') {
-    usage_error("Option %s must specify a whole number: %s\n", opt, value);
+    usage_error("Option %s must specify a whole number: %s", opt, value);
   }
   // check that the number is within bounds
   if (num < min || num > max) {
-    usage_error("Option %s must be between %d and %d: %s\n", opt, min, max, value);
+    usage_error("Option %s must be between %d and %d: %s", opt, min, max, value);
   }
   return (int)num;
 }
@@ -1373,7 +1386,8 @@ static int int_arg(const char *opt, const char *value, int min, int max) {
 static void process_options(OPTIONS_T* o, int argc, char* argv[]) {
   LP_PARAMS_T *p;
   INPUT_T *c;
-  char *optstring = "-o:c:e:f:h:w:n:t:d:x:y:p:i::s:rSBEONXY";
+  char *file;
+  char *optstring = "-o:c:e:f:h:w:n:t:d:x:y:p:i::m:s:rlSBEONXY";
   struct option longopts[] = {
     {"test", no_argument, NULL, '*'},
     {NULL, 0, NULL, 0} //boundary indicator
@@ -1382,6 +1396,7 @@ static void process_options(OPTIONS_T* o, int argc, char* argv[]) {
   o->output_file = NULL;
   o->format = NULL;
   o->pseudocount = 0.0;
+  o->prefer_ids = TRUE;
   o->run_tests = FALSE;
   o->inputs = NULL;
   o->input_num = 0;
@@ -1389,6 +1404,7 @@ static void process_options(OPTIONS_T* o, int argc, char* argv[]) {
   // parse opts
   p = o->params;
   c = NULL;
+  file = NULL;
   while (1) {
     int opt = getopt_long(argc, argv, optstring, longopts, NULL);
     if (opt == -1) break;
@@ -1404,6 +1420,7 @@ static void process_options(OPTIONS_T* o, int argc, char* argv[]) {
       case 'x': LP_set_x_axis_label(p, optarg); break;
       case 'y': LP_set_y_axis_label(p, optarg); break;
       case 'p': o->pseudocount = num_arg("-p", optarg, 0, INT_MAX); break;
+      case 'l': o->prefer_ids = FALSE; break;
       case 'S': p->ssc = FALSE; break; // small sample correction
       case 'B': p->show_ends = TRUE; break; // show ending brackets
       case 'E': p->show_error_bar = TRUE; break; // show error bars
@@ -1412,32 +1429,52 @@ static void process_options(OPTIONS_T* o, int argc, char* argv[]) {
       case 'X': p->show_box = TRUE; break; // box characters
       case 'Y': p->show_y_axis = FALSE; break; // show the y-axis
       case '*': o->run_tests = TRUE; break; // run tests
-      case '?': // unknown
+      case '?': // unknown option, getopt will report error message
         usage();
+        exit(1);
+        break;
+      case 1: // untagged
+        usage_error("Unexpected argument (did you forget an option?): %s", argv[optind-1]);
         break;
       // Motif loading options
       case 'i':
         // check that a motif filename was actually provided
         if (optind >= argc) usage_error("Option -i must specify a motif filename");
+        file = argv[optind++];
+        if (optarg != NULL) {
+          // add a new input
+          Resize(o->inputs, ++(o->input_num), INPUT_T);
+          c = o->inputs+(o->input_num - 1);
+          c->id = optarg;
+          c->file = file;
+          c->samples = 0;
+          c->shift = 0;
+          c->rc = false;
+          c->motif_by_id = NULL; c->motif_by_pos = NULL;
+        }
+        break;
+      case 'm': // load a specified motif from the previously specified -i
+        if (file == NULL) usage_error("Option -m may only appear after a -i option");
         // add a new input
         Resize(o->inputs, ++(o->input_num), INPUT_T);
         c = o->inputs+(o->input_num - 1);
-        c->index = (optarg != NULL ? int_arg("-i<n>", optarg, 1, INT_MAX) - 1 : -1);
-        c->file = argv[optind++];
+        c->id = optarg;
+        c->file = file;
         c->samples = 0;
         c->shift = 0;
         c->rc = false;
+        c->motif_by_id = NULL; c->motif_by_pos = NULL;
         break;
       case 'n':
-        if (c == NULL) usage_error("Option -n may only appear after a -i option");
+        if (c == NULL) usage_error("Option -n may only appear after a \"-i<id>\" or \"-m <id>\" option");
         c->samples = int_arg("-n", optarg, 1, INT_MAX);
         break;
       case 's':
-        if (c == NULL) usage_error("Option -s may only appear after a -i option");
+        if (c == NULL) usage_error("Option -s may only appear after a \"-i<id>\" or \"-m <id>\" option");
         c->shift = int_arg("-s", optarg, INT_MIN, INT_MAX);
         break;
       case 'r':
-        if (c == NULL) usage_error("Option -r may only appear after a -i option");
+        if (c == NULL) usage_error("Option -r may only appear after a \"-i<id>\" or \"-m <id>\" option");
         c->rc = true;
         break;
     }
@@ -1451,47 +1488,99 @@ static void process_options(OPTIONS_T* o, int argc, char* argv[]) {
     options     : Program settings.
  */
 static void cleanup(OPTIONS_T* options) {
+  int i;
+  INPUT_T *input;
+  for (i = 0; i < options->input_num; i++) {
+    input = options->inputs+i;
+    if (input->motif_by_id != NULL) destroy_motif(input->motif_by_id);
+    if (input->motif_by_pos != NULL) destroy_motif(input->motif_by_pos);
+    memset(input, 0, sizeof(INPUT_T));
+  }
   if (options->inputs != NULL) free(options->inputs);
   LP_free(options->params);
+  memset(options, 0, sizeof(OPTIONS_T));
+}
+
+
+void free_rbtree(void* ptr) {
+  rbtree_destroy((RBTREE_T*)ptr);
 }
 
 /*
-  Description   : Loads motifs from a MEME file and add the contained
-                  PWMs to the parameter set.
-                  CL_init() and  CL_add() must have been called beforehand.
+  Description   : Loads motifs from a MEME files
   Parameter     :
-    params      : Parameter set.
-    pseudocount : The pseudocount to be added to the motif.
-    input       : The motif file to be input.
+    pseudocount : The pseudocount to be added to the motifs.
+    input_num   : The number of motif inputs.
+    input       : The motif inputs.
 
   Return Values :
-    params      : The parameter for logo lines will be extended.
+    params      : The motif inputs will have the motif_by_x fields filled in.
 */
-static void load_motifs(LP_PARAMS_T* params, double pseudocount, INPUT_T *input) {
-  int i;
+static void load_all_motifs(double pseudocount, int input_num, INPUT_T* inputs) {
+  char numstr[20];
+  RBTREE_T *files, *ids;
+  RBNODE_T *file;
+  char *filename;
   MOTIF_T *motif;
   MREAD_T *mread;
+  INPUT_T *input;
   ALPH_T alphabet;
-
-  mread = mread_create(input->file, OPEN_MFILE);
-  mread_set_pseudocount(mread, pseudocount);
-  alphabet = mread_get_alphabet(mread);
-  if (params->alphabet != INVALID_ALPH && alphabet != params->alphabet) {
-    usage_error("Ceqlogo does not support mixing motifs with different alphabets.");
+  bool created;
+  int i;
+  // first create an index of all the files we need to load
+  files = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, free_rbtree);
+  for (i = 0; i < input_num; i++) {
+    file = rbtree_lookup(files, inputs[i].file, true, &created);
+    // for each of the files create an index of the motif identifiers
+    if (created) rbtree_set(files, file, rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL));
+    ids = (RBTREE_T*)rbtree_value(file);
+    // store the first one... If there are multiple references to the same motif we will fix that later
+    rbtree_make(ids, inputs[i].id, inputs+i);
   }
-  if (input->rc && alphabet != DNA_ALPH) {
-    usage_error("Only DNA motifs can be reverse complemented.");
+  // now iterate over the files
+  for (file = rbtree_first(files); file != NULL; file = rbtree_next(file)) {
+    filename = (char*)rbtree_key(file);
+    ids = (RBTREE_T*)rbtree_value(file);
+    // open the motif file to read
+    mread = mread_create(filename, OPEN_MFILE);
+    mread_set_pseudocount(mread, pseudocount);
+    // iterate over motifs in the file
+    i = 1;
+    while (mread_has_motif(mread)) {
+      motif = mread_next_motif(mread);
+      // check if the motif id is interesting
+      if ((input = (INPUT_T*)rbtree_get(ids, get_motif_id(motif))) != NULL) {
+        input->motif_by_id = duplicate_motif(motif);
+      }
+      // check if the motif index is interesting
+      snprintf(numstr, sizeof(numstr), "%d", i);
+      if ((input = (INPUT_T*)rbtree_get(ids, numstr)) != NULL) {
+        input->motif_by_pos = duplicate_motif(motif);
+      }
+      destroy_motif(motif);
+      ++i;
+    }
   }
-  i = 0;
-  while (mread_has_motif(mread)) {
-    motif = mread_next_motif(mread);
-    if (input->index < 0 || input->index == i) add_motif(params, motif, 
-        input->rc, input->shift, input->samples, NULL);
-    destroy_motif(motif);
-    ++i;
+  // now handle duplicate references to motifs and missing motifs
+  for (i = 0; i < input_num; i++) {
+    if (inputs[i].motif_by_id == NULL && inputs[i].motif_by_pos == NULL) {
+      // this might be a duplicate, see if we can find it a motif
+      ids = (RBTREE_T*)rbtree_get(files, inputs[i].file);
+      input = (INPUT_T*)rbtree_get(ids, inputs[i].id);
+      if (input == inputs+i) {
+        // uhoh, we didn't find one of the requested motifs!
+        usage_error("Failed to find motif %s in the file \"%s\"", inputs[i].id, inputs[i].file);
+      } else {
+        if (input->motif_by_id != NULL) {
+          inputs[i].motif_by_id = duplicate_motif(input->motif_by_id);
+        }
+        if (input->motif_by_pos != NULL) {
+          inputs[i].motif_by_pos = duplicate_motif(input->motif_by_pos);
+        }
+      }
+    }
   }
-  if (i <= input->index) usage_error("Motif file %s does not contain motif index %d\n", input->file, input->index+1);
-  mread_destroy(mread);
+  rbtree_destroy(files);
 }
 
 /*
@@ -1504,14 +1593,21 @@ VERBOSE_T verbosity = INVALID_VERBOSE;
 int main(int argc, char* argv[]) {
   OPTIONS_T options;
   INPUT_T* input;
+  MOTIF_T* motif;
   int i;
   process_options(&options, argc, argv);
   if (options.run_tests) {
     run_test();
   } else {
+    load_all_motifs(options.pseudocount, options.input_num, options.inputs);
     for (i = 0; i < options.input_num; i++) {
       input = options.inputs+i;
-      load_motifs(options.params, options.pseudocount, input);
+      if (options.prefer_ids) {
+        motif = (input->motif_by_id != NULL ? input->motif_by_id : input->motif_by_pos);
+      } else {
+        motif = (input->motif_by_pos != NULL ? input->motif_by_pos : input->motif_by_id);
+      }
+      add_motif(options.params, motif, input->rc, input->shift, input->samples, NULL);
     }
     if (options.format == NULL || strcmp(options.format, "PNG") != 0) {
       EPS_output(options.params, options.output_file);
