@@ -37,6 +37,12 @@ char* str_destroy(STR_T *strb, int keep_string);
 void str_append(STR_T *strb, const char *str, int len);
 
 /*
+ * str_append
+ * Appends a string to the string builder.
+ */
+void str_append2(STR_T *strb, const char *str);
+
+/*
  * str_appendf
  * Appends a formatted string to the string builder.
  */
@@ -53,6 +59,12 @@ void str_append_code(STR_T *strb, int32_t code_point);
  * Inserts a string at the offset to the string builder.
  */
 void str_insert(STR_T *strb, int offset, const char *str, int len);
+
+/*
+ * str_insert2
+ * Inserts a string at the offset to the string builder.
+ */
+void str_insert2(STR_T *strb, int offset, const char *str);
 
 /*
  * str_insertf
@@ -72,6 +84,13 @@ void str_insert_code(STR_T *strb, int offset, int32_t code_point);
  * the string builder.
  */
 void str_replace(STR_T *strb, int start, int end, const char *str, int len);
+
+/*
+ * str_replace
+ * Replaces a string in the range specified with a passed string in 
+ * the string builder.
+ */
+void str_replace2(STR_T *strb, int start, int end, const char *str);
 
 /*
  * str_replacef
