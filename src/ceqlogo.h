@@ -13,6 +13,8 @@
 #ifndef __CEQLOGO
 #define __CEQLOGO
 
+#include <stdbool.h>
+
 #include "motif.h"
 #include "utils.h"
 
@@ -50,15 +52,15 @@ void CL_create2(
   char* label1,
   MOTIF_T *motif2,
   char* label2,
-  BOOLEAN_T errbars,                    // use errorbars
-  BOOLEAN_T ssc,                        // use small sample correction
+  bool errbars,                    // use errorbars
+  bool ssc,                        // use small sample correction
   double height,
   double width,
   int shift,
   char* program,
   char* path,
-  BOOLEAN_T make_eps,
-  BOOLEAN_T make_png
+  bool make_eps,
+  bool make_png
 );
 
 /*
@@ -83,12 +85,12 @@ void CL_create2(
 */
 void CL_create1(
   MOTIF_T *motif, 
-  BOOLEAN_T errbars,
-  BOOLEAN_T ssc,
+  bool errbars,
+  bool ssc,
   char* program,
   char* path,
-  BOOLEAN_T make_eps,
-  BOOLEAN_T make_png
+  bool make_eps,
+  bool make_png
 ); 
 
 #endif

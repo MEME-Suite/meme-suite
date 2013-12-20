@@ -13,7 +13,10 @@
 /* ---------------------------- Includes ------------------------------- */
 #include <ctype.h>
 #include <errno.h>
+#include <getopt.h>
+#include <limits.h>
 #include <math.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -41,11 +44,6 @@
 
 /* ----------------------- Global Types -------------------------------- */
 
-typedef enum {
-  EPS,
-  PNG
-} FORMAT_T;
-
 /** Set of logo line specific parameters */
 typedef struct {
   MATRIX_T* mat;      /* PWM of the logo */
@@ -59,14 +57,26 @@ typedef struct {
 
 /** Set of general logo parameters that get replaced within the template file*/
 typedef struct {
-  int             initialized;   // Flag that the parameters are initialized
-  FORMAT_T        format; // format of logo
-  ALPH_T          alphabet; // alphabet of logo
-  int             is_reversecomp;// Reverse complement or normal logo
-  double          pseudocount; // pseudocount applied to motifs in logo
-  RBTREE_T*       tokens; // tokens to substitute
-  LP_LINE_T*      lines; // logo line specific parameters
-  int             l_num; // number of logo lines
+  LP_LINE_T* lines; // logo line specific parameters
+  int l_num; // number of logo lines
+  int shift; // shift added to the line's own shift to make it non-negative
+  // parameters which will be converted to tokens for substitution
+  ALPH_T alphabet; // alphabet of logo
+  double logo_height;
+  double logo_width;
+  double error_bar_fraction;
+  double tic_bits;
+  char* title;
+  char* fineprint;
+  char* x_axis_label;
+  char* y_axis_label;
+  bool ssc;
+  bool show_y_axis;
+  bool show_ends;
+  bool show_error_bar;
+  bool show_outline;
+  bool show_numbering;
+  bool show_box;
 } LP_PARAMS_T;
 
 /** Describes a letter and its height within the letter stack of a logo */
@@ -75,419 +85,32 @@ typedef struct {
   char   letter;
 } LSTACK_T;
 
+/* Stores a motif load command */
+typedef struct {
+  char* file;
+  int index;
+  int samples;
+  int shift;
+  bool rc;
+} INPUT_T;
+
+/* stores processed command-line options */
+typedef struct {
+  char* output_file;
+  char* format;
+  double pseudocount; // pseudocount applied to motifs in logo
+  bool run_tests;
+  INPUT_T *inputs;
+  int input_num;
+  LP_PARAMS_T* params;
+} OPTIONS_T;
+
 /* ----------------------- Global Constants ---------------------------- */
 // Path to the template file
 #define TEMPLATE_EPS "template.eps"
-#define TEMPORARY_EPS 
-
 /* -------------------------- Global Variables -------------------------- */
-/* Number of failed tests. */
-static int T_failed;
-
-/* Number of tests performed */
-static int T_counter;
-
-/* Level of verbosity 0..3 */
-static int T_verbose = 1;
-
-/* Number of open files */
+// Number of open files
 static size_t F_counter = 0;
-
-/* ------------------------- Testing Functions -------------------------- */
-
-/*
-  Description   : Counts the number of performed tests.
-    expression  : Test expression.
-  Parameter     :
-  Example       :
-    T_count(expression);
-*/
-static void T_count(char *expression) {
-  T_counter++;
-  if(T_verbose == 2) {
-    fprintf(stdout, ".");
-  } else if(T_verbose == 3) {
-    fprintf(stdout, "    %3d: %s\n", T_counter, expression);
-  }
-}
-
-/*
-  Description   : Prints the test location information.
-  Parameter     :
-    line        : Line number.
-    file        : File name.
-  Example       :
-    T_print_location(__LINE__, __FILE__);
-*/
-static void T_print_location(int line, char *file) {
-  fprintf(stderr, "   file    : %s\n", file);
-  fprintf(stderr, "   line    : %d\n", line);
-  fprintf(stderr, "   number  : %d\n", T_counter);
-  T_failed++;
-}
-/*
-  Description   : Setter for the level of verbosity for the tests.
-  Parameter     :
-  verbose_level : 0: only failures are reported
-                  1: tested file is reported
-                  2: file and number of test performed are reported
-                  3: the individual tests are reported.
-  Example       :
-    T_set_verbose(1);
-*/
-static void T_set_verbose(int verbose_level) {
-  T_verbose = verbose_level;
-}
-
-/*
-  Description   : Starts the test.
-  Parameter     :
-    filename  : Name of the module/file to test.
-  Example       :
-    T_start(__FILE__);
-    T_end();
-*/
-#define T_start() _T_start(__FILE__)
-static void _T_start(char *filename) {
-  if(T_verbose > 0)
-    fprintf(stdout, "test: %s\n", filename);
-  T_failed = 0;
-  T_counter = 0;
-}
-
-/*
-  Description   : Ends the test.
-  Parameter     :
-  Example       :
-    T_start(__FILE__);
-    T_end();
-*/
-static void T_end() {
-  if(!T_failed) {
-    if(T_verbose == 1) {
-      fprintf(stdout, " => OK\n");
-    } else if (T_verbose > 1) {
-      fprintf(stdout, " %d tests\n => OK\n", T_counter);
-    }
-  }
-}
-
-/*
-  Description   : Tests for NULL.
-  Parameter     :
-    acutal      : Actual value.
-  Example       :
-    T_is_null(p);
-*/
-#define T_is_null(actual) _T_is_null(#actual, (actual), __LINE__, __FILE__)
-static void _T_is_null(char* expression, void* actual, int line, char *file) {
-  T_count(expression);
-  if(actual != NULL) {
-    fprintf(stderr, "\n *** failed: %s\n", expression);
-    fprintf(stderr, "   expected: NULL\n");
-    fprintf(stderr, "   actual  : %p\n", actual);
-    T_print_location(line, file);
-  }
-}
-
-/*
-  Description   : Tests string values.
-  Parameter     :
-      expected  : Expected value.
-      actual    : Actual value.
-  Example       :
-    T_string("hello", "world");
-*/
-#define T_string(expected, actual) _T_string(#actual, (expected), (actual), __LINE__, __FILE__)
-static void _T_string(char* expression, char* expected, char* actual, int line, char *file) {
-  T_count(expression);
-  if(actual==NULL || strcmp(expected, actual)) {
-    fprintf(stderr, "\n *** failed: %s\n", expression);
-    fprintf(stderr, "   expected: %s\n", expected);
-    fprintf(stderr, "   actual  : %s\n", actual);
-    T_print_location(line, file);
-  }
-}
-
-/*
-  Description   : Tests boolean values.
-  Parameter     :
-      expected  : Expected value.
-      actual    : Actual value.
-  Example       :
-    T_boolean(1, 0);
-*/
-#define T_boolean(expected, actual) _T_boolean(#actual, (expected), (actual), __LINE__, __FILE__)
-#define T_is_true(actual) _T_boolean(#actual, 1, (actual), __LINE__, __FILE__)
-static void _T_boolean(char* expression, int expected, int actual, int line, char *file) {
-  T_count(expression);
-  if(!(expected && actual)) {
-    fprintf(stderr, "\n *** failed: %s\n", expression);
-    fprintf(stderr, "   expected: %s\n", expected ? "true" : "false");
-    fprintf(stderr, "   actual  : %s\n", actual ? "true" : "false");
-    T_print_location(line, file);
-  }
-}
-
-/*
-  Description   : Tests integer values.
-  Parameter     :
-      expected  : Expected value.
-      actual    : Actual value.
-  Example       :
-    T_int(11, 234);
-*/
-#define T_int(expected, actual) _T_int(#actual, (expected), (actual), __LINE__, __FILE__)
-static void _T_int(char* expression, int expected, int actual, int line, char *file) {
-  T_count(expression);
-  if(expected != actual) {
-    fprintf(stderr, "\n *** failed: %s\n", expression);
-    fprintf(stderr, "   expected: %d\n", expected );
-    fprintf(stderr, "   actual  : %d\n", actual);
-    T_print_location(line, file);
-  }
-}
-
-/*
-  Description   : Tests char values.
-  Parameter     :
-      expected  : Expected value.
-      actual    : Actual value.
-  Example       :
-    T_char('a', 'c');
-*/
-#define T_char(expected, actual) _T_char(#actual, (expected), (actual), __LINE__, __FILE__)
-static void _T_char(char* expression, char expected, char actual, int line, char *file) {
-  T_count(expression);
-  if(expected != actual) {
-    fprintf(stderr, "\n *** failed: %s\n", expression);
-    fprintf(stderr, "   expected: %c\n", expected );
-    fprintf(stderr, "   actual  : %c\n", actual);
-    T_print_location(line, file);
-  }
-}
-
-/*
-  Description   : Tests boolean values.
-  Parameter     :
-      expected  : Expected value.
-      actual    : Actual value.
-      esp       : Permitted difference between the two values.
-  Example       :
-    T_double(1.00, 1.01, 0.01);
-*/
-#define T_double(expected, actual, eps) _T_double(#actual, (expected), (actual), eps, __LINE__, __FILE__)
-static void _T_double(char* expression, double expected, double actual, double eps, int line, char *file) {
-  T_count(expression);
-  if(fabs(expected-actual) > eps) {
-    fprintf(stderr, "\n *** failed: %s\n", expression);
-    fprintf(stderr, "   expected: %lf\n", expected );
-    fprintf(stderr, "   actual  : %lf\n", actual);
-    T_print_location(line, file);
-  }
-}
-
-/* ------------------------- String Functions -------------------------- */
-
-/*
-  Description   : Returns a time & date string according to the specified
-                  format.
-  Parameter     :
-    format      : e.g. %b %d, %Y; %H:%M:%S   (see time.h)
-  Return Values :
-    function    : String with time & date.
-  Example       :
-    STR_time(""); -> Jan 10, 1987; 17:55:55
-*/
-static char* STR_time(char* format) {
-  static char timestr[100];
-  time_t now = time(NULL);
-  strftime(timestr,100,format, localtime(&now));
-  return(timestr);
-}
-
-/*
-  Description   : Creates a dynamically allocated copy of the given string.
-  Parameter     :
-    str         : String to copy.
-  Global Var.   :
-  Return Values :
-    function    : Copy of the string.
-  Example       :
-    char* str = STR_copy("test");  -> "test"
-    free(str);
-*/
-static char* STR_copy(char* str) {
-  char* copy = (char*)mymalloc(sizeof(char)*(strlen(str)+1));
-  strcpy(copy, str);
-  return(copy);
-}
-
-/*
-  Description   : Appends a string to a dynamically allocated string.
-  Parameter     :
-    str         : Address of string to extend.
-    append      : String to append.
-  Return Values :
-    function    : Returns the new string or NULL if there is insufficent memory.
-    str         : Updates the content of the string pointer
-  Example       :
-    char *str = (char*)M_malloc(20);
-    strcpy(str, "blue");
-    STR_append(&str, " and");   ->  "blue and"
-    STR_append(&str, " red");   ->  "blue and red"
-    M_free(str);
-*/
-static char *STR_append(char **str, char* append) {
-  char *newstr = (char *)mymalloc(sizeof(char)*(strlen(*str)+strlen(append)+1));
-  if(newstr) {
-    strcpy(newstr, *str);
-    strcat(newstr, append);
-    myfree(*str);
-    *str = newstr;
-  }
-  return newstr;
-}
-
-/*
-  Description   : Tests the string functions.
-*/
-static void STR_test() {
-  T_start();
-  { /* Test STR_copy */
-    char* str = STR_copy("test");
-    T_string("test", str);
-    myfree(str);
-  }
-  { /* Test STR_append */
-    char *str = (char*)mymalloc(20);
-    strcpy(str, "blue");
-    STR_append(&str, " and");
-    T_string("blue and", str);
-    STR_append(&str, " red");
-    T_string("blue and red", str);
-    myfree(str);
-
-  }
-  T_end();
-}
-
-/* ------------------------- File Access Functions -------------------------- */
-
-/*
-  Description   : Opens a file. Alway use the macro.
-  Parameter     :
-    name        : Name/path of the file.
-    type        : File type, e.g. "r"
-  Return Values :
-    function    : Returns a file handle or prints out an error message and
-                  exits if the file couldn't be opened.
-  Example       :
-    FILE *f = F_open("mytext.txt","r");
-    F_close(f);
-*/
-#define F_open(name, type) _F_open((name),(type), __LINE__, __FILE__)
-static FILE* _F_open(const char *name, const char *type, int line, const char *file) {
-  FILE *fp = fopen(name, type);
-  if(fp == NULL) {
-    die("Cannot open file '%s'\n(line: %d, file: %s)\n", name, line, file);
-  }
-  F_counter++;
-  return(fp);
-}
-
-#define F_temp(name, type) _F_temp((name), (type), __LINE__, __FILE__)
-static FILE* _F_temp(char *name, const char *type, int line, const char *file) {
-  int fd;
-  FILE *fp;
-  fd = mkstemp(name);
-  if (fd == -1)  {
-    die("Cannot generate temporary file '%s'\n(line: %d, file: %s)\n", name, line, file);
-  }
-  fp = fdopen(fd, type);
-  if(fp == NULL) {
-    die("Cannot open file '%s'\n(line: %d, file: %s)\n", name, line, file);
-  }
-  F_counter++;
-  return(fp);
-}
-
-/*
-  Description   : Closes a file. Alway use the macro.
-  Parameter     :
-    fp          : File pointer.
-  Example       :
-    FILE *f = F_open("mytext.txt","r");
-    F_close(f);
-*/
-#define F_close(fp) _F_close((fp), __LINE__, __FILE__)
-static void _F_close(FILE *fp, int line, const char *file) {
-  if(fp != NULL) {
-    fclose(fp);
-  } else {
-    fprintf(stderr,"File with NULL handle closed!\n(line: %d, file: %s)\n",line, file);
-  }
-  F_counter--;
-}
-
-/*
-  Description   : Copies a file to stdout.
-  Parameter     :
-    file_path   : The file to copy to stdout.
-*/
-static void F_copy_to_stdout(const char *file_path) {
-  int n;
-  char buffer[4096];
-  FILE *file;
-  file = F_open(file_path, "r");
-  while ((n = fread(buffer, 1, sizeof(buffer), file))) {
-    fwrite(buffer, 1, n, stdout);
-  }
-  F_close(file);
-}
-
-/*
-  Description   : Checks if all files that have been opened were closed
-                  as well. Prints out an error message if not all files
-                  were closed.
-  Global Var.   :
-    E_counter   : Counter for open files.
-
-  Return Values :
-    function    : TRUE: all files are closed
-                  FALSE: not all files are closed.
-  Example       :
-    FILE *f = F_open("mytext.txt","r");
-    F_check();  -> 0
-    F_close(f);
-    F_check();  -> 1
-*/
-static int F_check() {
-  if(F_counter != 0) {
-    fprintf(stderr, "\nNo all files or too many were closed!");
-  }
-  return(1);
-}
-
-/*
-  Description   : Tests the file functions.
-*/
-static void F_test() {
-  T_start();
-  {
-    FILE *fp = F_open("test.test", "w");
-    F_close(fp);
-    T_is_true(F_check());
-  }
-  {
-    FILE *fp = F_open("test.test", "r");
-    F_close(fp);
-    T_is_true(F_check());
-  }
-  T_end();
-}
-
-
 /* ------------------------- Error Functions -------------------------- */
 
 /*
@@ -550,140 +173,211 @@ static void _E_system(char* format, ...) {
   exit(-1);
 }
 
+/* ------------------------- String Functions -------------------------- */
+
+/*
+  Description   : Returns a time & date string according to the specified
+                  format. (Non-reentrant!)
+  Parameter     :
+    format      : e.g. %b %d, %Y; %H:%M:%S   (see time.h)
+  Return Values :
+    function    : String with time & date.
+  Example       :
+    STR_time(""); -> Jan 10, 1987; 17:55:55
+*/
+static char* STR_time(char* format) {
+  static char timestr[100];
+  time_t now = time(NULL);
+  strftime(timestr,100,format, localtime(&now));
+  return(timestr);
+}
+
+/*
+  Description   : Converts a integer into a string (Non-reentrant!).
+  Parameter     :
+    value       : Integer value to convert.
+  Return Values :
+    function    : String containing the integer.
+*/
+static char* STR_int(int value) {
+  static char buffer[20];
+  snprintf(buffer, sizeof(buffer), "%d", value);
+  return buffer;
+}
+
+/*
+  Description   : Converts a double into a string (Non-reentrant!)
+  Parameter     :
+    value       : Double value to convert.
+  Return Values :
+    function    : String containing the double.
+*/
+static char* STR_dbl(double value) {
+  static char buffer[50];
+  snprintf(buffer, sizeof(buffer), "%g", value);
+  return buffer;
+}
+
+/*
+  Description   : Converts a boolean into a string
+  Parameter     :
+    value       : Boolean value to convert.
+  Return Values :
+    function    : String containing the boolean.
+*/
+#define STR_bool(value) ((value) ? "true" : "false")
+
+/* ------------------------- File Access Functions -------------------------- */
+
+/*
+  Description   : Opens a file. Alway use the macro.
+  Parameter     :
+    name        : Name/path of the file.
+    type        : File type, e.g. "r"
+  Return Values :
+    function    : Returns a file handle or prints out an error message and
+                  exits if the file couldn't be opened.
+  Example       :
+    FILE *f = F_open("mytext.txt","r");
+    F_close(f);
+*/
+#define F_open(name, type) _F_open((name),(type), __LINE__, __FILE__)
+static FILE* _F_open(const char *name, const char *type, int line, const char *file) {
+  FILE *fp = fopen(name, type);
+  if(fp == NULL) {
+    E_system("Cannot open file '%s'\n(line: %d, file: %s)\n", name, line, file);
+  }
+  F_counter++;
+  return(fp);
+}
+
+/*
+  Description   : Opens a temporary file. Alway use the macro.
+  Parameter     :
+    name        : Mutable name/path of the file with pattern XXXXXX on end.
+    type        : File type, e.g. "r"
+  Return Values :
+    name        : The full file name (with the X's overwritten)
+    function    : Returns a file handle or prints out an error message and
+                  exits if the file couldn't be opened.
+  Example       :
+    FILE *f = F_open("mytext.txt","r");
+    F_close(f);
+*/
+#define F_temp(name, type) _F_temp((name), (type), __LINE__, __FILE__)
+static FILE* _F_temp(char *name, const char *type, int line, const char *file) {
+  int fd;
+  FILE *fp;
+  fd = mkstemp(name);
+  if (fd == -1)  {
+    E_system("Cannot generate temporary file '%s'\n(line: %d, file: %s)\n", name, line, file);
+  }
+  fp = fdopen(fd, type);
+  if(fp == NULL) {
+    E_system("Cannot open file '%s'\n(line: %d, file: %s)\n", name, line, file);
+  }
+  F_counter++;
+  return(fp);
+}
+
+/*
+  Description   : Closes a file. Alway use the macro.
+  Parameter     :
+    fp          : File pointer.
+  Example       :
+    FILE *f = F_open("mytext.txt","r");
+    F_close(f);
+*/
+#define F_close(fp) _F_close((fp), __LINE__, __FILE__)
+static void _F_close(FILE *fp, int line, const char *file) {
+  if(fp != NULL) {
+    fclose(fp);
+  } else {
+    fprintf(stderr,"File with NULL handle closed!\n(line: %d, file: %s)\n",line, file);
+  }
+  F_counter--;
+}
+
+/*
+  Description   : Copies a file to stdout.
+  Parameter     :
+    file_path   : The file to copy to stdout.
+*/
+static void F_copy_to_stdout(const char *file_path) {
+  int n;
+  char buffer[4096];
+  FILE *file;
+  file = F_open(file_path, "r");
+  while ((n = fread(buffer, 1, sizeof(buffer), file))) {
+    fwrite(buffer, 1, n, stdout);
+  }
+  F_close(file);
+}
+
+/*
+  Description   : Reads an input file line by line, replaces all ${tokens}
+                  by their values and writes the result to the given
+                  output file.
+  Parameter     :
+    tokens      : Token set.
+    fin         : Input file.
+    fout        : Output file.
+    len         : Maximum line length in input file.
+*/
+static void F_token_replace(RBTREE_T* tokens, FILE *fin, FILE *fout, size_t len) {
+  char *line = (char*)mymalloc(len*sizeof(char));
+
+  if(fin && fout) {
+    while(fgets( line, len, fin ) != NULL ) {   /* Read input lines */
+      char name[100];
+      char* value;
+      char* start = NULL;
+      char* end   = NULL;
+      char* seg   = line;
+
+      while( (start = strstr(seg, "{$")) != NULL ) {  /* search param. start */
+        end = strchr(start,'}');                      /* search param. end */
+        if(end == NULL) {
+          E_error("Missing bracket after parameter name!\nline=%s\n",line);
+          break;
+        }
+        *start = '\0';                             /* term. line segment */
+        *end   = '\0';                             /* term. param. name */
+        strcpy(name, start+1);                     /* get param. name */
+        value = (char*)rbtree_get(tokens, name);
+        if(value == NULL)
+          E_system("Invalid parameter in template: %s\n", name+1);
+        fputs(seg, fout);                          /* write line segment */
+        fputs(value==NULL ? "" : value, fout);     /* write param. value */
+        seg = end+1;                               /* jump to next line seg */
+      }
+      fputs(seg, fout);                            /* write remainder */
+    }
+  }
+
+  myfree(line);
+}
+
+/*
+  Description   : Checks if all files that have been opened were closed
+                  as well. Prints out an error message if not all files
+                  were closed.
+  Global Var.   :
+    F_counter   : Counter for open files.
+*/
+static void F_check() {
+  if (F_counter != 0) {
+    E_system("File open/close calls were imbalanced: %d", F_counter);
+  }
+}
+
 /* ----------------------- Logo Params Functions -----------------------------
 
   Description: Describes the parameters of logo. Two types of parameters
     are distinguished. General parameters which concern the entire logo/diagram
     and line parameters which describe properties of a specific logo line.
 
-    General parameters are organized as two arrays of strings
-    that contain the parameters names (as they are used within the
-    EPS template file) and the parameter values.
-
-    Line parameters are organized in an array of structs.
-
 ------------------------------------------------------------------------ */
-
-/*
-  Description   : Getter for as string with color definitions.
-  Parameter     :
-  Return Values :
-    params      : String with color definitions.
-  Example       :
-    LP_colordef();
-*/
-static char* LP_colordef() {
-  char* colordef =
-    "/black [0 0 0] def\n"
-    "/red [0.8 0 0] def\n"
-    "/green [0 0.5 0] def\n"
-    "/blue [0 0 0.8] def\n"
-    "/yellow [1 1 0] def\n"
-    "/purple [0.8 0 0.8] def\n"
-    "/magenta [1.0 0 1.0] def\n"
-    "/cyan [0 1.0 1.0] def\n"
-    "/pink [1.0 0.8 0.8] def\n"
-    "/turquoise [0.2 0.9 0.8] def\n"
-    "/orange [1 0.7 0] def\n"
-    "/lightred [0.8 0.56 0.56] def\n"
-    "/lightgreen [0.35 0.5 0.35] def\n"
-    "/lightblue [0.56 0.56 0.8] def\n"
-    "/lightyellow [1 1 0.71] def\n"
-    "/lightpurple [0.8 0.56 0.8] def\n"
-    "/lightmagenta [1.0 0.7 1.0] def\n"
-    "/lightcyan [0.7 1.0 1.0] def\n"
-    "/lightpink [1.0 0.9 0.9] def\n"
-    "/lightturquoise [0.81 0.9 0.89] def\n"
-    "/lightorange [1 0.91 0.7] def\n";
-  return(colordef);
-}
-
-/*
-  Description   : Getter for as string with a color dictionary for DNA symbols.
-  Parameter     :
-  Return Values :
-    params      : String with a color dictionary.
-  Example       :
-    LP_DNAcolordict();
-*/
-static char* LP_DNAcolordict() {
-  char* colordict =
-    "/fullColourDict <<\n"
-    " (G)  orange\n"
-    " (T)  green\n"
-    " (C)  blue\n"
-    " (A)  red\n"
-    " (U)  green\n"
-    ">> def\n"
-    "/mutedColourDict <<\n"
-    " (G)  lightorange\n"
-    " (T)  lightgreen\n"
-    " (C)  lightblue\n"
-    " (A)  lightred\n"
-    " (U)  lightgreen\n"
-    ">> def\n"
-    "/colorDict fullColourDict def\n";
-  return(colordict);
-}
-
-/*
-  Description   : Getter for as string with a color dictionary for amino acid
-                  symbols.
-  Parameter     :
-  Return Values :
-    params      : String with a color dictionary.
-  Example       :
-    LP_AAcolordict();
-*/
-static char* LP_AAcolordict() {
-  char* colordict =
-    "/fullColourDict <<\n"
-    " (A)  blue\n"
-    " (C)  blue\n"
-    " (F)  blue\n"
-    " (I)  blue\n"
-    " (L)  blue\n"
-    " (V)  blue\n"
-    " (W)  blue\n"
-    " (M)  blue\n"
-    " (N)  green\n"
-    " (Q)  green\n"
-    " (S)  green\n"
-    " (T)  green\n"
-    " (D)  magenta\n"
-    " (E)  magenta\n"
-    " (K)  red\n"
-    " (R)  red\n"
-    " (H)  pink\n"
-    " (G)  orange\n"
-    " (P)  yellow\n"
-    " (Y)  turquoise\n"
-    ">> def\n"
-    "/mutedColourDict <<\n"
-    " (A)  lightblue\n"
-    " (C)  lightblue\n"
-    " (F)  lightblue\n"
-    " (I)  lightblue\n"
-    " (L)  lightblue\n"
-    " (V)  lightblue\n"
-    " (W)  lightblue\n"
-    " (M)  lightblue\n"
-    " (N)  lightgreen\n"
-    " (Q)  lightgreen\n"
-    " (S)  lightgreen\n"
-    " (T)  lightgreen\n"
-    " (D)  lightmagenta\n"
-    " (E)  lightmagenta\n"
-    " (K)  lightred\n"
-    " (R)  lightred\n"
-    " (H)  lightpink\n"
-    " (G)  lightorange\n"
-    " (P)  lightyellow\n"
-    " (Y)  lightturquoise\n"
-    ">> def\n"
-    "/colorDict fullColourDict def\n";
-  return(colordict);
-}
 
 /*
   Description   : Creates a and inits the parameter set.
@@ -695,80 +389,26 @@ static char* LP_AAcolordict() {
 */
 static LP_PARAMS_T* LP_create() {
   LP_PARAMS_T* params = (LP_PARAMS_T*)mymalloc(sizeof(LP_PARAMS_T));
-
-  params->initialized   = 0;
-  params->alphabet = DNA_ALPH;
-  params->is_reversecomp = FALSE;
-  params->format = EPS;
-  params->pseudocount = 0.0;
-
-  params->l_num         = 0;
-  params->lines         = NULL;
-                                                    
-  params->tokens = rbtree_create(rbtree_strcmp, NULL, NULL, rbtree_strcpy, free);
-  // Description string of output creator        
-  rbtree_put(params->tokens, "$CREATOR", "Ceqlogo");
-  // Date of creation
-  rbtree_put(params->tokens, "$CREATIONDATE", STR_time("%d.%m.%y %H:%M:%S"));
-  // Type of logo: NN, NA
-  rbtree_put(params->tokens, "$LOGOTYPE", "NA");
-  // Height in cm
-  rbtree_put(params->tokens, "$LOGOHEIGHT", "20");
-  // Width in cm
-  rbtree_put(params->tokens, "$LOGOWIDTH", "20");
-  // Font size for labels (in pts)
-  rbtree_put(params->tokens, "$FONTSIZE", "12");
-  // Font size for title (in pts)
-  rbtree_put(params->tokens, "$TITLEFONTSIZE", "12");
-  // Font size for fineprint (in pts)
-  rbtree_put(params->tokens, "$SMALLFONTSIZE", "6");
-  // Top margin in cm
-  rbtree_put(params->tokens, "$TOPMARGIN", "0.9");
-  // Bottom margin in cm
-  rbtree_put(params->tokens, "$BOTTOMMARGIN", "0.9");
-  // Fine print, any text you like
-  rbtree_put(params->tokens, "$FINEPRINT", STR_time("CEQLOGO %d.%m.%y %H:%M"));
-  // Toggles y-axis: "true" or "false"
-  rbtree_put(params->tokens, "$YAXIS", "true");
-  // Label for y-axis
-  rbtree_put(params->tokens, "$YAXISLABEL", "bits");
-  // Label for x-axis
-  rbtree_put(params->tokens, "$XAXISLABEL", "Position");
-  // Label for title
-  rbtree_put(params->tokens, "$TITLE", "Logo");
-  // Toggles small sample correction : "true" or "false"
-  rbtree_put(params->tokens, "$SSC", "true");
-  // Toggles error bars:  "true" or "false" (EPS only)
-  rbtree_put(params->tokens, "$ERRBAR", "true");
-  // Length of error bars [0..1] (EPS only)
-  rbtree_put(params->tokens, "$ERRORBARFRACTION", "1.0");
-  // Toggles box around logo letters:  "true" or "false"
-  rbtree_put(params->tokens, "$SHOWINGBOX", "false");
-  // Max. Bits on y-axis (e.g. "2.0" or "4.3.")
-  rbtree_put(params->tokens, "$BARBITS", "4.3");
-  // Tics on y-axis (EPS only)
-  rbtree_put(params->tokens, "$TICBITS", "1");
-  // Colordefintion table (only EPS)
-  rbtree_put(params->tokens, "$COLORDEF", LP_colordef());
-  // Color dictionary (only EPS)
-  rbtree_put(params->tokens, "$COLORDICT", LP_DNAcolordict());
-  // Toggles end descr. of x-axis:  "true" or "false" (only EPS)
-  rbtree_put(params->tokens, "$SHOWENDS", "false");
-  // Toggles numbering of x-axis:  "true" or "false"
-  rbtree_put(params->tokens, "$NUMBERING", "true");
-  // Toggles outlining of logo letters:  "true" or "false"
-  rbtree_put(params->tokens, "$OUTLINE", "false");
-  // Letter stacks per line. This is calculated.
-  rbtree_put(params->tokens, "$CHARSPERLINE", "");
-  // Bounding box around logo. This is calculated.
-  rbtree_put(params->tokens, "$BOUNDINGHEIGHT", "");
-  // Bounding box around logo. This is calculated.
-  rbtree_put(params->tokens, "$BOUNDINGWIDTH", "");
-  // Hight of a logo line. This is calculated.
-  rbtree_put(params->tokens, "$LOGOLINEHEIGHT", "");
-  // Letter stack data. This is calculated.
-  rbtree_put(params->tokens, "$DATA", "");
-
+  memset(params, 0, sizeof(LP_PARAMS_T));
+  params->l_num = 0;
+  params->lines = NULL;
+  params->shift = 0;
+  params->alphabet = INVALID_ALPH;
+  params->logo_height = 0.0;
+  params->logo_width = 0.0;
+  params->error_bar_fraction = 0.0;
+  params->tic_bits = 0.0;
+  params->title = NULL;
+  params->fineprint = NULL;
+  params->x_axis_label = NULL;
+  params->y_axis_label = NULL;
+  params->ssc = FALSE;
+  params->show_ends = FALSE;
+  params->show_error_bar = FALSE;
+  params->show_outline = FALSE;
+  params->show_box = FALSE;
+  params->show_numbering = TRUE;
+  params->show_y_axis = TRUE;
   return params;
 }
 
@@ -776,26 +416,83 @@ static LP_PARAMS_T* LP_create() {
   Description   : Frees a parameter set.
   Parameter     :
     params      : Parameter set to free.
-  Example       :
-    LP_PARAMS_T* params = LP_create();
-    LP_free(params);
 */
 static void LP_free(LP_PARAMS_T* params) {
   int i;
-
-  /* free all parameter names and values */
-  rbtree_destroy(params->tokens);
-
+  LP_LINE_T *line;
   /* free all logo line specific parameters */
-  for(i=0; i<params->l_num; i++) {
-    LP_LINE_T line = params->lines[i];
-    free_matrix(line.mat);
-    myfree(line.label);
+  for (i = 0; i < params->l_num; i++) {
+    line = params->lines+i;
+    free_matrix(line->mat);
+    myfree(line->label);
   }
-  params->l_num = 0;
-
   myfree(params->lines);
+  if (params->title != NULL) free(params->title);
+  if (params->fineprint != NULL) free(params->fineprint);
+  if (params->x_axis_label != NULL) free(params->x_axis_label);
+  if (params->y_axis_label != NULL) free(params->y_axis_label);
+  memset(params, 0, sizeof(LP_PARAMS_T));
   myfree(params);
+}
+
+/*
+  Description   : Set the title of the logo.
+  Parameter     :
+    params      : Parameter set
+    title       : Logo title
+*/
+static void LP_set_title(LP_PARAMS_T* params, const char* title) {
+  if (params->title != NULL) free(params->title);
+  if (title != NULL) {
+    params->title = strdup(title);
+  } else {
+    params->title = NULL;
+  }
+}
+
+/*
+  Description   : Set the fineprint of the logo.
+  Parameter     :
+    params      : Parameter set
+    title       : Logo fineprint
+*/
+static void LP_set_fineprint(LP_PARAMS_T* params, const char* fineprint) {
+  if (params->fineprint != NULL) free(params->fineprint);
+  if (fineprint != NULL) {
+    params->fineprint = strdup(fineprint);
+  } else {
+    params->fineprint = NULL;
+  }
+}
+
+/*
+  Description   : Set the x-axis label of the logo.
+  Parameter     :
+    params      : Parameter set
+    title       : Logo x-axis label
+*/
+static void LP_set_x_axis_label(LP_PARAMS_T* params, const char* x_axis_label) {
+  if (params->x_axis_label != NULL) free(params->x_axis_label);
+  if (x_axis_label != NULL) {
+    params->x_axis_label = strdup(x_axis_label);
+  } else {
+    params->x_axis_label = NULL;
+  }
+}
+
+/*
+  Description   : Set the y-axis label of the logo.
+  Parameter     :
+    params      : Parameter set
+    title       : Logo y-axis label
+*/
+static void LP_set_y_axis_label(LP_PARAMS_T* params, const char* y_axis_label) {
+  if (params->y_axis_label != NULL) free(params->y_axis_label);
+  if (y_axis_label != NULL) {
+    params->y_axis_label = strdup(y_axis_label);
+  } else {
+    params->y_axis_label = NULL;
+  }
 }
 
 /*
@@ -807,32 +504,11 @@ static void LP_free(LP_PARAMS_T* params) {
   Return Values :
     function    : Returns the address of the parameter block for the specified
                   logo line.
-  Example       :
-    LP_PARAMS_T* params = LP_create();
-      LP_LINE_T* line = LP_get_line(params, 1);
-    LP_free(params);
 */
 static LP_LINE_T* LP_get_line(LP_PARAMS_T* params, int line) {
   if(line >= params->l_num)
     E_system("Invalid line number %d!\n", line);
   return(&(params->lines[line]));
-}
-
-/*
-  Description   : Getter for the parameters of the last logo line.
-  Parameter     :
-    params      : Parameter set.
-
-  Return Values :
-    function    : Returns the address of the parameter block for the last
-                  logo line.
-  Example       :
-    LP_PARAMS_T* params = LP_create();
-      LP_LINE_T* line = LP_get_lastline(params);
-    LP_free(params);
-*/
-static LP_LINE_T* LP_get_lastline(LP_PARAMS_T* params) {
-  return(LP_get_line(params,params->l_num-1));
 }
 
 /*
@@ -853,462 +529,33 @@ static LP_LINE_T* LP_get_lastline(LP_PARAMS_T* params) {
 
   Return Values :
     params      : Some parameters of the set will be modified.
-
-  Example       :
-    LP_PARAMS_T* params = LP_create();
-      LP_add_line(params, mat1, 0, 0, 0, "ACTG", 0, NULL);
-      LP_add_line(params, mat2, 0, 0, 0, "ACTG", 0, "Query");
-      LP_add_line(params, mat3, 0, 0, 0, "ACTG", 1, "Target");
-    LP_free(params);
 */
-static void LP_add_line(LP_PARAMS_T* params, MATRIX_T* mat, int snum, int ltrim, 
+static void LP_add_line(LP_PARAMS_T* params, MATRIX_T* mat, int snum, int ltrim,
         int rtrim, ALPH_T alphabet, int shift, char* label) {
-  if(!params->initialized)
-    E_system("Parameter set is not initialized!\n");
-  if (params->alphabet != alphabet)
+  if (params->alphabet == INVALID_ALPH) {
+    // if we don't know the alphabet then set it from the motif alphabet
+    params->alphabet = alphabet;
+  } else if (params->alphabet != alphabet) {
     E_system("Alphabet and logo type (DNA,RNA,AA) do not match!\n");
+  }
   if(alph_size(alphabet, ALPH_SIZE) > mat->num_cols)
     E_system("Alphabet size and matrix dimensions do not match!\n");
 
   /* add an empty line */
   params->l_num++;
   Resize(params->lines, params->l_num, LP_LINE_T);
-  //params->lines = (LP_LINE_T*)myrealloc(params->lines,
-  //                                      sizeof(LP_LINE_T)*params->l_num);
 
   /* fill the added line */
-  LP_LINE_T* line = LP_get_lastline(params);
-  line->mat       = duplicate_matrix(mat);
-  line->snum      = snum;
-  line->ltrim     = ltrim;
-  line->rtrim     = rtrim;
-  line->shift     = shift;
-  line->alphabet  = alphabet;
-  line->label     = label==NULL ? NULL : STR_copy(label);
-}
+  LP_LINE_T* line = LP_get_line(params, params->l_num-1);
+  line->mat = duplicate_matrix(mat);
+  line->snum = snum;
+  line->ltrim = ltrim;
+  line->rtrim = rtrim;
+  line->shift = shift;
+  line->label = label == NULL ? NULL : strdup(label);
 
-/*
-  Description   : Getter for the value of a parameter.
-                  For a list of supported parameters see function
-                  LP_init_all() in logoparam.c
-  Parameter     :
-    params      : Parameter set.
-    name        : Parameter name.
-  Return Values :
-    function    : Value of the parameter or null if the no parameter with
-                  such a name exists.
-  Example       :
-    LP_PARAMS_T* params = LP_create();
-      char* value = LP_get_value(params, "$TICBITS");
-    LP_free(params);
-*/
-static char* LP_get_value(LP_PARAMS_T* params, char* name) {
-  return (char*)rbtree_get(params->tokens, name);
-}
-
-/*
-  Description   : Getter for the integer value of a parameter.
-                  For a list of supported parameters see function
-                  LP_init_all() in logoparam.c
-  Parameter     :
-    params      : Parameter set.
-    name        : Parameter name.
-  Return Values :
-    function    : Integer value of the parameter or 0 if the no parameter with
-                  such a name exists.
-  Example       :
-    LP_PARAMS_T* params = LP_create();
-      int value = LP_get_intvalue(params, "$TICBITS");
-    LP_free(params);
-*/
-static int LP_get_intvalue(LP_PARAMS_T* params, char* name) {
-  char* value = LP_get_value(params,name);
-  return value==NULL ? 0 : atoi(value);
-}
-
-/*
-  Description   : Getter for the double value of a parameter.
-                  For a list of supported parameters see function
-                  LP_init_all() in logoparam.c
-  Parameter     :
-    params      : Parameter set.
-    name        : Parameter name.
-  Return Values :
-    function    : Double value of the parameter or 0 if the no parameter with
-                  such a name exists.
-  Example       :
-    LP_PARAMS_T* params = LP_create();
-      double value = LP_get_doublevalue(params, "$TICBITS");
-    LP_free(params);
-*/
-static double LP_get_doublevalue(LP_PARAMS_T* params, char* name) {
-  char* value = LP_get_value(params,name);
-  return value==NULL ? 0.0 : atof(value);
-}
-
-/*
-  Description   : Setter for a parameter value. Note that the new parameter
-                  value is copied.
-                  For a list of supported parameters see function
-                  LP_init_all() in logoparam.c
-  Parameter     :
-    params      : Parameter set.
-    name        : Parameter name.
-    value       : New value of the parameter.
-
-  Return Values :
-    params      : Parameter value in parameter set is changed.
-  Example       :
-    LP_PARAMS_T* params = LP_create();
-      LP_set_value(params, "$TITLE", "My Title");
-    LP_free(params);
-
-*/
-static void LP_set_value(LP_PARAMS_T* params, char* name, char* value) {
-  RBNODE_T *node;
-  node = rbtree_lookup(params->tokens, name, FALSE, NULL);
-  if (node == NULL) {
-    E_system("Invalid parameter name: %s", name);
-  } else {
-    rbtree_set(params->tokens, node, value);
-  }
-}
-
-/*
-  Description   : Setter for an integer parameter value.
-                  For a list of supported parameters see function
-                  LP_init_all() in logoparam.c
-  Parameter     :
-    params      : Parameter set.
-    name        : Parameter name.
-    value       : New value of the parameter.
-
-  Return Values :
-    params      : Parameter value in parameter set is changed.
-  Example       :
-    LP_PARAMS_T* params = LP_create();
-      LP_set_intvalue(params, "$CHARSPERLINE", 12);
-    LP_free(params);
-*/
-static void LP_set_intvalue(LP_PARAMS_T* params, char* name, int value) {
-  char strval[50];
-  sprintf(strval, "%d", value);
-  LP_set_value(params, name, strval);
-}
-
-/*
-  Description   : Setter for a double parameter value.
-                  For a list of supported parameters see function
-                  LP_init_all() in logoparam.c
-  Parameter     :
-    params      : Parameter set.
-    name        : Parameter name.
-    value       : New value of the parameter.
-
-  Return Values :
-    params      : Parameter value in parameter set is changed.
-  Example       :
-    LP_PARAMS_T* params = LP_create();
-      LP_set_doublevalue(params, "$ERRORBARFRACTION", 0.95);
-    LP_free(params);
-*/
-static void LP_set_doublevalue(LP_PARAMS_T* params, char* name, double value) {
-  char strval[50];
-  sprintf(strval, "%g", value);
-  LP_set_value(params, name, strval);
-}
-
-/*
-  Description   : Corrects the shift factors for logos to become non-negative.
-  Parameter     :
-    params      : Parameter set.
-
-  Return Values :
-    params      : Shift factors are adjusted if necessary.
-  Example       :
-    LP_PARAMS_T* params = LP_create();
-      LP_correct_shift(params);
-    LP_free(params);
-*/
-static void LP_correct_shift(LP_PARAMS_T* params) {
-  int i;
-  int min = 0;
-
-  /* find minimum shift smaller than zero */
-  for(i=0; i<params->l_num; i++)
-    if(params->lines[i].shift < min)
-      min = params->lines[i].shift;
-
-  /* adjust all shift factors to become positive */
-  for(i=0; i<params->l_num; i++)
-    params->lines[i].shift -= min;
-}
-
-/*
-  Description   : Gets an option from the command line.
-                  If an option starts with hyphen and the following
-                  argument of the command line does not, it is assumed
-                  that this argument is the value of the option.
-                  If an option starts with hyphen and the following
-                  argument of the command line also starts with a hyphen,
-                  the option itself is returned.
-  Parameter     :
-    option      : The option to get.
-    argc        : Number of arguments within the command line.
-    argv        : An array that contains the arguments of the command line.
-  Return Values :
-    function    : Returns the option, the value of the option or NULL if
-                  no such option exists.
-  Example       :
-    char* value = LP_get_option("-f", argc, argv);
-*/
-static char *LP_get_option(char *option, int argc, char* argv[]) {
-  int i;
-  for(i=0; i<argc; i++) {
-    if(!strcmp(option, argv[i])) {
-      if(i<argc-1 && argv[i][0] == '-' && argv[i+1][0] != '-')
-        return argv[i+1];
-      return argv[i];
-    }
-  }
-  return NULL;
-}
-
-/*
-  Description   : Same as LP_get_option() but with a default return value
-                  in the case the option is not set.
-  Parameter     :
-    option      : The option to get.
-    def         : Default return value.
-    argc        : Number of arguments within the command line.
-    argv        : An array that contains the arguments of the command line.
-  Return Values :
-    function    : Returns the option, the value of the option or default if
-                  no such option exists.
-  Example       :
-    char* value = LP_get_option_default("-o", "output.eps", argc, argv);
-*/
-static char *LP_get_option_default(char *option, char* def, int argc, char* argv[]) {
-  char* value = LP_get_option(option, argc, argv);
-  return(value==NULL ? def : value);
-}
-
-/*  
-  Description   : Translate a command line option into a parameter setting.
-                  If the command line option is not set, the corresponding
-                  parameter will not be set either.
-  Parameter     :
-    params      : Parameter set.
-    param       : Parameter name in set.
-    option      : Name of the option to translate.
-    argc        : Number of arguments within the command line.
-    argv        : An array that contains the arguments of the command line.
-  Return Values :
-    params      : Modifies the parameter set or prints an error message.
-  Example       :
-    LP_PARAMS_T* params = LP_create();
-      ...
-      LP_translate_option(params, "$TITLE", "-t", argc, argv);
-    LP_free(params);
-
-*/
-static void LP_translate_option(LP_PARAMS_T* params, char* param,
-                                char* option, int argc, char* argv[]) {
-  char* value = LP_get_option(option, argc, argv);
-  if(value != NULL)
-    LP_set_value(params, param, value);
-}
-
-/*
-  Description   : Translate a command line option that has a set of
-                  choices as associated value into a parameter setting.
-  Parameter     :
-    params      : Parameter set.
-    param       : Parameter name in set.
-    option      : Name of the option to translate.
-    choices     : String with the possible choices.
-    argc        : Number of arguments within the command line.
-    argv        : An array that contains the arguments of the command line.
-  Return Values :
-    params      : Modifies the parameter set or prints an error message.
-  Example       :
-    LP_PARAMS_T* params = LP_create();
-      ...
-      LP_translate_cmdline(params, "$FORMAT", "-F",
-                           "EPS PNG", argc, argv);
-    LP_free(params);
-
-*/
-static void LP_translate_choices(LP_PARAMS_T* params, char* param,
-                                char* option, char *choices,
-                                int argc, char* argv[]) {
-  char* value = LP_get_option(option, argc, argv);
-  if(value != NULL) {
-    if(strstr(choices, value) == NULL)
-       E_error("Value of option %s is invalid: %s\n", option, value);
-    else
-      LP_set_value(params, param, value);
-  }
-}
-
-/*
-  Description   : Translate a command line option with an associated
-                  numeric value into a parameter setting.
-  Parameter     :
-    params      : Parameter set.
-    param       : Parameter name in set.
-    option      : Name of the option to translate.
-    min         : Minimum value permitted.
-    max         : Maximum value permitted.
-    argc        : Number of arguments within the command line.
-    argv        : An array that contains the arguments of the command line.
-  Return Values :
-    params      : Modifies the parameter set or prints an error message.
-  Example       :
-    LP_PARAMS_T* params = LP_create();
-      ...
-      LP_translate_cmdline(params, "TICBITS", "-B", 0.0, 10.0, argc, argv);
-    LP_free(params);
-
-*/
-static void LP_translate_numeric(LP_PARAMS_T* params, char* param,
-                                char* option, double min, double max,
-                                int argc, char* argv[]) {
-
-  char* value = LP_get_option(option, argc, argv);
-  if(value != NULL) {
-    double number = atof(value);
-    if(number < min  || number > max) {
-      char buffer[100];
-      sprintf(buffer, "Option %s must be between %g and %g: %s\n",
-                       option, min, max, value);
-      E_error(buffer);
-    }
-    else
-      LP_set_value(params, param, value);
-  }
-}
-
-/*
-  Description   : Translate a command line option that acts as a boolean
-                  switch into a parameter setting.
-  Parameter     :
-    params      : Parameter set.
-    param       : Parameter name in set.
-    option      : Name of the option to translate.
-    argc        : Number of arguments within the command line.
-    argv        : An array that contains the arguments of the command line.
-  Return Values :
-    params      : Modifies the parameter set or prints an error message.
-  Example       :
-    LP_PARAMS_T* params = LP_create();
-      ...
-      LP_translate_cmdline(params, "$OUTLINE", "-O", argc, argv);
-    LP_free(params);
-
-*/
-static void LP_translate_boolean(LP_PARAMS_T* params, char* param,
-                                char* option, int argc, char* argv[]) {
-  char* value = LP_get_option(option, argc, argv);
-  LP_set_value(params, param, value==NULL ? "false" : "true");
-}
-
-/*
-  Description   : Reads an input file line by line, replaces all parameter
-                  names by their values and writes the result to the given
-                  output file.
-  Parameter     :
-    params      : Parameter set.
-    fin         : Input file.
-    fout        : Output file.
-    len         : Maximum line length in input file.
-
-  Return Values :
-    function    :
-  Example       :
-    FILE *fin  = F_open("etc/template.eps", "r");
-    FILE *fout = F_open(outpath, "w");
-    LP_PARAMS_T* params = LP_create();
-      LP_file_replace(params, fin, fout, 1000);
-    LP_free(params);
-    F_close(fin);
-    F_close(fout);
-*/
-static void LP_file_replace(LP_PARAMS_T* params, FILE *fin, FILE *fout, size_t len) {
-  char *line = (char*)mymalloc(len*sizeof(char));
-
-  if(fin && fout) {
-    while(fgets( line, len, fin ) != NULL ) {   /* Read input lines */
-      char name[100];
-      char* value;
-      char* start = NULL;
-      char* end   = NULL;
-      char* seg   = line;
-
-      while( (start = strstr(seg, "{$")) != NULL ) {  /* search param. start */
-        end = strchr(start,'}');                      /* search param. end */
-        if(end == NULL) {
-          E_error("Missing bracket after parameter name!\nline=%s\n",line);
-          break;
-        }
-        *start = '\0';                             /* term. line segment */
-        *end   = '\0';                             /* term. param. name */
-        strcpy(name, start+1);                     /* get param. name */
-        value = LP_get_value(params, name);
-        if(value == NULL)
-          E_system("Invalid parameter in template: %s\n", name+1);
-        fputs(seg, fout);                          /* write line segment */
-        fputs(value==NULL ? "" : value, fout);     /* write param. value */
-        seg = end+1;                               /* jump to next line seg */
-      }
-      fputs(seg, fout);                            /* write remainder */
-    }
-  }
-
-  myfree(line);
-}
-
-/*
-  Description   : Tests the logo params functions.
-*/
-static void LP_test() {
-  T_start();
-  {
-    LP_PARAMS_T* params = LP_create();
-    {
-      T_is_null(LP_get_value(params, "$FOO"));
-      T_string("20", LP_get_value(params, "$LOGOHEIGHT"));
-    }
-    {
-      T_string(LP_DNAcolordict(), LP_get_value(params, "$COLORDICT"));
-      T_string(LP_colordef(), LP_get_value(params, "$COLORDEF"));
-    }
-    {
-      LP_set_value(params, "$LOGOHEIGHT", "90");
-      T_string("90", LP_get_value(params, "$LOGOHEIGHT"));
-    }
-    {
-      LP_set_intvalue(params, "$LOGOHEIGHT", 70);
-      T_string("70", LP_get_value(params, "$LOGOHEIGHT"));
-      T_int(70, LP_get_intvalue(params, "$LOGOHEIGHT"));
-    }
-    {
-      LP_set_doublevalue(params, "$ERRORBARFRACTION", 0.07);
-      T_string("0.07", LP_get_value(params, "$ERRORBARFRACTION"));
-      T_double(0.07, LP_get_doublevalue(params, "$ERRORBARFRACTION"), 0.01);
-    }
-    LP_free(params);
-  }
-  {
-    char *argv[] = {"-opt1", "val1", "-opt2", "-opt3", "-opt4", "val4"};
-    int argc = 6;
-    T_is_null(LP_get_option("-opt0", argc, argv));
-    T_string("val1", LP_get_option("-opt1", argc, argv));
-    T_string("-opt2", LP_get_option("-opt2", argc, argv));
-    T_string("-opt3", LP_get_option("-opt3", argc, argv));
-    T_string("val4", LP_get_option("-opt4", argc, argv));
-  }
-  T_end();
+  // update the global shift
+  if (shift < -(params->shift)) params->shift = -shift;
 }
 
 
@@ -1372,7 +619,7 @@ static void LP_test() {
     LS_free(lstack);
 */
 static LSTACK_T* LS_create(size_t size) {
-  return( (LSTACK_T*)mymalloc(sizeof(LSTACK_T)*size) );
+  return (LSTACK_T*)mymalloc(sizeof(LSTACK_T) * size);
 }
 
 /*
@@ -1396,8 +643,8 @@ static void LS_free(LSTACK_T* lstack) {
   Example       :
     double Hmax = LS_calc_Hmax(4);
 */
-static double LS_calc_Hmax(size_t asize) {
-  return( log(asize)/log(2.0) );
+static double LS_calc_Hmax(int asize) {
+  return log(asize) / log(2.0);
 }
 
 /*
@@ -1413,14 +660,14 @@ static double LS_calc_Hmax(size_t asize) {
   Example       :
     double H = LS_calc_H(0,mat,4);
 */
-static double LS_calc_H(int row, MATRIX_T* mat, size_t asize) {
-  int    col;
+static double LS_calc_H(ARRAY_T* items, int asize) {
+  int col;
   double H = 0.0;
-  for(col=0; col<asize; col++) {
-    double p = get_matrix_cell(row,col,mat);
-    if(p > 0.0) H -= p * log(p)/log(2.0);
+  for (col = 0; col < asize; col++) {
+    double p = get_array_item(col, items);
+    if (p > 0.0) H -= p * (log(p) / log(2.0));
   }
-  return(H);
+  return H;
 }
 
 /*
@@ -1435,10 +682,9 @@ static double LS_calc_H(int row, MATRIX_T* mat, size_t asize) {
   Example       :
     double e = LS_calc_e(0,4);
 */
-static double LS_calc_e(size_t n, size_t asize) {
-  if(n == 0)
-    return(0.0);
-  return((asize-1) / (2.0*log(2.0)*n));
+static double LS_calc_e(int n, int asize) {
+  if (n == 0) return 0.0;
+  return (asize - 1) / (2.0 * log(2.0) * n);
 }
 
 /*
@@ -1458,39 +704,17 @@ static double LS_calc_e(size_t n, size_t asize) {
   Example       :
     double R = LS_calc_R(0,0,mat,4,TRUE);
 */
-static double LS_calc_R(int row, size_t n, MATRIX_T* mat, size_t asize,
-    BOOLEAN_T ssc) {
+static double LS_calc_R(ARRAY_T* items, int asize, int n, bool ssc) {
   return(LS_calc_Hmax(asize) - 
-    (LS_calc_H(row, mat, asize) + (ssc ? LS_calc_e(n, asize) : 0 ))
+    (LS_calc_H(items, asize) + (ssc ? LS_calc_e(n, asize) : 0 ))
   );
 }
 
-/*
-  Description   : Calculates the height of a letter stack within the logo
-                  for a specific logo position (=row of the PWM).
-  Parameter     :
-    row         : Matrix row. First row is zero.
-    n           : Number of samples. Zero is valid - in this case the
-                  correction factor is zero as well.
-    mat         : PWM.
-    asize       : Size of the alphabet. The number of matrix columns must be
-                  greater than or equal to asize.
-    ssc		: use small sample correction
-  Return Values :
-    function    : Returns the height of the letter stack for a specific
-                  logo position.
-  Example       :
-    double height = LS_calc_height(0,0,mat,4,TRUE);
-*/
-static double LS_calc_height(int row, int col, size_t n, MATRIX_T* mat, 
-    size_t asize, BOOLEAN_T ssc) {
-  double p = get_matrix_cell(row, col, mat);
-  return(p * LS_calc_R(row, n, mat, asize, ssc) );
-}
 
 /*
   Description   : A comparator function to sort the letter stack according
-                  to letter size.
+                  to letter size (smallest to largest) or alphabetical order
+                  when they are of equal height.
   Parameter     :
     lstack1     : Reference to a first stack element.
     lstack2     : Reference to a second stack element.
@@ -1499,9 +723,15 @@ static double LS_calc_height(int row, int col, size_t n, MATRIX_T* mat,
                   height of second stack element, and -1 otherwise.
 */
 static int LS_comp(const void *lstack1, const void *lstack2) {
-  LSTACK_T* ls1 = (LSTACK_T*)lstack1;
-   LSTACK_T* ls2 = (LSTACK_T*)lstack2;
-  return( (ls1->height > ls2->height) ? 1 : -1 );
+  LSTACK_T *ls1, *ls2;
+  ls1 = (LSTACK_T*)lstack1;
+  ls2 = (LSTACK_T*)lstack2;
+  if (ls1->height == ls2->height) {
+    return (ls1->letter < ls2->letter) ? -1 : 1;
+  } else if (ls1->height < ls2->height) {
+    return -1;
+  }
+  return 1;
 }
 
 /*
@@ -1509,171 +739,346 @@ static int LS_comp(const void *lstack1, const void *lstack2) {
                   stack letters and sorts the stack according to
                   height).
   Parameter     :
-    row         : Matrix row. First row is zero.
+    row         : Motif matrix row.
+    alph        : Motif alphabet.
     n           : Number of samples. Zero is valid - in this case the
                   correction factor is zero as well.
-    mat         : PWM.
-    alphabet    : String with uppercase alphabet letters (no ambiguity letters).
-    lstack      : Letter stack. Must be of appropriate size!
     ssc         : use small sample correction
+    lstack      : Letter stack to store the result. Must be of appropriate size!
 
   Return Values :
       lstack    : The content of the letter stack is filled.
-  Example       :
-    LSTACK_T* lstack = LS_create(4);
-      LS_calc(0,0,mat,"ACTG",lstack);
-    LS_free(lstack);
-
 */
-static void LS_calc(int row, size_t n, MATRIX_T* mat, ALPH_T alphabet, 
-    LSTACK_T* lstack, BOOLEAN_T ssc) {
-  int    col;
-  size_t asize = alph_size(alphabet, ALPH_SIZE);
-
-  if(asize > mat->num_cols)
-    E_system("Too few matrix columns! Columns=%d, Alphabet=%s\n",mat->num_cols, 
-        alph_name(alphabet));
-
-  /* Over all letters of the alphabet */
-  for(col=0; col<asize; col++) {
-    lstack[col].letter = alph_char(alphabet, col);
-    lstack[col].height = LS_calc_height(row,col,n,mat,asize,ssc);
+static void LS_calc(ARRAY_T* items, ALPH_T alph, size_t n, bool ssc, LSTACK_T* lstack) {
+  int asize, col;
+  double sum, stack_height;
+  asize = alph_size(alph, ALPH_SIZE);
+  // sanity check
+  if (asize > items->num_items)E_system("Too few columns! Columns=%d, Alphabet=%s\n", 
+      items->num_items, alph_name(alph));
+  for (col = 0, sum = 0; col < asize; col++) sum += get_array_item(col, items);
+  if ((sum > 1.0 ? sum - 1.0 : 1.0 - sum) > 0.1) E_system("Motif probabilities do not sum to 1.");
+  // Over all letters of the alphabet
+  stack_height = LS_calc_R(items, asize, n, ssc);
+  for (col = 0; col < asize; col++) {
+    lstack[col].letter = alph_char(alph, col);
+    lstack[col].height = get_array_item(col, items) * stack_height;
   }
-
-  /* Sort according to height */
+  // Sort according to height
   qsort(lstack, asize, sizeof(LSTACK_T), LS_comp);
 }
 
+/* ------------------------- EPS Output Functions ------------------------- */
 /*
-  Description   : Tests the letter stack functions.
+  Description   : Getter for as string with color definitions.
 */
-static void LS_test() {
-  T_start();
-  ALPH_T alphabet = DNA_ALPH;
-  {
-    int asize = alph_size(alphabet, ALPH_SIZE);
-    MATRIX_T* mat = allocate_matrix(2, asize);
-    set_matrix_cell(0,0, 0.1, mat);
-    set_matrix_cell(0,1, 0.7, mat);
-    set_matrix_cell(0,2, 0.1, mat);
-    set_matrix_cell(0,3, 0.1, mat);
-    {
-      T_double(2.00, LS_calc_Hmax(asize), 0.01);
-    }
-    {
-      T_double(1.35, LS_calc_H(0,mat,asize), 0.01);
-    }
-    {
-      T_double(0.00, LS_calc_e(0,asize), 0.01);
-      T_double(0.21, LS_calc_e(10,asize), 0.01);
-    }
-    {
-      T_double(0.64, LS_calc_R(0,0,mat,asize, TRUE), 0.01);
-    }
-    {
-      T_double(0.064, LS_calc_height(0,0,0,mat,asize, TRUE), 0.001);
-    }
-    free_matrix(mat);
-  }
-  T_end();
+static char* EPS_colordef() {
+  char* colordef =
+    "/black [0 0 0] def\n"
+    "/red [0.8 0 0] def\n"
+    "/green [0 0.5 0] def\n"
+    "/blue [0 0 0.8] def\n"
+    "/yellow [1 1 0] def\n"
+    "/purple [0.8 0 0.8] def\n"
+    "/magenta [1.0 0 1.0] def\n"
+    "/cyan [0 1.0 1.0] def\n"
+    "/pink [1.0 0.8 0.8] def\n"
+    "/turquoise [0.2 0.9 0.8] def\n"
+    "/orange [1 0.7 0] def\n"
+    "/lightred [0.8 0.56 0.56] def\n"
+    "/lightgreen [0.35 0.5 0.35] def\n"
+    "/lightblue [0.56 0.56 0.8] def\n"
+    "/lightyellow [1 1 0.71] def\n"
+    "/lightpurple [0.8 0.56 0.8] def\n"
+    "/lightmagenta [1.0 0.7 1.0] def\n"
+    "/lightcyan [0.7 1.0 1.0] def\n"
+    "/lightpink [1.0 0.9 0.9] def\n"
+    "/lightturquoise [0.81 0.9 0.89] def\n"
+    "/lightorange [1 0.91 0.7] def\n";
+  return(colordef);
 }
 
-/* ------------------------- EPS Output Functions ------------------------- */
+/*
+  Description   : Getter for string with a color dictionary for DNA symbols.
+*/
+static char* EPS_DNAcolordict() {
+  char* colordict =
+    "/fullColourDict <<\n"
+    " (G)  orange\n"
+    " (T)  green\n"
+    " (C)  blue\n"
+    " (A)  red\n"
+    " (U)  green\n"
+    ">> def\n"
+    "/mutedColourDict <<\n"
+    " (G)  lightorange\n"
+    " (T)  lightgreen\n"
+    " (C)  lightblue\n"
+    " (A)  lightred\n"
+    " (U)  lightgreen\n"
+    ">> def\n"
+    "/colorDict fullColourDict def\n";
+  return(colordict);
+}
 
+/*
+  Description   : Getter for as string with a color dictionary for amino acid
+                  symbols.
+*/
+static char* EPS_AAcolordict() {
+  char* colordict =
+    "/fullColourDict <<\n"
+    " (A)  blue\n"
+    " (C)  blue\n"
+    " (F)  blue\n"
+    " (I)  blue\n"
+    " (L)  blue\n"
+    " (V)  blue\n"
+    " (W)  blue\n"
+    " (M)  blue\n"
+    " (N)  green\n"
+    " (Q)  green\n"
+    " (S)  green\n"
+    " (T)  green\n"
+    " (D)  magenta\n"
+    " (E)  magenta\n"
+    " (K)  red\n"
+    " (R)  red\n"
+    " (H)  pink\n"
+    " (G)  orange\n"
+    " (P)  yellow\n"
+    " (Y)  turquoise\n"
+    ">> def\n"
+    "/mutedColourDict <<\n"
+    " (A)  lightblue\n"
+    " (C)  lightblue\n"
+    " (F)  lightblue\n"
+    " (I)  lightblue\n"
+    " (L)  lightblue\n"
+    " (V)  lightblue\n"
+    " (W)  lightblue\n"
+    " (M)  lightblue\n"
+    " (N)  lightgreen\n"
+    " (Q)  lightgreen\n"
+    " (S)  lightgreen\n"
+    " (T)  lightgreen\n"
+    " (D)  lightmagenta\n"
+    " (E)  lightmagenta\n"
+    " (K)  lightred\n"
+    " (R)  lightred\n"
+    " (H)  lightpink\n"
+    " (G)  lightorange\n"
+    " (P)  lightyellow\n"
+    " (Y)  lightturquoise\n"
+    ">> def\n"
+    "/colorDict fullColourDict def\n";
+  return(colordict);
+}
+
+/*
+  Description   : Creates the string that actualy encodes the motif logo.
+  Parameter     :
+    params      : Parameter set.
+*/
+static char* EPS_data_token(LP_PARAMS_T* params) {
+  int lnr, pos, stack_pos, asize, num_rows, shift;
+  LP_LINE_T *line;
+  LSTACK_T *lstack;
+  STR_T *data;
+  data = str_create(0);
+  asize = alph_size(params->alphabet, ALPH_SIZE);
+  lstack = LS_create(asize);
+  for (lnr = 0; lnr < params->l_num; lnr++) {
+    line = LP_get_line(params, lnr);
+    num_rows = get_num_rows(line->mat);
+    str_append2(data, "\nStartLine\n");
+    shift = line->shift + params->shift;
+    for (pos = 0; pos < shift; pos++) str_append2(data, "() startstack\nendstack\n\n");
+    if (line->ltrim > 0) { // mute the colour to indicate trimming
+      str_appendf(data, "MuteColour\nDrawTrimEdge\n%d DrawTrimBg\n", line->ltrim);
+    }
+    for (pos = 0; pos < num_rows; pos++) {
+      if (pos == line->ltrim && pos != 0) { // enable full colour
+        str_append2(data, "DrawTrimEdge\nRestoreColour\n");
+      } else if (pos == (num_rows - line->rtrim)) {// mute the colour
+        str_appendf(data, "MuteColour\n%d DrawTrimBg\n", line->rtrim);
+      }
+      str_appendf(data, "(%d) startstack\n", pos+1);
+      LS_calc(get_matrix_row(pos, line->mat), params->alphabet, line->snum, params->ssc, lstack);
+      for (stack_pos = 0; stack_pos < asize; stack_pos++) {
+        if (lstack[stack_pos].height <= 0) continue;
+        str_appendf(data, " %f (%c) numchar\n", lstack[stack_pos].height, lstack[stack_pos].letter);
+      }
+      if (params->show_error_bar) str_appendf(data, " %f Ibeam\n", LS_calc_e(line->snum, asize));
+      str_append2(data, "endstack\n\n");
+    }
+    if (line->rtrim > 0 || line->ltrim == num_rows) { // enable full colour
+      str_append2(data, "RestoreColour\n");
+    }
+    str_append2(data, "EndLine\n");
+  }
+  LS_free(lstack);
+  return str_destroy(data, TRUE);
+}
+
+/*
+  Description   : Calculates the maximum width of the logos.
+  Parameter     :
+    params      : Parameter set.
+*/
+static int EPS_stacks_per_line(LP_PARAMS_T* params) {
+  int max, lnr, count;
+  LP_LINE_T *line;
+  max = 0;
+  for (lnr = 0; lnr < params->l_num; lnr++) {
+    line = LP_get_line(params, lnr);
+    count = get_num_rows(line->mat) + line->shift + params->shift;
+    if(count > max) max = count;
+  }
+  return max;
+}
+
+
+/*
+  Description   : Creates a map of strings containing settings for changable
+                  parts of the motif logos.
+  Parameter     :
+    params      : Parameter set.
+*/
+static RBTREE_T* EPS_tokens(LP_PARAMS_T* params) {
+  char buffer[50];
+  RBTREE_T *tokens;
+  double c, width, height;
+  int stacks;
+  // setup the token map
+  tokens = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL);
+  // add the data token
+  rbtree_put(tokens, "$DATA", EPS_data_token(params));
+  // enable value copying
+  rbtree_alter_value_copy(tokens, rbtree_strcpy);
+  rbtree_alter_value_free(tokens, free);
+
+  // calculate dimension tokens
+  c = 72/2.54; // conversion cm to pts
+  stacks = EPS_stacks_per_line(params);
+  if (params->logo_width > 0) {
+    width = params->logo_width;
+  } else {
+    width = stacks + 2;
+    if (width > MAXLOGOWIDTH) width = MAXLOGOWIDTH;
+  }
+  height = (params->logo_height > 0 ? params->logo_height : LOGOHEIGHT * params->l_num);
+  rbtree_put(tokens, "$LOGOHEIGHT", STR_dbl(height));
+  rbtree_put(tokens, "$LOGOWIDTH", STR_dbl(width));
+  rbtree_put(tokens, "$BOUNDINGHEIGHT", STR_int((int)(height * c)));
+  rbtree_put(tokens, "$BOUNDINGWIDTH", STR_int((int)(width * c)));
+  // the EPS should probably calculate this as it does for the stack width
+  rbtree_put(tokens, "$LOGOLINEHEIGHT", STR_dbl(height / params->l_num));
+  // Letter stacks per line
+  rbtree_put(tokens, "$CHARSPERLINE", STR_int(stacks));
+
+  // calculate alphabet specific tokens
+  if (params->alphabet == DNA_ALPH) {
+    rbtree_put(tokens, "$BARBITS", "2.0");
+    rbtree_put(tokens, "$LOGOTYPE", "NA");
+    rbtree_put(tokens, "$COLORDICT", EPS_DNAcolordict());
+  } else if (params->alphabet == PROTEIN_ALPH) {
+    rbtree_put(tokens, "$BARBITS", "4.3");
+    rbtree_put(tokens, "$LOGOTYPE", "AA");
+    rbtree_put(tokens, "$COLORDICT", EPS_AAcolordict());
+  }
+
+  // Date of creation
+  rbtree_put(tokens, "$CREATIONDATE", STR_time("%d.%m.%y %H:%M:%S"));
+
+  // other configurable parameters
+  // Length of error bars [0..1]
+  rbtree_put(tokens, "$ERRORBARFRACTION", (params->error_bar_fraction > 0 ? STR_dbl(params->error_bar_fraction) : "1.0"));
+  // Tics on y-axis (EPS only)
+  rbtree_put(tokens, "$TICBITS", (params->tic_bits > 0 ? STR_dbl(params->tic_bits) : "1"));
+  // Label for title
+  rbtree_put(tokens, "$TITLE", (params->title != NULL ? params->title : ""));
+  // Fine print, any text you like
+  rbtree_put(tokens, "$FINEPRINT", (params->fineprint != NULL ? params->fineprint : STR_time("Ceqlogo %d.%m.%y %H:%M")));
+  // Label for x-axis
+  rbtree_put(tokens, "$XAXISLABEL", (params->x_axis_label != NULL ? params->x_axis_label : ""));
+  // Label for y-axis
+  rbtree_put(tokens, "$YAXISLABEL", (params->y_axis_label != NULL ? params->y_axis_label : ""));
+  // Toggles small sample correction : "true" or "false"
+  rbtree_put(tokens, "$SSC", STR_bool(params->ssc));
+  // Toggles y-axis: "true" or "false"
+  rbtree_put(tokens, "$YAXIS", STR_bool(params->show_y_axis));
+  // Toggles end descr. of x-axis:  "true" or "false"
+  rbtree_put(tokens, "$SHOWENDS", STR_bool(params->show_ends));
+  // Toggles error bars:  "true" or "false" (EPS only)
+  rbtree_put(tokens, "$ERRBAR", STR_bool(params->show_error_bar));
+  // Toggles outlining of logo letters:  "true" or "false"
+  rbtree_put(tokens, "$OUTLINE", STR_bool(params->show_outline));
+  // Toggles numbering of x-axis:  "true" or "false"
+  rbtree_put(tokens, "$NUMBERING", STR_bool(params->show_numbering));
+  // Toggles box around logo letters:  "true" or "false"
+  rbtree_put(tokens, "$SHOWINGBOX", STR_bool(params->show_box));
+  
+  // These tokens have fixed values
+  // Description string of output creator        
+  rbtree_put(tokens, "$CREATOR", "Ceqlogo");
+  // Font size for labels (in pts)
+  rbtree_put(tokens, "$FONTSIZE", "12");
+  // Font size for title (in pts)
+  rbtree_put(tokens, "$TITLEFONTSIZE", "12");
+  // Font size for fineprint (in pts)
+  rbtree_put(tokens, "$SMALLFONTSIZE", "6");
+  // Top margin in cm
+  rbtree_put(tokens, "$TOPMARGIN", "0.9");
+  // Bottom margin in cm
+  rbtree_put(tokens, "$BOTTOMMARGIN", "0.9");
+  // Colordefintion table (only EPS)
+  rbtree_put(tokens, "$COLORDEF", EPS_colordef());
+
+  return tokens;
+}
+
+/*
+  Description   : Writes the logo described by the given parameter set
+                  in EPS format to the given file.
+  Parameter     :
+    params      : Parameter set.
+    fout        : File pointer to open output file.
+*/
+static void EPS_output2(LP_PARAMS_T* params, FILE *fout) {
+  char *template;
+  FILE *fin;
+  RBTREE_T *tokens;
+  tokens = EPS_tokens(params);
+  template = make_path_to_file(get_meme_etc_dir(), TEMPLATE_EPS);
+  fin  = F_open(template, "r");
+  F_token_replace(tokens, fin, fout, 1000);
+  F_close(fin);
+  free(template);
+  rbtree_destroy(tokens);
+}
 
 /*
   Description   : Writes the logo described by the given parameter set
                   in EPS format to the given output path.
   Parameter     :
     params      : Parameter set.
-    fout        : File pointer to open output file.
+    outpath     : Path to write the file to.
 */
-static void EPS_output(LP_PARAMS_T* params, FILE *fout) {
-  char*  template;
-  char   buffer[1000];
-  int    lnr;
-  char*  data       = LP_get_value(params, "$DATA");
-  double height     = LP_get_doublevalue(params, "$LOGOHEIGHT");
-  int    ebar       = !strcmp(LP_get_value(params, "$ERRBAR"), "true");
-  BOOLEAN_T  ssc    = !strcmp("true", LP_get_value(params, "$SSC"));
-  int    maxcharnum = 0;
-
-  if(!params->l_num)
-    E_system("No lines added to the logo!\n");
-
-  LP_correct_shift(params);
-  for(lnr=0; lnr<params->l_num; lnr++) {         /* Over all logo lines */
-    int row, col;
-    LP_LINE_T* line  = LP_get_line(params, lnr);
-    MATRIX_T*  mat   = line->mat;
-    int        asize = alph_size(line->alphabet, ALPH_SIZE);
-
-    LSTACK_T* lstack = LS_create(mat->num_cols);
-      STR_append(&data, "\nStartLine\n");
-      for(row=0; row<line->shift; row++)                   /* write empty stack for shifting */
-        STR_append(&data, "() startstack\nendstack\n\n");
-      if (line->ltrim > 0) {
-        // mute the colour to indicate trimming
-        STR_append(&data, "MuteColour\n");
-        sprintf(buffer, "%d DrawTrimBg\n", line->ltrim);
-        STR_append(&data, "DrawTrimEdge\n");
-        STR_append(&data, buffer);
-      }
-      for(row=0; row<mat->num_rows; row++) {               /* Over all positions */
-        if (row == line->ltrim && row != 0) {
-          // enable full colour
-          STR_append(&data, "DrawTrimEdge\n");
-          STR_append(&data, "RestoreColour\n");
-        } else if (row == (mat->num_rows - line->rtrim)) {
-          // mute the colour to indicate trimming
-          STR_append(&data, "MuteColour\n");
-          sprintf(buffer, "%d DrawTrimBg\n", line->rtrim);
-          STR_append(&data, buffer);
-        }
-        sprintf(buffer, "(%d) startstack\n", row+1);
-        STR_append(&data, buffer);
-        LS_calc(row,line->snum,mat,line->alphabet,lstack,ssc); /* letter sizes in stack */
-
-        for(col=0; col<asize; col++) {                     /* over all letters */
-          if(lstack[col].height > 0) {
-            sprintf(buffer, " %f (%c) numchar\n", lstack[col].height, lstack[col].letter);
-            STR_append(&data, buffer);
-          }
-        }
-        if(ebar) {
-          sprintf(buffer, " %f Ibeam\n", LS_calc_e(line->snum, asize));
-          STR_append(&data, buffer);
-        }
-        STR_append(&data, "endstack\n\n");
-      }
-      if (line->rtrim > 0 || line->ltrim == mat->num_rows) {
-        // enable full colour
-        STR_append(&data, "RestoreColour\n");
-      }
-      STR_append(&data, "EndLine\n");
-    LS_free(lstack);
-
-    rbtree_alter_value_copy(params->tokens, NULL);
-    rbtree_alter_value_free(params->tokens, NULL);
-    rbtree_put(params->tokens, "$DATA", data);
-    rbtree_alter_value_copy(params->tokens, rbtree_strcpy);
-    rbtree_alter_value_free(params->tokens, free);
-
-    if(mat->num_rows+line->shift > maxcharnum)
-      maxcharnum = mat->num_rows+line->shift;
-  }
-  LP_set_doublevalue(params, "$LOGOLINEHEIGHT", height/params->l_num);
-  LP_set_intvalue(params, "$CHARSPERLINE", maxcharnum);
-
-  template = make_path_to_file(get_meme_etc_dir(), TEMPLATE_EPS);
-  FILE *fin  = F_open(template, "r");
-  LP_file_replace(params, fin, fout, 1000);
-  F_close(fin);
-  free(template);
-
-  params->initialized = 0;
+static void EPS_output(LP_PARAMS_T* params, const char *outpath) {
+  FILE *fout;
+  fout = outpath == NULL ? stdout : F_open(outpath, "w");
+  EPS_output2(params, fout);
+  if (fout != stdout) F_close(fout);
 }
 
+/*
+  Description   : Writes the logo described by the given parameter set
+                  in PNG format to the given output path.
+  Parameter     :
+    params      : Parameter set.
+    outpath     : Path to write the file to.
+*/
 static void PNG_output(LP_PARAMS_T* params, const char *outpath) {
   FILE *file;
   char *temp_eps_path, *temp_png_path;
@@ -1681,7 +1086,7 @@ static void PNG_output(LP_PARAMS_T* params, const char *outpath) {
   temp_eps_path = make_path_to_file(get_meme_temp_dir(), "temp_eps_XXXXXX");
   file = F_temp(temp_eps_path, "w");
   // output the EPS to the temporary file
-  EPS_output(params, file);
+  EPS_output2(params, file);
   // close the temporary file to ensure content is flushed
   F_close(file);
   // write the png
@@ -1713,48 +1118,8 @@ static void PNG_output(LP_PARAMS_T* params, const char *outpath) {
 /* ------------------------- CeqLogo Functions ------------------------- */
 
 /*
-  Description   : Initializes the calculation of a logo.
-                  CL_output() must be called to finish the calculation.
-
-  Parameter     :
-    params      : Parameter set.
-    type        : Type of the logo: NA or AA. (Nuclic Acid, Amino Acid).
-    format      : output format: EPS
-
-  Return Values :
-    params      : Some parameters of the set will be modified.
-
-  Example       :
-    CL_init(params);
-     ...
-    CL_output(params, "logo.eps");
-*/
-static void CL_init(LP_PARAMS_T* params) {
-  double height, width, c;
-  if(params->initialized) E_system("Parameter set is already initialized!\n");
-  // calculate init parameters
-  if (params->alphabet == DNA_ALPH) {
-    LP_set_value(params, "$BARBITS", "2.0");
-    LP_set_value(params, "$LOGOTYPE", "NA");
-    LP_set_value(params, "$COLORDICT", LP_DNAcolordict());
-  } else if (params->alphabet == PROTEIN_ALPH) {
-    LP_set_value(params, "$BARBITS", "4.3");
-    LP_set_value(params, "$LOGOTYPE", "AA");
-    LP_set_value(params, "$COLORDICT", LP_AAcolordict());
-  }
-  height = LP_get_doublevalue(params, "$LOGOHEIGHT");
-  width = LP_get_doublevalue(params, "$LOGOWIDTH");
-  c = 72/2.54; // conversion cm to pts
-  LP_set_intvalue(params, "$BOUNDINGHEIGHT", (int)(height*c));
-  LP_set_intvalue(params, "$BOUNDINGWIDTH", (int)(width*c));
-  params->initialized = 1;
-}
-
-/*
   Description   : Adds a motif and therefore an additional line to the logo.
-                  CL_init() must have been called before.
-                  Multiple calls of CL_add_motifs() between the braceing
-                  CL_init() and CL_output() calls are possible.
+                  Multiple calls of add_motifs() are allowed.
 
   Parameter     :
     params      : Parameter set.
@@ -1765,47 +1130,15 @@ static void CL_init(LP_PARAMS_T* params) {
 
   Return Values :
     params      : Some parameters of the set will be modified.
-
-  Example       :
-    LP_PARAMS_T* params = LP_create();
-      CL_init(params);
-        CL_add_motif(params, motif1, 0, NULL);
-        CL_add_motif(params, motif2, 0, "Query");
-        CL_add_motif(params, motif3, 1, "Target");
-      CL_output(params, "logo.eps");
-    LP_free(params);
 */
-static void CL_add_motif(LP_PARAMS_T* params, MOTIF_T *motif, int shift, char* label) {
-  assert(params->alphabet == DNA_ALPH || !(params->is_reversecomp));
-  if (params->is_reversecomp) reverse_complement_motif(motif);
-  LP_add_line(params, get_motif_freqs(motif), get_motif_nsites(motif), 
+static void add_motif(LP_PARAMS_T* params, MOTIF_T *motif,
+    bool reverse_complement, int shift, int samples, char* label) {
+  assert(get_motif_alph(motif) == DNA_ALPH || !(reverse_complement));
+  if (reverse_complement) reverse_complement_motif(motif);
+  LP_add_line(params, get_motif_freqs(motif), 
+      samples > 0 ? samples : get_motif_nsites(motif), 
       get_motif_trim_left(motif), get_motif_trim_right(motif), 
       get_motif_alph(motif), shift, label);
-}
-
-/*
-  Description   : Writes the logo described by the given parameter set
-                  to the given output path.
-                  CL_init() and  CL_add() must have been called beforehand.
-  Parameter     :
-    params      : Parameter set.
-    outpath     : Path of the output file.
-                  Can be NULL, in this case the output is written to stdout.
-
-  Example       :
-    CL_init(params);
-      CL_add_motif( ... );
-    CL_output(params, "logo.eps");
-*/
-static void CL_output(LP_PARAMS_T* params, const char* outpath) {
-  FILE *fout;
-  if (params->format == EPS) {
-    fout = outpath == NULL ? stdout : F_open(outpath, "w");
-    EPS_output(params, fout);
-    if (fout != stdout) F_close(fout);
-  } else if (params->format == PNG) {
-    PNG_output(params, outpath);
-  }
 }
 
 /*
@@ -1835,77 +1168,51 @@ static void CL_output(LP_PARAMS_T* params, const char* outpath) {
     CL_create2(motif1, "Motif", NULL, NULL, FALSE, FALSE, 0, "MEME (no SSC)", 
         "myfolder/logo", TRUE, TRUE);
 */
-void CL_create2(
-  MOTIF_T *motif1, 
-  char* label1, 
-  MOTIF_T *motif2, 
-  char* label2,
-  BOOLEAN_T errbars,
-  BOOLEAN_T ssc,
-  double height, 
-  double width, 
-  int shift, 
-  char* program,
-  char* path, 
-  BOOLEAN_T make_eps,
-  BOOLEAN_T make_png
-) 
-{
-  assert(motif1 != NULL);
-
+void CL_create2(MOTIF_T *motif1, char* label1, MOTIF_T *motif2, char* label2,
+    bool errbars, bool ssc, double height, double width, int shift, 
+    char* program, char* path, bool make_eps, bool make_png) {
+  STR_T *eps_path, *fineprint;
+  LP_PARAMS_T *params;
+  // check that we have something to do
   if (!(make_eps || make_png)) return; // nothing to do
-
-  STR_T *eps_path = str_create(0);
+  // create some strings
+  eps_path = str_create(0);
   str_appendf(eps_path, "%s.eps", path);
-
-  LP_PARAMS_T* params = LP_create();
-  /* see LP_create() for more parameters */
-  if (label1 != NULL) LP_set_value(params, "$TITLE", label1);
-  if (label2 != NULL) LP_set_value(params, "$XAXISLABEL", label2);
-  LP_set_value(params, "$ERRBAR", errbars ? "true" : "false");
-  LP_set_value(params, "$SSC", ssc ? "true" : "false");
-  if (height) LP_set_doublevalue(params, "$LOGOHEIGHT", height);
-  if (width) LP_set_doublevalue(params, "$LOGOWIDTH", width);
-  // Set the program name and time in the fineprint at bottom of logo
-  char *time = STR_time("%d.%m.%y %H:%M");
-  char *fineprint = (char*)mymalloc(sizeof(char)*(strlen(program)+strlen(time)+10));
-  sprintf(fineprint, "%s %s", program, time);
-  LP_set_value(params, "$FINEPRINT", fineprint);
-  myfree(fineprint);
-  // set alphabet
-  params->alphabet = get_motif_alph(motif1);
-  // set format
-  params->format = EPS;
-    
+  fineprint = str_create(0);
+  str_appendf(fineprint, "%s %s", program, STR_time("%d.%m.%y %H:%M"));
+  // create logo parameters
+  params = LP_create();
+  // configure the logo
+  LP_set_title(params, label1);
+  LP_set_x_axis_label(params, label2);
+  LP_set_fineprint(params, str_internal(fineprint));
+  params->show_error_bar = errbars;
+  params->ssc = ssc;
+  if (height) params->logo_height = height;
+  if (width) params->logo_width = width;
+  add_motif(params, motif1, FALSE, shift, 0, label1);
+  if (motif2 != NULL) add_motif(params, motif2, FALSE, 0, 0, label2);
   // Make the EPS format LOGO
-  CL_init(params);
-  if (motif1 != NULL) {
-    CL_add_motif(params, motif1, shift, label1);
-  }
-  if (motif2 != NULL) {
-    CL_add_motif(params, motif2, 0, label2);
-  }
-  CL_output(params, str_internal(eps_path));
+  EPS_output(params, str_internal(eps_path));
+  // cleanup logo parameters
   LP_free(params);
-
   // Create PNG format of LOGO if possible and requested
   if (make_png) eps_to_png(path);
-
   // Delete the EPS logo if requested
   if (!make_eps) { 
     if (unlink(str_internal(eps_path))) {
       fprintf(stderr, "Warning: failed to delete EPS file after "
           "creating PNG: %s\n", strerror(errno));
     }
-
   }
+  // cleanup some strings
+  str_destroy(fineprint, FALSE);
   str_destroy(eps_path, FALSE);
 }
 
 /*
   Description   : A convenience function that creates an EPS and a PNG output
                   file with one logo.
-                  The function performs a system call to "gs" (ghostscript)!
   Parameter     :
     motif       : Motif
     errbars     : print error bars if true
@@ -1917,27 +1224,13 @@ void CL_create2(
                   file extension. See example.
     make_eps    : Make a EPS file.
     make_png    : Make a PNG file (will make a temporary EPS).
-  Global Var.   : Uses GS_PATH
 
   Example       :
     CL_create1(motif, FALSE, FALSE, "MEME (no ssc)", "myfolder/logo", TRUE, TRUE);
 */
-void CL_create1(
-  MOTIF_T *motif, 
-  BOOLEAN_T errbars,
-  BOOLEAN_T ssc,
-  char* program,
-  char* path, 
-  BOOLEAN_T make_eps,
-  BOOLEAN_T make_png
-) 
-{
-  double width, height;
-  height = LOGOHEIGHT;
-  width = get_motif_length(motif) + 2;
-  if (width > MAXLOGOWIDTH) width = MAXLOGOWIDTH;
-  CL_create2(motif, "", NULL, "", errbars, ssc, height, width, 0, program, path,
-      make_eps, make_png);
+void CL_create1(MOTIF_T *motif, bool errbars, bool ssc, char* program,
+    char* path, bool make_eps, bool make_png) {
+  CL_create2(motif, NULL, NULL, NULL, errbars, ssc, 0.0, 0.0, 0, program, path, make_eps, make_png);
 }
 
 /* ------------------------------ Main --------------------------------- */
@@ -1951,65 +1244,53 @@ void CL_create1(
     argv        : Array with arguments.
 
   Example       :
-    CL_run_test();
+    run_test();
 */
-static void CL_run_test(int argc, char* argv[]) {
-  char* verbose = LP_get_option_default("-test", "1", argc,argv);
-  T_set_verbose(verbose[0]=='-' ? 1 : atoi(verbose));
-
-  F_test();
-  STR_test();
-  LP_test();
-  LS_test();
-
+static void run_test() {
+  fprintf(stdout, "Tests are not implemented!\n");
 }
 
 /*
   Description   : Prints the usage information.
   Example       :
-    CL_usage();
+    usage();
 */
-static void CL_usage() {
+static void usage() {
   printf(
-   "USAGE: ceqlogo -i <filename> [options] \n"
+   "USAGE: ceqlogo -i <filename> [options]\n"
    "  1. Example: Load all motifs within a MEME motif file\n"
-   "     ceqlogo -i meme.motifs -o logo.eps -f EPS \n"
+   "     ceqlogo -i meme.motifs -o logo.eps -f EPS\n"
    "  2. Example: Load second motif from each of two files and shift the first one\n"
-   "     ceqlogo -i2 meme1.motifs -s 2 -i2 meme2.motifs -o logo.eps -f EPS \n"
-   "  3. Example: Run a self-test\n"
-   "     ceqlogo -test \n"
+   "     ceqlogo -i2 meme1.motifs -s 2 -i2 meme2.motifs -o logo.eps -f EPS\n"
    "\n"
-   "Available options:\n"
-   "  -i <input filename>        Loads all motifs within the file. \n"
-   "  -i<n> <input filename>     Loads the n-th motif within the file. \n"
-   "  -r                         Reverse complement motifs loaded by the next -i. \n"
-   "  -s <shift>                 Shift for previously loaded motif (-i). \n"
-   "  -b <bar bits>              Number of bits in bar (real # > 0). \n"
-   "  -c <tic bits>              Number of bits between tic marks. \n"
-   "  -e <error bar fraction>    Fraction of error bar to show (real # > 0). \n"
-   "  -f <format>                Format of output (EPS, PNG); default: EPS\n"
-   "  -h <logo height>           Height of output logo in cm (real # > 0). \n"
-   "  -k <kind of data>          AA for amino acid, NA for nucleic acid. \n"
-   "  -o <output file>           Output file path. Default is stdout. \n"
+   "Motif loading options:\n"
+   "  -i <input filename>        Loads all motifs within the file.\n"
+   "  -i<n> <input filename>     Loads the n-th motif within the file.\n"
    "  -n <sample number>         Number of samples for previously loaded motif (-i).\n"
-   "  -t <title label>           Label for title. \n"
-   "  -d <fine print>            Descriptive fine print. \n"
-   "  -w <logo width>            Width of output logo in cm (real # > 0). \n"
-   "  -x <x-axis label>          Label for x-axis. \n"
-   "  -y <y-axis label>          Label for y-axis. \n"
-   "  -p <pseudocounts>          Pseudocounts for motifs. Default: 0. \n"
-   " \n"
-   "  -test [<verbose>]          Runs a self-test. All other options are ignored. \n"
-   "                             The verbose level [0..3] is optional. \n"
-   " \n"
-   "Available toggles (all uppercase) \n"
-   "  -S       Toggle small sample correction. \n"
-   "  -B       Toggle bar ends  \n"
-   "  -E       Toggle error bar  \n"
-   "  -O       Toggle outlining of characters \n"
-   "  -N       Toggle numbering of x-axis  \n"
-   "  -X       Toggle boxing of characters  \n"
-   "  -Y       Toggle y-axis \n"
+   "  -s <shift>                 Shift for previously loaded motif (-i).\n"
+   "  -r                         Reverse complement previously loaded motif (-i).\n"
+   "\n"
+   "Logo options:\n"
+   "  -o <output file>           Output file path. Default is stdout.\n"
+   "  -f <format>                Format of output (EPS, PNG); default: EPS\n"
+   "  -h <logo height>           Height of output logo in cm (real # > 0).\n"
+   "  -w <logo width>            Width of output logo in cm (real # > 0).\n"
+   "  -t <title label>           Label for title.\n"
+   "  -d <fine print>            Descriptive fine print.\n"
+   "  -x <x-axis label>          Label for x-axis.\n"
+   "  -y <y-axis label>          Label for y-axis.\n"
+   "  -p <pseudocounts>          Pseudocounts for motifs. Default: 0.\n"
+   "  -c <tic bits>              Number of bits between tic marks.\n"
+   "  -e <error bar fraction>    Fraction of error bar to show (real # > 0).\n"
+   "\n"
+   "Logo toggles (all uppercase) \n"
+   "  -S       Turn on small sample correction.\n"
+   "  -B       Turn on bar ends.\n"
+   "  -E       Turn on error bars.\n"
+   "  -O       Turn on outlining of characters.\n"
+   "  -X       Turn on boxing of characters  \n"
+   "  -N       Turn off numbering of x-axis.\n"
+   "  -Y       Turn off y-axis \n"
   );
 }
 
@@ -2022,76 +1303,156 @@ static void CL_usage() {
 
   Example       :
     int errno;
-    CL_error("This the error number %d\n", errno);
+    usage_error("This the error number %d\n", errno);
 */
-static void CL_error(char* format, ...) {
+static void usage_error(char* format, ...) {
   va_list argptr;
 
   va_start(argptr, format);
     vfprintf(stderr, format, argptr);
   va_end(argptr);
   fprintf(stderr, "\n\n");
-  CL_usage();
+  usage();
   exit(-1);
 }
 
 /*
-  Description   : Translates the arguments of a command line in
-                  settings of the logo parameters.
+  Description   : Translates a option into a number.
   Parameter     :
-    params      : Parameter set.
+    opt         : The option that is being converted.
+    value       : The value of the option.
+    min         : The minimum allowed value of the option.
+    max         : The maximum allowed value of the option.
+*/
+static double num_arg(const char *opt, const char *value, double min, double max) {
+  double num;
+  char *endptr;
+  num = strtod(value, &endptr);
+  // check that the full value was parsed
+  if (endptr == value || *endptr != '\0') {
+    usage_error("Option %s must specify a number: %s\n", opt, value);
+  }
+  // check that the number is within bounds
+  if (num < min || num > max) {
+    usage_error("Option %s must be between %g and %g: %s\n", opt, min, max, value);
+  }
+  return num;
+}
+
+/*
+  Description   : Translates a option into a integer.
+  Parameter     :
+    opt         : The option that is being converted.
+    value       : The value of the option.
+    min         : The minimum allowed value of the option.
+    max         : The maximum allowed value of the option.
+*/
+static int int_arg(const char *opt, const char *value, int min, int max) {
+  long num;
+  char *endptr;
+  num = strtol(value, &endptr, 10);
+  // check that the full value was parsed
+  if (endptr == value || *endptr != '\0') {
+    usage_error("Option %s must specify a whole number: %s\n", opt, value);
+  }
+  // check that the number is within bounds
+  if (num < min || num > max) {
+    usage_error("Option %s must be between %d and %d: %s\n", opt, min, max, value);
+  }
+  return (int)num;
+}
+
+/*
+  Description   : Translates the arguments of a command line into
+                  settings.
+  Parameter     :
+    o           : Settings.
     argc        : Number of arguments within the command line.
     argv        : An array that contains the arguments of the command line.
-  Example       :
-    LP_PARAMS_T* params = LP_create();
-      char *argv[] = {"-w", "100", "-a"};
-      int argc = 3;
-      LP_translate_cmdline(params, argc, argv);
-    LP_free(params);
 */
-static void CL_translate_cmdline(LP_PARAMS_T* params, int argc, char* argv[]) {
-  char *format, *type, *pseudocounts, *endptr;
-  double pseudo;
-  LP_translate_choices(params, "$LOGOTYPE",         "-k", "AA NA", argc, argv);
-  LP_translate_numeric(params, "$BARBITS",          "-b", 0.1,  4.3,   argc, argv);
-  LP_translate_numeric(params, "$ERRORBARFRACTION", "-e", 0.01, 1.0,   argc, argv);
-  LP_translate_numeric(params, "$TICBITS",          "-c", 0.1,  4.3,   argc, argv);
-  LP_translate_numeric(params, "$LOGOHEIGHT",       "-h", 0.01, 100.0, argc, argv);
-  LP_translate_numeric(params, "$LOGOWIDTH",        "-w", 0.01, 100.0, argc, argv);
-  LP_translate_option(params,  "$TITLE",            "-t", argc, argv);
-  LP_translate_option(params,  "$FINEPRINT",        "-d", argc, argv);
-  LP_translate_option(params,  "$XAXISLABEL",       "-x", argc, argv);
-  LP_translate_option(params,  "$YAXISLABEL",       "-y", argc, argv);
-  LP_translate_boolean(params, "$SSC",              "-S", argc, argv);
-  LP_translate_boolean(params, "$YAXIS",            "-Y", argc, argv);
-  LP_translate_boolean(params, "$SHOWENDS",         "-B", argc, argv);
-  LP_translate_boolean(params, "$ERRBAR",           "-E", argc, argv);
-  LP_translate_boolean(params, "$OUTLINE",          "-O", argc, argv);
-  LP_translate_boolean(params, "$NUMBERING",        "-N", argc, argv);
-  LP_translate_boolean(params, "$SHOWINGBOX",       "-X", argc, argv);
-  format = LP_get_option_default("-f", "EPS", argc, argv);
-  if (strcmp(format, "EPS") == 0) {
-    params->format = EPS;
-  } else if (strcmp(format, "PNG") == 0) {
-    params->format = PNG;
-  } else {
-    E_error("Value of option -f is invalid: %s\n", format);
+static void process_options(OPTIONS_T* o, int argc, char* argv[]) {
+  LP_PARAMS_T *p;
+  INPUT_T *c;
+  char *optstring = "-o:c:e:f:h:w:n:t:d:x:y:p:i::s:rSBEONXY";
+  struct option longopts[] = {
+    {"test", no_argument, NULL, '*'},
+    {NULL, 0, NULL, 0} //boundary indicator
+  };
+  // set option defaults
+  o->output_file = NULL;
+  o->format = NULL;
+  o->pseudocount = 0.0;
+  o->run_tests = FALSE;
+  o->inputs = NULL;
+  o->input_num = 0;
+  o->params = LP_create();
+  // parse opts
+  p = o->params;
+  c = NULL;
+  while (1) {
+    int opt = getopt_long(argc, argv, optstring, longopts, NULL);
+    if (opt == -1) break;
+    switch (opt) {
+      case 'o': o->output_file = optarg; break; // output file
+      case 'c': p->tic_bits = num_arg("-c", optarg, 0.1, 4.3); break;
+      case 'e': p->error_bar_fraction = num_arg("-e", optarg, 0.01, 1.0); break;
+      case 'f': o->format = optarg; break; // EPS or PNG
+      case 'h': p->logo_height = num_arg("-h", optarg, 0.01, 100.0); break;
+      case 'w': p->logo_width = num_arg("-w", optarg, 0.01, 100.0); break;
+      case 't': LP_set_title(p, optarg); break;
+      case 'd': LP_set_fineprint(p, optarg); break;
+      case 'x': LP_set_x_axis_label(p, optarg); break;
+      case 'y': LP_set_y_axis_label(p, optarg); break;
+      case 'p': o->pseudocount = num_arg("-p", optarg, 0, INT_MAX); break;
+      case 'S': p->ssc = FALSE; break; // small sample correction
+      case 'B': p->show_ends = TRUE; break; // show ending brackets
+      case 'E': p->show_error_bar = TRUE; break; // show error bars
+      case 'O': p->show_outline = TRUE; break; // outline characters
+      case 'N': p->show_numbering = FALSE; break; // disable numbering of x-axis
+      case 'X': p->show_box = TRUE; break; // box characters
+      case 'Y': p->show_y_axis = FALSE; break; // show the y-axis
+      case '*': o->run_tests = TRUE; break; // run tests
+      case '?': // unknown
+        usage();
+        break;
+      // Motif loading options
+      case 'i':
+        // check that a motif filename was actually provided
+        if (optind >= argc) usage_error("Option -i must specify a motif filename");
+        // add a new input
+        Resize(o->inputs, ++(o->input_num), INPUT_T);
+        c = o->inputs+(o->input_num - 1);
+        c->index = (optarg != NULL ? int_arg("-i<n>", optarg, 1, INT_MAX) - 1 : -1);
+        c->file = argv[optind++];
+        c->samples = 0;
+        c->shift = 0;
+        c->rc = false;
+        break;
+      case 'n':
+        if (c == NULL) usage_error("Option -n may only appear after a -i option");
+        c->samples = int_arg("-n", optarg, 1, INT_MAX);
+        break;
+      case 's':
+        if (c == NULL) usage_error("Option -s may only appear after a -i option");
+        c->shift = int_arg("-s", optarg, INT_MIN, INT_MAX);
+        break;
+      case 'r':
+        if (c == NULL) usage_error("Option -r may only appear after a -i option");
+        c->rc = true;
+        break;
+    }
   }
-  type = LP_get_option_default("-k", "NA", argc, argv);
-  if (strcmp(type, "NA") == 0) {
-    params->alphabet = DNA_ALPH;
-  } else if (strcmp(type, "AA") == 0) {
-    params->alphabet = PROTEIN_ALPH;
-  } else {
-    E_error("Value of option -k is invalid: %s\n", type);
-  }
-  pseudocounts = LP_get_option_default("-p", "0", argc,argv);
-  pseudo = strtod(pseudocounts, &endptr);
-  if (endptr != pseudocounts && *endptr == '\0') {
-    params->pseudocount = pseudo;
-  } else {
-    E_error("Value of option -p is invalid: %s\n", pseudocounts);
-  }
+  if (o->input_num == 0) usage_error("No motifs were specified");
+}
+
+/*
+  Description   : Frees memory allocated to store program settings.
+  Parameter     :
+    options     : Program settings.
+ */
+static void cleanup(OPTIONS_T* options) {
+  if (options->inputs != NULL) free(options->inputs);
+  LP_free(options->params);
 }
 
 /*
@@ -2100,91 +1461,37 @@ static void CL_translate_cmdline(LP_PARAMS_T* params, int argc, char* argv[]) {
                   CL_init() and  CL_add() must have been called beforehand.
   Parameter     :
     params      : Parameter set.
-    mode        : Loading mode:
-                  "-a"  : load all motifs in file
-                  "-i"  : load first motif (or use "-i1")
-                  "-i2" : load second motif
-                  "-i3", ... and so one
-    filename    : Name of a MEME file.
-    pseudocounts: Pseudo counts when loading frequency matrices within
-                  a MEME file. Default value is 1.0
+    pseudocount : The pseudocount to be added to the motif.
+    input       : The motif file to be input.
 
   Return Values :
     params      : The parameter for logo lines will be extended.
-
-  Example       :
-    LP_PARAMS_T* params = LP_create();
-      CL_init(params, "NA", "EPS");
-        CL_load_motifs(params, "-i2", "output.meme", 1.0);
-      CL_output(params, "logo.eps");
-    LP_free(params);
 */
-static void CL_load_motifs(LP_PARAMS_T* params, char* mode, char *filename) {
-  int i, index;
+static void load_motifs(LP_PARAMS_T* params, double pseudocount, INPUT_T *input) {
+  int i;
   MOTIF_T *motif;
   MREAD_T *mread;
+  ALPH_T alphabet;
 
-  mread = mread_create(filename, OPEN_MFILE);
-  mread_set_pseudocount(mread, params->pseudocount);
-
-  /* load all motifs (-1), or load a specific one */
-  index = atoi(mode+2)-1;
-
+  mread = mread_create(input->file, OPEN_MFILE);
+  mread_set_pseudocount(mread, pseudocount);
+  alphabet = mread_get_alphabet(mread);
+  if (params->alphabet != INVALID_ALPH && alphabet != params->alphabet) {
+    usage_error("Ceqlogo does not support mixing motifs with different alphabets.");
+  }
+  if (input->rc && alphabet != DNA_ALPH) {
+    usage_error("Only DNA motifs can be reverse complemented.");
+  }
   i = 0;
   while (mread_has_motif(mread)) {
     motif = mread_next_motif(mread);
-    if (index < 0 || index == i) CL_add_motif(params, motif, 0, NULL);
+    if (input->index < 0 || input->index == i) add_motif(params, motif, 
+        input->rc, input->shift, input->samples, NULL);
     destroy_motif(motif);
     ++i;
   }
-  if (i <= index) CL_error("Invalid motif index: %d\n", index+1);
+  if (i <= input->index) usage_error("Motif file %s does not contain motif index %d\n", input->file, input->index+1);
   mread_destroy(mread);
-}
-
-/*
-  Description   : Parses the command line parameters and creates the logo.
-                  See usage() for options.
-  Parameter     :
-    argc        : Number of command line arguments.
-    argv        : Array with arguments.
-
-  Example       :
-    CL_parse(arg, argv);
-*/
-static void CL_parse(int argc, char* argv[]) {
-  int   i;
-  char* outfile = LP_get_option_default("-o", NULL, argc,argv);
-
-  LP_PARAMS_T* params = LP_create();
-  CL_translate_cmdline(params, argc, argv);
-  CL_init(params);
-  for(i=0; i<argc-1; i++) {
-    if(!strncmp("-i", argv[i], 2)) { // Load motifs
-      CL_load_motifs(params, argv[i], argv[i+1]);
-      params->is_reversecomp = FALSE; // Clear the reverse complement flag
-    } else if (!strcmp("-r", argv[i])) {
-      if (params->alphabet == DNA_ALPH) {
-        params->is_reversecomp = TRUE; // Reverse complement next set of input motifs
-      } else {
-        CL_error("Can not reverse complement non-nuclotide motifs. The \"-r\" flag was ignored.\n");
-      }
-    } else if(params->l_num > 0) { // There is a motif loaded
-      LP_LINE_T* line = LP_get_lastline(params); // Logo line spec. params
-      if(!strcmp("-s", argv[i])) { // motif shift
-        line->shift = atoi(argv[i+1]);
-      } else if(!strcmp("-l", argv[i])) { // motif label
-        E_error("Sorry, label option -l is not supported yet\n");
-      // line->label = STR_copy(argv[i+1]);
-      } else if(!strcmp("-n", argv[i])) { // sample number for motif
-        line->snum = atoi(argv[i+1]);
-      }
-    }
-  }
-  if(params->l_num == 0) {
-    CL_error("No motifs loaded! Did you specify an input file?\n");
-  }
-  CL_output(params, outfile);
-  LP_free(params);
 }
 
 /*
@@ -2195,14 +1502,24 @@ static void CL_parse(int argc, char* argv[]) {
  */
 VERBOSE_T verbosity = INVALID_VERBOSE;
 int main(int argc, char* argv[]) {
-  if (argc <= 1) { /* No arguments ? */
-    CL_usage();
-  } else if (LP_get_option("-test", argc, argv) != NULL) {
-    CL_run_test(argc, argv);
+  OPTIONS_T options;
+  INPUT_T* input;
+  int i;
+  process_options(&options, argc, argv);
+  if (options.run_tests) {
+    run_test();
   } else {
-    verbosity = QUIET_VERBOSE;   /* set Meta-MEME verbosity */
-    CL_parse(argc, argv);        /* do all the hard work */
+    for (i = 0; i < options.input_num; i++) {
+      input = options.inputs+i;
+      load_motifs(options.params, options.pseudocount, input);
+    }
+    if (options.format == NULL || strcmp(options.format, "PNG") != 0) {
+      EPS_output(options.params, options.output_file);
+    } else {
+      PNG_output(options.params, options.output_file);
+    }
   }
+  cleanup(&options);
   return(0);
 }
 
