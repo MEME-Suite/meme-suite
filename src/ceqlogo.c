@@ -1006,7 +1006,7 @@ static RBTREE_T* EPS_tokens(LP_PARAMS_T* params) {
   // Label for x-axis
   rbtree_put(tokens, "$XAXISLABEL", (params->x_axis_label != NULL ? params->x_axis_label : ""));
   // Label for y-axis
-  rbtree_put(tokens, "$YAXISLABEL", (params->y_axis_label != NULL ? params->y_axis_label : ""));
+  rbtree_put(tokens, "$YAXISLABEL", (params->y_axis_label != NULL ? params->y_axis_label : "bits"));
   // Toggles small sample correction : "true" or "false"
   rbtree_put(tokens, "$SSC", STR_bool(params->ssc));
   // Toggles y-axis: "true" or "false"
@@ -1292,7 +1292,7 @@ static void usage() {
    "  -t <title label>           Label for title.\n"
    "  -d <fine print>            Descriptive fine print.\n"
    "  -x <x-axis label>          Label for x-axis.\n"
-   "  -y <y-axis label>          Label for y-axis.\n"
+   "  -y <y-axis label>          Label for y-axis; default: \"bits\".\n"
    "  -c <tic bits>              Number of bits between tic marks.\n"
    "  -e <error bar fraction>    Fraction of error bar to show (real # > 0).\n"
    "\n"
