@@ -190,6 +190,11 @@
   </servlet-mapping>
 
   <servlet-mapping>
+    <servlet-name>ActionRequest</servlet-name>
+    <url-pattern>/cgi-bin/tomtom_request.cgi</url-pattern>
+  </servlet-mapping>
+
+  <servlet-mapping>
     <servlet-name>SubmitMemeJob</servlet-name>
     <url-pattern>/tools/meme</url-pattern>
   </servlet-mapping>
