@@ -88,21 +88,7 @@ pythonlib_SCRIPTS = \
   $(BUILT_PYTHON_LIB) \
   $(NORMAL_PYTHON_LIB)
 
-MEME_TESTS = runcheck metatest
-
-if PARALLEL
-PARALLEL_TESTS = runcheck_p
-if PARALLEL_IS_LAM
-runcheck_p: runcheck_p.sh.in Makefile
-	sed -e "s%@mpirun@%$(top_srcdir)/scripts/lrun -n %" $< > runcheck_p; \
-  chmod +x runcheck_p;
-else
-runcheck_p: runcheck_p.sh.in Makefile
-	sed -e "s%@mpirun@%$(MPI_CMD) %" $< > runcheck_p; \
-  chmod +x runcheck_p
-endif
-endif
-
+MEME_TESTS = metatest
 
 INPUT_FILES = $(wildcard *.in)
 
@@ -153,9 +139,6 @@ UTILS = \
 OBSOLETE_UTILS = \
   fasta-enriched-center \
   mhmm2html
-
-DEV_UTILS = \
-  update_meme_tests 
 
 # services
 DUALUSE_SERVICES = \
@@ -241,7 +224,7 @@ fasta-dinucleotide-shuffle.py: fasta-dinucleotide-shuffle
 
 # Set automake targets
 TESTS_ENVIRONMENT = testdir=$(top_srcdir)/tests
-TESTS = $(MEME_TESTS) $(PARALLEL_TESTS)
+TESTS = $(MEME_TESTS)
 bin_SCRIPTS = $(UTILS) $(MEME_WEBUTILS) $(MEME_SERVICES)
 
 # Define which files to delete if target is 'make clean'.
@@ -253,8 +236,6 @@ CLEANFILES = \
   $(MEME_SERVICES) \
   metatest
 
-EXTRA_SCRIPTS = $(DEV_UTILS)
-
 EXTRA_DIST = \
   $(NORMAL_PERL_MOD) \
   $(OTHER_PERL_MOD) \
@@ -264,14 +245,10 @@ EXTRA_DIST = \
   obo2dag.jar \
   plotgen \
   plot-usage \
-  runcheck \
-  runtests \
   sd \
   texit \
-  update_meme_tests \
   usage-reports \
   $(INPUT_FILES)
 
 dist-hook:
 	rm -f $(distdir)/metatest
-	rm -f $(distdir)/runcheck_p
