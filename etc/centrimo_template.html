@@ -21,11 +21,12 @@
     </div>
     <!-- Help popups -->
     <div class="pop_content" style="width:400px" id="pop_prob_graph">
-      <p>Each "match-probability curve" shows the probability of the
+      <p>Each "motif probability curve" shows the (estimated) probability of the
       <b>best</b> match to a given motif occuring at a given position in the
-      input sequences.  This probability is based only on sequences that
+      input sequences.  This estimated probability is based only on sequences that
       contain at least one match with score greater than the minimum score defined
-      for this motif.</p>
+      for this motif, and is the maximum likelihood estimate of the conditional
+      probability shown below.</p>
       <p>Points (X,Y) on the plot are:<br>
       &nbsp;&nbsp;Y = Pr(best match occurs at position X | sequence contains a match)</p>
       <p><b>Note:</b> The plots are smoothed according to the function 
