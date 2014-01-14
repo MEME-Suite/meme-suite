@@ -1200,6 +1200,7 @@ sub output {
   $htmlwr->set_logger($logger) if $logger;
   my $jsonwr = $htmlwr->output();
   my $out_dir = abs_path($opts->{OUT_DIR});
+  $jsonwr->str_prop('filter_thresh', $opts->{FILTER_THRESH});
   $jsonwr->str_prop('version', $version);
   $jsonwr->str_prop('revision', $revision);
   $jsonwr->str_prop('release', $release);

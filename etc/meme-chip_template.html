@@ -141,8 +141,11 @@
     <!-- write out clustered motifs -->
     <h2 class="mainh pad2" id="data_sec">Motifs</h2>
     <div class="box">
-      <p>The motifs found by the programs MEME, DREME and CentriMo; 
+      <p>The significant motifs 
+      (E-value &le; <span id="ins_filter_thresh"></span>)
+      found by the programs MEME, DREME and CentriMo; 
       clustered by similarity and ordered by E-value.</p>
+      <script>$("ins_filter_thresh").innerHTML = data["filter_thresh"]; </script>
       <div class="motifbox">
         <span class="action" onclick="show_all(true)">Expand All Clusters</span>
         <span class="action" onclick="show_all(false)">Collapse All Clusters</span>
