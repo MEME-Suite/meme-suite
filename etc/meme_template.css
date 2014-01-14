@@ -521,31 +521,25 @@ div.navarrow:hover > span.inactive {
   display: none;
 }
 
-ul.programs {
-  margin-top: 0;
-  padding-top: 0;
-  margin-bottom: 0;
-  padding-bottom: 0;
-  margin-left: 0;
-  padding-left: 0;
-  list-style: none;
-  border-bottom: 1px solid black;
+table.programs {
+  width: 100%;
 }
 
-ul.programs li {
-  border: 1px solid black;
-  border-bottom-width: 0;
+table.programs tr {
   background-color: #EFE;
-  cursor: default;
 }
 
-ul.programs li.active {
-  background-color: #CFC;
-}
-
-ul.programs li.selected {
+table.programs tr.selected {
   background-color: #262;
   color: #FFF;
+}
+
+table.programs tr.dna_only {
+  display: none;
+}
+
+table.programs.alphabet_dna tr.dna_only {
+  display: table-row;
 }
 
 div.programs_scroll {

@@ -296,32 +296,39 @@
             <div class="tabMain top">
               <!-- Submit to another program -->
               <div id="outpop_pnl_1">
-                <div style="float:left;">
-                  <h4 class="compact">Select what you want to do</h4>
-                  <div class="programs_scroll">
-                    <ul id="tasks" class="programs">
-                      <li id="search_motifs" class="selected">Search Motifs</li>
-                      <li id="search_sequences">Search Sequences</li>
-                      <li id="rank_sequences">Rank Sequences</li>
-                      <li id="predict_go">Predict Gene Ontology terms</li>
-                      <li id="infer_tf">Infer TF Complexes</li>
-                    </ul>
-                  </div>
-                </div>
-                <div style="float:right;">
-                  <h4 class="compact">Select a program</h4>
-                  <div class="programs_scroll">
-                    <ul id="programs" class="programs">
-                      <li id="TOMTOM" class="selected">Tomtom</li>
-                      <li id="FIMO">FIMO</li>
-                      <li id="MAST">MAST</li>
-                      <li id="GOMO">GOMO</li>
-                      <li id="SPAMO">SpaMo</li>
-                    </ul>
-                  </div>
-                </div>
-                <div style="font-weight:bold; display:inline-block; text-align:center; width:60px; height:100px; line-height:100px">Or</div>
-                <div style="clear:both;"></div>
+                <h4 class="compact">Submit to program</h4>
+                <table id="programs" class="programs">
+                  <tr class="dna_only">
+                    <td><input type="radio" name="program" value="tomtom" id="submit_tomtom"></td>
+                    <td><label for="submit_tomtom">Tomtom</label></td>
+                    <td><label for="submit_tomtom">Find similar motifs in
+                        published libraries or a library you supply.</label></td>
+                  </tr>
+                  <tr>
+                    <td><input type="radio" name="program" value="fimo" id="submit_fimo"></td>
+                    <td><label for="submit_fimo">FIMO</label></td>
+                    <td><label for="submit_fimo">Find motif occurrences in
+                        sequence data.</label></td>
+                  </tr>
+                  <tr>
+                    <td><input type="radio" name="program" value="mast" id="submit_mast"></td>
+                    <td><label for="submit_mast">MAST</label></td>
+                    <td><label for="submit_mast">Rank sequences by affinity to
+                        groups of motifs.</label></td>
+                  </tr>
+                  <tr class="dna_only">
+                    <td><input type="radio" name="program" value="gomo" id="submit_gomo"></td>
+                    <td><label for="submit_gomo">GOMo</label></td>
+                    <td><label for="submit_gomo">Identify possible roles (Gene
+                        Ontology terms) for motifs.</label></td>
+                  </tr>
+                  <tr class="dna_only">
+                    <td><input type="radio" name="program" value="spamo" id="submit_spamo"></td>
+                    <td><label for="submit_spamo">SpaMo</label></td>
+                    <td><label for="submit_spamo">Find other motifs that are
+                        enriched at specific close spacings which might imply the existance of a complex.</label></td>
+                  </tr>
+                </table>
               </div>
               <!-- download text format  -->
               <div id="outpop_pnl_2">
