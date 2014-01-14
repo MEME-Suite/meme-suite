@@ -19,19 +19,25 @@ import org.ietf.jgss.GSSException;
 
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.Part;
 import javax.xml.rpc.ServiceException;
 import javax.xml.rpc.Stub;
 import java.io.*;
+import java.text.DateFormat;
 import java.text.NumberFormat;
 import java.text.ParseException;
-import java.util.Locale;
-import java.util.Map;
+import java.text.SimpleDateFormat;
+import java.util.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 
 public class WebUtils {
+  private static final int DEFAULT_BUFFER_SIZE = 10240; // 10KB.
+  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web");
   /*
    * Email addresses are annoying complex as the local
    * component can be practically anything. For that reason
@@ -463,5 +469,213 @@ public class WebUtils {
       if (error && file != null) file.delete();
     }
     return new NamedFileDataSource(file, name);
+  }
+
+  /**
+   * Writes the contents of a file as a response.
+   * @param resp the response to write the file to.
+   * @param file the file to output.
+   * @param name the name of the file.
+   * @param type the mime type of the file.
+   * @throws IOException when something goes wrong.
+   */
+  public static void outputFile(HttpServletResponse resp, File file,
+      String name, String type) throws IOException {
+    resp.reset();
+    resp.setBufferSize(DEFAULT_BUFFER_SIZE);
+    resp.setContentType(type);
+    resp.setHeader("Content-Length", String.valueOf(file.length()));
+    resp.setHeader("Content-Disposition", "attachment; filename=\"" + name +"\"");
+    // Prepare streams.
+    BufferedInputStream input = null;
+    BufferedOutputStream output = null;
+    try {
+      // Open streams.
+      input = new BufferedInputStream(new FileInputStream(file), DEFAULT_BUFFER_SIZE);
+      output = new BufferedOutputStream(resp.getOutputStream(), DEFAULT_BUFFER_SIZE);
+
+      // Write file contents to response.
+      byte[] buffer = new byte[DEFAULT_BUFFER_SIZE];
+      int length;
+      while ((length = input.read(buffer)) > 0) {
+          output.write(buffer, 0, length);
+      }
+      output.close(); output = null;
+      input.close(); input = null;
+    } finally {
+      closeQuietly(output);
+      closeQuietly(input);
+    }
+  }
+
+  /**
+   * Reads all data from a source and writes it to standard output.
+   * @param in the source to read; normally the output of a commandline program.
+   * @throws IOException when something goes wrong.
+   */
+  public static void copyToStdOut(InputStream in) throws IOException {
+    byte[] buffer = new byte[100];
+    int read;
+    try {
+      while ((read = in.read(buffer)) != -1) {
+        System.out.write(buffer, 0, read);
+      }
+      in.close(); in = null;
+    } finally {
+      closeQuietly(in);
+    }
+  }
+
+  /**
+   * Generate the fine-print text for a logo, given a program name and if small
+   * sample correction is enabled.
+   * @param program the name of the program to include in the fineprint.
+   * @param ssc if small sample correction is enabled.
+   * @return a fineprint string.
+   */
+  private static String logoFinePrint(String program, boolean ssc) {
+    StringBuilder sb = new StringBuilder();
+    sb.append(program);
+    if (ssc) {
+      sb.append(" (with SSC) ");
+    } else {
+      sb.append(" (no SSC) ");
+    }
+    DateFormat dateFormat = new SimpleDateFormat("dd.MM.yyyy HH:mm");
+    sb.append(dateFormat.format(new Date()));
+    return sb.toString();
+  }
+
+  /**
+   * Convert a motif, or a pair of motifs, into a logo and send to the client.
+   * @param resp the servlet response.
+   * @param msp the MEME suite properties, which includes the bin directory
+   *            used to find ceqlogo.
+   * @param program the name of the program to put in the fine text.
+   * @param motifs the motifs in MEME format.
+   * @param id1 the position or id of the top motif in the logo.
+   * @param rc1 should the top motif in the logo be reverse complemented.
+   * @param label1 what label should be shown above the top motif in the logo.
+   * @param id2 the position or id of the bottom motif in the logo (or null if no bottom motif).
+   * @param rc2 should the bottom logo in the motif be reverse complemented.
+   * @param label2 what label should be shown below the bottom motif in the logo
+   * @param shift how far should the top motif be shifted relative to the bottom motif.
+   * @param errbars should error bars be displayed.
+   * @param ssc should small sample correction be applied?
+   * @param png should a png or eps be output.
+   * @param width optionally specify the width of the logo.
+   * @param height optionally specify the height of the logo.
+   * @throws java.io.IOException when a IO problem occurs.
+   * @throws ServletException when a program problem occurs.
+   */
+  public static void sendLogo(
+      HttpServletResponse resp, MemeSuiteProperties msp,
+      String program, String motifs,
+      String id1, boolean rc1, String label1,
+      String id2, boolean rc2, String label2,
+      int shift, boolean errbars, boolean ssc,
+      boolean png, Double width, Double height)
+      throws IOException, ServletException {
+    File motifFile = null, imgFile = null;
+    try {
+      // create input and output temporary files
+      motifFile = File.createTempFile("motifs_", ".meme");
+      motifFile.deleteOnExit();
+      imgFile = File.createTempFile("logo_", (png ? ".png" : ".eps"));
+      imgFile.deleteOnExit();
+      // save the motif text to a temporary file
+      BufferedWriter writer = null;
+      try {
+        writer = new BufferedWriter(new FileWriter(motifFile));
+        writer.write(motifs);
+        writer.close(); writer = null;
+      } finally {
+        if (writer != null) { try { writer.close(); } catch (IOException e) { /* ignore */ } }
+      }
+      List<String> cmd = new ArrayList<String>();
+      // get the full path to ceqlogo
+      File ceqlogoPath = new File(msp.getBinDir(), "ceqlogo");
+      // set program name
+      cmd.add(ceqlogoPath.toString());
+      // set descriptive fine text
+      cmd.add("-d"); cmd.add(logoFinePrint(program, ssc));
+      // set the title to the label for the top motif
+      if (label1 != null) { cmd.add("-t"); cmd.add(label1); }
+      // set the x-axis label to the label for the bottom motif
+      if (id2 != null && label2 != null) { cmd.add("-x"); cmd.add(label2); }
+      // enable error bars
+      if (errbars) cmd.add("-E");
+      // enable ssc
+      if (ssc) cmd.add("-S");
+      // set the motif width
+      if (width != null) { cmd.add("-w"); cmd.add(width.toString()); }
+      // set the motif height
+      if (height != null) { cmd.add("-h"); cmd.add(height.toString()); }
+      // set the format
+      if (png) { cmd.add("-f"); cmd.add("PNG"); }
+      // preferentially select motifs by their position in the file
+      cmd.add("-l");
+      // set the input file
+      cmd.add("-i"); cmd.add(motifFile.toString());
+      // load the top motif
+      cmd.add("-m"); cmd.add(id1);
+      // reverse complement the top motif if requested
+      if (rc1) cmd.add("-r");
+      // shift the first motif if requested
+      if (shift != 0) { cmd.add("-s"); cmd.add(Integer.toString(shift)); }
+      // load the bottom motif
+      if (id2 != null) {
+        cmd.add("-m"); cmd.add(id2);
+        // reverse complement the bottom motif if requested
+        if (rc2) cmd.add("-r");
+      }
+      // set the output file
+      cmd.add("-o"); cmd.add(imgFile.toString());
+      // run ceqlogo
+      ProcessBuilder pb = new ProcessBuilder(cmd);
+      pb.redirectErrorStream(true);
+      Process ceqlogo = pb.start();
+      // send standard output to console
+      copyToStdOut(ceqlogo.getInputStream());
+      // the program should have finished but wait anyway
+      try {
+        ceqlogo.waitFor();
+      } catch (InterruptedException e) {
+        throw new ServletException(e);
+      }
+      if (ceqlogo.exitValue() != 0) {
+        throw new ServletException("Ceqlogo returned non-zero exit status");
+      }
+      outputFile(resp, imgFile, "logo." + (png ? "png" : "eps"),
+          (png ? "image/png" : "application/postscript"));
+    } finally {
+      if (motifFile != null) {
+        if (!motifFile.delete()) logger.log(Level.WARNING, "Failed to delete " + motifFile);
+      }
+      if (imgFile != null) {
+        if (!imgFile.delete()) logger.log(Level.WARNING, "Failed to delete " + imgFile);
+      }
+    }
+  }
+
+  public static void debugParameters(String error, HttpServletRequest req, HttpServletResponse resp)
+      throws ServletException, IOException {
+    String stars = "*******************************************************************************";
+    String dashes = "-------------------------------------------------------------------------------";
+    resp.setContentType("text/plain");
+    PrintWriter out = resp.getWriter();
+    out.println(error);
+    Enumeration<String> paramNames = req.getParameterNames();
+    while (paramNames.hasMoreElements()) {
+      String paramName = paramNames.nextElement();
+      String[] paramValues = req.getParameterValues(paramName);
+      out.println(stars);
+      out.println(paramName);
+      for (String paramValue : paramValues) {
+        out.println(dashes);
+        out.println(paramValue);
+      }
+    }
+    out.println(stars);
   }
 }

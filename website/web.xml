@@ -12,8 +12,13 @@
   </listener>
 
   <servlet>
-    <servlet-name>ActionRequest</servlet-name>
-    <servlet-class>au.edu.uq.imb.memesuite.servlet.ActionRequest</servlet-class>
+    <servlet-name>MemeRequest</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.MemeRequest</servlet-class>
+  </servlet>
+
+  <servlet>
+    <servlet-name>TomtomRequest</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.TomtomRequest</servlet-class>
   </servlet>
 
   <servlet>
@@ -190,12 +195,12 @@
 
   <!-- pretend to be a CGI script to maintain backwards compatibility -->
   <servlet-mapping>
-    <servlet-name>ActionRequest</servlet-name>
+    <servlet-name>MemeRequest</servlet-name>
     <url-pattern>/cgi-bin/meme_request.cgi</url-pattern>
   </servlet-mapping>
 
   <servlet-mapping>
-    <servlet-name>ActionRequest</servlet-name>
+    <servlet-name>TomtomRequest</servlet-name>
     <url-pattern>/cgi-bin/tomtom_request.cgi</url-pattern>
   </servlet-mapping>
 
