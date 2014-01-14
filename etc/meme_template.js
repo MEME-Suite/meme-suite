@@ -870,18 +870,23 @@ function update_outpop_format(index) {
   switch(parseInt($("text_format").value)) {
     case 0: // count matrix
       $("outpop_text").value = motif_count_matrix(index);
+      $("text_name").value = "motif_" + (index + 1) + "_counts.txt";
       break;
     case 1: // prob matrix
       $("outpop_text").value = motif_prob_matrix(index);
+      $("text_name").value = "motif_" + (index + 1) + "_freqs.txt";
       break;
     case 2: // minimal meme
       $("outpop_text").value = motif_minimal_meme(index);
+      $("text_name").value = "motif_" + (index + 1) + ".txt";
       break;
     case 3: // fasta
       $("outpop_text").value = motif_fasta(index);
+      $("text_name").value = "motif_" + (index + 1) + "_fasta.txt";
       break;
     case 4: // raw
       $("outpop_text").value = motif_raw(index);
+      $("text_name").value = "motif_" + (index + 1) + "_raw.txt";
       break;
     default:
       throw new Error("Unknown motif format");
@@ -1242,7 +1247,7 @@ function action_outpop_submit(e) {
 }
 
 function action_outpop_download_motif(e) {
-  alert("Action Download Motif");
+  $("text_form").submit();
 }
 
 function action_outpop_download_logo(e) {
