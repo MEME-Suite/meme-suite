@@ -1079,6 +1079,8 @@ function action_show_outpop(e) {
     var tab1, tab2, tab3;
     var pnl1, pnl2, pnl3;
     var format_list;
+    var alphabet;
+    var tbl_submit, inputs, i, default_prog;
     close_btn = $("outpop_close");
     close_btn.addEventListener("click", action_hide_outpop, false);
     close_btn.addEventListener("keydown", action_hide_outpop, false);
@@ -1115,6 +1117,20 @@ function action_show_outpop(e) {
     pnl3.style.display = "none";
     format_list = $("text_format");
     format_list.addEventListener("change", action_outpop_format, false);
+    // setup program selection
+    alphabet = new Alphabet(data["alphabet"]["symbols"], data["alphabet"]["freqs"]);
+    tbl_submit = $("programs");
+    // when not dna, hide the inputs for programs that require dna motifs
+    toggle_class(tbl_submit, "alphabet_dna", alphabet.is_dna());
+    // add a click listener for the radio buttons
+    inputs = tbl_submit.querySelectorAll("input[type='radio']");
+    for (i = 0; i < inputs.length; i++) {
+      inputs[i].addEventListener("click", action_outpop_program, false);
+    }
+    // ensure that a default program option is selected for DNA and Protein
+    default_prog = document.getElementById(alphabet.is_dna() ? "submit_tomtom" : "submit_fimo");
+    default_prog.checked = true;
+    action_outpop_program.call(default_prog);
   }
   var node;
   // store the focused element
@@ -1187,16 +1203,50 @@ function action_outpop_prev(e) {
   update_outpop_motif(current_motif - 1);
 }
 
-function action_outpop_submit(e) {
-  alert("Action Submit Motif");
+function action_outpop_program() {
+  "use strict";
+  var table, tr, rows, i;
+  tr = find_parent_tag(this, "TR");
+  table = find_parent_tag(tr, "TABLE");
+  rows = table.querySelectorAll("tr");
+  for (i = 0; i < rows.length; i++) {
+    toggle_class(rows[i], "selected", rows[i] === tr);
+  }
 }
 
-function action_outpop_download_logo(e) {
-  alert("Action Download Logo");
+function action_outpop_submit(e) {
+  "use strict";
+  var form, input, program, motifs;
+  // find out which program is selected
+  var radios, i;
+  radios = document.getElementsByName("program");
+  program = "fimo"; // default to fimo, since it works with all alphabet types
+  for (i = 0; i < radios.length; i++) {
+    if (radios[i].checked) program = radios[i].value;
+  }
+
+  motifs = motif_minimal_meme(current_motif);
+  form = document.createElement("form");
+  form.setAttribute("method", "post");
+  form.setAttribute("action", site_url + "/tools/" + program);
+  
+  input = document.createElement("input");
+  input.setAttribute("type", "hidden");
+  input.setAttribute("name", "embed_motifs");
+  input.setAttribute("value", motifs);
+  form.appendChild(input);
+
+  document.body.appendChild(form);
+  form.submit();
+  document.body.removeChild(form);
 }
 
 function action_outpop_download_motif(e) {
   alert("Action Download Motif");
+}
+
+function action_outpop_download_logo(e) {
+  alert("Action Download Logo");
 }
 
 function action_btn_rc(e) {
@@ -1283,9 +1333,9 @@ function action_outpop_tab(e) {
   if (this === tab1) {
     do_btn.addEventListener("click", action_outpop_submit, false);
   } else if (this === tab2) {
-    do_btn.addEventListener("click", action_outpop_download_logo, false);
-  } else {
     do_btn.addEventListener("click", action_outpop_download_motif, false);
+  } else {
+    do_btn.addEventListener("click", action_outpop_download_logo, false);
   }
 }
 
