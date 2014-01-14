@@ -17,6 +17,11 @@
   </servlet>
 
   <servlet>
+    <servlet-name>EchoFile</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.EchoFile</servlet-class>
+  </servlet>
+
+  <servlet>
     <servlet-name>SubmitMemeJob</servlet-name>
     <servlet-class>au.edu.uq.imb.memesuite.servlet.Meme</servlet-class>
     <multipart-config>
@@ -192,6 +197,16 @@
   <servlet-mapping>
     <servlet-name>ActionRequest</servlet-name>
     <url-pattern>/cgi-bin/tomtom_request.cgi</url-pattern>
+  </servlet-mapping>
+
+  <servlet-mapping>
+    <servlet-name>EchoFile</servlet-name>
+    <url-pattern>/cgi-bin/echo.cgi</url-pattern>
+  </servlet-mapping>
+
+  <servlet-mapping>
+    <servlet-name>EchoFile</servlet-name>
+    <url-pattern>/util/save_generated_file</url-pattern>
   </servlet-mapping>
 
   <servlet-mapping>
