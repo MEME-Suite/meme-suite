@@ -1136,6 +1136,10 @@ function action_show_outpop(e) {
     default_prog = document.getElementById(alphabet.is_dna() ? "submit_tomtom" : "submit_fimo");
     default_prog.checked = true;
     action_outpop_program.call(default_prog);
+    // disable reverse-complement when not DNA
+    $("logo_rc_option").disabled = !alphabet.is_dna(); 
+    // set errorbars on when ssc is on
+    $("logo_ssc").addEventListener("change", action_outpop_ssc, false);
   }
   var node;
   // store the focused element
@@ -1219,6 +1223,11 @@ function action_outpop_program() {
   }
 }
 
+function action_outpop_ssc() {
+  "use strict";
+  $("logo_err").value = $("logo_ssc").value;
+}
+
 function action_outpop_submit(e) {
   "use strict";
   var form, input, program, motifs;
@@ -1251,7 +1260,9 @@ function action_outpop_download_motif(e) {
 }
 
 function action_outpop_download_logo(e) {
-  alert("Action Download Logo");
+  "use strict";
+  $("logo_motifs").value = motif_minimal_meme(current_motif);
+  $("logo_form").submit();
 }
 
 function action_btn_rc(e) {

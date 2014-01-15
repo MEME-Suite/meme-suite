@@ -22,6 +22,11 @@
   </servlet>
 
   <servlet>
+    <servlet-name>LogoRequest</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.LogoRequest</servlet-class>
+  </servlet>
+
+  <servlet>
     <servlet-name>EchoFile</servlet-name>
     <servlet-class>au.edu.uq.imb.memesuite.servlet.EchoFile</servlet-class>
   </servlet>
@@ -212,6 +217,11 @@
   <servlet-mapping>
     <servlet-name>EchoFile</servlet-name>
     <url-pattern>/utilities/save_generated_file</url-pattern>
+  </servlet-mapping>
+
+  <servlet-mapping>
+    <servlet-name>LogoRequest</servlet-name>
+    <url-pattern>/utilities/generate_logo</url-pattern>
   </servlet-mapping>
 
   <servlet-mapping>

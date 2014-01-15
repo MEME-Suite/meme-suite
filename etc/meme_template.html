@@ -353,47 +353,53 @@
               </div>
               <!-- download logo format -->
               <div id="outpop_pnl_3">
-                <table>
-                  <tr>
-                    <td><label for="logo_format">Format:</label></td>
-                    <td>
-                      <select id="logo_format">
-                        <option value="png">PNG (for web)</option>
-                        <option value="eps">EPS (for publication)</option>
-                      </select>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><label for="logo_rc">Orientation:</label></td>
-                    <td>
-                      <select id="logo_rc">
-                        <option value="false">Normal</option>
-                        <option value="true">Reverse Complement</option>
-                      </select>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><label for="logo_ssc">Small Sample Correction:</label></td>
-                    <td>
-                      <select id="logo_ssc">
-                        <option value="false">Off</option>
-                        <option value="true">On</option>
-                      </select>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><label for="logo_width">Width:</label></td>
-                    <td>
-                      <input type="text" id="logo_width" size="4"/>&nbsp;cm
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><label for="logo_height">Height:</label></td>
-                    <td>
-                      <input type="text" id="logo_height" size="4"/>&nbsp;cm
-                    </td>
-                  </tr>
-                </table>
+                <form id="logo_form" method="post" action="">
+                  <script>$("logo_form").action = site_url + "/utilities/generate_logo";</script>
+                  <input type="hidden" name="program" value="MEME"/>
+                  <input type="hidden" id="logo_motifs" name="motifs" value=""/>
+                  <table>
+                    <tr>
+                      <td><label for="logo_format">Format:</label></td>
+                      <td>
+                        <select id="logo_format" name="png">
+                          <option value="1">PNG (for web)</option>
+                          <option value="0">EPS (for publication)</option>
+                        </select>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><label for="logo_rc">Orientation:</label></td>
+                      <td>
+                        <select id="logo_rc" name="rc1">
+                          <option value="0">Normal</option>
+                          <option value="1" id="logo_rc_option">Reverse Complement</option>
+                        </select>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><label for="logo_ssc">Small Sample Correction:</label></td>
+                      <td>
+                        <input type="hidden" id="logo_err" name="errbars" value="0"/>
+                        <select id="logo_ssc" name="ssc">
+                          <option value="0">Off</option>
+                          <option value="1">On</option>
+                        </select>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><label for="logo_width">Width:</label></td>
+                      <td>
+                        <input type="text" id="logo_width" size="4" name="width"/>&nbsp;cm
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><label for="logo_height">Height:</label></td>
+                      <td>
+                        <input type="text" id="logo_height" size="4" name="height"/>&nbsp;cm
+                      </td>
+                    </tr>
+                  </table>
+                </form>
               </div>
               <!-- Buttons -->
               <div>

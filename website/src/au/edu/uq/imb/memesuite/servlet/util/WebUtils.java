@@ -207,6 +207,20 @@ public class WebUtils {
   }
 
   /**
+   * Returns the parameter if it exists but otherwise returns the default value.
+   * @param request The servlet request object.
+   * @param param The parameter to return.
+   * @param defaultValue The default value to return when the parameter does not exist.
+   * @return The value of the parameter or the default value.
+   */
+  public static String paramOption(HttpServletRequest request,
+      String param, String defaultValue) {
+    String data = request.getParameter(param);
+    if (data == null) return defaultValue;
+    return data;
+  }
+
+  /**
    * Returns the mapping of the parameters value if it is allowed but otherwise
    * throws a exception.
    * @param request The servlet request object
@@ -378,6 +392,43 @@ public class WebUtils {
   }
 
   /**
+   * Returns the parameter value converted to a number.
+   * If the parameter is not set then it throws a ServletException.
+   * If the parameter value is empty or just whitespace it returns the default
+   * value.
+   * If the parameter value is not a number or outside the prescribed bounds it
+   * calls whine on the feedback handler with a descriptive error message and
+   * returns a default value.
+   * @param request The servlet request object
+   * @param param The parameter to read as a number
+   * @param minValue The exclusive lower bound for the parameter value or null
+   * if the value should not have a minimum
+   * @param maxValue The maximum value for the parameter value or null if the
+   * value should not have a maximum
+   * @param defaultValue The value returned when the parameter can not be
+   * converted into a number within the supplied bounds
+   * @throws ServletException If the parameter is not set
+   * @return The number
+   */
+  public static Double paramOptNumber(
+      HttpServletRequest request, String param,
+      Double minValue, Double maxValue, Double defaultValue)
+      throws ServletException {
+    String data = request.getParameter(param);
+    if (data == null) return defaultValue;
+    data = data.trim();
+    if (!data.isEmpty()) {
+      try {
+        double value = NumberFormat.getInstance(Locale.US).parse(data).doubleValue();
+        if ((minValue == null || value > minValue) && (maxValue == null || value < maxValue)) {
+          return value;
+        }
+      } catch (ParseException e) { /* ignore */ }
+    }
+    return defaultValue;
+  }
+
+  /**
    * Returns the parameter value converted to a integer.
    * If the parameter is not set then it throws a ServletException.
    * If the parameter value is empty or just whitespace it returns the default
@@ -418,6 +469,41 @@ public class WebUtils {
       } catch (ParseException e) {
         feedback.whine("The " + description + " must be an integer.");
       }
+    }
+    return defaultValue;
+  }
+
+  /**
+   * Returns the parameter value converted to a integer.
+   * If the parameter is not set or does not meet the requirements the
+   * default value is returned.
+   * @param request The servlet request object
+   * @param param The parameter to read as a number
+   * @param minValue The minimum value for the parameter value or null if the
+   * value should not have a minimum
+   * @param maxValue The maximum value for the parameter value or null if the
+   * value should not have a maximum
+   * @param defaultValue The value returned when the parameter can not be
+   * converted into a number within the supplied bounds
+   * @throws ServletException If the parameter is not set
+   * @return The number
+   */
+  public static Integer paramOptInteger(
+      HttpServletRequest request, String param,
+      Integer minValue, Integer maxValue, Integer defaultValue)
+      throws ServletException {
+    String data = request.getParameter(param);
+    if (data == null) return defaultValue;
+    data = data.trim();
+    if (!data.isEmpty()) {
+      try {
+        if (!data.matches("^\\s*[+-]?\\d+\\s*$")) throw new ParseException("Not an integer", 0);
+        int value = NumberFormat.getIntegerInstance(Locale.US).parse(data).intValue();
+        if ((minValue == null || value >= minValue) &&
+            (maxValue == null || value <= maxValue)) {
+          return value;
+        }
+      } catch (ParseException e) { /* ignore */ }
     }
     return defaultValue;
   }
@@ -535,7 +621,8 @@ public class WebUtils {
    */
   private static String logoFinePrint(String program, boolean ssc) {
     StringBuilder sb = new StringBuilder();
-    sb.append(program);
+    if (program != null) sb.append(program);
+    else sb.append("CEQLOGO");
     if (ssc) {
       sb.append(" (with SSC) ");
     } else {
