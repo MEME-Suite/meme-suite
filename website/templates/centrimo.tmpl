@@ -26,103 +26,157 @@
   <body onload="on_page_show();" onpageshow="if (event.persisted) on_page_show();">
     <!-- Help Popups -->
     <div class="pop_content" id="pop_local">
-      <p>Central mode tests regions centered on the sequence for enrichment. This
-      is useful for ChIP-seq data as you expect your ChIPed TFBS to appear in
-      areas of maximum tag density. If you prepare sequences centered on these
-      positions of maximum confidence then CentriMo can help confirm that your
-      expected motif does correspond to the ChIPed TF.</p>
-      <p>Local mode tests all possible regions for enrichment.
-      The downside is this mode must do many more tests than central mode which
-      makes it slower and also less sensitive in the central regions due to the
-      larger multiple test correction.</p>
+      <dl>
+        <dt><b>Centrally</b></dt> 
+        <dd>
+	Choose this mode to look for motifs that are enriched
+	in the centers of your sequences relative to their flanks. This mode is
+	appropriate for ChIP-seq and other types of data where you expect
+	the distribution of motifs to be symmetrical around the sequence centers.
+	</dt>
+	<dt><b>Anywhere</b></dt> 
+	<dd>
+	  Choose this mode to look for motifs that are enriched in
+	  some confined (local) region along the sequences.  This mode is appropriate
+	  when your sequences are all aligned on a genomic landmark such as transcription
+	  start sites or splice junctions and you expect that motifs may be enriched
+	  at specifc locations relative to the genomic landmark.  This mode can also
+	  detect centrally enriched motifs, but will have lower statistical power due
+	  to more multiple tests being performed.
+        </dd>
+      <dl>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_compare">
-      <p>The binomial test compares the number of sequences that had their best
-      matches in the region to the expected number of sequences under the assumption
-      that matches would be randomly distributed.</p>
-      <p>Adding a second comparative dataset allows use of the Fisher exact test
-      (FET) to sort the regions found by the binomial test. The FET compares the
-      number of sequences that have their best matches in the region to the
-      number found in the comparative set.</p>
+      <dl>
+        <dt><b>Absolute (single dataset)</b></dt>
+        <dd>
+	  Choose this mode if you have just one set of sequences to search for
+	  enriched motifs.  In this mode, CentriMo uses the binomial test 
+	  to determine if the number of sequences that have their best
+	  matches to a motif in a given region is greater than expected given
+	  that matches should be uniformly distributed along the sequence.</p>
+	</dd>
+        <dt><b>Absolute and Differential (two datasets)</b></dt>
+        <dd>
+	  Choose this mode if you would also like to find motifs that are relatively
+	  enriched in the first set of sequences compared to the second set.
+	  CentriMo first determines the regions of localized enrichment in the
+	  primary set of sequences for a given motif as in <b>Absolute</b>, 
+	  and then it computes the differential enrichment of those regions.
+	  For differential enrichment, CentriMo uses the Fisher exact test
+	  (FET) to determine if the number of best matches to the motif in the region
+	  in the primary sequences is surpringly higher than the number of best matches
+	  in the same region of the control sequences.  When you choose this mode, you
+	  will be able to view the motifs sorted by either absolute (E-value) or
+	  differential enrichment (Fisher E-value) via the <code>Sort</code> 
+	  menu on CentriMo's report.
+        </dd>
+      <dl>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_sequences" >
-      <p>Select a file of <a href="../doc/fasta-format.html">FASTA formatted</a>
-      DNA sequences or paste in actual <a href="../doc/fasta-format.html"
-      >FASTA formatted</a> DNA sequences to search for enriched regions.</p>
+      <p>Use the menu below to choose how you wish to input your (primary) sequences.</p>
       <p>See the <a href="../examples/sample-dna-Klf1.fa">sample sequences</a> 
       to get an idea of input that works well for CentriMo.</p>
+
+      <p><b>Note 1:</b> All sequences should be the same length.</p>
+      <p><b>Note 2:</b> You must convert your RNA sequences to the DNA alphabet (<tt>U</tt> to <tt>T</tt>)
+      for use with CentriMo.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_comparative" >
-      <p>Select a file of <a href="../doc/fasta-format.html">FASTA formatted</a>
-      DNA sequences or paste in actual <a href="../doc/fasta-format.html"
-      >FASTA formatted</a> DNA sequences to compare to the other sequence set.</p>
+      <p>Use the menu below to choose how you wish to input your control sequences.</p>
       <p>See the <a href="../examples/sample-dna-Klf1.fa">sample sequences</a> 
       to get an idea of input that works well for CentriMo.</p>
+      <p><b>Note 1:</b> All sequences should be the same length as the primary sequences.</p>
+      <p><b>Note 2:</b> You must convert your RNA sequences to the DNA alphabet (<tt>U</tt> to <tt>T</tt>)
+      for use with CentriMo.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_motifs">
-      <p>CentriMo can use databases installed on the server or search a user 
-      uploaded database in <a href="../doc/meme-format.html">MEME</a> DNA motif 
-      format.</p>
+      <p>Using the two menus below, select the way you want to input motifs (left menu)
+      and the motif alphabet (right menu).  The motifs must be in  
+      in <a href="../doc/meme-format.html">MEME DNA motif format</a>.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_background">
-      <p>By default CentriMo will determine the background Markov model from 
-      the provided sequences. Alternately a file containing a <a 
-      href="../doc/bfile-format.html">background model</a> may be input here.</p>
+      <p>Specify a file containing a sequence model in
+      <a href="../doc/bfile-format.html">Markov background model format</a> here.</p>
+      <p>By default CentriMo will create a 0-order Markov sequence model from 
+      the letter frequencies in the (primary) input sequences.</p>
       <p>The downloadable version of the MEME Suite contains a script named
-      "fasta-get-markov" that you can use to create background model files in
-      the correct format from FASTA sequence files.</p>
+      "fasta-get-markov" that you can use to create sequence model files in
+      the correct format from a FASTA sequence file.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_strands">
-      <p>Choose between single and double strand scanning. The flip RC position
-      option causes any matches on the reverse strand to have their position
-      mirrored around the center of the sequence. This option was enabled by
-      default in the original released version of CentriMo.</p>
+      <dl>
+        <dt><b>match either strand</b></dt>
+        <dd>Choose this mode if your sequences are DNA and you want CentriMo
+        to consider motif matches on either strand to be equivalent.
+        This mode is usually appropriate for ChIP-seq and similar data.</dd>
+        <dt><b>match given strand only</b></dt>
+        <dd>Choose this mode if your sequences are RNA or if you want to
+        CentriMo to ignore motif matches on the reverse-complement strand of DNA sequences.
+        This mode is usually appropriate with CLIP-seq and similar data.</dd>
+        <dt><b>reflect</b></dt>
+        <dd>Choose if you think the positions of motif matches on the reverse-complement strand should
+        be reflected around the sequence centers.  (This is included mainly for
+        historical reasons--this was the default in early versions of CentriMo.)</dd>
+      </dl>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_score">
-      <p>Specify a minimum score for a match to be considered. If a sequence does
-      not have any matches which meet this minimum score for a given motif, then
-      that sequence will not be considered for that motif.</p>
-      <p>If the "optimize score" option is selected then all distinct scores for
-      matches that did better than the minimum score will be tested as alternative
-      minimum score thresholds. Enabling this option will slow down the program
-      and increase the multiple testing correction.</p>
+      <dl>
+      <dt><b>score &ge;</b></dt>
+      <dd>Increase the match score threshold if want CentriMo to ignore
+      weaker matches to motifs, or decrease it to include them in the analysis.
+      Sequences with no match to a given motif above the match score threshold are ignored
+      in computating that motif's enrichment.</dd>
+      <dt><b>optimize score</b></dt>
+      <dd>Select this if you want CentriMo to find the optimal match score threshold. 
+      Independently for each motif, CentriMo will consider all thresholds 
+      above the one given in the <b>score &ge;</b> box and will choose the one
+      that maximizes the statistical significance of the motif's enrichment.
+      This option increases running time and can reduce statistical power
+      due to increased multiple tests.</dd>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_max_region">
-      <p>This option limits the maximum region size that CentriMo will test.
-      This option is useful if you have sequences longer than the normal 500bp
-      and can help cut-down the multiple testing correction. When this option is
-      not supplied CentriMo will test region sizes up to one less than the maximum
-      number of places that a given motif can align to the sequence.</p>
+      <p>Check this option and specify the maximum width for enriched
+      regions if you have prior knowledge of what is a reasonable limit.</p>
+      <p>By default CentriMo considers regions up to one minus the maximum
+      number of places that a given motif will fit in a sequence.</p>
+      <p>Reducing the maximum width increases the statistical power of CentriMo.
+      and can help cut-down the multiple testing correction.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_evalue_threshold">
-      <p>This is the E-value threshold for reporting enriched regions for motifs.
-      If multiple enriched regions overlap then the region with the best p-value
-      and smallest size will be output.</p>
+      <p>Reduce the <i>E</i>-value threshold if you want CentriMo to report
+      only more significant motif enrichments; increase it to include less significant motif enrichments in the report.</p>
+      <p>Setting the <i>E</i>-value threshold to the number of motifs in the input database
+      will cause CentriMo to report a result for every motif.</p>
+      <p>Note that if there are multiple, overlapping enriched regions, then CentriMo
+      reports the most significant overlapping region.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_store_ids">
-      <p>This option enables you to store the sequence identifies which have
-      their best match in the best region for each motif. This option can
-      potentially make the CentriMo output file size much larger.</p>
+      <p>Disable this option if you don't want CentriMo to store sequence identifiers 
+      in its output file.</p>
+      <p>Disabling this option will make the CentriMo output file smaller, but the 
+      CentriMo output will not be able to interactively show you the sizes of the intersection and union 
+      sets of sequences matching the motifs you select.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <!--{help/}-->
@@ -146,25 +200,25 @@
           <p class="meme">Determine central or localized enrichment of motifs.</p> 
 
           <!-- enrichment location -->
-          <h2 class="meme">Select where to search for enrichment</h2>
+          <h2 class="meme">Select where in the sequences to search for enrichment</h2>
           <div class="subcontent">
             <input type="radio" class="meme" name="local" id="local_off" value="0" checked>
             <label for="local_off">Centrally</label>
             <input type="radio" class="meme" name="local" id="local_on" value="1">
-            <label for="local_on">Any Localization</label>
+            <label for="local_on">Anywhere</label>
             <div class="help" data-topic="pop_local"></div>
           </div>
           <!-- /enrichment location -->
 
           <!-- enrichment method-->
-          <h2 class="meme">Select how enrichment is determined</h2>
+          <h2 class="meme">Select the type of enrichment to search for</h2>
           <div class="subcontent">
             <input type="radio" class="meme" name="compare" id="compare_off"
               value="0" onclick="update_compare()" checked>
-            <label for="compare_off">Binomial Test</label>
+            <label for="compare_off">Absolute (single dataset)</label>
             <input type="radio" class="meme" name="compare" id="compare_on"
               value="1" onclick="update_compare()">
-            <label for="compare_on">Binomial Test + Fisher Exact Test (comparative)</label>
+            <label for="compare_on">Absolute and Differential (two datasets)</label>
             <div class="help" data-topic="pop_compare"></div>
           </div>
           <!-- /enrichment method -->
@@ -172,7 +226,7 @@
           <!--{sequences}-->
           <!--{prefix}-->sequences<!--{/prefix}-->
           <!--{title}-->Input the sequences<!--{/title}-->
-          <!--{subtitle}-->Enter DNA sequences in which you want to analyse motif locality<!--{/subtitle}-->
+          <!--{subtitle}-->Enter the nucleotide sequences you want to search for enriched motifs.<!--{/subtitle}-->
           <!--{default}-->FILE<!--{/default}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{/sequences}-->
@@ -181,8 +235,8 @@
           <div id="compare_sequences_area" style="display:none">
           <!--{comparative}-->
           <!--{prefix}-->comparative<!--{/prefix}-->
-          <!--{title}-->Input the comparative sequences<!--{/title}-->
-          <!--{subtitle}-->Enter DNA sequences for comparing motif locality<!--{/subtitle}-->
+          <!--{title}-->Input the control sequences<!--{/title}-->
+          <!--{subtitle}-->Enter the control sequences for differential enrichment analysis.<!--{/subtitle}-->
           <!--{default}-->FILE<!--{/default}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{/comparative}-->
@@ -192,7 +246,7 @@
           <!--{motifs}-->
           <!--{prefix}-->motifs<!--{/prefix}-->
           <!--{title}-->Input the motifs<!--{/title}-->
-          <!--{subtitle}-->Enter motifs you wish to test for locality<!--{/subtitle}-->
+          <!--{subtitle}-->Enter the motifs you wish to test for enrichment.<!--{/subtitle}-->
           <!--{default}-->DATABASE<!--{/default}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{enable_db/}-->
@@ -204,28 +258,28 @@
           <div style="margin-top:5px; margin-bottom: 5px; width:80%;">
             <!--{advanced_options/}-->
             <div>
-              <h3 class="meme">Scan both DNA strands?</h3>
+              <h3 class="meme">Select how to handle the reverse-complement strand</h3>
               <input class="meme" type="radio" name="strands"
                   id="strands_both" value="both" checked>
-              <label for="strands_both">scan both</label>
-              <input class="meme" type="radio" name="strands"
-                  id="strands_both_flip" value="both_flip">
-              <label for="strands_both_flip">scan both + flip RC position</label>
+              <label for="strands_both">match either strand</label>
               <input class="meme" type="radio" name="strands"
                   id="strands_given" value="given">
-              <label for="strands_given">scan given only</label>
+              <label for="strands_given">match given strand only</label>
+              <input class="meme" type="radio" name="strands"
+                  id="strands_both_flip" value="both_flip">
+              <label for="strands_both_flip">reflect</label>
               <div class="help" data-topic="pop_strands"></div>
               
-              <h3 class="meme">Set a minimum acceptable match score (bits)</h3>
+              <h3 class="meme">Choose the match score threshold (bits)</h3>
               <label for="min_score">score &ge;</label>
               <input class="meme" type="number" id="min_score"
                   name="min_score" size="3" value="5" step="any">
               <input class="meme" type="checkbox" id="opt_score"
                   name="opt_score" value="1" style="margin-left:20px;">
-              <label for="opt_score">optimize score?</label>
+              <label for="opt_score">optimize score</label>
               <div class="help" data-topic="pop_score"></div>
 
-              <h3 class="meme">Set the maximum allowed width of region</h3>
+              <h3 class="meme">Set the maximum width of enriched regions</h3>
               <input class="meme" type="checkbox" id="use_max_region"
                   name="use_max_region" value="1"
                   onclick="$('max_region').disabled = !this.checked">
@@ -236,19 +290,19 @@
                   onkeypress="num_key(event)">
               <div class="help" data-topic="pop_max_region"></div>
               
-              <h3 class="meme">Set <i>E</i>-value threshold for reporting enriched regions</h3>
+              <h3 class="meme">Set the <i>E</i>-value threshold for reporting enriched regions</h3>
               <label for="evalue_threshold"><i>E</i>-value &le;</label>
               <input class="meme" type="number" id="evalue_threshold"
                   name="evalue_threshold" size="5" value="10" min="0" step="any">
               <div class="help" data-topic="pop_evalue_threshold"></div>
               
-              <h3 class="meme">Include sequence IDs</h3>
+              <h3 class="meme">Include/supress sequence IDs</h3>
               <input class="meme" type="checkbox" name="store_ids" id="store_ids" value="1" checked>
               <label for="store_ids">Include a list of matching sequence ids</label>
               <div class="help" data-topic="pop_store_ids"></div>
 
-              <h3 class="meme">Use a custom background?</h3>
-              <label for="background">Custom background:</label>
+              <h3 class="meme">Input a custom background model</h3>
+              <label for="background">Background model:</label>
               <input class="meme" type="file" name="background" id="background" 
               onchange="on_ch_background()">
               <input type="button" value="clear" onclick="$('background').value = '';">
