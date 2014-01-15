@@ -20,6 +20,8 @@ meme_webservice [options] <sequences>
     -neg <file>               A negative sequences set, for generating PSPs.
     -norevcomp                Restrict sites to only given strand.
     -pal                      Only find palindromes.
+    -shuffle                  Shuffle the input sequences to destroy any
+                               existing patterns.
     -help                     Show this brief help message.
 
 =cut
@@ -63,6 +65,8 @@ my $refresh = 10;
 
 # required parameters
 my $sequences;
+my $in_seqs;
+my $shuffled_seqs;
 # option defaults
 my $alphabet = 'dna';
 my $mode = "zoops";
@@ -75,6 +79,7 @@ my $bfile = undef;
 my $negfile = undef;
 my $norevcomp = 0; #FALSE
 my $pal = 0; #FALSE
+my $shuffle = 0; #FALSE
 my $help = 0; # FALSE
 
 add_status_msg('Parsing arguments', $msg_list);
@@ -97,9 +102,12 @@ $opts_ok = GetOptions(
   'neg=s' => \$negfile,
   'norevcomp' => \$norevcomp,
   'pal' => \$pal,
+  'shuffle' => \$shuffle,
   'help|?' => \$help
 );
-($sequences) = @ARGV;
+($in_seqs) = @ARGV;
+$sequences = $in_seqs;
+$shuffled_seqs = 'shuffled_' . $in_seqs;
 # display help
 pod2usage(1) if $help;
 # reset stderr and get the error message if any
@@ -112,14 +120,14 @@ while ($opts_msg = <$err_tmp>) {
 close($err_tmp);
 
 # test the arguments
-unless (defined($sequences)) {
+unless (defined($in_seqs)) {
   push(@arg_errors, "No sequences provided");
 } else {
-  $sequences = fileparse($sequences);
-  if (not is_safe_name($sequences)) {
-    push(@arg_errors, "Sequences \"$sequences\" does not fit allowed file name pattern.");
-  } elsif (not -e $sequences) {
-    push(@arg_errors, "Sequences \"$sequences\" does not exist.");
+  $in_seqs = fileparse($in_seqs);
+  if (not is_safe_name($in_seqs)) {
+    push(@arg_errors, "Sequences \"$in_seqs\" does not fit allowed file name pattern.");
+  } elsif (not -e $in_seqs) {
+    push(@arg_errors, "Sequences \"$in_seqs\" does not exist.");
   } 
 }
 unless ($alphabet eq 'dna' || $alphabet eq 'protein') {
@@ -177,7 +185,8 @@ $file_list = [
     {file => 'mast.html', desc => 'MAST html output'},
     {file => 'mast.xml', desc => 'MAST xml output'}, 
     {file => 'mast.txt', desc => 'MAST txt output'},
-    {file => $sequences, desc => 'Input sequences'},
+    {file => $in_seqs, desc => 'Input sequences'},
+    {file => $shuffled_seqs, desc => 'Shuffled sequences'},
     {file => $bfile, desc => 'Background Markov model'},
     {file => 'priors.psp', desc => 'Position-specific priors'},
     {file => $negfile, desc => 'Negative sequences'}
@@ -197,6 +206,19 @@ update_status($page, $program, ($opts_ok ? $refresh : 0), $file_list,
 unless ($opts_ok) {
   write_invocation_log($log_file, $log_date, $log_args);
   pod2usage(2);
+}
+
+# Run fasta-shuffle-letters
+if ($shuffle) {
+  run_prog(
+    PROG => 'fasta-shuffle-letters', 
+    ARGS => ['-tod'],
+    BIN => '@BINDIR@', 
+    IN_FILE => $sequences,
+    OUT_FILE => $shuffled_seqs,
+    ERR_FILE => $messages
+  );
+  $sequences = $shuffled_seqs;
 }
 
 # Run PSPGen

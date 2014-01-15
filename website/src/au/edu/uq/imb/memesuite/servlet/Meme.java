@@ -82,6 +82,7 @@ public class Meme extends SubmitJob<Meme.Data> {
       if (negSeq != null) addArgs(args, "-neg", negSeq.getName());
       if (norc) addArgs(args, "-norevcomp");
       if (palindrome) addArgs(args, "-pal");
+      if (shuffle) addArgs(args, "-shuffle");
       addArgs(args, posSeq.getName());
       return args.toString();
     }
