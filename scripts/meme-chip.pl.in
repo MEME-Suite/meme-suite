@@ -15,7 +15,14 @@ meme-chip [options] <sequences>
   -db               <path>  : target database for use by TOMTOM and CentriMo, if not present then 
                               TOMTOM and CentriMo are not run
   -bfile            <path>  : background file
+  -order            <ord>   : set the order of the markov background model
+                              which is generated from the sequences when a
+                              background file is not given; default: 1
   -nmeme            <num>   : limit of sequences to pass to MEME
+  -seed             <seed>  : seed for the randomized selection of sequences
+                              for MEME; default 1
+  -norand                   : disable random selection of sequences and
+                              select in file order
   -ccut             <num>   : maximum size of a sequence before it is cut down 
                               to a centered section; a value of 0 indicates the
                               sequences should not be cut down; default: 100
@@ -221,7 +228,8 @@ sub arguments {
   # Set Option Defaults
   my $options = {OLD_CLUSTERING => 0, ECHO => 1, APP_VERBOSITY => 1, 
     CLOBBER => 1, OUT_DIR => 'memechip_out', INDEX_NAME => 'index.html',
-    DESCRIPTION => undef, NMEME => $MAXMEMESEQS, CCUT => $CMAX, BFILE => undef, 
+    DESCRIPTION => undef, NMEME => $MAXMEMESEQS, SEED => undef, NORAND => 0,
+    CCUT => $CMAX, BFILE => undef, ORDER => 1,
     GROUP_WEAK_THRESH => undef, GROUP_THRESH => 0.05, FILTER_THRESH => 0.05,
     NOREVCOMP => 0, TIME => undef,
     MEME_MINW => undef, MEME_MAXW => undef, MEME_MOD => 'zoops', 
@@ -262,10 +270,13 @@ sub arguments {
       close($fh);
     },
     'nmeme=i'           => \$options->{NMEME},
+    'seed=i'            => \$options->{SEED},
+    'norand'            => \$options->{NORAND},
     'ccut=i'            => \$options->{CCUT},
     'time=i'            => \$options->{TIME},
     'db=s'              => \@{$options->{DBS}},
     'bfile=s'           => \$options->{BFILE},
+    'order=i'           => \$options->{ORDER},
     'group-thresh=f'    => \$options->{GROUP_THRESH},
     'group-weak=f'      => \$options->{GROUP_WEAK_THRESH},
     'filter-thresh=f'   => \$options->{FILTER_THRESH},
@@ -333,6 +344,10 @@ sub arguments {
   # check time
   if (defined($options->{TIME}) && $options->{TIME} < 1) {
     push(@errors, "Value \"$options->{TIME}\" invalid for option time (must be >= 1)");
+  }
+  # check background markov order
+  if ($options->{ORDER} < 0) {
+    push(@errors, "Value \"$options->{ORDER}\" invalid for option order (must be >= 0)");
   }
   # check meme mode
   if ($options->{MEME_MOD} !~ m/^(oops|zoops|anr)$/) {
@@ -608,7 +623,8 @@ sub sequences {
     $bfile = catfile($opts->{OUT_DIR}, 'background');
     # generate a background file
     &run_job($opts, $registry, 'bg', [], {PROG => 'fasta-get-markov', 
-        BIN => $bin_dir, ARGS => ['-nostatus', '-m', 1], OUT_FILE => $bfile, IN_FILE => $seqs}, 1, 
+        BIN => $bin_dir, ARGS => ['-nostatus', '-m', $opts->{ORDER}],
+        OUT_FILE => $bfile, IN_FILE => $seqs}, 1, 
       [{FILE => $bfile, NAME => 'Background'}]);
   }
   # get the background
@@ -655,10 +671,13 @@ sub sequences {
 
   # MEME will take too long if we give it too many sequences
   if ($count > $opts->{NMEME} && $opts->{MEME_NMOTIFS} > 0) {
+    my @subsample_args = ($seqs_centered, $opts->{NMEME}, "-rest", $seqs_discarded);
+    push(@subsample_args, '-seed' $opts->{SEED}) if (defined($opts->{SEED}));
+    push(@subsample_args, '-norand') if ($opts->{NORAND});
     # pick a random subsample of the sequences
     &run_job($opts, $registry, 'sample_seqs', ['center_seqs'], {
         PROG => 'fasta-subsample', BIN => $bin_dir, 
-        ARGS => [$seqs_centered, $opts->{NMEME}, "-rest", $seqs_discarded], 
+        ARGS => \@subsample_args, 
         OUT_FILE => $seqs_sampled}, 0, 
         [{FILE => $seqs_sampled}, {FILE => $seqs_discarded}]);
   } else {
