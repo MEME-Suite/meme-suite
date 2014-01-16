@@ -44,12 +44,11 @@
   </target>
 
   <target name="clean" depends="clean_war" description="remove built files">
-    <delete>
+    <delete verbose="true">
       <fileset dir="website/src">
         <include name="**/*.class"/>
       </fileset>
     </delete>
-    <delete file="MemeSuite.properties"/>
   </target>
 
   <target name="tool_updatedb" depends="compile">
