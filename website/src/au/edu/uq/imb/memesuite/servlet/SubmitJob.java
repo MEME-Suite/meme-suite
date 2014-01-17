@@ -58,10 +58,11 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
    * standard space escaping techniques like quotes or backslash escaping.
    * Sometimes Opal accepts the existence of brackets but it seems to depend on
    * the job manager and EBI's configuration breaks when you give it brackets.
-   * I recommend using URL Encoding when there's a possibility that the input
-   * data could contain spaces or other odd characters.
+   * Additionally '%' symbols seem to break DRMAA as used by NBCR so '%' is out also.
+   * I recommend using a modified URL Encoding when there's a possibility that
+   * the input data could contain spaces or other odd characters.
    */
-  protected static Pattern validArg = Pattern.compile("^[^\\s\\(\\)]*$");
+  protected static Pattern validArg = Pattern.compile("^[^\\s\\(\\)%]*$");
 
   /**
    * Append one or more arguments to a command string for passing to Opal.

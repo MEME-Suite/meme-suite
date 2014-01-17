@@ -156,10 +156,13 @@ public class WebUtils {
   }
 
   /**
-   * Escape an arbitrary string so it passes through Opal's argument parsing as a single argument
-   * and doesn't break anything...
-   * This converts the string into a series of UTF-8 bytes then proceeds to URL
-   * encode the bytes.
+   * Escape an arbitrary string so it passes through Opal's argument parsing as
+   * a single argument and doesn't break anything...
+   * This converts the string into a series of UTF-8 bytes then proceeds to apply
+   * a modified URL encoding to the bytes. Basically only alphanumeric, dash
+   * and dot are accepted and everything else is encoded into hexadecimal using
+   * underscore as the escape character. That means space ' ' will become "_20".
+   *
    */
   public static String escapeOpal(String text) {
     byte[] utf8text;
@@ -171,10 +174,10 @@ public class WebUtils {
     StringBuilder builder = new StringBuilder();
     for (int i = 0; i < utf8text.length; i++) {
       int c = utf8text[i] & 0xFF;
-      if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '.' || c == '_' || c == '~') {
+      if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '.') {
         builder.append((char)c);
       } else {
-        builder.append(String.format("%%%02x", c));
+        builder.append(String.format("_%02x", c));
       }
     }
     return builder.toString();
