@@ -44,7 +44,9 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     public MotifInfo motifs;
     // universal options
     public boolean norc;
+    public boolean norand;
     public NamedFileDataSource background;
+    public int backgroundOrder;
     // MEME options
     String memeOptMode;
     int memeOptNMotifs;
@@ -69,7 +71,12 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       out.property("sequences", sequences);
       out.property("motifs", motifs);
       out.property("norc", norc);
-      if (background != null) out.property("background", background);
+      out.property("norand", norand);
+      if (background != null) {
+        out.property("background", background);
+      } else {
+        out.property("backgroundOrder", backgroundOrder);
+      }
       out.property("memeOptMode", memeOptMode);
       out.property("memeOptNMotifs", memeOptNMotifs);
       out.property("memeOptMinW", memeOptMinW);
@@ -100,41 +107,17 @@ public class Memechip extends SubmitJob<Memechip.Data> {
   
     @Override
     public String cmd() {
-  //    meme-chip_webservice [options] <sequences file> <motif databases>
-  //
-  //      Options:
-  //        -upmotif <file>             uploaded motifs
-  //        -bfile <bg file>            specifiy a background file
-  //        -norc                       search the given strand only.
-  //        -help                       brief help message
-  //
-  //      MEME Specific Options:
-  //        -meme-mod [oops|zoops|anr]  sites used in a single sequence
-  //        -meme-minw <num>            minimum motif width
-  //        -meme-maxw <num>            maximum motif width
-  //        -meme-nmotifs <num>         maximum number of motifs to find
-  //        -meme-minsites <num>        minimum number of sites per motif
-  //        -meme-maxsites <num>        maximum number of sites per motif
-  //        -meme-pal                   look for palindromes only
-  //
-  //      DREME Specific Options:
-  //        -dreme-e <num>              maximum motif E-value
-  //        -dreme-m <num>              maximum number of motifs to find
-  //
-  //      CentriMo Specific Options:
-  //        -centrimo-local             compute enrichment of all regions (not only central)
-  //        -centrimo-score <num>       minimum match score
-  //        -centrimo-maxreg <num>      maximum central enrichment region
-  //        -centrimo-ethresh <num>     threshold for reporting enrichment
-  //        -centrimo-noseq             don't store sequence ids in output
       StringBuilder args = new StringBuilder();
       if (motifs instanceof MotifDataSource) {
         addArgs(args, "-upmotif", ((MotifDataSource) motifs).getName());
       }
       if (background != null) {
         addArgs(args, "-bfile", background.getName());
+      }else {
+        addArgs(args, "-order", backgroundOrder);
       }
       if (norc) addArgs(args, "-norc");
+      if (norand) addArgs(args, "-norand");
       // MEME specific arguments
       addArgs(args, "-meme-mod", memeOptMode);
       addArgs(args, "-meme-minw", memeOptMinW);
@@ -264,6 +247,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     // get the universal options
     data.norc = paramBool(request, "norc");
     data.background = paramBg(request, "bfile", backgroundName);
+    data.backgroundOrder = paramInteger(feedback, "Markov background model order", request, "order", 0, 4, 1);
     // get the MEME options
     data.memeOptMode = paramChoice(request, "meme_dist", "zoops", "oops", "anr");
     data.memeOptNMotifs = paramInteger(feedback, "MEME number of motifs", request, "meme_nmotifs", 1, null, 3);

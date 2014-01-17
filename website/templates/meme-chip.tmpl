@@ -218,12 +218,25 @@
             id="norc" name="norc" value="1">
             <label for="norc">scan given strand only</label>
             <div class="help" data-topic="pop_norc"></div>
-            <h3 class="meme">Use a custom background?</h3>
-            <label for="bfile">Custom background:</label>
+            
+            <h3 class="meme">What should be used as a background?</h3>
+            <select class="meme" name="order" id="order">
+              <option value="0">0 order background</option>
+              <option value="1" selected>1st order background</option>
+              <option value="2">2nd order background</option>
+              <option value="3">3rd order background</option>
+              <option value="4">4th order background</option>
+              <option value="">Upload background</option>
+            </select>
             <input class="meme" type="file" name="bfile" id="bfile" 
-            onchange="on_ch_bfile()">
-            <input type="button" value="clear" onclick="$('bfile').value = '';">
+              onchange="on_ch_bfile()">
             <div class="help" data-topic="pop_bfile"></div>
+
+            <h3 class="meme">Should subsampling be random?</h3>
+            <input class="meme" type="checkbox" name="norand" value="1" id="norand">
+            <label for="norand">Sequences are selected in file order</label>
+            <div class="help" data-topic="pop_norand"></div>
+
           </div>
           <!--{meme_opts}-->
             <!--{prefix}-->meme_opts<!--{/prefix}-->

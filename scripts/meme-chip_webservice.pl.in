@@ -10,7 +10,9 @@ meme-chip_webservice [options] <sequences file> <motif databases>
   Options:
     -upmotif <file>             uploaded motifs
     -bfile <bg file>            specifiy a background file
+    -order <bg order>           specifiy the order of the background
     -norc                       search the given strand only.
+    -norand                     select sequence for MEME in file order instead of randomly.
     -help                       brief help message
 
   MEME Specific Options:
@@ -101,7 +103,7 @@ my $refresh = 10;
 my $memechip_html = 'meme-chip.html';
 
 # option defaults
-my ($upmotif, $bfile, $norc, $meme_mod, $meme_minw, $meme_maxw, $meme_nmotifs, 
+my ($upmotif, $bfile, $order, $norc, $meme_mod, $meme_minw, $meme_maxw, $meme_nmotifs, 
   $meme_minsites, $meme_maxsites, $meme_pal, $dreme_e, $dreme_m, 
   $centrimo_score, $centrimo_maxreg, $centrimo_ethresh, $centrimo_noseq,
   $centrimo_local, $help);
@@ -109,6 +111,7 @@ my $sequences;
 my @dbmotifs;
 my @motifs;
 $norc = 0; #FALSE
+$norand = 0; #FALSE
 $meme_mod = 'zoops';
 $meme_pal = 0; #FALSE
 $centrimo_noseq = 0; # FALSE
@@ -123,7 +126,9 @@ open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
 $opts_ok = GetOptions(
   'upmotif=s'       => \$upmotif,
   'bfile=s'         => \$bfile,
+  'order=i'         => \$order,
   'norc'            => \$norc,
+  'norand'          => \$norand,
   'meme-mod=s'      => \$meme_mod,
   'meme-minw=i'     => \$meme_minw,
   'meme-maxw=i'     => \$meme_maxw,
@@ -200,6 +205,11 @@ if (defined($bfile)) {
     push(@arg_errors, "Value \"$bfile\" invalid for option bfile (file does not exist)");
   }
 }
+if (defined($order)) {
+  if ($order < 0 || $order > 4) {
+    push(@arg_errors, "Value \"$order\" invalid for option order (expected 0-4)");
+  }
+}
 
 $opts_ok = 0 if (scalar(@arg_errors) > 0);
 foreach my $arg_error (@arg_errors) {
@@ -242,7 +252,9 @@ my @args = ('-oc', '.', '-index-name', $memechip_html,
   '-time', int($MAXTIME / 60));
 push(@args, '-fdesc', 'description') if (-e 'description');
 push(@args, '-bfile', $bfile) if $bfile;
+push(@args, '-order', $order) if $order;
 push(@args, '-norc') if $norc;
+push(@args, '-norand') if $norand;
 foreach my $db (@motifs) {
   push(@args, '-db', $db);
 }
