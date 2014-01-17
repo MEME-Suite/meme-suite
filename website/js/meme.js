@@ -1,5 +1,5 @@
 
-function register_component(name, component) {
+function register_component(id, element, controler) {
 
 }
 
