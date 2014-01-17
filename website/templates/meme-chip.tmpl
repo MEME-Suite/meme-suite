@@ -30,11 +30,23 @@
   </head>
   <body>
     <!--{help/}-->
+    <div class="pop_content" id="pop_sequences">
+      <p>MEME-ChIP will search for motifs in the center of this set of sequences.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_motifs">
+      <p>MEME-ChIP will compare any found motifs to this set and also check if 
+      any are centrally enriched.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <div class="pop_content" id="pop_norc">
       <p>When using the RNA sequences you should select this option to ensure 
       that only the given strand is scanned for motifs.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+
     <div class="pop_content" id="pop_bfile">
       <p>By default MEME-ChIP will determine the background Markov model from 
       the provided sequences. Alternately a file containing a <a 
