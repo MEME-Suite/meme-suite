@@ -252,6 +252,7 @@ fi
 
 if test "$parallel" = "yes"; then
    lammpi=`strings $MPICC | grep liblam`;
+   openmpi=`strings $MPICC | grep openmpi`;
    if test -n "$lammpi" ; then
       MPI_CMD="\${prefix}/bin/lrun -n";
       MPITYPE="lam"
