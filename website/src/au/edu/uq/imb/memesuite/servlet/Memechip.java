@@ -246,6 +246,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     data.sequences = (SequenceDataSource)sequences.getSequences(spec, sequencesName, request, feedback);
     // get the universal options
     data.norc = paramBool(request, "norc");
+    data.norand = paramBool(request, "norand");
     data.background = paramBg(request, "bfile", backgroundName);
     data.backgroundOrder = paramInteger(feedback, "Markov background model order", request, "order", 0, 4, 1);
     // get the MEME options

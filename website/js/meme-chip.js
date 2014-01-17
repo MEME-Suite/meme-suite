@@ -4,6 +4,12 @@ function register_component(name, component) {
 }
 
 function adv_check() {
+  var bmmo = $("bmmo").value;
+  var bfile = $("bfile").value;
+  if (bmmo == "" && bfile == "") {
+    alert('Please input a background file or select to use a generated background.\n');
+    return false;
+  }
   return true;
 }
 
@@ -110,7 +116,8 @@ function check() {
 
 function adv_changed() {
   if ($("norc").checked) return true;
-  if ($("bfile").value != "") return true;
+  if ($("bmmo").value != "1") return true;
+  if ($("norand").checked) return true;
   return false;
 }
 
@@ -119,7 +126,9 @@ function adv_reset(evt) {
   if (!adv_changed()) return;
   if (!confirm("Reset the Universal options to the defaults?")) return;
   $("norc").checked = false;
+  $("bmmo").value = "1";
   $("bfile").value = "";
+  $("bfile").style.display = "none";
 }
 
 function meme_changed() {
@@ -205,6 +214,11 @@ function on_ch_norc() {
   }
 }
 
+// background markov model order
+function on_ch_bmmo() {
+  $("bfile").style.display = ($("bmmo").value == '' ? 'inline' : 'none');
+}
+
 function on_ch_bfile() {
   if (window.File && window.FileReader && window.FileList) {
     var input = $("bfile");
@@ -227,3 +241,23 @@ function on_ch_bfile() {
     }
   }
 }
+
+// anon function to avoid polluting global scope
+(function() {
+  "use strict";
+  window.addEventListener("load", function load(evt) {
+    "use strict";
+    window.removeEventListener("load", load, false);
+    // setup norc action
+    $("norc").addEventListener("click", on_ch_norc, false);
+    // setup background option
+    on_ch_bmmo();
+    $("bmmo").addEventListener("change", on_ch_bmmo, false);
+    on_ch_bfile();
+    $("bfile").addEventListener("change", on_ch_bfile, false);
+    // setup meme dist
+    on_ch_dist();
+    $("meme_dist").addEventListener("change", on_ch_dist, false);
+
+  }, false);
+})();

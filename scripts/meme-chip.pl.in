@@ -672,7 +672,7 @@ sub sequences {
   # MEME will take too long if we give it too many sequences
   if ($count > $opts->{NMEME} && $opts->{MEME_NMOTIFS} > 0) {
     my @subsample_args = ($seqs_centered, $opts->{NMEME}, "-rest", $seqs_discarded);
-    push(@subsample_args, '-seed' $opts->{SEED}) if (defined($opts->{SEED}));
+    push(@subsample_args, '-seed', $opts->{SEED}) if (defined($opts->{SEED}));
     push(@subsample_args, '-norand') if ($opts->{NORAND});
     # pick a random subsample of the sequences
     &run_job($opts, $registry, 'sample_seqs', ['center_seqs'], {

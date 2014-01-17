@@ -103,7 +103,7 @@ my $refresh = 10;
 my $memechip_html = 'meme-chip.html';
 
 # option defaults
-my ($upmotif, $bfile, $order, $norc, $meme_mod, $meme_minw, $meme_maxw, $meme_nmotifs, 
+my ($upmotif, $bfile, $order, $norc, $norand, $meme_mod, $meme_minw, $meme_maxw, $meme_nmotifs, 
   $meme_minsites, $meme_maxsites, $meme_pal, $dreme_e, $dreme_m, 
   $centrimo_score, $centrimo_maxreg, $centrimo_ethresh, $centrimo_noseq,
   $centrimo_local, $help);

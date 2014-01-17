@@ -22,9 +22,9 @@
     <script src="../js/component_sequences.js"></script>
     <script src="../js/meme-chip.js"></script>
     <style>
-      div.more_opts > span.spacer {
+      span.pad {
         display: inline-block;
-        min-width: 10em;
+        min-width: 12em;
       }
     </style>
   </head>
@@ -47,11 +47,19 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
+    <div class="pop_content" id="pop_norand">
+      <p>If your input sequences are sorted in order of confidence (best to worst)
+      then you should select this option to use the sequences at the start of
+      the file when creating a subset to run MEME on.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <div class="pop_content" id="pop_bfile">
       <p>By default MEME-ChIP will determine the background Markov model from 
-      the provided sequences. Alternately a file containing a <a 
-      href="../doc/bfile-format.html">background model</a> may be input here.</p>
-      <p>The downloadable version of the MEME Suite contains a script named
+      the provided sequences. You may select a markov model order of 0 to 4.
+      Alternately you may select "Upload background" and input a file containing
+      a <a href="../doc/bfile-format.html">background model</a>.</p>
+      <p>The downloadable version of the MEME Suite contains a program named
       "fasta-get-markov" that you can use to create background model files in
       the correct format from FASTA sequence files.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
@@ -225,14 +233,9 @@
             <!--{reset_fn}-->adv_reset<!--{/reset_fn}-->
           <!--{/adv_opts}-->
           <div>
-            <h3 class="meme top">Scan both DNA strands?</h3>
-            <input class="meme" type="checkbox" onclick="on_ch_norc()"
-            id="norc" name="norc" value="1">
-            <label for="norc">scan given strand only</label>
-            <div class="help" data-topic="pop_norc"></div>
             
             <h3 class="meme">What should be used as a background?</h3>
-            <select class="meme" name="order" id="order">
+            <select class="meme" name="order" id="bmmo">
               <option value="0">0 order background</option>
               <option value="1" selected>1st order background</option>
               <option value="2">2nd order background</option>
@@ -240,12 +243,16 @@
               <option value="4">4th order background</option>
               <option value="">Upload background</option>
             </select>
-            <input class="meme" type="file" name="bfile" id="bfile" 
-              onchange="on_ch_bfile()">
+            <input class="meme" type="file" name="bfile" id="bfile">
             <div class="help" data-topic="pop_bfile"></div>
 
+            <h3 class="meme top">Scan both DNA strands?</h3>
+            <input type="checkbox" value="1" id="norc" name="norc">
+            <label for="norc">scan given strand only</label>
+            <div class="help" data-topic="pop_norc"></div>
+
             <h3 class="meme">Should subsampling be random?</h3>
-            <input class="meme" type="checkbox" name="norand" value="1" id="norand">
+            <input type="checkbox" value="1" id="norand" name="norand">
             <label for="norand">Sequences are selected in file order</label>
             <div class="help" data-topic="pop_norand"></div>
 
@@ -258,7 +265,7 @@
           <!--{/meme_opts}-->
           <div>
             <h3 class="meme top">What is the expected motif site distribution?</h3>
-            <select class="meme" name="meme_dist" id="meme_dist" onchange="on_ch_dist()">
+            <select class="meme" name="meme_dist" id="meme_dist">
               <option value="zoops" selected><b>Zero or one</b> occurrence per sequence</option>
               <option value="oops" ><b>One</b> occurrence per sequence</option>
               <option value="anr" ><b>Any number</b> of repetitions</option>
@@ -267,45 +274,36 @@
 
             <h3 class="meme">How many motifs should MEME find?</h3>
             <label for="meme_nmotifs">Count of motifs:</label>
-            <input class="meme" type="number" name="meme_nmotifs" value="3"
-            step="1" min="1" size="2" id="meme_nmotifs"
-            onkeypress="num_key(event)">
+            <input class="meme intonly" type="number" name="meme_nmotifs" value="3"
+            step="1" min="1" size="2" id="meme_nmotifs">
             <div class="help" data-topic="pop_meme_nmotifs"></div>
 
             <h3 class="meme">What width motifs should MEME find?</h3>
-            <span style="display:inline-block; min-width:12em;">
-            <label for="meme_minw">Minimum width:</label>
-            <input class="meme" type="number" name="meme_minw" value="6"
-            step="1" min="2" max="300" size="2" id="meme_minw"
-            onkeypress="num_key(event)">
+            <span class="pad">
+            <label for="minw">Minimum width:</label>
+            <input class="meme intonly" type="number" name="meme_minw" value="6"
+            step="1" min="2" max="300" size="2" id="meme_minw">
             </span>
 
-            <label for="meme_maxw">Maximum width:</label>
-            <input class="meme" type="number" name="meme_maxw" value="30"
-            step="1" min="2" max="300"  size="2" id="meme_maxw"
-            onkeypress="num_key(event)">
+            <label for="maxw">Maximum width:</label>
+            <input class="meme intonly" type="number" name="meme_maxw" value="30"
+            step="1" min="2" max="300"  size="2" id="meme_maxw">
             <div class="help" data-topic="pop_meme_width"></div>
 
             <div id="meme_sites">
               <h3 class="meme">How many sites per motif is acceptable?</h3>
-              <span style="display:inline-block; min-width:12em;">
-              <input type="checkbox" value="1"
-              name="meme_minsites_enable" id="meme_minsites_enable"
-              onclick="$('meme_minsites').disabled = !this.checked">
-              <label for="meme_minsites" 
-              onclick="$('meme_minsites_enable').click()">Minimum sites:</label>
-              <input class="meme" type="number" name="meme_minsites"
-              value="2" step="1" min="2" max="600" size="2"
-              id="meme_minsites" onkeypress="num_key(event)">
+              <span class="enabopt pad">
+              <input type="checkbox" value="1" name="meme_minsites_enable" id="meme_minsites_enable">
+              <label for="meme_minsites">Minimum sites:</label>
+              <input class="meme intonly" type="number" id="meme_minsites" 
+              name="meme_minsites" value="2" step="1" min="2" max="600" size="2">
               </span>
-              <input type="checkbox" value="1"
-              name="meme_maxsites_enable" id="meme_maxsites_enable" 
-              onclick="$('meme_maxsites').disabled = !this.checked">
-              <label for="meme_maxsites" 
-              onclick="$('meme_maxsites_enable').click()">Maximum sites:</label>
-              <input class="meme" type="number" name="meme_maxsites"
-              value="600" step="1" min="2" max="600" size="3"
-              id="meme_maxsites" onkeypress="num_key(event)">
+              <span class="enabopt">
+              <input type="checkbox" value="1" name="meme_maxsites_enable" id="meme_maxsites_enable">
+              <label for="meme_maxsites">Maximum sites:</label>
+              <input class="meme intonly" type="number" id="meme_maxsites" 
+              name="meme_maxsites" value="600" step="1" min="2" max="600" size="3">
+              </span>
               <div class="help" data-topic="pop_meme_sites"></div>
             </div>
             
@@ -322,20 +320,17 @@
           <!--{/dreme_opts}-->
           <div>
             <h3 class="meme top">How should DREME limit its search?</h3>
-            <span style="display:inline-block; min-width:12em;">
+            <span class="pad">
             <label for="dreme_ethresh"><i>E</i>-value &le;</label>
             <input class="meme" type="number" name="dreme_ethresh" 
-            value="0.05" step="any" min="0" size="3"
-            id="dreme_ethresh">
+            value="0.05" step="any" min="0" size="3" id="dreme_ethresh">
             </span>
-            <input class="meme" type="checkbox" name="dreme_nmotifs_enable" 
-            value="1" id="dreme_nmotifs_enable" 
-            onclick="$('dreme_nmotifs').disabled = !this.checked">
-            <label for="dreme_nmotifs" 
-            onclick="$('dreme_nmotifs_enable').click()">Count &le;</label>
-            <input class="meme" type="number" name="dreme_nmotifs"
-            value="10" step="1" min="1" size="2"
-            id="dreme_nmotifs" onkeypress="num_key(event)">
+            <span class="enabopt">
+            <input type="checkbox" value="1" name="dreme_nmotifs_enable" id="dreme_nmotifs_enable">
+            <label for="dreme_nmotifs">Count &le;</label>
+            <input class="meme intonly" type="number" id="dreme_nmotifs"
+            name="dreme_nmotifs" value="10" step="1" min="1" size="2">
+            </span>
             <div class="help" data-topic="pop_dreme_limits"></div>
           </div>
           <!--{centrimo_opts}-->
@@ -347,38 +342,32 @@
           <div>
             <h3 class="meme">Set a minimum acceptable match score (bits)</h3>
             <label for="centrimo_score">score &ge;</label>
-            <input class="meme" type="number" name="centrimo_score" 
-            size="3" value="5" step="any" id="centrimo_score">
+            <input class="meme" type="number" id="centrimo_score"
+            name="centrimo_score" size="3" value="5" step="any">
             <div class="help" data-topic="pop_centrimo_score"></div>
 
             <h3 class="meme">Set the maximum allowed width of central region</h3>
-            <input class="meme" type="checkbox" name="centrimo_maxreg_enable" 
-            value="1" id="centrimo_maxreg_enable"
-            onclick="$('centrimo_maxreg').disabled = !this.checked">
-            <label for="centrimo_maxreg"
-            onclick="$('centrimo_maxreg_enable').click()"
-            >region width &le;</label>
-            <input class="meme" type="number" name="centrimo_maxreg" 
-            size="5" value="200" step="0.5" min="1" 
-            id="centrimo_maxreg" onkeypress="num_key(event)">
+            <span class="enabopt">
+            <input type="checkbox" value="1" name="centrimo_maxreg_enable" id="centrimo_maxreg_enable">
+            <label for="centrimo_maxreg">region width &le;</label>
+            <input class="meme" type="number" id="centrimo_maxreg"
+            name="centrimo_maxreg" size="5" value="200" step="0.5" min="1">
+            </span>
             <div class="help" data-topic="pop_centrimo_maxreg"></div>
 
             <h3 class="meme">Set <i>E</i>-value threshold for reporting centrally enriched regions</h3>
             <label for="centrimo_ethresh"><i>E</i>-value &le;</label>
-            <input class="meme" type="number" name="centrimo_ethresh" 
-            size="5" value="10" step="any" min="0.00000001" 
-            id="centrimo_ethresh">
+            <input class="meme" type="number" id="centrimo_ethresh"
+            name="centrimo_ethresh" size="5" value="10" step="any" min="0.00000001">
             <div class="help" data-topic="pop_centrimo_ethresh"></div>
               
-                <h3 class="meme">Find uncentered regions</h3>
-                <input class="meme" type="checkbox" name="centrimo_local"
-                  id="centrimo_local" value="1">
-                <label for="centrimo_local">Run CentriMo in local mode to find uncentered regions</label>
-                <div class="help" data-topic="pop_centrimo_local"></div>
+            <h3 class="meme">Find uncentered regions</h3>
+            <input type="checkbox" value="1" name="centrimo_local" id="centrimo_local">
+            <label for="centrimo_local">Run CentriMo in local mode to find uncentered regions</label>
+            <div class="help" data-topic="pop_centrimo_local"></div>
 
             <h3 class="meme">Include sequence IDs</h3>
-            <input class="meme" type="checkbox" name="centrimo_store_ids" 
-                id="centrimo_store_ids" value="1" checked>
+            <input type="checkbox" value="1" name="centrimo_store_ids" id="centrimo_store_ids" checked>
             <label for="centrimo_store_ids">Include a list of matching sequence ids</label>
             <div class="help" data-topic="pop_centrimo_store_ids"></div>
           </div>
