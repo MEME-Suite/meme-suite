@@ -303,12 +303,14 @@ sub make_arguments {
   # a string with spaces the spaces must be encoded or they will end up at the
   # other end as seperate arguments - to avoid that this does a modified URL
   # encoding. The modification to url encoding is that anything not
-  # alphanumeric, dash, dot or underscore is encoded using tilde '~' as the
+  # alphanumeric, dash or dot is encoded using underscore '_' as the
   # escape character. The reason I don't use percent '%' is that DRMAA seems to
   # treat it as a special character (which is also very stupid)...
+  # I considered tilde but then decided that the risk of some shell deciding to
+  # expand it was too great.
   my $db_name_encoded = $data->{DB_NAME};
   $db_name_encoded = encode("utf8", $db_name_encoded); # convert to octets
-  $db_name_encoded =~ s/([^A-Za-z0-9\-\._])/sprintf('~%02x', ord($1))/eg;
+  $db_name_encoded =~ s/([^A-Za-z0-9\-\.])/sprintf('_%02x', ord($1))/eg;
 
   my @args = ();
   push(@args, '-dna') if ($data->{TRANSLATE});
