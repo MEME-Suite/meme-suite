@@ -608,6 +608,11 @@ div.more_opts.expanded + div {
   display: block;
 }
 
+dd ul {
+  margin-left: 0;
+  padding-left: 0;
+}
+
 /* These styles create are for the centered submit buttons */
 div.submit_buttons {
   text-align: center;

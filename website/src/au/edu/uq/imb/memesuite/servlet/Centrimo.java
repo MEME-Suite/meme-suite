@@ -96,6 +96,8 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
   //        -upmotifs <file>  uploaded motifs
   //        -bfile <file>     background file (0-order)
   //        -norc             don't scan with the reverse complement motif
+  //        -sep              scan separately with reverse complement motif;
+  //                          (requires --norc)
   //        -flip             allow 'fliping' of sequences causing rc matches to appear
   //                           'reflected' around center
   //        -noseq            don't store sequence ids in the output
@@ -116,8 +118,14 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
       if (background != null) {
         addArgs(args, "-bfile", background.getName());
       }
-      if (strands.equals("given")) addArgs(args, "-norc");
-      else if (strands.equals("both_flip")) addArgs(args, "-flip");
+      if (strands.equals("given")) {
+        addArgs(args, "-norc");
+      } else if (strands.equals("both_separately")) {
+        addArgs(args, "-sep");
+	addArgs(args, "-norc");
+      } else if (strands.equals("both_flip")) {
+        addArgs(args, "-flip");
+      }
       if (!storeIds) addArgs(args, "-noseq");
       addArgs(args, sequences.getName());
       if (motifs instanceof MotifDB) {
@@ -237,7 +245,7 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     // get the motifs
     data.motifs =  motifs.getMotifs(motifsName, request, feedback);
     // get advanced options
-    data.strands = paramChoice(request, "strands", "both", "both_flip", "given");
+    data.strands = paramChoice(request, "strands", "both", "given", "both_separately", "both_flip");
     data.minScore = paramNumber(feedback, "minimum score", request, "min_score", null, null, 5.0);
     data.optScore = paramBool(request, "opt_score");
     if (paramBool(request, "use_max_region")) {
