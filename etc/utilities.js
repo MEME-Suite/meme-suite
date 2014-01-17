@@ -111,6 +111,8 @@ function position_popup(anchor, popup, position) {
  * below an activator.
  */
 function help_popup(activator, popup_id) {
+  "use strict";
+  var _body, pop, info;
   // set default values
   if (typeof help_popup.popup === "undefined") {
     help_popup.popup = null;
@@ -125,7 +127,22 @@ function help_popup(activator, popup_id) {
     }
     return;
   }
-  var pop = $(popup_id);
+  pop = $(popup_id);
+  if (pop == null) {
+    _body = document.getElementsByTagName("body")[0];
+    pop = document.createElement("div");
+    pop.className = "pop_content";
+    pop.id = popup_id;
+    pop.style.backgroundColor = "#FFC";
+    pop.style.borderColor = "black";
+    info = document.createElement("p");
+    info.style.fontWeight = "bold";
+    info.appendChild(document.createTextNode("Error: No popup for topic \"" + popup_id + "\"."));
+    pop.appendChild(info);
+    // this might cause problems with the menu, but as this only happens
+    // when something is already wrong I don't think that's too much of a problem
+    _body.insertBefore(pop, _body.firstChild);
+  }
   if (pop == help_popup.popup) {
     if (activator == help_popup.activator) {
       //hide popup (as we've already shown it for the current help button)
