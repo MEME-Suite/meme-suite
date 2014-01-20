@@ -27,6 +27,7 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
   private ComponentAdvancedOptions advancedOptions;
   private ComponentSubmitReset submitReset;
   private ComponentFooter footer;
+
   
   protected class Data extends SubmitJob.JobData {
     public String email;
@@ -136,11 +137,26 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
         jobDetails.getHelp(), advancedOptions.getHelp(), submitReset.getHelp(),
         footer.getHelp()});
     main.set("header", header.getComponent());
-    main.set("sequences", sequences.getComponent());
+    main.set("sequences", sequences.getComponent(
+        request.getParameter("sequences_embed"),
+        request.getParameter("sequences_name")));
     main.set("job_details", jobDetails.getComponent());
     main.set("advanced_options", advancedOptions.getComponent());
     main.set("submit_reset", submitReset.getComponent());
     main.set("footer", footer.getComponent());
+    // set values from a GLAM2 rerun action
+    main.set("min_seqs", WebUtils.paramOptInteger(request, "min_seqs", 2, null, 2));
+    main.set("initial_cols", WebUtils.paramOptInteger(request, "initial_cols", 2, 300, 20));
+    main.set("min_cols", WebUtils.paramOptInteger(request, "min_cols", 2, 300, 2));
+    main.set("max_cols", WebUtils.paramOptInteger(request, "max_cols", 2, 300, 50));
+    main.set("pseudo_del", WebUtils.paramOptNumber(request, "pseudo_del", 0.0, null, 0.1));
+    main.set("pseudo_nodel", WebUtils.paramOptNumber(request, "pseudo_nodel", 0.0, null, 2.0));
+    main.set("pseudo_ins", WebUtils.paramOptNumber(request, "pseudo_ins", 0.0, null, 0.02));
+    main.set("pseudo_noins", WebUtils.paramOptNumber(request, "pseudo_noins", 0.0, null, 1.0));
+    main.set("replicates", WebUtils.paramOptInteger(request, "replicates", 1, 100, 10));
+    main.set("max_iter", WebUtils.paramOptInteger(request, "max_iter", 1, 1000000, 2000));
+    if (WebUtils.paramBool(request, "norc")) main.set("norc_checked", "checked");
+    // output
     response.setContentType("text/html");
     main.output(response.getWriter());
   }

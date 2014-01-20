@@ -127,7 +127,9 @@ public class Glam2scan extends SubmitJob<Glam2scan.Data> {
         jobDetails.getHelp(), advBtn.getHelp(), submitReset.getHelp(),
         footer.getHelp()});
     main.set("header", header.getComponent());
-    main.set("motifs", glam2Motifs.getComponent());
+    main.set("motifs", glam2Motifs.getComponent(
+        request.getParameter("aln_embed"),
+        request.getParameter("aln_name")));
     main.set("sequences", sequences.getComponent());
     main.set("job_details", jobDetails.getComponent());
     main.set("advanced_options", advBtn.getComponent());

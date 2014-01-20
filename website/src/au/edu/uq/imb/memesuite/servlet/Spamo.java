@@ -155,7 +155,7 @@ public class Spamo extends SubmitJob<Spamo.Data> {
         submitReset.getHelp(), footer.getHelp()});
     main.set("header", header.getComponent());
     main.set("sequences", sequences.getComponent());
-    main.set("primary", primary.getComponent(request.getParameter("embed_motifs")));
+    main.set("primary", primary.getComponent(request.getParameter("motifs_embed")));
     main.set("secondaries", secondaries.getComponent());
     main.set("job_details", jobDetails.getComponent());
     main.set("advanced_options", advBtn.getComponent());

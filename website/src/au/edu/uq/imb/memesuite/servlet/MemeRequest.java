@@ -111,7 +111,7 @@ public class MemeRequest extends HttpServlet {
     HTMLSub out = tmplRequestRedirect.toSub();
     out.set("tool", tool);
     List<HTMLSub> parameters = new ArrayList<HTMLSub>();
-    parameters.add(parameter.toSub().set("name", "embed_motifs").
+    parameters.add(parameter.toSub().set("name", "motifs_embed").
         set("value", WebUtils.escapeHTML(motifs)));
     out.set("parameter", parameters);
     resp.setContentType("text/html");

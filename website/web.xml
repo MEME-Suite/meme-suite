@@ -22,6 +22,11 @@
   </servlet>
 
   <servlet>
+    <servlet-name>Glam2Request</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.Glam2Request</servlet-class>
+  </servlet>
+
+  <servlet>
     <servlet-name>LogoRequest</servlet-name>
     <servlet-class>au.edu.uq.imb.memesuite.servlet.LogoRequest</servlet-class>
   </servlet>
@@ -207,6 +212,11 @@
   <servlet-mapping>
     <servlet-name>TomtomRequest</servlet-name>
     <url-pattern>/cgi-bin/tomtom_request.cgi</url-pattern>
+  </servlet-mapping>
+
+  <servlet-mapping>
+    <servlet-name>Glam2Request</servlet-name>
+    <url-pattern>/cgi-bin/process_request.cgi</url-pattern>
   </servlet-mapping>
 
   <servlet-mapping>

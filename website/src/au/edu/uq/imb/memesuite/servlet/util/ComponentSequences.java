@@ -35,7 +35,6 @@ public class ComponentSequences extends PageComponent {
   private String fieldName; // for feedback
   private HTMLTemplate title;
   private HTMLTemplate subtitle;
-  private String embedSeqs;
   private boolean loadDBs;
   private String registerFn;
   private DefaultOption defaultOption;
@@ -62,22 +61,30 @@ public class ComponentSequences extends PageComponent {
     alphabets = getEnums(info, "alphabets", Alphabet.class, EnumSet.allOf(Alphabet.class));
     loadDBs = info.containsSubtemplate("enable_db");
     defaultOption = getEnum(info, "default", DefaultOption.class, DefaultOption.FILE);
-    embedSeqs = null;
-  }
-
-  public void setEmbed(String embedSeqs) {
-    this.embedSeqs = embedSeqs;
-    defaultOption = DefaultOption.EMBED;
   }
 
   public HTMLSub getComponent() {
+    return getComponent(null, null);
+  }
+
+  public HTMLSub getComponent(String embedSeqs) {
+    return getComponent(embedSeqs, null);
+  }
+
+  public HTMLSub getComponent(String embedSeqs, String embedName) {
     boolean selectFirstDB = false;
+    DefaultOption defaultOption = this.defaultOption;
     HTMLSub sequences = tmplSequences.getSubtemplate("component").toSub();
     sequences.set("prefix", prefix);
     if (title != null) sequences.set("title", title);
     if (subtitle != null) sequences.set("subtitle", subtitle);
     if (embedSeqs != null) {
-      sequences.getSub("embed_section").set("prefix", prefix).set("data", embedSeqs);
+      sequences.getSub("embed_section").set("prefix", prefix).
+          set("data", WebUtils.escapeHTML(embedSeqs));
+      if (embedName != null) {
+        sequences.getSub("embed_section").set("name", WebUtils.escapeHTML(embedName));
+      }
+      defaultOption = DefaultOption.EMBED;
     } else {
       sequences.empty("embed_option");
       sequences.empty("embed_section");
@@ -90,9 +97,7 @@ public class ComponentSequences extends PageComponent {
         sequences.getSub("file_option").set("selected", "selected");
         break;
       case EMBED:
-        if (embedSeqs != null) {
-          sequences.getSub("embed_option").set("selected", "selected");
-        }
+        if (embedSeqs != null) sequences.getSub("embed_option").set("selected", "selected");
         break;
       case DATABASE:
         selectFirstDB = true;
@@ -209,7 +214,11 @@ public class ComponentSequences extends PageComponent {
         feedback.whine("No " + fieldName + " provided.");
         return null; // no sequences submitted
       }
-      if (source.equals("file")) name.setOriginalName(getPartFilename(part));
+      if (source.equals("file")) {
+        name.setOriginalName(getPartFilename(part));
+      } else if (source.equals("embed")) {
+        name.setOriginalName(request.getParameter(prefix + "_name"));
+      }
       SequenceStats statistics = null;
       InputStream in = null;
       File file = null;

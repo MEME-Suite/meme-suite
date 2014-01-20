@@ -51,17 +51,27 @@ public class ComponentGlam2Motifs extends PageComponent {
 
   @Override
   public HTMLSub getComponent() {
-    return getComponent(null);
+    return getComponent(null, null);
   }
 
   public HTMLSub getComponent(String embedMotifs) {
+    return getComponent(embedMotifs, null);
+  }
+
+  public HTMLSub getComponent(String embedMotifs, String embedName) {
+    DefaultOption defaultOption = this.defaultOption;
     HTMLSub motifs = tmplGlam2Motifs.getSubtemplate("component").toSub();
     motifs.set("prefix", prefix);
     if (title != null) motifs.set("title", title);
     if (subtitle != null) motifs.set("subtitle", subtitle);
 
     if (embedMotifs != null) {
-      motifs.getSub("embed_section").set("prefix", prefix).set("data", embedMotifs);
+      motifs.getSub("embed_section").set("prefix", prefix).
+          set("data", WebUtils.escapeHTML(embedMotifs));
+      if (embedName != null) {
+        motifs.getSub("embed_section").set("name", WebUtils.escapeHTML(embedName));
+      }
+      defaultOption = DefaultOption.EMBED;
     } else {
       motifs.empty("embed_option");
       motifs.empty("embed_section");
@@ -92,7 +102,11 @@ public class ComponentGlam2Motifs extends PageComponent {
       feedback.whine("No " + shortDescription + " provided.");
       return null; // no sequences submitted
     }
-    if (source.equals("file")) name.setOriginalName(getPartFilename(part));
+    if (source.equals("file")) {
+      name.setOriginalName(getPartFilename(part));
+    } else if (source.equals("embed")) {
+      name.setOriginalName(request.getParameter(prefix + "_name"));
+    }
     MotifStats statistics = null;
     InputStream in = null;
     File file = null;

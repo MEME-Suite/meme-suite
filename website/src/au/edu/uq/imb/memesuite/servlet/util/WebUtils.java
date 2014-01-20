@@ -410,13 +410,11 @@ public class WebUtils {
    * value should not have a maximum
    * @param defaultValue The value returned when the parameter can not be
    * converted into a number within the supplied bounds
-   * @throws ServletException If the parameter is not set
    * @return The number
    */
   public static Double paramOptNumber(
       HttpServletRequest request, String param,
-      Double minValue, Double maxValue, Double defaultValue)
-      throws ServletException {
+      Double minValue, Double maxValue, Double defaultValue) {
     String data = request.getParameter(param);
     if (data == null) return defaultValue;
     data = data.trim();
@@ -488,23 +486,22 @@ public class WebUtils {
    * value should not have a maximum
    * @param defaultValue The value returned when the parameter can not be
    * converted into a number within the supplied bounds
-   * @throws ServletException If the parameter is not set
    * @return The number
    */
   public static Integer paramOptInteger(
       HttpServletRequest request, String param,
-      Integer minValue, Integer maxValue, Integer defaultValue)
-      throws ServletException {
+      Integer minValue, Integer maxValue, Integer defaultValue) {
     String data = request.getParameter(param);
     if (data == null) return defaultValue;
     data = data.trim();
     if (!data.isEmpty()) {
       try {
-        if (!data.matches("^\\s*[+-]?\\d+\\s*$")) throw new ParseException("Not an integer", 0);
-        int value = NumberFormat.getIntegerInstance(Locale.US).parse(data).intValue();
-        if ((minValue == null || value >= minValue) &&
-            (maxValue == null || value <= maxValue)) {
-          return value;
+        if (data.matches("^\\s*[+-]?\\d+\\s*$")) {
+          int value = NumberFormat.getIntegerInstance(Locale.US).parse(data).intValue();
+          if ((minValue == null || value >= minValue) &&
+              (maxValue == null || value <= maxValue)) {
+            return value;
+          }
         }
       } catch (ParseException e) { /* ignore */ }
     }

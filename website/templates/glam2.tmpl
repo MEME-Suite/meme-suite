@@ -147,7 +147,7 @@
             <!-- min seqs -->
             <h3 class="meme">How many sequences are needed in each alignment?</h3>
             <label for="min_seqs">minimum sequences:</label>
-            <input class="meme" type="number" name="min_seqs" value="2"
+            <input class="meme" type="number" name="min_seqs" value="${min_seqs}"
             step="1" min="2" size="4" id="min_seqs" 
             onkeypress="num_key(event)">
             <div class="help" data-topic="pop_min_seqs"></div>
@@ -157,7 +157,7 @@
             <span style="display:inline-block; padding-right:1em;">
             <!-- initial columns -->
             <label for="initial_cols">initial:</label>
-            <input class="meme" type="number" name="initial_cols" value="20"
+            <input class="meme" type="number" name="initial_cols" value="${initial_cols}"
             step="1" min="2" max="300" size="3" id="initial_cols"
             onkeypress="num_key(event)">
             <!-- /initial columns -->
@@ -165,14 +165,14 @@
             <span style="display:inline-block; padding-right:1em;">
             <!-- minimum columns -->
             <label for="min_cols">minimum:&nbsp;</label>
-            <input class="meme" type="number" name="min_cols" value="2"
+            <input class="meme" type="number" name="min_cols" value="${min_cols}"
             step="1" min="2" max="300" size="3" id="min_cols"
             onkeypress="num_key(event)">
             <!-- /minimum columns -->
             </span>
             <!-- maximum columns -->
             <label for="max_cols">maximum:&nbsp;</label>
-            <input class="meme" type="number" name="max_cols" value="50"
+            <input class="meme" type="number" name="max_cols" value="${max_cols}"
             step="1" min="2" max="300" size="3" id="max_cols"
             onkeypress="num_key(event)">
             <!-- /maximum columns -->
@@ -183,7 +183,7 @@
             <span style="display:inline-block; min-width:11em;">
             <!-- delete pseudo-->
             <label for="pseudo_del">for delete:&nbsp;</label>
-            <input class="meme" type="number" name="pseudo_del" value="0.1"
+            <input class="meme" type="number" name="pseudo_del" value="${pseudo_del}"
             step="0.01" min="0" size="4" id="pseudo_del"
             onkeypress="num_key(event)">
             <div class="help" data-topic="pop_pseudo_delete"></div>
@@ -191,7 +191,7 @@
             </span>
             <!-- no-delete pseudo -->
             <label for="pseudo_nodel">for no-delete:&nbsp;</label>
-            <input class="meme" type="number" name="pseudo_nodel" value="2"
+            <input class="meme" type="number" name="pseudo_nodel" value="${pseudo_nodel}"
             step="0.01" min="0" size="4" id="pseudo_nodel"
             onkeypress="num_key(event)">
             <div class="help" data-topic="pop_pseudo_nodelete"></div>
@@ -200,7 +200,7 @@
             <span style="display:inline-block; min-width:11em;">
             <!-- insert pseudo -->
             <label for="pseudo_ins">for insert:</label>
-            <input class="meme" type="number" name="pseudo_ins" value="0.02"
+            <input class="meme" type="number" name="pseudo_ins" value="${pseudo_ins}"
             step="0.01" min="0" size="4" id="pseudo_ins"
             onkeypress="num_key(event)">
             <div class="help" data-topic="pop_pseudo_insert"></div>
@@ -208,7 +208,7 @@
             </span>
             <!-- no-insert pseudo -->
             <label for="pseudo_noins">for no-insert:</label>
-            <input class="meme" type="number" name="pseudo_noins" value="1"
+            <input class="meme" type="number" name="pseudo_noins" value="${pseudo_noins}"
             step="0.01" min="0" size="4" id="pseudo_noins"
             onkeypress="num_key(event)">
             <div class="help" data-topic="pop_pseudo_noinsert"></div>
@@ -217,7 +217,7 @@
             <!-- replicates -->
             <h3 class="meme">How many alignment replicates?</h3>
             <label for="replicates">replicates:</label>
-            <input class="meme" type="number" name="replicates" value="10"
+            <input class="meme" type="number" name="replicates" value="${replicates}"
             step="1" min="0" max="100" size="4" id="replicates" 
             onkeypress="num_key(event)">
             <div class="help" data-topic="pop_replicates"></div>
@@ -225,14 +225,14 @@
             <!-- min seqs -->
             <h3 class="meme">How many iterations without improvement needed to give up?</h3>
             <label for="max_iter">iterations:</label>
-            <input class="meme" type="number" name="max_iter" value="2000"
+            <input class="meme" type="number" name="max_iter" value="${max_iter}"
             step="1" min="1" max="1000000" size="7" id="max_iter" 
             onkeypress="num_key(event)">
             <div class="help" data-topic="pop_max_iter"></div>
             <!-- /min seqs -->
             <!-- norc -->
             <h3 class="meme top">Can motif sites be on both strands? (DNA/RNA only)</h3>
-            <input class="meme" type="checkbox" id="norc" name="norc" value="1">
+            <input class="meme" type="checkbox" id="norc" name="norc" value="1" XXXXnorc_checkedXXXX>
             <label for="norc">search given strand only</label>
             <div class="help" data-topic="pop_norc"></div>
             <!-- /norc -->
