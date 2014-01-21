@@ -83,9 +83,9 @@
             <!--{advanced_options/}-->
             <div>
               <!-- motif comparison function -->
-              <h2 class="meme">Select the motif column comparison function</h2>
+              <h3 class="meme">Select the motif column comparison function</h3>
               <div class="subcontent">
-                <select name="comparison_function">
+                <select class="meme" name="comparison_function">
                   <option selected value="pearson">Pearson correlation coefficient</option>
                   <option value="ed">Euclidean distance</option>
                   <option value="sandelin">Sandelin-Wasserman similarity</option>
@@ -98,9 +98,9 @@
                 </select> <div class="help" data-topic="pop_comparison_function"></div><br>
               </div>
               <!-- Significance threshold -->
-              <h2 class="meme">Set the significance threshold</h2>
+              <h3 class="meme">Set the significance threshold</h3>
               <div class="subcontent">
-                <select name="thresh_type" id="thresh_type">
+                <select class="meme" name="thresh_type" id="thresh_type">
                   <option selected value="1"><i>E</i>-value</option>
                   <option value="0"><i>q</i>-value</option>
                 </select>
@@ -110,7 +110,7 @@
                 <div class="help" data-topic="pop_thresh"></div><br>
               </div>
               <!-- Complete scoring -->
-              <h2 class="meme">Activate complete scoring</h2>
+              <h3 class="meme">Activate complete scoring</h3>
               <div class="subcontent">
                 <input type="checkbox" name="complete_scoring" id="complete_scoring" class="meme" value="1" checked>
                 <label for="complete_scoring">complete scoring</label>
