@@ -38,20 +38,20 @@ public class Mcast extends SubmitJob<Mcast.Data> {
     public String description;
     public MotifDataSource motifs;
     public SequenceInfo sequences;
-    public double motifPvThresh;
+    public double motifPv;
     public int maxGap;
-    public double outputEvThresh;
-    public double pseudocountWeight;
+    public double outputEv;
+    public double pseudocount;
 
     @Override
     public void outputJson(JsonWr out) throws IOException {
       out.startObject();
       out.property("motifs", motifs);
       out.property("sequences", sequences);
-      out.property("motifPvThresh", motifPvThresh);
+      out.property("motifPv", motifPv);
       out.property("maxGap", maxGap);
-      out.property("outputEvThresh", outputEvThresh);
-      out.property("pseudocountWeight", pseudocountWeight);
+      out.property("outputEv", outputEv);
+      out.property("pseudocount", pseudocount);
       out.endObject();
     }
 
@@ -83,10 +83,10 @@ public class Mcast extends SubmitJob<Mcast.Data> {
       if (sequences instanceof SequenceDataSource) {
         addArgs(args, "-upseqs", ((SequenceDataSource) sequences).getName());
       }
-      addArgs(args, "-bgweight", pseudocountWeight);
-      addArgs(args, "-motif_pvthresh", motifPvThresh);
+      addArgs(args, "-bgweight", pseudocount);
+      addArgs(args, "-motif_pvthresh", motifPv);
       addArgs(args, "-max_gap", maxGap);
-      addArgs(args, "-output_evthresh", outputEvThresh);
+      addArgs(args, "-output_evthresh", outputEv);
       addArgs(args, motifs.getName());
       if (sequences instanceof SequenceDB) {
         addArgs(args, ((SequenceDB) sequences).getSequenceName());
@@ -179,10 +179,15 @@ public class Mcast extends SubmitJob<Mcast.Data> {
     }
     // get the sequences
     data.sequences = sequences.getSequences(spec, sequencesName, request, feedback);
-    data.motifPvThresh = 0.0005;
-    data.maxGap = 50;
-    data.outputEvThresh = 10;
-    data.pseudocountWeight = 4;
+    // get the advanced options
+    data.pseudocount = WebUtils.paramNumber(feedback, "pseudocount",
+        request, "pseudocount", 0.0, null, 4.0);
+    data.motifPv = WebUtils.paramNumber(feedback, "motif p-value",
+        request, "motif_pv", 0.0, 1.0, 0.0005);
+    data.maxGap = WebUtils.paramInteger(feedback, "max gap between hits",
+        request, "max_gap", 0, null, 50);
+    data.outputEv = WebUtils.paramNumber(feedback, "output E-value threshold",
+        request, "output_ev", 0.0, null, 10.0);
     return data;
   }
 }
