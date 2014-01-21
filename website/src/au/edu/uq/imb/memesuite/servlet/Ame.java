@@ -146,7 +146,7 @@ public class Ame extends SubmitJob<Ame.Data> {
     main.set("sequences", sequences.getComponent());
     main.set("control", control.getComponent());
     main.set("job_details", jobDetails.getComponent());
-    main.set("advanced_options", advBtn.getComponent());
+    //main.set("advanced_options", advBtn.getComponent());
     main.set("submit_reset", submitReset.getComponent());
     main.set("footer", footer.getComponent());
     response.setContentType("text/html");
