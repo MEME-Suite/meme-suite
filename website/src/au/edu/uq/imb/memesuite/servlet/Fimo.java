@@ -165,9 +165,10 @@ public class Fimo extends SubmitJob<Fimo.Data> {
     if (data.motifs != null) spec.setAllowedAlphabets(EnumSet.of(data.motifs.getAlphabet()));
     // get the sequences
     data.sequences = sequences.getSequences(spec, sequencesName, request, feedback);
-    // other options TODO
-    data.pthresh = 1e-4;
-    data.norc = false;
+    // other options
+    data.pthresh = WebUtils.paramNumber(feedback, "output p-value threshold",
+        request, "output_pv", 0.0, 1.0, 1e-4);
+    data.norc = WebUtils.paramBool(request, "norc");
     return data;
   }
 }
