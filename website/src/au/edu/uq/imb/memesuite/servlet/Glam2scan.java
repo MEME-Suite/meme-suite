@@ -36,7 +36,7 @@ public class Glam2scan extends SubmitJob<Glam2scan.Data> {
     public MotifDataSource motifs;
     public SequenceInfo sequences;
     public int alignments;
-    public boolean scanBothStrands;
+    public boolean norc;
 
     @Override
     public void outputJson(JsonWr out) throws IOException {
@@ -44,7 +44,7 @@ public class Glam2scan extends SubmitJob<Glam2scan.Data> {
       out.property("motifs", motifs);
       out.property("sequences", sequences);
       out.property("alignments", alignments);
-      out.property("scanBothStrands", scanBothStrands);
+      out.property("norc", norc);
       out.endObject();
     }
 
@@ -60,21 +60,15 @@ public class Glam2scan extends SubmitJob<Glam2scan.Data> {
   
     @Override
     public String cmd() {
-  //    glam2scan_webservice [options] <glam2 alignment> <db sequences>
-  //
-  //      Options:
-  //        -alpha [DNA|PROTEIN]  alphabet
-  //        -aligns <n>           number of alignments to report
-  //        -up_seqs <file>       uploaded sequences
-  //        -revcomp              examine both strands
-  //        -help                 brief help message
       StringBuilder args = new StringBuilder();
       addArgs(args, "-alpha", motifs.getAlphabet().name());
       addArgs(args, "-aligns", alignments);
       if (sequences instanceof SequenceDataSource) {
         addArgs(args, "-up_seqs", ((SequenceDataSource) sequences).getName());
       }
-      if (scanBothStrands) addArgs(args, "-revcomp");
+      if (motifs.getAlphabet() != Alphabet.PROTEIN && !norc) {
+        addArgs(args, "-revcomp");
+      }
       addArgs(args, motifs.getName());
       if (sequences instanceof SequenceDB) {
         addArgs(args, ((SequenceDB) sequences).getSequenceName());
@@ -154,8 +148,9 @@ public class Glam2scan extends SubmitJob<Glam2scan.Data> {
     data.motifs = glam2Motifs.getGlam2Motifs(glam2MotifsName, request, feedback);
     if (data.motifs != null) spec.setAllowedAlphabets(EnumSet.of(data.motifs.getAlphabet()));
     data.sequences = sequences.getSequences(spec, sequencesName, request, feedback);
-    data.alignments = 25; //TODO
-    data.scanBothStrands = (data.motifs == null || data.motifs.getAlphabet() == Alphabet.DNA); //TODO
+    data.alignments = WebUtils.paramInteger(feedback, "number of alignments to report",
+        request, "alignments", 1, 200, 25);
+    data.norc = WebUtils.paramBool(request, "norc");
     return data;
   }
 }

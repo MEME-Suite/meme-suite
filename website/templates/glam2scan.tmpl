@@ -23,6 +23,15 @@
       <p>Input GLAM2 motifs.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_norc">
+      <p>When using the RNA sequences you should select this option to ensure
+      that only the given strand is scanned for motifs.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_alignments">
+      <p>The number of alignments to report (&le; 200).</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <!--{help/}-->
     <div class="content_box">
       <!--{header}-->
@@ -38,7 +47,7 @@
       <form enctype="multipart/form-data" accept-charset="utf-8" method="POST" action="glam2scan">
         <fieldset>
           <legend>Data Submission Form</legend>
-          <p class="meme">Description here.</p> 
+          <p class="meme">Search a set of sequences for a GLAM2 motif.</p> 
 
           <!--{motifs}-->
           <p style="border: 1px solid black">
@@ -61,7 +70,17 @@
           <div style="margin-top: 5px; margin-bottom: 5px; width: 80%">
             <!--{advanced_options/}-->
             <div>
-              <p>content</p>
+            <h3 class="meme">How many alignments should be reported?</h3>
+            <label for="minw"># Alignments:</label>
+            <input class="meme intonly" type="number" name="alignments" value="25"
+            step="1" min="1" max="200" size="2" id="alignments">
+            <div class="help" data-topic="pop_alignments"></div>
+            <!-- norc -->
+            <h3 class="meme top">Scan both strands? (DNA/RNA only)</h3>
+            <input class="meme" type="checkbox" id="norc" name="norc" value="1">
+            <label for="norc">scan given strand only</label>
+            <div class="help" data-topic="pop_norc"></div>
+            <!-- /norc -->
             </div>
           </div>
           <!--{submit_reset/}-->
