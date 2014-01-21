@@ -4,8 +4,10 @@
     <meta charset="utf-8">
     <title>GLAM2 Motifs Template</title>
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css">
+    <link href="../css/component_glam2motifs.css" rel="stylesheet" type="text/css">
     <script src="../doc/js/utilities.js"></script>
     <script src="../js/site.js"></script>
+    <script src="../js/component_glam2motifs.js"></script>
   </head>
   <body>
     <div class="pop_content" id="pop_${prefix}">
@@ -20,7 +22,7 @@
           <div class="subcontent">
             <h4 class="meme"><!--{subtitle}-->Enter GLAM2 motifs you wish to find<!--{/subtitle}-->
             <div class="help" data-topic="pop_${prefix}"></div></h4>
-            <div class="motif_input" id="${prefix}">
+            <div class="motif_input file" id="${prefix}">
               <select class="motif_source meme" name="${prefix}_source">
                 <optgroup label="User supplied">
                   <!--{file_option}-->
@@ -31,13 +33,22 @@
                   <!--{/embed_option}-->
                 </optgroup>
               </select>
-              <input class="motif_file meme" type="file" name="${prefix}_file">
+              <span class="motif_file">
+                <input class="meme" type="file" name="${prefix}_file">
+              </span>
               <!--{embed_section}-->
               <div class="motif_embed">
                 <input type="hidden" name="${prefix}_name" value="${name}">
                 <input type="hidden" name="${prefix}_embed" value="${data}">
               </div>
               <!--{/embed_section}-->
+              <script>
+                (function() {
+                  "use strict";
+                  var element = document.getElementById("${prefix}");
+                  var controler = new Glam2Input(element);
+                })();
+              </script>
             </div>
           </div>
           <!-- /${prefix} -->
