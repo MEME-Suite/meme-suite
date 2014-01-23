@@ -105,8 +105,7 @@ DATA_BLOCK_READER_T *new_seq_reader_from_fasta(
     get_next_data_block_from_seq_reader_from_fasta,
     unget_data_block_from_seq_reader_from_fasta,
     go_to_next_sequence_in_seq_reader_from_fasta,
-    get_seq_name_from_seq_reader_from_fasta,
-    get_current_pos_from_seq_reader_from_fasta
+    get_seq_name_from_seq_reader_from_fasta
   );
   return reader;
 }
