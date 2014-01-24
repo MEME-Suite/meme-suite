@@ -209,8 +209,10 @@ MotifInput.prototype._embed_begin = function (size) {
 };
 
 MotifInput.prototype._embed_end = function () {
+  var me;
+  me = this;
   if (this.source.value == "embed") {
-    this.container.dispatchEvent(new CustomEvent("motifs_loaded", {"controler": this}));
+    this.container.dispatchEvent(new CustomEvent("motifs_loaded", {detail: {controler: me}}));
   }
 };
 
@@ -272,11 +274,12 @@ MotifInput.prototype._file_begin = function (size) {
 
 MotifInput.prototype._file_end = function () {
   "use strict";
-  var i, ul, li;
+  var i, ul, li, me;
+  me = this;
   this.file_indicator.style.width = "100%";
   if (!(this.file_warning || this.file_error)) substitute_classes(this.file_surround, ["good"], []);
   if (this.source.value == "file") {
-    this.container.dispatchEvent(new CustomEvent("motifs_loaded", {"controler": this}));
+    this.container.dispatchEvent(new CustomEvent("motifs_loaded", {detail: {controler: me}}));
   }
 };
 
@@ -425,11 +428,13 @@ MotifInput.prototype._text_update = function() {
     this._update_popup(); 
     this.last_update = now_time;
   }
+  this.container.dispatchEvent(new CustomEvent("motifs_loaded", {detail: {controler: me}}));
 };
 
 MotifInput.prototype._db_update2 = function (doc) {
   "use strict";
-  var query, alphabet, name, description, file, src, count, cols, min, max;
+  var query, alphabet, name, description, file, src, count, cols, min, max, me;
+  me = this;
   this.db_alphabet = doc.evaluate("/motif_db/@alphabet", doc, null, XPathResult.STRING_TYPE, null).stringValue;
   name = doc.evaluate("/motif_db/name", doc, null, XPathResult.STRING_TYPE, null).stringValue;
   description = doc.evaluate("/motif_db/description", doc, null, XPathResult.STRING_TYPE, null).stringValue;
@@ -443,7 +448,7 @@ MotifInput.prototype._db_update2 = function (doc) {
     min = doc.evaluate("@min", file, null, XPathResult.NUMBER_TYPE, null).numberValue;
     max = doc.evaluate("@max", file, null, XPathResult.NUMBER_TYPE, null).numberValue;
   }
-  this.container.dispatchEvent(new CustomEvent("motifs_loaded", {"controler": this}));
+  this.container.dispatchEvent(new CustomEvent("motifs_loaded", {detail: {controler: me}}));
 };
 
 MotifInput.prototype._db_update = function (listing_id) {

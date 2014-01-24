@@ -19,7 +19,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.Part;
 import java.io.*;
 import java.sql.SQLException;
-import java.util.EnumSet;
+import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Matcher;
@@ -38,7 +38,8 @@ public class ComponentMotifs extends PageComponent {
   private String registerFn;
   private HTMLTemplate title;
   private HTMLTemplate subtitle;
-  private boolean loadDBs;
+  private boolean enableDB;
+  private boolean enableFilter;
   private DefaultOption defaultOption;
 
   private static final Pattern DB_ID_PATTERN = Pattern.compile("^\\d+$");
@@ -51,6 +52,24 @@ public class ComponentMotifs extends PageComponent {
     DATABASE
   }
 
+  public static class Selection {
+    private static Pattern INDEX_RE = Pattern.compile("^[1-9][0-9]{0,2}$");
+    private static Pattern ID_RE = Pattern.compile("^[a-zA-Z0-9:_\\.][a-zA-Z0-9:_\\.\\-]*");
+    private String entry;
+    private boolean isPos;
+    public Selection(String entry) {
+      this.entry = entry;
+      this.isPos = INDEX_RE.matcher(entry).matches();
+      if (!this.isPos && !ID_RE.matcher(entry).matches()) throw new IllegalArgumentException("Parameter entry is not valid");
+    }
+    public String getEntry() {
+      return entry;
+    }
+    public boolean isPosition() {
+      return isPos;
+    }
+  }
+
   public ComponentMotifs(ServletContext context, HTMLTemplate info) throws ServletException {
     this.context = context;
     HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
@@ -61,7 +80,8 @@ public class ComponentMotifs extends PageComponent {
     title = getTemplate(info, "title", null);
     subtitle = getTemplate(info, "subtitle", null);
     alphabets = getEnums(info, "alphabets", Alphabet.class, EnumSet.allOf(Alphabet.class));
-    loadDBs = info.containsSubtemplate("enable_db");
+    enableDB = info.containsSubtemplate("enable_db");
+    enableFilter = info.containsSubtemplate("enable_filter");
     defaultOption = getEnum(info, "default", DefaultOption.class, DefaultOption.FILE);
   }
 
@@ -105,6 +125,11 @@ public class ComponentMotifs extends PageComponent {
       motifs.empty("embed_option");
       motifs.empty("embed_section");
     }
+    if (enableFilter) {
+      motifs.getSub("filter_section").set("prefix", prefix);
+    } else {
+      motifs.empty("filter_section");
+    }
     switch (defaultOption) {
       case TEXT:
         motifs.getSub("text_option").set("selected", "selected");
@@ -120,7 +145,7 @@ public class ComponentMotifs extends PageComponent {
     }
     MotifDBList db = (MotifDBList)context.getAttribute(MOTIF_DB_KEY);
     Long categoryId;
-    if (loadDBs && db != null && (categoryId = getCategoryId(db)) != null) {
+    if (enableDB && db != null && (categoryId = getCategoryId(db)) != null) {
       HTMLTemplate db_opt = tmplMotifs.getSubtemplate("component").
           getSubtemplate("db_options").getSubtemplate("db_option");
       ListingTemplate listings = new ListingTemplate(db, db_opt, selectFirstDB,
@@ -169,6 +194,20 @@ public class ComponentMotifs extends PageComponent {
       } else if (source.equals("embed")) {
         name.setOriginalName(request.getParameter(prefix + "_name"));
       }
+      // check for a filter
+      List<Selection> selections = new ArrayList<Selection>();
+      if (enableFilter && source.equals("file") && paramBool(request, prefix + "filter_on")) {
+        String[] ids = paramRequire(request, prefix + "_filter").trim().split("\\s+");
+        for (String id : ids) {
+          try {
+            selections.add(new Selection(id));
+          } catch (IllegalArgumentException e) {
+            feedback.whine("A motif identifier \"" + WebUtils.escapeHTML(id) +
+                "\" in the filter field for the " + fieldName +
+                " does not fit the allowed pattern.");
+          }
+        }
+      }
       MotifStats statistics = null;
       InputStream in = null;
       File file = null;
@@ -202,7 +241,7 @@ public class ComponentMotifs extends PageComponent {
           }
         }
       }
-      if (success) return new MotifDataSource(file, name, statistics);
+      if (success) return new MotifDataSource(file, name, statistics, selections);
       return null;
     } else {
       Matcher m = DB_ID_PATTERN.matcher(source);

@@ -213,8 +213,8 @@ public class MotifValidator {
     private boolean isProperty(String ... stack) {
       if (this.propertyStack.size() != stack.length) return false;
       Iterator<String> iter = this.propertyStack.iterator();
-      for (int i = 0; i < stack.length; i++) {
-        if (!stack[i].equalsIgnoreCase(iter.next())) return false;
+      for (String s : stack) {
+        if (!s.equalsIgnoreCase(iter.next())) return false;
       }
       return true;
     }
@@ -259,7 +259,7 @@ public class MotifValidator {
       if (in != null) {
         try {
           in.close();
-        } catch(IOException e) {}// ignore
+        } catch (IOException e) { /* ignore */ }
       }
     }
     return parser.getStats();

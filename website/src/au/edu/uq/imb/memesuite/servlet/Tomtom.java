@@ -12,8 +12,6 @@ import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import java.io.*;
 import java.util.*;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import javax.activation.DataSource;
 import javax.servlet.*;
@@ -23,6 +21,7 @@ import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
 
 public class Tomtom extends SubmitJob<Tomtom.Data> {
+  private static final int DEFAULT_BUFFER_SIZE = 10240; // 10KB.
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplVerify;
   private ComponentHeader header;
@@ -32,7 +31,6 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
   private ComponentAdvancedOptions advBtn;
   private ComponentSubmitReset submitReset;
   private ComponentFooter footer;
-  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.servlets.tomtom");
   
   protected class Data extends SubmitJob.JobData {
     public String email;
@@ -43,9 +41,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     public boolean isEvalueThreshold;
     public double threshold;
     public boolean completeScoring;
-    public boolean sendToOpal;
-    private List<Integer> motifIndexes;
-    private List<String> motifIds;
+    public boolean immediateRun;
 
     @Override
     public void outputJson(JsonWr out) throws IOException {
@@ -56,7 +52,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
       out.property("isEvalueThreshold", isEvalueThreshold);
       out.property("threshold", threshold);
       out.property("completeScoring", completeScoring);
-      out.property("sendToOpal", sendToOpal);
+      out.property("immediateRun", immediateRun);
       out.endObject();
     }
 
@@ -70,9 +66,8 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     public String description() {
       return description;
     }
-  
-    @Override
-    public String cmd() {
+
+    public List<String> args() {
   //    tomtom_webservice [options] <query motifs> <motif databases>
   //
   //      Options:
@@ -85,27 +80,47 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
   //        -incomplete_scores            don't included unaligned parts of the motif in scoring
   //        -niced                        run tomtom niced
   //        -help                         brief help message
-      StringBuilder args = new StringBuilder();
+      List<String> args = new ArrayList<String>();
       addArgs(args, "-dist", comparisonFunction,
           (isEvalueThreshold ? "-ev" : "-qv"), threshold);
-      for (String id : motifIds) {
-        addArgs(args, "-m", id);
-      }
-      for (Integer index : motifIndexes) {
-        addArgs(args, "-mi", index);
+      List<ComponentMotifs.Selection> selections = queryMotifs.getSelections();
+      if (!immediateRun) {
+        for (ComponentMotifs.Selection selection : selections) {
+          addArgs(args, (selection.isPosition() ? "-mi" : "-m"), selection.getEntry());
+        }
+      } else {
+        if (selections.size() > 0) {
+          ComponentMotifs.Selection selection = selections.get(0);
+          addArgs(args, (selection.isPosition() ? "-mi" : "-m"), selection.getEntry());
+        } else {
+          addArgs(args, "-mi", 1);
+        }
       }
       if (targetMotifs instanceof MotifDataSource) {
         addArgs(args, "-uptargets", ((MotifDataSource) targetMotifs).getName());
       }
       if (!completeScoring) addArgs(args, "-incomplete_scores");
-      if (!sendToOpal) addArgs(args, "-niced");
+      if (immediateRun) addArgs(args, "-niced");
       addArgs(args, queryMotifs.getName());
       if (targetMotifs instanceof MotifDB) {
         for (MotifDBFile dbFile : ((MotifDB) targetMotifs).getMotifFiles()) {
           addArgs(args, dbFile.getFileName());
         }
       }
-      return args.toString();
+      return args;
+    }
+  
+    @Override
+    public String cmd() {
+      List<String> args = args();
+      boolean first = true;
+      StringBuilder out = new StringBuilder();
+      for (String arg : args) {
+        if (!first) out.append(' ');
+        out.append(arg);
+        first = false;
+      }
+      return out.toString();
     }
   
     @Override
@@ -118,6 +133,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
       return sources;
     }
   
+    @SuppressWarnings("ResultOfMethodCallIgnored")
     @Override
     public void cleanUp() {
       if (queryMotifs != null) {
@@ -174,8 +190,10 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     boolean error = true; // detect errors
     Data data = new Data();
     try {
+      // decide if the job should be sent to Opal
+      data.immediateRun = paramBool(request, "instant_run");
       // get the job details
-      data.email = jobDetails.getEmail(request, feedback);
+      if (!data.immediateRun) data.email = jobDetails.getEmail(request, feedback);
       data.description = jobDetails.getDescription(request);
       // get the query motifs
       data.queryMotifs =  (MotifDataSource)query.getMotifs(queryName, request, feedback);
@@ -192,15 +210,141 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
           (data.isEvalueThreshold ? 10 : 0.1));
       // should overlaps be ignored or included in scoring?
       data.completeScoring = paramBool(request, "complete_scoring");
-      // decide if the job should be sent to Opal
-      data.sendToOpal = true; //TODO implement running instantly
-      data.motifIds = Collections.emptyList();
-      data.motifIndexes = Collections.emptyList();
       error = false;
     } finally {
       if (error) data.cleanUp();
     }
     return data;
+  }
+
+  /**
+   * Creates a temporary results directory.
+   * @return result dir.
+   */
+  private File createResultDir() {
+    File tempDir = new File(System.getProperty("java.io.tmpdir"));
+    String fileNamePart = "TOMTOM_" + msp.getVersion() + "_" + System.currentTimeMillis() + "-";
+    final int TEMP_DIR_ATTEMPTS = 10000;
+    for (int i = 0; i < TEMP_DIR_ATTEMPTS; i++) {
+      File resultDir = new File(tempDir, fileNamePart + i);
+      if (resultDir.mkdir()) {
+        return resultDir;
+      }
+    }
+    throw new IllegalStateException("Failed to create TOMTOM result directory");
+  }
+
+  @SuppressWarnings("ResultOfMethodCallIgnored")
+  private static void deleteFolder(File folder) {
+    File[] files = folder.listFiles();
+    if(files!=null) { //some JVMs return null for empty dirs
+      for(File f: files) {
+        if(f.isDirectory()) {
+          deleteFolder(f);
+        } else {
+          f.delete();
+        }
+      }
+    }
+    folder.delete();
+  }
+
+  private void storeSource(File dir, DataSource source) throws IOException{
+    InputStream in = null;
+    OutputStream out = null;
+    try {
+      in = source.getInputStream();
+      out = new FileOutputStream(new File(dir, source.getName()));
+      byte[] buffer = new byte[10240]; // 10KB
+      int len;
+      while ((len = in.read(buffer)) != -1) {
+        out.write(buffer, 0, len);
+      }
+      in.close(); in = null;
+      out.close(); out = null;
+    } finally {
+      closeQuietly(in);
+      closeQuietly(out);
+    }
+  }
+
+  private void storeString(File dir, String fileName, String value) throws IOException {
+    OutputStream out = null;
+    try {
+      out = new FileOutputStream(new File(dir, fileName));
+      out.write(value.getBytes("UTF-8"));
+      out.close(); out = null;
+    } finally {
+      closeQuietly(out);
+    }
+  }
+
+  @Override
+  protected void submitOpalJob(Data data, HttpServletResponse response)
+      throws ServletException, IOException {
+    if (!data.immediateRun) {
+      super.submitOpalJob(data, response);
+    } else {
+      // skip sending to opal, just run tomtom_webservice and redirect
+      File resultDir = null;
+      try {
+        resultDir = createResultDir();
+        // store the data files needed by the webservice
+        for (DataSource source : data.files()) storeSource(resultDir, source);
+        if (data.description != null) storeString(resultDir, "description", data.description());
+        storeString(resultDir, "address_file", "meme@nbcr.net");
+        // run the script
+        List<String> tomtom_args = data.args();
+        tomtom_args.add(0, new File(msp.getBinDir(), "tomtom_webservice").toString());
+        ProcessBuilder pb = new ProcessBuilder();
+        pb.redirectErrorStream(true);
+        pb.command(tomtom_args);
+        pb.directory(resultDir);
+        Process tomtom = pb.start();
+        // send standard output to console
+        copyToStdOut(tomtom.getInputStream());
+        // the program should have finished but wait anyway
+        try {
+          tomtom.waitFor();
+        } catch (InterruptedException e) {
+          throw new ServletException(e);
+        }
+        if (tomtom.exitValue() != 0) {
+          throw new ServletException("tomtom_webservice returned non-zero exit status");
+        }
+        // check that a tomtom.html output was created
+        File result = new File(resultDir, "tomtom.html");
+        if (!result.isFile()) {
+          throw new ServletException("tomtom_webservice did not create a tomtom.html file");
+        }
+        // send the file as output
+        response.reset();
+        response.setBufferSize(DEFAULT_BUFFER_SIZE);
+        response.setContentType("text/html");
+        response.setHeader("Content-Length", String.valueOf(result.length()));
+        // Prepare streams.
+        BufferedInputStream input = null;
+        BufferedOutputStream output = null;
+        try {
+          // Open streams.
+          input = new BufferedInputStream(new FileInputStream(result), DEFAULT_BUFFER_SIZE);
+          output = new BufferedOutputStream(response.getOutputStream(), DEFAULT_BUFFER_SIZE);
+          // Write file contents
+          byte[] buffer = new byte[DEFAULT_BUFFER_SIZE];
+          int length;
+          while ((length = input.read(buffer)) > 0) {
+              output.write(buffer, 0, length);
+          }
+          output.close(); output = null;
+          input.close(); input = null;
+        } finally {
+          closeQuietly(output);
+          closeQuietly(input);
+        }
+      } finally {
+        if (resultDir != null) deleteFolder(resultDir);
+      }
+    }
   }
 }
 

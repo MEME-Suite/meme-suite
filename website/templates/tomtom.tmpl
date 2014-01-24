@@ -17,22 +17,35 @@
     <script src="../js/motif_parser.js"></script>
     <script src="../js/component_motifs.js"></script>
     <script src="../js/tomtom.js"></script>
+    <style>
+      label.h4equiv {
+        font-size: 1em;
+        font-weight: normal;
+        font-style: normal;
+        margin: 2px 0;
+      }
+    </style>
   </head>
   <body>
     <!--{help/}-->
     <!-- Help Popups -->
     <div class="pop_content" id="pop_query_motifs">
-      <p>TOMTOM will compare each of the query motifs to each of
-	the target motifs.  If you enter a single motif your job
-	will run immediately, otherwise you must also enter your
-	email address and your job will be submitted like other MEME Suite jobs.
-      </p>
+      <p>Tomtom will compare each of the query motifs to each of
+      the target motifs.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+
     <div class="pop_content" id="pop_target_motifs">
-      <p>TOMTOM will compare each of the query motifs to each of
-	the target motifs.
-      </p>
+      <p>Tomtom will compare each of the query motifs to each of
+      the target motifs.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_instant_run">
+      <p>When this option is selected the Tomtom search is run immediately after
+      submission and the result is displayed. No files are stored on the server!</p>
+      <p>As this search must run fast the query is limited to a single motif. If
+      you have input more than one motif then only the first will be used.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -60,6 +73,7 @@
           <!--{subtitle}-->Enter the motif(s) to compare to known motifs.<!--{/subtitle}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{default}-->TEXT<!--{/default}-->
+          <!--{enable_filter/}-->
           <!--{/query_motifs}-->
 
           <!-- example (floated right) -->
@@ -72,11 +86,18 @@
           <!--{target_motifs}-->
           <!--{prefix}-->target_motifs<!--{/prefix}-->
           <!--{title}-->Select target motifs<!--{/title}-->
-          <!--{subtitle}-->Choose a <a href="../db/motifs">motif database</a> or upload motifs to compare with.<!--{/subtitle}-->
+          <!--{subtitle}-->Choose a <a href="../db/motifs">database</a> or file to compare with.<!--{/subtitle}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{default}-->DATABASE<!--{/default}-->
           <!--{enable_db/}-->
           <!--{/target_motifs}-->
+
+          <h2 class="meme">Run immediately</h2>
+          <div class="subcontent">
+            <input type="checkbox" value="1" name="instant_run" id="instant_run" checked>
+            <label class="h4equiv" for="instant_run">Search for one motif without queuing</label>
+            <div class="help" data-topic="pop_instant_run"></div>
+          </div>
 
           <!--{job_details/}-->
           <div style="margin-top: 5px; margin-bottom: 5px; width: 80%">

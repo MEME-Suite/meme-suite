@@ -18,7 +18,8 @@
 div.motif_input > select.motif_text_alphabet, 
 div.motif_input > div.motif_text,
 div.motif_input > span.motif_file, 
-div.motif_input > div.motif_embed {
+div.motif_input > div.motif_embed,
+div.motif_input > div.motif_filter {
   /* hide until active */
   display: none;
 }
@@ -33,6 +34,10 @@ div.motif_input.text > div.motif_text {
 
 div.motif_input.file > span.motif_file {
   display: inline-block;
+}
+
+div.motif_input.file > div.motif_filter {
+  display: block;
 }
 
 div.motif_input.embed > div.motif_embed {

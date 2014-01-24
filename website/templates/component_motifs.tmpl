@@ -235,6 +235,20 @@ TAGGTCACA</textarea>
       </div>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+
+    <div class="pop_content" id="pop_input_motifs_filter">
+      <p>When enabled this field supports selecting motifs from the file with a
+      space separated list of motif identifiers and/or their positions in the
+      file.</p>
+      <p>Any numbers in the range 1 to 999 are assumed to refer to the position
+      of the selected motif in the file, so the entry "3" always refers to the
+      third motif. Any other entry is assumed to be a motif identifier.</p>
+      <p>Motif identifiers can not start with a dash and can only contain 
+      alphanumeric characters as well as colon ':', underscore '_', dot '.'
+      and dash '-'.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+      
     <!--{/help}-->
     <form>
     <!--{component}-->
@@ -288,6 +302,14 @@ TAGGTCACA</textarea>
                   <textarea spellcheck="false" wrap="off"></textarea>
                 </div>
               </div>
+              <!--{filter_section}-->
+              <div class="motif_filter enabopt">
+              <input type="checkbox" value="1" name="${prefix}_filter_on">
+              <label for="${prefix}_filter">Only select motif(s): </label>
+              <input type="text" class="meme" name="${prefix}_filter" id="${prefix}_filter" value="1">
+              <div class="help" data-topic="pop_input_motifs_filter"></div>
+              </div>
+              <!--{/filter_section}-->
               <script>
                 (function() {
                   "use strict";

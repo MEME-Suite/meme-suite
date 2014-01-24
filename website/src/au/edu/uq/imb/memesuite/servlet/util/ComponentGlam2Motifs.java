@@ -140,7 +140,7 @@ public class ComponentGlam2Motifs extends PageComponent {
         }
       }
     }
-    if (success) return new MotifDataSource(file, name, statistics);
+    if (success) return new MotifDataSource(file, name, statistics, null);
     return null;
 
   }

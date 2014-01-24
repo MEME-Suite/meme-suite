@@ -79,6 +79,17 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     }
   }
 
+  protected static void addArgs(List<String> cmd, Object ... args) {
+    for (Object objArg : args) {
+      String arg = String.valueOf(objArg);
+      if (!validArg.matcher(arg).matches()) {
+        throw new IllegalArgumentException("Argument contains characters " +
+            "that can't be passed to Opal (like spaces).");
+      }
+      cmd.add(arg);
+    }
+  }
+
   @Override
   public void init() throws ServletException {
     // load the common templates
