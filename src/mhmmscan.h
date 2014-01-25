@@ -11,6 +11,7 @@
 #include "matrix.h"
 #include "alphabet.h"
 #include "array-list.h"
+#include "fitevd.h"
 #include "match.h"
 
 // Total size of DP matrix.
@@ -73,6 +74,8 @@ typedef struct mhmmscan_options {
   char *diagram_stylesheet_local_path; // Path to working copy of CSS stylesheet for CisML
   char *text_stylesheet_path; // Path to master copy of plain-text stylesheet for CisML
   char *text_stylesheet_local_path; // Path to working copy of text stylesheet for CisML
+  char *bed_stylesheet_path; // Path to master copy of BED stylesheet for CisML
+  char *bed_stylesheet_local_path; // Path to working copy of BEDsheet for CisML
   char *gff_stylesheet_path; // Path to master copy of GFF stylesheeet for CisML
   char *gff_stylesheet_local_path; // Path to working copy of GFF stylesheet for CisML
   char *wiggle_stylesheet_path; // Path to master copy of wiggle stylesheeet for CisML
@@ -80,6 +83,7 @@ typedef struct mhmmscan_options {
   char *html_path; // Path to MHMMSCAN HTML output file
   char *text_path; // Path to MHMMSCAN plain-text output file
   char *gff_path; // Path to MHMMSCAN GFF output file
+  char *bed_path; // Path to MHMMSCAN BED output file
   char *wiggle_path; // Path to MHMMSCAN wiggle output file
   char *mhmmscan_path; // Pathe to MHMMSCAN XML output file
   char *cisml_path; // Path to CisML XML output file
@@ -93,6 +97,7 @@ typedef struct mhmmscan_options {
   const char* HTML_FILENAME;    // Name of HTML output file.
   const char* TEXT_FILENAME;    // Name of plain-text output file.
   const char* GFF_FILENAME;     // Name of GFF output file.
+  const char* BED_FILENAME;     // Name of GFF output file.
   const char* WIGGLE_FILENAME;  // Name of wiggle output file.
   const char* mhmmscan_filename;// Name of MHMMSCAN XML output file.
   const char* CISML_FILENAME;   // Name of CisML XML output file.
@@ -131,8 +136,9 @@ void cleanup_mhmmscan_options(MHMMSCAN_OPTIONS_T *options);
  * Print MHMMSCAN specific information to an XML file
  ***********************************************************************/
 void print_mhmmscan_xml_file(
-  FILE *out,
   MHMMSCAN_OPTIONS_T *options,
+  SCORE_SET *score_set,
+  EVD_SET evd_set,
   ALPH_T alph,
   int num_motifs,
   MOTIF_T *motifs,

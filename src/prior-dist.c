@@ -14,6 +14,7 @@
 typedef struct psp_dist {
   double min;
   double max;
+  double median;
   double offset;
   double scale;
   double range;
@@ -33,6 +34,8 @@ PRIOR_DIST_T *new_prior_dist(const char *filename) {
   prior_dist->min = get_array_item(0, prior_dist->dist);
   remove_array_item(0, prior_dist->dist);
   prior_dist->max = get_array_item(0, prior_dist->dist);
+  remove_array_item(0, prior_dist->dist);
+  prior_dist->median = get_array_item(0, prior_dist->dist);
   remove_array_item(0, prior_dist->dist);
   prior_dist->range = get_array_length(prior_dist->dist);
   prior_dist->offset = prior_dist->min;
@@ -61,6 +64,13 @@ double get_prior_dist_minimum(PRIOR_DIST_T *prior_dist) {
  ***********************************************************************/
 double get_prior_dist_maximum(PRIOR_DIST_T *prior_dist) {
   return prior_dist->max;
+}
+
+/***********************************************************************
+ * Get median prior from PRIOR_DIST_T object.
+ ***********************************************************************/
+double get_prior_dist_median(PRIOR_DIST_T *prior_dist) {
+  return prior_dist->median;
 }
 
 /***********************************************************************
@@ -95,3 +105,26 @@ double get_prior_dist_offset(PRIOR_DIST_T *prior_dist) {
 double get_prior_dist_scale(PRIOR_DIST_T *prior_dist) {
   return prior_dist->scale;
 }
+
+/**************************************************************************
+*	get_min_lo_priors
+*
+*	Returns the minimum log-odds prior from the disbtribution of priors.
+*
+**************************************************************************/
+double get_min_lo_prior(PRIOR_DIST_T *prior_dist, double alpha) {
+  double min_prior = prior_dist->min;
+  return my_log2((alpha * min_prior) / (1.0L - alpha * min_prior));
+}
+
+/**************************************************************************
+*	get_max_lo_priors
+*
+*	Returns the maximum log-odds prior from the disbtribution of priors.
+*
+**************************************************************************/
+double get_max_lo_prior(PRIOR_DIST_T *prior_dist, double alpha) {
+  double max_prior = prior_dist->max;
+  return my_log2((alpha * max_prior) / (1.0L - alpha * max_prior));
+}
+

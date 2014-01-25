@@ -1265,6 +1265,7 @@ void calc_pq_values (
   MCAST_MATCH_T **matches, // Sorted array storing retained matches
   EVD_SET *evd_set, 	           // EVD parameters.
   SCORE_SET *score_set,          // Score collection
+  double dp_thresh, // Mininum allowed score
   int n, 		// Number of sequences or matches.
   int q,		// Length of query.
   int t		 	// Use as length of targets if non-zero.
@@ -1285,25 +1286,44 @@ void calc_pq_values (
   ARRAY_T *sampled_pvalues = allocate_array(score_set->n);
   for (i = 0; i < score_set->n; ++i) {
     double score = score_set->scores[i].s;
-    double pvalue = evd_set_pvalue(score, t, q, *evd_set);
+    t_or_gc = score_set->scores[i].gc;
+    double pvalue = evd_set_pvalue(score, t_or_gc, q, *evd_set);
     set_array_item(i, pvalue, sampled_pvalues);
   }
   sort_array(FALSE, sampled_pvalues);
 
   // Calculate p-values for the stored scores.
-  // This array does come to us sorted.
+  for (i = 0; i < num_matches; ++i) {
+    if (matches[i]) {
+      // We fit the score distribution using (score - dp_thresh)
+      // but the scores reported in the match are not adusted,
+      // so when evaluating p-values and E-values we have
+      // subtract the dp_thresh (minimum allowed score).
+      double score = get_mcast_match_score(matches[i]) - dp_thresh;
+      double t_or_gc = get_mcast_match_gc(matches[i]);
+      double pvalue = evd_set_pvalue(score, t_or_gc, q, *evd_set);
+      set_mcast_match_pvalue(pvalue, matches[i]);
+      set_mcast_match_evalue(n * pvalue, matches[i]);
+    }
+  }
+
+
+  // The matches came sorted by score, but because we're stratifying scores
+  // by GC content we may not be in p-value order so we have to explicitly
+  // sort by p-values.
+  qsort(matches, num_matches, sizeof(MCAST_MATCH_T*), rev_compare_mcast_match_pvalues);
+
+  // Create a simple array of pvalues in the same order as the matches.
   ARRAY_T *pvalues = allocate_array(num_matches);
   for (i = 0; i < num_matches; ++i) {
     if (matches[i]) {
-      double score = get_mcast_match_score(matches[i]);
-      double pvalue = evd_set_pvalue(score, t, q, *evd_set);
-      set_mcast_match_pvalue(pvalue, matches[i]);
-      set_mcast_match_evalue(n * pvalue, matches[i]);
+      double pvalue = get_mcast_match_pvalue(matches[i]);
       set_array_item(i, pvalue, pvalues);
     }
   }
 
   // Calculate q-values.
+  /* FIXME CEG turn q-values back on when done debugging pvalues! */
   compute_qvalues(
     FALSE, // Don't stop with FDR
     TRUE, // Try to esimate pi0

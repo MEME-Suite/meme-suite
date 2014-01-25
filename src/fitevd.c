@@ -643,6 +643,7 @@ static EVD_SET fitexp(
     );
     fprintf(stderr, "%s\n", evd_set.msg);
     myfree(evds);
+    myfree(score_set.scores);
     return(evd_set);
   }
 
@@ -683,18 +684,19 @@ static EVD_SET fitexp(
         evd.mid_t = gc_sum/count;  // Mean GC.
         gc_mid = evd.mid_t;    // Save new mean GC.
         gc_hi = evd.max_t;    // Save new hi GC.
-  // Flag problem if exponential mean greater than Gaussian: fitting wrong tail.
-  if (evd.mu1 > evd.mu2) {
-    (void) sprintf(
-       evd_set.msg,
-       "Unable to estimate E-values because they don't follow "
-       "an exponential distribution (mu1 %.2f, mu2 %.2f).",
-        evd.mu1, evd.mu2
-    );
-    fprintf(stderr, "%s\n", evd_set.msg);
-    evd_set.n = 0;      // Failure.
-          return(evd_set);
-  }
+        // Flag problem if exponential mean greater than Gaussian: fitting wrong tail.
+        if (evd.mu1 > evd.mu2) {
+          (void) sprintf(
+             evd_set.msg,
+             "Unable to estimate E-values because they don't follow "
+             "an exponential distribution (mu1 %.2f, mu2 %.2f).",
+              evd.mu1, evd.mu2
+          );
+          fprintf(stderr, "%s\n", evd_set.msg);
+          evd_set.n = 0;      // Failure.
+          myfree(scores);
+         return(evd_set);
+        }
         // Save this distribution.
         evds[g] = evd;
         i_low = i+1;
@@ -712,7 +714,7 @@ static EVD_SET fitexp(
 
   // At this point score_set.scores points to a copy of the
   // scores array allocated in this function, and not passed outward
-  myfree(score_set.scores);
+  myfree(scores);
 
   // Set max_t of last group to 1.
   evds[nranges-1].max_t = 1;

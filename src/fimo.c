@@ -400,77 +400,6 @@ static void process_command_line(
 
 }
 
-/********************************************************
-* Read priors from the priors file.
-*
-* If *prior_block is NULL, a prior block will be allocated,
-* and the first block of priors will be read into it.
-*
-* If the seq. position is less than the current prior
-* position we leave the prior block in the current position
-* and set the prior to NaN.
-*
-* If the seq. position is within the extent of the current
-* prior block we set the prior to the value from the block.
-*
-* If the seq. position is past the extent of the current
-* prior block we read blocks until reach the seq. position
-* or we reach the end of the sequence.
-* 
-********************************************************/
-void get_prior_from_reader(
-  DATA_BLOCK_READER_T *psp_reader,
-  const char *seq_name,
-  size_t seq_position,
-  DATA_BLOCK_T **prior_block, // Out variable
-  double *prior // Out variable
-) {
-
-  *prior = NaN();
-
-  if (*prior_block == NULL) {
-    // Allocate prior block if not we've not already done so
-    *prior_block = new_prior_block();
-    // Fill in first data for block 
-    BOOLEAN_T result = psp_reader->get_next_block(psp_reader, *prior_block);
-    if (result == FALSE) {
-      die("Failed to read first prior from sequence %s.", seq_name);
-    }
-  }
-
-  // Get prior for sequence postion
-  size_t block_position = get_start_pos_for_data_block(*prior_block);
-  size_t block_extent = get_num_read_into_data_block(*prior_block);
-  if (block_position > seq_position) {
-    // Sequence position is before current prior position
-    return;
-  }
-  else if (block_position <= seq_position && seq_position <= (block_position + block_extent - 1)) {
-    // Sequence position is contained in current prior block
-    *prior = get_prior_from_data_block(*prior_block);
-  }
-  else {
-    // Sequence position is after current prior position.
-    // Try reading the next prior block.
-    BOOLEAN_T priors_remaining = FALSE;
-    while ((priors_remaining = psp_reader->get_next_block(psp_reader, *prior_block)) != FALSE) {
-      block_position = get_start_pos_for_data_block(*prior_block);
-      block_extent = get_num_read_into_data_block(*prior_block);
-      if (block_position > seq_position) {
-        // Sequence position is before current prior position
-        return;
-      }
-      else if (block_position <= seq_position && seq_position <= (block_position + block_extent - 1)) {
-        // Sequence position is contained in current prior block
-        *prior = get_prior_from_data_block(*prior_block);
-        break;
-      }
-    }
-    if (priors_remaining == FALSE && verbosity > NORMAL_VERBOSE) {
-      fprintf(stderr, "Warning: reached end of priors for sequence %s.\n", seq_name);
-    }
-  }
-}
 
 /**********************************************
 * Read the motifs from the motif file.
@@ -599,21 +528,31 @@ static inline BOOLEAN_T score_motif_site(
     *score = get_unscaled_pssm_score(scaled_log_odds, pssm);
 
     if (!isnan(prior)) {
-      // Use the prior to adjust the motif site score.
-      // Using the log-odds prior increases the width
+    // Use the prior to adjust the motif site score.
+    // Using the log-odds prior increases the width
       // of the scaled score table by 1.
       ++w;
       double prior_log_odds = (options->alpha) * prior;
-      prior_log_odds = my_log2(prior_log_odds / (1.0L - prior_log_odds));
+      prior_log_odds = my_log2(prior_log_odds / (1.0 - prior_log_odds));
       *score += prior_log_odds;
       scaled_log_odds = raw_to_scaled(*score, w, pssm->scale, pssm->offset);
     }
 
     // Handle scores that are out of range
-    if ((int) scaled_log_odds >= get_array_length(pv_lookup)) {
-      scaled_log_odds = (float)(get_array_length(pv_lookup) - 1);
-      *score = scaled_to_raw(scaled_log_odds, w, pssm->scale, pssm->offset);
+    // This should never happen and indicates a bug has been
+    // introduced in the code if it does.
+    int max_log_odds = get_array_length(pv_lookup) - 1;
+    if (scaled_log_odds < 0.0 ) {
+      fprintf(stderr, "Scaled log-odds score out of range: %d\n", (int) scaled_log_odds);
+      fprintf(stderr, "Assigning 0 to scaled log-odds score.\n");
+      scaled_log_odds = 0.0;
     }
+    else if ((int) scaled_log_odds > max_log_odds) {
+      fprintf(stderr, "Scaled log-odds score out of range: %d\n", (int) scaled_log_odds);
+      fprintf(stderr, "Assigning %d to scaled log-odds score.\n", max_log_odds);
+      scaled_log_odds = (float) max_log_odds;
+    }
+    *score = scaled_to_raw(scaled_log_odds, w, pssm->scale, pssm->offset);
     *pvalue = get_array_item((int) scaled_log_odds, pv_lookup);
 
   }
@@ -739,7 +678,13 @@ static long fimo_score_sequence(
 
     // Get corresponding prior.
     if (psp_reader != NULL) { 
-      get_prior_from_reader(psp_reader, fasta_seq_name, fwd_match.start, &prior_block, &prior); 
+      get_prior_from_reader(
+        psp_reader, 
+        fasta_seq_name, 
+        fwd_match.start,
+        &prior_block,
+        &prior
+      ); 
     }
 
     BOOLEAN_T scoreable_site = FALSE;
@@ -1275,11 +1220,17 @@ int main(int argc, char *argv[]) {
   // Set up priors input
   DATA_BLOCK_READER_T *psp_reader = NULL;
   PRIOR_DIST_T *prior_dist = NULL;
-  if (options.psp_filename != NULL && options.prior_distribution_filename) {
+
+  if (options.psp_filename && options.prior_distribution_filename) {
+    prior_dist = new_prior_dist(options.prior_distribution_filename);
+    double default_prior = get_prior_dist_median(prior_dist);
     // If suffix for file is '.wig' assume it's a wiggle file
     size_t len = strlen(options.psp_filename);
     if (strcmp(options.psp_filename + len - 4, ".wig") == 0) {
-      psp_reader = new_prior_reader_from_wig(options.psp_filename);
+      psp_reader = new_prior_reader_from_wig(
+        options.psp_filename, 
+        default_prior
+      );
     }
     else {
       psp_reader = new_prior_reader_from_psp(
@@ -1287,7 +1238,6 @@ int main(int argc, char *argv[]) {
           options.psp_filename
         );
     }
-    prior_dist = new_prior_dist(options.prior_distribution_filename);
   }
 
   // Set up output files

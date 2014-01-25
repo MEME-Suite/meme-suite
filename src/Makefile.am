@@ -270,8 +270,8 @@ fasta_io_CFLAGS = -DMAIN $(AM_CFLAGS)
 fasta_io_LDADD = libcommon.la
 fasta_io_SOURCES = fasta-io.c
 
-fimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-fimo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+fimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(LIBEXSLT_CFLAGS)
+fimo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) $(LIBEXSLT_LIBS)
 fimo_SOURCES = fimo.c
 
 fisher_exact_CFLAGS = -DFE_MAIN $(AM_CFLAGS)
@@ -364,8 +364,8 @@ mast2txt_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 mast2txt_SOURCES = \
   mast2txt.c
 
-mcast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-mcast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+mcast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(LIBEXSLT_CFLAGS)
+mcast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) $(LIBEXSLT_LIBS)
 mcast_SOURCES = mcast.c
 
 meme_bin_CFLAGS = \
