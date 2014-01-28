@@ -12,6 +12,7 @@ import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import java.io.*;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 import javax.activation.DataSource;
 import javax.servlet.*;
@@ -22,6 +23,7 @@ import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
 public class Tomtom extends SubmitJob<Tomtom.Data> {
   private static final int DEFAULT_BUFFER_SIZE = 10240; // 10KB.
+  private static final long TOMTOM_TIMEOUT = TimeUnit.MINUTES.toMillis(1);
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplVerify;
   private ComponentHeader header;
@@ -279,6 +281,16 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     }
   }
 
+  private static class Waiter extends Thread {
+    private final Process process;
+    public Waiter(Process process) {
+      this.process = process;
+    }
+    public void run() {
+      try { process.waitFor(); } catch (InterruptedException e) { /* just exit */ }
+    }
+  }
+
   @Override
   protected void submitOpalJob(Data data, HttpServletResponse response)
       throws ServletException, IOException {
@@ -297,25 +309,34 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
         List<String> tomtom_args = data.args();
         tomtom_args.add(0, new File(msp.getBinDir(), "tomtom_webservice").toString());
         ProcessBuilder pb = new ProcessBuilder();
-        pb.redirectErrorStream(true);
-        pb.command(tomtom_args);
-        pb.directory(resultDir);
+        pb.directory(resultDir); // set the running directory
+        pb.command(tomtom_args); // set the command
         Process tomtom = pb.start();
-        // send standard output to console
-        copyToStdOut(tomtom.getInputStream());
-        // the program should have finished but wait anyway
+        // setup a thread to consume any messages and print them to console
+        StreamCopier.toSystemOut(tomtom.getInputStream(), true);
+        StreamCopier.toSystemErr(tomtom.getErrorStream(), true);
+        // setup a thread to wait for the process so we can wait for it (until a timeout)
+        Waiter waiter = new Waiter(tomtom);
+        waiter.start();
+        Integer exitValue = null;
         try {
-          tomtom.waitFor();
+          waiter.join(TOMTOM_TIMEOUT);
+          try { exitValue = tomtom.exitValue(); } catch (IllegalThreadStateException e) { /* ignore */ }
         } catch (InterruptedException e) {
           throw new ServletException(e);
+        } finally {
+          tomtom.destroy();
         }
-        if (tomtom.exitValue() != 0) {
-          throw new ServletException("tomtom_webservice returned non-zero exit status");
+        // now check that it worked.
+        if (exitValue == null) {
+          throw new ServletException("Tomtom did not complete within time limit for unqueued jobs.");
+        } else if (exitValue != 0) {
+          throw new ServletException("Tomtom returned non-zero exit status.");
         }
         // check that a tomtom.html output was created
         File result = new File(resultDir, "tomtom.html");
         if (!result.isFile()) {
-          throw new ServletException("tomtom_webservice did not create a tomtom.html file");
+          throw new ServletException("Tomtom did not create a tomtom.html file");
         }
         // send the file as output
         response.reset();
