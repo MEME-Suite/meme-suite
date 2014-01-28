@@ -196,7 +196,7 @@ public class ComponentMotifs extends PageComponent {
       }
       // check for a filter
       List<Selection> selections = new ArrayList<Selection>();
-      if (enableFilter && source.equals("file") && paramBool(request, prefix + "filter_on")) {
+      if (enableFilter && source.equals("file") && paramBool(request, prefix + "_filter_on")) {
         String[] ids = paramRequire(request, prefix + "_filter").trim().split("\\s+");
         for (String id : ids) {
           try {
