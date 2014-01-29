@@ -7,8 +7,7 @@
   <display-name>MEME Suite</display-name>
 
   <listener>
-    <listener-class>au.edu.uq.imb.memesuite.servlet.ConfigurationLoader
-    </listener-class>
+    <listener-class>au.edu.uq.imb.memesuite.servlet.ConfigurationLoader</listener-class>
   </listener>
 
   <servlet>
@@ -200,6 +199,15 @@
     <servlet-class>au.edu.uq.imb.memesuite.servlet.ShowGomoDBs</servlet-class>
   </servlet>
 
+  <servlet>
+    <servlet-name>RedirectMemeDownload</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.PermanentRedirect</servlet-class>
+    <init-param>
+      <param-name>RedirectURL</param-name>
+      <param-value>/doc/download.html</param-value>
+    </init-param>
+  </servlet>
+
   <!-- Note: All <servlet> elements MUST be grouped together and
         placed IN FRONT of the <servlet-mapping> elements -->
 
@@ -317,5 +325,10 @@
   <servlet-mapping>
     <servlet-name>ShowGomoDbs</servlet-name>
     <url-pattern>/db/gomo</url-pattern>
+  </servlet-mapping>
+
+  <servlet-mapping>
+    <servlet-name>RedirectMemeDownload</servlet-name>
+    <url-pattern>/meme-download.html</url-pattern>
   </servlet-mapping>
 </web-app>
