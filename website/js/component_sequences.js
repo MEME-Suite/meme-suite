@@ -762,6 +762,9 @@ var SequenceInput = function(container, options) {
   // get the database related parts
   this.db_listing = container.querySelector("select.sequence_db.listing");
   this.db_version = container.querySelector("select.sequence_db.version");
+  // get the embed related parts
+  this.embed_surround = this.container.querySelector("span.sequence_embed");
+  this.embed_hin = (this.embed_surround != null ? this.embed_surround.querySelector("input.data") : null);
   // other things
   this.parser = null;
   this.timer = null;
