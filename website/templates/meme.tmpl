@@ -252,16 +252,16 @@
       </p>
       <!--{/header}-->
       <form enctype="multipart/form-data" accept-charset="utf-8" 
-      method="POST" action="meme" novalidate>
+      method="POST" action="meme" id="meme_form">
         <fieldset>
           <legend>Data Submission Form</legend>
           <p class="meme">Perform motif discovery on DNA, RNA or protein datasets.</p> 
           <!-- mode -->
           <h2 class="meme">Select the motif discovery mode</h2>
           <div class="subcontent">
-            <input type="radio" name="discr" id="discr_off" value="0" onclick="on_ch_discr()" checked>
+            <input type="radio" name="discr" id="discr_off" value="0" checked>
             <label for="discr_off">Normal mode</label>
-            <input type="radio" name="discr" id="discr_on" value="1" onclick="on_ch_discr()">
+            <input type="radio" name="discr" id="discr_on" value="1">
             <label for="discr_on">Discriminative mode</label>
             <div class="help" data-topic="pop_discr"></div>
           </div>
@@ -291,7 +291,7 @@
           <div class="subcontent">
             <h4 class="meme">How do you expect motif sites to be distributed in sequences?
             <div class="help" data-topic="pop_dist"></div></h4>
-            <select class="meme" name="dist" id="dist" onchange="on_ch_dist()">
+            <select class="meme" name="dist" id="dist">
               <option value="zoops" selected><b>Zero or one</b> occurrence per sequence</option>
               <option value="oops" ><b>One</b> occurrence per sequence</option>
               <option value="anr" ><b>Any number</b> of repetitions</option>
@@ -314,9 +314,8 @@
           <div>
             <h3 class="meme">Use a custom background model?</h3>
             <label for="bfile">Custom background model:</label>
-            <input class="meme" type="file" name="bfile" id="bfile" 
-            onchange="on_ch_bfile()">
-            <input type="button" value="clear" onclick="$('bfile').value = '';">
+            <input class="meme" type="file" name="bfile" id="bfile">
+            <input type="button" value="clear" id="bfile_clear">
             <div class="help" data-topic="pop_bfile"></div>
 
             <h3 class="meme">How wide can motifs be?</h3>

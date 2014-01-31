@@ -4,6 +4,7 @@ function register_component(id, element, controler) {
 }
 
 function meme_check() {
+  /*
   var dist = $("dist");
   var minwidth = +($('minw').value);
   var maxwidth = +($('maxw').value);
@@ -52,12 +53,13 @@ function meme_check() {
       return false;
     }
   }
-
+  */
   return true;
 }
 
 function check() {
   "use strict";
+  /*
   var nmotifs;
   if (!$('use_pasted').checked) {
     if ($('sequences').value == '') {
@@ -127,6 +129,7 @@ function check() {
     alert("The confirmation email does not match. Please check the email entered.\n");
     return false;
   }
+  */
   return meme_check();
 }
 
@@ -175,39 +178,7 @@ function on_form_submit() {
 }
 
 function on_form_reset() {
-  pos_file = $("sequences");
-  pos_text = $("pasted_sequences");
-  neg_file = $("discr_sequences");
-  neg_text = $("discr_pasted_sequences");
   window.setTimeout(function() {
-    if ("fireEvent" in pos_file) {
-      pos_file.fireEvent("onchange");
-    } else {
-      var evt = document.createEvent("HTMLEvents");
-      evt.initEvent("change", false, true);
-      pos_file.dispatchEvent(evt);
-    }
-    if ("fireEvent" in pos_text) {
-      pos_text.fireEvent("onchange");
-    } else {
-      var evt = document.createEvent("HTMLEvents");
-      evt.initEvent("change", false, true);
-      pos_text.dispatchEvent(evt);
-    }
-    if ("fireEvent" in neg_file) {
-      neg_file.fireEvent("onchange");
-    } else {
-      var evt = document.createEvent("HTMLEvents");
-      evt.initEvent("change", false, true);
-      neg_file.dispatchEvent(evt);
-    }
-    if ("fireEvent" in neg_text) {
-      neg_text.fireEvent("onchange");
-    } else {
-      var evt = document.createEvent("HTMLEvents");
-      evt.initEvent("change", false, true);
-      neg_text.dispatchEvent(evt);
-    }
   }, 100);
   return true;
 }
@@ -240,41 +211,31 @@ function on_ch_bfile() {
   }
 }
 
-/*
-function setup_fasta_checks() {
-  var pos_file, pos_text, pos_data, neg_file, neg_text, neg_data, handler;
-  pos_file = $("sequences");
-  pos_text = $("pasted_sequences");
-  pos_data = {"dna": false, "protein": false, "weights": true};
-  neg_file = $("discr_sequences");
-  neg_text = $("discr_pasted_sequences");
-  neg_data = {"dna": false, "protein": false};
-  setup_fasta_debug(pos_file, pos_data);
-  setup_fasta_debug(pos_text, pos_data);
-  setup_fasta_debug(neg_file, neg_data); 
-  setup_fasta_debug(neg_text, neg_data);
-  handler = function(evt) {
-    var error;
-    error = evt.detail["error"];
-    neg_data["dna"] = error ? false : (evt.detail["alphabet"] == FastaDB.ALPH_DNA);
-    neg_data["protein"] = error ? false : (evt.detail["alphabet"] == FastaDB.ALPH_PROTEIN);
-    if ("fireEvent" in neg_file) {
-      neg_file.fireEvent("onchange");
-    } else {
-      var evt = document.createEvent("HTMLEvents");
-      evt.initEvent("change", false, true);
-      neg_file.dispatchEvent(evt);
-    }
-    if ("fireEvent" in neg_text) {
-      neg_text.fireEvent("onchange");
-    } else {
-      var evt = document.createEvent("HTMLEvents");
-      evt.initEvent("change", false, true);
-      neg_text.dispatchEvent(evt);
-    }
-  };
-
-  pos_file.addEventListener("FastaEndCheckEvent", handler, false);
-  pos_text.addEventListener("FastaEndCheckEvent", handler, false);
+function on_clear_bfile() {
+  $('bfile').value = '';
 }
-*/
+
+function on_load() {
+  // add listeners for the motif discovery mode
+  $("discr_off").addEventListener("click", on_ch_discr, false);
+  $("discr_on").addEventListener("click", on_ch_discr, false);
+  // add listener for changing the motif distribution
+  $("dist").addEventListener("change", on_ch_dist, false);
+  // add listener for changing background file
+  $("bfile").addEventListener("change", on_ch_bfile, false);
+  // add listener for clearing background file
+  $("bfile_clear").addEventListener("click", on_clear_bfile, false);
+  // add listener to the form to check the fields before submit
+  $("meme_form").addEventListener("submit", on_form_submit, false);
+  $("meme_form").addEventListener("reset", on_form_reset, false);
+}
+
+// add a load
+(function() {
+  "use strict";
+  window.addEventListener("load", function load(evt) {
+    "use strict";
+    window.removeEventListener("load", load, false);
+    on_load();
+  }, false);
+})();
