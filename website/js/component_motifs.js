@@ -54,7 +54,7 @@ var MotifInput = function(container, options) {
   this.file_popup = this.file_surround.querySelector("div.popup");
   // get the embed related parts
   this.embed_surround = this.container.querySelector("span.motif_embed");
-  this.embed_hin = (this.embed_surround != null ? this.embed_surround.querySelector("input") : null);
+  this.embed_hin = (this.embed_surround != null ? this.embed_surround.querySelector("input.data") : null);
   // disable alphabets that are not allowed
   for (i = 0; i < this.text_alphabet.options.length; i++) {
     alphabet_enabled = this.options["alphabets"][this.text_alphabet.options[i].value];
