@@ -61,7 +61,8 @@ void regex_err(const char *name, regex_t *regex, int match_ret) {
  ****************************************************************************/
 int regex_int(regmatch_t *match, const char *str, 
     int nomatch_default) {
-  char buffer[20];
+  char storage[50];
+  char *buffer;
   size_t i, j, len;
   long lnum;
 
@@ -69,13 +70,15 @@ int regex_int(regmatch_t *match, const char *str,
     return nomatch_default; // no match
   } else {
     len = match->rm_eo - match->rm_so;
-    if (len >= 20) {
-      errno = ERANGE;  
-      return INT_MAX;
+    if ((len * sizeof(char)) < sizeof(storage)) {
+      buffer = storage; 
+    } else {
+      buffer = mm_malloc(sizeof(char) * (len + 1));
     }
     for (i = 0, j = match->rm_so; i < len; ++i, ++j) buffer[i] = str[j];
     buffer[i] = '\0';
     lnum = strtol(buffer, NULL, 10);
+    if (buffer != storage) free(buffer);
     if (lnum > INT_MAX) {
       errno = ERANGE;
       return INT_MAX;
@@ -91,7 +94,8 @@ int regex_int(regmatch_t *match, const char *str,
  * Get the double matched by the regular expression match.
  ****************************************************************************/
 double regex_dbl(regmatch_t *match, const char *str) {
-  char buffer[20];
+  char storage[50];
+  char *buffer;
   size_t i, j, len;
   double num;
 
@@ -99,10 +103,15 @@ double regex_dbl(regmatch_t *match, const char *str) {
     return 0; // no match
   } else {
     len = match->rm_eo - match->rm_so;
-    if (len >= 20) return 0; //too big
+    if ((len * sizeof(char)) < sizeof(storage)) {
+      buffer = storage; 
+    } else {
+      buffer = mm_malloc(sizeof(char) * (len + 1));
+    }
     for (i = 0, j = match->rm_so; i < len; ++i, ++j) buffer[i] = str[j];
     buffer[i] = '\0';
     num = strtod(buffer, NULL);
+    if (buffer != storage) free(buffer);
     return num;
   }
 }
@@ -112,7 +121,8 @@ double regex_dbl(regmatch_t *match, const char *str) {
  * in log base 10.
  ****************************************************************************/
 double regex_log10_dbl(regmatch_t *match, const char *str) {
-  char buffer[20];
+  char storage[50];
+  char *buffer;
   size_t i, j, len;
   double log10_num;
 
@@ -120,10 +130,15 @@ double regex_log10_dbl(regmatch_t *match, const char *str) {
     return 0; // no match
   } else {
     len = match->rm_eo - match->rm_so;
-    if (len >= 20) return 0; //too big
+    if ((len * sizeof(char)) < sizeof(storage)) {
+      buffer = storage; 
+    } else {
+      buffer = mm_malloc(sizeof(char) * (len + 1));
+    }
     for (i = 0, j = match->rm_so; i < len; ++i, ++j) buffer[i] = str[j];
     buffer[i] = '\0';
     log10_num = log10_evalue_from_string(buffer);
+    if (buffer != storage) free(buffer);
     return log10_num;
   }
 }
