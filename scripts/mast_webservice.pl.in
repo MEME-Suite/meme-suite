@@ -120,10 +120,11 @@ while ($opts_msg = <$err_tmp>) {
 }
 close($err_tmp);
 
-# decode URL and utf8 encoding, this is to work around Opal being stupid and not
-# understanding quoted strings and also disliking brackets or any number of things
-# that should work fine...
-$df =~ s/%([0-9A-Fa-f]{2})/chr(hex($1))/eg;
+# decode modified URL (uses _ instead of %) and utf8 encoding, this is to work
+# around Opal and DRMAA being stupid and not understanding quoted strings and
+# also disliking brackets percent signs or any number of things that should
+# work fine...
+$df =~ s/_([0-9A-Fa-f]{2})/chr(hex($1))/eg;
 $df = decode("utf8", $df);
 
 # remove any path from the files to ensure they are in this directory
