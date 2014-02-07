@@ -23,11 +23,14 @@ const static long BG_CALC_CHUNK = LONG_MAX;
 struct seq {
   char  name[MAX_SEQ_NAME + 1];     // Sequence ID.
   char  desc[MAX_SEQ_COMMENT + 1];  // Sequence description.
-  int   length;                 // Sequence length.
-  int   offset;                 // Offset from the start of complete sequence.
+  unsigned int length;              // Sequence length.
+  unsigned int offset;              // Offset from the start of complete sequence.
+  unsigned int starting_coord;      // Starting coord of the start of complete sequence.
   float weight;                 // Sequence weight.
   char* sequence;               // The actual sequence.
   int*  intseq;                 // The sequence in integer format.
+  unsigned int num_priors;      // Number of priors
+  double* priors;               // The priors corresponding to the sequence.
   int*  gc;                     // Cumulative GC counts; note: 2Gb size limit.
   double total_gc;              // Total frequency of G and C in sequence; DNA only
   BOOLEAN_T is_complete;        // Is this the end of the sequence?
@@ -64,36 +67,50 @@ struct bgcalc {
 SEQ_T* allocate_seq
   (char* name,
    char* description,
-   int   offset,
+   unsigned int offset,
    char* sequence)
 {
-  SEQ_T* new_sequence;
-
   // Allocate the sequence object.
-  new_sequence = (SEQ_T*)mm_malloc(sizeof(SEQ_T));
+  SEQ_T *new_sequence = (SEQ_T*)mm_malloc(sizeof(SEQ_T));
 
-  // Store the name, truncating if necessary.
-  strncpy(new_sequence->name, name, MAX_SEQ_NAME);
-  new_sequence->name[MAX_SEQ_NAME] = '\0';
-  if (strlen(new_sequence->name) != strlen(name)) {
-    fprintf(stderr, "Warning: truncating sequence ID %s to %s.\n",
-        name, new_sequence->name);
-  }
-
-  // Store the description, truncating if necessary.
-  strncpy(new_sequence->desc, description, MAX_SEQ_COMMENT);
-  new_sequence->desc[MAX_SEQ_COMMENT] = '\0';
-
-  // Store the sequence.
-  copy_string(&(new_sequence->sequence), sequence);
-
-  // Fill in the remaining fields.
-  new_sequence->length = strlen(sequence);
+  // Fill in the fields.
+  new_sequence->priors = NULL;
+  new_sequence->length = 0;
   new_sequence->offset = offset;
+  new_sequence->starting_coord = offset;
+  new_sequence->sequence = NULL;
   new_sequence->weight = 1.0;
   new_sequence->intseq = NULL;
   new_sequence->gc = NULL;
-  new_sequence->is_complete = TRUE;
+  new_sequence->num_priors = 0;
+  new_sequence->is_complete = FALSE;
+
+  // Store the name, truncating if necessary.
+  new_sequence->name[0] = 0;
+  if (name != NULL) {
+    strncpy(new_sequence->name, name, MAX_SEQ_NAME);
+    new_sequence->name[MAX_SEQ_NAME] = '\0';
+    if (strlen(new_sequence->name) != strlen(name)) {
+      fprintf(stderr, "Warning: truncating sequence ID %s to %s.\n",
+          name, new_sequence->name);
+    }
+  }
+
+  // Store the description, truncating if necessary.
+  new_sequence->desc[0] = 0;
+  if (description != NULL) {
+    new_sequence->desc[0] = '\0';
+    if (description) {
+      strncpy(new_sequence->desc, description, MAX_SEQ_COMMENT);
+      new_sequence->desc[MAX_SEQ_COMMENT] = '\0';
+    }
+  }
+
+  // Store the sequence.
+  if (sequence != NULL) {
+    copy_string(&(new_sequence->sequence), sequence);
+    new_sequence->length = strlen(sequence);
+  }
 
   return(new_sequence);
 }
@@ -115,18 +132,39 @@ char* get_seq_description
   return(a_sequence->desc);
 }
 
-int get_seq_length
+unsigned int get_seq_length
   (SEQ_T* a_sequence)
 {
   assert(a_sequence != NULL);
   return(a_sequence->length);
 }
 
-int get_seq_offset
+unsigned int get_seq_offset
   (SEQ_T* a_sequence)
 {
   assert(a_sequence != NULL);
   return(a_sequence->offset);
+}
+
+void set_seq_offset
+  (unsigned int offset, 
+   SEQ_T* a_sequence)
+{
+  assert(a_sequence != NULL);
+  a_sequence->offset = offset;
+}
+
+unsigned int get_seq_starting_coord
+  (SEQ_T* a_sequence)
+{
+  return a_sequence->starting_coord;
+}
+
+void set_seq_starting_coord
+  (unsigned int start,
+  SEQ_T* a_sequence)
+{
+  a_sequence->starting_coord = start;
 }
 
 float get_seq_weight
@@ -189,6 +227,9 @@ int get_seq_gc
   return(a_sequence->gc[index]);
 }
 
+/**************************************************************************
+ * Return a pointer to the raw sequence data in a SEQ_T object.
+ **************************************************************************/
 char* get_raw_sequence
   (SEQ_T* a_sequence)
 {
@@ -208,12 +249,25 @@ char* get_raw_subsequence
   return(subsequence);
 }
 
+void set_raw_sequence(
+  char *raw_sequence,
+  BOOLEAN_T is_complete,
+  SEQ_T* a_sequence
+) {
+  assert(a_sequence != NULL);
+  a_sequence->sequence = raw_sequence;
+  a_sequence->length = strlen(raw_sequence);
+  a_sequence->is_complete = is_complete;
+
+}
+
 int* get_int_sequence
   (SEQ_T* a_sequence)
 {
   assert(a_sequence != NULL);
   return(a_sequence->intseq);
 }
+
 
 int* get_gc_sequence
   (SEQ_T* a_sequence)
@@ -234,6 +288,39 @@ void set_total_gc_sequence
 {
   assert(a_sequence != NULL);
   a_sequence->total_gc = gc;
+}
+
+/**************************************************************************
+ * Return the number of priors currently stored in the SEQ_T object
+ **************************************************************************/
+unsigned int get_seq_num_priors
+  (SEQ_T* a_sequence)
+{
+  assert(a_sequence != NULL);
+  return(a_sequence->num_priors);
+}
+
+/**************************************************************************
+ * Return a pointer to the priors associated with a SEQ_T object.
+ * It may be a NULL pointer. If it is not NULL the number of priors
+ * is the length member of the SEQ_T object.
+ **************************************************************************/
+double* get_seq_priors
+  (SEQ_T* a_sequence)
+{
+  assert(a_sequence != NULL);
+  return(a_sequence->priors);
+}
+
+/**************************************************************************
+ * Set the priors data for a SEQ_T object.
+ **************************************************************************/
+void set_seq_priors
+  (double *priors,
+  SEQ_T* a_sequence) 
+{
+  assert(a_sequence != NULL);
+  a_sequence->priors = priors;
 }
 
 
@@ -412,20 +499,29 @@ void shift_sequence
   (int    offset,
    SEQ_T* sequence)
 {
-  char* smaller_sequence;
+  char *new_sequence = NULL;
+  double *new_priors = NULL;
 
-  // Make a smaller copy of the raw sequence.
+  // Make a copy of the raw sequence for the overlap.
   assert(offset > 0);
   assert(offset <= sequence->length);
-  smaller_sequence = (char*)mm_malloc((sequence->length - offset + 1) * sizeof(char));
-  strcpy(smaller_sequence, &(sequence->sequence[offset]));
-  assert((int)strlen(smaller_sequence) == (sequence->length - offset));
 
-  // Put the smaller sequence into the sequence object.
-  myfree(sequence->sequence);
-  sequence->sequence = smaller_sequence;
+  memmove(
+    sequence->sequence,
+    sequence->sequence + offset,
+    sequence->length - offset + 1
+  );
+
+  // Shift priors if needed.
+  if (sequence->priors) {
+    memmove(
+      sequence->priors,
+      sequence->priors + offset,
+      (sequence->length - offset) * sizeof(double)
+    );
+  }
+
   sequence->offset += offset;
-  sequence->length -= offset;
 
   // Free the integer version.
   myfree(sequence->intseq);
@@ -752,6 +848,7 @@ void free_seq
   myfree(a_sequence->sequence);
   myfree(a_sequence->intseq);
   myfree(a_sequence->gc);
+  myfree(a_sequence->priors);
   myfree(a_sequence);
 }
 

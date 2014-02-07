@@ -710,6 +710,8 @@ int main(int argc, char *argv[]) {
           DNA_ALPH,
 	  pssm_matrix, 
 	  alignment_col_freqs,
+    NULL, // No prior dist
+    1.0, // PSP paramater alpha not used
 	  PSSM_RANGE 
 	);
 	free_matrix(pssm_matrix);
@@ -785,13 +787,15 @@ int main(int argc, char *argv[]) {
         	remove_matrix_row(0, inverse_pssm_matrix);
 
         	// Build tables to translate log-odds scores to p-values
-                inverse_pssm = build_matrix_pssm(
-                  DNA_ALPH,
-                  inverse_pssm_matrix, 
-                  inverse_alignment_col_freqs,
-		  PSSM_RANGE 
-                );
-		free_matrix(inverse_pssm_matrix);
+          inverse_pssm = build_matrix_pssm(
+            DNA_ALPH,
+            inverse_pssm_matrix, 
+            inverse_alignment_col_freqs,
+            NULL, // No priors
+            1.0, // PSP parameter alpha not used
+		        PSSM_RANGE 
+          );
+          free_matrix(inverse_pssm_matrix);
 
         	// Store them for later use.
         	store_object((void*)inverse_pssm, (void*)alignment_species, 0, inverse_pssm_list);

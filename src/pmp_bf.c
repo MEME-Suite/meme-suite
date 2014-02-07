@@ -353,10 +353,24 @@ int main(int argc, char *argv[]) {
     int range = 10000;	// 10^4 gives same result as 10^5, but 10^3 differs
 
     // under background model
-    PSSM_T* pssm = build_matrix_pssm(alph, pssm_matrix, alignment_col_freqs, range);
+    PSSM_T* pssm = build_matrix_pssm(
+      alph, 
+      pssm_matrix, 
+      alignment_col_freqs, 
+      NULL, // No priors
+      1.0, // PSP alpha parameter not used
+      range
+    );
 
     // under position-dependent background (motif) model
-    PSSM_T* pssm_pos_dep = build_matrix_pssm(alph, pssm_matrix, alignment_col_freqs, range);
+    PSSM_T* pssm_pos_dep = build_matrix_pssm(
+      alph,
+      pssm_matrix,
+      alignment_col_freqs,
+      NULL, // No priors
+      1.0, // PSP alpha parameter not used
+      range
+    );
     get_pv_lookup_pos_dep(
       pssm_pos_dep, 
       pos_dep_bkg, 
