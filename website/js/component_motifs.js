@@ -29,7 +29,7 @@ var MotifInput = function(container, options) {
   this.embed_meta = null;
   this.embed_error = false;
   // db related 
-  this.db_alphabet = null;
+  this.db_alphabet = AlphType.UNKNOWN;
   this.db_motif_count = 0;
   // get the source selector
   this.source = this.container.querySelector("select.motif_source");
@@ -121,19 +121,15 @@ MotifInput.prototype.get_alphabet = function () {
   // determine the source
   source = this.source.value;
   if (source == "text") {
-    return this.text_alphabet.value;
+    return AlphUtil.from_name(this.text_alphabet.value);
   } else if (source == "file") {
-    if (this.file_meta) {
-      return MotifUtils.alphabet_to_name[this.file_meta["alphabet"]];
-    }
+    if (this.file_meta) return this.file_meta["alphabet"];
   } else if (source == "embed") {
-    if (this.embed_meta) {
-      return MotifUtils.alphabet_to_name[this.embed_meta["alphabet"]];
-    }
+    if (this.embed_meta) return this.embed_meta["alphabet"];
   } else { // db
     return this.db_alphabet;
   }
-  return null;
+  return AlphType.UNKNOWN;
 };
 
 /*
@@ -289,11 +285,11 @@ MotifInput.prototype._file_progress = function (fraction) {
 
 MotifInput.prototype._file_motif_meta = function (info) {
   this.file_meta = info;
-  if (info["alphabet"] === "ACGT") {
+  if (info["alphabet"] === AlphType.DNA) {
     if (!this.options["alphabets"]["DNA"]) {
       this._file_error(true, "DNA motifs are not accepted by this tool.");
     }
-  } else if (info["alphabet"] === "ACDEFGHIKLMNPQRSTVWY") {
+  } else if (info["alphabet"] === AlphType.PROTEIN) {
     if (!this.options["alphabets"]["PROTEIN"]) {
       this._file_error(true, "Protein motifs are not accepted by this tool.");
     }
@@ -435,7 +431,8 @@ MotifInput.prototype._db_update2 = function (doc) {
   "use strict";
   var query, alphabet, name, description, file, src, count, cols, min, max, me;
   me = this;
-  this.db_alphabet = doc.evaluate("/motif_db/@alphabet", doc, null, XPathResult.STRING_TYPE, null).stringValue;
+  this.db_alphabet = AlphUtil.from_name(doc.evaluate("/motif_db/@alphabet", doc,
+        null, XPathResult.STRING_TYPE, null).stringValue);
   name = doc.evaluate("/motif_db/name", doc, null, XPathResult.STRING_TYPE, null).stringValue;
   description = doc.evaluate("/motif_db/description", doc, null, XPathResult.STRING_TYPE, null).stringValue;
   query = doc.evaluate("/motif_db/file", doc, null, XPathResult.ORDERED_NODE_ITERATOR_TYPE, null);

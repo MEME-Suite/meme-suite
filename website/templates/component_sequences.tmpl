@@ -11,10 +11,22 @@
     <script src="../js/site.js"></script>
     <script>
       var XXXXoptionsXXXX = {
+        "file_max": (1<<20) * 20, // 20 MB
         "alphabets": {
           "DNA": false,
           "PROTEIN": true
-        }
+        },
+        "weights": true,
+        "mask": true,
+        "ambigs": true,
+        "gaps": false,
+        "uppercase": false,
+        "max_name_len": 50,
+        "max_desc_len": 500,
+        "min_seq_len": 8,
+        "max_seq_len": null,
+        "max_seq_count": 1000,
+        "max_seq_total": 60000 
       };
       function XXXXregister_componentXXXX(id, element, controler) {
 

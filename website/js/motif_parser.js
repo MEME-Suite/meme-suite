@@ -1,215 +1,6 @@
 // enable XPath for IE using Wicked-Good-XPath library
 wgxpath.install();
 
-var BMSearchArray = function (needle, ignore_case) {
-  "use strict";
-  var i, code;
-  if (typeof ignore_case !== "boolean") ignore_case = false;
-  this.ignore_case = ignore_case;
-  this.needle1 = new Uint8Array(needle.length);
-  this.needle2 = null;
-  if (ignore_case) this.needle2 = new Uint8Array(needle.length);
-  for (i = 0; i < needle.length; i++) {
-    code = needle.charCodeAt(i);
-    if (code >= 0 && code < 128) {
-      if (ignore_case) {
-        if (code >= 65 && code <= 90) {
-          this.needle1[i] = code;
-          this.needle2[i] = code + 32;
-        } else if (code >= 97 && code <= 122) {
-          this.needle1[i] = code - 32;
-          this.needle2[i] = code;
-        } else {
-          this.needle1[i] = code;
-          this.needle2[i] = code;
-        }
-        this.needle1
-      } else {
-        this.needle1[i] = code;
-      }
-    } else {
-      throw new Error("Search string contains a character outside the ASCII range.");
-    }
-  }
-  this.char_table = this._make_char_table();
-  this.offset_table = this._make_offset_table();
-};
-
-/*
- * Searches the haystack from the specified index. If the index is
- * negative it assumes that the needle was previously partially matched
- * by that amount prior to the current haystack.
- *
- * Will return an object containing the property "index" and property "complete"
- * where "index" is the match index and "complete" is true if a full match
- * was found (including previous partial match).
- */
-BMSearchArray.prototype.indexIn = function (haystack, from_index) {
-  "use strict";
-  var i, j, h, no_overlap, overhang;
-  if (typeof from_index !== "number") from_index = 0;
-  if (from_index < -(this.needle1.length - 1) || from_index > haystack.length) 
-    throw new Error("The from_index must be a index in the haystack");
-  if (this.needle1.length == from_index) return from_index;
-  if (this.ignore_case) {
-    for (i = from_index + this.needle1.length - 1; i < haystack.length;) {
-      j = this.needle1.length - 1;
-      h = (i >= 0 ? haystack[i] : this.needle1[i - from_index]);
-      while (this.needle1[j] == h || this.needle2[j] == h) {
-        if (j == 0) return {"index": i, "complete": true};
-        --i; --j;
-        h = (i >= 0 ? haystack[i] : this.needle1[i - from_index]);
-      }
-      if (h >= 0 && h < 128) {
-        // within ASCII range
-        i += Math.max(this.offset_table[this.needle1.length - 1 - j], this.char_table[h]);
-      } else {
-        // definitely not in needle as outside ASCII range
-        i += this.needle1.length;
-      }
-    }
-    // try to find a partial match
-    no_overlap = (haystack.length - 1) + this.needle1.length;
-    while (i < no_overlap) {
-      j = this.needle1.length - 1;
-      // treat the overhanging portion as a match
-      overhang = i - (haystack.length - 1);
-      j -= overhang;
-      i -= overhang;
-      // continue testing the overlapping bit as normal
-      h = (i >= 0 ? haystack[i] : this.needle1[i - from_index]);
-      while (this.needle1[j] == h || this.needle2[j] == h) {
-        if (j == 0) return {"index": i, "complete": false};
-        --i; --j;
-        h = (i >= 0 ? haystack[i] : this.needle1[i - from_index]);
-      }
-      // now with the mismatch we can only use the charTable
-      // because we don't really know what's past the end
-      // so using the suffix table doesn't make sense
-      if (h >= 0 && h < 128) {
-        // within ASCII range
-        i += Math.max(this.needle1.length - j, this.char_table[h]);
-      } else {
-        // definitely not in needle as outside ASCII range
-        i += this.needle1.length;
-      }
-    }
-    return null;
-  } else {
-    for (i = from_index + this.needle1.length - 1; i < haystack.length;) {
-      j = this.needle1.length - 1;
-      h = (i >= 0 ? haystack[i] : this.needle1[i - from_index]);
-      while (this.needle1[j] == h) {
-        if (j == 0) return {"index": i, "complete": true};
-        --i; --j;
-        h = (i >= 0 ? haystack[i] : this.needle1[i - from_index]);
-      }
-      if (h >= 0 && h < 128) {
-        // within ASCII range
-        i += Math.max(this.offset_table[this.needle1.length - 1 -j], this.char_table[h]);
-      } else {
-        // definately not in needle as outside ASCII range
-        i += this.needle1.length;
-      }
-    }
-    // try to find a partial match
-    no_overlap = (haystack.length - 1) + this.needle1.length;
-    while (i < no_overlap) {
-      j = this.needle1.length - 1;
-      // treat the overhanging portion as a match
-      overhang = i - (haystack.length - 1);
-      i -= overhang;
-      j -= overhang;
-      // continue testing the overlapping bit as normal
-      h = (i >= 0 ? haystack[i] : this.needle1[i - from_index]);
-      while (this.needle1[i] == h) {
-        if (j == 0) return {"index": i, "complete": false};
-        --i; --j;
-        h = (i >= 0 ? haystack[i] : this.needle1[i - from_index]);
-      }
-      // now with the mismatch we can only use the char_table
-      // because we don't really know what's past the end
-      // so using the suffix table doesn't make sense
-      if (h >= 0 && h < 128) {
-        i += Math.max(this.needle1.length - j, this.char_table[h]);
-      } else {
-        // definately not in needle as outside ASCII range
-        i += this.needle1.length;
-      }
-    }
-    return null;
-  }
-};
-
-BMSearchArray.prototype.length = function() {
-  return this.needle1.length;
-};
-
-BMSearchArray.prototype.is_ignoring_case = function() {
-  return this.ignore_case;
-};
-
-BMSearchArray.prototype.toString = function() {
-  return String.fromCharCode.apply(null, this.needle1);
-};
-
-BMSearchArray.prototype._make_char_table = function () {
-  "use strict";
-  var table, i;
-  table = new Int32Array(128);
-  for (i = 0; i < table.length; i++) {
-    table[i] = this.needle1.length;
-  }
-  for (i = 0; i < this.needle1.length - 1; ++i) {
-    if (this.ignore_case) {
-      table[this.needle1[i]] = this.needle1.length - 1 - i;
-      table[this.needle2[i]] = this.needle1.length - 1 - i;
-    } else {
-      table[this.needle1[i]] = this.needle1.length - 1 - i;
-    }
-  }
-  return table;
-};
-
-BMSearchArray.prototype._make_offset_table = function () {
-  "use strict";
-  var table, i, last_prefix_position, slen;
-  table = new Int32Array(this.needle1.length);
-  last_prefix_position = this.needle1.length;
-  for (i = this.needle1.length - 1; i >= 0; --i) {
-    if (this._is_prefix(i + 1)) {
-      last_prefix_position = i + 1;
-    }
-    table[this.needle1.length - 1 - i] = last_prefix_position - i + this.needle1.length - 1;
-  }
-  for (i = 0; i < this.needle1.length - 1; ++i) {
-    slen = this._suffix_length(i);
-    table[slen] = this.needle1.length - 1 - i + slen;
-  }
-  return table;
-};
-
-BMSearchArray.prototype._is_prefix = function(pos) {
-  "use strict";
-  var i, j;
-  for (i = pos, j = 0; i < this.needle1.length; ++i, ++j) {
-    if (this.needle1[i] != this.needle1[j]) {
-      return false;
-    }
-  }
-  return true;
-};
-
-BMSearchArray.prototype._suffix_length = function(pos) {
-  "use strict";
-  var len, i, j;
-  len = 0;
-  for (i = pos, j = this.needle1.length - 1; 
-      i >= 0 && this.needle1[i] == this.needle1[j]; --i, --j) {
-    len++;
-  }
-  return len;
-};
 
 var TagInfo = function (name, skip, input, script) {
   "use strict";
@@ -231,41 +22,14 @@ TagInfo.prototype.get_end_tag = function() {
 // Custom error
 var MotifError = function(message, reasons) {
   "use strict";
-  this.name = "MotifError";
-  this.message = message || "The motif file contains some unspecifed error.";
+  this.message = message;
+  this.stack = Error().stack;
   this.reasons = reasons;
 };
-MotifError.prototype = new Error();
+MotifError.prototype = Object.create(Error.prototype);
+MotifError.prototype.name = "MotifError";
 MotifError.prototype.constructor = MotifError;
 
-var Utf8Decoder = function () {
-  this.source = null;
-  this.pos = 0;
-  this.code_len = 0;
-  this.code_read = 0;
-  this.code_data = 0;
-  this.code_min = 0;
-};
-
-Utf8Decoder.prototype.reset = function () {
-  this.source = null;
-  this.pos = 0;
-  this.code_len = 0;
-  this.code_read = 0;
-  this.code_data = 0;
-  this.code_min = 0;
-};
-
-Utf8Decoder.prototype.position = function () {
-  return this.pos;
-};
-
-Utf8Decoder.prototype.set_source = function (ab) {
-  if (this.source != null && this.pos < this.source.length)
-    throw new Error("Not finished with the current source yet!");
-  this.source = ab;
-  this.pos = 0;
-};
 
 var MotifUtils = {};
 
@@ -366,18 +130,6 @@ MotifUtils._code_freqs = function(map, alen) {
   return cols;
 };
 
-MotifUtils.alphabet_2_name = {
-  "ACGT": "DNA",
-  "ACGU": "RNA",
-  "ACDEFGHIKLMNPQRSTVWY": "PROTEIN"
-};
-
-MotifUtils.name_2_alphabet = {
-  "DNA": "ACGT",
-  "RNA": "ACGU",
-  "PROTEIN": "ACDEFGHIKLMNPQRSTVWY"
-};
-
 /*
  * Static Constant
  * A mapping of DNA codes to their alphabet indexes.
@@ -458,59 +210,6 @@ MotifUtils.as_pspm = function(motif) {
   return new Pspm(motif.pwm, motif.id, 0, 0, motif.nsites, motif.evalue);
 };
 
-Utf8Decoder.prototype.next = function() {
-  "use strict";
-  var bite, i;
-  if (this.source == null || this.pos >= this.source.length) return null;
-  if (this.code_len == 0) {
-    bite = this.source[this.pos++];
-    if (bite <= 127) return bite;
-    // outside of ASCII range
-    if ((bite & 0xE0) == 0xC0) { // 110xxxxx = 2 bytes
-      this.code_len = 2;
-      this.code_data = bite & 0x1F;
-      this.code_min = 0x7F; // must need more than 7 bits
-    } else if ((bite & 0xF0) == 0xE0) { // 1110xxxx = 3 bytes
-      this.code_len = 3;
-      this.code_data = bite & 0x0F;
-      this.code_min = 0x7FF; // must need more than 11 bits
-    } else if ((bite & 0xF8) == 0xF0) { // 11110xxx = 4 bytes
-      this.code_len = 4;
-      this.code_data = bite & 0x07;
-      this.code_min = 0xFFFF; // must need more than 16 bits
-    } else if ((bite & 0xFC) == 0xF8) { // 111110xx = 5 bytes
-      this.code_len = 5;
-      this.code_data = bite & 0x03;
-      this.code_min = 0x1FFFFF; // must need more than 21 bits
-    } else if ((bite & 0xFE) == 0xFC) { // 1111110x = 6 bytes
-      this.code_len = 6;
-      this.code_data = bite & 0x01;
-      this.code_min = 0x3FFFFFF; // must need more than 26 bits
-    } else { // may be 10xxxxxx or the invalid bytes 0xFE or 0xFF
-      throw new Error("Invalid UTF-8 start byte 0x" + bite.toString(16) + ".");
-    }
-    this.code_read = 1;
-  }
-  // read each continuation byte
-  for (; this.pos < this.source.length && this.code_read < this.code_len; this.code_read++) {
-    bite = this.source[this.pos++];
-    if ((bite & 0xC0) == 0x80) {
-      this.code_data = ((this.code_data << 6) | (bite & 0x3F));
-    } else { // not 10xxxxxx
-      throw new Error("Invalid UTF-8 continuation byte 0x" + bite.toString(16) + ".");
-    }
-  }
-  if (this.code_read == this.code_len) {
-    // check that the encoding is in minimal form
-    if (this.code_data < this.code_min) {
-      throw new Error("Invalid UTF-8 overlong encoding.");
-    }
-    this.code_len = 0;
-    return this.code_data;
-  } else {
-    return null;
-  }
-};
 
 var HtmlMotifParser = function (handler) {
   "use strict";
@@ -534,7 +233,7 @@ var HtmlMotifParser = function (handler) {
   this.input_hidden = false;
   this.input_name = "";
   this.input_value = "";
-  this.info = {};
+  this.info = {"alphabet": AlphType.UNKNOWN};
   this.motif = {};
   this.tags = {}; // lookup for html tags, set below.
   this.tag = null; // current tag
@@ -1041,16 +740,18 @@ HtmlMotifParser.prototype._html_hidden_input = function (name, value) {
     if (this.rating < 3) this.rating = 3;
   } else if (name === "alphabet") {
     if (typeof this.info["version"] !== "string") throw new MotifError("Expected version before alphabet");
-    if (value == "ACGT" || value === "ACDEFGHIKLMNPQRSTVWY") {
-      this.info["alphabet"] = value;
+    if (value == "ACGT") {
+      this.info.alphabet = AlphType.DNA;
+    } else if (value === "ACDEFGHIKLMNPQRSTVWY") {
+      this.info.alphabet = AlphType.PROTEIN;
     } else {
       throw new MotifError("Bad alphabet value.");
     }
     if (this.rating < 4) this.rating = 4;
   } else if (name === "strands") {
     if (typeof this.info["version"] !== "string") throw new MotifError("Expected version before strands");
-    if (typeof this.info["alphabet"] !== "string") throw new MotifError("Expected alphabet before strands");
-    if (this.info["alphabet"] === "ACGT") {
+    if (this.info.alphabet == AlphType.UNKNOWN) throw new MotifError("Expected alphabet before strands");
+    if (this.info.alphabet == AlphType.DNA) {
       if (value == "+ -") { // DREME HTML does this though it was probably intended to copy MEME
         this.info["strands"] = "both";
       } else if (value === "both" || value === "forward") {
@@ -1066,9 +767,9 @@ HtmlMotifParser.prototype._html_hidden_input = function (name, value) {
     if (this.rating < 5) this.rating = 5;
   } else if (name === "bgfreq") {
     if (typeof this.info["version"] !== "string") throw new MotifError("Expected version before bgfreq");
-    if (typeof this.info["alphabet"] !== "string") throw new MotifError("Expected alphabet before bgfreq");
+    if (this.info.alphabet == AlphType.UNKNOWN) throw new MotifError("Expected alphabet before bgfreq");
     if (typeof this.info["strands"] !== "string") throw new MotifError("Expected strands before bgfreq");
-    letters = this.info["alphabet"];
+    letters = AlphUtil.letters(this.info.alphabet);
     if ((parts = value.match(/\S+/g)) === null || parts.length !== (2 * letters.length)) {
       throw new MotifError("Incorrect number of parts in bgfreq.");
     }
@@ -1100,7 +801,7 @@ HtmlMotifParser.prototype._html_hidden_input = function (name, value) {
     }
   } else if (name.lastIndexOf("motifname", 0) === 0) {
     if (typeof this.info["version"] !== "string") throw new MotifError("Expected version before matrix");
-    if (typeof this.info["alphabet"] !== "string") throw new MotifError("Expected alphabet before matrix");
+    if (this.info.alphabet == AlphType.UNKNOWN) throw new MotifError("Expected alphabet before matrix");
     if (typeof this.info["strands"] !== "string") throw new MotifError("Expected strands before matrix");
     if (!(this.info["background"] != null && this.info["background"] instanceof Array)) {
       throw new MotifError("Expected bgfreq before matrix");
@@ -1112,7 +813,7 @@ HtmlMotifParser.prototype._html_hidden_input = function (name, value) {
     this.motif["alt"] = "DREME"; // only DREME motifs have this section
   } else if ((is_pssm = (name.lastIndexOf("pssm", 0) === 0)) || name.lastIndexOf("pspm", 0) === 0) {
     if (typeof this.info["version"] !== "string") throw new MotifError("Expected version before matrix");
-    if (typeof this.info["alphabet"] !== "string") throw new MotifError("Expected alphabet before matrix");
+    if (this.info.alphabet == AlphType.UNKNOWN) throw new MotifError("Expected alphabet before matrix");
     if (typeof this.info["strands"] !== "string") throw new MotifError("Expected strands before matrix");
     if (!(this.info["background"] != null && this.info["background"] instanceof Array)) {
       throw new MotifError("Expected bgfreq before matrix");
@@ -1148,7 +849,7 @@ HtmlMotifParser.prototype._html_hidden_input = function (name, value) {
         key = parts[1];
         num = +parts[2];
         if (key == "alength") {
-          if (num != this.info["alphabet"].length) {
+          if (num != AlphUtil.size(this.info.alphabet)) {
             throw new MotifError("Matrix header value 'alength' does not match alphabet.");
           }
         } else if (key == "w") {
@@ -1189,7 +890,7 @@ HtmlMotifParser.prototype._html_hidden_input = function (name, value) {
     matrix = [];
     for (i = 1; i < lines.length; i++) {
       parts = lines[i].match(/\S+/g);
-      if (parts == null || parts.length != this.info["alphabet"].length) {
+      if (parts == null || parts.length != AlphUtil.size(this.info.alphabet)) {
         throw new MotifError("Matrix row does not have enough entries for the alphabet.");
       }
       sum = 0;
@@ -1264,16 +965,15 @@ HtmlMotifParser.prototype._html_data = function (data) {
     throw new MotifError("Invalid version string \"" + version + "\".");
   }
   this.rating = 3;
-  alphabet = data["alphabet"]["symbols"];
-  if (alphabet !== "ACGT" && alphabet !== "ACDEFGHIKLMNPQRSTVWY") {
-    throw new MotifError("Unrecognised alphabet string \"" + alphabet + "\".");
+  if ((alphabet = AlphUtil.from_letters(data["alphabet"]["symbols"])) == AlphType.UNKNOWN) {
+    throw new MotifError("Unrecognised alphabet string \"" + data["alphabet"]["symbols"] + "\".");
   }
   this.rating = 4;
   strands = data["alphabet"]["strands"];
-  if (alphabet === "ACGT" && (strands != "both" && strands !== "forward")) {
-    throw new MotifError("Bad strand value \"" + strands + "\" for alphabet \"" + alphabet + "\".");
-  } else if (alphabet === "ACDEFGHIKLMNPQRSTVWY" && strands !== "none") {
-    throw new MotifError("Bad strand value \"" + strands + "\" for alphabet \"" + alphabet + "\".");
+  if (alphabet == AlphType.DNA && (strands != "both" && strands !== "forward")) {
+    throw new MotifError("Bad strand value \"" + strands + "\" for DNA.");
+  } else if (alphabet == AlphType.PROTEIN && strands !== "none") {
+    throw new MotifError("Bad strand value \"" + strands + "\" for protein.");
   }
   this.rating = 5;
   background = data["alphabet"]["freqs"];
@@ -1339,7 +1039,7 @@ var TextMotifParser = function(handler) {
   this.sum = 0;
   this.version = null;
   this.data_file = null;
-  this.alphabet = null;
+  this.alphabet = AlphType.UNKNOWN;
   this.strands = null;
   this.background_source = null;
   this.letter_freqs = null;
@@ -1389,8 +1089,10 @@ TextMotifParser.prototype._pre_motif = function (line) {
   "use strict";
   var match, line_part;
   if ((match = /^\s*ALPHABET\s*=\s*(\S*)\s*$/i.exec(line)) != null) {
-    if (match[1] == "ACGT" || match[1] == "ACDEFGHIKLMNPQRSTVWY") {
-      this.alphabet = match[1];
+    if (match[1] == "ACGT") {
+      this.alphabet = AlphType.DNA;
+    } else if (match[1] == "ACDEFGHIKLMNPQRSTVWY") {
+      this.alphabet = AlphType.PROTEIN;
     } else {
       throw new MotifError("Invalid alphabet " + match[1]);
     }
@@ -1432,7 +1134,7 @@ TextMotifParser.prototype._pre_motif = function (line) {
 
 TextMotifParser.prototype._alphabet_test = function (index, letter) {
   if (letter.length != 1) throw new MotifError("Letter value should be only one character");
-  if (this.alphabet == null) {
+  if (this.alphabet == AlphType.UNKNOWN) {
     switch (index) {
       case 0:
         return (letter == "A");
@@ -1440,15 +1142,15 @@ TextMotifParser.prototype._alphabet_test = function (index, letter) {
         return (letter == "C");
       case 2:
         if (letter == "D") {
-          this.alphabet = "ACDEFGHIKLMNPQRSTVWY";
+          this.alphabet = AlphType.PROTEIN;
           return true;
         }
         return (letter == "G");
       case 3:
         if (letter == "T") {
-          this.alphabet = "ACGT";
+          this.alphabet = AlphType.DNA;
         } else if (letter == "U") {
-          this.alphabet = "ACGT"; // need RNA but substitute DNA for now
+          this.alphabet = AlphType.RNA;
         } else {
           return false;
         }
@@ -1457,8 +1159,9 @@ TextMotifParser.prototype._alphabet_test = function (index, letter) {
         throw new Error("Should not still be attempting to guess by the 5th letter (index = " + index + ").");
     }
   } else {
-    if (index >= this.alphabet.length) return false;
-    return (this.alphabet.charAt(index) == letter);
+    var letters = AlphUtil.letters(this.alphabet);
+    if (index >= letters.length) return false;
+    return (letters.charAt(index) == letter);
   }
 };
 
@@ -1484,7 +1187,7 @@ TextMotifParser.prototype._in_freqs = function (line) {
     this.sum += freq;
     this.counter++;
   }
-  if (this.alphabet != null && this.counter >= this.alphabet.length) {
+  if (this.alphabet != AlphType.UNKNOWN && this.counter >= AlphUtil.size(this.alphabet)) {
     if (Math.abs(this.sum - 1.0) > 0.1) {
       throw new MotifError("The letter frequencies do not sum to 1.");
     }
@@ -1500,12 +1203,12 @@ TextMotifParser.prototype._enqueue_motif = function() {
   if (this.motif_id == null) return;
   if (!this.sent_meta) {
     // generate missing fields
-    if (this.alphabet == null) throw new Error("Expected to have worked out the alphabet by now!");
+    if (this.alphabet == Alphabet.UNKNOWN) throw new Error("Expected to have worked out the alphabet by now!");
     if (this.strands == null) {
-      this.strands = (this.alphabet == "ACGT" ? "both" : "none");
+      this.strands = (this.alphabet == AlphType.PROTEIN ? "none" : "both");
     }
     if (this.background == null)
-      this.background = MotifUtils.uniform_freqs(this.alphabet.length);
+      this.background = MotifUtils.uniform_freqs(AlphUtil.size(this.alphabet));
     if (typeof this.handler.meta == "function") {
       this.handler.meta({
         "version": this.version,
@@ -1568,9 +1271,9 @@ TextMotifParser.prototype._parse_keyvals = function(text, alpha_key, width_key, 
     value = +keyval[2];
     if (key === alpha_key) {
       if (value != 4 && value != 20) throw new MotifError("Alphabet length can only be 4 or 20.");
-      if (this.alphabet == null) {
-        this.alphabet = (value == 4 ? "ACGT" : "ACDEFGHIKLMNPQRSTVWY");
-      } else if (this.alphabet.length != value) {
+      if (this.alphabet == AlphType.UNKNOWN) {
+        this.alphabet = (value == 4 ? AlphType.DNA : AlphType.PROTEIN);
+      } else if (AlphUtil.size(this.alphabet) != value) {
         throw new MotifError("Alphabet length does not match previously specified alphabet.");
       }
     } else if (key === width_key) {
@@ -1663,14 +1366,14 @@ TextMotifParser.prototype._parse_nums = function (line, is_prob) {
     throw new MotifError("Array of probabilitys do not sum to 1.");
   }
   // check the column count, determine alphabet if we haven't already
-  if (this.alphabet != null) {
-    if (this.alphabet.length != parts.length) {
-      throw new MotifError("Expected row to have " + this.alphabet.length + " columns.");
+  if (this.alphabet != AlphType.UNKNOWN) {
+    if (AlphUtil.size(this.alphabet) != parts.length) {
+      throw new MotifError("Expected row to have " + AlphUtil.size(this.alphabet) + " columns.");
     }
   } else {
     if (parts.length != 4 && parts.length != 20) 
       throw new MotifError("Expected the row to have either 4 or 20 columns.");
-    this.alphabet = (parts.length == 4 ? "ACGT" : "ACDEFGHIKLMNPQRSTVWY");
+    this.alphabet = (parts.length == 4 ? AlphType.DNA : AlphType.PROTEIN);
   }
   return parts;
 };
@@ -1760,7 +1463,7 @@ var XmlMotifParser = function(handler) {
   "use strict";
   this.handler = handler;
   this.version = null;
-  this.alphabet = null;
+  this.alphabet = AlphType.UNKNOWN;
   this.strands = null;
   this.background = null;
   this.error_list = [];
@@ -1871,7 +1574,7 @@ XmlMotifParser.prototype._meme_motif = function (doc, node, symbol_ids) {
 
 XmlMotifParser.prototype.process_meme_doc = function (doc) {
   "use strict";
-  var version, alphabet, strands, background, query, node, background, i, symbol_ids, num, sum;
+  var version, alphabet, letters, strands, background, query, node, background, i, symbol_ids, num, sum;
   // get the version
   query = doc.evaluate('/MEME/@version', doc, null, XPathResult.STRING_TYPE, null);
   if (!/^\d+(\.\d+){0,2}$/.test(query.stringValue)) {
@@ -1882,28 +1585,29 @@ XmlMotifParser.prototype.process_meme_doc = function (doc) {
   // get the alphabet
   query = doc.evaluate('/MEME/training_set/alphabet/@id', doc, null, XPathResult.STRING_TYPE, null);
   if (query.stringValue == "nucleotide") {
-    alphabet = "ACGT";
+    alphabet = AlphType.DNA;
   } else if (query.stringValue == "amino-acid") {
-    alphabet = "ACDEFGHIKLMNPQRSTVWY";
+    alphabet = AlphType.PROTEIN;
   } else {
     throw new MotifError("MEME XML contains an unrecognised alphabet \"" + query.stringValue + "\".");
   }
   this.rating = 3;
   // make a list of the letter_ids in order of the alphabet
+  letters = AlphUtils.letters(alphabet);
   symbol_ids = [];
-  for (i = 0; i < alphabet.length; i++) {
+  for (i = 0; i < letters.length; i++) {
     // lookup symbol ID
     query = doc.evaluate("/MEME/training_set/alphabet/letter[@symbol = '" + 
-        alphabet.charAt(i) + "']/@id", doc, null, XPathResult.STRING_TYPE, null); 
+        letters.charAt(i) + "']/@id", doc, null, XPathResult.STRING_TYPE, null); 
     if (query.stringValue == "") {
-      throw new MotifError("No ID found for the symbol \"" + alphabet.charAt(i) + "\".");
+      throw new MotifError("No ID found for the symbol \"" + letters.charAt(i) + "\".");
     }
     symbol_ids.push(query.stringValue);
   }
   // get the strands
   query = doc.evaluate('/MEME/model/strands', doc, null, XPathResult.STRING_TYPE, null);
   if (query.stringValue == "both" || query.stringValue == "forward" || query.stringValue == "none") {
-    if (alphabet == "ACGT") {
+    if (alphabet == AlphType.DNA) {
       if (query.stringValue == "none") throw new MotifError(
           "Strand type \"none\" is not allowed to be used for DNA.");
     } else {
@@ -2029,7 +1733,7 @@ XmlMotifParser.prototype.process_dreme_doc = function (doc) {
   // get the alphabet
   query = doc.evaluate('/dreme/model/background/@type', doc, null, XPathResult.STRING_TYPE, null);
   if (query.stringValue == "dna") {
-    alphabet = "ACGT";
+    alphabet = AlphType.DNA;
   } else {
     throw new MotifError("DREME XML contains an unrecognised alphabet type \"" + query.stringValue + "\".");
   }
@@ -2137,109 +1841,6 @@ MotifParser.prototype.get_errors = function () {
   return messages;
 };
 
-MotifParser.prototype._is_bytes = function (chunk, byte_list) {
-  "use strict";
-  var i;
-  if (chunk.length < byte_list.length) return false;
-  for (i = 0; i < byte_list.length; i++) {
-    if (chunk[i] != byte_list[i]) return false;
-  }
-  return true;
-};
-
-/*
- * Looks at the first few bytes and tries to identify the file
- * encoding. Also looks for common file formats like rich text
- * format.
- */
-MotifParser.prototype._check_magic_numbers = function (chunk, file_name) {
-  "use strict";
-  var i, nulls, extension;
-  if (file_name != null) {
-    extension = file_name.substring(file_name.lastIndexOf(".") + 1).toLowerCase();
-  } else {
-    extension = "";
-  }
-  if (chunk.length >= 2) {
-    if (chunk[0] == 0xFE && chunk[1] == 0xFF) { 
-      //UTF-16 big endian BOM
-      return "UTF-16 encoded file";
-
-    } else if (chunk[0] == 0xFF && chunk[1] == 0xFE && 
-        (chunk.length < 4 || chunk[2] != 0x0 || chunk[3] != 0x0)) {
-      //UTF-16 little endian BOM
-      return "UTF-16 encoded file";
-    }
-  }
-  if (this._is_bytes(chunk, [0xEF, 0xBB, 0xBF])) {
-    // evil!! UTF-8 BOM
-    return "UTF-8 encoded file with a byte order mark";
-  }
-  if (this._is_bytes(chunk, [0xFF, 0xFE, 0x0, 0x0])) {
-    // UTF-32 little endian BOM
-    return "UTF-32 encoded file";
-  }
-  if (this._is_bytes(chunk, [0x0, 0x0, 0xFE, 0xFF])) {
-    // UTF-32 big endian BOM
-    return "UTF-32 encoded file";
-  }
-  // test for rich text format
-  if (this._is_bytes(chunk, [0x7B, 0x5C, 0x72, 0x74, 0x66, 0x31])) {
-    return "Rich Text Format file";
-  }
-  // test for old MS Office, hoping to catch doc files here
-  if (this._is_bytes(chunk, [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1])) {
-    // test for word document sub heading
-    if (chunk.length > 516 && this._is_bytes(chunk.subarray(512, 516), [0xEC, 0xA5, 0xC1, 0x00])) {
-      // word document!
-      return "MS Office DOC file";
-    }
-    return "MS Office file";
-  }
-  // test for DOCX, PPTX, XLSX (any zip, but we test extension)
-  if (this._is_bytes(chunk, [0x50, 0x4B, 0x03, 0x04])) {
-    if (extension === "docx") {
-      return "MS Office DOCX file";
-    } else if (extension === "pptx") {
-      return "MS Office PPTX file";
-    } else if (extension === "xslx") {
-      return "MS Office XSLX file";
-    } else if (extension === "zip") {
-      return "ZIP file";
-    }
-  }
-  // test for GZIP
-  if (this._is_bytes(chunk, [0x1F, 0x8B, 0x08])) {
-    return "GZIP archive file";
-  }
-  // no magic number found, this is good news
-  // assuming that this should be mostly ASCII (without U+0000)
-  // do a scan for null bytes to see if there's a pattern
-  // that indicates UTF-16 or UTF-32
-  nulls = [0, 0, 0, 0];
-  for (i = 0; i < chunk.length; i++) {
-    nulls[i % 4] += (chunk[i] === 0x0) ? 1 : 0;
-  }
-  if (nulls[0] + nulls[1] + nulls[2] + nulls[3] > 0) {
-    if (nulls[0] != 0 && nulls[1] != 0 && nulls[2] != 0 && nulls[3] == 0) {
-      // UTF-32 big endian
-      return "UTF-32 encoded file";
-    } else if (nulls[0] == 0 && nulls[1] != 0 && nulls[2] != 0 && nulls[3] != 0) {
-      // UTF-32 little endian
-      return "UTF-32 encoded file";
-    } else if ((nulls[0] + nulls[2]) != 0 && (nulls[1] + nulls[3]) == 0) {
-      // UTF-16 big endian
-      return "UTF-16 encoded file";
-    } else if ((nulls[0] + nulls[2]) == 0 && (nulls[1] + nulls[3]) != 0) {
-      // UTF-16 little endian
-      return "UTF-16 encoded file";
-    } else {
-      // binary format
-      return "unknown binary file";
-    }
-  }
-};
-
 MotifParser.prototype._check_nulls = function (chunk) {
   "use strict";
   var i;
@@ -2303,16 +1904,23 @@ MotifParser.prototype.process_blob = function (blob, offset, chunk_size) {
   reader = new FileReader();
   reader.onload = function(evt) {
     "use strict";
-    var chunk, i, file_name, file_type, message;
+    var chunk, i, file_name, format, message;
     if (this.give_up) return;
     // process the loaded chunk
     chunk = new Uint8Array(reader.result);
     if (offset == 0) {
       // check magic numbers
-      file_name = (typeof blob.name !== "undefined" ? blob.name : null);
-      file_type = me._check_magic_numbers(chunk, file_name);
-      if (file_type != null) {
-        message = "This is a " + file_type + " which is not parsable as a motif.";
+      if ((format = unusable_format(chunk, 40, blob.name)) != null) {
+        switch (format.type) {
+          case FileType.ENCODING:
+            message = "This is encoded as " + format.name + " which is not parsable as a motif.";
+            break;
+          case FileType.BINARY:
+          case FileType.COMPRESSED:
+          default:
+            message = "This is a " + format.name + " file which is not parsable as a motif.";
+            break;
+        }
         if (typeof me.handler.progress == "function") me.handler.progress(1.0);
         if (typeof me.handler.error == "function") me.handler.error(true, message);
         if (typeof me.handler.end == "function") me.handler.end();

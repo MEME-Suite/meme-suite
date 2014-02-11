@@ -53,8 +53,8 @@ div.sequence_input div.editor > div > textarea, div.sequence_input div.editor > 
   background: transparent;
   font: 400 13px/16px monospace;
   /* Make the text soft-wrap */
-  white-space: pre-wrap;
-  word-wrap: break-word;
+  white-space: pre;
+  margin-right: 20px;
 }
 div.sequence_input div.editor > div > textarea {
   /* The border-box box model is used to allow
