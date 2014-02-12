@@ -1,7 +1,8 @@
 # This script submits a motif file and a FASTA file to the FIMO web service at NBCR
 # and downloads the resulting output to the directory fimo_out.
 # Based on the script pdb2pqrclient.pl included in the 2.0.0 Opal-Python
-# toolkit, available at http://www.nbcr.net/software/opal/
+# toolkit, available at http://sourceforge.net/projects/opaltoolkit/ and 
+# documented at http://nbcr.ucsd.edu/data/docs/opal/documentation.html
 
 # Import the Opal libraries
 from AppService_client import \
@@ -16,8 +17,8 @@ from ZSI.TC import String
 
 
 # Set the location of our service
-# A list of NBCR services can be found at http://ws.nbcr.net/opal2/dashboard?command=serviceList
-serviceURL = "http://ws.nbcr.net/opal2/services/FIMO_4.9.0"
+# A list of NBCR services can be found at http://nbcr-222.ucsd.edu/opal2/dashboard?command=serviceList
+serviceURL = "http://nbcr-222.ucsd.edu/opal2/services/FIMO_4.9.1"
 
 # Instantiate a new service object to interact with.  Pass it the service location
 appLocator = AppServiceLocator()

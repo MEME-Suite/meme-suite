@@ -19,7 +19,7 @@ my ($location, $memeService, $result, $req, $commandline, $fh, $motif, $fasta,
   $jobid, $output_dir, $index_url);
 # Set the location of our service as well as the name of the FASTA file to input
 # A list of NBCR services can be found at http://ws.nbcr.net/opal2/dashboard?command=serviceList
-$location = "http://ws.nbcr.net/opal2/services/FIMO_4.9.0";
+$location = "http://nbcr-222.ucsd.edu/opal2/services/FIMO_4.9.1";
 
 # Instantiate a new service object to interact with.  Pass it the service location
 $memeService = OpalServices->new(service_url => $location);

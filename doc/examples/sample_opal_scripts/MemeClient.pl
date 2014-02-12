@@ -19,7 +19,7 @@ my ($location, $fastaFile, $memeService, $result, $req, $commandline, $fh,
 
 # Set the location of our service as well as the name of the FASTA file to input
 # A list of NBCR services can be found at http://ws.nbcr.net/opal2/dashboard?command=serviceList
-$location = "http://ws.nbcr.net/opal2/services/MEME_4.9.0";
+$location = "http://nbcr-222.ucsd.edu/opal2/services/MEME_4.9.1";
 $fastaFile = "./crp0.fasta";
 
 # Instantiate a new service object to interact with.  Pass it the service location
