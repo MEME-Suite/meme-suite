@@ -226,8 +226,6 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     FileCoord.Name backgroundName = namer.createName("background");
     namer.createName("description");
     namer.createName("address_file");
-    SequenceSpec spec = new SequenceSpec(true, false, 1, null, 1, null, null,
-        EnumSet.of(Alphabet.DNA, Alphabet.RNA));
     Data data = new Data();
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);
@@ -236,9 +234,9 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     data.local = paramBool(request, "local");
     data.compare = paramBool(request, "compare");
     // get the sequences
-    data.sequences = (SequenceDataSource)sequences.getSequences(spec, sequencesName, request, feedback);
+    data.sequences = (SequenceDataSource)sequences.getSequences(sequencesName, request, feedback);
     if (data.compare) {
-      data.comparative = (SequenceDataSource)comparative.getSequences(spec, comparativeName, request, feedback);
+      data.comparative = (SequenceDataSource)comparative.getSequences(comparativeName, request, feedback);
     } else {
       data.comparative = null;
     }

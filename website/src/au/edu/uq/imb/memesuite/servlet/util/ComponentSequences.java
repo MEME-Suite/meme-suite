@@ -38,6 +38,18 @@ public class ComponentSequences extends PageComponent {
   private boolean loadDBs;
   private String registerFn;
   private DefaultOption defaultOption;
+  // sequence options
+  private boolean weights;
+  private boolean mask;
+  private boolean ambigs;
+  private boolean gaps;
+  private Integer maxNameLen;
+  private Integer maxDescLen;
+  private Integer minSeqLen;
+  private Integer maxSeqLen;
+  private Integer minSeqCount;
+  private Integer maxSeqCount;
+  private Integer maxSeqTotal;
 
   /**
    * Enum of the initial selection state.
@@ -61,6 +73,18 @@ public class ComponentSequences extends PageComponent {
     alphabets = getEnums(info, "alphabets", Alphabet.class, EnumSet.allOf(Alphabet.class));
     loadDBs = info.containsSubtemplate("enable_db");
     defaultOption = getEnum(info, "default", DefaultOption.class, DefaultOption.FILE);
+    // sequence options
+    mask = !info.containsSubtemplate("disable_masking");
+    ambigs = !info.containsSubtemplate("disable_ambiguous");
+    weights = info.containsSubtemplate("enable_weights");
+    gaps = info.containsSubtemplate("enable_gaps");
+    maxNameLen = getInt(info, "max_name_len", 50);
+    maxDescLen = getInt(info, "max_desc_len", 500);
+    minSeqLen = getInt(info, "min_seq_len", 1);
+    maxSeqLen = getInt(info, "max_seq_len", null);
+    minSeqCount = getInt(info, "min_seq_count", 1);
+    maxSeqCount = getInt(info, "max_seq_count", null);
+    maxSeqTotal = getInt(info, "max_seq_total", null);
   }
 
   public HTMLSub getComponent() {
@@ -123,6 +147,17 @@ public class ComponentSequences extends PageComponent {
       for (Alphabet alphabet : this.alphabets)
         jsonWr.property(alphabet.name(), true);
       jsonWr.endObject();
+      jsonWr.property("weights", weights);
+      jsonWr.property("mask", mask);
+      jsonWr.property("ambigs", ambigs);
+      jsonWr.property("gaps", gaps);
+      jsonWr.property("max_name_len", maxNameLen);
+      jsonWr.property("max_desc_len", maxDescLen);
+      jsonWr.property("min_seq_len", minSeqLen);
+      jsonWr.property("max_seq_len", maxSeqLen);
+      jsonWr.property("min_seq_count", minSeqCount);
+      jsonWr.property("max_seq_count", maxSeqCount);
+      jsonWr.property("max_seq_total", maxSeqTotal);
       jsonWr.end();
     } catch (IOException e) {
       // no IO exceptions should occur as this uses a StringBuffer
@@ -137,29 +172,29 @@ public class ComponentSequences extends PageComponent {
     return tmplSequences.getSubtemplate("help").toSub();
   }
 
-  private boolean checkSpec(SequenceSpec spec, SequenceStats stats, FeedbackHandler feedback) {
+  private boolean checkSpec(EnumSet<Alphabet> restrictedAlphabets, SequenceStats stats, FeedbackHandler feedback) {
     EnumSet<Alphabet> allowedAlphabets = EnumSet.copyOf(alphabets);
-    allowedAlphabets.retainAll(spec.getAllowedAlphabets());
+    if (restrictedAlphabets != null) allowedAlphabets.retainAll(restrictedAlphabets);
     boolean ok = true;
-    if (spec.getMinSeqs() > stats.getSequenceCount()) {
+    if (minSeqCount != null && minSeqCount > stats.getSequenceCount()) {
       feedback.whine("Too few sequences for " + fieldName);
       ok = false;
-    } else if (spec.getMaxSeqs() != null && spec.getMaxSeqs() < stats.getSequenceCount()) {
+    } else if (maxSeqCount != null && maxSeqCount < stats.getSequenceCount()) {
       feedback.whine("Too many sequences for " + fieldName);
       ok = false;
     }
-    if (spec.getMinLen() > stats.getMinLength()) {
+    if (minSeqLen != null && minSeqLen > stats.getMinLength()) {
       feedback.whine(
           "There are one or more sequences that are too short in the "
           + fieldName);
       ok = false;
     }
-    if (spec.getMaxLen() != null && spec.getMaxLen() < stats.getMaxLength()) {
+    if (maxSeqLen != null && maxSeqLen < stats.getMaxLength()) {
       feedback.whine(
           "There are one or more " + fieldName + " that are too long");
       ok = false;
     }
-    if (spec.getMaxTotal() != null && spec.getMaxTotal() < stats.getTotalLength()) {
+    if (maxSeqTotal != null && maxSeqTotal < stats.getTotalLength()) {
       feedback.whine(
           "The combined length of all the " + fieldName + " is to long.");
       ok = false;
@@ -174,9 +209,9 @@ public class ComponentSequences extends PageComponent {
   }
 
   /**
-   * Sequences come from 3 sources.
-   * They can be typed, uploaded or be a pre-existing database.
-   * Typed sequences and uploaded sequences need to be preprocessed to calculate
+   * Sequences come from 4 sources.
+   * They can be typed, uploaded, embedded or be a pre-existing database.
+   * Typed, embedded and uploaded sequences need to be preprocessed to calculate
    * statistics and to ensure they are valid.
    *
    * So what should happen if...
@@ -195,7 +230,8 @@ public class ComponentSequences extends PageComponent {
    *    return a sequence source
    *
    *
-   * @param specification specifies what the output file should look like.
+   * @param restrictedAlphabets specifies what alphabets are allowed after
+   *                            other settings have restricted them.
    * @param name manages the name of user supplied sequences and avoids clashes.
    * @param request all the information sent to the webserver.
    * @param feedback an interface for providing error messages to the user.
@@ -203,8 +239,7 @@ public class ComponentSequences extends PageComponent {
    * @throws ServletException if request details are incorrect (like missing form fields).
    * @throws IOException if storing a parsed version of the sequences to file fails.
    */
-  public SequenceInfo getSequences(SequenceSpec specification,
-      FileCoord.Name name,
+  public SequenceInfo getSequences(EnumSet<Alphabet> restrictedAlphabets, FileCoord.Name name,
       HttpServletRequest request, FeedbackHandler feedback) throws ServletException, IOException {
     String source = paramRequire(request, prefix + "_source");
     if (source.equals("text") || source.equals("file") || source.equals("embed")) {
@@ -235,7 +270,7 @@ public class ComponentSequences extends PageComponent {
         try {in.close();} finally {in = null;}
         // check the statistics
         statistics = handler.getStatsRecorder();
-        success = checkSpec(specification, statistics, feedback);
+        success = checkSpec(restrictedAlphabets, statistics, feedback);
       } catch (FastaException e) {
         // ignore
       } finally {
@@ -249,7 +284,7 @@ public class ComponentSequences extends PageComponent {
       return null;
     } else { // database
       EnumSet<Alphabet> allowedAlphabets = EnumSet.copyOf(alphabets);
-      allowedAlphabets.retainAll(specification.getAllowedAlphabets());
+      if (restrictedAlphabets != null) allowedAlphabets.retainAll(restrictedAlphabets);
       long listingId, edition;
       try {
         listingId = Long.parseLong(paramRequire(request, prefix + "_db_listing"), 10);
@@ -288,5 +323,21 @@ public class ComponentSequences extends PageComponent {
       }
       return dbFile;
     }
+  }
+  /**
+   * Sequences come from 4 sources.
+   * They can be typed, uploaded, embedded or be a pre-existing database.
+   * Typed, embedded and uploaded sequences need to be preprocessed to calculate
+   * statistics and to ensure they are valid.
+   *
+   * @param name manages the name of user supplied sequences and avoids clashes.
+   * @param request all the information sent to the webserver.
+   * @param feedback an interface for providing error messages to the user.
+   * @return a sequence source and return null when a source is not available.
+   * @throws ServletException if request details are incorrect (like missing form fields).
+   * @throws IOException if storing a parsed version of the sequences to file fails.
+   */
+  public SequenceInfo getSequences(FileCoord.Name name, HttpServletRequest request, FeedbackHandler feedback) throws ServletException, IOException {
+    return getSequences(null, name, request, feedback);
   }
 }

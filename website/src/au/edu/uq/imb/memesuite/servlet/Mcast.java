@@ -166,19 +166,14 @@ public class Mcast extends SubmitJob<Mcast.Data> {
     FileCoord.Name motifsName = namer.createName("motifs.txt");
     namer.createName("description");
     namer.createName("address_file");
-    SequenceSpec spec = new SequenceSpec(true, false, 1, null, 1, null, null,
-        EnumSet.allOf(Alphabet.class));
     Data data = new Data();
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);
     data.description = jobDetails.getDescription(request);
     // get the motifs
     data.motifs =  (MotifDataSource)motifs.getMotifs(motifsName, request, feedback);
-    if (data.motifs != null) {
-      spec.setAllowedAlphabets(EnumSet.of(data.motifs.getAlphabet()));
-    }
     // get the sequences
-    data.sequences = sequences.getSequences(spec, sequencesName, request, feedback);
+    data.sequences = sequences.getSequences(sequencesName, request, feedback);
     // get the advanced options
     data.pseudocount = WebUtils.paramNumber(feedback, "pseudocount",
         request, "pseudocount", 0.0, null, 4.0);

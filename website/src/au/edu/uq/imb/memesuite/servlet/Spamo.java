@@ -1,6 +1,5 @@
 package au.edu.uq.imb.memesuite.servlet;
 
-import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.data.MotifDataSource;
 import au.edu.uq.imb.memesuite.data.MotifInfo;
 import au.edu.uq.imb.memesuite.data.SequenceDataSource;
@@ -175,8 +174,6 @@ public class Spamo extends SubmitJob<Spamo.Data> {
     FileCoord.Name secondariesName = namer.createName("secondaries.meme");
     namer.createName("description");
     namer.createName("address_file");
-    SequenceSpec spec = new SequenceSpec(true, false, 1, null, 1, null, null,
-        EnumSet.of(Alphabet.DNA, Alphabet.RNA));
     Data data = new Data();
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);
@@ -185,7 +182,7 @@ public class Spamo extends SubmitJob<Spamo.Data> {
     data.primary =  (MotifDataSource)primary.getMotifs(primaryName, request, feedback);
     data.secondaries = secondaries.getMotifs(secondariesName, request, feedback);
     // get the sequences
-    data.sequences = (SequenceDataSource)sequences.getSequences(spec, sequencesName, request, feedback);
+    data.sequences = (SequenceDataSource)sequences.getSequences(sequencesName, request, feedback);
     // get the options
     data.dumpseqs = paramBool(request, "dumpseqs");
     data.margin = null; //TODO

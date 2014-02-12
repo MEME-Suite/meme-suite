@@ -136,18 +136,17 @@ public class Glam2scan extends SubmitJob<Glam2scan.Data> {
   @Override
   protected Data checkParameters(FeedbackHandler feedback,
       HttpServletRequest request) throws IOException, ServletException {
+    EnumSet<Alphabet> alpha = null;
     FileCoord namer = new FileCoord();
     FileCoord.Name glam2MotifsName = namer.createName("motifs.glam2");
     FileCoord.Name sequencesName = namer.createName("sequences.fa");
-    SequenceSpec spec = new SequenceSpec(true, false, 1, null, 8, null, 60000l,
-        EnumSet.allOf(Alphabet.class));
     namer.createName("description");
     Data data = new Data();
     data.email = jobDetails.getEmail(request, feedback);
     data.description = jobDetails.getDescription(request);
     data.motifs = glam2Motifs.getGlam2Motifs(glam2MotifsName, request, feedback);
-    if (data.motifs != null) spec.setAllowedAlphabets(EnumSet.of(data.motifs.getAlphabet()));
-    data.sequences = sequences.getSequences(spec, sequencesName, request, feedback);
+    if (data.motifs != null) alpha = EnumSet.of(data.motifs.getAlphabet());
+    data.sequences = sequences.getSequences(alpha, sequencesName, request, feedback);
     data.alignments = WebUtils.paramInteger(feedback, "number of alignments to report",
         request, "alignments", 1, 200, 25);
     data.norc = WebUtils.paramBool(request, "norc");

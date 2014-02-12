@@ -234,8 +234,6 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     FileCoord.Name backgroundName = namer.createName("background");
     namer.createName("description");
     namer.createName("address_file");
-    SequenceSpec spec = new SequenceSpec(true, false, 1, null, 1, null, null,
-        EnumSet.of(Alphabet.DNA));
     Data data = new Data();
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);
@@ -243,7 +241,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     // get the motifs
     data.motifs =  motifs.getMotifs(motifsName, request, feedback);
     // get the sequences
-    data.sequences = (SequenceDataSource)sequences.getSequences(spec, sequencesName, request, feedback);
+    data.sequences = (SequenceDataSource)sequences.getSequences(sequencesName, request, feedback);
     // get the universal options
     data.norc = paramBool(request, "norc");
     data.norand = paramBool(request, "norand");

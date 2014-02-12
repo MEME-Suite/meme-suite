@@ -130,11 +130,6 @@ public class Dreme extends SubmitJob<Dreme.Data> {
     FileCoord.Name negSeqName = namer.createName("control_sequences.fa");
     namer.createName("description");
     namer.createName("address_file");
-    // require sequences but don't allow weighted sequences.
-    // require at least 2 sequences (not enough, but we have to start somewhere)
-    // require DNA or RNA
-    SequenceSpec spec = new SequenceSpec(true, false, 2, null, 8, null, null,
-        EnumSet.of(Alphabet.DNA, Alphabet.RNA));
     // create the job data
     Data data =  new Data();
     boolean error = true;
@@ -144,10 +139,10 @@ public class Dreme extends SubmitJob<Dreme.Data> {
       // get the description
       data.description = jobDetails.getDescription(request);
       // get the positive sequences
-      data.posSeq = (SequenceDataSource)sequences.getSequences(spec, posSeqName, request, feedback);
+      data.posSeq = (SequenceDataSource)sequences.getSequences(posSeqName, request, feedback);
       // get the discriminative sequences
       if (paramBool(request, "discr")) {
-        data.negSeq = (SequenceDataSource)control.getSequences(spec, negSeqName, request, feedback);
+        data.negSeq = (SequenceDataSource)control.getSequences(negSeqName, request, feedback);
       }
       // E-value threshold
       data.ethresh = paramNumber(feedback, "<i>E</i>-value threshold", request,

@@ -169,13 +169,6 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
     FileCoord.Name posSeqName = namer.createName("sequences.fa");
     namer.createName("description");
     namer.createName("address_file");
-    // require sequences but don't allow weighted sequences.
-    // require at least 2 sequences
-    // require the sequence to be at least 8 characters long
-    // limit to 60k
-    // allow any alphabet
-    SequenceSpec spec = new SequenceSpec(true, false, 2, null, 8, null, 60000l,
-        EnumSet.allOf(Alphabet.class));
     // create the job data
     Data data =  new Data();
     boolean error = true;
@@ -185,7 +178,7 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
       // get the description
       data.description = jobDetails.getDescription(request);
       // get the positive sequences
-      data.seq = (SequenceDataSource)sequences.getSequences(spec, posSeqName, request, feedback);
+      data.seq = (SequenceDataSource)sequences.getSequences(posSeqName, request, feedback);
       // get the minimum aligned sequences
       data.minAlignedSeqs = paramInteger(feedback, "minimum aligned sequences",
           request, "min_seqs", 2, null, 2);

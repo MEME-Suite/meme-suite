@@ -153,25 +153,22 @@ public class Mast extends SubmitJob<Mast.Data> {
   @Override
   protected Data checkParameters(FeedbackHandler feedback,
       HttpServletRequest request) throws IOException, ServletException {
+    EnumSet<Alphabet> alpha = null;
     // setup default file names
     FileCoord namer = new FileCoord();
     FileCoord.Name sequencesName = namer.createName("sequences.fa");
     FileCoord.Name motifsName = namer.createName("motifs.meme");
     namer.createName("description");
     namer.createName("address_file");
-    SequenceSpec spec = new SequenceSpec(true, false, 1, null, 1, null, null,
-        EnumSet.allOf(Alphabet.class));
     Data data = new Data();
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);
     data.description = jobDetails.getDescription(request);
     // get the motifs
     data.motifs =  (MotifDataSource)motifs.getMotifs(motifsName, request, feedback);
-    if (data.motifs != null) {
-      spec.setAllowedAlphabets(EnumSet.of(data.motifs.getAlphabet()));
-    }
+    if (data.motifs != null) alpha = EnumSet.of(data.motifs.getAlphabet());
     // get the sequences
-    data.sequences = sequences.getSequences(spec, sequencesName, request, feedback);
+    data.sequences = sequences.getSequences(alpha, sequencesName, request, feedback);
 
     return data;
   }

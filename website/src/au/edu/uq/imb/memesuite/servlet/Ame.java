@@ -163,16 +163,14 @@ public class Ame extends SubmitJob<Ame.Data> {
     FileCoord.Name motifsName = namer.createName("motifs.meme");
     namer.createName("description");
     namer.createName("address_file");
-    SequenceSpec spec = new SequenceSpec(true, false, 1, null, 1, null, null,
-        EnumSet.of(Alphabet.DNA, Alphabet.RNA));
     Data data = new Data();
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);
     data.description = jobDetails.getDescription(request);
     // get the sequences
-    data.sequences = (SequenceDataSource)sequences.getSequences(spec, sequencesName, request, feedback);
+    data.sequences = (SequenceDataSource)sequences.getSequences(sequencesName, request, feedback);
     if (!paramBool(request, "generate")) {
-      data.control = (SequenceDataSource)control.getSequences(spec, controlName, request, feedback);
+      data.control = (SequenceDataSource)control.getSequences(controlName, request, feedback);
     } else {
       data.control = null;
     }

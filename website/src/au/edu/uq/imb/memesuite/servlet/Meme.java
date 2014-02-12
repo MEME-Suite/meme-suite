@@ -141,6 +141,7 @@ public class Meme extends SubmitJob<Meme.Data> {
   @Override
   protected Data checkParameters(FeedbackHandler feedback,
       HttpServletRequest request) throws IOException, ServletException {
+    EnumSet<Alphabet> alph = null;
     // setup default file names
     FileCoord namer = new FileCoord();
     FileCoord.Name posSeqName = namer.createName("sequences.fa");
@@ -148,8 +149,6 @@ public class Meme extends SubmitJob<Meme.Data> {
     FileCoord.Name bfileName = namer.createName("background.bkg");
     namer.createName("description");
     namer.createName("address_file");
-    SequenceSpec spec = new SequenceSpec(true, true, 1, null, 8, null, 60000l,
-        EnumSet.allOf(Alphabet.class));
     // create the job data
     Data data = new Data();
     boolean error = true;
@@ -159,17 +158,14 @@ public class Meme extends SubmitJob<Meme.Data> {
       // get the description
       data.description = jobDetails.getDescription(request);
       // get the input sequences
-      data.posSeq = (SequenceDataSource)sequences.getSequences(spec, posSeqName, request, feedback);
+      data.posSeq = (SequenceDataSource)sequences.getSequences(posSeqName, request, feedback);
       // get the discriminative sequences
       if (paramBool(request, "discr")) {
         if (data.posSeq != null) {
-          if (data.posSeq.guessAlphabet() == Alphabet.PROTEIN) {
-            spec.setAllowedAlphabets(EnumSet.of(Alphabet.PROTEIN));
-          } else {
-            spec.setAllowedAlphabets(EnumSet.of(Alphabet.DNA, Alphabet.RNA));
-          }
+          alph = (data.posSeq.guessAlphabet() == Alphabet.PROTEIN ?
+              EnumSet.of(Alphabet.PROTEIN) : EnumSet.of(Alphabet.DNA, Alphabet.RNA));
         }
-        data.negSeq = (SequenceDataSource)control.getSequences(spec, negSeqName, request, feedback);
+        data.negSeq = (SequenceDataSource)control.getSequences(alph, negSeqName, request, feedback);
       }
       // get the site distribution mode
       data.mode = paramChoice(request, "dist", "zoops", "oops", "anr");
