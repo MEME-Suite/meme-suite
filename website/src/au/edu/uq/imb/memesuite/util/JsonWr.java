@@ -8,6 +8,7 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.regex.Pattern;
 
 /**
  * A simple state-machine based JSON writer that will write one JSON object.
@@ -23,6 +24,9 @@ public class JsonWr {
   private JsonState state;
   private Deque<JsonState> stack;
   private StringWriter line;
+
+  private static final Pattern numberPattern = Pattern.compile(
+      "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$");
 
   public interface JsonValue {
     /**
@@ -412,6 +416,13 @@ public class JsonWr {
     column++;
     state = stack.pop();
   }
+  /**
+   * Write out a null.
+   * @throws IOException if an error occurs.
+   */
+  public void value() throws IOException {
+    writeValue("null");
+  }
 
   /**
    * Write out a string value or null.
@@ -420,7 +431,7 @@ public class JsonWr {
    */
   public void value(CharSequence value) throws IOException {
     if (value == null) {
-      writeValue("null");
+      value();
       return;
     }
     // measure the string
@@ -457,6 +468,25 @@ public class JsonWr {
       throw new IllegalArgumentException("Can not represent infinity or NaN in JSON!");
     }
     writeValue(Double.toString(value));
+  }
+
+  /**
+   * Write out a Number value (or null).
+   * @param value the value to write.
+   * @throws IOException if an error occurs.
+   * @throws IllegalArgumentException when the number can not be represented in JSON (eg NaN or Inf)
+   */
+  public void value(Number value) throws IOException {
+    if (value == null) {
+      value();
+      return;
+    }
+    String text = value.toString();
+    if (numberPattern.matcher(text).matches()) {
+      writeValue(text);
+    } else {
+      throw new IllegalArgumentException("Can not represent the Number " + text + " in JSON!");
+    }
   }
 
   /**
@@ -633,6 +663,11 @@ public class JsonWr {
   }
 
   public void property(CharSequence property, double value) throws IOException {
+    property(property);
+    value(value);
+  }
+
+  public void property(CharSequence property, Number value) throws IOException {
     property(property);
     value(value);
   }
