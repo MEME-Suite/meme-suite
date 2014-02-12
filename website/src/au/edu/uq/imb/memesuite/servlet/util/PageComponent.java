@@ -5,10 +5,9 @@ import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 
 import javax.servlet.ServletException;
 import java.util.EnumSet;
-import java.util.Set;
 
 /**
- * TODO input description
+ * Some utility methods for a page component.
  */
 public abstract class PageComponent {
 
@@ -22,6 +21,23 @@ public abstract class PageComponent {
   protected static String getText(HTMLTemplate info, String name, String defVal) {
     if (info.containsSubtemplate(name)) {
       return info.getSubtemplate(name).toString();
+    } else {
+      return defVal;
+    }
+  }
+
+  protected static Integer getInt(HTMLTemplate info, String name, Integer defVal) throws ServletException {
+    if (info.containsSubtemplate(name)) {
+      String text = info.getSubtemplate(name).toString();
+      if (text.equals("any")) {
+        return null;
+      } else {
+        try {
+          return Integer.parseInt(text, 10);
+        } catch (NumberFormatException e) {
+          throw new ServletException("Can not parse the page parameter \"" + name + "\" as an Integer.", e);
+        }
+      }
     } else {
       return defVal;
     }
