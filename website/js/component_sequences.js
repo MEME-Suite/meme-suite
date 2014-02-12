@@ -135,17 +135,14 @@ var SequenceInput = function(container, options) {
   // get the embed related parts
   this.embed_surround = this.container.querySelector("span.sequence_embed");
   this.embed_hin = (this.embed_surround != null ? this.embed_surround.querySelector("input.data") : null);
+  this.embed_handler = new FastaHandler();
   // other things
   this.parser = null;
   this.timer = null;
-  this.text_meta = null;
-  this.file_meta = null;
-  this.embed_meta = null;
-  this.db_meta = null;
+  this.db_alphabets = 0;
   // parse the embeded motifs
   if (this.embed_hin) {
-    var handler = new FastaHandler();
-    (new FastaChecker(handler)).process_blob(
+    (new FastaChecker(this.embed_handler)).process_blob(
         new Blob([this.embed_hin.value], {"type": "text\/plain"}));
   }
   // initialise
@@ -172,7 +169,7 @@ var SequenceInput = function(container, options) {
   }
   if (this.db_version != null) {
     this.db_version.addEventListener('change', function() {
-      //TODO get the alphabets available for this version
+      me._update_db_alphabets();
     },false);
   }
 };
@@ -190,9 +187,9 @@ SequenceInput.prototype.get_alphabet = function() {
   } else if (source == "file") {
     return this.file_dbh.alphabet();
   } else if (source == "db") {
-    //TODO
+    return this.db_alphabets;
   } else if (source == "embed") {
-    //TODO
+    return this.embed_handler.alphabet();
   }
 };
 
@@ -327,7 +324,7 @@ SequenceInput.prototype._load_versions = function(listing_id) {
   url = "../db/sequences?listing=" + listing_id;
   request = new XMLHttpRequest();
   request.addEventListener("load", function(evt) {
-    var xml_doc, versions, all_v, version, i, id, name, alphabets;
+    var xml_doc, versions, all_v, version, i, opt, id, name, alphabets;
     xml_doc = request.responseXML;
     versions = xml_doc.firstChild;
     // add the other options
@@ -336,12 +333,23 @@ SequenceInput.prototype._load_versions = function(listing_id) {
       version = all_v[i];
       id = version.getAttribute("i");
       name = version.getAttribute("n");
-      //alphabets = version.getAttribute("a");
-      optgroup.appendChild(new Option(name, id));
+      alphabets = version.getAttribute("a"); // Bitset where DNA = 1, RNA = 2, PROTEIN = 4
+      opt = new Option(name, id);
+      opt.setAttribute("data-alphabets", alphabets);
+      optgroup.appendChild();
     }
     // re-enable the list
     list.disabled = false;
   }, false);
   request.open("GET", url, true);
   request.send();
+};
+
+SequenceInput.prototype._update_db_alphabets = function() {
+  "use strict";
+  var opt;
+  opt = this.db_version.options[this.db_version.selectedIndex];
+  if (opt != null) {
+    this.db_alphabets = +(opt.getAttribute("data-alphabets"));
+  }
 };
