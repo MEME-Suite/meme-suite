@@ -13,6 +13,7 @@ from AppService_types import ns0
 from os import mkdir
 from subprocess import call
 from time import sleep
+from urlparse import urlparse
 from ZSI.TC import String
 
 # Set the location of our service
@@ -89,8 +90,9 @@ while 1:
 
 if status._code == 8: # 8 = GramJob.STATUS_DONE
   print "\nDownloading Outputs (using wget):\n\n";
-  output_dir = 'fimo_out'
+  output_dir = 'meme_out'
+  dir_count = sum(1 for _ in filter(None, urlparse(status._baseURL).path.split("/")))
   index_url = status._baseURL + '/index.html'
-  call(["wget", "-r", "-nc", "-p", "-np", "-nH", "--cut-dirs=1", "-P",  output_dir, index_url])
+  call(["wget", "-r", "-nc", "-p", "-np", "-nH", "--cut-dirs=" + str(dir_count), "-P",  output_dir, index_url])
 
 print "\nJob Complete\n\n";
