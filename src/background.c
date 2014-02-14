@@ -162,8 +162,14 @@ double *read_markov_model(
     line_no++;
     Getline(pfilep, line, len);           /* read next line */
     if (!line) break;                     /* at EOF */
-    if (line[0] == '#') continue;         /* skip comments */
+    for (i = 0; line[i] != '\0'; i++) {   /* remove comments */
+      if (line[i] == '#') {
+        line[i] =  '\0';
+        break;
+      }
+    }
     Split(line, fields, nfields);         /* get tuple and prob */
+    if (nfields == 0) continue;           /* whitespace only */
     if (nfields != 2) {
       fprintf(stderr, 
         "Formatting error in file %s line %d: %s\n", pfile, line_no, line);
