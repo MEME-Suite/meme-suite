@@ -385,36 +385,36 @@ typedef bool BOOLEAN;
 /*
   Split(string, array, len)
   Split a null-terminated string on whitespace.
+  Any leading or trailing whitespace is removed.
   Place results into a array of strings.
   len is the length of the array.
   The array is freed if it initially is non-NULL.
   Don't change the values in array or it may cause crashes!
 */
 #define SPBUFSIZ 100
-#define Split(string, array, len) \
-{									\
-  int i, i1, i2;			/* position in string */	\
-  for (i=0; array && array[i]; i++) {					\
-    free(array[i]); 							\
-  }									\
-  if (array) free(array);						\
-  array=NULL; 								\
-  for (len=0, array=NULL, i1=0, i2=0; ; len++, i1=i2) {			\
-    while (string[i1]==' ' || string[i1]=='\t' || string[i1]=='\n') i1++;\
-    if (string[i1]=='\0') break;					\
-    i2 = i1;								\
-    while (string[i2]!=' ' && string[i2]!='\t' && string[i2]!='\n' && 	\
-      string[i2]!='\0') i2++;						\
-    if (len % SPBUFSIZ == 0) Resize(array, len+SPBUFSIZ, char *); 	\
-    array[len] = NULL; Resize(array[len], i2-i1+1, char);		\
-    for (i=0; i1<i2; i++, i1++) array[len][i] = string[i1];		\
-    array[len][i] = '\0';						\
-  }									\
-  if (array) {								\
-    Resize(array, len+1, char *);					\
-    array[len] = NULL;							\
-  }									\
-}									\
+#define Split(string, array, len)                                       \
+{                                                                       \
+  int i, i1, i2;                        /* position in string */        \
+  for (i=0; array && array[i]; i++) {                                   \
+    free(array[i]);                                                     \
+  }                                                                     \
+  if (array) free(array);                                               \
+  array=NULL;                                                           \
+  for (len=0, array=NULL, i1=0, i2=0; ; len++, i1=i2) {                 \
+    while (isspace(string[i1])) i1++;                                   \
+    if (string[i1]=='\0') break;                                        \
+    i2 = i1;                                                            \
+    while (!isspace(string[i2]) && string[i2]!='\0') i2++;              \
+    if (len % SPBUFSIZ == 0) Resize(array, len+SPBUFSIZ, char *);       \
+    array[len] = NULL; Resize(array[len], i2-i1+1, char);               \
+    for (i=0; i1<i2; i++, i1++) array[len][i] = string[i1];             \
+    array[len][i] = '\0';                                               \
+  }                                                                     \
+  if (array) {                                                          \
+    Resize(array, len+1, char *);                                       \
+    array[len] = NULL;                                                  \
+  }                                                                     \
+}                                                                       \
 
 /*
   Die(string)
