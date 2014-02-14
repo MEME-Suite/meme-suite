@@ -1,9 +1,46 @@
 
-function register_component(id, element, controler) {
+var sequences = null;
+var control_sequences = null;
 
+function register_component(id, element, controler) {
+  "use strict";
+  if (id == "sequences") {
+    sequences = controler;
+  } else if (id == "control_sequences") {
+    control_sequences = controler;
+  }
 }
 
-function meme_check() {
+function check() {
+  "use strict";
+  var alphabet;
+  if (sequences != null) {
+    if (!sequences.check()) return false;
+    alphabet = sequences.get_alphabet();
+  } else {
+    alphabet = AlphType.DNA | AlphType.RNA | AlphType.PROTEIN;
+  }
+  if ($('discr_on').checked) {
+    if (control_sequences != null && !control_sequences.check(alphabet)) return false;
+  }
+  /*
+  nmotifs = +($('nmotifs').value);
+  if (typeof nmotifs !== "number" || isNaN(nmotifs) || nmotifs < 1) {
+    alert('Please input a whole number \u2265 1 for the MEME motif count. ' +
+        'A typical value would be 3.\n');
+    return false;
+  }
+  var email = $('email').value;
+  var email_confirm = $('email_confirm').value;
+  if (email.indexOf("@") === -1) {
+    alert("Please input an email to send the job details to.\n");
+    return false;
+  }
+  if (email != email_confirm) {
+    alert("The confirmation email does not match. Please check the email entered.\n");
+    return false;
+  }
+  */
   /*
   var dist = $("dist");
   var minwidth = +($('minw').value);
@@ -54,83 +91,6 @@ function meme_check() {
     }
   }
   */
-  return true;
-}
-
-function check() {
-  "use strict";
-  /*
-  var nmotifs;
-  if (!$('use_pasted').checked) {
-    if ($('sequences').value == '') {
-      alert("Please input a file of FASTA formatted sequences.\n");
-      return false;
-    } else if ($('sequences').fasta_error) {
-      alert("Please correct errors in the file of FASTA formatted sequences.");
-      return false;
-    } else if ($('sequences').fasta_warning) {
-      if (!confirm("There are warnings for the file of FASTA formatted sequences. Continue anyway?")) {
-        return false;
-      }
-    }
-  } else {
-    if ($('pasted_sequences').value == '') {
-      alert("Please input FASTA formatted sequences.\n");
-      return false;
-    } else if ($('pasted_sequence').fasta_error) {
-      alert("Please correct errors in the input FASTA formatted sequences.");
-      return false;
-    } else if ($('pasted_sequence').fasta_warning) {
-      if (!confirm("There are warnings for the input FASTA formatted sequences. Continue anyway?")) {
-        return false;
-      }
-    }
-  }
-  if ($('discr_on').checked) {
-    if (!$('use_discr_pasted').checked) {
-      if ($('discr_sequences').value == '') {
-        alert("Please input a control file of FASTA formatted sequences.\n");
-        return false;
-      } else if ($('discr_sequences').fasta_error) {
-        alert("Please correct errors in the control file of FASTA formatted sequences.");
-        return false;
-      } else if ($('discr_sequences').fasta_warning) {
-        if (!confirm("There are warnings for the control file of FASTA formatted sequences. Continue anyway?")) {
-          return false;
-        }
-      }
-    } else {
-      if ($('discr_pasted_sequences').value == '') {
-        alert("Please input control FASTA formatted sequences.\n");
-        return false;
-      } else if ($('discr_pasted_sequence').fasta_error) {
-        alert("Please correct errors in the input control FASTA formatted sequences.");
-        return false;
-      } else if ($('discr_pasted_sequence').fasta_warning) {
-        if (!confirm("There are warnings for the input control FASTA formatted sequences. Continue anyway?")) {
-          return false;
-        }
-      }
-    }
-  }
-  nmotifs = +($('nmotifs').value);
-  if (typeof nmotifs !== "number" || isNaN(nmotifs) || nmotifs < 1) {
-    alert('Please input a whole number \u2265 1 for the MEME motif count. ' +
-        'A typical value would be 3.\n');
-    return false;
-  }
-  var email = $('email').value;
-  var email_confirm = $('email_confirm').value;
-  if (email.indexOf("@") === -1) {
-    alert("Please input an email to send the job details to.\n");
-    return false;
-  }
-  if (email != email_confirm) {
-    alert("The confirmation email does not match. Please check the email entered.\n");
-    return false;
-  }
-  */
-  return meme_check();
 }
 
 

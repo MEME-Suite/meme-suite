@@ -1,11 +1,12 @@
 
 
 
-var FIH = function (container, indicator, popup, options) {
+var FIH = function (container, indicator, popup, options, change_handler) {
   "use strict";
   this.container = container;
   this.indicator = indicator;
   this.popup = popup;
+  this.change_handler = change_handler;
   this.update_timer = null;
   this.display_error = false;
   this.display_warn = false;
@@ -122,13 +123,17 @@ var SequenceInput = function(container, options) {
   this.text_area = this.text_control.querySelector("textarea");
   this.text_backdrop = this.text_control.querySelector("span");
   this.text_popup = this.text_surround.querySelector("div.popup");
-  this.text_dbh = new FIH(this.text_surround, this.text_indicator, this.text_popup, options);
+  this.text_dbh = new FIH(this.text_surround, this.text_indicator, this.text_popup, options, function() {
+    me._fire_sequences_checked_event();
+  });
   // get the file related parts
   this.file_surround = this.container.querySelector("span.sequence_file");
   this.file_indicator = this.file_surround.querySelector("span.indicator");
   this.file_input = this.file_surround.querySelector("input");
   this.file_popup = this.file_surround.querySelector("div.popup");
-  this.file_dbh = new FIH(this.file_surround, this.file_indicator, this.file_popup, options);
+  this.file_dbh = new FIH(this.file_surround, this.file_indicator, this.file_popup, options, function() {
+    me._fire_sequences_checked_event();
+  });
   // get the database related parts
   this.db_listing = container.querySelector("select.sequence_db.listing");
   this.db_version = container.querySelector("select.sequence_db.version");
@@ -136,6 +141,11 @@ var SequenceInput = function(container, options) {
   this.embed_surround = this.container.querySelector("span.sequence_embed");
   this.embed_hin = (this.embed_surround != null ? this.embed_surround.querySelector("input.data") : null);
   this.embed_handler = new FastaHandler();
+  // override end function to hook in our event
+  this.embed_handler.end = function() {
+    FastaHandler.prototype.end.apply(this, arguments);
+    me._fire_sequences_checked_event();
+  };
   // other things
   this.parser = null;
   this.timer = null;
@@ -174,6 +184,62 @@ var SequenceInput = function(container, options) {
   }
 };
 
+SequenceInput.prototype.check = function(restrict_alphabets) {
+  "use strict";
+  var source, id, exists, handler, summary, alphabet;
+  // find out what source we're using
+  source = this.source.value;
+  if (/^\d+$/.test(source)) {
+    id = parseInt(source, 10);
+    source = "db";
+    if (typeof restrict_alphabets == "number") {
+      if ((this.db_alphabets & restrict_alphabets) != 0) {
+        alert("Please select a " + AlphUtil.display(restrict_alphabets) + 
+            " database for the " + this.options.field + ".");
+        return false;
+      }
+    }
+    return true;
+  } else {
+    if (source == "text") {
+      exists = /\S/.test(this.text_area.value);
+      handler = this.text_dbh;
+    } else if (source == "file") {
+      exists = this.file_input.value.length > 0;
+      handler = this.file_dbh;
+    } else if (source == "embed") {
+      exists = true;
+      handler = this.embed_handler;
+    } else {
+      throw new Error("Unknown source");
+    }
+    if (!exists) {
+      alert("Please input " + this.options.field + ".");
+      return false;
+    }
+    summary = handler.summary();
+    if (summary.error) {
+      alert("Please correct errors in the " + this.options.field + ".");
+      return false;
+    }
+    if (summary.warning) {
+      if (!confirm("There are warnings for the " + this.options.field + ". Continue anyway?")) {
+        return false;
+      }
+    }
+    if (typeof restrict_alphabets == "number") {
+      if ((summary.alphabet & restrict_alphabets) == 0) {
+        if (!confirm("The " + this.options.field + 
+              " appear to use a different alphabet to other inputs. " +
+              "Continue anyway?")) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+};
+
 SequenceInput.prototype.get_alphabet = function() {
   "use strict";
   var source, id;
@@ -183,13 +249,13 @@ SequenceInput.prototype.get_alphabet = function() {
     source = "db";
   }
   if (source == "text") {
-    return this.text_dbh.alphabet();
+    return this.text_dbh.guess_alphabet();
   } else if (source == "file") {
-    return this.file_dbh.alphabet();
+    return this.file_dbh.guess_alphabet();
   } else if (source == "db") {
     return this.db_alphabets;
   } else if (source == "embed") {
-    return this.embed_handler.alphabet();
+    return this.embed_handler.guess_alphabet();
   }
 };
 
@@ -210,6 +276,13 @@ SequenceInput.prototype._source_update = function() {
   } else if (source == "db") {
     this._load_listings(id);
   }
+};
+
+SequenceInput.prototype._fire_sequences_checked_event = function() {
+  "use strict";
+  var me;
+  me = this;
+  this.container.dispatchEvent(new CustomEvent("sequences_checked", {detail: {controler: me}}));
 };
 
 SequenceInput.prototype._embed_process = function() {

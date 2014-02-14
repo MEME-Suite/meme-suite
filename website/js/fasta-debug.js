@@ -982,10 +982,10 @@ FastaHandler.prototype.summary = function () {
   // clear updated state
   this.updated = false;
   // return state
-  return {"error": error, "warning": warning, "messages": messages};
+  return {"error": error, "warning": warning, "alphabet": this.alphabet, "messages": messages};
 };
 
-FastaHandler.prototype.alphabet = function () {
+FastaHandler.prototype.guess_alphabet = function () {
   return this.alphabet;
 }
 

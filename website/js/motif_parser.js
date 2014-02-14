@@ -1905,7 +1905,7 @@ MotifParser.prototype.process_blob = function (blob, offset, chunk_size) {
   reader.onload = function(evt) {
     "use strict";
     var chunk, i, file_name, format, message;
-    if (this.give_up) return;
+    if (me.give_up) return;
     // process the loaded chunk
     chunk = new Uint8Array(reader.result);
     if (offset == 0) {

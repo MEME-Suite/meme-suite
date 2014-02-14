@@ -112,6 +112,10 @@ var MotifInput = function(container, options) {
   this.text_div.addEventListener("mouseout", function (e) { me._text_mouseout(e); }, false);
 };
 
+MotifInput.prototype.check = function() {
+  return true; //TODO check
+};
+
 /*
  * Returns the alphabet of the current motifs
  */
