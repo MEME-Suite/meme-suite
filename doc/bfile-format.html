@@ -7,6 +7,11 @@
     <link rel="icon" type="image/png" href="images/memesuite_icon.png">
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
+    <style>
+      code {
+        background-color: #DFD;
+      }
+    </style>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -23,45 +28,85 @@
     </div>
     <h3>Format Specification</h3>
     <div class="indent">
-      <p>The format for n-order Markov background models is as follows.</p>
-      <p>The file must contain one line for each combination of 1, 2, ..., n-1
-      letters in the alphabet. The DNA alphabet is <b>ACGT</b> and the protein
-      alphabet is <b>ACDEFGHIKLMNPQRSTVWY</b>.</p>
-      <p>Each line must contain the letter combination followed by the letter
-      combination's frequency (probability). All other lines in the file are
-      ignored, including comment lines starting with '#'.</p>
+      <p>Each line may contain either:</p>
+      <ul>
+        <li>Any number of white-space characters including empty lines.</li>
+        <li>A unique letter chain and a probability
+        separated and potentially surrounded by whitespace.</li>
+        <li>One of the other options followed by a "#" character designating
+        the rest of the line as a comment to be ignored.</li>
+      </ul>
+
+      <p>The letter chains are defined as one or more letters from either
+      the DNA alphabet <b>ACGT</b> or the protein alphabet
+      <b>ACDEFGHIKLMNPQRSTVWY</b>. If any letter chains specify letters that
+      only appear in the protein alphabet then the background is assumed to be
+      for the protein alphabet, otherwise it is assumed to be for the DNA
+      alphabet.</p>
+
+      <p>The probabilities are defined as a number <b>p</b>, where
+      <b>p</b> can be matched by the regular expression
+      <code>^(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?$</code> 
+      and is in the range 0 &lt; <b>p</b> &lt; 1.</p>
+
+      <p>Each non-empty, non-comment line defines a letter chain and a
+      probability for seeing that sequence of letters. For example a line
+      with an <b>A 0.25</b> defines the probability of seeing an "A" as 25%.
+      If however the line had <b>CGA 0.15625</b> then it would define the
+      probability of seeing the sequence "CGA" as approximately 1.6%.</p>
+      
+      <p>The summed probabilities of all chains of the same length should be
+      approximately 1 (small allowances for rounding are made). Also the summed
+      probabilities of all chains of the same length with a specific suffix
+      should approximately equal the probability of that suffix.</p>
+
+      <p>It is important to note that probabilities of zero (or one)
+      are not allowed because these cause asymptotic conditions in the equations
+      used by our programs. They are also unlikely to be correct - just because
+      the dataset used to calculate a background might not contain any instances
+      of "CGAAA" does not mean that it is impossible. For this reason the tool
+      <a href="fasta-get-markov.html">fasta-get-markov</a> automatically adds
+      pseudocounts unless it is specifically told not to.</p>
+
+      <p>The file must contain a chain and probability pair for each possible
+      alphabet chain length up to N + 1, where N is the "order" of the Markov model.
+      Additionally the lines must be sorted by increasing chain length so the
+      chain + probability pairs for the 0-order model with letter sequences of
+      length 1 appear at the top and the Nth-order model with letter sequences
+      of length N + 1 appear at the bottom.</p>
+      
       <p>For example, a 0-order Markov model file might contain:</p>
       <pre class="indent">
-# tuple   frequency_non_coding
+#   order 0
 a       0.324
 c       0.176
 g       0.176
 t       0.324
       </pre>
-      <p>A 1-order Markov model file might contain:</p>
+      <p>A 1st-order Markov model file might contain:</p>
       <pre class="indent">
-# tuple   frequency_non_coding
-a       0.324
-c       0.176
-g       0.176
-t       0.324
-# tuple   frequency_non_coding
-aa      0.119
-ac      0.052
-ag      0.056
-at      0.097
-ca      0.058
-cc      0.033
-cg      0.028
-ct      0.056
-ga      0.056
-gc      0.035
-gg      0.033
-gt      0.052
-ta      0.091
-tc      0.056
-tg      0.058
-tt      0.119
+#   order 0
+A       2.563e-01
+C       2.437e-01
+G       2.437e-01
+T       2.563e-01
+#   order 1
+AA      7.020e-02
+AC      5.388e-02
+AG      8.089e-02
+AT      5.134e-02
+CA      7.575e-02
+CC      7.050e-02
+CG      1.659e-02
+CT      8.089e-02
+GA      6.280e-02
+GC      5.652e-02
+GG      7.050e-02
+GT      5.388e-02
+TA      4.751e-02
+TC      6.280e-02
+TG      7.575e-02
+TT      7.020e-02
       </pre>
     </div>
     <h3>See Also</h3>
