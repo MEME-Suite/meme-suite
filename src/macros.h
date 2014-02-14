@@ -348,24 +348,39 @@ typedef bool BOOLEAN;
 
 /*
   Getline(stream, string, len)
-  Read a newline or EOF-terminated line from stream.
+  Read a newline (\n, \r, \r\n, \n\r) or EOF-terminated line from stream.
+  The newline is removed.
   string is a pointer to the line or NULL if at EOF when called.
-  len is the length of the returned string including newline if present.
+  len is the length of the returned string.
   The string is freed if it initially is non-NULL.
 */
 #define GLBUFSIZ 1000
-#define Getline(stream, string, len) \
-{									\
-  int c; 								\
-  if (string) free(string); 						\
-  string = NULL; 							\
-  for (len=0; (c=getc(stream)) != EOF; len++) {				\
-    if (len % GLBUFSIZ == 0) Resize(string, len+GLBUFSIZ+1, char); 	\
-    string[len] = c;							\
-    if (c == '\n') break;						\
-  }									\
-  if (string) {string[len] = '\0'; Resize(string,len+1,char);}		\
-}									\
+#define Getline(stream, string, len)                                    \
+{                                                                       \
+  int c1, c2;                                                           \
+  if (string) free(string);                                             \
+  string = NULL;                                                        \
+  if (isatty(fileno(stream))) { /* interactive so only handle \n */     \
+    for (len=0; (c1=getc(stream)) != EOF; len++) {                      \
+      if (len % GLBUFSIZ == 0) Resize(string, len+GLBUFSIZ+1, char);    \
+      string[len] = c1;                                                 \
+      if (c1 == '\n') break;                                            \
+    }                                                                   \
+  } else {                                                              \
+    for (len=0; (c1=getc(stream)) != EOF; len++) {                      \
+      if (len % GLBUFSIZ == 0) Resize(string, len+GLBUFSIZ+1, char);    \
+      string[len] = c1;                                                 \
+      if (c1 == '\n' || c1 == '\r') {                                   \
+        c2 = getc(stream); /* this would be a bad idea in interactive */\
+        if (c2 == c1 || (c2 != '\n' && c2 != '\r' && c2 != EOF)) {      \
+          ungetc(c2, stream);                                           \
+        }                                                               \
+        break;                                                          \
+      }                                                                 \
+    }                                                                   \
+  }                                                                     \
+  if (string) {string[len] = '\0'; Resize(string,len+1,char);}          \
+}                                                                       \
 
 /*
   Split(string, array, len)
