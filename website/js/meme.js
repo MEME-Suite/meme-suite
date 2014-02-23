@@ -1,6 +1,7 @@
 
 var sequences = null;
 var control_sequences = null;
+var background = null;
 
 function register_component(id, element, controler) {
   "use strict";
@@ -8,6 +9,8 @@ function register_component(id, element, controler) {
     sequences = controler;
   } else if (id == "control_sequences") {
     control_sequences = controler;
+  } else if (id == "background") {
+    background = controler;
   }
 }
 
@@ -91,12 +94,13 @@ function check() {
     }
   }
   */
+  alert("No problems detected");
+  return true;
 }
 
 
 function options_changed() {
   if ($("norc").checked) return true;
-  if ($("bfile").value != "") return true;
   if (!/^\s*6\s*$/.test($("minw").value)) return true;
   if (!/^\s*50\s*$/.test($("maxw").value)) return true;
   if ($("minsites_enable").checked) return true;
@@ -111,7 +115,6 @@ function options_reset(evt) {
   if (!options_changed()) return;
   if (!confirm("Reset the advanced options to the defaults?")) return;
   $("norc").checked = false;
-  $("bfile").value = "";
   $("minw").value = 6;
   $("maxw").value = 50;
   $("sites").style.display = 'block';
@@ -133,8 +136,10 @@ function on_page_show() {
   $('discr_sequences_area').style.display = ($('discr_on').checked ? 'block' : 'none');
 }
 
-function on_form_submit() {
-  return check();
+function on_form_submit(evt) {
+  if (!check()) {
+    evt.preventDefault();
+  }
 }
 
 function on_form_reset() {
@@ -151,29 +156,6 @@ function on_ch_discr() {
   $('discr_sequences_area').style.display = ($('discr_on').checked ? 'block' : 'none');
 }
 
-function on_ch_bfile() {
-  if (window.File && window.FileReader && window.FileList) {
-    var input = $("bfile");
-    if (input.files.length == 1) {
-      reader = new FileReader();
-      reader.onload = function(evt) {
-        evt = evt || window.event;
-        var info = validate_background(evt.target.result);
-        if (!info.ok) {
-          alert("Background file is not valid. " + 
-              "Reason: " + info.reason + " on line " + info.line);
-          input.value = ""; 
-        } 
-        //TODO check alphabet matches sequences
-      };
-      reader.readAsText(input.files[0]);
-    }
-  }
-}
-
-function on_clear_bfile() {
-  $('bfile').value = '';
-}
 
 function on_load() {
   // add listeners for the motif discovery mode
@@ -181,10 +163,6 @@ function on_load() {
   $("discr_on").addEventListener("click", on_ch_discr, false);
   // add listener for changing the motif distribution
   $("dist").addEventListener("change", on_ch_dist, false);
-  // add listener for changing background file
-  $("bfile").addEventListener("change", on_ch_bfile, false);
-  // add listener for clearing background file
-  $("bfile_clear").addEventListener("click", on_clear_bfile, false);
   // add listener to the form to check the fields before submit
   $("meme_form").addEventListener("submit", on_form_submit, false);
   $("meme_form").addEventListener("reset", on_form_reset, false);

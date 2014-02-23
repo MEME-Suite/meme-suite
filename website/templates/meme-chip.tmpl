@@ -6,9 +6,9 @@
     <link rel="shortcut icon" type="image/x-icon" href="../doc/images/memesuite_icon.ico">
     <link rel="icon" type="image/png" href="../doc/images/memesuite_icon.png">
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css" />
-    <link href="../css/fasta-debug.css" rel="stylesheet" type="text/css" />
     <link href="../css/component_motifs.css" rel="stylesheet" type="text/css">
     <link href="../css/component_sequences.css" rel="stylesheet" type="text/css">
+    <link href="../css/component_bfile.css" rel="stylesheet" type="text/css">
     <script src="../doc/js/menu-path.js"></script>
     <script src="../doc/js/menu.js"></script>
     <script src="../doc/js/motif_logo.js"></script>
@@ -18,8 +18,10 @@
     <!-- wicked-good-xpath library: http://code.google.com/p/wicked-good-xpath/ -->
     <script src="../js/wgxpath.install.js"></script>
     <script src="../js/motif_parser.js"></script>
+    <script src="../js/bg_parser.js"></script>
     <script src="../js/component_motifs.js"></script>
     <script src="../js/component_sequences.js"></script>
+    <script src="../js/component_bfile.js"></script>
     <script src="../js/meme-chip.js"></script>
     <style>
       span.pad {
@@ -234,17 +236,11 @@
           <!--{/adv_opts}-->
           <div>
             
-            <h3 class="meme">What should be used as a background?</h3>
-            <select class="meme" name="order" id="bmmo">
-              <option value="0">0 order background</option>
-              <option value="1" selected>1st order background</option>
-              <option value="2">2nd order background</option>
-              <option value="3">3rd order background</option>
-              <option value="4">4th order background</option>
-              <option value="">Upload background</option>
-            </select>
-            <input class="meme" type="file" name="bfile" id="bfile">
-            <div class="help" data-topic="pop_bfile"></div>
+            <!--{bfile}-->
+              <!--{prefix}-->bfile<!--{/prefix}-->
+              <!--{alphabets}-->DNA<!--{/alphabets}-->
+              <!--{enable_high_order/}-->
+            <!--{/bfile}-->
 
             <h3 class="meme top">Scan both DNA strands?</h3>
             <input type="checkbox" value="1" id="norc" name="norc">

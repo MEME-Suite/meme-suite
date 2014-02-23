@@ -1,0 +1,47 @@
+package au.edu.uq.imb.memesuite.data;
+
+/**
+ * Stores the results of a background selection
+ */
+public class Background {
+  public enum Source {
+    NRDB(-1),
+    ORDER_0(0),
+    ORDER_1(1),
+    ORDER_2(2),
+    ORDER_3(3),
+    ORDER_4(4),
+    FILE(-1);
+
+    private int modelOrder;
+
+    private Source(int modelOrder) {
+      this.modelOrder = modelOrder;
+    }
+
+    public boolean isGeneratedModel() {
+      return this.modelOrder >= 0;
+    }
+
+    public int getGeneratedOrder() {
+      return this.modelOrder;
+    }
+  }
+  private Source source;
+  private NamedFileDataSource bfile;
+
+  public Background(Source source, NamedFileDataSource bfile) {
+    this.source = source;
+    this.bfile = bfile;
+  }
+
+  public Source getSource() {
+    return this.source;
+  }
+
+  public NamedFileDataSource getBfile() {
+    if (this.source != Source.FILE) throw new IllegalStateException(
+        "Can't get the file of a background that does not have one!");
+    return this.bfile;
+  }
+}

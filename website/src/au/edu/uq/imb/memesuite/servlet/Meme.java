@@ -1,6 +1,7 @@
 package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.data.Alphabet;
+import au.edu.uq.imb.memesuite.data.Background;
 import au.edu.uq.imb.memesuite.data.NamedFileDataSource;
 import au.edu.uq.imb.memesuite.data.SequenceDataSource;
 import au.edu.uq.imb.memesuite.servlet.util.*;
@@ -24,6 +25,7 @@ public class Meme extends SubmitJob<Meme.Data> {
   private ComponentHeader header;
   private ComponentSequences sequences;
   private ComponentSequences control;
+  private ComponentBfile background;
   private ComponentJobDetails jobDetails;
   private ComponentAdvancedOptions advancedOptions;
   private ComponentSubmitReset submitReset;
@@ -34,7 +36,7 @@ public class Meme extends SubmitJob<Meme.Data> {
     public String description;
     public SequenceDataSource posSeq;
     public SequenceDataSource negSeq;
-    public NamedFileDataSource bfile;
+    public Background background;
     public String mode;
     public int nMotifs;
     public int minWidth;
@@ -50,7 +52,9 @@ public class Meme extends SubmitJob<Meme.Data> {
       out.startObject();
       out.property("posSeq", posSeq);
       if (negSeq != null) out.property("negSeq", negSeq);
-      if (bfile != null) out.property("bfile", bfile);
+      if (background.getSource() == Background.Source.FILE) {
+        out.property("bfile", background.getBfile());
+      }
       out.property("mode", mode);
       out.property("nMotifs", nMotifs);
       out.property("minWidth", minWidth);
@@ -78,7 +82,9 @@ public class Meme extends SubmitJob<Meme.Data> {
           "-maxw", maxWidth);
       if (minSites != null) addArgs(args, "-minsites", minSites);
       if (maxSites != null) addArgs(args, "-maxsites", maxSites);
-      if (bfile != null) addArgs(args, "-bfile", bfile.getName());
+      if (background.getSource() == Background.Source.FILE) {
+        addArgs(args, "-bfile", background.getBfile().getName());
+      }
       if (negSeq != null) addArgs(args, "-neg", negSeq.getName());
       if (norc) addArgs(args, "-norevcomp");
       if (palindrome) addArgs(args, "-pal");
@@ -91,14 +97,18 @@ public class Meme extends SubmitJob<Meme.Data> {
       List<DataSource> sources = new ArrayList<DataSource>();
       if (posSeq != null) sources.add(posSeq);
       if (negSeq != null) sources.add(negSeq);
-      if (bfile != null) sources.add(bfile);
+      if (background.getSource() == Background.Source.FILE) {
+        sources.add(background.getBfile());
+      }
       return sources;
     }
   
     public void cleanUp() {
       if (posSeq != null) posSeq.getFile().delete();
       if (negSeq != null) negSeq.getFile().delete();
-      if (bfile != null) bfile.getFile().delete();
+      if (background.getSource() == Background.Source.FILE) {
+        background.getBfile().getFile().delete();
+      }
     }
   }
 
@@ -115,6 +125,7 @@ public class Meme extends SubmitJob<Meme.Data> {
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
     sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
     control = new ComponentSequences(context, tmplMain.getSubtemplate("control"));
+    background = new ComponentBfile(context, tmplMain.getSubtemplate("bfile"));
     jobDetails = new ComponentJobDetails(cache);
     advancedOptions = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);
@@ -125,11 +136,12 @@ public class Meme extends SubmitJob<Meme.Data> {
   protected void displayForm(HttpServletRequest request, HttpServletResponse response) throws IOException {
     HTMLSub main = this.tmplMain.toSub();
     main.set("help", new HTMLSub[]{header.getHelp(), sequences.getHelp(),
-        jobDetails.getHelp(), advancedOptions.getHelp(), submitReset.getHelp(),
-        footer.getHelp()});
+        background.getHelp(), jobDetails.getHelp(), advancedOptions.getHelp(),
+        submitReset.getHelp(), footer.getHelp()});
     main.set("header", header.getComponent());
     main.set("sequences", sequences.getComponent());
     main.set("control", control.getComponent());
+    main.set("bfile", background.getComponent());
     main.set("job_details", jobDetails.getComponent());
     main.set("advanced_options", advancedOptions.getComponent());
     main.set("submit_reset", submitReset.getComponent());
@@ -205,7 +217,7 @@ public class Meme extends SubmitJob<Meme.Data> {
         }
       }
       // get the background file
-      data.bfile = paramBg(request, "bfile", bfileName);
+      data.background = background.getBfile(bfileName, request, feedback);
       // get the flags
       data.shuffle = paramBool(request, "shuffle");
       data.palindrome = paramBool(request, "pal");

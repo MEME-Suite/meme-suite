@@ -30,7 +30,7 @@ import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.SEQUENCE_DB_KE
 public class ComponentSequences extends PageComponent {
   private ServletContext context;
   private HTMLTemplate tmplSequences;
-  private EnumSet<Alphabet> alphabets; //TODO pass to javascript somehow
+  private EnumSet<Alphabet> alphabets;
   private String prefix;
   private String fieldName; // for feedback
   private HTMLTemplate title;

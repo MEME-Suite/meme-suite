@@ -27,6 +27,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
   private ComponentHeader header;
   private ComponentMotifs motifs;
   private ComponentSequences sequences;
+  private ComponentBfile background;
   private ComponentJobDetails jobDetails;
   private ComponentAdvancedOptions universalOpts;
   private ComponentAdvancedOptions memeOpts;
@@ -45,8 +46,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     // universal options
     public boolean norc;
     public boolean norand;
-    public NamedFileDataSource background;
-    public int backgroundOrder;
+    public Background background;
     // MEME options
     String memeOptMode;
     int memeOptNMotifs;
@@ -72,10 +72,10 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       out.property("motifs", motifs);
       out.property("norc", norc);
       out.property("norand", norand);
-      if (background != null) {
-        out.property("background", background);
+      if (background.getSource() == Background.Source.FILE) {
+        out.property("background", background.getBfile());
       } else {
-        out.property("backgroundOrder", backgroundOrder);
+        out.property("backgroundOrder", background.getSource().getGeneratedOrder());
       }
       out.property("memeOptMode", memeOptMode);
       out.property("memeOptNMotifs", memeOptNMotifs);
@@ -111,10 +111,10 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       if (motifs instanceof MotifDataSource) {
         addArgs(args, "-upmotif", ((MotifDataSource) motifs).getName());
       }
-      if (background != null) {
-        addArgs(args, "-bfile", background.getName());
+      if (background.getSource() == Background.Source.FILE) {
+        addArgs(args, "-bfile", background.getBfile().getName());
       }else {
-        addArgs(args, "-order", backgroundOrder);
+        addArgs(args, "-order", background.getSource().getGeneratedOrder());
       }
       if (norc) addArgs(args, "-norc");
       if (norand) addArgs(args, "-norand");
@@ -153,8 +153,8 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       if (motifs instanceof MotifDataSource) {
         list.add((MotifDataSource) motifs);
       }
-      if (background != null) {
-        list.add(background);
+      if (background.getSource() == Background.Source.FILE) {
+        list.add(background.getBfile());
       }
       return list;
     }
@@ -173,10 +173,10 @@ public class Memechip extends SubmitJob<Memechip.Data> {
               ((MotifDataSource) motifs).getFile());
         }
       }
-      if (background != null) {
-        if (!background.getFile().delete()) {
+      if (background.getSource() == Background.Source.FILE) {
+        if (!background.getBfile().getFile().delete()) {
           logger.log(Level.WARNING, "Unable to delete temporary file " +
-              background.getFile());
+              background.getBfile().getFile());
         }
       }
     }
@@ -195,6 +195,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
     motifs = new ComponentMotifs(context, tmplMain.getSubtemplate("motifs"));
     sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
+    background = new ComponentBfile(context, tmplMain.getSubtemplate("bfile"));
     jobDetails = new ComponentJobDetails(cache);
     universalOpts = new ComponentAdvancedOptions(cache, tmplMain.getSubtemplate("adv_opts"));
     memeOpts = new ComponentAdvancedOptions(cache, tmplMain.getSubtemplate("meme_opts"));
@@ -208,11 +209,12 @@ public class Memechip extends SubmitJob<Memechip.Data> {
   protected void displayForm(HttpServletRequest request, HttpServletResponse response) throws IOException {
     HTMLSub main = tmplMain.toSub();
     main.set("help", new HTMLSub[]{header.getHelp(), motifs.getHelp(),
-        sequences.getHelp(), jobDetails.getHelp(), universalOpts.getHelp(),
-        submitReset.getHelp(), footer.getHelp()});
+        sequences.getHelp(), background.getHelp(), jobDetails.getHelp(),
+        universalOpts.getHelp(), submitReset.getHelp(), footer.getHelp()});
     main.set("header", header.getComponent());
     main.set("motifs", motifs.getComponent());
     main.set("sequences", sequences.getComponent());
+    main.set("bfile", background.getComponent());
     main.set("job_details", jobDetails.getComponent());
     main.set("adv_opts", universalOpts.getComponent());
     main.set("meme_opts", memeOpts.getComponent());
@@ -245,8 +247,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     // get the universal options
     data.norc = paramBool(request, "norc");
     data.norand = paramBool(request, "norand");
-    data.background = paramBg(request, "bfile", backgroundName);
-    data.backgroundOrder = paramInteger(feedback, "Markov background model order", request, "order", 0, 4, 1);
+    data.background = background.getBfile(backgroundName, request, feedback);
     // get the MEME options
     data.memeOptMode = paramChoice(request, "meme_dist", "zoops", "oops", "anr");
     data.memeOptNMotifs = paramInteger(feedback, "MEME number of motifs", request, "meme_nmotifs", 1, null, 3);
