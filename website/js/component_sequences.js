@@ -139,21 +139,32 @@ var SequenceInput = function(container, options) {
   this.db_version = container.querySelector("select.sequence_db.version");
   // get the embed related parts
   this.embed_surround = this.container.querySelector("span.sequence_embed");
-  this.embed_hin = (this.embed_surround != null ? this.embed_surround.querySelector("input.data") : null);
-  this.embed_handler = new FastaHandler();
-  // override end function to hook in our event
-  this.embed_handler.end = function() {
-    FastaHandler.prototype.end.apply(this, arguments);
-    me._fire_sequences_checked_event();
-  };
+  if (this.embed_surround != null) {
+    this.embed_name = this.embed_surround.querySelector("input.name");
+    this.embed_data = this.embed_surround.querySelector("input.data");
+    this.embed_handler = new FastaHandler();
+    // override end function to hook in our event
+    this.embed_handler.end = function() {
+      FastaHandler.prototype.end.apply(this, arguments);
+      me._fire_sequences_checked_event();
+    };
+  }
+  // create a list of submittable fields so we can disable the ones we are not using
+  this.submittables = [this.text_area, this.file_input];
+  if (this.db_listing != null) this.submittables.push(this.db_listing);
+  if (this.db_version != null) this.submittables.push(this.db_version);
+  if (this.embed_surround != null) {
+    this.submittables.push(this.embed_name);
+    this.submittables.push(this.embed_data);
+  }
   // other things
   this.parser = null;
   this.timer = null;
   this.db_alphabets = 0;
   // parse the embeded motifs
-  if (this.embed_hin) {
+  if (this.embed_surround != null) {
     (new FastaChecker(this.embed_handler)).process_blob(
-        new Blob([this.embed_hin.value], {"type": "text\/plain"}));
+        new Blob([this.embed_data.value], {"type": "text\/plain"}));
   }
   // initialise
   this._source_update();
@@ -306,20 +317,29 @@ SequenceInput.prototype.get_alphabet = function() {
 
 SequenceInput.prototype._source_update = function() {
   "use strict";
-  var source, id;
+  var source, id, i;
   source = this.source.value;
   if (/^\d+$/.test(source)) {
     id = parseInt(source, 10);
     source = "db";
   }
   substitute_classes(this.container, ["text", "file", "embed", "db"], [source]);
+  for (i = 0; i < this.submittables.length; i++) {
+    this.submittables[i].disabled = true;
+  }
   if (this.parser) this.parser.cancel();
   if (source == "text") {
+    this.text_area.disabled = false;
     this._text_validate();
   } else if (source == "file") {
+    this.file_input.disabled = false;
     this._file_validate();
   } else if (source == "db") {
+    // the db hidden inputs will be enabled by the _load_listings command
     this._load_listings(id);
+  } else if (source == "embed") {
+    this.embed_name.disabled = false;
+    this.embed_data.disabled = false;
   }
 };
 
