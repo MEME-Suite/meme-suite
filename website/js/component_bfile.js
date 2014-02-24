@@ -129,6 +129,57 @@ var BfileInput = function (container, options) {
   this.file_input.addEventListener('change', function() {
     me._file_update();
   }, false);
+  // detect form resets and reset properly
+  this.source.form.addEventListener("reset", function() {
+    window.setTimeout(function () {
+      me.reset();
+    }, 50);
+  }, false);
+};
+
+BfileInput.prototype.check = function(restrict_alphabets) {
+  "use strict";
+  var source, summary;
+  // find out what source we're using.
+  source = this.source.value;
+  if (source == "file") {
+    if (this.file_input.value.length == 0) {
+      alert("Please input " + this.options.field + ".");
+      return false;
+    }
+    if (typeof restrict_alphabets == "number") {
+      summary = this.file_handler.summary();
+      if ((summary.alphabet & restrict_alphabets) == 0) {
+        if (!confirm("The " + this.options.field + 
+              " appear to use a different alphabet to other inputs. " +
+              "Continue anyway?")) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+};
+
+// check if the default settings are selected
+BfileInput.prototype.changed = function () {
+  "use strict";
+  if (!this.source.options[this.source.selectedIndex].defaultSelected) return true;
+  if (this.source.value == "file" && this.file_input.value.length != 0) return true;
+  return false;
+};
+
+// reset to the default settings
+BfileInput.prototype.reset = function() {
+  "use strict";
+  var i, opt;
+  for (i = 0; i < this.source.options.length; i++) {
+    opt = this.source.options[i];
+    opt.selected = opt.defaultSelected;
+  }
+  this.file_input.value = "";
+  this._source_update();
+  this._file_update();
 };
 
 
@@ -140,6 +191,7 @@ BfileInput.prototype._file_update = function () {
     this.file_parser.cancel();
     this.file_parser = null;
   }
+  this.file_handler.reset();
   if ((file = this.file_input.files[0]) != null) {
     this.file_parser = new BgParser(this.file_handler);
     this.file_parser.process_blob(file);

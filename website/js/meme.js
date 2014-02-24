@@ -23,83 +23,24 @@ function check() {
   } else {
     alphabet = AlphType.DNA | AlphType.RNA | AlphType.PROTEIN;
   }
-  if ($('discr_on').checked) {
+  if ($("discr_on").checked) {
     if (control_sequences != null && !control_sequences.check(alphabet)) return false;
   }
-  /*
-  nmotifs = +($('nmotifs').value);
-  if (typeof nmotifs !== "number" || isNaN(nmotifs) || nmotifs < 1) {
-    alert('Please input a whole number \u2265 1 for the MEME motif count. ' +
-        'A typical value would be 3.\n');
-    return false;
+  if (!check_int_value("number of motifs", "nmotifs", 1, null, 3)) return false;
+  if (!check_job_details()) return false;
+  if (background != null && !background.check(alphabet)) return false;
+  if (!check_int_range("minimum motif width", "minw", 6,
+        "maximum motif width", "maxw", 30, 2, 300)) return false;
+  if ($("dist").value !== "oops") {
+    if (!check_int_range("minimum sites", "minsites", 2,
+          "maximum sites", "maxsites", 600, 2, 600)) return false;
   }
-  var email = $('email').value;
-  var email_confirm = $('email_confirm').value;
-  if (email.indexOf("@") === -1) {
-    alert("Please input an email to send the job details to.\n");
-    return false;
-  }
-  if (email != email_confirm) {
-    alert("The confirmation email does not match. Please check the email entered.\n");
-    return false;
-  }
-  */
-  /*
-  var dist = $("dist");
-  var minwidth = +($('minw').value);
-  var maxwidth = +($('maxw').value);
-  var sites_enabled = (dist.options[dist.selectedIndex].value !== "oops");
-  var minsites_enabled = $('minsites_enable').checked;
-  var minsites = +($('minsites').value);
-  var maxsites_enabled = $('maxsites_enable').checked;
-  var maxsites = +($('maxsites').value);
-  if (typeof minwidth !== "number" || isNaN(minwidth) || minwidth < 2) {
-    alert('Please input a whole number \u2265 2 for the MEME motif ' +
-        'minimum width. A typical value would be 6.\n');
-    return false;
-  }
-  if (typeof maxwidth !== "number" || isNaN(maxwidth) || maxwidth < 2 || maxwidth > 300) {
-    alert('Please input a whole number \u2265 2 and \u2264 300 for '+
-        'the MEME motif maximum width. A typical value would be 30.\n');
-    return false;
-  }
-  if (minwidth > maxwidth) {
-    alert('Please select MEME minimum and maximum motif widths where the ' +
-        'minimum width is smaller or equal to the maximum width.\n');
-    return false;
-  }
-  if (sites_enabled) {
-    if (minsites_enabled) {
-      if (typeof minsites !== "number" || isNaN(minsites) || minsites < 2) {
-        alert('Please input a whole number \u2265 2 for the MEME motif ' +
-            'minimum sites.');
-        return false;
-      }
-    } else {// set to minimum for range test
-      minsites = 2;
-    }
-    if (maxsites_enabled) {
-      if (typeof maxsites !== "number" || isNaN(maxsites) || maxsites < 2 || maxsites > 600) {
-        alert('Please input a whole number \u2265 2 and \u2264 600 for the ' +
-            'MEME motif maximum sites.\n');
-        return false;
-      }
-    } else {
-      maxsites = 600;
-    }
-    if (minsites > maxsites) {
-      alert('Please select MEME minimum and maximum motif sites where the ' +
-          'minimum sites is smaller or equal to the maximum sites.\n');
-      return false;
-    }
-  }
-  */
-  alert("No problems detected");
   return true;
 }
 
 
 function options_changed() {
+  if (background != null && background.changed()) return true;
   if ($("norc").checked) return true;
   if (!/^\s*6\s*$/.test($("minw").value)) return true;
   if (!/^\s*50\s*$/.test($("maxw").value)) return true;
@@ -114,6 +55,7 @@ function options_reset(evt) {
   stop_evt(evt);
   if (!options_changed()) return;
   if (!confirm("Reset the advanced options to the defaults?")) return;
+  if (background != null) background.reset();
   $("norc").checked = false;
   $("minw").value = 6;
   $("maxw").value = 50;
@@ -128,10 +70,7 @@ function options_reset(evt) {
   $("shuffle").checked = false;
 }
 
-
-function on_page_show() {
-  $("minsites").disabled = !$("minsites_enable").checked;
-  $("maxsites").disabled = !$("maxsites_enable").checked;
+function fix_reset() {
   $("sites").style.display = ($('dist').value == 'oops' ? 'none' : 'block');
   $('discr_sequences_area').style.display = ($('discr_on').checked ? 'block' : 'none');
 }
@@ -142,10 +81,10 @@ function on_form_submit(evt) {
   }
 }
 
-function on_form_reset() {
-  window.setTimeout(function() {
-  }, 100);
-  return true;
+function on_form_reset(evt) {
+  window.setTimeout(function(evt) {
+    fix_reset();
+  }, 50);
 }
 
 function on_ch_dist() {

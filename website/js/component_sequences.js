@@ -182,6 +182,12 @@ var SequenceInput = function(container, options) {
       me._update_db_alphabets();
     },false);
   }
+  // detect form resets and reset properly
+  this.source.form.addEventListener("reset", function() {
+    window.setTimeout(function () {
+      me.reset();
+    }, 50);
+  }, false);
 };
 
 SequenceInput.prototype.check = function(restrict_alphabets) {
@@ -238,6 +244,45 @@ SequenceInput.prototype.check = function(restrict_alphabets) {
     }
     return true;
   }
+};
+
+// Has this field changed from the default "reset" state.
+SequenceInput.prototype.changed = function() {
+  "use strict";
+  var source;
+  if (!this.source.options[this.source.selectedIndex].defaultSelected) return true;
+  source = this.source.value;
+  if (/^\d+$/.test(source)) source = "db";
+  if (source == "text") {
+    if (this.text_area.value.length != 0) return true;
+  } else if (source == "file") {
+    if (this.file_input.value.length != 0) return true;
+  } else if (source == "db") {
+    if (!this.db_listing.options[this.db_listing.selectedIndex].defaultSelected) return true;
+    if (!this.db_version.options[this.db_version.selectedIndex].defaultSelected) return true;
+  }
+  return false;
+};
+
+// reset the fields to a consistant state
+SequenceInput.prototype.reset = function() {
+  "use strict";
+  var i, opt;
+  if (this.parser) this.parser.cancel();
+  this.parser = null;
+  if (this.timer) window.clearTimeout(this.timer);
+  this.timer = null;
+  this.file_input.value = "";
+  this.file_dbh.reset();
+  this.text_area.value = "";
+  this.text_dbh.reset();
+  if (this.db_listing != null) this._clear_select(this.db_listing);
+  if (this.db_version != null) this._clear_select(this.db_version);
+  for (i = 0; i < this.source.options.length; i++) {
+    opt = this.source.options[i];
+    opt.selected = opt.defaultSelected;
+  }
+  this._source_update();
 };
 
 SequenceInput.prototype.get_alphabet = function() {
@@ -342,12 +387,9 @@ SequenceInput.prototype._file_update = function() {
   }
 };
 
-SequenceInput.prototype._load_listings = function(category_id) {
+SequenceInput.prototype._clear_select = function(list) {
   "use strict";
-  var request, url, i, self, list, optgroup;
-  // so we can access in the inner function
-  self = this;
-  list = this.db_listing;
+  var optgroup;
   // disable until update completes
   list.disabled = true;
   optgroup = list.getElementsByTagName("optgroup")[0];
@@ -355,6 +397,15 @@ SequenceInput.prototype._load_listings = function(category_id) {
   while (optgroup.childNodes.length > 0) {
     optgroup.removeChild(optgroup.lastChild);
   }
+};
+
+SequenceInput.prototype._load_listings = function(category_id) {
+  "use strict";
+  var request, url, i, self, list, optgroup;
+  // so we can access in the inner function
+  self = this;
+  list = this.db_listing;
+  this._clear_select(list);
   // now send the request
   url = "../db/sequences?category=" + category_id;
   request = new XMLHttpRequest();
@@ -387,12 +438,7 @@ SequenceInput.prototype._load_versions = function(listing_id) {
   // so we can access in the inner function
   list = this.db_version;
   // disable until update completes
-  list.disabled = true;
-  optgroup = list.getElementsByTagName("optgroup")[0];
-  // clear previous values
-  while (optgroup.childNodes.length > 0) {
-    optgroup.removeChild(optgroup.lastChild);
-  }
+  this._clear_select(list);
   // now send the request
   url = "../db/sequences?listing=" + listing_id;
   request = new XMLHttpRequest();

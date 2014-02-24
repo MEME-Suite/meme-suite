@@ -953,6 +953,113 @@ function num_key(evt) {
 }
 
 /*
+ * Checks the value of the email field as defined in component_job_details.tmpl
+ * I considered putting this in a separate script like the others 
+ * (ie component_job_details.js) but it's so trivial it hardly seemed worth it.
+ */
+function check_job_details() {
+  "use strict";
+  var email;
+  email = $("email").value;
+  if (email.indexOf("@") === -1) {
+    alert("Please input an email to send the job details to.\n");
+    return false;
+  }
+  return true;
+};
+
+/*
+ * Checks the value of the integer field.
+ */
+function check_int_value(description, id, min, max, default_value) {
+  "use strict";
+  var elem, num;
+  elem = $(id);
+  if (elem.disabled) return true; // skip disabled elements
+  num = +(elem.value);
+  if (typeof num !== "number" || isNaN(num) || 
+      (num % 1 != 0) ||
+      (min != null && num < min) || 
+      (max != null && num > max)) {
+      alert("Please input a whole number" +
+          (min != null ? " \u2265 " + min : "") + 
+          (min != null && max != null ? " and" : "") + 
+          (max != null ? " \u2264 " + max : "") +
+          " for the " + description + "." + 
+          (default_value != null ? " A typical value would be " +
+           default_value + ".\n" : "")
+      );
+
+    return false;
+  }
+  return true;
+}
+
+function check_int_range(description1, id1, default1, description2, id2, default2, min, max) {
+  "use strict";
+  var elem1, elem2, num1, num2;
+  if (!check_int_value(description1, id1, min, max, default1)) return false;
+  if (!check_int_value(description2, id2, min, max, default2)) return false;
+  elem1 = $(id1);
+  elem2 = $(id2);
+  if (elem1.disabled || elem2.disabled) return true;
+  num1 = +(elem1.value);
+  num2 = +(elem2.value);
+  if (num1 > num2) {
+    alert("Please choose values for the " + description1 + " and the " +
+        description2 + " so the " + description1 + " is \u2264 the " +
+        description2 + ".");
+    return false;
+  }
+  return true;
+}
+
+/*
+ * Checks the value of the numeric field.
+ */
+function check_num_value(description, id, min, max, default_value) {
+  "use strict";
+  var elem, num;
+  elem = $(id);
+  if (elem.disabled) return true; // skip disabled elements
+  num = +(elem.value);
+  if (typeof num !== "number" || isNaN(num) || 
+      (min != null && num <= min) || 
+      (max != null && num > max)) {
+      alert("Please input a number" +
+          (min != null ? " > " + min : "") + 
+          (min != null && max != null ? " and" : "") + 
+          (max != null ? " \u2264 " + max : "") +
+          " for the " + description + "." + 
+          (default_value != null ? " A typical value would be " +
+           default_value + ".\n" : "")
+      );
+    return false;
+  }
+  return true;
+}
+
+function check_num_range(description1, id1, default1, description2, id2, default2, min, max) {
+  "use strict";
+  var elem1, elem2, num1, num2;
+  if (!check_num_value(description1, id1, min, max, default1)) return false;
+  if (!check_num_value(description2, id2, min, max, default2)) return false;
+  elem1 = $(id1);
+  elem2 = $(id2);
+  if (elem1.disabled || elem2.disabled) return true;
+  num1 = +(elem1.value);
+  num2 = +(elem2.value);
+  if (num1 > num2) {
+    alert("Please choose values for the " + description1 + " and the " +
+        description2 + " so the " + description1 + " is \u2264 the " +
+        description2 + ".");
+    return false;
+  }
+  return true;
+}
+
+
+/*
  * validate_background
  *
  * Takes a markov model background in text form, parses and validates it.
@@ -1100,6 +1207,12 @@ function setup_enabopt() {
     }, false);
     label.addEventListener("click", function() {
       checkbox.click();
+    }, false);
+    // handle form resets
+    checkbox.form.addEventListener("reset", function() {
+      window.setTimeout(function() {
+        input.disabled = !checkbox.checked;
+      }, 50);
     }, false);
     // set to current state
     input.disabled = !checkbox.checked;
