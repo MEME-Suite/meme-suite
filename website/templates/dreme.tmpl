@@ -6,7 +6,6 @@
     <link rel="shortcut icon" type="image/x-icon" href="../doc/images/memesuite_icon.ico">
     <link rel="icon" type="image/png" href="../doc/images/memesuite_icon.png">
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css" />
-    <link href="../css/fasta-debug.css" rel="stylesheet" type="text/css" />
     <link href="../css/component_sequences.css" rel="stylesheet" type="text/css">
     <script src="../doc/js/menu-path.js"></script>
     <script src="../doc/js/menu.js"></script>
@@ -15,8 +14,14 @@
     <script src="../js/fasta-debug.js"></script>
     <script src="../js/component_sequences.js"></script>
     <script src="../js/dreme.js"></script>
+    <style>
+      span.pad {
+        display: inline-block;
+        min-width: 12em;
+      }
+    </style>
   </head>
-  <body onload="on_page_show();" onpageshow="if (event.persisted) on_page_show();">
+  <body>
     <!-- Help Popups -->
 
     <!--{help/}-->
@@ -105,16 +110,17 @@
       <!--{/blurb}-->
       </p>
       <!--{/header}-->
-      <form enctype="multipart/form-data" accept-charset="utf-8" method="POST" action="dreme">
+      <form enctype="multipart/form-data" accept-charset="utf-8"
+      method="POST" action="dreme" id="dreme_form">
         <fieldset>
           <legend>Data Submission Form</legend>
           <p class="meme">Perform motif discovery on DNA or RNA datasets for short regular expression motifs.</p> 
           <!-- mode -->
           <h2 class="meme">Select the motif discovery mode</h2>
           <div class="subcontent">
-            <input type="radio" name="discr" id="discr_off" value="0" onclick="on_ch_discr()" checked>
+            <input type="radio" name="discr" id="discr_off" value="0" checked>
             <label for="discr_off">Normal mode</label>
-            <input type="radio" name="discr" id="discr_on" value="1" onclick="on_ch_discr()">
+            <input type="radio" name="discr" id="discr_on" value="1">
             <label for="discr_on">Discriminative mode</label>
             <div class="help" data-topic="pop_discr"></div>
           </div>
@@ -129,6 +135,7 @@
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{min_seq_len}-->8<!--{/min_seq_len}-->
           <!--{min_seq_count}-->2<!--{/min_seq_count}-->
+          <!--{register}-->register_component<!--{/register}-->
           </p>
           <!--{/sequences}-->
           <div id="discr_sequences_area" style="display:none">
@@ -142,6 +149,7 @@
             <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
             <!--{min_seq_len}-->8<!--{/min_seq_len}-->
             <!--{min_seq_count}-->2<!--{/min_seq_count}-->
+            <!--{register}-->register_component<!--{/register}-->
             </p>
             <!--{/control}-->
           </div>
@@ -155,21 +163,19 @@
             <!-- limits -->
             <h3 class="meme top">How should the search be limited?</h3>
             <!-- ethresh -->
-            <span style="display:inline-block; min-width:12em;">
+            <span class="pad">
             <label for="ethresh"><i>E</i>-value threshold:</label>
-            <input class="meme" type="number" name="ethresh" value="0.05"
-            step="any" min="0" size="4" id="ethresh">
+            <input class="meme" type="number" id="ethresh"
+            name="ethresh" value="0.05" step="any" min="0" size="4">
             </span>
             <!-- /ethresh -->
             <!-- nmotifs -->
-            <input type="checkbox" value="1"
-            name="nmotifs_enable" id="nmotifs_enable" 
-            onclick="$('nmotifs').disabled = !this.checked">
-            <label for="nmotifs" 
-            onclick="$('nmotifs_enable').click()">motif count:</label>
-            <input class="meme" type="number" name="nmotifs"
-            value="10" step="1" min="1" size="2"
-            id="nmotifs" onkeypress="num_key(event)">
+            <span class="enabopt">
+            <input type="checkbox" value="1" name="nmotifs_enable" id="nmotifs_enable">
+            <label for="nmotifs">motif count:</label>
+            <input class="meme intonly" type="number" id="nmotifs"
+            name="nmotifs" value="10" step="1" min="1" size="2">
+            </span>
             <!-- /nmotifs -->
             <div class="help" data-topic="pop_limit"></div>
             <!-- /limits -->

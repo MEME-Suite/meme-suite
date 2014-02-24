@@ -1,6 +1,31 @@
 
-function register_component(name, component) {
+var sequences = null;
+var control_sequences = null;
 
+function register_component(id, element, controler) {
+  if (id == "sequences") {
+    sequences = controler;
+  } else if (id == "control_sequences") {
+    control_sequences = controler;
+  }
+}
+
+function check() {
+  "use strict";
+  var alphabet;
+  if (sequences != null) {
+    if (!sequences.check()) return false;
+    alphabet = sequences.get_alphabet();
+  } else {
+    alphabet = AlphType.DNA | AlphType.RNA | AlphType.PROTEIN;
+  }
+  if ($("discr_on").checked) {
+    if (control_sequences != null && !control_sequences.check(alphabet)) return false;
+  }
+  if (!check_job_details()) return false;
+  if (!check_num_value("E-value threshold", "ethresh", 0, 1, 0.05)) return false;
+  if (!check_int_value("motif count", "nmotifs", 1, null, 10)) return false;
+  return true;
 }
 
 function options_changed() {
@@ -21,38 +46,41 @@ function options_reset(evt) {
   $("norc").checked = false;
 }
 
-function options_check() {
-  var evalue = +($('ethresh').value);
-  var nmotifs_enabled = $('nmotifs_enable').checked;
-  var nmotifs = +($('nmotifs').value)
-  if (typeof evalue !== "number" || isNaN(evalue) || evalue <= 0) {
-    alert('Please input a number > 0 for the E-value threshold. ' +
-        'A typical value would be "0.05" (without the quotes).\n');
-    return false;
-  }
-  if (nmotifs_enabled && (typeof nmotifs !== "number" || isNaN(nmotifs) || nmotifs < 1)) {
-    alert('Please input a whole number \u2265 1 for the motif count. ' +
-        'A typical value would be 10.\n');
-    return false;
-  }
-  return true;
-}
-
-function check() {
-  "use strict";
-  return options_check();
-}
-
-function on_page_show() {
-  $("nmotifs").disabled = !$("nmotifs_enable").checked;
+function fix_reset() {
   $('discr_sequences_area').style.display = ($('discr_on').checked ? 'block' : 'none');
-
 }
 
-function on_form_submit() {
-  return check();
+function on_form_submit(evt) {
+  if (!check()) {
+    evt.preventDefault();
+  }
+}
+
+function on_form_reset(evt) {
+  window.setTimeout(function(evt) {
+    fix_reset();
+  }, 50);
 }
 
 function on_ch_discr() {
   $('discr_sequences_area').style.display = ($('discr_on').checked ? 'block' : 'none');
 }
+
+function on_load() {
+  // add listeners for the motif discovery mode
+  $("discr_off").addEventListener("click", on_ch_discr, false);
+  $("discr_on").addEventListener("click", on_ch_discr, false);
+  // add listener to the form to check the fields before submit
+  $("dreme_form").addEventListener("submit", on_form_submit, false);
+  $("dreme_form").addEventListener("reset", on_form_reset, false);
+}
+
+// add a load
+(function() {
+  "use strict";
+  window.addEventListener("load", function load(evt) {
+    "use strict";
+    window.removeEventListener("load", load, false);
+    on_load();
+  }, false);
+})();
