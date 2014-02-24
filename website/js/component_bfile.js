@@ -130,11 +130,13 @@ var BfileInput = function (container, options) {
     me._file_update();
   }, false);
   // detect form resets and reset properly
-  this.source.form.addEventListener("reset", function() {
-    window.setTimeout(function () {
-      me.reset();
-    }, 50);
-  }, false);
+  if (this.source.form != null) {
+    this.source.form.addEventListener("reset", function() {
+      window.setTimeout(function () {
+        me.reset();
+      }, 50);
+    }, false);
+  }
 };
 
 BfileInput.prototype.check = function(restrict_alphabets) {
@@ -204,4 +206,5 @@ BfileInput.prototype._file_update = function () {
 BfileInput.prototype._source_update = function () {
   "use strict";
   toggle_class(this.container, "file", (this.source.value === "file"));
+  this.file_input.disabled = (this.source.value !== "file");
 };
