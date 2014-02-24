@@ -36,9 +36,6 @@ function options_changed() {
 }
 
 function options_reset(evt) {
-  stop_evt(evt);
-  if (!options_changed()) return;
-  if (!confirm("Reset the advanced options to the defaults?")) return;
   $("ethresh").value = 0.05;
   $("nmotifs_enable").checked = false;
   $("nmotifs").value = 10;

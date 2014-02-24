@@ -86,9 +86,6 @@ function options_changed() {
 }
 
 function options_reset(evt) {
-  stop_evt(evt);
-  if (!options_changed()) return;
-  if (!confirm("Reset the advanced options to the defaults?")) return;
   //reset options
   $("background").value = "";
   $("strands_both").checked = true;

@@ -11,9 +11,6 @@ function options_changed() {
 }
 
 function options_reset(evt) {
-  stop_evt(evt);// stop propagation so the parent options doesn't collapse/expand
-  if (!options_changed()) return;
-  if (!confirm("Reset the advanced options to the defaults?")) return;
   $("output_pv").value = "1e-4";
   $("norc").checked = false;
 

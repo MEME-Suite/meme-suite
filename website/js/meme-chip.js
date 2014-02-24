@@ -115,9 +115,6 @@ function adv_changed() {
 }
 
 function adv_reset(evt) {
-  stop_evt(evt);
-  if (!adv_changed()) return;
-  if (!confirm("Reset the Universal options to the defaults?")) return;
   $("norc").checked = false;
 }
 
@@ -134,9 +131,6 @@ function meme_changed() {
 }
 
 function meme_reset(evt) {
-  stop_evt(evt);
-  if (!meme_changed()) return;
-  if (!confirm("Reset the MEME options to the defaults?")) return;
   $("meme_dist").value = "zoops";
   $("meme_nmotifs").value = 3;
   $("meme_minw").value = 6;
@@ -158,9 +152,6 @@ function dreme_changed() {
 }
 
 function dreme_reset(evt) {
-  stop_evt(evt);
-  if (!dreme_changed()) return;
-  if (!confirm("Reset the DREME options to the defaults?")) return;
   $("dreme_ethresh").value = 0.05;
   $("dreme_nmotifs_enable").checked = false;
   $("dreme_nmotifs").value = 10;
@@ -177,9 +168,6 @@ function centrimo_changed() {
 }
 
 function centrimo_reset(evt) {
-  stop_evt(evt);
-  if (!centrimo_changed()) return;
-  if (!confirm("Reset the CentriMo options to the defaults?")) return;
   $("centrimo_score").value = 5;
   $("centrimo_maxreg_enable").checked = false;
   $("centrimo_maxreg").value = 200;

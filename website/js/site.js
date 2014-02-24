@@ -936,6 +936,19 @@ function more_opts_key(evt, node, fn_changed) {
 }
 
 /*
+ * more_opts_reset
+ *
+ * Prompts the user and resets the options if requested.
+ */
+function more_opts_reset(evt, node, title, fn_changed, fn_reset) {
+  stop_evt(evt);
+  if (!fn_changed()) return;
+  if (!confirm("Reset the " + title + " to the defaults?")) return;
+  fn_reset();
+  toggle_class(node, 'modified', false);
+}
+
+/*
  * num_key
  *
  * Limits input to numbers and various control characters such as 

@@ -52,9 +52,6 @@ function options_changed() {
 }
 
 function options_reset(evt) {
-  stop_evt(evt);
-  if (!options_changed()) return;
-  if (!confirm("Reset the advanced options to the defaults?")) return;
   if (background != null) background.reset();
   $("norc").checked = false;
   $("minw").value = 6;

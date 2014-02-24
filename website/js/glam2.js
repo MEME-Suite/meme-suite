@@ -27,9 +27,6 @@ function options_changed() {
 }
 
 function options_reset(evt) {
-  stop_evt(evt);
-  if (!options_changed()) return;
-  if (!confirm("Reset the advanced options to the defaults?")) return;
   $("min_seqs").value = 2;
   $("initial_cols").value = 20;
   $("min_cols").value = 2;
