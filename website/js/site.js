@@ -949,18 +949,51 @@ function more_opts_reset(evt, node, title, fn_changed, fn_reset) {
 }
 
 /*
- * num_key
+ * int_key
  *
  * Limits input to numbers and various control characters such as 
  * enter, backspace and delete.
  */
+function int_key(evt) {
+  evt = evt || window.event;
+  var code = evt.keyCode;
+  var keychar = String.fromCharCode(evt.which || evt.keyCode);
+  var numre = /[0-9]/;
+  // only allow 0-9 and various control characters
+  if (code != 8 && // backspace
+      code != 9 && // tab
+      code != 13 && // enter
+      code != 37 && // left arrow
+      code != 38 && // up arrow
+      code != 39 && // right arrow
+      code != 40 && // down arrow
+      code != 46 && // delete
+      !numre.test(keychar)) {
+    evt.preventDefault();
+  }
+}
+
+/*
+ * num_key
+ *
+ * Limits input to numbers, decimal, e and various control characters such as 
+ * enter, backspace and delete.
+ */
 function num_key(evt) {
   evt = evt || window.event;
-  var code = (evt.keyCode ? evt.keyCode : evt.which);
-  var keychar = String.fromCharCode(code);
-  var numre = /\d/;
-  // only allow 0-9 and various control characters (Enter, backspace, delete, tab)
-  if (code != 8 && code != 9 && code != 13 && code != 46 && !numre.test(keychar)) {
+  var code = evt.keyCode;
+  var keychar = String.fromCharCode(evt.which || evt.keyCode);
+  var numre = /[0-9\-\.eE]/;
+  // only allow 0-9, - and various control characters
+  if (code != 8 && // backspace
+      code != 9 && // tab
+      code != 13 && // enter
+      code != 37 && // left arrow
+      code != 38 && // up arrow
+      code != 39 && // right arrow
+      code != 40 && // down arrow
+      code != 46 && // delete
+      !numre.test(keychar)) {
     evt.preventDefault();
   }
 }
@@ -1244,6 +1277,15 @@ function setup_intonly() {
   var targets, i;
   targets = document.querySelectorAll("input.intonly");
   for (i = 0; i < targets.length; i++) {
+    targets[i].addEventListener("keypress", int_key, false); 
+  }
+}
+
+function setup_numonly() {
+  "use strict";
+  var targets, i;
+  targets = document.querySelectorAll("input.numonly");
+  for (i = 0; i < targets.length; i++) {
     targets[i].addEventListener("keypress", num_key, false); 
   }
 }
@@ -1256,5 +1298,6 @@ function setup_intonly() {
     setup_help();
     setup_enabopt();
     setup_intonly();
+    setup_numonly();
   }, false);
 })();
