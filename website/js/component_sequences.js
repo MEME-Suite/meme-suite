@@ -194,11 +194,13 @@ var SequenceInput = function(container, options) {
     },false);
   }
   // detect form resets and reset properly
-  this.source.form.addEventListener("reset", function() {
-    window.setTimeout(function () {
-      me.reset();
-    }, 50);
-  }, false);
+  if (this.source.form != null) {
+    this.source.form.addEventListener("reset", function() {
+      window.setTimeout(function () {
+        me.reset();
+      }, 50);
+    }, false);
+  }
 };
 
 SequenceInput.prototype.check = function(restrict_alphabets) {
