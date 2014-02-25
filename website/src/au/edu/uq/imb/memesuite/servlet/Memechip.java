@@ -250,7 +250,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     data.background = background.getBfile(backgroundName, request, feedback);
     // get the MEME options
     data.memeOptMode = paramChoice(request, "meme_dist", "zoops", "oops", "anr");
-    data.memeOptNMotifs = paramInteger(feedback, "MEME number of motifs", request, "meme_nmotifs", 1, null, 3);
+    data.memeOptNMotifs = paramInteger(feedback, "MEME number of motifs", request, "meme_nmotifs", 0, null, 3);
     data.memeOptMinW = paramInteger(feedback, "MEME minimum motif width", request, "meme_minw", 2, 300, 6);
     data.memeOptMaxW = paramInteger(feedback, "MEME maximum motif width", request, "meme_maxw", 2, 300, 30);
     if (data.memeOptMinW > data.memeOptMaxW) {

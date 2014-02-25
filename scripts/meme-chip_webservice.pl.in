@@ -261,7 +261,7 @@ foreach my $db (@motifs) {
 push(@args, '-meme-mod', $meme_mod) if $meme_mod;
 push(@args, '-meme-minw', $meme_minw) if $meme_minw;
 push(@args, '-meme-maxw', $meme_maxw) if $meme_maxw;
-push(@args, '-meme-nmotifs', $meme_nmotifs) if $meme_nmotifs;
+push(@args, '-meme-nmotifs', $meme_nmotifs) if defined($meme_nmotifs);
 push(@args, '-meme-minsites', $meme_minsites) if $meme_minsites;
 push(@args, '-meme-maxsites', $meme_maxsites) if $meme_maxsites;
 push(@args, '-meme-pal') if $meme_pal;

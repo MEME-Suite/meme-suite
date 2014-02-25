@@ -1,124 +1,71 @@
 
-function register_component(name, component) {
+var sequences = null;
+var motifs = null;
+var background = null;
 
-}
-
-function adv_check() {
-  return true;
-}
-
-function meme_check() {
-  var dist = $("meme_dist");
-  var nmotifs = +($('meme_nmotifs').value);
-  var minwidth = +($('meme_minw').value);
-  var maxwidth = +($('meme_maxw').value);
-  var sites_enabled = (dist.options[dist.selectedIndex].value !== "oops");
-  var minsites_enabled = $('meme_minsites_enable').checked;
-  var minsites = +($('meme_minsites').value);
-  var maxsites_enabled = $('meme_maxsites_enable').checked;
-  var maxsites = +($('meme_maxsites').value);
-  if (typeof nmotifs !== "number" || isNaN(nmotifs) || nmotifs < 1) {
-    alert('Please input a whole number \u2265 1 for the MEME motif count. ' +
-        'A typical value would be 3.\n');
-    return false;
+function register_component(id, element, controler) {
+  "use strict";
+  if (id == "sequences") {
+    sequences = controler;
+  } else if (id == "motifs") {
+    motifs = controler;
+  } else if (id == "background") {
+    background = controler;
   }
-  if (typeof minwidth !== "number" || isNaN(minwidth) || minwidth < 2) {
-    alert('Please input a whole number \u2265 2 for the MEME motif ' +
-        'minimum width. A typical value would be 6.\n');
-    return false;
-  }
-  if (typeof maxwidth !== "number" || isNaN(maxwidth) || maxwidth < 2 || maxwidth > 300) {
-    alert('Please input a whole number \u2265 2 and \u2264 300 for '+
-        'the MEME motif maximum width. A typical value would be 30.\n');
-    return false;
-  }
-  if (minwidth > maxwidth) {
-    alert('Please select MEME minimum and maximum motif widths where the ' +
-        'minimum width is smaller or equal to the maximum width.\n');
-    return false;
-  }
-  if (sites_enabled) {
-    if (minsites_enabled) {
-      if (typeof minsites !== "number" || isNaN(minsites) || minsites < 2) {
-        alert('Please input a whole number \u2265 2 for the MEME motif ' +
-            'minimum sites.');
-        return false;
-      }
-    } else {// set to minimum for range test
-      minsites = 2;
-    }
-    if (maxsites_enabled) {
-      if (typeof maxsites !== "number" || isNaN(maxsites) || maxsites < 2 || maxsites > 600) {
-        alert('Please input a whole number \u2265 2 and \u2264 600 for the ' +
-            'MEME motif maximum sites.\n');
-        return false;
-      }
-    } else {
-      maxsites = 600;
-    }
-    if (minsites > maxsites) {
-      alert('Please select MEME minimum and maximum motif sites where the ' +
-          'minimum sites is smaller or equal to the maximum sites.\n');
-      return false;
-    }
-  }
-
-  return true;
-}
-
-function dreme_check() {
-  var evalue = +($('dreme_ethresh').value);
-  var nmotifs_enabled = $('dreme_nmotifs_enable').checked;
-  var nmotifs = +($('dreme_nmotifs').value)
-  if (typeof evalue !== "number" || isNaN(evalue) || evalue <= 0) {
-    alert('Please input a number > 0 for the DREME E-value threshold. ' +
-        'A typical value would be "0.05" (without the quotes).\n');
-    return false;
-  }
-  if (nmotifs_enabled && (typeof nmotifs !== "number" || isNaN(nmotifs) || nmotifs < 1)) {
-    alert('Please input a whole number \u2265 1 for the DREME motif count. ' +
-        'A typical value would be 10.\n');
-    return false;
-  }
-  return true;
-}
-
-function centrimo_check() {
-  var score = +($('centrimo_score').value);
-  var maxreg_enabled = $('centrimo_maxreg_enable').checked;
-  var maxreg = +($('centrimo_maxreg').value);
-  var evalue = +($('centrimo_ethresh').value);
-  if (typeof score !== "number" || isNaN(score)) {
-    alert('Please input a number for the CentriMo minimum site score. ' +
-        'A typical value would be 5.\n');
-    return false;
-  }
-  if (maxreg_enabled && (typeof maxreg !== "number" || isNaN(maxreg) || maxreg < 1)) {
-    alert('Please input a whole number \u2265 1 for the CentriMo maximum central window size.\n');
-    return false;
-  }
-  if (typeof evalue !== "number" || isNaN(evalue) || evalue <= 0) {
-    alert('Please input a number > 0 for the CentriMo central enrichment E-value threshold.\n');
-    return false;
-  }
-  return true;
 }
 
 function check() {
-  return adv_check() && meme_check() && dreme_check() && centrimo_check();
+  "use strict";
+  var alphabet;
+  if (sequences != null) {
+    if (!sequences.check()) return false;
+    alphabet = sequences.get_alphabet();
+  } else {
+    alphabet = AlphType.DNA | AlphType.RNA | AlphType.PROTEIN;
+  }
+  if (motifs != null) {
+    if (!motifs.check(alphabet)) return false;
+  }
+  if (!check_job_details()) return false;
+  return (general_check(alphabet) && meme_check(alphabet) && 
+      dreme_check(alphabet) && centrimo_check(alphabet));
 }
 
-function adv_changed() {
+function general_check(alphabet) {
+  "use strict";
+  if (background != null && !background.check(alphabet)) return false;
+  return true;
+}
+
+function general_changed() {
+  "use strict";
+  if (background != null && background.changed()) return true;
   if ($("norc").checked) return true;
   if ($("norand").checked) return true;
   return false;
 }
 
-function adv_reset(evt) {
+function general_reset(evt) {
+  "use strict";
+  if (background != null) background.reset();
   $("norc").checked = false;
+  $("norand").checked = false;
+}
+
+function meme_check(alphabet) {
+  "use strict";
+  if (!check_int_value("MEME number of motifs", "meme_nmotifs", 0, null, 3)) return false;
+  if (!check_int_range("MEME minimum motif width", "meme_minw", 6,
+        "MEME maximum motif width", "meme_maxw", 30, 2, 300)) return false;
+  if ($("meme_dist").value !== "oops") {
+    if (!check_int_range("MEME minimum sites", "meme_minsites", 2,
+          "MEME maximum sites", "meme_maxsites", 600, 2, 600)) return false;
+  }
+  return true;
 }
 
 function meme_changed() {
+  "use strict";
   var dist = $("meme_dist");
   if (dist.options[dist.selectedIndex].value != "zoops") return true;
   if (!/^\s*3\s*$/.test($("meme_nmotifs").value)) return true;
@@ -131,6 +78,7 @@ function meme_changed() {
 }
 
 function meme_reset(evt) {
+  "use strict";
   $("meme_dist").value = "zoops";
   $("meme_nmotifs").value = 3;
   $("meme_minw").value = 6;
@@ -145,20 +93,38 @@ function meme_reset(evt) {
   $("meme_pal").checked = false;
 }
 
+function dreme_check(alphabet) {
+  "use strict";
+  if (!check_num_value("DREME E-value threshold", "dreme_ethresh", 0, 1, 0.05)) return false;
+  if (!check_int_value("DREME motif count", "dreme_nmotifs", 0, null, 10)) return false;
+  return true;
+}
+
 function dreme_changed() {
+  "use strict";
   if (!/^\s*0\.05\s*$/.test($("dreme_ethresh").value)) return true;
   if ($("dreme_nmotifs_enable").checked) return true;
   return false;
 }
 
 function dreme_reset(evt) {
+  "use strict";
   $("dreme_ethresh").value = 0.05;
   $("dreme_nmotifs_enable").checked = false;
   $("dreme_nmotifs").value = 10;
   $("dreme_nmotifs").disabled = true;
 }
 
+function centrimo_check(alphabet) {
+  "use strict";
+  if (!check_num_value("CentriMo minimum site score", "centrimo_score", null, null, 5)) return false;
+  if (!check_int_value("CentriMo maximum region width", "centrimo_maxreg", 1, null, 200)) return false;
+  if (!check_num_value("CentriMo E-value threshold", "centrimo_ethresh", 0, null, 10)) return false;
+  return true;
+}
+
 function centrimo_changed() {
+  "use strict";
   if (!/^\s*5\s*$/.test($("centrimo_score").value)) return true;
   if ($("centrimo_maxreg_enable").checked) return true;
   if (!/^\s*10\s*$/.test($("centrimo_ethresh").value)) return true;
@@ -168,6 +134,7 @@ function centrimo_changed() {
 }
 
 function centrimo_reset(evt) {
+  "use strict";
   $("centrimo_score").value = 5;
   $("centrimo_maxreg_enable").checked = false;
   $("centrimo_maxreg").value = 200;
@@ -177,11 +144,33 @@ function centrimo_reset(evt) {
   $("centrimo_store_ids").checked = true;
 }
 
+function fix_reset() {
+  "use strict";
+  on_ch_dist();
+}
+
+function on_form_submit(evt) {
+  "use strict";
+  if (!check()) {
+    evt.preventDefault();
+  }
+}
+
+function on_form_reset(evt) {
+  "use strict";
+  window.setTimeout(function(evt) {
+    "use strict";
+    fix_reset();
+  }, 50);
+}
+
 function on_ch_dist() {
+  "use strict";
   $("meme_sites").style.display = ($('meme_dist').value == 'oops' ? 'none' : 'block');
 }
 
 function on_ch_norc() {
+  "use strict";
   var norc = $("norc").checked;
   var centrimo_local = $("centrimo_local").checked;
   if (norc && !centrimo_local) {
@@ -192,17 +181,24 @@ function on_ch_norc() {
   }
 }
 
+function on_load() {
+  "use strict";
+  // setup norc action
+  $("norc").addEventListener("click", on_ch_norc, false);
+  // setup meme dist
+  on_ch_dist();
+  $("meme_dist").addEventListener("change", on_ch_dist, false);
+  // add listener to the form to check the fields before submit
+  $("memechip_form").addEventListener("submit", on_form_submit, false);
+  $("memechip_form").addEventListener("reset", on_form_reset, false);
+}
+
 // anon function to avoid polluting global scope
 (function() {
   "use strict";
   window.addEventListener("load", function load(evt) {
     "use strict";
     window.removeEventListener("load", load, false);
-    // setup norc action
-    $("norc").addEventListener("click", on_ch_norc, false);
-    // setup meme dist
-    on_ch_dist();
-    $("meme_dist").addEventListener("change", on_ch_dist, false);
-
+    on_load();
   }, false);
 })();
