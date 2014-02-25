@@ -159,6 +159,7 @@ public class ComponentMotifs extends PageComponent {
     JsonWr jsonWr = new JsonWr(buf, 18);
     try {
       jsonWr.start();
+      jsonWr.property("field", fieldName);
       jsonWr.property("alphabets");
       jsonWr.startObject();
       for (Alphabet alphabet : this.alphabets)

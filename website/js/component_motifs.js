@@ -22,7 +22,6 @@ var MotifInput = function(container, options) {
   this.file_parser = null;
   this.file_motifs = [];
   this.file_meta = null;
-  this.file_warning = false;
   this.file_error = false;
   // embed parsing related stuff
   this.embed_motifs = [];
@@ -110,10 +109,124 @@ var MotifInput = function(container, options) {
   this.text_div.addEventListener("mouseover", function(e) { me._text_mouseover(e); }, false);
   // hide the logo popup when mouse is not over the text box
   this.text_div.addEventListener("mouseout", function (e) { me._text_mouseout(e); }, false);
+  // detect form resets and reset properly
+  if (this.source.form != null) {
+    this.source.form.addEventListener("reset", function() {
+      window.setTimeout(function () {
+        me.reset();
+      }, 50);
+    }, false);
+  }
 };
 
-MotifInput.prototype.check = function() {
-  return true; //TODO check
+MotifInput.prototype.check = function(restrict_alphabets) {
+  "use strict";
+  var source, i, j, tmotif, exists, warnings, errors, alphabet;
+  source = this.source.value;
+  warnings = false;
+  errors = false;
+  alphabet = AlphType.UNKNOWN;
+  if (source == "text") {
+    exists = /\S/.test(this.text_area.value);
+    // check for problems
+    for (i = 0; i < this.text_motifs.length; i++) {
+      tmotif = this.text_motifs[i];
+      for (j = 0; j < tmotif.tokens.length; j++) {
+        if ((tmotif.tokens[j].type & SimpleMotifTokEn.ERROR) != 0) {
+          errors = true;
+        } else if ((tmotif.tokens[j].type & SimpleMotifTokEn.WARN) != 0) {
+          warnings = true;
+        }
+      }
+    }
+    alphabet = AlphUtil.from_name(this.text_alphabet.value);
+  } else if (source == "file") {
+    exists = this.file_input.value.length > 0;
+    errors = this.file_error;
+    if (this.file_meta != null) alphabet = this.file_meta["alphabet"];
+  } else if (source == "embed") {
+    exists = true;
+    errors = this.embed_error;
+    if (this.embed_meta != null) alphabet = this.embed_meta["alphabet"];
+  } else {// db
+    exists = true;
+    alphabet = this.db_alphabet;
+  }
+  if (!exists) {
+    alert("Please input " + this.options.field + ".");
+    return false;
+  }
+  if (errors) {
+    alert("Please correct errors in the " + this.options.field + ".");
+    return false;
+  }
+  if (warnings) {
+    if (!confirm("There are warnings for the " + this.options.field + ". Continue anyway?")) {
+      return false;
+    }
+  }
+  if (typeof restrict_alphabets == "number") {
+    if ((alphabet & restrict_alphabets) == 0) {
+      if (!confirm("The " + this.options.field + 
+            " appear to use a different alphabet to other inputs. " +
+            "Continue anyway?")) {
+        return false;
+      }
+    }
+  }
+  return true;
+};
+
+MotifInput.prototype.changed = function() {
+  "use strict";
+  var source;
+  if (!this.source.options[this.source.selectedIndex].defaultSelected) return true;
+  source = this.source.value;
+  if (source == "text") {
+    if (this.text_area.value.length != 0) return true;
+  } else if (source == "file") {
+    if (this.file_input.value.length != 0) return true;
+  }
+  return false;
+};
+
+MotifInput.prototype.reset = function() {
+  "use strict";
+  var i, opt;
+  // stop actions in progress
+  if (this.file_parser) {
+    this.file_parser.cancel();
+    this.file_parser = null;
+  }
+  if (this.update_timer != null) {
+    clearTimeout(this.update_timer);
+    this.update_timer = null;
+  }
+  // reset the text input
+  this.text_area.value = "";
+  for (i = 0; i < this.text_alphabet.options.length; i++) {
+    opt = this.text_alphabet.options[i];
+    opt.selected = opt.defaultSelected;
+  }
+  if (this.text_alphabet.options[this.text_alphabet.selectedIndex].disabled) {
+    for (i = 0; i < this.text_alphabet.options.length; i++) {
+      if (!this.text_alphabet.options[i].disabled) {
+        this.text_alphabet.options[i].selected = true;
+        break;
+      }
+    }
+  }
+  this.last_update = Date.now() - 500;
+  this._text_alphabet_update();
+  // reset the file input
+  this.file_input.value = "";
+  this._file_update();
+  // reset the selected source option
+  for (i = 0; i < this.source.options.length; i++) {
+    opt = this.source.options[i];
+    opt.selected = opt.defaultSelected;
+  }
+  this._source_update();
 };
 
 /*
@@ -250,7 +363,6 @@ MotifInput.prototype._file_error = function (is_error, message, reasons) {
     }
     cell.appendChild(ul);
   }
-  this.file_warning = true;
   this.file_error |= is_error;
   if (this.file_error) {
     substitute_classes(this.file_surround, ["good", "warning"], ["error"]);
@@ -264,7 +376,6 @@ MotifInput.prototype._file_begin = function (size) {
   substitute_classes(this.file_surround, ["warning", "error"], ["good"]);
   this.file_indicator.style.width = "0%";
   this.file_popup.innerHTML = "";
-  this.file_warning = false;
   this.file_error = false;
   if (typeof this.options["max_size"] === "number" && size > this.options["max_size"]) {
     this._file_error(true, "The file is larger than the maximum accepted size.",
@@ -277,7 +388,7 @@ MotifInput.prototype._file_end = function () {
   var i, ul, li, me;
   me = this;
   this.file_indicator.style.width = "100%";
-  if (!(this.file_warning || this.file_error)) substitute_classes(this.file_surround, ["good"], []);
+  if (!(this.file_error)) substitute_classes(this.file_surround, ["good"], []);
   if (this.source.value == "file") {
     this.container.dispatchEvent(new CustomEvent("motifs_loaded", {detail: {controler: me}}));
   }
@@ -470,6 +581,18 @@ MotifInput.prototype._source_update = function() {
   var source, match, classes;
   classes = this.container.className;
   source = this.source.value;
+  // disable things to avoid sending data that is not needed
+  this.text_hin.disabled = true;
+  this.file_input.disabled = true;
+  if (this.embed_hin != null) this.embed_hin.disabled = true;
+  if (source == "text") {
+    this.text_hin.disabled = false;
+  } else if (source == "file") {
+    this.file_input.disabled = false;
+  } else if (source == "embed") {
+    if (this.embed_hin != null) this.embed_hin.disabled = false;
+  }
+  // hide/show things
   if (/^(text|file|embed)$/.test(source)) {
     this.container.className = classes.replace(/(text|file|embed|db)/, this.source.value);
   } else { // db
