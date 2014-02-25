@@ -1829,6 +1829,7 @@ MotifParser.prototype.get_errors = function () {
     if (parsers[i].parser_rating() <= 1) continue;
     if (parsers[i].parser_rating() > best_rating) {
       messages = parsers[i].get_errors();
+      best_rating = parsers[i].parser_rating();
     }
   }
   if (this.motif_count == 0) {
