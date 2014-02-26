@@ -427,6 +427,7 @@ SequenceInput.prototype._load_listings = function(category_id) {
   // so we can access in the inner function
   self = this;
   list = this.db_listing;
+  optgroup = list.getElementsByTagName("optgroup")[0];
   this._clear_select(list);
   // now send the request
   url = "../db/sequences?category=" + category_id;
@@ -459,7 +460,7 @@ SequenceInput.prototype._load_versions = function(listing_id) {
   var request, url, i, list, optgroup;
   // so we can access in the inner function
   list = this.db_version;
-  // disable until update completes
+  optgroup = list.getElementsByTagName("optgroup")[0];
   this._clear_select(list);
   // now send the request
   url = "../db/sequences?listing=" + listing_id;
@@ -477,7 +478,7 @@ SequenceInput.prototype._load_versions = function(listing_id) {
       alphabets = version.getAttribute("a"); // Bitset where DNA = 1, RNA = 2, PROTEIN = 4
       opt = new Option(name, id);
       opt.setAttribute("data-alphabets", alphabets);
-      optgroup.appendChild();
+      optgroup.appendChild(opt);
     }
     // re-enable the list
     list.disabled = false;
