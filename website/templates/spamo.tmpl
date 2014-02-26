@@ -6,7 +6,6 @@
     <link rel="shortcut icon" type="image/x-icon" href="../doc/images/memesuite_icon.ico">
     <link rel="icon" type="image/png" href="../doc/images/memesuite_icon.png">
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css" />
-    <link href="../css/fasta-debug.css" rel="stylesheet" type="text/css" />
     <link href="../css/component_motifs.css" rel="stylesheet" type="text/css">
     <link href="../css/component_sequences.css" rel="stylesheet" type="text/css">
     <script src="../doc/js/menu-path.js"></script>
@@ -46,7 +45,7 @@
     </div>
 
     <div class="pop_content" style="display:none" id="pop_secondaries">
-      <p></p>
+      <p>Input motifs that you might expect to find near the primary motif.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -87,7 +86,8 @@
       <!--{/blurb}-->
       </p>
       <!--{/header}-->
-      <form enctype="multipart/form-data" accept-charset="utf-8" method="POST" action="spamo">
+      <form enctype="multipart/form-data" accept-charset="utf-8"
+      method="POST" action="spamo" id="spamo_form">
         <fieldset>
           <legend>Data Submission Form</legend>
           <p class="meme">Discover enriched spacings between motifs.</p> 
@@ -97,23 +97,28 @@
           <!--{subtitle}-->Enter repeat-masked DNA sequences in which you want to analyse motif spacings<!--{/subtitle}-->
           <!--{default}-->FILE<!--{/default}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
+          <!--{register}-->register_component<!--{/register}-->
           <!--{/sequences}-->
           
           <!--{primary}-->
           <!--{prefix}-->primary<!--{/prefix}-->
+          <!--{description}-->primary motif<!--{/description}-->
           <!--{title}-->Input the primary motif<!--{/title}-->
           <!--{subtitle}-->Enter a motif to use as the primary<!--{/subtitle}-->
           <!--{default}-->FILE<!--{/default}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
+          <!--{register}-->register_component<!--{/register}-->
           <!--{/primary}-->
 
           <!--{secondaries}-->
           <!--{prefix}-->secondaries<!--{/prefix}-->
+          <!--{description}-->secondary motifs<!--{/description}-->
           <!--{title}-->Input the secondary motifs<!--{/title}-->
           <!--{subtitle}-->Enter motifs to find relative to the primary<!--{/subtitle}-->
           <!--{default}-->DATABASE<!--{/default}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{enable_db/}-->
+          <!--{register}-->register_component<!--{/register}-->
           <!--{/secondaries}-->
 
           <!--{job_details/}-->
