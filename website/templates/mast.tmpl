@@ -6,7 +6,6 @@
     <link rel="shortcut icon" type="image/x-icon" href="../doc/images/memesuite_icon.ico">
     <link rel="icon" type="image/png" href="../doc/images/memesuite_icon.png">
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css" />
-    <link href="../css/fasta-debug.css" rel="stylesheet" type="text/css" />
     <link href="../css/component_motifs.css" rel="stylesheet" type="text/css">
     <link href="../css/component_sequences.css" rel="stylesheet" type="text/css">
     <script src="../doc/js/menu-path.js"></script>
@@ -29,6 +28,12 @@
     </div>
     <div class="pop_content" id="pop_sequences">
       <p>Information about the sequence field would be displayed here.</p><!-- TODO FIXME -->
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_translate_dna">
+      <p>Select this option if you have protein motifs but DNA sequences.
+      The DNA sequences will be translated on the fly to protein at each frame
+      for comparison with the motifs.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_seq_evalue">
@@ -123,7 +128,8 @@
       <!--{/blurb}-->
       </p>
       <!--{/header}-->
-      <form enctype="multipart/form-data" accept-charset="utf-8" method="POST" action="mast">
+      <form enctype="multipart/form-data" accept-charset="utf-8"
+      method="POST" action="mast" id="mast_form">
         <fieldset>
           <legend>Data Submission Form</legend>
           <p class="meme">Find sequences that match a group of motifs.</p> 
@@ -133,10 +139,9 @@
           <!--{title}-->Input the motifs<!--{/title}--><br>
           <!--{subtitle}-->Enter motifs you wish to find<!--{/subtitle}--><br>
           <!--{default}-->FILE<!--{/default}-->
+          <!--{register}-->register_component<!--{/register}-->
           <hr>
           <!--{/motifs}-->
-
-          <!-- TODO FIXME search DNA with protein motifs -->
 
           <!--{sequences}-->
           <!--{prefix}-->sequences<!--{/prefix}--><br>
@@ -144,6 +149,7 @@
           <!--{subtitle}-->Enter sequences in which you want to find motifs<!--{/subtitle}--><br>
           <!--{default}-->DATABASE<!--{/default}--><br>
           <!--{enable_db/}-->
+          <!--{register}-->register_component<!--{/register}-->
           <hr>
           <!--{/sequences}-->
 
@@ -154,26 +160,32 @@
               <!-- strand handling -->
               <h3 class="meme">Reverse-complement strand handling</h3>
               <label for="strands">RC strand handing:</label>
-              <select name="strands" id="strands">
+              <select class="meme" name="strands" id="strands">
                 <option value="combine">combine with given strand</option>
                 <option value="separate">treat as separate sequence</option>
                 <option value="ignore">none</option>
               </select>
               <div class="help" data-topic="pop_strands"></div>
 
+              <!-- translation of DNA sequences for seaching by protein motifs -->
+              <h3 class="meme">Translate DNA sequences to protein?</h3>
+              <input type="checkbox" value="1" name="translate_dna" id="translate_dna">
+              <label for="translate_dna">Search DNA sequences with protein motifs?</label>
+              <div class="help" data-topic="pop_translate_dna"></div>
+
               <!-- output sequence display E-value threshold -->
               <h3 class="meme">Set a sequence display threshold</h3>
               <label for="seq_evalue">Sequence <i>E</i>-value &le;</label>
-              <input class="meme" type="number" id="seq_evalue"
-                  name="seq_evalue" size="5" value="10" min="0" step="any">
+              <input class="meme numonly" type="number" id="seq_evalue"
+              name="seq_evalue" value="10" step="any" min="0" size="5">
               <div class="help" data-topic="pop_seq_evalue"></div>
               
               <!-- Use individual sequence composition in p/E-value calculation -->
               <h3 class="meme">Use individual sequence composition</h3>
               <input type="checkbox" value="1" name="use_seq_comp"
-                  id="use_seq_comp">
-              <label for="use_seq_comp">Use individual sequence composition in
-              <i>E</i>- and <i>p</i>-value calculation?</label>
+              id="use_seq_comp">
+              <label for="use_seq_comp">Use per sequence composition in
+              significance calculation?</label>
               <div class="help" data-topic="pop_seq_comp"></div>
 
               <!-- Scale motif display threshold -->
@@ -187,10 +199,10 @@
               <h3 class="meme">Filter motifs by <i>E</i>-value threshold</h3>
               <span class="enabopt">
               <input type="checkbox" value="1" name="motif_evalue_enable"
-                  id="motif_evalue_enable">
+              id="motif_evalue_enable">
               <label for="motif_evalue">Motif <i>E</i>-value &le;</label>
-              <input class="meme" type="number" id="motif_evalue"
-                  name="seq_evalue" size="5" value="0.05" min="0" step="any">
+              <input class="meme numonly" type="number" id="motif_evalue"
+              name="motif_evalue" value="0.05" step="any" min="0" size="5">
               <div class="help" data-topic="pop_motif_evalue"></div>
               </span>
 

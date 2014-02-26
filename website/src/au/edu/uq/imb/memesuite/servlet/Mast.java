@@ -36,12 +36,24 @@ public class Mast extends SubmitJob<Mast.Data> {
     public String description;
     public MotifDataSource motifs;
     public SequenceInfo sequences;
+    public String strands;
+    public boolean translateDNA;
+    public boolean useSeqComp;
+    public boolean scaleM;
+    public double seqEvalue;
+    public Double motifEvalue;
 
     @Override
     public void outputJson(JsonWr out) throws IOException {
       out.startObject();
       out.property("motifs", motifs);
       out.property("sequences", sequences);
+      out.property("translate_dna", translateDNA);
+      out.property("strands", strands);
+      out.property("use_seq_comp", useSeqComp);
+      out.property("scale_m", scaleM);
+      out.property("seq_evalue", seqEvalue);
+      out.property("motif_evalue", motifEvalue);
       out.endObject();
     }
 
@@ -75,6 +87,13 @@ public class Mast extends SubmitJob<Mast.Data> {
   
   
       StringBuilder args = new StringBuilder();
+      if (translateDNA) addArgs(args, "-dna");
+      if (scaleM) addArgs(args, "-seqp");
+      if (useSeqComp) addArgs(args, "-comp");
+      if (strands.equals("separate")) addArgs(args, "-sep");
+      if (strands.equals("ignore")) addArgs(args, "-norc");
+      addArgs(args, "-ev", seqEvalue);
+      if (motifEvalue != null) addArgs(args, "-mev", motifEvalue);
       if (sequences instanceof SequenceDB) {
         addArgs(args, "-df", escapeOpal(((SequenceDB) sequences).getSequenceName()));
       } else {
@@ -161,15 +180,40 @@ public class Mast extends SubmitJob<Mast.Data> {
     namer.createName("description");
     namer.createName("address_file");
     Data data = new Data();
+    // translate dna
+    data.translateDNA = WebUtils.paramBool(request, "translate_dna");
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);
     data.description = jobDetails.getDescription(request);
     // get the motifs
     data.motifs =  (MotifDataSource)motifs.getMotifs(motifsName, request, feedback);
-    if (data.motifs != null) alpha = EnumSet.of(data.motifs.getAlphabet());
+    if (data.motifs != null) {
+      if (data.translateDNA) {
+        if (data.motifs.getAlphabet() != Alphabet.PROTEIN) {
+          feedback.whine("The translate DNA option is set so protein motifs were expected.");
+        }
+        alpha = EnumSet.of(Alphabet.DNA, Alphabet.RNA);
+      } else {
+        alpha = EnumSet.of(data.motifs.getAlphabet());
+      }
+    }
     // get the sequences
     data.sequences = sequences.getSequences(alpha, sequencesName, request, feedback);
-
+    // Options
+    // strand handling
+    data.strands = WebUtils.paramChoice(request, "strands", "combine", "separate", "ignore");
+    // sequence E-value
+    data.seqEvalue = WebUtils.paramNumber(feedback, "sequence E-value", request, "seq_evalue", 0.0, null, 10.0);
+    // use sequence composition
+    data.useSeqComp = WebUtils.paramBool(request, "use_seq_comp");
+    // scale motif display threshold
+    data.scaleM = WebUtils.paramBool(request, "scale_m");
+    // filter motifs by E-value
+    if (WebUtils.paramBool(request, "motif_evalue_enable")) {
+      data.motifEvalue = WebUtils.paramNumber(feedback, "motif E-value", request, "motif_evalue", 0.0, null, 0.05);
+    } else {
+      data.motifEvalue = null;
+    }
     return data;
   }
 }

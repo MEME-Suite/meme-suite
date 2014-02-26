@@ -165,13 +165,13 @@ MotifInput.prototype.check = function(restrict_alphabets) {
       return false;
     }
   }
-  if (typeof restrict_alphabets == "number") {
+  if (typeof restrict_alphabets == "number" && alphabet != AlphType.UNKNOWN) {
     if ((alphabet & restrict_alphabets) == 0) {
-      if (!confirm("The " + this.options.field + 
-            " appear to use a different alphabet to other inputs. " +
-            "Continue anyway?")) {
-        return false;
-      }
+      alert("The " + this.options.field + " uses the " + 
+          AlphUtil.display(alphabet) + " alphabet but to be compatibile " +
+          "with other inputs it should be " + 
+          AlphUtil.display(restrict_alphabets) + ".");
+      return false;
     }
   }
   return true;
