@@ -40,7 +40,8 @@
       <!--{/blurb}-->
       </p>
       <!--{/header}-->
-      <form enctype="multipart/form-data" accept-charset="utf-8" method="POST" action="ame">
+      <form enctype="multipart/form-data" accept-charset="utf-8"
+      method="POST" action="ame" id="ame_form">
         <fieldset>
           <legend>Data Submission Form</legend>
           <p class="meme">Find motifs that are enriched in a set of sequences.</p> 
@@ -48,9 +49,9 @@
           <!-- mode -->
           <h2 class="meme">Select the control sequences source</h2>
           <div class="subcontent">
-            <input type="radio" name="generate" id="generate_on" value="1" onclick="on_ch_generate()" checked>
+            <input type="radio" name="generate" id="generate_on" value="1" checked>
             <label for="generate_on">Use shuffled control sequences</label>
-            <input type="radio" name="generate" id="generate_off" value="0" onclick="on_ch_generate()">
+            <input type="radio" name="generate" id="generate_off" value="0">
             <label for="generate_off">Supply control sequences</label>
             <div class="help" data-topic="pop_generate"></div>
           </div>
@@ -58,29 +59,35 @@
 
           <!--{sequences}-->
           <!--{prefix}-->sequences<!--{/prefix}-->
+          <!--{description}-->sequences<!--{/description}-->
           <!--{title}-->Input the sequences<!--{/title}-->
           <!--{subtitle}-->Enter sequences in which you want to find enriched motifs<!--{/subtitle}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{default}-->FILE<!--{/default}-->
+          <!--{register}-->register_component<!--{/register}-->
           <!--{/sequences}-->
 
-          <div id="control_sequences" style="display:none">
+          <div id="control" style="display:none">
           <!--{control}-->
-          <!--{prefix}-->control<!--{/prefix}-->
+          <!--{prefix}-->control_sequences<!--{/prefix}-->
+          <!--{description}-->control sequences<!--{/description}-->
           <!--{title}-->Input the control sequences<!--{/title}-->
           <!--{subtitle}-->Enter control sequences which you want to contrast to your sequences<!--{/subtitle}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{default}-->FILE<!--{/default}-->
+          <!--{register}-->register_component<!--{/register}-->
           <!--{/control}-->
           </div>
 
           <!--{motifs}-->
           <!--{prefix}-->motifs<!--{/prefix}-->
+          <!--{description}-->motifs<!--{/description}-->
           <!--{title}-->Input the motifs<!--{/title}-->
           <!--{subtitle}-->Enter motifs you wish to test for enrichment<!--{/subtitle}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{default}-->DATABASE<!--{/default}-->
           <!--{enable_db/}-->
+          <!--{register}-->register_component<!--{/register}-->
           <!--{/motifs}-->
 
           <!--{job_details/}-->
