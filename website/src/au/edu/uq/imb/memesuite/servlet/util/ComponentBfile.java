@@ -29,7 +29,6 @@ public class ComponentBfile extends PageComponent {
   private String prefix;
   private String fieldName; // for feedback
   private String registerFn;
-  private boolean allowNRDB;
   private boolean allowHighOrderBackgrounds;
 
   public ComponentBfile(ServletContext context, HTMLTemplate info) throws ServletException {
@@ -39,7 +38,6 @@ public class ComponentBfile extends PageComponent {
     fieldName = getText(info, "description", "background");
     registerFn = getText(info, "register", "nop");
     alphabets = getEnums(info, "alphabets", Alphabet.class, EnumSet.of(Alphabet.DNA, Alphabet.PROTEIN));
-    allowNRDB = info.containsSubtemplate("enable_nrdb");
     allowHighOrderBackgrounds = info.containsSubtemplate("enable_high_order");
   }
 
@@ -48,14 +46,8 @@ public class ComponentBfile extends PageComponent {
     boolean selected = false;
     HTMLSub sub = tmplBgFile.getSubtemplate("component").toSub();
     sub.set("prefix", prefix);
-    if (allowNRDB) {
-      sub.getSub("nrdb").set("select", "selected");
-      selected = true;
-    } else {
-      sub.empty("nrdb");
-    }
     if (allowHighOrderBackgrounds) {
-      if (!selected) sub.getSub("higher_order_bg").set("select", "selected");
+      sub.getSub("higher_order_bg").set("select", "selected");
       selected = true;
     } else {
       sub.empty("higher_order_bg");
@@ -96,8 +88,6 @@ public class ComponentBfile extends PageComponent {
     if (source.equals("file")) {
       bgsrc = Background.Source.FILE;
       file = paramFile(request, prefix + "_file", name);
-    } else if (source.equals("nrdb")) {
-      bgsrc = Background.Source.NRDB;
     } else {
       try {
         switch (Integer.parseInt(source, 10)) {

@@ -28,6 +28,7 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
   private ComponentMotifs motifs;
   private ComponentSequences sequences;
   private ComponentSequences comparative;
+  private ComponentBfile background;
   private ComponentJobDetails jobDetails;
   private ComponentAdvancedOptions advBtn;
   private ComponentSubmitReset submitReset;
@@ -46,10 +47,10 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     public String strands;
     public double minScore;
     public boolean optScore;
-    public Double maxRegion;
+    public Integer maxRegion;
     public double evalueThreshold;
     public boolean storeIds;
-    public NamedFileDataSource background;
+    public Background background;
 
     @Override
     public void outputJson(JsonWr out) throws IOException {
@@ -65,7 +66,8 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
       if (maxRegion != null) out.property("maxRegion", maxRegion);
       out.property("evalueThreshold", evalueThreshold);
       out.property("storeIds", storeIds);
-      if (background != null) out.property("background", background);
+      if (background.getSource() == Background.Source.FILE)
+        out.property("background", background.getBfile());
       out.endObject();
     }
 
@@ -115,8 +117,8 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
       if (motifs instanceof MotifDataSource) {
         addArgs(args, "-upmotifs", ((MotifDataSource) motifs).getName());
       }
-      if (background != null) {
-        addArgs(args, "-bfile", background.getName());
+      if (background.getSource() == Background.Source.FILE) {
+        addArgs(args, "-bfile", background.getBfile().getName());
       }
       if (strands.equals("given")) {
         addArgs(args, "-norc");
@@ -144,7 +146,8 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
       if (motifs != null && motifs instanceof MotifDataSource)  {
         list.add((MotifDataSource) motifs);
       }
-      if (background != null) list.add(background);
+      if (background.getSource() == Background.Source.FILE)
+        list.add(background.getBfile());
       return list;
     }
   
@@ -168,10 +171,10 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
               ((MotifDataSource) motifs).getFile());
         }
       }
-      if (background != null) {
-        if (!background.getFile().delete()) {
+      if (background.getSource() == Background.Source.FILE) {
+        if (!background.getBfile().getFile().delete()) {
           logger.log(Level.WARNING, "Unable to delete temporary file " +
-              background.getFile());
+              background.getBfile().getFile());
         }
       }
     }
@@ -191,6 +194,7 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     motifs = new ComponentMotifs(context, tmplMain.getSubtemplate("motifs"));
     sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
     comparative = new ComponentSequences(context, tmplMain.getSubtemplate("comparative"));
+    background = new ComponentBfile(context, tmplMain.getSubtemplate("bfile"));
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache);
@@ -201,12 +205,13 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
   protected void displayForm(HttpServletRequest request, HttpServletResponse response) throws IOException {
     HTMLSub main = tmplMain.toSub();
     main.set("help", new HTMLSub[]{header.getHelp(), motifs.getHelp(),
-        sequences.getHelp(), jobDetails.getHelp(), advBtn.getHelp(),
-        submitReset.getHelp(), footer.getHelp()});
+        sequences.getHelp(), background.getHelp(), jobDetails.getHelp(),
+        advBtn.getHelp(), submitReset.getHelp(), footer.getHelp()});
     main.set("header", header.getComponent());
     main.set("sequences", sequences.getComponent());
     main.set("comparative", comparative.getComponent());
     main.set("motifs", motifs.getComponent());
+    main.set("bfile", background.getComponent());
     main.set("job_details", jobDetails.getComponent());
     main.set("advanced_options", advBtn.getComponent());
     main.set("submit_reset", submitReset.getComponent());
@@ -247,13 +252,13 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     data.minScore = paramNumber(feedback, "minimum score", request, "min_score", null, null, 5.0);
     data.optScore = paramBool(request, "opt_score");
     if (paramBool(request, "use_max_region")) {
-      data.maxRegion = paramNumber(feedback, "maximum region size", request, "max_region", null, null, 200.0);
+      data.maxRegion = paramInteger(feedback, "maximum region size", request, "max_region", 1, null, 200);
     } else {
       data.maxRegion = null;
     }
     data.evalueThreshold = paramNumber(feedback, "evalue threshold", request, "evalue_threshold", 0.0, null, 10.0);
     data.storeIds = paramBool(request, "store_ids");
-    data.background = paramBg(request, "background", backgroundName);
+    data.background = background.getBfile(backgroundName, request, feedback);
     return data;
   }
 }

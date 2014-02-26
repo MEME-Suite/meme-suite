@@ -6,9 +6,9 @@
     <link rel="shortcut icon" type="image/x-icon" href="../doc/images/memesuite_icon.ico">
     <link rel="icon" type="image/png" href="../doc/images/memesuite_icon.png">
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css" />
-    <link href="../css/fasta-debug.css" rel="stylesheet" type="text/css" />
     <link href="../css/component_motifs.css" rel="stylesheet" type="text/css">
     <link href="../css/component_sequences.css" rel="stylesheet" type="text/css">
+    <link href="../css/component_bfile.css" rel="stylesheet" type="text/css">
     <script src="../doc/js/menu-path.js"></script>
     <script src="../doc/js/menu.js"></script>
     <script src="../doc/js/motif_logo.js"></script>
@@ -18,14 +18,20 @@
     <!-- wicked-good-xpath library: http://code.google.com/p/wicked-good-xpath/ -->
     <script src="../js/wgxpath.install.js"></script>
     <script src="../js/motif_parser.js"></script>
+    <script src="../js/bg_parser.js"></script>
     <script src="../js/component_motifs.js"></script>
     <script src="../js/component_sequences.js"></script>
-    <script src="../js/mast.js"></script>
+    <script src="../js/component_bfile.js"></script>
     <script src="../js/centrimo.js"></script>
+    <style>
+      div.wide {
+        width: 500px;
+      }
+    </style>
   </head>
-  <body onload="on_page_show();" onpageshow="if (event.persisted) on_page_show();">
+  <body>
     <!-- Help Popups -->
-    <div class="pop_content" id="pop_local">
+    <div class="pop_content wide" id="pop_local">
       <dl>
         <dt><b>Centrally</b></dt> 
         <dd>
@@ -52,7 +58,7 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_compare">
+    <div class="pop_content wide" id="pop_compare">
       <dl>
         <dt><b>Absolute (single dataset)</b></dt>
         <dd>
@@ -124,7 +130,7 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_strands">
+    <div class="pop_content wide" id="pop_strands">
       <dl>
         <dt><b>match either strand</b></dt>
         <dd>
@@ -164,7 +170,7 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_score">
+    <div class="pop_content wide" id="pop_score">
       <dl>
       <dt><b>score &ge;</b></dt>
       <dd>
@@ -216,6 +222,7 @@
       sets of sequences matching the motifs you select.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+
     <!--{help/}-->
     <div class="content_box">
       <!--{header}-->
@@ -231,7 +238,8 @@
       <!--{/blurb}-->
       </p>
       <!--{/header}-->
-      <form enctype="multipart/form-data" accept-charset="utf-8" method="POST" action="centrimo">
+      <form enctype="multipart/form-data" accept-charset="utf-8"
+      method="POST" action="centrimo" id="centrimo_form">
         <fieldset>
           <legend>Data Submission Form</legend>
           <p class="meme">Perform local motif enrichment analysis.</p> 
@@ -250,11 +258,9 @@
           <!-- enrichment method-->
           <h2 class="meme">Select the type of enrichment to search for</h2>
           <div class="subcontent">
-            <input type="radio" class="meme" name="compare" id="compare_off"
-              value="0" onclick="update_compare()" checked>
+            <input type="radio" class="meme" name="compare" id="compare_off" value="0" checked>
             <label for="compare_off">Absolute (single dataset)</label>
-            <input type="radio" class="meme" name="compare" id="compare_on"
-              value="1" onclick="update_compare()">
+            <input type="radio" class="meme" name="compare" id="compare_on" value="1">
             <label for="compare_on">Absolute and Differential (two datasets)</label>
             <div class="help" data-topic="pop_compare"></div>
           </div>
@@ -262,31 +268,37 @@
 
           <!--{sequences}-->
           <!--{prefix}-->sequences<!--{/prefix}-->
+          <!--{description}-->sequences<!--{/description}-->
           <!--{title}-->Input the sequences<!--{/title}-->
           <!--{subtitle}-->Enter the nucleotide sequences you want to search for enriched motifs.<!--{/subtitle}-->
           <!--{default}-->FILE<!--{/default}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
+          <!--{register}-->register_component<!--{/register}-->
           <!--{/sequences}-->
 
           <!-- comparative sequences -->
           <div id="compare_sequences_area" style="display:none">
           <!--{comparative}-->
-          <!--{prefix}-->comparative<!--{/prefix}-->
+          <!--{prefix}-->control_sequences<!--{/prefix}-->
+          <!--{description}-->control sequences<!--{/description}-->
           <!--{title}-->Input the control sequences<!--{/title}-->
           <!--{subtitle}-->Enter the control sequences for differential enrichment analysis.<!--{/subtitle}-->
           <!--{default}-->FILE<!--{/default}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
+          <!--{register}-->register_component<!--{/register}-->
           <!--{/comparative}-->
           </div>
           <!-- /comparative sequences -->
 
           <!--{motifs}-->
           <!--{prefix}-->motifs<!--{/prefix}-->
+          <!--{description}-->motifs<!--{/description}-->
           <!--{title}-->Input the motifs<!--{/title}-->
           <!--{subtitle}-->Enter the motifs you wish to test for enrichment.<!--{/subtitle}-->
           <!--{default}-->DATABASE<!--{/default}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{enable_db/}-->
+          <!--{register}-->register_component<!--{/register}-->
           <!--{/motifs}-->
 
           <!--{job_details/}-->
@@ -296,18 +308,12 @@
             <!--{advanced_options/}-->
             <div>
               <h3 class="meme">Select how to treat the reverse-complement strand</h3>
-              <input class="meme" type="radio" name="strands"
-                  id="strands_both" value="both" checked>
-              <label for="strands_both">match either strand</label>
-              <input class="meme" type="radio" name="strands"
-                  id="strands_given" value="given">
-              <label for="strands_given">match given strand only</label>
-              <input class="meme" type="radio" name="strands"
-                  id="strands_both_separately" value="both_separately">
-              <label for="strands_both_separately">separately</label>
-              <input class="meme" type="radio" name="strands"
-                  id="strands_both_flip" value="both_flip">
-              <label for="strands_both_flip">reflected</label>
+              <select class="meme" name="strands" id="strands">
+                <option value="both" selected>match either strand</option>
+                <option value="given">match given strand only</option>
+                <option value="both_separately">separately</option>
+                <option value="both_flip">reflected</option>
+              </select>
               <div class="help" data-topic="pop_strands"></div>
               
               <h3 class="meme">Choose the match score threshold (bits)</h3>
@@ -320,19 +326,18 @@
               <div class="help" data-topic="pop_score"></div>
 
               <h3 class="meme">Set the maximum width of enriched regions</h3>
+              <span class="enabopt">
               <input class="meme" type="checkbox" id="use_max_region"
-                  name="use_max_region" value="1"
-                  onclick="$('max_region').disabled = !this.checked">
-              <label for="max_region" 
-                  onclick="$('use_max_region').click()">region width &le;</label>
-              <input class="meme" type="number" id="max_region"
-                  name="max_region" size="5" value="200" step="0.5"
-                  onkeypress="num_key(event)">
+              name="use_max_region" value="1">
+              <label for="max_region">region width &le;</label>
+              <input class="meme intonly" type="number" id="max_region" 
+              name="max_region" value="200" step="1" min="1" size="5">
+              </span>
               <div class="help" data-topic="pop_max_region"></div>
               
               <h3 class="meme">Set the <i>E</i>-value threshold for reporting enriched regions</h3>
               <label for="evalue_threshold"><i>E</i>-value &le;</label>
-              <input class="meme" type="number" id="evalue_threshold"
+              <input class="meme numonly" type="number" id="evalue_threshold"
                   name="evalue_threshold" size="5" value="10" min="0" step="any">
               <div class="help" data-topic="pop_evalue_threshold"></div>
               
@@ -341,12 +346,10 @@
               <label for="store_ids">Include a list of matching sequence ids</label>
               <div class="help" data-topic="pop_store_ids"></div>
 
-              <h3 class="meme">Input a custom background model</h3>
-              <label for="background">Background model:</label>
-              <input class="meme" type="file" name="background" id="background" 
-              onchange="on_ch_background()">
-              <input type="button" value="clear" onclick="$('background').value = '';">
-              <div class="help" data-topic="pop_background"></div>
+              <!--{bfile}-->
+                <!--{prefix}-->background<!--{/prefix}-->
+                <!--{register}-->register_component<!--{/register}-->
+              <!--{/bfile}-->
             </div>
           </div>
           <!--{submit_reset/}-->

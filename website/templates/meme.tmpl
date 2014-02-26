@@ -22,12 +22,15 @@
         display: inline-block;
         min-width: 12em;
       }
+      div.wide {
+        width: 500px;
+      }
     </style>
   </head>
   <body>
     <!-- Help Popups -->
     <!--{help/}-->
-    <div class="pop_content" id="pop_discr" style="width:500px">
+    <div class="pop_content wide" id="pop_discr">
       <dl>
         <dt>Normal mode</dt>
         <dd>
@@ -60,7 +63,7 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_psp" style="width:500px">
+    <div class="pop_content wide" id="pop_psp">
       <a href="javascript:help_popup(help_popup.activator, 'pop_discr')">&lt;&lt; back to discovery mode description</a>
       <p>Position-specific priors (PSPs) assign a probability that a motif
       starts at each possible location in your sequence data.  MEME uses PSPs to
@@ -71,7 +74,7 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_spaced_triples" style="width:500px">
+    <div class="pop_content wide" id="pop_spaced_triples">
       <a href="javascript:help_popup(help_popup.activator, 'pop_discr')">&lt;&lt; back to modes description</a>
       <p>Spaced triples are sub-sequences in which only the first and last
       letter (residue or amino acid for protein) and one interior letter are
@@ -118,7 +121,7 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_bfile">
+    <div class="pop_content" id="pop_background">
       <p>By default MEME will use a the letter frequencies in the primary sequence
       set to create a background model.
       Alternately, you may specify here a file containing a <a 
@@ -130,7 +133,7 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" style="width:500px" id="pop_dist">
+    <div class="pop_content wide" id="pop_dist">
       <p>This is where you tell MEME how you believe occurrences of the motifs
       are distributed among the sequences. Selecting the correct type of
       distribution improves the sensitivity and quality of the motif search.</p>
@@ -180,7 +183,7 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" style="width:500px" id="pop_sites">
+    <div class="pop_content wide" id="pop_sites">
       <p>This is the total number of sites in the primary sequence set where a single
       motif occurs. You can choose different limits for the minimum and maximum
       number of occurrences that MEME will consider. If you have prior knowledge

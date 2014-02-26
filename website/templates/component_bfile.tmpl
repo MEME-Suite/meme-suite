@@ -36,9 +36,6 @@
             <div class="bfile_input" id="${prefix}">
               <h3 class="meme">What should be used as a background?</h3>
               <select class="bfile_source meme" name="${prefix}_source">
-                <!--{nrdb}-->
-                <option value="nrdb" XXXXselectXXXX>NRDB background</option>
-                <!--{/nrdb}-->
                 <option value="0" XXXXselectXXXX>0 order background</option>
                 <!--{higher_order_bg}-->
                 <option value="1" XXXXselectXXXX>1st order background</option>
@@ -54,7 +51,7 @@
                 <input type="file" class="meme" name="${prefix}_file"/>
                 <div class="popup"></div>
               </span>
-              <div class="help" data-topic="pop_bfile"></div>
+              <div class="help" data-topic="pop_${prefix}"></div>
               <script>
                 (function() {
                   "use strict";

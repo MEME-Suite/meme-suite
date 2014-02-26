@@ -5,7 +5,6 @@ package au.edu.uq.imb.memesuite.data;
  */
 public class Background {
   public enum Source {
-    NRDB(-1),
     ORDER_0(0),
     ORDER_1(1),
     ORDER_2(2),
