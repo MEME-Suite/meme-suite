@@ -1019,11 +1019,12 @@ function check_job_details() {
  */
 function check_int_value(description, id, min, max, default_value) {
   "use strict";
-  var elem, num;
+  var elem, value, num;
   elem = $(id);
   if (elem.disabled) return true; // skip disabled elements
-  num = +(elem.value);
-  if (typeof num !== "number" || isNaN(num) || 
+  value = elem.value;
+  num = +(value);
+  if (!/^\s*\d+\s*$/.test(value) || typeof num !== "number" || isNaN(num) || 
       (num % 1 != 0) ||
       (min != null && num < min) || 
       (max != null && num > max)) {
