@@ -30,22 +30,22 @@
         <dt><b>Centrally</b></dt> 
         <dd>
           <ul>
-	    <li>Choose this mode to look for motifs that are enriched
-	    in the centers of your sequences relative to their flanks. 
+            <li>Choose this mode to look for motifs that are enriched
+            in the centers of your sequences relative to their flanks. 
             <li>This mode is appropriate for ChIP-seq and other types of data where you expect
-	    the distribution of motifs to be symmetrical around the sequence centers.
+            the distribution of motifs to be symmetrical around the sequence centers.
           </ul>
-	</dt>
-	<dt><b>Anywhere</b></dt> 
-	<dd>
+        </dt>
+        <dt><b>Anywhere</b></dt> 
+        <dd>
           <ul>
-	    <li>Choose this mode to look for motifs that are enriched in
-	    some confined (local) region along the sequences.  
+            <li>Choose this mode to look for motifs that are enriched in
+            some confined (local) region along the sequences.  
             <li>This mode is appropriate when your sequences are all aligned on a genomic 
             landmark such as transcription start sites or splice junctions and you expect that motifs may be enriched
-	    at specifc locations relative to the genomic landmark.  
+            at specifc locations relative to the genomic landmark.  
             <li>This mode can also detect centrally enriched motifs, but will have lower statistical power due
-	    to more multiple tests being performed.
+            to more multiple tests being performed.
           </ul>
         </dd>
       <dl>
@@ -57,29 +57,29 @@
         <dt><b>Absolute (single dataset)</b></dt>
         <dd>
           <ul>
-	    <li>Choose this mode if you have just one set of sequences to search for
-	    enriched motifs.
-	    <li>In this mode, CentriMo uses the binomial test 
-	    to determine if the number of sequences that have their best
-	    matches to a motif in a given region is greater than expected given
-	    that matches should be uniformly distributed along the sequence.
+            <li>Choose this mode if you have just one set of sequences to search for
+            enriched motifs.
+            <li>In this mode, CentriMo uses the binomial test 
+            to determine if the number of sequences that have their best
+            matches to a motif in a given region is greater than expected given
+            that matches should be uniformly distributed along the sequence.
           </ul>
-	</dd>
+        </dd>
         <dt><b>Absolute and Differential (two datasets)</b></dt>
         <dd>
-	  <ul>
-	    <li>Choose this mode if you would also like to find motifs that are more 
-	    locally enriched in the first set of sequences compared to the second set.
-	    <li>When you choose this mode, you will be able to view the motifs sorted by either 
-	    absolute enrichment (E-value) or by differential enrichment (Fisher E-value) via the <code>Sort</code> 
-	    menu on CentriMo's report.
-	    <li>CentriMo first determines the regions of localized enrichment in the
-	    primary set of sequences for a given motif as in <b>Absolute</b> mode, 
-	    and then it computes the <b>differential</b> enrichment of those regions.
-	    <li>For differential enrichment, CentriMo uses the Fisher exact test
-	    (FET) to determine if the number of best matches to the motif in the region
-	    in the primary sequences is surpringly higher than the number of best matches
-	    in the same region of the control sequences.  
+          <ul>
+            <li>Choose this mode if you would also like to find motifs that are more 
+            locally enriched in the first set of sequences compared to the second set.
+            <li>When you choose this mode, you will be able to view the motifs sorted by either 
+            absolute enrichment (E-value) or by differential enrichment (Fisher E-value) via the <code>Sort</code> 
+            menu on CentriMo's report.
+            <li>CentriMo first determines the regions of localized enrichment in the
+            primary set of sequences for a given motif as in <b>Absolute</b> mode, 
+            and then it computes the <b>differential</b> enrichment of those regions.
+            <li>For differential enrichment, CentriMo uses the Fisher exact test
+            (FET) to determine if the number of best matches to the motif in the region
+            in the primary sequences is surpringly higher than the number of best matches
+            in the same region of the control sequences.  
           </ul>
         </dd>
       <dl>
@@ -137,29 +137,29 @@
         <dt><b>match given strand only</b></dt>
         <dd>
           <ul>
-	    <li>Choose this mode if your sequences are RNA or if you want to
-	    CentriMo to ignore motif matches on the reverse-complement strand of DNA sequences.
-	    <li>This mode is usually appropriate with CLIP-seq and similar data.
+            <li>Choose this mode if your sequences are RNA or if you want to
+            CentriMo to ignore motif matches on the reverse-complement strand of DNA sequences.
+            <li>This mode is usually appropriate with CLIP-seq and similar data.
           </ul>
         </dd>
         <dt><b>separately</b></dt>
         <dd>
           <ul>
-	    <li>Choose this mode if you want to treat matches on the reverse-complement
+            <li>Choose this mode if you want to treat matches on the reverse-complement
             strand separately from those on the given strand.
-	    <li>This mode is is useful when your sequences have strand information,
+            <li>This mode is is useful when your sequences have strand information,
             such as when they are promoter regions.
           </ul>
         </dd>
         <dt><b>reflected</b></dt>
         <dd>
           <ul>
-	    <li>Choose this mode if you think the positions of motif matches on the reverse-complement strand should
-	    be reflected around the sequence centers.  
+            <li>Choose this mode if you think the positions of motif matches on the reverse-complement strand should
+            be reflected around the sequence centers.  
             <li>This mode is useful with ChIP-seq data for detecting the presence
             of (non-palindromic) motifs for co-factors--transcription factors other than the one that was ChIP-ed.
           </ul>
-      </dd>
+        </dd>
       </dl>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -169,21 +169,21 @@
       <dt><b>score &ge;</b></dt>
       <dd>
         <ul>
-	  <li>Increase the match score threshold if want CentriMo to ignore
-	  weaker matches to motifs, or decrease it to include them in the analysis.
-	  <li>Sequences with no match to a given motif above the match score threshold are ignored
-	  in computating that motif's enrichment.
+          <li>Increase the match score threshold if want CentriMo to ignore
+          weaker matches to motifs, or decrease it to include them in the analysis.
+          <li>Sequences with no match to a given motif above the match score threshold are ignored
+          in computating that motif's enrichment.
         </ul>
       </dd>
       <dt><b>optimize score</b></dt>
       <dd>
         <ul>
-	  <li>Select option this if you want CentriMo to find the optimal match score threshold. 
-	  <li>Independently for each motif, CentriMo will consider all thresholds 
-	  above the one given in the <b>score &ge;</b> box and will choose the one
-	  that maximizes the statistical significance of the motif's enrichment.
-	  <li>This option increases running time and can reduce statistical power
-	  due to increased multiple tests.
+          <li>Select option this if you want CentriMo to find the optimal match score threshold. 
+          <li>Independently for each motif, CentriMo will consider all thresholds 
+          above the one given in the <b>score &ge;</b> box and will choose the one
+          that maximizes the statistical significance of the motif's enrichment.
+          <li>This option increases running time and can reduce statistical power
+          due to increased multiple tests.
       </dd>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
