@@ -61,7 +61,8 @@
       <!--{/blurb}-->
       </p>
       <!--{/header}-->
-      <form enctype="multipart/form-data" accept-charset="utf-8" method="POST" action="gomo">
+      <form enctype="multipart/form-data" accept-charset="utf-8"
+      method="POST" action="gomo" id="gomo_form">
         <fieldset>
           <legend>Data Submission Form</legend>
           <p class="meme">Perform GO term association with DNA motifs.</p> 
@@ -71,6 +72,7 @@
           <!--{subtitle}-->Enter motifs you wish to find<!--{/subtitle}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{default}-->FILE<!--{/default}-->
+          <!--{register}-->register_component<!--{/register}-->
           <!--{/motifs}-->
 
           <!--{gomo_sequences}-->
@@ -87,20 +89,23 @@
               <h2 class="meme">Set the significance threshold</h2>
               <div class="subcontent">
                 <label for="threshold"><i>q</i>-value &lt;</label>
-                <input type="number" name="threshold" id="threshold" class="meme" value="0.05" min="0" max="0.5" size="4"> 
+                <input class="meme numonly" type="number" id="threshold"
+                name="threshold" value="0.05" step="any" min="0" max="0.5" size="4"> 
                 <div class="help" data-topic="pop_threshold"></div><br>
               </div>
               <!-- score shuffling rounds -->
               <h2 class="meme">Set the number of score shuffling rounds</h2>
               <div class="subcontent">
                 <label for="shuffle_rounds">rounds:</label>
-                <input type="number" name="shuffle_rounds" id="shuffle_rounds" class="meme" value="10" min="1" step="1" size="3"> 
+                <input class="meme intonly" type="number" id="shuffle_rounds"
+                name="shuffle_rounds" value="10" step="1" min="1" size="3"> 
                 <div class="help" data-topic="pop_shuffle_rounds"></div><br>
               </div>
               <!-- enable multi-genome mode -->
               <h2 class="meme">Use multiple genomes?</h2>
               <div class="subcontent">
-                <input class="meme" type="checkbox" name="multi_genome" value="1" id="multi_genome" checked>
+                <input class="meme" type="checkbox" id="multi_genome"
+                name="multi_genome" value="1" checked>
                 <label for="multi_genome">Use multiple genomes when available</label>
                 <div class="help" data-topic="pop_multi_genome"></div>
               </div>
