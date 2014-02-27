@@ -8,6 +8,17 @@
     <script src="../doc/js/utilities.js"></script>
     <script src="../js/site.js"></script>
     <script src="../js/component_glam2motifs.js"></script>
+    <script>
+      var XXXXoptionsXXXX = {
+        "alphabets": {
+          "DNA": true,
+          "PROTEIN": true
+        }
+      };
+      function XXXXregister_componentXXXX(id, element, controler) {
+
+      }
+    </script>
   </head>
   <body>
     <div class="pop_content" id="pop_${prefix}">
@@ -38,15 +49,17 @@
               </span>
               <!--{embed_section}-->
               <div class="motif_embed">
-                <input type="hidden" name="${prefix}_name" value="${name}">
-                <input type="hidden" name="${prefix}_embed" value="${data}">
+                <input type="hidden" class="name" name="${prefix}_name" value="${name}">
+                <input type="hidden" class="data" name="${prefix}_embed" value="${data}">
               </div>
               <!--{/embed_section}-->
               <script>
                 (function() {
                   "use strict";
+                  var options = XXXXoptionsXXXX;
                   var element = document.getElementById("${prefix}");
-                  var controler = new Glam2Input(element);
+                  var controler = new Glam2Input(element, options);
+                  XXXXregister_componentXXXX("${prefix}", element, controler);
                 })();
               </script>
             </div>

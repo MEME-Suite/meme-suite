@@ -7,6 +7,7 @@ import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import au.edu.uq.imb.memesuite.util.FileCoord;
+import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
@@ -26,7 +27,8 @@ import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.paramRequire;
 public class ComponentGlam2Motifs extends PageComponent {
   private HTMLTemplate tmplGlam2Motifs;
   private String prefix;
-  private String shortDescription;
+  private String registerFn;
+  private String fieldName;
   private HTMLTemplate title;
   private HTMLTemplate subtitle;
   private DefaultOption defaultOption;
@@ -42,7 +44,8 @@ public class ComponentGlam2Motifs extends PageComponent {
   public ComponentGlam2Motifs(HTMLTemplateCache cache, HTMLTemplate info) throws ServletException {
     tmplGlam2Motifs = cache.loadAndCache("/WEB-INF/templates/component_glam2motifs.tmpl");
     prefix = getText(info, "prefix", "motifs");
-    shortDescription = getText(info, "description", "GLAM2 Motifs");
+    fieldName = getText(info, "description", "GLAM2 Motifs");
+    registerFn = getText(info, "register", "nop");
     title = getTemplate(info, "title", null);
     subtitle = getTemplate(info, "subtitle", null);
     defaultOption = getEnum(info, "default", DefaultOption.class, DefaultOption.FILE);
@@ -85,6 +88,24 @@ public class ComponentGlam2Motifs extends PageComponent {
         break;
     }
 
+    StringWriter buf = new StringWriter();
+    JsonWr jsonWr = new JsonWr(buf, 18);
+    try {
+      jsonWr.start();
+      jsonWr.property("field", fieldName);
+      jsonWr.property("alphabets");
+      jsonWr.startObject();
+      for (Alphabet alphabet : this.alphabets)
+        jsonWr.property(alphabet.name(), true);
+      jsonWr.endObject();
+      jsonWr.end();
+    } catch (IOException e) {
+      // no IO exceptions should occur as this uses a StringBuffer
+      throw new Error(e);
+    }
+    motifs.set("options", buf.toString());
+    motifs.set("register_component", registerFn);
+
     return motifs;
   }
 
@@ -99,7 +120,7 @@ public class ComponentGlam2Motifs extends PageComponent {
     String source = paramRequire(request, prefix + "_source");
     Part part = request.getPart(prefix + "_" + source);
     if (part == null || part.getSize() == 0) {
-      feedback.whine("No " + shortDescription + " provided.");
+      feedback.whine("No " + fieldName + " provided.");
       return null; // no sequences submitted
     }
     if (source.equals("file")) {
@@ -127,7 +148,7 @@ public class ComponentGlam2Motifs extends PageComponent {
       try {in.close();} finally {in = null;}
       statistics = Glam2Validator.validate(file);
       if (statistics == null) {
-        feedback.whine("The " + shortDescription + " did not pass validation.");
+        feedback.whine("The " + fieldName + " did not pass validation.");
       }
       success = (statistics != null);
     } finally {
