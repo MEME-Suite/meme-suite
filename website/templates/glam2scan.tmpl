@@ -6,7 +6,6 @@
     <link rel="shortcut icon" type="image/x-icon" href="../doc/images/memesuite_icon.ico">
     <link rel="icon" type="image/png" href="../doc/images/memesuite_icon.png">
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css" />
-    <link href="../css/fasta-debug.css" rel="stylesheet" type="text/css" />
     <link href="../css/component_glam2motifs.css" rel="stylesheet" type="text/css">
     <link href="../css/component_sequences.css" rel="stylesheet" type="text/css">
     <script src="../doc/js/menu-path.js"></script>
@@ -44,7 +43,8 @@
       <!--{/blurb}-->
       </p>
       <!--{/header}-->
-      <form enctype="multipart/form-data" accept-charset="utf-8" method="POST" action="glam2scan">
+      <form enctype="multipart/form-data" accept-charset="utf-8"
+      method="POST" action="glam2scan" id="glam2scan_form">
         <fieldset>
           <legend>Data Submission Form</legend>
           <p class="meme">Search a set of sequences for a GLAM2 motif.</p> 
@@ -56,6 +56,7 @@
           <!--{title}-->Input the GLAM2 motifs<!--{/title}--><br>
           <!--{subtitle}-->Enter GLAM2 motifs you wish to find<!--{/subtitle}--><br>
           <!--{default}-->FILE<!--{/default}-->
+          <!--{register}-->register_component<!--{/register}-->
           </p>
           <!--{/motifs}-->
 
@@ -68,15 +69,17 @@
           <!--{min_seq_len}-->8<!--{/min_seq_len}-->
           <!--{min_seq_count}-->2<!--{/min_seq_count}-->
           <!--{max_seq_total}-->60000<!--{/max_seq_total}-->
+          <!--{register}-->register_component<!--{/register}-->
           <!--{/sequences}-->
+
           <!--{job_details/}-->
           <div style="margin-top: 5px; margin-bottom: 5px; width: 80%">
             <!--{advanced_options/}-->
             <div>
             <h3 class="meme">How many alignments should be reported?</h3>
             <label for="alignments"># Alignments:</label>
-            <input class="meme intonly" type="number" name="alignments" value="25"
-            step="1" min="1" max="200" size="2" id="alignments">
+            <input class="meme intonly" type="number" id="alignments"
+            name="alignments" value="25" step="1" min="1" max="200" size="2">
             <div class="help" data-topic="pop_alignments"></div>
             <!-- norc -->
             <h3 class="meme top">Scan both strands? (DNA/RNA only)</h3>
