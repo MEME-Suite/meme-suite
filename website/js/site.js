@@ -1003,13 +1003,15 @@ function num_key(evt) {
  * I considered putting this in a separate script like the others 
  * (ie component_job_details.js) but it's so trivial it hardly seemed worth it.
  */
-function check_job_details() {
+function check_job_details(skip_email_check) {
   "use strict";
   var email;
-  email = $("email").value;
-  if (email.indexOf("@") === -1) {
-    alert("Please input an email to send the job details to.\n");
-    return false;
+  if (!skip_email_check) {
+    email = $("email").value;
+    if (email.indexOf("@") === -1) {
+      alert("Please input an email to send the job details to.\n");
+      return false;
+    }
   }
   return true;
 };

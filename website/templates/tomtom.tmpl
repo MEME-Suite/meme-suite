@@ -93,17 +93,20 @@
       <!--{/blurb}-->
       </p>
       <!--{/header}-->
-      <form enctype="multipart/form-data" accept-charset="utf-8" method="POST" action="tomtom" id="tomtom_form">
+      <form enctype="multipart/form-data" accept-charset="utf-8"
+      method="POST" action="tomtom" id="tomtom_form">
         <fieldset>
           <legend>Data Submission Form</legend>
           <p class="meme">Search one or more DNA motifs against a DNA motif database.</p> 
           <!--{query_motifs}-->
           <!--{prefix}-->query_motifs<!--{/prefix}-->
+          <!--{description}-->query motifs<!--{/description}-->
           <!--{title}-->Input query motifs<!--{/title}-->
           <!--{subtitle}-->Enter the motif(s) to compare to known motifs.<!--{/subtitle}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{default}-->TEXT<!--{/default}-->
           <!--{enable_filter/}-->
+          <!--{register}-->register_component<!--{/register}-->
           <!--{/query_motifs}-->
 
           <!-- example (floated right) -->
@@ -115,11 +118,13 @@
 
           <!--{target_motifs}-->
           <!--{prefix}-->target_motifs<!--{/prefix}-->
+          <!--{description}-->target motifs<!--{/description}-->
           <!--{title}-->Select target motifs<!--{/title}-->
           <!--{subtitle}-->Choose a <a href="../db/motifs">database</a> or file to compare with.<!--{/subtitle}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{default}-->DATABASE<!--{/default}-->
           <!--{enable_db/}-->
+          <!--{register}-->register_component<!--{/register}-->
           <!--{/target_motifs}-->
 
           <h2 class="meme">Run immediately</h2>
@@ -136,7 +141,7 @@
               <!-- motif comparison function -->
               <h3 class="meme">Select the motif column comparison function</h3>
               <div class="subcontent">
-                <select class="meme" name="comparison_function">
+                <select class="meme" name="comparison_function" id="comparison_function">
                   <option selected value="pearson">Pearson correlation coefficient</option>
                   <option value="ed">Euclidean distance</option>
                   <option value="sandelin">Sandelin-Wasserman similarity</option>
