@@ -85,7 +85,7 @@ public class UpdateSequenceDB {
       return this;
     }
     public boolean validate(Logger logger, Connection connection) throws SQLException {
-      Statement statement = connection.createStatement(); //TODO this should be a prepared statement
+      Statement statement = connection.createStatement();
       ResultSet resultSet = statement.executeQuery("PRAGMA table_info(" + this.name + ")");
       int columnCount = 0;
       boolean ok = true;

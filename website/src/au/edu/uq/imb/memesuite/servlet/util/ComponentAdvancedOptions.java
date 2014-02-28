@@ -7,7 +7,8 @@ import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import javax.servlet.ServletException;
 
 /**
- * TODO input description
+ * Form component that can open and close a following div element as well
+ * as check if the contents of that div have changed from the default.
  */
 public class ComponentAdvancedOptions extends PageComponent {
   private HTMLTemplate tmplAdvBtn;

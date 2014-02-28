@@ -10,7 +10,7 @@ import javax.servlet.ServletException;
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.escapeHTML;
 
 /**
- * TODO input description
+ * Component to display the page footer.
  */
 public class ComponentFooter extends PageComponent {
   private HTMLTemplate tmplFooter;

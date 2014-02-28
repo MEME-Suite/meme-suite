@@ -9,7 +9,7 @@ import java.util.Properties;
 import java.util.prefs.BackingStoreException;
 
 /**
- * TODO input description
+ * Stores the configuration values needed to run the MEME Suite.
  */
 public class MemeSuiteProperties {
   private String version;

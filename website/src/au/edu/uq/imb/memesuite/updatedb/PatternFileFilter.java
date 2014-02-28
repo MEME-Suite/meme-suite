@@ -6,7 +6,9 @@ import org.apache.commons.net.ftp.FTPFileFilter;
 import java.util.regex.Pattern;
 
 /**
- * TODO input description
+ * Ranks files by their match to a series of regular expression patterns.
+ * Will accept files that match any of the patterns but when asked for the
+ * best will return the first file that matches the earliest pattern.
  */
 public class PatternFileFilter implements FTPFileFilter {
   private Pattern[] patterns;

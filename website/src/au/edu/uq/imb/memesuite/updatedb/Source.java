@@ -7,7 +7,7 @@ import java.io.File;
 import java.util.List;
 
 /**
- * TODO input description
+ * Keeps track of information about a sequence source.
  */
 public interface Source extends SequenceInfo {
   public int getRetrieverId();

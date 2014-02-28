@@ -1,7 +1,7 @@
 package au.edu.uq.imb.memesuite.db;
 
 /**
- * TODO input description
+ * GOMo can use secondary sequence files
  */
 public class GomoDBSecondary {
   private String description;

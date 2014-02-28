@@ -7,7 +7,7 @@ import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import javax.servlet.ServletException;
 
 /**
- * TODO input description
+ * Component to display a page header
  */
 public class ComponentHeader extends PageComponent {
   private HTMLTemplate tmplHeader;

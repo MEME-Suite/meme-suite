@@ -3,7 +3,7 @@ package au.edu.uq.imb.memesuite.updatedb;
 import java.io.File;
 
 /**
- * TODO input description
+ * Interface containing information about a FTP source.
  */
 public interface FtpSource {
   public String getRemoteHost();

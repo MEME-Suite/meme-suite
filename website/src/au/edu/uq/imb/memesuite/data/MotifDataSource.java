@@ -9,7 +9,7 @@ import java.io.IOException;
 import java.util.*;
 
 /**
- * TODO input description
+ * A datasource containing motifs with statistics on the motifs.
  */
 public class MotifDataSource extends NamedFileDataSource implements MotifInfo {
   private MotifStats statistics;
@@ -27,37 +27,37 @@ public class MotifDataSource extends NamedFileDataSource implements MotifInfo {
 
   @Override
   public Alphabet getAlphabet() {
-    return statistics.getAlphabet();  // generated code
+    return statistics.getAlphabet();
   }
 
   @Override
   public int getMotifCount() {
-    return statistics.getMotifCount();  // generated code
+    return statistics.getMotifCount();
   }
 
   @Override
   public int getTotalCols() {
-    return statistics.getTotalCols();  // generated code
+    return statistics.getTotalCols();
   }
 
   @Override
   public int getMinCols() {
-    return statistics.getMinCols();  // generated code
+    return statistics.getMinCols();
   }
 
   @Override
   public int getMaxCols() {
-    return statistics.getMaxCols();  // generated code
+    return statistics.getMaxCols();
   }
 
   @Override
   public double getAverageCols() {
-    return statistics.getAverageCols();  // generated code
+    return statistics.getAverageCols();
   }
 
   @Override
   public double getStandardDeviationCols() {
-    return statistics.getStandardDeviationCols();  // generated code
+    return statistics.getStandardDeviationCols();
   }
 
   public List<ComponentMotifs.Selection> getSelections() {

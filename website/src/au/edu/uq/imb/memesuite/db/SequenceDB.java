@@ -7,7 +7,7 @@ import au.edu.uq.imb.memesuite.util.JsonWr;
 import java.io.IOException;
 
 /**
- * TODO input description
+ * Information about a sequence database with statistics on the contained sequences.
  */
 public class SequenceDB implements SequenceInfo {
   private String listingName;

@@ -1,6 +1,8 @@
 package au.edu.uq.imb.memesuite.servlet.util;
 
 import au.edu.uq.imb.memesuite.data.*;
+import au.edu.uq.imb.memesuite.db.Category;
+import au.edu.uq.imb.memesuite.db.DBList;
 import au.edu.uq.imb.memesuite.db.SequenceDBList;
 import au.edu.uq.imb.memesuite.db.SequenceDB;
 import au.edu.uq.imb.memesuite.io.fasta.FastaException;
@@ -18,6 +20,7 @@ import javax.servlet.http.Part;
 import java.io.*;
 import java.sql.SQLException;
 import java.util.EnumSet;
+import java.util.Iterator;
 
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
@@ -59,6 +62,68 @@ public class ComponentSequences extends PageComponent {
     FILE,
     EMBED,
     DATABASE
+  }
+
+  /**
+   * Iterate over the categories and produce a HTMLSub for each
+   * from the specified template
+   */
+  private static class CategoryTemplate implements Iterable<HTMLSub> {
+    private DBList db;
+    private HTMLTemplate template;
+    private boolean selectFirst;
+    boolean selectable;
+    boolean identifiable;
+    boolean nameable;
+
+    public CategoryTemplate(DBList db, HTMLTemplate template, boolean selectFirst) {
+      this.db = db;
+      this.template = template;
+      this.selectFirst = selectFirst;
+      selectable = template.containsSubtemplate("selected");
+      identifiable = template.containsSubtemplate("id");
+      nameable = template.containsSubtemplate("name");
+    }
+
+    @Override
+    public Iterator<HTMLSub> iterator() {
+      return new CategoryTemplateIterator();
+    }
+
+    private class CategoryTemplateIterator implements Iterator<HTMLSub> {
+      private DBList.View<Category> view;
+      private boolean first;
+
+      public CategoryTemplateIterator() {
+        view = db.getCategories();
+        first = true;
+      }
+
+      @Override
+      public boolean hasNext() {
+        return view.hasNext();
+      }
+
+      @Override
+      public HTMLSub next() {
+        HTMLSub category = template.toSub();
+        Category data = view.next();
+        if (data != null) {
+          if (selectFirst && first && selectable) {
+            category.set("selected", "selected");
+          }
+          if (identifiable) category.set("id", data.getID());
+          if (nameable) category.set("name", data.getName());
+        }
+        first = false;
+        return category;
+      }
+
+      @Override
+      public void remove() {
+        throw new UnsupportedOperationException("Remove does not make sense here.");
+      }
+    }
   }
 
   public ComponentSequences(ServletContext context, HTMLTemplate info) throws ServletException {
@@ -130,8 +195,8 @@ public class ComponentSequences extends PageComponent {
     if (loadDBs && db != null) {
       HTMLTemplate cat_opt = tmplSequences.getSubtemplate("component").
           getSubtemplate("cat_options").getSubtemplate("cat_option");
-      CategoryTemplate categories = new CategoryTemplate(db, cat_opt, selectFirstDB);
-      sequences.getSub("cat_options").set("cat_option", categories);
+      sequences.getSub("cat_options").set("cat_option",
+          new CategoryTemplate(db, cat_opt, selectFirstDB));
       sequences.getSub("db_section").set("prefix", prefix);
     } else {
       sequences.empty("cat_options");

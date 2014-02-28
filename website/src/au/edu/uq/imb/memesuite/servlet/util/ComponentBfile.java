@@ -21,7 +21,8 @@ import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.paramFile;
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.paramRequire;
 
 /**
- * TODO input description
+ * A component for allowing input of a Markov Model Background or the selection
+ * of the order of model that should be generated from the sequences.
  */
 public class ComponentBfile extends PageComponent {
   private HTMLTemplate tmplBgFile;

@@ -22,7 +22,7 @@ import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.getPartFilename;
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.paramRequire;
 
 /**
- * TODO input description
+ * Component to allow input of GLAM2 motifs.
  */
 public class ComponentGlam2Motifs extends PageComponent {
   private HTMLTemplate tmplGlam2Motifs;

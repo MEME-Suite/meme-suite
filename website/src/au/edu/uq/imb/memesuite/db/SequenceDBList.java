@@ -16,7 +16,7 @@ import java.util.logging.Logger;
 import static au.edu.uq.imb.memesuite.db.SQL.*;
 
 /**
- * TODO input description
+ * Access information on sequence databases from the sqlite database.
  */
 public class SequenceDBList extends DBList {
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web");

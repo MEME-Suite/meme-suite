@@ -7,7 +7,7 @@ import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import javax.servlet.ServletException;
 
 /**
- * TODO input description
+ * Component containing the submit and reset buttons.
  */
 public class ComponentSubmitReset extends PageComponent {
   private HTMLTemplate tmplSubmitReset;

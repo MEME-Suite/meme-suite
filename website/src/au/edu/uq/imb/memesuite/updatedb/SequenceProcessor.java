@@ -30,7 +30,7 @@ import static au.edu.uq.imb.memesuite.db.SQL.*;
 import static au.edu.uq.imb.memesuite.db.SQL.INSERT_SEQUENCE_FILE;
 
 /**
- * TODO input description
+ * Processes a downloaded sequence file to decompress it and generate statistics.
  */
 public abstract class SequenceProcessor implements Callable<Void> {
   private SQLiteDataSource dataSource;

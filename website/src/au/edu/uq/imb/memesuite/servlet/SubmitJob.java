@@ -585,6 +585,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     verify.set("version", this.msp.getVersion());
     verify.set("data", json.toString());
     verify.output(response.getWriter());
+    //TODO send verification email!
   }
 
   @Override

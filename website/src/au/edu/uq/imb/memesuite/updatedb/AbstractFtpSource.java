@@ -5,7 +5,7 @@ import au.edu.uq.imb.memesuite.util.JsonWr;
 import java.io.IOException;
 
 /**
- * TODO input description
+ * Partial implementation of FtpSource
  */
 public abstract class AbstractFtpSource implements Source, FtpSource {
   public abstract String getRemoteHost();

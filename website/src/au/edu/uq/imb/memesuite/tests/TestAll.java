@@ -11,8 +11,7 @@ import org.junit.runners.Suite.SuiteClasses;
 @SuiteClasses({
   TestAlphabet.class,
   TestBMString.class,
-  TestFastaParser.class,
-  TestMotifDBList.class
+  TestFastaParser.class
 })
 public class TestAll {
   public static void main(String[] args) {

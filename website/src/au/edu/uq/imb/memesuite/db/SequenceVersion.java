@@ -5,7 +5,7 @@ import au.edu.uq.imb.memesuite.data.Alphabet;
 import java.util.*;
 
 /**
- * TODO input description
+ * Object to store information related to a sequence database version.
  */
 public class SequenceVersion {
   private EnumMap<Alphabet,SequenceDB> sequenceFileMap;
