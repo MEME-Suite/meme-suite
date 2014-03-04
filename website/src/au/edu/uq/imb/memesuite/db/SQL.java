@@ -134,6 +134,12 @@ public final class SQL {
     "  (listingId, rank, fileSeq, fileBg, description)\n" +
     "VALUES (?, ?, ?, ?, ?)";
 
+  // COUNT things
+  public static final String COUNT_CATEGORIES =
+    "SELECT COUNT(*) FROM tblCategory";
+
+  public static final String COUNT_LISTINGS =
+    "SELECT COUNT(*) FROM tblListing WHERE categoryId = ?";
 
   // SELECT things
   /** Select all categories */

@@ -61,9 +61,10 @@
         <include name="au/edu/uq/imb/memesuite/data/Alphabet$*.class"/>
         <include name="au/edu/uq/imb/memesuite/data/SequenceInfo.class"/>
         <include name="au/edu/uq/imb/memesuite/data/SequenceInfo$*.class"/>
-        <include name="au/edu/uq/imb/memesuite/db/SQL.class"/>
-        <include name="au/edu/uq/imb/memesuite/db/SQL$*.class"/>
+        <include name="au/edu/uq/imb/memesuite/db/*.class"/>
         <include name="au/edu/uq/imb/memesuite/updatedb/*.class"/>
+        <include name="au/edu/uq/imb/memesuite/util/JsonWr.class"/>
+        <include name="au/edu/uq/imb/memesuite/util/JsonWr$*.class"/>
         <include name="au/edu/uq/imb/memesuite/util/MultiSourceStatus.class"/>
         <include name="au/edu/uq/imb/memesuite/util/MultiSourceStatus$*.class"/>
         <include name="au/edu/uq/imb/memesuite/util/Progress.class"/>

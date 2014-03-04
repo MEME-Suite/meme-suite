@@ -51,8 +51,82 @@ public class DBList {
     return db.lastModified();
   }
 
+  /**
+   * Count the categories
+   * @return the number of categories.
+   * @throws SQLException if something goes wrong.
+   */
+  public int countCategories() throws SQLException {
+    int count = 0;
+    Connection connection = null;
+    PreparedStatement ps = null;
+    ResultSet rs = null;
+    try {
+      connection = ds.getConnection();
+      ps = connection.prepareStatement(SQL.COUNT_CATEGORIES);
+      rs = ps.executeQuery();
+      if (!rs.next()) throw new SQLException("COUNT(*) should always return a row");
+      count = rs.getInt(1);
+      rs.close(); rs = null;
+      ps.close(); ps = null;
+      connection.close(); connection = null;
+    } finally {
+      if (rs != null) {
+        try {
+          rs.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+      if (ps != null) {
+        try {
+          ps.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+      if (connection != null) {
+        try {
+          connection.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+    }
+    return count;
+  }
+
   public View<Category> getCategories() {
     return new CategoryView();
+  }
+
+  public int countListings(long categoryId) throws SQLException {
+    int count = 0;
+    Connection connection = null;
+    PreparedStatement ps = null;
+    ResultSet rs = null;
+    try {
+      connection = ds.getConnection();
+      ps = connection.prepareStatement(SQL.COUNT_LISTINGS);
+      ps.setLong(1, categoryId);
+      rs = ps.executeQuery();
+      if (!rs.next()) throw new SQLException("COUNT(*) should always return a row");
+      count = rs.getInt(1);
+      rs.close(); rs = null;
+      ps.close(); ps = null;
+      connection.close(); connection = null;
+    } finally {
+      if (rs != null) {
+        try {
+          rs.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+      if (ps != null) {
+        try {
+          ps.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+      if (connection != null) {
+        try {
+          connection.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+    }
+    return count;
   }
 
   public View<Listing> getListings(long categoryId, boolean shortOnly,

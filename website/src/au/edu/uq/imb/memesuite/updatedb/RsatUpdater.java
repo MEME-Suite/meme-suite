@@ -117,7 +117,7 @@ public class RsatUpdater extends SequenceUpdater {
   @Override
   public Void call() throws Exception {
     try {
-      logger.log(Level.INFO, "Starting Ensembl update");
+      logger.log(Level.INFO, "Starting RSAT update");
       List<RsatSource> genomes = queryAvailableOrganisms();
       if (genomes.isEmpty()) {
         logger.log(Level.SEVERE, "Failed parsing the genome releases from the FAQ... No genomes found!");
@@ -156,13 +156,15 @@ public class RsatUpdater extends SequenceUpdater {
     } catch (IOException e) {
       logger.log(Level.SEVERE, "Abandoning RSAT update!", e);
     } catch (InterruptedException e) {
-      logger.log(Level.WARNING, "Ensembl update interrupted!");
+      logger.log(Level.WARNING, "RSAT update interrupted!");
     } catch (RuntimeException e) {
       logger.log(Level.SEVERE, "RuntimeException!", e);
       throw e;
     } catch (Error e) {
       logger.log(Level.SEVERE, "Error!", e);
       throw e;
+    } finally {
+      progress.complete();
     }
     return null;
   }

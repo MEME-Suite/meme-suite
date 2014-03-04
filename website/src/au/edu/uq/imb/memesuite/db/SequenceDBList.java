@@ -250,7 +250,7 @@ public class SequenceDBList extends DBList {
 
     @Override
     public boolean hasError() {
-      return (firstError == null);
+      return (firstError != null);
     }
 
     @Override
