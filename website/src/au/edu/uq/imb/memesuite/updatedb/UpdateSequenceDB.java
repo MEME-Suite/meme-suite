@@ -352,6 +352,10 @@ public class UpdateSequenceDB {
     }
   }
 
+  private static String b(boolean value) {
+    return value ? "1" : "0";
+  }
+
   private static void writeBinString(RandomAccessFile out, String string) throws IOException {
     byte[] utf8str = string.getBytes("UTF-8");
     out.writeInt(utf8str.length);
@@ -363,23 +367,29 @@ public class UpdateSequenceDB {
     for (String field : fields) writeBinString(out, field);
   }
 
-  private static void writeBinListing(RandomAccessFile out, SequenceDBList sequenceDB, Listing listing) {
-
-  }
-
-  private static void writeBinCategoryListings(RandomAccessFile out,
-      SequenceDBList sequenceDB, Category category) throws IOException, SQLException {
-    DBList.View<Listing> listingView = null;
+  private static void writeBinListing(RandomAccessFile out, SequenceDBList sequenceDB, Listing listing) throws SQLException, IOException {
+    SequenceDBList.SequenceVersionView versionView = null;
     try {
-      listingView = sequenceDB.getListings(category.getID());
-      while (listingView.hasNext()) {
-        Listing listing = listingView.next();
-        if (listingView.hasError()) throw listingView.getError();
-
+      versionView = sequenceDB.getVersions(listing.getID());
+      SequenceVersion version = versionView.next();
+      if (versionView.hasError()) throw versionView.getError();
+      versionView.close(); versionView = null;
+      SequenceDB dnaSeqs = version.getSequenceFile(Alphabet.DNA);
+      SequenceDB protSeqs = version.getSequenceFile(Alphabet.PROTEIN);
+      String name = null;
+      if (dnaSeqs != null) {
+        name = dnaSeqs.getSequenceName();
+      } else if (protSeqs != null) {
+        name = protSeqs.getSequenceName();
       }
-      listingView.close(); listingView = null;
+      if (name == null) return;
+      String baseName = name.substring(0, name.lastIndexOf('.'));
+      boolean prot = protSeqs != null;
+      boolean dna = dnaSeqs != null;
+      boolean short_seqs = (dnaSeqs != null && dnaSeqs.getAverageLength() < 1000 && dnaSeqs.getMaxLength() < 5000);
+      writeBinStrings(out, baseName, b(prot), b(dna), b(short_seqs), listing.getName(), listing.getDescription());
     } finally {
-      if (listingView != null) listingView.close();
+      if (versionView != null) versionView.close();
     }
   }
 
@@ -403,9 +413,11 @@ public class UpdateSequenceDB {
           out.writeInt(1);
           // write Category count and Listing count.
           int categoryCount = sequenceDB.countCategories();
-          int totalListingCount = 0;//TODO
+          int totalListingCount = sequenceDB.countListings();
           out.writeInt(categoryCount);
           out.writeInt(totalListingCount);
+          long categoryLoc = out.getFilePointer();
+          long listingLoc = categoryLoc + categoryCount * INT_SIZE;
           // skip over category and listing index and write the category names
           out.seek((3 + categoryCount + totalListingCount) * INT_SIZE);
           DBList.View<Category> categoryView = null;
@@ -424,13 +436,35 @@ public class UpdateSequenceDB {
             while (categoryView.hasNext()) {
               Category category = categoryView.next();
               if (categoryView.hasError()) throw categoryView.getError();
-              long filePos = out.getFilePointer();
+              long loc = out.getFilePointer();
+              if (loc > Integer.MAX_VALUE) throw new Error("Indexes larger than 4 GB can't be created due to use of 4 byte offsets");
+              out.seek(categoryLoc);
+              out.writeInt((int) loc);
+              categoryLoc = out.getFilePointer();
+              out.seek(loc);
               int listingCount = sequenceDB.countListings(category.getID());
               out.writeInt(entryIndex);
               out.writeInt(listingCount);
               writeBinString(out, category.getName());
-
-
+              DBList.View<Listing> listingView = null;
+              try {
+                listingView = sequenceDB.getListings(category.getID());
+                while (listingView.hasNext()) {
+                  Listing listing = listingView.next();
+                  if (listingView.hasError()) throw listingView.getError();
+                  loc = out.getFilePointer();
+                  if (loc > Integer.MAX_VALUE) throw new Error("Indexes larger than 4 GB can't be created due to use of 4 byte offsets");
+                  out.seek(listingLoc);
+                  out.writeInt((int) loc);
+                  listingLoc = out.getFilePointer();
+                  out.seek(loc);
+                  writeBinListing(out, sequenceDB, listing);
+                  entryIndex++;
+                }
+                listingView.close(); listingView = null;
+              } finally {
+                if (listingView != null) listingView.close();
+              }
             }
             categoryView.close(); categoryView = null;
 
@@ -491,9 +525,9 @@ public class UpdateSequenceDB {
             setHelp("Disable downloading upstream sequences from RSAT."),
         new Switch("disable_ucsc").setLongFlag("no_ucsc").
             setHelp("Disable downloading genomes from UCSC"),
-        new QualifiedSwitch("make_csv").setStringParser(FILE_PARSER).
+        new QualifiedSwitch("csv_dir").setStringParser(FILE_PARSER).
             setLongFlag("csv").setShortFlag('c').
-            setHelp("Create a csv file that lists all the databases to " +
+            setHelp("Create a csv file and index file that lists all the databases to " +
                 "enable backwards compatibility with older releases."),
         new FlaggedOption("bin_dir").setStringParser(DIR_PARSER).
             setLongFlag("bin").setShortFlag('b').
@@ -585,9 +619,10 @@ public class UpdateSequenceDB {
         !config.getBoolean("disable_rsat"),
         !config.getBoolean("disable_ucsc"));
 
-    if (config.getBoolean("make_csv")) {
-      File csv_file = config.getFile("make_csv", new File(db_dir, "fasta_db.csv"));
-      generateCSV(db_dir, csv_file);
+    if (config.getBoolean("csv_dir")) {
+      File csv_dir = config.getFile("csv_dir", db_dir);
+      generateCSV(db_dir, new File(csv_dir, "fasta_db.csv"));
+      generateCSVIndex(db_dir, new File(csv_dir, "fasta_db.index"));
     }
   }
 }

@@ -138,7 +138,10 @@ public final class SQL {
   public static final String COUNT_CATEGORIES =
     "SELECT COUNT(*) FROM tblCategory";
 
-  public static final String COUNT_LISTINGS =
+  public static final String COUNT_ALL_LISTINGS =
+    "SELECT COUNT(*) FROM tblListing";
+
+  public static final String COUNT_CATEGORY_LISTINGS =
     "SELECT COUNT(*) FROM tblListing WHERE categoryId = ?";
 
   // SELECT things
