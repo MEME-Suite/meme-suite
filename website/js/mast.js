@@ -26,7 +26,7 @@ function check() {
     motif_alphabet = AlphType.DNA | AlphType.RNA | AlphType.PROTEIN;
   }
   if (sequences != null) {
-    sequences.check(translate_dna ? null : motif_alphabet);
+    if (!sequences.check(translate_dna ? null : motif_alphabet)) return false;
     seq_alphabet = sequences.get_alphabet();
     if (translate_dna && seq_alphabet != AlphType.UNKNOWN && (seq_alphabet & (AlphType.DNA | AlphType.RNA)) == 0) {
       alert("Please provide DNA or RNA sequences when using the translate DNA option.");
