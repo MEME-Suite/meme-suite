@@ -213,7 +213,7 @@ SequenceInput.prototype.check = function(restrict_alphabets) {
     id = parseInt(source, 10);
     source = "db";
     if (typeof restrict_alphabets == "number") {
-      if ((this.db_alphabets & restrict_alphabets) != 0) {
+      if ((this.db_alphabets & restrict_alphabets) == 0) {
         alert("Please select a " + AlphUtil.display(restrict_alphabets) + 
             " database for the " + this.options.field + ".");
         return false;
