@@ -33,7 +33,10 @@
   <body>
     <!--{help/}-->
     <div class="pop_content" id="pop_sequences">
-      <p>MEME-ChIP will search for motifs in the center of this set of sequences.</p>
+      <p>The input sequences should all be the same length.  
+      MEME-ChIP can analyze peak regions identified by ChIP-seq, 
+      cross-linking sites identified by CLIP-seq and related assays, 
+      as well as sets of genomic regions selected using other criteria.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -193,13 +196,15 @@
     <div class="content_box">
       <!--{header}-->
       <p>
-      <!--{title}-->MEME-ChIP<!--{/title}--> - <!--{subtitle}-->Motif Analysis of Large DNA Datasets<!--{/subtitle}--><br>
+      <!--{title}-->MEME-ChIP<!--{/title}--> - <!--{subtitle}-->Motif Analysis of Large Nucleotide Datasets<!--{/subtitle}--><br>
       <!--{logo}-->../doc/images/memechip_icon.png<!--{/logo}-->: <!--{alt}-->MEME-ChIP Logo<!--{/alt}--><br>
       <!--{blurb}-->
-        Use this form to submit DNA sequences to MEME-ChIP. MEME-ChIP is 
-        designed especially for discovering motifs in <b>LARGE</b> (50MB 
-        maximum) sets of short (around 500bp) DNA sequences centered on 
-        locations of interest such as those produced by ChIP-seq experiments.
+        Use this form to submit nucleotide sequences to MEME-ChIP. MEME-ChIP is 
+        can perform motif discovery, motif enrichment analysis and 
+	motif clustering on <b>LARGE</b> (50MB maximum) sets of short 
+        (&le;2000bp) nucleotide sequences centered on 
+        locations of interest such as those produced by 
+        ChIP-seq or CLIP-seq experiments.
       <!--{/blurb}-->
       </p>
       <!--{/header}-->
@@ -207,11 +212,11 @@
       method="POST" action="meme-chip" id="memechip_form">
         <fieldset>
           <legend>Data Submission Form</legend>
-          <p class="meme">Perform motif discovery and enrichment on large DNA datasets.</p> 
+          <p class="meme">Perform motif discovery, enrichment analysis and clustering on large nucleotide datasets.</p> 
           <!--{sequences}-->
           <!--{prefix}-->sequences<!--{/prefix}-->
           <!--{title}-->Input the sequences<!--{/title}-->
-          <!--{subtitle}-->Enter sequences in which you want to find motifs<!--{/subtitle}-->
+          <!--{subtitle}-->Enter the nucleotide sequences to be analyzed<!--{/subtitle}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{default}-->FILE<!--{/default}-->
           <!--{register}-->register_component<!--{/register}-->

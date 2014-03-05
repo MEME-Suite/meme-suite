@@ -27,9 +27,25 @@
     <!--{help/}-->
 
     <div class="pop_content" style="display:none" id="pop_discr">
-      <p>By default DREME will perform a dinucleotide shuffle on 
-      the input sequences and use them as the comparison but with
-      this option custom comparative sequences can be specified.</p>
+      <p>DREME looks for motifs that are enriched in your sequences relative
+      to a control set of sequences.
+      </p>
+      <p>By default DREME creates the control
+      set by shuffling each of your sequences, conserving dinucleotide 
+      frequencies ("Shuffled input sequences").  
+      </p>
+      <p>Alternatively, you may
+      may provide a set of control sequences ("User-provided sequences").
+      </p>
+      <p><b>IMPORTANT:</b> If you provide the control sequences,
+      they should have exactly the same length distribution as the
+      the primary sequences.  (E.g., all sequences
+      in both sets could have the same length, or for each sequence in
+      the primary set there could be exactly <i>N</i> sequences with the 
+      same length as it in in the control set.)
+      Failure to ensure this may cause DREME to fail to find motifs or
+      to report inaccurate <i>E</i>-values.
+      </p>
 
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -103,9 +119,9 @@
       <!--{logo}-->../doc/images/dreme_icon.png<!--{/logo}-->: <!--{alt}-->DREME Logo<!--{/alt}--><br>
       <!--{blurb}-->
         Use this form to submit DNA sequences to DREME. DREME will analyze
-        your sequences for repeated patterns that are enriched when compared
-        to a discriminative set and produce a description (motif) for each
-        pattern it discovers. For more information about DREME,
+        your sequences for repeated patterns that are enriched relative
+        to a control set of sequences, and it will produce a description 
+        (motif) for each pattern it discovers. For more information about DREME
         <span style="color:red; font-weight:bold;">see this <a href="../doc/dreme-tutorial.html">Tutorial</a></span> .
       <!--{/blurb}-->
       </p>
@@ -116,12 +132,12 @@
           <legend>Data Submission Form</legend>
           <p class="meme">Perform motif discovery on DNA or RNA datasets for short regular expression motifs.</p> 
           <!-- mode -->
-          <h2 class="meme">Select the motif discovery mode</h2>
+          <h2 class="meme">Select the type of control sequences</h2>
           <div class="subcontent">
             <input type="radio" name="discr" id="discr_off" value="0" checked>
-            <label for="discr_off">Normal mode</label>
+            <label for="discr_off">Shuffled input sequences</label>
             <input type="radio" name="discr" id="discr_on" value="1">
-            <label for="discr_on">Discriminative mode</label>
+            <label for="discr_on">User-provided sequences</label>
             <div class="help" data-topic="pop_discr"></div>
           </div>
           <!-- /mode -->
