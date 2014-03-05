@@ -23,7 +23,7 @@ MemeMenu.data = {
   "topics": [
     {
       "title": "Motif Discovery",
-      "info": "Discover motifs.",
+      "info": "De novo discovery of motifs in set(s) of sequences.",
       "server": true,
       "topics": [
         {
@@ -38,7 +38,7 @@ MemeMenu.data = {
           "server": true
         }, {
           "title": "MEME-ChIP",
-          "info": "Discover motifs in large datasets approximately centered on a feature of interest (eg. ChIP-seq peaks). MEME-ChIP supports unaligned DNA and RNA datasets but prefers all sequences to have the same length (around 500bp).",
+          "info": "Analyze large DNA or RNA datasets (e.g. ChIP-seq peaks or CLIP-seq regions). MEME-ChIP performs de novo motif discovery and motif enrichment analysis. It also compares discovered motifs to known motifs.",
           "url": "tools/meme-chip",
           "server": true
         }, {
@@ -50,55 +50,55 @@ MemeMenu.data = {
       ]
     }, {
       "title": "Motif Enrichment",
-      "info": "Find enriched motifs.",
+      "info": "Analyze sequence set(s) for enrichment of known motifs.",
       "server": true,
       "topics": [
         {
           "title": "AME",
-          "info": "Find DNA motifs which are enriched in the input sequences.",
+          "info": "Measure the enrichment of known nucleotide motifs in the input sequences.",
           "url": "tools/ame",
           "server": true
         },
         {
           "title": "CentriMo",
-          "info": "Find DNA motifs which have a local enrichment in the input sequences.",
+          "info": "Measure the (relative) local enrichment of known nucleotide motifs in the input sequence set(s). Local enrichment means enrichment in a particular region of the equal-length input sequences.",
           "url": "tools/centrimo",
           "server": true
         }, {
           "title": "SpaMo",
-          "info": "Find known motifs that occur with preferred spacings relative to a primary motif in a set of DNA sequences.",
+          "info": "Find known DNA motifs that occur with preferred spacings relative to a primary motif in a set of DNA sequences.",
           "url": "tools/spamo",
           "server": true
         }, {
           "title": "GOMo",
-          "info": "Identify possible roles (Gene Ontology terms) for DNA binding motifs.",
+          "info": "Identify possible roles (Gene Ontology terms) for DNA binding motifs by looking for motif enrichment in promoter sequences.",
           "url": "tools/gomo",
           "server": true
         }
       ]
     }, {
       "title": "Motif Scanning",
-      "info": "Find motif binding sites.",
+      "info": "Find matches to motifs in sequences.",
       "server": true,
       "topics": [
         {
           "title": "FIMO",
-          "info": "Search for motif sites in DNA, RNA or protein sequences.",
+          "info": "Search for motif matches in DNA, RNA or protein sequences.",
           "url": "tools/fimo",
           "server": true
         }, {
           "title": "MAST",
-          "info": "Search for motif sites and order by best combined match in the output in DNA, RNA or protein sequences.",
+          "info": "Search for motif matches and order by best combined match in the output in DNA, RNA or protein sequences.",
           "url": "tools/mast",
           "server": true
         }, {
           "title": "MCAST",
-          "info": "Search for clusters of motifs in DNA or RNA sequences.",
+          "info": "Search for clusters of motif matches in DNA or RNA sequences.",
           "url": "tools/mcast",
           "server": true
         }, {
           "title": "GLAM2Scan",
-          "info": "Search for GLAM2 motifs in DNA or protein sequences.",
+          "info": "Search for GLAM2 motif matches in DNA or protein sequences.",
           "url": "tools/glam2scan",
           "server": true
         }
@@ -110,14 +110,14 @@ MemeMenu.data = {
       "topics": [
         {
           "title": "Tomtom",
-          "info": "Compare DNA motifs to existing DNA motif databases.",
+          "info": "Compare DNA motifs to known motifs.",
           "url": "tools/tomtom",
           "server": true
         }
       ]
     }, {
       "title": "Tool Documentation",
-      "info": "Read about using the tools in the MEME Suite.",
+      "info": "Read about using the tools in the MEME Suite when you have installed it on your own computer.",
       "topics": [ 
         {
           "title": "Overview",
@@ -194,12 +194,18 @@ MemeMenu.data = {
       "info": "Find out how to use the MEME Suite.",
       "topics": [
         {
-          "title": "Analyse ChIP-seq results",
-          "info": "This article will tell you how to analyse ChIP-seq results."
+          "title": "DREME: Discriminative motif discovery",
+          "info": "How to use DREME to find nucleotide motifs.",
+          "url": "doc/dreme-tutorial.html"
           //TODO write article
         }, {
+          "title": "MEME-ChIP",
+          "info": "This article will tell you how to analyze large nucleotide datasets using MEME-ChIP.",
+          "url": "http://npg"
+          //TODO Add link to Nature Protocols article
+        }, {
           "title": "Scan a genome",
-          "info": "This article will tell you how to scan genomic sized sequence sets."
+          "info": "This article will tell you how to scan genome-sized sequence sets."
           //TODO write article
         }
       ]
@@ -329,7 +335,7 @@ MemeMenu.data = {
           "info": "Read the copyright notice.",
           "url": "doc/copyright.html"
         }, {
-          "title": "Commerical Licensing [PDF]",
+          "title": "Commercial Licensing [PDF]",
           "info": "Acquire a licence for commercial use.",
           "url": "http://invent.ucsd.edu/technology/cases/2010/documents/MEME4_0_Jun_28_2011.pdf",
           "absolute": true
