@@ -102,6 +102,7 @@ FIH.prototype.end = function () {
   }
   this._update_display();
   if (this.display_type == 1) this.clear_indicators();
+  this.change_handler();
 };
 
 
@@ -343,12 +344,17 @@ SequenceInput.prototype._source_update = function() {
     this.embed_name.disabled = false;
     this.embed_data.disabled = false;
   }
+  this._fire_sequences_checked_event();
 };
 
 SequenceInput.prototype._fire_sequences_checked_event = function() {
   "use strict";
-  var me;
+  var me, alphabet;
   me = this;
+  alphabet = this.get_alphabet();
+  toggle_class(this.container, "dna", (alphabet & AlphType.DNA) != 0);
+  toggle_class(this.container, "rna", (alphabet & AlphType.RNA) != 0);
+  toggle_class(this.container, "protein", (alphabet & AlphType.PROTEIN) != 0);
   this.container.dispatchEvent(new CustomEvent("sequences_checked", {detail: {controler: me}}));
 };
 
@@ -363,6 +369,7 @@ SequenceInput.prototype._text_validate = function() {
   if (this.parser) this.parser.cancel();
   if (this.text_area.value.length == 0) {
     this.text_dbh.clear_indicators();
+    substitute_classes(this.container, ["rna", "dna", "protein"], []);
     return;
   }
   file = new Blob([this.text_area.value], {"type": "text\/plain"});
@@ -395,6 +402,7 @@ SequenceInput.prototype._file_validate = function() {
   if (this.parser) this.parser.cancel();
   if (!(file = this.file_input.files[0])) {
     this.file_dbh.clear_indicators();
+    substitute_classes(this.container, ["rna", "dna", "protein"], []);
     return;
   }
   this.file_dbh.configure(this.options);
@@ -457,8 +465,9 @@ SequenceInput.prototype._load_listings = function(category_id) {
 
 SequenceInput.prototype._load_versions = function(listing_id) {
   "use strict";
-  var request, url, i, list, optgroup;
+  var me, request, url, i, list, optgroup;
   // so we can access in the inner function
+  me = this;
   list = this.db_version;
   optgroup = list.getElementsByTagName("optgroup")[0];
   this._clear_select(list);
@@ -482,6 +491,7 @@ SequenceInput.prototype._load_versions = function(listing_id) {
     }
     // re-enable the list
     list.disabled = false;
+    me._update_db_alphabets();
   }, false);
   request.open("GET", url, true);
   request.send();
@@ -493,5 +503,8 @@ SequenceInput.prototype._update_db_alphabets = function() {
   opt = this.db_version.options[this.db_version.selectedIndex];
   if (opt != null) {
     this.db_alphabets = +(opt.getAttribute("data-alphabets"));
+  } else {
+    this.db_alphabets = 0;
   }
+  this._fire_sequences_checked_event();
 };

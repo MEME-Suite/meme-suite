@@ -180,3 +180,19 @@ div.sequence_input div.editor > div > pre {
   margin-bottom: 0;
 }
 
+div.alphainc {
+  display: inline-block;
+  font-variant: small-caps;
+  font-weight: bold;
+  padding: 2px;
+  border: 1px solid #DDD;
+  color: #DDD;
+  vertical-align: middle;
+  cursor: default;
+  font-size: x-small;
+}
+
+div.sequence_input.dna div.alphainc.dna, div.sequence_input.protein div.alphainc.protein {
+  color: DarkGreen;
+  border-color: DarkGreen;
+}
