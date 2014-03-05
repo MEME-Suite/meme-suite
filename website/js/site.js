@@ -1,5 +1,5 @@
 // Enumerations
-var AlphType = {UNKNOWN: 0, DNA : 1, RNA: 2, PROTEIN: 4};
+var AlphType = {UNKNOWN: 0, RNA: 1, DNA : 2, PROTEIN: 4};
 var FileType = {ENCODING: 1, BINARY: 2, COMPRESSED: 3};
 var EncErrorType = {GENERIC: 1, ILLEGAL_BYTE: 2, INCOMPLETE_CODE_UNIT: 3,
   OVERLONG_ENCODING: 4, INVALID_CODE_POINT: 5, NULL_BYTE: 6};
