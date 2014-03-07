@@ -39,8 +39,11 @@
     </div>
 
     <div class="pop_content" id="pop_primary">
-      <p>Spamo expects a DNA motif. If multiple motifs are submitted then
-      only the first will be used.</p>
+      <p>SpaMo expects a single DNA motif as the primary motif. 
+      If multiple motifs are submitted then only the first will be used.  This
+      motif is typically one you expect to be in many of the input sequences
+      (e.g., the motif of the ChIP-ed transcription factor if the sequences are
+      ChIP-seq peak regions).</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -50,9 +53,9 @@
     </div>
 
     <div class="pop_content" id="pop_dumpseqs">
-      <p>This writes out a text file for every primary and secondary motif which
-      has a significant spacing. The text file contains fields which from left 
-      to right are:</p>
+      <p>Instruct SpaMo to write out an additional text file containing one line for
+      each significant primary-secondary motif spacing found in each input sequence. 
+      The text file contains fields that from left to right are:</p>
       <ol>
         <li>A portion of the sequence in lower case with the motif 
         matches in upper case.</li>
@@ -127,7 +130,7 @@
             <!--{advanced_options/}-->
             <div>
               <input type="checkbox" class="meme" name="dumpseqs" id="dumpseqs" value="1">
-              <label for="dumpseqs">Dump matches to file</label>
+              <label for="dumpseqs">Dump matches to file.</label>
               <div class="help" data-topic="pop_dumpseqs"></div>
             </div>
           </div>

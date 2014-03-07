@@ -55,13 +55,13 @@ MemeMenu.data = {
       "topics": [
         {
           "title": "AME",
-          "info": "Measure the enrichment of known nucleotide motifs in the input sequences.",
+          "info": "Analyze the enrichment of known nucleotide motifs in the input sequences.",
           "url": "tools/ame",
           "server": true
         },
         {
           "title": "CentriMo",
-          "info": "Measure the (relative) local enrichment of known nucleotide motifs in the input sequence set(s). Local enrichment means enrichment in a particular region of the equal-length input sequences.",
+          "info": "Analyze the (relative) local enrichment of known nucleotide motifs in the input sequence set(s). Local enrichment means enrichment in a particular region of the equal-length input sequences.",
           "url": "tools/centrimo",
           "server": true
         }, {
@@ -88,17 +88,17 @@ MemeMenu.data = {
           "server": true
         }, {
           "title": "MAST",
-          "info": "Search for motif matches and order by best combined match in the output in DNA, RNA or protein sequences.",
+          "info": "Search for matches to multiple motifs in DNA, RNA or protein sequences and sort the sequences by the best combined match to all motifs.",
           "url": "tools/mast",
           "server": true
         }, {
           "title": "MCAST",
-          "info": "Search for clusters of motif matches in DNA or RNA sequences.",
+          "info": "Search for clusters of matches to multiple motifs in DNA or RNA sequences.",
           "url": "tools/mcast",
           "server": true
         }, {
           "title": "GLAM2Scan",
-          "info": "Search for GLAM2 motif matches in DNA or protein sequences.",
+          "info": "Search for matches to GLAM2 motifs in DNA or protein sequences.",
           "url": "tools/glam2scan",
           "server": true
         }
@@ -117,7 +117,7 @@ MemeMenu.data = {
       ]
     }, {
       "title": "Tool Documentation",
-      "info": "Read about using the tools in the MEME Suite when you have installed it on your own computer.",
+      "info": "Read about using the all the tools in the MEME Suite from the command line when you have downloaded and installed the MEME Suite on your own computer.  This documenation can also be helpful for understanding the features of the web versions of the MEME Suite tools.",
       "topics": [ 
         {
           "title": "Overview",
@@ -191,18 +191,23 @@ MemeMenu.data = {
       ]
     }, {
       "title": "Guides & Tutorials",
-      "info": "Find out how to use the MEME Suite.",
+      "info": "Find out more about how to use the MEME Suite.",
       "topics": [
         {
-          "title": "DREME: Discriminative motif discovery",
-          "info": "How to use DREME to find nucleotide motifs.",
+          "title": "DREME",
+          "info": "Learn how to use DREME to find short nucleotide motifs.",
           "url": "doc/dreme-tutorial.html"
           //TODO write article
         }, {
           "title": "MEME-ChIP",
-          "info": "This article will tell you how to analyze large nucleotide datasets using MEME-ChIP.",
+          "info": "Learn how to analyze large nucleotide datasets using MEME-ChIP.",
           "url": "http://npg"
           //TODO Add link to Nature Protocols article
+        }, {
+          "title": "GT-Scan",
+          "info": "Learn how to use GT-Scan to identify good targets for CRISPR/Cas and other genome targeting technologies.  (Note: GT-Scan is not officially part of the MEME Suite.)",
+          "url": "http://crispr.braembl.org.au/gt-scan/docs/manual",
+          "absolute": true
         }, {
           "title": "Scan a genome",
           "info": "This article will tell you how to scan genome-sized sequence sets."
@@ -211,73 +216,73 @@ MemeMenu.data = {
       ]
     }, {
       "title": "Sample Outputs",
-      "info": "See sample outputs for MEME Suite programs.",
+      "info": "See samples of the output produced by MEME Suite programs.",
       "topics": [
         {
           "divider": true,
           "title": "Motif Discovery",
         }, {
           "title": "MEME Sample",
-          "info": "See sample output for MEME.",
+          "info": "See sample output from MEME.",
           "url": "doc/examples/meme_example_output_files/meme.html"
         }, {
           "title": "DREME Sample",
-          "info": "See sample output for DREME.",
+          "info": "See sample output from DREME.",
           "url": "doc/examples/dreme_example_output_files/dreme.html"
         }, {
           "title": "MEME-ChIP Sample",
-          "info": "See sample output for MEME-ChIP.",
+          "info": "See sample output from MEME-ChIP.",
           "url": "doc/examples/memechip_example_output_files/index.html"
         }, {
           "title": "GLAM2 Sample",
-          "info": "See sample output for GLAM2.",
+          "info": "See sample output from GLAM2.",
           "url": "doc/examples/glam2_example_output_files/glam2.html"
         }, {
           "divider": true,
           "title": "Motif Enrichment"
         },/* {
           "title": "AME",
-          "info": "See sample output for AME.",
+          "info": "See sample output from AME.",
           "url": "doc/examples/ame_example_output_files/ame.html"
-          //TODO Generate sample output for AME
+          //TODO Generate sample output from AME
         },*/ {
           "title": "CentriMo Sample",
-          "info": "See sample output for CentriMo.",
+          "info": "See sample output from CentriMo.",
           "url": "doc/examples/centrimo_example_output_files/centrimo.html"
         }, {
           "title": "SpaMo Sample",
-          "info": "See sample output for SpaMo",
+          "info": "See sample output from SpaMo",
           "url": "doc/examples/spamo_example_output_files/spamo.html"
         },/* {
           "title": "GOMo",
-          "info": "See sample output for GOMo.",
+          "info": "See sample output from GOMo.",
           "url": "doc/examples/gomo_example_output_files/gomo.html"
-          //TODO Generate sample output for GOMo
+          //TODO Generate sample output from GOMo
         },*/ {
           "divider": true,
           "title": "Motif Scanning"
         }, {
           "title": "FIMO Sample",
-          "info": "See sample output for FIMO.",
+          "info": "See sample output from FIMO.",
           "url": "doc/examples/fimo_example_output_files/fimo.html"
         }, {
           "title": "MAST Sample",
-          "info": "See sample output for MAST.",
+          "info": "See sample output from MAST.",
           "url": "doc/examples/mast_example_output_files/mast.html"
         }, {
           "title": "MCAST Sample",
-          "info": "See sample output files for MCAST.",
+          "info": "See sample output files from MCAST.",
           "url": "doc/examples/mcast_example_output_files/mcast.html"
         }, {
           "title": "GLAM2Scan Sample",
-          "info": "See sample output files for GLAM2Scan.",
+          "info": "See sample output files from GLAM2Scan.",
           "url": "doc/examples/glam2scan_example_output_files/glam2scan.html"
         }, {
           "divider": true,
           "title": "Motif Comparison"
         }, {
           "title": "Tomtom Sample",
-          "info": "See sample output files for Tomtom.  ",
+          "info": "See sample output files from Tomtom.  ",
           "url": "doc/examples/tomtom_example_output_files/tomtom.html"
         }
       ]
@@ -298,7 +303,7 @@ MemeMenu.data = {
           "info": "Background letter frequencies can be specified to MEME Suite tools using this Markov model based format.",
           "url": "doc/bfile-format.html"
         }, {
-          "title": "Rarer Used Formats",
+          "title": "Other Supported Formats",
           "info": "See the complete list of formats that are documented in the MEME Suite.",
           "url": "doc/overview.html#formats"
         }
@@ -306,10 +311,10 @@ MemeMenu.data = {
     }, 
       {
       "title": "Download & Install",
-      "info": "Download a copy of the MEME Suite for local installation.",
+      "info": "Download a copy of the MEME Suite for running on your own computer.",
       "topics": [
         {
-          "title": "Download MEME Suite Releases",
+          "title": "Download MEME Suite and Databases",
           "info": "Download a copy of the MEME Suite for local installation, as well as motif databases and GOMO databases which can be used with it.",
           "url": "doc/download.html"
         }, {
@@ -395,7 +400,7 @@ MemeMenu.data = {
       ]
     }, {
       "title": "Authors & Citing",
-      "info": "Find out who contributed to the MEME Suite.",
+      "info": "Find out who contributed to the MEME Suite and how to cite the individual tools in publications.",
       "topics": [
         {
           "title": "Authors",

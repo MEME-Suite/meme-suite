@@ -1,7 +1,8 @@
 
 div.sequence_input > div.sequence_text,
 div.sequence_input > span.sequence_file,
-div.sequence_input > select.sequence_db {
+div.sequence_input > select.sequence_db, 
+div.sequence_input > div.help.sequence_db {
   /* hide until active */
   display: none;
 }
@@ -15,9 +16,13 @@ div.sequence_input.file > span.sequence_file {
 }
 
 div.sequence_input.db > select.sequence_db {
-  display: block;
+  display: inline-block;
   min-width: 16em;
   margin: 2px;
+}
+
+div.sequence_input.db > div.help.sequence_db {
+  display: inline-block;
 }
 
 div.sequence_input > select.sequence_source {

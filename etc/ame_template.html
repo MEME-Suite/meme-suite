@@ -139,7 +139,9 @@
         // method-specific defaults
         if (data['options']['pvalue_method'] != 'linreg' && data['options']['pvalue_method'] != 'spearman') {
           document.write('Statistical test: ' + data['options']['pvalue_method'] + '<br>');
-          document.write('poslist: ' + data['options']['positive_list'] + '<br>');
+          if (!data['options']['fix_partition']) {
+            document.write('poslist: ' + data['options']['positive_list'] + '<br>');
+          }
         } else {
           document.write('Optimization function: ' + data['options']['pvalue_method'] + '<br>');
         }

@@ -1223,10 +1223,16 @@ function setup_help() {
   "use strict";
   function _helper(button) {
     "use strict";
+    var topic;
     if (button.hasAttribute("data-topic")) {
-      button.addEventListener("click", function() {
-        help_popup(button, button.getAttribute("data-topic"));
-      }, false);
+      topic = button.getAttribute("data-topic");
+      if (document.getElementById(topic) != null) {
+	button.addEventListener("click", function() {
+	  help_popup(button, topic);
+	}, false);
+      } else {
+        button.style.visibility = "hidden";
+      }
     }
   }
   var help_buttons, i;

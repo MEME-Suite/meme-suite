@@ -36,13 +36,15 @@
       <p>The input sequences should all be the same length.  
       MEME-ChIP can analyze peak regions identified by ChIP-seq, 
       cross-linking sites identified by CLIP-seq and related assays, 
-      as well as sets of genomic regions selected using other criteria.</p>
+      as well as sets of genomic regions selected using other criteria (e.g., TSSs of
+      differentially expressed or bound genes).</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_motifs">
-      <p>MEME-ChIP will compare any found motifs to this set and also check if 
-      any are centrally enriched.</p>
+      <p>MEME-ChIP will use this set of motifs for motif enrichment analysis
+      and will also report if any motifs that it discovers in your sequences
+      are similar to any motifs in this set.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -54,8 +56,9 @@
 
     <div class="pop_content" id="pop_norand">
       <p>If your input sequences are sorted in order of confidence (best to worst)
-      then you should select this option to use the sequences at the start of
-      the file when creating a subset to run MEME on.</p>
+      then you should select this option.  MEME-ChIP will pass  the sequences 
+      at the start of the file to MEME.  By default, MEME-ChIP passes a <b>random</b>
+      subset of your sequences to MEME.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -152,7 +155,17 @@
     </div>
 
     <div class="pop_content" id="pop_dreme_limits">
-      <p>DREME will keep finding motifs until it hits one of the limits.</p>
+      <p>DREME stops looking for motifs when one of these limits is met. There
+      is an additional time limit which is set by the server operator.</p>
+      <dl>
+        <dt><i>E</i>-value threshold</dt>
+        <dd>The expected number of false positives. This may be any positive
+        number.  DREME stops if a motif is found whose <i>E</i>-value exceeds
+        this threshold.</dd>
+        <dt>Number of motifs</dt>
+        <dd>DREME stops if it has found this many motifs.  By default DREME
+        does not limit the number of motifs to be found.</dd>
+      </dl>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -165,10 +178,13 @@
 
     <div class="pop_content" id="pop_centrimo_maxreg">
       <p>This option limits the maximum region size that CentriMo will test.
-      This option is useful if you have sequences longer than the normal 500bp
-      and can help cut-down the multiple testing correction. When this option is
-      not supplied CentriMo will test region sizes up to one less than the maximum
-      number of places that a given motif can align to the sequence.</p>
+      This option is useful if your sequences are quite long (&gt; 500bp) or
+      you are interested only in narrow regions of enrichment.
+      Limiting the size of the maximum region reduces the impact of the 
+      multiple testing correction, increasing the sensitivity of the analysis. 
+      When this option is not supplied CentriMo will test region sizes up to 
+      one less than the maximum number of places that a given motif can align to 
+      the sequence.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -181,15 +197,19 @@
 
     <div class="pop_content" id="pop_centrimo_local">
       <p>This option causes all regions up to the maximum region size to be
-      considered even if they are not in the center. This can be useful with
-      non-symetric data.</p>
+      considered even if they are not in the center. This can be useful when
+      your sequences are aligned on a genomic landmark (e.g., TSS) since
+      a motif might be enriched at a particular distance upstream or downstream
+      of the landmark.
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_centrimo_store_ids">
-      <p>This option enables you to store the sequence identifies which have
-      their best match in the best region for each motif. This option can
-      potentially make the CentriMo output file size much larger.</p>
+      <p>This option causes CentriMo to store the identifiers (IDs) of sequences 
+      that have their best match in the most enriched region for each motif. This will
+      allow you to easily extract the IDs of the sequences contributing to
+      the enrichment of one or more motifs in the CentriMo output. This option 
+      makes the CentriMo output file much larger.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -199,12 +219,11 @@
       <!--{title}-->MEME-ChIP<!--{/title}--> - <!--{subtitle}-->Motif Analysis of Large Nucleotide Datasets<!--{/subtitle}--><br>
       <!--{logo}-->../doc/images/memechip_icon.png<!--{/logo}-->: <!--{alt}-->MEME-ChIP Logo<!--{/alt}--><br>
       <!--{blurb}-->
-        Use this form to submit nucleotide sequences to MEME-ChIP. MEME-ChIP is 
+        Use this form to submit nucleotide sequences to MEME-ChIP. MEME-ChIP 
         can perform motif discovery, motif enrichment analysis and 
 	motif clustering on <b>LARGE</b> (50MB maximum) sets of short 
-        (&le;2000bp) nucleotide sequences centered on 
-        locations of interest such as those produced by 
-        ChIP-seq or CLIP-seq experiments.
+        (ideally &le;2000bp) nucleotide sequences centered on 
+        locations of interest such as those produced by ChIP-seq or CLIP-seq experiments.
       <!--{/blurb}-->
       </p>
       <!--{/header}-->
@@ -216,7 +235,7 @@
           <!--{sequences}-->
           <!--{prefix}-->sequences<!--{/prefix}-->
           <!--{title}-->Input the sequences<!--{/title}-->
-          <!--{subtitle}-->Enter the nucleotide sequences to be analyzed<!--{/subtitle}-->
+          <!--{subtitle}-->Enter the (equal-length) nucleotide sequences to be analyzed.<!--{/subtitle}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{default}-->FILE<!--{/default}-->
           <!--{register}-->register_component<!--{/register}-->
@@ -225,7 +244,7 @@
           <!--{motifs}-->
           <!--{prefix}-->motifs<!--{/prefix}-->
           <!--{title}-->Input the motifs<!--{/title}-->
-          <!--{subtitle}-->Enter motifs you wish to find<!--{/subtitle}-->
+          <!--{subtitle}-->Enter a set of known motifs.<!--{/subtitle}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{default}-->DATABASE<!--{/default}-->
           <!--{enable_db/}-->
