@@ -58,7 +58,7 @@ syntax: regexp
 # wrapped XSL files
 ^etc/.*\.(js|css)\.xsl$
 # generated webservice configs
-^etc/[a-z0-9\-]*_config\.xml$
+^etc/[A-Z2]*_\d+\.\d+\.\d+\.xml$
 # generated doc files
 ^etc/meme\.doc$
 # testing data files

@@ -9,34 +9,34 @@ DATABASE_FILES = \
   db_other_genomes.csv
 
 SOURCE_CONFIG_FILES = \
-  ame_config.xml.in \
-  centrimo_config.xml.in \
-  dreme_config.xml.in \
-  fimo_config.xml.in \
-  glam2_config.xml.in \
-  glam2scan_config.xml.in \
-  gomo_config.xml.in \
-  mast_config.xml.in \
-  mcast_config.xml.in \
-  meme-chip_config.xml.in \
-  meme_config.xml.in \
-  spamo_config.xml.in \
-  tomtom_config.xml.in
+  AME_config.xml.in \
+  CENTRIMO_config.xml.in \
+  DREME_config.xml.in \
+  FIMO_config.xml.in \
+  GLAM2_config.xml.in \
+  GLAM2SCAN_config.xml.in \
+  GOMO_config.xml.in \
+  MAST_config.xml.in \
+  MCAST_config.xml.in \
+  MEMECHIP_config.xml.in \
+  MEME_config.xml.in \
+  SPAMO_config.xml.in \
+  TOMTOM_config.xml.in
 
 BUILT_CONFIG_FILES = \
-  ame_config.xml \
-  centrimo_config.xml \
-  dreme_config.xml \
-  fimo_config.xml \
-  glam2_config.xml \
-  glam2scan_config.xml \
-  gomo_config.xml \
-  mast_config.xml \
-  mcast_config.xml \
-  meme-chip_config.xml \
-  meme_config.xml \
-  spamo_config.xml \
-  tomtom_config.xml
+  AME_$(VERSION).xml \
+  CENTRIMO_$(VERSION).xml \
+  DREME_$(VERSION).xml \
+  FIMO_$(VERSION).xml \
+  GLAM2_$(VERSION).xml \
+  GLAM2SCAN_$(VERSION).xml \
+  GOMO_$(VERSION).xml \
+  MAST_$(VERSION).xml \
+  MCAST_$(VERSION).xml \
+  MEMECHIP_$(VERSION).xml \
+  MEME_$(VERSION).xml \
+  SPAMO_$(VERSION).xml \
+  TOMTOM_$(VERSION).xml
 
 SOURCE_ETC_FILES = \
   constants.js.in \
@@ -121,7 +121,7 @@ BUILT_ETC_FILES = \
 %.xsl: %
 	$(SED) 's/tname/$?/' xsl-wrapper.in | $(SED) '5r $?' > $@
 
-%_config.xml: %_config.xml.in
+%_$(VERSION).xml: %_config.xml.in
 	$(SED) -e 's%@SERVICE_VERSION@%$(VERSION)%' -e 's%@SERVICE_DIR@%$(bindir)%' $? > $@
 
 SED_URLS = -e 's%@SITE_URL@%$(URL)%' -e 's%@AMIGO_URL@%$(GOSERVER_URL)%'
@@ -137,7 +137,13 @@ logging.conf: logging.conf.in
 
 etcdir=$(sysconfdir)
 
-etc_DATA = $(DATABASE_FILES) $(BUILT_CONFIG_FILES) $(NORMAL_ETC_FILES) $(BUILT_ETC_FILES)
+etc_DATA = $(DATABASE_FILES) $(NORMAL_ETC_FILES) $(BUILT_ETC_FILES)
+
+if WEBSERVICE
+deploydir=$(OPAL_DEPLOY)
+
+deploy_DATA = $(BUILT_CONFIG_FILES)
+endif
  
 CLEANFILES = $(BUILT_CONFIG_FILES) $(BUILT_ETC_FILES)
 
