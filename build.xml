@@ -87,17 +87,17 @@
       </fileset>
       <zipgroupfileset dir="website/lib">
         <include name="axis.jar"/> <!-- used by RSATWS -->
-        <include name="commons-discovery-0.2.jar"/> <!-- used by commons-logging -->
-        <include name="commons-logging-1.0.4.jar"/> <!-- used by axis -->
+        <include name="commons-discovery-0.5.jar"/> <!-- used by commons-logging -->
+        <include name="commons-logging-1.1.3.jar"/> <!-- used by axis -->
         <include name="commons-net-3.3.jar"/> <!-- ftp -->
         <include name="javamail-1.4.3.jar"/> <!-- used by axis (I think) -->
         <include name="jaxrpc.jar"/> <!-- remote procedure calls -->
         <include name="JSAP-2.1.jar"/> <!-- command line processing -->
-        <include name="jsoup-1.7.2.jar"/> <!-- html scraping -->
+        <include name="jsoup-1.7.3.jar"/> <!-- html scraping -->
         <include name="sqlite-jdbc-3.7.2.jar"/> <!-- database -->
         <include name="jtar-1.1.jar"/> <!-- untar files -->
         <include name="RSATWS.jar"/> <!-- RSA Tools webservices -->
-        <include name="wsdl4j-1.5.1.jar"/> <!-- used by RSATWS -->
+        <include name="wsdl4j-1.6.3.jar"/> <!-- used by RSATWS -->
       </zipgroupfileset>
       <manifest>
         <attribute name="Main-Class" value="au.edu.uq.imb.memesuite.updatedb.UpdateSequenceDB"/>

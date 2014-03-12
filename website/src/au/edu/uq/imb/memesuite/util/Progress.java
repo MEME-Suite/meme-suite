@@ -35,6 +35,10 @@ public class Progress {
     updater.update();
   }
 
+  public void setTask(String task) {
+    this.setTask(task, 0, -1);
+  }
+
   public void setTaskProgress(long done, long total) {
     synchronized (this) {
       this.taskDone = done;
@@ -57,6 +61,10 @@ public class Progress {
       this.taskDone += doneAdditional;
     }
     updater.update();
+  }
+
+  public void addTaskPartDone() {
+    this.addTaskPartDone(1);
   }
 
   public void complete() {
