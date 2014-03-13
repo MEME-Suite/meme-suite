@@ -3,6 +3,7 @@ package au.edu.uq.imb.memesuite.updatedb;
 import au.edu.uq.imb.memesuite.data.Alphabet;
 import au.edu.uq.imb.memesuite.db.*;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
+import au.edu.uq.imb.memesuite.util.Progress;
 import au.edu.uq.imb.memesuite.util.SemanticVersion;
 import com.martiansoftware.jsap.*;
 import com.martiansoftware.jsap.stringparsers.FileStringParser;
@@ -205,7 +206,7 @@ public class UpdateSequenceDB {
     }
   }
 
-  public static void update(File bin_dir, File db_dir,
+  public static void update(MultiSourceStatus status, File bin_dir, File db_dir,
       boolean ensembl, boolean genbank, boolean rsat, boolean ucsc)
       throws IOException, ClassNotFoundException, SQLException {
     boolean newDB;
@@ -229,13 +230,12 @@ public class UpdateSequenceDB {
     } finally {
       dbLock.writeLock().unlock();
     }
-    MultiSourceStatus multiStatus = new MultiSourceStatus(250, 5000, 500);
     ExecutorService sequenceWorker = Executors.newSingleThreadExecutor();
     List<Callable<Void>> downloaders = new ArrayList<Callable<Void>>();
-    if (ucsc) downloaders.add(new UCSCGenomeUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, multiStatus));
-    if (ensembl) downloaders.add(new EnsemblUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, multiStatus));
-    if (genbank) downloaders.add(new GenbankUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, multiStatus, Arrays.asList("Bacteria", "Fungi")));
-    if (rsat) downloaders.add(new RsatUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, multiStatus, 30, -1000, 200));
+    if (ucsc) downloaders.add(new UCSCGenomeUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, status));
+    if (ensembl) downloaders.add(new EnsemblUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, status));
+    if (genbank) downloaders.add(new GenbankUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, status, Arrays.asList("Bacteria", "Fungi")));
+    if (rsat) downloaders.add(new RsatUpdater(ds, dbLock, bin_dir, db_dir, sequenceWorker, status, 30, -1000, 200));
     List<Future<Void>> downloaderTasks = new ArrayList<Future<Void>>();
     if (downloaders.size() > 0) {
       ExecutorService downloadWorkers = Executors.newFixedThreadPool(downloaders.size());
@@ -243,7 +243,7 @@ public class UpdateSequenceDB {
         downloaderTasks.add(downloadWorkers.submit(callable));
       }
       downloadWorkers.shutdown();
-      multiStatus.addCmdHandler(new ShutdownCmd(downloadWorkers));
+      status.registerCmdHandler("shutdown", new ShutdownCmd(downloadWorkers));
       for (Future<Void> future : downloaderTasks) {
         try {
           future.get();
@@ -252,6 +252,7 @@ public class UpdateSequenceDB {
         } catch (CancellationException e) { /* ignore */
         } catch (ExecutionException e) { /* ignore */ }
       }
+      status.deregisterCmdHandler("shutdown");
       downloadWorkers.shutdownNow();
       while (true) { // we want to be the last thread to exit so wait for all the others
         try {
@@ -265,9 +266,7 @@ public class UpdateSequenceDB {
         if (sequenceWorker.awaitTermination(1, TimeUnit.DAYS)) break;
       } catch (InterruptedException e) { /* ignore */ }
     }
-    multiStatus.shutdown();
     logger.log(Level.INFO, "Finished update of sequence databases in " + db_dir);
-    System.out.println("\nDone");
   }
 
   private static String replaceComma(String value) {
@@ -277,27 +276,34 @@ public class UpdateSequenceDB {
     return value ? "yes" : "no";
   }
 
-  public static void generateCSV(File db_dir, File csv_file) {
+  public static void generateCSV(MultiSourceStatus status, File db_dir, File csv_file) {
     logger.log(Level.INFO, "Generating CSV for sequence databases in " + db_dir);
+    Progress progress = new Progress(status, "Generating CSV");
+    progress.setTask("Loading sequence database");
     File db = new File(db_dir, "fasta_db.sqlite");
+    boolean anyError = false;
     if (db.exists() && db.isFile()) {
       try {
         logger.log(Level.INFO, "Loading sequence databases from \"" + db + "\"");
         SequenceDBList sequenceDB = new SequenceDBList(db);
         Writer out = null;
         try {
+          progress.setTask("Writing CSV");
           out = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(csv_file), "UTF-8"));
           out.append("#<db_root>,<prot?>,<nuc?>,<short_seqs?>,<db_menu_name>,<db_long_name>\n");
           DBList.View<Category> categoryView = null;
           DBList.View<Listing> listingView = null;
           SequenceDBList.SequenceVersionView versionView = null;
           try {
+            progress.setTaskProgress(0, sequenceDB.countListings());
             categoryView = sequenceDB.getCategories();
             while (categoryView.hasNext()) {
               Category category = categoryView.next();
               if (categoryView.hasError()) throw categoryView.getError();
+              logger.log(Level.FINE, "Writing category " + category.getName());
               out.append(",,,,-----").append(replaceComma(category.getName())).
                   append("-----,,,\n");
+
               listingView = sequenceDB.getListings(category.getID());
               while (listingView.hasNext()) {
                 Listing listing = listingView.next();
@@ -319,16 +325,20 @@ public class UpdateSequenceDB {
                 boolean prot = protSeqs != null;
                 boolean dna = dnaSeqs != null;
                 boolean short_seqs = (dnaSeqs != null && dnaSeqs.getAverageLength() < 1000 && dnaSeqs.getMaxLength() < 5000);
+                logger.log(Level.FINER, "Writing listing " + listing.getName());
                 out.append(baseName).append(",").append(y(prot)).
                     append(",").append(y(dna)).append(",").append(y(short_seqs)).
                     append(",").append(replaceComma(listing.getName())).append(",").
                     append(replaceComma(listing.getDescription())).append("\n");
+                progress.addTaskPartDone(1);
               }
               listingView.close(); listingView = null;
             }
             categoryView.close(); categoryView = null;
           } catch (SQLException e) {
             logger.log(Level.SEVERE, "Error accessing sequence database", e);
+            progress.setTask("Error accessing sequence database - check logs!");
+            anyError = true;
           } finally {
             if (categoryView != null) categoryView.close();
             if (listingView != null) listingView.close();
@@ -337,6 +347,8 @@ public class UpdateSequenceDB {
           out.close(); out = null;
         } catch (IOException e) {
           logger.log(Level.SEVERE, "Error writing CSV file", e);
+          progress.setTask("Error writing CSV file - check logs!");
+          anyError = true;
         } finally {
           if (out != null) {
             try {
@@ -346,10 +358,19 @@ public class UpdateSequenceDB {
         }
       } catch (ClassNotFoundException e) {
         logger.log(Level.SEVERE, "Error loading sequence database", e);
+        progress.setTask("Error loading sequence database - check logs!");
+        anyError = true;
       }
     } else {
       logger.log(Level.WARNING, "Unable to find sequence database");
+      progress.setTask("Sequence database not found!");
     }
+    if (anyError) {
+      logger.log(Level.WARNING, "Errors occurred generating CSV for sequence databases");
+    } else {
+      logger.log(Level.INFO, "Successfully generated CSV for sequence databases");
+    }
+    progress.complete();
   }
 
   private static String b(boolean value) {
@@ -394,9 +415,12 @@ public class UpdateSequenceDB {
   }
 
 
-  public static void generateCSVIndex(File db_dir, File index_file) {
-    logger.log(Level.INFO, "Generating CSV for sequence databases in " + db_dir);
+  public static void generateCSVIndex(MultiSourceStatus status, File db_dir, File index_file) {
+    logger.log(Level.INFO, "Generating CSV index for sequence databases in " + db_dir);
+    Progress progress = new Progress(status, "Generating CSV index");
+    progress.setTask("Loading sequence database");
     File db = new File(db_dir, "fasta_db.sqlite");
+    boolean anyError = false;
     if (db.exists() && db.isFile()) {
       try {
         logger.log(Level.INFO, "Loading sequence databases from \"" + db + "\"");
@@ -404,6 +428,7 @@ public class UpdateSequenceDB {
         RandomAccessFile out = null;
         try {
           final int INT_SIZE = 4;
+          progress.setTask("Writing index");
           out = new RandomAccessFile(index_file, "rw");
           // truncate file
           out.setLength(0);
@@ -414,6 +439,7 @@ public class UpdateSequenceDB {
           // write Category count and Listing count.
           int categoryCount = sequenceDB.countCategories();
           int totalListingCount = sequenceDB.countListings();
+          progress.setTaskProgress(0, categoryCount + totalListingCount);
           out.writeInt(categoryCount);
           out.writeInt(totalListingCount);
           long categoryLoc = out.getFilePointer();
@@ -428,6 +454,7 @@ public class UpdateSequenceDB {
               Category category = categoryView.next();
               if (categoryView.hasError()) throw categoryView.getError();
               writeBinString(out, category.getName());
+              progress.addTaskPartDone();
             }
             categoryView.close(); categoryView = null;
             // write the category listings
@@ -460,6 +487,7 @@ public class UpdateSequenceDB {
                   out.seek(loc);
                   writeBinListing(out, sequenceDB, listing);
                   entryIndex++;
+                  progress.addTaskPartDone();
                 }
                 listingView.close(); listingView = null;
               } finally {
@@ -473,9 +501,13 @@ public class UpdateSequenceDB {
           }
           out.close(); out = null;
         } catch (IOException e) {
-          logger.log(Level.SEVERE, "Error writing CSV file", e);
+          logger.log(Level.SEVERE, "Error writing CSV index file", e);
+          progress.setTask("Error writing CSV index file - check logs!");
+          anyError = true;
         } catch (SQLException e) {
           logger.log(Level.SEVERE, "Error accessing sequence database", e);
+          progress.setTask("Error accessing sequence database - check logs!");
+          anyError = true;
         } finally {
           if (out != null) {
             try {
@@ -485,10 +517,19 @@ public class UpdateSequenceDB {
         }
       } catch (ClassNotFoundException e) {
         logger.log(Level.SEVERE, "Error loading sequence database", e);
+        progress.setTask("Error loading sequence database - check logs!");
+        anyError = true;
       }
     } else {
       logger.log(Level.WARNING, "Unable to find sequence database");
+      progress.setTask("Sequence database not found!");
     }
+    if (anyError) {
+      logger.log(Level.WARNING, "Errors occurred generating CSV for sequence databases");
+    } else {
+      logger.log(Level.INFO, "Successfully generated CSV for sequence databases");
+    }
+    progress.complete();
   }
 
   private static Level getLevel(int log_level) {
@@ -613,16 +654,24 @@ public class UpdateSequenceDB {
     logger.setLevel(level);
     logger.setUseParentHandlers(false);
 
-    update(bin_dir, db_dir,
-        !config.getBoolean("disable_ensembl"),
-        !config.getBoolean("disable_genbank"),
-        !config.getBoolean("disable_rsat"),
-        !config.getBoolean("disable_ucsc"));
+    // setup the interactive status
+    MultiSourceStatus status = new MultiSourceStatus(250, 5000, 500);
+    try {
+      update(status, bin_dir, db_dir,
+          !config.getBoolean("disable_ensembl"),
+          !config.getBoolean("disable_genbank"),
+          !config.getBoolean("disable_rsat"),
+          !config.getBoolean("disable_ucsc"));
 
-    if (config.getBoolean("csv_dir")) {
-      File csv_dir = config.getFile("csv_dir", db_dir);
-      generateCSV(db_dir, new File(csv_dir, "fasta_db.csv"));
-      generateCSVIndex(db_dir, new File(csv_dir, "fasta_db.index"));
+      if (config.getBoolean("csv_dir")) {
+        File csv_dir = config.getFile("csv_dir", db_dir);
+        generateCSV(status, db_dir, new File(csv_dir, "fasta_db.csv"));
+        generateCSVIndex(status, db_dir, new File(csv_dir, "fasta_db.index"));
+      }
+      status.addStatusSource("Done").done();
+    } finally {
+      status.shutdownAndWait();
+      System.out.println();
     }
   }
 }

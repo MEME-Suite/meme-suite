@@ -176,7 +176,7 @@ AC_ARG_ENABLE(
     [  --enable-debug           Produce an executable with debugging symbols. Default is disabled.],
     [if test "$enableval" = "yes"; then
         DEBUG_FLAGS="$ac_cc_debug";
-	ac_cc_opt="-O0";
+        ac_cc_opt="-O0";
      fi],
     [DEBUG_FLAGS=""])
 
@@ -267,39 +267,39 @@ fi
 AM_CONDITIONAL(PARALLEL, test ["$parallel" != no])
 AM_CONDITIONAL(PARALLEL_IS_LAM, test -n ["$lammpi"]) 
 
-AC_ARG_ENABLE(webservice,
-		[  --enable-webservice=/path/to/build.xml		Deploy the MEME service on an existing Opal installation],
-		[	if test "x$enableval" = "xyes"; then
-				AC_MSG_ERROR(Path to build.xml not specified with --enable-webservice option!)
-			else
-				if test "" = "$CATALINA_HOME"; then
-					AC_MSG_ERROR(Please ensure you have the environment variable \$CATALINA_HOME set to the base jakarta-tomcat directory.  Something like /opt/jakarta-tomcat-5.0.30)
-				else
-					OPAL_XML=$enableval
-				fi
-			fi
-    ],OPAL_XML=no)
-AM_CONDITIONAL(WEBSERVICE, test ["$OPAL_XML" != no])
+AC_ARG_ENABLE(
+    webservice,
+    [  --enable-webservice=deploy_dir       Deploy the MEME service on an existing Opal 2.5+ installation],
+    [ if test "" = "$CATALINA_HOME"; then
+        AC_MSG_ERROR(Please ensure you have the environment variable \$CATALINA_HOME set to the base apache-tomcat directory.)
+      else
+        case $enableval in
+          yes       ) OPAL_DEPLOY="$CATALINA_HOME/deploy";;
+          [/]*      ) OPAL_DEPLOY=$enableval;;
+          *         ) OPAL_DEPLOY="$CATALINA_HOME/$enableval";;
+        esac
+      fi
+    ],OPAL_DEPLOY="")
+AM_CONDITIONAL(WEBSERVICE, test ["" != "$OPAL_DEPLOY"])
 
 # enable website installation
 AC_ARG_ENABLE(
     web,
-    [  --enable-web=opal_url          Build website applications. Default is disabled.  Specify the Opal URL for the service to communicate with.],
-    [	if test "x$enableval" = "xyes"; then
-				OPAL_URL="http://nbcr-222.ucsd.edu/opal2/services"
-				AC_MSG_WARN(Opal URL not specified with --enable-web option!  Defaulting to http://nbcr-222.ucsd.edu/opal2/services)
-			else
-				OPAL_URL=$enableval
-			fi
-		],OPAL_URL=no)
+    [  --enable-web=opal_url      Build website applications. Default is disabled.  Specify the Opal URL for the service to communicate with.],
+    [ if test "x$enableval" = "xyes"; then
+        OPAL_URL="http://nbcr-222.ucsd.edu/opal2/services"
+        AC_MSG_WARN(Opal URL not specified with --enable-web option!  Defaulting to http://nbcr-222.ucsd.edu/opal2/services)
+      else
+        OPAL_URL=$enableval
+      fi
+    ],OPAL_URL=no)
 AM_CONDITIONAL(WEBSITE, test ["$OPAL_URL" != no])
-AM_CONDITIONAL(WEBEITHER, test ["$OPAL_XML" != no || "$OPAL_URL" != no])
-#AM_CONDITIONAL(WEBEITHER, test ["$OPAL_URL" != no])
+AM_CONDITIONAL(WEBEITHER, test ["" != "$OPAL_DEPLOY" || "$OPAL_URL" != no])
 
 # enable building of included libxml2
 AC_ARG_ENABLE(
     build_libxml2,
-    [  --enable-build-libxml2   Build included version of libxml2. Default is to use localy installed copy.],
+    [  --enable-build-libxml2     Build included version of libxml2. Default is to use pre-existing locally installed copy.],
     build_libxml2=$enableval; \
     LIBXML2_LIBS="\${top_builddir}/src/libxml2/libxml2.la"; \
     LIBXML2_CFLAGS="-I\${top_srcdir}/src/libxml2/include" , )
@@ -308,7 +308,7 @@ AM_CONDITIONAL(BUILD_LIBXML2, test ["$build_libxml2" = yes])
 # enable building of included libxslt
 AC_ARG_ENABLE(
     build_libxslt,
-    [  --enable-build-libxslt   Build included version of libxslt. Default is to use localy insstalled copy.],
+    [  --enable-build-libxslt     Build included version of libxslt. Default is to use pre-existing locally installed copy.],
     build_libxslt=$enableval; \
     LIBEXSLT_LIBS="\${top_builddir}/src/libexslt/libexslt.la"; \
     LIBXSLT_LIBS="\${top_builddir}/src/libxslt/libxslt.la"; \
@@ -319,35 +319,35 @@ AM_CONDITIONAL(BUILD_LIBXSLT, test ["$build_libxslt" = yes])
 # set website url
 AC_ARG_WITH(
     url,
-    [  --with-url=URL	  Set url for the website. Default is to have no website.],
+    [  --with-url=URL             Set url for the website. Default is to have no website.],
     [URL=$withval],
     [URL=""])
 
 # set previous url
 AC_ARG_WITH(
     prev_url,
-    [  --with-prev-url=URL	  Set url for the previous version link. Default is to have no link to a previous version.],
+    [  --with-prev-url=URL        Set url for the previous version link. Default is to have no link to a previous version.],
     [PREV_URL=$withval],
     [PREV_URL=""])
 
 # set previous version
 AC_ARG_WITH(
     prev_ver,
-    [  --with-prev-ver=VERSION	  Set version for the previous version link. Default is to have no link to a previous version.],
+    [  --with-prev-ver=VERSION    Set version for the previous version link. Default is to have no link to a previous version.],
     [PREV_VER=$withval],
     [PREV_VER=""])
 
 # set notices url
 AC_ARG_WITH(
     notices,
-    [  --with-notices=URL	  Set url for important website notices (a relative URL is preferred). Default is to check for notices.txt at the website URL.],
+    [  --with-notices=URL         Set url for important website notices (a relative URL is preferred). Default is to check for notices.txt at the website URL.],
     [NOTICES_URL=$withval],
     [NOTICES_URL="./notices.txt"])
 
 # set news url
 AC_ARG_WITH(
     notices,
-    [  --with-news=URL	  Set url for unimportant website news (a relative URL is preferred). Default is to check for news.txt at the website URL.],
+    [  --with-news=URL    Set url for unimportant website news (a relative URL is preferred). Default is to check for news.txt at the website URL.],
     [NEWS_URL=$withval],
     [NEWS_URL="./news.txt"])
 
@@ -355,7 +355,7 @@ AC_ARG_WITH(
 # set BLOCKS server url
 AC_ARG_WITH(
     blocks_url,
-    [  --with-blocks-url=URL	  Set url for the BLOCKMAKER website. Default http://blocks.fhcrc.org/blocks-bin/process_blocks.pl],
+    [  --with-blocks-url=URL      Set url for the BLOCKMAKER website. Default http://blocks.fhcrc.org/blocks-bin/process_blocks.pl],
     [BLOCKS_URL=$withval],
     [BLOCKS_URL="http://blocks.fhcrc.org/blocks-bin/process_blocks.pl"])
     
@@ -379,13 +379,6 @@ AC_ARG_WITH(
     [  --with-dev-contact=EMAIL    Set email of developers. Default meme@nbcr.net.],
     [DEV_CONTACT=$withval],
     [DEV_CONTACT="MEME Support<meme@nbcr.net>"])
-
-# set website location
-AC_ARG_WITH(
-    webdir,
-    [  --with-webdir=DIR       Set path to website part. Default $prefix/web.],
-    [WEBDIR=$withval],
-    [WEBDIR="\${prefix}/web"])
 
 # set database location
 AC_ARG_WITH(
@@ -482,7 +475,6 @@ AC_SUBST(MAIL)
 AC_SUBST(SENDMAIL)
 AC_SUBST(HOSTNAME)
 AC_SUBST(WEBSERVICE)
-AC_SUBST(WEBDIR)
 AC_SUBST(MEME_DB)
 AC_SUBST(MEME_LOGS)
 AC_SUBST(MEME_TEMP)
@@ -495,7 +487,7 @@ AC_SUBST(LIBXSLT_LIBS)
 AC_SUBST(LIBEXSLT_LIBS)
 AC_SUBST(OPAL_URL)
 AC_SUBST(ANT)
-AC_SUBST(OPAL_XML)
+AC_SUBST(OPAL_DEPLOY)
 AC_SUBST(CATALINA_HOME)
 
 AC_CONFIG_FILES([Makefile \
@@ -587,7 +579,6 @@ echo \
   MPIFLAGS                    ${MPIFLAGS}
   MEME URL:                   ${URL}
   PREVIOUS VERSION URL:       ${PREV_URL}
-  MEME WEB DIRECTORY:         ${WEBDIR}
   SERVER CONTACT:             ${CONTACT}
   DEVELOPER CONTACT:          ${DEV_CONTACT}
   BLOCKMAKER URL:             ${BLOCKS_URL}
@@ -606,13 +597,9 @@ echo \
   MEME LOGS:                  ${MEME_LOGS}
   MEME TEMP FILES:            ${MEME_TEMP}
   OPAL URL:                   ${OPAL_URL}
-  OPAL XML:                   ${OPAL_XML}
+  OPAL DEPLOY DIRECTORY:      ${OPAL_DEPLOY}
 
   Run the following commands to compile, test and install meme:
         make   
         make test
         make install"
-
-if test "$OPAL_XML" != no; then
-echo "        make deploy"
-fi

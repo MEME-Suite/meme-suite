@@ -15,7 +15,8 @@ import static au.edu.uq.imb.memesuite.util.MultiSourceStatus.CmdResult.*;
 public final class MultiSourceStatus extends TimerTask {
   private BufferedReader console;
   private boolean commandMode;
-  private List<CmdHandler> cmdHandlers;
+  private boolean emptyQueueAndStop;
+  private TreeMap<String,CmdHandler> cmdHandlers;
   private long changeRate;
   private long fastChangeRate;
   private PriorityQueue<StatusSource> statusQueue;
@@ -35,31 +36,72 @@ public final class MultiSourceStatus extends TimerTask {
    * @param pollRate the rate (in milliseconds) at which the status messages are updated.
    * @param changeRate the rate (in milliseconds) at which the sources are cycled.
    * @param fastChangeRate the rate (in milliseconds) at which a done source is cycled.
-   * @param commandHandlers additional commands.
    */
   public MultiSourceStatus(long pollRate, long changeRate,
-      long fastChangeRate, CmdHandler ... commandHandlers) {
+      long fastChangeRate) {
     this.changeRate = changeRate;
     this.fastChangeRate = fastChangeRate;
+    emptyQueueAndStop = false;
     statusQueue = new PriorityQueue<StatusSource>();
     displayed = null;
     updated = false;
     lastChanged = System.currentTimeMillis();
     console = new BufferedReader(new InputStreamReader(System.in));
-    cmdHandlers = new ArrayList<CmdHandler>(commandHandlers.length + 1);
-    cmdHandlers.add(new InbuiltCommands());
-    cmdHandlers.addAll(Arrays.asList(commandHandlers));
+    cmdHandlers = new TreeMap<String, CmdHandler>();
+    cmdHandlers.put("", new InbuiltCommands());
     timer = new Timer(true);
     System.out.println(STATUS_TEXT);
     timer.scheduleAtFixedRate(this, 0, pollRate);
   }
 
+  /**
+   * Initiate the shutdown process but do not wait for it to complete.
+   * As part of the shutdown process all future added status sources will be
+   * silently rejected additionally all existing status sources will have their
+   * state set to done so they are displayed for one final time. When all
+   * existing status have been displayed stop the update timer.
+   */
   public synchronized void shutdown() {
-    timer.cancel();
+    emptyQueueAndStop = true;
+    for (StatusSource src : statusQueue) {
+      src.done();
+    }
   }
 
-  public synchronized void addCmdHandler(CmdHandler cmdHandler) {
-    cmdHandlers.add(cmdHandler);
+  /**
+   * Same as shutdown except it blocks until the shutdown has completed.
+   * As part of the shutdown process all future added status sources will be
+   * silently rejected additionally all existing status sources will have their
+   * state set to done so they are displayed for one final time. When all
+   * existing status have been displayed stop the update timer.
+   */
+  public synchronized void shutdownAndWait() {
+    shutdown();
+    while (this.displayed != null) {
+      try { this.wait(); } catch (InterruptedException e) { /* ignore */}
+    }
+  }
+
+  /**
+   * Registers a command handler.
+   * @param name the name of the command handler so it can be deregistered later.
+   * @param cmdHandler the command handler.
+   */
+  public synchronized void registerCmdHandler(String name, CmdHandler cmdHandler) {
+    if (name == null) throw new NullPointerException("name is null");
+    if (name.isEmpty()) throw new IllegalArgumentException("name is empty string.");
+    if (cmdHandler == null) throw new NullPointerException("cmdHandler is null");
+    cmdHandlers.put(name, cmdHandler);
+  }
+
+  /**
+   * Deregisters a command handler.
+   * @param name the name of the command handler to be deregistered.
+   */
+  public synchronized void deregisterCmdHandler(String name) {
+    if (name == null) throw new NullPointerException("name is null");
+    if (name.isEmpty()) throw new IllegalArgumentException("name is empty string.");
+    cmdHandlers.remove(name);
   }
 
   /**
@@ -69,6 +111,7 @@ public final class MultiSourceStatus extends TimerTask {
    */
   public synchronized StatusSource addStatusSource(Object source) {
     StatusSource statusSource = new StatusSource(source);
+    if (emptyQueueAndStop) return statusSource; // ignore new entries
     if (displayed == null) {
       displayed = statusSource;
       updated = true;
@@ -98,13 +141,14 @@ public final class MultiSourceStatus extends TimerTask {
       final String INPUT_CMD_TEXT = "\nInput command (type help for command list):";
       if (commandMode) {
         CmdResult status = UNHANDLED;
-        for (CmdHandler cmdHandler : cmdHandlers)
+        for (CmdHandler cmdHandler : cmdHandlers.values())
           if ((status = cmdHandler.command(command)) != UNHANDLED) break;
         switch (status) {
           case STATUS_MODE:
             System.out.println();
             System.out.println(STATUS_TEXT);
             commandMode = false;
+            updated = true;
             break;
           case SHUTDOWN:
             shutdown();
@@ -120,7 +164,13 @@ public final class MultiSourceStatus extends TimerTask {
       }
     }
     if (commandMode) return;
-    if (displayed == null) return;
+    if (displayed == null) {
+      if (emptyQueueAndStop) {
+        timer.cancel();
+        this.notifyAll();
+      }
+      return;
+    }
     long rate = (displayed.done ? fastChangeRate : changeRate);
     long now = System.currentTimeMillis();
     if (now - lastChanged > rate) {
@@ -128,8 +178,6 @@ public final class MultiSourceStatus extends TimerTask {
       if (statusQueue.isEmpty()) {
         if (displayed.done) {
           displayed = null;
-          timer.cancel();
-          timer = null;
           return;
         }
       } else {
@@ -150,7 +198,7 @@ public final class MultiSourceStatus extends TimerTask {
     public CmdResult command(String command) {
       if (HELP_CMD_RE.matcher(command).matches()) {
         List<CmdHelp> info = new ArrayList<CmdHelp>();
-        for (CmdHandler cmdHandler : cmdHandlers) info.addAll(cmdHandler.getHelp());
+        for (CmdHandler cmdHandler : cmdHandlers.values()) info.addAll(cmdHandler.getHelp());
         System.out.println("\nCommands:");
         for (CmdHelp help : info) {
           System.out.println(help.usage);

@@ -57,13 +57,14 @@ public class EnsemblUpdater extends SequenceUpdater {
     try {
       Document doc = Jsoup.connect("http://www.ensembl.org/info/data/ftp/index.html").get();
       Elements rows = doc.select("table.data_table tbody tr");
-      for (int i = 0; i < rows.size(); i++) {
-        Element row = rows.get(i);
+      logger.log(Level.INFO, "Found " + rows.size() + " rows in genome table.");
+      for (Element row : rows) {
         Elements rowItems = row.select("td");
         String commonName = rowItems.get(1).select("b").get(0).text();
         String scientificName = rowItems.get(1).select("i").get(0).text();
         String dnaPath = new URL(rowItems.get(2).select("a").attr("href")).getPath();
         String proteinPath = new URL(rowItems.get(5).select("a").attr("href")).getPath();
+        logger.log(Level.FINE, "Adding Ensembl DNA and protein genomes for " + commonName + " " + scientificName);
         genomes.add(new EnsemblGenome(commonName, scientificName, Alphabet.DNA, false, dnaPath, dnaFilePattern1, dnaFilePattern2));
         genomes.add(new EnsemblGenome(commonName, scientificName, Alphabet.PROTEIN, false, proteinPath, aaFilePattern));
         genomes.add(new EnsemblGenome(commonName, scientificName, Alphabet.PROTEIN, true, proteinPath, abinitioFilePattern));
@@ -265,7 +266,7 @@ public class EnsemblUpdater extends SequenceUpdater {
 
     @Override
     public String getCategoryName() {
-      return (abinitio ? GENOMES : AB_INITIO);
+      return (abinitio ? AB_INITIO : GENOMES);
     }
 
     @Override

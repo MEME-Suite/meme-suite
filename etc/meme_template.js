@@ -1246,7 +1246,7 @@ function action_outpop_submit(e) {
   
   input = document.createElement("input");
   input.setAttribute("type", "hidden");
-  input.setAttribute("name", "embed_motifs");
+  input.setAttribute("name", "motifs_embed");
   input.setAttribute("value", motifs);
   form.appendChild(input);
 
