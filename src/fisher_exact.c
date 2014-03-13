@@ -203,7 +203,7 @@ void init_FET() {
  *   a2: red balls drawn
  *   b1: green balls - green balls drawn
  *   b2: green balls drawn
- * Returns Pr(green balls drawn >= b2)
+ * Returns Pr(green balls drawn >= b2 | marginals)
  */
 static double log_getFETprob(int a1, int a2, int b1, int b2) {
 
@@ -289,7 +289,7 @@ static double log_getFETprob(int a1, int a2, int b1, int b2) {
 /*
  getLogFETPvalue
 
- Return log of hypergeometric pvalue of # pos successes >= p.
+ Return log of hypergeometric pvalue of # pos successes >= p given marginals.
  */
 double getLogFETPvalue(
     double p, // positive successes

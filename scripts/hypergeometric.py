@@ -25,7 +25,7 @@ _log_small = -0.5e10            # Threshold below which everything is zero.
 _mm_nats = log(-_log_zero)      # dynamic range of double in NATs
 
 def getLogFETPvalue(p, P, n, N, log_pthresh):
-    """ Return log of hypergeometric pvalue of #pos >= p
+    """ Return log of hypergeometric pvalue of #pos successes >= p given marginals
             p = positive successes
             P = positives
             n = negative successes
