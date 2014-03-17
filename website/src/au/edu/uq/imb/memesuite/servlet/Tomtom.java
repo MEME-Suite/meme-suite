@@ -10,6 +10,8 @@ import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.util.FileCoord;
 import au.edu.uq.imb.memesuite.util.JsonWr;
 
+import org.apache.commons.io.FileUtils;
+
 import java.io.*;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -236,21 +238,6 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     throw new IllegalStateException("Failed to create TOMTOM result directory");
   }
 
-  @SuppressWarnings("ResultOfMethodCallIgnored")
-  private static void deleteFolder(File folder) {
-    File[] files = folder.listFiles();
-    if(files!=null) { //some JVMs return null for empty dirs
-      for(File f: files) {
-        if(f.isDirectory()) {
-          deleteFolder(f);
-        } else {
-          f.delete();
-        }
-      }
-    }
-    folder.delete();
-  }
-
   private void storeSource(File dir, DataSource source) throws IOException{
     InputStream in = null;
     OutputStream out = null;
@@ -363,7 +350,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
           closeQuietly(input);
         }
       } finally {
-        if (resultDir != null) deleteFolder(resultDir);
+        if (resultDir != null) FileUtils.deleteDirectory(resultDir);
       }
     }
   }
