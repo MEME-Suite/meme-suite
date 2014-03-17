@@ -153,6 +153,12 @@ sub invoke {
       die("Timeout!\n");
     };
     eval {
+      local $SIG{TERM} = sub {
+        die("Exit!\n");
+      };
+      local $SIG{INT} = sub {
+        die("Exit!\n");
+      };
       alarm($timeout); # set alarm to stop us if the process takes too long
       waitpid($pid, 0); # wait for the child process to exit
       alarm(0); # clear the alarm
@@ -165,6 +171,14 @@ sub invoke {
         kill($SIGTERM, $pid);
         # wait for it to quit
         waitpid($pid, 0);
+      } elsif ($@ =~ /Exit!/) {
+        # tell child process to terminate
+        my $SIGTERM = 15;
+        kill($SIGTERM, $pid);
+        # wait for it to quit
+        waitpid($pid, 0);
+        # terminate
+        exit(2);
       } else {
         die($@); # throw non-timeout related errors
       }
