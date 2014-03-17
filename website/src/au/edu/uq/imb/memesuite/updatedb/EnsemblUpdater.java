@@ -113,7 +113,7 @@ public class EnsemblUpdater extends SequenceUpdater {
       if (genomes.isEmpty()) return null;
 
       ftp = new FTPClient();
-      ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(new FileOutputStream("/home/james/ftp_debug.txt")), true));
+      //ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(new FileOutputStream("/home/james/ftp_debug.txt")), true));
       if (!loginFtp(ftp, HOST)) return null;
       for (EnsemblGenome genome : genomes) {
         checkWorkerTasks();
