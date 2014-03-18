@@ -58,7 +58,6 @@ NORMAL_ETC_FILES = \
   ame_template.css \
   ame_template.js \
   beadstring.xsl \
-  bkg.jpg \
   block-diagram.xsl \
   centrimo_graph.js \
   centrimo_template.html \
