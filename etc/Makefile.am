@@ -75,7 +75,6 @@ NORMAL_ETC_FILES = \
   fimo-to-html.xsl \
   fimo-to-text.xsl \
   gomo-to-html.xsl \
-  help.gif \
   hmm-text.xsl \
   job_status.tmpl \
   mast-to-html.xsl \
