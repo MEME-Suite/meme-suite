@@ -198,6 +198,7 @@ void init_FET() {
 }
 
 /*
+ * One-sided Fisher Exact Test
  * Main function for hypergeomteric computation with:
  *   a1: red balls - red balls drawn
  *   a2: red balls drawn
