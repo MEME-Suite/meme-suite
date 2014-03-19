@@ -850,7 +850,7 @@
         <th>Default value</th>
       </tr>
       <tr>
-        <td><span class="popt">--prefix=</span>&#8203;<span class="pdat">Install path</span></td>
+        <td><span class="popt">--prefix=</span>&#8203;<span class="pdat">install path</span></td>
         <td>Provide the installation location path.</td>
         <td class="popt">$HOME</td>
       </tr>
@@ -882,7 +882,7 @@
         <td>disabled</td>
       </tr>
       <tr>
-        <td><span class="popt">--enable-web</span><span class="poptional"><span class="popt">=</span>&#8203;<span class="pdat">Opal services URL</span></span></td>
+        <td><span class="popt">--enable-web</span><span class="poptional"><span class="popt">=</span>&#8203;<span class="pdat">opal services url</span></span></td>
         <td>Build web site applications.  
         Must point it to MEME Suite web services exposed via Opal.
           Defaults to <span class="popt">http://nbcr-222.ucsd.edu/opal2/services</span> when the URL is not
@@ -890,7 +890,7 @@
         <td>disabled</td>
       </tr>
       <tr>
-        <td><span class="popt">--enable-webservice</span><span class="poptional">=&#8203;<span class="pdat">Path to Opal's deploy folder</span></span></td>
+        <td><span class="popt">--enable-webservice</span><span class="poptional">=&#8203;<span class="pdat">path to opal's deploy folder</span></span></td>
         <td>Deploy MEME Suite web services utilizing an existing Opal installation.
           The path to the deploy folder can be relative to CATALINA_HOME or 
           absolute. If it is not specified than it is set to the folder <code>deploy</code>
@@ -898,76 +898,137 @@
         <td>disabled</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-contact=</span>&#8203;<span class="pdat">Site administrator email</span></td>
+        <td><span class="popt">--with-contact=</span>&#8203;<span class="pdat">site administrator email</span></td>
         <td>Set email of web site administrator.</td>
         <td>No site contact.</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-dev-contact=</span>&#8203;<span class="pdat">Developers email</span></td>
+        <td><span class="popt">--with-dev-contact=</span>&#8203;<span class="pdat">developers email</span></td>
         <td>Set email of developers.</td>
         <td class="popt">meme@nbcr.net</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-convert=</span>&#8203;<span class="pdat">Path to convert binary</span></td>
+        <td><span class="popt">--with-convert=</span>&#8203;<span class="pdat">path to convert binary</span></td>
         <td>Set location of ImageMagick convert application. This is only used if Ghostscript can
         not be used. See also "--with-gs".</td>
         <td>As found in PATH</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-db=</span>&#8203;<span class="pdat">Database directory</span></td>
+        <td><span class="popt">--with-db=</span>&#8203;<span class="pdat">database directory</span></td>
         <td>Set path to databases.</td>
-        <td><span class="pdat">Install path</span><span class="popt">/db/</span></td>
+        <td><span class="pdat">install path</span><span class="popt">/db/</span></td>
       </tr>
       <tr>
-        <td><span class="popt">--with-gs=</span>&#8203;<span class="pdat">Path to gs binary</span></td>
+        <td><span class="popt">--with-gs=</span>&#8203;<span class="pdat">path to gs binary</span></td>
         <td>Set location of Ghostscript application.</td>
         <td>As found in PATH</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-logs=</span>&#8203;<span class="pdat">Logs directory</span></td>
+        <td><span class="popt">--with-logs=</span>&#8203;<span class="pdat">logs directory</span></td>
         <td>Set path to logs.</td>
-        <td><span class="pdat">Install path</span><span class="popt">/LOGS/</span></td>
+        <td><span class="pdat">install path</span><span class="popt">/LOGS/</span></td>
       </tr>
       <tr>
-        <td><span class="popt">--with-maxtime=</span>&#8203;<span class="pdat">Max job time</span></td>
+        <td><span class="popt">--with-maxtime=</span>&#8203;<span class="pdat">max job time</span></td>
         <td>Set wall time limit (sec) a web-submitted job started by the web server may use.</td>
-        <td class="popt">7200</td>
+        <td class="popt">18000 (5 hours)</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-mpidir=</span>&#8203;<span class="pdat">MPI directory</span></td>
+        <td><span class="popt">--with-mpidir=</span>&#8203;<span class="pdat">mpi directory</span></td>
         <td>Set MPI installation path. See <a href="#parallel"> Parallel MEME</a> section.</td>
         <td>Path of found mpicc</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-perl=</span>&#8203;<span class="pdat">Path to perl binary</span></td>
+        <td><span class="popt">--with-perl=</span>&#8203;<span class="pdat">path to perl binary</span></td>
         <td>Set location of Perl interpreter.</td>
         <td>As found in PATH</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-python=</span>&#8203;<span class="pdat">Path to python binary</span></td>
+        <td><span class="popt">--with-python=</span>&#8203;<span class="pdat">path to python binary</span></td>
         <td>Set location of Python interpreter.</td>
         <td>As found in PATH</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-procs=</span>&#8203;<span class="pdat">Processor count</span></td>
+        <td><span class="popt">--with-procs=</span>&#8203;<span class="pdat">processor count</span></td>
         <td>Set number of processors to use for parallel jobs.</td>
         <td class="popt">2</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-url=</span>&#8203;<span class="pdat">URL</span></td>
+        <td><span class="popt">--with-url=</span>&#8203;<span class="pdat">url</span></td>
         <td>Set URL for the MEME Suite web site used by buttons on the output of MEME Suite tools.</td>
         <td>No URL is used.</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-blocks-url=</span>&#8203;<span class="pdat">URL</span></td>
+        <td><span class="popt">--with-blocks-url=</span>&#8203;<span class="pdat">url</span></td>
         <td>Set URL for the BLOCKMAKER web site.</td>
         <td class="popt long">http://blocks.fhcrc.org/&#8203;blocks-bin/&#8203;process_blocks.pl</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-goserver-url=</span>&#8203;<span class="pdat">URL</span></td>
+        <td><span class="popt">--with-goserver-url=</span>&#8203;<span class="pdat">url</span></td>
         <td>Set URL for the GO term details page. The identifier will be substituted for GO_TERM_ID.</td>
         <td class="popt long">http://amigo.geneontology.org/&#8203;cgi-bin/&#8203;amigo/&#8203;term_details?term=GO_TERM_ID</td>
       </tr>
+      <tr>
+        <td><span class="popt">--with-prev-url=</span>&#8203;<span class="pdat">url</span></td>
+        <td>Set URL pointing to a install of the previous release. This will
+          create a link in the menu allowing users to easily navigate to the
+          previous release. The option <span class="popt">--with-prev-ver</span>
+          must also be provided.</td>
+        <td>No link is created.</td>
+      </tr>
+      <tr>
+        <td><span class="popt">--with-prev-ver=</span>&#8203;<span class="pdat">version number</span></td>
+        <td>Set the version number of the previous release. This will
+          create a link in the menu allowing users to easily navigate to the
+          previous release. The option <span class="popt">--with-prev-url</span>
+          must also be provided.</td>
+        <td>No link is created.</td>
+      </tr>
+
+      <tr>
+        <td><span class="popt">--with-notices=</span>&#8203;<span class="pdat">notice file url</span></td>
+        <td>Sets the URL of the notice file relative to the top directory of the
+          webapp.
+          <div class="command_list"
+            >http://host/meme_<script>version_string("VERSION");</script>/<span class="pdat">notice file url</span>
+          </div>
+          The notice file is intended to contain important information and is
+          displayed to users when they visit the MEME Suite
+          site. The user can click a button to hide the notice until the next
+          session or until the notice is updated.
+          The notice file is written in the dialect of
+          <a href="http://en.wikipedia.org/wiki/Markdown">Markdown</a> known as
+          <a href="http://code.google.com/p/pagedown/wiki/PageDown">PageDown</a>.</td>
+        <td>The notice file is expected to be called <code>notices.txt</code>
+          and is in the top directory of the webapp.
+          <div class="command_list"
+            >http://host/meme_<script>version_string("VERSION");</script>/notices.txt
+          </div>
+        </td>
+      </tr>
+
+      <tr>
+        <td><span class="popt">--with-news=</span>&#8203;<span class="pdat">news file url</span></td>
+        <td>Sets the URL of the news file relative to the top directory of the
+          webapp.
+          <div class="command_list"
+            >http://host/meme_<script>version_string("VERSION");</script>/<span class="pdat">news file url</span>
+          </div>
+          The news file is intended to contain non-essential news and is
+          displayed to users when they visit the MEME Suite
+          site and there are no notices to display. The user can click a button
+          to hide the news until it is updated.
+          The news file is written in the dialect of
+          <a href="http://en.wikipedia.org/wiki/Markdown">Markdown</a> known as
+          <a href="http://code.google.com/p/pagedown/wiki/PageDown">PageDown</a>.</td>
+        <td>The news file is expected to be called <code>news.txt</code>
+          and is in the top directory of the webapp.
+          <div class="command_list"
+            >http://host/meme_<script>version_string("VERSION");</script>/news.txt
+          </div>
+        </td>
+      </tr>
+
       </table>
 
       <p>[<a href="#top"> Top </a>]</p>
@@ -1051,41 +1112,6 @@
       <p>[<a href="#top"> Top </a>]</p>
     </div>
 
-    <!--
-    <hr />
-    <h2 id="webapp">Setting Up MEME Web Application Under Tomcat</h2>
-    <div class="indent">
-      <p>Note: This procedure was tested with Tomcat 5.0.30.</p>
-      <ol>
-        <li><p>In <code>$CATALINA_HOME/webapps</code>, make a symbolic link to the MEME web installation
-        directory. For example</p>
-        <div class="command_list"
-         >cd $CATALINA_HOME/webapps
-          ln -s $MEME_INSTALL_DIR/web meme
-        </div></li>
-
-        <li><p>In <code>$CATALINA_HOME/conf/Catalina/localhost</code>, create a new file
-        <code>meme.xml</code> with the following contents.</p>
-        <div class="command_list"
-         >&lt;Context path="/meme" docBase="meme" debug="0" allowLinking="true"&gt;
-          &lt;/Context&gt;
-        </div></li>
-
-        <li><p>In <code>$CATALINA_HOME/conf/web.xml</code>, uncomment the block of code just below
-        "Common Gateway Includes (CGI) processing servlet, which supports...". Set
-        <code>param-value</code> to <code>cgi-bin</code>. In addition, uncomment the block of code
-        right below "The mapping for the CGI Gateway servlet".</p></li>
-
-        <li><p>Rename <code>$CATALINA_HOME/server/lib/servlets-cgi.renametojar</code> to
-        <code>$CATALINA_HOME/server/lib/servlets-cgi.jar</code>.</p></li>
-
-        <li><p>Restart Tomcat.</p></li>
-      </ol>
-
-      <p>[<a href="#top"> Top </a>]</p>
-    </div>
-    -->
-
     <hr />
 
     <h2 id="uninstalling">Uninstalling</h2>
@@ -1106,19 +1132,6 @@
       against known output. These tests can be run during the installation
       process. A quick "smoke test" can be run using the command:</p>
       <div class="command_list">make test</div>
-      <!-- TODO update with new test script
-      <p>A more complete set of tests can be run from the <code>tests</code> subdirectory of the
-      build directory:
-      <br /><span class="cmd">$ cd tests
-      <br />$ ../scripts/runtests</span><br />
-      This full set of tests can take a long time to run. 
-      The output files from the tests go into the newly created
-      directory <code>tests/results/</code>. If the tests pass without
-      errors this directory with its output files will be deleted. If there are
-      errors the output files are kept and can be compared to files in
-      tests. 
-      </p>-->
-
       <p>[<a href="#top"> Top </a>]</p>
     </div>
 
