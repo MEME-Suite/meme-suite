@@ -75,7 +75,6 @@ static const char *RES_DIRNAME = "res";
 static const char *XML_FILENAME = "gomo.xml";
 static const char *HTML_STYLESHEET = "gomo-to-html.xsl";
 static const char *HTML_FILENAME = "gomo.html";
-static const char *HELP_IMG = "help.gif";
 static const char *LOGO_PREFIX = "logo";
 static const char *LOGO_SUFFIX = ".png";
 //for get_gomap_path, which is not used. 
@@ -1951,8 +1950,6 @@ int main(int argc, char *argv[])
       // Failed to create resource directory
       exit(1);
     }
-    //copy the question mark image
-    clone_file(get_meme_etc_dir(), HELP_IMG, res_dir, HELP_IMG);
     // Create the name of the text output file
     // "<dir>/XML_FILENAME" and open it for writing
     xml_path = make_path_to_file(out_dir, XML_FILENAME);
