@@ -7,4 +7,5 @@ site.contact = @site.contact@
 developer.contact = @developer.contact@
 etc.dir = @etc.dir@
 bin.dir = @bin.dir@
+lib.dir = @lib.dir@
 db.dir = @db.dir@

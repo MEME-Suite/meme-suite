@@ -555,7 +555,7 @@ public class UpdateSequenceDB {
     StringParser FILE_PARSER = FileStringParser.getParser().setMustBeFile(true);
     StringParser DIR_PARSER = FileStringParser.getParser().setMustBeDirectory(true);
     SimpleJSAP jsap = new SimpleJSAP(
-      "UpdateSequenceDB",
+      "update-sequence-db",
       "Update sequence databases; optionally remove old databases.",
       new Parameter[] {
         new Switch("disable_ensembl").setLongFlag("no_ensembl").
