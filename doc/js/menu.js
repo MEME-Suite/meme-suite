@@ -701,7 +701,7 @@ MemeMenu.check_notices = function(sources) {
     "use strict";
     var cookie_re, match, last_modified, seen_and_dismissed;
     if (xmlhttp.readyState === 4) {
-      if (xmlhttp.status === 200) {
+      if (xmlhttp.status === 200 && /\S/.test(xmlhttp.responseText)) {
         last_modified = new Date(xmlhttp.getResponseHeader("Last-Modified"));
         cookie_re = RegExp("^(?:.*;)?\\s*"+cookie_name+"\\s*=([^;]*)(?:;.*)?$");
         if ((match = cookie_re.exec(document.cookie)) !== null) {
@@ -753,7 +753,7 @@ MemeMenu.remove_notification = function(e) {
   "use strict";
   var elem, important, cookie_name, now, expiry;
   elem = this;
-  elem.removeEventListener("click", remove_notification, false);
+  elem.removeEventListener("click", MemeMenu.remove_notification, false);
   while (elem && !/\bnotice_area\b/.test(elem.className)) elem = elem.parentNode;
   if (elem && elem.parentNode) elem.parentNode.removeChild(elem);
   important = /\bimportant\b/.test(elem.className);
