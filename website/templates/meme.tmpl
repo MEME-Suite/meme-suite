@@ -124,7 +124,8 @@
     <div class="pop_content" id="pop_background">
       <p>By default MEME will use a the letter frequencies in the primary sequence
       set to create a background model.
-      Alternately, you may specify here a file containing a <a 
+      Alternatively, you may select 'Upload background' and you
+      can then specify here a file containing a <a 
       href="../doc/bfile-format.html">background model</a> in a simple format.</p>
       <p>The downloadable version of the MEME Suite also contains a program named
       <a href="../doc/fasta-get-markov.html">fasta-get-markov</a> that you can
@@ -207,8 +208,8 @@
 
     <div class="pop_content" id="pop_norc">
       <p>Checking this box instructs MEME to <b>NOT</b> check the reverse
-      complement of the input sequences for motif sites when reading sequences
-      using the DNA or RNA alphabet.</p>
+      complement of the input sequences for motif sites when analyzing 
+      DNA or RNA sequences.</p>
       <p><b>Note:</b> When your sequences are RNA, you should select this option
       to ensure that only the given strand is searched for motifs.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
@@ -270,7 +271,7 @@
           <!--{prefix}-->sequences<!--{/prefix}--><br>
           <!--{description}-->sequences<!--{/description}-->
           <!--{title}-->Input the sequences<!--{/title}--><br>
-          <!--{subtitle}-->Enter sequences in which you want to find motifs<!--{/subtitle}--><br>
+          <!--{subtitle}-->Enter sequences in which you want to find motifs.<!--{/subtitle}--><br>
           <!--{default}-->FILE<!--{/default}-->
           <!--{enable_weights/}-->
           <!--{min_seq_len}-->8<!--{/min_seq_len}-->
@@ -285,7 +286,7 @@
           <!--{prefix}-->control_sequences<!--{/prefix}--><br>
           <!--{description}-->control sequences<!--{/description}-->
           <!--{title}-->Input the control sequences<!--{/title}--><br>
-          <!--{subtitle}-->Enter sequences containing motifs that should be avoided<!--{/subtitle}--><br>
+          <!--{subtitle}-->MEME will find motifs that are enriched relative to these sequences.<!--{/subtitle}--><br>
           <!--{default}-->FILE<!--{/default}-->
           <!--{register}-->register_component<!--{/register}-->
           </p>

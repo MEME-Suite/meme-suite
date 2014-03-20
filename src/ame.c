@@ -88,7 +88,7 @@ static const char *text_filename = "ame.txt";
 static const char *html_filename = "ame.html";
 static const char *template_filename = "ame_template.html";
 
-const char const *pvalue_method_names[] = {"ranksum", "fisher", "multihg", 
+const char const *pvalue_method_names[] = {"ranksum", "Fisher Exact", "multihg", 
   "long_multihg", "linreg", "spearman"};
 const char const *scoring_method_names[] = {"avg_odds", "max_odds", "sum_odds", 
   "total_hits"};
@@ -129,7 +129,7 @@ void rsc_set_defaults() {
   default_args.fisher_pwm_threshold = 1;
   default_args.fisher_fl_threshold = 1e-3;
   default_args.pvalue_threshold = 2e-4;
-  default_args.pvalue_report_threshold = 1e-3;
+  default_args.pvalue_report_threshold = 0.05;
   default_args.length_correction = FALSE;
   default_args.log_pwmscores = FALSE;
   default_args.log_fscores = FALSE;
@@ -544,7 +544,7 @@ void rsc_getopt(int argc, char *argv[]) {
   jsonwr_start_object_value(args.json_output);
   jsonwr_str_prop(args.json_output, "scoring", scoring_method_names[args.scoring]);
   jsonwr_str_prop(args.json_output, "rs_method", (args.rs_method ? "better" : "quick"));
-  jsonwr_str_prop(args.json_output, "positive_list", (args.positive_list ? "pwm" : "fluorescence"));
+  jsonwr_str_prop(args.json_output, "positive_list", (args.positive_list ? "pwm" : "input order"));
   jsonwr_str_prop(args.json_output, "pvalue_method", pvalue_method_names[args.pvalue_method]);
   jsonwr_dbl_prop(args.json_output, "pseudocount", args.pseudocount);
   jsonwr_dbl_prop(args.json_output, "fisher_pwm_threshold", args.fisher_pwm_threshold);
@@ -575,7 +575,7 @@ const char* rsc_get_usage() {
     "     --fix-partition <int> (default: unconstrained partition maximization)\n"
     "     --bgformat [0|1|2] (default: 1)\n"
     "     --bgfile <background> (default: use frequencies in motif file)\n"
-    "     --pvalue-report-threshold <pv> (default: 0.001)\n"
+    "     --pvalue-report-threshold <pv> (default: 0.05)\n"
     "     --o  <output dir> (default=ame_out)\n"
     "     --oc <output dir> (default=ame_out)\n"
     "\n"
@@ -585,7 +585,7 @@ const char* rsc_get_usage() {
     "     --pwm-threshold <pwmt> (default: 1.0) (Requires --poslist pwm)\n"
     "     Hints: Be careful when switching the poslist. It switches between\n"
     "       using X and Y for determining true positives in the contingency matrix, in addition to switching\n"
-    "       which of X and Y is used for partition maximisation.\n"
+    "       which of X and Y is used for partition maximization.\n"
     "\n"
     "   Fisher, MHG, 4D-MHG, Ranksum tests with totalhits scoring options:\n"
     "     --length-correction (default: don't correct for length bias by subtracting #expected hits)\n"
@@ -903,10 +903,6 @@ void rsc_get_scores(int argc, char *argv[]) {
 
   for(i=0;i<motifs.num;i++) {
     double highest_score = 0; //We use this to make sure that a pwm has scored on at least 1 seq.
-
-    //fprintf(stdout, "Doing rank scoring %i of %i motifs...\n", i+1, motifs.num);
-
-
 
     //Create the list of ranks
     rankings = malloc(sizeof(rsc_rank_t*)*seq_num);
@@ -1281,7 +1277,7 @@ rsc_result_t* rsc_do_ranksum_test(rsc_rank_t** rankings, int motif_index) {
 }
 
 /*
- * Using the Ranksum test,
+ * Using the Fisher exact test that the number of positives is as great as observed (one-tailed).
  *
  * this method returns the lowest scoring subdivision of a set of sequences for a given motif.
  * It's not self-contained, as it requires to hook into the global variables results, motifs, seq_ids.
@@ -1290,10 +1286,10 @@ rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index) {
   int seq_num;
   int i,j;
   double lowest_pval;
-  double p,pleft,pright,pboth;
+  double p=1,pleft=1,pright=1,pboth=1;
   RSR_T* r;
   rsc_result_t* lowest_motif_result;
-  int tp,fn,fp,tn,a,b,c,d;
+  int tp,fn,fp,tn;
 
   seq_num = get_num_strings(seq_ids); //number of sequences
   lowest_pval = 100; //a large number.
@@ -1303,13 +1299,7 @@ rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index) {
   //Used for testing so that we can be sure that we're initialised this variable
   lowest_motif_result->u = 0;
 
-  /* Need to do truth table:
-   *
-   *     fl+, pwm + (tp)    fl+, pwm- (fn)
-   *     fl-, pwm + (fp)    fl-, pwm- (tn)
-   *
-   */
-  fisher_exact_init(seq_num); //initialise our factorial datastructure
+  //fisher_exact_init(seq_num); //initialise our factorial datastructure
 
   if (args.fix_partition > 0) {
     /*
@@ -1323,62 +1313,34 @@ rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index) {
         if (POS_FL == args.positive_list) {
           //Well, we're sorted by FL score, so we check the PWM score, and if it's over
           //our threshold, then we add one to the tp.
-          (rankings[j]->pwm_score >= args.fisher_pwm_threshold) ? tp++ : fp++;
+          (rankings[j]->pwm_score >= args.fisher_pwm_threshold) ? tp++ : fn++;
         } else {
           //Well, we're sorted by PWM score, so we check the FL score, and if it's under
           //our threshold, then we add one to the tp.
-          (rankings[j]->f_score <= args.fisher_pwm_threshold) ? tp++ : fp++;
+          (rankings[j]->f_score <= args.fisher_pwm_threshold) ? tp++ : fn++;
         }
       } else {
         //We're doing below the threshold
         if (POS_FL == args.positive_list) {
           //Well, we're sorted by FL score, so we check the PWM score, and if it's over
           //our threshold, then we add one to the tn.
-          (rankings[j]->pwm_score < args.fisher_pwm_threshold) ? tn++ : fn++;
+          (rankings[j]->pwm_score < args.fisher_pwm_threshold) ? tn++ : fp++;
         } else {
           //Well, we're sorted by PWM score, so we check the FL score, and if it's under
           //our threshold, then we add one to the tn.
-          (rankings[j]->f_score > args.fisher_fl_threshold) ? tn++ : fn++;
+          (rankings[j]->f_score > args.fisher_fl_threshold) ? tn++ : fp++;
         }
       }
     }
-    /* Map to the algebra used in the formula:
-     *
-     * if score >= threshold tp++
-     *         else          fp++
-     *
-     * ------ threshold ----
-     *
-     * if score < threshold tn++
-     *         else         fn++
-     *
-     *         T   F
-     *       ________
-     * Above |tp   fp
-     * Below |fn   tn
-     *
-     * Standard formula is:
-     *
-     *         T   F
-     *       ________
-     * Above |a    b
-     * Below |c    d
-     *
-     */
-    a = tp;
-    b = fp;
-    c = fn;
-    d = tn;
 
-    fisher_exact(a,b,c,d, &pboth, &pleft, &pright, &p);
-    lowest_pval = pboth;
+    pright = exp(getLogFETPvalue(tp, tp+fn, fp, tn+fp, 0));
+    lowest_pval = pright;
     init_result (lowest_motif_result, motifs.db_idx[motif_index*2], motif_at(motifs.motifs,motif_index*2), 
-        i+1, pboth, pboth, pboth, -1);
+        i+1, lowest_pval, lowest_pval, lowest_pval, -1);
     if (args.verbose >= HIGH_VERBOSE) {
-      fprintf(stdout, "M3: %s Threshold: %i a: %i b: %i c: %i d: %i Ptwo: %g "
-          "P-left: %g P-right: %g P-this %g\n",
-          get_motif_st_id(motif_at(motifs.motifs,motif_index*2)), i, a,b,c,d, 
-          pboth, pleft, pright, p);
+      fprintf(stderr, "M3: %s Threshold: %i tp: %i fn: %i tn: %i fp: %i P %g\n",
+	  get_motif_st_id(motif_at(motifs.motifs, motif_index*2)), 
+	  i, tp,fn,tn,fp, pright);
     }
   } else {
     /*
@@ -1393,79 +1355,42 @@ rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index) {
           if (POS_FL == args.positive_list) {
             //Well, we're sorted by FL score, so we check the PWM score, and if it's over
             //our threshold, then we add one to the tp.
-            (rankings[j]->pwm_score >= args.fisher_pwm_threshold) ? tp++ : fp++;
+            (rankings[j]->pwm_score >= args.fisher_pwm_threshold) ? tp++ : fn++;
           } else {
             //Well, we're sorted by PWM score, so we check the FL score, and if it's under
             //our threshold, then we add one to the tp.
-            (rankings[j]->f_score <= args.fisher_pwm_threshold) ? tp++ : fp++;
+            (rankings[j]->f_score <= args.fisher_pwm_threshold) ? tp++ : fn++;
           }
         } else {
           //We're doing below the threshold
           if (POS_FL == args.positive_list) {
             //Well, we're sorted by FL score, so we check the PWM score, and if it's over
             //our threshold, then we add one to the tn.
-            (rankings[j]->pwm_score < args.fisher_pwm_threshold) ? tn++ : fn++;
+            (rankings[j]->pwm_score < args.fisher_pwm_threshold) ? tn++ : fp++;
           } else {
             //Well, we're sorted by PWM score, so we check the FL score, and if it's under
             //our threshold, then we add one to the tn.
-            (rankings[j]->f_score > args.fisher_fl_threshold) ? tn++ : fn++;
+            (rankings[j]->f_score > args.fisher_fl_threshold) ? tn++ : fp++;
           }
         }
       }
 
-      /* Map to the algebra used in the formula:
-       *
-       * if score >= threshold tp++
-       *         else          fp++
-       *
-       * ------ threshold ----
-       *
-       * if score < threshold tn++
-       *         else         fn++
-       *
-       *         T   F
-       *       ________
-       * Above |tp   fp
-       * Below |fn   tn
-       *
-       * Standard formula is:
-       *
-       *         T   F
-       *       ________
-       * Above |a    b
-       * Below |c    d
-       *
-       */
-      a = tp;
-      b = fp;
-      c = fn;
-      d = tn;
-
-      fisher_exact(a,b,c,d,&pboth, &pleft, &pright, &p);
-
-      /*fprintf(stderr, "choose(%i,%i) * choose(%i,%i) / choose(%i,%i)\n", 
-          tp+fp,tp, fp+tn,fp, seq_num,tp+fp);
-        fprintf(stderr, "     %g      %g        %g  \n", 
-          (long double)choose(tp+fp,tp), (long double)choose(fp+tn,fp), 
-          (long double)choose(seq_num,tp+fp));
-      //fprintf(stderr, "t1: %i t2: %i t3: %i\n\n", a, b, c); // */
-
+      pright = exp(getLogFETPvalue(tp, tp+fn, fp, tn+fp, 0));
       if (args.verbose >= HIGH_VERBOSE) {
-        fprintf(stderr, "Fisher-exact p-value of motif %s top %i seqs (twotailed): %g\n",
-            get_motif_st_id(motif_at(motifs.motifs, motif_index*2)), i+1, pboth);
+        fprintf(stderr, "Fisher-exact p-value of motif %s top %i seqs (tp >= observed): %g\n",
+            get_motif_st_id(motif_at(motifs.motifs, motif_index*2)), i+1, pright);
       }
 
       //Add to our motif list
-      if (lowest_pval >= pboth) {
-        lowest_pval = pboth;
+      if (lowest_pval >= pright) {
+        lowest_pval = pright;
         init_result (lowest_motif_result, motifs.db_idx[motif_index*2], motif_at(motifs.motifs,motif_index*2),
-            i+1, pboth, pboth, pboth, -1);
+            i+1, lowest_pval, lowest_pval, lowest_pval, -1);
       }
       if (args.verbose >= HIGHER_VERBOSE) {
-        fprintf(stderr, "M: %s Threshold: %i a: %i b: %i c: %i d: %i Ptwo: %g "
-            "P-left: %g P-right: %g P-this %g\n",
-            get_motif_st_id(motif_at(motifs.motifs, motif_index*2)), 
-            i, a,b,c,d, pboth, pleft, pright, p);
+	fprintf(stderr, "M: %s Threshold: %i tp: %i fn: %i tn: %i fp: %i P %g\n",
+	    get_motif_st_id(motif_at(motifs.motifs, motif_index*2)), 
+	    i, tp,fn,tn,fp, pright);
       }
     }
 

@@ -129,7 +129,7 @@
       <p>
       <script>
         if (!data['options']['fix_partition']) {
-          document.write('In partition maximisation mode.<br>');
+          document.write('In partition maximization mode.<br>');
         } else {
           document.write('Fixed partition size: ' + data['options']['partition'] + '<br>');
         }
@@ -139,30 +139,35 @@
         // method-specific defaults
         if (data['options']['pvalue_method'] != 'linreg' && data['options']['pvalue_method'] != 'spearman') {
           document.write('Statistical test: ' + data['options']['pvalue_method'] + '<br>');
-          document.write('poslist: ' + data['options']['positive_list'] + '<br>');
+          if (!data['options']['fix_partition']) {
+            document.write('Positive list: ' + data['options']['positive_list'] + '<br>');
+          }
         } else {
           document.write('Optimization function: ' + data['options']['pvalue_method'] + '<br>');
         }
-        if (data['options']['pvalue_method'] == 'fisher' && (
+        if (data['options']['pvalue_method'] == 'Fisher Exact' && 
+            !data['options']['fix_partition'] &&
+            (
+	    data['options']['scoring'] == 'total_hits' ||
 	    data['options']['scoring'] == 'avg_odds' ||
 	    data['options']['scoring'] == 'max_odds'
           )
         ) {
-          if (data['options']['positive_list'] == 'fluorescence') {
-            document.write('fl-threshold: ' + data['options']['fisher_fl_threshold'] + '<br>');
-          } else {
+          if (data['options']['positive_list'] == 'input order') {
 	    document.write('pwm-threshold: ' + data['options']['fisher_pwm_threshold'] + '<br>');
+          } else {
+            document.write('fl-threshold: ' + data['options']['fisher_fl_threshold'] + '<br>');
           }
         }
         if (data['options']['scoring'] == 'total_hits' && (
-	    data['options']['pvalue_method'] == 'fisher' ||
+	    data['options']['pvalue_method'] == 'Fisher Exact' ||
 	    data['options']['pvalue_method'] == 'mhg' ||
 	    data['options']['pvalue_method'] == '4dmhg' ||
 	    data['options']['pvalue_method'] == 'ranksum'
             )
           ) {
-          document.write('Motif hit threshold: ' + data['options']['pvalue_threshold'] + '<br>');
-          document.write('Correct for sequence length bias by subracting expected number of hits: ' + 
+          document.write('Motif hit threshold (p-value): ' + data['options']['pvalue_threshold'] + '<br>');
+          document.write('Correct for sequence length bias by subtracting expected number of hits: ' + 
             data['options']['length_correction'] + '<br>');
         }
         if (data['options']['pvalue_method'] == 'ranksum') {

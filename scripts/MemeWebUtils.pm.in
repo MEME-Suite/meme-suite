@@ -150,7 +150,7 @@ sub write_invocation_log {
 
   my $logfile = catfile($service_invocation_log_dir, $file);
   my $logfh;
-  sysopen($logfh, $logfile, O_CREAT | O_APPEND | O_WRONLY) or log_and_die("Unable to open invocation log for appending.");
+  sysopen($logfh, $logfile, O_CREAT | O_APPEND | O_WRONLY) or log_and_die("Unable to open invocation log for appending ($logfile).");
   print $logfh "$host $jobid submit: $submit_time start: $start_time end: $end_time $args $email\n"; 
   close($logfh);
 

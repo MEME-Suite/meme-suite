@@ -22,14 +22,6 @@
     <script src="../js/mast.js"></script>
   </head>
   <body>
-    <div class="pop_content" id="pop_motifs">
-      <p>Information about the motif field would be displayed here.</p><!--TODO FIXME-->
-      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
-    </div>
-    <div class="pop_content" id="pop_sequences">
-      <p>Information about the sequence field would be displayed here.</p><!-- TODO FIXME -->
-      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
-    </div>
     <div class="pop_content" id="pop_translate_dna">
       <p>Select this option if you have protein motifs but DNA sequences.
       The DNA sequences will be translated on the fly to protein at each frame
@@ -132,12 +124,11 @@
       method="POST" action="mast" id="mast_form">
         <fieldset>
           <legend>Data Submission Form</legend>
-          <p class="meme">Find sequences that match a group of motifs.</p> 
+          <p class="meme">Find sequences that match a set of motifs.</p> 
           <!--{motifs}-->
           <hr>
           <!--{prefix}-->motifs<!--{/prefix}--><br>
           <!--{title}-->Input the motifs<!--{/title}--><br>
-          <!--{subtitle}-->Enter motifs you wish to find<!--{/subtitle}--><br>
           <!--{default}-->FILE<!--{/default}-->
           <!--{register}-->register_component<!--{/register}-->
           <hr>
@@ -146,7 +137,6 @@
           <!--{sequences}-->
           <!--{prefix}-->sequences<!--{/prefix}--><br>
           <!--{title}-->Input the sequences<!--{/title}--><br>
-          <!--{subtitle}-->Enter sequences in which you want to find motifs<!--{/subtitle}--><br>
           <!--{default}-->DATABASE<!--{/default}--><br>
           <!--{enable_db/}-->
           <!--{register}-->register_component<!--{/register}-->

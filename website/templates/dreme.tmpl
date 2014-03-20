@@ -52,13 +52,15 @@
 
     <div class="pop_content" style="display:none" id="pop_sequences" >
       <p>Select a file of <a href="../doc/fasta-format.html">FASTA formatted</a>
-      DNA sequences or paste in actual <a href="../doc/fasta-format.html"
-      >FASTA formatted</a> DNA sequences to search for small regular expression 
+      nucleotide sequences or paste in actual <a href="../doc/fasta-format.html"
+      >FASTA formatted</a> nucleotide sequences to search for small regular expression 
       motifs.</p>
       <p>DREME works best with sequences which are less than 500 nucleotides 
       long so if you have very long sequences DREME might work better if you 
-      subdivide them. For ChIP-seq we recommend using sequences of length 100 
-      centered around the peak. The more sequences that you can give DREME the 
+      split long sequences into shorter ones. 
+      For ChIP-seq we recommend using sequences of length 100 centered on
+      the summit or center of the peak. 
+      The more sequences that you can give DREME the 
       more subtle the motifs it can find.</p>
       <p>See the <a href="../doc/examples/sample-dna-Klf1.fa">sample sequences</a> 
       to get an idea of input that works well for DREME.</p>
@@ -92,13 +94,15 @@
 
     <div class="pop_content" style="display:none" id="pop_limit">
       <p>DREME stops looking for motifs when one of these limits is met. There
-      is an addition time limit which is set by the server operator.</p>
+      is an additional time limit which is set by the server operator.</p>
       <dl>
         <dt><i>E</i>-value threshold</dt>
         <dd>The expected number of false positives. This may be any positive 
-        number.</dd>
-        <dt>motif count</dt>
-        <dd>The maximum number of motifs to find.</dd>
+        number.  DREME stops if a motif is found whose <i>E</i>-value exceeds
+        this threshold.</dd>
+        <dt>Number of motifs</dt>
+        <dd>DREME stops if it has found this many motifs.  By default DREME
+        does not limit the number of motifs to be found.</dd>
       </dl>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -115,10 +119,10 @@
     <div class="content_box">
       <!--{header}-->
       <p>
-      <!--{title}-->DREME<!--{/title}--> - <!--{subtitle}-->Discriminative DNA Motif Discovery<!--{/subtitle}--><br>
+      <!--{title}-->DREME<!--{/title}--> - <!--{subtitle}-->Discriminative Regular Expression Motif Elicitation<!--{/subtitle}--><br>
       <!--{logo}-->../doc/images/dreme_icon.png<!--{/logo}-->: <!--{alt}-->DREME Logo<!--{/alt}--><br>
       <!--{blurb}-->
-        Use this form to submit DNA sequences to DREME. DREME will analyze
+        Use this form to submit nucleotide sequences to DREME. DREME will analyze
         your sequences for repeated patterns that are enriched relative
         to a control set of sequences, and it will produce a description 
         (motif) for each pattern it discovers. For more information about DREME
@@ -160,7 +164,8 @@
             <!--{prefix}-->control_sequences<!--{/prefix}--><br>
             <!--{description}-->control sequences<!--{/description}-->
             <!--{title}-->Input the control sequences<!--{/title}--><br>
-            <!--{subtitle}-->Enter sequences containing motifs that should be avoided<!--{/subtitle}--><br>
+            <!--{subtitle}-->DREME will find motifs that are enriched relative to these sequences.
+<!--{/subtitle}--><br>
             <!--{default}-->FILE<!--{/default}-->
             <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
             <!--{min_seq_len}-->8<!--{/min_seq_len}-->

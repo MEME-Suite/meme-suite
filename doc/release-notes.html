@@ -23,21 +23,41 @@
           <ul>
             <li>MEME</li>
                <ul>
-                 <li>Removed the shell script that used to be needed to execute serial (meme.bin) or
-		 parallel (meme_p) versions of MEME.  MEME is now a single executable (meme) like
+                 <li>Removed the shell script that used to be needed to execute serial ('meme.bin') or
+		 parallel ('meme_p') versions of MEME.  MEME is now a single executable ('meme') like
 		 the other C-based MEME Suite programs.</li>
                </ul>
+
             <li>CentriMo</li>
               <ul>
                 <li>New feature in output to plot site probability vs. distance from center of sequence.
               </ul>
+
             <li>MEME-ChIP</li>
                <ul>
                  <li>Print value of <code>-filter-thresh</code> in header of MOTIFS section of output.</li>
                </ul>
+
+            <li>AME</li>
+               <ul>
+                 <li>Added web interface to the AME "Analysis of Motif Enrichment" tool.
+		 AME reports (known) motifs that are enriched in your input nucleotide sequences
+		 compared with either (a) shuffled versions of your sequences or (b)
+		 control sequences that you supply.
+                 <li>Correct Fisher Exact test to be one-tailed rather than two-tailed so
+		 that under-represented motifs don't get small p-values.
+               </ul>
+
             <li>rna2meme</li>
                <ul>
                  <li>Allow reading from standard input if input filename is '-'.
+               </ul>
+
+            <li>Sequence Databases</li>
+               <ul>
+		 <li>Added UCSC Mammal Genome sequence databases.
+                 <li>Sequence datatabases from Ensembl, GenBank and UCSC are now versioned and
+		you can select the desired version for search via MAST, FIMO, MCAST or GLAM2SCAN.
                </ul>
           </ul>
       </ul>
