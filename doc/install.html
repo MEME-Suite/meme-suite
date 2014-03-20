@@ -91,7 +91,7 @@
     Java servlets, and <a href="http://www.w3.org/TR/soap/">SOAP</a> services.
     The SOAP services are provided through
     <a href="http://tomcat.apache.org/">Tomcat</a>
-    and <a href="http://opal.nbcr.net/">Opal</a>, and you should
+    and <a href="http://nbcr.ucsd.edu/data/docs/opal/">Opal</a>, and you should
     consult the Tomcat and Opal documentation if you wish to install a MEME Suite webserver.
     In addition, the web server requires that a batch scheduler be installed, 
     and SGE and PBS are known to work.
@@ -684,7 +684,7 @@
 
         <p>
         If you wish to build and install your own MEME Suite SOAP services you must
-        have successfully installed and configured <a href="http://opal.nbcr.net/">Opal</a>.
+        have successfully installed and configured <a href="http://nbcr.ucsd.edu/data/docs/opal/">Opal</a>.
         </p>
         <p>You must set the environment variable CATALINA_HOME to the path to the root directory of
         <a href="http://tomcat.apache.org/">Tomcat</a>. This can often be done by editing the file
@@ -692,7 +692,7 @@
         <div class="command_list">export CATALINA_HOME=<span class="flat">/opt/apache-tomcat</span><span class="pdat">TOMCAT path</span></div>
 
         <p>The parameter <span class="cmd">enable-webservice</span> is used to specify the location
-        of the webservice deploy folder for <a href="http://opal.nbcr.net/">Opal</a>.
+        of the webservice deploy folder for <a href="http://nbcr.ucsd.edu/data/docs/opal/">Opal</a>.
         The value may be relative to CATALINA_HOME or absolute. If no value is
         provided then it will point to a folder called <code>deploy</code> in CATALINA_HOME.</p>
 
@@ -822,22 +822,29 @@
 
     <h2 id="customconfig">Customizing configuration</h2>
     <div class="indent">
-      <p>Customization is done via the command line arguments to configure.
-      To find out a list and the syntax of the configurable arguments, execute:
-      <span class="cmd">$ ./configure --help</span></p>
+      <p>Customization is done via the command line arguments to configure.</p>
 
       <p>The general syntax for all the options is one of the following:</p>
       <ul>
-      <li>Include a <b>feature</b>:
-      <br /><span class="popt">--enable-feature</span>
-      <br />or
-      <br /><span class="popt">--enable-feature=yes</span></li>
-      <li>Do not include a <b>feature</b>:
-      <br /><span class="popt">--disable-feature</span>
-      <br />or
-      <br /><span class="popt">--enable-feature=no</span></li>
-      <li>Set a specific <b>feature</b> to a <b>value</b>: 
-      <br /><span class="popt">--with-feature=</span><span class="pdat">value</span></li>
+
+        <li>Include a <b>feature</b>:<br>
+        <span class="popt">--enable-feature</span><br>
+        or<br>
+        <span class="popt">--enable-feature=yes</span></li>
+
+        <li>Do not include a <b>feature</b>:<br>
+        <span class="popt">--disable-feature</span><br>
+        or<br>
+        <span class="popt">--enable-feature=no</span></li>
+
+        <li>Set a specific <b>feature</b> to a <b>value</b>:<br>
+        <span class="popt">--with-feature=</span><span class="pdat">value</span></li><br>
+        or<br>
+        <span class="popt">--enable-feature</span><span class="poptional"><span class="popt">=</span><span class="pdat">optional value</span></span></li>
+      
+        <li>Text in a dashed rectangle is <b>optional</b>:<br>
+        <span class="poptional popt">optional text</span>
+
       </ul>
 
       <p>The following table provides a list of parameters
@@ -845,7 +852,7 @@
 
       <table class="config_options_table">
       <tr>
-        <th>Option</th>
+        <th style="min-width:20em">Option</th>
         <th>Needed for</th>
         <th>Default value</th>
       </tr>
@@ -890,7 +897,7 @@
         <td>disabled</td>
       </tr>
       <tr>
-        <td><span class="popt">--enable-webservice</span><span class="poptional">=&#8203;<span class="pdat">path to opal's deploy folder</span></span></td>
+        <td><span class="popt">--enable-webservice</span><span class="poptional">=&#8203;<span class="pdat">opal deploy folder</span></span></td>
         <td>Deploy MEME Suite web services utilizing an existing Opal installation.
           The path to the deploy folder can be relative to CATALINA_HOME or 
           absolute. If it is not specified than it is set to the folder <code>deploy</code>
@@ -1045,7 +1052,7 @@
         <div class="command_list"
          >tar zxf meme_<script>version_string("VERSION");</script>.tar.gz
           cd meme_<script>version_string("VERSION");</script>
-          ./configure --prefix=/opt/meme
+          ./configure --prefix=/opt/meme_<script>version_string("VERSION");</script>
           make
           make test
           sudo make install
@@ -1059,7 +1066,7 @@
         <div class="command_list"
          >tar zxf meme_<script>version_string("VERSION");</script>.tar.gz
           cd meme_<script>version_string("VERSION");</script>
-          ./configure --prefix=/opt/meme --with-url=http://meme.ebi.edu.au/meme/
+          ./configure --prefix=/opt/meme_<script>version_string("VERSION");</script> --with-url=http://meme.ebi.edu.au/meme_<script>version_string("VERSION");</script>/
           make
           make test
           sudo make install
@@ -1082,7 +1089,10 @@
         <div class="command_list"
          >tar zxf meme_<script>version_string("VERSION");</script>.tar.gz
           cd meme_<script>version_string("VERSION");</script>
-          ./configure --prefix=/opt/meme --enable-web --with-url=http://host/meme
+          ./configure \
+          &nbsp;&nbsp;--prefix=/opt/meme_<script>version_string("VERSION");</script> \
+          &nbsp;&nbsp;--enable-web \
+          &nbsp;&nbsp;--with-url=http://host/meme_<script>version_string("VERSION");</script>
           make
           make test
           make install
@@ -1094,15 +1104,45 @@
         <p>Installing the full MEME Suite including all the command line
         programs, the website, and the SOAP services. The website, and SOAP
         services will all be served by an installation of <a
-          href="http://tomcat.apache.org/">Tomcat</a>.</p>
+          href="http://tomcat.apache.org/">Tomcat</a> with
+        <a href="http://nbcr.ucsd.edu/data/docs/opal/">Opal</a>. This assumes that Opal is
+        configured to deploy services with configuration files in the default
+        location (check <code>opal.deploy.path</code> in 
+        <code><span class="pdat">opal distribtion</span>/etc/opal.properties</code> ).</p>
         <div class="command_list"
          >tar zxf meme_<script>version_string("VERSION");</script>.tar.gz
           cd meme_<script>version_string("VERSION");</script>
           ./configure \
-          &nbsp;&nbsp;--prefix=/home/meme \
-          &nbsp;&nbsp;--enable-web=http://host:8080/opal/services \
+          &nbsp;&nbsp;--prefix=/opt/meme_<script>version_string("VERSION");</script> \
+          &nbsp;&nbsp;--enable-web=http://host/opal2/services \
           &nbsp;&nbsp;--enable-webservice \
-          &nbsp;&nbsp;--with-url=http://host:8080/meme
+          &nbsp;&nbsp;--with-url=http://host/meme_<script>version_string("VERSION");</script>
+          make
+          make test
+          make install
+        </div>
+      </div>
+
+      <h3>Example 5</h3>
+      <div class="indent">
+        <p>Installing the full MEME Suite as in example 4 but setting the
+        database source to a folder where it can be shared among multiple
+        MEME Suite installs. Additionally the URL to the previous version
+        is set and the notices and news URLs are set to a location in the
+        website root where they can be share by multiple installs.</p>
+        <div class="command_list"
+         >tar zxf meme_<script>version_string("VERSION");</script>.tar.gz
+          cd meme_<script>version_string("VERSION");</script>
+          ./configure \
+          &nbsp;&nbsp;--prefix=/opt/meme_<script>version_string("VERSION");</script> \
+          &nbsp;&nbsp;--enable-web=http://host/opal2/services \
+          &nbsp;&nbsp;--enable-webservice \
+          &nbsp;&nbsp;--with-url=http://host/meme_<script>version_string("VERSION");</script> \
+          &nbsp;&nbsp;--with-prev-url=http://host/meme_4.9.1 \
+          &nbsp;&nbsp;--with-prev-ver=4.9.1 \
+          &nbsp;&nbsp;--with-db=/opt/meme_db \
+          &nbsp;&nbsp;--with-notices=../notices.txt \
+          &nbsp;&nbsp;--with-news=../news.txt
           make
           make test
           make install
