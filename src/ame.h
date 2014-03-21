@@ -58,7 +58,8 @@ typedef struct  {
   int bg_format; //whether it's fasta, meme, etc.
   char** motif_filenames; //filenames of the motif library
   int number_motif_files; //how many files comprise motif library
-  char* sequence_filename; //input sequences in fasta format
+  char* sequence_filename; //(primary) input sequences in fasta format
+  char* control_filename; //control input sequences in fasta format
   char* commandline; // command line with path stripped from program name
   float pseudocount; //add to the motif frequency counts
   int scoring; //AVG_ODDS or MAX_ODDS

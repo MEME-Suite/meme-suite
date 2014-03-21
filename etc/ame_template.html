@@ -156,7 +156,7 @@
           if (data['options']['positive_list'] == 'input order') {
 	    document.write('pwm-threshold: ' + data['options']['fisher_pwm_threshold'] + '<br>');
           } else {
-            document.write('fl-threshold: ' + data['options']['fisher_fl_threshold'] + '<br>');
+            document.write('fasta-threshold: ' + data['options']['fisher_fl_threshold'] + '<br>');
           }
         }
         if (data['options']['scoring'] == 'total_hits' && (
@@ -171,7 +171,7 @@
             data['options']['length_correction'] + '<br>');
         }
         if (data['options']['pvalue_method'] == 'ranksum') {
-          document.write('rsmethod: ' + data['options']['rs_method'] + '<br>');
+          document.write('Ranksum method: ' + data['options']['rs_method'] + '<br>');
         }
         if (data['options']['pvalue_method'] == 'linreg' || data['options']['pvalue_method'] == 'spearman') {
           document.write('Normalize motif scores to be comparable: ' + data['options']['linreg_normalise'] + '<br>');
@@ -237,14 +237,28 @@
     <div class="box">
       <h4>Sequences</h4>
       <table class="inputs">
-        <tr><th>Database</th><th>Source</th><th>Sequence Count</th></tr>
-        <tr>
+        <tr><th>Primary Sequences</th><th>Number</th>
           <script>
           {
             var db = data['sequence_db'];
-            document.write("<td>"  + db['name'] + "</td>");
+	    if (data['control_db']) {
+              document.write("<th>Control Sequences</th><th>Number</th></tr>");
+            } else {
+              document.write("</tr>");
+            }
+          }
+          </script>
+        <tr>
+          <script>
+          {
+            <!--document.write("<td>"  + db['name'] + "</td>"); -->
             document.write("<td>" + db['source'] + "</td>");
             document.write("<td>" + db['count'] + "</td>");
+	    if (data['control_db']) {
+              var db = data['control_db'];
+	      document.write("<td>" + db['source'] + "</td>");
+	      document.write("<td>" + db['count'] + "</td>");
+	    }
           }
           </script>
         </tr>

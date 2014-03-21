@@ -268,32 +268,36 @@ BOOLEAN_T read_one_fasta_segment
 
 /****************************************************************************
  * Read all the sequences from a FASTA file at once.
+   Multiple files can be appended by calling this more than once.
  ****************************************************************************/
 #define NUM_ALLOC 1000 /* Allocate how many sequences at once? */
 void read_many_fastas
   (ALPH_T     alph,
    FILE*      fasta_file,
    int        max_seq, // Maximum sequence length.
-   int*       num_seqs,
+   int*       num_seqs,	// Must be set to zero unless appending to sequences.
    SEQ_T***   sequences)
 {
   int i_seq;         /* Index of the current sequence. */
   int num_allocated; /* Number of pointers currently allocated. */
 
   /* Allocate initial memory. */
-  num_allocated = NUM_ALLOC;
-  *sequences = (SEQ_T**)mm_malloc(sizeof(SEQ_T*) * num_allocated);
+  num_allocated = *num_seqs + NUM_ALLOC;
+  if (*num_seqs > 0) {
+    *sequences = (SEQ_T**)mm_realloc(*sequences, sizeof(SEQ_T*) * num_allocated);
+  } else {
+    *sequences = (SEQ_T**)mm_malloc(sizeof(SEQ_T*) * num_allocated);
+  }
 
   /* Read the sequences one by one. */
-  i_seq = 0;
+  i_seq = *num_seqs;
   while (read_one_fasta(alph, fasta_file, max_seq, &((*sequences)[i_seq]))) {
     i_seq++;
 
     /* Allocate more space, if need be. */
     if (i_seq >= num_allocated) {
       num_allocated += NUM_ALLOC;
-      *sequences = (SEQ_T**)mm_realloc(*sequences, 
-				      sizeof(SEQ_T*) * num_allocated);
+      *sequences = (SEQ_T**)mm_realloc(*sequences, sizeof(SEQ_T*) * num_allocated);
     }
   }
 
@@ -304,6 +308,7 @@ void read_many_fastas
   if (i_seq == 0) {
     die("Failed to read a single sequence from the given FASTA file.\n");
   }
+
 }
 
 /****************************************************************************
@@ -585,6 +590,7 @@ int main(int argc, char *argv[])
   } else if (many) {
 
     // Read all the sequences into memory.
+    num_seqs = 0;
     read_many_fastas(alph, fasta_file, MAX_SEQ, &num_seqs, &sequences);
 
     // Print each one and then free it.

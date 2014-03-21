@@ -244,6 +244,7 @@ $prog = 'ame';
 @args = ('--verbose', 1, '--oc', '.', '--fix-partition', $sequence_count);
 push(@args, '--bgformat', 0) unless defined($bgfile);
 push(@args, '--bgformat', 2, '--bgfile', $bgfile) if defined($bgfile);
+push(@args, '--scoring', 'avg', '--method', 'ranksum');
 push(@args, $all_sequences, @motifs);
 run_prog(
   PROG => $prog,
