@@ -346,7 +346,7 @@ AC_ARG_WITH(
 
 # set news url
 AC_ARG_WITH(
-    notices,
+    news,
     [  --with-news=URL    Set url for unimportant website news (a relative URL is preferred). Default is to check for news.txt at the website URL.],
     [NEWS_URL=$withval],
     [NEWS_URL="./news.txt"])

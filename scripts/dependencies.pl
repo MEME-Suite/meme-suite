@@ -31,8 +31,7 @@ check_module("File::Copy",
 
 check_module("File::Path", 
   imports => [qw(rmtree)], 
-  desc    => "smoke tests"
-); # smoke tests
+); # general
 
 check_module("File::Spec::Functions", 
   imports => [qw(abs2rel catfile catdir splitdir tmpdir)]
@@ -43,23 +42,17 @@ check_module("File::Temp",
 ); # general
 
 check_module("Getopt::Long", 
-  desc    => "stand-alone scripts"
-); # stand-alone scripts
+); # general
 
 check_module("HTML::PullParser"
-); # general
+); # meme2meme
 
 check_module("HTML::Template"
-); # general
+); # job status
 
 check_module("List::Util", 
   imports => [qw(max min sum)]
 ); # general
-
-check_module("Math::CDF", 
-  imports => [qw(:all)], 
-  desc    => "Only required for fasta-enriched-center script (which is not called by the web scripts)."
-); # fasta-enriched-center
 
 check_module("Pod::Usage"
 ); # stand-alone scripts
@@ -76,68 +69,7 @@ check_module("XML::Simple"
 ); # general
 
 check_module("XML::Parser::Expat", 
-  desc    => "smoke tests"
-); # smoke tests (for DiffXML module)
-
-print "\n";
-
-print "Checking Web and DB Modules:\n";
-check_module("Apache",
-  desc    => "Only required if running mod_perl."
-); # website (for Submit module)
-
-check_module("CGI", 
-  version => 3.42, 
-  imports => [qw(:standard)]
-); # website
-
-check_module("CGI::Carp", 
-  imports => [qw(fatalsToBrowser set_message)]
-); # website
-
-check_module("Encode"
-); # website and webservice (for CatList module)
-
-check_module("File::Find", 
-  desc    => "Only required for get_db_csv and update_db."
-); # database update
-
-check_module("FileHandle"
-); # website (for Log module)
-
-check_module("HTTP::Request"
-); # website, webservice and update_db
-
-check_module("HTTP::Request::Common", 
-  imports => [qw(GET POST)]
-); # website and webservice
-
-check_module("HTTP::Response", 
-  desc    => "Only required for update_db."
-); # update_db
-
-check_module("LWP::UserAgent"
-); # website and update_db
-
-check_module("MIME::Base64"
-); # website
-
-check_module("MyInterfaces::RSATWebServices::RSATWSPortType", 
-  desc    => "Only required for get_db_csv and update_db.\n" .
-  "Available from http://rsat.scmbb.ulb.ac.be/rsat/web_services/RSATWS.tar.gz ."
-); # update_db and get_db_csv
-
-check_module("Net::FTP", 
-  desc    => "Only required for get_db_csv and update_db."
-); # get_db_csv and update_db
-
-check_module("SOAP::Lite",
-  version => 0.69
-); # website
-
-check_module("SOAP::WSDL", 
-  desc    => "Only required for get_db_csv."
-); # get_db_csv
+); # MEME, DREME parsers and DiffXML for smoke test
 
 check_module("Sys::Hostname"
 ); # website and webservice
@@ -146,16 +78,18 @@ check_module("Time::HiRes",
   imports => [qw(gettimeofday tv_interval)]
 ); # website and webservice
 
-check_module("WWW::Mechanize", 
-  desc    => "Only required for website smoke tests."
-); # smoke tests (website)
-
 print "\n";
 
 print "Checking Optional Modules:\n";
 check_module("Log::Log4perl", 
   desc   =>  "Used for logging and debugging by developers."
 ); #general
+
+check_module("Math::CDF", 
+  imports => [qw(:all)], 
+  desc    => "Only required for fasta-enriched-center script (which is not called by the web scripts)."
+); # fasta-enriched-center
+
 print "\n";
 
 #print "Listing Loaded Modules:\n\n";

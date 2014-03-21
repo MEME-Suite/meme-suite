@@ -15,6 +15,7 @@ SEDSPEC = \
   -e 's%@developer.contact@%$(DEV_CONTACT)%' \
   -e 's%@bin.dir@%$(bindir)%' \
   -e 's%@etc.dir@%$(sysconfdir)%' \
+  -e 's%@lib.dir@%$(libdir)%' \
   -e 's%@db.dir@%$(MEME_DB)%'
 
 BUILT_SOURCES = ARCHIVE_REVISION ARCHIVE_DATE MemeSuite.properties
@@ -51,10 +52,10 @@ dbdir:
 
 all-local:
 if WEBSITE
-	$(ANT) build
+	$(ANT) compile
 else 
 if WEBSERVICE
-	$(ANT) build
+	$(ANT) compile
 endif
 endif
 

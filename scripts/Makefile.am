@@ -21,9 +21,11 @@ SEDSPEC = \
   -e 's%@WHICHPERL@%$(PERL)%' \
   -e 's%@WHICHCONVERT@%$(CONVERT)%' \
   -e 's%@WHICHGHOSTSCRIPT@%$(GHOSTSCRIPT)%' \
+  -e 's%@WHICHJAVA@%$(JAVA)%' \
   -e 's%@PERLMODDIR@%$(perlmoddir)%' \
   -e 's%@PERLLIBDIR@%$(libdir)/perl%' \
   -e 's%@PYTHONLIBDIR@%$(libdir)/python%' \
+  -e 's%@JAVALIBDIR@%$(libdir)/java%' \
   -e 's%@WHICHPYTHON@%$(PYTHON)%' \
   -e 's%@WHICHGHOSTSCRIPT@%$(GHOSTSCRIPT)%' \
   -e 's%@MACH_ID@%$(MACHID)%' \
@@ -108,7 +110,6 @@ BUILT_UTILS = \
   glam2html \
   glam2psfm \
   glam2scan2html \
-  get_db_csv \
   chen2meme \
   jaspar2meme \
   hart2meme-bkg \
@@ -127,8 +128,7 @@ BUILT_UTILS = \
   taipale2meme \
   tamo2meme \
   transfac2meme \
-  uniprobe2meme \
-  update_db
+  uniprobe2meme
 
 UTILS = \
   meme-rename \
@@ -161,7 +161,8 @@ WEBSERVICE_SERVICES = \
 #utilities
 WEBSITE_BUILT_WEBUTILS = \
   lrun \
-  update-plot-usage
+  update-plot-usage \
+  update-sequence-db
 
 WEBSITE_WEBUTILS = \
   plot-usage \
@@ -205,6 +206,11 @@ fasta-hamming-enrich.py: fasta-hamming-enrich
 	cp fasta-hamming-enrich fasta-hamming-enrich.py
 fasta-dinucleotide-shuffle.py: fasta-dinucleotide-shuffle
 	cp fasta-dinucleotide-shuffle fasta-dinucleotide-shuffle.py
+
+# sh input files
+%: %.sh.in
+	$(SED) $(SEDSPEC) $< > $@; \
+  chmod +x $@
 
 # csh input files
 %: %.csh.in

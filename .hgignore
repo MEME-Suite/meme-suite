@@ -100,9 +100,8 @@ logging.conf
 ^scripts/metatest$
 ^scripts/mhmm2html$
 ^scripts/psp-gen$
-^scripts/runcheck_p$
-^scripts/update_db$
 ^scripts/update-plot-usage$
+^scripts/update-sequence-db$
 
 # dir: src
 # generated headers

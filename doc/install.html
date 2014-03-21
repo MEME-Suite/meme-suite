@@ -35,6 +35,9 @@
       .popt.long {
         white-space: normal;
       }
+      p.nogap {
+        margin-bottom: 0;
+      }
     </style>
     <script>
     var avoid_copy_list = [];
@@ -85,10 +88,10 @@
     <p>
     Installing the web server requires more detailed configuration information.
     The MEME Suite web server is implemented using static HTML pages,
-    CGI scripts, and <a href="http://www.w3.org/TR/soap/">SOAP</a> services.
+    Java servlets, and <a href="http://www.w3.org/TR/soap/">SOAP</a> services.
     The SOAP services are provided through
     <a href="http://tomcat.apache.org/">Tomcat</a>
-    and <a href="http://opal.nbcr.net/">Opal</a>, and you should
+    and <a href="http://nbcr.ucsd.edu/data/docs/opal/">Opal</a>, and you should
     consult the Tomcat and Opal documentation if you wish to install a MEME Suite webserver.
     In addition, the web server requires that a batch scheduler be installed, 
     and SGE and PBS are known to work.
@@ -100,7 +103,7 @@
       <li><a href="#prerequisite">Prerequisite software</a></li>
       <li><a href="#getting">Getting the source</a></li>
       <li><a href="#patch">Getting and installing the patches</a></li>
-      <li><a href="#sysrequirements">System requirements</a></li>
+      <!--<li><a href="#sysrequirements">System requirements</a></li>-->
       <li><a href="#directories">MEME Suite directories</a></li>
       <li><a href="#installingtar">Installing from a tarball</a></li>
       <li><a href="#installinghg">Installing from a Mercurial repository</a></li>
@@ -118,8 +121,7 @@
 
     <hr />
 
-    <h2 id="quick">Quick Install (for Linux, OS-X and Cygwin systems)</h2>
-    <p>
+    <h2 id="quick">Quick Install (for Linux, OS X and Cygwin systems)</h2>
 
     <ol>
     <li>Type the following commands
@@ -141,9 +143,7 @@
     </li>
     </ol>
 
-    <p>
-    <b>Notes:</b>
-    </p>
+    <h4>Notes:</h4>
     <ul>
     <li>
     This installs only the command-line versions of programs. Refer
@@ -173,7 +173,6 @@
     </li>
     </ul>
     <div>[ <a href="#">Top</a> ]</div>
-
     <hr />
 
     <h2 id="prerequisite">Prerequisite software</h2>
@@ -195,7 +194,7 @@
       </ul>
       <p>Additionally if you want to install MEME Suite <b>web server</b> you will also need:</p>
       <ul>
-        <li><a href="#prereq_java">JAVA FIXME</a></li>
+        <li><a href="#prereq_java">Java</a></li>
         <li><a href="#prereq_tomcat">Apache Tomcat</a></li>
         <li><a href="#prereq_opal">Opal</a></li>
         <li><a href="#prereq_bs">Batch Scheduler</a></li>
@@ -204,8 +203,8 @@
 
       <h3 id="prereq_perl">Perl (version 5.10.1 or higher)</h3>
       <div class="indent">
-        <p>The MEME Suite makes heavy use of Perl, using it for stand-alone tools,
-        webservice wrappers and CGI pages.</p>
+        <p>The MEME Suite makes heavy use of Perl, using it for stand-alone
+        tools and webservice wrappers.</p>
         <p>Most UNIX-like systems will already have a modern version of Perl but
         if that is not the case you can get Perl from
         <a href="http://www.perl.org">www.perl.org</a>. If you
@@ -268,26 +267,57 @@
       
       <h3 id="prereq_commonutils" style="margin-top:10px">Assorted Common Utilities</h3>
       <div class="indent">
-        <p>The MEME suite makes use of a number of common utilities which will
-        most likely be already installed.</p>
+        <p>The MEME suite makes use of a number of common utilities. In the case
+        of linux these should already be installed but OS X users should
+        follow <a href="#prereq_applecmdline">these instructions</a>.</p>
+        <p>The tools that most users need are:</p>
         <ul>
           <li>Bourne compatible shell</li>
           <li>C-shell compatible shell</li>
-          <li>configure</li>
-          <li>make</li>
+          <li>GNU compatible make</li>
           <li>a C compiler (GCC and Clang are known to work)</li>
+        </ul>
+        <p>Additionally, installers of the web server will need:</p>
+        <ul>
           <li>tar</li>
           <li>gzip/gunzip</li>
         </ul>
+        <p>and developers will also need:</p>
+        <ul>
+          <li>autoconf</li>
+          <li>automake</li>
+          <li>libtool</li>
+        </ul>
+        <p>On Apple computers if <a href="#prereq_macports">MacPorts</a> is
+        installed then the developer required tools can be installed
+        with these commands:</p>
+        <div class="command_list"
+         >sudo port install autoconf
+          sudo port install automake
+          sudo port install libtool</div>
       </div>
 
-      <h3 id="prereq_macports">MacPorts [optional]</h3>
+      <h3 id="prereq_applecmdline" style="margin-top:10px">Installing command-line tools on OS X</h3>
+      <div class="indent">
+        <ol>
+          <li>Install the Apple software development environment, XCode. XCode
+          is a free download from the Apple App store. If you don't have an App
+          store account it can also be downladed from the
+          <a href="https://developer.apple.com/">Apple developer's web site</a>.</li>
+          <li>Download the command line development tools from within XCode. 
+          Under the "XCode" menu choose the "Preference ..." item. You'll be
+          presented with a dialog box with several tabs. Select the "Downloads"
+          tab, and click on the button to download the command line tools.</li>
+        </ol>
+      </div>
+
+      <h3 id="prereq_macports">MacPorts on OS X [optional]</h3>
       <div class="indent">
         <p>If you are installing the MEME Suite on an Apple computer, you may want to install the 
-	MacPorts software.  MacPorts will make it much easier to install many other software 
+        MacPorts software.  MacPorts will make it much easier to install many other software 
         packages such as Ghostscript, OpenMPI and Tomcat. You can get MacPorts from 
-        <a href="https://www.macports.org">https://www.macports.org</a>.
-	To see if MacPorts can install a package for you, just enter a command like 
+        <a href="https://www.macports.org">https://www.macports.org/install.php</a>.
+        To see if MacPorts can install a package for you, just enter a command like 
         <div class="command_list"> port list 'tomcat*'</div>
         and MacPorts will tell you if it can install the package.
         </p>
@@ -301,7 +331,7 @@
         images are avaliable.</p>
         If you are installing the MEME Suite on an Apple computer and have installed MacPorts (see above),
         to install Ghostscript you would simply use the following command and MacPorts
-	would do all the work:
+        would do all the work:
         <div class="command_list"> sudo port install ghostscript</div>
         <p>Alternatively the MEME Suite can make use of the convert program from the
         <a href="http://www.imagemagick.org">ImageMagick</a> package to convert
@@ -321,7 +351,7 @@
         <p>
         If you are installing the MEME Suite on an Apple computer and have installed MacPorts (see above),
         to install OpenMPI you would simply use the following command and MacPorts
-	would do all the work:
+        would do all the work:
         <div class="command_list"> sudo port install openmpi </div>
         </p>
       </div>
@@ -340,55 +370,43 @@
          "--enable-build-libxslt".</p>
       </div>
 
-      <h3 id="prereq_tomcat">Apache Tomcat (version 5.5.25 or higher) [for web server only]</h3>
+      <h3 id="prereq_java">Java Development Kit Standard Edition (version 6 or higher) [for web server only]</h3>
       <div class="indent">
-        <p><a href="http://tomcat.apache.org/index.html">Apache Tomcat</a>
-        is used because it supports CGI, servlets and can also act as a normal web server.</p>
+        <p>Java is used to compile and run the MEME Suite website and the
+        sequence database updater.</p>
+        <p>The JDK can be retrieved from the 
+        <a href="http://www.oracle.com/technetwork/java/javase/downloads/index.html"
+          >Java downloads</a> website. Linux users can alternatively use the 
+        <a href="http://openjdk.java.net/">OpenJDK</a>.</p>
       </div>
 
-      <h3 id="prereq_opal">Opal (version 2) [for web server only]</h3>
+      <h3 id="prereq_tomcat">Apache Tomcat (version 7 or higher) [for web server only]</h3>
+      <div class="indent">
+        <p><a href="http://tomcat.apache.org/index.html">Apache Tomcat</a>
+        is used because it supports Java servlets and can also act as a normal web server.</p>
+      </div>
+
+      <h3 id="prereq_opal">Opal (version 2.5) [for web server only]</h3>
       <div class="indent">
         <p>The Opal toolkit is used to provide web services for the MEME Suite.  
         You should download and install the latest version
         of <a href="http://sourceforge.net/projects/opaltoolkit/files/">Opal</a>.</p>
+        <p><b>TROUBLESHOOTING:</b> At the time of writing Opal 2.5 was newly
+        released and the most visible link was still to the previous version.
+        <b>Do not get Opal 2.4</b> as it is incompatible.</p>
       </div>
 
       <h3 id="prereq_mpi">Batch Scheduler [for web server on a compute cluster]</h3>
       <div class="indent">
-          <p>A MEME Suite web server will work withot a Batch Scheduler but
+          <p>A MEME Suite web server will work without a Batch Scheduler but
           if too many jobs are submitted performance will be very poor.
           To avoid this problem, you can install a MEME Suite web server on a <b>compute
-	  cluster</b>, which requires one of following batch schedulers:</p>
+          cluster</b>, which requires one of following batch schedulers:</p>
           <ul>
            <li>PBS from <a href="http://www.openpbs.org">http://www.openpbs.org</a></li>
            <li>SGE from <a href="http://gridengine.sunsource.net">http://gridengine.sunsource.net</a></li>
           </ul>
       </div>
-<!--
-      <ul>
-      <li>A web server supporting CGI. <a href="http://www.apache.org">Apache</a>
-      is a common choice.</li>
-      <li>
-      Version 5.0.30 or later of the <a href="http://tomcat.apache.org/">Apache Tomcat</a> 
-      servlet container and web server. 
-      Version 5.5.25 is recommended because it supports CGI, and allows Tomcat to
-      host the entire MEME Suite web application. MEME Suite has not been tested
-      with version 6.</li>
-
-      <li>Version 2 of <a href="http://opal.nbcr.net/">Opal</a> SOAP
-      wrapper servlet.</li>
-      </ul>
-      <p>
-      Optional software:
-      </p>
-      <ul>
-      <li>A Linux cluster running  <b>Rocks </b>
-          (see <a href="http://www.rocksclusters.org">http:www.rocksclusters.org </a>) 
-          or similar cluster environment.  <b>Rocks</b> provides all the required and 
-          optional software.</li>
-      
-      </ul>
-    -->
       <p>[<a href="#top"> Top </a>]</p>
     </div>
 
@@ -449,6 +467,7 @@
       <p>[<a href="#top"> Top </a>]</p>
     </div>
 
+    <!--
     <hr />
     <h2 id="sysrequirements">System Requirements</h2>
     <div class="indent">
@@ -490,14 +509,14 @@
       </ul>
       <p>[<a href="#top"> Top </a>]</p>
     </div>
-
+    -->
     <hr />
 
     <h2 id="directories">MEME Suite Directories</a></h2>
     <div class="indent">
       <p>Installation of MEME Suite will create the following directories:</p>
       <pre>
-          bin/    db/    etc/    lib/    LOGS/    web/
+          bin/    db/    doc/    etc/    lib/    LOGS/
       </pre>
       <p>The directories contain:</p>
       <dl class="bold_terms">
@@ -506,39 +525,37 @@
 
       <dt>db/</dt>
       <dd>this directory or DIR specified by --with-db=DIR option is created.
-          Initially, the database directory is empty, and is filled with the
-          sequence databases after running update_db command. GOMO and motif
-          databases should also be put in this folder.</dd>
+      This directory should contain a folder <code>motif_databases</code>
+      which contains the motif databases, a folder <code>gomo_databases</code>
+      which contains the gomo databases and a folder <code>fasta_databases</code>
+      which contains the sequence databases.</dd>
 
       <dt>doc/</dt>
-      <dd>Documentation for the MEME Suite tools. This directory is created within the <b>web/</b>
-      directory when the web site is installed.</dd>
+      <dd>Documentation for the MEME Suite tools. This directory is included in
+      the web archive when the web site is installed.</dd>
 
       <dt>etc/</dt>
       <dd>contains the following files
         <ul>
-          <li>db_*.index - sequence database information. Used for running update_db command</li>
-          <li>meme.doc - text file used by MEME to provide usage info</li>
           <li>prior1.plib, prior30.plib - these files are used by MEME</li>
           <li>*.xsl - XML style sheets for creating HTML output from XML for some MEME Suite tools.</li>
           <li>*.html, *.js, *.css - templates used for creating HTML output for some MEME Suite tools.</li>
-          <li>*_config.xml - configuration files for Opal to run the MEME webservices.</li>
+          <li>*.eps - templates used for creating images for some MEME Suite tools.</li>
         </ul>
       </dd>
 
       <dt>lib/</dt>
-      <dd>contains Perl modules that are included with the MEME Suite.</dd>
+      <dd>contains Perl modules and Python libraries that are included with the MEME Suite.</dd>
 
       <dt>LOGS/</dt>
-      <dd>directory for temporary files created by mast or MEME when jobs are
-          submitted via web</dd>
+      <dd>directory for temporary files created by webservice scripts when jobs
+      are submitted via the website.</dd>
 
-      <dt>web/</dt>
-      <dd>contains HTML and CGI scripts needed for a web-based access to 
-      the MEME Suite  programs. This directory is only created if the MEME
-      Suite web site is installed. When this directory is created the
-      <b>doc/</b> directory is installed within it.</dd>
       </dl>
+      <p>When installing the website the MEME Suite will put
+      the web archive <code>meme_<script>version_string("VERSION");</script>.war</code>
+      in the directory <code>$CATALINA_HOME/webapps</code> and the SQLite library
+      <code>sqlite-jdbc-x.x.x.jar</code> in the directory <code>$CATALINA_HOME/lib</code>.</p>
       <p>[<a href="#top"> Top </a>]</p>
     </div>
 
@@ -631,14 +648,11 @@
         <a href="http://xmlsoft.org">libxml2</a> and <a href="http://xmlsoft.org/XSLT/">xslt</a>.</p>
 
         <h4>Configuring installation of the MEME Suite Web Application</h4>
-        <p>Four parameters are needed to completely configure the MEME Suite web application:</p>
+        <p>Three parameters are needed to completely configure the MEME Suite web application:</p>
         <ul>
           <li>the URL for the web site hosting the static HTML pages and CGI scripts</li>
           <li>the URL for the web site hosting the MEME Suite SOAP services</li>
-          <li>the name of the directory where the static HTML pages and CGI scripts 
-          should be installed</li>
-          <li>the name of the directory containing the Opal build file for configuring
-          the MEME Suite SOAP service</li>
+          <li>the directory where service configuration files should be put for Opal</li>
         </ul>
 
         <p>In many cases you will be able to take advantage of the default values for these
@@ -668,21 +682,9 @@
         server:</p>
         <div class="command_list">./configure --prefix=<span class="flat">$HOME/meme</span><span class="pdat" >your install path</span> --with-url=<span class="flat">"http://"</span><span class="pdat">URL for MEME Suite on your web server</span> --enable-web="http://nbcr-222.ucsd.edu/opal2/services"</div>
 
-        <p>The parameter <span class="cmd">with-webdir</span> configures the installation step so
-        that the HTML pages and CGI scripts will be copied to a particular directory.
-        It defaults to "<span class="pdat">your install path</span>/web". For example, to force the
-        HTML and CGI files to be installed in <span class="cmd">/var/www/meme</span> you would use
-        the command:</p>
-        <div class="command_list">./configure --prefix=<span class="flat">$HOME/meme</span><span class="pdat">your install path</span> --with-url=<span class="flat">"http://"</span><span class="pdat">URL for MEME Suite on your web server</span> --with-webdir="/var/www/meme"</div>
-
-        <p>Alternatively you can use a symbolic link to mount the web directory in the web servers
-        directory tree (see <a href="#step4">step 4</a> below).</p>
-
         <p>
         If you wish to build and install your own MEME Suite SOAP services you must
-        have successfully installed and configured
-        <a href="http://tomcat.apache.org/">Tomcat</a>,
-        and <a href="http://opal.nbcr.net/">Opal</a>.
+        have successfully installed and configured <a href="http://nbcr.ucsd.edu/data/docs/opal/">Opal</a>.
         </p>
         <p>You must set the environment variable CATALINA_HOME to the path to the root directory of
         <a href="http://tomcat.apache.org/">Tomcat</a>. This can often be done by editing the file
@@ -690,11 +692,13 @@
         <div class="command_list">export CATALINA_HOME=<span class="flat">/opt/apache-tomcat</span><span class="pdat">TOMCAT path</span></div>
 
         <p>The parameter <span class="cmd">enable-webservice</span> is used to specify the location
-        of the ANT build file for <a href="http://opal.nbcr.net/">Opal</a>.</p>
+        of the webservice deploy folder for <a href="http://nbcr.ucsd.edu/data/docs/opal/">Opal</a>.
+        The value may be relative to CATALINA_HOME or absolute. If no value is
+        provided then it will point to a folder called <code>deploy</code> in CATALINA_HOME.</p>
 
         <p>For example, to install the web server and build and provide using your own MEME Suite SOAP
         services:</p>
-        <div class="command_list">./configure --prefix=<span class="flat">$HOME/meme</span><span class="pdat">your install path</span> --enable-web=<span class="pdat">Opal installation base URL</span> --enable-webservice=<span class="pdat">path to Opal's ANT build XML</span></div>
+        <div class="command_list">./configure --prefix=<span class="flat">$HOME/meme</span><span class="pdat">your install path</span> --enable-web=<span class="pdat">Opal installation base URL</span> --enable-webservice=<span class="pdat">path to Opal's deploy folder</span></div>
       </div>
 
       <h3>3. Building</h3>
@@ -717,16 +721,6 @@
         run the command:
         </p>
         <div class="command_list">make install</div>
-
-        <h4 id="step4">Configuring apache web access</h4>
-        <p>This part requires  root access to create a symbolic link from the document root
-        directory to the web directory in MEME installation. For example, if the MEME Suite
-        software is installed in <code>/home/meme</code>, and the HTTP <code>DocumentRoot</code> is
-        <code>/var/www/html</code>, then create a link:</p>
-        <div class="command_list">ln -s /var/www/html/meme /home/meme/web</div>
-
-        <p>The URL for web access is typically <code>http://your.host.name/meme/</code>. 
-        Virtual hosts may be configured accordingly.</p>
       </div>
 
       <h3>5. Setting PATH</h3>
@@ -828,22 +822,29 @@
 
     <h2 id="customconfig">Customizing configuration</h2>
     <div class="indent">
-      <p>Customization is done via the command line arguments to configure.
-      To find out a list and the syntax of the configurable arguments, execute:
-      <span class="cmd">$ ./configure --help</span></p>
+      <p>Customization is done via the command line arguments to configure.</p>
 
       <p>The general syntax for all the options is one of the following:</p>
       <ul>
-      <li>Include a <b>feature</b>:
-      <br /><span class="popt">--enable-feature</span>
-      <br />or
-      <br /><span class="popt">--enable-feature=yes</span></li>
-      <li>Do not include a <b>feature</b>:
-      <br /><span class="popt">--disable-feature</span>
-      <br />or
-      <br /><span class="popt">--enable-feature=no</span></li>
-      <li>Set a specific <b>feature</b> to a <b>value</b>: 
-      <br /><span class="popt">--with-feature=</span><span class="pdat">value</span></li>
+
+        <li>Include a <b>feature</b>:<br>
+        <span class="popt">--enable-feature</span><br>
+        or<br>
+        <span class="popt">--enable-feature=yes</span></li>
+
+        <li>Do not include a <b>feature</b>:<br>
+        <span class="popt">--disable-feature</span><br>
+        or<br>
+        <span class="popt">--enable-feature=no</span></li>
+
+        <li>Set a specific <b>feature</b> to a <b>value</b>:<br>
+        <span class="popt">--with-feature=</span><span class="pdat">value</span></li><br>
+        or<br>
+        <span class="popt">--enable-feature</span><span class="poptional"><span class="popt">=</span><span class="pdat">optional value</span></span></li>
+      
+        <li>Text in a dashed rectangle is <b>optional</b>:<br>
+        <span class="poptional popt">optional text</span>
+
       </ul>
 
       <p>The following table provides a list of parameters
@@ -851,12 +852,12 @@
 
       <table class="config_options_table">
       <tr>
-        <th>Option</th>
+        <th style="min-width:20em">Option</th>
         <th>Needed for</th>
         <th>Default value</th>
       </tr>
       <tr>
-        <td><span class="popt">--prefix=</span>&#8203;<span class="pdat">Install path</span></td>
+        <td><span class="popt">--prefix=</span>&#8203;<span class="pdat">install path</span></td>
         <td>Provide the installation location path.</td>
         <td class="popt">$HOME</td>
       </tr>
@@ -888,7 +889,7 @@
         <td>disabled</td>
       </tr>
       <tr>
-        <td><span class="popt">--enable-web</span><span class="poptional"><span class="popt">=</span>&#8203;<span class="pdat">Opal services URL</span></span></td>
+        <td><span class="popt">--enable-web</span><span class="poptional"><span class="popt">=</span>&#8203;<span class="pdat">opal services url</span></span></td>
         <td>Build web site applications.  
         Must point it to MEME Suite web services exposed via Opal.
           Defaults to <span class="popt">http://nbcr-222.ucsd.edu/opal2/services</span> when the URL is not
@@ -896,87 +897,145 @@
         <td>disabled</td>
       </tr>
       <tr>
-        <td><span class="popt">--enable-webservice=</span>&#8203;<span class="pdat">Path to Opal's build.xml</span></td>
+        <td><span class="popt">--enable-webservice</span><span class="poptional">=&#8203;<span class="pdat">opal deploy folder</span></span></td>
         <td>Deploy MEME Suite web services utilizing an existing Opal installation.
-        Must point to the build file for the Opal installation.</td>
+          The path to the deploy folder can be relative to CATALINA_HOME or 
+          absolute. If it is not specified than it is set to the folder <code>deploy</code>
+          in CATALINA_HOME.</td>
         <td>disabled</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-contact=</span>&#8203;<span class="pdat">Site administrator email</span></td>
+        <td><span class="popt">--with-contact=</span>&#8203;<span class="pdat">site administrator email</span></td>
         <td>Set email of web site administrator.</td>
         <td>No site contact.</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-dev-contact=</span>&#8203;<span class="pdat">Developers email</span></td>
+        <td><span class="popt">--with-dev-contact=</span>&#8203;<span class="pdat">developers email</span></td>
         <td>Set email of developers.</td>
         <td class="popt">meme@nbcr.net</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-convert=</span>&#8203;<span class="pdat">Path to convert binary</span></td>
+        <td><span class="popt">--with-convert=</span>&#8203;<span class="pdat">path to convert binary</span></td>
         <td>Set location of ImageMagick convert application. This is only used if Ghostscript can
         not be used. See also "--with-gs".</td>
         <td>As found in PATH</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-db=</span>&#8203;<span class="pdat">Database directory</span></td>
+        <td><span class="popt">--with-db=</span>&#8203;<span class="pdat">database directory</span></td>
         <td>Set path to databases.</td>
-        <td><span class="pdat">Install path</span><span class="popt">/db/</span></td>
+        <td><span class="pdat">install path</span><span class="popt">/db/</span></td>
       </tr>
       <tr>
-        <td><span class="popt">--with-gs=</span>&#8203;<span class="pdat">Path to gs binary</span></td>
+        <td><span class="popt">--with-gs=</span>&#8203;<span class="pdat">path to gs binary</span></td>
         <td>Set location of Ghostscript application.</td>
         <td>As found in PATH</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-logs=</span>&#8203;<span class="pdat">Logs directory</span></td>
+        <td><span class="popt">--with-logs=</span>&#8203;<span class="pdat">logs directory</span></td>
         <td>Set path to logs.</td>
-        <td><span class="pdat">Install path</span><span class="popt">/LOGS/</span></td>
+        <td><span class="pdat">install path</span><span class="popt">/LOGS/</span></td>
       </tr>
       <tr>
-        <td><span class="popt">--with-maxtime=</span>&#8203;<span class="pdat">Max job time</span></td>
+        <td><span class="popt">--with-maxtime=</span>&#8203;<span class="pdat">max job time</span></td>
         <td>Set wall time limit (sec) a web-submitted job started by the web server may use.</td>
-        <td class="popt">7200</td>
+        <td class="popt">18000 (5 hours)</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-mpidir=</span>&#8203;<span class="pdat">MPI directory</span></td>
+        <td><span class="popt">--with-mpidir=</span>&#8203;<span class="pdat">mpi directory</span></td>
         <td>Set MPI installation path. See <a href="#parallel"> Parallel MEME</a> section.</td>
         <td>Path of found mpicc</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-perl=</span>&#8203;<span class="pdat">Path to perl binary</span></td>
+        <td><span class="popt">--with-perl=</span>&#8203;<span class="pdat">path to perl binary</span></td>
         <td>Set location of Perl interpreter.</td>
         <td>As found in PATH</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-python=</span>&#8203;<span class="pdat">Path to python binary</span></td>
+        <td><span class="popt">--with-python=</span>&#8203;<span class="pdat">path to python binary</span></td>
         <td>Set location of Python interpreter.</td>
         <td>As found in PATH</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-procs=</span>&#8203;<span class="pdat">Processor count</span></td>
+        <td><span class="popt">--with-procs=</span>&#8203;<span class="pdat">processor count</span></td>
         <td>Set number of processors to use for parallel jobs.</td>
         <td class="popt">2</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-url=</span>&#8203;<span class="pdat">URL</span></td>
+        <td><span class="popt">--with-url=</span>&#8203;<span class="pdat">url</span></td>
         <td>Set URL for the MEME Suite web site used by buttons on the output of MEME Suite tools.</td>
         <td>No URL is used.</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-blocks-url=</span>&#8203;<span class="pdat">URL</span></td>
+        <td><span class="popt">--with-blocks-url=</span>&#8203;<span class="pdat">url</span></td>
         <td>Set URL for the BLOCKMAKER web site.</td>
         <td class="popt long">http://blocks.fhcrc.org/&#8203;blocks-bin/&#8203;process_blocks.pl</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-goserver-url=</span>&#8203;<span class="pdat">URL</span></td>
+        <td><span class="popt">--with-goserver-url=</span>&#8203;<span class="pdat">url</span></td>
         <td>Set URL for the GO term details page. The identifier will be substituted for GO_TERM_ID.</td>
         <td class="popt long">http://amigo.geneontology.org/&#8203;cgi-bin/&#8203;amigo/&#8203;term_details?term=GO_TERM_ID</td>
       </tr>
       <tr>
-        <td><span class="popt">--with-webdir=</span>&#8203;<span class="pdat">Website install path</span></td>
-        <td>Set path to MEME Suite web site directory.</td>
-        <td><span class="pdat">Install path</span><span class="popt">/web/</span></td>
+        <td><span class="popt">--with-prev-url=</span>&#8203;<span class="pdat">url</span></td>
+        <td>Set URL pointing to a install of the previous release. This will
+          create a link in the menu allowing users to easily navigate to the
+          previous release. The option <span class="popt">--with-prev-ver</span>
+          must also be provided.</td>
+        <td>No link is created.</td>
       </tr>
+      <tr>
+        <td><span class="popt">--with-prev-ver=</span>&#8203;<span class="pdat">version number</span></td>
+        <td>Set the version number of the previous release. This will
+          create a link in the menu allowing users to easily navigate to the
+          previous release. The option <span class="popt">--with-prev-url</span>
+          must also be provided.</td>
+        <td>No link is created.</td>
+      </tr>
+
+      <tr>
+        <td><span class="popt">--with-notices=</span>&#8203;<span class="pdat">notice file url</span></td>
+        <td>Sets the URL of the notice file relative to the top directory of the
+          webapp.
+          <div class="command_list"
+            >http://host/meme_<script>version_string("VERSION");</script>/<span class="pdat">notice file url</span>
+          </div>
+          The notice file is intended to contain important information and is
+          displayed to users when they visit the MEME Suite
+          site. The user can click a button to hide the notice until the next
+          session or until the notice is updated.
+          The notice file is written in the dialect of
+          <a href="http://en.wikipedia.org/wiki/Markdown">Markdown</a> known as
+          <a href="http://code.google.com/p/pagedown/wiki/PageDown">PageDown</a>.</td>
+        <td>The notice file is expected to be called <code>notices.txt</code>
+          and is in the top directory of the webapp.
+          <div class="command_list"
+            >http://host/meme_<script>version_string("VERSION");</script>/notices.txt
+          </div>
+        </td>
+      </tr>
+
+      <tr>
+        <td><span class="popt">--with-news=</span>&#8203;<span class="pdat">news file url</span></td>
+        <td>Sets the URL of the news file relative to the top directory of the
+          webapp.
+          <div class="command_list"
+            >http://host/meme_<script>version_string("VERSION");</script>/<span class="pdat">news file url</span>
+          </div>
+          The news file is intended to contain non-essential news and is
+          displayed to users when they visit the MEME Suite
+          site and there are no notices to display. The user can click a button
+          to hide the news until it is updated.
+          The news file is written in the dialect of
+          <a href="http://en.wikipedia.org/wiki/Markdown">Markdown</a> known as
+          <a href="http://code.google.com/p/pagedown/wiki/PageDown">PageDown</a>.</td>
+        <td>The news file is expected to be called <code>news.txt</code>
+          and is in the top directory of the webapp.
+          <div class="command_list"
+            >http://host/meme_<script>version_string("VERSION");</script>/news.txt
+          </div>
+        </td>
+      </tr>
+
       </table>
 
       <p>[<a href="#top"> Top </a>]</p>
@@ -993,7 +1052,7 @@
         <div class="command_list"
          >tar zxf meme_<script>version_string("VERSION");</script>.tar.gz
           cd meme_<script>version_string("VERSION");</script>
-          ./configure --prefix=/opt/meme
+          ./configure --prefix=/opt/meme_<script>version_string("VERSION");</script>
           make
           make test
           sudo make install
@@ -1007,7 +1066,7 @@
         <div class="command_list"
          >tar zxf meme_<script>version_string("VERSION");</script>.tar.gz
           cd meme_<script>version_string("VERSION");</script>
-          ./configure --prefix=/opt/meme --with-url=http://meme.ebi.edu.au/meme/
+          ./configure --prefix=/opt/meme_<script>version_string("VERSION");</script> --with-url=http://meme.ebi.edu.au/meme_<script>version_string("VERSION");</script>/
           make
           make test
           sudo make install
@@ -1016,14 +1075,24 @@
 
       <h3>Example 3</h3>
       <div class="indent">
-        <p>Installing MEME command line programs and the HTML and CGI scripts, but not the SOAP
-        services. The URL for the MEME web site will be <code>http://host/meme</code> and buttons in
-        the MEME output will submit to that URL. This installation will use the MEME SOAP services on
-        <a href="http://nbcr-222.ucsd.edu/opal2/services">http://nbcr-222.ucsd.edu/opal2/services</a>.</p>
+        <p>Installing MEME command line programs and the website, but not the SOAP
+        services.</p>
+        <p>Note that while the compiled tools will be installed to /opt/meme
+        the website will be installed to <code>$CATALINA_HOME/webapps</code> in
+        the form of a Java web archive 
+        (<code>meme_<script>version_string("VERSION");</script>.war</code>).</p>
+        <p>The URL for the MEME web site will be <code>http://host/meme</code>
+        and buttons in the program outputs will submit to that URL. This
+        installation will use the MEME SOAP services on
+        <a href="http://nbcr-222.ucsd.edu/opal2/services"
+          >http://nbcr-222.ucsd.edu/opal2/services</a>.</p>
         <div class="command_list"
          >tar zxf meme_<script>version_string("VERSION");</script>.tar.gz
           cd meme_<script>version_string("VERSION");</script>
-          ./configure --prefix=/home/meme --enable-web --with-url=http://host/meme
+          ./configure \
+          &nbsp;&nbsp;--prefix=/opt/meme_<script>version_string("VERSION");</script> \
+          &nbsp;&nbsp;--enable-web \
+          &nbsp;&nbsp;--with-url=http://host/meme_<script>version_string("VERSION");</script>
           make
           make test
           make install
@@ -1032,18 +1101,22 @@
 
       <h3>Example 4</h3>
       <div class="indent">
-        <p>Installing the full MEME Suite including all the command line programs, the HTML and CGI
-        scripts, and the SOAP services. The HTML, CGI scripts, and SOAP services will all be served
-        by an installation of <a href="http://tomcat.apache.org/">Tomcat</a>.</p>
+        <p>Installing the full MEME Suite including all the command line
+        programs, the website, and the SOAP services. The website, and SOAP
+        services will all be served by an installation of <a
+          href="http://tomcat.apache.org/">Tomcat</a> with
+        <a href="http://nbcr.ucsd.edu/data/docs/opal/">Opal</a>. This assumes that Opal is
+        configured to deploy services with configuration files in the default
+        location (check <code>opal.deploy.path</code> in 
+        <code><span class="pdat">opal distribtion</span>/etc/opal.properties</code> ).</p>
         <div class="command_list"
          >tar zxf meme_<script>version_string("VERSION");</script>.tar.gz
           cd meme_<script>version_string("VERSION");</script>
           ./configure \
-          &nbsp;&nbsp;--prefix=/home/meme \
-          &nbsp;&nbsp;--enable-web=http://host:8080/opal/services \
-          &nbsp;&nbsp;--enable-webservice=/home/meme/opal/build.xml \
-          &nbsp;&nbsp;--with-url=http://host:8080/meme \
-          &nbsp;&nbsp;--with-webdir=/home/meme/tomcat/webapps/meme
+          &nbsp;&nbsp;--prefix=/opt/meme_<script>version_string("VERSION");</script> \
+          &nbsp;&nbsp;--enable-web=http://host/opal2/services \
+          &nbsp;&nbsp;--enable-webservice \
+          &nbsp;&nbsp;--with-url=http://host/meme_<script>version_string("VERSION");</script>
           make
           make test
           make install
@@ -1052,58 +1125,29 @@
 
       <h3>Example 5</h3>
       <div class="indent">
-        <p>Installing the full MEME Suite including all the command line programs, the HTML and CGI
-        scripts, and the SOAP services. The HTML, and CGI scripts will be served by an APACHE web
-        server. The SOAP services will all be provided by a separate installation of
-        <a href="http://tomcat.apache.org/">Tomcat</a>.</p>
+        <p>Installing the full MEME Suite as in example 4 but setting the
+        database source to a folder where it can be shared among multiple
+        MEME Suite installs. Additionally the URL to the previous version
+        is set and the notices and news URLs are set to a location in the
+        website root where they can be share by multiple installs.</p>
         <div class="command_list"
          >tar zxf meme_<script>version_string("VERSION");</script>.tar.gz
           cd meme_<script>version_string("VERSION");</script>
           ./configure \
-          &nbsp;&nbsp;--prefix=/home/meme \
-          &nbsp;&nbsp;--enable-web=http://host:8080/opal/services \
-          &nbsp;&nbsp;--enable-webservice=/home/meme/opal/build.xml \
-          &nbsp;&nbsp;--with-url=http://host/meme \
-          &nbsp;&nbsp;--with-webdir=/home/meme/Sites/meme
+          &nbsp;&nbsp;--prefix=/opt/meme_<script>version_string("VERSION");</script> \
+          &nbsp;&nbsp;--enable-web=http://host/opal2/services \
+          &nbsp;&nbsp;--enable-webservice \
+          &nbsp;&nbsp;--with-url=http://host/meme_<script>version_string("VERSION");</script> \
+          &nbsp;&nbsp;--with-prev-url=http://host/meme_4.9.1 \
+          &nbsp;&nbsp;--with-prev-ver=4.9.1 \
+          &nbsp;&nbsp;--with-db=/opt/meme_db \
+          &nbsp;&nbsp;--with-notices=../notices.txt \
+          &nbsp;&nbsp;--with-news=../news.txt
           make
           make test
           make install
         </div>
       </div>
-
-      <p>[<a href="#top"> Top </a>]</p>
-    </div>
-
-
-    <hr />
-    <h2 id="webapp">Setting Up MEME Web Application Under Tomcat</h2>
-    <div class="indent">
-      <p>Note: This procedure was tested with Tomcat 5.0.30.</p>
-      <ol>
-        <li><p>In <code>$CATALINA_HOME/webapps</code>, make a symbolic link to the MEME web installation
-        directory. For example</p>
-        <div class="command_list"
-         >cd $CATALINA_HOME/webapps
-          ln -s $MEME_INSTALL_DIR/web meme
-        </div></li>
-
-        <li><p>In <code>$CATALINA_HOME/conf/Catalina/localhost</code>, create a new file
-        <code>meme.xml</code> with the following contents.</p>
-        <div class="command_list"
-         >&lt;Context path="/meme" docBase="meme" debug="0" allowLinking="true"&gt;
-          &lt;/Context&gt;
-        </div></li>
-
-        <li><p>In <code>$CATALINA_HOME/conf/web.xml</code>, uncomment the block of code just below
-        "Common Gateway Includes (CGI) processing servlet, which supports...". Set
-        <code>param-value</code> to <code>cgi-bin</code>. In addition, uncomment the block of code
-        right below "The mapping for the CGI Gateway servlet".</p></li>
-
-        <li><p>Rename <code>$CATALINA_HOME/server/lib/servlets-cgi.renametojar</code> to
-        <code>$CATALINA_HOME/server/lib/servlets-cgi.jar</code>.</p></li>
-
-        <li><p>Restart Tomcat.</p></li>
-      </ol>
 
       <p>[<a href="#top"> Top </a>]</p>
     </div>
@@ -1128,19 +1172,6 @@
       against known output. These tests can be run during the installation
       process. A quick "smoke test" can be run using the command:</p>
       <div class="command_list">make test</div>
-      <!-- TODO update with new test script
-      <p>A more complete set of tests can be run from the <code>tests</code> subdirectory of the
-      build directory:
-      <br /><span class="cmd">$ cd tests
-      <br />$ ../scripts/runtests</span><br />
-      This full set of tests can take a long time to run. 
-      The output files from the tests go into the newly created
-      directory <code>tests/results/</code>. If the tests pass without
-      errors this directory with its output files will be deleted. If there are
-      errors the output files are kept and can be compared to files in
-      tests. 
-      </p>-->
-
       <p>[<a href="#top"> Top </a>]</p>
     </div>
 
@@ -1148,130 +1179,96 @@
 
     <h2 id="fasta_db.csv">Installing sequence databases</h2>
     <div class="indent">
-      <p>If you have installed MEME Suite web site (using the <code>--enable-web</code>
-      option in the <code>./configure</code> command), you may optionally define a collection of
-      sequence databases.</p>
-      <!-- TODO rewrite this section when the tools are updated
-      <ol>
-      <li>
-      Firstly, you must create the list of sequence databases on the <b>web site</b>
-      using the commands:
-      <p>
-      <span class="cmd">
-      <br>$ cd etc
-      <br>$ get_db_csv -db GENBANK -class Bacteria &gt; db_genbank_bacteria.csv
-      <br>$ get_db_csv -db GENBANK -class Fungi &gt; db_genbank_fungi.csv
-      <br>$ get_db_csv -db ENSEMBL &gt; db_ensembl.csv
-      <br>$ get_db_csv -db ENSEMBL_ABINITIO &gt; db_ensembl_abinitio.csv
-      <br>$ get_db_csv -db UPSTREAM &gt; db_upstream.csv
-      <br>$ cat db_general.csv db_other_genomes.csv db_ensembl.csv db_ensembl_abinitio.csv db_genbank_fungi.csv db_genbank_bacteria.csv db_upstream.csv &gt; fasta_db.csv
-      <br>$ make install 
-      </span>
-      <br><br><b>You should rerun the above commands periodically in order to have the latest
-          list of available sequence databases.</b>
-      <br><br>You can also edit the 
-      <span class="cmd">fasta_db.csv</span>
-      file to add or remove sequence databases.  (Place a "#" in the first position
-      of a line to remove a sequence database.)
-      Alternatively, you can create your own 
-      <span class="cmd"> fasta_db.csv </span> by hand using 
-      a spreadsheet program.  The meaning of each column is given
-      in the first line of each of the <span class="cmd">db_*.csv</span>
-      files included in the distribution.
-      </p>
-      </li>
+      <p>If you have installed MEME Suite web site and services then you can
+      make it more useful by also installing sequence databases downloaded
+      from FTP sites.
+      The MEME Suite provides a tool <a href="update-sequence-db.html"><code>update&#8209;sequence&#8209;db</code></a> for
+      automatically downloading these databases and keeping them updated to the
+      latest version.</p>
 
-      <li>
-      Next you must
-      update (download) the sequence databases on the MEME Suite <b>web services</b>
-      host (where you installed the web services using 
-      the <span class="cmd">--enable-webservice</span>
-      option in the <span class="cmd">./configure</span> command).
+      <p class="nogap">The most basic way of running the command simply specifies the location
+      to store the databases.</p>
+      <div class="command_list"
+        >update-sequence-db <span class="pdat">your install path</span>/db/fasta_databases
+      </div>
+      <p>The above command will cause databases to be downloaded from all the default sources.</p>
 
-      <p>
-      The possible commands to update the sequence databases are:
-      <span class="cmd">
-      <br>$ update_db &gt; dblog.txt
-      <br>$ update_db -upstream &gt; dblog.txt
-      <br>$ update_db -upstream -noclobber &gt; dblog.txt
-      </span>
-      <br>These commands update, respectively,
-      1) all sequence databases that do not end with the suffix '_upstream'; 
-      or 2) all sequence databases including '_upstream' ones;
-      or 3) all sequence databases plus '_upstream' ones that have not yet been downloaded.
-      Note that to use '-upstream' you must create the link
-      'your-install-path/lib/perl/RSATWS'.  This link should point to
-      the <span class="cmd">RSATWS</span> perl module library 
-      available from <a href="http://rsat.scmbb.ulb.ac.be/rsat/web_services/RSATWS.tar.gz">
-      http://rsat.scmbb.ulb.ac.be/rsat/web_services/RSATWS.tar.gz</a>.
-      </p>
+      <p>If you are installing multiple versions of the MEME Suite then you will
+      probably want to use a single set of sequence databases. By using the
+      configure option <code>&#8209;&#8209;with&#8209;db=<span class="pdat">path to databases</span></code>
+      you can point multiple MEME installs at the same folder.</p>
+      
+      <p><b>Note:</b> there is a known bug with some older versions of the
+      MEME Suite where the <code>--with-db</code> configure option does not work, in these cases we
+      suggest removing the <span class="pdat">your install path</span>/db
+      folder and replacing it with a symlink to your preferred location after
+      installation.</p>
 
-      <p>
-      The resulting files in the <span class="cmd">db/</span> directory may be many gigabytes,
-      depending on the contents of the 
-      <span class="cmd">fasta_db.csv</span>
-      file <b>on the web site host</b> (not the one on the <b>web services host</b>).
-      It can take time to download all the sequence databases, and the connections to some
-      sites from which files are downloaded may be not always available. 
-      Check the output of the script (dblog.txt) for error messages.  
-      If there are errors, 
-      the command to install the sequence databases will need to be repeated.
-      The script will skip downloading 'normal' sequence databases that are current with the 
-      database source, and 'upstream' sequence databases that have already been
-      downloaded if '-upstream -noclobber' is specified. 
-      </p>
+      <p class="nogap">Additionally to be backwards compatible with <b>releases older than 4.10.0</b>
+      you will need to generate a CSV index listing the downloaded databases. This
+      can be achieved with the <code>--csv</code> option.</p>
+      <div class="command_list"
+        >update-sequence-db --csv <span class="pdat">path to databases</span>/fasta_databases
+        cp <span class="pdat">path to databases</span>/fasta_databases/fasta_db.csv <span class="pdat">path to old distribution</span>/etc/
+        cp <span class="pdat">path to databases</span>/fasta_databases/fasta_db.index <span class="pdat">path to old install</span>/etc/
+      </div>
+      <p>After the csv and index files are generated you need to move the index
+      files to the <code>etc</code> folders of all your &lt; 4.10.0 MEME Suite
+      installs. Copying the csv is not strictly required but putting it in the 
+      <code>etc</code> folder of the distribution ensures that you don't
+      accidently overwrite the index file when doing a <code>make install</code>
+      at a later date.</p>
+
+      <p class="nogap">If there are any database sources you don't want downloaded you can
+      disable a source with the <code>--no_<span class="pdat">source</span></code>
+      option.</p>
+      <div class="command_list"
+        >update-sequence-db --no_rsat <span class="pdat">path to databases</span>/fasta_databases
+      </div>
+      <p>This command will download from all the available sources except the
+      upstream sequences from Regulatory Sequences Analysis Tools.</p>
+
+      <p>It can take a long time to completely download all the sequences but
+      you can stop the process at any point by pressing enter to switch the
+      program to command mode and then typing the command "exit" and pressing
+      enter again.</p>
      
-      <p>
-      In order to keep the sequence databases current, you can place one of
-      the above 'update_db' commands
-      in a <span class="cmd">chron</span> job that runs at regular intervals.
-      </p>
+      <p>In order to keep the sequence databases current, you can place one of
+      the above commands in a <code>chron</code> job that runs at regular
+      intervals.</p>
 
-      </li>
-      </ol>
-      -->
       <p>[<a href="#top"> Top </a>]</p>
     </div>
     <hr />
 
     <h2 id="motif_db.csv">Installing motif databases</h2>
+    <p>Tomtom, MEME-ChIP, SpaMo, CentriMo and AME can make use of motif
+    databases.</p>
     <div class="indent">
-      <p>Various tools use additional databases which need to be downloaded and installed.</p>
       <ol>
-        <li>Download the motif databases from <a href="ftp://ftp.ebi.edu.au/pub/software/MEME/motifs/">here</a>.</li>
+        <li>Download the motif databases from <a href="download.html">here</a>.</li>
+
         <li>Extract the databases from the gziped tar:<br /> 
-          <span class="cmd">tar xzf motif_databases.X.tgz</span><br />
-          where "X" is the version number of the motif databases file</li>
-        <li>Copy the file 
-          <span class="cmd">motif_databases/motif_db.csv</span> 
-          to the source 
-          <span class="cmd">etc</span> 
-          directory and proceed though 
-          the normal installation steps until you have run:<br /> 
-          <span class="cmd">make install</span><br />
-          If you have already done this step just run "<span class="cmd">make install</span>" again.</li>
-          <li>Move the extracted databases folder (or create a soft link) into the installed 
-          <span class="cmd">db/</span> 
-          directory ensuring that the folder (or soft link) in the 
-          <span class="cmd">db/</span> 
-          directory is named 
-          <span class="cmd">motif_databases</span>. 
+        <div class="command_list">tar xzf motif_databases.X.tgz</div>
+        where "X" is the version number of the motif databases file</li>
+
+        <li>Move the extracted databases folder:
+        <div class="command_list"
+          >mv motif_databases <span class="pdat">path to databases</span>/motif_databases
+        </div>
+        Where the <span class="pdat">path to databases</span> may just be the
+        <code>db</code> folder in the installation or another location if the
+        <code>&#8209;&#8209;with&#8209;db=<span class="pdat">path to databases</span></code>
+        configure option was specified.
         </li>
       </ol>
-      <p> <b>Note:</b>Due to copyright restrictions, some motif databases
-          may be absent from the file you downloaded in step 1.  You may
-          "comment out" the line in the 
-          <span class="cmd">gomo_databases/motif_db.csv</span> file
-          for a missing database by adding a "#" in front of the line
-          for that databases using a text editor.  This will inactivate
-          that motif database.
-          Alternatively, if you own a license for a missing database,
-          you can convert the database to MEME format using a command-line script provided
-          with the MEME Suite.  These scripts are documented under
-          <a href="overview.html#motif_conversion">"motif database conversion utilities"</a>, and have
-          names that begin with the motif database name and end with 
-          <span class="cmd">2meme</span>.
-      </p>
+      <p>On a split install you should install the motif databases on both
+      servers.</p>
+
+      <p><b>Note:</b> releases prior to 4.10.0 also require the
+      <code>motif_db.csv</code> file to be copied into the distribution's
+      <code>etc</code> directory and the rerunning of <code>make install</code>
+      to generate and install the <code>motif_db.index</code> file.</p>
       <p>[<a href="#top"> Top </a>]</p>
     </div>
 
@@ -1281,27 +1278,30 @@
     <div class="indent">
       <p>GOMO uses additional databases which need to be downloaded and installed.</p>
       <ol>
-        <li>Download databases for GOMO from
-        <a href="ftp://ftp.ebi.edu.au/pub/software/MEME/gomo/">here</a>.</li>
-        <li>Extract the databases from the gziped tar:<br />
-          <span class="cmd">tar xzf gomo_databases.X.tgz</span><br />
-          where "X" is the version number of the GOMO databases file</li>
-        <li>Copy the file 
-          <span class="cmd">gomo_databases/gomo_db.csv</span> 
-          to the source 
-          <span class="cmd">etc</span> 
-          directory and proceed though 
-          the normal installation steps until you have run:<br /> 
-          <span class="cmd">make install</span><br />
-          If you have already done this step just run "<span class="cmd">make install</span>" again.</li>
-          <li>Move the extracted databases folder (or create a soft link) into the installed 
-          <span class="cmd">db/</span> 
-          directory ensuring that the folder (or soft link) in the 
-          <span class="cmd">db/</span> 
-          directory is named 
-          <span class="cmd">gomo_databases</span>. 
-      </li>
+        <li>Download databases for GOMO from <a href="download.html">here</a>.</li>
+
+        <li>Extract the databases from the gziped tar:
+        <div class="command_list">tar xzf motif_databases.X.tgz</div>
+        where "X" is the version number of the GOMO databases file</li>
+
+        <li>Move the extracted databases folder:
+        <div class="command_list"
+          >mv gomo_databases <span class="pdat">path to databases</span>/gomo_databases
+        </div>
+        Where the <span class="pdat">path to databases</span> may just be the
+        <code>db</code> folder in the installation or another location if the
+        <code>&#8209;&#8209;with&#8209;db=<span class="pdat">path to databases</span></code>
+        configure option was specified. <b>On a split install this only needs to
+          be done on the services install.</b>
+        </li>
+
+        <li>In a split install copy the file <code>gomo_databases/gomo_db.csv</code> 
+        to the etc folder of the website install.</li>
+
       </ol>
+      <p><b>Note:</b> releases prior to 4.10.0 require copying the <code>gomo_db.csv</code>
+      file into the distribution's <code>etc</code> directory and rerunning
+      <code>make install</code> to generate and install the <code>gomo_db.index</code> file.</p>
       <p>[<a href="#top"> Top </a>]</p>
     </div>
 
