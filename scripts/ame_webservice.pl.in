@@ -9,6 +9,9 @@ ame_webservice [options] <sequences> <motifs>+
 
   Options: 
     -control <control sequences>  Use the specified control sequences.
+    -method 
+    -scoring
+    -pvalue_threshold
     -help                         Show this brief help message.
 
   Motif databases can be specified by prefixing the file name by "db/".
@@ -61,6 +64,9 @@ my @motifs;
 # Optional parameters
 my $control = undef;
 my $bgfile = undef;
+my $method = "ranksum";
+my $scoring = "avg";
+my $pvalue_threshold = undef;
 my $help = 0; # FALSE
 
 # derivative parameters
@@ -79,6 +85,9 @@ open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
 # parse options
 $opts_ok = GetOptions(
   'control=s' => \$control,
+  'method=s' => \$method,
+  'scoring=s' => \$scoring,
+  'pvalue_threshold=f' => \$pvalue_threshold,
   'bgfile=s' => \$bgfile,
   'help|?' => \$help
 );
@@ -93,6 +102,20 @@ while ($opts_msg = <$err_tmp>) {
   push(@arg_errors, $opts_msg);
 }
 close($err_tmp);
+
+unless ($method eq "ranksum" || $method eq "fisher") {
+  push(@arg_errors, "Illegal value for parameter --method.");
+}
+
+unless ($scoring eq "avg" || $scoring eq "max" || $scoring eq "sum" || $scoring eq "totalhits") {
+  push(@arg_errors, "Illegal value for parameter --scoring.");
+}
+
+if (defined$pvalue_threshold) {
+  unless ($pvalue_threshold > 0 && $pvalue_threshold <= 1) {
+    push(@arg_errors, "Illegal value for parameter --pvalue_threshold.");
+  }
+}
 
 # remove any path from the files to ensure they are in this directory
 if (defined($control)) {
@@ -179,31 +202,6 @@ my $status;
 my @args = ();
 my $bin_dir = '@BINDIR@';
 
-# run getsize on the sequences
-my $sequence_count = undef;
-my $metrics = undef;
-$prog = 'getsize';
-@args = ($sequences);
-run_prog(
-  PROG => $prog,
-  ARGS => \@args,
-  BIN => $bin_dir,
-  OUT_VAR => \$metrics,
-  OUT_NAME => '$metrics',
-  TMPDIR => $tmp_dir
-);
-if ($metrics =~ m/^(\d+) \d+ \d+\s+\d+\.\d \d+ .+/) {
-  $sequence_count = $1;
-} else {
-  # exit because there was an error running getsize
-  add_status_msg("Error determining sequence count from getsize result", $msg_list);
-  push(@{$file_list}, {file => $messages, desc => 'Error Messages'});
-  update_status($page, $program, 0, $file_list, $msg_list, "Error");
-  write_invocation_log($log_file, $log_date, $log_args);
-  unlink('db') if (-e 'db');
-  exit(1);
-}
-
 # if a control is not supplied then shuffle the sequences to create a control
 unless (defined($control)) {
   $control = $shuffled_control;
@@ -218,34 +216,14 @@ unless (defined($control)) {
   );
 }
 
-# concatenate sequences and control together
-add_status_msg('Concatenating sequence files', $msg_list);
-  update_status($page, $program, $refresh, $file_list, $msg_list, "In Progress");
-my $all_sequences = $sequences . '+' . $control;
-my ($all_sequences_fh, $sequences_fh, $control_fh, $line);
-sysopen($all_sequences_fh, $all_sequences, O_CREAT | O_EXCL | O_WRONLY) or die("Could not create and open \"$all_sequences\" for writing: $@");
-# copy sequences to all sequences
-sysopen($sequences_fh, $sequences, O_RDONLY) or die("Could not open \"$sequences\" for reading: $@");
-while (defined($line = <$sequences_fh>)) {
-  print $all_sequences_fh $line;
-}
-close($sequences_fh);
-print $all_sequences_fh "\n";
-# copy control to all sequences
-sysopen($control_fh, $control, O_RDONLY) or die("Could not open \"$control\" for reading: $@");
-while (defined($line = <$control_fh>)) {
-  print $all_sequences_fh $line;
-}
-close($control_fh);
-close($all_sequences_fh);
-
 # run AME
 $prog = 'ame';
-@args = ('--verbose', 1, '--oc', '.', '--fix-partition', $sequence_count);
+@args = ('--verbose', 1, '--oc', '.', '--control', $control);
 push(@args, '--bgformat', 0) unless defined($bgfile);
 push(@args, '--bgformat', 2, '--bgfile', $bgfile) if defined($bgfile);
-push(@args, '--scoring', 'avg', '--method', 'ranksum');
-push(@args, $all_sequences, @motifs);
+push(@args, '--scoring', $scoring, '--method', $method);
+push(@args, '--pvalue_threshold', $pvalue_threshold) if defined $pvalue_threshold;
+push(@args, $sequences, @motifs);
 run_prog(
   PROG => $prog,
   BIN => $bin_dir,

@@ -88,8 +88,8 @@ static const char *text_filename = "ame.txt";
 static const char *html_filename = "ame.html";
 static const char *template_filename = "ame_template.html";
 
-const char const *pvalue_method_names[] = {"ranksum", "Fisher Exact", "multihg", 
-  "long_multihg", "linreg", "spearman"};
+const char const *pvalue_method_names[] = {"Wilcoxon rank-sum test", "Fisher's exact test", "multihg", 
+  "long_multihg", "linear regression", "Spearman's correlation coefficient"};
 const char const *scoring_method_names[] = {"avg_odds", "max_odds", "sum_odds", 
   "total_hits"};
 const char const *bg_format_names[] = {"uniform", "motif", "file"};
@@ -128,7 +128,7 @@ void rsc_set_defaults() {
   default_args.positive_list = POS_FL;
   default_args.pvalue_method = FISHER_METHOD; 
   default_args.fisher_pwm_threshold = 1;
-  default_args.fisher_fl_threshold = 1e-3;
+  default_args.fisher_fasta_threshold = 1e-3;
   default_args.pvalue_threshold = 2e-4;
   default_args.pvalue_report_threshold = 0.05;
   default_args.length_correction = FALSE;
@@ -359,7 +359,7 @@ void rsc_getopt(int argc, char *argv[]) {
     } else if (strcmp(option_name, "pwm-threshold") == 0) {
       args.fisher_pwm_threshold = atof(option_value);
     } else if (strcmp(option_name, "fasta-threshold") == 0) {
-      args.fisher_fl_threshold = atof(option_value);
+      args.fisher_fasta_threshold = atof(option_value);
     } else if (strcmp(option_name, "pvalue-threshold") == 0) {
       args.pvalue_threshold = atof(option_value);
     } else if (strcmp(option_name, "pvalue-report-threshold") == 0) {
@@ -568,11 +568,11 @@ void rsc_getopt(int argc, char *argv[]) {
   jsonwr_start_object_value(args.json_output);
   jsonwr_str_prop(args.json_output, "scoring", scoring_method_names[args.scoring]);
   jsonwr_str_prop(args.json_output, "rs_method", (args.rs_method ? "better" : "quick"));
-  jsonwr_str_prop(args.json_output, "positive_list", (args.positive_list ? "pwm" : "input order"));
+  jsonwr_str_prop(args.json_output, "positive_list", (args.positive_list ? "MOTIF" : "FASTA"));
   jsonwr_str_prop(args.json_output, "pvalue_method", pvalue_method_names[args.pvalue_method]);
   jsonwr_dbl_prop(args.json_output, "pseudocount", args.pseudocount);
   jsonwr_dbl_prop(args.json_output, "fisher_pwm_threshold", args.fisher_pwm_threshold);
-  jsonwr_dbl_prop(args.json_output, "fisher_fl_threshold", args.fisher_fl_threshold);
+  jsonwr_dbl_prop(args.json_output, "fisher_fasta_threshold", args.fisher_fasta_threshold);
   jsonwr_dbl_prop(args.json_output, "pvalue_threshold", args.pvalue_threshold);
   jsonwr_dbl_prop(args.json_output, "pvalue_report_threshold", args.pvalue_report_threshold);
   jsonwr_bool_prop(args.json_output, "length_correction", args.length_correction);
@@ -607,47 +607,59 @@ const char* rsc_get_usage() {
     "     --o  <output dir> (default=ame_out)\n"
     "     --oc <output dir> (default=ame_out)\n"
     "\n"
-    "   Fisher test with either avg or max scoring (undefined with totalhits scoring) options:\n"
+    "   Fisher test with either avg or max scoring\n"
+    "   (undefined with 'totalhits' scoring) options:\n"
     "     --poslist       [fasta|pwm] (default: fasta)\n"
     "     --fasta-threshold  <ft> (default: 0.001) (Requires --poslist fasta)\n"
     "     --pwm-threshold <pwmt> (default: 1.0) (Requires --poslist pwm)\n"
     "     Hints: Be careful when switching the poslist. It switches between\n"
-    "       using X and Y for determining true positives in the contingency matrix, in addition to switching\n"
+    "       using X and Y for determining true positives in the contingency matrix,\n"
+    " in addition to switching\n"
     "       which of X and Y is used for partition maximization.\n"
     "\n"
-    "   Fisher, MHG, 4D-MHG, Ranksum tests with totalhits scoring options:\n"
-    "     --length-correction (default: don't correct for length bias by subtracting #expected hits)\n"
+    "   Fisher, MHG, 4D-MHG, Ranksum tests with 'totalhits' scoring options:\n"
+    "     --length-correction (default: don't correct for length bias by \n"
+    "       subtracting #expected hits)\n"
     "     --pvalue-threshold <pvt> (default: 0.0002)\n"
     "\n"
     "   Ranksum-specific options:\n"
     "     --rsmethod [better|quick] (default: quick)\n"
     "\n"
     "   Linreg- and spearman-specific options:\n"
-    "     --normalise-affinity (default: don't normalize motif scores so that the motifs are comparable)\n"
-    "     --linreg-switchxy (default: don't switch the x-points (FASTA scores) and the y-points (motif scores))\n"
+    "     --normalise-affinity (default: don't normalize motif scores so \n"
+    "       that the motifs are comparable)\n"
+    "     --linreg-switchxy (default: don't switch the x-points (FASTA scores)\n"
+    "       and the y-points (motif scores))\n"
     "     --log-fscores (default: regress on FASTA scores (linreg) or ranks (spearman))\n"
     "     --log-pwmscores (default: regress on the motif scores)\n"
     "\n"
     "   Miscellaneous Options:\n"
     "     --pseudocount <float, default = 0.25> Pseudocount for motif affinity scan\n"
-    "     --verbose     <1...5>                 Integer describing verbosity. Best used as first argument in list.\n"
+    "     --verbose     <1...5>                 Integer describing verbosity.\n"
+    "                                            Best used as first argument in list.\n"
     "     --help                                Show this message again\n"
     "     --version                             Print the version and exit.\n"
     "\n"
     "   Notes:\n"
-    "     By default, this tool performs unconstrained partition maximization. With verbose set to 3, however, it will\n"
-    "     output a constrained partition maximization score for each sequence in the input set. To generate the fluorescence\n"
-    "     based constrained partition maximization plots in the paper, a Perl script was used to convert sequence numbers\n"
-    "     into fluorescence thresholds from the verbose output.\n"
+    "     By default, this tool performs unconstrained partition maximization. \n"
+    "     With verbose set to 3, however, it will output a constrained partition\n"
+    "     maximization score for each sequence in the input set. To generate\n"
+    "     the fluorescence-based constrained partition maximization plots in the\n"
+    "     paper, a Perl script was used to convert sequence numbers into\n"
+    "     fluorescence thresholds from the verbose output.\n"
     "\n"
-    "     Additionally, the linreg mode in this tool reports raw values only. For the full approach used in the paper,\n"
-    "     please use the tool RAMEN, which was also included in this download. RAMEN also supports simulation of p-values.\n"
+    "     Additionally, the 'linreg' mode in this tool reports raw values only.\n"
+    "     For the full approach used in the paper, please use the tool RAMEN,\n"
+    "     which is also included in the MEME Suite. RAMEN also supports\n" 
+    "     simulation of p-values.\n"
     "\n"
     "   WARNING:\n"
-    "     This tool will not re-sort input sequences. It assumes the FASTA file is sorted.\n"
-    "     The FASTA ID field may be followed by a floating point value (e.g., a fluorescence score),\n"
-    "     in which case the the file should be sorted in *increasing* order on these values.\n" 
-    "     This value is only used in the 'linreg' mode.\n" 
+    "     This tool will not re-sort input sequences. It assumes the FASTA\n"
+    "     file is sorted according to some criterion.\n"
+    "     The FASTA ID field may be followed by a floating point value\n"
+    "     (e.g., a fluorescence score), in which case the the file should\n"
+    "     be sorted in *increasing* order on these values.\n" 
+    "     The FASTA ID value is only used in the 'linreg' mode.\n" 
     "\n"
     "   Citing AME:\n"
     "     If AME is of use to you in your research, please cite:\n"
@@ -1331,7 +1343,7 @@ rsc_result_t* rsc_do_ranksum_test(rsc_rank_t** rankings, int motif_index) {
 /*
  * Using the Fisher exact test that the number of positives is as great as observed (one-tailed).
  *
- * this method returns the lowest scoring subdivision of a set of sequences for a given motif.
+ * This method returns the lowest scoring subdivision of a set of sequences for a given motif.
  * It's not self-contained, as it requires to hook into the global variables results, motifs, seq_ids.
  */
 rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index) {
@@ -1348,7 +1360,7 @@ rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index) {
   lowest_motif_result = malloc(sizeof(rsc_result_t)); //allocate space, as a ptr to this will go in the array later
   //that's why we don't free it in this loop.
 
-  //Used for testing so that we can be sure that we're initialised this variable
+  //Used for testing so that we can be sure that we've initialised this variable
   lowest_motif_result->u = 0;
 
   //fisher_exact_init(seq_num); //initialise our factorial datastructure
@@ -1380,7 +1392,7 @@ rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index) {
         } else {
           //Well, we're sorted by PWM score, so we check the FL score, and if it's under
           //our threshold, then we add one to the tn.
-          (rankings[j]->f_score > args.fisher_fl_threshold) ? tn++ : fp++;
+          (rankings[j]->f_score > args.fisher_fasta_threshold) ? tn++ : fp++;
         }
       }
     }
@@ -1422,7 +1434,7 @@ rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index) {
           } else {
             //Well, we're sorted by PWM score, so we check the FL score, and if it's under
             //our threshold, then we add one to the tn.
-            (rankings[j]->f_score > args.fisher_fl_threshold) ? tn++ : fp++;
+            (rankings[j]->f_score > args.fisher_fasta_threshold) ? tn++ : fp++;
           }
         }
       }

@@ -68,7 +68,7 @@ typedef struct  {
   int positive_list; //POS_FL or POS_PWM
   int pvalue_method; //RANKSUM_METHOD or FISHER_METHOD
   double fisher_pwm_threshold;
-  double fisher_fl_threshold;
+  double fisher_fasta_threshold;
   double pvalue_threshold; //threshold for the mhg test with pwms.
   double pvalue_report_threshold; //threshold for reporting a motif in output.
   BOOLEAN_T length_correction;

@@ -32,6 +32,44 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
+    <div class="pop_content" id="pop_method">
+      <p>
+ 	Select the association function for testing motif enrichment significance.
+      </p>
+      <ul>
+        <li>Ranksum test - one-tailed Wilcoxon rank-sum test, also known as the Mann-Whitney U test</li>
+        <li>Fisher's exact test - one-tailed Fisher's exact test</li>
+      </ul>
+      <p>
+        All statistical tests use the alternative hypothesis that high motif scores are 
+        enriched in the primary sequences relative to the control sequences.
+      </p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_scoring">
+      <p>
+Choose how a single sequence is scored for matches to a motif. The score assigned to a sequence is either:
+
+Average odds score -
+    the average PWM score of the sequence (note: PWM scores are odds, log log-odds)
+Maximum odds score -
+    the maximum PWM score of any position in the sequence
+Total odds score -
+    the sum of the PWM (odds) scores over the sequence
+Total Matches -
+    the total number of positions in the sequence whose PWM score p-value is less than the --pvalue-threshold. 
+      </p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_evalue_threshold">
+      <p>Threshold to consider single motif hit significant; only used with 
+	<code>Total matches</code> scoring method.
+      </p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <!--{help/}-->
     <div class="content_box">
       <!--{header}-->
@@ -65,6 +103,45 @@
             <div class="help" data-topic="pop_generate"></div>
           </div>
           <!-- /mode -->
+
+          <!-- method -->
+          <h2 class="meme">Select the enrichment method</h2>
+          <div class="subcontent">
+	    <h4 class="meme">Select the how the enrichment of a motif is assessed.</h4>
+	    <select name="method" id="method">
+	      <option value="ranksum" selected>Ranksum test</option>
+	      <option value="fisher">Fisher's exact test</option>
+	    </select>
+            <div class="help" data-topic="pop_method"></div>
+          </div>
+          <!-- /method -->
+
+          <!-- scoring -->
+	  <h2 class="meme">Select the motif scoring method</h2>
+	  <div class="subcontent">
+	    <h4 class="meme">Select how a single sequence is scored for matches to a motif.</h4>
+	    <select name="scoring" id="scoring">
+	      <option value="avg" selected>Average odds score</option>
+	      <option value="max">Maximum odds score</option>
+	      <option value="sum">Total odds score</option>
+	      <option value="totalhits">Total matches</option>
+	    </select>
+	    <div class="help" data-topic="pop_scoring"></div>
+	  </div>
+          <!-- /scoring  -->
+
+          <!-- pvalue_threshold -->
+          <div id="hits_area" style="display:none">
+	    <h2 class="meme">Choose the motif match threshold</h2>
+	    <div class="subcontent">
+	      <h4 class="meme">Choose the <i>p</i>-value threshold for motif matches in a sequence.</h4>
+	      <label for="pvalue_threshold"><i>p</i>-value &le;</label>
+	      <input class="meme numonly" type="number" id="pvalue_threshold"
+		 name="pvalue_threshold" size="5" value="0.0002" step="any">
+	      <div class="help" data-topic="pop_pvalue_threshold"></div>
+            </div>
+          </div>
+          <!-- /pvalue_threshold-->
 
           <!--{sequences}-->
           <!--{prefix}-->sequences<!--{/prefix}-->

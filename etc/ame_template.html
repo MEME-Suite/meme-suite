@@ -128,51 +128,54 @@
       <!-- messages -->
       <p>
       <script>
+        // Partition maximization stuff.
         if (!data['options']['fix_partition']) {
-          document.write('In partition maximization mode.<br>');
+          document.write('In partition maximization mode.<br><br>');
         } else {
-          document.write('Fixed partition size: ' + data['options']['partition'] + '<br>');
+          document.write('Fixed partition size: ' + data['options']['partition'] + '<br><br>');
         }
 
+        // Motif scoring stuff.
         document.write('Sequence motif score: ' + data['options']['scoring'] + '<br>');
-
-        // method-specific defaults
-        if (data['options']['pvalue_method'] != 'linreg' && data['options']['pvalue_method'] != 'spearman') {
-          document.write('Statistical test: ' + data['options']['pvalue_method'] + '<br>');
-          if (!data['options']['fix_partition']) {
-            document.write('Positive list: ' + data['options']['positive_list'] + '<br>');
-          }
-        } else {
-          document.write('Optimization function: ' + data['options']['pvalue_method'] + '<br>');
-        }
-        if (data['options']['pvalue_method'] == 'Fisher Exact' && 
-            !data['options']['fix_partition'] &&
-            (
-	    data['options']['scoring'] == 'total_hits' ||
-	    data['options']['scoring'] == 'avg_odds' ||
-	    data['options']['scoring'] == 'max_odds'
-          )
-        ) {
-          if (data['options']['positive_list'] == 'input order') {
-	    document.write('pwm-threshold: ' + data['options']['fisher_pwm_threshold'] + '<br>');
-          } else {
-            document.write('fasta-threshold: ' + data['options']['fisher_fl_threshold'] + '<br>');
-          }
-        }
         if (data['options']['scoring'] == 'total_hits' && (
-	    data['options']['pvalue_method'] == 'Fisher Exact' ||
+	    data['options']['pvalue_method'] == "Fisher's exact test" ||
 	    data['options']['pvalue_method'] == 'mhg' ||
 	    data['options']['pvalue_method'] == '4dmhg' ||
-	    data['options']['pvalue_method'] == 'ranksum'
+	    data['options']['pvalue_method'] == 'Wilcoxon rank-sum test'
             )
           ) {
-          document.write('Motif hit threshold (p-value): ' + data['options']['pvalue_threshold'] + '<br>');
-          document.write('Correct for sequence length bias by subtracting expected number of hits: ' + 
+          document.write('Motif match threshold (p-value): ' + data['options']['pvalue_threshold'] + '<br>');
+          document.write('Correct for sequence length bias by subtracting expected number of matches: ' + 
             data['options']['length_correction'] + '<br>');
         }
-        if (data['options']['pvalue_method'] == 'ranksum') {
+
+        // Statistical test stuff.
+        if (data['options']['pvalue_method'] != 'linreg' && data['options']['pvalue_method'] != 'spearman') {
+          document.write('<br>Statistical test: ' + data['options']['pvalue_method'] + '<br>');
+          if (!data['options']['fix_partition']) {
+            document.write('Positive order based on: ' + data['options']['positive_list'] + '<br>');
+          }
+        } else {
+          document.write('<br>Optimization function: ' + data['options']['pvalue_method'] + '<br>');
+        }
+
+        // Special for Fisher's test
+        if (data['options']['pvalue_method'] == "Fisher's exact test" && 
+            !data['options']['fix_partition']
+        ) {
+          if (data['options']['positive_list'] == 'FASTA') {
+	    document.write('Negative threshold: ' + data['options']['fisher_pwm_threshold'] + '<br>');
+          } else {
+            document.write('Negative threshold: ' + data['options']['fisher_fasta_threshold'] + '<br>');
+          }
+        }
+
+        // Special for Wilcoxon rank-sum
+        if (data['options']['pvalue_method'] == 'Wilcoxon rank-sum test') {
           document.write('Ranksum method: ' + data['options']['rs_method'] + '<br>');
         }
+
+        // Special for no-threshold methods
         if (data['options']['pvalue_method'] == 'linreg' || data['options']['pvalue_method'] == 'spearman') {
           document.write('Normalize motif scores to be comparable: ' + data['options']['linreg_normalise'] + '<br>');
           var f = data['options']['log_fscores'] ? 'log(FASTA ID value)' : 'FASTA ID value';
@@ -185,6 +188,8 @@
             document.write('Y: ' + m + '<br>');
           }
         }
+
+	// General stuff.
         if (data['options']['pvalue_method'] != 'linreg' && 
           data['options']['pvalue_method'] != 'spearman') {
 	  document.write('Threshold <i>p</i>-value for reporting results: ' + 
@@ -197,6 +202,7 @@
           document.write('Except for very specific cases, RAMEN is highly recommended instead for linear regression.');
         }
       </script>
+
       </p>
       <table class="results" id="results">
         <thead>
