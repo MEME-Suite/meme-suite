@@ -109,8 +109,10 @@
             BMC Bioinformatics <b>11</b>:165, 2010.  Note: Motifs enriched in <i>either</i> the primary
             or control sequences (or at the top or bottom of the primary sequences if only one
             sequence file is given) are considered significant by these tests.</dd>
-                <dt><code>spearman</code> -</dt> <dd>Spearman's rank coefficient (rho) between the PWM score and the FASTA score (in the FASTA IDs of the sequences).  Not valid with <code>--control</code>.</dd>
-                <dt><code>linreg</code> -</dt> <dd>mean-squared error of the linear regression of the PWM score and the FASTA score (in the FASTA IDs of the sequences).  Not valid with <code>--control</code>.<dd>
+                <dt><code>spearman</code> -</dt> <dd>Spearman's rank coefficient (rho) between the motif score 
+            and the FASTA score (in the FASTA IDs of the sequences).  Not valid with <code>--control</code>.
+            Not valid with <code>--fix-partition</code>; always uses all input sequences.</dd>
+                <dt><code>linreg</code> -</dt> <dd>mean-squared error of the linear regression of the motif score and the FASTA score (in the FASTA IDs of the sequences).  Not valid with <code>--control</code>.<dd>
               </dl> 
                 All statistical tests except <code>mhg</code> and <code>4dmhg</code> use the alternative hypothesis that high motif scores are enriched in the primary sequences (or among the first sequences if only one set is given).  Note that linear regression and Spearman rank correlation tests do not calculate <i>p</i>-values. Please use RAMEN if you desire to use linear regression with <i>p</i>-values.
             </td>
@@ -125,10 +127,10 @@
             <td>Method of scoring a single sequence for matches to a motif. The score assigned to a sequence
             is either: 
               <dl>
-                <dt><code>avg</code> -</dt> <dd>the average PWM score of the sequence (note: PWM scores are odds, log log-odds)</dd>
-                <dt><code>max</code> -</dt> <dd>the maximum PWM score of any position in the sequence</dd>
-                <dt><code>sum</code> -</dt> <dd>the sum of the PWM (odds) scores over the sequence</dd>
-            <dt><code>totalhits</code> -</dt> <dd>the total number of positions in the sequence whose PWM score p-value is less than the <code>--pvalue-threshold</code> (see below).</dd>
+                <dt><code>avg</code> -</dt> <dd>the average motif score of the sequence (note: motif scores are odds, not log-odds)</dd>
+                <dt><code>max</code> -</dt> <dd>the maximum motif score of any position in the sequence</dd>
+                <dt><code>sum</code> -</dt> <dd>the sum of the motif (odds) scores over the sequence</dd>
+            <dt><code>totalhits</code> -</dt> <dd>the total number of positions in the sequence whose motif score p-value is less than the <code>--pvalue-threshold</code> (see below).</dd>
               </dl>
             </td>
             <td>The <code>totalhits</code> scoring method is used.</td>
@@ -170,7 +172,7 @@
           <tr>
             <td class="popt">--pwm-threshold</td><td><span class="pdat">score</span></td>
             <td>Minimum score to call a sequence a 'positive'; only used with the Fisher Exact test.</td>
-            <td>A minimum PWM score of 1 is used to call a sequence a 'positive'.</td>
+            <td>A minimum motif score of 1 is used to call a sequence a 'positive'.</td>
           </tr>
           <tr>
             <td class="popt">--fix-partition</td><td><span class="pdat">num</span></td>
@@ -190,11 +192,11 @@
           </tr>
           <tr>
             <td class="popt">--poslist</td><td><span class="popt">pwm</span>|<span class="popt">fasta</span></td>
-            <td>For partition maximization, test thresholds on either X (PWM)
+            <td>For partition maximization, test thresholds on either X (motif)
             or Y (FASTA score). Only applies for partition maximisation
             and for the Ranksum test.
               <dl>
-                <dt><code>pwm</code> -</dt><dd>Use PWM score (X).<dd>
+                <dt><code>pwm</code> -</dt><dd>Use motif score (X).<dd>
                 <dt><code>fasta</code> -</dt><dd>Use FASTA score (Y).<dd>
               </dl>
             </td>
@@ -221,7 +223,7 @@
           </tr>
           <tr>
             <td class="popt">--linreg-switchxy</td><td>&nbsp;</td>
-            <td>Make the x-points FASTA scores and the y-points PWM
+            <td>Make the x-points FASTA scores and the y-points motif
             scores. Only relevant for Spearman and Linear Regression
             tests.</td>
             <td>Keep the original axis.</td>
@@ -231,7 +233,7 @@
             <td>Only used if <span class="popt">--poslist</span> is in use.
             <i>Maximum</i> FASTA score to consider as a
             'positive' when labelling positives. Used for Fisher's exact test with
-            either SUM, AVG or MAX scoring only.</td>
+            either <code>sum</code>, <code>avg</code> or <code>max</code> scoring only.</td>
             <td>The maximum FASTA score is 1e-3.</td>
           </tr>
           <tr>

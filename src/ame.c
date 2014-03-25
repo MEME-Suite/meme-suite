@@ -189,9 +189,6 @@ int main(int argc, char *argv[]) {
 
   rsc_print_results("Threshold p-value for reporting results: %g\n", args.pvalue_report_threshold);
 
-//  rsc_load_motifs(); //Load the motifs from the file
-//  rsc_scan_sequences(); //Load each sequence, scanning with each motif to determine score
-
   if (args.pvalue_method != RANKSUM_METHOD) {
     fisher_exact_init(get_num_strings(seq_ids)); // Generate the table of log factorials
     factorial_array = fisher_exact_get_log_factorials();
@@ -475,7 +472,7 @@ void rsc_getopt(int argc, char *argv[]) {
   /* Now validate the options.
    *
    * Illegal combinations are:
-   *   - control and fix-partition
+   *   - (control or spearman) and fix-partition
    *   - control and (spearman or linreg)
    *   - sequence bg and no sequence
    *   - no motif
@@ -485,6 +482,9 @@ void rsc_getopt(int argc, char *argv[]) {
  
   if (args.control_filename && args.fix_partition > 0) {
     die("Error: You may not specify --fix-partition and --control.\n");
+  }
+  if (args.fix_partition > 0 && args.pvalue_method == SPEARMAN_METHOD) {
+    die("Error: You may not specify --fix-partition and --method spearman.\n");
   }
 
   if (args.control_filename && args.pvalue_method == SPEARMAN_METHOD) {
@@ -580,9 +580,11 @@ void rsc_getopt(int argc, char *argv[]) {
   jsonwr_bool_prop(args.json_output, "log_pwmscores", args.log_pwmscores);
   jsonwr_bool_prop(args.json_output, "linreg_normalise", args.linreg_normalise);
   jsonwr_bool_prop(args.json_output, "linreg_switchxy", args.linreg_switchxy);
-  jsonwr_bool_prop(args.json_output, "fix_partition", (args.control_filename || (args.fix_partition > 0)));
+  jsonwr_bool_prop(args.json_output, "fix_partition", 
+    (args.control_filename || args.pvalue_method == SPEARMAN_METHOD || (args.fix_partition > 0)));
   if (args.control_filename) {
-    jsonwr_str_prop(args.json_output, "partition", "number of primary sequences");
+  } else if (args.pvalue_method == SPEARMAN_METHOD) {
+    jsonwr_str_prop(args.json_output, "partition", "number of input sequences");
   } else if (args.fix_partition > 0) {
     jsonwr_lng_prop(args.json_output, "partition", args.fix_partition);
   }
@@ -873,6 +875,16 @@ void rsc_scan_sequences() {
     jsonwr_end_object_value(args.json_output);
   }
 
+  //Set fix-partition if in Spearman mode
+  if (args.pvalue_method == SPEARMAN_METHOD) {
+    args.fix_partition = num_seqs;
+  }
+
+  //Check that fix_partition value is legal.
+  if (args.fix_partition > num_seqs) {
+    die("--fix-partition value cannot be larger than the total number of input sequences.\n");
+  }
+
   seq_ids = new_string_list();
   seq_fscores = allocate_array(num_seqs);
 
@@ -956,7 +968,6 @@ void rsc_get_scores(int argc, char *argv[]) {
   rsc_result_t** rsr;
   rsc_result_t* result;
   rsc_rank_t** rankings;
-
 
   seq_num = get_num_strings(seq_ids); //number of sequences
   //allocate space for final one result per motif array.
@@ -1184,7 +1195,7 @@ rsc_result_t* rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index) {
   double b = 0;
 
   //Vars for scoring
-  double lowest_mse = 9999;
+  double lowest_mse = 10000;
   rsc_result_t* lowest_motif_result;
 
   //Allocate memory or set initial values
@@ -1238,15 +1249,9 @@ rsc_result_t* rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index) {
   int min = 3;
   int max = seq_num;
   if (args.fix_partition) {min = args.fix_partition-1; max = min+1;}
+  if (min < 3) min = 3;
+  if (max > seq_num) max = seq_num;
   for (j=min; j < max; j++) {
-
-    /*extern double regress(
-      int n,                        / number of points /
-      double *x,                    / x values /
-      double *y,                    / y values /
-      double *m,                    / slope /
-      double *b                     / y intercept /
-      );*/
 
     double mse = 0;
     if (args.linreg_switchxy) {
@@ -1255,9 +1260,15 @@ rsc_result_t* rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index) {
       mse = regress(j+1, x, y, &m, &b);
     }
 
+    // fix NANs
+    if (isnan(mse)) {
+      mse = 9999;	// smaller than initial value to make sure a value is stored in motif name
+      m = b = 0;
+    }
+
     if (args.verbose >= HIGH_VERBOSE) {
       rsc_print_results("LinReg MSE of motif %s top %i seqs: %.4g (m: %.4g b: %.4g)\n",
-          get_motif_st_id(motif_at(motifs.motifs,motif_index*2)), j+1, mse, m, b);
+        get_motif_st_id(motif_at(motifs.motifs,motif_index*2)), j+1, mse, m, b);
     }
 
     //Add to our motif list if lowest MSE

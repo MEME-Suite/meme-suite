@@ -32,8 +32,8 @@
       <p>For statistical test methods, splitting the sorted input sequences into two partitions at this rank gives the optimal <i>p</i>-value.
       Sequences at and above this rank were treated as "positives", and sequences with larger rank
       were treated as "negatives" when applying the statistical test that gives the optimal <i>p</i>-value.
-      For regression methods (spearman and linreg), the optimal split is the one that yields
-      the maximum value of Spearman's rho (spearman) or the minimum mean squared error (linreg).
+      For <code>linreg</code>), the optimal split is the one that yields
+      the minimum mean squared error.
       </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -55,8 +55,11 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_rho">
-      <p>The value of Spearman's correlation coefficient.  It varies between +1 and -1.
-      These values occur when the two ranks are perfectly correlated (+1) or anti-correlated (-1).
+      <p>The value of Spearman's correlation coefficient.  It varies between -1 and +1.
+      Low values of Rho indicate high correlation between the ranks of sequences
+      sorted by motif scores (decreasing) or FASTA scores (increasing).  So,
+      assuming small FASTA scores are "good", a low value of Rho indicates that
+      a motif is enriched in the "good" sequences.
       </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -132,7 +135,7 @@
         if (!data['options']['fix_partition']) {
           document.write('In partition maximization mode.<br><br>');
         } else {
-          document.write('Fixed partition size: ' + data['options']['partition'] + '<br><br>');
+          document.write('Fixed partition size: ' + data['options']['partition'] + ' (' + data['sequence_db']['count'] + ')<br><br>');
         }
 
         // Motif scoring stuff.
@@ -150,7 +153,8 @@
         }
 
         // Statistical test stuff.
-        if (data['options']['pvalue_method'] != 'linreg' && data['options']['pvalue_method'] != 'spearman') {
+        if (data['options']['pvalue_method'] != 'linear regression' 
+          && data['options']['pvalue_method'] != "Spearman's correlation coefficient") {
           document.write('<br>Statistical test: ' + data['options']['pvalue_method'] + '<br>');
           if (!data['options']['fix_partition']) {
             document.write('Positive order based on: ' + data['options']['positive_list'] + '<br>');
@@ -176,7 +180,7 @@
         }
 
         // Special for no-threshold methods
-        if (data['options']['pvalue_method'] == 'linreg' || data['options']['pvalue_method'] == 'spearman') {
+        if (data['options']['pvalue_method'] == 'linear regression' || data['options']['pvalue_method'] == "Spearman's correlation coefficient") {
           document.write('Normalize motif scores to be comparable: ' + data['options']['linreg_normalise'] + '<br>');
           var f = data['options']['log_fscores'] ? 'log(FASTA ID value)' : 'FASTA ID value';
           var m = data['options']['log_pwmscores'] ? 'log(sequence motif score)' : 'sequence motif score';
@@ -190,15 +194,15 @@
         }
 
 	// General stuff.
-        if (data['options']['pvalue_method'] != 'linreg' && 
-          data['options']['pvalue_method'] != 'spearman') {
+        if (data['options']['pvalue_method'] != 'linear regression' && 
+          data['options']['pvalue_method'] != "Spearman's correlation coefficient") {
 	  document.write('Threshold <i>p</i>-value for reporting results: ' + 
 	    data['options']['pvalue_report_threshold'] + '<br>');
           var t = (data['options']['fix_partition'] ? 1 : data['sequence_db']['count']);
           document.write('Number of multiple tests for Bonferroni correction: #Motifs &times;' + 
             ' #PartitionsTested = ' + data['motif_dbs']['count'] + 
             ' &times; ' + t + ' = ' + (t * data['motif_dbs']['count']));
-        } else if (data['pvalue_method'] == 'linreg') {
+        } else if (data['pvalue_method'] == 'linear regression') {
           document.write('Except for very specific cases, RAMEN is highly recommended instead for linear regression.');
         }
       </script>
@@ -226,7 +230,7 @@
             <th class="col_spearmans_rho">Spearman's Rho&nbsp;<div class="help" 
                 onclick="help_popup(this, 'pop_rho')"></div></th>
             <!-- Used by: LINREG_METHOD -->
-            <th class="col_mean_square_error">Mean-squared-error&nbsp;<div 
+            <th class="col_mean_square_error">Mean-squared error&nbsp;<div 
                 class="help" onclick="help_popup(this, 'pop_mse')"></div></th>
             <th class="col_m">m&nbsp;<div class="help" 
                 onclick="help_popup(this, 'pop_m')"></div></th>

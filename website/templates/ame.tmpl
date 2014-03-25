@@ -49,22 +49,24 @@
 
     <div class="pop_content" id="pop_scoring">
       <p>
-Choose how a single sequence is scored for matches to a motif. The score assigned to a sequence is either:
-
-Average odds score -
-    the average PWM score of the sequence (note: PWM scores are odds, log log-odds)
-Maximum odds score -
-    the maximum PWM score of any position in the sequence
-Total odds score -
-    the sum of the PWM (odds) scores over the sequence
-Total Matches -
-    the total number of positions in the sequence whose PWM score p-value is less than the --pvalue-threshold. 
+        Choose how a single sequence is scored for matches to a single motif. 
+	The score assigned to a sequence is either:
       </p>
+      <ul>
+        <li>Average odds score - the average motif score of the sequence 
+          (note: motif scores are odds scores, not log-odds scores as in some other MEME Suite tools)
+          in the sequence
+        <li>Maximum odds score - the maximum motif score of the sequence
+        <li>Total odds score - the sum of the motif scores of the sequence
+        <li>Total matches - the total number of positions in the sequence 
+          whose motif score <i>p</i>-value is less (more significant) 
+          than the motif match threshold. 
+      </ul>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_evalue_threshold">
-      <p>Threshold to consider single motif hit significant; only used with 
+    <div class="pop_content" id="pop_pvalue_threshold">
+      <p>Threshold for considering a single motif match significant. This is only used with 
 	<code>Total matches</code> scoring method.
       </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
